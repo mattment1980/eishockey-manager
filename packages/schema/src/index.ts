@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /** Version des Spielstand-Formats. Bei Änderungen erhöhen und Migration ergänzen. */
-export const SCHEMA_VERSION = 16;
+export const SCHEMA_VERSION = 17;
 
 /** Interne Attributskala 1–200 (Anzeige 1–20). */
 export const Rating = z.number().int().min(1).max(200);
@@ -152,6 +152,37 @@ export const PhaseReportSchema = z.object({
   notes: z.array(z.string()),
 });
 export type PhaseReport = z.infer<typeof PhaseReportSchema>;
+
+/** Saison-Exit-Gespräch mit einem Spieler (Sommerpause, Phase Kaderplanung) */
+export const ExitTalkSchema = z.object({
+  playerId: z.string(),
+  /** Anliegen des Spielers */
+  topic: z.string(),
+  /** gewählte Antwort (null = offen) */
+  answer: z.string().nullable().default(null),
+  /** Ergebnis als Meldung */
+  outcome: z.string().nullable().default(null),
+  tone: z.enum(['good', 'mixed', 'bad', 'neutral']).default('neutral'),
+  /** Faktor auf den Sommer-Entwicklungsschritt (1 = neutral) */
+  dev: z.number().default(1),
+  /** Moral-Veränderung zum Saisonstart */
+  startMorale: z.number().default(0),
+  /** Antwort hat der Co-Trainer gegeben */
+  byCoach: z.boolean().default(false),
+});
+export type ExitTalk = z.infer<typeof ExitTalkSchema>;
+
+/** Testspiel in der Vorbereitung */
+export const TestGameSchema = z.object({
+  id: z.string(),
+  date: z.string(),
+  opponent: z.string(),
+  home: z.boolean(),
+  result: z.object({ score: z.tuple([z.number().int(), z.number().int()]), decidedIn: z.enum(['REG', 'OT', 'SO']) }).nullable().default(null),
+  /** Zuschauer (nur Heimspiel) */
+  attendance: z.number().int().default(0),
+});
+export type TestGame = z.infer<typeof TestGameSchema>;
 
 /** Tag der Leistungstests: Ergebnis des Sommerschritts für den Verein des Managers */
 export const TestDaySchema = z.object({
@@ -927,6 +958,10 @@ export const WorldSchema = z.object({
     testDay: TestDaySchema.optional(),
     /** Kurzberichte je Phase (Schlüssel = Phasen-ID, z. B. „review“) */
     reports: z.record(PhaseReportSchema).default({}),
+    /** Saison-Exit-Gespräche des Managers (Spieler-ID → Gespräch) */
+    talks: z.record(ExitTalkSchema).default({}),
+    /** Testspiele des Managers */
+    tests: z.array(TestGameSchema).default([]),
   }).nullable().default(null),
   /** Abgeschlossene Saisons (neueste zuletzt) */
   archive: z.array(SeasonArchiveSchema).default([]),

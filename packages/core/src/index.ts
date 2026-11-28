@@ -29,3 +29,5 @@ export * from './events.ts';
 export * from './eventCatalog.ts';
 export * from './sponsors.ts';
 export * from './stadium.ts';
+export * from './exitTalks.ts';
+export * from './testGames.ts';

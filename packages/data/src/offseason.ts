@@ -3,6 +3,7 @@ import type { PhaseReport } from '@ehm/schema';
 import {
   OFFSEASON_PHASES, phaseDate, marketAdvance, daysBetween, trainingCamp, vacation, developSummer, buildTestDay, releaseRemainingYouth, resetDevRef,
   applySeasonReviews, runTraining, healInjuries, sponsorSummer, sponsorKickoff, clearTrainingLog, recoverFitness, talksReport, transferReport, summerReport, kickoffReport, trainingReport,
+  openExitTalks, coachTalks, applyTalkMorale, playDueTests,
 } from '@ehm/core';
 import { seasonTransition } from './transition.ts';
 import { youthIntake } from './youth.ts';
@@ -21,7 +22,13 @@ export function advanceOffseason(world: World): World {
   // alte Saison: Startjahr aus dem Wettbewerb, nach dem Saisonwechsel ist es das Vorjahr
   const oldSeason = OFFSEASON_PHASES[cur].newSeason ? world.season - 1 : world.season;
   let w = world;
-  if (next >= OFFSEASON_PHASES.length) return { ...w, offseason: null };
+  if (next >= OFFSEASON_PHASES.length) {
+    // Saisonstart: letzte Testspiele vor dem ersten Spieltag
+    const first = w.competition?.fixtures.find((f) => f.day === 1)?.date ?? '9999-12-31';
+    const humanId = w.clubs.find((c) => c.controller.type === 'human')?.id;
+    if (humanId) w = playDueTests(w, humanId, first);
+    return { ...w, offseason: null };
+  }
   const ph = OFFSEASON_PHASES[next];
   const target = phaseDate(oldSeason, next)!;
   const human = world.clubs.find((c) => c.controller.type === 'human');
@@ -30,7 +37,8 @@ export function advanceOffseason(world: World): World {
   const done = (out: World, testDay = world.offseason?.testDay, make?: (hid: string) => PhaseReport | null): World => {
     const r = human && make ? make(human.id) : null;
     if (r) reports[ph.id] = r;
-    return { ...out, offseason: { phase: next, reports, ...(testDay ? { testDay } : {}) } };
+    const prev = out.offseason ?? world.offseason;
+    return { ...out, offseason: { phase: next, reports, talks: prev?.talks ?? {}, tests: prev?.tests ?? [], ...(testDay ? { testDay } : {}) } };
   };
   if (!ph.newSeason) {
     w = healInjuries(marketAdvance(w, Math.max(0, daysBetween(w.date, target))), target);
@@ -43,12 +51,16 @@ export function advanceOffseason(world: World): World {
     if (ph.id === 'talks') {
       // Sponsoren: Angebote für auslaufende und freie Flächen
       w = sponsorSummer(w);
+      // Saison-Exit-Gespräche für den Verein des Managers
+      if (human) w = openExitTalks(w, human.id);
       const out = w;
       return done(out, undefined, (hid) => talksReport(out, hid));
     }
-    if (ph.id === 'transfer') return done(w, undefined, (hid) => transferReport(w, hid));
     let testDay = world.offseason?.testDay;
     if (ph.id === 'summer') {
+      // Offene Exit-Gespräche führt der Co-Trainer; Bilanz der Kaderplanung (Zu- und Abgänge)
+      w = coachTalks(w);
+      if (human) reports.transfer = transferReport(w, human.id);
       // Großer Entwicklungsschritt: Wachstum der Jungen, Abbau der Älteren.
       // Für den Manager als „Tag der Leistungstests“ aufbereitet (keine Einzelmeldungen vorab – nichts verraten).
       const prev = w;
@@ -70,6 +82,8 @@ export function advanceOffseason(world: World): World {
     // Sponsoren: offene Flächen unterschreibt der Vorstand bzw. der Geschäftsführer
     w = sponsorKickoff(w);
     w = clearTrainingLog(resetDevRef(seasonTransition(w)));
+    // Exit-Gespräche: Moral zum Saisonstart (der Saisonwechsel setzt den Sommer-Zustand zurück, daher die Gespräche von vorher)
+    w = { ...applyTalkMorale({ ...w, offseason: world.offseason }), offseason: w.offseason };
     w = trainingCamp(w, 0.3, `${w.season}:auftakt`);
     // Trainingsauftakt: erste Trainingswoche nach dem Wochenplan
     w = recoverFitness(runTraining(w, target), 2);
@@ -77,6 +91,8 @@ export function advanceOffseason(world: World): World {
     return done(out, undefined, (hid) => kickoffReport(prev, out, hid));
   }
   const prev = w;
+  // Testspiele vor dem Beginn der neuen Phase
+  if (human) w = playDueTests(w, human.id, target);
   w = healInjuries(marketAdvance(w, Math.max(0, daysBetween(w.date, target))), target);
   w = trainingCamp(w, ph.id === 'camp' ? 1 : 0.6, `${w.season}:${ph.id}`);
   // Trainingswochen der abgelaufenen Phase; die Wochen im Trainingslager zählen anderthalbfach

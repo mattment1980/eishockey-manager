@@ -61,7 +61,7 @@ describe('Nachwuchsjahrgang', () => {
     const me = w.clubs[0].id;
     w = { ...w, clubs: w.clubs.map((c) => (c.id === me ? { ...c, controller: { type: 'human' as const } } : c)) };
     w = playDays(w, 400);
-    while (offseasonPhase(w) !== null && w.offseason?.phase !== 4) w = advanceOffseason(w);
+    while (offseasonPhase(w) !== null && w.offseason?.phase !== 3) w = advanceOffseason(w);
     expect(youthOf(w, me).length).toBeGreaterThan(0);
     // Tag der Leistungstests: Ergebnisse für den eigenen Kader, ohne Einzelmeldungen vorab
     const td = w.offseason!.testDay!;

@@ -34,6 +34,7 @@ Dieses Dokument ist der Einstiegspunkt für jede neue Arbeitssitzung. Es fasst z
 | 11 | Sponsoring: 9 Werbeflächen, 6 Partner-Typen, Verhandlung über 3 Runden mit Pflichtterminen, Geschäftsführer (siehe `docs/sponsoring.md`) | ✅ |
 | 12a | Stadionbetrieb & Zuschauer: 3 Platzbereiche mit Preisen, Nachfragemodell, Catering (Eigenbetrieb/Pächter), Fanshop, Spieltagsaktionen, Heimvorteil aus Zuschauern (siehe `docs/stadion.md`) | ✅ |
 | UI-Runde | Spieltag-Reiter als Wochencockpit (Kopfleiste mit Aktionen, Wochenstreifen Mo–So, Kacheln) | ✅ |
+| Sommer 1 | Sommerpause: Sommerkalender, Aufgabenliste, Saison-Exit-Gespräche (Kaderplanung), echte Testspiele; Phase Transfermarkt entfallen (siehe `docs/sommerpause.md`) | ✅ |
 | **12b** | **Stadionausbau** | **als Nächstes** |
 | nebenbei | Dominanz des stärksten Vereins, offene Kalibrierungspunkte, mehrere Spielstände, Vertragsgespräche/Transfermarkt in der Sommerpause | offen |
 | später | Multiplayer (Server, Accounts, private Ligen) – bewusst hinten angestellt (Matthias, 27.11.2026) | später |
@@ -50,12 +51,12 @@ Dieses Dokument ist der Einstiegspunkt für jede neue Arbeitssitzung. Es fasst z
 
 | Paket | Inhalt |
 |---|---|
-| `packages/schema` | Datenmodell (Welt, Land, Liga, Verein, Spieler, Staff, Vertrag, Wettbewerb, Scouting, Markt, Matchplan, Coaching-Regeln, Chemie), aktuell **SCHEMA_VERSION 16** (v7: `Club.familiarity`, `World.offseason`, `FixtureResult.team`; v8: `Player.dev`, `Player.youthClub`; v9: `offseason.testDay`; v10: `offseason.reports` = Phasenberichte; v11: `Club.training`; v12: `Player.career`, `World.archive`; v13: `Player.injury`, `Player.injuries`, Staff-Rollen Arzt/Physio/Athletik, `Staff.ratings.medical`; v14: `Club.mood`, `Club.events`; v15: `Club.sponsors`, `Staff.ratings.business`; v16: `Club.stadium`, `Club.rivals`, `Club.arena.seats`) |
-| `packages/core` | Spiellogik: `engine/` (`match.ts` = Zustand und Ablauf; Bereiche als Methoden in `lines`, `rules`, `modifiers`, `phases`, `shots`, `penalties`, `shootout`; dazu `state`, `types`, `constants`), `competition.ts` (Spielplan, Serien), `standings.ts` (Tabelle, Form, Teamstatistik), `matchday.ts` (Ablauf eines Spieltags), `economy.ts`, `scouting.ts`, `market.ts`, `coaching.ts`, `chemistry.ts`, `condition.ts` (Fitness & Form), `familiarity.ts` (Taktik-Eingespieltheit), `offseason.ts` (Phasen, Trainingslager), `board.ts` (Saisonbilanz des Vorstands), `phaseReports.ts` (Kurzberichte der Sommerpause), `training.ts` (Wochenplan, Co-Trainer, Einzeltraining), `history.ts` (Saisonarchiv), `injuries.ts` (Verletzungen), `staff.ts` (Staff-Markt), `events.ts` + `eventCatalog.ts` (Termine, Zufallsereignisse, Stimmung), `sponsors.ts` (Sponsoring), `stadium.ts` + `stadiumActions.ts` (Zuschauer, Preise, Catering, Fanshop, Spieltagsaktionen, Heimvorteil), `lineup.ts`, `ratings.ts` (u. a. `effectiveRating`, `talentStars`) |
+| `packages/schema` | Datenmodell (Welt, Land, Liga, Verein, Spieler, Staff, Vertrag, Wettbewerb, Scouting, Markt, Matchplan, Coaching-Regeln, Chemie), aktuell **SCHEMA_VERSION 17** (v7: `Club.familiarity`, `World.offseason`, `FixtureResult.team`; v8: `Player.dev`, `Player.youthClub`; v9: `offseason.testDay`; v10: `offseason.reports` = Phasenberichte; v11: `Club.training`; v12: `Player.career`, `World.archive`; v13: `Player.injury`, `Player.injuries`, Staff-Rollen Arzt/Physio/Athletik, `Staff.ratings.medical`; v14: `Club.mood`, `Club.events`; v15: `Club.sponsors`, `Staff.ratings.business`; v16: `Club.stadium`, `Club.rivals`, `Club.arena.seats`; v17: `offseason.talks`, `offseason.tests`, Phase Transfermarkt entfällt) |
+| `packages/core` | Spiellogik: `engine/` (`match.ts` = Zustand und Ablauf; Bereiche als Methoden in `lines`, `rules`, `modifiers`, `phases`, `shots`, `penalties`, `shootout`; dazu `state`, `types`, `constants`), `competition.ts` (Spielplan, Serien), `standings.ts` (Tabelle, Form, Teamstatistik), `matchday.ts` (Ablauf eines Spieltags), `economy.ts`, `scouting.ts`, `market.ts`, `coaching.ts`, `chemistry.ts`, `condition.ts` (Fitness & Form), `familiarity.ts` (Taktik-Eingespieltheit), `offseason.ts` (Phasen, Trainingslager), `board.ts` (Saisonbilanz des Vorstands), `phaseReports.ts` (Kurzberichte der Sommerpause), `training.ts` (Wochenplan, Co-Trainer, Einzeltraining), `history.ts` (Saisonarchiv), `injuries.ts` (Verletzungen), `staff.ts` (Staff-Markt), `events.ts` + `eventCatalog.ts` (Termine, Zufallsereignisse, Stimmung), `sponsors.ts` (Sponsoring), `stadium.ts` + `stadiumActions.ts` (Zuschauer, Preise, Catering, Fanshop, Spieltagsaktionen, Heimvorteil), `exitTalks.ts` (Saison-Exit-Gespräche), `testGames.ts` (Testspiele), `lineup.ts`, `ratings.ts` (u. a. `effectiveRating`, `talentStars`) |
 | `packages/data` | Weltgenerator, Namen, Import/Export + Migration v1→v15 (`io.ts`), CSV mit Spaltenzuordnung (`csv.ts`), Datensatz-Neuaufbau (`rebuild.ts`), Nachwuchsjahrgang (`youth.ts`), Saisonwechsel (`transition.ts`), Sommerpause-Ablauf (`offseason.ts`) |
 | `apps/web` | Oberfläche (8 Reiter: Verein, Kader, Reihen, Taktik, Training, Staff, Spieltag, Liga); `store.tsx` = Spielstand mit Aktions-Warteschlange (Eingaben während einer Simulation werden danach erneut angewendet), Export/Import als Datei; `ui.tsx` = globale Fenster (`components/PlayerProfile`, `ClubSheet`, `HoverLayer`), `PlayerName`/`ClubName` für klickbare Namen, `data-tip` für Tooltips; CSS in `styles/` (base, views, components, features) |
 | `apps/sim-cli` | `pnpm sim generate | match | season | calibrate | seasons` |
-| `tests/` | 67 Tests in 8 Dateien (world, engine, season, market, team, development, data, stadium) |
+| `tests/` | 72 Tests in 9 Dateien (world, engine, season, market, team, development, data, stadium, summer) |
 
 ### Ablauf eines Spieltags (`playDay` in `matchday.ts`)
 
@@ -160,6 +161,12 @@ Monate abschließen → Entwicklung → **Training der Woche** (inkl. Überlastu
 - Kacheln: Nächstes Spiel (Stärke, Form des Gegners, Zuschauerprognose), Tabellenausschnitt bzw. Serien in der Nachsaison, Kabine (Fitness/Moral/Form, Lazarett mit Schonen/Einsetzen). Darunter letzter Spieltag und Nachrichten (6, „alle anzeigen“). Vereinsleben steht in den Nachrichten und unter Verein.
 - Code: `views/Matchday.tsx` (Ablauf, Kopfleiste), `views/Week.tsx` (Streifen, Planung, Kacheln), Styles im Block „Spieltag-Cockpit“ in `views.css`. Live-Spiel unverändert.
 
+**Sommer 1 – Sommerpause als Highlight, Kern (28.11.2026, Details `docs/sommerpause.md`):**
+- Entscheidungen Matthias: Gespräche mit Geschichte (Antwort → Meldung mit Effekt), selbst entscheiden oder Co-Trainer; Exit-Gespräche wirken auf die Sommerentwicklung und die Moral zum Saisonstart; Transfermarkt als Phase entfällt, Deadline Day vorerst nicht; 4–6 Testspiele.
+- Reiter Spieltag in der Sommerpause: Kopfleiste mit „Weiter“ und offenen Aufgaben, Sommerkalender (Phasen als Kacheln mit Testspielen), Aufgabenliste je Phase mit Co-Trainer-Knopf.
+- Kaderplanung: Exit-Gespräche mit jedem bleibenden Spieler (8 Themen, je 3–4 Antworten). Vorbereitung: Testspiele planen (Datum, Gegner, Heim/Auswärts), live oder sofort, ohne Statistik.
+- Langzeit-Balance unverändert (`pnpm sim seasons 4`).
+
 **Saisonwechsel (bisher):** Verträge, Klauseln, Karriereende, neue freie Spieler, KI-Kaderauffüllung, Nachwuchs für den menschlichen Verein, neue Aufstellungen, Chemie-Saat, Moral pendelt sich ein. Alterung/Entwicklung siehe Meilenstein 7.
 
 ### Sommerpause – Ausbaustand der Phasen
@@ -170,12 +177,11 @@ Festgehalten am 27.11.2026 (Matthias): Die Phasen, die bisher nur Platzhalter si
 |---|---|---|
 | Saisonende | Meister, Abstieg, Prämien, Abschluss der Monate | fertig |
 | Saisonbilanz | Bewertung durch den Vorstand mit Vertrauen, Urlaub (Fitness, Form, Moral, Eingespieltheit) | fertig |
-| Vertragsgespräche | nur Markt-Zeitraum bis 25.05. + Bericht | **Platzhalter** – keine eigenen Gespräche (z. B. Spielerwünsche, Rollen, Gehaltsforderungen, Abwanderungsdruck) |
-| Transfermarkt | nur Markt-Zeitraum bis 20.06. + Bericht | **Platzhalter** – keine eigene Marktdynamik (z. B. Transferphase der KI, Ausland, letzte freie Spieler, Deadline) |
+| Kaderplanung (früher Vertragsgespräche) | Saison-Exit-Gespräche mit Wirkung auf Sommer und Startmoral, Markt läuft weiter, Bericht | fertig (Sommer 1) |
 | Sommertraining | Entwicklungsschritt, Tag der Leistungstests, Nachwuchsjahrgang | fertig (Trainingsschwerpunkte noch nicht wählbar) |
 | Saisonwechsel & Trainingsauftakt | Verträge, Karriereende, Kaderauffüllung, neues Ziel | fertig |
 | Trainingslager | Wochenplan aus dem Training wirkt anderthalbfach, dazu pauschaler Zuwachs bei Chemie | teilweise – noch ohne Ort/Kosten/Dauer und Verletzungsrisiko |
-| Vorbereitungsspiele | pauschaler Zuwachs bei Chemie und Eingespieltheit | **Platzhalter** – keine echten Testspiele (Gegner wählen, Spiele simulieren, Reihen testen) |
+| Vorbereitungsspiele | 4–6 echte Testspiele (ab Trainingsauftakt planbar), dazu pauschaler Zuwachs | fertig (Sommer 1) |
 
 ## Kalibrierung (10 Saisons, siehe `docs/kalibrierung.md`)
 
@@ -202,7 +208,7 @@ Offene Punkte: Tore ins leere Tor zu selten (0,15 statt 0,3–0,5 je Spiel), Üb
 
 ## Nächste Schritte
 
-1. **Als Nächstes (Reihenfolge Matthias, 28.11.2026):** ~~Wochencockpit~~ (erledigt) → Sommerpause ausprogrammieren (Vertragsgespräche, Transfermarkt, Trainingslager, Vorbereitungsspiele, Dauerkarten) → 12b Stadionausbau
+1. **Als Nächstes (Reihenfolge Matthias, 28.11.2026):** ~~Wochencockpit~~ (erledigt) → Sommerpause: ~~Sommer 1~~ (erledigt) → **Sommer 2 – Show** (Awards/Jahrbuch/Abschiede/Trikotversteigerung, Vorstandssitzung mit Etat/Ultimatum/Urlaub, Medientag mit Pressekonferenz/Dauerkarten/Trikot, Trainingslager mit Camp-Wahl) → Sommer 3 (Combine, Sommerpläne, Talenteabend, Positionsumschulung, Eishockey-News-Saisonvorschau) → 12b Stadionausbau
 2. **Meilenstein 12b – Stadionausbau** (Plätze je Bereich, Komfort, Logen, Bauzeit, Finanzierung; Nachfrage-Überhang aus 12a als Grundlage)
 3. Neu vorgemerkt (28.11.2026, später mit den offenen Punkten): **Jugendarbeit mit Investition** – mehr Geld in die Nachwuchsarbeit (Akademie, Jugendtrainer) = bessere Nachwuchsjahrgänge; **Spielfeld-Grafik im Live-Spiel** – Eisfläche parallel zum Ticker, auf der man sieht, wo sich das Spiel gerade abspielt, Schüsse und Tore als Punkte
 4. Offen aus M12a: Dauerkarten (mit Sommerpause), Spieltagsaktionen für KI-Vereine, Rivalitäten in der Datenwerkstatt, Zuschauer/Stimmung im Live-Ticker

@@ -78,6 +78,12 @@ export function migrateWorld(raw: unknown): unknown {
     // Stadionbetrieb: Standardwerte; Platzaufteilung und Rivalen beim Laden (ensureChemistry → ensureStadium)
     w.schemaVersion = 16;
   }
+  if (w.schemaVersion === 16) {
+    // Sommerpause: Phase „Transfermarkt“ entfällt (Index 3) – spätere Phasen rücken eins nach vorn
+    const off = w.offseason as { phase?: number } | null | undefined;
+    if (off && typeof off.phase === 'number' && off.phase >= 3) w.offseason = { ...off, phase: off.phase - 1 };
+    w.schemaVersion = 17;
+  }
   void SCHEMA_VERSION;
   return w;
 }
