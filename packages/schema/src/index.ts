@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /** Version des Spielstand-Formats. Bei Änderungen erhöhen und Migration ergänzen. */
-export const SCHEMA_VERSION = 17;
+export const SCHEMA_VERSION = 18;
 
 /** Interne Attributskala 1–200 (Anzeige 1–20). */
 export const Rating = z.number().int().min(1).max(200);
@@ -152,6 +152,50 @@ export const PhaseReportSchema = z.object({
   notes: z.array(z.string()),
 });
 export type PhaseReport = z.infer<typeof PhaseReportSchema>;
+
+/** Ergebnis einer Antwort (Gespräch, Pressekonferenz, Camp-Ereignis) */
+export const ChoiceResultSchema = z.object({ answer: z.string(), outcome: z.string(), tone: z.enum(['good', 'mixed', 'bad', 'neutral']).default('neutral') });
+
+export const SummerShowSchema = z.object({
+  /** Fanwahl „Spieler der Saison“ (ausgezählt) */
+  fanVote: z.string().nullable().default(null),
+  auction: z.object({
+    purpose: z.enum(['club', 'charity']),
+    results: z.array(z.object({ playerId: z.string(), amount: z.number() })),
+  }).nullable().default(null),
+  /** verabschiedete Spieler (Ehrenrunde) */
+  farewells: z.array(z.string()).default([]),
+});
+
+export const BoardMeetingSchema = z.object({
+  /** gewähltes Paket (null = offen) */
+  pkg: z.string().nullable().default(null),
+  /** Faktor auf den Gehaltsrahmen der neuen Saison */
+  salaryFactor: z.number().default(1),
+  /** Verschiebung des Saisonziels (Stufen) */
+  goalShift: z.number().int().default(0),
+  /** Zuschuss der Gesellschafter (€) zum Saisonstart */
+  grant: z.number().default(0),
+  negotiated: z.enum(['no', 'won', 'lost']).default('no'),
+  /** Urlaub: Ruhe oder Sommerpläne */
+  vacation: z.enum(['rest', 'plans']).nullable().default(null),
+  /** Ultimatum gestellt */
+  ultimatum: z.boolean().default(false),
+  outcome: z.string().nullable().default(null),
+});
+
+export const MediaDaySchema = z.object({
+  /** Pressekonferenz: Frage-ID → Antwort */
+  press: z.record(ChoiceResultSchema).default({}),
+  jersey: ChoiceResultSchema.nullable().default(null),
+});
+
+export const CampSchema = z.object({
+  choice: z.string().nullable().default(null),
+  weeks: z.number().int().default(1),
+  /** Ereignisse im Camp */
+  events: z.array(z.object({ id: z.string(), subject: z.string().nullable().default(null), result: ChoiceResultSchema.nullable().default(null) })).default([]),
+});
 
 /** Saison-Exit-Gespräch mit einem Spieler (Sommerpause, Phase Kaderplanung) */
 export const ExitTalkSchema = z.object({
@@ -533,6 +577,17 @@ export const ClubStadiumSchema = z.object({
   actions: z.record(z.string()).default({}),
   /** Heimspiele der laufenden Saison */
   games: z.array(HomeGameReportSchema).default([]),
+  /** Dauerkarten (Verkauf beim Medientag der Sommerpause) */
+  seasonTickets: z.object({
+    /** Rabatt gegenüber dem Einzelkauf aller Hauptrunden-Heimspiele */
+    discount: z.number().default(0.2),
+    campaign: z.enum(['none', 'early', 'family']).default('none'),
+    /** verkaufte Dauerkarten je Bereich (null = noch nicht verkauft) */
+    holders: StandValuesSchema.nullable().default(null),
+    /** Saison des Verkaufs */
+    season: z.number().int().default(0),
+    revenue: z.number().default(0),
+  }).default({}),
 });
 export type ClubStadium = z.infer<typeof ClubStadiumSchema>;
 
@@ -702,6 +757,10 @@ export const ClubSchema = z.object({
   stadium: ClubStadiumSchema.default({}),
   /** Rivalen (Derbys) */
   rivals: z.array(z.string()).default([]),
+  /** Ultimatum des Vorstands: Saisonziel der genannten Saison muss erreicht werden */
+  ultimatum: z.object({ season: z.number().int() }).nullable().default(null),
+  /** öffentlich ausgegebenes Ziel (Pressekonferenz): −1 tiefgestapelt, 0 Ziel des Vorstands, +1 Kampfansage */
+  ambition: z.number().int().default(0),
 });
 export type Club = z.infer<typeof ClubSchema>;
 
@@ -930,8 +989,31 @@ export const SeasonArchiveSchema = z.object({
   teams: z.object({ regular: z.array(TeamSeasonStatsSchema), post: z.array(TeamSeasonStatsSchema) }),
   /** Namen der Vereine zu dieser Zeit */
   clubs: z.record(z.object({ name: z.string(), shortName: z.string() })),
+  /** Ligaehrungen der Saison */
+  awards: z.array(z.object({ key: z.string(), label: z.string(), playerId: z.string().nullable(), clubId: z.string(), name: z.string(), value: z.string() })).default([]),
 });
 export type SeasonArchive = z.infer<typeof SeasonArchiveSchema>;
+
+/** Zustand der Sommerpause */
+export const OffseasonSchema = z.object({
+  phase: z.number().int().min(0),
+  testDay: TestDaySchema.optional(),
+  /** Kurzberichte je Phase (Schlüssel = Phasen-ID, z. B. „review“) */
+  reports: z.record(PhaseReportSchema).default({}),
+  /** Saison-Exit-Gespräche des Managers (Spieler-ID → Gespräch) */
+  talks: z.record(ExitTalkSchema).default({}),
+  /** Testspiele des Managers */
+  tests: z.array(TestGameSchema).default([]),
+  /** Saisonfinale: Fanwahl, Trikotversteigerung, Verabschiedungen */
+  show: SummerShowSchema.default({}),
+  /** Vorstandssitzung: Paket, Nachverhandlung, Urlaub */
+  board: BoardMeetingSchema.default({}),
+  /** Medientag: Pressekonferenz, Trikotvorstellung */
+  media: MediaDaySchema.default({}),
+  /** Trainingslager: Wahl, Dauer, Ereignisse */
+  camp: CampSchema.default({}),
+});
+export type Offseason = z.infer<typeof OffseasonSchema>;
 
 export const WorldSchema = z.object({
   schemaVersion: z.literal(SCHEMA_VERSION),
@@ -953,16 +1035,9 @@ export const WorldSchema = z.object({
   /** Chemie zwischen zwei Spielern (Schlüssel "idA|idB", sortiert), 0–100 */
   chemistry: z.record(z.number()).default({}),
   /** Sommerpause in Phasen (null = keine Sommerpause, Saison läuft) */
-  offseason: z.object({
-    phase: z.number().int().min(0),
-    testDay: TestDaySchema.optional(),
-    /** Kurzberichte je Phase (Schlüssel = Phasen-ID, z. B. „review“) */
-    reports: z.record(PhaseReportSchema).default({}),
-    /** Saison-Exit-Gespräche des Managers (Spieler-ID → Gespräch) */
-    talks: z.record(ExitTalkSchema).default({}),
-    /** Testspiele des Managers */
-    tests: z.array(TestGameSchema).default([]),
-  }).nullable().default(null),
+  offseason: OffseasonSchema.nullable().default(null),
+  /** Manager entlassen (Ultimatum verfehlt) */
+  fired: z.object({ clubId: z.string(), season: z.number().int(), text: z.string() }).nullable().default(null),
   /** Abgeschlossene Saisons (neueste zuletzt) */
   archive: z.array(SeasonArchiveSchema).default([]),
 });

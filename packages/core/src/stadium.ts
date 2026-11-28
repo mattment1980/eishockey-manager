@@ -6,6 +6,7 @@ import { overall, toDisplay } from './ratings.ts';
 import { businessManager, creditSponsorTermin } from './sponsors.ts';
 import { applyEffects, eventCtx, logEvent } from './events.ts';
 import { C } from './engine/constants.ts';
+import { bookExpense } from './economy.ts';
 import { ACTIONS, actionDef, type ActionDef } from './stadiumActions.ts';
 
 /**
@@ -76,6 +77,15 @@ export const ST = {
   FANBASE_MAX: 3,
   /** Planung: typischer Zuschlag aus Gästefans, Wochentag, Stars usw. gegenüber der Grundnachfrage */
   PLAN_UPLIFT: 1.08,
+  /** Dauerkarten: Anteil der erwarteten Zuschauer je Bereich, höchstens Anteil der Plätze, Anwesenheit, Treue-Zuschlag */
+  ST_RATE: { standing: 0.38, seated: 0.45, business: 0.55 } as StandValues,
+  ST_MAX: 0.65,
+  ST_SHOW: 0.92,
+  ST_CAMPAIGN: {
+    none: { label: 'keine Kampagne', cost: 0, factor: { standing: 1, seated: 1, business: 1 } },
+    early: { label: 'Frühbucher-Aktion', cost: 8000, factor: { standing: 1.12, seated: 1.12, business: 1.05 } },
+    family: { label: 'Familienpaket', cost: 5000, factor: { standing: 1.1, seated: 1.1, business: 1 } },
+  },
   /** Spieltagsaktion: Abnutzung je Wiederholung in den letzten 4 Heimspielen */
   WEAR: 0.6,
 };
@@ -244,7 +254,9 @@ export function homeGameForecast(world: World, fixture: Fixture, opts: { place?:
   // Überhang Stehplatz weicht teilweise auf Sitzplätze aus
   const spill = Math.max(0, demand.standing - seats.standing) * ST.SPILL;
   demand.seated += spill;
-  const attendance = map((s) => Math.round(Math.min(seats[s], demand[s])));
+  // Dauerkarten (nur Hauptrunde): Inhaber kommen zu 92 % – auch zu schwachen Spielen; Einzelkarten zahlen nur die übrigen
+  const held = heldSeats(world, home, fixture);
+  const attendance = map((s) => Math.round(Math.min(seats[s], Math.max(demand[s], held[s]))));
   const turnedAway = Math.round(Math.max(0, STANDS.reduce((t, s) => t + Math.max(0, demand[s] - attendance[s]), 0) - spill));
   // Freikarten füllen freie Plätze (ohne Eintritt)
   const freeBy = { standing: 0, seated: 0, business: 0 };
@@ -265,11 +277,58 @@ export function homeGameForecast(world: World, fixture: Fixture, opts: { place?:
     0, 100,
   );
   const homeEdge = homeEdgeOf(Math.min(1, fill), atmosphere);
-  const tickets = STANDS.reduce((t, s) => t + (attendance[s] - freeBy[s]) * prices[s], 0);
+  const tickets = STANDS.reduce((t, s) => t + Math.max(0, attendance[s] - freeBy[s] - held[s]) * prices[s], 0);
   return {
     fixtureId: fixture.id, derby, playoffs, top, base, factors, seats, prices, demand, attendance, away: awayN, free, turnedAway, total, fill,
     atmosphere: r1(atmosphere), homeEdge, tickets: Math.round(tickets), actionId: action?.id ?? null,
   };
+}
+
+/** Anwesende Dauerkarteninhaber je Bereich (nur Hauptrunde der Verkaufssaison) */
+export function heldSeats(world: World, club: Club, fixture: Fixture): StandValues {
+  const st = club.stadium.seasonTickets;
+  if (!st.holders || st.season !== world.season || fixture.stage !== 'regular') return { standing: 0, seated: 0, business: 0 };
+  return map((s) => Math.round(st.holders![s] * ST.ST_SHOW));
+}
+
+/** Hauptrunden-Heimspiele der Saison */
+const regularHomeGames = (world: World, clubId: string) => world.competition?.fixtures.filter((f) => f.home === clubId && f.stage === 'regular').length ?? 26;
+
+/** Prognose des Dauerkartenverkaufs für Rabatt und Kampagne */
+export function seasonTicketOffer(world: World, club: Club, discount: number, campaign: keyof typeof ST.ST_CAMPAIGN): { holders: StandValues; price: StandValues; revenue: number; cost: number } {
+  const seats = seatsOf(club), p = pricesOf(club), ref = refPrices(club);
+  const base = club.fanBase * ST.FANS_PER_POINT * (0.5 + 0.4 * (club.fanBase / 100)) * ST.PLAN_UPLIFT;
+  const mood = 1 + (club.mood.fans - 50) / 100;
+  const pf = clamp(1 + (discount - 0.2) * 1.5, 0.6, 1.4);
+  const amb = 1 + club.ambition * 0.06;
+  const camp = ST.ST_CAMPAIGN[campaign];
+  const games = regularHomeGames(world, club.id);
+  const holders = map((s) => {
+    const att = Math.min(seats[s], base * (seats[s] / club.arena.capacity) * clamp(Math.pow(ref[s] / p[s], ST.ELASTICITY[s]), 0.3, 1.8));
+    return Math.round(Math.min(seats[s] * ST.ST_MAX, att * ST.ST_RATE[s] * mood * pf * amb * camp.factor[s]));
+  });
+  const price = map((s) => Math.round(p[s] * games * (1 - discount)));
+  return { holders, price, revenue: STANDS.reduce((t, s) => t + holders[s] * price[s], 0), cost: camp.cost };
+}
+
+/** Dauerkarten-Bedingungen festlegen (vor dem Verkauf) */
+export function setSeasonTicketTerms(world: World, clubId: string, discount: number, campaign: keyof typeof ST.ST_CAMPAIGN): World {
+  return { ...world, clubs: world.clubs.map((c) => (c.id === clubId && c.stadium.seasonTickets.season !== world.season ? { ...c, stadium: { ...c.stadium, seasonTickets: { ...c.stadium.seasonTickets, discount: clamp(discount, 0, 0.4), campaign } } } : c)) };
+}
+
+/** Dauerkarten verkaufen (einmal je Saison): Geld vorab, Grundauslastung in der Hauptrunde */
+export function sellSeasonTickets(world: World, clubId?: string): World {
+  let w = world;
+  for (const c of world.clubs) {
+    if (clubId && c.id !== clubId) continue;
+    const st = c.stadium.seasonTickets;
+    if (st.season === world.season && st.holders) continue;
+    const offer = seasonTicketOffer(w, c, st.discount, st.campaign);
+    w = { ...w, clubs: w.clubs.map((x) => (x.id === c.id ? { ...x, stadium: { ...x.stadium, seasonTickets: { ...st, holders: offer.holders, season: world.season, revenue: offer.revenue } }, fanBase: st.campaign === 'family' ? Math.min(100, x.fanBase + 0.3) : x.fanBase } : x)) };
+    w = bookExpense(w, c.id, 'tickets', -offer.revenue);
+    if (offer.cost) w = bookExpense(w, c.id, 'matchday', offer.cost);
+  }
+  return w;
 }
 
 /** Heimvorteil der Engine aus Auslastung (Menge) und Stimmung (Art) */

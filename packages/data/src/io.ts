@@ -84,6 +84,10 @@ export function migrateWorld(raw: unknown): unknown {
     if (off && typeof off.phase === 'number' && off.phase >= 3) w.offseason = { ...off, phase: off.phase - 1 };
     w.schemaVersion = 17;
   }
+  if (w.schemaVersion === 17) {
+    // Sommer 2: Saisonfinale, Vorstandssitzung, Medientag, Trainingslager, Dauerkarten (Standardwerte)
+    w.schemaVersion = 18;
+  }
   void SCHEMA_VERSION;
   return w;
 }

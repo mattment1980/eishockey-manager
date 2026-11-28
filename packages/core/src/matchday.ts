@@ -1,4 +1,5 @@
 import type { World, Club, Player, Competition, Fixture, StatLine, Matchplan } from '@ehm/schema';
+import { OffseasonSchema } from '@ehm/schema';
 import { simulateMatch } from './engine/match.ts';
 import type { MatchInput, MatchResult, TeamInput } from './engine/types.ts';
 import { bookFixture, closeMonthsBetween, evaluateSeason } from './economy.ts';
@@ -177,7 +178,7 @@ export function playDay(world: World, preplayed: Record<string, MatchResult> = {
     const seasonEnd = `${w.competition!.year + 1}-08-01`;
     w = developMonths(w, w.date, seasonEnd);
     w = closeMonthsBetween(w, w.date, seasonEnd, () => null);
-    w = { ...w, offseason: { phase: 0, reports: {}, talks: {}, tests: [] } };
+    w = { ...w, offseason: OffseasonSchema.parse({ phase: 0 }) };
   }
   return { world: w, results };
 }

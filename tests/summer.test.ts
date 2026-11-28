@@ -107,3 +107,97 @@ describe('Sommerpause: Testspiele', () => {
     if (res.ok) { expect(res.world.offseason!.phase).toBe(4); expect(res.world.offseason!.tests).toEqual([]); }
   });
 });
+
+describe('Sommer 2: Saisonfinale, Vorstand, Medientag, Trainingslager', async () => {
+  const core = await import('@ehm/core');
+  const sum = (w: World, cat: string) => w.clubs.find((c) => c.id === me)!.finances.ledger.reduce((t, m) => t + (m.items[cat] ?? 0), 0);
+
+  it('Ehrungen, Fanwahl, Ehrenrunde, Versteigerung; Archiv bekommt die Ehrungen', () => {
+    const awards = core.seasonAwards(base);
+    expect(awards.map((a) => a.key)).toEqual(expect.arrayContaining(['mvp', 'scorer', 'goals', 'goalie', 'defense', 'coach']));
+    expect(core.allStarTeam(base).length).toBe(6);
+    const yb = core.yearbook(base, me);
+    expect(yb.places.length).toBeGreaterThan(40);
+    expect(yb.places.every((p) => p >= 1 && p <= 14)).toBe(true);
+    let w = core.countFanVote(base, me);
+    expect(w.offseason!.show.fanVote).toBe(core.fanVoteNominees(base, me)[0].playerId);
+    const merch = sum(w, 'merch');
+    w = core.runAuction(w, me, core.auctionCandidates(w, me).slice(0, 3).map((p) => p.id), 'club');
+    expect(w.offseason!.show.auction!.results.length).toBe(3);
+    expect(sum(w, 'merch')).toBeGreaterThan(merch);
+    expect(core.runAuction(w, me, ['x'], 'club')).toBe(w);
+    for (const d of core.departures(w, me).slice(0, 4)) w = core.honorFarewell(w, me, d.p.id);
+    expect(w.offseason!.show.farewells.length).toBeLessThanOrEqual(3);
+    const after = toPhase(w, 'kickoff');
+    expect(after.archive.at(-1)!.awards.length).toBeGreaterThanOrEqual(12);
+  });
+
+  it('Vorstand: Pakete je Vertrauen, Angriff hebt Ziel und bringt Zuschuss; Ultimatum', () => {
+    const conf = (w: World, v: number): World => ({ ...w, clubs: w.clubs.map((c) => (c.id === me ? { ...c, boardConfidence: v } : c)) });
+    let w = toPhase(base, 'review');
+    expect(core.boardPackages(conf(w, 30), me).map((p) => p.id)).not.toContain('attack');
+    expect(core.boardPackages(conf(w, 70), me).map((p) => p.id)).toContain('attack');
+    w = core.openBoardMeeting(conf(w, 20), me);
+    expect(w.offseason!.board.ultimatum).toBe(true);
+    expect(w.clubs.find((c) => c.id === me)!.ultimatum).toEqual({ season: w.season + 1 });
+    w = conf(w, 80);
+    w = core.choosePackage(w, me, 'attack');
+    w = core.setVacation(w, 'plans');
+    const k = toPhase(w, 'kickoff');
+    const plain = toPhase(core.choosePackage(conf(toPhase(base, 'review'), 80), me, 'steady'), 'kickoff');
+    const goal = (x: World) => core.GOALS.indexOf(x.clubs.find((c) => c.id === me)!.seasonGoal as (typeof core.GOALS)[number]);
+    expect(goal(k)).toBeGreaterThanOrEqual(goal(plain));
+    expect(sum(k, 'subsidy')).toBeGreaterThan(0);
+    expect(sum(plain, 'subsidy')).toBe(0);
+  });
+
+  it('Ultimatum verfehlt → Entlassung, letzte Chance setzt Vertrauen auf 25 %', () => {
+    const comp = base.competition!;
+    if (comp.champion === me) return;
+    const w0: World = { ...base, clubs: base.clubs.map((c) => (c.id === me ? { ...c, seasonGoal: 'title' as const, ultimatum: { season: comp.year } } : c)) };
+    const w = advanceOffseason(w0);
+    expect(w.fired?.clubId).toBe(me);
+    const l = core.lastChance(w);
+    expect(l.fired).toBeNull();
+    expect(l.clubs.find((c) => c.id === me)!.boardConfidence).toBe(25);
+  });
+
+  it('Medientag: Kampfansage, Trikot, Dauerkarten mit Vorab-Erlös und Grundauslastung', () => {
+    let w = toPhase(base, 'kickoff');
+    w = core.answerPress(w, me, 'goal', 'high');
+    expect(w.clubs.find((c) => c.id === me)!.ambition).toBe(1);
+    const merch = sum(w, 'merch');
+    w = core.presentJersey(w, me, 'classic');
+    expect(sum(w, 'merch')).toBeGreaterThan(merch);
+    expect(w.offseason!.media.jersey).toBeTruthy();
+    const tickets = sum(w, 'tickets');
+    w = core.setSeasonTicketTerms(w, me, 0.3, 'early');
+    w = core.sellSeasonTickets(w, me);
+    const st = w.clubs.find((c) => c.id === me)!.stadium.seasonTickets;
+    expect(st.holders!.standing).toBeGreaterThan(0);
+    expect(st.discount).toBeCloseTo(0.3);
+    expect(sum(w, 'tickets')).toBeGreaterThan(tickets);
+    const f = w.competition!.fixtures.find((x) => x.home === me && x.stage === 'regular')!;
+    const fc = core.homeGameForecast(w, f);
+    expect(fc.attendance.standing).toBeGreaterThanOrEqual(Math.round(st.holders!.standing * core.ST.ST_SHOW) - 1);
+  });
+
+  it('Trainingslager: Buchung, Kosten, zwei Ereignisse mit Antworten', () => {
+    let w = toPhase(base, 'kickoff');
+    w = core.bookCamp(w, 'alps', 2);
+    const travel = sum(w, 'travel');
+    w = advanceOffseason(w);
+    expect(OFFSEASON_PHASES[offseasonPhase(w)!].id).toBe('camp');
+    expect(sum(w, 'travel')).toBeLessThan(travel - 30000);
+    expect(w.offseason!.camp.events.length).toBe(2);
+    const e = w.offseason!.camp.events[0];
+    const v = core.campEventView(w, me, e.id)!;
+    w = core.answerCampEvent(w, me, e.id, v.ev.answers[0].id);
+    expect(w.offseason!.camp.events[0].result?.outcome).toBeTruthy();
+    // Medientag wurde beim Übergang von der Pressestelle abgeschlossen, Dauerkarten für alle Vereine verkauft
+    expect(w.offseason!.media.jersey).toBeTruthy();
+    expect(w.clubs.every((c) => c.stadium.seasonTickets.season === w.season && c.stadium.seasonTickets.holders)).toBe(true);
+    while (offseasonPhase(w) !== null) w = advanceOffseason(w);
+    expect(WorldSchema.safeParse(w).success).toBe(true);
+  });
+});

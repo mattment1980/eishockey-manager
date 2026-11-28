@@ -31,3 +31,7 @@ export * from './sponsors.ts';
 export * from './stadium.ts';
 export * from './exitTalks.ts';
 export * from './testGames.ts';
+export * from './awards.ts';
+export * from './boardMeeting.ts';
+export * from './mediaDay.ts';
+export * from './camp.ts';
