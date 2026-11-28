@@ -36,6 +36,7 @@ Dieses Dokument ist der Einstiegspunkt für jede neue Arbeitssitzung. Es fasst z
 | UI-Runde | Spieltag-Reiter als Wochencockpit (Kopfleiste mit Aktionen, Wochenstreifen Mo–So, Kacheln) | ✅ |
 | Sommer 1 | Sommerpause: Sommerkalender, Aufgabenliste, Saison-Exit-Gespräche (Kaderplanung), echte Testspiele; Phase Transfermarkt entfallen (siehe `docs/sommerpause.md`) | ✅ |
 | Sommer 2 | Saisonfinale (Ehrungen, Jahrbuch, Abschiede, Trikotversteigerung), Vorstandssitzung (Pakete, Nachverhandeln, Ultimatum, Entlassung, Urlaub), Medientag (Pressekonferenz, Trikot, Dauerkarten), Trainingslager mit Camp-Wahl und Ereignissen | ✅ |
+| Sommer 3 | Sommerpläne, Positionsumschulung, Talenteabend, Combine zum Trainingsauftakt, Saisonvorschau im Magazin „Eiszeit“ | ✅ |
 | **12b** | **Stadionausbau** | **als Nächstes** |
 | nebenbei | Dominanz des stärksten Vereins, offene Kalibrierungspunkte, mehrere Spielstände, Vertragsgespräche/Transfermarkt in der Sommerpause | offen |
 | später | Multiplayer (Server, Accounts, private Ligen) – bewusst hinten angestellt (Matthias, 27.11.2026) | später |
@@ -52,7 +53,7 @@ Dieses Dokument ist der Einstiegspunkt für jede neue Arbeitssitzung. Es fasst z
 
 | Paket | Inhalt |
 |---|---|
-| `packages/schema` | Datenmodell (Welt, Land, Liga, Verein, Spieler, Staff, Vertrag, Wettbewerb, Scouting, Markt, Matchplan, Coaching-Regeln, Chemie), aktuell **SCHEMA_VERSION 18** (v7: `Club.familiarity`, `World.offseason`, `FixtureResult.team`; v8: `Player.dev`, `Player.youthClub`; v9: `offseason.testDay`; v10: `offseason.reports` = Phasenberichte; v11: `Club.training`; v12: `Player.career`, `World.archive`; v13: `Player.injury`, `Player.injuries`, Staff-Rollen Arzt/Physio/Athletik, `Staff.ratings.medical`; v14: `Club.mood`, `Club.events`; v15: `Club.sponsors`, `Staff.ratings.business`; v16: `Club.stadium`, `Club.rivals`, `Club.arena.seats`; v17: `offseason.talks`, `offseason.tests`, Phase Transfermarkt entfällt; v18: `OffseasonSchema` mit `show`/`board`/`media`/`camp`, `Club.ultimatum`, `Club.ambition`, `stadium.seasonTickets`, `World.fired`, `SeasonArchive.awards`) |
+| `packages/schema` | Datenmodell (Welt, Land, Liga, Verein, Spieler, Staff, Vertrag, Wettbewerb, Scouting, Markt, Matchplan, Coaching-Regeln, Chemie), aktuell **SCHEMA_VERSION 19** (v7: `Club.familiarity`, `World.offseason`, `FixtureResult.team`; v8: `Player.dev`, `Player.youthClub`; v9: `offseason.testDay`; v10: `offseason.reports` = Phasenberichte; v11: `Club.training`; v12: `Player.career`, `World.archive`; v13: `Player.injury`, `Player.injuries`, Staff-Rollen Arzt/Physio/Athletik, `Staff.ratings.medical`; v14: `Club.mood`, `Club.events`; v15: `Club.sponsors`, `Staff.ratings.business`; v16: `Club.stadium`, `Club.rivals`, `Club.arena.seats`; v17: `offseason.talks`, `offseason.tests`, Phase Transfermarkt entfällt; v18: `OffseasonSchema` mit `show`/`board`/`media`/`camp`, `Club.ultimatum`, `Club.ambition`, `stadium.seasonTickets`, `World.fired`, `SeasonArchive.awards`; v19: `offseason.plans`, `offseason.rosters`, `Player.retrain`, `Player.combine`) |
 | `packages/core` | Spiellogik: `engine/` (`match.ts` = Zustand und Ablauf; Bereiche als Methoden in `lines`, `rules`, `modifiers`, `phases`, `shots`, `penalties`, `shootout`; dazu `state`, `types`, `constants`), `competition.ts` (Spielplan, Serien), `standings.ts` (Tabelle, Form, Teamstatistik), `matchday.ts` (Ablauf eines Spieltags), `economy.ts`, `scouting.ts`, `market.ts`, `coaching.ts`, `chemistry.ts`, `condition.ts` (Fitness & Form), `familiarity.ts` (Taktik-Eingespieltheit), `offseason.ts` (Phasen, Trainingslager), `board.ts` (Saisonbilanz des Vorstands), `phaseReports.ts` (Kurzberichte der Sommerpause), `training.ts` (Wochenplan, Co-Trainer, Einzeltraining), `history.ts` (Saisonarchiv), `injuries.ts` (Verletzungen), `staff.ts` (Staff-Markt), `events.ts` + `eventCatalog.ts` (Termine, Zufallsereignisse, Stimmung), `sponsors.ts` (Sponsoring), `stadium.ts` + `stadiumActions.ts` (Zuschauer, Preise, Catering, Fanshop, Spieltagsaktionen, Heimvorteil), `exitTalks.ts` (Saison-Exit-Gespräche), `testGames.ts` (Testspiele), `awards.ts` (Ehrungen, Jahrbuch, Abschiede, Versteigerung), `boardMeeting.ts` (Vorstandssitzung, Ultimatum), `mediaDay.ts` (Pressekonferenz, Trikot), `camp.ts` (Trainingslager), `lineup.ts`, `ratings.ts` (u. a. `effectiveRating`, `talentStars`) |
 | `packages/data` | Weltgenerator, Namen, Import/Export + Migration v1→v15 (`io.ts`), CSV mit Spaltenzuordnung (`csv.ts`), Datensatz-Neuaufbau (`rebuild.ts`), Nachwuchsjahrgang (`youth.ts`), Saisonwechsel (`transition.ts`), Sommerpause-Ablauf (`offseason.ts`) |
 | `apps/web` | Oberfläche (8 Reiter: Verein, Kader, Reihen, Taktik, Training, Staff, Spieltag, Liga); `store.tsx` = Spielstand mit Aktions-Warteschlange (Eingaben während einer Simulation werden danach erneut angewendet), Export/Import als Datei; `ui.tsx` = globale Fenster (`components/PlayerProfile`, `ClubSheet`, `HoverLayer`), `PlayerName`/`ClubName` für klickbare Namen, `data-tip` für Tooltips; CSS in `styles/` (base, views, components, features) |
@@ -174,6 +175,13 @@ Monate abschließen → Entwicklung → **Training der Woche** (inkl. Überlastu
 - Trainingsauftakt als Medientag: Pressekonferenz (öffentliches Ziel wird nächste Saison abgerechnet), Trikotvorstellung mit Hauptsponsor, Dauerkarten (Rabatt, Kampagne, Erlös vorab, Grundauslastung), Trainingslager buchen (4 Camps, 1–2 Wochen). Im Trainingslager zwei Ereignisse mit Antwortkarten.
 - Alles mit Standardentscheidung durch Co-Trainer, Vorstand oder Pressestelle beim Weiterklicken.
 
+**Sommer 3 – Feinschliff (28.11.2026, Details `docs/sommerpause.md`):**
+- Kaderplanung: Sommerpläne je Gruppe oder Spieler (Schwerpunkt verteilt das Sommerwachstum um, Regeneration bremst den Abbau), Co-Trainer-Vorschlag; Positionsumschulung (Seitenwechsel ≈ 3, Flügel ↔ Center ≈ 7, Sturm ↔ Abwehr ≈ 11 Monate) auch im Spielerprofil.
+- Sommertraining: Talenteabend mit Scouting-Bericht je Talent (Stärken, Baustellen, Bedarf, Zitat, Empfehlung) und „Co-Trainer entscheidet“.
+- Trainingsauftakt: Combine mit Sprint, Bankdrücken, Pendellauf, Schusshärte/Reaktionszeit, Bestwerte und Vorjahresvergleich.
+- Vorbereitung: Saisonvorschau als Sonderheft des fiktiven Magazins „Eiszeit“ (Power-Ranking, Favoriten, Geheimtipp, Abstiegskandidaten, Kadercheck mit Note). „Eishockey News“ geht wegen der Regel „keine realen Marken“ nicht.
+- Wirkt nur auf den Verein des Managers; KI-Entwicklung und Langzeit-Balance unverändert.
+
 **Saisonwechsel (bisher):** Verträge, Klauseln, Karriereende, neue freie Spieler, KI-Kaderauffüllung, Nachwuchs für den menschlichen Verein, neue Aufstellungen, Chemie-Saat, Moral pendelt sich ein. Alterung/Entwicklung siehe Meilenstein 7.
 
 **Grafik Schritt 1 – TV-Look (28.11.2026, Entscheidung Matthias: Sendungslook nach Vorbild TV-Einblendungen):**
@@ -191,11 +199,11 @@ Festgehalten am 27.11.2026 (Matthias): Die Phasen, die bisher nur Platzhalter si
 |---|---|---|
 | Saisonende | Meister, Abstieg, Prämien, Abschluss der Monate | fertig |
 | Saisonbilanz | Bewertung durch den Vorstand mit Vertrauen, Urlaub (Fitness, Form, Moral, Eingespieltheit) | fertig |
-| Kaderplanung (früher Vertragsgespräche) | Saison-Exit-Gespräche mit Wirkung auf Sommer und Startmoral, Markt läuft weiter, Bericht | fertig (Sommer 1) |
-| Sommertraining | Entwicklungsschritt, Tag der Leistungstests, Nachwuchsjahrgang | fertig (Trainingsschwerpunkte noch nicht wählbar) |
-| Saisonwechsel & Trainingsauftakt | Verträge, Karriereende, Kaderauffüllung, neues Ziel | fertig |
+| Kaderplanung (früher Vertragsgespräche) | Saison-Exit-Gespräche mit Wirkung auf Sommer und Startmoral, Sommerpläne und Umschulungen, Markt läuft weiter, Bericht | fertig (Sommer 1/3) |
+| Sommertraining | Entwicklungsschritt nach Sommerplänen, Tag der Leistungstests, Talenteabend | fertig (Sommer 3) |
+| Saisonwechsel & Trainingsauftakt | Verträge, Karriereende, Kaderauffüllung, neues Ziel, Combine, Medientag | fertig |
 | Trainingslager | Camp-Wahl (Ort, Dauer, Kosten, Risiko) und Ereignisse für den Manager, dazu Wochenplan ×1,5 und pauschaler Zuwachs | fertig (Sommer 2) |
-| Vorbereitungsspiele | 4–6 echte Testspiele (ab Trainingsauftakt planbar), dazu pauschaler Zuwachs | fertig (Sommer 1) |
+| Vorbereitungsspiele | 4–6 echte Testspiele (ab Trainingsauftakt planbar), Saisonvorschau im Magazin „Eiszeit“, dazu pauschaler Zuwachs | fertig (Sommer 1/3) |
 
 ## Kalibrierung (10 Saisons, siehe `docs/kalibrierung.md`)
 
@@ -222,11 +230,11 @@ Offene Punkte: Tore ins leere Tor zu selten (0,15 statt 0,3–0,5 je Spiel), Üb
 
 ## Nächste Schritte
 
-1. **Als Nächstes (Reihenfolge Matthias, 28.11.2026):** ~~Wochencockpit~~ (erledigt) → Sommerpause: ~~Sommer 1~~ ~~Sommer 2~~ (erledigt) → **Sommer 3** (Combine, Sommerpläne, Talenteabend, Positionsumschulung, Eishockey-News-Saisonvorschau) → 12b Stadionausbau
+1. **Als Nächstes (Reihenfolge Matthias, 28.11.2026):** ~~Wochencockpit~~ (erledigt) → Sommerpause: ~~Sommer 1~~ ~~Sommer 2~~ ~~Sommer 3~~ (erledigt) → **12b Stadionausbau**
 2. **Meilenstein 12b – Stadionausbau** (Plätze je Bereich, Komfort, Logen, Bauzeit, Finanzierung; Nachfrage-Überhang aus 12a als Grundlage)
 3. Neu vorgemerkt (28.11.2026, später mit den offenen Punkten): **Jugendarbeit mit Investition** – mehr Geld in die Nachwuchsarbeit (Akademie, Jugendtrainer) = bessere Nachwuchsjahrgänge; **Spielfeld-Grafik im Live-Spiel** – Eisfläche parallel zum Ticker, auf der man sieht, wo sich das Spiel gerade abspielt, Schüsse und Tore als Punkte
 4. Offen aus M12a: Dauerkarten (mit Sommerpause), Spieltagsaktionen für KI-Vereine, Rivalitäten in der Datenwerkstatt, Zuschauer/Stimmung im Live-Ticker
-5. Offen aus dem Training: Testspiele in der Vorbereitung, Trainingslager mit Ort/Kosten, Positionsumschulung
+5. Offen aus dem Training: Malus für Spieler auf fremder Position in der Engine (dann wird die Umschulung spürbarer; braucht Kalibrierung)
 6. Offen aus M9: Verletzung im Spiel mit Ticker, Staff-Vertragsgespräche
 7. Offen aus M10: Eiszeit-Versprechen nachverfolgen, Sperre automatisch, Events für KI-Vereine
 8. Offen aus M11: Sponsorenzeile in den Phasenberichten, Partner mit Bedingungen

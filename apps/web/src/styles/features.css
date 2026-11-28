@@ -200,6 +200,72 @@ button.trait { cursor: pointer; font-family: inherit; }
 .td-columns h4 { margin: 0 0 6px; }
 @media (prefers-reduced-motion: reduce) { .td-player, .td-result, .td-banner, .td-number.measuring { animation: none; } }
 
+/* Sommerpause: Sommerpläne, Umschulung, Combine, Talenteabend */
+.plan-groups { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
+.plan-group { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: var(--panel-2); border-radius: 8px; }
+table.stats.plans select { max-width: 11rem; }
+table.stats.plans th:nth-child(2), table.stats.plans td:nth-child(2) { text-align: left; }
+table.stats.plans th:first-child, table.stats.plans td:first-child { width: 3rem; }
+.linkbtn { background: none; border: 0; padding: 0; color: var(--ice); cursor: pointer; text-decoration: underline dotted; font: inherit; }
+.retrain { display: inline-flex; align-items: center; gap: 6px; }
+.retrain-bar { display: inline-block; width: 60px; height: 6px; border-radius: 3px; background: var(--panel-2); overflow: hidden; }
+.retrain-bar i { display: block; height: 100%; background: var(--ice); }
+.sheet-retrain, .sheet-combine { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 8px; }
+.combine-leaders { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 10px 0 14px; }
+.combine-tile { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; background: var(--panel-2); border-radius: 10px; border-top: 3px solid var(--ice); }
+.combine-tile b { font-size: 1.35rem; }
+.combine-tile b small { font-size: 0.75rem; color: var(--muted); font-weight: 600; }
+.combine-tile.riser { border-top-color: var(--good); }
+.combine-table th.sortable { cursor: pointer; }
+.combine-table th.active { color: var(--ice); }
+.combine-delta { margin-left: 4px; font-size: 0.7rem; }
+.combine-delta.up { color: var(--good); }
+.combine-delta.down { color: var(--goal); }
+.talent-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin-top: 10px; }
+.talent-card { display: flex; flex-direction: column; gap: 8px; padding: 12px; background: var(--panel-2); border-radius: 12px; border: 1px solid var(--line); }
+.talent-card.rec { border-color: var(--good); }
+.talent-card header { display: flex; align-items: center; gap: 10px; }
+.talent-card header > div { flex: 1; min-width: 0; }
+.talent-stars { color: var(--warn); letter-spacing: 1px; white-space: nowrap; }
+.talent-facts { margin: 0; display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 4px 8px; font-size: 0.86rem; }
+.talent-facts dt { color: var(--muted); }
+.talent-facts dd { margin: 0; }
+.talent-card footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: auto; }
+
+/* Sommerpause: Saisonvorschau im Magazin */
+.magazine { padding: 0; overflow: hidden; }
+.mag-mast { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; padding: 16px 20px 12px; background: linear-gradient(120deg, #0b2742, #12456e); border-bottom: 4px solid var(--goal); }
+.mag-name { font-family: Georgia, 'Times New Roman', serif; font-size: 2.6rem; font-weight: 900; letter-spacing: -1px; line-height: 1; text-transform: uppercase; color: #fff; }
+.mag-claim { font-size: 0.8rem; letter-spacing: 3px; text-transform: uppercase; color: #9ccbf0; }
+.mag-issue { display: flex; flex-direction: column; align-items: flex-end; text-align: right; color: #fff; }
+.mag-issue b { background: var(--goal); color: #fff; padding: 1px 8px; border-radius: 3px; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; }
+.mag-cover { display: flex; gap: 16px; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.mag-kicker { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 2px; color: var(--goal); font-weight: 800; }
+.mag-headline { font-family: Georgia, 'Times New Roman', serif; font-size: 1.8rem; margin: 2px 0 6px; line-height: 1.1; }
+.mag-cols { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; padding: 16px 20px; }
+.mag-h { font-family: Georgia, 'Times New Roman', serif; margin: 6px 0 8px; display: flex; align-items: center; gap: 8px; border-bottom: 2px solid var(--line); padding-bottom: 4px; }
+.mag-col .mag-h:not(:first-child) { margin-top: 16px; }
+.mag-ranking { list-style: none; margin: 0; padding: 0; }
+.mag-ranking li { display: grid; grid-template-columns: 2rem minmax(0, 1fr) 3rem 2.6rem; gap: 2px 8px; align-items: baseline; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.mag-ranking li.mine { background: color-mix(in srgb, var(--ice) 10%, transparent); }
+.mag-rank { font-family: Georgia, serif; font-size: 1.2rem; font-weight: 900; text-align: center; }
+.mag-str { font-weight: 700; text-align: right; }
+.mag-trend { font-size: 0.78rem; text-align: right; color: var(--muted); }
+.mag-trend.up { color: var(--good); }
+.mag-trend.down { color: var(--goal); }
+.mag-comment { grid-column: 2 / -1; color: var(--muted); }
+.mag-box { padding: 10px 12px; background: var(--panel-2); border-radius: 8px; margin-bottom: 8px; }
+.mag-box p { margin: 6px 0; }
+.mag-own { margin: 0 20px 12px; padding: 14px 16px; border: 2px solid var(--ice); border-radius: 12px; }
+.mag-own-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.mag-own-grid h4 { margin: 0 0 4px; }
+.mag-own-grid ul { margin: 0; padding-left: 18px; }
+.mag-grade { font-family: Georgia, serif; font-size: 2rem; font-weight: 900; width: 3rem; height: 3rem; display: grid; place-items: center; border-radius: 50%; background: var(--panel-2); }
+.mag-grade.g-A, .mag-grade.g-B { color: var(--good); }
+.mag-grade.g-D, .mag-grade.g-E { color: var(--goal); }
+.mag-foot { padding: 0 20px 14px; }
+@media (max-width: 760px) { .mag-cols, .mag-own-grid { grid-template-columns: minmax(0, 1fr); } .mag-name { font-size: 2rem; } }
+
 /* Sommerpause: Kurzbericht je Phase */
 .phase-report { border-left: 4px solid var(--line); }
 .phase-report.tone-good { border-left-color: var(--good); }

@@ -4,7 +4,9 @@ import { WorldSchema } from '@ehm/schema';
 import { beginSeason, initScouting, submitOffer, withdrawOffer, signYouth, releaseYouth, startWeek, hireStaff, releaseStaff, resolvePending, acceptOffer, rejectOffer, negotiateOffer, autoDecide, businessManager, changePrices, setCateringMode, stadiumMonth,
   answerTalk, coachTalks, scheduleTest, removeTest, coachPlanTests, playTest, type MatchResult, type OfferResponse,
   countFanVote, honorFarewell, runAuction, choosePackage, negotiateBoard, setVacation, answerPress, presentJersey,
-  setSeasonTicketTerms, sellSeasonTickets, bookCamp, answerCampEvent, lastChance, ST } from '@ehm/core';
+  setSeasonTicketTerms, sellSeasonTickets, bookCamp, answerCampEvent, lastChance, ST,
+  setPlan, setGroupPlan, coachPlans, startRetrain, cancelRetrain, coachYouth, type PlanGroup } from '@ehm/core';
+import type { Position } from '@ehm/schema';
 import { generateWorld, migrateWorld, advanceOffseason, ensureChemistry, exportWorldJson, importWorldJson } from '@ehm/data';
 
 const KEY = 'ehm.save.v1';
@@ -94,6 +96,15 @@ interface Store {
   answerCampEvent: (id: string, answerId: string) => void;
   /** nach der Entlassung weiterspielen (letzte Chance) */
   lastChance: () => void;
+  /** Sommerpläne */
+  setPlan: (playerId: string, planId: string) => void;
+  setGroupPlan: (group: PlanGroup, planId: string) => void;
+  coachPlans: () => void;
+  /** Positionsumschulung */
+  startRetrain: (playerId: string, to: Position) => void;
+  cancelRetrain: (playerId: string) => void;
+  /** Talenteabend: Co-Trainer entscheidet den Jahrgang */
+  coachYouth: () => void;
   /** Wochenablauf: Training der anstehenden Woche ausführen */
   startWeek: () => void;
   /** Vor Spielbeginn: Welt komplett ersetzen (z. B. nach Import oder Neuaufbau) */
@@ -260,6 +271,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       bookCamp: (c, weeks) => act((w) => bookCamp(w, c, weeks)),
       answerCampEvent: (e, a) => act((w, id) => (id ? answerCampEvent(w, id, e, a) : w)),
       lastChance: () => act((w) => lastChance(w)),
+      setPlan: (p, plan) => act((w) => setPlan(w, p, plan)),
+      setGroupPlan: (g, plan) => act((w, id) => (id ? setGroupPlan(w, id, g, plan) : w)),
+      coachPlans: () => act((w, id) => (id ? coachPlans(w, id) : w)),
+      startRetrain: (p, to) => act((w) => startRetrain(w, p, to).world),
+      cancelRetrain: (p) => act((w) => cancelRetrain(w, p)),
+      coachYouth: () => act((w, id) => (id ? coachYouth(w, id) : w)),
       answerTalk: (playerId, answerId) => act((w) => answerTalk(w, playerId, answerId)),
       coachTalks: () => act((w) => coachTalks(w)),
       scheduleTest: (date, opponent, home) => act((w) => scheduleTest(w, date, opponent, home)),

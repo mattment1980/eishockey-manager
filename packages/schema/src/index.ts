@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /** Version des Spielstand-Formats. Bei Änderungen erhöhen und Migration ergänzen. */
-export const SCHEMA_VERSION = 18;
+export const SCHEMA_VERSION = 19;
 
 /** Interne Attributskala 1–200 (Anzeige 1–20). */
 export const Rating = z.number().int().min(1).max(200);
@@ -330,6 +330,20 @@ export const PlayerSchema = z.object({
   injury: InjurySchema.nullable().default(null),
   /** Verletzungshistorie (neueste zuletzt, höchstens 20) */
   injuries: z.array(z.object({ kind: InjuryKindSchema, date: z.string(), days: z.number().int() })).default([]),
+  /** Positionsumschulung (Fortschritt 0–1; bei 1 wechselt die Position) */
+  retrain: z.object({ to: PositionSchema, progress: z.number(), since: z.string() }).nullable().default(null),
+  /** Leistungsdaten vom Combine zum Trainingsauftakt (neueste zuletzt, höchstens 3) */
+  combine: z.array(z.object({
+    season: z.number().int(),
+    /** 30-m-Sprint in Sekunden */
+    sprint: z.number(),
+    /** Wiederholungen Bankdrücken 80 kg */
+    bench: z.number(),
+    /** Ausdauer-Stufe (Pendellauf) */
+    endurance: z.number(),
+    /** Schussgeschwindigkeit km/h (Feldspieler) bzw. Reaktionszeit ms (Torhüter) */
+    shot: z.number(),
+  })).default([]),
 });
 export type Player = z.infer<typeof PlayerSchema>;
 
@@ -1012,6 +1026,10 @@ export const OffseasonSchema = z.object({
   media: MediaDaySchema.default({}),
   /** Trainingslager: Wahl, Dauer, Ereignisse */
   camp: CampSchema.default({}),
+  /** Sommerpläne: Spieler-ID → Schwerpunkt (fehlt = ausgewogen) */
+  plans: z.record(z.string()).default({}),
+  /** Kader aller Vereine bei Saisonende (für Zu- und Abgänge in der Saisonvorschau) */
+  rosters: z.record(z.array(z.string())).default({}),
 });
 export type Offseason = z.infer<typeof OffseasonSchema>;
 

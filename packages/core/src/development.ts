@@ -4,6 +4,7 @@ import { overall, toDisplay, ageOn, talentStars } from './ratings.ts';
 import { hash01, monthsBetween, monthKey } from './calendar.ts';
 import { hasTrait } from './chemistry.ts';
 import { trainingDev, clearTrainingLog } from './training.ts';
+import { planOf, planWeights, advanceRetrain } from './summerPlans.ts';
 
 /**
  * Spielerentwicklung und Alterung (Konzept „spielerentwicklung“):
@@ -141,7 +142,9 @@ const roundBy = (v: number, key: string) => {
 export function developPlayer(world: World, p: Player, date: string, share: number, declineShare: number, tag: string): Player {
   const f = devFactors(world, p, date, declineShare === 0);
   // Trainingsschwerpunkte verschieben, welche Attribute wachsen (nur während der Saison)
-  const tw = declineShare === 0 && p.contract ? trainingDev(world.clubs.find((c) => c.id === p.contract!.clubId), p).weights : {};
+  // Im Sommer übernimmt der Sommerplan diese Rolle
+  const plan = declineShare > 0 ? planOf(world, p) : null;
+  const tw = declineShare === 0 && p.contract ? trainingDev(world.clubs.find((c) => c.id === p.contract!.clubId), p).weights : plan ? planWeights(plan) : {};
   // Sommerform: im Mittel 1, einzelne Spieler nutzen den Sommer viel besser oder schlechter (nur im Sommerschritt)
   // Saison-Exit-Gespräch (Sommerpause) verstärkt oder dämpft den Sommerschritt
   const summerForm = declineShare > 0 ? summerFormOf(`${tag}:${p.id}`) * (world.offseason?.talks?.[p.id]?.dev ?? 1) * (p.contract && world.clubs.find((c) => c.id === p.contract!.clubId)?.controller.type === 'human' && world.offseason?.board?.vacation === 'plans' ? 1.03 : 1) : 1;
@@ -149,7 +152,7 @@ export function developPlayer(world: World, p: Player, date: string, share: numb
   const ovr = overall(p);
   const gap = Math.max(0, p.hidden.potential - ovr);
   // gewünschter Zuwachs der Gesamtstärke in diesem Schritt
-  let growth = gap * DEV.YEAR_RATE * share * f.total * summerForm;
+  let growth = gap * DEV.YEAR_RATE * share * f.total * summerForm * (plan?.growth ?? 1);
   // Entwicklungssprung im Sommer
   const jump = declineShare > 0 && gap > 12 && ageG <= 23 && hash01(`${tag}:${p.id}:sprung`) < DEV.JUMP_CHANCE * f.talent;
   if (jump) growth += gap * 0.25;
@@ -164,7 +167,7 @@ export function developPlayer(world: World, p: Player, date: string, share: numb
     g.keys.forEach((k, i) => {
       const cls = g.cls[k];
       let delta = mean > 0 ? growth * (weights[i] / mean) * noise(k) : 0;
-      delta -= declineByAge(ageG, cls) * declineShare * (1.15 - p.hidden.professionalism / 400) * noise(`${k}:abbau`) * (2 - Math.min(1.6, summerForm));
+      delta -= declineByAge(ageG, cls) * declineShare * (1.15 - p.hidden.professionalism / 400) * noise(`${k}:abbau`) * (2 - Math.min(1.6, summerForm)) * (plan?.decline ?? 1);
       if (k === 'leadership') delta += (f.age >= 22 ? 1.5 : 0.5) * share;
       if (k === 'discipline') delta += (hash01(`${tag}:${p.id}:disz`) - 0.5) * 4 * share;
       const v = vals[k] + roundBy(delta, `${tag}:${p.id}:${k}:r`);
@@ -210,7 +213,7 @@ export function developMonths(world: World, from: string, to: string): World {
     const date = `${m}-28`;
     players = players.map((p) => logHistory(developPlayer({ ...world, players }, p, date, DEV.SEASON_SHARE / DEV.SEASON_MONTHS, 0, m), m));
   }
-  return clearTrainingLog({ ...world, players });
+  return advanceRetrain(clearTrainingLog({ ...world, players }), months.length, `${months[months.length - 1]}-28`);
 }
 
 export interface DevReportLine {
@@ -238,7 +241,8 @@ export function developSummer(world: World, year: number): { world: World; repor
     report.set(p.id, { playerId: p.id, before, after, jump });
     return logHistory(np, `${year}-07`);
   });
-  return { world: { ...world, players }, report };
+  // Umschulungen machen im Sommer einen großen Schritt (≈ drei Monate)
+  return { world: advanceRetrain({ ...world, players }, 3, date), report };
 }
 
 /** Nachrichten zum Sommerschritt für den eigenen Verein */
