@@ -3,6 +3,7 @@ import { teamStrength } from '@ehm/core';
 import { useStore } from '../store.tsx';
 import { Crest } from '../components/Crest.tsx';
 import { PROFILE_LABEL, euro } from '../labels.ts';
+import logo from '../assets/logo-large.webp';
 
 export function ClubSelect({ onWorkshop }: { onWorkshop: () => void }) {
   const { world, byId, chooseClub, newGame, hasTemplate, loadTemplate } = useStore();
@@ -18,7 +19,8 @@ export function ClubSelect({ onWorkshop }: { onWorkshop: () => void }) {
   return (
     <div className="select-screen">
       <div className="hero">
-        <div className="hero-kicker">Eishockey-Manager · Testbuild</div>
+        <img className="hero-logo" src={logo} alt="Pro Hockey Manager" />
+        <div className="hero-kicker">Testbuild</div>
         <h1>Wähle deinen Verein</h1>
         <p>Testliga nach DEL2-Modell: 14 Vereine, 52 Hauptrundenspiele. Der Verein bestimmt den Schwierigkeitsgrad.</p>
         <div className="row-gap wrap hero-actions">
