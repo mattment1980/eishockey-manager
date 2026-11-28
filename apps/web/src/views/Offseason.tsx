@@ -1,4 +1,4 @@
-import { OFFSEASON_PHASES, phaseDate, regularTable, formatDate } from '@ehm/core';
+import { OFFSEASON_PHASES, phaseDate, regularTable, formatDate, youthOf, TEST } from '@ehm/core';
 import { offseasonPhase } from '@ehm/data';
 import { useStore } from '../store.tsx';
 import { Crest } from '../components/Crest.tsx';
@@ -7,20 +7,29 @@ import { YouthDecisions } from './Youth.tsx';
 import { TestDayShow } from '../components/testday/TestDayShow.tsx';
 import { PhaseReportCard } from '../components/PhaseReportCard.tsx';
 import { useEffect, useState } from 'react';
+import { ExitTalks } from './offseason/ExitTalks.tsx';
+import { TestGames, LiveTestMatch, testWindowEnd, type LiveTest } from './offseason/TestGames.tsx';
 
-/** Sommerpause in Phasen: Saisonbilanz, Verhandlungen, Saisonwechsel, Trainingslager, Vorbereitung */
+const shortDate = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', timeZone: 'UTC' });
+
+interface Task { label: string; done: boolean; note?: string; action?: { label: string; run: () => void } }
+
+/** Sommerpause als eigener Spielmodus: Kopfleiste, Sommerkalender, Aufgaben je Phase, Inhalte der Phase */
 export function Offseason() {
-  const { world, club, clubById, advanceOffseason } = useStore();
+  const { world, club, clubById, advanceOffseason, coachTalks, coachPlanTests, playTest } = useStore();
   const phase = offseasonPhase(world) ?? 0;
   const testDay = world.offseason?.testDay;
   const [showTests, setShowTests] = useState(false);
   const reports = world.offseason?.reports ?? {};
-  // angezeigter Bericht: standardmäßig der der aktuellen Phase, ältere per Klick auf die Zeitleiste
+  // angezeigter Bericht: standardmäßig der der aktuellen Phase, ältere per Klick auf den Kalender
   const [viewing, setViewing] = useState<string | null>(null);
-  useEffect(() => setViewing(null), [phase]);
+  const [confirm, setConfirm] = useState(false);
+  const [live, setLive] = useState<LiveTest | null>(null);
+  useEffect(() => { setViewing(null); setConfirm(false); }, [phase]);
   // Beim Erreichen des Sommertrainings öffnet sich der Tag der Leistungstests von selbst
   useEffect(() => { if (testDay && !testDay.seen) setShowTests(true); }, [testDay?.seen, testDay?.lines.length]);
   if (!club) return null;
+  if (live) return <LiveTestMatch live={live} onClose={() => setLive(null)} />;
   const comp = world.competition!;
   const ph = OFFSEASON_PHASES[phase];
   const next = OFFSEASON_PHASES[phase + 1];
@@ -28,43 +37,102 @@ export function Offseason() {
   const nextLabel = next ? `Weiter: ${next.name}` : 'Saison starten';
   const shown = viewing ?? (reports[ph.id] ? ph.id : null);
   const shownPhase = OFFSEASON_PHASES.find((p) => p.id === shown);
-  const firstGame = !next || ph.newSeason ? comp.fixtures.find((f) => f.day === 1)?.date : null;
+  const firstGame = ph.newSeason ? comp.fixtures.find((f) => f.day === 1)?.date : null;
+  const tests = world.offseason?.tests ?? [];
+  const talks = Object.values(world.offseason?.talks ?? {});
+  const until = testWindowEnd(world);
+
+  // Aufgaben der aktuellen Phase
+  const tasks: Task[] = [];
+  if (ph.id === 'talks') {
+    const open = talks.filter((t) => !t.answer).length;
+    tasks.push({ label: 'Saison-Exit-Gespräche führen', done: open === 0, note: `${talks.length - open} von ${talks.length}`, action: open ? { label: 'Co-Trainer führt sie', run: coachTalks } : undefined });
+    const expiring = world.players.filter((p) => p.contract?.clubId === club.id && p.contract.untilSeason <= world.season && !p.nextContract).length;
+    tasks.push({ label: 'Auslaufende Verträge klären (Kader › Planer)', done: expiring === 0, note: expiring ? `${expiring} offen` : 'alle geklärt' });
+  }
+  if (ph.id === 'summer') {
+    const youth = youthOf(world, club.id).length;
+    tasks.push({ label: 'Nachwuchsjahrgang entscheiden', done: youth === 0, note: youth ? `${youth} Talente offen` : 'erledigt' });
+    if (testDay && !testDay.seen) tasks.push({ label: 'Tag der Leistungstests ansehen', done: false, action: { label: 'Ansehen', run: () => setShowTests(true) } });
+  }
+  if (ph.newSeason) {
+    tasks.push({ label: `Testspiele planen (${TEST.MIN}–${TEST.MAX})`, done: tests.length >= TEST.MIN, note: `${tests.length} geplant`, action: tests.length < TEST.MIN ? { label: 'Co-Trainer plant', run: coachPlanTests } : undefined });
+    const due = tests.filter((t) => !t.result && t.date < until);
+    if (due.length) tasks.push({ label: 'Testspiele dieses Abschnitts austragen', done: false, note: `${due.length} offen`, action: { label: 'Alle sofort spielen', run: () => due.forEach((t) => playTest(t.id)) } });
+    tasks.push({ label: 'Reihen und Taktik für die Saison einstellen', done: true, note: 'spielen sich im Trainingslager und in den Testspielen ein' });
+  }
+  const openTasks = tasks.filter((t) => !t.done);
+  const onNext = () => { if (openTasks.length && !confirm) { setConfirm(true); return; } setConfirm(false); advanceOffseason(); };
+
+  // Sommerkalender: Phasen als Kacheln mit Datum, Testspielen und Status
+  const start = (i: number) => phaseDate(oldSeason, i);
+  const endOf = (i: number) => (i + 1 < OFFSEASON_PHASES.length ? phaseDate(oldSeason, i + 1) : comp.fixtures.find((f) => f.day === 1)?.date ?? null);
 
   return (
-    <div className="stack">
-      <div className="row-between">
-        <h2>Sommerpause</h2>
-        <span className="muted small right">{formatDate(world.date)}</span>
+    <div className="stack summer">
+      <div className="cockpit-bar">
+        <div className="cockpit-title">
+          <b>Sommerpause · {ph.name}</b>
+          <span className="muted small">Phase {phase + 1} von {OFFSEASON_PHASES.length} · {formatDate(world.date)}{firstGame ? ` · erster Spieltag ${formatDate(firstGame)}` : ''}</span>
+        </div>
+        <div className="cockpit-actions">
+          {openTasks.length > 0 && <span className="tag down" data-tip={openTasks.map((t) => t.label).join(' · ')}>{openTasks.length} {openTasks.length === 1 ? 'Aufgabe' : 'Aufgaben'} offen</span>}
+          <button className="btn primary" onClick={onNext}>{confirm ? 'Trotzdem weiter' : nextLabel}</button>
+        </div>
+      </div>
+      {confirm && <p className="alert small">Noch offen: {openTasks.map((t) => t.label).join(', ')}. Wenn du weitergehst, übernimmt der Co-Trainer (Gespräche mit Standardantwort, Testspiele sofort).</p>}
+
+      <div className="summer-cal">
+        {OFFSEASON_PHASES.map((p, i) => {
+          const from = start(i), to = endOf(i);
+          const inPhase = tests.filter((t) => p.newSeason && from && to && t.date >= from && t.date < to);
+          return (
+            <div key={p.id} className={`scal ${i < phase ? 'done' : i === phase ? 'now' : ''}${reports[p.id] ? ' has-report' : ''}${shown === p.id ? ' viewing' : ''}`}
+              onClick={reports[p.id] ? () => setViewing(p.id) : undefined} data-tip={`${p.text}${reports[p.id] ? ' – Klick zeigt den Bericht' : ''}`}>
+              <div className="scal-head"><i>{i < phase ? '✓' : i + 1}</i><span className="muted small">{from ? shortDate(from) : 'Mai'}</span></div>
+              <b>{p.name}</b>
+              {p.id === 'talks' && talks.length > 0 && <span className="small muted">{talks.filter((t) => t.answer).length}/{talks.length} Gespräche</span>}
+              {p.id === 'summer' && <span className="small muted">Leistungstests · Nachwuchs</span>}
+              {inPhase.map((t) => (
+                <span key={t.id} className={`tag ${t.result ? (t.result.score[0] > t.result.score[1] ? 'up' : 'down') : ''}`} data-tip={`Testspiel ${formatDate(t.date)}`}>
+                  {shortDate(t.date)} {clubById.get(t.opponent)?.shortName}{t.result ? ` ${t.result.score[0]}:${t.result.score[1]}` : ''}
+                </span>
+              ))}
+            </div>
+          );
+        })}
+        <div className={`scal start ${phase >= OFFSEASON_PHASES.length ? 'now' : ''}`}>
+          <div className="scal-head"><i>▶</i><span className="muted small">{comp.fixtures.find((f) => f.day === 1) && ph.newSeason ? shortDate(comp.fixtures.find((f) => f.day === 1)!.date) : 'Sep.'}</span></div>
+          <b>Saisonstart</b>
+        </div>
       </div>
 
-      <section className="card">
-        <ol className="phases">
-          {OFFSEASON_PHASES.map((p, i) => (
-            <li key={p.id} className={`${i < phase ? 'done' : i === phase ? 'now' : ''}${reports[p.id] ? ' has-report' : ''}${shown === p.id ? ' viewing' : ''}`}
-              onClick={reports[p.id] ? () => setViewing(p.id) : undefined}
-              data-tip={`${p.name}${phaseDate(oldSeason, i) ? ` · ab ${formatDate(phaseDate(oldSeason, i)!)}` : ''}: ${p.text}${reports[p.id] ? ' – Klick zeigt den Bericht' : ''}`}>
-              <i>{i < phase ? '✓' : i + 1}</i><span>{p.name}</span>
-            </li>
-          ))}
-          <li className={phase >= OFFSEASON_PHASES.length ? 'now' : ''} data-tip="Erster Spieltag der neuen Saison"><i>▶</i><span>Saisonstart</span></li>
-        </ol>
+      <section className="card phase-banner">
+        <div className="muted small">Phase {phase + 1} · {ph.date ? `ab ${formatDate(phaseDate(oldSeason, phase)!)}` : 'jetzt'}</div>
+        <h2>{ph.name}</h2>
+        <p className="small">{ph.text}</p>
+        {tasks.length > 0 && (
+          <ul className="task-list">
+            {tasks.map((t, i) => (
+              <li key={i} className={t.done ? 'done' : ''}>
+                <span className="task-check" aria-hidden="true">{t.done ? '✓' : '○'}</span>
+                <span>{t.label}{t.note && <span className="muted small"> · {t.note}</span>}</span>
+                {t.action && <button className="btn ghost small" onClick={t.action.run}>{t.action.label}</button>}
+              </li>
+            ))}
+          </ul>
+        )}
+        {ph.id === 'summer' && <p className="muted small">Mit der nächsten Phase greift der Saisonwechsel: Verträge enden, Vorverträge treten in Kraft, neue vereinslose Spieler kommen auf den Markt.</p>}
       </section>
 
-      <section className="card">
-        <div className="muted small">Phase {phase + 1} von {OFFSEASON_PHASES.length}</div>
-        <h3>{ph.name}</h3>
-        <p className="small">{ph.text}</p>
-        {!ph.newSeason && phase > 0 && <p className="muted small">Der Markt läuft: Verlängerungen und Vorverträge unter <b>Kader › Planer</b> und <b>Kader › Markt</b>. Neue Verträge gelten ab dem Saisonwechsel.</p>}
-        {ph.id === 'summer' && <p className="muted small">Im Sommertraining haben sich die Spieler weiterentwickelt – Junge legen zu, Ältere bauen ab. Die Ergebnisse gibt es beim Tag der Leistungstests, danach wartet der neue Nachwuchsjahrgang auf deine Entscheidung.</p>}
-        {ph.id === 'summer' && <p className="muted small">Mit der nächsten Phase greift der Saisonwechsel: Verträge enden, Vorverträge treten in Kraft, neue vereinslose Spieler kommen auf den Markt.</p>}
-        {ph.newSeason && <p className="muted small">Stelle jetzt Reihen und Taktik für die Saison ein – im Trainingslager und in der Vorbereitung spielen sich genau diese Reihen und Systeme ein.</p>}
-        {firstGame && <p className="muted small">Erster Spieltag: {formatDate(firstGame, true)}</p>}
-        <button className="btn primary big block" onClick={advanceOffseason}>{nextLabel}</button>
-      </section>
+      {ph.id === 'talks' && <ExitTalks />}
+      {ph.newSeason && <TestGames onLive={setLive} />}
 
       {shown && shownPhase && reports[shown] && (
         <PhaseReportCard title={`${shown === 'review' ? 'Der Vorstand bewertet die Saison' : `Bericht: ${shownPhase.name}`}${shown !== ph.id ? ' (frühere Phase)' : ''}`} report={reports[shown]} />
       )}
+      {shown === 'talks' && reports.transfer && <PhaseReportCard title="Bilanz der Kaderplanung: Zu- und Abgänge" report={reports.transfer} />}
+
 
       {testDay && (
         <section className={`card td-teaser ${testDay.seen ? '' : 'fresh'}`}>
@@ -92,7 +160,6 @@ export function Offseason() {
           </ul>
         </section>
       )}
-      <span hidden>{clubById.size}</span>
     </div>
   );
 }

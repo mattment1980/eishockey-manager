@@ -96,7 +96,7 @@ describe('Zustand, Eingespieltheit, Sommerpause (vor M7)', async () => {
     const seen: number[] = [];
     let guard = 0;
     while (data.offseasonPhase(w) !== null && guard++ < 20) { w = data.advanceOffseason(w); seen.push(data.offseasonPhase(w) ?? -1); }
-    expect(seen).toEqual([1, 2, 3, 4, 5, 6, 7, -1]);
+    expect(seen).toEqual([1, 2, 3, 4, 5, 6, -1]);
     expect(w.season).toBe(year + 1);
     expect(w.competition!.day).toBe(0);
     expect(WorldSchema.safeParse(w).success).toBe(true);
@@ -115,7 +115,7 @@ describe('Zustand, Eingespieltheit, Sommerpause (vor M7)', async () => {
     expect(review.lines.map((l) => l.label)).toEqual(expect.arrayContaining(['Sportlich', 'Finanzen', 'Kaderplanung', 'Zuschauer']));
     expect(review.notes[0]).toContain(`${before} %`);
     expect(w.clubs.find((c) => c.id === me)!.boardConfidence).toBe(core.seasonReview({ ...w, clubs: w.clubs.map((c) => (c.id === me ? { ...c, boardConfidence: before } : c)) }, me).confidenceAfter);
-    while (w.offseason && w.offseason.phase < 7) w = data.advanceOffseason(w);
+    while (w.offseason && w.offseason.phase < 6) w = data.advanceOffseason(w);
     expect(Object.keys(w.offseason!.reports)).toEqual(['review', 'talks', 'transfer', 'summer', 'kickoff', 'camp', 'preseason']);
     for (const r of Object.values(w.offseason!.reports)) expect(r.headline.length).toBeGreaterThan(5);
     if (process.env.SHOW_REPORTS) for (const [k, r] of Object.entries(w.offseason!.reports)) console.log(k, JSON.stringify(r, null, 1));

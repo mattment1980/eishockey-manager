@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { World, Club, Player, Matchplan, Terms, Training, ClubStadium, StandValues } from '@ehm/schema';
 import { WorldSchema } from '@ehm/schema';
-import { beginSeason, initScouting, submitOffer, withdrawOffer, signYouth, releaseYouth, startWeek, hireStaff, releaseStaff, resolvePending, acceptOffer, rejectOffer, negotiateOffer, autoDecide, businessManager, changePrices, setCateringMode, stadiumMonth, type OfferResponse } from '@ehm/core';
+import { beginSeason, initScouting, submitOffer, withdrawOffer, signYouth, releaseYouth, startWeek, hireStaff, releaseStaff, resolvePending, acceptOffer, rejectOffer, negotiateOffer, autoDecide, businessManager, changePrices, setCateringMode, stadiumMonth,
+  answerTalk, coachTalks, scheduleTest, removeTest, coachPlanTests, playTest, type MatchResult, type OfferResponse } from '@ehm/core';
 import { generateWorld, migrateWorld, advanceOffseason, ensureChemistry, exportWorldJson, importWorldJson } from '@ehm/data';
 
 const KEY = 'ehm.save.v1';
@@ -68,6 +69,14 @@ interface Store {
   setCateringMode: (mode: 'own' | 'lease') => void;
   /** Spieltagsaktion für ein Heimspiel (null = keine) */
   setMatchdayAction: (fixtureId: string, actionId: string | null) => void;
+  /** Sommerpause: Exit-Gespräche und Testspiele */
+  answerTalk: (playerId: string, answerId: string) => void;
+  coachTalks: () => void;
+  scheduleTest: (date: string, opponent: string, home: boolean) => void;
+  removeTest: (id: string) => void;
+  coachPlanTests: () => void;
+  /** Testspiel austragen (mit Ergebnis aus dem Live-Spiel oder sofort) */
+  playTest: (id: string, result?: MatchResult) => void;
   /** Wochenablauf: Training der anstehenden Woche ausführen */
   startWeek: () => void;
   /** Vor Spielbeginn: Welt komplett ersetzen (z. B. nach Import oder Neuaufbau) */
@@ -221,6 +230,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (clubId && patch.delegate && businessManager(x, clubId)) x = autoDecide(x, clubId, 'gm');
         return x;
       }),
+      answerTalk: (playerId, answerId) => act((w) => answerTalk(w, playerId, answerId)),
+      coachTalks: () => act((w) => coachTalks(w)),
+      scheduleTest: (date, opponent, home) => act((w) => scheduleTest(w, date, opponent, home)),
+      removeTest: (id) => act((w) => removeTest(w, id)),
+      coachPlanTests: () => act((w, clubId) => (clubId ? coachPlanTests(w, clubId) : w)),
+      playTest: (id, result) => act((w, clubId) => (clubId ? playTest(w, clubId, id, result) : w)),
       setTicketPrices: (prices) => act((w, clubId) => ({ ...w, clubs: w.clubs.map((c) => (c.id === clubId ? changePrices(c, prices) : c)) })),
       setStadium: (patch) => act((w, clubId) => {
         const x = {

@@ -143,7 +143,8 @@ export function developPlayer(world: World, p: Player, date: string, share: numb
   // Trainingsschwerpunkte verschieben, welche Attribute wachsen (nur während der Saison)
   const tw = declineShare === 0 && p.contract ? trainingDev(world.clubs.find((c) => c.id === p.contract!.clubId), p).weights : {};
   // Sommerform: im Mittel 1, einzelne Spieler nutzen den Sommer viel besser oder schlechter (nur im Sommerschritt)
-  const summerForm = declineShare > 0 ? summerFormOf(`${tag}:${p.id}`) : 1;
+  // Saison-Exit-Gespräch (Sommerpause) verstärkt oder dämpft den Sommerschritt
+  const summerForm = declineShare > 0 ? summerFormOf(`${tag}:${p.id}`) * (world.offseason?.talks?.[p.id]?.dev ?? 1) : 1;
   const ageG = p.position === 'G' ? f.age - DEV.GOALIE_AGE_SHIFT : f.age;
   const ovr = overall(p);
   const gap = Math.max(0, p.hidden.potential - ovr);
