@@ -1,4 +1,4 @@
-import { OFFSEASON_PHASES, phaseDate, regularTable, formatDate, youthOf, TEST } from '@ehm/core';
+import { OFFSEASON_PHASES, phaseDate, regularTable, formatDate, youthOf, TEST, pressQuestions } from '@ehm/core';
 import { offseasonPhase } from '@ehm/data';
 import { useStore } from '../store.tsx';
 import { Crest } from '../components/Crest.tsx';
@@ -9,6 +9,10 @@ import { PhaseReportCard } from '../components/PhaseReportCard.tsx';
 import { useEffect, useState } from 'react';
 import { ExitTalks } from './offseason/ExitTalks.tsx';
 import { TestGames, LiveTestMatch, testWindowEnd, type LiveTest } from './offseason/TestGames.tsx';
+import { SeasonFinale } from './offseason/SeasonFinale.tsx';
+import { BoardMeeting } from './offseason/BoardMeeting.tsx';
+import { MediaDay } from './offseason/MediaDay.tsx';
+import { CampEvents } from './offseason/CampEvents.tsx';
 
 const shortDate = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', timeZone: 'UTC' });
 
@@ -16,7 +20,7 @@ interface Task { label: string; done: boolean; note?: string; action?: { label: 
 
 /** Sommerpause als eigener Spielmodus: Kopfleiste, Sommerkalender, Aufgaben je Phase, Inhalte der Phase */
 export function Offseason() {
-  const { world, club, clubById, advanceOffseason, coachTalks, coachPlanTests, playTest } = useStore();
+  const { world, club, clubById, advanceOffseason, coachTalks, coachPlanTests, playTest, countFanVote } = useStore();
   const phase = offseasonPhase(world) ?? 0;
   const testDay = world.offseason?.testDay;
   const [showTests, setShowTests] = useState(false);
@@ -44,6 +48,27 @@ export function Offseason() {
 
   // Aufgaben der aktuellen Phase
   const tasks: Task[] = [];
+  const off = world.offseason;
+  if (ph.id === 'end') {
+    tasks.push({ label: 'Fanwahl „Spieler der Saison“ auszählen', done: !!off?.show.fanVote, action: off?.show.fanVote ? undefined : { label: 'Auszählen', run: countFanVote } });
+    tasks.push({ label: 'Trikotversteigerung (freiwillig)', done: true, note: off?.show.auction ? 'erledigt' : 'unten im Saisonfinale' });
+  }
+  if (ph.id === 'review') {
+    tasks.push({ label: 'Paket des Vorstands wählen', done: !!off?.board.pkg, note: off?.board.pkg ? 'gewählt' : 'sonst Kontinuität' });
+    tasks.push({ label: 'Urlaub festlegen', done: !!off?.board.vacation, note: off?.board.vacation ? (off.board.vacation === 'rest' ? 'abschalten' : 'Sommerpläne') : 'sonst abschalten' });
+  }
+  if (ph.id === 'kickoff') {
+    const qs = pressQuestions(world, club.id).length;
+    const answered = Object.keys(off?.media.press ?? {}).length;
+    tasks.push({ label: 'Pressekonferenz', done: answered >= qs, note: `${answered} von ${qs} Fragen` });
+    tasks.push({ label: 'Trikotvorstellung', done: !!off?.media.jersey });
+    tasks.push({ label: 'Dauerkarten: Rabatt und Kampagne', done: club.stadium.seasonTickets.season === world.season && !!club.stadium.seasonTickets.holders, note: 'Verkauf spätestens zum Trainingslager' });
+    tasks.push({ label: 'Trainingslager buchen', done: !!off?.camp.choice, note: off?.camp.choice ? 'gebucht' : 'sonst zu Hause' });
+  }
+  if (ph.id === 'camp') {
+    const ev = off?.camp.events ?? [];
+    tasks.push({ label: 'Ereignisse im Trainingslager', done: ev.every((e) => !!e.result), note: `${ev.filter((e) => e.result).length} von ${ev.length}` });
+  }
   if (ph.id === 'talks') {
     const open = talks.filter((t) => !t.answer).length;
     tasks.push({ label: 'Saison-Exit-Gespräche führen', done: open === 0, note: `${talks.length - open} von ${talks.length}`, action: open ? { label: 'Co-Trainer führt sie', run: coachTalks } : undefined });
@@ -80,7 +105,7 @@ export function Offseason() {
           <button className="btn primary" onClick={onNext}>{confirm ? 'Trotzdem weiter' : nextLabel}</button>
         </div>
       </div>
-      {confirm && <p className="alert small">Noch offen: {openTasks.map((t) => t.label).join(', ')}. Wenn du weitergehst, übernimmt der Co-Trainer (Gespräche mit Standardantwort, Testspiele sofort).</p>}
+      {confirm && <p className="alert small">Noch offen: {openTasks.map((t) => t.label).join(', ')}. Wenn du weitergehst, übernehmen Co-Trainer, Vorstand und Pressestelle mit Standardentscheidungen.</p>}
 
       <div className="summer-cal">
         {OFFSEASON_PHASES.map((p, i) => {
@@ -125,7 +150,12 @@ export function Offseason() {
         {ph.id === 'summer' && <p className="muted small">Mit der nächsten Phase greift der Saisonwechsel: Verträge enden, Vorverträge treten in Kraft, neue vereinslose Spieler kommen auf den Markt.</p>}
       </section>
 
+      {ph.id === 'end' && comp.finished && <SeasonSummary />}
+      {ph.id === 'end' && <SeasonFinale />}
+      {ph.id === 'review' && <BoardMeeting />}
       {ph.id === 'talks' && <ExitTalks />}
+      {ph.id === 'kickoff' && <MediaDay />}
+      {ph.id === 'camp' && <CampEvents />}
       {ph.newSeason && <TestGames onLive={setLive} />}
 
       {shown && shownPhase && reports[shown] && (
@@ -146,7 +176,6 @@ export function Offseason() {
         </section>
       )}
       {showTests && <TestDayShow onClose={() => setShowTests(false)} />}
-      {phase === 0 && comp.finished && <SeasonSummary />}
       <YouthDecisions compact />
       {ph.newSeason && <FamiliaritySummary />}
 

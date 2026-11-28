@@ -72,6 +72,45 @@
 .test-plan { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .test-plan select { max-width: 100%; }
 .small.up { color: var(--good); } .small.down { color: #fca5a5; }
+.award-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 8px; margin-top: 6px; }
+.award { position: relative; background: var(--panel-2); border-radius: 10px; padding: 10px 34px 10px 12px; display: flex; flex-direction: column; gap: 2px; border: 1px solid var(--line); }
+.award.mine { border-color: var(--ice); background: color-mix(in srgb, var(--ice) 10%, var(--panel-2)); }
+.award-icon { position: absolute; right: 10px; top: 8px; font-size: 1.2rem; opacity: 0.8; }
+.allstar-title { margin: 14px 0 6px; }
+.allstar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.allstar-slot { background: var(--panel-2); border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; border: 1px solid var(--line); min-width: 0; }
+.allstar-slot.mine { border-color: var(--ice); }
+.club-awards { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 14px; }
+.club-awards p { margin: 2px 0 10px; }
+.fanvote ul { list-style: none; margin: 6px 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.fanvote li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 8px; align-items: center; }
+.fanvote li.win { font-weight: 700; }
+.vote-bar { position: relative; height: 18px; background: var(--panel-2); border-radius: 6px; overflow: hidden; }
+.vote-bar span { position: absolute; inset: 0 auto 0 0; background: color-mix(in srgb, var(--ice) 45%, transparent); }
+.vote-bar b { position: relative; padding-left: 6px; font-size: 0.78rem; }
+.yb-chart { width: 100%; height: auto; max-height: 180px; display: block; }
+.yb-grid { stroke: var(--line); stroke-width: 1; }
+.yb-label { fill: var(--muted); font-size: 11px; }
+.yb-line { fill: none; stroke: var(--ice); stroke-width: 2.5; stroke-linejoin: round; }
+.yb-dot { fill: var(--ice); }
+.yb-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 8px 14px; margin: 10px 0 0; }
+.yb-facts dd { margin: 0; }
+.farewells, .auction-res { list-style: none; margin: 6px 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.farewells li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 6px 8px; border-radius: 8px; background: var(--panel-2); }
+.farewells li > span:first-child { flex: 1; min-width: 12rem; }
+.auction-res li { display: flex; justify-content: space-between; padding: 4px 8px; border-radius: 6px; background: var(--panel-2); }
+.auction-pick { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 6px 0; }
+.pkg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 8px; margin: 8px 0; }
+.pkg { text-align: left; display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-2); color: var(--text); }
+.pkg:hover:not(:disabled) { border-color: var(--ice); }
+.pkg.on { border: 2px solid var(--ice); background: color-mix(in srgb, var(--ice) 10%, var(--panel-2)); }
+.pkg:disabled { opacity: 0.5; }
+.board-meeting h3 + .alert { margin-top: 6px; }
+.press { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 10px; margin-top: 8px; }
+.st-table { margin: 6px 0; }
+.fired-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(4, 8, 18, 0.78); display: grid; place-items: center; padding: 16px; }
+.fired-card { max-width: 30rem; border: 2px solid var(--goal); }
+@media (max-width: 720px) { .allstar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .club-awards { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 900px) { .summer-cal { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 8.5rem; overflow-x: auto; padding-bottom: 4px; } }
 @media (max-width: 720px) { .talks-grid { grid-template-columns: minmax(0, 1fr); } .talk-list { max-height: 180px; } .test-list li { grid-template-columns: minmax(0, 1fr) auto; } .test-date { grid-column: 1 / -1; } }
 

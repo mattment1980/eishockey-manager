@@ -120,6 +120,8 @@ export class WorldGenerator {
         sponsors: ClubSponsorsSchema.parse({}),
         stadium: ClubStadiumSchema.parse({}),
         rivals: [],
+        ultimatum: null,
+        ambition: 0,
       };
       club.matchplan = autoMatchplan(roster, { countryCode: COUNTRY_DE.code, importSlotsGame: COUNTRY_DE.rules.importSlotsGame, tactics: this.rng.pick(TACTIC_STYLES)() });
       clubs.push(club);
@@ -154,6 +156,7 @@ export class WorldGenerator {
       archive: [],
       chemistry: {},
       offseason: null,
+      fired: null,
     };
     return beginSeason(ensureStadium(seedDevRef(seedFamiliarity(seedChemistry(base, () => this.rng.next())))), this.opts.seed);
   }

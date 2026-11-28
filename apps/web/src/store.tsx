@@ -2,7 +2,9 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { World, Club, Player, Matchplan, Terms, Training, ClubStadium, StandValues } from '@ehm/schema';
 import { WorldSchema } from '@ehm/schema';
 import { beginSeason, initScouting, submitOffer, withdrawOffer, signYouth, releaseYouth, startWeek, hireStaff, releaseStaff, resolvePending, acceptOffer, rejectOffer, negotiateOffer, autoDecide, businessManager, changePrices, setCateringMode, stadiumMonth,
-  answerTalk, coachTalks, scheduleTest, removeTest, coachPlanTests, playTest, type MatchResult, type OfferResponse } from '@ehm/core';
+  answerTalk, coachTalks, scheduleTest, removeTest, coachPlanTests, playTest, type MatchResult, type OfferResponse,
+  countFanVote, honorFarewell, runAuction, choosePackage, negotiateBoard, setVacation, answerPress, presentJersey,
+  setSeasonTicketTerms, sellSeasonTickets, bookCamp, answerCampEvent, lastChance, ST } from '@ehm/core';
 import { generateWorld, migrateWorld, advanceOffseason, ensureChemistry, exportWorldJson, importWorldJson } from '@ehm/data';
 
 const KEY = 'ehm.save.v1';
@@ -77,6 +79,21 @@ interface Store {
   coachPlanTests: () => void;
   /** Testspiel austragen (mit Ergebnis aus dem Live-Spiel oder sofort) */
   playTest: (id: string, result?: MatchResult) => void;
+  /** Sommer 2: Saisonfinale, Vorstandssitzung, Medientag, Trainingslager */
+  countFanVote: () => void;
+  honorFarewell: (playerId: string) => void;
+  runAuction: (playerIds: string[], purpose: 'club' | 'charity') => void;
+  choosePackage: (id: string) => void;
+  negotiateBoard: () => void;
+  setVacation: (v: 'rest' | 'plans') => void;
+  answerPress: (questionId: string, answerId: string) => void;
+  presentJersey: (designId: string) => void;
+  setSeasonTicketTerms: (discount: number, campaign: keyof typeof ST.ST_CAMPAIGN) => void;
+  sellSeasonTickets: () => void;
+  bookCamp: (id: string, weeks: number) => void;
+  answerCampEvent: (id: string, answerId: string) => void;
+  /** nach der Entlassung weiterspielen (letzte Chance) */
+  lastChance: () => void;
   /** Wochenablauf: Training der anstehenden Woche ausführen */
   startWeek: () => void;
   /** Vor Spielbeginn: Welt komplett ersetzen (z. B. nach Import oder Neuaufbau) */
@@ -230,6 +247,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (clubId && patch.delegate && businessManager(x, clubId)) x = autoDecide(x, clubId, 'gm');
         return x;
       }),
+      countFanVote: () => act((w, id) => (id ? countFanVote(w, id) : w)),
+      honorFarewell: (playerId) => act((w, id) => (id ? honorFarewell(w, id, playerId) : w)),
+      runAuction: (ids, purpose) => act((w, id) => (id ? runAuction(w, id, ids, purpose) : w)),
+      choosePackage: (pkg) => act((w, id) => (id ? choosePackage(w, id, pkg) : w)),
+      negotiateBoard: () => act((w, id) => (id ? negotiateBoard(w, id) : w)),
+      setVacation: (v) => act((w) => setVacation(w, v)),
+      answerPress: (q, a) => act((w, id) => (id ? answerPress(w, id, q, a) : w)),
+      presentJersey: (d) => act((w, id) => (id ? presentJersey(w, id, d) : w)),
+      setSeasonTicketTerms: (d, c) => act((w, id) => (id ? setSeasonTicketTerms(w, id, d, c) : w)),
+      sellSeasonTickets: () => act((w, id) => (id ? sellSeasonTickets(w, id) : w)),
+      bookCamp: (c, weeks) => act((w) => bookCamp(w, c, weeks)),
+      answerCampEvent: (e, a) => act((w, id) => (id ? answerCampEvent(w, id, e, a) : w)),
+      lastChance: () => act((w) => lastChance(w)),
       answerTalk: (playerId, answerId) => act((w) => answerTalk(w, playerId, answerId)),
       coachTalks: () => act((w) => coachTalks(w)),
       scheduleTest: (date, opponent, home) => act((w) => scheduleTest(w, date, opponent, home)),

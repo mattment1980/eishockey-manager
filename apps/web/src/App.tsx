@@ -28,7 +28,7 @@ const TABS: { id: Tab; label: string; icon: string }[] = [
 ];
 
 export function App() {
-  const { club, world, simulating, saveError } = useStore();
+  const { club, world, simulating, saveError, newGame, lastChance } = useStore();
   const [tab, setTab] = useState<Tab>('overview');
   const [setupWorkshop, setSetupWorkshop] = useState(false);
   if (!club) {
@@ -52,6 +52,20 @@ export function App() {
         {simulating && <span className="sim-badge" data-tip="Spieltage werden im Hintergrund berechnet. Du kannst weiter Aufstellung, Markt und Scouting bedienen – deine Eingaben bleiben erhalten.">Simuliere …</span>}
       </header>
       {saveError && <div className="alert save-alert">{saveError}</div>}
+      {world.fired && world.fired.clubId === club.id && (
+        <div className="fired-backdrop" role="dialog" aria-label="Entlassung">
+          <div className="fired-card card">
+            <div className="muted small">Pressemitteilung</div>
+            <h2>Trennung</h2>
+            <p>{world.fired.text}</p>
+            <p className="muted small">Die Manager-Karriere mit Vereinswechsel kommt später. Bis dahin kannst du ein neues Spiel starten – oder der Vorstand gibt dir eine allerletzte Chance (Vertrauen 25 %).</p>
+            <div className="st-row">
+              <button className="btn primary" onClick={newGame}>Neues Spiel</button>
+              <button className="btn" onClick={lastChance}>Letzte Chance</button>
+            </div>
+          </div>
+        </div>
+      )}
       <main className="content">
         {tab === 'overview' && <Overview go={setTab} />}
         {tab === 'roster' && <Roster />}

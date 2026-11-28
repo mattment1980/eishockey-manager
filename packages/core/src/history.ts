@@ -1,3 +1,4 @@
+import { seasonAwards, allStarTeam } from './awards.ts';
 import type { World, SeasonArchive, StatLine } from '@ehm/schema';
 import { regularTable, teamSeasonStats } from './standings.ts';
 
@@ -21,6 +22,7 @@ export function archiveSeason(world: World): World {
     finalStandings: comp.finalStandings ?? null,
     teams: { regular: teamSeasonStats(world, 'regular'), post: teamSeasonStats(world, 'post') },
     clubs,
+    awards: [...seasonAwards(world), ...allStarTeam(world)],
   };
   const reg = comp.stats.regular, post = comp.stats.post;
   const players = world.players.map((p) => {

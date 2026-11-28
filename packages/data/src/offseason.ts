@@ -1,9 +1,12 @@
 import type { World } from '@ehm/schema';
 import type { PhaseReport } from '@ehm/schema';
+import { OffseasonSchema } from '@ehm/schema';
 import {
   OFFSEASON_PHASES, phaseDate, marketAdvance, daysBetween, trainingCamp, vacation, developSummer, buildTestDay, releaseRemainingYouth, resetDevRef,
   applySeasonReviews, runTraining, healInjuries, sponsorSummer, sponsorKickoff, clearTrainingLog, recoverFitness, talksReport, transferReport, summerReport, kickoffReport, trainingReport,
   openExitTalks, coachTalks, applyTalkMorale, playDueTests,
+  applyAwardsMorale, countFanVote, openBoardMeeting, boardDefaults, applyBoardMeeting, checkUltimatum, mediaDefaults, sellSeasonTickets, startCamp, campDefaults,
+  applyEffects, eventCtx,
 } from '@ehm/core';
 import { seasonTransition } from './transition.ts';
 import { youthIntake } from './youth.ts';
@@ -37,18 +40,49 @@ export function advanceOffseason(world: World): World {
   const done = (out: World, testDay = world.offseason?.testDay, make?: (hid: string) => PhaseReport | null): World => {
     const r = human && make ? make(human.id) : null;
     if (r) reports[ph.id] = r;
-    const prev = out.offseason ?? world.offseason;
-    return { ...out, offseason: { phase: next, reports, talks: prev?.talks ?? {}, tests: prev?.tests ?? [], ...(testDay ? { testDay } : {}) } };
+    const prev = out.offseason ?? world.offseason ?? OffseasonSchema.parse({ phase: next });
+    const { testDay: _old, ...rest } = prev;
+    void _old;
+    return { ...out, offseason: { ...rest, phase: next, reports, ...(testDay ? { testDay } : {}) } };
   };
   if (!ph.newSeason) {
     w = healInjuries(marketAdvance(w, Math.max(0, daysBetween(w.date, target))), target);
     if (ph.id === 'review') {
+      // Saisonfinale: Ehrungen geben Moral, die Fanwahl wird spätestens jetzt ausgezählt
+      w = applyAwardsMorale(w);
+      if (human) w = countFanVote(w, human.id);
       w = vacation(w);
       // Saisonbilanz: Der Vorstand bewertet alle Vereine und passt das Vertrauen an
       const { world: rated, reviews } = applySeasonReviews(w);
-      return done(rated, undefined, (hid) => reviews.get(hid)?.report ?? null);
+      w = rated;
+      if (human) {
+        const r = reviews.get(human.id);
+        const notes: string[] = [];
+        if (r) {
+          // öffentliches Ziel aus der Pressekonferenz
+          const amb = human.ambition;
+          if (amb > 0 && r.grades.sport < 0) {
+            w = applyEffects(w, human.id, [{ kind: 'fans', amount: -8 }, { kind: 'board', amount: -3 }], eventCtx(w, human.id, target));
+            notes.push('Die Kampfansage aus der Pressekonferenz fällt dir auf die Füße: Fans und Vorstand sind enttäuscht.');
+          } else if (amb < 0 && r.grades.sport >= 1) {
+            w = applyEffects(w, human.id, [{ kind: 'fans', amount: 3 }], eventCtx(w, human.id, target));
+            notes.push('Tiefgestapelt und übertroffen – die Fans feiern die Überraschung.');
+          }
+          // Ultimatum der Vorsaison
+          const u = checkUltimatum(w, human.id, r.grades.sport);
+          w = u.world;
+          if (u.note) notes.push(u.note);
+          if (!w.fired) w = openBoardMeeting(w, human.id);
+          if (w.offseason?.board?.ultimatum) notes.push('Der Vorstand stellt ein Ultimatum: Das Saisonziel der neuen Saison muss erreicht werden.');
+        }
+        const conf = w.clubs.find((c) => c.id === human.id)!.boardConfidence;
+        if (r) reports.review = { ...r.report, notes: [...r.report.notes.map((n) => n.startsWith('Vertrauen des Vorstands') ? n.replace(/→ \d+ %/, `→ ${conf} %`) : n), ...notes] };
+      }
+      return done(w, undefined, () => reports.review ?? null);
     }
     if (ph.id === 'talks') {
+      // Vorstandssitzung: offene Entscheidungen trifft der Vorstand (Kontinuität, Ruhe)
+      w = boardDefaults(w);
       // Sponsoren: Angebote für auslaufende und freie Flächen
       w = sponsorSummer(w);
       // Saison-Exit-Gespräche für den Verein des Managers
@@ -84,6 +118,9 @@ export function advanceOffseason(world: World): World {
     w = clearTrainingLog(resetDevRef(seasonTransition(w)));
     // Exit-Gespräche: Moral zum Saisonstart (der Saisonwechsel setzt den Sommer-Zustand zurück, daher die Gespräche von vorher)
     w = { ...applyTalkMorale({ ...w, offseason: world.offseason }), offseason: w.offseason };
+    // Neue Saison: öffentliche Ziele zurücksetzen; Vorstandssitzung umsetzen (Gehaltsrahmen, Ziel, Zuschuss, Urlaubsmoral)
+    w = { ...w, clubs: w.clubs.map((c) => (c.ambition ? { ...c, ambition: 0 } : c)) };
+    if (human) w = applyBoardMeeting(w, world.offseason?.board, human.id);
     w = trainingCamp(w, 0.3, `${w.season}:auftakt`);
     // Trainingsauftakt: erste Trainingswoche nach dem Wochenplan
     w = recoverFitness(runTraining(w, target), 2);
@@ -93,6 +130,13 @@ export function advanceOffseason(world: World): World {
   const prev = w;
   // Testspiele vor dem Beginn der neuen Phase
   if (human) w = playDueTests(w, human.id, target);
+  if (ph.id === 'camp') {
+    // Medientag abschließen, Dauerkarten verkaufen (alle Vereine), eigenes Trainingslager beginnt
+    if (human) w = mediaDefaults(w, human.id);
+    w = sellSeasonTickets(w);
+    if (human) w = startCamp(w, human.id);
+  }
+  if (ph.id === 'preseason' && human) w = campDefaults(w, human.id);
   w = healInjuries(marketAdvance(w, Math.max(0, daysBetween(w.date, target))), target);
   w = trainingCamp(w, ph.id === 'camp' ? 1 : 0.6, `${w.season}:${ph.id}`);
   // Trainingswochen der abgelaufenen Phase; die Wochen im Trainingslager zählen anderthalbfach

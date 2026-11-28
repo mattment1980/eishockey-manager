@@ -13,14 +13,14 @@ import { beginSeasonStadium, expectedHomeGame, expectedShopSeason, settleHomeGam
  */
 
 export type LedgerCategory =
-  | 'tickets' | 'catering' | 'merch' | 'sponsors' | 'media' | 'playoffs'
+  | 'tickets' | 'catering' | 'merch' | 'sponsors' | 'media' | 'playoffs' | 'subsidy'
   | 'salaries' | 'perks' | 'bonus' | 'staff' | 'arena' | 'matchday' | 'travel' | 'admin';
 
 export const CATEGORY_LABEL: Record<LedgerCategory, string> = {
-  tickets: 'Ticketing', catering: 'Catering', merch: 'Fanshop & Merchandising', sponsors: 'Sponsoring', media: 'Medien', playoffs: 'Playoff-Ticketing',
+  tickets: 'Ticketing', catering: 'Catering', merch: 'Fanshop & Merchandising', subsidy: 'Zuschüsse der Gesellschafter', sponsors: 'Sponsoring', media: 'Medien', playoffs: 'Playoff-Ticketing',
   salaries: 'Gehälter Spieler', perks: 'Nebenleistungen (Wohnung, Auto, …)', bonus: 'Prämien', staff: 'Gehälter Staff', arena: 'Halle', matchday: 'Stadionbetrieb (Catering, Fanshop, Aktionen)', travel: 'Reisen', admin: 'Verwaltung & Betrieb',
 };
-export const INCOME: LedgerCategory[] = ['tickets', 'playoffs', 'catering', 'merch', 'sponsors', 'media'];
+export const INCOME: LedgerCategory[] = ['tickets', 'playoffs', 'catering', 'merch', 'sponsors', 'media', 'subsidy'];
 export const EXPENSE: LedgerCategory[] = ['salaries', 'perks', 'bonus', 'staff', 'arena', 'matchday', 'travel', 'admin'];
 
 export const E = {
