@@ -180,7 +180,7 @@ Monate abschließen → Entwicklung → **Training der Woche** (inkl. Überlastu
 - Spielname „Pro Hockey Manager“, Logo von Matthias (`apps/web/src/assets/logo.webp` für die Kopfzeile, `logo-large.webp` für den Startbildschirm). Entwurf im Claude-Design-Canvas „Eishockey-Manager – Kopf- und Fußzeile“.
 - Kopfzeile `components/Header.tsx`: Ergebnisleiste (Logo, letzter Spieltag bzw. Vorschau, eigenes Spiel hervorgehoben, „Tabelle ›“), schräger Vereinsblock in Vereinsfarbe mit Wappen, Kennzahlen (Tabelle, Kontostand, Vorstand, nächstes Spiel, Datum; unter 1180 px nur die wichtigsten, unter 880 px als Zeile darunter), „Weiter ▸“ führt zum Spieltag.
 - Fußleiste: aktiver Reiter als schräger Balken in Vereinsfarbe, Linie in Vereinsfarbe, neue Symbole.
-- Grundstil in `base.css`/`views.css`: Akzent `--ice` = Logo-Türkis #3ee6f2, Schrift „Barlow Condensed“ (`--cond`, Google Fonts) für Überschriften, Zahlen, Knöpfe, Reiter, Tabellenköpfe; Kartenüberschriften mit schrägem Balken; Kennzahlen mit Kante in Vereinsfarbe; Hauptknöpfe schräg.
+- Grundstil in `base.css`/`views.css`: Akzent `--ice` = Logo-Türkis #3ee6f2, Schrift „Barlow Condensed“ (`--cond`) und Inter, beide im Paket über `@fontsource` (offline verfügbar, keine Google-Fonts-Verbindung) für Überschriften, Zahlen, Knöpfe, Reiter, Tabellenköpfe; Kartenüberschriften mit schrägem Balken; Kennzahlen mit Kante in Vereinsfarbe; Hauptknöpfe schräg.
 - Nächste Grafik-Schritte: wichtigste Seiten einzeln (Vereinsübersicht, Spieltag-Cockpit, Live-Spiel, Tabelle, Spielerprofil), danach Bilder (Texturen, Stadionbild, Wappen-Upload).
 
 ### Sommerpause – Ausbaustand der Phasen
