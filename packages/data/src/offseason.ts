@@ -6,7 +6,7 @@ import {
   applySeasonReviews, runTraining, healInjuries, sponsorSummer, sponsorKickoff, clearTrainingLog, recoverFitness, talksReport, transferReport, summerReport, kickoffReport, trainingReport,
   openExitTalks, coachTalks, applyTalkMorale, playDueTests,
   applyAwardsMorale, countFanVote, openBoardMeeting, boardDefaults, applyBoardMeeting, checkUltimatum, mediaDefaults, sellSeasonTickets, startCamp, campDefaults,
-  applyEffects, eventCtx,
+  applyEffects, eventCtx, coachPlans, runCombine, snapshotRosters,
 } from '@ehm/core';
 import { seasonTransition } from './transition.ts';
 import { youthIntake } from './youth.ts';
@@ -52,6 +52,8 @@ export function advanceOffseason(world: World): World {
       w = applyAwardsMorale(w);
       if (human) w = countFanVote(w, human.id);
       w = vacation(w);
+      // Kader bei Saisonende merken (Saisonvorschau: Zu- und Abgänge)
+      w = { ...w, offseason: { ...(w.offseason ?? OffseasonSchema.parse({ phase: next })), rosters: snapshotRosters(w) } };
       // Saisonbilanz: Der Vorstand bewertet alle Vereine und passt das Vertrauen an
       const { world: rated, reviews } = applySeasonReviews(w);
       w = rated;
@@ -94,6 +96,8 @@ export function advanceOffseason(world: World): World {
     if (ph.id === 'summer') {
       // Offene Exit-Gespräche führt der Co-Trainer; Bilanz der Kaderplanung (Zu- und Abgänge)
       w = coachTalks(w);
+      // Sommerpläne: Wer keinen Plan hat, bekommt den Vorschlag des Co-Trainers
+      if (human) w = coachPlans(w, human.id);
       if (human) reports.transfer = transferReport(w, human.id);
       // Großer Entwicklungsschritt: Wachstum der Jungen, Abbau der Älteren.
       // Für den Manager als „Tag der Leistungstests“ aufbereitet (keine Einzelmeldungen vorab – nichts verraten).
@@ -122,6 +126,8 @@ export function advanceOffseason(world: World): World {
     w = { ...w, clubs: w.clubs.map((c) => (c.ambition ? { ...c, ambition: 0 } : c)) };
     if (human) w = applyBoardMeeting(w, world.offseason?.board, human.id);
     w = trainingCamp(w, 0.3, `${w.season}:auftakt`);
+    // Combine zum Trainingsauftakt: Leistungsdaten des eigenen Kaders
+    if (human) w = runCombine(w, human.id);
     // Trainingsauftakt: erste Trainingswoche nach dem Wochenplan
     w = recoverFitness(runTraining(w, target), 2);
     const out = w;

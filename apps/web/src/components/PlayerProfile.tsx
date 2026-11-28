@@ -4,6 +4,8 @@ import { useStore } from '../store.tsx';
 import { PlayerSheet } from './PlayerSheet.tsx';
 import { Negotiation } from './Negotiation.tsx';
 import { ClubName } from './Names.tsx';
+import { RetrainCell } from '../views/offseason/SummerPlans.tsx';
+import { CombineCard } from '../views/offseason/Combine.tsx';
 
 /** Profil eines Spielers – eigener Spieler mit allen Werten, fremder nach Scouting-Stand mit Scouting- und Angebotsknopf */
 export function PlayerProfile({ id, onClose }: { id: string; onClose: () => void }) {
@@ -23,6 +25,13 @@ export function PlayerProfile({ id, onClose }: { id: string; onClose: () => void
   if (own) {
     return (
       <PlayerSheet player={p} date={world.date} onClose={onClose} clubName={club.name} world={world}>
+        {p.position !== 'G' && (
+          <div className="sheet-retrain">
+            <span className="muted small" data-tip="Positionsumschulung: dauert je nach Wechsel 3 bis 12 Monate, im Sommer geht es schneller">Umschulung</span>
+            <RetrainCell p={p} />
+          </div>
+        )}
+        <CombineCard p={p} />
         {av.ok && <button className="btn primary block" onClick={() => setNego(true)}>{info?.myOffer ? 'Verlängerungsangebot ansehen / ändern' : 'Vertrag verlängern'}</button>}
       </PlayerSheet>
     );

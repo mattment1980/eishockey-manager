@@ -88,6 +88,10 @@ export function migrateWorld(raw: unknown): unknown {
     // Sommer 2: Saisonfinale, Vorstandssitzung, Medientag, Trainingslager, Dauerkarten (Standardwerte)
     w.schemaVersion = 18;
   }
+  if (w.schemaVersion === 18) {
+    // Sommer 3: Sommerpläne, Positionsumschulung, Combine (Standardwerte)
+    w.schemaVersion = 19;
+  }
   void SCHEMA_VERSION;
   return w;
 }

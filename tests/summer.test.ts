@@ -201,3 +201,70 @@ describe('Sommer 2: Saisonfinale, Vorstand, Medientag, Trainingslager', async ()
     expect(WorldSchema.safeParse(w).success).toBe(true);
   });
 });
+
+describe('Sommerpause: Sommer 3', () => {
+  it('Sommerpläne verschieben das Wachstum zum Schwerpunkt; Regeneration bremst den Abbau', async () => {
+    const { setGroupPlan, planOf } = await import('@ehm/core');
+    const w = toPhase(base, 'talks');
+    const year = w.season + 1;
+    const sum = (x: World, keys: string[]) => x.players.filter((p) => p.contract?.clubId === me && p.position !== 'G').reduce((a, p) => a + keys.reduce((b, k) => b + (p.skater as Record<string, number>)[k], 0), 0);
+    const speedKeys = ['skating', 'agility'];
+    let a = setGroupPlan(setGroupPlan(w, me, 'F', 'speed'), me, 'D', 'speed');
+    const fw = w.players.find((p) => p.contract?.clubId === me && p.position === 'C')!;
+    expect(planOf(a, fw).id).toBe('speed');
+    const plain = developSummer(w, year).world;
+    const fast = developSummer(a, year).world;
+    expect(sum(fast, speedKeys) - sum(w, speedKeys)).toBeGreaterThan(sum(plain, speedKeys) - sum(w, speedKeys));
+    // Regeneration: ältere Spieler verlieren weniger
+    a = setGroupPlan(setGroupPlan(w, me, 'F', 'erholung'), me, 'D', 'erholung');
+    const rest = developSummer(a, year).world;
+    const old = w.players.filter((p) => p.contract?.clubId === me && p.position !== 'G' && Number(w.date.slice(0, 4)) - Number(p.birthDate.slice(0, 4)) >= 32);
+    const ovr = (x: World) => old.reduce((s, p) => s + overall(x.players.find((q) => q.id === p.id)!), 0);
+    if (old.length) expect(ovr(rest)).toBeGreaterThan(ovr(plain));
+  });
+
+  it('Umschulung: Fortschritt über Monate, danach neue Position', async () => {
+    const { retrainOptions, startRetrain, progressRetrain } = await import('@ehm/core');
+    const w = toPhase(base, 'talks');
+    const p = w.players.find((x) => x.contract?.clubId === me && x.position === 'LW')!;
+    const opts = retrainOptions(p);
+    expect(opts.map((o) => o.to).sort()).toEqual(['C', 'LD', 'RW']);
+    const r = startRetrain(w, p.id, 'C');
+    expect(r.error).toBeUndefined();
+    let x = r.world;
+    let months = 0;
+    while (x.players.find((q) => q.id === p.id)!.retrain && months < 24) { x = progressRetrain(x, 1, `2032-0${(months % 9) + 1}-28`).world; months++; }
+    const done = x.players.find((q) => q.id === p.id)!;
+    expect(done.position).toBe('C');
+    expect(done.skater.faceoffs).toBeGreaterThan(p.skater.faceoffs);
+    expect(months).toBeGreaterThanOrEqual(3);
+    expect(months).toBeLessThanOrEqual(12);
+    expect(startRetrain(w, p.id, 'RD').error).toBeDefined();
+  });
+
+  it('Combine zum Auftakt, Talenteabend, Saisonvorschau', async () => {
+    const { combineRows, combineLeaders, talentReport, youthOf, seasonPreview } = await import('@ehm/core');
+    let w = toPhase(base, 'summer');
+    const youth = youthOf(w, me);
+    expect(youth.length).toBeGreaterThan(0);
+    const rep = talentReport(w, me, youth[0]);
+    expect(rep.strengths.length).toBe(3);
+    expect(rep.quote.length).toBeGreaterThan(10);
+    w = toPhase(w, 'kickoff');
+    const rows = combineRows(w, me);
+    expect(rows.length).toBeGreaterThan(15);
+    for (const r of rows) {
+      expect(r.now.sprint).toBeGreaterThan(3.4);
+      expect(r.now.sprint).toBeLessThan(5);
+      if (r.player.position === 'G') expect(r.now.shot).toBeLessThan(330); else expect(r.now.shot).toBeGreaterThan(115);
+    }
+    expect(combineLeaders(rows).length).toBe(5);
+    w = toPhase(w, 'preseason');
+    const pv = seasonPreview(w, me);
+    expect(pv.teams.length).toBe(w.clubs.filter((c) => c.leagueId === w.competition!.leagueId).length);
+    expect(pv.favorites.length).toBe(3);
+    expect(pv.own?.team.club.id).toBe(me);
+    expect(pv.teams.some((t) => t.arrivals.length > 0)).toBe(true);
+    for (const t of pv.teams) expect(t.comment.length).toBeGreaterThan(10);
+  });
+});

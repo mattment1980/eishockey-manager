@@ -300,6 +300,8 @@ export class WorldGenerator {
       career: [],
       injury: null,
       injuries: [],
+      retrain: null,
+      combine: [],
     };
   }
 
