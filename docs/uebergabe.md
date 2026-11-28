@@ -176,6 +176,13 @@ Monate abschließen → Entwicklung → **Training der Woche** (inkl. Überlastu
 
 **Saisonwechsel (bisher):** Verträge, Klauseln, Karriereende, neue freie Spieler, KI-Kaderauffüllung, Nachwuchs für den menschlichen Verein, neue Aufstellungen, Chemie-Saat, Moral pendelt sich ein. Alterung/Entwicklung siehe Meilenstein 7.
 
+**Grafik Schritt 1 – TV-Look (28.11.2026, Entscheidung Matthias: Sendungslook nach Vorbild TV-Einblendungen):**
+- Spielname „Pro Hockey Manager“, Logo von Matthias (`apps/web/src/assets/logo.webp` für die Kopfzeile, `logo-large.webp` für den Startbildschirm). Entwurf im Claude-Design-Canvas „Eishockey-Manager – Kopf- und Fußzeile“.
+- Kopfzeile `components/Header.tsx`: Ergebnisleiste (Logo, letzter Spieltag bzw. Vorschau, eigenes Spiel hervorgehoben, „Tabelle ›“), schräger Vereinsblock in Vereinsfarbe mit Wappen, Kennzahlen (Tabelle, Kontostand, Vorstand, nächstes Spiel, Datum; unter 1180 px nur die wichtigsten, unter 880 px als Zeile darunter), „Weiter ▸“ führt zum Spieltag.
+- Fußleiste: aktiver Reiter als schräger Balken in Vereinsfarbe, Linie in Vereinsfarbe, neue Symbole.
+- Grundstil in `base.css`/`views.css`: Akzent `--ice` = Logo-Türkis #3ee6f2, Schrift „Barlow Condensed“ (`--cond`, Google Fonts) für Überschriften, Zahlen, Knöpfe, Reiter, Tabellenköpfe; Kartenüberschriften mit schrägem Balken; Kennzahlen mit Kante in Vereinsfarbe; Hauptknöpfe schräg.
+- Nächste Grafik-Schritte: wichtigste Seiten einzeln (Vereinsübersicht, Spieltag-Cockpit, Live-Spiel, Tabelle, Spielerprofil), danach Bilder (Texturen, Stadionbild, Wappen-Upload).
+
 ### Sommerpause – Ausbaustand der Phasen
 
 Festgehalten am 27.11.2026 (Matthias): Die Phasen, die bisher nur Platzhalter sind, werden in der Planung als eigene Aufgabe sauber ausprogrammiert.

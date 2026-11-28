@@ -2,8 +2,9 @@
 /* Vereinswahl */
 .select-screen { max-width: 860px; margin: 0 auto; padding: 24px 14px 40px; }
 .hero { padding: 18px 4px 20px; }
+.hero-logo { display: block; width: min(420px, 86%); height: auto; margin: 0 auto 10px; }
 .hero-kicker { color: var(--ice); text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.75rem; font-weight: 700; }
-.hero h1 { font-size: 2rem; margin: 6px 0; }
+.hero h1 { font-size: 2.4rem; margin: 6px 0; }
 .hero p { color: var(--muted); margin: 0; }
 .club-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
 .club-card {
@@ -22,9 +23,12 @@
 .club-hero { display: flex; gap: 14px; align-items: center; }
 .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 @media (min-width: 640px) { .kpis { grid-template-columns: repeat(4, 1fr); } }
-.kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; }
-.kpi span { font-size: 0.75rem; color: var(--muted); }
-.kpi strong { font-size: 1rem; }
+.kpi {
+  background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--club); border-radius: 4px 12px 12px 4px;
+  padding: 9px 12px; display: flex; flex-direction: column; gap: 2px;
+}
+.kpi span { font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.kpi strong { font-family: var(--cond); font-size: 1.35rem; font-weight: 700; line-height: 1.1; }
 
 /* Kader */
 .roster { list-style: none; margin: 0; padding: 0; }
@@ -87,8 +91,13 @@
 .controls .segmented { order: -1; flex: 1 1 100%; flex-wrap: nowrap; }
 .controls .segmented button { flex: 1 1 0; }
 .tabs { display: flex; gap: 4px; overflow-x: auto; }
-.tabs button { flex: 1; background: transparent; border: 0; border-bottom: 2px solid transparent; padding: 8px 6px; color: var(--muted); font-weight: 600; white-space: nowrap; }
-.tabs button.on { color: var(--text); border-bottom-color: var(--ice); }
+.tabs { border-bottom: 1px solid var(--line); }
+.tabs button {
+  flex: 1; background: transparent; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; padding: 8px 6px; color: var(--muted);
+  font-family: var(--cond); font-weight: 700; font-size: 1.05rem; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;
+}
+.tabs button:hover { color: var(--text); }
+.tabs button.on { color: #fff; border-bottom-color: var(--ice); }
 .ticker { list-style: none; margin: 0; padding: 0; max-height: 60vh; overflow: auto; }
 .ticker li { display: grid; grid-template-columns: 66px 1fr; gap: 8px; padding: 9px 14px; border-top: 1px solid var(--line); font-size: 0.9rem; }
 .ticker li:first-child { border-top: 0; }
@@ -163,7 +172,6 @@ table.league td:nth-child(2), table.league th:nth-child(2) { text-align: left; }
 .form-strip li.w { background: color-mix(in srgb, var(--good) 45%, transparent); }
 .form-strip li.l { background: color-mix(in srgb, var(--goal) 40%, transparent); }
 .form-strip li.otl { background: color-mix(in srgb, var(--warn) 40%, transparent); }
-.tabbar button span { font-size: 0.68rem; }
 
 /* Finanzen & Scouting */
 .chart { width: 100%; height: auto; display: block; }
@@ -202,7 +210,7 @@ input[type=range] { width: 100%; accent-color: var(--ice); }
 .news li { display: flex; flex-direction: column; gap: 2px; padding: 8px 14px; border-top: 1px solid var(--line); font-size: 0.88rem; }
 .news li.mine { background: color-mix(in srgb, var(--ice) 8%, transparent); }
 .roster li.static { cursor: default; }
-.tabs button { padding: 8px 4px; font-size: 0.9rem; }
+.tabs button { padding: 8px 4px; }
 
 /* Staff */
 .staff-name { margin: 2px 0; }
@@ -218,7 +226,6 @@ input[type=range] { width: 100%; accent-color: var(--ice); }
 .chip.low { background: color-mix(in srgb, var(--goal) 18%, transparent); color: #fecaca; }
 table.stats.roster-table td:first-child { cursor: pointer; }
 table.stats.roster-table .pos { display: inline-block; margin-right: 6px; }
-.tabbar button span { font-size: 0.64rem; }
 .cell-name { display: inline-flex; align-items: center; cursor: pointer; font-weight: 600; white-space: nowrap; }
 table.stats.roster-table td { vertical-align: middle; }
 table.stats.roster-table td .tag:first-child { margin-left: 0; }
