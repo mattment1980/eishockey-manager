@@ -44,7 +44,8 @@ Kataloge und Weltdaten bleiben bei ihrer Logik bzw. in `packages/data` (Inhalte 
 | Sponsoren-Flächen und Partner-Typen | `core/src/sponsors/catalog.ts` | `SLOT`, `TYPE` | `sponsors` |
 | Vorstandspakete, Ziele | `core/src/boardMeeting.ts` | `PACKAGES`, `GOALS` | `board` |
 | Events: einzelne Termine und Zufallsereignisse (Beträge, Chancen, Texte, Bilder) | `core/src/content/events/termine.ts`, `zufall.ts` | Eintrag je Event (reine Daten), Anleitung `docs/events-anleitung.md` | `events` |
-| Spieltagsaktionen, Exit-Gespräche, Trainingslager, Pressekonferenz, Sommerpläne, Combine | `core/src/stadium/actions.ts`, `exitTalks.ts`, `camp.ts`, `mediaDay.ts`, `summerPlans.ts`, `combine.ts` | `ACTIONS`, `TOPICS`, `CAMPS`/`CAMP_EVENTS`, `PRESS`, `PLANS`, `DISCIPLINES` | `stadium` bzw. `season` |
+| Spieltagsaktionen, Trainingslager-Ereignisse, Exit-Gespräche (Texte, Wirkungen, Chancen) | `core/src/content/events/aktionen.ts`, `camp.ts`, `gespraeche.ts` | Eintrag je Aktion/Ereignis/Thema (reine Daten), Anleitung `docs/events-anleitung.md` | `stadium` bzw. `season` |
+| Trainingslager-Camps, Pressekonferenz, Sommerpläne, Combine | `core/src/camp.ts`, `mediaDay.ts`, `summerPlans.ts`, `combine.ts` | `CAMPS`, `PRESS`, `PLANS`, `DISCIPLINES` | `season` |
 | Kommentar-Sätze | `core/src/commentary/catalog.ts` | `CATALOG` (`if`/`not`, Gewicht `w`, `once`) | `commentary` |
 | Ligen: Ausländerplätze, Etat- und Gehaltsfaktor je Liga, Stärke und Importe je Ebene | `data/src/leagueSystem.ts` | `LEAGUE_*` (`rules`, `budgetFactor`, `payFactor`), `LEVEL_QUALITY`, `LEVEL_IMPORTS`, `STRONG_IMPORTS`, `FRESH_LEVELS` | `leagues` |
 | Etat je Vereinsprofil | `data/src/del2.ts` | `BUDGET_BY_PROFILE` | `economy` |

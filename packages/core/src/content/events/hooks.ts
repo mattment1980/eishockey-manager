@@ -2,7 +2,7 @@
  * Sonderfälle: Events, deren Ergebnis eine eigene Formel braucht. Verweis im Katalog mit `outcomes: { hook: 'name' }`.
  * Nur benutzen, wenn das Vokabular in format.ts wirklich nicht reicht.
  */
-import type { TraitId } from '@ehm/schema';
+import type { TraitId, HomeGameReport } from '@ehm/schema';
 import type { EventCtx, Outcome, Effect } from '../../events.ts';
 import { hasTrait } from '../../chemistry.ts';
 import { toDisplay } from '../../ratings.ts';
@@ -38,5 +38,15 @@ export const HOOKS: Record<string, (ctx: EventCtx) => Outcome> = {
     const flop = mood < 35 || ctx.losingStreak >= 4;
     if (flop) return out('Das Trikot ist schick, aber bei der Stimmung kauft es kaum jemand.', 'bad', [{ kind: 'money', amount: -20000 + Math.round(sale * 0.4), cat: 'merch' }, { kind: 'fans', amount: 1 }]);
     return out(`Das Sondertrikot ist ein Renner – rund ${Math.round((sale - 20000) / 1000)} T€ Gewinn.`, 'good', [{ kind: 'money', amount: sale - 20000, cat: 'merch' }, { kind: 'fans', amount: 4 }]);
+  },
+};
+
+/** Sonderfälle der Spieltagsaktionen (Kontext mit Heimspiel-Bericht und Abnutzung k) */
+export const ACTION_HOOKS: Record<string, (ctx: EventCtx & { report: HomeGameReport; k: number; won: boolean | null }) => Outcome> = {
+  /** Retro-Spiel: Fanshop-Erlös aus Fanstimmung und Fanbasis, Flop bei schlechter Stimmung */
+  retrospiel: ({ club, roll, k, losingStreak }) => {
+    const sale = Math.round((10000 + club.mood.fans * 500 + club.fanBase * 250) * (0.75 + roll('retro') * 0.5) * k);
+    if (club.mood.fans < 35 || losingStreak >= 4) return out('Schickes Trikot, aber bei der Stimmung bleibt das Merchandising liegen.', 'bad', [{ kind: 'money', amount: Math.round(sale * 0.3), cat: 'merch' }, { kind: 'fans', amount: 1 }]);
+    return out(`Das Retro-Trikot ist ein Renner – rund ${Math.round(sale / 1000)} T€ im Fanshop.`, 'good', [{ kind: 'money', amount: sale, cat: 'merch' }, { kind: 'fans', amount: 3 * k }]);
   },
 };

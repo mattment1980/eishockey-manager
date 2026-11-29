@@ -7,6 +7,8 @@ import { makeInjury } from './injuries.ts';
 import { bookExpense } from './economy.ts';
 import { ageOn, overall } from './ratings.ts';
 import { addNews } from './news.ts';
+import { CAMP_SPEC } from './content/events/camp.ts';
+import { compileCampEvent } from './content/events/compile.ts';
 
 /**
  * Trainingslager (Sommerpause): Der Manager bucht beim Trainingsauftakt ein Camp und die Dauer.
@@ -35,81 +37,10 @@ export const bookCamp = (world: World, id: string, weeks: number): World => (wor
 
 export interface CampResult { text: string; tone: 'good' | 'mixed' | 'bad' | 'neutral'; effects: Effect[] }
 export interface CampAnswer { id: string; label: string; hint: string; resolve: (c: EventCtx) => CampResult }
-export interface CampEvent { id: string; title: string; text: (c: EventCtx) => string; pick: (roster: Player[], world: World) => [Player | undefined, Player | undefined]; answers: CampAnswer[]; fallback: string }
+export interface CampEvent { id: string; title: string; image?: string; text: (c: EventCtx) => string; pick: (roster: Player[], world: World) => [Player | undefined, Player | undefined]; answers: CampAnswer[]; fallback: string }
 
-const nm = (p?: Player) => (p ? `${p.firstName} ${p.lastName}` : '');
-
-export const CAMP_EVENTS: CampEvent[] = [
-  {
-    id: 'zimmer', title: 'Zimmerbelegung', fallback: 'free',
-    text: () => 'Im Hotel sind Doppelzimmer gebucht. Wer schläft mit wem?',
-    pick: () => [undefined, undefined],
-    answers: [
-      { id: 'mix', label: 'Neuzugänge zu den Leitwölfen', hint: 'Chemie ↑, Neue finden schneller Anschluss',
-        resolve: () => ({ text: 'Die Neuen werden an die Hand genommen – nach drei Tagen sitzen alle zusammen beim Frühstück.', tone: 'good', effects: [{ kind: 'chemistry', amount: 2 }, { kind: 'morale', target: 'team', amount: 0.5 }] }) },
-      { id: 'free', label: 'Freie Wahl', hint: 'Moral ↑, Grüppchen bleiben Grüppchen',
-        resolve: () => ({ text: 'Alle zufrieden – nur die üblichen Grüppchen bleiben unter sich.', tone: 'neutral', effects: [{ kind: 'morale', target: 'team', amount: 1 }, { kind: 'chemistry', amount: 0.5 }] }) },
-      { id: 'lines', label: 'Nach Reihen', hint: 'Reihenchemie ↑↑, mancher murrt',
-        resolve: () => ({ text: 'Die Reihen wachsen zusammen – auf und neben dem Eis.', tone: 'good', effects: [{ kind: 'chemistry', amount: 3 }, { kind: 'morale', target: 'team', amount: -0.5 }] }) },
-    ],
-  },
-  {
-    id: 'taufe', title: 'Rookie-Taufe', fallback: 'allow',
-    text: (c) => `Die Mannschaft plant eine Taufe für den Jüngsten, ${nm(c.subject)}. Die Stimmung ist ausgelassen.`,
-    pick: (roster, world) => [[...roster].sort((a, b) => ageOn(a.birthDate, world.date) - ageOn(b.birthDate, world.date))[0], undefined],
-    answers: [
-      { id: 'allow', label: 'Lass sie machen', hint: 'Teamgeist ↑ – solange es nicht ausartet',
-        resolve: (c) => (c.roll('taufe') < 0.8
-          ? { text: `${c.subject?.firstName} singt die Vereinshymne auf dem Tisch – die Kabine tobt.`, tone: 'good', effects: [{ kind: 'morale', target: 'team', amount: 1.5 }, { kind: 'morale', target: 'subject', amount: 2 }] }
-          : { text: `Die Taufe artet aus, ${c.subject?.firstName} fühlt sich bloßgestellt.`, tone: 'bad', effects: [{ kind: 'morale', target: 'subject', amount: -4 }, { kind: 'morale', target: 'others', amount: 0.5 }] }) },
-      { id: 'coach', label: 'Das Trainerteam macht mit', hint: 'Teamgeist ↑↑',
-        resolve: () => ({ text: 'Als der Trainer selbst ein Lied anstimmt, ist das Eis gebrochen.', tone: 'good', effects: [{ kind: 'morale', target: 'team', amount: 2 }, { kind: 'chemistry', amount: 1 }] }) },
-      { id: 'forbid', label: 'Verbieten', hint: 'Ruhe, aber die Kabine ist enttäuscht',
-        resolve: () => ({ text: 'Es bleibt ruhig – und etwas langweilig.', tone: 'mixed', effects: [{ kind: 'morale', target: 'team', amount: -0.5 }] }) },
-    ],
-  },
-  {
-    id: 'streit', title: 'Streit zweier Führungsspieler', fallback: 'talk',
-    text: (c) => `${nm(c.subject)} und ${nm(c.subject2)} sind beim Training aneinandergeraten. Die Kabine schaut zu dir.`,
-    pick: (roster) => { const lead = [...roster].sort((a, b) => b.skater.leadership - a.skater.leadership); return [lead[0], lead[1]]; },
-    answers: [
-      { id: 'talk', label: 'Aussprache moderieren', hint: 'meist klärt es sich',
-        resolve: (c) => (c.roll('streit') < 0.7
-          ? { text: 'Nach einer Stunde geben sich beide die Hand. Die Kabine atmet auf.', tone: 'good', effects: [{ kind: 'pairChemistry', amount: 6 }, { kind: 'morale', target: 'team', amount: 0.5 }] }
-          : { text: 'Die Aussprache bleibt frostig. Das wird ein Thema bleiben.', tone: 'mixed', effects: [{ kind: 'pairChemistry', amount: -3 }] }) },
-      { id: 'punish', label: 'Beide bestrafen', hint: 'Disziplin: Team ↑, die beiden ↓',
-        resolve: () => ({ text: 'Zusatzschichten für beide – die Mannschaft versteht die klare Linie.', tone: 'neutral', effects: [{ kind: 'morale', target: 'subject', amount: -3 }, { kind: 'morale', target: 'subject2', amount: -3 }, { kind: 'morale', target: 'others', amount: 1 }] }) },
-      { id: 'ignore', label: 'Ignorieren', hint: 'riskant',
-        resolve: (c) => (c.roll('ignore') < 0.4
-          ? { text: 'Das Thema erledigt sich von selbst.', tone: 'neutral', effects: [] }
-          : { text: 'Der Streit schwelt weiter und spaltet die Kabine.', tone: 'bad', effects: [{ kind: 'pairChemistry', amount: -8 }, { kind: 'morale', target: 'team', amount: -1.5 }] }) },
-    ],
-  },
-  {
-    id: 'gewicht', title: 'Zu schwer aus dem Urlaub', fallback: 'extra',
-    text: (c) => `${nm(c.subject)} bringt ein paar Kilo zu viel mit ins Camp. Die Waage lügt nicht.`,
-    pick: (roster, world) => [[...roster].sort((a, b) => a.hidden.professionalism - b.hidden.professionalism)[Math.floor(hash01(`gewicht:${world.season}`) * 3)], undefined],
-    answers: [
-      { id: 'extra', label: 'Extraschichten mit dem Athletiktrainer', hint: 'Fitness kurzfristig ↓, er zieht mit',
-        resolve: () => ({ text: 'Jeden Morgen um sechs aufs Rad – nach zwei Wochen sind die Kilo weg.', tone: 'good', effects: [{ kind: 'fitness', target: 'subject', amount: -5 }, { kind: 'form', target: 'subject', amount: 3 }] }) },
-      { id: 'fine', label: 'Geldstrafe', hint: 'klare Ansage, Moral ↓',
-        resolve: () => ({ text: 'Die Strafe landet in der Mannschaftskasse. Er ist sauer – aber es kommt nicht wieder vor.', tone: 'mixed', effects: [{ kind: 'money', amount: 2000, cat: 'admin' }, { kind: 'morale', target: 'subject', amount: -4 }] }) },
-      { id: 'calm', label: 'Ruhig bleiben', hint: 'menschlich – die Kabine merkt es sich',
-        resolve: () => ({ text: 'Du gibst ihm Zeit. Einige in der Kabine fragen sich, ob Regeln für alle gelten.', tone: 'mixed', effects: [{ kind: 'morale', target: 'subject', amount: 2 }, { kind: 'morale', target: 'others', amount: -0.5, traits: { perfektionist: -1 } }] }) },
-    ],
-  },
-  {
-    id: 'ausflug', title: 'Ein freier Tag?', fallback: 'no',
-    text: () => 'Der Mannschaftsrat fragt nach einem freien Tag für einen Ausflug – Rafting im Tal.',
-    pick: () => [undefined, undefined],
-    answers: [
-      { id: 'yes', label: 'Ja, raus in die Natur', hint: 'Moral und Chemie ↑, ein Trainingstag weniger',
-        resolve: () => ({ text: 'Nasse Klamotten, viel Gelächter – der Tag schweißt zusammen.', tone: 'good', effects: [{ kind: 'morale', target: 'team', amount: 2 }, { kind: 'chemistry', amount: 1.5 }, { kind: 'fitness', target: 'team', amount: 2 }] }) },
-      { id: 'no', label: 'Nein, Training geht vor', hint: 'Taktik ↑, Moral ↓',
-        resolve: () => ({ text: 'Zwei Einheiten mehr im System – die Laune leidet etwas.', tone: 'mixed', effects: [{ kind: 'familiarity', amount: 2 }, { kind: 'morale', target: 'team', amount: -1 }] }) },
-    ],
-  },
-];
+/** Einträge als reine Daten in content/events/camp.ts (Format: content/events/format.ts, CampEventSpec) */
+export const CAMP_EVENTS: CampEvent[] = CAMP_SPEC.map(compileCampEvent);
 
 const campCtx = (world: World, clubId: string, ev: CampEvent, subject: string | null) => {
   const roster = world.players.filter((p) => p.contract?.clubId === clubId);

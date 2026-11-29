@@ -8,7 +8,9 @@ import { leagueOfClub } from './leagues.ts';
 import { expectedSalary, marketSalary } from './market/index.ts';
 import { bookExpense } from './economy.ts';
 import { regularDays } from './competition.ts';
-import { isDefenseman, rolePromiseFor } from './positions.ts';
+import { isDefenseman } from './positions.ts';
+import { GESPRAECHE_SPEC } from './content/events/gespraeche.ts';
+import { compileTalk } from './content/events/compile.ts';
 
 /**
  * Saison-Exit-Gespräche (Sommerpause, Phase Kaderplanung).
@@ -18,7 +20,7 @@ import { isDefenseman, rolePromiseFor } from './positions.ts';
  * Wirkung: Faktor auf den Sommer-Entwicklungsschritt (`dev`), Moral zum Saisonstart (`startMorale`) und
  * – je nach Antwort – Gehalt, Prämie, Versprechen, Vertragsauflösung oder Kosten.
  * Offene Gespräche führt der Co-Trainer (Standardantwort je Thema).
- * Neues Thema oder neue Antwort = neuer Eintrag in TOPICS.
+ * Neues Thema oder neue Antwort = neuer Eintrag in content/events/gespraeche.ts.
  */
 
 export interface TalkStats {
@@ -77,164 +79,8 @@ export interface TalkTopic {
 
 const EXPECTED_TOI: Record<string, number> = { star: 17, top: 15, regular: 12, depth: 8, prospect: 6 };
 const EXPECTED_PPG: Record<string, number> = { star: 0.85, top: 0.6, regular: 0.35, depth: 0.15, prospect: 0.15 };
-const fmt1 = (v: number) => v.toFixed(1).replace('.', ',');
-const name = (p: Player) => p.firstName;
-const isD = isDefenseman;
-const promiseFor = (p: Player): PromiseType => rolePromiseFor(p);
-const PROMISE_TEXT: Record<string, string> = { top6F: 'einen Platz in den Top-6-Stürmern', top4D: 'einen Platz in den Top-4-Verteidigern', starter: 'die Nummer 1 im Tor' };
-/** Auflösung nur bei Verträgen über diese Saison hinaus */
-const noRelease = (c: TalkCtx) => !c.p.contract || c.p.contract.untilSeason <= c.world.season;
-const diva = (c: TalkCtx) => 1 + c.trait('diva');
-
-const release: TalkAnswer = {
-  id: 'release', label: 'Wenn du gehen willst, legen wir dir keine Steine in den Weg', hint: 'Vertrag endet zum Saisonwechsel, Abfindung 25 % eines Jahresgehalts',
-  hidden: noRelease,
-  resolve: (c) => ({ text: `${name(c.p)} bedankt sich. Sein Vertrag wird zum Saisonwechsel aufgelöst – er sucht sich einen neuen Verein.`, tone: 'neutral', startMorale: 0, effects: [{ kind: 'release' }] }),
-};
-
-export const TOPICS: TalkTopic[] = [
-  {
-    id: 'future', title: 'Mein Vertrag läuft aus',
-    say: (c) => `„Mein Vertrag läuft aus. Ich will wissen, ob ihr mit mir plant – sonst muss ich mich umschauen.“`,
-    fallback: 'wait',
-    answers: [
-      { id: 'extend', label: 'Wir wollen verlängern – lass uns reden', hint: 'Moral +, er wartet auf dein Angebot (Kader › Planer)',
-        resolve: (c) => ({ text: `${name(c.p)} ist erleichtert und will zuerst mit euch sprechen. Das Angebot kommt über den Planer.`, tone: 'good', startMorale: 5 }) },
-      { id: 'wait', label: 'Wir warten noch ab', hint: 'neutral – aber sein Berater hört sich um',
-        resolve: (c) => (c.roll('wait') < 0.45
-          ? { text: `${name(c.p)} nickt, aber sein Berater führt schon Gespräche mit anderen Vereinen.`, tone: 'mixed', startMorale: -2 }
-          : { text: `${name(c.p)} gibt euch noch etwas Zeit.`, tone: 'neutral', startMorale: 0 }) },
-      { id: 'farewell', label: 'Wir planen ohne dich', hint: 'ehrlich – er geht im Guten',
-        resolve: (c) => ({ text: `${name(c.p)} schluckt kurz, bedankt sich dann für die gemeinsame Zeit.`, tone: 'neutral', startMorale: -4 * c.trait('teamplayer') }) },
-    ],
-  },
-  {
-    // Über der Entwicklungsgrenze der Liga: will höher spielen (Balancing der Ligen, Entscheidung Matthias 29.11.2026)
-    id: 'higher', title: 'Ich will höher spielen',
-    say: (c) => `„Ich bin zu gut für die ${leagueOfClub(c.world, c.club.id).name}. Hier komme ich nicht mehr weiter – ich will in eine höhere Liga.“`,
-    fallback: 'together',
-    answers: [
-      { id: 'together', label: 'Wir wollen selbst hoch – geh den Weg mit uns', hint: 'Teamplayer bleiben motiviert, andere zieht es weiter weg',
-        resolve: (c) => (c.roll('together') < 0.3 + 0.35 * c.trait('teamplayer') + 0.15 * c.trait('leader')
-          ? { text: `${name(c.p)} lässt sich überzeugen: „Dann steigen wir eben zusammen auf.“`, tone: 'good', startMorale: 4 }
-          : { text: `${name(c.p)} glaubt nicht so recht daran. Sein Berater hört sich weiter um.`, tone: 'mixed', startMorale: -4 }) },
-      { id: 'pay', label: 'Bleib – wir legen beim Gehalt 20 % drauf', hint: 'Moral +, kostet ab sofort; der Wunsch nach einer höheren Liga bleibt',
-        resolve: (c) => ({ text: `${name(c.p)} nimmt das Geld gern – sportlich bleibt der Wunsch.`, tone: 'mixed', startMorale: 2, effects: [{ kind: 'raise', pct: 0.2 }] }) },
-      { ...release, label: 'Dann geh – wir legen dir keine Steine in den Weg', resolve: (c) => ({ text: `${name(c.p)} bedankt sich. Sein Vertrag wird zum Saisonwechsel aufgelöst – er sucht sich einen Verein in einer höheren Liga.`, tone: 'good', startMorale: 0, effects: [{ kind: 'release' }] }) },
-    ],
-  },
-  {
-    id: 'veteran', title: 'Wie lange noch?',
-    say: (c) => `„Ich bin jetzt ${c.age}. Ich will wissen, welche Rolle ich hier noch spiele.“`,
-    fallback: 'leader',
-    answers: [
-      { id: 'leader', label: 'Du bist unser Leitwolf', hint: 'Moral +, etwas weniger Abbau im Sommer',
-        resolve: (c) => ({ text: `${name(c.p)} richtet sich auf – „dann gebe ich im Sommer nochmal alles“.`, tone: 'good', startMorale: 5, dev: 1.06 }) },
-      { id: 'mentor', label: 'Kümmere dich um die Jungen', hint: 'gut für Mentoren und Teamplayer, Divas fühlen sich abgeschoben',
-        resolve: (c) => (c.trait('diva')
-          ? { text: `${name(c.p)} fühlt sich aufs Abstellgleis geschoben.`, tone: 'bad', startMorale: -5 }
-          : { text: `${name(c.p)} übernimmt gern die Patenschaft für die Talente.`, tone: 'good', startMorale: 2 + 3 * (c.trait('mentor') + c.trait('teamplayer')) }) },
-      { id: 'smaller', label: 'Deine Rolle wird kleiner', hint: 'ehrlich – trifft ihn je nach Charakter',
-        resolve: (c) => (c.pro > 0.7
-          ? { text: `${name(c.p)} nimmt es professionell: „Ich helfe, wo ich kann.“`, tone: 'neutral', startMorale: -2 }
-          : { text: `${name(c.p)} ist enttäuscht – das hatte er sich anders vorgestellt.`, tone: 'bad', startMorale: -6 * diva(c), dev: 0.95 }) },
-    ],
-  },
-  {
-    id: 'icetime', title: 'Ich will mehr spielen',
-    say: (c) => (c.p.position === 'G'
-      ? `„${c.s.gp} Spiele sind zu wenig für mich. Ich will die Nummer 1 sein.“`
-      : `„${fmt1(c.s.toi)} Minuten pro Spiel – das ist nicht, was mir versprochen wurde.“`),
-    fallback: 'earn',
-    answers: [
-      { id: 'promise', label: 'Versprochen: Du bekommst deine Rolle', hint: 'Moral ++, Versprechen im Vertrag – Bruch kostet später Moral und Glaubwürdigkeit',
-        resolve: (c) => ({ text: `${name(c.p)} nimmt dich beim Wort: ${PROMISE_TEXT[promiseFor(c.p)]}.`, tone: 'good', startMorale: 8, effects: [{ kind: 'promise', type: promiseFor(c.p) }] }) },
-      { id: 'earn', label: 'Zeig es im Sommer – dann spielst du mehr', hint: 'Sommerentwicklung ↑ bei Profis, sonst Frust',
-        resolve: (c) => (c.roll('earn') < 0.3 + c.pro * 0.6
-          ? { text: `${name(c.p)} nimmt die Herausforderung an und hängt sich in den Sommer rein.`, tone: 'good', startMorale: 2, dev: 1.12 }
-          : { text: `${name(c.p)} hört nur „schon wieder warten“.`, tone: 'mixed', startMorale: -3 * diva(c), dev: 1.02 }) },
-      { id: 'role', label: 'Deine Rolle bleibt, wie sie ist', hint: 'klar, aber Moral –',
-        resolve: (c) => ({ text: c.roll('role') < 0.35 ? `${name(c.p)} verlässt wortlos den Raum. Sein Berater meldet sich.` : `${name(c.p)} akzeptiert es zähneknirschend.`, tone: 'bad', startMorale: -5 * diva(c) }) },
-      release,
-    ],
-  },
-  {
-    id: 'raise', title: 'Ich will mehr verdienen',
-    say: (c) => `„${c.s.points} Punkte in ${c.s.gp} Spielen. Ich finde, das sollte sich auch auf dem Konto zeigen.“`,
-    fallback: 'bonus',
-    answers: [
-      { id: 'raise', label: 'Gehaltserhöhung um 15 %', hint: 'Moral ++, kostet ab sofort',
-        resolve: (c) => ({ text: `${name(c.p)} strahlt: „Ihr werdet es nicht bereuen.“`, tone: 'good', startMorale: 8, effects: [{ kind: 'raise', pct: 0.15 }] }) },
-      { id: 'bonus', label: 'Höhere Punkteprämie statt Gehalt', hint: 'Moral +, kostet nur bei Leistung',
-        resolve: (c) => ({ text: `${name(c.p)} ist einverstanden – „dann treffe ich eben noch öfter“.`, tone: 'good', startMorale: 4, effects: [{ kind: 'bonus', perPoint: 500 }] }) },
-      { id: 'proveit', label: 'Bestätige die Saison erst', hint: 'spart Geld; Profis nutzen den Ansporn',
-        resolve: (c) => (c.roll('prove') < c.pro
-          ? { text: `${name(c.p)} will es euch beweisen.`, tone: 'mixed', startMorale: -2, dev: 1.06 }
-          : { text: `${name(c.p)} fühlt sich nicht wertgeschätzt.`, tone: 'bad', startMorale: -5 * diva(c) }) },
-    ],
-  },
-  {
-    id: 'slump', title: 'Eine schwache Saison',
-    say: (c) => `„Ich weiß, das war nicht mein Jahr${c.p.position !== 'G' ? ` – ${c.s.points} Punkte in ${c.s.gp} Spielen` : ''}.“`,
-    fallback: 'back',
-    answers: [
-      { id: 'demand', label: 'Klare Ansage: Der Sommer entscheidet', hint: 'Profis legen zu, andere machen zu',
-        resolve: (c) => (c.roll('demand') < 0.35 + c.pro * 0.5
-          ? { text: `Die Ansage sitzt: ${name(c.p)} trainiert im Sommer wie besessen.`, tone: 'good', startMorale: -1, dev: 1.15 }
-          : { text: `${name(c.p)} fühlt sich unter Druck gesetzt – das hilft nicht.`, tone: 'bad', startMorale: -5, dev: 0.95 }) },
-      { id: 'back', label: 'Wir stehen hinter dir', hint: 'Moral +',
-        resolve: (c) => ({ text: `${name(c.p)} ist erleichtert und geht mit gutem Gefühl in den Urlaub.`, tone: 'good', startMorale: 5 }) },
-      { id: 'plan', label: 'Individueller Sommerplan mit dem Athletiktrainer', hint: 'kostet 6 T€, Sommerentwicklung ↑',
-        resolve: (c) => ({ text: `${name(c.p)} bekommt einen eigenen Plan – mit Video-Check alle zwei Wochen.`, tone: 'good', startMorale: 1, dev: 1.08 + c.roll('plan') * 0.06, effects: [{ kind: 'money', amount: 6000 }] }) },
-    ],
-  },
-  {
-    id: 'unhappy', title: 'Ich bin unzufrieden',
-    say: () => '„Ehrlich gesagt: Ich fühle mich hier gerade nicht wohl.“',
-    fallback: 'listen',
-    answers: [
-      { id: 'listen', label: 'Erzähl – was ist los?', hint: 'oft lässt sich viel klären',
-        resolve: (c) => (c.roll('listen') < 0.6
-          ? { text: `Ein langes Gespräch. ${name(c.p)} geht mit neuem Mut in den Sommer.`, tone: 'good', startMorale: 12 }
-          : { text: `${name(c.p)} hat einiges losgeworden – ganz ausgeräumt ist es nicht.`, tone: 'mixed', startMorale: 4 }) },
-      { id: 'tough', label: 'Reiß dich zusammen', hint: 'wirkt bei Leitwölfen und Profis, Divas explodieren',
-        resolve: (c) => (c.trait('diva')
-          ? { text: `${name(c.p)} knallt die Tür. Das wird ein langer Sommer.`, tone: 'bad', startMorale: -8 }
-          : c.trait('leader') || c.pro > 0.7
-            ? { text: `${name(c.p)} nickt – „du hast recht“.`, tone: 'good', startMorale: 3, dev: 1.04 }
-            : { text: `${name(c.p)} zieht sich zurück.`, tone: 'mixed', startMorale: -3 }) },
-      release,
-    ],
-  },
-  {
-    id: 'talent', title: 'Wie geht es mit mir weiter?',
-    say: (c) => `„Ich bin ${c.age} und will mich entwickeln. Was ist euer Plan mit mir?“`,
-    fallback: 'responsibility',
-    answers: [
-      { id: 'responsibility', label: 'Wir planen fest mit dir – mehr Verantwortung', hint: 'Moral +, etwas mehr Entwicklung',
-        resolve: (c) => ({ text: `${name(c.p)} ist motiviert bis in die Haarspitzen.`, tone: 'good', startMorale: 6, dev: 1.06 }) },
-      { id: 'program', label: 'Extra-Sommerprogramm für dich', hint: 'kostet 5 T€, Sommerentwicklung ↑↑, hart',
-        resolve: (c) => ({ text: `${name(c.p)} bekommt Einzeltraining im Sommer – anstrengend, aber es lohnt sich.`, tone: 'good', startMorale: -1, dev: 1.1 + c.roll('program') * 0.08, effects: [{ kind: 'money', amount: 5000 }] }) },
-      { id: 'patience', label: 'Geduld – deine Zeit kommt', hint: 'neutral',
-        resolve: (c) => ({ text: `${name(c.p)} hatte sich mehr erhofft.`, tone: 'mixed', startMorale: -2 }) },
-    ],
-  },
-  {
-    id: 'happy', title: 'Alles gut',
-    say: (c) => (c.s.gp ? `„Gute Saison für mich – ${c.p.position === 'G' && c.s.svp ? `${fmt1(c.s.svp * 100)} % gehalten` : `${c.s.points} Punkte`}. Ich fühle mich wohl hier.“` : '„Ich fühle mich wohl hier.“'),
-    fallback: 'thanks',
-    answers: [
-      { id: 'thanks', label: 'Danke – genau so weiter', hint: 'Moral +',
-        resolve: (c) => ({ text: `${name(c.p)} geht gut gelaunt in den Urlaub.`, tone: 'good', startMorale: 4 }) },
-      { id: 'more', label: 'Ich erwarte noch mehr von dir', hint: 'Profis legen zu, Divas sind beleidigt',
-        resolve: (c) => (c.roll('more') < c.pro
-          ? { text: `${name(c.p)} nimmt den Ansporn mit in den Sommer.`, tone: 'good', startMorale: 0, dev: 1.06 }
-          : { text: `${name(c.p)} versteht nicht, was er falsch gemacht hat.`, tone: 'mixed', startMorale: -3 * diva(c) }) },
-      { id: 'short', label: 'Schönen Urlaub!', hint: 'kurz und freundlich',
-        resolve: (c) => ({ text: `Kurzer Handschlag, ${name(c.p)} ist weg.`, tone: 'neutral', startMorale: 1 }) },
-    ],
-  },
-];
+/** Themen und Antworten als reine Daten in content/events/gespraeche.ts (Format: content/events/format.ts, TalkTopicSpec) */
+export const TOPICS: TalkTopic[] = GESPRAECHE_SPEC.map(compileTalk);
 
 export const topicDef = (id: string) => TOPICS.find((t) => t.id === id);
 
@@ -252,7 +98,7 @@ export function talkStats(world: World, p: Player): TalkStats {
   const role = p.contract?.role ?? 'regular';
   const perf = p.position === 'G'
     ? (svp !== null && (r?.gs ?? 0) >= 8 ? 1 + (svp - 0.9) * 25 : 1)
-    : gp >= 15 ? (points / gp) / (EXPECTED_PPG[role] * (isD(p) ? 0.6 : 1)) : 1;
+    : gp >= 15 ? (points / gp) / (EXPECTED_PPG[role] * (isDefenseman(p) ? 0.6 : 1)) : 1;
   return { gp, points, goals, toi, share: (r?.gp ?? 0) / teamGames, svp, perf };
 }
 

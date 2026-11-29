@@ -12,7 +12,7 @@ Dieses Dokument bleibt kurz: nur Stand, nächste Schritte und Wegweiser. Verlauf
 
 ## Nächste Schritte
 
-1. Reihenfolge der V1.1 mit Matthias festlegen; Architektur-Stufe C (Events deklarativ) einplanen (`docs/backlog.md`)
+1. Reihenfolge der V1.1 mit Matthias festlegen (`docs/backlog.md`) – Architektur-Review A–C erledigt
 2. Beobachten: Wirtschaft Liga 1 nach Senkung der Zuschauernachfrage (`docs/backlog.md`)
 
 ## Wegweiser
@@ -25,7 +25,7 @@ Dieses Dokument bleibt kurz: nur Stand, nächste Schritte und Wegweiser. Verlauf
 | Grundsatzentscheidungen von Matthias | `docs/entscheidungen.md` |
 | Pakete, Ablauf eines Spieltags | `docs/aufbau.md` |
 | wissen, was wann gebaut wurde | `CHANGELOG.md` |
-| ein Event ändern oder neu anlegen | `docs/events-anleitung.md` (mit Prompt-Vorlagen) |
+| Event, Spieltagsaktion, Trainingslager-Ereignis oder Exit-Gespräch ändern/anlegen | `docs/events-anleitung.md` (mit Prompt-Vorlagen) |
 | Fachdetails | `docs/ligensystem.md`, `training.md`, `verletzungen.md`, `events.md`, `sponsoring.md`, `stadion.md`, `sommerpause.md`, `live-spiel.md`, `kalibrierung.md`, `arbeitsplan-v1.md` |
 | Konzepte, Bilder-/Soundlisten mit Prompts | Claude-Projekt „DEL Eishockey Manager“ |
 

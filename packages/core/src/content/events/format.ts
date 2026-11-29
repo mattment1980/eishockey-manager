@@ -2,15 +2,16 @@
  * FORMAT DER EVENTS – Kurzanleitung (ausführlich mit Beispielen: docs/events-anleitung.md)
  *
  * Ein Event ist ein reiner Daten-Eintrag in einer der Dateien
- *   termine.ts (planbare Termine, ersetzen eine Trainingseinheit) · kabine.ts · wirtschaft.ts · fans.ts (Zufallsereignisse).
+ *   termine.ts (planbare Termine, ersetzen eine Trainingseinheit) · zufall.ts (Zufallsereignisse) ·
+ *   aktionen.ts (Spieltagsaktionen) · camp.ts (Trainingslager-Ereignisse) · gespraeche.ts (Saison-Exit-Gespräche, eigenes Format unten).
  * Keine Programmlogik: Bedingungen (`Cond`), Spieler-Auswahl (`Pick`), Ergebnisse (`OutcomeSpec`) und Wirkungen (`Effect`)
  * kommen aus dem festen Vokabular unten. Nur echte Sonderfälle verweisen mit `hook` auf eine Funktion in hooks.ts.
  *
  * Ergebnisse (`outcomes`) werden von oben nach unten geprüft – das erste, dessen `if` zutrifft (und dessen `subject`
  * jemanden findet), gilt. Der letzte Eintrag hat meist kein `if` (= sonst).
  *
- * Platzhalter in Texten: {subject} {subject2} = betroffene Spieler (Vor- und Nachname), {captain} = Kapitän,
- * {losingStreak} = Niederlagen in Folge.
+ * Platzhalter in Texten: {subject} {subject2} = betroffene Spieler (Vor- und Nachname), {subjectFirst} = Vorname, {captain} = Kapitän,
+ * {losingStreak} = Niederlagen in Folge; Spieltagsaktionen zusätzlich {stehSitz} {business} (Zuschauer), {stimmung}, {freikarten}, {spende}.
  * Beträge in €, Moral/Fitness/Form/Stimmung in Punkten (0–100), `pct` = Anteil (0,05 = 5 %).
  * Bilder: `image` = Dateiname ohne Endung in apps/web/public/images/events/ (Datei zusätzlich in FILES in apps/web/src/images.ts).
  * Prüfen: pnpm check:params events (prüft u. a. jedes Event auf Bild, Platzhalter, Standardantwort; Bilanz: npx tsx scripts/event-check.ts).
@@ -88,8 +89,12 @@ export interface Pick {
   by: { random: string } | 'best' | 'lowestMorale';
 }
 
-/** Wirkung wie in events.ts (`Effect`); `wear: true` = Betrag wird mit der Abnutzung multipliziert */
-export type EffectSpec = Effect & { wear?: true };
+/**
+ * Wirkung wie in events.ts (`Effect`). Zusätze:
+ * `wear: true` = Betrag × Abnutzung · `round: true` = danach auf ganze € runden ·
+ * `ticketShare` (nur Spieltagsaktionen) = Betrag × gerundeter Anteil der Ticketeinnahmen des Heimspiels
+ */
+export type EffectSpec = Effect & { wear?: true; round?: true; ticketShare?: number };
 
 /** Ein mögliches Ergebnis */
 export interface OutcomeSpec {
@@ -143,5 +148,121 @@ export interface RandomSpec {
   text: TextSpec;
   options: { id: string; label: string; hint: string; outcomes: OutcomeSpec[] }[];
   /** Antwort, die der Co-Trainer ohne Entscheidung wählt */
+  fallback: string;
+}
+
+// ---------------------------------------------------------------- Spieltagsaktionen
+
+/** Bedingung an das Heimspiel (für `blocked` von Spieltagsaktionen) */
+export interface GameCond {
+  /** Wettbewerbsphase: regular, prePlayoffs, playoffs, playdowns */
+  stage?: string[];
+  /** erstes Heimspiel der Hauptrunde */
+  firstHomeGame?: true;
+  /** Gegner ist ein Rivale */
+  derby?: true;
+  any?: GameCond[];
+  not?: GameCond;
+}
+
+/** Spieltagsaktion: gehört zu genau einem Heimspiel, kostet keine Trainingseinheit */
+export interface ActionSpec {
+  id: string;
+  label: string;
+  /** Bild in apps/web/public/images/stadium/ (ohne Endung) */
+  image?: string;
+  pros: string;
+  cons: string;
+  /** Kosten in € (als Spieltagskosten gebucht) */
+  cost?: number;
+  /** Pause in Heimspielen */
+  cooldown?: number;
+  sponsorTermin?: boolean;
+  /** zählt für die Fanbasis als Familien-/Nachwuchsaktion */
+  family?: boolean;
+  /** wirkt am Wochenende nur halb */
+  weekdayOnly?: boolean;
+  /** Zusatznachfrage je Bereich (Anteil), Preisfaktor je Bereich, Freikarten (Anteil der Halle), Catering je Kopf (Faktor), Stimmung (Punkte) */
+  demand?: Partial<Record<'standing' | 'seated' | 'business', number>>;
+  priceFactor?: Partial<Record<'standing' | 'seated' | 'business', number>>;
+  freeFill?: number;
+  spend?: number;
+  atmosphere?: number;
+  blocked?: { if: GameCond; reason: string }[];
+  /** Ergebnis nach dem Spiel (Abnutzung = Wiederholung in den letzten 4 Heimspielen) – oder Sonderfunktion */
+  after: OutcomeSpec[] | { hook: string };
+}
+
+// ---------------------------------------------------------------- Trainingslager
+
+/** Ereignis im Trainingslager (zwei je Camp, Antwortkarten) */
+export interface CampEventSpec {
+  id: string;
+  title: string;
+  image?: string;
+  /** betroffene Spieler (der Reihe nach {subject}, {subject2}); im Trainingslager zusätzlich by: youngest / topLeadership / lowestProfessionalism */
+  subjects?: CampPick[];
+  text: TextSpec;
+  answers: { id: string; label: string; hint: string; outcomes: OutcomeSpec[] }[];
+  fallback: string;
+}
+export type CampPick = { by: 'youngest' | 'topLeadership'; notFirst?: true } | { by: 'lowestProfessionalism'; amongFirst: number; seasonKey: string };
+
+// ---------------------------------------------------------------- Saison-Exit-Gespräche
+
+/**
+ * Zahl in Gesprächen: fest oder Grundwert + Summe (Gewicht × Faktor), danach optional × Diva-Faktor (1 + Ausprägung Diva).
+ * Faktoren: 'pro' = Professionalität (0–1), { trait } = Ausprägung des Charakterzugs (0 oder 0,5–1), { roll } = Zufall 0–1;
+ * mehrere Faktoren in einer Liste werden erst addiert, dann gewichtet. Beispiel „0,3 + 0,6 × Professionalität“:
+ * { base: 0.3, plus: [{ k: 0.6, of: 'pro' }] }
+ */
+export type TalkFactor = 'pro' | { trait: TraitId } | { roll: string };
+export type Num = number | { base?: number; plus?: { k: number; of: TalkFactor | TalkFactor[] }[]; times?: 'diva' };
+
+/** Bedingung im Gespräch (mehrere Felder = UND) */
+export interface TalkCond {
+  /** Zufall unter Schwelle */
+  roll?: string;
+  below?: Num;
+  /** Spieler hat Charakterzug */
+  trait?: TraitId;
+  /** Professionalität über (0–1) */
+  proAbove?: number;
+  position?: string[];
+  /** mindestens so viele Spiele */
+  gpAtLeast?: number;
+  /** Fangquote vorhanden (Torhüter mit Schüssen) */
+  hasSvp?: true;
+  /** Vertrag endet mit dieser Saison (oder fehlt) */
+  contractEnds?: true;
+  any?: TalkCond[];
+  not?: TalkCond;
+}
+
+/** Ergebnis einer Antwort: Text, Ton, Moral zum Saisonstart, Faktor auf die Sommerentwicklung, weitere Wirkungen */
+export interface TalkOutcomeSpec {
+  if?: TalkCond;
+  text: string;
+  tone: Tone;
+  startMorale?: Num;
+  dev?: Num;
+  /** raise (Gehalt +pct), bonus (Punkteprämie), promise (Rollen-Versprechen passend zur Position), release (Vertrag endet), money (Kosten) */
+  effects?: ({ kind: 'raise'; pct: number } | { kind: 'bonus'; perPoint: number } | { kind: 'promise' } | { kind: 'release' } | { kind: 'money'; amount: number })[];
+}
+
+export interface TalkAnswerSpec { id: string; label: string; hint: string; hiddenIf?: TalkCond; outcomes: TalkOutcomeSpec[] }
+
+/**
+ * Gesprächsthema. Platzhalter: {name} (Vorname), {age}, {gp} Spiele, {points}, {toi} Minuten je Spiel, {svp} Fangquote in %,
+ * {league} Liga des Vereins, {promise} versprochene Rolle (passend zur Position).
+ * Welches Thema ein Spieler bekommt, regelt `talkTopic` in exitTalks.ts.
+ */
+export interface TalkTopicSpec {
+  id: string;
+  title: string;
+  /** Was der Spieler sagt (Varianten mit Bedingung möglich) */
+  say: string | { if?: TalkCond; text: string }[];
+  answers: TalkAnswerSpec[];
+  /** Antwort des Co-Trainers */
   fallback: string;
 }

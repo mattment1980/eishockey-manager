@@ -4,7 +4,7 @@
  * Bilder vom Typ E sind Graustufen und werden mit der Vereinsfarbe eingefärbt (wie das Kurvenbild).
  * Fehlt ein Bild, zeigt `Scene` einen Platzhalter – neue Bilder hier eintragen.
  */
-import { terminDef, randomDef } from '@ehm/core';
+import { terminDef, randomDef, actionDef } from '@ehm/core';
 const FILES = `
 ui/start-keyvisual ui/tab-verein* ui/tab-kader* ui/tab-reihen* ui/tab-taktik* ui/tab-training* ui/tab-staff* ui/tab-spieltag* ui/tab-liga*
 ui/tab-markt* ui/tab-scouting* ui/tab-medizin ui/tab-sponsoren ui/tab-stadion* ui/tab-datenwerkstatt
@@ -46,9 +46,8 @@ export const sceneImage = (key: string | null | undefined): SceneImage | undefin
 const eventDef = (id: string) => terminDef(id) ?? randomDef(id);
 export const eventImage = (id: string) => `events/${eventDef(id)?.image ?? id}`;
 
-/** Spieltagsaktionen (core/stadium/actions.ts); ohne eigenes Bild → Platzhalter */
-const ACTION_IMG: Record<string, string> = { familientag: 'aktion-familientag', kindertag: 'aktion-kindertag', sponsorenabend: 'aktion-business-spieltag' };
-export const actionImage = (id: string) => `stadium/${ACTION_IMG[id] ?? `aktion-${id}`}`;
+/** Spieltagsaktionen: Bild steht am Eintrag (packages/core/src/content/events/aktionen.ts, Feld `image`); ohne Angabe → stadium/aktion-<id> bzw. Platzhalter */
+export const actionImage = (id: string) => `stadium/${actionDef(id)?.image ?? `aktion-${id}`}`;
 
 /** Eintrag im Vereinsleben: Termin, Zufallsereignis oder Spieltagsaktion */
 export const logImage = (defId: string) => (eventDef(defId) ? eventImage(defId) : actionImage(defId));

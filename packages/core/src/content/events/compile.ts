@@ -2,12 +2,19 @@
  * Übersetzt die Event-Einträge (format.ts) in die Laufzeit-Form von events.ts (TerminDef / RandomDef).
  * Hier steht die einzige Logik der Events – die Kataloge selbst sind reine Daten.
  */
-import type { Player } from '@ehm/schema';
+import type { Player, World, HomeGameReport } from '@ehm/schema';
 import { wear, type EventCtx, type Outcome, type Effect, type TerminDef, type RandomDef } from '../../events.ts';
 import { hasTrait } from '../../chemistry.ts';
-import { overall } from '../../ratings.ts';
-import type { Cond, PlayerFilter, Pick, OutcomeSpec, TextSpec, TerminSpec, RandomSpec } from './format.ts';
-import { HOOKS } from './hooks.ts';
+import { overall, ageOn } from '../../ratings.ts';
+import { hash01 } from '../../calendar.ts';
+import { fmtNum } from '../../format.ts';
+import { fixturesOfClub, leagueOfClub } from '../../leagues.ts';
+import type { ActionDef, ActionCtx } from '../../stadium/actions.ts';
+import type { CampEvent } from '../../camp.ts';
+import type { TalkCtx, TalkTopic, TalkResult } from '../../exitTalks.ts';
+import { rolePromiseFor } from '../../positions.ts';
+import type { Cond, PlayerFilter, Pick, OutcomeSpec, TextSpec, TerminSpec, RandomSpec, GameCond, ActionSpec, CampEventSpec, CampPick, TalkFactor, Num, TalkCond, TalkTopicSpec } from './format.ts';
+import { HOOKS, ACTION_HOOKS } from './hooks.ts';
 
 export const playerName = (p?: Player) => (p ? `${p.firstName} ${p.lastName}` : 'ein Spieler');
 export const captainOf = (ctx: EventCtx) => ctx.roster.find((p) => p.id === ctx.club.matchplan?.captain);
@@ -66,18 +73,24 @@ export function pick(s: Pick, ctx: EventCtx, first?: Player): Player | undefined
   return pool.length ? pool[Math.floor(ctx.roll(s.by.random) * pool.length)] : undefined;
 }
 
-export function fill(text: string, ctx: EventCtx): string {
-  return text
-    .replace(/\{subject\}/g, playerName(ctx.subject))
-    .replace(/\{subject2\}/g, playerName(ctx.subject2))
+export function fill(text: string, ctx: EventCtx, extra: Record<string, string> = {}, empty = 'ein Spieler'): string {
+  const nm = (p?: Player) => (p ? playerName(p) : empty);
+  let t = text;
+  for (const [k, v] of Object.entries(extra)) t = t.split(`{${k}}`).join(v);
+  return t
+    .replace(/\{subject\}/g, nm(ctx.subject))
+    .replace(/\{subject2\}/g, nm(ctx.subject2))
+    .replace(/\{subjectFirst\}/g, String(ctx.subject?.firstName))
     .replace(/\{captain\}/g, playerName(captainOf(ctx)))
     .replace(/\{losingStreak\}/g, String(ctx.losingStreak));
 }
 
-const textOf = (t: TextSpec, ctx: EventCtx) => fill(typeof t === 'string' ? t : (t.find((v) => !v.if || check(v.if, ctx)) ?? t[t.length - 1]).text, ctx);
+const textOf = (t: TextSpec, ctx: EventCtx, empty?: string) => fill(typeof t === 'string' ? t : (t.find((v) => !v.if || check(v.if, ctx)) ?? t[t.length - 1]).text, ctx, {}, empty);
 
-function outcome(id: string, list: OutcomeSpec[], ctx: EventCtx): Outcome {
-  const k = wear(ctx, id);
+interface OutOpts { k?: number; report?: HomeGameReport; empty?: string }
+
+function outcome(id: string, list: OutcomeSpec[], ctx: EventCtx, opt: OutOpts = {}): Outcome {
+  const k = opt.k ?? wear(ctx, id);
   for (const o of list) {
     let c = ctx;
     if (o.subject) {
@@ -86,12 +99,21 @@ function outcome(id: string, list: OutcomeSpec[], ctx: EventCtx): Outcome {
       c = { ...ctx, subject: p };
     }
     if (o.if && (!check(o.if, c) || (o.if.wearBelow !== undefined && !(k < o.if.wearBelow)))) continue;
-    const effects: Effect[] = o.effects.map(({ wear: w, ...e }) => {
-      if (!w) return e as Effect;
-      if (e.kind === 'attendance') return { ...e, pct: e.pct * k };
-      return 'amount' in e ? ({ ...e, amount: e.amount * k } as Effect) : (e as Effect);
+    let share: number | undefined;
+    const effects: Effect[] = o.effects.map(({ wear: w, round, ticketShare, ...e }) => {
+      if (ticketShare !== undefined && 'amount' in e) { share = ticketShare; return { ...e, amount: e.amount * Math.round(opt.report!.tickets * ticketShare) } as Effect; }
+      if (!w && !round) return e as Effect;
+      if (e.kind === 'attendance') return { ...e, pct: w ? e.pct * k : e.pct };
+      if (!('amount' in e)) return e as Effect;
+      const v = w ? e.amount * k : e.amount;
+      return { ...e, amount: round ? Math.round(v) : v } as Effect;
     });
-    const res: Outcome = { text: fill(o.text, c), tone: o.tone, effects };
+    const r = opt.report;
+    const extra: Record<string, string> = r ? {
+      stehSitz: fmtNum(r.attendance.standing + r.attendance.seated), business: fmtNum(r.attendance.business),
+      stimmung: String(Math.round(r.atmosphere)), freikarten: fmtNum(r.free), ...(share !== undefined && { spende: fmtNum(Math.round(r.tickets * share)) }),
+    } : {};
+    const res: Outcome = { text: fill(o.text, c, extra, opt.empty), tone: o.tone, effects };
     return o.subject ? { ...res, subject: c.subject } : res;
   }
   throw new Error(`Event ${id}: kein passendes Ergebnis – letzter Eintrag braucht kein if`);
@@ -127,5 +149,112 @@ export function compileRandom(s: RandomSpec): RandomDef {
     text: (ctx) => textOf(s.text, ctx),
     options: s.options.map((o) => ({ id: o.id, label: o.label, hint: o.hint, resolve: (ctx: EventCtx) => outcome(s.id, o.outcomes, ctx) })),
     fallback: s.fallback,
+  };
+}
+
+// ---------------------------------------------------------------- Spieltagsaktionen
+
+function checkGame(c: GameCond, a: ActionCtx): boolean {
+  if (c.stage && !c.stage.includes(a.fixture.stage)) return false;
+  if (c.firstHomeGame && !(a.fixture.stage === 'regular' && !fixturesOfClub(a.world, a.club.id).some((f) => f.home === a.club.id && f.stage === 'regular' && f.day < a.fixture.day))) return false;
+  if (c.derby && !a.club.rivals.includes(a.fixture.away)) return false;
+  if (c.any && !c.any.some((x) => checkGame(x, a))) return false;
+  if (c.not && checkGame(c.not, a)) return false;
+  return true;
+}
+
+export function compileAction(s: ActionSpec): ActionDef {
+  const { blocked, after, image, ...data } = s;
+  return {
+    ...data, image,
+    ...(blocked && { blocked: (a: ActionCtx) => blocked.find((b) => checkGame(b.if, a))?.reason ?? null }),
+    after: 'hook' in after ? ACTION_HOOKS[after.hook] : (ctx) => outcome(s.id, after, ctx, { k: ctx.k, report: ctx.report }),
+  };
+}
+
+// ---------------------------------------------------------------- Trainingslager
+
+function campPick(p: CampPick, roster: Player[], world: World, first?: Player): Player | undefined {
+  if (p.by === 'youngest') return [...roster].sort((a, b) => ageOn(a.birthDate, world.date) - ageOn(b.birthDate, world.date))[0];
+  if (p.by === 'topLeadership') { const lead = [...roster].sort((a, b) => b.skater.leadership - a.skater.leadership); return p.notFirst ? lead.filter((x) => x !== first)[0] : lead[0]; }
+  if (p.by === 'lowestProfessionalism') return [...roster].sort((a, b) => a.hidden.professionalism - b.hidden.professionalism)[Math.floor(hash01(`${p.seasonKey}:${world.season}`) * p.amongFirst)];
+  return undefined;
+}
+
+export function compileCampEvent(s: CampEventSpec): CampEvent {
+  return {
+    id: s.id, title: s.title, fallback: s.fallback, image: s.image,
+    text: (c) => textOf(s.text, c, ''),
+    pick: (roster, world) => {
+      const a = s.subjects?.[0] ? campPick(s.subjects[0], roster, world) : undefined;
+      const b = s.subjects?.[1] ? campPick(s.subjects[1], roster, world, a) : undefined;
+      return [a, b];
+    },
+    answers: s.answers.map((o) => ({ id: o.id, label: o.label, hint: o.hint, resolve: (c: EventCtx) => { const r = outcome(`camp:${s.id}`, o.outcomes, c, { k: 1, empty: '' }); return { text: r.text, tone: r.tone as 'good', effects: r.effects }; } })),
+  };
+}
+
+// ---------------------------------------------------------------- Saison-Exit-Gespräche
+
+const fmt1 = (v: number) => v.toFixed(1).replace('.', ',');
+const PROMISE_TEXT: Record<string, string> = { top6F: 'einen Platz in den Top-6-Stürmern', top4D: 'einen Platz in den Top-4-Verteidigern', starter: 'die Nummer 1 im Tor' };
+
+function factor(f: TalkFactor, c: TalkCtx): number {
+  if (f === 'pro') return c.pro;
+  if ('trait' in f) return c.trait(f.trait);
+  return c.roll(f.roll);
+}
+/** Rechenreihenfolge wie im früheren Code: ((Grundwert + k1·f1) + k2·f2 …) × Diva-Faktor */
+export function num(n: Num, c: TalkCtx): number {
+  if (typeof n === 'number') return n;
+  let v: number | undefined = n.base;
+  for (const t of n.plus ?? []) {
+    const of = Array.isArray(t.of) ? t.of.map((f) => factor(f, c)).reduce((a, b) => a + b) : factor(t.of, c);
+    const term = t.k * of;
+    v = v === undefined ? term : v + term;
+  }
+  const x = v ?? 0;
+  return n.times === 'diva' ? x * (1 + c.trait('diva')) : x;
+}
+
+function checkTalk(t: TalkCond, c: TalkCtx): boolean {
+  if (t.roll !== undefined && !(c.roll(t.roll) < num(t.below ?? 0, c))) return false;
+  if (t.trait && !c.trait(t.trait)) return false;
+  if (t.proAbove !== undefined && !(c.pro > t.proAbove)) return false;
+  if (t.position && !t.position.includes(c.p.position)) return false;
+  if (t.gpAtLeast !== undefined && !(c.s.gp >= t.gpAtLeast)) return false;
+  if (t.hasSvp && !c.s.svp) return false;
+  if (t.contractEnds && !(!c.p.contract || c.p.contract.untilSeason <= c.world.season)) return false;
+  if (t.any && !t.any.some((x) => checkTalk(x, c))) return false;
+  if (t.not && checkTalk(t.not, c)) return false;
+  return true;
+}
+
+function fillTalk(text: string, c: TalkCtx): string {
+  const vals: Record<string, () => string> = {
+    name: () => c.p.firstName, age: () => String(c.age), gp: () => String(c.s.gp), points: () => String(c.s.points),
+    toi: () => fmt1(c.s.toi), svp: () => fmt1((c.s.svp ?? 0) * 100), league: () => leagueOfClub(c.world, c.club.id).name,
+    promise: () => PROMISE_TEXT[rolePromiseFor(c.p)],
+  };
+  return text.replace(/\{(\w+)\}/g, (m, k: string) => (vals[k] ? vals[k]() : m));
+}
+
+export function compileTalk(s: TalkTopicSpec): TalkTopic {
+  return {
+    id: s.id, title: s.title, fallback: s.fallback,
+    say: (c) => fillTalk(typeof s.say === 'string' ? s.say : (s.say.find((v) => !v.if || checkTalk(v.if, c)) ?? s.say[s.say.length - 1]).text, c),
+    answers: s.answers.map((a) => ({
+      id: a.id, label: a.label, hint: a.hint,
+      ...(a.hiddenIf && { hidden: (c: TalkCtx) => checkTalk(a.hiddenIf!, c) }),
+      resolve: (c: TalkCtx): TalkResult => {
+        const o = a.outcomes.find((x) => !x.if || checkTalk(x.if, c));
+        if (!o) throw new Error(`Gespräch ${s.id}/${a.id}: kein passendes Ergebnis`);
+        const r: TalkResult = { text: fillTalk(o.text, c), tone: o.tone };
+        if (o.startMorale !== undefined) r.startMorale = num(o.startMorale, c);
+        if (o.dev !== undefined) r.dev = num(o.dev, c);
+        if (o.effects) r.effects = o.effects.map((e) => (e.kind === 'promise' ? { kind: 'promise', type: rolePromiseFor(c.p) } : e));
+        return r;
+      },
+    })),
   };
 }

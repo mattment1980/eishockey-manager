@@ -5,14 +5,17 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import * as core from '@ehm/core';
-import { HOOKS } from '../packages/core/src/content/events/hooks.ts';
+import { HOOKS, ACTION_HOOKS } from '../packages/core/src/content/events/hooks.ts';
 import type { OutcomeSpec, TextSpec, Pick } from '../packages/core/src/content/events/format.ts';
 import { world } from './helpers.ts';
 
-const { TERMINE_SPEC, ZUFALL_SPEC } = core;
+const { TERMINE_SPEC, ZUFALL_SPEC, AKTIONEN_SPEC, CAMP_SPEC, GESPRAECHE_SPEC } = core;
 const ALL = [...TERMINE_SPEC, ...ZUFALL_SPEC];
 const FILES = readFileSync(new URL('../apps/web/src/images.ts', import.meta.url), 'utf8');
 const PLACEHOLDERS = ['{subject}', '{subject2}', '{captain}', '{losingStreak}'];
+const ACTION_PLACEHOLDERS = ['{stehSitz}', '{business}', '{stimmung}', '{freikarten}', '{spende}'];
+const CAMP_PLACEHOLDERS = ['{subject}', '{subject2}', '{subjectFirst}'];
+const TALK_PLACEHOLDERS = ['{name}', '{age}', '{gp}', '{points}', '{toi}', '{svp}', '{league}', '{promise}'];
 const texts = (t: TextSpec) => (typeof t === 'string' ? [t] : t.map((v) => v.text));
 
 /** Fehlerliste je Event (leer = in Ordnung) */
@@ -64,7 +67,55 @@ function problems(): string[] {
   return out;
 }
 
+/** Prüfung der Spieltagsaktionen, Trainingslager-Ereignisse und Exit-Gespräche */
+function moreProblems(): string[] {
+  const out: string[] = [];
+  const unknown = (where: string, t: string, allowed: string[]) => { for (const m of t.match(/\{[^}]*\}/g) ?? []) if (!allowed.includes(m)) out.push(`${where}: unbekannter Platzhalter ${m}`); };
+  const lastIf = (where: string, list: { if?: unknown }[]) => { if (!list.length) out.push(`${where}: kein Ergebnis`); else if (list[list.length - 1].if) out.push(`${where}: letztes Ergebnis braucht kein „if“`); };
+  const ids = (where: string, xs: { id: string }[]) => { if (new Set(xs.map((x) => x.id)).size !== xs.length) out.push(`${where}: IDs doppelt`); };
+  ids('Spieltagsaktionen', AKTIONEN_SPEC); ids('Trainingslager', CAMP_SPEC); ids('Gespräche', GESPRAECHE_SPEC);
+  for (const a of AKTIONEN_SPEC) {
+    if (a.image && !existsSync(new URL(`../apps/web/public/images/stadium/${a.image}.webp`, import.meta.url))) out.push(`${a.id}: Bild fehlt: apps/web/public/images/stadium/${a.image}.webp`);
+    if (a.image && !FILES.includes(`stadium/${a.image}`)) out.push(`${a.id}: Bild nicht in FILES (apps/web/src/images.ts): stadium/${a.image}`);
+    if ('hook' in a.after) { if (!ACTION_HOOKS[a.after.hook]) out.push(`${a.id}: Sonderfunktion „${a.after.hook}“ fehlt in hooks.ts`); continue; }
+    lastIf(a.id, a.after);
+    for (const o of a.after) {
+      unknown(a.id, o.text, ACTION_PLACEHOLDERS);
+      if (o.text.includes('{spende}') && !o.effects.some((e) => e.ticketShare !== undefined)) out.push(`${a.id}: {spende} braucht eine Wirkung mit ticketShare`);
+      for (const e of o.effects) if ('target' in e && e.target !== 'team') out.push(`${a.id}: Spieltagsaktionen wirken nur aufs Team`);
+    }
+  }
+  for (const c of CAMP_SPEC) {
+    if (!c.answers.some((x) => x.id === c.fallback)) out.push(`${c.id}: Standardantwort „${c.fallback}“ fehlt`);
+    const n = c.subjects?.length ?? 0;
+    for (const t of typeof c.text === 'string' ? [c.text] : c.text.map((v) => v.text)) unknown(c.id, t, CAMP_PLACEHOLDERS);
+    for (const a of c.answers) {
+      lastIf(`${c.id}/${a.id}`, a.outcomes);
+      for (const o of a.outcomes) {
+        unknown(`${c.id}/${a.id}`, o.text, CAMP_PLACEHOLDERS);
+        for (const e of o.effects) {
+          if ('target' in e && (e.target === 'subject' || e.target === 'others') && n < 1) out.push(`${c.id}/${a.id}: Wirkung auf „${e.target}“ ohne betroffenen Spieler`);
+          if (('target' in e && e.target === 'subject2') || e.kind === 'pairChemistry') if (n < 2) out.push(`${c.id}/${a.id}: braucht zwei betroffene Spieler`);
+        }
+      }
+    }
+  }
+  for (const t of GESPRAECHE_SPEC) {
+    if (!t.answers.some((x) => x.id === t.fallback)) out.push(`${t.id}: Standardantwort „${t.fallback}“ fehlt`);
+    if (t.answers.find((x) => x.id === t.fallback)?.hiddenIf) out.push(`${t.id}: Standardantwort darf nicht ausblendbar sein`);
+    ids(`Gespräch ${t.id}`, t.answers);
+    for (const s of typeof t.say === 'string' ? [t.say] : t.say.map((v) => v.text)) unknown(t.id, s, TALK_PLACEHOLDERS);
+    if (typeof t.say !== 'string' && t.say[t.say.length - 1].if) out.push(`${t.id}: letzte Variante von „say“ braucht kein „if“`);
+    for (const a of t.answers) { lastIf(`${t.id}/${a.id}`, a.outcomes); for (const o of a.outcomes) unknown(`${t.id}/${a.id}`, o.text, TALK_PLACEHOLDERS); }
+  }
+  return out;
+}
+
 describe('Event-Katalog', () => {
+  it('Spieltagsaktionen, Trainingslager und Exit-Gespräche sind vollständig und stimmig', () => {
+    expect(moreProblems()).toEqual([]);
+  });
+
   it('alle Einträge sind vollständig und stimmig (Bilder, Platzhalter, Standardantwort, Wirkungen)', () => {
     expect(problems()).toEqual([]);
   });
