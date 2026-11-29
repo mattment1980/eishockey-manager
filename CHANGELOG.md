@@ -4,6 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 29.11.2026 **Stellschrauben zentral (Architektur-Review Stufe B):** neuer Ordner `packages/core/src/config/` mit 14 Bereichsdateien; alle Parameter-Blöcke (`C`, `DEV`, `COND`, `TRAIN`, `INJ`, `ST`, `EVT`, `SPON`, `E`, `BOARD`, `YOUTH`, `TEST` …) umgezogen, alte Fundorte leiten weiter. Neu herausgelöst aus der Logik: Gehaltsforderung `SALARY`, Rollen `ROLE_SHARE`/`ROLE_SLOTS`, Angebotsnutzen `UTILITY` (market), Nachfragefaktoren `DEMAND` (stadium), Moral/Chemie `MORALE`/`CHEM` (chemistry), Scouting `S`, Saisonplanung und Vorstandsvertrauen `PLAN` (economy). Prüfroutinen `pnpm check:params <bereich>` und `pnpm check:full [--umbau]`, Kennzahlen-Skript `pnpm kennzahlen` mit Basis und Zielbereichen. Reiner Umbau – Fingerabdruck unverändert. Befund dabei: Auslastung Liga 1 bei 86 % (Ziel 72–82 %).
 - 29.11.2026 Doku verschlankt (Architektur-Review Stufe A): Übergabe als kurzer Einstieg, Historie hierher, Entscheidungen/Backlog/Aufbau/Parameter-Karte in eigenen Dateien
 - 29.11.2026 Balancing der Ligen: Entwicklungsgrenze je Liga mit Wechselwunsch und Exit-Gespräch, starke Ausländer für HBL/HBL2 (Details `docs/ligensystem.md`)
 

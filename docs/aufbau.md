@@ -1,6 +1,6 @@
 # Aufbau und Technik
 
-Nachschlagen bei Bedarf. Arbeitsregeln und Wegweiser stehen in `CLAUDE.md`, Stellschrauben in `docs/parameter.md`.
+Nachschlagen bei Bedarf. Arbeitsregeln und Wegweiser stehen in `CLAUDE.md`, Stellschrauben in `packages/core/src/config/` (Übersicht `docs/parameter.md`).
 
 - TypeScript, pnpm-Monorepo; Zod-Schemas mit Standardwerten und Migrationen; React + Vite; Spiel-Simulation im Web Worker; Speicherstand in IndexedDB (alte localStorage-Kopie bleibt für V0.99); Tests mit Vitest; CLI mit tsx (`pnpm sim …`)
 - Deterministischer Zufall (`Rng`, sfc32, mit Startwert) – jedes Spiel ist reproduzierbar

@@ -5,7 +5,8 @@ Reihenfolge der V1.1 wird vor dem Start mit Matthias festgelegt. Erledigtes wand
 ## Architektur-Review (vor V1.1, Entscheidung Matthias 29.11.2026)
 
 - ~~A – Doku verschlanken~~ erledigt 29.11.2026
-- **B – Stellschrauben an einen Ort:** `packages/core/src/config/` je Bereich, Balancing-Zahlen aus der Logik dorthin, jeder Wert mit Kommentar (Wirkung, Spanne); reiner Umbau, `pnpm fingerprint` gleich. Dazu `pnpm check:full` und `pnpm check:params`; Regeln in `CLAUDE.md`.
+- ~~B – Stellschrauben an einen Ort~~ erledigt 29.11.2026 (`config/`, `check:params`, `check:full`)
+- B-Rest (bei Bedarf): Taktik-Feinheiten der Engine (`engine/shots.ts`, `phases.ts`, `modifiers.ts`) und Weltgenerator (`data/generator.ts`) haben noch Zahlen direkt im Code – herauslösen, wenn dort gedreht werden soll
 - **C – Inhalte als Daten:** Events zuerst deklarativ (Bedingung, Chance, Effekte; Sonderfälle mit Code), danach Spieltagsaktionen, Exit-Gespräche, Camp-Ereignisse; UI-Texte zentral; gemeinsames Verzeichnis für Bilder/Sounds/Porträts.
 - Details: Claude-Projekt `architektur-review.md`
 
@@ -58,6 +59,7 @@ Reihenfolge der V1.1 wird vor dem Start mit Matthias festgelegt. Erledigtes wand
 - Wirtschaft: seit den KI-Events höhere Gewinne (490–560 statt 285–350 T€), Auslastung 80–81 % (Ziel 75–80 %); bei Bedarf Sponsorenbeträge leicht senken
 - Falkenstein: in Testwelt (Startwert 5) auffällig wenige Verletzte, Ursache ungeklärt
 - Ligen: Oberliga steigt noch leicht (`docs/ligensystem.md`)
+- Zuschauer Liga 1: Auslastung 86 % (Ziel 72–82 %), Liga 2 79 %, Liga 3 74 % (`pnpm kennzahlen`, 29.11.2026) – Preise/Fanbasis der ersten Liga prüfen
 
 **Später**
 - Spielen ohne Browser (ganz am Ende): erst PWA, dann Desktop-App mit Tauri; bis dahin Leitplanken in `CLAUDE.md`

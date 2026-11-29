@@ -12,15 +12,15 @@ Dieses Dokument bleibt kurz: nur Stand, nächste Schritte und Wegweiser. Verlauf
 
 ## Nächste Schritte
 
-1. **Architektur-Review Stufe B** – Stellschrauben nach `packages/core/src/config/`, Prüfroutinen `check:full` / `check:params` (Details `docs/backlog.md`, Projekt `architektur-review.md`)
-2. Danach Stufe C (Events deklarativ) und V1.1 – Reihenfolge der V1.1 vorher mit Matthias festlegen (`docs/backlog.md`)
+1. Reihenfolge der V1.1 mit Matthias festlegen; Architektur-Stufe C (Events deklarativ) einplanen (`docs/backlog.md`)
+2. Offener Befund: Auslastung Liga 1 zu hoch (86 %, `pnpm kennzahlen`)
 
 ## Wegweiser
 
 | Ich will … | Datei |
 |---|---|
 | Arbeitsregeln, Aufbau des Codes | `CLAUDE.md` |
-| eine Zahl / einen Balancing-Wert ändern | `docs/parameter.md` |
+| eine Zahl / einen Balancing-Wert ändern | `docs/parameter.md` → `packages/core/src/config/`, prüfen mit `pnpm check:params <bereich>` |
 | wissen, was offen ist (V1.1, Parking Lot, Beobachten) | `docs/backlog.md` |
 | Grundsatzentscheidungen von Matthias | `docs/entscheidungen.md` |
 | Pakete, Ablauf eines Spieltags | `docs/aufbau.md` |
@@ -31,6 +31,6 @@ Dieses Dokument bleibt kurz: nur Stand, nächste Schritte und Wegweiser. Verlauf
 ## Arbeitsweise
 
 - Immer nur eine Sitzung baut am Code; jede Arbeit auf eigenem Zweig, danach Merge in `main`.
-- Vor jedem Commit `pnpm typecheck && pnpm test`; reine Umbauten zusätzlich `pnpm fingerprint` vorher/nachher gleich.
+- Prüfen: Parameter `pnpm check:params <bereich>`, Funktionen/Umbauten `pnpm check:full` (reine Umbauten `--umbau`).
 - **Am Sitzungsende:** eine Zeile (bzw. ein kurzer Abschnitt bei neuen Funktionen) im `CHANGELOG.md`; dieses Dokument nur anpassen, wenn sich Stand oder nächste Schritte ändern; Fachdokument nur bei neuen Regeln oder wenn eine Kennzahl ihren Zielbereich verlässt; neue offene Punkte in `docs/backlog.md`.
 - Das Claude-Projekt hält nur eine Kurzfassung (`uebergabe-stand.md`); maßgeblich ist das Repo.

@@ -7,9 +7,11 @@
 - Sprache im Spiel und in Doku: Deutsch. Code-Bezeichner: Englisch. Keine realen Vereins-, Spieler- oder Ligamarken; nur Fantasienamen.
 - Spiellogik gehört nach `packages/core` und bleibt frei von UI/DB-Abhängigkeiten (reine Funktionen, Zufall nur über `Rng` mit Startwert). Ausnahme: Was neue Spieler oder Staff erzeugt (Weltgenerator, Saisonwechsel, Ablauf der Sommerpause), liegt in `packages/data`; die Regeln selbst bleiben in `core`, `data` ruft sie nur auf.
 - Datenformat ändert sich nur über `packages/schema` (eine Datei je Bereich, `index.ts` sammelt); bei Brüchen `SCHEMA_VERSION` erhöhen und Migration in `packages/data/src/io.ts` ergänzen.
-- Stellschrauben: wo sie liegen und wie sie geprüft werden, steht in `docs/parameter.md`. Neue Balancing-Zahlen nicht mitten in die Logik schreiben, sondern als benannte Konstante zu den vorhandenen Parametern des Bereichs.
-- Vor jedem Commit: `pnpm typecheck && pnpm test`.
-- Reine Umbauten (ohne gewollte Verhaltensänderung): vorher und nachher `pnpm fingerprint` – Hashes müssen gleich bleiben (zwei Läufe: nur KI und mit Manager-Verein). Reine CSS-Umbauten: Bildschirmfotos vorher/nachher.
+- **Stellschrauben** liegen in `packages/core/src/config/` (je Bereich eine Datei, jeder Wert mit Kommentar: Wirkung, Spanne); Übersicht `docs/parameter.md`. Neue Balancing-Zahlen nie mitten in die Logik schreiben, sondern benannt in die passende `config/`-Datei. Die alten Fundorte leiten nur weiter – Werte dort nicht neu anlegen.
+- **Prüfen – zwei Routinen:**
+  - Reine Parameteränderung: `pnpm check:params <bereich>` (Typecheck, Tests des Bereichs, Kennzahlen vorher/nachher). Gewollte Wirkung → mit `--save` als neue Basis speichern.
+  - Funktionen und Umbauten: `pnpm check:full` vor dem Merge; reine Umbauten mit `pnpm check:full --umbau` (Fingerabdruck muss gleich `scripts/fingerprint-basis.txt` bleiben). Hat sich das Verhalten gewollt geändert: `pnpm check:full --save`.
+  - Engine-Änderungen zusätzlich `pnpm sim calibrate 10` (Ergebnis in `docs/kalibrierung.md`). Reine CSS-Umbauten: Bildschirmfotos vorher/nachher.
 - Gemeinsame Hilfen nutzen statt neu schreiben: `positions.ts`, `managers.ts` (`isHuman`, `humanClub`), `news.ts` (`addNews`, `myNews`), `format.ts` (`fmtNum`, `fmtK`), `clamp` aus `rng.ts`, `seasonLabel` aus `history.ts`, Liga-Helfer aus `leagues.ts`.
 
 ## Doku pflegen
@@ -31,7 +33,8 @@
 - **Bilder:** Dateien `web/public/images/`, Zuordnung `web/src/images.ts` (`FILES`, `*` = Graustufen → Vereinsfarbe), Anzeige nur über `components/Scene.tsx` (`Scene`, `PageBanner`; fehlt ein Bild → Platzhalter); Sponsorenlogos `sponsorLogo` + `components/SponsorLogo.tsx`. Porträts `web/src/portraits.ts`.
 - **Sounds:** Dateien `web/public/sounds/`, Zuordnung und Pegel nur in `web/src/sound.ts`; Einstellungen über `store/persistence.ts`.
 - **CSS** `web/src/styles/`: `base.css`, `views.css` (sammelt `views/01-…10-*.css`, Reihenfolge = Kaskade), `components.css`, `features.css`. Bestehende Regel ändern statt zweite mit gleichem Selektor. TV-Look: Flächen/Knöpfe eckig (`--radius: 0`, Eingabefelder `--radius-sm`), Schilder/Chips als Parallelogramm, rund nur Wappen/Porträts/Punkte, `--cut-corner` nur für Vereinsblock, Paarung, Profilkopf.
-- **Tests** `tests/`: je Bereich eine Datei, gemeinsame Testwelt in `helpers.ts`. Prüfskripte in `scripts/` (`fingerprint`, `econ-check`, `league-check`, `commentary-check`).
+- **Tests** `tests/`: je Bereich eine Datei, gemeinsame Testwelt in `helpers.ts`. Prüfskripte in `scripts/` (`check`, `kennzahlen`, `fingerprint`, `econ-check`, `league-check`, `commentary-check`).
+- **Konfiguration** `core/src/config/` (`engine`, `development`, `condition`, `training`, `chemistry`, `injuries`, `market`, `scouting`, `stadium`, `events`, `sponsors`, `economy`, `board`, `season`; `index.ts` sammelt). Prüfskripte `scripts/check.ts` (Zuordnung Bereich → Tests in `AREAS`), `scripts/kennzahlen.ts` (Zielbereiche).
 - Pakete und Ablauf eines Spieltags ausführlich: `docs/aufbau.md`.
 
 ## Leitplanken: später auch als App (PWA, Tauri)
