@@ -25,3 +25,12 @@
 - Sommerpause: Phasen in `core/offseason.ts`, Ablauf in `data/offseason.ts`, Exit-Gespräche als Katalog in `core/exitTalks.ts` (`TOPICS`), Testspiele in `core/testGames.ts`, Saisonfinale in `awards.ts`, Vorstandssitzung in `boardMeeting.ts`, Pressekonferenz/Trikot in `mediaDay.ts` (`PRESS`), Trainingslager in `camp.ts` (`CAMPS`, `CAMP_EVENTS`), Dauerkarten in `stadium/seasonTickets.ts`, Sommerpläne und Positionsumschulung in `summerPlans.ts` (`PLANS`), Combine und Talenteabend in `combine.ts`, Staff-Vertragsgespräche in `staff.ts`, Kapitänswahl in `chemistry.ts` (`chooseCaptain`), Saisonvorschau (Magazin „Eiszeit“) in `preview.ts`; neue Felder der Sommerpause in `OffseasonSchema`; Fahrplan in `docs/sommerpause.md`.
 - Events: Katalog in `core/eventCatalog.ts`, Ablauf in `core/events.ts` – gilt für alle Vereine (KI plant Termine über `planAiTermine`, entscheidet Zufallsereignisse sofort); Nachrichten nur für den Manager-Verein. Sperren über `Player.suspended` (`isAvailable` berücksichtigt sie).
 - `tests/`: je Bereich eine Datei (`world`, `engine`, `season`, `market`, `team`, `training`, `injuries`, `events`, `development`, `data`, `stadium`, `summer`), gemeinsame Testwelt in `helpers.ts`.
+
+## Leitplanken: später auch als App (PWA, Tauri) spielbar
+
+Entscheidung Matthias (29.11.2026): Das Spiel soll später auch ohne Browser laufen (installierbare Web-App, danach Desktop-App mit Tauri). Umsetzung ganz am Ende; bis dahin nichts bauen, was das verhindert:
+- Einzelspieler läuft komplett im Gerät, ohne Server und ohne Internet. Online-Funktionen (Multiplayer) kommen später als Zusatz über eine eigene Schnittstelle, nie als Pflicht für das Einzelspiel.
+- Keine externen Quellen zur Laufzeit (CDN, Google Fonts, Bild-URLs, Analyse-Dienste); alle Dateien liegen im Paket, Pfade relativ bzw. über `BASE_PATH`.
+- Spielstand und Vorlage nur über `store/persistence.ts` lesen und schreiben (später austauschbar gegen Dateien/IndexedDB); kein neuer direkter Zugriff auf `localStorage` an anderen Stellen. Kleine Ansichts-Einstellungen (z. B. Filter) sind ok.
+- Herunterladen/Hochladen von Dateien nur über die vorhandenen Hilfen (`download.ts`, Import im Store), damit eine App sie durch eigene Dialoge ersetzen kann.
+- Spiellogik bleibt in `packages/core` plattformneutral (keine Browser-APIs wie `window`, `document`, `localStorage`).

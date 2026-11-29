@@ -328,6 +328,7 @@ Stand 29.11.2026, Reihenfolge von Matthias. Prio 1 (Positions-Malus), Prio 2 (Au
 - Falkenstein: in einer Testwelt (Startwert 5) auffällig wenige Verletzte, Ursache ungeklärt
 
 **Später**
+- **Ganz am Ende:** Spielen ohne Browser – zuerst installierbare Web-App (PWA, offline), danach Desktop-App mit Tauri (Spielstände als Dateien, löst auch das `localStorage`-Limit von ca. 5 MB; Spielstand heute schon ca. 2,2 MB). Bis dahin gelten die Leitplanken in `CLAUDE.md` (Entscheidung Matthias, 29.11.2026). Kleiner Aufräumpunkt dazu: Vorlage wird noch direkt in `store.tsx` gespeichert → nach `persistence.ts` verschieben.
 - mehrere Spielstände
 - Manager-Karriere mit Vereinswechsel (auch nach Entlassung)
 - Entwicklung der Charakterzüge über die Karriere
