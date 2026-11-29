@@ -313,7 +313,6 @@ Stand 29.11.2026, Reihenfolge von Matthias. Prio 1 (Positions-Malus), Prio 2 (Au
 - Desktop: sichtbarer Scrollbalken in einem Menü soll weg (gemeldet von Matthias, 29.11.2026; welches Menü genau, vor dem Fix anhand seines Screenshots klären)
 
 **Grafik**
-- Zeitungsberichte (Hintergrundbild `media/zeitung-hintergrund` liegt bereit)
 - Wappen-Upload bzw. Wappen-Platzhalter (10 Wappen in `images/crests/` liegen bereit)
 - Trikot-Vorlagen Heim, Auswärts, Sonder (liegen bereit)
 - Reserve-Logos aus Paket 12 als zusätzliche Sponsoren (eigene Fantasienamen wie Krümelquell, Voltquell)
@@ -321,6 +320,7 @@ Stand 29.11.2026, Reihenfolge von Matthias. Prio 1 (Positions-Malus), Prio 2 (Au
 - Texturen
 
 **Spiel**
+- **Monatliche Ausgabe des Magazins „Eiszeit“** (Wunsch Matthias, 29.11.2026; fiktiver Name, „Eishockey News“ geht wegen realer Marke nicht): einmal im Monat in der Saison eine Ausgabe mit Titelgeschichte, Tabellenlage und Formkurven, Spieler und Torhüter des Monats, Top-Scorer, Aufsteiger/Absteiger der Woche, Gerüchte vom Markt, Verletzungen, Zuschauer-Rekorde, ein paar Stories aus den Vereinen (auch aus Events), Interview-Zitat. Baut auf der Saisonvorschau in `preview.ts` auf; Bilder `media/zeitung-hintergrund` und `media/interview-zone` liegen bereit; Ausgaben im Archiv nachlesbar.
 - **Hauptmenü** (Wunsch Matthias, 29.11.2026): eigener Einstieg über einen Knopf „Hauptmenü“ in der Reiterleiste unten und/oder Klick auf das Logo oben links. Inhalt: Neues Spiel, Spielstand speichern/herunterladen, Spielstand laden, Datenwerkstatt (Editor), später Einzelspieler/Multiplayer und weitere Einstellungen. Die Punkte ziehen aus Verein › Spielstand dorthin um (passen dort nicht hin).
 - Verletzung mitten im Spiel mit Ticker-Meldung
 - Zuschauer und Stimmung im Live-Ticker
