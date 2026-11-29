@@ -320,6 +320,8 @@ Stand 29.11.2026, Reihenfolge von Matthias. Prio 1 (Positions-Malus), Prio 2 (Au
 - Termine vorplanen: Termine (und Training) auch schon für die nächste Woche festlegen, nicht nur im Moment vor „Woche starten“
 - Sponsor wählen: beim Planen von Werbedreh bzw. Business-Spieltag/Sponsorenabend auswählen, für welchen Partner der Pflichttermin zählt (heute automatisch der mit den meisten offenen Terminen, bei Gleichstand der höchste Vertrag; `creditSponsorTermin` in `sponsors/season.ts`); Vorschlag vorausgewählt
 - Aufräumen: Vorlage wird noch direkt in `store.tsx` gespeichert → nach `store/persistence.ts` (App-Leitplanken)
+- Zuschauer erst am Spieltag (Wunsch Matthias, 29.11.2026): Die Aktionsplanung (Verein › Stadion, Wochenstreifen) zeigt heute schon die genaue Zuschauerzahl und Stimmung künftiger Heimspiele – das wirkt wie Vorwissen. Stattdessen vorab nur **Vorverkauf** (verkaufte Karten bis heute, steigt zum Spieltag) und **Erwartung** als Spanne/Tendenz; Stimmung erst nach dem Spiel. Die echte Zahl am Spieltag bekommt eine Tagesschwankung (heute ist `homeGameForecast` deterministisch, Abweichung nur durch veränderte Lage). Achtung: Zuschauer wirken über `homeEdge` auf die Engine → Fingerabdruck ändert sich, danach `npx tsx scripts/econ-check.ts 4 2026` und `pnpm sim calibrate 10`.
+- Zuschauerstatistik in Liga › Teams (Wunsch Matthias, 29.11.2026): je Verein Heim (gesamt, Schnitt, Auslastung) und Auswärts (gesamt, Schnitt), sortierbar; Daten liegen schon in `stadium.games` (Heimspiel-Berichte mit Gegner) – Auswärtswerte aus den Berichten der Gegner; auch für archivierte Saisons ins Saisonarchiv übernehmen.
 
 **Grafik**
 - Wappen-Upload bzw. Wappen-Platzhalter (10 Wappen in `images/crests/` liegen bereit)
