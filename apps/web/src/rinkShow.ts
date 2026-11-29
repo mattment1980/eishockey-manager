@@ -139,6 +139,8 @@ export function shotSpot(e: MatchEvent): Pt {
 const SHOT_FLIGHT = 1.2; // Spielsekunden Flugzeit
 const SHOT_WINDUP = 1.6; // Spielsekunden vor dem Schuss fährt der Schütze an seinen Platz
 const GOAL_SHOW = 6;
+/** So lange bleibt die Torszene stehen (Spielsekunden; Takt dort 0,12 → gut 2 Sekunden) */
+const GOAL_HOLD = 4;
 
 function lastAt<T extends { t: number }>(list: T[], t: number): T | undefined {
   const i = cutIndex(list, t);
@@ -147,6 +149,36 @@ function lastAt<T extends { t: number }>(list: T[], t: number): T | undefined {
 
 /** Bild zum Zeitpunkt `now` (Spielsekunde) */
 export function frameAt(tl: Timeline, now: number): RinkFrame {
+  // Nach einem Tor: Szene des Treffers stehen lassen, Scheibe im Netz, Jubel um den Torschützen
+  const g = lastAt(tl.goals, now);
+  if (g && now - g.t < GOAL_HOLD) return goalFrame(tl, g, now - g.t);
+  return playFrame(tl, now);
+}
+
+/** Torszene: Spieler bleiben am Ort des Treffers, die Mitspieler laufen zum Torschützen */
+function goalFrame(tl: Timeline, g: MatchEvent, age: number): RinkFrame {
+  const before = playFrame(tl, g.t - 0.05);
+  const scorer = g.players?.scorer ?? '';
+  const from = shotSpot(g);
+  const net: Pt = [GOAL_X[g.team] + (g.team === 0 ? 1.5 : -1.5), 40 + rnd(g.t, 4) * 5];
+  const f = Math.min(1, age / SHOT_FLIGHT);
+  const puck: Pt = [from[0] + (net[0] - from[0]) * f, from[1] + (net[1] - from[1]) * f];
+  const hug = Math.min(1, Math.max(0, (age - SHOT_FLIGHT) / 1.5));
+  const spot = before.players.find((p) => p.id === scorer) ?? { x: from[0], y: from[1] };
+  const players = before.players.map((p) => {
+    if (p.id === scorer) return { ...p, x: from[0], y: from[1] };
+    if (p.side !== g.team || p.goalie || p.box) return p;
+    const k = hug * 0.75;
+    return { ...p, x: p.x + (spot.x - p.x) * k, y: p.y + (spot.y - p.y) * k };
+  });
+  return {
+    ...before, players, puck, carrier: null,
+    shot: age < SHOT_FLIGHT ? { from, to: net, kind: 'goal', side: g.team } : null,
+    goal: { side: g.team, scorer, age },
+  };
+}
+
+function playFrame(tl: Timeline, now: number): RinkFrame {
   const si = Math.max(0, cutIndex(tl.steps, now) - 1);
   const step = tl.steps[si];
   const nextT = tl.steps[si + 1]?.t ?? step.t + 4;
@@ -304,7 +336,7 @@ const clampY = (y: number) => Math.min(81, Math.max(4, y));
  */
 export function paceAt(tl: Timeline, now: number): number {
   const g = lastAt(tl.goals, now);
-  if (g && now - g.t < 4) return 0.12;
+  if (g && now - g.t < GOAL_HOLD) return 0.12;
   const i = cutIndex(tl.shots, now);
   const prev = tl.shots[i - 1], next = tl.shots[i];
   const near = Math.min(prev ? now - prev.t : 99, next ? next.t - now : 99);

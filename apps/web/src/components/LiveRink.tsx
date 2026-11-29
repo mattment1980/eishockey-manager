@@ -17,6 +17,13 @@ interface Props {
   caption?: string;
 }
 
+/** Schriftfarbe auf einer Vereinsfarbe */
+function inkOn(hex: string): string {
+  const n = parseInt(hex.slice(1), 16);
+  const l = (0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255;
+  return l > 0.6 ? '#0b1220' : '#fff';
+}
+
 /** Tempo der Nachführung (pro echter Sekunde): Spieler gleiten, die Scheibe folgt schneller */
 const K_PLAYER = 5.5;
 const K_PUCK = 14;
@@ -123,8 +130,8 @@ export function LiveRink({ result, now, sides, colors, byId, caption }: Props) {
         {f?.goal && (
           <g className="lr-goal">
             <polygon points="62,-12 142,-12 138,-1 58,-1" fill={colors[f.goal.side]} />
-            <text x="78" y="-3.6" textAnchor="middle" className="lr-goal-big">TOR!</text>
-            <text x="116" y="-4.6" textAnchor="middle" className="lr-goal-small">{last(f.goal.scorer)} · {sides[f.goal.side].shortName}</text>
+            <text x="78" y="-3.6" textAnchor="middle" className="lr-goal-big" style={{ fill: inkOn(colors[f.goal.side]) }}>TOR!</text>
+            <text x="116" y="-4.6" textAnchor="middle" className="lr-goal-small" style={{ fill: inkOn(colors[f.goal.side]) }}>{last(f.goal.scorer)} · {sides[f.goal.side].shortName}</text>
           </g>
         )}
       </svg>
