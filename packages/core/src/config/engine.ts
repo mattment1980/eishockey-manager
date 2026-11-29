@@ -1,6 +1,7 @@
 /**
  * Kalibrierungs-Parameter der Match-Engine.
  * Alle „Stellschrauben“ an einem Ort – werden per Massensimulation (sim-cli calibrate) justiert.
+ * Prüfen nach Änderung: pnpm check:params engine (+ pnpm sim calibrate 10, Ergebnis in docs/kalibrierung.md).
  * Logit-Einheiten: +0,4 verschiebt z. B. 50 % → ca. 60 %.
  */
 export const C = {

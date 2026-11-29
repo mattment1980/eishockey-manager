@@ -1,7 +1,7 @@
 /**
  * Stellschrauben: Verletzungen und medizinische Abteilung.
  * Genutzt in: injuries.ts.
- * Prüfen nach Änderung: pnpm sim seasons 10 (Ø 1–2 Verletzte je Team).
+ * Prüfen nach Änderung: pnpm check:params injuries (zusätzlich: pnpm sim seasons 10 (Ø 1–2 Verletzte je Team)).
  * Reine Parameteränderung → eine Zeile im CHANGELOG.md (alter → neuer Wert, Anlass, Kennzahl).
  */
 

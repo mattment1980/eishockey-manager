@@ -1,7 +1,7 @@
 /**
  * Stellschrauben: Training und Taktik-Eingespieltheit.
  * Genutzt in: familiarity.ts, training.ts.
- * Prüfen nach Änderung: pnpm sim seasons 10.
+ * Prüfen nach Änderung: pnpm check:params training (zusätzlich: pnpm sim seasons 10).
  * Reine Parameteränderung → eine Zeile im CHANGELOG.md (alter → neuer Wert, Anlass, Kennzahl).
  */
 

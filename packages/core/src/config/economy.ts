@@ -1,7 +1,7 @@
 /**
  * Stellschrauben: Wirtschaft (Grundwerte).
  * Genutzt in: economy.ts.
- * Prüfen nach Änderung: npx tsx scripts/econ-check.ts 4 2026.
+ * Prüfen nach Änderung: pnpm check:params economy (zusätzlich: npx tsx scripts/econ-check.ts 4 2026).
  * Reine Parameteränderung → eine Zeile im CHANGELOG.md (alter → neuer Wert, Anlass, Kennzahl).
  */
 

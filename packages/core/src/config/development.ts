@@ -1,7 +1,7 @@
 /**
  * Stellschrauben: Spielerentwicklung und Nachwuchsjahrgang.
  * Genutzt in: development.ts, youth.ts.
- * Prüfen nach Änderung: pnpm sim seasons 10 (Ligastärke und Alter stabil) bzw. npx tsx scripts/league-check.ts 2.
+ * Prüfen nach Änderung: pnpm check:params development (zusätzlich: pnpm sim seasons 10 (Ligastärke und Alter stabil) bzw. npx tsx scripts/league-check.ts 2).
  * Reine Parameteränderung → eine Zeile im CHANGELOG.md (alter → neuer Wert, Anlass, Kennzahl).
  */
 

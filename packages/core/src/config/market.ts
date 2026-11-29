@@ -1,7 +1,7 @@
 /**
  * Stellschrauben: Markt, Verträge, Gehälter, Staff.
  * Genutzt in: market/ai.ts, market/labels.ts, market/valuation.ts, staff.ts.
- * Prüfen nach Änderung: pnpm sim seasons 10 und npx tsx scripts/econ-check.ts 4 2026.
+ * Prüfen nach Änderung: pnpm check:params market (zusätzlich: pnpm sim seasons 10 und npx tsx scripts/econ-check.ts 4 2026).
  * Reine Parameteränderung → eine Zeile im CHANGELOG.md (alter → neuer Wert, Anlass, Kennzahl).
  */
 import type { Perks, StaffRole } from '@ehm/schema';

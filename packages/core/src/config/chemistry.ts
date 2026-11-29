@@ -1,7 +1,7 @@
 /**
  * Stellschrauben: Chemie, Moral, Kapitänswahl.
  * Genutzt in: chemistry.ts.
- * Prüfen nach Änderung: pnpm sim calibrate 10.
+ * Prüfen nach Änderung: pnpm check:params chemistry (zusätzlich: pnpm sim calibrate 10).
  * Reine Parameteränderung → eine Zeile im CHANGELOG.md (alter → neuer Wert, Anlass, Kennzahl).
  */
 

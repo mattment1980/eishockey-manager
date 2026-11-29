@@ -1,7 +1,7 @@
 /**
  * Stellschrauben: Fitness und Form.
  * Genutzt in: condition.ts.
- * Prüfen nach Änderung: pnpm sim calibrate 10.
+ * Prüfen nach Änderung: pnpm check:params condition (zusätzlich: pnpm sim calibrate 10).
  * Reine Parameteränderung → eine Zeile im CHANGELOG.md (alter → neuer Wert, Anlass, Kennzahl).
  */
 

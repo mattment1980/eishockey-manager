@@ -1,7 +1,7 @@
 /**
  * Stellschrauben: Stadionbetrieb und Zuschauer.
  * Genutzt in: stadium/constants.ts.
- * Prüfen nach Änderung: npx tsx scripts/econ-check.ts 4 2026 (Auslastung ≈ 75–80 %, Heimvorteil Ø ≈ 0,04).
+ * Prüfen nach Änderung: pnpm check:params stadium (zusätzlich: npx tsx scripts/econ-check.ts 4 2026 (Auslastung ≈ 75–80 %, Heimvorteil Ø ≈ 0,04)).
  * Reine Parameteränderung → eine Zeile im CHANGELOG.md (alter → neuer Wert, Anlass, Kennzahl).
  */
 import type { ClubProfile, ClubStadium, StandValues } from '@ehm/schema';
