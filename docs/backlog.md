@@ -8,7 +8,8 @@ Reihenfolge der V1.1 wird vor dem Start mit Matthias festgelegt. Erledigtes wand
 - ~~B – Stellschrauben an einen Ort~~ erledigt 29.11.2026 (`config/`, `check:params`, `check:full`)
 - B-Rest (bei Bedarf): Taktik-Feinheiten der Engine (`engine/shots.ts`, `phases.ts`, `modifiers.ts`) und Weltgenerator (`data/generator.ts`) haben noch Zahlen direkt im Code – herauslösen, wenn dort gedreht werden soll
 - ~~Tests beschleunigen~~ erledigt 29.11.2026 (Testwelten, alle Kerne, parallele Prüfschritte)
-- **C – Inhalte als Daten** (Format: TypeScript, Entscheidung Matthias): Events zuerst deklarativ (Bedingung, Chance, Effekte; Sonderfälle mit Code), danach Spieltagsaktionen, Exit-Gespräche, Camp-Ereignisse; UI-Texte zentral; gemeinsames Verzeichnis für Bilder/Sounds/Porträts.
+- C Teil 1 – Events als Daten: erledigt 29.11.2026 (`content/events/`, Anleitung `docs/events-anleitung.md`)
+- **C Teil 2** (Format: TypeScript, Entscheidung Matthias): Spieltagsaktionen, Exit-Gespräche, Trainingslager-Ereignisse im selben Format wie die Events; Bilder/Sounds direkt am Eintrag. Bewusst nicht: alle UI-Texte zentralisieren (erst bei Mehrsprachigkeit)
 - Details: Claude-Projekt `architektur-review.md`
 
 ## V1.1 – Arbeitspakete

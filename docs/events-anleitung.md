@@ -1,0 +1,132 @@
+# Events anpassen – Anleitung
+
+Stand 29.11.2026 (Architektur-Stufe C). Gilt für **Termine** (planbar unter der Woche, ersetzen eine Trainingseinheit) und **Zufallsereignisse** (etwa alle 2–3 Wochen, mit Entscheidung).
+
+## 1. So promptest du
+
+Beschreibe das Event in Spielbegriffen – Claude übersetzt es in einen Eintrag, prüft und committet. Ein neues oder geändertes Event ist **Inhalt**: Prüfung mit `pnpm check:params events` (≈ 1 Min.), eine Zeile im Changelog, keine weitere Doku. Rechne mit **3–5 Minuten**.
+
+### Wert oder Text ändern
+
+> „Event **pyro**, Antwort *Strafe zahlen*: kostet 15.000 € statt 10.000 €.“
+>
+> „Event **choreo**: Text der Situation ändern in: ‚…‘“
+>
+> „**Teamabend** soll die Moral um 5 statt 4 heben.“
+
+Die Event-ID (fett) hilft, ist aber nicht nötig – der Titel reicht auch („Pyrotechnik im Fanblock“).
+
+### Neues Zufallsereignis
+
+Kopiere diese Vorlage und fülle aus, was du weißt – Lücken füllt Claude mit Vorschlägen und fragt nur, wenn etwas wirklich unklar ist:
+
+```
+Neues Zufallsereignis
+- Titel:            Busfahrer im Streik
+- Bereich:          Kabine | Wirtschaft | Fans
+- Situation (Text): Der Mannschaftsbus fällt aus – zum Auswärtsspiel morgen …
+- Betroffen:        niemand | ein Spieler (welcher? z. B. zufällig, ein Hitzkopf, der Stärkste, ein Spieler über 30) | zwei Spieler
+- Wann möglich:     immer | nur in Wochen mit Auswärtsspiel | nur nach 3 Niederlagen | nur Nov–März …
+- Häufigkeit:       selten | normal | häufig            (→ Gewicht 1 / 2 / 3)
+- Pause danach:     z. B. 10 Wochen
+- Antworten (2–3):
+  1. Privat-Pkw organisieren – Hinweis: „billig, aber die Spieler kommen müde an“
+     Wirkung: Geld −2 T€, Fitness Team −3
+  2. Reisebus mieten – Hinweis: „teuer, alles läuft“
+     Wirkung: Geld −12 T€
+     mit Zufall: in 20 % der Fälle zusätzlich Vorstand −1 („Rechnung höher als gedacht“)
+- Standardantwort (Co-Trainer/KI): 2
+- Bild: zufall-busstreik (liegt in images/events/) | noch keins (Platzhalter)
+```
+
+### Neuer Termin
+
+```
+Neuer Termin
+- Name:             Kochkurs mit dem Sternekoch
+- Bereich:          Kabine | Wirtschaft | Fans
+- Vorteile / Nachteile (Anzeige): „Teamgeist und Ernährung“ / „kostet Geld, eine Einheit weniger“
+- Kosten:           6.000 €
+- Pause:            8 Wochen
+- Nur möglich, wenn: z. B. höchstens ein Spiel in der Woche
+- Varianten:        keine | z. B. „locker“ / „mit Ernährungsberater“
+- Wirkung:          Moral Team +3, Chemie +1; wird bei Wiederholung schwächer: ja/nein
+- Bild:             termin-kochkurs | noch keins
+```
+
+### Prüfen und Überblick
+
+> „Zeig mir die **Event-Bilanz**.“ → Claude zeigt je Event Wirkungen und Wahrscheinlichkeiten (`npx tsx scripts/event-check.ts`).
+>
+> „Wie oft kommt **Streit in der Kabine** in einer Saison?“ → mit `--sim` (echte Häufigkeit aus einer Saison, ≈ 10 s).
+
+### Richtwerte (aus den bestehenden Events)
+
+| Wirkung | klein | mittel | groß |
+|---|---|---|---|
+| Moral Team | ±1 | ±2–4 | ±5–7 |
+| Moral eines Spielers | ±2–4 | ±8–10 | ±12–14 |
+| Fitness Team | −1 | −2–4 | −7 / +8 |
+| Fanstimmung | ±2–3 | ±4–6 | ±8–10 |
+| Sponsorenzufriedenheit | ±1 | ±3 | ±4 |
+| Vorstandsvertrauen | ±1 | ±2 | – |
+| Geld | 2–6 T€ | 10–20 T€ | 30 T€ |
+| Zuschauer nächstes Heimspiel | ±3 % | ±5 % | ±8 % |
+
+Moral kann je Charakterzug unterschiedlich wirken („Diven ärgert es doppelt, Teamplayer freuen sich mehr“) – einfach so dazuschreiben.
+
+### Was ohne Programmierung nicht geht
+
+Alles aus dem Vokabular unten geht als reiner Eintrag. Braucht ein Event eine **neue Art von Bedingung oder Wirkung** (z. B. „nur wenn ein Torhüter verletzt ist“, „Spieler wechselt die Position“), sagt Claude das vorher: Dann wird das Vokabular einmal erweitert (Umbau mit voller Prüfung, ≈ 10–15 Min.) – danach steht es allen Events zur Verfügung.
+
+## 2. Wo die Events stehen
+
+| Datei (`packages/core/src/content/events/`) | Inhalt |
+|---|---|
+| `termine.ts` | alle Termine |
+| `zufall.ts` | alle Zufallsereignisse – **neue immer ans Ende** (die Reihenfolge bestimmt die Auslosung) |
+| `format.ts` | das Vokabular mit Erklärung (Kurzanleitung oben in der Datei) |
+| `hooks.ts` | Sonderfälle mit eigener Formel: Mannschaftsbesprechung, Sondertrikot |
+| `compile.ts` | übersetzt die Einträge (hier steht die Logik, nicht in den Einträgen) |
+
+Bilder: Datei nach `apps/web/public/images/events/<name>.webp`, Name zusätzlich in die Liste `FILES` in `apps/web/src/images.ts`, im Eintrag `image: '<name>'`. Fehlt das Bild, erscheint ein Platzhalter.
+
+## 3. Vokabular (Überblick)
+
+**Bedingungen** (`if`, `when`, `blocked`): Zufall mit Wahrscheinlichkeit (`roll` + `below`, auch abhängig vom Kapitän), Niederlagenserie, Fanstimmung, Durchschnittsmoral, „jemand ist unzufrieden“, Spiele/Heimspiele der Woche, Monate, gewählte Variante, Abnutzung bei Wiederholung, Charakterzug oder Position des Betroffenen, Kapitän vorhanden; kombinierbar mit „und“ (mehrere Felder), „oder“ (`any`), „nicht“ (`not`).
+
+**Betroffene Spieler** (`subjects`, `subject`): zufällig, der Stärkste oder der mit der niedrigsten Moral – aus dem ganzen Kader oder gefiltert nach Charakterzug, Professionalität, Moral, Stärke, Nationalität, Feldspieler, „nicht in der Aufstellung / 4. Reihe“, Alter; zweiter Spieler ohne den ersten.
+
+**Wirkungen** (`effects`): Moral (Team, Betroffener, die anderen; je Charakterzug gewichtet), Fitness, Form, Reihenchemie, Chemie zwischen den beiden Betroffenen, Fanstimmung, Fanbasis, Sponsorenzufriedenheit, Vorstandsvertrauen, Geld (mit Buchungsart), Zuschauer der nächsten Heimspiele, „Spiel der Saison“, Taktik-Eingespieltheit, Rollen-Versprechen, Sperre. `wear: true` = schwächer bei Wiederholung.
+
+**Platzhalter** in Texten: `{subject}`, `{subject2}`, `{captain}`, `{losingStreak}`.
+
+## 4. Beispiel-Eintrag
+
+```ts
+{
+  id: 'pyro', category: 'fans', weight: 2, cooldown: 12, image: 'zufall-pyro',
+  title: 'Pyrotechnik im Fanblock',
+  text: 'Beim letzten Heimspiel wurde gezündet. Die Liga verhängt eine Geldstrafe.',
+  options: [
+    { id: 'zahlen', label: 'Strafe zahlen', hint: 'kostet Geld, die Fans bleiben dir gewogen', outcomes: [
+      { text: 'Strafe bezahlt, Appell an die Kurve.', tone: 'mixed', effects: [{ kind: 'money', amount: -10000, cat: 'admin' }] },
+    ] },
+    { id: 'sperren', label: 'Block für ein Spiel sperren', hint: 'deutliches Zeichen, Stimmung und Zuschauer sinken', outcomes: [
+      { text: 'Der Block bleibt leer. …', tone: 'bad', effects: [
+        { kind: 'money', amount: -4000, cat: 'admin' }, { kind: 'fans', amount: -8 },
+        { kind: 'attendance', pct: -0.08, games: 1 }, { kind: 'board', amount: 1 },
+      ] },
+    ] },
+  ],
+  fallback: 'zahlen',
+}
+```
+
+Mit Zufall: mehrere Ergebnisse untereinander, das erste passende gilt – z. B. `{ if: { roll: 'kurve', below: 0.65 }, … }` (65 %), danach eines ohne `if` (sonst).
+
+## 5. Prüfen (macht Claude)
+
+1. `pnpm check:params events` – Typecheck, Katalog-Prüfung (`tests/eventKatalog.test.ts`: Bild vorhanden, Platzhalter bekannt, Standardantwort gültig, letztes Ergebnis ohne Bedingung, Wirkungen auf Betroffene nur mit Betroffenen), Event-Tests, Kennzahlen (Fanstimmung, Geld, Zuschauer).
+2. Bei neuen Events zusätzlich `npx tsx scripts/event-check.ts <id> --sim` – Wirkung und Häufigkeit.
+3. Eine Zeile im `CHANGELOG.md`.

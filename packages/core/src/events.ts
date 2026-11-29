@@ -16,7 +16,7 @@ import { EVT } from './config/events.ts';
 
 /**
  * Events (Meilenstein 10): planbare Termine und Zufallsereignisse mit Entscheidung.
- * Die Ereignisse selbst stehen als Daten in `eventCatalog.ts` – ein neues Event ist ein neuer Eintrag dort.
+ * Die Ereignisse selbst stehen als Daten in `content/events/` (termine.ts, zufall.ts; Format in format.ts) – ein neues Event ist ein neuer Eintrag dort.
  * Diese Datei enthält nur den Ablauf (planen, auswerten, entscheiden) und die Wirkungen (`Effect`).
  *
  * - Termine plant der Manager beim Wochenstart; jeder Termin ersetzt eine Trainingseinheit.

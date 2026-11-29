@@ -43,7 +43,7 @@ Kataloge und Weltdaten bleiben bei ihrer Logik bzw. in `packages/data` (Inhalte 
 | Verletzungsarten (Dauer, Rückfall) | `core/src/injuries.ts` | `INJURY` | `injuries` |
 | Sponsoren-Flächen und Partner-Typen | `core/src/sponsors/catalog.ts` | `SLOT`, `TYPE` | `sponsors` |
 | Vorstandspakete, Ziele | `core/src/boardMeeting.ts` | `PACKAGES`, `GOALS` | `board` |
-| **Events: einzelne Termine und Zufallsereignisse** (Beträge, Chancen, Texte) | `core/src/eventCatalog.ts` | **im jeweiligen Eintrag** (`resolve`) – wird in Stufe C deklarativ | `events` |
+| Events: einzelne Termine und Zufallsereignisse (Beträge, Chancen, Texte, Bilder) | `core/src/content/events/termine.ts`, `zufall.ts` | Eintrag je Event (reine Daten), Anleitung `docs/events-anleitung.md` | `events` |
 | Spieltagsaktionen, Exit-Gespräche, Trainingslager, Pressekonferenz, Sommerpläne, Combine | `core/src/stadium/actions.ts`, `exitTalks.ts`, `camp.ts`, `mediaDay.ts`, `summerPlans.ts`, `combine.ts` | `ACTIONS`, `TOPICS`, `CAMPS`/`CAMP_EVENTS`, `PRESS`, `PLANS`, `DISCIPLINES` | `stadium` bzw. `season` |
 | Kommentar-Sätze | `core/src/commentary/catalog.ts` | `CATALOG` (`if`/`not`, Gewicht `w`, `once`) | `commentary` |
 | Ligen: Ausländerplätze, Etat- und Gehaltsfaktor je Liga, Stärke und Importe je Ebene | `data/src/leagueSystem.ts` | `LEAGUE_*` (`rules`, `budgetFactor`, `payFactor`), `LEVEL_QUALITY`, `LEVEL_IMPORTS`, `STRONG_IMPORTS`, `FRESH_LEVELS` | `leagues` |
