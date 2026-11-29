@@ -19,3 +19,14 @@ while (offseasonPhase(w) !== null) w = advanceOffseason(w);
 console.log('Sommerpause ', h(w));
 w = playDays(w, 10);
 console.log('Folgesaison ', h(w));
+
+// Zweiter Durchlauf mit einem Manager-Verein: deckt die Wege ab, die nur für den Menschen laufen
+// (Sommerpause mit Standardentscheidungen, Stadion, Sponsoren, Nachrichten …)
+let m = generateWorld(4243);
+m = { ...m, clubs: m.clubs.map((c, i) => (i === 0 ? { ...c, controller: { type: 'human' as const } } : c)) };
+m = playDays(m, 400);
+console.log('Manager Saison ', h(m));
+while (offseasonPhase(m) !== null) m = advanceOffseason(m);
+console.log('Manager Sommer ', h(m));
+m = playDays(m, 10);
+console.log('Manager Folge  ', h(m));
