@@ -355,6 +355,7 @@ Damit ist V1.0 fertig.
 - Zuschauer und Stimmung im Live-Ticker
 - Rivalitäten in der Datenwerkstatt
 - Sponsoren mit Bedingungen
+- Lizenzverfahren für den Aufstieg (wirtschaftliche Prüfung wie in DEL/DEL2) – in V1.0 bewusst weggelassen, Auf-/Abstieg rein sportlich (Matthias, 29.11.2026)
 - Testspiele gegen Gäste oder Turniere
 - Transfermarkt in der Sommerpause
 
