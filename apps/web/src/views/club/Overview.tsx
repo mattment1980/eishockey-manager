@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { teamStrength, overall, ageOn, regularTable, nextFixtureOf, GOAL_LABEL, formatDate, injuryStatus, MOOD_LABEL, SPONSOR_LABEL } from '@ehm/core';
+import { teamStrength, overall, ageOn, regularTable, nextFixtureOf, GOAL_LABEL, formatDate, injuryStatus, MOOD_LABEL, SPONSOR_LABEL, compOf, rulesOf } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { EventLogCard } from './Events.tsx';
 import { SponsorsView } from './Sponsors.tsx';
@@ -47,11 +47,11 @@ function ClubOverview({ go }: { go: (t: Tab) => void }) {
   const rank = ranking.findIndex((r) => r.c.id === club.id) + 1;
   const payroll = players.reduce((s, p) => s + (p.contract?.salary ?? 0), 0);
   const imports = players.filter((p) => !p.nationalities.includes('DE')).length;
-  const slots = world.countries[0].rules.importSlotsRoster;
+  const slots = rulesOf(world, club.id).importSlotsRoster;
   const avgAge = players.reduce((s, p) => s + ageOn(p.birthDate, world.date), 0) / players.length;
   const injured = players.filter((p) => injuryStatus(p, world.date) === 'injured').length;
   const stars = [...players].sort((a, b) => overall(b) - overall(a)).slice(0, 3);
-  const comp = world.competition!;
+  const comp = compOf(world, club.id)!;
   const table = regularTable(world);
   const place = table.findIndex((r) => r.clubId === club.id) + 1;
   const row = table[place - 1];

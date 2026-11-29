@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Player, StatLine } from '@ehm/schema';
-import { seasonLabel } from '@ehm/core';
+import { seasonLabel, compOf, humanComp } from '@ehm/core';
 import { useStore } from '../store.tsx';
 import { ClubName } from './Names.tsx';
 
@@ -13,7 +13,7 @@ const f3 = (v: number) => v.toFixed(3).replace('0.', ',').replace('.', ',');
 export function CareerStats({ player }: { player: Player }) {
   const { world } = useStore();
   const [bucket, setBucket] = useState<'regular' | 'post'>('regular');
-  const comp = world.competition;
+  const comp = player.contract ? compOf(world, player.contract.clubId) : humanComp(world);
   const rows: Row[] = [];
   const cur = comp?.stats[bucket][player.id];
   if (comp && cur && !player.career.some((c) => c.season === comp.year)) rows.push({ season: comp.year, current: true, line: cur });

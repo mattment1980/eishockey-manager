@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { Player } from '@ehm/schema';
-import { playerView, scoutsOf, regionOf, ageOn, type Region } from '@ehm/core';
+import { playerView, scoutsOf, regionOf, ageOn, leaguesByLevel, leagueShort, type Region } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { PlayerName, useUi } from '../../ui.tsx';
 import { OverallBadge, viewSortValue as sortValue } from '../../components/Badges.tsx';
@@ -12,7 +12,7 @@ type StatusFilter = 'free' | 'league' | 'watch';
 
 
 export function Scouting() {
-  const { world, club, clubById, toggleWatch, setScoutRegion } = useStore();
+  const { world, club, clubById, toggleWatch, setScoutRegion, toggleScoutLeague } = useStore();
   const [status, setStatus] = useState<StatusFilter>('free');
   const [f, setF] = useStoredFilter('scouting');
   const [showFilters, setShowFilters] = useState(false);
@@ -44,8 +44,17 @@ export function Scouting() {
     <div className="stack">
       <p className="muted small">Scouts und ihre Einsatzregionen verwaltest du im Reiter <b>Staff</b>. Beobachtete Spieler haben bei den Scouts Vorrang; Spieler der eigenen Liga lernst du auch durch Spiele gegen sie kennen.</p>
 
+      <div className="filter-row">
+        <span data-tip="Deine Scouts arbeiten nach der Beobachtungsliste die Spieler der gewählten Ligen ab – unabhängig von ihrer Einsatzregion.">Ligen scouten</span>
+        <div className="chip-row">
+          {leaguesByLevel(world).filter((l) => l.playable).map((l) => (
+            <button key={l.id} className={`fchip ${st?.leagues.includes(l.id) ? 'on' : ''}`} onClick={() => toggleScoutLeague(l.id)} data-tip={l.name}>👁 {leagueShort(l)}</button>
+          ))}
+        </div>
+      </div>
+
       <div className="segmented small-seg">
-        {([['free', 'Vereinslos'], ['league', 'Liga'], ['watch', `Beobachtet (${st?.watch.length ?? 0})`]] as [StatusFilter, string][]).map(([id, l]) => (
+        {([['free', 'Vereinslos'], ['league', 'Unter Vertrag'], ['watch', `Beobachtet (${st?.watch.length ?? 0})`]] as [StatusFilter, string][]).map(([id, l]) => (
           <button key={id} className={status === id ? 'on' : ''} onClick={() => setStatus(id)}>{l}</button>
         ))}
       </div>
@@ -54,7 +63,7 @@ export function Scouting() {
         <button className="btn" onClick={() => setShowFilters((x) => !x)}>Filter{activeCount(f) ? ` (${activeCount(f)})` : ''} {showFilters ? '▲' : '▼'}</button>
         <SortSelect f={f} setF={setF} salary={false} />
       </div>
-      {showFilters && <FilterPanel f={f} setF={setF} nations={nations} salary={false} contract={status === 'league'} />}
+      {showFilters && <FilterPanel f={f} setF={setF} nations={nations} salary={false} contract={status === 'league'} world={world} />}
       <p className="muted small">{list.length} Spieler gefunden</p>
       <section className="card flush">
         <ul className="roster">

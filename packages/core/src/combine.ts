@@ -1,4 +1,5 @@
 import type { World, Player } from '@ehm/schema';
+import { rulesOf } from './leagues.ts';
 import { hash01 } from './calendar.ts';
 import { ageOn, overall, toDisplay, talentStars } from './ratings.ts';
 import { retrainOptions } from './summerPlans.ts';
@@ -191,7 +192,7 @@ export function talentReport(world: World, clubId: string, p: Player): TalentRep
 export const retrainHint = (p: Player) => retrainOptions(p).map((o) => o.to).join(', ');
 
 /** Platz im Kader für die nächste Saison */
-export const freeRosterSpots = (world: World, clubId: string) => world.countries[0].rules.maxRoster - rosterCount(world, clubId, world.season + 1);
+export const freeRosterSpots = (world: World, clubId: string) => rulesOf(world, clubId).maxRoster - rosterCount(world, clubId, world.season + 1);
 
 /** Co-Trainer entscheidet den Jahrgang: Empfohlene bekommen (wenn Platz ist) einen Fördervertrag, der Rest wird freigegeben */
 export function coachYouth(world: World, clubId: string): World {

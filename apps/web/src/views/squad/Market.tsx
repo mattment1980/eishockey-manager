@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { Player } from '@ehm/schema';
-import { marketPlayers, marketInfo, playerView, ageOn, formatDate, expectedSalary, availability, regionOf, REGIONS, REGION_LABEL, type Region } from '@ehm/core';
+import { marketPlayers, marketInfo, playerView, ageOn, formatDate, expectedSalary, availability, regionOf, REGIONS, REGION_LABEL, type Region, compOf, leaguesByLevel, leagueShort } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { KnowledgeDots } from '../../components/KnowledgeDots.tsx';
 import { OverallBadge, viewSortValue as sortValue } from '../../components/Badges.tsx';
@@ -18,8 +18,11 @@ type Node =
 const sameNode = (a: Node, b: Node) => JSON.stringify(a) === JSON.stringify(b);
 
 export function Market() {
-  const { world, club, clubById } = useStore();
+  const { world, club, clubById, toggleScoutLeague } = useStore();
   const [node, setNode] = useState<Node>({ k: 'available' });
+  // Ligenbaum: aufgeklappte Ligen (Start: die eigene)
+  const [openLeagues, setOpenLeagues] = useState<Set<string>>(() => new Set(club ? [club.leagueId] : []));
+  const toggleOpen = (id: string) => setOpenLeagues((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const [treeOpen, setTreeOpen] = useState(false);
   const [onlyAvailable, setOnlyAvailable] = useState(false);
   const { openPlayer } = useUi();
@@ -45,7 +48,22 @@ export function Market() {
       case 'abroad': return !p.contract && regionOf(p) !== 'DE' && (!n.region || regionOf(p) === n.region);
     }
   };
-  const count = (n: Node) => world.players.filter((p) => inNode(p, n)).length;
+  // Anzahl je Knoten in einem Durchlauf (statt je Knoten alle Spieler zu filtern)
+  const counts = useMemo(() => {
+    const m = new Map<string, number>();
+    const inc = (k: string) => m.set(k, (m.get(k) ?? 0) + 1);
+    for (const p of world.players) {
+      if (p.contract?.clubId === clubId) continue;
+      if (available.has(p.id)) inc('available');
+      if (myOffers.has(p.id)) inc('mine');
+      if (st?.watch.includes(p.id)) inc('watch');
+      if (p.contract) { inc(`club:${p.contract.clubId}`); inc(`league:${leagueOf.get(p.contract.clubId)}`); }
+      else if (regionOf(p) === 'DE') inc('freeDE');
+      else { inc('abroad:'); inc(`abroad:${regionOf(p)}`); }
+    }
+    return m;
+  }, [world, clubId, available, myOffers, st, leagueOf]);
+  const count = (n: Node) => counts.get(n.k === 'league' ? `league:${n.id}` : n.k === 'club' ? `club:${n.id}` : n.k === 'abroad' ? `abroad:${n.region ?? ''}` : n.k) ?? 0;
 
   const list = useMemo(() => {
     if (!clubId) return [];
@@ -68,19 +86,19 @@ export function Market() {
   const nations = useMemo(() => nationCounts(world.players.filter((p) => p.contract?.clubId !== clubId)), [world, clubId]);
   if (!club) return null;
 
-  const comp = world.competition!;
+  const comp = compOf(world, club.id)!;
   const phase = world.date >= `${world.season}-11-01` || comp.finished
     ? 'Verhandlungsphase für die nächste Saison: Spieler mit auslaufendem Vertrag sind verfügbar.'
     : `Bis 1. November nur vereinslose Spieler. Sofortverpflichtungen bis ${formatDate(comp.transferDeadline)}.`;
 
-  const league = world.leagues[0];
-  const leagueClubs = world.clubs.filter((c) => c.leagueId === league.id && c.id !== club.id).sort((a, b) => a.name.localeCompare(b.name));
+  const leagues = leaguesByLevel(world).filter((l) => l.playable);
+  const clubsOf = (lid: string) => world.clubs.filter((c) => c.leagueId === lid && c.id !== club.id).sort((a, b) => a.name.localeCompare(b.name));
   const nodeLabel = (n: Node): string => {
     switch (n.k) {
       case 'available': return 'Verhandelbar';
       case 'mine': return 'Meine Angebote';
       case 'watch': return 'Beobachtet';
-      case 'league': return league.name;
+      case 'league': return world.leagues.find((l) => l.id === n.id)?.name ?? '';
       case 'club': return clubById.get(n.id)?.name ?? '';
       case 'freeDE': return 'Vereinslos (Deutschland & Österreich)';
       case 'abroad': return n.region ? `Ausland · ${REGION_LABEL[n.region]}` : 'Ausland (alle Regionen)';
@@ -98,8 +116,20 @@ export function Market() {
       {item({ k: 'mine' }, 'Meine Angebote')}
       {item({ k: 'watch' }, 'Beobachtet', 0, 'Spieler, die deine Scouts gerade beobachten')}
       <div className="mtree-group">Deutschland</div>
-      {item({ k: 'league', id: league.id }, league.name, 0, 'Alle Spieler der Liga (ohne deinen Kader)')}
-      {leagueClubs.map((c) => item({ k: 'club', id: c.id }, <><Crest club={c} size={16} />{c.name}</>, 1))}
+      {leagues.map((l) => {
+        const open = openLeagues.has(l.id);
+        const scouted = !!st?.leagues.includes(l.id);
+        return (
+          <div key={l.id} className="mtree-league">
+            <div className="mtree-row">
+              <button className="mtree-caret" onClick={() => toggleOpen(l.id)} aria-expanded={open} aria-label={open ? 'Vereine einklappen' : 'Vereine ausklappen'}>{open ? '▾' : '▸'}</button>
+              {item({ k: 'league', id: l.id }, <>{l.name}{l.id === club.leagueId ? ' ★' : ''}</>, 0, 'Alle Spieler der Liga (ohne deinen Kader)')}
+              <button className={`mtree-scout ${scouted ? 'on' : ''}`} onClick={() => toggleScoutLeague(l.id)} data-tip={scouted ? `${leagueShort(l)} wird gescoutet – klicken zum Beenden` : `${leagueShort(l)} scouten: Deine Scouts arbeiten die Spieler dieser Liga nach der Beobachtungsliste ab`}>👁</button>
+            </div>
+            {open && clubsOf(l.id).map((c) => item({ k: 'club', id: c.id }, <><Crest club={c} size={16} />{c.name}</>, 1))}
+          </div>
+        );
+      })}
       {item({ k: 'freeDE' }, 'Vereinslos', 0, 'Vereinslose Spieler aus Deutschland und Österreich')}
       <div className="mtree-group">Ausland</div>
       {item({ k: 'abroad', region: null }, 'Alle Regionen', 0, 'Vereinslose Spieler aus dem Ausland. Ausländische Ligen kommen später dazu.')}
@@ -123,7 +153,7 @@ export function Market() {
         <button className="btn" onClick={() => setShowFilters((x) => !x)}>Filter{activeFilters ? ` (${activeFilters})` : ''} {showFilters ? '▲' : '▼'}</button>
         <SortSelect f={f} setF={setF} />
       </div>
-      {showFilters && <FilterPanel f={f} setF={setF} nations={nations} />}
+      {showFilters && <FilterPanel f={f} setF={setF} nations={nations} world={world} />}
       <p className="muted small">{list.length} Spieler gefunden</p>
       <section className="card flush">
         <ul className="roster">

@@ -1,4 +1,5 @@
 import type { World, Player, Club, ExitTalk, PromiseType } from '@ehm/schema';
+import { compOf, humanComp } from './leagues.ts';
 import { hash01 } from './calendar.ts';
 import { hasTrait } from './chemistry.ts';
 import { ageOn, overall } from './ratings.ts';
@@ -222,7 +223,7 @@ export const topicDef = (id: string) => TOPICS.find((t) => t.id === id);
 
 /** Saisonbilanz eines Spielers (Hauptrunde + Nachsaison) */
 export function talkStats(world: World, p: Player): TalkStats {
-  const comp = world.competition;
+  const comp = p.contract ? compOf(world, p.contract.clubId) : humanComp(world);
   const r = comp?.stats.regular[p.id], po = comp?.stats.post[p.id];
   const gp = (r?.gp ?? 0) + (po?.gp ?? 0);
   const goals = (r?.g ?? 0) + (po?.g ?? 0);

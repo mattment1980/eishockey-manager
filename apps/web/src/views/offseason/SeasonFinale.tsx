@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { seasonAwards, allStarTeam, fanVoteNominees, clubHonors, yearbook, departures, auctionCandidates, toDisplay1, overall } from '@ehm/core';
+import { seasonAwards, allStarTeam, fanVoteNominees, clubHonors, yearbook, departures, auctionCandidates, toDisplay1, overall, compOf } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { PlayerNameId, ClubName } from '../../ui.tsx';
 import { Crest } from '../../components/Crest.tsx';
@@ -13,13 +13,14 @@ export function SeasonFinale() {
   const { world, club, clubById } = useStore();
   const awards = useMemo(() => seasonAwards(world), [world]);
   const stars = useMemo(() => allStarTeam(world), [world]);
-  if (!club || !world.competition?.finished) return null;
+  const comp = club ? compOf(world, club.id) : null;
+  if (!club || !comp?.finished) return null;
   const mine = (id: string) => id === club.id;
   return (
     <>
       <section className="card">
         <Scene img="summer/ehrung" className="card-scene" />
-        <h3>Ligaehrungen {world.competition.year}/{String(world.competition.year + 1).slice(2)}</h3>
+        <h3>Ligaehrungen {comp.year}/{String(comp.year + 1).slice(2)}</h3>
         <div className="award-grid">
           {awards.map((a) => {
             const c = clubById.get(a.clubId)!;

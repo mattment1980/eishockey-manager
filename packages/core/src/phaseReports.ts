@@ -1,4 +1,5 @@
 import type { World, Player, PhaseReport, TestDay } from '@ehm/schema';
+import { rulesOf } from './leagues.ts';
 import { overall, ageOn } from './ratings.ts';
 import { payrollOf, GOAL_LABEL } from './economy.ts';
 import { teamStrength, isImport } from './lineup.ts';
@@ -122,7 +123,7 @@ export function summerReport(w: World, clubId: string, td: TestDay | undefined):
 
 /** Saisonwechsel: Karriereenden, Kaderlage, Finanzen und Ziel der neuen Saison */
 export function kickoffReport(prev: World, w: World, clubId: string): PhaseReport {
-  const rules = w.countries[0].rules;
+  const rules = rulesOf(w, clubId);
   const c = club(w, clubId);
   const roster = w.players.filter((p) => p.contract?.clubId === clubId);
   const now = new Set(w.players.map((p) => p.id));

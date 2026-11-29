@@ -1,4 +1,5 @@
 import type { World, Club, Player, TraitId, EventLog, Fixture } from '@ehm/schema';
+import { fixturesOfClub } from './leagues.ts';
 import type { MatchResult } from './engine/types.ts';
 import type { LedgerCategory } from './economy.ts';
 import { bookExpense } from './economy.ts';
@@ -165,7 +166,7 @@ export const randomDef = (id: string) => RANDOM_EVENTS.find((t) => t.id === id);
 // ---------- Kontext ----------
 
 function losingStreak(world: World, clubId: string): number {
-  const games = (world.competition?.fixtures ?? []).filter((f) => f.result && (f.home === clubId || f.away === clubId));
+  const games = fixturesOfClub(world, clubId).filter((f) => f.result);
   let n = 0;
   for (let i = games.length - 1; i >= 0; i--) {
     const f = games[i], r = f.result!;
@@ -180,7 +181,7 @@ export function eventCtx(world: World, clubId: string, date: string, extra: Part
   const roster = world.players.filter((p) => p.contract?.clubId === clubId);
   const start = mondayOf(date);
   const end = addDays(start, 7);
-  const homeGames = world.competition?.fixtures.filter((f) => f.home === clubId && f.date >= start && f.date < end).length ?? 0;
+  const homeGames = fixturesOfClub(world, clubId).filter((f) => f.home === clubId && f.date >= start && f.date < end).length;
   return {
     world, club, date, roster,
     roll: (key) => hash01(`${world.seed}:${clubId}:${date}:${key}`),
@@ -267,7 +268,7 @@ export function applyEffects(world: World, clubId: string, effects: Effect[], ct
         break;
       }
       case 'gameOfSeason': {
-        const next = w.competition?.fixtures.find((f) => !f.result && (f.home === clubId || f.away === clubId) && f.date >= ctx.date);
+        const next = fixturesOfClub(w, clubId).find((f) => !f.result && f.date >= ctx.date);
         if (next) club = { ...club, events: { ...club.events, gameOfSeason: next.id } };
         break;
       }
@@ -385,7 +386,8 @@ export function runWeekEvents(world: World, date: string): World {
   let w = world;
   for (const club0 of world.clubs) {
     const club = w.clubs.find((c) => c.id === club0.id)!;
-    if (club.events.week && club.events.week >= start) continue;
+    // Vereine ohne Spielbetrieb (Regionalliga) haben kein Vereinsleben im Spiel
+    if (!club.matchplan || (club.events.week && club.events.week >= start)) continue;
     // offenes Ereignis aus der Vorwoche: Co-Trainer entscheidet
     if (club.events.pending) w = resolvePending(w, club.id);
     w = runTermine(w, club.id, date);
@@ -415,7 +417,7 @@ export function planAiTermine(world: World, date: string): World {
   const start = mondayOf(date);
   let w = world;
   for (const club of world.clubs) {
-    if (isHuman(club) || (club.events.week && club.events.week >= start) || club.events.plan.length) continue;
+    if (isHuman(club) || !club.matchplan || (club.events.week && club.events.week >= start) || club.events.plan.length) continue;
     const ctx = eventCtx(w, club.id, date);
     const ok = (id: string) => { const d = terminDef(id); return d && !terminBlocked(d, ctx) ? d : null; };
     const morale = ctx.roster.length ? ctx.roster.reduce((s, p) => s + p.condition.morale, 0) / ctx.roster.length : 50;

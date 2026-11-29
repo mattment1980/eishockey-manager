@@ -8,7 +8,7 @@ import { generateWorld, advanceOffseason, offseasonPhase, youthIntake, exportWor
 
 describe('Spielerentwicklung', () => {
   it('Junge mit Lücke zum Potenzial wachsen im Sommer, Ältere bauen ab', () => {
-    const w = generateWorld(91);
+    const w = generateWorld(91, { singleLeague: true });
     const { world: after } = developSummer(w, w.season + 1);
     const young = w.players.filter((p) => ageOn(p.birthDate, w.date) <= 20 && p.hidden.potential - overall(p) > 15);
     const old = w.players.filter((p) => ageOn(p.birthDate, w.date) >= 33 && p.position !== 'G');
@@ -22,7 +22,7 @@ describe('Spielerentwicklung', () => {
   it('Talent beschleunigt die Entwicklung', () => {
     expect(talentSpeed(130)).toBeGreaterThan(talentSpeed(100));
     expect(talentSpeed(100)).toBeGreaterThan(talentSpeed(75));
-    const w = generateWorld(92);
+    const w = generateWorld(92, { singleLeague: true });
     const p = w.players.find((x) => ageOn(x.birthDate, w.date) <= 21)!;
     const hi = devFactors(w, { ...p, hidden: { ...p.hidden, potential: 140 } }, w.date);
     const lo = devFactors(w, { ...p, hidden: { ...p.hidden, potential: 80 } }, w.date);
@@ -30,7 +30,7 @@ describe('Spielerentwicklung', () => {
   });
 
   it('entwickelt monatlich während der Saison und zeigt die Veränderung seit Saisonbeginn', () => {
-    let w = generateWorld(93);
+    let w = generateWorld(93, { singleLeague: true });
     w = playDays(w, 30); // bis in den Dezember
     const p = w.players.find((x) => x.contract && ageOn(x.birthDate, w.date) <= 21)!;
     expect(p.dev.history.length).toBeGreaterThanOrEqual(2);
@@ -41,7 +41,7 @@ describe('Spielerentwicklung', () => {
 
 describe('Nachwuchsjahrgang', () => {
   it('jeder Verein bekommt Talente, KI entscheidet sofort, der Manager selbst', () => {
-    let w = generateWorld(94);
+    let w = generateWorld(94, { singleLeague: true });
     const me = w.clubs[0].id;
     w = { ...w, clubs: w.clubs.map((c) => (c.id === me ? { ...c, controller: { type: 'human' as const } } : c)) };
     w = youthIntake(w, w.season + 1);
@@ -57,7 +57,7 @@ describe('Nachwuchsjahrgang', () => {
   });
 
   it('Sommerpause: Jahrgang im Sommertraining, offene Talente werden beim Saisonwechsel frei', () => {
-    let w = generateWorld(95);
+    let w = generateWorld(95, { singleLeague: true });
     const me = w.clubs[0].id;
     w = { ...w, clubs: w.clubs.map((c) => (c.id === me ? { ...c, controller: { type: 'human' as const } } : c)) };
     w = playDays(w, 400);
@@ -76,7 +76,7 @@ describe('Nachwuchsjahrgang', () => {
   });
 
   it('migriert v7-Spielstände', () => {
-    const w = generateWorld(96);
+    const w = generateWorld(96, { singleLeague: true });
     const raw = JSON.parse(exportWorldJson(w));
     raw.schemaVersion = 7;
     for (const p of raw.players) { delete p.dev; delete p.youthClub; }

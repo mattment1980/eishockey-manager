@@ -52,7 +52,7 @@ export function initScouting(world: World, clubId: string): World {
     else if (cid && world.clubs.find((c) => c.id === cid)?.leagueId === club.leagueId) knowledge[p.id] = S.LEAGUE_START;
     else knowledge[p.id] = regionOf(p) === 'DE' ? S.DOMESTIC_FREE : S.FOREIGN_FREE;
   }
-  const state: ScoutingState = { knowledge, watch: [], bank: {}, lastUpdate: world.date };
+  const state: ScoutingState = { knowledge, watch: [], leagues: [], bank: {}, lastUpdate: world.date };
   return { ...world, scouting: { ...world.scouting, [clubId]: state } };
 }
 
@@ -60,7 +60,7 @@ export function initScouting(world: World, clubId: string): World {
 export function updateScouting(world: World, newDate: string, results: { home: string; away: string; result: MatchResult }[]): World {
   const scouting = { ...world.scouting };
   for (const [clubId, st0] of Object.entries(world.scouting)) {
-    const st: ScoutingState = { knowledge: { ...st0.knowledge }, watch: [...st0.watch], bank: { ...st0.bank }, lastUpdate: newDate };
+    const st: ScoutingState = { knowledge: { ...st0.knowledge }, watch: [...st0.watch], leagues: [...(st0.leagues ?? [])], bank: { ...st0.bank }, lastUpdate: newDate };
     const add = (id: string, pts: number) => { st.knowledge[id] = Math.min(400, (st.knowledge[id] ?? 0) + pts); };
     // eigene Spieler immer vollständig bekannt
     for (const p of world.players) if (p.contract?.clubId === clubId) st.knowledge[p.id] = S.OWN;
@@ -72,17 +72,25 @@ export function updateScouting(world: World, newDate: string, results: { home: s
     }
     // Scouts
     const days = Math.max(0, daysBetween(st0.lastUpdate, newDate));
+    // Liga-Scouting: Spieler der gewählten Ligen (spielen hier, also unabhängig von Herkunft und Einsatzregion)
+    const leagueOf = new Map(world.clubs.map((c) => [c.id, c.leagueId]));
+    const inLeague = (p: Player) => !!p.contract && st.leagues.includes(leagueOf.get(p.contract.clubId) ?? '');
     for (const scout of scoutsOf(world, clubId)) {
       const region = (scout.region ?? 'DE') as Region;
       let bank = (st.bank[scout.id] ?? 0) + (days / 7) * (S.WEEKLY_BASE + S.WEEKLY_PER_RATING * scout.ratings.scouting);
       const pool = world.players.filter((p) => p.contract?.clubId !== clubId && regionOf(p) === region && (st.knowledge[p.id] ?? 0) < 400);
       const watched = pool.filter((p) => st.watch.includes(p.id));
-      const rest = pool.filter((p) => !st.watch.includes(p.id)).sort((a, b) => (st.knowledge[a.id] ?? 0) - (st.knowledge[b.id] ?? 0) || overall(b) - overall(a));
+      const leaguePlayers = st.leagues.length
+        ? world.players.filter((p) => inLeague(p) && p.contract!.clubId !== clubId && !st.watch.includes(p.id) && (st.knowledge[p.id] ?? 0) < 400)
+          .sort((a, b) => (st.knowledge[a.id] ?? 0) - (st.knowledge[b.id] ?? 0) || overall(b) - overall(a))
+        : [];
+      const rest = pool.filter((p) => !st.watch.includes(p.id) && !inLeague(p)).sort((a, b) => (st.knowledge[a.id] ?? 0) - (st.knowledge[b.id] ?? 0) || overall(b) - overall(a));
       // Beobachtete Spieler außerhalb der Region: Scouts reisen hin (weniger ergiebig), aber vor der Routine-Arbeit
       const away = world.players.filter((p) => st.watch.includes(p.id) && p.contract?.clubId !== clubId && regionOf(p) !== region && (st.knowledge[p.id] ?? 0) < 400);
       const visits: [Player, number][] = [
         ...watched.map((p): [Player, number] => [p, 1]),
         ...away.map((p): [Player, number] => [p, S.AWAY_FACTOR]),
+        ...leaguePlayers.map((p): [Player, number] => [p, 1]),
         ...rest.map((p): [Player, number] => [p, 1]),
       ];
       for (const [p, factor] of visits) {
@@ -95,6 +103,14 @@ export function updateScouting(world: World, newDate: string, results: { home: s
     scouting[clubId] = st;
   }
   return { ...world, scouting };
+}
+
+/** Liga zur Beobachtung hinzufügen/entfernen (Scouts arbeiten deren Spieler nach der Beobachtungsliste ab) */
+export function toggleScoutLeague(world: World, clubId: string, leagueId: string): World {
+  const st = world.scouting[clubId];
+  if (!st) return world;
+  const leagues = st.leagues.includes(leagueId) ? st.leagues.filter((x) => x !== leagueId) : [...st.leagues, leagueId];
+  return { ...world, scouting: { ...world.scouting, [clubId]: { ...st, leagues } } };
 }
 
 // ---------------------------------------------------------------- Ansicht je Kenntnisstufe

@@ -56,7 +56,7 @@ function legacy(key: string): string | null {
 }
 
 export function withCompetition(world: World): World {
-  if (world.competition) return world;
+  if (world.competitions.length) return world;
   return beginSeason(world, world.seed);
 }
 

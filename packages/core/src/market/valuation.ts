@@ -1,6 +1,7 @@
 /** Markt: Bewertung des Spielers (Gehalt, Rolle, Wünsche, Nutzen eines Angebots) */
 import { daysBetween, hash01 } from '../calendar.ts';
 import { teamStrength } from '../lineup.ts';
+import { leagueOfClub } from '../leagues.ts';
 import { ageOn, overall, toDisplay } from '../ratings.ts';
 import type { Club, Contract, Perks, Player, Terms, World } from '@ehm/schema';
 import { PERK_COST, group, isImportDE, roleIdx } from './labels.ts';
@@ -83,7 +84,7 @@ export function strengthRanking(world: World): string[] {
   let r = rankCache.get(world.clubs);
   if (!r) {
     const byId = new Map(world.players.map((x) => [x.id, x]));
-    r = [...world.clubs].sort((a, b) => teamStrength(b.matchplan!, byId) - teamStrength(a.matchplan!, byId)).map((c) => c.id);
+    r = world.clubs.filter((c) => c.matchplan).sort((a, b) => teamStrength(b.matchplan!, byId) - teamStrength(a.matchplan!, byId)).map((c) => c.id);
     rankCache.set(world.clubs, r);
   }
   return r;
@@ -95,13 +96,69 @@ function clubSportScore(world: World, clubId: string): number {
   return (ranked.length - 1 - rank) / Math.max(1, ranked.length - 1) - 0.5;
 }
 
+/** Stärken je Verein, Saison und Positionsgruppe (Cache je Spielerliste) */
+const rosterCache = new WeakMap<Player[], Map<string, { id: string; ov: number }[]>>();
+function rosterOverall(world: World, clubId: string, forSeason: number, g: string): { id: string; ov: number }[] {
+  let m = rosterCache.get(world.players);
+  if (!m) { m = new Map(); rosterCache.set(world.players, m); }
+  const key = `${clubId}:${forSeason}:${g}`;
+  let r = m.get(key);
+  if (!r) {
+    r = world.players
+      .filter((x) => group(x.position) === g && ((x.contract?.clubId === clubId && (forSeason === world.season || x.contract.untilSeason >= forSeason)) || x.nextContract?.clubId === clubId))
+      .map((x) => ({ id: x.id, ov: overall(x) }));
+    m.set(key, r);
+  }
+  return r;
+}
+
 /** Rolle, die der Spieler im Verein tatsächlich bekäme (Rang in seiner Positionsgruppe) */
 function actualRoleIn(world: World, p: Player, clubId: string, forSeason: number): Contract['role'] {
   const g = group(p.position);
-  const mates = world.players.filter((x) => x.id !== p.id && group(x.position) === g && ((x.contract?.clubId === clubId && (forSeason === world.season || x.contract.untilSeason >= forSeason)) || x.nextContract?.clubId === clubId));
-  const better = mates.filter((x) => overall(x) > overall(p)).length;
+  const ov = overall(p);
+  const better = rosterOverall(world, clubId, forSeason, g).filter((x) => x.id !== p.id && x.ov > ov).length;
   const slots = g === 'F' ? [2, 6, 9, 12] : g === 'D' ? [1, 3, 5, 6] : [0, 1, 1, 2];
   return better < slots[0] ? 'star' : better < slots[1] ? 'top' : better < slots[2] ? 'regular' : 'depth';
+}
+
+/**
+ * Auf-/Abstiegsaussicht eines Vereins aus Sicht eines Spielers (grob: Platz der Kaderstärke in der eigenen Liga).
+ * Grundlage für Klauseln (Abstiegsklausel, Gehalt bei Auf-/Abstieg, Ligavertrag).
+ */
+export function leagueOutlook(world: World, clubId: string): { level: number; up: number; down: number } {
+  const league = leagueOfClub(world, clubId);
+  const playable = world.leagues.filter((l) => l.playable).map((l) => l.level);
+  const canUp = playable.some((l) => l < league.level);
+  const canDown = world.leagues.some((l) => l.level > league.level);
+  const same = new Set(world.clubs.filter((c) => c.leagueId === league.id).map((c) => c.id));
+  const ranked = strengthRanking(world).filter((id) => same.has(id));
+  const pos = ranked.length > 1 ? ranked.indexOf(clubId) / (ranked.length - 1) : 0.5; // 0 = stärkster
+  return {
+    level: league.level,
+    up: canUp ? (pos < 0.15 ? 0.35 : pos < 0.35 ? 0.15 : 0.04) : 0,
+    down: canDown ? (pos > 0.85 ? 0.35 : pos > 0.65 ? 0.15 : 0.04) : 0,
+  };
+}
+
+/** Wert der Vertragsklauseln aus Sicht des Spielers (Anteil am Nutzen) */
+export function clauseValue(world: World, p: Player, clubId: string, terms: Terms): number {
+  const c = terms.clauses;
+  const pr = preferences(world, p);
+  let v = 0;
+  if (c.exit) v += toDisplay(overall(p)) >= 12 ? 0.1 : 0.04;
+  if (!c.relegation && !c.promotionRaise && !c.relegationCut && c.league === null) return v;
+  const o = leagueOutlook(world, clubId);
+  // Abstiegsklausel: Spieler schätzen die Freiheit, bei Abstieg zu gehen
+  if (c.relegation) v += 0.03 + 0.15 * o.down;
+  // Gehalt bei Aufstieg mehr / bei Abstieg weniger (Verluste wiegen schwerer)
+  v += pr.money * (c.promotionRaise * o.up - c.relegationCut * o.down * 1.3);
+  // Ligavertrag: gilt nur in einer bestimmten Stufe – sonst ist der Spieler vereinslos
+  if (c.league !== null) {
+    const pValid = c.league === o.level ? 1 - o.up - o.down : c.league === o.level - 1 ? o.up : c.league === o.level + 1 ? o.down : 0;
+    v -= 0.04 + (1 - pValid) * 0.18;
+    if (c.league < o.level) v += 0.04 * pr.sport; // Reiz der höheren Liga
+  }
+  return v;
 }
 
 export function credibilityOf(world: World, clubId: string): number {
@@ -130,9 +187,7 @@ export function offerUtility(world: World, p: Player, clubId: string, terms: Ter
   const wantYears = age >= 30 ? 3 : age <= 23 ? 2 : 2;
   const security = -0.12 * Math.abs(terms.years - wantYears) + (age >= 32 && terms.years >= 2 ? 0.1 : 0);
 
-  let clauses = 0;
-  if (terms.clauses.exit) clauses += toDisplay(overall(p)) >= 12 ? 0.1 : 0.04;
-  if (terms.clauses.relegation) clauses -= 0.04;
+  const clauses = clauseValue(world, p, clubId, terms);
 
   const g = group(p.position);
   let promises = 0;

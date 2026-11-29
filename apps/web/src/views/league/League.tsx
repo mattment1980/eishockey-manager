@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { Fixture, Series, StatLine } from '@ehm/schema';
-import { regularTable, regularDays, fixturesOfDay, formatDate, teamSeasonStats, seasonLabel, attendanceStats, type TeamSeasonStats } from '@ehm/core';
+import { regularTable, regularDays, formatDate, teamSeasonStats, seasonLabel, attendanceStats, compOfLeague, leaguesByLevel, leagueShort, type TeamSeasonStats } from '@ehm/core';
+import type { Competition, League as LeagueT } from '@ehm/schema';
 import type { AttendanceRow } from '@ehm/schema';
 import { useStore } from '../../store.tsx';
 import { Crest } from '../../components/Crest.tsx';
@@ -10,35 +11,63 @@ import { PageBanner } from '../../components/Scene.tsx';
 
 type View = 'table' | 'games' | 'playoffs' | 'stats' | 'teams';
 
+/** Gewählte Liga: Liga-Objekt, Wettbewerb (bei Staffeln gemeinsam) und die Vereine der Liga/Staffel */
+interface Sel { league: LeagueT; comp: Competition; ids: Set<string> }
+
+/** Reiter „Ligen“: oben die Liga wählen (Oberliga Nord und Süd getrennt), darunter Tabelle, Spiele, Playoffs, Statistik */
 export function League() {
   const [view, setView] = useState<View>('table');
-  const { world } = useStore();
-  const comp = world.competition!;
+  const { world, club } = useStore();
+  const leagues = leaguesByLevel(world).filter((l) => l.playable && compOfLeague(world, l.id));
+  const [lid, setLid] = useState<string>(club?.leagueId ?? leagues[0]?.id ?? '');
+  const league = leagues.find((l) => l.id === lid) ?? leagues[0];
+  const comp = league ? compOfLeague(world, league.id) : null;
+  if (!league || !comp) return <section className="card"><p className="muted">Noch kein Spielbetrieb.</p></section>;
+  const sel: Sel = { league, comp, ids: new Set(world.clubs.filter((c) => c.leagueId === league.id).map((c) => c.id)) };
   return (
     <div className="stack">
-      <PageBanner img="ui/tab-liga" title={world.leagues[0].name} sub={`Saison ${comp.year}/${String(comp.year + 1).slice(2)}`} />
+      <PageBanner img="ui/tab-liga" title={league.name} sub={`Saison ${comp.year}/${String(comp.year + 1).slice(2)}`} />
+      <div className="segmented league-pick" role="tablist" aria-label="Liga">
+        {leagues.map((l) => (
+          <button key={l.id} className={l.id === league.id ? 'on' : ''} onClick={() => setLid(l.id)} data-tip={l.name}>
+            {leagueShort(l)}{l.id === club?.leagueId ? ' ★' : ''}
+          </button>
+        ))}
+      </div>
       <div className="tabs">
         {([['table', 'Tabelle'], ['games', 'Spiele'], ['playoffs', 'Playoffs'], ['stats', 'Spieler'], ['teams', 'Teams']] as [View, string][]).map(([id, l]) => (
           <button key={id} className={view === id ? 'on' : ''} onClick={() => setView(id)}>{l}</button>
         ))}
       </div>
-      {view === 'table' && <Table />}
-      {view === 'games' && <Games />}
-      {view === 'playoffs' && <Playoffs />}
-      {view === 'stats' && <Stats />}
-      {view === 'teams' && <TeamStats />}
+      {view === 'table' && <Table sel={sel} />}
+      {view === 'games' && <Games key={league.id} sel={sel} />}
+      {view === 'playoffs' && <Playoffs sel={sel} />}
+      {view === 'stats' && <Stats sel={sel} />}
+      {view === 'teams' && <TeamStats key={league.id} sel={sel} />}
     </div>
   );
 }
 
-function Table() {
+/** Kurztext zum Modus der Nachsaison (aus dem Ligaformat) */
+function formatText(l: LeagueT, groups: number): string {
+  const f = l.format;
+  const parts = [`Plätze ${f.directPlayoffs[0]}–${f.directPlayoffs[1]} direkt in den Playoffs`];
+  if (f.prePlayoffs) parts.push(`${f.prePlayoffs[0]}–${f.prePlayoffs[1]} in den Pre-Playoffs`);
+  if (f.playdowns) parts.push(`${f.playdowns[0]}–${f.playdowns[1]} in den Playdowns`);
+  if (f.lastPlaceDown) parts.push(groups > 1 ? 'der Letzte jeder Staffel steigt ab' : 'der Letzte steigt ab');
+  const cross = groups > 1 ? ' Ab dem Achtelfinale spielen Nord und Süd über Kreuz.' : '';
+  return `${parts.join(', ')}.${cross}`;
+}
+
+function Table({ sel }: { sel: Sel }) {
   const { world, club, clubById } = useStore();
   const { openClub } = useUi();
-  const table = regularTable(world);
-  const comp = world.competition!;
-  const fmt = world.leagues[0].format;
+  const table = regularTable(world, sel.league.id);
+  const comp = sel.comp;
+  const fmt = sel.league.format;
+  const n = table.length;
   const zone = (place: number) =>
-    place <= fmt.directPlayoffs[1] ? 'z-po' : fmt.prePlayoffs && place <= fmt.prePlayoffs[1] ? 'z-pre' : fmt.playdowns && place >= fmt.playdowns[0] ? 'z-pd' : '';
+    place <= fmt.directPlayoffs[1] ? 'z-po' : fmt.prePlayoffs && place <= fmt.prePlayoffs[1] ? 'z-pre' : fmt.playdowns && place >= fmt.playdowns[0] ? 'z-pd' : fmt.lastPlaceDown && place === n ? 'z-down' : '';
   return (
     <section className="card flush">
       <table className="stats league">
@@ -61,34 +90,39 @@ function Table() {
         </tbody>
       </table>
       <div className="legend small muted pad">
-        <span><i className="zone z-po" /> Viertelfinale</span>
-        <span><i className="zone z-pre" /> Pre-Playoffs</span>
-        <span><i className="zone z-pd" /> Playdowns</span>
+        <span><i className="zone z-po" /> {comp.groups.length > 1 ? 'Achtelfinale' : 'Viertelfinale'}</span>
+        {fmt.prePlayoffs && <span><i className="zone z-pre" /> Pre-Playoffs</span>}
+        {fmt.playdowns && <span><i className="zone z-pd" /> Playdowns</span>}
+        {fmt.lastPlaceDown && <span><i className="zone z-down" /> Abstieg</span>}
         <span>Verein anklicken für den Kader</span>
       </div>
     </section>
   );
 }
 
-function Games() {
-  const { world, club, clubById } = useStore();
-  const comp = world.competition!;
-  const maxDay = Math.max(1, ...comp.fixtures.map((f) => f.day));
-  const [day, setDay] = useState(Math.max(1, Math.min(comp.day || 1, maxDay)));
-  const list = fixturesOfDay(comp, day);
-  const label = list[0]?.stage === 'regular' ? `Spieltag ${day} von ${regularDays(comp)}` : `Nachsaison · Tag ${day - regularDays(comp)}`;
+function Games({ sel }: { sel: Sel }) {
+  const { club, clubById } = useStore();
+  const comp = sel.comp;
+  // Staffel: Hauptrunde nur die eigenen Spiele, Nachsaison alle (über Kreuz)
+  const mine = (f: Fixture) => f.stage !== 'regular' || sel.ids.has(f.home) || sel.ids.has(f.away);
+  const days = [...new Set(comp.fixtures.filter(mine).map((f) => f.day))].sort((a, b) => a - b);
+  const [idx, setIdx] = useState(() => { const i = days.findIndex((d) => d >= (comp.day || 1)); return Math.max(0, i < 0 ? days.length - 1 : i); });
+  const day = days[Math.min(idx, days.length - 1)] ?? 1;
+  const list = comp.fixtures.filter((f) => f.day === day && mine(f));
+  const regDays = days.filter((d) => d <= regularDays(comp));
+  const label = list[0]?.stage === 'regular' ? `Spieltag ${regDays.indexOf(day) + 1} von ${regDays.length}` : `Nachsaison · Tag ${days.indexOf(day) - regDays.length + 1}`;
   const own = comp.fixtures.filter((f) => f.home === club?.id || f.away === club?.id);
   return (
     <>
       <section className="card flush">
         <div className="day-nav">
-          <button className="btn" onClick={() => setDay((d) => Math.max(1, d - 1))} disabled={day <= 1}>‹</button>
+          <button className="btn" onClick={() => setIdx((d) => Math.max(0, d - 1))} disabled={idx <= 0}>‹</button>
           <strong>{label}<br /><span className="muted small">{list[0] ? formatDate(list[0].date, true) : ''}</span></strong>
-          <button className="btn" onClick={() => setDay((d) => Math.min(maxDay, d + 1))} disabled={day >= maxDay}>›</button>
+          <button className="btn" onClick={() => setIdx((d) => Math.min(days.length - 1, d + 1))} disabled={idx >= days.length - 1}>›</button>
         </div>
-        <FixtureList list={list} />
+        <FixtureList list={list} comp={comp} />
       </section>
-      <section className="card flush">
+      {own.length > 0 && <section className="card flush">
         <h3 className="card-title">Eure Saison</h3>
         <ul className="form-strip">
           {own.filter((f) => f.result).map((f) => {
@@ -99,14 +133,13 @@ function Games() {
           })}
         </ul>
         <p className="muted small pad">S = Sieg, V = Niederlage nach Verlängerung/Penaltys, N = Niederlage</p>
-      </section>
+      </section>}
     </>
   );
 }
 
-function FixtureList({ list }: { list: Fixture[] }) {
-  const { club, clubById, world } = useStore();
-  const comp = world.competition!;
+function FixtureList({ list, comp }: { list: Fixture[]; comp: Competition }) {
+  const { club, clubById } = useStore();
   return (
     <ul className="results">
       {list.map((f) => {
@@ -127,36 +160,43 @@ function FixtureList({ list }: { list: Fixture[] }) {
   );
 }
 
-function Playoffs() {
-  const { world } = useStore();
-  const comp = world.competition!;
+function Playoffs({ sel }: { sel: Sel }) {
+  const comp = sel.comp;
   if (!comp.finalStandings) {
-    return <section className="card"><p className="muted">Die Nachsaison beginnt nach dem letzten Hauptrundenspieltag. Plätze 1–6 direkt im Viertelfinale, 7–10 in den Pre-Playoffs, 11–14 in den Playdowns.</p></section>;
+    return <section className="card"><p className="muted">Die Nachsaison beginnt nach dem letzten Hauptrundenspieltag. {formatText(sel.league, comp.groups.length)}</p></section>;
   }
   const groups = new Map<string, Series[]>();
   const rank = (s: Series) => (s.stage === 'playdowns' ? 100 : 0) + s.roundNo;
-  for (const s of [...comp.series].sort((a, b) => rank(a) - rank(b))) groups.set(s.roundName, [...(groups.get(s.roundName) ?? []), s]);
+  // Staffel: Pre-Playoffs und Playdowns der eigenen Staffel, ab dem Achtelfinale alle
+  const shown = comp.series.filter((s) => s.stage === 'playoffs' || sel.ids.has(s.high) || sel.ids.has(s.low));
+  for (const s of [...shown].sort((a, b) => rank(a) - rank(b))) groups.set(s.roundName, [...(groups.get(s.roundName) ?? []), s]);
   return (
     <>
       {[...groups.entries()].map(([name, list]) => (
         <section key={name} className="card">
           <h3>{name}</h3>
-          {list.map((s) => <SeriesRow key={s.id} s={s} />)}
+          {list.map((s) => <SeriesRow key={s.id} s={s} comp={comp} />)}
         </section>
       ))}
     </>
   );
 }
 
-function SeriesRow({ s }: { s: Series }) {
+function SeriesRow({ s, comp }: { s: Series; comp: Competition }) {
   const { clubById, club, world } = useStore();
-  const order = world.competition!.finalStandings!;
   const h = clubById.get(s.high)!, l = clubById.get(s.low)!;
+  // Platz in der eigenen Staffel (bei Staffeln: Kürzel dazu)
+  const placeOf = (id: string) => {
+    const lid = clubById.get(id)?.leagueId ?? '';
+    const order = comp.groupStandings?.[lid] ?? comp.finalStandings ?? [];
+    const tag = comp.groups.length > 1 ? ` ${leagueShort(world.leagues.find((x) => x.id === lid)!).replace(/^OL\s*/, '')}` : '';
+    return `${order.indexOf(id) + 1}.${tag}`;
+  };
   const cls = (id: string) => `${s.winner === id ? 'winner' : s.winner ? 'loser' : ''} ${id === club?.id ? 'me' : ''}`;
   return (
     <div className="series">
-      <div className={`series-team ${cls(h.id)}`}><Crest club={h} size={24} /><span>{order.indexOf(h.id) + 1}. <ClubName c={h} /></span><b>{s.winsHigh}</b></div>
-      <div className={`series-team ${cls(l.id)}`}><Crest club={l} size={24} /><span>{order.indexOf(l.id) + 1}. <ClubName c={l} /></span><b>{s.winsLow}</b></div>
+      <div className={`series-team ${cls(h.id)}`}><Crest club={h} size={24} /><span>{placeOf(h.id)} <ClubName c={h} /></span><b>{s.winsHigh}</b></div>
+      <div className={`series-team ${cls(l.id)}`}><Crest club={l} size={24} /><span>{placeOf(l.id)} <ClubName c={l} /></span><b>{s.winsLow}</b></div>
       <small className="muted">Best-of-{s.bestOf}</small>
     </div>
   );
@@ -164,12 +204,13 @@ function SeriesRow({ s }: { s: Series }) {
 
 type StatView = 'points' | 'goals' | 'goalies' | 'defense';
 
-function Stats() {
-  const { world, byId, clubById, club } = useStore();
-  const comp = world.competition!;
+function Stats({ sel }: { sel: Sel }) {
+  const { byId, clubById, club } = useStore();
+  const comp = sel.comp;
   const [bucket, setBucket] = useState<'regular' | 'post'>('regular');
   const [view, setView] = useState<StatView>('points');
-  const entries = useMemo(() => Object.entries(comp.stats[bucket]) as [string, StatLine][], [comp, bucket]);
+  // Hauptrunde: nur Spieler der gewählten Staffel; Nachsaison des gemeinsamen Wettbewerbs komplett
+  const entries = useMemo(() => (Object.entries(comp.stats[bucket]) as [string, StatLine][]).filter(([, s]) => bucket === 'post' || sel.ids.has(s.clubId)), [comp, bucket, sel.ids]);
   const minGs = bucket === 'regular' ? Math.max(1, Math.floor(comp.day * 0.25)) : 1;
   const rows = useMemo(() => {
     const skaters = entries.filter(([id]) => byId.get(id)?.position !== 'G');
@@ -285,23 +326,24 @@ const COLS: Record<TeamView, Col[]> = {
 
 const EMPTY: Omit<TeamSeasonStats, 'clubId'> = { gp: 0, gf: 0, ga: 0, sog: 0, sogA: 0, att: 0, attA: 0, xg: 0, xgA: 0, pp: 0, ppg: 0, pk: 0, ppgA: 0, shg: 0, shgA: 0, pim: 0, fow: 0, fol: 0, hits: 0, blocks: 0, detailed: 0 };
 
-function TeamStats() {
+function TeamStats({ sel }: { sel: Sel }) {
   const { world, club, clubById } = useStore();
-  const comp = world.competition!;
+  const comp = sel.comp;
+  const lid = sel.league.id;
   const [bucket, setBucket] = useState<'regular' | 'post'>('regular');
   const [view, setView] = useState<TeamView>('general');
   const [sort, setSort] = useState<string>('gfpg');
   // Saison: laufende oder eine archivierte
-  const past = world.archive.filter((a) => a.leagueId === comp.leagueId).sort((a, b) => b.season - a.season);
+  const past = world.archive.filter((a) => a.leagueId === lid).sort((a, b) => b.season - a.season);
   const [season, setSeason] = useState<number>(comp.year);
   const archived = season !== comp.year ? past.find((a) => a.season === season) : undefined;
   const rows: Row[] = useMemo(() => {
     if (view === 'crowd') {
-      const list = archived ? archived.attendance[bucket] : attendanceStats(world, bucket);
+      const list = archived ? archived.attendance[bucket] : attendanceStats(world, bucket, lid);
       return list.filter((a) => a.hg + a.ag > 0).map((a) => ({ ...EMPTY, clubId: a.clubId, a }));
     }
-    return (archived ? archived.teams[bucket] : teamSeasonStats(world, bucket)).filter((r) => r.gp > 0);
-  }, [world, bucket, archived, view]);
+    return (archived ? archived.teams[bucket] : teamSeasonStats(world, bucket, lid)).filter((r) => r.gp > 0);
+  }, [world, bucket, archived, view, lid]);
   const clubLabel = (id: string) => { const c = clubById.get(id); return c ? <ClubName c={c} crest={18} /> : <span>{archived?.clubs[id]?.shortName ?? id}</span>; };
   const cols = COLS[view];
   const col = cols.find((c) => c.key === sort) ?? cols[1] ?? cols[0];

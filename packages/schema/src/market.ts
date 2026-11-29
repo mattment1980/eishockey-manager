@@ -7,6 +7,8 @@ export const ScoutingStateSchema = z.object({
   knowledge: z.record(z.number()),
   /** Beobachtungsliste (werden von Scouts bevorzugt) */
   watch: z.array(z.string()),
+  /** beobachtete Ligen (Scouts arbeiten deren Spieler nach der Beobachtungsliste ab) */
+  leagues: z.array(z.string()).default([]),
   /** angesparte Scouting-Punkte je Scout */
   bank: z.record(z.number()),
   /** letztes Datum der Aktualisierung */

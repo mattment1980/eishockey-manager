@@ -5,10 +5,10 @@ import {
   setCateringMode, cateringMode, openSponsorTermine,
 } from '@ehm/core';
 import { generateWorld, importWorldJson, exportWorldJson } from '@ehm/data';
-import { world } from './helpers.ts';
+import { world, comp } from './helpers.ts';
 
 const human = (w: World, id: string): World => ({ ...w, clubs: w.clubs.map((c) => (c.id === id ? { ...c, controller: { type: 'human' as const } } : c)) });
-const firstHome = (w: World, clubId: string) => w.competition!.fixtures.find((f) => f.home === clubId && !f.result)!;
+const firstHome = (w: World, clubId: string) => comp(w)!.fixtures.find((f) => f.home === clubId && !f.result)!;
 
 describe('Stadion & Zuschauer', () => {
   it('Halle: drei Bereiche, Summe = Kapazität; jeder Verein hat einen Rivalen', () => {
@@ -34,7 +34,7 @@ describe('Stadion & Zuschauer', () => {
     expect(fd.demand.business / base.demand.business).toBeGreaterThan(0.95); // nur über die gesunkene Fanstimmung
     expect(dear.clubs[0].mood.fans).toBeLessThan(club.mood.fans);
     // Derby gegen den Rivalen
-    const derby = world.competition!.fixtures.find((x) => x.home === club.id && x.away === club.rivals[0])!;
+    const derby = comp(world)!.fixtures.find((x) => x.home === club.id && x.away === club.rivals[0])!;
     const fr = homeGameForecast(world, derby, { action: null });
     expect(fr.derby).toBe(true);
     expect(fr.factors.some((x) => x.key === 'derby')).toBe(true);
@@ -64,7 +64,7 @@ describe('Stadion & Zuschauer', () => {
   });
 
   it('Saison: Berichte je Heimspiel, Heimvorteil im Rahmen, Aktionen und Pflichttermine', () => {
-    let w = human(generateWorld(2027), generateWorld(2027).clubs[0].id);
+    let w = human(generateWorld(2027, { singleLeague: true }), generateWorld(2027, { singleLeague: true }).clubs[0].id);
     const me = w.clubs[0].id;
     // Geschäftsführer plant Aktionen; erstes Heimspiel bewusst als Business-Spieltag
     const f = firstHome(w, me);
@@ -72,7 +72,7 @@ describe('Stadion & Zuschauer', () => {
     w = { ...w, clubs: w.clubs.map((c) => (c.id === me ? { ...c, stadium: { ...c.stadium, actions: { [f.id]: 'sponsorenabend' } } } : c)) };
     w = playDays(w, 60);
     const club = w.clubs.find((c) => c.id === me)!;
-    const homes = w.competition!.fixtures.filter((x) => x.home === me && x.result);
+    const homes = comp(w)!.fixtures.filter((x) => x.home === me && x.result);
     expect(club.stadium.games.length).toBe(homes.length);
     expect(club.stadium.actions[f.id]).toBeUndefined();
     expect(club.stadium.games[0].actionId).toBe('sponsorenabend');

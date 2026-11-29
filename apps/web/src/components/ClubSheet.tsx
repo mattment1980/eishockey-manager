@@ -1,5 +1,5 @@
 import type { Player } from '@ehm/schema';
-import { playerView, ageOn, overall, regularTable } from '@ehm/core';
+import { playerView, ageOn, overall, regularTable, compOf } from '@ehm/core';
 import { useStore } from '../store.tsx';
 import { Sheet } from './Sheet.tsx';
 import { Crest } from './Crest.tsx';
@@ -22,8 +22,8 @@ export function ClubSheet({ clubId, onClose }: { clubId: string; onClose: () => 
   if (!c || !mine) return null;
   const own = c.id === mine.id;
   const roster = world.players.filter((p) => p.contract?.clubId === c.id);
-  const comp = world.competition;
-  const table = comp ? regularTable(world) : [];
+  const comp = compOf(world, c.id);
+  const table = comp ? regularTable(world, c.leagueId) : [];
   const place = table.findIndex((r) => r.clubId === c.id) + 1;
   const row = table[place - 1];
   const head = world.staff.find((s) => s.contract?.clubId === c.id && s.role === 'headCoach');

@@ -25,11 +25,12 @@ table.league td:first-child, table.league th:first-child { padding-left: 10px; w
 table.league tr.z-po td:first-child { box-shadow: inset 3px 0 0 var(--good); }
 table.league tr.z-pre td:first-child { box-shadow: inset 3px 0 0 var(--ice); }
 table.league tr.z-pd td:first-child { box-shadow: inset 3px 0 0 var(--goal); }
+table.league tr.z-down td:first-child { box-shadow: inset 3px 0 0 var(--goal); background: color-mix(in srgb, var(--goal) 12%, transparent); }
 tr.me td { background: color-mix(in srgb, var(--ice) 12%, transparent); }
 .tteam { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
 table.league td:nth-child(2), table.league th:nth-child(2) { text-align: left; }
 .zone { display: inline-block; width: 10px; height: 10px; border-radius: 0; vertical-align: -1px; }
-.zone.z-po { background: var(--good); } .zone.z-pre { background: var(--ice); } .zone.z-pd { background: var(--goal); }
+.zone.z-po { background: var(--good); } .zone.z-pre { background: var(--ice); } .zone.z-pd { background: var(--goal); } .zone.z-down { background: var(--goal); }
 .pad { padding: 10px 14px; margin: 0; }
 .series { display: grid; grid-template-columns: 1fr; gap: 4px; padding: 8px 0; border-top: 1px solid var(--line); }
 .series:first-of-type { border-top: 0; }
@@ -43,3 +44,7 @@ table.league td:nth-child(2), table.league th:nth-child(2) { text-align: left; }
 .form-strip li.w { background: color-mix(in srgb, var(--good) 45%, transparent); }
 .form-strip li.l { background: color-mix(in srgb, var(--goal) 40%, transparent); }
 .form-strip li.otl { background: color-mix(in srgb, var(--warn) 40%, transparent); }
+
+/* Ligenwahl oben im Reiter „Ligen“ */
+.league-pick { flex-wrap: wrap; }
+.league-pick button { min-width: 6.5rem; }

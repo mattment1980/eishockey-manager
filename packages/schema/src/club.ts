@@ -7,6 +7,10 @@ import { ClubSponsorsSchema } from './sponsors.ts';
 import { ClubStadiumSchema, StandValuesSchema } from './stadium.ts';
 import { TrainingSchema } from './training.ts';
 
+/** Region für zweigleisige Ligen (Oberliga Nord/Süd) */
+export const RegionSchema = z.enum(['north', 'south']);
+export type ClubRegion = z.infer<typeof RegionSchema>;
+
 export const ControllerSchema = z.object({
   type: z.enum(['human', 'ai']),
   managerId: z.string().optional(),
@@ -49,6 +53,8 @@ export const ClubSchema = z.object({
   boardConfidence: Percent,
   controller: ControllerSchema,
   leagueId: z.string(),
+  /** Region für die Einteilung zweigleisiger Ligen (Oberliga Nord/Süd) */
+  region: RegionSchema.default('south'),
   matchplan: MatchplanSchema.nullable(),
   /** Eingespieltheit mit Taktik-Optionen (Schlüssel "taktik:wert", z. B. "forecheck:1-2-2" oder "pp:umbrella"), 0–100 */
   familiarity: z.record(z.number()).default({}),
@@ -85,15 +91,39 @@ export const LeagueFormatSchema = z.object({
   playoffBestOf: z.number().int(),
   playdowns: z.tuple([z.number(), z.number()]).nullable(),
   playdownBestOf: z.number().int(),
+  /** Letzter der Hauptrunde steigt direkt ab (ohne Playdowns) */
+  lastPlaceDown: z.boolean().default(false),
+  /** Staffeln: Playoffs über Kreuz, erste Runde (Achtelfinale) mit dieser Serienlänge */
+  crossFirstBestOf: z.number().int().default(5),
 });
 export type LeagueFormat = z.infer<typeof LeagueFormatSchema>;
+
+/** Ausländerregeln einer Liga */
+export const LeagueRulesSchema = z.object({
+  /** Ausländerlizenzen im Kader */
+  importSlotsRoster: z.number().int(),
+  /** Ausländer auf dem Spielberichtsbogen */
+  importSlotsGame: z.number().int(),
+});
+export type LeagueRules = z.infer<typeof LeagueRulesSchema>;
 
 export const LeagueSchema = z.object({
   id: z.string(),
   countryId: z.string(),
   name: z.string(),
+  /** Kürzel (Anzeige in Listen) */
+  shortName: z.string().default(''),
+  /** Ligastufe: 1 = höchste */
   level: z.number().int(),
+  /** Staffel (nur bei zweigleisigen Ligen, z. B. Oberliga Nord/Süd) */
+  region: RegionSchema.nullable().default(null),
   format: LeagueFormatSchema,
+  /** Ausländerregeln (fehlt = Regeln des Landes) */
+  rules: LeagueRulesSchema.nullable().default(null),
+  /** Etat-Faktor der Liga gegenüber der 2. Liga (für Generator und Neulinge) */
+  budgetFactor: z.number().default(1),
+  /** Liga wird gespielt (false = Regionalliga: nur Ablage für Absteiger, kein Spielbetrieb) */
+  playable: z.boolean().default(true),
 });
 export type League = z.infer<typeof LeagueSchema>;
 

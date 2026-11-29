@@ -1,4 +1,5 @@
 /** Markt: Verfügbarkeit, Angebote, Verhandlungsstand, Unterschrift */
+import { compOf, rulesOf, rulesOfFor } from '../leagues.ts';
 import { addDays, formatDate, hash01 } from '../calendar.ts';
 import { seasonLabel } from '../history.ts';
 import { autoMatchplan } from '../lineup.ts';
@@ -16,7 +17,7 @@ export type Availability =
 
 export function availability(world: World, p: Player, clubId: string): Availability {
   const season = world.season;
-  const comp = world.competition;
+  const comp = compOf(world, clubId);
   if (p.nextContract) return { ok: false, reason: `hat bereits für ${p.nextContract.fromSeason ?? season + 1}/${String((p.nextContract.fromSeason ?? season + 1) + 1).slice(2)} unterschrieben` };
   if (world.market.blocked.includes(`${p.id}:${clubId}`)) return { ok: false, reason: 'hat die Gespräche mit euch abgebrochen' };
   if (!p.contract) {
@@ -55,7 +56,7 @@ export function rosterCount(world: World, clubId: string, forSeason: number, pre
 }
 
 export function checkLimits(world: World, p: Player, clubId: string, forSeason: number): string | null {
-  const rules = world.countries[0].rules;
+  const rules = rulesOfFor(world, clubId, forSeason);
   const alreadyMine = forSeason === world.season ? p.contract?.clubId === clubId : false;
   if (!alreadyMine && rosterCount(world, clubId, forSeason) >= rules.maxRoster) return 'Kader voll';
   if (isImportDE(p) && !alreadyMine && !(p.contract?.clubId === clubId) && rosterCount(world, clubId, forSeason, isImportDE) >= rules.importSlotsRoster) return 'keine Ausländerlizenz frei';
@@ -71,7 +72,8 @@ export function submitOffer(world: World, playerId: string, clubId: string, term
   if (limit) return { world, response: { kind: 'invalid', text: `Nicht möglich: ${limit}.` } };
 
   const key = `${p.id}:${clubId}`;
-  let market: Market = structuredClone(world.market);
+  const wm = world.market;
+  let market: Market = { ...wm, offers: [...wm.offers], decideBy: { ...wm.decideBy }, patience: { ...wm.patience }, blocked: [...wm.blocked] };
   const u = offerUtility(world, p, clubId, terms, av.forSeason);
   const patience = market.patience[key] ?? 3;
   if (!market.decideBy[p.id]) market.decideBy[p.id] = decisionDateFor(world, p);
@@ -217,7 +219,7 @@ export function refreshLineup(world: World, clubId: string): World {
   const valid = plan && [...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies, ...plan.powerPlay.flatMap((u) => [...u.forwards, ...u.defense]), ...plan.penaltyKill.flatMap((u) => [...u.forwards, ...u.defense])].every((id) => ids.has(id));
   if (isHuman(club) && valid) return world;
   try {
-    const next = autoMatchplan(roster, { countryCode: 'DE', importSlotsGame: world.countries[0].rules.importSlotsGame, tactics: plan?.tactics, keep: plan ? { specialTeams: plan.specialTeams, matchups: plan.matchups, rules: plan.rules, captain: plan.captain && ids.has(plan.captain) ? plan.captain : null } : undefined });
+    const next = autoMatchplan(roster, { countryCode: 'DE', importSlotsGame: rulesOf(world, clubId).importSlotsGame, tactics: plan?.tactics, keep: plan ? { specialTeams: plan.specialTeams, matchups: plan.matchups, rules: plan.rules, captain: plan.captain && ids.has(plan.captain) ? plan.captain : null } : undefined });
     return { ...world, clubs: world.clubs.map((c) => (c.id === clubId ? { ...c, matchplan: next } : c)) };
   } catch {
     return world;

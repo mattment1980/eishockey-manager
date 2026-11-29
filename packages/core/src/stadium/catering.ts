@@ -1,4 +1,5 @@
 /** Stadion: Catering (Eigenbetrieb/Pächter) und Fanshop */
+import { compOf } from '../leagues.ts';
 import { hash01 } from '../calendar.ts';
 import { businessManager } from '../sponsors/index.ts';
 import type { ActionDef } from './actions.ts';
@@ -28,7 +29,7 @@ export function cateringOf(world: World, club: Club, fc: GameForecast, won: bool
 /** Fanshop eines Monats: Umsatz und Kosten */
 export function shopMonth(world: World, club: Club, month: string): { revenue: number; costs: number } {
   const sh = ST.SHOP[club.stadium.shop];
-  const comp = world.competition;
+  const comp = compOf(world, club.id);
   const n = world.clubs.filter((c) => c.leagueId === club.leagueId).length || 14;
   const place = comp ? placeOf(world, club.id) : null;
   const success = 1 + (place ? ((n / 2 + 0.5 - place) / n) * 0.3 : 0) + ((club.mood.fans - 50) / 50) * 0.15;

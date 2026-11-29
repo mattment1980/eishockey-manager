@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Player, Position, World } from '@ehm/schema';
-import { ageOn, injuryStatus, type PlayerView, type AttrView } from '@ehm/core';
+import { ageOn, injuryStatus, leaguesByLevel, leagueShort, type PlayerView, type AttrView } from '@ehm/core';
 import { NATION_LABEL, SKATER_LABEL, GOALIE_LABEL, euro } from '../labels.ts';
 
 /**
@@ -47,6 +47,8 @@ export interface PlayerFilter {
   origin: 'all' | 'domestic' | 'import';
   /** leer = alle Nationalitäten */
   nations: string[];
+  /** leer = alle Ligen; Liga-IDs, „free“ = vereinslos */
+  leagues: string[];
   overallMin: number;
   talentMin: number;
   contract: 'all' | 'free' | 'expiring' | 'contracted';
@@ -59,7 +61,7 @@ export interface PlayerFilter {
   sort: 'overall' | 'talent' | 'age' | 'salary' | 'knowledge';
 }
 export const DEFAULT_FILTER: PlayerFilter = {
-  positions: [], ageMin: 16, ageMax: 40, origin: 'all', nations: [], overallMin: 0, talentMin: 0, contract: 'all',
+  positions: [], ageMin: 16, ageMax: 40, origin: 'all', nations: [], leagues: [], overallMin: 0, talentMin: 0, contract: 'all',
   healthyOnly: false, shoots: 'all', maxSalary: 0, minKnowledge: 1, attrs: [], showUnknown: false, sort: 'overall',
 };
 
@@ -83,7 +85,7 @@ export function useStoredFilter(key: string): [PlayerFilter, (f: PlayerFilter) =
 
 /** Anzahl aktiver Filter (für die Beschriftung des Knopfs) */
 export function activeCount(f: PlayerFilter): number {
-  return (f.ageMin > 16 || f.ageMax < 40 ? 1 : 0) + (f.nations.length ? 1 : 0) + (f.overallMin ? 1 : 0) + (f.talentMin ? 1 : 0)
+  return (f.ageMin > 16 || f.ageMax < 40 ? 1 : 0) + (f.nations.length ? 1 : 0) + (f.leagues?.length ? 1 : 0) + (f.overallMin ? 1 : 0) + (f.talentMin ? 1 : 0)
     + (f.contract !== 'all' ? 1 : 0) + (f.healthyOnly ? 1 : 0) + (f.shoots !== 'all' ? 1 : 0) + (f.maxSalary ? 1 : 0)
     + (f.minKnowledge > 1 ? 1 : 0) + f.attrs.filter((a) => a.min).length
     + (f.positions.length && !POS_GROUPS.some((g) => g.pos.join() === f.positions.join()) ? 1 : 0);
@@ -98,6 +100,10 @@ export function matchesBasic(world: World, p: Player, f: PlayerFilter, countryCo
   if (f.origin === 'import' && isDomestic(p, countryCode)) return false;
   if (f.nations.length && !p.nationalities.some((n) => f.nations.includes(n))) return false;
   if (f.shoots !== 'all' && p.shoots !== f.shoots) return false;
+  if (f.leagues?.length) {
+    const lid = p.contract ? world.clubs.find((c) => c.id === p.contract!.clubId)?.leagueId ?? '' : 'free';
+    if (!f.leagues.includes(lid)) return false;
+  }
   if (f.contract === 'free' && p.contract) return false;
   if (f.contract === 'contracted' && !p.contract) return false;
   if (f.contract === 'expiring' && (!p.contract || p.contract.untilSeason !== world.season || p.nextContract)) return false;
@@ -148,8 +154,10 @@ export function QuickFilters({ f, setF, children }: { f: PlayerFilter; setF: (f:
 }
 
 /** Ausführliche Filter */
-export function FilterPanel({ f, setF, nations, salary = true, contract = true }: {
+export function FilterPanel({ f, setF, nations, salary = true, contract = true, world }: {
   f: PlayerFilter; setF: (f: PlayerFilter) => void;
+  /** für die Ligaauswahl */
+  world?: World;
   /** vorhandene Nationalitäten mit Anzahl (für die Auswahl) */
   nations: [string, number][];
   salary?: boolean; contract?: boolean;
@@ -178,6 +186,17 @@ export function FilterPanel({ f, setF, nations, salary = true, contract = true }
           </span>
         </div>
       </div>
+      {world && (
+        <div className="filter-row">
+          <span>Liga {f.leagues?.length ? <button className="linkbtn small" onClick={() => setF({ ...f, leagues: [] })}>alle</button> : <small className="muted">(keine Auswahl = alle)</small>}</span>
+          <div className="chip-row">
+            {leaguesByLevel(world).filter((l) => l.playable).map((l) => (
+              <button key={l.id} className={`fchip ${f.leagues?.includes(l.id) ? 'on' : ''}`} onClick={() => setF({ ...f, leagues: toggle(f.leagues ?? [], l.id) })} data-tip={l.name}>{leagueShort(l)}</button>
+            ))}
+            <button className={`fchip ${f.leagues?.includes('free') ? 'on' : ''}`} onClick={() => setF({ ...f, leagues: toggle(f.leagues ?? [], 'free') })}>vereinslos</button>
+          </div>
+        </div>
+      )}
       <div className="filter-row">
         <span>Nationalität {f.nations.length ? <button className="linkbtn small" onClick={() => setF({ ...f, nations: [] })}>alle</button> : <small className="muted">(keine Auswahl = alle)</small>}</span>
         <div className="chip-row">

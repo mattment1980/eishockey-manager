@@ -1,4 +1,5 @@
 import type { World, Player, News } from '@ehm/schema';
+import { rulesOf } from './leagues.ts';
 import { makeContract } from '@ehm/schema';
 import { rosterCount } from './market/index.ts';
 import { toDisplay } from './ratings.ts';
@@ -38,7 +39,7 @@ export function signYouth(world: World, playerId: string): { world: World; error
   const p = world.players.find((x) => x.id === playerId);
   if (!p || !p.youthClub || p.contract) return { world, error: 'Kein offenes Nachwuchstalent.' };
   const clubId = p.youthClub;
-  const rules = world.countries[0].rules;
+  const rules = rulesOf(world, clubId);
   if (rosterCount(world, clubId, world.season + 1) >= rules.maxRoster) return { world, error: `Kader für die nächste Saison ist voll (${rules.maxRoster} Spieler).` };
   const contract = makeContract({ clubId, salary: YOUTH.SALARY, untilSeason: world.season + YOUTH.YEARS, role: 'prospect', fromSeason: world.season + 1 });
   return { world: { ...world, players: world.players.map((x) => (x.id === playerId ? { ...x, contract, youthClub: null } : x)) } };

@@ -2,8 +2,10 @@ import type { World, Player, News, Position } from '@ehm/schema';
 import { makeContract, EMPTY_MARKET } from '@ehm/schema';
 import {
   Rng, overall, toDisplay, ageOn, beginSeason, seedChemistry, refreshLineup, standardTerms, contractCost, TARGET,
-  regionOf, archiveSeason, extendStaffContracts, fanBaseChange,
+  regionOf, archiveSeason, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium,
 } from '@ehm/core';
+import type { Club, League } from '@ehm/schema';
+import { NEWCOMER_CITIES, NEWCOMER_COLORS, NEWCOMER_NICKS } from './leagueSystem.ts';
 import { WorldGenerator, ensureStaff } from './generator.ts';
 import { IMPORT_ORIGINS } from './names.ts';
 import { posGroup } from '@ehm/core';
@@ -23,7 +25,6 @@ export function seasonTransition(input: World): World {
   const world = archiveSeason(input);
   const old = world.season;
   const next = old + 1;
-  const comp = world.competition!;
   const rng = new Rng(`${world.seed}:wechsel:${old}`);
   const gen = new WorldGenerator({ seed: world.seed + old * 7919, season: next, idPrefix: `s${next}-` });
   const human = humanClubIds(world);
@@ -33,7 +34,19 @@ export function seasonTransition(input: World): World {
   const say = (text: string, mine: boolean) => news.push({ date, text, kind: 'info', mine });
 
   // Playoff-Versprechen bewerten
-  const place = (id: string) => (comp.finalStandings?.indexOf(id) ?? 99) + 1;
+  const place = (id: string) => finalPlaceOf(world, id) ?? 99;
+
+  // Auf- und Abstieg: neue Liga je Verein (Sollgröße der Staffeln über Regionalliga-Aufsteiger bzw. zusätzliche Absteiger)
+  const lg = leagueAssignment(world);
+  const levelOf = (leagueId: string) => world.leagues.find((l) => l.id === leagueId)?.level ?? 9;
+  const oldLevel = new Map(world.clubs.map((c) => [c.id, levelOf(c.leagueId)]));
+  const newLevel = (clubId: string) => levelOf(lg.league.get(clubId) ?? '');
+  for (const m of lg.moves) {
+    const name = clubName.get(m.clubId) ?? m.clubId;
+    const to = world.leagues.find((l) => l.id === m.to)?.name ?? m.to;
+    say(m.kind === 'up' ? `Aufstieg: ${name} spielt künftig in der ${to}.` : `Abstieg: ${name} muss in die ${to}.`, human.has(m.clubId));
+  }
+  const toRegional = new Set(lg.moves.filter((m) => !world.leagues.find((l) => l.id === m.to)?.playable).map((m) => m.clubId));
 
   let players: Player[] = [];
   for (const p0 of world.players) {
@@ -46,10 +59,23 @@ export function seasonTransition(input: World): World {
       contract = { ...contract, promises: contract.promises.map((x) => (x.type === 'playoffs' ? { ...x, status: 'broken' as const } : x)) };
       if (mine) say(`Versprechen gebrochen: Playoffs verpasst – ${p.firstName} ${p.lastName} ist enttäuscht.`, true);
     }
-    // Abstiegsklausel
-    if (contract && comp.relegated === contract.clubId && contract.clauses.relegation && contract.untilSeason > old) {
+    // Abstieg in die Regionalliga: der Spielbetrieb endet, alle Verträge enden
+    if (contract && toRegional.has(contract.clubId)) contract = null;
+    if (nextContract && toRegional.has(nextContract.clubId)) nextContract = null;
+    // Abstiegsklausel: Spieler darf bei Abstieg gehen
+    const down = (cid: string) => newLevel(cid) > (oldLevel.get(cid) ?? 0);
+    const up = (cid: string) => newLevel(cid) < (oldLevel.get(cid) ?? 9);
+    if (contract && down(contract.clubId) && contract.clauses.relegation && contract.untilSeason > old) {
       if (mine) say(`${p.firstName} ${p.lastName} nutzt die Abstiegsklausel und ist vereinslos.`, true);
       contract = null;
+    }
+    // Gehalt bei Auf- bzw. Abstieg (Vertragsklausel)
+    if (contract && contract.untilSeason > old) {
+      const k = up(contract.clubId) ? 1 + contract.clauses.promotionRaise : down(contract.clubId) ? 1 - contract.clauses.relegationCut : 1;
+      if (k !== 1) {
+        contract = { ...contract, salary: Math.round((contract.salary * k) / 500) * 500 };
+        if (mine) say(`Gehalt von ${p.firstName} ${p.lastName} ${k > 1 ? 'steigt' : 'sinkt'} laut Vertrag um ${Math.round(Math.abs(k - 1) * 100)} %.`, true);
+      }
     }
     // Ausstiegsklausel: Angebot aus einer stärkeren Liga
     if (contract && !nextContract && contract.clauses.exit && contract.untilSeason > old && toDisplay(overall(p)) >= 13 && rng.chance(0.35)) {
@@ -65,6 +91,12 @@ export function seasonTransition(input: World): World {
       contract = nextContract;
       nextContract = null;
     }
+    // Ligavertrag: gilt nur in der vereinbarten Ligastufe
+    if (contract && contract.clauses.league !== null && contract.clauses.league !== newLevel(contract.clubId)) {
+      const lvName = world.leagues.find((l) => l.level === contract!.clauses.league)?.name ?? `Liga ${contract.clauses.league}`;
+      say(`Vertrag von ${p.firstName} ${p.lastName} ist ungültig – er galt nur für die ${lvName}. Der Spieler ist vereinslos.`, human.has(contract.clubId));
+      contract = null;
+    }
     // Karriereende: ältere Vereinslose, mit zunehmendem Alter auch Spieler mit Vertrag
     const age = ageOn(p.birthDate, `${next}-08-01`);
     const retireChance = contract
@@ -78,22 +110,32 @@ export function seasonTransition(input: World): World {
     players.push({ ...p, contract, nextContract });
   }
 
-  // Neue Vereinslose (Rückkehrer, Ausland, Nachwuchs anderer Ligen)
+  // Neue Vereinslose (Rückkehrer, Ausland, Nachwuchs anderer Ligen) – Menge und Niveau nach Anzahl der Ligen
   const positions: Position[] = ['C', 'LW', 'RW', 'LD', 'RD', 'G'];
   const fresh: Player[] = [];
-  for (let i = 0; i < 36; i++) {
+  const multi = world.leagues.filter((l) => l.playable).length > 1;
+  // Menge passt sich an: wenige Vereinslose → mehr Rückkehrer/Ausländer (Spielerpool bleibt stabil)
+  // Bedarf: freie Kaderplätze (Ziel 25 je spielendem Verein) plus ein Polster für den Markt
+  const signed = new Map<string, number>();
+  for (const p of players) { const c = p.nextContract?.clubId ?? p.contract?.clubId; if (c) signed.set(c, (signed.get(c) ?? 0) + 1); }
+  const openSlots = world.clubs.filter((c) => c.matchplan).reduce((s, c) => s + Math.max(0, 25 - (signed.get(c.id) ?? 0)), 0);
+  const freeNow = players.filter((p) => !p.contract && !p.nextContract).length;
+  const freshCount = multi ? Math.max(60, Math.min(400, openSlots + 160 - freeNow)) : 36;
+  for (let i = 0; i < freshCount; i++) {
     const pos = rng.weighted(positions, [3, 3, 3, 3, 3, 1.2]);
     const imp = rng.chance(0.45);
     const nat = imp ? rng.weighted(IMPORT_ORIGINS.map((o) => o[0]), IMPORT_ORIGINS.map((o) => o[1])) : 'DE';
-    fresh.push(gen.generatePlayer({ position: pos, quality: rng.normal(imp ? 98 : 88, 8), age: rng.int(19, 32), nationality: nat, clubId: null }));
+    const lvl = multi ? rng.weighted([10, 0, -12], [0.25, 0.4, 0.35]) : 0;
+    fresh.push(gen.generatePlayer({ position: pos, quality: rng.normal(imp ? 98 : 88, 8) + lvl, age: rng.int(19, 32), nationality: nat, clubId: null }));
   }
   players = [...players, ...fresh];
   // Markt nicht überlaufen lassen: schwächste Vereinslose wechseln in tiefere Ligen
   // Wert für den Markt: junge Spieler zählen mit ihrem Potenzial
   const marketValue = (p: Player) => overall(p) + (ageOn(p.birthDate, `${next}-08-01`) <= 21 ? Math.max(0, p.hidden.potential - overall(p)) * 0.6 : 0);
   const free = players.filter((p) => !p.contract && !p.nextContract).sort((a, b) => marketValue(b) - marketValue(a));
-  if (free.length > 90) {
-    const drop = new Set(free.slice(90).map((p) => p.id));
+  const cap = multi ? Math.max(220, openSlots + 160) : 90;
+  if (free.length > cap) {
+    const drop = new Set(free.slice(cap).map((p) => p.id));
     players = players.filter((p) => !drop.has(p.id));
   }
 
@@ -105,9 +147,36 @@ export function seasonTransition(input: World): World {
   }
   let w: World = { ...world, season: next, date: `${next}-08-01`, players, market: { ...structuredClone(EMPTY_MARKET), news: [...news, ...world.market.news].slice(0, 120), credibility: world.market.credibility } };
 
-  // Kader auffüllen
-  const rules = w.countries[0].rules;
+  // Ligen setzen, Regionalliga-Absteiger ohne Personal, neue Vereine aus der Regionalliga
+  w = {
+    ...w,
+    clubs: w.clubs.map((c) => (lg.league.get(c.id) !== c.leagueId ? { ...c, leagueId: lg.league.get(c.id) ?? c.leagueId, rivals: [], matchplan: toRegional.has(c.id) ? null : c.matchplan, controller: toRegional.has(c.id) ? { type: 'ai' as const } : c.controller, sponsors: toRegional.has(c.id) ? { ...c.sponsors, deals: [], offers: [] } : c.sponsors } : c)),
+    staff: w.staff.map((s) => (s.contract && toRegional.has(s.contract.clubId) ? { ...s, contract: null } : s)),
+  };
+  for (const n of lg.newcomers) {
+    const made = newcomerClub(w, gen, rng, n.league, n.region);
+    w = made.world;
+    say(`Neu dabei: ${made.club.name} steigt aus der Regionalliga in die ${n.league.name} auf.`, false);
+  }
+  if (lg.newcomers.length || lg.moves.length) w = ensureStadium(w);
+  // Ausländer über dem Limit der neuen Liga: KI gibt die schwächsten frei (der Manager wählt vorher in der Kaderplanung)
   for (const club of w.clubs) {
+    const lim = rulesOfLeague(w, club.leagueId).importSlotsRoster;
+    // Vom Manager gewählte Abgänge zuerst (ans Ende sortiert), dann die schwächsten
+    const chosen = new Set(human.has(club.id) ? world.offseason?.importRelease ?? [] : []);
+    const imps = w.players.filter((p) => p.contract?.clubId === club.id && isImport(p))
+      .sort((a, b) => Number(chosen.has(a.id)) - Number(chosen.has(b.id)) || overall(b) - overall(a));
+    if (imps.length <= lim) continue;
+    const out = new Set(imps.slice(lim).map((p) => p.id));
+    if (human.has(club.id)) for (const p of imps.slice(lim)) w.market.news.unshift({ date, text: `${p.firstName} ${p.lastName} verliert seine Ausländerlizenz (neue Liga: ${lim} Lizenzen) und ist vereinslos.`, kind: 'info', mine: true });
+    w = { ...w, players: w.players.map((p) => (out.has(p.id) ? { ...p, contract: null } : p)) };
+  }
+
+  // Kader auffüllen (nur Vereine mit Spielbetrieb)
+  const playableLeague = new Set(w.leagues.filter((l) => l.playable).map((l) => l.id));
+  for (const club of w.clubs) {
+    if (!playableLeague.has(club.leagueId)) continue;
+    const rules = rulesOfLeague(w, club.leagueId);
     const roster = () => w.players.filter((p) => p.contract?.clubId === club.id);
     const isHuman = human.has(club.id);
     const target = isHuman ? { F: 12, D: 6, G: 2 } : TARGET;
@@ -161,12 +230,64 @@ export function seasonTransition(input: World): World {
   // Sommerpause: Moral pendelt sich ein, neue Reihen bekommen Vorbereitungs-Chemie
   w = { ...w, players: w.players.map((p) => ({ ...p, condition: { ...p.condition, morale: Math.round((p.condition.morale + 60) / 2) } })) };
   const seedRng = new Rng(w.seed + next * 7);
-  w = seedChemistry(w, () => seedRng.next());
+  w = seedChemistry(pruneChemistry(w), () => seedRng.next());
   // Staff: Verträge laufen weiter, Staff-Markt wird aufgefüllt
   w = ensureStaff(extendStaffContracts(w, next));
   // Stimmung im Umfeld pendelt über den Sommer Richtung Mitte; Event-Boni verfallen
   w = { ...w, clubs: w.clubs.map((c) => ({ ...c, fanBase: Math.round(Math.max(1, Math.min(100, c.fanBase + (fanBase.get(c.id)?.delta ?? 0))) * 10) / 10, mood: { fans: Math.round(50 + (c.mood.fans - 50) * 0.6), sponsors: Math.round(50 + (c.mood.sponsors - 50) * 0.6) }, events: { ...c.events, attendance: null, gameOfSeason: null, pending: null, plan: [] } })) };
   return { ...beginSeason(w, w.seed + next), offseason: null };
+}
+
+/**
+ * Neue Liga je Verein nach der Saison: Auf- und Abstieg (leagueMoves), danach Sollgröße je Staffel
+ * (Entscheidung Matthias: Sollgröße halten). Zu wenige Vereine → Aufsteiger aus der Regionalliga (neue Fantasievereine),
+ * zu viele → die Schlechtesten der Vorsaison steigen zusätzlich ab.
+ */
+export function leagueAssignment(world: World): { league: Map<string, string>; moves: { clubId: string; to: string; kind: 'up' | 'down' }[]; newcomers: { league: League; region: Club['region'] }[] } {
+  const league = new Map(world.clubs.map((c) => [c.id, c.leagueId]));
+  const moves: { clubId: string; to: string; kind: 'up' | 'down' }[] = [];
+  for (const m of leagueMoves(world)) { league.set(m.clubId, m.to); moves.push({ clubId: m.clubId, to: m.to, kind: m.kind }); }
+  const newcomers: { league: League; region: Club['region'] }[] = [];
+  const playable = [...world.leagues].filter((l) => l.playable).sort((a, b) => a.level - b.level);
+  for (const l of playable) {
+    const members = world.clubs.filter((c) => league.get(c.id) === l.id);
+    const target = l.format.teams;
+    if (!target) continue;
+    if (members.length > target) {
+      // zusätzliche Absteiger: schlechteste Platzierung der Vorsaison (Neulinge der Liga zuletzt)
+      const rank = (c: Club) => (c.leagueId === l.id ? (finalPlaceOf(world, c.id) ?? 50) : 0);
+      const extra = [...members].sort((a, b) => rank(b) - rank(a)).slice(0, members.length - target);
+      for (const c of extra) {
+        const to = leagueFor(world, l.level + 1, c.region);
+        if (!to) continue;
+        league.set(c.id, to.id);
+        moves.push({ clubId: c.id, to: to.id, kind: 'down' });
+      }
+    } else if (members.length < target) {
+      for (let i = members.length; i < target; i++) newcomers.push({ league: l, region: l.region ?? 'south' });
+    }
+  }
+  return { league, moves, newcomers };
+}
+
+/** Neuer Fantasieverein als Aufsteiger aus der Regionalliga */
+function newcomerClub(world: World, gen: WorldGenerator, rng: Rng, league: League, region: Club['region']): { world: World; club: Club } {
+  const used = new Set(world.clubs.map((c) => c.city));
+  const shorts = new Set(world.clubs.map((c) => c.shortName));
+  const cities = NEWCOMER_CITIES[region].filter((c) => !used.has(c));
+  const city = cities.length ? rng.pick(cities) : `${rng.pick(NEWCOMER_CITIES[region])} ${world.season}`;
+  let short = city.replace(/[^A-Za-zÄÖÜäöü]/g, '').slice(0, 3).toUpperCase().replace('Ä', 'A').replace('Ö', 'O').replace('Ü', 'U');
+  for (let k = 0; shorts.has(short) && k < 50; k++) short = `${short.slice(0, 2)}${String.fromCharCode(65 + k % 26)}`;
+  const colors = rng.pick(NEWCOMER_COLORS);
+  const players: Player[] = [], staff: World['staff'] = [], managers: World['managers'] = [];
+  const club = gen.makeClub({ prefix: rng.pick(['EV', 'EHC', 'ESC', '']), city, nickname: rng.pick(NEWCOMER_NICKS), shortName: short, profile: 'promoted', base: 90 + rng.int(-3, 3), capacity: 1500 + rng.int(0, 8) * 100, colors }, league, region, players, staff, managers);
+  const id = world.clubs.some((c) => c.id === club.id) ? `${club.id}-${world.season}` : club.id;
+  const fixed = { ...club, id };
+  const fix = <T extends { contract: { clubId: string } | null }>(x: T): T => (x.contract?.clubId === club.id ? { ...x, contract: { ...x.contract, clubId: id } } : x);
+  return {
+    world: { ...world, clubs: [...world.clubs, fixed], players: [...world.players, ...players.map(fix)], staff: [...world.staff, ...staff.map(fix)], managers: [...world.managers, ...managers.map((m) => ({ ...m, clubId: id }))] },
+    club: fixed,
+  };
 }
 
 function forceLineup(world: World, clubId: string): World {

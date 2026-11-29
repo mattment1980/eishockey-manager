@@ -233,3 +233,15 @@ export function seedChemistry(world: World, rnd: () => number): World {
   }
   return { ...world, chemistry: chem };
 }
+
+/** Saisonwechsel: Chemie nur für Paare behalten, die noch gemeinsam in einem Verein spielen (hält die Tabelle klein) */
+export function pruneChemistry(world: World): World {
+  const club = new Map(world.players.map((p) => [p.id, p.contract?.clubId ?? null]));
+  const chem: Record<string, number> = {};
+  for (const [k, v] of Object.entries(world.chemistry)) {
+    const [a, b] = k.split('|');
+    const ca = club.get(a);
+    if (ca && ca === club.get(b)) chem[k] = v;
+  }
+  return { ...world, chemistry: chem };
+}

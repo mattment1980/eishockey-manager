@@ -1,4 +1,5 @@
-import type { World, Player, StatLine, Fixture } from '@ehm/schema';
+import type { World, Player, StatLine, Fixture, Competition } from '@ehm/schema';
+import { compOf, finalPlaceOf, humanComp } from './leagues.ts';
 import { hash01 } from './calendar.ts';
 import { ageOn, overall } from './ratings.ts';
 import { regularTable } from './standings.ts';
@@ -21,14 +22,13 @@ const svp = (s: StatLine) => (s.sa > 0 ? (s.sa - s.ga) / s.sa : 0);
 const fmtSv = (v: number) => `${(v * 100).toFixed(1).replace('.', ',')} %`;
 const pname = (p: Player) => `${p.firstName} ${p.lastName}`;
 
-function regularGames(world: World): number {
-  const comp = world.competition!;
+function regularGames(comp: Competition): number {
   return Math.max(1, ...comp.fixtures.filter((f) => f.stage === 'regular').map((f) => f.day));
 }
 
 /** Kandidaten: Spieler mit Statistik der Hauptrunde */
-function lines(world: World): { p: Player; s: StatLine }[] {
-  const reg = world.competition?.stats.regular ?? {};
+function lines(world: World, comp: Competition | null): { p: Player; s: StatLine }[] {
+  const reg = comp?.stats.regular ?? {};
   const byId = new Map(world.players.map((p) => [p.id, p]));
   return Object.entries(reg).map(([id, s]) => ({ p: byId.get(id)!, s })).filter((x) => x.p && x.s.gp > 0);
 }
@@ -37,11 +37,10 @@ const skaterScore = (x: { s: StatLine }) => pts(x.s) + x.s.pm * 0.3;
 const goalieScore = (x: { s: StatLine }, games: number) => (svp(x.s) - 0.895) * 1000 * (x.s.gs / games) * 3;
 
 /** Ligaehrungen der abgelaufenen Saison */
-export function seasonAwards(world: World): Award[] {
-  const comp = world.competition;
+export function seasonAwards(world: World, comp: Competition | null = humanComp(world)): Award[] {
   if (!comp?.finalStandings) return [];
-  const all = lines(world);
-  const games = regularGames(world);
+  const all = lines(world, comp);
+  const games = regularGames(comp);
   const skaters = all.filter((x) => x.p.position !== 'G');
   const goalies = all.filter((x) => x.p.position === 'G' && x.s.gs >= games * 0.4);
   const out: Award[] = [];
@@ -49,8 +48,8 @@ export function seasonAwards(world: World): Award[] {
     if (x) out.push({ key, label, playerId: x.p.id, clubId: x.s.clubId, name: pname(x.p), value });
   };
   const best = <T>(arr: T[], f: (t: T) => number) => [...arr].sort((a, b) => f(b) - f(a))[0];
-  const n = comp.finalStandings.length;
-  const place = (clubId: string) => comp.finalStandings!.indexOf(clubId) + 1;
+  const n = comp.groupStandings ? Math.max(...Object.values(comp.groupStandings).map((g) => g.length)) : comp.finalStandings.length;
+  const place = (clubId: string) => finalPlaceOf(world, clubId) ?? n;
   const teamBonus = (clubId: string) => 1 + ((n - place(clubId)) / n) * 0.3;
   const mvp = best([...skaters.map((x) => ({ x, v: skaterScore(x) * teamBonus(x.s.clubId) })), ...goalies.map((x) => ({ x, v: goalieScore(x, games) * teamBonus(x.s.clubId) }))], (o) => o.v);
   if (mvp) add('mvp', 'Wertvollster Spieler (MVP)', mvp.x, mvp.x.p.position === 'G' ? `${fmtSv(svp(mvp.x.s))} Fangquote` : `${pts(mvp.x.s)} Punkte in ${mvp.x.s.gp} Spielen`);
@@ -77,9 +76,10 @@ export function seasonAwards(world: World): Award[] {
 }
 
 /** All-Star-Team: beste Spieler je Position */
-export function allStarTeam(world: World): Award[] {
-  const all = lines(world);
-  const games = regularGames(world);
+export function allStarTeam(world: World, comp: Competition | null = humanComp(world)): Award[] {
+  if (!comp) return [];
+  const all = lines(world, comp);
+  const games = regularGames(comp);
   const out: Award[] = [];
   const POS: [string, string][] = [['LW', 'Linker Flügel'], ['C', 'Center'], ['RW', 'Rechter Flügel'], ['LD', 'Verteidiger links'], ['RD', 'Verteidiger rechts'], ['G', 'Torhüter']];
   for (const [pos, label] of POS) {
@@ -93,7 +93,8 @@ export function allStarTeam(world: World): Award[] {
 /** Beliebtheit bei den Fans (Fanwahl, Trikotversteigerung) */
 export function popularity(world: World, p: Player): number {
   const club = world.clubs.find((c) => c.id === p.contract?.clubId);
-  const r = world.competition?.stats.regular[p.id], q = world.competition?.stats.post[p.id];
+  const comp = p.contract ? compOf(world, p.contract.clubId) : null;
+  const r = comp?.stats.regular[p.id], q = comp?.stats.post[p.id];
   const points = (r ? pts(r) : 0) + (q ? pts(q) : 0);
   const g = p.position === 'G' && r && r.sa > 0 ? (svp(r) - 0.88) * 600 : 0;
   return points + g + (r?.pm ?? 0) * 0.3 + (p.youthClub && p.youthClub === club?.id ? 10 : 0) + (club?.matchplan?.captain === p.id ? 8 : 0) + (p.contract?.role === 'star' ? 6 : 0);
@@ -113,7 +114,7 @@ export interface ClubHonors { discovery: { playerId: string; gain: number } | nu
 export function clubHonors(world: World, clubId: string): ClubHonors {
   const own = world.players.filter((p) => p.contract?.clubId === clubId);
   const disc = own.map((p) => ({ p, gain: ovrChange(p) ?? 0 })).sort((a, b) => b.gain - a.gain)[0];
-  const comp = world.competition!;
+  const comp = compOf(world, clubId)!;
   const club = world.clubs.find((c) => c.id === clubId)!;
   const mine = comp.fixtures.filter((f) => f.result && (f.home === clubId || f.away === clubId));
   const margin = (f: Fixture) => { const r = f.result!; return f.home === clubId ? r.score[0] - r.score[1] : r.score[1] - r.score[0]; };
@@ -128,13 +129,15 @@ export function clubHonors(world: World, clubId: string): ClubHonors {
 
 /** Tabellenplatz nach jedem Hauptrunden-Spieltag */
 export function placeHistory(world: World, clubId: string): number[] {
-  const comp = world.competition!;
-  const ids = world.clubs.filter((c) => c.leagueId === comp.leagueId).map((c) => c.id);
+  const comp = compOf(world, clubId);
+  if (!comp) return [];
+  const league = world.clubs.find((c) => c.id === clubId)!.leagueId;
+  const ids = world.clubs.filter((c) => c.leagueId === league).map((c) => c.id);
   const pts = new Map(ids.map((id) => [id, 0])), gd = new Map(ids.map((id) => [id, 0]));
   const days = Math.max(0, ...comp.fixtures.filter((f) => f.stage === 'regular').map((f) => f.day));
   const out: number[] = [];
   for (let d = 1; d <= days; d++) {
-    for (const f of comp.fixtures.filter((x) => x.day === d && x.stage === 'regular' && x.result)) {
+    for (const f of comp.fixtures.filter((x) => x.day === d && x.stage === 'regular' && x.result && pts.has(x.home))) {
       const [h, a] = f.result!.score;
       const ot = f.result!.decidedIn !== 'REG';
       pts.set(f.home, pts.get(f.home)! + (h > a ? (ot ? 2 : 3) : ot ? 1 : 0));
@@ -151,7 +154,7 @@ export interface YearbookFact { label: string; value: string }
 
 /** Jahrbuch: Zahlen und Momente der Saison für den eigenen Verein */
 export function yearbook(world: World, clubId: string): { places: number[]; facts: YearbookFact[] } {
-  const comp = world.competition!;
+  const comp = compOf(world, clubId)!;
   const club = world.clubs.find((c) => c.id === clubId)!;
   const mine = comp.fixtures.filter((f) => f.result && (f.home === clubId || f.away === clubId)).sort((a, b) => a.day - b.day);
   const my = (f: Fixture) => (f.home === clubId ? f.result!.score[0] : f.result!.score[1]);

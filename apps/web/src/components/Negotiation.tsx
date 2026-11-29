@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import type { Player, Terms, Perks, PromiseType, Contract } from '@ehm/schema';
 import {
   expectedSalary, expectedRole, offerUtility, perkCost, availability, marketInfo, formatDate, ageOn,
-  PERK_COST, PERK_LABEL, ROLE_LABEL, PROMISE_LABEL, type OfferResponse,
+  PERK_COST, PERK_LABEL, ROLE_LABEL, PROMISE_LABEL, type OfferResponse, leagueOutlook, leaguesOfLevel, levelOfClub,
 } from '@ehm/core';
 import { useStore } from '../store.tsx';
 import { Sheet } from './Sheet.tsx';
@@ -21,10 +21,14 @@ function defaultTerms(world: ReturnType<typeof useStore>['world'], p: Player): T
     role: expectedRole(world, p),
     perks: imp ? { housing: 1, car: 1, flights: 1, family: 0, extras: 0 } : { housing: 0, car: 0, flights: 0, family: 0, extras: 0 },
     bonus: { perPoint: 0, playoffs: 0 },
-    clauses: { exit: false, relegation: false },
+    clauses: { exit: false, relegation: false, league: null, promotionRaise: 0, relegationCut: 0 },
     promises: [],
   };
 }
+
+const chance = (p: number) => (p >= 0.3 ? 'hoch' : p >= 0.12 ? 'mittel' : p > 0 ? 'gering' : 'keine');
+/** Name einer Stufe (Staffeln: gemeinsamer Teil, z. B. „Oberliga“) */
+const leagueName = (ls: { shortName?: string; name: string }[]) => (ls.length > 1 ? ls[0].name.replace(/\s+(Nord|Süd)$/, '') : ls[0]?.shortName || ls[0]?.name || '');
 
 function verdict(u: number): { text: string; tone: string } {
   if (u < -0.35) return { text: 'deutlich unter seinen Vorstellungen', tone: 'loss' };
@@ -51,6 +55,11 @@ export function Negotiation({ player, onClose }: { player: Player; onClose: () =
   const g = group(player);
   const promiseOptions: PromiseType[] = g === 'G' ? ['starter', 'playoffs'] : g === 'D' ? ['top4D', 'pp1', 'playoffs'] : ['top6F', 'pp1', 'playoffs'];
   const own = player.contract?.clubId === club.id;
+  const outlook = leagueOutlook(world, club.id);
+  const myLevel = levelOfClub(world, club.id);
+  // Ligavertrag: eigene Liga oder eine Stufe höher (nur bei Aufstieg gültig)
+  const leagueChoices = [myLevel - 1, myLevel].filter((lv) => world.leagues.some((l) => l.level === lv && l.playable))
+    .map((lv) => ({ level: lv, name: leagueName(leaguesOfLevel(world, lv)) }));
 
   return (
     <Sheet onClose={onClose} label="Vertragsangebot">
@@ -111,7 +120,27 @@ export function Negotiation({ player, onClose }: { player: Player; onClose: () =
 
             <h4>Klauseln</h4>
             <label className="check"><input type="checkbox" checked={t.clauses.exit} onChange={(e) => set('clauses', { ...t.clauses, exit: e.target.checked })} /> Ausstiegsklausel (darf für eine stärkere Liga gehen)</label>
-            <label className="check"><input type="checkbox" checked={t.clauses.relegation} onChange={(e) => set('clauses', { ...t.clauses, relegation: e.target.checked })} /> Abstiegsklausel (Vertrag endet bei Abstieg)</label>
+            <label className="check"><input type="checkbox" checked={t.clauses.relegation} onChange={(e) => set('clauses', { ...t.clauses, relegation: e.target.checked })} /> Abstiegsklausel (darf bei Abstieg gehen – das schätzen Spieler)</label>
+            <div className="nego-row">
+              <span data-tip="Bei Aufstieg steigt das Gehalt automatisch um diesen Anteil.">Gehalt bei Aufstieg</span>
+              <div className="segmented small-seg">
+                {[0, 0.1, 0.2, 0.3].map((v) => <button key={v} className={t.clauses.promotionRaise === v ? 'on' : ''} onClick={() => set('clauses', { ...t.clauses, promotionRaise: v })}>{v ? `+${v * 100} %` : 'gleich'}</button>)}
+              </div>
+            </div>
+            <div className="nego-row">
+              <span data-tip="Bei Abstieg sinkt das Gehalt automatisch um diesen Anteil. Spieler mögen das nicht.">Gehalt bei Abstieg</span>
+              <div className="segmented small-seg">
+                {[0, 0.1, 0.2, 0.3].map((v) => <button key={v} className={t.clauses.relegationCut === v ? 'on' : ''} onClick={() => set('clauses', { ...t.clauses, relegationCut: v })}>{v ? `−${v * 100} %` : 'gleich'}</button>)}
+              </div>
+            </div>
+            <div className="nego-row">
+              <span data-tip="Ligavertrag: gilt nur, wenn ihr in der gewählten Liga spielt – sonst ist der Spieler zum Saisonwechsel vereinslos.">Gültig</span>
+              <div className="segmented small-seg">
+                <button className={t.clauses.league === null ? 'on' : ''} onClick={() => set('clauses', { ...t.clauses, league: null })}>in jeder Liga</button>
+                {leagueChoices.map((lv) => <button key={lv.level} className={t.clauses.league === lv.level ? 'on' : ''} onClick={() => set('clauses', { ...t.clauses, league: lv.level })}>nur {lv.name}</button>)}
+              </div>
+            </div>
+            <p className="muted small">Lage: Aufstiegschance {chance(outlook.up)}, Abstiegsgefahr {chance(outlook.down)}.</p>
 
             <h4>Versprechen</h4>
             {promiseOptions.map((pt) => (

@@ -1,8 +1,5 @@
 import { useMemo } from 'react';
-import {
-  liquidityForecast, payrollOf, CATEGORY_LABEL, INCOME, EXPENSE, GOAL_LABEL, formatMonth, formatDate,
-  type LedgerCategory,
-} from '@ehm/core';
+import { liquidityForecast, payrollOf, CATEGORY_LABEL, INCOME, EXPENSE, GOAL_LABEL, formatMonth, formatDate, type LedgerCategory, compOf } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { euro } from '../../labels.ts';
 
@@ -23,7 +20,7 @@ export function Finances() {
   const att = f.attendance;
   const avg = att.length ? att.reduce((a, b) => a + b, 0) / att.length : 0;
   const end = forecast[forecast.length - 1];
-  const comp = world.competition!;
+  const comp = compOf(world, club.id)!;
 
   return (
     <div className="stack">

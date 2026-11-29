@@ -1,5 +1,5 @@
 import type { Matchplan, Training } from '@ehm/schema';
-import { withdrawOffer, startWeek, hireStaff, releaseStaff, resolvePending } from '@ehm/core';
+import { withdrawOffer, startWeek, hireStaff, releaseStaff, resolvePending, toggleScoutLeague } from '@ehm/core';
 import type { Act } from './types.ts';
 
 /** Eingaben rund um Mannschaft und Woche: Aufstellung, Training, Lazarett, Staff, Scouting, Termine, Markt */
@@ -13,6 +13,8 @@ export interface TeamActions {
   hireStaff: (staffId: string, seasons: number) => void;
   releaseStaff: (staffId: string) => void;
   toggleWatch: (playerId: string) => void;
+  /** Liga von den Scouts beobachten lassen (umschalten) */
+  toggleScoutLeague: (leagueId: string) => void;
   withdraw: (playerId: string) => void;
   setScoutRegion: (scoutId: string, region: string) => void;
   /** Events: Termine der nächsten Woche festlegen, Zufallsereignis entscheiden */
@@ -38,6 +40,7 @@ export const teamActions = (act: Act): TeamActions => ({
       const watch = st.watch.includes(playerId) ? st.watch.filter((x) => x !== playerId) : [...st.watch, playerId];
       return { ...w, scouting: { ...w.scouting, [clubId]: { ...st, watch } } };
     }),
+  toggleScoutLeague: (leagueId) => act((w, clubId) => (clubId ? toggleScoutLeague(w, clubId, leagueId) : w)),
   setScoutRegion: (scoutId, region) =>
     act((w) => ({ ...w, staff: w.staff.map((x) => (x.id === scoutId ? { ...x, region } : x)) })),
   setTermine: (plan) => act((w, clubId) => ({ ...w, clubs: w.clubs.map((c) => (c.id === clubId ? { ...c, events: { ...c.events, plan } } : c)) })),

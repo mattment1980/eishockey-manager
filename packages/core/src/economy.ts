@@ -1,3 +1,4 @@
+import { compOf, fixturesOfClub, leagueOfClub } from './leagues.ts';
 import type { World, Club, Fixture } from '@ehm/schema';
 import { monthKey, monthsBetween, nextMonth } from './calendar.ts';
 import { teamStrength } from './lineup.ts';
@@ -52,16 +53,23 @@ export function baseFill(club: Club): number {
   return 0.5 + 0.4 * (club.fanBase / 100);
 }
 function homeGames(world: World, clubId: string): number {
-  return world.competition!.fixtures.filter((f) => f.stage === 'regular' && f.home === clubId).length;
+  return fixturesOfClub(world, clubId).filter((f) => f.stage === 'regular' && f.home === clubId).length;
 }
 
 /** Saisonplanung: Ziel, Sponsoren, Medien, Gehaltsetat (Zuschauer und Catering nach den Preisen im Stadion). */
 export function beginSeasonFinances(world: World): World {
   const byId = new Map(world.players.map((p) => [p.id, p]));
-  const ranked = [...world.clubs].sort((a, b) => teamStrength(b.matchplan!, byId) - teamStrength(a.matchplan!, byId)).map((c) => c.id);
+  // Saisonziel nach Kaderstärke innerhalb der eigenen Liga (Staffel)
+  const playing = (c: Club) => !!compOf(world, c.id) && !!c.matchplan;
+  const ranked = new Map<string, string[]>();
+  for (const c of world.clubs.filter(playing)) ranked.set(c.leagueId, [...(ranked.get(c.leagueId) ?? []), c.id]);
+  const strength = new Map(world.clubs.filter(playing).map((c) => [c.id, teamStrength(c.matchplan!, byId)]));
+  for (const [k, ids] of ranked) ranked.set(k, ids.sort((a, b) => strength.get(b)! - strength.get(a)!));
   const clubs = world.clubs.map((c0) => {
+    if (!playing(c0)) return c0;
     const c = beginSeasonStadium(c0);
-    const rank = ranked.indexOf(c.id) + 1;
+    const lf = leagueOfClub(world, c.id).budgetFactor;
+    const rank = ranked.get(c.leagueId)!.indexOf(c.id) + 1;
     const goal = rank <= 2 ? 'title' : rank <= 4 ? 'semifinal' : rank <= 6 ? 'quarterfinal' : rank <= 10 ? 'prePlayoffs' : 'survival';
     const pay = payrollOf(world, c.id);
     const games = homeGames(world, c.id);
@@ -69,14 +77,15 @@ export function beginSeasonFinances(world: World): World {
     const expMatchday = games * (exp.tickets + exp.catering) + expectedShopSeason(c);
     const fixedCosts = pay.players + pay.perks + pay.staff + games * c.arena.capacity * E.ARENA_PER_SEAT + games * E.TRAVEL_PER_GAME;
     const admin = Math.max(c.finances.budget * 0.08, c.finances.budget - fixedCosts);
-    const sponsors = Math.max(c.finances.budget * 0.15, fixedCosts + admin - expMatchday - E.MEDIA_PER_CLUB - E.EXPECTED_PLAYOFF_SHARE);
+    const media = Math.round(E.MEDIA_PER_CLUB * lf);
+    const sponsors = Math.max(c.finances.budget * 0.15, fixedCosts + admin - expMatchday - media - E.EXPECTED_PLAYOFF_SHARE * lf);
     return {
       ...c,
       seasonGoal: goal as Club['seasonGoal'],
       finances: {
         ...c.finances,
         sponsorIncome: Math.round(sponsors / 1000) * 1000,
-        mediaIncome: E.MEDIA_PER_CLUB,
+        mediaIncome: media,
         salaryBudget: Math.round(Math.max(c.finances.budget * 0.6, pay.players + pay.perks + pay.staff) / 10_000) * 10_000,
         ledger: [],
         attendance: [],
@@ -133,6 +142,8 @@ export function bookFixture(world: World, fixture: Fixture, fc: GameForecast | n
 /** Monatsabschluss: laufende Einnahmen und Ausgaben, Vorstandsvertrauen. */
 export function closeMonth(world: World, month: string, place: (clubId: string) => number | null): World {
   const clubs = world.clubs.map((c) => {
+    // Vereine ohne Spielbetrieb (Regionalliga) führen kein Monatsbuch
+    if (!c.matchplan) return c;
     const pay = payrollOf(world, c.id);
     let x = book(c, month, 'salaries', -pay.players / 12);
     if (pay.perks) x = book(x, month, 'perks', -pay.perks / 12);
@@ -170,9 +181,10 @@ export function closeMonthsBetween(world: World, fromIso: string, toIso: string,
 
 /** Nach dem letzten Spiel: Prämien auszahlen. */
 export function evaluateSeason(world: World): World {
-  const comp = world.competition!;
-  const reached = (clubId: string, round: string) => comp.series.some((s) => s.roundName === round && (s.high === clubId || s.low === clubId));
+  const reached = (clubId: string, round: string) => !!compOf(world, clubId)?.series.some((s) => s.roundName === round && (s.high === clubId || s.low === clubId));
   const clubs = world.clubs.map((c) => {
+    const comp = compOf(world, c.id);
+    if (!comp) return c;
     // Das Vertrauen bewertet der Vorstand erst in der Saisonbilanz (board.ts)
     let x = c;
     // Prämien auszahlen
@@ -197,8 +209,8 @@ export interface ForecastMonth { month: string; income: number; expense: number;
 /** Liquiditätsprognose bis Juli des Folgejahres (Ist-Werte + Plan). */
 export function liquidityForecast(world: World, clubId: string): ForecastMonth[] {
   const club = world.clubs.find((c) => c.id === clubId)!;
-  const comp = world.competition!;
-  const end = `${comp.year + 1}-08`;
+  const end = `${world.season + 1}-08`;
+  const fx = fixturesOfClub(world, clubId);
   const current = monthKey(world.date);
   const out: ForecastMonth[] = [];
   // Ist
@@ -219,8 +231,8 @@ export function liquidityForecast(world: World, clubId: string): ForecastMonth[]
   const startMonth = out.length && out[out.length - 1].month >= current ? nextMonth(out[out.length - 1].month) : current;
   balance = running;
   for (const m of monthsBetween(startMonth, end)) {
-    const homes = comp.fixtures.filter((f) => !f.result && f.home === clubId && monthKey(f.date) === m).length;
-    const aways = comp.fixtures.filter((f) => !f.result && f.away === clubId && monthKey(f.date) === m).length;
+    const homes = fx.filter((f) => !f.result && f.home === clubId && monthKey(f.date) === m).length;
+    const aways = fx.filter((f) => !f.result && f.away === clubId && monthKey(f.date) === m).length;
     const inc = monthly.inc + homes * (game.tickets + game.catering);
     const exp = -monthly.exp - homes * club.arena.capacity * E.ARENA_PER_SEAT - aways * E.TRAVEL_PER_GAME;
     balance += inc + exp;

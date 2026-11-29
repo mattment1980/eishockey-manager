@@ -1,4 +1,5 @@
 import type { World, Club, Fixture, HomeGameReport, StandValues } from '@ehm/schema';
+import { fixturesOfClub } from '../leagues.ts';
 import type { EventCtx, Outcome, Effect } from '../events.ts';
 import { fmtNum } from '../format.ts';
 
@@ -116,7 +117,7 @@ export const ACTIONS: ActionDef[] = [
     pros: 'Spektakel: mehr Nachfrage und Stimmung', cons: 'teuer; nur zum Saisonauftakt, im Derby oder in den Playoffs',
     demand: { standing: 0.1, seated: 0.1, business: 0.05 }, atmosphere: 6,
     blocked: ({ world, club, fixture }) => {
-      const first = fixture.stage === 'regular' && !world.competition!.fixtures.some((f) => f.home === club.id && f.stage === 'regular' && f.day < fixture.day);
+      const first = fixture.stage === 'regular' && !fixturesOfClub(world, club.id).some((f) => f.home === club.id && f.stage === 'regular' && f.day < fixture.day);
       const derby = club.rivals.includes(fixture.away);
       return first || derby || fixture.stage === 'playoffs' ? null : 'nur zum Saisonauftakt, im Derby oder in den Playoffs';
     },

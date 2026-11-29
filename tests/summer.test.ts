@@ -1,3 +1,4 @@
+import { comp } from './helpers.ts';
 import { describe, it, expect } from 'vitest';
 import type { World } from '@ehm/schema';
 import { WorldSchema } from '@ehm/schema';
@@ -11,7 +12,7 @@ const human = (w: World, id: string): World => ({ ...w, clubs: w.clubs.map((c) =
 const toPhase = (w: World, id: string) => { while (offseasonPhase(w) !== null && OFFSEASON_PHASES[offseasonPhase(w)!].id !== id) w = advanceOffseason(w); return w; };
 
 // eine gespielte Saison, gemeinsam genutzt
-let base = generateWorld(2031);
+let base = generateWorld(2031, { singleLeague: true });
 const me = base.clubs[0].id;
 base = playDays(human(base, me), 1000);
 
@@ -82,18 +83,18 @@ describe('Sommerpause: Testspiele', () => {
     expect(testBlocked(w, t0.date)).toBeTruthy();
     for (const d of slots) w = scheduleTest(w, d, t0.opponent, true);
     expect(w.offseason!.tests.length).toBe(TEST.MAX);
-    const stats = JSON.stringify(w.competition!.stats);
+    const stats = JSON.stringify(comp(w)!.stats);
     const ledger = JSON.stringify(w.clubs.find((c) => c.id === me)!.finances.ledger);
     w = playTest(w, me, t0.id);
     expect(w.offseason!.tests.find((t) => t.id === t0.id)!.result).toBeTruthy();
-    expect(JSON.stringify(w.competition!.stats)).toBe(stats);
+    expect(JSON.stringify(comp(w)!.stats)).toBe(stats);
     if (t0.home) expect(JSON.stringify(w.clubs.find((c) => c.id === me)!.finances.ledger)).not.toBe(ledger);
     expect(w.market.news.some((n) => n.text.startsWith('Testspiel'))).toBe(true);
     while (offseasonPhase(w) !== null) w = advanceOffseason(w);
     // nach dem Saisonstart ist die Sommerpause vorbei; alle Spiele wurden vorher ausgetragen
     expect(w.offseason).toBeNull();
     expect(w.market.news.filter((n) => n.text.startsWith('Testspiel')).length).toBe(TEST.MAX);
-    expect(w.competition!.day).toBe(0);
+    expect(comp(w)!.day).toBe(0);
   });
 
   it('alter Spielstand (v16) mitten in der Sommerpause lädt mit verschobener Phase', () => {
@@ -152,10 +153,10 @@ describe('Sommer 2: Saisonfinale, Vorstand, Medientag, Trainingslager', async ()
   });
 
   it('Ultimatum verfehlt → Entlassung, letzte Chance setzt Vertrauen auf 25 %', () => {
-    const comp = base.competition!;
+    const cp = comp(base)!;
     // Verein mit der schlechtesten Platzierung übernimmt (Ziel Titel ist sicher verfehlt)
-    const last = (comp.finalStandings ?? []).at(-1) ?? base.clubs.find((c) => c.id !== comp.champion)!.id;
-    const w0: World = { ...base, clubs: base.clubs.map((c) => (c.id === last ? { ...c, controller: { type: 'human' as const }, seasonGoal: 'title' as const, ultimatum: { season: comp.year } } : c.id === me ? { ...c, controller: { type: 'ai' as const } } : c)) };
+    const last = (cp.finalStandings ?? []).at(-1) ?? base.clubs.find((c) => c.id !== cp.champion)!.id;
+    const w0: World = { ...base, clubs: base.clubs.map((c) => (c.id === last ? { ...c, controller: { type: 'human' as const }, seasonGoal: 'title' as const, ultimatum: { season: cp.year } } : c.id === me ? { ...c, controller: { type: 'ai' as const } } : c)) };
     const w = advanceOffseason(w0);
     expect(w.fired?.clubId).toBe(last);
     const l = core.lastChance(w);
@@ -178,7 +179,7 @@ describe('Sommer 2: Saisonfinale, Vorstand, Medientag, Trainingslager', async ()
     expect(st.holders!.standing).toBeGreaterThan(0);
     expect(st.discount).toBeCloseTo(0.3);
     expect(sum(w, 'tickets')).toBeGreaterThan(tickets);
-    const f = w.competition!.fixtures.find((x) => x.home === me && x.stage === 'regular')!;
+    const f = comp(w)!.fixtures.find((x) => x.home === me && x.stage === 'regular')!;
     const fc = core.homeGameForecast(w, f);
     expect(fc.attendance.standing).toBeGreaterThanOrEqual(Math.round(st.holders!.standing * core.ST.ST_SHOW) - 1);
   });
@@ -262,7 +263,7 @@ describe('Sommerpause: Sommer 3', () => {
     expect(combineLeaders(rows).length).toBe(5);
     w = toPhase(w, 'preseason');
     const pv = seasonPreview(w, me);
-    expect(pv.teams.length).toBe(w.clubs.filter((c) => c.leagueId === w.competition!.leagueId).length);
+    expect(pv.teams.length).toBe(w.clubs.filter((c) => c.leagueId === comp(w)!.leagueId).length);
     expect(pv.favorites.length).toBe(3);
     expect(pv.own?.team.club.id).toBe(me);
     expect(pv.teams.some((t) => t.arrivals.length > 0)).toBe(true);

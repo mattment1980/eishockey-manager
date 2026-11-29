@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { Player } from '@ehm/schema';
-import { overall, toDisplay, ageOn, offenseRating, defenseRating, perkCost, effectiveRating, talentStars, ovrChange, devFactors, youthOf, ROLE_LABEL } from '@ehm/core';
+import { overall, toDisplay, ageOn, offenseRating, defenseRating, perkCost, effectiveRating, talentStars, ovrChange, devFactors, youthOf, ROLE_LABEL, compOf, rulesOf } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { PlayerName, useUi } from '../../ui.tsx';
 import { RatingBadge, EffectiveBadge, FitnessBar } from '../../components/Badges.tsx';
@@ -75,7 +75,7 @@ function RosterList() {
     const plan = club?.matchplan;
     return new Set(plan ? [...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies] : []);
   }, [club]);
-  const comp = world.competition;
+  const comp = club ? compOf(world, club.id) : null;
   const line = (id: string) => {
     const r = comp?.stats.regular[id], q = comp?.stats.post[id];
     const z = { gp: 0, g: 0, a: 0, pim: 0, pm: 0, sog: 0, toi: 0, gs: 0, sa: 0, ga: 0, w: 0, so: 0 };
@@ -104,7 +104,7 @@ function RosterList() {
   return (
     <div className="stack">
       <div className="row-between">
-        <h2>Kader <span className="muted small">{players.length}/{world.countries[0].rules.maxRoster}</span></h2>
+        <h2>Kader <span className="muted small">{players.length}/{rulesOf(world, club?.id ?? '').maxRoster}</span></h2>
         <select className="select" value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sortierung">
           <option value="overall">nach Stärke</option>
           <option value="current">nach aktueller Stärke</option>

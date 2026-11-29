@@ -1,4 +1,5 @@
 import type { World, Position } from '@ehm/schema';
+import { rulesOf } from '@ehm/core';
 import { autoMatchplan, beginSeason, seedChemistry, seedFamiliarity, seedDevRef, Rng } from '@ehm/core';
 import { checkReferences } from './io.ts';
 import { posGroup } from '@ehm/core';
@@ -21,16 +22,15 @@ export function rebuildWorld(world: World): { world: World; errors: string[] } {
     }
   }
   if (errors.length) return { world, errors };
-  const rules = world.countries[0].rules;
   let w: World = {
     ...world,
-    competition: null,
+    competitions: [],
     chemistry: {},
     scouting: {},
     offseason: null,
     clubs: world.clubs.map((c) => {
       const roster = world.players.filter((p) => p.contract?.clubId === c.id);
-      const plan = autoMatchplan(roster, { countryCode: 'DE', importSlotsGame: rules.importSlotsGame, tactics: c.matchplan?.tactics, keep: c.matchplan ? { specialTeams: c.matchplan.specialTeams, rules: c.matchplan.rules, matchups: [] } : undefined });
+      const plan = autoMatchplan(roster, { countryCode: 'DE', importSlotsGame: rulesOf(world, c.id).importSlotsGame, tactics: c.matchplan?.tactics, keep: c.matchplan ? { specialTeams: c.matchplan.specialTeams, rules: c.matchplan.rules, matchups: [] } : undefined });
       return { ...c, matchplan: plan, familiarity: {}, controller: { type: 'ai' as const } };
     }),
     players: world.players.map((p) => ({ ...p, dev: { ref: {}, history: [] }, youthClub: null })),

@@ -1,0 +1,131 @@
+/**
+ * Ligensystem nach deutschem Vorbild (Entscheidungen Matthias 29.11.2026), mit Fantasienamen:
+ * - Stufe 1 „Hockey-Bundesliga“ (DEL-Vorbild): 14 Vereine, 52 Spiele, 1–6 Viertelfinale, 7–10 Pre-Playoffs,
+ *   Letzter steigt ab (ohne Lizenzverfahren), 11 Ausländerlizenzen / 9 je Spiel
+ * - Stufe 2 „2. Hockey-Bundesliga“ (DEL2-Vorbild): wie bisher, Playdowns 11–14, 6 Lizenzen / 4 je Spiel
+ * - Stufe 3 „Oberliga Nord/Süd“: Nord 12 Vereine (44 Spiele), Süd 14 (52), je Staffel 1–6 direkt, 7–10 Pre-Playoffs,
+ *   Achtelfinale über Kreuz (Best-of-5), danach Best-of-7; Letzter je Staffel steigt ab, 4 Lizenzen / 3 je Spiel
+ * - Stufe 4 „Regionalliga“: kein Spielbetrieb, nur Ablage für Absteiger aus der Oberliga
+ * Namen der Ligen sind im Editor änderbar.
+ */
+import type { ClubRegion, League, LeagueFormat } from '@ehm/schema';
+import type { ClubTemplate } from './del2.ts';
+
+const BASE_FORMAT: LeagueFormat = {
+  teams: 14,
+  roundRobins: 4,
+  points: { win: 3, otWin: 2, otLoss: 1, loss: 0 },
+  regularOvertime: { skaters: 3, minutes: 5, shootout: true },
+  playoffOvertime: { skaters: 5, minutes: 20, suddenDeathUntilDecided: true },
+  directPlayoffs: [1, 6],
+  prePlayoffs: [7, 10],
+  prePlayoffBestOf: 3,
+  playoffBestOf: 7,
+  playdowns: null,
+  playdownBestOf: 7,
+  lastPlaceDown: false,
+  crossFirstBestOf: 5,
+};
+
+export const LEAGUE_1: League = {
+  id: 'de-1', countryId: 'de', name: 'Hockey-Bundesliga', shortName: 'HBL', level: 1, region: null,
+  format: { ...BASE_FORMAT, lastPlaceDown: true },
+  rules: { importSlotsRoster: 11, importSlotsGame: 9 }, budgetFactor: 1.3, playable: true,
+};
+export const LEAGUE_2: League = {
+  id: 'de-2', countryId: 'de', name: '2. Hockey-Bundesliga', shortName: 'HBL2', level: 2, region: null,
+  format: { ...BASE_FORMAT, playdowns: [11, 14] },
+  rules: { importSlotsRoster: 6, importSlotsGame: 4 }, budgetFactor: 1, playable: true,
+};
+export const LEAGUE_3N: League = {
+  id: 'de-3n', countryId: 'de', name: 'Oberliga Nord', shortName: 'OL Nord', level: 3, region: 'north',
+  format: { ...BASE_FORMAT, teams: 12, lastPlaceDown: true },
+  rules: { importSlotsRoster: 4, importSlotsGame: 3 }, budgetFactor: 0.62, playable: true,
+};
+export const LEAGUE_3S: League = {
+  id: 'de-3s', countryId: 'de', name: 'Oberliga Süd', shortName: 'OL Süd', level: 3, region: 'south',
+  format: { ...BASE_FORMAT, lastPlaceDown: true },
+  rules: { importSlotsRoster: 4, importSlotsGame: 3 }, budgetFactor: 0.62, playable: true,
+};
+export const LEAGUE_4: League = {
+  id: 'de-4', countryId: 'de', name: 'Regionalliga', shortName: 'RL', level: 4, region: null,
+  format: { ...BASE_FORMAT, teams: 0 },
+  rules: { importSlotsRoster: 2, importSlotsGame: 2 }, budgetFactor: 0.2, playable: false,
+};
+export const ALL_LEAGUES: League[] = [LEAGUE_1, LEAGUE_2, LEAGUE_3N, LEAGUE_3S, LEAGUE_4];
+
+/** Kaderstärke je Stufe (interne Punkte gegenüber der 2. Liga) */
+export const LEVEL_QUALITY: Record<number, number> = { 1: 13, 2: 0, 3: -13, 4: -24 };
+/** Ausländer im Startkader je Stufe */
+export const LEVEL_IMPORTS: Record<number, number> = { 1: 9, 2: 4, 3: 3, 4: 1 };
+
+/** Regionen der bisherigen 14 Vereine der 2. Liga (für den Abstieg in die Oberliga) */
+export const REGION_L2: Record<string, ClubRegion> = {
+  OST: 'north', FAL: 'south', HOM: 'south', GRB: 'north', RAB: 'north', LIN: 'south', EIS: 'south',
+  KAL: 'north', STU: 'north', BLW: 'south', TAN: 'south', WEI: 'north', MOO: 'south', ROT: 'north',
+};
+
+type Tpl = ClubTemplate & { region: ClubRegion };
+
+/** Stufe 1: 14 Fantasievereine (große Hallen, hohe Etats) */
+export const CLUBS_L1: Tpl[] = [
+  { prefix: 'EHC', city: 'Kronstadt', nickname: 'Adler', shortName: 'KRO', profile: 'corporate', base: 112, capacity: 13200, colors: ['#0b2a5b', '#e30613'], region: 'south' },
+  { prefix: '', city: 'Nordhafen', nickname: 'Polarbären', shortName: 'NOH', profile: 'tradition', base: 110, capacity: 14100, colors: ['#123c69', '#e8eef5'], region: 'north' },
+  { prefix: 'EV', city: 'Steinburg', nickname: 'Löwen', shortName: 'STB', profile: 'patron', base: 108, capacity: 9800, colors: ['#5b1a1a', '#f2c14e'], region: 'south' },
+  { prefix: 'ERC', city: 'Ravensberg', nickname: 'Panzerknacker', shortName: 'RAV', profile: 'corporate', base: 106, capacity: 10400, colors: ['#1d1d1b', '#7fb2e5'], region: 'north' },
+  { prefix: '', city: 'Bergheim', nickname: 'Stiere', shortName: 'BHM', profile: 'tradition', base: 104, capacity: 8600, colors: ['#8c1c13', '#ffffff'], region: 'south' },
+  { prefix: 'EC', city: 'Seewald', nickname: 'Seeadler', shortName: 'SEW', profile: 'patron', base: 103, capacity: 7600, colors: ['#006a71', '#f6f6f6'], region: 'north' },
+  { prefix: 'SC', city: 'Hirschau', nickname: 'Hirsche', shortName: 'HIR', profile: 'tradition', base: 101, capacity: 6900, colors: ['#2e5e2b', '#e9c46a'], region: 'south' },
+  { prefix: '', city: 'Eisenhütte', nickname: 'Stahlwerker', shortName: 'EHT', profile: 'corporate', base: 100, capacity: 8200, colors: ['#4a4e69', '#f2a541'], region: 'north' },
+  { prefix: 'EHC', city: 'Wolfsgrund', nickname: 'Rudel', shortName: 'WOG', profile: 'development', base: 98, capacity: 6200, colors: ['#3a3a3a', '#57cc99'], region: 'north' },
+  { prefix: 'ERC', city: 'Donaustein', nickname: 'Drachen', shortName: 'DON', profile: 'tradition', base: 97, capacity: 7300, colors: ['#b5179e', '#f8f9fa'], region: 'south' },
+  { prefix: '', city: 'Frosthausen', nickname: 'Frostriesen', shortName: 'FRH', profile: 'development', base: 96, capacity: 5800, colors: ['#4cc9f0', '#14213d'], region: 'north' },
+  { prefix: 'EV', city: 'Alpenrode', nickname: 'Murmeltiere', shortName: 'ALP', profile: 'patron', base: 95, capacity: 6100, colors: ['#9c6644', '#ede0d4'], region: 'south' },
+  { prefix: 'EC', city: 'Rheinfels', nickname: 'Rheinhaie', shortName: 'RHF', profile: 'tradition', base: 93, capacity: 6600, colors: ['#023e8a', '#ffd60a'], region: 'north' },
+  { prefix: '', city: 'Tannenbühl', nickname: 'Füchse', shortName: 'TBU', profile: 'promoted', base: 90, capacity: 4700, colors: ['#f77f00', '#003049'], region: 'south' },
+];
+
+/** Stufe 3 Nord: 12 Fantasievereine */
+export const CLUBS_L3N: Tpl[] = [
+  { prefix: 'EHC', city: 'Moorbach', nickname: 'Wikinger', shortName: 'MOB', profile: 'tradition', base: 108, capacity: 4200, colors: ['#22333b', '#c6ac8f'], region: 'north' },
+  { prefix: '', city: 'Deichstadt', nickname: 'Möwen', shortName: 'DEI', profile: 'patron', base: 106, capacity: 3600, colors: ['#005f73', '#e9d8a6'], region: 'north' },
+  { prefix: 'EC', city: 'Heidekamp', nickname: 'Heidschnucken', shortName: 'HEI', profile: 'tradition', base: 104, capacity: 3300, colors: ['#6a4c93', '#f1faee'], region: 'north' },
+  { prefix: 'ESC', city: 'Lindenau', nickname: 'Lindwürmer', shortName: 'LND', profile: 'development', base: 101, capacity: 2900, colors: ['#2a9d8f', '#264653'], region: 'north' },
+  { prefix: '', city: 'Brückenfeld', nickname: 'Bulldogs', shortName: 'BRF', profile: 'patron', base: 100, capacity: 3100, colors: ['#9b2226', '#e9ecef'], region: 'north' },
+  { prefix: 'EV', city: 'Kranichsee', nickname: 'Kraniche', shortName: 'KRS', profile: 'tradition', base: 99, capacity: 2800, colors: ['#3d405b', '#e07a5f'], region: 'north' },
+  { prefix: 'EHC', city: 'Salzwedeln', nickname: 'Salzhechte', shortName: 'SWD', profile: 'development', base: 97, capacity: 2400, colors: ['#0077b6', '#caf0f8'], region: 'north' },
+  { prefix: '', city: 'Kohlenberg', nickname: 'Kumpels', shortName: 'KOB', profile: 'tradition', base: 96, capacity: 3400, colors: ['#1b1b1e', '#fca311'], region: 'north' },
+  { prefix: 'ERC', city: 'Hansewiek', nickname: 'Kogge', shortName: 'HAW', profile: 'promoted', base: 94, capacity: 2200, colors: ['#ad2831', '#f8f9fa'], region: 'north' },
+  { prefix: '', city: 'Marschhagen', nickname: 'Marschbären', shortName: 'MAH', profile: 'development', base: 93, capacity: 2000, colors: ['#386641', '#f2e8cf'], region: 'north' },
+  { prefix: 'EC', city: 'Weserau', nickname: 'Otter', shortName: 'WES', profile: 'promoted', base: 91, capacity: 1900, colors: ['#5e548e', '#e0b1cb'], region: 'north' },
+  { prefix: 'EV', city: 'Fehnhusen', nickname: 'Torfstecher', shortName: 'FEH', profile: 'promoted', base: 89, capacity: 1700, colors: ['#7f5539', '#e6ccb2'], region: 'north' },
+];
+
+/** Stufe 3 Süd: 14 Fantasievereine */
+export const CLUBS_L3S: Tpl[] = [
+  { prefix: 'EV', city: 'Gamsstein', nickname: 'Gämsen', shortName: 'GAM', profile: 'tradition', base: 109, capacity: 4600, colors: ['#283618', '#fefae0'], region: 'south' },
+  { prefix: 'ERC', city: 'Isarfeld', nickname: 'Isar-Wölfe', shortName: 'ISF', profile: 'patron', base: 107, capacity: 4100, colors: ['#1d3557', '#a8dadc'], region: 'south' },
+  { prefix: '', city: 'Lechhausen', nickname: 'Lechbären', shortName: 'LEC', profile: 'tradition', base: 105, capacity: 3800, colors: ['#d62828', '#003049'], region: 'south' },
+  { prefix: 'EHC', city: 'Waldkirchen', nickname: 'Waldgeister', shortName: 'WKI', profile: 'development', base: 103, capacity: 3200, colors: ['#344e41', '#a3b18a'], region: 'south' },
+  { prefix: 'SC', city: 'Riedlingen', nickname: 'Riedgeister', shortName: 'RIE', profile: 'patron', base: 101, capacity: 3000, colors: ['#5f0f40', '#fb8b24'], region: 'south' },
+  { prefix: 'EV', city: 'Bergsee', nickname: 'Steinadler', shortName: 'BSE', profile: 'tradition', base: 100, capacity: 3500, colors: ['#3c096c', '#e0aaff'], region: 'south' },
+  { prefix: '', city: 'Hopfenau', nickname: 'Brauer', shortName: 'HOP', profile: 'patron', base: 99, capacity: 2700, colors: ['#bc6c25', '#fefae0'], region: 'south' },
+  { prefix: 'ESV', city: 'Inntal', nickname: 'Innbiber', shortName: 'INN', profile: 'tradition', base: 98, capacity: 3300, colors: ['#2b2d42', '#8d99ae'], region: 'south' },
+  { prefix: 'EHC', city: 'Ammerbach', nickname: 'Ammer-Elche', shortName: 'AMM', profile: 'development', base: 96, capacity: 2500, colors: ['#335c67', '#fff3b0'], region: 'south' },
+  { prefix: '', city: 'Kaltenstein', nickname: 'Felsenläufer', shortName: 'KST', profile: 'tradition', base: 95, capacity: 2900, colors: ['#540b0e', '#e09f3e'], region: 'south' },
+  { prefix: 'ERC', city: 'Schwarzach', nickname: 'Schwarzbären', shortName: 'SWZ', profile: 'promoted', base: 94, capacity: 2300, colors: ['#111111', '#d4d4d4'], region: 'south' },
+  { prefix: 'EC', city: 'Rosenau', nickname: 'Rosen-Ritter', shortName: 'ROS', profile: 'development', base: 92, capacity: 2600, colors: ['#9d0208', '#ffba08'], region: 'south' },
+  { prefix: '', city: 'Hallertau-Moos', nickname: 'Hopfenreiter', shortName: 'HLM', profile: 'promoted', base: 90, capacity: 2000, colors: ['#606c38', '#dda15e'], region: 'south' },
+  { prefix: 'EV', city: 'Zugspitzdorf', nickname: 'Gipfelstürmer', shortName: 'ZUG', profile: 'promoted', base: 88, capacity: 1800, colors: ['#457b9d', '#f1faee'], region: 'south' },
+];
+
+/** Namensbausteine für Aufsteiger aus der Regionalliga (neue Fantasievereine) */
+export const NEWCOMER_CITIES: Record<ClubRegion, string[]> = {
+  north: ['Fischbek', 'Lüttgenau', 'Bernsee', 'Wendhagen', 'Kielwasser', 'Altmarkhof', 'Ostmoor', 'Dünenstadt', 'Brakelund', 'Ellerholz', 'Sandkrug', 'Hohenweide', 'Krähenwinkel', 'Lindholm', 'Wiesmoorhafen', 'Torfhaus'],
+  south: ['Tegernau', 'Feldkirch-Au', 'Wendelsheim', 'Almbach', 'Schliersberg', 'Hochfirst', 'Lohwinkel', 'Kreuzach', 'Bodenried', 'Wertachtal', 'Mühlhausen-Ried', 'Grünwalden', 'Sonnhalde', 'Eggenstein', 'Pfaffenreuth', 'Ilmenau-Süd'],
+};
+export const NEWCOMER_NICKS = ['Eisvögel', 'Grizzlies', 'Wildschweine', 'Falken', 'Biber', 'Elche', 'Dachse', 'Hornissen', 'Kometen', 'Blitze', 'Stiere', 'Wölfe', 'Bären', 'Luchse', 'Sturmvögel', 'Eulen'];
+export const NEWCOMER_COLORS: [string, string][] = [
+  ['#264653', '#e9c46a'], ['#6d597a', '#eaac8b'], ['#1b4332', '#d8f3dc'], ['#7f4f24', '#ffe8d6'], ['#03045e', '#90e0ef'],
+  ['#9a031e', '#fb8b24'], ['#3a0ca3', '#f72585'], ['#2f3e46', '#cad2c5'], ['#bb3e03', '#e9d8a6'], ['#14213d', '#fca311'],
+];

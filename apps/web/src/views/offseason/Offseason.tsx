@@ -1,4 +1,4 @@
-import { OFFSEASON_PHASES, phaseDate, regularTable, formatDate, youthOf, TEST, pressQuestions, expiringStaff } from '@ehm/core';
+import { OFFSEASON_PHASES, phaseDate, regularTable, formatDate, youthOf, TEST, pressQuestions, expiringStaff, compOf, importSurplus } from '@ehm/core';
 import { offseasonPhase } from '@ehm/data';
 import { useStore } from '../../store.tsx';
 import { Crest } from '../../components/Crest.tsx';
@@ -18,6 +18,7 @@ import { Combine } from './Combine.tsx';
 import { TalentEvening } from './TalentEvening.tsx';
 import { Magazine } from './Magazine.tsx';
 import { StaffTalks, CaptainChoice } from './StaffTalks.tsx';
+import { ImportChoice } from './ImportChoice.tsx';
 import { PageBanner, Scene } from '../../components/Scene.tsx';
 import { phaseImage } from '../../images.ts';
 
@@ -41,7 +42,7 @@ export function Offseason() {
   useEffect(() => { if (testDay && !testDay.seen) setShowTests(true); }, [testDay?.seen, testDay?.lines.length]);
   if (!club) return null;
   if (live) return <LiveTestMatch live={live} onClose={() => setLive(null)} />;
-  const comp = world.competition!;
+  const comp = compOf(world, club.id)!;
   const ph = OFFSEASON_PHASES[phase];
   const next = OFFSEASON_PHASES[phase + 1];
   const oldSeason = ph.newSeason ? world.season - 1 : world.season;
@@ -86,6 +87,11 @@ export function Offseason() {
     tasks.push({ label: 'Auslaufende Verträge klären (Kader › Planer)', done: expiring === 0, note: expiring ? `${expiring} offen` : 'alle geklärt' });
     const staffOpen = expiringStaff(world, club.id).filter((s) => !off?.staffLeave.includes(s.id)).length;
     tasks.push({ label: 'Staff-Verträge verlängern oder auslaufen lassen', done: staffOpen === 0, note: staffOpen ? `${staffOpen} offen – sonst verlängert der Vorstand um ein Jahr` : 'geklärt' });
+    const sx = importSurplus(world, club.id);
+    if (sx.surplus > 0) {
+      const picked = (off?.importRelease ?? []).filter((id) => sx.imports.includes(id)).length;
+      tasks.push({ label: `Ausländer abgeben (${sx.limit} Lizenzen in der ${sx.league.shortName || sx.league.name})`, done: picked >= sx.surplus, note: `${picked} von ${sx.surplus} gewählt – sonst gehen die schwächsten` });
+    }
     tasks.push({ label: 'Kapitän für die neue Saison wählen', done: !!off?.captainSet, note: off?.captainSet ? 'gewählt' : 'sonst bleibt es beim bisherigen' });
   }
   if (ph.id === 'summer') {
@@ -170,6 +176,7 @@ export function Offseason() {
       {ph.id === 'end' && comp.finished && <SeasonSummary />}
       {ph.id === 'end' && <SeasonFinale />}
       {ph.id === 'review' && <BoardMeeting />}
+      {ph.id === 'talks' && <ImportChoice />}
       {ph.id === 'talks' && <ExitTalks />}
       {ph.id === 'talks' && <CaptainChoice />}
       {ph.id === 'talks' && <StaffTalks />}
@@ -217,8 +224,8 @@ export function Offseason() {
 
 function SeasonSummary() {
   const { world, club, clubById } = useStore();
-  const comp = world.competition!;
   if (!club) return null;
+  const comp = compOf(world, club.id)!;
   const table = regularTable(world);
   const place = table.findIndex((r) => r.clubId === club.id) + 1;
   const champ = clubById.get(comp.champion!)!;
@@ -226,12 +233,12 @@ function SeasonSummary() {
   const mySeries = comp.series.filter((s) => s.high === club.id || s.low === club.id);
   const lastSeries = mySeries[mySeries.length - 1];
   const outcome = comp.champion === club.id ? 'Meister! 🏆'
-    : comp.relegated === club.id ? 'Abgestiegen'
+    : comp.down.includes(club.id) ? 'Abgestiegen'
     : lastSeries ? `${lastSeries.winner === club.id ? 'Gewonnen' : 'Aus'} in: ${lastSeries.roundName}` : '–';
   return (
     <>
       {comp.champion === club.id && <PageBanner img="match/meister" title="Meister!" sub={`Saison ${comp.year}/${String(comp.year + 1).slice(2)}`} />}
-      {comp.relegated === club.id && <PageBanner img="match/abstieg" title="Abgestiegen" sub={`Saison ${comp.year}/${String(comp.year + 1).slice(2)}`} />}
+      {comp.down.includes(club.id) && <PageBanner img="match/abstieg" title="Abgestiegen" sub={`Saison ${comp.year}/${String(comp.year + 1).slice(2)}`} />}
       <section className="card champion">
         <Crest club={champ} size={84} />
         <div><div className="muted small">Meister {comp.year}/{String(comp.year + 1).slice(2)}</div><h2>{champ.name}</h2></div>

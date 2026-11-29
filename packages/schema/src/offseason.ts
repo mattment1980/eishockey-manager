@@ -127,6 +127,8 @@ export const OffseasonSchema = z.object({
   staffLeave: z.array(z.string()).default([]),
   /** Kapitänswahl für die neue Saison ist erfolgt (Kaderplanung) */
   captainSet: z.boolean().default(false),
+  /** Neue Liga mit weniger Ausländerlizenzen: Spieler-IDs, die der Manager abgibt (Kaderplanung) */
+  importRelease: z.array(z.string()).default([]),
   /** Kader aller Vereine bei Saisonende (für Zu- und Abgänge in der Saisonvorschau) */
   rosters: z.record(z.array(z.string())).default({}),
 });

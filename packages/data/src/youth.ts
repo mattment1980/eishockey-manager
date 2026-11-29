@@ -19,6 +19,7 @@ export function youthIntake(world: World, year: number): World {
   const news: News[] = [];
   const date = `${year}-07-15`;
   for (const club of world.clubs) {
+    if (!club.matchplan) continue; // Vereine ohne Spielbetrieb (Regionalliga)
     const level = YOUTH_BASE + (club.profile === 'development' ? 4 : 0);
     const academy = academyRating(world, club.id);
     const size = YOUTH.SIZE + (academy >= 14 ? 1 : 0);

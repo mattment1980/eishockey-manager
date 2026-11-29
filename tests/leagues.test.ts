@@ -1,0 +1,123 @@
+/** Ligensystem: vier Ligen, Staffeln Nord/Süd, Auf- und Abstieg, Klauseln, Ausländerlizenzen */
+import { describe, expect, it } from 'vitest';
+import type { World, Terms } from '@ehm/schema';
+import { WorldSchema } from '@ehm/schema';
+import * as core from '@ehm/core';
+import { generateWorld, advanceOffseason, offseasonPhase } from '@ehm/data';
+
+const base = generateWorld(2031);
+// Eine komplette Saison aller Ligen (einmal für alle Tests)
+const played = core.playDays(base, 400);
+const levelOf = (w: World, id: string) => core.levelOfClub(w, id);
+
+describe('Ligensystem', () => {
+  it('erzeugt vier spielbare Ligen mit Staffeln Nord (12) und Süd (14)', () => {
+    expect(WorldSchema.safeParse(base).success).toBe(true);
+    const count = (id: string) => base.clubs.filter((c) => c.leagueId === id).length;
+    expect([count('de-1'), count('de-2'), count('de-3n'), count('de-3s')]).toEqual([14, 14, 12, 14]);
+    expect(base.clubs.filter((c) => c.leagueId === 'de-3n').every((c) => c.region === 'north')).toBe(true);
+    expect(base.clubs.filter((c) => c.leagueId === 'de-3s').every((c) => c.region === 'south')).toBe(true);
+    // Stärke fällt mit der Ligastufe
+    const byId = new Map(base.players.map((p) => [p.id, p]));
+    const avg = (lv: number) => {
+      const cs = base.clubs.filter((c) => levelOf(base, c.id) === lv);
+      return cs.reduce((s, c) => s + core.teamStrength(c.matchplan!, byId), 0) / cs.length;
+    };
+    expect(avg(1)).toBeGreaterThan(avg(2));
+    expect(avg(2)).toBeGreaterThan(avg(3));
+  });
+
+  it('spielt alle Ligen; Oberliga in Staffeln, Nachsaison über Kreuz', () => {
+    expect(played.competitions.length).toBe(3);
+    expect(played.competitions.every((c) => c.finished && c.champion)).toBe(true);
+    const ol = core.compOfLeague(played, 'de-3n')!;
+    expect(ol).toBe(core.compOfLeague(played, 'de-3s'));
+    expect(ol.groups.sort()).toEqual(['de-3n', 'de-3s']);
+    // Nord: 11 Gegner × 4 = 44 Spiele, Süd: 13 × 4 = 52
+    const games = (id: string) => ol.fixtures.filter((f) => f.stage === 'regular' && (f.home === id || f.away === id)).length;
+    const n = played.clubs.find((c) => c.leagueId === 'de-3n')!, s = played.clubs.find((c) => c.leagueId === 'de-3s')!;
+    expect(games(n.id)).toBe(44);
+    expect(games(s.id)).toBe(52);
+    // Achtelfinale mischt die Staffeln
+    const r16 = ol.series.filter((x) => x.roundName === 'Achtelfinale');
+    expect(r16.length).toBe(8);
+    expect(r16.every((x) => played.clubs.find((c) => c.id === x.high)!.leagueId !== played.clubs.find((c) => c.id === x.low)!.leagueId)).toBe(true);
+    // Je Staffel steigt der Letzte ab
+    expect(ol.down.length).toBe(2);
+  });
+
+  it('Saisonwechsel: Auf- und Abstieg, Zielgrößen bleiben, neue Vereine aus der Regionalliga', () => {
+    let w = played;
+    const l1 = core.compOfLeague(w, 'de-1')!, l2 = core.compOfLeague(w, 'de-2')!, ol = core.compOfLeague(w, 'de-3n')!;
+    while (offseasonPhase(w) !== null) w = advanceOffseason(w);
+    expect(WorldSchema.safeParse(w).success).toBe(true);
+    expect(levelOf(w, l2.champion!)).toBe(1);
+    expect(levelOf(w, ol.champion!)).toBe(2);
+    for (const id of l1.down) expect(levelOf(w, id)).toBe(2);
+    for (const id of ol.down) expect(levelOf(w, id)).toBe(4);
+    const count = (id: string) => w.clubs.filter((c) => c.leagueId === id).length;
+    expect([count('de-1'), count('de-2'), count('de-3n'), count('de-3s')]).toEqual([14, 14, 12, 14]);
+    // Regionalliga-Absteiger ohne Spielbetrieb, ohne Spieler
+    for (const id of ol.down) {
+      expect(w.clubs.find((c) => c.id === id)!.matchplan).toBeNull();
+      expect(w.players.some((p) => p.contract?.clubId === id)).toBe(false);
+    }
+    expect(w.competitions.length).toBe(3);
+    // Ausländerlizenzen der neuen Liga eingehalten
+    for (const c of w.clubs.filter((x) => x.matchplan)) {
+      const imps = w.players.filter((p) => p.contract?.clubId === c.id && !p.nationalities.includes('DE')).length;
+      expect(imps).toBeLessThanOrEqual(core.rulesOf(w, c.id).importSlotsRoster);
+    }
+  });
+
+  it('Vertragsklauseln: Gehalt bei Aufstieg, Ligavertrag wird bei Abstieg ungültig', () => {
+    const l1 = core.compOfLeague(played, 'de-1')!, l2 = core.compOfLeague(played, 'de-2')!;
+    const up = l2.champion!, down = l1.down[0];
+    const pick = (clubId: string) => played.players.find((p) => p.contract?.clubId === clubId && p.contract.untilSeason > played.season && p.nationalities.includes('DE'))!;
+    const a = pick(up), b = pick(down);
+    const w0: World = {
+      ...played,
+      players: played.players.map((p) =>
+        p.id === a.id ? { ...p, contract: { ...p.contract!, clauses: { ...p.contract!.clauses, exit: false, relegation: false, promotionRaise: 0.2 } } }
+        : p.id === b.id ? { ...p, contract: { ...p.contract!, clauses: { ...p.contract!.clauses, exit: false, relegation: false, league: 1 } } }
+        : p),
+    };
+    let w = w0;
+    while (offseasonPhase(w) !== null) w = advanceOffseason(w);
+    const a2 = w.players.find((p) => p.id === a.id);
+    if (a2?.contract) expect(a2.contract.salary).toBe(Math.round((a.contract!.salary * 1.2) / 500) * 500);
+    const b2 = w.players.find((p) => p.id === b.id);
+    expect(b2?.contract?.clubId === down).toBe(false);
+  });
+
+  it('Abstieg aus der Oberliga beendet das Spiel (ohne letzte Chance)', () => {
+    const ol = core.compOfLeague(played, 'de-3n')!;
+    const me = ol.down[0];
+    const w0: World = { ...played, clubs: played.clubs.map((c) => (c.id === me ? { ...c, controller: { type: 'human' as const } } : c)) };
+    let w = w0;
+    for (let i = 0; i < 4 && !w.fired && offseasonPhase(w) !== null; i++) w = advanceOffseason(w);
+    expect(w.fired?.clubId).toBe(me);
+    expect(w.fired?.final).toBe(true);
+    expect(core.lastChance(w).fired).not.toBeNull();
+  });
+
+  it('Bewertung: Spieler schätzen die Abstiegsklausel, mögen Gehaltskürzung bei Abstieg nicht', () => {
+    const club = base.clubs.find((c) => c.leagueId === 'de-2')!;
+    const p = base.players.find((x) => !x.contract)!;
+    const t = (cl: Partial<Terms['clauses']>): Terms => ({
+      salary: 50_000, years: 2, role: 'regular', perks: { housing: 0, car: 0, flights: 0, family: 0, extras: 0 }, bonus: { perPoint: 0, playoffs: 0 },
+      clauses: { exit: false, relegation: false, league: null, promotionRaise: 0, relegationCut: 0, ...cl }, promises: [],
+    });
+    expect(core.clauseValue(base, p, club.id, t({ relegation: true }))).toBeGreaterThan(0);
+    expect(core.clauseValue(base, p, club.id, t({ relegationCut: 0.3 }))).toBeLessThan(0);
+    expect(core.clauseValue(base, p, club.id, t({ league: 1 }))).toBeLessThan(0);
+  });
+
+  it('Liga-Scouting umschalten', () => {
+    const me = base.clubs.find((c) => c.leagueId === 'de-2')!.id;
+    const w0: World = { ...base, scouting: { ...base.scouting, [me]: base.scouting[me] ?? { bank: {}, knowledge: {}, watch: [], leagues: [], lastUpdate: base.date } } };
+    const w1 = core.toggleScoutLeague(w0, me, 'de-1');
+    expect(w1.scouting[me].leagues).toEqual(['de-1']);
+    expect(core.toggleScoutLeague(w1, me, 'de-1').scouting[me].leagues).toEqual([]);
+  });
+});

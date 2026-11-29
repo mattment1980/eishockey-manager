@@ -1,4 +1,5 @@
 import type { World, Fixture, TestGame } from '@ehm/schema';
+import { humanComp } from './leagues.ts';
 import { simulateMatch } from './engine/match.ts';
 import type { MatchResult } from './engine/types.ts';
 import { C } from './engine/constants.ts';
@@ -34,7 +35,7 @@ export const TEST = {
 
 /** Mögliche Termine: Freitage und Sonntage ab dem 7. August bis 3 Tage vor dem ersten Spieltag */
 export function testSlots(world: World): string[] {
-  const comp = world.competition;
+  const comp = humanComp(world);
   if (!comp) return [];
   const first = comp.fixtures.find((f) => f.day === 1)?.date ?? `${world.season}-09-15`;
   const out: string[] = [];

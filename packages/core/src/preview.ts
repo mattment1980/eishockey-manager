@@ -1,4 +1,5 @@
 import type { World, Player, Club } from '@ehm/schema';
+import { humanComp, rulesOfLeague } from './leagues.ts';
 import { overall, ageOn, toDisplay } from './ratings.ts';
 import { autoMatchplan, teamStrength } from './lineup.ts';
 import { hash01 } from './calendar.ts';
@@ -67,11 +68,11 @@ function unitValues(roster: Player[]): { F: number; D: number; G: number } {
 
 /** Saisonvorschau der laufenden (neuen) Saison */
 export function seasonPreview(world: World, ownClubId?: string): SeasonPreview {
-  const comp = world.competition!;
-  const league = world.leagues.find((l) => l.id === comp.leagueId);
-  const clubs = world.clubs.filter((c) => c.leagueId === comp.leagueId);
-  const rules = world.countries[0].rules;
-  const last = [...world.archive].reverse().find((a) => a.season === world.season - 1 && a.leagueId === comp.leagueId);
+  const leagueId = (ownClubId ? world.clubs.find((c) => c.id === ownClubId)?.leagueId : undefined) ?? humanComp(world)?.leagueId ?? world.leagues[0].id;
+  const league = world.leagues.find((l) => l.id === leagueId);
+  const clubs = world.clubs.filter((c) => c.leagueId === leagueId);
+  const rules = rulesOfLeague(world, leagueId);
+  const last = [...world.archive].reverse().find((a) => a.season === world.season - 1 && a.leagueId === leagueId);
   const lastOrder = last ? (last.finalStandings ?? last.table.map((r) => r.clubId)) : [];
   const snap = world.offseason?.rosters ?? {};
   const byPlayer = new Map(world.players.map((p) => [p.id, p]));

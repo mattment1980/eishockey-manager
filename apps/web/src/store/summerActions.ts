@@ -4,7 +4,7 @@ import {
   countFanVote, honorFarewell, runAuction, choosePackage, negotiateBoard, setVacation, answerPress, presentJersey,
   setSeasonTicketTerms, sellSeasonTickets, bookCamp, answerCampEvent, lastChance, ST,
   setPlan, setGroupPlan, coachPlans, startRetrain, cancelRetrain, coachYouth, type PlanGroup,
-  extendStaff, setStaffLeave, chooseCaptain,
+  extendStaff, setStaffLeave, chooseCaptain, toggleImportRelease,
 } from '@ehm/core';
 import { advanceOffseason } from '@ehm/data';
 import type { Act } from './types.ts';
@@ -50,6 +50,8 @@ export interface SummerActions {
   extendStaff: (staffId: string, years: number) => void;
   setStaffLeave: (staffId: string, leave: boolean) => void;
   chooseCaptain: (playerId: string | null) => void;
+  /** Ligawechsel mit weniger Ausländerlizenzen: Ausländer abgeben (umschalten) */
+  toggleImportRelease: (playerId: string) => void;
 }
 
 export const summerActions = (act: Act): SummerActions => ({
@@ -84,4 +86,5 @@ export const summerActions = (act: Act): SummerActions => ({
   extendStaff: (s, years) => act((w) => extendStaff(w, s, years)),
   setStaffLeave: (s, leave) => act((w) => setStaffLeave(w, s, leave)),
   chooseCaptain: (p) => act((w, id) => (id ? chooseCaptain(w, id, p) : w)),
+  toggleImportRelease: (p) => act((w) => toggleImportRelease(w, p)),
 });

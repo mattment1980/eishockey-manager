@@ -3,18 +3,18 @@ import { describe, it, expect } from 'vitest';
 import { WorldSchema } from '@ehm/schema';
 import { playDay } from '@ehm/core';
 import { generateWorld, importWorldJson, exportWorldJson } from '@ehm/data';
-import { world, input } from './helpers.ts';
+import { world, input, comp } from './helpers.ts';
 
 describe('Verletzungen & medizinische Abteilung', () => {
   it('Saison: im Schnitt 1–2 Verletzte je Team, Verletzte stehen nie in der Aufstellung eines Spiels', async () => {
     const core = await import('@ehm/core');
-    let w = generateWorld(88);
+    let w = generateWorld(88, { singleLeague: true });
     expect(w.clubs.every((c) => ['doctor', 'physio', 'athleticsCoach'].every((r) => w.staff.some((s) => s.contract?.clubId === c.id && s.role === r)))).toBe(true);
     const counts: number[] = [];
     for (let i = 0; i < 60; i++) {
       w = core.playDay(w).world;
       for (const c of w.clubs) counts.push(core.injuredCount(w, c.id));
-      const f = w.competition!.fixtures.find((x) => x.day === w.competition!.day + 1);
+      const f = comp(w)!.fixtures.find((x) => x.day === comp(w)!.day + 1);
       if (f) {
         const input = core.matchInputFor(w, f);
         for (const t of [input.home, input.away]) {
@@ -34,11 +34,11 @@ describe('Verletzungen & medizinische Abteilung', () => {
 
   it('Ausfälle werden ersetzt, Physio verkürzt, Staff-Markt: einstellen und entlassen', async () => {
     const core = await import('@ehm/core');
-    const w = generateWorld(89);
+    const w = generateWorld(89, { singleLeague: true });
     const club = w.clubs[0];
     const roster = w.players.filter((p) => p.contract?.clubId === club.id);
     const star = club.matchplan!.forwardLines[0][1];
-    const date = w.competition!.fixtures[0].date;
+    const date = comp(w)!.fixtures[0].date;
     const hurt = roster.map((p) => (p.id === star ? { ...p, injury: core.makeInjury(w, p, date, 'game', 'test') } : p));
     const { plan, swaps } = core.coverPlan(club.matchplan!, hurt, date);
     expect(swaps).toHaveLength(1);
@@ -61,7 +61,7 @@ describe('Verletzungen & medizinische Abteilung', () => {
   });
 
   it('alte Spielstände bekommen eine medizinische Abteilung', () => {
-    const w = generateWorld(90);
+    const w = generateWorld(90, { singleLeague: true });
     const raw = JSON.parse(exportWorldJson(w));
     raw.schemaVersion = 12;
     raw.staff = raw.staff.filter((s: { role: string }) => !['doctor', 'physio', 'athleticsCoach'].includes(s.role));

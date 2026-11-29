@@ -63,8 +63,15 @@ export const SeriesSchema = z.object({
 export type Series = z.infer<typeof SeriesSchema>;
 
 
+/**
+ * Wettbewerb einer Ligastufe in einer Saison. Zweigleisige Ligen (Oberliga Nord/Süd) sind ein Wettbewerb
+ * mit zwei Staffeln (`groups` = Liga-IDs): eigene Hauptrunden, gemeinsame Playoffs über Kreuz.
+ */
 export const CompetitionSchema = z.object({
+  /** Hauptliga (bei Staffeln die erste) */
   leagueId: z.string(),
+  /** Staffeln (Liga-IDs); leer = nur `leagueId` */
+  groups: z.array(z.string()).default([]),
   year: z.number().int(),
   /** zuletzt gespielter Spieltag (0 = noch keiner) */
   day: z.number().int(),
@@ -72,14 +79,19 @@ export const CompetitionSchema = z.object({
   series: z.array(SeriesSchema),
   /** Ende der Wechselfrist für Sofortwechsel (ISO-Datum) */
   transferDeadline: z.string(),
-  /** Plätze nach der Hauptrunde (Vereins-IDs), gesetzt sobald diese beendet ist */
+  /** Plätze nach der Hauptrunde (Vereins-IDs), gesetzt sobald diese beendet ist; bei Staffeln über Kreuz gemischt (N1, S1, N2, …) */
   finalStandings: z.array(z.string()).nullable(),
+  /** Abschlusstabellen je Staffel (nur bei Staffeln) */
+  groupStandings: z.record(z.array(z.string())).nullable().default(null),
   stats: z.object({
     regular: z.record(StatLineSchema),
     post: z.record(StatLineSchema),
   }),
   champion: z.string().nullable(),
+  /** (erster) sportlicher Absteiger */
   relegated: z.string().nullable(),
+  /** alle sportlichen Absteiger (z. B. Letzter je Staffel) */
+  down: z.array(z.string()).default([]),
   finished: z.boolean(),
 });
 export type Competition = z.infer<typeof CompetitionSchema>;

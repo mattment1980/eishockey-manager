@@ -20,7 +20,7 @@ describe('CSV', () => {
   });
 
   it('einfache Liste legt neue Spieler mit passender Stärke an', () => {
-    const w = generateWorld(201);
+    const w = generateWorld(201, { singleLeague: true });
     const t = parseCsv('Name;Position;Verein;Stärke;Alter\nAnton Beispiel;RW;FAL;13;24\nBernd Probe;G;;9;30\n');
     const pre = previewPlayers(w, t, autoMap(t.headers, PLAYER_FIELDS), 'merge');
     expect(pre.errors).toEqual([]);
@@ -35,7 +35,7 @@ describe('CSV', () => {
   });
 
   it('meldet Fehler je Zeile verständlich', () => {
-    const w = generateWorld(202);
+    const w = generateWorld(202, { singleLeague: true });
     const t = parseCsv('Vorname;Nachname;Position;Verein\nA;B;XY;FAL\nC;D;C;Unbekannt\n');
     const pre = previewPlayers(w, t, autoMap(t.headers, PLAYER_FIELDS), 'merge');
     expect(pre.errors.map((e) => e.row)).toEqual([2, 3]);
@@ -43,7 +43,7 @@ describe('CSV', () => {
   });
 
   it('Export und erneuter Import ändern nichts (Zusammenführen über ID)', () => {
-    const w = generateWorld(203);
+    const w = generateWorld(203, { singleLeague: true });
     const t = parseCsv(exportPlayersCsv(w));
     const pre = previewPlayers(w, t, autoMap(t.headers, PLAYER_FIELDS), 'merge');
     expect(pre.errors).toEqual([]);
@@ -55,7 +55,7 @@ describe('CSV', () => {
   });
 
   it('Vereine ersetzen benennt die ganze Liga um', () => {
-    const w = generateWorld(204);
+    const w = generateWorld(204, { singleLeague: true });
     const rows = w.clubs.map((c, i) => `Neuer Verein ${i};N${i};Neustadt ${i};#112233`).join('\n');
     const t = parseCsv(`Name;Kürzel;Stadt;Farbe 1\n${rows}\n`);
     const pre = previewClubs(w, t, autoMap(t.headers, CLUB_FIELDS), 'replace');
@@ -67,13 +67,13 @@ describe('CSV', () => {
   });
 
   it('Datensatz neu aufbauen nach Spieler-Ersetzen und dann spielen', () => {
-    const w = generateWorld(205);
+    const w = generateWorld(205, { singleLeague: true });
     const t = parseCsv(exportPlayersCsv(w));
     const pre = previewPlayers(w, t, autoMap(t.headers, PLAYER_FIELDS), 'replace');
     const r = rebuildWorld(applyPlayers(w, pre.items, 'replace'));
     expect(r.errors).toEqual([]);
     expect(WorldSchema.safeParse(r.world).success).toBe(true);
-    expect(playDays(r.world, 2).competition!.day).toBe(2);
+    expect(playDays(r.world, 2).competitions[0].day).toBe(2);
     const broken = rebuildWorld({ ...w, players: w.players.filter((p) => p.position !== 'G') });
     expect(broken.errors.some((e) => e.includes('Torhüter'))).toBe(true);
   });

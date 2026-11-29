@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { WorldSchema } from '@ehm/schema';
 import { playDays } from '@ehm/core';
 import { generateWorld } from '@ehm/data';
-import { input } from './helpers.ts';
+import { input, comp } from './helpers.ts';
 
 describe('Events', () => {
   it('Katalog: eindeutige IDs, jede Standardantwort existiert', async () => {
@@ -17,7 +17,7 @@ describe('Events', () => {
 
   it('Termine ersetzen Trainingseinheiten und wirken; „Spiel der Saison“ gibt Formschub', async () => {
     const core = await import('@ehm/core');
-    let w = generateWorld(91);
+    let w = generateWorld(91, { singleLeague: true });
     const me = w.clubs[0].id;
     w = { ...w, clubs: w.clubs.map((c) => (c.id === me ? { ...c, controller: { type: 'human' as const }, events: { ...c.events, plan: [{ id: 'teamabend' }, { id: 'spielDerSaison' }] } } : c)) };
     const before = w.players.filter((p) => p.contract?.clubId === me).reduce((s, p) => s + p.condition.morale, 0);
@@ -27,7 +27,7 @@ describe('Events', () => {
     expect(club.events.plan).toHaveLength(0);
     expect(club.events.log.map((l) => l.defId)).toEqual(expect.arrayContaining(['teamabend', 'spielDerSaison']));
     expect(club.events.gameOfSeason).not.toBeNull();
-    const fx = w.competition!.fixtures.find((f) => f.id === club.events.gameOfSeason)!;
+    const fx = comp(w)!.fixtures.find((f) => f.id === club.events.gameOfSeason)!;
     const input = core.matchInputFor(w, fx);
     const team = fx.home === me ? input.home : input.away;
     const p0 = team.players[0];
@@ -38,7 +38,7 @@ describe('Events', () => {
 
   it('Saison: Zufallsereignisse etwa alle 2–3 Wochen, Stimmungswerte bleiben im Rahmen', async () => {
     const core = await import('@ehm/core');
-    let w = generateWorld(92);
+    let w = generateWorld(92, { singleLeague: true });
     const me = w.clubs[3].id;
     w = { ...w, clubs: w.clubs.map((c) => (c.id === me ? { ...c, controller: { type: 'human' as const } } : c)) };
     w = core.playDays(w, 60);
@@ -54,7 +54,7 @@ describe('Events', () => {
 describe('Events: Sperre, Eiszeit-Versprechen, KI-Vereine (Lücken 29.11.2026)', () => {
   it('„Ein Spiel auf die Tribüne“ sperrt den Spieler für das nächste Spiel', async () => {
     const core = await import('@ehm/core');
-    let w = generateWorld(93);
+    let w = generateWorld(93, { singleLeague: true });
     const me = w.clubs[0].id;
     const plan = w.clubs[0].matchplan!;
     const pid = plan.forwardLines[0][0];
@@ -62,18 +62,18 @@ describe('Events: Sperre, Eiszeit-Versprechen, KI-Vereine (Lücken 29.11.2026)',
     w = core.resolvePending(w, me, 'sperre');
     expect(w.players.find((p) => p.id === pid)!.suspended).toBe(1);
     expect(core.isAvailable(w.players.find((p) => p.id === pid)!, w.date)).toBe(false);
-    const fx = w.competition!.fixtures.find((f) => f.home === me || f.away === me)!;
+    const fx = comp(w)!.fixtures.find((f) => f.home === me || f.away === me)!;
     const inp = core.matchInputFor(w, fx);
     const team = fx.home === me ? inp.home : inp.away;
     expect(team.plan.forwardLines.flat()).not.toContain(pid);
     // bis nach dem ersten eigenen Spiel spielen: Sperre ist abgesessen
-    while (!w.competition!.fixtures.some((f) => f.result && (f.home === me || f.away === me))) w = core.playDay(w).world;
+    while (!comp(w)!.fixtures.some((f) => f.result && (f.home === me || f.away === me))) w = core.playDay(w).world;
     expect(w.players.find((p) => p.id === pid)!.suspended).toBe(0);
   });
 
   it('„Mehr Eiszeit in Aussicht stellen“ wird zum Versprechen im Vertrag', async () => {
     const core = await import('@ehm/core');
-    let w = generateWorld(94);
+    let w = generateWorld(94, { singleLeague: true });
     const me = w.clubs[0].id;
     const p = w.players.find((x) => x.contract?.clubId === me && x.position === 'LD')!;
     w = { ...w, clubs: w.clubs.map((c) => (c.id === me ? { ...c, controller: { type: 'human' as const }, events: { ...c.events, pending: { defId: 'eiszeit', date: w.date, subjects: [p.id] } } } : c)) };
@@ -83,7 +83,7 @@ describe('Events: Sperre, Eiszeit-Versprechen, KI-Vereine (Lücken 29.11.2026)',
 
   it('KI-Vereine erleben Termine, Zufallsereignisse und Spieltagsaktionen – ohne Nachrichten für den Manager', async () => {
     const core = await import('@ehm/core');
-    let w = generateWorld(95);
+    let w = generateWorld(95, { singleLeague: true });
     const me = w.clubs[0].id;
     w = { ...w, clubs: w.clubs.map((c) => (c.id === me ? { ...c, controller: { type: 'human' as const } } : c)) };
     w = core.playDays(w, 60);
