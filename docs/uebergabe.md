@@ -1,6 +1,6 @@
 # Übergabe – Stand der Entwicklung
 
-Stand: 29.11.2026 · letzter Commit „Übergabe: Arbeitsplan und Parking Lot“
+Stand: 29.11.2026 · Live-Spiel Prototyp 2 auf Zweig `live-spiel-eisflaeche` (noch nicht in `main`)
 
 Dieses Dokument ist der Einstiegspunkt für jede neue Arbeitssitzung. Es fasst zusammen, was gebaut ist, wie der Code aufgebaut ist, was entschieden wurde und was als Nächstes kommt.
 
@@ -41,7 +41,7 @@ Dieses Dokument ist der Einstiegspunkt für jede neue Arbeitssitzung. Es fasst z
 | Grafik 3 | 120 Stimmungsbilder eingebaut (Kopfbilder, Events, Stadion, Live-Spiel, Sommerpause) | ✅ |
 | Grafik 4 | Ecken an den TV-Look angepasst (eckig, Parallelogramme, abgeschnittene Ecke, Tastatur-Fokus) | ✅ |
 | Grafik 5 | Bilder Teil 2: Sponsorenlogos und Bildmarken, alle Spieltagsaktionen, Trikot/Bande/Eis mit Sponsoren | ✅ |
-| **Spieldarstellung** | **Eisfläche mit Spielern, Druckkurve, Kommentar-Ticker, Vorbericht, Three Stars (AP 1)** | **als Nächstes** |
+| **Spieldarstellung** | **Grundbild mit Zone, Szenen mit Kommentar, Tor-Show, Druckmeter (Prototyp 2, Zweig `live-spiel-eisflaeche`); offen: Kommentar-Katalog, Vorbericht, Three Stars, Sponsoren, Sound (AP 1)** | **in Arbeit** |
 | 12b | Stadionausbau (AP 2) | danach |
 | Jugend | Jugendarbeit mit Investition (AP 3) | danach |
 | nebenbei | offene Kalibrierungspunkte, mehrere Spielstände, Transfermarkt in der Sommerpause, Wirtschaft nach KI-Events beobachten | offen |
@@ -265,6 +265,7 @@ Offene Punkte: Ein-Tor-Spiele und Verlängerungen am unteren Rand, Corsi > 2:1 n
 - Reihenfolge ab 27.11.2026: Training → Verletzungen & Medizin → Events → Sponsoring → Stadionbetrieb & Zuschauer → Stadionausbau; Multiplayer hinten angestellt
 - Falkenstein/Etat (29.11.2026): Etat-Unterschiede bleiben, ein Lauf darf sich auszahlen; Rollenversprechen, die der Kader nicht hergibt, wirken in Verhandlungen negativ
 - Live-Spiel (29.11.2026): kein Eingreifen während des Spiels, damit der Online-Modus funktioniert; Fokus Darstellung, Kommentar-Ticker, Vorbericht, Three Stars
+- Live-Spiel Darstellung (29.11.2026, nach Prototyp 1): Grundbild nur Drittel in Vereinsfarbe des Teams mit der Scheibe + Puck; Spieler nur in Szenen (große Chancen, Tore, Strafen), langsam, mit Kommentar Takt für Takt unter dem Eis; Tor mit viel „Trara“; Spielerbänke unter der Eisfläche weg, Einheit auf dem Eis oben neben den Strafbänken; Druckmeter unter der Eisfläche. Zeitlupe vor Toren verworfen (verrät das Tor, wirkte komisch)
 - Stadion (M12a): 3 Platzbereiche, Spieltagsaktionen je Heimspiel, Catering Eigenbetrieb/Pächter, Zuschauer-Menge und -Stimmung wirken auf den Heimvorteil, Dauerkarten später
 - Bilder (29.11.2026): Stimmungsbilder mit ChatGPT nach `bilder-liste.md`; fehlende Bilder vorerst als Platzhalter
 
@@ -272,17 +273,20 @@ Offene Punkte: Ein-Tor-Spiele und Verlängerungen am unteren Rand, Corsi > 2:1 n
 
 Stand 29.11.2026, Reihenfolge von Matthias. Prio 1 (Positions-Malus), Prio 2 (Aufräumen, Lücken) und Prio 3 (Bilder, soweit ohne neue Funktionen möglich) sind erledigt.
 
-### AP 1 – Spieldarstellung spannender machen (als Nächstes)
+### AP 1 – Spieldarstellung spannender machen (in Arbeit)
 
 - **Ziel:** Das Live-Spiel fühlt sich an wie eine TV-Übertragung, ohne dass der Manager eingreift (der Online-Modus braucht vorab berechnete Spiele).
-- **Grundlage:** Konzept `docs/live-spiel.md`. Die Engine liefert schon Ereignisse mit Zeit; die Darstellung spielt sie nur ab.
-- **Schritte:**
-  1. Prototyp Eisfläche mit Spielern aus Formations-Vorlagen (Bully, Angriff, Verteidigung, Überzahl) → **Prüfpunkt mit Matthias**, bevor es weitergeht
-  2. Druckkurve (wer drückt gerade) und Takt mit Dramaturgie (ruhige Phasen schneller, Chancen und Tore langsamer)
-  3. Ticker als Kommentar aus Textbausteinen (Varianten je Ereignis, Spielstand, Spieler, Zeit)
-  4. Vorbericht vor dem Spiel und Three Stars danach (Bild `match/three-stars` liegt bereit)
-  5. Sponsoren auf Bande und Eis im Live-Spiel (Logos und Vorlagen liegen bereit)
-  6. **Sound** (Wunsch Matthias, 29.11.2026), nach dem Ticker, damit Töne zu den Ereignissen passen:
+- **Stand (Prototyp 2, Zweig `live-spiel-eisflaeche`, Matthias: „gefällt mir sehr gut“):**
+  - Engine zeichnet mit `keepEvents` den Ablauf auf (`result.replay`: Spielzustände je Schritt und Spieler auf dem Eis) – ohne Zufall, ohne Wirkung aufs Spiel, Fingerabdruck gleich, Test in `engine.test.ts`.
+  - `apps/web/src/rinkShow.ts`: Zeitachse aus Ablauf und Ereignissen, Formations-Vorlagen, Schussorte, `bigChances` (xG ab `BIG_CHANCE_XG` 0,10 oder Abpraller, nicht geblockt), `unitsAt` (Reihe/Über-/Unterzahl), `pressureSeries` (Druckkurve).
+  - `apps/web/src/scenes.ts`: Szenen für große Chancen, alle Tore und Strafen als Takte (Text + Positionen + Scheibe); Textbausteine `TXT` (2–4 Varianten je Takt); Passgeber bei Chancen ohne Tor und Gefoulte mit festem Pseudo-Zufall, bei Toren echte Vorlagengeber.
+  - `components/LiveRink.tsx` (Grundbild Zone + Puck, Szenen, Tor-Show mit „TOOOR!“, Torlampe, Blitzen, Ringen), `components/PressureMeter.tsx`; Ablauf und Tempo in `LiveMatch.tsx` (Spieluhr hält während Szenen an; Tempo 20/40/120 Spielsekunden je Sekunde, auf Schnell nur Tor-Szenen; „Szene überspringen“). Normal ≈ 4½ Minuten je Spiel (≈ 12 Chancen, 7 Tore, 7 Strafen als Szenen).
+- **Nächste Schritte:**
+  1. Matthias probiert selbst (Übernahme auf `main` nach seinem Okay)
+  2. Kommentar-Katalog ausbauen (Kontext: Spielstand, Zeit, Serien, Rookie, Derby …; Wiederholungssperre) – Konzept `docs/live-spiel.md`
+  3. Vorbericht vor dem Spiel und Three Stars danach (Bild `match/three-stars` liegt bereit)
+  4. Sponsoren auf Bande und Eis im Live-Spiel (Logos und Vorlagen liegen bereit)
+  5. **Sound** (Wunsch Matthias, 29.11.2026), nach dem Ticker, damit Töne zu den Ereignissen passen:
      - Klick-Sound beim Wechsel der Reiter (Hauptmenüpunkte), dezent
      - Spiel: Pfiff (Strafe, Abseits, Icing), Fangesänge und Hallenrauschen (lauter mit der Druckkurve), Torsirene, Torjubel, Pfiffe/Buhrufe der Fans, Schuss/Pfosten, Drittelsirene, Orgel-Einwürfe
      - leise Hintergrundmusik in den Menüs (abschaltbar, im Live-Spiel aus)
@@ -327,7 +331,7 @@ Stand 29.11.2026, Reihenfolge von Matthias. Prio 1 (Positions-Malus), Prio 2 (Au
 **Spiel**
 - **Monatliche Ausgabe des Magazins „Eiszeit“** (Wunsch Matthias, 29.11.2026; fiktiver Name, „Eishockey News“ geht wegen realer Marke nicht): einmal im Monat in der Saison eine Ausgabe mit Titelgeschichte, Tabellenlage und Formkurven, Spieler und Torhüter des Monats, Top-Scorer, Aufsteiger/Absteiger der Woche, Gerüchte vom Markt, Verletzungen, Zuschauer-Rekorde, ein paar Stories aus den Vereinen (auch aus Events), Interview-Zitat. Baut auf der Saisonvorschau in `preview.ts` auf; Bilder `media/zeitung-hintergrund` und `media/interview-zone` liegen bereit; Ausgaben im Archiv nachlesbar.
 - **Hauptmenü** (Wunsch Matthias, 29.11.2026): eigener Einstieg über einen Knopf „Hauptmenü“ in der Reiterleiste unten und/oder Klick auf das Logo oben links. Inhalt: Neues Spiel, Spielstand speichern/herunterladen, Spielstand laden, Datenwerkstatt (Editor), später Einzelspieler/Multiplayer und weitere Einstellungen. Die Punkte ziehen aus Verein › Spielstand dorthin um (passen dort nicht hin).
-- Verletzung mitten im Spiel mit Ticker-Meldung
+- Verletzung mitten im Spiel mit Ticker-Meldung und Szene im Live-Spiel (braucht Engine-Änderung, verändert Ergebnisse – vorerst geparkt, Matthias 29.11.2026)
 - Zuschauer und Stimmung im Live-Ticker
 - Rivalitäten in der Datenwerkstatt
 - Sponsoren mit Bedingungen
