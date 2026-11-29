@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Club, Fixture } from '@ehm/schema';
-import { nextFixtureOf, matchInputFor, commentaryContext, openSponsorTermine, weekStatus, stageLabel, fixturesOfDay, isImport, formatDate, addDays, pendingCtx, type MatchResult, type Side, type CommentaryContext, compOf, rulesOf, leagueOfClub } from '@ehm/core';
+import { nextFixtureOf, matchInputFor, commentaryContext, openSponsorTermine, weekStatus, stageLabel, fixturesOfDay, isImport, formatDate, addDays, pendingCtx, type MatchResult, type Side, type CommentaryContext, compOf, rulesOf, leagueOfClub, finalPlaceOf } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { Crest } from '../../components/Crest.tsx';
 import { LiveMatch } from '../../components/LiveMatch.tsx';
@@ -95,12 +95,12 @@ export function Matchday({ onTraining, onLeague }: { onTraining: () => void; onL
   const regularRunning = !comp.finalStandings;
   const mySeries = comp.series.filter((s) => s.high === club.id || s.low === club.id);
   const inActiveSeries = mySeries.some((s) => !s.winner);
-  const place = comp.finalStandings ? comp.finalStandings.indexOf(club.id) + 1 : 0;
+  const place = finalPlaceOf(world, club.id) ?? 0;
   const waitingForQuarter = !!comp.finalStandings && mySeries.length === 0 && place <= format.directPlayoffs[1];
   const eliminated = !!comp.finalStandings && !next && !inActiveSeries && !waitingForQuarter;
   const survived = eliminated && mySeries.some((s) => s.stage === 'playdowns') && !comp.down.includes(club.id);
   const locked = !!busy || simulating;
-  const status = !next ? (comp.down.includes(club.id) ? 'Abgestiegen' : survived ? 'Klassenerhalt geschafft' : eliminated ? 'Saison beendet – die übrigen Serien laufen noch' : waitingForQuarter ? `Platz ${place}: direkt im Viertelfinale – ihr wartet auf die Pre-Playoffs` : 'An diesem Spieltag spielfrei') : null;
+  const status = !next ? (comp.down.includes(club.id) ? 'Abgestiegen' : survived ? 'Klassenerhalt geschafft' : eliminated ? 'Saison beendet – die übrigen Serien laufen noch' : waitingForQuarter ? `Platz ${place}: direkt im ${comp.groups.length > 1 ? 'Achtelfinale' : 'Viertelfinale'} – ihr wartet auf die Pre-Playoffs` : 'An diesem Spieltag spielfrei') : null;
   const step = needsStart ? 0 : 1;
   const week0 = week ? dm(week.start) : '';
   const week1 = week ? `${dm(addDays(week.start, 6))}${addDays(week.start, 6).slice(0, 4)}` : '';

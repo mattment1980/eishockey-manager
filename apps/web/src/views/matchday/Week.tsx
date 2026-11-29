@@ -217,15 +217,18 @@ export function TableTile({ go }: { go: () => void }) {
   if (!club) return null;
   const comp = compOf(world, club.id)!;
   if (comp.finalStandings) {
-    const rounds = comp.series.filter((s) => !s.winner);
-    const list = rounds.length ? rounds : comp.series.slice(-4);
+    // Staffeln: Pre-Playoffs und Playdowns nur der eigenen Staffel, ab dem Achtelfinale alle
+    const mine = (id: string) => clubById.get(id)?.leagueId === club.leagueId;
+    const shown = comp.series.filter((s) => s.stage === 'playoffs' || mine(s.high) || mine(s.low));
+    const rounds = shown.filter((s) => !s.winner);
+    const list = rounds.length ? rounds : shown.slice(-4);
     return (
       <section className="card tile">
         <div className="row-between"><h3>Nachsaison</h3><button className="btn ghost small" onClick={go}>Ligen</button></div>
         <ul className="mini-table">
           {list.map((s) => (
             <li key={s.id} className={s.high === club.id || s.low === club.id ? 'me' : ''}>
-              <span className="muted small">{s.roundName}</span>
+              <span className="muted small">{s.roundName.replace(/^Pre-Playoffs.*/, 'Pre-PO').replace(/^Playdown-Finale/, 'PD-Finale')}</span>
               <span>{clubById.get(s.high)!.shortName} {s.winsHigh}:{s.winsLow} {clubById.get(s.low)!.shortName}</span>
             </li>
           ))}
