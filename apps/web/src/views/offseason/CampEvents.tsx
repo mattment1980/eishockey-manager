@@ -1,5 +1,7 @@
 import { campDef, campEventView } from '@ehm/core';
 import { useStore } from '../../store.tsx';
+import { Scene } from '../../components/Scene.tsx';
+import { campImage } from '../../images.ts';
 
 /** Trainingslager: Camp und Ereignisse mit Antwortkarten */
 export function CampEvents() {
@@ -9,6 +11,7 @@ export function CampEvents() {
   const def = campDef(camp.choice);
   return (
     <section className="card">
+      <Scene img={campImage(camp.choice)} className="card-scene" />
       <h3>Im Trainingslager: {def.label} <span className="muted small">{camp.weeks} {camp.weeks === 1 ? 'Woche' : 'Wochen'}</span></h3>
       <p className="muted small">{def.text}</p>
       <div className="press">

@@ -7,6 +7,7 @@ import {
 import { useStore } from '../../store.tsx';
 import { Avatar } from '../../components/Avatar.tsx';
 import { TRAIT_LABEL, NATION_LABEL, euro } from '../../labels.ts';
+import { PageBanner, Scene } from '../../components/Scene.tsx';
 
 const ORDER: StaffRole[] = ['headCoach', 'assistantCoach', 'goalieCoach', 'youthCoach', 'scout', 'doctor', 'physio', 'athleticsCoach', 'manager'];
 const MARKET: StaffRole[] = ['headCoach', 'assistantCoach', 'goalieCoach', 'youthCoach', 'scout', 'doctor', 'physio', 'athleticsCoach'];
@@ -65,12 +66,10 @@ export function StaffView() {
 
   return (
     <div className="stack">
-      <div className="row-between">
-        <h2>Staff</h2>
-        <span className="muted small">{staff.length} Personen · {euro(total)} / Jahr</span>
-      </div>
+      <PageBanner img="ui/tab-staff" title="Staff" sub="Trainer, Scouts, Medizin" right={<>{staff.length} Personen<br />{euro(total)} / Jahr</>} />
 
       <section className="card med-summary">
+        <Scene img="ui/tab-medizin" className="card-scene" />
         <h3>Medizinische Abteilung</h3>
         <div className="kpis">
           <div className="kpi" data-tip="Athletiktrainer: Vorbeugung gegen Verletzungen im Spiel und durch Überlastung"><span>Verletzungsrisiko</span><strong className={med.risk <= 1 ? 'up' : 'down'}>{pctChange(med.risk)}</strong></div>

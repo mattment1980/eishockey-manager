@@ -127,3 +127,43 @@ tr.me td.good, tr.me td.bad { background: color-mix(in srgb, var(--ice) 12%, tra
 .btn.danger { background: color-mix(in srgb, var(--goal) 28%, var(--panel-2)); border-color: var(--goal); color: #fff; }
 .inj-now.injured b { color: var(--goal); } .inj-now.knock b { color: var(--warn); }
 .tag.pos { width: auto; padding: 0 6px; font-size: 0.7rem; font-weight: 400; text-align: left; }
+
+/* Stimmungsbilder (components/Scene.tsx, images.ts): Typ E wird mit der Vereinsfarbe eingefärbt, fehlende Bilder als Platzhalter */
+.scene { position: relative; background-color: var(--panel-2); background-size: cover; background-position: center; background-repeat: no-repeat; overflow: hidden; }
+.scene.tint { background-color: color-mix(in srgb, var(--club) 78%, #fff); background-blend-mode: multiply; }
+.scene.ph { background-color: var(--club); }
+.scene.ph::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(-55deg, rgba(4, 6, 12, 0.55) 0 14px, rgba(4, 6, 12, 0.35) 14px 28px); }
+.scene > * { position: relative; }
+/* Kopfbild eines Reiters: Bild mit Verlauf nach links, Titel unten links */
+.page-banner {
+  min-height: 118px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 14px 16px;
+  border: 1px solid var(--line); border-bottom: 3px solid var(--club); border-radius: var(--radius);
+}
+.page-banner::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(4, 6, 12, 0.88) 0%, rgba(4, 6, 12, 0.45) 45%, rgba(4, 6, 12, 0.1) 100%); }
+.page-banner > * { z-index: 1; }
+.pb-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); }
+.pb-text h2 { font-size: 2.1rem; color: #fff; }
+.pb-sub { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ice); }
+.pb-right { color: #dbe4f3; font-size: 0.85rem; text-align: right; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7); }
+/* Bild oben in einer Karte (Events, Sommerpause): bündig mit dem Kartenrand */
+.card > .card-scene:first-child { margin: -14px -14px 12px; height: 150px; border-radius: var(--radius) var(--radius) 0 0; }
+.card-scene.tall { height: 210px; }
+.scene-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--line); }
+.scene-duo > .scene { height: 100%; }
+.scene-duo::after { display: none; }
+.card-scene::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(16, 26, 46, 0.85) 100%); }
+/* Bild in einer Auswahlkarte (Trainingslager, Urlaub) */
+.pkg .pkg-img { align-self: stretch; height: 92px; margin: -2px 0 4px; border-radius: 6px; }
+/* Titelbild des Magazins „Eiszeit“ */
+.mag-cover-img { width: 108px; aspect-ratio: 3 / 4; flex: none; margin-left: auto; border-radius: 4px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45); }
+/* kleines Vorschaubild in Listen (Vereinsleben, Termine, Spieltagsaktionen) */
+.thumb { width: 64px; height: 40px; flex: none; border-radius: 6px; }
+/* leerer Zustand mit kleiner Illustration */
+.empty-state { display: flex; align-items: center; gap: 14px; }
+.empty-state .scene { width: 96px; height: 54px; flex: none; border-radius: 8px; }
+@media (max-width: 560px) {
+  .page-banner { min-height: 84px; padding: 10px 12px; }
+  .pb-text h2 { font-size: 1.6rem; }
+  .card > .card-scene:first-child { height: 120px; }
+  .card-scene.tall { height: 160px; }
+}

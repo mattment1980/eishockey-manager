@@ -8,6 +8,7 @@ import { Rink } from './Rink.tsx';
 import { computeLive, cutIndex, type LiveUnit } from '../live.ts';
 import type { CSSProperties } from 'react';
 import { mmss, pct } from '../labels.ts';
+import { PageBanner } from './Scene.tsx';
 
 type Speed = 'slow' | 'normal' | 'fast';
 const SPEED: Record<Speed, number> = { slow: 20, normal: 45, fast: 150 }; // Spielsekunden pro Sekunde
@@ -71,6 +72,23 @@ export function LiveMatch({ result, sides, mySide, plan, format, playoff, subtit
   const colors: [string, string] = mySide === 0 ? [visible(sides[0]), '#94a3b8'] : ['#94a3b8', visible(sides[1])];
   const nameOf = (id: string) => { const p = byId.get(id); return p ? `${p.firstName[0]}. ${p.lastName}` : id; };
   const me = sides[mySide];
+  const moment = matchMoment();
+
+  /** Stimmungsbild zum Spielstand: Vorbericht, Tor (4 Sekunden), Verlängerung, Penaltyschießen, Ergebnis */
+  function matchMoment(): { img: string; title: string; sub: string; color: string } {
+    const mine = me.colors.primary;
+    if (finished) {
+      const won = result.score[mySide] > result.score[mySide === 0 ? 1 : 0];
+      return won ? { img: 'match/sieg', title: 'Sieg!', sub: `${me.shortName} gewinnt ${result.score[0]}:${result.score[1]}`, color: mine }
+        : { img: 'match/niederlage', title: 'Niederlage', sub: `${result.score[0]}:${result.score[1]} – Kopf hoch`, color: mine };
+    }
+    if (tickerNow.length === 0) return { img: playoff ? 'match/playoffs' : 'match/vorbericht', title: 'Gleich geht’s los', sub: `${sides[0].name} gegen ${sides[1].name}`, color: mine };
+    const goal = tickerNow.find((t) => t.type === 'goal');
+    if (goal && goal.team !== undefined && now - goal.t < SPEED[speed] * 4) return { img: 'match/torjubel', title: `Tor für ${sides[goal.team].shortName}!`, sub: `${live.teams[0].goals}:${live.teams[1].goals}`, color: sides[goal.team].colors.primary };
+    if (tickerNow.some((t) => t.type === 'shootout')) return { img: 'match/penalty', title: 'Penaltyschießen', sub: 'Die Entscheidung', color: mine };
+    if (periodNo > 3) return { img: 'match/verlaengerung', title: periodName, sub: 'Das nächste Tor entscheidet', color: mine };
+    return { img: 'match/bully', title: periodName, sub: subtitle ?? '', color: mine };
+  }
 
   return (
     <div className="stack">
@@ -85,6 +103,7 @@ export function LiveMatch({ result, sides, mySide, plan, format, playoff, subtit
         </div>
         <div className="sb-team away arena" style={{ '--club': sides[1].colors.primary } as CSSProperties}><span className="sb-crest"><Crest club={sides[1]} size={48} /></span><span>{sides[1].shortName}</span></div>
       </section>
+      <div className="live-moment" style={{ '--club': moment.color } as CSSProperties}><PageBanner img={moment.img} title={moment.title} sub={moment.sub} /></div>
 
       {!finished ? (
         <div className="controls">

@@ -10,6 +10,7 @@ import { ClubName, PlayerName } from '../../ui.tsx';
 import { Crest } from '../../components/Crest.tsx';
 import { FormStrip } from '../../components/FormStrip.tsx';
 import { TerminPlanner } from '../club/Events.tsx';
+import { Scene } from '../../components/Scene.tsx';
 
 const d1 = (v: number) => v.toFixed(1).replace('.', ',');
 const signed = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : '±'}${d1(Math.abs(v))}`;
@@ -262,7 +263,7 @@ export function SquadTile() {
           </div>
         ))}
       </div>
-      {hurt.length === 0 ? <p className="small muted">Lazarett leer – alle fit.</p> : (
+      {hurt.length === 0 ? <div className="empty-state"><Scene img="ui/leer-lazarett" /><p className="small muted">Lazarett leer – alle fit.</p></div> : (
         <ul className="mini-injuries">
           {hurt.map((p) => {
             const st = injuryStatus(p, date);

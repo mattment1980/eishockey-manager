@@ -15,6 +15,11 @@ function Opp({ id }: { id: string }) {
 }
 import { euro } from '../../labels.ts';
 import { fmtK, fmtNum } from '@ehm/core';
+import { Scene } from '../../components/Scene.tsx';
+import { actionImage } from '../../images.ts';
+
+/** Bild je Platzbereich */
+const STAND_IMG: Record<Stand, string> = { standing: 'stadium/block-steh', seated: 'stadium/block-sitz', business: 'stadium/block-vip' };
 
 const pct = (v: number) => `${v > 0 ? '+' : ''}${Math.round(v * 100)} %`;
 const num = fmtNum;
@@ -85,6 +90,7 @@ function NextGame({ club, fixture }: { club: Club; fixture: Fixture }) {
   const action = actionFor(world, club, fixture);
   return (
     <section className="card">
+      {(action || fc.derby) && <Scene img={action ? actionImage(action.id) : 'match/derby'} className="card-scene" />}
       <div className="row-between">
         <h3>Nächstes Heimspiel: <Opp id={fixture.away} /></h3>
         <span className="muted small">{formatDate(fixture.date, true)}{fc.derby ? ' · Derby' : ''}{action ? ` · Aktion: ${action.label}` : ''}</span>
@@ -122,6 +128,7 @@ function Prices({ club }: { club: Club }) {
       <div className="st-prices">
         {STANDS.map((s: Stand) => (
           <label key={s} className="small">
+            <Scene img={STAND_IMG[s]} className="st-stand-img" />
             <span>{STAND_LABEL[s]} <span className="muted">({num(seats[s])} Plätze · üblich {euro(Math.round(ref[s]))})</span></span>
             <input type="number" min={1} max={500} step={0.5} value={draft[s]} disabled={delegated}
               onChange={(e) => setDraft({ ...draft, [s]: Number(e.target.value) || 1 })} />
@@ -177,6 +184,7 @@ function Catering({ club }: { club: Club }) {
   const costs = club.stadium.games.reduce((t, g) => t + g.costs, 0);
   return (
     <section className="card">
+      <div className="scene-duo card-scene"><Scene img="stadium/catering" /><Scene img="stadium/fanshop" /></div>
       <h3>Catering &amp; Fanshop</h3>
       <div className="st-row small">
         <span>Betrieb</span>
@@ -240,7 +248,8 @@ function Actions({ club, fixtures }: { club: Club; fixtures: Fixture[] }) {
               <tr key={f.id}>
                 <td>{shortDate(f.date)}</td>
                 <td><Opp id={f.away} />{fc.derby ? <span className="tag">Derby</span> : null}</td>
-                <td>
+                <td className="st-action-cell">
+                  <Scene img={chosen || auto ? actionImage(chosen || auto!.id) : null} className={`thumb${chosen || auto ? '' : ' none'}`} />
                   <select value={chosen} onChange={(e) => setMatchdayAction(f.id, e.target.value || null)}
                     data-tip={chosen ? `${actionDef(chosen)?.pros} – Nachteil: ${actionDef(chosen)?.cons}` : undefined}>
                     <option value="">{auto ? `– (Geschäftsführer: ${auto.label})` : '– keine –'}</option>

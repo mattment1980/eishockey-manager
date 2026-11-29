@@ -13,6 +13,7 @@ import { offseasonPhase } from '@ehm/data';
 import { ClubName } from '../../ui.tsx';
 import { dm, WeekStrip, WeekInfo, WeekPlanning, NextGameTile, TableTile, SquadTile } from './Week.tsx';
 import { PendingEventCard } from '../club/Events.tsx';
+import { PageBanner, Scene } from '../../components/Scene.tsx';
 
 const resultText = (f: Fixture) =>
   f.result ? `${f.result.score[0]}:${f.result.score[1]}${f.result.decidedIn === 'OT' ? ' n.V.' : f.result.decidedIn === 'SO' ? ' n.P.' : ''}` : '–';
@@ -93,8 +94,13 @@ export function Matchday({ onTraining, onLeague }: { onTraining: () => void; onL
   const week0 = week ? dm(week.start) : '';
   const week1 = week ? `${dm(addDays(week.start, 6))}${addDays(week.start, 6).slice(0, 4)}` : '';
 
+  const opp = next ? (next.home === club.id ? next.away : next.home) : null;
+  const banner = next && next.stage !== 'regular' ? { img: 'match/playoffs', title: 'Nachsaison' }
+    : opp && club.rivals.includes(opp) ? { img: 'match/derby', title: 'Derby-Woche' }
+    : { img: 'ui/tab-spieltag', title: 'Spieltag' };
   return (
     <div className="stack cockpit">
+      <PageBanner img={banner.img} title={banner.title} sub={club.name} />
       <div className="cockpit-bar">
         <div className="cockpit-title">
           <b>{week ? `Woche ${week0} – ${week1}` : 'Spieltag'}</b>
@@ -180,6 +186,9 @@ export function Matchday({ onTraining, onLeague }: { onTraining: () => void; onL
               ))}
             </ul>
           </section>
+        )}
+        {world.market.news.length === 0 && (
+          <section className="card empty-state"><Scene img="ui/leer-nachrichten" /><p className="small muted">Noch keine Nachrichten. Verletzungen, Transfers und Meldungen aus dem Verein erscheinen hier.</p></section>
         )}
       </div>
     </div>

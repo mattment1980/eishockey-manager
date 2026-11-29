@@ -14,12 +14,19 @@ import { StadiumView } from './Stadium.tsx';
 import { useState, type CSSProperties } from 'react';
 import { FormStrip } from '../../components/FormStrip.tsx';
 import { portraitUrl } from '../../portraits.ts';
+import { PageBanner } from '../../components/Scene.tsx';
+import { arenaImage } from '../../images.ts';
 
 export function Overview({ go }: { go: (t: Tab) => void }) {
   const [mode, setMode] = useState<'club' | 'finances' | 'stadium' | 'sponsors'>('club');
   const { club } = useStore();
+  const banner = !club || mode === 'club' ? null
+    : mode === 'finances' ? <PageBanner img="ui/tab-verein" title="Finanzen" sub={club.name} />
+    : mode === 'stadium' ? <PageBanner img={arenaImage(club.arena.capacity)} title={club.arena.name} sub={`Stadion · ${club.arena.capacity.toLocaleString('de-DE')} Plätze`} />
+    : <PageBanner img="ui/tab-sponsoren" title="Sponsoren" sub={club.name} />;
   return (
     <div className="stack">
+      {banner}
       <div className="tabs">
         <button className={mode === 'club' ? 'on' : ''} onClick={() => setMode('club')}>Übersicht</button>
         <button className={mode === 'finances' ? 'on' : ''} onClick={() => setMode('finances')}>Finanzen</button>

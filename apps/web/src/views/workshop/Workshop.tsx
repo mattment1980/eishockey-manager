@@ -4,6 +4,7 @@ import { ClubEditor } from './ClubEditor.tsx';
 import { PlayerEditor } from './PlayerEditor.tsx';
 import { ImportWizard } from './ImportWizard.tsx';
 import { ExportPanel } from './ExportPanel.tsx';
+import { PageBanner } from '../../components/Scene.tsx';
 
 export type WorkshopMode = 'setup' | 'game';
 type Tab = 'clubs' | 'players' | 'import' | 'export';
@@ -19,17 +20,12 @@ export function Workshop({ mode, onClose }: { mode: WorkshopMode; onClose: () =>
   const [msg, setMsg] = useState<string | null>(null);
   return (
     <div className="stack workshop">
-      <div className="row-between">
-        <div>
-          <h2>Datenwerkstatt</h2>
-          <p className="muted small">
-            {mode === 'setup'
-              ? 'Datensatz vor dem Spielstart bearbeiten: Vereine, Spieler und Werte. Danach Verein wählen und loslegen.'
-              : 'Im laufenden Spiel lassen sich nur Namen und Farben ändern. Importe ergänzen den Spielstand (Zusammenführen).'}
-          </p>
-        </div>
-        <button className="btn" onClick={onClose}>{mode === 'setup' ? 'Zur Vereinswahl' : 'Fertig'}</button>
-      </div>
+      <PageBanner img="ui/tab-datenwerkstatt" title="Datenwerkstatt" sub="Vereine, Spieler, Import" right={<button className="btn" onClick={onClose}>{mode === 'setup' ? 'Zur Vereinswahl' : 'Fertig'}</button>} />
+      <p className="muted small">
+        {mode === 'setup'
+          ? 'Datensatz vor dem Spielstart bearbeiten: Vereine, Spieler und Werte. Danach Verein wählen und loslegen.'
+          : 'Im laufenden Spiel lassen sich nur Namen und Farben ändern. Importe ergänzen den Spielstand (Zusammenführen).'}
+      </p>
       <div className="tabs">
         {([['clubs', 'Vereine'], ['players', 'Spieler'], ['import', 'Import'], ['export', 'Export']] as [Tab, string][]).map(([id, l]) => (
           <button key={id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>{l}</button>

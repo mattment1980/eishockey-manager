@@ -7,6 +7,7 @@ import { PlayerName, useUi } from '../../ui.tsx';
 import { EffectiveBadge, FitnessBar } from '../../components/Badges.tsx';
 import { Avatar } from '../../components/Avatar.tsx';
 import { fmt1 } from '../../format.ts';
+import { PageBanner } from '../../components/Scene.tsx';
 
 type Slot =
   | { k: 'F'; i: number; j: number }
@@ -219,13 +220,10 @@ export function Lineup() {
 
   return (
     <div className="stack">
-      <div className="row-between">
-        <h2>Reihen</h2>
-        <button className="btn" onClick={() => setMatchplan(autoMatchplan(players.filter((p) => isAvailable(p, world.date)), { countryCode: 'DE', importSlotsGame: rules.importSlotsGame, tactics: plan.tactics, keep: { specialTeams: plan.specialTeams, matchups: plan.matchups, rules: plan.rules, captain: plan.captain } }))}
+      <PageBanner img="ui/tab-reihen" title="Reihen" sub="Aufstellung" right={<button className="btn" onClick={() => setMatchplan(autoMatchplan(players.filter((p) => isAvailable(p, world.date)), { countryCode: 'DE', importSlotsGame: rules.importSlotsGame, tactics: plan.tactics, keep: { specialTeams: plan.specialTeams, matchups: plan.matchups, rules: plan.rules, captain: plan.captain } }))}
           data-tip="Aufstellung nach Grundstärke automatisch bauen (Über-/Unterzahl inklusive)">
           Automatisch
-        </button>
-      </div>
+        </button>} />
       <p className="muted small">Spieler per Drag & Drop auf eine Position ziehen (am Handy über den Griff ⠿) – oder über ▾ aus der Liste wählen. Belegte Positionen werden getauscht. Die große Zahl ist die <b>aktuelle Stärke</b> (Fitness, Form, Moral), der Balken die Fitness.</p>
       {imports > rules.importSlotsGame && (
         <div className="alert">Zu viele Ausländer im Spieltagskader: {imports} von maximal {rules.importSlotsGame}. ★ = Importspieler</div>

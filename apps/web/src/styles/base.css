@@ -32,10 +32,12 @@ h2 { font-size: 1.7rem; font-weight: 800; text-transform: uppercase; line-height
 h3 { font-size: 1.22rem; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em; }
 h4 { font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin: 14px 0 6px; }
 /* Kartenüberschrift wie eine Sendungs-Bauchbinde: schräger Balken davor */
-.card > h3:first-child, .card-title h3, .card > .row-between:first-child h3 { display: flex; align-items: center; gap: 9px; }
+.card > h3:first-child, .card-title h3, .card > .row-between:first-child h3,
+.card > .card-scene:first-child + h3, .card > .card-scene:first-child + .row-between h3 { display: flex; align-items: center; gap: 9px; }
 .card > h3.row-between:first-child { justify-content: flex-start; }
 .card > h3.row-between:first-child > :last-child { margin-left: auto; }
-.card > h3:first-child::before, .card-title h3::before, .card > .row-between:first-child h3::before {
+.card > h3:first-child::before, .card-title h3::before, .card > .row-between:first-child h3::before,
+.card > .card-scene:first-child + h3::before, .card > .card-scene:first-child + .row-between h3::before {
   content: ''; width: 12px; height: 0.95em; flex: none; background: var(--ice);
   clip-path: polygon(40% 0, 100% 0, 60% 100%, 0 100%);
 }

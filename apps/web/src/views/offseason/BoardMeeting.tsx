@@ -1,6 +1,7 @@
 import { boardPackages, GOALS, GOAL_TEXT, BOARD } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { euro } from '../../labels.ts';
+import { Scene } from '../../components/Scene.tsx';
 
 /** Vorstandssitzung: Pakete Gehaltsrahmen gegen Ziel, Nachverhandeln, Ultimatum, Urlaub */
 export function BoardMeeting() {
@@ -12,6 +13,7 @@ export function BoardMeeting() {
   const goalAfter = (shift: number) => GOALS[Math.max(0, Math.min(GOALS.length - 1, GOALS.indexOf(base) + shift))];
   return (
     <section className="card board-meeting">
+      {b.ultimatum && <Scene img="summer/ultimatum" className="card-scene" />}
       <h3>Vorstandssitzung</h3>
       {b.ultimatum && (
         <div className="alert small"><b>Ultimatum:</b> Der Vorstand gibt dir noch eine Saison. Wird das Saisonziel verfehlt, ist Schluss.</div>
@@ -41,10 +43,12 @@ export function BoardMeeting() {
       <h3>Urlaub</h3>
       <div className="pkg-grid two">
         <button className={`pkg ${b.vacation === 'rest' ? 'on' : ''}`} onClick={() => setVacation('rest')}>
+          <Scene img="summer/urlaub" className="pkg-img" />
           <b>Abschalten lassen</b>
           <span className="small">Die Spieler bekommen echten Urlaub – Moral +{BOARD.REST_MORALE} zum Saisonstart.</span>
         </button>
         <button className={`pkg ${b.vacation === 'plans' ? 'on' : ''}`} onClick={() => setVacation('plans')}>
+          <Scene img="summer/sommertraining" className="pkg-img" />
           <b>Sommerpläne mitgeben</b>
           <span className="small">Individuelle Pläne für den Urlaub – Sommerentwicklung +{Math.round((BOARD.PLANS_DEV - 1) * 100)} %, Moral {BOARD.PLANS_MORALE.toString().replace('.', ',')}.</span>
         </button>

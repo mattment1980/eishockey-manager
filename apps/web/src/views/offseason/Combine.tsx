@@ -3,6 +3,7 @@ import type { Player } from '@ehm/schema';
 import { combineRows, combineLeaders, combineRiser, combineDelta, disciplineFor, DISCIPLINES, type Discipline, type CombineRow } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { PlayerName } from '../../ui.tsx';
+import { Scene } from '../../components/Scene.tsx';
 
 const fmt = (v: number, d: Discipline) => v.toLocaleString('de-DE', { minimumFractionDigits: d.digits, maximumFractionDigits: d.digits });
 
@@ -24,6 +25,7 @@ export function Combine() {
   });
   return (
     <section className="card combine">
+      <Scene img="summer/combine" className="card-scene" />
       <h3>Combine zum Trainingsauftakt</h3>
       <p className="muted small">Erster Tag nach dem Sommer: Sprint auf dem Eis, Kraftraum, Pendellauf und Schussradar (Torhüter: Reaktionszeit). Die Zahlen zeigen, wer im Sommer gearbeitet hat – verglichen mit dem Vorjahr.</p>
       <div className="combine-leaders">

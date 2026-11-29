@@ -3,6 +3,7 @@ import { talkView, topicDef, toDisplay1, overall } from '@ehm/core';
 import type { ExitTalk } from '@ehm/schema';
 import { useStore } from '../../store.tsx';
 import { PlayerName } from '../../ui.tsx';
+import { Scene } from '../../components/Scene.tsx';
 
 const ROLE: Record<string, string> = { star: 'Star', top: 'Topspieler', regular: 'Stammspieler', depth: 'Ergänzung', prospect: 'Talent' };
 const pct = (f: number) => `${f >= 1 ? '+' : '−'}${Math.round(Math.abs(f - 1) * 100)} %`;
@@ -39,6 +40,7 @@ export function ExitTalks() {
 
   return (
     <section className="card talks">
+      <Scene img="summer/exit-gespraech" className="card-scene" />
       <div className="row-between">
         <h3>Saison-Exit-Gespräche <span className="muted small">{list.length - open} von {list.length} geführt</span></h3>
         {open > 0 && <button className="btn ghost small" onClick={coachTalks} data-tip="Der Co-Trainer gibt in allen offenen Gesprächen die Standardantwort">Restliche führt der Co-Trainer</button>}

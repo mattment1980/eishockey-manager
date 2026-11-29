@@ -17,6 +17,8 @@ import { SummerPlans } from './SummerPlans.tsx';
 import { Combine } from './Combine.tsx';
 import { TalentEvening } from './TalentEvening.tsx';
 import { Magazine } from './Magazine.tsx';
+import { PageBanner, Scene } from '../../components/Scene.tsx';
+import { phaseImage } from '../../images.ts';
 
 const shortDate = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', timeZone: 'UTC' });
 
@@ -143,6 +145,7 @@ export function Offseason() {
       </div>
 
       <section className="card phase-banner">
+        <Scene img={phaseImage(ph.id, off?.camp.choice)} className="card-scene tall" />
         <div className="muted small">Phase {phase + 1} · {ph.date ? `ab ${formatDate(phaseDate(oldSeason, phase)!)}` : 'jetzt'}</div>
         <h2>{ph.name}</h2>
         <p className="small">{ph.text}</p>
@@ -221,6 +224,8 @@ function SeasonSummary() {
     : lastSeries ? `${lastSeries.winner === club.id ? 'Gewonnen' : 'Aus'} in: ${lastSeries.roundName}` : '–';
   return (
     <>
+      {comp.champion === club.id && <PageBanner img="match/meister" title="Meister!" sub={`Saison ${comp.year}/${String(comp.year + 1).slice(2)}`} />}
+      {comp.relegated === club.id && <PageBanner img="match/abstieg" title="Abgestiegen" sub={`Saison ${comp.year}/${String(comp.year + 1).slice(2)}`} />}
       <section className="card champion">
         <Crest club={champ} size={84} />
         <div><div className="muted small">Meister {comp.year}/{String(comp.year + 1).slice(2)}</div><h2>{champ.name}</h2></div>

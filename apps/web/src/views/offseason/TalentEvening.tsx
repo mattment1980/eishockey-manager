@@ -3,6 +3,7 @@ import { youthOf, talentReport, academyRating, freeRosterSpots, YOUTH, retrainHi
 import { useStore } from '../../store.tsx';
 import { PlayerName } from '../../ui.tsx';
 import { euro } from '../../labels.ts';
+import { Scene } from '../../components/Scene.tsx';
 
 const NEED_TEXT = { hoch: 'Bedarf hoch', mittel: 'Bedarf mittel', gering: 'Bedarf gering' } as const;
 
@@ -17,6 +18,7 @@ export function TalentEvening() {
   const spots = freeRosterSpots(world, club.id);
   return (
     <section className="card talent-evening">
+      <Scene img="summer/talenteabend" className="card-scene" />
       <div className="row-between">
         <div>
           <h3>Talenteabend · Jahrgang {world.season + 1}</h3>

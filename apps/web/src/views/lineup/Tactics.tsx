@@ -5,6 +5,7 @@ import { useStore } from '../../store.tsx';
 import { TACTIC_OPTIONS } from '../../labels.ts';
 import { RulesEditor } from './Rules.tsx';
 import { familiarityValue, familiarityLabel, teamFamiliarity, familiarityEffect, ENGINE_CONSTANTS } from '@ehm/core';
+import { PageBanner } from '../../components/Scene.tsx';
 
 /** Eingespieltheit eines Systems als kleiner Balken im Auswahlknopf */
 function Fam({ rec, k }: { rec: Record<string, number>; k: string }) {
@@ -34,6 +35,7 @@ export function TacticsView() {
   const [mode, setMode] = useState<Mode>('ev');
   return (
     <div className="stack">
+      <PageBanner img="ui/tab-taktik" title="Taktik" sub={{ ev: '5-gegen-5', special: 'Special Teams', matchups: 'Matchups', rules: 'Coaching-Regeln' }[mode]} />
       <div className="tabs">
         <button className={mode === 'ev' ? 'on' : ''} onClick={() => setMode('ev')}>5-gegen-5</button>
         <button className={mode === 'special' ? 'on' : ''} onClick={() => setMode('special')}>Special Teams</button>
