@@ -1,4 +1,5 @@
 /** Stadion: Planung, Geschäftsführer, KI, Saisonwechsel */
+import { finalPlaceOf } from '../leagues.ts';
 import { hash01 } from '../calendar.ts';
 import { isHuman } from '../managers.ts';
 import { clamp } from '../rng.ts';
@@ -78,9 +79,8 @@ export function fanBaseChange(world: World, club: Club): { delta: number; reason
   if (!games.length) return { delta: 0, reasons };
   const fill = games.reduce((t, g) => t + (g.attendance.standing + g.attendance.seated + g.attendance.business) / club.arena.capacity, 0) / games.length;
   const want = games.reduce((t, g) => t + (g.demand.standing + g.demand.seated + g.demand.business) / club.arena.capacity, 0) / games.length;
-  const comp = world.competition;
   const n = world.clubs.filter((c) => c.leagueId === club.leagueId).length || 14;
-  const place = comp?.finalStandings ? comp.finalStandings.indexOf(club.id) + 1 : null;
+  const place = finalPlaceOf(world, club.id);
   const parts: [string, number][] = [
     ['Zuschauerzuspruch', clamp((Math.min(1.1, want) - 0.8) * 5, -1.2, 1.2)],
     ['sportliches Abschneiden', place ? ((n / 2 + 0.5 - place) / n) * 2 : 0],

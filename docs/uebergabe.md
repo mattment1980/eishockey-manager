@@ -1,6 +1,6 @@
 # Übergabe – Stand der Entwicklung
 
-Stand: 29.11.2026 · Kommentar-Katalog, Soundkulisse (Basis), Hauptmenü und Paket „Kleinkram“ in `main` übernommen
+Stand: 29.11.2026 · Ligensystem (4 Ligen, Auf-/Abstieg, Klauseln) auf Branch `ligensystem` – noch nicht in `main`; Rücksprungpunkt V0.99 = Branch `release/v0.99`
 
 Dieses Dokument ist der Einstiegspunkt für jede neue Arbeitssitzung. Es fasst zusammen, was gebaut ist, wie der Code aufgebaut ist, was entschieden wurde und was als Nächstes kommt.
 
@@ -8,7 +8,7 @@ Dieses Dokument ist der Einstiegspunkt für jede neue Arbeitssitzung. Es fasst z
 
 - **Repo:** https://github.com/mattment1980/eishockey-manager (Branch `main`)
 - **Live:** GitHub Pages, Deploy automatisch bei jedem Push auf `main` (Workflow „Web-App auf GitHub Pages veröffentlichen“)
-- **Ziel V1:** Einzelspieler-Testbuild mit einer Liga nach DEL2-Vorbild (14 Vereine, Fantasienamen), später Multiplayer mit privaten Ligen
+- **Ziel V1:** Einzelspieler-Testbuild mit vier Ligen (Hockey-Bundesliga, 2. Hockey-Bundesliga, Oberliga Nord/Süd; Fantasienamen), später Multiplayer mit privaten Ligen – Details in `docs/ligensystem.md`
 - **Konzept-Dokumente:** im Claude-Projekt „DEL Eishockey Manager“ (feature-entscheidungen, spielerattribute-und-engine, taktik-und-coaching, chemie-und-charakter, wirtschaft-und-verein, markt-und-vertraege, spielerentwicklung, verletzungen-und-medizin, technik-und-datenmodell, mvp-umfang, bilder-liste)
 
 ## Meilensteine
@@ -46,13 +46,13 @@ Dieses Dokument ist der Einstiegspunkt für jede neue Arbeitssitzung. Es fasst z
 | Jugend | Jugendarbeit mit Investition (AP 3) | danach |
 | nebenbei | offene Kalibrierungspunkte, mehrere Spielstände, Transfermarkt in der Sommerpause, Wirtschaft nach KI-Events beobachten | offen |
 | später | Multiplayer (Server, Accounts, private Ligen) – bewusst hinten angestellt (Matthias, 27.11.2026) | später |
-| V1.0 | ~~Kommentar-Katalog~~, ~~Soundkulisse (Basis)~~, ~~Hauptmenü~~, ~~Paket „Kleinkram“~~, mehrere Ligen (1. Liga + zweigleisige 3. Liga) – siehe Fahrplan | als Nächstes |
+| V1.0 | ~~Kommentar-Katalog~~, ~~Soundkulisse (Basis)~~, ~~Hauptmenü~~, ~~Paket „Kleinkram“~~, Ligensystem (Branch `ligensystem`, `docs/ligensystem.md`) – Test durch Matthias, dann Merge; **ToDo Balancing der Ligen** (Entwicklungsgrenze je Liga mit Wechselwunsch, mehr starke Ausländer – siehe `docs/ligensystem.md`) | in Arbeit |
 | V1.1 | Vorbericht/Three Stars, Sponsoren im Live-Spiel, Stadionausbau, Jugend, Magazin u. a. – siehe Fahrplan | nach V1.0 |
 | später | Trait-Entwicklung, Manager-Karriere u. a. | später |
 
 ## Technik
 
-- TypeScript, pnpm-Monorepo; Zod-Schemas mit Standardwerten und Migrationen; React + Vite; Spiel-Simulation im Web Worker; Speicherstand in `localStorage`; Tests mit Vitest; CLI mit tsx (`pnpm sim …`)
+- TypeScript, pnpm-Monorepo; Zod-Schemas mit Standardwerten und Migrationen; React + Vite; Spiel-Simulation im Web Worker; Speicherstand in IndexedDB (alte localStorage-Kopie bleibt für V0.99); Tests mit Vitest; CLI mit tsx (`pnpm sim …`)
 - Deterministischer Zufall (`Rng`, sfc32, mit Startwert) – jedes Spiel ist reproduzierbar
 - Reine Umbauten werden mit `pnpm fingerprint` geprüft (Hash einer kompletten Saison mit festem Startwert muss gleich bleiben)
 - Arbeitsregeln und Kurzbeschreibung des Aufbaus stehen in `CLAUDE.md` (Spiellogik nur in `packages/core`, Datenformat nur über `packages/schema` mit `SCHEMA_VERSION`, Engine-Parameter nur in `constants.ts` + Kalibrierung, vor jedem Commit `pnpm typecheck && pnpm test`, nur Fantasienamen)

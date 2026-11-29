@@ -1,3 +1,4 @@
+import { fixturesOfClub } from './leagues.ts';
 import type { World, Club, Player, Fixture, Training, TrainingUnit, TrainingFocus, TrainingIntensity, IndividualFocus, AutoPick } from '@ehm/schema';
 import { overall, toDisplay, ageOn } from './ratings.ts';
 import { addDays, daysBetween, hash01 } from './calendar.ts';
@@ -100,7 +101,7 @@ const rosterOf = (world: World, clubId: string) => world.players.filter((p) => p
 /** Spiele eines Vereins in der Woche ab `start` */
 export function gamesInWeek(world: World, clubId: string, start: string): number {
   const end = addDays(start, 7);
-  return world.competition?.fixtures.filter((f) => f.date >= start && f.date < end && (f.home === clubId || f.away === clubId)).length ?? 0;
+  return fixturesOfClub(world, clubId).filter((f) => f.date >= start && f.date < end).length;
 }
 
 const STEP_DOWN: Record<TrainingIntensity, TrainingIntensity> = { hard: 'medium', medium: 'light', light: 'recovery', recovery: 'recovery' };
@@ -202,7 +203,7 @@ export function weekEffect(p: Player, units: TrainingUnit[], games: number, indi
  * Eine Trainingswoche für einen Verein auswerten.
  * `boost` > 1 im Trainingslager (mehr Einheiten am Tag).
  */
-function trainClubWeek(world: World, club: Club, start: string, boost: number): { club: Club; players: Map<string, Player>; chemistry: Record<string, number> } {
+function trainClubWeek(world: World, club: Club, start: string, boost: number, chemistry: Record<string, number>): { club: Club; players: Map<string, Player> } {
   const { units, byCoach } = weekPlan(world, club, start);
   const games = gamesInWeek(world, club.id, start);
   const individual = individualFor(world, club, start);
@@ -221,7 +222,6 @@ function trainClubWeek(world: World, club: Club, start: string, boost: number): 
   for (const x of individual) log[`${x.playerId}:${x.focus}`] = (log[`${x.playerId}:${x.focus}`] ?? 0) + 1;
   // Eingespieltheit und Reihenchemie
   let familiarity = club.familiarity;
-  const chemistry = { ...world.chemistry };
   const plan = club.matchplan;
   if (plan) {
     const rate = learningRate(world, club.id) * TRAIN.FAM * boost;
@@ -253,18 +253,18 @@ function trainClubWeek(world: World, club: Club, start: string, boost: number): 
     log,
     weeks: club.training.weeks + boost,
   };
-  return { club: { ...club, familiarity, training }, players, chemistry };
+  return { club: { ...club, familiarity, training }, players };
 }
 
 /** Eine Woche für alle Vereine einer Liga mit Matchplan */
 export function trainWeek(world: World, start: string, boost = 1): World {
-  let chemistry = world.chemistry;
+  // eine Kopie der Chemie für alle Vereine (bei vielen Ligen ist die Tabelle groß)
+  const chemistry = { ...world.chemistry };
   const changed = new Map<string, Player>();
   const loads = new Map<string, number>();
   const clubs = world.clubs.map((c) => {
     if (!c.matchplan || c.training.week?.start === start) return c;
-    const r = trainClubWeek({ ...world, chemistry }, c, start, boost);
-    chemistry = r.chemistry;
+    const r = trainClubWeek(world, c, start, boost, chemistry);
     for (const [id, p] of r.players) changed.set(id, p);
     loads.set(c.id, r.club.training.week!.load);
     return r.club;
@@ -331,7 +331,7 @@ export const loadLabel = (load: number) => (load >= 8 ? 'sehr hoch' : load >= 6 
 
 /** Nächste noch nicht trainierte Woche eines Vereins (Montag) – für die Planung */
 export function nextTrainingWeek(world: World, club: Club): string {
-  const next = world.competition?.fixtures.find((f) => !f.result)?.date ?? world.date;
+  const next = fixturesOfClub(world, club.id).find((f) => !f.result)?.date ?? nextMatchDate(world) ?? world.date;
   let start = mondayOf(next < world.date ? world.date : next);
   const done = club.training.week?.start;
   if (done && done >= start) start = addDays(done, 7);
@@ -345,11 +345,10 @@ export function rosterAverages(ps: Player[]): { fitness: number; morale: number;
   return { fitness: avg((p) => p.condition.fitness), morale: avg((p) => p.condition.morale), form: avg((p) => p.condition.form) };
 }
 
-/** Datum des nächsten Spieltags (irgendein Spiel der Liga) */
+/** Datum des nächsten Spieltags (irgendein Spiel irgendeiner Liga) */
 export function nextMatchDate(world: World): string | null {
-  const comp = world.competition;
-  if (!comp || comp.finished) return null;
-  return comp.fixtures.find((f) => f.day === comp.day + 1)?.date ?? null;
+  const dates = world.competitions.filter((c) => !c.finished).flatMap((c) => c.fixtures.filter((f) => f.day === c.day + 1 && !f.result).map((f) => f.date));
+  return dates.length ? dates.sort()[0] : null;
 }
 
 export interface WeekStatus {
@@ -370,7 +369,7 @@ export function weekStatus(world: World, clubId: string): WeekStatus | null {
   if (!date || !club) return null;
   const start = mondayOf(date);
   const end = addDays(start, 7);
-  const fixtures = world.competition!.fixtures.filter((f) => f.date >= start && f.date < end && (f.home === clubId || f.away === clubId));
+  const fixtures = fixturesOfClub(world, clubId).filter((f) => f.date >= start && f.date < end);
   const started = (club.training.week?.start ?? '') >= start;
   return { start, fixtures, started, needsStart: !started && fixtures.some((f) => !f.result) };
 }

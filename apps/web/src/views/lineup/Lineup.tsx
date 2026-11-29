@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Matchplan, Player, Position } from '@ehm/schema';
-import { autoMatchplan, isAvailable, injuryStatus, overall, toDisplay, toDisplay1, effectiveRating, isImport, offenseRating, defenseRating, unitChemistry, slotRating, positionFit, F_SLOTS, D_SLOTS } from '@ehm/core';
+import { autoMatchplan, isAvailable, injuryStatus, overall, toDisplay, toDisplay1, effectiveRating, isImport, offenseRating, defenseRating, unitChemistry, slotRating, positionFit, F_SLOTS, D_SLOTS, rulesOf } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { chemLabel, chemClass, chemTip } from '../squad/Locker.tsx';
 import { PlayerName, useUi } from '../../ui.tsx';
@@ -151,7 +151,7 @@ export function Lineup() {
   const { openPlayer } = useUi();
   const [msg, setMsg] = useState<string | null>(null);
   const plan = club?.matchplan;
-  const rules = world.countries[0].rules;
+  const rules = rulesOf(world, club?.id ?? '');
 
   const skaters = useMemo(() => players.filter((p) => p.position !== 'G').sort((a, b) => effectiveRating(b) - effectiveRating(a)), [players]);
   const goalies = useMemo(() => players.filter((p) => p.position === 'G').sort((a, b) => effectiveRating(b) - effectiveRating(a)), [players]);

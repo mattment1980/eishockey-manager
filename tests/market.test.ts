@@ -1,3 +1,4 @@
+import { comp } from './helpers.ts';
 /** Tests: Markt, Verträge, Saisonwechsel */
 import { describe, it, expect } from 'vitest';
 import { generateWorld, seasonTransition } from '@ehm/data';
@@ -6,7 +7,7 @@ import { NO_PERKS } from '@ehm/schema';
 
 describe('Markt und Verträge', () => {
   const base = () => {
-    let w = generateWorld(31);
+    let w = generateWorld(31, { singleLeague: true });
     const me = w.clubs[0].id;
     w = { ...w, clubs: w.clubs.map((c) => (c.id === me ? { ...c, controller: { type: 'human' as const } } : c)) };
     w = playOne(w).world; // Saison läuft, vor der Wechselfrist
@@ -14,7 +15,7 @@ describe('Markt und Verträge', () => {
   };
   const terms = (w: ReturnType<typeof generateWorld>, id: string, factor: number) => {
     const p = w.players.find((x) => x.id === id)!;
-    return { salary: Math.round(expectedSalary(w, p) * factor), years: 2, role: expectedRole(w, p), perks: { ...NO_PERKS }, bonus: { perPoint: 0, playoffs: 0 }, clauses: { exit: false, relegation: false }, promises: [] as never[] };
+    return { salary: Math.round(expectedSalary(w, p) * factor), years: 2, role: expectedRole(w, p), perks: { ...NO_PERKS }, bonus: { perPoint: 0, playoffs: 0 }, clauses: { exit: false, relegation: false, league: null, promotionRaise: 0, relegationCut: 0 }, promises: [] as never[] };
   };
   it('Vereinsloser unterschreibt bei sehr gutem Angebot sofort', () => {
     const { w, me } = base();
@@ -43,7 +44,7 @@ describe('Markt und Verträge', () => {
     expect(availability(w, other, me).ok).toBe(false);
   });
   it('Saisonwechsel: Vorverträge greifen, Kader bleiben spielfähig', () => {
-    let w = playDays(generateWorld(32), 1000);
+    let w = playDays(generateWorld(32, { singleLeague: true }), 1000);
     const moving = w.players.filter((p) => p.nextContract && p.contract && p.nextContract.clubId !== p.contract.clubId);
     w = seasonTransition(w);
     expect(w.season).toBe(2027);
@@ -52,7 +53,7 @@ describe('Markt und Verträge', () => {
       if (now) expect(now.contract?.clubId).toBe(p.nextContract!.clubId);
     }
     for (const c of w.clubs) expect(w.players.filter((p) => p.contract?.clubId === c.id).length).toBeGreaterThanOrEqual(20);
-    expect(w.competition!.day).toBe(0);
+    expect(comp(w)!.day).toBe(0);
     expect(w.players.every((p) => !p.contract || p.contract.untilSeason >= 2027)).toBe(true);
   });
 });
@@ -61,7 +62,7 @@ describe('Sponsoring', () => {
   it('jeder Verein startet mit 9 Partnern, Summe nahe am Sponsorenwert', async () => {
     const core = await import('@ehm/core');
     const { generateWorld } = await import('@ehm/data');
-    const w = generateWorld(95);
+    const w = generateWorld(95, { singleLeague: true });
     for (const c of w.clubs) {
       expect(core.activeDeals(c, w.season)).toHaveLength(9);
       const r = core.sponsorAnnual(c, w.season) / c.finances.sponsorIncome;
@@ -74,7 +75,7 @@ describe('Sponsoring', () => {
   it('Verhandeln: Forderung im Rahmen wird angenommen, zu hohe Forderung führt zu Gegenangebot oder Abbruch, nach 3 Runden ist Schluss', async () => {
     const core = await import('@ehm/core');
     const { generateWorld } = await import('@ehm/data');
-    let w = generateWorld(96);
+    let w = generateWorld(96, { singleLeague: true });
     const club = w.clubs[0];
     const offer = core.makeOffer(w, club, 'sleeve', 'test-1');
     w = { ...w, clubs: w.clubs.map((c) => (c.id === club.id ? { ...c, sponsors: { ...c.sponsors, offers: [offer], deals: c.sponsors.deals.filter((d) => d.slot !== 'sleeve') } } : c)) };
@@ -89,7 +90,7 @@ describe('Sponsoring', () => {
   it('Pflichttermine, Boni und Sommer: freie Flächen werden zum Saisonwechsel besetzt', async () => {
     const core = await import('@ehm/core');
     const data = await import('@ehm/data');
-    let w = data.generateWorld(97);
+    let w = data.generateWorld(97, { singleLeague: true });
     const me = w.clubs[0].id;
     w = { ...w, clubs: w.clubs.map((c) => (c.id === me ? { ...c, controller: { type: 'human' as const } } : c)) };
     const before = core.openSponsorTermine(w.clubs[0], w.season);

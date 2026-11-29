@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { Club, TestGame } from '@ehm/schema';
-import { testSlots, testBlocked, testInput, teamStrength, formatDate, TEST, OFFSEASON_PHASES, phaseDate, friendlyContext, type MatchResult, type Side } from '@ehm/core';
+import { testSlots, testBlocked, testInput, teamStrength, formatDate, TEST, OFFSEASON_PHASES, phaseDate, friendlyContext, type MatchResult, type Side, humanComp, humanLeague } from '@ehm/core';
 import { offseasonPhase } from '@ehm/data';
 import { useStore } from '../../store.tsx';
 import { ClubName } from '../../ui.tsx';
@@ -16,7 +16,7 @@ export function testWindowEnd(world: ReturnType<typeof useStore>['world']): stri
   const phase = offseasonPhase(world) ?? 0;
   const ph = OFFSEASON_PHASES[phase];
   const oldSeason = ph.newSeason ? world.season - 1 : world.season;
-  return phaseDate(oldSeason, phase + 1) ?? world.competition?.fixtures.find((f) => f.day === 1)?.date ?? '9999-12-31';
+  return phaseDate(oldSeason, phase + 1) ?? humanComp(world)?.fixtures.find((f) => f.day === 1)?.date ?? '9999-12-31';
 }
 
 export interface LiveTest { t: TestGame; result: MatchResult; sides: [Club, Club] }
@@ -32,7 +32,7 @@ export function LiveTestMatch({ live, onClose }: { live: LiveTest; onClose: () =
       sides={live.sides}
       mySide={(live.t.home ? 0 : 1) as Side}
       plan={club.matchplan}
-      format={world.leagues[0].format}
+      format={humanLeague(world).format}
       playoff={false}
       subtitle={`Testspiel · ${formatDate(live.t.date, true)}`}
       doneLabel="Testspiel abschließen"

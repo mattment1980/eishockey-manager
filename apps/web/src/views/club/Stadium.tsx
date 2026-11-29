@@ -1,10 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { Club, Fixture, Stand, StandValues, World } from '@ehm/schema';
 import { STANDS } from '@ehm/schema';
-import {
-  homeGameForecast, attendanceOutlook, seatsOf, pricesOf, refPrices, cateringMode, cateringSwitchNow, businessManager, actionBlocked, actionFor,
-  ACTIONS, actionDef, ST, STAND_LABEL, ATMOSPHERE_LABEL, MOOD_LABEL, ENGINE_CONSTANTS, formatDate, type GameForecast,
-} from '@ehm/core';
+import { homeGameForecast, attendanceOutlook, seatsOf, pricesOf, refPrices, cateringMode, cateringSwitchNow, businessManager, actionBlocked, actionFor, ACTIONS, actionDef, ST, STAND_LABEL, ATMOSPHERE_LABEL, MOOD_LABEL, ENGINE_CONSTANTS, formatDate, type GameForecast, compOf } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { ClubName } from '../../ui.tsx';
 
@@ -33,7 +30,7 @@ const edgeText = (e: number) => {
 };
 
 function homeFixtures(world: World, club: Club): Fixture[] {
-  return (world.competition?.fixtures ?? []).filter((f) => f.home === club.id && !f.result).sort((a, b) => a.day - b.day);
+  return (compOf(world, club.id)?.fixtures ?? []).filter((f) => f.home === club.id && !f.result).sort((a, b) => a.day - b.day);
 }
 
 /** Verein › Stadion: Eintrittspreise, Catering, Fanshop, Spieltagsaktionen, Heimspiel-Berichte */

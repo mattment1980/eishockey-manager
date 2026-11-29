@@ -1,4 +1,5 @@
 import type { Country, League, ClubProfile } from '@ehm/schema';
+import { LEAGUE_2 } from './leagueSystem.ts';
 
 /**
  * Testliga nach dem Vorbild der DEL2 (Modus Saison 2025/26):
@@ -18,25 +19,8 @@ export const COUNTRY_DE: Country = {
   },
 };
 
-export const LEAGUE_DEL2_MODEL: League = {
-  id: 'de-2',
-  countryId: 'de',
-  name: 'Testliga (DEL2-Modell)',
-  level: 2,
-  format: {
-    teams: 14,
-    roundRobins: 4,
-    points: { win: 3, otWin: 2, otLoss: 1, loss: 0 },
-    regularOvertime: { skaters: 3, minutes: 5, shootout: true },
-    playoffOvertime: { skaters: 5, minutes: 20, suddenDeathUntilDecided: true },
-    directPlayoffs: [1, 6],
-    prePlayoffs: [7, 10],
-    prePlayoffBestOf: 3,
-    playoffBestOf: 7,
-    playdowns: [11, 14],
-    playdownBestOf: 7,
-  },
-};
+/** 2. Liga (bisherige Testliga) – Definition im Ligensystem */
+export const LEAGUE_DEL2_MODEL: League = LEAGUE_2;
 
 export interface ClubTemplate {
   prefix: string;

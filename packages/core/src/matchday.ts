@@ -19,6 +19,7 @@ import { runWeekEvents, planAiTermine, resolvePending, updateMoods, isGameOfSeas
 const resolveOpenEvents = (w: World): World => w.clubs.reduce((acc, c) => (c.events.pending ? resolvePending(acc, c.id) : acc), w);
 import { healInjuries, coverInjuries, coverPlan, gameInjuries, matchReady, serveSuspensions } from './injuries.ts';
 import { leagueOf, regularTable } from './standings.ts';
+import { compOf, fixturesOfClub, seasonRunning } from './leagues.ts';
 import { sanitizePlan } from './lineup.ts';
 import { prepareNextDay, needed } from './competition.ts';
 
@@ -39,13 +40,13 @@ function seedFor(world: World, fixtureId: string): number {
 export function planFor(world: World, club: Club, fixture: Fixture): Matchplan {
   const plan = club.matchplan!;
   if (club.controller.type !== 'ai' || fixture.stage !== 'regular') return plan;
-  const played = world.competition!.fixtures.filter((f) => f.result && f.stage === 'regular' && (f.home === club.id || f.away === club.id)).length;
+  const played = fixturesOfClub(world, club.id).filter((f) => f.result && f.stage === 'regular').length;
   if (played % 4 === 3) return { ...plan, goalies: [plan.goalies[1], plan.goalies[0]] };
   return plan;
 }
 
 export function matchInputFor(world: World, fixture: Fixture): MatchInput {
-  const comp = world.competition!;
+  const comp = compOf(world, fixture.home)!;
   const fmt = leagueOf(world, comp).format;
   const team = (id: string): TeamInput => {
     const c = world.clubs.find((x) => x.id === id)!;
@@ -101,7 +102,7 @@ function record(comp: Competition, fixture: Fixture, res: MatchResult, byId: Map
     if (s.toi <= 0) continue;
     const p = byId.get(s.playerId);
     if (!p) continue;
-    const line = (bucket[s.playerId] ??= emptyLine(clubs[s.team]));
+    const line = (bucket[s.playerId] = { ...(bucket[s.playerId] ?? emptyLine(clubs[s.team])) });
     line.gp++;
     line.g += s.goals; line.a += s.assists; line.pim += s.pim; line.pm += s.plusMinus; line.sog += s.shotsOnGoal; line.toi += s.toi;
     if (p.position === 'G') {
@@ -126,13 +127,26 @@ function record(comp: Competition, fixture: Fixture, res: MatchResult, byId: Map
  */
 export function playDay(world: World, preplayed: Record<string, MatchResult> = {}): { world: World; results: Record<string, MatchResult> } {
   let w = prepareNextDay(world);
-  const comp: Competition = structuredClone(w.competition!);
-  if (comp.finished) return { world: w, results: {} };
-  const day = comp.day + 1;
+  // nächster Spieltermin über alle Wettbewerbe; alle Wettbewerbe mit Spielen an diesem Tag spielen
+  const nextOf = (c: Competition) => c.fixtures.filter((x) => x.day === c.day + 1 && !x.result);
+  const cand = w.competitions.filter((c) => !c.finished).map((c) => ({ c, games: nextOf(c) })).filter((x) => x.games.length);
+  if (!cand.length) return { world: finishSeason(w), results: {} };
+  const date = cand.map((x) => x.games[0].date).sort()[0];
+  const playing = cand.filter((x) => x.games[0].date === date);
+  // flache Kopien: nur die Spiele des Tages, Serien und Statistikzeilen werden neu angelegt (Wettbewerbe sind groß)
+  const comps = new Map(playing.map((x) => {
+    const ids = new Set(x.games.map((g) => g.id));
+    const c: Competition = {
+      ...x.c,
+      fixtures: x.c.fixtures.map((f) => (ids.has(f.id) ? { ...f } : f)),
+      series: x.c.series.map((s) => ({ ...s })),
+      stats: { regular: { ...x.c.stats.regular }, post: { ...x.c.stats.post } },
+    };
+    return [x.c.leagueId, c];
+  }));
   const byId = new Map(w.players.map((p) => [p.id, p]));
   const results: Record<string, MatchResult> = {};
-  const todays = comp.fixtures.filter((x) => x.day === day && !x.result);
-  const date = todays[0]?.date ?? w.date;
+  const todays = playing.flatMap((x) => x.games);
   // Monatsabschlüsse bis zum Spieltag
   const placeBefore = placeLookup(w);
   w = closeMonthsBetween(w, w.date, date, placeBefore);
@@ -148,55 +162,74 @@ export function playDay(world: World, preplayed: Record<string, MatchResult> = {
   if (todays.length) w = resolveOpenEvents(w);
   // Zuschauer vor dem Anpfiff (Nachfrage, Stimmung, Heimvorteil); Abrechnung nach dem Spiel
   const forecasts = new Map<string, GameForecast>(todays.map((f) => [f.id, homeGameForecast(w, f, { gameDay: true })]));
-  for (const f of todays) {
-    const res = preplayed[f.id] ?? simulateMatch({ ...matchInputFor(w, f), homeEdge: forecasts.get(f.id)!.homeEdge });
-    results[f.id] = res;
-    record(comp, f, res, byId);
+  for (const x of playing) {
+    const comp = comps.get(x.c.leagueId)!;
+    for (const f0 of x.games) {
+      const f = comp.fixtures.find((y) => y.id === f0.id)!;
+      const res = preplayed[f.id] ?? simulateMatch({ ...matchInputFor(w, f), homeEdge: forecasts.get(f.id)!.homeEdge });
+      results[f.id] = res;
+      record(comp, f, res, byId);
+    }
+    comp.day += 1;
   }
-  comp.day = day;
-  w = { ...w, competition: comp, date };
+  w = { ...w, competitions: w.competitions.map((c) => comps.get(c.leagueId) ?? c), date };
+  const played = [...comps.values()].flatMap((c) => c.fixtures.filter((f) => results[f.id]));
   // Einnahmen/Ausgaben der Spiele, Spieltagsaktionen
-  for (const f of todays) w = bookFixture(w, f, forecasts.get(f.id)!);
+  for (const f of played) w = bookFixture(w, f, forecasts.get(f.id)!);
   // Moral und Chemie
-  const games = todays.map((f) => ({ fixture: f, result: results[f.id] }));
+  const games = played.map((f) => ({ fixture: f, result: results[f.id] }));
   w = updateAfterGames(w, games);
   // Fitness, Form und Taktik-Eingespieltheit
   w = updateCondition(w, games);
   w = gameInjuries(w, games, date);
-  w = serveSuspensions(w, todays);
+  w = serveSuspensions(w, played);
   w = updateMoods(w, games);
-  w = updateFamiliarity(w, todays);
+  w = updateFamiliarity(w, played);
   // Scouting
-  w = updateScouting(w, date, todays.map((f) => ({ home: f.home, away: f.away, result: results[f.id] })));
+  w = updateScouting(w, date, played.map((f) => ({ home: f.home, away: f.away, result: results[f.id] })));
   // Markt (Entscheidungen, KI-Angebote, Versprechen)
   w = marketTick(w, world.date);
   w = prepareNextDay(w);
   // Erholung bis zum nächsten Spieltag: Die Fitness zeigt damit immer den Stand zum nächsten Anpfiff
-  const nextDate = w.competition!.fixtures.find((f) => f.day === w.competition!.day + 1)?.date;
+  const nextDate = nextMatchDay(w);
   if (nextDate) w = recoverFitness(w, restDays(date, nextDate));
-  if (w.competition!.finished) {
-    w = evaluateSeason(w);
-    // restliche Monate der Saison bis Ende Juli abrechnen
-    const seasonEnd = `${w.competition!.year + 1}-08-01`;
-    w = developMonths(w, w.date, seasonEnd);
-    w = closeMonthsBetween(w, w.date, seasonEnd, () => null);
-    w = { ...w, offseason: OffseasonSchema.parse({ phase: 0 }) };
-  }
+  if (!seasonRunning(w)) w = finishSeason(w);
   return { world: w, results };
 }
 
+/** Datum des nächsten Spieltags über alle Wettbewerbe (null = Saison vorbei) */
+export function nextMatchDay(world: World): string | null {
+  const dates = world.competitions.filter((c) => !c.finished).flatMap((c) => c.fixtures.filter((f) => f.day === c.day + 1 && !f.result).map((f) => f.date));
+  return dates.length ? dates.sort()[0] : null;
+}
+
+/** Alle Wettbewerbe beendet: Saisonbilanz, restliche Monate abrechnen, Sommerpause beginnt */
+function finishSeason(world: World): World {
+  if (world.offseason || !world.competitions.length || seasonRunning(world)) return world;
+  let w = evaluateSeason(world);
+  const seasonEnd = `${w.competitions[0].year + 1}-08-01`;
+  w = developMonths(w, w.date, seasonEnd);
+  w = closeMonthsBetween(w, w.date, seasonEnd, () => null);
+  return { ...w, offseason: OffseasonSchema.parse({ phase: 0 }) };
+}
+
+/** Tabellenplatz je Verein (in seiner Liga) ab dem 6. Spieltag, solange die Hauptrunde läuft */
 function placeLookup(world: World): (clubId: string) => number | null {
-  const comp = world.competition!;
-  if (comp.day < 6 || comp.finalStandings) return () => null;
-  const order = regularTable(world).map((r) => r.clubId);
-  return (id) => order.indexOf(id) + 1;
+  const places = new Map<string, number>();
+  for (const comp of world.competitions) {
+    if (comp.day < 6 || comp.finalStandings) continue;
+    for (const lid of comp.groups.length ? comp.groups : [comp.leagueId]) {
+      regularTable(world, lid).forEach((r, i) => places.set(r.clubId, i + 1));
+    }
+  }
+  return (id) => places.get(id) ?? null;
 }
 
 /** Mehrere Spieltage am Stück (z. B. bis Hauptrundenende). */
 export function playDays(world: World, count: number, stopAt?: (w: World) => boolean): World {
   let w = world;
   for (let i = 0; i < count; i++) {
-    if (w.competition?.finished) break;
+    if (!seasonRunning(w)) break;
     w = playDay(w).world;
     if (stopAt?.(w)) break;
   }

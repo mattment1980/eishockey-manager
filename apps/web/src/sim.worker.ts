@@ -1,5 +1,5 @@
 import type { World } from '@ehm/schema';
-import { simulateMatch, playDay, playDays, nextFixtureOf, type MatchInput, type MatchResult } from '@ehm/core';
+import { simulateMatch, playDay, playDays, nextFixtureOf, type MatchInput, type MatchResult, humanComp, compOf } from '@ehm/core';
 
 export type WorkerRequest =
   | { type: 'match'; input: MatchInput }
@@ -26,9 +26,10 @@ function handle(req: WorkerRequest, post: (r: WorkerResponse) => void) {
   if (req.type === 'day') post({ type: 'world', world: playDay(req.world, req.preplayed).world });
   if (req.type === 'days') {
     const world = playDays(req.world, req.count, (w) => {
-      const c = w.competition!;
-      if (req.untilRegularEnd && c.finalStandings) return true;
-      if (req.untilOwnGameOf && nextFixtureOf(c, req.untilOwnGameOf)) return true;
+      const c = humanComp(w);
+      if (req.untilRegularEnd && c?.finalStandings) return true;
+      const own = req.untilOwnGameOf ? compOf(w, req.untilOwnGameOf) : null;
+      if (req.untilOwnGameOf && own && nextFixtureOf(own, req.untilOwnGameOf)) return true;
       return false;
     });
     post({ type: 'world', world });

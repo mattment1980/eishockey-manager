@@ -1,11 +1,12 @@
+import { comp } from './helpers.ts';
 import { describe, expect, it } from 'vitest';
 import { matchInputFor, simulateMatch, commentaryContext, Narrator, playDay, CATALOG } from '@ehm/core';
 import { generateWorld } from '@ehm/data';
 
 // Welt mit ein paar gespielten Spieltagen (Tabelle, Saisonzahlen)
-let world = generateWorld(2026);
+let world = generateWorld(2026, { singleLeague: true });
 for (let d = 0; d < 4; d++) world = playDay(world).world;
-const fixtures = world.competition!.fixtures.filter((f) => !f.result).slice(0, 7);
+const fixtures = comp(world)!.fixtures.filter((f) => !f.result).slice(0, 7);
 const games = fixtures.map((f) => {
   const result = simulateMatch({ ...matchInputFor(world, f), keepEvents: true });
   return { f, result, ctx: commentaryContext(world, f) };

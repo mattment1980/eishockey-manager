@@ -1,5 +1,5 @@
 import { useRef, useState, type CSSProperties } from 'react';
-import { regularTable, seasonLabel, stageLabel, OFFSEASON_PHASES, formatDate } from '@ehm/core';
+import { regularTable, seasonLabel, stageLabel, OFFSEASON_PHASES, formatDate, compOf } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { Crest } from '../../components/Crest.tsx';
 import { SoundCard } from '../../components/SoundCard.tsx';
@@ -75,7 +75,7 @@ function MenuItem({ label, sub, onClick, primary, soon }: { label: string; sub: 
 function ContinueButton({ onClick }: { onClick: () => void }) {
   const { world, club } = useStore();
   if (!club) return null;
-  const comp = world.competition;
+  const comp = compOf(world, club.id);
   const offseason = !!world.offseason || !!comp?.finished;
   const year = comp?.year ?? Number(world.date.slice(0, 4));
   let where = '';
@@ -84,7 +84,7 @@ function ContinueButton({ onClick }: { onClick: () => void }) {
     const table = regularTable(world);
     const played = table.some((r) => r.gp > 0);
     const place = table.findIndex((r) => r.clubId === club.id) + 1;
-    where = `${stageLabel(comp)}${played && place ? ` · Platz ${place}` : ''}`;
+    where = `${stageLabel(comp, club.id)}${played && place ? ` · Platz ${place}` : ''}`;
   }
   return (
     <button className="mm-item mm-continue primary" onClick={onClick} style={{ '--club': club.colors.primary } as CSSProperties}>

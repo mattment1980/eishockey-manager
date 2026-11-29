@@ -1,4 +1,5 @@
 /** Sponsoring: Saisonablauf (Termine, Zufriedenheit, Sommer, Saisonstart) */
+import { compOf, finalPlaceOf, relegatedClubs } from '../leagues.ts';
 import { addDays, daysBetween, hash01 } from '../calendar.ts';
 import { isHuman } from '../managers.ts';
 import { clamp } from '../rng.ts';
@@ -110,11 +111,12 @@ export function sponsorMonth(world: World, month: string, place: (clubId: string
 
 /** Saisonende: Boni auswerten, fehlende Pflichttermine kosten Zufriedenheit. Gibt die Boni je Verein zurück. */
 export function sponsorSeasonEnd(world: World, reached: (clubId: string, round: string) => boolean): { world: World; bonus: Map<string, number> } {
-  const comp = world.competition!;
   const bonus = new Map<string, number>();
   const clubs = world.clubs.map((c) => {
     if (!c.sponsors.deals.length) return c;
-    const regPlace = (comp.finalStandings ?? []).indexOf(c.id) + 1;
+    const comp = compOf(world, c.id);
+    if (!comp) return c;
+    const regPlace = finalPlaceOf(world, c.id) ?? 0;
     const fill = c.finances.attendance.length ? c.finances.attendance.reduce((a, b) => a + b, 0) / c.finances.attendance.length / c.arena.capacity : 0;
     const playoffs = reached(c.id, 'Viertelfinale') || reached(c.id, 'Halbfinale') || reached(c.id, 'Finale');
     let sum = 0;
@@ -141,8 +143,7 @@ export function sponsorSeasonEnd(world: World, reached: (clubId: string, round: 
 export function sponsorSummer(world: World): World {
   let w = world;
   const next = world.season + 1;
-  const rel = world.competition?.relegated;
-  if (rel) w = sponsorRelegation(w, rel);
+  for (const rel of relegatedClubs(world)) w = sponsorRelegation(w, rel);
   for (const c of w.clubs) {
     if (!c.sponsors.deals.length) continue;
     const offers: SponsorOffer[] = [];
@@ -171,8 +172,7 @@ export function sponsorSummer(world: World): World {
  */
 export function sponsorKickoff(world: World): World {
   let w = world;
-  const rel = world.competition?.relegated;
-  if (rel) w = sponsorRelegation(w, rel);
+  for (const rel of relegatedClubs(world)) w = sponsorRelegation(w, rel);
   for (const c of w.clubs) {
     if (!c.sponsors.deals.length) continue;
     // Was bis jetzt leer ist, bekommt eine Notlösung zu schlechteren Konditionen

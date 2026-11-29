@@ -1,4 +1,5 @@
 /** Stadion: Dauerkarten */
+import { fixturesOfClub } from '../leagues.ts';
 import { bookExpense } from '../economy.ts';
 import { clamp } from '../rng.ts';
 import { STANDS } from '@ehm/schema';
@@ -6,7 +7,7 @@ import type { Club, StandValues, World } from '@ehm/schema';
 import { ST, map } from './constants.ts';
 import { pricesOf, refPrices, seatsOf } from './prices.ts';
 
-const regularHomeGames = (world: World, clubId: string) => world.competition?.fixtures.filter((f) => f.home === clubId && f.stage === 'regular').length ?? 26;
+const regularHomeGames = (world: World, clubId: string) => fixturesOfClub(world, clubId).filter((f) => f.home === clubId && f.stage === 'regular').length || 26;
 
 /** Prognose des Dauerkartenverkaufs für Rabatt und Kampagne */
 export function seasonTicketOffer(world: World, club: Club, discount: number, campaign: keyof typeof ST.ST_CAMPAIGN): { holders: StandValues; price: StandValues; revenue: number; cost: number } {

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import type { Club, ClubProfile } from '@ehm/schema';
+import type { Club, ClubProfile, ClubRegion } from '@ehm/schema';
+import { leaguesByLevel } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { Crest } from '../../components/Crest.tsx';
 import { PROFILE_LABEL, euro } from '../../labels.ts';
@@ -27,9 +28,16 @@ export function ClubEditor({ mode }: { mode: WorkshopMode }) {
   return (
     <div className="editor-layout">
       <ul className="plain editor-list">
-        {world.clubs.map((c) => (
-          <li key={c.id}><button className={`editor-item ${c.id === selId ? 'on' : ''}`} onClick={() => select(c)}><Crest club={c} size={22} />{c.name}</button></li>
-        ))}
+        {leaguesByLevel(world).map((l) => {
+          const list = world.clubs.filter((c) => c.leagueId === l.id);
+          if (!list.length) return null;
+          return [
+            <li key={l.id} className="editor-group">{l.name}</li>,
+            ...list.map((c) => (
+              <li key={c.id}><button className={`editor-item ${c.id === selId ? 'on' : ''}`} onClick={() => select(c)}><Crest club={c} size={22} />{c.name}</button></li>
+            )),
+          ];
+        })}
       </ul>
       {draft && (
         <section className="card editor-form">
@@ -44,12 +52,14 @@ export function ClubEditor({ mode }: { mode: WorkshopMode }) {
             <label>Halle<input value={draft.arena.name} onChange={(e) => set({ arena: { ...draft.arena, name: e.target.value } })} /></label>
             {mode === 'setup' ? (
               <>
+                <label>Liga<select value={draft.leagueId} onChange={(e) => set({ leagueId: e.target.value })}>{leaguesByLevel(world).filter((l) => l.playable).map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
+                <label data-tip="Entscheidet, in welche Oberliga-Staffel der Verein beim Abstieg aus der 2. Liga kommt">Region<select value={draft.region} onChange={(e) => set({ region: e.target.value as ClubRegion })}><option value="north">Nord</option><option value="south">Süd</option></select></label>
                 <label>Plätze<input type="number" min={500} max={20000} step={100} value={draft.arena.capacity} onChange={(e) => set({ arena: { ...draft.arena, capacity: Math.max(500, Number(e.target.value) || 500) } })} /></label>
                 <label>Profil<select value={draft.profile} onChange={(e) => set({ profile: e.target.value as ClubProfile })}>{PROFILES.map((p) => <option key={p} value={p}>{PROFILE_LABEL[p]}</option>)}</select></label>
                 <label>Etat (€)<input type="number" min={500000} step={50000} value={draft.finances.budget} onChange={(e) => set({ finances: { ...draft.finances, budget: Math.max(500_000, Number(e.target.value) || 0) } })} /></label>
               </>
             ) : (
-              <p className="muted small">Plätze {draft.arena.capacity.toLocaleString('de-DE')} · Etat {euro(draft.finances.budget)} · {PROFILE_LABEL[draft.profile]} (nur vor Spielbeginn änderbar)</p>
+              <p className="muted small">{world.leagues.find((l) => l.id === draft.leagueId)?.name} · Region {draft.region === 'north' ? 'Nord' : 'Süd'} · Plätze {draft.arena.capacity.toLocaleString('de-DE')} · Etat {euro(draft.finances.budget)} · {PROFILE_LABEL[draft.profile]} (nur vor Spielbeginn änderbar)</p>
             )}
           </div>
           <div className="row-gap"><button className="btn primary" onClick={save}>Speichern</button>{msg && <span className="small">{msg}</span>}</div>

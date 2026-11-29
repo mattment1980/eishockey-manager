@@ -1,11 +1,12 @@
 import type { World } from '@ehm/schema';
+import { humanComp } from '@ehm/core';
 import type { PhaseReport } from '@ehm/schema';
 import { OffseasonSchema } from '@ehm/schema';
 import {
   OFFSEASON_PHASES, phaseDate, marketAdvance, daysBetween, trainingCamp, vacation, developSummer, buildTestDay, releaseRemainingYouth, resetDevRef,
   applySeasonReviews, runTraining, healInjuries, sponsorSummer, sponsorKickoff, clearTrainingLog, recoverFitness, talksReport, transferReport, summerReport, kickoffReport, trainingReport,
   openExitTalks, coachTalks, applyTalkMorale, playDueTests,
-  applyAwardsMorale, countFanVote, openBoardMeeting, boardDefaults, applyBoardMeeting, checkUltimatum, mediaDefaults, sellSeasonTickets, startCamp, campDefaults,
+  applyAwardsMorale, countFanVote, openBoardMeeting, boardDefaults, applyBoardMeeting, checkUltimatum, checkDropOut, mediaDefaults, sellSeasonTickets, startCamp, campDefaults,
   applyEffects, eventCtx, coachPlans, runCombine, snapshotRosters,
 } from '@ehm/core';
 import { seasonTransition } from './transition.ts';
@@ -15,7 +16,7 @@ import { humanClub } from '@ehm/core';
 /** Aktuelle Phase der Sommerpause (null = Saison läuft) */
 export function offseasonPhase(world: World): number | null {
   if (world.offseason) return world.offseason.phase;
-  return world.competition?.finished ? 0 : null;
+  return world.competitions.length && world.competitions.every((c) => c.finished) ? 0 : null;
 }
 
 /** Zur nächsten Phase der Sommerpause; nach der letzten beginnt die Saison. */
@@ -28,7 +29,7 @@ export function advanceOffseason(world: World): World {
   let w = world;
   if (next >= OFFSEASON_PHASES.length) {
     // Saisonstart: letzte Testspiele vor dem ersten Spieltag
-    const first = w.competition?.fixtures.find((f) => f.day === 1)?.date ?? '9999-12-31';
+    const first = humanComp(w)?.fixtures.find((f) => f.day === 1)?.date ?? '9999-12-31';
     const humanId = humanClub(w)?.id;
     if (humanId) w = playDueTests(w, humanId, first);
     return { ...w, offseason: null };
@@ -75,6 +76,7 @@ export function advanceOffseason(world: World): World {
           const u = checkUltimatum(w, human.id, r.grades.sport);
           w = u.world;
           if (u.note) notes.push(u.note);
+          if (!w.fired) w = checkDropOut(w, human.id);
           if (!w.fired) w = openBoardMeeting(w, human.id);
           if (w.offseason?.board?.ultimatum) notes.push('Der Vorstand stellt ein Ultimatum: Das Saisonziel der neuen Saison muss erreicht werden.');
         }

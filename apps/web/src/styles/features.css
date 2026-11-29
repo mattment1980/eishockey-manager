@@ -11,6 +11,15 @@
 .mtree-item small { color: var(--muted); font-variant-numeric: tabular-nums; }
 .mtree-item.d1 { padding-left: 22px; font-size: 0.82rem; }
 .mtree-item:hover { background: var(--panel-2); }
+/* Ligen im Baum: aufklappen (▸/▾), Liga anwählen, Liga scouten (👁) */
+.mtree-row { display: flex; align-items: center; }
+.mtree-league > .mtree-item { width: 100%; }
+.mtree-item span > svg, .mtree-item span > img, .mtree-item span > .crest { flex-shrink: 0; }
+.mtree-row .mtree-item { flex: 1; min-width: 0; padding-left: 2px; }
+.mtree-caret, .mtree-scout { background: none; border: 0; color: var(--muted); padding: 4px 6px; font-size: 0.8rem; cursor: pointer; }
+.mtree-caret:hover, .mtree-scout:hover { color: var(--text); }
+.mtree-scout { opacity: 0.35; filter: grayscale(1); }
+.mtree-scout.on { opacity: 1; filter: none; }
 .mtree-item.on { background: color-mix(in srgb, var(--ice) 18%, var(--panel-2)); color: #fff; }
 .market-title { margin: 0; }
 .roster li.locked { opacity: 0.85; }
@@ -146,6 +155,8 @@
 @media (min-width: 860px) { .editor-layout { grid-template-columns: 300px minmax(0, 1fr); align-items: start; } }
 .editor-list { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 4px; max-height: 60vh; overflow: auto; }
 .editor-list.tall { max-height: 70vh; }
+.editor-group { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); padding: 10px 8px 4px; }
+.league-edit-row { display: grid; grid-template-columns: 1fr 8rem; gap: 8px; grid-column: 1 / -1; }
 .editor-item { width: 100%; display: flex; align-items: center; gap: 8px; background: none; border: 0; text-align: left; padding: 6px 8px; border-radius: 0; font-size: 0.86rem; color: var(--text); }
 .editor-item:hover { background: var(--panel-2); }
 .editor-item.on { background: color-mix(in srgb, var(--ice) 18%, var(--panel-2)); }

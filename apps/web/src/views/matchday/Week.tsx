@@ -4,6 +4,7 @@ import {
   injuryStatus, injuryLabel, prognosisText, daysBetween, weekStatus, weekEffect, rosterAverages, teamStrength, regularTable,
   INTENSITY, FOCUS, loadLabel, coachPlan, individualFor, formatDate, addDays, terminDef, ACTIONS, actionBlocked, actionDef, homeGameForecast, attendanceOutlook,
   type WeekStatus,
+  compOf,
 } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { ClubName, PlayerName } from '../../ui.tsx';
@@ -113,7 +114,7 @@ export function WeekInfo({ st }: { st: WeekStatus }) {
   const last = t.week && t.week.start < st.start ? t.week : null;
   if (!last) return null;
   const end = addDays(last.start, 7);
-  const games = world.competition!.fixtures.filter((f) => f.date >= last.start && f.date < end && (f.home === club.id || f.away === club.id) && f.result);
+  const games = compOf(world, club.id)!.fixtures.filter((f) => f.date >= last.start && f.date < end && (f.home === club.id || f.away === club.id) && f.result);
   const wins = games.filter((f) => won(f, club.id)).length;
   const tone = !games.length ? '' : wins === games.length ? 'good' : wins === 0 ? 'bad' : 'mixed';
   const b = last.before;
@@ -135,7 +136,7 @@ export function WeekPlanning({ st, onTraining }: { st: WeekStatus; onTraining: (
   const ahead = !st.needsStart;
   const start = ahead ? addDays(st.start, 7) : st.start;
   const target: WeekStatus = ahead
-    ? { start, started: false, needsStart: true, fixtures: world.competition!.fixtures.filter((f) => f.date >= start && f.date < addDays(start, 7) && (f.home === club.id || f.away === club.id)) }
+    ? { start, started: false, needsStart: true, fixtures: compOf(world, club.id)!.fixtures.filter((f) => f.date >= start && f.date < addDays(start, 7) && (f.home === club.id || f.away === club.id)) }
     : st;
   const { units, byCoach } = weekPlan(club, target, world);
   const games = target.fixtures.length;
@@ -169,7 +170,7 @@ export function WeekPlanning({ st, onTraining }: { st: WeekStatus; onTraining: (
 export function NextGameTile({ fixture }: { fixture: Fixture | null }) {
   const { world, club, byId, clubById } = useStore();
   if (!club) return null;
-  const comp = world.competition!;
+  const comp = compOf(world, club.id)!;
   if (!fixture) return null;
   const home = clubById.get(fixture.home)!, away = clubById.get(fixture.away)!;
   const opp = home.id === club.id ? away : home;
@@ -214,17 +215,20 @@ export function NextGameTile({ fixture }: { fixture: Fixture | null }) {
 export function TableTile({ go }: { go: () => void }) {
   const { world, club, clubById } = useStore();
   if (!club) return null;
-  const comp = world.competition!;
+  const comp = compOf(world, club.id)!;
   if (comp.finalStandings) {
-    const rounds = comp.series.filter((s) => !s.winner);
-    const list = rounds.length ? rounds : comp.series.slice(-4);
+    // Staffeln: Pre-Playoffs und Playdowns nur der eigenen Staffel, ab dem Achtelfinale alle
+    const mine = (id: string) => clubById.get(id)?.leagueId === club.leagueId;
+    const shown = comp.series.filter((s) => s.stage === 'playoffs' || mine(s.high) || mine(s.low));
+    const rounds = shown.filter((s) => !s.winner);
+    const list = rounds.length ? rounds : shown.slice(-4);
     return (
       <section className="card tile">
-        <div className="row-between"><h3>Nachsaison</h3><button className="btn ghost small" onClick={go}>Liga</button></div>
+        <div className="row-between"><h3>Nachsaison</h3><button className="btn ghost small" onClick={go}>Ligen</button></div>
         <ul className="mini-table">
           {list.map((s) => (
             <li key={s.id} className={s.high === club.id || s.low === club.id ? 'me' : ''}>
-              <span className="muted small">{s.roundName}</span>
+              <span className="muted small">{s.roundName.replace(/^Pre-Playoffs.*/, 'Pre-PO').replace(/^Playdown-Finale/, 'PD-Finale')}</span>
               <span>{clubById.get(s.high)!.shortName} {s.winsHigh}:{s.winsLow} {clubById.get(s.low)!.shortName}</span>
             </li>
           ))}

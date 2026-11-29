@@ -1,3 +1,4 @@
+import { compOf, finalPlaceOf } from './leagues.ts';
 import type { World, Club, PhaseReport } from '@ehm/schema';
 import { payrollOf, baseFill, GOAL_LABEL } from './economy.ts';
 import { teamStrength } from './lineup.ts';
@@ -33,14 +34,14 @@ export interface SeasonReview {
 
 /** Erreichte Stufe: 5 Meister, 4 Finale, 3 Halbfinale, 2 Viertelfinale, 1 Pre-Playoffs/Platz ≤ 10, 0 gesichert, −1 Abstieg */
 function achieved(world: World, clubId: string): { level: number; text: string } {
-  const comp = world.competition!;
+  const comp = compOf(world, clubId)!;
   const inRound = (r: string) => comp.series.some((s) => s.roundName === r && (s.high === clubId || s.low === clubId));
-  const place = (comp.finalStandings?.indexOf(clubId) ?? 99) + 1;
+  const place = finalPlaceOf(world, clubId) ?? 99;
   if (comp.champion === clubId) return { level: 5, text: 'Meister' };
   if (inRound('Finale')) return { level: 4, text: 'Finale erreicht' };
   if (inRound('Halbfinale')) return { level: 3, text: 'Halbfinale erreicht' };
   if (inRound('Viertelfinale')) return { level: 2, text: 'Viertelfinale erreicht' };
-  if (comp.relegated === clubId) return { level: -1, text: 'abgestiegen' };
+  if (comp.down.includes(clubId) || comp.relegated === clubId) return { level: -1, text: 'abgestiegen' };
   if (place <= 10) return { level: 1, text: `Platz ${place}, Pre-Playoffs` };
   return { level: 0, text: `Platz ${place}, Klassenerhalt` };
 }
@@ -49,7 +50,7 @@ const euroK = (v: number) => fmtK(v, true);
 
 export function seasonReview(world: World, clubId: string): SeasonReview {
   const club = world.clubs.find((c) => c.id === clubId)!;
-  const comp = world.competition!;
+  const comp = compOf(world, clubId)!;
   const byId = new Map(world.players.map((p) => [p.id, p]));
   const lines: PhaseReport['lines'] = [];
 
@@ -132,7 +133,7 @@ export function seasonReview(world: World, clubId: string): SeasonReview {
 
 /** Saisonbilanz für alle Vereine anwenden; gibt die Bewertungen zurück */
 export function applySeasonReviews(world: World): { world: World; reviews: Map<string, SeasonReview> } {
-  const inComp = new Set(world.competition?.finalStandings ?? []);
+  const inComp = new Set(world.competitions.flatMap((c) => c.finalStandings ?? []));
   const reviews = new Map(world.clubs.filter((c) => inComp.has(c.id)).map((c) => [c.id, seasonReview(world, c.id)]));
   return { world: { ...world, clubs: world.clubs.map((c) => (reviews.has(c.id) ? { ...c, boardConfidence: reviews.get(c.id)!.confidenceAfter } : c)) }, reviews };
 }

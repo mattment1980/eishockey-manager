@@ -21,7 +21,8 @@ export const WorldSchema = z.object({
   players: z.array(PlayerSchema),
   staff: z.array(StaffSchema),
   managers: z.array(ManagerSchema),
-  competition: CompetitionSchema.nullable(),
+  /** Wettbewerbe der laufenden Saison, einer je Ligastufe (Staffeln innerhalb eines Wettbewerbs) */
+  competitions: z.array(CompetitionSchema).default([]),
   /** Scouting-Stand je menschlich geführtem Verein */
   scouting: z.record(ScoutingStateSchema),
   market: MarketSchema.default(EMPTY_MARKET),
@@ -30,7 +31,7 @@ export const WorldSchema = z.object({
   /** Sommerpause in Phasen (null = keine Sommerpause, Saison läuft) */
   offseason: OffseasonSchema.nullable().default(null),
   /** Manager entlassen (Ultimatum verfehlt) */
-  fired: z.object({ clubId: z.string(), season: z.number().int(), text: z.string() }).nullable().default(null),
+  fired: z.object({ clubId: z.string(), season: z.number().int(), text: z.string(), final: z.boolean().default(false) }).nullable().default(null),
   /** Abgeschlossene Saisons (neueste zuletzt) */
   archive: z.array(SeasonArchiveSchema).default([]),
 });

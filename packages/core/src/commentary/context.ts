@@ -2,6 +2,7 @@
  * Hintergrundwissen des Kommentators zu einem Spiel: Vereine, Tabelle, Form, Spieler mit Saisonzahlen.
  * Alles wird vor dem Anpfiff aus der Welt gelesen; der Kommentar selbst braucht danach nur noch das Spielergebnis.
  */
+import { compOf, finalPlaceOf } from '../leagues.ts';
 import type { Club, Fixture, World } from '@ehm/schema';
 import { regularTable, lastResults } from '../standings.ts';
 import { ageOn } from '../ratings.ts';
@@ -52,11 +53,11 @@ const nick = (c: Club) => (c.nickname ? `die ${c.nickname}` : c.name);
 
 /** Kontext für ein Pflichtspiel (Liga oder Serie) */
 export function commentaryContext(world: World, fixture: Fixture): CommentaryContext {
-  const comp = world.competition!;
+  const comp = compOf(world, fixture.home)!;
   const clubs = [fixture.home, fixture.away].map((id) => world.clubs.find((c) => c.id === id)!) as [Club, Club];
-  const table = fixture.stage === 'regular' ? regularTable(world) : [];
+  const table = fixture.stage === 'regular' ? regularTable(world, clubs[0].leagueId) : [];
   const played = table.some((r) => r.gp > 0);
-  const place = (id: string) => (played ? table.findIndex((r) => r.clubId === id) + 1 || null : comp.finalStandings ? comp.finalStandings.indexOf(id) + 1 || null : null);
+  const place = (id: string) => (played ? table.findIndex((r) => r.clubId === id) + 1 || null : comp.finalStandings ? finalPlaceOf(world, id) : null);
   const streak = (id: string) => {
     const res = lastResults(comp, id, 10).map((r) => r.code);
     let n = 0;
@@ -94,7 +95,7 @@ export function commentaryContext(world: World, fixture: Fixture): CommentaryCon
     derby: clubs[0].rivals.includes(clubs[1].id) || clubs[1].rivals.includes(clubs[0].id),
     stage: fixture.stage,
     series,
-    tableSize: world.clubs.filter((c) => c.leagueId === comp.leagueId).length,
+    tableSize: world.clubs.filter((c) => c.leagueId === clubs[0].leagueId).length,
   };
 }
 

@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { useStore } from '../../store.tsx';
 import { ClubEditor } from './ClubEditor.tsx';
+import { LeagueEditor } from './LeagueEditor.tsx';
 import { PlayerEditor } from './PlayerEditor.tsx';
 import { ImportWizard } from './ImportWizard.tsx';
 import { ExportPanel } from './ExportPanel.tsx';
 import { PageBanner } from '../../components/Scene.tsx';
 
 export type WorkshopMode = 'setup' | 'game';
-type Tab = 'clubs' | 'players' | 'import' | 'export';
+type Tab = 'leagues' | 'clubs' | 'players' | 'import' | 'export';
 
 /**
  * Datenwerkstatt.
@@ -27,10 +28,11 @@ export function Workshop({ mode, onClose }: { mode: WorkshopMode; onClose: () =>
           : 'Im laufenden Spiel lassen sich nur Namen und Farben ändern. Importe ergänzen den Spielstand (Zusammenführen).'}
       </p>
       <div className="tabs">
-        {([['clubs', 'Vereine'], ['players', 'Spieler'], ['import', 'Import'], ['export', 'Export']] as [Tab, string][]).map(([id, l]) => (
+        {([['leagues', 'Ligen'], ['clubs', 'Vereine'], ['players', 'Spieler'], ['import', 'Import'], ['export', 'Export']] as [Tab, string][]).map(([id, l]) => (
           <button key={id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>{l}</button>
         ))}
       </div>
+      {tab === 'leagues' && <LeagueEditor />}
       {tab === 'clubs' && <ClubEditor mode={mode} />}
       {tab === 'players' && <PlayerEditor mode={mode} />}
       {tab === 'import' && <ImportWizard mode={mode} />}
@@ -39,7 +41,7 @@ export function Workshop({ mode, onClose }: { mode: WorkshopMode; onClose: () =>
         <section className="card">
           <h3>Vorlage</h3>
           <p className="muted small">Den bearbeiteten Datensatz im Browser als Vorlage speichern – bei „Neues Spiel“ lässt er sich wieder laden. Für andere Geräte: unter „Export“ als Datei sichern.</p>
-          <button className="btn" onClick={() => setMsg(saveTemplate() ?? 'Vorlage gespeichert.')}>Als Vorlage speichern</button>
+          <button className="btn" onClick={() => { void saveTemplate().then((e) => setMsg(e ?? 'Vorlage gespeichert.')); }}>Als Vorlage speichern</button>
           {msg && <p className="small">{msg}</p>}
         </section>
       )}

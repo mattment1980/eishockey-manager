@@ -1,9 +1,6 @@
 import { useState } from 'react';
 import type { Club, Fixture } from '@ehm/schema';
-import {
-  nextFixtureOf, matchInputFor, commentaryContext, openSponsorTermine, weekStatus, stageLabel, fixturesOfDay, isImport, formatDate, addDays, pendingCtx,
-  type MatchResult, type Side, type CommentaryContext,
-} from '@ehm/core';
+import { nextFixtureOf, matchInputFor, commentaryContext, openSponsorTermine, weekStatus, stageLabel, fixturesOfDay, isImport, formatDate, addDays, pendingCtx, type MatchResult, type Side, type CommentaryContext, compOf, rulesOf, leagueOfClub, finalPlaceOf } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { Crest } from '../../components/Crest.tsx';
 import { LiveMatch } from '../../components/LiveMatch.tsx';
@@ -25,11 +22,11 @@ export function Matchday({ onTraining, onLeague }: { onTraining: () => void; onL
   const [live, setLive] = useState<{ result: MatchResult; fixture: Fixture; sides: [Club, Club]; context: CommentaryContext } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const comp = world.competition!;
   if (!club || !club.matchplan) return null;
+  const comp = compOf(world, club.id)!;
   const plan = club.matchplan;
-  const rules = world.countries[0].rules;
-  const format = world.leagues[0].format;
+  const rules = rulesOf(world, club.id);
+  const format = leagueOfClub(world, club.id).format;
   const next = nextFixtureOf(comp, club.id);
   const importsDressed = [...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies].filter((id) => isImport(byId.get(id)!, 'DE')).length;
   const lineupOk = importsDressed <= rules.importSlotsGame;
@@ -98,12 +95,12 @@ export function Matchday({ onTraining, onLeague }: { onTraining: () => void; onL
   const regularRunning = !comp.finalStandings;
   const mySeries = comp.series.filter((s) => s.high === club.id || s.low === club.id);
   const inActiveSeries = mySeries.some((s) => !s.winner);
-  const place = comp.finalStandings ? comp.finalStandings.indexOf(club.id) + 1 : 0;
+  const place = finalPlaceOf(world, club.id) ?? 0;
   const waitingForQuarter = !!comp.finalStandings && mySeries.length === 0 && place <= format.directPlayoffs[1];
   const eliminated = !!comp.finalStandings && !next && !inActiveSeries && !waitingForQuarter;
-  const survived = eliminated && mySeries.some((s) => s.stage === 'playdowns') && comp.relegated !== club.id;
+  const survived = eliminated && mySeries.some((s) => s.stage === 'playdowns') && !comp.down.includes(club.id);
   const locked = !!busy || simulating;
-  const status = !next ? (comp.relegated === club.id ? 'Abgestiegen' : survived ? 'Klassenerhalt geschafft' : eliminated ? 'Saison beendet – die übrigen Serien laufen noch' : waitingForQuarter ? `Platz ${place}: direkt im Viertelfinale – ihr wartet auf die Pre-Playoffs` : 'An diesem Spieltag spielfrei') : null;
+  const status = !next ? (comp.down.includes(club.id) ? 'Abgestiegen' : survived ? 'Klassenerhalt geschafft' : eliminated ? 'Saison beendet – die übrigen Serien laufen noch' : waitingForQuarter ? `Platz ${place}: direkt im ${comp.groups.length > 1 ? 'Achtelfinale' : 'Viertelfinale'} – ihr wartet auf die Pre-Playoffs` : 'An diesem Spieltag spielfrei') : null;
   const step = needsStart ? 0 : 1;
   const week0 = week ? dm(week.start) : '';
   const week1 = week ? `${dm(addDays(week.start, 6))}${addDays(week.start, 6).slice(0, 4)}` : '';
@@ -119,7 +116,7 @@ export function Matchday({ onTraining, onLeague }: { onTraining: () => void; onL
       <div className="cockpit-bar">
         <div className="cockpit-title">
           <b>{week ? `Woche ${week0} – ${week1}` : 'Woche'}</b>
-          <span className="muted small">{stageLabel(comp)}</span>
+          <span className="muted small">{stageLabel(comp, club.id)}</span>
           {openTermine > 0 && <span className="tag cockpit-sponsor" data-tip="Pflichttermine aus den Sponsorenverträgen: Termin „Werbedreh“ oder Spieltagsaktion „Business-Spieltag“ – offene Termine kosten Zufriedenheit">Sponsoren: {openTermine} Pflichttermin{openTermine > 1 ? 'e' : ''} offen</span>}
         </div>
         {week && (

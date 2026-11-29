@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { teamStrength, overall, ageOn, regularTable, nextFixtureOf, GOAL_LABEL, formatDate, injuryStatus, MOOD_LABEL, SPONSOR_LABEL } from '@ehm/core';
+import { teamStrength, overall, ageOn, regularTable, nextFixtureOf, GOAL_LABEL, formatDate, injuryStatus, MOOD_LABEL, SPONSOR_LABEL, compOf, rulesOf } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { EventLogCard } from './Events.tsx';
 import { SponsorsView } from './Sponsors.tsx';
@@ -40,18 +40,19 @@ export function Overview({ go }: { go: (t: Tab) => void }) {
 function ClubOverview({ go }: { go: (t: Tab) => void }) {
   const { world, club, players, byId, clubById } = useStore();
   const ranking = useMemo(
-    () => world.clubs.map((c) => ({ c, s: teamStrength(c.matchplan!, byId) })).sort((a, b) => b.s - a.s),
-    [world, byId],
+    // Rang der Kaderstärke innerhalb der eigenen Liga (Vereine ohne Spielbetrieb zählen nicht)
+    () => world.clubs.filter((c) => c.matchplan && c.leagueId === club?.leagueId).map((c) => ({ c, s: teamStrength(c.matchplan!, byId) })).sort((a, b) => b.s - a.s),
+    [world, byId, club?.leagueId],
   );
   if (!club) return null;
   const rank = ranking.findIndex((r) => r.c.id === club.id) + 1;
   const payroll = players.reduce((s, p) => s + (p.contract?.salary ?? 0), 0);
   const imports = players.filter((p) => !p.nationalities.includes('DE')).length;
-  const slots = world.countries[0].rules.importSlotsRoster;
+  const slots = rulesOf(world, club.id).importSlotsRoster;
   const avgAge = players.reduce((s, p) => s + ageOn(p.birthDate, world.date), 0) / players.length;
   const injured = players.filter((p) => injuryStatus(p, world.date) === 'injured').length;
   const stars = [...players].sort((a, b) => overall(b) - overall(a)).slice(0, 3);
-  const comp = world.competition!;
+  const comp = compOf(world, club.id)!;
   const table = regularTable(world);
   const place = table.findIndex((r) => r.clubId === club.id) + 1;
   const row = table[place - 1];
@@ -86,7 +87,7 @@ function ClubOverview({ go }: { go: (t: Tab) => void }) {
           <h3>Sportlich</h3>
           <dl>
             <div><dt>Tabelle</dt><dd>{row && row.gp ? `${place}. · ${row.pts} Pkt.` : '–'}</dd></div>
-            <div data-tip="Rang nach Stärke der Aufstellung"><dt>Kaderstärke</dt><dd>{rank}. von {world.clubs.length}</dd></div>
+            <div data-tip="Rang nach Stärke der Aufstellung"><dt>Kaderstärke</dt><dd>{rank}. von {ranking.length}</dd></div>
             <div><dt>Saisonziel</dt><dd>{club.seasonGoal ? GOAL_LABEL[club.seasonGoal] : '–'}</dd></div>
           </dl>
           <div className="ov-foot"><span>Form</span><FormStrip comp={comp} clubId={club.id} /></div>

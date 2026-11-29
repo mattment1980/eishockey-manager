@@ -46,7 +46,7 @@ describe('Match-Engine', () => {
 
 
 describe('Coaching, Matchups, Special Teams', () => {
-  const w = generateWorld(41);
+  const w = generateWorld(41, { singleLeague: true });
   const team = (i: number, patch: Partial<Matchplan> = {}) => {
     const c = w.clubs[i];
     return { clubId: c.id, name: c.name, shortName: c.shortName, plan: { ...c.matchplan!, ...patch }, players: w.players.filter((p) => p.contract?.clubId === c.id) };
@@ -94,7 +94,7 @@ describe('Aufstellung absichern', () => {
   it('Über-/Unterzahl mit nicht aufgestellten Spielern wird vor dem Spiel ersetzt', async () => {
     const core = await import('@ehm/core');
     const { generateWorld } = await import('@ehm/data');
-    const w = generateWorld(87);
+    const w = generateWorld(87, { singleLeague: true });
     const club = w.clubs[0];
     const plan = club.matchplan!;
     const roster = w.players.filter((p) => p.contract?.clubId === club.id);

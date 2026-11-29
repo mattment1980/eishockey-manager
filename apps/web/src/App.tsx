@@ -28,7 +28,7 @@ const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'training', label: 'Training', icon: 'M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12' },
   { id: 'staff', label: 'Staff', icon: 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1M17 4l1.5 1.5L21 3' },
   { id: 'match', label: 'Woche', icon: 'M4 9c0-1.7 3.6-3 8-3s8 1.3 8 3v5c0 1.7-3.6 3-8 3s-8-1.3-8-3zM4 9c0 1.7 3.6 3 8 3s8-1.3 8-3' },
-  { id: 'league', label: 'Liga', icon: 'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6M10 17h4' },
+  { id: 'league', label: 'Ligen', icon: 'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6M10 17h4' },
 ];
 
 export function App() {
@@ -59,12 +59,15 @@ export function App() {
           <div className="fired-card card">
             <Scene img="summer/entlassung" className="card-scene" />
             <div className="muted small">Pressemitteilung</div>
-            <h2>Trennung</h2>
+            <h2>{world.fired.final ? 'Game Over' : 'Trennung'}</h2>
             <p>{world.fired.text}</p>
-            <p className="muted small">Die Manager-Karriere mit Vereinswechsel kommt später. Bis dahin kannst du ein neues Spiel starten – oder der Vorstand gibt dir eine allerletzte Chance (Vertrauen 25 %).</p>
+            {world.fired.final
+              ? <p className="muted small">Mit dem Abstieg aus der Oberliga endet der Profi-Spielbetrieb. Starte ein neues Spiel – oder lade einen älteren Spielstand im Hauptmenü.</p>
+              : <p className="muted small">Die Manager-Karriere mit Vereinswechsel kommt später. Bis dahin kannst du ein neues Spiel starten – oder der Vorstand gibt dir eine allerletzte Chance (Vertrauen 25 %).</p>}
             <div className="st-row">
               <button className="btn primary" onClick={newGame}>Neues Spiel</button>
-              <button className="btn" onClick={lastChance}>Letzte Chance</button>
+              {!world.fired.final && <button className="btn" onClick={lastChance}>Letzte Chance</button>}
+              <button className="btn ghost" onClick={toMenu}>Hauptmenü</button>
             </div>
           </div>
         </div>

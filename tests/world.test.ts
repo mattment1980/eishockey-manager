@@ -19,7 +19,7 @@ describe('Weltgenerator', () => {
     expect(checkReferences(world)).toEqual([]);
   });
   it('ist deterministisch', () => {
-    expect(exportWorldJson(generateWorld(2026))).toBe(exportWorldJson(world));
+    expect(exportWorldJson(generateWorld(2026, { singleLeague: true }))).toBe(exportWorldJson(world));
   });
   it('übersteht Export und Import', () => {
     const res = importWorldJson(exportWorldJson(world));

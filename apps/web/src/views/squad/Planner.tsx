@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Player } from '@ehm/schema';
-import { overall, toDisplay, ageOn, marketInfo, contractCost, TARGET, formatDate, payrollOf } from '@ehm/core';
+import { overall, toDisplay, ageOn, marketInfo, contractCost, TARGET, formatDate, payrollOf, humanComp, rulesOfFor, humanClub } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { Negotiation } from '../../components/Negotiation.tsx';
 import { PlayerName, ClubName, useUi } from '../../ui.tsx';
@@ -18,7 +18,7 @@ export function Planner() {
   if (!club) return null;
   const season = world.season;
   const next = season + 1;
-  const rules = world.countries[0].rules;
+  const rules = humanClub(world) ? rulesOfFor(world, humanClub(world)!.id, season) : world.countries[0].rules;
   const all = world.players;
   const staying = all.filter((p) => p.contract?.clubId === club.id && p.contract.untilSeason > season && !(p.nextContract && p.nextContract.clubId !== club.id));
   const arriving = all.filter((p) => p.nextContract?.clubId === club.id);
@@ -29,7 +29,7 @@ export function Planner() {
   const cost = staying.reduce((s, p) => s + contractCost(p.contract!), 0) + arriving.reduce((s, p) => s + contractCost(p.nextContract!), 0);
   const staff = payrollOf(world, club.id).staff;
   const open = world.market.offers.filter((o) => o.clubId === club.id && o.status === 'open');
-  const negotiationsOpen = world.date >= `${season}-11-01` || world.competition!.finished;
+  const negotiationsOpen = world.date >= `${season}-11-01` || !!humanComp(world)?.finished;
 
   const row = (p: Player, extra: React.ReactNode, onClick?: () => void) => (
     <li key={p.id} onClick={onClick ?? (() => openPlayer(p.id))}>

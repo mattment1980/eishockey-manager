@@ -3,6 +3,7 @@ import { hash01 } from './calendar.ts';
 import { businessManager } from './sponsors/index.ts';
 import { bookExpense } from './economy.ts';
 import { humanClub } from './managers.ts';
+import { compOf, nextLeagueOf } from './leagues.ts';
 
 /**
  * Vorstandssitzung (Sommerpause, Phase Saisonbilanz).
@@ -115,20 +116,32 @@ export function applyBoardMeeting(world: World, board: NonNullable<World['offsea
 /** Ultimatum auswerten (Saisonbilanz): verfehlt → Entlassung, erfüllt → aufgehoben */
 export function checkUltimatum(world: World, clubId: string, sportGrade: number): { world: World; note: string | null } {
   const club = world.clubs.find((c) => c.id === clubId)!;
-  if (!club.ultimatum || club.ultimatum.season !== world.competition?.year) return { world, note: null };
+  if (!club.ultimatum || club.ultimatum.season !== (compOf(world, clubId)?.year ?? world.season)) return { world, note: null };
   const cleared = { ...world, clubs: world.clubs.map((c) => (c.id === clubId ? { ...c, ultimatum: null } : c)) };
   if (sportGrade < 0) {
     return {
-      world: { ...cleared, fired: { clubId, season: world.season, text: `Ultimatum verfehlt: Der Vorstand von ${club.name} trennt sich von dir.` } },
+      world: { ...cleared, fired: { clubId, season: world.season, text: `Ultimatum verfehlt: Der Vorstand von ${club.name} trennt sich von dir.`, final: false } },
       note: 'Ultimatum verfehlt – der Vorstand zieht die Konsequenzen.',
     };
   }
   return { world: cleared, note: 'Ultimatum erfüllt – der Vorstand hält Wort.' };
 }
 
-/** Nach der Entlassung: letzte Chance (Weiterspielen mit 25 % Vertrauen) */
+/**
+ * Abstieg aus der untersten spielbaren Liga (Oberliga → Regionalliga): Der Spielbetrieb endet, der Manager ist entlassen
+ * (Entscheidung Matthias: Game Over, keine letzte Chance).
+ */
+export function checkDropOut(world: World, clubId: string): World {
+  const comp = compOf(world, clubId);
+  if (!comp?.down.includes(clubId)) return world;
+  if (nextLeagueOf(world, clubId).playable) return world;
+  const club = world.clubs.find((c) => c.id === clubId)!;
+  return { ...world, fired: { clubId, season: world.season, final: true, text: `${club.name} steigt in die Regionalliga ab. Der Profi-Spielbetrieb endet – und damit auch deine Zeit als Manager.` } };
+}
+
+/** Nach der Entlassung: letzte Chance (Weiterspielen mit 25 % Vertrauen) – nicht nach dem Abstieg aus dem Profibereich */
 export function lastChance(world: World): World {
-  if (!world.fired) return world;
+  if (!world.fired || world.fired.final) return world;
   const id = world.fired.clubId;
   return { ...world, fired: null, clubs: world.clubs.map((c) => (c.id === id ? { ...c, boardConfidence: 25 } : c)) };
 }

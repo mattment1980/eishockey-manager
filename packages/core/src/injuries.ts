@@ -1,4 +1,5 @@
 import type { World, Player, Injury, InjuryKind, Matchplan, Fixture, News, Club } from '@ehm/schema';
+import { compOf, rulesOf } from './leagues.ts';
 import type { MatchResult } from './engine/types.ts';
 import { addDays, daysBetween, hash01, formatDate } from './calendar.ts';
 import { overall, ageOn } from './ratings.ts';
@@ -236,10 +237,10 @@ export function coverPlan(plan: Matchplan, roster: Player[], date: string): { pl
 /** Vor einem Spieltag: Ausfälle in allen Aufstellungen ersetzen; KI baut nach Rückkehrern neu auf */
 export function coverInjuries(world: World, date: string): World {
   const news: News[] = [];
-  const playoffs = !!world.competition?.finalStandings;
   let players = world.players;
   const clubs = world.clubs.map((c): Club => {
     if (!c.matchplan) return c;
+    const playoffs = !!compOf(world, c.id)?.finalStandings;
     let roster = players.filter((p) => p.contract?.clubId === c.id);
     if (c.controller.type === 'ai') {
       // KI: angeschlagene Spieler nur in den Playoffs einsetzen
@@ -256,7 +257,7 @@ export function coverInjuries(world: World, date: string): World {
         try {
           const avail = roster.filter((p) => isAvailable(p, date));
           const plan = autoMatchplan(avail, {
-            countryCode: 'DE', importSlotsGame: world.countries[0].rules.importSlotsGame, tactics: c.matchplan.tactics,
+            countryCode: 'DE', importSlotsGame: rulesOf(world, c.id).importSlotsGame, tactics: c.matchplan.tactics,
             keep: { specialTeams: c.matchplan.specialTeams, matchups: c.matchplan.matchups, rules: c.matchplan.rules, captain: c.matchplan.captain },
           });
           return { ...c, matchplan: plan };

@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { Rng, roundRobinSchedule, standings, playDays, regularTable, nextFixtureOf, playDay, initScouting, playerView, levelOf, liquidityForecast, payrollOf } from '@ehm/core';
 import { generateWorld } from '@ehm/data';
-import { world } from './helpers.ts';
+import { world, comp } from './helpers.ts';
 
 describe('Saison', () => {
   it('Spielplan: 52 Spiele je Verein, 26 daheim', () => {
@@ -31,8 +31,8 @@ function fmt0() {
 
 describe('Wettbewerb', () => {
   it('spielt eine komplette Saison mit Playoffs und Playdowns', () => {
-    const w = playDays(generateWorld(11), 1000);
-    const c = w.competition!;
+    const w = playDays(generateWorld(11, { singleLeague: true }), 1000);
+    const c = comp(w)!;
     expect(c.finished).toBe(true);
     expect(c.champion).toBeTruthy();
     expect(c.relegated).toBeTruthy();
@@ -45,28 +45,28 @@ describe('Wettbewerb', () => {
     expect(c.fixtures.filter((f) => f.stage !== 'regular').every((f) => f.result!.decidedIn !== 'SO')).toBe(true);
   });
   it('übernimmt live gespielte Partien', () => {
-    const w0 = generateWorld(12);
+    const w0 = generateWorld(12, { singleLeague: true });
     const clubId = w0.clubs[0].id;
-    const f = nextFixtureOf(w0.competition!, clubId)!;
+    const f = nextFixtureOf(comp(w0)!, clubId)!;
     const { world, results } = playDay(w0);
-    expect(world.competition!.day).toBe(1);
+    expect(comp(world)!.day).toBe(1);
     expect(results[f.id]).toBeTruthy();
-    expect(world.competition!.fixtures.find((x) => x.id === f.id)!.result).toBeTruthy();
+    expect(comp(world)!.fixtures.find((x) => x.id === f.id)!.result).toBeTruthy();
   });
 });
 
 
 describe('Kalender, Wirtschaft, Scouting', () => {
   it('vergibt Termine und eine Wechselfrist vor den Playoffs', () => {
-    const w = generateWorld(21);
-    const c = w.competition!;
+    const w = generateWorld(21, { singleLeague: true });
+    const c = comp(w)!;
     const first = c.fixtures.find((f) => f.day === 1)!;
     expect(first.date >= '2026-09-12' && first.date < '2026-09-20').toBe(true);
     const lastRegular = c.fixtures.filter((f) => f.stage === 'regular').map((f) => f.date).sort().pop()!;
     expect(c.transferDeadline < lastRegular).toBe(true);
   });
   it('bucht Einnahmen und Ausgaben über die Saison', () => {
-    const w = playDays(generateWorld(22), 1000);
+    const w = playDays(generateWorld(22, { singleLeague: true }), 1000);
     for (const club of w.clubs) {
       const months = club.finances.ledger.map((m) => m.month);
       expect(months[0]).toBe('2026-08');
@@ -78,12 +78,12 @@ describe('Kalender, Wirtschaft, Scouting', () => {
     }
   });
   it('Liquiditätsprognose reicht bis Juli', () => {
-    const w = playDays(generateWorld(23), 10);
+    const w = playDays(generateWorld(23, { singleLeague: true }), 10);
     const f = liquidityForecast(w, w.clubs[0].id);
     expect(f[f.length - 1].month).toBe('2027-07');
   });
   it('Scouting: Kenntnis steigt durch Spiele und Scouts', () => {
-    let w = generateWorld(24);
+    let w = generateWorld(24, { singleLeague: true });
     const me = w.clubs[0].id;
     w = initScouting(w, me);
     const foreignFree = w.players.find((p) => !p.contract && !p.nationalities.includes('DE'))!;
@@ -104,10 +104,10 @@ describe('Saisonarchiv', () => {
   it('Saisonwechsel archiviert Tabelle, Teamstatistik und Spielerkarrieren', async () => {
     const core = await import('@ehm/core');
     const data = await import('@ehm/data');
-    let w = data.generateWorld(86);
+    let w = data.generateWorld(86, { singleLeague: true });
     w = core.playDays(w, 400);
-    const year = w.competition!.year;
-    const top = Object.entries(w.competition!.stats.regular).sort((a, b) => b[1].g + b[1].a - a[1].g - a[1].a)[0];
+    const year = comp(w)!.year;
+    const top = Object.entries(comp(w)!.stats.regular).sort((a, b) => b[1].g + b[1].a - a[1].g - a[1].a)[0];
     while (data.offseasonPhase(w) !== null) w = data.advanceOffseason(w);
     expect(w.archive).toHaveLength(1);
     const a = w.archive[0];

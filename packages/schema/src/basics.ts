@@ -2,7 +2,7 @@
 import { z } from 'zod';
 
 /** Version des Spielstand-Formats. Bei Änderungen erhöhen und Migration ergänzen. */
-export const SCHEMA_VERSION = 21;
+export const SCHEMA_VERSION = 22;
 
 /** Interne Attributskala 1–200 (Anzeige 1–20). */
 export const Rating = z.number().int().min(1).max(200);
@@ -101,8 +101,14 @@ export type Bonus = z.infer<typeof BonusSchema>;
 export const ClausesSchema = z.object({
   /** Ausstiegsklausel: Spieler darf im Sommer für ein Angebot aus einer stärkeren Liga gehen */
   exit: z.boolean(),
-  /** Abstiegsklausel: Vertrag endet bei Abstieg */
+  /** Abstiegsklausel: Spieler darf bei Abstieg gehen (Vertrag endet) */
   relegation: z.boolean(),
+  /** Ligavertrag: gilt nur, wenn der Verein in dieser Ligastufe spielt (1 = höchste); sonst ungültig */
+  league: z.number().int().nullable().default(null),
+  /** Gehalt bei Aufstieg um diesen Anteil höher (0,2 = +20 %) */
+  promotionRaise: z.number().min(0).max(1).default(0),
+  /** Gehalt bei Abstieg um diesen Anteil niedriger (0,2 = −20 %) */
+  relegationCut: z.number().min(0).max(1).default(0),
 });
 export type Clauses = z.infer<typeof ClausesSchema>;
 
@@ -126,7 +132,7 @@ export const ContractSchema = z.object({
   role: PlayerRoleSchema,
   perks: PerksSchema.default(NO_PERKS),
   bonus: BonusSchema.default({ perPoint: 0, playoffs: 0 }),
-  clauses: ClausesSchema.default({ exit: false, relegation: false }),
+  clauses: ClausesSchema.default({ exit: false, relegation: false, league: null, promotionRaise: 0, relegationCut: 0 }),
   promises: z.array(PromiseSchema).default([]),
   /** Saison (Startjahr), ab der dieser Vertrag gilt */
   fromSeason: z.number().int().optional(),
@@ -138,7 +144,7 @@ export function makeContract(base: Pick<Contract, 'clubId' | 'salary' | 'untilSe
   return {
     perks: { ...NO_PERKS },
     bonus: { perPoint: 0, playoffs: 0 },
-    clauses: { exit: false, relegation: false },
+    clauses: { exit: false, relegation: false, league: null, promotionRaise: 0, relegationCut: 0 },
     promises: [],
     ...base,
   };

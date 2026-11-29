@@ -1,4 +1,5 @@
-import { ensureStaff } from './generator.ts';
+import { ensureStaff, ensureLeagueSystem } from './generator.ts';
+import { LEAGUE_2, REGION_L2 } from './leagueSystem.ts';
 import { WorldSchema, SCHEMA_VERSION, type World } from '@ehm/schema';
 import { defaultRules, seedChemistry, seedFamiliarity, seedDevRef, Rng, ensureSponsors, ensureStadium } from '@ehm/core';
 
@@ -106,6 +107,20 @@ export function migrateWorld(raw: unknown): unknown {
     // Lücken 29.11.2026: Sperren, Staff-Vertragsgespräche, Kapitänswahl in der Kaderplanung (Standardwerte)
     w.schemaVersion = 21;
   }
+  if (w.schemaVersion === 21) {
+    // Ligensystem (29.11.2026): mehrere Wettbewerbe; die bisherige Liga wird zur 2. Hockey-Bundesliga.
+    // Neue Ligen und Vereine ergänzt ensureLeagueSystem nach dem Parsen (Spielbetrieb ab der nächsten Saison).
+    const comp = w.competition as Record<string, unknown> | null | undefined;
+    w.competitions = comp ? [comp] : [];
+    delete w.competition;
+    if (Array.isArray(w.leagues)) {
+      w.leagues = (w.leagues as Record<string, unknown>[]).map((l) => (l.id === LEAGUE_2.id ? { ...LEAGUE_2, format: { ...LEAGUE_2.format, ...(l.format as object) } } : l));
+    }
+    if (Array.isArray(w.clubs)) {
+      w.clubs = (w.clubs as Record<string, unknown>[]).map((c) => ({ ...c, region: c.region ?? REGION_L2[String(c.shortName)] ?? 'south' }));
+    }
+    w.schemaVersion = 22;
+  }
   void SCHEMA_VERSION;
   return w;
 }
@@ -113,7 +128,7 @@ export function migrateWorld(raw: unknown): unknown {
 /** Alte Spielstände: Reihen bekommen eine Anfangschemie (vor v6), Vereine eine Taktik-Eingespieltheit (vor v7) */
 export function ensureChemistry(world: World): World {
   // medizinische Abteilung und Staff-Markt (ab v13)
-  let w = ensureStadium(ensureSponsors(ensureStaff(seedDevRef(seedFamiliarity(world)))));
+  let w = ensureStadium(ensureSponsors(ensureStaff(seedDevRef(seedFamiliarity(ensureLeagueSystem(world))))));
   if (Object.keys(w.chemistry).length > 0) return w;
   const rng = new Rng(w.seed + 606);
   w = seedChemistry(w, () => rng.next());

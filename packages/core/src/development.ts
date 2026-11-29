@@ -1,3 +1,4 @@
+import { compOf, fixturesOfClub } from './leagues.ts';
 import type { World, Player, SkaterAttribute, GoalieAttribute, News, TestDay } from '@ehm/schema';
 import { SKATER_ATTRIBUTES, GOALIE_ATTRIBUTES } from '@ehm/schema';
 import { overall, toDisplay, ageOn, talentStars } from './ratings.ts';
@@ -91,9 +92,10 @@ export interface DevFactors {
 
 /** Eiszeitfaktor aus der laufenden Saison (Tribüne bremst, viel Eiszeit fördert) */
 function playtimeFactor(world: World, p: Player): number {
-  const st = world.competition?.stats.regular[p.id];
-  const played = world.competition?.fixtures.filter((f) => f.result && f.stage === 'regular' && p.contract && (f.home === p.contract.clubId || f.away === p.contract.clubId)).length ?? 0;
   if (!p.contract) return 0.75; // vereinslos: nur Eigentraining
+  const comp = compOf(world, p.contract.clubId);
+  const st = comp?.stats.regular[p.id];
+  const played = fixturesOfClub(world, p.contract.clubId).filter((f) => f.result && f.stage === 'regular').length;
   if (played < 4) return 1; // Saison hat kaum begonnen
   if (!st || st.gp === 0) return 0.7;
   const share = st.gp / played;

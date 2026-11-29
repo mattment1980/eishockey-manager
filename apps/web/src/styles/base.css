@@ -219,3 +219,5 @@ ul.plain li:last-child { border-bottom: 0; }
 .bc-stats b.loss { color: #f87171; }
 .bc-trend .formpills { line-height: 1; }
 @media (max-width: 1380px) { .bc-stats > div { padding: 0 11px; } }
+/* Ladebildschirm, solange der Spielstand aus dem Speicher kommt */
+.boot-screen { min-height: 100vh; display: grid; place-items: center; background: var(--bg); }

@@ -1,12 +1,13 @@
 import {
   SCHEMA_VERSION, SKATER_ATTRIBUTES, GOALIE_ATTRIBUTES,
   type World, type Player, type Position, type Staff, type Club, type Trait, type TraitId,
-  type SkaterAttribute, type GoalieAttribute, type StaffRole, type Manager,
+  type SkaterAttribute, type GoalieAttribute, type StaffRole, type Manager, type League,
 } from '@ehm/schema';
 import { Rng, clamp, autoMatchplan, beginSeason, seedChemistry, seedFamiliarity, seedDevRef, staffSalary, ensureSponsors, ensureStadium } from '@ehm/core';
 import { DEFAULT_TACTICS, EMPTY_MARKET, makeContract, TrainingSchema, ClubEventsSchema, ClubSponsorsSchema, ClubStadiumSchema, type Tactics } from '@ehm/schema';
 import { NAMES, IMPORT_ORIGINS } from './names.ts';
-import { COUNTRY_DE, LEAGUE_DEL2_MODEL, CLUBS_DEL2_MODEL, BUDGET_BY_PROFILE } from './del2.ts';
+import { COUNTRY_DE, CLUBS_DEL2_MODEL, BUDGET_BY_PROFILE, type ClubTemplate } from './del2.ts';
+import { ALL_LEAGUES, CLUBS_L1, CLUBS_L3N, CLUBS_L3S, LEAGUE_1, LEAGUE_2, LEAGUE_3N, LEAGUE_3S, LEVEL_IMPORTS, LEVEL_QUALITY, REGION_L2 } from './leagueSystem.ts';
 
 type Boost = Partial<Record<SkaterAttribute, number>>;
 
@@ -62,6 +63,8 @@ export interface GenerateOptions {
   freeAgents?: number;
   /** Präfix für IDs neu erzeugter Personen (z. B. bei späteren Saisons, um Kollisionen zu vermeiden) */
   idPrefix?: string;
+  /** nur die 2. Liga (14 Vereine) – für schnelle Tests und Werkzeuge */
+  singleLeague?: boolean;
 }
 
 export class WorldGenerator {
@@ -87,70 +90,35 @@ export class WorldGenerator {
     const clubs: Club[] = [];
     const managers: Manager[] = [];
 
-    for (const tpl of CLUBS_DEL2_MODEL) {
-      const clubId = `c-${tpl.shortName.toLowerCase()}`;
-      // Leistungsdichte der Liga: Abstände zwischen den Vereinen gestaucht (realistische Ausgeglichenheit)
-      const base = 100 + (tpl.base - 100) * LEAGUE_SPREAD;
-      const roster = this.generateRoster(clubId, base, tpl.profile === 'promoted' ? 3 : 4);
-      players.push(...roster);
-      staff.push(...this.generateStaff(clubId, base));
-      const budget = Math.round((BUDGET_BY_PROFILE[tpl.profile] * this.rng.float(0.9, 1.1)) / 10_000) * 10_000;
-      const managerId = this.id('m');
-      managers.push({ id: managerId, name: this.personName('DE').join(' '), type: 'ai', reputation: clamp(Math.round(tpl.base / 2 + this.rng.normal(0, 8)), 10, 90), clubId });
-      const club: Club = {
-        id: clubId,
-        name: [tpl.prefix, tpl.city, tpl.nickname].filter(Boolean).join(' '),
-        shortName: tpl.shortName,
-        city: tpl.city,
-        nickname: tpl.nickname,
-        colors: { primary: tpl.colors[0], secondary: tpl.colors[1] },
-        profile: tpl.profile,
-        arena: { name: `Eisarena ${tpl.city}`, capacity: tpl.capacity },
-        finances: { budget, balance: Math.round(budget * this.rng.float(0.08, 0.22)), ticketPrice: 20, sponsorIncome: 0, mediaIncome: 0, salaryBudget: 0, ledger: [], attendance: [] },
-        seasonGoal: null,
-        fanBase: clamp(Math.round(tpl.capacity / 80 + this.rng.normal(0, 5)), 10, 100),
-        boardConfidence: 60,
-        controller: { type: 'ai', managerId },
-        leagueId: LEAGUE_DEL2_MODEL.id,
-        matchplan: null,
-        familiarity: {},
-        training: TrainingSchema.parse({}),
-        mood: { fans: 50, sponsors: 50 },
-        events: ClubEventsSchema.parse({}),
-        sponsors: ClubSponsorsSchema.parse({}),
-        stadium: ClubStadiumSchema.parse({}),
-        rivals: [],
-        ultimatum: null,
-        ambition: 0,
-      };
-      club.matchplan = autoMatchplan(roster, { countryCode: COUNTRY_DE.code, importSlotsGame: COUNTRY_DE.rules.importSlotsGame, tactics: this.rng.pick(TACTIC_STYLES)() });
-      clubs.push(club);
+    // Ligensystem: 2. Liga zuerst (bisherige Testliga – gleiche Zufallsfolge wie früher für ihre Vereine), dann 1. Liga und Oberliga
+    const plan: { tpl: ClubTemplate; league: typeof LEAGUE_1; region: 'north' | 'south' }[] = [
+      ...CLUBS_DEL2_MODEL.map((tpl) => ({ tpl, league: LEAGUE_2, region: REGION_L2[tpl.shortName] ?? 'south' as const })),
+      ...(this.opts.singleLeague ? [] : [
+        ...CLUBS_L1.map((tpl) => ({ tpl, league: LEAGUE_1, region: tpl.region })),
+        ...CLUBS_L3N.map((tpl) => ({ tpl, league: LEAGUE_3N, region: tpl.region })),
+        ...CLUBS_L3S.map((tpl) => ({ tpl, league: LEAGUE_3S, region: tpl.region })),
+      ]),
+    ];
+    for (const { tpl, league, region } of plan) {
+      clubs.push(this.makeClub(tpl, league, region, players, staff, managers));
     }
-
     // Vereinslose Spieler (Transfermarkt)
-    const fa = this.opts.freeAgents ?? 60;
-    const faPositions: Position[] = ['C', 'LW', 'RW', 'LD', 'RD', 'G'];
-    for (let i = 0; i < fa; i++) {
-      const pos = this.rng.weighted(faPositions, [3, 3, 3, 3, 3, 1.2]);
-      const imp = this.rng.chance(0.35);
-      const nat = imp ? this.rng.weighted(IMPORT_ORIGINS.map((o) => o[0]), IMPORT_ORIGINS.map((o) => o[1])) : 'DE';
-      players.push(this.generatePlayer({ position: pos, quality: this.rng.normal(imp ? 96 : 86, 8), age: this.rng.int(19, 34), nationality: nat, clubId: null }));
-    }
+    players.push(...this.freeAgents(this.opts.freeAgents ?? (this.opts.singleLeague ? 60 : 150)));
 
     const base: World = {
       schemaVersion: SCHEMA_VERSION,
       id: `world-${this.opts.seed}`,
-      name: 'Testwelt (DEL2-Modell)',
+      name: 'Testwelt',
       seed: this.opts.seed,
       season: this.season,
       date: this.date,
       countries: [COUNTRY_DE],
-      leagues: [LEAGUE_DEL2_MODEL],
+      leagues: this.opts.singleLeague ? [LEAGUE_2] : structuredClone(ALL_LEAGUES),
       clubs,
       players,
       staff,
       managers,
-      competition: null,
+      competitions: [],
       scouting: {},
       market: structuredClone(EMPTY_MARKET),
       archive: [],
@@ -159,6 +127,72 @@ export class WorldGenerator {
       fired: null,
     };
     return beginSeason(ensureStadium(seedDevRef(seedFamiliarity(seedChemistry(base, () => this.rng.next())))), this.opts.seed);
+  }
+
+  /** Verein mit Kader, Staff und Manager erzeugen (Stärke und Etat nach Ligastufe) */
+  makeClub(tpl: ClubTemplate, league: League, region: 'north' | 'south', players: Player[], staff: Staff[], managers: Manager[]): Club {
+    const clubId = `c-${tpl.shortName.toLowerCase()}`;
+    // Leistungsdichte der Liga: Abstände zwischen den Vereinen gestaucht (realistische Ausgeglichenheit), Stufe verschiebt das Niveau
+    const base = 100 + (tpl.base - 100) * LEAGUE_SPREAD + (LEVEL_QUALITY[league.level] ?? 0);
+    const imports = Math.max(1, (LEVEL_IMPORTS[league.level] ?? 4) - (tpl.profile === 'promoted' ? 1 : 0));
+    // Gehälter nach Gehaltsniveau der Liga; in Ligen mit Abstieg haben viele Verträge eine Gehaltsanpassung bei Auf-/Abstieg
+    const pay = league.payFactor ?? 1;
+    const withPay = <T extends { contract: Player['contract'] }>(x: T, round: number): T =>
+      (x.contract ? { ...x, contract: { ...x.contract, salary: Math.round((x.contract.salary * pay) / round) * round } } : x);
+    const roster = this.generateRoster(clubId, base, imports).map((p) => {
+      const q = withPay(p, 500);
+      if (!q.contract || !this.rng.chance(0.6)) return q;
+      return { ...q, contract: { ...q.contract, clauses: { ...q.contract.clauses, relegationCut: 0.3, promotionRaise: 0.3 } } };
+    });
+    players.push(...roster);
+    staff.push(...this.generateStaff(clubId, base).map((x) => withPay(x, 1000)));
+    const budget = Math.round((BUDGET_BY_PROFILE[tpl.profile] * league.budgetFactor * this.rng.float(0.9, 1.1)) / 10_000) * 10_000;
+    const managerId = this.id('m');
+    managers.push({ id: managerId, name: this.personName('DE').join(' '), type: 'ai', reputation: clamp(Math.round(tpl.base / 2 + this.rng.normal(0, 8) + (2 - league.level) * 8), 10, 95), clubId });
+    const club: Club = {
+      id: clubId,
+      name: [tpl.prefix, tpl.city, tpl.nickname].filter(Boolean).join(' '),
+      shortName: tpl.shortName,
+      city: tpl.city,
+      nickname: tpl.nickname,
+      colors: { primary: tpl.colors[0], secondary: tpl.colors[1] },
+      profile: tpl.profile,
+      arena: { name: `Eisarena ${tpl.city}`, capacity: tpl.capacity },
+      finances: { budget, balance: Math.round(budget * this.rng.float(0.08, 0.22)), ticketPrice: 20, sponsorIncome: 0, mediaIncome: 0, salaryBudget: 0, ledger: [], attendance: [] },
+      seasonGoal: null,
+      fanBase: clamp(Math.round(tpl.capacity / 80 + this.rng.normal(0, 5)), 10, 100),
+      boardConfidence: 60,
+      controller: { type: 'ai', managerId },
+      leagueId: league.id,
+      region,
+      matchplan: null,
+      familiarity: {},
+      training: TrainingSchema.parse({}),
+      mood: { fans: 50, sponsors: 50 },
+      events: ClubEventsSchema.parse({}),
+      sponsors: ClubSponsorsSchema.parse({}),
+      stadium: ClubStadiumSchema.parse({}),
+      rivals: [],
+      ultimatum: null,
+      ambition: 0,
+    };
+    const slots = league.rules?.importSlotsGame ?? COUNTRY_DE.rules.importSlotsGame;
+    club.matchplan = autoMatchplan(roster, { countryCode: COUNTRY_DE.code, importSlotsGame: slots, tactics: this.rng.pick(TACTIC_STYLES)() });
+    return club;
+  }
+
+  /** Vereinslose Spieler, Niveau über alle Ligen gestreut */
+  freeAgents(n: number): Player[] {
+    const out: Player[] = [];
+    const faPositions: Position[] = ['C', 'LW', 'RW', 'LD', 'RD', 'G'];
+    for (let i = 0; i < n; i++) {
+      const pos = this.rng.weighted(faPositions, [3, 3, 3, 3, 3, 1.2]);
+      const imp = this.rng.chance(0.35);
+      const nat = imp ? this.rng.weighted(IMPORT_ORIGINS.map((o) => o[0]), IMPORT_ORIGINS.map((o) => o[1])) : 'DE';
+      const lvl = this.opts.singleLeague ? 0 : this.rng.weighted([20, 0, -16], [0.25, 0.4, 0.35]);
+      out.push(this.generatePlayer({ position: pos, quality: this.rng.normal(imp ? 96 : 86, 8) + lvl, age: this.rng.int(19, 34), nationality: nat, clubId: null }));
+    }
+    return out;
   }
 
   private generateRoster(clubId: string, base: number, imports: number): Player[] {
@@ -400,4 +434,23 @@ export function ensureStaff(world: World): World {
     for (let i = 0; i < n; i++) added.push(gen.staffMember(r, null, 60 + i * 22, world.season));
   }
   return { ...world, staff: [...world.staff, ...added] };
+}
+
+/**
+ * Ältere Spielstände (eine Liga): fehlende Ligen des Ligensystems samt Vereinen und Spielern ergänzen.
+ * Die neuen Ligen spielen ab der nächsten Saison (der laufende Wettbewerb bleibt unverändert).
+ */
+export function ensureLeagueSystem(world: World): World {
+  if (world.leagues.length > 1 || world.leagues[0]?.id !== LEAGUE_2.id) return world;
+  const gen = new WorldGenerator({ seed: world.seed + 2222, season: world.season, idPrefix: 'L-' });
+  const players: Player[] = [], staff: Staff[] = [], managers: Manager[] = [];
+  const taken = new Set(world.clubs.map((c) => c.shortName));
+  const clubs = [
+    ...CLUBS_L1.map((tpl) => ({ tpl, league: LEAGUE_1 })),
+    ...CLUBS_L3N.map((tpl) => ({ tpl, league: LEAGUE_3N })),
+    ...CLUBS_L3S.map((tpl) => ({ tpl, league: LEAGUE_3S })),
+  ].filter((x) => !taken.has(x.tpl.shortName)).map(({ tpl, league }) => gen.makeClub(tpl, league, tpl.region, players, staff, managers));
+  const fa = gen.freeAgents(90);
+  const leagues = [...structuredClone(ALL_LEAGUES).filter((l) => l.id !== LEAGUE_2.id), ...world.leagues];
+  return ensureStadium({ ...world, leagues, clubs: [...world.clubs, ...clubs], players: [...world.players, ...players, ...fa], staff: [...world.staff, ...staff], managers: [...world.managers, ...managers] });
 }

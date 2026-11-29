@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { stageLabel, regularTable, nextFixtureOf, formatDate, OFFSEASON_PHASES, lastResults } from '@ehm/core';
+import { stageLabel, regularTable, nextFixtureOf, formatDate, OFFSEASON_PHASES, lastResults, humanComp, humanLeague } from '@ehm/core';
 import { FormStrip } from './FormStrip.tsx';
 import type { Fixture } from '@ehm/schema';
 import { useStore } from '../store.tsx';
@@ -15,19 +15,26 @@ const shortDate = (iso: string) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.`;
 /** Kopfzeile im TV-Look: Ergebnisleiste mit Spiel-Logo, Vereinsblock, Kennzahlen. */
 export function Header({ tab, go, onMenu }: { tab: Tab; go: (t: Tab) => void; onMenu: () => void }) {
   const { world, club, clubById, simulating } = useStore();
-  const comp = world.competition!;
+  const comp = humanComp(world)!;
+  const league = humanLeague(world);
 
-  // Ergebnisleiste: zuletzt gespielter Spieltag, sonst die Paarungen des nächsten
+  // Ergebnisleiste: zuletzt gespielter Spieltag, sonst die Paarungen des nächsten (Hauptrunde: nur die eigene Staffel)
   const ticker = useMemo(() => {
-    const played = comp.fixtures.filter((f) => f.day === comp.day && f.result);
-    if (played.length) return { label: roundLabel(comp, played), games: played };
-    const upcoming = comp.fixtures.filter((f) => f.day === comp.day + 1);
-    return { label: upcoming.length ? `Vorschau ${roundLabel(comp, upcoming)}` : '', games: upcoming };
-  }, [comp]);
+    const own = new Set(world.clubs.filter((c) => c.leagueId === league.id).map((c) => c.id));
+    const mine = (f: { stage: string; home: string }) => f.stage !== 'regular' || own.has(f.home);
+    // Spieltagsnummer der eigenen Staffel (Staffeln mit weniger Vereinen haben weniger Spieltage)
+    const ownDays = [...new Set(comp.fixtures.filter((f) => f.stage === 'regular' && own.has(f.home)).map((f) => f.day))].sort((a, b) => a - b);
+    const roundLabel = (games: Fixture[]) => games[0].stage === 'regular' ? `${ownDays.indexOf(games[0].day) + 1}. Spieltag` : comp.series.find((s) => s.id === games[0].seriesId)?.roundName ?? 'Nachsaison';
+    const played = comp.fixtures.filter((f) => f.day === comp.day && f.result && mine(f));
+    if (played.length) return { label: roundLabel(played), games: played };
+    const nextDay = Math.min(...comp.fixtures.filter((f) => f.day > comp.day && mine(f)).map((f) => f.day));
+    const upcoming = comp.fixtures.filter((f) => f.day === nextDay && mine(f));
+    return { label: upcoming.length ? `Vorschau ${roundLabel(upcoming)}` : '', games: upcoming };
+  }, [comp, world.clubs, league.id]);
 
   if (!club) return null;
   const offseason = !!world.offseason || comp.finished;
-  const sub = offseason ? `Sommerpause · ${OFFSEASON_PHASES[world.offseason?.phase ?? 0].name}` : stageLabel(comp);
+  const sub = offseason ? `Sommerpause · ${OFFSEASON_PHASES[world.offseason?.phase ?? 0].name}` : stageLabel(comp, club.id);
   const table = regularTable(world);
   const place = table.findIndex((r) => r.clubId === club.id) + 1;
   const next = offseason ? null : nextFixtureOf(comp, club.id);
@@ -73,7 +80,7 @@ export function Header({ tab, go, onMenu }: { tab: Tab; go: (t: Tab) => void; on
           <span className="bc-crest"><Crest club={club} size={42} /></span>
           <div className="bc-club-text">
             <strong>{club.name}</strong>
-            <span>Saison {comp.year}/{String(comp.year + 1).slice(2)} · {sub}</span>
+            <span>{league.name} · Saison {comp.year}/{String(comp.year + 1).slice(2)} · {sub}</span>
           </div>
         </div>
         <div className="bc-stats">
@@ -97,8 +104,3 @@ export function Header({ tab, go, onMenu }: { tab: Tab; go: (t: Tab) => void; on
   );
 }
 
-function roundLabel(comp: { series: { id: string; roundName: string }[] }, games: Fixture[]): string {
-  const f = games[0];
-  if (f.stage === 'regular') return `${f.day}. Spieltag`;
-  return comp.series.find((s) => s.id === f.seriesId)?.roundName ?? 'Nachsaison';
-}

@@ -11,7 +11,7 @@ const season = seasonLabel;
 /** Saisonvorschau als Sonderheft des Magazins „Eiszeit“ */
 export function Magazine() {
   const { world, club } = useStore();
-  const pv = useMemo(() => (world.competition ? seasonPreview(world, club?.id) : null), [world, club?.id]);
+  const pv = useMemo(() => (world.competitions.length ? seasonPreview(world, club?.id) : null), [world, club?.id]);
   if (!pv || !club) return null;
   const cover = pv.favorites[0];
   return (

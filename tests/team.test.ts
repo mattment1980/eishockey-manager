@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { WorldSchema } from '@ehm/schema';
 import { simulateMatch, type TeamInput, playDays, playDay, initScouting, playerView } from '@ehm/core';
 import { generateWorld, importWorldJson, exportWorldJson } from '@ehm/data';
-import { world, input } from './helpers.ts';
+import { world, input, comp } from './helpers.ts';
 
 describe('Chemie & Moral', () => {
   it('Reihenchemie wächst, Moral reagiert auf Ergebnisse und Tribüne', async () => {
@@ -45,9 +45,9 @@ describe('Zustand, Eingespieltheit, Sommerpause (vor M7)', async () => {
   const data = await import('@ehm/data');
 
   it('Fitness sinkt mit Eiszeit und erholt sich, Form bewegt sich', () => {
-    let w = data.generateWorld(77);
+    let w = data.generateWorld(77, { singleLeague: true });
     const day = core.playDay(w);
-    const fx = day.world.competition!.fixtures.filter((f) => f.day === 1);
+    const fx = comp(day.world)!.fixtures.filter((f) => f.day === 1);
     // direkt nach dem Spiel (ohne Erholung bis zum nächsten Termin)
     w = core.updateCondition(w, fx.map((f) => ({ fixture: f, result: day.results[f.id] })));
     const tired = w.players.filter((p) => p.contract && p.condition.fitness < 95);
@@ -63,7 +63,7 @@ describe('Zustand, Eingespieltheit, Sommerpause (vor M7)', async () => {
   });
 
   it('Taktik-Eingespieltheit wächst mit Spielen und neue Systeme starten niedrig', () => {
-    let w = data.generateWorld(78);
+    let w = data.generateWorld(78, { singleLeague: true });
     const c0 = w.clubs[0];
     const before = core.teamFamiliarity(c0.familiarity, c0.matchplan!.tactics, c0.matchplan!);
     w = core.playDays(w, 4);
@@ -74,7 +74,7 @@ describe('Zustand, Eingespieltheit, Sommerpause (vor M7)', async () => {
   });
 
   it('Teamstatistik und Form der letzten Spiele', () => {
-    let w = data.generateWorld(79);
+    let w = data.generateWorld(79, { singleLeague: true });
     w = core.playDays(w, 6);
     const rows = core.teamSeasonStats(w, 'regular');
     expect(rows.reduce((s, r) => s + r.gf, 0)).toBeGreaterThan(0);
@@ -84,13 +84,13 @@ describe('Zustand, Eingespieltheit, Sommerpause (vor M7)', async () => {
       expect(r.ppg).toBeLessThanOrEqual(r.pp);
     }
     expect(rows.reduce((s, r) => s + r.pp, 0)).toBe(rows.reduce((s, r) => s + r.pk, 0));
-    expect(core.lastResults(w.competition!, w.clubs[0].id).length).toBe(5);
+    expect(core.lastResults(comp(w)!, w.clubs[0].id).length).toBe(5);
   });
 
   it('Sommerpause läuft in Phasen bis zum Saisonstart', () => {
-    let w = data.generateWorld(80);
+    let w = data.generateWorld(80, { singleLeague: true });
     w = core.playDays(w, 400);
-    expect(w.competition!.finished).toBe(true);
+    expect(comp(w)!.finished).toBe(true);
     expect(data.offseasonPhase(w)).toBe(0);
     const year = w.season;
     const seen: number[] = [];
@@ -98,14 +98,14 @@ describe('Zustand, Eingespieltheit, Sommerpause (vor M7)', async () => {
     while (data.offseasonPhase(w) !== null && guard++ < 20) { w = data.advanceOffseason(w); seen.push(data.offseasonPhase(w) ?? -1); }
     expect(seen).toEqual([1, 2, 3, 4, 5, 6, -1]);
     expect(w.season).toBe(year + 1);
-    expect(w.competition!.day).toBe(0);
+    expect(comp(w)!.day).toBe(0);
     expect(WorldSchema.safeParse(w).success).toBe(true);
     w = core.playDays(w, 1);
-    expect(w.competition!.day).toBe(1);
+    expect(comp(w)!.day).toBe(1);
   });
 
   it('Sommerpause: Vorstand bewertet die Saison, jede Phase hat einen Bericht', () => {
-    let w = data.generateWorld(82);
+    let w = data.generateWorld(82, { singleLeague: true });
     const me = w.clubs[0].id;
     w = { ...w, clubs: w.clubs.map((c) => (c.id === me ? { ...c, controller: { type: 'human' as const } } : c)) };
     w = core.playDays(w, 400);
@@ -123,7 +123,7 @@ describe('Zustand, Eingespieltheit, Sommerpause (vor M7)', async () => {
   });
 
   it('Talent ist je nach Scouting exakt, als Spanne oder unbekannt', () => {
-    const w = data.generateWorld(81);
+    const w = data.generateWorld(81, { singleLeague: true });
     const clubId = w.clubs[0].id;
     const st = w.scouting[clubId] ? w : core.initScouting(w, clubId);
     const foreign = st.players.find((p) => !p.contract && core.regionOf(p) !== 'DE')!;
@@ -133,7 +133,7 @@ describe('Zustand, Eingespieltheit, Sommerpause (vor M7)', async () => {
   });
 
   it('migriert v6-Spielstände', () => {
-    const w = data.generateWorld(82);
+    const w = data.generateWorld(82, { singleLeague: true });
     const raw = JSON.parse(data.exportWorldJson(w));
     raw.schemaVersion = 6;
     delete raw.offseason;
@@ -148,7 +148,7 @@ describe('Scouting-Auftrag', () => {
   it('Scouts reisen zu beobachteten Spielern außerhalb ihrer Region', async () => {
     const core = await import('@ehm/core');
     const data = await import('@ehm/data');
-    let w = data.generateWorld(83);
+    let w = data.generateWorld(83, { singleLeague: true });
     const clubId = w.clubs[0].id;
     w = core.initScouting(w, clubId);
     const covered = new Set(core.scoutsOf(w, clubId).map((s) => s.region ?? 'DE'));

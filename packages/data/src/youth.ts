@@ -1,5 +1,5 @@
 import type { World, Position, News } from '@ehm/schema';
-import { Rng, academyRating, aiYouthDecisions, YOUTH } from '@ehm/core';
+import { Rng, academyRating, aiYouthDecisions, YOUTH, levelOfClub } from '@ehm/core';
 import { WorldGenerator } from './generator.ts';
 import { isHuman } from '@ehm/core';
 
@@ -19,7 +19,9 @@ export function youthIntake(world: World, year: number): World {
   const news: News[] = [];
   const date = `${year}-07-15`;
   for (const club of world.clubs) {
-    const level = YOUTH_BASE + (club.profile === 'development' ? 4 : 0);
+    if (!club.matchplan) continue; // Vereine ohne Spielbetrieb (Regionalliga)
+    // Höhere Ligen haben bessere Nachwuchsarbeit (2. Liga = Grundwert)
+    const level = YOUTH_BASE + (club.profile === 'development' ? 4 : 0) + (2 - levelOfClub(world, club.id)) * 4;
     const academy = academyRating(world, club.id);
     const size = YOUTH.SIZE + (academy >= 14 ? 1 : 0);
     for (let i = 0; i < size; i++) {

@@ -1,4 +1,5 @@
 /** Stadion: Nachfrage, Prognose je Heimspiel, Heimvorteil */
+import { compOf, fixturesOfClub } from '../leagues.ts';
 import { hash01, daysBetween } from '../calendar.ts';
 import { C } from '../engine/constants.ts';
 import { overall, toDisplay } from '../ratings.ts';
@@ -39,9 +40,10 @@ export interface GameForecast {
 }
 
 export function placeOf(world: World, clubId: string): number | null {
-  const comp = world.competition;
+  const comp = compOf(world, clubId);
   if (!comp || comp.day < 6 || comp.finalStandings) return null;
-  const i = regularTable(world).findIndex((r) => r.clubId === clubId);
+  const lid = world.clubs.find((c) => c.id === clubId)!.leagueId;
+  const i = regularTable(world, lid).findIndex((r) => r.clubId === clubId);
   return i >= 0 ? i + 1 : null;
 }
 
@@ -67,7 +69,7 @@ export function actionBlocked(world: World, club: Club, fixture: Fixture, def: A
 }
 
 const isFirstHome = (world: World, club: Club, fixture: Fixture) =>
-  fixture.stage === 'regular' && !world.competition!.fixtures.some((f) => f.home === club.id && f.stage === 'regular' && f.day < fixture.day);
+  fixture.stage === 'regular' && !fixturesOfClub(world, club.id).some((f) => f.home === club.id && f.stage === 'regular' && f.day < fixture.day);
 
 /**
  * Nachfrage, Zuschauer, Stimmung und Heimvorteil eines Heimspiels (deterministisch).
@@ -75,7 +77,7 @@ const isFirstHome = (world: World, club: Club, fixture: Fixture) =>
  * Mit `gameDay` (Spiel, Abrechnung) kommt die Tagesschwankung des Publikums dazu (±`ST.DAY_SWING`, Wunsch Matthias).
  */
 export function homeGameForecast(world: World, fixture: Fixture, opts: { place?: number | null; action?: string | null; gameDay?: boolean } = {}): GameForecast {
-  const comp = world.competition!;
+  const comp = compOf(world, fixture.home)!;
   const home = world.clubs.find((c) => c.id === fixture.home)!;
   const away = world.clubs.find((c) => c.id === fixture.away)!;
   const n = world.clubs.filter((c) => c.leagueId === home.leagueId).length || 14;

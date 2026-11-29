@@ -3,6 +3,7 @@ import type { World, Club, Player } from '@ehm/schema';
 import {
   simulateMatch, roundRobinSchedule, teamStrength, overall, toDisplay, Rng, playDays, regularTable, INCOME, EXPENSE, payrollOf, ageOn,
   type MatchResult, type TeamInput,
+  compOfLeague,
 } from '@ehm/core';
 import { generateWorld, exportWorldJson, advanceOffseason, offseasonPhase } from '@ehm/data';
 
@@ -186,10 +187,10 @@ function cmdSeason() {
   const world0 = generateWorld(num(0, 2026));
   const t0 = Date.now();
   const world = playDays(world0, 1000);
-  const comp = world.competition!;
+  const comp = compOfLeague(world, 'de-2')!;
   const clubById = new Map(world.clubs.map((c) => [c.id, c]));
   const name = (id: string) => clubById.get(id)!.name;
-  const table = regularTable(world);
+  const table = regularTable(world, comp.leagueId);
   console.log(`\nSaison komplett simuliert: ${comp.fixtures.length} Spiele, ${comp.day} Spieltage in ${((Date.now() - t0) / 1000).toFixed(1)} s\n`);
   console.log(`${lpad('#', 2)}  ${pad('Verein', 28)} ${lpad('Sp', 3)} ${lpad('S', 3)} ${lpad('SnV', 4)} ${lpad('NnV', 4)} ${lpad('N', 3)} ${lpad('Tore', 8)} ${lpad('Pkt', 4)}  Stärke`);
   table.forEach((r, i) => {
@@ -201,7 +202,7 @@ function cmdSeason() {
   for (const s of comp.series) {
     console.log(`${pad(s.roundName, 16)} ${pad(name(s.high), 28)} ${s.winsHigh}:${s.winsLow}  ${pad(name(s.low), 28)} → ${name(s.winner!)}`);
   }
-  console.log(`\nMeister: ${name(comp.champion!)}   Absteiger: ${comp.relegated ? name(comp.relegated) : '–'}`);
+  console.log(`\nMeister: ${name(comp.champion!)}   Absteiger: ${comp.down.length ? comp.down.map(name).join(', ') : '–'}`);
   console.log('\nFinanzen (Saison komplett, Aug–Jul)');
   console.log(`${pad('Verein', 28)} ${lpad('Ø Zuschauer', 12)} ${lpad('Einnahmen', 12)} ${lpad('Ausgaben', 12)} ${lpad('Ergebnis', 11)} ${lpad('Konto', 11)}  Ziel / Vorstand`);
   for (const r of table) {
@@ -235,7 +236,7 @@ function cmdSeasons() {
   let world = generateWorld(num(1, 2026));
   const snapshot = (w: typeof world, label: string) => {
     const rostered = w.players.filter((p) => p.contract);
-    const club = w.clubs.map((c) => toDisplay(strengthOf(w, c)));
+    const club = w.clubs.filter((c) => c.matchplan).map((c) => toDisplay(strengthOf(w, c)));
     const ovr = rostered.map((p) => overall(p) / 10).sort((a, b) => b - a);
     const avg = ovr.reduce((a, b) => a + b, 0) / ovr.length;
     const ages = rostered.map((p) => ageOn(p.birthDate, w.date));
@@ -249,13 +250,18 @@ function cmdSeasons() {
   for (let i = 0; i < n; i++) {
     const t0 = Date.now();
     world = playDays(world, 1000);
-    const comp = world.competition!;
-    console.log(`\nSaison ${world.season}/${String(world.season + 1).slice(2)} (${((Date.now() - t0) / 1000).toFixed(1)} s): Meister ${world.clubs.find((c) => c.id === comp.champion)!.shortName}, Absteiger ${world.clubs.find((c) => c.id === comp.relegated)!.shortName}`);
+    const sn = (id: string) => world.clubs.find((c) => c.id === id)?.shortName ?? '?';
+    const res = world.competitions.map((c) => `${c.leagueId}: Meister ${c.champion ? sn(c.champion) : '–'}, Absteiger ${c.down.map(sn).join('/') || '–'}`).join(' | ');
+    console.log(`\nSaison ${world.season}/${String(world.season + 1).slice(2)} (${((Date.now() - t0) / 1000).toFixed(1)} s): ${res}`);
     snapshot(world, 'Saisonende');
     while (offseasonPhase(world) !== null) world = advanceOffseason(world);
     snapshot(world, 'nach Sommerpause');
-    const payroll = world.clubs.map((c) => { const p = payrollOf(world, c.id); return Math.round(((p.players + p.perks + p.staff) / c.finances.budget) * 100); });
-    console.log(`  Gehälter in % des Etats ${payroll.join(' ')}`);
+    const pct = (c: (typeof world.clubs)[number]) => { const p = payrollOf(world, c.id); return Math.round(((p.players + p.perks + p.staff) / c.finances.budget) * 100); };
+    const byLeague = world.leagues.filter((l) => l.playable).map((l) => {
+      const v = world.clubs.filter((c) => c.matchplan && c.leagueId === l.id).map(pct);
+      return v.length ? `${l.shortName || l.name} Ø ${Math.round(v.reduce((a, b) => a + b, 0) / v.length)} (${Math.min(...v)}–${Math.max(...v)})` : '';
+    }).filter(Boolean);
+    console.log(`  Gehälter in % des Etats: ${byLeague.join(' | ')}`);
   }
 }
 

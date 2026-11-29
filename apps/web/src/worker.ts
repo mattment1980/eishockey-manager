@@ -1,4 +1,4 @@
-import { simulateMatch, playDay, playDays, nextFixtureOf, type MatchInput, type MatchResult } from '@ehm/core';
+import { simulateMatch, playDay, playDays, nextFixtureOf, type MatchInput, type MatchResult, humanComp, compOf } from '@ehm/core';
 import type { World } from '@ehm/schema';
 import type { WorkerRequest, WorkerResponse } from './sim.worker.ts';
 
@@ -11,7 +11,7 @@ function run(req: WorkerRequest): Promise<WorkerResponse> {
       if (req.type === 'day') return resolve({ type: 'world', world: playDay(req.world, req.preplayed).world });
       resolve({
         type: 'world',
-        world: playDays(req.world, req.count, (w) => (!!req.untilRegularEnd && !!w.competition!.finalStandings) || (!!req.untilOwnGameOf && !!nextFixtureOf(w.competition!, req.untilOwnGameOf))),
+        world: playDays(req.world, req.count, (w) => (!!req.untilRegularEnd && !!humanComp(w)?.finalStandings) || (!!req.untilOwnGameOf && !!compOf(w, req.untilOwnGameOf) && !!nextFixtureOf(compOf(w, req.untilOwnGameOf)!, req.untilOwnGameOf))),
       });
     };
     try {

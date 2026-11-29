@@ -3,14 +3,14 @@ import { describe, it, expect } from 'vitest';
 import { WorldSchema } from '@ehm/schema';
 import { playDays, playDay } from '@ehm/core';
 import { generateWorld } from '@ehm/data';
-import { world } from './helpers.ts';
+import { world, comp } from './helpers.ts';
 
 describe('Training', () => {
   it('Co-Trainer plant nach Spielplan, harte Wochen kosten Frische und Moral', async () => {
     const core = await import('@ehm/core');
     const w = world;
     const club = w.clubs[0];
-    const start = core.mondayOf(w.competition!.fixtures.find((f) => f.home === club.id || f.away === club.id)!.date);
+    const start = core.mondayOf(comp(w)!.fixtures.find((f) => f.home === club.id || f.away === club.id)!.date);
     const plan = core.coachPlan(w, club, start);
     expect(plan).toHaveLength(3);
     expect(new Set(plan.map((u) => u.focus)).size).toBe(3);
@@ -25,12 +25,12 @@ describe('Training', () => {
 
   it('Eigener Plan und Einzeltraining werden angewendet; Einmal-Plan fällt an den Co-Trainer zurück', async () => {
     const core = await import('@ehm/core');
-    let w = generateWorld(83);
+    let w = generateWorld(83, { singleLeague: true });
     const me = w.clubs[0].id;
     const roster = w.players.filter((p) => p.contract?.clubId === me && p.position !== 'G');
     const myPlan = [{ focus: 'offense' as const, intensity: 'hard' as const }, { focus: 'offense' as const, intensity: 'medium' as const }, { focus: 'lines' as const, intensity: 'light' as const }];
     w = { ...w, clubs: w.clubs.map((c) => (c.id === me ? { ...c, controller: { type: 'human' as const }, training: { ...c.training, plan: myPlan, keep: false, individual: [{ playerId: roster[0].id, focus: 'athletics' as const }] } } : c)) };
-    const date = w.competition!.fixtures[0].date;
+    const date = comp(w)!.fixtures[0].date;
     w = core.runTraining(w, date);
     const t = w.clubs.find((c) => c.id === me)!.training;
     expect(t.week!.byCoach).toBe(false);
@@ -47,7 +47,7 @@ describe('Training', () => {
   });
 
   it('Saison mit Training bleibt stabil, Log wird monatlich geleert', () => {
-    let w = generateWorld(84);
+    let w = generateWorld(84, { singleLeague: true });
     w = playDays(w, 40);
     expect(w.clubs.every((c) => c.training.week !== null)).toBe(true);
     expect(w.clubs.every((c) => c.training.weeks <= 6)).toBe(true);
@@ -62,7 +62,7 @@ describe('Training', () => {
 describe('Wochenablauf', () => {
   it('Woche starten trainiert die Woche, danach laufen die Spieltage ohne erneutes Training', async () => {
     const core = await import('@ehm/core');
-    let w = generateWorld(85);
+    let w = generateWorld(85, { singleLeague: true });
     const me = w.clubs[0].id;
     w = { ...w, clubs: w.clubs.map((c) => (c.id === me ? { ...c, controller: { type: 'human' as const } } : c)) };
     let st = core.weekStatus(w, me)!;

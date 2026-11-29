@@ -11,7 +11,7 @@ const seed = Number(process.argv[3] ?? 2026);
 let world = generateWorld(seed);
 // ein paar Spieltage spielen, damit Tabelle und Saisonzahlen existieren
 for (let d = 0; d < 6; d++) world = playDay(world).world;
-const comp = world.competition!;
+const comp = world.competitions[0];
 const next = comp.fixtures.filter((f) => !f.result).slice(0, games);
 const count = new Map<string, number>();
 for (const f of next) {

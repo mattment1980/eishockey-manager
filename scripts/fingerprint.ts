@@ -10,7 +10,7 @@ import { playDays, simulateMatch, matchInputFor } from '@ehm/core';
 const h = (x: unknown) => createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0, 16);
 
 let w = generateWorld(4242);
-const first = w.competition!.fixtures.find((f) => f.day === 1)!;
+const first = w.competitions[0].fixtures.find((f) => f.day === 1)!;
 const single = simulateMatch(matchInputFor(w, first));
 console.log('Einzelspiel ', h(single));
 w = playDays(w, 400);

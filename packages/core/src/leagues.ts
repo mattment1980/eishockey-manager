@@ -1,0 +1,172 @@
+/**
+ * Ligensystem (V1.0, Entscheidungen Matthias 29.11.2026): mehrere Ligen je Land mit Stufe (1 = höchste),
+ * zweigleisige Stufen (Oberliga Nord/Süd) als ein Wettbewerb mit Staffeln. Hilfen, um für einen Verein
+ * Liga, Wettbewerb und Regeln zu finden – überall statt fester „einer Liga“ verwenden.
+ */
+import type { Club, Competition, Fixture, League, World } from '@ehm/schema';
+import { humanClub } from './managers.ts';
+
+export interface Rules { maxRoster: number; importSlotsRoster: number; importSlotsGame: number; gameRoster: number }
+
+export const leagueById = (world: World, leagueId: string): League | undefined => world.leagues.find((l) => l.id === leagueId);
+
+/** Liga eines Vereins */
+export function leagueOfClub(world: World, clubId: string): League {
+  const c = world.clubs.find((x) => x.id === clubId);
+  const l = c ? leagueById(world, c.leagueId) : undefined;
+  return l ?? world.leagues[0];
+}
+
+/** Ligastufe eines Vereins (1 = höchste) */
+export const levelOfClub = (world: World, clubId: string) => leagueOfClub(world, clubId).level;
+
+/** Ligen nach Stufe sortiert (bei Staffeln Nord vor Süd) */
+export const leaguesByLevel = (world: World): League[] =>
+  [...world.leagues].sort((a, b) => a.level - b.level || (a.region === 'north' ? 0 : 1) - (b.region === 'north' ? 0 : 1));
+
+/** Ligen einer Stufe (eine oder zwei Staffeln) */
+export const leaguesOfLevel = (world: World, level: number): League[] => leaguesByLevel(world).filter((l) => l.level === level);
+
+/** Alle Ligastufen, aufsteigend */
+export const levels = (world: World): number[] => [...new Set(world.leagues.map((l) => l.level))].sort((a, b) => a - b);
+
+/** Staffeln eines Wettbewerbs */
+export const groupsOf = (comp: Competition): string[] => (comp.groups.length ? comp.groups : [comp.leagueId]);
+
+/** Wettbewerb, in dem ein Verein spielt */
+export function compOf(world: World, clubId: string): Competition | null {
+  const c = world.clubs.find((x) => x.id === clubId);
+  if (!c) return null;
+  return world.competitions.find((comp) => groupsOf(comp).includes(c.leagueId)) ?? null;
+}
+
+/** Wettbewerb einer Liga */
+export const compOfLeague = (world: World, leagueId: string): Competition | null =>
+  world.competitions.find((comp) => groupsOf(comp).includes(leagueId)) ?? null;
+
+/** Wettbewerb des Managers (sonst der erste) – für Kopfzeile, Kalender, Ansichten */
+export function humanComp(world: World): Competition | null {
+  const h = humanClub(world);
+  return (h && compOf(world, h.id)) ?? world.competitions[0] ?? null;
+}
+
+/** Wettbewerb im Wettbewerbsfeld ersetzen (über die Hauptliga) */
+export function setComp(world: World, comp: Competition): World {
+  if (world.competitions.includes(comp)) return world;
+  return { ...world, competitions: world.competitions.map((c) => (c.leagueId === comp.leagueId ? comp : c)) };
+}
+
+/** Alle Spiele aller Wettbewerbe (IDs sind über die Wettbewerbe eindeutig) */
+export const allFixtures = (world: World): Fixture[] => world.competitions.flatMap((c) => c.fixtures);
+
+/** Spiele eines Vereins in seinem Wettbewerb */
+export const fixturesOfClub = (world: World, clubId: string): Fixture[] =>
+  (compOf(world, clubId)?.fixtures ?? []).filter((f) => f.home === clubId || f.away === clubId);
+
+/** Vereine einer Liga (Staffel) */
+export const clubsOfLeague = (world: World, leagueId: string): Club[] => world.clubs.filter((c) => c.leagueId === leagueId);
+
+/** Regeln (Kader, Ausländer) für einen Verein bzw. eine Liga */
+export function rulesOfLeague(world: World, leagueId: string): Rules {
+  const l = leagueById(world, leagueId);
+  const country = world.countries.find((c) => c.id === l?.countryId) ?? world.countries[0];
+  return { ...country.rules, ...(l?.rules ?? {}) };
+}
+export const rulesOf = (world: World, clubId: string): Rules => rulesOfLeague(world, leagueOfClub(world, clubId).id);
+
+/** Saison läuft noch in irgendeinem Wettbewerb */
+export const seasonRunning = (world: World) => world.competitions.some((c) => !c.finished);
+
+/** Platz eines Vereins nach der Hauptrunde (in seiner Staffel), sonst null */
+export function finalPlaceOf(world: World, clubId: string): number | null {
+  const comp = compOf(world, clubId);
+  if (!comp?.finalStandings) return null;
+  const c = world.clubs.find((x) => x.id === clubId)!;
+  const list = comp.groupStandings?.[c.leagueId] ?? comp.finalStandings;
+  const i = list.indexOf(clubId);
+  return i >= 0 ? i + 1 : null;
+}
+
+/** Kurzname einer Liga für Listen */
+export const leagueShort = (l: League) => l.shortName || l.name;
+
+/** Sportliche Absteiger aller Wettbewerbe der laufenden Saison */
+export const relegatedClubs = (world: World): string[] => [...new Set(world.competitions.flatMap((c) => (c.down.length ? c.down : c.relegated ? [c.relegated] : [])))];
+
+/** Regeln, die für einen Verein in einer Saison gelten (nächste Saison: Liga nach Auf-/Abstieg, sobald feststehend) */
+export function rulesOfFor(world: World, clubId: string, season: number): Rules {
+  return season > world.season ? rulesOfLeague(world, nextLeagueOf(world, clubId).id) : rulesOf(world, clubId);
+}
+
+// ---------------------------------------------------------------- Auf- und Abstieg
+
+export interface LeagueMove { clubId: string; from: string; to: string; kind: 'up' | 'down' }
+
+/** Liga für eine Stufe und Region (bei Staffeln die passende, sonst die einzige) */
+export function leagueFor(world: World, level: number, region: Club['region']): League | undefined {
+  const ls = leaguesOfLevel(world, level);
+  return ls.find((l) => l.region === region) ?? ls.find((l) => !l.region) ?? ls[0];
+}
+
+/**
+ * Sportlicher Auf- und Abstieg nach der Saison (ohne Lizenzverfahren, Entscheidung Matthias):
+ * Meister einer Stufe steigt eine Stufe auf, Absteiger (`down`) eine Stufe ab; zweigleisig nach Region.
+ * Aus der untersten gespielten Stufe geht es in die Regionalliga (kein Spielbetrieb).
+ */
+export function leagueMoves(world: World): LeagueMove[] {
+  const moves: LeagueMove[] = [];
+  for (const comp of world.competitions) {
+    if (!comp.finished) continue;
+    const level = leagueById(world, comp.leagueId)?.level ?? 0;
+    const up = comp.champion;
+    if (up && level > 1) {
+      const c = world.clubs.find((x) => x.id === up);
+      const to = c && leagueFor(world, level - 1, c.region);
+      if (c && to && to.playable) moves.push({ clubId: up, from: c.leagueId, to: to.id, kind: 'up' });
+    }
+    for (const id of comp.down.length ? comp.down : comp.relegated ? [comp.relegated] : []) {
+      const c = world.clubs.find((x) => x.id === id);
+      const to = c && leagueFor(world, level + 1, c.region);
+      if (c && to) moves.push({ clubId: id, from: c.leagueId, to: to.id, kind: 'down' });
+    }
+  }
+  return moves;
+}
+
+/** Liga eines Vereins in der nächsten Saison (nach Auf-/Abstieg, sobald die Saison entschieden ist) */
+export function nextLeagueOf(world: World, clubId: string): League {
+  const m = leagueMoves(world).find((x) => x.clubId === clubId);
+  return (m && leagueById(world, m.to)) || leagueOfClub(world, clubId);
+}
+
+// ---------------------------------------------------------------- Ausländerlizenzen beim Ligawechsel
+
+/**
+ * Ausländer im Kader der neuen Saison gegenüber den Lizenzen der neuen Liga (nach Auf-/Abstieg).
+ * Über dem Limit wählt der Manager in der Kaderplanung, wer geht; sonst gehen beim Saisonwechsel die schwächsten.
+ */
+export function importSurplus(world: World, clubId: string): { limit: number; imports: string[]; surplus: number; league: League } {
+  const next = world.season + 1;
+  const league = nextLeagueOf(world, clubId);
+  const limit = rulesOfLeague(world, league.id).importSlotsRoster;
+  const imports = world.players
+    .filter((p) => !p.nationalities.includes('DE'))
+    .filter((p) => p.nextContract?.clubId === clubId || (p.contract?.clubId === clubId && p.contract.untilSeason >= next && !p.nextContract))
+    .map((p) => p.id);
+  return { limit, imports, surplus: Math.max(0, imports.length - limit), league };
+}
+
+/** Manager wählt die Ausländer, die beim Ligawechsel gehen (umschalten) */
+export function toggleImportRelease(world: World, playerId: string): World {
+  if (!world.offseason) return world;
+  const cur = world.offseason.importRelease;
+  const importRelease = cur.includes(playerId) ? cur.filter((x) => x !== playerId) : [...cur, playerId];
+  return { ...world, offseason: { ...world.offseason, importRelease } };
+}
+
+/** Liga des Manager-Vereins (sonst die erste Liga der Welt) */
+export const humanLeague = (world: World): League => leagueOfClub(world, humanClub(world)?.id ?? '');
+
+/** Gehaltsniveau der Liga eines Vereins (1 = 2. Liga); ohne Verein 1 */
+export const payFactorOf = (world: World, clubId: string | null | undefined): number =>
+  clubId ? leagueOfClub(world, clubId).payFactor ?? 1 : 1;

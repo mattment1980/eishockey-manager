@@ -1,6 +1,8 @@
 import type { World, Competition, Fixture, League, Stage } from '@ehm/schema';
 import { standings } from './season.ts';
 import type { StandingRow } from './season.ts';
+import { humanClub } from './managers.ts';
+import { compOfLeague } from './leagues.ts';
 
 /** Tabelle, Form der letzten Spiele und Mannschaftsstatistik */
 
@@ -12,14 +14,26 @@ export function leagueOf(world: World, comp: Competition): League {
 
 // ---------------------------------------------------------------- Tabelle
 
-export function regularTable(world: World): StandingRow[] {
-  const comp = world.competition!;
-  const league = leagueOf(world, comp);
-  const ids = world.clubs.filter((c) => c.leagueId === comp.leagueId).map((c) => c.id);
+/** Tabelle einer Liga (Staffel) in einem Wettbewerb */
+export function regularTableOf(world: World, comp: Competition, leagueId: string): StandingRow[] {
+  const league = world.leagues.find((l) => l.id === leagueId) ?? leagueOf(world, comp);
+  const ids = world.clubs.filter((c) => c.leagueId === leagueId).map((c) => c.id);
+  const set = new Set(ids);
   const games = comp.fixtures
-    .filter((f) => f.stage === 'regular' && f.result)
+    .filter((f) => f.stage === 'regular' && f.result && set.has(f.home))
     .map((f) => ({ home: f.home, away: f.away, score: f.result!.score, decidedIn: f.result!.decidedIn }));
   return standings(ids, games, league.format.points);
+}
+
+/**
+ * Hauptrunden-Tabelle einer Liga (Staffel); ohne Angabe die Liga des Managers.
+ * Leer, wenn die Liga in dieser Saison keinen Wettbewerb hat.
+ */
+export function regularTable(world: World, leagueId?: string): StandingRow[] {
+  const lid = leagueId ?? (humanClub(world)?.leagueId ?? world.competitions[0]?.leagueId);
+  if (!lid) return [];
+  const comp = compOfLeague(world, lid);
+  return comp ? regularTableOf(world, comp, lid) : [];
 }
 
 // ---------------------------------------------------------------- Form & Teamstatistik
@@ -67,9 +81,11 @@ export interface TeamSeasonStats {
 }
 
 /** Mannschaftsstatistik für Hauptrunde oder Nachsaison */
-export function teamSeasonStats(world: World, bucket: 'regular' | 'post'): TeamSeasonStats[] {
-  const comp = world.competition!;
-  const ids = world.clubs.filter((c) => c.leagueId === comp.leagueId).map((c) => c.id);
+export function teamSeasonStats(world: World, bucket: 'regular' | 'post', leagueId?: string): TeamSeasonStats[] {
+  const lid = leagueId ?? (humanClub(world)?.leagueId ?? world.competitions[0]?.leagueId);
+  const comp = lid ? compOfLeague(world, lid) : null;
+  if (!comp) return [];
+  const ids = world.clubs.filter((c) => c.leagueId === lid).map((c) => c.id);
   const rows = new Map<string, TeamSeasonStats>(ids.map((id) => [id, {
     clubId: id, gp: 0, gf: 0, ga: 0, sog: 0, sogA: 0, att: 0, attA: 0, xg: 0, xgA: 0, pp: 0, ppg: 0, pk: 0, ppgA: 0,
     shg: 0, shgA: 0, pim: 0, fow: 0, fol: 0, hits: 0, blocks: 0, detailed: 0,
