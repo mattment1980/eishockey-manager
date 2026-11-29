@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { Club, LeagueFormat, Matchplan } from '@ehm/schema';
 import { Narrator, type CommentaryContext, type MatchResult, type Side } from '@ehm/core';
 import { useStore } from '../store.tsx';
@@ -7,7 +7,8 @@ import { Crest } from './Crest.tsx';
 import { Rink } from './Rink.tsx';
 import { LiveRink, type SceneRun } from './LiveRink.tsx';
 import { PressureMeter } from './PressureMeter.tsx';
-import { buildTimeline } from '../rinkShow.ts';
+import { buildTimeline, pressureSeries, PRESSURE_BIN } from '../rinkShow.ts';
+import { sound } from '../sound.ts';
 import { buildScenes, sceneMs } from '../scenes.ts';
 import { computeLive, cutIndex, type LiveUnit } from '../live.ts';
 import type { CSSProperties } from 'react';
@@ -131,6 +132,45 @@ export function LiveMatch({ result, sides, mySide, plan, format, playoff, subtit
     return () => cancelAnimationFrame(raf);
   }, [playing, speed, endT, finished, scenes]);
 
+  // ---- Ton: Hallenrauschen nach Druck, Torhorn und Jubel, Pfiff bei Strafen, Sirene am Drittelende
+  const soundOn = useSyncExternalStore((fn) => sound.subscribe(fn), () => sound.settings.game);
+  useEffect(() => { sound.setLive(true); return () => sound.setLive(false); }, []);
+  const pressure = useMemo(() => (timeline ? pressureSeries(timeline) : []), [timeline]);
+  const bin = Math.floor(now / PRESSURE_BIN);
+  useEffect(() => { sound.setAmbience(Math.abs(pressure[bin] ?? 0) * 1.4, !playing || finished); }, [pressure, bin, playing, finished]);
+  /** Heimtor: Horn und Jubel; Gästetor: nur der Jubel des Gästeblocks */
+  const goalSound = (side: Side) => {
+    if (side === 0) { sound.play('horn'); sound.play('crowdGoal'); } else sound.play('crowdGoal', 0.3);
+  };
+  // in Szenen genau im Moment des Tores bzw. des Pfiffs (Pause wird berücksichtigt)
+  useEffect(() => {
+    if (!run) return;
+    const sc = run.scene;
+    const idx = sc.kind === 'goal' ? sc.beats.findIndex((b) => b.flash === 'goal') : sc.kind === 'penalty' ? 1 : -1;
+    if (idx < 0) return;
+    const at = sc.beats.slice(0, idx).reduce((x, b) => x + b.ms, 0) * run.factor;
+    let fired = false;
+    const fire = () => { if (fired) return; fired = true; if (sc.kind === 'goal') goalSound(sc.side); else sound.play('whistle'); };
+    const id = setInterval(() => { if (run.elapsed() >= at) fire(); }, 50);
+    // Szene übersprungen (Startzeit weit zurückgesetzt): Tor trotzdem hörbar machen
+    return () => { clearInterval(id); if (sc.kind === 'goal' && run.elapsed() >= at) fire(); };
+  }, [run]);
+  const prevNow = useRef(0);
+  const heard = useRef(0);
+  useEffect(() => {
+    const prev = prevNow.current;
+    prevNow.current = now;
+    if (now <= prev || now - prev > 60) { heard.current = cutIndex(ticker, now); return; } // Sprung (z. B. „Zum Ergebnis“): still
+    if (result.events.some((e) => e.type === 'periodEnd' && e.t > prev && e.t <= now)) sound.play('buzzer');
+    // ohne Szenen (kein Ablauf aufgezeichnet): Töne aus dem Ticker
+    const cut = cutIndex(ticker, now);
+    if (!timeline) for (const l of ticker.slice(heard.current, cut)) {
+      if (l.type === 'goal' && l.team !== undefined) goalSound(l.team);
+      if (l.type === 'penalty') sound.play('whistle');
+    }
+    heard.current = cut;
+  }, [now]);
+
   const evCut = cutIndex(result.events, now);
   const live = useMemo(() => computeLive(result.events, evCut), [result, evCut]);
 
@@ -195,6 +235,7 @@ export function LiveMatch({ result, sides, mySide, plan, format, playoff, subtit
                 ))}
               </div>
               <button className="btn" onClick={() => setPlaying((p) => !p)}>{playing ? 'Pause' : 'Weiter'}</button>
+              <button className="btn ghost" onClick={() => sound.update({ game: !soundOn })} data-tip="Spielgeräusche an/aus (Musik und Lautstärken unter Verein › Ton)">{soundOn ? 'Ton aus' : 'Ton an'}</button>
               {run && <button className="btn ghost" onClick={() => { const a = active.current; if (a) a.start = -1e9; }}>Szene überspringen</button>}
               <button className="btn ghost" onClick={() => { active.current = null; setRun(null); doneUntil.current = endT; nowRef.current = endT; setNow(endT); }}>Zum Ergebnis</button>
             </div>

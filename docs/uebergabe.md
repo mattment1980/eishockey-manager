@@ -1,6 +1,6 @@
 # Übergabe – Stand der Entwicklung
 
-Stand: 29.11.2026 · Kommentar-Katalog im Live-Spiel in `main` übernommen
+Stand: 29.11.2026 · Kommentar-Katalog und Soundkulisse (Basis) in `main` übernommen
 
 Dieses Dokument ist der Einstiegspunkt für jede neue Arbeitssitzung. Es fasst zusammen, was gebaut ist, wie der Code aufgebaut ist, was entschieden wurde und was als Nächstes kommt.
 
@@ -41,12 +41,12 @@ Dieses Dokument ist der Einstiegspunkt für jede neue Arbeitssitzung. Es fasst z
 | Grafik 3 | 120 Stimmungsbilder eingebaut (Kopfbilder, Events, Stadion, Live-Spiel, Sommerpause) | ✅ |
 | Grafik 4 | Ecken an den TV-Look angepasst (eckig, Parallelogramme, abgeschnittene Ecke, Tastatur-Fokus) | ✅ |
 | Grafik 5 | Bilder Teil 2: Sponsorenlogos und Bildmarken, alle Spieltagsaktionen, Trikot/Bande/Eis mit Sponsoren | ✅ |
-| **Spieldarstellung** | **Grundbild mit Zone, Szenen mit Kommentar, Tor-Show, Druckmeter (in `main`, 29.11.2026); Kommentar-Katalog (29.11.2026); offen: Sound (AP 1), Vorbericht, Three Stars, Sponsoren (V1.1)** | **in Arbeit** |
+| **Spieldarstellung** | **Grundbild mit Zone, Szenen mit Kommentar, Tor-Show, Druckmeter (in `main`, 29.11.2026); Kommentar-Katalog und Soundkulisse Basis (29.11.2026); offen: Sound Paket 2, Vorbericht, Three Stars, Sponsoren (V1.1)** | **in Arbeit** |
 | 12b | Stadionausbau (AP 2) | danach |
 | Jugend | Jugendarbeit mit Investition (AP 3) | danach |
 | nebenbei | offene Kalibrierungspunkte, mehrere Spielstände, Transfermarkt in der Sommerpause, Wirtschaft nach KI-Events beobachten | offen |
 | später | Multiplayer (Server, Accounts, private Ligen) – bewusst hinten angestellt (Matthias, 27.11.2026) | später |
-| V1.0 | ~~Kommentar-Katalog~~, Soundkulisse, Hauptmenü, Paket „Kleinkram“, mehrere Ligen (1. Liga + zweigleisige 3. Liga) – siehe Fahrplan | als Nächstes |
+| V1.0 | ~~Kommentar-Katalog~~, ~~Soundkulisse (Basis)~~, Hauptmenü, Paket „Kleinkram“, mehrere Ligen (1. Liga + zweigleisige 3. Liga) – siehe Fahrplan | als Nächstes |
 | V1.1 | Vorbericht/Three Stars, Sponsoren im Live-Spiel, Stadionausbau, Jugend, Magazin u. a. – siehe Fahrplan | nach V1.0 |
 | später | Trait-Entwicklung, Manager-Karriere u. a. | später |
 
@@ -237,6 +237,15 @@ Monate abschließen → Entwicklung → **Training der Woche** (inkl. Überlastu
 - Engine unverändert (`pnpm fingerprint` gleich). Hörprobe: `npx tsx scripts/commentary-check.ts [Spiele] [Startwert]` druckt Ticker und die häufigsten Satzmuster („zu oft gelesen“). Tests in `tests/commentary.test.ts` (deterministisch, jedes Tor kommentiert, keine offenen Platzhalter, genug Varianten).
 - Neue Sätze: einfach in `catalog.ts` ergänzen; Fakten nur über Platzhalter. Liste der Kennzeichen und Platzhalter steht oben in der Datei.
 
+**Soundkulisse – Basis (29.11.2026, AP 1, Sounds von Matthias):**
+- Dateien in `apps/web/public/sounds/` (ui, match, music; Übersicht in der README dort), beim Einbau auf einheitliche Lautheit gebracht. Gesamt ca. 3,4 MB, davon 2,8 MB Musik.
+- `apps/web/src/sound.ts`: zentrale Zuordnung (`SFX`, `AMBIENCE`, `MUSIC`, Pegel `LEVEL`) und `sound`-Objekt über Web Audio. Drei Kanäle Musik, Spiel, Klick mit Schalter und Lautstärke; Ton startet nach dem ersten Klick (`installSoundUnlock` in `main.tsx`).
+- **Hintergrundmusik** (Wunsch Matthias): läuft leise, solange das Spiel offen ist; Playlist reihum (weitere Songs nur in `MUSIC` eintragen); im Live-Spiel auf 30 % abgesenkt (`MUSIC_LIVE`).
+- **Live-Spiel:** Hallenrauschen als Schleife, Lautstärke folgt dem Druckmeter, bei Pause leise; Heimtor = Torhorn + Jubel, Gästetor = leiser Jubel des Gästeblocks – genau im Moment des Tores in der Szene (auch beim Überspringen); Pfiff bei Strafen (Szene bzw. Ticker), Sirene am Drittelende; bei „Zum Ergebnis“ still. Knopf „Ton aus/an“ in der Steuerung.
+- **Klick** beim Wechsel der Reiter in der Leiste unten.
+- **Einstellungen:** Karte „Ton“ unter Verein (Schalter und Regler je Kanal), gespeichert über `store/persistence.ts` (`loadSoundSettings`/`saveSoundSettings`). Zieht mit dem Hauptmenü (V1.0 Schritt 3) dorthin um – dort soll die Hintergrundmusik abschaltbar sein (Wunsch Matthias).
+- Offen (Paket 2): Raunen bei Gegentor, Pfiffe/Buhrufe, Fangesänge, Schuss/Pfosten, Check an die Bande, Orgel-Einwürfe, weitere Songs.
+
 ### Sommerpause – Ausbaustand der Phasen
 
 Festgehalten am 27.11.2026 (Matthias): Die Phasen, die bisher nur Platzhalter sind, werden in der Planung als eigene Aufgabe sauber ausprogrammiert.
@@ -288,7 +297,7 @@ Stand 29.11.2026, Reihenfolge von Matthias. Prio 1 (Positions-Malus), Prio 2 (Au
 
 **V1.0 – Abschluss in dieser Reihenfolge:**
 1. ~~AP 1 – Kommentar-Katalog ausbauen~~ erledigt 29.11.2026
-2. AP 1 – Soundkulisse (Klick, Spielgeräusche, Hintergrundmusik; vorher Soundliste mit Prompts)
+2. ~~AP 1 – Soundkulisse~~ Basis erledigt 29.11.2026 (Paket 2 mit weiteren Geräuschen folgt, sobald Matthias sie liefert)
 3. Hauptmenü (siehe Parking Lot; nimmt auch die Sound-Einstellungen auf)
 4. Paket „Kleinkram“ (siehe Parking Lot; „Zuschauer erst am Spieltag“ als letzter Punkt, weil er Ergebnisse verändert)
 5. **Mehrere Ligen** – als allerletzter Punkt der V1.0, zunächst nur 2 zusätzliche Ligen: eine **erste Liga** (nach DEL-Vorbild, über der heutigen Liga) und eine **dritte Liga** (nach Oberliga-Vorbild, **zweigleisig** Nord/Süd). Fantasienamen. Vorher klären: Anzahl Vereine je Liga, Auf-/Abstieg (Plätze, Relegation/Playoffs, Lizenz/Wirtschaftsprüfung wie in der DEL?), Modus der Oberliga (Hauptrunde je Staffel, gemeinsame Playoffs?), Etats und Spielerstärken je Liga, Transfers zwischen den Ligen, Ausländerregeln je Liga, Manager-Wechsel zwischen Ligen. **Technik beachten:** dreimal so viele Vereine/Spieler → Spielstand würde das `localStorage`-Limit (ca. 5 MB; heute schon ca. 2,2 MB) sprengen → Speicher vorher auf IndexedDB umstellen (passt zu den App-Leitplanken) oder fremde Ligen schlanker simulieren/speichern; Simulationszeit je Spieltag prüfen.

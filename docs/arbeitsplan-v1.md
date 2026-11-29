@@ -7,7 +7,7 @@ Stand: 29.11.2026 · Reihenfolge festgelegt von Matthias. Alles, was hier nicht 
 | # | Paket | Was am Ende steht | Von Matthias gebraucht | Umfang (Sitzungen) |
 |---|---|---|---|---|
 | 1 | Kommentar-Katalog ✅ (29.11.2026) | Live-Spiel klingt wie ein echter Kommentator | kurzer Hörtest, Lieblingssprüche gerne | 1–2 |
-| 2 | Soundkulisse | Klick, Hallengeräusche, Torhorn, Musik | Sounds erzeugen nach Liste | 0,5 (Liste) + 1 (Einbau) |
+| 2 | Soundkulisse ✅ Basis (29.11.2026) | Klick, Hallengeräusche, Torhorn, Musik | Sounds erzeugen nach Liste | 0,5 (Liste) + 1 (Einbau) |
 | 3 | Hauptmenü | Neues Spiel, Speichern/Laden, Editor, Einstellungen an einer Stelle | Entscheidung Logo/Knopf | 1 |
 | 4 | Paket „Kleinkram“ | 9 kleine Verbesserungen | Screenshot zum Scrollbalken | 1–2 |
 | 5 | Mehrere Ligen | 1. Liga + DEL2-Liga + zweigleisige 3. Liga mit Auf- und Abstieg | Konzept-Runde (Fragen unten) | 0,5 (Konzept) + 1 (Speicher) + 2–3 (Ligen) |
@@ -29,7 +29,9 @@ Umgesetzt in `packages/core/src/commentary/` (rund 400 Sätze), Details in der �
 - Fester Pseudo-Zufall je Spiel (gleiches Spiel = gleicher Kommentar), Engine bleibt unberührt
 - **Prüfen:** `pnpm fingerprint` gleich; 3 Spiele komplett ansehen; Liste „zu oft gelesen“ abhaken
 
-## 2 · Soundkulisse (AP 1)
+## 2 · Soundkulisse (AP 1) – Basis erledigt 29.11.2026
+
+Eingebaut: Klick, Torhorn, Torjubel, Hallenrauschen, Pfiff, Drittelsirene, Hintergrundmusik (`apps/web/src/sound.ts`). Einstellungen vorerst unter Verein › Ton, ziehen ins Hauptmenü. Paket 2 (weitere Geräusche) folgt.
 
 **Ziel:** Hallengefühl im Live-Spiel, dezente Töne im Menü.
 
@@ -43,7 +45,7 @@ Umgesetzt in `packages/core/src/commentary/` (rund 400 Sätze), Details in der �
 **Ziel:** Alles rund um den Spielstand an einer Stelle, nicht mehr unter Verein.
 
 - Einstieg: Knopf „Menü“ in der Reiterleiste **und** Klick aufs Logo
-- Inhalt: Weiterspielen, Neues Spiel, Spielstand speichern (Datei), Spielstand laden, Datenwerkstatt, Einstellungen (Sound aus Paket 2, später weitere), Über das Spiel
+- Inhalt: Weiterspielen, Neues Spiel, Spielstand speichern (Datei), Spielstand laden, Datenwerkstatt, Einstellungen (Ton: Karte `SoundCard` aus Verein übernehmen, Hintergrundmusik abschaltbar – Wunsch Matthias), Über das Spiel
 - Platzhalter für später: Einzelspieler/Multiplayer
 - Verein › Spielstand entfällt bzw. verweist ins Menü
 - **Prüfen:** Bildschirmfotos Desktop/Handy; Neues Spiel und Laden durchspielen

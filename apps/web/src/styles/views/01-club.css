@@ -95,3 +95,9 @@
 }
 .kpi span { font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 .kpi strong { font-family: var(--cond); font-size: 1.35rem; font-weight: 700; line-height: 1.1; }
+
+/* Ton-Einstellungen (Verein › Spielstand, später Hauptmenü) */
+.sound-rows { display: grid; gap: 4px; }
+.sound-row { display: grid; grid-template-columns: minmax(150px, 1fr) minmax(120px, 2fr) 44px; gap: 12px; align-items: center; }
+.sound-row input[type='range'] { width: 100%; accent-color: var(--ice); }
+.sound-row input[type='range']:disabled { opacity: 0.4; }

@@ -50,3 +50,21 @@ export function persist(save: SaveGame): string | null {
 export function fresh(): SaveGame {
   return { world: generateWorld(Math.floor(Math.random() * 1e9)), clubId: null };
 }
+
+// ------------------------------------------------------------------ Ton-Einstellungen
+
+export const SOUND_KEY = 'ehm.sound.v1';
+
+/** Ton-Einstellungen lesen (fehlt etwas, gelten die Standardwerte des Aufrufers) */
+export function loadSoundSettings(): Record<string, unknown> | null {
+  try {
+    const raw = localStorage.getItem(SOUND_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveSoundSettings(value: unknown): void {
+  try { localStorage.setItem(SOUND_KEY, JSON.stringify(value)); } catch { /* Ton-Einstellungen sind entbehrlich */ }
+}

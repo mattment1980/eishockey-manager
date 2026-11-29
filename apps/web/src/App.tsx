@@ -13,6 +13,7 @@ import { StaffView } from './views/staff/StaffView.tsx';
 import { UiProvider } from './ui.tsx';
 import { Workshop } from './views/workshop/Workshop.tsx';
 import { Scene } from './components/Scene.tsx';
+import { sound } from './sound.ts';
 
 export type Tab = 'overview' | 'roster' | 'lineup' | 'tactics' | 'training' | 'staff' | 'match' | 'league' | 'data';
 
@@ -73,7 +74,7 @@ export function App() {
       </main>
       <nav className="tabbar">
         {TABS.map((t) => (
-          <button key={t.id} className={tab === t.id ? 'active' : ''} onClick={() => setTab(t.id)}>
+          <button key={t.id} className={tab === t.id ? 'active' : ''} onClick={() => { if (t.id !== tab) sound.play('click'); setTab(t.id); }}>
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true" strokeLinecap="round" strokeLinejoin="round">
               <path d={t.icon} />
             </svg>
