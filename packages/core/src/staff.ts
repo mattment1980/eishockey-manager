@@ -1,3 +1,4 @@
+import { payFactorOf } from './leagues.ts';
 import type { World, Staff, StaffRole, News } from '@ehm/schema';
 import { makeContract } from '@ehm/schema';
 import { toDisplay } from './ratings.ts';
@@ -37,8 +38,8 @@ export function staffSalary(role: StaffRole, q: number): number {
   return Math.round((BASE_SALARY[role] * Math.pow(Math.max(40, q) / 100, 1.3)) / 1000) * 1000;
 }
 
-/** Gehaltsforderung eines vereinslosen Staff-Mitglieds */
-export const askingSalary = (s: Staff) => staffSalary(s.role, s.ratings[ROLE_MAIN[s.role]]);
+/** Gehaltsforderung eines vereinslosen Staff-Mitglieds (`payFactor` = Gehaltsniveau der Liga des Vereins) */
+export const askingSalary = (s: Staff, payFactor = 1) => Math.round((staffSalary(s.role, s.ratings[ROLE_MAIN[s.role]]) * payFactor) / 1000) * 1000;
 
 /** Wert (1–20) des besten Mitglieds einer Rolle im Verein; 0 = Stelle unbesetzt */
 export function staffLevel(world: World, clubId: string, role: StaffRole): number {
@@ -54,7 +55,7 @@ export function hireStaff(world: World, clubId: string, staffId: string, seasons
   if (!s || s.contract) return { world, error: 'nicht mehr verfügbar' };
   const count = world.staff.filter((x) => x.contract?.clubId === clubId && x.role === s.role).length;
   if (count >= ROLE_LIMIT[s.role]) return { world, error: `höchstens ${ROLE_LIMIT[s.role]} ${STAFF_ROLE_LABEL[s.role]} – erst jemanden entlassen` };
-  const contract = makeContract({ clubId, salary: askingSalary(s), untilSeason: world.season + seasons - 1, role: 'regular' });
+  const contract = makeContract({ clubId, salary: askingSalary(s, payFactorOf(world, clubId)), untilSeason: world.season + seasons - 1, role: 'regular' });
   return {
     world: addNews(
       { ...world, staff: world.staff.map((x) => (x.id === staffId ? { ...x, contract } : x)) },

@@ -79,7 +79,7 @@ export function submitOffer(world: World, playerId: string, clubId: string, term
   if (!market.decideBy[p.id]) market.decideBy[p.id] = decisionDateFor(world, p);
 
   const pr = preferences(world, p);
-  const exp = expectedSalary(world, p);
+  const exp = expectedSalary(world, p, clubId);
   const demand = Math.round((terms.salary + ((0.05 - u) / Math.max(0.3, pr.money)) * exp) / 500) * 500;
 
   if (u < -0.35 || u < -0.1) {

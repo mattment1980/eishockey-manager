@@ -166,3 +166,7 @@ export function toggleImportRelease(world: World, playerId: string): World {
 
 /** Liga des Manager-Vereins (sonst die erste Liga der Welt) */
 export const humanLeague = (world: World): League => leagueOfClub(world, humanClub(world)?.id ?? '');
+
+/** Gehaltsniveau der Liga eines Vereins (1 = 2. Liga); ohne Verein 1 */
+export const payFactorOf = (world: World, clubId: string | null | undefined): number =>
+  clubId ? leagueOfClub(world, clubId).payFactor ?? 1 : 1;

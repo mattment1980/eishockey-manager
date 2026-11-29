@@ -135,11 +135,17 @@ export class WorldGenerator {
     // Leistungsdichte der Liga: Abstände zwischen den Vereinen gestaucht (realistische Ausgeglichenheit), Stufe verschiebt das Niveau
     const base = 100 + (tpl.base - 100) * LEAGUE_SPREAD + (LEVEL_QUALITY[league.level] ?? 0);
     const imports = Math.max(1, (LEVEL_IMPORTS[league.level] ?? 4) - (tpl.profile === 'promoted' ? 1 : 0));
-    const roster = this.generateRoster(clubId, base, imports);
+    // Gehälter nach Gehaltsniveau der Liga; in Ligen mit Abstieg haben viele Verträge eine Gehaltsanpassung bei Auf-/Abstieg
+    const pay = league.payFactor ?? 1;
+    const withPay = <T extends { contract: Player['contract'] }>(x: T, round: number): T =>
+      (x.contract ? { ...x, contract: { ...x.contract, salary: Math.round((x.contract.salary * pay) / round) * round } } : x);
+    const roster = this.generateRoster(clubId, base, imports).map((p) => {
+      const q = withPay(p, 500);
+      if (!q.contract || !this.rng.chance(0.6)) return q;
+      return { ...q, contract: { ...q.contract, clauses: { ...q.contract.clauses, relegationCut: 0.3, promotionRaise: 0.3 } } };
+    });
     players.push(...roster);
-    // Staff-Gehälter nach Ligastufe (Oberliga deutlich günstiger, erste Liga teurer)
-    const staffPay = STAFF_PAY_BY_LEVEL[league.level] ?? 1;
-    staff.push(...this.generateStaff(clubId, base).map((x) => (x.contract ? { ...x, contract: { ...x.contract, salary: Math.round((x.contract.salary * staffPay) / 1000) * 1000 } } : x)));
+    staff.push(...this.generateStaff(clubId, base).map((x) => withPay(x, 1000)));
     const budget = Math.round((BUDGET_BY_PROFILE[tpl.profile] * league.budgetFactor * this.rng.float(0.9, 1.1)) / 10_000) * 10_000;
     const managerId = this.id('m');
     managers.push({ id: managerId, name: this.personName('DE').join(' '), type: 'ai', reputation: clamp(Math.round(tpl.base / 2 + this.rng.normal(0, 8) + (2 - league.level) * 8), 10, 95), clubId });
@@ -392,9 +398,6 @@ export class WorldGenerator {
 export function makeStaffMember(gen: WorldGenerator, role: StaffRole, clubId: string | null, q: number, untilSeason: number): Staff {
   return gen.staffMember(role, clubId, q, untilSeason);
 }
-
-/** Faktor für Staff-Gehälter je Ligastufe */
-const STAFF_PAY_BY_LEVEL: Record<number, number> = { 1: 1.6, 2: 1, 3: 0.6, 4: 0.4 };
 
 export function generateWorld(seed: number, opts: Omit<GenerateOptions, 'seed'> = {}): World {
   return ensureSponsors(ensureStaff(new WorldGenerator({ seed, ...opts }).generate()));

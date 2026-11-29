@@ -73,7 +73,7 @@ export function Market() {
       .filter((p) => matchesBasic(world, p, f))
       .map((p) => {
         const age = ageOn(p.birthDate, world.date);
-        return { p, age, v: playerView(world, clubId, p, age), m: marketInfo(world, p, clubId), sal: expectedSalary(world, p) };
+        return { p, age, v: playerView(world, clubId, p, age), m: marketInfo(world, p, clubId), sal: expectedSalary(world, p, clubId) };
       })
       .filter(({ p, v, sal }) => matchesView(p, v, f, sal))
       .sort((a, b) => Number(!!b.m.myOffer) - Number(!!a.m.myOffer) || (

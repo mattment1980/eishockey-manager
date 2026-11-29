@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Staff, StaffRole } from '@ehm/schema';
 import {
   REGIONS, REGION_LABEL, regionOf, toDisplay, ageOn, type Region, STAFF_ROLE_LABEL as ROLE_LABEL, ROLE_LIMIT, ROLE_MAIN,
-  askingSalary, severance, medicalFactors,
+  askingSalary, severance, medicalFactors, payFactorOf,
 } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { Avatar } from '../../components/Avatar.tsx';
@@ -168,7 +168,7 @@ function StaffMarket() {
                   {s.traits.map((t) => ` · ${TRAIT_LABEL[t.id].name}`).join('')}
                 </div>
               </div>
-              <button className="btn small primary" disabled={full} onClick={() => hireStaff(s.id, seasons)}>Einstellen · {euro(askingSalary(s))} / Jahr</button>
+              <button className="btn small primary" disabled={full} onClick={() => hireStaff(s.id, seasons)}>Einstellen · {euro(askingSalary(s, payFactorOf(world, club.id)))} / Jahr</button>
             </li>
           ))}
         </ul>

@@ -12,11 +12,11 @@ import { groupOf } from '@ehm/core';
 const ROLES: Contract['role'][] = ['star', 'top', 'regular', 'depth', 'prospect'];
 const group = groupOf;
 
-function defaultTerms(world: ReturnType<typeof useStore>['world'], p: Player): Terms {
+function defaultTerms(world: ReturnType<typeof useStore>['world'], p: Player, clubId: string): Terms {
   const imp = !p.nationalities.includes('DE');
   const age = ageOn(p.birthDate, world.date);
   return {
-    salary: Math.round(expectedSalary(world, p) / 1000) * 1000,
+    salary: Math.round(expectedSalary(world, p, clubId) / 1000) * 1000,
     years: age >= 31 ? 1 : 2,
     role: expectedRole(world, p),
     perks: imp ? { housing: 1, car: 1, flights: 1, family: 0, extras: 0 } : { housing: 0, car: 0, flights: 0, family: 0, extras: 0 },
@@ -41,10 +41,10 @@ function verdict(u: number): { text: string; tone: string } {
 export function Negotiation({ player, onClose }: { player: Player; onClose: () => void }) {
   const { world, club, makeOffer, withdraw } = useStore();
   const info = club ? marketInfo(world, player, club.id) : null;
-  const [t, setT] = useState<Terms>(() => info?.myOffer?.terms ?? defaultTerms(world, player));
+  const [t, setT] = useState<Terms>(() => info?.myOffer?.terms ?? defaultTerms(world, player, club?.id ?? ''));
   const [resp, setResp] = useState<OfferResponse | null>(null);
   const av = club ? availability(world, player, club.id) : null;
-  const exp = expectedSalary(world, player);
+  const exp = expectedSalary(world, player, club?.id);
   const u = useMemo(() => (club && av?.ok ? offerUtility(world, player, club.id, t, av.forSeason) : 0), [world, player, club, t, av]);
   if (!club || !av) return null;
   const v = verdict(u);

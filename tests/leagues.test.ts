@@ -113,6 +113,23 @@ describe('Ligensystem', () => {
     expect(core.clauseValue(base, p, club.id, t({ league: 1 }))).toBeLessThan(0);
   });
 
+  it('Gehälter, Etats und Sponsoren hängen von der Liga ab', () => {
+    const p = base.players.find((x) => !x.contract && x.position !== 'G')!;
+    const c = (lid: string) => base.clubs.find((x) => x.leagueId === lid)!.id;
+    const s1 = core.expectedSalary(base, p, c('de-1')), s2 = core.expectedSalary(base, p, c('de-2')), s3 = core.expectedSalary(base, p, c('de-3s'));
+    expect(s1).toBeGreaterThan(s2);
+    expect(s2).toBeGreaterThan(s3);
+    const avg = (lv: number, f: (x: World['clubs'][number]) => number) => {
+      const cs = played.clubs.filter((x) => x.matchplan && levelOf(played, x.id) === lv);
+      return cs.reduce((t, x) => t + f(x), 0) / cs.length;
+    };
+    const sponsors = (x: World['clubs'][number]) => x.finances.ledger.reduce((t, m) => t + (m.items.sponsors ?? 0), 0);
+    expect(avg(1, (x) => x.finances.budget)).toBeGreaterThan(avg(2, (x) => x.finances.budget));
+    expect(avg(2, (x) => x.finances.budget)).toBeGreaterThan(avg(3, (x) => x.finances.budget));
+    expect(avg(1, sponsors)).toBeGreaterThan(avg(2, sponsors));
+    expect(avg(2, sponsors)).toBeGreaterThan(avg(3, sponsors));
+  });
+
   it('Liga-Scouting umschalten', () => {
     const me = base.clubs.find((c) => c.leagueId === 'de-2')!.id;
     const w0: World = { ...base, scouting: { ...base.scouting, [me]: base.scouting[me] ?? { bank: {}, knowledge: {}, watch: [], leagues: [], lastUpdate: base.date } } };

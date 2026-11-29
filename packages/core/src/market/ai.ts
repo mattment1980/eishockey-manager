@@ -1,5 +1,5 @@
 /** Markt: Zeitablauf – Entscheidungen, KI-Markt, Versprechen */
-import { compOf, rulesOf } from '../leagues.ts';
+import { compOf, rulesOf, payFactorOf } from '../leagues.ts';
 import { addDays, daysBetween, hash01, monthKey } from '../calendar.ts';
 import { isHuman } from '../managers.ts';
 import { ageOn, overall, toDisplay } from '../ratings.ts';
@@ -41,12 +41,13 @@ export function standardTerms(world: World, p: Player, club: Club, factor: numbe
   const age = ageOn(p.birthDate, world.date);
   const imp = isImportDE(p);
   return {
-    salary: Math.round((expectedSalary(world, p) * factor) / 500) * 500,
+    salary: Math.round((expectedSalary(world, p, club.id) * factor) / 500) * 500,
     years: age >= 31 ? 1 : age <= 23 ? 2 : hash01(`jahre:${p.id}:${club.id}`) < 0.5 ? 1 : 2,
     role: expectedRole(world, p),
     perks: imp ? { housing: 1, car: 1, flights: 1, family: 0, extras: 0 } : { ...NO_PERKS, car: hash01(`auto:${p.id}`) < 0.4 ? 1 : 0 },
     bonus: { perPoint: 0, playoffs: 0 },
-    clauses: { exit: imp && toDisplay(overall(p)) >= 13, relegation: club.profile === 'promoted', league: null, promotionRaise: 0, relegationCut: 0 },
+    // Üblich in Ligen mit Abstieg: Gehalt sinkt bei Abstieg, steigt bei Aufstieg (Gehaltsniveau der Ligen ist sehr verschieden)
+    clauses: { exit: imp && toDisplay(overall(p)) >= 13, relegation: club.profile === 'promoted', league: null, promotionRaise: 0.3, relegationCut: 0.3 },
     promises: [],
   };
 }
@@ -95,7 +96,7 @@ function aiRound(world: World): World {
         .filter((p) => group(p.position) === g && !w.market.offers.some((o) => o.playerId === p.id && o.clubId === club.id && o.status === 'open'))
         .filter((p) => (forSeason === season ? !p.contract : true))
         .filter((p) => !isImportDE(p) || imports < rules.importSlotsRoster)
-        .map((p) => ({ p, own: p.contract?.clubId === club.id, value: overall(p) - expectedSalary(w, p) / 4000 + (p.contract?.clubId === club.id ? 6 : 0) + (hash01(`ki:${club.id}:${p.id}`) - 0.5) * 6 }))
+        .map((p) => ({ p, own: p.contract?.clubId === club.id, value: overall(p) - expectedSalary(w, p, club.id) / (4000 * payFactorOf(w, club.id)) + (p.contract?.clubId === club.id ? 6 : 0) + (hash01(`ki:${club.id}:${p.id}`) - 0.5) * 6 }))
         .sort((a, b) => b.value - a.value);
       // Begrenzte Zahl Versuche je Lücke (sonst prüft jeder Verein den ganzen Markt)
       let tries = missing * 3 + 3;

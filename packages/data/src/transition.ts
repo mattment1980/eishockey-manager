@@ -38,6 +38,7 @@ export function seasonTransition(input: World): World {
 
   // Auf- und Abstieg: neue Liga je Verein (Sollgröße der Staffeln über Regionalliga-Aufsteiger bzw. zusätzliche Absteiger)
   const lg = leagueAssignment(world);
+  const budgetFactorOf = (id: string | undefined) => world.leagues.find((l) => l.id === id)?.budgetFactor ?? 1;
   const levelOf = (leagueId: string) => world.leagues.find((l) => l.id === leagueId)?.level ?? 9;
   const oldLevel = new Map(world.clubs.map((c) => [c.id, levelOf(c.leagueId)]));
   const newLevel = (clubId: string) => levelOf(lg.league.get(clubId) ?? '');
@@ -150,7 +151,9 @@ export function seasonTransition(input: World): World {
   // Ligen setzen, Regionalliga-Absteiger ohne Personal, neue Vereine aus der Regionalliga
   w = {
     ...w,
-    clubs: w.clubs.map((c) => (lg.league.get(c.id) !== c.leagueId ? { ...c, leagueId: lg.league.get(c.id) ?? c.leagueId, rivals: [], matchplan: toRegional.has(c.id) ? null : c.matchplan, controller: toRegional.has(c.id) ? { type: 'ai' as const } : c.controller, sponsors: toRegional.has(c.id) ? { ...c.sponsors, deals: [], offers: [] } : c.sponsors } : c)),
+    clubs: w.clubs.map((c) => (lg.league.get(c.id) !== c.leagueId ? { ...c, leagueId: lg.league.get(c.id) ?? c.leagueId, rivals: [],
+      // Etat folgt dem Niveau der neuen Liga
+      finances: { ...c.finances, budget: Math.round((c.finances.budget * budgetFactorOf(lg.league.get(c.id)) / budgetFactorOf(c.leagueId)) / 10_000) * 10_000 }, matchplan: toRegional.has(c.id) ? null : c.matchplan, controller: toRegional.has(c.id) ? { type: 'ai' as const } : c.controller, sponsors: toRegional.has(c.id) ? { ...c.sponsors, deals: [], offers: [] } : c.sponsors } : c)),
     staff: w.staff.map((s) => (s.contract && toRegional.has(s.contract.clubId) ? { ...s, contract: null } : s)),
   };
   for (const n of lg.newcomers) {

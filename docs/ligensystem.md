@@ -4,11 +4,11 @@ Stand: 29.11.2026 · Branch `ligensystem` (Rücksprungpunkt V0.99: Branch `relea
 
 ## Ligen
 
-| Stufe | Liga | Kürzel | Vereine | Lizenzen (Kader/Spiel) | Etat-Faktor | Modus |
+| Stufe | Liga | Kürzel | Vereine | Lizenzen (Kader/Spiel) | Etat / Gehaltsniveau | Modus |
 |---|---|---|---|---|---|---|
-| 1 | Hockey-Bundesliga | HBL | 14 | 11 / 9 | 1,3 | 1–6 Viertelfinale, 7–10 Pre-Playoffs, Letzter steigt ab |
-| 2 | 2. Hockey-Bundesliga | HBL2 | 14 | 6 / 4 | 1,0 | wie bisher: Pre-Playoffs, Playdowns 11–14 |
-| 3 | Oberliga Nord / Süd | OL Nord / OL Süd | 12 / 14 | 4 / 3 | 0,62 | Staffeln, je 1–6 + Pre-Playoffs 7–10, ab Achtelfinale über Kreuz; Letzter jeder Staffel steigt ab |
+| 1 | Hockey-Bundesliga | HBL | 14 | 11 / 9 | 1,9 / 1,9 | 1–6 Viertelfinale, 7–10 Pre-Playoffs, Letzter steigt ab |
+| 2 | 2. Hockey-Bundesliga | HBL2 | 14 | 6 / 4 | 1,0 / 1,0 | wie bisher: Pre-Playoffs, Playdowns 11–14 |
+| 3 | Oberliga Nord / Süd | OL Nord / OL Süd | 12 / 14 | 4 / 3 | 0,56 / 0,6 | Staffeln, je 1–6 + Pre-Playoffs 7–10, ab Achtelfinale über Kreuz; Letzter jeder Staffel steigt ab |
 | 4 | Regionalliga | RL | – | – | – | nicht spielbar: Auffang für Absteiger, Quelle für Neulinge |
 
 - Namen nach Version B (Entscheidung Matthias); Namen und Kürzel im Editor (Datenwerkstatt › Ligen) änderbar, auch im laufenden Spiel.
@@ -21,6 +21,13 @@ Stand: 29.11.2026 · Branch `ligensystem` (Rücksprungpunkt V0.99: Branch `relea
 - Zielgrößen bleiben (14/14/12/14): Fehlende Plätze füllen neue Fantasievereine aus der Regionalliga, überzählige Vereine steigen zusätzlich ab (Option A).
 - Absteiger in die Regionalliga verlieren alle Spieler-, Staff- und Sponsorenverträge und den Spielbetrieb.
 - Eigener Verein steigt aus der Oberliga ab → Game Over (`World.fired.final`), keine letzte Chance.
+
+## Geld je Liga (29.11.2026, Wunsch Matthias: Gehälter und Sponsoren ligaspezifisch)
+
+- **Gehälter:** `League.payFactor` (HBL 1,9 · HBL2 1,0 · Oberliga 0,6). Die Gehaltsvorstellung eines Spielers (`expectedSalary(world, p, clubId)`) richtet sich nach der Liga des Vereins, der verhandelt; ohne Verein nach der eigenen Liga des Spielers, Vereinslose wie 2. Liga. Staff-Forderungen (`askingSalary(s, payFactor)`) ebenso. Startkader und Staff werden mit dem Faktor erzeugt.
+- **Etats:** `League.budgetFactor` (1,9 / 1,0 / 0,56); bei Auf- oder Abstieg wird der Etat auf das Niveau der neuen Liga umgerechnet.
+- **Sponsoren:** folgen dem Etat (Sponsorenziel = Lücke zwischen Etat und übrigen Einnahmen) – HBL ≈ 3,8–4,0 Mio, HBL2 ≈ 1,7 Mio, Oberliga ≈ 0,75 Mio je Verein und Saison.
+- **Auf-/Abstieg in Verträgen:** KI-Verträge haben standardmäßig „Gehalt +30 % bei Aufstieg / −30 % bei Abstieg“, im Startkader 60 % der Verträge.
 
 ## Verträge
 
@@ -45,15 +52,15 @@ Stand: 29.11.2026 · Branch `ligensystem` (Rücksprungpunkt V0.99: Branch `relea
 - Speicher: IndexedDB (`store/persistence.ts`), alte localStorage-Kopie bleibt für V0.99 erhalten.
 - Prüfung: `npx tsx scripts/league-check.ts 3`, `pnpm sim seasons 4`, `npx tsx scripts/econ-check.ts 2 2026`.
 
-## Messwerte (29.11.2026)
+## Messwerte (29.11.2026, nach Anpassung Geld je Liga)
 
-- Ein Spieltag mit allen Ligen ≈ 0,4–0,5 s (vorher ≈ 0,8 s); eine Saison ≈ 25–30 s im Worker.
-- Über 4 Saisons stabil: Spielerpool ≈ 1560, Ø Alter ≈ 27,4, Vereinsstärke 9–13; Top 50 sinkt leicht (13,9 → 13,5).
-- Auslastung: HBL ≈ 85 %, HBL2 ≈ 80 %, Oberliga ≈ 77 %; Heimvorteil Ø ≈ 0,04 in allen Stufen.
-- Gehälter in % des Etats: HBL2 ≈ 50–85 %, HBL ≈ 35–60 % (Etat noch etwas üppig), Oberliga 60–115 % (Absteiger tragen Verträge mit).
+- Ein Spieltag mit allen Ligen ≈ 0,4–0,5 s; eine Saison ≈ 30 s im Worker.
+- Über 5 Saisons stabil: Spielerpool ≈ 1560, Ø Alter ≈ 27,3, Vereinsstärke 8–13; Top 50 sinkt leicht (13,75 → 13,4).
+- Gehälter in % des Etats (Ø je Liga über 5 Saisons): HBL 54–66, HBL2 61–65, OL Nord 65–80, OL Süd 59–68; Einzelfälle über 100 % sind frische Absteiger.
+- Auslastung HBL ≈ 84–86 %, HBL2 ≈ 80 %, Oberliga ≈ 74–75 %; Heimvorteil Ø ≈ 0,04; alle Stufen mit positivem Ø-Ergebnis.
 
 ## Offen / Beobachten
 
-- Sponsoreneinnahmen hängen noch nicht von der Liga ab (HBL-Vereine erhalten etwa so viel wie HBL2).
-- Oberliga-Absteiger aus der 2. Liga mit zu hohen Gehältern (Gehaltskürzung bei Abstieg nutzen die KI-Vereine noch nicht).
+- Oberliga Nord liegt beim Gehaltsanteil etwas höher als Süd (weniger Vereine, Absteiger fallen stärker ins Gewicht).
+- Bestehende Sponsorenverträge laufen nach Auf-/Abstieg bis zum Ende weiter; erst neue Verträge haben das Niveau der neuen Liga.
 - Prämie „Viertelfinale erreicht“ heißt in der Oberliga weiterhin so (dort Achtelfinale).

@@ -1,19 +1,24 @@
 /** Markt: Bewertung des Spielers (Gehalt, Rolle, Wünsche, Nutzen eines Angebots) */
 import { daysBetween, hash01 } from '../calendar.ts';
 import { teamStrength } from '../lineup.ts';
-import { leagueOfClub } from '../leagues.ts';
+import { leagueOfClub, payFactorOf } from '../leagues.ts';
 import { ageOn, overall, toDisplay } from '../ratings.ts';
 import type { Club, Contract, Perks, Player, Terms, World } from '@ehm/schema';
 import { PERK_COST, group, isImportDE, roleIdx } from './labels.ts';
 
 /** Gehaltsvorstellung (Jahresgehalt) */
-export function expectedSalary(world: World, p: Player): number {
+/**
+ * Gehaltsvorstellung eines Spielers. Hängt von seiner Stärke und vom Gehaltsniveau der Liga ab:
+ * `clubId` = Verein, der verhandelt (sonst der eigene Verein des Spielers; Vereinslose wie 2. Liga).
+ */
+export function expectedSalary(world: World, p: Player, clubId?: string): number {
+  const f = payFactorOf(world, clubId ?? p.contract?.clubId);
   const q = overall(p);
   const age = ageOn(p.birthDate, world.date);
   let s = isImportDE(p) ? 62_000 + (q - 95) * 2_700 : 30_000 + (q - 75) * 2_000;
   if (age < 24) s += Math.max(0, p.hidden.potential - q) * 350;
   s *= age < 21 ? 0.75 : age < 24 ? 0.9 : age >= 35 ? 0.75 : age >= 33 ? 0.9 : 1;
-  return Math.round(Math.max(18_000, Math.min(260_000, s)) / 500) * 500;
+  return Math.round(Math.max(18_000 * Math.min(1, f), Math.min(260_000, s) * f) / 500) * 500;
 }
 
 /** Rolle, die der Spieler aufgrund seiner Stärke erwartet (Vergleich mit der Liga) */
@@ -168,7 +173,7 @@ export function credibilityOf(world: World, clubId: string): number {
 /** Nutzenwert eines Angebots aus Sicht des Spielers (0 ≈ fair, > 0 attraktiv). */
 export function offerUtility(world: World, p: Player, clubId: string, terms: Terms, forSeason: number): number {
   const pr = preferences(world, p);
-  const exp = expectedSalary(world, p);
+  const exp = expectedSalary(world, p, clubId);
   const age = ageOn(p.birthDate, world.date);
   const expPoints = p.position === 'G' ? 0 : Math.max(0, (toDisplay(overall(p)) - 6) * 4);
   const bonusValue = terms.bonus.perPoint * expPoints * 0.7 + terms.bonus.playoffs * 0.4;

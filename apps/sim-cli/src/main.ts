@@ -256,8 +256,12 @@ function cmdSeasons() {
     snapshot(world, 'Saisonende');
     while (offseasonPhase(world) !== null) world = advanceOffseason(world);
     snapshot(world, 'nach Sommerpause');
-    const payroll = world.clubs.filter((c) => c.matchplan).map((c) => { const p = payrollOf(world, c.id); return Math.round(((p.players + p.perks + p.staff) / c.finances.budget) * 100); });
-    console.log(`  Gehälter in % des Etats ${payroll.join(' ')}`);
+    const pct = (c: (typeof world.clubs)[number]) => { const p = payrollOf(world, c.id); return Math.round(((p.players + p.perks + p.staff) / c.finances.budget) * 100); };
+    const byLeague = world.leagues.filter((l) => l.playable).map((l) => {
+      const v = world.clubs.filter((c) => c.matchplan && c.leagueId === l.id).map(pct);
+      return v.length ? `${l.shortName || l.name} Ø ${Math.round(v.reduce((a, b) => a + b, 0) / v.length)} (${Math.min(...v)}–${Math.max(...v)})` : '';
+    }).filter(Boolean);
+    console.log(`  Gehälter in % des Etats: ${byLeague.join(' | ')}`);
   }
 }
 

@@ -122,6 +122,8 @@ export const LeagueSchema = z.object({
   rules: LeagueRulesSchema.nullable().default(null),
   /** Etat-Faktor der Liga gegenüber der 2. Liga (für Generator und Neulinge) */
   budgetFactor: z.number().default(1),
+  /** Gehaltsniveau der Liga gegenüber der 2. Liga (Spieler und Staff verlangen in höheren Ligen mehr) */
+  payFactor: z.number().default(1),
   /** Liga wird gespielt (false = Regionalliga: nur Ablage für Absteiger, kein Spielbetrieb) */
   playable: z.boolean().default(true),
 });
