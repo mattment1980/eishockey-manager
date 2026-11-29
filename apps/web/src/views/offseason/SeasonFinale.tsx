@@ -4,6 +4,7 @@ import { useStore } from '../../store.tsx';
 import { PlayerNameId, ClubName } from '../../ui.tsx';
 import { Crest } from '../../components/Crest.tsx';
 import { euro } from '../../labels.ts';
+import { Scene } from '../../components/Scene.tsx';
 
 const ICON: Record<string, string> = { mvp: '★', scorer: '🏒', goals: '🎯', goalie: '🧤', defense: '🛡', rookie: '🌱', coach: '📋' };
 
@@ -17,6 +18,7 @@ export function SeasonFinale() {
   return (
     <>
       <section className="card">
+        <Scene img="summer/ehrung" className="card-scene" />
         <h3>Ligaehrungen {world.competition.year}/{String(world.competition.year + 1).slice(2)}</h3>
         <div className="award-grid">
           {awards.map((a) => {
@@ -98,6 +100,7 @@ function Yearbook() {
   const last = yb.places.at(-1);
   return (
     <section className="card">
+      <Scene img="summer/jahrbuch" className="card-scene" />
       <h3>Jahrbuch {club.name}</h3>
       {yb.places.length > 1 && (
         <svg className="yb-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Tabellenplatz im Saisonverlauf, am Ende Platz ${last}`}>
@@ -124,6 +127,7 @@ function Farewells() {
   const done = world.offseason?.show.farewells ?? [];
   return (
     <section className="card">
+      <Scene img="summer/abschied" className="card-scene" />
       <h3>Abschiede</h3>
       <p className="muted small">Diese Spieler verlassen den Verein. Eine Ehrenrunde vor dem letzten Heimspiel freut Fans und Kabine – bei Vereinslegenden besonders (höchstens drei).</p>
       <ul className="farewells">
@@ -149,6 +153,7 @@ function Auction() {
   const toggle = (id: string) => setSel(sel.includes(id) ? sel.filter((x) => x !== id) : sel.length < 5 ? [...sel, id] : sel);
   return (
     <section className="card">
+      <Scene img="summer/trikot-versteigerung" className="card-scene" />
       <h3>Trikotversteigerung</h3>
       {res ? (
         <>

@@ -5,6 +5,7 @@ import {
 } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { PlayerName } from '../../ui.tsx';
+import { Scene } from '../../components/Scene.tsx';
 
 const POS_ORDER: Record<string, number> = { G: 0, LD: 1, RD: 2, C: 3, LW: 4, RW: 5 };
 
@@ -21,6 +22,7 @@ export function SummerPlans() {
   };
   return (
     <section className="card">
+      <Scene img="summer/sommertraining" className="card-scene" />
       <div className="row-between">
         <h3>Sommerpläne <span className="muted small">{Object.keys(plans).length} von {roster.length} mit Schwerpunkt</span></h3>
         <button className="btn ghost small" onClick={coachPlans} data-tip="Spieler ohne Plan bekommen den Vorschlag des Co-Trainers">Co-Trainer schlägt vor</button>

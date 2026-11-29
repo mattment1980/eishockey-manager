@@ -5,6 +5,7 @@ import { useStore } from '../../store.tsx';
 import { Crest } from '../../components/Crest.tsx';
 import { FormStrip } from '../../components/FormStrip.tsx';
 import { ClubName, PlayerNameId, useUi } from '../../ui.tsx';
+import { PageBanner } from '../../components/Scene.tsx';
 
 type View = 'table' | 'games' | 'playoffs' | 'stats' | 'teams';
 
@@ -14,10 +15,7 @@ export function League() {
   const comp = world.competition!;
   return (
     <div className="stack">
-      <div className="row-between">
-        <h2>{world.leagues[0].name}</h2>
-        <span className="muted small">Saison {comp.year}/{String(comp.year + 1).slice(2)}</span>
-      </div>
+      <PageBanner img="ui/tab-liga" title={world.leagues[0].name} sub={`Saison ${comp.year}/${String(comp.year + 1).slice(2)}`} />
       <div className="tabs">
         {([['table', 'Tabelle'], ['games', 'Spiele'], ['playoffs', 'Playoffs'], ['stats', 'Spieler'], ['teams', 'Teams']] as [View, string][]).map(([id, l]) => (
           <button key={id} className={view === id ? 'on' : ''} onClick={() => setView(id)}>{l}</button>

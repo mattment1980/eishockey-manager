@@ -6,6 +6,7 @@ import { useStore } from '../../store.tsx';
 import { ClubName } from '../../ui.tsx';
 import { LiveMatch } from '../../components/LiveMatch.tsx';
 import { simMatch } from '../../worker.ts';
+import { Scene } from '../../components/Scene.tsx';
 
 const d1 = (v: number) => (v / 10).toFixed(1).replace('.', ',');
 const shortDate = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' });
@@ -71,6 +72,7 @@ export function TestGames({ onLive }: { onLive: (l: LiveTest) => void }) {
   const wins = played.filter((t) => t.result!.score[0] > t.result!.score[1]).length;
   return (
     <section className="card tests">
+      <Scene img="match/testspiel" className="card-scene" />
       <div className="row-between">
         <h3>Testspiele <span className="muted small">{tests.length} von {TEST.MIN}–{TEST.MAX} geplant{played.length ? ` · ${wins} von ${played.length} gewonnen` : ''}</span></h3>
         {tests.length < TEST.MIN && <button className="btn ghost small" onClick={coachPlanTests} data-tip="Der Co-Trainer setzt Spiele bis zur Mindestzahl an: leichtere, gleich starke und ein starker Gegner">Co-Trainer plant</button>}

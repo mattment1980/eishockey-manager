@@ -7,6 +7,7 @@ import {
 import { useStore } from '../../store.tsx';
 import { PlayerName } from '../../ui.tsx';
 import { isDefenseman } from '@ehm/core';
+import { PageBanner } from '../../components/Scene.tsx';
 
 const signed = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : '±'}${Math.abs(v).toFixed(1).replace('.', ',')}`;
 const INDIV_LABEL: Record<IndividualFocus, string> = { athletics: 'Athletik', offense: 'Angriff', defense: 'Defensive', mental: 'Spielverständnis', goalies: 'Torhüter' };
@@ -37,10 +38,7 @@ export function TrainingView() {
 
   return (
     <div className="stack">
-      <div className="row-between">
-        <h2>Training</h2>
-        <span className="muted small right">Woche ab {formatDate(start, true)} · {games === 0 ? 'spielfrei' : games === 1 ? '1 Spiel' : `${games} Spiele`}</span>
-      </div>
+      <PageBanner img="ui/tab-training" title="Training" sub="Wochenplan" right={<>Woche ab {formatDate(start, true)}<br />{games === 0 ? 'spielfrei' : games === 1 ? '1 Spiel' : `${games} Spiele`}</>} />
 
       <section className="card">
         <div className="row-between">

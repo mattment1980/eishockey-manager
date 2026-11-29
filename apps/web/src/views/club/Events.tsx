@@ -4,6 +4,8 @@ import { TERMINE, openSponsorTermine, eventCtx, terminBlocked, terminSlots, pend
 import { useStore } from '../../store.tsx';
 import { PlayerName } from '../../ui.tsx';
 import { euro } from '../../labels.ts';
+import { Scene } from '../../components/Scene.tsx';
+import { eventImage, logImage } from '../../images.ts';
 
 const CAT_LABEL: Record<EventCategory, string> = { team: 'Mannschaft', economy: 'Wirtschaft', fans: 'Fans' };
 const CAT_ORDER: EventCategory[] = ['team', 'economy', 'fans'];
@@ -51,6 +53,7 @@ export function TerminPlanner({ games, date }: { games: number; date: string }) 
               const k = wear(ctx, t.id);
               return (
                 <li key={t.id} className={blocked ? 'blocked' : ''}>
+                  <Scene img={eventImage(t.id)} className="thumb" />
                   <div>
                     <b>{t.label}</b>{t.cost ? <span className="muted small"> · {euro(t.cost)}</span> : null}
                     {k < 1 && !blocked && <span className="tag" data-tip="Kürzlich schon gemacht – die Wirkung ist geringer">abgenutzt</span>}
@@ -95,6 +98,7 @@ export function PendingEventCard() {
   const { def, ctx } = pc;
   return (
     <section className="card event-card">
+      <Scene img={eventImage(def.id)} className="card-scene tall" />
       <div className="muted small">{CAT_LABEL[def.category]} · Entscheidung gefragt</div>
       <h3>{def.title(ctx)}</h3>
       <p>{def.text(ctx)}</p>
@@ -124,6 +128,7 @@ export function EventLogCard({ max = 5 }: { max?: number }) {
       <ul className="event-log">
         {club.events.log.slice(0, max).map((e, i) => (
           <li key={i} className={`tone-${e.tone}`}>
+            <Scene img={logImage(e.defId)} className="thumb" />
             <span className="muted small">{formatDate(e.date)}</span>
             <span><b>{e.title}</b> – {e.text}</span>
           </li>

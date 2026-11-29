@@ -89,3 +89,7 @@ td.good { color: var(--good); font-weight: 700; } td.bad { color: #fca5a5; font-
 .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; align-items: center; }
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: -1px; }
 .dot.ring { border: 2px solid; background: transparent; }
+/* Stimmungsbild im Live-Spiel (Vorbericht, Tor, Verlängerung, Ergebnis) */
+.live-moment .page-banner { min-height: 96px; }
+.live-moment .pb-text h2 { font-size: 1.8rem; }
+@media (max-width: 560px) { .live-moment .page-banner { min-height: 72px; } .live-moment .pb-text h2 { font-size: 1.4rem; } }

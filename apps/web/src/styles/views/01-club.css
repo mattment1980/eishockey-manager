@@ -1,11 +1,12 @@
 /* Vereinswahl und Vereinsübersicht */
 /* Vereinswahl */
 .select-screen { max-width: 860px; margin: 0 auto; padding: 24px 14px 40px; }
-.hero { padding: 18px 4px 20px; }
+.hero { padding: 26px 16px 28px; border-radius: var(--radius); text-align: center; }
+.hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at center 35%, rgba(7, 13, 28, 0.35) 0%, rgba(7, 13, 28, 0.82) 75%); }
 .hero-logo { display: block; width: min(420px, 86%); height: auto; margin: 0 auto 10px; }
 .hero-kicker { color: var(--ice); text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.75rem; font-weight: 700; }
 .hero h1 { font-size: 2.4rem; margin: 6px 0; }
-.hero p { color: var(--muted); margin: 0; }
+.hero p { color: #c3cfe4; margin: 0; }
 .club-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
 .club-card {
   display: flex; gap: 12px; align-items: center; text-align: left; padding: 12px; border-radius: var(--radius);

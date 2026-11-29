@@ -4,6 +4,8 @@ import { STANDS } from '@ehm/schema';
 import { pressQuestions, JERSEYS, seasonTicketOffer, ST, STAND_LABEL, CAMPS, campCost, campDef } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { euro } from '../../labels.ts';
+import { Scene } from '../../components/Scene.tsx';
+import { campImage } from '../../images.ts';
 
 /** Medientag: Pressekonferenz, Trikotvorstellung, Dauerkarten und Buchung des Trainingslagers */
 export function MediaDay() {
@@ -24,6 +26,7 @@ function PressConference() {
   const press = world.offseason?.media.press ?? {};
   return (
     <section className="card">
+      <Scene img="media/pressekonferenz" className="card-scene" />
       <h3>Pressekonferenz <span className="muted small">{Object.keys(press).length} von {qs.length} Fragen</span></h3>
       <div className="press">
         {qs.map(({ q, ctx }) => {
@@ -57,6 +60,7 @@ function Jersey() {
   const j = world.offseason?.media.jersey;
   return (
     <section className="card">
+      <Scene img="summer/trikotvorstellung" className="card-scene" />
       <h3>Trikotvorstellung</h3>
       {j ? <p className={`talk-outcome tone-${j.tone}`}>{j.outcome}</p> : (
         <>
@@ -80,6 +84,7 @@ function SeasonTickets() {
   const total = (v: Record<Stand, number>) => STANDS.reduce((t, s) => t + v[s], 0);
   return (
     <section className="card">
+      <Scene img="summer/dauerkarten" className="card-scene" />
       <div className="row-between">
         <h3>Dauerkarten</h3>
         {sold && <span className="tag up">{total(st.holders!).toLocaleString('de-DE')} verkauft · {euro(st.revenue)}</span>}
@@ -136,6 +141,7 @@ function CampBooking() {
       <div className="pkg-grid">
         {CAMPS.map((c) => (
           <button key={c.id} className={`pkg ${choice === c.id ? 'on' : ''}`} onClick={() => bookCamp(c.id, camp.weeks)}>
+            <Scene img={campImage(c.id)} className="pkg-img" />
             <b>{c.label}</b>
             <span className="small">{c.text}</span>
             <span className="small muted">{campCost(c.id, camp.weeks) ? euro(campCost(c.id, camp.weeks)) : 'keine Kosten'}</span>

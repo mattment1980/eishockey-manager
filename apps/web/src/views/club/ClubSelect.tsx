@@ -4,6 +4,7 @@ import { useStore } from '../../store.tsx';
 import { Crest } from '../../components/Crest.tsx';
 import { PROFILE_LABEL, euro } from '../../labels.ts';
 import logo from '../../assets/logo-large.webp';
+import { Scene } from '../../components/Scene.tsx';
 
 export function ClubSelect({ onWorkshop }: { onWorkshop: () => void }) {
   const { world, byId, chooseClub, newGame, hasTemplate, loadTemplate } = useStore();
@@ -18,7 +19,7 @@ export function ClubSelect({ onWorkshop }: { onWorkshop: () => void }) {
   const max = clubs[0].s, min = clubs[clubs.length - 1].s;
   return (
     <div className="select-screen">
-      <div className="hero">
+      <Scene img="ui/start-keyvisual" className="hero" pos="center 40%">
         <img className="hero-logo" src={logo} alt="Pro Hockey Manager" />
         <div className="hero-kicker">Testbuild</div>
         <h1>Wähle deinen Verein</h1>
@@ -29,7 +30,7 @@ export function ClubSelect({ onWorkshop }: { onWorkshop: () => void }) {
           {hasTemplate && <button className="btn ghost" onClick={() => setMsg(loadTemplate())} data-tip="Den in der Datenwerkstatt gespeicherten Datensatz laden">Meine Vorlage laden</button>}
         </div>
         {msg && <p className="small">{msg}</p>}
-      </div>
+      </Scene>
       <div className="club-grid">
         {clubs.map(({ c, s }) => {
           const rel = (s - min) / Math.max(1, max - min);

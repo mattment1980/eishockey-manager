@@ -8,6 +8,7 @@ import { Crest } from '../../components/Crest.tsx';
 import { PlayerName, useUi } from '../../ui.tsx';
 import { NATION_LABEL } from '../../labels.ts';
 import { useStoredFilter, activeCount, matchesBasic, matchesView, talentEstimate, nationCounts, QuickFilters, FilterPanel, SortSelect } from '../../components/PlayerFilters.tsx';
+import { Scene } from '../../components/Scene.tsx';
 
 /** Auswahl im Ligenbaum */
 type Node =
@@ -126,7 +127,7 @@ export function Market() {
       <p className="muted small">{list.length} Spieler gefunden</p>
       <section className="card flush">
         <ul className="roster">
-          {list.length === 0 && <li className="muted">Keine Spieler gefunden.</li>}
+          {list.length === 0 && <li className="muted empty-state"><Scene img="ui/leer-angebote" /><span>Keine Spieler gefunden – Filter lockern oder in einer anderen Liga suchen.</span></li>}
           {list.slice(0, 120).map(({ p, v, m }) => {
             const ok = available.has(p.id);
             const c = p.contract ? clubById.get(p.contract.clubId) : undefined;

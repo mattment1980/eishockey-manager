@@ -14,6 +14,12 @@ import { DevArrow } from '../../components/DevArrow.tsx';
 import { DevTempo } from '../../components/DevTempo.tsx';
 import { Avatar } from '../../components/Avatar.tsx';
 import { TRAIT_LABEL, SKATER_LABEL, GOALIE_LABEL, euro, mmss } from '../../labels.ts';
+import { PageBanner } from '../../components/Scene.tsx';
+
+const ROSTER_BANNER = {
+  roster: ['ui/tab-kader', 'Kader'], locker: ['ui/tab-kader', 'Kabine'], planner: ['summer/kaderplanung', 'Kaderplaner'],
+  market: ['ui/tab-markt', 'Transfermarkt'], scouting: ['ui/tab-scouting', 'Scouting'], youth: ['summer/talenteabend', 'Nachwuchs'],
+} as const;
 
 const GROUPS: { title: string; pos: Player['position'][] }[] = [
   { title: 'Sturm', pos: ['C', 'LW', 'RW'] },
@@ -27,8 +33,10 @@ export function Roster() {
   const [mode, setMode] = useState<'roster' | 'locker' | 'planner' | 'market' | 'scouting' | 'youth'>('roster');
   const { world, club } = useStore();
   const openYouth = club ? youthOf(world, club.id).length : 0;
+  const [img, title] = ROSTER_BANNER[mode];
   return (
     <div className="stack">
+      <PageBanner img={img} title={title} sub={club?.name} />
       <div className="tabs">
         <button className={mode === 'roster' ? 'on' : ''} onClick={() => setMode('roster')}>Kader</button>
         <button className={mode === 'locker' ? 'on' : ''} onClick={() => setMode('locker')}>Kabine</button>

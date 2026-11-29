@@ -12,6 +12,7 @@ import { League } from './views/league/League.tsx';
 import { StaffView } from './views/staff/StaffView.tsx';
 import { UiProvider } from './ui.tsx';
 import { Workshop } from './views/workshop/Workshop.tsx';
+import { Scene } from './components/Scene.tsx';
 
 export type Tab = 'overview' | 'roster' | 'lineup' | 'tactics' | 'training' | 'staff' | 'match' | 'league' | 'data';
 
@@ -47,6 +48,7 @@ export function App() {
       {world.fired && world.fired.clubId === club.id && (
         <div className="fired-backdrop" role="dialog" aria-label="Entlassung">
           <div className="fired-card card">
+            <Scene img="summer/entlassung" className="card-scene" />
             <div className="muted small">Pressemitteilung</div>
             <h2>Trennung</h2>
             <p>{world.fired.text}</p>

@@ -4,6 +4,7 @@ import { seasonLabel, seasonPreview, MAGAZINE, overall, toDisplay, ageOn, type P
 import { useStore } from '../../store.tsx';
 import { PlayerName, ClubName } from '../../ui.tsx';
 import { Crest } from '../../components/Crest.tsx';
+import { Scene } from '../../components/Scene.tsx';
 
 const season = seasonLabel;
 
@@ -34,6 +35,7 @@ export function Magazine() {
           <h2 className="mag-headline">{pv.headline}</h2>
           <p>{cover.comment}</p>
         </div>
+        <Scene img="media/eiszeit-cover" className="mag-cover-img" />
       </div>
 
       <div className="mag-cols">
