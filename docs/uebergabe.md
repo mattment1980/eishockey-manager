@@ -315,6 +315,7 @@ Stand 29.11.2026, Reihenfolge von Matthias. Prio 1 (Positions-Malus), Prio 2 (Au
 - Texturen
 
 **Spiel**
+- **Hauptmenü** (Wunsch Matthias, 29.11.2026): eigener Einstieg über einen Knopf „Hauptmenü“ in der Reiterleiste unten und/oder Klick auf das Logo oben links. Inhalt: Neues Spiel, Spielstand speichern/herunterladen, Spielstand laden, Datenwerkstatt (Editor), später Einzelspieler/Multiplayer und weitere Einstellungen. Die Punkte ziehen aus Verein › Spielstand dorthin um (passen dort nicht hin).
 - Verletzung mitten im Spiel mit Ticker-Meldung
 - Zuschauer und Stimmung im Live-Ticker
 - Rivalitäten in der Datenwerkstatt
