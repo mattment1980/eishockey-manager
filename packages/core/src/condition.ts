@@ -3,6 +3,7 @@ import type { MatchResult } from './engine/types.ts';
 import { hash01, daysBetween } from './calendar.ts';
 import { toDisplay } from './ratings.ts';
 import { recoveryFactor } from './training.ts';
+import { clamp } from './rng.ts';
 
 /**
  * Zustand der Spieler zwischen den Spielen:
@@ -26,7 +27,6 @@ export const COND = {
   FORM_REVERT_IDLE: 0.04,
 };
 
-const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
 /** Erholung über `days` Tage (z. B. vor einem Spieltag) */
 export function recoverFitness(world: World, days: number): World {

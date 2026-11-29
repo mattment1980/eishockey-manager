@@ -1,6 +1,7 @@
 import type { Player, TestDay } from '@ehm/schema';
 import { hash01, talentStars } from '@ehm/core';
 import { SKATER_LABEL, GOALIE_LABEL } from '../../labels.ts';
+import { isDefenseman } from '@ehm/core';
 
 type Line = TestDay['lines'][number];
 
@@ -50,7 +51,7 @@ export function coachComment(p: Player, l: Line, age: number, seed: string): str
 
 /** Vorstellung eines Nachwuchstalents durch den Trainer */
 export function youthComment(p: Player, starsMid: number | null, seed: string): string {
-  const pos = p.position === 'G' ? 'im Tor' : p.position === 'LD' || p.position === 'RD' ? 'in der Verteidigung' : 'im Sturm';
+  const pos = p.position === 'G' ? 'im Tor' : isDefenseman(p) ? 'in der Verteidigung' : 'im Sturm';
   const strong = p.position === 'G' && p.goalie
     ? Object.entries(p.goalie).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k]) => GOALIE_LABEL[k as keyof typeof GOALIE_LABEL])
     : Object.entries(p.skater).filter(([k]) => k !== 'discipline' && k !== 'leadership').sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k]) => SKATER_LABEL[k as keyof typeof SKATER_LABEL]);

@@ -4,6 +4,7 @@ import { payrollOf, GOAL_LABEL } from './economy.ts';
 import { teamStrength, isImport } from './lineup.ts';
 import { unitChemistry } from './chemistry.ts';
 import { teamFamiliarity } from './familiarity.ts';
+import { fmtK } from './format.ts';
 
 /**
  * Kurzberichte zu den Phasen der Sommerpause für den Verein des Managers.
@@ -17,7 +18,7 @@ type Line = PhaseReport['lines'][number];
 const d1 = (v: number) => (v / 10).toFixed(1).replace('.', ',');
 /** Spieler werden als IDs abgelegt, die Anzeige rendert sie anklickbar */
 const ids = (ps: Player[]) => ps.map((p) => p.id);
-const euroK = (v: number) => `${Math.round(v / 1000).toLocaleString('de-DE')} T€`;
+const euroK = (v: number) => fmtK(v);
 
 const club = (w: World, id: string) => w.clubs.find((c) => c.id === id)!;
 const nextSeasonRoster = (w: World, clubId: string) =>

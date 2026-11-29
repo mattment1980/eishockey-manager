@@ -6,8 +6,10 @@ import {
 } from '@ehm/core';
 import { WorldGenerator, ensureStaff } from './generator.ts';
 import { IMPORT_ORIGINS } from './names.ts';
+import { posGroup } from '@ehm/core';
+import { isHuman, humanClubIds } from '@ehm/core';
 
-const group = (pos: Position) => (pos === 'G' ? 'G' : pos === 'LD' || pos === 'RD' ? 'D' : 'F');
+const group = posGroup;
 const isImport = (p: Player) => !p.nationalities.includes('DE');
 
 /**
@@ -24,7 +26,7 @@ export function seasonTransition(input: World): World {
   const comp = world.competition!;
   const rng = new Rng(`${world.seed}:wechsel:${old}`);
   const gen = new WorldGenerator({ seed: world.seed + old * 7919, season: next, idPrefix: `s${next}-` });
-  const human = new Set(world.clubs.filter((c) => c.controller.type === 'human').map((c) => c.id));
+  const human = humanClubIds(world);
   const clubName = new Map(world.clubs.map((c) => [c.id, c.name]));
   const news: News[] = [];
   const date = `${next}-07-15`;

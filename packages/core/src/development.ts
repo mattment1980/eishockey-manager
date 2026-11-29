@@ -5,6 +5,7 @@ import { hash01, monthsBetween, monthKey } from './calendar.ts';
 import { hasTrait } from './chemistry.ts';
 import { trainingDev, clearTrainingLog } from './training.ts';
 import { planOf, planWeights, advanceRetrain } from './summerPlans.ts';
+import { isHuman } from './managers.ts';
 
 /**
  * Spielerentwicklung und Alterung (Konzept „spielerentwicklung“):
@@ -147,7 +148,7 @@ export function developPlayer(world: World, p: Player, date: string, share: numb
   const tw = declineShare === 0 && p.contract ? trainingDev(world.clubs.find((c) => c.id === p.contract!.clubId), p).weights : plan ? planWeights(plan) : {};
   // Sommerform: im Mittel 1, einzelne Spieler nutzen den Sommer viel besser oder schlechter (nur im Sommerschritt)
   // Saison-Exit-Gespräch (Sommerpause) verstärkt oder dämpft den Sommerschritt
-  const summerForm = declineShare > 0 ? summerFormOf(`${tag}:${p.id}`) * (world.offseason?.talks?.[p.id]?.dev ?? 1) * (p.contract && world.clubs.find((c) => c.id === p.contract!.clubId)?.controller.type === 'human' && world.offseason?.board?.vacation === 'plans' ? 1.03 : 1) : 1;
+  const summerForm = declineShare > 0 ? summerFormOf(`${tag}:${p.id}`) * (world.offseason?.talks?.[p.id]?.dev ?? 1) * (p.contract && isHuman(world.clubs.find((c) => c.id === p.contract!.clubId)) && world.offseason?.board?.vacation === 'plans' ? 1.03 : 1) : 1;
   const ageG = p.position === 'G' ? f.age - DEV.GOALIE_AGE_SHIFT : f.age;
   const ovr = overall(p);
   const gap = Math.max(0, p.hidden.potential - ovr);

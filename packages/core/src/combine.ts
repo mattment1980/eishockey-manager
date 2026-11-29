@@ -1,7 +1,8 @@
 import type { World, Player } from '@ehm/schema';
 import { hash01 } from './calendar.ts';
 import { ageOn, overall, toDisplay, talentStars } from './ratings.ts';
-import { groupOf, retrainOptions } from './summerPlans.ts';
+import { retrainOptions } from './summerPlans.ts';
+import { groupOf } from './positions.ts';
 import { playerView } from './scouting.ts';
 import { rosterCount } from './market.ts';
 import { youthOf, signYouth, releaseYouth } from './youth.ts';

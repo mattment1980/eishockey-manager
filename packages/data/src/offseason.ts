@@ -10,6 +10,7 @@ import {
 } from '@ehm/core';
 import { seasonTransition } from './transition.ts';
 import { youthIntake } from './youth.ts';
+import { humanClub } from '@ehm/core';
 
 /** Aktuelle Phase der Sommerpause (null = Saison läuft) */
 export function offseasonPhase(world: World): number | null {
@@ -28,13 +29,13 @@ export function advanceOffseason(world: World): World {
   if (next >= OFFSEASON_PHASES.length) {
     // Saisonstart: letzte Testspiele vor dem ersten Spieltag
     const first = w.competition?.fixtures.find((f) => f.day === 1)?.date ?? '9999-12-31';
-    const humanId = w.clubs.find((c) => c.controller.type === 'human')?.id;
+    const humanId = humanClub(w)?.id;
     if (humanId) w = playDueTests(w, humanId, first);
     return { ...w, offseason: null };
   }
   const ph = OFFSEASON_PHASES[next];
   const target = phaseDate(oldSeason, next)!;
-  const human = world.clubs.find((c) => c.controller.type === 'human');
+  const human = humanClub(world);
   const reports: Record<string, PhaseReport> = { ...(world.offseason?.reports ?? {}) };
   /** Bericht der neuen Phase für den Verein des Managers ablegen */
   const done = (out: World, testDay = world.offseason?.testDay, make?: (hid: string) => PhaseReport | null): World => {

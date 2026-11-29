@@ -11,6 +11,8 @@ import { addDays, formatDate, hash01 } from './calendar.ts';
 import { teamStrength } from './lineup.ts';
 import { bookExpense } from './economy.ts';
 import { averagePrice } from './stadium.ts';
+import { addNews } from './news.ts';
+import { fmtNum } from './format.ts';
 
 /**
  * Testspiele in der Vorbereitung (Sommerpause ab dem Saisonwechsel).
@@ -118,8 +120,8 @@ export function playTest(world: World, clubId: string, testId: string, pre?: Mat
   w = {
     ...w,
     clubs: w.clubs.map((c) => (c.id === clubId ? { ...c, mood: { ...c.mood, fans: Math.round(Math.max(0, Math.min(100, c.mood.fans + (won ? 1 : -0.5))) * 10) / 10 } } : c)),
-    market: { ...w.market, news: [{ date: t.date, kind: 'info' as const, mine: true, text: `Testspiel ${t.home ? 'gegen' : 'bei'} ${opp.name}: ${score}${attendance ? ` (${attendance.toLocaleString('de-DE')} Zuschauer)` : ''}`.replace(/\.?$/, '.') }, ...w.market.news].slice(0, 120) },
   };
+  w = addNews(w, { date: t.date, kind: 'info', mine: true, text: `Testspiel ${t.home ? 'gegen' : 'bei'} ${opp.name}: ${score}${attendance ? ` (${fmtNum(attendance)} Zuschauer)` : ''}`.replace(/\.?$/, '.') });
   return setTests(w, tests(w).map((x) => (x.id === testId ? { ...x, result: { score: [result.score[mySide], result.score[1 - mySide]] as [number, number], decidedIn: result.decidedIn }, attendance } : x)));
 }
 

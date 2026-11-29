@@ -6,8 +6,9 @@ import { Negotiation } from '../components/Negotiation.tsx';
 import { PlayerName, ClubName, useUi } from '../ui.tsx';
 import { RatingBadge } from '../components/Badges.tsx';
 import { euro } from '../labels.ts';
+import { groupOf } from '@ehm/core';
 
-const group = (p: Player) => (p.position === 'G' ? 'G' : p.position === 'LD' || p.position === 'RD' ? 'D' : 'F');
+const group = groupOf;
 const GROUP_LABEL = { F: 'Sturm', D: 'Verteidigung', G: 'Tor' } as const;
 
 export function Planner() {

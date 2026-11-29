@@ -6,6 +6,7 @@ import { trainFamiliarity, learningRate } from './familiarity.ts';
 import { makeInjury } from './injuries.ts';
 import { bookExpense } from './economy.ts';
 import { ageOn, overall } from './ratings.ts';
+import { addNews } from './news.ts';
 
 /**
  * Trainingslager (Sommerpause): Der Manager bucht beim Trainingsauftakt ein Camp und die Dauer.
@@ -145,7 +146,7 @@ export function startCamp(world: World, clubId: string): World {
     const p = roster[Math.floor(hash01(`campwer:${w.season}:${clubId}`) * Math.min(18, roster.length))];
     if (p) {
       const inj = makeInjury(w, p, w.date, 'training', `camp:${w.season}`);
-      w = { ...w, players: w.players.map((x) => (x.id === p.id ? { ...x, injury: inj } : x)), market: { ...w.market, news: [{ date: w.date, kind: 'info' as const, mine: true, text: `Trainingslager: ${p.firstName} ${p.lastName} verletzt sich.` }, ...w.market.news].slice(0, 120) } };
+      w = addNews({ ...w, players: w.players.map((x) => (x.id === p.id ? { ...x, injury: inj } : x)) }, { date: w.date, kind: 'info', mine: true, text: `Trainingslager: ${p.firstName} ${p.lastName} verletzt sich.` });
     }
   }
   const cost = campCost(def.id, camp.weeks);

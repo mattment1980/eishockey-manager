@@ -6,6 +6,7 @@ import {
 } from '@ehm/core';
 import { useStore } from '../store.tsx';
 import { PlayerName } from '../ui.tsx';
+import { isDefenseman } from '@ehm/core';
 
 const signed = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : '±'}${Math.abs(v).toFixed(1).replace('.', ',')}`;
 const INDIV_LABEL: Record<IndividualFocus, string> = { athletics: 'Athletik', offense: 'Angriff', defense: 'Defensive', mental: 'Spielverständnis', goalies: 'Torhüter' };
@@ -170,7 +171,7 @@ function IndividualCard({ start }: { start: string }) {
   );
 }
 
-const defaultFocus = (p: Player): IndividualFocus => (p.position === 'G' ? 'goalies' : p.position === 'LD' || p.position === 'RD' ? 'defense' : 'offense');
+const defaultFocus = (p: Player): IndividualFocus => (p.position === 'G' ? 'goalies' : isDefenseman(p) ? 'defense' : 'offense');
 
 function LastWeek() {
   const { club, byId } = useStore();

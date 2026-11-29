@@ -7,9 +7,10 @@ import {
 import { useStore } from '../store.tsx';
 import { Sheet } from './Sheet.tsx';
 import { euro } from '../labels.ts';
+import { groupOf } from '@ehm/core';
 
 const ROLES: Contract['role'][] = ['star', 'top', 'regular', 'depth', 'prospect'];
-const group = (p: Player) => (p.position === 'G' ? 'G' : p.position === 'LD' || p.position === 'RD' ? 'D' : 'F');
+const group = groupOf;
 
 function defaultTerms(world: ReturnType<typeof useStore>['world'], p: Player): Terms {
   const imp = !p.nationalities.includes('DE');

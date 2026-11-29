@@ -3,9 +3,10 @@ import type { SponsorDeal, SponsorOffer, SponsorBonus } from '@ehm/schema';
 import { SLOT, SLOT_ORDER, TYPE, BONUS_LABEL, SPON, activeDeals, dealOf, sponsorAnnual, openSponsorTermine, businessManager, offerValue, seasonLabel, SPONSOR_LABEL } from '@ehm/core';
 import { useStore } from '../store.tsx';
 import { euro } from '../labels.ts';
+import { fmtK } from '@ehm/core';
 
 const STRATEGY = { safe: 'Sicheres Geld', balanced: 'Ausgewogen', bonus: 'Hohe Boni' } as const;
-const tk = (v: number) => `${Math.round(v / 1000).toLocaleString('de-DE')} T€`;
+const tk = (v: number) => fmtK(v);
 
 function Bonuses({ list }: { list: SponsorBonus[] }) {
   if (!list.length) return <span className="muted small">keine Boni</span>;

@@ -5,6 +5,10 @@ import { makeContract, NO_PERKS } from '@ehm/schema';
 import { overall, ageOn, toDisplay } from './ratings.ts';
 import { addDays, daysBetween, formatDate, hash01, monthKey } from './calendar.ts';
 import { teamStrength, autoMatchplan } from './lineup.ts';
+import { posGroup } from './positions.ts';
+import { NEWS_MAX } from './news.ts';
+import { seasonLabel } from './history.ts';
+import { isHuman, humanClubIds } from './managers.ts';
 
 /**
  * Spielermarkt: kaum Ablösen, Wechsel nach Vertragsende.
@@ -50,7 +54,7 @@ export function contractCost(c: Pick<Contract, 'salary' | 'perks'>): number {
 }
 
 const isImport = (p: Player) => !p.nationalities.includes('DE');
-const group = (pos: Position) => (pos === 'G' ? 'G' : pos === 'LD' || pos === 'RD' ? 'D' : 'F');
+const group = posGroup;
 
 // ---------------------------------------------------------------- Bewertung des Spielers
 
@@ -232,7 +236,7 @@ export interface OfferResponse {
 }
 
 function news(m: Market, n: News): Market {
-  return { ...m, news: [n, ...m.news].slice(0, 120) };
+  return { ...m, news: [n, ...m.news].slice(0, NEWS_MAX) };
 }
 
 export function rosterCount(world: World, clubId: string, forSeason: number, pred: (p: Player) => boolean = () => true): number {
@@ -384,10 +388,10 @@ export function sign(world: World, offer: Offer): World {
   };
   delete market.decideBy[p.id];
   const club = world.clubs.find((c) => c.id === offer.clubId)!;
-  const human = world.clubs.filter((c) => c.controller.type === 'human').map((c) => c.id);
+  const human = [...humanClubIds(world)];
   const mine = human.includes(offer.clubId) || (!!fromClub && human.includes(fromClub)) || world.market.offers.some((o) => o.playerId === p.id && human.includes(o.clubId) && o.status === 'open');
   const extension = fromClub === offer.clubId;
-  const seasonTxt = immediate ? 'ab sofort' : `ab ${offer.forSeason}/${String(offer.forSeason + 1).slice(2)}`;
+  const seasonTxt = immediate ? 'ab sofort' : `ab ${seasonLabel(offer.forSeason)}`;
   const text = extension
     ? `${p.firstName} ${p.lastName} verlängert bei ${club.name} (${t.years} ${t.years === 1 ? 'Jahr' : 'Jahre'}).`
     : `${p.firstName} ${p.lastName} unterschreibt bei ${club.name} ${seasonTxt} (${t.years} ${t.years === 1 ? 'Jahr' : 'Jahre'}).`;
@@ -404,7 +408,7 @@ export function refreshLineup(world: World, clubId: string): World {
   const ids = new Set(roster.map((p) => p.id));
   const plan = club.matchplan;
   const valid = plan && [...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies, ...plan.powerPlay.flatMap((u) => [...u.forwards, ...u.defense]), ...plan.penaltyKill.flatMap((u) => [...u.forwards, ...u.defense])].every((id) => ids.has(id));
-  if (club.controller.type === 'human' && valid) return world;
+  if (isHuman(club) && valid) return world;
   try {
     const next = autoMatchplan(roster, { countryCode: 'DE', importSlotsGame: world.countries[0].rules.importSlotsGame, tactics: plan?.tactics, keep: plan ? { specialTeams: plan.specialTeams, matchups: plan.matchups, rules: plan.rules } : undefined });
     return { ...world, clubs: world.clubs.map((c) => (c.id === clubId ? { ...c, matchplan: next } : c)) };
@@ -484,7 +488,7 @@ function aiRound(world: World): World {
       const terms = { ...o.terms, salary: o.terms.salary + raise };
       const market = { ...w.market, offers: w.market.offers.map((x) => (x.id === o.id ? { ...x, terms, raises: x.raises + 1, date: w.date } : x)) };
       w = { ...w, market };
-      const humanInvolved = w.market.offers.some((x) => x.playerId === p.id && x.status === 'open' && w.clubs.find((c) => c.id === x.clubId)?.controller.type === 'human');
+      const humanInvolved = w.market.offers.some((x) => x.playerId === p.id && x.status === 'open' && isHuman(w.clubs.find((c) => c.id === x.clubId)));
       if (humanInvolved) w = { ...w, market: news(w.market, { date: w.date, text: `${club.name} bessert das Angebot für ${p.firstName} ${p.lastName} nach.`, kind: 'offer', mine: true }) };
     }
 
@@ -510,7 +514,7 @@ function aiRound(world: World): World {
           w = res.world;
           budget -= cost;
           missing--;
-          const humanOwns = p.contract && w.clubs.find((c) => c.id === p.contract!.clubId)?.controller.type === 'human';
+          const humanOwns = p.contract && isHuman(w.clubs.find((c) => c.id === p.contract!.clubId));
           if (humanOwns && res.response.kind === 'interested') {
             w = { ...w, market: news(w.market, { date: w.date, text: `${club.name} bietet für euren Spieler ${p.firstName} ${p.lastName}.`, kind: 'offer', mine: true }) };
           }
@@ -526,7 +530,7 @@ function aiRound(world: World): World {
 /** Versprechen des menschlichen Vereins monatlich prüfen. */
 function checkPromises(world: World): World {
   let w = world;
-  for (const club of w.clubs.filter((c) => c.controller.type === 'human')) {
+  for (const club of w.clubs.filter(isHuman)) {
     const plan = club.matchplan;
     if (!plan) continue;
     const top6 = new Set(plan.forwardLines.slice(0, 2).flat());

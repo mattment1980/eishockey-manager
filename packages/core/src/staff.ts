@@ -2,6 +2,8 @@ import type { World, Staff, StaffRole, News } from '@ehm/schema';
 import { makeContract } from '@ehm/schema';
 import { toDisplay } from './ratings.ts';
 import { bookExpense } from './economy.ts';
+import { addNews, myNews } from './news.ts';
+import { fmtNum } from './format.ts';
 
 /**
  * Staff-Markt: vereinslose Trainer, Scouts und die medizinische Abteilung einstellen und entlassen.
@@ -45,7 +47,6 @@ export function staffLevel(world: World, clubId: string, role: StaffRole): numbe
   return best;
 }
 
-const news = (world: World, text: string): News[] => [{ date: world.date, kind: 'info' as const, text, mine: true }, ...world.market.news].slice(0, 120);
 
 /** Einstellen: Vertrag über `seasons` Saisons zur Gehaltsforderung */
 export function hireStaff(world: World, clubId: string, staffId: string, seasons = 2): { world: World; error?: string } {
@@ -55,11 +56,10 @@ export function hireStaff(world: World, clubId: string, staffId: string, seasons
   if (count >= ROLE_LIMIT[s.role]) return { world, error: `höchstens ${ROLE_LIMIT[s.role]} ${STAFF_ROLE_LABEL[s.role]} – erst jemanden entlassen` };
   const contract = makeContract({ clubId, salary: askingSalary(s), untilSeason: world.season + seasons - 1, role: 'regular' });
   return {
-    world: {
-      ...world,
-      staff: world.staff.map((x) => (x.id === staffId ? { ...x, contract } : x)),
-      market: { ...world.market, news: news(world, `${STAFF_ROLE_LABEL[s.role]} ${s.firstName} ${s.lastName} unterschreibt bis ${world.season + seasons}.`) },
-    },
+    world: addNews(
+      { ...world, staff: world.staff.map((x) => (x.id === staffId ? { ...x, contract } : x)) },
+      myNews(world.date, `${STAFF_ROLE_LABEL[s.role]} ${s.firstName} ${s.lastName} unterschreibt bis ${world.season + seasons}.`),
+    ),
   };
 }
 
@@ -76,11 +76,10 @@ export function releaseStaff(world: World, staffId: string): World {
   if (!s?.contract) return world;
   const cost = severance(world, s);
   const w = bookExpense(world, s.contract.clubId, 'staff', cost);
-  return {
-    ...w,
-    staff: w.staff.map((x) => (x.id === staffId ? { ...x, contract: null } : x)),
-    market: { ...w.market, news: news(w, `${STAFF_ROLE_LABEL[s.role]} ${s.firstName} ${s.lastName} entlassen – Abfindung ${cost.toLocaleString('de-DE')} €.`) },
-  };
+  return addNews(
+    { ...w, staff: w.staff.map((x) => (x.id === staffId ? { ...x, contract: null } : x)) },
+    myNews(w.date, `${STAFF_ROLE_LABEL[s.role]} ${s.firstName} ${s.lastName} entlassen – Abfindung ${fmtNum(cost)} €.`),
+  );
 }
 
 /** Staff-Verträge laufen beim Saisonwechsel automatisch ein Jahr weiter (Vertragsverhandlungen mit Staff folgen später) */

@@ -8,6 +8,9 @@ import { applyEffects, eventCtx, logEvent } from './events.ts';
 import { C } from './engine/constants.ts';
 import { bookExpense } from './economy.ts';
 import { ACTIONS, actionDef, type ActionDef } from './stadiumActions.ts';
+import { clamp } from './rng.ts';
+import { addNews, myNews } from './news.ts';
+import { isHuman } from './managers.ts';
 
 /**
  * Stadionbetrieb & Zuschauer (Meilenstein 12a).
@@ -90,7 +93,6 @@ export const ST = {
   WEAR: 0.6,
 };
 
-const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const r1 = (v: number) => Math.round(v * 10) / 10;
 const sumOf = (v: StandValues) => v.standing + v.seated + v.business;
 const map = (f: (s: Stand) => number): StandValues => ({ standing: f('standing'), seated: f('seated'), business: f('business') });
@@ -396,15 +398,15 @@ export function settleHomeGame(world: World, fixture: Fixture, fc: GameForecast)
       return { ...c, mood: { ...c.mood, fans: r1(clamp(c.mood.fans + moodD, 0, 100)) }, stadium: { ...c.stadium, actions, games: [...c.stadium.games, report] } };
     }),
   };
-  if (cat.incident && club.controller.type === 'human') {
-    w = { ...w, market: { ...w.market, news: [{ date: fixture.date, kind: 'info' as const, text: `Catering: Störung beim Heimspiel (Kühlung/Kassen) – ${Math.round(cat.incident / 1000)} T€ Zusatzkosten im Eigenbetrieb.`, mine: true }, ...w.market.news].slice(0, 120) } };
+  if (cat.incident && isHuman(club)) {
+    w = addNews(w, myNews(fixture.date, `Catering: Störung beim Heimspiel (Kühlung/Kassen) – ${Math.round(cat.incident / 1000)} T€ Zusatzkosten im Eigenbetrieb.`));
   }
   if (action) {
     const k = Math.pow(ST.WEAR, club.stadium.games.slice(-4).filter((g) => g.actionId === action.id).length);
     const ctx = eventCtx(w, club.id, fixture.date);
     const out = action.after({ ...ctx, report, k, won });
     w = applyEffects(w, club.id, out.effects, ctx);
-    if (club.controller.type === 'human') w = logEvent(w, club.id, { date: fixture.date, defId: action.id, title: `Spieltagsaktion: ${action.label}`, text: out.text, tone: out.tone }, action.id);
+    if (isHuman(club)) w = logEvent(w, club.id, { date: fixture.date, defId: action.id, title: `Spieltagsaktion: ${action.label}`, text: out.text, tone: out.tone }, action.id);
     if (action.sponsorTermin) w = creditSponsorTermin(w, club.id);
   }
   return { world: w, report, catering: cat, actionCost };
@@ -455,7 +457,7 @@ export function stadiumMonth(world: World, onlyClubId?: string): World {
     ...world,
     clubs: world.clubs.map((c) => {
       if (onlyClubId && c.id !== onlyClubId) return c;
-      const human = c.controller.type === 'human';
+      const human = isHuman(c);
       if (human && !(c.stadium.delegate && businessManager(world, c.id))) return c;
       const strategy = human ? c.stadium.strategy : ST.AI_STRATEGY[c.profile];
       const next = strategyPrices(c, strategy);

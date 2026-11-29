@@ -1,6 +1,9 @@
 import type { World, Club, SponsorSlot, SponsorType, SponsorDeal, SponsorOffer, SponsorBonus, News } from '@ehm/schema';
 import { hash01, addDays, daysBetween } from './calendar.ts';
 import { toDisplay } from './ratings.ts';
+import { clamp } from './rng.ts';
+import { addNews, myNews } from './news.ts';
+import { isHuman } from './managers.ts';
 
 /**
  * Sponsoring (Meilenstein 11, Konzept „sponsoring“):
@@ -51,7 +54,6 @@ export const SPON = {
   MAX_ROUNDS: 3,
 };
 
-const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const k1 = (v: number) => Math.round(v / 1000) * 1000;
 
 // ---------- Namen (Fantasie) ----------
@@ -160,7 +162,7 @@ export function offerValue(o: Pick<SponsorOffer, 'base' | 'bonuses' | 'termine'>
 
 // ---------- Verhandeln und Abschließen ----------
 
-const news = (world: World, text: string): World => ({ ...world, market: { ...world.market, news: [{ date: world.date, kind: 'info' as const, text, mine: true }, ...world.market.news].slice(0, 120) as News[] } });
+const news = (world: World, text: string): World => addNews(world, myNews(world.date, text));
 const setClub = (world: World, clubId: string, f: (c: Club) => Club): World => ({ ...world, clubs: world.clubs.map((c) => (c.id === clubId ? f(c) : c)) });
 
 /** Saison, ab der ein neuer Vertrag läuft (in der Sommerpause: die kommende) */
@@ -185,7 +187,7 @@ export function acceptOffer(world: World, clubId: string, offerId: string): Worl
       offers: c.sponsors.offers.filter((x) => x.slot !== o.slot),
     },
   }));
-  return club.controller.type === 'human' ? news(w, `${SLOT[o.slot].label}: ${o.name} unterschreibt (${(o.base / 1000).toLocaleString('de-DE')} T€ pro Saison, ${o.years} ${o.years === 1 ? 'Saison' : 'Saisons'}).`) : w;
+  return isHuman(club) ? news(w, `${SLOT[o.slot].label}: ${o.name} unterschreibt (${(o.base / 1000).toLocaleString('de-DE')} T€ pro Saison, ${o.years} ${o.years === 1 ? 'Saison' : 'Saisons'}).`) : w;
 }
 
 export function rejectOffer(world: World, clubId: string, offerId: string): World {
@@ -313,11 +315,11 @@ export function sponsorMonth(world: World, month: string, place: (clubId: string
       if (d.untilSeason < season) { deals.push(d); continue; }
       const sat = clamp(d.satisfaction + (satisfactionTarget(w, c, d, place(c.id), expected(c)) - d.satisfaction) * 0.3, 0, 100);
       if (d.type === 'startup' && hash01(`${world.seed}:${d.id}:${month}:pleite`) < SPON.STARTUP_BANKRUPT) {
-        if (c.controller.type === 'human') msgs.push(`${d.name} ist insolvent – die Fläche „${SLOT[d.slot].label}“ ist frei.`);
+        if (isHuman(c)) msgs.push(`${d.name} ist insolvent – die Fläche „${SLOT[d.slot].label}“ ist frei.`);
         continue;
       }
       if (sat < SPON.QUIT_BELOW && d.slot !== 'business') {
-        if (c.controller.type === 'human') msgs.push(`${d.name} kündigt den Vertrag als ${SLOT[d.slot].label} – die Unzufriedenheit war zu groß.`);
+        if (isHuman(c)) msgs.push(`${d.name} kündigt den Vertrag als ${SLOT[d.slot].label} – die Unzufriedenheit war zu groß.`);
         continue;
       }
       deals.push({ ...d, satisfaction: Math.round(sat * 10) / 10 });
@@ -336,7 +338,7 @@ export function sponsorMonth(world: World, month: string, place: (clubId: string
     }
     w = setClub(w, c.id, () => c);
     if (c.controller.type === 'ai' && offers.length) w = autoDecide(w, c.id, 'ai');
-    else if (c.controller.type === 'human' && c.sponsors.delegate && businessManager(w, c.id) && offers.length) w = autoDecide(w, c.id, 'gm');
+    else if (isHuman(c) && c.sponsors.delegate && businessManager(w, c.id) && offers.length) w = autoDecide(w, c.id, 'gm');
   }
   for (const m of msgs) w = news(w, m);
   return w;

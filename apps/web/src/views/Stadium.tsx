@@ -14,11 +14,12 @@ function Opp({ id }: { id: string }) {
   return c ? <ClubName c={c} /> : <span>{id}</span>;
 }
 import { euro } from '../labels.ts';
+import { fmtK, fmtNum } from '@ehm/core';
 
 const pct = (v: number) => `${v > 0 ? '+' : ''}${Math.round(v * 100)} %`;
-const num = (v: number) => Math.round(v).toLocaleString('de-DE');
+const num = fmtNum;
 const shortDate = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' });
-const tk = (v: number) => `${Math.round(v / 1000).toLocaleString('de-DE')} T€`;
+const tk = (v: number) => fmtK(v);
 /** Heimvorteil im Verhältnis zum Liga-Standard */
 const edgeText = (e: number) => {
   const r = e / ENGINE_CONSTANTS.HOME;

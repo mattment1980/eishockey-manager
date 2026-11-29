@@ -1,5 +1,6 @@
 import type { World, Club, Fixture, HomeGameReport, StandValues } from '@ehm/schema';
 import type { EventCtx, Outcome, Effect } from './events.ts';
+import { fmtNum } from './format.ts';
 
 /**
  * Katalog der Spieltagsaktionen (Meilenstein 12a). Eine Aktion gehört zu genau einem Heimspiel
@@ -38,7 +39,7 @@ export interface ActionDef {
 }
 
 const out = (text: string, tone: Outcome['tone'], effects: Effect[]): Outcome => ({ text, tone, effects });
-const fmt = (n: number) => n.toLocaleString('de-DE');
+const fmt = fmtNum;
 const regularOnly = ({ fixture }: ActionCtx) => (fixture.stage === 'regular' ? null : 'nur in der Hauptrunde');
 
 export const ACTIONS: ActionDef[] = [
