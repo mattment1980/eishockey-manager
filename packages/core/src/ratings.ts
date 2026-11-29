@@ -91,7 +91,7 @@ export const fitnessFactor = (fitness: number): number => 1 - Math.max(0, 100 - 
  * Einzige Quelle für Engine und Anzeige – in der Engine kommen Charakter, Chemie und
  * Eingespieltheit dazu, danach wird gemeinsam auf ±CHARACTER_CAP gedeckelt (`capMod`).
  */
-export const formMoraleMod = (c: { form: number; morale: number }): number => (c.form - 50) / 1000 + (c.morale - 50) / 1500;
+export const formMoraleMod = (c: { form: number; morale: number }): number => (c.form - 50) * C.FORM_EFFECT + (c.morale - 50) * C.MORALE_EFFECT;
 
 /** Deckel für alle Charakter-, Form- und Teameffekte zusammen */
 export const capMod = (m: number): number => Math.max(-C.CHARACTER_CAP, Math.min(C.CHARACTER_CAP, m));

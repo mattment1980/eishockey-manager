@@ -40,6 +40,7 @@ export function shot(this: MatchSim, a: Side, q: Quality | 'reboundQ'): Next {
     let point: number = dist[2];
     if (q === 'rush' || q === 'turnover') slot += 0.15;
     if (tb.defensiveZone === 'man') slot += 0.04;
+    slot *= C.FORECHECK_SLOT_AGAINST[tb.forecheck];
     if (this.adv(a) > 0) {
       const pp = tmA.plan.specialTeams?.ppFormation ?? 'umbrella';
       const pk = tmB.plan.specialTeams?.pkFormation ?? 'box';
@@ -142,7 +143,7 @@ export function shot(this: MatchSim, a: Side, q: Quality | 'reboundQ'): Next {
   const rc = gp.goalie?.reboundControl ?? 80;
   const pReb = clamp(C.REBOUND_BASE - 0.08 * ((rc - 100) / 50), 0.06, 0.34);
   if (!rebound && this.rng.chance(pReb)) {
-    const pA = this.duel(a, this.group(a, oa.F, W.battle), this.group(b, ob.D, W.battle), -0.3);
+    const pA = this.duel(a, this.group(a, oa.F, W.battle), this.group(b, ob.D, W.battle), -0.3, C.PHYS_BATTLE[ta.physicality] - C.PHYS_BATTLE[tb.physicality]);
     if (this.rng.chance(pA)) {
       if (!this.advance(1)) return { k: 'end' };
       return this.shot(a, 'reboundQ');

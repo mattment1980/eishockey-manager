@@ -153,13 +153,14 @@ describe('Sommer 2: Saisonfinale, Vorstand, Medientag, Trainingslager', async ()
 
   it('Ultimatum verfehlt → Entlassung, letzte Chance setzt Vertrauen auf 25 %', () => {
     const comp = base.competition!;
-    if (comp.champion === me) return;
-    const w0: World = { ...base, clubs: base.clubs.map((c) => (c.id === me ? { ...c, seasonGoal: 'title' as const, ultimatum: { season: comp.year } } : c)) };
+    // Verein mit der schlechtesten Platzierung übernimmt (Ziel Titel ist sicher verfehlt)
+    const last = (comp.finalStandings ?? []).at(-1) ?? base.clubs.find((c) => c.id !== comp.champion)!.id;
+    const w0: World = { ...base, clubs: base.clubs.map((c) => (c.id === last ? { ...c, controller: { type: 'human' as const }, seasonGoal: 'title' as const, ultimatum: { season: comp.year } } : c.id === me ? { ...c, controller: { type: 'ai' as const } } : c)) };
     const w = advanceOffseason(w0);
-    expect(w.fired?.clubId).toBe(me);
+    expect(w.fired?.clubId).toBe(last);
     const l = core.lastChance(w);
     expect(l.fired).toBeNull();
-    expect(l.clubs.find((c) => c.id === me)!.boardConfidence).toBe(25);
+    expect(l.clubs.find((c) => c.id === last)!.boardConfidence).toBe(25);
   });
 
   it('Medientag: Kampfansage, Trikot, Dauerkarten mit Vorab-Erlös und Grundauslastung', () => {

@@ -50,8 +50,8 @@ export function breakout(this: MatchSim, a: Side): Next {
   const def = this.group(b, ob.F, W.forecheck);
   const aggressive = tb.forecheck === '2-1-2' || tb.forecheckIntensity === 'aggressive';
   let mod = 0;
-  mod -= ({ '1-2-2': 0, '2-1-2': 0.35, leftWingLock: -0.15, '1-3-1': -0.3 } as const)[tb.forecheck];
-  mod -= ({ passive: -0.25, normal: 0, aggressive: 0.2 } as const)[tb.forecheckIntensity];
+  mod -= C.FORECHECK_BREAKOUT[tb.forecheck];
+  mod -= C.INTENSITY_BREAKOUT[tb.forecheckIntensity];
   mod += ({ short: 0, d2d: aggressive ? 0.2 : 0, boards: 0.3, stretch: -0.25, carry: 0 } as const)[ta.breakout];
   mod += C.ADV_BREAKOUT * this.adv(a);
   this.ts[a].breakouts++;
@@ -66,7 +66,7 @@ export function breakout(this: MatchSim, a: Side): Next {
     this.ts[a].breakoutsClean++;
     this.emit('breakout', a, {}, 'clean');
     if (this.teams[b].goaliePulled && this.rng.chance(C.EMPTY_NET_ATTEMPT)) return this.emptyNetShot(a);
-    const rushChance = (ta.breakout === 'stretch' ? 0.35 : 0.08) + (aggressive ? 0.12 : 0);
+    const rushChance = ((ta.breakout === 'stretch' ? C.STRETCH_RUSH : C.BASE_RUSH) + (aggressive ? C.AGGRESSIVE_RUSH_AGAINST : 0)) * (tb.forecheckIntensity === 'passive' ? C.PASSIVE_RUSH_AGAINST : 1);
     if (this.rng.chance(rushChance)) {
       this.emit('entry', a, {}, 'rush');
       return { k: 'offense', team: a, q: 'rush', n: 0 };
@@ -134,7 +134,8 @@ export function neutral(this: MatchSim, a: Side, rush: boolean): Next {
   const aggr = ta.forecheckIntensity === 'aggressive' ? 0.2 : ta.forecheckIntensity === 'passive' ? -0.2 : 0;
   this.penaltyCheck(a, oa, 0.6);
   if (this.lastPenaltyNow) return this.afterPenalty();
-  if (this.rng.chance(this.duel(a, battleA, retrieveB, C.DUMP_RECOVER_BASE, aggr + C.ADV_ENTRY * this.adv(a)))) {
+  const phys = C.PHYS_BATTLE[ta.physicality] - C.PHYS_BATTLE[tb.physicality];
+  if (this.rng.chance(this.duel(a, battleA, retrieveB, C.DUMP_RECOVER_BASE, aggr + phys + C.ADV_ENTRY * this.adv(a)))) {
     this.ts[a].dumpInsRecovered++;
     this.maybeHit(a, oa);
     this.emit('entry', a, {}, 'dumpRecovered');
@@ -147,7 +148,7 @@ export function neutral(this: MatchSim, a: Side, rush: boolean): Next {
 export function loose(this: MatchSim): Next {
   if (!this.advance(this.dt(C.T_NEUTRAL))) return { k: 'end' };
   const o0 = this.onIce(0), o1 = this.onIce(1);
-  const p = this.duel(0, this.group(0, this.all(o0), W.battle), this.group(1, this.all(o1), W.battle), 0);
+  const p = this.duel(0, this.group(0, this.all(o0), W.battle), this.group(1, this.all(o1), W.battle), 0, C.PHYS_BATTLE[this.teams[0].tactics.physicality] - C.PHYS_BATTLE[this.teams[1].tactics.physicality]);
   const w: Side = this.rng.chance(p) ? 0 : 1;
   this.maybeHit(w, w === 0 ? o0 : o1);
   return { k: 'neutral', team: w, rush: false };
@@ -171,7 +172,7 @@ export function offense(this: MatchSim, a: Side, q: Quality, n: number): Next {
   const cycle = this.group(a, this.all(oa), W.cycle);
   const dz = this.group(b, this.all(ob), W.dzone);
   const dzMod = ({ zone: 0, man: 0.1, swarm: 0.2 } as const)[tb.defensiveZone];
-  const tempo = ta.tempo === 'high' ? 1.12 : ta.tempo === 'slow' ? 0.88 : 1;
+  const tempo = C.TEMPO_SHOT[ta.tempo];
   const ozMult = ({ cycle: 0.95, point: 1.25, slot: 1.0, netFront: 1.05 } as const)[ta.offensiveZone];
   const adv = this.adv(a);
   const open = this.ot3v3 ? C.OT_OPEN_ICE : 1;
@@ -187,7 +188,7 @@ export function offense(this: MatchSim, a: Side, q: Quality, n: number): Next {
     if (pk === 'aggressive') stTurn += 0.3;
     if (pk === 'box') stShot *= 0.95;
   }
-  const pTurn = sigmoid(C.K * ((dz - cycle) / 20) + logit(C.TURNOVER_BASE) + dzMod + stTurn + (ta.offensiveZone === 'slot' ? 0.15 : 0) - (a === 0 ? this.home : -this.home) - C.DAY_FORM_POSSESSION * (this.dayForm[a] - this.dayForm[b]) - C.ADV_TURNOVER * adv);
+  const pTurn = sigmoid(C.K * ((dz - cycle) / 20) + logit(C.TURNOVER_BASE) + dzMod + stTurn + (ta.offensiveZone === 'slot' ? 0.15 : 0) + C.TEMPO_TURNOVER[ta.tempo] - (a === 0 ? this.home : -this.home) - C.DAY_FORM_POSSESSION * (this.dayForm[a] - this.dayForm[b]) - C.ADV_TURNOVER * adv);
   const pShot = pShotBase * stShot;
   const r = this.rng.next();
   if (r < C.STOPPAGE_PER_ACTION) return { k: 'faceoff', defTeam: b };

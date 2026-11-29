@@ -36,6 +36,15 @@ klarer Favorit (> 1,5)                   72,5 %   (40 Spiele)
 Ziel klarer Favorit                               ca. 65 – 70 %
 ```
 
+## Abstimmung und Taktik-Gleichgewicht (29.11.2026)
+
+- **Taktiken im Gleichgewicht:** Turnier der sechs KI-Spielweisen mit gleich starken Teams (je Paarung 480 Spiele, ohne Coaching-Regeln). Vorher 40–60 % Siegquote („Tempo/2-1-2“ fast immer vorn, „1-3-1 passiv“ fast immer hinten), jetzt 48–52 %. Neue Parameter in `constants.ts`: `TEMPO_SHOT`/`TEMPO_TURNOVER` (hohes Tempo = mehr Schüsse, aber mehr Scheibenverluste), `FORECHECK_BREAKOUT`/`INTENSITY_BREAKOUT` (2-1-2 0,25 statt 0,35, aggressiv 0,15 statt 0,2), `AGGRESSIVE_RUSH_AGAINST`, `PASSIVE_RUSH_AGAINST` 0,5 (passives Forechecking lässt weniger Konter zu), `FORECHECK_SLOT_AGAINST` (Left Wing Lock 0,78, 1-3-1 0,72: weniger Schüsse aus dem Slot), `STRETCH_RUSH` 0,28 statt 0,35, `PHYS_BATTLE` (hartes Spiel gewinnt mehr Zweikämpfe um die Scheibe, fair etwas weniger).
+- **Leeres Tor:** Standardregel „Torhüter raus“ 2,5 statt 1,5 Minuten vor Schluss (Migration v20 für unveränderte Vorlagen) → 0,28 statt 0,15 Tore ins leere Tor je Spiel.
+- **Abschluss:** `Q_SLOT` 0,125, `Q_CIRCLE` 0,058, `ADV_QUALITY` 0,68 → Fangquote 90,5 %, Überzahlquote 17,6 %.
+- **Messung:** Fangquote jetzt ohne Tore und Schüsse aufs leere Tor (wie in echten Statistiken). Richtwert Ein-Tor-Spiele auf 20–26 % gesenkt: Tore ins leere Tor machen viele knappe Spiele zu Zwei-Tore-Siegen.
+- **Form/Moral** (`FORM_EFFECT`, `MORALE_EFFECT`, jetzt in `constants.ts`) unverändert: Ein Lauf darf sich auszahlen (Entscheidung Matthias).
+- Ergebnis `pnpm sim calibrate 10`: Tore 2,97, Fangquote 90,5 %, xG 2,94, leeres Tor 0,28, Überzahlquote 17,6 %, Verlängerung 19,7 %, Heimsiege 54,6 %, Ein-Tor-Spiele 19,0 %, Corsi > 2:1 7,1 % (vorher 9,7 %). Favoritenquote 52 / 59 / 69 / 78 % (kleine Stichprobe beim klaren Favoriten).
+
 ## Spieler auf fremder Position (29.11.2026)
 
 Neu: `POS_FIT_SIDE` 0,97 (LW ↔ RW, LD ↔ RD), `POS_FIT_C_TO_W` 0,96, `POS_FIT_W_TO_C` 0,92, `POS_FIT_CROSS` 0,85 (Sturm ↔ Abwehr) als Faktor auf die Leistung des Spielers (`mult` in `engine/modifiers.ts`, Platz aus den 5-gegen-5-Reihen; Über-/Unterzahl ohne eigenen Abzug). Formel `positionFit` in `ratings.ts`: eine laufende Umschulung auf genau diesen Platz verringert den Abzug anteilig. Die automatische Aufstellung wählt je Platz nach Stärke dort × Faktor (`slotRating`), `teamStrength` rechnet ebenso. `pnpm sim calibrate 10` danach: Tore 3,03, Schüsse 30,7, Corsi 59,4, Fangquote 90,1 %, Überzahlquote 16,8 %, Verlängerung 19,7 %, Heimsiege 54,7 %, Ein-Tor-Spiele 23,3 % – im Rahmen der Streuung unverändert, weil die KI fast nie jemanden fremd einsetzt.
@@ -46,7 +55,6 @@ Neu vor M7: `FITNESS_EFFECT` 0,003 (je Prozentpunkt Fitness unter 100, außerhal
 
 Neue Parameter in 6b: `CLIMATE_FORM` 0,002 (Teamklima → Tagesform), `CHEM_EFFECT` 0,03 (Reihenchemie ±3 %), `CHARACTER_CAP` 0,08 (Deckel für Form + Moral + Traits + Chemie). Die Ligakennzahlen bleiben gegenüber 6a praktisch unverändert; Charaktereffekte verschieben Einzelspiele, nicht den Liga-Schnitt.
 
-- Tore ins leere Tor (≈ 0,15 je Spiel) unter Richtwert → KI zieht den Torhüter zu selten/zu spät
 
 - Überzahlquote (≈ 17 %) am unteren Rand
 - Fangquote (≈ 90 %) leicht unter Richtwert; enthält Tore ins leere Tor
