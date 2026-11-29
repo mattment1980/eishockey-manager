@@ -73,7 +73,7 @@ Die eigene Phase „Transfermarkt“ ist entfallen (Entscheidung Matthias); der 
 **Positionsumschulung** (`core/summerPlans.ts`, `Player.retrain`)
 - Erlaubt: LW ↔ RW und LD ↔ RD (Seitenwechsel, ≈ 3 Monate), Flügel ↔ Center (≈ 6–7 Monate), LW ↔ LD und RW ↔ RD (≈ 10–12 Monate). Tempo nach Spielverständnis und Alter (≤ 23 schneller, ≥ 30 langsamer).
 - Fortschritt monatlich in der Saison, im Sommerschritt drei Monate auf einmal. Bei 100 % wechselt die Position, dazu ein Schub für die neue Rolle (Center: Bullys +12, Passspiel +3; Abwehr: Stellungsspiel/Blocken +8, Stockarbeit +4; Sturm: Schussgenauigkeit +6, Scheibenführung +4). Nachricht im Ticker.
-- Starten/abbrechen in der Kaderplanung (Tabelle der Sommerpläne) und jederzeit im Spielerprofil. Die Engine kennt weiterhin keinen Malus für Spieler auf fremder Position; die Umschulung wirkt über die Aufstellungsautomatik und die Gesamtstärke an der neuen Position.
+- Starten/abbrechen in der Kaderplanung (Tabelle der Sommerpläne) und jederzeit im Spielerprofil. Seit der Aufräumrunde 2 kostet eine fremde Position Leistung (siehe `docs/kalibrierung.md`, `positionFit`); eine laufende Umschulung auf genau diese Position verringert den Abzug anteilig zum Fortschritt.
 
 **Sommertraining → Talenteabend** (`core/combine.ts`)
 - Der Nachwuchsleiter stellt jeden Talent vor: Sterne und Stärke als Spanne (kleine Unschärfe), Perspektive, drei Stärken, zwei Baustellen, Trainingsfleiß, Bedarf auf der Position (Kadertiefe, junge Spieler), wie viele Spieler der Gruppe er schon übertrifft, Umschulungs-Optionen, Zitat und Empfehlung.

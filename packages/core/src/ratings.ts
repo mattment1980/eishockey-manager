@@ -1,4 +1,4 @@
-import type { Player, SkaterAttribute, GoalieAttribute } from '@ehm/schema';
+import type { Player, Position, SkaterAttribute, GoalieAttribute } from '@ehm/schema';
 import { C } from './engine/constants.ts';
 
 type Weights<K extends string> = Partial<Record<K, number>>;
@@ -110,3 +110,32 @@ export function effectiveRating(p: Player, base: number = overall(p)): number {
 
 /** Talent (Obergrenze der Entwicklung) in Sternen 0,5–5 */
 export const talentStars = (potential: number): number => Math.max(0.5, Math.min(5, Math.round(((potential - 70) / 12) * 2) / 2));
+
+const isDefPos = (pos: Position) => pos === 'LD' || pos === 'RD';
+
+/** Grundfaktor für einen Spieler seiner Stammposition `from` auf dem Platz `slot` (1 = Stammposition) */
+export function slotFit(from: Position, slot: Position): number {
+  if (from === slot || from === 'G' || slot === 'G') return 1;
+  const fD = isDefPos(from), sD = isDefPos(slot);
+  if (fD !== sD) return C.POS_FIT_CROSS;
+  if (fD) return C.POS_FIT_SIDE; // LD ↔ RD
+  if (from === 'C') return C.POS_FIT_C_TO_W;
+  if (slot === 'C') return C.POS_FIT_W_TO_C;
+  return C.POS_FIT_SIDE; // LW ↔ RW
+}
+
+/**
+ * Leistungsfaktor eines Spielers auf einem Platz in der Aufstellung.
+ * Eine laufende Umschulung auf genau diese Position verringert den Abzug anteilig.
+ */
+export function positionFit(p: Player, slot: Position): number {
+  const base = slotFit(p.position, slot);
+  if (base === 1) return 1;
+  const progress = p.retrain?.to === slot ? p.retrain.progress : 0;
+  return 1 - (1 - base) * (1 - progress);
+}
+
+/** Stärke eines Spielers auf einem Platz: Gesamtstärke mit den Gewichten des Platzes × Positionsfaktor */
+export function slotRating(p: Player, slot: Position): number {
+  return (p.position === slot ? overall(p) : overall({ ...p, position: slot })) * positionFit(p, slot);
+}

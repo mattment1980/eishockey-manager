@@ -36,6 +36,10 @@ klarer Favorit (> 1,5)                   72,5 %   (40 Spiele)
 Ziel klarer Favorit                               ca. 65 – 70 %
 ```
 
+## Spieler auf fremder Position (29.11.2026)
+
+Neu: `POS_FIT_SIDE` 0,97 (LW ↔ RW, LD ↔ RD), `POS_FIT_C_TO_W` 0,96, `POS_FIT_W_TO_C` 0,92, `POS_FIT_CROSS` 0,85 (Sturm ↔ Abwehr) als Faktor auf die Leistung des Spielers (`mult` in `engine/modifiers.ts`, Platz aus den 5-gegen-5-Reihen; Über-/Unterzahl ohne eigenen Abzug). Formel `positionFit` in `ratings.ts`: eine laufende Umschulung auf genau diesen Platz verringert den Abzug anteilig. Die automatische Aufstellung wählt je Platz nach Stärke dort × Faktor (`slotRating`), `teamStrength` rechnet ebenso. `pnpm sim calibrate 10` danach: Tore 3,03, Schüsse 30,7, Corsi 59,4, Fangquote 90,1 %, Überzahlquote 16,8 %, Verlängerung 19,7 %, Heimsiege 54,7 %, Ein-Tor-Spiele 23,3 % – im Rahmen der Streuung unverändert, weil die KI fast nie jemanden fremd einsetzt.
+
 ## Offene Punkte
 
 Neu vor M7: `FITNESS_EFFECT` 0,003 (je Prozentpunkt Fitness unter 100, außerhalb des Charakter-Deckels) und `FAMILIARITY_EFFECT` 0,025 (Taktik-Eingespieltheit ±2,5 %, neutral bei 60, innerhalb des Deckels). Fitness sinkt mit der Eiszeit (`COND` in `condition.ts`) und erholt sich an freien Tagen; Form folgt den Leistungen. Die Ligakennzahlen bleiben praktisch unverändert (Tore 3,06 statt 3,09, Verlängerung 21 % statt 20 %), weil alle Teams gleichermaßen betroffen sind. Hinweis: `calibrate` simuliert Einzelspiele mit frisch erzeugten Welten; den Verlauf von Fitness, Form und Eingespieltheit über eine Saison prüfen die Tests und `pnpm sim season`.

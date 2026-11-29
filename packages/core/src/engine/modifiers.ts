@@ -13,7 +13,7 @@ export function mult(this: MatchSim, side: Side, id: string): number {
   const f = tm.fresh.get(id) ?? 100;
   const fat = C.FATIGUE_FLOOR + (1 - C.FATIGUE_FLOOR) * (f / 100);
   const mod = capMod(formMoraleMod(p.condition) + this.characterMod(side, id) + tm.famMod);
-  return fat * (tm.fitF.get(id) ?? 1) * (1 + mod);
+  return fat * (tm.fitF.get(id) ?? 1) * (tm.posF.get(id) ?? 1) * (1 + mod);
 }
 
 /** Situative Trait-Boni und Reihenchemie (Anteil, z. B. 0.03 = +3 %) */

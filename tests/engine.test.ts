@@ -5,6 +5,8 @@ import { generateWorld } from '@ehm/data';
 import type { Matchplan } from '@ehm/schema';
 import { world, input } from './helpers.ts';
 
+const fmt = world.leagues[0].format;
+
 describe('Match-Engine', () => {
   const [h, a] = [world.clubs[0].id, world.clubs[1].id];
   const fmt = world.leagues[0].format;
@@ -94,5 +96,42 @@ describe('Aufstellung absichern', () => {
     expect(core.sanitizePlan(plan, byId)).toBe(plan);
     const w2 = { ...w, clubs: w.clubs.map((c) => (c.id === club.id ? { ...c, matchplan: broken } : c)) };
     expect(() => core.playDay(w2)).not.toThrow();
+  });
+});
+
+describe('Spieler auf fremder Position', () => {
+  it('Abzug je nach Wechsel, Umschulung baut ihn ab', async () => {
+    const { slotFit, positionFit } = await import('@ehm/core');
+    expect(slotFit('LW', 'LW')).toBe(1);
+    expect(slotFit('LW', 'RW')).toBeGreaterThan(slotFit('C', 'LW'));
+    expect(slotFit('C', 'LW')).toBeGreaterThan(slotFit('LW', 'C'));
+    expect(slotFit('LW', 'C')).toBeGreaterThan(slotFit('RD', 'RW'));
+    const p = world.players.find((x) => x.position === 'LW')!;
+    const half = { ...p, retrain: { to: 'C' as const, progress: 0.5, since: '2026-08-01' } };
+    expect(positionFit(half, 'C')).toBeCloseTo(1 - (1 - slotFit('LW', 'C')) / 2, 5);
+    expect(positionFit(half, 'RW')).toBe(slotFit('LW', 'RW'));
+  });
+
+  it('Automatische Aufstellung setzt alle auf ihre Position; Tausch Sturm ↔ Abwehr kostet Stärke und Tore', async () => {
+    const { teamStrength } = await import('@ehm/core');
+    const id = world.clubs[0].id;
+    const base = input(id);
+    const byId = new Map(base.players.map((p) => [p.id, p]));
+    const fw = base.plan.forwardLines.flat().map((x) => byId.get(x)!);
+    expect(fw.filter((p) => p.position === 'LD' || p.position === 'RD')).toHaveLength(0);
+    // Erste Sturmreihe und erstes Verteidigerpaar über Kreuz tauschen
+    const plan: Matchplan = structuredClone(base.plan);
+    const [lw, , rw] = plan.forwardLines[0];
+    const [ld, rd] = plan.defensePairs[0];
+    plan.forwardLines[0] = [ld, plan.forwardLines[0][1], rd];
+    plan.defensePairs[0] = [lw, rw];
+    expect(teamStrength(plan, byId)).toBeLessThan(teamStrength(base.plan, byId));
+    const a = world.clubs[1].id;
+    let gNormal = 0, gSwapped = 0;
+    for (let s = 0; s < 60; s++) {
+      gNormal += simulateMatch({ home: base, away: input(a), seed: s, phase: 'regular', format: fmt }).score[0];
+      gSwapped += simulateMatch({ home: { ...base, plan }, away: input(a), seed: s, phase: 'regular', format: fmt }).score[0];
+    }
+    expect(gSwapped).toBeLessThan(gNormal);
   });
 });

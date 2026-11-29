@@ -256,8 +256,10 @@ describe('Verletzungen & medizinische Abteilung', () => {
       if (f) {
         const input = core.matchInputFor(w, f);
         for (const t of [input.home, input.away]) {
-          const ids = [...t.plan.forwardLines.flat(), ...t.plan.defensePairs.flat(), ...t.plan.goalies];
           const byId = new Map(w.players.map((p) => [p.id, p]));
+          // Ausnahme: nur ein einsatzfähiger Torhüter im Kader – dann bleibt der Verletzte als Ersatz gemeldet („muss ran“)
+          const fitGoalies = t.players.filter((p) => p.position === 'G' && core.isAvailable(byId.get(p.id)!, f.date)).length;
+          const ids = [...t.plan.forwardLines.flat(), ...t.plan.defensePairs.flat(), ...(fitGoalies >= 2 ? t.plan.goalies : [t.plan.goalies[0]])];
           expect(ids.every((id) => core.isAvailable(byId.get(id)!, f.date))).toBe(true);
         }
       }

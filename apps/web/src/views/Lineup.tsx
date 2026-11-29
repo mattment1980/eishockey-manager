@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { Matchplan, Player } from '@ehm/schema';
-import { autoMatchplan, isAvailable, injuryStatus, overall, toDisplay, toDisplay1, effectiveRating, isImport, offenseRating, defenseRating, unitChemistry } from '@ehm/core';
+import type { Matchplan, Player, Position } from '@ehm/schema';
+import { autoMatchplan, isAvailable, injuryStatus, overall, toDisplay, toDisplay1, effectiveRating, isImport, offenseRating, defenseRating, unitChemistry, slotRating, positionFit, F_SLOTS, D_SLOTS } from '@ehm/core';
 import { useStore } from '../store.tsx';
 import { chemLabel, chemClass, chemTip } from './Locker.tsx';
 import { PlayerName, useUi } from '../ui.tsx';
@@ -173,16 +173,21 @@ export function Lineup() {
   const bench = players.filter((p) => !dressed.has(p.id)).sort((a, b) => effectiveRating(b) - effectiveRating(a));
   const preset = Object.entries(SHARES).find(([, v]) => v.f.join() === plan.forwardShares.join())?.[0] ?? 'custom';
 
-  const unitAvg = (ids: string[], rate: Rate = overall) => {
-    const ps = ids.map((id) => byId.get(id)).filter((x): x is Player => !!x);
-    return ps.length ? ps.reduce((s, p) => s + effectiveRating(p, rate(p)), 0) / ps.length : 0;
+  const unitAvg = (ids: string[], slots?: readonly Position[], rate: Rate = overall) => {
+    const ps = ids.map((id, k) => [byId.get(id), slots?.[k]] as const).filter((x): x is readonly [Player, Position | undefined] => !!x[0]);
+    return ps.length ? ps.reduce((s, [p, pos]) => s + effectiveRating(p, pos ? slotRating(p, pos) : rate(p)), 0) / ps.length : 0;
   };
+  /** Positionsplatz eines Reihen-Slots (für den Abzug auf fremder Position) */
+  const slotPos = (label: string): Position | null => (['LW', 'C', 'RW', 'LD', 'RD'].includes(label) ? (label as Position) : null);
+  const malus = (p: Player, pos: Position | null) => (pos ? Math.round((1 - positionFit(p, pos)) * 100) : 0);
 
   const pick = (slot: Slot, label: string, list: Player[], rate: Rate = overall) => {
     const id = get(plan, slot);
     const p = byId.get(id);
     const key = slotKey(slot);
-    const opt = (o: Player) => `${o.lastName} (${o.position}, ${fmt1(toDisplay1(effectiveRating(o, rate(o))))} · Basis ${fmt1(toDisplay1(rate(o)))})${isImport(o, 'DE') ? ' ★' : ''}${!dressed.has(o.id) ? ' – Tribüne' : ''}${injuryStatus(o, world.date) === 'injured' ? ' ✚ verletzt' : injuryStatus(o, world.date) === 'knock' ? ' ✚ angeschlagen' : ''}`;
+    const sp = slotPos(label);
+    const base = (o: Player) => (sp ? slotRating(o, sp) : rate(o));
+    const opt = (o: Player) => `${o.lastName} (${o.position}${malus(o, sp) ? ` −${malus(o, sp)} %` : ''}, ${fmt1(toDisplay1(effectiveRating(o, base(o))))} · Basis ${fmt1(toDisplay1(base(o)))})${isImport(o, 'DE') ? ' ★' : ''}${!dressed.has(o.id) ? ' – Tribüne' : ''}${injuryStatus(o, world.date) === 'injured' ? ' ✚ verletzt' : injuryStatus(o, world.date) === 'knock' ? ' ✚ angeschlagen' : ''}`;
     return (
       <div key={key} className={`slot dnd ${over === key ? 'over' : ''} ${drag?.id === id ? 'dragging' : ''}`} data-slot={key} {...(p ? handle(p) : {})}>
         <span className="slot-label">{label}</span>
@@ -193,10 +198,14 @@ export function Lineup() {
             <span className="slot-name">
               <PlayerName p={p} />
               {isImport(p, 'DE') && <span className="imp" data-tip="Importspieler (Ausländerlizenz)">★</span>}
-              {p.position !== label && !['F', 'D', 'Start', 'Backup'].includes(label) && <span className="offpos" data-tip={`Spielt nicht auf seiner Stammposition (${p.position})`}>{p.position}</span>}
+              {sp && p.position !== sp && (
+                <span className="offpos" data-tip={`Spielt nicht auf seiner Stammposition (${p.position}): −${malus(p, sp)} % Leistung als ${sp}.${p.retrain?.to === sp ? ` Umschulung auf ${sp} läuft (${Math.round(p.retrain.progress * 100)} %) und verringert den Abzug.` : ' Eine Positionsumschulung (Spielerprofil) baut den Abzug ab.'}`}>
+                  {p.position} −{malus(p, sp)} %
+                </span>
+              )}
             </span>
             <FitnessBar value={p.condition.fitness} />
-            <EffectiveBadge p={p} base={rate(p)} />
+            <EffectiveBadge p={p} base={base(p)} />
           </div>
         ) : <span className="muted">–</span>}
         <select className="slot-swap" value={id} onChange={(e) => drop(e.target.value, slot)} aria-label={`${label} wählen`} data-tip="Spieler aus Liste wählen">
@@ -227,7 +236,7 @@ export function Lineup() {
         <div className="stack">
           {plan.forwardLines.map((_, i) => (
             <section key={`f${i}`} className="card line-card">
-              <h3 className="row-between">{i + 1}. Sturmreihe <span className="row-gap"><span className="muted small" data-tip="Durchschnittliche aktuelle Stärke der Reihe">Ø {fmt1(toDisplay1(unitAvg(plan.forwardLines[i])))}</span><ChemChip ids={plan.forwardLines[i]} /></span></h3>
+              <h3 className="row-between">{i + 1}. Sturmreihe <span className="row-gap"><span className="muted small" data-tip="Durchschnittliche aktuelle Stärke der Reihe">Ø {fmt1(toDisplay1(unitAvg(plan.forwardLines[i], F_SLOTS)))}</span><ChemChip ids={plan.forwardLines[i]} /></span></h3>
               {pick({ k: 'F', i, j: 0 }, 'LW', skaters)}
               {pick({ k: 'F', i, j: 1 }, 'C', skaters)}
               {pick({ k: 'F', i, j: 2 }, 'RW', skaters)}
@@ -235,7 +244,7 @@ export function Lineup() {
           ))}
           {plan.defensePairs.map((_, i) => (
             <section key={`d${i}`} className="card line-card">
-              <h3 className="row-between">{i + 1}. Verteidigerpaar <span className="row-gap"><span className="muted small" data-tip="Durchschnittliche aktuelle Stärke des Paars">Ø {fmt1(toDisplay1(unitAvg(plan.defensePairs[i])))}</span><ChemChip ids={plan.defensePairs[i]} /></span></h3>
+              <h3 className="row-between">{i + 1}. Verteidigerpaar <span className="row-gap"><span className="muted small" data-tip="Durchschnittliche aktuelle Stärke des Paars">Ø {fmt1(toDisplay1(unitAvg(plan.defensePairs[i], D_SLOTS)))}</span><ChemChip ids={plan.defensePairs[i]} /></span></h3>
               {pick({ k: 'D', i, j: 0 }, 'LD', skaters)}
               {pick({ k: 'D', i, j: 1 }, 'RD', skaters)}
             </section>

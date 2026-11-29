@@ -59,7 +59,7 @@ Dieses Dokument ist der Einstiegspunkt für jede neue Arbeitssitzung. Es fasst z
 | `packages/data` | Weltgenerator, Namen, Import/Export + Migration v1→v15 (`io.ts`), CSV mit Spaltenzuordnung (`csv.ts`), Datensatz-Neuaufbau (`rebuild.ts`), Nachwuchsjahrgang (`youth.ts`), Saisonwechsel (`transition.ts`), Sommerpause-Ablauf (`offseason.ts`) |
 | `apps/web` | Oberfläche (8 Reiter: Verein, Kader, Reihen, Taktik, Training, Staff, Spieltag, Liga); `store.tsx` = Spielstand mit Aktions-Warteschlange (Eingaben während einer Simulation werden danach erneut angewendet), Export/Import als Datei; `ui.tsx` = globale Fenster (`components/PlayerProfile`, `ClubSheet`, `HoverLayer`), `PlayerName`/`ClubName` für klickbare Namen, `data-tip` für Tooltips; CSS in `styles/` (base, views, components, features) |
 | `apps/sim-cli` | `pnpm sim generate | match | season | calibrate | seasons` |
-| `tests/` | 80 Tests in 9 Dateien (world, engine, season, market, team, development, data, stadium, summer) |
+| `tests/` | 82 Tests in 9 Dateien (world, engine, season, market, team, development, data, stadium, summer) |
 
 ### Ablauf eines Spieltags (`playDay` in `matchday.ts`)
 
@@ -243,7 +243,7 @@ Offene Punkte: Tore ins leere Tor zu selten (0,15 statt 0,3–0,5 je Spiel), Üb
 
 Reihenfolge festgelegt von Matthias am 29.11.2026: erst Aufräumen und Lücken schließen, dann Bilder, dann Spieldarstellung, dann 12b. Start erst, wenn die laufende Grafik-Sitzung gemergt ist (keine parallelen Umbauten).
 
-1. **Prio 1 – Malus für Spieler auf fremder Position** in der Engine (Center ↔ Flügel klein, Seitenwechsel sehr klein, Sturm ↔ Abwehr groß; Torhüter nie). Macht die Positionsumschulung spürbar. Parameter in `engine/constants.ts`, danach `pnpm sim calibrate 10`; Aufstellungsautomatik und Reihen-Ansicht zeigen den Malus.
+1. ~~**Prio 1 – Malus für Spieler auf fremder Position**~~ ✅ (29.11.2026): Seitenwechsel −3 %, Center → Flügel −4 %, Flügel → Center −8 %, Sturm ↔ Abwehr −15 % (`POS_FIT_*` in `constants.ts`, `positionFit`/`slotRating` in `ratings.ts`); Umschulung baut den Abzug anteilig ab; automatische Aufstellung und `teamStrength` rechnen mit; Reihen-Ansicht zeigt den Abzug. Kalibrierung unverändert. Nebenbei: fällt der Starttorhüter aus und gibt es keinen dritten, rückt der Ersatz ins Tor.
 2. **Prio 2 – Aufräumen** (alles, was nach Aufräumen aussieht, steht hier oben):
    - Programmstruktur prüfen und, wo nötig, aufräumen (große Dateien wie `Offseason.tsx`, `store.tsx`, `stadium.ts`, `data/offseason.ts`; doppelte Hilfsfunktionen wie `isD`/Positionsgruppen; CSS-Blöcke; Tests). Reiner Umbau mit `pnpm fingerprint` vorher/nachher.
    - Kalibrierung: Tore ins leere Tor zu selten, Überzahl- und Fangquote am unteren Rand, Ein-Tor-Spiele zu selten, zu viele einseitige Corsi-Spiele
