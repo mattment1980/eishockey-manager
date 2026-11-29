@@ -79,26 +79,26 @@ Reihenfolge so, dass Punkte mit Wirkung auf Ergebnisse am Ende stehen.
 - Der Oberliga-Meister steigt in die DEL2 auf (z. B. Regensburg 2022 als Meister und Aufsteiger)
 - Abstieg in die Regionalliga (im Spiel gibt es keine 4. Liga → siehe Fragen)
 
-### 5b · Fragen für die Konzept-Runde (mit Vorschlag)
+### 5b · Entscheidungen (Matthias, 29.11.2026)
 
-| Frage | Vorschlag |
+| Frage | Entscheidung |
 |---|---|
-| Vereine je Liga | 1. Liga 14 · 2. Liga 14 · 3. Liga Nord 12 + Süd 14 (wie real) |
-| Lizenz für den Aufstieg | Ja, vereinfacht: Aufstieg nur mit Antrag + Mindestwirtschaft (Etat, Halle); KI-Vereine entscheiden nach Profil; der Manager stellt den Antrag in der Sommerpause bzw. im Winter |
-| Abstieg aus der 3. Liga | Keiner (fester Teilnehmerkreis), Ausgleich über neue „Aufsteiger aus der Regionalliga“ als Fantasievereine nur bei Rückzug/Lizenzentzug |
-| Etats und Stärke | 1. Liga deutlich über heutigem Niveau (Etat ×3–5, Spieler Ø ≈ 12–13), 3. Liga darunter (Etat ×0,3–0,5, Ø ≈ 8) – Feinwerte über Kalibrierung |
+| Vereine je Liga | Wie im echten System: 1. Liga 14 · 2. Liga 14 · 3. Liga Nord 12 + Süd 14 |
+| Lizenz für den Aufstieg | **Nein** in V1.0 – Auf- und Abstieg rein sportlich (Meister der 2. Liga steigt auf, Letzter der 1. Liga ab; Meister der 3. Liga steigt auf, Verlierer der Playdowns der 2. Liga ab). Lizenzverfahren → Parking Lot |
+| Abstieg aus der 3. Liga | Es gibt keine 4. Liga. Steigt der **eigene Verein** aus der 3. Liga ab → **Game Over / Entlassung** (vorhandenen Ablauf `World.fired` nutzen). Offen beim Bau: Wer gilt als Absteiger (Letzter je Staffel oder Playdowns)? Vorschlag: KI-Absteiger werden durch neu erzeugte Fantasievereine („Aufsteiger aus der Regionalliga“) ersetzt, damit die Staffeln voll bleiben |
+| Etats und Stärke | 1. Liga deutlich über heutigem Niveau, 3. Liga darunter – Feinwerte über Kalibrierung |
 | Ausländerregeln | 1. Liga 11 Lizenzen / 9 je Spiel · 2. Liga wie heute (4/4) · 3. Liga Wert vor dem Bau nachschlagen |
-| Transfers zwischen Ligen | Ein Markt für alle Ligen (Ligenbaum existiert schon); Spieler bewerten Liga-Niveau bei Angeboten |
-| Manager-Wechsel | Vorerst nur Auf-/Abstieg mit dem eigenen Verein; Vereinswechsel bleibt V1.1 („Manager-Karriere“) |
-| Andere Ligen simulieren | Voll (gleiche Engine), sonst passen Statistiken und Markt nicht; Rechenzeit prüfen |
+| Transfers zwischen Ligen | **Ja, unbedingt** – ein Markt über alle Ligen; Spieler bewerten das Liga-Niveau bei Angeboten |
+| Manager-Wechsel | **Kein Vereinswechsel in V1.0** – nur Auf-/Abstieg mit dem eigenen Verein |
+| Andere Ligen simulieren | Voll (gleiche Engine); Rechenzeit prüfen |
 | Startauswahl | Bei Neues Spiel Verein aus allen Ligen wählbar |
 
 ### 5c · Umsetzung
 
 1. **Speicher umstellen** auf IndexedDB (größerer Browser-Speicher), Migration vorhandener Spielstände aus `localStorage`, alles über `store/persistence.ts` (App-Leitplanken). Grund: 54 statt 14 Vereine → Spielstand ca. 8–10 MB, `localStorage` fasst nur ca. 5 MB.
-2. **Datenmodell:** mehrere Ligen je Land mit Stufe, Staffeln (Nord/Süd), Modus je Liga (Spielzahl, Pre-Playoffs, Playoff-Serienlängen, Überkreuz-Playoffs), Auf-/Abstiegsregeln, Lizenz; `SCHEMA_VERSION` erhöhen, Migration: bestehende Welt bekommt 1. und 3. Liga dazugeneriert
+2. **Datenmodell:** mehrere Ligen je Land mit Stufe, Staffeln (Nord/Süd), Modus je Liga (Spielzahl, Pre-Playoffs, Playoff-Serienlängen, Überkreuz-Playoffs), Auf-/Abstiegsregeln (ohne Lizenz); `SCHEMA_VERSION` erhöhen, Migration: bestehende Welt bekommt 1. und 3. Liga dazugeneriert
 3. **Weltgenerator:** Fantasievereine und Spieler je Liga mit passendem Niveau und Etat
-4. **Wettbewerb:** Spielplan je Liga/Staffel, gemeinsamer Kalender, Überkreuz-Playoffs der 3. Liga, Auf-/Abstieg im Saisonwechsel inkl. Lizenz
+4. **Wettbewerb:** Spielplan je Liga/Staffel, gemeinsamer Kalender, Überkreuz-Playoffs der 3. Liga, Auf-/Abstieg im Saisonwechsel (sportlich), Abstieg des eigenen Vereins aus der 3. Liga = Entlassung, KI-Absteiger durch neue Vereine ersetzen
 5. **Oberfläche:** Liga-Reiter mit Ligenwahl (1./2./3. Liga, Staffel), Kopfzeile zeigt eigene Liga, Ergebnisleiste der eigenen Liga, Saisonarchiv je Liga
 6. **Wirtschaft/Markt:** Etats, Zuschauer, Sponsoren nach Liga; Markt über alle Ligen
 - **Prüfen:** `pnpm sim seasons 10` je Liga (Stärke und Alter stabil, Auf-/Abstieg plausibel), `pnpm sim calibrate 10`, Wirtschaftsprüfung, Rechenzeit je Spieltag, Spielstandgröße
@@ -111,4 +111,4 @@ Reihenfolge so, dass Punkte mit Wirkung auf Ergebnisse am Ende stehen.
 
 ## V1.1 (nach V1.0, Reihenfolge später festlegen)
 
-Vorbericht und Three Stars · Sponsoren auf Bande/Eis im Live-Spiel · Stadionausbau (12b) · Jugendarbeit mit Investition · Magazin „Eiszeit“ monatlich · Verletzung mitten im Spiel · Zuschauer/Stimmung im Live-Ticker · Rivalitäten in der Datenwerkstatt · Sponsoren mit Bedingungen · Testspiele gegen Gäste/Turniere · Transfermarkt in der Sommerpause · Grafik (Wappen, Trikots, Ärmel/Helm, Texturen) · danach: mehrere Spielstände, Manager-Karriere, Charakterentwicklung, Multiplayer, App-Version (PWA, Tauri)
+Vorbericht und Three Stars · Sponsoren auf Bande/Eis im Live-Spiel · Stadionausbau (12b) · Jugendarbeit mit Investition · Magazin „Eiszeit“ monatlich · Verletzung mitten im Spiel · Zuschauer/Stimmung im Live-Ticker · Rivalitäten in der Datenwerkstatt · Sponsoren mit Bedingungen · Lizenzverfahren für den Aufstieg · Testspiele gegen Gäste/Turniere · Transfermarkt in der Sommerpause · Grafik (Wappen, Trikots, Ärmel/Helm, Texturen) · danach: mehrere Spielstände, Manager-Karriere, Charakterentwicklung, Multiplayer, App-Version (PWA, Tauri)
