@@ -309,8 +309,13 @@ Stand 29.11.2026, Reihenfolge von Matthias. Prio 1 (Positions-Malus), Prio 2 (Au
 
 ## Parking Lot
 
-**Bugfixes (offen)**
-- Desktop: sichtbarer Scrollbalken in einem Menü soll weg (gemeldet von Matthias, 29.11.2026; welches Menü genau, vor dem Fix anhand seines Screenshots klären)
+**Paket „Kleinkram“** (Wunsch Matthias, 29.11.2026: kleine Anpassungen sammeln und in einer Sitzung gemeinsam abräumen)
+- Bugfix Desktop: sichtbarer Scrollbalken in einem Menü soll weg (welches Menü genau, vor dem Fix anhand seines Screenshots klären)
+- Reiter „Spieltag“ umbenennen – enthält inzwischen Wochenplanung (Training, Termine, Ereignisse, Spiele) und in der Sommerpause den Sommerkalender. Vorschlag Matthias: „Wochenplanung“; Alternative „Woche“ (kürzer für die Reiterleiste am Handy, passt auch zur Sommerpause). Kopfbild, Tooltips „Zum Spieltag-Cockpit“, Knopf „Weiter ▸“ und Doku mit anpassen.
+- Sponsoren-Pflichttermine sichtbarer: Hinweis in der Kopfleiste des Wochencockpits („Sponsoren: 3 Pflichttermine offen“), solange Termine offen sind
+- Termine vorplanen: Termine (und Training) auch schon für die nächste Woche festlegen, nicht nur im Moment vor „Woche starten“
+- Sponsor wählen: beim Planen von Werbedreh bzw. Business-Spieltag/Sponsorenabend auswählen, für welchen Partner der Pflichttermin zählt (heute automatisch der mit den meisten offenen Terminen, bei Gleichstand der höchste Vertrag; `creditSponsorTermin` in `sponsors/season.ts`); Vorschlag vorausgewählt
+- Aufräumen: Vorlage wird noch direkt in `store.tsx` gespeichert → nach `store/persistence.ts` (App-Leitplanken)
 
 **Grafik**
 - Wappen-Upload bzw. Wappen-Platzhalter (10 Wappen in `images/crests/` liegen bereit)
@@ -335,7 +340,7 @@ Stand 29.11.2026, Reihenfolge von Matthias. Prio 1 (Positions-Malus), Prio 2 (Au
 - Falkenstein: in einer Testwelt (Startwert 5) auffällig wenige Verletzte, Ursache ungeklärt
 
 **Später**
-- **Ganz am Ende:** Spielen ohne Browser – zuerst installierbare Web-App (PWA, offline), danach Desktop-App mit Tauri (Spielstände als Dateien, löst auch das `localStorage`-Limit von ca. 5 MB; Spielstand heute schon ca. 2,2 MB). Bis dahin gelten die Leitplanken in `CLAUDE.md` (Entscheidung Matthias, 29.11.2026). Kleiner Aufräumpunkt dazu: Vorlage wird noch direkt in `store.tsx` gespeichert → nach `persistence.ts` verschieben.
+- **Ganz am Ende:** Spielen ohne Browser – zuerst installierbare Web-App (PWA, offline), danach Desktop-App mit Tauri (Spielstände als Dateien, löst auch das `localStorage`-Limit von ca. 5 MB; Spielstand heute schon ca. 2,2 MB). Bis dahin gelten die Leitplanken in `CLAUDE.md` (Entscheidung Matthias, 29.11.2026). Aufräumpunkt dazu steht im Paket „Kleinkram“.
 - mehrere Spielstände
 - Manager-Karriere mit Vereinswechsel (auch nach Entlassung)
 - Entwicklung der Charakterzüge über die Karriere
