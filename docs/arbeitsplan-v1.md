@@ -6,7 +6,7 @@ Stand: 29.11.2026 · Reihenfolge festgelegt von Matthias. Alles, was hier nicht 
 
 | # | Paket | Was am Ende steht | Von Matthias gebraucht | Umfang (Sitzungen) |
 |---|---|---|---|---|
-| 1 | Kommentar-Katalog | Live-Spiel klingt wie ein echter Kommentator | kurzer Hörtest, Lieblingssprüche gerne | 1–2 |
+| 1 | Kommentar-Katalog ✅ (29.11.2026) | Live-Spiel klingt wie ein echter Kommentator | kurzer Hörtest, Lieblingssprüche gerne | 1–2 |
 | 2 | Soundkulisse | Klick, Hallengeräusche, Torhorn, Musik | Sounds erzeugen nach Liste | 0,5 (Liste) + 1 (Einbau) |
 | 3 | Hauptmenü | Neues Spiel, Speichern/Laden, Editor, Einstellungen an einer Stelle | Entscheidung Logo/Knopf | 1 |
 | 4 | Paket „Kleinkram“ | 9 kleine Verbesserungen | Screenshot zum Scrollbalken | 1–2 |
@@ -17,7 +17,9 @@ Grob 9–12 Sitzungen. Jede Sitzung endet mit `pnpm typecheck && pnpm test`, Mer
 
 ---
 
-## 1 · Kommentar-Katalog (AP 1)
+## 1 · Kommentar-Katalog (AP 1) – erledigt 29.11.2026
+
+Umgesetzt in `packages/core/src/commentary/` (rund 400 Sätze), Details in der Übergabe. Hörprobe: `npx tsx scripts/commentary-check.ts 10`.
 
 **Ziel:** Die Szenen im Live-Spiel werden mit abwechslungsreichen Textbausteinen kommentiert, die zur Lage passen.
 
@@ -31,7 +33,7 @@ Grob 9–12 Sitzungen. Jede Sitzung endet mit `pnpm typecheck && pnpm test`, Mer
 
 **Ziel:** Hallengefühl im Live-Spiel, dezente Töne im Menü.
 
-1. **Soundliste mit Prompts** (wie `bilder-liste.md`): Klick, Pfiff, Torhorn, Torjubel, Raunen bei Gegentor, Pfiffe/Buhrufe, Fangesänge (mehrere), Hallenrauschen (leise/mittel/laut für die Druckkurve), Schuss, Pfosten, Drittelsirene, Orgel-Einwürfe, Hintergrundmusik Menü (1–2 Stücke, Schleife)
+1. **Soundliste mit Prompts** (wie `bilder-liste.md`; Basis-Set mit 6 Sounds steht in `sound-liste.md`, Matthias erzeugt sie mit Suno „Sounds“ bzw. ElevenLabs): Klick, Pfiff, Torhorn, Torjubel, Raunen bei Gegentor, Pfiffe/Buhrufe, Fangesänge (mehrere), Hallenrauschen (leise/mittel/laut für die Druckkurve), Schuss, Pfosten, Drittelsirene, Orgel-Einwürfe, Hintergrundmusik Menü (1–2 Stücke, Schleife)
 2. Matthias erzeugt die Sounds (z. B. ElevenLabs Sound Effects; Musik nur mit Nutzungsrechten oder CC0; keine echten Torhymnen)
 3. **Einbau:** Dateien im Paket (OGG/MP3, klein, offline), zentrale Zuordnung analog `images.ts`, Lautstärke je Kanal (Klick, Spiel, Musik) + Stumm, Ton erst nach erstem Klick, Musik im Live-Spiel aus, Hallenrauschen folgt der Druckkurve
 - **Prüfen:** Chrome/Edge/Handy; Gesamtgröße der Sounds < ca. 5 MB

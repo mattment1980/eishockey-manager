@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import type { Club, Fixture } from '@ehm/schema';
 import {
-  nextFixtureOf, matchInputFor, weekStatus, stageLabel, fixturesOfDay, isImport, formatDate, addDays, pendingCtx,
-  type MatchResult, type Side,
+  nextFixtureOf, matchInputFor, commentaryContext, weekStatus, stageLabel, fixturesOfDay, isImport, formatDate, addDays, pendingCtx,
+  type MatchResult, type Side, type CommentaryContext,
 } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { Crest } from '../../components/Crest.tsx';
@@ -22,7 +22,7 @@ export function Matchday({ onTraining, onLeague }: { onTraining: () => void; onL
   const { world, club, byId, clubById, simulate, simulating, startWeek, decideEvent } = useStore();
   const [more, setMore] = useState(false);
   const [allNews, setAllNews] = useState(false);
-  const [live, setLive] = useState<{ result: MatchResult; fixture: Fixture; sides: [Club, Club] } | null>(null);
+  const [live, setLive] = useState<{ result: MatchResult; fixture: Fixture; sides: [Club, Club]; context: CommentaryContext } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const comp = world.competition!;
@@ -44,8 +44,10 @@ export function Matchday({ onTraining, onLeague }: { onTraining: () => void; onL
   const playLive = () => run('live', async () => {
     if (!next) return;
     const input = { ...matchInputFor(world, next), keepEvents: true };
+    // Kontext vor dem Spiel festhalten (Tabelle und Saisonzahlen ohne dieses Spiel)
+    const context = commentaryContext(world, next);
     const result = await simMatch(input);
-    setLive({ result, fixture: next, sides: [clubById.get(next.home)!, clubById.get(next.away)!] });
+    setLive({ result, fixture: next, sides: [clubById.get(next.home)!, clubById.get(next.away)!], context });
   });
 
   const finishLive = () => run('finish', async () => {
@@ -68,6 +70,7 @@ export function Matchday({ onTraining, onLeague }: { onTraining: () => void; onL
         doneLabel="Spieltag abschließen"
         onDone={finishLive}
         busy={busy === 'finish'}
+        context={live.context}
       />
     );
   }

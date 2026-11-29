@@ -1,6 +1,6 @@
 # Übergabe – Stand der Entwicklung
 
-Stand: 29.11.2026 · Live-Spiel mit Szenen, Tor-Show und Druckmeter in `main` übernommen
+Stand: 29.11.2026 · Kommentar-Katalog im Live-Spiel in `main` übernommen
 
 Dieses Dokument ist der Einstiegspunkt für jede neue Arbeitssitzung. Es fasst zusammen, was gebaut ist, wie der Code aufgebaut ist, was entschieden wurde und was als Nächstes kommt.
 
@@ -41,12 +41,12 @@ Dieses Dokument ist der Einstiegspunkt für jede neue Arbeitssitzung. Es fasst z
 | Grafik 3 | 120 Stimmungsbilder eingebaut (Kopfbilder, Events, Stadion, Live-Spiel, Sommerpause) | ✅ |
 | Grafik 4 | Ecken an den TV-Look angepasst (eckig, Parallelogramme, abgeschnittene Ecke, Tastatur-Fokus) | ✅ |
 | Grafik 5 | Bilder Teil 2: Sponsorenlogos und Bildmarken, alle Spieltagsaktionen, Trikot/Bande/Eis mit Sponsoren | ✅ |
-| **Spieldarstellung** | **Grundbild mit Zone, Szenen mit Kommentar, Tor-Show, Druckmeter (in `main`, 29.11.2026); offen: Kommentar-Katalog, Vorbericht, Three Stars, Sponsoren, Sound (AP 1)** | **in Arbeit** |
+| **Spieldarstellung** | **Grundbild mit Zone, Szenen mit Kommentar, Tor-Show, Druckmeter (in `main`, 29.11.2026); Kommentar-Katalog (29.11.2026); offen: Sound (AP 1), Vorbericht, Three Stars, Sponsoren (V1.1)** | **in Arbeit** |
 | 12b | Stadionausbau (AP 2) | danach |
 | Jugend | Jugendarbeit mit Investition (AP 3) | danach |
 | nebenbei | offene Kalibrierungspunkte, mehrere Spielstände, Transfermarkt in der Sommerpause, Wirtschaft nach KI-Events beobachten | offen |
 | später | Multiplayer (Server, Accounts, private Ligen) – bewusst hinten angestellt (Matthias, 27.11.2026) | später |
-| V1.0 | Kommentar-Katalog, Soundkulisse, Hauptmenü, Paket „Kleinkram“, mehrere Ligen (1. Liga + zweigleisige 3. Liga) – siehe Fahrplan | als Nächstes |
+| V1.0 | ~~Kommentar-Katalog~~, Soundkulisse, Hauptmenü, Paket „Kleinkram“, mehrere Ligen (1. Liga + zweigleisige 3. Liga) – siehe Fahrplan | als Nächstes |
 | V1.1 | Vorbericht/Three Stars, Sponsoren im Live-Spiel, Stadionausbau, Jugend, Magazin u. a. – siehe Fahrplan | nach V1.0 |
 | später | Trait-Entwicklung, Manager-Karriere u. a. | später |
 
@@ -66,7 +66,7 @@ Dieses Dokument ist der Einstiegspunkt für jede neue Arbeitssitzung. Es fasst z
 | `packages/data` | Weltgenerator, Namen, Import/Export + Migration v1→v21 (`io.ts`), CSV mit Spaltenzuordnung (`csv.ts`), Datensatz-Neuaufbau (`rebuild.ts`), Nachwuchsjahrgang (`youth.ts`), Saisonwechsel (`transition.ts`), Sommerpause-Ablauf (`offseason.ts`) |
 | `apps/web` | Oberfläche (8 Reiter: Verein, Kader, Reihen, Taktik, Training, Staff, Spieltag, Liga; `views/` mit einem Ordner je Reiter); `store.tsx` = Spielstand mit Aktions-Warteschlange (Eingaben während einer Simulation werden danach erneut angewendet), Aktionen gruppiert in `store/*Actions.ts`, Export/Import als Datei; `ui.tsx` = globale Fenster (`components/PlayerProfile`, `ClubSheet`, `HoverLayer`), `PlayerName`/`ClubName` für klickbare Namen, `data-tip` für Tooltips; Stimmungsbilder über `images.ts` + `components/Scene.tsx`; CSS in `styles/` (base, views mit 9 Bereichsdateien, components, features) |
 | `apps/sim-cli` | `pnpm sim generate | match | season | calibrate | seasons` |
-| `tests/` | 88 Tests in 12 Dateien (world, engine, season, market, team, training, injuries, events, development, data, stadium, summer) |
+| `tests/` | 92 Tests in 13 Dateien (world, engine, season, market, team, training, injuries, events, development, data, stadium, summer, commentary) |
 
 ### Ablauf eines Spieltags (`playDay` in `matchday.ts`)
 
@@ -230,6 +230,13 @@ Monate abschließen → Entwicklung → **Training der Woche** (inkl. Überlastu
 
 **Grafik Schritt 5 – Bilder Teil 2 (29.11.2026, Prompt `bilder-paket-2.md`):** alle 10 Spieltagsaktionen mit Bild; Sponsoren mit Logo – Konzerne als fertiges Logo, alle übrigen als Bildmarke je Branche/Namensbaustein mit dem Namen in Sportschrift (`sponsorLogo` in `images.ts`, `components/SponsorLogo.tsx`); Verein › Sponsoren mit „Eure Partner im Blick“ (Trikot in Vereinsfarbe mit Hauptsponsor, Bande, Eis); Trikot-Vorschau bei der Trikotvorstellung.
 
+**Kommentar-Katalog (29.11.2026, AP 1):**
+- Neuer Bereich `packages/core/src/commentary/`: `catalog.ts` (rund 400 Sätze als Daten, je Schlüssel viele Varianten mit Bedingungen `if`/`not`, Gewicht `w`, `once`), `say.ts` (`Commentator`: Auswahl nach Gewicht, Wiederholungssperre der letzten 5 Sätze je Schlüssel, eigener Zufall mit Startwert), `context.ts` (`commentaryContext(world, fixture)` bzw. `friendlyContext` für Testspiele: Tabellenplatz, Serie, Derby, Nachsaison/Playdowns, Saisontore/-punkte, Kapitän, Eigengewächs, Alter, Halle, Spitzname), `narrator.ts` (`Narrator`: liest das Ergebnis einmal durch, setzt Kennzeichen und erzeugt den Ticker).
+- **Ticker im Live-Spiel** kommt jetzt vom Erzähler statt aus der Engine (Coaching-Zeilen bleiben): Vorbericht-Satz (Derby, Spitzenspiel, Erster gegen Zweiter, Kellerduell, Favorit, Serien von Siegen/Niederlagen, Playoff-Serie mit Stand, Entscheidungsspiel, Matchpuck, Playdowns, Testspiel), Drittelbeginn und -ende (Stand, Schüsse, Druck gegen den Spielstand), Tore (Führung, Ausgleich, Aufholjagd, Anschluss, Vorentscheidung, Überzahl/Unterzahl, leeres Tor, sechster Feldspieler, Siegtor in der Verlängerung, Blitzstart, mit der Sirene, Antwort/Doppelschlag) plus Einordnung (Hattrick, Doppelpack, erstes Saisontor, 10./15./20. Saisontor, Torjäger, Kapitän, Eigengewächs, Rookie, Veteran, drei Tore in Serie) und Vorlagen, Paraden und vergebene Großchancen (Paradenserie, weiße Weste, späte Spielphase), Druckphasen, Strafen (Wiederholungstäter, fünf gegen drei, Strafe im eigenen Powerplay, Kapitän, Vergehen im Genitiv), überstandene Unterzahl, Checks (selten, im Derby öfter), ruhige Phasen, Schlussphase bei engem Spiel, Penaltyschießen Versuch für Versuch (im Ticker nacheinander), Schlusswort (Endstand aus Sicht des Siegers mit n.V./n.P.; knapp, deutlich, Shutout, Aufholjagd, Überraschung, Derby, Serie entschieden/ausgeglichen).
+- **Szenen** (`apps/web/src/scenes.ts`) holen ihre Takte aus dem Katalog (`sc.*`); alle Szenen werden einmal gebaut, „Schnell“ filtert auf Tore – gleiches Spiel = gleicher Kommentar, auch beim Tempowechsel. Neue Box-Texte bei Strafe im eigenen Powerplay (vier gegen vier).
+- Engine unverändert (`pnpm fingerprint` gleich). Hörprobe: `npx tsx scripts/commentary-check.ts [Spiele] [Startwert]` druckt Ticker und die häufigsten Satzmuster („zu oft gelesen“). Tests in `tests/commentary.test.ts` (deterministisch, jedes Tor kommentiert, keine offenen Platzhalter, genug Varianten).
+- Neue Sätze: einfach in `catalog.ts` ergänzen; Fakten nur über Platzhalter. Liste der Kennzeichen und Platzhalter steht oben in der Datei.
+
 ### Sommerpause – Ausbaustand der Phasen
 
 Festgehalten am 27.11.2026 (Matthias): Die Phasen, die bisher nur Platzhalter sind, werden in der Planung als eigene Aufgabe sauber ausprogrammiert.
@@ -280,7 +287,7 @@ Stand 29.11.2026, Reihenfolge von Matthias. Prio 1 (Positions-Malus), Prio 2 (Au
 **Ausführlicher Arbeitsplan mit Teilschritten, Recherche zu DEL/Oberliga und offenen Fragen: `docs/arbeitsplan-v1.md` (Projekt: `arbeitsplan-v1.md`).**
 
 **V1.0 – Abschluss in dieser Reihenfolge:**
-1. AP 1 – Kommentar-Katalog ausbauen
+1. ~~AP 1 – Kommentar-Katalog ausbauen~~ erledigt 29.11.2026
 2. AP 1 – Soundkulisse (Klick, Spielgeräusche, Hintergrundmusik; vorher Soundliste mit Prompts)
 3. Hauptmenü (siehe Parking Lot; nimmt auch die Sound-Einstellungen auf)
 4. Paket „Kleinkram“ (siehe Parking Lot; „Zuschauer erst am Spieltag“ als letzter Punkt, weil er Ergebnisse verändert)
@@ -300,7 +307,7 @@ Damit ist V1.0 fertig.
   - `components/LiveRink.tsx` (Grundbild Zone + Puck, Szenen, Tor-Show mit „TOOOR!“, Torlampe, Blitzen, Ringen), `components/PressureMeter.tsx`; Ablauf und Tempo in `LiveMatch.tsx` (Spieluhr hält während Szenen an; Tempo 20/40/120 Spielsekunden je Sekunde, auf Schnell nur Tor-Szenen; „Szene überspringen“). Normal ≈ 4½ Minuten je Spiel (≈ 12 Chancen, 7 Tore, 7 Strafen als Szenen).
 - **Nächste Schritte:**
   1. ~~Feinschliff nach ersten Spielen~~ erledigt 29.11.2026: Torlinien in der Bande, Kommentar als Bauchbinde, am PC (ab 1100 px) Ticker rechts neben der Eisfläche und Statistik-Reiter darunter – alles ohne Scrollen sichtbar (Layout `.live-layout` in `04-match.css`)
-  2. Kommentar-Katalog ausbauen (Kontext: Spielstand, Zeit, Serien, Rookie, Derby …; Wiederholungssperre) – Konzept `docs/live-spiel.md`
+  2. ~~Kommentar-Katalog ausbauen~~ erledigt 29.11.2026 (siehe Abschnitt „Kommentar-Katalog“ oben)
   3. Vorbericht vor dem Spiel und Three Stars danach (Bild `match/three-stars` liegt bereit)
   4. Sponsoren auf Bande und Eis im Live-Spiel (Logos und Vorlagen liegen bereit)
   5. **Sound** (Wunsch Matthias, 29.11.2026), nach dem Ticker, damit Töne zu den Ereignissen passen:

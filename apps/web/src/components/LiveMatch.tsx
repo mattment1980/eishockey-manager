@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Club, LeagueFormat, Matchplan } from '@ehm/schema';
-import type { MatchResult, Side } from '@ehm/core';
+import { Narrator, type CommentaryContext, type MatchResult, type Side } from '@ehm/core';
 import { useStore } from '../store.tsx';
 import { PlayerName } from '../ui.tsx';
 import { Crest } from './Crest.tsx';
@@ -53,9 +53,11 @@ interface Props {
   doneLabel: string;
   onDone: () => void;
   busy?: boolean;
+  /** Hintergrundwissen für den Kommentar (Tabelle, Saisonzahlen, Derby …) */
+  context: CommentaryContext;
 }
 
-export function LiveMatch({ result, sides, mySide, plan, format, playoff, subtitle, doneLabel, onDone, busy }: Props) {
+export function LiveMatch({ result, sides, mySide, plan, format, playoff, subtitle, doneLabel, onDone, busy, context }: Props) {
   const { byId } = useStore();
   const [now, setNow] = useState(0);
   const [playing, setPlaying] = useState(true);
@@ -66,12 +68,16 @@ export function LiveMatch({ result, sides, mySide, plan, format, playoff, subtit
   // Live-Spiel beginnt oben, damit Anzeigetafel, Eis und Ticker gemeinsam im Bild sind
   useEffect(() => { window.scrollTo({ top: 0 }); }, []);
 
-  const endT = useMemo(() => Math.max(...result.events.map((e) => e.t), ...result.ticker.map((t) => t.t)), [result]);
+  // Kommentar: Ticker und Szenen-Texte aus dem Katalog (gleiches Spiel = gleiche Sätze)
+  const narrator = useMemo(() => new Narrator(result, context), [result, context]);
+  const ticker = narrator.ticker();
+  const endT = useMemo(() => Math.max(...result.events.map((e) => e.t), ...result.ticker.map((t) => t.t), narrator.endT), [result, narrator]);
   const finished = now >= endT;
   const timeline = useMemo(() => buildTimeline(result), [result]);
 
   const sceneMode = speed === 'fast' ? 'goals' : 'all';
-  const scenes = useMemo(() => (timeline ? buildScenes(timeline, byId, sides, sceneMode) : []), [timeline, byId, sides, sceneMode]);
+  const allScenes = useMemo(() => (timeline ? buildScenes(timeline, byId, sides, narrator) : []), [timeline, byId, sides, narrator]);
+  const scenes = useMemo(() => (sceneMode === 'goals' ? allScenes.filter((s) => s.kind === 'goal') : allScenes), [allScenes, sceneMode]);
   const nowRef = useRef(0);
   /** laufende Szene: Index, Startzeit (echte ms), angehaltene Zeit */
   const active = useRef<{ scene: SceneRun['scene']; start: number; pausedAt: number | null } | null>(null);
@@ -135,7 +141,7 @@ export function LiveMatch({ result, sides, mySide, plan, format, playoff, subtit
   const elapsed = Math.min(periodLen, Math.max(0, now - (current?.t ?? 0)));
   const periodName = periodNo <= 3 ? `${periodNo}. Drittel` : playoff ? `${periodNo - 3}. Verlängerung` : 'Verlängerung';
   const shownScore: [number, number] = finished ? result.score : [live.teams[0].goals, live.teams[1].goals];
-  const tickerNow = result.ticker.slice(0, cutIndex(result.ticker, now)).reverse();
+  const tickerNow = ticker.slice(0, cutIndex(ticker, now)).reverse();
   const colors: [string, string] = mySide === 0 ? [visible(sides[0]), '#94a3b8'] : ['#94a3b8', visible(sides[1])];
   const nameOf = (id: string) => { const p = byId.get(id); return p ? `${p.firstName[0]}. ${p.lastName}` : id; };
   const me = sides[mySide];

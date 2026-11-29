@@ -42,3 +42,4 @@ export * from './positions.ts';
 export * from './news.ts';
 export * from './format.ts';
 export * from './managers.ts';
+export * from './commentary/index.ts';

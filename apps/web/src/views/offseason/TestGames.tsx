@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { Club, TestGame } from '@ehm/schema';
-import { testSlots, testBlocked, testInput, teamStrength, formatDate, TEST, OFFSEASON_PHASES, phaseDate, type MatchResult, type Side } from '@ehm/core';
+import { testSlots, testBlocked, testInput, teamStrength, formatDate, TEST, OFFSEASON_PHASES, phaseDate, friendlyContext, type MatchResult, type Side } from '@ehm/core';
 import { offseasonPhase } from '@ehm/data';
 import { useStore } from '../../store.tsx';
 import { ClubName } from '../../ui.tsx';
@@ -24,6 +24,7 @@ export interface LiveTest { t: TestGame; result: MatchResult; sides: [Club, Club
 /** Live-Testspiel als ganzer Bildschirm (wie ein Ligaspiel) */
 export function LiveTestMatch({ live, onClose }: { live: LiveTest; onClose: () => void }) {
   const { world, club, playTest } = useStore();
+  const context = useMemo(() => friendlyContext(world, live.sides, live.t.id, live.t.date), [world, live]);
   if (!club?.matchplan) return null;
   return (
     <LiveMatch
@@ -37,6 +38,7 @@ export function LiveTestMatch({ live, onClose }: { live: LiveTest; onClose: () =
       doneLabel="Testspiel abschließen"
       onDone={() => { playTest(live.t.id, live.result); onClose(); }}
       busy={false}
+      context={context}
     />
   );
 }
