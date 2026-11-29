@@ -299,7 +299,7 @@ Damit ist V1.0 fertig.
   - `apps/web/src/scenes.ts`: Szenen für große Chancen, alle Tore und Strafen als Takte (Text + Positionen + Scheibe); Textbausteine `TXT` (2–4 Varianten je Takt); Passgeber bei Chancen ohne Tor und Gefoulte mit festem Pseudo-Zufall, bei Toren echte Vorlagengeber.
   - `components/LiveRink.tsx` (Grundbild Zone + Puck, Szenen, Tor-Show mit „TOOOR!“, Torlampe, Blitzen, Ringen), `components/PressureMeter.tsx`; Ablauf und Tempo in `LiveMatch.tsx` (Spieluhr hält während Szenen an; Tempo 20/40/120 Spielsekunden je Sekunde, auf Schnell nur Tor-Szenen; „Szene überspringen“). Normal ≈ 4½ Minuten je Spiel (≈ 12 Chancen, 7 Tore, 7 Strafen als Szenen).
 - **Nächste Schritte:**
-  1. Matthias spielt ein paar ganze Spiele und meldet Feinschliff (Szenenlänge, xG-Grenze `BIG_CHANCE_XG`, Tempo)
+  1. ~~Feinschliff nach ersten Spielen~~ erledigt 29.11.2026: Torlinien in der Bande, Kommentar als Bauchbinde, am PC (ab 1100 px) Ticker rechts neben der Eisfläche und Statistik-Reiter darunter – alles ohne Scrollen sichtbar (Layout `.live-layout` in `04-match.css`)
   2. Kommentar-Katalog ausbauen (Kontext: Spielstand, Zeit, Serien, Rookie, Derby …; Wiederholungssperre) – Konzept `docs/live-spiel.md`
   3. Vorbericht vor dem Spiel und Three Stars danach (Bild `match/three-stars` liegt bereit)
   4. Sponsoren auf Bande und Eis im Live-Spiel (Logos und Vorlagen liegen bereit)
