@@ -277,6 +277,8 @@ Stand 29.11.2026, Reihenfolge von Matthias. Prio 1 (Positions-Malus), Prio 2 (Au
 
 ### Fahrplan V1.0 / V1.1 (Entscheidung Matthias, 29.11.2026)
 
+**Ausführlicher Arbeitsplan mit Teilschritten, Recherche zu DEL/Oberliga und offenen Fragen: `docs/arbeitsplan-v1.md` (Projekt: `arbeitsplan-v1.md`).**
+
 **V1.0 – Abschluss in dieser Reihenfolge:**
 1. AP 1 – Kommentar-Katalog ausbauen
 2. AP 1 – Soundkulisse (Klick, Spielgeräusche, Hintergrundmusik; vorher Soundliste mit Prompts)
