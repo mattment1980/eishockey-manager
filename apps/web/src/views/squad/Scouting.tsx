@@ -1,22 +1,21 @@
 import { useMemo, useState } from 'react';
-import type { Player, Position } from '@ehm/schema';
+import type { Player } from '@ehm/schema';
 import { playerView, scoutsOf, regionOf, ageOn, type Region } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { PlayerName, useUi } from '../../ui.tsx';
 import { OverallBadge, viewSortValue as sortValue } from '../../components/Badges.tsx';
 import { KnowledgeDots } from '../../components/KnowledgeDots.tsx';
 import { NATION_LABEL } from '../../labels.ts';
+import { useStoredFilter, activeCount, matchesBasic, matchesView, talentEstimate, nationCounts, QuickFilters, FilterPanel, SortSelect } from '../../components/PlayerFilters.tsx';
 
-type PosFilter = 'all' | 'F' | 'D' | 'G';
 type StatusFilter = 'free' | 'league' | 'watch';
 
-const POS: Record<PosFilter, Position[]> = { all: ['C', 'LW', 'RW', 'LD', 'RD', 'G'], F: ['C', 'LW', 'RW'], D: ['LD', 'RD'], G: ['G'] };
 
 export function Scouting() {
   const { world, club, clubById, toggleWatch, setScoutRegion } = useStore();
-  const [pos, setPos] = useState<PosFilter>('all');
   const [status, setStatus] = useState<StatusFilter>('free');
-  const [onlyImports, setOnlyImports] = useState(false);
+  const [f, setF] = useStoredFilter('scouting');
+  const [showFilters, setShowFilters] = useState(false);
   const { openPlayer } = useUi();
   const setSel = (p: Player) => openPlayer(p.id);
   const clubId = club?.id ?? '';
@@ -25,12 +24,17 @@ export function Scouting() {
     if (!clubId) return [];
     return world.players
       .filter((p) => p.contract?.clubId !== clubId)
-      .filter((p) => POS[pos].includes(p.position))
       .filter((p) => (status === 'free' ? !p.contract : status === 'league' ? !!p.contract : st?.watch.includes(p.id)))
-      .filter((p) => !onlyImports || !p.nationalities.includes('DE'))
-      .map((p) => ({ p, v: playerView(world, clubId, p, ageOn(p.birthDate, world.date)) }))
-      .sort((a, b) => sortValue(b.v) - sortValue(a.v) || b.v.level - a.v.level);
-  }, [world, clubId, pos, status, onlyImports, st]);
+      .filter((p) => matchesBasic(world, p, f))
+      .map((p) => { const age = ageOn(p.birthDate, world.date); return { p, age, v: playerView(world, clubId, p, age) }; })
+      .filter(({ p, v }) => matchesView(p, v, f))
+      .sort((a, b) => (
+        f.sort === 'age' ? a.age - b.age
+        : f.sort === 'knowledge' ? b.v.level - a.v.level || sortValue(b.v) - sortValue(a.v)
+        : f.sort === 'talent' ? (talentEstimate(b.v) ?? -1) - (talentEstimate(a.v) ?? -1) || sortValue(b.v) - sortValue(a.v)
+        : sortValue(b.v) - sortValue(a.v) || b.v.level - a.v.level));
+  }, [world, clubId, status, f, st]);
+  const nations = useMemo(() => nationCounts(world.players.filter((p) => p.contract?.clubId !== clubId)), [world, clubId]);
   if (!club) return null;
   const scouts = scoutsOf(world, club.id);
 
@@ -45,13 +49,13 @@ export function Scouting() {
           <button key={id} className={status === id ? 'on' : ''} onClick={() => setStatus(id)}>{l}</button>
         ))}
       </div>
-      <div className="segmented small-seg">
-        {([['all', 'Alle'], ['F', 'Sturm'], ['D', 'Verteidigung'], ['G', 'Tor']] as [PosFilter, string][]).map(([id, l]) => (
-          <button key={id} className={pos === id ? 'on' : ''} onClick={() => setPos(id)}>{l}</button>
-        ))}
-        <button className={onlyImports ? 'on' : ''} onClick={() => setOnlyImports((x) => !x)}>Nur Import</button>
+      <QuickFilters f={f} setF={setF} />
+      <div className="row-between">
+        <button className="btn" onClick={() => setShowFilters((x) => !x)}>Filter{activeCount(f) ? ` (${activeCount(f)})` : ''} {showFilters ? '▲' : '▼'}</button>
+        <SortSelect f={f} setF={setF} salary={false} />
       </div>
-
+      {showFilters && <FilterPanel f={f} setF={setF} nations={nations} salary={false} contract={status === 'league'} />}
+      <p className="muted small">{list.length} Spieler gefunden</p>
       <section className="card flush">
         <ul className="roster">
           {list.length === 0 && <li className="muted">Keine Spieler gefunden.</li>}
