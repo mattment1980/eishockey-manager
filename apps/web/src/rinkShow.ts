@@ -141,6 +141,8 @@ const SHOT_WINDUP = 1.6; // Spielsekunden vor dem Schuss fährt der Schütze an 
 const GOAL_SHOW = 6;
 /** So lange bleibt die Torszene stehen (Spielsekunden; Takt dort 0,12 → gut 2 Sekunden) */
 const GOAL_HOLD = 4;
+/** Ab so vielen Spielsekunden vor einem Tor läuft die Zeitlupe */
+const GOAL_RUNUP = 9;
 
 function lastAt<T extends { t: number }>(list: T[], t: number): T | undefined {
   const i = cutIndex(list, t);
@@ -340,6 +342,7 @@ export function paceAt(tl: Timeline, now: number): number {
   const i = cutIndex(tl.shots, now);
   const prev = tl.shots[i - 1], next = tl.shots[i];
   const near = Math.min(prev ? now - prev.t : 99, next ? next.t - now : 99);
-  if (next?.type === 'goal' && next.t - now < 2.5) return 0.2;
+  // Anlauf zum Tor (Wunsch Matthias): auf Normal gut 3½ Sekunden Zeitlupe, zum Schuss hin noch langsamer
+  if (next?.type === 'goal' && next.t - now < GOAL_RUNUP) return next.t - now < 4 ? 0.1 : 0.18;
   return near < 2.2 ? 0.3 : 1;
 }
