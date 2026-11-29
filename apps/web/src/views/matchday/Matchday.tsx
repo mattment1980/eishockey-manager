@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Club, Fixture } from '@ehm/schema';
 import {
-  nextFixtureOf, matchInputFor, weekStatus, stageLabel, fixturesOfDay, isImport, formatDate, addDays,
+  nextFixtureOf, matchInputFor, weekStatus, stageLabel, fixturesOfDay, isImport, formatDate, addDays, pendingCtx,
   type MatchResult, type Side,
 } from '@ehm/core';
 import { useStore } from '../../store.tsx';
@@ -19,7 +19,7 @@ const resultText = (f: Fixture) =>
   f.result ? `${f.result.score[0]}:${f.result.score[1]}${f.result.decidedIn === 'OT' ? ' n.V.' : f.result.decidedIn === 'SO' ? ' n.P.' : ''}` : '–';
 
 export function Matchday({ onTraining, onLeague }: { onTraining: () => void; onLeague: () => void }) {
-  const { world, club, byId, clubById, simulate, simulating, startWeek } = useStore();
+  const { world, club, byId, clubById, simulate, simulating, startWeek, decideEvent } = useStore();
   const [more, setMore] = useState(false);
   const [allNews, setAllNews] = useState(false);
   const [live, setLive] = useState<{ result: MatchResult; fixture: Fixture; sides: [Club, Club] } | null>(null);
@@ -77,7 +77,18 @@ export function Matchday({ onTraining, onLeague }: { onTraining: () => void; onL
 
   // Wochenablauf: erst die Woche starten (Training), dann die Spieltage der Woche
   const week = weekStatus(world, club.id);
-  const pending = !!club.events.pending;
+  // Nur ein gültiges Ereignis blockiert (ein veraltetes ohne Karte darf die Woche nicht festhalten)
+  const pend = pendingCtx(world, club.id);
+  const pending = !!pend;
+  const pendingTitle = pend ? pend.def.title(pend.ctx) : '';
+  const toDecision = () => {
+    const el = document.getElementById('entscheidung');
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.classList.remove('flash');
+    void el.offsetWidth; // Animation neu starten
+    el.classList.add('flash');
+  };
   const needsStart = !!week?.needsStart;
   const lastDay = comp.day;
   const lastResults = lastDay > 0 ? fixturesOfDay(comp, lastDay) : [];
@@ -114,7 +125,14 @@ export function Matchday({ onTraining, onLeague }: { onTraining: () => void; onL
         )}
         <div className="cockpit-actions">
           {pending ? (
-            <a className="btn primary" href="#entscheidung">Entscheidung offen ↓</a>
+            <>
+              <button className="btn primary cockpit-decision" onClick={toDecision} data-tip="Zuerst diese Entscheidung treffen – die Antworten stehen in der Karte darunter.">
+                Entscheidung: {pendingTitle} ↓
+              </button>
+              <button className="btn" onClick={() => decideEvent()} disabled={locked} data-tip={`Der Co-Trainer wählt „${pend!.def.options.find((o) => o.id === pend!.def.fallback)?.label}“, danach geht es weiter.`}>
+                Co-Trainer entscheidet
+              </button>
+            </>
           ) : needsStart ? (
             <button className="btn primary" onClick={startWeek} disabled={locked}>Woche starten</button>
           ) : next ? (

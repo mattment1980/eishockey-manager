@@ -99,7 +99,7 @@ export function PendingEventCard() {
   return (
     <section className="card event-card">
       <Scene img={eventImage(def.id)} className="card-scene tall" />
-      <div className="muted small">{CAT_LABEL[def.category]} · Entscheidung gefragt</div>
+      <div className="muted small">{CAT_LABEL[def.category]} · Entscheidung gefragt – wähle eine Antwort, danach geht es mit den Spielen weiter</div>
       <h3>{def.title(ctx)}</h3>
       <p>{def.text(ctx)}</p>
       {(ctx.subject || ctx.subject2) && (
@@ -110,6 +110,7 @@ export function PendingEventCard() {
           <button key={o.id} className="btn event-option" onClick={() => decideEvent(o.id)}>
             <b>{o.label}</b>
             <span className="small muted">{o.hint}</span>
+            <span className="event-pick">Wählen ›</span>
           </button>
         ))}
       </div>
