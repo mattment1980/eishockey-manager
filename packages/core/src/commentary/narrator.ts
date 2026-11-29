@@ -201,7 +201,7 @@ export class Narrator {
           quietSaid++; lastLineT = tq;
         }
       }
-      if (!lateSaid && e.period === 3 && e.clock >= 1020 && Math.abs(score[0] - score[1]) <= 1 && e.t - lastLineT > 20) {
+      if (!lateSaid && e.period === 3 && e.clock >= 1020 && e.clock <= 1110 && Math.abs(score[0] - score[1]) <= 1 && e.t - lastLineT > 20) {
         lateSaid = true;
         const lead: Side | null = score[0] === score[1] ? null : score[0] > score[1] ? 0 : 1;
         const s = this.baseTags(lead ?? 0); s.add(lead === null ? 'tied' : 'oneGoal');
@@ -344,7 +344,7 @@ export class Narrator {
         continue;
       }
 
-      if (e.type === 'hit' && hitsSaid < 4 && e.t - lastLineT > 40 && this.cm.chance(ctx.derby ? 0.12 : 0.07)) {
+      if (e.type === 'hit' && hitsSaid < (ctx.derby ? 4 : 2) && e.t - lastLineT > 40 && this.cm.chance(ctx.derby ? 0.08 : 0.04)) {
         const tags = new Set(base);
         const v = { ...this.teamVars(a), HT: this.name(e.players?.hitter) };
         this.push(e.t, e.period, e.clock, 'info', this.cm.say('tk.hit', tags, v), a);
