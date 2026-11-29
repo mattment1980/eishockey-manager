@@ -1,6 +1,6 @@
 # Übergabe – Stand der Entwicklung
 
-Stand: 29.11.2026 · letzter Commit „Merge Sponsorenlogos“ (Bilder Teil 2: Sponsoren, Spieltagsaktionen, Werbeflächen)
+Stand: 29.11.2026 · letzter Commit „Übergabe: Arbeitsplan und Parking Lot“
 
 Dieses Dokument ist der Einstiegspunkt für jede neue Arbeitssitzung. Es fasst zusammen, was gebaut ist, wie der Code aufgebaut ist, was entschieden wurde und was als Nächstes kommt.
 
@@ -41,7 +41,9 @@ Dieses Dokument ist der Einstiegspunkt für jede neue Arbeitssitzung. Es fasst z
 | Grafik 3 | 120 Stimmungsbilder eingebaut (Kopfbilder, Events, Stadion, Live-Spiel, Sommerpause) | ✅ |
 | Grafik 4 | Ecken an den TV-Look angepasst (eckig, Parallelogramme, abgeschnittene Ecke, Tastatur-Fokus) | ✅ |
 | Grafik 5 | Bilder Teil 2: Sponsorenlogos und Bildmarken, alle Spieltagsaktionen, Trikot/Bande/Eis mit Sponsoren | ✅ |
-| 12b | Stadionausbau | danach |
+| **Spieldarstellung** | **Eisfläche mit Spielern, Druckkurve, Kommentar-Ticker, Vorbericht, Three Stars (AP 1)** | **als Nächstes** |
+| 12b | Stadionausbau (AP 2) | danach |
+| Jugend | Jugendarbeit mit Investition (AP 3) | danach |
 | nebenbei | offene Kalibrierungspunkte, mehrere Spielstände, Transfermarkt in der Sommerpause, Wirtschaft nach KI-Events beobachten | offen |
 | später | Multiplayer (Server, Accounts, private Ligen) – bewusst hinten angestellt (Matthias, 27.11.2026) | später |
 | später | Trait-Entwicklung, Manager-Karriere, Ligensystem u. a. | später |
@@ -212,6 +214,18 @@ Monate abschließen → Entwicklung → **Training der Woche** (inkl. Überlastu
 - Noch nicht verwendet: `ui/tab-stadion`, `match/three-stars` (kommt mit den Three Stars), `media/zeitung-hintergrund`, `media/interview-zone`, `stadium/baustelle` (12b), drei Termin-Bilder ohne passenden Termin, Wappen, Sponsorenlogos, Trikots.
 - Kein Einfluss auf die Spiellogik; Typecheck, 82 Tests und Build grün, Sichtprüfung per Bildschirmfotos (Desktop und Handy).
 
+**Aufräumrunde 2 (29.11.2026):**
+- **Positions-Malus:** Seitenwechsel −3 %, Center → Flügel −4 %, Flügel → Center −8 %, Sturm ↔ Abwehr −15 % (`POS_FIT_*` in `constants.ts`, `positionFit`/`slotRating` in `ratings.ts`); Umschulung baut den Abzug anteilig ab; automatische Aufstellung und `teamStrength` rechnen mit; Reihen-Ansicht zeigt den Abzug. Fällt der Starttorhüter aus und gibt es keinen dritten, rückt der Ersatz ins Tor.
+- **Programmstruktur:** gemeinsame Hilfen (Positionen, Manager-Verein, Nachrichten, Formate), Datenmodell in 13 Dateien, `market/`, `sponsors/`, `stadium/` als Ordner, Spielstand-Aktionen gruppiert, Ansichten nach Reitern, CSS in Bereichsdateien, Tests in 12 Dateien. Fingerabdruck auch mit Manager-Verein.
+- **Kalibrierung:** Taktiken im Gleichgewicht (48–52 % Siegquote je Spielweise), Torhüter raus 2,5 Min. vor Schluss, Details `docs/kalibrierung.md`.
+- **Falkenstein** (Entscheidung Matthias): Etat und Startkader bleiben, ein Lauf darf sich auszahlen; behoben war vor allem die überlegene KI-Taktik; unrealistische Rollenversprechen wirken in Verhandlungen negativ (`market/valuation.ts`). Langzeit: 6 von 8 Titeln statt 7 von 8.
+- **Filter in Markt und Scouting** (`components/PlayerFilters.tsx`): Positionsgruppe, Inländer/Import, Positionen, Altersgruppen oder Spanne, Nationalitäten, Stärke, Talent, Vertrag, nur Gesunde, Schusshand, Gehalt, Kenntnisstand, Fähigkeiten; Auswahl je Ansicht gemerkt.
+- **Lücken** (Details `docs/events.md`, `docs/sommerpause.md`): Eiszeit-Versprechen wird zum Rollen-Versprechen im Vertrag; „Ein Spiel auf die Tribüne“ sperrt wirklich (`Player.suspended`, Zeichen „S“); KI-Vereine haben Termine, Zufallsereignisse und Spieltagsaktionen (Ausgleich `EVT.FANS_REVERT` 0,05); Staff-Vertragsgespräche und Kapitänswahl in der Kaderplanung; Sponsorenzeile in den Phasenberichten. Freie Stellen der eigenen medizinischen Abteilung werden nicht mehr automatisch besetzt.
+
+**Grafik Schritt 4 – Ecken im TV-Look (29.11.2026, Details `grafik-todo-ecken.md`):** Flächen, Fenster, Knöpfe eckig (`--radius: 0`), Eingabefelder `--radius-sm` (2 px); Schilder/Chips als Parallelogramm; rund nur Wappen, Porträts, Punkte; abgeschnittene Ecke (`--cut-corner`) für Vereinsblock, Paarung, Profilkopf; sichtbarer Tastatur-Fokus.
+
+**Grafik Schritt 5 – Bilder Teil 2 (29.11.2026, Prompt `bilder-paket-2.md`):** alle 10 Spieltagsaktionen mit Bild; Sponsoren mit Logo – Konzerne als fertiges Logo, alle übrigen als Bildmarke je Branche/Namensbaustein mit dem Namen in Sportschrift (`sponsorLogo` in `images.ts`, `components/SponsorLogo.tsx`); Verein › Sponsoren mit „Eure Partner im Blick“ (Trikot in Vereinsfarbe mit Hauptsponsor, Bande, Eis); Trikot-Vorschau bei der Trikotvorstellung.
+
 ### Sommerpause – Ausbaustand der Phasen
 
 Festgehalten am 27.11.2026 (Matthias): Die Phasen, die bisher nur Platzhalter sind, werden in der Planung als eigene Aufgabe sauber ausprogrammiert.
@@ -252,27 +266,72 @@ Offene Punkte: Ein-Tor-Spiele und Verlängerungen am unteren Rand, Corsi > 2:1 n
 - Stadion (M12a): 3 Platzbereiche, Spieltagsaktionen je Heimspiel, Catering Eigenbetrieb/Pächter, Zuschauer-Menge und -Stimmung wirken auf den Heimvorteil, Dauerkarten später
 - Bilder (29.11.2026): Stimmungsbilder mit ChatGPT nach `bilder-liste.md`; fehlende Bilder vorerst als Platzhalter
 
-## Nächste Schritte
+## Arbeitsplan
 
-Reihenfolge festgelegt von Matthias am 29.11.2026: erst Aufräumen und Lücken schließen, dann Bilder, dann Spieldarstellung, dann 12b. Keine parallelen Umbauten in zwei Sitzungen.
+Stand 29.11.2026, Reihenfolge von Matthias. Prio 1 (Positions-Malus), Prio 2 (Aufräumen, Lücken) und Prio 3 (Bilder, soweit ohne neue Funktionen möglich) sind erledigt.
 
-1. ~~**Prio 1 – Malus für Spieler auf fremder Position**~~ ✅ (29.11.2026): Seitenwechsel −3 %, Center → Flügel −4 %, Flügel → Center −8 %, Sturm ↔ Abwehr −15 % (`POS_FIT_*` in `constants.ts`, `positionFit`/`slotRating` in `ratings.ts`); Umschulung baut den Abzug anteilig ab; automatische Aufstellung und `teamStrength` rechnen mit; Reihen-Ansicht zeigt den Abzug. Kalibrierung unverändert. Nebenbei: fällt der Starttorhüter aus und gibt es keinen dritten, rückt der Ersatz ins Tor.
-2. **Prio 2 – Aufräumen** (alles, was nach Aufräumen aussieht, steht hier oben):
-   - ~~Programmstruktur aufräumen~~ ✅ (29.11.2026): gemeinsame Hilfen (Positionen, Manager-Verein, Nachrichten, Formate), Datenmodell in 13 Dateien, `market/`, `sponsors/`, `stadium/` als Ordner, Spielstand-Aktionen gruppiert, Ansichten nach Reitern, CSS in Bereichsdateien ohne doppelte Regeln, Tests in 12 Dateien. Fingerabdruck (jetzt auch mit Manager-Verein) und 48 Bildschirmfotos unverändert.
-   - ~~Kalibrierung~~ ✅ (29.11.2026): Taktiken ins Gleichgewicht gebracht (vorher 40–60 %, jetzt 48–52 % Siegquote je Spielweise), Torhüter raus 2,5 Min. vor Schluss (leeres Tor 0,28 je Spiel), Fangquote 90,5 %, Überzahlquote 17,6 %; Details `docs/kalibrierung.md`. Rest: Ein-Tor-Spiele 19 %, Corsi > 2:1 7 % (vorher 10 %).
-   - ~~Dominanz Falkenstein~~ (29.11.2026, Entscheidung Matthias): Etat und Startkader bleiben („so ist das Leben“), ein Lauf durch Form/Moral darf sich auszahlen. Behoben war vor allem die überlegene KI-Taktik von Falkenstein; dazu leicht stärkere Wechselwahl nach Eiszeit und unrealistische Rollenversprechen („Star“ bei vielen besseren Mitspielern) wirken jetzt negativ (`market/valuation.ts`). Langzeit: Falkenstein 6 von 8 Titeln statt 7 von 8, Absteiger wechseln. Offene Beobachtung: In einer Testwelt (Startwert 5) hatte Falkenstein über eine Saison auffällig wenige Verletzte – Ursache noch nicht geklärt (medizinische Abteilung ist es nicht).
-   - ~~Lücken in bestehenden Systemen~~ ✅ (29.11.2026, Details `docs/events.md` und `docs/sommerpause.md`):
-     - **Eiszeit-Versprechen:** „Mehr Eiszeit in Aussicht stellen“ wird zum Rollen-Versprechen im Vertrag (Top-6-Sturm, Top-4-Abwehr, Nummer 1 im Tor) und monatlich geprüft wie Vertragsversprechen (Bruch kostet Moral und Glaubwürdigkeit).
-     - **Sperre:** „Ein Spiel auf die Tribüne“ sperrt den Spieler für das nächste Spiel (`Player.suspended`); der Co-Trainer ersetzt ihn, Zeichen „S“ am Namen, Nachricht nach abgesessener Sperre.
-     - **KI-Vereine:** planen Termine (höchstens einer pro Woche, ersetzt eine Trainingseinheit), erleben Zufallsereignisse (entscheiden sofort, zur Hälfte Standardantwort) und Spieltagsaktionen (Saisonauftakt, Derby, Business-Spieltag); keine Nachrichten für den Manager. Ausgleich: Fanstimmung pendelt stärker zur Mitte (`EVT.FANS_REVERT` 0,05). Wirtschaft: Auslastung 79,8–80,9 %, Heimvorteil 0,041; Saisonergebnis der Vereine höher (490–560 statt 285–350 T€), weil KI-Vereine jetzt Sponsoren-Pflichttermine erfüllen. Langzeit-Balance unverändert.
-     - **Staff-Vertragsgespräche** in der Kaderplanung: verlängern 1–3 Saisons zur Forderung oder auslaufen lassen; ohne Entscheidung verlängert der Vorstand ein Jahr zur Forderung; KI wie bisher. Freie Stellen der eigenen medizinischen Abteilung werden nicht mehr automatisch besetzt.
-     - **Kapitänswahl** in der Kaderplanung mit Moralwirkung; die Wahl übersteht jetzt den Saisonwechsel (vorher ging der gewählte Kapitän beim Neuaufbau der Aufstellung verloren).
-     - **Sponsorenzeile** in den Berichten zu Kaderplanung und Saisonwechsel (Flächen, Grundbeträge, Vorjahresvergleich, offene Angebote).
-   - ~~**Filteroptionen in Markt und Scouting**~~ ✅ (29.11.2026): gemeinsame Filter (`components/PlayerFilters.tsx`) – Schnellleiste Positionsgruppe + Alle/Inländer/Import; ausführlich: einzelne Positionen, Altersgruppen (U20, U23, 23–29, 30+) oder freie Spanne, Nationalitäten (Mehrfachauswahl mit Anzahl), Gesamtstärke, Talent, Vertrag (vereinslos, läuft aus, unter Vertrag), nur Gesunde, Schusshand, Gehalt, Kenntnisstand, Fähigkeiten; Sortierung auch nach Talent; Auswahl wird je Ansicht im Browser gemerkt.
-3. **Prio 3 – Bilder und Stimmung:** ~~Stimmungsbilder~~ ✅ (29.11.2026, siehe Grafik Schritt 3). ~~Bilder Teil 2~~ ✅ (29.11.2026, Prompt `bilder-paket-2.md`): alle 10 Spieltagsaktionen mit Bild; Sponsoren mit Logo – Konzerne als fertiges Logo, alle übrigen als Bildmarke je Branche/Namensbaustein mit dem Namen in Sportschrift (die Namen entstehen aus Bausteinen, z. B. „Hollerbach Bau“, „Regionalbank <Stadt>“); Verein › Sponsoren zeigt „Eure Partner im Blick“ (Trikot in Vereinsfarbe mit Hauptsponsor, Bande, Eis), Logos bei Partnern und Angeboten, Trikot-Vorschau bei der Trikotvorstellung. Zuordnung `sponsorLogo` in `images.ts`, Anzeige `components/SponsorLogo.tsx`. Weiterhin offen: Zeitungsberichte (Hintergrund liegt bereit), Wappen-Upload bzw. Wappen-Platzhalter, Sponsoren auch im Live-Spiel (Bande, Eis) und auf Ärmel/Helm, Reserve-Logos aus Paket 12 als zusätzliche Sponsoren, Trikot-Vorlagen Heim/Auswärts/Sonder, Texturen.
-4. **Spieldarstellung spannender machen** (vorgezogen von Matthias, 29.11.2026; Konzept in `docs/live-spiel.md`): Eisfläche mit Spielern (Formations-Vorlagen, Prüfpunkt Prototyp), Spieler auf dem Eis, Druckkurve, Takt mit Dramaturgie, Ticker als Kommentar aus Textbausteinen, Vorbericht, Three Stars (Bild `match/three-stars` liegt bereit). Kein Eingreifen während des Spiels (Online-Modus braucht vorab berechnete Spiele).
-5. ~~**Grafik: Ecken an den TV-Look anpassen**~~ ✅ (29.11.2026, Empfehlung umgesetzt, Details `grafik-todo-ecken.md`): Flächen, Fenster, Knöpfe eckig (`--radius: 0`), Eingabefelder `--radius-sm` (2px); Schilder/Chips als Parallelogramm; rund nur Wappen, Porträts, Punkte, nummerierte Kreise; abgeschnittene Ecke (`--cut-corner`) für Vereinsblock, Paarung, Profilkopf; Tastatur-Fokus sichtbar (bei schrägen Elementen als Kante innen). Nebenbei behoben: positive Charakterzüge im Profil wurden vom Positionsschild-Stil auf 32 px abgeschnitten.
-6. **Meilenstein 12b – Stadionausbau** (Plätze je Bereich, Komfort, Logen, Bauzeit, Finanzierung; Nachfrage-Überhang aus 12a als Grundlage; Baustellen-Bild liegt bereit)
-7. Vorgemerkt (28.11.2026): **Jugendarbeit mit Investition** – mehr Geld in die Nachwuchsarbeit (Akademie, Jugendtrainer) = bessere Nachwuchsjahrgänge
-8. Weitere Ausbauten: Verletzung im Spiel mit Ticker-Meldung, Zuschauer/Stimmung im Live-Ticker, Rivalitäten in der Datenwerkstatt, Sponsoren mit Bedingungen, Testspiele gegen Gäste/Turnier
-9. Später: mehrere Spielstände, Manager-Karriere mit Vereinswechsel (auch nach Entlassung), Multiplayer
+### AP 1 – Spieldarstellung spannender machen (als Nächstes)
+
+- **Ziel:** Das Live-Spiel fühlt sich an wie eine TV-Übertragung, ohne dass der Manager eingreift (der Online-Modus braucht vorab berechnete Spiele).
+- **Grundlage:** Konzept `docs/live-spiel.md`. Die Engine liefert schon Ereignisse mit Zeit; die Darstellung spielt sie nur ab.
+- **Schritte:**
+  1. Prototyp Eisfläche mit Spielern aus Formations-Vorlagen (Bully, Angriff, Verteidigung, Überzahl) → **Prüfpunkt mit Matthias**, bevor es weitergeht
+  2. Druckkurve (wer drückt gerade) und Takt mit Dramaturgie (ruhige Phasen schneller, Chancen und Tore langsamer)
+  3. Ticker als Kommentar aus Textbausteinen (Varianten je Ereignis, Spielstand, Spieler, Zeit)
+  4. Vorbericht vor dem Spiel und Three Stars danach (Bild `match/three-stars` liegt bereit)
+  5. Sponsoren auf Bande und Eis im Live-Spiel (Logos und Vorlagen liegen bereit)
+- **Prüfen:** Engine unverändert → `pnpm fingerprint` gleich; Bildschirmfotos am PC und Handy; Tempo-Stufen durchspielen.
+
+### AP 2 – Meilenstein 12b: Stadionausbau
+
+- **Ziel:** Der Verein kann die Halle ausbauen und so die zu große Nachfrage aus dem Stadionbetrieb (12a) in Einnahmen verwandeln.
+- **Umfang:** Plätze je Bereich (Steh, Sitz, Business), Komfort, Logen, Bauzeit (z. B. über den Sommer), Finanzierung (Eigenmittel, Kredit, Zuschuss von Stadt oder Gesellschaftern); Baustellen-Bild liegt bereit.
+- **Vorher klären:** Ausbaustufen fest oder frei? Einschränkungen während der Bauzeit? Wer bezahlt was?
+- **Prüfen:** `npx tsx scripts/econ-check.ts 4 2026` (Auslastung und Heimvorteil), `pnpm sim seasons 10`.
+
+### AP 3 – Jugendarbeit mit Investition (vorgemerkt 28.11.2026)
+
+- **Ziel:** Mehr Geld in die Nachwuchsarbeit (Akademie, Jugendtrainer) bringt bessere Nachwuchsjahrgänge.
+- **Umfang:** Investitionsstufen im Etat, Wirkung auf Anzahl und Potenzial der Talente (`core/youth.ts`, `data/youth.ts`), Anzeige beim Talenteabend.
+- **Prüfen:** `pnpm sim seasons 10` (Ligastärke und Alter bleiben stabil).
+
+### Laufend
+
+- Nach jeder Änderung an Wirtschaft oder Events die Wirtschaftsprüfung laufen lassen; nach Engine-Änderungen `pnpm sim calibrate 10`.
+
+## Parking Lot
+
+**Grafik**
+- Zeitungsberichte (Hintergrundbild `media/zeitung-hintergrund` liegt bereit)
+- Wappen-Upload bzw. Wappen-Platzhalter (10 Wappen in `images/crests/` liegen bereit)
+- Trikot-Vorlagen Heim, Auswärts, Sonder (liegen bereit)
+- Reserve-Logos aus Paket 12 als zusätzliche Sponsoren (eigene Fantasienamen wie Krümelquell, Voltquell)
+- Sponsoren auf Ärmel und Helm
+- Texturen
+
+**Spiel**
+- Verletzung mitten im Spiel mit Ticker-Meldung
+- Zuschauer und Stimmung im Live-Ticker
+- Rivalitäten in der Datenwerkstatt
+- Sponsoren mit Bedingungen
+- Testspiele gegen Gäste oder Turniere
+- Transfermarkt in der Sommerpause
+
+**Beobachten**
+- Kalibrierung: Ein-Tor-Spiele und Verlängerungen am unteren Rand, Corsi > 2:1 noch über 5 %
+- Wirtschaft: seit den KI-Events höhere Gewinne der Vereine (490–560 statt 285–350 T€), Auslastung 80–81 % (Ziel 75–80 %); bei Bedarf Sponsorenbeträge leicht senken
+- Falkenstein: in einer Testwelt (Startwert 5) auffällig wenige Verletzte, Ursache ungeklärt
+
+**Später**
+- mehrere Spielstände
+- Manager-Karriere mit Vereinswechsel (auch nach Entlassung)
+- Entwicklung der Charakterzüge über die Karriere
+- Ligensystem mit mehreren Ligen
+- Multiplayer (Server, Accounts, private Ligen)
+
+## Arbeitsweise
+
+- Immer nur eine Sitzung baut am Code; jede Arbeit auf einem eigenen Zweig, danach Merge in `main` (Deploy läuft automatisch).
+- Vor jedem Commit `pnpm typecheck && pnpm test`; Regeln und Aufbau in `CLAUDE.md`.
+- Am Ende jeder Sitzung dieses Dokument aktualisieren (Projekt `uebergabe-stand.md` und Kopie `docs/uebergabe.md` im Repo).
+- Bilder: Listen und ChatGPT-Prompts in `bilder-liste.md` und `bilder-paket-2.md`; neue Bilder über `images.ts` zuordnen.
