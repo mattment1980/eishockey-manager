@@ -35,9 +35,9 @@ export function LiveTestMatch({ live, onClose }: { live: LiveTest; onClose: () =
       format={humanLeague(world).format}
       playoff={false}
       subtitle={`Testspiel · ${formatDate(live.t.date, true)}`}
-      doneLabel="Testspiel abschließen"
-      onDone={() => { playTest(live.t.id, live.result); onClose(); }}
-      busy={false}
+      doneLabel="Zurück zur Sommerpause"
+      book={() => playTest(live.t.id, live.result)}
+      onDone={onClose}
       context={context}
     />
   );

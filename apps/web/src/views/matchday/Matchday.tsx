@@ -47,11 +47,6 @@ export function Matchday({ onTraining, onLeague }: { onTraining: () => void; onL
     setLive({ result, fixture: next, sides: [clubById.get(next.home)!, clubById.get(next.away)!], context });
   });
 
-  const finishLive = () => run('finish', async () => {
-    if (!live) return;
-    await simulate((w) => simDay(w, { [live.fixture.id]: live.result }));
-    setLive(null);
-  });
 
   if (live) {
     const ser = seriesOf(live.fixture);
@@ -64,9 +59,10 @@ export function Matchday({ onTraining, onLeague }: { onTraining: () => void; onL
         format={format}
         playoff={live.fixture.stage !== 'regular'}
         subtitle={ser ? `${ser.roundName} · Spiel ${live.fixture.gameNo}` : `Spieltag ${live.fixture.day}`}
-        doneLabel="Spieltag abschließen"
-        onDone={finishLive}
-        busy={busy === 'finish'}
+        doneLabel="Zurück zur Woche"
+        bookingLabel="Simuliere übrige Spiele …"
+        book={() => simulate((w) => simDay(w, { [live.fixture.id]: live.result }))}
+        onDone={() => setLive(null)}
         context={live.context}
       />
     );

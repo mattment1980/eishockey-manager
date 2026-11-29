@@ -23,6 +23,45 @@ const SCENE_FACTOR: Record<Speed, number> = { slow: 1.3, normal: 1, fast: 0.75 }
 const BREAK_MS: Record<Speed, number> = { slow: 4500, normal: 3500, fast: 1500 };
 /** Die Uhr hält so viele Spielsekunden vor dem Ereignis an (Ereigniszeiten sind gerundet) */
 const SCENE_LEAD = 0.6;
+type BookState = 'open' | 'booking' | 'done';
+
+/**
+ * Bucht das Ergebnis genau einmal: sobald das Spiel zu Ende ist (auch über „Zum Ergebnis“)
+ * und spätestens, wenn die Live-Seite verlassen wird (anderer Reiter, Hauptmenü) –
+ * so geht ein Live-Spiel nie mehr verloren (Wunsch Matthias, 29.11.2026).
+ */
+function useBooking(book: () => void | Promise<void>, finished: boolean) {
+  const [state, setState] = useState<BookState>('open');
+  const [error, setError] = useState<string | null>(null);
+  const status = useRef<BookState>('open');
+  const bookRef = useRef(book);
+  bookRef.current = book;
+  const mounted = useRef(false);
+  const run = useRef(async () => {
+    if (status.current !== 'open') return;
+    status.current = 'booking';
+    if (mounted.current) setState('booking');
+    try {
+      await bookRef.current();
+      status.current = 'done';
+      if (mounted.current) { setState('done'); setError(null); }
+    } catch (err) {
+      status.current = 'open';
+      if (mounted.current) { setState('open'); setError(err instanceof Error ? err.message : String(err)); }
+    }
+  });
+  useEffect(() => { if (finished) void run.current(); }, [finished]);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      // erst nach dem Abbau prüfen: im Entwicklungsmodus (StrictMode) wird die Seite sofort neu eingehängt
+      setTimeout(() => { if (!mounted.current) void run.current(); }, 0);
+    };
+  }, []);
+  return { state, error };
+}
+
 type LiveTab = 'ticker' | 'team' | 'lines' | 'players' | 'map' | 'coach';
 
 function luminance(hex: string): number {
@@ -54,13 +93,17 @@ interface Props {
   playoff: boolean;
   subtitle?: string;
   doneLabel: string;
+  /** Ergebnis buchen (Spieltag bzw. Testspiel) – läuft automatisch am Spielende, spätestens beim Verlassen der Seite */
+  book: () => void | Promise<void>;
+  /** Live-Seite schließen (nach dem Buchen) */
   onDone: () => void;
-  busy?: boolean;
+  /** Hinweis, solange gebucht wird */
+  bookingLabel?: string;
   /** Hintergrundwissen für den Kommentar (Tabelle, Saisonzahlen, Derby …) */
   context: CommentaryContext;
 }
 
-export function LiveMatch({ result, sides, mySide, plan, format, playoff, subtitle, doneLabel, onDone, busy, context }: Props) {
+export function LiveMatch({ result, sides, mySide, plan, format, playoff, subtitle, doneLabel, book, onDone, bookingLabel, context }: Props) {
   const { byId } = useStore();
   const [now, setNow] = useState(0);
   const [playing, setPlaying] = useState(true);
@@ -76,6 +119,7 @@ export function LiveMatch({ result, sides, mySide, plan, format, playoff, subtit
   const ticker = narrator.ticker();
   const endT = useMemo(() => Math.max(...result.events.map((e) => e.t), ...result.ticker.map((t) => t.t), narrator.endT), [result, narrator]);
   const finished = now >= endT;
+  const booking = useBooking(book, finished);
   const timeline = useMemo(() => buildTimeline(result), [result]);
 
   const sceneMode = speed === 'fast' ? 'goals' : 'all';
@@ -265,7 +309,10 @@ export function LiveMatch({ result, sides, mySide, plan, format, playoff, subtit
               <button className="btn ghost" onClick={() => { active.current = null; setRun(null); hold.current = null; setInBreak(false); doneBreak.current = endT; doneUntil.current = endT; nowRef.current = endT; setNow(endT); }}>Zum Ergebnis</button>
             </div>
           ) : (
-            <button className="btn primary big block" onClick={onDone} disabled={busy}>{busy ? 'Simuliere übrige Spiele …' : doneLabel}</button>
+            <>
+              {booking.error && <div className="alert">Das Ergebnis konnte nicht gebucht werden ({booking.error}). Es wird beim Verlassen der Seite noch einmal versucht.</div>}
+              <button className="btn primary big block" onClick={onDone} disabled={booking.state !== 'done'}>{booking.state === 'done' ? doneLabel : (bookingLabel ?? 'Ergebnis wird gebucht …')}</button>
+            </>
           )}
           <section className="card flush live-ticker">
             <h3 className="live-ticker-head">Ticker</h3>
