@@ -1,6 +1,6 @@
 # Übergabe – Stand der Entwicklung
 
-Stand: 29.11.2026 · Live-Spiel Prototyp 2 auf Zweig `live-spiel-eisflaeche` (noch nicht in `main`)
+Stand: 29.11.2026 · Live-Spiel Prototyp 2 auf Zweig `live-spiel-szenen` (noch nicht in `main`)
 
 Dieses Dokument ist der Einstiegspunkt für jede neue Arbeitssitzung. Es fasst zusammen, was gebaut ist, wie der Code aufgebaut ist, was entschieden wurde und was als Nächstes kommt.
 
@@ -41,7 +41,7 @@ Dieses Dokument ist der Einstiegspunkt für jede neue Arbeitssitzung. Es fasst z
 | Grafik 3 | 120 Stimmungsbilder eingebaut (Kopfbilder, Events, Stadion, Live-Spiel, Sommerpause) | ✅ |
 | Grafik 4 | Ecken an den TV-Look angepasst (eckig, Parallelogramme, abgeschnittene Ecke, Tastatur-Fokus) | ✅ |
 | Grafik 5 | Bilder Teil 2: Sponsorenlogos und Bildmarken, alle Spieltagsaktionen, Trikot/Bande/Eis mit Sponsoren | ✅ |
-| **Spieldarstellung** | **Grundbild mit Zone, Szenen mit Kommentar, Tor-Show, Druckmeter (Prototyp 2, Zweig `live-spiel-eisflaeche`); offen: Kommentar-Katalog, Vorbericht, Three Stars, Sponsoren, Sound (AP 1)** | **in Arbeit** |
+| **Spieldarstellung** | **Grundbild mit Zone, Szenen mit Kommentar, Tor-Show, Druckmeter (Prototyp 2, Zweig `live-spiel-szenen`); offen: Kommentar-Katalog, Vorbericht, Three Stars, Sponsoren, Sound (AP 1)** | **in Arbeit** |
 | 12b | Stadionausbau (AP 2) | danach |
 | Jugend | Jugendarbeit mit Investition (AP 3) | danach |
 | nebenbei | offene Kalibrierungspunkte, mehrere Spielstände, Transfermarkt in der Sommerpause, Wirtschaft nach KI-Events beobachten | offen |
@@ -276,7 +276,7 @@ Stand 29.11.2026, Reihenfolge von Matthias. Prio 1 (Positions-Malus), Prio 2 (Au
 ### AP 1 – Spieldarstellung spannender machen (in Arbeit)
 
 - **Ziel:** Das Live-Spiel fühlt sich an wie eine TV-Übertragung, ohne dass der Manager eingreift (der Online-Modus braucht vorab berechnete Spiele).
-- **Stand (Prototyp 2, Zweig `live-spiel-eisflaeche`, Matthias: „gefällt mir sehr gut“):**
+- **Stand (Prototyp 2, Zweig `live-spiel-szenen`, Matthias: „gefällt mir sehr gut“):**
   - Engine zeichnet mit `keepEvents` den Ablauf auf (`result.replay`: Spielzustände je Schritt und Spieler auf dem Eis) – ohne Zufall, ohne Wirkung aufs Spiel, Fingerabdruck gleich, Test in `engine.test.ts`.
   - `apps/web/src/rinkShow.ts`: Zeitachse aus Ablauf und Ereignissen, Formations-Vorlagen, Schussorte, `bigChances` (xG ab `BIG_CHANCE_XG` 0,10 oder Abpraller, nicht geblockt), `unitsAt` (Reihe/Über-/Unterzahl), `pressureSeries` (Druckkurve).
   - `apps/web/src/scenes.ts`: Szenen für große Chancen, alle Tore und Strafen als Takte (Text + Positionen + Scheibe); Textbausteine `TXT` (2–4 Varianten je Takt); Passgeber bei Chancen ohne Tor und Gefoulte mit festem Pseudo-Zufall, bei Toren echte Vorlagengeber.
