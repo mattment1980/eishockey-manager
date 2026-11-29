@@ -135,6 +135,8 @@
 .offpos { font-size: 0.65rem; font-weight: 800; color: var(--warn); border: 1px solid color-mix(in srgb, var(--warn) 50%, transparent); border-radius: 4px; padding: 0 4px; }
 .bench-item { cursor: grab; user-select: none; }
 .bench-item .pos { display: inline-block; margin-right: 2px; }
+.bench-who { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.staff-head { display: flex; align-items: center; gap: 14px; min-width: 0; }
 .bench-item.dragging { opacity: 0.45; }
 .drag-ghost { position: fixed; z-index: 70; pointer-events: none; background: var(--ice); color: #06223a; font-weight: 800; padding: 6px 10px; border-radius: 10px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4); font-size: 0.85rem; }
 

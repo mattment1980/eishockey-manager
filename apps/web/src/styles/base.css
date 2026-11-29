@@ -33,6 +33,8 @@ h3 { font-size: 1.22rem; margin-bottom: 8px; text-transform: uppercase; letter-s
 h4 { font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin: 14px 0 6px; }
 /* Kartenüberschrift wie eine Sendungs-Bauchbinde: schräger Balken davor */
 .card > h3:first-child, .card-title h3, .card > .row-between:first-child h3 { display: flex; align-items: center; gap: 9px; }
+.card > h3.row-between:first-child { justify-content: flex-start; }
+.card > h3.row-between:first-child > :last-child { margin-left: auto; }
 .card > h3:first-child::before, .card-title h3::before, .card > .row-between:first-child h3::before {
   content: ''; width: 12px; height: 0.95em; flex: none; background: var(--ice);
   clip-path: polygon(40% 0, 100% 0, 60% 100%, 0 100%);
@@ -180,8 +182,18 @@ ul.plain li:last-child { border-bottom: 0; }
 
 /* Segmented */
 .segmented { display: flex; flex-wrap: wrap; gap: 6px; }
-.segmented button { flex: 1 1 auto; background: var(--panel-2); border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; font-size: 0.88rem; }
-.segmented button.on { background: color-mix(in srgb, var(--ice) 22%, var(--panel-2)); border-color: var(--ice); color: #fff; }
+.segmented button {
+  flex: 1 1 auto; background: var(--panel-2); border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; font-size: 0.88rem;
+  transition: background 0.12s, border-color 0.12s;
+}
+.segmented button:hover:not(.on) { border-color: color-mix(in srgb, var(--ice) 45%, var(--line)); }
+/* Gewählte Option wie ein Sendungsbalken: Türkis, schräg */
+.segmented button.on {
+  background: var(--ice); border-color: transparent; border-radius: 0; color: var(--ice-ink); font-weight: 700;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+}
+.segmented button.on .fam { background: color-mix(in srgb, var(--ice-ink) 25%, transparent); }
+.segmented button.on .fam i { background: var(--ice-ink); }
 .small-seg button { padding: 6px 8px; font-size: 0.8rem; }
 .hint { margin: 8px 0 0; }
 

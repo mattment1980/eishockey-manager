@@ -6,6 +6,7 @@ import { PlayerName } from '../ui.tsx';
 import { Crest } from './Crest.tsx';
 import { Rink } from './Rink.tsx';
 import { computeLive, cutIndex, type LiveUnit } from '../live.ts';
+import type { CSSProperties } from 'react';
 import { mmss, pct } from '../labels.ts';
 
 type Speed = 'slow' | 'normal' | 'fast';
@@ -75,14 +76,14 @@ export function LiveMatch({ result, sides, mySide, plan, format, playoff, subtit
     <div className="stack">
       <section className="scoreboard">
         {subtitle && <div className="sb-sub">{subtitle}</div>}
-        <div className="sb-team"><Crest club={sides[0]} size={48} /><span>{sides[0].shortName}</span></div>
+        <div className="sb-team arena" style={{ '--club': sides[0].colors.primary } as CSSProperties}><span className="sb-crest"><Crest club={sides[0]} size={48} /></span><span>{sides[0].shortName}</span></div>
         <div className="sb-mid">
-          <div className="sb-score">{shownScore[0]}<span>:</span>{shownScore[1]}</div>
+          <div className="sb-score"><b>{shownScore[0]}</b><b>{shownScore[1]}</b></div>
           <div className="sb-clock">
             {finished ? `Ende${result.decidedIn === 'OT' ? ' n.V.' : result.decidedIn === 'SO' ? ' n.P.' : ''}` : `${periodName} · ${mmss(elapsed)}`}
           </div>
         </div>
-        <div className="sb-team"><Crest club={sides[1]} size={48} /><span>{sides[1].shortName}</span></div>
+        <div className="sb-team away arena" style={{ '--club': sides[1].colors.primary } as CSSProperties}><span className="sb-crest"><Crest club={sides[1]} size={48} /></span><span>{sides[1].shortName}</span></div>
       </section>
 
       {!finished ? (

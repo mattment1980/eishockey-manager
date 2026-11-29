@@ -198,7 +198,8 @@ Monate abschließen → Entwicklung → **Training der Woche** (inkl. Überlastu
 - **Spielerprofil** (`PlayerSheet`, Fenster jetzt breit): Kopf als Spielervorstellung (Porträt auf Kurve in Vereinsfarbe, Positionsschild, Nachname groß, Gesamt im schrägen Kasten), Zustand als Kacheln mit Balken, Attribute zweispaltig mit schrägen Balken.
 - **Vereinsübersicht**: Vereinsblock mit Stimmungsbarometer (Vorstand, Fans, Sponsoren), drei Themenblöcke (Sportlich mit Form, Wirtschaft mit Gehaltsanteil, Kader mit Ausländerplätzen), Schlüsselspieler als Karten mit Porträt, nächstes Spiel, letzte Spiele, Vereinsleben.
 - **Spieltag-Cockpit**: Wochenleiste dunkel mit Pfeil-Schritten, Spieltage im Wochenstreifen in Vereinsfarbe, Paarung im TV-Stil (beide Vereine als Farbblöcke, Stärkebalken in Vereinsfarben, Form beider Teams), Kabine mit Balken, Tabelle mit Hervorhebung in Vereinsfarbe. Wochenleiste klebt unter der Kopfzeile (`top: 132px`), am Handy nicht.
-- Nächste Grafik-Schritte: übrige Menüs (Kader, Reihen, Taktik, Training, Staff, Liga, Live-Spiel) mit Porträts in Listen.
+- **Übrige Menüs (29.11.2026):** Porträts in Listen über `components/Avatar.tsx` (Kader, Reihen-Slots, Tribüne, Staff mit Porträt der Altersstufe); Positionsschilder schräg, am Handy über dem Porträt. Gewählte Optionen in `.segmented` (Taktik, Filter, Tempo) als schräger Türkis-Balken. Ligatabelle mit Rang/Punkten in Sportschrift, eigener Verein in Vereinsfarbe. Live-Spiel: Anzeigetafel wie eine TV-Bauchbinde (Vereine als Farbblöcke mit Kurvenbild, Spielstand in weißen Kästen, Uhr in Türkis), Ticker mit Schildern (TOR, STRAFE, PARADE, PENALTY, COACH) statt Emojis.
+- Offen für später: Markt- und Scoutinglisten mit Porträts, Staff-Markt, Sommerpause-Seiten, Datenwerkstatt.
 
 ### Sommerpause – Ausbaustand der Phasen
 

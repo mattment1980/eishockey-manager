@@ -5,6 +5,7 @@ import { useStore } from '../store.tsx';
 import { chemLabel, chemClass, chemTip } from './Locker.tsx';
 import { PlayerName, useUi } from '../ui.tsx';
 import { EffectiveBadge, FitnessBar } from '../components/Badges.tsx';
+import { Avatar } from '../components/Avatar.tsx';
 import { fmt1 } from '../format.ts';
 
 type Slot =
@@ -188,6 +189,7 @@ export function Lineup() {
         {p ? (
           <div className="slot-player">
             <span className="grip" aria-hidden data-tip="Ziehen, um den Spieler auf eine andere Position zu setzen">⠿</span>
+            <Avatar p={p} size={30} />
             <span className="slot-name">
               <PlayerName p={p} />
               {isImport(p, 'DE') && <span className="imp" data-tip="Importspieler (Ausländerlizenz)">★</span>}
@@ -252,7 +254,7 @@ export function Lineup() {
               {bench.length === 0 && <li className="muted small">Alle Spieler im Kader.</li>}
               {bench.map((p) => (
                 <li key={p.id} className={`row-between bench-item ${drag?.id === p.id ? 'dragging' : ''}`} {...handle(p)} onClick={() => openPlayer(p.id)}>
-                  <span><span className="grip" aria-hidden>⠿</span><span className={`pos pos-${p.position}`}>{p.position}</span> <PlayerName p={p} /></span>
+                  <span className="bench-who"><span className="grip" aria-hidden>⠿</span><Avatar p={p} size={30} /><span className={`pos pos-${p.position}`}>{p.position}</span> <PlayerName p={p} /></span>
                   <span className="row-gap"><FitnessBar value={p.condition.fitness} /><EffectiveBadge p={p} /></span>
                 </li>
               ))}

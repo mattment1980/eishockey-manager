@@ -5,6 +5,7 @@ import {
   askingSalary, severance, medicalFactors,
 } from '@ehm/core';
 import { useStore } from '../store.tsx';
+import { Avatar } from '../components/Avatar.tsx';
 import { TRAIT_LABEL, NATION_LABEL, euro } from '../labels.ts';
 
 const ORDER: StaffRole[] = ['headCoach', 'assistantCoach', 'goalieCoach', 'youthCoach', 'scout', 'doctor', 'physio', 'athleticsCoach', 'manager'];
@@ -85,13 +86,16 @@ export function StaffView() {
         return (
           <section key={s.id} className="card">
             <div className="row-between">
-              <div>
+              <div className="staff-head">
+                <Avatar p={s} size={64} clubId={club.id} />
+                <div>
                 <div className="muted small">{ROLE_LABEL[s.role]}</div>
                 <h3 className="staff-name">{s.firstName} {s.lastName}</h3>
                 <div className="muted small">
                   {ageOn(s.birthDate, world.date)} J · {NATION_LABEL[s.nationalities[0]] ?? s.nationalities[0]}
                   {s.contract && ` · ${euro(s.contract.salary)} · bis ${s.contract.untilSeason + 1}`}
                 </div>
+              </div>
               </div>
               {confirm === s.id ? (
                 <div className="btn-row">

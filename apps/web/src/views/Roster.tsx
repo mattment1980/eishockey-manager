@@ -12,6 +12,7 @@ import { Locker } from './Locker.tsx';
 import { Youth } from './Youth.tsx';
 import { DevArrow } from '../components/DevArrow.tsx';
 import { DevTempo } from '../components/DevTempo.tsx';
+import { Avatar } from '../components/Avatar.tsx';
 import { TRAIT_LABEL, SKATER_LABEL, GOALIE_LABEL, euro, mmss } from '../labels.ts';
 
 const GROUPS: { title: string; pos: Player['position'][] }[] = [
@@ -123,6 +124,7 @@ function RosterList() {
               <ul className="roster">
                 {list.map((p) => (
                   <li key={p.id} onClick={() => setSel(p)}>
+                    <Avatar p={p} />
                     <span className={`pos pos-${p.position}`}>{p.position}</span>
                     <div className="roster-main">
                       <strong><PlayerName p={p} /> <Talent view={{ stars: talentStars(p.hidden.potential) }} compact /></strong>
@@ -178,6 +180,7 @@ function RosterList() {
                   const skills = skillList(p).sort((a, b) => b.value - a.value);
                   return (
                     <li key={p.id} onClick={() => setSel(p)}>
+                      <Avatar p={p} />
                       <span className={`pos pos-${p.position}`}>{p.position}</span>
                       <div className="roster-main">
                         <strong><PlayerName p={p} /></strong>
