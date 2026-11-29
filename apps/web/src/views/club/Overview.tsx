@@ -40,8 +40,9 @@ export function Overview({ go }: { go: (t: Tab) => void }) {
 function ClubOverview({ go }: { go: (t: Tab) => void }) {
   const { world, club, players, byId, clubById } = useStore();
   const ranking = useMemo(
-    () => world.clubs.map((c) => ({ c, s: teamStrength(c.matchplan!, byId) })).sort((a, b) => b.s - a.s),
-    [world, byId],
+    // Rang der Kaderstärke innerhalb der eigenen Liga (Vereine ohne Spielbetrieb zählen nicht)
+    () => world.clubs.filter((c) => c.matchplan && c.leagueId === club?.leagueId).map((c) => ({ c, s: teamStrength(c.matchplan!, byId) })).sort((a, b) => b.s - a.s),
+    [world, byId, club?.leagueId],
   );
   if (!club) return null;
   const rank = ranking.findIndex((r) => r.c.id === club.id) + 1;
@@ -86,7 +87,7 @@ function ClubOverview({ go }: { go: (t: Tab) => void }) {
           <h3>Sportlich</h3>
           <dl>
             <div><dt>Tabelle</dt><dd>{row && row.gp ? `${place}. · ${row.pts} Pkt.` : '–'}</dd></div>
-            <div data-tip="Rang nach Stärke der Aufstellung"><dt>Kaderstärke</dt><dd>{rank}. von {world.clubs.length}</dd></div>
+            <div data-tip="Rang nach Stärke der Aufstellung"><dt>Kaderstärke</dt><dd>{rank}. von {ranking.length}</dd></div>
             <div><dt>Saisonziel</dt><dd>{club.seasonGoal ? GOAL_LABEL[club.seasonGoal] : '–'}</dd></div>
           </dl>
           <div className="ov-foot"><span>Form</span><FormStrip comp={comp} clubId={club.id} /></div>
