@@ -1,0 +1,67 @@
+/** Datenmodell: Scouting und Markt */
+import { z } from 'zod';
+import { BonusSchema, ClausesSchema, PerksSchema, PlayerRoleSchema, PromiseTypeSchema } from './basics.ts';
+
+export const ScoutingStateSchema = z.object({
+  /** Kenntnispunkte je Spieler (0–400 → Stufe 1–4) */
+  knowledge: z.record(z.number()),
+  /** Beobachtungsliste (werden von Scouts bevorzugt) */
+  watch: z.array(z.string()),
+  /** angesparte Scouting-Punkte je Scout */
+  bank: z.record(z.number()),
+  /** letztes Datum der Aktualisierung */
+  lastUpdate: z.string(),
+});
+export type ScoutingState = z.infer<typeof ScoutingStateSchema>;
+
+// ---------- Markt ----------
+
+export const TermsSchema = z.object({
+  salary: z.number().int().nonnegative(),
+  years: z.number().int().min(1).max(3),
+  role: PlayerRoleSchema,
+  perks: PerksSchema,
+  bonus: BonusSchema,
+  clauses: ClausesSchema,
+  promises: z.array(PromiseTypeSchema),
+});
+export type Terms = z.infer<typeof TermsSchema>;
+
+export const OfferSchema = z.object({
+  id: z.string(),
+  playerId: z.string(),
+  clubId: z.string(),
+  terms: TermsSchema,
+  /** Saison (Startjahr), ab der der Vertrag gelten soll */
+  forSeason: z.number().int(),
+  date: z.string(),
+  status: z.enum(['open', 'accepted', 'rejected', 'withdrawn']),
+  /** wie oft nachgebessert */
+  raises: z.number().int(),
+});
+export type Offer = z.infer<typeof OfferSchema>;
+
+export const NewsSchema = z.object({
+  date: z.string(),
+  text: z.string(),
+  kind: z.enum(['signing', 'offer', 'decision', 'promise', 'info']),
+  /** betrifft den Verein des Managers */
+  mine: z.boolean(),
+});
+export type News = z.infer<typeof NewsSchema>;
+
+export const MarketSchema = z.object({
+  offers: z.array(OfferSchema),
+  /** Entscheidungsfrist je Spieler (ISO-Datum) */
+  decideBy: z.record(z.string()),
+  /** Geduld je Spieler und Verein ("spieler:verein") */
+  patience: z.record(z.number()),
+  /** Gespräche abgebrochen ("spieler:verein") */
+  blocked: z.array(z.string()),
+  news: z.array(NewsSchema),
+  lastAiRun: z.string(),
+  /** Glaubwürdigkeit je Verein (0–1) */
+  credibility: z.record(z.number()),
+});
+export type Market = z.infer<typeof MarketSchema>;
+export const EMPTY_MARKET: Market = { offers: [], decideBy: {}, patience: {}, blocked: [], news: [], lastAiRun: '1900-01-01', credibility: {} };

@@ -1,6 +1,6 @@
 import type { World, Club, Fixture, HomeGameReport, StandValues } from '@ehm/schema';
-import type { EventCtx, Outcome, Effect } from './events.ts';
-import { fmtNum } from './format.ts';
+import type { EventCtx, Outcome, Effect } from '../events.ts';
+import { fmtNum } from '../format.ts';
 
 /**
  * Katalog der Spieltagsaktionen (Meilenstein 12a). Eine Aktion gehört zu genau einem Heimspiel

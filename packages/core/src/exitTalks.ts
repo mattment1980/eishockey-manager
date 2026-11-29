@@ -2,7 +2,7 @@ import type { World, Player, Club, ExitTalk, PromiseType } from '@ehm/schema';
 import { hash01 } from './calendar.ts';
 import { hasTrait } from './chemistry.ts';
 import { ageOn, overall } from './ratings.ts';
-import { expectedSalary } from './market.ts';
+import { expectedSalary } from './market/index.ts';
 import { bookExpense } from './economy.ts';
 import { regularDays } from './competition.ts';
 import { isDefenseman } from './positions.ts';

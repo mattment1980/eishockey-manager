@@ -1,0 +1,37 @@
+/** Datenmodell: Welt */
+import { z } from 'zod';
+import { SeasonArchiveSchema } from './archive.ts';
+import { SCHEMA_VERSION } from './basics.ts';
+import { ClubSchema, CountrySchema, LeagueSchema, ManagerSchema } from './club.ts';
+import { CompetitionSchema } from './competition.ts';
+import { EMPTY_MARKET, MarketSchema, ScoutingStateSchema } from './market.ts';
+import { OffseasonSchema } from './offseason.ts';
+import { PlayerSchema, StaffSchema } from './player.ts';
+
+export const WorldSchema = z.object({
+  schemaVersion: z.literal(SCHEMA_VERSION),
+  id: z.string(),
+  name: z.string(),
+  seed: z.number().int(),
+  season: z.number().int(),
+  date: z.string(),
+  countries: z.array(CountrySchema),
+  leagues: z.array(LeagueSchema),
+  clubs: z.array(ClubSchema),
+  players: z.array(PlayerSchema),
+  staff: z.array(StaffSchema),
+  managers: z.array(ManagerSchema),
+  competition: CompetitionSchema.nullable(),
+  /** Scouting-Stand je menschlich geführtem Verein */
+  scouting: z.record(ScoutingStateSchema),
+  market: MarketSchema.default(EMPTY_MARKET),
+  /** Chemie zwischen zwei Spielern (Schlüssel "idA|idB", sortiert), 0–100 */
+  chemistry: z.record(z.number()).default({}),
+  /** Sommerpause in Phasen (null = keine Sommerpause, Saison läuft) */
+  offseason: OffseasonSchema.nullable().default(null),
+  /** Manager entlassen (Ultimatum verfehlt) */
+  fired: z.object({ clubId: z.string(), season: z.number().int(), text: z.string() }).nullable().default(null),
+  /** Abgeschlossene Saisons (neueste zuletzt) */
+  archive: z.array(SeasonArchiveSchema).default([]),
+});
+export type World = z.infer<typeof WorldSchema>;

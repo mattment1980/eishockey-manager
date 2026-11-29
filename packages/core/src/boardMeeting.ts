@@ -1,6 +1,6 @@
 import type { World, Club } from '@ehm/schema';
 import { hash01 } from './calendar.ts';
-import { businessManager } from './sponsors.ts';
+import { businessManager } from './sponsors/index.ts';
 import { bookExpense } from './economy.ts';
 import { humanClub } from './managers.ts';
 

@@ -5,7 +5,7 @@ import { bookExpense } from './economy.ts';
 import { addDays, daysBetween, hash01 } from './calendar.ts';
 import { pairKey, CHEM_START, hasTrait } from './chemistry.ts';
 import { mondayOf, gamesInWeek } from './training.ts';
-import { creditSponsorTermin } from './sponsors.ts';
+import { creditSponsorTermin } from './sponsors/index.ts';
 import { clamp } from './rng.ts';
 import { addNews, myNews } from './news.ts';
 import { humanClub } from './managers.ts';

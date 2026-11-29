@@ -1,0 +1,79 @@
+import type { Position } from '@ehm/schema';
+import {
+  releaseYouth, answerTalk, coachTalks, scheduleTest, removeTest, coachPlanTests, playTest, type MatchResult,
+  countFanVote, honorFarewell, runAuction, choosePackage, negotiateBoard, setVacation, answerPress, presentJersey,
+  setSeasonTicketTerms, sellSeasonTickets, bookCamp, answerCampEvent, lastChance, ST,
+  setPlan, setGroupPlan, coachPlans, startRetrain, cancelRetrain, coachYouth, type PlanGroup,
+} from '@ehm/core';
+import { advanceOffseason } from '@ehm/data';
+import type { Act } from './types.ts';
+
+/** Eingaben in der Sommerpause (und Nachwuchs, Umschulung, Entlassung) */
+export interface SummerActions {
+  /** Sommerpause: zur nächsten Phase (nach der letzten beginnt die Saison) */
+  advanceOffseason: () => void;
+  releaseYouth: (playerId: string) => void;
+  /** Tag der Leistungstests als gesehen markieren */
+  markTestDaySeen: () => void;
+  /** Exit-Gespräche und Testspiele */
+  answerTalk: (playerId: string, answerId: string) => void;
+  coachTalks: () => void;
+  scheduleTest: (date: string, opponent: string, home: boolean) => void;
+  removeTest: (id: string) => void;
+  coachPlanTests: () => void;
+  /** Testspiel austragen (mit Ergebnis aus dem Live-Spiel oder sofort) */
+  playTest: (id: string, result?: MatchResult) => void;
+  /** Sommer 2: Saisonfinale, Vorstandssitzung, Medientag, Trainingslager */
+  countFanVote: () => void;
+  honorFarewell: (playerId: string) => void;
+  runAuction: (playerIds: string[], purpose: 'club' | 'charity') => void;
+  choosePackage: (id: string) => void;
+  negotiateBoard: () => void;
+  setVacation: (v: 'rest' | 'plans') => void;
+  answerPress: (questionId: string, answerId: string) => void;
+  presentJersey: (designId: string) => void;
+  setSeasonTicketTerms: (discount: number, campaign: keyof typeof ST.ST_CAMPAIGN) => void;
+  sellSeasonTickets: () => void;
+  bookCamp: (id: string, weeks: number) => void;
+  answerCampEvent: (id: string, answerId: string) => void;
+  /** nach der Entlassung weiterspielen (letzte Chance) */
+  lastChance: () => void;
+  /** Sommer 3: Sommerpläne, Umschulung, Talenteabend */
+  setPlan: (playerId: string, planId: string) => void;
+  setGroupPlan: (group: PlanGroup, planId: string) => void;
+  coachPlans: () => void;
+  startRetrain: (playerId: string, to: Position) => void;
+  cancelRetrain: (playerId: string) => void;
+  coachYouth: () => void;
+}
+
+export const summerActions = (act: Act): SummerActions => ({
+  advanceOffseason: () => act((w) => advanceOffseason(w)),
+  releaseYouth: (playerId) => act((w) => releaseYouth(w, playerId)),
+  markTestDaySeen: () => act((w) => (w.offseason?.testDay ? { ...w, offseason: { ...w.offseason, testDay: { ...w.offseason.testDay, seen: true } } } : w)),
+  answerTalk: (playerId, answerId) => act((w) => answerTalk(w, playerId, answerId)),
+  coachTalks: () => act((w) => coachTalks(w)),
+  scheduleTest: (date, opponent, home) => act((w) => scheduleTest(w, date, opponent, home)),
+  removeTest: (id) => act((w) => removeTest(w, id)),
+  coachPlanTests: () => act((w, clubId) => (clubId ? coachPlanTests(w, clubId) : w)),
+  playTest: (id, result) => act((w, clubId) => (clubId ? playTest(w, clubId, id, result) : w)),
+  countFanVote: () => act((w, id) => (id ? countFanVote(w, id) : w)),
+  honorFarewell: (playerId) => act((w, id) => (id ? honorFarewell(w, id, playerId) : w)),
+  runAuction: (ids, purpose) => act((w, id) => (id ? runAuction(w, id, ids, purpose) : w)),
+  choosePackage: (pkg) => act((w, id) => (id ? choosePackage(w, id, pkg) : w)),
+  negotiateBoard: () => act((w, id) => (id ? negotiateBoard(w, id) : w)),
+  setVacation: (v) => act((w) => setVacation(w, v)),
+  answerPress: (q, a) => act((w, id) => (id ? answerPress(w, id, q, a) : w)),
+  presentJersey: (d) => act((w, id) => (id ? presentJersey(w, id, d) : w)),
+  setSeasonTicketTerms: (d, c) => act((w, id) => (id ? setSeasonTicketTerms(w, id, d, c) : w)),
+  sellSeasonTickets: () => act((w, id) => (id ? sellSeasonTickets(w, id) : w)),
+  bookCamp: (c, weeks) => act((w) => bookCamp(w, c, weeks)),
+  answerCampEvent: (e, a) => act((w, id) => (id ? answerCampEvent(w, id, e, a) : w)),
+  lastChance: () => act((w) => lastChance(w)),
+  setPlan: (p, plan) => act((w) => setPlan(w, p, plan)),
+  setGroupPlan: (g, plan) => act((w, id) => (id ? setGroupPlan(w, id, g, plan) : w)),
+  coachPlans: () => act((w, id) => (id ? coachPlans(w, id) : w)),
+  startRetrain: (p, to) => act((w) => startRetrain(w, p, to).world),
+  cancelRetrain: (p) => act((w) => cancelRetrain(w, p)),
+  coachYouth: () => act((w, id) => (id ? coachYouth(w, id) : w)),
+});

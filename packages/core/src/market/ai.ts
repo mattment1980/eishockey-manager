@@ -1,0 +1,173 @@
+/** Markt: Zeitablauf – Entscheidungen, KI-Markt, Versprechen */
+import { addDays, daysBetween, hash01, monthKey } from '../calendar.ts';
+import { isHuman } from '../managers.ts';
+import { ageOn, overall, toDisplay } from '../ratings.ts';
+import { NO_PERKS } from '@ehm/schema';
+import type { Club, News, Offer, Player, Terms, World } from '@ehm/schema';
+import { PROMISE_LABEL, contractCost, group, isImportDE } from './labels.ts';
+import { availability, checkLimits, decisionDateFor, marketPlayers, marketNews, sign, submitOffer, tendency } from './offers.ts';
+import { credibilityOf, expectedRole, expectedSalary, offerUtility, reservation } from './valuation.ts';
+
+/** Spieler mit offenen Angeboten entscheiden sich (bei Frist oder klar bestem Angebot). */
+function decide(world: World): World {
+  let w = world;
+  const byPlayer = new Map<string, Offer[]>();
+  for (const o of w.market.offers) if (o.status === 'open') byPlayer.set(o.playerId, [...(byPlayer.get(o.playerId) ?? []), o]);
+  for (const [pid, offers] of byPlayer) {
+    const p = w.players.find((x) => x.id === pid);
+    if (!p || p.nextContract) continue;
+    const valid = offers.filter((o) => !checkLimits(w, p, o.clubId, o.forSeason) && availability(w, p, o.clubId).ok);
+    if (!valid.length) continue;
+    const scored = valid.map((o) => ({ o, u: offerUtility(w, p, o.clubId, o.terms, o.forSeason) })).sort((a, b) => b.u - a.u);
+    const best = scored[0], second = scored[1]?.u ?? -Infinity;
+    const by = w.market.decideBy[pid] ?? decisionDateFor(w, p);
+    const due = w.date >= by;
+    const clear = best.u >= 0.2 && best.u >= second + 0.3;
+    if (!(due || clear)) continue;
+    if (best.u >= reservation(w, p)) {
+      w = sign(w, best.o);
+    } else if (due) {
+      w = { ...w, market: { ...w.market, decideBy: { ...w.market.decideBy, [pid]: addDays(w.date, 21) } } };
+    }
+  }
+  return w;
+}
+
+export const TARGET = { F: 13, D: 8, G: 2 } as const;
+const PROFILE_FACTOR = { corporate: 1.1, patron: 1.05, tradition: 1.0, development: 0.95, promoted: 0.9 } as const;
+
+export function standardTerms(world: World, p: Player, club: Club, factor: number): Terms {
+  const age = ageOn(p.birthDate, world.date);
+  const imp = isImportDE(p);
+  return {
+    salary: Math.round((expectedSalary(world, p) * factor) / 500) * 500,
+    years: age >= 31 ? 1 : age <= 23 ? 2 : hash01(`jahre:${p.id}:${club.id}`) < 0.5 ? 1 : 2,
+    role: expectedRole(world, p),
+    perks: imp ? { housing: 1, car: 1, flights: 1, family: 0, extras: 0 } : { ...NO_PERKS, car: hash01(`auto:${p.id}`) < 0.4 ? 1 : 0 },
+    bonus: { perPoint: 0, playoffs: 0 },
+    clauses: { exit: imp && toDisplay(overall(p)) >= 13, relegation: club.profile === 'promoted' },
+    promises: [],
+  };
+}
+
+/** Wöchentliche KI-Marktrunde: eigene Spieler verlängern, Lücken für die nächste Saison füllen, nachbessern. */
+function aiRound(world: World): World {
+  let w = world;
+  const season = w.season;
+  const nextSeasonPhase = w.date >= `${season}-11-01`;
+  const rules = w.countries[0].rules;
+  for (const club of w.clubs.filter((c) => c.controller.type === 'ai')) {
+    const forSeason = nextSeasonPhase ? season + 1 : season;
+    const roster = w.players.filter((p) =>
+      forSeason === season ? p.contract?.clubId === club.id : (p.contract?.clubId === club.id && p.contract.untilSeason >= forSeason) || p.nextContract?.clubId === club.id);
+    const myOpen = w.market.offers.filter((o) => o.clubId === club.id && o.status === 'open');
+    const count = (g: 'F' | 'D' | 'G') => roster.filter((p) => group(p.position) === g).length + myOpen.filter((o) => group(w.players.find((x) => x.id === o.playerId)!.position) === g).length;
+    const committed = roster.reduce((s, p) => s + contractCost((forSeason === season ? p.contract : p.nextContract?.clubId === club.id ? p.nextContract : p.contract)!), 0)
+      + myOpen.reduce((s, o) => s + contractCost(o.terms), 0);
+    let budget = club.finances.salaryBudget - committed - w.staff.filter((s) => s.contract?.clubId === club.id).reduce((s, x) => s + x.contract!.salary, 0);
+    const factor = PROFILE_FACTOR[club.profile];
+
+    // Nachbessern, wenn ein anderer Verein vorne liegt
+    for (const o of myOpen) {
+      const p = w.players.find((x) => x.id === o.playerId)!;
+      if (o.raises >= 2 || tendency(w, p, club.id).code !== 'behind') continue;
+      const raise = Math.round((o.terms.salary * 0.07) / 500) * 500;
+      if (raise > budget) continue;
+      budget -= raise;
+      const terms = { ...o.terms, salary: o.terms.salary + raise };
+      const market = { ...w.market, offers: w.market.offers.map((x) => (x.id === o.id ? { ...x, terms, raises: x.raises + 1, date: w.date } : x)) };
+      w = { ...w, market };
+      const humanInvolved = w.market.offers.some((x) => x.playerId === p.id && x.status === 'open' && isHuman(w.clubs.find((c) => c.id === x.clubId)));
+      if (humanInvolved) w = { ...w, market: marketNews(w.market, { date: w.date, text: `${club.name} bessert das Angebot für ${p.firstName} ${p.lastName} nach.`, kind: 'offer', mine: true }) };
+    }
+
+    // Lücken füllen
+    for (const g of ['G', 'D', 'F'] as const) {
+      let missing = TARGET[g] - count(g);
+      if (missing <= 0) continue;
+      const imports = roster.filter(isImportDE).length + myOpen.filter((o) => isImportDE(w.players.find((x) => x.id === o.playerId)!)).length;
+      const candidates = marketPlayers(w, club.id)
+        .filter((p) => group(p.position) === g && !w.market.offers.some((o) => o.playerId === p.id && o.clubId === club.id && o.status === 'open'))
+        .filter((p) => (forSeason === season ? !p.contract : true))
+        .filter((p) => !isImportDE(p) || imports < rules.importSlotsRoster)
+        .map((p) => ({ p, own: p.contract?.clubId === club.id, value: overall(p) - expectedSalary(w, p) / 4000 + (p.contract?.clubId === club.id ? 6 : 0) + (hash01(`ki:${club.id}:${p.id}`) - 0.5) * 6 }))
+        .sort((a, b) => b.value - a.value);
+      for (const { p } of candidates) {
+        if (missing <= 0) break;
+        const terms = standardTerms(w, p, club, factor * (0.95 + hash01(`bieten:${club.id}:${p.id}`) * 0.12));
+        const cost = contractCost(terms);
+        if (cost > budget && budget < 40_000) continue;
+        if (cost > budget * 1.1) continue;
+        const res = submitOffer(w, p.id, club.id, terms);
+        if (res.response.kind === 'interested' || res.response.kind === 'accepted') {
+          w = res.world;
+          budget -= cost;
+          missing--;
+          const humanOwns = p.contract && isHuman(w.clubs.find((c) => c.id === p.contract!.clubId));
+          if (humanOwns && res.response.kind === 'interested') {
+            w = { ...w, market: marketNews(w.market, { date: w.date, text: `${club.name} bietet für euren Spieler ${p.firstName} ${p.lastName}.`, kind: 'offer', mine: true }) };
+          }
+        } else {
+          w = { ...w, market: res.world.market };
+        }
+      }
+    }
+  }
+  return { ...w, market: { ...w.market, lastAiRun: w.date } };
+}
+
+/** Versprechen des menschlichen Vereins monatlich prüfen. */
+function checkPromises(world: World): World {
+  let w = world;
+  for (const club of w.clubs.filter(isHuman)) {
+    const plan = club.matchplan;
+    if (!plan) continue;
+    const top6 = new Set(plan.forwardLines.slice(0, 2).flat());
+    const top4 = new Set(plan.defensePairs.slice(0, 2).flat());
+    const pp1 = new Set([...plan.powerPlay[0].forwards, ...plan.powerPlay[0].defense]);
+    let cred = credibilityOf(w, club.id);
+    const newsItems: News[] = [];
+    const players = w.players.map((p) => {
+      if (p.contract?.clubId !== club.id || !p.contract.promises.length) return p;
+      const promises = p.contract.promises.map((pr) => {
+        if (pr.type === 'playoffs' || pr.status === 'broken') return pr;
+        const kept = pr.type === 'top6F' ? top6.has(p.id) : pr.type === 'top4D' ? top4.has(p.id) : pr.type === 'pp1' ? pp1.has(p.id) : plan.goalies[0] === p.id;
+        const strikes = kept ? 0 : pr.strikes + 1;
+        const status = strikes === 0 ? 'ok' : strikes === 1 ? 'risk' : 'broken';
+        if (status === 'risk' && pr.status === 'ok') newsItems.push({ date: w.date, text: `${p.firstName} ${p.lastName} ist unzufrieden: Versprechen „${PROMISE_LABEL[pr.type]}“ wird nicht eingehalten.`, kind: 'promise', mine: true });
+        if (status === 'broken') {
+          cred = Math.max(0.3, cred - 0.06);
+          newsItems.push({ date: w.date, text: `Versprechen gebrochen: ${p.firstName} ${p.lastName} („${PROMISE_LABEL[pr.type]}“). Seine Moral sinkt, eure Glaubwürdigkeit leidet.`, kind: 'promise', mine: true });
+        }
+        return { ...pr, strikes, status: status as 'ok' | 'risk' | 'broken' };
+      });
+      const brokenNow = promises.filter((x) => x.status === 'broken').length - p.contract.promises.filter((x) => x.status === 'broken').length;
+      const morale = Math.max(5, p.condition.morale - brokenNow * 15 - promises.filter((x) => x.status === 'risk').length * 2);
+      return { ...p, condition: { ...p.condition, morale }, contract: { ...p.contract, promises } };
+    });
+    let market = { ...w.market, credibility: { ...w.market.credibility, [club.id]: cred } };
+    for (const n of newsItems) market = marketNews(market, n);
+    w = { ...w, players, market };
+  }
+  return w;
+}
+
+/** Markt-Fortschritt bis zum neuen Datum (aufgerufen nach jedem Spieltag). */
+export function marketTick(world: World, prevDate: string): World {
+  let w = world;
+  if (monthKey(prevDate) !== monthKey(w.date)) w = checkPromises(w);
+  if (daysBetween(w.market.lastAiRun, w.date) >= 7) w = aiRound(w);
+  w = decide(w);
+  return w;
+}
+
+/** Vereinslose mit offenem Angebot: sofort entscheiden lassen (z. B. im Sommer ohne Spieltage). */
+export function marketAdvance(world: World, days: number): World {
+  let w = world;
+  for (let i = 0; i < days; i += 7) {
+    const prev = w.date;
+    w = { ...w, date: addDays(w.date, Math.min(7, days - i)) };
+    w = marketTick(w, prev);
+  }
+  return w;
+}

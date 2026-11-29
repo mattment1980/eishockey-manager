@@ -1,9 +1,9 @@
 import type { World, Club, Fixture } from '@ehm/schema';
 import { monthKey, monthsBetween, nextMonth } from './calendar.ts';
 import { teamStrength } from './lineup.ts';
-import { perkCost } from './market.ts';
-import { sponsorAnnual, sponsorMonth, sponsorSeasonEnd } from './sponsors.ts';
-import { beginSeasonStadium, expectedHomeGame, expectedShopSeason, settleHomeGame, shopMonth, stadiumMonth, type GameForecast } from './stadium.ts';
+import { perkCost } from './market/index.ts';
+import { sponsorAnnual, sponsorMonth, sponsorSeasonEnd } from './sponsors/index.ts';
+import { beginSeasonStadium, expectedHomeGame, expectedShopSeason, settleHomeGame, shopMonth, stadiumMonth, type GameForecast } from './stadium/index.ts';
 
 /**
  * Wirtschaft (Basis): Ticketing, Catering, Fanshop, Sponsoren, Medien, Gehälter, Halle, Reisen, Verwaltung.

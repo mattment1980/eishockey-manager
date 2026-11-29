@@ -1,6 +1,6 @@
 import type { World, Player, News } from '@ehm/schema';
 import { makeContract } from '@ehm/schema';
-import { rosterCount } from './market.ts';
+import { rosterCount } from './market/index.ts';
 import { toDisplay } from './ratings.ts';
 import { addNews } from './news.ts';
 import { humanClubIds } from './managers.ts';
