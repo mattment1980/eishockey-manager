@@ -4,6 +4,7 @@ import { WorldSchema } from '@ehm/schema';
 import { playDays } from '@ehm/core';
 import { generateWorld } from '@ehm/data';
 import { input, comp } from './helpers.ts';
+import { human60 } from './fixtures.ts';
 
 describe('Events', () => {
   it('Katalog: eindeutige IDs, jede Standardantwort existiert', async () => {
@@ -38,10 +39,8 @@ describe('Events', () => {
 
   it('Saison: Zufallsereignisse etwa alle 2–3 Wochen, Stimmungswerte bleiben im Rahmen', async () => {
     const core = await import('@ehm/core');
-    let w = generateWorld(92, { singleLeague: true });
-    const me = w.clubs[3].id;
-    w = { ...w, clubs: w.clubs.map((c) => (c.id === me ? { ...c, controller: { type: 'human' as const } } : c)) };
-    w = core.playDays(w, 60);
+    const w = human60();
+    const me = w.clubs[0].id;
     const club = w.clubs.find((c) => c.id === me)!;
     const randoms = club.events.log.filter((l) => core.RANDOM_EVENTS.some((r) => r.id === l.defId));
     expect(randoms.length).toBeGreaterThanOrEqual(4);
@@ -83,10 +82,8 @@ describe('Events: Sperre, Eiszeit-Versprechen, KI-Vereine (Lücken 29.11.2026)',
 
   it('KI-Vereine erleben Termine, Zufallsereignisse und Spieltagsaktionen – ohne Nachrichten für den Manager', async () => {
     const core = await import('@ehm/core');
-    let w = generateWorld(95, { singleLeague: true });
+    const w = human60();
     const me = w.clubs[0].id;
-    w = { ...w, clubs: w.clubs.map((c) => (c.id === me ? { ...c, controller: { type: 'human' as const } } : c)) };
-    w = core.playDays(w, 60);
     const ai = w.clubs.filter((c) => c.id !== me);
     const termine = ai.flatMap((c) => c.events.log.filter((l) => core.TERMINE.some((t) => t.id === l.defId)));
     const randoms = ai.flatMap((c) => c.events.log.filter((l) => core.RANDOM_EVENTS.some((r) => r.id === l.defId)));

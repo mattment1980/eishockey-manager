@@ -5,11 +5,11 @@ Zweck: Bei „Wert X ändern“ direkt die richtige Datei öffnen, ohne zu suche
 ## Ablauf bei einer reinen Parameteränderung
 
 1. Wert in `config/<bereich>.ts` ändern (Kommentar anpassen, falls sich die Begründung ändert).
-2. `pnpm check:params <bereich>` – Typecheck, Tests des Bereichs, Kennzahlen vorher/nachher mit Zielbereichen (≈ 1–3 Min.). Steht am Ende ein „Hinweis“, die genannte Zusatzprüfung lesen.
+2. `pnpm check:params <bereich>` – Typecheck, dann Tests des Bereichs und Kennzahlen vorher/nachher parallel (≈ 1 Min.). Steht am Ende ein „Hinweis“, die genannte Zusatzprüfung lesen.
 3. Ist die Wirkung gewollt: `pnpm check:params <bereich> --save` speichert die neuen Kennzahlen als Basis; `pnpm check:full --save` erneuert vor dem Merge auch den Fingerabdruck.
 4. Eine Zeile im `CHANGELOG.md`: alter → neuer Wert, Anlass, wichtigste Kennzahl. Sonst keine Doku.
 
-Volle Prüfung für Funktionen und Umbauten: `pnpm check:full` (≈ 5 Min.); bei reinen Umbauten `pnpm check:full --umbau` (bricht ab, wenn sich der Fingerabdruck ändert).
+Volle Prüfung für Funktionen und Umbauten: `pnpm check:full` (≈ 2 Min. auf 2 Kernen); bei reinen Umbauten `pnpm check:full --umbau` (bricht ab, wenn sich der Fingerabdruck ändert).
 
 ## Bereiche in `config/`
 

@@ -7,14 +7,14 @@ import {
   coachPlanTests, scheduleTest, testSlots, testBlocked, playTest, TEST,
 } from '@ehm/core';
 import { generateWorld, advanceOffseason, offseasonPhase, exportWorldJson, importWorldJson } from '@ehm/data';
+import { humanSeason } from './fixtures.ts';
 
 const human = (w: World, id: string): World => ({ ...w, clubs: w.clubs.map((c) => (c.id === id ? { ...c, controller: { type: 'human' as const } } : c)) });
 const toPhase = (w: World, id: string) => { while (offseasonPhase(w) !== null && OFFSEASON_PHASES[offseasonPhase(w)!].id !== id) w = advanceOffseason(w); return w; };
 
 // eine gespielte Saison, gemeinsam genutzt
-let base = generateWorld(2031, { singleLeague: true });
+let base = humanSeason();
 const me = base.clubs[0].id;
-base = playDays(human(base, me), 1000);
 
 describe('Sommerpause: Exit-Gespräche', () => {
   it('Phasen ohne Transfermarkt; in der Kaderplanung hat jeder bleibende Spieler ein Gespräch', () => {

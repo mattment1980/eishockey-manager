@@ -1,17 +1,17 @@
 /**
  * Prüfroutinen (Entscheidung Matthias 29.11.2026: eine volle, eine für Parameter).
  *
- *   pnpm check:params [bereich …]   reine Parameteränderung (≈ 1–3 Min.)
- *       Typecheck → Tests des Bereichs → Kennzahlen vorher/nachher (scripts/kennzahlen.ts).
+ *   pnpm check:params [bereich …]   reine Parameteränderung (≈ 1 Min.)
+ *       Typecheck → Tests des Bereichs ‖ Kennzahlen vorher/nachher (scripts/kennzahlen.ts), parallel.
  *       Kein Fingerabdruck (eine gewollte Änderung verändert ihn ohnehin).
- *   pnpm check:full [--umbau]        Funktionen und Umbauten (≈ 6–8 Min.)
- *       Typecheck → alle Tests → Fingerabdruck → Kennzahlen.
+ *   pnpm check:full [--umbau]        Funktionen und Umbauten (≈ 2–2,5 Min. auf 2 Kernen)
+ *       Typecheck → alle Tests → Fingerabdruck (2 Läufe) ‖ Kennzahlen, parallel.
  *       --umbau: Fingerabdruck muss gleich der gespeicherten Basis sein (reiner Umbau), sonst Fehler.
  *
  * Zusätze: --save speichert Kennzahlen (und bei full den Fingerabdruck) als neue Basis – nach einer gewollten Änderung.
  * Bereiche: siehe AREAS unten (z. B. engine, market, stadium …); ohne Bereich nur Typecheck + Kennzahlen.
  */
-import { execSync } from 'node:child_process';
+import { execSync, spawn } from 'node:child_process';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 
 /** Bereich (= Datei in packages/core/src/config/) → zugehörige Testdateien; extra = zusätzliche Prüfung */
@@ -51,14 +51,33 @@ const run = (label: string, cmd: string, capture = false): string => {
   }
 };
 
+/** Mehrere Befehle gleichzeitig; Ausgabe gesammelt und je Befehl am Stück gezeigt. Bricht ab, wenn einer scheitert. */
+async function parallel(jobs: { label: string; cmd: string }[]): Promise<string[]> {
+  console.log(`\n▶ parallel: ${jobs.map((j) => j.label).join(' ‖ ')}`);
+  const t = Date.now();
+  const outs = await Promise.all(jobs.map((j) => new Promise<{ ok: boolean; out: string }>((resolve) => {
+    let out = '';
+    const p = spawn(j.cmd, { shell: true });
+    p.stdout.on('data', (d) => (out += d));
+    p.stderr.on('data', (d) => (out += d));
+    p.on('exit', (code) => resolve({ ok: code === 0, out }));
+  })));
+  outs.forEach((o, i) => { if (jobs[i].label !== 'Fingerabdruck ki' && jobs[i].label !== 'Fingerabdruck manager') console.log(`\n— ${jobs[i].label} —\n` + o.out.split('\n').filter((l) => !l.startsWith('npm notice')).join('\n')); });
+  const bad = outs.findIndex((o) => !o.ok);
+  if (bad >= 0) { console.log(`\n✗ ${jobs[bad].label} fehlgeschlagen – Prüfung abgebrochen.\n${outs[bad].out}`); process.exit(1); }
+  console.log(`  ✓ parallel fertig (${((Date.now() - t) / 1000).toFixed(0)} s)`);
+  return outs.map((o) => o.out);
+}
+
 if (mode === 'params') {
   const areas = args.slice(1).filter((a) => !a.startsWith('--'));
   const unknown = areas.filter((a) => !AREAS[a]);
   if (unknown.length) { console.log(`Unbekannter Bereich: ${unknown.join(', ')}. Bekannt: ${Object.keys(AREAS).join(', ')}`); process.exit(1); }
   run('Typecheck', 'pnpm -s typecheck');
   const tests = [...new Set(areas.flatMap((a) => AREAS[a].tests))];
-  if (tests.length) run(`Tests: ${tests.join(', ')}`, `pnpm -s vitest run ${tests.map((t) => `tests/${t}.test.ts`).join(' ')}`);
-  run('Kennzahlen', `npx tsx scripts/kennzahlen.ts${save ? ' --save' : ''}`);
+  const jobs = [{ label: 'Kennzahlen', cmd: `npx tsx scripts/kennzahlen.ts${save ? ' --save' : ''}` }];
+  if (tests.length) jobs.unshift({ label: `Tests: ${tests.join(', ')}`, cmd: `pnpm -s vitest run ${tests.map((t) => `tests/${t}.test.ts`).join(' ')}` });
+  await parallel(jobs);
   const extras = areas.map((a) => AREAS[a].extra).filter(Boolean);
   if (extras.length) console.log(`\nHinweis: für diesen Bereich zusätzlich lesen/prüfen: ${[...new Set(extras)].join(' · ')}`);
   console.log('\nDoku: eine Zeile im CHANGELOG.md (alter → neuer Wert, Anlass, wichtigste Kennzahl).');
@@ -66,7 +85,13 @@ if (mode === 'params') {
   const umbau = args.includes('--umbau');
   run('Typecheck', 'pnpm -s typecheck');
   run('Alle Tests', 'pnpm -s test');
-  const fp = run('Fingerabdruck', 'npx tsx scripts/fingerprint.ts', true).split('\n').filter((l) => l.trim()).join('\n');
+  const [fpKi, fpMan] = await parallel([
+    { label: 'Fingerabdruck ki', cmd: 'npx tsx scripts/fingerprint.ts ki' },
+    { label: 'Fingerabdruck manager', cmd: 'npx tsx scripts/fingerprint.ts manager' },
+    { label: 'Kennzahlen', cmd: `npx tsx scripts/kennzahlen.ts${save ? ' --save' : ''}` },
+  ]);
+  const fp = (fpKi + fpMan).split('\n').filter((l) => l.trim() && !l.startsWith('npm notice')).join('\n');
+  console.log('\n— Fingerabdruck —');
   console.log(fp.split('\n').map((l) => '  ' + l).join('\n'));
   const base = existsSync(FP_BASE) ? readFileSync(FP_BASE, 'utf8').trim() : null;
   if (base === null) console.log('  (noch keine Fingerabdruck-Basis gespeichert – mit --save anlegen)');
@@ -76,7 +101,6 @@ if (mode === 'params') {
     if (umbau) { console.log('\n✗ Reiner Umbau, aber das Spielverhalten hat sich geändert – Prüfung fehlgeschlagen.'); process.exit(1); }
   }
   if (save) { writeFileSync(FP_BASE, fp + '\n'); console.log('  Neue Fingerabdruck-Basis gespeichert (scripts/fingerprint-basis.txt).'); }
-  run('Kennzahlen', `npx tsx scripts/kennzahlen.ts${save ? ' --save' : ''}`);
   console.log('\nBei Engine-Änderungen zusätzlich: pnpm sim calibrate 10 (Ergebnis in docs/kalibrierung.md).');
 } else {
   console.log('Aufruf: pnpm check:params [bereich …] [--save]  |  pnpm check:full [--umbau] [--save]');

@@ -6,6 +6,7 @@ import {
   devCapOfClub, aboveLeagueCap, offerUtility, standardTerms, DEV,
 } from '@ehm/core';
 import { generateWorld, advanceOffseason, offseasonPhase, youthIntake, exportWorldJson, importWorldJson } from '@ehm/data';
+import { humanSeason } from './fixtures.ts';
 
 describe('Spielerentwicklung', () => {
   it('Junge mit Lücke zum Potenzial wachsen im Sommer, Ältere bauen ab', () => {
@@ -99,10 +100,8 @@ describe('Nachwuchsjahrgang', () => {
   });
 
   it('Sommerpause: Jahrgang im Sommertraining, offene Talente werden beim Saisonwechsel frei', () => {
-    let w = generateWorld(95, { singleLeague: true });
+    let w = humanSeason();
     const me = w.clubs[0].id;
-    w = { ...w, clubs: w.clubs.map((c) => (c.id === me ? { ...c, controller: { type: 'human' as const } } : c)) };
-    w = playDays(w, 400);
     while (offseasonPhase(w) !== null && w.offseason?.phase !== 3) w = advanceOffseason(w);
     expect(youthOf(w, me).length).toBeGreaterThan(0);
     // Tag der Leistungstests: Ergebnisse für den eigenen Kader, ohne Einzelmeldungen vorab

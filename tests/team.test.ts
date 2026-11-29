@@ -4,6 +4,7 @@ import { WorldSchema } from '@ehm/schema';
 import { simulateMatch, type TeamInput, playDays, playDay, initScouting, playerView } from '@ehm/core';
 import { generateWorld, importWorldJson, exportWorldJson } from '@ehm/data';
 import { world, input, comp } from './helpers.ts';
+import { aiSeason, humanSeason } from './fixtures.ts';
 
 describe('Chemie & Moral', () => {
   it('Reihenchemie wächst, Moral reagiert auf Ergebnisse und Tribüne', async () => {
@@ -88,8 +89,7 @@ describe('Zustand, Eingespieltheit, Sommerpause (vor M7)', async () => {
   });
 
   it('Sommerpause läuft in Phasen bis zum Saisonstart', () => {
-    let w = data.generateWorld(80, { singleLeague: true });
-    w = core.playDays(w, 400);
+    let w = aiSeason();
     expect(comp(w)!.finished).toBe(true);
     expect(data.offseasonPhase(w)).toBe(0);
     const year = w.season;
@@ -105,10 +105,8 @@ describe('Zustand, Eingespieltheit, Sommerpause (vor M7)', async () => {
   });
 
   it('Sommerpause: Vorstand bewertet die Saison, jede Phase hat einen Bericht', () => {
-    let w = data.generateWorld(82, { singleLeague: true });
+    let w = humanSeason();
     const me = w.clubs[0].id;
-    w = { ...w, clubs: w.clubs.map((c) => (c.id === me ? { ...c, controller: { type: 'human' as const } } : c)) };
-    w = core.playDays(w, 400);
     const before = w.clubs.find((c) => c.id === me)!.boardConfidence;
     w = data.advanceOffseason(w);
     const review = w.offseason!.reports.review!;

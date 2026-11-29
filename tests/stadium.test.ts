@@ -6,6 +6,7 @@ import {
 } from '@ehm/core';
 import { generateWorld, importWorldJson, exportWorldJson } from '@ehm/data';
 import { world, comp } from './helpers.ts';
+import { human60, humanStart } from './fixtures.ts';
 
 const human = (w: World, id: string): World => ({ ...w, clubs: w.clubs.map((c) => (c.id === id ? { ...c, controller: { type: 'human' as const } } : c)) });
 const firstHome = (w: World, clubId: string) => comp(w)!.fixtures.find((f) => f.home === clubId && !f.result)!;
@@ -64,13 +65,12 @@ describe('Stadion & Zuschauer', () => {
   });
 
   it('Saison: Berichte je Heimspiel, Heimvorteil im Rahmen, Aktionen und Pflichttermine', () => {
-    let w = human(generateWorld(2027, { singleLeague: true }), generateWorld(2027, { singleLeague: true }).clubs[0].id);
-    const me = w.clubs[0].id;
-    // Geschäftsführer plant Aktionen; erstes Heimspiel bewusst als Business-Spieltag
-    const f = firstHome(w, me);
-    const before = openSponsorTermine(w.clubs[0], w.season);
-    w = { ...w, clubs: w.clubs.map((c) => (c.id === me ? { ...c, stadium: { ...c.stadium, actions: { [f.id]: 'sponsorenabend' } } } : c)) };
-    w = playDays(w, 60);
+    // gemeinsame Manager-Welt nach 60 Spieltagen; erstes Heimspiel war als Business-Spieltag geplant (tests/fixtures.ts)
+    const start = humanStart();
+    const me = start.clubs[0].id;
+    const f = firstHome(human(start, me), me);
+    const before = openSponsorTermine(start.clubs[0], start.season);
+    let w = human60();
     const club = w.clubs.find((c) => c.id === me)!;
     const homes = comp(w)!.fixtures.filter((x) => x.home === me && x.result);
     expect(club.stadium.games.length).toBe(homes.length);

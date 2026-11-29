@@ -7,7 +7,8 @@ Reihenfolge der V1.1 wird vor dem Start mit Matthias festgelegt. Erledigtes wand
 - ~~A – Doku verschlanken~~ erledigt 29.11.2026
 - ~~B – Stellschrauben an einen Ort~~ erledigt 29.11.2026 (`config/`, `check:params`, `check:full`)
 - B-Rest (bei Bedarf): Taktik-Feinheiten der Engine (`engine/shots.ts`, `phases.ts`, `modifiers.ts`) und Weltgenerator (`data/generator.ts`) haben noch Zahlen direkt im Code – herauslösen, wenn dort gedreht werden soll
-- **C – Inhalte als Daten:** Events zuerst deklarativ (Bedingung, Chance, Effekte; Sonderfälle mit Code), danach Spieltagsaktionen, Exit-Gespräche, Camp-Ereignisse; UI-Texte zentral; gemeinsames Verzeichnis für Bilder/Sounds/Porträts.
+- ~~Tests beschleunigen~~ erledigt 29.11.2026 (Testwelten, alle Kerne, parallele Prüfschritte)
+- **C – Inhalte als Daten** (Format: TypeScript, Entscheidung Matthias): Events zuerst deklarativ (Bedingung, Chance, Effekte; Sonderfälle mit Code), danach Spieltagsaktionen, Exit-Gespräche, Camp-Ereignisse; UI-Texte zentral; gemeinsames Verzeichnis für Bilder/Sounds/Porträts.
 - Details: Claude-Projekt `architektur-review.md`
 
 ## V1.1 – Arbeitspakete
@@ -63,6 +64,7 @@ Reihenfolge der V1.1 wird vor dem Start mit Matthias festgelegt. Erledigtes wand
 
 **Später**
 - Spielen ohne Browser (ganz am Ende): erst PWA, dann Desktop-App mit Tauri; bis dahin Leitplanken in `CLAUDE.md`
+- V2: Entwickler-Editor für Parameter und Inhalte – eigenes Werkzeug außerhalb des Spiels, nur für Entwickler
 - mehrere Spielstände
 - Manager-Karriere mit Vereinswechsel (auch nach Entlassung)
 - Entwicklung der Charakterzüge über die Karriere

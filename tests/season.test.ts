@@ -3,6 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { Rng, roundRobinSchedule, standings, playDays, regularTable, nextFixtureOf, playDay, initScouting, playerView, levelOf, liquidityForecast, payrollOf } from '@ehm/core';
 import { generateWorld } from '@ehm/data';
 import { world, comp } from './helpers.ts';
+import { aiSeason } from './fixtures.ts';
 
 describe('Saison', () => {
   it('Spielplan: 52 Spiele je Verein, 26 daheim', () => {
@@ -31,7 +32,7 @@ function fmt0() {
 
 describe('Wettbewerb', () => {
   it('spielt eine komplette Saison mit Playoffs und Playdowns', () => {
-    const w = playDays(generateWorld(11, { singleLeague: true }), 1000);
+    const w = aiSeason();
     const c = comp(w)!;
     expect(c.finished).toBe(true);
     expect(c.champion).toBeTruthy();
@@ -66,7 +67,7 @@ describe('Kalender, Wirtschaft, Scouting', () => {
     expect(c.transferDeadline < lastRegular).toBe(true);
   });
   it('bucht Einnahmen und Ausgaben über die Saison', () => {
-    const w = playDays(generateWorld(22, { singleLeague: true }), 1000);
+    const w = aiSeason();
     for (const club of w.clubs) {
       const months = club.finances.ledger.map((m) => m.month);
       expect(months[0]).toBe('2026-08');
@@ -104,8 +105,7 @@ describe('Saisonarchiv', () => {
   it('Saisonwechsel archiviert Tabelle, Teamstatistik und Spielerkarrieren', async () => {
     const core = await import('@ehm/core');
     const data = await import('@ehm/data');
-    let w = data.generateWorld(86, { singleLeague: true });
-    w = core.playDays(w, 400);
+    let w = aiSeason();
     const year = comp(w)!.year;
     const top = Object.entries(comp(w)!.stats.regular).sort((a, b) => b[1].g + b[1].a - a[1].g - a[1].a)[0];
     while (data.offseasonPhase(w) !== null) w = data.advanceOffseason(w);

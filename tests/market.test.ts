@@ -4,6 +4,7 @@ import { describe, it, expect } from 'vitest';
 import { generateWorld, seasonTransition } from '@ehm/data';
 import { playDays, submitOffer, expectedSalary, expectedRole, availability, playDay as playOne } from '@ehm/core';
 import { NO_PERKS } from '@ehm/schema';
+import { aiSeason, humanSeason } from './fixtures.ts';
 
 describe('Markt und Verträge', () => {
   const base = () => {
@@ -44,7 +45,7 @@ describe('Markt und Verträge', () => {
     expect(availability(w, other, me).ok).toBe(false);
   });
   it('Saisonwechsel: Vorverträge greifen, Kader bleiben spielfähig', () => {
-    let w = playDays(generateWorld(32, { singleLeague: true }), 1000);
+    let w = aiSeason();
     const moving = w.players.filter((p) => p.nextContract && p.contract && p.nextContract.clubId !== p.contract.clubId);
     w = seasonTransition(w);
     expect(w.season).toBe(2027);
@@ -96,7 +97,7 @@ describe('Sponsoring', () => {
     const before = core.openSponsorTermine(w.clubs[0], w.season);
     w = core.creditSponsorTermin(w, me);
     expect(core.openSponsorTermine(w.clubs[0], w.season)).toBe(Math.max(0, before - 1));
-    w = core.playDays(w, 400);
+    w = humanSeason(); // gemeinsame Manager-Saison (Gutschrift oben nur auf der Ausgangswelt geprüft)
     expect(w.clubs.some((c) => c.sponsors.paidBonus > 0)).toBe(true);
     while (data.offseasonPhase(w) !== null) w = data.advanceOffseason(w);
     for (const c of w.clubs) expect(core.activeDeals(c, w.season).length).toBe(9);
