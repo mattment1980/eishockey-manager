@@ -2,14 +2,14 @@
 /* Spielerblatt */
 .sheet-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); z-index: 20; display: flex; align-items: flex-end; justify-content: center; }
 .sheet {
-  background: var(--panel); width: 100%; max-width: 620px; max-height: 88vh; overflow: auto; border-radius: 18px 18px 0 0;
+  background: var(--panel); width: 100%; max-width: 620px; max-height: 88vh; overflow: auto; border-radius: var(--radius) var(--radius) 0 0;
   padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); border: 1px solid var(--line); position: relative;
 }
-@media (min-width: 700px) { .sheet-backdrop { align-items: center; } .sheet { border-radius: 18px; } }
+@media (min-width: 700px) { .sheet-backdrop { align-items: center; } .sheet { border-radius: var(--radius); } }
 /* Spielerprofil: Kopf wie eine Spielervorstellung im TV (Porträt auf Kurvenbild in Vereinsfarbe) */
 .ph-head {
   display: flex; align-items: stretch; gap: 0 14px; margin: -18px -16px 14px; min-height: 210px;
-  background: #0b1324; border-bottom: 3px solid var(--club); border-radius: 18px 18px 0 0; overflow: hidden;
+  background: #0b1324; border-bottom: 3px solid var(--club); border-radius: var(--radius) var(--radius) 0 0; overflow: hidden; clip-path: var(--cut-corner);
 }
 .ph-photo { position: relative; width: 200px; flex: none; background-color: var(--club); clip-path: polygon(0 0, 100% 0, calc(100% - 30px) 100%, 0 100%); }
 .ph-photo img { position: absolute; left: 0; bottom: 0; width: 170px; height: 212px; object-fit: cover; object-position: top; display: block; }
@@ -43,7 +43,8 @@
 .attr-group h4 { display: flex; align-items: center; gap: 8px; color: #c6d2e8; }
 .attr-group h4::before { content: ''; width: 10px; height: 0.9em; background: var(--ice); clip-path: polygon(40% 0, 100% 0, 60% 100%, 0 100%); }
 .traits { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 6px; }
-.trait { padding: 3px 9px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
+.trait { padding: 3px 9px; clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%); font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
+.trait.pos { width: auto; padding: 3px 9px; font-family: inherit; font-size: 0.8rem; font-weight: 600; text-align: left; } /* „pos“ = positiver Charakterzug, nicht das Positionsschild (.pos in 02-squad.css) */
 .attr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(70px, 1.1fr) 54px; align-items: center; gap: 8px; padding: 3px 0; font-size: 0.88rem; }
 .attr-bar { height: 9px; background: #1b2740; overflow: hidden; clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%); }
 .attr-bar div { height: 100%; }

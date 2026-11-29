@@ -13,7 +13,7 @@
 .param-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 0.85rem; margin: 6px 0; }
 .param-row .select { padding: 6px 8px; }
 .rule-part { border-top: 1px solid var(--line); padding-top: 6px; margin-top: 6px; }
-.name-input { width: 100%; background: var(--panel-2); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 9px 10px; font: inherit; font-weight: 700; font-size: 1.1rem; margin: 6px 0 4px; }
+.name-input { width: 100%; background: var(--panel-2); border: 1px solid var(--line); color: var(--text); border-radius: var(--radius-sm); padding: 9px 10px; font: inherit; font-weight: 700; font-size: 1.1rem; margin: 6px 0 4px; }
 .matchup .field { margin-top: 8px; }
 .dim-row td { color: var(--muted); }
 table.matrix td, table.matrix th { text-align: center; }
@@ -27,7 +27,7 @@ h3.row-between { display: flex; justify-content: space-between; align-items: cen
 .tr-mode { flex: 0 1 auto; }
 .tr-mode button { flex: 0 1 auto; }
 .tr-units { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 10px 0; }
-.tr-unit { background: var(--panel-2); border: 1px solid var(--line); border-top: 4px solid var(--line); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.tr-unit { background: var(--panel-2); border: 1px solid var(--line); border-top: 4px solid var(--line); border-radius: 0; padding: 10px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .tr-unit.int-hard { border-top-color: var(--goal); }
 .tr-unit.int-medium { border-top-color: var(--warn); }
 .tr-unit.int-light { border-top-color: var(--good); }

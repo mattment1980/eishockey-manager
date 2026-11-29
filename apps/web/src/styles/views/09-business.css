@@ -7,7 +7,7 @@
 .med-summary .kpis { margin-top: 6px; }
 
 /* Events: Termine, Zufallsereignisse, Vereinsleben */
-.week-termine { background: var(--panel-2); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+.week-termine { background: var(--panel-2); border-radius: 0; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
 .termin-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 8px; align-items: center; }
 .termin-picker { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
 .termin-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
@@ -36,7 +36,7 @@
 /* Sponsoren */
 .sp-slot.empty { border-style: dashed; }
 .sp-deal, .sp-offer { display: flex; flex-direction: column; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); }
-.sp-offer { background: var(--panel-2); border-radius: 10px; padding: 10px; border: 1px solid var(--line); margin-top: 8px; }
+.sp-offer { background: var(--panel-2); border-radius: 0; padding: 10px; border: 1px solid var(--line); margin-top: 8px; }
 .sp-deal-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
 .sp-deal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 4px 14px; align-items: center; }
 .sp-sat { display: flex; align-items: center; gap: 6px; }
@@ -64,6 +64,6 @@
 .st-actions select { width: 100%; min-width: 12rem; }
 .st-action-cell { display: flex; align-items: center; gap: 8px; }
 .st-action-cell .thumb.none { visibility: hidden; }
-.st-stand-img { height: 84px; border-radius: 8px; }
+.st-stand-img { height: 84px; border-radius: 0; }
 .st-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin: 6px 0; }
 @media (max-width: 560px) { .st-bar-row { grid-template-columns: 5.5rem minmax(40px, 1fr); } .st-bar-num { grid-column: 1 / -1; } }

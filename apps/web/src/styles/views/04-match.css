@@ -5,13 +5,13 @@
 .slot { display: grid; grid-template-columns: 38px 1fr auto; gap: 8px; align-items: center; padding: 4px 0; }
 .slot-label { font-size: 0.75rem; font-weight: 800; color: var(--muted); }
 .slot-select { width: 100%; padding: 7px 8px; }
-.slot-info { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; font-weight: 800; min-width: 36px; }
+.slot-info { background: var(--panel-2); border: 1px solid var(--line); border-radius: 0; padding: 5px 8px; font-weight: 800; min-width: 36px; }
 
 /* Spiel */
 .versus { display: grid; grid-template-columns: 1fr 1.4fr 1fr; align-items: center; text-align: center; gap: 8px; }
 .vs-team { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .vs-bars { display: grid; grid-template-columns: 24px 1fr 24px; gap: 6px; align-items: center; font-weight: 800; margin: 6px 0; }
-.duo { height: 8px; background: #475569; border-radius: 6px; overflow: hidden; }
+.duo { height: 8px; background: #475569; border-radius: 0; overflow: hidden; }
 .duo div { height: 100%; background: var(--ice); }
 .scoreboard {
   display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: stretch; border-radius: var(--radius); overflow: hidden;
