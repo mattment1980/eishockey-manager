@@ -96,7 +96,7 @@ td.good { color: var(--good); font-weight: 700; } td.bad { color: #fca5a5; font-
 
 /* Eisfläche im Live-Spiel (AP 1) */
 .live-rink { margin: 0; background: var(--panel-2, #0f1a2b); padding: 8px 8px 0; }
-.live-rink .rink { width: 100%; height: auto; max-height: 52vh; display: block; margin: 0 auto; }
+.live-rink .rink { width: 100%; height: auto; max-height: max(220px, min(52vh, calc(100vh - 460px))); display: block; margin: 0 auto; }
 .lr-box { fill: #1e293b; stroke: #64748b; stroke-width: 0.5; }
 .lr-bench { fill: #1e293b; stroke-width: 0.8; }
 .lr-ring { fill: none; stroke: var(--ice, #3ee6f2); stroke-width: 0.9; }
@@ -121,6 +121,23 @@ td.good { color: var(--good); font-weight: 700; } td.bad { color: #fca5a5; font-
 .lr-zone { transition: x 0.6s ease, width 0.6s ease, fill 0.4s; }
 @media (max-width: 560px) { .lr-commentary li { font-size: 0.85rem; } .lr-commentary li.now { font-size: 1rem; } .lr-commentary li.now.goal { font-size: 1.15rem; } }
 /* feste Höhe unter der Eisfläche, damit nichts springt */
-.live-rink .lr-commentary, .live-rink .lr-caption { height: 7.6rem; box-sizing: border-box; overflow: hidden; align-items: flex-start; }
+.live-rink .lr-commentary, .live-rink .lr-caption { height: 9rem; box-sizing: border-box; overflow: hidden; align-items: flex-start; }
 .live-rink .lr-caption { padding-top: 12px; }
-@media (max-width: 560px) { .live-rink .lr-commentary, .live-rink .lr-caption { height: 8.4rem; } }
+@media (max-width: 560px) { .live-rink .lr-commentary, .live-rink .lr-caption { height: 9.6rem; } }
+/* Einheit auf dem Eis neben den Strafbänken */
+.lr-unit { font-family: var(--cond, sans-serif); font-weight: 700; font-size: 4.6px; letter-spacing: 0.05em; text-transform: uppercase; filter: brightness(1.35); }
+/* Tor-Show */
+.lr-gs-flash { opacity: 0; animation: lr-gs-flash 0.42s ease-in-out 5; }
+@keyframes lr-gs-flash { 50% { opacity: 0.38; } }
+.lr-gs-ring { transform-box: fill-box; transform-origin: center; opacity: 0; animation: lr-gs-ring 1s ease-out infinite; }
+@keyframes lr-gs-ring { 0% { transform: scale(0.6); opacity: 0.9; } 100% { transform: scale(7); opacity: 0; } }
+.lr-lamp-bulb { animation: lr-lamp 0.32s steps(2) infinite; }
+.lr-lamp-glow { animation: lr-lamp-glow 0.64s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes lr-lamp { 50% { fill: #7f1d1d; } }
+@keyframes lr-lamp-glow { 0%, 100% { opacity: 1; transform: scale(1.15); } 50% { opacity: 0.25; transform: scale(0.8); } }
+.lr-tor { transform-box: fill-box; transform-origin: center; animation: lr-tor-pop 0.55s cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes lr-tor-pop { 0% { transform: scale(0.2); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.lr-tor-big { font-family: var(--cond, sans-serif); font-weight: 900; font-size: 27px; letter-spacing: 0.04em; paint-order: stroke; stroke: #fff; stroke-width: 1.6px; animation: lr-tor-blink 0.5s steps(2) 1s 4; }
+@keyframes lr-tor-blink { 50% { stroke: #0b1220; } }
+.lr-tor-sub text { font-family: var(--cond, sans-serif); font-weight: 800; font-size: 6.2px; letter-spacing: 0.06em; }
+.lr-tor-sub { animation: lr-in 0.3s ease-out 0.35s both; }

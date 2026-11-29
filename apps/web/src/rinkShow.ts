@@ -353,3 +353,28 @@ export function bigChances(tl: Timeline): Chance[] {
   }
   return out;
 }
+
+/** Welche Einheit gerade auf dem Eis steht, je Team (für die Anzeige neben den Strafbänken) */
+export function unitsAt(tl: Timeline, now: number): [string, string] {
+  const ev = lastAt(tl.events, now);
+  const ice = lastAt(tl.ice, now) ?? tl.ice[0];
+  if (!ev || !ice) return ['', ''];
+  const n: [number, number] = [ice.skaters[0].length, ice.skaters[1].length];
+  const label = (s: Side): string => {
+    const o = (1 - s) as Side;
+    if (!ice.goalies[s]) return '6 Feldspieler';
+    if (n[s] > n[o]) return 'Überzahl';
+    if (n[s] < n[o]) return 'Unterzahl';
+    if (n[s] === 3) return '3 gegen 3';
+    // letzte Meldung mit Reihen-Angabe (nur bei 5-gegen-5)
+    for (let i = cutIndex(tl.events, now) - 1; i >= 0 && i > cutIndex(tl.events, now) - 40; i--) {
+      const e = tl.events[i];
+      if (e.line == null) continue;
+      const [l, p] = e.team === s ? [e.line, e.pair] : [e.oppLine, e.oppPair];
+      if (l == null) continue;
+      return `Reihe ${l + 1} · Verteidigung ${(p ?? 0) + 1}`;
+    }
+    return '';
+  };
+  return [label(0), label(1)];
+}

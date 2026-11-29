@@ -30,10 +30,12 @@ export interface Scene {
   title: string;
   actors: SceneActor[];
   beats: Beat[];
+  /** bei Toren: Torschütze (Nachname) und Spielstand danach */
+  goal?: { scorer: string; score: string };
 }
 
 /** Takt-Längen in Millisekunden bei Tempo Normal */
-const MS = { intro: 1900, pass: 1900, shot: 1500, result: 2600, foul: 2000, whistle: 2200, box: 1600 };
+const MS = { intro: 1900, pass: 1900, shot: 1500, result: 2600, goal: 3800, foul: 2000, whistle: 2200, box: 1600 };
 
 type Name = (id: string) => string;
 
@@ -163,11 +165,12 @@ function shotScene(tl: Timeline, e: MatchEvent, byId: Map<string, Player>, sides
     for (const m of mates) t4.set(m, toward(t3.get(m)!, spot, 0.7));
   } else if (e.result === 'saved') result = pick(TXT.saved, seed + 3);
   else result = pick(TXT.missed, seed + 3);
-  beats.push({ text: fill(result, v), ms: MS.result, targets: t4, puck: [end, end], carrier: null, flash: e.type === 'goal' ? 'goal' : undefined });
+  beats.push({ text: fill(result, v), ms: e.type === 'goal' ? MS.goal : MS.result, targets: t4, puck: [end, end], carrier: null, flash: e.type === 'goal' ? 'goal' : undefined });
   return {
     t: e.t, kind: e.type === 'goal' ? 'goal' : 'chance', side: a,
     title: e.type === 'goal' && !bigChance ? `ANGRIFF · ${T}` : `GROSSE CHANCE · ${T}`,
     actors, beats,
+    goal: e.type === 'goal' ? { scorer: v.S, score: v.SC } : undefined,
   };
 }
 

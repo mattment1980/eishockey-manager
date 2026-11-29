@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { MatchResult, Side } from '@ehm/core';
 import type { Club, Player } from '@ehm/schema';
 import { RinkLines } from './Rink.tsx';
-import { buildTimeline, frameAt, BENCH, GOAL_X, type Pt, type RinkFrame } from '../rinkShow.ts';
+import { buildTimeline, frameAt, unitsAt, BENCH, GOAL_X, type Pt, type RinkFrame } from '../rinkShow.ts';
 import { beatAt, type Scene } from '../scenes.ts';
 
 interface Dot { x: number; y: number; side: Side; goalie?: boolean; op: number; gone?: boolean }
@@ -127,15 +127,23 @@ export function LiveRink({ result, now, sides, colors, byId, run, caption }: Pro
   const carrier = B?.carrier ?? null;
   const carrierDot = carrier ? dots.current.get(carrier) : undefined;
   const goalFlash = B?.flash === 'goal';
+  const units = unitsAt(tl, now);
 
   return (
     <figure className={`live-rink${scene ? ' in-scene' : ''}`}>
-      <svg viewBox="-4 -13 208 111" className="rink" role="img" aria-label="Eisfläche">
-        <defs><clipPath id="lr-clip"><rect x="0" y="0" width="200" height="85" rx="28" /></clipPath></defs>
+      <svg viewBox="-4 -13 208 102" className="rink" role="img" aria-label="Eisfläche">
+        <defs>
+          <clipPath id="lr-clip"><rect x="0" y="0" width="200" height="85" rx="28" /></clipPath>
+          <radialGradient id="lr-lampglow"><stop offset="0" stopColor="#ff3b3b" stopOpacity="0.95" /><stop offset="1" stopColor="#ff3b3b" stopOpacity="0" /></radialGradient>
+        </defs>
         <rect x="83" y="-11" width="14" height="8" className="lr-box" />
         <rect x="103" y="-11" width="14" height="8" className="lr-box" />
-        <rect x="62" y="87" width="34" height="8" className="lr-bench" style={{ stroke: colors[0] }} />
-        <rect x="104" y="87" width="34" height="8" className="lr-bench" style={{ stroke: colors[1] }} />
+        {!scene && (
+          <>
+            <text x="80" y="-5.2" textAnchor="end" className="lr-unit" style={{ fill: colors[0] }}>{units[0]}</text>
+            <text x="120" y="-5.2" textAnchor="start" className="lr-unit" style={{ fill: colors[1] }}>{units[1]}</text>
+          </>
+        )}
         <RinkLines />
         {zone && (
           <rect x={zone.x} y="0" width={zone.w} height="85" clipPath="url(#lr-clip)" className="lr-zone"
@@ -144,9 +152,6 @@ export function LiveRink({ result, now, sides, colors, byId, run, caption }: Pro
         {[[31, 20.5], [31, 64.5], [169, 20.5], [169, 64.5], [100, 42.5], [80, 20.5], [80, 64.5], [120, 20.5], [120, 64.5]].map(([cx, cy]) => (
           <circle key={`d${cx}-${cy}`} cx={cx} cy={cy} r="1" fill="#d94848" />
         ))}
-        {goalFlash && scene && (
-          <rect x={GOAL_X[scene.side] + (scene.side === 0 ? 0 : -3)} y="40" width="3" height="5" fill={colors[scene.side]} className="lr-net-flash" />
-        )}
         {[...dots.current.entries()].map(([id, d]) => (
           <g key={id} opacity={Math.max(0, d.op)} transform={`translate(${d.x.toFixed(2)} ${d.y.toFixed(2)})`} className="lr-dot">
             <title>{byId.get(id) ? `${byId.get(id)!.firstName} ${byId.get(id)!.lastName}` : id}</title>
@@ -158,10 +163,11 @@ export function LiveRink({ result, now, sides, colors, byId, run, caption }: Pro
         ))}
         <circle cx={puck.current[0]} cy={puck.current[1]} r={scene ? 1.15 : 1.6} fill="#0b1220" stroke="#fff" strokeWidth="0.4" />
         {carrierDot && carrier && <text x={carrierDot.x} y={carrierDot.y - 6.5} className="lr-name" textAnchor="middle">{last(carrier)}</text>}
-        {scene && (
+        {goalFlash && scene && <GoalShow key={scene.t} side={scene.side} color={colors[scene.side]} scorer={scene.goal?.scorer ?? ''} score={scene.goal?.score ?? ''} />}
+        {scene && !goalFlash && (
           <g className="lr-goal">
             <polygon points="46,-12 154,-12 150,-1 42,-1" fill={colors[scene.side]} />
-            <text x="100" y="-4.2" textAnchor="middle" className="lr-banner" style={{ fill: inkOn(colors[scene.side]) }}>{goalFlash ? 'TOR!' : scene.title}</text>
+            <text x="100" y="-4.2" textAnchor="middle" className="lr-banner" style={{ fill: inkOn(colors[scene.side]) }}>{scene.title}</text>
           </g>
         )}
       </svg>
@@ -179,6 +185,34 @@ export function LiveRink({ result, now, sides, colors, byId, run, caption }: Pro
         </figcaption>
       )}
     </figure>
+  );
+}
+
+/** Tor-Show: Torlampe, Netz und Halle blinken, Ringe vom Tor aus, großes „TOOOR!“ mit Schütze und Spielstand */
+function GoalShow({ side, color, scorer, score }: { side: Side; color: string; scorer: string; score: string }) {
+  const gx = GOAL_X[side];
+  const lampX = side === 0 ? 196.5 : 3.5;
+  const ink = inkOn(color);
+  return (
+    <g className="lr-goalshow">
+      <rect x="0" y="0" width="200" height="85" rx="28" fill={color} className="lr-gs-flash" />
+      {[0, 1, 2].map((i) => (
+        <circle key={i} cx={gx} cy="42.5" r="4" fill="none" stroke={color} strokeWidth="1.4" className="lr-gs-ring" style={{ animationDelay: `${i * 0.33}s` }} />
+      ))}
+      <rect x={gx + (side === 0 ? 0 : -3)} y="40" width="3" height="5" fill="#ff2d2d" className="lr-net-flash" />
+      <g className="lr-lamp">
+        <circle cx={lampX} cy="42.5" r="9" fill="url(#lr-lampglow)" className="lr-lamp-glow" />
+        <rect x={lampX - 2.2} y="37" width="4.4" height="6" rx="2.2" fill="#ff2d2d" stroke="#7f1d1d" strokeWidth="0.5" className="lr-lamp-bulb" />
+        <rect x={lampX - 2.8} y="43" width="5.6" height="2.6" fill="#334155" />
+      </g>
+      <g className="lr-tor">
+        <text x="100" y="46" textAnchor="middle" className="lr-tor-big" style={{ fill: color }}>TOOOR!</text>
+        <g className="lr-tor-sub">
+          <rect x="62" y="52" width="76" height="10" fill={color} />
+          <text x="100" y="59.2" textAnchor="middle" style={{ fill: ink }}>{scorer.toUpperCase()} · {score}</text>
+        </g>
+      </g>
+    </g>
   );
 }
 
