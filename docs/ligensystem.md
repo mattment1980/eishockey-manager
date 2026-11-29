@@ -6,9 +6,9 @@ Stand: 29.11.2026 · Branch `ligensystem` (Rücksprungpunkt V0.99: Branch `relea
 
 | Stufe | Liga | Kürzel | Vereine | Lizenzen (Kader/Spiel) | Etat / Gehaltsniveau | Modus |
 |---|---|---|---|---|---|---|
-| 1 | Hockey-Bundesliga | HBL | 14 | 11 / 9 | 1,9 / 1,9 | 1–6 Viertelfinale, 7–10 Pre-Playoffs, Letzter steigt ab |
+| 1 | Hockey-Bundesliga | HBL | 14 | 11 / 9 | 2,6 / 2,0 | 1–6 Viertelfinale, 7–10 Pre-Playoffs, Letzter steigt ab |
 | 2 | 2. Hockey-Bundesliga | HBL2 | 14 | 6 / 4 | 1,0 / 1,0 | wie bisher: Pre-Playoffs, Playdowns 11–14 |
-| 3 | Oberliga Nord / Süd | OL Nord / OL Süd | 12 / 14 | 4 / 3 | 0,56 / 0,6 | Staffeln, je 1–6 + Pre-Playoffs 7–10, ab Achtelfinale über Kreuz; Letzter jeder Staffel steigt ab |
+| 3 | Oberliga Nord / Süd | OL Nord / OL Süd | 12 / 14 | 4 / 3 | 0,45 / 0,5 | Staffeln, je 1–6 + Pre-Playoffs 7–10, ab Achtelfinale über Kreuz; Letzter jeder Staffel steigt ab |
 | 4 | Regionalliga | RL | – | – | – | nicht spielbar: Auffang für Absteiger, Quelle für Neulinge |
 
 - Namen nach Version B (Entscheidung Matthias); Namen und Kürzel im Editor (Datenwerkstatt › Ligen) änderbar, auch im laufenden Spiel.
@@ -24,8 +24,11 @@ Stand: 29.11.2026 · Branch `ligensystem` (Rücksprungpunkt V0.99: Branch `relea
 
 ## Geld je Liga (29.11.2026, Wunsch Matthias: Gehälter und Sponsoren ligaspezifisch)
 
-- **Gehälter:** `League.payFactor` (HBL 1,9 · HBL2 1,0 · Oberliga 0,6). Die Gehaltsvorstellung eines Spielers (`expectedSalary(world, p, clubId)`) richtet sich nach der Liga des Vereins, der verhandelt; ohne Verein nach der eigenen Liga des Spielers, Vereinslose wie 2. Liga. Staff-Forderungen (`askingSalary(s, payFactor)`) ebenso. Startkader und Staff werden mit dem Faktor erzeugt.
-- **Etats:** `League.budgetFactor` (1,9 / 1,0 / 0,56); bei Auf- oder Abstieg wird der Etat auf das Niveau der neuen Liga umgerechnet.
+- **Gehälter:** `League.payFactor` (HBL 2,0 · HBL2 1,0 · Oberliga 0,5). Ein Spieler verlangt seinen **Marktwert** (`marketSalary`): Gehalt auf dem Niveau der Liga, die zu seiner Stärke passt (bis 8 = Oberliga, 10 = 2. Liga, ab 12,5 = erste Liga, dazwischen gleitend; `fitPayFactor`). Vereine aus tieferen Ligen können starke Spieler deshalb kaum bezahlen. KI-Vereine bieten das Niveau ihrer Liga, höchstens 15 % über dem Marktwert (`expectedSalary(world, p, clubId)`). Staff-Forderungen (`askingSalary(s, payFactor)`) nach Liga des Vereins. Startkader und Staff mit dem Faktor erzeugt.
+- **Liga-Prestige:** Spieler, die stärker sind als die Liga des bietenden Vereins, ziehen eine höhere Liga deutlich vor (Abzug je Stufe darunter, stärker bei sportlich ehrgeizigen Spielern).
+- **KI-Markt:** Vereine mit freiem Gehaltsrahmen bieten mehr (bis +30 %) und rüsten in der Kaderplanung auf (ein Spieler, der mindestens 1,5 Punkte besser ist als ihr schwächster auf der Position).
+- **Kader-Erzeugung:** Abstand der Stufen größer (`LEVEL_QUALITY` HBL +24, Oberliga −17), neue Vereinslose und Nachwuchs je nach Liga stärker/schwächer.
+- **Etats:** `League.budgetFactor` (2,6 / 1,0 / 0,45); bei Auf- oder Abstieg wird der Etat auf das Niveau der neuen Liga umgerechnet.
 - **Sponsoren:** folgen dem Etat (Sponsorenziel = Lücke zwischen Etat und übrigen Einnahmen) – HBL ≈ 3,8–4,0 Mio, HBL2 ≈ 1,7 Mio, Oberliga ≈ 0,75 Mio je Verein und Saison.
 - **Auf-/Abstieg in Verträgen:** KI-Verträge haben standardmäßig „Gehalt +30 % bei Aufstieg / −30 % bei Abstieg“, im Startkader 60 % der Verträge.
 
@@ -64,3 +67,14 @@ Stand: 29.11.2026 · Branch `ligensystem` (Rücksprungpunkt V0.99: Branch `relea
 - Oberliga Nord liegt beim Gehaltsanteil etwas höher als Süd (weniger Vereine, Absteiger fallen stärker ins Gewicht).
 - Bestehende Sponsorenverträge laufen nach Auf-/Abstieg bis zum Ende weiter; erst neue Verträge haben das Niveau der neuen Liga.
 - Prämie „Viertelfinale erreicht“ heißt in der Oberliga weiterhin so (dort Achtelfinale).
+
+## Spread je Liga (29.11.2026, Messung über 6 Saisons, Startwert 2026)
+
+| | Start: Spieler Ø / Team Ø | nach 3 Saisons | nach 6 Saisons |
+|---|---|---|---|
+| HBL | 12,7 / 13,4 (12,9–14,1) | 12,1 / 12,7 | 11,9 / 12,4 |
+| HBL2 | 10,1 / 10,8 (10,0–11,5) | 9,8 / 10,1 | 9,9 / 10,2 |
+| OL Nord | 8,3 / 8,9 (8,2–9,5) | 8,8 / 9,2 | 9,3 / 9,7 |
+| OL Süd | 8,3 / 9,0 (8,1–9,9) | 8,5 / 9,0 | 8,6 / 9,0 |
+
+Etats Ø: HBL ≈ 12 Mio, HBL2 ≈ 4 Mio, Oberliga ≈ 1,5 Mio. Offen: Die Ligen nähern sich langsam an (Abstand HBL–Oberliga von ≈ 4,4 auf ≈ 3 Punkte); HBL-Vereine finden nicht genug starke Spieler und sparen Geld an (Konto Ø nach 6 Saisons ≈ 12 Mio).

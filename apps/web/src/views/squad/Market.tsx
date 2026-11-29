@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { Player } from '@ehm/schema';
-import { marketPlayers, marketInfo, playerView, ageOn, formatDate, expectedSalary, availability, regionOf, REGIONS, REGION_LABEL, type Region, compOf, leaguesByLevel, leagueShort } from '@ehm/core';
+import { marketPlayers, marketInfo, playerView, ageOn, formatDate, marketSalary, availability, regionOf, REGIONS, REGION_LABEL, type Region, compOf, leaguesByLevel, leagueShort } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { KnowledgeDots } from '../../components/KnowledgeDots.tsx';
 import { OverallBadge, viewSortValue as sortValue } from '../../components/Badges.tsx';
@@ -73,7 +73,7 @@ export function Market() {
       .filter((p) => matchesBasic(world, p, f))
       .map((p) => {
         const age = ageOn(p.birthDate, world.date);
-        return { p, age, v: playerView(world, clubId, p, age), m: marketInfo(world, p, clubId), sal: expectedSalary(world, p, clubId) };
+        return { p, age, v: playerView(world, clubId, p, age), m: marketInfo(world, p, clubId), sal: marketSalary(world, p) };
       })
       .filter(({ p, v, sal }) => matchesView(p, v, f, sal))
       .sort((a, b) => Number(!!b.m.myOffer) - Number(!!a.m.myOffer) || (

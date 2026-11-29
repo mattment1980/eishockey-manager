@@ -126,7 +126,7 @@ export function seasonTransition(input: World): World {
     const pos = rng.weighted(positions, [3, 3, 3, 3, 3, 1.2]);
     const imp = rng.chance(0.45);
     const nat = imp ? rng.weighted(IMPORT_ORIGINS.map((o) => o[0]), IMPORT_ORIGINS.map((o) => o[1])) : 'DE';
-    const lvl = multi ? rng.weighted([10, 0, -12], [0.25, 0.4, 0.35]) : 0;
+    const lvl = multi ? rng.weighted([26, 4, -14], [0.35, 0.35, 0.3]) : 0;
     fresh.push(gen.generatePlayer({ position: pos, quality: rng.normal(imp ? 98 : 88, 8) + lvl, age: rng.int(19, 32), nationality: nat, clubId: null }));
   }
   players = [...players, ...fresh];

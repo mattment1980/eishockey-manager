@@ -189,7 +189,7 @@ export class WorldGenerator {
       const pos = this.rng.weighted(faPositions, [3, 3, 3, 3, 3, 1.2]);
       const imp = this.rng.chance(0.35);
       const nat = imp ? this.rng.weighted(IMPORT_ORIGINS.map((o) => o[0]), IMPORT_ORIGINS.map((o) => o[1])) : 'DE';
-      const lvl = this.opts.singleLeague ? 0 : this.rng.weighted([10, 0, -12], [0.25, 0.4, 0.35]);
+      const lvl = this.opts.singleLeague ? 0 : this.rng.weighted([20, 0, -16], [0.25, 0.4, 0.35]);
       out.push(this.generatePlayer({ position: pos, quality: this.rng.normal(imp ? 96 : 86, 8) + lvl, age: this.rng.int(19, 34), nationality: nat, clubId: null }));
     }
     return out;

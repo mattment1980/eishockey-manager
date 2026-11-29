@@ -12,7 +12,32 @@ import { PERK_COST, group, isImportDE, roleIdx } from './labels.ts';
  * `clubId` = Verein, der verhandelt (sonst der eigene Verein des Spielers; Vereinslose wie 2. Liga).
  */
 export function expectedSalary(world: World, p: Player, clubId?: string): number {
-  const f = payFactorOf(world, clubId ?? p.contract?.clubId);
+  return salaryAt(world, p, payFactorOf(world, clubId ?? p.contract?.clubId));
+}
+
+/**
+ * Gehaltsniveau, das zur Stärke des Spielers passt (Marktwert): schwache Spieler auf Oberliga-Niveau,
+ * Durchschnitt auf Niveau der 2. Liga, starke Spieler auf Niveau der ersten Liga.
+ */
+export function fitPayFactor(world: World, p: Player): number {
+  const pays = world.leagues.filter((l) => l.playable).map((l) => l.payFactor ?? 1);
+  const lo = Math.min(...pays, 1), hi = Math.max(...pays, 1);
+  const q = overall(p) / 10;
+  if (q <= 8) return lo;
+  if (q <= 10) return lo + (1 - lo) * ((q - 8) / 2);
+  if (q <= 12.5) return 1 + (hi - 1) * ((q - 10) / 2.5);
+  return hi;
+}
+
+/**
+ * Gehaltsforderung des Spielers (Marktwert): Was er verlangt, unabhängig davon, wer bietet.
+ * Vereine aus tieferen Ligen können starke Spieler deshalb kaum bezahlen.
+ */
+export function marketSalary(world: World, p: Player): number {
+  return salaryAt(world, p, fitPayFactor(world, p));
+}
+
+function salaryAt(world: World, p: Player, f: number): number {
   const q = overall(p);
   const age = ageOn(p.birthDate, world.date);
   let s = isImportDE(p) ? 62_000 + (q - 95) * 2_700 : 30_000 + (q - 75) * 2_000;
@@ -173,7 +198,7 @@ export function credibilityOf(world: World, clubId: string): number {
 /** Nutzenwert eines Angebots aus Sicht des Spielers (0 ≈ fair, > 0 attraktiv). */
 export function offerUtility(world: World, p: Player, clubId: string, terms: Terms, forSeason: number): number {
   const pr = preferences(world, p);
-  const exp = expectedSalary(world, p, clubId);
+  const exp = marketSalary(world, p);
   const age = ageOn(p.birthDate, world.date);
   const expPoints = p.position === 'G' ? 0 : Math.max(0, (toDisplay(overall(p)) - 6) * 4);
   const bonusValue = terms.bonus.perPoint * expPoints * 0.7 + terms.bonus.playoffs * 0.4;
@@ -203,11 +228,15 @@ export function offerUtility(world: World, p: Player, clubId: string, terms: Ter
 
   const club = world.clubs.find((c) => c.id === clubId)!;
   const attract = ((club.fanBase - 50) / 100) * 0.2;
+  // Liga-Prestige: Spieler wollen so hoch spielen, wie ihre Stärke es hergibt (stärker bei ehrgeizigen/jungen Spielern)
+  const level = leagueOfClub(world, clubId).level;
+  const fitLevel = fitPayFactor(world, p) >= 1.5 ? 1 : fitPayFactor(world, p) >= 0.8 ? 2 : 3;
+  const prestige = -(0.12 + 0.1 * pr.sport) * Math.max(0, level - fitLevel) + 0.04 * Math.max(0, fitLevel - level);
   const loyalty = p.contract?.clubId === clubId
     ? 0.12 + (p.condition.morale - 55) / 250 - p.contract.promises.filter((x) => x.status === 'broken').length * 0.1
     : 0;
   const noise = (hash01(`passt:${p.id}:${clubId}`) - 0.5) * 0.2;
-  return pr.money * money + pr.role * role + pr.sport * sport * 0.5 + pr.security * security + clauses + promises + attract + loyalty + noise;
+  return pr.money * money + pr.role * role + pr.sport * sport * 0.5 + pr.security * security + clauses + promises + attract + prestige + loyalty + noise;
 }
 
 /** Mindestnutzen, ab dem der Spieler unterschreibt – sinkt, wenn die Frist verstrichen ist. */

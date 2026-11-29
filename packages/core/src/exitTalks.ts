@@ -3,7 +3,7 @@ import { compOf, humanComp } from './leagues.ts';
 import { hash01 } from './calendar.ts';
 import { hasTrait } from './chemistry.ts';
 import { ageOn, overall } from './ratings.ts';
-import { expectedSalary } from './market/index.ts';
+import { expectedSalary, marketSalary } from './market/index.ts';
 import { bookExpense } from './economy.ts';
 import { regularDays } from './competition.ts';
 import { isDefenseman, rolePromiseFor } from './positions.ts';
@@ -259,7 +259,7 @@ export function talkTopic(world: World, p: Player): string {
     ? (role === 'star' || role === 'top') && c.s.share < 0.45
     : (c.s.gp > 0 && c.s.toi < EXPECTED_TOI[role] - 3) || ((role === 'star' || role === 'top' || role === 'regular') && c.s.share < 0.5 && !p.injuries.some((i) => i.date >= `${world.season}-09-01`));
   if (lowIce) return 'icetime';
-  if (c.s.perf > 1.5 && c.s.gp >= 25 && p.contract!.salary < expectedSalary(world, p, p.contract!.clubId) * 0.95) return 'raise';
+  if (c.s.perf > 1.5 && c.s.gp >= 25 && p.contract!.salary < Math.min(expectedSalary(world, p, p.contract!.clubId), marketSalary(world, p)) * 0.95) return 'raise';
   if (c.s.perf < 0.65 && c.s.gp >= 20) return 'slump';
   if (c.age <= 22) return 'talent';
   return 'happy';

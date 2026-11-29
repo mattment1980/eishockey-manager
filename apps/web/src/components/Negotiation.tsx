@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { Player, Terms, Perks, PromiseType, Contract } from '@ehm/schema';
 import {
-  expectedSalary, expectedRole, offerUtility, perkCost, availability, marketInfo, formatDate, ageOn,
+  marketSalary, expectedRole, offerUtility, perkCost, availability, marketInfo, formatDate, ageOn,
   PERK_COST, PERK_LABEL, ROLE_LABEL, PROMISE_LABEL, type OfferResponse, leagueOutlook, leaguesOfLevel, levelOfClub,
 } from '@ehm/core';
 import { useStore } from '../store.tsx';
@@ -16,7 +16,7 @@ function defaultTerms(world: ReturnType<typeof useStore>['world'], p: Player, cl
   const imp = !p.nationalities.includes('DE');
   const age = ageOn(p.birthDate, world.date);
   return {
-    salary: Math.round(expectedSalary(world, p, clubId) / 1000) * 1000,
+    salary: Math.round(marketSalary(world, p) / 1000) * 1000,
     years: age >= 31 ? 1 : 2,
     role: expectedRole(world, p),
     perks: imp ? { housing: 1, car: 1, flights: 1, family: 0, extras: 0 } : { housing: 0, car: 0, flights: 0, family: 0, extras: 0 },
@@ -44,7 +44,7 @@ export function Negotiation({ player, onClose }: { player: Player; onClose: () =
   const [t, setT] = useState<Terms>(() => info?.myOffer?.terms ?? defaultTerms(world, player, club?.id ?? ''));
   const [resp, setResp] = useState<OfferResponse | null>(null);
   const av = club ? availability(world, player, club.id) : null;
-  const exp = expectedSalary(world, player, club?.id);
+  const exp = marketSalary(world, player);
   const u = useMemo(() => (club && av?.ok ? offerUtility(world, player, club.id, t, av.forSeason) : 0), [world, player, club, t, av]);
   if (!club || !av) return null;
   const v = verdict(u);

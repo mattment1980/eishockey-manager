@@ -30,7 +30,7 @@ const BASE_FORMAT: LeagueFormat = {
 export const LEAGUE_1: League = {
   id: 'de-1', countryId: 'de', name: 'Hockey-Bundesliga', shortName: 'HBL', level: 1, region: null,
   format: { ...BASE_FORMAT, lastPlaceDown: true },
-  rules: { importSlotsRoster: 11, importSlotsGame: 9 }, budgetFactor: 1.9, payFactor: 1.9, playable: true,
+  rules: { importSlotsRoster: 11, importSlotsGame: 9 }, budgetFactor: 2.6, payFactor: 2.0, playable: true,
 };
 export const LEAGUE_2: League = {
   id: 'de-2', countryId: 'de', name: '2. Hockey-Bundesliga', shortName: 'HBL2', level: 2, region: null,
@@ -40,12 +40,12 @@ export const LEAGUE_2: League = {
 export const LEAGUE_3N: League = {
   id: 'de-3n', countryId: 'de', name: 'Oberliga Nord', shortName: 'OL Nord', level: 3, region: 'north',
   format: { ...BASE_FORMAT, teams: 12, lastPlaceDown: true },
-  rules: { importSlotsRoster: 4, importSlotsGame: 3 }, budgetFactor: 0.56, payFactor: 0.6, playable: true,
+  rules: { importSlotsRoster: 4, importSlotsGame: 3 }, budgetFactor: 0.45, payFactor: 0.5, playable: true,
 };
 export const LEAGUE_3S: League = {
   id: 'de-3s', countryId: 'de', name: 'Oberliga Süd', shortName: 'OL Süd', level: 3, region: 'south',
   format: { ...BASE_FORMAT, lastPlaceDown: true },
-  rules: { importSlotsRoster: 4, importSlotsGame: 3 }, budgetFactor: 0.56, payFactor: 0.6, playable: true,
+  rules: { importSlotsRoster: 4, importSlotsGame: 3 }, budgetFactor: 0.45, payFactor: 0.5, playable: true,
 };
 export const LEAGUE_4: League = {
   id: 'de-4', countryId: 'de', name: 'Regionalliga', shortName: 'RL', level: 4, region: null,
@@ -55,7 +55,7 @@ export const LEAGUE_4: League = {
 export const ALL_LEAGUES: League[] = [LEAGUE_1, LEAGUE_2, LEAGUE_3N, LEAGUE_3S, LEAGUE_4];
 
 /** Kaderstärke je Stufe (interne Punkte gegenüber der 2. Liga) */
-export const LEVEL_QUALITY: Record<number, number> = { 1: 13, 2: 0, 3: -13, 4: -24 };
+export const LEVEL_QUALITY: Record<number, number> = { 1: 24, 2: 0, 3: -17, 4: -28 };
 /** Ausländer im Startkader je Stufe */
 export const LEVEL_IMPORTS: Record<number, number> = { 1: 9, 2: 4, 3: 3, 4: 1 };
 

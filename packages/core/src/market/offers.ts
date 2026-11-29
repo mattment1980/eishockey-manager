@@ -9,7 +9,7 @@ import { overall, toDisplay } from '../ratings.ts';
 import { makeContract } from '@ehm/schema';
 import type { Market, News, Offer, Player, Terms, World } from '@ehm/schema';
 import { isImportDE } from './labels.ts';
-import { expectedSalary, offerUtility, preferences, strengthRanking } from './valuation.ts';
+import { expectedSalary, offerUtility, preferences, strengthRanking, marketSalary } from './valuation.ts';
 
 export type Availability =
   | { ok: true; forSeason: number; immediate: boolean }
@@ -79,7 +79,7 @@ export function submitOffer(world: World, playerId: string, clubId: string, term
   if (!market.decideBy[p.id]) market.decideBy[p.id] = decisionDateFor(world, p);
 
   const pr = preferences(world, p);
-  const exp = expectedSalary(world, p, clubId);
+  const exp = marketSalary(world, p);
   const demand = Math.round((terms.salary + ((0.05 - u) / Math.max(0.3, pr.money)) * exp) / 500) * 500;
 
   if (u < -0.35 || u < -0.1) {
