@@ -46,7 +46,8 @@ Dieses Dokument ist der Einstiegspunkt für jede neue Arbeitssitzung. Es fasst z
 | Jugend | Jugendarbeit mit Investition (AP 3) | danach |
 | nebenbei | offene Kalibrierungspunkte, mehrere Spielstände, Transfermarkt in der Sommerpause, Wirtschaft nach KI-Events beobachten | offen |
 | später | Multiplayer (Server, Accounts, private Ligen) – bewusst hinten angestellt (Matthias, 27.11.2026) | später |
-| V1.1 | Ligensystem mit mehreren Ligen (weit oben), Stadionausbau, Jugend, Magazin u. a. – siehe Fahrplan | nach V1.0 |
+| V1.0 | Kommentar-Katalog, Soundkulisse, Hauptmenü, Paket „Kleinkram“, mehrere Ligen (1. Liga + zweigleisige 3. Liga) – siehe Fahrplan | als Nächstes |
+| V1.1 | Vorbericht/Three Stars, Sponsoren im Live-Spiel, Stadionausbau, Jugend, Magazin u. a. – siehe Fahrplan | nach V1.0 |
 | später | Trait-Entwicklung, Manager-Karriere u. a. | später |
 
 ## Technik
@@ -281,10 +282,11 @@ Stand 29.11.2026, Reihenfolge von Matthias. Prio 1 (Positions-Malus), Prio 2 (Au
 2. AP 1 – Soundkulisse (Klick, Spielgeräusche, Hintergrundmusik; vorher Soundliste mit Prompts)
 3. Hauptmenü (siehe Parking Lot; nimmt auch die Sound-Einstellungen auf)
 4. Paket „Kleinkram“ (siehe Parking Lot; „Zuschauer erst am Spieltag“ als letzter Punkt, weil er Ergebnisse verändert)
+5. **Mehrere Ligen** – als allerletzter Punkt der V1.0, zunächst nur 2 zusätzliche Ligen: eine **erste Liga** (nach DEL-Vorbild, über der heutigen Liga) und eine **dritte Liga** (nach Oberliga-Vorbild, **zweigleisig** Nord/Süd). Fantasienamen. Vorher klären: Anzahl Vereine je Liga, Auf-/Abstieg (Plätze, Relegation/Playoffs, Lizenz/Wirtschaftsprüfung wie in der DEL?), Modus der Oberliga (Hauptrunde je Staffel, gemeinsame Playoffs?), Etats und Spielerstärken je Liga, Transfers zwischen den Ligen, Ausländerregeln je Liga, Manager-Wechsel zwischen Ligen. **Technik beachten:** dreimal so viele Vereine/Spieler → Spielstand würde das `localStorage`-Limit (ca. 5 MB; heute schon ca. 2,2 MB) sprengen → Speicher vorher auf IndexedDB umstellen (passt zu den App-Leitplanken) oder fremde Ligen schlanker simulieren/speichern; Simulationszeit je Spieltag prüfen.
 
 Damit ist V1.0 fertig.
 
-**V1.1 – alles Übrige**, mit dem **Ligensystem mit mehreren Ligen weit oben** (Wunsch Matthias). Dazu u. a.: Vorbericht und Three Stars, Sponsoren auf Bande/Eis im Live-Spiel, Stadionausbau (AP 2), Jugendarbeit (AP 3), Magazin „Eiszeit“, übrige Punkte aus dem Parking Lot. Genaue Reihenfolge der V1.1 vor Start mit Matthias festlegen.
+**V1.1 – alles Übrige**, u. a.: Vorbericht und Three Stars, Sponsoren auf Bande/Eis im Live-Spiel, Stadionausbau (AP 2), Jugendarbeit (AP 3), Magazin „Eiszeit“, übrige Punkte aus dem Parking Lot. Genaue Reihenfolge der V1.1 vor Start mit Matthias festlegen.
 
 ### AP 1 – Spieldarstellung spannender machen (in Arbeit)
 
@@ -364,7 +366,7 @@ Damit ist V1.0 fertig.
 - mehrere Spielstände
 - Manager-Karriere mit Vereinswechsel (auch nach Entlassung)
 - Entwicklung der Charakterzüge über die Karriere
-- Ligensystem mit mehreren Ligen → vorgezogen in V1.1 (weit oben)
+- Ligensystem mit mehreren Ligen → vorgezogen in V1.0 (Schritt 5)
 - Multiplayer (Server, Accounts, private Ligen)
 
 ## Arbeitsweise
