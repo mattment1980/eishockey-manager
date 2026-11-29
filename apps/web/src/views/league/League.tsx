@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
 import type { Fixture, Series, StatLine } from '@ehm/schema';
 import { regularTable, regularDays, fixturesOfDay, formatDate, teamSeasonStats, seasonLabel, type TeamSeasonStats } from '@ehm/core';
-import { useStore } from '../store.tsx';
-import { Crest } from '../components/Crest.tsx';
-import { FormStrip } from '../components/FormStrip.tsx';
-import { ClubName, PlayerNameId, useUi } from '../ui.tsx';
+import { useStore } from '../../store.tsx';
+import { Crest } from '../../components/Crest.tsx';
+import { FormStrip } from '../../components/FormStrip.tsx';
+import { ClubName, PlayerNameId, useUi } from '../../ui.tsx';
 
 type View = 'table' | 'games' | 'playoffs' | 'stats' | 'teams';
 

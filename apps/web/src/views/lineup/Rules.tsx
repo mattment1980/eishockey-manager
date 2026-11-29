@@ -3,9 +3,9 @@ import type { CoachingRule, RuleCondition, RuleAction, Tactics } from '@ehm/sche
 import {
   RULE_TEMPLATES, coachingCapacity, describeCondition, describeAction, TACTIC_KEY_LABEL, tacticValueLabel,
 } from '@ehm/core';
-import { useStore } from '../store.tsx';
-import { Sheet } from '../components/Sheet.tsx';
-import { TACTIC_OPTIONS } from '../labels.ts';
+import { useStore } from '../../store.tsx';
+import { Sheet } from '../../components/Sheet.tsx';
+import { TACTIC_OPTIONS } from '../../labels.ts';
 
 const newId = () => `r${Date.now().toString(36)}${Math.floor(Math.random() * 1000)}`;
 

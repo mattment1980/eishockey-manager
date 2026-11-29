@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 import { teamStrength } from '@ehm/core';
-import { useStore } from '../store.tsx';
-import { Crest } from '../components/Crest.tsx';
-import { PROFILE_LABEL, euro } from '../labels.ts';
-import logo from '../assets/logo-large.webp';
+import { useStore } from '../../store.tsx';
+import { Crest } from '../../components/Crest.tsx';
+import { PROFILE_LABEL, euro } from '../../labels.ts';
+import logo from '../../assets/logo-large.webp';
 
 export function ClubSelect({ onWorkshop }: { onWorkshop: () => void }) {
   const { world, byId, chooseClub, newGame, hasTemplate, loadTemplate } = useStore();

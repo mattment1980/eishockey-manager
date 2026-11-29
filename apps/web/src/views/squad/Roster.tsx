@@ -1,19 +1,19 @@
 import { useMemo, useState } from 'react';
 import type { Player } from '@ehm/schema';
 import { overall, toDisplay, ageOn, offenseRating, defenseRating, perkCost, effectiveRating, talentStars, ovrChange, devFactors, youthOf, ROLE_LABEL } from '@ehm/core';
-import { useStore } from '../store.tsx';
-import { PlayerName, useUi } from '../ui.tsx';
-import { RatingBadge, EffectiveBadge, FitnessBar } from '../components/Badges.tsx';
-import { Talent } from '../components/Talent.tsx';
+import { useStore } from '../../store.tsx';
+import { PlayerName, useUi } from '../../ui.tsx';
+import { RatingBadge, EffectiveBadge, FitnessBar } from '../../components/Badges.tsx';
+import { Talent } from '../../components/Talent.tsx';
 import { Scouting } from './Scouting.tsx';
 import { Market } from './Market.tsx';
 import { Planner } from './Planner.tsx';
 import { Locker } from './Locker.tsx';
 import { Youth } from './Youth.tsx';
-import { DevArrow } from '../components/DevArrow.tsx';
-import { DevTempo } from '../components/DevTempo.tsx';
-import { Avatar } from '../components/Avatar.tsx';
-import { TRAIT_LABEL, SKATER_LABEL, GOALIE_LABEL, euro, mmss } from '../labels.ts';
+import { DevArrow } from '../../components/DevArrow.tsx';
+import { DevTempo } from '../../components/DevTempo.tsx';
+import { Avatar } from '../../components/Avatar.tsx';
+import { TRAIT_LABEL, SKATER_LABEL, GOALIE_LABEL, euro, mmss } from '../../labels.ts';
 
 const GROUPS: { title: string; pos: Player['position'][] }[] = [
   { title: 'Sturm', pos: ['C', 'LW', 'RW'] },

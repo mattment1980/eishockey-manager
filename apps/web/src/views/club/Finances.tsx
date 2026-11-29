@@ -3,8 +3,8 @@ import {
   liquidityForecast, payrollOf, CATEGORY_LABEL, INCOME, EXPENSE, GOAL_LABEL, formatMonth, formatDate,
   type LedgerCategory,
 } from '@ehm/core';
-import { useStore } from '../store.tsx';
-import { euro } from '../labels.ts';
+import { useStore } from '../../store.tsx';
+import { euro } from '../../labels.ts';
 
 const mio = (v: number) => `${(v / 1e6).toFixed(2).replace('.', ',')} Mio €`;
 

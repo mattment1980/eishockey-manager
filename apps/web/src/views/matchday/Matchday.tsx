@@ -4,15 +4,15 @@ import {
   nextFixtureOf, matchInputFor, weekStatus, stageLabel, fixturesOfDay, isImport, formatDate, addDays,
   type MatchResult, type Side,
 } from '@ehm/core';
-import { useStore } from '../store.tsx';
-import { Crest } from '../components/Crest.tsx';
-import { LiveMatch } from '../components/LiveMatch.tsx';
-import { simMatch, simDay, simDays } from '../worker.ts';
-import { Offseason } from './Offseason.tsx';
+import { useStore } from '../../store.tsx';
+import { Crest } from '../../components/Crest.tsx';
+import { LiveMatch } from '../../components/LiveMatch.tsx';
+import { simMatch, simDay, simDays } from '../../worker.ts';
+import { Offseason } from '../offseason/Offseason.tsx';
 import { offseasonPhase } from '@ehm/data';
-import { ClubName } from '../ui.tsx';
+import { ClubName } from '../../ui.tsx';
 import { dm, WeekStrip, WeekInfo, WeekPlanning, NextGameTile, TableTile, SquadTile } from './Week.tsx';
-import { PendingEventCard } from './Events.tsx';
+import { PendingEventCard } from '../club/Events.tsx';
 
 const resultText = (f: Fixture) =>
   f.result ? `${f.result.score[0]}:${f.result.score[1]}${f.result.decidedIn === 'OT' ? ' n.V.' : f.result.decidedIn === 'SO' ? ' n.P.' : ''}` : '–';

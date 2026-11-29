@@ -5,11 +5,11 @@ import {
   INTENSITY, FOCUS, loadLabel, coachPlan, individualFor, formatDate, addDays, terminDef, ACTIONS, actionBlocked, actionDef, homeGameForecast,
   type WeekStatus,
 } from '@ehm/core';
-import { useStore } from '../store.tsx';
-import { ClubName, PlayerName } from '../ui.tsx';
-import { Crest } from '../components/Crest.tsx';
-import { FormStrip } from '../components/FormStrip.tsx';
-import { TerminPlanner } from './Events.tsx';
+import { useStore } from '../../store.tsx';
+import { ClubName, PlayerName } from '../../ui.tsx';
+import { Crest } from '../../components/Crest.tsx';
+import { FormStrip } from '../../components/FormStrip.tsx';
+import { TerminPlanner } from '../club/Events.tsx';
 
 const d1 = (v: number) => v.toFixed(1).replace('.', ',');
 const signed = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : '±'}${d1(Math.abs(v))}`;

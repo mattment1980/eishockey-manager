@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import type { Tactics, Matchplan, Matchup, SpecialTeams } from '@ehm/schema';
 import { DEFAULT_TACTICS } from '@ehm/schema';
-import { useStore } from '../store.tsx';
-import { TACTIC_OPTIONS } from '../labels.ts';
+import { useStore } from '../../store.tsx';
+import { TACTIC_OPTIONS } from '../../labels.ts';
 import { RulesEditor } from './Rules.tsx';
 import { familiarityValue, familiarityLabel, teamFamiliarity, familiarityEffect, ENGINE_CONSTANTS } from '@ehm/core';
 

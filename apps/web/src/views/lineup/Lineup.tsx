@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Matchplan, Player, Position } from '@ehm/schema';
 import { autoMatchplan, isAvailable, injuryStatus, overall, toDisplay, toDisplay1, effectiveRating, isImport, offenseRating, defenseRating, unitChemistry, slotRating, positionFit, F_SLOTS, D_SLOTS } from '@ehm/core';
-import { useStore } from '../store.tsx';
-import { chemLabel, chemClass, chemTip } from './Locker.tsx';
-import { PlayerName, useUi } from '../ui.tsx';
-import { EffectiveBadge, FitnessBar } from '../components/Badges.tsx';
-import { Avatar } from '../components/Avatar.tsx';
-import { fmt1 } from '../format.ts';
+import { useStore } from '../../store.tsx';
+import { chemLabel, chemClass, chemTip } from '../squad/Locker.tsx';
+import { PlayerName, useUi } from '../../ui.tsx';
+import { EffectiveBadge, FitnessBar } from '../../components/Badges.tsx';
+import { Avatar } from '../../components/Avatar.tsx';
+import { fmt1 } from '../../format.ts';
 
 type Slot =
   | { k: 'F'; i: number; j: number }

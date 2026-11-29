@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { youthOf, academyRating, playerView, ageOn, devFactors, ovrChange, talentStars, YOUTH } from '@ehm/core';
-import { useStore } from '../store.tsx';
-import { PlayerName } from '../ui.tsx';
-import { OverallBadge } from '../components/Badges.tsx';
-import { Talent } from '../components/Talent.tsx';
-import { DevTempo } from '../components/DevTempo.tsx';
-import { DevArrow } from '../components/DevArrow.tsx';
-import { RatingBadge } from '../components/Badges.tsx';
-import { euro } from '../labels.ts';
+import { useStore } from '../../store.tsx';
+import { PlayerName } from '../../ui.tsx';
+import { OverallBadge } from '../../components/Badges.tsx';
+import { Talent } from '../../components/Talent.tsx';
+import { DevTempo } from '../../components/DevTempo.tsx';
+import { DevArrow } from '../../components/DevArrow.tsx';
+import { RatingBadge } from '../../components/Badges.tsx';
+import { euro } from '../../labels.ts';
 
 /** Offener Nachwuchsjahrgang: Fördervertrag oder Freigabe */
 export function YouthDecisions({ compact }: { compact?: boolean }) {

@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
 import type { Player, Position } from '@ehm/schema';
 import { marketPlayers, marketInfo, playerView, ageOn, formatDate, expectedSalary, availability, regionOf, REGIONS, REGION_LABEL, type PlayerView, type AttrView, type Region } from '@ehm/core';
-import { useStore } from '../store.tsx';
-import { KnowledgeDots } from '../components/KnowledgeDots.tsx';
-import { OverallBadge, viewSortValue as sortValue } from '../components/Badges.tsx';
-import { Crest } from '../components/Crest.tsx';
-import { PlayerName, useUi } from '../ui.tsx';
-import { NATION_LABEL, SKATER_LABEL, GOALIE_LABEL, euro } from '../labels.ts';
+import { useStore } from '../../store.tsx';
+import { KnowledgeDots } from '../../components/KnowledgeDots.tsx';
+import { OverallBadge, viewSortValue as sortValue } from '../../components/Badges.tsx';
+import { Crest } from '../../components/Crest.tsx';
+import { PlayerName, useUi } from '../../ui.tsx';
+import { NATION_LABEL, SKATER_LABEL, GOALIE_LABEL, euro } from '../../labels.ts';
 
 type PosFilter = 'all' | 'F' | 'D' | 'G';
 /** Auswahl im Ligenbaum */

@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import type { SponsorDeal, SponsorOffer, SponsorBonus } from '@ehm/schema';
 import { SLOT, SLOT_ORDER, TYPE, BONUS_LABEL, SPON, activeDeals, dealOf, sponsorAnnual, openSponsorTermine, businessManager, offerValue, seasonLabel, SPONSOR_LABEL } from '@ehm/core';
-import { useStore } from '../store.tsx';
-import { euro } from '../labels.ts';
+import { useStore } from '../../store.tsx';
+import { euro } from '../../labels.ts';
 import { fmtK } from '@ehm/core';
 
 const STRATEGY = { safe: 'Sicheres Geld', balanced: 'Ausgewogen', bonus: 'Hohe Boni' } as const;

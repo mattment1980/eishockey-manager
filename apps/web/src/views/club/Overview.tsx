@@ -1,19 +1,19 @@
 import { useMemo } from 'react';
 import { teamStrength, overall, ageOn, regularTable, nextFixtureOf, GOAL_LABEL, formatDate, injuryStatus, MOOD_LABEL, SPONSOR_LABEL } from '@ehm/core';
-import { useStore } from '../store.tsx';
+import { useStore } from '../../store.tsx';
 import { EventLogCard } from './Events.tsx';
 import { SponsorsView } from './Sponsors.tsx';
-import { PlayerName, ClubName } from '../ui.tsx';
-import { RatingBadge } from '../components/Badges.tsx';
-import { SaveCard } from '../components/SaveCard.tsx';
-import { Crest } from '../components/Crest.tsx';
-import { PROFILE_LABEL, euro } from '../labels.ts';
-import type { Tab } from '../App.tsx';
+import { PlayerName, ClubName } from '../../ui.tsx';
+import { RatingBadge } from '../../components/Badges.tsx';
+import { SaveCard } from '../../components/SaveCard.tsx';
+import { Crest } from '../../components/Crest.tsx';
+import { PROFILE_LABEL, euro } from '../../labels.ts';
+import type { Tab } from '../../App.tsx';
 import { Finances } from './Finances.tsx';
 import { StadiumView } from './Stadium.tsx';
 import { useState, type CSSProperties } from 'react';
-import { FormStrip } from '../components/FormStrip.tsx';
-import { portraitUrl } from '../portraits.ts';
+import { FormStrip } from '../../components/FormStrip.tsx';
+import { portraitUrl } from '../../portraits.ts';
 
 export function Overview({ go }: { go: (t: Tab) => void }) {
   const [mode, setMode] = useState<'club' | 'finances' | 'stadium' | 'sponsors'>('club');

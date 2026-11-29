@@ -4,8 +4,8 @@ import {
   INTENSITY, INTENSITIES, FOCUS, TRAINING_FOCUS_ORDER, AUTO_PICK, coachPlan, individualFor, gamesInWeek, nextTrainingWeek,
   weekEffect, loadLabel, formatDate, addDays, toDisplay1, overall, ageOn, formLabel,
 } from '@ehm/core';
-import { useStore } from '../store.tsx';
-import { PlayerName } from '../ui.tsx';
+import { useStore } from '../../store.tsx';
+import { PlayerName } from '../../ui.tsx';
 import { isDefenseman } from '@ehm/core';
 
 const signed = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : '±'}${Math.abs(v).toFixed(1).replace('.', ',')}`;

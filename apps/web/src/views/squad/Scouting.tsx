@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
 import type { Player, Position } from '@ehm/schema';
 import { playerView, scoutsOf, regionOf, ageOn, type Region } from '@ehm/core';
-import { useStore } from '../store.tsx';
-import { PlayerName, useUi } from '../ui.tsx';
-import { OverallBadge, viewSortValue as sortValue } from '../components/Badges.tsx';
-import { KnowledgeDots } from '../components/KnowledgeDots.tsx';
-import { NATION_LABEL } from '../labels.ts';
+import { useStore } from '../../store.tsx';
+import { PlayerName, useUi } from '../../ui.tsx';
+import { OverallBadge, viewSortValue as sortValue } from '../../components/Badges.tsx';
+import { KnowledgeDots } from '../../components/KnowledgeDots.tsx';
+import { NATION_LABEL } from '../../labels.ts';
 
 type PosFilter = 'all' | 'F' | 'D' | 'G';
 type StatusFilter = 'free' | 'league' | 'watch';

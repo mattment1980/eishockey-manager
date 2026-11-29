@@ -1,22 +1,22 @@
 import { OFFSEASON_PHASES, phaseDate, regularTable, formatDate, youthOf, TEST, pressQuestions } from '@ehm/core';
 import { offseasonPhase } from '@ehm/data';
-import { useStore } from '../store.tsx';
-import { Crest } from '../components/Crest.tsx';
-import { FamiliaritySummary } from './Tactics.tsx';
-import { YouthDecisions } from './Youth.tsx';
-import { TestDayShow } from '../components/testday/TestDayShow.tsx';
-import { PhaseReportCard } from '../components/PhaseReportCard.tsx';
+import { useStore } from '../../store.tsx';
+import { Crest } from '../../components/Crest.tsx';
+import { FamiliaritySummary } from '../lineup/Tactics.tsx';
+import { YouthDecisions } from '../squad/Youth.tsx';
+import { TestDayShow } from '../../components/testday/TestDayShow.tsx';
+import { PhaseReportCard } from '../../components/PhaseReportCard.tsx';
 import { useEffect, useState } from 'react';
-import { ExitTalks } from './offseason/ExitTalks.tsx';
-import { TestGames, LiveTestMatch, testWindowEnd, type LiveTest } from './offseason/TestGames.tsx';
-import { SeasonFinale } from './offseason/SeasonFinale.tsx';
-import { BoardMeeting } from './offseason/BoardMeeting.tsx';
-import { MediaDay } from './offseason/MediaDay.tsx';
-import { CampEvents } from './offseason/CampEvents.tsx';
-import { SummerPlans } from './offseason/SummerPlans.tsx';
-import { Combine } from './offseason/Combine.tsx';
-import { TalentEvening } from './offseason/TalentEvening.tsx';
-import { Magazine } from './offseason/Magazine.tsx';
+import { ExitTalks } from './ExitTalks.tsx';
+import { TestGames, LiveTestMatch, testWindowEnd, type LiveTest } from './TestGames.tsx';
+import { SeasonFinale } from './SeasonFinale.tsx';
+import { BoardMeeting } from './BoardMeeting.tsx';
+import { MediaDay } from './MediaDay.tsx';
+import { CampEvents } from './CampEvents.tsx';
+import { SummerPlans } from './SummerPlans.tsx';
+import { Combine } from './Combine.tsx';
+import { TalentEvening } from './TalentEvening.tsx';
+import { Magazine } from './Magazine.tsx';
 
 const shortDate = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', timeZone: 'UTC' });
 

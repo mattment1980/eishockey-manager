@@ -1,15 +1,15 @@
 import { useState } from 'react';
 import { useStore } from './store.tsx';
 import { Header } from './components/Header.tsx';
-import { ClubSelect } from './views/ClubSelect.tsx';
-import { Overview } from './views/Overview.tsx';
-import { Roster } from './views/Roster.tsx';
-import { Lineup } from './views/Lineup.tsx';
-import { TacticsView } from './views/Tactics.tsx';
-import { TrainingView } from './views/Training.tsx';
-import { Matchday } from './views/Matchday.tsx';
-import { League } from './views/League.tsx';
-import { StaffView } from './views/StaffView.tsx';
+import { ClubSelect } from './views/club/ClubSelect.tsx';
+import { Overview } from './views/club/Overview.tsx';
+import { Roster } from './views/squad/Roster.tsx';
+import { Lineup } from './views/lineup/Lineup.tsx';
+import { TacticsView } from './views/lineup/Tactics.tsx';
+import { TrainingView } from './views/training/Training.tsx';
+import { Matchday } from './views/matchday/Matchday.tsx';
+import { League } from './views/league/League.tsx';
+import { StaffView } from './views/staff/StaffView.tsx';
 import { UiProvider } from './ui.tsx';
 import { Workshop } from './views/workshop/Workshop.tsx';
 

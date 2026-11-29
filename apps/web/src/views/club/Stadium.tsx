@@ -5,15 +5,15 @@ import {
   homeGameForecast, seatsOf, pricesOf, refPrices, cateringMode, cateringSwitchNow, businessManager, actionBlocked, actionFor,
   ACTIONS, actionDef, ST, STAND_LABEL, ATMOSPHERE_LABEL, MOOD_LABEL, ENGINE_CONSTANTS, formatDate, type GameForecast,
 } from '@ehm/core';
-import { useStore } from '../store.tsx';
-import { ClubName } from '../ui.tsx';
+import { useStore } from '../../store.tsx';
+import { ClubName } from '../../ui.tsx';
 
 function Opp({ id }: { id: string }) {
   const { clubById } = useStore();
   const c = clubById.get(id);
   return c ? <ClubName c={c} /> : <span>{id}</span>;
 }
-import { euro } from '../labels.ts';
+import { euro } from '../../labels.ts';
 import { fmtK, fmtNum } from '@ehm/core';
 
 const pct = (v: number) => `${v > 0 ? '+' : ''}${Math.round(v * 100)} %`;

@@ -4,9 +4,9 @@ import {
   REGIONS, REGION_LABEL, regionOf, toDisplay, ageOn, type Region, STAFF_ROLE_LABEL as ROLE_LABEL, ROLE_LIMIT, ROLE_MAIN,
   askingSalary, severance, medicalFactors,
 } from '@ehm/core';
-import { useStore } from '../store.tsx';
-import { Avatar } from '../components/Avatar.tsx';
-import { TRAIT_LABEL, NATION_LABEL, euro } from '../labels.ts';
+import { useStore } from '../../store.tsx';
+import { Avatar } from '../../components/Avatar.tsx';
+import { TRAIT_LABEL, NATION_LABEL, euro } from '../../labels.ts';
 
 const ORDER: StaffRole[] = ['headCoach', 'assistantCoach', 'goalieCoach', 'youthCoach', 'scout', 'doctor', 'physio', 'athleticsCoach', 'manager'];
 const MARKET: StaffRole[] = ['headCoach', 'assistantCoach', 'goalieCoach', 'youthCoach', 'scout', 'doctor', 'physio', 'athleticsCoach'];

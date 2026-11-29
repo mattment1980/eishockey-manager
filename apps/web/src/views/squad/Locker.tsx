@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
 import type { Player } from '@ehm/schema';
 import { teamClimate, climateIssues, captainOf, unitChemistry, hasTrait } from '@ehm/core';
-import { useStore } from '../store.tsx';
-import { PlayerName, useUi } from '../ui.tsx';
-import { FamiliaritySummary } from './Tactics.tsx';
-import { TRAIT_LABEL } from '../labels.ts';
+import { useStore } from '../../store.tsx';
+import { PlayerName, useUi } from '../../ui.tsx';
+import { FamiliaritySummary } from '../lineup/Tactics.tsx';
+import { TRAIT_LABEL } from '../../labels.ts';
 
 export const chemLabel = (c: number) => (c >= 75 ? 'eingespielt' : c >= 58 ? 'gut' : c >= 42 ? 'neutral' : c >= 28 ? 'holprig' : 'Reibung');
 export const chemClass = (c: number) => (c >= 58 ? 'top' : c < 42 ? 'low' : '');

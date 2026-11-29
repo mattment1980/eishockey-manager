@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import type { Player } from '@ehm/schema';
 import { overall, toDisplay, ageOn, marketInfo, contractCost, TARGET, formatDate, payrollOf } from '@ehm/core';
-import { useStore } from '../store.tsx';
-import { Negotiation } from '../components/Negotiation.tsx';
-import { PlayerName, ClubName, useUi } from '../ui.tsx';
-import { RatingBadge } from '../components/Badges.tsx';
-import { euro } from '../labels.ts';
+import { useStore } from '../../store.tsx';
+import { Negotiation } from '../../components/Negotiation.tsx';
+import { PlayerName, ClubName, useUi } from '../../ui.tsx';
+import { RatingBadge } from '../../components/Badges.tsx';
+import { euro } from '../../labels.ts';
 import { groupOf } from '@ehm/core';
 
 const group = groupOf;

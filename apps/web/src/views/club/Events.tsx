@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import type { Player } from '@ehm/schema';
 import { TERMINE, openSponsorTermine, eventCtx, terminBlocked, terminSlots, pendingCtx, wear, MOOD_LABEL, SPONSOR_LABEL, formatDate, type EventCategory, type TerminDef } from '@ehm/core';
-import { useStore } from '../store.tsx';
-import { PlayerName } from '../ui.tsx';
-import { euro } from '../labels.ts';
+import { useStore } from '../../store.tsx';
+import { PlayerName } from '../../ui.tsx';
+import { euro } from '../../labels.ts';
 
 const CAT_LABEL: Record<EventCategory, string> = { team: 'Mannschaft', economy: 'Wirtschaft', fans: 'Fans' };
 const CAT_ORDER: EventCategory[] = ['team', 'economy', 'fans'];

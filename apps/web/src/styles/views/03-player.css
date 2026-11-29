@@ -1,0 +1,55 @@
+/* Spielerblatt und Spielerprofil */
+/* Spielerblatt */
+.sheet-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); z-index: 20; display: flex; align-items: flex-end; justify-content: center; }
+.sheet {
+  background: var(--panel); width: 100%; max-width: 620px; max-height: 88vh; overflow: auto; border-radius: 18px 18px 0 0;
+  padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); border: 1px solid var(--line); position: relative;
+}
+@media (min-width: 700px) { .sheet-backdrop { align-items: center; } .sheet { border-radius: 18px; } }
+/* Spielerprofil: Kopf wie eine Spielervorstellung im TV (Porträt auf Kurvenbild in Vereinsfarbe) */
+.ph-head {
+  display: flex; align-items: stretch; gap: 0 14px; margin: -18px -16px 14px; min-height: 210px;
+  background: #0b1324; border-bottom: 3px solid var(--club); border-radius: 18px 18px 0 0; overflow: hidden;
+}
+.ph-photo { position: relative; width: 200px; flex: none; background-color: var(--club); clip-path: polygon(0 0, 100% 0, calc(100% - 30px) 100%, 0 100%); }
+.ph-photo img { position: absolute; left: 0; bottom: 0; width: 170px; height: 212px; object-fit: cover; object-position: top; display: block; }
+.ph-id { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 16px 0; }
+.ph-pos { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ph-chip {
+  padding: 2px 12px 2px 10px; background: var(--club); color: #fff; font-family: var(--cond); font-weight: 800; font-size: 0.95rem;
+  letter-spacing: 0.06em; text-transform: uppercase; clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+}
+.ph-first { font-family: var(--cond); font-weight: 600; font-size: 1.4rem; line-height: 1; text-transform: uppercase; color: #c6d2e8; margin-top: 4px; }
+.ph-last { font-size: 2.9rem; line-height: 0.92; overflow-wrap: anywhere; }
+.ph-meta { font-size: 0.82rem; color: #c6d2e8; }
+.ph-rating { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 5px; padding: 40px 18px 16px 0; text-align: right; }
+.ph-rating > span { font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.ph-rating b {
+  font-family: var(--cond); font-weight: 800; font-size: 2.9rem; line-height: 1; padding: 3px 18px; white-space: nowrap;
+  background: var(--ice); color: var(--ice-ink); clip-path: polygon(11px 0, 100% 0, calc(100% - 11px) 100%, 0 100%);
+}
+.ph-rating small { font-size: 0.75rem; color: var(--muted); }
+.ph-rating small strong { color: var(--text); }
+@media (max-width: 560px) {
+  .ph-head { flex-wrap: wrap; min-height: 0; }
+  .ph-photo { width: 128px; min-height: 160px; clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 0 100%); }
+  .ph-photo img { width: 112px; height: 140px; }
+  .ph-id { padding: 12px 44px 10px 0; }
+  .ph-last { font-size: 2.1rem; }
+  .ph-rating { flex-direction: row; align-items: center; justify-content: flex-end; width: 100%; padding: 8px 14px; border-top: 1px solid var(--line); }
+  .ph-rating b { font-size: 1.9rem; }
+}
+.attr-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 4px 24px; margin-top: 8px; }
+.attr-group h4 { display: flex; align-items: center; gap: 8px; color: #c6d2e8; }
+.attr-group h4::before { content: ''; width: 10px; height: 0.9em; background: var(--ice); clip-path: polygon(40% 0, 100% 0, 60% 100%, 0 100%); }
+.traits { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 6px; }
+.trait { padding: 3px 9px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
+.attr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(70px, 1.1fr) 54px; align-items: center; gap: 8px; padding: 3px 0; font-size: 0.88rem; }
+.attr-bar { height: 9px; background: #1b2740; overflow: hidden; clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%); }
+.attr-bar div { height: 100%; }
+.attr b { text-align: right; font-family: var(--cond); font-size: 1.1rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.hi { background: var(--good); color: var(--good); } .mid { background: var(--ice); color: var(--ice); }
+.lo { background: var(--warn); color: var(--warn); } .bad { background: var(--goal); color: #fca5a5; }
+.attr b.hi, .attr b.mid, .attr b.lo, .attr b.bad { background: none; }
+.attr-group { margin-bottom: 6px; }
+.sheet .btn.block { margin-top: 10px; }
