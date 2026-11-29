@@ -303,6 +303,9 @@ Stand 29.11.2026, Reihenfolge von Matthias. Prio 1 (Positions-Malus), Prio 2 (Au
 
 ## Parking Lot
 
+**Bugfixes (offen)**
+- Desktop: sichtbarer Scrollbalken in einem Menü soll weg (gemeldet von Matthias, 29.11.2026; welches Menü genau, vor dem Fix anhand seines Screenshots klären)
+
 **Grafik**
 - Zeitungsberichte (Hintergrundbild `media/zeitung-hintergrund` liegt bereit)
 - Wappen-Upload bzw. Wappen-Platzhalter (10 Wappen in `images/crests/` liegen bereit)
