@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import type { Club, Fixture, Stand, StandValues, World } from '@ehm/schema';
 import { STANDS } from '@ehm/schema';
 import {
-  homeGameForecast, seatsOf, pricesOf, refPrices, cateringMode, cateringSwitchNow, businessManager, actionBlocked, actionFor,
+  homeGameForecast, attendanceOutlook, seatsOf, pricesOf, refPrices, cateringMode, cateringSwitchNow, businessManager, actionBlocked, actionFor,
   ACTIONS, actionDef, ST, STAND_LABEL, ATMOSPHERE_LABEL, MOOD_LABEL, ENGINE_CONSTANTS, formatDate, type GameForecast,
 } from '@ehm/core';
 import { useStore } from '../../store.tsx';
@@ -88,6 +88,7 @@ function StandBars({ fc }: { fc: GameForecast }) {
 function NextGame({ club, fixture }: { club: Club; fixture: Fixture }) {
   const { world } = useStore();
   const fc = useMemo(() => homeGameForecast(world, fixture), [world, fixture]);
+  const out = useMemo(() => attendanceOutlook(world, fixture, fc), [world, fixture, fc]);
   const action = actionFor(world, club, fixture);
   return (
     <section className="card">
@@ -96,13 +97,13 @@ function NextGame({ club, fixture }: { club: Club; fixture: Fixture }) {
         <h3>Nächstes Heimspiel: <Opp id={fixture.away} /></h3>
         <span className="muted small">{formatDate(fixture.date, true)}{fc.derby ? ' · Derby' : ''}{action ? ` · Aktion: ${action.label}` : ''}</span>
       </div>
-      <p className="small">Prognose <b>{num(fc.total)}</b> Zuschauer ({Math.round(fc.fill * 100)} %), Stimmung <b>{ATMOSPHERE_LABEL(fc.atmosphere)}</b> ({Math.round(fc.atmosphere)}), Heimvorteil {edgeText(fc.homeEdge)}, Eintritt ca. {tk(fc.tickets)}.</p>
+      <p className="small">Erwartung <b>{num(out.low)}–{num(out.high)}</b> Zuschauer ({num(out.capacity)} Plätze) · Vorverkauf bisher <b>{num(out.presale)}</b> · Eintritt ca. {tk(fc.tickets)}. Genaue Zahl, Stimmung und Heimvorteil gibt es nach dem Spiel.</p>
       <StandBars fc={fc} />
       <div className="st-factors small">
         <span className="muted">Grundnachfrage {num(fc.base)} (Fanbasis {Math.round(club.fanBase)})</span>
         {fc.factors.map((f) => <span key={f.key} className={`tag ${f.pct > 0 ? 'up' : 'down'}`}>{f.label} {pct(f.pct)}</span>)}
       </div>
-      <p className="muted small">Die Prognose rechnet mit dem heutigen Stand (Tabelle, Form, Stimmung). Preise wirken je Bereich: Stehplätze reagieren am stärksten, Business-Plätze am wenigsten.</p>
+      <p className="muted small">Die Erwartung rechnet mit dem heutigen Stand (Tabelle, Form, Stimmung); am Spieltag schwankt die Zahl um bis zu ±5 %. Der Vorverkauf steigt bis zum Spieltag. Preise wirken je Bereich: Stehplätze reagieren am stärksten, Business-Plätze am wenigsten.</p>
     </section>
   );
 }
@@ -137,7 +138,7 @@ function Prices({ club }: { club: Club }) {
         ))}
       </div>
       {preview && (
-        <p className="small">Nächstes Heimspiel: {num(preview.now.total)} → <b>{num(preview.then.total)}</b> Zuschauer, Eintritt {tk(preview.now.tickets)} → <b>{tk(preview.then.tickets)}</b>.
+        <p className="small">Nächstes Heimspiel (Erwartung): {num(preview.now.total)} → <b>{num(preview.then.total)}</b> Zuschauer, Eintritt {tk(preview.now.tickets)} → <b>{tk(preview.then.tickets)}</b>.
           {STANDS.reduce((t, s) => t + seats[s] * (draft[s] - cur[s]), 0) > 0 ? ' Preiserhöhungen verärgern die Fans.' : ''}</p>
       )}
       {!delegated && (
@@ -239,7 +240,7 @@ function Actions({ club, fixtures }: { club: Club; fixtures: Fixture[] }) {
         </label>
       )}
       <table className="stats st-actions">
-        <thead><tr><th>Datum</th><th>Gegner</th><th>Aktion</th><th data-tip="Prognose mit der gewählten Aktion">Zuschauer</th><th>Stimmung</th></tr></thead>
+        <thead><tr><th>Datum</th><th>Gegner</th><th>Aktion</th><th data-tip="Erwartete Zuschauer mit der gewählten Aktion (am Spieltag ±5 %)">Erwartung</th><th data-tip="Bisher verkaufte Karten inkl. Dauerkarten">Vorverkauf</th></tr></thead>
         <tbody>
           {fixtures.map((f) => {
             const chosen = club.stadium.actions[f.id] ?? '';
@@ -261,8 +262,7 @@ function Actions({ club, fixtures }: { club: Club; fixtures: Fixture[] }) {
                   </select>
                   {actionDef(chosen)?.sponsorTermin && <SponsorPick value={club.stadium.actionSponsors[f.id]} onChange={(d) => setActionSponsor(f.id, d)} />}
                 </td>
-                <td>{num(fc.total)} ({Math.round(fc.fill * 100)} %)</td>
-                <td>{ATMOSPHERE_LABEL(fc.atmosphere)}</td>
+                {(() => { const o = attendanceOutlook(world, f, fc); return <><td>{num(o.low)}–{num(o.high)}</td><td>{num(o.presale)}</td></>; })()}
               </tr>
             );
           })}

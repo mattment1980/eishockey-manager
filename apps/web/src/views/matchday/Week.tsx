@@ -2,7 +2,7 @@ import type { Fixture, Club, TrainingUnit } from '@ehm/schema';
 import type { CSSProperties } from 'react';
 import {
   injuryStatus, injuryLabel, prognosisText, daysBetween, weekStatus, weekEffect, rosterAverages, teamStrength, regularTable,
-  INTENSITY, FOCUS, loadLabel, coachPlan, individualFor, formatDate, addDays, terminDef, ACTIONS, actionBlocked, actionDef, homeGameForecast,
+  INTENSITY, FOCUS, loadLabel, coachPlan, individualFor, formatDate, addDays, terminDef, ACTIONS, actionBlocked, actionDef, homeGameForecast, attendanceOutlook,
   type WeekStatus,
 } from '@ehm/core';
 import { useStore } from '../../store.tsx';
@@ -204,7 +204,7 @@ export function NextGameTile({ fixture }: { fixture: Fixture | null }) {
         <small>Form</small>
         <FormStrip comp={comp} clubId={away.id} />
       </div>
-      {fc && <div className="mu-foot">Prognose <b>{fc.total.toLocaleString('de-DE')}</b> Zuschauer ({Math.round(fc.fill * 100)} %){fc.derby ? ' · Derby' : ''}</div>}
+      {fc && (() => { const o = attendanceOutlook(world, fixture, fc); return <div className="mu-foot" data-tip="Die genaue Zahl gibt es am Spieltag (±5 %)">Erwartung <b>{o.low.toLocaleString('de-DE')}–{o.high.toLocaleString('de-DE')}</b> Zuschauer · Vorverkauf {o.presale.toLocaleString('de-DE')}{fc.derby ? ' · Derby' : ''}</div>; })()}
       {!fc && opp && <div className="mu-foot">Auswärts bei <ClubName c={opp} full /></div>}
     </section>
   );

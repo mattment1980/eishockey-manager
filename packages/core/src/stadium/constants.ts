@@ -71,6 +71,8 @@ export const ST = {
   },
   /** Spieltagsaktion: Abnutzung je Wiederholung in den letzten 4 Heimspielen */
   WEAR: 0.6,
+  /** Tagesschwankung der Zuschauer am Spieltag (±5 %, Wunsch Matthias); vorab gibt es nur Erwartung und Vorverkauf */
+  DAY_SWING: 0.05,
 };
 
 export const r1 = (v: number) => Math.round(v * 10) / 10;

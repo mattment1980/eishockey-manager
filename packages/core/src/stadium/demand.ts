@@ -1,5 +1,5 @@
 /** Stadion: Nachfrage, Prognose je Heimspiel, Heimvorteil */
-import { hash01 } from '../calendar.ts';
+import { hash01, daysBetween } from '../calendar.ts';
 import { C } from '../engine/constants.ts';
 import { overall, toDisplay } from '../ratings.ts';
 import { clamp } from '../rng.ts';
@@ -69,8 +69,12 @@ export function actionBlocked(world: World, club: Club, fixture: Fixture, def: A
 const isFirstHome = (world: World, club: Club, fixture: Fixture) =>
   fixture.stage === 'regular' && !world.competition!.fixtures.some((f) => f.home === club.id && f.stage === 'regular' && f.day < fixture.day);
 
-/** Nachfrage, Zuschauer, Stimmung und Heimvorteil eines Heimspiels (deterministisch) */
-export function homeGameForecast(world: World, fixture: Fixture, opts: { place?: number | null; action?: string | null } = {}): GameForecast {
+/**
+ * Nachfrage, Zuschauer, Stimmung und Heimvorteil eines Heimspiels (deterministisch).
+ * Ohne `gameDay` ist es die Erwartung vorab (ohne Tagesschwankung) – so zeigt die Planung kein Vorwissen.
+ * Mit `gameDay` (Spiel, Abrechnung) kommt die Tagesschwankung des Publikums dazu (±`ST.DAY_SWING`, Wunsch Matthias).
+ */
+export function homeGameForecast(world: World, fixture: Fixture, opts: { place?: number | null; action?: string | null; gameDay?: boolean } = {}): GameForecast {
   const comp = world.competition!;
   const home = world.clubs.find((c) => c.id === fixture.home)!;
   const away = world.clubs.find((c) => c.id === fixture.away)!;
@@ -109,7 +113,7 @@ export function homeGameForecast(world: World, fixture: Fixture, opts: { place?:
   // Aktion
   const action = opts.action !== undefined ? (opts.action ? actionDef(opts.action) ?? null : null) : actionFor(world, home, fixture);
   const k = action ? actionWear(home, action.id) : 1;
-  add('luck', 'Tagesform des Publikums', (hash01(`zuschauer:${fixture.id}:${world.season}`) - 0.5) * 0.08);
+  if (opts.gameDay) add('luck', 'Tagesform des Publikums', (hash01(`zuschauer:${fixture.id}:${world.season}`) - 0.5) * 2 * ST.DAY_SWING);
 
   const base = home.fanBase * ST.FANS_PER_POINT * (0.5 + 0.4 * (home.fanBase / 100));
   const mult = Math.max(0.3, 1 + factors.reduce((t, f) => t + f.pct, 0));
@@ -161,6 +165,27 @@ export function homeGameForecast(world: World, fixture: Fixture, opts: { place?:
   return {
     fixtureId: fixture.id, derby, playoffs, top, base, factors, seats, prices, demand, attendance, away: awayN, free, turnedAway, total, fill,
     atmosphere: r1(atmosphere), homeEdge, tickets: Math.round(tickets), actionId: action?.id ?? null,
+  };
+}
+
+/** Vorab-Anzeige eines Heimspiels: erwartete Spanne und Vorverkauf (die genaue Zahl gibt es erst am Spieltag) */
+export interface AttendanceOutlook { expected: number; low: number; high: number; presale: number; capacity: number }
+
+export function attendanceOutlook(world: World, fixture: Fixture, fc: GameForecast = homeGameForecast(world, fixture)): AttendanceOutlook {
+  const home = world.clubs.find((c) => c.id === fixture.home)!;
+  const cap = home.arena.capacity;
+  const r100 = (x: number) => Math.round(x / 100) * 100;
+  const held = sumOf(heldSeats(world, home, fixture));
+  // Vorverkauf: Dauerkarten von Anfang an, Einzelkarten steigen zum Spieltag hin (4 Wochen vorher 20 %, am Spieltag 85 %)
+  const days = Math.max(0, daysBetween(world.date, fixture.date));
+  const share = clamp(0.85 - (0.65 * days) / 28, 0.2, 0.85);
+  const presale = Math.min(fc.total, held + Math.max(0, fc.total - fc.free - held) * share);
+  return {
+    expected: fc.total,
+    low: Math.min(cap, r100(fc.total * (1 - ST.DAY_SWING))),
+    high: Math.min(cap, r100(fc.total * (1 + ST.DAY_SWING))),
+    presale: Math.round(presale / 10) * 10,
+    capacity: cap,
   };
 }
 

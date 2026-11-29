@@ -1,6 +1,6 @@
 # Übergabe – Stand der Entwicklung
 
-Stand: 29.11.2026 · Kommentar-Katalog, Soundkulisse (Basis) und Hauptmenü in `main` übernommen
+Stand: 29.11.2026 · Kommentar-Katalog, Soundkulisse (Basis), Hauptmenü und Paket „Kleinkram“ in `main` übernommen
 
 Dieses Dokument ist der Einstiegspunkt für jede neue Arbeitssitzung. Es fasst zusammen, was gebaut ist, wie der Code aufgebaut ist, was entschieden wurde und was als Nächstes kommt.
 
@@ -46,7 +46,7 @@ Dieses Dokument ist der Einstiegspunkt für jede neue Arbeitssitzung. Es fasst z
 | Jugend | Jugendarbeit mit Investition (AP 3) | danach |
 | nebenbei | offene Kalibrierungspunkte, mehrere Spielstände, Transfermarkt in der Sommerpause, Wirtschaft nach KI-Events beobachten | offen |
 | später | Multiplayer (Server, Accounts, private Ligen) – bewusst hinten angestellt (Matthias, 27.11.2026) | später |
-| V1.0 | ~~Kommentar-Katalog~~, ~~Soundkulisse (Basis)~~, ~~Hauptmenü~~, Paket „Kleinkram“, mehrere Ligen (1. Liga + zweigleisige 3. Liga) – siehe Fahrplan | als Nächstes |
+| V1.0 | ~~Kommentar-Katalog~~, ~~Soundkulisse (Basis)~~, ~~Hauptmenü~~, ~~Paket „Kleinkram“~~, mehrere Ligen (1. Liga + zweigleisige 3. Liga) – siehe Fahrplan | als Nächstes |
 | V1.1 | Vorbericht/Three Stars, Sponsoren im Live-Spiel, Stadionausbau, Jugend, Magazin u. a. – siehe Fahrplan | nach V1.0 |
 | später | Trait-Entwicklung, Manager-Karriere u. a. | später |
 
@@ -251,6 +251,17 @@ Monate abschließen → Entwicklung → **Training der Woche** (inkl. Überlastu
 - Punkte: **Spiel fortsetzen** (nur mit laufendem Spiel; Wappen, Verein, Saison, Wettbewerbsstand bzw. Sommerpause-Phase, Tabellenplatz), **Neues Spiel** (mit Rückfrage, wenn ein Spiel läuft → Vereinswahl), **Spiel laden** (heute Sicherung aus Datei laden/als Datei sichern; Platzhalter für spätere Speicherplätze), **Mehrspieler** (Platzhalter mit Kennzeichen „bald“), **Editor** (Datenwerkstatt; vor Spielbeginn alles, im laufenden Spiel Namen/Farben), **Einstellungen** (Ton: Musik abschaltbar, Spielgeräusche, Klick).
 - Code: `views/menu/MainMenu.tsx`, Styles `styles/views/10-menu.css`; `App.tsx` mit Bildschirmen `menu | game | editor`. Vereinswahl hat „‹ Hauptmenü“. Die Karte „Spielstand“ unter Verein und der Reiter-Zugang zur Datenwerkstatt sind entfallen (alles im Menü); `SaveCard.tsx` gelöscht.
 
+**Paket „Kleinkram“ (29.11.2026, Entscheidungen Matthias):**
+1. Unterreiter (`.tabs`) ohne sichtbaren Scrollbalken (Windows zeigte Pfeile), wischbar bleibt es.
+2. Reiter „Spieltag“ heißt **„Woche“** (Leiste, Kopfbild, Tooltips, „Zur Woche ▸“).
+3. Kopfzeile am PC: **Letztes Spiel** mit Ergebnis aus eigener Sicht (grün/rot, n.V./n.P.) und **Trend** der letzten 5 (`FormStrip`); unter 1180 px ausgeblendet.
+4. Wochencockpit: Hinweis „Sponsoren: N Pflichttermine offen“ unter dem Titel.
+5. **Sponsor wählen** für Werbedreh (Termin) und Business-Spieltag (Spieltagsaktion in Woche und Stadion): `SponsorPick`, Vorschlag vorausgewählt (`openTerminDeals` in `sponsors/season.ts`); `creditSponsorTermin(world, clubId, dealId?)`; neue Felder `events.plan[].sponsor` und `stadium.actionSponsors` (mit Standardwert, ohne neue Schema-Version).
+6. **Vorplanen:** Läuft die Woche, zeigt das Cockpit „Vorplanen: Woche ab …“ mit Training (Plan bzw. Co-Trainer) und Terminen für die kommende Woche; greift beim nächsten „Woche starten“.
+7. **Liga › Teams › Zuschauer:** Heimspiele, Heim gesamt/Schnitt, Auslastung, Auswärtsspiele, Auswärts gesamt/Schnitt (aus den Heimspiel-Berichten der Gastgeber), sortierbar, Hauptrunde/Nachsaison; `attendanceStats` in `stadium/stats.ts`, im Saisonarchiv als `attendance` (ab dem nächsten Saisonwechsel).
+8. Vorlage der Datenwerkstatt über `store/persistence.ts` (`hasStoredTemplate`, `storeTemplate`, `readTemplate`) – kein direkter `localStorage`-Zugriff mehr im Store.
+9. **Zuschauer erst am Spieltag:** `homeGameForecast` vorab ohne Tagesschwankung = Erwartung; mit `{ gameDay: true }` (Spiel, Heimvorteil, Abrechnung) kommt die Tagesform des Publikums ±5 % dazu (`ST.DAY_SWING`, ersetzt die frühere feste ±4 %). Anzeige vorab nur als Spanne (Erwartung ±5 %, auf 100 gerundet) und **Vorverkauf** (`attendanceOutlook`: Dauerkarten plus Einzelkarten, 4 Wochen vorher 20 %, am Spieltag 85 %); Stimmung und Heimvorteil erst nach dem Spiel. Ergebnisse ändern sich (Fingerabdruck neu). Prüfung: `econ-check` Auslastung 79,6–80,8 %, Heimvorteil Ø 0,041; `pnpm sim calibrate 10` unverändert.
+
 ### Sommerpause – Ausbaustand der Phasen
 
 Festgehalten am 27.11.2026 (Matthias): Die Phasen, die bisher nur Platzhalter sind, werden in der Planung als eigene Aufgabe sauber ausprogrammiert.
@@ -304,7 +315,7 @@ Stand 29.11.2026, Reihenfolge von Matthias. Prio 1 (Positions-Malus), Prio 2 (Au
 1. ~~AP 1 – Kommentar-Katalog ausbauen~~ erledigt 29.11.2026
 2. ~~AP 1 – Soundkulisse~~ Basis erledigt 29.11.2026 (Paket 2 mit weiteren Geräuschen folgt, sobald Matthias sie liefert)
 3. ~~Hauptmenü~~ erledigt 29.11.2026
-4. Paket „Kleinkram“ (siehe Parking Lot; „Zuschauer erst am Spieltag“ als letzter Punkt, weil er Ergebnisse verändert)
+4. ~~Paket „Kleinkram“~~ erledigt 29.11.2026
 5. **Mehrere Ligen** – als allerletzter Punkt der V1.0, zunächst nur 2 zusätzliche Ligen: eine **erste Liga** (nach DEL-Vorbild, über der heutigen Liga) und eine **dritte Liga** (nach Oberliga-Vorbild, **zweigleisig** Nord/Süd). Fantasienamen. Vorher klären: Anzahl Vereine je Liga, Auf-/Abstieg (Plätze, Relegation/Playoffs, Lizenz/Wirtschaftsprüfung wie in der DEL?), Modus der Oberliga (Hauptrunde je Staffel, gemeinsame Playoffs?), Etats und Spielerstärken je Liga, Transfers zwischen den Ligen, Ausländerregeln je Liga, Manager-Wechsel zwischen Ligen. **Technik beachten:** dreimal so viele Vereine/Spieler → Spielstand würde das `localStorage`-Limit (ca. 5 MB; heute schon ca. 2,2 MB) sprengen → Speicher vorher auf IndexedDB umstellen (passt zu den App-Leitplanken) oder fremde Ligen schlanker simulieren/speichern; Simulationszeit je Spieltag prüfen.
 
 Damit ist V1.0 fertig.
@@ -351,16 +362,7 @@ Damit ist V1.0 fertig.
 
 ## Parking Lot
 
-**Paket „Kleinkram“** (Wunsch Matthias, 29.11.2026: kleine Anpassungen sammeln und in einer Sitzung gemeinsam abräumen)
-- Bugfix Desktop: sichtbarer Scrollbalken in einem Menü soll weg (welches Menü genau, vor dem Fix anhand seines Screenshots klären)
-- Reiter „Spieltag“ umbenennen – enthält inzwischen Wochenplanung (Training, Termine, Ereignisse, Spiele) und in der Sommerpause den Sommerkalender. Vorschlag Matthias: „Wochenplanung“; Alternative „Woche“ (kürzer für die Reiterleiste am Handy, passt auch zur Sommerpause). Kopfbild, Tooltips „Zum Spieltag-Cockpit“, Knopf „Weiter ▸“ und Doku mit anpassen.
-- Sponsoren-Pflichttermine sichtbarer: Hinweis in der Kopfleiste des Wochencockpits („Sponsoren: 3 Pflichttermine offen“), solange Termine offen sind
-- Termine vorplanen: Termine (und Training) auch schon für die nächste Woche festlegen, nicht nur im Moment vor „Woche starten“
-- Sponsor wählen: beim Planen von Werbedreh bzw. Business-Spieltag/Sponsorenabend auswählen, für welchen Partner der Pflichttermin zählt (heute automatisch der mit den meisten offenen Terminen, bei Gleichstand der höchste Vertrag; `creditSponsorTermin` in `sponsors/season.ts`); Vorschlag vorausgewählt
-- Aufräumen: Vorlage wird noch direkt in `store.tsx` gespeichert → nach `store/persistence.ts` (App-Leitplanken)
-- Zuschauer erst am Spieltag (Wunsch Matthias, 29.11.2026): Die Aktionsplanung (Verein › Stadion, Wochenstreifen) zeigt heute schon die genaue Zuschauerzahl und Stimmung künftiger Heimspiele – das wirkt wie Vorwissen. Stattdessen vorab nur **Vorverkauf** (verkaufte Karten bis heute, steigt zum Spieltag) und **Erwartung** als Spanne/Tendenz; Stimmung erst nach dem Spiel. Die echte Zahl am Spieltag bekommt eine Tagesschwankung (heute ist `homeGameForecast` deterministisch, Abweichung nur durch veränderte Lage). Achtung: Zuschauer wirken über `homeEdge` auf die Engine → Fingerabdruck ändert sich, danach `npx tsx scripts/econ-check.ts 4 2026` und `pnpm sim calibrate 10`.
-- Zuschauerstatistik in Liga › Teams (Wunsch Matthias, 29.11.2026): je Verein Heim (gesamt, Schnitt, Auslastung) und Auswärts (gesamt, Schnitt), sortierbar; Daten liegen schon in `stadium.games` (Heimspiel-Berichte mit Gegner) – Auswärtswerte aus den Berichten der Gegner; auch für archivierte Saisons ins Saisonarchiv übernehmen.
-- Kopfzeile: neben „Nächstes Spiel“ auch **letztes Spiel mit Ergebnis** (z. B. „@ WEI 1:0“) und **Trend der letzten 5** als farbige Kästchen (S/N, nach Verlängerung bzw. Penaltys heller oder mit Kennung n.V./n.P., Tooltip mit Gegner und Ergebnis) (Wunsch Matthias, 29.11.2026). Form-Daten gibt es schon (`standings.ts`, Form-Spalte der Tabelle). Entscheidung Matthias: nur am Desktop; bei schmalem Fenster (unter 1180 px) fallen letztes Spiel und Trend weg.
+**Paket „Kleinkram“** – erledigt 29.11.2026 (siehe oben). Neue Kleinigkeiten hier wieder sammeln.
 
 **Grafik**
 - Wappen-Upload bzw. Wappen-Platzhalter (10 Wappen in `images/crests/` liegen bereit)

@@ -80,7 +80,7 @@ export function matchInputFor(world: World, fixture: Fixture): MatchInput {
     format: fmt,
     keepEvents: false,
     // Heimvorteil aus Menge und Stimmung der Zuschauer
-    homeEdge: homeGameForecast(world, fixture).homeEdge,
+    homeEdge: homeGameForecast(world, fixture, { gameDay: true }).homeEdge,
   };
 }
 
@@ -147,7 +147,7 @@ export function playDay(world: World, preplayed: Record<string, MatchResult> = {
   if (todays.length) w = runWeekEvents(w, date);
   if (todays.length) w = resolveOpenEvents(w);
   // Zuschauer vor dem Anpfiff (Nachfrage, Stimmung, Heimvorteil); Abrechnung nach dem Spiel
-  const forecasts = new Map<string, GameForecast>(todays.map((f) => [f.id, homeGameForecast(w, f)]));
+  const forecasts = new Map<string, GameForecast>(todays.map((f) => [f.id, homeGameForecast(w, f, { gameDay: true })]));
   for (const f of todays) {
     const res = preplayed[f.id] ?? simulateMatch({ ...matchInputFor(w, f), homeEdge: forecasts.get(f.id)!.homeEdge });
     results[f.id] = res;

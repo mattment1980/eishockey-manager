@@ -9,7 +9,7 @@ Stand: 29.11.2026 · Reihenfolge festgelegt von Matthias. Alles, was hier nicht 
 | 1 | Kommentar-Katalog ✅ (29.11.2026) | Live-Spiel klingt wie ein echter Kommentator | kurzer Hörtest, Lieblingssprüche gerne | 1–2 |
 | 2 | Soundkulisse ✅ Basis (29.11.2026) | Klick, Hallengeräusche, Torhorn, Musik | Sounds erzeugen nach Liste | 0,5 (Liste) + 1 (Einbau) |
 | 3 | Hauptmenü ✅ (29.11.2026) | Neues Spiel, Speichern/Laden, Editor, Einstellungen an einer Stelle | Entscheidung Logo/Knopf | 1 |
-| 4 | Paket „Kleinkram“ | 9 kleine Verbesserungen | Screenshot zum Scrollbalken | 1–2 |
+| 4 | Paket „Kleinkram“ ✅ (29.11.2026) | 9 kleine Verbesserungen | Screenshot zum Scrollbalken | 1–2 |
 | 5 | Mehrere Ligen | 1. Liga + DEL2-Liga + zweigleisige 3. Liga mit Auf- und Abstieg | Konzept-Runde (Fragen unten) | 0,5 (Konzept) + 1 (Speicher) + 2–3 (Ligen) |
 | | **Abschluss V1.0** | Gesamttest, Kalibrierung, Übergabe | eine Saison durchspielen | 1 |
 
@@ -53,7 +53,10 @@ Umgesetzt wie unten beschrieben, mit Hintergrundbild von Matthias; Details in de
 - Verein › Spielstand entfällt bzw. verweist ins Menü
 - **Prüfen:** Bildschirmfotos Desktop/Handy; Neues Spiel und Laden durchspielen
 
-## 4 · Paket „Kleinkram“
+## 4 · Paket „Kleinkram“ – erledigt 29.11.2026
+
+Alle 9 Punkte umgesetzt (Reiter heißt „Woche“, Vorplanen eine Woche, Tagesschwankung ±5 %); Details in der Übergabe.
+
 
 Reihenfolge so, dass Punkte mit Wirkung auf Ergebnisse am Ende stehen.
 
