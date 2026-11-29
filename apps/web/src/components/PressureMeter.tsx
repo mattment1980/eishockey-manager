@@ -16,7 +16,8 @@ const W = 1000, H = 34; // halbe Höhe
  * Druckmeter unter der Eisfläche: Verlauf des Drucks über das Spiel (oben Heim, unten Gäste),
  * Tore als Punkte, Drittelpausen als Linien, links die aktuelle Tendenz.
  */
-export function PressureMeter({ tl, now, sides, colors }: Props) {
+export function PressureMeter({ tl, now: now0, sides, colors }: Props) {
+  const now = Math.max(0, now0); // vor dem Anpfiff kann die Uhr leicht negativ sein
   const series = useMemo(() => pressureSeries(tl), [tl]);
   const periods = useMemo(() => tl.events.filter((e) => e.type === 'periodStart' && e.t > 0).map((e) => e.t), [tl]);
   // Achse: reguläre Spielzeit, Verlängerung erst wenn sie läuft (sonst verrät die Grafik sie)

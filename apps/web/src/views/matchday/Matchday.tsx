@@ -117,6 +117,7 @@ export function Matchday({ onTraining, onLeague }: { onTraining: () => void; onL
         <div className="cockpit-title">
           <b>{week ? `Woche ${week0} – ${week1}` : 'Woche'}</b>
           <span className="muted small">{stageLabel(comp, club.id)}</span>
+          {week && world.date < week.start && <span className="muted small" data-tip="Bis zum ersten Spieltag läuft die Zeit (Training, Monatsabrechnung, Markt) beim ersten Spiel automatisch ab.">Heute ist der {formatDate(world.date)} – das ist die erste Woche der Saison</span>}
           {openTermine > 0 && <span className="tag cockpit-sponsor" data-tip="Pflichttermine aus den Sponsorenverträgen: Termin „Werbedreh“ oder Spieltagsaktion „Business-Spieltag“ – offene Termine kosten Zufriedenheit">Sponsoren: {openTermine} Pflichttermin{openTermine > 1 ? 'e' : ''} offen</span>}
         </div>
         {week && (
