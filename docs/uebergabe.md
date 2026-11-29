@@ -46,7 +46,7 @@ Dieses Dokument ist der Einstiegspunkt für jede neue Arbeitssitzung. Es fasst z
 | Jugend | Jugendarbeit mit Investition (AP 3) | danach |
 | nebenbei | offene Kalibrierungspunkte, mehrere Spielstände, Transfermarkt in der Sommerpause, Wirtschaft nach KI-Events beobachten | offen |
 | später | Multiplayer (Server, Accounts, private Ligen) – bewusst hinten angestellt (Matthias, 27.11.2026) | später |
-| V1.0 | ~~Kommentar-Katalog~~, ~~Soundkulisse (Basis)~~, ~~Hauptmenü~~, ~~Paket „Kleinkram“~~, Ligensystem (Branch `ligensystem`, `docs/ligensystem.md`) – Test durch Matthias, dann Merge | in Arbeit |
+| V1.0 | ~~Kommentar-Katalog~~, ~~Soundkulisse (Basis)~~, ~~Hauptmenü~~, ~~Paket „Kleinkram“~~, Ligensystem (Branch `ligensystem`, `docs/ligensystem.md`) – Test durch Matthias, dann Merge; **ToDo Balancing der Ligen** (Entwicklungsgrenze je Liga mit Wechselwunsch, mehr starke Ausländer – siehe `docs/ligensystem.md`) | in Arbeit |
 | V1.1 | Vorbericht/Three Stars, Sponsoren im Live-Spiel, Stadionausbau, Jugend, Magazin u. a. – siehe Fahrplan | nach V1.0 |
 | später | Trait-Entwicklung, Manager-Karriere u. a. | später |
 

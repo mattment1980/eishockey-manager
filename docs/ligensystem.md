@@ -78,3 +78,12 @@ Stand: 29.11.2026 · Branch `ligensystem` (Rücksprungpunkt V0.99: Branch `relea
 | OL Süd | 8,3 / 9,0 (8,1–9,9) | 8,5 / 9,0 | 8,6 / 9,0 |
 
 Etats Ø: HBL ≈ 12 Mio, HBL2 ≈ 4 Mio, Oberliga ≈ 1,5 Mio. Offen: Die Ligen nähern sich langsam an (Abstand HBL–Oberliga von ≈ 4,4 auf ≈ 3 Punkte); HBL-Vereine finden nicht genug starke Spieler und sparen Geld an (Konto Ø nach 6 Saisons ≈ 12 Mio).
+
+## ToDo: Balancing der Ligen (Entscheidung Matthias, 29.11.2026)
+
+Beides umsetzen, danach Spread über 6–10 Saisons messen:
+
+1. **Entwicklungsgrenze je Liga:** Spieler entwickeln sich nur bis zu einer Obergrenze, die zur Liga passt – Oberliga bis ≈ 9–10, HBL2 bis ≈ 13–14, HBL ohne (bzw. höher). Oberhalb der Grenze stagniert der Spieler und **will unbedingt wechseln** (Wechselwunsch, z. B. im Exit-Gespräch und bei Angeboten aus höheren Ligen). In höheren Ligen oberhalb einer gewissen Stärke schnellere Entwicklung.
+2. **Mehr starke Ausländer auf dem Markt:** Gezielt starke Importspieler (vor allem für die HBL), wenn dort Plätze frei sind.
+
+Ziel: Abstand HBL – Oberliga bleibt über die Jahre etwa auf dem Startwert (Teamstärke ≈ 4 Punkte), HBL-Vereine nutzen ihren Etat.
