@@ -5,7 +5,7 @@ import {
   regionOf, archiveSeason, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium,
 } from '@ehm/core';
 import type { Club, League } from '@ehm/schema';
-import { NEWCOMER_CITIES, NEWCOMER_COLORS, NEWCOMER_NICKS } from './leagueSystem.ts';
+import { NEWCOMER_CITIES, NEWCOMER_COLORS, NEWCOMER_NICKS, STRONG_IMPORTS, FRESH_LEVELS } from './leagueSystem.ts';
 import { WorldGenerator, ensureStaff } from './generator.ts';
 import { IMPORT_ORIGINS } from './names.ts';
 import { posGroup } from '@ehm/core';
@@ -122,11 +122,32 @@ export function seasonTransition(input: World): World {
   const openSlots = world.clubs.filter((c) => c.matchplan).reduce((s, c) => s + Math.max(0, 25 - (signed.get(c.id) ?? 0)), 0);
   const freeNow = players.filter((p) => !p.contract && !p.nextContract).length;
   const freshCount = multi ? Math.max(60, Math.min(400, openSlots + 160 - freeNow)) : 36;
-  for (let i = 0; i < freshCount; i++) {
+  const strong: Player[] = [];
+  // Starke Ausländer für die oberen Ligen, wenn dort Lizenzen frei sind (Balancing der Ligen, Entscheidung Matthias 29.11.2026)
+  if (multi) {
+    for (const [level, cfg] of Object.entries(STRONG_IMPORTS)) {
+      const freeSlots = world.clubs.filter((c) => c.matchplan).reduce((sum, c) => {
+        const leagueId = lg.league.get(c.id) ?? c.leagueId;
+        const league = world.leagues.find((l) => l.id === leagueId);
+        if (!league || league.level !== Number(level)) return sum;
+        const imps = players.filter((p) => (p.nextContract?.clubId ?? p.contract?.clubId) === c.id && isImport(p)).length;
+        return sum + Math.max(0, rulesOfLeague(world, leagueId).importSlotsRoster - imps);
+      }, 0);
+      const n = Math.min(cfg.max, Math.round(freeSlots * cfg.perSlot) + cfg.extra);
+      for (let i = 0; i < n; i++) {
+        const pos = rng.weighted(positions, [3, 3, 3, 3, 3, 1.5]);
+        const nat = rng.weighted(IMPORT_ORIGINS.map((o) => o[0]), IMPORT_ORIGINS.map((o) => o[1]));
+        strong.push(gen.generatePlayer({ position: pos, quality: rng.normal(cfg.quality, cfg.sd), age: rng.int(cfg.age[0], cfg.age[1]), nationality: nat, clubId: null }));
+      }
+    }
+  }
+  fresh.push(...strong);
+  // die starken Ausländer zählen zur Gesamtmenge (sonst wird der Markt insgesamt stärker und die unteren Ligen mit)
+  for (let i = strong.length; i < freshCount; i++) {
     const pos = rng.weighted(positions, [3, 3, 3, 3, 3, 1.2]);
     const imp = rng.chance(0.45);
     const nat = imp ? rng.weighted(IMPORT_ORIGINS.map((o) => o[0]), IMPORT_ORIGINS.map((o) => o[1])) : 'DE';
-    const lvl = multi ? rng.weighted([26, 4, -14], [0.35, 0.35, 0.3]) : 0;
+    const lvl = multi ? rng.weighted(FRESH_LEVELS.map((x) => x[0]), FRESH_LEVELS.map((x) => x[1])) : 0;
     fresh.push(gen.generatePlayer({ position: pos, quality: rng.normal(imp ? 98 : 88, 8) + lvl, age: rng.int(19, 32), nationality: nat, clubId: null }));
   }
   players = [...players, ...fresh];

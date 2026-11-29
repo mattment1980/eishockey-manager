@@ -59,6 +59,19 @@ export const LEVEL_QUALITY: Record<number, number> = { 1: 24, 2: 0, 3: -17, 4: -
 /** Ausländer im Startkader je Stufe */
 export const LEVEL_IMPORTS: Record<number, number> = { 1: 9, 2: 4, 3: 3, 4: 1 };
 
+/** Niveau der übrigen neuen Vereinslosen beim Saisonwechsel: [Aufschlag intern gegenüber der 2. Liga, Gewicht] */
+export const FRESH_LEVELS: [number, number][] = [[26, 0.35], [4, 0.35], [-14, 0.3]];
+
+/**
+ * Starke Ausländer, die beim Saisonwechsel zusätzlich auf den Markt kommen (je Stufe):
+ * Anzahl = freie Ausländerlizenzen der Stufe × `perSlot` + `extra` (höchstens `max`), Stärke intern (130 = Anzeige 13).
+ * Damit finden die Vereine der 1. Liga genug Verstärkung für ihren Etat (Balancing der Ligen, 29.11.2026).
+ */
+export const STRONG_IMPORTS: Record<number, { quality: number; sd: number; age: [number, number]; perSlot: number; extra: number; max: number }> = {
+  1: { quality: 136, sd: 7, age: [23, 30], perSlot: 1.5, extra: 8, max: 40 },
+  2: { quality: 112, sd: 6, age: [22, 31], perSlot: 0.5, extra: 2, max: 12 },
+};
+
 /** Regionen der bisherigen 14 Vereine der 2. Liga (für den Abstieg in die Oberliga) */
 export const REGION_L2: Record<string, ClubRegion> = {
   OST: 'north', FAL: 'south', HOM: 'south', GRB: 'north', RAB: 'north', LIN: 'south', EIS: 'south',

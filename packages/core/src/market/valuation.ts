@@ -3,6 +3,7 @@ import { daysBetween, hash01 } from '../calendar.ts';
 import { teamStrength } from '../lineup.ts';
 import { leagueOfClub, payFactorOf } from '../leagues.ts';
 import { ageOn, overall, toDisplay } from '../ratings.ts';
+import { aboveLeagueCap } from '../development.ts';
 import type { Club, Contract, Perks, Player, Terms, World } from '@ehm/schema';
 import { PERK_COST, group, isImportDE, roleIdx } from './labels.ts';
 
@@ -195,6 +196,9 @@ export function credibilityOf(world: World, clubId: string): number {
   return world.market.credibility[clubId] ?? 0.8;
 }
 
+/** Abzug für Angebote aus einer Liga, deren Entwicklungsgrenze der Spieler schon erreicht hat */
+export const CAP_WISH = 0.3;
+
 /** Nutzenwert eines Angebots aus Sicht des Spielers (0 ≈ fair, > 0 attraktiv). */
 export function offerUtility(world: World, p: Player, clubId: string, terms: Terms, forSeason: number): number {
   const pr = preferences(world, p);
@@ -232,11 +236,14 @@ export function offerUtility(world: World, p: Player, clubId: string, terms: Ter
   const level = leagueOfClub(world, clubId).level;
   const fitLevel = fitPayFactor(world, p) >= 1.5 ? 1 : fitPayFactor(world, p) >= 0.8 ? 2 : 3;
   const prestige = -(0.12 + 0.1 * pr.sport) * Math.max(0, level - fitLevel) + 0.04 * Math.max(0, fitLevel - level);
-  const loyalty = p.contract?.clubId === clubId
+  // Über der Entwicklungsgrenze der Liga: Spieler will unbedingt höher spielen (Entscheidung Matthias 29.11.2026)
+  const stuck = aboveLeagueCap(world, p, clubId);
+  const capWish = stuck ? -(CAP_WISH + 0.1 * pr.sport) : 0;
+  const loyalty = stuck ? 0 : p.contract?.clubId === clubId
     ? 0.12 + (p.condition.morale - 55) / 250 - p.contract.promises.filter((x) => x.status === 'broken').length * 0.1
     : 0;
   const noise = (hash01(`passt:${p.id}:${clubId}`) - 0.5) * 0.2;
-  return pr.money * money + pr.role * role + pr.sport * sport * 0.5 + pr.security * security + clauses + promises + attract + prestige + loyalty + noise;
+  return pr.money * money + pr.role * role + pr.sport * sport * 0.5 + pr.security * security + clauses + promises + attract + prestige + capWish + loyalty + noise;
 }
 
 /** Mindestnutzen, ab dem der Spieler unterschreibt – sinkt, wenn die Frist verstrichen ist. */

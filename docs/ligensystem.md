@@ -79,11 +79,24 @@ Stand: 29.11.2026 · Branch `ligensystem` (Rücksprungpunkt V0.99: Branch `relea
 
 Etats Ø: HBL ≈ 12 Mio, HBL2 ≈ 4 Mio, Oberliga ≈ 1,5 Mio. Offen: Die Ligen nähern sich langsam an (Abstand HBL–Oberliga von ≈ 4,4 auf ≈ 3 Punkte); HBL-Vereine finden nicht genug starke Spieler und sparen Geld an (Konto Ø nach 6 Saisons ≈ 12 Mio).
 
-## ToDo: Balancing der Ligen (Entscheidung Matthias, 29.11.2026)
-
-Beides umsetzen, danach Spread über 6–10 Saisons messen:
-
-1. **Entwicklungsgrenze je Liga:** Spieler entwickeln sich nur bis zu einer Obergrenze, die zur Liga passt – Oberliga bis ≈ 9–10, HBL2 bis ≈ 13–14, HBL ohne (bzw. höher). Oberhalb der Grenze stagniert der Spieler und **will unbedingt wechseln** (Wechselwunsch, z. B. im Exit-Gespräch und bei Angeboten aus höheren Ligen). In höheren Ligen oberhalb einer gewissen Stärke schnellere Entwicklung.
-2. **Mehr starke Ausländer auf dem Markt:** Gezielt starke Importspieler (vor allem für die HBL), wenn dort Plätze frei sind.
+## Balancing der Ligen (umgesetzt 29.11.2026, Entscheidung Matthias)
 
 Ziel: Abstand HBL – Oberliga bleibt über die Jahre etwa auf dem Startwert (Teamstärke ≈ 4 Punkte), HBL-Vereine nutzen ihren Etat.
+
+1. **Entwicklungsgrenze je Liga** (`DEV.LEVEL_CAP` in `core/development.ts`): Oberliga 95 (Anzeige 9,5), HBL2 135 (13,5), HBL ohne. Nur wenn es mehrere spielende Ligen gibt und darüber noch eine liegt. Oberhalb der Grenze wächst ein Spieler nur noch mit `CAP_STALL` (10 %) – im Sommer zählt schon der neue Verein. Starke Spieler entwickeln sich oben schneller (`LEVEL_BOOST`: HBL ab 11,5 ×1,15, HBL2 ab 11,0 ×1,05). Anzeige: Tempo „Ligagrenze“ im Profil, Kader und Nachwuchs.
+2. **Wechselwunsch** (`CAP_WISH` in `market/valuation.ts`): Über der Grenze bewertet ein Spieler jedes Angebot aus einer Liga mit Grenze deutlich schlechter (−0,3 bis −0,4, keine Treue zum eigenen Verein) – er wartet auf eine höhere Liga. Exit-Gespräch „Ich will höher spielen“ (`higher` in `exitTalks.ts`): mitziehen, 20 % mehr Gehalt oder freigeben.
+3. **Starke Ausländer** (`STRONG_IMPORTS` in `data/leagueSystem.ts`): beim Saisonwechsel je freie Ausländerlizenz der HBL 1,5 Spieler (+8, höchstens 40) mit Stärke ≈ 13,6, für die HBL2 0,5 je Lizenz (+2) mit ≈ 11,2. Sie zählen zur Gesamtmenge der neuen Vereinslosen (`FRESH_LEVELS`), der Markt wird insgesamt nicht größer.
+
+**Messung** (`npx tsx scripts/league-check.ts 6 2026`, Teamstärke Ø):
+
+| | Start | vorher nach 6 Saisons | jetzt nach 6 Saisons |
+|---|---|---|---|
+| HBL | 13,4 | 12,4 | 12,9 |
+| HBL2 | 10,8 | 10,2 | 10,5 |
+| OL Nord | 8,9 | 9,7 | 9,4 |
+| OL Süd | 9,0 | 9,0 | 9,6 |
+| Abstand HBL – Oberliga | 4,45 | ≈ 3,05 | ≈ 3,4 |
+
+Wirtschaft (`econ-check 3`): HBL-Gehälter 62–65 % des Etats, Konto Ø 5,8 Mio nach zwei Saisons.
+
+**Offen:** Die HBL hält ihr Niveau jetzt besser, die Oberliga steigt aber weiter um ≈ 0,5. Ursache laut Auswertung: Die starken Spieler der Oberliga kommen kaum aus der eigenen Entwicklung (die Grenze greift), sondern von oben – Veteranen aus HBL/HBL2, die mit dem Alter absteigen, Absteiger-Kader und Vereinslose. Mögliche nächste Hebel (mit Matthias klären): Oberliga-Etats für teure Veteranen knapper, Veteranen bevorzugen Karriereende statt Oberliga, Kader der Absteiger stärker ausdünnen.

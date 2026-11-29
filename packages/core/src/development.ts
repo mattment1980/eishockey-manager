@@ -1,4 +1,4 @@
-import { compOf, fixturesOfClub } from './leagues.ts';
+import { compOf, fixturesOfClub, levelOfClub } from './leagues.ts';
 import type { World, Player, SkaterAttribute, GoalieAttribute, News, TestDay } from '@ehm/schema';
 import { SKATER_ATTRIBUTES, GOALIE_ATTRIBUTES } from '@ehm/schema';
 import { overall, toDisplay, ageOn, talentStars } from './ratings.ts';
@@ -39,7 +39,51 @@ export const DEV = {
   GOALIE_AGE_SHIFT: 2,
   /** Chance auf einen Entwicklungssprung im Sommer (bei großer Lücke) */
   JUMP_CHANCE: 0.12,
+  /**
+   * Entwicklungsgrenze je Liga-Stufe (interne Punkte, 95 = Anzeige 9,5; Entscheidung Matthias 29.11.2026):
+   * Oberliga ≈ 9,5, 2. Liga ≈ 13,5, 1. Liga ohne Grenze. Darüber stagniert der Spieler und will in eine höhere Liga.
+   */
+  LEVEL_CAP: { 2: 135, 3: 95, 4: 85 } as Record<number, number>,
+  /** Anteil des normalen Wachstums oberhalb der Grenze */
+  CAP_STALL: 0.1,
+  /** Starke Spieler entwickeln sich in höheren Ligen schneller: ab Gesamtstärke `from` Faktor `factor` */
+  LEVEL_BOOST: { 1: { from: 115, factor: 1.15 }, 2: { from: 110, factor: 1.05 } } as Record<number, { from: number; factor: number }>,
 } as const;
+
+/** Liga-Stufe für die Entwicklung – nur mit mehreren spielenden Ligen (eine Liga allein hat keine Grenze) */
+function devLevel(world: World, clubId: string | null | undefined): number | null {
+  if (!clubId || !world.clubs.some((c) => c.id === clubId)) return null;
+  const playable = world.leagues.filter((l) => l.playable);
+  if (playable.length < 2) return null;
+  return levelOfClub(world, clubId);
+}
+
+/** Entwicklungsgrenze eines Vereins (null = keine) */
+export function devCapOfClub(world: World, clubId: string | null | undefined): number | null {
+  const level = devLevel(world, clubId);
+  if (level === null || !world.leagues.some((l) => l.playable && l.level < level)) return null;
+  return DEV.LEVEL_CAP[level] ?? null;
+}
+
+/** Spieler liegt über der Entwicklungsgrenze seiner Liga – er stagniert und will in eine höhere Liga */
+export function aboveLeagueCap(world: World, p: Player, clubId = p.contract?.clubId): boolean {
+  const cap = devCapOfClub(world, clubId);
+  return cap !== null && overall(p) >= cap;
+}
+
+/** Ligafaktor auf das Wachstum (Grenze bzw. schnellere Entwicklung in höheren Ligen) */
+function leagueGrowth(world: World, clubId: string | null | undefined, ovr: number, growth: number): number {
+  const level = devLevel(world, clubId);
+  if (level === null) return growth;
+  const boost = DEV.LEVEL_BOOST[level];
+  let g = boost && ovr >= boost.from ? growth * boost.factor : growth;
+  const cap = devCapOfClub(world, clubId);
+  if (cap !== null && g > 0) {
+    const room = Math.max(0, cap - ovr);
+    g = g <= room ? g : room + (g - room) * DEV.CAP_STALL;
+  }
+  return g;
+}
 
 type Cls = 'physical' | 'technical' | 'mental' | 'fixed';
 
@@ -88,6 +132,12 @@ export interface DevFactors {
   total: number;
   /** Abstand zum Potenzial (intern) */
   gap: number;
+  /** Liga: schnellere Entwicklung starker Spieler in höheren Ligen (1 = keine) */
+  league: number;
+  /** Entwicklungsgrenze der Liga (intern), null = keine */
+  cap: number | null;
+  /** über der Grenze: stagniert, will in eine höhere Liga */
+  capped: boolean;
 }
 
 /** Eiszeitfaktor aus der laufenden Saison (Tribüne bremst, viel Eiszeit fördert) */
@@ -120,7 +170,13 @@ export function devFactors(world: World, p: Player, date: string, withTraining =
   const talent = talentSpeed(p.hidden.potential);
   const playtime = playtimeFactor(world, p);
   const training = withTraining && clubId ? trainingDev(world.clubs.find((c) => c.id === clubId), p).factor : 1;
-  return { age, talent, playtime, coach, mentor, personality, training, total: talent * playtime * coach * mentor * personality * training, gap: Math.max(0, p.hidden.potential - overall(p)) };
+  const ovr = overall(p);
+  const level = devLevel(world, clubId);
+  const boost = level !== null ? DEV.LEVEL_BOOST[level] : undefined;
+  const league = boost && ovr >= boost.from ? boost.factor : 1;
+  const cap = devCapOfClub(world, clubId);
+  const capped = cap !== null && ovr >= cap && p.hidden.potential > ovr;
+  return { age, talent, playtime, coach, mentor, personality, training, league, cap, capped, total: talent * playtime * coach * mentor * personality * training * league * (capped ? DEV.CAP_STALL : 1), gap: Math.max(0, p.hidden.potential - ovr) };
 }
 
 type AttrMap = Record<string, number>;
@@ -155,10 +211,16 @@ export function developPlayer(world: World, p: Player, date: string, share: numb
   const ovr = overall(p);
   const gap = Math.max(0, p.hidden.potential - ovr);
   // gewünschter Zuwachs der Gesamtstärke in diesem Schritt
-  let growth = gap * DEV.YEAR_RATE * share * f.total * summerForm * (plan?.growth ?? 1);
+  // Ligafaktoren (Grenze, schnellere Entwicklung oben) wirken erst unten in `leagueGrowth`
+  const baseTotal = f.talent * f.playtime * f.coach * f.mentor * f.personality * f.training;
+  let growth = gap * DEV.YEAR_RATE * share * baseTotal * summerForm * (plan?.growth ?? 1);
   // Entwicklungssprung im Sommer
   const jump = declineShare > 0 && gap > 12 && ageG <= 23 && hash01(`${tag}:${p.id}:sprung`) < DEV.JUMP_CHANCE * f.talent;
   if (jump) growth += gap * 0.25;
+  // Liga: Grenze (darüber kaum Wachstum) und schnellere Entwicklung starker Spieler oben;
+  // im Sommer zählt schon der neue Verein (Vertrag ab der nächsten Saison)
+  const devClub = declineShare > 0 ? p.nextContract?.clubId ?? p.contract?.clubId : p.contract?.clubId;
+  growth = leagueGrowth(world, devClub, ovr, growth);
   const noise = (k: string) => 0.6 + hash01(`${tag}:${p.id}:${k}`) * 0.8; // 0,6 … 1,4
   const next = { skater: { ...p.skater } as AttrMap, goalie: p.goalie ? ({ ...p.goalie } as AttrMap) : undefined };
 

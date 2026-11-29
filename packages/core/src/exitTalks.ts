@@ -3,6 +3,8 @@ import { compOf, humanComp } from './leagues.ts';
 import { hash01 } from './calendar.ts';
 import { hasTrait } from './chemistry.ts';
 import { ageOn, overall } from './ratings.ts';
+import { aboveLeagueCap } from './development.ts';
+import { leagueOfClub } from './leagues.ts';
 import { expectedSalary, marketSalary } from './market/index.ts';
 import { bookExpense } from './economy.ts';
 import { regularDays } from './competition.ts';
@@ -104,6 +106,21 @@ export const TOPICS: TalkTopic[] = [
           : { text: `${name(c.p)} gibt euch noch etwas Zeit.`, tone: 'neutral', startMorale: 0 }) },
       { id: 'farewell', label: 'Wir planen ohne dich', hint: 'ehrlich – er geht im Guten',
         resolve: (c) => ({ text: `${name(c.p)} schluckt kurz, bedankt sich dann für die gemeinsame Zeit.`, tone: 'neutral', startMorale: -4 * c.trait('teamplayer') }) },
+    ],
+  },
+  {
+    // Über der Entwicklungsgrenze der Liga: will höher spielen (Balancing der Ligen, Entscheidung Matthias 29.11.2026)
+    id: 'higher', title: 'Ich will höher spielen',
+    say: (c) => `„Ich bin zu gut für die ${leagueOfClub(c.world, c.club.id).name}. Hier komme ich nicht mehr weiter – ich will in eine höhere Liga.“`,
+    fallback: 'together',
+    answers: [
+      { id: 'together', label: 'Wir wollen selbst hoch – geh den Weg mit uns', hint: 'Teamplayer bleiben motiviert, andere zieht es weiter weg',
+        resolve: (c) => (c.roll('together') < 0.3 + 0.35 * c.trait('teamplayer') + 0.15 * c.trait('leader')
+          ? { text: `${name(c.p)} lässt sich überzeugen: „Dann steigen wir eben zusammen auf.“`, tone: 'good', startMorale: 4 }
+          : { text: `${name(c.p)} glaubt nicht so recht daran. Sein Berater hört sich weiter um.`, tone: 'mixed', startMorale: -4 }) },
+      { id: 'pay', label: 'Bleib – wir legen beim Gehalt 20 % drauf', hint: 'Moral +, kostet ab sofort; der Wunsch nach einer höheren Liga bleibt',
+        resolve: (c) => ({ text: `${name(c.p)} nimmt das Geld gern – sportlich bleibt der Wunsch.`, tone: 'mixed', startMorale: 2, effects: [{ kind: 'raise', pct: 0.2 }] }) },
+      { ...release, label: 'Dann geh – wir legen dir keine Steine in den Weg', resolve: (c) => ({ text: `${name(c.p)} bedankt sich. Sein Vertrag wird zum Saisonwechsel aufgelöst – er sucht sich einen Verein in einer höheren Liga.`, tone: 'good', startMorale: 0, effects: [{ kind: 'release' }] }) },
     ],
   },
   {
@@ -253,6 +270,7 @@ export function talkTopic(world: World, p: Player): string {
   const c = ctxOf(world, club, p);
   const role = p.contract!.role;
   if (p.contract!.untilSeason <= world.season && !p.nextContract) return 'future';
+  if (c.age <= 31 && aboveLeagueCap(world, p)) return 'higher';
   if (c.age >= 33) return 'veteran';
   if (p.condition.morale < 35) return 'unhappy';
   const lowIce = p.position === 'G'
