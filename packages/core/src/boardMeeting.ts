@@ -1,7 +1,8 @@
 import type { World, Club } from '@ehm/schema';
 import { hash01 } from './calendar.ts';
-import { businessManager } from './sponsors.ts';
+import { businessManager } from './sponsors/index.ts';
 import { bookExpense } from './economy.ts';
+import { humanClub } from './managers.ts';
 
 /**
  * Vorstandssitzung (Sommerpause, Phase Saisonbilanz).
@@ -35,7 +36,7 @@ export const PACKAGES: BoardPackage[] = [
   { id: 'savings', label: 'Konsolidierung', text: 'Weniger Gehaltsrahmen, dafür geringere sportliche Erwartungen.', salaryFactor: 0.92, goalShift: -1, grantShare: 0 },
 ];
 
-const human = (world: World): Club | undefined => world.clubs.find((c) => c.controller.type === 'human');
+const human = humanClub;
 const upd = (world: World, f: (b: NonNullable<World['offseason']>['board']) => NonNullable<World['offseason']>['board']): World =>
   world.offseason ? { ...world, offseason: { ...world.offseason, board: f(world.offseason.board) } } : world;
 

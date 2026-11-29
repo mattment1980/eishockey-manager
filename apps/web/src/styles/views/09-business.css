@@ -1,0 +1,66 @@
+/* Staff-Markt, Events, Sponsoren, Stadion */
+/* Staff-Markt & medizinische Abteilung */
+.staff-market { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; }
+.staff-market li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.staff-market li:first-child { border-top: 0; }
+.market-opts { margin: 8px 0 2px; gap: 8px; flex-wrap: wrap; }
+.med-summary .kpis { margin-top: 6px; }
+
+/* Events: Termine, Zufallsereignisse, Vereinsleben */
+.week-termine { background: var(--panel-2); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+.termin-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 8px; align-items: center; }
+.termin-picker { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.termin-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.termin-list li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.termin-list li:first-child { border-top: 0; }
+.termin-list li.blocked { opacity: 0.55; }
+.termin-list li > div:first-child { flex: 1 1 16rem; min-width: 0; }
+.pro { color: var(--good); }
+.con { color: #f4a3a3; }
+.tag.cat-team { background: color-mix(in srgb, var(--ice) 22%, transparent); }
+.tag.cat-economy { background: color-mix(in srgb, var(--warn) 22%, transparent); }
+.tag.cat-fans { background: color-mix(in srgb, var(--good) 22%, transparent); }
+.event-card { border-left: 4px solid var(--warn); }
+.event-card h3 { margin: 2px 0 6px; }
+.event-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 8px; margin: 10px 0 6px; }
+.event-option { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-align: left; padding: 10px 12px; height: auto; white-space: normal; }
+.event-log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.event-log li { display: grid; grid-template-columns: minmax(0, 8rem) minmax(0, 1fr); gap: 10px; padding: 7px 0 7px 10px; border-top: 1px solid #1b2740; border-left: 4px solid var(--line); }
+.event-log li > span:first-child { font-family: var(--cond); font-weight: 700; font-size: 0.95rem; letter-spacing: 0.04em; text-transform: uppercase; }
+.event-log li:first-child { border-top: 0; }
+.event-log li.tone-good { border-left-color: var(--good); }
+.event-log li.tone-mixed { border-left-color: var(--warn); }
+.event-log li.tone-bad { border-left-color: var(--goal); }
+@media (max-width: 560px) { .termin-row { grid-template-columns: minmax(0, 1fr) auto; } .termin-row .tag, .termin-row .muted { display: none; } .event-log li { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+
+/* Sponsoren */
+.sp-slot.empty { border-style: dashed; }
+.sp-deal, .sp-offer { display: flex; flex-direction: column; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); }
+.sp-offer { background: var(--panel-2); border-radius: 10px; padding: 10px; border: 1px solid var(--line); margin-top: 8px; }
+.sp-deal-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.sp-deal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 4px 14px; align-items: center; }
+.sp-sat { display: flex; align-items: center; gap: 6px; }
+.sp-sat .attr-bar { flex: 1; min-width: 50px; }
+.sp-bonuses { display: flex; flex-wrap: wrap; gap: 4px; }
+.sp-bonuses .tag { margin-left: 0; }
+.sp-reply { font-style: italic; color: var(--ice); margin: 0; }
+.sp-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.sp-negotiate { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.tag.warn-tag { background: color-mix(in srgb, var(--warn) 25%, transparent); color: #fde7a6; }
+.sp-sat .attr-bar > span { display: block; height: 100%; }
+
+/* Stadion */
+.st-bars { display: flex; flex-direction: column; gap: 6px; margin: 6px 0; }
+.st-bar-row { display: grid; grid-template-columns: 7.5rem minmax(60px, 1fr) minmax(0, 1.6fr); gap: 8px; align-items: center; }
+.st-bar > span { display: block; height: 100%; }
+.st-factors { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; margin-top: 4px; }
+.st-factors .tag { margin-left: 0; }
+.tag.up { color: var(--good); } .tag.down { color: #fca5a5; }
+.st-prices { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 8px 14px; margin: 6px 0; }
+.st-prices label { display: flex; flex-direction: column; gap: 4px; }
+.st-prices input { width: 7rem; }
+.st-actions td, .st-actions th { text-align: left; white-space: nowrap; }
+.st-actions td:nth-child(3) { width: 100%; }
+.st-actions select { width: 100%; min-width: 12rem; }
+.st-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin: 6px 0; }
+@media (max-width: 560px) { .st-bar-row { grid-template-columns: 5.5rem minmax(40px, 1fr); } .st-bar-num { grid-column: 1 / -1; } }

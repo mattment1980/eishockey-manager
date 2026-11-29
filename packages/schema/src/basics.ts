@@ -1,0 +1,145 @@
+/** Datenmodell: Grundlagen: Version, Attribute, Charakter, Verträge */
+import { z } from 'zod';
+
+/** Version des Spielstand-Formats. Bei Änderungen erhöhen und Migration ergänzen. */
+export const SCHEMA_VERSION = 19;
+
+/** Interne Attributskala 1–200 (Anzeige 1–20). */
+export const Rating = z.number().int().min(1).max(200);
+export const Percent = z.number().min(0).max(100);
+
+export const PositionSchema = z.enum(['C', 'LW', 'RW', 'LD', 'RD', 'G']);
+export type Position = z.infer<typeof PositionSchema>;
+
+export const SKATER_ATTRIBUTES = [
+  // Technik
+  'skating', 'agility', 'puckHandling', 'passing', 'shotPower', 'shotAccuracy', 'faceoffs',
+  // Defensive & Physis
+  'defPositioning', 'stickChecking', 'bodyChecking', 'shotBlocking', 'strength', 'stamina',
+  // Mental
+  'hockeyIQ', 'anticipation', 'composure', 'discipline', 'workRate', 'leadership',
+] as const;
+export type SkaterAttribute = (typeof SKATER_ATTRIBUTES)[number];
+
+export const GOALIE_ATTRIBUTES = [
+  'reflexes', 'positioning', 'lowShots', 'glove', 'blocker', 'reboundControl',
+  'puckPlaying', 'agility', 'concentration', 'composure',
+] as const;
+export type GoalieAttribute = (typeof GOALIE_ATTRIBUTES)[number];
+
+export const SkaterAttributesSchema = z.object(
+  Object.fromEntries(SKATER_ATTRIBUTES.map((k) => [k, Rating])) as Record<SkaterAttribute, typeof Rating>,
+);
+export type SkaterAttributes = z.infer<typeof SkaterAttributesSchema>;
+
+export const GoalieAttributesSchema = z.object(
+  Object.fromEntries(GOALIE_ATTRIBUTES.map((k) => [k, Rating])) as Record<GoalieAttribute, typeof Rating>,
+);
+export type GoalieAttributes = z.infer<typeof GoalieAttributesSchema>;
+
+export const HiddenAttributesSchema = z.object({
+  potential: Rating,
+  consistency: Rating,
+  injuryProneness: Rating,
+  professionalism: Rating,
+  adaptability: Rating,
+  malleability: Rating,
+});
+export type HiddenAttributes = z.infer<typeof HiddenAttributesSchema>;
+
+export const ConditionSchema = z.object({
+  fitness: Percent,
+  form: Percent,
+  morale: Percent,
+});
+export type Condition = z.infer<typeof ConditionSchema>;
+
+export const TRAIT_IDS = [
+  // Spieler – Persönlichkeit
+  'leader', 'mentor', 'teamplayer', 'freigeist', 'hitzkopf', 'diva', 'egoist',
+  'stillerArbeiter', 'kabinenclown', 'perfektionist',
+  // Spieler – situativ
+  'bigGame', 'nervenbuendel', 'kaempfer', 'schoenwetter', 'heimstark',
+  // Staff
+  'disziplinfanatiker', 'spielerversteher', 'motivator', 'ausbilder', 'taktikfuchs',
+] as const;
+export const TraitIdSchema = z.enum(TRAIT_IDS);
+export type TraitId = z.infer<typeof TraitIdSchema>;
+
+export const TraitSchema = z.object({
+  id: TraitIdSchema,
+  /** Ausprägung 0–100; über einer Schwelle aktiv. */
+  strength: Percent,
+});
+export type Trait = z.infer<typeof TraitSchema>;
+
+export const PlayerRoleSchema = z.enum(['star', 'top', 'regular', 'depth', 'prospect']);
+
+export const PerksSchema = z.object({
+  /** 0 = keine, 1 = Wohnung, 2 = größere Wohnung, 3 = Haus */
+  housing: z.number().int().min(0).max(3),
+  /** 0 = kein, 1 = Kleinwagen, 2 = Mittelklasse, 3 = Oberklasse */
+  car: z.number().int().min(0).max(3),
+  /** Heimflüge pro Jahr (0–3) */
+  flights: z.number().int().min(0).max(3),
+  /** 0 = nichts, 1 = Schule/Kita, 2 = zusätzlich Jobunterstützung Partner */
+  family: z.number().int().min(0).max(2),
+  /** 0 = nichts, 1 = Ausbildung/Studium, 2 = zusätzlich Personal Trainer */
+  extras: z.number().int().min(0).max(2),
+});
+export type Perks = z.infer<typeof PerksSchema>;
+export const NO_PERKS: Perks = { housing: 0, car: 0, flights: 0, family: 0, extras: 0 };
+
+export const BonusSchema = z.object({
+  /** Prämie je Scorerpunkt in Euro */
+  perPoint: z.number().int().nonnegative(),
+  /** Prämie bei Erreichen des Viertelfinales */
+  playoffs: z.number().int().nonnegative(),
+});
+export type Bonus = z.infer<typeof BonusSchema>;
+
+export const ClausesSchema = z.object({
+  /** Ausstiegsklausel: Spieler darf im Sommer für ein Angebot aus einer stärkeren Liga gehen */
+  exit: z.boolean(),
+  /** Abstiegsklausel: Vertrag endet bei Abstieg */
+  relegation: z.boolean(),
+});
+export type Clauses = z.infer<typeof ClausesSchema>;
+
+export const PromiseTypeSchema = z.enum(['top6F', 'top4D', 'pp1', 'starter', 'playoffs']);
+export type PromiseType = z.infer<typeof PromiseTypeSchema>;
+
+export const PromiseSchema = z.object({
+  type: PromiseTypeSchema,
+  status: z.enum(['ok', 'risk', 'broken']),
+  /** Monate in Folge nicht eingehalten */
+  strikes: z.number().int(),
+});
+export type PlayerPromise = z.infer<typeof PromiseSchema>;
+
+export const ContractSchema = z.object({
+  clubId: z.string(),
+  /** Jahresgehalt brutto in Euro */
+  salary: z.number().int().nonnegative(),
+  /** Vertrag läuft bis Ende dieser Saison (Startjahr, z. B. 2027 = Saison 2027/28) */
+  untilSeason: z.number().int(),
+  role: PlayerRoleSchema,
+  perks: PerksSchema.default(NO_PERKS),
+  bonus: BonusSchema.default({ perPoint: 0, playoffs: 0 }),
+  clauses: ClausesSchema.default({ exit: false, relegation: false }),
+  promises: z.array(PromiseSchema).default([]),
+  /** Saison (Startjahr), ab der dieser Vertrag gilt */
+  fromSeason: z.number().int().optional(),
+});
+export type Contract = z.infer<typeof ContractSchema>;
+
+/** Vertrag mit Standardwerten für alle optionalen Bestandteile */
+export function makeContract(base: Pick<Contract, 'clubId' | 'salary' | 'untilSeason' | 'role'> & Partial<Contract>): Contract {
+  return {
+    perks: { ...NO_PERKS },
+    bonus: { perPoint: 0, playoffs: 0 },
+    clauses: { exit: false, relegation: false },
+    promises: [],
+    ...base,
+  };
+}

@@ -1,5 +1,6 @@
 import type { Player, Position, SkaterAttribute, GoalieAttribute } from '@ehm/schema';
 import { C } from './engine/constants.ts';
+import { isDefensePos } from './positions.ts';
 
 type Weights<K extends string> = Partial<Record<K, number>>;
 
@@ -111,7 +112,7 @@ export function effectiveRating(p: Player, base: number = overall(p)): number {
 /** Talent (Obergrenze der Entwicklung) in Sternen 0,5–5 */
 export const talentStars = (potential: number): number => Math.max(0.5, Math.min(5, Math.round(((potential - 70) / 12) * 2) / 2));
 
-const isDefPos = (pos: Position) => pos === 'LD' || pos === 'RD';
+const isDefPos = isDefensePos;
 
 /** Grundfaktor für einen Spieler seiner Stammposition `from` auf dem Platz `slot` (1 = Stammposition) */
 export function slotFit(from: Position, slot: Position): number {

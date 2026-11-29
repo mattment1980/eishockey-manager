@@ -5,6 +5,7 @@ import { C } from './constants.ts';
 import type { Side, ShotLocation } from './types.ts';
 import type { Quality, Next } from './state.ts';
 import type { MatchSim } from './match.ts';
+import { isDefenseman } from '../positions.ts';
 
 export function shot(this: MatchSim, a: Side, q: Quality | 'reboundQ'): Next {
   const b = (1 - a) as Side;
@@ -17,7 +18,7 @@ export function shot(this: MatchSim, a: Side, q: Quality | 'reboundQ'): Next {
   const cand = this.all(oa);
   const shooter = this.rng.weighted(cand, cand.map((id) => {
     const p = tmA.byId.get(id)!;
-    const isD = p.position === 'LD' || p.position === 'RD';
+    const isD = isDefenseman(p);
     let w = Math.pow(weightedSkater(p, W.shooting) / 100, 2) * (isD ? 0.55 : 1);
     if (isD && ta.offensiveZone === 'point') w *= 1.6;
     if (rebound && isD) w *= 0.3;
@@ -25,7 +26,7 @@ export function shot(this: MatchSim, a: Side, q: Quality | 'reboundQ'): Next {
     return w;
   }));
   const sp = tmA.byId.get(shooter)!;
-  const shooterIsD = sp.position === 'LD' || sp.position === 'RD';
+  const shooterIsD = isDefenseman(sp);
 
   // Ort
   let loc: ShotLocation;
@@ -85,7 +86,7 @@ export function shot(this: MatchSim, a: Side, q: Quality | 'reboundQ'): Next {
   this.unitShotAttempt(a, xg);
   const blocked = this.rng.chance(pBlock);
   if (blocked) {
-    const blocker = this.pickWeighted(b, this.all(ob), (pl) => pl.skater.shotBlocking * (pl.position === 'LD' || pl.position === 'RD' ? 1.5 : 1));
+    const blocker = this.pickWeighted(b, this.all(ob), (pl) => pl.skater.shotBlocking * (isDefenseman(pl) ? 1.5 : 1));
     st.shotsBlockedAgainst++;
     this.ps.get(blocker)!.blocks++;
     this.ts[a].shotsBlocked++;

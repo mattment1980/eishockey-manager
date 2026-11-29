@@ -1,0 +1,187 @@
+import { useMemo } from 'react';
+import { teamStrength, overall, ageOn, regularTable, nextFixtureOf, GOAL_LABEL, formatDate, injuryStatus, MOOD_LABEL, SPONSOR_LABEL } from '@ehm/core';
+import { useStore } from '../../store.tsx';
+import { EventLogCard } from './Events.tsx';
+import { SponsorsView } from './Sponsors.tsx';
+import { PlayerName, ClubName } from '../../ui.tsx';
+import { RatingBadge } from '../../components/Badges.tsx';
+import { SaveCard } from '../../components/SaveCard.tsx';
+import { Crest } from '../../components/Crest.tsx';
+import { PROFILE_LABEL, euro } from '../../labels.ts';
+import type { Tab } from '../../App.tsx';
+import { Finances } from './Finances.tsx';
+import { StadiumView } from './Stadium.tsx';
+import { useState, type CSSProperties } from 'react';
+import { FormStrip } from '../../components/FormStrip.tsx';
+import { portraitUrl } from '../../portraits.ts';
+
+export function Overview({ go }: { go: (t: Tab) => void }) {
+  const [mode, setMode] = useState<'club' | 'finances' | 'stadium' | 'sponsors'>('club');
+  const { club } = useStore();
+  return (
+    <div className="stack">
+      <div className="tabs">
+        <button className={mode === 'club' ? 'on' : ''} onClick={() => setMode('club')}>Übersicht</button>
+        <button className={mode === 'finances' ? 'on' : ''} onClick={() => setMode('finances')}>Finanzen</button>
+        <button className={mode === 'stadium' ? 'on' : ''} onClick={() => setMode('stadium')}>Stadion</button>
+        <button className={mode === 'sponsors' ? 'on' : ''} onClick={() => setMode('sponsors')}>Sponsoren{club && club.sponsors.offers.length ? ` (${club.sponsors.offers.length})` : ''}</button>
+      </div>
+      {mode === 'club' ? <ClubOverview go={go} /> : mode === 'finances' ? <Finances /> : mode === 'stadium' ? <StadiumView /> : <SponsorsView />}
+    </div>
+  );
+}
+
+function ClubOverview({ go }: { go: (t: Tab) => void }) {
+  const { world, club, players, byId, clubById } = useStore();
+  const ranking = useMemo(
+    () => world.clubs.map((c) => ({ c, s: teamStrength(c.matchplan!, byId) })).sort((a, b) => b.s - a.s),
+    [world, byId],
+  );
+  if (!club) return null;
+  const rank = ranking.findIndex((r) => r.c.id === club.id) + 1;
+  const payroll = players.reduce((s, p) => s + (p.contract?.salary ?? 0), 0);
+  const imports = players.filter((p) => !p.nationalities.includes('DE')).length;
+  const slots = world.countries[0].rules.importSlotsRoster;
+  const avgAge = players.reduce((s, p) => s + ageOn(p.birthDate, world.date), 0) / players.length;
+  const injured = players.filter((p) => injuryStatus(p, world.date) === 'injured').length;
+  const stars = [...players].sort((a, b) => overall(b) - overall(a)).slice(0, 3);
+  const comp = world.competition!;
+  const table = regularTable(world);
+  const place = table.findIndex((r) => r.clubId === club.id) + 1;
+  const row = table[place - 1];
+  const next = nextFixtureOf(comp, club.id);
+  const played = comp.fixtures.filter((f) => f.result && (f.home === club.id || f.away === club.id)).slice(-4).reverse();
+  const { fans, sponsors } = club.mood;
+  const trust = club.boardConfidence;
+  const share = club.finances.budget ? Math.round((payroll / club.finances.budget) * 100) : 0;
+  const style = { '--club': club.colors.primary } as CSSProperties;
+
+  return (
+    <div className="stack">
+      <section className="ov-hero" style={style}>
+        <div className="ov-hero-club arena">
+          <span className="ov-crest"><Crest club={club} size={92} /></span>
+          <div className="ov-hero-text">
+            <span>{PROFILE_LABEL[club.profile]}</span>
+            <h2>{club.name}</h2>
+            <span>{club.arena.name} · {club.arena.capacity.toLocaleString('de-DE')} Plätze</span>
+          </div>
+        </div>
+        <div className="ov-mood">
+          <h3>Stimmungsbarometer</h3>
+          <Meter label="Vorstand" value={`${trust} %`} pct={trust} tone={trust < 30 ? 'warn' : 'ice'} tip="Vertrauen des Vorstands in dich als Manager" />
+          <Meter label="Fans" value={`${MOOD_LABEL(fans)} · ${Math.round(fans)}`} pct={fans} tip="Fanstimmung (0–100): wirkt auf die Zuschauerzahl (bis ±10 % der Halle). Steigt mit Siegen und Fan-Aktionen." />
+          <Meter label="Sponsoren" value={`${SPONSOR_LABEL(sponsors)} · ${Math.round(sponsors)}`} pct={sponsors} tip="Sponsorenzufriedenheit (0–100): wirkt auf die Sponsoreneinnahmen (bis ±8 %). Folgt der Fanstimmung, steigt mit Sponsorenterminen." />
+        </div>
+      </section>
+
+      <section className="ov-groups">
+        <div className="ov-group">
+          <h3>Sportlich</h3>
+          <dl>
+            <div><dt>Tabelle</dt><dd>{row && row.gp ? `${place}. · ${row.pts} Pkt.` : '–'}</dd></div>
+            <div data-tip="Rang nach Stärke der Aufstellung"><dt>Kaderstärke</dt><dd>{rank}. von {world.clubs.length}</dd></div>
+            <div><dt>Saisonziel</dt><dd>{club.seasonGoal ? GOAL_LABEL[club.seasonGoal] : '–'}</dd></div>
+          </dl>
+          <div className="ov-foot"><span>Form</span><FormStrip comp={comp} clubId={club.id} /></div>
+        </div>
+        <div className="ov-group gold">
+          <h3>Wirtschaft</h3>
+          <dl>
+            <div><dt>Etat</dt><dd>{euro(club.finances.budget)}</dd></div>
+            <div><dt>Gehälter Spieler</dt><dd>{euro(payroll)}</dd></div>
+            <div><dt>Kontostand</dt><dd className={club.finances.balance < 0 ? 'loss' : 'win'}>{euro(club.finances.balance)}</dd></div>
+          </dl>
+          <div className="ov-foot"><span>Gehälter vom Etat</span><b className="ov-chip">{share} %</b></div>
+        </div>
+        <div className="ov-group violet">
+          <h3>Kader</h3>
+          <dl>
+            <div><dt>Spieler</dt><dd>{players.length}</dd></div>
+            <div><dt>Ø Alter</dt><dd>{avgAge.toFixed(1).replace('.', ',')} Jahre</dd></div>
+            <div><dt>Verletzt</dt><dd>{injured}</dd></div>
+          </dl>
+          <div className="ov-foot" data-tip="Ausländerlizenzen im Kader">
+            <span>Ausländer {imports} / {slots}</span>
+            <span className="ov-pips">{Array.from({ length: slots }, (_, i) => <i key={i} className={i < imports ? 'on' : ''} />)}</span>
+          </div>
+        </div>
+      </section>
+
+      <section className="ov-row">
+        <div className="card ov-stars">
+          <h3>Schlüsselspieler</h3>
+          <div className="ov-star-grid">
+            {stars.map((p) => (
+              <div key={p.id} className="ov-star" style={style}>
+                <div className="ov-star-photo arena">
+                  <img src={portraitUrl(p, world.date)} alt="" loading="lazy" />
+                  <span className="ov-star-pos">{p.position}</span>
+                  <RatingBadge p={p} />
+                </div>
+                <div className="ov-star-name">
+                  <PlayerName p={p} />
+                  <small>{ageOn(p.birthDate, world.date)} Jahre · {p.nationalities[0]}</small>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="ov-side">
+          {next ? (
+            <div className="card ov-next">
+              <div className="ov-next-head">Nächstes Spiel · {formatDate(next.date, true)} · {next.home === club.id ? 'Heim' : 'Auswärts'}</div>
+              <div className="ov-next-teams">
+                {[next.home, next.away].map((id, i) => {
+                  const c = clubById.get(id)!;
+                  return (
+                    <div key={id} className={i === 0 ? '' : 'away'}>
+                      <Crest club={c} size={52} />
+                      <ClubName c={c} />
+                    </div>
+                  );
+                })}
+                <b>VS</b>
+              </div>
+              <button className="ov-next-go" onClick={() => go('match')}>Zum Spieltag ▸</button>
+            </div>
+          ) : (
+            <div className="card"><p className="muted">Kein Spiel angesetzt.</p></div>
+          )}
+          <div className="card">
+            <h3>Letzte Spiele</h3>
+            {played.length === 0 && <p className="muted small">Noch keine Spiele. Stelle deine Reihen auf und starte den ersten Spieltag.</p>}
+            <ul className="plain ov-results">
+              {played.map((f) => {
+                const h = clubById.get(f.home)!, a = clubById.get(f.away)!;
+                const mine = f.home === club.id ? 0 : 1;
+                const r = f.result!;
+                const won = r.score[mine] > r.score[1 - mine];
+                return (
+                  <li key={f.id}>
+                    <i className={`fp fp-${won ? 'S' : 'N'}`}>{won ? 'S' : 'N'}</i>
+                    <span><ClubName c={h} /> – <ClubName c={a} /></span>
+                    <b>{r.score[0]}:{r.score[1]}{r.decidedIn === 'OT' ? ' n.V.' : r.decidedIn === 'SO' ? ' n.P.' : ''}</b>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <EventLogCard />
+      <SaveCard onWorkshop={() => go('data')} />
+    </div>
+  );
+}
+
+function Meter({ label, value, pct, tone, tip }: { label: string; value: string; pct: number; tone?: 'ice' | 'warn'; tip: string }) {
+  return (
+    <div className={`ov-meter ${tone ?? ''}`} data-tip={tip}>
+      <div><span>{label}</span><b>{value}</b></div>
+      <i><em style={{ width: `${Math.max(0, Math.min(100, pct))}%` }} /></i>
+    </div>
+  );
+}

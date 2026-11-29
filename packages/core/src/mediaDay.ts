@@ -1,7 +1,7 @@
 import type { World, Player, Club } from '@ehm/schema';
 import { applyEffects, eventCtx, type Effect } from './events.ts';
 import { overall } from './ratings.ts';
-import { creditSponsorTermin } from './sponsors.ts';
+import { creditSponsorTermin } from './sponsors/index.ts';
 import { hash01 } from './calendar.ts';
 import { GOAL_TEXT } from './boardMeeting.ts';
 

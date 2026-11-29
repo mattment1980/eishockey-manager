@@ -4,6 +4,10 @@ import { addDays, daysBetween, hash01, formatDate } from './calendar.ts';
 import { overall, ageOn } from './ratings.ts';
 import { autoMatchplan, sanitizePlan } from './lineup.ts';
 import { staffLevel } from './staff.ts';
+import { groupOf } from './positions.ts';
+import { clamp } from './rng.ts';
+import { addNews, myNews } from './news.ts';
+import { humanClub } from './managers.ts';
 
 /**
  * Verletzungen und medizinische Abteilung (Meilenstein 9, Konzept „verletzungen-und-medizin“):
@@ -39,7 +43,6 @@ export const INJ = {
   KNOCK_FITNESS: 15,
 };
 
-const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
 export const injuryLabel = (k: InjuryKind) => INJURY[k].label;
 
@@ -111,9 +114,10 @@ export function prognosisText(inj: Injury, date: string): string {
   return wk(lo) === wk(hi) ? `noch ca. ${wk(hi)} ${wk(hi) === 1 ? 'Woche' : 'Wochen'}` : `noch ${wk(lo)}–${wk(hi)} Wochen`;
 }
 
-const say = (date: string, text: string): News => ({ date, kind: 'info', text, mine: true });
-const pushNews = (world: World, items: News[]): World => (items.length ? { ...world, market: { ...world.market, news: [...items.reverse(), ...world.market.news].slice(0, 120) } } : world);
-const humanClub = (world: World) => world.clubs.find((c) => c.controller.type === 'human')?.id;
+const say = myNews;
+/** gesammelte Meldungen (älteste zuerst) in den Ticker */
+const pushNews = (world: World, items: News[]): World => addNews(world, [...items].reverse());
+const humanClubId = (world: World) => humanClub(world)?.id;
 
 /** Verletzungen nach den Spielen eines Spieltags (und Rückfälle angeschlagener Spieler) */
 export function gameInjuries(world: World, games: { fixture: Fixture; result: MatchResult }[], date: string): World {
@@ -121,7 +125,7 @@ export function gameInjuries(world: World, games: { fixture: Fixture; result: Ma
   const clubs = new Map(world.clubs.map((c) => [c.id, c]));
   const changed = new Map<string, Player>();
   const news: News[] = [];
-  const me = humanClub(world);
+  const me = humanClubId(world);
   for (const { fixture, result } of games) {
     for (const s of result.playerStats) {
       if (s.toi <= 0) continue;
@@ -160,7 +164,7 @@ export function gameInjuries(world: World, games: { fixture: Fixture; result: Ma
 export function trainingInjuries(world: World, start: string, load: Map<string, number>, boost = 1): World {
   const changed = new Map<string, Player>();
   const news: News[] = [];
-  const me = humanClub(world);
+  const me = humanClubId(world);
   const med = new Map<string, number>();
   for (const p of world.players) {
     const clubId = p.contract?.clubId;
@@ -180,7 +184,7 @@ export function trainingInjuries(world: World, start: string, load: Map<string, 
 
 /** Genesene Spieler: Verletzung endet, Eintrag in die Historie */
 export function healInjuries(world: World, date: string): World {
-  const me = humanClub(world);
+  const me = humanClubId(world);
   const news: News[] = [];
   let any = false;
   const players = world.players.map((p) => {
@@ -202,7 +206,7 @@ export function coverPlan(plan: Matchplan, roster: Player[], date: string): { pl
   const dressed = new Set([...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies]);
   const missing = [...dressed].filter((id) => { const p = byId.get(id); return !p || !isAvailable(p, date); });
   if (!missing.length) return { plan, swaps: [] };
-  const group = (p: Player) => (p.position === 'G' ? 'G' : p.position === 'LD' || p.position === 'RD' ? 'D' : 'F');
+  const group = groupOf;
   const used = new Set(dressed);
   const free = roster.filter((p) => !used.has(p.id) && isAvailable(p, date)).sort((a, b) => overall(b) - overall(a));
   const next: Matchplan = structuredClone(plan);

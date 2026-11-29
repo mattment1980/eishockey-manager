@@ -1,0 +1,225 @@
+/** Markt: Verfügbarkeit, Angebote, Verhandlungsstand, Unterschrift */
+import { addDays, formatDate, hash01 } from '../calendar.ts';
+import { seasonLabel } from '../history.ts';
+import { autoMatchplan } from '../lineup.ts';
+import { isHuman, humanClubIds } from '../managers.ts';
+import { NEWS_MAX } from '../news.ts';
+import { overall, toDisplay } from '../ratings.ts';
+import { makeContract } from '@ehm/schema';
+import type { Market, News, Offer, Player, Terms, World } from '@ehm/schema';
+import { isImportDE } from './labels.ts';
+import { expectedSalary, offerUtility, preferences, strengthRanking } from './valuation.ts';
+
+export type Availability =
+  | { ok: true; forSeason: number; immediate: boolean }
+  | { ok: false; reason: string };
+
+export function availability(world: World, p: Player, clubId: string): Availability {
+  const season = world.season;
+  const comp = world.competition;
+  if (p.nextContract) return { ok: false, reason: `hat bereits für ${p.nextContract.fromSeason ?? season + 1}/${String((p.nextContract.fromSeason ?? season + 1) + 1).slice(2)} unterschrieben` };
+  if (world.market.blocked.includes(`${p.id}:${clubId}`)) return { ok: false, reason: 'hat die Gespräche mit euch abgebrochen' };
+  if (!p.contract) {
+    const immediate = !!comp && !comp.finished && world.date <= comp.transferDeadline;
+    return { ok: true, forSeason: immediate ? season : season + 1, immediate };
+  }
+  if (p.contract.untilSeason > season) return { ok: false, reason: `unter Vertrag bis ${p.contract.untilSeason + 1}` };
+  if (world.date < `${season}-11-01` && p.contract.clubId !== clubId) return { ok: false, reason: 'Verhandlungen für die nächste Saison ab 1. November' };
+  return { ok: true, forSeason: season + 1, immediate: false };
+}
+
+/** Spieler, um die gerade geboten werden kann (aus Sicht eines Vereins) */
+export function marketPlayers(world: World, clubId: string): Player[] {
+  return world.players.filter((p) => p.contract?.clubId !== clubId || p.contract.untilSeason <= world.season)
+    .filter((p) => availability(world, p, clubId).ok);
+}
+
+// ---------------------------------------------------------------- Angebote
+
+export interface OfferResponse {
+  kind: 'accepted' | 'interested' | 'lowball' | 'insulted' | 'blocked' | 'invalid';
+  text: string;
+  demand?: number;
+}
+
+export function marketNews(m: Market, n: News): Market {
+  return { ...m, news: [n, ...m.news].slice(0, NEWS_MAX) };
+}
+
+export function rosterCount(world: World, clubId: string, forSeason: number, pred: (p: Player) => boolean = () => true): number {
+  return world.players.filter((p) => pred(p) && (
+    forSeason === world.season
+      ? p.contract?.clubId === clubId
+      : (p.contract?.clubId === clubId && p.contract.untilSeason >= forSeason) || p.nextContract?.clubId === clubId
+  )).length;
+}
+
+export function checkLimits(world: World, p: Player, clubId: string, forSeason: number): string | null {
+  const rules = world.countries[0].rules;
+  const alreadyMine = forSeason === world.season ? p.contract?.clubId === clubId : false;
+  if (!alreadyMine && rosterCount(world, clubId, forSeason) >= rules.maxRoster) return 'Kader voll';
+  if (isImportDE(p) && !alreadyMine && !(p.contract?.clubId === clubId) && rosterCount(world, clubId, forSeason, isImportDE) >= rules.importSlotsRoster) return 'keine Ausländerlizenz frei';
+  return null;
+}
+
+/** Angebot abgeben (oder ersetzen) und sofortige Reaktion des Spielers erhalten. */
+export function submitOffer(world: World, playerId: string, clubId: string, terms: Terms): { world: World; response: OfferResponse } {
+  const p = world.players.find((x) => x.id === playerId)!;
+  const av = availability(world, p, clubId);
+  if (!av.ok) return { world, response: { kind: 'blocked', text: `${p.lastName} ${av.reason}.` } };
+  const limit = checkLimits(world, p, clubId, av.forSeason);
+  if (limit) return { world, response: { kind: 'invalid', text: `Nicht möglich: ${limit}.` } };
+
+  const key = `${p.id}:${clubId}`;
+  let market: Market = structuredClone(world.market);
+  const u = offerUtility(world, p, clubId, terms, av.forSeason);
+  const patience = market.patience[key] ?? 3;
+  if (!market.decideBy[p.id]) market.decideBy[p.id] = decisionDateFor(world, p);
+
+  const pr = preferences(world, p);
+  const exp = expectedSalary(world, p);
+  const demand = Math.round((terms.salary + ((0.05 - u) / Math.max(0.3, pr.money)) * exp) / 500) * 500;
+
+  if (u < -0.35 || u < -0.1) {
+    const insult = u < -0.35;
+    const left = patience - (insult ? 2 : 1);
+    market.patience[key] = left;
+    if (left <= 0) {
+      market.blocked.push(key);
+      market.offers = market.offers.map((o) => (o.playerId === p.id && o.clubId === clubId && o.status === 'open' ? { ...o, status: 'withdrawn' } : o));
+      return { world: { ...world, market }, response: { kind: 'blocked', text: `${p.lastName} bricht die Gespräche ab – eure Angebote lagen zu weit unter seinen Vorstellungen.` } };
+    }
+    return {
+      world: { ...world, market },
+      response: {
+        kind: insult ? 'insulted' : 'lowball',
+        demand,
+        text: insult
+          ? `${p.lastName} fühlt sich nicht ernst genommen. Sein Berater nennt ca. ${fmtEuro(demand)} als Gehalt (bei sonst gleichen Bedingungen).`
+          : `${p.lastName} ist interessiert, aber das reicht ihm nicht. Sein Berater fordert ca. ${fmtEuro(demand)}.`,
+      },
+    };
+  }
+
+  market.offers = market.offers.map((o) => (o.playerId === p.id && o.clubId === clubId && o.status === 'open' ? { ...o, status: 'withdrawn' } : o));
+  const prev = world.market.offers.filter((o) => o.playerId === p.id && o.clubId === clubId).length;
+  const offer: Offer = { id: `o${world.market.offers.length + 1}-${p.id}-${clubId}`, playerId: p.id, clubId, terms, forSeason: av.forSeason, date: world.date, status: 'open', raises: prev };
+  market.offers.push(offer);
+  let w: World = { ...world, market };
+
+  // Vereinslose entscheiden bei klar gutem Angebot sofort
+  if (av.immediate && u >= 0.15 && u >= bestOtherUtility(w, p, clubId) + 0.1) {
+    w = sign(w, offer);
+    return { world: w, response: { kind: 'accepted', text: `${p.firstName} ${p.lastName} sagt zu und unterschreibt sofort!` } };
+  }
+  const t = tendency(w, p, clubId);
+  return {
+    world: w,
+    response: { kind: 'interested', text: `${p.lastName} prüft das Angebot und will sich bis ${formatDate(market.decideBy[p.id])} entscheiden. ${t.text}` },
+  };
+}
+
+function fmtEuro(v: number) {
+  return new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(v);
+}
+
+function bestOtherUtility(world: World, p: Player, exceptClub: string): number {
+  const others = world.market.offers.filter((o) => o.playerId === p.id && o.status === 'open' && o.clubId !== exceptClub);
+  return others.length ? Math.max(...others.map((o) => offerUtility(world, p, o.clubId, o.terms, o.forSeason))) : -Infinity;
+}
+
+export function withdrawOffer(world: World, playerId: string, clubId: string): World {
+  const market = { ...world.market, offers: world.market.offers.map((o) => (o.playerId === playerId && o.clubId === clubId && o.status === 'open' ? { ...o, status: 'withdrawn' as const } : o)) };
+  return { ...world, market };
+}
+
+/** Marktlage zu einem Spieler aus Sicht eines Vereins */
+export interface MarketInfo {
+  interested: number;
+  topClub: boolean;
+  myOffer: Offer | null;
+  decideBy: string | null;
+  tendency: Tendency;
+}
+export interface Tendency { code: 'none' | 'leading' | 'close' | 'behind'; text: string }
+
+export function tendency(world: World, p: Player, clubId: string): Tendency {
+  const mine = world.market.offers.find((o) => o.playerId === p.id && o.clubId === clubId && o.status === 'open');
+  if (!mine) return { code: 'none', text: '' };
+  const u = offerUtility(world, p, clubId, mine.terms, mine.forSeason);
+  const other = bestOtherUtility(world, p, clubId);
+  if (other === -Infinity) return { code: 'leading', text: 'Bisher liegt nur euer Angebot vor.' };
+  if (u >= other + 0.08) return { code: 'leading', text: 'Euer Angebot liegt vorne.' };
+  if (u >= other - 0.08) return { code: 'close', text: 'Es ist eng – ein anderer Verein ist dicht dran.' };
+  return { code: 'behind', text: 'Ein anderer Verein liegt vorne. Nachbessern?' };
+}
+
+export function marketInfo(world: World, p: Player, clubId: string): MarketInfo {
+  const open = world.market.offers.filter((o) => o.playerId === p.id && o.status === 'open');
+  const strong = strengthRanking(world).slice(0, 4);
+  return {
+    interested: new Set(open.map((o) => o.clubId)).size,
+    topClub: open.some((o) => o.clubId !== clubId && strong.includes(o.clubId)),
+    myOffer: open.find((o) => o.clubId === clubId) ?? null,
+    decideBy: world.market.decideBy[p.id] ?? null,
+    tendency: tendency(world, p, clubId),
+  };
+}
+
+export function decisionDateFor(world: World, p: Player): string {
+  const h = hash01(`frist:${p.id}:${world.season}`);
+  if (!p.contract) return addDays(world.date, 7 + Math.round(h * 14));
+  const strength = toDisplay(overall(p));
+  // Topspieler entscheiden früher
+  const base = strength >= 13 ? 20 : strength >= 11 ? 45 : 75;
+  const start = world.date > `${world.season}-11-01` ? world.date : `${world.season}-11-01`;
+  return addDays(start, base + Math.round(h * 40));
+}
+
+/** Vertrag schließen */
+export function sign(world: World, offer: Offer): World {
+  const p = world.players.find((x) => x.id === offer.playerId)!;
+  const t = offer.terms;
+  const contract = makeContract({
+    clubId: offer.clubId, salary: t.salary, untilSeason: offer.forSeason + t.years - 1, role: t.role,
+    perks: t.perks, bonus: t.bonus, clauses: t.clauses,
+    promises: t.promises.map((type) => ({ type, status: 'ok' as const, strikes: 0 })),
+    fromSeason: offer.forSeason,
+  });
+  const immediate = offer.forSeason === world.season;
+  const fromClub = p.contract?.clubId;
+  const players = world.players.map((x) => (x.id !== p.id ? x : immediate ? { ...x, contract, nextContract: null } : { ...x, nextContract: contract }));
+  let market: Market = {
+    ...world.market,
+    offers: world.market.offers.map((o) => (o.playerId !== p.id || o.status !== 'open' ? o : o.id === offer.id ? { ...o, status: 'accepted' as const } : { ...o, status: 'rejected' as const })),
+  };
+  delete market.decideBy[p.id];
+  const club = world.clubs.find((c) => c.id === offer.clubId)!;
+  const human = [...humanClubIds(world)];
+  const mine = human.includes(offer.clubId) || (!!fromClub && human.includes(fromClub)) || world.market.offers.some((o) => o.playerId === p.id && human.includes(o.clubId) && o.status === 'open');
+  const extension = fromClub === offer.clubId;
+  const seasonTxt = immediate ? 'ab sofort' : `ab ${seasonLabel(offer.forSeason)}`;
+  const text = extension
+    ? `${p.firstName} ${p.lastName} verlängert bei ${club.name} (${t.years} ${t.years === 1 ? 'Jahr' : 'Jahre'}).`
+    : `${p.firstName} ${p.lastName} unterschreibt bei ${club.name} ${seasonTxt} (${t.years} ${t.years === 1 ? 'Jahr' : 'Jahre'}).`;
+  market = marketNews(market, { date: world.date, text, kind: 'signing', mine });
+  let w: World = { ...world, players, market };
+  if (immediate) w = refreshLineup(w, offer.clubId);
+  return w;
+}
+
+/** Aufstellung eines KI-Vereins nach Kaderänderung neu bauen; beim Menschen nur, wenn ungültig. */
+export function refreshLineup(world: World, clubId: string): World {
+  const club = world.clubs.find((c) => c.id === clubId)!;
+  const roster = world.players.filter((p) => p.contract?.clubId === clubId);
+  const ids = new Set(roster.map((p) => p.id));
+  const plan = club.matchplan;
+  const valid = plan && [...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies, ...plan.powerPlay.flatMap((u) => [...u.forwards, ...u.defense]), ...plan.penaltyKill.flatMap((u) => [...u.forwards, ...u.defense])].every((id) => ids.has(id));
+  if (isHuman(club) && valid) return world;
+  try {
+    const next = autoMatchplan(roster, { countryCode: 'DE', importSlotsGame: world.countries[0].rules.importSlotsGame, tactics: plan?.tactics, keep: plan ? { specialTeams: plan.specialTeams, matchups: plan.matchups, rules: plan.rules } : undefined });
+    return { ...world, clubs: world.clubs.map((c) => (c.id === clubId ? { ...c, matchplan: next } : c)) };
+  } catch {
+    return world;
+  }
+}

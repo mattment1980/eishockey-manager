@@ -1,6 +1,5 @@
 /* Gemeinsame Bausteine: Fenster, Namen, Mouseover, Talent, Stärke/Fitness, Form, Teamstatistik, Vereinsfenster */
 /* Fenster mit X */
-.sheet { position: relative; }
 .sheet.wide { max-width: 760px; }
 .sheet-x {
   position: sticky; top: 0; float: right; margin: -6px -4px 0 8px; z-index: 2;

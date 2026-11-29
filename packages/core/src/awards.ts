@@ -5,6 +5,7 @@ import { regularTable } from './standings.ts';
 import { teamStrength } from './lineup.ts';
 import { ovrChange } from './development.ts';
 import { applyEffects, eventCtx } from './events.ts';
+import { isDefenseman } from './positions.ts';
 
 /**
  * Saisonfinale (Sommerpause, Phase Saisonende): Ligaehrungen, All-Star-Team, Vereinsehrungen (Fanwahl,
@@ -14,7 +15,7 @@ import { applyEffects, eventCtx } from './events.ts';
 
 export interface Award { key: string; label: string; playerId: string | null; clubId: string; name: string; value: string }
 
-const isD = (p: Player) => p.position === 'LD' || p.position === 'RD';
+const isD = isDefenseman;
 const pts = (s: StatLine) => s.g + s.a;
 const svp = (s: StatLine) => (s.sa > 0 ? (s.sa - s.ga) / s.sa : 0);
 const fmtSv = (v: number) => `${(v * 100).toFixed(1).replace('.', ',')} %`;

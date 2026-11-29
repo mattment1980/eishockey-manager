@@ -5,7 +5,10 @@ import { bookExpense } from './economy.ts';
 import { addDays, daysBetween, hash01 } from './calendar.ts';
 import { pairKey, CHEM_START, hasTrait } from './chemistry.ts';
 import { mondayOf, gamesInWeek } from './training.ts';
-import { creditSponsorTermin } from './sponsors.ts';
+import { creditSponsorTermin } from './sponsors/index.ts';
+import { clamp } from './rng.ts';
+import { addNews, myNews } from './news.ts';
+import { humanClub } from './managers.ts';
 
 /**
  * Events (Meilenstein 10): planbare Termine und Zufallsereignisse mit Entscheidung.
@@ -132,7 +135,6 @@ export const EVT = {
   GOS_FITNESS_AFTER: -5,
 };
 
-const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const r1 = (v: number) => Math.round(v * 10) / 10;
 
 // ---------- Katalog-Zugriff (wird von eventCatalog.ts gefüllt) ----------
@@ -272,16 +274,14 @@ export function applyEffects(world: World, clubId: string, effects: Effect[], ct
 }
 
 export function logEvent(world: World, clubId: string, entry: EventLog, doneId: string): World {
-  return {
-    ...world,
-    clubs: world.clubs.map((c) => (c.id === clubId ? { ...c, events: { ...c.events, log: [entry, ...c.events.log].slice(0, 40), done: [...c.events.done, { id: doneId, date: entry.date }].slice(-60) } } : c)),
-    market: { ...world.market, news: [{ date: entry.date, kind: 'info' as const, text: `${entry.title}: ${entry.text}`, mine: true }, ...world.market.news].slice(0, 120) },
-  };
+  return addNews(
+    { ...world, clubs: world.clubs.map((c) => (c.id === clubId ? { ...c, events: { ...c.events, log: [entry, ...c.events.log].slice(0, 40), done: [...c.events.done, { id: doneId, date: entry.date }].slice(-60) } } : c)) },
+    myNews(entry.date, `${entry.title}: ${entry.text}`),
+  );
 }
 
 // ---------- Ablauf ----------
 
-const humanClub = (world: World) => world.clubs.find((c) => c.controller.type === 'human');
 
 /** Termine der Woche auswerten (geplant vom Manager) */
 function runTermine(world: World, clubId: string, date: string): World {

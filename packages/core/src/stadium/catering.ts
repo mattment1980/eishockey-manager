@@ -1,0 +1,57 @@
+/** Stadion: Catering (Eigenbetrieb/Pächter) und Fanshop */
+import { hash01 } from '../calendar.ts';
+import { businessManager } from '../sponsors/index.ts';
+import type { ActionDef } from './actions.ts';
+import { STANDS } from '@ehm/schema';
+import type { Club, World } from '@ehm/schema';
+import { ST } from './constants.ts';
+import { placeOf } from './demand.ts';
+import type { GameForecast } from './demand.ts';
+import { cateringMode } from './prices.ts';
+
+/** Catering eines Heimspiels: Einnahme und Kosten je nach Betriebsmodell */
+export function cateringOf(world: World, club: Club, fc: GameForecast, won: boolean | null, action: ActionDef | null): { income: number; costs: number; revenue: number; incident: number } {
+  const cat = club.stadium.catering;
+  const lv = ST.LEVEL[cat.level], pr = ST.PRICING[cat.pricing];
+  const wait = fc.fill > 0.9 ? 1 - (fc.fill - 0.9) * 1.5 * (cat.level === 'premium' ? 0.5 : 1) : 1;
+  const mood = (won ? 1.06 : 1) * (fc.derby ? 1.08 : 1) * (fc.playoffs ? 1.08 : 1) * (action?.spend ?? 1);
+  const biz = 0.85 + club.mood.sponsors / 333;
+  const revenue = STANDS.reduce((t, s) => t + fc.attendance[s] * ST.SPEND[s] * lv.spend * pr.spend * wait * mood * (s === 'business' ? biz : 1), 0);
+  const cap = club.arena.capacity;
+  if (cateringMode(club) === 'lease') return { income: Math.round(cap * ST.LEASE_PER_SEAT * lv.lease + revenue * ST.LEASE_SHARE), costs: 0, revenue: Math.round(revenue), incident: 0 };
+  const gm = businessManager(world, club.id);
+  const eff = gm ? 1 - (gm.skill - 10) * 0.006 : 1.03;
+  const incident = hash01(`catering:${fc.fixtureId}:${world.season}`) < ST.INCIDENT ? Math.round(3000 + hash01(`catering-hoehe:${fc.fixtureId}`) * 6000) : 0;
+  return { income: Math.round(revenue), costs: Math.round(revenue * lv.cost * eff + cap * ST.STAFF_PER_SEAT * lv.staff + incident), revenue: Math.round(revenue), incident };
+}
+
+/** Fanshop eines Monats: Umsatz und Kosten */
+export function shopMonth(world: World, club: Club, month: string): { revenue: number; costs: number } {
+  const sh = ST.SHOP[club.stadium.shop];
+  const comp = world.competition;
+  const n = world.clubs.filter((c) => c.leagueId === club.leagueId).length || 14;
+  const place = comp ? placeOf(world, club.id) : null;
+  const success = 1 + (place ? ((n / 2 + 0.5 - place) / n) * 0.3 : 0) + ((club.mood.fans - 50) / 50) * 0.15;
+  const inPlayoffs = !!comp?.series.some((s) => s.stage === 'playoffs' && !s.winner && (s.high === club.id || s.low === club.id));
+  const season = (ST.SHOP_MONTH[month.slice(5)] ?? 1) * (inPlayoffs ? 1.25 : 1);
+  const gm = businessManager(world, club.id);
+  const revenue = club.fanBase * ST.SHOP_PER_POINT * sh.rev * success * season * (gm ? 1 + (gm.skill - 10) * 0.01 : 1);
+  return { revenue: Math.round(revenue), costs: Math.round(revenue * ST.SHOP_COST + sh.fixed) };
+}
+
+export const cateringSwitchNow = (world: World, club: Club) => !!world.offseason || club.stadium.games.length === 0;
+
+/** Betriebsmodell wählen (sofort oder zur nächsten Saison) */
+export function setCateringMode(world: World, clubId: string, mode: 'own' | 'lease'): World {
+  return {
+    ...world,
+    clubs: world.clubs.map((c) => {
+      if (c.id !== clubId) return c;
+      const cat = c.stadium.catering;
+      const now = cateringSwitchNow(world, c);
+      return { ...c, stadium: { ...c.stadium, catering: now ? { ...cat, mode, nextMode: null } : { ...cat, nextMode: mode === cateringMode(c) ? null : mode } } };
+    }),
+  };
+}
+
+/** Saisonwechsel: Fanbasis wächst mit vollen Hallen, Erfolg, guter Stimmung und Familienaktionen (höchstens ±3) */

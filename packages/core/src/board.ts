@@ -3,6 +3,7 @@ import { payrollOf, baseFill, GOAL_LABEL } from './economy.ts';
 import { teamStrength } from './lineup.ts';
 import { ovrChange } from './development.ts';
 import { ageOn } from './ratings.ts';
+import { fmtK } from './format.ts';
 
 /**
  * Saisonbilanz des Vorstands (Sommerpause, Phase „Saisonbilanz“).
@@ -44,7 +45,7 @@ function achieved(world: World, clubId: string): { level: number; text: string }
   return { level: 0, text: `Platz ${place}, Klassenerhalt` };
 }
 
-const euroK = (v: number) => `${v >= 0 ? '+' : '−'}${Math.round(Math.abs(v) / 1000).toLocaleString('de-DE')} T€`;
+const euroK = (v: number) => fmtK(v, true);
 
 export function seasonReview(world: World, clubId: string): SeasonReview {
   const club = world.clubs.find((c) => c.id === clubId)!;

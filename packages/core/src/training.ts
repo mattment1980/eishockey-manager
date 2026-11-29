@@ -5,6 +5,9 @@ import { pairKey, CHEM_START } from './chemistry.ts';
 import { trainingInjuries, healInjuries, coverInjuries } from './injuries.ts';
 import { runWeekEvents } from './events.ts';
 import { familiarityKeys, familiarityValue, learningRate, trainFamiliarity, teamFamiliarity } from './familiarity.ts';
+import { isDefenseman } from './positions.ts';
+import { clamp } from './rng.ts';
+import { isHuman } from './managers.ts';
 
 /**
  * Training (Meilenstein 8, Konzept „training“):
@@ -84,7 +87,6 @@ const DEV_SHARE: Record<TrainingFocus, [number, number]> = {
   tactics: [0.4, 0.2], specialTeams: [0.5, 0.1], lines: [0.4, 0.1], goalies: [0.1, 1],
 };
 
-const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const r1 = (v: number) => Math.round(v * 10) / 10;
 
 /** Montag der Woche eines Datums */
@@ -134,7 +136,7 @@ export function coachPlan(world: World, club: Club, start: string): TrainingUnit
 /** Schwächster passender Bereich eines Spielers (für das Einzeltraining des Co-Trainers) */
 export function weakestFocus(p: Player): IndividualFocus {
   if (p.position === 'G') return 'goalies';
-  const opts: IndividualFocus[] = p.position === 'LD' || p.position === 'RD' ? ['defense', 'athletics', 'mental', 'offense'] : ['offense', 'athletics', 'mental', 'defense'];
+  const opts: IndividualFocus[] = isDefenseman(p) ? ['defense', 'athletics', 'mental', 'offense'] : ['offense', 'athletics', 'mental', 'defense'];
   const avg = (f: IndividualFocus) => { const ks = FOCUS_ATTRS[f].skater; return ks.reduce((s, k) => s + p.skater[k as keyof Player['skater']], 0) / ks.length; };
   // Gewichtung: der Kernbereich der Position zählt etwas weniger stark (wird ohnehin trainiert)
   return opts.slice(0, 3).reduce((best, f) => (avg(f) < avg(best) ? f : best), opts[0]);
@@ -174,8 +176,8 @@ export function recoveryFactor(training: Training | undefined): number {
 /** Plan, der in einer Woche tatsächlich trainiert wird */
 export function weekPlan(world: World, club: Club, start: string): { units: TrainingUnit[]; byCoach: boolean } {
   // Termine (Events) ersetzen je eine Trainingseinheit – die letzten fallen weg
-  const drop = club.controller.type === 'human' ? Math.min(2, club.events.plan.length) : 0;
-  if (club.controller.type === 'human' && club.training.plan) return { units: club.training.plan.slice(0, 3 - drop), byCoach: false };
+  const drop = isHuman(club) ? Math.min(2, club.events.plan.length) : 0;
+  if (isHuman(club) && club.training.plan) return { units: club.training.plan.slice(0, 3 - drop), byCoach: false };
   return { units: coachPlan(world, club, start).slice(0, 3 - drop), byCoach: true };
 }
 

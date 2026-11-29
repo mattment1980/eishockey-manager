@@ -2,9 +2,10 @@ import type { World, Player, Club, ExitTalk, PromiseType } from '@ehm/schema';
 import { hash01 } from './calendar.ts';
 import { hasTrait } from './chemistry.ts';
 import { ageOn, overall } from './ratings.ts';
-import { expectedSalary } from './market.ts';
+import { expectedSalary } from './market/index.ts';
 import { bookExpense } from './economy.ts';
 import { regularDays } from './competition.ts';
+import { isDefenseman } from './positions.ts';
 
 /**
  * Saison-Exit-Gespräche (Sommerpause, Phase Kaderplanung).
@@ -75,7 +76,7 @@ const EXPECTED_TOI: Record<string, number> = { star: 17, top: 15, regular: 12, d
 const EXPECTED_PPG: Record<string, number> = { star: 0.85, top: 0.6, regular: 0.35, depth: 0.15, prospect: 0.15 };
 const fmt1 = (v: number) => v.toFixed(1).replace('.', ',');
 const name = (p: Player) => p.firstName;
-const isD = (p: Player) => p.position === 'LD' || p.position === 'RD';
+const isD = isDefenseman;
 const promiseFor = (p: Player): PromiseType => (p.position === 'G' ? 'starter' : isD(p) ? 'top4D' : 'top6F');
 const PROMISE_TEXT: Record<string, string> = { top6F: 'einen Platz in den Top-6-Stürmern', top4D: 'einen Platz in den Top-4-Verteidigern', starter: 'die Nummer 1 im Tor' };
 /** Auflösung nur bei Verträgen über diese Saison hinaus */

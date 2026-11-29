@@ -1,11 +1,11 @@
 import { useMemo } from 'react';
 import type { Player } from '@ehm/schema';
-import { seasonPreview, MAGAZINE, overall, toDisplay, ageOn, type PreviewTeam } from '@ehm/core';
+import { seasonLabel, seasonPreview, MAGAZINE, overall, toDisplay, ageOn, type PreviewTeam } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { PlayerName, ClubName } from '../../ui.tsx';
 import { Crest } from '../../components/Crest.tsx';
 
-const season = (y: number) => `${y}/${String((y + 1) % 100).padStart(2, '0')}`;
+const season = seasonLabel;
 
 /** Saisonvorschau als Sonderheft des Magazins „Eiszeit“ */
 export function Magazine() {

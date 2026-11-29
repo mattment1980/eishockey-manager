@@ -1,0 +1,125 @@
+/** Datenmodell: Verein, Liga, Land, Manager */
+import { z } from 'zod';
+import { Percent } from './basics.ts';
+import { ClubEventsSchema, ClubMoodSchema, ClubProfileSchema } from './events.ts';
+import { MatchplanSchema } from './matchplan.ts';
+import { ClubSponsorsSchema } from './sponsors.ts';
+import { ClubStadiumSchema, StandValuesSchema } from './stadium.ts';
+import { TrainingSchema } from './training.ts';
+
+export const ControllerSchema = z.object({
+  type: z.enum(['human', 'ai']),
+  managerId: z.string().optional(),
+});
+
+export const ClubSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  shortName: z.string().max(4),
+  city: z.string(),
+  nickname: z.string(),
+  colors: z.object({ primary: z.string(), secondary: z.string() }),
+  profile: ClubProfileSchema,
+  arena: z.object({
+    name: z.string(),
+    capacity: z.number().int().positive(),
+    /** Plätze je Bereich (Summe = capacity; fehlt = Aufteilung nach Vereinsprofil) */
+    seats: StandValuesSchema.optional(),
+  }),
+  finances: z.object({
+    /** Saisonetat in Euro (geplante Gesamtausgaben) */
+    budget: z.number().int(),
+    /** Kontostand in Euro */
+    balance: z.number().int(),
+    /** Durchschnittlicher Ticketpreis in Euro (aus den Preisen je Bereich) */
+    ticketPrice: z.number(),
+    /** Sponsoreneinnahmen der laufenden Saison (gesamt) */
+    sponsorIncome: z.number().int(),
+    /** Medieneinnahmen der laufenden Saison (gesamt) */
+    mediaIncome: z.number().int(),
+    /** Gehaltsetat (Spieler + Staff) der laufenden Saison */
+    salaryBudget: z.number().int(),
+    /** Monatsbuch der laufenden Saison */
+    ledger: z.array(z.object({ month: z.string(), items: z.record(z.number()) })),
+    /** Zuschauer der Heimspiele der laufenden Saison */
+    attendance: z.array(z.number().int()),
+  }),
+  seasonGoal: z.enum(['title', 'semifinal', 'quarterfinal', 'prePlayoffs', 'survival']).nullable(),
+  fanBase: Percent,
+  boardConfidence: Percent,
+  controller: ControllerSchema,
+  leagueId: z.string(),
+  matchplan: MatchplanSchema.nullable(),
+  /** Eingespieltheit mit Taktik-Optionen (Schlüssel "taktik:wert", z. B. "forecheck:1-2-2" oder "pp:umbrella"), 0–100 */
+  familiarity: z.record(z.number()).default({}),
+  /** Training: Wochenplan, Einzeltraining, letzte Woche */
+  training: TrainingSchema.default({}),
+  /** Fanstimmung und Sponsorenzufriedenheit */
+  mood: ClubMoodSchema.default({}),
+  /** Termine und Zufallsereignisse */
+  events: ClubEventsSchema.default({}),
+  /** Sponsoren: Verträge, Angebote, Geschäftsführer-Leitlinie */
+  sponsors: ClubSponsorsSchema.default({}),
+  /** Stadionbetrieb: Preise, Catering, Fanshop, Spieltagsaktionen */
+  stadium: ClubStadiumSchema.default({}),
+  /** Rivalen (Derbys) */
+  rivals: z.array(z.string()).default([]),
+  /** Ultimatum des Vorstands: Saisonziel der genannten Saison muss erreicht werden */
+  ultimatum: z.object({ season: z.number().int() }).nullable().default(null),
+  /** öffentlich ausgegebenes Ziel (Pressekonferenz): −1 tiefgestapelt, 0 Ziel des Vorstands, +1 Kampfansage */
+  ambition: z.number().int().default(0),
+});
+export type Club = z.infer<typeof ClubSchema>;
+
+export const LeagueFormatSchema = z.object({
+  teams: z.number().int(),
+  /** Anzahl Runden „jeder gegen jeden“ */
+  roundRobins: z.number().int(),
+  points: z.object({ win: z.number(), otWin: z.number(), otLoss: z.number(), loss: z.number() }),
+  regularOvertime: z.object({ skaters: z.number().int(), minutes: z.number(), shootout: z.boolean() }),
+  playoffOvertime: z.object({ skaters: z.number().int(), minutes: z.number(), suddenDeathUntilDecided: z.boolean() }),
+  /** Platzierungen (1-basiert) für direkte Playoffs, Pre-Playoffs, Playdowns */
+  directPlayoffs: z.tuple([z.number(), z.number()]),
+  prePlayoffs: z.tuple([z.number(), z.number()]).nullable(),
+  prePlayoffBestOf: z.number().int(),
+  playoffBestOf: z.number().int(),
+  playdowns: z.tuple([z.number(), z.number()]).nullable(),
+  playdownBestOf: z.number().int(),
+});
+export type LeagueFormat = z.infer<typeof LeagueFormatSchema>;
+
+export const LeagueSchema = z.object({
+  id: z.string(),
+  countryId: z.string(),
+  name: z.string(),
+  level: z.number().int(),
+  format: LeagueFormatSchema,
+});
+export type League = z.infer<typeof LeagueSchema>;
+
+export const CountryRulesSchema = z.object({
+  maxRoster: z.number().int(),
+  /** Ausländerlizenzen im Kader */
+  importSlotsRoster: z.number().int(),
+  /** Ausländer auf dem Spielberichtsbogen */
+  importSlotsGame: z.number().int(),
+  /** Spieler im Spieltagskader (Feldspieler + Torhüter) */
+  gameRoster: z.number().int(),
+});
+
+export const CountrySchema = z.object({
+  id: z.string(),
+  code: z.string().length(2),
+  name: z.string(),
+  rules: CountryRulesSchema,
+});
+export type Country = z.infer<typeof CountrySchema>;
+
+export const ManagerSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  type: z.enum(['human', 'ai']),
+  reputation: Percent,
+  clubId: z.string().nullable(),
+});
+export type Manager = z.infer<typeof ManagerSchema>;

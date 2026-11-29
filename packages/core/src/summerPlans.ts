@@ -1,6 +1,9 @@
 import type { World, Player, Position, News } from '@ehm/schema';
 import { overall, ageOn, toDisplay } from './ratings.ts';
 import { hash01 } from './calendar.ts';
+import { groupOf, isDefensePos, isForwardPos, type PosGroup } from './positions.ts';
+import { addNews } from './news.ts';
+import { humanClubIds } from './managers.ts';
 
 /**
  * Sommerpläne (Sommerpause, Phase „Kaderplanung“): Jeder Spieler bekommt für den Sommer einen Schwerpunkt –
@@ -42,11 +45,10 @@ export const PLANS: SummerPlan[] = [
 /** Gewicht der Schwerpunkt-Attribute (vor der Normierung) */
 const FOCUS_WEIGHT = 2.4;
 
-export type PlanGroup = 'F' | 'D' | 'G';
+export type PlanGroup = PosGroup;
 export const PLAN_GROUPS: { id: PlanGroup; name: string }[] = [
   { id: 'F', name: 'Stürmer' }, { id: 'D', name: 'Verteidiger' }, { id: 'G', name: 'Torhüter' },
 ];
-export const groupOf = (p: Player): PlanGroup => (p.position === 'G' ? 'G' : p.position === 'LD' || p.position === 'RD' ? 'D' : 'F');
 
 /** Pläne, die für einen Spieler in Frage kommen */
 export const plansFor = (p: Player | PlanGroup): SummerPlan[] => {
@@ -117,8 +119,8 @@ export function coachPlans(world: World, clubId: string): World {
 
 // ---------------------------------------------------------------- Positionsumschulung
 
-const isD = (pos: Position) => pos === 'LD' || pos === 'RD';
-const isF = (pos: Position) => pos === 'C' || pos === 'LW' || pos === 'RW';
+const isD = isDefensePos;
+const isF = isForwardPos;
 
 /** Erlaubte Umschulungen und Grundtempo je Monat (Seitenwechsel schnell, Sturm ↔ Abwehr langsam) */
 export function retrainOptions(p: Player): { to: Position; pace: number; label: string }[] {
@@ -187,7 +189,7 @@ export function retrainMonthsLeft(world: World, p: Player): number | null {
  */
 export function progressRetrain(world: World, months: number, date: string): { world: World; news: News[] } {
   const news: News[] = [];
-  const human = new Set(world.clubs.filter((c) => c.controller.type === 'human').map((c) => c.id));
+  const human = humanClubIds(world);
   const players = world.players.map((p) => {
     if (!p.retrain) return p;
     const pace = retrainPace(world, p, p.retrain.to);
@@ -209,5 +211,5 @@ export function progressRetrain(world: World, months: number, date: string): { w
 export function advanceRetrain(world: World, months: number, date: string): World {
   if (!months || !world.players.some((p) => p.retrain)) return world;
   const { world: w, news } = progressRetrain(world, months, date);
-  return news.length ? { ...w, market: { ...w.market, news: [...news, ...w.market.news].slice(0, 200) } } : w;
+  return addNews(w, news);
 }

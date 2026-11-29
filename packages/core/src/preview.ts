@@ -3,7 +3,7 @@ import { overall, ageOn, toDisplay } from './ratings.ts';
 import { autoMatchplan, teamStrength } from './lineup.ts';
 import { hash01 } from './calendar.ts';
 import { GOAL_TEXT } from './boardMeeting.ts';
-import { groupOf } from './summerPlans.ts';
+import { groupOf } from './positions.ts';
 
 /**
  * Saisonvorschau: die Sonderausgabe des (fiktiven) Fachmagazins „Eiszeit“ zur neuen Saison.

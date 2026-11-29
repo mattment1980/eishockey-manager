@@ -1,8 +1,9 @@
 import type { World, Position } from '@ehm/schema';
 import { autoMatchplan, beginSeason, seedChemistry, seedFamiliarity, seedDevRef, Rng } from '@ehm/core';
 import { checkReferences } from './io.ts';
+import { posGroup } from '@ehm/core';
 
-const group = (pos: Position) => (pos === 'G' ? 'G' : pos === 'LD' || pos === 'RD' ? 'D' : 'F');
+const group = posGroup;
 export const MIN_ROSTER = { G: 2, D: 6, F: 12 } as const;
 
 /**

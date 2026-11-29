@@ -1,0 +1,52 @@
+/** Stadion: Abrechnung eines Heimspiels */
+import { applyEffects, eventCtx, logEvent } from '../events.ts';
+import { isHuman } from '../managers.ts';
+import { addNews, myNews } from '../news.ts';
+import { clamp } from '../rng.ts';
+import { creditSponsorTermin } from '../sponsors/index.ts';
+import { actionDef } from './actions.ts';
+import { STANDS } from '@ehm/schema';
+import type { Fixture, HomeGameReport, World } from '@ehm/schema';
+import { cateringOf } from './catering.ts';
+import { ST, map, r1 } from './constants.ts';
+import type { GameForecast } from './demand.ts';
+import { refPrices } from './prices.ts';
+
+/** Heimspiel auswerten: Bericht, Stimmung, Spieltagsaktion (Wirkungen, Log, Sponsorentermin). Buchung macht `bookFixture`. */
+export function settleHomeGame(world: World, fixture: Fixture, fc: GameForecast): { world: World; report: HomeGameReport; catering: ReturnType<typeof cateringOf>; actionCost: number } {
+  const club = world.clubs.find((c) => c.id === fixture.home)!;
+  const res = fixture.result;
+  const won = res ? res.score[0] > res.score[1] : null;
+  const action = fc.actionId ? actionDef(fc.actionId) ?? null : null;
+  const cat = cateringOf(world, club, fc, won, action);
+  const actionCost = action?.cost ?? 0;
+  const report: HomeGameReport = {
+    fixtureId: fixture.id, date: fixture.date, opponent: fixture.away, playoffs: fc.playoffs, derby: fc.derby,
+    attendance: fc.attendance, demand: map((s) => Math.round(fc.demand[s])), away: fc.away, turnedAway: fc.turnedAway, free: fc.free,
+    atmosphere: fc.atmosphere, homeEdge: fc.homeEdge, tickets: fc.tickets, catering: cat.income, costs: cat.costs + actionCost, actionId: fc.actionId,
+  };
+  // Stimmung: Preisniveau beim Catering, überteuerte Tickets, volle Halle
+  const priceRatio = fc.tickets / Math.max(1, STANDS.reduce((t, s) => t + fc.attendance[s] * refPrices(club)[s], 0));
+  const moodD = ST.PRICING[club.stadium.catering.pricing].mood + (priceRatio > 1.2 ? -0.3 : 0) + (fc.fill > 0.97 ? 0.2 : 0);
+  let w: World = {
+    ...world,
+    clubs: world.clubs.map((c) => {
+      if (c.id !== club.id) return c;
+      const actions = { ...c.stadium.actions };
+      delete actions[fixture.id];
+      return { ...c, mood: { ...c.mood, fans: r1(clamp(c.mood.fans + moodD, 0, 100)) }, stadium: { ...c.stadium, actions, games: [...c.stadium.games, report] } };
+    }),
+  };
+  if (cat.incident && isHuman(club)) {
+    w = addNews(w, myNews(fixture.date, `Catering: Störung beim Heimspiel (Kühlung/Kassen) – ${Math.round(cat.incident / 1000)} T€ Zusatzkosten im Eigenbetrieb.`));
+  }
+  if (action) {
+    const k = Math.pow(ST.WEAR, club.stadium.games.slice(-4).filter((g) => g.actionId === action.id).length);
+    const ctx = eventCtx(w, club.id, fixture.date);
+    const out = action.after({ ...ctx, report, k, won });
+    w = applyEffects(w, club.id, out.effects, ctx);
+    if (isHuman(club)) w = logEvent(w, club.id, { date: fixture.date, defId: action.id, title: `Spieltagsaktion: ${action.label}`, text: out.text, tone: out.tone }, action.id);
+    if (action.sponsorTermin) w = creditSponsorTermin(w, club.id);
+  }
+  return { world: w, report, catering: cat, actionCost };
+}

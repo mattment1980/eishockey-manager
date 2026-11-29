@@ -1,6 +1,7 @@
 import type { World, Position, News } from '@ehm/schema';
 import { Rng, academyRating, aiYouthDecisions, YOUTH } from '@ehm/core';
 import { WorldGenerator } from './generator.ts';
+import { isHuman } from '@ehm/core';
 
 /**
  * Nachwuchsjahrgang für alle Vereine erzeugen (Sommerpause, Phase „Sommertraining“).
@@ -26,7 +27,7 @@ export function youthIntake(world: World, year: number): World {
       const p = gen.generatePlayer({ position: pos, quality: level + (academy - 10) * 1.5 + rng.normal(0, 6), age: 17, nationality: 'DE', clubId: null, role: 'prospect' });
       players.push({ ...p, youthClub: club.id });
     }
-    if (club.controller.type === 'human') news.push({ date, kind: 'info', mine: true, text: `Neuer Nachwuchsjahrgang: ${size} Talente warten auf eine Entscheidung (Kader › Nachwuchs).` });
+    if (isHuman(club)) news.push({ date, kind: 'info', mine: true, text: `Neuer Nachwuchsjahrgang: ${size} Talente warten auf eine Entscheidung (Kader › Nachwuchs).` });
   }
   // Den eigenen Nachwuchs kennt jeder Verein gut (Kenntnisstufe 3), andere Vereine kaum
   const scouting = { ...world.scouting };

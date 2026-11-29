@@ -1,0 +1,133 @@
+/** Datenmodell: Spieler und Staff: Entwicklung, Statistik, Verletzungen */
+import { z } from 'zod';
+import { ConditionSchema, ContractSchema, GoalieAttributesSchema, HiddenAttributesSchema, PositionSchema, Rating, SkaterAttributesSchema, TraitSchema } from './basics.ts';
+
+/** Entwicklungsverlauf eines Spielers */
+export const PlayerDevSchema = z.object({
+  /** Attributwerte zu Saisonbeginn (nach dem Sommerschritt) – Grundlage für die Entwicklungspfeile */
+  ref: z.record(z.number()).default({}),
+  /** Gesamtstärke (intern) je Monat, zuletzt die neuesten */
+  history: z.array(z.object({ month: z.string(), ovr: z.number() })).default([]),
+});
+export type PlayerDev = z.infer<typeof PlayerDevSchema>;
+
+export const StatLineSchema = z.object({
+  clubId: z.string(),
+  gp: z.number().int(),
+  g: z.number().int(),
+  a: z.number().int(),
+  pim: z.number().int(),
+  pm: z.number().int(),
+  sog: z.number().int(),
+  toi: z.number(),
+  // Torhüter
+  gs: z.number().int(),
+  sa: z.number().int(),
+  ga: z.number().int(),
+  w: z.number().int(),
+  so: z.number().int(),
+});
+export type StatLine = z.infer<typeof StatLineSchema>;
+
+/** Statistik einer abgeschlossenen Saison (Karriere eines Spielers) */
+export const CareerSeasonSchema = z.object({
+  /** Startjahr der Saison (2026 = 2026/27) */
+  season: z.number().int(),
+  leagueId: z.string(),
+  regular: StatLineSchema.nullable(),
+  post: StatLineSchema.nullable(),
+});
+export type CareerSeason = z.infer<typeof CareerSeasonSchema>;
+
+/** Verletzungen (Meilenstein 9) */
+export const INJURY_KINDS = ['prellung', 'zerrung', 'leiste', 'ruecken', 'muskelfaser', 'gehirnerschuetterung', 'baender', 'bruch', 'schwer'] as const;
+export const InjuryKindSchema = z.enum(INJURY_KINDS);
+export type InjuryKind = z.infer<typeof InjuryKindSchema>;
+export const InjurySchema = z.object({
+  kind: InjuryKindSchema,
+  /** Tag der Verletzung */
+  date: z.string(),
+  /** ab diesem Tag wieder voll fit */
+  out: z.string(),
+  /** ab diesem Tag angeschlagen einsetzbar (mit Abzug und Rückfallrisiko) */
+  knock: z.string(),
+  /** Prognose des Arztes in Tagen ab Verletzung (von–bis) */
+  est: z.tuple([z.number().int(), z.number().int()]),
+  /** Manager erlaubt den Einsatz, sobald der Spieler angeschlagen ist */
+  play: z.boolean().default(false),
+  /** Anzahl Rückfälle */
+  relapses: z.number().int().default(0),
+  /** im Spiel oder im Training/durch Überlastung */
+  cause: z.enum(['game', 'training']),
+});
+export type Injury = z.infer<typeof InjurySchema>;
+
+export const PlayerSchema = z.object({
+  id: z.string(),
+  firstName: z.string(),
+  lastName: z.string(),
+  birthDate: z.string(), // ISO yyyy-mm-dd
+  nationalities: z.array(z.string().length(2)).min(1), // ISO-Ländercodes
+  position: PositionSchema,
+  shoots: z.enum(['L', 'R']),
+  skater: SkaterAttributesSchema,
+  goalie: GoalieAttributesSchema.optional(),
+  hidden: HiddenAttributesSchema,
+  condition: ConditionSchema,
+  traits: z.array(TraitSchema),
+  contract: ContractSchema.nullable(),
+  /** Vorvertrag für die kommende Saison (bei anderem oder eigenem Verein) */
+  nextContract: ContractSchema.nullable().default(null),
+  dev: PlayerDevSchema.default({}),
+  /** Nachwuchsspieler aus dem Jahrgang dieses Vereins, noch ohne Profivertrag */
+  youthClub: z.string().nullable().default(null),
+  /** Statistik der abgeschlossenen Saisons (neueste zuletzt) */
+  career: z.array(CareerSeasonSchema).default([]),
+  /** aktuelle Verletzung (null = gesund) */
+  injury: InjurySchema.nullable().default(null),
+  /** Verletzungshistorie (neueste zuletzt, höchstens 20) */
+  injuries: z.array(z.object({ kind: InjuryKindSchema, date: z.string(), days: z.number().int() })).default([]),
+  /** Positionsumschulung (Fortschritt 0–1; bei 1 wechselt die Position) */
+  retrain: z.object({ to: PositionSchema, progress: z.number(), since: z.string() }).nullable().default(null),
+  /** Leistungsdaten vom Combine zum Trainingsauftakt (neueste zuletzt, höchstens 3) */
+  combine: z.array(z.object({
+    season: z.number().int(),
+    /** 30-m-Sprint in Sekunden */
+    sprint: z.number(),
+    /** Wiederholungen Bankdrücken 80 kg */
+    bench: z.number(),
+    /** Ausdauer-Stufe (Pendellauf) */
+    endurance: z.number(),
+    /** Schussgeschwindigkeit km/h (Feldspieler) bzw. Reaktionszeit ms (Torhüter) */
+    shot: z.number(),
+  })).default([]),
+});
+export type Player = z.infer<typeof PlayerSchema>;
+
+export const StaffRoleSchema = z.enum(['headCoach', 'assistantCoach', 'goalieCoach', 'scout', 'youthCoach', 'manager', 'doctor', 'physio', 'athleticsCoach']);
+export type StaffRole = z.infer<typeof StaffRoleSchema>;
+
+export const StaffSchema = z.object({
+  id: z.string(),
+  firstName: z.string(),
+  lastName: z.string(),
+  birthDate: z.string(),
+  nationalities: z.array(z.string().length(2)).min(1),
+  role: StaffRoleSchema,
+  ratings: z.object({
+    tactics: Rating,
+    motivation: Rating,
+    discipline: Rating,
+    development: Rating,
+    scouting: Rating,
+    /** Medizin (Arzt, Physiotherapeut, Athletiktrainer) */
+    medical: Rating.default(60),
+    /** Vermarktung und Verhandlung (Geschäftsführer) */
+    business: Rating.default(60),
+  }),
+  traits: z.array(TraitSchema),
+  /** Scouting-Region (nur Scouts) */
+  region: z.string().optional(),
+  contract: ContractSchema.nullable(),
+});
+export type Staff = z.infer<typeof StaffSchema>;

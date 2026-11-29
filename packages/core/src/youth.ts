@@ -1,7 +1,9 @@
 import type { World, Player, News } from '@ehm/schema';
 import { makeContract } from '@ehm/schema';
-import { rosterCount } from './market.ts';
+import { rosterCount } from './market/index.ts';
 import { toDisplay } from './ratings.ts';
+import { addNews } from './news.ts';
+import { humanClubIds } from './managers.ts';
 
 /**
  * Nachwuchsjahrgang: Jeder Verein bekommt im Sommer (Phase „Sommertraining“) einige 16- bis 17-Jährige
@@ -65,9 +67,9 @@ export function aiYouthDecisions(world: World, clubId: string): World {
 export function releaseRemainingYouth(world: World, date: string): World {
   const open = world.players.filter((p) => p.youthClub && !p.contract);
   if (!open.length) return world;
-  const human = new Set(world.clubs.filter((c) => c.controller.type === 'human').map((c) => c.id));
+  const human = humanClubIds(world);
   const news: News[] = open.filter((p) => human.has(p.youthClub!)).map((p) => ({ date, kind: 'info', mine: true, text: `Ohne Fördervertrag: ${p.firstName} ${p.lastName} verlässt den Nachwuchs und ist vereinslos.` }));
   let w = world;
   for (const p of open) w = releaseYouth(w, p.id);
-  return news.length ? { ...w, market: { ...w.market, news: [...news, ...w.market.news].slice(0, 120) } } : w;
+  return addNews(w, news);
 }
