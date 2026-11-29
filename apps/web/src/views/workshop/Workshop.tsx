@@ -39,7 +39,7 @@ export function Workshop({ mode, onClose }: { mode: WorkshopMode; onClose: () =>
         <section className="card">
           <h3>Vorlage</h3>
           <p className="muted small">Den bearbeiteten Datensatz im Browser als Vorlage speichern – bei „Neues Spiel“ lässt er sich wieder laden. Für andere Geräte: unter „Export“ als Datei sichern.</p>
-          <button className="btn" onClick={() => setMsg(saveTemplate() ?? 'Vorlage gespeichert.')}>Als Vorlage speichern</button>
+          <button className="btn" onClick={() => { void saveTemplate().then((e) => setMsg(e ?? 'Vorlage gespeichert.')); }}>Als Vorlage speichern</button>
           {msg && <p className="small">{msg}</p>}
         </section>
       )}

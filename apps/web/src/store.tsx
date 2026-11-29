@@ -35,8 +35,8 @@ interface Store extends TeamActions, BusinessActions, SummerActions {
   replaceWorld: (w: World) => void;
   /** Eigene Vorlage (Datensatz) im Browser */
   hasTemplate: boolean;
-  saveTemplate: () => string | null;
-  loadTemplate: () => string | null;
+  saveTemplate: () => Promise<string | null>;
+  loadTemplate: () => Promise<string | null>;
   /** Spielstand als JSON-Text (zum Herunterladen) */
   exportSave: () => string;
   /** Spielstand aus JSON-Text laden; gibt Fehlermeldungen zurück (leer = geladen) */
@@ -45,17 +45,43 @@ interface Store extends TeamActions, BusinessActions, SummerActions {
 
 const Ctx = createContext<Store | null>(null);
 
+/** Lädt den Spielstand (IndexedDB) und zeigt bis dahin einen Ladebildschirm */
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [save, setSave] = useState<SaveGame>(() => load() ?? fresh());
+  const [initial, setInitial] = useState<SaveGame | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void load().then((s) => { if (alive) setInitial(s ?? fresh()); });
+    return () => { alive = false; };
+  }, []);
+  if (!initial) return <div className="boot-screen"><p className="muted">Spielstand wird geladen …</p></div>;
+  return <StoreInner initial={initial}>{children}</StoreInner>;
+}
+
+function StoreInner({ initial, children }: { initial: SaveGame; children: ReactNode }) {
+  const [save, setSave] = useState<SaveGame>(initial);
   const [simulating, setSimulating] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
-  const [hasTemplate, setHasTemplate] = useState(hasStoredTemplate);
+  const [hasTemplate, setHasTemplate] = useState(false);
+  useEffect(() => { void hasStoredTemplate().then(setHasTemplate); }, []);
   /** Aktionen, die während einer laufenden Simulation ausgeführt wurden */
   const pending = useRef<Action[] | null>(null);
   const saveRef = useRef(save);
   saveRef.current = save;
 
-  useEffect(() => setSaveError(persist(save)), [save]);
+  // Speichern gebündelt (große Welten): kurz nach der letzten Änderung, beim Verlassen sofort
+  const latest = useRef(save);
+  latest.current = save;
+  useEffect(() => {
+    const id = setTimeout(() => { void persist(save).then(setSaveError); }, 400);
+    return () => clearTimeout(id);
+  }, [save]);
+  useEffect(() => {
+    const flush = () => { void persist(latest.current); };
+    const hide = () => { if (document.visibilityState === 'hidden') flush(); };
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', hide);
+    return () => { window.removeEventListener('pagehide', flush); document.removeEventListener('visibilitychange', hide); };
+  }, []);
 
   const act = useCallback((a: Action) => {
     if (pending.current) pending.current.push(a);
@@ -119,13 +145,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       ...summerActions(act),
       replaceWorld: (w) => setSave((s) => ({ ...s, world: w })),
       hasTemplate,
-      saveTemplate: () => {
-        const err = storeTemplate(save.world);
+      saveTemplate: async () => {
+        const err = await storeTemplate(save.world);
         if (!err) setHasTemplate(true);
         return err;
       },
-      loadTemplate: () => {
-        const raw = readTemplate();
+      loadTemplate: async () => {
+        const raw = await readTemplate();
         if (!raw) return 'Keine Vorlage gespeichert.';
         const res = importWorldJson(raw);
         if (!res.ok) return `Vorlage fehlerhaft: ${res.errors.slice(0, 2).join('; ')}`;

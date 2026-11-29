@@ -4,9 +4,56 @@ import { beginSeason, initScouting, humanClub } from '@ehm/core';
 import { generateWorld, migrateWorld, ensureChemistry } from '@ehm/data';
 import type { SaveGame } from './types.ts';
 
-/** Spielstand und Vorlage im Browser (localStorage) */
+/**
+ * Spielstand und Vorlage im Browser: IndexedDB (größer als localStorage, das nur ca. 5 MB fasst –
+ * mit mehreren Ligen ist der Spielstand deutlich größer). Alte Stände aus localStorage werden beim ersten Laden übernommen.
+ * Nur diese Datei greift auf den Speicher zu (Leitplanke für eine spätere App-Version).
+ */
 export const KEY = 'ehm.save.v1';
 export const TEMPLATE_KEY = 'ehm.template.v1';
+const DB_NAME = 'ehm';
+const STORE = 'kv';
+
+let dbPromise: Promise<IDBDatabase> | null = null;
+function db(): Promise<IDBDatabase> {
+  if (!dbPromise) {
+    dbPromise = new Promise((resolve, reject) => {
+      if (typeof indexedDB === 'undefined') { reject(new Error('Kein IndexedDB')); return; }
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => { req.result.createObjectStore(STORE); };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    dbPromise.catch(() => { dbPromise = null; });
+  }
+  return dbPromise;
+}
+
+function idbGet<T>(key: string): Promise<T | undefined> {
+  return db().then((d) => new Promise<T | undefined>((resolve, reject) => {
+    const r = d.transaction(STORE, 'readonly').objectStore(STORE).get(key);
+    r.onsuccess = () => resolve(r.result as T | undefined);
+    r.onerror = () => reject(r.error);
+  }));
+}
+
+function idbSet(key: string, value: unknown): Promise<void> {
+  return db().then((d) => new Promise<void>((resolve, reject) => {
+    const tx = d.transaction(STORE, 'readwrite');
+    tx.objectStore(STORE).put(value, key);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
+  }));
+}
+
+/**
+ * Alter Stand aus localStorage übernehmen. Er bleibt dort bewusst liegen: So kann eine ältere Version
+ * des Spiels (Haltepunkt V0.99) ihren letzten Stand weiter öffnen.
+ */
+function legacy(key: string): string | null {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
 
 export function withCompetition(world: World): World {
   if (world.competition) return world;
@@ -21,42 +68,56 @@ export function withScouting(world: World, clubId: string | null): World {
 /** Verein des Managers aus der Welt (für importierte Spielstände) */
 export const humanClubId = (world: World) => humanClub(world)?.id ?? null;
 
-export function load(): SaveGame | null {
+function revive(data: { world: unknown; clubId?: string | null }): SaveGame | null {
+  const parsed = WorldSchema.safeParse(migrateWorld(data.world));
+  if (!parsed.success) return null;
+  const clubId = data.clubId ?? null;
+  return { world: withScouting(withCompetition(ensureChemistry(parsed.data)), clubId), clubId };
+}
+
+/** Spielstand laden (IndexedDB, sonst Übernahme aus localStorage) */
+export async function load(): Promise<SaveGame | null> {
   try {
-    const raw = localStorage.getItem(KEY);
+    const stored = await idbGet<string>(KEY);
+    if (stored) return revive(JSON.parse(stored));
+  } catch { /* weiter mit localStorage */ }
+  try {
+    const raw = legacy(KEY);
     if (!raw) return null;
-    const data = JSON.parse(raw);
-    const parsed = WorldSchema.safeParse(migrateWorld(data.world));
-    if (!parsed.success) return null;
-    return { world: withScouting(withCompetition(ensureChemistry(parsed.data)), data.clubId ?? null), clubId: data.clubId ?? null };
+    const save = revive(JSON.parse(raw));
+    if (save) {
+      await idbSet(KEY, raw).catch(() => undefined);
+    }
+    return save;
   } catch {
     return null;
   }
 }
 
-/** Speichern; gibt bei Fehler eine Meldung zurück */
-export function persist(save: SaveGame): string | null {
+/** Speichern; gibt bei Fehler eine Meldung zurück. Text statt Objekt: schneller als der strukturierte Klon bei großen Welten. */
+export async function persist(save: SaveGame): Promise<string | null> {
   try {
-    localStorage.setItem(KEY, JSON.stringify(save));
+    await idbSet(KEY, JSON.stringify(save));
     return null;
   } catch (e) {
     const quota = e instanceof DOMException && (e.name === 'QuotaExceededError' || e.code === 22);
     return quota
-      ? 'Der Browser-Speicher ist voll – der Spielstand konnte nicht gespeichert werden. Bitte unter „Verein“ eine Sicherung herunterladen.'
-      : 'Der Spielstand konnte nicht im Browser gespeichert werden (z. B. privates Fenster). Bitte unter „Verein“ eine Sicherung herunterladen.';
+      ? 'Der Browser-Speicher ist voll – der Spielstand konnte nicht gespeichert werden. Bitte im Hauptmenü unter „Spiel laden“ eine Sicherung herunterladen.'
+      : 'Der Spielstand konnte nicht im Browser gespeichert werden (z. B. privates Fenster). Bitte im Hauptmenü unter „Spiel laden“ eine Sicherung herunterladen.';
   }
 }
 
 // ------------------------------------------------------------------ Vorlage (Datensatz aus der Datenwerkstatt)
 
-export function hasStoredTemplate(): boolean {
-  try { return !!localStorage.getItem(TEMPLATE_KEY); } catch { return false; }
+export async function hasStoredTemplate(): Promise<boolean> {
+  try { if (await idbGet<string>(TEMPLATE_KEY)) return true; } catch { /* weiter */ }
+  return !!legacy(TEMPLATE_KEY);
 }
 
 /** Vorlage speichern; gibt bei Fehler eine Meldung zurück */
-export function storeTemplate(world: World): string | null {
+export async function storeTemplate(world: World): Promise<string | null> {
   try {
-    localStorage.setItem(TEMPLATE_KEY, JSON.stringify(world));
+    await idbSet(TEMPLATE_KEY, JSON.stringify(world));
     return null;
   } catch {
     return 'Die Vorlage konnte nicht im Browser gespeichert werden (Speicher voll?). Bitte als Datei exportieren.';
@@ -64,8 +125,9 @@ export function storeTemplate(world: World): string | null {
 }
 
 /** Vorlage als JSON-Text (null = keine gespeichert) */
-export function readTemplate(): string | null {
-  try { return localStorage.getItem(TEMPLATE_KEY); } catch { return null; }
+export async function readTemplate(): Promise<string | null> {
+  try { const v = await idbGet<string>(TEMPLATE_KEY); if (v) return v; } catch { /* weiter */ }
+  return legacy(TEMPLATE_KEY);
 }
 
 export function fresh(): SaveGame {

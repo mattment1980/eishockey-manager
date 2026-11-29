@@ -28,7 +28,7 @@ export function ClubSelect({ onWorkshop, onMenu }: { onWorkshop: () => void; onM
           <button className="btn" onClick={onMenu}>‹ Hauptmenü</button>
           <button className="btn" onClick={onWorkshop} data-tip="Vereine und Spieler bearbeiten, eigene Daten (CSV/JSON) importieren">Editor</button>
           <button className="btn ghost" onClick={newGame} data-tip="Neue Liga mit zufälligen Fantasie-Spielern erzeugen">Neue Zufallswelt</button>
-          {hasTemplate && <button className="btn ghost" onClick={() => setMsg(loadTemplate())} data-tip="Den in der Datenwerkstatt gespeicherten Datensatz laden">Meine Vorlage laden</button>}
+          {hasTemplate && <button className="btn ghost" onClick={() => { void loadTemplate().then(setMsg); }} data-tip="Den in der Datenwerkstatt gespeicherten Datensatz laden">Meine Vorlage laden</button>}
         </div>
         {msg && <p className="small">{msg}</p>}
       </Scene>
