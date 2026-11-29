@@ -96,7 +96,7 @@ td.good { color: var(--good); font-weight: 700; } td.bad { color: #fca5a5; font-
 
 /* Eisfläche im Live-Spiel (AP 1) */
 .live-rink { margin: 0; background: var(--panel-2, #0f1a2b); padding: 8px 8px 0; }
-.live-rink .rink { width: 100%; height: auto; max-height: max(220px, min(52vh, calc(100vh - 460px))); display: block; margin: 0 auto; }
+.live-rink .rink { width: 100%; height: auto; max-height: max(220px, min(52vh, calc(100vh - 545px))); display: block; margin: 0 auto; }
 .lr-box { fill: #1e293b; stroke: #64748b; stroke-width: 0.5; }
 .lr-bench { fill: #1e293b; stroke-width: 0.8; }
 .lr-ring { fill: none; stroke: var(--ice, #3ee6f2); stroke-width: 0.9; }
@@ -141,3 +141,23 @@ td.good { color: var(--good); font-weight: 700; } td.bad { color: #fca5a5; font-
 @keyframes lr-tor-blink { 50% { stroke: #0b1220; } }
 .lr-tor-sub text { font-family: var(--cond, sans-serif); font-weight: 800; font-size: 6.2px; letter-spacing: 0.06em; }
 .lr-tor-sub { animation: lr-in 0.3s ease-out 0.35s both; }
+/* Druckmeter */
+.pressure { display: grid; grid-template-columns: 150px 1fr 40px; gap: 10px; align-items: center; background: var(--panel, #101a2e); padding: 8px 10px; }
+.pm-now { display: flex; flex-direction: column; gap: 3px; font-family: var(--cond, sans-serif); text-transform: uppercase; }
+.pm-label { font-size: 0.72rem; letter-spacing: 0.08em; opacity: 0.6; }
+.pm-now b { font-size: 1.1rem; font-weight: 800; letter-spacing: 0.03em; filter: brightness(1.3); }
+.pm-bar { display: flex; height: 6px; background: #1e293b; }
+.pm-bar i { display: block; height: 100%; transition: width 0.4s; }
+.pm-chart { width: 100%; height: 64px; display: block; }
+.pm-bg { fill: #0f1a2b; } .pm-bg.alt { fill: #0c1524; }
+.pm-period { stroke: #334155; stroke-width: 2; stroke-dasharray: 6 5; vector-effect: non-scaling-stroke; }
+.pm-line { stroke: #e2e8f0; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.pm-axis { stroke: #475569; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.pm-now-line { stroke: var(--ice, #3ee6f2); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.pm-goal { stroke: #fff; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.pm-sides { display: flex; flex-direction: column; justify-content: space-between; height: 64px; font-family: var(--cond, sans-serif); font-weight: 700; font-size: 0.78rem; filter: brightness(1.3); }
+@media (max-width: 560px) { .pressure { grid-template-columns: 1fr 34px; } .pm-now { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 8px; } .pm-bar { flex: 1; } .pm-chart { height: 52px; } .pm-sides { height: 52px; } }
+.pm-chart-wrap { position: relative; }
+.pm-goals i { position: absolute; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #fff; transform: translate(-50%, -50%); }
+.live-rink .lr-commentary, .live-rink .lr-caption { height: 7.4rem; }
+@media (max-width: 560px) { .live-rink .lr-commentary, .live-rink .lr-caption { height: 8.4rem; } }

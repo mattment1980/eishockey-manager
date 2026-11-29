@@ -35,6 +35,16 @@ function inkOn(hex: string): string {
   return l > 0.6 ? '#0b1220' : '#fff';
 }
 
+/** Färbung der Zone: helle Vereinsfarben abdunkeln, sonst verschwinden sie auf dem Eis */
+function zoneTint(hex: string): string {
+  const n = parseInt(hex.slice(1), 16);
+  const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  const l = (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
+  if (l < 0.65) return hex;
+  const mix = c.map((v, i) => Math.round(v * 0.5 + [30, 41, 59][i] * 0.5));
+  return `rgb(${mix.join(',')})`;
+}
+
 const K_PLAYER = 3.2; // Nachführung in der Szene (pro echter Sekunde)
 const K_PUCK = 6;
 const ease = (p: number) => (p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2);
@@ -147,7 +157,7 @@ export function LiveRink({ result, now, sides, colors, byId, run, caption }: Pro
         <RinkLines />
         {zone && (
           <rect x={zone.x} y="0" width={zone.w} height="85" clipPath="url(#lr-clip)" className="lr-zone"
-            style={{ fill: zone.side === null ? '#94a3b8' : colors[zone.side], opacity: zone.side === null ? 0.18 : 0.34 }} />
+            style={{ fill: zone.side === null ? '#94a3b8' : zoneTint(colors[zone.side]), opacity: zone.side === null ? 0.16 : 0.36 }} />
         )}
         {[[31, 20.5], [31, 64.5], [169, 20.5], [169, 64.5], [100, 42.5], [80, 20.5], [80, 64.5], [120, 20.5], [120, 64.5]].map(([cx, cy]) => (
           <circle key={`d${cx}-${cy}`} cx={cx} cy={cy} r="1" fill="#d94848" />

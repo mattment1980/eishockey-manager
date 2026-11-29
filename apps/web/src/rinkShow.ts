@@ -378,3 +378,35 @@ export function unitsAt(tl: Timeline, now: number): [string, string] {
   };
   return [label(0), label(1)];
 }
+
+// ------------------------------------------------------------------ Druckmeter
+
+/** Breite eines Abschnitts der Druckkurve (Spielsekunden) */
+export const PRESSURE_BIN = 30;
+
+/**
+ * Druckkurve: je Abschnitt Schussversuche (gewichtet mit xG) und Zeit im Angriffsdrittel beider Teams,
+ * Differenz Heim − Gast, gleitend geglättet. Positiv = Heim drückt, negativ = Gäste drücken. Wertebereich etwa −1 … 1.
+ */
+export function pressureSeries(tl: Timeline): number[] {
+  const end = Math.max(tl.steps[tl.steps.length - 1]?.t ?? 0, tl.events[tl.events.length - 1]?.t ?? 0);
+  const n = Math.ceil(end / PRESSURE_BIN) + 1;
+  const raw: [number, number][] = Array.from({ length: n }, () => [0, 0]);
+  for (const e of tl.shots) {
+    const w = (e.result === 'blocked' ? 0.6 : 1) + 8 * (e.xg ?? 0);
+    raw[Math.floor(e.t / PRESSURE_BIN)][e.team] += w;
+  }
+  for (let i = 0; i < tl.steps.length; i++) {
+    const s = tl.steps[i];
+    if (s.k !== 'offense' || s.team === null) continue;
+    const dur = Math.min(10, (tl.steps[i + 1]?.t ?? s.t) - s.t);
+    raw[Math.floor(s.t / PRESSURE_BIN)][s.team] += dur * 0.12;
+  }
+  const out: number[] = [];
+  let ema = 0;
+  for (const [h, a] of raw) {
+    ema = ema * 0.8 + (h - a) * 0.2;
+    out.push(Math.max(-1, Math.min(1, ema / 2.4)));
+  }
+  return out;
+}

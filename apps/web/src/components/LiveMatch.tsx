@@ -6,6 +6,7 @@ import { PlayerName } from '../ui.tsx';
 import { Crest } from './Crest.tsx';
 import { Rink } from './Rink.tsx';
 import { LiveRink, type SceneRun } from './LiveRink.tsx';
+import { PressureMeter } from './PressureMeter.tsx';
 import { buildTimeline } from '../rinkShow.ts';
 import { buildScenes, sceneMs } from '../scenes.ts';
 import { computeLive, cutIndex, type LiveUnit } from '../live.ts';
@@ -171,6 +172,7 @@ export function LiveMatch({ result, sides, mySide, plan, format, playoff, subtit
       </section>
       {(!showRink || tickerNow.length === 0) && <div className="live-moment" style={{ '--club': moment.color } as CSSProperties}><PageBanner img={moment.img} title={moment.title} sub={moment.sub} /></div>}
       {showRink && <LiveRink result={result} now={now} run={run} sides={sides} colors={iceColors} byId={byId} caption={caption} />}
+      {timeline && (showRink || finished) && <PressureMeter tl={timeline} now={finished ? endT : now} sides={sides} colors={iceColors} />}
 
       {!finished ? (
         <div className="controls">
