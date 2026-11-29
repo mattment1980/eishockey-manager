@@ -7,7 +7,7 @@
  */
 import type { TraitId } from '@ehm/schema';
 import { Rng } from '../rng.ts';
-import { fitnessFactor } from '../ratings.ts';
+import { fitnessFactor, positionFit } from '../ratings.ts';
 import { teamFamiliarity, familiarityEffect } from '../familiarity.ts';
 import { C } from './constants.ts';
 import type { MatchInput, MatchResult, MatchEvent, PlayerGameStats, TeamStats, TeamLineStats, TickerLine, Side, ShotLocation, EventType, LineMatrix } from './types.ts';
@@ -125,6 +125,10 @@ export class MatchSim {
       traits, unitChem, unitLeader, penaltyFactor: coach.penaltyFactor ?? 1, leaderAnnounced: false,
       famMod: ti.familiarity ? familiarityEffect(teamFamiliarity(ti.familiarity, plan.tactics, plan), C.FAMILIARITY_EFFECT) : 0,
       fitF: new Map(ids.map((id) => [id, fitnessFactor(byId.get(id)!.condition.fitness)])),
+      posF: new Map([
+        ...plan.forwardLines.flatMap((l) => l.map((id, k) => [id, positionFit(byId.get(id)!, (['LW', 'C', 'RW'] as const)[k])] as [string, number])),
+        ...plan.defensePairs.flatMap((pr) => pr.map((id, k) => [id, positionFit(byId.get(id)!, (['LD', 'RD'] as const)[k])] as [string, number])),
+      ]),
     };
   }
 

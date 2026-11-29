@@ -52,6 +52,8 @@ export interface TeamState {
   // Eingespieltheit mit den aktuell gespielten Systemen (Anteil) und Fitness je Spieler
   famMod: number;
   fitF: Map<string, number>;
+  /** Positionsfaktor je Spieler (Platz in den 5-gegen-5-Reihen) */
+  posF: Map<string, number>;
 }
 
 export interface OnIce { F: string[]; D: string[] }

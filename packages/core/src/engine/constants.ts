@@ -104,5 +104,10 @@ export const C = {
   FITNESS_EFFECT: 0.003,
   /** Maximaler Effekt der Taktik-Eingespieltheit des Teams (±) */
   FAMILIARITY_EFFECT: 0.025,
+  /** Spieler auf fremder Position (Faktor auf die Leistung, siehe positionFit in ratings.ts) */
+  POS_FIT_SIDE: 0.97,
+  POS_FIT_C_TO_W: 0.96,
+  POS_FIT_W_TO_C: 0.92,
+  POS_FIT_CROSS: 0.85,
 } as const;
 

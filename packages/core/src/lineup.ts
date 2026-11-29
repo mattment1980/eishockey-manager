@@ -1,6 +1,6 @@
 import { DEFAULT_TACTICS, DEFAULT_SPECIAL_TEAMS, type Matchplan, type Player, type Position, type Tactics } from '@ehm/schema';
 import { defaultRules } from './coaching.ts';
-import { overall, offenseRating, defenseRating, weightedSkater, W } from './ratings.ts';
+import { overall, offenseRating, defenseRating, weightedSkater, W, slotRating } from './ratings.ts';
 
 export interface LineupOptions {
   /** Ländercode, der als „einheimisch“ gilt (z. B. DE) */
@@ -11,6 +11,9 @@ export interface LineupOptions {
   /** bestehende Einstellungen (Special Teams, Matchups, Regeln) übernehmen */
   keep?: Pick<Matchplan, 'specialTeams' | 'matchups' | 'rules'> & { captain?: string | null };
 }
+
+export const F_SLOTS = ['LW', 'C', 'RW'] as const satisfies readonly Position[];
+export const D_SLOTS = ['LD', 'RD'] as const satisfies readonly Position[];
 
 export const isImport = (p: Player, countryCode: string) => !p.nationalities.includes(countryCode);
 
@@ -23,40 +26,33 @@ export function autoMatchplan(players: Player[], opts: LineupOptions): Matchplan
   let imports = 0;
   const sorted = [...players].sort((a, b) => overall(b) - overall(a));
 
-  const take = (positions: Position[], count: number): Player[] => {
+  /** Beste Spieler für einen Platz: Stärke dort × Positionsfaktor; `allowed` = in Frage kommende Stammpositionen */
+  const take = (slot: Position, allowed: Position[], count: number): Player[] => {
     const out: Player[] = [];
-    for (const pos of positions) {
-      for (const p of sorted) {
+    const pick = (pool: Player[]) => {
+      const ranked = pool.map((p) => ({ p, r: slotRating(p, slot) })).sort((a, b) => b.r - a.r);
+      for (const { p } of ranked) {
         if (out.length >= count) break;
-        if (used.has(p.id) || p.position !== pos) continue;
+        if (used.has(p.id)) continue;
         const imp = isImport(p, opts.countryCode);
         if (imp && imports >= opts.importSlotsGame) continue;
         used.add(p.id);
         if (imp) imports++;
         out.push(p);
       }
-    }
-    if (out.length < count) {
-      // Notfall: beliebige Feldspieler auffüllen (ohne Ausländerlimit zu brechen)
-      for (const p of sorted) {
-        if (out.length >= count) break;
-        if (used.has(p.id) || p.position === 'G') continue;
-        const imp = isImport(p, opts.countryCode);
-        if (imp && imports >= opts.importSlotsGame) continue;
-        used.add(p.id);
-        if (imp) imports++;
-        out.push(p);
-      }
-    }
-    return out.sort((a, b) => overall(b) - overall(a));
+    };
+    pick(sorted.filter((p) => allowed.includes(p.position)));
+    // Notfall: beliebige Feldspieler auffüllen (ohne Ausländerlimit zu brechen)
+    if (out.length < count) pick(sorted.filter((p) => (slot === 'G') === (p.position === 'G')));
+    return out.sort((a, b) => slotRating(b, slot) - slotRating(a, slot));
   };
 
-  const goalies = take(['G'], 2);
-  const centers = take(['C'], 4);
-  const lw = take(['LW', 'RW', 'C'], 4);
-  const rw = take(['RW', 'LW', 'C'], 4);
-  const ld = take(['LD', 'RD'], 3);
-  const rd = take(['RD', 'LD'], 3);
+  const goalies = take('G', ['G'], 2);
+  const centers = take('C', ['C'], 4);
+  const lw = take('LW', ['LW', 'RW', 'C'], 4);
+  const rw = take('RW', ['RW', 'LW', 'C'], 4);
+  const ld = take('LD', ['LD', 'RD'], 3);
+  const rd = take('RD', ['RD', 'LD'], 3);
   if (goalies.length < 2 || centers.length < 4 || lw.length < 4 || rw.length < 4 || ld.length < 3 || rd.length < 3) {
     throw new Error('autoMatchplan: Kader zu klein für eine vollständige Aufstellung');
   }
@@ -99,8 +95,9 @@ export function autoMatchplan(players: Player[], opts: LineupOptions): Matchplan
 /** Mannschaftsstärke (Durchschnitt der Aufstellung, gewichtet nach Eiszeit) */
 export function teamStrength(plan: Matchplan, byId: Map<string, Player>): number {
   let sum = 0, tot = 0;
-  plan.forwardLines.forEach((line, i) => line.forEach((id) => { sum += overall(byId.get(id)!) * plan.forwardShares[i]; tot += plan.forwardShares[i]; }));
-  plan.defensePairs.forEach((pair, i) => pair.forEach((id) => { sum += overall(byId.get(id)!) * plan.defenseShares[i]; tot += plan.defenseShares[i]; }));
+  // Jeder Spieler mit seiner Stärke auf dem Platz (fremde Position kostet, siehe positionFit)
+  plan.forwardLines.forEach((line, i) => line.forEach((id, k) => { sum += slotRating(byId.get(id)!, F_SLOTS[k]) * plan.forwardShares[i]; tot += plan.forwardShares[i]; }));
+  plan.defensePairs.forEach((pair, i) => pair.forEach((id, k) => { sum += slotRating(byId.get(id)!, D_SLOTS[k]) * plan.defenseShares[i]; tot += plan.defenseShares[i]; }));
   const skaters = sum / tot;
   const g = overall(byId.get(plan.goalies[0])!);
   return skaters * 0.75 + g * 0.25;

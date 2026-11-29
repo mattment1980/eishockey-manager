@@ -216,7 +216,11 @@ export function coverPlan(plan: Matchplan, roster: Player[], date: string): { pl
     const p = byId.get(id);
     const g = p ? group(p) : 'F';
     const sub = free.find((x) => !used.has(x.id) && group(x) === g) ?? (g !== 'G' ? free.find((x) => !used.has(x.id) && group(x) !== 'G') : undefined);
-    if (!sub) continue; // niemand mehr da – der Spieler muss ran
+    if (!sub) {
+      // niemand mehr da – der Spieler muss ran; fehlt der Starttorhüter, rückt wenigstens der Ersatz ins Tor
+      if (g === 'G' && next.goalies[0] === id) next.goalies = [next.goalies[1], id];
+      continue;
+    }
     used.add(sub.id);
     replace(id, sub.id);
     swaps.push({ out: id, in: sub.id });
