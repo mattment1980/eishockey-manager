@@ -1,6 +1,6 @@
 # Übergabe – Stand der Entwicklung
 
-Stand: 29.11.2026 · letzter Commit „Merge Lücken“ (Lücken in bestehenden Systemen geschlossen)
+Stand: 29.11.2026 · letzter Commit „Merge Sponsorenlogos“ (Bilder Teil 2: Sponsoren, Spieltagsaktionen, Werbeflächen)
 
 Dieses Dokument ist der Einstiegspunkt für jede neue Arbeitssitzung. Es fasst zusammen, was gebaut ist, wie der Code aufgebaut ist, was entschieden wurde und was als Nächstes kommt.
 
@@ -40,6 +40,7 @@ Dieses Dokument ist der Einstiegspunkt für jede neue Arbeitssitzung. Es fasst z
 | Aufräumrunde 2 | Positions-Malus, Programmstruktur, Kalibrierung, Falkenstein, Filter, Lücken (Eiszeit-Versprechen, Sperre, KI-Events, Staff-Verträge, Kapitänswahl, Sponsorenzeile) | ✅ |
 | Grafik 3 | 120 Stimmungsbilder eingebaut (Kopfbilder, Events, Stadion, Live-Spiel, Sommerpause) | ✅ |
 | Grafik 4 | Ecken an den TV-Look angepasst (eckig, Parallelogramme, abgeschnittene Ecke, Tastatur-Fokus) | ✅ |
+| Grafik 5 | Bilder Teil 2: Sponsorenlogos und Bildmarken, alle Spieltagsaktionen, Trikot/Bande/Eis mit Sponsoren | ✅ |
 | 12b | Stadionausbau | danach |
 | nebenbei | offene Kalibrierungspunkte, mehrere Spielstände, Transfermarkt in der Sommerpause, Wirtschaft nach KI-Events beobachten | offen |
 | später | Multiplayer (Server, Accounts, private Ligen) – bewusst hinten angestellt (Matthias, 27.11.2026) | später |
@@ -268,7 +269,7 @@ Reihenfolge festgelegt von Matthias am 29.11.2026: erst Aufräumen und Lücken s
      - **Kapitänswahl** in der Kaderplanung mit Moralwirkung; die Wahl übersteht jetzt den Saisonwechsel (vorher ging der gewählte Kapitän beim Neuaufbau der Aufstellung verloren).
      - **Sponsorenzeile** in den Berichten zu Kaderplanung und Saisonwechsel (Flächen, Grundbeträge, Vorjahresvergleich, offene Angebote).
    - ~~**Filteroptionen in Markt und Scouting**~~ ✅ (29.11.2026): gemeinsame Filter (`components/PlayerFilters.tsx`) – Schnellleiste Positionsgruppe + Alle/Inländer/Import; ausführlich: einzelne Positionen, Altersgruppen (U20, U23, 23–29, 30+) oder freie Spanne, Nationalitäten (Mehrfachauswahl mit Anzahl), Gesamtstärke, Talent, Vertrag (vereinslos, läuft aus, unter Vertrag), nur Gesunde, Schusshand, Gehalt, Kenntnisstand, Fähigkeiten; Sortierung auch nach Talent; Auswahl wird je Ansicht im Browser gemerkt.
-3. **Prio 3 – Bilder und Stimmung:** ~~Stimmungsbilder~~ ✅ (29.11.2026, siehe Grafik Schritt 3). Offen: Bilder für die 7 Spieltagsaktionen mit Platzhalter (kleines Paket 13 für ChatGPT), Zeitungsberichte (Hintergrund liegt bereit), Wappen-Upload bzw. Wappen-Platzhalter, Sponsorenlogos auf Trikot/Bande/Halle (Logos mit eigenen Fantasienamen liegen bereit – Namen müssen zu den Sponsoren im Spiel passen; Details `docs/sponsoring.md`), Trikot-Vorlagen in Vereinsfarbe, Texturen.
+3. **Prio 3 – Bilder und Stimmung:** ~~Stimmungsbilder~~ ✅ (29.11.2026, siehe Grafik Schritt 3). ~~Bilder Teil 2~~ ✅ (29.11.2026, Prompt `bilder-paket-2.md`): alle 10 Spieltagsaktionen mit Bild; Sponsoren mit Logo – Konzerne als fertiges Logo, alle übrigen als Bildmarke je Branche/Namensbaustein mit dem Namen in Sportschrift (die Namen entstehen aus Bausteinen, z. B. „Hollerbach Bau“, „Regionalbank <Stadt>“); Verein › Sponsoren zeigt „Eure Partner im Blick“ (Trikot in Vereinsfarbe mit Hauptsponsor, Bande, Eis), Logos bei Partnern und Angeboten, Trikot-Vorschau bei der Trikotvorstellung. Zuordnung `sponsorLogo` in `images.ts`, Anzeige `components/SponsorLogo.tsx`. Weiterhin offen: Zeitungsberichte (Hintergrund liegt bereit), Wappen-Upload bzw. Wappen-Platzhalter, Sponsoren auch im Live-Spiel (Bande, Eis) und auf Ärmel/Helm, Reserve-Logos aus Paket 12 als zusätzliche Sponsoren, Trikot-Vorlagen Heim/Auswärts/Sonder, Texturen.
 4. **Spieldarstellung spannender machen** (vorgezogen von Matthias, 29.11.2026; Konzept in `docs/live-spiel.md`): Eisfläche mit Spielern (Formations-Vorlagen, Prüfpunkt Prototyp), Spieler auf dem Eis, Druckkurve, Takt mit Dramaturgie, Ticker als Kommentar aus Textbausteinen, Vorbericht, Three Stars (Bild `match/three-stars` liegt bereit). Kein Eingreifen während des Spiels (Online-Modus braucht vorab berechnete Spiele).
 5. ~~**Grafik: Ecken an den TV-Look anpassen**~~ ✅ (29.11.2026, Empfehlung umgesetzt, Details `grafik-todo-ecken.md`): Flächen, Fenster, Knöpfe eckig (`--radius: 0`), Eingabefelder `--radius-sm` (2px); Schilder/Chips als Parallelogramm; rund nur Wappen, Porträts, Punkte, nummerierte Kreise; abgeschnittene Ecke (`--cut-corner`) für Vereinsblock, Paarung, Profilkopf; Tastatur-Fokus sichtbar (bei schrägen Elementen als Kante innen). Nebenbei behoben: positive Charakterzüge im Profil wurden vom Positionsschild-Stil auf 32 px abgeschnitten.
 6. **Meilenstein 12b – Stadionausbau** (Plätze je Bereich, Komfort, Logen, Bauzeit, Finanzierung; Nachfrage-Überhang aus 12a als Grundlage; Baustellen-Bild liegt bereit)

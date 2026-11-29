@@ -4,6 +4,7 @@ import { SLOT, SLOT_ORDER, TYPE, BONUS_LABEL, SPON, activeDeals, dealOf, sponsor
 import { useStore } from '../../store.tsx';
 import { euro } from '../../labels.ts';
 import { fmtK } from '@ehm/core';
+import { SponsorLogo, SponsorShowcase } from '../../components/SponsorLogo.tsx';
 
 const STRATEGY = { safe: 'Sicheres Geld', balanced: 'Ausgewogen', bonus: 'Hohe Boni' } as const;
 const tk = (v: number) => fmtK(v);
@@ -42,6 +43,14 @@ export function SponsorsView() {
         <div className="kpi" data-tip="Alle Boni zusammen, wenn jedes Ziel erreicht wird"><span>Boni möglich</span><strong>{euro(bonusMax)}</strong></div>
         <div className="kpi" data-tip="Pflichttermine der Partner in dieser Saison. Erfüllt werden sie mit der Spieltagsaktion „Business-Spieltag“ (Verein › Stadion) und dem Termin „Werbedreh“ beim Wochenstart. Fehlende Termine kosten am Saisonende Zufriedenheit."><span>Pflichttermine offen</span><strong className={termineOpen > 0 ? '' : 'up'}>{termineOpen} von {termineAll}</strong></div>
         <div className="kpi"><span>Sponsoren-Stimmung</span><strong>{SPONSOR_LABEL(club.mood.sponsors)} ({Math.round(club.mood.sponsors)})</strong></div>
+      </section>
+
+      <section className="card">
+        <div className="row-between">
+          <h3>Eure Partner im Blick</h3>
+          <span className="muted small">{deals.length} von {SLOT_ORDER.length} Flächen belegt{world.offseason ? ` · Stand ${seasonLabel(season)}` : ''}</span>
+        </div>
+        <SponsorShowcase club={club} season={season} />
       </section>
 
       <section className="card">
@@ -100,7 +109,7 @@ function DealRow({ d }: { d: SponsorDeal }) {
   return (
     <div className="sp-deal">
       <div className="sp-deal-head">
-        <b>{d.name}</b> <span className="tag" data-tip={TYPE[d.type].wants}>{TYPE[d.type].label}</span>
+        <SponsorLogo type={d.type} name={d.name} size={30} /> <span className="tag" data-tip={TYPE[d.type].wants}>{TYPE[d.type].label}</span>
         {d.relegationExit && <span className="tag" data-tip="Der Partner steigt bei einem Abstieg aus">Abstiegsklausel</span>}
       </div>
       <div className="sp-deal-grid small">
@@ -126,7 +135,7 @@ function OfferRow({ o }: { o: SponsorOffer }) {
   return (
     <div className="sp-offer">
       <div className="sp-deal-head">
-        <span className="muted small">Angebot</span> <b>{o.name}</b> <span className="tag" data-tip={TYPE[o.type].wants}>{TYPE[o.type].label}</span>
+        <span className="muted small">Angebot</span> <SponsorLogo type={o.type} name={o.name} size={30} /> <span className="tag" data-tip={TYPE[o.type].wants}>{TYPE[o.type].label}</span>
         {o.relegationExit && <span className="tag" data-tip="Der Partner steigt bei einem Abstieg aus">Abstiegsklausel</span>}
         <span className="muted small">· Runde {o.round}/{SPON.MAX_ROUNDS}</span>
       </div>

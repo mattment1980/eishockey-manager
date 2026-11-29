@@ -1,6 +1,6 @@
 # Stimmungsbilder
 
-Erzeugt am 29.11.2026 mit ChatGPT nach `claude/bilder-liste.md` (Claude-Projekt). Liste mit Format, Typ und Bild-Prompt je Datei: `docs/bilder-manifest.csv`.
+Erzeugt am 29.11.2026 mit ChatGPT nach `claude/bilder-liste.md` und `claude/bilder-paket-2.md` (Claude-Projekt). Liste mit Format, Typ und Bild-Prompt je Datei: `docs/bilder-manifest.csv`.
 
 | Ordner | Inhalt |
 |---|---|
@@ -30,6 +30,9 @@ Zuordnung in `apps/web/src/images.ts`, Anzeige über `components/Scene.tsx`.
 - **Live-Spiel:** wechselndes Stimmungsbild (Vorbericht bzw. Playoffs, Tor in der Farbe des Torschützen-Vereins, Verlängerung, Penaltyschießen, Sieg/Niederlage)
 - **Sommerpause:** Bild je Phase (Trainingslager nach gebuchtem Camp), Meister/Abstieg, Ehrungen, Jahrbuch, Abschiede, Versteigerung, Ultimatum, Urlaub, Exit-Gespräche, Sommerpläne, Talenteabend, Combine, Pressekonferenz, Trikot, Dauerkarten, Camp-Auswahl, Testspiele, Magazin-Cover; Entlassung
 - **Leere Zustände:** Lazarett, Markt ohne Treffer, Nachrichten
-- **Platzhalter** (Schraffur in Vereinsfarbe): Spieltagsaktionen `fantag`, `studententag`, `retrospiel`, `benefiz`, `legende`, `lichtshow`, `freikarten`
+- **Spieltagsaktionen:** alle 10 mit eigenem Bild (Paket 13, 29.11.2026)
 
-Noch nicht verwendet: `ui/tab-stadion`, `match/three-stars`, `media/zeitung-hintergrund`, `media/interview-zone`, `stadium/baustelle` (12b), `events/termin-sponsorenabend`, `events/termin-kindertag`, `events/termin-ticketaktion` (keine solchen Termine mehr), `crests/`, `sponsors/`, `jerseys/`.
+- **Sponsoren** (Pakete 14–17, `sponsorLogo` in `images.ts`, Anzeige `components/SponsorLogo.tsx`): Konzerne als fertiges Logo (`konzern-*.png`), alle anderen als Bildmarke (`mark-*.png`) mit dem Namen in Sportschrift daneben – Zuordnung über Typ und Namensbaustein (Gewerk, Brauerei-Namensform, Bank-Namensform, Start-up-Anfang; Autohaus fest über den Namen). Zu sehen in Verein › Sponsoren (Partnerliste, Angebote, „Eure Partner im Blick“ mit Trikot, Bande, Eis) und bei der Trikotvorstellung.
+- **Werbeflächen** (Paket 18): `jerseys/trikot-brust-leer` (in Vereinsfarbe eingefärbt), `stadium/bande-leer`, `stadium/eis-mittelkreis`.
+
+Noch nicht verwendet: `ui/tab-stadion`, `match/three-stars`, `media/zeitung-hintergrund`, `media/interview-zone`, `stadium/baustelle` (12b), `events/termin-sponsorenabend`, `events/termin-kindertag`, `events/termin-ticketaktion` (keine solchen Termine mehr), `crests/`, `jerseys/trikot-heim|auswaerts|sonder`, Reserve-Logos `sponsors/sponsor-01…10` (eigene Fantasienamen, z. B. als zusätzliche Sponsoren).

@@ -6,6 +6,7 @@ import { useStore } from '../../store.tsx';
 import { euro } from '../../labels.ts';
 import { Scene } from '../../components/Scene.tsx';
 import { campImage } from '../../images.ts';
+import { JerseyPreview } from '../../components/SponsorLogo.tsx';
 
 /** Medientag: Pressekonferenz, Trikotvorstellung, Dauerkarten und Buchung des Trainingslagers */
 export function MediaDay() {
@@ -56,12 +57,13 @@ function PressConference() {
 }
 
 function Jersey() {
-  const { world, presentJersey } = useStore();
+  const { world, club, presentJersey } = useStore();
   const j = world.offseason?.media.jersey;
   return (
     <section className="card">
       <Scene img="summer/trikotvorstellung" className="card-scene" />
       <h3>Trikotvorstellung</h3>
+      {club && <div className="jersey-preview"><JerseyPreview club={club} season={world.season} label="Neues Trikot" /></div>}
       {j ? <p className={`talk-outcome tone-${j.tone}`}>{j.outcome}</p> : (
         <>
           <p className="muted small">Das neue Trikot wird gemeinsam mit dem Hauptsponsor vorgestellt (zählt als Pflichttermin). Welches Design geht in Serie?</p>

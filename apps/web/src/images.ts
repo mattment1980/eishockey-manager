@@ -20,6 +20,8 @@ media/pressekonferenz* media/zeitung-hintergrund media/eiszeit-cover media/inter
 stadium/halle-klein* stadium/halle-mittel* stadium/halle-gross* stadium/block-steh* stadium/block-sitz* stadium/block-vip
 stadium/catering stadium/fanshop* stadium/baustelle
 stadium/aktion-familientag stadium/aktion-kindertag stadium/aktion-business-spieltag
+stadium/aktion-fantag* stadium/aktion-studententag stadium/aktion-retrospiel stadium/aktion-benefiz stadium/aktion-legende*
+stadium/aktion-lichtshow stadium/aktion-freikarten stadium/bande-leer stadium/eis-mittelkreis jerseys/trikot-brust-leer*
 summer/saisonfinale summer/vorstandssitzung summer/kaderplanung summer/sommertraining summer/trainingsauftakt* summer/saisonstart*
 summer/camp-zuhause summer/camp-alpen summer/camp-skandinavien summer/camp-teambuilding
 summer/ehrung summer/jahrbuch summer/abschied* summer/trikot-versteigerung* summer/ultimatum summer/entlassung summer/urlaub
@@ -67,3 +69,37 @@ export const phaseImage = (id: string, camp?: string | null) => (id === 'camp' ?
 
 /** Halle nach Größe */
 export const arenaImage = (capacity: number) => `stadium/halle-${capacity < 4000 ? 'klein' : capacity < 8000 ? 'mittel' : 'gross'}`;
+
+// ---------- Sponsoren (Pakete 14–17) ----------
+
+const LOGO_BASE = `${import.meta.env.BASE_URL}images/sponsors/`;
+const slug = (s: string) => s.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const CORPS = ['Nordwerk', 'Valtron', 'Arvena', 'Kordia', 'Helion Industries', 'Talmar', 'Corvinus', 'Brightfeld', 'Sanova', 'Orbis Energie'];
+const TRADES = ['Haustechnik', 'Bau', 'Logistik', 'Elektro', 'Holzbau', 'Metallbau', 'Fensterbau', 'Gebäudereinigung', 'Spedition', 'Druckerei'];
+const STARTS = ['Byte', 'Flux', 'Nova', 'Kraft', 'Puls', 'Klar', 'Funke', 'Welle'];
+const BANKS: [string, string][] = [['Regionalbank', 'regionalbank'], ['Versicherungsverein', 'versicherungsverein'], ['Bankhaus', 'bankhaus'], ['Privatbank', 'privatbank'], ['Volkskasse', 'volkskasse']];
+const pick3 = (name: string) => 1 + ([...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % 3);
+
+export interface SponsorLogoImage {
+  src: string;
+  /** true = fertiges Logo mit Schriftzug (Konzerne); false = Bildmarke, der Name wird daneben gesetzt */
+  wordmark: boolean;
+}
+
+/**
+ * Logo zu einem Sponsor (Typ und Name aus core/sponsors/catalog.ts).
+ * Konzerne haben feste Namen und fertige Logos; alle übrigen Namen werden aus Bausteinen gebildet,
+ * deshalb gibt es für sie eine Bildmarke je Branche bzw. Namensbaustein. Unbekannt → null (nur Name).
+ */
+export function sponsorLogo(type: string, name: string): SponsorLogoImage | null {
+  const mark = (file: string): SponsorLogoImage => ({ src: `${LOGO_BASE}mark-${file}.png`, wordmark: false });
+  switch (type) {
+    case 'konzern': return CORPS.includes(name) ? { src: `${LOGO_BASE}konzern-${slug(name)}.png`, wordmark: true } : null;
+    case 'mittelstand': { const t = TRADES.find((x) => name.endsWith(` ${x}`)); return t ? mark(`mittelstand-${slug(t)}`) : null; }
+    case 'brauerei': return mark(`brauerei-${name.startsWith('Brauerei ') ? 1 : name.endsWith('bräu') ? 2 : 3}`);
+    case 'autohaus': return mark(`autohaus-${pick3(name)}`);
+    case 'bank': { const b = BANKS.find(([k]) => name.includes(k)); return b ? mark(`bank-${b[1]}`) : null; }
+    case 'startup': { const s0 = STARTS.find((x) => name.startsWith(x)); return s0 ? mark(`startup-${slug(s0)}`) : null; }
+    default: return null;
+  }
+}
