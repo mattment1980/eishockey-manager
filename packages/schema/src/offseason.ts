@@ -123,6 +123,10 @@ export const OffseasonSchema = z.object({
   camp: CampSchema.default({}),
   /** Sommerpläne: Spieler-ID → Schwerpunkt (fehlt = ausgewogen) */
   plans: z.record(z.string()).default({}),
+  /** Staff-Vertragsgespräche: Staff-IDs, deren auslaufende Verträge der Manager nicht verlängert */
+  staffLeave: z.array(z.string()).default([]),
+  /** Kapitänswahl für die neue Saison ist erfolgt (Kaderplanung) */
+  captainSet: z.boolean().default(false),
   /** Kader aller Vereine bei Saisonende (für Zu- und Abgänge in der Saisonvorschau) */
   rosters: z.record(z.array(z.string())).default({}),
 });

@@ -13,11 +13,11 @@ import { recoverFitness, updateCondition, restDays } from './condition.ts';
 import { updateFamiliarity } from './familiarity.ts';
 import { developMonths } from './development.ts';
 import { runTraining } from './training.ts';
-import { runWeekEvents, resolvePending, updateMoods, isGameOfSeason, EVT } from './events.ts';
+import { runWeekEvents, planAiTermine, resolvePending, updateMoods, isGameOfSeason, EVT } from './events.ts';
 
 /** Offene Zufallsereignisse: Der Co-Trainer entscheidet, wenn der Spieltag beginnt */
 const resolveOpenEvents = (w: World): World => w.clubs.reduce((acc, c) => (c.events.pending ? resolvePending(acc, c.id) : acc), w);
-import { healInjuries, coverInjuries, coverPlan, gameInjuries, matchReady } from './injuries.ts';
+import { healInjuries, coverInjuries, coverPlan, gameInjuries, matchReady, serveSuspensions } from './injuries.ts';
 import { leagueOf, regularTable } from './standings.ts';
 import { sanitizePlan } from './lineup.ts';
 import { prepareNextDay, needed } from './competition.ts';
@@ -138,7 +138,8 @@ export function playDay(world: World, preplayed: Record<string, MatchResult> = {
   w = closeMonthsBetween(w, w.date, date, placeBefore);
   // Entwicklung der Spieler für abgeschlossene Saisonmonate
   w = developMonths(w, w.date, date);
-  // Training der laufenden Woche(n) vor dem Spiel
+  // KI-Vereine planen ihre Termine der Woche (ersetzen Trainingseinheiten), dann Training der laufenden Woche(n)
+  if (todays.length) w = planAiTermine(w, date);
   if (todays.length) w = runTraining(w, date);
   // Verletzungen: Genesene zurück, Ausfälle in den Aufstellungen ersetzen
   w = coverInjuries(healInjuries(w, date), date);
@@ -162,6 +163,7 @@ export function playDay(world: World, preplayed: Record<string, MatchResult> = {
   // Fitness, Form und Taktik-Eingespieltheit
   w = updateCondition(w, games);
   w = gameInjuries(w, games, date);
+  w = serveSuspensions(w, todays);
   w = updateMoods(w, games);
   w = updateFamiliarity(w, todays);
   // Scouting

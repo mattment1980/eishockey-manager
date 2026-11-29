@@ -287,3 +287,7 @@ table.stats.plans th:first-child, table.stats.plans td:first-child { width: 3rem
 .pr-notes { margin: 10px 0 0; padding-left: 18px; color: var(--muted); }
 .pr-notes li + li { margin-top: 3px; }
 @media (max-width: 560px) { .pr-line { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+/* Kaderplanung: Staff-Vertragsgespräche */
+.staff-talks td { vertical-align: middle; }
+.staff-talks tr.leaving td:not(:last-child) { opacity: 0.55; }
+.staff-talks .btn-row { display: flex; flex-wrap: wrap; gap: 4px; }

@@ -45,7 +45,7 @@ export function settleHomeGame(world: World, fixture: Fixture, fc: GameForecast)
     const ctx = eventCtx(w, club.id, fixture.date);
     const out = action.after({ ...ctx, report, k, won });
     w = applyEffects(w, club.id, out.effects, ctx);
-    if (isHuman(club)) w = logEvent(w, club.id, { date: fixture.date, defId: action.id, title: `Spieltagsaktion: ${action.label}`, text: out.text, tone: out.tone }, action.id);
+    w = logEvent(w, club.id, { date: fixture.date, defId: action.id, title: `Spieltagsaktion: ${action.label}`, text: out.text, tone: out.tone }, action.id);
     if (action.sponsorTermin) w = creditSponsorTermin(w, club.id);
   }
   return { world: w, report, catering: cat, actionCost };

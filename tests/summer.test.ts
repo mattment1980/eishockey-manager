@@ -269,3 +269,45 @@ describe('Sommerpause: Sommer 3', () => {
     for (const t of pv.teams) expect(t.comment.length).toBeGreaterThan(10);
   });
 });
+
+describe('Kaderplanung: Staff-Verträge, Kapitänswahl, Sponsorenzeile (Lücken 29.11.2026)', () => {
+  it('Staff: verlängern, nicht verlängern, ohne Entscheidung verlängert der Vorstand zur Forderung', async () => {
+    const core = await import('@ehm/core');
+    let w = toPhase(base, 'talks');
+    // drei Staff-Verträge laufen mit dieser Saison aus
+    const mine = w.staff.filter((s) => s.contract?.clubId === me).slice(0, 3).map((s) => s.id);
+    w = { ...w, staff: w.staff.map((s) => (mine.includes(s.id) ? { ...s, contract: { ...s.contract!, untilSeason: w.season } } : s)) };
+    const exp = core.expiringStaff(w, me);
+    expect(exp.length).toBeGreaterThanOrEqual(3);
+    const [a, b, c] = exp;
+    const demand2 = core.staffDemand(a, 2);
+    expect(demand2).toBeLessThan(core.staffDemand(a, 1));
+    w = core.extendStaff(w, a.id, 2);
+    expect(w.staff.find((s) => s.id === a.id)!.contract!.untilSeason).toBe(w.season + 2);
+    expect(w.staff.find((s) => s.id === a.id)!.contract!.salary).toBe(demand2);
+    w = core.setStaffLeave(w, b.id, true);
+    const report = core.talksReport(w, me);
+    expect(report.lines.some((l) => l.label === 'Sponsoren')).toBe(true);
+    const cDemand = core.staffDemand(c, 1);
+    while (offseasonPhase(w) !== null && OFFSEASON_PHASES[offseasonPhase(w)!].id !== 'camp') w = advanceOffseason(w);
+    expect(w.staff.find((s) => s.id === b.id)!.contract).toBeNull();
+    expect(w.staff.find((s) => s.id === c.id)!.contract!.salary).toBe(cDemand);
+    expect(w.staff.find((s) => s.id === a.id)!.contract!.clubId).toBe(me);
+    expect(w.offseason!.reports.kickoff.lines.some((l) => l.label === 'Sponsoren')).toBe(true);
+  });
+
+  it('Kapitänswahl: Moral für neuen und abgesetzten Kapitän, Wahl übersteht den Saisonwechsel', async () => {
+    const core = await import('@ehm/core');
+    let w = toPhase(base, 'talks');
+    const club = w.clubs.find((c) => c.id === me)!;
+    const old = core.captainOf(w, club)!;
+    const pick = w.players.find((p) => p.contract?.clubId === me && p.position !== 'G' && p.id !== old.id && p.contract.untilSeason > w.season)!;
+    const before = new Map(w.players.map((p) => [p.id, p.condition.morale]));
+    w = core.chooseCaptain(w, me, pick.id);
+    expect(w.offseason!.captainSet).toBe(true);
+    expect(w.players.find((p) => p.id === pick.id)!.condition.morale).toBeGreaterThan(before.get(pick.id)!);
+    expect(w.players.find((p) => p.id === old.id)!.condition.morale).toBeLessThan(before.get(old.id)! + 0.01);
+    while (offseasonPhase(w) !== null) w = advanceOffseason(w);
+    expect(w.clubs.find((c) => c.id === me)!.matchplan!.captain).toBe(pick.id);
+  });
+});

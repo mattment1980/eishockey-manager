@@ -5,6 +5,8 @@ import { teamStrength, isImport } from './lineup.ts';
 import { unitChemistry } from './chemistry.ts';
 import { teamFamiliarity } from './familiarity.ts';
 import { fmtK } from './format.ts';
+import { activeDeals, sponsorAnnual, SLOT_ORDER } from './sponsors/index.ts';
+import { expiringStaff } from './staff.ts';
 
 /**
  * Kurzberichte zu den Phasen der Sommerpause für den Verein des Managers.
@@ -21,6 +23,22 @@ const ids = (ps: Player[]) => ps.map((p) => p.id);
 const euroK = (v: number) => fmtK(v);
 
 const club = (w: World, id: string) => w.clubs.find((c) => c.id === id)!;
+/** Sponsorenzeile: belegte Werbeflächen und Grundbeträge einer Saison */
+function sponsorLine(w: World, clubId: string, season: number, prevSum?: number): Line {
+  const c = club(w, clubId);
+  const deals = activeDeals(c, season);
+  const sum = sponsorAnnual(c, season);
+  const offers = c.sponsors.offers.length;
+  const free = SLOT_ORDER.length - deals.length;
+  const diff = prevSum !== undefined && prevSum > 0 ? ` (${sum >= prevSum ? '+' : '−'}${Math.round(Math.abs(sum / prevSum - 1) * 100)} % zum Vorjahr)` : '';
+  return {
+    label: 'Sponsoren',
+    value: `${deals.length} / ${SLOT_ORDER.length} Flächen`,
+    tone: free === 0 ? 'good' : free <= 2 ? 'mixed' : 'bad',
+    note: `${euroK(sum)} Grundbeträge${diff}${free ? ` · ${free} frei${offers ? `, ${offers} ${offers === 1 ? 'Angebot liegt' : 'Angebote liegen'} vor (Verein › Sponsoren)` : ''}` : ''}`,
+  };
+}
+
 const nextSeasonRoster = (w: World, clubId: string) =>
   w.players.filter((p) => (p.nextContract ? p.nextContract.clubId === clubId : p.contract?.clubId === clubId && p.contract.untilSeason > w.season));
 
@@ -37,7 +55,10 @@ export function talksReport(w: World, clubId: string): PhaseReport {
     { label: 'Noch offen', value: String(open.length), tone: open.length > 4 ? 'bad' : open.length ? 'mixed' : 'good', players: ids(open) },
     { label: 'Gehen', value: String(leaving.length), tone: leaving.some((p) => overall(p) >= 120) ? 'bad' : leaving.length ? 'mixed' : 'neutral', players: ids(leaving) },
     { label: 'Neuzugänge fix', value: String(arriving.length), tone: arriving.length ? 'good' : 'neutral', players: ids(arriving) },
+    sponsorLine(w, clubId, w.season + 1),
   ];
+  const staffOpen = expiringStaff(w, clubId).filter((s) => !w.offseason?.staffLeave.includes(s.id)).length;
+  if (staffOpen) lines.push({ label: 'Staff-Verträge offen', value: String(staffOpen), tone: 'mixed', note: 'ohne Entscheidung verlängert der Vorstand um ein Jahr zur Forderung' });
   const size = nextSeasonRoster(w, clubId).length;
   const tone: Tone = open.length > 6 || leaving.length > 4 ? 'bad' : open.length > 2 ? 'mixed' : 'good';
   return {
@@ -122,6 +143,7 @@ export function kickoffReport(prev: World, w: World, clubId: string): PhaseRepor
     { label: 'Gehälter', value: `${Math.round(ratio * 100)} %`, tone: ratio > 1.02 ? 'bad' : ratio > 0.95 ? 'mixed' : 'good', note: `${euroK(pay.players + pay.perks + pay.staff)} von ${euroK(c.finances.salaryBudget)} Rahmen` },
     { label: 'Kaderstärke', value: `Rang ${rank} von ${league.length}`, tone: rank <= 4 ? 'good' : rank <= 10 ? 'mixed' : 'bad' },
     { label: 'Saisonziel', value: c.seasonGoal ? GOAL_LABEL[c.seasonGoal] : '–', tone: 'neutral', note: 'vom Vorstand nach der Kaderstärke festgelegt' },
+    sponsorLine(w, clubId, w.season, sponsorAnnual(club(prev, clubId), prev.season)),
   ];
   const notes: string[] = [];
   if (retired.length) lines.push({ label: 'Karriereende', value: String(retired.length), tone: 'neutral', players: ids(retired) });

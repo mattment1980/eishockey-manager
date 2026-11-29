@@ -176,7 +176,7 @@ export function recoveryFactor(training: Training | undefined): number {
 /** Plan, der in einer Woche tatsächlich trainiert wird */
 export function weekPlan(world: World, club: Club, start: string): { units: TrainingUnit[]; byCoach: boolean } {
   // Termine (Events) ersetzen je eine Trainingseinheit – die letzten fallen weg
-  const drop = isHuman(club) ? Math.min(2, club.events.plan.length) : 0;
+  const drop = Math.min(2, club.events.plan.length);
   if (isHuman(club) && club.training.plan) return { units: club.training.plan.slice(0, 3 - drop), byCoach: false };
   return { units: coachPlan(world, club, start).slice(0, 3 - drop), byCoach: true };
 }

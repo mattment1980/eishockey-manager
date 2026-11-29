@@ -87,6 +87,8 @@ export const PlayerSchema = z.object({
   injury: InjurySchema.nullable().default(null),
   /** Verletzungshistorie (neueste zuletzt, höchstens 20) */
   injuries: z.array(z.object({ kind: InjuryKindSchema, date: z.string(), days: z.number().int() })).default([]),
+  /** Sperre: Anzahl Spiele, die der Spieler noch aussetzen muss (z. B. vereinsinterne Sperre aus einem Ereignis) */
+  suspended: z.number().int().min(0).default(0),
   /** Positionsumschulung (Fortschritt 0–1; bei 1 wechselt die Position) */
   retrain: z.object({ to: PositionSchema, progress: z.number(), since: z.string() }).nullable().default(null),
   /** Leistungsdaten vom Combine zum Trainingsauftakt (neueste zuletzt, höchstens 3) */

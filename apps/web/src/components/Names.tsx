@@ -23,9 +23,13 @@ export function PlayerName({ p, full, pos }: { p: Player; full?: boolean; pos?: 
   );
 }
 
-/** Kreuz für verletzte (rot) und angeschlagene (orange) Spieler */
+/** Kreuz für verletzte (rot) und angeschlagene (orange) Spieler, „S“ für gesperrte */
 export function InjuryBadge({ p }: { p: Player }) {
   const { world } = useStore();
+  if (p.suspended > 0) {
+    const tip = `Gesperrt: setzt ${p.suspended === 1 ? 'das nächste Spiel' : `die nächsten ${p.suspended} Spiele`} aus`;
+    return <span className="inj-badge susp" data-tip={tip} aria-label={tip}>S</span>;
+  }
   if (!p.injury) return null;
   const st = injuryStatus(p, world.date);
   if (st === 'fit') return null;

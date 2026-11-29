@@ -302,6 +302,7 @@ export class WorldGenerator {
       injuries: [],
       retrain: null,
       combine: [],
+      suspended: 0,
     };
   }
 
@@ -381,7 +382,8 @@ const POOL_PER_ROLE = 4;
  */
 export function ensureStaff(world: World): World {
   const has = (clubId: string, role: StaffRole) => world.staff.some((x) => x.contract?.clubId === clubId && x.role === role);
-  const missingClubs = world.clubs.filter((c) => MEDICAL_ROLES.some((r) => !has(c.id, r)));
+  // Menschlicher Verein: nur auffüllen, wenn die Abteilung ganz fehlt (alte Spielstände) – bewusst freie Stellen bleiben frei
+  const missingClubs = world.clubs.filter((c) => (c.controller.type === 'human' ? MEDICAL_ROLES.every((r) => !has(c.id, r)) : MEDICAL_ROLES.some((r) => !has(c.id, r))));
   const free = (role: StaffRole) => world.staff.filter((x) => !x.contract && x.role === role).length;
   const poolMissing = MARKET_ROLES.some((r) => free(r) < POOL_PER_ROLE);
   if (!missingClubs.length && !poolMissing) return world;

@@ -50,3 +50,52 @@ describe('Events', () => {
     expect(WorldSchema.safeParse(w).success).toBe(true);
   });
 });
+
+describe('Events: Sperre, Eiszeit-Versprechen, KI-Vereine (Lücken 29.11.2026)', () => {
+  it('„Ein Spiel auf die Tribüne“ sperrt den Spieler für das nächste Spiel', async () => {
+    const core = await import('@ehm/core');
+    let w = generateWorld(93);
+    const me = w.clubs[0].id;
+    const plan = w.clubs[0].matchplan!;
+    const pid = plan.forwardLines[0][0];
+    w = { ...w, clubs: w.clubs.map((c) => (c.id === me ? { ...c, controller: { type: 'human' as const }, events: { ...c.events, pending: { defId: 'feiern', date: w.date, subjects: [pid] } } } : c)) };
+    w = core.resolvePending(w, me, 'sperre');
+    expect(w.players.find((p) => p.id === pid)!.suspended).toBe(1);
+    expect(core.isAvailable(w.players.find((p) => p.id === pid)!, w.date)).toBe(false);
+    const fx = w.competition!.fixtures.find((f) => f.home === me || f.away === me)!;
+    const inp = core.matchInputFor(w, fx);
+    const team = fx.home === me ? inp.home : inp.away;
+    expect(team.plan.forwardLines.flat()).not.toContain(pid);
+    // bis nach dem ersten eigenen Spiel spielen: Sperre ist abgesessen
+    while (!w.competition!.fixtures.some((f) => f.result && (f.home === me || f.away === me))) w = core.playDay(w).world;
+    expect(w.players.find((p) => p.id === pid)!.suspended).toBe(0);
+  });
+
+  it('„Mehr Eiszeit in Aussicht stellen“ wird zum Versprechen im Vertrag', async () => {
+    const core = await import('@ehm/core');
+    let w = generateWorld(94);
+    const me = w.clubs[0].id;
+    const p = w.players.find((x) => x.contract?.clubId === me && x.position === 'LD')!;
+    w = { ...w, clubs: w.clubs.map((c) => (c.id === me ? { ...c, controller: { type: 'human' as const }, events: { ...c.events, pending: { defId: 'eiszeit', date: w.date, subjects: [p.id] } } } : c)) };
+    w = core.resolvePending(w, me, 'versprechen');
+    expect(w.players.find((x) => x.id === p.id)!.contract!.promises.map((x) => x.type)).toContain('top4D');
+  });
+
+  it('KI-Vereine erleben Termine, Zufallsereignisse und Spieltagsaktionen – ohne Nachrichten für den Manager', async () => {
+    const core = await import('@ehm/core');
+    let w = generateWorld(95);
+    const me = w.clubs[0].id;
+    w = { ...w, clubs: w.clubs.map((c) => (c.id === me ? { ...c, controller: { type: 'human' as const } } : c)) };
+    w = core.playDays(w, 60);
+    const ai = w.clubs.filter((c) => c.id !== me);
+    const termine = ai.flatMap((c) => c.events.log.filter((l) => core.TERMINE.some((t) => t.id === l.defId)));
+    const randoms = ai.flatMap((c) => c.events.log.filter((l) => core.RANDOM_EVENTS.some((r) => r.id === l.defId)));
+    expect(termine.length).toBeGreaterThan(5);
+    expect(randoms.length).toBeGreaterThan(ai.length * 3);
+    expect(ai.some((c) => c.stadium.games.some((g) => g.actionId))).toBe(true);
+    const own = new Set(w.clubs.find((c) => c.id === me)!.events.log.map((l) => `${l.title}: ${l.text}`));
+    const aiTexts = new Set(ai.flatMap((c) => c.events.log.map((l) => `${l.title}: ${l.text}`)).filter((t) => !own.has(t)));
+    expect(w.market.news.filter((n) => aiTexts.has(n.text)).length).toBe(0);
+    expect(WorldSchema.safeParse(w).success).toBe(true);
+  });
+});

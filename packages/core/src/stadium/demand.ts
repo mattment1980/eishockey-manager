@@ -50,7 +50,9 @@ export const actionWear = (club: Club, id: string) => Math.pow(ST.WEAR, club.sta
 
 /** Spieltagsaktion für dieses Heimspiel (geplant oder vom Geschäftsführer vorgeschlagen) */
 export function actionFor(world: World, club: Club, fixture: Fixture): ActionDef | null {
-  const id = club.stadium.actions[fixture.id] ?? (club.stadium.autoActions && businessManager(world, club.id) ? suggestAction(world, club, fixture) : null);
+  // eigene Planung, sonst Geschäftsführer (wenn erlaubt); KI-Vereine nur zu besonderen Anlässen
+  const gm = club.stadium.autoActions && businessManager(world, club.id);
+  const id = club.stadium.actions[fixture.id] ?? (club.controller.type === 'ai' ? aiAction(world, club, fixture) : gm ? suggestAction(world, club, fixture) : null);
   const def = id ? actionDef(id) : undefined;
   return def && !actionBlocked(world, club, fixture, def) ? def : null;
 }
@@ -184,6 +186,16 @@ export function suggestAction(world: World, club: Club, fixture: Fixture): strin
   if (openTermine > 0 && fc.attendance.business < fc.seats.business * 0.97) return ok('sponsorenabend');
   if (fc.fill < 0.62) return ok('familientag') ?? ok('freikarten');
   if (club.stadium.games.length % 6 === 5) return ok('kindertag');
+  return null;
+}
+
+/** KI-Vereine: Lichtshow zum Saisonauftakt, Fan-Tag im Derby, gelegentlich ein Business-Spieltag für offene Sponsoren-Pflichttermine */
+export function aiAction(world: World, club: Club, fixture: Fixture): string | null {
+  const ok = (id: string) => { const d = actionDef(id); return d && !actionBlocked(world, club, fixture, d) ? id : null; };
+  if (isFirstHome(world, club, fixture)) return ok('lichtshow');
+  if (club.rivals.includes(fixture.away)) return ok('fantag');
+  const open = club.sponsors.deals.filter((d) => d.untilSeason >= world.season).some((d) => d.termine > d.termineDone);
+  if (open && club.stadium.games.length % ST.AI_PROMO_EVERY === ST.AI_PROMO_EVERY - 1) return ok('sponsorenabend');
   return null;
 }
 

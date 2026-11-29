@@ -82,7 +82,59 @@ export function releaseStaff(world: World, staffId: string): World {
   );
 }
 
-/** Staff-Verträge laufen beim Saisonwechsel automatisch ein Jahr weiter (Vertragsverhandlungen mit Staff folgen später) */
+// ---------- Vertragsgespräche mit dem Staff (Sommerpause, Kaderplanung) ----------
+
+/** Rabatt je zusätzlichem Vertragsjahr (Sicherheit ist dem Staff etwas wert) */
+export const STAFF_TERM_DISCOUNT = 0.03;
+
+/** Staff des Vereins, dessen Vertrag mit dieser Saison endet */
+export const expiringStaff = (world: World, clubId: string) => world.staff.filter((s) => s.contract?.clubId === clubId && s.contract.untilSeason <= world.season);
+
+/** Gehaltsforderung für eine Verlängerung um `years` Saisons: Marktwert, mindestens 3 % mehr als bisher, Rabatt für längere Laufzeit */
+export function staffDemand(s: Staff, years = 1): number {
+  const base = Math.max(askingSalary(s), Math.round((s.contract?.salary ?? 0) * 1.03));
+  return Math.round((base * (1 - STAFF_TERM_DISCOUNT * (Math.min(3, Math.max(1, years)) - 1))) / 1000) * 1000;
+}
+
+/** Verlängern um 1–3 Saisons zur Forderung (ab der nächsten Saison) */
+export function extendStaff(world: World, staffId: string, years: number): World {
+  const s = world.staff.find((x) => x.id === staffId);
+  if (!s?.contract || s.contract.untilSeason > world.season) return world;
+  const y = Math.min(3, Math.max(1, Math.round(years)));
+  const salary = staffDemand(s, y);
+  const off = world.offseason ? { ...world.offseason, staffLeave: world.offseason.staffLeave.filter((id) => id !== staffId) } : world.offseason;
+  return addNews(
+    { ...world, offseason: off, staff: world.staff.map((x) => (x.id === staffId ? { ...x, contract: { ...s.contract!, untilSeason: world.season + y, salary } } : x)) },
+    myNews(world.date, `${STAFF_ROLE_LABEL[s.role]} ${s.firstName} ${s.lastName} verlängert bis ${world.season + y + 1} (${fmtNum(salary)} € pro Jahr).`),
+  );
+}
+
+/** Auslaufenden Vertrag nicht verlängern (oder die Entscheidung zurücknehmen) */
+export function setStaffLeave(world: World, staffId: string, leave: boolean): World {
+  if (!world.offseason) return world;
+  const list = world.offseason.staffLeave.filter((id) => id !== staffId);
+  return { ...world, offseason: { ...world.offseason, staffLeave: leave ? [...list, staffId] : list } };
+}
+
+/**
+ * Saisonwechsel: Auslaufende Staff-Verträge.
+ * - Manager-Verein: „nicht verlängern“ → die Person geht auf den Staff-Markt; ohne Entscheidung verlängert der Vorstand um ein Jahr zur Forderung.
+ * - KI-Vereine: laufen wie bisher ein Jahr weiter.
+ */
 export function extendStaffContracts(world: World, nextSeason: number): World {
-  return { ...world, staff: world.staff.map((s) => (s.contract && s.contract.untilSeason < nextSeason ? { ...s, contract: { ...s.contract, untilSeason: nextSeason } } : s)) };
+  const leave = new Set(world.offseason?.staffLeave ?? []);
+  const humanIds = new Set(world.clubs.filter((c) => c.controller.type === 'human').map((c) => c.id));
+  let w = world;
+  const notes: string[] = [];
+  const staff = world.staff.map((s) => {
+    if (!s.contract || s.contract.untilSeason >= nextSeason) return s;
+    if (!humanIds.has(s.contract.clubId)) return { ...s, contract: { ...s.contract, untilSeason: nextSeason } };
+    if (leave.has(s.id)) { notes.push(`${STAFF_ROLE_LABEL[s.role]} ${s.firstName} ${s.lastName} verlässt den Verein (Vertrag nicht verlängert).`); return { ...s, contract: null }; }
+    const salary = staffDemand(s, 1);
+    notes.push(`Der Vorstand verlängert mit ${STAFF_ROLE_LABEL[s.role]} ${s.firstName} ${s.lastName} um ein Jahr (${fmtNum(salary)} €).`);
+    return { ...s, contract: { ...s.contract, untilSeason: nextSeason, salary } };
+  });
+  w = { ...w, staff };
+  for (const n of notes) w = addNews(w, myNews(w.date, n));
+  return w;
 }

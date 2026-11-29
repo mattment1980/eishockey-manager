@@ -102,6 +102,10 @@ export function migrateWorld(raw: unknown): unknown {
     }
     w.schemaVersion = 20;
   }
+  if (w.schemaVersion === 20) {
+    // Lücken 29.11.2026: Sperren, Staff-Vertragsgespräche, Kapitänswahl in der Kaderplanung (Standardwerte)
+    w.schemaVersion = 21;
+  }
   void SCHEMA_VERSION;
   return w;
 }

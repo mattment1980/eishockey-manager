@@ -87,3 +87,9 @@ Die eigene Phase „Transfermarkt“ ist entfallen (Entscheidung Matthias); der 
 - Sonderheft „Eiszeit – Das Hockey-Magazin“: Titelgeschichte, Power-Ranking aller Vereine nach Kaderstärke (Trend zum Vorjahresplatz, Kurzkommentar aus Rang, Vorjahr, Zu-/Abgängen und Mannschaftsteilen), Favoriten (Top 3), Geheimtipp (größter Sprung gegenüber dem Vorjahr außerhalb der Favoriten), Abstiegskandidaten bzw. Rote Laterne.
 - Kadercheck des eigenen Vereins: Prognose-Platz, Note A–E, Urteil zum Saisonziel, Stärken und Schwächen der Mannschaftsteile (Rang in der Liga), Star, Neuzugang, junges Talent.
 - Kein besonderes Eröffnungsspiel (Entscheidung Matthias).
+
+## Kaderplanung: Staff-Verträge und Kapitänswahl (29.11.2026)
+
+- **Staff-Verträge** (`core/staff.ts`: `expiringStaff`, `staffDemand`, `extendStaff`, `setStaffLeave`; Karte `views/offseason/StaffTalks.tsx`): Auslaufende Verträge des Manager-Vereins werden um 1–3 Saisons zur Forderung verlängert (Marktwert, mindestens 3 % mehr als bisher, je weiteres Jahr 3 % Rabatt) oder laufen aus (`offseason.staffLeave`) – dann geht die Person zum Saisonwechsel auf den Staff-Markt. Ohne Entscheidung verlängert der Vorstand um ein Jahr zur Forderung. KI-Vereine verlängern wie bisher automatisch. Freie Stellen der medizinischen Abteilung des Manager-Vereins werden nicht mehr automatisch aufgefüllt (nur wenn die Abteilung ganz fehlt, alte Spielstände).
+- **Kapitänswahl** (`core/chemistry.ts`: `chooseCaptain`, `CAPTAIN_PICK`; Karte `CaptainChoice`): Auswahl unter den Spielern, die auch nächste Saison im Kader stehen; neuer Kapitän +6 Moral, abgesetzter −5 (Teamplayer −2); `offseason.captainSet`. Die Wahl übersteht jetzt den Neuaufbau der Aufstellung beim Saisonwechsel (`refreshLineup` behält den Kapitän).
+- **Berichte:** Kaderplanung und Saisonwechsel zeigen eine Sponsorenzeile (belegte Flächen, Grundbeträge, Vergleich zum Vorjahr, offene Angebote); die Kaderplanung zusätzlich offene Staff-Verträge.
