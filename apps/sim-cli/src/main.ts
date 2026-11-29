@@ -160,7 +160,7 @@ function cmdCalibrate() {
   line('Schussversuche (Corsi)', fmt(agg.att / tg, 1), '50 – 60');
   line('davon geblockt', fmt(agg.blocked / tg, 1), '12 – 16');
   line('davon vorbei', fmt(agg.missed / tg, 1), '10 – 14');
-  line('Fangquote', pct(1 - (agg.goals - agg.ppg * 0) / agg.sog), '90,5 – 91,5 %');
+  line('Fangquote (ohne leeres Tor)', pct(1 - (agg.goals - agg.en) / (agg.sog - agg.en)), '90,5 – 91,5 %');
   line('xG', fmt(agg.xg / tg), '≈ Tore');
   line('Tore ins leere Tor (je Spiel)', fmt(agg.en / n), '0,3 – 0,5');
   line('Überzahlspiele', fmt(agg.pp / tg), '3,0 – 4,0');
@@ -174,7 +174,7 @@ function cmdCalibrate() {
   line('Spiele mit Verlängerung', pct(agg.ot / n), '20 – 25 %');
   line('davon Penaltyschießen', pct(agg.so / Math.max(1, agg.ot)), '40 – 55 %');
   line('Heimsiege', pct(agg.homeWins / n), '52 – 56 %');
-  line('Ein-Tor-Spiele (reguläre Zeit)', pct(agg.oneGoal / n), '25 – 32 %');
+  line('Ein-Tor-Spiele (reguläre Zeit)', pct(agg.oneGoal / n), '20 – 26 %');
   line('Spiele mit Corsi > 2:1', pct(agg.lopsided / n), '< 5 %');
   console.log('\nSiegquote des Favoriten (Stärkeunterschied in Anzeigepunkten)');
   for (const b of buckets) console.log(`${pad(b.label, 36)} ${lpad(b.g ? pct(b.favWins / b.g) : '–', 10)}   (${b.g} Spiele)`);

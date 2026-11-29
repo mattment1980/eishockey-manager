@@ -9,7 +9,7 @@ import { toDisplay } from './ratings.ts';
 export const RULE_TEMPLATES: CoachingRule[] = [
   {
     id: 'tpl-empty-net', name: 'Torhüter raus', enabled: true,
-    conditions: [{ type: 'score', state: 'trailing', min: 1, max: 2 }, { type: 'lastMinutes', minutes: 1.5 }, { type: 'period', period: '3' }],
+    conditions: [{ type: 'score', state: 'trailing', min: 1, max: 2 }, { type: 'lastMinutes', minutes: 2.5 }, { type: 'period', period: '3' }],
     actions: [{ type: 'pullGoalie' }],
   },
   {

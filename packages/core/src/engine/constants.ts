@@ -20,7 +20,7 @@ export const C = {
   ADV_ENTRY: 0.45,
   ADV_TURNOVER: 0.5,
   ADV_SHOT_RATE: 0.45,
-  ADV_QUALITY: 0.55,
+  ADV_QUALITY: 0.68,
   /** Mehr Raum im 3-gegen-3 (Schussrate und -qualität) */
   OT_OPEN_ICE: 1.3,
 
@@ -56,8 +56,8 @@ export const C = {
   STOPPAGE_PER_ACTION: 0.035,
 
   // --- Schüsse: Torwahrscheinlichkeit bei Schuss aufs Tor (vor Skill-Effekt) ---
-  Q_SLOT: 0.13,
-  Q_CIRCLE: 0.06,
+  Q_SLOT: 0.125,
+  Q_CIRCLE: 0.058,
   Q_POINT: 0.027,
   Q_REBOUND: 0.24,
   Q_RUSH_BONUS: 0.04,
@@ -85,6 +85,25 @@ export const C = {
   MATCHUP_AWAY: 0.45,
   MATCHUP_ON_THE_FLY: 0.3,
 
+  // --- Taktik-Gleichgewicht (jede Spielweise hat Vor- und Nachteile) ---
+  /** Forechecking: Erschwernis für den Spielaufbau des Gegners (Logit) */
+  FORECHECK_BREAKOUT: { '1-2-2': 0, '2-1-2': 0.25, leftWingLock: -0.15, '1-3-1': -0.3 },
+  INTENSITY_BREAKOUT: { passive: -0.25, normal: 0, aggressive: 0.15 },
+  /** Körperspiel: Vorteil in Zweikämpfen um die Scheibe (Dump-in, freie Scheibe, Abpraller), Logit */
+  PHYS_BATTLE: { fair: -0.1, normal: 0, hard: 0.2 },
+  /** Tempo: Schussrate in der Angriffszone und Logit-Zuschlag auf eigene Scheibenverluste */
+  TEMPO_SHOT: { high: 1.12, normal: 1, slow: 0.88 },
+  TEMPO_TURNOVER: { high: 0.25, normal: 0, slow: -0.2 },
+  /** Konterchance des Gegners nach sauberem Aufbau gegen aggressives Forechecking (Zuschlag) */
+  AGGRESSIVE_RUSH_AGAINST: 0.12,
+  /** Defensive Systeme verengen die Mitte: Anteil Slot-Schüsse des Gegners (Faktor) */
+  FORECHECK_SLOT_AGAINST: { '1-2-2': 1, '2-1-2': 1, leftWingLock: 0.78, '1-3-1': 0.72 },
+  /** Passives Forechecking: Konterchance des Gegners (Faktor) */
+  PASSIVE_RUSH_AGAINST: 0.5,
+  /** Konterchance nach sauberem Aufbau mit Steilpass (stretch) bzw. sonst */
+  STRETCH_RUSH: 0.28,
+  BASE_RUSH: 0.08,
+
   // --- Leeres Tor ---
   /** Chance auf einen Schuss aufs leere Tor nach erfolgreicher Befreiung */
   EMPTY_NET_ATTEMPT: 0.35,
@@ -97,6 +116,9 @@ export const C = {
   CLIMATE_FORM: 0.002,
   /** Maximaler Effekt der Reihenchemie (±) */
   CHEM_EFFECT: 0.03,
+  /** Wirkung je Punkt Form bzw. Moral über/unter 50 (Anteil an der Leistung) */
+  FORM_EFFECT: 0.001,
+  MORALE_EFFECT: 1 / 1500,
   /** Deckel für Form + Moral + Traits + Chemie (±) */
   CHARACTER_CAP: 0.08,
   // Fitness & Eingespieltheit

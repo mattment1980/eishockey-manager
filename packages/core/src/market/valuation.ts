@@ -71,6 +71,13 @@ export function perceivedPerks(world: World, p: Player, perks: Perks): number {
   return v;
 }
 
+/** Gewicht der tatsächlich zu erwartenden Rolle (Konkurrenz im Kader) gegenüber der erwarteten */
+const ROLE_REALITY = 0.6;
+/** Ein versprochenes Rollen-Plus über der realistischen Rolle zählt nur zu diesem Anteil … */
+const PROMISE_REALISM = 0.4;
+/** … und kostet je Stufe darüber hinaus Glaubwürdigkeit in der Verhandlung (ab 2 Stufen) */
+const OVERPROMISE_PENALTY = 0.03;
+
 const rankCache = new WeakMap<Club[], string[]>();
 export function strengthRanking(world: World): string[] {
   let r = rankCache.get(world.clubs);
@@ -114,7 +121,10 @@ export function offerUtility(world: World, p: Player, clubId: string, terms: Ter
   const expected = roleIdx(expectedRole(world, p));
   const actual = roleIdx(actualRoleIn(world, p, clubId, forSeason));
   const promised = roleIdx(terms.role);
-  const role = 0.15 * ((promised - expected) * cred * 0.5 + (actual - expected) * 0.5);
+  // Versprochene Rolle wird an der Konkurrenz im Kader gemessen: „Star“ bei zehn besseren Mitspielern glaubt keiner
+  const realistic = promised > actual ? actual + (promised - actual) * PROMISE_REALISM : promised;
+  const overpromise = Math.max(0, promised - actual - 1) * OVERPROMISE_PENALTY;
+  const role = 0.15 * ((realistic - expected) * cred * 0.5 + (actual - expected) * ROLE_REALITY) - overpromise;
 
   const sport = clubSportScore(world, clubId);
   const wantYears = age >= 30 ? 3 : age <= 23 ? 2 : 2;

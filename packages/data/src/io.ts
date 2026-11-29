@@ -92,6 +92,16 @@ export function migrateWorld(raw: unknown): unknown {
     // Sommer 3: Sommerpläne, Positionsumschulung, Combine (Standardwerte)
     w.schemaVersion = 19;
   }
+  if (w.schemaVersion === 19) {
+    // Abstimmung 29.11.2026: Standardregel „Torhüter raus“ 2,5 statt 1,5 Minuten vor Schluss (nur unveränderte Vorlagen)
+    for (const c of (w.clubs as { matchplan?: { rules?: { id: string; conditions: { type: string; minutes?: number }[] }[] } }[]) ?? []) {
+      for (const r of c.matchplan?.rules ?? []) {
+        if (r.id !== 'tpl-empty-net') continue;
+        for (const cd of r.conditions) if (cd.type === 'lastMinutes' && cd.minutes === 1.5) cd.minutes = 2.5;
+      }
+    }
+    w.schemaVersion = 20;
+  }
   void SCHEMA_VERSION;
   return w;
 }
