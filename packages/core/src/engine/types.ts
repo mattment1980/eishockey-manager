@@ -167,6 +167,28 @@ export interface ShootoutAttempt {
   scored: boolean;
 }
 
+/** Spielzustand der Engine ab Zeitpunkt t (für die Darstellung auf der Eisfläche) */
+export interface ReplayStep {
+  t: number;
+  k: 'faceoff' | 'breakout' | 'neutral' | 'loose' | 'offense';
+  /** Team mit der Scheibe; beim Bully das verteidigende Team (null = Mittelkreis) */
+  team: Side | null;
+  /** Aktion in der Angriffszone (0 = erste nach dem Eintritt) */
+  n?: number;
+  q?: 'controlled' | 'dump' | 'rush' | 'turnover';
+}
+
+/** Wer ab Zeitpunkt t auf dem Eis steht (Feldspieler: erst Stürmer, dann Verteidiger) */
+export interface ReplayIce {
+  t: number;
+  skaters: [string[], string[]];
+  forwards: [number, number];
+  /** Torhüter im Tor (null = vom Eis genommen) */
+  goalies: [string | null, string | null];
+}
+
+export interface MatchReplay { steps: ReplayStep[]; ice: ReplayIce[] }
+
 export interface MatchResult {
   score: [number, number];
   decidedIn: 'REG' | 'OT' | 'SO';
@@ -180,4 +202,6 @@ export interface MatchResult {
   rules: RuleReport[];
   lineMatrix: LineMatrix;
   emptyNetGoals: [number, number];
+  /** Ablauf für die Eisfläche, nur mit `keepEvents` */
+  replay?: MatchReplay;
 }

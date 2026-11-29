@@ -23,20 +23,7 @@ export function Rink({ events, colors, mySide }: { events: MatchEvent[]; colors:
   return (
     <figure className="rink-wrap">
       <svg viewBox="-2 -2 204 89" className="rink" role="img" aria-label="Schusskarte">
-        <rect x="0" y="0" width="200" height="85" rx="28" fill="#eef5fb" stroke="#9fb3c8" strokeWidth="1" />
-        <line x1="11" y1="3" x2="11" y2="82" stroke="#d94848" strokeWidth="0.6" />
-        <line x1="189" y1="3" x2="189" y2="82" stroke="#d94848" strokeWidth="0.6" />
-        <line x1="75" y1="0" x2="75" y2="85" stroke="#2f6fd6" strokeWidth="1.6" />
-        <line x1="125" y1="0" x2="125" y2="85" stroke="#2f6fd6" strokeWidth="1.6" />
-        <line x1="100" y1="0" x2="100" y2="85" stroke="#d94848" strokeWidth="1.4" />
-        <circle cx="100" cy="42.5" r="15" fill="none" stroke="#2f6fd6" strokeWidth="0.6" />
-        {[[31, 20.5], [31, 64.5], [169, 20.5], [169, 64.5]].map(([cx, cy]) => (
-          <circle key={`${cx}${cy}`} cx={cx} cy={cy} r="15" fill="none" stroke="#d94848" strokeWidth="0.6" />
-        ))}
-        <path d="M11 38.5 a4 4 0 0 1 0 8" fill="#cfe3f7" stroke="#d94848" strokeWidth="0.5" transform="translate(0,0)" />
-        <path d="M189 38.5 a4 4 0 0 0 0 8" fill="#cfe3f7" stroke="#d94848" strokeWidth="0.5" />
-        <rect x="8" y="40" width="3" height="5" fill="none" stroke="#555" strokeWidth="0.5" />
-        <rect x="189" y="40" width="3" height="5" fill="none" stroke="#555" strokeWidth="0.5" />
+        <RinkLines />
         {shots.map(({ e, i }) => {
           const [x, y] = pos(e, i);
           const c = colors[e.team];
@@ -54,5 +41,27 @@ export function Rink({ events, colors, mySide }: { events: MatchEvent[]; colors:
         <span>{mySide === 0 ? 'Wir greifen nach rechts an' : 'Wir greifen nach links an'}</span>
       </figcaption>
     </figure>
+  );
+}
+
+/** Linien der Eisfläche (200 × 85, Tore bei x = 11 und 189) */
+export function RinkLines() {
+  return (
+    <>
+      <rect x="0" y="0" width="200" height="85" rx="28" fill="#eef5fb" stroke="#9fb3c8" strokeWidth="1" />
+      <line x1="11" y1="3" x2="11" y2="82" stroke="#d94848" strokeWidth="0.6" />
+      <line x1="189" y1="3" x2="189" y2="82" stroke="#d94848" strokeWidth="0.6" />
+      <line x1="75" y1="0" x2="75" y2="85" stroke="#2f6fd6" strokeWidth="1.6" />
+      <line x1="125" y1="0" x2="125" y2="85" stroke="#2f6fd6" strokeWidth="1.6" />
+      <line x1="100" y1="0" x2="100" y2="85" stroke="#d94848" strokeWidth="1.4" />
+      <circle cx="100" cy="42.5" r="15" fill="none" stroke="#2f6fd6" strokeWidth="0.6" />
+      {[[31, 20.5], [31, 64.5], [169, 20.5], [169, 64.5]].map(([cx, cy]) => (
+        <circle key={`${cx}${cy}`} cx={cx} cy={cy} r="15" fill="none" stroke="#d94848" strokeWidth="0.6" />
+      ))}
+      <path d="M11 38.5 a4 4 0 0 1 0 8" fill="#cfe3f7" stroke="#d94848" strokeWidth="0.5" transform="translate(0,0)" />
+      <path d="M189 38.5 a4 4 0 0 0 0 8" fill="#cfe3f7" stroke="#d94848" strokeWidth="0.5" />
+      <rect x="8" y="40" width="3" height="5" fill="none" stroke="#555" strokeWidth="0.5" />
+      <rect x="189" y="40" width="3" height="5" fill="none" stroke="#555" strokeWidth="0.5" />
+    </>
   );
 }

@@ -26,6 +26,21 @@ describe('Match-Engine', () => {
       for (const ts of r.teamStats) expect(ts.shotsOnGoal).toBeLessThanOrEqual(ts.shotAttempts);
     }
   });
+  it('zeichnet den Ablauf für die Eisfläche auf, ohne das Spiel zu verändern', () => {
+    const base = { home: input(h), away: input(a), seed: 11, phase: 'regular' as const, format: fmt };
+    const full = simulateMatch({ ...base, keepEvents: true });
+    const lean = simulateMatch({ ...base, keepEvents: false });
+    expect(full.score).toEqual(lean.score);
+    expect(full.playerStats).toEqual(lean.playerStats);
+    expect(lean.replay).toBeUndefined();
+    const { steps, ice } = full.replay!;
+    expect(steps.length).toBeGreaterThan(300);
+    for (let i = 1; i < steps.length; i++) expect(steps[i].t).toBeGreaterThanOrEqual(steps[i - 1].t);
+    for (const s of ice) {
+      expect(s.skaters[0].length).toBeGreaterThanOrEqual(3);
+      expect(s.skaters[1].length).toBeLessThanOrEqual(6);
+    }
+  });
 });
 
 

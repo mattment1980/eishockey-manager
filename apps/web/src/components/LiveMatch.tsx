@@ -5,13 +5,15 @@ import { useStore } from '../store.tsx';
 import { PlayerName } from '../ui.tsx';
 import { Crest } from './Crest.tsx';
 import { Rink } from './Rink.tsx';
+import { LiveRink } from './LiveRink.tsx';
+import { buildTimeline, paceAt } from '../rinkShow.ts';
 import { computeLive, cutIndex, type LiveUnit } from '../live.ts';
 import type { CSSProperties } from 'react';
 import { mmss, pct } from '../labels.ts';
 import { PageBanner } from './Scene.tsx';
 
 type Speed = 'slow' | 'normal' | 'fast';
-const SPEED: Record<Speed, number> = { slow: 20, normal: 45, fast: 150 }; // Spielsekunden pro Sekunde
+const SPEED: Record<Speed, number> = { slow: 8, normal: 18, fast: 60 }; // Spielsekunden pro Sekunde (Normal ≈ 3½ Minuten je Spiel)
 type LiveTab = 'ticker' | 'team' | 'lines' | 'players' | 'map' | 'coach';
 
 function luminance(hex: string): number {
@@ -20,6 +22,19 @@ function luminance(hex: string): number {
   return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
 }
 const visible = (c: Club) => (luminance(c.colors.primary) < 0.12 ? c.colors.secondary : c.colors.primary);
+
+function rgb(hex: string): [number, number, number] {
+  const n = parseInt(hex.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+/** Zwei gut unterscheidbare Trikotfarben für die Eisfläche (Gäste weichen auf die Zweitfarbe aus) */
+function rinkColors(a: Club, b: Club): [string, string] {
+  const ca = visible(a);
+  const dist = (x: string, y: string) => { const [p, q] = [rgb(x), rgb(y)]; return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
+  const options = [b.colors.primary, b.colors.secondary].filter((c) => luminance(c) >= 0.12 && luminance(c) <= 0.93);
+  const cb = options.find((c) => dist(c, ca) > 120) ?? options[0] ?? '#94a3b8';
+  return [ca, dist(cb, ca) > 60 ? cb : '#94a3b8'];
+}
 
 interface Props {
   result: MatchResult;
@@ -43,6 +58,7 @@ export function LiveMatch({ result, sides, mySide, plan, format, playoff, subtit
 
   const endT = useMemo(() => Math.max(...result.events.map((e) => e.t), ...result.ticker.map((t) => t.t)), [result]);
   const finished = now >= endT;
+  const timeline = useMemo(() => buildTimeline(result), [result]);
 
   useEffect(() => {
     if (!playing || finished) return;
@@ -51,12 +67,12 @@ export function LiveMatch({ result, sides, mySide, plan, format, playoff, subtit
     const loop = (ts: number) => {
       const dt = (ts - last) / 1000;
       last = ts;
-      setNow((n) => Math.min(endT, n + dt * SPEED[speed]));
+      setNow((n) => Math.min(endT, n + dt * SPEED[speed] * (timeline ? paceAt(timeline, n) : 1)));
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [playing, speed, endT, finished]);
+  }, [playing, speed, endT, finished, timeline]);
 
   const evCut = cutIndex(result.events, now);
   const live = useMemo(() => computeLive(result.events, evCut), [result, evCut]);
@@ -72,6 +88,10 @@ export function LiveMatch({ result, sides, mySide, plan, format, playoff, subtit
   const colors: [string, string] = mySide === 0 ? [visible(sides[0]), '#94a3b8'] : ['#94a3b8', visible(sides[1])];
   const nameOf = (id: string) => { const p = byId.get(id); return p ? `${p.firstName[0]}. ${p.lastName}` : id; };
   const me = sides[mySide];
+  const iceColors = useMemo(() => rinkColors(sides[0], sides[1]), [sides]);
+  const freshLine = tickerNow.find((t) => t.type !== 'coach');
+  const caption = freshLine && now - freshLine.t < 8 ? freshLine.text : undefined;
+  const showRink = !!result.replay && !finished;
   const moment = matchMoment();
 
   /** Stimmungsbild zum Spielstand: Vorbericht, Tor (4 Sekunden), Verlängerung, Penaltyschießen, Ergebnis */
@@ -84,7 +104,7 @@ export function LiveMatch({ result, sides, mySide, plan, format, playoff, subtit
     }
     if (tickerNow.length === 0) return { img: playoff ? 'match/playoffs' : 'match/vorbericht', title: 'Gleich geht’s los', sub: `${sides[0].name} gegen ${sides[1].name}`, color: mine };
     const goal = tickerNow.find((t) => t.type === 'goal');
-    if (goal && goal.team !== undefined && now - goal.t < SPEED[speed] * 4) return { img: 'match/torjubel', title: `Tor für ${sides[goal.team].shortName}!`, sub: `${live.teams[0].goals}:${live.teams[1].goals}`, color: sides[goal.team].colors.primary };
+    if (goal && goal.team !== undefined && now - goal.t < (timeline ? 4 : SPEED[speed] * 4)) return { img: 'match/torjubel', title: `Tor für ${sides[goal.team].shortName}!`, sub: `${live.teams[0].goals}:${live.teams[1].goals}`, color: sides[goal.team].colors.primary };
     if (tickerNow.some((t) => t.type === 'shootout')) return { img: 'match/penalty', title: 'Penaltyschießen', sub: 'Die Entscheidung', color: mine };
     if (periodNo > 3) return { img: 'match/verlaengerung', title: periodName, sub: 'Das nächste Tor entscheidet', color: mine };
     return { img: 'match/bully', title: periodName, sub: subtitle ?? '', color: mine };
@@ -103,7 +123,8 @@ export function LiveMatch({ result, sides, mySide, plan, format, playoff, subtit
         </div>
         <div className="sb-team away arena" style={{ '--club': sides[1].colors.primary } as CSSProperties}><span className="sb-crest"><Crest club={sides[1]} size={48} /></span><span>{sides[1].shortName}</span></div>
       </section>
-      <div className="live-moment" style={{ '--club': moment.color } as CSSProperties}><PageBanner img={moment.img} title={moment.title} sub={moment.sub} /></div>
+      {(!showRink || tickerNow.length === 0) && <div className="live-moment" style={{ '--club': moment.color } as CSSProperties}><PageBanner img={moment.img} title={moment.title} sub={moment.sub} /></div>}
+      {showRink && <LiveRink result={result} now={now} sides={sides} colors={iceColors} byId={byId} caption={caption} />}
 
       {!finished ? (
         <div className="controls">

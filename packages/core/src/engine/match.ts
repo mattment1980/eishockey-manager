@@ -10,7 +10,7 @@ import { Rng } from '../rng.ts';
 import { fitnessFactor, positionFit } from '../ratings.ts';
 import { teamFamiliarity, familiarityEffect } from '../familiarity.ts';
 import { C } from './constants.ts';
-import type { MatchInput, MatchResult, MatchEvent, PlayerGameStats, TeamStats, TeamLineStats, TickerLine, Side, ShotLocation, EventType, LineMatrix } from './types.ts';
+import type { MatchInput, MatchResult, MatchEvent, PlayerGameStats, TeamStats, TeamLineStats, TickerLine, Side, ShotLocation, EventType, LineMatrix, MatchReplay, ReplayStep } from './types.ts';
 import { emptyTeamStats, emptyUnit } from './state.ts';
 import type { Next, Penalty, TeamState } from './state.ts';
 import * as lines from './lines.ts';
@@ -58,6 +58,7 @@ export class MatchSim {
     goalsHome: [0, 1, 2, 3].map(() => [0, 0, 0, 0]), goalsAway: [0, 1, 2, 3].map(() => [0, 0, 0, 0]),
   };
   emptyNet: [number, number] = [0, 0];
+  replay: MatchReplay = { steps: [], ice: [] };
   lastPenaltyNow = false;
   penaltySide: Side = 0;
 
@@ -169,6 +170,7 @@ export class MatchSim {
       rules: this.teams.flatMap((tm) => [...tm.ruleState.values()].map((r) => r.report)),
       lineMatrix: this.matrix,
       emptyNetGoals: this.emptyNet,
+      ...(this.keepEvents ? { replay: this.replay } : {}),
     };
   }
 
@@ -193,6 +195,7 @@ export class MatchSim {
       const stoppage = next.k === 'faceoff';
       this.coaching(stoppage, next);
       this.lineChanges(stoppage);
+      this.recordStep(next);
       next = this.step(next);
       if (next.k === 'end') break;
       if (suddenDeath && this.goalThisPeriod) break;
@@ -267,6 +270,28 @@ export class MatchSim {
     return p ? `${p.firstName[0]}. ${p.lastName}` : id;
   }
 
+  /** Spielzustand und Spieler auf dem Eis für die Darstellung festhalten (ohne Zufall, ohne Wirkung auf das Spiel) */
+  recordStep(next: Next) {
+    if (!this.keepEvents || next.k === 'end') return;
+    const t = Math.round(this.t * 10) / 10;
+    const team = next.k === 'faceoff' ? next.defTeam : next.k === 'loose' ? null : next.team;
+    const step: ReplayStep = { t, k: next.k, team };
+    if (next.k === 'offense') { step.n = next.n; step.q = next.q; }
+    this.replay.steps.push(step);
+    this.recordIce();
+  }
+
+  recordIce() {
+    if (!this.keepEvents) return;
+    const on = [this.onIce(0), this.onIce(1)];
+    const skaters: [string[], string[]] = [[...on[0].F, ...on[0].D], [...on[1].F, ...on[1].D]];
+    const goalies: [string | null, string | null] = [this.teams[0].goaliePulled ? null : this.teams[0].goalieId, this.teams[1].goaliePulled ? null : this.teams[1].goalieId];
+    const last = this.replay.ice[this.replay.ice.length - 1];
+    const key = (x: { skaters: [string[], string[]]; goalies: [string | null, string | null] }) => `${x.skaters[0].join()}|${x.skaters[1].join()}|${x.goalies.join()}`;
+    if (last && key(last) === key({ skaters, goalies })) return;
+    this.replay.ice.push({ t: Math.round(this.t * 10) / 10, skaters, forwards: [on[0].F.length, on[1].F.length], goalies });
+  }
+
   emit(type: EventType, team: Side, players: Record<string, string>, result?: string, xg?: number, location?: ShotLocation) {
     if (!this.keepEvents && type !== 'goal' && type !== 'penalty') return;
     const es = this.isEvenStrength5();
@@ -276,6 +301,7 @@ export class MatchSim {
       line: es ? this.teams[team].curF : null, pair: es ? this.teams[team].curD : null,
       oppLine: es ? this.teams[1 - team].curF : null, oppPair: es ? this.teams[1 - team].curD : null,
     });
+    this.recordIce();
   }
 
   tick(type: TickerLine['type'], text: string, team?: Side) {
