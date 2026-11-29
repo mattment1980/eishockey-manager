@@ -19,6 +19,8 @@ type Speed = 'slow' | 'normal' | 'fast';
 const SPEED: Record<Speed, number> = { slow: 20, normal: 40, fast: 120 }; // Spielsekunden pro Sekunde zwischen den Szenen (Normal mit Szenen ≈ 4½ Minuten)
 /** Faktor auf die Länge der Szenen; auf Schnell gibt es nur Tor-Szenen */
 const SCENE_FACTOR: Record<Speed, number> = { slow: 1.3, normal: 1, fast: 0.75 };
+/** Drittelpause: so lange (echte ms) steht die Uhr bei 20:00, die Sirene ertönt (Wunsch Matthias) */
+const BREAK_MS: Record<Speed, number> = { slow: 4500, normal: 3500, fast: 1500 };
 /** Die Uhr hält so viele Spielsekunden vor dem Ereignis an (Ereigniszeiten sind gerundet) */
 const SCENE_LEAD = 0.6;
 type LiveTab = 'ticker' | 'team' | 'lines' | 'players' | 'map' | 'coach';
@@ -83,16 +85,20 @@ export function LiveMatch({ result, sides, mySide, plan, format, playoff, subtit
   /** laufende Szene: Index, Startzeit (echte ms), angehaltene Zeit */
   const active = useRef<{ scene: SceneRun['scene']; start: number; pausedAt: number | null } | null>(null);
   const doneUntil = useRef(-1); // Spielsekunde, bis zu der Szenen erledigt sind
+  // Drittelenden, nach denen es weitergeht (Pause mit Sirene); das letzte Spielende zählt nicht dazu
+  const breaks = useMemo(() => result.events.filter((e, i) => e.type === 'periodEnd' && result.events[i + 1]?.type === 'periodStart').map((e) => e.t), [result]);
+  const hold = useRef<{ t: number; start: number; pausedAt: number | null } | null>(null);
+  const doneBreak = useRef(-1);
+  const [inBreak, setInBreak] = useState(false);
   const [run, setRun] = useState<SceneRun | null>(null);
 
   useEffect(() => {
     if (!playing || finished) {
-      if (active.current && active.current.pausedAt === null) active.current.pausedAt = performance.now();
+      for (const x of [active.current, hold.current]) if (x && x.pausedAt === null) x.pausedAt = performance.now();
       return;
     }
-    if (active.current?.pausedAt != null) {
-      active.current.start += performance.now() - active.current.pausedAt;
-      active.current.pausedAt = null;
+    for (const x of [active.current, hold.current]) {
+      if (x?.pausedAt != null) { x.start += performance.now() - x.pausedAt; x.pausedAt = null; }
     }
     let last = performance.now();
     let raf = 0;
@@ -111,11 +117,29 @@ export function LiveMatch({ result, sides, mySide, plan, format, playoff, subtit
           nowRef.current = Math.max(nowRef.current, sc.t + 0.01);
           setNow(nowRef.current);
         }
+      } else if (hold.current) {
+        // Drittelpause: Uhr steht bei 20:00, danach beginnt der nächste Abschnitt
+        const h = hold.current;
+        if (ts - h.start >= BREAK_MS[speed]) {
+          hold.current = null;
+          setInBreak(false);
+          doneBreak.current = h.t;
+          nowRef.current = h.t;
+          setNow(h.t);
+        }
       } else {
         const n = nowRef.current;
         const next = Math.min(endT, n + dt * SPEED[speed]);
         const k = scenes.findIndex((sc) => sc.t > doneUntil.current && sc.t - SCENE_LEAD <= next);
-        if (k >= 0 && scenes[k].t - SCENE_LEAD >= n - 1) {
+        const b = breaks.find((t) => t > doneBreak.current && t <= next);
+        if (b !== undefined && b < n - 1) doneBreak.current = b; // übersprungen
+        if (b !== undefined && b >= n - 1 && (k < 0 || scenes[k].t - SCENE_LEAD > b)) {
+          nowRef.current = b - 0.002;
+          hold.current = { t: b, start: ts, pausedAt: null };
+          setInBreak(true);
+          sound.play('buzzer');
+          setNow(nowRef.current);
+        } else if (k >= 0 && scenes[k].t - SCENE_LEAD >= n - 1) {
           nowRef.current = Math.max(n, scenes[k].t - SCENE_LEAD);
           const st = { scene: scenes[k], start: ts, pausedAt: null as number | null };
           active.current = st;
@@ -130,7 +154,7 @@ export function LiveMatch({ result, sides, mySide, plan, format, playoff, subtit
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [playing, speed, endT, finished, scenes]);
+  }, [playing, speed, endT, finished, scenes, breaks]);
 
   // ---- Ton: Hallenrauschen nach Druck, Torhorn und Jubel, Pfiff bei Strafen, Sirene am Drittelende
   const soundOn = useSyncExternalStore((fn) => sound.subscribe(fn), () => sound.settings.game);
@@ -161,7 +185,8 @@ export function LiveMatch({ result, sides, mySide, plan, format, playoff, subtit
     const prev = prevNow.current;
     prevNow.current = now;
     if (now <= prev || now - prev > 60) { heard.current = cutIndex(ticker, now); return; } // Sprung (z. B. „Zum Ergebnis“): still
-    if (result.events.some((e) => e.type === 'periodEnd' && e.t > prev && e.t <= now)) sound.play('buzzer');
+    // Schlusssirene (Drittelenden mit Pause spielen die Sirene selbst)
+    if (result.events.some((e) => e.type === 'periodEnd' && e.t > prev && e.t <= now && !breaks.includes(e.t))) sound.play('buzzer');
     // ohne Szenen (kein Ablauf aufgezeichnet): Töne aus dem Ticker
     const cut = cutIndex(ticker, now);
     if (!timeline) for (const l of ticker.slice(heard.current, cut)) {
@@ -217,7 +242,7 @@ export function LiveMatch({ result, sides, mySide, plan, format, playoff, subtit
             <div className="sb-mid">
               <div className="sb-score"><b>{shownScore[0]}</b><b>{shownScore[1]}</b></div>
               <div className="sb-clock">
-                {finished ? `Ende${result.decidedIn === 'OT' ? ' n.V.' : result.decidedIn === 'SO' ? ' n.P.' : ''}` : `${periodName} · ${mmss(elapsed)}`}
+                {finished ? `Ende${result.decidedIn === 'OT' ? ' n.V.' : result.decidedIn === 'SO' ? ' n.P.' : ''}` : inBreak ? `${periodName} · Ende` : `${periodName} · ${mmss(elapsed)}`}
               </div>
             </div>
             <div className="sb-team away arena" style={{ '--club': sides[1].colors.primary } as CSSProperties}><span className="sb-crest"><Crest club={sides[1]} size={48} /></span><span>{sides[1].shortName}</span></div>
@@ -237,7 +262,7 @@ export function LiveMatch({ result, sides, mySide, plan, format, playoff, subtit
               <button className="btn" onClick={() => setPlaying((p) => !p)}>{playing ? 'Pause' : 'Weiter'}</button>
               <button className="btn ghost" onClick={() => sound.update({ game: !soundOn })} data-tip="Spielgeräusche an/aus (Musik und Lautstärken unter Verein › Ton)">{soundOn ? 'Ton aus' : 'Ton an'}</button>
               {run && <button className="btn ghost" onClick={() => { const a = active.current; if (a) a.start = -1e9; }}>Szene überspringen</button>}
-              <button className="btn ghost" onClick={() => { active.current = null; setRun(null); doneUntil.current = endT; nowRef.current = endT; setNow(endT); }}>Zum Ergebnis</button>
+              <button className="btn ghost" onClick={() => { active.current = null; setRun(null); hold.current = null; setInBreak(false); doneBreak.current = endT; doneUntil.current = endT; nowRef.current = endT; setNow(endT); }}>Zum Ergebnis</button>
             </div>
           ) : (
             <button className="btn primary big block" onClick={onDone} disabled={busy}>{busy ? 'Simuliere übrige Spiele …' : doneLabel}</button>

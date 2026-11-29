@@ -186,7 +186,8 @@ export class Narrator {
           B: lead === null ? '' : ctx.teams[other(lead)].city, BN: lead === null ? '' : ctx.teams[other(lead)].nick,
           D: dom === null ? '' : ctx.teams[dom].city, DN: dom === null ? '' : ctx.teams[dom].nick, P: ordinal(e.period),
         };
-        this.push(e.t, e.period, PERIOD, 'period', this.cm.say('tk.periodEnd', s, v));
+        // knapp vor dem Drittelende einsortieren, damit die Zeile in der Drittelpause schon steht
+        this.push(e.t - 0.005, e.period, PERIOD, 'period', this.cm.say('tk.periodEnd', s, v));
         lastLineT = e.t;
         continue;
       }
