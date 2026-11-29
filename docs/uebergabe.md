@@ -1,6 +1,6 @@
 # Übergabe – Stand der Entwicklung
 
-Stand: 29.11.2026 · Live-Spiel Prototyp 2 auf Zweig `live-spiel-szenen` (noch nicht in `main`)
+Stand: 29.11.2026 · Live-Spiel mit Szenen, Tor-Show und Druckmeter in `main` übernommen
 
 Dieses Dokument ist der Einstiegspunkt für jede neue Arbeitssitzung. Es fasst zusammen, was gebaut ist, wie der Code aufgebaut ist, was entschieden wurde und was als Nächstes kommt.
 
@@ -41,7 +41,7 @@ Dieses Dokument ist der Einstiegspunkt für jede neue Arbeitssitzung. Es fasst z
 | Grafik 3 | 120 Stimmungsbilder eingebaut (Kopfbilder, Events, Stadion, Live-Spiel, Sommerpause) | ✅ |
 | Grafik 4 | Ecken an den TV-Look angepasst (eckig, Parallelogramme, abgeschnittene Ecke, Tastatur-Fokus) | ✅ |
 | Grafik 5 | Bilder Teil 2: Sponsorenlogos und Bildmarken, alle Spieltagsaktionen, Trikot/Bande/Eis mit Sponsoren | ✅ |
-| **Spieldarstellung** | **Grundbild mit Zone, Szenen mit Kommentar, Tor-Show, Druckmeter (Prototyp 2, Zweig `live-spiel-szenen`); offen: Kommentar-Katalog, Vorbericht, Three Stars, Sponsoren, Sound (AP 1)** | **in Arbeit** |
+| **Spieldarstellung** | **Grundbild mit Zone, Szenen mit Kommentar, Tor-Show, Druckmeter (in `main`, 29.11.2026); offen: Kommentar-Katalog, Vorbericht, Three Stars, Sponsoren, Sound (AP 1)** | **in Arbeit** |
 | 12b | Stadionausbau (AP 2) | danach |
 | Jugend | Jugendarbeit mit Investition (AP 3) | danach |
 | nebenbei | offene Kalibrierungspunkte, mehrere Spielstände, Transfermarkt in der Sommerpause, Wirtschaft nach KI-Events beobachten | offen |
@@ -64,7 +64,7 @@ Dieses Dokument ist der Einstiegspunkt für jede neue Arbeitssitzung. Es fasst z
 | `packages/data` | Weltgenerator, Namen, Import/Export + Migration v1→v21 (`io.ts`), CSV mit Spaltenzuordnung (`csv.ts`), Datensatz-Neuaufbau (`rebuild.ts`), Nachwuchsjahrgang (`youth.ts`), Saisonwechsel (`transition.ts`), Sommerpause-Ablauf (`offseason.ts`) |
 | `apps/web` | Oberfläche (8 Reiter: Verein, Kader, Reihen, Taktik, Training, Staff, Spieltag, Liga; `views/` mit einem Ordner je Reiter); `store.tsx` = Spielstand mit Aktions-Warteschlange (Eingaben während einer Simulation werden danach erneut angewendet), Aktionen gruppiert in `store/*Actions.ts`, Export/Import als Datei; `ui.tsx` = globale Fenster (`components/PlayerProfile`, `ClubSheet`, `HoverLayer`), `PlayerName`/`ClubName` für klickbare Namen, `data-tip` für Tooltips; Stimmungsbilder über `images.ts` + `components/Scene.tsx`; CSS in `styles/` (base, views mit 9 Bereichsdateien, components, features) |
 | `apps/sim-cli` | `pnpm sim generate | match | season | calibrate | seasons` |
-| `tests/` | 87 Tests in 12 Dateien (world, engine, season, market, team, training, injuries, events, development, data, stadium, summer) |
+| `tests/` | 88 Tests in 12 Dateien (world, engine, season, market, team, training, injuries, events, development, data, stadium, summer) |
 
 ### Ablauf eines Spieltags (`playDay` in `matchday.ts`)
 
@@ -276,13 +276,13 @@ Stand 29.11.2026, Reihenfolge von Matthias. Prio 1 (Positions-Malus), Prio 2 (Au
 ### AP 1 – Spieldarstellung spannender machen (in Arbeit)
 
 - **Ziel:** Das Live-Spiel fühlt sich an wie eine TV-Übertragung, ohne dass der Manager eingreift (der Online-Modus braucht vorab berechnete Spiele).
-- **Stand (Prototyp 2, Zweig `live-spiel-szenen`, Matthias: „gefällt mir sehr gut“):**
+- **Stand (in `main` übernommen am 29.11.2026, Matthias: „gefällt mir sehr gut“):**
   - Engine zeichnet mit `keepEvents` den Ablauf auf (`result.replay`: Spielzustände je Schritt und Spieler auf dem Eis) – ohne Zufall, ohne Wirkung aufs Spiel, Fingerabdruck gleich, Test in `engine.test.ts`.
   - `apps/web/src/rinkShow.ts`: Zeitachse aus Ablauf und Ereignissen, Formations-Vorlagen, Schussorte, `bigChances` (xG ab `BIG_CHANCE_XG` 0,10 oder Abpraller, nicht geblockt), `unitsAt` (Reihe/Über-/Unterzahl), `pressureSeries` (Druckkurve).
   - `apps/web/src/scenes.ts`: Szenen für große Chancen, alle Tore und Strafen als Takte (Text + Positionen + Scheibe); Textbausteine `TXT` (2–4 Varianten je Takt); Passgeber bei Chancen ohne Tor und Gefoulte mit festem Pseudo-Zufall, bei Toren echte Vorlagengeber.
   - `components/LiveRink.tsx` (Grundbild Zone + Puck, Szenen, Tor-Show mit „TOOOR!“, Torlampe, Blitzen, Ringen), `components/PressureMeter.tsx`; Ablauf und Tempo in `LiveMatch.tsx` (Spieluhr hält während Szenen an; Tempo 20/40/120 Spielsekunden je Sekunde, auf Schnell nur Tor-Szenen; „Szene überspringen“). Normal ≈ 4½ Minuten je Spiel (≈ 12 Chancen, 7 Tore, 7 Strafen als Szenen).
 - **Nächste Schritte:**
-  1. Matthias probiert selbst (Übernahme auf `main` nach seinem Okay)
+  1. Matthias spielt ein paar ganze Spiele und meldet Feinschliff (Szenenlänge, xG-Grenze `BIG_CHANCE_XG`, Tempo)
   2. Kommentar-Katalog ausbauen (Kontext: Spielstand, Zeit, Serien, Rookie, Derby …; Wiederholungssperre) – Konzept `docs/live-spiel.md`
   3. Vorbericht vor dem Spiel und Three Stars danach (Bild `match/three-stars` liegt bereit)
   4. Sponsoren auf Bande und Eis im Live-Spiel (Logos und Vorlagen liegen bereit)
