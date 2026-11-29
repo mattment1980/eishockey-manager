@@ -282,6 +282,12 @@ Stand 29.11.2026, Reihenfolge von Matthias. Prio 1 (Positions-Malus), Prio 2 (Au
   3. Ticker als Kommentar aus Textbausteinen (Varianten je Ereignis, Spielstand, Spieler, Zeit)
   4. Vorbericht vor dem Spiel und Three Stars danach (Bild `match/three-stars` liegt bereit)
   5. Sponsoren auf Bande und Eis im Live-Spiel (Logos und Vorlagen liegen bereit)
+  6. **Sound** (Wunsch Matthias, 29.11.2026), nach dem Ticker, damit Töne zu den Ereignissen passen:
+     - Klick-Sound beim Wechsel der Reiter (Hauptmenüpunkte), dezent
+     - Spiel: Pfiff (Strafe, Abseits, Icing), Fangesänge und Hallenrauschen (lauter mit der Druckkurve), Torsirene, Torjubel, Pfiffe/Buhrufe der Fans, Schuss/Pfosten, Drittelsirene, Orgel-Einwürfe
+     - leise Hintergrundmusik in den Menüs (abschaltbar, im Live-Spiel aus)
+     - Technik: Dateien im Paket (MP3/OGG, klein, offline), zentrale Zuordnung analog `images.ts`; Ton erst nach erstem Klick (Browser-Regel); Einstellungen Lautstärke je Kanal (Klick, Spiel, Musik) und Stumm – später ins Hauptmenü
+     - Quellen: selbst erzeugt (z. B. ElevenLabs Sound Effects, Musik-KI nur mit Nutzungsrechten) oder CC0; keine echten Torhymnen/Vereinslieder. Vorher Soundliste mit Prompts wie bei den Bildern (`bilder-liste.md`)
 - **Prüfen:** Engine unverändert → `pnpm fingerprint` gleich; Bildschirmfotos am PC und Handy; Tempo-Stufen durchspielen.
 
 ### AP 2 – Meilenstein 12b: Stadionausbau
