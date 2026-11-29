@@ -14,6 +14,8 @@ export interface BusinessActions {
   setCateringMode: (mode: 'own' | 'lease') => void;
   /** Spieltagsaktion für ein Heimspiel (null = keine) */
   setMatchdayAction: (fixtureId: string, actionId: string | null) => void;
+  /** Spieltagsaktion mit Pflichttermin: für welchen Sponsor-Vertrag sie zählt */
+  setActionSponsor: (fixtureId: string, dealId: string) => void;
 }
 
 export const businessActions = (act: Act): BusinessActions => ({
@@ -46,5 +48,9 @@ export const businessActions = (act: Act): BusinessActions => ({
       if (actionId) actions[fixtureId] = actionId; else delete actions[fixtureId];
       return { ...c, stadium: { ...c.stadium, actions } };
     }),
+  })),
+  setActionSponsor: (fixtureId, dealId) => act((w, clubId) => ({
+    ...w,
+    clubs: w.clubs.map((c) => (c.id === clubId ? { ...c, stadium: { ...c.stadium, actionSponsors: { ...c.stadium.actionSponsors, [fixtureId]: dealId } } } : c)),
   })),
 });

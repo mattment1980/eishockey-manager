@@ -98,7 +98,7 @@ export function SponsorsView() {
           </section>
         );
       })}
-      <p className="muted small">Pflichttermine erledigst du mit der Spieltagsaktion „Business-Spieltag“ (Verein › Stadion) oder dem Termin „Werbedreh“ beim Wochenstart (Reiter Spieltag). Boni werden nach der Saison ausgezahlt.</p>
+      <p className="muted small">Pflichttermine erledigst du mit der Spieltagsaktion „Business-Spieltag“ (Verein › Stadion) oder dem Termin „Werbedreh“ beim Wochenstart (Reiter Woche). Boni werden nach der Saison ausgezahlt.</p>
     </div>
   );
 }

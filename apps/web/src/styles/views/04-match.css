@@ -42,7 +42,9 @@
 .controls > .btn { flex: 1 1 0; }
 .controls .segmented { order: -1; flex: 1 1 100%; flex-wrap: nowrap; }
 .controls .segmented button { flex: 1 1 0; }
-.tabs { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--line); }
+.tabs { display: flex; gap: 4px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; border-bottom: 1px solid var(--line); }
+/* Unterreiter: wischbar am Handy, aber ohne sichtbaren Scrollbalken (Windows zeigt sonst Pfeile) */
+.tabs::-webkit-scrollbar { display: none; }
 .tabs button {
   flex: 1; background: transparent; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; padding: 8px 4px; color: var(--muted);
   font-family: var(--cond); font-weight: 700; font-size: 1.05rem; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;

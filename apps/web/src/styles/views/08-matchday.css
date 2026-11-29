@@ -121,3 +121,5 @@
 .week-units { display: flex; flex-wrap: wrap; gap: 6px; }
 .season-row { gap: 8px; flex-wrap: wrap; }
 .season-row .segmented { flex: 1 1 auto; }
+.cockpit-ahead { grid-column: 1 / -1; margin: 0; }
+.cockpit-sponsor { align-self: flex-start; margin: 4px 0 0; background: color-mix(in srgb, var(--warn) 30%, #2b3a5c); color: #fff; }

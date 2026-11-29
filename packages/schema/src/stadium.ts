@@ -61,6 +61,8 @@ export const ClubStadiumSchema = z.object({
   autoActions: z.boolean().default(false),
   /** geplante Spieltagsaktionen: Spiel-ID → Aktion */
   actions: z.record(z.string()).default({}),
+  /** Spieltagsaktion mit Sponsor-Pflichttermin: Spiel-ID → Vertrag (ID), für den der Termin zählt */
+  actionSponsors: z.record(z.string()).default({}),
   /** Heimspiele der laufenden Saison */
   games: z.array(HomeGameReportSchema).default([]),
   /** Dauerkarten (Verkauf beim Medientag der Sommerpause) */

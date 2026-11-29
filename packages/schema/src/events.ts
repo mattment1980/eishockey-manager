@@ -18,7 +18,7 @@ export type EventLog = z.infer<typeof EventLogSchema>;
 
 export const ClubEventsSchema = z.object({
   /** geplante Termine für die nächste Woche (ersetzen je eine Trainingseinheit) */
-  plan: z.array(z.object({ id: z.string(), option: z.string().optional(), subject: z.string().optional() })).default([]),
+  plan: z.array(z.object({ id: z.string(), option: z.string().optional(), subject: z.string().optional(), /** Sponsor-Pflichttermin: für diesen Vertrag (ID) */ sponsor: z.string().optional() })).default([]),
   /** Woche (Montag), deren Termine und Zufallsereignis bereits ausgewertet sind */
   week: z.string().nullable().default(null),
   /** durchgeführte Termine und Ereignisse (für Abnutzung und Pausen) */

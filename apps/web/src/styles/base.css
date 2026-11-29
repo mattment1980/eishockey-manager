@@ -215,3 +215,7 @@ ul.plain li:last-child { border-bottom: 0; }
 .sim-badge { margin-left: auto; font-size: 0.75rem; font-weight: 700; color: var(--ice); border: 1px solid color-mix(in srgb, var(--ice) 50%, transparent); border-radius: 0; padding: 3px 10px; animation: pulse 1.4s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: 0.45; } }
 .save-alert { margin: 8px 12px 0; }
+.bc-stats b.win { color: #4ade80; }
+.bc-stats b.loss { color: #f87171; }
+.bc-trend .formpills { line-height: 1; }
+@media (max-width: 1380px) { .bc-stats > div { padding: 0 11px; } }

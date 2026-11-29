@@ -1,6 +1,7 @@
 import { seasonAwards, allStarTeam } from './awards.ts';
 import type { World, SeasonArchive, StatLine } from '@ehm/schema';
 import { regularTable, teamSeasonStats } from './standings.ts';
+import { attendanceStats } from './stadium/stats.ts';
 
 /**
  * Saisonarchiv: Beim Saisonwechsel werden Tabelle, Endplatzierung und Mannschaftsstatistik
@@ -22,6 +23,7 @@ export function archiveSeason(world: World): World {
     finalStandings: comp.finalStandings ?? null,
     teams: { regular: teamSeasonStats(world, 'regular'), post: teamSeasonStats(world, 'post') },
     clubs,
+    attendance: { regular: attendanceStats(world, 'regular'), post: attendanceStats(world, 'post') },
     awards: [...seasonAwards(world), ...allStarTeam(world)],
   };
   const reg = comp.stats.regular, post = comp.stats.post;

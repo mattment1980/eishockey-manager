@@ -34,7 +34,9 @@ export function settleHomeGame(world: World, fixture: Fixture, fc: GameForecast)
       if (c.id !== club.id) return c;
       const actions = { ...c.stadium.actions };
       delete actions[fixture.id];
-      return { ...c, mood: { ...c.mood, fans: r1(clamp(c.mood.fans + moodD, 0, 100)) }, stadium: { ...c.stadium, actions, games: [...c.stadium.games, report] } };
+      const actionSponsors = { ...c.stadium.actionSponsors };
+      delete actionSponsors[fixture.id];
+      return { ...c, mood: { ...c.mood, fans: r1(clamp(c.mood.fans + moodD, 0, 100)) }, stadium: { ...c.stadium, actions, actionSponsors, games: [...c.stadium.games, report] } };
     }),
   };
   if (cat.incident && isHuman(club)) {
@@ -46,7 +48,7 @@ export function settleHomeGame(world: World, fixture: Fixture, fc: GameForecast)
     const out = action.after({ ...ctx, report, k, won });
     w = applyEffects(w, club.id, out.effects, ctx);
     w = logEvent(w, club.id, { date: fixture.date, defId: action.id, title: `Spieltagsaktion: ${action.label}`, text: out.text, tone: out.tone }, action.id);
-    if (action.sponsorTermin) w = creditSponsorTermin(w, club.id);
+    if (action.sponsorTermin) w = creditSponsorTermin(w, club.id, club.stadium.actionSponsors[fixture.id]);
   }
   return { world: w, report, catering: cat, actionCost };
 }

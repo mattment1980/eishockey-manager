@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Club, Fixture } from '@ehm/schema';
 import {
-  nextFixtureOf, matchInputFor, commentaryContext, weekStatus, stageLabel, fixturesOfDay, isImport, formatDate, addDays, pendingCtx,
+  nextFixtureOf, matchInputFor, commentaryContext, openSponsorTermine, weekStatus, stageLabel, fixturesOfDay, isImport, formatDate, addDays, pendingCtx,
   type MatchResult, type Side, type CommentaryContext,
 } from '@ehm/core';
 import { useStore } from '../../store.tsx';
@@ -109,16 +109,18 @@ export function Matchday({ onTraining, onLeague }: { onTraining: () => void; onL
   const week1 = week ? `${dm(addDays(week.start, 6))}${addDays(week.start, 6).slice(0, 4)}` : '';
 
   const opp = next ? (next.home === club.id ? next.away : next.home) : null;
+  const openTermine = openSponsorTermine(club, world.season);
   const banner = next && next.stage !== 'regular' ? { img: 'match/playoffs', title: 'Nachsaison' }
     : opp && club.rivals.includes(opp) ? { img: 'match/derby', title: 'Derby-Woche' }
-    : { img: 'ui/tab-spieltag', title: 'Spieltag' };
+    : { img: 'ui/tab-spieltag', title: 'Woche' };
   return (
     <div className="stack cockpit">
       <PageBanner img={banner.img} title={banner.title} sub={club.name} />
       <div className="cockpit-bar">
         <div className="cockpit-title">
-          <b>{week ? `Woche ${week0} – ${week1}` : 'Spieltag'}</b>
+          <b>{week ? `Woche ${week0} – ${week1}` : 'Woche'}</b>
           <span className="muted small">{stageLabel(comp)}</span>
+          {openTermine > 0 && <span className="tag cockpit-sponsor" data-tip="Pflichttermine aus den Sponsorenverträgen: Termin „Werbedreh“ oder Spieltagsaktion „Business-Spieltag“ – offene Termine kosten Zufriedenheit">Sponsoren: {openTermine} Pflichttermin{openTermine > 1 ? 'e' : ''} offen</span>}
         </div>
         {week && (
           <div className="cockpit-steps small" aria-label="Ablauf der Woche">

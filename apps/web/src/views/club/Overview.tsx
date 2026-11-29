@@ -150,7 +150,7 @@ function ClubOverview({ go }: { go: (t: Tab) => void }) {
                 })}
                 <b>VS</b>
               </div>
-              <button className="ov-next-go" onClick={() => go('match')}>Zum Spieltag ▸</button>
+              <button className="ov-next-go" onClick={() => go('match')}>Zur Woche ▸</button>
             </div>
           ) : (
             <div className="card"><p className="muted">Kein Spiel angesetzt.</p></div>

@@ -26,10 +26,19 @@ export function ensureSponsors(world: World): World {
   };
 }
 
-/** Pflichttermin erledigt (Business-Spieltag, Werbedreh): dem Partner mit dem größten Rückstand gutschreiben */
-export function creditSponsorTermin(world: World, clubId: string): World {
+/** Verträge mit offenen Pflichtterminen, Vorschlag zuerst (größter Rückstand, bei Gleichstand höchster Vertrag) */
+export function openTerminDeals(club: Club, season: number): SponsorDeal[] {
+  return activeDeals(club, season).filter((d) => d.termine > d.termineDone).sort((a, b) => b.termine - b.termineDone - (a.termine - a.termineDone) || b.base - a.base);
+}
+
+/**
+ * Pflichttermin erledigt (Business-Spieltag, Werbedreh): dem gewählten Partner gutschreiben,
+ * sonst (oder wenn dessen Termine schon erfüllt sind) dem Partner mit dem größten Rückstand.
+ */
+export function creditSponsorTermin(world: World, clubId: string, dealId?: string): World {
   return setClub(world, clubId, (c) => {
-    const open = activeDeals(c, world.season).filter((d) => d.termine > d.termineDone).sort((a, b) => b.termine - b.termineDone - (a.termine - a.termineDone) || b.base - a.base)[0];
+    const list = openTerminDeals(c, world.season);
+    const open = list.find((d) => d.id === dealId) ?? list[0];
     if (!open) return c;
     return { ...c, sponsors: { ...c.sponsors, deals: c.sponsors.deals.map((d) => (d.id === open.id ? { ...d, termineDone: d.termineDone + 1, satisfaction: clamp(d.satisfaction + 3, 0, 100) } : d)) } };
   });

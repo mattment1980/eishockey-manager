@@ -17,3 +17,4 @@ export * from './catering.ts';
 export * from './settle.ts';
 export * from './planning.ts';
 export * from './actions.ts';
+export * from './stats.ts';

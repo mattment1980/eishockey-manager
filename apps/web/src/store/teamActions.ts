@@ -16,7 +16,7 @@ export interface TeamActions {
   withdraw: (playerId: string) => void;
   setScoutRegion: (scoutId: string, region: string) => void;
   /** Events: Termine der nächsten Woche festlegen, Zufallsereignis entscheiden */
-  setTermine: (plan: { id: string; option?: string; subject?: string }[]) => void;
+  setTermine: (plan: { id: string; option?: string; subject?: string; sponsor?: string }[]) => void;
   /** Antwort auf das offene Zufallsereignis; ohne Antwort entscheidet der Co-Trainer */
   decideEvent: (optionId?: string) => void;
   /** Wochenablauf: Training der anstehenden Woche ausführen */

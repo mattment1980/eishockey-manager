@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import type { Player } from '@ehm/schema';
-import { TERMINE, openSponsorTermine, eventCtx, terminBlocked, terminSlots, pendingCtx, wear, MOOD_LABEL, SPONSOR_LABEL, formatDate, type EventCategory, type TerminDef } from '@ehm/core';
+import { TERMINE, openSponsorTermine, openTerminDeals, eventCtx, terminBlocked, terminSlots, pendingCtx, wear, MOOD_LABEL, SPONSOR_LABEL, formatDate, type EventCategory, type TerminDef } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { PlayerName } from '../../ui.tsx';
 import { euro } from '../../labels.ts';
 import { Scene } from '../../components/Scene.tsx';
+import { SponsorPick } from '../../components/SponsorPick.tsx';
 import { eventImage, logImage } from '../../images.ts';
 
 const CAT_LABEL: Record<EventCategory, string> = { team: 'Mannschaft', economy: 'Wirtschaft', fans: 'Fans' };
@@ -20,7 +21,12 @@ export function TerminPlanner({ games, date }: { games: number; date: string }) 
   const slots = terminSlots(games);
   const ctx = eventCtx(world, club.id, date);
   const remove = (i: number) => setTermine(plan.filter((_, j) => j !== i));
-  const add = (def: TerminDef, extra: { option?: string; subject?: string } = {}) => { setTermine([...plan, { id: def.id, ...extra }]); setOpen(false); };
+  const add = (def: TerminDef, extra: { option?: string; subject?: string } = {}) => {
+    const sponsor = def.sponsorTermin ? openTerminDeals(club, world.season)[0]?.id : undefined;
+    setTermine([...plan, { id: def.id, ...extra, ...(sponsor ? { sponsor } : {}) }]);
+    setOpen(false);
+  };
+  const setSponsor = (i: number, sponsor: string) => setTermine(plan.map((e, j) => (j === i ? { ...e, sponsor } : e)));
   const byId = new Map(players.map((p) => [p.id, p]));
   return (
     <div className="week-termine">
@@ -36,7 +42,8 @@ export function TerminPlanner({ games, date }: { games: number; date: string }) 
         return (
           <div key={i} className="termin-row">
             <span className={`tag cat-${def?.category}`}>{def ? CAT_LABEL[def.category] : ''}</span>
-            <span><b>{def?.label}</b>{e.option ? ` (${def?.options?.find((o) => o.id === e.option)?.label})` : ''}{subj && <> mit <PlayerName p={subj} /></>}</span>
+            <span><b>{def?.label}</b>{e.option ? ` (${def?.options?.find((o) => o.id === e.option)?.label})` : ''}{subj && <> mit <PlayerName p={subj} /></>}
+              {def?.sponsorTermin && <SponsorPick className="select small-select" value={e.sponsor} onChange={(d) => setSponsor(i, d)} />}</span>
             <span className="muted small">statt einer Trainingseinheit</span>
             <button className="btn ghost small" onClick={() => remove(i)} aria-label="Termin entfernen">✕</button>
           </div>

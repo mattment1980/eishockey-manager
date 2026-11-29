@@ -47,6 +47,27 @@ export function persist(save: SaveGame): string | null {
   }
 }
 
+// ------------------------------------------------------------------ Vorlage (Datensatz aus der Datenwerkstatt)
+
+export function hasStoredTemplate(): boolean {
+  try { return !!localStorage.getItem(TEMPLATE_KEY); } catch { return false; }
+}
+
+/** Vorlage speichern; gibt bei Fehler eine Meldung zurück */
+export function storeTemplate(world: World): string | null {
+  try {
+    localStorage.setItem(TEMPLATE_KEY, JSON.stringify(world));
+    return null;
+  } catch {
+    return 'Die Vorlage konnte nicht im Browser gespeichert werden (Speicher voll?). Bitte als Datei exportieren.';
+  }
+}
+
+/** Vorlage als JSON-Text (null = keine gespeichert) */
+export function readTemplate(): string | null {
+  try { return localStorage.getItem(TEMPLATE_KEY); } catch { return null; }
+}
+
 export function fresh(): SaveGame {
   return { world: generateWorld(Math.floor(Math.random() * 1e9)), clubId: null };
 }

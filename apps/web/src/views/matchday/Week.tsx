@@ -11,6 +11,7 @@ import { Crest } from '../../components/Crest.tsx';
 import { FormStrip } from '../../components/FormStrip.tsx';
 import { TerminPlanner } from '../club/Events.tsx';
 import { Scene } from '../../components/Scene.tsx';
+import { SponsorPick } from '../../components/SponsorPick.tsx';
 
 const d1 = (v: number) => v.toFixed(1).replace('.', ',');
 const signed = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : '±'}${d1(Math.abs(v))}`;
@@ -38,7 +39,7 @@ export function weekPlan(club: Club, st: WeekStatus, world: Parameters<typeof co
 
 /** Wochenstreifen Mo–So: Training, Termine, Spiele (Heimspiel mit Spieltagsaktion) */
 export function WeekStrip({ st, next }: { st: WeekStatus; next: Fixture | null }) {
-  const { world, club, clubById, setMatchdayAction } = useStore();
+  const { world, club, clubById, setMatchdayAction, setActionSponsor } = useStore();
   if (!club) return null;
   const { units, termine } = weekPlan(club, st, world);
   const days = Array.from({ length: 7 }, (_, i) => addDays(st.start, i));
@@ -74,6 +75,9 @@ export function WeekStrip({ st, next }: { st: WeekStatus; next: Fixture | null }
                   <option value="">Aktion: keine</option>
                   {ACTIONS.map((a) => { const why = actionBlocked(world, club, f, a); return <option key={a.id} value={a.id} disabled={!!why}>{a.label}{why ? ` – ${why}` : ''}</option>; })}
                 </select>
+              )}
+              {home && !f.result && actionDef(chosen)?.sponsorTermin && (
+                <SponsorPick className="wday-action" value={club.stadium.actionSponsors[f.id]} onChange={(d) => setActionSponsor(f.id, d)} />
               )}
               {home && f.result && (() => { const g = club.stadium.games.find((x) => x.fixtureId === f.id); return g ? <div className="small muted">{(g.attendance.standing + g.attendance.seated + g.attendance.business).toLocaleString('de-DE')} Zuschauer</div> : null; })()}
             </div>
@@ -121,19 +125,28 @@ export function WeekInfo({ st }: { st: WeekStatus }) {
   );
 }
 
-/** Wochenplanung vor dem Start: Training (mit Vorschau) und Termine nebeneinander */
+/**
+ * Wochenplanung: vor dem Start für die anstehende Woche; läuft die Woche schon, für die kommende Woche
+ * (Vorplanen, Wunsch Matthias – Training und Termine greifen beim nächsten „Woche starten“).
+ */
 export function WeekPlanning({ st, onTraining }: { st: WeekStatus; onTraining: () => void }) {
   const { world, club, players } = useStore();
-  if (!club || !st.needsStart) return null;
-  const { units, byCoach } = weekPlan(club, st, world);
-  const games = st.fixtures.length;
+  if (!club || (!st.needsStart && !st.started)) return null;
+  const ahead = !st.needsStart;
+  const start = ahead ? addDays(st.start, 7) : st.start;
+  const target: WeekStatus = ahead
+    ? { start, started: false, needsStart: true, fixtures: world.competition!.fixtures.filter((f) => f.date >= start && f.date < addDays(start, 7) && (f.home === club.id || f.away === club.id)) }
+    : st;
+  const { units, byCoach } = weekPlan(club, target, world);
+  const games = target.fixtures.length;
   const eff = players.map((p) => weekEffect(p, units, games, false));
   const avg = (k: 'fitness' | 'morale') => (eff.length ? eff.reduce((s, e) => s + e[k], 0) / eff.length : 0);
   const load = units.reduce((s, u) => s + INTENSITY[u.intensity].load, 0);
-  const indiv = individualFor(world, club, st.start);
+  const indiv = individualFor(world, club, start);
   const byId = new Map(players.map((p) => [p.id, p]));
   return (
     <div className="cockpit-plan">
+      {ahead && <p className="cockpit-ahead small"><b>Vorplanen: Woche ab {dm(start)}</b> <span className="muted">· {games ? `${games} Spiel${games > 1 ? 'e' : ''}` : 'spielfrei'} · gilt beim nächsten „Woche starten“</span></p>}
       <section className="card">
         <div className="row-between">
           <h3>Training <span className="muted small">{byCoach ? 'Co-Trainer' : 'dein Plan'}</span></h3>
@@ -147,7 +160,7 @@ export function WeekPlanning({ st, onTraining }: { st: WeekStatus; onTraining: (
           {indiv.length > 0 && <> · Einzeltraining: {indiv.map((x, i) => { const p = byId.get(x.playerId); return <span key={x.playerId}>{i > 0 && ', '}{p ? <PlayerName p={p} /> : '–'}</span>; })}</>}
         </p>
       </section>
-      <section className="card"><TerminPlanner games={games} date={st.start} /></section>
+      <section className="card"><TerminPlanner games={games} date={start} /></section>
     </div>
   );
 }

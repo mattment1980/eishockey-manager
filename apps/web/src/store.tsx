@@ -3,7 +3,7 @@ import type { World, Club, Player, Terms } from '@ehm/schema';
 import { submitOffer, signYouth, type OfferResponse } from '@ehm/core';
 import { exportWorldJson, importWorldJson } from '@ehm/data';
 import type { Action, SaveGame } from './store/types.ts';
-import { TEMPLATE_KEY, load, persist, fresh, withCompetition, withScouting, humanClubId } from './store/persistence.ts';
+import { load, persist, fresh, withCompetition, withScouting, humanClubId, hasStoredTemplate, storeTemplate, readTemplate } from './store/persistence.ts';
 import { teamActions, type TeamActions } from './store/teamActions.ts';
 import { businessActions, type BusinessActions } from './store/businessActions.ts';
 import { summerActions, type SummerActions } from './store/summerActions.ts';
@@ -49,7 +49,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [save, setSave] = useState<SaveGame>(() => load() ?? fresh());
   const [simulating, setSimulating] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
-  const [hasTemplate, setHasTemplate] = useState(() => { try { return !!localStorage.getItem(TEMPLATE_KEY); } catch { return false; } });
+  const [hasTemplate, setHasTemplate] = useState(hasStoredTemplate);
   /** Aktionen, die während einer laufenden Simulation ausgeführt wurden */
   const pending = useRef<Action[] | null>(null);
   const saveRef = useRef(save);
@@ -120,16 +120,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       replaceWorld: (w) => setSave((s) => ({ ...s, world: w })),
       hasTemplate,
       saveTemplate: () => {
-        try {
-          localStorage.setItem(TEMPLATE_KEY, JSON.stringify(save.world));
-          setHasTemplate(true);
-          return null;
-        } catch {
-          return 'Die Vorlage konnte nicht im Browser gespeichert werden (Speicher voll?). Bitte als Datei exportieren.';
-        }
+        const err = storeTemplate(save.world);
+        if (!err) setHasTemplate(true);
+        return err;
       },
       loadTemplate: () => {
-        const raw = localStorage.getItem(TEMPLATE_KEY);
+        const raw = readTemplate();
         if (!raw) return 'Keine Vorlage gespeichert.';
         const res = importWorldJson(raw);
         if (!res.ok) return `Vorlage fehlerhaft: ${res.errors.slice(0, 2).join('; ')}`;

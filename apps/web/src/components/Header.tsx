@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import { stageLabel, regularTable, nextFixtureOf, formatDate, OFFSEASON_PHASES } from '@ehm/core';
+import { stageLabel, regularTable, nextFixtureOf, formatDate, OFFSEASON_PHASES, lastResults } from '@ehm/core';
+import { FormStrip } from './FormStrip.tsx';
 import type { Fixture } from '@ehm/schema';
 import { useStore } from '../store.tsx';
 import { Crest } from './Crest.tsx';
@@ -31,6 +32,13 @@ export function Header({ tab, go, onMenu }: { tab: Tab; go: (t: Tab) => void; on
   const place = table.findIndex((r) => r.clubId === club.id) + 1;
   const next = offseason ? null : nextFixtureOf(comp, club.id);
   const opp = next ? clubById.get(next.home === club.id ? next.away : next.home) : null;
+  const last = lastResults(comp, club.id, 1)[0]?.fixture;
+  const lastOpp = last ? clubById.get(last.home === club.id ? last.away : last.home) : null;
+  const lastText = last && lastOpp ? (() => {
+    const home = last.home === club.id, r = last.result!;
+    const ext = r.decidedIn === 'OT' ? ' n.V.' : r.decidedIn === 'SO' ? ' n.P.' : '';
+    return { text: `${home ? 'vs.' : '@'} ${lastOpp.shortName} ${home ? r.score[0] : r.score[1]}:${home ? r.score[1] : r.score[0]}${ext}`, won: (home ? r.score[0] > r.score[1] : r.score[1] > r.score[0]) };
+  })() : null;
   const balance = club.finances.balance;
   const trust = club.boardConfidence;
 
@@ -72,12 +80,15 @@ export function Header({ tab, go, onMenu }: { tab: Tab; go: (t: Tab) => void; on
           <div><span>Tabelle</span><b>{place}.</b></div>
           <div><span>Kontostand</span><b className={balance < 0 ? 'neg' : ''}>{euro(balance)}</b></div>
           <div className="bc-opt"><span>Vorstand</span><b className={trust < 30 ? 'warn' : ''}>{trust} %</b></div>
+          {/* letztes Spiel und Trend nur am PC (Wunsch Matthias), bei schmalem Fenster ausgeblendet */}
+          {lastText && <div className="bc-opt"><span>Letztes Spiel</span><b className={lastText.won ? 'win' : 'loss'} data-tip={last ? formatDate(last.date) : undefined}>{lastText.text}</b></div>}
+          {lastText && <div className="bc-opt bc-trend"><span>Trend</span><FormStrip comp={comp} clubId={club.id} /></div>}
           <div className="bc-opt"><span>Nächstes Spiel</span><b>{opp ? `${next!.home === club.id ? 'vs.' : '@'} ${opp.shortName} · ${weekday(next!.date)}` : '–'}</b></div>
           <div className="bc-date"><span>{weekday(world.date)}</span><b>{shortDate(world.date)}<em>{world.date.slice(0, 4)}</em></b></div>
         </div>
         {simulating && <span className="sim-badge" data-tip="Spieltage werden im Hintergrund berechnet. Du kannst weiter Aufstellung, Markt und Scouting bedienen – deine Eingaben bleiben erhalten.">Simuliere …</span>}
         {tab !== 'match' && (
-          <button className="bc-go" aria-label="Weiter" onClick={() => go('match')} data-tip={offseason ? 'Zur Sommerpause' : `Zum Spieltag-Cockpit${next ? ` (${formatDate(next.date)})` : ''}`}>
+          <button className="bc-go" aria-label="Weiter" onClick={() => go('match')} data-tip={offseason ? 'Zur Sommerpause' : `Zur Woche${next ? ` (${formatDate(next.date)})` : ''}`}>
             <span className="bc-go-label">Weiter </span><span aria-hidden="true">▸</span>
           </button>
         )}

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { Fixture, Series, StatLine } from '@ehm/schema';
-import { regularTable, regularDays, fixturesOfDay, formatDate, teamSeasonStats, seasonLabel, type TeamSeasonStats } from '@ehm/core';
+import { regularTable, regularDays, fixturesOfDay, formatDate, teamSeasonStats, seasonLabel, attendanceStats, type TeamSeasonStats } from '@ehm/core';
+import type { AttendanceRow } from '@ehm/schema';
 import { useStore } from '../../store.tsx';
 import { Crest } from '../../components/Crest.tsx';
 import { FormStrip } from '../../components/FormStrip.tsx';
@@ -229,8 +230,11 @@ function Stats() {
 
 // ---------------------------------------------------------------- Teamstatistik
 
-type TeamView = 'general' | 'special' | 'control';
-type Col = { key: string; label: string; tip: string; value: (r: TeamSeasonStats) => number | null; fmt: (v: number) => string; asc?: boolean };
+type TeamView = 'general' | 'special' | 'control' | 'crowd';
+/** Mannschaftsstatistik, in der Ansicht „Zuschauer“ mit Zuschauerzahlen */
+type Row = TeamSeasonStats & { a?: AttendanceRow };
+type Col = { key: string; label: string; tip: string; value: (r: Row) => number | null; fmt: (v: number) => string; asc?: boolean };
+const num0 = (v: number) => Math.round(v).toLocaleString('de-DE');
 
 const per = (x: number, gp: number) => (gp ? x / gp : null);
 const ratio = (a: number, b: number) => (b ? a / b : null);
@@ -267,7 +271,19 @@ const COLS: Record<TeamView, Col[]> = {
     { key: 'blk', label: 'Blk/Sp', tip: 'Geblockte gegnerische Schüsse pro Spiel', value: (r) => per(r.blocks, r.detailed), fmt: d1 },
     { key: 'pdo', label: 'PDO', tip: 'Schussquote + Fangquote (×100). Über 100 = Glück oder Klasse im Abschluss/Tor', value: (r) => (r.sog && r.sogA ? (r.gf / r.sog + 1 - r.ga / r.sogA) * 100 : null), fmt: d1 },
   ],
+  // Zuschauer (Wunsch Matthias): Heim gesamt/Schnitt/Auslastung, Auswärts gesamt/Schnitt
+  crowd: [
+    { key: 'hg', label: 'Heimsp.', tip: 'Heimspiele', value: (r) => r.a?.hg ?? null, fmt: String },
+    { key: 'home', label: 'Heim gesamt', tip: 'Zuschauer bei Heimspielen (gesamt, inkl. Gästefans)', value: (r) => r.a?.home ?? null, fmt: num0 },
+    { key: 'homeAvg', label: 'Heim Ø', tip: 'Zuschauerschnitt bei Heimspielen', value: (r) => (r.a?.hg ? r.a.home / r.a.hg : null), fmt: num0 },
+    { key: 'fill', label: 'Auslastung %', tip: 'Anteil verkaufter Plätze bei Heimspielen', value: (r) => (r.a?.seats ? r.a.home / r.a.seats : null), fmt: pc },
+    { key: 'ag', label: 'Auswärtssp.', tip: 'Auswärtsspiele', value: (r) => r.a?.ag ?? null, fmt: String },
+    { key: 'away', label: 'Auswärts gesamt', tip: 'Zuschauer bei Auswärtsspielen (in den Hallen der Gegner)', value: (r) => r.a?.away ?? null, fmt: num0 },
+    { key: 'awayAvg', label: 'Auswärts Ø', tip: 'Zuschauerschnitt bei Auswärtsspielen – wie gut zieht der Verein in fremden Hallen?', value: (r) => (r.a?.ag ? r.a.away / r.a.ag : null), fmt: num0 },
+  ],
 };
+
+const EMPTY: Omit<TeamSeasonStats, 'clubId'> = { gp: 0, gf: 0, ga: 0, sog: 0, sogA: 0, att: 0, attA: 0, xg: 0, xgA: 0, pp: 0, ppg: 0, pk: 0, ppgA: 0, shg: 0, shgA: 0, pim: 0, fow: 0, fol: 0, hits: 0, blocks: 0, detailed: 0 };
 
 function TeamStats() {
   const { world, club, clubById } = useStore();
@@ -279,7 +295,13 @@ function TeamStats() {
   const past = world.archive.filter((a) => a.leagueId === comp.leagueId).sort((a, b) => b.season - a.season);
   const [season, setSeason] = useState<number>(comp.year);
   const archived = season !== comp.year ? past.find((a) => a.season === season) : undefined;
-  const rows = useMemo(() => (archived ? archived.teams[bucket] : teamSeasonStats(world, bucket)).filter((r) => r.gp > 0), [world, bucket, archived]);
+  const rows: Row[] = useMemo(() => {
+    if (view === 'crowd') {
+      const list = archived ? archived.attendance[bucket] : attendanceStats(world, bucket);
+      return list.filter((a) => a.hg + a.ag > 0).map((a) => ({ ...EMPTY, clubId: a.clubId, a }));
+    }
+    return (archived ? archived.teams[bucket] : teamSeasonStats(world, bucket)).filter((r) => r.gp > 0);
+  }, [world, bucket, archived, view]);
   const clubLabel = (id: string) => { const c = clubById.get(id); return c ? <ClubName c={c} crest={18} /> : <span>{archived?.clubs[id]?.shortName ?? id}</span>; };
   const cols = COLS[view];
   const col = cols.find((c) => c.key === sort) ?? cols[1] ?? cols[0];
@@ -306,8 +328,8 @@ function TeamStats() {
       </div>
       {archived && <p className="muted small">Meister {seasonLabel(archived.season)}: <b>{archived.champion ? (clubById.get(archived.champion)?.name ?? archived.clubs[archived.champion]?.name) : '–'}</b>{archived.relegated ? <> · Absteiger: {clubById.get(archived.relegated)?.name ?? archived.clubs[archived.relegated]?.name}</> : null}</p>}
       <div className="segmented small-seg">
-        {([['general', 'Allgemein'], ['special', 'Special Teams'], ['control', 'Spielkontrolle']] as [TeamView, string][]).map(([id, l]) => (
-          <button key={id} className={view === id ? 'on' : ''} onClick={() => { setView(id); setSort(COLS[id][view === 'general' ? 2 : 1]?.key ?? COLS[id][0].key); }}>{l}</button>
+        {([['general', 'Allgemein'], ['special', 'Special Teams'], ['control', 'Spielkontrolle'], ['crowd', 'Zuschauer']] as [TeamView, string][]).map(([id, l]) => (
+          <button key={id} className={view === id ? 'on' : ''} onClick={() => { setView(id); setSort(id === 'crowd' ? 'homeAvg' : COLS[id][view === 'general' ? 2 : 1]?.key ?? COLS[id][0].key); }}>{l}</button>
         ))}
       </div>
       <section className="card flush scroll-x">
@@ -325,7 +347,7 @@ function TeamStats() {
                   <td>{clubLabel(r.clubId)}</td>
                   {cols.map((c) => {
                     const v = c.value(r);
-                    return <td key={c.key} className={v !== null && v === best.get(c.key) && c.key !== 'gp' ? 'good' : ''}>{v === null ? '–' : c.fmt(v)}</td>;
+                    return <td key={c.key} className={v !== null && v === best.get(c.key) && !['gp', 'hg', 'ag'].includes(c.key) ? 'good' : ''}>{v === null ? '–' : c.fmt(v)}</td>;
                   })}
                 </tr>
               ))}

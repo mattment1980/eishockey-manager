@@ -320,7 +320,7 @@ function runTermine(world: World, clubId: string, date: string): World {
     const out = def.resolve(ctx);
     w = applyEffects(w, clubId, out.effects, out.subject ? { ...ctx, subject: out.subject } : ctx);
     w = logEvent(w, clubId, { date, defId: def.id, title: def.label, text: out.text, tone: out.tone }, def.id);
-    if (def.sponsorTermin) w = creditSponsorTermin(w, clubId);
+    if (def.sponsorTermin) w = creditSponsorTermin(w, clubId, entry.sponsor);
   }
   return { ...w, clubs: w.clubs.map((c) => (c.id === clubId ? { ...c, events: { ...c.events, plan: [] } } : c)) };
 }

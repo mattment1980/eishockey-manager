@@ -17,6 +17,7 @@ import { euro } from '../../labels.ts';
 import { fmtK, fmtNum } from '@ehm/core';
 import { Scene } from '../../components/Scene.tsx';
 import { actionImage } from '../../images.ts';
+import { SponsorPick } from '../../components/SponsorPick.tsx';
 
 /** Bild je Platzbereich */
 const STAND_IMG: Record<Stand, string> = { standing: 'stadium/block-steh', seated: 'stadium/block-sitz', business: 'stadium/block-vip' };
@@ -222,7 +223,7 @@ function Catering({ club }: { club: Club }) {
 }
 
 function Actions({ club, fixtures }: { club: Club; fixtures: Fixture[] }) {
-  const { world, setMatchdayAction, setStadium } = useStore();
+  const { world, setMatchdayAction, setActionSponsor, setStadium } = useStore();
   const gm = businessManager(world, club.id);
   if (!fixtures.length) return null;
   return (
@@ -258,6 +259,7 @@ function Actions({ club, fixtures }: { club: Club; fixtures: Fixture[] }) {
                       return <option key={a.id} value={a.id} disabled={!!why}>{a.label}{a.cost ? ` (${tk(a.cost)})` : ''}{why ? ` – ${why}` : ''}</option>;
                     })}
                   </select>
+                  {actionDef(chosen)?.sponsorTermin && <SponsorPick value={club.stadium.actionSponsors[f.id]} onChange={(d) => setActionSponsor(f.id, d)} />}
                 </td>
                 <td>{num(fc.total)} ({Math.round(fc.fill * 100)} %)</td>
                 <td>{ATMOSPHERE_LABEL(fc.atmosphere)}</td>
