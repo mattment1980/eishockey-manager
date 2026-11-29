@@ -87,7 +87,8 @@ describe('Ligensystem', () => {
     const a2 = w.players.find((p) => p.id === a.id);
     if (a2?.contract) expect(a2.contract.salary).toBe(Math.round((a.contract!.salary * 1.2) / 500) * 500);
     const b2 = w.players.find((p) => p.id === b.id);
-    expect(b2?.contract?.clubId === down).toBe(false);
+    // Der alte Ligavertrag (nur Liga 1) läuft nach dem Abstieg nicht weiter; ein im Sommer neu ausgehandelter Vertrag ist erlaubt
+    expect(b2?.contract?.clubId === down && b2.contract.clauses.league === 1).toBe(false);
   });
 
   it('Abstieg aus der Oberliga beendet das Spiel (ohne letzte Chance)', () => {

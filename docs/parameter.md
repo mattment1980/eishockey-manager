@@ -23,7 +23,7 @@ Volle Prüfung für Funktionen und Umbauten: `pnpm check:full` (≈ 5 Min.); bei
 | `injuries.ts` | Verletzungsrisiko im Spiel und Training, angeschlagen | `INJ.*` | `injuries` |
 | `market.ts` | Gehaltsforderung, erwartete und tatsächliche Rolle, Nutzen eines Angebots, Wechselwunsch über der Ligagrenze, Perks, KI-Kaderziele, Staff-Höchstzahlen | `SALARY`, `ROLE_SHARE`, `ROLE_SLOTS`, `UTILITY`, `CAP_WISH`, `PERK_COST`, `TARGET`, `ROLE_LIMIT`, `STAFF_TERM_DISCOUNT` | `market` |
 | `scouting.ts` | Kenntnispunkte (Start, je Spiel, je Besuch, je Woche und Scout) | `S.*` | `scouting` |
-| `stadium.ts` | Zuschauer, Preise, Catering, Fanshop, Dauerkarten, Tagesschwankung; Nachfragefaktoren (Derby, Playoffs, Feiertage, Tabelle, Form, Gegner, Stars) | `ST.*`, `DEMAND.*` | `stadium` |
+| `stadium.ts` | Zuschauer, Preise, Catering, Fanshop, Dauerkarten, Tagesschwankung; Nachfragefaktoren (Derby, Playoffs, Feiertage, Tabelle, Form, Gegner, Stars), Grundnachfrage je Liga (`DEMAND.LEVEL`) | `ST.*`, `DEMAND.*` | `stadium` |
 | `events.ts` | Häufigkeit der Zufallsereignisse, Abnutzung, KI-Events, Rückkehr der Fanstimmung | `EVT.*` | `events` |
 | `sponsors.ts` | Verhandlungsrunden, Pflichttermine, Kündigung, Angebote während der Saison | `SPON.*` | `sponsors` |
 | `economy.ts` | Medien, Halle, Reisen; Saisonplanung (Mindestanteile Verwaltung/Sponsoren/Gehaltsrahmen), Vorstandsvertrauen je Monat (Zielplatz, Überziehung) | `E`, `PLAN` | `economy` |

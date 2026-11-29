@@ -102,4 +102,6 @@ export const DEMAND = {
   STAR_FROM: 14, STAR_PER_POINT: 0.012, STAR_MIN: -0.03, STAR_MAX: 0.04,
   /** Eigengewächse im Kader: je Spieler, höchstens */
   HOMEGROWN_EACH: 0.006, HOMEGROWN_MAX: 0.03,
+  /** Grundnachfrage je Ligaebene (1 = erste Liga); fehlende Ebene = 1. Ziel Auslastung je Liga ≈ 75–82 % */
+  LEVEL: { 1: 0.92 } as Record<number, number>,
 };

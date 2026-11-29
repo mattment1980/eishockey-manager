@@ -59,7 +59,7 @@ Reihenfolge der V1.1 wird vor dem Start mit Matthias festgelegt. Erledigtes wand
 - Wirtschaft: seit den KI-Events höhere Gewinne (490–560 statt 285–350 T€), Auslastung 80–81 % (Ziel 75–80 %); bei Bedarf Sponsorenbeträge leicht senken
 - Falkenstein: in Testwelt (Startwert 5) auffällig wenige Verletzte, Ursache ungeklärt
 - Ligen: Oberliga steigt noch leicht (`docs/ligensystem.md`)
-- Zuschauer Liga 1: Auslastung 86 % (Ziel 72–82 %), Liga 2 79 %, Liga 3 74 % (`pnpm kennzahlen`, 29.11.2026) – Preise/Fanbasis der ersten Liga prüfen
+- Wirtschaft Liga 1: nach Senkung der Zuschauernachfrage (`DEMAND.LEVEL`) Saisonergebnis Ø ≈ 500 T€ statt ≈ 900 T€ – beobachten
 
 **Später**
 - Spielen ohne Browser (ganz am Ende): erst PWA, dann Desktop-App mit Tauri; bis dahin Leitplanken in `CLAUDE.md`

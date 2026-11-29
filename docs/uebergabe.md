@@ -13,7 +13,7 @@ Dieses Dokument bleibt kurz: nur Stand, nächste Schritte und Wegweiser. Verlauf
 ## Nächste Schritte
 
 1. Reihenfolge der V1.1 mit Matthias festlegen; Architektur-Stufe C (Events deklarativ) einplanen (`docs/backlog.md`)
-2. Offener Befund: Auslastung Liga 1 zu hoch (86 %, `pnpm kennzahlen`)
+2. Beobachten: Wirtschaft Liga 1 nach Senkung der Zuschauernachfrage (`docs/backlog.md`)
 
 ## Wegweiser
 

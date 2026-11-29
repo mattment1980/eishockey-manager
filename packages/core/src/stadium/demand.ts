@@ -1,5 +1,5 @@
 /** Stadion: Nachfrage, Prognose je Heimspiel, Heimvorteil */
-import { compOf, fixturesOfClub } from '../leagues.ts';
+import { compOf, fixturesOfClub, levelOfClub } from '../leagues.ts';
 import { hash01, daysBetween } from '../calendar.ts';
 import { C } from '../engine/constants.ts';
 import { overall, toDisplay } from '../ratings.ts';
@@ -119,7 +119,7 @@ export function homeGameForecast(world: World, fixture: Fixture, opts: { place?:
   const k = action ? actionWear(home, action.id) : 1;
   if (opts.gameDay) add('luck', 'Tagesform des Publikums', (hash01(`zuschauer:${fixture.id}:${world.season}`) - 0.5) * 2 * ST.DAY_SWING);
 
-  const base = home.fanBase * ST.FANS_PER_POINT * (0.5 + 0.4 * (home.fanBase / 100));
+  const base = home.fanBase * ST.FANS_PER_POINT * (0.5 + 0.4 * (home.fanBase / 100)) * (D.LEVEL[levelOfClub(world, home.id)] ?? 1);
   const mult = Math.max(0.3, 1 + factors.reduce((t, f) => t + f.pct, 0));
   const seats = seatsOf(home);
   const cap = home.arena.capacity;

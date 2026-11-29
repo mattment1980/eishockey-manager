@@ -107,3 +107,7 @@ Die Saisonplanung rechnet die erwarteten Spieltagserlöse aus den aktuellen Prei
 - Rivalitäten in der Datenwerkstatt bearbeiten (derzeit feste Paare aus dem Startwert)
 - Zuschauerzahl und Stimmung im Live-Ticker
 - 12b Stadionausbau: Plätze je Bereich, Komfort, Logen, Bauzeit, Finanzierung
+
+## Nachfrage je Liga (29.11.2026)
+
+Die Grundnachfrage wird je Ligaebene mit `DEMAND.LEVEL` (`packages/core/src/config/stadium.ts`) gewichtet; fehlende Ebene = 1. Liga 1 = 0,92, damit die erste Liga bei ≈ 80–82 % Auslastung liegt (Wunsch Matthias).
