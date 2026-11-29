@@ -1,6 +1,6 @@
 # Übergabe – Stand der Entwicklung
 
-Stand: 29.11.2026 · letzter Commit „Sommer 3: Sommerpläne, Positionsumschulung, Talenteabend, Combine, Saisonvorschau“
+Stand: 29.11.2026 · letzter Commit „Abzug für Spieler auf fremder Position“
 
 Dieses Dokument ist der Einstiegspunkt für jede neue Arbeitssitzung. Es fasst zusammen, was gebaut ist, wie der Code aufgebaut ist, was entschieden wurde und was als Nächstes kommt.
 
@@ -249,6 +249,7 @@ Reihenfolge festgelegt von Matthias am 29.11.2026: erst Aufräumen und Lücken s
    - Kalibrierung: Tore ins leere Tor zu selten, Überzahl- und Fangquote am unteren Rand, Ein-Tor-Spiele zu selten, zu viele einseitige Corsi-Spiele
    - Dominanz des stärksten Vereins (Falkenstein fast jedes Jahr Meister)
    - Lücken in bestehenden Systemen: Eiszeit-Versprechen nachverfolgen, Sperre automatisch, Events und Spieltagsaktionen auch für KI-Vereine, Staff-Vertragsgespräche (statt automatischer Verlängerung), Kapitänswahl in der Kaderplanung, Sponsorenzeile in den Phasenberichten
+   - **Filteroptionen in Markt und Scouting überarbeiten** (vorgemerkt von Matthias, 29.11.2026; Details vor dem Start mit Matthias klären)
 3. **Prio 3 – Bilder und Stimmung:** Bilder für Events, Zeitungsberichte, Sommerpause usw. Vorher das Design gemeinsam durchgehen; Claude liefert eine Liste, wo im Spiel überall Bilder gut wären. Gehört zu den weiteren Grafik-Schritten (wichtigste Seiten einzeln, Texturen, Stadionbild, Wappen-Upload, Sponsorenlogos auf Trikot/Bande/Halle – Details `docs/sponsoring.md`).
 4. **Spieldarstellung spannender machen** (vorgezogen von Matthias, 29.11.2026; Konzept in `docs/live-spiel.md`): Eisfläche mit Spielern (Formations-Vorlagen, Prüfpunkt Prototyp), Spieler auf dem Eis, Druckkurve, Takt mit Dramaturgie, Ticker als Kommentar aus Textbausteinen, Vorbericht, Three Stars. Kein Eingreifen während des Spiels (Online-Modus braucht vorab berechnete Spiele).
 5. **Meilenstein 12b – Stadionausbau** (Plätze je Bereich, Komfort, Logen, Bauzeit, Finanzierung; Nachfrage-Überhang aus 12a als Grundlage)
