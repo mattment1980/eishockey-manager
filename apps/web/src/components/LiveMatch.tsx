@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Club, LeagueFormat, Matchplan } from '@ehm/schema';
 import type { MatchResult, Side } from '@ehm/core';
 import { useStore } from '../store.tsx';
@@ -6,7 +6,7 @@ import { PlayerName } from '../ui.tsx';
 import { Crest } from './Crest.tsx';
 import { Rink } from './Rink.tsx';
 import { LiveRink } from './LiveRink.tsx';
-import { buildTimeline, paceAt } from '../rinkShow.ts';
+import { buildTimeline, bigChances, rateAt, CHANCE_HOLD_MS } from '../rinkShow.ts';
 import { computeLive, cutIndex, type LiveUnit } from '../live.ts';
 import type { CSSProperties } from 'react';
 import { mmss, pct } from '../labels.ts';
@@ -60,19 +60,36 @@ export function LiveMatch({ result, sides, mySide, plan, format, playoff, subtit
   const finished = now >= endT;
   const timeline = useMemo(() => buildTimeline(result), [result]);
 
+  const chances = useMemo(() => (timeline ? bigChances(timeline) : []), [timeline]);
+  const nowRef = useRef(0);
+  const holdUntil = useRef(0);
+  const announced = useRef(-1);
+
   useEffect(() => {
     if (!playing || finished) return;
     let last = performance.now();
     let raf = 0;
     const loop = (ts: number) => {
-      const dt = (ts - last) / 1000;
+      const dt = Math.min(0.1, (ts - last) / 1000);
       last = ts;
-      setNow((n) => Math.min(endT, n + dt * SPEED[speed] * (timeline ? paceAt(timeline, n) : 1)));
+      if (ts >= holdUntil.current) {
+        const n = nowRef.current;
+        let next = Math.min(endT, n + dt * (timeline ? rateAt(timeline, chances, n, SPEED[speed]) : SPEED[speed]));
+        // große Chance: vor der Szene kurz anhalten und ankündigen
+        const k = chances.findIndex((c, i) => i > announced.current && c.start > n - 0.001 && c.start <= next);
+        if (k >= 0) {
+          announced.current = k;
+          next = chances[k].start;
+          holdUntil.current = ts + CHANCE_HOLD_MS;
+        }
+        nowRef.current = next;
+        setNow(next);
+      }
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [playing, speed, endT, finished, timeline]);
+  }, [playing, speed, endT, finished, timeline, chances]);
 
   const evCut = cutIndex(result.events, now);
   const live = useMemo(() => computeLive(result.events, evCut), [result, evCut]);
@@ -124,7 +141,7 @@ export function LiveMatch({ result, sides, mySide, plan, format, playoff, subtit
         <div className="sb-team away arena" style={{ '--club': sides[1].colors.primary } as CSSProperties}><span className="sb-crest"><Crest club={sides[1]} size={48} /></span><span>{sides[1].shortName}</span></div>
       </section>
       {(!showRink || tickerNow.length === 0) && <div className="live-moment" style={{ '--club': moment.color } as CSSProperties}><PageBanner img={moment.img} title={moment.title} sub={moment.sub} /></div>}
-      {showRink && <LiveRink result={result} now={now} sides={sides} colors={iceColors} byId={byId} caption={caption} />}
+      {showRink && <LiveRink result={result} now={now} chances={chances} sides={sides} colors={iceColors} byId={byId} caption={caption} />}
 
       {!finished ? (
         <div className="controls">
@@ -134,7 +151,7 @@ export function LiveMatch({ result, sides, mySide, plan, format, playoff, subtit
             ))}
           </div>
           <button className="btn" onClick={() => setPlaying((p) => !p)}>{playing ? 'Pause' : 'Weiter'}</button>
-          <button className="btn ghost" onClick={() => setNow(endT)}>Zum Ergebnis</button>
+          <button className="btn ghost" onClick={() => { nowRef.current = endT; setNow(endT); }}>Zum Ergebnis</button>
         </div>
       ) : (
         <button className="btn primary big block" onClick={onDone} disabled={busy}>{busy ? 'Simuliere übrige Spiele …' : doneLabel}</button>

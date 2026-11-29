@@ -137,12 +137,10 @@ export function shotSpot(e: MatchEvent): Pt {
 }
 
 const SHOT_FLIGHT = 1.2; // Spielsekunden Flugzeit
-const SHOT_WINDUP = 1.6; // Spielsekunden vor dem Schuss fährt der Schütze an seinen Platz
+const SHOT_WINDUP = 3.2; // Spielsekunden vor dem Schuss fährt der Schütze an seinen Platz
 const GOAL_SHOW = 6;
 /** So lange bleibt die Torszene stehen (Spielsekunden; Takt dort 0,12 → gut 2 Sekunden) */
 const GOAL_HOLD = 4;
-/** Ab so vielen Spielsekunden vor einem Tor läuft die Zeitlupe */
-const GOAL_RUNUP = 9;
 
 function lastAt<T extends { t: number }>(list: T[], t: number): T | undefined {
   const i = cutIndex(list, t);
@@ -159,7 +157,8 @@ export function frameAt(tl: Timeline, now: number): RinkFrame {
 
 /** Torszene: Spieler bleiben am Ort des Treffers, die Mitspieler laufen zum Torschützen */
 function goalFrame(tl: Timeline, g: MatchEvent, age: number): RinkFrame {
-  const before = playFrame(tl, g.t - 0.05);
+  // Ereigniszeiten sind auf ganze Sekunden gerundet, der Ablauf auf Zehntel: knapp davor ansetzen
+  const before = playFrame(tl, g.t - 0.6);
   const scorer = g.players?.scorer ?? '';
   const from = shotSpot(g);
   const net: Pt = [GOAL_X[g.team] + (g.team === 0 ? 1.5 : -1.5), 40 + rnd(g.t, 4) * 5];
@@ -251,16 +250,17 @@ function playFrame(tl: Timeline, now: number): RinkFrame {
   // Ereignis in diesem Abschnitt: Beteiligte rücken an die Scheibe
   let shot: RinkFrame['shot'] = null;
   let shooter: string | null = null;
-  const ev = tl.events[cutIndex(tl.events, now + SHOT_WINDUP) - 1];
-  if (ev && ev.t >= now - 0.01 && ev.t >= step.t && ev.t <= nextT + 0.05) {
+  // Ereigniszeiten sind auf ganze Sekunden gerundet – Toleranz beim Zuordnen zum Abschnitt
+  const inStep = (e: MatchEvent | undefined) => !!e && e.t >= now - 0.01 && e.t >= step.t - 0.6 && e.t <= nextT + 0.6;
+  const nextShot = tl.shots[cutIndex(tl.shots, now - 0.01)];
+  const ev = tl.events[cutIndex(tl.events, now - 0.01)];
+  if (inStep(nextShot) && nextShot.t - now <= SHOT_WINDUP) {
+    const sh = nextShot.players?.shooter ?? nextShot.players?.scorer;
+    if (sh && sideOf.has(sh)) { carrier = sh; target.set(sh, shotSpot(nextShot)); }
+  } else if (inStep(ev) && ev.t - now <= SHOT_WINDUP && ev.type !== 'faceoff') {
     const pl = ev.players ?? {};
-    const actor = pl.shooter ?? pl.scorer ?? pl.giver ?? pl.hitter ?? pl.winner;
-    if (actor && sideOf.has(actor) && (ev.type === 'shot' || ev.type === 'goal')) {
-      carrier = actor;
-      target.set(actor, shotSpot(ev));
-    } else if (actor && sideOf.has(actor) && ev.type !== 'faceoff') {
-      carrier = actor;
-    }
+    const actor = pl.giver ?? pl.hitter;
+    if (actor && sideOf.has(actor)) carrier = actor;
   }
   // gerade abgegebener Schuss: Scheibe fliegt
   const last = lastAt(tl.shots, now);
@@ -332,17 +332,51 @@ function playFrame(tl: Timeline, now: number): RinkFrame {
 const clampX = (x: number) => Math.min(194, Math.max(6, x));
 const clampY = (y: number) => Math.min(81, Math.max(4, y));
 
+// ------------------------------------------------------------------ Takt und große Chancen
+
 /**
- * Takt der Wiedergabe (Faktor auf das gewählte Tempo): vor und nach Schüssen langsamer,
- * nach einem Tor fast Standbild, damit man den Moment sieht. Erster Baustein der Dramaturgie (AP 1, Schritt 2).
+ * Große Chance (Vorschlag Matthias): Schüsse ab diesem xG (oder Abpraller), nicht geblockt.
+ * 0,10 ergibt etwa 15 Szenen je Spiel, darunter rund 40 % der Tore – andere Tore fallen überraschend.
  */
-export function paceAt(tl: Timeline, now: number): number {
+export const BIG_CHANCE_XG = 0.1;
+/** So viele Spielsekunden vor dem Schuss hält das Spiel an und die Szene beginnt */
+export const CHANCE_LEAD = 3;
+/** Standbild mit Einblendung vor der Szene (echte Millisekunden) */
+export const CHANCE_HOLD_MS = 1400;
+/** Tempo der Szene (Spielsekunden je echter Sekunde), dem das Auge folgen kann */
+const CHANCE_RATE = 2.4;
+/** Tempo der Torszene (Spielsekunden je echter Sekunde): 4 Spielsekunden ≈ gut 2 Sekunden */
+const GOAL_RATE = 1.8;
+/** Ergebnis einer Chance bleibt so lange eingeblendet (Spielsekunden) */
+const CHANCE_AFTER = 1.8;
+
+export interface Chance { start: number; t: number; ev: MatchEvent }
+
+/** Große Chancen des Spiels; Szenen, die sich überschneiden würden, werden zusammengelegt */
+export function bigChances(tl: Timeline): Chance[] {
+  const out: Chance[] = [];
+  for (const e of tl.shots) {
+    if (e.result === 'blocked') continue;
+    if ((e.xg ?? 0) < BIG_CHANCE_XG && e.location !== 'rebound') continue;
+    const prev = out[out.length - 1];
+    if (prev && e.t - CHANCE_LEAD < prev.t + CHANCE_AFTER) continue;
+    out.push({ start: Math.max(0, e.t - CHANCE_LEAD), t: e.t, ev: e });
+  }
+  return out;
+}
+
+/** Chance, deren Szene zum Zeitpunkt `now` läuft (inkl. kurzer Ergebnis-Einblendung) */
+export function chanceAt(list: Chance[], now: number): Chance | null {
+  const i = cutIndex(list.map((c) => ({ t: c.start })), now) - 1;
+  const c = list[i];
+  return c && now <= c.t + CHANCE_AFTER ? c : null;
+}
+
+/** Wiedergabe-Tempo in Spielsekunden je echter Sekunde; `base` = gewählte Stufe */
+export function rateAt(tl: Timeline, list: Chance[], now: number, base: number): number {
   const g = lastAt(tl.goals, now);
-  if (g && now - g.t < GOAL_HOLD) return 0.12;
-  const i = cutIndex(tl.shots, now);
-  const prev = tl.shots[i - 1], next = tl.shots[i];
-  const near = Math.min(prev ? now - prev.t : 99, next ? next.t - now : 99);
-  // Anlauf zum Tor (Wunsch Matthias): auf Normal gut 3½ Sekunden Zeitlupe, zum Schuss hin noch langsamer
-  if (next?.type === 'goal' && next.t - now < GOAL_RUNUP) return next.t - now < 4 ? 0.1 : 0.18;
-  return near < 2.2 ? 0.3 : 1;
+  if (g && now - g.t < GOAL_HOLD) return Math.min(base, GOAL_RATE);
+  const c = chanceAt(list, now);
+  if (c && now <= c.t + 1.2) return Math.min(base, CHANCE_RATE);
+  return base;
 }

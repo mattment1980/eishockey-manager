@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { MatchResult, Side } from '@ehm/core';
 import type { Club, Player } from '@ehm/schema';
 import { RinkLines } from './Rink.tsx';
-import { buildTimeline, frameAt, BENCH, GOAL_X, type Pt, type RinkFrame } from '../rinkShow.ts';
+import { buildTimeline, frameAt, chanceAt, BENCH, GOAL_X, type Chance, type Pt, type RinkFrame } from '../rinkShow.ts';
 
 interface Dot { x: number; y: number; side: Side; goalie?: boolean; box?: boolean; op: number; gone?: boolean }
 
@@ -13,6 +13,8 @@ interface Props {
   sides: [Club, Club];
   colors: [string, string];
   byId: Map<string, Player>;
+  /** große Chancen des Spiels (für die Einblendung) */
+  chances: Chance[];
   /** aktuelle Ticker-Zeile (falls frisch) */
   caption?: string;
 }
@@ -29,7 +31,7 @@ const K_PLAYER = 5.5;
 const K_PUCK = 14;
 
 /** Eisfläche mit Spielern: spielt den Ablauf der Engine ab (Prototyp AP 1, Schritt 1) */
-export function LiveRink({ result, now, sides, colors, byId, caption }: Props) {
+export function LiveRink({ result, now, chances, sides, colors, byId, caption }: Props) {
   const tl = useMemo(() => buildTimeline(result), [result]);
   const nowRef = useRef(now);
   nowRef.current = now;
@@ -93,6 +95,8 @@ export function LiveRink({ result, now, sides, colors, byId, caption }: Props) {
   const last = (id: string) => byId.get(id)?.lastName ?? '';
   const carrierDot = f?.carrier ? dots.current.get(f.carrier) : undefined;
   const situation = f ? phaseLabel(f, sides) : '';
+  const chance = chanceAt(chances, now);
+  const banner = f?.goal ? null : chance ? chanceBanner(chance, now, sides, last) : null;
 
   return (
     <figure className="live-rink">
@@ -127,6 +131,12 @@ export function LiveRink({ result, now, sides, colors, byId, caption }: Props) {
         {carrierDot && f?.carrier && (
           <text x={carrierDot.x} y={carrierDot.y - 6.5} className="lr-name" textAnchor="middle">{last(f.carrier)}</text>
         )}
+        {banner && (
+          <g className="lr-goal">
+            <polygon points="46,-12 154,-12 150,-1 42,-1" fill={banner.side === null ? '#0b1220' : colors[banner.side]} />
+            <text x="100" y="-4.4" textAnchor="middle" className="lr-banner" style={{ fill: banner.side === null ? '#fff' : inkOn(colors[banner.side]) }}>{banner.text}</text>
+          </g>
+        )}
         {f?.goal && (
           <g className="lr-goal">
             <polygon points="62,-12 142,-12 138,-1 58,-1" fill={colors[f.goal.side]} />
@@ -142,6 +152,16 @@ export function LiveRink({ result, now, sides, colors, byId, caption }: Props) {
       </figcaption>
     </figure>
   );
+}
+
+/** Einblendung zur großen Chance: vorher „Große Chance …“, danach das Ergebnis */
+function chanceBanner(c: Chance, now: number, sides: [Club, Club], last: (id: string) => string): { text: string; side: Side | null } | null {
+  const e = c.ev;
+  const shooter = last(e.players?.shooter ?? e.players?.scorer ?? '');
+  if (now < c.t) return { text: `GROSSE CHANCE · ${sides[e.team].shortName}${shooter ? ' · ' + shooter : ''}`, side: e.team };
+  if (e.type === 'goal') return null;
+  if (e.result === 'saved') return { text: `GEHALTEN · ${last(e.players?.goalie ?? '')}`, side: (1 - e.team) as Side };
+  return { text: `VORBEI · ${shooter}`, side: null };
 }
 
 function phaseLabel(f: RinkFrame, sides: [Club, Club]): string {
