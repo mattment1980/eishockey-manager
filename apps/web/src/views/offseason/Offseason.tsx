@@ -1,4 +1,4 @@
-import { OFFSEASON_PHASES, phaseDate, regularTable, formatDate, youthOf, TEST, pressQuestions } from '@ehm/core';
+import { OFFSEASON_PHASES, phaseDate, regularTable, formatDate, youthOf, TEST, pressQuestions, expiringStaff } from '@ehm/core';
 import { offseasonPhase } from '@ehm/data';
 import { useStore } from '../../store.tsx';
 import { Crest } from '../../components/Crest.tsx';
@@ -17,6 +17,7 @@ import { SummerPlans } from './SummerPlans.tsx';
 import { Combine } from './Combine.tsx';
 import { TalentEvening } from './TalentEvening.tsx';
 import { Magazine } from './Magazine.tsx';
+import { StaffTalks, CaptainChoice } from './StaffTalks.tsx';
 import { PageBanner, Scene } from '../../components/Scene.tsx';
 import { phaseImage } from '../../images.ts';
 
@@ -83,6 +84,9 @@ export function Offseason() {
     const planned = players.filter((p) => off?.plans?.[p.id]).length;
     tasks.push({ label: 'Sommerpläne festlegen', done: planned > 0, note: `${planned} von ${players.length} mit Schwerpunkt`, action: planned ? undefined : { label: 'Co-Trainer schlägt vor', run: coachPlans } });
     tasks.push({ label: 'Auslaufende Verträge klären (Kader › Planer)', done: expiring === 0, note: expiring ? `${expiring} offen` : 'alle geklärt' });
+    const staffOpen = expiringStaff(world, club.id).filter((s) => !off?.staffLeave.includes(s.id)).length;
+    tasks.push({ label: 'Staff-Verträge verlängern oder auslaufen lassen', done: staffOpen === 0, note: staffOpen ? `${staffOpen} offen – sonst verlängert der Vorstand um ein Jahr` : 'geklärt' });
+    tasks.push({ label: 'Kapitän für die neue Saison wählen', done: !!off?.captainSet, note: off?.captainSet ? 'gewählt' : 'sonst bleibt es beim bisherigen' });
   }
   if (ph.id === 'summer') {
     const youth = youthOf(world, club.id).length;
@@ -167,6 +171,8 @@ export function Offseason() {
       {ph.id === 'end' && <SeasonFinale />}
       {ph.id === 'review' && <BoardMeeting />}
       {ph.id === 'talks' && <ExitTalks />}
+      {ph.id === 'talks' && <CaptainChoice />}
+      {ph.id === 'talks' && <StaffTalks />}
       {ph.id === 'talks' && <SummerPlans />}
       {ph.id === 'preseason' && <Magazine />}
       {ph.id === 'kickoff' && <Combine />}

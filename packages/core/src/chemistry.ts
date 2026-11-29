@@ -64,6 +64,31 @@ export function captainOf(world: World, club: Club): Player | null {
   return [...roster].sort((a, b) => b.skater.leadership + hasTrait(b, 'leader') * 40 - (a.skater.leadership + hasTrait(a, 'leader') * 40))[0] ?? null;
 }
 
+/**
+ * Kapitänswahl für die neue Saison (Kaderplanung in der Sommerpause): `null` = automatisch (bester Leader).
+ * Ein neuer Kapitän freut sich (+6 Moral), ein abgesetzter Kapitän ist enttäuscht (−5, Teamplayer nur −2).
+ */
+export const CAPTAIN_PICK = { NEW: 6, DEPOSED: -5, DEPOSED_TEAMPLAYER: -2 };
+export function chooseCaptain(world: World, clubId: string, playerId: string | null): World {
+  const club = world.clubs.find((c) => c.id === clubId);
+  if (!club?.matchplan) return world;
+  const before = captainOf(world, club);
+  const plan = { ...club.matchplan, captain: playerId };
+  let w: World = { ...world, clubs: world.clubs.map((c) => (c.id === clubId ? { ...c, matchplan: plan } : c)) };
+  const after = captainOf(w, w.clubs.find((c) => c.id === clubId)!);
+  if (before && after && before.id !== after.id) {
+    w = {
+      ...w,
+      players: w.players.map((p) => {
+        const d = p.id === after.id ? CAPTAIN_PICK.NEW : p.id === before.id ? (hasTrait(p, 'teamplayer') ? CAPTAIN_PICK.DEPOSED_TEAMPLAYER : CAPTAIN_PICK.DEPOSED) : 0;
+        return d ? { ...p, condition: { ...p.condition, morale: Math.max(0, Math.min(100, p.condition.morale + d)) } } : p;
+      }),
+    };
+  }
+  if (w.offseason) w = { ...w, offseason: { ...w.offseason, captainSet: true } };
+  return w;
+}
+
 function staffOf(world: World, clubId: string) {
   return world.staff.filter((s) => s.contract?.clubId === clubId);
 }

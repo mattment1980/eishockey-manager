@@ -5,7 +5,7 @@ import { ageOn, overall } from './ratings.ts';
 import { expectedSalary } from './market/index.ts';
 import { bookExpense } from './economy.ts';
 import { regularDays } from './competition.ts';
-import { isDefenseman } from './positions.ts';
+import { isDefenseman, rolePromiseFor } from './positions.ts';
 
 /**
  * Saison-Exit-Gespräche (Sommerpause, Phase Kaderplanung).
@@ -77,7 +77,7 @@ const EXPECTED_PPG: Record<string, number> = { star: 0.85, top: 0.6, regular: 0.
 const fmt1 = (v: number) => v.toFixed(1).replace('.', ',');
 const name = (p: Player) => p.firstName;
 const isD = isDefenseman;
-const promiseFor = (p: Player): PromiseType => (p.position === 'G' ? 'starter' : isD(p) ? 'top4D' : 'top6F');
+const promiseFor = (p: Player): PromiseType => rolePromiseFor(p);
 const PROMISE_TEXT: Record<string, string> = { top6F: 'einen Platz in den Top-6-Stürmern', top4D: 'einen Platz in den Top-4-Verteidigern', starter: 'die Nummer 1 im Tor' };
 /** Auflösung nur bei Verträgen über diese Saison hinaus */
 const noRelease = (c: TalkCtx) => !c.p.contract || c.p.contract.untilSeason <= c.world.season;

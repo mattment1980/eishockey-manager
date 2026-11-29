@@ -49,6 +49,8 @@ Stand: 27.11.2026
   | `attendance` | Zuschauerbonus für die nächsten Heimspiele |
   | `gameOfSeason` | nächstes Spiel wird zum „Spiel der Saison“ |
   | `familiarity` | Taktik-Eingespieltheit |
+  | `promise` | Rollen-Versprechen im Vertrag des Betroffenen (Top-6-Sturm, Top-4-Abwehr, Nummer 1 im Tor; monatliche Prüfung wie Vertragsversprechen) |
+  | `suspend` | Betroffener ist für die nächsten Spiele gesperrt (`Player.suspended`, zählt nach jedem Spiel des Vereins herunter) |
 
 - **Kontext (`EventCtx`):** Welt, Verein, Kader, Betroffene, gewählte Variante, deterministischer Zufall (`roll`), Häufigkeit in den letzten Wochen (`recent`), Spiele und Heimspiele der Woche, Niederlagenserie.
 
@@ -95,8 +97,16 @@ Beide Werte laufen von 0 bis 100, normal ist 50.
 | Wirtschaft | Technik defekt, Doku, Sonderzahlung eines Partners, Energiekosten |
 | Fans | Protest, Pyro, Choreo, Fanclub-Jubiläum |
 
+## KI-Vereine (29.11.2026)
+
+- **Termine:** Zu Wochenbeginn plant jeder KI-Verein höchstens einen Termin (`planAiTermine`, vor dem Training – er ersetzt wie beim Manager eine Einheit): Besprechung nach drei Niederlagen, Teamabend bei schlechter Moral, Autogrammstunde bei gereizten Fans, Werbedreh bei offenen Sponsoren-Pflichtterminen (Chance `EVT.AI_PROMO_CHANCE`, höchstens alle 6 Wochen), sonst selten (`EVT.AI_TERMIN_CHANCE`) etwas für Fans oder Mannschaft.
+- **Zufallsereignisse:** gleicher Rhythmus wie beim Manager; die KI entscheidet sofort – zur Hälfte die Standardantwort (`EVT.AI_FALLBACK`), sonst eine andere.
+- **Spieltagsaktionen:** Lichtshow zum Saisonauftakt, Fan-Tag im Derby, Business-Spieltag bei offenen Pflichtterminen jedes 8. Heimspiel (`aiAction`, `ST.AI_PROMO_EVERY`).
+- Ergebnisse stehen im Vereinsleben der KI-Vereine, erscheinen aber nicht in den Nachrichten des Managers.
+- **Ausgleich:** Die Fanstimmung pendelt stärker zur Mitte zurück (`EVT.FANS_REVERT` 0,05 statt 0,02 je Spiel). Wirtschaftsprüfung (`scripts/econ-check.ts 4 2026`): Auslastung 79,8–80,9 % (vorher 78,4–79,3 %), Heimvorteil Ø 0,041 (vorher 0,040), Saisonergebnis Ø 490–560 T€ statt 285–350 T€ – vor allem, weil KI-Vereine jetzt Sponsoren-Pflichttermine erfüllen (Sponsoreneinnahmen +10 bis +15 %). Langzeit-Balance (`pnpm sim seasons 10`) unverändert.
+
 ## Offen / Ideen für später
 
-- **Folgen nachverfolgen:** Bisher wird ein Versprechen aus „mehr Eiszeit in Aussicht stellen“ nicht geprüft. Später soll ein Bruch Moral kosten, wie bei Vertragsversprechen.
-- **Sperre:** „Ein Spiel auf die Tribüne“ setzt den Spieler noch nicht automatisch aus.
-- **KI-Vereine** haben noch keine eigenen Events, nur die Fanstimmung.
+- ~~Eiszeit-Versprechen nachverfolgen~~ ✅ 29.11.2026 (Wirkung `promise`)
+- ~~Sperre automatisch~~ ✅ 29.11.2026 (Wirkung `suspend`, Zeichen „S“ am Spielernamen)
+- ~~KI-Vereine ohne Events~~ ✅ 29.11.2026 (siehe oben)

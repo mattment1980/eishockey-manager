@@ -4,6 +4,7 @@ import {
   countFanVote, honorFarewell, runAuction, choosePackage, negotiateBoard, setVacation, answerPress, presentJersey,
   setSeasonTicketTerms, sellSeasonTickets, bookCamp, answerCampEvent, lastChance, ST,
   setPlan, setGroupPlan, coachPlans, startRetrain, cancelRetrain, coachYouth, type PlanGroup,
+  extendStaff, setStaffLeave, chooseCaptain,
 } from '@ehm/core';
 import { advanceOffseason } from '@ehm/data';
 import type { Act } from './types.ts';
@@ -45,6 +46,10 @@ export interface SummerActions {
   startRetrain: (playerId: string, to: Position) => void;
   cancelRetrain: (playerId: string) => void;
   coachYouth: () => void;
+  /** Lücken 29.11.2026: Staff-Vertragsgespräche und Kapitänswahl in der Kaderplanung */
+  extendStaff: (staffId: string, years: number) => void;
+  setStaffLeave: (staffId: string, leave: boolean) => void;
+  chooseCaptain: (playerId: string | null) => void;
 }
 
 export const summerActions = (act: Act): SummerActions => ({
@@ -76,4 +81,7 @@ export const summerActions = (act: Act): SummerActions => ({
   startRetrain: (p, to) => act((w) => startRetrain(w, p, to).world),
   cancelRetrain: (p) => act((w) => cancelRetrain(w, p)),
   coachYouth: () => act((w, id) => (id ? coachYouth(w, id) : w)),
+  extendStaff: (s, years) => act((w) => extendStaff(w, s, years)),
+  setStaffLeave: (s, leave) => act((w) => setStaffLeave(w, s, leave)),
+  chooseCaptain: (p) => act((w, id) => (id ? chooseCaptain(w, id, p) : w)),
 });

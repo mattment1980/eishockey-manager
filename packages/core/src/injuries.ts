@@ -53,8 +53,9 @@ export function injuryStatus(p: Player, date: string): 'fit' | 'injured' | 'knoc
   return date >= i.knock ? 'knock' : 'injured';
 }
 
-/** Kann der Spieler an diesem Tag spielen? (angeschlagen nur, wenn erlaubt) */
+/** Kann der Spieler an diesem Tag spielen? (angeschlagen nur, wenn erlaubt; gesperrt nie) */
 export function isAvailable(p: Player, date: string): boolean {
+  if (p.suspended > 0) return false;
   const st = injuryStatus(p, date);
   return st === 'fit' || (st === 'knock' && !!p.injury?.play);
 }
@@ -270,7 +271,7 @@ export function coverInjuries(world: World, date: string): World {
     const byId = new Map(roster.map((p) => [p.id, p]));
     for (const s of swaps) {
       const o = byId.get(s.out), n = byId.get(s.in);
-      if (o && n) news.push(say(date, `Co-Trainer: ${o.lastName} fällt aus${o.injury ? ` (${INJURY[o.injury.kind].label})` : ''} – ${n.firstName} ${n.lastName} rückt in die Aufstellung (${formatDate(date)}).`));
+      if (o && n) news.push(say(date, `Co-Trainer: ${o.lastName} fällt aus${o.suspended > 0 ? ' (gesperrt)' : o.injury ? ` (${INJURY[o.injury.kind].label})` : ''} – ${n.firstName} ${n.lastName} rückt in die Aufstellung (${formatDate(date)}).`));
     }
     return { ...c, matchplan: plan };
   });
@@ -286,4 +287,20 @@ export function matchReady(p: Player, date: string): Player {
 /** Anzahl nicht einsetzbarer Spieler je Verein (für Statistik und Kalibrierung) */
 export function injuredCount(world: World, clubId: string, date = world.date): number {
   return world.players.filter((p) => p.contract?.clubId === clubId && injuryStatus(p, date) !== 'fit').length;
+}
+
+/** Nach einem Spieltag: Gesperrte Spieler der beteiligten Vereine haben ein Spiel abgesessen */
+export function serveSuspensions(world: World, fixtures: Fixture[]): World {
+  const played = new Set(fixtures.flatMap((f) => [f.home, f.away]));
+  if (!world.players.some((p) => p.suspended > 0 && p.contract && played.has(p.contract.clubId))) return world;
+  const back: Player[] = [];
+  const players = world.players.map((p) => {
+    if (p.suspended <= 0 || !p.contract || !played.has(p.contract.clubId)) return p;
+    if (p.suspended === 1) back.push(p);
+    return { ...p, suspended: p.suspended - 1 };
+  });
+  let w = { ...world, players };
+  const human = humanClub(w);
+  for (const p of back) if (human && p.contract?.clubId === human.id) w = addNews(w, myNews(w.date, `${p.firstName} ${p.lastName} hat seine Sperre abgesessen und steht wieder zur Verfügung.`));
+  return w;
 }

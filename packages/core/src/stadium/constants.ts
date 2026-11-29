@@ -6,6 +6,8 @@ export const STAND_LABEL: Record<Stand, string> = { standing: 'Stehplatz', seate
 export const ST = {
   /** Fans je Punkt Fanbasis (Grundnachfrage) */
   FANS_PER_POINT: 76,
+  /** KI-Vereine: Business-Spieltag bei offenen Sponsoren-Pflichtterminen jedes n-te Heimspiel */
+  AI_PROMO_EVERY: 8,
   /** üblicher Preis in der Liga je Bereich (€), wird mit dem Vereinsprofil skaliert */
   REF_PRICE: { standing: 16, seated: 25, business: 62 } as StandValues,
   PROFILE_PRICE: { corporate: 1.14, patron: 1.05, tradition: 1.0, development: 0.9, promoted: 0.86 } as Record<ClubProfile, number>,

@@ -155,7 +155,7 @@ const RANDOM_LIST: RandomDef[] = [
     options: [
       { id: 'strafe', label: 'Geldstrafe', hint: 'Disziplin im Team steigt, der Spieler ist beleidigt', resolve: () => out('Die Strafe sitzt – das Team hat die Botschaft verstanden.', 'mixed', [{ kind: 'morale', target: 'subject', amount: -8 }, { kind: 'morale', target: 'others', amount: 1, traits: { stillerArbeiter: 2, perfektionist: 2 } }, { kind: 'money', amount: 3000, cat: 'admin' }, { kind: 'board', amount: 1 }]) },
       { id: 'gespraech', label: 'Unter vier Augen klären', hint: 'kein Ärger, aber es kann wieder passieren', resolve: (ctx) => (ctx.roll('rueckfall') < 0.3 ? out('Das Gespräch war gut gemeint – zwei Wochen später war er wieder unterwegs.', 'bad', [{ kind: 'morale', target: 'others', amount: -1.5 }, { kind: 'fans', amount: -2 }]) : out('Er entschuldigt sich bei der Mannschaft. Thema erledigt.', 'good', [{ kind: 'morale', target: 'subject', amount: 2 }])) },
-      { id: 'sperre', label: 'Ein Spiel auf die Tribüne', hint: 'deutliches Zeichen, der Spieler fehlt sportlich', resolve: () => out('Er sitzt das nächste Spiel auf der Tribüne. Ein klares Zeichen.', 'mixed', [{ kind: 'morale', target: 'subject', amount: -12 }, { kind: 'fitness', target: 'subject', amount: -3 }, { kind: 'morale', target: 'others', amount: 2, traits: { stillerArbeiter: 1.5 } }, { kind: 'board', amount: 2 }]) },
+      { id: 'sperre', label: 'Ein Spiel auf die Tribüne', hint: 'deutliches Zeichen, der Spieler fehlt im nächsten Spiel', resolve: () => out('Er sitzt das nächste Spiel auf der Tribüne. Ein klares Zeichen.', 'mixed', [{ kind: 'suspend', games: 1 }, { kind: 'morale', target: 'subject', amount: -12 }, { kind: 'morale', target: 'others', amount: 2, traits: { stillerArbeiter: 1.5 } }, { kind: 'board', amount: 2 }]) },
     ],
     fallback: 'strafe',
   },
@@ -182,7 +182,7 @@ const RANDOM_LIST: RandomDef[] = [
     title: () => 'Wunsch nach mehr Eiszeit',
     text: (ctx) => `${name(ctx.subject)} klopft an die Bürotür: Er will mehr spielen – sonst denkt er über einen Wechsel nach.`,
     options: [
-      { id: 'versprechen', label: 'Mehr Eiszeit in Aussicht stellen', hint: 'er ist zufrieden – wenn du es dann auch einlöst', resolve: () => out('Er geht zufrieden – jetzt muss die Aufstellung mitspielen.', 'mixed', [{ kind: 'morale', target: 'subject', amount: 10 }]) },
+      { id: 'versprechen', label: 'Mehr Eiszeit in Aussicht stellen', hint: 'er ist zufrieden – das Versprechen wird geprüft wie ein Vertragsversprechen', resolve: (ctx) => out(`Er geht zufrieden – versprochen ist ${ctx.subject?.position === 'G' ? 'die Nummer 1 im Tor' : ctx.subject && ['LD', 'RD'].includes(ctx.subject.position) ? 'ein Platz in den ersten beiden Verteidigerpaaren' : 'ein Platz in den ersten beiden Sturmreihen'}. Hält die Aufstellung das nicht ein, kippt seine Laune.`, 'mixed', [{ kind: 'morale', target: 'subject', amount: 10 }, { kind: 'promise' }]) },
       { id: 'ablehnen', label: 'Ablehnen: Leistung zeigen', hint: 'klare Linie, der Spieler ist enttäuscht', resolve: (ctx) => out(hasTrait(ctx.subject!, 'kaempfer') ? 'Er nimmt die Herausforderung an.' : 'Er ist enttäuscht und lässt es sich anmerken.', hasTrait(ctx.subject!, 'kaempfer') ? 'neutral' : 'bad', [{ kind: 'morale', target: 'subject', amount: hasTrait(ctx.subject!, 'kaempfer') ? 2 : -8 }]) },
       { id: 'gespraech', label: 'Rolle erklären', hint: 'kleiner Gewinn ohne Versprechen', resolve: () => out('Er versteht seine Rolle besser.', 'neutral', [{ kind: 'morale', target: 'subject', amount: 3 }]) },
     ],
