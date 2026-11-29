@@ -236,6 +236,7 @@ Offene Punkte: Tore ins leere Tor zu selten (0,15 statt 0,3–0,5 je Spiel), Üb
 - V1 Einzelspieler-Test mit DEL2-Modell
 - Spielerentwicklung hybrid: monatlich kleine Schritte + großer Schritt im Sommer
 - Reihenfolge ab 27.11.2026: Training → Verletzungen & Medizin → Events → Sponsoring → Stadionbetrieb & Zuschauer → Stadionausbau; Multiplayer hinten angestellt
+- Live-Spiel (29.11.2026): kein Eingreifen während des Spiels, damit der Online-Modus funktioniert; Fokus Darstellung, Kommentar-Ticker, Vorbericht, Three Stars
 - Stadion (M12a): 3 Platzbereiche, Spieltagsaktionen je Heimspiel, Catering Eigenbetrieb/Pächter, Zuschauer-Menge und -Stimmung wirken auf den Heimvorteil, Dauerkarten später
 
 ## Nächste Schritte
@@ -249,7 +250,7 @@ Reihenfolge festgelegt von Matthias am 29.11.2026: erst Aufräumen und Lücken s
    - Dominanz des stärksten Vereins (Falkenstein fast jedes Jahr Meister)
    - Lücken in bestehenden Systemen: Eiszeit-Versprechen nachverfolgen, Sperre automatisch, Events und Spieltagsaktionen auch für KI-Vereine, Staff-Vertragsgespräche (statt automatischer Verlängerung), Kapitänswahl in der Kaderplanung, Sponsorenzeile in den Phasenberichten
 3. **Prio 3 – Bilder und Stimmung:** Bilder für Events, Zeitungsberichte, Sommerpause usw. Vorher das Design gemeinsam durchgehen; Claude liefert eine Liste, wo im Spiel überall Bilder gut wären. Gehört zu den weiteren Grafik-Schritten (wichtigste Seiten einzeln, Texturen, Stadionbild, Wappen-Upload, Sponsorenlogos auf Trikot/Bande/Halle – Details `docs/sponsoring.md`).
-4. **Spieldarstellung spannender machen** (vorgezogen von Matthias, 29.11.2026): Live-Spiel interessanter gestalten – Spielfeld-Grafik parallel zum Ticker (wo läuft das Spiel gerade, Schüsse und Tore als Punkte); Vorschlag für weitere Spannungselemente vorher mit Matthias abstimmen
+4. **Spieldarstellung spannender machen** (vorgezogen von Matthias, 29.11.2026; Konzept in `docs/live-spiel.md`): Eisfläche mit Spielern (Formations-Vorlagen, Prüfpunkt Prototyp), Spieler auf dem Eis, Druckkurve, Takt mit Dramaturgie, Ticker als Kommentar aus Textbausteinen, Vorbericht, Three Stars. Kein Eingreifen während des Spiels (Online-Modus braucht vorab berechnete Spiele).
 5. **Meilenstein 12b – Stadionausbau** (Plätze je Bereich, Komfort, Logen, Bauzeit, Finanzierung; Nachfrage-Überhang aus 12a als Grundlage)
 6. Vorgemerkt (28.11.2026): **Jugendarbeit mit Investition** – mehr Geld in die Nachwuchsarbeit (Akademie, Jugendtrainer) = bessere Nachwuchsjahrgänge
 7. Weitere Ausbauten: Verletzung im Spiel mit Ticker-Meldung, Zuschauer/Stimmung im Live-Ticker, Rivalitäten in der Datenwerkstatt, Sponsoren mit Bedingungen, Testspiele gegen Gäste/Turnier
