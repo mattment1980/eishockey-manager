@@ -11,20 +11,20 @@ table.stats td.win, table.stats td.loss { font-weight: 600; }
 .kdots i.on { background: var(--ice); }
 .range-badge { font-size: 0.8rem; }
 .cat-badge { font-size: 0.68rem; font-weight: 700; min-width: 64px; }
-.attr-bar .range { height: 100%; background: color-mix(in srgb, var(--ice) 70%, transparent); border-radius: 3px; }
+.attr-bar .range { height: 100%; background: color-mix(in srgb, var(--ice) 70%, transparent); border-radius: 0; }
 .attr-bar .fuzzy { height: 100%; background: linear-gradient(90deg, color-mix(in srgb, var(--ice) 55%, transparent), transparent); }
 .attr.cat b { font-size: 0.72rem; text-align: right; }
-.scout-note { display: flex; gap: 8px; align-items: center; background: var(--panel-2); border-radius: 10px; padding: 8px 10px; margin: 10px 0 4px; font-size: 0.85rem; }
+.scout-note { display: flex; gap: 8px; align-items: center; background: var(--panel-2); border-radius: 0; padding: 8px 10px; margin: 10px 0 4px; font-size: 0.85rem; }
 .trait.unknown { background: transparent; border: 1px dashed var(--line); color: var(--muted); }
 .scout-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
 .scout-row:first-of-type { border-top: 0; }
 .scout-row .select { max-width: 52%; }
 
 /* Markt & Verhandlung */
-.nego-info { display: flex; flex-direction: column; gap: 3px; background: var(--panel-2); border-radius: 10px; padding: 10px; margin: 10px 0; }
+.nego-info { display: flex; flex-direction: column; gap: 3px; background: var(--panel-2); border-radius: 0; padding: 10px; margin: 10px 0; }
 .nego-row { display: flex; flex-direction: column; gap: 5px; margin: 8px 0; font-size: 0.85rem; }
 .nego-row > span { color: var(--muted); }
-.nego-summary { background: var(--panel-2); border-radius: 10px; padding: 10px; margin: 12px 0; display: flex; flex-direction: column; gap: 4px; }
+.nego-summary { background: var(--panel-2); border-radius: 0; padding: 10px; margin: 12px 0; display: flex; flex-direction: column; gap: 4px; }
 input[type=range] { width: 100%; accent-color: var(--ice); }
 .check { display: flex; gap: 8px; align-items: flex-start; font-size: 0.88rem; padding: 5px 0; }
 .check input { margin-top: 3px; accent-color: var(--ice); }
@@ -46,7 +46,7 @@ input[type=range] { width: 100%; accent-color: var(--ice); }
 .scout-assign { margin-top: 10px; }
 /* Kader-Sichten */
 .skill-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
-.chip { font-size: 0.72rem; padding: 1px 7px; border-radius: 6px; white-space: nowrap; }
+.chip { font-size: 0.72rem; padding: 1px 7px; clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%); white-space: nowrap; }
 .chip.top { background: color-mix(in srgb, var(--good) 20%, transparent); color: #b8f3dc; }
 .chip.low { background: color-mix(in srgb, var(--goal) 18%, transparent); color: #fecaca; }
 table.stats.roster-table td:first-child { cursor: pointer; }
@@ -60,7 +60,7 @@ table.stats.roster-table td .tag:first-child { margin-left: 0; }
 .filter-row { display: flex; flex-direction: column; gap: 5px; font-size: 0.85rem; }
 .filter-row > span { color: var(--muted); }
 .range-pair { display: flex; align-items: center; gap: 8px; }
-.range-pair input { width: 70px; background: var(--panel-2); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 7px; font: inherit; }
+.range-pair input { width: 70px; background: var(--panel-2); border: 1px solid var(--line); color: var(--text); border-radius: var(--radius-sm); padding: 7px; font: inherit; }
 .attr-filter { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; align-items: center; }
 .attr-filter .select { min-width: 0; }
 .quick-filters { display: flex; flex-wrap: wrap; gap: 8px; }

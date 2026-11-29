@@ -17,13 +17,13 @@
 .club-card-body { display: flex; flex-direction: column; gap: 3px; flex: 1; }
 .club-card-body span { font-size: 0.8rem; color: var(--muted); }
 .club-card-body small { font-size: 0.72rem; color: var(--ice); }
-.meter { height: 5px; background: var(--panel-2); border-radius: 4px; overflow: hidden; }
+.meter { height: 5px; background: var(--panel-2); border-radius: 0; overflow: hidden; }
 .meter div { height: 100%; background: var(--ice); }
 
 /* Übersicht */
 .club-hero { display: flex; gap: 14px; align-items: center; }
 /* Vereinsübersicht im TV-Look */
-.ov-hero { display: flex; flex-wrap: wrap; min-height: 180px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.ov-hero { display: flex; flex-wrap: wrap; min-height: 180px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; clip-path: var(--cut-corner); }
 .ov-hero-club {
   flex: 1.5 1 420px; display: flex; align-items: center; gap: 20px; padding: 20px 60px 20px 22px; background-color: var(--club);
   clip-path: polygon(0 0, 100% 0, calc(100% - 40px) 100%, 0 100%);
@@ -60,7 +60,7 @@
 .ov-row { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; }
 @media (max-width: 820px) { .ov-row { grid-template-columns: minmax(0, 1fr); } }
 .ov-star-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.ov-star { background: #0b1324; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.ov-star { background: #0b1324; border: 1px solid var(--line); border-radius: 0; overflow: hidden; }
 .ov-star-photo { position: relative; height: 150px; background-color: var(--club); border-bottom: 3px solid var(--club); overflow: hidden; }
 .ov-star-photo img {
   position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); height: 140px; width: auto; display: block;
@@ -90,7 +90,7 @@
 .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 @media (min-width: 640px) { .kpis { grid-template-columns: repeat(4, 1fr); } }
 .kpi {
-  background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--club); border-radius: 4px 12px 12px 4px;
+  background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--club); border-radius: 0;
   padding: 9px 12px; display: flex; flex-direction: column; gap: 2px;
 }
 .kpi span { font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }

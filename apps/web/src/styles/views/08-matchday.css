@@ -22,12 +22,12 @@
 .cockpit-actions { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 0; }
 .cockpit-actions a.btn { text-decoration: none; }
 .cockpit-more { position: relative; }
-.cockpit-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 6; width: 17rem; display: flex; flex-direction: column; gap: 4px; padding: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
-.cockpit-menu button { text-align: left; background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font-size: 0.86rem; }
+.cockpit-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 6; width: 17rem; display: flex; flex-direction: column; gap: 4px; padding: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 0; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
+.cockpit-menu button { text-align: left; background: var(--panel-2); border: 1px solid var(--line); border-radius: 0; padding: 7px 10px; font-size: 0.86rem; }
 .cockpit-menu p { margin: 4px 2px 0; }
 .cockpit-status { margin: 0; color: var(--muted); }
 .week-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
-.wday { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 0 9px 9px; display: flex; flex-direction: column; gap: 6px; min-height: 112px; min-width: 0; font-size: 0.84rem; overflow: hidden; }
+.wday { background: var(--panel); border: 1px solid var(--line); border-radius: 0; padding: 0 9px 9px; display: flex; flex-direction: column; gap: 6px; min-height: 112px; min-width: 0; font-size: 0.84rem; overflow: hidden; }
 .wday .tag { margin-left: 0; align-self: flex-start; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wday .tag.termin { background: color-mix(in srgb, #a78bfa 24%, transparent); color: #ddd6fe; }
 .wday.past { opacity: 0.55; }
@@ -53,6 +53,7 @@
 .tile { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .tile h3 { margin: 0; }
 .tile.hurt { border-left: 4px solid var(--goal); }
+.tile.matchup { clip-path: var(--cut-corner); }
 .tile-versus { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; }
 .tile-versus .vs-side { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .tile-versus .vs-bars { grid-template-columns: 30px 1fr 30px; font-size: 0.85rem; }
@@ -97,7 +98,7 @@
 .mini-table .mt-rank, .mini-table li > b { font-family: var(--cond); font-weight: 800; font-size: 1.1rem; }
 .mini-table .mt-club .cname { font-family: var(--cond); font-weight: 700; font-size: 1.05rem; text-transform: uppercase; }
 .mini-table li:first-child { border-top: 0; }
-.mini-table li.me { background: color-mix(in srgb, var(--club) 35%, transparent); border-radius: 6px; }
+.mini-table li.me { background: color-mix(in srgb, var(--club) 35%, transparent); border-radius: 0; }
 .mini-table li > b { text-align: right; }
 .mini-table li .muted.small:first-child + span { grid-column: 2 / -1; }
 .mini-injuries { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
@@ -115,7 +116,7 @@
   .week-strip { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 7.2rem; overflow-x: auto; padding-bottom: 4px; }
   .cockpit-plan, .cockpit-tiles, .cockpit-bottom { grid-template-columns: minmax(0, 1fr); }
 }
-.week-training { background: var(--panel-2); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+.week-training { background: var(--panel-2); border-radius: 0; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
 .week-units { display: flex; flex-wrap: wrap; gap: 6px; }
 .season-row { gap: 8px; flex-wrap: wrap; }
 .season-row .segmented { flex: 1 1 auto; }
