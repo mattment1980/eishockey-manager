@@ -5,8 +5,6 @@ import { EventLogCard } from './Events.tsx';
 import { SponsorsView } from './Sponsors.tsx';
 import { PlayerName, ClubName } from '../../ui.tsx';
 import { RatingBadge } from '../../components/Badges.tsx';
-import { SaveCard } from '../../components/SaveCard.tsx';
-import { SoundCard } from '../../components/SoundCard.tsx';
 import { Crest } from '../../components/Crest.tsx';
 import { PROFILE_LABEL, euro } from '../../labels.ts';
 import type { Tab } from '../../App.tsx';
@@ -180,8 +178,6 @@ function ClubOverview({ go }: { go: (t: Tab) => void }) {
       </section>
 
       <EventLogCard />
-      <SaveCard onWorkshop={() => go('data')} />
-      <SoundCard />
     </div>
   );
 }

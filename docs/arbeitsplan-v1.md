@@ -8,7 +8,7 @@ Stand: 29.11.2026 · Reihenfolge festgelegt von Matthias. Alles, was hier nicht 
 |---|---|---|---|---|
 | 1 | Kommentar-Katalog ✅ (29.11.2026) | Live-Spiel klingt wie ein echter Kommentator | kurzer Hörtest, Lieblingssprüche gerne | 1–2 |
 | 2 | Soundkulisse ✅ Basis (29.11.2026) | Klick, Hallengeräusche, Torhorn, Musik | Sounds erzeugen nach Liste | 0,5 (Liste) + 1 (Einbau) |
-| 3 | Hauptmenü | Neues Spiel, Speichern/Laden, Editor, Einstellungen an einer Stelle | Entscheidung Logo/Knopf | 1 |
+| 3 | Hauptmenü ✅ (29.11.2026) | Neues Spiel, Speichern/Laden, Editor, Einstellungen an einer Stelle | Entscheidung Logo/Knopf | 1 |
 | 4 | Paket „Kleinkram“ | 9 kleine Verbesserungen | Screenshot zum Scrollbalken | 1–2 |
 | 5 | Mehrere Ligen | 1. Liga + DEL2-Liga + zweigleisige 3. Liga mit Auf- und Abstieg | Konzept-Runde (Fragen unten) | 0,5 (Konzept) + 1 (Speicher) + 2–3 (Ligen) |
 | | **Abschluss V1.0** | Gesamttest, Kalibrierung, Übergabe | eine Saison durchspielen | 1 |
@@ -40,7 +40,10 @@ Eingebaut: Klick, Torhorn, Torjubel, Hallenrauschen, Pfiff, Drittelsirene, Hinte
 3. **Einbau:** Dateien im Paket (OGG/MP3, klein, offline), zentrale Zuordnung analog `images.ts`, Lautstärke je Kanal (Klick, Spiel, Musik) + Stumm, Ton erst nach erstem Klick, Musik im Live-Spiel aus, Hallenrauschen folgt der Druckkurve
 - **Prüfen:** Chrome/Edge/Handy; Gesamtgröße der Sounds < ca. 5 MB
 
-## 3 · Hauptmenü
+## 3 · Hauptmenü – erledigt 29.11.2026
+
+Umgesetzt wie unten beschrieben, mit Hintergrundbild von Matthias; Details in der Übergabe.
+
 
 **Ziel:** Alles rund um den Spielstand an einer Stelle, nicht mehr unter Verein.
 

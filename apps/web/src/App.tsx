@@ -14,8 +14,11 @@ import { UiProvider } from './ui.tsx';
 import { Workshop } from './views/workshop/Workshop.tsx';
 import { Scene } from './components/Scene.tsx';
 import { sound } from './sound.ts';
+import { MainMenu } from './views/menu/MainMenu.tsx';
 
-export type Tab = 'overview' | 'roster' | 'lineup' | 'tactics' | 'training' | 'staff' | 'match' | 'league' | 'data';
+export type Tab = 'overview' | 'roster' | 'lineup' | 'tactics' | 'training' | 'staff' | 'match' | 'league';
+/** Hauptmenü bei jedem Start; Vereinswahl für ein neues Spiel; Editor als eigener Bildschirm */
+type Screen = 'menu' | 'game' | 'editor';
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'overview', label: 'Verein', icon: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z' },
@@ -31,20 +34,25 @@ const TABS: { id: Tab; label: string; icon: string }[] = [
 export function App() {
   const { club, world, simulating, saveError, newGame, lastChance } = useStore();
   const [tab, setTab] = useState<Tab>('overview');
-  const [setupWorkshop, setSetupWorkshop] = useState(false);
-  if (!club) {
-    if (!setupWorkshop) return <UiProvider><ClubSelect onWorkshop={() => setSetupWorkshop(true)} /></UiProvider>;
+  const [screen, setScreen] = useState<Screen>('menu');
+  const toMenu = () => { sound.play('click'); setScreen('menu'); };
+  if (screen === 'menu') {
+    return <UiProvider><MainMenu onContinue={() => setScreen('game')} onNewGame={() => setScreen('game')} onEditor={() => setScreen('editor')} /></UiProvider>;
+  }
+  if (screen === 'editor') {
     return (
       <UiProvider>
-        <div className="app"><main className="content"><Workshop mode="setup" onClose={() => setSetupWorkshop(false)} /></main></div>
+        <div className="app"><main className="content"><Workshop mode={club ? 'game' : 'setup'} onClose={() => setScreen('menu')} /></main></div>
       </UiProvider>
     );
   }
+  // Neues Spiel (oder nach Entlassung): erst den Verein wählen
+  if (!club) return <UiProvider><ClubSelect onWorkshop={() => setScreen('editor')} onMenu={toMenu} /></UiProvider>;
 
   return (
     <UiProvider>
     <div className="app" style={{ ['--club' as string]: club.colors.primary }}>
-      <Header tab={tab} go={setTab} />
+      <Header tab={tab} go={setTab} onMenu={toMenu} />
       {saveError && <div className="alert save-alert">{saveError}</div>}
       {world.fired && world.fired.clubId === club.id && (
         <div className="fired-backdrop" role="dialog" aria-label="Entlassung">
@@ -70,9 +78,12 @@ export function App() {
         {tab === 'match' && <Matchday onTraining={() => setTab('training')} onLeague={() => setTab('league')} />}
         {tab === 'league' && <League />}
         {tab === 'staff' && <StaffView />}
-        {tab === 'data' && <Workshop mode="game" onClose={() => setTab('overview')} />}
       </main>
       <nav className="tabbar">
+        <button className="tab-menu" onClick={toMenu} data-tip="Hauptmenü: Spielstand, Editor, Einstellungen">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true" strokeLinecap="round"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+          <span>Menü</span>
+        </button>
         {TABS.map((t) => (
           <button key={t.id} className={tab === t.id ? 'active' : ''} onClick={() => { if (t.id !== tab) sound.play('click'); setTab(t.id); }}>
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true" strokeLinecap="round" strokeLinejoin="round">

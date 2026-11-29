@@ -12,7 +12,7 @@ const weekday = (iso: string) => WEEKDAY[new Date(`${iso}T12:00:00Z`).getUTCDay(
 const shortDate = (iso: string) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.`;
 
 /** Kopfzeile im TV-Look: Ergebnisleiste mit Spiel-Logo, Vereinsblock, Kennzahlen. */
-export function Header({ tab, go }: { tab: Tab; go: (t: Tab) => void }) {
+export function Header({ tab, go, onMenu }: { tab: Tab; go: (t: Tab) => void; onMenu: () => void }) {
   const { world, club, clubById, simulating } = useStore();
   const comp = world.competition!;
 
@@ -38,7 +38,7 @@ export function Header({ tab, go }: { tab: Tab; go: (t: Tab) => void }) {
     <header className="bc-head">
       <div className="bc-ticker">
         <div className="bc-brand">
-          <img src={logo} alt="Pro Hockey Manager" />
+          <button className="bc-logo" onClick={onMenu} data-tip="Hauptmenü"><img src={logo} alt="Pro Hockey Manager – Hauptmenü" /></button>
           {ticker.label && <span>{offseason ? 'Sommerpause' : ticker.label}</span>}
         </div>
         <ul className="bc-games">

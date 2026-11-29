@@ -6,7 +6,7 @@ import { PROFILE_LABEL, euro } from '../../labels.ts';
 import logo from '../../assets/logo-large.webp';
 import { Scene } from '../../components/Scene.tsx';
 
-export function ClubSelect({ onWorkshop }: { onWorkshop: () => void }) {
+export function ClubSelect({ onWorkshop, onMenu }: { onWorkshop: () => void; onMenu: () => void }) {
   const { world, byId, chooseClub, newGame, hasTemplate, loadTemplate } = useStore();
   const [msg, setMsg] = useState<string | null>(null);
   const clubs = useMemo(
@@ -25,7 +25,8 @@ export function ClubSelect({ onWorkshop }: { onWorkshop: () => void }) {
         <h1>Wähle deinen Verein</h1>
         <p>Testliga nach DEL2-Modell: 14 Vereine, 52 Hauptrundenspiele. Der Verein bestimmt den Schwierigkeitsgrad.</p>
         <div className="row-gap wrap hero-actions">
-          <button className="btn" onClick={onWorkshop} data-tip="Vereine und Spieler bearbeiten, eigene Daten (CSV/JSON) importieren">Datenwerkstatt</button>
+          <button className="btn" onClick={onMenu}>‹ Hauptmenü</button>
+          <button className="btn" onClick={onWorkshop} data-tip="Vereine und Spieler bearbeiten, eigene Daten (CSV/JSON) importieren">Editor</button>
           <button className="btn ghost" onClick={newGame} data-tip="Neue Liga mit zufälligen Fantasie-Spielern erzeugen">Neue Zufallswelt</button>
           {hasTemplate && <button className="btn ghost" onClick={() => setMsg(loadTemplate())} data-tip="Den in der Datenwerkstatt gespeicherten Datensatz laden">Meine Vorlage laden</button>}
         </div>

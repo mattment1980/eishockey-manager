@@ -1,6 +1,6 @@
 # Übergabe – Stand der Entwicklung
 
-Stand: 29.11.2026 · Kommentar-Katalog und Soundkulisse (Basis) in `main` übernommen
+Stand: 29.11.2026 · Kommentar-Katalog, Soundkulisse (Basis) und Hauptmenü in `main` übernommen
 
 Dieses Dokument ist der Einstiegspunkt für jede neue Arbeitssitzung. Es fasst zusammen, was gebaut ist, wie der Code aufgebaut ist, was entschieden wurde und was als Nächstes kommt.
 
@@ -46,7 +46,7 @@ Dieses Dokument ist der Einstiegspunkt für jede neue Arbeitssitzung. Es fasst z
 | Jugend | Jugendarbeit mit Investition (AP 3) | danach |
 | nebenbei | offene Kalibrierungspunkte, mehrere Spielstände, Transfermarkt in der Sommerpause, Wirtschaft nach KI-Events beobachten | offen |
 | später | Multiplayer (Server, Accounts, private Ligen) – bewusst hinten angestellt (Matthias, 27.11.2026) | später |
-| V1.0 | ~~Kommentar-Katalog~~, ~~Soundkulisse (Basis)~~, Hauptmenü, Paket „Kleinkram“, mehrere Ligen (1. Liga + zweigleisige 3. Liga) – siehe Fahrplan | als Nächstes |
+| V1.0 | ~~Kommentar-Katalog~~, ~~Soundkulisse (Basis)~~, ~~Hauptmenü~~, Paket „Kleinkram“, mehrere Ligen (1. Liga + zweigleisige 3. Liga) – siehe Fahrplan | als Nächstes |
 | V1.1 | Vorbericht/Three Stars, Sponsoren im Live-Spiel, Stadionausbau, Jugend, Magazin u. a. – siehe Fahrplan | nach V1.0 |
 | später | Trait-Entwicklung, Manager-Karriere u. a. | später |
 
@@ -243,8 +243,13 @@ Monate abschließen → Entwicklung → **Training der Woche** (inkl. Überlastu
 - **Hintergrundmusik** (Wunsch Matthias): läuft leise, solange das Spiel offen ist; Playlist reihum (weitere Songs nur in `MUSIC` eintragen); im Live-Spiel auf 30 % abgesenkt (`MUSIC_LIVE`).
 - **Live-Spiel:** Hallenrauschen als Schleife, Lautstärke folgt dem Druckmeter, bei Pause leise; Heimtor = Torhorn + Jubel, Gästetor = leiser Jubel des Gästeblocks – genau im Moment des Tores in der Szene (auch beim Überspringen); Pfiff bei Strafen (Szene bzw. Ticker), Sirene am Drittelende mit kurzer Drittelpause (Uhr steht bei „Ende“, Normal 3,5 s, Langsam 4,5 s, Schnell 1,5 s – `BREAK_MS` in `LiveMatch.tsx`, Wunsch Matthias); bei „Zum Ergebnis“ still. Knopf „Ton aus/an“ in der Steuerung.
 - **Klick** beim Wechsel der Reiter in der Leiste unten.
-- **Einstellungen:** Karte „Ton“ unter Verein (Schalter und Regler je Kanal), gespeichert über `store/persistence.ts` (`loadSoundSettings`/`saveSoundSettings`). Zieht mit dem Hauptmenü (V1.0 Schritt 3) dorthin um – dort soll die Hintergrundmusik abschaltbar sein (Wunsch Matthias).
+- **Einstellungen:** Karte „Ton“ im Hauptmenü › Einstellungen (Schalter und Regler je Kanal), gespeichert über `store/persistence.ts` (`loadSoundSettings`/`saveSoundSettings`).
 - Offen (Paket 2): Raunen bei Gegentor, Pfiffe/Buhrufe, Fangesänge, Schuss/Pfosten, Check an die Bande, Orgel-Einwürfe, weitere Songs.
+
+**Hauptmenü (29.11.2026, V1.0 Schritt 3, Wunsch Matthias):**
+- Erscheint bei jedem Start (Aufruf der Adresse) und im Spiel über das Logo oben links oder den Knopf „Menü“ ganz links in der Reiterleiste. Hintergrund „Im Tunnel zum Eis“ von Matthias (`assets/menu-bg.webp`), Logo groß, Menü links im dunklen Bildteil; am Handy unten über dem Bild.
+- Punkte: **Spiel fortsetzen** (nur mit laufendem Spiel; Wappen, Verein, Saison, Wettbewerbsstand bzw. Sommerpause-Phase, Tabellenplatz), **Neues Spiel** (mit Rückfrage, wenn ein Spiel läuft → Vereinswahl), **Spiel laden** (heute Sicherung aus Datei laden/als Datei sichern; Platzhalter für spätere Speicherplätze), **Mehrspieler** (Platzhalter mit Kennzeichen „bald“), **Editor** (Datenwerkstatt; vor Spielbeginn alles, im laufenden Spiel Namen/Farben), **Einstellungen** (Ton: Musik abschaltbar, Spielgeräusche, Klick).
+- Code: `views/menu/MainMenu.tsx`, Styles `styles/views/10-menu.css`; `App.tsx` mit Bildschirmen `menu | game | editor`. Vereinswahl hat „‹ Hauptmenü“. Die Karte „Spielstand“ unter Verein und der Reiter-Zugang zur Datenwerkstatt sind entfallen (alles im Menü); `SaveCard.tsx` gelöscht.
 
 ### Sommerpause – Ausbaustand der Phasen
 
@@ -298,7 +303,7 @@ Stand 29.11.2026, Reihenfolge von Matthias. Prio 1 (Positions-Malus), Prio 2 (Au
 **V1.0 – Abschluss in dieser Reihenfolge:**
 1. ~~AP 1 – Kommentar-Katalog ausbauen~~ erledigt 29.11.2026
 2. ~~AP 1 – Soundkulisse~~ Basis erledigt 29.11.2026 (Paket 2 mit weiteren Geräuschen folgt, sobald Matthias sie liefert)
-3. Hauptmenü (siehe Parking Lot; nimmt auch die Sound-Einstellungen auf)
+3. ~~Hauptmenü~~ erledigt 29.11.2026
 4. Paket „Kleinkram“ (siehe Parking Lot; „Zuschauer erst am Spieltag“ als letzter Punkt, weil er Ergebnisse verändert)
 5. **Mehrere Ligen** – als allerletzter Punkt der V1.0, zunächst nur 2 zusätzliche Ligen: eine **erste Liga** (nach DEL-Vorbild, über der heutigen Liga) und eine **dritte Liga** (nach Oberliga-Vorbild, **zweigleisig** Nord/Süd). Fantasienamen. Vorher klären: Anzahl Vereine je Liga, Auf-/Abstieg (Plätze, Relegation/Playoffs, Lizenz/Wirtschaftsprüfung wie in der DEL?), Modus der Oberliga (Hauptrunde je Staffel, gemeinsame Playoffs?), Etats und Spielerstärken je Liga, Transfers zwischen den Ligen, Ausländerregeln je Liga, Manager-Wechsel zwischen Ligen. **Technik beachten:** dreimal so viele Vereine/Spieler → Spielstand würde das `localStorage`-Limit (ca. 5 MB; heute schon ca. 2,2 MB) sprengen → Speicher vorher auf IndexedDB umstellen (passt zu den App-Leitplanken) oder fremde Ligen schlanker simulieren/speichern; Simulationszeit je Spieltag prüfen.
 
