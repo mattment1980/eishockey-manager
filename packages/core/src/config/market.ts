@@ -26,3 +26,42 @@ export const ROLE_LIMIT: Record<StaffRole, number> = {
 
 /** Rabatt je zusätzlichem Vertragsjahr (Sicherheit ist dem Staff etwas wert) */
 export const STAFF_TERM_DISCOUNT = 0.03;
+
+/**
+ * Gehaltsforderung (Jahresgehalt in €, vor dem Gehaltsfaktor der Liga). Stärke intern 1–200 (Anzeige ÷ 10).
+ * Import = Ausländer: höheres Grundniveau. Prüfen: econ-check (Gehaltsrahmen), seasons.
+ */
+export const SALARY = {
+  /** Import: Gehalt bei Stärke 95 (Anzeige 9,5) und Zuschlag je Stärkepunkt darüber */
+  IMPORT_BASE: 62_000, IMPORT_REF: 95, IMPORT_PER_POINT: 2_700,
+  /** Inländer: Gehalt bei Stärke 75 (Anzeige 7,5) und Zuschlag je Stärkepunkt darüber */
+  LOCAL_BASE: 30_000, LOCAL_REF: 75, LOCAL_PER_POINT: 2_000,
+  /** unter 24 Jahren: Aufschlag je Punkt Potenzial über der aktuellen Stärke */
+  POTENTIAL_PER_POINT: 350,
+  /** Altersfaktoren: unter 21, unter 24, ab 33, ab 35 Jahren (sonst 1) */
+  AGE_U21: 0.75, AGE_U24: 0.9, AGE_33: 0.9, AGE_35: 0.75,
+  /** Mindest- (× Ligafaktor bis 1) und Höchstgehalt vor Ligafaktor, Rundung */
+  MIN: 18_000, MAX: 260_000, ROUND: 500,
+};
+
+/** Erwartete Rolle nach Rang in der Positionsgruppe der Liga (Anteil besserer Spieler) */
+export const ROLE_SHARE = { STAR: 0.12, TOP: 0.38, REGULAR: 0.75, PROSPECT: 0.5, PROSPECT_AGE: 20 };
+
+/** Tatsächliche Rolle im Verein: Anzahl besserer Mitspieler, bis zu der star/top/regular/depth gilt */
+export const ROLE_SLOTS = { F: [2, 6, 9, 12], D: [1, 3, 5, 6], G: [0, 1, 1, 2] };
+
+/** Nutzen eines Angebots aus Sicht des Spielers (market/valuation.ts, offerUtility) */
+export const UTILITY = {
+  /** Gewicht der tatsächlich zu erwartenden Rolle (Konkurrenz im Kader) gegenüber der erwarteten */
+  ROLE_REALITY: 0.6,
+  /** Ein versprochenes Rollen-Plus über der realistischen Rolle zählt nur zu diesem Anteil … */
+  PROMISE_REALISM: 0.4,
+  /** … und kostet je Stufe darüber hinaus Glaubwürdigkeit in der Verhandlung (ab 2 Stufen) */
+  OVERPROMISE_PENALTY: 0.03,
+  /** Glaubwürdigkeit eines Vereins ohne Vorgeschichte (0–1) */
+  CREDIBILITY_START: 0.8,
+  /** Zufällige Sympathie Spieler ↔ Verein (Spanne ±halber Wert) */
+  NOISE: 0.2,
+  /** Ansprüche sinken je Woche nach Ablauf der Entscheidungsfrist */
+  DEADLINE_DROP_PER_WEEK: 0.06,
+};

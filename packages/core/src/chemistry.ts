@@ -1,7 +1,7 @@
 import type { World, Player, Club, TraitId, Fixture } from '@ehm/schema';
 import type { MatchResult } from './engine/types.ts';
 import { toDisplay } from './ratings.ts';
-import { CHEM_START } from './config/chemistry.ts';
+import { CHEM_START, CHEM, MORALE } from './config/chemistry.ts';
 import { CAPTAIN_PICK } from './config/chemistry.ts';
 
 /**
@@ -139,7 +139,7 @@ export function climateIssues(world: World, clubId: string): ClimateIssue[] {
   return out;
 }
 
-const EXPECTED_TOI: Record<string, number> = { star: 17, top: 15, regular: 12, depth: 8, prospect: 6 };
+const { EXPECTED_TOI } = MORALE;
 
 /** Moral und Chemie nach den Spielen eines Spieltags aktualisieren */
 export function updateAfterGames(world: World, games: { fixture: Fixture; result: MatchResult }[]): World {
@@ -156,7 +156,7 @@ export function updateAfterGames(world: World, games: { fixture: Fixture; result
       const plan = club.matchplan;
       const staff = staffOf(world, clubId);
       const head = staff.find((s) => s.role === 'headCoach');
-      const drift = 0.04 + (head ? toDisplay(head.ratings.motivation) / 400 : 0.025);
+      const drift = MORALE.DRIFT + (head ? toDisplay(head.ratings.motivation) / 400 : MORALE.DRIFT_NO_COACH);
       const softener = staff.some((s) => s.traits.some((t) => t.id === 'spielerversteher')) ? 0.7 : 1;
       const fanatic = staff.some((s) => s.traits.some((t) => t.id === 'disziplinfanatiker'));
       const won = result.score[side] > result.score[1 - side];
@@ -194,9 +194,9 @@ export function updateAfterGames(world: World, games: { fixture: Fixture; result
           const k = pairKey(unit[i], unit[j]);
           together.add(k);
           const p1 = world.players.find((x) => x.id === unit[i]), p2 = world.players.find((x) => x.id === unit[j]);
-          const bonus = p1 && p2 ? (hasTrait(p1, 'teamplayer') + hasTrait(p2, 'teamplayer')) * 0.8 : 0;
+          const bonus = p1 && p2 ? (hasTrait(p1, 'teamplayer') + hasTrait(p2, 'teamplayer')) * CHEM.TEAMPLAYER_BONUS : 0;
           const c0 = chem[k] ?? CHEM_START;
-          chem[k] = Math.min(100, c0 + Math.max(0, 92 - c0) * 0.035 + bonus);
+          chem[k] = Math.min(100, c0 + Math.max(0, CHEM.TARGET - c0) * CHEM.GROWTH + bonus);
         }
       }
     }
@@ -209,8 +209,8 @@ export function updateAfterGames(world: World, games: { fixture: Fixture; result
     const ca = clubOf.get(a), cb = clubOf.get(b);
     if (!ca || ca !== cb) { delete chem[k]; continue; }
     if (!playing.has(ca)) continue;
-    chem[k] -= 0.5;
-    if (chem[k] <= CHEM_START - 10) delete chem[k];
+    chem[k] -= CHEM.DECAY;
+    if (chem[k] <= CHEM_START - CHEM.FORGET_BELOW_START) delete chem[k];
   }
   const players = world.players.map((p) => (morale.has(p.id) ? { ...p, condition: { ...p.condition, morale: Math.round(morale.get(p.id)! * 10) / 10 } } : p));
   return { ...world, players, chemistry: chem };

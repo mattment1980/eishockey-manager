@@ -77,3 +77,29 @@ export const ST = {
   /** Tagesschwankung der Zuschauer am Spieltag (±5 %, Wunsch Matthias); vorab gibt es nur Erwartung und Vorverkauf */
   DAY_SWING: 0.05,
 };
+
+/**
+ * Nachfragefaktoren je Heimspiel (stadium/demand.ts): Anteile, die auf die Grundnachfrage aufgeschlagen werden
+ * (0,18 = +18 %). Prüfen: econ-check (Auslastung ≈ 75–80 %).
+ */
+export const DEMAND = {
+  /** Tabellenplatz: Spitze bis +½ dieses Werts, Ende bis −½ */
+  TABLE: 0.2,
+  /** Form der letzten 5 Spiele: alle gewonnen = +½, alle verloren = −½ */
+  FORM: 0.12,
+  /** Gegner: Fanbasis 100 = +OPP_FANS, abzüglich OPP_BASE; dazu Tabellenplatz des Gegners */
+  OPP_FANS: 0.08, OPP_BASE: 0.04, OPP_TABLE: 0.08,
+  DERBY: 0.18,
+  /** Playoffs: Grundzuschlag plus je Runde */
+  PLAYOFFS: 0.15, PLAYOFF_ROUND: 0.06,
+  /** Pre-Playoffs und Playdowns */
+  OTHER_STAGE: 0.1,
+  /** erstes Heimspiel der Saison, Feiertage (26.12.–6.1.), November */
+  OPENER: 0.1, HOLIDAYS: 0.08, NOVEMBER: -0.04,
+  /** Fanstimmung 100 = +FAN_MOOD, 0 = −FAN_MOOD */
+  FAN_MOOD: 0.12,
+  /** Stars: je Punkt Anzeige-Stärke des besten Spielers über STAR_FROM, begrenzt auf STAR_MIN…STAR_MAX */
+  STAR_FROM: 14, STAR_PER_POINT: 0.012, STAR_MIN: -0.03, STAR_MAX: 0.04,
+  /** Eigengewächse im Kader: je Spieler, höchstens */
+  HOMEGROWN_EACH: 0.006, HOMEGROWN_MAX: 0.03,
+};

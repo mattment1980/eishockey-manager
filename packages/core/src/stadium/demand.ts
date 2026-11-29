@@ -11,6 +11,7 @@ import { lastResults, regularTable } from '../standings.ts';
 import { STANDS } from '@ehm/schema';
 import type { Club, Fixture, StandValues, World } from '@ehm/schema';
 import { ST, map, r1, sumOf } from './constants.ts';
+import { DEMAND } from '../config/stadium.ts';
 import { pricesOf, refPrices, seatsOf } from './prices.ts';
 
 export interface Factor { key: string; label: string; pct: number }
@@ -83,34 +84,35 @@ export function homeGameForecast(world: World, fixture: Fixture, opts: { place?:
   const n = world.clubs.filter((c) => c.leagueId === home.leagueId).length || 14;
   const place = opts.place !== undefined ? opts.place : placeOf(world, home.id);
   const oppPlace = placeOf(world, away.id);
+  const D = DEMAND;
   const factors: Factor[] = [];
   const add = (key: string, label: string, pct: number) => { if (Math.abs(pct) >= 0.005) factors.push({ key, label, pct }); };
   const playoffs = fixture.stage === 'playoffs';
   const derby = home.rivals.includes(away.id) || away.rivals.includes(home.id);
   const top = derby || playoffs || (oppPlace !== null && oppPlace <= 4);
   // Sport
-  if (place) add('table', `Tabellenplatz ${place}`, ((n / 2 + 0.5 - place) / n) * 0.2);
+  if (place) add('table', `Tabellenplatz ${place}`, ((n / 2 + 0.5 - place) / n) * D.TABLE);
   const form = lastResults(comp, home.id, 5);
-  if (form.length >= 3) add('form', 'Form (letzte 5)', (form.filter((r) => r.code === 'S' || r.code === 'SnV').length / form.length - 0.5) * 0.12);
-  add('opponent', `Gegner ${away.shortName}`, (away.fanBase / 100) * 0.08 - 0.04 + (oppPlace ? ((n / 2 + 0.5 - oppPlace) / n) * 0.08 : 0));
-  if (derby) add('derby', 'Derby', 0.18);
+  if (form.length >= 3) add('form', 'Form (letzte 5)', (form.filter((r) => r.code === 'S' || r.code === 'SnV').length / form.length - 0.5) * D.FORM);
+  add('opponent', `Gegner ${away.shortName}`, (away.fanBase / 100) * D.OPP_FANS - D.OPP_BASE + (oppPlace ? ((n / 2 + 0.5 - oppPlace) / n) * D.OPP_TABLE : 0));
+  if (derby) add('derby', 'Derby', D.DERBY);
   if (playoffs) {
     const ser = comp.series.find((s) => s.id === fixture.seriesId);
-    add('stage', ser?.roundName ?? 'Playoffs', 0.15 + 0.06 * (ser?.roundNo ?? 1));
-  } else if (fixture.stage !== 'regular') add('stage', fixture.stage === 'playdowns' ? 'Playdowns' : 'Pre-Playoffs', 0.1);
+    add('stage', ser?.roundName ?? 'Playoffs', D.PLAYOFFS + D.PLAYOFF_ROUND * (ser?.roundNo ?? 1));
+  } else if (fixture.stage !== 'regular') add('stage', fixture.stage === 'playdowns' ? 'Playdowns' : 'Pre-Playoffs', D.OTHER_STAGE);
   // Termin
   const wd = new Date(`${fixture.date}T12:00:00Z`).getUTCDay();
   add('weekday', ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'][wd], ST.WEEKDAY[wd]);
   const md = fixture.date.slice(5);
-  if (isFirstHome(world, home, fixture)) add('season', 'Saisonauftakt', 0.1);
-  else if (md >= '12-26' || md <= '01-06') add('season', 'Feiertage', 0.08);
-  else if (md.startsWith('11')) add('season', 'November', -0.04);
+  if (isFirstHome(world, home, fixture)) add('season', 'Saisonauftakt', D.OPENER);
+  else if (md >= '12-26' || md <= '01-06') add('season', 'Feiertage', D.HOLIDAYS);
+  else if (md.startsWith('11')) add('season', 'November', D.NOVEMBER);
   // Umfeld
-  add('mood', 'Fanstimmung', ((home.mood.fans - 50) / 50) * 0.12);
+  add('mood', 'Fanstimmung', ((home.mood.fans - 50) / 50) * D.FAN_MOOD);
   const roster = world.players.filter((p) => p.contract?.clubId === home.id);
   const star = roster.length ? Math.max(...roster.map((p) => toDisplay(overall(p)))) : 12;
   const homegrown = roster.filter((p) => p.youthClub === home.id).length;
-  add('idols', 'Stars und Eigengewächse', clamp((star - 14) * 0.012, -0.03, 0.04) + Math.min(0.03, homegrown * 0.006));
+  add('idols', 'Stars und Eigengewächse', clamp((star - D.STAR_FROM) * D.STAR_PER_POINT, D.STAR_MIN, D.STAR_MAX) + Math.min(D.HOMEGROWN_MAX, homegrown * D.HOMEGROWN_EACH));
   if (home.events.attendance) add('event', 'Vereinsleben (Events)', home.events.attendance.pct / 0.75);
   // Aktion
   const action = opts.action !== undefined ? (opts.action ? actionDef(opts.action) ?? null : null) : actionFor(world, home, fixture);

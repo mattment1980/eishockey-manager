@@ -5,7 +5,7 @@ import { teamStrength } from './lineup.ts';
 import { perkCost } from './market/index.ts';
 import { sponsorAnnual, sponsorMonth, sponsorSeasonEnd } from './sponsors/index.ts';
 import { beginSeasonStadium, expectedHomeGame, expectedShopSeason, settleHomeGame, shopMonth, stadiumMonth, type GameForecast } from './stadium/index.ts';
-import { E } from './config/economy.ts';
+import { E, PLAN } from './config/economy.ts';
 
 /**
  * Wirtschaft (Basis): Ticketing, Catering, Fanshop, Sponsoren, Medien, Gehälter, Halle, Reisen, Verwaltung.
@@ -31,7 +31,7 @@ export const GOAL_LABEL = {
   title: 'Finale erreichen', semifinal: 'Halbfinale erreichen', quarterfinal: 'Direkt ins Viertelfinale',
   prePlayoffs: 'Pre-Playoffs erreichen', survival: 'Klassenerhalt',
 } as const;
-const GOAL_PLACE = { title: 2, semifinal: 3, quarterfinal: 6, prePlayoffs: 10, survival: 12 } as const;
+const { GOAL_PLACE } = PLAN;
 
 export function payrollOf(world: World, clubId: string): { players: number; perks: number; staff: number } {
   let players = 0, staff = 0, perks = 0;
@@ -71,9 +71,9 @@ export function beginSeasonFinances(world: World): World {
     const exp = expectedHomeGame(world, c);
     const expMatchday = games * (exp.tickets + exp.catering) + expectedShopSeason(c);
     const fixedCosts = pay.players + pay.perks + pay.staff + games * c.arena.capacity * E.ARENA_PER_SEAT + games * E.TRAVEL_PER_GAME;
-    const admin = Math.max(c.finances.budget * 0.08, c.finances.budget - fixedCosts);
+    const admin = Math.max(c.finances.budget * PLAN.ADMIN_MIN, c.finances.budget - fixedCosts);
     const media = Math.round(E.MEDIA_PER_CLUB * lf);
-    const sponsors = Math.max(c.finances.budget * 0.15, fixedCosts + admin - expMatchday - media - E.EXPECTED_PLAYOFF_SHARE * lf);
+    const sponsors = Math.max(c.finances.budget * PLAN.SPONSORS_MIN, fixedCosts + admin - expMatchday - media - E.EXPECTED_PLAYOFF_SHARE * lf);
     return {
       ...c,
       seasonGoal: goal as Club['seasonGoal'],
@@ -81,7 +81,7 @@ export function beginSeasonFinances(world: World): World {
         ...c.finances,
         sponsorIncome: Math.round(sponsors / 1000) * 1000,
         mediaIncome: media,
-        salaryBudget: Math.round(Math.max(c.finances.budget * 0.6, pay.players + pay.perks + pay.staff) / 10_000) * 10_000,
+        salaryBudget: Math.round(Math.max(c.finances.budget * PLAN.SALARY_BUDGET_MIN, pay.players + pay.perks + pay.staff) / 10_000) * 10_000,
         ledger: [],
         attendance: [],
       },
@@ -95,7 +95,7 @@ function adminPerMonth(world: World, club: Club): number {
   const pay = payrollOf(world, club.id);
   const games = homeGames(world, club.id);
   const fixed = pay.players + pay.perks + pay.staff + games * club.arena.capacity * E.ARENA_PER_SEAT + games * E.TRAVEL_PER_GAME;
-  return Math.max(club.finances.budget * 0.08, club.finances.budget - fixed) / 12;
+  return Math.max(club.finances.budget * PLAN.ADMIN_MIN, club.finances.budget - fixed) / 12;
 }
 
 /** Ausgabe im laufenden Monat buchen (z. B. Abfindung) */
@@ -152,9 +152,9 @@ export function closeMonth(world: World, month: string, place: (clubId: string) 
     // Vorstand
     let conf = x.boardConfidence;
     const p = place(c.id);
-    if (p && c.seasonGoal) conf += Math.max(-3, Math.min(3, (GOAL_PLACE[c.seasonGoal] - p) * 0.5));
+    if (p && c.seasonGoal) conf += Math.max(-PLAN.TRUST_PLACE_MAX, Math.min(PLAN.TRUST_PLACE_MAX, (GOAL_PLACE[c.seasonGoal] - p) * PLAN.TRUST_PER_PLACE));
     const ratio = (pay.players + pay.perks + pay.staff) / Math.max(1, c.finances.salaryBudget);
-    if (ratio > 1.0) conf -= Math.min(4, (ratio - 1) * 40);
+    if (ratio > 1.0) conf -= Math.min(PLAN.TRUST_OVERSPEND_MAX, (ratio - 1) * PLAN.TRUST_OVERSPEND);
     if (x.finances.balance < 0) conf -= 2;
     return { ...x, boardConfidence: Math.round(Math.max(0, Math.min(100, conf))) };
   });

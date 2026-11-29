@@ -3,6 +3,7 @@ import { SKATER_ATTRIBUTES, GOALIE_ATTRIBUTES } from '@ehm/schema';
 import { daysBetween, hash01 } from './calendar.ts';
 import { overall, toDisplay, talentStars } from './ratings.ts';
 import type { MatchResult } from './engine/types.ts';
+import { S } from './config/scouting.ts';
 
 /**
  * Scouting: Kenntnis je Spieler aus Sicht eines Vereins (0–400 Punkte → Stufe 1–4).
@@ -23,19 +24,7 @@ export function regionOf(p: Player): Region {
   return 'Osteuropa';
 }
 
-export const S = {
-  OWN: 400,
-  LEAGUE_START: 150,
-  DOMESTIC_FREE: 120,
-  FOREIGN_FREE: 40,
-  PER_GAME_FACED: 20,
-  PER_VISIT: 60,
-  /** Anteil der Punkte bei Reisen außerhalb der Einsatzregion (nur beobachtete Spieler) */
-  AWAY_FACTOR: 0.5,
-  /** Punkte pro Woche und Scout bei Scouting-Wert 0; + Faktor × Wert */
-  WEEKLY_BASE: 110,
-  WEEKLY_PER_RATING: 0.6,
-};
+export { S };
 
 export const levelOf = (points: number) => Math.max(1, Math.min(4, 1 + Math.floor(points / 100)));
 

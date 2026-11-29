@@ -6,7 +6,7 @@ import { ageOn, overall, toDisplay } from '../ratings.ts';
 import { aboveLeagueCap } from '../development.ts';
 import type { Club, Contract, Perks, Player, Terms, World } from '@ehm/schema';
 import { PERK_COST, group, isImportDE, roleIdx } from './labels.ts';
-import { CAP_WISH } from '../config/market.ts';
+import { CAP_WISH, SALARY, ROLE_SHARE, ROLE_SLOTS, UTILITY } from '../config/market.ts';
 
 /** Gehaltsvorstellung (Jahresgehalt) */
 /**
@@ -42,10 +42,11 @@ export function marketSalary(world: World, p: Player): number {
 function salaryAt(world: World, p: Player, f: number): number {
   const q = overall(p);
   const age = ageOn(p.birthDate, world.date);
-  let s = isImportDE(p) ? 62_000 + (q - 95) * 2_700 : 30_000 + (q - 75) * 2_000;
-  if (age < 24) s += Math.max(0, p.hidden.potential - q) * 350;
-  s *= age < 21 ? 0.75 : age < 24 ? 0.9 : age >= 35 ? 0.75 : age >= 33 ? 0.9 : 1;
-  return Math.round(Math.max(18_000 * Math.min(1, f), Math.min(260_000, s) * f) / 500) * 500;
+  const S = SALARY;
+  let s = isImportDE(p) ? S.IMPORT_BASE + (q - S.IMPORT_REF) * S.IMPORT_PER_POINT : S.LOCAL_BASE + (q - S.LOCAL_REF) * S.LOCAL_PER_POINT;
+  if (age < 24) s += Math.max(0, p.hidden.potential - q) * S.POTENTIAL_PER_POINT;
+  s *= age < 21 ? S.AGE_U21 : age < 24 ? S.AGE_U24 : age >= 35 ? S.AGE_35 : age >= 33 ? S.AGE_33 : 1;
+  return Math.round(Math.max(S.MIN * Math.min(1, f), Math.min(S.MAX, s) * f) / S.ROUND) * S.ROUND;
 }
 
 /** Rolle, die der Spieler aufgrund seiner Stärke erwartet (Vergleich mit der Liga) */
@@ -67,8 +68,8 @@ export function expectedRole(world: World, p: Player): Contract['role'] {
   const q = overall(p);
   const pct = peers.filter((v) => v > q).length / Math.max(1, peers.length);
   const age = ageOn(p.birthDate, world.date);
-  if (age <= 20 && pct > 0.5) return 'prospect';
-  return pct < 0.12 ? 'star' : pct < 0.38 ? 'top' : pct < 0.75 ? 'regular' : 'depth';
+  if (age <= ROLE_SHARE.PROSPECT_AGE && pct > ROLE_SHARE.PROSPECT) return 'prospect';
+  return pct < ROLE_SHARE.STAR ? 'star' : pct < ROLE_SHARE.TOP ? 'top' : pct < ROLE_SHARE.REGULAR ? 'regular' : 'depth';
 }
 
 export interface Preferences { money: number; role: number; sport: number; security: number; family: boolean }
@@ -104,12 +105,7 @@ export function perceivedPerks(world: World, p: Player, perks: Perks): number {
   return v;
 }
 
-/** Gewicht der tatsächlich zu erwartenden Rolle (Konkurrenz im Kader) gegenüber der erwarteten */
-const ROLE_REALITY = 0.6;
-/** Ein versprochenes Rollen-Plus über der realistischen Rolle zählt nur zu diesem Anteil … */
-const PROMISE_REALISM = 0.4;
-/** … und kostet je Stufe darüber hinaus Glaubwürdigkeit in der Verhandlung (ab 2 Stufen) */
-const OVERPROMISE_PENALTY = 0.03;
+const { ROLE_REALITY, PROMISE_REALISM, OVERPROMISE_PENALTY } = UTILITY;
 
 const rankCache = new WeakMap<Club[], string[]>();
 export function strengthRanking(world: World): string[] {
@@ -149,7 +145,7 @@ function actualRoleIn(world: World, p: Player, clubId: string, forSeason: number
   const g = group(p.position);
   const ov = overall(p);
   const better = rosterOverall(world, clubId, forSeason, g).filter((x) => x.id !== p.id && x.ov > ov).length;
-  const slots = g === 'F' ? [2, 6, 9, 12] : g === 'D' ? [1, 3, 5, 6] : [0, 1, 1, 2];
+  const slots = ROLE_SLOTS[g as keyof typeof ROLE_SLOTS];
   return better < slots[0] ? 'star' : better < slots[1] ? 'top' : better < slots[2] ? 'regular' : 'depth';
 }
 
@@ -194,7 +190,7 @@ export function clauseValue(world: World, p: Player, clubId: string, terms: Term
 }
 
 export function credibilityOf(world: World, clubId: string): number {
-  return world.market.credibility[clubId] ?? 0.8;
+  return world.market.credibility[clubId] ?? UTILITY.CREDIBILITY_START;
 }
 
 export { CAP_WISH };
@@ -242,7 +238,7 @@ export function offerUtility(world: World, p: Player, clubId: string, terms: Ter
   const loyalty = stuck ? 0 : p.contract?.clubId === clubId
     ? 0.12 + (p.condition.morale - 55) / 250 - p.contract.promises.filter((x) => x.status === 'broken').length * 0.1
     : 0;
-  const noise = (hash01(`passt:${p.id}:${clubId}`) - 0.5) * 0.2;
+  const noise = (hash01(`passt:${p.id}:${clubId}`) - 0.5) * UTILITY.NOISE;
   return pr.money * money + pr.role * role + pr.sport * sport * 0.5 + pr.security * security + clauses + promises + attract + prestige + capWish + loyalty + noise;
 }
 
@@ -251,5 +247,5 @@ export function reservation(world: World, p: Player): number {
   const by = world.market.decideBy[p.id];
   if (!by) return 0;
   const overdue = Math.max(0, daysBetween(by, world.date));
-  return -0.06 * (overdue / 7);
+  return -UTILITY.DEADLINE_DROP_PER_WEEK * (overdue / 7);
 }

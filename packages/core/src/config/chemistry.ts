@@ -12,3 +12,23 @@ export const CHEM_START = 30;
  * Ein neuer Kapitän freut sich (+6 Moral), ein abgesetzter Kapitän ist enttäuscht (−5, Teamplayer nur −2).
  */
 export const CAPTAIN_PICK = { NEW: 6, DEPOSED: -5, DEPOSED_TEAMPLAYER: -2 };
+
+/** Moral nach jedem Spiel (chemistry.ts, updateAfterGames) */
+export const MORALE = {
+  /** Erwartete Eiszeit in Minuten je Vertragsrolle; deutlich weniger (−4) drückt die Moral */
+  EXPECTED_TOI: { star: 17, top: 15, regular: 12, depth: 8, prospect: 6 } as Record<string, number>,
+  /** Moral pendelt je Spiel um diesen Anteil Richtung 60 zurück (+ Motivation Cheftrainer ÷ 400) */
+  DRIFT: 0.04,
+  /** Ersatzwert für die Trainer-Motivation, wenn kein Cheftrainer da ist */
+  DRIFT_NO_COACH: 0.025,
+};
+
+/** Reihenchemie (0–100) */
+export const CHEM = {
+  /** Wachstum je gemeinsamem Spiel: Anteil der Lücke bis TARGET */
+  GROWTH: 0.035, TARGET: 92,
+  /** Zusatz je Teamplayer im Paar und Spiel */
+  TEAMPLAYER_BONUS: 0.8,
+  /** Verblassen je Spieltag ohne gemeinsamen Einsatz; gelöscht, wenn so weit unter dem Startwert */
+  DECAY: 0.5, FORGET_BELOW_START: 10,
+};
