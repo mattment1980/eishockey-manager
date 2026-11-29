@@ -191,6 +191,14 @@ Monate abschließen → Entwicklung → **Training der Woche** (inkl. Überlastu
 - Grundstil in `base.css`/`views.css`: Akzent `--ice` = Logo-Türkis #3ee6f2, Schrift „Barlow Condensed“ (`--cond`) und Inter, beide im Paket über `@fontsource` (offline verfügbar, keine Google-Fonts-Verbindung) für Überschriften, Zahlen, Knöpfe, Reiter, Tabellenköpfe; Kartenüberschriften mit schrägem Balken; Kennzahlen mit Kante in Vereinsfarbe; Hauptknöpfe schräg.
 - Nächste Grafik-Schritte: wichtigste Seiten einzeln (Vereinsübersicht, Spieltag-Cockpit, Live-Spiel, Tabelle, Spielerprofil), danach Bilder (Texturen, Stadionbild, Wappen-Upload).
 
+**Grafik Schritt 2 – Seiten mit Porträts (29.11.2026, Entwürfe im Design-Canvas, Seite „Paket 2“):**
+- **Porträts** (Datenbank von Matthias): 100 Gesichter × 5 Altersstufen (16–20, 21–25, 26–30, 31–35, 36+), 256 × 320 WebP in `apps/web/public/portraits/` (Produktionsübersicht dort als README). Zuordnung in `apps/web/src/portraits.ts`: Gesichter einmal von Hand in Herkunftsgruppen sortiert (`FACES`: nord, eur, asia, black, mixed), Nationalität → gewichtete Gruppe (`BY_NATION`), Gesicht fest über `hash01(Spieler-ID)`; Altersstufe aus dem Alter am Spieldatum. Neue Gesichter (ab face_101) in `FACES` eintragen – mischt die Zuordnung der Gruppe neu.
+- **Kurvenbild** `assets/arena.webp` (Fankurve von Matthias, Graustufen), Klasse `.arena` multipliziert es mit der Vereinsfarbe (`background-color`, nie `background:` setzen – das löscht das Bild). Genutzt in Kopfzeile, Vereinsblock, Paarung, Spielerprofil, Spielerkarten.
+- **Spielerprofil** (`PlayerSheet`, Fenster jetzt breit): Kopf als Spielervorstellung (Porträt auf Kurve in Vereinsfarbe, Positionsschild, Nachname groß, Gesamt im schrägen Kasten), Zustand als Kacheln mit Balken, Attribute zweispaltig mit schrägen Balken.
+- **Vereinsübersicht**: Vereinsblock mit Stimmungsbarometer (Vorstand, Fans, Sponsoren), drei Themenblöcke (Sportlich mit Form, Wirtschaft mit Gehaltsanteil, Kader mit Ausländerplätzen), Schlüsselspieler als Karten mit Porträt, nächstes Spiel, letzte Spiele, Vereinsleben.
+- **Spieltag-Cockpit**: Wochenleiste dunkel mit Pfeil-Schritten, Spieltage im Wochenstreifen in Vereinsfarbe, Paarung im TV-Stil (beide Vereine als Farbblöcke, Stärkebalken in Vereinsfarben, Form beider Teams), Kabine mit Balken, Tabelle mit Hervorhebung in Vereinsfarbe. Wochenleiste klebt unter der Kopfzeile (`top: 132px`), am Handy nicht.
+- Nächste Grafik-Schritte: übrige Menüs (Kader, Reihen, Taktik, Training, Staff, Liga, Live-Spiel) mit Porträts in Listen.
+
 ### Sommerpause – Ausbaustand der Phasen
 
 Festgehalten am 27.11.2026 (Matthias): Die Phasen, die bisher nur Platzhalter sind, werden in der Planung als eigene Aufgabe sauber ausprogrammiert.

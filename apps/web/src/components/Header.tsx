@@ -61,7 +61,7 @@ export function Header({ tab, go }: { tab: Tab; go: (t: Tab) => void }) {
       </div>
 
       <div className="bc-bar">
-        <div className="bc-club">
+        <div className="bc-club arena">
           <span className="bc-crest"><Crest club={club} size={42} /></span>
           <div className="bc-club-text">
             <strong>{club.name}</strong>

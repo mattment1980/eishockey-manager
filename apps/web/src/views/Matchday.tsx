@@ -102,8 +102,8 @@ export function Matchday({ onTraining, onLeague }: { onTraining: () => void; onL
         </div>
         {week && (
           <div className="cockpit-steps small" aria-label="Ablauf der Woche">
-            <span className={step === 0 ? 'on' : 'done'}>1 Woche planen</span>
-            <span className={step === 1 ? 'on' : ''}>2 Spiele</span>
+            <span className={step === 0 ? 'on' : 'done'}>1 · Woche planen</span>
+            <span className={step === 1 ? 'on' : ''}>2 · Spiele</span>
           </div>
         )}
         <div className="cockpit-actions">

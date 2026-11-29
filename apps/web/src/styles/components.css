@@ -8,6 +8,8 @@
   color: var(--text); font-size: 1rem; line-height: 1; display: grid; place-items: center;
 }
 .sheet-x:hover { border-color: var(--ice); color: var(--ice); }
+/* Fenster mit Bildkopf (Spielerprofil): X bleibt oben rechts über dem Kopf, ohne ihn zu verschieben */
+.sheet:has(> .ph-head) > .sheet-x { float: none; margin: 0 0 -34px auto; }
 .sheet-actions { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 4px; }
 .sheet-actions .btn.block { margin-top: 6px; }
 .sheet-actions p { margin: 2px 0; }
@@ -61,14 +63,23 @@ tr.clickable:hover td { background: color-mix(in srgb, var(--ice) 6%, transparen
 .fitbar.warn i { background: var(--warn); }
 .fitbar.bad i { background: var(--goal); }
 .cond-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 4px; }
-.cond-grid > div { background: var(--panel-2); border-radius: 10px; padding: 8px; display: flex; flex-direction: column; }
-.cond-grid span { font-size: 0.72rem; color: var(--muted); }
-.cond-grid b { font-size: 1.05rem; }
-.cond-grid small { font-size: 0.72rem; color: var(--muted); }
+.cond-grid > div {
+  --tone: var(--ice); background: #0b1324; border-left: 3px solid var(--tone); border-radius: 4px 10px 10px 4px;
+  padding: 8px 10px; display: flex; flex-direction: column; gap: 4px;
+}
+.cond-grid > div.good { --tone: var(--good); } .cond-grid > div.warn { --tone: var(--warn); }
+.cond-grid span { display: flex; justify-content: space-between; gap: 4px; font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.cond-grid span small { letter-spacing: 0; text-transform: none; }
+.cond-grid b { font-family: var(--cond); font-size: 1.7rem; font-weight: 800; line-height: 1; }
+.cond-grid i { display: block; height: 5px; background: #1b2740; }
+.cond-grid em { display: block; height: 100%; max-width: 100%; background: var(--tone); }
 
 /* Form */
 .formpills { display: inline-flex; gap: 3px; vertical-align: middle; }
-.fp { width: 18px; height: 18px; border-radius: 4px; display: inline-grid; place-items: center; font-size: 0.62rem; font-weight: 800; font-style: normal; position: relative; }
+.fp {
+  width: 20px; height: 19px; display: inline-grid; place-items: center; font-family: var(--cond); font-size: 0.85rem; font-weight: 800; font-style: normal; position: relative;
+  clip-path: polygon(3px 0, 100% 0, calc(100% - 3px) 100%, 0 100%);
+}
 .fp sup { position: absolute; right: 1px; top: -1px; font-size: 0.5rem; }
 .fp-S { background: color-mix(in srgb, var(--good) 55%, transparent); }
 .fp-SnV { background: color-mix(in srgb, var(--good) 28%, transparent); border: 1px solid color-mix(in srgb, var(--good) 60%, transparent); }

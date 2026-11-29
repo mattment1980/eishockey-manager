@@ -8,7 +8,9 @@ import type { World } from '@ehm/schema';
 import { DevArrow, DevSparkline } from './DevArrow.tsx';
 import { DevTempo } from './DevTempo.tsx';
 import type { Perks } from '@ehm/schema';
-import type { ReactNode } from 'react';
+import type { ReactNode, CSSProperties } from 'react';
+import { useStore } from '../store.tsx';
+import { portraitUrl } from '../portraits.ts';
 import { SKATER_GROUPS, SKATER_LABEL, GOALIE_LABEL, TRAIT_LABEL, POSITION_LABEL, NATION_LABEL, euro } from '../labels.ts';
 import { KnowledgeDots } from './KnowledgeDots.tsx';
 import { Talent } from './Talent.tsx';
@@ -82,27 +84,37 @@ export function PlayerSheet({ player, date, onClose, view, clubName, children, w
   const ov = view?.overall;
   const base = overall(p);
   const talent = view ? view.talent : { stars: talentStars(p.hidden.potential) };
+  const { clubById } = useStore();
+  const team = p.contract ? clubById.get(p.contract.clubId) : undefined;
+  const cond = p.condition;
 
   return (
-    <Sheet onClose={onClose} label={`${p.firstName} ${p.lastName}`}>
-      <div className="sheet-head">
-        <div>
-          <div className="muted small">{POSITION_LABEL[p.position]} · {p.shoots === 'L' ? 'schießt links' : 'schießt rechts'}</div>
-          <h2>{p.firstName} {p.lastName}</h2>
-          <div className="muted small">
+    <Sheet onClose={onClose} label={`${p.firstName} ${p.lastName}`} wide>
+      <div className="ph-head" style={{ '--club': team?.colors.primary ?? '#4b5563' } as CSSProperties}>
+        <div className="ph-photo arena"><img src={portraitUrl(p, date)} alt="" loading="lazy" /></div>
+        <div className="ph-id">
+          <div className="ph-pos">
+            <span className="ph-chip">{p.position} · {POSITION_LABEL[p.position]}</span>
+            <span className="muted small">{p.shoots === 'L' ? 'schießt links' : 'schießt rechts'}</span>
+          </div>
+          <span className="ph-first">{p.firstName}</span>
+          <h2 className="ph-last">{p.lastName}</h2>
+          <div className="ph-meta">
             {age} Jahre · {p.nationalities.map((n) => NATION_LABEL[n] ?? n).join(' / ')}{clubName ? <> · {clubName}</> : ''}
           </div>
           <div className="sheet-talent"><span className="muted small">Talent</span> <Talent view={talent} /></div>
         </div>
         {ov ? (
-          <div className="big-rating" data-tip="Gesamtstärke laut Scouting">
-            {'exact' in ov ? ov.exact : 'range' in ov ? `${ov.range[0]}–${ov.range[1]}` : '~'}
-            <small>{'category' in ov ? ov.category : 'Gesamt'}</small>
+          <div className="ph-rating" data-tip="Gesamtstärke laut Scouting">
+            <span>{'category' in ov ? 'Einschätzung' : 'Gesamt'}</span>
+            <b>{'exact' in ov ? ov.exact : 'range' in ov ? `${ov.range[0]}–${ov.range[1]}` : '~'}</b>
+            {'category' in ov && <small>{ov.category}</small>}
           </div>
         ) : (
-          <div className="big-rating" data-tip="Grundstärke auf der Position; darunter die aktuelle Stärke mit Fitness, Form und Moral">
-            {fmt1(toDisplay1(base))}
-            <small>aktuell {fmt1(toDisplay1(effectiveRating(p, base)))}</small>
+          <div className="ph-rating" data-tip="Grundstärke auf der Position; darunter die aktuelle Stärke mit Fitness, Form und Moral">
+            <span>Gesamt</span>
+            <b>{fmt1(toDisplay1(base))}</b>
+            <small>aktuell <strong>{fmt1(toDisplay1(effectiveRating(p, base)))}</strong> <DevArrow delta={ovrChange(p)} /></small>
           </div>
         )}
       </div>
@@ -125,9 +137,9 @@ export function PlayerSheet({ player, date, onClose, view, clubName, children, w
 
       {!view && (
         <div className="cond-grid">
-          <div data-tip="Fitness zum nächsten Spiel (Erholung bis dahin ist eingerechnet). Sinkt mit der Eiszeit, erholt sich an spielfreien Tagen. Jeder Prozentpunkt unter 100 kostet 0,3 % Leistung."><span>Fitness</span><b>{Math.round(p.condition.fitness)} %</b><small>{fitnessLabel(p.condition.fitness)}</small></div>
-          <div data-tip="Form folgt den Leistungen der letzten Spiele (50 = normal)"><span>Form</span><b>{Math.round(p.condition.form)}</b><small>{formLabel(p.condition.form)}</small></div>
-          <div data-tip="Moral hängt von Ergebnissen, Eiszeit, Rolle und Versprechen ab"><span>Moral</span><b>{Math.round(p.condition.morale)}</b><small>{moodLabel(p.condition.morale)}</small></div>
+          <div className="good" data-tip="Fitness zum nächsten Spiel (Erholung bis dahin ist eingerechnet). Sinkt mit der Eiszeit, erholt sich an spielfreien Tagen. Jeder Prozentpunkt unter 100 kostet 0,3 % Leistung."><span>Fitness <small>{fitnessLabel(cond.fitness)}</small></span><b>{Math.round(cond.fitness)} %</b><i><em style={{ width: `${cond.fitness}%` }} /></i></div>
+          <div className="ice" data-tip="Form folgt den Leistungen der letzten Spiele (50 = normal)"><span>Form <small>{formLabel(cond.form)}</small></span><b>{Math.round(cond.form)}</b><i><em style={{ width: `${cond.form}%` }} /></i></div>
+          <div className="warn" data-tip="Moral hängt von Ergebnissen, Eiszeit, Rolle und Versprechen ab"><span>Moral <small>{moodLabel(cond.morale)}</small></span><b>{Math.round(cond.morale)}</b><i><em style={{ width: `${cond.morale}%` }} /></i></div>
         </div>
       )}
 
@@ -156,7 +168,7 @@ export function PlayerSheet({ player, date, onClose, view, clubName, children, w
         </ul>
       )}
 
-      {(!view || view.level >= 2) && (p.position === 'G' && p.goalie ? (
+      {(!view || view.level >= 2) && <div className="attr-cols">{p.position === 'G' && p.goalie ? (
         <div className="attr-group">
           <h4>Torhüter</h4>
           {GOALIE_ATTRIBUTES.map((k) => <Bar key={k} label={GOALIE_LABEL[k]} view={attrView(k, p.goalie![k])} change={view ? undefined : attrChange(p, k, true)} />)}
@@ -168,7 +180,7 @@ export function PlayerSheet({ player, date, onClose, view, clubName, children, w
             {g.keys.map((k) => <Bar key={k} label={SKATER_LABEL[k]} view={attrView(k, p.skater[k])} change={view ? undefined : attrChange(p, k)} />)}
           </div>
         ))
-      ))}
+      )}</div>}
 
       <InjuryBox player={p} date={date} />
       <CareerStats player={p} />

@@ -1,4 +1,5 @@
 import type { Fixture, Club, TrainingUnit } from '@ehm/schema';
+import type { CSSProperties } from 'react';
 import {
   injuryStatus, injuryLabel, prognosisText, daysBetween, weekStatus, weekEffect, rosterAverages, teamStrength, regularTable,
   INTENSITY, FOCUS, loadLabel, coachPlan, individualFor, formatDate, addDays, terminDef, ACTIONS, actionBlocked, actionDef, homeGameForecast,
@@ -62,8 +63,8 @@ export function WeekStrip({ st, next }: { st: WeekStatus; next: Fixture | null }
           const isNext = next?.id === f.id;
           const chosen = club.stadium.actions[f.id] ?? '';
           return (
-            <div key={d} className={`wday game${isNext ? ' next' : ''}${f.result ? (won(f, club.id) ? ' w' : ' l') : ''}`}>
-              <div className="wday-head"><b>{DAY[i]}</b><span className="muted">{dm(d)}</span></div>
+            <div key={d} className={`wday game${isNext ? ' next' : ''}${f.result ? (won(f, club.id) ? ' w' : ' l') : ''}`} style={{ '--club': club.colors.primary } as CSSProperties}>
+              <div className="wday-head"><b>{DAY[i]}</b><span>{dm(d)}</span></div>
               <div className="wday-opp">{home ? 'gegen' : 'bei'} <ClubName c={opp} crest={16} /></div>
               {f.result ? <div className="wday-res">{score(f, club.id)}</div> : isNext ? <div className="small accent">als Nächstes</div> : <div className="small muted">offen</div>}
               {home && !f.result && (
@@ -80,7 +81,7 @@ export function WeekStrip({ st, next }: { st: WeekStatus; next: Fixture | null }
         const its = onDay.get(d) ?? [];
         return (
           <div key={d} className={`wday${past ? ' past' : ''}`}>
-            <div className="wday-head"><b>{DAY[i]}</b><span className="muted">{dm(d)}</span></div>
+            <div className="wday-head"><b>{DAY[i]}</b><span>{dm(d)}</span></div>
             {its.length ? its.map((it, k) => <span key={k} className={`tag ${it.cls}`} data-tip={it.tip}>{it.label}</span>) : <span className="small muted">frei</span>}
           </div>
         );
@@ -168,21 +169,29 @@ export function NextGameTile({ fixture }: { fixture: Fixture | null }) {
     head = `${ser.roundName} · Spiel ${fixture.gameNo} · Serie ${me}:${them}`;
   }
   const fc = home.id === club.id ? homeGameForecast(world, fixture) : null;
+  const total = sHome + sAway || 1;
   return (
-    <section className="card tile">
-      <h3>Nächstes Spiel</h3>
-      <div className="muted small">{head} · {formatDate(fixture.date, true)}</div>
-      <div className="tile-versus">
-        <span className="vs-side"><Crest club={home} size={34} /><b>{home.shortName}</b><small className="muted">{rank(home.id)}.</small></span>
-        <span className="vs-bars">
-          <span data-tip="Kaderstärke der Aufstellung (1–20)">{d1(sHome / 10)}</span>
-          <div className="duo"><div style={{ width: `${50 + (sHome - sAway) / 2}%` }} /></div>
-          <span>{d1(sAway / 10)}</span>
-        </span>
-        <span className="vs-side"><Crest club={away} size={34} /><b>{away.shortName}</b><small className="muted">{rank(away.id)}.</small></span>
+    <section className="card tile matchup">
+      <div className="mu-head"><span>Nächstes Spiel</span><span>{head} · {formatDate(fixture.date, true)}</span></div>
+      <div className="mu-teams">
+        {[home, away].map((c, i) => (
+          <div key={c.id} className={`mu-team arena${i ? ' away' : ''}`} style={{ '--club': c.colors.primary } as CSSProperties}>
+            <span className="mu-crest"><Crest club={c} size={52} /></span>
+            <span className="mu-name"><ClubName c={c} /><small>Platz {rank(c.id)} · Stärke {d1((i ? sAway : sHome) / 10)}</small></span>
+          </div>
+        ))}
+        <b className="mu-vs">VS</b>
       </div>
-      <div className="small row-between"><span className="muted">Form <ClubName c={opp} /></span><FormStrip comp={comp} clubId={opp.id} /></div>
-      {fc && <div className="small muted">Prognose {fc.total.toLocaleString('de-DE')} Zuschauer ({Math.round(fc.fill * 100)} %){fc.derby ? ' · Derby' : ''}</div>}
+      <div className="mu-compare">
+        <span>{d1(sHome / 10)}</span>
+        <i style={{ '--a': home.colors.primary, '--b': away.colors.primary, '--p': `${(sHome / total) * 100}%` } as CSSProperties} data-tip="Kaderstärke der Aufstellung (1–20)" />
+        <span>{d1(sAway / 10)}</span>
+        <FormStrip comp={comp} clubId={home.id} />
+        <small>Form</small>
+        <FormStrip comp={comp} clubId={away.id} />
+      </div>
+      {fc && <div className="mu-foot">Prognose <b>{fc.total.toLocaleString('de-DE')}</b> Zuschauer ({Math.round(fc.fill * 100)} %){fc.derby ? ' · Derby' : ''}</div>}
+      {!fc && opp && <div className="mu-foot">Auswärts bei <ClubName c={opp} full /></div>}
     </section>
   );
 }
@@ -245,10 +254,13 @@ export function SquadTile() {
   return (
     <section className={`card tile${hurt.length ? ' hurt' : ''}`}>
       <h3>Kabine</h3>
-      <div className="tile-kpis small">
-        <span><span className="muted">Fitness Ø</span> <b>{d1(now.fitness)}</b></span>
-        <span><span className="muted">Moral Ø</span> <b>{d1(now.morale)}</b></span>
-        <span><span className="muted">Form Ø</span> <b>{d1(now.form)}</b></span>
+      <div className="room-meters">
+        {([['Fitness Ø', now.fitness, 'good'], ['Moral Ø', now.morale, 'ice'], ['Form Ø', now.form, 'warn']] as const).map(([label, v, tone]) => (
+          <div key={label} className={`room-meter ${tone}`}>
+            <span>{label}</span><b>{d1(v)}</b>
+            <i><em style={{ width: `${Math.max(0, Math.min(100, v))}%` }} /></i>
+          </div>
+        ))}
       </div>
       {hurt.length === 0 ? <p className="small muted">Lazarett leer – alle fit.</p> : (
         <ul className="mini-injuries">

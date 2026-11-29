@@ -48,6 +48,8 @@ ul.plain li:last-child { border-bottom: 0; }
 
 /* Layout */
 .app { min-height: 100vh; display: flex; flex-direction: column; }
+/* Kurvenbild, mit der Vereinsfarbe multipliziert (background-color setzt das Element) */
+.arena { background-image: url('../assets/arena.webp'); background-size: cover; background-position: center 35%; background-blend-mode: multiply; }
 /* Kopfzeile im TV-Look (components/Header.tsx) */
 .bc-head { position: sticky; top: 0; z-index: 5; padding-top: env(safe-area-inset-top); background: var(--black); }
 .bc-ticker { height: 50px; display: flex; align-items: stretch; border-bottom: 1px solid #1a2238; }
@@ -68,7 +70,7 @@ ul.plain li:last-child { border-bottom: 0; }
 .bc-link:hover { color: #fff; }
 .bc-bar { position: relative; min-height: 70px; display: flex; align-items: stretch; background: #0b1324; border-bottom: 3px solid var(--club); }
 .bc-club {
-  display: flex; align-items: center; gap: 12px; padding: 8px 40px 8px 16px; min-width: 0; background: var(--club);
+  display: flex; align-items: center; gap: 12px; padding: 8px 40px 8px 16px; min-width: 0; background-color: var(--club);
   clip-path: polygon(0 0, 100% 0, calc(100% - 24px) 100%, 0 100%);
 }
 .bc-crest { width: 50px; height: 50px; flex: none; border-radius: 50%; background: rgba(255, 255, 255, 0.92); display: grid; place-items: center; }
