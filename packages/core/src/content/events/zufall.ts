@@ -1,0 +1,265 @@
+/**
+ * Zufallsereignisse mit Entscheidung (etwa alle 2–3 Wochen eines je Verein). Format: format.ts, Anleitung: docs/events-anleitung.md
+ * Reihenfolge = Reihenfolge der Auslosung: neue Events immer ans Ende anhängen (sonst ändern sich alle Spielverläufe).
+ */
+import type { RandomSpec } from './format.ts';
+
+export const ZUFALL_SPEC: RandomSpec[] = [
+  // ---------- Kabine ----------
+  {
+    id: 'feiern', category: 'team', weight: 3, cooldown: 6, image: 'zufall-nachts-erwischt',
+    subjects: [{ anyOf: [{ trait: 'freigeist' }, { trait: 'hitzkopf' }, { professionalismBelow: 70 }], by: { random: 'feiern' } }],
+    title: 'Nachts erwischt',
+    text: '{subject} wurde um drei Uhr nachts in einer Bar gesehen – zwei Tage vor dem Spiel. Die Lokalpresse hat Fotos.',
+    options: [
+      { id: 'strafe', label: 'Geldstrafe', hint: 'Disziplin im Team steigt, der Spieler ist beleidigt', outcomes: [
+        { text: 'Die Strafe sitzt – das Team hat die Botschaft verstanden.', tone: 'mixed', effects: [{ kind: 'morale', target: 'subject', amount: -8 }, { kind: 'morale', target: 'others', amount: 1, traits: { stillerArbeiter: 2, perfektionist: 2 } }, { kind: 'money', amount: 3000, cat: 'admin' }, { kind: 'board', amount: 1 }] },
+      ] },
+      { id: 'gespraech', label: 'Unter vier Augen klären', hint: 'kein Ärger, aber es kann wieder passieren', outcomes: [
+        { if: { roll: 'rueckfall', below: 0.3 }, text: 'Das Gespräch war gut gemeint – zwei Wochen später war er wieder unterwegs.', tone: 'bad', effects: [{ kind: 'morale', target: 'others', amount: -1.5 }, { kind: 'fans', amount: -2 }] },
+        { text: 'Er entschuldigt sich bei der Mannschaft. Thema erledigt.', tone: 'good', effects: [{ kind: 'morale', target: 'subject', amount: 2 }] },
+      ] },
+      { id: 'sperre', label: 'Ein Spiel auf die Tribüne', hint: 'deutliches Zeichen, der Spieler fehlt im nächsten Spiel', outcomes: [
+        { text: 'Er sitzt das nächste Spiel auf der Tribüne. Ein klares Zeichen.', tone: 'mixed', effects: [{ kind: 'suspend', games: 1 }, { kind: 'morale', target: 'subject', amount: -12 }, { kind: 'morale', target: 'others', amount: 2, traits: { stillerArbeiter: 1.5 } }, { kind: 'board', amount: 2 }] },
+      ] },
+    ],
+    fallback: 'strafe',
+  },
+  {
+    id: 'streit', category: 'team', weight: 3, cooldown: 8, image: 'zufall-streit',
+    subjects: [
+      { anyOf: [{ trait: 'hitzkopf' }, { trait: 'egoist' }, { trait: 'diva' }], orRoster: true, by: { random: 'streit1' } },
+      { notFirst: true, by: { random: 'streit2' } },
+    ],
+    title: 'Streit in der Kabine',
+    text: '{subject} und {subject2} sind beim Training aneinandergeraten. Die Stimmung ist geladen.',
+    options: [
+      { id: 'kapitaen', label: 'Kapitän schlichten lassen', hint: 'klappt gut mit einem echten Leader', outcomes: [
+        { if: { hasCaptain: true, roll: 'schlichten', below: { captainTrait: 'leader', yes: 0.8, no: 0.45 } }, text: '{captain} bringt beide an einen Tisch – Handschlag, weiter geht\'s.', tone: 'good', effects: [{ kind: 'pairChemistry', amount: 5 }, { kind: 'morale', target: 'team', amount: 1 }] },
+        { text: 'Der Schlichtungsversuch scheitert, die beiden gehen sich aus dem Weg.', tone: 'bad', effects: [{ kind: 'pairChemistry', amount: -10 }, { kind: 'morale', target: 'team', amount: -1.5 }] },
+      ] },
+      { id: 'trennen', label: 'In verschiedene Reihen stecken', hint: 'Ruhe in der Kabine, aber die Reihen werden umgebaut', outcomes: [
+        { text: 'Die beiden spielen vorerst nicht mehr zusammen. Ruhe kehrt ein.', tone: 'mixed', effects: [{ kind: 'pairChemistry', amount: -6 }, { kind: 'chemistry', amount: -1 }] },
+      ] },
+      { id: 'ignorieren', label: 'Laufen lassen', hint: 'kostet nichts – oder viel', outcomes: [
+        { if: { roll: 'ignorieren', below: 0.5 }, text: 'Das hat sich von selbst erledigt.', tone: 'neutral', effects: [] },
+        { text: 'Der Streit schwelt weiter und vergiftet das Klima.', tone: 'bad', effects: [{ kind: 'pairChemistry', amount: -12 }, { kind: 'morale', target: 'team', amount: -3 }] },
+      ] },
+    ],
+    fallback: 'kapitaen',
+  },
+  {
+    id: 'eiszeit', category: 'team', weight: 3, cooldown: 6, image: 'zufall-eiszeit-wunsch',
+    subjects: [{ anyOf: [{ skater: true, benchOrFourthLine: true, overallAbove: 95 }], by: 'best' }],
+    title: 'Wunsch nach mehr Eiszeit',
+    text: '{subject} klopft an die Bürotür: Er will mehr spielen – sonst denkt er über einen Wechsel nach.',
+    options: [
+      { id: 'versprechen', label: 'Mehr Eiszeit in Aussicht stellen', hint: 'er ist zufrieden – das Versprechen wird geprüft wie ein Vertragsversprechen', outcomes: [
+        { if: { subjectPosition: ['G'] }, text: 'Er geht zufrieden – versprochen ist die Nummer 1 im Tor. Hält die Aufstellung das nicht ein, kippt seine Laune.', tone: 'mixed', effects: [{ kind: 'morale', target: 'subject', amount: 10 }, { kind: 'promise' }] },
+        { if: { subjectPosition: ['LD', 'RD'] }, text: 'Er geht zufrieden – versprochen ist ein Platz in den ersten beiden Verteidigerpaaren. Hält die Aufstellung das nicht ein, kippt seine Laune.', tone: 'mixed', effects: [{ kind: 'morale', target: 'subject', amount: 10 }, { kind: 'promise' }] },
+        { text: 'Er geht zufrieden – versprochen ist ein Platz in den ersten beiden Sturmreihen. Hält die Aufstellung das nicht ein, kippt seine Laune.', tone: 'mixed', effects: [{ kind: 'morale', target: 'subject', amount: 10 }, { kind: 'promise' }] },
+      ] },
+      { id: 'ablehnen', label: 'Ablehnen: Leistung zeigen', hint: 'klare Linie, der Spieler ist enttäuscht', outcomes: [
+        { if: { subjectTrait: ['kaempfer'] }, text: 'Er nimmt die Herausforderung an.', tone: 'neutral', effects: [{ kind: 'morale', target: 'subject', amount: 2 }] },
+        { text: 'Er ist enttäuscht und lässt es sich anmerken.', tone: 'bad', effects: [{ kind: 'morale', target: 'subject', amount: -8 }] },
+      ] },
+      { id: 'gespraech', label: 'Rolle erklären', hint: 'kleiner Gewinn ohne Versprechen', outcomes: [
+        { text: 'Er versteht seine Rolle besser.', tone: 'neutral', effects: [{ kind: 'morale', target: 'subject', amount: 3 }] },
+      ] },
+    ],
+    fallback: 'gespraech',
+  },
+  {
+    id: 'grippe', category: 'team', weight: 2, cooldown: 12, image: 'zufall-grippewelle',
+    when: { months: [11, 12, 1, 2, 3] },
+    title: 'Grippewelle',
+    text: 'In der Kabine geht ein Infekt um. Mehrere Spieler husten und schniefen.',
+    options: [
+      { id: 'absagen', label: 'Training zurückfahren', hint: 'schont die Spieler, die Woche bringt sportlich wenig', outcomes: [
+        { text: 'Kurze Pause, Tee und Ruhe – die meisten sind schnell wieder fit.', tone: 'mixed', effects: [{ kind: 'fitness', target: 'team', amount: -2 }, { kind: 'familiarity', amount: -1 }] },
+      ] },
+      { id: 'durchziehen', label: 'Durchziehen', hint: 'kein Trainingsausfall, aber der Infekt verbreitet sich', outcomes: [
+        { text: 'Durchgezogen – die halbe Mannschaft läuft auf Reserve.', tone: 'bad', effects: [{ kind: 'fitness', target: 'team', amount: -7 }, { kind: 'morale', target: 'team', amount: -1 }] },
+      ] },
+    ],
+    fallback: 'absagen',
+  },
+  {
+    id: 'nachwuchs', category: 'team', weight: 2, cooldown: 10, image: 'zufall-nachwuchs',
+    subjects: [{ anyOf: [{ olderThan: 24 }], by: { random: 'baby' } }],
+    title: 'Freudige Nachricht',
+    text: '{subject} ist Vater geworden! Er fragt, ob er ein paar Tage bei der Familie bleiben darf.',
+    options: [
+      { id: 'frei', label: 'Ein paar Tage frei geben', hint: 'großer Moralschub, er verpasst Training', outcomes: [
+        { text: 'Glückwünsche aus der Kabine – er kommt strahlend zurück.', tone: 'good', effects: [{ kind: 'morale', target: 'subject', amount: 14 }, { kind: 'morale', target: 'others', amount: 1 }, { kind: 'fitness', target: 'subject', amount: -2 }] },
+      ] },
+      { id: 'kurz', label: 'Nur einen Tag', hint: 'er ist dabei, aber etwas enttäuscht', outcomes: [
+        { text: 'Er ist dabei, die Gedanken sind aber zu Hause.', tone: 'neutral', effects: [{ kind: 'morale', target: 'subject', amount: 3 }] },
+      ] },
+    ],
+    fallback: 'frei',
+  },
+  {
+    id: 'trauer', category: 'team', weight: 1, cooldown: 16, image: 'zufall-trauerfall',
+    subjects: [{ by: { random: 'trauer' } }],
+    title: 'Trauerfall',
+    text: 'In der Familie von {subject} gab es einen Todesfall.',
+    options: [
+      { id: 'freistellen', label: 'Freistellen, solange er braucht', hint: 'menschlich richtig, die Mannschaft rückt zusammen', outcomes: [
+        { text: 'Die Mannschaft trägt Trauerflor. Er kommt nach einer Woche zurück.', tone: 'neutral', effects: [{ kind: 'morale', target: 'subject', amount: -4 }, { kind: 'morale', target: 'others', amount: 1.5, traits: { teamplayer: 1.5 } }, { kind: 'fitness', target: 'subject', amount: -6 }] },
+      ] },
+      { id: 'anbieten', label: 'Freistellung anbieten, Entscheidung ihm überlassen', hint: 'er spielt meist weiter, wirkt aber abwesend', outcomes: [
+        { text: 'Er will spielen – „für die Familie“.', tone: 'neutral', effects: [{ kind: 'morale', target: 'subject', amount: -9 }] },
+      ] },
+    ],
+    fallback: 'freistellen',
+  },
+  // ---------- Wirtschaft ----------
+  {
+    id: 'technik', category: 'economy', weight: 2, cooldown: 12, image: 'zufall-technik-defekt',
+    title: 'Technik defekt',
+    text: [
+      { if: { roll: 'was', below: 0.5 }, text: 'Die Eismaschine streikt. Der Hausmeister rät zu einer schnellen Reparatur.' },
+      { text: 'Der Videowürfel ist ausgefallen. Der Hausmeister rät zu einer schnellen Reparatur.' },
+    ],
+    options: [
+      { id: 'reparieren', label: 'Sofort reparieren', hint: 'teuer, aber alles läuft', outcomes: [
+        { text: 'Repariert – teuer, aber erledigt.', tone: 'mixed', effects: [{ kind: 'money', amount: -30000, cat: 'admin' }] },
+      ] },
+      { id: 'provisorium', label: 'Provisorium', hint: 'billig, Zuschauer und Stimmung leiden', outcomes: [
+        { text: 'Das Provisorium hält – mehr schlecht als recht. Die Fans murren.', tone: 'bad', effects: [{ kind: 'money', amount: -6000, cat: 'admin' }, { kind: 'fans', amount: -4 }, { kind: 'attendance', pct: -0.03, games: 3 }] },
+      ] },
+    ],
+    fallback: 'reparieren',
+  },
+  {
+    id: 'doku', category: 'economy', weight: 2, cooldown: 20, image: 'zufall-doku',
+    title: 'Lokal-TV will eine Doku drehen',
+    text: 'Ein regionaler Sender will die Mannschaft einen Monat lang mit der Kamera begleiten – auch in der Kabine.',
+    options: [
+      { id: 'ja', label: 'Zusagen', hint: 'Geld und Fans, aber Unruhe in der Kabine', outcomes: [
+        { text: 'Die Kamera ist überall. Die Fans lieben es, manche Spieler weniger.', tone: 'mixed', effects: [{ kind: 'money', amount: 20000, cat: 'media' }, { kind: 'fans', amount: 6 }, { kind: 'sponsors', amount: 3 }, { kind: 'morale', target: 'team', amount: -1.5, traits: { diva: -2, stillerArbeiter: 2, kabinenclown: -1 } }] },
+      ] },
+      { id: 'kabine', label: 'Zusagen, aber ohne Kabine', hint: 'weniger Geld, keine Unruhe', outcomes: [
+        { text: 'Eine nette Reportage ohne Kabinenbilder.', tone: 'good', effects: [{ kind: 'money', amount: 8000, cat: 'media' }, { kind: 'fans', amount: 3 }] },
+      ] },
+      { id: 'nein', label: 'Absagen', hint: 'Ruhe – der Sender ist verschnupft', outcomes: [
+        { text: 'Abgesagt. Der Sender berichtet künftig etwas kühler.', tone: 'neutral', effects: [{ kind: 'sponsors', amount: -1 }] },
+      ] },
+    ],
+    fallback: 'kabine',
+  },
+  {
+    id: 'sponsorSonder', category: 'economy', weight: 2, cooldown: 10, image: 'zufall-sonderzahlung',
+    title: 'Angebot eines Partners',
+    text: 'Ein Sponsor bietet eine Sonderzahlung – dafür sollen drei Spieler an einem Firmenevent unter der Woche teilnehmen.',
+    options: [
+      { id: 'ja', label: 'Annehmen', hint: 'Geld und Sponsorenzufriedenheit, Spieler verlieren Frische', outcomes: [
+        { text: 'Die Spieler lächeln in die Kameras, das Geld ist überwiesen.', tone: 'good', effects: [{ kind: 'money', amount: 18000, cat: 'sponsors' }, { kind: 'sponsors', amount: 4 }, { kind: 'fitness', target: 'team', amount: -1.5 }, { kind: 'morale', target: 'team', amount: -0.5, traits: { diva: -2 } }] },
+      ] },
+      { id: 'nein', label: 'Ablehnen', hint: 'Fokus aufs Eis, der Partner ist enttäuscht', outcomes: [
+        { text: 'Abgelehnt – der Partner ist hörbar enttäuscht.', tone: 'neutral', effects: [{ kind: 'sponsors', amount: -4 }] },
+      ] },
+    ],
+    fallback: 'ja',
+  },
+  {
+    id: 'energie', category: 'economy', weight: 1, cooldown: 30, image: 'zufall-energiekosten',
+    title: 'Energiekosten steigen',
+    text: 'Der Stadtwerke-Vertrag für die Eisfläche wird teurer. Da gibt es nichts zu verhandeln.',
+    options: [
+      { id: 'zahlen', label: 'Zähneknirschend zahlen', hint: 'Pech – die Ausgaben steigen', outcomes: [
+        { text: 'Die Rechnung steigt um rund 15.000 €.', tone: 'bad', effects: [{ kind: 'money', amount: -15000, cat: 'admin' }] },
+      ] },
+      { id: 'sparen', label: 'Sparprogramm in der Halle', hint: 'spart Geld, die Fans frieren', outcomes: [
+        { text: 'Kältere Halle, kürzere Öffnungszeiten – spart Geld, kostet Sympathie.', tone: 'mixed', effects: [{ kind: 'money', amount: -6000, cat: 'admin' }, { kind: 'fans', amount: -3 }] },
+      ] },
+    ],
+    fallback: 'zahlen',
+  },
+  // ---------- Fans ----------
+  {
+    id: 'protest', category: 'fans', weight: 4, cooldown: 6, image: 'zufall-protest',
+    when: { any: [{ losingStreakAtLeast: 3 }, { fansBelow: 30 }] },
+    title: 'Fans protestieren',
+    text: [
+      { if: { losingStreakAtLeast: 3 }, text: 'Nach {losingStreak} Niederlagen in Folge hängen Banner in der Kurve: „Wir wollen euch kämpfen sehen!“' },
+      { text: 'Nach den letzten Wochen hängen Banner in der Kurve: „Wir wollen euch kämpfen sehen!“' },
+    ],
+    options: [
+      { id: 'gipfel', label: 'Fan-Gipfel einberufen', hint: 'Fans fühlen sich gehört, der Druck auf den Kader steigt', outcomes: [
+        { text: 'Ein ehrliches Gespräch mit den Fanclubs. Die Kurve gibt einen Vertrauensvorschuss.', tone: 'mixed', effects: [{ kind: 'fans', amount: 8 }, { kind: 'morale', target: 'team', amount: -1.5, traits: { kaempfer: -1, nervenbuendel: 2 } }] },
+      ] },
+      { id: 'ignorieren', label: 'Ignorieren', hint: 'kein Druck auf die Spieler, Fans und Vorstand sind verärgert', outcomes: [
+        { text: 'Funkstille – die Kurve ist sauer, der Vorstand fragt nach.', tone: 'bad', effects: [{ kind: 'fans', amount: -5 }, { kind: 'board', amount: -2 }] },
+      ] },
+      { id: 'mannschaft', label: 'Mannschaft zur Kurve schicken', hint: 'starkes Zeichen – kann aber eskalieren', outcomes: [
+        { if: { roll: 'kurve', below: 0.65 }, text: 'Die Mannschaft stellt sich der Kurve. Applaus statt Pfiffe.', tone: 'good', effects: [{ kind: 'fans', amount: 10 }, { kind: 'morale', target: 'team', amount: 2, traits: { kaempfer: 2, leader: 1.5 } }] },
+        { text: 'Es fliegen Bierbecher – ein Bild, das keiner sehen wollte.', tone: 'bad', effects: [{ kind: 'fans', amount: -3 }, { kind: 'morale', target: 'team', amount: -4 }] },
+      ] },
+    ],
+    fallback: 'gipfel',
+  },
+  {
+    id: 'pyro', category: 'fans', weight: 2, cooldown: 12, image: 'zufall-pyro',
+    title: 'Pyrotechnik im Fanblock',
+    text: 'Beim letzten Heimspiel wurde gezündet. Die Liga verhängt eine Geldstrafe.',
+    options: [
+      { id: 'zahlen', label: 'Strafe zahlen', hint: 'kostet Geld, die Fans bleiben dir gewogen', outcomes: [
+        { text: 'Strafe bezahlt, Appell an die Kurve.', tone: 'mixed', effects: [{ kind: 'money', amount: -10000, cat: 'admin' }] },
+      ] },
+      { id: 'sperren', label: 'Block für ein Spiel sperren', hint: 'deutliches Zeichen, Stimmung und Zuschauer sinken', outcomes: [
+        { text: 'Der Block bleibt leer. Die Liga ist zufrieden, die Fans nicht.', tone: 'bad', effects: [{ kind: 'money', amount: -4000, cat: 'admin' }, { kind: 'fans', amount: -8 }, { kind: 'attendance', pct: -0.08, games: 1 }, { kind: 'board', amount: 1 }] },
+      ] },
+    ],
+    fallback: 'zahlen',
+  },
+  {
+    id: 'choreo', category: 'fans', weight: 2, cooldown: 10, image: 'zufall-choreo',
+    when: { homeGamesAtLeast: 1 },
+    title: 'Choreo-Pläne',
+    text: 'Die Ultras planen eine große Choreo fürs nächste Heimspiel und bitten um einen Zuschuss für Stoff und Farbe.',
+    options: [
+      { id: 'zuschuss', label: 'Zuschuss geben', hint: 'die Halle bebt – Heimspiel mit Zusatzschub', outcomes: [
+        { text: 'Eine Choreo über die ganze Tribüne – Gänsehaut pur.', tone: 'good', effects: [{ kind: 'money', amount: -5000, cat: 'admin' }, { kind: 'fans', amount: 5 }, { kind: 'attendance', pct: 0.05, games: 1 }, { kind: 'morale', target: 'team', amount: 2 }] },
+      ] },
+      { id: 'nein', label: 'Kein Geld', hint: 'spart Geld, die Ultras sind enttäuscht', outcomes: [
+        { text: 'Die Choreo fällt kleiner aus. Die Kurve hat es registriert.', tone: 'neutral', effects: [{ kind: 'fans', amount: -2 }] },
+      ] },
+    ],
+    fallback: 'zuschuss',
+  },
+  {
+    id: 'jubilaeum', category: 'fans', weight: 2, cooldown: 12, image: 'zufall-fanclub-jubilaeum',
+    title: 'Fanclub-Jubiläum',
+    text: 'Ein großer Fanclub feiert 25-jähriges Bestehen und lädt die Mannschaft ein – unter der Woche, abends.',
+    options: [
+      { id: 'hin', label: 'Mannschaft hinschicken', hint: 'Fans sind begeistert, es wird spät', outcomes: [
+        { text: 'Ein Abend mit Liedern und Geschichten. Die Fans werden ihn nie vergessen.', tone: 'good', effects: [{ kind: 'fans', amount: 6 }, { kind: 'fitness', target: 'team', amount: -2.5 }, { kind: 'morale', target: 'team', amount: 1, traits: { teamplayer: 2, diva: -2 } }] },
+      ] },
+      { id: 'abordnung', label: 'Kapitän und zwei Spieler', hint: 'gute Geste, wenig Aufwand', outcomes: [
+        { text: 'Eine kleine Abordnung überbringt ein signiertes Trikot.', tone: 'good', effects: [{ kind: 'fans', amount: 3 }] },
+      ] },
+      { id: 'absagen', label: 'Absagen', hint: 'Fokus aufs Eis, Fans enttäuscht', outcomes: [
+        { text: 'Abgesagt – im Fanforum wird diskutiert.', tone: 'bad', effects: [{ kind: 'fans', amount: -4 }] },
+      ] },
+    ],
+    fallback: 'abordnung',
+  },
+  // ---------- Kabine (später ergänzt) ----------
+  {
+    id: 'nationalteam', category: 'team', weight: 1, cooldown: 20, image: 'zufall-lob-bundestrainer',
+    subjects: [{ anyOf: [{ nationality: 'DE', overallAtLeast: 125 }], by: 'best' }],
+    title: 'Lob vom Bundestrainer',
+    text: 'Der Bundestrainer war in der Halle und hat {subject} öffentlich gelobt. Eine Nominierung für den Deutschland Cup liegt in der Luft.',
+    options: [
+      { id: 'freuen', label: 'Öffentlich gratulieren', hint: 'Spieler und Fans freuen sich, Mitspieler eventuell neidisch', outcomes: [
+        { text: 'Stolz in der Kabine – und Schlagzeilen in der Zeitung.', tone: 'good', effects: [{ kind: 'morale', target: 'subject', amount: 10 }, { kind: 'fans', amount: 3 }, { kind: 'morale', target: 'others', amount: 0.5, traits: { egoist: -3, diva: -3 } }] },
+      ] },
+      { id: 'bremsen', label: 'Ball flach halten', hint: 'keine Unruhe, der Spieler ist etwas enttäuscht', outcomes: [
+        { text: '„Erst mal den Job im Verein machen.“ Er nickt – etwas zerknirscht.', tone: 'neutral', effects: [{ kind: 'morale', target: 'subject', amount: 3 }] },
+      ] },
+    ],
+    fallback: 'freuen',
+  },
+];

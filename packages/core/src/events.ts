@@ -94,6 +94,8 @@ export interface TerminDef {
   id: string;
   category: EventCategory;
   label: string;
+  /** Bild (Datei in apps/web/public/images/events/ ohne Endung) */
+  image?: string;
   /** Kurzbeschreibung inkl. Vor- und Nachteilen für die Anzeige */
   pros: string;
   cons: string;
@@ -116,6 +118,8 @@ export interface TerminDef {
 export interface RandomDef {
   id: string;
   category: EventCategory;
+  /** Bild (Datei in apps/web/public/images/events/ ohne Endung) */
+  image?: string;
   /** relative Häufigkeit */
   weight: number;
   /** Pause in Wochen nach dem letzten Auftreten */
