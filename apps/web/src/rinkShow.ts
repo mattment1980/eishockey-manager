@@ -29,19 +29,19 @@ export interface RinkFrame {
 }
 
 export const GOAL_X: [number, number] = [189, 11]; // Tor, auf das Seite 0 bzw. 1 schießt
-const CREASE: [Pt, Pt] = [[14, 42.5], [186, 42.5]];
+export const CREASE: [Pt, Pt] = [[14, 42.5], [186, 42.5]];
 export const BENCH: [Pt, Pt] = [[80, 91], [120, 91]];
 export const BOX: [Pt, Pt] = [[90, -6], [110, -6]];
 
 /** Weltkoordinate aus Sicht von `side` (Vorlagen greifen nach rechts an) */
-const W = (side: Side, [x, y]: Pt): Pt => (side === 0 ? [x, y] : [200 - x, 85 - y]);
+export const W = (side: Side, [x, y]: Pt): Pt => (side === 0 ? [x, y] : [200 - x, 85 - y]);
 
 /** Fester Pseudo-Zufall aus Zahlen (gleiches Bild bei gleichem Zeitpunkt) */
-function rnd(a: number, b = 0): number {
+export function rnd(a: number, b = 0): number {
   const x = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453;
   return x - Math.floor(x);
 }
-function hashStr(s: string): number {
+export function hashStr(s: string): number {
   let h = 0;
   for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
   return h;
@@ -142,7 +142,7 @@ const GOAL_SHOW = 6;
 /** So lange bleibt die Torszene stehen (Spielsekunden; Takt dort 0,12 → gut 2 Sekunden) */
 const GOAL_HOLD = 4;
 
-function lastAt<T extends { t: number }>(list: T[], t: number): T | undefined {
+export function lastAt<T extends { t: number }>(list: T[], t: number): T | undefined {
   const i = cutIndex(list, t);
   return i > 0 ? list[i - 1] : undefined;
 }
@@ -179,7 +179,7 @@ function goalFrame(tl: Timeline, g: MatchEvent, age: number): RinkFrame {
   };
 }
 
-function playFrame(tl: Timeline, now: number): RinkFrame {
+export function playFrame(tl: Timeline, now: number): RinkFrame {
   const si = Math.max(0, cutIndex(tl.steps, now) - 1);
   const step = tl.steps[si];
   const nextT = tl.steps[si + 1]?.t ?? step.t + 4;
@@ -339,18 +339,7 @@ const clampY = (y: number) => Math.min(81, Math.max(4, y));
  * 0,10 ergibt etwa 15 Szenen je Spiel, darunter rund 40 % der Tore – andere Tore fallen überraschend.
  */
 export const BIG_CHANCE_XG = 0.1;
-/** So viele Spielsekunden vor dem Schuss hält das Spiel an und die Szene beginnt */
-export const CHANCE_LEAD = 3;
-/** Standbild mit Einblendung vor der Szene (echte Millisekunden) */
-export const CHANCE_HOLD_MS = 1400;
-/** Tempo der Szene (Spielsekunden je echter Sekunde), dem das Auge folgen kann */
-const CHANCE_RATE = 2.4;
-/** Tempo der Torszene (Spielsekunden je echter Sekunde): 4 Spielsekunden ≈ gut 2 Sekunden */
-const GOAL_RATE = 1.8;
-/** Ergebnis einer Chance bleibt so lange eingeblendet (Spielsekunden) */
-const CHANCE_AFTER = 1.8;
-
-export interface Chance { start: number; t: number; ev: MatchEvent }
+export interface Chance { t: number; ev: MatchEvent }
 
 /** Große Chancen des Spiels; Szenen, die sich überschneiden würden, werden zusammengelegt */
 export function bigChances(tl: Timeline): Chance[] {
@@ -359,24 +348,8 @@ export function bigChances(tl: Timeline): Chance[] {
     if (e.result === 'blocked') continue;
     if ((e.xg ?? 0) < BIG_CHANCE_XG && e.location !== 'rebound') continue;
     const prev = out[out.length - 1];
-    if (prev && e.t - CHANCE_LEAD < prev.t + CHANCE_AFTER) continue;
-    out.push({ start: Math.max(0, e.t - CHANCE_LEAD), t: e.t, ev: e });
+    if (prev && e.t - prev.t < 4) continue;
+    out.push({ t: e.t, ev: e });
   }
   return out;
-}
-
-/** Chance, deren Szene zum Zeitpunkt `now` läuft (inkl. kurzer Ergebnis-Einblendung) */
-export function chanceAt(list: Chance[], now: number): Chance | null {
-  const i = cutIndex(list.map((c) => ({ t: c.start })), now) - 1;
-  const c = list[i];
-  return c && now <= c.t + CHANCE_AFTER ? c : null;
-}
-
-/** Wiedergabe-Tempo in Spielsekunden je echter Sekunde; `base` = gewählte Stufe */
-export function rateAt(tl: Timeline, list: Chance[], now: number, base: number): number {
-  const g = lastAt(tl.goals, now);
-  if (g && now - g.t < GOAL_HOLD) return Math.min(base, GOAL_RATE);
-  const c = chanceAt(list, now);
-  if (c && now <= c.t + 1.2) return Math.min(base, CHANCE_RATE);
-  return base;
 }

@@ -112,3 +112,15 @@ td.good { color: var(--good); font-weight: 700; } td.bad { color: #fca5a5; font-
 .lr-text { flex: 1; min-width: 0; }
 @media (max-width: 560px) { .lr-caption { flex-wrap: wrap; gap: 6px; font-size: 0.85rem; } .lr-text { flex-basis: 100%; } }
 .lr-banner { font-family: var(--cond, sans-serif); font-weight: 800; font-size: 6px; letter-spacing: 0.06em; }
+/* Szenen: Kommentar Takt für Takt unter der Eisfläche */
+.lr-commentary { list-style: none; margin: 0; padding: 8px 6px 12px; min-height: 40px; display: flex; flex-direction: column; gap: 3px; }
+.lr-commentary li { font-size: 0.95rem; opacity: 0.55; }
+.lr-commentary li.now { font-size: 1.15rem; font-weight: 600; opacity: 1; animation: lr-in 0.35s ease-out; }
+.lr-commentary li.now.goal { font-family: var(--cond, sans-serif); font-size: 1.5rem; font-weight: 800; color: var(--ice, #3ee6f2); text-transform: uppercase; }
+@keyframes lr-in { from { opacity: 0; transform: translateY(4px); } }
+.lr-zone { transition: x 0.6s ease, width 0.6s ease, fill 0.4s; }
+@media (max-width: 560px) { .lr-commentary li { font-size: 0.85rem; } .lr-commentary li.now { font-size: 1rem; } .lr-commentary li.now.goal { font-size: 1.15rem; } }
+/* feste Höhe unter der Eisfläche, damit nichts springt */
+.live-rink .lr-commentary, .live-rink .lr-caption { height: 7.6rem; box-sizing: border-box; overflow: hidden; align-items: flex-start; }
+.live-rink .lr-caption { padding-top: 12px; }
+@media (max-width: 560px) { .live-rink .lr-commentary, .live-rink .lr-caption { height: 8.4rem; } }

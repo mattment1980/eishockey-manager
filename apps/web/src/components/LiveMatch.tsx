@@ -5,15 +5,20 @@ import { useStore } from '../store.tsx';
 import { PlayerName } from '../ui.tsx';
 import { Crest } from './Crest.tsx';
 import { Rink } from './Rink.tsx';
-import { LiveRink } from './LiveRink.tsx';
-import { buildTimeline, bigChances, rateAt, CHANCE_HOLD_MS } from '../rinkShow.ts';
+import { LiveRink, type SceneRun } from './LiveRink.tsx';
+import { buildTimeline } from '../rinkShow.ts';
+import { buildScenes, sceneMs } from '../scenes.ts';
 import { computeLive, cutIndex, type LiveUnit } from '../live.ts';
 import type { CSSProperties } from 'react';
 import { mmss, pct } from '../labels.ts';
 import { PageBanner } from './Scene.tsx';
 
 type Speed = 'slow' | 'normal' | 'fast';
-const SPEED: Record<Speed, number> = { slow: 8, normal: 18, fast: 60 }; // Spielsekunden pro Sekunde (Normal ≈ 3½ Minuten je Spiel)
+const SPEED: Record<Speed, number> = { slow: 20, normal: 40, fast: 120 }; // Spielsekunden pro Sekunde zwischen den Szenen (Normal mit Szenen ≈ 4½ Minuten)
+/** Faktor auf die Länge der Szenen; auf Schnell gibt es nur Tor-Szenen */
+const SCENE_FACTOR: Record<Speed, number> = { slow: 1.3, normal: 1, fast: 0.75 };
+/** Die Uhr hält so viele Spielsekunden vor dem Ereignis an (Ereigniszeiten sind gerundet) */
+const SCENE_LEAD = 0.6;
 type LiveTab = 'ticker' | 'team' | 'lines' | 'players' | 'map' | 'coach';
 
 function luminance(hex: string): number {
@@ -60,36 +65,60 @@ export function LiveMatch({ result, sides, mySide, plan, format, playoff, subtit
   const finished = now >= endT;
   const timeline = useMemo(() => buildTimeline(result), [result]);
 
-  const chances = useMemo(() => (timeline ? bigChances(timeline) : []), [timeline]);
+  const sceneMode = speed === 'fast' ? 'goals' : 'all';
+  const scenes = useMemo(() => (timeline ? buildScenes(timeline, byId, sides, sceneMode) : []), [timeline, byId, sides, sceneMode]);
   const nowRef = useRef(0);
-  const holdUntil = useRef(0);
-  const announced = useRef(-1);
+  /** laufende Szene: Index, Startzeit (echte ms), angehaltene Zeit */
+  const active = useRef<{ scene: SceneRun['scene']; start: number; pausedAt: number | null } | null>(null);
+  const doneUntil = useRef(-1); // Spielsekunde, bis zu der Szenen erledigt sind
+  const [run, setRun] = useState<SceneRun | null>(null);
 
   useEffect(() => {
-    if (!playing || finished) return;
+    if (!playing || finished) {
+      if (active.current && active.current.pausedAt === null) active.current.pausedAt = performance.now();
+      return;
+    }
+    if (active.current?.pausedAt != null) {
+      active.current.start += performance.now() - active.current.pausedAt;
+      active.current.pausedAt = null;
+    }
     let last = performance.now();
     let raf = 0;
+    const factor = SCENE_FACTOR[speed];
     const loop = (ts: number) => {
       const dt = Math.min(0.1, (ts - last) / 1000);
       last = ts;
-      if (ts >= holdUntil.current) {
-        const n = nowRef.current;
-        let next = Math.min(endT, n + dt * (timeline ? rateAt(timeline, chances, n, SPEED[speed]) : SPEED[speed]));
-        // große Chance: vor der Szene kurz anhalten und ankündigen
-        const k = chances.findIndex((c, i) => i > announced.current && c.start > n - 0.001 && c.start <= next);
-        if (k >= 0) {
-          announced.current = k;
-          next = chances[k].start;
-          holdUntil.current = ts + CHANCE_HOLD_MS;
+      const a = active.current;
+      if (a) {
+        // Szene läuft: Spieluhr steht; danach weiter direkt hinter dem Ereignis
+        const sc = a.scene;
+        if (ts - a.start >= sceneMs(sc, factor)) {
+          active.current = null;
+          setRun(null);
+          doneUntil.current = sc.t;
+          nowRef.current = Math.max(nowRef.current, sc.t + 0.01);
+          setNow(nowRef.current);
         }
-        nowRef.current = next;
-        setNow(next);
+      } else {
+        const n = nowRef.current;
+        const next = Math.min(endT, n + dt * SPEED[speed]);
+        const k = scenes.findIndex((sc) => sc.t > doneUntil.current && sc.t - SCENE_LEAD <= next);
+        if (k >= 0 && scenes[k].t - SCENE_LEAD >= n - 1) {
+          nowRef.current = Math.max(n, scenes[k].t - SCENE_LEAD);
+          const st = { scene: scenes[k], start: ts, pausedAt: null as number | null };
+          active.current = st;
+          setRun({ scene: scenes[k], factor, elapsed: () => (st.pausedAt ?? performance.now()) - st.start });
+        } else {
+          if (k >= 0) doneUntil.current = scenes[k].t; // übersprungen (z. B. nach Tempo-Wechsel)
+          nowRef.current = next;
+        }
+        setNow(nowRef.current);
       }
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [playing, speed, endT, finished, timeline, chances]);
+  }, [playing, speed, endT, finished, scenes]);
 
   const evCut = cutIndex(result.events, now);
   const live = useMemo(() => computeLive(result.events, evCut), [result, evCut]);
@@ -141,7 +170,7 @@ export function LiveMatch({ result, sides, mySide, plan, format, playoff, subtit
         <div className="sb-team away arena" style={{ '--club': sides[1].colors.primary } as CSSProperties}><span className="sb-crest"><Crest club={sides[1]} size={48} /></span><span>{sides[1].shortName}</span></div>
       </section>
       {(!showRink || tickerNow.length === 0) && <div className="live-moment" style={{ '--club': moment.color } as CSSProperties}><PageBanner img={moment.img} title={moment.title} sub={moment.sub} /></div>}
-      {showRink && <LiveRink result={result} now={now} chances={chances} sides={sides} colors={iceColors} byId={byId} caption={caption} />}
+      {showRink && <LiveRink result={result} now={now} run={run} sides={sides} colors={iceColors} byId={byId} caption={caption} />}
 
       {!finished ? (
         <div className="controls">
@@ -151,7 +180,8 @@ export function LiveMatch({ result, sides, mySide, plan, format, playoff, subtit
             ))}
           </div>
           <button className="btn" onClick={() => setPlaying((p) => !p)}>{playing ? 'Pause' : 'Weiter'}</button>
-          <button className="btn ghost" onClick={() => { nowRef.current = endT; setNow(endT); }}>Zum Ergebnis</button>
+          {run && <button className="btn ghost" onClick={() => { const a = active.current; if (a) a.start = -1e9; }}>Szene überspringen</button>}
+          <button className="btn ghost" onClick={() => { active.current = null; setRun(null); doneUntil.current = endT; nowRef.current = endT; setNow(endT); }}>Zum Ergebnis</button>
         </div>
       ) : (
         <button className="btn primary big block" onClick={onDone} disabled={busy}>{busy ? 'Simuliere übrige Spiele …' : doneLabel}</button>
