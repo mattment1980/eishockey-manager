@@ -1,6 +1,6 @@
 # Übergabe – Stand der Entwicklung
 
-Stand: 28.11.2026 · letzter Commit „Sommer 3: Sommerpläne, Positionsumschulung, Talenteabend, Combine, Saisonvorschau“
+Stand: 29.11.2026 · letzter Commit „Sommer 3: Sommerpläne, Positionsumschulung, Talenteabend, Combine, Saisonvorschau“
 
 Dieses Dokument ist der Einstiegspunkt für jede neue Arbeitssitzung. Es fasst zusammen, was gebaut ist, wie der Code aufgebaut ist, was entschieden wurde und was als Nächstes kommt.
 
@@ -37,7 +37,8 @@ Dieses Dokument ist der Einstiegspunkt für jede neue Arbeitssitzung. Es fasst z
 | Sommer 1 | Sommerpause: Sommerkalender, Aufgabenliste, Saison-Exit-Gespräche (Kaderplanung), echte Testspiele; Phase Transfermarkt entfallen (siehe `docs/sommerpause.md`) | ✅ |
 | Sommer 2 | Saisonfinale (Ehrungen, Jahrbuch, Abschiede, Trikotversteigerung), Vorstandssitzung (Pakete, Nachverhandeln, Ultimatum, Entlassung, Urlaub), Medientag (Pressekonferenz, Trikot, Dauerkarten), Trainingslager mit Camp-Wahl und Ereignissen | ✅ |
 | Sommer 3 | Sommerpläne, Positionsumschulung, Talenteabend, Combine zum Trainingsauftakt, Saisonvorschau im Magazin „Eiszeit“ | ✅ |
-| **12b** | **Stadionausbau** | **als Nächstes** |
+| **Aufräumrunde 2** | **Positions-Malus, Programmstruktur, Kalibrierung, Lücken; danach Bilder (siehe Nächste Schritte)** | **als Nächstes** |
+| 12b | Stadionausbau | danach |
 | nebenbei | Dominanz des stärksten Vereins, offene Kalibrierungspunkte, mehrere Spielstände, Vertragsgespräche/Transfermarkt in der Sommerpause | offen |
 | später | Multiplayer (Server, Accounts, private Ligen) – bewusst hinten angestellt (Matthias, 27.11.2026) | später |
 | später | Trait-Entwicklung, Manager-Karriere, Ligensystem u. a. | später |
@@ -238,14 +239,16 @@ Offene Punkte: Tore ins leere Tor zu selten (0,15 statt 0,3–0,5 je Spiel), Üb
 
 ## Nächste Schritte
 
-1. **Als Nächstes (Reihenfolge Matthias, 28.11.2026):** ~~Wochencockpit~~ (erledigt) → Sommerpause: ~~Sommer 1~~ ~~Sommer 2~~ ~~Sommer 3~~ (erledigt) → **12b Stadionausbau**
-2. **Meilenstein 12b – Stadionausbau** (Plätze je Bereich, Komfort, Logen, Bauzeit, Finanzierung; Nachfrage-Überhang aus 12a als Grundlage)
-3. Neu vorgemerkt (28.11.2026, später mit den offenen Punkten): **Jugendarbeit mit Investition** – mehr Geld in die Nachwuchsarbeit (Akademie, Jugendtrainer) = bessere Nachwuchsjahrgänge; **Spielfeld-Grafik im Live-Spiel** – Eisfläche parallel zum Ticker, auf der man sieht, wo sich das Spiel gerade abspielt, Schüsse und Tore als Punkte
-4. Offen aus M12a: Dauerkarten (mit Sommerpause), Spieltagsaktionen für KI-Vereine, Rivalitäten in der Datenwerkstatt, Zuschauer/Stimmung im Live-Ticker
-5. Offen aus dem Training: Malus für Spieler auf fremder Position in der Engine (dann wird die Umschulung spürbarer; braucht Kalibrierung)
-6. Offen aus M9: Verletzung im Spiel mit Ticker, Staff-Vertragsgespräche
-7. Offen aus M10: Eiszeit-Versprechen nachverfolgen, Sperre automatisch, Events für KI-Vereine
-8. Offen aus M11: Sponsorenzeile in den Phasenberichten, Partner mit Bedingungen
-9. Später mit der grafischen Aufbereitung: Sponsoren als eigene Einträge mit Logos (erzeugt oder hochgeladen), Anzeige auf Trikot, Bande, Halle (Details `docs/sponsoring.md`)
-10. Nebenbei: Dominanz des stärksten Vereins, Kalibrierung (leeres Tor, Überzahl- und Fangquote), mehrere Spielstände, Vertragsgespräche und Transfermarkt in der Sommerpause
-11. Multiplayer später
+Reihenfolge festgelegt von Matthias am 29.11.2026: erst Aufräumen und Lücken schließen, dann Bilder, dann 12b.
+
+1. **Prio 1 – Malus für Spieler auf fremder Position** in der Engine (Center ↔ Flügel klein, Seitenwechsel sehr klein, Sturm ↔ Abwehr groß; Torhüter nie). Macht die Positionsumschulung spürbar. Parameter in `engine/constants.ts`, danach `pnpm sim calibrate 10`; Aufstellungsautomatik und Reihen-Ansicht zeigen den Malus.
+2. **Prio 2 – Aufräumen** (alles, was nach Aufräumen aussieht, steht hier oben):
+   - Programmstruktur prüfen und, wo nötig, aufräumen (große Dateien wie `Offseason.tsx`, `store.tsx`, `stadium.ts`, `data/offseason.ts`; doppelte Hilfsfunktionen wie `isD`/Positionsgruppen; CSS-Blöcke; Tests). Reiner Umbau mit `pnpm fingerprint` vorher/nachher.
+   - Kalibrierung: Tore ins leere Tor zu selten, Überzahl- und Fangquote am unteren Rand, Ein-Tor-Spiele zu selten, zu viele einseitige Corsi-Spiele
+   - Dominanz des stärksten Vereins (Falkenstein fast jedes Jahr Meister)
+   - Lücken in bestehenden Systemen: Eiszeit-Versprechen nachverfolgen, Sperre automatisch, Events und Spieltagsaktionen auch für KI-Vereine, Staff-Vertragsgespräche (statt automatischer Verlängerung), Kapitänswahl in der Kaderplanung, Sponsorenzeile in den Phasenberichten
+3. **Prio 3 – Bilder und Stimmung:** Bilder für Events, Zeitungsberichte, Sommerpause usw. Vorher das Design gemeinsam durchgehen; Claude liefert eine Liste, wo im Spiel überall Bilder gut wären. Gehört zu den weiteren Grafik-Schritten (wichtigste Seiten einzeln, Texturen, Stadionbild, Wappen-Upload, Sponsorenlogos auf Trikot/Bande/Halle – Details `docs/sponsoring.md`).
+4. **Meilenstein 12b – Stadionausbau** (Plätze je Bereich, Komfort, Logen, Bauzeit, Finanzierung; Nachfrage-Überhang aus 12a als Grundlage)
+5. Vorgemerkt (28.11.2026): **Jugendarbeit mit Investition** – mehr Geld in die Nachwuchsarbeit (Akademie, Jugendtrainer) = bessere Nachwuchsjahrgänge; **Spielfeld-Grafik im Live-Spiel** – Eisfläche parallel zum Ticker, Schüsse und Tore als Punkte
+6. Weitere Ausbauten: Verletzung im Spiel mit Ticker-Meldung, Zuschauer/Stimmung im Live-Ticker, Rivalitäten in der Datenwerkstatt, Sponsoren mit Bedingungen, Testspiele gegen Gäste/Turnier
+7. Später: mehrere Spielstände, Manager-Karriere mit Vereinswechsel (auch nach Entlassung), Multiplayer
