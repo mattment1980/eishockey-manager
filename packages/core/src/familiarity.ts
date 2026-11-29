@@ -1,5 +1,8 @@
 import type { World, Club, Matchplan, Fixture, Tactics } from '@ehm/schema';
 import { toDisplay } from './ratings.ts';
+import { FAM_DEFAULT } from './config/training.ts';
+import { FAM_NEUTRAL } from './config/training.ts';
+import { FAM_FLOOR } from './config/training.ts';
 
 /**
  * Taktik-Eingespieltheit eines Teams: Wie gut beherrscht die Mannschaft die gewählten
@@ -7,9 +10,9 @@ import { toDisplay } from './ratings.ts';
  * System nicht mehr gespielt wird. 0–100, neutral bei 60.
  */
 
-export const FAM_DEFAULT = 35;
-export const FAM_NEUTRAL = 60;
-export const FAM_FLOOR = 30;
+export { FAM_DEFAULT };
+export { FAM_NEUTRAL };
+export { FAM_FLOOR };
 
 export const TACTIC_KEYS = ['forecheck', 'forecheckIntensity', 'breakout', 'entry', 'offensiveZone', 'defensiveZone', 'gap', 'tempo', 'physicality'] as const;
 

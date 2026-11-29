@@ -8,6 +8,7 @@ import type { Club, News, Offer, Player, Terms, World } from '@ehm/schema';
 import { PROMISE_LABEL, contractCost, group, isImportDE } from './labels.ts';
 import { availability, checkLimits, decisionDateFor, marketPlayers, marketNews, sign, submitOffer, tendency } from './offers.ts';
 import { credibilityOf, expectedRole, expectedSalary, marketSalary, offerUtility, reservation } from './valuation.ts';
+import { TARGET } from '../config/market.ts';
 
 /** Spieler mit offenen Angeboten entscheiden sich (bei Frist oder klar bestem Angebot). */
 function decide(world: World): World {
@@ -34,7 +35,7 @@ function decide(world: World): World {
   return w;
 }
 
-export const TARGET = { F: 13, D: 8, G: 2 } as const;
+export { TARGET };
 const PROFILE_FACTOR = { corporate: 1.1, patron: 1.05, tradition: 1.0, development: 0.95, promoted: 0.9 } as const;
 
 export function standardTerms(world: World, p: Player, club: Club, factor: number): Terms {

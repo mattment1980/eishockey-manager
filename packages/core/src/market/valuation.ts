@@ -6,6 +6,7 @@ import { ageOn, overall, toDisplay } from '../ratings.ts';
 import { aboveLeagueCap } from '../development.ts';
 import type { Club, Contract, Perks, Player, Terms, World } from '@ehm/schema';
 import { PERK_COST, group, isImportDE, roleIdx } from './labels.ts';
+import { CAP_WISH } from '../config/market.ts';
 
 /** Gehaltsvorstellung (Jahresgehalt) */
 /**
@@ -196,8 +197,7 @@ export function credibilityOf(world: World, clubId: string): number {
   return world.market.credibility[clubId] ?? 0.8;
 }
 
-/** Abzug für Angebote aus einer Liga, deren Entwicklungsgrenze der Spieler schon erreicht hat */
-export const CAP_WISH = 0.3;
+export { CAP_WISH };
 
 /** Nutzenwert eines Angebots aus Sicht des Spielers (0 ≈ fair, > 0 attraktiv). */
 export function offerUtility(world: World, p: Player, clubId: string, terms: Terms, forSeason: number): number {

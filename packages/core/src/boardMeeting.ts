@@ -4,6 +4,7 @@ import { businessManager } from './sponsors/index.ts';
 import { bookExpense } from './economy.ts';
 import { humanClub } from './managers.ts';
 import { compOf, nextLeagueOf } from './leagues.ts';
+import { BOARD } from './config/board.ts';
 
 /**
  * Vorstandssitzung (Sommerpause, Phase Saisonbilanz).
@@ -18,16 +19,7 @@ import { compOf, nextLeagueOf } from './leagues.ts';
 export const GOALS = ['survival', 'prePlayoffs', 'quarterfinal', 'semifinal', 'title'] as const;
 export const GOAL_TEXT: Record<(typeof GOALS)[number], string> = { survival: 'Klassenerhalt', prePlayoffs: 'Pre-Playoffs', quarterfinal: 'Direkt ins Viertelfinale', semifinal: 'Halbfinale', title: 'Meisterschaft' };
 
-export const BOARD = {
-  /** Vertrauen, ab dem ein Ultimatum gestellt wird */
-  ULTIMATUM_BELOW: 35,
-  /** Vertrauen, ab dem der Vorstand mehr Geld freigibt */
-  AMBITION_FROM: 45,
-  /** Urlaub: Moral und Sommerfaktor */
-  REST_MORALE: 2,
-  PLANS_MORALE: -1.5,
-  PLANS_DEV: 1.03,
-};
+export { BOARD };
 
 export interface BoardPackage { id: string; label: string; text: string; salaryFactor: number; goalShift: number; grantShare: number }
 

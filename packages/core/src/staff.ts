@@ -5,6 +5,8 @@ import { toDisplay } from './ratings.ts';
 import { bookExpense } from './economy.ts';
 import { addNews, myNews } from './news.ts';
 import { fmtNum } from './format.ts';
+import { ROLE_LIMIT } from './config/market.ts';
+import { STAFF_TERM_DISCOUNT } from './config/market.ts';
 
 /**
  * Staff-Markt: vereinslose Trainer, Scouts und die medizinische Abteilung einstellen und entlassen.
@@ -17,10 +19,7 @@ export const STAFF_ROLE_LABEL: Record<StaffRole, string> = {
   youthCoach: 'Nachwuchstrainer', manager: 'Geschäftsführer', doctor: 'Mannschaftsarzt', physio: 'Physiotherapeut', athleticsCoach: 'Athletiktrainer',
 };
 
-/** Höchstzahl je Rolle in einem Verein */
-export const ROLE_LIMIT: Record<StaffRole, number> = {
-  headCoach: 1, assistantCoach: 2, goalieCoach: 1, youthCoach: 1, scout: 3, manager: 1, doctor: 1, physio: 1, athleticsCoach: 1,
-};
+export { ROLE_LIMIT };
 
 /** Wichtigster Wert einer Rolle (für Markt und Gehalt) */
 export const ROLE_MAIN: Record<StaffRole, keyof Staff['ratings']> = {
@@ -85,8 +84,7 @@ export function releaseStaff(world: World, staffId: string): World {
 
 // ---------- Vertragsgespräche mit dem Staff (Sommerpause, Kaderplanung) ----------
 
-/** Rabatt je zusätzlichem Vertragsjahr (Sicherheit ist dem Staff etwas wert) */
-export const STAFF_TERM_DISCOUNT = 0.03;
+export { STAFF_TERM_DISCOUNT };
 
 /** Staff des Vereins, dessen Vertrag mit dieser Saison endet */
 export const expiringStaff = (world: World, clubId: string) => world.staff.filter((s) => s.contract?.clubId === clubId && s.contract.untilSeason <= world.season);

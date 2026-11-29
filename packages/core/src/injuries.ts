@@ -9,6 +9,7 @@ import { groupOf } from './positions.ts';
 import { clamp } from './rng.ts';
 import { addNews, myNews } from './news.ts';
 import { humanClub } from './managers.ts';
+import { INJ } from './config/injuries.ts';
 
 /**
  * Verletzungen und medizinische Abteilung (Meilenstein 9, Konzept „verletzungen-und-medizin“):
@@ -31,18 +32,7 @@ export const INJURY: Record<InjuryKind, { label: string; days: [number, number];
   schwer: { label: 'Schwere Verletzung', days: [100, 190], relapse: 0.05, game: 2, training: 0 },
 };
 
-export const INJ = {
-  /** Grundrisiko je Spiel für einen Feldspieler mit 16 Minuten Eiszeit */
-  GAME_BASE: 0.011,
-  /** Grundrisiko je Trainingswoche bei mittlerer Belastung (5) */
-  TRAINING_BASE: 0.0042,
-  /** Torhüter verletzen sich seltener */
-  GOALIE: 0.35,
-  /** Anteil der Ausfallzeit, nach dem ein Spieler angeschlagen einsetzbar ist */
-  KNOCK_SHARE: 0.72,
-  /** Fitnessabzug (Punkte) für angeschlagene Spieler im Spiel */
-  KNOCK_FITNESS: 15,
-};
+export { INJ };
 
 
 export const injuryLabel = (k: InjuryKind) => INJURY[k].label;

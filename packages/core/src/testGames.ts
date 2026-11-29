@@ -14,6 +14,7 @@ import { bookExpense } from './economy.ts';
 import { averagePrice } from './stadium/index.ts';
 import { addNews } from './news.ts';
 import { fmtNum } from './format.ts';
+import { TEST } from './config/season.ts';
 
 /**
  * Testspiele in der Vorbereitung (Sommerpause ab dem Saisonwechsel).
@@ -23,15 +24,7 @@ import { fmtNum } from './format.ts';
  * Ungespielte Spiele simuliert der Ablauf der Sommerpause, wenn ihr Datum überschritten wird.
  */
 
-export const TEST = {
-  MIN: 4,
-  MAX: 6,
-  /** Heimvorteil in Testspielen (halbe Halle, wenig Stimmung) */
-  HOME_EDGE: C.HOME * 0.7,
-  /** Auslastung bei Testspielen und Anteil des Ticketpreises */
-  FILL: 0.35,
-  PRICE: 0.5,
-};
+export { TEST };
 
 /** Mögliche Termine: Freitage und Sonntage ab dem 7. August bis 3 Tage vor dem ersten Spieltag */
 export function testSlots(world: World): string[] {

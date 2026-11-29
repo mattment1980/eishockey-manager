@@ -1,79 +1,10 @@
 /** Stadion: Kennzahlen (ST) und Grundbausteine */
 import type { ClubProfile, ClubStadium, Stand, StandValues } from '@ehm/schema';
+import { ST } from '../config/stadium.ts';
 
 export const STAND_LABEL: Record<Stand, string> = { standing: 'Stehplatz', seated: 'Sitzplatz', business: 'Business/VIP' };
 
-export const ST = {
-  /** Fans je Punkt Fanbasis (Grundnachfrage) */
-  FANS_PER_POINT: 76,
-  /** KI-Vereine: Business-Spieltag bei offenen Sponsoren-Pflichtterminen jedes n-te Heimspiel */
-  AI_PROMO_EVERY: 8,
-  /** üblicher Preis in der Liga je Bereich (€), wird mit dem Vereinsprofil skaliert */
-  REF_PRICE: { standing: 16, seated: 25, business: 62 } as StandValues,
-  PROFILE_PRICE: { corporate: 1.14, patron: 1.05, tradition: 1.0, development: 0.9, promoted: 0.86 } as Record<ClubProfile, number>,
-  /** Aufteilung der Halle (Steh, Sitz, Business) nach Profil */
-  SEAT_SPLIT: { tradition: [0.6, 0.36, 0.04], corporate: [0.42, 0.5, 0.08], patron: [0.5, 0.44, 0.06], development: [0.58, 0.38, 0.04], promoted: [0.62, 0.35, 0.03] } as Record<ClubProfile, [number, number, number]>,
-  /** Preisempfindlichkeit je Bereich (Stehplatz am stärksten) */
-  ELASTICITY: { standing: 1.2, seated: 0.9, business: 0.6 } as StandValues,
-  /** akzeptierter Aufschlag in den Playoffs und bei Topspielen/Derbys */
-  ACCEPT_PLAYOFF: 0.25,
-  ACCEPT_TOP: 0.1,
-  /** Gästefans je Punkt Fanbasis des Gegners; Gästeblock höchstens dieser Anteil der Stehplätze */
-  AWAY_PER_POINT: 3.5,
-  AWAY_BLOCK: 0.1,
-  /** Anteil der abgewiesenen Stehplatz-Nachfrage, der auf Sitzplätze ausweicht */
-  SPILL: 0.35,
-  /** Wochentag (So … Sa) */
-  WEEKDAY: [0.04, -0.08, -0.06, -0.06, -0.05, 0, 0.04],
-  /** Catering: Ausgaben je Kopf (€) */
-  SPEND: { standing: 8, seated: 9, business: 30 } as StandValues,
-  LEVEL: {
-    basic: { label: 'Basis', spend: 0.85, cost: 0.34, staff: 0.85, lease: 0.8 },
-    standard: { label: 'Standard', spend: 1, cost: 0.38, staff: 1, lease: 1 },
-    premium: { label: 'Premium', spend: 1.2, cost: 0.42, staff: 1.25, lease: 1.2 },
-  },
-  PRICING: {
-    low: { label: 'günstig', spend: 0.9, mood: 0.12 },
-    normal: { label: 'normal', spend: 1, mood: 0 },
-    high: { label: 'teuer', spend: 1.08, mood: -0.12 },
-  },
-  /** Eigenbetrieb: Personal und Betrieb je Heimspiel und Platz (€) */
-  STAFF_PER_SEAT: 0.9,
-  /** Eigenbetrieb: Störfall je Heimspiel (Kühlung, Kasse, Hygiene) */
-  INCIDENT: 0.04,
-  /** Pächter: feste Pacht je Heimspiel und Platz (€) plus Umsatzbeteiligung */
-  LEASE_PER_SEAT: 2.2,
-  LEASE_SHARE: 0.08,
-  /** Fanshop: Umsatz je Monat und Punkt Fanbasis (€), Wareneinsatz, Größe */
-  SHOP_PER_POINT: 380,
-  SHOP_COST: 0.45,
-  SHOP: {
-    small: { label: 'klein', rev: 0.75, fixed: 2000 },
-    standard: { label: 'normal', rev: 1, fixed: 4000 },
-    large: { label: 'groß', rev: 1.3, fixed: 7000 },
-  },
-  SHOP_MONTH: { '01': 0.9, '02': 0.9, '03': 1.1, '04': 1, '05': 0.5, '06': 0.4, '07': 0.6, '08': 0.9, '09': 1.4, '10': 1, '11': 1, '12': 1.6 } as Record<string, number>,
-  /** Leitlinie des Geschäftsführers: Zielpreis relativ zum üblichen Preis */
-  STRATEGY: { fans: { label: 'fanfreundlich', price: 0.9 }, balanced: { label: 'ausgewogen', price: 1 }, profit: { label: 'gewinnorientiert', price: 1.12 } },
-  AI_STRATEGY: { corporate: 'profit', patron: 'balanced', tradition: 'balanced', development: 'fans', promoted: 'fans' } as Record<ClubProfile, ClubStadium['strategy']>,
-  /** Fanbasis: höchste Veränderung pro Saisonwechsel */
-  FANBASE_MAX: 3,
-  /** Planung: typischer Zuschlag aus Gästefans, Wochentag, Stars usw. gegenüber der Grundnachfrage */
-  PLAN_UPLIFT: 1.08,
-  /** Dauerkarten: Anteil der erwarteten Zuschauer je Bereich, höchstens Anteil der Plätze, Anwesenheit, Treue-Zuschlag */
-  ST_RATE: { standing: 0.38, seated: 0.45, business: 0.55 } as StandValues,
-  ST_MAX: 0.65,
-  ST_SHOW: 0.92,
-  ST_CAMPAIGN: {
-    none: { label: 'keine Kampagne', cost: 0, factor: { standing: 1, seated: 1, business: 1 } },
-    early: { label: 'Frühbucher-Aktion', cost: 8000, factor: { standing: 1.12, seated: 1.12, business: 1.05 } },
-    family: { label: 'Familienpaket', cost: 5000, factor: { standing: 1.1, seated: 1.1, business: 1 } },
-  },
-  /** Spieltagsaktion: Abnutzung je Wiederholung in den letzten 4 Heimspielen */
-  WEAR: 0.6,
-  /** Tagesschwankung der Zuschauer am Spieltag (±5 %, Wunsch Matthias); vorab gibt es nur Erwartung und Vorverkauf */
-  DAY_SWING: 0.05,
-};
+export { ST };
 
 export const r1 = (v: number) => Math.round(v * 10) / 10;
 export const sumOf = (v: StandValues) => v.standing + v.seated + v.business;

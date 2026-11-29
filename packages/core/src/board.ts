@@ -5,6 +5,7 @@ import { teamStrength } from './lineup.ts';
 import { ovrChange } from './development.ts';
 import { ageOn } from './ratings.ts';
 import { fmtK } from './format.ts';
+import { BOARD_WEIGHTS } from './config/board.ts';
 
 /**
  * Saisonbilanz des Vorstands (Sommerpause, Phase „Saisonbilanz“).
@@ -19,8 +20,7 @@ const GRADE_TEXT: Record<Grade, string> = { 2: 'sehr gut', 1: 'gut', 0: 'okay', 
 const toneOf = (g: number): Tone => (g >= 1 ? 'good' : g <= -1 ? 'bad' : 'mixed');
 const clampG = (x: number): Grade => Math.max(-2, Math.min(2, Math.round(x))) as Grade;
 
-/** Gewichte der Kategorien für die Veränderung des Vertrauens (Punkte je Notenstufe) */
-export const BOARD_WEIGHTS = { sport: 7, finance: 4, squad: 2, youth: 1, fans: 1 } as const;
+export { BOARD_WEIGHTS };
 
 const GOAL_LEVEL: Record<NonNullable<Club['seasonGoal']>, number> = { title: 4, semifinal: 3, quarterfinal: 2, prePlayoffs: 1, survival: 0 };
 

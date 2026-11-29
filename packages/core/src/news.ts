@@ -1,7 +1,7 @@
 import type { News, World } from '@ehm/schema';
+import { NEWS_MAX } from './config/season.ts';
 
-/** Länge des Nachrichten-Tickers */
-export const NEWS_MAX = 120;
+export { NEWS_MAX };
 
 /** Nachricht für den Verein des Managers */
 export const myNews = (date: string, text: string): News => ({ date, kind: 'info', text, mine: true });

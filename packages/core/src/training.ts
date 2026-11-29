@@ -9,6 +9,7 @@ import { familiarityKeys, familiarityValue, learningRate, trainFamiliarity, team
 import { isDefenseman } from './positions.ts';
 import { clamp } from './rng.ts';
 import { isHuman } from './managers.ts';
+import { TRAIN } from './config/training.ts';
 
 /**
  * Training (Meilenstein 8, Konzept „training“):
@@ -47,28 +48,7 @@ export const AUTO_PICK: Record<AutoPick, { label: string; text: string }> = {
   young: { label: 'Junge Spieler', text: 'Die jüngsten Spieler im Kader.' },
 };
 
-export const TRAIN = {
-  /** Entwicklungsumfang einer typischen Woche (Bezugsgröße für Faktor 1,0) */
-  DEV_REF: 1.65,
-  /** Wirkung des Umfangs auf das Entwicklungstempo: 0,85 + 0,15 × Umfang/Bezug, begrenzt */
-  DEV_MIN: 0.82,
-  DEV_MAX: 1.15,
-  /** Gewicht des Schwerpunkts bei der Verteilung auf die Attribute (Anteil 1,0 → Gewicht 1 + FOCUS_WEIGHT) */
-  FOCUS_WEIGHT: 2.2,
-  /** Einzeltraining: Tempo-Bonus bei durchgehendem Einzeltraining und Gewicht des Schwerpunkts */
-  INDIV_BOOST: 0.22,
-  INDIV_WEIGHT: 3,
-  /** Eingespieltheit je Einheit (Anteil des Lerntempos eines Spiels) */
-  FAM: 0.55,
-  /** Reihenchemie je Einheit (Anteil der Lücke zu 88) */
-  CHEM: 0.035,
-  /** Moralabzug bei 2 bzw. 3 harten Einheiten in einer Woche */
-  HARD2: -1.2,
-  HARD3: -3,
-  /** Erholungstempo zwischen den Spielen: neutral bei Belastung 5 */
-  RECOVERY_PER_LOAD: 0.04,
-  RECOVERY_PER_REGEN: 0.05,
-};
+export { TRAIN };
 
 /** Welche Attribute ein Schwerpunkt fördert */
 export const FOCUS_ATTRS: Record<IndividualFocus | 'tactics' | 'specialTeams' | 'lines', { skater: string[]; goalie: string[] }> = {

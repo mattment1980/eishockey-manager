@@ -5,6 +5,7 @@ import { rosterCount } from './market/index.ts';
 import { toDisplay } from './ratings.ts';
 import { addNews } from './news.ts';
 import { humanClubIds } from './managers.ts';
+import { YOUTH } from './config/development.ts';
 
 /**
  * Nachwuchsjahrgang: Jeder Verein bekommt im Sommer (Phase „Sommertraining“) einige 16- bis 17-Jährige
@@ -14,16 +15,7 @@ import { humanClubIds } from './managers.ts';
  * Erzeugt werden die Spieler in `packages/data` (Generator), hier stehen nur die Regeln.
  */
 
-export const YOUTH = {
-  /** Jahresgehalt eines Fördervertrags */
-  SALARY: 12_000,
-  /** Laufzeit in Saisons */
-  YEARS: 3,
-  /** Wie viele Talente KI-Vereine höchstens übernehmen */
-  AI_KEEP: 1,
-  /** Größe des Jahrgangs */
-  SIZE: 4,
-} as const;
+export { YOUTH };
 
 /** Talente aus dem Jahrgang eines Vereins, die noch auf eine Entscheidung warten */
 export const youthOf = (world: World, clubId: string): Player[] => world.players.filter((p) => p.youthClub === clubId && !p.contract);

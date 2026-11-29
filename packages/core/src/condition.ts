@@ -4,6 +4,7 @@ import { hash01, daysBetween } from './calendar.ts';
 import { toDisplay } from './ratings.ts';
 import { recoveryFactor } from './training.ts';
 import { clamp } from './rng.ts';
+import { COND } from './config/condition.ts';
 
 /**
  * Zustand der Spieler zwischen den Spielen:
@@ -13,19 +14,7 @@ import { clamp } from './rng.ts';
  *   Beständige Spieler schwanken weniger.
  */
 
-export const COND = {
-  /** Fitnessverlust je Eiszeitminute (Feldspieler) */
-  DRAIN_PER_MIN: 0.5,
-  /** Fitnessverlust Torhüter je 60 Minuten */
-  DRAIN_GOALIE: 9,
-  /** Erholung je Tag als Anteil des Rückstands auf 100 (Basis + Ausdauer je Anzeigepunkt) */
-  RECOVER_BASE: 0.2,
-  RECOVER_STAMINA: 0.008,
-  /** Rückkehr der Form zur Mitte je Spiel */
-  FORM_REVERT: 0.1,
-  /** Rückkehr zur Mitte je Spieltag ohne Einsatz */
-  FORM_REVERT_IDLE: 0.04,
-};
+export { COND };
 
 
 /** Erholung über `days` Tage (z. B. vor einem Spieltag) */

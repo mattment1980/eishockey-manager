@@ -1,0 +1,16 @@
+/**
+ * Alle Stellschrauben des Spiels, je Bereich eine Datei. Übersicht mit Prüfbefehlen: docs/parameter.md.
+ */
+export * from './engine.ts';
+export * from './development.ts';
+export * from './condition.ts';
+export * from './training.ts';
+export * from './chemistry.ts';
+export * from './injuries.ts';
+export * from './market.ts';
+export * from './stadium.ts';
+export * from './events.ts';
+export * from './sponsors.ts';
+export * from './economy.ts';
+export * from './board.ts';
+export * from './season.ts';

@@ -1,14 +1,9 @@
 /** Markt: Kosten und Bezeichnungen (Perks, Rollen, Versprechen) */
 import { posGroup } from '../positions.ts';
 import type { Contract, Perks, Player, PromiseType } from '@ehm/schema';
+import { PERK_COST } from '../config/market.ts';
 
-export const PERK_COST: Record<keyof Perks, number[]> = {
-  housing: [0, 9_000, 15_000, 24_000],
-  car: [0, 4_000, 7_000, 12_000],
-  flights: [0, 2_500, 5_000, 7_500],
-  family: [0, 5_000, 10_000],
-  extras: [0, 3_000, 6_000],
-};
+export { PERK_COST };
 export const PERK_LABEL: Record<keyof Perks, { title: string; levels: string[] }> = {
   housing: { title: 'Wohnen', levels: ['keine', 'Wohnung', 'große Wohnung', 'Haus'] },
   car: { title: 'Auto', levels: ['keins', 'Kleinwagen', 'Mittelklasse', 'Oberklasse'] },

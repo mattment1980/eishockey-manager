@@ -7,6 +7,7 @@ import { hasTrait } from './chemistry.ts';
 import { trainingDev, clearTrainingLog } from './training.ts';
 import { planOf, planWeights, advanceRetrain } from './summerPlans.ts';
 import { isHuman } from './managers.ts';
+import { DEV } from './config/development.ts';
 
 /**
  * Spielerentwicklung und Alterung (Konzept „spielerentwicklung“):
@@ -17,38 +18,7 @@ import { isHuman } from './managers.ts';
  * Alle Werte bleiben ganzzahlig: Bruchteile werden deterministisch gerundet (Zufall aus Spieler, Monat, Attribut).
  */
 
-export const DEV = {
-  /** Anteil der Lücke zum Potenzial, der pro Jahr geschlossen wird (vor allen Faktoren) */
-  YEAR_RATE: 0.19,
-  /** Anteil des Jahres, der auf die 8 Saisonmonate entfällt (Rest im Sommer) */
-  SEASON_SHARE: 0.3,
-  /** Streuung der „Sommerform“ (log-normal, Mittelwert 1): wie gut ein Spieler den Sommer genutzt hat */
-  SUMMER_FORM_SD: 0.55,
-  SEASON_MONTHS: 8,
-  /** Tempo nach Talent: 0,5 Sterne → 0,6 … 3 Sterne → 1,0 … 5 Sterne → 1,32 */
-  TALENT_MIN: 0.6,
-  TALENT_PER_STAR: 0.16,
-  /** Abbau je Jahr ab Altersgrenze (interne Punkte je Jahr über der Grenze) */
-  DECLINE_PHYSICAL_FROM: 29,
-  DECLINE_PHYSICAL: 3,
-  DECLINE_TECH_FROM: 31,
-  DECLINE_TECH: 1.8,
-  DECLINE_MENTAL_FROM: 35,
-  DECLINE_MENTAL: 1,
-  /** Torhüter reifen und altern etwa zwei Jahre später */
-  GOALIE_AGE_SHIFT: 2,
-  /** Chance auf einen Entwicklungssprung im Sommer (bei großer Lücke) */
-  JUMP_CHANCE: 0.12,
-  /**
-   * Entwicklungsgrenze je Liga-Stufe (interne Punkte, 95 = Anzeige 9,5; Entscheidung Matthias 29.11.2026):
-   * Oberliga ≈ 9,5, 2. Liga ≈ 13,5, 1. Liga ohne Grenze. Darüber stagniert der Spieler und will in eine höhere Liga.
-   */
-  LEVEL_CAP: { 2: 135, 3: 95, 4: 85 } as Record<number, number>,
-  /** Anteil des normalen Wachstums oberhalb der Grenze */
-  CAP_STALL: 0.1,
-  /** Starke Spieler entwickeln sich in höheren Ligen schneller: ab Gesamtstärke `from` Faktor `factor` */
-  LEVEL_BOOST: { 1: { from: 115, factor: 1.15 }, 2: { from: 110, factor: 1.05 } } as Record<number, { from: number; factor: number }>,
-} as const;
+export { DEV };
 
 /** Liga-Stufe für die Entwicklung – nur mit mehreren spielenden Ligen (eine Liga allein hat keine Grenze) */
 function devLevel(world: World, clubId: string | null | undefined): number | null {

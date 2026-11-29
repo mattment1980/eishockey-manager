@@ -1,6 +1,8 @@
 import type { World, Player, Club, TraitId, Fixture } from '@ehm/schema';
 import type { MatchResult } from './engine/types.ts';
 import { toDisplay } from './ratings.ts';
+import { CHEM_START } from './config/chemistry.ts';
+import { CAPTAIN_PICK } from './config/chemistry.ts';
 
 /**
  * Chemie & Moral (Light):
@@ -10,7 +12,7 @@ import { toDisplay } from './ratings.ts';
  */
 
 export const pairKey = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
-export const CHEM_START = 30;
+export { CHEM_START };
 
 export function hasTrait(p: Player, id: TraitId): number {
   const t = p.traits.find((x) => x.id === id);
@@ -64,11 +66,7 @@ export function captainOf(world: World, club: Club): Player | null {
   return [...roster].sort((a, b) => b.skater.leadership + hasTrait(b, 'leader') * 40 - (a.skater.leadership + hasTrait(a, 'leader') * 40))[0] ?? null;
 }
 
-/**
- * Kapitänswahl für die neue Saison (Kaderplanung in der Sommerpause): `null` = automatisch (bester Leader).
- * Ein neuer Kapitän freut sich (+6 Moral), ein abgesetzter Kapitän ist enttäuscht (−5, Teamplayer nur −2).
- */
-export const CAPTAIN_PICK = { NEW: 6, DEPOSED: -5, DEPOSED_TEAMPLAYER: -2 };
+export { CAPTAIN_PICK };
 export function chooseCaptain(world: World, clubId: string, playerId: string | null): World {
   const club = world.clubs.find((c) => c.id === clubId);
   if (!club?.matchplan) return world;

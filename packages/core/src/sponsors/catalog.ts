@@ -1,6 +1,7 @@
 /** Sponsoring: Flächen, Partner-Typen, Kennzahlen (SPON), Fantasienamen */
 import { hash01 } from '../calendar.ts';
 import type { Club, SponsorBonus, SponsorSlot, SponsorType } from '@ehm/schema';
+import { SPON } from '../config/sponsors.ts';
 
 export const SLOT: Record<SponsorSlot, { label: string; area: string; share: number; termine: [number, number]; types: Partial<Record<SponsorType, number>> }> = {
   main: { label: 'Hauptsponsor', area: 'Trikotbrust', share: 0.27, termine: [2, 4], types: { konzern: 3, mittelstand: 2, bank: 2, brauerei: 1, autohaus: 1, startup: 1 } },
@@ -24,21 +25,7 @@ export const TYPE: Record<SponsorType, { label: string; wants: string; pay: numb
   startup: { label: 'Start-up', wants: 'Aufmerksamkeit – zahlt gut, kann aber pleitegehen', pay: 1.25, bonusShare: 0.2, patience: 0.55, flex: [1.1, 1.3] },
 };
 
-export const SPON = {
-  /** Wert eines Pflichttermins (Anteil am Grundbetrag) beim Verhandeln */
-  TERMIN_VALUE: 0.07,
-  /** Zufriedenheit: Abzug je fehlendem Pflichttermin am Saisonende */
-  MISSED_TERMIN: 12,
-  /** Ausstieg bei Zufriedenheit unter */
-  QUIT_BELOW: 15,
-  /** Insolvenzrisiko eines Start-ups pro Monat */
-  STARTUP_BANKRUPT: 0.012,
-  /** Chance je Monat und freier Fläche auf ein Angebot während der Saison */
-  MIDSEASON_OFFER: 0.35,
-  /** Angebote während der Saison sind weniger wert */
-  MIDSEASON_VALUE: 0.75,
-  MAX_ROUNDS: 3,
-};
+export { SPON };
 
 export const k1 = (v: number) => Math.round(v / 1000) * 1000;
 
