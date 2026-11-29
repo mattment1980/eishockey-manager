@@ -49,8 +49,8 @@ export function RinkLines() {
   return (
     <>
       <rect x="0" y="0" width="200" height="85" rx="28" fill="#eef5fb" stroke="#9fb3c8" strokeWidth="1" />
-      <line x1="11" y1="3" x2="11" y2="82" stroke="#d94848" strokeWidth="0.6" />
-      <line x1="189" y1="3" x2="189" y2="82" stroke="#d94848" strokeWidth="0.6" />
+      <line x1="11" y1="6.4" x2="11" y2="78.6" stroke="#d94848" strokeWidth="0.6" />
+      <line x1="189" y1="6.4" x2="189" y2="78.6" stroke="#d94848" strokeWidth="0.6" />
       <line x1="75" y1="0" x2="75" y2="85" stroke="#2f6fd6" strokeWidth="1.6" />
       <line x1="125" y1="0" x2="125" y2="85" stroke="#2f6fd6" strokeWidth="1.6" />
       <line x1="100" y1="0" x2="100" y2="85" stroke="#d94848" strokeWidth="1.4" />

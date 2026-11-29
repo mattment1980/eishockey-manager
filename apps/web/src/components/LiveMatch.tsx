@@ -60,7 +60,11 @@ export function LiveMatch({ result, sides, mySide, plan, format, playoff, subtit
   const [now, setNow] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [speed, setSpeed] = useState<Speed>('normal');
-  const [tab, setTab] = useState<LiveTab>('ticker');
+  // Am PC läuft der Ticker neben der Eisfläche, unten startet dann „Team“
+  const [tab, setTab] = useState<LiveTab>(() => (typeof window !== 'undefined' && window.matchMedia?.('(min-width: 1100px)').matches ? 'team' : 'ticker'));
+
+  // Live-Spiel beginnt oben, damit Anzeigetafel, Eis und Ticker gemeinsam im Bild sind
+  useEffect(() => { window.scrollTo({ top: 0 }); }, []);
 
   const endT = useMemo(() => Math.max(...result.events.map((e) => e.t), ...result.ticker.map((t) => t.t)), [result]);
   const finished = now >= endT;
@@ -159,44 +163,61 @@ export function LiveMatch({ result, sides, mySide, plan, format, playoff, subtit
 
   return (
     <div className="stack">
-      <section className="scoreboard">
-        {subtitle && <div className="sb-sub">{subtitle}</div>}
-        <div className="sb-team arena" style={{ '--club': sides[0].colors.primary } as CSSProperties}><span className="sb-crest"><Crest club={sides[0]} size={48} /></span><span>{sides[0].shortName}</span></div>
-        <div className="sb-mid">
-          <div className="sb-score"><b>{shownScore[0]}</b><b>{shownScore[1]}</b></div>
-          <div className="sb-clock">
-            {finished ? `Ende${result.decidedIn === 'OT' ? ' n.V.' : result.decidedIn === 'SO' ? ' n.P.' : ''}` : `${periodName} · ${mmss(elapsed)}`}
-          </div>
+      <div className="live-layout">
+        <div className="live-main">
+          <section className="scoreboard">
+            {subtitle && <div className="sb-sub">{subtitle}</div>}
+            <div className="sb-team arena" style={{ '--club': sides[0].colors.primary } as CSSProperties}><span className="sb-crest"><Crest club={sides[0]} size={48} /></span><span>{sides[0].shortName}</span></div>
+            <div className="sb-mid">
+              <div className="sb-score"><b>{shownScore[0]}</b><b>{shownScore[1]}</b></div>
+              <div className="sb-clock">
+                {finished ? `Ende${result.decidedIn === 'OT' ? ' n.V.' : result.decidedIn === 'SO' ? ' n.P.' : ''}` : `${periodName} · ${mmss(elapsed)}`}
+              </div>
+            </div>
+            <div className="sb-team away arena" style={{ '--club': sides[1].colors.primary } as CSSProperties}><span className="sb-crest"><Crest club={sides[1]} size={48} /></span><span>{sides[1].shortName}</span></div>
+          </section>
+          {(!showRink || tickerNow.length === 0) && <div className="live-moment" style={{ '--club': moment.color } as CSSProperties}><PageBanner img={moment.img} title={moment.title} sub={moment.sub} /></div>}
+          {showRink && <LiveRink result={result} now={now} run={run} sides={sides} colors={iceColors} byId={byId} caption={caption} />}
+          {timeline && (showRink || finished) && <PressureMeter tl={timeline} now={finished ? endT : now} sides={sides} colors={iceColors} />}
         </div>
-        <div className="sb-team away arena" style={{ '--club': sides[1].colors.primary } as CSSProperties}><span className="sb-crest"><Crest club={sides[1]} size={48} /></span><span>{sides[1].shortName}</span></div>
-      </section>
-      {(!showRink || tickerNow.length === 0) && <div className="live-moment" style={{ '--club': moment.color } as CSSProperties}><PageBanner img={moment.img} title={moment.title} sub={moment.sub} /></div>}
-      {showRink && <LiveRink result={result} now={now} run={run} sides={sides} colors={iceColors} byId={byId} caption={caption} />}
-      {timeline && (showRink || finished) && <PressureMeter tl={timeline} now={finished ? endT : now} sides={sides} colors={iceColors} />}
-
-      {!finished ? (
-        <div className="controls">
-          <div className="segmented small-seg">
-            {(['slow', 'normal', 'fast'] as Speed[]).map((s) => (
-              <button key={s} className={speed === s ? 'on' : ''} onClick={() => setSpeed(s)}>{s === 'slow' ? 'Langsam' : s === 'normal' ? 'Normal' : 'Schnell'}</button>
-            ))}
-          </div>
-          <button className="btn" onClick={() => setPlaying((p) => !p)}>{playing ? 'Pause' : 'Weiter'}</button>
-          {run && <button className="btn ghost" onClick={() => { const a = active.current; if (a) a.start = -1e9; }}>Szene überspringen</button>}
-          <button className="btn ghost" onClick={() => { active.current = null; setRun(null); doneUntil.current = endT; nowRef.current = endT; setNow(endT); }}>Zum Ergebnis</button>
-        </div>
-      ) : (
-        <button className="btn primary big block" onClick={onDone} disabled={busy}>{busy ? 'Simuliere übrige Spiele …' : doneLabel}</button>
-      )}
+        <aside className="live-side">
+          {!finished ? (
+            <div className="controls">
+              <div className="segmented small-seg">
+                {(['slow', 'normal', 'fast'] as Speed[]).map((s) => (
+                  <button key={s} className={speed === s ? 'on' : ''} onClick={() => setSpeed(s)}>{s === 'slow' ? 'Langsam' : s === 'normal' ? 'Normal' : 'Schnell'}</button>
+                ))}
+              </div>
+              <button className="btn" onClick={() => setPlaying((p) => !p)}>{playing ? 'Pause' : 'Weiter'}</button>
+              {run && <button className="btn ghost" onClick={() => { const a = active.current; if (a) a.start = -1e9; }}>Szene überspringen</button>}
+              <button className="btn ghost" onClick={() => { active.current = null; setRun(null); doneUntil.current = endT; nowRef.current = endT; setNow(endT); }}>Zum Ergebnis</button>
+            </div>
+          ) : (
+            <button className="btn primary big block" onClick={onDone} disabled={busy}>{busy ? 'Simuliere übrige Spiele …' : doneLabel}</button>
+          )}
+          <section className="card flush live-ticker">
+            <h3 className="live-ticker-head">Ticker</h3>
+            <ul className="ticker">
+              {tickerNow.length === 0 && <li className="muted">Gleich geht's los …</li>}
+              {tickerNow.map((t, i) => (
+                <li key={i} className={`tk-${t.type}`}>
+                  <span className="tk-time">{t.period <= 3 ? `${t.period}.` : 'OT'} {t.clock}</span>
+                  <span className="tk-text">{t.text}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </aside>
+      </div>
 
       <div className="tabs">
         {([['ticker', 'Ticker'], ['team', 'Team'], ['lines', 'Reihen'], ['players', 'Spieler'], ['map', 'Schüsse'], ['coach', 'Coaching']] as [LiveTab, string][]).map(([id, l]) => (
-          <button key={id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>{l}</button>
+          <button key={id} className={`${tab === id ? 'on' : ''}${id === 'ticker' ? ' tab-ticker' : ''}`} onClick={() => setTab(id)}>{l}</button>
         ))}
       </div>
 
       {tab === 'ticker' && (
-        <section className="card flush">
+        <section className="card flush tab-ticker-panel">
           <ul className="ticker">
             {tickerNow.length === 0 && <li className="muted">Gleich geht's los …</li>}
             {tickerNow.map((t, i) => (

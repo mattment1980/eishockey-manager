@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { MatchResult, Side } from '@ehm/core';
 import type { Club, Player } from '@ehm/schema';
 import { RinkLines } from './Rink.tsx';
@@ -182,7 +182,7 @@ export function LiveRink({ result, now, sides, colors, byId, run, caption }: Pro
         )}
       </svg>
       {scene && b ? (
-        <ol className="lr-commentary">
+        <ol className="lr-commentary" style={{ '--club': colors[scene.side] } as CSSProperties}>
           {scene.beats.slice(0, b.i + 1).map((x, i) => (
             <li key={i} className={i === b.i ? `now${x.flash ? ' goal' : ''}` : ''}>{x.text}</li>
           ))}
