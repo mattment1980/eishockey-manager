@@ -240,7 +240,7 @@ Offene Punkte: Tore ins leere Tor zu selten (0,15 statt 0,3–0,5 je Spiel), Üb
 
 ## Nächste Schritte
 
-Reihenfolge festgelegt von Matthias am 29.11.2026: erst Aufräumen und Lücken schließen, dann Bilder, dann 12b.
+Reihenfolge festgelegt von Matthias am 29.11.2026: erst Aufräumen und Lücken schließen, dann Bilder, dann Spieldarstellung, dann 12b. Start erst, wenn die laufende Grafik-Sitzung gemergt ist (keine parallelen Umbauten).
 
 1. **Prio 1 – Malus für Spieler auf fremder Position** in der Engine (Center ↔ Flügel klein, Seitenwechsel sehr klein, Sturm ↔ Abwehr groß; Torhüter nie). Macht die Positionsumschulung spürbar. Parameter in `engine/constants.ts`, danach `pnpm sim calibrate 10`; Aufstellungsautomatik und Reihen-Ansicht zeigen den Malus.
 2. **Prio 2 – Aufräumen** (alles, was nach Aufräumen aussieht, steht hier oben):
@@ -249,7 +249,8 @@ Reihenfolge festgelegt von Matthias am 29.11.2026: erst Aufräumen und Lücken s
    - Dominanz des stärksten Vereins (Falkenstein fast jedes Jahr Meister)
    - Lücken in bestehenden Systemen: Eiszeit-Versprechen nachverfolgen, Sperre automatisch, Events und Spieltagsaktionen auch für KI-Vereine, Staff-Vertragsgespräche (statt automatischer Verlängerung), Kapitänswahl in der Kaderplanung, Sponsorenzeile in den Phasenberichten
 3. **Prio 3 – Bilder und Stimmung:** Bilder für Events, Zeitungsberichte, Sommerpause usw. Vorher das Design gemeinsam durchgehen; Claude liefert eine Liste, wo im Spiel überall Bilder gut wären. Gehört zu den weiteren Grafik-Schritten (wichtigste Seiten einzeln, Texturen, Stadionbild, Wappen-Upload, Sponsorenlogos auf Trikot/Bande/Halle – Details `docs/sponsoring.md`).
-4. **Meilenstein 12b – Stadionausbau** (Plätze je Bereich, Komfort, Logen, Bauzeit, Finanzierung; Nachfrage-Überhang aus 12a als Grundlage)
-5. Vorgemerkt (28.11.2026): **Jugendarbeit mit Investition** – mehr Geld in die Nachwuchsarbeit (Akademie, Jugendtrainer) = bessere Nachwuchsjahrgänge; **Spielfeld-Grafik im Live-Spiel** – Eisfläche parallel zum Ticker, Schüsse und Tore als Punkte
-6. Weitere Ausbauten: Verletzung im Spiel mit Ticker-Meldung, Zuschauer/Stimmung im Live-Ticker, Rivalitäten in der Datenwerkstatt, Sponsoren mit Bedingungen, Testspiele gegen Gäste/Turnier
-7. Später: mehrere Spielstände, Manager-Karriere mit Vereinswechsel (auch nach Entlassung), Multiplayer
+4. **Spieldarstellung spannender machen** (vorgezogen von Matthias, 29.11.2026): Live-Spiel interessanter gestalten – Spielfeld-Grafik parallel zum Ticker (wo läuft das Spiel gerade, Schüsse und Tore als Punkte); Vorschlag für weitere Spannungselemente vorher mit Matthias abstimmen
+5. **Meilenstein 12b – Stadionausbau** (Plätze je Bereich, Komfort, Logen, Bauzeit, Finanzierung; Nachfrage-Überhang aus 12a als Grundlage)
+6. Vorgemerkt (28.11.2026): **Jugendarbeit mit Investition** – mehr Geld in die Nachwuchsarbeit (Akademie, Jugendtrainer) = bessere Nachwuchsjahrgänge
+7. Weitere Ausbauten: Verletzung im Spiel mit Ticker-Meldung, Zuschauer/Stimmung im Live-Ticker, Rivalitäten in der Datenwerkstatt, Sponsoren mit Bedingungen, Testspiele gegen Gäste/Turnier
+8. Später: mehrere Spielstände, Manager-Karriere mit Vereinswechsel (auch nach Entlassung), Multiplayer
