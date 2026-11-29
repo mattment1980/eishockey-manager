@@ -1,0 +1,23 @@
+# Entscheidungen von Matthias
+
+Grundsatzentscheidungen (Kurzfassung). Detailentscheidungen stehen im jeweiligen Fachdokument (`docs/*.md`) und im Claude-Projekt.
+
+- Fantasienamen + Editor + komfortabler Datenimport
+- Multiplayer-fähig angelegt, zuerst private Ligen; übrige Vereine KI; Ligen modular zuschaltbar; Manager können Vereine wechseln
+- Hierarchie Welt → Land → Liga → Verein
+- Text-Ticker mit Live-Stats (Reihen, Probleme, Breakout usw.)
+- Taktik vorher als Regeln festlegen, dann laufen lassen
+- Attribute 1–20, grob sichtbar, über Scouting genauer (4 Stufen)
+- Zufall moderat: Favorit gewinnt meistens, aber nicht immer
+- Traits ändern sich über die Karriere (Trainer, Mitspieler, Mentoren)
+- Chemie-System mit Charakteren von Spielern und Staff, kombiniert mit Moral
+- Wirtschaft realistisch; Geschäftsführer optional; Hallenausbau später
+- V1 Einzelspieler-Test mit DEL2-Modell
+- Spielerentwicklung hybrid: monatlich kleine Schritte + großer Schritt im Sommer
+- Reihenfolge ab 27.11.2026: Training → Verletzungen & Medizin → Events → Sponsoring → Stadionbetrieb & Zuschauer → Stadionausbau; Multiplayer hinten angestellt
+- Falkenstein/Etat (29.11.2026): Etat-Unterschiede bleiben, ein Lauf darf sich auszahlen; Rollenversprechen, die der Kader nicht hergibt, wirken in Verhandlungen negativ
+- Live-Spiel (29.11.2026): kein Eingreifen während des Spiels, damit der Online-Modus funktioniert; Fokus Darstellung, Kommentar-Ticker, Vorbericht, Three Stars
+- Live-Spiel Darstellung (29.11.2026, nach Prototyp 1): Grundbild nur Drittel in Vereinsfarbe des Teams mit der Scheibe + Puck; Spieler nur in Szenen (große Chancen, Tore, Strafen), langsam, mit Kommentar Takt für Takt unter dem Eis; Tor mit viel „Trara“; Spielerbänke unter der Eisfläche weg, Einheit auf dem Eis oben neben den Strafbänken; Druckmeter unter der Eisfläche. Zeitlupe vor Toren verworfen (verrät das Tor, wirkte komisch)
+- Stadion (M12a): 3 Platzbereiche, Spieltagsaktionen je Heimspiel, Catering Eigenbetrieb/Pächter, Zuschauer-Menge und -Stimmung wirken auf den Heimvorteil, Dauerkarten später
+- Bilder (29.11.2026): Stimmungsbilder mit ChatGPT nach `bilder-liste.md`; fehlende Bilder vorerst als Platzhalter
+- Architektur (29.11.2026): Parameter zentral in `packages/core/src/config/` (TypeScript, kein Selbst-Editieren vorerst), Events künftig deklarativ (Sonderfälle mit Code), zwei Prüfroutinen (voll / Parameter), schlanke Doku bei Parameteränderungen – Projekt `architektur-review.md`

@@ -5,19 +5,7 @@ Fantasienamen, ereignisbasierte Match-Engine mit Text-Ticker und Live-Statistike
 
 ## Stand
 
-| Meilenstein | Inhalt | Status |
-|---|---|---|
-| 1 Fundament | Monorepo, Schemas, Zufallsgenerator, Weltgenerator (DEL2-Modell, 14 Vereine) | ✅ |
-| 2 Engine v0 + Kalibrierung | Ereignisbasierte Simulation, Ticker, Statistiken, Massensimulation | ✅ |
-| 3 Oberfläche | Vereinswahl, Kader, Reihen, Taktik, Spiel mit Live-Ticker, Live-Stats und Schusskarte | ✅ |
-| 4 Saison | Spielplan, Spieltage, Tabelle, Pre-Playoffs, Playoffs, Playdowns, Statistiken, KI-Torhüterrotation und Spielstile | ✅ |
-| 5a Kalender, Wirtschaft, Scouting | Spieltermine, Wechselfrist, Monatsbuch, Zuschauer, Sponsoren, Vorstand, Liquiditätsprognose, Scouting mit Kenntnisstufen | ✅ |
-| 5b Markt & Verträge | Wettbieten um Vertragsspieler, Vorverträge, Perks, Prämien, Klauseln, Versprechen, Kaderplaner, KI-Markt, Saisonwechsel der Verträge | ✅ |
-| 6a Taktik je Situation | Special-Teams-Formationen, Torhüter raus, Matchups mit letztem Wechsel, Coaching-Regeln mit Regelplätzen, Coaching-Report | ✅ |
-| 6b Chemie & Moral | Traits im Spiel, Moral, Teamklima, Reihenchemie, Kapitän, Kabine | ✅ |
-| 7 Saisonwechsel & Daten | Entwicklung, Nachwuchs, Import/Export, Editor | offen |
-
-Ausführlicher Stand, Entscheidungen und nächste Schritte: [docs/uebergabe.md](docs/uebergabe.md)
+V1.0 online (vier Ligen mit Auf-/Abstieg). Einstieg, nächste Schritte und Wegweiser: [docs/uebergabe.md](docs/uebergabe.md) · Verlauf: [CHANGELOG.md](CHANGELOG.md) · Stellschrauben: [docs/parameter.md](docs/parameter.md)
 
 ## Schnellstart
 
@@ -45,7 +33,7 @@ packages/core     Spiellogik ohne UI/DB: Engine, Aufstellung, Spielplan, Tabelle
 packages/data     Weltgenerator, DEL2-Modell-Konfiguration, Import/Export
 apps/sim-cli      Kommandozeile für Simulation und Kalibrierung
 apps/web          Browser-Oberfläche (React + Vite), Simulation im Web Worker
-docs/             Kalibrierungsberichte
+docs/             Übergabe, Parameter-Karte, Backlog, Fachdokumente
 tests/            Vitest-Tests
 ```
 

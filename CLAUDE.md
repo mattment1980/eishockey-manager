@@ -1,39 +1,44 @@
 # Hinweise für Claude
 
-- Sprache im Spiel und in Doku: Deutsch. Code-Bezeichner: Englisch.
-- Spiellogik gehört nach `packages/core` und bleibt frei von UI/DB-Abhängigkeiten (reine Funktionen, Zufall nur über `Rng` mit Startwert).
-  Ausnahme: Was neue Spieler oder Staff erzeugt (Weltgenerator, Saisonwechsel, Ablauf der Sommerpause), liegt in `packages/data`, weil es den Generator braucht. Die eigentlichen Regeln (z. B. Entwicklung, Trainingslager) bleiben in `core`; `data` ruft sie nur auf.
-- Datenformat ändert sich nur über `packages/schema` (eine Datei je Bereich, z. B. `player.ts`, `club.ts`, `offseason.ts`; `index.ts` sammelt alles); bei Brüchen `SCHEMA_VERSION` erhöhen und Migration in `packages/data/src/io.ts` ergänzen.
-- Engine-Parameter nur in `packages/core/src/engine/constants.ts` ändern und danach `pnpm sim calibrate 10` laufen lassen; Ergebnis in `docs/kalibrierung.md` festhalten.
+**Einstieg:** zuerst `docs/uebergabe.md` (kurz: Stand, nächste Schritte, Wegweiser). Weitere Doku nur lesen, wenn die Aufgabe sie braucht. Für Zahlen/Balancing direkt `docs/parameter.md`.
+
+## Regeln
+
+- Sprache im Spiel und in Doku: Deutsch. Code-Bezeichner: Englisch. Keine realen Vereins-, Spieler- oder Ligamarken; nur Fantasienamen.
+- Spiellogik gehört nach `packages/core` und bleibt frei von UI/DB-Abhängigkeiten (reine Funktionen, Zufall nur über `Rng` mit Startwert). Ausnahme: Was neue Spieler oder Staff erzeugt (Weltgenerator, Saisonwechsel, Ablauf der Sommerpause), liegt in `packages/data`; die Regeln selbst bleiben in `core`, `data` ruft sie nur auf.
+- Datenformat ändert sich nur über `packages/schema` (eine Datei je Bereich, `index.ts` sammelt); bei Brüchen `SCHEMA_VERSION` erhöhen und Migration in `packages/data/src/io.ts` ergänzen.
+- Stellschrauben: wo sie liegen und wie sie geprüft werden, steht in `docs/parameter.md`. Neue Balancing-Zahlen nicht mitten in die Logik schreiben, sondern als benannte Konstante zu den vorhandenen Parametern des Bereichs.
 - Vor jedem Commit: `pnpm typecheck && pnpm test`.
-- Reine Umbauten (ohne gewollte Verhaltensänderung): vorher und nachher `pnpm fingerprint` – die Hashes müssen gleich bleiben (zwei Läufe: nur KI und mit Manager-Verein). Bei reinen CSS-Umbauten Bildschirmfotos vorher/nachher vergleichen.
-- Gemeinsame Hilfen nutzen statt neu schreiben: `positions.ts` (Positionsgruppen), `managers.ts` (`isHuman`, `humanClub`), `news.ts` (`addNews`, `myNews`), `format.ts` (`fmtNum`, `fmtK`), `clamp` aus `rng.ts`, `seasonLabel` aus `history.ts`.
-- Keine realen Vereins-, Spieler- oder Ligamarken; nur Fantasienamen.
+- Reine Umbauten (ohne gewollte Verhaltensänderung): vorher und nachher `pnpm fingerprint` – Hashes müssen gleich bleiben (zwei Läufe: nur KI und mit Manager-Verein). Reine CSS-Umbauten: Bildschirmfotos vorher/nachher.
+- Gemeinsame Hilfen nutzen statt neu schreiben: `positions.ts`, `managers.ts` (`isHuman`, `humanClub`), `news.ts` (`addNews`, `myNews`), `format.ts` (`fmtNum`, `fmtK`), `clamp` aus `rng.ts`, `seasonLabel` aus `history.ts`, Liga-Helfer aus `leagues.ts`.
 
-## Aufbau (Kurzfassung)
+## Doku pflegen
 
-- `packages/core/src/engine/`: Match-Engine. `match.ts` hält Zustand und Ablauf; die Bereiche liegen als Methoden in eigenen Dateien (`lines`, `rules`, `modifiers`, `phases`, `shots`, `penalties`, `shootout`) und werden per `Object.assign` an die Klasse gehängt. Neue Methode = Funktion mit `this: MatchSim` in der passenden Datei exportieren.
-- Ligen: `packages/core/src/leagues.ts` (Helfer `compOf`, `humanComp`, `rulesOf`, `leagueMoves` …; nie `world.competitions[0]` annehmen), Ligen/Vorlagen in `packages/data/src/leagueSystem.ts`; Auf-/Abstieg in `data/transition.ts` (`leagueAssignment`). Siehe `docs/ligensystem.md`.
-- `packages/core/src/`: `competition.ts` (Spielplan, Serien, Staffeln), `standings.ts` (Tabelle, Form, Teamstatistik), `matchday.ts` (Ablauf eines Spieltags), dazu je Teilsystem eine Datei (economy, scouting, chemistry, condition, familiarity, offseason, development, youth …); große Teilsysteme als Ordner mit `index.ts`: `market/` (labels, valuation, offers, ai), `sponsors/` (catalog, offers, negotiate, season), `stadium/` (constants, prices, demand, seasonTickets, catering, settle, planning, actions). Entwicklungs-Parameter stehen in `DEV` (`development.ts`); nach Änderungen `pnpm sim seasons 10` prüfen (Ligastärke und Alter müssen über die Jahre stabil bleiben).
-- `packages/data/src/`: Generator, Saisonwechsel, Sommerpause-Ablauf, Nachwuchs-Erzeugung (`youth.ts`), Import/Export (`io.ts` JSON, `csv.ts` CSV mit Spaltenzuordnung), `rebuild.ts` (Datensatz vor Spielbeginn neu aufbauen). Formeln, die Engine und Anzeige teilen (z. B. `effectiveRating`, `formMoraleMod`), stehen in `ratings.ts`.
-- `apps/web/src/store.tsx`: Spielstand. Jede Eingabe des Managers läuft als Aktion über `act`; während einer Simulation (`simulate`) werden Aktionen gemerkt und auf das Ergebnis erneut angewendet. Neue Eingaben deshalb immer als Aktion anlegen, nie direkt `setSave` – in der passenden Gruppe `store/teamActions.ts`, `store/businessActions.ts` oder `store/summerActions.ts`; Speichern/Laden in `store/persistence.ts`.
-- `apps/web/src/views/`: ein Ordner je Reiter (`club`, `squad`, `lineup`, `training`, `staff`, `matchday`, `offseason`, `league`, dazu `workshop` und `menu` = Hauptmenü). `App.tsx` startet immer im Hauptmenü (Bildschirme `menu | game | editor`); Spielstand laden/sichern, Editor und Einstellungen liegen dort.
-- `apps/web/src/ui.tsx`: globale Fenster (Spielerprofil, Vereinskader) und Mouseover. Spieler- und Vereinsnamen immer über `PlayerName` / `ClubName` anzeigen; Tooltips über das Attribut `data-tip`.
-- `apps/web/src/views/workshop/`: Datenwerkstatt (Editor, Import-Assistent, Export). Vor Spielbeginn alles editierbar, im laufenden Spiel nur Namen und Farben (Entscheidung Matthias).
-- Stimmungsbilder: Dateien in `apps/web/public/images/`, Zuordnung in `apps/web/src/images.ts` (Liste `FILES`, `*` = Graustufen, wird mit der Vereinsfarbe eingefärbt; Helfer `eventImage`, `actionImage`, `campImage`, `phaseImage`, `arenaImage`). Anzeige immer über `components/Scene.tsx` (`Scene`, `PageBanner`); fehlt ein Bild, erscheint ein Platzhalter. Sponsorenlogos über `sponsorLogo` (images.ts) und `components/SponsorLogo.tsx` (`SponsorLogo`, `SponsorShowcase`, `JerseyPreview`): Konzerne fertiges Logo, sonst Bildmarke + Name, weil die Namen aus Bausteinen entstehen.
-- `apps/web/src/styles/`: `base.css` (Grundlagen), `views.css` (sammelt `styles/views/01-…09-*.css` je Bereich; Reihenfolge = Kaskade), `components.css` (gemeinsame Bausteine), `features.css` (Markt-Baum, Sommerpause, Drag & Drop). Neue Regeln in die passende Datei, bestehende Regel ändern statt eine zweite mit demselben Selektor anzulegen. Ecken im TV-Look: Flächen und Knöpfe eckig (`--radius: 0`, Eingabefelder `--radius-sm`), Schilder/Chips als Parallelogramm (`clip-path`), rund nur Wappen, Porträts und Punkte; abgeschnittene Ecke (`--cut-corner`) nur für Vereinsblock, Paarung und Profilkopf.
-- `packages/core/src/stadium/`: Zuschauer, Preise, Catering, Fanshop, Heimvorteil (`ST` in `constants.ts`); Spieltagsaktionen als Katalog in `stadium/actions.ts`. Nach Änderungen an der Nachfrage `npx tsx scripts/econ-check.ts 4 2026` prüfen (Auslastung ≈ 75–80 %, Heimvorteil Ø ≈ 0,04).
-- Sommerpause: Phasen in `core/offseason.ts`, Ablauf in `data/offseason.ts`, Exit-Gespräche als Katalog in `core/exitTalks.ts` (`TOPICS`), Testspiele in `core/testGames.ts`, Saisonfinale in `awards.ts`, Vorstandssitzung in `boardMeeting.ts`, Pressekonferenz/Trikot in `mediaDay.ts` (`PRESS`), Trainingslager in `camp.ts` (`CAMPS`, `CAMP_EVENTS`), Dauerkarten in `stadium/seasonTickets.ts`, Sommerpläne und Positionsumschulung in `summerPlans.ts` (`PLANS`), Combine und Talenteabend in `combine.ts`, Staff-Vertragsgespräche in `staff.ts`, Kapitänswahl in `chemistry.ts` (`chooseCaptain`), Saisonvorschau (Magazin „Eiszeit“) in `preview.ts`; neue Felder der Sommerpause in `OffseasonSchema`; Fahrplan in `docs/sommerpause.md`.
-- Events: Katalog in `core/eventCatalog.ts`, Ablauf in `core/events.ts` – gilt für alle Vereine (KI plant Termine über `planAiTermine`, entscheidet Zufallsereignisse sofort); Nachrichten nur für den Manager-Verein. Sperren über `Player.suspended` (`isAvailable` berücksichtigt sie).
-- Kommentar im Live-Spiel: Katalog als Daten in `core/commentary/catalog.ts` (Bedingungen `if`/`not`, Gewicht, `once`), Auswahl in `say.ts`, Kontext in `context.ts`, Ablauf in `narrator.ts`; die Engine-Tickerzeilen bleiben für Protokolle, das Live-Spiel zeigt den Erzähler. Nach Änderungen `npx tsx scripts/commentary-check.ts 10` lesen.
-- Sounds: Dateien in `apps/web/public/sounds/`, Zuordnung und Pegel nur in `apps/web/src/sound.ts` (Objekt `sound`: `play`, `setLive`, `setAmbience`, `update`); Einstellungen über `store/persistence.ts`.
-- `tests/`: je Bereich eine Datei (`world`, `engine`, `season`, `market`, `team`, `training`, `injuries`, `events`, `development`, `data`, `stadium`, `summer`, `commentary`), gemeinsame Testwelt in `helpers.ts`.
+- **Reine Parameteränderung:** eine Zeile im `CHANGELOG.md` (alter → neuer Wert, Anlass, wichtigste Kennzahl) und ggf. Kommentar am Wert. `docs/uebergabe.md` nicht anfassen; Fachdokument nur, wenn eine Kennzahl ihren Zielbereich verlässt.
+- **Neue Funktion/Umbau:** kurzer Abschnitt oben im `CHANGELOG.md`; Fachdokument (`docs/*.md`) bei neuen Regeln; `docs/uebergabe.md` nur, wenn sich Stand oder nächste Schritte ändern (bleibt ≤ 3 KB); offene Punkte nach `docs/backlog.md`; neue Grundsatzentscheidungen nach `docs/entscheidungen.md`; neue Stellschrauben in `docs/parameter.md`.
+- Im Claude-Projekt nur die Kurzfassung `uebergabe-stand.md` aktuell halten; maßgeblich ist das Repo.
 
-## Leitplanken: später auch als App (PWA, Tauri) spielbar
+## Aufbau (Wegweiser)
 
-Entscheidung Matthias (29.11.2026): Das Spiel soll später auch ohne Browser laufen (installierbare Web-App, danach Desktop-App mit Tauri). Umsetzung ganz am Ende; bis dahin nichts bauen, was das verhindert:
-- Einzelspieler läuft komplett im Gerät, ohne Server und ohne Internet. Online-Funktionen (Multiplayer) kommen später als Zusatz über eine eigene Schnittstelle, nie als Pflicht für das Einzelspiel.
-- Keine externen Quellen zur Laufzeit (CDN, Google Fonts, Bild-URLs, Analyse-Dienste); alle Dateien liegen im Paket, Pfade relativ bzw. über `BASE_PATH`.
-- Spielstand und Vorlage nur über `store/persistence.ts` lesen und schreiben (später austauschbar gegen Dateien/IndexedDB); kein neuer direkter Zugriff auf `localStorage` an anderen Stellen. Kleine Ansichts-Einstellungen (z. B. Filter) sind ok.
-- Herunterladen/Hochladen von Dateien nur über die vorhandenen Hilfen (`download.ts`, Import im Store), damit eine App sie durch eigene Dialoge ersetzen kann.
-- Spiellogik bleibt in `packages/core` plattformneutral (keine Browser-APIs wie `window`, `document`, `localStorage`).
+- **Engine** `core/src/engine/`: `match.ts` hält Zustand und Ablauf; Bereiche als Methoden in `lines`, `rules`, `modifiers`, `phases`, `shots`, `penalties`, `shootout` (per `Object.assign` an die Klasse). Neue Methode = Funktion mit `this: MatchSim` in der passenden Datei.
+- **Ligen** `core/src/leagues.ts` (`compOf`, `humanComp`, `rulesOf`, `leagueMoves` …; nie `world.competitions[0]` annehmen), Ligen/Vorlagen in `data/src/leagueSystem.ts`, Auf-/Abstieg in `data/transition.ts` (`leagueAssignment`); `docs/ligensystem.md`.
+- **Saison** `core/src/`: `competition.ts` (Spielplan, Serien, Staffeln), `standings.ts`, `matchday.ts` (Ablauf eines Spieltags), je Teilsystem eine Datei (economy, scouting, chemistry, condition, familiarity, offseason, development, youth, training, injuries, staff …); große Teilsysteme als Ordner: `market/`, `sponsors/`, `stadium/`. Formeln für Engine und Anzeige (`effectiveRating`, `formMoraleMod`) in `ratings.ts`.
+- **Daten** `data/src/`: Generator, Saisonwechsel, Sommerpause-Ablauf, Nachwuchs (`youth.ts`), Import/Export (`io.ts` JSON, `csv.ts`), `rebuild.ts`.
+- **Kataloge (Inhalte als Daten):** Events `core/eventCatalog.ts` (Ablauf `events.ts`, gilt für alle Vereine; Nachrichten nur für den Manager-Verein; Sperren über `Player.suspended`), Spieltagsaktionen `stadium/actions.ts`, Exit-Gespräche `exitTalks.ts` (`TOPICS`), Trainingslager `camp.ts`, Pressekonferenz `mediaDay.ts` (`PRESS`), Sommerpläne `summerPlans.ts`, Kommentar `commentary/catalog.ts` (Auswahl `say.ts`, Kontext `context.ts`, Ablauf `narrator.ts`; das Live-Spiel zeigt den Erzähler, Engine-Ticker bleibt für Protokolle).
+- **Sommerpause:** Phasen `core/offseason.ts`, Ablauf `data/offseason.ts`, dazu `testGames`, `awards`, `boardMeeting`, `combine`, `preview` (Magazin „Eiszeit“), `stadium/seasonTickets`, Kapitänswahl `chemistry.ts` (`chooseCaptain`); neue Felder in `OffseasonSchema`; `docs/sommerpause.md`.
+- **Store** `web/src/store.tsx`: jede Eingabe als Aktion über `act` (während `simulate` gemerkt und erneut angewendet) – nie direkt `setSave`; Gruppen `store/teamActions.ts`, `businessActions.ts`, `summerActions.ts`; Speichern/Laden nur `store/persistence.ts`.
+- **Oberfläche** `web/src/views/`: ein Ordner je Reiter (`club`, `squad`, `lineup`, `training`, `staff`, `matchday`, `offseason`, `league`, `workshop`, `menu`); `App.tsx` startet im Hauptmenü (`menu | game | editor`). Datenwerkstatt: vor Spielbeginn alles editierbar, im laufenden Spiel nur Namen und Farben. Globale Fenster in `ui.tsx`; Namen immer über `PlayerName` / `ClubName`, Tooltips über `data-tip`.
+- **Bilder:** Dateien `web/public/images/`, Zuordnung `web/src/images.ts` (`FILES`, `*` = Graustufen → Vereinsfarbe), Anzeige nur über `components/Scene.tsx` (`Scene`, `PageBanner`; fehlt ein Bild → Platzhalter); Sponsorenlogos `sponsorLogo` + `components/SponsorLogo.tsx`. Porträts `web/src/portraits.ts`.
+- **Sounds:** Dateien `web/public/sounds/`, Zuordnung und Pegel nur in `web/src/sound.ts`; Einstellungen über `store/persistence.ts`.
+- **CSS** `web/src/styles/`: `base.css`, `views.css` (sammelt `views/01-…10-*.css`, Reihenfolge = Kaskade), `components.css`, `features.css`. Bestehende Regel ändern statt zweite mit gleichem Selektor. TV-Look: Flächen/Knöpfe eckig (`--radius: 0`, Eingabefelder `--radius-sm`), Schilder/Chips als Parallelogramm, rund nur Wappen/Porträts/Punkte, `--cut-corner` nur für Vereinsblock, Paarung, Profilkopf.
+- **Tests** `tests/`: je Bereich eine Datei, gemeinsame Testwelt in `helpers.ts`. Prüfskripte in `scripts/` (`fingerprint`, `econ-check`, `league-check`, `commentary-check`).
+- Pakete und Ablauf eines Spieltags ausführlich: `docs/aufbau.md`.
+
+## Leitplanken: später auch als App (PWA, Tauri)
+
+Entscheidung Matthias (29.11.2026), Umsetzung ganz am Ende; bis dahin nichts bauen, was das verhindert:
+- Einzelspieler läuft komplett im Gerät, ohne Server und Internet; Online-Funktionen später als Zusatz über eigene Schnittstelle.
+- Keine externen Quellen zur Laufzeit (CDN, Google Fonts, Bild-URLs, Analyse-Dienste); Pfade relativ bzw. über `BASE_PATH`.
+- Spielstand und Vorlage nur über `store/persistence.ts`; kein neuer direkter `localStorage`-Zugriff (kleine Ansichts-Einstellungen sind ok).
+- Herunterladen/Hochladen nur über `download.ts` bzw. Import im Store.
+- `packages/core` bleibt plattformneutral (kein `window`, `document`, `localStorage`).

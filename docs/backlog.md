@@ -1,0 +1,67 @@
+# Backlog – offene Arbeitspakete und Parking Lot
+
+Reihenfolge der V1.1 wird vor dem Start mit Matthias festgelegt. Erledigtes wandert ins `CHANGELOG.md`.
+
+## Architektur-Review (vor V1.1, Entscheidung Matthias 29.11.2026)
+
+- ~~A – Doku verschlanken~~ erledigt 29.11.2026
+- **B – Stellschrauben an einen Ort:** `packages/core/src/config/` je Bereich, Balancing-Zahlen aus der Logik dorthin, jeder Wert mit Kommentar (Wirkung, Spanne); reiner Umbau, `pnpm fingerprint` gleich. Dazu `pnpm check:full` und `pnpm check:params`; Regeln in `CLAUDE.md`.
+- **C – Inhalte als Daten:** Events zuerst deklarativ (Bedingung, Chance, Effekte; Sonderfälle mit Code), danach Spieltagsaktionen, Exit-Gespräche, Camp-Ereignisse; UI-Texte zentral; gemeinsames Verzeichnis für Bilder/Sounds/Porträts.
+- Details: Claude-Projekt `architektur-review.md`
+
+## V1.1 – Arbeitspakete
+
+**Live-Spiel (AP 1, Rest)**
+- Vorbericht vor dem Spiel und Three Stars danach (Bild `match/three-stars` liegt bereit)
+- Sponsoren auf Bande und Eis (Logos und Vorlagen liegen bereit)
+- Sound Paket 2: Raunen bei Gegentor, Pfiffe/Buhrufe, Fangesänge, Schuss/Pfosten, Check an die Bande, Orgel-Einwürfe, weitere Songs (Dateien liefert Matthias; Liste im Projekt `sound-liste.md`)
+
+**AP 2 – Stadionausbau (12b)**
+- Ziel: Halle ausbauen, zu große Nachfrage aus 12a in Einnahmen verwandeln
+- Umfang: Plätze je Bereich (Steh, Sitz, Business), Komfort, Logen, Bauzeit (z. B. über den Sommer), Finanzierung (Eigenmittel, Kredit, Zuschuss von Stadt/Gesellschaftern); Bild `stadium/baustelle` liegt bereit
+- Vorher klären: Ausbaustufen fest oder frei? Einschränkungen während der Bauzeit? Wer bezahlt was?
+- Prüfen: `npx tsx scripts/econ-check.ts 4 2026`, `pnpm sim seasons 10`
+
+**AP 3 – Jugendarbeit mit Investition**
+- Investitionsstufen im Etat, Wirkung auf Anzahl und Potenzial der Talente (`core/youth.ts`, `data/youth.ts`), Anzeige beim Talenteabend
+- Prüfen: `pnpm sim seasons 10` (Ligastärke und Alter stabil)
+
+**Magazin „Eiszeit“ monatlich** (Wunsch Matthias; fiktiver Name, keine reale Marke)
+- Titelgeschichte, Tabellenlage und Formkurven, Spieler/Torhüter des Monats, Top-Scorer, Aufsteiger/Absteiger, Markt-Gerüchte, Verletzungen, Zuschauer-Rekorde, Vereins-Stories (auch aus Events), Interview-Zitat
+- Baut auf `preview.ts` auf; Bilder `media/zeitung-hintergrund`, `media/interview-zone`; Ausgaben im Archiv nachlesbar
+
+## Parking Lot
+
+**Kleinkram** – hier neue Kleinigkeiten sammeln und gemeinsam abräumen.
+
+**Grafik**
+- Wappen-Upload bzw. Wappen-Platzhalter (10 Wappen in `images/crests/` liegen bereit)
+- Trikot-Vorlagen Heim, Auswärts, Sonder (liegen bereit)
+- Reserve-Logos aus Paket 12 als zusätzliche Sponsoren (Fantasienamen wie Krümelquell, Voltquell)
+- Sponsoren auf Ärmel und Helm
+- Texturen
+- Markt- und Scoutinglisten mit Porträts, Staff-Markt, Sommerpause-Seiten, Datenwerkstatt
+
+**Spiel**
+- Verletzung mitten im Spiel mit Ticker-Meldung und Szene (braucht Engine-Änderung, verändert Ergebnisse – geparkt, Matthias 29.11.2026)
+- Live-Spiel: Ergebnis sichern, wenn der Browser während des Spiels geschlossen wird
+- Zuschauer und Stimmung im Live-Ticker
+- Rivalitäten in der Datenwerkstatt
+- Sponsoren mit Bedingungen
+- Lizenzverfahren für den Aufstieg (in V1.0 bewusst weggelassen, Auf-/Abstieg rein sportlich)
+- Testspiele gegen Gäste oder Turniere
+- Transfermarkt in der Sommerpause
+- Vertragsgespräche mit Staff ausbauen, Ersatzlizenz bei Langzeitverletzung
+
+**Beobachten**
+- Kalibrierung: Ein-Tor-Spiele und Verlängerungen am unteren Rand, Corsi > 2:1 noch über 5 % (`docs/kalibrierung.md`)
+- Wirtschaft: seit den KI-Events höhere Gewinne (490–560 statt 285–350 T€), Auslastung 80–81 % (Ziel 75–80 %); bei Bedarf Sponsorenbeträge leicht senken
+- Falkenstein: in Testwelt (Startwert 5) auffällig wenige Verletzte, Ursache ungeklärt
+- Ligen: Oberliga steigt noch leicht (`docs/ligensystem.md`)
+
+**Später**
+- Spielen ohne Browser (ganz am Ende): erst PWA, dann Desktop-App mit Tauri; bis dahin Leitplanken in `CLAUDE.md`
+- mehrere Spielstände
+- Manager-Karriere mit Vereinswechsel (auch nach Entlassung)
+- Entwicklung der Charakterzüge über die Karriere
+- Multiplayer (Server, Accounts, private Ligen)
