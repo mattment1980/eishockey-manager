@@ -63,3 +63,10 @@ table.stats.roster-table td .tag:first-child { margin-left: 0; }
 .range-pair input { width: 70px; background: var(--panel-2); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 7px; font: inherit; }
 .attr-filter { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; align-items: center; }
 .attr-filter .select { min-width: 0; }
+.quick-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.filter-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px 14px; }
+.chip-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.fchip { background: var(--panel-2); border: 1px solid var(--line); color: var(--text); font: inherit; font-size: 0.82rem; padding: 3px 10px; cursor: pointer; clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
+.fchip small { color: var(--muted); margin-left: 3px; }
+.fchip.on { background: var(--ice); color: #06121f; border-color: var(--ice); font-weight: 700; }
+.fchip.on small { color: #06121f; }
