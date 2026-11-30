@@ -25,7 +25,7 @@ Stand: 30.11.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 - **L-06** Spielberichte der letzten Spiele nochmal ansehen (z. B. unter Liga oder Klick auf das letzte Ergebnis in der Kopfzeile) · M
 - **W-09** Finanz-Historie: unter Finanzen eine Saison wählen und deren Abschlussbilanz sehen · M
 - **T-07** Training: Fitness, Moral und Eingespieltheit auf dem Trainingsreiter zeigen · S
-- **T-05** Zuschauerzahl sichtbar machen – klein, aber zu sehen (Ort klären: Live-Spiel/Spielbericht?) · S
+- **T-05** Zuschauerzahl klein in der Anzeigetafel des Live-Spiels zeigen (nur dort, Matthias 30.11.2026) · S
 - **T-08** Bug: Ausklappmenü „Schnell weiter“ (Woche) wird abgeschnitten – Ursache `.cockpit-bar { overflow: hidden }` in `styles/views/08-matchday.css` · S
 - **S-13** Offenes Angebot: in der Spielerübersicht immer zeigen, bis wann sich der Spieler entscheidet · S
 - **S-14** Meldung, sobald sich ein Spieler auf ein Angebot entscheidet (Zusage oder Absage) · S
