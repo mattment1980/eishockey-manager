@@ -101,3 +101,16 @@
 .sound-row { display: grid; grid-template-columns: minmax(150px, 1fr) minmax(120px, 2fr) 44px; gap: 12px; align-items: center; }
 .sound-row input[type='range'] { width: 100%; accent-color: var(--ice); }
 .sound-row input[type='range']:disabled { opacity: 0.4; }
+
+/* Saisonkalkulation (V1.1) */
+.season-calc { display: flex; flex-direction: column; gap: 10px; }
+.calc-assumptions { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.calc-assumptions select { width: 100%; }
+.calc-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 640px) { .calc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.calc-table td:not(:first-child), .calc-table th:not(:first-child) { text-align: right; white-space: nowrap; }
+.calc-table tr.exp:first-of-type td { border-top: 0; }
+.calc-table tr.inc + tr.exp td { border-top: 2px solid var(--line); }
+.calc-table td.warn { color: var(--warn); font-weight: 700; }
+.calc-rules ol { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 4px; }
+.calc-rules summary { cursor: pointer; font-weight: 700; }

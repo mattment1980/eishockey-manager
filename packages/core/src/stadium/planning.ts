@@ -13,7 +13,7 @@ import type { GameForecast } from './demand.ts';
 import { averagePrice, cateringMode, changePrices, pricesOf, refPrices, roundPrice, seatsOf } from './prices.ts';
 
 /** Erwartung je Heimspiel ohne Sondereinflüsse (Saisonplanung, Liquiditätsprognose) */
-export function expectedHomeGame(world: World, club: Club): { fans: number; tickets: number; catering: number } {
+export function expectedHomeGame(world: World, club: Club): { fans: number; tickets: number; catering: number; cateringIncome: number; cateringCosts: number } {
   const seats = seatsOf(club), p = pricesOf(club), ref = refPrices(club);
   const base = club.fanBase * ST.FANS_PER_POINT * (0.5 + 0.4 * (club.fanBase / 100)) * ST.PLAN_UPLIFT;
   const att = map((s) => Math.min(seats[s], base * (seats[s] / club.arena.capacity) * clamp(Math.pow(ref[s] / p[s], ST.ELASTICITY[s]), 0.3, 1.8)));
@@ -23,7 +23,8 @@ export function expectedHomeGame(world: World, club: Club): { fans: number; tick
   const cat = cateringOf(world, club, fc, null, null);
   // Störfälle mit ihrem Erwartungswert statt des Zufallswurfs
   const incident = cateringMode(club) === 'own' ? ST.INCIDENT * 6000 : 0;
-  return { fans: total, tickets, catering: cat.income - (cat.costs - cat.incident) - incident };
+  const cateringCosts = cat.costs - cat.incident + incident;
+  return { fans: total, tickets, catering: cat.income - cateringCosts, cateringIncome: cat.income, cateringCosts };
 }
 
 /** Erwarteter Fanshop-Gewinn einer Saison */

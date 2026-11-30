@@ -9,6 +9,8 @@ import { PROMISE_LABEL, contractCost, group, isImportDE } from './labels.ts';
 import { availability, checkLimits, decisionDateFor, marketPlayers, marketNews, sign, submitOffer, tendency } from './offers.ts';
 import { credibilityOf, expectedRole, expectedSalary, marketSalary, offerUtility, reservation } from './valuation.ts';
 import { TARGET } from '../config/market.ts';
+import { AI_MONEY } from '../config/economy.ts';
+import { seasonOutlook } from '../budget.ts';
 
 /** Spieler mit offenen Angeboten entscheiden sich (bei Frist oder klar bestem Angebot). */
 function decide(world: World): World {
@@ -70,6 +72,11 @@ function aiRound(world: World): World {
     const committed = roster.reduce((s, p) => s + contractCost((forSeason === season ? p.contract : p.nextContract?.clubId === club.id ? p.nextContract : p.contract)!), 0)
       + myOpen.reduce((s, o) => s + contractCost(o.terms), 0);
     let budget = club.finances.salaryBudget - committed - w.staff.filter((s) => s.contract?.clubId === club.id).reduce((s, x) => s + x.contract!.salary, 0);
+    // Vorsicht bei knapper Kasse: Hochrechnung unter 0 kürzt den Spielraum (Lücken lassen sich weiter mit günstigen Spielern füllen)
+    const outlook = seasonOutlook(w, club);
+    if (outlook < 0) budget = Math.max(Math.min(budget, 60_000), budget + outlook * AI_MONEY.SHORTFALL_FACTOR);
+    const cautious = outlook < club.finances.budget * AI_MONEY.UPGRADE_MIN_OUTLOOK || club.finances.frozen;
+    const maxContract = club.finances.salaryBudget * AI_MONEY.MAX_CONTRACT_SHARE;
     // Wer viel Gehaltsrahmen frei hat, bietet mehr (reiche Vereine holen sich die Besten)
     const room = club.finances.salaryBudget > 0 ? Math.min(0.5, Math.max(0, budget / club.finances.salaryBudget)) : 0;
     const factor = PROFILE_FACTOR[club.profile] * (1 + 0.6 * room);
@@ -94,7 +101,7 @@ function aiRound(world: World): World {
       let missing = TARGET[g] - count(g);
       // Vereine mit freiem Gehaltsrahmen rüsten in der Kaderplanung auf: ein deutlich besserer Spieler als ihr schwächster
       const weakest = Math.min(...roster.filter((p) => group(p.position) === g).map(overall), 999);
-      let upgrades = missing <= 0 && nextSeasonPhase && room >= 0.15 ? 1 : 0;
+      let upgrades = missing <= 0 && nextSeasonPhase && room >= 0.15 && !cautious ? 1 : 0;
       if (missing <= 0 && !upgrades) continue;
       pool ??= marketPlayers(w, club.id);
       const imports = roster.filter(isImportDE).length + myOpen.filter((o) => isImportDE(byId.get(o.playerId)!)).length;
@@ -113,6 +120,7 @@ function aiRound(world: World): World {
         const cost = contractCost(terms);
         if (cost > budget && budget < 40_000) continue;
         if (cost > budget * 1.1) continue;
+        if (cost > maxContract) continue; // kein Einzelvertrag, der den Gehaltsrahmen sprengt
         const res = submitOffer(w, p.id, club.id, terms);
         if (res.response.kind === 'interested' || res.response.kind === 'accepted') {
           w = res.world;

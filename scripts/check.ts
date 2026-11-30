@@ -27,7 +27,7 @@ const AREAS: Record<string, { tests: string[]; extra?: string }> = {
   stadium: { tests: ['stadium', 'eventKatalog'] },
   events: { tests: ['eventKatalog', 'events'], extra: 'npx tsx scripts/event-check.ts [id …] [--sim]' },
   sponsors: { tests: ['stadium', 'market'] },
-  economy: { tests: ['stadium', 'season'] },
+  economy: { tests: ['stadium', 'season', 'budget'] },
   board: { tests: ['summer', 'team'] },
   season: { tests: ['summer', 'eventKatalog', 'matchInfo'] },
   leagues: { tests: ['leagues'], extra: 'npx tsx scripts/league-check.ts 2' },

@@ -1,5 +1,5 @@
-import { useMemo } from 'react';
-import { liquidityForecast, payrollOf, CATEGORY_LABEL, INCOME, EXPENSE, GOAL_LABEL, formatMonth, formatDate, type LedgerCategory, compOf } from '@ehm/core';
+import { useMemo, useState } from 'react';
+import { budgetOverview, seasonCalc, ASSUMPTION_LABEL, DEBT, type PlanAssumptions, liquidityForecast, payrollOf, CATEGORY_LABEL, INCOME, EXPENSE, GOAL_LABEL, formatMonth, formatDate, type LedgerCategory, compOf } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { euro } from '../../labels.ts';
 
@@ -8,6 +8,7 @@ const mio = (v: number) => `${(v / 1e6).toFixed(2).replace('.', ',')} Mio €`;
 export function Finances() {
   const { world, club } = useStore();
   const forecast = useMemo(() => (club ? liquidityForecast(world, club.id) : []), [world, club]);
+  const overview = useMemo(() => (club ? budgetOverview(world, club.id) : null), [world, club]);
   if (!club) return null;
   const f = club.finances;
   const pay = payrollOf(world, club.id);
@@ -26,10 +27,12 @@ export function Finances() {
     <div className="stack">
       <section className="kpis">
         <div className="kpi"><span>Kontostand</span><strong className={f.balance < 0 ? 'loss' : ''}>{euro(f.balance)}</strong></div>
-        <div className="kpi"><span>Prognose Saisonende</span><strong className={end && end.balance < 0 ? 'loss' : ''}>{end ? euro(end.balance) : '–'}</strong></div>
+        <div className="kpi"><span>Hochrechnung Saisonende</span><strong className={overview && overview.endBalance < 0 ? 'loss' : ''}>{overview ? euro(overview.endBalance) : end ? euro(end.balance) : '–'}</strong></div>
         <div className="kpi"><span>Ergebnis bisher</span><strong className={inc + exp < 0 ? 'loss' : 'win'}>{euro(inc + exp)}</strong></div>
         <div className="kpi"><span>Etat</span><strong>{mio(f.budget)}</strong></div>
       </section>
+
+      {overview && <SeasonCalc ov={overview} />}
 
       <section className="card">
         <h3>Liquidität</h3>
@@ -103,5 +106,90 @@ function LiquidityChart({ data, today }: { data: { month: string; income: number
       <path d={line(data.slice(splitAt), splitAt)} fill="none" stroke="var(--ice)" strokeWidth="2" strokeDasharray="4 4" />
       {data.map((d, i) => (i % 2 === 0 ? <text key={d.month} x={x(i)} y={H - 6} textAnchor="middle" fontSize="9" fill="var(--muted)">{formatMonth(d.month, true)}</text> : null))}
     </svg>
+  );
+}
+
+const SIGNED = (v: number) => (v > 0 ? `+${euro(v)}` : euro(v));
+type Key = keyof PlanAssumptions;
+const KEYS: [Key, string, string][] = [
+  ['attendance', 'Zuschauer', 'Faktor auf die erwarteten Zuschauer je Heimspiel (Ticketing, Catering)'],
+  ['playoffs', 'Playoffs', 'Zusätzliche Heimspiele in der Nachsaison'],
+  ['bonus', 'Prämien', 'Punkteprämien der Spieler (und Playoff-Prämie ab Viertelfinale)'],
+  ['reserve', 'Transferreserve', 'Geld, das du für Neuverpflichtungen während der Saison zurücklegst'],
+];
+
+/** Saisonkalkulation: Annahmen, Plan/Ist/Hochrechnung je Kategorie, Folgen von Schulden (V1.1) */
+function SeasonCalc({ ov }: { ov: ReturnType<typeof budgetOverview> }) {
+  const { world, club, setSeasonPlan } = useStore();
+  const [draft, setDraft] = useState<PlanAssumptions>(ov.assumptions);
+  const preview = useMemo(() => (club && !ov.fixed ? seasonCalc(world, club.id, draft) : null), [world, club, draft, ov.fixed]);
+  if (!club) return null;
+  const change = (k: Key, v: string) => { const a = { ...draft, [k]: v } as PlanAssumptions; setDraft(a); setSeasonPlan(a, false); };
+  const label = (c: string) => (c === 'reserve' ? 'Transferreserve' : CATEGORY_LABEL[c as LedgerCategory]);
+  const isIncome = (c: string) => INCOME.includes(c as LedgerCategory);
+  const deviation = (row: { plan: number; projection: number }) => {
+    if (!ov.fixed || !row.plan) return '';
+    const d = row.projection - row.plan; // positiv = besser als Plan (Einnahmen höher bzw. Ausgaben geringer)
+    const rel = Math.abs(d) / Math.max(1, Math.abs(row.plan));
+    return rel < 0.03 ? '' : d > 0 ? 'win' : rel > 0.1 ? 'loss' : 'warn';
+  };
+  const planResult = preview ? preview.result : ov.plan;
+  return (
+    <section className="card season-calc" data-tour="season-calc">
+      <div className="row-between"><h3>Saisonkalkulation {world.season}/{String(world.season + 1).slice(2)}</h3>
+        <span className={`tag ${ov.fixed ? '' : 'warn'}`}>{ov.fixed ? `festgeschrieben am ${formatDate(club.finances.plan!.fixedOn!)}` : 'Entwurf'}</span></div>
+      {(ov.frozen || ov.carry > 0 || ov.penalty > 0) && (
+        <div className="alert">
+          {ov.frozen && <div><b>Transfersperre:</b> Das Konto liegt unter der Kreditlinie (−{euro(ov.creditLine)}). Neue Spieler können erst wieder verpflichtet werden, wenn es darüber liegt.</div>}
+          {ov.carry > 0 && <div><b>Sanierung:</b> Wegen des Fehlbetrags der Vorsaison ist der Etat um {euro(ov.carry)} gekürzt.</div>}
+          {ov.penalty > 0 && <div><b>Lizenzauflage:</b> {ov.penalty} Punkte Abzug in der Hauptrunde.</div>}
+        </div>
+      )}
+      {!ov.fixed && (
+        <>
+          <p className="small muted">Lege fest, womit du rechnest. Die Zahlen kommen aus Spielplan, Verträgen, Sponsoren und Stadionpreisen. Festgeschrieben dient der Plan als Maßstab für die ganze Saison.</p>
+          <div className="calc-assumptions">
+            {KEYS.map(([k, l, tip]) => (
+              <label key={k} className="field" data-tip={tip}>
+                <span>{l}</span>
+                <select value={draft[k]} onChange={(e) => change(k, e.target.value)}>
+                  {Object.entries(ASSUMPTION_LABEL[k]).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+                </select>
+              </label>
+            ))}
+          </div>
+          <p className="small muted">Ticketpreise stellst du unter Verein › Stadion ein – sie fließen direkt in die Kalkulation ein.</p>
+        </>
+      )}
+      <div className="kpis calc-kpis">
+        <div className="kpi"><span>Plan-Ergebnis</span><strong className={planResult < 0 ? 'loss' : 'win'}>{SIGNED(planResult)}</strong></div>
+        <div className="kpi"><span>Ist bisher</span><strong className={ov.actual < 0 ? 'loss' : ''}>{SIGNED(ov.actual)}</strong></div>
+        <div className="kpi"><span>Hochrechnung</span><strong className={ov.projection < 0 ? 'loss' : 'win'}>{SIGNED(ov.projection)}</strong></div>
+        <div className="kpi"><span>Konto Saisonende</span><strong className={ov.endBalance < 0 ? 'loss' : ''}>{euro(ov.endBalance)}</strong></div>
+      </div>
+      <table className="stats calc-table">
+        <thead><tr><th>Position</th><th>Plan</th><th>Ist</th><th>Hochrechnung</th></tr></thead>
+        <tbody>
+          {ov.rows.map((row) => {
+            const plan = preview ? (row.cat === 'reserve' ? preview.reserve : preview.lines[row.cat as LedgerCategory] ?? 0) : row.plan;
+            return (
+              <tr key={row.cat} className={isIncome(row.cat) ? 'inc' : 'exp'}>
+                <td>{label(row.cat)}</td><td>{euro(plan)}</td><td>{euro(row.actual)}</td><td className={deviation({ plan, projection: row.projection })}>{row.cat === 'reserve' ? '–' : euro(row.projection)}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      {!ov.fixed && <div className="st-row"><button className="btn primary" onClick={() => setSeasonPlan(draft, true)} data-tip="Danach lassen sich die Annahmen in dieser Saison nicht mehr ändern">Kalkulation festschreiben</button></div>}
+      <details className="calc-rules small">
+        <summary>Was passiert bei Schulden?</summary>
+        <ol>
+          <li><b>Konto im Minus:</b> {Math.round(DEBT.INTEREST_YEAR * 100)} % Zinsen pro Jahr (monatlich) und jeden Monat −{DEBT.TRUST_NEGATIVE} % Vorstandsvertrauen.</li>
+          <li><b>Unter der Kreditlinie</b> (−{euro(ov.creditLine)}): Transfersperre für neue Spieler, −{DEBT.TRUST_BELOW_LINE} % Vertrauen pro Monat.</li>
+          <li><b>Saisonende im Minus:</b> Der Fehlbetrag wird vom Etat der nächsten Saison abgezogen, die Finanznote der Saisonbilanz ist höchstens „schwach“.</li>
+          <li><b>Saisonende unter −{euro(Math.round(club.finances.budget * DEBT.PENALTY_FROM))}:</b> Lizenzauflage mit {DEBT.PENALTY_POINTS} Punkten Abzug. Passiert das innerhalb von {DEBT.REPEAT_SEASONS} Jahren noch einmal: doppelter Abzug und Entlassung.</li>
+        </ol>
+      </details>
+    </section>
   );
 }

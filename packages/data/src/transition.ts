@@ -174,7 +174,9 @@ export function seasonTransition(input: World): World {
     ...w,
     clubs: w.clubs.map((c) => (lg.league.get(c.id) !== c.leagueId ? { ...c, leagueId: lg.league.get(c.id) ?? c.leagueId, rivals: [],
       // Etat folgt dem Niveau der neuen Liga
-      finances: { ...c.finances, budget: Math.round((c.finances.budget * budgetFactorOf(lg.league.get(c.id)) / budgetFactorOf(c.leagueId)) / 10_000) * 10_000 }, matchplan: toRegional.has(c.id) ? null : c.matchplan, controller: toRegional.has(c.id) ? { type: 'ai' as const } : c.controller, sponsors: toRegional.has(c.id) ? { ...c.sponsors, deals: [], offers: [] } : c.sponsors } : c)),
+      finances: { ...c.finances, budget: Math.round((c.finances.budget * budgetFactorOf(lg.league.get(c.id)) / budgetFactorOf(c.leagueId)) / 10_000) * 10_000 }, matchplan: toRegional.has(c.id) ? null : c.matchplan, controller: toRegional.has(c.id) ? { type: 'ai' as const } : c.controller,
+      // Ligaklausel: laufende Sponsorenverträge folgen dem Niveau der neuen Liga (sonst fehlt Aufsteigern fast der ganze Etat)
+      sponsors: toRegional.has(c.id) ? { ...c.sponsors, deals: [], offers: [] } : { ...c.sponsors, deals: c.sponsors.deals.map((d) => ({ ...d, base: Math.round((d.base * budgetFactorOf(lg.league.get(c.id)) / budgetFactorOf(c.leagueId)) / 1000) * 1000 })), offers: [] } } : c)),
     staff: w.staff.map((s) => (s.contract && toRegional.has(s.contract.clubId) ? { ...s, contract: null } : s)),
   };
   for (const n of lg.newcomers) {

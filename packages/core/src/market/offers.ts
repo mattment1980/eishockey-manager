@@ -59,6 +59,8 @@ export function checkLimits(world: World, p: Player, clubId: string, forSeason: 
   const rules = rulesOfFor(world, clubId, forSeason);
   const alreadyMine = forSeason === world.season ? p.contract?.clubId === clubId : false;
   if (!alreadyMine && rosterCount(world, clubId, forSeason) >= rules.maxRoster) return 'Kader voll';
+  // Transfersperre (Konto unter der Kreditlinie): nur eigene Spieler verlängern
+  if (!alreadyMine && p.contract?.clubId !== clubId && world.clubs.find((c) => c.id === clubId)?.finances.frozen) return 'Transfersperre – das Konto liegt unter der Kreditlinie';
   if (isImportDE(p) && !alreadyMine && !(p.contract?.clubId === clubId) && rosterCount(world, clubId, forSeason, isImportDE) >= rules.importSlotsRoster) return 'keine Ausländerlizenz frei';
   return null;
 }

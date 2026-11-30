@@ -6,6 +6,7 @@ import { ovrChange } from './development.ts';
 import { ageOn } from './ratings.ts';
 import { fmtK } from './format.ts';
 import { BOARD_WEIGHTS } from './config/board.ts';
+import { DEBT } from './config/economy.ts';
 
 /**
  * Saisonbilanz des Vorstands (Sommerpause, Phase „Saisonbilanz“).
@@ -68,8 +69,12 @@ export function seasonReview(world: World, clubId: string): SeasonReview {
   const r = result / Math.max(1, club.finances.budget);
   const pay = payrollOf(world, clubId);
   const payRatio = (pay.players + pay.perks + pay.staff) / Math.max(1, club.finances.salaryBudget);
-  const finance = clampG((r >= 0.03 ? 2 : r >= 0 ? 1 : r >= -0.03 ? 0 : r >= -0.08 ? -1 : -2) - (payRatio > 1.05 ? 1 : 0));
-  lines.push({ label: 'Finanzen', value: GRADE_TEXT[finance], tone: toneOf(finance), note: `Saisonergebnis ${euroK(result)}, Gehälter ${Math.round(payRatio * 100)} % des Rahmens` });
+  let finance = clampG((r >= 0.03 ? 2 : r >= 0 ? 1 : r >= -0.03 ? 0 : r >= -0.08 ? -1 : -2) - (payRatio > 1.05 ? 1 : 0));
+  // Konto im Minus: die Finanznote ist gedeckelt (DEBT, Stufen 3/4)
+  const bal = club.finances.balance;
+  if (bal < -club.finances.budget * DEBT.PENALTY_FROM) finance = Math.min(finance, DEBT.GRADE_CAP_PENALTY) as Grade;
+  else if (bal < 0) finance = Math.min(finance, DEBT.GRADE_CAP_NEGATIVE) as Grade;
+  lines.push({ label: 'Finanzen', value: GRADE_TEXT[finance], tone: toneOf(finance), note: `Saisonergebnis ${euroK(result)}, Kontostand ${euroK(bal)}, Gehälter ${Math.round(payRatio * 100)} % des Rahmens` });
 
   // Kaderplanung: Stärke im Vergleich zu den Gehaltskosten (Rang gegen Rang)
   const league = world.clubs.filter((c) => c.leagueId === club.leagueId && c.matchplan);
@@ -122,6 +127,8 @@ export function seasonReview(world: World, clubId: string): SeasonReview {
     `Vertrauen des Vorstands: ${before} % → ${after} % (${delta >= 0 ? '+' : ''}${Math.round(delta)}).`,
     position,
   ];
+  if (bal < -club.finances.budget * DEBT.PENALTY_FROM) notes.push('Das Konto ist tief im Minus – es drohen eine Lizenzauflage mit Punktabzug und ein gekürzter Etat.');
+  else if (bal < 0) notes.push('Das Konto steht im Minus – der Fehlbetrag wird vom Etat der neuen Saison abgezogen.');
   if (payRatio > 1.05) notes.push('Der Gehaltsrahmen wurde überzogen – der Vorstand erwartet in der neuen Saison mehr Disziplin.');
   const tone: Tone = delta >= 6 ? 'good' : delta <= -6 ? 'bad' : 'mixed';
   return {

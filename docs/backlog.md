@@ -19,6 +19,11 @@ Reihenfolge der V1.1 wird vor dem Start mit Matthias festgelegt. Erledigtes wand
 - ~~Phase 1 – testreif~~ gebaut 30.11.2026 (Vorbericht + Three Stars, Tour + Hilfeseite, Feedback-Datei, Live-Spiel sichern) – nächster Schritt: Test starten
 - Phase 2 – während des Tests: (4) Live-Spiel Rest (Bande/Eis, Sound 2) → (5) Magazin „Eiszeit“ → (6) Jugendarbeit → (7) Stadionausbau 12b zuletzt (erst Tester-Feedback zur Wirtschaft)
 
+**Vereinstyp und Geldgeber (Vorschlag 30.11.2026, wartet auf Zustimmung Matthias)**
+- Mäzen-Club: Mäzen-Stimmung, jährlicher Zuschuss, „Mäzen um Geld bitten“ (Zusage nach Stimmung/Höhe/Erfolg; Absage kostet Stimmung und Vertrauen; unter 20 steigt er aus)
+- Konzern-Club: einmal je Saison Konzernzuschuss (kostet Vertrauen); Traditionsverein: Spendenaufruf; Ausbildungs-/Aufsteiger-Club: toleranter Vorstand
+- Ruf bei Sponsoren nach Punktabzug: 2 Saisons −30 % bei neuen Angeboten
+
 **Nach Phase 1 offen (klein)**
 - Three Stars mit Wirkung: Moral +1 für den 1. Stern, Sterne-Wertung je Saison im Spielerprofil und bei den Ehrungen (Konzept `live-spiel.md` §5; ändert Verhalten → `check:full --save`)
 - Vorbericht und gesichertes Live-Ergebnis auch für Testspiele in der Sommerpause
@@ -65,6 +70,7 @@ Reihenfolge der V1.1 wird vor dem Start mit Matthias festgelegt. Erledigtes wand
 - Vertragsgespräche mit Staff ausbauen, Ersatzlizenz bei Langzeitverletzung
 
 **Beobachten**
+- Wirtschaft Liga 1 über mehrere Saisons: seit Saisonkalkulation/Aufsteiger-Fix Ergebnis steigend (S1 724, S3 1.192 T€) – ggf. `PLAN.ADMIN_GAP_TOLERANCE` oder Sponsorenbeträge anpassen
 - Kalibrierung: Ein-Tor-Spiele und Verlängerungen am unteren Rand, Corsi > 2:1 noch über 5 % (`docs/kalibrierung.md`)
 - Wirtschaft: seit den KI-Events höhere Gewinne (490–560 statt 285–350 T€), Auslastung 80–81 % (Ziel 75–80 %); bei Bedarf Sponsorenbeträge leicht senken
 - Falkenstein: in Testwelt (Startwert 5) auffällig wenige Verletzte, Ursache ungeklärt

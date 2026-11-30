@@ -13,8 +13,9 @@ Dieses Dokument bleibt kurz: nur Stand, nächste Schritte und Wegweiser. Verlauf
 ## Nächste Schritte
 
 1. V1.1 Phase 1 gebaut (Vorbericht, Three Stars, Tour, Hilfe, Feedback-Datei, Live-Spiel sichern) – als Nächstes Test mit Testspielern
-2. Phase 2 in Reihenfolge laut `docs/backlog.md` (nächstes Paket: Sponsoren auf Bande/Eis, Sound 2)
-3. Beobachten: Wirtschaft Liga 1 nach Senkung der Zuschauernachfrage (`docs/backlog.md`)
+2. Saisonkalkulation + Schulden gebaut (Branch `saisonkalkulation`); Vereinstyp/Mäzen wartet auf Zustimmung (`docs/backlog.md`)
+3. Phase 2 in Reihenfolge laut `docs/backlog.md` (nächstes Paket: Sponsoren auf Bande/Eis, Sound 2)
+4. Beobachten: Wirtschaft Liga 1 nach Senkung der Zuschauernachfrage (`docs/backlog.md`)
 
 ## Wegweiser
 

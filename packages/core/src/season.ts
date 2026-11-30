@@ -51,6 +51,8 @@ export interface StandingRow {
   gf: number;
   ga: number;
   pts: number;
+  /** Punktabzug (bereits in pts enthalten) */
+  penalty?: number;
 }
 
 export interface GameOutcome {

@@ -17,6 +17,9 @@ export const E = {
 export const PLAN = {
   /** Verwaltung mindestens dieser Anteil am Etat */
   ADMIN_MIN: 0.08,
+  /** Verwaltung höchstens erwartete Einnahmen − Fixkosten + diese Toleranz (Anteil am Etat); schützt Vereine, deren
+   *  Sponsorenverträge weit unter dem Plan liegen (z. B. Aufsteiger). Spanne 0,05–0,2; größer = näher am alten Verhalten */
+  ADMIN_GAP_TOLERANCE: 0.1,
   /** Sponsoreneinnahmen (Planwert) mindestens dieser Anteil am Etat */
   SPONSORS_MIN: 0.15,
   /** Gehaltsrahmen mindestens dieser Anteil am Etat (sonst aktuelle Gehälter) */
@@ -27,4 +30,60 @@ export const PLAN = {
   TRUST_PER_PLACE: 0.5, TRUST_PLACE_MAX: 3,
   /** Gehaltsrahmen überzogen: Abzug je 100 % Überziehung (× Anteil), höchstens */
   TRUST_OVERSPEND: 40, TRUST_OVERSPEND_MAX: 4,
+};
+
+/**
+ * Schulden und ihre Folgen (budget.ts, economy.ts, market/offers.ts) – Wunsch Matthias 30.11.2026: „muss weh tun“.
+ * Stufen: 1 Konto < 0 → Zinsen + Vertrauen · 2 unter Kreditlinie → Transfersperre · 3 Saisonende < 0 → Fehlbetrag mindert den Etat
+ * der neuen Saison · 4 Saisonende unter PENALTY_FROM → Punktabzug (Wiederholung binnen REPEAT_SEASONS: Entlassung des Managers).
+ * Prüfen: pnpm check:params economy (zusätzlich npx tsx scripts/econ-check.ts 4 2026).
+ */
+export const DEBT = {
+  /** Überziehungszinsen pro Jahr (monatlich anteilig auf den negativen Kontostand). Spanne 0,04–0,15 */
+  INTEREST_YEAR: 0.08,
+  /** Vertrauen je Monat mit negativem Konto bzw. unter der Kreditlinie */
+  TRUST_NEGATIVE: 2,
+  TRUST_BELOW_LINE: 4,
+  /** Kreditlinie als Anteil am Etat je Vereinstyp; darunter Transfersperre. Spanne 0,03–0,2 */
+  CREDIT_LINE: { corporate: 0.06, patron: 0.12, tradition: 0.1, development: 0.08, promoted: 0.08 } as Record<'corporate' | 'patron' | 'tradition' | 'development' | 'promoted', number>,
+  /** Anteil des Fehlbetrags am Saisonende, um den der Etat der neuen Saison sinkt (Sanierung). Spanne 0,5–1 */
+  CARRY_SHARE: 1,
+  /** Etat sinkt höchstens um diesen Anteil */
+  CARRY_MAX: 0.25,
+  /** Punktabzug ab Kontostand unter diesem Anteil am Etat (Saisonende). Spanne 0,1–0,3 */
+  PENALTY_FROM: 0.15,
+  PENALTY_POINTS: 4,
+  /** Wiederholung binnen dieser Saisons: doppelter Abzug, Manager wird entlassen */
+  REPEAT_SEASONS: 3,
+  /** Saisonbilanz: Finanznote höchstens … bei Saisonende < 0 bzw. mit Punktabzug */
+  GRADE_CAP_NEGATIVE: -1,
+  GRADE_CAP_PENALTY: -2,
+};
+
+/** Vorsicht der KI am Transfermarkt (market/ai.ts) */
+export const AI_MONEY = {
+  /** Hochgerechnetes Saisonende unter 0: Gehaltsspielraum um den Fehlbetrag × Faktor kürzen */
+  SHORTFALL_FACTOR: 1.5,
+  /** Kein Aufrüsten (Upgrade-Transfers), wenn die Hochrechnung unter diesem Anteil am Etat liegt */
+  UPGRADE_MIN_OUTLOOK: 0.02,
+  /** Ein einzelner Vertrag darf höchstens diesen Anteil am Gehaltsrahmen kosten. Spanne 0,08–0,2 */
+  MAX_CONTRACT_SHARE: 0.12,
+};
+
+/** Saisonkalkulation (budget.ts): Annahmen mit je fünf Stufen */
+export const CALC = {
+  /** Zuschauer-Annahme: Faktor auf die erwarteten Zuschauer je Heimspiel */
+  ATTENDANCE: { veryCautious: 0.85, cautious: 0.93, realistic: 1, optimistic: 1.06, veryOptimistic: 1.12 },
+  /** Playoff-Annahme: erwartete zusätzliche Heimspiele (je Serie gut 2,5) */
+  PLAYOFFS: { none: 0, prePlayoffs: 1.5, quarterfinal: 3, semifinal: 5.5, final: 8 },
+  /** Prämien-Annahme: Faktor auf die erwarteten Punkteprämien */
+  BONUS: { veryLow: 0.5, low: 0.75, normal: 1, high: 1.3, veryHigh: 1.6 },
+  /** Transferreserve als Anteil am Etat */
+  RESERVE: { none: 0, small: 0.025, medium: 0.05, large: 0.1, veryLarge: 0.15 },
+  /** Erwartete Sponsorenboni und Angebote für freie Flächen während der Saison (Anteil am Grundbetrag; gemessen 15–40 %). Spanne 0–0,25 */
+  SPONSOR_EXTRA: 0.12,
+  /** Vorschlag der Playoff-Annahme nach Saisonziel des Vorstands */
+  PLAYOFFS_BY_GOAL: { title: 'semifinal', semifinal: 'quarterfinal', quarterfinal: 'quarterfinal', prePlayoffs: 'prePlayoffs', survival: 'none' } as const,
+  /** Erwartete Scorerpunkte je Spiel (Prämien-Schätzung) nach Positionsgruppe */
+  PPG: { F: 0.5, D: 0.3, G: 0 },
 };

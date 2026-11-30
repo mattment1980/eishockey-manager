@@ -4,6 +4,11 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 30.11.2026 **Saisonkalkulation und Folgen von Schulden** (vor dem Test, Wunsch Matthias):
+  - **Kalkulation** unter Verein › Finanzen (`core/budget.ts`): vier Annahmen mit je fünf Stufen (Zuschauer, Playoffs – Vorschlag nach Saisonziel –, Prämien, Transferreserve), Plan je Position aus Spielplan, Verträgen, Sponsoren und Stadionpreisen; „Kalkulation festschreiben“ speichert die Planwerte (`Club.finances.plan`); danach Plan, Ist und Hochrechnung mit Ampel. Plan liegt im Mittel bei ≈ 0 (Liga 1 −19 T€, Liga 2 +16 T€, Liga 3 +147 T€; Ist 506/424/364 T€).
+  - **Schulden** (`DEBT`): Zinsen 8 %/Jahr und −2 % Vertrauen je Monat im Minus; unter der Kreditlinie (6–12 % des Etats je Vereinstyp) Transfersperre und −4 %; Saisonende im Minus → Etat der neuen Saison um den Fehlbetrag gekürzt (höchstens 25 %), Finanznote höchstens „schwach“; unter −15 % des Etats → 4 Punkte Abzug, Wiederholung binnen 3 Saisons → 8 Punkte und Entlassung. Punktabzug in der Tabelle sichtbar.
+  - **KI-Vorsicht** (`AI_MONEY`): Hochrechnung unter 0 kürzt den Spielraum, kein Aufrüsten bei schlechter Hochrechnung oder Transfersperre, kein Einzelvertrag über 12 % des Gehaltsrahmens. Ergebnis über 4 Saisons (Startwert 2026): höchstens 5 von 54 Vereinen im Minus, keiner unter −15 %, 1 Punktabzug.
+  - **Zwei Altfehler behoben**, die Aufsteiger in den Ruin trieben (bis −82 % des Etats): Sponsorenverträge folgen beim Liga-Wechsel dem Niveau der neuen Liga (`data/transition.ts`); die Verwaltung gibt höchstens erwartete Einnahmen − Fixkosten + 10 % des Etats aus (`PLAN.ADMIN_GAP_TOLERANCE`). Kennzahlen der ersten Saison ±0; Liga-1-Ergebnis steigt über die Saisons (724 → 1.192 T€) – beobachten.
 - 30.11.2026 Bild `tutorial/begleiter` (Co-Trainer der Tour, Ausschnitt aus Matthias' Bild, 600×800) eingebaut.  Das ganze Motiv mit den Kindern zeigt die Hilfeseite (`tutorial/begleiter-team`).
 - 30.11.2026 **V1.1 Phase 1 (testreif):**
   - **Vorbericht** vor dem Anpfiff im Live-Spiel (`core/matchPreview.ts`): Schlagzeile, Tabellenplatz, Form, Kaderstärke mit Rolle Favorit/offen/Außenseiter, Schlüsselduell (Top-Scorer gegen Torhüter), Ausfälle, Saisonduelle; das Spiel startet erst mit „Anpfiff“.

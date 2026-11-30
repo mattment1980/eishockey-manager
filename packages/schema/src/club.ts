@@ -11,6 +11,20 @@ import { TrainingSchema } from './training.ts';
 export const RegionSchema = z.enum(['north', 'south']);
 export type ClubRegion = z.infer<typeof RegionSchema>;
 
+/** Annahmen der Saisonkalkulation (je fünf Stufen, Werte in core/config/economy.ts CALC) */
+export const SeasonPlanSchema = z.object({
+  season: z.number().int(),
+  attendance: z.enum(['veryCautious', 'cautious', 'realistic', 'optimistic', 'veryOptimistic']).default('realistic'),
+  playoffs: z.enum(['none', 'prePlayoffs', 'quarterfinal', 'semifinal', 'final']).default('none'),
+  bonus: z.enum(['veryLow', 'low', 'normal', 'high', 'veryHigh']).default('normal'),
+  reserve: z.enum(['none', 'small', 'medium', 'large', 'veryLarge']).default('none'),
+  /** festgeschrieben am (ISO-Datum); null = Entwurf, Zahlen werden laufend neu berechnet */
+  fixedOn: z.string().nullable().default(null),
+  /** Planwerte je Kategorie (Einnahmen positiv, Ausgaben negativ), beim Festschreiben gespeichert */
+  lines: z.record(z.number()).default({}),
+});
+export type SeasonPlan = z.infer<typeof SeasonPlanSchema>;
+
 export const ControllerSchema = z.object({
   type: z.enum(['human', 'ai']),
   managerId: z.string().optional(),
@@ -47,6 +61,16 @@ export const ClubSchema = z.object({
     ledger: z.array(z.object({ month: z.string(), items: z.record(z.number()) })),
     /** Zuschauer der Heimspiele der laufenden Saison */
     attendance: z.array(z.number().int()),
+    /** Saisonkalkulation des Managers (Annahmen, festgeschriebene Planwerte je Kategorie) */
+    plan: SeasonPlanSchema.nullable().default(null),
+    /** Transfersperre: Konto unter der Kreditlinie (wird monatlich geprüft) */
+    frozen: z.boolean().default(false),
+    /** Etatkürzung dieser Saison aus dem Fehlbetrag der Vorsaison (Sanierung) */
+    carry: z.number().int().default(0),
+    /** Punktabzug in der Hauptrunde dieser Saison (Lizenzauflage wegen Schulden) */
+    penalty: z.object({ season: z.number().int(), points: z.number().int() }).nullable().default(null),
+    /** Saisons mit Punktabzug (für die Wiederholung) */
+    strikes: z.array(z.number().int()).default([]),
   }),
   seasonGoal: z.enum(['title', 'semifinal', 'quarterfinal', 'prePlayoffs', 'survival']).nullable(),
   fanBase: Percent,

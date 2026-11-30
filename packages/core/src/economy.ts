@@ -1,11 +1,14 @@
 import { compOf, fixturesOfClub, leagueOfClub } from './leagues.ts';
-import type { World, Club, Fixture } from '@ehm/schema';
+import type { World, Club, Fixture, News } from '@ehm/schema';
 import { monthKey, monthsBetween, nextMonth } from './calendar.ts';
 import { teamStrength } from './lineup.ts';
 import { perkCost } from './market/index.ts';
 import { sponsorAnnual, sponsorMonth, sponsorSeasonEnd } from './sponsors/index.ts';
 import { beginSeasonStadium, expectedHomeGame, expectedShopSeason, settleHomeGame, shopMonth, stadiumMonth, type GameForecast } from './stadium/index.ts';
-import { E, PLAN } from './config/economy.ts';
+import { E, PLAN, DEBT } from './config/economy.ts';
+import { isHuman } from './managers.ts';
+import { addNews } from './news.ts';
+import { fmtK } from './format.ts';
 
 /**
  * Wirtschaft (Basis): Ticketing, Catering, Fanshop, Sponsoren, Medien, Gehälter, Halle, Reisen, Verwaltung.
@@ -16,16 +19,19 @@ import { E, PLAN } from './config/economy.ts';
 
 export type LedgerCategory =
   | 'tickets' | 'catering' | 'merch' | 'sponsors' | 'media' | 'playoffs' | 'subsidy'
-  | 'salaries' | 'perks' | 'bonus' | 'staff' | 'arena' | 'matchday' | 'travel' | 'admin';
+  | 'salaries' | 'perks' | 'bonus' | 'staff' | 'arena' | 'matchday' | 'travel' | 'admin' | 'interest';
 
 export const CATEGORY_LABEL: Record<LedgerCategory, string> = {
   tickets: 'Ticketing', catering: 'Catering', merch: 'Fanshop & Merchandising', subsidy: 'Zuschüsse der Gesellschafter', sponsors: 'Sponsoring', media: 'Medien', playoffs: 'Playoff-Ticketing',
-  salaries: 'Gehälter Spieler', perks: 'Nebenleistungen (Wohnung, Auto, …)', bonus: 'Prämien', staff: 'Gehälter Staff', arena: 'Halle', matchday: 'Stadionbetrieb (Catering, Fanshop, Aktionen)', travel: 'Reisen', admin: 'Verwaltung & Betrieb',
+  salaries: 'Gehälter Spieler', perks: 'Nebenleistungen (Wohnung, Auto, …)', bonus: 'Prämien', staff: 'Gehälter Staff', arena: 'Halle', matchday: 'Stadionbetrieb (Catering, Fanshop, Aktionen)', travel: 'Reisen', admin: 'Verwaltung & Betrieb', interest: 'Zinsen (Konto im Minus)',
 };
 export const INCOME: LedgerCategory[] = ['tickets', 'playoffs', 'catering', 'merch', 'sponsors', 'media', 'subsidy'];
-export const EXPENSE: LedgerCategory[] = ['salaries', 'perks', 'bonus', 'staff', 'arena', 'matchday', 'travel', 'admin'];
+export const EXPENSE: LedgerCategory[] = ['salaries', 'perks', 'bonus', 'staff', 'arena', 'matchday', 'travel', 'admin', 'interest'];
 
-export { E };
+/** Kreditlinie eines Vereins in Euro (positiv); darunter gilt eine Transfersperre */
+export const creditLine = (club: Club): number => Math.round(club.finances.budget * DEBT.CREDIT_LINE[club.profile]);
+
+export { E, DEBT };
 
 export const GOAL_LABEL = {
   title: 'Finale erreichen', semifinal: 'Halbfinale erreichen', quarterfinal: 'Direkt ins Viertelfinale',
@@ -64,6 +70,8 @@ export function beginSeasonFinances(world: World): World {
     if (!playing(c0)) return c0;
     const c = beginSeasonStadium(c0);
     const lf = leagueOfClub(world, c.id).budgetFactor;
+    // Sanierung: der Fehlbetrag der Vorsaison mindert den Etat dieser Saison (seasonEndDebt)
+    const budget = c.finances.budget - c.finances.carry;
     const rank = ranked.get(c.leagueId)!.indexOf(c.id) + 1;
     const goal = rank <= 2 ? 'title' : rank <= 4 ? 'semifinal' : rank <= 6 ? 'quarterfinal' : rank <= 10 ? 'prePlayoffs' : 'survival';
     const pay = payrollOf(world, c.id);
@@ -71,9 +79,9 @@ export function beginSeasonFinances(world: World): World {
     const exp = expectedHomeGame(world, c);
     const expMatchday = games * (exp.tickets + exp.catering) + expectedShopSeason(c);
     const fixedCosts = pay.players + pay.perks + pay.staff + games * c.arena.capacity * E.ARENA_PER_SEAT + games * E.TRAVEL_PER_GAME;
-    const admin = Math.max(c.finances.budget * PLAN.ADMIN_MIN, c.finances.budget - fixedCosts);
+    const admin = Math.max(budget * PLAN.ADMIN_MIN, budget - fixedCosts);
     const media = Math.round(E.MEDIA_PER_CLUB * lf);
-    const sponsors = Math.max(c.finances.budget * PLAN.SPONSORS_MIN, fixedCosts + admin - expMatchday - media - E.EXPECTED_PLAYOFF_SHARE * lf);
+    const sponsors = Math.max(budget * PLAN.SPONSORS_MIN, fixedCosts + admin - expMatchday - media - E.EXPECTED_PLAYOFF_SHARE * lf);
     return {
       ...c,
       seasonGoal: goal as Club['seasonGoal'],
@@ -81,7 +89,8 @@ export function beginSeasonFinances(world: World): World {
         ...c.finances,
         sponsorIncome: Math.round(sponsors / 1000) * 1000,
         mediaIncome: media,
-        salaryBudget: Math.round(Math.max(c.finances.budget * PLAN.SALARY_BUDGET_MIN, pay.players + pay.perks + pay.staff) / 10_000) * 10_000,
+        // gekürzter Etat (Sanierung): Gehaltsrahmen ohne Bestandsschutz
+        salaryBudget: Math.round((c.finances.carry > 0 ? budget * PLAN.SALARY_BUDGET_MIN : Math.max(budget * PLAN.SALARY_BUDGET_MIN, pay.players + pay.perks + pay.staff)) / 10_000) * 10_000,
         ledger: [],
         attendance: [],
       },
@@ -91,11 +100,16 @@ export function beginSeasonFinances(world: World): World {
 }
 
 /** Monatliche Verwaltungskosten aus dem Etat (gleiche Formel wie in der Saisonplanung). */
-function adminPerMonth(world: World, club: Club): number {
+export function adminPerMonth(world: World, club: Club): number {
   const pay = payrollOf(world, club.id);
   const games = homeGames(world, club.id);
   const fixed = pay.players + pay.perks + pay.staff + games * club.arena.capacity * E.ARENA_PER_SEAT + games * E.TRAVEL_PER_GAME;
-  return Math.max(club.finances.budget * PLAN.ADMIN_MIN, club.finances.budget - fixed) / 12;
+  const budget = club.finances.budget - club.finances.carry;
+  // Verwaltung gibt nicht viel mehr aus, als hereinkommt: höchstens erwartete Einnahmen (echte Sponsorenverträge) minus Fixkosten plus Toleranz
+  const exp = expectedHomeGame(world, club);
+  const income = sponsorAnnual(club, world.season) + club.finances.mediaIncome + games * (exp.tickets + exp.catering) + expectedShopSeason(club)
+    + E.EXPECTED_PLAYOFF_SHARE * leagueOfClub(world, club.id).budgetFactor;
+  return Math.max(budget * PLAN.ADMIN_MIN, Math.min(budget - fixed, income - fixed + budget * PLAN.ADMIN_GAP_TOLERANCE)) / 12;
 }
 
 /** Ausgabe im laufenden Monat buchen (z. B. Abfindung) */
@@ -136,6 +150,7 @@ export function bookFixture(world: World, fixture: Fixture, fc: GameForecast | n
 
 /** Monatsabschluss: laufende Einnahmen und Ausgaben, Vorstandsvertrauen. */
 export function closeMonth(world: World, month: string, place: (clubId: string) => number | null): World {
+  const news: News[] = [];
   const clubs = world.clubs.map((c) => {
     // Vereine ohne Spielbetrieb (Regionalliga) führen kein Monatsbuch
     if (!c.matchplan) return c;
@@ -155,10 +170,22 @@ export function closeMonth(world: World, month: string, place: (clubId: string) 
     if (p && c.seasonGoal) conf += Math.max(-PLAN.TRUST_PLACE_MAX, Math.min(PLAN.TRUST_PLACE_MAX, (GOAL_PLACE[c.seasonGoal] - p) * PLAN.TRUST_PER_PLACE));
     const ratio = (pay.players + pay.perks + pay.staff) / Math.max(1, c.finances.salaryBudget);
     if (ratio > 1.0) conf -= Math.min(PLAN.TRUST_OVERSPEND_MAX, (ratio - 1) * PLAN.TRUST_OVERSPEND);
-    if (x.finances.balance < 0) conf -= 2;
+    // Schulden: Zinsen, Vertrauen, Transfersperre unter der Kreditlinie (DEBT)
+    if (x.finances.balance < 0) {
+      x = book(x, month, 'interest', Math.round((x.finances.balance * DEBT.INTEREST_YEAR) / 12));
+      conf -= DEBT.TRUST_NEGATIVE;
+    }
+    const below = x.finances.balance < -creditLine(x);
+    if (below) conf -= DEBT.TRUST_BELOW_LINE - DEBT.TRUST_NEGATIVE;
+    if (below !== x.finances.frozen) {
+      x = { ...x, finances: { ...x.finances, frozen: below } };
+      if (isHuman(x)) news.push({ date: world.date, kind: 'info', mine: true, text: below
+        ? `Krisensitzung bei ${x.name}: Das Konto liegt unter der Kreditlinie (−${fmtK(creditLine(x))}). Bis es wieder darüber liegt, gilt eine Transfersperre für neue Spieler.`
+        : `Aufatmen bei ${x.name}: Das Konto liegt wieder über der Kreditlinie – die Transfersperre ist aufgehoben.` });
+    }
     return { ...x, boardConfidence: Math.round(Math.max(0, Math.min(100, conf))) };
   });
-  return { ...world, clubs };
+  return addNews({ ...world, clubs }, news);
 }
 
 /** Alle Monatsabschlüsse zwischen zwei Daten. */
@@ -235,3 +262,37 @@ export function liquidityForecast(world: World, clubId: string): ForecastMonth[]
   }
   return out;
 }
+
+/**
+ * Saisonwechsel der Finanzen (vor der neuen Saisonplanung): Fehlbetrag mindert den Etat (Stufe 3),
+ * tiefes Minus bringt einen Punktabzug (Stufe 4), Wiederholung binnen DEBT.REPEAT_SEASONS kostet den Manager den Job.
+ * `season` = neue Saison. Gilt für alle Vereine; Nachrichten nur für den Manager-Verein.
+ */
+export function seasonEndDebt(world: World, season: number): World {
+  const news: News[] = [];
+  let fired: World['fired'] = world.fired;
+  const clubs = world.clubs.map((c) => {
+    if (!c.matchplan) return c;
+    const bal = c.finances.balance;
+    const human = isHuman(c);
+    let f = { ...c.finances, carry: 0, penalty: c.finances.penalty?.season === season ? c.finances.penalty : null, plan: null };
+    if (bal < 0) {
+      f.carry = Math.round(Math.min(-bal * DEBT.CARRY_SHARE, c.finances.budget * DEBT.CARRY_MAX) / 10_000) * 10_000;
+      if (human) news.push({ date: world.date, kind: 'info', mine: true, text: `Saisonabschluss im Minus (${fmtK(bal, true)}): Der Vorstand kürzt den Etat der neuen Saison um ${fmtK(f.carry)}.` });
+    }
+    if (bal < -c.finances.budget * DEBT.PENALTY_FROM) {
+      const repeat = c.finances.strikes.some((s) => s >= season - DEBT.REPEAT_SEASONS);
+      const points = DEBT.PENALTY_POINTS * (repeat ? 2 : 1);
+      f = { ...f, penalty: { season, points }, strikes: [...c.finances.strikes, season] };
+      if (human) {
+        news.push({ date: world.date, kind: 'info', mine: true, text: `Lizenzauflage wegen Schulden: ${c.name} startet mit ${points} Punkten Abzug in die Saison.` });
+        if (repeat && !fired) fired = { clubId: c.id, season, final: false, text: `Zum zweiten Mal in kurzer Zeit tief in den roten Zahlen und mit Punktabzug: Der Vorstand von ${c.name} trennt sich von dir.` };
+      }
+    }
+    return { ...c, finances: f };
+  });
+  return addNews({ ...world, clubs, fired }, news);
+}
+
+/** Punktabzug eines Vereins in einer Saison (Tabelle) */
+export const pointPenalty = (club: Club | undefined, season: number): number => (club?.finances.penalty?.season === season ? club.finances.penalty.points : 0);

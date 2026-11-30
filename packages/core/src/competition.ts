@@ -2,7 +2,7 @@ import type { World, Competition, Fixture, Series, Stage } from '@ehm/schema';
 import { Rng } from './rng.ts';
 import { roundRobinSchedule } from './season.ts';
 import { addDays, onOrAfter } from './calendar.ts';
-import { beginSeasonFinances } from './economy.ts';
+import { beginSeasonFinances, seasonEndDebt } from './economy.ts';
 import { regularTableOf } from './standings.ts';
 import { groupsOf, leaguesOfLevel, levels, setComp } from './leagues.ts';
 
@@ -231,7 +231,7 @@ function firstPlayoffRound(world: World, comp: Competition, ids: string[], table
 export function beginSeason(world: World, seed: number): World {
   const competitions = levels(world).filter((lv) => leaguesOfLevel(world, lv).some((l) => l.playable) && world.clubs.some((c) => leaguesOfLevel(world, lv).some((l) => l.id === c.leagueId))).map((lv) => createCompetition(world, lv, seed));
   const w = { ...world, date: `${world.season}-08-01`, competitions };
-  return prepareNextDay(beginSeasonFinances(w));
+  return prepareNextDay(beginSeasonFinances(seasonEndDebt(w, w.season)));
 }
 
 export function stageLabel(comp: Competition, clubId?: string): string {

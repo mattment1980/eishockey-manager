@@ -1,5 +1,5 @@
 import type { ClubStadium, StandValues } from '@ehm/schema';
-import { acceptOffer, rejectOffer, negotiateOffer, autoDecide, businessManager, changePrices, setCateringMode, stadiumMonth } from '@ehm/core';
+import { setSeasonPlan, type PlanAssumptions, acceptOffer, rejectOffer, negotiateOffer, autoDecide, businessManager, changePrices, setCateringMode, stadiumMonth } from '@ehm/core';
 import type { Act } from './types.ts';
 
 /** Eingaben rund um Sponsoren und Stadion */
@@ -16,9 +16,12 @@ export interface BusinessActions {
   setMatchdayAction: (fixtureId: string, actionId: string | null) => void;
   /** Spieltagsaktion mit Pflichttermin: für welchen Sponsor-Vertrag sie zählt */
   setActionSponsor: (fixtureId: string, dealId: string) => void;
+  /** Saisonkalkulation: Annahmen ändern, mit `fix` festschreiben */
+  setSeasonPlan: (a: PlanAssumptions, fix: boolean) => void;
 }
 
 export const businessActions = (act: Act): BusinessActions => ({
+  setSeasonPlan: (a, fix) => act((w, clubId) => (clubId ? setSeasonPlan(w, clubId, a, fix) : w)),
   acceptSponsor: (offerId) => act((w, clubId) => (clubId ? acceptOffer(w, clubId, offerId) : w)),
   rejectSponsor: (offerId) => act((w, clubId) => (clubId ? rejectOffer(w, clubId, offerId) : w)),
   negotiateSponsor: (offerId, ask) => act((w, clubId) => (clubId ? negotiateOffer(w, clubId, offerId, ask).world : w)),

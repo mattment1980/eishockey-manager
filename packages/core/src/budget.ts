@@ -1,0 +1,158 @@
+/**
+ * Saisonkalkulation (Wunsch Matthias 30.11.2026): Planwerte je Kategorie aus Annahmen, Ist aus dem Monatsbuch,
+ * Hochrechnung = Ist + Rest der Saison nach denselben Annahmen. Formeln wie in economy.ts / stadium (gleiche Grundlagen).
+ */
+import type { Club, SeasonPlan, World } from '@ehm/schema';
+import { fixturesOfClub } from './leagues.ts';
+import { monthKey, monthsBetween } from './calendar.ts';
+import { adminPerMonth, payrollOf, creditLine, E, INCOME, EXPENSE, type LedgerCategory } from './economy.ts';
+import { sponsorAnnual } from './sponsors/index.ts';
+import { expectedHomeGame } from './stadium/index.ts';
+import { ST } from './stadium/constants.ts';
+import { posGroup } from './positions.ts';
+import { CALC } from './config/economy.ts';
+
+export type PlanAssumptions = Pick<SeasonPlan, 'attendance' | 'playoffs' | 'bonus' | 'reserve'>;
+export const DEFAULT_ASSUMPTIONS: PlanAssumptions = { attendance: 'realistic', playoffs: 'none', bonus: 'normal', reserve: 'none' };
+/** Vorschlag für einen Verein: Playoffs nach dem Saisonziel des Vorstands */
+export const defaultAssumptions = (club: Club): PlanAssumptions => ({ ...DEFAULT_ASSUMPTIONS, playoffs: club.seasonGoal ? CALC.PLAYOFFS_BY_GOAL[club.seasonGoal] : 'none' });
+
+export const ASSUMPTION_LABEL = {
+  attendance: { veryCautious: 'sehr vorsichtig (−15 %)', cautious: 'vorsichtig (−7 %)', realistic: 'realistisch', optimistic: 'optimistisch (+6 %)', veryOptimistic: 'sehr optimistisch (+12 %)' },
+  playoffs: { none: 'keine Playoffs', prePlayoffs: 'Pre-Playoffs', quarterfinal: 'Viertelfinale', semifinal: 'Halbfinale', final: 'Finale' },
+  bonus: { veryLow: 'sehr niedrig', low: 'niedrig', normal: 'normal', high: 'hoch', veryHigh: 'sehr hoch' },
+  reserve: { none: 'keine', small: '2,5 % des Etats', medium: '5 % des Etats', large: '10 % des Etats', veryLarge: '15 % des Etats' },
+} as const;
+
+/** Monate der laufenden Saison (August bis Juli) ab `from` */
+const seasonEnd = (world: World) => `${world.season + 1}-08`;
+
+export interface CalcResult {
+  /** Planwerte je Kategorie (Einnahmen positiv, Ausgaben negativ) */
+  lines: Partial<Record<LedgerCategory, number>>;
+  /** Transferreserve (nur Plan, negativ) */
+  reserve: number;
+  income: number;
+  expense: number;
+  result: number;
+}
+
+/**
+ * Kalkulation für die ganze Saison (`mode = 'season'`) oder nur den Rest ab heute (`'rest'`, für die Hochrechnung).
+ * Heimspiele aus dem Spielplan, Playoff-Heimspiele aus der Annahme, Monatswerte anteilig.
+ */
+export function seasonCalc(world: World, clubId: string, a: PlanAssumptions, mode: 'season' | 'rest' = 'season'): CalcResult {
+  const club = world.clubs.find((c) => c.id === clubId)!;
+  const fx = fixturesOfClub(world, clubId).filter((f) => f.stage === 'regular' && (mode === 'season' || !f.result));
+  const homes = fx.filter((f) => f.home === clubId).length;
+  const aways = fx.filter((f) => f.away === clubId).length;
+  const playedPostHome = fixturesOfClub(world, clubId).filter((f) => f.stage !== 'regular' && f.result && f.home === clubId).length;
+  const poHome = Math.max(0, CALC.PLAYOFFS[a.playoffs] - (mode === 'rest' ? playedPostHome : 0));
+  const months = monthsBetween(mode === 'season' ? `${world.season}-08` : monthKey(world.date), seasonEnd(world));
+  const share = months.length / 12;
+  const att = CALC.ATTENDANCE[a.attendance];
+  const g = expectedHomeGame(world, club);
+  const pay = payrollOf(world, clubId);
+  // Fanshop nach Saisonverlauf der Monate (wie shopMonth, ohne Tabellen- und Stimmungseinfluss)
+  const sh = ST.SHOP[club.stadium.shop];
+  const shopRev = months.reduce((t, m) => t + club.fanBase * ST.SHOP_PER_POINT * sh.rev * (ST.SHOP_MONTH[m.slice(5)] ?? 1), 0);
+  const shopCost = shopRev * ST.SHOP_COST + sh.fixed * months.length;
+  // Prämien: erwartete Scorerpunkte der restlichen Spiele, Playoff-Prämie ab Viertelfinale
+  const games = homes + aways;
+  const quarter = a.playoffs === 'quarterfinal' || a.playoffs === 'semifinal' || a.playoffs === 'final';
+  let bonus = 0;
+  for (const p of world.players) {
+    if (p.contract?.clubId !== clubId) continue;
+    bonus += p.contract.bonus.perPoint * CALC.PPG[posGroup(p.position)] * games + (quarter ? p.contract.bonus.playoffs : 0);
+  }
+  bonus *= CALC.BONUS[a.bonus];
+  const lines: CalcResult['lines'] = {
+    tickets: homes * g.tickets * att,
+    playoffs: poHome * g.tickets * att * 1.15,
+    catering: (homes + poHome) * g.cateringIncome * att,
+    merch: shopRev,
+    sponsors: sponsorAnnual(club, world.season) * share * (1 + CALC.SPONSOR_EXTRA),
+    media: club.finances.mediaIncome * share,
+    salaries: -pay.players * share,
+    perks: -pay.perks * share,
+    staff: -pay.staff * share,
+    bonus: -bonus,
+    arena: -(homes + poHome) * club.arena.capacity * E.ARENA_PER_SEAT,
+    matchday: -((homes + poHome) * g.cateringCosts * att + shopCost),
+    travel: -(aways + poHome) * E.TRAVEL_PER_GAME,
+    admin: -adminPerMonth(world, club) * months.length,
+  };
+  for (const k of Object.keys(lines) as LedgerCategory[]) lines[k] = Math.round(lines[k]! / 1000) * 1000;
+  const reserve = mode === 'season' ? -Math.round((club.finances.budget * CALC.RESERVE[a.reserve]) / 10_000) * 10_000 : 0;
+  const income = INCOME.reduce((t, k) => t + (lines[k] ?? 0), 0);
+  const expense = EXPENSE.reduce((t, k) => t + (lines[k] ?? 0), 0) + reserve;
+  return { lines, reserve, income, expense, result: income + expense };
+}
+
+/** Annahmen ändern oder festschreiben (Eingabe des Managers, `fix` speichert die Planwerte) */
+export function setSeasonPlan(world: World, clubId: string, a: PlanAssumptions, fix: boolean): World {
+  const club = world.clubs.find((c) => c.id === clubId);
+  if (!club || club.finances.plan?.fixedOn) return world;
+  const calc = fix ? seasonCalc(world, clubId, a) : null;
+  const plan: SeasonPlan = {
+    season: world.season, ...a,
+    fixedOn: fix ? world.date : null,
+    lines: calc ? { ...calc.lines, reserve: calc.reserve } as Record<string, number> : {},
+  };
+  return { ...world, clubs: world.clubs.map((c) => (c.id === clubId ? { ...c, finances: { ...c.finances, plan } } : c)) };
+}
+
+export interface BudgetRow { cat: LedgerCategory | 'reserve'; plan: number; actual: number; projection: number }
+export interface BudgetOverview {
+  assumptions: PlanAssumptions;
+  fixed: boolean;
+  rows: BudgetRow[];
+  plan: number;
+  actual: number;
+  projection: number;
+  balance: number;
+  /** Kontostand am Saisonende laut Hochrechnung */
+  endBalance: number;
+  creditLine: number;
+  frozen: boolean;
+  /** Etatkürzung aus der Vorsaison, Punktabzug dieser Saison */
+  carry: number;
+  penalty: number;
+}
+
+/** Plan, Ist und Hochrechnung je Kategorie (Anzeige Finanzen › Kalkulation, KI-Vorsicht) */
+export function budgetOverview(world: World, clubId: string): BudgetOverview {
+  const club = world.clubs.find((c) => c.id === clubId)!;
+  const p = club.finances.plan?.season === world.season ? club.finances.plan : null;
+  const a: PlanAssumptions = p ? { attendance: p.attendance, playoffs: p.playoffs, bonus: p.bonus, reserve: p.reserve } : defaultAssumptions(club);
+  const fixed = !!p?.fixedOn;
+  const planCalc = fixed ? null : seasonCalc(world, clubId, a);
+  const rest = seasonCalc(world, clubId, a, 'rest');
+  const actualOf = new Map<string, number>();
+  for (const m of club.finances.ledger) for (const [k, v] of Object.entries(m.items)) actualOf.set(k, (actualOf.get(k) ?? 0) + v);
+  const cats: (LedgerCategory | 'reserve')[] = [...INCOME, ...EXPENSE, 'reserve'];
+  const rows = cats.map((cat) => {
+    const plan = fixed ? (p!.lines[cat] ?? 0) : cat === 'reserve' ? planCalc!.reserve : (planCalc!.lines[cat as LedgerCategory] ?? 0);
+    const actual = cat === 'reserve' ? 0 : actualOf.get(cat) ?? 0;
+    const projection = cat === 'reserve' ? 0 : actual + (rest.lines[cat as LedgerCategory] ?? 0);
+    return { cat, plan, actual, projection };
+  }).filter((r) => r.plan || r.actual || r.projection);
+  const sum = (k: 'plan' | 'actual' | 'projection') => rows.reduce((t, r) => t + r[k], 0);
+  const actual = sum('actual');
+  const projection = sum('projection');
+  return {
+    assumptions: a, fixed, rows, plan: sum('plan'), actual, projection,
+    balance: club.finances.balance,
+    endBalance: club.finances.balance - actual + projection,
+    creditLine: creditLine(club),
+    frozen: club.finances.frozen,
+    carry: club.finances.carry,
+    penalty: club.finances.penalty?.season === world.season ? club.finances.penalty.points : 0,
+  };
+}
+
+/** Hochgerechneter Kontostand am Saisonende (realistische Annahmen; KI-Vorsicht) */
+export function seasonOutlook(world: World, club: Club): number {
+  const rest = seasonCalc(world, club.id, defaultAssumptions(club), 'rest');
+  return club.finances.balance + rest.result;
+}
