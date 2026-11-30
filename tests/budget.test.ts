@@ -1,9 +1,10 @@
 /** Saisonkalkulation und Folgen von Schulden (V1.1) */
 import { describe, it, expect } from 'vitest';
-import { seasonCalc, setSeasonPlan, budgetOverview, closeMonth, seasonEndDebt, creditLine, checkLimits, humanClub, DEFAULT_ASSUMPTIONS, monthKey, openRestructuring, restructureStatus, terminationCandidates, offerTermination, restructureFailures, fansOf, fanLoyalty, fansChange, loyaltyAfterSeason, renewalFactor, sponsorRelegation, sponsorWork, hireStaff, marketValue, expectedIncome, askBacker } from '@ehm/core';
+import { seasonCalc, setSeasonPlan, budgetOverview, closeMonth, seasonEndDebt, creditLine, checkLimits, humanClub, DEFAULT_ASSUMPTIONS, monthKey, openRestructuring, restructureStatus, terminationCandidates, offerTermination, restructureFailures, fansOf, fanLoyalty, fansChange, loyaltyAfterSeason, renewalFactor, sponsorRelegation, sponsorWork, hireStaff, marketValue, expectedIncome, askBacker, beginSeasonFinances } from '@ehm/core';
+import { BUDGET_PLAN } from '../packages/core/src/config/economy.ts';
 import { leagueAssignment, generateWorld } from '@ehm/data';
 import type { World } from '@ehm/schema';
-import { human60 } from './fixtures.ts';
+import { human60, aiSeason } from './fixtures.ts';
 
 const setBalance = (w: World, id: string, balance: number): World => ({ ...w, clubs: w.clubs.map((c) => (c.id === id ? { ...c, finances: { ...c.finances, balance } } : c)) });
 
@@ -161,5 +162,18 @@ describe('Wirtschaft D3: Fans, Sponsoren-Loyalität, Geldgeber, Sponsorenmanager
     const rd = askBacker(setBalance(trad, me.id, -100_000), me.id, 'donation');
     expect(rd.ok).toBe(true);
     expect(rd.world.clubs.find((c) => c.id === me.id)!.finances.balance).toBeGreaterThan(-100_000);
+  });
+});
+
+describe('Überschuss in den Folge-Etat (W-07)', () => {
+  it('Kontostand über der Reserve erhöht den Etat anteilig, ein leeres Buch (Weltaufbau) nicht', () => {
+    const w = aiSeason();
+    const c = w.clubs.find((x) => x.matchplan && x.finances.ledger.length)!;
+    const at = (balance: number, ledger = c.finances.ledger) => beginSeasonFinances({ ...w, clubs: w.clubs.map((x) => (x.id === c.id ? { ...x, finances: { ...x.finances, balance, carry: 0, ledger } } : x)) }).clubs.find((x) => x.id === c.id)!.finances.budget;
+    const base = at(0);
+    const rich = at(3_000_000);
+    expect(rich - base).toBeGreaterThan(3_000_000 * BUDGET_PLAN.SURPLUS_SHARE * 0.8);
+    expect(rich - base).toBeLessThanOrEqual(3_000_000 * BUDGET_PLAN.SURPLUS_SHARE + 10_000);
+    expect(at(3_000_000, [])).toBe(base);
   });
 });

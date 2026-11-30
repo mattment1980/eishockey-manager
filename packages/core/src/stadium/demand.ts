@@ -130,8 +130,9 @@ export function homeGameForecast(world: World, fixture: Fixture, opts: { place?:
   const cap = home.arena.capacity;
   const list = pricesOf(home);
   const ref = refPrices(home);
-  const sur = (1 + (playoffs ? home.stadium.playoffSurcharge : 0)) * (1 + (top ? home.stadium.topSurcharge : 0));
-  const accept = (1 + (playoffs ? ST.ACCEPT_PLAYOFF : 0)) * (1 + (top ? ST.ACCEPT_TOP : 0));
+  // Playoffs zählen zwar als Topspiel, der Zuschlag gilt aber nur einmal (W-07: vorher Playoff- × Topspiel-Zuschlag)
+  const sur = 1 + (playoffs ? home.stadium.playoffSurcharge : top ? home.stadium.topSurcharge : 0);
+  const accept = 1 + (playoffs ? ST.ACCEPT_PLAYOFF : top ? ST.ACCEPT_TOP : 0);
   const prices = map((s) => list[s] * sur * (action?.priceFactor?.[s] ?? 1));
   const standMood = { standing: ((home.mood.fans - 50) / 50) * 0.05, seated: 0, business: ((home.mood.sponsors - 50) / 50) * 0.15 };
   const demand = map((s) => {
@@ -141,7 +142,7 @@ export function homeGameForecast(world: World, fixture: Fixture, opts: { place?:
   });
   // Gästefans (Stehplatz), Derby und Playoffs bringen mehr mit
   const dist = 0.5 + hash01([home.id, away.id].sort().join(':')) * 1;
-  const awayWant = away.fanBase * ST.AWAY_PER_POINT * dist * (derby ? 2.2 : 1) * (playoffs ? 1.6 : 1) * clamp(Math.pow(ref.standing / prices.standing, 0.5), 0.6, 1.3);
+  const awayWant = away.fanBase * ST.AWAY_PER_POINT * dist * (derby ? 2.2 : 1) * (playoffs ? ST.AWAY_PLAYOFF : 1) * clamp(Math.pow(ref.standing / prices.standing, 0.5), 0.6, 1.3);
   const awayN = Math.round(Math.min(awayWant, seats.standing * ST.AWAY_BLOCK * (derby ? 1.5 : 1)));
   demand.standing += awayN;
   // Überhang Stehplatz weicht teilweise auf Sitzplätze aus

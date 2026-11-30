@@ -146,7 +146,16 @@ Konzept Matthias: In der Spitze bestimmen Angebot und Nachfrage den Preis.
 - **Fenster:** 1. November (Kaderplanung für die nächste Saison) und Saisonwechsel (laufende Saison); dazwischen fest.
 - **Sichtbar** nur über Nachrichten bei Ausschlägen ab +20 % bzw. ab −10 %, höchstens 3 je Fenster.
 
+## Playoff-Einnahmen und Überschuss (W-07, 30.11.2026)
+
+- **Playoff-Heimspiel:** Nachfrage + `DEMAND.PLAYOFFS` + `PLAYOFF_ROUND` je Runde, Gästefans × `ST.AWAY_PLAYOFF`, Preis nur mit Playoff-Zuschlag (nicht zusätzlich Topspiel), akzeptiert bis `ST.ACCEPT_PLAYOFF`. Ergebnis: Umsatz 1,6–1,9× ein Hauptrundenspiel.
+- **Planung:** erwartete Playoff-Heimspiele nach Saisonziel (`CALC.PLAYOFFS`) × netto je Spiel (Tickets und Catering × `CALC.PLAYOFF_GAME`, abzüglich Halle, Spieltag Hochrisiko, Gebühren); im Etat davon nur `BUDGET_PLAN.PLAYOFF_CAUTION` (60 %).
+- **Überschuss:** Beim Saisonstart fließt `SURPLUS_SHARE` (50 %) des Kontostands über `SURPLUS_RESERVE` (5 % der erwarteten Einnahmen) in den Etat – Gegenstück zur Etatkürzung nach einem Minus. Nicht beim Weltaufbau.
+- Prüfen: `npx tsx scripts/playoff-check.ts 3` (geplant gegenüber tatsächlich je Liga, Ergebnis nach Playoff-Heimspielen) und `wirtschaft-check.ts 6 2026`.
+
 ## Messung (`npx tsx scripts/wirtschaft-check.ts 6 2026`)
+
+**Stand W-07 (30.11.2026)**, 6 Saisons: Ergebnis Liga 1 meist +1 bis +2 % (−1,4 bis +4,3), Liga 2 +0,4 bis +4,3 %, Oberliga +3,5 bis +5,3 % (fließt zur Hälfte zurück in den Etat), Sanierungsfälle 0–2 je Sommer, keine Insolvenz.
 
 **Stand KI-Ausgaben + Knappheitsmarkt (30.11.2026, Zweig `gehaelter`)**, 6 Saisons: Rahmen genutzt 90–100 %; Ergebnis Liga 1 +1,1 bis +3,5 % (ein Ausreißer +6,1 %), Liga 2 −0,8 bis +3,1 % (ein Ausreißer +6,2 %), Liga 3 +2,4 bis +5,0 % (Playoff-Einnahmen weniger Vereine), Sanierungsfälle 0–6 je Sommer.
 

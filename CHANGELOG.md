@@ -4,6 +4,12 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 30.11.2026 **W-07 Playoff-Einnahmen** (Zweig `playoff-einnahmen`; Analyse mit neuem `scripts/playoff-check.ts`, Entscheidung Matthias: A + B + C):
+  - **B – Playoff-Spiele weniger lukrativ:** Playoff- und Topspiel-Zuschlag nicht mehr multipliziert (nur einer gilt); `DEMAND.PLAYOFFS` 0,15 → 0,1, `PLAYOFF_ROUND` 0,06 → 0,04; Gästefans `ST.AWAY_PLAYOFF` 1,3 (vorher fest 1,6 im Code); `ST.ACCEPT_PLAYOFF` 0,25 → 0,15. Umsatz je Playoff-Heimspiel 1,6–1,9× ein Hauptrundenspiel (vorher netto 2,0–2,5×).
+  - **A – Planung realistisch:** Etat und Saisonkalkulation rechnen Playoff-Heimspiele netto mit Tickets und Catering × `CALC.PLAYOFF_GAME` 1,4 (vorher nur Tickets × 1,15, ohne Catering und Zusatzkosten); geplant ≈ tatsächlich (±8 %).
+  - **C – Überschuss in den Folge-Etat:** 50 % des Kontostands über 5 % der erwarteten Einnahmen fließen in den Etat der neuen Saison (`BUDGET_PLAN.SURPLUS_*`, ab Saison 2, Nachricht für den Manager) – Gegenstück zur Etatkürzung nach einem Minus.
+  - Vorsicht: Der Etat rechnet nur 60 % der erwarteten Playoff-Einnahmen ein (`BUDGET_PLAN.PLAYOFF_CAUTION`); 80 % brachten bis 11 Sanierungsfälle je Sommer.
+  - Messung 6 Saisons: Ergebnis Liga 1 −1,4 bis +4,3 % (meist +1 bis +2 %), Liga 2 +0,4 bis +4,3 %, Oberliga +3,5 bis +5,3 % (Überschuss fließt jetzt zur Hälfte zurück in den Etat); Sanierungsfälle 0–2 je Sommer (vorher 0–6), keine Insolvenz. Tests 125 grün, neue Basis gespeichert.
 - 30.11.2026 **Paket „Kleinkram“** (online 30.11.2026, Merge `kleinkram` → `main`):
   - **T-03/T-04** Verein › Finanzen ohne Karten „Vorstand“ (steht in der Übersicht) und „Zuschauer“; Stadion zeigt dafür den Ø-Ticketpreis als Kennzahl. Hinweis bei knapper Etatüberziehung „knapp“ statt „um 0 %“.
   - **G-08** Banner über den Reitern auch für Übersicht (Vereinsbild) und Standort (Stadtbild statt Bild unter den Reitern) – die Seite springt beim Durchklicken nicht mehr (Reiter überall auf gleicher Höhe).

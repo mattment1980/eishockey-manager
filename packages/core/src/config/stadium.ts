@@ -19,10 +19,13 @@ export const ST = {
   /** Preisempfindlichkeit je Bereich (Stehplatz am stärksten) */
   ELASTICITY: { standing: 1.2, seated: 0.9, business: 0.6 } as StandValues,
   /** akzeptierter Aufschlag in den Playoffs und bei Topspielen/Derbys */
-  ACCEPT_PLAYOFF: 0.25,
+  /** 0,15 (30.11.2026, vorher 0,25 – W-07): der übliche Playoff-Aufschlag von 25 % kostet jetzt etwas Nachfrage */
+  ACCEPT_PLAYOFF: 0.15,
   ACCEPT_TOP: 0.1,
   /** Gästefans je Punkt Fanbasis des Gegners; Gästeblock höchstens dieser Anteil der Stehplätze */
   AWAY_PER_POINT: 3.5,
+  /** Gästefans in den Playoffs: Faktor auf die Nachfrage. 1,3 (30.11.2026, vorher fest 1,6 im Code – W-07). Spanne 1–1,8 */
+  AWAY_PLAYOFF: 1.3,
   AWAY_BLOCK: 0.1,
   /** Anteil der abgewiesenen Stehplatz-Nachfrage, der auf Sitzplätze ausweicht */
   SPILL: 0.35,
@@ -90,8 +93,8 @@ export const DEMAND = {
   /** Gegner: Fanbasis 100 = +OPP_FANS, abzüglich OPP_BASE; dazu Tabellenplatz des Gegners */
   OPP_FANS: 0.08, OPP_BASE: 0.04, OPP_TABLE: 0.08,
   DERBY: 0.18,
-  /** Playoffs: Grundzuschlag plus je Runde */
-  PLAYOFFS: 0.15, PLAYOFF_ROUND: 0.06,
+  /** Playoffs: Grundzuschlag plus je Runde. 0,1 / 0,04 (30.11.2026, vorher 0,15 / 0,06): ein Playoff-Heimspiel brachte netto 2,0–2,5× ein Hauptrundenspiel (W-07) */
+  PLAYOFFS: 0.1, PLAYOFF_ROUND: 0.04,
   /** Pre-Playoffs und Playdowns */
   OTHER_STAGE: 0.1,
   /** erstes Heimspiel der Saison, Feiertage (26.12.–6.1.), November */

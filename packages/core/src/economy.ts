@@ -98,7 +98,10 @@ export function expectedIncome(world: World, club: Club, goal: Club['seasonGoal'
   const exp = expectedHomeGame(world, club);
   const matchday = games * (exp.tickets + exp.catering) + expectedShopSeason(club);
   const po = goal ? CALC.PLAYOFFS_BY_GOAL[goal] : 'none';
-  const playoffs = (CALC.PLAYOFFS[po] + (po === 'none' && leagueOfClub(world, club.id).format.playdowns ? CALC.PLAYDOWNS : 0)) * exp.tickets;
+  // Playoff-Heimspiele netto (W-07): Tickets und Catering × Playoff-Faktor, abzüglich Halle, Spieltag (Hochrisiko) und Gebühren
+  const poGames = CALC.PLAYOFFS[po] + (po === 'none' && leagueOfClub(world, club.id).format.playdowns ? CALC.PLAYDOWNS : 0);
+  const poTickets = exp.tickets * CALC.PLAYOFF_GAME;
+  const playoffs = BUDGET_PLAN.PLAYOFF_CAUTION * poGames * Math.max(0, poTickets + exp.catering * CALC.PLAYOFF_GAME - arenaPerGame(world, club) - gamedayCost(exp.fans, true) - ticketFee(poTickets));
   // Mäzen-Verein: fester Zuschuss (Teil des Etats; gleicht einen kleinen Standort aus)
   const backer = patronGrant(world, club);
   return { sponsors, media, matchday, playoffs, backer, total: sponsors + media + matchday + playoffs + backer };
@@ -109,6 +112,7 @@ export function expectedIncome(world: World, club: Club, goal: Club['seasonGoal'
  * Verwaltung als fester Anteil, Gehaltsrahmen = Etat − Verwaltung − Halle − Reisen. Sponsoren hängen am Marktwert, nicht am Etat.
  */
 export function beginSeasonFinances(world: World): World {
+  const news: News[] = [];
   const byId = new Map(world.players.map((p) => [p.id, p]));
   // Saisonziel nach Kaderstärke innerhalb der eigenen Liga (Staffel)
   const playing = (c: Club) => !!compOf(world, c.id) && !!c.matchplan;
@@ -122,8 +126,12 @@ export function beginSeasonFinances(world: World): World {
     const rank = ranked.get(c.leagueId)!.indexOf(c.id) + 1;
     const goal = (rank <= 2 ? 'title' : rank <= 4 ? 'semifinal' : rank <= 6 ? 'quarterfinal' : rank <= 10 ? 'prePlayoffs' : 'survival') as Club['seasonGoal'];
     const inc = expectedIncome(world, c, goal);
+    // Überschuss der Vorjahre (W-07): Teil des Kontostands über der Reserve fließt in den Etat (nicht beim Weltaufbau – dann ist das Buch noch leer)
+    const surplus = c.finances.ledger.length && c.finances.carry <= 0
+      ? Math.round((Math.max(0, c.finances.balance - inc.total * BUDGET_PLAN.SURPLUS_RESERVE) * BUDGET_PLAN.SURPLUS_SHARE) / 10_000) * 10_000 : 0;
+    if (surplus > 0 && isHuman(c)) news.push({ date: world.date, kind: 'info', mine: true, text: `Etat der neuen Saison: Der Vorstand gibt ${fmtK(surplus)} aus dem Überschuss der Vorjahre frei (${Math.round(BUDGET_PLAN.SURPLUS_SHARE * 100)} % des Kontostands über der Reserve).` });
     // Sanierung: Fehlbetrag der Vorsaison (carry > 0) wird vom Etat abgezogen
-    const budget = Math.round((inc.total * (1 - BUDGET_PLAN.TARGET) - Math.max(0, c.finances.carry)) / 10_000) * 10_000;
+    const budget = Math.round((inc.total * (1 - BUDGET_PLAN.TARGET) + surplus - Math.max(0, c.finances.carry)) / 10_000) * 10_000;
     // Gehaltsrahmen (Spieler und Staff, brutto) = Etat − alle übrigen erwarteten Kosten, geteilt durch 1 + Sozialabgaben
     const frameFor = (x: Club) => Math.max(0, (budget - expectedOtherCosts(world, { ...x, finances: { ...x.finances, budget } })) / (1 + COSTS.SOCIAL));
     // KI investiert: Überschuss (Gehälter nutzen den Rahmen nicht) → Nachwuchs und Marketing kräftig; Konto im Minus → sparsam
@@ -151,7 +159,7 @@ export function beginSeasonFinances(world: World): World {
       },
     };
   });
-  return { ...world, clubs };
+  return addNews({ ...world, clubs }, news);
 }
 
 /**

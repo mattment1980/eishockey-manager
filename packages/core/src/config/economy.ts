@@ -138,6 +138,11 @@ export const CALC = {
   PLAYOFFS: { none: 0, prePlayoffs: 3.5, quarterfinal: 5, semifinal: 7.5, final: 10 },
   /** zusätzlich bei „keine Playoffs“, wenn die Liga Playdowns spielt (nur dort gibt es für die Schwächsten Heimspiele nach der Hauptrunde) */
   PLAYDOWNS: 2.5,
+  /**
+   * Ein Heimspiel nach der Hauptrunde bringt so viel Ticket- und Catering-Umsatz wie dieser Faktor × ein normales Heimspiel
+   * (gemessen 1,64–1,85 mit `scripts/playoff-check.ts`, W-07 30.11.2026; vorher geplant: nur Tickets × 1,15, ohne Catering und Zusatzkosten). Spanne 1,3–2
+   */
+  PLAYOFF_GAME: 1.4,
   /** Prämien-Annahme: Faktor auf die erwarteten Punkteprämien */
   BONUS: { veryLow: 0.5, low: 0.75, normal: 1, high: 1.3, veryHigh: 1.6 },
   /** Transferreserve als Anteil am Etat */
@@ -211,4 +216,15 @@ export const BUDGET_PLAN = {
   SALARY_MAX_SHARE: 0.72,
   /** Freie Sponsorenflächen zu Saisonbeginn: erwarteter Anteil des Marktwerts, der noch hereinkommt */
   FREE_SLOT_EXPECT: 0.5,
+  /**
+   * Überschuss in den Folge-Etat (W-07, Entscheidung Matthias 30.11.2026) – Gegenstück zur Etatkürzung nach einem Minus:
+   * vom Kontostand über SURPLUS_RESERVE × erwartete Einnahmen fließt SURPLUS_SHARE in den Etat der neuen Saison.
+   * Gilt ab der zweiten Saison für alle Vereine. Spanne SHARE 0–1, RESERVE 0–0,2
+   */
+  SURPLUS_SHARE: 0.5, SURPLUS_RESERVE: 0.05,
+  /**
+   * Vorsicht bei Playoff-Einnahmen (W-07): Der Etat rechnet nur diesen Anteil der erwarteten Playoff-Einnahmen ein – wer früh ausscheidet,
+   * rutscht nicht gleich ins Minus; was mehr hereinkommt, fließt über SURPLUS_* im Folgejahr in den Etat. Spanne 0,4–1
+   */
+  PLAYOFF_CAUTION: 0.6,
 };

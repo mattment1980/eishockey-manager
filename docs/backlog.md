@@ -17,7 +17,6 @@ Stand: 30.11.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 
 ## 2 · Offene ToDos / Issues
 
-- **W-07** Playoff-Einnahmen korrigieren · M · Analyse fertig (30.11.2026, `npx tsx scripts/playoff-check.ts 3`): ein Heimspiel nach der Hauptrunde bringt netto 2,0–2,5× ein Hauptrundenspiel (Liga 1 271 statt 116 T€, Oberliga 87 statt 35 T€); die Etatplanung rechnet nur Tickets eines normalen Spiels ohne Catering/Aufschlag → systematisch zu wenig geplant (je Verein Liga 1 +331, Liga 2 +169, Oberliga +88 T€); große Streuung (Oberliga ohne Playoffs Ø −182 T€, 10+ Heimspiele Ø +1,2 M €). Varianten: A Planung realistisch (Catering + Aufschlag einplanen), B Playoff-Spiele weniger lukrativ (z. B. 1,6–1,8×), C Überschuss teilweise in den Folge-Etat (Vorschlag 50 % über 5 % Reserve, in `config/`); Empfehlung A + C · Entscheidung Matthias offen
 - **X-04** Feste Zahlen aus Engine (`engine/shots.ts`, `phases.ts`, `modifiers.ts`), Entwicklung (`development.ts`), Spielerpräferenzen (`market/valuation.ts`), Training (`training.ts`), Weltgenerator (`data/generator.ts`) nach `config/` – nur, wenn dort gedreht werden soll · M
 
 ## 3 · Als Nächstes (beschlossen, Reihenfolge fest)
@@ -68,9 +67,10 @@ Stand: 30.11.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 - Kalibrierung: Ein-Tor-Spiele und Verlängerungen am unteren Rand, Corsi > 2:1 über 5 % (`docs/kalibrierung.md`)
 - Falkenstein: in der Testwelt (Startwert 5) auffällig wenige Verletzte, Ursache ungeklärt
 - Oberliga wird langsam stärker (`docs/ligensystem.md`)
+- Oberliga-Ergebnis nach W-07 +3,5 bis +5 % (Vorsicht bei Playoff-Einnahmen, Überschuss fließt zur Hälfte in den Folge-Etat) – Ziel 0 bis +2 %; Hebel `BUDGET_PLAN.PLAYOFF_CAUTION` (0,8 brachte bis 11 Sanierungsfälle)
+- Marktpreis Liga 1 steigt über 6 Saisons auf ≈ 1,2 (Rahmen dort zu ≈ 90 % genutzt, Ziel 0,95)
 
 ## 7 · Wartet auf Matthias
 
 - Sounds Paket 2 erzeugen (`sound-liste.md`)
 - Einplanung E-01 bis E-03
-- W-07: Variante wählen (A, B, C oder Kombination)

@@ -72,8 +72,9 @@ export function seasonCalc(world: World, clubId: string, a: PlanAssumptions, mod
   const fm = fixedMonth(world, club);
   const lines: CalcResult['lines'] = {
     tickets: homes * g.tickets * att,
-    playoffs: poHome * g.tickets * att * 1.15,
-    catering: (homes + poHome) * g.cateringIncome * att,
+    // Playoff-Heimspiele: Umsatz × Playoff-Faktor (W-07)
+    playoffs: poHome * g.tickets * att * CALC.PLAYOFF_GAME,
+    catering: (homes + poHome * CALC.PLAYOFF_GAME) * g.cateringIncome * att,
     merch: shopRev,
     sponsors: sponsorAnnual(club, world.season) * share * (1 + CALC.SPONSOR_EXTRA),
     media: club.finances.mediaIncome * share,
@@ -86,8 +87,8 @@ export function seasonCalc(world: World, clubId: string, a: PlanAssumptions, mod
     youth: -fm.youth * months.length,
     arena: -(homes + poHome) * arenaPerGame(world, club),
     gameday: -(homes * gamedayCost(g.fans * att, false) + poHome * gamedayCost(g.fans * att, true)),
-    matchday: -((homes + poHome) * g.cateringCosts * att + shopCost),
-    fees: -ticketFee((homes + poHome * 1.15) * g.tickets * att),
+    matchday: -((homes + poHome * CALC.PLAYOFF_GAME) * g.cateringCosts * att + shopCost),
+    fees: -ticketFee((homes + poHome * CALC.PLAYOFF_GAME) * g.tickets * att),
     travel: -(aways + poHome) * travelPerGame(world, clubId),
     equipment: -fm.equipment * months.length,
     medical: -expectedMedical() * share,
