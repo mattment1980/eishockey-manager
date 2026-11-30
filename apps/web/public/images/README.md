@@ -13,6 +13,7 @@ Erzeugt am 29.11.2026 mit ChatGPT nach `claude/bilder-liste.md` und `claude/bild
 | `crests/` | Wappen-Platzhalter (PNG, transparent, Graustufen) |
 | `sponsors/` | fiktive Sponsorenlogos (PNG, transparent) |
 | `jerseys/` | Trikot-Vorlagen (PNG, transparent, Graustufen) |
+| `city/` | Stadtbilder für den Reiter „Standort“ (B, farbig): 28 Städte aus Liga 1 und 2 plus `typ-grossstadt`/`-mittelstadt`/`-kleinstadt` als Ersatz (Paket 19a/b, 30.11.2026) |
 
 **Formate:** H 1600×900, B 1600×500, K 1200×675, S 800×450, P 1200×1600 (WebP); Q 1024×1024, L 800×400 (PNG).
 
