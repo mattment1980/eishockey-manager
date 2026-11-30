@@ -1,6 +1,6 @@
 /** Vorbericht und Three Stars (V1.1 Phase 1) */
 import { describe, it, expect } from 'vitest';
-import { simulateMatch, threeStars, winningGoalScorer, matchPreview, matchInputFor, nextFixtureOf, humanClub } from '@ehm/core';
+import { simulateMatch, threeStars, winningGoalScorer, matchPreview, matchInputFor, nextFixtureOf, humanClub, Narrator, friendlyContext } from '@ehm/core';
 import { world, input, comp } from './helpers.ts';
 import { human60 } from './fixtures.ts';
 
@@ -61,5 +61,31 @@ describe('Vorbericht', () => {
     expect(['home', 'away', 'open']).toContain(p.role);
     // reine Funktion: Welt bleibt unverändert, Spiel danach unverändert spielbar
     expect(() => matchInputFor(w, f)).not.toThrow();
+  });
+});
+
+describe('Live-Spiel: Szenen', () => {
+  it('jedes Tor bekommt eine Szene – auch knapp nach einer Chance oder einem anderen Tor', async () => {
+    const { buildScenes, thinScenes } = await import('../apps/web/src/scenes.ts');
+    const { buildTimeline } = await import('../apps/web/src/rinkShow.ts');
+    const clubs = world.clubs.filter((c) => c.leagueId === world.clubs[0].leagueId);
+    const byId = new Map(world.players.map((p) => [p.id, p]));
+    let goals = 0, goalScenes = 0;
+    for (let i = 0; i < 30; i++) {
+      const home = clubs[i % clubs.length], away = clubs[(i + 3) % clubs.length];
+      const r = simulateMatch({ home: input(home.id), away: input(away.id), seed: 4400 + i, phase: 'regular', format: world.leagues.find((l) => l.id === home.leagueId)!.format });
+      const tl = buildTimeline(r);
+      if (!tl) continue;
+      const scenes = buildScenes(tl, byId, [home, away], new Narrator(r, friendlyContext(world, [home, away], `t${i}`, world.date)));
+      goals += r.events.filter((e) => e.type === 'goal').length;
+      goalScenes += scenes.filter((s) => s.kind === 'goal').length;
+    }
+    expect(goals).toBeGreaterThan(50);
+    expect(goalScenes).toBe(goals);
+    // Ausdünnen: Tor ersetzt eine Chance knapp davor, zwei Tore bleiben beide
+    const sc = (t: number, kind: 'chance' | 'goal' | 'penalty') => ({ t, kind, side: 0, title: '', actors: [], beats: [] }) as never;
+    expect(thinScenes([sc(100, 'chance'), sc(101, 'goal')]).map((s: { kind: string }) => s.kind)).toEqual(['goal']);
+    expect(thinScenes([sc(100, 'goal'), sc(101, 'goal')])).toHaveLength(2);
+    expect(thinScenes([sc(100, 'goal'), sc(101, 'chance')])).toHaveLength(1);
   });
 });

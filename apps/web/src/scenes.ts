@@ -58,8 +58,22 @@ export function buildScenes(tl: Timeline, byId: Map<string, Player>, sides: [Clu
     const s = e.type === 'penalty' ? penaltyScene(tl, e, sides, nar) : shotScene(tl, e, byId, sides, name, nar, chanceTimes.has(e.t));
     if (s) scenes.push(s);
   }
-  // nie zwei Szenen fast gleichzeitig
-  return scenes.filter((s, i) => i === 0 || s.t - scenes[i - 1].t >= 2);
+  return thinScenes(scenes);
+}
+
+/**
+ * Nie zwei Szenen fast gleichzeitig (< 2 Spielsekunden) – aber **Tore gehen immer vor**: Folgt ein Tor knapp auf eine
+ * Chance oder Strafe, fällt die Szene davor weg; zwei Tore kurz hintereinander laufen beide (nacheinander).
+ */
+export function thinScenes(scenes: Scene[]): Scene[] {
+  const out: Scene[] = [];
+  for (const s of scenes) {
+    const last = out[out.length - 1];
+    if (!last || s.t - last.t >= 2) out.push(s);
+    else if (s.kind === 'goal' && last.kind === 'goal') out.push(s);
+    else if (s.kind === 'goal') out[out.length - 1] = s;
+  }
+  return out;
 }
 
 /** Spieler auf dem Eis und ihre Ausgangspositionen kurz vor dem Ereignis */
@@ -88,7 +102,12 @@ function shotScene(tl: Timeline, e: MatchEvent, byId: Map<string, Player>, sides
   const S = e.players?.shooter ?? e.players?.scorer;
   if (!S) return null;
   const { targets, actors } = baseOf(tl, e.t);
-  if (!targets.has(S)) return null;
+  if (!targets.has(S)) {
+    // Torschütze gerade erst aufs Eis gekommen (Wechsel): bei Toren trotzdem zeigen, sonst keine Szene
+    if (e.type !== 'goal') return null;
+    targets.set(S, W(a, [150, 42.5]));
+    actors.push({ id: S, side: a });
+  }
   const seed = e.t * 7 + hashStr(S);
   const mates = actors.filter((x) => x.side === a && !x.goalie && x.id !== S).map((x) => x.id);
   // Passgeber: bei Toren der erste Vorlagengeber, sonst nach Passspiel gewichtet

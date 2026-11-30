@@ -17,7 +17,7 @@ Reihenfolge der V1.1 wird vor dem Start mit Matthias festgelegt. Erledigtes wand
 
 **Reihenfolge (Entscheidung Matthias 30.11.2026)**
 - ~~Phase 1 – testreif~~ gebaut 30.11.2026 (Vorbericht + Three Stars, Tour + Hilfeseite, Feedback-Datei, Live-Spiel sichern) – nächster Schritt: Test starten
-- Vorschlag 30.11.2026 (Analyse und Konzepte im Projekt `analyse-vor-dem-test.md`, `spielernoten.md`, `magazin-eiszeit.md`): **Lieferung 1 „Spielerlebnis“** (Live-Bug zweites Tor, „abgefälscht“, Spielernoten, Magazin „Eiszeit“ monatlich) und **Lieferung 2 „Gehälter und Verwaltung“** – Entscheidungen von Matthias offen
+- Vorschlag 30.11.2026 (Analyse und Konzepte im Projekt `analyse-vor-dem-test.md`, `spielernoten.md`, `magazin-eiszeit.md`): Reihenfolge (Matthias 30.11.2026): (1) ~~Live-Bug zweites Tor, „abgefälscht“~~ → (2) **Gehälter nach Stärke** (Startgehälter an der Stärke kalibrieren, Liga 1 oben steiler, Staff nach Liga; danach Verwaltung aufteilen, Marketing/Nachwuchs wählbar erst mit Jugendarbeit) → (3) **Spielernoten** (Skala 1–6) und **Magazin „Eiszeit“** (alle Ligen)
 - Phase 2 – während des Tests: Jugendarbeit → Stadionausbau 12b (erst Tester-Feedback zur Wirtschaft) → **ganz am Ende** (Matthias 30.11.2026): Sponsoren auf Bande/Eis, Sound Paket 2
 
 **Wirtschaft vor dem Test (Arbeitsplan im Projekt `arbeitsplan-wirtschaft.md`)**
@@ -34,8 +34,7 @@ Reihenfolge der V1.1 wird vor dem Start mit Matthias festgelegt. Erledigtes wand
 
 **Vorgemerkt von Matthias (30.11.2026, Reihenfolge offen – Details im Projekt `uebergabe-stand.md`)**
 - Mäzen-Events (Nachteile eines Mäzen-Clubs, baut auf D3 auf): selten Wünsche des Mäzens (Lieblingsspieler in Reihe 1 für X Spiele, Trainer entlassen, Spieler holen/halten, Mindestplatz bis Stichtag, Auftritt bei seiner Firma); nicht erfüllt → Mäzen-Stimmung sinkt (Zuschuss, Absprung). Als Events nach `events-anleitung.md` (Bedingung Vereinstyp Mäzen), Prüfung/Folgen als Sonderfall; Häufigkeit in `config/`
-- Bug Live-Spiel: zweites Tor kurz hintereinander wird nicht angezeigt – Ursache: `scenes.ts` verwirft Szenen < 2 s nach der vorigen, auch Tore (nur Darstellung)
-- Kommentar: „abgefälscht“ öfter (nur Katalog/Auswahl, v. a. Schüsse von der blauen Linie mit Spieler vor dem Tor)
+- ~~Bug Live-Spiel zweites Tor, „abgefälscht“ öfter~~ erledigt 30.11.2026
 - Spielernoten pro Spiel – Konzept im Projekt `spielernoten.md`
 
 **Nach Phase 1 offen (klein)**
