@@ -22,13 +22,20 @@ export function expectedSalary(world: World, p: Player, clubId?: string): number
  * Durchschnitt auf Niveau der 2. Liga, starke Spieler auf Niveau der ersten Liga.
  */
 export function fitPayFactor(world: World, p: Player): number {
-  const pays = world.leagues.filter((l) => l.playable).map((l) => l.payFactor ?? 1);
+  return strengthPayFactor(world.leagues.filter((l) => l.playable).map((l) => l.payFactor ?? 1), p);
+}
+
+/**
+ * Gehaltsniveau nach Stärke (rein, ohne Welt – auch für den Weltaufbau): `pays` = Gehaltsniveaus der Ligen.
+ * Über Anzeige 12,5 steigt es weiter (Stars der ersten Liga, `SALARY.TOP_*`).
+ */
+export function strengthPayFactor(pays: number[], p: Player): number {
   const lo = Math.min(...pays, 1), hi = Math.max(...pays, 1);
   const q = overall(p) / 10;
   if (q <= 8) return lo;
   if (q <= 10) return lo + (1 - lo) * ((q - 8) / 2);
-  if (q <= 12.5) return 1 + (hi - 1) * ((q - 10) / 2.5);
-  return hi;
+  if (q <= 12.5) return 1 + (hi - 1) * Math.pow((q - 10) / 2.5, SALARY.MID_CURVE);
+  return hi > 1 ? Math.min(hi * SALARY.TOP_MAX, hi + (q - 12.5) * SALARY.TOP_SLOPE) : hi;
 }
 
 /**
@@ -40,8 +47,13 @@ export function marketSalary(world: World, p: Player): number {
 }
 
 function salaryAt(world: World, p: Player, f: number): number {
+  return salaryOn(world.date, p, f);
+}
+
+/** Gehalt nach Stärke, Alter und Gehaltsniveau `f` zum Datum (rein, auch für den Weltaufbau) */
+export function salaryOn(date: string, p: Player, f: number): number {
   const q = overall(p);
-  const age = ageOn(p.birthDate, world.date);
+  const age = ageOn(p.birthDate, date);
   const S = SALARY;
   let s = isImportDE(p) ? S.IMPORT_BASE + (q - S.IMPORT_REF) * S.IMPORT_PER_POINT : S.LOCAL_BASE + (q - S.LOCAL_REF) * S.LOCAL_PER_POINT;
   if (age < 24) s += Math.max(0, p.hidden.potential - q) * S.POTENTIAL_PER_POINT;
@@ -193,7 +205,7 @@ export function credibilityOf(world: World, clubId: string): number {
   return world.market.credibility[clubId] ?? UTILITY.CREDIBILITY_START;
 }
 
-export { CAP_WISH };
+export { CAP_WISH, SALARY };
 
 /** Nutzenwert eines Angebots aus Sicht des Spielers (0 ≈ fair, > 0 attraktiv). */
 export function offerUtility(world: World, p: Player, clubId: string, terms: Terms, forSeason: number): number {

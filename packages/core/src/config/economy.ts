@@ -70,6 +70,10 @@ export const AI_MONEY = {
   UPGRADE_MIN_OUTLOOK: 0.02,
   /** Ein einzelner Vertrag darf höchstens diesen Anteil am Gehaltsrahmen kosten. Spanne 0,08–0,2 */
   MAX_CONTRACT_SHARE: 0.12,
+  /** Freier Gehaltsrahmen macht gute Spieler attraktiver: Gehalt zählt bei der Auswahl nur × 1/(1 + ROOM_VALUE × Anteil frei) */
+  ROOM_VALUE: 3,
+  /** Aufrüsten in der Kaderplanung: zusätzliche Spieler je 10 % freiem Rahmen über 15 %, höchstens */
+  UPGRADES_MAX: 3,
 };
 
 /** Saisonkalkulation (budget.ts): Annahmen mit je fünf Stufen */

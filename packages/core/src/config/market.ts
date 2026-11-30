@@ -41,7 +41,18 @@ export const SALARY = {
   /** Altersfaktoren: unter 21, unter 24, ab 33, ab 35 Jahren (sonst 1) */
   AGE_U21: 0.75, AGE_U24: 0.9, AGE_33: 0.9, AGE_35: 0.75,
   /** Mindest- (× Ligafaktor bis 1) und Höchstgehalt vor Ligafaktor, Rundung */
-  MIN: 18_000, MAX: 260_000, ROUND: 500,
+  MIN: 18_000, MAX: 200_000, ROUND: 500,
+  /**
+   * Stars (Anzeige über 12,5): Gehaltsniveau steigt weiter um TOP_SLOPE je Stärkepunkt, höchstens Niveau Liga 1 × TOP_MAX
+   * (Gehaltskurve oben steiler, Entscheidung Matthias 30.11.2026). Spanne TOP_SLOPE 0–0,4.
+   */
+  TOP_SLOPE: 0.25, TOP_MAX: 1.2,
+  /** Mittelfeld (Anzeige 10–12,5): Anstieg von Niveau Liga 2 zu Liga 1 gekrümmt (1 = gerade, > 1 = Mittelbau günstiger) */
+  MID_CURVE: 1.4,
+  /** Weltaufbau: Startgehalt = Gehalt nach Stärke × Zufall (1 ± START_SPREAD) */
+  START_SPREAD: 0.12,
+  /** Weltaufbau: Kader + Staff höchstens dieser Anteil am Gehaltsrahmen; Gehälter dafür höchstens × START_FIT_MIN gekürzt */
+  START_FIT: 0.95, START_FIT_MIN: 0.45,
 };
 
 /** Erwartete Rolle nach Rang in der Positionsgruppe der Liga (Anteil besserer Spieler) */

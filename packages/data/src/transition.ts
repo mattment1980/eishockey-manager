@@ -6,7 +6,7 @@ import {
 } from '@ehm/core';
 import type { Club, League } from '@ehm/schema';
 import { NEWCOMER_CITIES, NEWCOMER_COLORS, NEWCOMER_NICKS, REAL_COMBOS, STRONG_IMPORTS, FRESH_LEVELS } from './leagueSystem.ts';
-import { WorldGenerator, ensureStaff } from './generator.ts';
+import { WorldGenerator, ensureStaff, fitStartContracts } from './generator.ts';
 import { IMPORT_ORIGINS } from './names.ts';
 import { posGroup } from '@ehm/core';
 import { isHuman, humanClubIds } from '@ehm/core';
@@ -284,7 +284,10 @@ export function seasonTransition(input: World): World {
   w = { ...w, clubs: w.clubs.map((c) => ({ ...c, fanBase: Math.round(Math.max(1, Math.min(100, c.fanBase + (fanBase.get(c.id)?.delta ?? 0))) * 10) / 10, fans: fansNext.get(c.id)?.fans ?? c.fans,
     // Ruf bei Sponsoren nach Zwangsabstieg/Insolvenz
     sponsors: failed.includes(c.id) ? { ...c.sponsors, stainUntil: next + MARKET_VALUE.STAIN_SEASONS - 1 } : c.sponsors, mood: { fans: Math.round(50 + (c.mood.fans - 50) * 0.6), sponsors: Math.round(50 + (c.mood.sponsors - 50) * 0.6) }, events: { ...c.events, attendance: null, gameOfSeason: null, pending: null, plan: [] } })) };
-  return { ...beginSeason(w, w.seed + next), offseason: null };
+  // Neue Vereine aus der Regionalliga: Startverträge in ihren Gehaltsrahmen einpassen (wie beim Weltaufbau)
+  const newClubs = new Set(w.clubs.filter((c) => !world.clubs.some((x) => x.id === c.id)).map((c) => c.id));
+  const started = beginSeason(w, w.seed + next);
+  return { ...(newClubs.size ? fitStartContracts(started, newClubs) : started), offseason: null };
 }
 
 /**

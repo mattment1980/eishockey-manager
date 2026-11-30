@@ -3,7 +3,7 @@ import {
   type World, type Player, type Position, type Staff, type Club, type Trait, type TraitId,
   type SkaterAttribute, type GoalieAttribute, type StaffRole, type Manager, type League,
 } from '@ehm/schema';
-import { SPONSOR_WORK, beginSeasonFinances, hash01, payFactorOf, Rng, clamp, autoMatchplan, beginSeason, seedChemistry, seedFamiliarity, seedDevRef, staffSalary, ensureSponsors, ensureStadium } from '@ehm/core';
+import { SALARY, salaryOn, strengthPayFactor, SPONSOR_WORK, beginSeasonFinances, hash01, payFactorOf, Rng, clamp, autoMatchplan, beginSeason, seedChemistry, seedFamiliarity, seedDevRef, staffSalary, ensureSponsors, ensureStadium } from '@ehm/core';
 import { DEFAULT_TACTICS, EMPTY_MARKET, makeContract, TrainingSchema, ClubBackerSchema, ClubEventsSchema, ClubSponsorsSchema, ClubStadiumSchema, type Tactics } from '@ehm/schema';
 import { NAMES, IMPORT_ORIGINS } from './names.ts';
 import { COUNTRY_DE, CLUBS_DEL2_MODEL, BUDGET_BY_PROFILE, type ClubTemplate } from './del2.ts';
@@ -139,8 +139,10 @@ export class WorldGenerator {
     const pay = league.payFactor ?? 1;
     const withPay = <T extends { contract: Player['contract'] }>(x: T, round: number): T =>
       (x.contract ? { ...x, contract: { ...x.contract, salary: Math.round((x.contract.salary * pay) / round) * round } } : x);
+    // Startgehälter nach Stärke (dieselbe Formel wie die Forderung am Markt, Entscheidung Matthias 30.11.2026)
+    const pays = this.opts.singleLeague ? [pay] : ALL_LEAGUES.filter((l) => l.playable).map((l) => l.payFactor ?? 1);
     const roster = this.generateRoster(clubId, base, imports).map((p) => {
-      const q = withPay(p, 500);
+      const q = p.contract ? { ...p, contract: { ...p.contract, salary: Math.round((salaryOn(this.date, p, strengthPayFactor(pays, p)) * (1 + (hash01(`${p.id}:startgehalt`) * 2 - 1) * SALARY.START_SPREAD)) / 500) * 500 } } : p;
       if (!q.contract || !this.rng.chance(0.6)) return q;
       return { ...q, contract: { ...q.contract, clauses: { ...q.contract.clauses, relegationCut: 0.3, promotionRaise: 0.3 } } };
     });
@@ -405,7 +407,28 @@ export function makeStaffMember(gen: WorldGenerator, role: StaffRole, clubId: st
 export function generateWorld(seed: number, opts: Omit<GenerateOptions, 'seed'> = {}): World {
   // Etat der ersten Saison neu planen, wenn Staff (Sponsorenmanager) und Sponsorenverträge stehen – sonst plant der Vorstand
   // mit leeren Flächen und ohne Sponsorenarbeit, und die erste Saison endet deutlich im Plus
-  return beginSeasonFinances(ensureSponsors(ensureStaff(new WorldGenerator({ seed, ...opts }).generate())));
+  return fitStartContracts(beginSeasonFinances(ensureSponsors(ensureStaff(new WorldGenerator({ seed, ...opts }).generate()))));
+}
+
+/**
+ * Startverträge in den Gehaltsrahmen einpassen: Kleine Standorte haben Kader, die mehr kosten würden, als ihr Etat hergibt.
+ * Ihre Spieler laufen mit älteren, günstigeren Verträgen (höchstens SALARY.START_FIT des Rahmens, mindestens × START_FIT_MIN)
+ * – bei der Verlängerung fordern sie dann ihren Marktwert, kleine Vereine verlieren gute Spieler mit der Zeit.
+ */
+export function fitStartContracts(world: World, only?: Set<string>): World {
+  const scale = new Map<string, number>();
+  for (const c of world.clubs) {
+    if (!c.matchplan || !c.finances.salaryBudget || (only && !only.has(c.id))) continue;
+    const players = world.players.filter((p) => p.contract?.clubId === c.id).reduce((t, p) => t + p.contract!.salary, 0);
+    const staff = world.staff.filter((s) => s.contract?.clubId === c.id).reduce((t, s) => t + s.contract!.salary, 0);
+    const room = c.finances.salaryBudget * SALARY.START_FIT - staff;
+    if (players > room) scale.set(c.id, Math.max(SALARY.START_FIT_MIN, room / players));
+  }
+  if (!scale.size) return world;
+  return { ...world, players: world.players.map((p) => {
+    const k = p.contract ? scale.get(p.contract.clubId) : undefined;
+    return k && p.contract ? { ...p, contract: { ...p.contract, salary: Math.round((p.contract.salary * k) / 500) * 500 } } : p;
+  }) };
 }
 
 export const MEDICAL_ROLES: StaffRole[] = ['doctor', 'physio', 'athleticsCoach'];
@@ -435,7 +458,12 @@ export function ensureStaff(world: World): World {
   const added: Staff[] = [];
   for (const c of missingClubs) {
     const q = 75 + ((c.finances.budget - lo) / Math.max(1, hi - lo)) * 45;
-    for (const r of MEDICAL_ROLES) if (!has(c.id, r)) added.push(gen.staffMember(r, c.id, q, world.season + 1));
+    // Gehalt nach Gehaltsniveau der Liga (wie auf dem Staff-Markt)
+    const pf = payFactorOf(world, c.id);
+    for (const r of MEDICAL_ROLES) if (!has(c.id, r)) {
+      const m = gen.staffMember(r, c.id, q, world.season + 1);
+      added.push(m.contract ? { ...m, contract: { ...m.contract, salary: Math.round((m.contract.salary * pf) / 1000) * 1000 } } : m);
+    }
   }
   for (const c of spmClubs) {
     const q = 70 + ((c.finances.budget - lo) / Math.max(1, hi - lo)) * 55;
