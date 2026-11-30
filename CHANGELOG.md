@@ -4,6 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 30.11.2026 **Live-Spiel: kein Tor mehr ohne Szene** (`web/src/scenes.ts`, `thinScenes`): Szenen knapp hintereinander (< 2 s) – Tore gehen vor (die Chance/Strafe davor fällt weg), zwei Tore laufen nacheinander; Torschütze, der gerade erst aufs Eis kam, wird in die Szene gesetzt. Nur Darstellung, Fingerabdruck gleich. Kommentar: Tore von der blauen Linie öfter „abgefälscht“ (6 Ticker- und 2 Szenen-Varianten statt einer einmaligen). Test: jedes Tor bekommt eine Szene.
 - 30.11.2026 Zuschuss Liga 1: `DEMAND.LEVEL[1]` 0,92 → 0,91 (treue Fans kommen stetiger; Auslastung Liga 1 82,5 → 81,9 %, Ziel 72–82).
 - 30.11.2026 **Wirtschaft Deployment 3 – Fans, Sponsoren-Loyalität, Geldgeber, Sponsorenmanager, Standort** (`docs/wirtschaft.md`):
   - **Drei Fansegmente** (`core/fans.ts`, `FANS`): treue Fans, Gelegenheit & Familien, Business mit Anteil und Loyalität; Loyalität ändert sich einmal je Saison (Stimmung, Erfolg, Eigengewächse, Erlebnis, Familienaktionen; Abstieg kostet viel), getrennt von der Fanstimmung. Wirkt auf Nachfrage (±6 %), Treue im Misserfolg, Preisempfindlichkeit, Dauerkarten und den Marktwert. Neues Vereinsfeld `fans` (null = Startwerte nach Vereinstyp).
