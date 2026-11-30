@@ -74,4 +74,3 @@ Stand: 30.11.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 - Sounds Paket 2 erzeugen (`sound-liste.md`)
 - Einplanung E-01 bis E-03
 - Korrektur W-07 entscheiden, sobald die Analyse vorliegt
-- Freigabe Deploy Paket „Kleinkram“ (Zweig `kleinkram`)

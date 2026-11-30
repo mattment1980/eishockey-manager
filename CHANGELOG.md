@@ -4,7 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
-- 30.11.2026 **Paket „Kleinkram“** (Zweig `kleinkram`):
+- 30.11.2026 **Paket „Kleinkram“** (online 30.11.2026, Merge `kleinkram` → `main`):
   - **T-03/T-04** Verein › Finanzen ohne Karten „Vorstand“ (steht in der Übersicht) und „Zuschauer“; Stadion zeigt dafür den Ø-Ticketpreis als Kennzahl. Hinweis bei knapper Etatüberziehung „knapp“ statt „um 0 %“.
   - **G-08** Banner über den Reitern auch für Übersicht (Vereinsbild) und Standort (Stadtbild statt Bild unter den Reitern) – die Seite springt beim Durchklicken nicht mehr (Reiter überall auf gleicher Höhe).
   - **W-03** Verhandlung: Hinweis „Abstiegsgefahr – Ligavertrag empfohlen“, solange in Abstiegsgefahr „in jeder Liga“ gewählt ist.
