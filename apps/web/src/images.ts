@@ -27,7 +27,7 @@ summer/saisonfinale summer/vorstandssitzung summer/kaderplanung summer/sommertra
 summer/camp-zuhause summer/camp-alpen summer/camp-skandinavien summer/camp-teambuilding
 summer/ehrung summer/jahrbuch summer/abschied* summer/trikot-versteigerung* summer/ultimatum summer/entlassung summer/urlaub
 summer/exit-gespraech summer/talenteabend summer/combine summer/trikotvorstellung* summer/dauerkarten*
-tutorial/begleiter
+tutorial/begleiter tutorial/begleiter-team
 `.trim().split(/\s+/);
 
 export interface SceneImage { src: string; tint: boolean }

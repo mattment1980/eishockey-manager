@@ -27,7 +27,7 @@ function HelpPage({ onTour }: { onTour: () => void }) {
   return (
     <div className="stack">
       <section className="card help-intro">
-        <Scene img="tutorial/begleiter" className="tour-guide" />
+        <Scene img="tutorial/begleiter-team" className="help-photo" />
         <div>
           <h3>Hilfe</h3>
           <p className="small">Alles Wichtige zum Nachlesen. Die geführte Tour zeigt dir die Reiter direkt in der Oberfläche.</p>

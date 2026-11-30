@@ -317,7 +317,9 @@ table.stats.plans th:first-child, table.stats.plans td:first-child { width: 3rem
 .tour-nav { display: flex; gap: 6px; }
 @media (max-width: 520px) { .tour-guide { width: 64px; min-height: 84px; } .tour-bubble { gap: 10px; padding: 12px; } }
 .help-sheet { display: flex; flex-direction: column; gap: 12px; }
-.help-intro { display: flex; gap: 14px; align-items: center; }
+.help-intro { display: flex; gap: 18px; align-items: center; }
+.help-photo { flex: none; width: 240px; aspect-ratio: 3 / 4; background-size: cover; background-position: center; }
+@media (max-width: 560px) { .help-intro { flex-direction: column; align-items: stretch; } .help-photo { width: 100%; aspect-ratio: auto; height: 300px; background-position: center 40%; } }
 .help-item { border-top: 1px solid var(--line); padding: 8px 0; }
 .help-item:first-of-type { border-top: 0; }
 .help-item summary { cursor: pointer; font-weight: 700; }

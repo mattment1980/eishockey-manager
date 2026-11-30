@@ -4,7 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
-- 30.11.2026 Bild `tutorial/begleiter` (Co-Trainer der Tour, Ausschnitt aus Matthias' Bild, 600×800) eingebaut.
+- 30.11.2026 Bild `tutorial/begleiter` (Co-Trainer der Tour, Ausschnitt aus Matthias' Bild, 600×800) eingebaut.  Das ganze Motiv mit den Kindern zeigt die Hilfeseite (`tutorial/begleiter-team`).
 - 30.11.2026 **V1.1 Phase 1 (testreif):**
   - **Vorbericht** vor dem Anpfiff im Live-Spiel (`core/matchPreview.ts`): Schlagzeile, Tabellenplatz, Form, Kaderstärke mit Rolle Favorit/offen/Außenseiter, Schlüsselduell (Top-Scorer gegen Torhüter), Ausfälle, Saisonduelle; das Spiel startet erst mit „Anpfiff“.
   - **Three Stars** (`core/threeStars.ts`, Gewichte `STARS` in `config/season.ts`): nach dem Live-Spiel und nach „Sofort“ in der Woche; für jedes Spiel am Ergebnis gespeichert (`FixtureResult.stars`, optional – kein Schema-Bruch). Reine Anzeige, keine Moral/Wertung. Fingerabdruck neu gespeichert: Abweichung nur durch die gespeicherten Sterne (ohne sie identisch zur alten Basis), alle Kennzahlen ±0.
