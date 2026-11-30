@@ -2,7 +2,7 @@ import type { World, Player, News, Position } from '@ehm/schema';
 import { makeContract, EMPTY_MARKET } from '@ehm/schema';
 import {
   Rng, overall, toDisplay, ageOn, beginSeason, seedChemistry, refreshLineup, standardTerms, contractCost, TARGET,
-  regionOf, restructureFailures, DEBT, AI_MONEY, fansChange, MARKET_VALUE, marketPriceUpdate, addNews, myNews, marketSalary, archiveSeason, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium,
+  regionOf, restructureFailures, DEBT, AI_MONEY, scarcityUpdate, fansChange, MARKET_VALUE, marketPriceUpdate, addNews, myNews, marketSalary, archiveSeason, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium,
 } from '@ehm/core';
 import type { Club, League } from '@ehm/schema';
 import { NEWCOMER_CITIES, NEWCOMER_COLORS, NEWCOMER_NICKS, REAL_COMBOS, STRONG_IMPORTS, FRESH_LEVELS } from './leagueSystem.ts';
@@ -181,7 +181,7 @@ export function seasonTransition(input: World): World {
     const fc = fansNext.get(c.id)!;
     if (human.has(c.id) && fc.notes.length) say(`Fans: ${fc.notes.join(', ')}.`, true);
   }
-  let w: World = { ...world, season: next, date: `${next}-08-01`, players, market: { ...structuredClone(EMPTY_MARKET), news: [...news, ...world.market.news].slice(0, 120), credibility: world.market.credibility, priceIndex: world.market.priceIndex } };
+  let w: World = { ...world, season: next, date: `${next}-08-01`, players, market: { ...structuredClone(EMPTY_MARKET), news: [...news, ...world.market.news].slice(0, 120), credibility: world.market.credibility, priceIndex: world.market.priceIndex, scarcity: world.market.scarcity, scarcityWindow: world.market.scarcityWindow } };
 
   // Ligen setzen, Regionalliga-Absteiger ohne Personal, neue Vereine aus der Regionalliga
   w = {
@@ -298,7 +298,8 @@ export function seasonTransition(input: World): World {
   const fitted = newClubs.size ? fitClubsToMoney(started, newClubs) : started;
   // Marktpreise je Leistungsklasse: Angebot und Nachfrage (freies Geld der Ligen)
   const mp = marketPriceUpdate(fitted);
-  let out: World = { ...mp.world, offseason: null };
+  // Knappheitsmarkt: neues Fenster (laufende Saison) – Nachrichten zu deutlichen Ausschlägen
+  let out: World = scarcityUpdate({ ...mp.world, offseason: null });
   const moves = Object.entries(mp.change).filter(([, v]) => Math.abs(v) >= 0.02);
   if (moves.length && human.size) out = addNews(out, myNews(out.date, `Gehaltsmarkt: ${moves.map(([lv, v]) => `Spieler auf ${lv === '1' ? 'Erstliga' : lv === '2' ? 'Zweitliga' : 'Oberliga'}-Niveau ${v > 0 ? 'teurer' : 'günstiger'} (${v > 0 ? '+' : '−'}${Math.round(Math.abs(v) * 100)} %)`).join(', ')}.`));
   return out;

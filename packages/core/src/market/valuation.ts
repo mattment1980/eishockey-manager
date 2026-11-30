@@ -6,7 +6,7 @@ import { ageOn, overall, toDisplay } from '../ratings.ts';
 import { aboveLeagueCap } from '../development.ts';
 import type { Club, Contract, Perks, Player, Terms, World } from '@ehm/schema';
 import { PERK_COST, group, isImportDE, roleIdx } from './labels.ts';
-import { CAP_WISH, SALARY, ROLE_SHARE, ROLE_SLOTS, UTILITY } from '../config/market.ts';
+import { CAP_WISH, SALARY, ROLE_SHARE, ROLE_SLOTS, UTILITY, SCARCITY } from '../config/market.ts';
 
 /** Gehaltsvorstellung (Jahresgehalt) */
 /**
@@ -48,7 +48,24 @@ export function strengthPayFactor(pays: number[], p: Player, idx?: Record<string
  * Vereine aus tieferen Ligen können starke Spieler deshalb kaum bezahlen.
  */
 export function marketSalary(world: World, p: Player): number {
-  return salaryAt(world, p, fitPayFactor(world, p));
+  const base = salaryAt(world, p, fitPayFactor(world, p));
+  const k = scarcityOf(world, p);
+  return k ? Math.round((base * (1 + k)) / SALARY.ROUND) * SALARY.ROUND : base;
+}
+
+/** Knappheitsmarkt: Stärkeband eines Spielers (nur Spitze), sonst null */
+export function scarcityBand(p: Player): 'top' | 'elite' | null {
+  const q = toDisplay(overall(p));
+  return q >= SCARCITY.BANDS.elite ? 'elite' : q >= SCARCITY.BANDS.top ? 'top' : null;
+}
+export const scarcityKey = (band: 'top' | 'elite', g: 'F' | 'D' | 'G', imp: boolean) => `${band}:${g}:${imp ? 'imp' : 'de'}`;
+
+/** Zuschlag/Abschlag des Knappheitsmarkts auf die Gehaltsforderung (0 = keiner), berechnet in scarcity.ts */
+export function scarcityOf(world: World, p: Player): number {
+  const sc = world.market.scarcity;
+  if (!sc) return 0;
+  const b = scarcityBand(p);
+  return b ? sc[scarcityKey(b, group(p.position) as 'F' | 'D' | 'G', isImportDE(p))] ?? 0 : 0;
 }
 
 function salaryAt(world: World, p: Player, f: number): number {

@@ -2,9 +2,9 @@ import { comp } from './helpers.ts';
 /** Tests: Markt, Verträge, Saisonwechsel */
 import { describe, it, expect } from 'vitest';
 import { generateWorld, seasonTransition } from '@ehm/data';
-import { playDays, submitOffer, expectedSalary, expectedRole, availability, playDay as playOne } from '@ehm/core';
+import { playDays, submitOffer, expectedSalary, expectedRole, availability, playDay as playOne, scarcityTable, scarcityWindowOf, scarcityUpdate, scarcityBand, scarcityHeadline, marketSalary, SCARCITY } from '@ehm/core';
 import { NO_PERKS } from '@ehm/schema';
-import { aiSeason, humanSeason } from './fixtures.ts';
+import { aiSeason, humanSeason, human60 } from './fixtures.ts';
 
 describe('Markt und Verträge', () => {
   const base = () => {
@@ -102,5 +102,30 @@ describe('Sponsoring', () => {
     while (data.offseasonPhase(w) !== null) w = data.advanceOffseason(w);
     for (const c of w.clubs) expect(core.activeDeals(c, w.season).length).toBe(9);
     expect(w.clubs.find((c) => c.id === me)!.sponsors.offers).toHaveLength(0);
+  });
+});
+
+describe('Knappheitsmarkt', () => {
+  it('Faktoren begrenzt, Zuschlag wirkt nur in der Spitze, einmal je Fenster, Nachricht für den Manager', () => {
+    const w0 = human60();
+    const win = scarcityWindowOf(w0);
+    const table = scarcityTable(w0, win.forSeason);
+    expect(Object.keys(table)).toHaveLength(12);
+    for (const v of Object.values(table)) { expect(v.factor).toBeGreaterThanOrEqual(SCARCITY.MIN); expect(v.factor).toBeLessThanOrEqual(SCARCITY.MAX); }
+    // Zelle künstlich leer gefegt: Spitzen-Verteidiger (Deutsche) +50 %
+    const w1 = { ...w0, market: { ...w0.market, scarcity: { 'top:D:de': 0.5 }, scarcityWindow: win.id } };
+    const wNone = { ...w0, market: { ...w0.market, scarcity: {} } };
+    const star = w0.players.find((p) => scarcityBand(p) === 'top' && p.position.endsWith('D') && p.nationalities.includes('DE'))!;
+    const plain = w0.players.find((p) => scarcityBand(p) === null)!;
+    expect(marketSalary(w1, star)).toBeGreaterThan(marketSalary(wNone, star) * 1.45);
+    expect(marketSalary(w1, plain)).toBe(marketSalary(wNone, plain));
+    // gleiches Fenster → keine Neuberechnung; neues Fenster → Neuberechnung mit Nachricht zu deutlichen Ausschlägen
+    expect(scarcityUpdate(w1)).toBe(w1);
+    const w2 = scarcityUpdate({ ...w0, market: { ...w0.market, scarcityWindow: '' } });
+    expect(w2.market.scarcityWindow).toBe(win.id);
+    const strong = Object.values(w2.market.scarcity).filter((f) => f >= SCARCITY.NEWS_FROM || f <= SCARCITY.NEWS_DROP_FROM).length;
+    const news = w2.market.news.length - w0.market.news.length;
+    expect(news).toBe(Math.min(SCARCITY.NEWS_MAX, strong));
+    expect(scarcityHeadline('top:D:de', 0.5)).toContain('Deutscher Markt für Verteidiger leer gefegt');
   });
 });

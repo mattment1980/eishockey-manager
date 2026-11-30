@@ -9,3 +9,4 @@ export * from './valuation.ts';
 export * from './offers.ts';
 export * from './ai.ts';
 export * from './prices.ts';
+export * from './scarcity.ts';

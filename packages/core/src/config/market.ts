@@ -108,3 +108,25 @@ export const MARKET_PRICE = {
   /** Anpassung je Prozentpunkt Abweichung (× 0,01), höchstens ± MAX_STEP je Sommer; Index begrenzt MIN–MAX */
   SENS: 1, MAX_STEP: 0.12, MIN: 0.6, MAX: 1.8,
 };
+
+/**
+ * Knappheitsmarkt (market/scarcity.ts, Konzept Matthias 30.11.2026): Zuschlag oder Abschlag auf die Gehaltsforderung in der Spitze.
+ * Zellen = Stärkeband × Positionsgruppe × Deutsch/Import. Angebot = vereinslose und auslaufende Spieler der Zelle,
+ * Nachfrage = Vereine, die einen Spieler des Bandes bezahlen können und dort noch Bedarf haben.
+ * Einmal je Transferfenster (Start der Kaderplanung, Saisonwechsel); sichtbar nur über Nachrichten.
+ * Prüfen: pnpm check:params market und npx tsx scripts/wirtschaft-check.ts 6 2026.
+ */
+export const SCARCITY = {
+  /** Untergrenzen der Bänder (Anzeige-Stärke): top = 12,5–14, elite = ab 14 */
+  BANDS: { top: 12.5, elite: 14 },
+  /** Faktor = SENS × ((Nachfrage + 1) / (Angebot + 1) − 1), begrenzt MIN–MAX. Spanne SENS 0,1–0,5 */
+  SENS: 0.25, MIN: -0.15, MAX: 0.6,
+  /** Bedarf eines Vereins: so viele Spieler ab dem Band je Positionsgruppe hätte er gern */
+  WANT: { top: { F: 6, D: 4, G: 1 }, elite: { F: 3, D: 2, G: 1 } },
+  /** Bezahlbar: freier Gehaltsrahmen für die Saison ≥ übliches Gehalt des Bandes × AFFORD */
+  AFFORD: 1,
+  /** Nachricht ab so viel Zuschlag (bzw. Abschlag); höchstens NEWS_MAX Nachrichten je Fenster */
+  NEWS_FROM: 0.2, NEWS_DROP_FROM: -0.1, NEWS_MAX: 3,
+  /** Fenster: Start der Kaderplanung (Monat 11 der laufenden Saison) */
+  PLANNING_MONTH: 11,
+};

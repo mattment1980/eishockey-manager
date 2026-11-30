@@ -12,6 +12,7 @@ import { credibilityOf, expectedRole, expectedSalary, marketSalary, offerUtility
 import { TARGET, SALARY } from '../config/market.ts';
 import { AI_MONEY } from '../config/economy.ts';
 import { seasonOutlook } from '../budget.ts';
+import { scarcityUpdate } from './scarcity.ts';
 import { payrollFor } from '../restructuring.ts';
 
 /** Spieler mit offenen Angeboten entscheiden sich (bei Frist oder klar bestem Angebot). */
@@ -205,7 +206,7 @@ function checkPromises(world: World): World {
 
 /** Markt-Fortschritt bis zum neuen Datum (aufgerufen nach jedem Spieltag). */
 export function marketTick(world: World, prevDate: string): World {
-  let w = world;
+  let w = scarcityUpdate(world);
   if (monthKey(prevDate) !== monthKey(w.date)) w = checkPromises(w);
   if (daysBetween(w.market.lastAiRun, w.date) >= 7) w = aiRound(w);
   w = decide(w);

@@ -117,6 +117,7 @@ Stadtbild (eigenes Bild `city/<stadt>` oder nach Größe `city/typ-grossstadt|mi
 
 - Hochgerechnetes Saisonende unter 0 → Gehaltsspielraum um den Fehlbetrag × 1,5 gekürzt (Lücken weiter mit günstigen Spielern füllbar).
 - Kein Aufrüsten bei schlechter Hochrechnung oder Transfersperre; kein Einzelvertrag über 12 % des Gehaltsrahmens.
+- **Rahmen ausgeben** (30.11.2026): Sollkader 25 (14/9/2). Ab 4 % freiem Rahmen rüstet die KI auf (je 5 % mehr ein Spieler, höchstens 5, Kader höchstens 27): in der Kaderplanung für die nächste Saison, während der Saison mit Vereinslosen und beim Saisonwechsel nach dem Auffüllen (`summerUpgrades`). Neuer Spieler mindestens 1,0 besser als der Schwächste seiner Position. Ziel ≈ 95 % Nutzung (`MARKET_PRICE.TARGET` 0,95).
 - Im Sanierungsfall Verpflichtungen für die neue Saison nur bis zum Sanierungsziel.
 
 ## Behobene Altfehler (30.11.2026)
@@ -135,9 +136,19 @@ Ersetzt die Pauschale „Verwaltung“ und die Gehälter nach Liga (Abschnitt Sa
 - **Investitionen** (`INVEST`): Nachwuchs/Marketing niedrig (×0,65), normal, hoch (×2); KI „hoch“, wenn Rahmen < 95 % genutzt, „niedrig“ bei Minus.
 - **Frust**: Eiszeit unter Erwartung → Moral sinkt; Moral < 35 → Attribute bauen ab.
 
-**Nächster Schritt – Knappheitsmarkt (Konzept, Matthias 30.11.2026):** Zuschlag auf Forderungen in der Spitze, Stärkebänder 12,5–14 und 14+, Gruppen Position × Deutsch/Import. Angebot = freie und auslaufende Spieler der Gruppe, Nachfrage = Vereine mit Bedarf und Geld; Faktor begrenzt etwa −15 % bis +60 %, einmal je Transferfenster berechnet. Keine Anzeige in der Oberfläche, nur Zeitungsartikel/Nachrichten („Deutscher Markt für Verteidiger leer gefegt“).
+## Knappheitsmarkt (`market/scarcity.ts`, `SCARCITY`, 30.11.2026)
+
+Konzept Matthias: In der Spitze bestimmen Angebot und Nachfrage den Preis.
+- **Zellen:** Stärkeband (12,5–14 „Spitzen“, ab 14 „Top“) × Positionsgruppe × Deutsch/Import = 12 Zellen.
+- **Angebot:** Spieler der Zelle, die vereinslos sind oder deren Vertrag vor der Saison des Fensters endet (ohne Anschlussvertrag).
+- **Nachfrage:** Vereine mit Spielbetrieb, die weniger als `WANT` Spieler ab dem Band in der Gruppe haben und deren freier Rahmen für die Saison mindestens das übliche Gehalt der Zelle (Median) deckt; Import-Zellen nur mit freier Ausländerlizenz.
+- **Faktor** = 0,25 × ((Nachfrage + 1) / (Angebot + 1) − 1), begrenzt −15 % bis +60 %; wirkt auf `marketSalary` (Forderung, KI-Angebote, Nutzen eines Angebots).
+- **Fenster:** 1. November (Kaderplanung für die nächste Saison) und Saisonwechsel (laufende Saison); dazwischen fest.
+- **Sichtbar** nur über Nachrichten bei Ausschlägen ab +20 % bzw. ab −10 %, höchstens 3 je Fenster.
 
 ## Messung (`npx tsx scripts/wirtschaft-check.ts 6 2026`)
+
+**Stand KI-Ausgaben + Knappheitsmarkt (30.11.2026, Zweig `gehaelter`)**, 6 Saisons: Rahmen genutzt 90–100 %; Ergebnis Liga 1 +1,1 bis +3,5 % (ein Ausreißer +6,1 %), Liga 2 −0,8 bis +3,1 % (ein Ausreißer +6,2 %), Liga 3 +2,4 bis +5,0 % (Playoff-Einnahmen weniger Vereine), Sanierungsfälle 0–6 je Sommer.
 
 **Stand Deployment 3**, 6 Saisons:
 

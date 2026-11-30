@@ -38,6 +38,8 @@ Reihenfolge der V1.1 wird vor dem Start mit Matthias festgelegt. Erledigtes wand
 - Mäzen-Events (Nachteile eines Mäzen-Clubs, baut auf D3 auf): selten Wünsche des Mäzens (Lieblingsspieler in Reihe 1 für X Spiele, Trainer entlassen, Spieler holen/halten, Mindestplatz bis Stichtag, Auftritt bei seiner Firma); nicht erfüllt → Mäzen-Stimmung sinkt (Zuschuss, Absprung). Als Events nach `events-anleitung.md` (Bedingung Vereinstyp Mäzen), Prüfung/Folgen als Sonderfall; Häufigkeit in `config/`
 - ~~Bug Live-Spiel zweites Tor, „abgefälscht“ öfter~~ erledigt 30.11.2026
 - Spielernoten pro Spiel – Konzept im Projekt `spielernoten.md`
+- Zusätzliche Spieler-Events (auch interaktiv) mit Wirkung auf Form und Moral: mehr Eiszeit/Reihe 1, Heimweh (Import), Familienereignis, Zoff in der Kabine, Partynacht in der Zeitung, Interview, Formkrise, vorzeitiges Vertragsgespräch, Jubiläum, Kapitän spricht für die Mannschaft – über bestehende Werte, keine neue Engine-Logik
+- Info-Fenster für Ereignisse unter der Woche (nur Darstellung): kleines Fenster statt nur Nachrichtenzeile; vorher Bestandsaufnahme aller Ereignisse (je Ereignis Fenster ja/nein, Text, Bild), danach Bilderliste mit Prompts; bündeln, abschaltbar
 
 **Nach Phase 1 offen (klein)**
 - Three Stars mit Wirkung: Moral +1 für den 1. Stern, Sterne-Wertung je Saison im Spielerprofil und bei den Ehrungen (Konzept `live-spiel.md` §5; ändert Verhalten → `check:full --save`)
@@ -90,6 +92,9 @@ Reihenfolge der V1.1 wird vor dem Start mit Matthias festgelegt. Erledigtes wand
 - Kalibrierung: Ein-Tor-Spiele und Verlängerungen am unteren Rand, Corsi > 2:1 noch über 5 % (`docs/kalibrierung.md`)
 - Falkenstein: in Testwelt (Startwert 5) auffällig wenige Verletzte, Ursache ungeklärt
 - Ligen: Oberliga steigt noch leicht (`docs/ligensystem.md`)
+- Oberliga-Ergebnis Ø +2,4 bis +5 %: Überschuss kommt von 4–5 Vereinen mit langen Playoff-Läufen (bis 1,5 M €), die Hälfte liegt leicht im Minus – mit Matthias klären, ob Playoff-Einnahmen in der Oberliga zu hoch sind oder Überschüsse in den Etat der Folgesaison fließen sollen
+- Oberliga-Stärke 8,2 (Ziel 8,5–9): Rahmen wird jetzt voll genutzt, liegt also an der Gehaltskurve unten (`LO_FACTOR` 0,65 brachte nur +0,09) bzw. an der Messung (Ø aller Vertragsspieler inkl. Ergänzung) – Entscheidung Matthias
+- Knappheitsmarkt: Spitzen-Torhüter fast immer +60 % (kaum Angebot); ausländische Stürmer/Verteidiger meist −15 % (starke Ausländer jeden Sommer) – nach Test bewerten
 
 **Später**
 - Spielen ohne Browser (ganz am Ende): erst PWA, dann Desktop-App mit Tauri; bis dahin Leitplanken in `CLAUDE.md`
