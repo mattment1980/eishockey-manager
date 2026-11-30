@@ -4,6 +4,7 @@ import { toDisplay } from '../ratings.ts';
 import { clamp } from '../rng.ts';
 import type { Club, SponsorBonus, SponsorOffer, SponsorSlot, SponsorType, World } from '@ehm/schema';
 import { SLOT, TYPE, k1, uniqueName } from './catalog.ts';
+import { marketValue } from '../marketValue.ts';
 
 /** Aktive Verträge (laufen bis einschließlich `untilSeason`) */
 export const activeDeals = (club: Club, season: number) => club.sponsors.deals.filter((d) => d.untilSeason >= season);
@@ -22,13 +23,12 @@ export function businessManager(world: World, clubId: string) {
   return gm ? { staff: gm, skill: toDisplay(gm.ratings.business) } : null;
 }
 
-/** Wie attraktiv ist der Verein für Partner? (~0,7–1,3) */
-export function attractiveness(world: World, club: Club): number {
-  const fill = club.finances.attendance.length ? club.finances.attendance.reduce((a, b) => a + b, 0) / club.finances.attendance.length / club.arena.capacity : 0.75;
-  const arch = world.archive.filter((a) => a.leagueId === club.leagueId).at(-1);
-  const lastPlace = arch?.finalStandings ? arch.finalStandings.indexOf(club.id) + 1 : 7;
-  const n = world.clubs.filter((c) => c.leagueId === club.leagueId).length || 14;
-  return clamp(0.85 + ((club.mood.sponsors - 50) / 50) * 0.12 + ((club.mood.fans - 50) / 50) * 0.06 + ((n / 2 - lastPlace) / n) * 0.2 + (fill - 0.75) * 0.3 + club.fanBase / 1000, 0.7, 1.3);
+/**
+ * Kurzfristige Stimmung der Partner (~0,85–1,15): Sponsoren- und Fanstimmung.
+ * Standort, Fans, Erfolg und Vereinstyp stecken langfristig im Marktwert (marketValue.ts).
+ */
+export function attractiveness(_world: World, club: Club): number {
+  return clamp(1 + ((club.mood.sponsors - 50) / 50) * 0.1 + ((club.mood.fans - 50) / 50) * 0.05, 0.85, 1.15);
 }
 
 function pickType(slot: SponsorSlot, key: string): SponsorType {
@@ -55,7 +55,7 @@ function bonusesFor(type: SponsorType, total: number, club: Club): SponsorBonus[
 /** Neues Angebot für eine Fläche */
 export function makeOffer(world: World, club: Club, slot: SponsorSlot, key: string, value = 1, type?: SponsorType): SponsorOffer {
   const t = type ?? pickType(slot, `${key}:typ`);
-  const v = club.finances.sponsorIncome * SLOT[slot].share * attractiveness(world, club) * TYPE[t].pay * value * (0.9 + hash01(`${key}:wert`) * 0.2);
+  const v = marketValue(world, club).total * SLOT[slot].share * attractiveness(world, club) * TYPE[t].pay * value * (0.9 + hash01(`${key}:wert`) * 0.2);
   const bonuses = bonusesFor(t, v, club);
   const bonusTotal = bonuses.reduce((s, b) => s + b.amount, 0);
   const base = k1(Math.max(4000, v - bonusTotal * 0.6));

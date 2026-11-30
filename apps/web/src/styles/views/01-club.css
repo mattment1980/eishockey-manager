@@ -120,3 +120,7 @@
 .restructuring.ok { border-left-color: var(--good); }
 .restructuring h3 { margin: 0; }
 .restr-log { margin: 0; color: var(--muted); }
+
+/* Marktwert (Sponsoren) */
+.market-value .mv-total { font-family: var(--cond); font-size: 1.5rem; color: var(--ice); }
+.market-value td:nth-child(2) { white-space: nowrap; }

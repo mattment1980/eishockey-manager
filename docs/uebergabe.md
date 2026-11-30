@@ -13,7 +13,7 @@ Dieses Dokument bleibt kurz: nur Stand, nächste Schritte und Wegweiser. Verlauf
 ## Nächste Schritte
 
 1. V1.1 Phase 1 gebaut (Vorbericht, Three Stars, Tour, Hilfe, Feedback-Datei, Live-Spiel sichern) – als Nächstes Test mit Testspielern
-2. Wirtschaft vor dem Test in 3 Deployments (`docs/wirtschaft.md`, Projekt `arbeitsplan-wirtschaft.md`): D1 gebaut auf Branch `saisonkalkulation`, wartet auf Freigabe
+2. Wirtschaft vor dem Test in 3 Deployments (`docs/wirtschaft.md`, Projekt `arbeitsplan-wirtschaft.md`): D1 online; D2 (echte Städte, Marktwert, Etat aus Einnahmen) auf Branch `marktwert`, wartet auf Freigabe
 3. Phase 2 in Reihenfolge laut `docs/backlog.md` (nächstes Paket: Sponsoren auf Bande/Eis, Sound 2)
 4. Beobachten: Wirtschaft Liga 1 nach Senkung der Zuschauernachfrage (`docs/backlog.md`)
 

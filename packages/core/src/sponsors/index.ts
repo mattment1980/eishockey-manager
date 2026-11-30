@@ -5,7 +5,7 @@
  *   Der Manager nimmt an, lehnt ab oder verhandelt (bis zu 3 Runden: Grundbetrag und Pflichttermine).
  * - Der Geschäftsführer kann die Verhandlungen nach einer Leitlinie übernehmen (sicheres Geld / ausgewogen / hohe Boni).
  * - Pflichttermine erfüllen die Spieltagsaktion „Business-Spieltag“ (stadium/actions.ts) und der Termin „Werbedreh“ (Events). Fehlende Termine kosten Zufriedenheit.
- * Die Summe aller Flächen entspricht im Schnitt dem bisherigen Sponsorenwert der Saisonplanung (`finances.sponsorIncome`).
+ * Die Summe aller Flächen entspricht im Schnitt dem Marktwert des Vereins (`marketValue.ts`).
  *
  * Dateien: catalog (Flächen, Typen, SPON, Namen), offers (Werte, Angebote), negotiate (Verhandeln, Abschließen), season (Saisonablauf) */
 export * from './catalog.ts';

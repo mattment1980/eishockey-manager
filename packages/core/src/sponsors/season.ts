@@ -14,7 +14,7 @@ export function ensureSponsors(world: World): World {
   return {
     ...world,
     clubs: world.clubs.map((c) => {
-      if (c.sponsors.deals.length || !c.finances.sponsorIncome) return c;
+      if (c.sponsors.deals.length || !c.matchplan) return c;
       const deals: SponsorDeal[] = [];
       SLOT_ORDER.forEach((slot, i) => {
         const key = `${world.seed}:${c.id}:start:${slot}`;

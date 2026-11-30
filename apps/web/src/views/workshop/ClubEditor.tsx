@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import type { Club, ClubProfile, ClubRegion } from '@ehm/schema';
-import { leaguesByLevel } from '@ehm/core';
+import type { Club, ClubProfile, ClubRegion, CityClass } from '@ehm/schema';
+import { leaguesByLevel, cityClassOf, locationFactor } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { Crest } from '../../components/Crest.tsx';
 import { PROFILE_LABEL, euro } from '../../labels.ts';
@@ -56,6 +56,8 @@ export function ClubEditor({ mode }: { mode: WorkshopMode }) {
                 <label data-tip="Entscheidet, in welche Oberliga-Staffel der Verein beim Abstieg aus der 2. Liga kommt">Region<select value={draft.region} onChange={(e) => set({ region: e.target.value as ClubRegion })}><option value="north">Nord</option><option value="south">Süd</option></select></label>
                 <label>Plätze<input type="number" min={500} max={20000} step={100} value={draft.arena.capacity} onChange={(e) => set({ arena: { ...draft.arena, capacity: Math.max(500, Number(e.target.value) || 500) } })} /></label>
                 <label>Profil<select value={draft.profile} onChange={(e) => set({ profile: e.target.value as ClubProfile })}>{PROFILES.map((p) => <option key={p} value={p}>{PROFILE_LABEL[p]}</option>)}</select></label>
+                <label data-tip="A > 500.000 · B 200.000–500.000 · C 100.000–200.000 · D 40.000–100.000 · E < 40.000 Einwohner – bestimmt den Standort-Faktor im Marktwert">Einwohnerklasse<select value={draft.location?.cityClass ?? cityClassOf(draft)} onChange={(e) => set({ location: { ...draft.location, cityClass: e.target.value as CityClass } })}>{(['A', 'B', 'C', 'D', 'E'] as const).map((k) => <option key={k} value={k}>{k}</option>)}</select></label>
+                <label data-tip="Optional: fester Standort-Faktor statt Einwohnerklasse (leer = aus der Klasse)">Standort-Faktor<input type="number" min={0.3} max={3} step={0.05} value={draft.location?.factor ?? ''} placeholder={locationFactor({ ...draft, location: { ...draft.location, factor: null } }).toFixed(2)} onChange={(e) => set({ location: { ...draft.location, factor: e.target.value ? Math.min(3, Math.max(0.3, Number(e.target.value))) : null } })} /></label>
                 <label>Etat (€)<input type="number" min={500000} step={50000} value={draft.finances.budget} onChange={(e) => set({ finances: { ...draft.finances, budget: Math.max(500_000, Number(e.target.value) || 0) } })} /></label>
               </>
             ) : (

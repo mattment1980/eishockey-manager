@@ -20,9 +20,9 @@ Reihenfolge der V1.1 wird vor dem Start mit Matthias festgelegt. Erledigtes wand
 - Phase 2 – während des Tests: (4) Live-Spiel Rest (Bande/Eis, Sound 2) → (5) Magazin „Eiszeit“ → (6) Jugendarbeit → (7) Stadionausbau 12b zuletzt (erst Tester-Feedback zur Wirtschaft)
 
 **Wirtschaft vor dem Test (Arbeitsplan im Projekt `arbeitsplan-wirtschaft.md`)**
-- Deployment 1 (Kalkulation, Schulden, Sanierungsfall, KI-Vorsicht) gebaut auf Branch `saisonkalkulation`
-- Deployment 2: echte Städte, Standort, Marktwert, Sponsoren nach Marktwert, Etat aus Einnahmen (Übergangslösungen entfernen)
-- Deployment 3: Sponsoren-Loyalität, drei Fansegmente (Loyalität ≠ Stimmung), Mäzen/Konzernzuschuss/Spendenaufruf, Ruf bei Sponsoren nach Zwangsabstieg
+- ~~Deployment 1~~ online 30.11.2026
+- Deployment 2 (echte Städte, Marktwert, Etat aus Einnahmen) gebaut auf Branch `marktwert`, wartet auf Freigabe
+- Deployment 3: Sponsoren-Loyalität, drei Fansegmente (Loyalität ≠ Stimmung), Mäzen/Konzernzuschuss/Spendenaufruf, Ruf bei Sponsoren nach Zwangsabstieg, Reiter „Standort“ mit Stadtbildern
 
 
 **Nach Phase 1 offen (klein)**
@@ -71,7 +71,8 @@ Reihenfolge der V1.1 wird vor dem Start mit Matthias festgelegt. Erledigtes wand
 - Vertragsgespräche mit Staff ausbauen, Ersatzlizenz bei Langzeitverletzung
 
 **Beobachten**
-- Wirtschaft: Liga 3 zerfällt in reiche und arme Vereine (bis 11/26 im Minus bei Ø +5 %) – mit Deployment 2 prüfen (`scripts/wirtschaft-check.ts`)
+- Wirtschaft: Personalanteil 45–58 % (Ziel 55–65 %) – Gehälter kommen aus dem Markt; Sanierungsfälle steigen über die Saisons (bis 12 je Sommer) – mit D3 (Loyalität) prüfen
+- Heimsiege 58,2 % knapp über Ziel (seit D2, Zufall durch neue Kader?) – beobachten
 - Kalibrierung: Ein-Tor-Spiele und Verlängerungen am unteren Rand, Corsi > 2:1 noch über 5 % (`docs/kalibrierung.md`)
 - Wirtschaft: seit den KI-Events höhere Gewinne (490–560 statt 285–350 T€), Auslastung 80–81 % (Ziel 75–80 %); bei Bedarf Sponsorenbeträge leicht senken
 - Falkenstein: in Testwelt (Startwert 5) auffällig wenige Verletzte, Ursache ungeklärt

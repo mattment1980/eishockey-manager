@@ -1,4 +1,4 @@
-import type { World, Player, Club, Position, TraitId, ClubProfile } from '@ehm/schema';
+import type { World, Player, Club, Position, TraitId, ClubProfile, CityClass } from '@ehm/schema';
 import { SKATER_ATTRIBUTES, GOALIE_ATTRIBUTES, TRAIT_IDS, makeContract } from '@ehm/schema';
 import { overall, ageOn, Rng } from '@ehm/core';
 import { WorldGenerator } from './generator.ts';
@@ -102,6 +102,8 @@ export const CLUB_FIELDS: CsvField[] = [
   { key: 'arena', label: 'Halle', synonyms: ['halle', 'arena', 'stadion'] },
   { key: 'capacity', label: 'Plätze', synonyms: ['plaetze', 'kapazitaet', 'capacity', 'zuschauer'] },
   { key: 'budget', label: 'Etat', synonyms: ['etat', 'budget'] },
+  { key: 'cityClass', label: 'Einwohnerklasse', synonyms: ['einwohnerklasse', 'stadtklasse', 'cityclass', 'klasse'], hint: 'A (> 500.000) … E (< 40.000)' },
+  { key: 'locationFactor', label: 'Standort-Faktor', synonyms: ['standort', 'standortfaktor', 'location'], hint: 'z. B. 1,2 – überschreibt die Einwohnerklasse' },
 ];
 
 export type Mapping = Record<string, number | null>;
@@ -328,6 +330,10 @@ export function previewClubs(world: World, table: CsvTable, map: Mapping, mode: 
     if (cap !== null) { if (cap < 500 || cap > 20000) err(`Hallengröße ${cap} ist unplausibel.`); else c.arena.capacity = Math.round(cap); }
     const budget = num(v('budget'));
     if (budget !== null) { if (budget < 500_000) err(`Etat ${budget} ist unplausibel (in Euro angeben).`); else c.finances.budget = Math.round(budget); }
+    const cls = v('cityClass')?.toUpperCase();
+    if (cls) { if (['A', 'B', 'C', 'D', 'E'].includes(cls)) c.location = { ...c.location, cityClass: cls as CityClass }; else err(`Einwohnerklasse „${cls}“ unbekannt (A–E).`); }
+    const lf = num(v('locationFactor'));
+    if (lf !== null) { if (lf < 0.3 || lf > 3) err(`Standort-Faktor ${lf} ist unplausibel (0,3–3).`); else c.location = { ...c.location, factor: lf }; }
     items.push({ row, target, club: c });
   });
   return { items, errors, updates: items.length, creates: 0 };
@@ -356,6 +362,6 @@ export function exportPlayersCsv(world: World): string {
 }
 
 export function exportClubsCsv(world: World): string {
-  const headers = ['ID', 'Name', 'Kürzel', 'Stadt', 'Spitzname', 'Profil', 'Farbe 1', 'Farbe 2', 'Halle', 'Plätze', 'Etat'];
-  return toCsv(headers, world.clubs.map((c) => [c.id, c.name, c.shortName, c.city, c.nickname, c.profile, c.colors.primary, c.colors.secondary, c.arena.name, c.arena.capacity, c.finances.budget]));
+  const headers = ['ID', 'Name', 'Kürzel', 'Stadt', 'Spitzname', 'Profil', 'Farbe 1', 'Farbe 2', 'Halle', 'Plätze', 'Etat', 'Einwohnerklasse', 'Standort-Faktor'];
+  return toCsv(headers, world.clubs.map((c) => [c.id, c.name, c.shortName, c.city, c.nickname, c.profile, c.colors.primary, c.colors.secondary, c.arena.name, c.arena.capacity, c.finances.budget, c.location?.cityClass ?? '', c.location?.factor ?? '']));
 }

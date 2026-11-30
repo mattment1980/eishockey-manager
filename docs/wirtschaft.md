@@ -1,6 +1,6 @@
 # Wirtschaft: Einnahmen, Etat, Kalkulation, Schulden
 
-Stand: 30.11.2026 · **Deployment 1 von 3** (Arbeitsplan im Claude-Projekt `arbeitsplan-wirtschaft.md`, Konzept `wirtschaft-marktwert.md`) · Stadion und Zuschauer: `stadion.md`, Sponsoren: `sponsoring.md`
+Stand: 30.11.2026 · **Deployment 2 von 3** (Arbeitsplan im Claude-Projekt `arbeitsplan-wirtschaft.md`, Konzept `wirtschaft-marktwert.md`) · Stadion und Zuschauer: `stadion.md`, Sponsoren: `sponsoring.md`
 
 ## Entscheidungen Matthias (30.11.2026)
 
@@ -8,7 +8,7 @@ Stand: 30.11.2026 · **Deployment 1 von 3** (Arbeitsplan im Claude-Projekt `arbe
 2. **Saisonkalkulation** im Finanzen-Reiter über **Annahmen-Schalter** (je fünf Stufen), keine freie Eingabe je Zeile; festschreibbar.
 3. **Schulden müssen weh tun** – für Manager und KI gleich; die KI handelt vorsichtig.
 4. **Kein Freistellen mit Abfindung.** Stattdessen im Sanierungsfall **kostenlose Vertragsauflösung wegen drohender Insolvenz**, Ersatz durch Talente. Gelingt die Sanierung nicht: **Zwangsabstieg**, in der untersten Profiliga **Insolvenz** (Nachrücker füllen die Plätze). Punktabzug gibt es nicht.
-5. Langfristig (Deployments 2–3): **Einnahmen bestimmen den Etat** – Marktwert aus Standort, Vereinstyp, Fans, Erfolg; Fans und Sponsoren mit Loyalität; Mäzen & Co.
+5. **Einnahmen bestimmen den Etat** (D2): Marktwert aus Standort, Vereinstyp (Tradition höher), Fans, Erfolg; Standortunterschied Faktor 2–3 als leicht änderbare Stellschraube; **echte Städte**, Spitznamen Fantasie ohne Präfix (Liste im Projekt `staedteliste.md`). Noch offen (D3): Fans und Sponsoren mit Loyalität, Mäzen & Co., Reiter „Standort“.
 
 ## Geldflüsse (Ledger-Kategorien, `core/economy.ts`)
 
@@ -18,13 +18,33 @@ Stand: 30.11.2026 · **Deployment 1 von 3** (Arbeitsplan im Claude-Projekt `arbe
 
 Typische Verteilung (Startwelt, Ø je Verein, Saison 1): Liga 1 – Einnahmen ≈ 13,8 Mio. € (Sponsoring 49 %, Tickets 28 %), Personal ≈ 60 %, Verwaltung ≈ 24 %. Liga 3 – Einnahmen ≈ 2,4 Mio. € (Tickets 43 %, Sponsoring 20 %).
 
+## Marktwert (`core/marketValue.ts`, `MARKET_VALUE`)
+
+**Marktwert = Ligabasis × Standort × Vereinstyp × Fanbasis × Erfolg × Image** – das Sponsoring-Potenzial pro Saison; Anzeige mit Aufschlüsselung unter Verein › Sponsoren.
+
+| Baustein | Wert |
+|---|---|
+| Ligabasis | Liga 1: 6,0 Mio. € · Liga 2: 1,6 Mio. € · Liga 3: 430 T€ |
+| Standort | Einwohnerklasse A 1,35 · B 1,15 · C 1,0 · D 0,87 · E 0,76; Spreizung `SPREAD` (1 = wie angegeben); fester Wert je Verein im Editor/CSV möglich; alte Spielstände: Klasse aus der Hallengröße |
+| Vereinstyp | Tradition 1,12 · Konzern 1,08 · Mäzen 1,0 · Ausbildung 0,92 · Aufsteiger 0,88 |
+| Fanbasis | 1 + (Fanbasis − 50) × 0,005 |
+| Erfolg | relative Endplatzierung der letzten 3 Saisons (Gewichte 50/30/20 %), ±17,5 % |
+| Image | 1 (kommt mit Ereignissen) |
+
+Gemessen (Startwelt): großer/kleiner Standort je Liga Faktor 2,3 (Liga 1: Hamburg 11,3 Mio. €, Tübingen 4,9 Mio. €).
+
+## Sponsorenangebote
+
+Angebot = **Marktwert** × Anteil der Fläche × Stimmung der Partner (Sponsoren- und Fanstimmung, 0,85–1,15) × Zahlungsfreude des Typs × Zufall (0,9–1,1); danach Nachverhandlung und Boni wie bisher (`sponsoring.md`). Sponsoren hängen **nicht mehr am Etat** – damit schaukelt sich nichts mehr auf, und Krisenvereine verlieren nicht automatisch ihre Partner.
+
 ## Saisonplanung (Saisonbeginn, `beginSeasonFinances`)
 
 - **Saisonziel** nach Kaderstärke in der Liga.
-- **Sponsoren-Planwert** = Lücke zwischen Ausgaben und übrigen Einnahmen, geteilt durch (1 + erwarteter Mehrertrag `PLAN.SPONSOR_UPLIFT`, 15/25/35 % je Liga). Auf ihm beruhen alle Sponsorenangebote (*Übergang – wird in Deployment 2 durch den Marktwert ersetzt*).
-- **Gehaltsrahmen** mindestens `PLAN.SALARY_BUDGET_MIN` (68 %) des Etats.
-- **Verwaltung** = Etat − Fixkosten, aber höchstens erwartete Einnahmen − Fixkosten + Toleranz (`PLAN.ADMIN_GAP_TOLERANCE`) + Reinvestition.
-- **Etatkürzung/Reinvestition** (`Club.finances.carry`): Fehlbetrag der Vorsaison kürzt die Ausgaben (positiv), ein Überschuss über 1 % des Etats wird zu 70 % im Betrieb reinvestiert (negativ, `BUDGET_FOLLOW`). Beides nur für eine Saison, nie in Gehaltsrahmen oder Sponsorenplanung (sonst schaukelt es sich auf).
+- **Erwartete Einnahmen** (`expectedIncome`): Sponsoren aus laufenden Verträgen + 15 % erwartete Boni/Nachträge (`CALC.SPONSOR_EXTRA`) + die Hälfte des Marktwerts freier Flächen; Medien; Heimspiele (Tickets, Catering netto) und Fanshop; Playoff-Heimspiele nach Saisonziel.
+- **Etat = erwartete Einnahmen × 0,99** (`BUDGET_PLAN.TARGET`) − Sanierungskürzung der Vorsaison.
+- **Gehaltsrahmen** = Etat − Verwaltung (mind. 12 %) − Halle − Reisen, höchstens 72 % des Etats.
+- **Verwaltung & Betrieb** = Etat − Gehälter − Halle − Reisen, mindestens 12 % des Etats (Geschäftsstelle, Nachwuchs, Spielbetrieb, Umfeld). Weil der Etat aus den Einnahmen kommt, gibt ein Verein ungefähr aus, was er einnimmt.
+- Entfallen (Übergangslösungen aus D1): Sponsoren-Mehrertrag je Liga, Reinvestition, Verwaltungs-Toleranz.
 
 ## Saisonkalkulation (`core/budget.ts`, Reiter Verein › Finanzen)
 
@@ -64,7 +84,17 @@ Typische Verteilung (Startwelt, Ø je Verein, Saison 1): Liga 1 – Einnahmen �
 
 ## Messung (`npx tsx scripts/wirtschaft-check.ts 6 2026`)
 
-Stand Deployment 1, 6 Saisons:
+**Stand Deployment 2**, 6 Saisons (Saison 1 ohne Erfolgshistorie höher):
+
+| | Ergebnis Ø (% der Einnahmen), Saison 2–6 | Personal | Verwaltung |
+|---|---|---|---|
+| Liga 1 | +0,5 bis +3 % | 54–56 % | 32–34 % |
+| Liga 2 | −1,4 bis +5 % | 54–58 % | 23–25 % |
+| Liga 3 | −0,1 bis +1,5 % | 44–48 % | 23–26 % |
+
+Sanierungsfälle 2–12 je Sommer (meist erfolgreich), 1 Insolvenz eines Regionalliga-Aufsteigers in 6 Saisons. Personal liegt noch unter dem Ziel 55–65 %, weil die Gehälter vom Markt kommen (Kader voll, Spieler verlangen ihren Marktwert) – Verwaltung & Betrieb nimmt den Rest. Mehr Personalanteil hieße höhere Gehälter im Markt (eigenes Thema).
+
+Stand Deployment 1 (zum Vergleich):
 
 | | Ergebnis Ø (% der Einnahmen) | Personal | Verwaltung |
 |---|---|---|---|

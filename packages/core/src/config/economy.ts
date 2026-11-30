@@ -17,12 +17,6 @@ export const E = {
 export const PLAN = {
   /** Verwaltung mindestens dieser Anteil am Etat */
   ADMIN_MIN: 0.08,
-  /** Verwaltung höchstens erwartete Einnahmen − Fixkosten + diese Toleranz (Anteil am Etat); schützt Vereine, deren
-   *  Sponsorenverträge weit unter dem Plan liegen (z. B. Aufsteiger). Spanne 0,05–0,2; größer = näher am alten Verhalten */
-  ADMIN_GAP_TOLERANCE: 0.03,
-  /** Erwarteter Mehrertrag der Sponsoren über dem Planwert (Attraktivität, Verhandlung, Boni, Angebote während der Saison);
-   *  der Planwert – Grundlage aller Angebote – wird darum gekürzt. Gemessen 15–40 %. Spanne 0–0,3 */
-  SPONSOR_UPLIFT: { 1: 0.15, 2: 0.25, 3: 0.35 } as Record<number, number>,
   /** Sponsoreneinnahmen (Planwert) mindestens dieser Anteil am Etat */
   SPONSORS_MIN: 0.15,
   /** Gehaltsrahmen mindestens dieser Anteil am Etat (sonst aktuelle Gehälter) */
@@ -67,18 +61,6 @@ export const DEBT = {
   GRADE_CAP_RESTRUCTURE: -2,
 };
 
-/**
- * Reinvestition (economy.ts seasonEndDebt): Ergebnis der Saison über dem Ziel wird in der nächsten Saison im Betrieb ausgegeben
- * (einmalig, nicht in Gehaltsrahmen oder Sponsorenplanung – sonst schaukelt es sich auf). Wunsch Matthias 30.11.2026: nur knapp im Plus.
- */
-export const BUDGET_FOLLOW = {
-  /** Zielergebnis als Anteil am Etat. Spanne 0–0,03 */
-  TARGET: 0.01,
-  /** Anteil der Abweichung, der in den Etat der nächsten Saison wandert. Spanne 0,3–1 */
-  SHARE: 0.7,
-  /** höchstens dieser Anteil am Etat je Saison */
-  MAX: 0.1,
-};
 
 /** Vorsicht der KI am Transfermarkt (market/ai.ts) */
 export const AI_MONEY = {
@@ -101,9 +83,42 @@ export const CALC = {
   /** Transferreserve als Anteil am Etat */
   RESERVE: { none: 0, small: 0.025, medium: 0.05, large: 0.1, veryLarge: 0.15 },
   /** Erwartete Sponsorenboni und Angebote für freie Flächen während der Saison (Anteil am Grundbetrag; gemessen 15–40 %). Spanne 0–0,25 */
-  SPONSOR_EXTRA: 0.12,
+  SPONSOR_EXTRA: 0.15,
   /** Vorschlag der Playoff-Annahme nach Saisonziel des Vorstands */
   PLAYOFFS_BY_GOAL: { title: 'semifinal', semifinal: 'quarterfinal', quarterfinal: 'quarterfinal', prePlayoffs: 'prePlayoffs', survival: 'none' } as const,
   /** Erwartete Scorerpunkte je Spiel (Prämien-Schätzung) nach Positionsgruppe */
   PPG: { F: 0.5, D: 0.3, G: 0 },
+};
+
+/**
+ * Marktwert eines Vereins (marketValue.ts) = Ligabasis × Standort × Vereinstyp × Fanbasis × Erfolg × Image.
+ * Grundlage aller Sponsorenangebote (≈ Sponsoring-Potenzial pro Saison) – Entscheidung Matthias 30.11.2026: Einnahmen bestimmen den Etat.
+ * Prüfen: npx tsx scripts/wirtschaft-check.ts 6 2026.
+ */
+export const MARKET_VALUE = {
+  /** Sponsoring-Potenzial eines durchschnittlichen Vereins je Ligaebene (€/Saison) */
+  LEAGUE_BASE: { 1: 6_000_000, 2: 1_600_000, 3: 430_000, 4: 120_000 } as Record<number, number>,
+  /** Standort je Einwohnerklasse (A > 500.000 … E < 40.000) */
+  CITY: { A: 1.35, B: 1.15, C: 1.0, D: 0.87, E: 0.76 } as Record<'A' | 'B' | 'C' | 'D' | 'E', number>,
+  /** Spreizung der Standorte: 1 = wie CITY, 0 = alle gleich, 1,5 = stärker. Spanne 0–2 (Wunsch Matthias: leicht änderbar) */
+  SPREAD: 1,
+  /** Vereinstyp (Tradition höher, Entscheidung Matthias) */
+  TYPE: { tradition: 1.12, corporate: 1.08, patron: 1.0, development: 0.92, promoted: 0.88 } as Record<'tradition' | 'corporate' | 'patron' | 'development' | 'promoted', number>,
+  /** Fanbasis: Faktor = 1 + (Fanbasis − 50) × FANS (Fanbasis 0–100) */
+  FANS: 0.005,
+  /** Erfolg der letzten Saisons (neueste zuerst), Gewicht je Saison; Faktor = 1 + (Ø-Platzierung relativ − 0,5) × SUCCESS */
+  SUCCESS_WEIGHTS: [0.5, 0.3, 0.2],
+  SUCCESS: 0.35,
+};
+
+/** Etat aus erwarteten Einnahmen (economy.ts beginSeasonFinances) */
+export const BUDGET_PLAN = {
+  /** Zielergebnis als Anteil der erwarteten Einnahmen (Etat = Einnahmen × (1 − Ziel)). Spanne 0–0,05 */
+  TARGET: 0.01,
+  /** Verwaltung & Betrieb mindestens dieser Anteil am Etat (sonst: Etat − Gehälter − Halle − Reisen). Spanne 0,08–0,18 */
+  ADMIN_SHARE: 0.12,
+  /** Gehaltsrahmen (Spieler, Nebenleistungen, Staff) = Etat − Verwaltung − Halle − Reisen, aber höchstens dieser Anteil am Etat */
+  SALARY_MAX_SHARE: 0.72,
+  /** Freie Sponsorenflächen zu Saisonbeginn: erwarteter Anteil des Marktwerts, der noch hereinkommt */
+  FREE_SLOT_EXPECT: 0.5,
 };
