@@ -53,9 +53,16 @@ export const SALARY = {
    * Stars (Anzeige über 12,5): Gehaltsniveau steigt weiter um TOP_SLOPE je Stärkepunkt, höchstens Niveau Liga 1 × TOP_MAX
    * (Gehaltskurve oben steiler, Entscheidung Matthias 30.11.2026). Spanne TOP_SLOPE 0–0,4.
    */
-  TOP_SLOPE: 0.25, TOP_MAX: 1.2,
+  TOP_SLOPE: 0.45, TOP_MAX: 1.5,
+  /**
+   * Anker der Gehaltskurve (Anzeige-Stärke): bis [0] Oberliga-Niveau, bei [1] Zweitliga-Niveau, ab [2] Erstliga-Niveau.
+   * Elite ist selten und teuer (Entscheidung Matthias 30.11.2026): unten günstig, oben steil – so kauft Geld oben weniger Stärke je Euro.
+   */
+  ANCHORS: [8.5, 10.5, 12.5] as [number, number, number],
+  /** Unteres Ende günstiger (Oberliga-Niveau × LO_FACTOR): Halbprofis kosten wenig, kleine Vereine bekommen mehr Stärke je Euro. Spanne 0,5–1 */
+  LO_FACTOR: 0.75,
   /** Mittelfeld (Anzeige 10–12,5): Anstieg von Niveau Liga 2 zu Liga 1 gekrümmt (1 = gerade, > 1 = Mittelbau günstiger) */
-  MID_CURVE: 1.4,
+  MID_CURVE: 2,
   /** Weltaufbau: Startgehalt = Gehalt nach Stärke × Zufall (1 ± START_SPREAD) */
   START_SPREAD: 0.12,
   /** Weltaufbau: Kaderstärke so, dass der Kader diesen Anteil des Gehaltsrahmens (nach Staff) kostet (Rest: Spielraum für den Markt) */

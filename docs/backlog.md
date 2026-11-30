@@ -26,7 +26,9 @@ Reihenfolge der V1.1 wird vor dem Start mit Matthias festgelegt. Erledigtes wand
 - ~~Deployment 3~~ online 30.11.2026 (Fansegmente, Sponsoren-Loyalität, Geldgeber, Sponsorenmanager, Reiter „Standort“) – offen: **Stadtbilder** für den Standort (Projekt `bilder-standort.md`, bis dahin Platzhalter)
 
 
-**Vorrang: Gehälter und Verwaltung (Matthias 30.11.2026, vor dem Tester-Test) – analysiert, Vorschlag im Projekt `analyse-vor-dem-test.md`**
+**Lieferung 2 „Gehälter und Wirtschaft“** gebaut auf Zweig `gehaelter` (30.11.2026, nicht online) – offen: **Knappheitsmarkt** (Konzept `docs/wirtschaft.md`), Oberliga-Stärke 7,5 → Ziel 8,5–9 (Kurve unten / Fixkosten Liga 3), Marktpreis Liga 1 steigt stetig (beobachten), Hinweis „Abstiegsgefahr – Ligavertrag empfohlen“ für den Manager, Bildschirmfotos Finanzen, dann Deploy nach Freigabe.
+
+**(erledigt durch Lieferung 2) Gehälter und Verwaltung (Matthias 30.11.2026, vor dem Tester-Test) – analysiert, Vorschlag im Projekt `analyse-vor-dem-test.md`**
 - Befund A: Gehälter Liga 1 realistisch; Weltaufbau zahlt nach Liga, Forderung nach Stärke → Stars aus Liga 2/Oberliga fordern das 2–2,4-Fache. Vorschlag: Forderung mit Liga-Anker
 - Befund B: Kader kosten nur 41–64 % des Gehaltsrahmens, Verwaltung nimmt den Rest; Medizin-Staff in tieferen Ligen nicht nach Liga bezahlt
 - A – Startgehälter Liga 1 zu niedrig: In der ersten Verhandlungsrunde fordern Spieler der ersten Liga fast das Doppelte. Startgehalt (Weltaufbau) gegen Forderung (Verhandlung) je Liga und Stärke auswerten, die falsche Seite finden, eine gemeinsame Gehaltskurve; Bezug echte Richtwerte DEL / DEL2 / Oberliga

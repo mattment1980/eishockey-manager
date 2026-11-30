@@ -13,8 +13,8 @@ Dieses Dokument bleibt kurz: nur Stand, nächste Schritte und Wegweiser. Verlauf
 ## Nächste Schritte
 
 1. V1.1 Phase 1 gebaut (Vorbericht, Three Stars, Tour, Hilfe, Feedback-Datei, Live-Spiel sichern) – als Nächstes Test mit Testspielern
-2. Wirtschaft vor dem Test (`docs/wirtschaft.md`): D1–D3 online (D3: Fansegmente, Sponsoren-Loyalität, Geldgeber, Sponsorenmanager, Reiter Standort); offen: Stadtbilder (Paket 19), Vorrang Gehälter/Verwaltung (`docs/backlog.md`)
-3. Vor dem Test: Lieferung 1 „Spielerlebnis“ und Lieferung 2 „Gehälter und Verwaltung“ (Projekt `analyse-vor-dem-test.md`), Entscheidungen Matthias offen
+2. Wirtschaft D1–D3 online; **Lieferung 2 „Gehälter und Wirtschaft“ auf Zweig `gehaelter`** (nicht online): als Nächstes **Knappheitsmarkt** (Konzept `docs/wirtschaft.md`), Oberliga-Stärke anheben, dann Deploy nach Freigabe
+3. Danach Lieferung 3: Spielernoten 1–6 und Magazin „Eiszeit“ (Projekt `spielernoten.md`, `magazin-eiszeit.md`); Stadtbilder sobald geliefert
 4. Phase 2 laut `docs/backlog.md`; Bande/Eis-Sponsoren und Sound 2 ganz am Ende
 
 ## Wegweiser

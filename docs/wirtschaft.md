@@ -124,6 +124,19 @@ Stadtbild (eigenes Bild `city/<stadt>` oder nach Größe `city/typ-grossstadt|mi
 - **Ligaklausel:** Laufende Sponsorenverträge folgen bei Auf-/Abstieg dem Niveau der neuen Liga (vorher machten Aufsteiger in Liga 1 bis zu 7 Mio. € Verlust).
 - **Verwaltung als Ausgleichsposten** gab den ganzen Etat aus, auch wenn das Geld nicht hereinkam – jetzt gedeckelt durch die erwarteten Einnahmen.
 
+## Gehälter und Kosten (Lieferung 2, 30.11.2026)
+
+Ersetzt die Pauschale „Verwaltung“ und die Gehälter nach Liga (Abschnitt Saisonplanung oben gilt für Etat und Einnahmen weiter).
+- **Gehaltsrahmen** = (Etat − erwartete übrige Kosten) / (1 + Sozialabgaben); umfasst Spieler und Staff.
+- **Kostenposten** (`core/costs.ts`, `COSTS`): Sozialabgaben/Versicherungen (Anteil der Gehälter – skaliert Liga 1 von selbst), Nachwuchs (je Fan + Profil, × Investition), Spieltag (Grundbetrag + je Zuschauer, Hochrisikospiele teurer), Ticketgebühren, Reisen × Ligadistanz, Ausrüstung (je Spieler + Anteil Gehälter, Ausrüster deckt Teil), Medizin je Verletztem (Physio spart), Lizenz und Schiedsrichter je Liga (einzige Posten fest nach Liga), Geschäftsstelle (Grundbetrag + Anteil), Marketing (Anteil, × Investition). Ereigniskosten unter „Sonstiges“.
+- **Gehalt nach Stärke** (`strengthPayFactor`): unter Anker 1 Oberliga-Niveau × `LO_FACTOR`, bis Anker 2 linear zu Liga-2-Niveau, bis Anker 3 gewölbt zu Liga-1-Niveau, darüber steil weiter bis `TOP_MAX`. Je Niveau ein **Marktpreis-Index** (`world.market.priceIndex`), jeden Sommer aus der Ausnutzung der Gehaltsrahmen der KI-Vereine (freies Geld treibt die Preise).
+- **Startwelt** (`fitClubsToMoney`): Staff-Qualität nach Etat, dann Kaderstärke so verschoben, dass der Kader ≈ 95 % des Rahmens kostet; gilt auch für Aufsteiger aus der Regionalliga.
+- **Ligavertrag**: Verträge gelten nur für die Liga (bei Abstieg frei), wenn Liga 1 und Grundfaktor ≥ 1,3 oder Abstiegsgefahr (ab Februar, letzte 3).
+- **Investitionen** (`INVEST`): Nachwuchs/Marketing niedrig (×0,65), normal, hoch (×2); KI „hoch“, wenn Rahmen < 95 % genutzt, „niedrig“ bei Minus.
+- **Frust**: Eiszeit unter Erwartung → Moral sinkt; Moral < 35 → Attribute bauen ab.
+
+**Nächster Schritt – Knappheitsmarkt (Konzept, Matthias 30.11.2026):** Zuschlag auf Forderungen in der Spitze, Stärkebänder 12,5–14 und 14+, Gruppen Position × Deutsch/Import. Angebot = freie und auslaufende Spieler der Gruppe, Nachfrage = Vereine mit Bedarf und Geld; Faktor begrenzt etwa −15 % bis +60 %, einmal je Transferfenster berechnet. Keine Anzeige in der Oberfläche, nur Zeitungsartikel/Nachrichten („Deutscher Markt für Verteidiger leer gefegt“).
+
 ## Messung (`npx tsx scripts/wirtschaft-check.ts 6 2026`)
 
 **Stand Deployment 3**, 6 Saisons:

@@ -4,6 +4,14 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 30.11.2026 **Gehälter und Wirtschaft (Lieferung 2, Zweig `gehaelter`, noch nicht online)** (`docs/wirtschaft.md` Abschnitt „Gehälter und Kosten“):
+  - **Gehalt nach Stärke, nicht nach Liga** (`strengthPayFactor`, `SALARY.ANCHORS` 8,5/10,5/12,5, `MID_CURVE` 2, `TOP_SLOPE` 0,45, `TOP_MAX` 1,5, `LO_FACTOR` 0,75): Elite steiler und teurer, Halbprofis günstig. **Marktpreis je Leistungsklasse** (`market/prices.ts`, `MARKET_PRICE`): passt sich jeden Sommer der Ausnutzung der Gehaltsrahmen an (Nachricht „Gehaltsmarkt“).
+  - **Startwelt passt zum Geld** (`fitClubsToMoney`): kleine Standorte bekommen von Anfang an schwächere Kader; Staff nach Können bezahlt (`askingSalary`, `STAFF_QUALITY`, Marktpreis).
+  - **Ligavertrag**: Liga-1-Verträge starker Spieler und Verträge bei Abstiegsgefahr (ab Februar, letzte 3) gelten nur für die Liga (`needsLeagueClause`).
+  - **Verwaltung ersetzt durch echte Kostenposten** (`core/costs.ts`, `COSTS`, nach realer DEL2-GuV): Sozialabgaben/Versicherungen 25 % der Gehälter, Nachwuchs, Spieltag (Ordner, Sanitäter; Hochrisiko), Ticketgebühren, Reisen nach Ligadistanz, Ausrüstung (Ausrüster deckt Teil), Medizin je Verletztem, Lizenz und Schiedsrichter je Liga, Geschäftsstelle, Marketing. Ligabasis Medien Liga 1 gesenkt (5,0 M).
+  - **Investitionen** Nachwuchs/Marketing wählbar (niedrig/normal/hoch, Karte unter Finanzen; KI wählt nach Geldlage): wirkt auf Jahrgangsgröße/-qualität bzw. Fan-Loyalität.
+  - **Unzufriedene Stars**: Eiszeit unter Erwartung kostet Moral proportional (`MORALE.TOI_*`); Moral unter 35 → bis 8 Punkte Abbau je Attribut und Saison (`DEV.FRUST_*`).
+  - Messung 4 Saisons: Liga 1 +0,6 bis +9,9 %, Liga 2 −0,2 bis +7,1 %, Liga 3 −0,8 bis +3,8 %; 2–9 Sanierungsfälle, 0–2 Insolvenzen je Sommer (Regionalliga-Aufsteiger). Stärke Liga 1/2/3: 12,20 / 9,49 / 7,54 (Ziel Oberliga 8,5–9 noch nicht erreicht). Marktpreis Liga 1 steigt stetig (1,45 nach 4 Saisons) – beobachten. Kennzahlen im Zielbereich, neue Basis gespeichert; Tests 122 grün.
 - 30.11.2026 **Live-Spiel: kein Tor mehr ohne Szene** (`web/src/scenes.ts`, `thinScenes`): Szenen knapp hintereinander (< 2 s) – Tore gehen vor (die Chance/Strafe davor fällt weg), zwei Tore laufen nacheinander; Torschütze, der gerade erst aufs Eis kam, wird in die Szene gesetzt. Nur Darstellung, Fingerabdruck gleich. Kommentar: Tore von der blauen Linie öfter „abgefälscht“ (6 Ticker- und 2 Szenen-Varianten statt einer einmaligen). Test: jedes Tor bekommt eine Szene.
 - 30.11.2026 Zuschuss Liga 1: `DEMAND.LEVEL[1]` 0,92 → 0,91 (treue Fans kommen stetiger; Auslastung Liga 1 82,5 → 81,9 %, Ziel 72–82).
 - 30.11.2026 **Wirtschaft Deployment 3 – Fans, Sponsoren-Loyalität, Geldgeber, Sponsorenmanager, Standort** (`docs/wirtschaft.md`):

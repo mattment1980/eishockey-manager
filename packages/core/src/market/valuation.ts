@@ -34,12 +34,13 @@ export const priceIndexOf = (idx: Record<string, number> | undefined, level: num
  */
 export function strengthPayFactor(pays: number[], p: Player, idx?: Record<string, number>): number {
   // Anker der drei Leistungsklassen × Marktpreis-Index (Angebot und Nachfrage, marketPriceUpdate)
-  const lo = Math.min(...pays, 1) * priceIndexOf(idx, 3), mid = priceIndexOf(idx, 2), hi = Math.max(...pays, 1) * priceIndexOf(idx, 1);
+  const lo = Math.min(...pays, 1) * SALARY.LO_FACTOR * priceIndexOf(idx, 3), mid = priceIndexOf(idx, 2), hi = Math.max(...pays, 1) * priceIndexOf(idx, 1);
   const q = overall(p) / 10;
-  if (q <= 8) return lo;
-  if (q <= 10) return lo + (mid - lo) * ((q - 8) / 2);
-  if (q <= 12.5) return mid + (hi - mid) * Math.pow((q - 10) / 2.5, SALARY.MID_CURVE);
-  return hi > mid ? Math.min(hi * SALARY.TOP_MAX, hi + (q - 12.5) * SALARY.TOP_SLOPE) : hi;
+  const [a, b, c] = SALARY.ANCHORS;
+  if (q <= a) return lo;
+  if (q <= b) return lo + (mid - lo) * ((q - a) / (b - a));
+  if (q <= c) return mid + (hi - mid) * Math.pow((q - b) / (c - b), SALARY.MID_CURVE);
+  return hi > mid ? Math.min(hi * SALARY.TOP_MAX, hi + (q - c) * SALARY.TOP_SLOPE) : hi;
 }
 
 /**

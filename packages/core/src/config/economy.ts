@@ -7,7 +7,7 @@
 
 export const E = {
   MEDIA_PER_CLUB: 240_000,
-  ARENA_PER_SEAT: 2.6,
+  ARENA_PER_SEAT: 2.0,
   TRAVEL_PER_GAME: 5_500,
   /** Erwarteter Zusatzerlös (Playoffs, Zuschauerschwankung), um den die Sponsoren niedriger geplant werden */
   EXPECTED_PLAYOFF_SHARE: 150_000,
@@ -24,7 +24,7 @@ export const COSTS = {
   YOUTH_PER_FAN: 6_500,
   YOUTH_PROFILE: { tradition: 1.05, corporate: 0.95, patron: 0.85, development: 1.4, promoted: 0.75 } as Record<'tradition' | 'corporate' | 'patron' | 'development' | 'promoted', number>,
   /** Spieltagsbetrieb je Heimspiel (Ordner, Security, Sanitäter, Eis, Energie): Grundbetrag + je Zuschauer; Derby/Playoffs × HIGH_RISK */
-  GAMEDAY_BASE: 1_000, GAMEDAY_PER_FAN: 4, HIGH_RISK: 1.25,
+  GAMEDAY_BASE: 1_000, GAMEDAY_PER_FAN: 3, HIGH_RISK: 1.25,
   /** Ticketing-Gebühren (Vorverkaufssystem) auf Ticketeinnahmen. Real ≈ 0,03–0,04 */
   TICKET_FEE: 0.035,
   /** Reisen: Faktor auf E.TRAVEL_PER_GAME nach Entfernung der Liga (1 bundesweit … 3 regional) */
