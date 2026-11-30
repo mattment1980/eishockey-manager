@@ -13,7 +13,7 @@ Dieses Dokument bleibt kurz: nur Stand, nächste Schritte und Wegweiser. Verlauf
 ## Nächste Schritte
 
 1. V1.1 Phase 1 gebaut (Vorbericht, Three Stars, Tour, Hilfe, Feedback-Datei, Live-Spiel sichern) – als Nächstes Test mit Testspielern
-2. Wirtschaft D1–D3 online; **Lieferung 2 „Gehälter und Wirtschaft“ auf Zweig `gehaelter`** (nicht online): als Nächstes **Knappheitsmarkt** (Konzept `docs/wirtschaft.md`), Oberliga-Stärke anheben, dann Deploy nach Freigabe
+2. Wirtschaft D1–D3 online; **Lieferung 2 „Gehälter und Wirtschaft“ auf Zweig `gehaelter`** (nicht online): als Nächstes (beides `market/ai.ts`, Sommer-Markt `data/transition.ts`): **KI gibt Gehaltsrahmen nicht aus** (≈ 10 % bleiben liegen → Ergebnisse +4–9 %, Oberliga-Stärke 8,2 statt 8,5–9; Ziel ≈ 95 % Nutzung, freie Plätze füllen, aufrüsten), dann **Knappheitsmarkt** (Konzept `docs/wirtschaft.md`); Deploy nach Freigabe
 3. Danach Lieferung 3: Spielernoten 1–6 und Magazin „Eiszeit“ (Projekt `spielernoten.md`, `magazin-eiszeit.md`); Stadtbilder sobald geliefert
 4. Phase 2 laut `docs/backlog.md`; Bande/Eis-Sponsoren und Sound 2 ganz am Ende
 
