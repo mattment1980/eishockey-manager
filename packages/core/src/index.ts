@@ -44,3 +44,5 @@ export * from './format.ts';
 export * from './managers.ts';
 export * from './commentary/index.ts';
 export * from './leagues.ts';
+export * from './threeStars.ts';
+export * from './matchPreview.ts';

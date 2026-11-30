@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Club, Fixture } from '@ehm/schema';
-import { nextFixtureOf, matchInputFor, commentaryContext, openSponsorTermine, weekStatus, stageLabel, fixturesOfDay, isImport, formatDate, addDays, pendingCtx, type MatchResult, type Side, type CommentaryContext, compOf, rulesOf, leagueOfClub, finalPlaceOf } from '@ehm/core';
+import { nextFixtureOf, matchInputFor, commentaryContext, openSponsorTermine, weekStatus, stageLabel, fixturesOfDay, isImport, formatDate, addDays, pendingCtx, type MatchResult, type Side, type CommentaryContext, compOf, rulesOf, leagueOfClub, finalPlaceOf, matchPreview, type MatchPreview } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { Crest } from '../../components/Crest.tsx';
 import { LiveMatch } from '../../components/LiveMatch.tsx';
@@ -11,6 +11,7 @@ import { ClubName } from '../../ui.tsx';
 import { dm, WeekStrip, WeekInfo, WeekPlanning, NextGameTile, TableTile, SquadTile } from './Week.tsx';
 import { PendingEventCard } from '../club/Events.tsx';
 import { PageBanner, Scene } from '../../components/Scene.tsx';
+import { ThreeStars } from '../../components/MatchInfo.tsx';
 
 const resultText = (f: Fixture) =>
   f.result ? `${f.result.score[0]}:${f.result.score[1]}${f.result.decidedIn === 'OT' ? ' n.V.' : f.result.decidedIn === 'SO' ? ' n.P.' : ''}` : '–';
@@ -19,7 +20,7 @@ export function Matchday({ onTraining, onLeague }: { onTraining: () => void; onL
   const { world, club, byId, clubById, simulate, simulating, startWeek, decideEvent } = useStore();
   const [more, setMore] = useState(false);
   const [allNews, setAllNews] = useState(false);
-  const [live, setLive] = useState<{ result: MatchResult; fixture: Fixture; sides: [Club, Club]; context: CommentaryContext } | null>(null);
+  const [live, setLive] = useState<{ result: MatchResult; fixture: Fixture; sides: [Club, Club]; context: CommentaryContext; preview: MatchPreview } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   if (!club || !club.matchplan) return null;
@@ -43,8 +44,9 @@ export function Matchday({ onTraining, onLeague }: { onTraining: () => void; onL
     const input = { ...matchInputFor(world, next), keepEvents: true };
     // Kontext vor dem Spiel festhalten (Tabelle und Saisonzahlen ohne dieses Spiel)
     const context = commentaryContext(world, next);
+    const preview = matchPreview(world, next);
     const result = await simMatch(input);
-    setLive({ result, fixture: next, sides: [clubById.get(next.home)!, clubById.get(next.away)!], context });
+    setLive({ result, fixture: next, sides: [clubById.get(next.home)!, clubById.get(next.away)!], context, preview });
   });
 
 
@@ -64,6 +66,7 @@ export function Matchday({ onTraining, onLeague }: { onTraining: () => void; onL
         book={() => simulate((w) => simDay(w, { [live.fixture.id]: live.result }))}
         onDone={() => setLive(null)}
         context={live.context}
+        preview={live.preview}
       />
     );
   }
@@ -88,6 +91,7 @@ export function Matchday({ onTraining, onLeague }: { onTraining: () => void; onL
   const needsStart = !!week?.needsStart;
   const lastDay = comp.day;
   const lastResults = lastDay > 0 ? fixturesOfDay(comp, lastDay) : [];
+  const myLast = lastResults.find((f) => f.home === club.id || f.away === club.id);
   const regularRunning = !comp.finalStandings;
   const mySeries = comp.series.filter((s) => s.high === club.id || s.low === club.id);
   const inActiveSeries = mySeries.some((s) => !s.winner);
@@ -174,6 +178,7 @@ export function Matchday({ onTraining, onLeague }: { onTraining: () => void; onL
       </div>
 
       <div className="cockpit-bottom">
+        {myLast?.result?.stars && <ThreeStars stars={myLast.result.stars.map((x) => ({ playerId: x.p, reason: x.r }))} title={`Three Stars · ${clubById.get(myLast.home)!.shortName} ${myLast.result.score[0]}:${myLast.result.score[1]} ${clubById.get(myLast.away)!.shortName}`} />}
         {lastResults.length > 0 && (
           <section className="card flush">
             <h3 className="card-title">{lastResults[0].stage === 'regular' ? `Spieltag ${lastDay}` : 'Letzter Spieltag'} <span className="muted small">· {formatDate(lastResults[0].date)}</span></h3>

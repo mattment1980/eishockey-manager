@@ -1,6 +1,7 @@
 import type { World, Club, Player, Competition, Fixture, StatLine, Matchplan } from '@ehm/schema';
 import { OffseasonSchema } from '@ehm/schema';
 import { simulateMatch } from './engine/match.ts';
+import { threeStars } from './threeStars.ts';
 import type { MatchInput, MatchResult, TeamInput } from './engine/types.ts';
 import { bookFixture, closeMonthsBetween, evaluateSeason } from './economy.ts';
 import { homeGameForecast, type GameForecast } from './stadium/index.ts';
@@ -95,6 +96,7 @@ function record(comp: Competition, fixture: Fixture, res: MatchResult, byId: Map
   fixture.result = {
     score: res.score, decidedIn: res.decidedIn, shots: [res.teamStats[0].shotsOnGoal, res.teamStats[1].shotsOnGoal],
     team: [teamLine(res.teamStats[0]), teamLine(res.teamStats[1])],
+    stars: threeStars(res).map((x) => ({ p: x.playerId, r: x.reason })),
   };
   const bucket = fixture.stage === 'regular' ? comp.stats.regular : comp.stats.post;
   const clubs = [fixture.home, fixture.away];

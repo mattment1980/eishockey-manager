@@ -28,6 +28,8 @@ export const FixtureResultSchema = z.object({
   decidedIn: z.enum(['REG', 'OT', 'SO']),
   shots: z.tuple([z.number().int(), z.number().int()]),
   team: z.tuple([TeamGameLineSchema, TeamGameLineSchema]).optional(),
+  /** Three Stars (bester zuerst): Spieler-ID und Kurzbegründung; fehlt bei älteren Spielständen */
+  stars: z.array(z.object({ p: z.string(), r: z.string() })).max(3).optional(),
 });
 export type FixtureResult = z.infer<typeof FixtureResultSchema>;
 

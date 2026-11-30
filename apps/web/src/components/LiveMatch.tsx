@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { Club, LeagueFormat, Matchplan } from '@ehm/schema';
-import { Narrator, type CommentaryContext, type MatchResult, type Side } from '@ehm/core';
+import { Narrator, threeStars, type CommentaryContext, type MatchPreview, type MatchResult, type Side } from '@ehm/core';
 import { useStore } from '../store.tsx';
 import { PlayerName } from '../ui.tsx';
 import { Crest } from './Crest.tsx';
@@ -14,6 +14,7 @@ import { computeLive, cutIndex, type LiveUnit } from '../live.ts';
 import type { CSSProperties } from 'react';
 import { mmss, pct } from '../labels.ts';
 import { PageBanner } from './Scene.tsx';
+import { PreviewCard, ThreeStars } from './MatchInfo.tsx';
 
 type Speed = 'slow' | 'normal' | 'fast';
 const SPEED: Record<Speed, number> = { slow: 20, normal: 40, fast: 120 }; // Spielsekunden pro Sekunde zwischen den Szenen (Normal mit Szenen ≈ 4½ Minuten)
@@ -101,12 +102,15 @@ interface Props {
   bookingLabel?: string;
   /** Hintergrundwissen für den Kommentar (Tabelle, Saisonzahlen, Derby …) */
   context: CommentaryContext;
+  /** Vorbericht: wird vor dem Anpfiff gezeigt, das Spiel startet erst mit „Anpfiff“ */
+  preview?: MatchPreview;
 }
 
-export function LiveMatch({ result, sides, mySide, plan, format, playoff, subtitle, doneLabel, book, onDone, bookingLabel, context }: Props) {
+export function LiveMatch({ result, sides, mySide, plan, format, playoff, subtitle, doneLabel, book, onDone, bookingLabel, context, preview }: Props) {
   const { byId } = useStore();
   const [now, setNow] = useState(0);
-  const [playing, setPlaying] = useState(true);
+  const [kickedOff, setKickedOff] = useState(!preview);
+  const [playing, setPlaying] = useState(!preview);
   const [speed, setSpeed] = useState<Speed>('normal');
   // Am PC läuft der Ticker neben der Eisfläche, unten startet dann „Team“
   const [tab, setTab] = useState<LiveTab>(() => (typeof window !== 'undefined' && window.matchMedia?.('(min-width: 1100px)').matches ? 'team' : 'ticker'));
@@ -259,6 +263,7 @@ export function LiveMatch({ result, sides, mySide, plan, format, playoff, subtit
   const caption = freshLine && now - freshLine.t < 8 ? freshLine.text : undefined;
   const showRink = !!result.replay && !finished;
   const moment = matchMoment();
+  const stars = useMemo(() => threeStars(result), [result]);
 
   /** Stimmungsbild zum Spielstand: Vorbericht, Tor (4 Sekunden), Verlängerung, Penaltyschießen, Ergebnis */
   function matchMoment(): { img: string; title: string; sub: string; color: string } {
@@ -291,12 +296,19 @@ export function LiveMatch({ result, sides, mySide, plan, format, playoff, subtit
             </div>
             <div className="sb-team away arena" style={{ '--club': sides[1].colors.primary } as CSSProperties}><span className="sb-crest"><Crest club={sides[1]} size={48} /></span><span>{sides[1].shortName}</span></div>
           </section>
-          {(!showRink || tickerNow.length === 0) && <div className="live-moment" style={{ '--club': moment.color } as CSSProperties}><PageBanner img={moment.img} title={moment.title} sub={moment.sub} /></div>}
+          {!kickedOff && preview && <PreviewCard preview={preview} sides={sides} />}
+          {kickedOff && (!showRink || tickerNow.length === 0) && <div className="live-moment" style={{ '--club': moment.color } as CSSProperties}><PageBanner img={moment.img} title={moment.title} sub={moment.sub} /></div>}
           {showRink && <LiveRink result={result} now={now} run={run} sides={sides} colors={iceColors} byId={byId} caption={caption} />}
+          {finished && <ThreeStars stars={stars} />}
           {timeline && (showRink || finished) && <PressureMeter tl={timeline} now={finished ? endT : now} sides={sides} colors={iceColors} />}
         </div>
         <aside className="live-side">
-          {!finished ? (
+          {!kickedOff ? (
+            <div className="controls">
+              <button className="btn primary big" onClick={() => { setKickedOff(true); setPlaying(true); }} data-tour="kickoff">Anpfiff</button>
+              <button className="btn ghost" onClick={() => { setKickedOff(true); active.current = null; setRun(null); hold.current = null; setInBreak(false); doneBreak.current = endT; doneUntil.current = endT; nowRef.current = endT; setNow(endT); }}>Zum Ergebnis</button>
+            </div>
+          ) : !finished ? (
             <div className="controls">
               <div className="segmented small-seg">
                 {(['slow', 'normal', 'fast'] as Speed[]).map((s) => (

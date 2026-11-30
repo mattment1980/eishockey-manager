@@ -12,7 +12,7 @@ Dieses Dokument bleibt kurz: nur Stand, nächste Schritte und Wegweiser. Verlauf
 
 ## Nächste Schritte
 
-1. Reihenfolge der V1.1 mit Matthias festlegen (`docs/backlog.md`) – Architektur-Review A–C erledigt
+1. V1.1 Phase 1 (testreif): Vorbericht + Three Stars → geführte Tour/Hilfeseite → Testreife-Paket; Reihenfolge und Phase 2 in `docs/backlog.md`
 2. Beobachten: Wirtschaft Liga 1 nach Senkung der Zuschauernachfrage (`docs/backlog.md`)
 
 ## Wegweiser
