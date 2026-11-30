@@ -170,7 +170,7 @@ function StaffMarket() {
                   {s.traits.map((t) => ` · ${TRAIT_LABEL[t.id].name}`).join('')}
                 </div>
               </div>
-              <button className="btn small primary" disabled={full} onClick={() => hireStaff(s.id, seasons)}>Einstellen · {euro(askingSalary(s, payFactorOf(world, club.id)))} / Jahr</button>
+              <button className="btn small primary" disabled={full} onClick={() => hireStaff(s.id, seasons)}>Einstellen · {euro(askingSalary(s))} / Jahr</button>
             </li>
           ))}
         </ul>

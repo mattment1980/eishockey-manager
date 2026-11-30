@@ -64,6 +64,8 @@ export const MarketSchema = z.object({
   lastAiRun: z.string(),
   /** Glaubwürdigkeit je Verein (0–1) */
   credibility: z.record(z.number()),
+  /** Marktpreis je Leistungsklasse (Ligaebene des Gehaltsniveaus 1–3), passt sich jeden Sommer dem verfügbaren Geld an; fehlt = 1 */
+  priceIndex: z.record(z.number()).default({}),
 });
 export type Market = z.infer<typeof MarketSchema>;
-export const EMPTY_MARKET: Market = { offers: [], decideBy: {}, patience: {}, blocked: [], news: [], lastAiRun: '1900-01-01', credibility: {} };
+export const EMPTY_MARKET: Market = { offers: [], decideBy: {}, patience: {}, blocked: [], news: [], lastAiRun: '1900-01-01', credibility: {}, priceIndex: {} };

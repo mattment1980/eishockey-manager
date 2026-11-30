@@ -22,20 +22,24 @@ export function expectedSalary(world: World, p: Player, clubId?: string): number
  * Durchschnitt auf Niveau der 2. Liga, starke Spieler auf Niveau der ersten Liga.
  */
 export function fitPayFactor(world: World, p: Player): number {
-  return strengthPayFactor(world.leagues.filter((l) => l.playable).map((l) => l.payFactor ?? 1), p);
+  return strengthPayFactor(world.leagues.filter((l) => l.playable).map((l) => l.payFactor ?? 1), p, world.market.priceIndex);
 }
+
+/** Marktpreis-Index je Leistungsklasse (1 = Liga-1-Niveau, 2 = Liga-2-Niveau, 3 = Oberliga-Niveau) */
+export const priceIndexOf = (idx: Record<string, number> | undefined, level: number) => idx?.[String(level)] ?? 1;
 
 /**
  * Gehaltsniveau nach Stärke (rein, ohne Welt – auch für den Weltaufbau): `pays` = Gehaltsniveaus der Ligen.
  * Über Anzeige 12,5 steigt es weiter (Stars der ersten Liga, `SALARY.TOP_*`).
  */
-export function strengthPayFactor(pays: number[], p: Player): number {
-  const lo = Math.min(...pays, 1), hi = Math.max(...pays, 1);
+export function strengthPayFactor(pays: number[], p: Player, idx?: Record<string, number>): number {
+  // Anker der drei Leistungsklassen × Marktpreis-Index (Angebot und Nachfrage, marketPriceUpdate)
+  const lo = Math.min(...pays, 1) * priceIndexOf(idx, 3), mid = priceIndexOf(idx, 2), hi = Math.max(...pays, 1) * priceIndexOf(idx, 1);
   const q = overall(p) / 10;
   if (q <= 8) return lo;
-  if (q <= 10) return lo + (1 - lo) * ((q - 8) / 2);
-  if (q <= 12.5) return 1 + (hi - 1) * Math.pow((q - 10) / 2.5, SALARY.MID_CURVE);
-  return hi > 1 ? Math.min(hi * SALARY.TOP_MAX, hi + (q - 12.5) * SALARY.TOP_SLOPE) : hi;
+  if (q <= 10) return lo + (mid - lo) * ((q - 8) / 2);
+  if (q <= 12.5) return mid + (hi - mid) * Math.pow((q - 10) / 2.5, SALARY.MID_CURVE);
+  return hi > mid ? Math.min(hi * SALARY.TOP_MAX, hi + (q - 12.5) * SALARY.TOP_SLOPE) : hi;
 }
 
 /**
@@ -242,7 +246,8 @@ export function offerUtility(world: World, p: Player, clubId: string, terms: Ter
   const attract = ((club.fanBase - 50) / 100) * 0.2;
   // Liga-Prestige: Spieler wollen so hoch spielen, wie ihre Stärke es hergibt (stärker bei ehrgeizigen/jungen Spielern)
   const level = leagueOfClub(world, clubId).level;
-  const fitLevel = fitPayFactor(world, p) >= 1.5 ? 1 : fitPayFactor(world, p) >= 0.8 ? 2 : 3;
+  const basePay = strengthPayFactor(world.leagues.filter((l) => l.playable).map((l) => l.payFactor ?? 1), p);
+  const fitLevel = basePay >= 1.5 ? 1 : basePay >= 0.8 ? 2 : 3;
   const prestige = -(0.12 + 0.1 * pr.sport) * Math.max(0, level - fitLevel) + 0.04 * Math.max(0, fitLevel - level);
   // Über der Entwicklungsgrenze der Liga: Spieler will unbedingt höher spielen (Entscheidung Matthias 29.11.2026)
   const stuck = aboveLeagueCap(world, p, clubId);

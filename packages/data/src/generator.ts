@@ -3,7 +3,7 @@ import {
   type World, type Player, type Position, type Staff, type Club, type Trait, type TraitId,
   type SkaterAttribute, type GoalieAttribute, type StaffRole, type Manager, type League,
 } from '@ehm/schema';
-import { SALARY, salaryOn, strengthPayFactor, SPONSOR_WORK, beginSeasonFinances, hash01, payFactorOf, Rng, clamp, autoMatchplan, beginSeason, seedChemistry, seedFamiliarity, seedDevRef, staffSalary, ensureSponsors, ensureStadium } from '@ehm/core';
+import { askingSalary, ROLE_MAIN, STAFF_QUALITY, staffQualityFor, SALARY, salaryOn, strengthPayFactor, SPONSOR_WORK, beginSeasonFinances, hash01, payFactorOf, Rng, clamp, autoMatchplan, beginSeason, seedChemistry, seedFamiliarity, seedDevRef, staffSalary, ensureSponsors, ensureStadium } from '@ehm/core';
 import { DEFAULT_TACTICS, EMPTY_MARKET, makeContract, TrainingSchema, ClubBackerSchema, ClubEventsSchema, ClubSponsorsSchema, ClubStadiumSchema, type Tactics } from '@ehm/schema';
 import { NAMES, IMPORT_ORIGINS } from './names.ts';
 import { COUNTRY_DE, CLUBS_DEL2_MODEL, BUDGET_BY_PROFILE, type ClubTemplate } from './del2.ts';
@@ -143,8 +143,10 @@ export class WorldGenerator {
     const pays = this.opts.singleLeague ? [pay] : ALL_LEAGUES.filter((l) => l.playable).map((l) => l.payFactor ?? 1);
     const roster = this.generateRoster(clubId, base, imports).map((p) => {
       const q = p.contract ? { ...p, contract: { ...p.contract, salary: Math.round((salaryOn(this.date, p, strengthPayFactor(pays, p)) * (1 + (hash01(`${p.id}:startgehalt`) * 2 - 1) * SALARY.START_SPREAD)) / 500) * 500 } } : p;
-      if (!q.contract || !this.rng.chance(0.6)) return q;
-      return { ...q, contract: { ...q.contract, clauses: { ...q.contract.clauses, relegationCut: 0.3, promotionRaise: 0.3 } } };
+      this.rng.chance(0.6); // Zufallsfolge unverändert halten
+      // Ligavertrag (Entscheidung Matthias 30.11.2026): Liga-1-Spieler über Zweitliga-Niveau gelten nur in Liga 1
+      if (!q.contract || league.level !== 1 || strengthPayFactor(pays, q) < SALARY.LEAGUE_CLAUSE_FROM) return q;
+      return { ...q, contract: { ...q.contract, clauses: { ...q.contract.clauses, league: 1 } } };
     });
     players.push(...roster);
     staff.push(...this.generateStaff(clubId, base).map((x) => withPay(x, 1000)));
@@ -407,28 +409,55 @@ export function makeStaffMember(gen: WorldGenerator, role: StaffRole, clubId: st
 export function generateWorld(seed: number, opts: Omit<GenerateOptions, 'seed'> = {}): World {
   // Etat der ersten Saison neu planen, wenn Staff (Sponsorenmanager) und Sponsorenverträge stehen – sonst plant der Vorstand
   // mit leeren Flächen und ohne Sponsorenarbeit, und die erste Saison endet deutlich im Plus
-  return fitStartContracts(beginSeasonFinances(ensureSponsors(ensureStaff(new WorldGenerator({ seed, ...opts }).generate()))));
+  return fitClubsToMoney(beginSeasonFinances(ensureSponsors(ensureStaff(new WorldGenerator({ seed, ...opts }).generate()))));
 }
 
 /**
- * Startverträge in den Gehaltsrahmen einpassen: Kleine Standorte haben Kader, die mehr kosten würden, als ihr Etat hergibt.
- * Ihre Spieler laufen mit älteren, günstigeren Verträgen (höchstens SALARY.START_FIT des Rahmens, mindestens × START_FIT_MIN)
- * – bei der Verlängerung fordern sie dann ihren Marktwert, kleine Vereine verlieren gute Spieler mit der Zeit.
+ * Vereine nach Geld aufstellen (Entscheidung Matthias 30.11.2026: kleine Standorte haben von Anfang an schwächere Spieler):
+ * Staff-Qualität nach Etat (Gehalt nach Können), dann wird die Kaderstärke je Verein so verschoben, dass der Kader
+ * (Gehälter nach Stärke) SALARY.FIT_SHARE des Gehaltsrahmens nach Abzug des Staffs kostet. Danach Etat und Ziele neu planen.
+ * `only`: nur diese Vereine (neue Vereine aus der Regionalliga).
  */
-export function fitStartContracts(world: World, only?: Set<string>): World {
-  const scale = new Map<string, number>();
+export function fitClubsToMoney(world: World, only?: Set<string>): World {
+  const pays = world.leagues.filter((l) => l.playable).map((l) => l.payFactor ?? 1);
+  const shiftOf = new Map<string, number>();
+  let staff = world.staff;
   for (const c of world.clubs) {
     if (!c.matchplan || !c.finances.salaryBudget || (only && !only.has(c.id))) continue;
-    const players = world.players.filter((p) => p.contract?.clubId === c.id).reduce((t, p) => t + p.contract!.salary, 0);
-    const staff = world.staff.filter((s) => s.contract?.clubId === c.id).reduce((t, s) => t + s.contract!.salary, 0);
-    const room = c.finances.salaryBudget * SALARY.START_FIT - staff;
-    if (players > room) scale.set(c.id, Math.max(SALARY.START_FIT_MIN, room / players));
+    // Staff: Qualität, die sich der Verein leisten kann; Gehalt nach Können
+    const q = staffQualityFor(c.finances.budget);
+    staff = staff.map((s) => {
+      if (s.contract?.clubId !== c.id) return s;
+      const main = ROLE_MAIN[s.role];
+      const target = q + (hash01(`${s.id}:qual`) * 2 - 1) * STAFF_QUALITY.SPREAD;
+      const d = target - s.ratings[main];
+      const ratings = Object.fromEntries(Object.entries(s.ratings).map(([k, v]) => [k, k === main || (s.role === 'headCoach' || s.role === 'assistantCoach') ? clamp(Math.round(v + d), 1, 200) : v])) as Staff['ratings'];
+      const x = { ...s, ratings };
+      return { ...x, contract: { ...s.contract, salary: askingSalary(x) } };
+    });
+    const staffCost = staff.filter((s) => s.contract?.clubId === c.id).reduce((t, s) => t + s.contract!.salary, 0);
+    const target = Math.max(0, (c.finances.salaryBudget - staffCost) * SALARY.FIT_SHARE);
+    const roster = world.players.filter((p) => p.contract?.clubId === c.id);
+    const cost = (d: number) => roster.reduce((t, p) => { const x = shiftPlayer(p, d); return t + salaryOn(world.date, x, strengthPayFactor(pays, x)); }, 0);
+    let lo = -30, hi = 40;
+    for (let i = 0; i < 24; i++) { const mid = (lo + hi) / 2; if (cost(mid) > target) hi = mid; else lo = mid; }
+    shiftOf.set(c.id, Math.round(lo));
   }
-  if (!scale.size) return world;
-  return { ...world, players: world.players.map((p) => {
-    const k = p.contract ? scale.get(p.contract.clubId) : undefined;
-    return k && p.contract ? { ...p, contract: { ...p.contract, salary: Math.round((p.contract.salary * k) / 500) * 500 } } : p;
-  }) };
+  const players = world.players.map((p) => {
+    const d = p.contract ? shiftOf.get(p.contract.clubId) : undefined;
+    if (d === undefined || !p.contract) return p;
+    const x = shiftPlayer(p, d);
+    const salary = Math.round((salaryOn(world.date, x, strengthPayFactor(pays, x)) * (1 + (hash01(`${p.id}:startgehalt`) * 2 - 1) * SALARY.START_SPREAD)) / 500) * 500;
+    return { ...x, dev: { ...x.dev, ref: {} }, contract: { ...p.contract, salary } };
+  });
+  return beginSeasonFinances(seedDevRef({ ...world, players, staff }));
+}
+
+/** Alle Spielerwerte um `d` verschieben (Kaderstärke nach Geld), Potenzial mit */
+function shiftPlayer(p: Player, d: number): Player {
+  if (!d) return p;
+  const sh = <T extends Record<string, number>>(o: T): T => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, clamp(Math.round(v + d), 1, 200)])) as T;
+  return { ...p, skater: sh(p.skater), goalie: p.goalie ? sh(p.goalie) : p.goalie, hidden: { ...p.hidden, potential: clamp(Math.round(p.hidden.potential + d), 1, 200) } };
 }
 
 export const MEDICAL_ROLES: StaffRole[] = ['doctor', 'physio', 'athleticsCoach'];
@@ -456,21 +485,12 @@ export function ensureStaff(world: World): World {
   const budgets = world.clubs.map((c) => c.finances.budget);
   const lo = Math.min(...budgets), hi = Math.max(...budgets);
   const added: Staff[] = [];
+  // Qualität nach Etat (was sich der Verein leisten kann), Gehalt nach Können (staffMember)
   for (const c of missingClubs) {
-    const q = 75 + ((c.finances.budget - lo) / Math.max(1, hi - lo)) * 45;
-    // Gehalt nach Gehaltsniveau der Liga (wie auf dem Staff-Markt)
-    const pf = payFactorOf(world, c.id);
-    for (const r of MEDICAL_ROLES) if (!has(c.id, r)) {
-      const m = gen.staffMember(r, c.id, q, world.season + 1);
-      added.push(m.contract ? { ...m, contract: { ...m.contract, salary: Math.round((m.contract.salary * pf) / 1000) * 1000 } } : m);
-    }
+    const q = staffQualityFor(c.finances.budget);
+    for (const r of MEDICAL_ROLES) if (!has(c.id, r)) added.push(gen.staffMember(r, c.id, q, world.season + 1));
   }
-  for (const c of spmClubs) {
-    const q = 70 + ((c.finances.budget - lo) / Math.max(1, hi - lo)) * 55;
-    const m = gen.staffMember('sponsorManager', c.id, q, world.season + 1);
-    // Gehalt nach Gehaltsniveau der Liga (wie auf dem Staff-Markt)
-    added.push(m.contract ? { ...m, contract: { ...m.contract, salary: Math.round((m.contract.salary * payFactorOf(world, c.id)) / 1000) * 1000 } } : m);
-  }
+  for (const c of spmClubs) added.push(gen.staffMember('sponsorManager', c.id, staffQualityFor(c.finances.budget), world.season + 1));
   for (const r of MARKET_ROLES) {
     const n = POOL_PER_ROLE - free(r);
     for (let i = 0; i < n; i++) added.push(gen.staffMember(r, null, 60 + i * 22, world.season));

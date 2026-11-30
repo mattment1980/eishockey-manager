@@ -8,3 +8,4 @@ export * from './labels.ts';
 export * from './valuation.ts';
 export * from './offers.ts';
 export * from './ai.ts';
+export * from './prices.ts';

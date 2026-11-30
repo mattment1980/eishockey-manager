@@ -7,10 +7,39 @@
 
 export const E = {
   MEDIA_PER_CLUB: 240_000,
-  ARENA_PER_SEAT: 3.2,
+  ARENA_PER_SEAT: 2.6,
   TRAVEL_PER_GAME: 5_500,
   /** Erwarteter Zusatzerlös (Playoffs, Zuschauerschwankung), um den die Sponsoren niedriger geplant werden */
   EXPECTED_PLAYOFF_SHARE: 150_000,
+};
+
+/**
+ * Kostenposten der Vereine (costs.ts, Entscheidung Matthias 30.11.2026: kein Restposten „Verwaltung“, jeder Posten mit echtem Treiber;
+ * Vorbild: reale GuV eines DEL2-Vereins, Projekt `kostenstruktur.md`). Mit der Liga skalieren nur Lizenz/Verband/Schiedsrichter und Reisen (Entfernung).
+ */
+export const COSTS = {
+  /** Sozialabgaben & Versicherung (Berufsgenossenschaft, Unfall, Invalidität) auf Gehälter Spieler und Staff. Real DEL2 ≈ 0,32. Spanne 0,15–0,35 */
+  SOCIAL: 0.25,
+  /** Nachwuchs je Saison: Fanbasis-Punkt × Betrag × Vereinstyp (Größe des Nachwuchsbereichs, nicht Liga). Real DEL2 ≈ 14 % des Aufwands */
+  YOUTH_PER_FAN: 6_500,
+  YOUTH_PROFILE: { tradition: 1.05, corporate: 0.95, patron: 0.85, development: 1.4, promoted: 0.75 } as Record<'tradition' | 'corporate' | 'patron' | 'development' | 'promoted', number>,
+  /** Spieltagsbetrieb je Heimspiel (Ordner, Security, Sanitäter, Eis, Energie): Grundbetrag + je Zuschauer; Derby/Playoffs × HIGH_RISK */
+  GAMEDAY_BASE: 1_000, GAMEDAY_PER_FAN: 4, HIGH_RISK: 1.25,
+  /** Ticketing-Gebühren (Vorverkaufssystem) auf Ticketeinnahmen. Real ≈ 0,03–0,04 */
+  TICKET_FEE: 0.035,
+  /** Reisen: Faktor auf E.TRAVEL_PER_GAME nach Entfernung der Liga (1 bundesweit … 3 regional) */
+  DISTANCE: { 1: 1.4, 2: 1.0, 3: 0.6 } as Record<number, number>,
+  /** Ausrüstung je Kaderspieler und Saison: Grundbetrag + Anteil des Gehalts (Profis verbrauchen mehr Material als Halbprofis); Ausrüster-Sponsor übernimmt OUTFITTER_COVER */
+  EQUIP_PER_PLAYER: 2_500, EQUIP_SALARY_SHARE: 0.025, OUTFITTER_COVER: 0.35,
+  /** Medizin & Reha je verletztem Spieler und Monat; guter Physio spart bis zu PHYSIO_SAVE (Wert 20) */
+  MEDICAL_PER_INJURED: 2_500, PHYSIO_SAVE: 0.3,
+  /** Lizenz und Verband je Saison und Schiedsrichter je Heimspiel – nach Ligaebene (einzige echte Liga-Abgabe) */
+  LICENSE: { 1: 300_000, 2: 80_000, 3: 30_000 } as Record<number, number>,
+  REFEREE: { 1: 6_000, 2: 2_800, 3: 1_200 } as Record<number, number>,
+  /** Geschäftsstelle (Büro, Buchführung, EDV): Grundbetrag + Anteil am Etat (mehr Umsatz = mehr Arbeit) */
+  OFFICE_BASE: 40_000, OFFICE_SHARE: 0.025,
+  /** Marketing & Werbung: Anteil am Etat (später wählbare Stufe) */
+  MARKETING_SHARE: 0.02,
 };
 
 /** Saisonplanung der Finanzen und monatliches Vorstandsvertrauen (economy.ts) */
@@ -81,7 +110,8 @@ export const CALC = {
   /** Zuschauer-Annahme: Faktor auf die erwarteten Zuschauer je Heimspiel */
   ATTENDANCE: { veryCautious: 0.85, cautious: 0.93, realistic: 1, optimistic: 1.06, veryOptimistic: 1.12 },
   /** Playoff-Annahme: erwartete zusätzliche Heimspiele (je Serie gut 2,5) */
-  PLAYOFFS: { none: 0, prePlayoffs: 1.5, quarterfinal: 3, semifinal: 5.5, final: 8 },
+  /** gemessen (Wirtschaft D3+): im Schnitt ≈ 7 Heimspiele nach der Hauptrunde je Verein (Pre-Playoffs, Playoffs, Playdowns) – Werte ≈ 80 % davon */
+  PLAYOFFS: { none: 2.5, prePlayoffs: 3.5, quarterfinal: 5, semifinal: 7.5, final: 10 },
   /** Prämien-Annahme: Faktor auf die erwarteten Punkteprämien */
   BONUS: { veryLow: 0.5, low: 0.75, normal: 1, high: 1.3, veryHigh: 1.6 },
   /** Transferreserve als Anteil am Etat */
@@ -101,7 +131,7 @@ export const CALC = {
  */
 export const MARKET_VALUE = {
   /** Sponsoring-Potenzial eines durchschnittlichen Vereins je Ligaebene (€/Saison) */
-  LEAGUE_BASE: { 1: 6_000_000, 2: 1_600_000, 3: 430_000, 4: 120_000 } as Record<number, number>,
+  LEAGUE_BASE: { 1: 5_000_000, 2: 1_600_000, 3: 520_000, 4: 120_000 } as Record<number, number>,
   /** Standort je Einwohnerklasse (A > 500.000 … E < 40.000) */
   CITY: { A: 1.35, B: 1.15, C: 1.0, D: 0.87, E: 0.76 } as Record<'A' | 'B' | 'C' | 'D' | 'E', number>,
   /** Spreizung der Standorte: 1 = wie CITY, 0 = alle gleich, 1,5 = stärker. Spanne 0–2 (Wunsch Matthias: leicht änderbar) */

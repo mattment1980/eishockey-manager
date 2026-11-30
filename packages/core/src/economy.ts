@@ -13,6 +13,8 @@ import { isHuman } from './managers.ts';
 import { addNews } from './news.ts';
 import { fmtK } from './format.ts';
 import { aiBackerMonth, backerSeason, hasPatron, patronGrant } from './backers.ts';
+import { expectedMedical, fixedMonth, gamedayCost, medicalMonth, refereePerGame, socialOf, ticketFee, travelPerGame } from './costs.ts';
+import { COSTS } from './config/economy.ts';
 
 /**
  * Wirtschaft (Basis): Ticketing, Catering, Fanshop, Sponsoren, Medien, Gehälter, Halle, Reisen, Verwaltung.
@@ -23,14 +25,32 @@ import { aiBackerMonth, backerSeason, hasPatron, patronGrant } from './backers.t
 
 export type LedgerCategory =
   | 'tickets' | 'catering' | 'merch' | 'sponsors' | 'media' | 'playoffs' | 'subsidy'
-  | 'salaries' | 'perks' | 'bonus' | 'staff' | 'arena' | 'matchday' | 'travel' | 'admin' | 'interest';
+  | 'salaries' | 'perks' | 'bonus' | 'staff' | 'social' | 'youth' | 'arena' | 'gameday' | 'matchday' | 'fees' | 'travel' | 'equipment' | 'medical'
+  | 'license' | 'office' | 'marketing' | 'admin' | 'interest';
 
 export const CATEGORY_LABEL: Record<LedgerCategory, string> = {
   tickets: 'Ticketing', catering: 'Catering', merch: 'Fanshop & Merchandising', subsidy: 'Zuschüsse der Gesellschafter', sponsors: 'Sponsoring', media: 'Medien', playoffs: 'Playoff-Ticketing',
-  salaries: 'Gehälter Spieler', perks: 'Nebenleistungen (Wohnung, Auto, …)', bonus: 'Prämien', staff: 'Gehälter Staff', arena: 'Halle', matchday: 'Stadionbetrieb (Catering, Fanshop, Aktionen)', travel: 'Reisen', admin: 'Verwaltung & Betrieb', interest: 'Zinsen (Konto im Minus)',
+  salaries: 'Gehälter Spieler', perks: 'Nebenleistungen (Wohnung, Auto, …)', bonus: 'Prämien', staff: 'Gehälter Staff', social: 'Sozialabgaben & Versicherung', youth: 'Nachwuchs', arena: 'Hallenmiete', gameday: 'Spieltagsbetrieb (Ordner, Security, Energie)',
+  matchday: 'Catering, Fanshop, Aktionen', fees: 'Ticketing-Gebühren', travel: 'Reisen', equipment: 'Ausrüstung', medical: 'Medizin & Reha', license: 'Lizenz, Verband, Schiedsrichter',
+  office: 'Geschäftsstelle', marketing: 'Marketing & Werbung', admin: 'Sonstiges (Ereignisse)', interest: 'Zinsen (Konto im Minus)',
 };
 export const INCOME: LedgerCategory[] = ['tickets', 'playoffs', 'catering', 'merch', 'sponsors', 'media', 'subsidy'];
-export const EXPENSE: LedgerCategory[] = ['salaries', 'perks', 'bonus', 'staff', 'arena', 'matchday', 'travel', 'admin', 'interest'];
+export const EXPENSE: LedgerCategory[] = ['salaries', 'perks', 'bonus', 'staff', 'social', 'youth', 'arena', 'gameday', 'matchday', 'fees', 'travel', 'equipment', 'medical', 'license', 'office', 'marketing', 'admin', 'interest'];
+
+/** Erklärung je Kostenposten (Anzeige: wovon er abhängt) */
+export const CATEGORY_HINT: Partial<Record<LedgerCategory, string>> = {
+  social: 'Anteil auf alle Gehälter von Spielern und Staff – teure Kader kosten mehr als ihr Gehalt',
+  youth: 'Größe des Nachwuchsbereichs: Fanbasis und Vereinstyp',
+  arena: 'Plätze der Halle je Heimspiel',
+  gameday: 'je Heimspiel und Zuschauer; Derbys und Playoffs brauchen mehr Security',
+  fees: 'Anteil an den Ticketeinnahmen',
+  travel: 'je Auswärtsspiel, nach Entfernung der Liga',
+  equipment: 'je Kaderspieler; ein Ausrüster-Sponsor übernimmt einen Teil',
+  medical: 'je verletztem Spieler und Monat; ein guter Physio spart',
+  license: 'Liga-Lizenz und Schiedsrichter je Heimspiel – nach Liga',
+  office: 'Grundbetrag und Anteil am Etat',
+  marketing: 'Anteil am Etat',
+};
 
 /** Kreditlinie eines Vereins in Euro (positiv); darunter gilt eine Transfersperre */
 export const creditLine = (club: Club): number => Math.round(club.finances.budget * DEBT.CREDIT_LINE[club.profile]);
@@ -103,9 +123,8 @@ export function beginSeasonFinances(world: World): World {
     const inc = expectedIncome(world, c, goal);
     // Sanierung: Fehlbetrag der Vorsaison (carry > 0) wird vom Etat abgezogen
     const budget = Math.round((inc.total * (1 - BUDGET_PLAN.TARGET) - Math.max(0, c.finances.carry)) / 10_000) * 10_000;
-    const games = homeGames(world, c.id);
-    const fixed = games * c.arena.capacity * E.ARENA_PER_SEAT + games * E.TRAVEL_PER_GAME;
-    const salaryBudget = Math.max(0, Math.min(budget * BUDGET_PLAN.SALARY_MAX_SHARE, budget * (1 - BUDGET_PLAN.ADMIN_SHARE) - fixed));
+    // Gehaltsrahmen (Spieler und Staff, brutto) = Etat − alle übrigen erwarteten Kosten, geteilt durch 1 + Sozialabgaben
+    const salaryBudget = Math.max(0, (budget - expectedOtherCosts(world, { ...c, finances: { ...c.finances, budget } })) / (1 + COSTS.SOCIAL));
     return {
       ...c,
       seasonGoal: goal,
@@ -125,15 +144,17 @@ export function beginSeasonFinances(world: World): World {
 }
 
 /**
- * Monatliche Kosten „Verwaltung & Betrieb“ (Geschäftsstelle, Nachwuchs, Spielbetrieb, Umfeld): der Teil des Etats, der nicht
- * für Gehälter, Halle und Reisen gebraucht wird, mindestens BUDGET_PLAN.ADMIN_SHARE. Weil der Etat aus den Einnahmen kommt,
- * gibt der Verein so ungefähr aus, was er einnimmt.
+ * Erwartete Kosten einer Saison ohne Gehälter und Sozialabgaben (Grundlage des Gehaltsrahmens):
+ * Halle, Spieltagsbetrieb, Ticketing, Schiedsrichter je Heimspiel, Reisen je Auswärtsspiel, Nachwuchs, Ausrüstung, Lizenz,
+ * Geschäftsstelle, Marketing, Medizin (Erwartung). Catering- und Fanshopkosten stecken netto in den erwarteten Einnahmen.
  */
-export function adminPerMonth(world: World, club: Club): number {
-  const pay = payrollOf(world, club.id);
-  const games = homeGames(world, club.id);
-  const fixed = pay.players + pay.perks + pay.staff + games * club.arena.capacity * E.ARENA_PER_SEAT + games * E.TRAVEL_PER_GAME;
-  return Math.max(club.finances.budget * BUDGET_PLAN.ADMIN_SHARE, club.finances.budget - fixed) / 12;
+export function expectedOtherCosts(world: World, club: Club): number {
+  const homes = homeGames(world, club.id);
+  const aways = fixturesOfClub(world, club.id).filter((f) => f.stage === 'regular' && f.away === club.id).length;
+  const g = expectedHomeGame(world, club);
+  const perHome = club.arena.capacity * E.ARENA_PER_SEAT + gamedayCost(g.fans, false) + ticketFee(g.tickets) + refereePerGame(world, club.id);
+  const f = fixedMonth(world, club);
+  return homes * perHome + aways * travelPerGame(world, club.id) + 12 * (f.youth + f.equipment + f.license + f.office + f.marketing) + expectedMedical();
 }
 
 /** Ausgabe im laufenden Monat buchen (z. B. Abfindung) */
@@ -165,11 +186,14 @@ export function bookFixture(world: World, fixture: Fixture, fc: GameForecast | n
         x = book(x, month, 'catering', s.report.catering);
         if (s.report.costs) x = book(x, month, 'matchday', -s.report.costs);
         x = book(x, month, 'arena', -c.arena.capacity * E.ARENA_PER_SEAT);
+        x = book(x, month, 'gameday', -gamedayCost(fc.total, fc.derby || fc.playoffs));
+        x = book(x, month, 'fees', -ticketFee(s.report.tickets));
+        x = book(x, month, 'license', -refereePerGame(w, c.id));
         return { ...x, finances: { ...x.finances, attendance: [...x.finances.attendance, fc.total] } };
       }),
     };
   }
-  return { ...w, clubs: w.clubs.map((c) => (c.id === fixture.away ? book(c, month, 'travel', -E.TRAVEL_PER_GAME) : c)) };
+  return { ...w, clubs: w.clubs.map((c) => (c.id === fixture.away ? book(c, month, 'travel', -travelPerGame(w, c.id)) : c)) };
 }
 
 /** Monatsabschluss: laufende Einnahmen und Ausgaben, Vorstandsvertrauen. */
@@ -188,7 +212,16 @@ export function closeMonth(world: World, month: string, place: (clubId: string) 
     const shop = shopMonth(world, c, month);
     x = book(x, month, 'merch', shop.revenue);
     x = book(x, month, 'matchday', -shop.costs);
-    x = book(x, month, 'admin', -adminPerMonth(world, c));
+    // Kostenposten mit echten Treibern (costs.ts) statt Restposten
+    x = book(x, month, 'social', -socialOf(pay.players + pay.staff) / 12);
+    const fm = fixedMonth(world, c);
+    x = book(x, month, 'youth', -fm.youth);
+    x = book(x, month, 'equipment', -fm.equipment);
+    x = book(x, month, 'license', -fm.license);
+    x = book(x, month, 'office', -fm.office);
+    x = book(x, month, 'marketing', -fm.marketing);
+    const med = medicalMonth(world, c);
+    if (med) x = book(x, month, 'medical', -med);
     // Vorstand
     let conf = x.boardConfidence;
     const p = place(c.id);
@@ -278,14 +311,18 @@ export function liquidityForecast(world: World, clubId: string): ForecastMonth[]
   const pay = payrollOf(world, clubId);
   const game = expectedHomeGame(world, club);
   const shopM = expectedShopSeason(club) / 12;
-  const monthly = { inc: (sponsorAnnual(club, world.season) + club.finances.mediaIncome + (hasPatron(club) ? club.backer.grant : 0)) / 12 + shopM, exp: (pay.players + pay.perks + pay.staff) / 12 + adminPerMonth(world, club) };
+  const fm = fixedMonth(world, club);
+  const monthly = {
+    inc: (sponsorAnnual(club, world.season) + club.finances.mediaIncome + (hasPatron(club) ? club.backer.grant : 0)) / 12 + shopM,
+    exp: (pay.players + pay.perks + pay.staff + socialOf(pay.players + pay.staff) + expectedMedical()) / 12 + fm.youth + fm.equipment + fm.license + fm.office + fm.marketing,
+  };
   const startMonth = out.length && out[out.length - 1].month >= current ? nextMonth(out[out.length - 1].month) : current;
   balance = running;
   for (const m of monthsBetween(startMonth, end)) {
     const homes = fx.filter((f) => !f.result && f.home === clubId && monthKey(f.date) === m).length;
     const aways = fx.filter((f) => !f.result && f.away === clubId && monthKey(f.date) === m).length;
     const inc = monthly.inc + homes * (game.tickets + game.catering);
-    const exp = -monthly.exp - homes * club.arena.capacity * E.ARENA_PER_SEAT - aways * E.TRAVEL_PER_GAME;
+    const exp = -monthly.exp - homes * (club.arena.capacity * E.ARENA_PER_SEAT + gamedayCost(game.fans, false) + ticketFee(game.tickets) + refereePerGame(world, clubId)) - aways * travelPerGame(world, clubId);
     balance += inc + exp;
     out.push({ month: m, income: inc, expense: exp, balance, actual: false });
   }

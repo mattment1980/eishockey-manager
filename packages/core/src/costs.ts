@@ -1,0 +1,66 @@
+/**
+ * Kostenposten der Vereine (Entscheidung Matthias 30.11.2026, Projekt `kostenstruktur.md`): statt eines Restpostens „Verwaltung“
+ * hat jeder Posten einen echten Treiber. Mit der Liga skalieren nur Lizenz/Verband/Schiedsrichter und Reisen (Entfernung);
+ * alles andere hängt an Gehältern, Zuschauern, Ticketumsatz, Kader, Verletzungen, Fanbasis bzw. Etat.
+ * Dieselben Formeln nutzen Monatsbuch (economy.ts), Etatplanung, Saisonkalkulation (budget.ts) und Liquiditätsprognose.
+ * Stellschrauben: config/economy.ts COSTS.
+ */
+import type { Club, World } from '@ehm/schema';
+import { COSTS, E } from './config/economy.ts';
+import { levelOfClub } from './leagues.ts';
+import { injuryStatus } from './injuries.ts';
+import { dealOf } from './sponsors/offers.ts';
+import { toDisplay } from './ratings.ts';
+
+/** Sozialabgaben & Versicherung auf eine Gehaltssumme */
+export const socialOf = (payroll: number) => payroll * COSTS.SOCIAL;
+
+/** Nachwuchs je Saison (Größe des Nachwuchsbereichs: Fanbasis × Vereinstyp) */
+export const youthPerSeason = (club: Club) => club.fanBase * COSTS.YOUTH_PER_FAN * COSTS.YOUTH_PROFILE[club.profile];
+
+/** Spieltagsbetrieb eines Heimspiels (Ordner, Security, Sanitäter, Eis, Energie) */
+export const gamedayCost = (spectators: number, highRisk: boolean) => (COSTS.GAMEDAY_BASE + spectators * COSTS.GAMEDAY_PER_FAN) * (highRisk ? COSTS.HIGH_RISK : 1);
+
+/** Ticketing-Gebühren auf Ticketeinnahmen */
+export const ticketFee = (tickets: number) => tickets * COSTS.TICKET_FEE;
+
+/** Reisekosten je Auswärtsspiel nach Entfernung der Liga */
+export const travelPerGame = (world: World, clubId: string) => E.TRAVEL_PER_GAME * (COSTS.DISTANCE[levelOfClub(world, clubId)] ?? 1);
+
+/** Schiedsrichter je Heimspiel bzw. Lizenz/Verband je Saison nach Ligaebene */
+export const refereePerGame = (world: World, clubId: string) => COSTS.REFEREE[levelOfClub(world, clubId)] ?? COSTS.REFEREE[3];
+export const licensePerSeason = (world: World, clubId: string) => COSTS.LICENSE[levelOfClub(world, clubId)] ?? COSTS.LICENSE[3];
+
+/** Ausrüstung je Saison (Kadergröße; Ausrüster-Sponsor übernimmt einen Teil) */
+export function equipmentPerSeason(world: World, club: Club): number {
+  const roster = world.players.filter((p) => p.contract?.clubId === club.id);
+  const n = roster.length || 26;
+  const pay = roster.reduce((t, p) => t + (p.contract?.salary ?? 0), 0);
+  return (n * COSTS.EQUIP_PER_PLAYER + pay * COSTS.EQUIP_SALARY_SHARE) * (dealOf(club, 'outfitter', world.season) ? 1 - COSTS.OUTFITTER_COVER : 1);
+}
+
+/** Geschäftsstelle und Marketing je Saison (am Etat = erwarteter Umsatz) */
+export const officePerSeason = (club: Club) => COSTS.OFFICE_BASE + club.finances.budget * COSTS.OFFICE_SHARE;
+export const marketingPerSeason = (club: Club) => club.finances.budget * COSTS.MARKETING_SHARE;
+
+/** Medizin & Reha im Monat: verletzte Spieler, guter Physio spart */
+export function medicalMonth(world: World, club: Club): number {
+  const injured = world.players.filter((p) => p.contract?.clubId === club.id && injuryStatus(p, world.date) === 'injured').length;
+  const physio = world.staff.find((s) => s.contract?.clubId === club.id && s.role === 'physio');
+  const skill = physio ? toDisplay(physio.ratings.medical) : 0;
+  return injured * COSTS.MEDICAL_PER_INJURED * (1 - (skill / 20) * COSTS.PHYSIO_SAVE);
+}
+
+/** Erwartete Medizinkosten je Saison (≈ 1,2 Verletzte im Schnitt) */
+export const expectedMedical = () => 1.2 * COSTS.MEDICAL_PER_INJURED * 12 * (1 - 0.5 * COSTS.PHYSIO_SAVE);
+
+/** Feste Monatskosten (ohne Gehälter/Sozialabgaben und Spielkosten): Nachwuchs, Ausrüstung, Lizenz, Geschäftsstelle, Marketing */
+export function fixedMonth(world: World, club: Club): { youth: number; equipment: number; license: number; office: number; marketing: number } {
+  return {
+    youth: youthPerSeason(club) / 12,
+    equipment: equipmentPerSeason(world, club) / 12,
+    license: licensePerSeason(world, club.id) / 12,
+    office: officePerSeason(club) / 12,
+    marketing: marketingPerSeason(club) / 12,
+  };
+}

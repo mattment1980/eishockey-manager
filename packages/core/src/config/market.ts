@@ -24,6 +24,13 @@ export const ROLE_LIMIT: Record<StaffRole, number> = {
   headCoach: 1, assistantCoach: 2, goalieCoach: 1, youthCoach: 1, scout: 3, manager: 1, doctor: 1, physio: 1, athleticsCoach: 1, sponsorManager: 1,
 };
 
+/**
+ * Staff beim Weltaufbau (Entscheidung Matthias 30.11.2026: Staff wird nach Können bezahlt, nicht nach Liga):
+ * Qualität intern nach Etat = BASE + PER_DOUBLING × log2(Etat / 1 Mio €), begrenzt MIN–MAX, Streuung ± SPREAD.
+ * Etat 1,8 Mio ≈ 70 · 4 Mio ≈ 91 · 14 Mio ≈ 124 · 25 Mio ≈ 139.
+ */
+export const STAFF_QUALITY = { BASE: 55, PER_DOUBLING: 18, MIN: 40, MAX: 150, SPREAD: 10, SALARY_POWER: 1.8 };
+
 /** Rabatt je zusätzlichem Vertragsjahr (Sicherheit ist dem Staff etwas wert) */
 export const STAFF_TERM_DISCOUNT = 0.03;
 
@@ -41,7 +48,7 @@ export const SALARY = {
   /** Altersfaktoren: unter 21, unter 24, ab 33, ab 35 Jahren (sonst 1) */
   AGE_U21: 0.75, AGE_U24: 0.9, AGE_33: 0.9, AGE_35: 0.75,
   /** Mindest- (× Ligafaktor bis 1) und Höchstgehalt vor Ligafaktor, Rundung */
-  MIN: 18_000, MAX: 200_000, ROUND: 500,
+  MIN: 12_000, MAX: 200_000, ROUND: 500,
   /**
    * Stars (Anzeige über 12,5): Gehaltsniveau steigt weiter um TOP_SLOPE je Stärkepunkt, höchstens Niveau Liga 1 × TOP_MAX
    * (Gehaltskurve oben steiler, Entscheidung Matthias 30.11.2026). Spanne TOP_SLOPE 0–0,4.
@@ -51,8 +58,12 @@ export const SALARY = {
   MID_CURVE: 1.4,
   /** Weltaufbau: Startgehalt = Gehalt nach Stärke × Zufall (1 ± START_SPREAD) */
   START_SPREAD: 0.12,
-  /** Weltaufbau: Kader + Staff höchstens dieser Anteil am Gehaltsrahmen; Gehälter dafür höchstens × START_FIT_MIN gekürzt */
-  START_FIT: 0.95, START_FIT_MIN: 0.45,
+  /** Weltaufbau: Kaderstärke so, dass der Kader diesen Anteil des Gehaltsrahmens (nach Staff) kostet (Rest: Spielraum für den Markt) */
+  FIT_SHARE: 0.95,
+  /** Ligavertrag als Standard in Liga 1 (Entscheidung Matthias 30.11.2026): Spieler ab diesem Gehaltsniveau nach Stärke (1 = Liga-2-Niveau) bekommen einen Vertrag, der nur in Liga 1 gilt */
+  LEAGUE_CLAUSE_FROM: 1.3,
+  /** Abstiegsgefahr: ab diesem Monat der Saison (2 = Februar) auf den letzten DANGER_PLACES Plätzen → neue Verträge nur als Ligavertrag */
+  DANGER_FROM_MONTH: 2, DANGER_PLACES: 3,
 };
 
 /** Erwartete Rolle nach Rang in der Positionsgruppe der Liga (Anteil besserer Spieler) */
@@ -75,4 +86,16 @@ export const UTILITY = {
   NOISE: 0.2,
   /** Ansprüche sinken je Woche nach Ablauf der Entscheidungsfrist */
   DEADLINE_DROP_PER_WEEK: 0.06,
+};
+
+/**
+ * Marktpreise je Leistungsklasse (market/prices.ts): Angebot und Nachfrage. Jeden Sommer wird der Preis-Index der Klasse
+ * (1 = Liga-1-Niveau, 2 = Liga-2-Niveau, 3 = Oberliga-Niveau) an das Verhältnis Gehaltsrahmen ÷ Gehälter der Liga angepasst:
+ * viel freies Geld → Preise steigen, zu wenig → Preise fallen. Ein Spieler gleicher Stärke kostet überall gleich viel.
+ */
+export const MARKET_PRICE = {
+  /** angestrebte Auslastung des Gehaltsrahmens */
+  TARGET: 0.97,
+  /** Anpassung je Prozentpunkt Abweichung (× 0,01), höchstens ± MAX_STEP je Sommer; Index begrenzt MIN–MAX */
+  SENS: 1, MAX_STEP: 0.12, MIN: 0.6, MAX: 1.8,
 };

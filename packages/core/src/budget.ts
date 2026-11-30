@@ -5,7 +5,8 @@
 import type { Club, SeasonPlan, World } from '@ehm/schema';
 import { fixturesOfClub } from './leagues.ts';
 import { monthKey, monthsBetween } from './calendar.ts';
-import { adminPerMonth, payrollOf, creditLine, E, INCOME, EXPENSE, type LedgerCategory } from './economy.ts';
+import { payrollOf, creditLine, E, INCOME, EXPENSE, type LedgerCategory } from './economy.ts';
+import { expectedMedical, fixedMonth, gamedayCost, refereePerGame, socialOf, ticketFee, travelPerGame } from './costs.ts';
 import { sponsorAnnual } from './sponsors/index.ts';
 import { hasPatron } from './backers.ts';
 import { expectedHomeGame } from './stadium/index.ts';
@@ -67,6 +68,7 @@ export function seasonCalc(world: World, clubId: string, a: PlanAssumptions, mod
     bonus += p.contract.bonus.perPoint * CALC.PPG[posGroup(p.position)] * games + (quarter ? p.contract.bonus.playoffs : 0);
   }
   bonus *= CALC.BONUS[a.bonus];
+  const fm = fixedMonth(world, club);
   const lines: CalcResult['lines'] = {
     tickets: homes * g.tickets * att,
     playoffs: poHome * g.tickets * att * 1.15,
@@ -79,10 +81,18 @@ export function seasonCalc(world: World, clubId: string, a: PlanAssumptions, mod
     perks: -pay.perks * share,
     staff: -pay.staff * share,
     bonus: -bonus,
+    social: -socialOf(pay.players + pay.staff) * share,
+    youth: -fm.youth * months.length,
     arena: -(homes + poHome) * club.arena.capacity * E.ARENA_PER_SEAT,
+    gameday: -(homes * gamedayCost(g.fans * att, false) + poHome * gamedayCost(g.fans * att, true)),
     matchday: -((homes + poHome) * g.cateringCosts * att + shopCost),
-    travel: -(aways + poHome) * E.TRAVEL_PER_GAME,
-    admin: -adminPerMonth(world, club) * months.length,
+    fees: -ticketFee((homes + poHome * 1.15) * g.tickets * att),
+    travel: -(aways + poHome) * travelPerGame(world, clubId),
+    equipment: -fm.equipment * months.length,
+    medical: -expectedMedical() * share,
+    license: -(fm.license * months.length + (homes + poHome) * refereePerGame(world, clubId)),
+    office: -fm.office * months.length,
+    marketing: -fm.marketing * months.length,
   };
   for (const k of Object.keys(lines) as LedgerCategory[]) lines[k] = Math.round(lines[k]! / 1000) * 1000;
   const reserve = mode === 'season' ? -Math.round((club.finances.budget * CALC.RESERVE[a.reserve]) / 10_000) * 10_000 : 0;

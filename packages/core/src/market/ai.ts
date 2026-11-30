@@ -1,5 +1,6 @@
 /** Markt: Zeitablauf – Entscheidungen, KI-Markt, Versprechen */
-import { compOf, rulesOf, payFactorOf } from '../leagues.ts';
+import { compOf, rulesOf, payFactorOf, levelOfClub } from '../leagues.ts';
+import { placeOf } from '../stadium/demand.ts';
 import { addDays, daysBetween, hash01, monthKey } from '../calendar.ts';
 import { isHuman } from '../managers.ts';
 import { ageOn, overall, toDisplay } from '../ratings.ts';
@@ -7,8 +8,8 @@ import { NO_PERKS } from '@ehm/schema';
 import type { Club, News, Offer, Player, Terms, World } from '@ehm/schema';
 import { PROMISE_LABEL, contractCost, group, isImportDE } from './labels.ts';
 import { availability, checkLimits, decisionDateFor, marketPlayers, marketNews, sign, submitOffer, tendency } from './offers.ts';
-import { credibilityOf, expectedRole, expectedSalary, marketSalary, offerUtility, reservation } from './valuation.ts';
-import { TARGET } from '../config/market.ts';
+import { credibilityOf, expectedRole, expectedSalary, marketSalary, offerUtility, reservation, strengthPayFactor } from './valuation.ts';
+import { TARGET, SALARY } from '../config/market.ts';
 import { AI_MONEY } from '../config/economy.ts';
 import { seasonOutlook } from '../budget.ts';
 import { payrollFor } from '../restructuring.ts';
@@ -39,19 +40,38 @@ function decide(world: World): World {
 }
 
 export { TARGET };
+
+/** Abstiegsgefahr: ab Februar auf einem der letzten Plätze einer Liga mit Abstieg */
+export function relegationDanger(world: World, clubId: string): boolean {
+  const comp = compOf(world, clubId);
+  if (!comp || !world.leagues.some((l) => l.level > levelOfClub(world, clubId))) return false;
+  if (world.date < `${world.season + 1}-${String(SALARY.DANGER_FROM_MONTH).padStart(2, '0')}-01`) return false;
+  const place = placeOf(world, clubId);
+  const n = world.clubs.filter((c) => c.leagueId === world.clubs.find((x) => x.id === clubId)!.leagueId).length;
+  return place !== null && place > n - SALARY.DANGER_PLACES;
+}
+
+/** Braucht ein neuer Vertrag einen Ligavertrag? Liga 1: Spieler über Zweitliga-Niveau; in Abstiegsgefahr: alle */
+export function needsLeagueClause(world: World, p: Player, clubId: string): boolean {
+  if (relegationDanger(world, clubId)) return true;
+  if (levelOfClub(world, clubId) !== 1) return false;
+  return strengthPayFactor(world.leagues.filter((l) => l.playable).map((l) => l.payFactor ?? 1), p) >= SALARY.LEAGUE_CLAUSE_FROM;
+}
 const PROFILE_FACTOR = { corporate: 1.1, patron: 1.05, tradition: 1.0, development: 0.95, promoted: 0.9 } as const;
 
 export function standardTerms(world: World, p: Player, club: Club, factor: number): Terms {
   const age = ageOn(p.birthDate, world.date);
   const imp = isImportDE(p);
   return {
-    salary: Math.round((Math.min(expectedSalary(world, p, club.id), marketSalary(world, p) * 1.15) * factor) / 500) * 500,
+    // Angebot nach Marktpreis (Stärke × Preis-Index), nicht nach Liga (Entscheidung Matthias 30.11.2026)
+    salary: Math.round((marketSalary(world, p) * factor) / 500) * 500,
     years: age >= 31 ? 1 : age <= 23 ? 2 : hash01(`jahre:${p.id}:${club.id}`) < 0.5 ? 1 : 2,
     role: expectedRole(world, p),
     perks: imp ? { housing: 1, car: 1, flights: 1, family: 0, extras: 0 } : { ...NO_PERKS, car: hash01(`auto:${p.id}`) < 0.4 ? 1 : 0 },
     bonus: { perPoint: 0, playoffs: 0 },
     // Üblich in Ligen mit Abstieg: Gehalt sinkt bei Abstieg, steigt bei Aufstieg (Gehaltsniveau der Ligen ist sehr verschieden)
-    clauses: { exit: imp && toDisplay(overall(p)) >= 13, relegation: club.profile === 'promoted', league: null, promotionRaise: 0.3, relegationCut: 0.3 },
+    // Ligavertrag (Entscheidung Matthias 30.11.2026): in Liga 1 für Spieler über Zweitliga-Niveau, in Abstiegsgefahr für alle neuen Verträge
+    clauses: { exit: imp && toDisplay(overall(p)) >= 13, relegation: club.profile === 'promoted', league: needsLeagueClause(world, p, club.id) ? levelOfClub(world, club.id) : null, promotionRaise: 0, relegationCut: 0 },
     promises: [],
   };
 }
