@@ -3,7 +3,6 @@
  * Schlüssel = Pfad ohne Endung, z. B. 'events/zufall-pyro'.
  * Bilder vom Typ E sind Graustufen und werden mit der Vereinsfarbe eingefärbt (wie das Kurvenbild).
  * Fehlt ein Bild, zeigt `Scene` einen Platzhalter – neue Bilder hier eintragen.
- * Noch offen (Platzhalter): tutorial/begleiter (Co-Trainer der geführten Tour, Hochformat 600×800).
  */
 import { terminDef, randomDef, actionDef } from '@ehm/core';
 const FILES = `
@@ -28,6 +27,7 @@ summer/saisonfinale summer/vorstandssitzung summer/kaderplanung summer/sommertra
 summer/camp-zuhause summer/camp-alpen summer/camp-skandinavien summer/camp-teambuilding
 summer/ehrung summer/jahrbuch summer/abschied* summer/trikot-versteigerung* summer/ultimatum summer/entlassung summer/urlaub
 summer/exit-gespraech summer/talenteabend summer/combine summer/trikotvorstellung* summer/dauerkarten*
+tutorial/begleiter
 `.trim().split(/\s+/);
 
 export interface SceneImage { src: string; tint: boolean }

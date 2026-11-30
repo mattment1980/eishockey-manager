@@ -309,7 +309,7 @@ table.stats.plans th:first-child, table.stats.plans td:first-child { width: 3rem
 .tour-spot { position: fixed; box-shadow: 0 0 0 4px var(--ice), 0 0 0 9999px rgba(4, 8, 18, 0.72); transition: top 0.2s, left 0.2s, width 0.2s, height 0.2s; pointer-events: none; }
 .tour-bubble { position: fixed; left: 50%; transform: translateX(-50%); width: min(560px, calc(100vw - 24px)); display: flex; gap: 14px; padding: 14px; pointer-events: auto; border-top: 3px solid var(--ice); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6); }
 .tour-center .tour-bubble { top: 50%; transform: translate(-50%, -50%); }
-.tour-guide { flex: none; width: 96px; min-height: 120px; border-radius: 0; background-size: cover; background-position: center top; }
+.tour-guide { flex: none; width: 96px; min-height: 120px; border-radius: 0; background-size: cover; background-position: 28% top; }
 .tour-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1; }
 .tour-body h3 { font-size: 1.3rem; }
 .tour-body p { margin: 0; font-size: 0.92rem; }

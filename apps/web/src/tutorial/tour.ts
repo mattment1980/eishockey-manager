@@ -2,7 +2,7 @@
  * Geführte Tour und Hilfeseite (V1.1 Phase 1) – Inhalte als Daten.
  * Ein Schritt = ein Hinweis in der Oberfläche: `tab` öffnet den Reiter, `target` zeigt auf ein Element mit
  * `data-tour="…"` (fehlt es, steht der Hinweis in der Mitte). Ändert sich die Oberfläche, nur hier anpassen.
- * Bild des Begleiters: Platzhalter `tutorial/begleiter` (images.ts), bis Matthias das Bild liefert.
+ * Bild des Begleiters: `tutorial/begleiter` (images.ts).
  */
 import type { Tab } from '../App.tsx';
 
