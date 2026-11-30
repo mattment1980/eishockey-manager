@@ -17,7 +17,8 @@ Reihenfolge der V1.1 wird vor dem Start mit Matthias festgelegt. Erledigtes wand
 
 **Reihenfolge (Entscheidung Matthias 30.11.2026)**
 - ~~Phase 1 – testreif~~ gebaut 30.11.2026 (Vorbericht + Three Stars, Tour + Hilfeseite, Feedback-Datei, Live-Spiel sichern) – nächster Schritt: Test starten
-- Phase 2 – während des Tests: (4) Live-Spiel Rest (Bande/Eis, Sound 2) → (5) Magazin „Eiszeit“ → (6) Jugendarbeit → (7) Stadionausbau 12b zuletzt (erst Tester-Feedback zur Wirtschaft)
+- Vorschlag 30.11.2026 (Analyse und Konzepte im Projekt `analyse-vor-dem-test.md`, `spielernoten.md`, `magazin-eiszeit.md`): **Lieferung 1 „Spielerlebnis“** (Live-Bug zweites Tor, „abgefälscht“, Spielernoten, Magazin „Eiszeit“ monatlich) und **Lieferung 2 „Gehälter und Verwaltung“** – Entscheidungen von Matthias offen
+- Phase 2 – während des Tests: Jugendarbeit → Stadionausbau 12b (erst Tester-Feedback zur Wirtschaft) → **ganz am Ende** (Matthias 30.11.2026): Sponsoren auf Bande/Eis, Sound Paket 2
 
 **Wirtschaft vor dem Test (Arbeitsplan im Projekt `arbeitsplan-wirtschaft.md`)**
 - ~~Deployment 1~~ online 30.11.2026
@@ -25,24 +26,22 @@ Reihenfolge der V1.1 wird vor dem Start mit Matthias festgelegt. Erledigtes wand
 - ~~Deployment 3~~ online 30.11.2026 (Fansegmente, Sponsoren-Loyalität, Geldgeber, Sponsorenmanager, Reiter „Standort“) – offen: **Stadtbilder** für den Standort (Projekt `bilder-standort.md`, bis dahin Platzhalter)
 
 
-**Vorrang: Gehälter und Verwaltung (Matthias 30.11.2026, vor dem Tester-Test; erst analysieren, Vorschlag zeigen, dann anpassen)**
+**Vorrang: Gehälter und Verwaltung (Matthias 30.11.2026, vor dem Tester-Test) – analysiert, Vorschlag im Projekt `analyse-vor-dem-test.md`**
+- Befund A: Gehälter Liga 1 realistisch; Weltaufbau zahlt nach Liga, Forderung nach Stärke → Stars aus Liga 2/Oberliga fordern das 2–2,4-Fache. Vorschlag: Forderung mit Liga-Anker
+- Befund B: Kader kosten nur 41–64 % des Gehaltsrahmens, Verwaltung nimmt den Rest; Medizin-Staff in tieferen Ligen nicht nach Liga bezahlt
 - A – Startgehälter Liga 1 zu niedrig: In der ersten Verhandlungsrunde fordern Spieler der ersten Liga fast das Doppelte. Startgehalt (Weltaufbau) gegen Forderung (Verhandlung) je Liga und Stärke auswerten, die falsche Seite finden, eine gemeinsame Gehaltskurve; Bezug echte Richtwerte DEL / DEL2 / Oberliga
 - B – „Verwaltung“ zu hoch und nicht nachvollziehbar (Ausgleichsposten, v. a. bei großen Clubs): steilere Gehaltskurve von Liga 1 nach unten und/oder Verwaltung in verständliche Bereiche aufteilen (Geschäftsstelle, Spielbetrieb/Abgaben, Stadion/Energie, Marketing/Fanbetreuung wählbar → Fans/Marktwert, Nachwuchs wählbar → Jugendarbeit, Ausrüstung/Versicherung); danach `wirtschaft-check`, Ziel bleibt knapp im Plus
 
 **Vorgemerkt von Matthias (30.11.2026, Reihenfolge offen – Details im Projekt `uebergabe-stand.md`)**
 - Mäzen-Events (Nachteile eines Mäzen-Clubs, baut auf D3 auf): selten Wünsche des Mäzens (Lieblingsspieler in Reihe 1 für X Spiele, Trainer entlassen, Spieler holen/halten, Mindestplatz bis Stichtag, Auftritt bei seiner Firma); nicht erfüllt → Mäzen-Stimmung sinkt (Zuschuss, Absprung). Als Events nach `events-anleitung.md` (Bedingung Vereinstyp Mäzen), Prüfung/Folgen als Sonderfall; Häufigkeit in `config/`
-- Bug Live-Spiel: zweites Tor kurz hintereinander wird nicht angezeigt (Szenen-Warteschlange; prüfen, ob nur Darstellung) – Kandidat vor dem Test
+- Bug Live-Spiel: zweites Tor kurz hintereinander wird nicht angezeigt – Ursache: `scenes.ts` verwirft Szenen < 2 s nach der vorigen, auch Tore (nur Darstellung)
 - Kommentar: „abgefälscht“ öfter (nur Katalog/Auswahl, v. a. Schüsse von der blauen Linie mit Spieler vor dem Tor)
-- Spielernoten pro Spiel (Formeln je Stürmer/Verteidiger/Torhüter; Anzeige Statistik, Profil, Spielbericht, „Eiszeit“; Speicher beachten)
+- Spielernoten pro Spiel – Konzept im Projekt `spielernoten.md`
 
 **Nach Phase 1 offen (klein)**
 - Three Stars mit Wirkung: Moral +1 für den 1. Stern, Sterne-Wertung je Saison im Spielerprofil und bei den Ehrungen (Konzept `live-spiel.md` §5; ändert Verhalten → `check:full --save`)
 - Vorbericht und gesichertes Live-Ergebnis auch für Testspiele in der Sommerpause
 - Tour-Schritte für Sommerpause-Seiten, sobald Tester-Feedback zeigt, wo es hakt
-
-**Live-Spiel (AP 1, Rest)**
-- Sponsoren auf Bande und Eis (Logos und Vorlagen liegen bereit)
-- Sound Paket 2: Raunen bei Gegentor, Pfiffe/Buhrufe, Fangesänge, Schuss/Pfosten, Check an die Bande, Orgel-Einwürfe, weitere Songs (Dateien liefert Matthias; Liste im Projekt `sound-liste.md`)
 
 **AP 2 – Stadionausbau (12b)**
 - Ziel: Halle ausbauen, zu große Nachfrage aus 12a in Einnahmen verwandeln
@@ -55,9 +54,11 @@ Reihenfolge der V1.1 wird vor dem Start mit Matthias festgelegt. Erledigtes wand
 - Investitionsstufen im Etat, Wirkung auf Anzahl und Potenzial der Talente (`core/youth.ts`, `data/youth.ts`), Anzeige beim Talenteabend
 - Prüfen: `pnpm sim seasons 10` (Ligastärke und Alter stabil)
 
-**Magazin „Eiszeit“ monatlich** (Wunsch Matthias; fiktiver Name, keine reale Marke)
-- Titelgeschichte, Tabellenlage und Formkurven, Spieler/Torhüter des Monats, Top-Scorer, Aufsteiger/Absteiger, Markt-Gerüchte, Verletzungen, Zuschauer-Rekorde, Vereins-Stories (auch aus Events), Interview-Zitat
-- Baut auf `preview.ts` auf; Bilder `media/zeitung-hintergrund`, `media/interview-zone`; Ausgaben im Archiv nachlesbar
+**Magazin „Eiszeit“ monatlich** (Wunsch Matthias; fiktiver Name, keine reale Marke) – Konzept im Projekt `magazin-eiszeit.md`
+
+**Ganz am Ende (Matthias 30.11.2026): Live-Spiel Rest**
+- Sponsoren auf Bande und Eis (Logos und Vorlagen liegen bereit)
+- Sound Paket 2: Raunen bei Gegentor, Pfiffe/Buhrufe, Fangesänge, Schuss/Pfosten, Check an die Bande, Orgel-Einwürfe, weitere Songs (Dateien liefert Matthias; Liste im Projekt `sound-liste.md`)
 
 ## Parking Lot
 
@@ -85,12 +86,9 @@ Reihenfolge der V1.1 wird vor dem Start mit Matthias festgelegt. Erledigtes wand
 - Wirtschaft: Personalanteil 40–58 % (Ziel 55–65 %) – Gehälter kommen aus dem Markt; Sanierungsfälle nach D3 0–8 je Sommer
 - Wirtschaft: Saison 1 in Liga 2/3 bei +8–9 % (Startwelt ohne Erfolgshistorie, Zuschauer über Erwartung) – beobachten
 - Fansegmente: Stärke der Wirkung (Nachfrage ±6 %, Dauerkarten ±25 %) nach Tester-Feedback prüfen; Mäzen-Ausstieg im Spiel beobachten
-- Heimsiege 58,2 % knapp über Ziel (seit D2, Zufall durch neue Kader?) – beobachten
 - Kalibrierung: Ein-Tor-Spiele und Verlängerungen am unteren Rand, Corsi > 2:1 noch über 5 % (`docs/kalibrierung.md`)
-- Wirtschaft: seit den KI-Events höhere Gewinne (490–560 statt 285–350 T€), Auslastung 80–81 % (Ziel 75–80 %); bei Bedarf Sponsorenbeträge leicht senken
 - Falkenstein: in Testwelt (Startwert 5) auffällig wenige Verletzte, Ursache ungeklärt
 - Ligen: Oberliga steigt noch leicht (`docs/ligensystem.md`)
-- Wirtschaft Liga 1: nach Senkung der Zuschauernachfrage (`DEMAND.LEVEL`) Saisonergebnis Ø ≈ 500 T€ statt ≈ 900 T€ – beobachten
 
 **Später**
 - Spielen ohne Browser (ganz am Ende): erst PWA, dann Desktop-App mit Tauri; bis dahin Leitplanken in `CLAUDE.md`
