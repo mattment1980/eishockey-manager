@@ -2,7 +2,7 @@ import type { World, Player, News, Position } from '@ehm/schema';
 import { makeContract, EMPTY_MARKET } from '@ehm/schema';
 import {
   Rng, overall, toDisplay, ageOn, beginSeason, seedChemistry, refreshLineup, standardTerms, contractCost, TARGET,
-  regionOf, restructureFailures, DEBT, fansChange, MARKET_VALUE, marketPriceUpdate, addNews, myNews, marketSalary, archiveSeason, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium,
+  regionOf, restructureFailures, DEBT, AI_MONEY, fansChange, MARKET_VALUE, marketPriceUpdate, addNews, myNews, marketSalary, archiveSeason, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium,
 } from '@ehm/core';
 import type { Club, League } from '@ehm/schema';
 import { NEWCOMER_CITIES, NEWCOMER_COLORS, NEWCOMER_NICKS, REAL_COMBOS, STRONG_IMPORTS, FRESH_LEVELS } from './leagueSystem.ts';
@@ -257,6 +257,8 @@ export function seasonTransition(input: World): World {
         missing--;
       }
     }
+    // Restgeld einsetzen (30.11.2026): KI-Vereine mit freiem Gehaltsrahmen holen bessere Vereinslose, statt das Geld liegen zu lassen
+    if (!isHuman) w = summerUpgrades(w, club, rules, rng);
     w = refreshLineup(w, club.id);
     if (isHuman) {
       const plan = w.clubs.find((c) => c.id === club.id)!.matchplan;
@@ -380,6 +382,35 @@ function newcomerClub(world: World, gen: WorldGenerator, rng: Rng, league: Leagu
     world: { ...world, clubs: [...world.clubs, fixed], players: [...world.players, ...players.map(fix)], staff: [...world.staff, ...staff.map(fix)], managers: [...world.managers, ...managers.map((m) => ({ ...m, clubId: id }))] },
     club: fixed,
   };
+}
+
+/** Kaderplanung beim Saisonwechsel: freien Gehaltsrahmen in Vereinslose stecken, die klar besser sind als der Schwächste ihrer Position */
+function summerUpgrades(world: World, club: Club, rules: ReturnType<typeof rulesOfLeague>, rng: Rng): World {
+  let w = world;
+  const next = w.season;
+  if (club.finances.frozen || club.finances.restructuring?.season === next) return w;
+  const frame = club.finances.salaryBudget;
+  const cap = Math.min(AI_MONEY.ROSTER_CAP, rules.maxRoster);
+  for (let k = 0; k < AI_MONEY.UPGRADES_MAX; k++) {
+    const roster = w.players.filter((p) => p.contract?.clubId === club.id);
+    if (roster.length >= cap) break;
+    const paid = roster.reduce((t, p) => t + contractCost(p.contract!), 0) + w.staff.filter((s) => s.contract?.clubId === club.id).reduce((t, s) => t + (s.contract?.salary ?? 0), 0);
+    const room = frame - paid;
+    if (room < frame * AI_MONEY.UPGRADE_FROM_ROOM) break;
+    const imports = roster.filter(isImport).length;
+    const weakest = (g: 'F' | 'D' | 'G') => Math.min(...roster.filter((p) => group(p.position) === g).map(overall), 999);
+    const limit = Math.min(room, frame * AI_MONEY.MAX_CONTRACT_SHARE);
+    const cands = w.players
+      .filter((p) => !p.contract && !p.nextContract && (!isImport(p) || imports < rules.importSlotsRoster) && overall(p) >= weakest(group(p.position)) + AI_MONEY.UPGRADE_MARGIN)
+      .map((p) => ({ p, terms: standardTerms(w, p, club, 1) }))
+      .filter((x) => contractCost(x.terms) <= limit)
+      .sort((a, b) => overall(b.p) - overall(a.p));
+    if (!cands.length) break;
+    const { p: pick, terms } = cands[Math.min(cands.length - 1, rng.int(0, 1))];
+    const contract = makeContract({ clubId: club.id, salary: terms.salary, untilSeason: next + terms.years - 1, role: terms.role, perks: terms.perks, clauses: terms.clauses, fromSeason: next });
+    w = { ...w, players: w.players.map((p) => (p.id === pick.id ? { ...p, contract } : p)) };
+  }
+  return w;
 }
 
 function forceLineup(world: World, clubId: string): World {

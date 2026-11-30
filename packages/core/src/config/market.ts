@@ -6,7 +6,8 @@
  */
 import type { Perks, StaffRole } from '@ehm/schema';
 
-export const TARGET = { F: 13, D: 8, G: 2 } as const;
+/** Sollkader der KI-Vereine je Positionsgruppe: 25 wie in der Startwelt (30.11.2026, vorher 13/8/2 = 23 – Kader schrumpften auf ≈ 24) */
+export const TARGET = { F: 14, D: 9, G: 2 } as const;
 
 /** Abzug für Angebote aus einer Liga, deren Entwicklungsgrenze der Spieler schon erreicht hat */
 export const CAP_WISH = 0.3;
@@ -102,8 +103,8 @@ export const UTILITY = {
  * viel freies Geld → Preise steigen, zu wenig → Preise fallen. Ein Spieler gleicher Stärke kostet überall gleich viel.
  */
 export const MARKET_PRICE = {
-  /** angestrebte Auslastung des Gehaltsrahmens: 0,9 (30.11.2026, vorher 0,97) – KI-Vereine halten rund 10 % Reserve, bei 0,97 stiegen die Preise in Liga 1 und Oberliga Saison für Saison */
-  TARGET: 0.9,
+  /** angestrebte Auslastung des Gehaltsrahmens: 0,95 (30.11.2026, vorher 0,9) – die KI gibt den Rahmen jetzt bis auf ≈ 5 % aus (Aufrüsten während der Saison und beim Saisonwechsel) */
+  TARGET: 0.95,
   /** Anpassung je Prozentpunkt Abweichung (× 0,01), höchstens ± MAX_STEP je Sommer; Index begrenzt MIN–MAX */
   SENS: 1, MAX_STEP: 0.12, MIN: 0.6, MAX: 1.8,
 };

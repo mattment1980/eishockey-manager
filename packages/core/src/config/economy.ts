@@ -117,10 +117,16 @@ export const AI_MONEY = {
   MAX_CONTRACT_SHARE: 0.12,
   /** Freier Gehaltsrahmen macht gute Spieler attraktiver: Gehalt zählt bei der Auswahl nur × 1/(1 + ROOM_VALUE × Anteil frei) */
   ROOM_VALUE: 3,
-  /** Aufrüsten in der Kaderplanung: zusätzliche Spieler je 10 % freiem Rahmen über 15 %, höchstens */
-  UPGRADES_MAX: 5,
-  /** Aufrüsten ab so viel freiem Rahmen; neuer Spieler mindestens so viel besser (intern) als der schwächste der Position */
-  UPGRADE_FROM_ROOM: 0.1, UPGRADE_MARGIN: 10,
+  /** Aufrüsten: zusätzliche Spieler je UPGRADE_STEP freiem Rahmen über UPGRADE_FROM_ROOM, höchstens */
+  UPGRADES_MAX: 5, UPGRADE_STEP: 0.05,
+  /**
+   * Aufrüsten ab so viel freiem Rahmen; neuer Spieler mindestens so viel besser (intern) als der schwächste der Position.
+   * 0,04 (30.11.2026, vorher 0,1 und nur in der Kaderplanung): KI-Vereine ließen ≈ 10 % des Rahmens liegen (Ergebnisse +4 bis +9 %).
+   * Jetzt auch während der Saison (nur Vereinslose) und beim Saisonwechsel. Spanne 0,02–0,1
+   */
+  UPGRADE_FROM_ROOM: 0.04, UPGRADE_MARGIN: 10,
+  /** Aufrüsten nur bis zu dieser Kadergröße (Liga-Höchstgrenze maxRoster gilt zusätzlich). Spanne 25–28 */
+  ROSTER_CAP: 27,
 };
 
 /** Saisonkalkulation (budget.ts): Annahmen mit je fünf Stufen */

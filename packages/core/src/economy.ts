@@ -5,7 +5,7 @@ import { teamStrength } from './lineup.ts';
 import { perkCost } from './market/index.ts';
 import { sponsorAnnual, sponsorMonth, sponsorSeasonEnd } from './sponsors/index.ts';
 import { beginSeasonStadium, expectedHomeGame, expectedShopSeason, settleHomeGame, shopMonth, stadiumMonth, type GameForecast } from './stadium/index.ts';
-import { E, PLAN, DEBT, BUDGET_PLAN, CALC, MARKET_VALUE, BACKER, INVEST } from './config/economy.ts';
+import { E, PLAN, DEBT, BUDGET_PLAN, CALC, MARKET_VALUE, BACKER, INVEST, AI_MONEY } from './config/economy.ts';
 import { marketValue } from './marketValue.ts';
 import { SLOT } from './sponsors/catalog.ts';
 import { activeDeals } from './sponsors/offers.ts';
@@ -55,7 +55,7 @@ export const CATEGORY_HINT: Partial<Record<LedgerCategory, string>> = {
 /** Kreditlinie eines Vereins in Euro (positiv); darunter gilt eine Transfersperre */
 export const creditLine = (club: Club): number => Math.round(club.finances.budget * DEBT.CREDIT_LINE[club.profile]);
 
-export { E, DEBT, MARKET_VALUE, BACKER, INVEST };
+export { E, DEBT, MARKET_VALUE, BACKER, INVEST, AI_MONEY };
 
 export const GOAL_LABEL = {
   title: 'Finale erreichen', semifinal: 'Halbfinale erreichen', quarterfinal: 'Direkt ins Viertelfinale',

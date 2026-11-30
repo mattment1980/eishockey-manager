@@ -121,11 +121,14 @@ function aiRound(world: World): World {
 
     // Lücken füllen (Marktliste einmal je Verein; submitOffer prüft Verfügbarkeit ohnehin erneut)
     let pool: Player[] | null = null;
+    let added = 0;
     for (const g of ['G', 'D', 'F'] as const) {
       let missing = TARGET[g] - count(g);
       // Vereine mit freiem Gehaltsrahmen rüsten in der Kaderplanung auf: ein deutlich besserer Spieler als ihr schwächster
       const weakest = Math.min(...roster.filter((p) => group(p.position) === g).map(overall), 999);
-      let upgrades = missing <= 0 && nextSeasonPhase && room >= AI_MONEY.UPGRADE_FROM_ROOM && !cautious ? Math.min(AI_MONEY.UPGRADES_MAX, 1 + Math.floor((room - AI_MONEY.UPGRADE_FROM_ROOM) / 0.08)) : 0;
+      // auch während der Saison (dann nur Vereinslose, siehe Filter unten) – sonst bleibt freies Geld bis zum Sommer liegen
+      const space = Math.min(AI_MONEY.ROSTER_CAP, rules.maxRoster) - roster.length - myOpen.length - added;
+      let upgrades = missing <= 0 && space > 0 && room >= AI_MONEY.UPGRADE_FROM_ROOM && !cautious ? Math.min(space, AI_MONEY.UPGRADES_MAX, 1 + Math.floor((room - AI_MONEY.UPGRADE_FROM_ROOM) / AI_MONEY.UPGRADE_STEP)) : 0;
       if (missing <= 0 && !upgrades) continue;
       pool ??= marketPlayers(w, club.id);
       const imports = roster.filter(isImportDE).length + myOpen.filter((o) => isImportDE(byId.get(o.playerId)!)).length;
@@ -149,6 +152,7 @@ function aiRound(world: World): World {
         if (res.response.kind === 'interested' || res.response.kind === 'accepted') {
           w = res.world;
           budget -= cost;
+          added++;
           if (missing > 0) missing--; else upgrades--;
           const humanOwns = p.contract && isHuman(w.clubs.find((c) => c.id === p.contract!.clubId));
           if (humanOwns && res.response.kind === 'interested') {
