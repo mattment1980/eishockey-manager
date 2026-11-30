@@ -29,7 +29,8 @@ export const ROLE_LIMIT: Record<StaffRole, number> = {
  * Qualität intern nach Etat = BASE + PER_DOUBLING × log2(Etat / 1 Mio €), begrenzt MIN–MAX, Streuung ± SPREAD.
  * Etat 1,8 Mio ≈ 70 · 4 Mio ≈ 91 · 14 Mio ≈ 124 · 25 Mio ≈ 139.
  */
-export const STAFF_QUALITY = { BASE: 55, PER_DOUBLING: 18, MIN: 40, MAX: 150, SPREAD: 10, SALARY_POWER: 1.8 };
+/** Staff nach Etat (Weltaufbau) und Gehalt nach Können. BASE 50 und SALARY_POWER 2,5 (30.11.2026, vorher 55/1,8): kleine Vereine haben Teilzeit-/Halbprofi-Staff, der deutlich billiger ist – Staff kostete in der Oberliga ein Drittel des Gehaltsrahmens */
+export const STAFF_QUALITY = { BASE: 50, PER_DOUBLING: 18, MIN: 40, MAX: 150, SPREAD: 10, SALARY_POWER: 2.5 };
 
 /** Rabatt je zusätzlichem Vertragsjahr (Sicherheit ist dem Staff etwas wert) */
 export const STAFF_TERM_DISCOUNT = 0.03;
@@ -101,8 +102,8 @@ export const UTILITY = {
  * viel freies Geld → Preise steigen, zu wenig → Preise fallen. Ein Spieler gleicher Stärke kostet überall gleich viel.
  */
 export const MARKET_PRICE = {
-  /** angestrebte Auslastung des Gehaltsrahmens */
-  TARGET: 0.97,
+  /** angestrebte Auslastung des Gehaltsrahmens: 0,9 (30.11.2026, vorher 0,97) – KI-Vereine halten rund 10 % Reserve, bei 0,97 stiegen die Preise in Liga 1 und Oberliga Saison für Saison */
+  TARGET: 0.9,
   /** Anpassung je Prozentpunkt Abweichung (× 0,01), höchstens ± MAX_STEP je Sommer; Index begrenzt MIN–MAX */
   SENS: 1, MAX_STEP: 0.12, MIN: 0.6, MAX: 1.8,
 };

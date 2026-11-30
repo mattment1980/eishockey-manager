@@ -7,7 +7,9 @@
 
 export const E = {
   MEDIA_PER_CLUB: 240_000,
-  ARENA_PER_SEAT: 2.0,
+  ARENA_PER_SEAT: 1.6,
+  /** Hallenmiete je Liga (Anteil von ARENA_PER_SEAT): tiefere Ligen spielen in städtischen Hallen mit vergünstigter Eismiete (30.11.2026; Halle+Spieltag lag in der Oberliga bei 25 % des Aufwands, real ≈ 13 %). Spanne 0,4–1 */
+  ARENA_LEAGUE: { 1: 1, 2: 0.85, 3: 0.6, 4: 0.5 } as Record<number, number>,
   TRAVEL_PER_GAME: 5_500,
   /** Erwarteter Zusatzerlös (Playoffs, Zuschauerschwankung), um den die Sponsoren niedriger geplant werden */
   EXPECTED_PLAYOFF_SHARE: 150_000,
@@ -20,11 +22,11 @@ export const E = {
 export const COSTS = {
   /** Sozialabgaben & Versicherung (Berufsgenossenschaft, Unfall, Invalidität) auf Gehälter Spieler und Staff. Real DEL2 ≈ 0,32. Spanne 0,15–0,35 */
   SOCIAL: 0.25,
-  /** Nachwuchs je Saison: Fanbasis-Punkt × Betrag × Vereinstyp (Größe des Nachwuchsbereichs, nicht Liga). Real DEL2 ≈ 14 % des Aufwands */
-  YOUTH_PER_FAN: 6_500,
+  /** Nachwuchs je Saison: Anteil am Etat × Vereinstyp (30.11.2026, vorher 6.500 € je Fanbasis-Punkt – traf kleine Vereine mit 16 % des Aufwands). Spanne 0,04–0,1 */
+  YOUTH_SHARE: 0.07,
   YOUTH_PROFILE: { tradition: 1.05, corporate: 0.95, patron: 0.85, development: 1.4, promoted: 0.75 } as Record<'tradition' | 'corporate' | 'patron' | 'development' | 'promoted', number>,
   /** Spieltagsbetrieb je Heimspiel (Ordner, Security, Sanitäter, Eis, Energie): Grundbetrag + je Zuschauer; Derby/Playoffs × HIGH_RISK */
-  GAMEDAY_BASE: 1_000, GAMEDAY_PER_FAN: 3, HIGH_RISK: 1.25,
+  GAMEDAY_BASE: 1_000, GAMEDAY_PER_FAN: 2.5, HIGH_RISK: 1.25,
   /** Ticketing-Gebühren (Vorverkaufssystem) auf Ticketeinnahmen. Real ≈ 0,03–0,04 */
   TICKET_FEE: 0.035,
   /** Reisen: Faktor auf E.TRAVEL_PER_GAME nach Entfernung der Liga (1 bundesweit … 3 regional) */
@@ -149,7 +151,7 @@ export const CALC = {
  */
 export const MARKET_VALUE = {
   /** Sponsoring-Potenzial eines durchschnittlichen Vereins je Ligaebene (€/Saison) */
-  LEAGUE_BASE: { 1: 5_000_000, 2: 1_600_000, 3: 520_000, 4: 120_000 } as Record<number, number>,
+  LEAGUE_BASE: { 1: 4_400_000, 2: 1_600_000, 3: 520_000, 4: 120_000 } as Record<number, number>,
   /** Standort je Einwohnerklasse (A > 500.000 … E < 40.000) */
   CITY: { A: 1.35, B: 1.15, C: 1.0, D: 0.87, E: 0.76 } as Record<'A' | 'B' | 'C' | 'D' | 'E', number>,
   /** Spreizung der Standorte: 1 = wie CITY, 0 = alle gleich, 1,5 = stärker. Spanne 0–2 (Wunsch Matthias: leicht änderbar) */

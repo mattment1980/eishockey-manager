@@ -13,7 +13,7 @@ import { isHuman } from './managers.ts';
 import { addNews } from './news.ts';
 import { fmtK } from './format.ts';
 import { aiBackerMonth, backerSeason, hasPatron, patronGrant } from './backers.ts';
-import { expectedMedical, fixedMonth, gamedayCost, medicalMonth, refereePerGame, socialOf, ticketFee, travelPerGame } from './costs.ts';
+import { arenaPerGame, expectedMedical, fixedMonth, gamedayCost, medicalMonth, refereePerGame, socialOf, ticketFee, travelPerGame } from './costs.ts';
 import { COSTS } from './config/economy.ts';
 
 /**
@@ -163,7 +163,7 @@ export function expectedOtherCosts(world: World, club: Club): number {
   const homes = homeGames(world, club.id);
   const aways = fixturesOfClub(world, club.id).filter((f) => f.stage === 'regular' && f.away === club.id).length;
   const g = expectedHomeGame(world, club);
-  const perHome = club.arena.capacity * E.ARENA_PER_SEAT + gamedayCost(g.fans, false) + ticketFee(g.tickets) + refereePerGame(world, club.id);
+  const perHome = arenaPerGame(world, club) + gamedayCost(g.fans, false) + ticketFee(g.tickets) + refereePerGame(world, club.id);
   const f = fixedMonth(world, club);
   return homes * perHome + aways * travelPerGame(world, club.id) + 12 * (f.youth + f.equipment + f.license + f.office + f.marketing) + expectedMedical();
 }
@@ -196,7 +196,7 @@ export function bookFixture(world: World, fixture: Fixture, fc: GameForecast | n
         let x = book(c, month, post ? 'playoffs' : 'tickets', s.report.tickets);
         x = book(x, month, 'catering', s.report.catering);
         if (s.report.costs) x = book(x, month, 'matchday', -s.report.costs);
-        x = book(x, month, 'arena', -c.arena.capacity * E.ARENA_PER_SEAT);
+        x = book(x, month, 'arena', -arenaPerGame(w, c));
         x = book(x, month, 'gameday', -gamedayCost(fc.total, fc.derby || fc.playoffs));
         x = book(x, month, 'fees', -ticketFee(s.report.tickets));
         x = book(x, month, 'license', -refereePerGame(w, c.id));
@@ -333,7 +333,7 @@ export function liquidityForecast(world: World, clubId: string): ForecastMonth[]
     const homes = fx.filter((f) => !f.result && f.home === clubId && monthKey(f.date) === m).length;
     const aways = fx.filter((f) => !f.result && f.away === clubId && monthKey(f.date) === m).length;
     const inc = monthly.inc + homes * (game.tickets + game.catering);
-    const exp = -monthly.exp - homes * (club.arena.capacity * E.ARENA_PER_SEAT + gamedayCost(game.fans, false) + ticketFee(game.tickets) + refereePerGame(world, clubId)) - aways * travelPerGame(world, clubId);
+    const exp = -monthly.exp - homes * (arenaPerGame(world, club) + gamedayCost(game.fans, false) + ticketFee(game.tickets) + refereePerGame(world, clubId)) - aways * travelPerGame(world, clubId);
     balance += inc + exp;
     out.push({ month: m, income: inc, expense: exp, balance, actual: false });
   }

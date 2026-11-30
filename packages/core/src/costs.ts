@@ -16,7 +16,7 @@ import { toDisplay } from './ratings.ts';
 export const socialOf = (payroll: number) => payroll * COSTS.SOCIAL;
 
 /** Nachwuchs je Saison (Größe des Nachwuchsbereichs: Fanbasis × Vereinstyp) */
-export const youthPerSeason = (club: Club) => club.fanBase * COSTS.YOUTH_PER_FAN * COSTS.YOUTH_PROFILE[club.profile] * INVEST.COST[club.investments?.youth ?? 'normal'];
+export const youthPerSeason = (club: Club) => club.finances.budget * COSTS.YOUTH_SHARE * COSTS.YOUTH_PROFILE[club.profile] * INVEST.COST[club.investments?.youth ?? 'normal'];
 
 /** Spieltagsbetrieb eines Heimspiels (Ordner, Security, Sanitäter, Eis, Energie) */
 export const gamedayCost = (spectators: number, highRisk: boolean) => (COSTS.GAMEDAY_BASE + spectators * COSTS.GAMEDAY_PER_FAN) * (highRisk ? COSTS.HIGH_RISK : 1);
@@ -28,6 +28,9 @@ export const ticketFee = (tickets: number) => tickets * COSTS.TICKET_FEE;
 export const travelPerGame = (world: World, clubId: string) => E.TRAVEL_PER_GAME * (COSTS.DISTANCE[levelOfClub(world, clubId)] ?? 1);
 
 /** Schiedsrichter je Heimspiel bzw. Lizenz/Verband je Saison nach Ligaebene */
+/** Hallenmiete je Heimspiel: Plätze × Satz × Ligafaktor (städtische Eismiete in tieferen Ligen vergünstigt) */
+export const arenaPerGame = (world: World, club: Club) => club.arena.capacity * E.ARENA_PER_SEAT * (E.ARENA_LEAGUE[levelOfClub(world, club.id)] ?? 1);
+
 export const refereePerGame = (world: World, clubId: string) => COSTS.REFEREE[levelOfClub(world, clubId)] ?? COSTS.REFEREE[3];
 export const licensePerSeason = (world: World, clubId: string) => COSTS.LICENSE[levelOfClub(world, clubId)] ?? COSTS.LICENSE[3];
 

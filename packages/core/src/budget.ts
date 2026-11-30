@@ -6,7 +6,7 @@ import type { Club, SeasonPlan, World } from '@ehm/schema';
 import { fixturesOfClub, leagueOfClub } from './leagues.ts';
 import { monthKey, monthsBetween } from './calendar.ts';
 import { payrollOf, creditLine, E, INCOME, EXPENSE, type LedgerCategory } from './economy.ts';
-import { expectedMedical, fixedMonth, gamedayCost, refereePerGame, socialOf, ticketFee, travelPerGame } from './costs.ts';
+import { arenaPerGame, expectedMedical, fixedMonth, gamedayCost, refereePerGame, socialOf, ticketFee, travelPerGame } from './costs.ts';
 import { sponsorAnnual } from './sponsors/index.ts';
 import { hasPatron } from './backers.ts';
 import { expectedHomeGame } from './stadium/index.ts';
@@ -84,7 +84,7 @@ export function seasonCalc(world: World, clubId: string, a: PlanAssumptions, mod
     bonus: -bonus,
     social: -socialOf(pay.players + pay.staff) * share,
     youth: -fm.youth * months.length,
-    arena: -(homes + poHome) * club.arena.capacity * E.ARENA_PER_SEAT,
+    arena: -(homes + poHome) * arenaPerGame(world, club),
     gameday: -(homes * gamedayCost(g.fans * att, false) + poHome * gamedayCost(g.fans * att, true)),
     matchday: -((homes + poHome) * g.cateringCosts * att + shopCost),
     fees: -ticketFee((homes + poHome * 1.15) * g.tickets * att),
