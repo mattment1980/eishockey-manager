@@ -1,6 +1,6 @@
 # Übergabe – Einstieg für jede Sitzung
 
-Stand: 29.11.2026 · **V1.0 online** (4 Ligen mit Auf-/Abstieg, Balancing der Ligen in `main`) · `SCHEMA_VERSION` 22 · Rücksprungpunkt V0.99 = Branch `release/v0.99`
+Stand: 30.11.2026 · **V1.0 online, V1.1 Phase 1 gebaut** (4 Ligen mit Auf-/Abstieg, Balancing der Ligen in `main`) · `SCHEMA_VERSION` 22 · Rücksprungpunkt V0.99 = Branch `release/v0.99`
 
 Dieses Dokument bleibt kurz: nur Stand, nächste Schritte und Wegweiser. Verlauf und Details stehen in den unten verlinkten Dateien – nur lesen, wenn die Aufgabe sie braucht.
 
@@ -12,8 +12,9 @@ Dieses Dokument bleibt kurz: nur Stand, nächste Schritte und Wegweiser. Verlauf
 
 ## Nächste Schritte
 
-1. V1.1 Phase 1 (testreif): Vorbericht + Three Stars → geführte Tour/Hilfeseite → Testreife-Paket; Reihenfolge und Phase 2 in `docs/backlog.md`
-2. Beobachten: Wirtschaft Liga 1 nach Senkung der Zuschauernachfrage (`docs/backlog.md`)
+1. V1.1 Phase 1 gebaut (Vorbericht, Three Stars, Tour, Hilfe, Feedback-Datei, Live-Spiel sichern) – Bild `tutorial/begleiter` von Matthias einbauen (`images.ts` `FILES`), dann Test mit Testspielern
+2. Phase 2 in Reihenfolge laut `docs/backlog.md` (nächstes Paket: Sponsoren auf Bande/Eis, Sound 2)
+3. Beobachten: Wirtschaft Liga 1 nach Senkung der Zuschauernachfrage (`docs/backlog.md`)
 
 ## Wegweiser
 

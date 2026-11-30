@@ -68,7 +68,8 @@ function team(world: World, fixture: Fixture, c: Club, byId: Map<string, Player>
   };
 }
 
-const nameOf = (c: Club) => c.shortName;
+/** Ortsname wie im Kommentar („Kaltenbrunn empfängt Falkenstein“) */
+const nameOf = (c: Club) => c.city || c.name;
 
 function headlineOf(clubs: [Club, Club], t: [MatchPreviewTeam, MatchPreviewTeam], p: Pick<MatchPreview, 'role' | 'derby' | 'topGame'>, fixture: Fixture): string {
   const [h, a] = clubs;

@@ -261,7 +261,7 @@ export function LiveMatch({ result, sides, mySide, plan, format, playoff, subtit
   const iceColors = useMemo(() => rinkColors(sides[0], sides[1]), [sides]);
   const freshLine = tickerNow.find((t) => t.type !== 'coach');
   const caption = freshLine && now - freshLine.t < 8 ? freshLine.text : undefined;
-  const showRink = !!result.replay && !finished;
+  const showRink = !!result.replay && !finished && kickedOff;
   const moment = matchMoment();
   const stars = useMemo(() => threeStars(result), [result]);
 

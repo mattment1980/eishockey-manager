@@ -22,7 +22,7 @@ export const NEWS_MAX = 120;
 /**
  * Three Stars nach dem Spiel (threeStars.ts). Punkte je Aktion; Torhüter und Verteidiger sollen echte Chancen haben.
  * Richtwert: zwei Tore ≈ 6, starke Torhüterleistung (30 Paraden, Fangquote 94 %) ≈ 6. Spanne je Wert etwa ±50 %.
- * Wirkt nur auf die Anzeige (keine Moral, keine Wertung) – Prüfen: pnpm test threeStars.
+ * Wirkt nur auf die Anzeige (keine Moral, keine Wertung) – Prüfen: pnpm check:params season.
  */
 export const STARS = {
   GOAL: 3,

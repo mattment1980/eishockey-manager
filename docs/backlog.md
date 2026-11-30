@@ -16,20 +16,15 @@ Reihenfolge der V1.1 wird vor dem Start mit Matthias festgelegt. Erledigtes wand
 ## V1.1 – Arbeitspakete
 
 **Reihenfolge (Entscheidung Matthias 30.11.2026)**
-- Phase 1 – testreif, vor dem Test mit ausgewählten Testspielern: (1) Vorbericht + Three Stars → (2) Tutorial: erst geführte Tour, dann Hilfeseite → (3) Testreife-Paket
+- ~~Phase 1 – testreif~~ gebaut 30.11.2026 (Vorbericht + Three Stars, Tour + Hilfeseite, Feedback-Datei, Live-Spiel sichern) – offen: Bild `tutorial/begleiter` (liefert Matthias), danach Test starten
 - Phase 2 – während des Tests: (4) Live-Spiel Rest (Bande/Eis, Sound 2) → (5) Magazin „Eiszeit“ → (6) Jugendarbeit → (7) Stadionausbau 12b zuletzt (erst Tester-Feedback zur Wirtschaft)
 
-**Tutorial (Phase 1)**
-- Geführte Tour mit Hinweisen direkt in der Oberfläche (Kader, Aufstellung, Training, Spieltag mit Vorbericht/Three Stars, Finanzen, Sommerpause); Schritte als Datenkatalog
-- Danach Hilfeseite zum Nachlesen; Bild für den Tour-Begleiter liefert Matthias (Platzhalter `tutorial/begleiter`)
-
-**Testreife-Paket (Phase 1)**
-- Live-Spiel: Ergebnis sichern, wenn der Browser während des Spiels geschlossen wird
-- Feedback-Knopf: eine Datei mit Spielstand + Fehlerbeschreibung zum Verschicken
-- Kleinkram abräumen
+**Nach Phase 1 offen (klein)**
+- Three Stars mit Wirkung: Moral +1 für den 1. Stern, Sterne-Wertung je Saison im Spielerprofil und bei den Ehrungen (Konzept `live-spiel.md` §5; ändert Verhalten → `check:full --save`)
+- Vorbericht und gesichertes Live-Ergebnis auch für Testspiele in der Sommerpause
+- Tour-Schritte für Sommerpause-Seiten, sobald Tester-Feedback zeigt, wo es hakt
 
 **Live-Spiel (AP 1, Rest)**
-- Vorbericht vor dem Spiel und Three Stars danach (Bilder `match/vorbericht`, `match/three-stars` liegen bereit) – Phase 1
 - Sponsoren auf Bande und Eis (Logos und Vorlagen liegen bereit)
 - Sound Paket 2: Raunen bei Gegentor, Pfiffe/Buhrufe, Fangesänge, Schuss/Pfosten, Check an die Bande, Orgel-Einwürfe, weitere Songs (Dateien liefert Matthias; Liste im Projekt `sound-liste.md`)
 

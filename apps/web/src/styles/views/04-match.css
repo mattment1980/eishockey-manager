@@ -105,11 +105,12 @@ td.good { color: var(--good); font-weight: 700; } td.bad { color: #fca5a5; font-
 .pv-team.away { flex-direction: row-reverse; text-align: right; background: linear-gradient(270deg, color-mix(in srgb, var(--club) 45%, transparent), transparent); }
 .pv-crest { width: 46px; height: 46px; flex: none; border-radius: 50%; background: rgba(255, 255, 255, 0.92); display: grid; place-items: center; }
 .pv-name { display: flex; flex-direction: column; min-width: 0; flex: 1; font-family: var(--cond); font-weight: 800; font-size: 1.2rem; text-transform: uppercase; }
+.pv-team.away .pv-name { align-items: flex-end; }
 .pv-name small { font-family: inherit; font-weight: 600; font-size: 0.75rem; text-transform: none; color: var(--muted); }
 .pv-compare { grid-template-columns: 3rem minmax(0, 1fr) 3rem; padding-bottom: 10px; }
 .pv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 18px; padding: 4px 14px 14px; }
 .pv-grid h4 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ice); margin-bottom: 4px; }
-@media (max-width: 560px) { .pv-teams { grid-template-columns: 1fr; } .pv-team.away { flex-direction: row; text-align: left; background: linear-gradient(90deg, color-mix(in srgb, var(--club) 45%, transparent), transparent); } .pv-headline { font-size: 1.2rem; } }
+@media (max-width: 560px) { .pv-teams { grid-template-columns: 1fr; } .pv-team.away .pv-name { align-items: flex-start; } .pv-team.away { flex-direction: row; text-align: left; background: linear-gradient(90deg, color-mix(in srgb, var(--club) 45%, transparent), transparent); } .pv-headline { font-size: 1.2rem; } }
 
 /* Three Stars nach dem Spiel (V1.1) */
 .stars-head { display: flex; align-items: flex-end; min-height: 64px; padding: 10px 14px; }

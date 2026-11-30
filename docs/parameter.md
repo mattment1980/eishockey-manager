@@ -28,7 +28,7 @@ Volle Prüfung für Funktionen und Umbauten: `pnpm check:full` (≈ 2 Min. auf 2
 | `sponsors.ts` | Verhandlungsrunden, Pflichttermine, Kündigung, Angebote während der Saison | `SPON.*` | `sponsors` |
 | `economy.ts` | Medien, Halle, Reisen; Saisonplanung (Mindestanteile Verwaltung/Sponsoren/Gehaltsrahmen), Vorstandsvertrauen je Monat (Zielplatz, Überziehung) | `E`, `PLAN` | `economy` |
 | `board.ts` | Saisonbilanz (Gewichte der Noten), Vorstandssitzung (Ultimatum, Urlaub, Ambition) | `BOARD_WEIGHTS`, `BOARD` | `board` |
-| `season.ts` | Testspiele, Höchstzahl Nachrichten | `TEST`, `NEWS_MAX` | `season` |
+| `season.ts` | Testspiele, Höchstzahl Nachrichten, Three Stars (Punkte je Aktion), Vorbericht (Favoritenschwelle, Spitzenspiel) | `TEST`, `NEWS_MAX`, `STARS`, `PREVIEW` | `season` |
 
 ## Weitere Stellschrauben außerhalb von `config/`
 

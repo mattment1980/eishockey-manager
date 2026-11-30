@@ -58,6 +58,8 @@ Ziel: klingt wie ein Live-Kommentator, nicht wie ein Protokoll – und wiederhol
 
 ## 4. Vorbericht
 
+> Umgesetzt 30.11.2026 (`core/matchPreview.ts`, `web/components/MatchInfo.tsx`); Zuschauerprognose steht weiter in der Woche (Kachel „Nächstes Spiel“).
+
 Karte vor dem Anpfiff (auch im Live-Bildschirm vor dem 1. Drittel):
 - Aufstellungen beider Teams (Reihen, Torhüter), Ausfälle
 - Tabelle und Form (letzte 5), direkter Vergleich der Saison
@@ -67,5 +69,7 @@ Karte vor dem Anpfiff (auch im Live-Bildschirm vor dem 1. Drittel):
 - Kommentator-Einstieg als erster Ticker-Satz („Spitzenspiel in Ostervald – der Erste empfängt den Dritten …“)
 
 ## 5. Three Stars
+
+> Umgesetzt 30.11.2026 als Anzeige (`core/threeStars.ts`, Gewichte `STARS`); Moral +1 und Saison-Wertung noch offen (`docs/backlog.md`).
 
 Nach Spielende (und beim Sofort-Ergebnis): die drei besten Spieler des Spiels nach Punkten, Toren, Plus/Minus, Paraden/Fangquote und Spielentscheidung (Siegtor, Shutout), Gewichtung so, dass auch Torhüter und Verteidiger Chancen haben. Darstellung als drei Karten mit Porträt, Stern 1–3 und Kurzbegründung („2 Tore, darunter das Siegtor“). Moral +1 für den 1. Stern; Zählung je Saison (Sterne-Wertung im Spielerprofil, fließt in die Saisonehrungen ein).
