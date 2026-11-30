@@ -48,3 +48,4 @@ export * from './threeStars.ts';
 export * from './matchPreview.ts';
 export * from './budget.ts';
 export * from './restructuring.ts';
+export * from './marketValue.ts';

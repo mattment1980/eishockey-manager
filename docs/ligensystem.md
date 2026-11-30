@@ -18,7 +18,7 @@ Stand: 29.11.2026 · Branch `ligensystem` (Rücksprungpunkt V0.99: Branch `relea
 ## Auf- und Abstieg
 
 - Meister steigt eine Stufe auf (Ziel spielbar), Absteiger eine Stufe ab – rein sportlich, keine Lizenzprüfung.
-- Zielgrößen bleiben (14/14/12/14): Fehlende Plätze füllen neue Fantasievereine aus der Regionalliga, überzählige Vereine steigen zusätzlich ab (Option A).
+- Zielgrößen bleiben (14/14/12/14): Fehlende Plätze füllen neue Vereine aus der Regionalliga (echte Städte, Fantasie-Spitznamen; bei Zwangsabstieg/Insolvenz zuerst Nachrücker aus der Liga darunter), überzählige Vereine steigen zusätzlich ab (Option A).
 - Absteiger in die Regionalliga verlieren alle Spieler-, Staff- und Sponsorenverträge und den Spielbetrieb.
 - Eigener Verein steigt aus der Oberliga ab → Game Over (`World.fired.final`), keine letzte Chance.
 

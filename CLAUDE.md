@@ -4,7 +4,7 @@
 
 ## Regeln
 
-- Sprache im Spiel und in Doku: Deutsch. Code-Bezeichner: Englisch. Keine realen Vereins-, Spieler- oder Ligamarken; nur Fantasienamen.
+- Sprache im Spiel und in Doku: Deutsch. Code-Bezeichner: Englisch. Keine realen Vereins-, Spieler- oder Ligamarken. **Städte sind echt** (Entscheidung Matthias 30.11.2026), Spitznamen Fantasie und ohne Präfix (EHC, ERC …); keine Kombination Stadt + Spitzname, die es real gibt (Sperrliste `REAL_COMBOS` in `data/leagueSystem.ts`).
 - Spiellogik gehört nach `packages/core` und bleibt frei von UI/DB-Abhängigkeiten (reine Funktionen, Zufall nur über `Rng` mit Startwert). Ausnahme: Was neue Spieler oder Staff erzeugt (Weltgenerator, Saisonwechsel, Ablauf der Sommerpause), liegt in `packages/data`; die Regeln selbst bleiben in `core`, `data` ruft sie nur auf.
 - Datenformat ändert sich nur über `packages/schema` (eine Datei je Bereich, `index.ts` sammelt); bei Brüchen `SCHEMA_VERSION` erhöhen und Migration in `packages/data/src/io.ts` ergänzen.
 - **Stellschrauben** liegen in `packages/core/src/config/` (je Bereich eine Datei, jeder Wert mit Kommentar: Wirkung, Spanne); Übersicht `docs/parameter.md`. Neue Balancing-Zahlen nie mitten in die Logik schreiben, sondern benannt in die passende `config/`-Datei. Die alten Fundorte leiten nur weiter – Werte dort nicht neu anlegen.

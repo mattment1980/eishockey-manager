@@ -5,7 +5,7 @@ import {
   regionOf, restructureFailures, DEBT, archiveSeason, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium,
 } from '@ehm/core';
 import type { Club, League } from '@ehm/schema';
-import { NEWCOMER_CITIES, NEWCOMER_COLORS, NEWCOMER_NICKS, STRONG_IMPORTS, FRESH_LEVELS } from './leagueSystem.ts';
+import { NEWCOMER_CITIES, NEWCOMER_COLORS, NEWCOMER_NICKS, REAL_COMBOS, STRONG_IMPORTS, FRESH_LEVELS } from './leagueSystem.ts';
 import { WorldGenerator, ensureStaff } from './generator.ts';
 import { IMPORT_ORIGINS } from './names.ts';
 import { posGroup } from '@ehm/core';
@@ -336,17 +336,19 @@ export function leagueAssignment(world: World, forced: string[] = []): { league:
   return { league, moves, newcomers };
 }
 
-/** Neuer Fantasieverein als Aufsteiger aus der Regionalliga */
+/** Neuer Verein (echte Stadt, Fantasie-Spitzname) als Aufsteiger aus der Regionalliga */
 function newcomerClub(world: World, gen: WorldGenerator, rng: Rng, league: League, region: Club['region']): { world: World; club: Club } {
   const used = new Set(world.clubs.map((c) => c.city));
   const shorts = new Set(world.clubs.map((c) => c.shortName));
-  const cities = NEWCOMER_CITIES[region].filter((c) => !used.has(c));
-  const city = cities.length ? rng.pick(cities) : `${rng.pick(NEWCOMER_CITIES[region])} ${world.season}`;
+  const free = NEWCOMER_CITIES[region].filter(([c]) => !used.has(c));
+  const [city, cityClass] = free.length ? rng.pick(free) : (() => { const [c, k] = rng.pick(NEWCOMER_CITIES[region]); return [`${c} ${world.season}`, k] as const; })();
+  // keine Kombination, die es real gibt
+  const nicks = NEWCOMER_NICKS.filter((n) => !(REAL_COMBOS[city] ?? []).includes(n) && !world.clubs.some((c) => c.city === city && c.nickname === n));
   let short = city.replace(/[^A-Za-zÄÖÜäöü]/g, '').slice(0, 3).toUpperCase().replace('Ä', 'A').replace('Ö', 'O').replace('Ü', 'U');
   for (let k = 0; shorts.has(short) && k < 50; k++) short = `${short.slice(0, 2)}${String.fromCharCode(65 + k % 26)}`;
   const colors = rng.pick(NEWCOMER_COLORS);
   const players: Player[] = [], staff: World['staff'] = [], managers: World['managers'] = [];
-  const club = gen.makeClub({ prefix: rng.pick(['EV', 'EHC', 'ESC', '']), city, nickname: rng.pick(NEWCOMER_NICKS), shortName: short, profile: 'promoted', base: 90 + rng.int(-3, 3), capacity: 1500 + rng.int(0, 8) * 100, colors }, league, region, players, staff, managers);
+  const club = gen.makeClub({ prefix: '', city, cityClass, nickname: rng.pick(nicks.length ? nicks : NEWCOMER_NICKS), shortName: short, profile: 'promoted', base: 90 + rng.int(-3, 3), capacity: 1500 + rng.int(0, 8) * 100, colors }, league, region, players, staff, managers);
   const id = world.clubs.some((c) => c.id === club.id) ? `${club.id}-${world.season}` : club.id;
   const fixed = { ...club, id };
   const fix = <T extends { contract: { clubId: string } | null }>(x: T): T => (x.contract?.clubId === club.id ? { ...x, contract: { ...x.contract, clubId: id } } : x);

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { SponsorDeal, SponsorOffer, SponsorBonus } from '@ehm/schema';
-import { SLOT, SLOT_ORDER, TYPE, BONUS_LABEL, SPON, activeDeals, dealOf, sponsorAnnual, openSponsorTermine, businessManager, offerValue, seasonLabel, SPONSOR_LABEL } from '@ehm/core';
+import { SLOT, SLOT_ORDER, TYPE, BONUS_LABEL, SPON, activeDeals, dealOf, sponsorAnnual, openSponsorTermine, businessManager, offerValue, seasonLabel, SPONSOR_LABEL, marketRating } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { euro } from '../../labels.ts';
 import { fmtK } from '@ehm/core';
@@ -44,6 +44,8 @@ export function SponsorsView() {
         <div className="kpi" data-tip="Pflichttermine der Partner in dieser Saison. Erfüllt werden sie mit der Spieltagsaktion „Business-Spieltag“ (Verein › Stadion) und dem Termin „Werbedreh“ beim Wochenstart. Fehlende Termine kosten am Saisonende Zufriedenheit."><span>Pflichttermine offen</span><strong className={termineOpen > 0 ? '' : 'up'}>{termineOpen} von {termineAll}</strong></div>
         <div className="kpi"><span>Sponsoren-Stimmung</span><strong>{SPONSOR_LABEL(club.mood.sponsors)} ({Math.round(club.mood.sponsors)})</strong></div>
       </section>
+
+      <MarketValueCard />
 
       <section className="card">
         <div className="row-between">
@@ -168,5 +170,27 @@ function OfferRow({ o }: { o: SponsorOffer }) {
         </div>
       )}
     </div>
+  );
+}
+
+const EFFECT_ICON = { plus: '▲', neutral: '●', minus: '▼' } as const;
+const EFFECT_TEXT = { plus: 'stärkt', neutral: 'neutral', minus: 'bremst' } as const;
+
+/** Marktwert nur qualitativ (Entscheidung Matthias): Stufe und was ihn stärkt oder bremst – keine Zahlen */
+function MarketValueCard() {
+  const { world, club } = useStore();
+  if (!club) return null;
+  const r = marketRating(world, club);
+  return (
+    <section className={`card market-value lvl-${r.level}`} data-tour="market-value">
+      <div className="row-between"><h3>Ansehen bei Sponsoren</h3><b className="mv-level">{r.label}</b></div>
+      <p className="small">{r.text}</p>
+      <ul className="plain mv-factors">
+        {r.factors.map((f) => (
+          <li key={f.key} className={`mv-${f.effect}`}><i aria-hidden="true">{EFFECT_ICON[f.effect]}</i><b>{f.label}</b><span className="muted small">{f.note} · {EFFECT_TEXT[f.effect]}</span></li>
+        ))}
+      </ul>
+      <p className="muted small">Danach richten sich alle Angebote – und über die Einnahmen der Etat. Fanbasis und Erfolg verändern das Ansehen über die Jahre.</p>
+    </section>
   );
 }

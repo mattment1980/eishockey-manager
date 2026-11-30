@@ -120,3 +120,10 @@
 .restructuring.ok { border-left-color: var(--good); }
 .restructuring h3 { margin: 0; }
 .restr-log { margin: 0; color: var(--muted); }
+
+/* Marktwert (Sponsoren) */
+.market-value .mv-level { font-family: var(--cond); font-size: 1.4rem; text-transform: uppercase; color: var(--ice); }
+.market-value.lvl-5 .mv-level, .market-value.lvl-6 .mv-level { color: var(--warn); }
+.mv-factors { display: grid; gap: 6px; margin: 4px 0; }
+.mv-factors li { display: grid; grid-template-columns: 1.2rem 7rem minmax(0, 1fr); align-items: baseline; gap: 6px; }
+.mv-plus i { color: var(--good); } .mv-minus i { color: var(--goal); } .mv-neutral i { color: var(--muted); }

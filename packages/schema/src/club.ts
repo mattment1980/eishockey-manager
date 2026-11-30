@@ -25,6 +25,10 @@ export const SeasonPlanSchema = z.object({
 });
 export type SeasonPlan = z.infer<typeof SeasonPlanSchema>;
 
+/** Einwohnerklasse der Stadt: A > 500.000 · B 200.000–500.000 · C 100.000–200.000 · D 40.000–100.000 · E < 40.000 */
+export const CityClassSchema = z.enum(['A', 'B', 'C', 'D', 'E']);
+export type CityClass = z.infer<typeof CityClassSchema>;
+
 export const ControllerSchema = z.object({
   type: z.enum(['human', 'ai']),
   managerId: z.string().optional(),
@@ -76,6 +80,8 @@ export const ClubSchema = z.object({
   boardConfidence: Percent,
   controller: ControllerSchema,
   leagueId: z.string(),
+  /** Standort: Einwohnerklasse (null = aus der Hallengröße geschätzt, alte Spielstände) und optionaler fester Standort-Faktor (Editor) */
+  location: z.object({ cityClass: CityClassSchema.nullable().default(null), factor: z.number().min(0.3).max(3).nullable().default(null) }).default({}),
   /** Region für die Einteilung zweigleisiger Ligen (Oberliga Nord/Süd) */
   region: RegionSchema.default('south'),
   matchplan: MatchplanSchema.nullable(),

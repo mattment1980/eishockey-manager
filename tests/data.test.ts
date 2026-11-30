@@ -9,7 +9,7 @@ import {
 
 describe('CSV', () => {
   it('liest Semikolon, Komma, Anführungszeichen und erkennt die Spalten', () => {
-    const t = parseCsv('Vorname;Nachname;"Verein";Position;Stärke\r\nMax;"Muster; Junior";FAL;C;12,5\n');
+    const t = parseCsv('Vorname;Nachname;"Verein";Position;Stärke\r\nMax;"Muster; Junior";LUD;C;12,5\n');
     expect(t.headers).toEqual(['Vorname', 'Nachname', 'Verein', 'Position', 'Stärke']);
     expect(t.rows[0][1]).toBe('Muster; Junior');
     const m = autoMap(t.headers, PLAYER_FIELDS);
@@ -21,7 +21,7 @@ describe('CSV', () => {
 
   it('einfache Liste legt neue Spieler mit passender Stärke an', () => {
     const w = generateWorld(201, { singleLeague: true });
-    const t = parseCsv('Name;Position;Verein;Stärke;Alter\nAnton Beispiel;RW;FAL;13;24\nBernd Probe;G;;9;30\n');
+    const t = parseCsv('Name;Position;Verein;Stärke;Alter\nAnton Beispiel;RW;LUD;13;24\nBernd Probe;G;;9;30\n');
     const pre = previewPlayers(w, t, autoMap(t.headers, PLAYER_FIELDS), 'merge');
     expect(pre.errors).toEqual([]);
     expect(pre.creates).toBe(2);
@@ -29,7 +29,7 @@ describe('CSV', () => {
     const a = w2.players.find((p) => p.lastName === 'Beispiel')!;
     expect(a.firstName).toBe('Anton');
     expect(Math.abs(overall(a) - 130)).toBeLessThan(15);
-    expect(a.contract?.clubId).toBe(w.clubs.find((c) => c.shortName === 'FAL')!.id);
+    expect(a.contract?.clubId).toBe(w.clubs.find((c) => c.shortName === 'LUD')!.id);
     expect(w2.players.find((p) => p.lastName === 'Probe')!.contract).toBeNull();
     expect(WorldSchema.safeParse(w2).success).toBe(true);
   });

@@ -20,10 +20,15 @@ Reihenfolge der V1.1 wird vor dem Start mit Matthias festgelegt. Erledigtes wand
 - Phase 2 – während des Tests: (4) Live-Spiel Rest (Bande/Eis, Sound 2) → (5) Magazin „Eiszeit“ → (6) Jugendarbeit → (7) Stadionausbau 12b zuletzt (erst Tester-Feedback zur Wirtschaft)
 
 **Wirtschaft vor dem Test (Arbeitsplan im Projekt `arbeitsplan-wirtschaft.md`)**
-- Deployment 1 (Kalkulation, Schulden, Sanierungsfall, KI-Vorsicht) gebaut auf Branch `saisonkalkulation`
-- Deployment 2: echte Städte, Standort, Marktwert, Sponsoren nach Marktwert, Etat aus Einnahmen (Übergangslösungen entfernen)
-- Deployment 3: Sponsoren-Loyalität, drei Fansegmente (Loyalität ≠ Stimmung), Mäzen/Konzernzuschuss/Spendenaufruf, Ruf bei Sponsoren nach Zwangsabstieg
+- ~~Deployment 1~~ online 30.11.2026
+- Deployment 2 (echte Städte, Marktwert, Etat aus Einnahmen) gebaut auf Branch `marktwert`, wartet auf Freigabe
+- Deployment 3: Sponsoren-Loyalität, drei Fansegmente (Loyalität ≠ Stimmung), Mäzen/Konzernzuschuss/Spendenaufruf, **Sponsorenmanager** (einstellbar, Skill hebt den Sponsorenwert und erleichtert Verhandlungen; Abgrenzung zum Geschäftsführer `businessManager` klären), Ruf bei Sponsoren nach Zwangsabstieg, Reiter „Standort“ mit Stadtbildern
 
+
+**Vorgemerkt von Matthias (30.11.2026, Reihenfolge offen – Details im Projekt `uebergabe-stand.md`)**
+- Bug Live-Spiel: zweites Tor kurz hintereinander wird nicht angezeigt (Szenen-Warteschlange; prüfen, ob nur Darstellung) – Kandidat vor dem Test
+- Kommentar: „abgefälscht“ öfter (nur Katalog/Auswahl, v. a. Schüsse von der blauen Linie mit Spieler vor dem Tor)
+- Spielernoten pro Spiel (Formeln je Stürmer/Verteidiger/Torhüter; Anzeige Statistik, Profil, Spielbericht, „Eiszeit“; Speicher beachten)
 
 **Nach Phase 1 offen (klein)**
 - Three Stars mit Wirkung: Moral +1 für den 1. Stern, Sterne-Wertung je Saison im Spielerprofil und bei den Ehrungen (Konzept `live-spiel.md` §5; ändert Verhalten → `check:full --save`)
@@ -37,6 +42,7 @@ Reihenfolge der V1.1 wird vor dem Start mit Matthias festgelegt. Erledigtes wand
 **AP 2 – Stadionausbau (12b)**
 - Ziel: Halle ausbauen, zu große Nachfrage aus 12a in Einnahmen verwandeln
 - Umfang: Plätze je Bereich (Steh, Sitz, Business), Komfort, Logen, Bauzeit (z. B. über den Sommer), Finanzierung (Eigenmittel, Kredit, Zuschuss von Stadt/Gesellschaftern); Bild `stadium/baustelle` liegt bereit
+- Neuer Marktwert-Faktor **„Stadionerlebnis“** (Wunsch Matthias): neue oder frisch renovierte Halle und viele VIP-/Business-Plätze heben den Sponsorenwert (`marketValue.ts` hat dafür den Image-Faktor, derzeit 1)
 - Vorher klären: Ausbaustufen fest oder frei? Einschränkungen während der Bauzeit? Wer bezahlt was?
 - Prüfen: `npx tsx scripts/econ-check.ts 4 2026`, `pnpm sim seasons 10`
 
@@ -71,7 +77,8 @@ Reihenfolge der V1.1 wird vor dem Start mit Matthias festgelegt. Erledigtes wand
 - Vertragsgespräche mit Staff ausbauen, Ersatzlizenz bei Langzeitverletzung
 
 **Beobachten**
-- Wirtschaft: Liga 3 zerfällt in reiche und arme Vereine (bis 11/26 im Minus bei Ø +5 %) – mit Deployment 2 prüfen (`scripts/wirtschaft-check.ts`)
+- Wirtschaft: Personalanteil 45–58 % (Ziel 55–65 %) – Gehälter kommen aus dem Markt; Sanierungsfälle steigen über die Saisons (bis 12 je Sommer) – mit D3 (Loyalität) prüfen
+- Heimsiege 58,2 % knapp über Ziel (seit D2, Zufall durch neue Kader?) – beobachten
 - Kalibrierung: Ein-Tor-Spiele und Verlängerungen am unteren Rand, Corsi > 2:1 noch über 5 % (`docs/kalibrierung.md`)
 - Wirtschaft: seit den KI-Events höhere Gewinne (490–560 statt 285–350 T€), Auslastung 80–81 % (Ziel 75–80 %); bei Bedarf Sponsorenbeträge leicht senken
 - Falkenstein: in Testwelt (Startwert 5) auffällig wenige Verletzte, Ursache ungeklärt
