@@ -9,8 +9,8 @@ import { Avatar } from '../../components/Avatar.tsx';
 import { TRAIT_LABEL, NATION_LABEL, euro } from '../../labels.ts';
 import { PageBanner, Scene } from '../../components/Scene.tsx';
 
-const ORDER: StaffRole[] = ['headCoach', 'assistantCoach', 'goalieCoach', 'youthCoach', 'scout', 'doctor', 'physio', 'athleticsCoach', 'manager'];
-const MARKET: StaffRole[] = ['headCoach', 'assistantCoach', 'goalieCoach', 'youthCoach', 'scout', 'doctor', 'physio', 'athleticsCoach'];
+const ORDER: StaffRole[] = ['headCoach', 'assistantCoach', 'goalieCoach', 'youthCoach', 'scout', 'doctor', 'physio', 'athleticsCoach', 'manager', 'sponsorManager'];
+const MARKET: StaffRole[] = ['headCoach', 'assistantCoach', 'goalieCoach', 'youthCoach', 'scout', 'doctor', 'physio', 'athleticsCoach', 'sponsorManager'];
 
 const RATINGS: { key: keyof Staff['ratings']; label: string; effect: string }[] = [
   { key: 'tactics', label: 'Taktik', effect: 'Coaching-Regeln und Einüben neuer Systeme' },
@@ -19,6 +19,7 @@ const RATINGS: { key: keyof Staff['ratings']; label: string; effect: string }[] 
   { key: 'development', label: 'Entwicklung', effect: 'Fortschritt der Spieler' },
   { key: 'scouting', label: 'Scouting', effect: 'Tempo und Genauigkeit der Berichte' },
   { key: 'medical', label: 'Medizin', effect: '' },
+  { key: 'business', label: 'Vermarktung', effect: 'Ansehen bei Sponsoren (Sponsorenarbeit), mehr Spielraum in Verhandlungen, ab 13 ein Angebot mehr je Fläche' },
 ];
 
 const MEDICAL_EFFECT: Partial<Record<StaffRole, string>> = {
@@ -35,6 +36,7 @@ const RELEVANT: Record<StaffRole, (keyof Staff['ratings'])[]> = {
   youthCoach: ['development'],
   scout: ['scouting'],
   manager: [],
+  sponsorManager: ['business'],
   doctor: ['medical'],
   physio: ['medical'],
   athleticsCoach: ['medical'],

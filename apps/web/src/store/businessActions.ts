@@ -1,5 +1,5 @@
 import type { ClubStadium, StandValues } from '@ehm/schema';
-import { setSeasonPlan, type PlanAssumptions, acceptOffer, rejectOffer, negotiateOffer, autoDecide, businessManager, changePrices, setCateringMode, stadiumMonth } from '@ehm/core';
+import { askBacker, type BackerAction, setSeasonPlan, type PlanAssumptions, acceptOffer, rejectOffer, negotiateOffer, autoDecide, businessManager, changePrices, setCateringMode, stadiumMonth } from '@ehm/core';
 import type { Act } from './types.ts';
 
 /** Eingaben rund um Sponsoren und Stadion */
@@ -18,10 +18,13 @@ export interface BusinessActions {
   setActionSponsor: (fixtureId: string, dealId: string) => void;
   /** Saisonkalkulation: Annahmen ändern, mit `fix` festschreiben */
   setSeasonPlan: (a: PlanAssumptions, fix: boolean) => void;
+  /** Geldgeber ansprechen: Mäzen, Konzernzuschuss, Spendenaufruf */
+  askBacker: (action: BackerAction) => void;
 }
 
 export const businessActions = (act: Act): BusinessActions => ({
   setSeasonPlan: (a, fix) => act((w, clubId) => (clubId ? setSeasonPlan(w, clubId, a, fix) : w)),
+  askBacker: (action) => act((w, clubId) => (clubId ? askBacker(w, clubId, action).world : w)),
   acceptSponsor: (offerId) => act((w, clubId) => (clubId ? acceptOffer(w, clubId, offerId) : w)),
   rejectSponsor: (offerId) => act((w, clubId) => (clubId ? rejectOffer(w, clubId, offerId) : w)),
   negotiateSponsor: (offerId, ask) => act((w, clubId) => (clubId ? negotiateOffer(w, clubId, offerId, ask).world : w)),

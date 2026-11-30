@@ -1,6 +1,6 @@
 /** Saisonkalkulation und Folgen von Schulden (V1.1) */
 import { describe, it, expect } from 'vitest';
-import { seasonCalc, setSeasonPlan, budgetOverview, closeMonth, seasonEndDebt, creditLine, checkLimits, humanClub, DEFAULT_ASSUMPTIONS, monthKey, openRestructuring, restructureStatus, terminationCandidates, offerTermination, restructureFailures } from '@ehm/core';
+import { seasonCalc, setSeasonPlan, budgetOverview, closeMonth, seasonEndDebt, creditLine, checkLimits, humanClub, DEFAULT_ASSUMPTIONS, monthKey, openRestructuring, restructureStatus, terminationCandidates, offerTermination, restructureFailures, fansOf, fanLoyalty, fansChange, loyaltyAfterSeason, renewalFactor, sponsorRelegation, sponsorWork, hireStaff, marketValue, expectedIncome, askBacker } from '@ehm/core';
 import { leagueAssignment, generateWorld } from '@ehm/data';
 import type { World } from '@ehm/schema';
 import { human60 } from './fixtures.ts';
@@ -91,5 +91,75 @@ describe('Schulden', () => {
     expect(lvl(lg.league.get(club.id))).toBe(2);
     const l1 = full.leagues.find((l) => l.id === club.leagueId)!;
     expect(full.clubs.filter((c) => lg.league.get(c.id) === l1.id)).toHaveLength(l1.format.teams!);
+  });
+});
+
+describe('Wirtschaft D3: Fans, Sponsoren-Loyalität, Geldgeber, Sponsorenmanager', () => {
+  const setClub = (w: World, id: string, f: (c: World['clubs'][number]) => World['clubs'][number]): World => ({ ...w, clubs: w.clubs.map((c) => (c.id === id ? f(c) : c)) });
+
+  it('Fansegmente: Startwerte nach Vereinstyp, Abstieg kostet Treue', () => {
+    const w = human60();
+    const c = w.clubs.find((x) => x.matchplan)!;
+    const trad = { ...c, profile: 'tradition' as const, fans: null };
+    const corp = { ...c, profile: 'corporate' as const, fans: null };
+    expect(fanLoyalty(trad)).toBeGreaterThan(fanLoyalty(corp));
+    const f = fansOf(trad);
+    expect(f.core.share + f.casual.share + f.business.share).toBeCloseTo(1, 5);
+    const stay = fansChange(w, trad, null).fans;
+    const down = fansChange(w, trad, 'down').fans;
+    expect(down.casual.loyalty).toBeLessThan(stay.casual.loyalty);
+    expect(down.core.loyalty).toBeLessThan(stay.core.loyalty);
+    // treue Fans reagieren träger als Gelegenheitsfans
+    expect(stay.core.loyalty - down.core.loyalty).toBeLessThan(stay.casual.loyalty - down.casual.loyalty);
+  });
+
+  it('Sponsoren-Loyalität: Mittelständler bauen Treue schneller auf als Konzerne; treue Partner bleiben nach Abstieg', () => {
+    const w = human60();
+    const me = humanClub(w)!;
+    const d = me.sponsors.deals[0];
+    const mittel = loyaltyAfterSeason({ ...d, type: 'mittelstand', loyalty: 30 }, 80);
+    const konzern = loyaltyAfterSeason({ ...d, type: 'konzern', loyalty: 30 }, 80);
+    expect(mittel).toBeGreaterThan(konzern);
+    expect(konzern).toBeGreaterThan(30);
+    expect(loyaltyAfterSeason({ ...d, loyalty: 50 }, 10)).toBeLessThan(50);
+    expect(renewalFactor(80)).toBeGreaterThan(renewalFactor(20));
+    const deals = [{ ...d, id: 'a', relegationExit: true, loyalty: 70 }, { ...d, id: 'b', relegationExit: true, loyalty: 20 }];
+    const after = sponsorRelegation(setClub(w, me.id, (c) => ({ ...c, sponsors: { ...c.sponsors, deals } })), me.id);
+    expect(after.clubs.find((c) => c.id === me.id)!.sponsors.deals.map((x) => x.id)).toEqual(['a']);
+  });
+
+  it('Sponsorenmanager hebt das Ansehen bei Sponsoren; ohne ihn bremst die Sponsorenarbeit', () => {
+    const w0 = human60();
+    const me = humanClub(w0)!;
+    const w = { ...w0, staff: w0.staff.filter((s) => !(s.contract?.clubId === me.id && s.role === 'sponsorManager')) };
+    expect(sponsorWork(w, me.id)).toBeLessThan(1);
+    const cand = w.staff.find((s) => !s.contract && s.role === 'sponsorManager')!;
+    const good = { ...cand, ratings: { ...cand.ratings, business: 190 } };
+    const w2 = hireStaff({ ...w, staff: w.staff.map((s) => (s.id === cand.id ? good : s)) }, me.id, cand.id).world;
+    expect(sponsorWork(w2, me.id)).toBeGreaterThan(1.05);
+    expect(marketValue(w2, me).total).toBeGreaterThan(marketValue(w, me).total);
+  });
+
+  it('Geldgeber: Mäzen-Zuschuss im Etat, Bitte einmal je Saison, Konzern kostet Vertrauen, Spenden nur im Minus', () => {
+    const w = human60();
+    const me = humanClub(w)!;
+    const patron = setClub(w, me.id, (c) => ({ ...c, profile: 'patron' }));
+    expect(expectedIncome(patron, patron.clubs.find((c) => c.id === me.id)!).backer).toBeGreaterThan(0);
+    const r = askBacker(patron, me.id, 'patron');
+    expect(r.text).not.toBeNull();
+    const after = r.world.clubs.find((c) => c.id === me.id)!;
+    expect(after.backer.asked).toBe(w.season);
+    expect(after.backer.mood).toBeLessThan(60);
+    expect(askBacker(r.world, me.id, 'patron').text).toBeNull();
+
+    const corp = setClub(w, me.id, (c) => ({ ...c, profile: 'corporate', boardConfidence: 70 }));
+    const rc = askBacker(corp, me.id, 'corporate');
+    expect(rc.world.clubs.find((c) => c.id === me.id)!.boardConfidence).toBeLessThan(70);
+
+    const trad = setClub(w, me.id, (c) => ({ ...c, profile: 'tradition' }));
+    expect(askBacker(setBalance(trad, me.id, 100_000), me.id, 'donation').text).toBeNull();
+    const rd = askBacker(setBalance(trad, me.id, -100_000), me.id, 'donation');
+    expect(rd.ok).toBe(true);
+    expect(rd.world.clubs.find((c) => c.id === me.id)!.finances.balance).toBeGreaterThan(-100_000);
   });
 });

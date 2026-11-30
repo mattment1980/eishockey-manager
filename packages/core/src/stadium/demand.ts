@@ -11,7 +11,8 @@ import { lastResults, regularTable } from '../standings.ts';
 import { STANDS } from '@ehm/schema';
 import type { Club, Fixture, StandValues, World } from '@ehm/schema';
 import { ST, map, r1, sumOf } from './constants.ts';
-import { DEMAND } from '../config/stadium.ts';
+import { DEMAND, FANS } from '../config/stadium.ts';
+import { fanCushion, fanLoyalty } from '../fans.ts';
 import { pricesOf, refPrices, seatsOf } from './prices.ts';
 
 export interface Factor { key: string; label: string; pct: number }
@@ -90,10 +91,12 @@ export function homeGameForecast(world: World, fixture: Fixture, opts: { place?:
   const playoffs = fixture.stage === 'playoffs';
   const derby = home.rivals.includes(away.id) || away.rivals.includes(home.id);
   const top = derby || playoffs || (oppPlace !== null && oppPlace <= 4);
-  // Sport
-  if (place) add('table', `Tabellenplatz ${place}`, ((n / 2 + 0.5 - place) / n) * D.TABLE);
+  // Sport (treue Fans dämpfen schlechte Phasen)
+  const cushion = fanCushion(home);
+  const soft = (pct: number) => (pct < 0 ? pct * (1 - cushion) : pct);
+  if (place) add('table', `Tabellenplatz ${place}`, soft(((n / 2 + 0.5 - place) / n) * D.TABLE));
   const form = lastResults(comp, home.id, 5);
-  if (form.length >= 3) add('form', 'Form (letzte 5)', (form.filter((r) => r.code === 'S' || r.code === 'SnV').length / form.length - 0.5) * D.FORM);
+  if (form.length >= 3) add('form', 'Form (letzte 5)', soft((form.filter((r) => r.code === 'S' || r.code === 'SnV').length / form.length - 0.5) * D.FORM));
   add('opponent', `Gegner ${away.shortName}`, (away.fanBase / 100) * D.OPP_FANS - D.OPP_BASE + (oppPlace ? ((n / 2 + 0.5 - oppPlace) / n) * D.OPP_TABLE : 0));
   if (derby) add('derby', 'Derby', D.DERBY);
   if (playoffs) {
@@ -109,6 +112,8 @@ export function homeGameForecast(world: World, fixture: Fixture, opts: { place?:
   else if (md.startsWith('11')) add('season', 'November', D.NOVEMBER);
   // Umfeld
   add('mood', 'Fanstimmung', ((home.mood.fans - 50) / 50) * D.FAN_MOOD);
+  const loyalty = fanLoyalty(home);
+  add('loyalty', 'Treue der Fans', ((loyalty - 50) / 50) * FANS.DEMAND);
   const roster = world.players.filter((p) => p.contract?.clubId === home.id);
   const star = roster.length ? Math.max(...roster.map((p) => toDisplay(overall(p)))) : 12;
   const homegrown = roster.filter((p) => p.youthClub === home.id).length;
@@ -130,7 +135,7 @@ export function homeGameForecast(world: World, fixture: Fixture, opts: { place?:
   const prices = map((s) => list[s] * sur * (action?.priceFactor?.[s] ?? 1));
   const standMood = { standing: ((home.mood.fans - 50) / 50) * 0.05, seated: 0, business: ((home.mood.sponsors - 50) / 50) * 0.15 };
   const demand = map((s) => {
-    const priceF = clamp(Math.pow((ref[s] * accept) / Math.max(0.5, prices[s]), ST.ELASTICITY[s]), 0.3, 1.8);
+    const priceF = clamp(Math.pow((ref[s] * accept) / Math.max(0.5, prices[s]), ST.ELASTICITY[s] * (1 + ((50 - loyalty) / 50) * FANS.PRICE)), 0.3, 1.8);
     const act = (action?.demand?.[s] ?? 0) * k * (action?.weekdayOnly && (wd === 0 || wd >= 5) ? 0.5 : 1);
     return base * mult * (seats[s] / cap) * (1 + standMood[s]) * priceF * (1 + act);
   });

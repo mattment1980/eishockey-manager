@@ -33,6 +33,10 @@ export const SponsorDealSchema = z.object({
   satisfaction: z.number().default(60),
   /** Ausstieg bei Abstieg */
   relegationExit: z.boolean().default(false),
+  /** Loyalität 0–100: wächst über die Jahre aus Zufriedenheit (Tempo je Typ) */
+  loyalty: z.number().default(30),
+  /** Partner seit (Startjahr der ersten Saison) */
+  since: z.number().int().optional(),
 });
 export type SponsorDeal = z.infer<typeof SponsorDealSchema>;
 
@@ -55,6 +59,9 @@ export const SponsorOfferSchema = z.object({
   reply: z.string().optional(),
   /** gilt bis */
   until: z.string(),
+  /** Verlängerung eines bisherigen Partners: dessen Loyalität und Partner-seit */
+  loyalty: z.number().optional(),
+  since: z.number().int().optional(),
 });
 export type SponsorOffer = z.infer<typeof SponsorOfferSchema>;
 
@@ -67,5 +74,7 @@ export const ClubSponsorsSchema = z.object({
   strategy: z.enum(['safe', 'balanced', 'bonus']).default('balanced'),
   /** in dieser Saison ausgezahlte Boni (Anzeige) */
   paidBonus: z.number().default(0),
+  /** Ruf nach Zwangsabstieg/Insolvenz: neue Angebote schwächer bis einschließlich dieser Saison */
+  stainUntil: z.number().int().nullable().default(null),
 });
 export type ClubSponsors = z.infer<typeof ClubSponsorsSchema>;

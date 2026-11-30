@@ -10,6 +10,7 @@ import { PROFILE_LABEL, euro } from '../../labels.ts';
 import type { Tab } from '../../App.tsx';
 import { Finances } from './Finances.tsx';
 import { StadiumView } from './Stadium.tsx';
+import { LocationView } from './Location.tsx';
 import { useState, type CSSProperties } from 'react';
 import { FormStrip } from '../../components/FormStrip.tsx';
 import { portraitUrl } from '../../portraits.ts';
@@ -17,9 +18,9 @@ import { PageBanner } from '../../components/Scene.tsx';
 import { arenaImage } from '../../images.ts';
 
 export function Overview({ go }: { go: (t: Tab) => void }) {
-  const [mode, setMode] = useState<'club' | 'finances' | 'stadium' | 'sponsors'>('club');
+  const [mode, setMode] = useState<'club' | 'finances' | 'stadium' | 'sponsors' | 'location'>('club');
   const { club } = useStore();
-  const banner = !club || mode === 'club' ? null
+  const banner = !club || mode === 'club' || mode === 'location' ? null
     : mode === 'finances' ? <PageBanner img="ui/tab-verein" title="Finanzen" sub={club.name} />
     : mode === 'stadium' ? <PageBanner img={arenaImage(club.arena.capacity)} title={club.arena.name} sub={`Stadion · ${club.arena.capacity.toLocaleString('de-DE')} Plätze`} />
     : <PageBanner img="ui/tab-sponsoren" title="Sponsoren" sub={club.name} />;
@@ -31,8 +32,9 @@ export function Overview({ go }: { go: (t: Tab) => void }) {
         <button className={mode === 'finances' ? 'on' : ''} onClick={() => setMode('finances')}>Finanzen</button>
         <button className={mode === 'stadium' ? 'on' : ''} onClick={() => setMode('stadium')}>Stadion</button>
         <button className={mode === 'sponsors' ? 'on' : ''} onClick={() => setMode('sponsors')}>Sponsoren{club && club.sponsors.offers.length ? ` (${club.sponsors.offers.length})` : ''}</button>
+        <button className={mode === 'location' ? 'on' : ''} onClick={() => setMode('location')} data-tour="tab-location">Standort</button>
       </div>
-      {mode === 'club' ? <ClubOverview go={go} /> : mode === 'finances' ? <Finances /> : mode === 'stadium' ? <StadiumView /> : <SponsorsView />}
+      {mode === 'club' ? <ClubOverview go={go} /> : mode === 'finances' ? <Finances /> : mode === 'stadium' ? <StadiumView /> : mode === 'location' ? <LocationView /> : <SponsorsView />}
     </div>
   );
 }

@@ -7,6 +7,7 @@ import { fixturesOfClub } from './leagues.ts';
 import { monthKey, monthsBetween } from './calendar.ts';
 import { adminPerMonth, payrollOf, creditLine, E, INCOME, EXPENSE, type LedgerCategory } from './economy.ts';
 import { sponsorAnnual } from './sponsors/index.ts';
+import { hasPatron } from './backers.ts';
 import { expectedHomeGame } from './stadium/index.ts';
 import { ST } from './stadium/constants.ts';
 import { posGroup } from './positions.ts';
@@ -73,6 +74,7 @@ export function seasonCalc(world: World, clubId: string, a: PlanAssumptions, mod
     merch: shopRev,
     sponsors: sponsorAnnual(club, world.season) * share * (1 + CALC.SPONSOR_EXTRA),
     media: club.finances.mediaIncome * share,
+    subsidy: (hasPatron(club) ? club.backer.grant : 0) * share,
     salaries: -pay.players * share,
     perks: -pay.perks * share,
     staff: -pay.staff * share,

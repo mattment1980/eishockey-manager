@@ -7,6 +7,8 @@ import type { CityClass, Club, World } from '@ehm/schema';
 import { MARKET_VALUE as MV } from './config/economy.ts';
 import { compOf } from './leagues.ts';
 import { leagueOfClub } from './leagues.ts';
+import { fanLoyalty, loyaltyLabel } from './fans.ts';
+import { sponsorManager, sponsorWork } from './sponsors/offers.ts';
 
 /** Einwohnerklasse; alte Spielstände ohne Angabe: geschätzt aus der Hallengröße */
 export function cityClassOf(club: Club): CityClass {
@@ -46,6 +48,8 @@ export interface MarketValue {
   fans: number;
   success: number;
   image: number;
+  /** Sponsorenarbeit (Sponsorenmanager) */
+  work: number;
 }
 
 /** Marktwert (Sponsoring-Potenzial pro Saison) mit Aufschlüsselung */
@@ -53,10 +57,12 @@ export function marketValue(world: World, club: Club): MarketValue {
   const league = MV.LEAGUE_BASE[leagueOfClub(world, club.id).level] ?? MV.LEAGUE_BASE[4];
   const location = locationFactor(club);
   const type = MV.TYPE[club.profile];
-  const fans = 1 + (club.fanBase - 50) * MV.FANS;
+  const fans = 1 + (club.fanBase - 50) * MV.FANS + (fanLoyalty(club) - 50) * MV.FANS_LOYALTY;
   const success = 1 + (successScore(world, club.id) - 0.5) * MV.SUCCESS;
+  // Image: Platz für „Stadionerlebnis“ (Stadionausbau 12b) und Vereinsereignisse
   const image = 1;
-  return { total: Math.round((league * location * type * fans * success * image) / 1000) * 1000, league, location, type, fans, success, image };
+  const work = sponsorWork(world, club.id);
+  return { total: Math.round((league * location * type * fans * success * image * work) / 1000) * 1000, league, location, type, fans, success, image, work };
 }
 
 const LEVELS = [
@@ -68,10 +74,16 @@ const LEVELS = [
   { label: 'Sehr niedrig', text: 'Ihr müsst Klinken putzen gehen.' },
 ] as const;
 
-export interface MarketFactorView { key: 'location' | 'type' | 'fans' | 'success'; label: string; effect: 'plus' | 'neutral' | 'minus'; note: string }
+export interface MarketFactorView { key: 'location' | 'type' | 'fans' | 'success' | 'work'; label: string; effect: 'plus' | 'neutral' | 'minus'; note: string }
 export interface MarketRating { level: number; label: string; text: string; factors: MarketFactorView[] }
 
-const CITY_TEXT: Record<CityClass, string> = { A: 'Großstadt mit großer Wirtschaftskraft', B: 'Großstadt', C: 'kleinere Großstadt', D: 'Mittelstadt', E: 'Kleinstadt' };
+function workNote(world: World, club: Club): string {
+  const spm = sponsorManager(world, club.id);
+  if (!spm) return 'kein Sponsorenmanager';
+  return `Sponsorenmanager ${spm.staff.lastName} (${spm.skill >= 15 ? 'sehr gut vernetzt' : spm.skill >= 11 ? 'gut vernetzt' : spm.skill >= 7 ? 'solide' : 'noch unerfahren'})`;
+}
+
+export const CITY_CLASS_TEXT: Record<CityClass, string> = { A: 'Großstadt mit großer Wirtschaftskraft', B: 'Großstadt', C: 'kleinere Großstadt', D: 'Mittelstadt', E: 'Kleinstadt' };
 const TYPE_TEXT: Record<Club['profile'], string> = { tradition: 'Traditionsverein mit Strahlkraft', corporate: 'Konzern im Rücken', patron: 'Mäzen-Verein', development: 'Ausbildungsverein', promoted: 'Aufsteiger – noch wenig bekannt' };
 
 /** Qualitative Einschätzung des Marktwerts für die Anzeige (Zahlen bleiben verborgen) */
@@ -83,9 +95,10 @@ export function marketRating(world: World, club: Club): MarketRating {
   const eff = (v: number): MarketFactorView['effect'] => (v >= 1 + MV.FACTOR_NEUTRAL ? 'plus' : v <= 1 - MV.FACTOR_NEUTRAL ? 'minus' : 'neutral');
   const hasHistory = world.archive.some((a) => a.finalStandings?.includes(club.id)) || !!compOf(world, club.id)?.finished;
   const factors: MarketFactorView[] = [
-    { key: 'location', label: 'Standort', effect: eff(mv.location), note: `${club.city}: ${CITY_TEXT[cityClassOf(club)]}` },
+    { key: 'location', label: 'Standort', effect: eff(mv.location), note: `${club.city}: ${CITY_CLASS_TEXT[cityClassOf(club)]}` },
     { key: 'type', label: 'Vereinstyp', effect: eff(mv.type), note: TYPE_TEXT[club.profile] },
-    { key: 'fans', label: 'Fanbasis', effect: eff(mv.fans), note: mv.fans >= 1 + MV.FACTOR_NEUTRAL ? 'große, treue Anhängerschaft' : mv.fans <= 1 - MV.FACTOR_NEUTRAL ? 'kleine Anhängerschaft' : 'durchschnittliche Anhängerschaft' },
+    { key: 'fans', label: 'Fanbasis', effect: eff(mv.fans), note: `${club.fanBase >= 60 ? 'große' : club.fanBase >= 40 ? 'mittelgroße' : 'kleine'} Anhängerschaft, ${loyaltyLabel(fanLoyalty(club))}` },
+    { key: 'work', label: 'Sponsorenarbeit', effect: eff(mv.work), note: workNote(world, club) },
     { key: 'success', label: 'Erfolg', effect: eff(mv.success), note: !hasHistory ? 'noch keine Bilanz' : mv.success >= 1 + MV.FACTOR_NEUTRAL ? 'starke letzte Jahre' : mv.success <= 1 - MV.FACTOR_NEUTRAL ? 'schwache letzte Jahre' : 'durchwachsene letzte Jahre' },
   ];
   return { level: level + 1, label: LEVELS[level].label, text: LEVELS[level].text, factors };

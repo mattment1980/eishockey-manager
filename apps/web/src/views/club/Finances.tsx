@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { budgetOverview, seasonCalc, ASSUMPTION_LABEL, DEBT, type PlanAssumptions, liquidityForecast, payrollOf, CATEGORY_LABEL, INCOME, EXPENSE, GOAL_LABEL, formatMonth, formatDate, type LedgerCategory, compOf } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { euro } from '../../labels.ts';
+import { BackerCard } from './Backers.tsx';
 
 const mio = (v: number) => `${(v / 1e6).toFixed(2).replace('.', ',')} Mio €`;
 
@@ -33,6 +34,8 @@ export function Finances() {
       </section>
 
       {overview && <SeasonCalc ov={overview} />}
+
+      {club.profile !== 'development' && club.profile !== 'promoted' && <BackerCard />}
 
       <section className="card">
         <h3>Liquidität</h3>

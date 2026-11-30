@@ -21,7 +21,7 @@ export const PERK_COST: Record<keyof Perks, number[]> = {
 
 /** Höchstzahl je Rolle in einem Verein */
 export const ROLE_LIMIT: Record<StaffRole, number> = {
-  headCoach: 1, assistantCoach: 2, goalieCoach: 1, youthCoach: 1, scout: 3, manager: 1, doctor: 1, physio: 1, athleticsCoach: 1,
+  headCoach: 1, assistantCoach: 2, goalieCoach: 1, youthCoach: 1, scout: 3, manager: 1, doctor: 1, physio: 1, athleticsCoach: 1, sponsorManager: 1,
 };
 
 /** Rabatt je zusätzlichem Vertragsjahr (Sicherheit ist dem Staff etwas wert) */

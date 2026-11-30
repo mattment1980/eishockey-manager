@@ -4,8 +4,8 @@ import { isHuman } from '../managers.ts';
 import { addNews, myNews } from '../news.ts';
 import { clamp } from '../rng.ts';
 import type { Club, SponsorDeal, SponsorOffer, World } from '@ehm/schema';
-import { SLOT, SPON, TYPE, k1 } from './catalog.ts';
-import { businessManager, offerValue } from './offers.ts';
+import { SLOT, SPON, SPON_LOYALTY, SPONSOR_WORK, TYPE, k1 } from './catalog.ts';
+import { businessManager, offerValue, sponsorManager } from './offers.ts';
 
 export const sponsorNews = (world: World, text: string): World => addNews(world, myNews(world.date, text));
 export const setClub = (world: World, clubId: string, f: (c: Club) => Club): World => ({ ...world, clubs: world.clubs.map((c) => (c.id === clubId ? f(c) : c)) });
@@ -22,6 +22,7 @@ export function acceptOffer(world: World, clubId: string, offerId: string): Worl
   const deal: SponsorDeal = {
     id: o.id.replace(/^so-/, 'sd-'), slot: o.slot, name: o.name, type: o.type, base: o.base, bonuses: o.bonuses,
     termine: o.termine, termineDone: 0, untilSeason: from + o.years - 1, satisfaction: 65, relegationExit: o.relegationExit,
+    loyalty: o.loyalty ?? SPON_LOYALTY.START, since: o.since ?? from,
   };
   const w = setClub(world, clubId, (c) => ({
     ...c,
@@ -49,7 +50,8 @@ export function negotiateOffer(world: World, clubId: string, offerId: string, as
   const o = club.sponsors.offers.find((x) => x.id === offerId);
   if (!o || o.round >= SPON.MAX_ROUNDS) return { world, result: 'final' };
   const gm = businessManager(world, clubId);
-  const limit = o.limit * (1 + (gm ? gm.skill * 0.004 : 0));
+  const spm = sponsorManager(world, clubId);
+  const limit = o.limit * (1 + (gm ? gm.skill * 0.004 : 0) + (spm ? spm.skill * SPONSOR_WORK.LIMIT_PER_POINT : 0));
   const termCost = Math.max(0, o.termine - ask.termine) * SPON.TERMIN_VALUE * o.base - Math.max(0, ask.termine - o.termine) * SPON.TERMIN_VALUE * o.base * 0.5;
   const effective = ask.base + termCost;
   const round = o.round + 1;

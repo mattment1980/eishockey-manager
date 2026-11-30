@@ -1,0 +1,38 @@
+import { backerOptions, hasPatron, patronMoodLabel, BACKER } from '@ehm/core';
+import { useStore } from '../../store.tsx';
+import { euro } from '../../labels.ts';
+
+/** Geldgeber je Vereinstyp: Mäzen, Konzern, Spendenaufruf, toleranter Vorstand */
+export function BackerCard() {
+  const { world, club, askBacker } = useStore();
+  if (!club) return null;
+  const opts = backerOptions(world, club);
+  const b = club.backer;
+  const tolerant = club.profile === 'development' || club.profile === 'promoted';
+  return (
+    <section className="card backers" data-tour="backers">
+      <h3>Geldgeber</h3>
+      {club.profile === 'patron' && (
+        <p className="small">
+          {hasPatron(club)
+            ? <>Der Mäzen ist <b>{patronMoodLabel(b.mood)}</b> und gibt in dieser Saison <b>{euro(b.grant)}</b> dazu (steckt schon im Etat). Seine Laune folgt dem Vertrauen des Vorstands; fällt sie unter {BACKER.PATRON_QUIT_BELOW}, steigt er aus.</>
+            : <>Der Mäzen hat sich zurückgezogen – es gibt keinen festen Zuschuss mehr.</>}
+        </p>
+      )}
+      {club.profile === 'corporate' && <p className="small">Der Konzern im Rücken hilft in der Not – der Vorstand sieht das aber als Schwäche.</p>}
+      {club.profile === 'tradition' && <p className="small">Ein Traditionsverein kann in der Not auf seine Fans zählen.</p>}
+      {tolerant && <p className="small">Ein {club.profile === 'promoted' ? 'Aufsteiger' : 'Ausbildungsverein'} hat einen geduldigen Vorstand: Schulden kosten nur halb so viel Vertrauen. Einen Geldgeber für die Not gibt es nicht.</p>}
+      {opts.map((o) => (
+        <div key={o.action} className="backer-opt">
+          <div className="row-between">
+            <b>{o.label}</b>
+            <button className="btn" disabled={!o.available} onClick={() => askBacker(o.action)} data-tip={o.reason ?? o.text}>
+              {o.action === 'donation' ? `ca. ${euro(o.amount)}` : euro(o.amount)}
+            </button>
+          </div>
+          <p className="muted small">{o.reason ? `${o.reason} ` : ''}{o.text}</p>
+        </div>
+      ))}
+    </section>
+  );
+}

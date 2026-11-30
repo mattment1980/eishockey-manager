@@ -2,7 +2,7 @@ import type { World, Player, News, Position } from '@ehm/schema';
 import { makeContract, EMPTY_MARKET } from '@ehm/schema';
 import {
   Rng, overall, toDisplay, ageOn, beginSeason, seedChemistry, refreshLineup, standardTerms, contractCost, TARGET,
-  regionOf, restructureFailures, DEBT, archiveSeason, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium,
+  regionOf, restructureFailures, DEBT, fansChange, MARKET_VALUE, archiveSeason, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium,
 } from '@ehm/core';
 import type { Club, League } from '@ehm/schema';
 import { NEWCOMER_CITIES, NEWCOMER_COLORS, NEWCOMER_NICKS, REAL_COMBOS, STRONG_IMPORTS, FRESH_LEVELS } from './leagueSystem.ts';
@@ -174,6 +174,13 @@ export function seasonTransition(input: World): World {
     const fb = fanBase.get(c.id)!;
     if (human.has(c.id) && Math.abs(fb.delta) >= 0.5) say(`Fanbasis ${fb.delta > 0 ? 'wächst' : 'schrumpft'} um ${Math.abs(fb.delta).toFixed(1).replace('.', ',')} Punkte auf ${Math.round(c.fanBase + fb.delta)}${fb.reasons.length ? ` (${fb.reasons.join(', ')})` : ''}.`, true);
   }
+  // Fansegmente: Loyalität ändert sich einmal je Saison (Auf-/Abstieg wirkt mit)
+  const moveOf = (id: string) => lg.moves.find((m) => m.clubId === id)?.kind ?? null;
+  const fansNext = new Map(world.clubs.map((c) => [c.id, fansChange(world, c, moveOf(c.id))]));
+  for (const c of world.clubs) {
+    const fc = fansNext.get(c.id)!;
+    if (human.has(c.id) && fc.notes.length) say(`Fans: ${fc.notes.join(', ')}.`, true);
+  }
   let w: World = { ...world, season: next, date: `${next}-08-01`, players, market: { ...structuredClone(EMPTY_MARKET), news: [...news, ...world.market.news].slice(0, 120), credibility: world.market.credibility } };
 
   // Ligen setzen, Regionalliga-Absteiger ohne Personal, neue Vereine aus der Regionalliga
@@ -274,7 +281,9 @@ export function seasonTransition(input: World): World {
   // Staff: Verträge laufen weiter, Staff-Markt wird aufgefüllt
   w = ensureStaff(extendStaffContracts(w, next));
   // Stimmung im Umfeld pendelt über den Sommer Richtung Mitte; Event-Boni verfallen
-  w = { ...w, clubs: w.clubs.map((c) => ({ ...c, fanBase: Math.round(Math.max(1, Math.min(100, c.fanBase + (fanBase.get(c.id)?.delta ?? 0))) * 10) / 10, mood: { fans: Math.round(50 + (c.mood.fans - 50) * 0.6), sponsors: Math.round(50 + (c.mood.sponsors - 50) * 0.6) }, events: { ...c.events, attendance: null, gameOfSeason: null, pending: null, plan: [] } })) };
+  w = { ...w, clubs: w.clubs.map((c) => ({ ...c, fanBase: Math.round(Math.max(1, Math.min(100, c.fanBase + (fanBase.get(c.id)?.delta ?? 0))) * 10) / 10, fans: fansNext.get(c.id)?.fans ?? c.fans,
+    // Ruf bei Sponsoren nach Zwangsabstieg/Insolvenz
+    sponsors: failed.includes(c.id) ? { ...c.sponsors, stainUntil: next + MARKET_VALUE.STAIN_SEASONS - 1 } : c.sponsors, mood: { fans: Math.round(50 + (c.mood.fans - 50) * 0.6), sponsors: Math.round(50 + (c.mood.sponsors - 50) * 0.6) }, events: { ...c.events, attendance: null, gameOfSeason: null, pending: null, plan: [] } })) };
   return { ...beginSeason(w, w.seed + next), offseason: null };
 }
 

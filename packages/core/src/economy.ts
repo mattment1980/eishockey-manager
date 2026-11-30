@@ -5,13 +5,14 @@ import { teamStrength } from './lineup.ts';
 import { perkCost } from './market/index.ts';
 import { sponsorAnnual, sponsorMonth, sponsorSeasonEnd } from './sponsors/index.ts';
 import { beginSeasonStadium, expectedHomeGame, expectedShopSeason, settleHomeGame, shopMonth, stadiumMonth, type GameForecast } from './stadium/index.ts';
-import { E, PLAN, DEBT, BUDGET_PLAN, CALC } from './config/economy.ts';
+import { E, PLAN, DEBT, BUDGET_PLAN, CALC, MARKET_VALUE, BACKER } from './config/economy.ts';
 import { marketValue } from './marketValue.ts';
 import { SLOT } from './sponsors/catalog.ts';
 import { activeDeals } from './sponsors/offers.ts';
 import { isHuman } from './managers.ts';
 import { addNews } from './news.ts';
 import { fmtK } from './format.ts';
+import { aiBackerMonth, backerSeason, hasPatron, patronGrant } from './backers.ts';
 
 /**
  * Wirtschaft (Basis): Ticketing, Catering, Fanshop, Sponsoren, Medien, Gehälter, Halle, Reisen, Verwaltung.
@@ -34,7 +35,7 @@ export const EXPENSE: LedgerCategory[] = ['salaries', 'perks', 'bonus', 'staff',
 /** Kreditlinie eines Vereins in Euro (positiv); darunter gilt eine Transfersperre */
 export const creditLine = (club: Club): number => Math.round(club.finances.budget * DEBT.CREDIT_LINE[club.profile]);
 
-export { E, DEBT };
+export { E, DEBT, MARKET_VALUE, BACKER };
 
 export const GOAL_LABEL = {
   title: 'Finale erreichen', semifinal: 'Halbfinale erreichen', quarterfinal: 'Direkt ins Viertelfinale',
@@ -64,7 +65,7 @@ function homeGames(world: World, clubId: string): number {
  * Erwartete Einnahmen einer Saison (Grundlage des Etats): Sponsoren aus laufenden Verträgen plus erwarteter Anteil freier Flächen
  * (Marktwert) und Boni, Medien, Heimspiele (Tickets, Catering netto), Fanshop netto, Playoff-Heimspiele nach Saisonziel.
  */
-export function expectedIncome(world: World, club: Club, goal: Club['seasonGoal'] = club.seasonGoal): { sponsors: number; media: number; matchday: number; playoffs: number; total: number } {
+export function expectedIncome(world: World, club: Club, goal: Club['seasonGoal'] = club.seasonGoal): { sponsors: number; media: number; matchday: number; playoffs: number; backer: number; total: number } {
   const lf = leagueOfClub(world, club.id).budgetFactor;
   const mv = marketValue(world, club).total;
   const deals = activeDeals(club, world.season);
@@ -77,7 +78,9 @@ export function expectedIncome(world: World, club: Club, goal: Club['seasonGoal'
   const exp = expectedHomeGame(world, club);
   const matchday = games * (exp.tickets + exp.catering) + expectedShopSeason(club);
   const playoffs = (goal ? CALC.PLAYOFFS[CALC.PLAYOFFS_BY_GOAL[goal]] : 0) * exp.tickets;
-  return { sponsors, media, matchday, playoffs, total: sponsors + media + matchday + playoffs };
+  // Mäzen-Verein: fester Zuschuss (Teil des Etats; gleicht einen kleinen Standort aus)
+  const backer = patronGrant(world, club);
+  return { sponsors, media, matchday, playoffs, backer, total: sponsors + media + matchday + playoffs + backer };
 }
 
 /**
@@ -106,6 +109,7 @@ export function beginSeasonFinances(world: World): World {
     return {
       ...c,
       seasonGoal: goal,
+      backer: { ...c.backer, grant: inc.backer },
       finances: {
         ...c.finances,
         budget,
@@ -180,6 +184,7 @@ export function closeMonth(world: World, month: string, place: (clubId: string) 
     x = book(x, month, 'staff', -pay.staff / 12);
     x = book(x, month, 'sponsors', sponsorAnnual(c, world.season) / 12);
     x = book(x, month, 'media', c.finances.mediaIncome / 12);
+    if (hasPatron(c) && c.backer.grant) x = book(x, month, 'subsidy', c.backer.grant / 12);
     const shop = shopMonth(world, c, month);
     x = book(x, month, 'merch', shop.revenue);
     x = book(x, month, 'matchday', -shop.costs);
@@ -191,12 +196,14 @@ export function closeMonth(world: World, month: string, place: (clubId: string) 
     const ratio = (pay.players + pay.perks + pay.staff) / Math.max(1, c.finances.salaryBudget);
     if (ratio > 1.0) conf -= Math.min(PLAN.TRUST_OVERSPEND_MAX, (ratio - 1) * PLAN.TRUST_OVERSPEND);
     // Schulden: Zinsen, Vertrauen, Transfersperre unter der Kreditlinie (DEBT)
+    // Ausbildungsverein und Aufsteiger: toleranter Vorstand
+    const tol = c.profile === 'development' || c.profile === 'promoted' ? BACKER.TOLERANT : 1;
     if (x.finances.balance < 0) {
       x = book(x, month, 'interest', Math.round((x.finances.balance * DEBT.INTEREST_YEAR) / 12));
-      conf -= DEBT.TRUST_NEGATIVE;
+      conf -= DEBT.TRUST_NEGATIVE * tol;
     }
     const below = x.finances.balance < -creditLine(x);
-    if (below) conf -= DEBT.TRUST_BELOW_LINE - DEBT.TRUST_NEGATIVE;
+    if (below) conf -= (DEBT.TRUST_BELOW_LINE - DEBT.TRUST_NEGATIVE) * tol;
     if (below !== x.finances.frozen) {
       x = { ...x, finances: { ...x.finances, frozen: below } };
       if (isHuman(x)) news.push({ date: world.date, kind: 'info', mine: true, text: below
@@ -213,6 +220,8 @@ export function closeMonthsBetween(world: World, fromIso: string, toIso: string,
   let w = world;
   for (const m of monthsBetween(monthKey(fromIso), monthKey(toIso))) {
     w = closeMonth(w, m, place);
+    // KI: in der Not Mäzen, Konzern oder Fans um Geld bitten
+    w = aiBackerMonth(w);
     // Stadion: Preise der KI und des Geschäftsführers
     w = stadiumMonth(w);
     // Sponsoren: Zufriedenheit, Ausstiege, Angebote für freie Flächen
@@ -269,7 +278,7 @@ export function liquidityForecast(world: World, clubId: string): ForecastMonth[]
   const pay = payrollOf(world, clubId);
   const game = expectedHomeGame(world, club);
   const shopM = expectedShopSeason(club) / 12;
-  const monthly = { inc: (sponsorAnnual(club, world.season) + club.finances.mediaIncome) / 12 + shopM, exp: (pay.players + pay.perks + pay.staff) / 12 + adminPerMonth(world, club) };
+  const monthly = { inc: (sponsorAnnual(club, world.season) + club.finances.mediaIncome + (hasPatron(club) ? club.backer.grant : 0)) / 12 + shopM, exp: (pay.players + pay.perks + pay.staff) / 12 + adminPerMonth(world, club) };
   const startMonth = out.length && out[out.length - 1].month >= current ? nextMonth(out[out.length - 1].month) : current;
   balance = running;
   for (const m of monthsBetween(startMonth, end)) {
@@ -302,6 +311,7 @@ export function seasonEndDebt(world: World, season: number): World {
     }
     return { ...c, finances: f };
   });
-  return addNews({ ...world, clubs, fired }, news);
+  // Mäzen-Stimmung nach der Saison (Ausstieg möglich)
+  return backerSeason(addNews({ ...world, clubs, fired }, news));
 }
 
