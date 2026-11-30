@@ -1,6 +1,6 @@
 # Wirtschaft: Einnahmen, Etat, Kalkulation, Schulden
 
-Stand: 30.11.2026 · **Deployment 2 von 3** (Arbeitsplan im Claude-Projekt `arbeitsplan-wirtschaft.md`, Konzept `wirtschaft-marktwert.md`) · Stadion und Zuschauer: `stadion.md`, Sponsoren: `sponsoring.md`
+Stand: 30.11.2026 · **Deployment 3 von 3** (Wirtschafts-Block vor dem Test abgeschlossen) (Arbeitsplan im Claude-Projekt `arbeitsplan-wirtschaft.md`, Konzept `wirtschaft-marktwert.md`) · Stadion und Zuschauer: `stadion.md`, Sponsoren: `sponsoring.md`
 
 ## Entscheidungen Matthias (30.11.2026)
 
@@ -8,7 +8,9 @@ Stand: 30.11.2026 · **Deployment 2 von 3** (Arbeitsplan im Claude-Projekt `arbe
 2. **Saisonkalkulation** im Finanzen-Reiter über **Annahmen-Schalter** (je fünf Stufen), keine freie Eingabe je Zeile; festschreibbar.
 3. **Schulden müssen weh tun** – für Manager und KI gleich; die KI handelt vorsichtig.
 4. **Kein Freistellen mit Abfindung.** Stattdessen im Sanierungsfall **kostenlose Vertragsauflösung wegen drohender Insolvenz**, Ersatz durch Talente. Gelingt die Sanierung nicht: **Zwangsabstieg**, in der untersten Profiliga **Insolvenz** (Nachrücker füllen die Plätze). Punktabzug gibt es nicht.
-5. **Einnahmen bestimmen den Etat** (D2): Marktwert aus Standort, Vereinstyp (Tradition höher), Fans, Erfolg; Standortunterschied Faktor 2–3 als leicht änderbare Stellschraube; **echte Städte**, Spitznamen Fantasie ohne Präfix (Liste im Projekt `staedteliste.md`). Noch offen (D3): Fans und Sponsoren mit Loyalität, Mäzen & Co., Reiter „Standort“.
+5. **Einnahmen bestimmen den Etat** (D2): Marktwert aus Standort, Vereinstyp (Tradition höher), Fans, Erfolg; Standortunterschied Faktor 2–3 als leicht änderbare Stellschraube; **echte Städte**, Spitznamen Fantasie ohne Präfix (Liste im Projekt `staedteliste.md`). 
+6. **Marktwert nur qualitativ** anzeigen (sechs Stufen, Faktoren stärkt/neutral/bremst).
+7. **D3:** drei Fansegmente, nicht an Platzbereiche gekoppelt, **Loyalität getrennt von Stimmung**; Sponsoren mit Loyalität; **Sponsorenmanager als eigene Rolle** neben dem Geschäftsführer; **Mäzen „spürbar“** (fester Zuschuss 10–15 %, Bitte einmal je Saison, Ausstieg unter Stimmung 20); Reiter „Standort“ mit Stadtbildern. Später mit Stadionausbau: Faktor „Stadionerlebnis“.
 
 ## Geldflüsse (Ledger-Kategorien, `core/economy.ts`)
 
@@ -27,20 +29,60 @@ Typische Verteilung (Startwelt, Ø je Verein, Saison 1): Liga 1 – Einnahmen �
 | Ligabasis | Liga 1: 6,0 Mio. € · Liga 2: 1,6 Mio. € · Liga 3: 430 T€ |
 | Standort | Einwohnerklasse A 1,35 · B 1,15 · C 1,0 · D 0,87 · E 0,76; Spreizung `SPREAD` (1 = wie angegeben); fester Wert je Verein im Editor/CSV möglich; alte Spielstände: Klasse aus der Hallengröße |
 | Vereinstyp | Tradition 1,12 · Konzern 1,08 · Mäzen 1,0 · Ausbildung 0,92 · Aufsteiger 0,88 |
-| Fanbasis | 1 + (Fanbasis − 50) × 0,005 |
+| Fanbasis | 1 + (Fanbasis − 50) × 0,005 + (Treue aller Fans − 50) × 0,003 (`FANS_LOYALTY`) |
 | Erfolg | relative Endplatzierung der letzten 3 Saisons (Gewichte 50/30/20 %), ±17,5 % |
-| Image | 1 (kommt mit Ereignissen) |
+| Image | 1 (Platz für „Stadionerlebnis“ mit Stadionausbau 12b und Vereinsereignisse) |
+| Sponsorenarbeit | ohne Sponsorenmanager 0,93; mit: 1 + (Vermarktung − 10) × 0,012 (Wert 20 ≈ +12 %) – `SPONSOR_WORK` |
 
 Gemessen (Startwelt): großer/kleiner Standort je Liga Faktor 2,3 (Liga 1: Hamburg 11,3 Mio. €, Tübingen 4,9 Mio. €).
 
 ## Sponsorenangebote
 
-Angebot = **Marktwert** × Anteil der Fläche × Stimmung der Partner (Sponsoren- und Fanstimmung, 0,85–1,15) × Zahlungsfreude des Typs × Zufall (0,9–1,1); danach Nachverhandlung und Boni wie bisher (`sponsoring.md`). Sponsoren hängen **nicht mehr am Etat** – damit schaukelt sich nichts mehr auf, und Krisenvereine verlieren nicht automatisch ihre Partner.
+Angebot = **Marktwert** × Anteil der Fläche × Stimmung der Partner (Sponsoren- und Fanstimmung, 0,85–1,15) × Ruf (nach Zwangsabstieg/Insolvenz 2 Saisons × 0,7, `STAIN`) × Zahlungsfreude des Typs × Zufall (0,9–1,1); danach Nachverhandlung und Boni wie bisher (`sponsoring.md`). Sponsoren hängen **nicht mehr am Etat** – damit schaukelt sich nichts mehr auf, und Krisenvereine verlieren nicht automatisch ihre Partner.
+
+### Sponsoren-Loyalität (D3, `SPON_LOYALTY`, `sponsors/season.ts`)
+
+- Jeder Vertrag hat **Loyalität** 0–100 und „Partner seit“. Neue Partner starten bei 20; Startwelt 20–65 je nach Jahren.
+- Am Saisonende: Loyalität ± Tempo des Typs × (Zufriedenheit − 45) × 0,35 (höchstens ±15). Tempo: Mittelstand 1,2 · Brauerei 1 · Autohaus 0,9 · Bank 0,7 · Start-up 0,5 · Konzern 0,3.
+- Wirkung: **Verlängerung** mit Aufschlag (Loyalität 100 ≈ +20 %, unter 30 leicht weniger), Verlängerungsangebot schon bei geringerer Zufriedenheit; **verzeihen** (Kündigungsschwelle sinkt um Loyalität × 0,12); ab 60 **bleibt** ein Partner mit Abstiegsklausel auch nach dem Abstieg.
+- Anzeige qualitativ am Vertrag: lose Bindung / gewachsene Bindung / treuer Partner / enge Bindung, dazu „seit“.
+
+### Sponsorenmanager (D3, Staff-Rolle `sponsorManager`, `SPONSOR_WORK`)
+
+- Eigene Stelle neben dem Geschäftsführer (Entscheidung Matthias), Wert „Vermarktung“, Grundgehalt 60 T€ × Gehaltsniveau der Liga, höchstens einer.
+- Wirkt als Faktor **Sponsorenarbeit** im Marktwert (siehe oben), hebt die Schmerzgrenze der Partner in Verhandlungen (+0,5 % je Wertpunkt, zusätzlich zum Geschäftsführer) und bringt ab Wert 13 im Sommer ein Angebot mehr je Fläche.
+- KI: 70 % der Vereine haben einen (deterministisch je Verein, `ensureStaff`).
+
+## Fans: drei Segmente (D3, `core/fans.ts`, `FANS`)
+
+- **Treue Fans**, **Gelegenheit & Familien**, **Business** – je Anteil an der Fanbasis und **Loyalität** 0–100 (50 neutral). Nicht an Platzbereiche gekoppelt.
+- Startwerte nach Vereinstyp (Tradition: viele, sehr treue Kernfans; Konzern: mehr Business, weniger Treue; Aufsteiger: Gelegenheitsfans wenig gebunden). Alte Spielstände: Startwerte, gespeichert ab dem ersten Saisonwechsel.
+- **Loyalität ändert sich einmal je Saison** (`fansChange`, Saisonwechsel): Fanstimmung über die Saison, Tabellenplatz, Eigengewächse (treue Fans), Familienaktionen (Gelegenheit), Erlebnis in der Halle, Sponsorenstimmung (Business); Abstieg −8, Aufstieg +4 (× Tempo: treue Fans 0,5, Gelegenheit 1, Business 0,8); höchstens ±8, leichte Rückkehr zum Startwert. Gelegenheitsfans wachsen mit Erfolg (Anteil ±2 % je Saison).
+- **Wirkung:** Nachfrage je Heimspiel ±6 % (Faktor „Treue der Fans“), negative Sportfaktoren (Tabelle, Form) gedämpft um Anteil × Loyalität der treuen Fans × 0,9, Preisempfindlichkeit (Elastizität × 1 ± 30 %), Dauerkarten ±25 % nach Loyalität der treuen Fans, Marktwert (siehe oben).
+- Die kurzfristige **Fanstimmung** (`mood.fans`) bleibt wie bisher.
+
+## Geldgeber je Vereinstyp (D3, `core/backers.ts`, `BACKER`)
+
+| Vereinstyp | Geldgeber | Regel |
+|---|---|---|
+| Mäzen | fester Zuschuss | 11 % des **Durchschnittsetats der Liga** × (0,75 + Mäzen-Stimmung/200) – gleicht so einen kleinen Standort aus; ist Teil der erwarteten Einnahmen (Etat), monatlich gebucht („Zuschüsse“) |
+| Mäzen | um Geld bitten | einmal je Saison, 7 % des Etats; Chance 35 % ± Stimmung, +15 % bei Konto im Minus; Ja kostet 12, Nein 6 Stimmung |
+| Mäzen | Stimmung | je Saison nach Vorstandsvertrauen ±10, Rückkehr Richtung 60; **unter 20 steigt er aus** (Zuschuss entfällt dauerhaft) |
+| Konzern | Konzernzuschuss | einmal je Saison 8 % des Etats, Chance 80 % (weniger bei geringem Vertrauen), kostet 8 Vertrauen (Nein: 3) |
+| Tradition | Spendenaufruf | nur bei Konto im Minus, einmal je Saison: Fanbasis × 1.800 € × Loyalität der treuen Fans / 50 × Etatfaktor der Liga; Fanstimmung −3 |
+| Ausbildung, Aufsteiger | toleranter Vorstand | Vertrauensverlust durch Schulden halbiert |
+
+Anzeige und Knöpfe: Karte „Geldgeber“ unter Verein › Finanzen und › Standort. Die KI fragt bei Konto im Minus selbst (`aiBackerMonth`).
+
+## Reiter „Standort“ (Verein › Standort)
+
+Stadtbild (eigenes Bild `city/<stadt>` oder nach Größe `city/typ-grossstadt|mittelstadt|kleinstadt`, sonst Platzhalter; Liste mit Prompts im Projekt `bilder-standort.md`), Einwohnerklasse, Vereinstyp, Liga, Fanbasis; Ansehen bei Sponsoren; Fansegmente mit Treue; Geldgeber.
 
 ## Saisonplanung (Saisonbeginn, `beginSeasonFinances`)
 
 - **Saisonziel** nach Kaderstärke in der Liga.
-- **Erwartete Einnahmen** (`expectedIncome`): Sponsoren aus laufenden Verträgen + 15 % erwartete Boni/Nachträge (`CALC.SPONSOR_EXTRA`) + die Hälfte des Marktwerts freier Flächen; Medien; Heimspiele (Tickets, Catering netto) und Fanshop; Playoff-Heimspiele nach Saisonziel.
+- **Erwartete Einnahmen** (`expectedIncome`): Sponsoren aus laufenden Verträgen + 15 % erwartete Boni/Nachträge (`CALC.SPONSOR_EXTRA`) + die Hälfte des Marktwerts freier Flächen; Medien; Heimspiele (Tickets, Catering netto) und Fanshop; Playoff-Heimspiele nach Saisonziel; Mäzen-Zuschuss.
+- **Startwelt:** Der Etat der ersten Saison wird geplant, wenn Staff und Sponsorenverträge stehen (`generateWorld`) – vorher endete die erste Saison deutlich im Plus (Liga 1 +770 T€ → jetzt +460 T€).
 - **Etat = erwartete Einnahmen × 0,99** (`BUDGET_PLAN.TARGET`) − Sanierungskürzung der Vorsaison.
 - **Gehaltsrahmen** = Etat − Verwaltung (mind. 12 %) − Halle − Reisen, höchstens 72 % des Etats.
 - **Verwaltung & Betrieb** = Etat − Gehälter − Halle − Reisen, mindestens 12 % des Etats (Geschäftsstelle, Nachwuchs, Spielbetrieb, Umfeld). Weil der Etat aus den Einnahmen kommt, gibt ein Verein ungefähr aus, was er einnimmt.
@@ -83,6 +125,17 @@ Angebot = **Marktwert** × Anteil der Fläche × Stimmung der Partner (Sponsoren
 - **Verwaltung als Ausgleichsposten** gab den ganzen Etat aus, auch wenn das Geld nicht hereinkam – jetzt gedeckelt durch die erwarteten Einnahmen.
 
 ## Messung (`npx tsx scripts/wirtschaft-check.ts 6 2026`)
+
+**Stand Deployment 3**, 6 Saisons:
+
+| | Ergebnis Ø (% der Einnahmen), Saison 1 | Saison 2–6 | Personal | Verwaltung | Vereine im Minus |
+|---|---|---|---|---|---|
+| Liga 1 | +2,9 % | +0,6 bis +3,7 % | 51–54 % | 35–38 % | 1–2 von 14 |
+| Liga 2 | +8,1 % | −0,4 bis +5,7 % | 52–58 % | 23–26 % | 0–3 von 14 |
+| Liga 3 | +9,0 % | +1,7 bis +3,6 % | 40–46 % | 25–29 % | 1–4 von 26 |
+
+Sanierungsfälle 0–8 je Sommer, 1 Insolvenz eines Regionalliga-Aufsteigers in 6 Saisons. Liga 3 stabiler als in D2 (dort −0,1 bis +1,5 %, bis 9 Vereine im Minus). Saison 1 in Liga 2/3 bleibt höher (Startwelt ohne Erfolgshistorie, Zuschauer über Erwartung) – beobachten.
+
 
 **Stand Deployment 2**, 6 Saisons (Saison 1 ohne Erfolgshistorie höher):
 

@@ -22,7 +22,7 @@ Reihenfolge der V1.1 wird vor dem Start mit Matthias festgelegt. Erledigtes wand
 **Wirtschaft vor dem Test (Arbeitsplan im Projekt `arbeitsplan-wirtschaft.md`)**
 - ~~Deployment 1~~ online 30.11.2026
 - Deployment 2 (echte Städte, Marktwert, Etat aus Einnahmen) gebaut auf Branch `marktwert`, wartet auf Freigabe
-- Deployment 3: Sponsoren-Loyalität, drei Fansegmente (Loyalität ≠ Stimmung), Mäzen/Konzernzuschuss/Spendenaufruf, **Sponsorenmanager** (einstellbar, Skill hebt den Sponsorenwert und erleichtert Verhandlungen; Abgrenzung zum Geschäftsführer `businessManager` klären), Ruf bei Sponsoren nach Zwangsabstieg, Reiter „Standort“ mit Stadtbildern
+- Deployment 3: **gebaut** (Fansegmente, Sponsoren-Loyalität, Geldgeber, Sponsorenmanager, Reiter „Standort“) – offen: **Stadtbilder** für den Standort (Projekt `bilder-standort.md`, bis dahin Platzhalter)
 
 
 **Vorgemerkt von Matthias (30.11.2026, Reihenfolge offen – Details im Projekt `uebergabe-stand.md`)**
@@ -77,7 +77,9 @@ Reihenfolge der V1.1 wird vor dem Start mit Matthias festgelegt. Erledigtes wand
 - Vertragsgespräche mit Staff ausbauen, Ersatzlizenz bei Langzeitverletzung
 
 **Beobachten**
-- Wirtschaft: Personalanteil 45–58 % (Ziel 55–65 %) – Gehälter kommen aus dem Markt; Sanierungsfälle steigen über die Saisons (bis 12 je Sommer) – mit D3 (Loyalität) prüfen
+- Wirtschaft: Personalanteil 40–58 % (Ziel 55–65 %) – Gehälter kommen aus dem Markt; Sanierungsfälle nach D3 0–8 je Sommer
+- Wirtschaft: Saison 1 in Liga 2/3 bei +8–9 % (Startwelt ohne Erfolgshistorie, Zuschauer über Erwartung) – beobachten
+- Fansegmente: Stärke der Wirkung (Nachfrage ±6 %, Dauerkarten ±25 %) nach Tester-Feedback prüfen; Mäzen-Ausstieg im Spiel beobachten
 - Heimsiege 58,2 % knapp über Ziel (seit D2, Zufall durch neue Kader?) – beobachten
 - Kalibrierung: Ein-Tor-Spiele und Verlängerungen am unteren Rand, Corsi > 2:1 noch über 5 % (`docs/kalibrierung.md`)
 - Wirtschaft: seit den KI-Events höhere Gewinne (490–560 statt 285–350 T€), Auslastung 80–81 % (Ziel 75–80 %); bei Bedarf Sponsorenbeträge leicht senken
