@@ -1,6 +1,6 @@
 /** Vorbericht und Three Stars (V1.1 Phase 1) */
 import { describe, it, expect } from 'vitest';
-import { simulateMatch, threeStars, winningGoalScorer, matchPreview, matchInputFor, nextFixtureOf, humanClub, Narrator, friendlyContext } from '@ehm/core';
+import { simulateMatch, threeStars, winningGoalScorer, matchPreview, matchInputFor, nextFixtureOf, humanClub, Narrator, friendlyContext, friendlyPreview } from '@ehm/core';
 import { world, input, comp } from './helpers.ts';
 import { human60 } from './fixtures.ts';
 
@@ -87,5 +87,16 @@ describe('Live-Spiel: Szenen', () => {
     expect(thinScenes([sc(100, 'chance'), sc(101, 'goal')]).map((s: { kind: string }) => s.kind)).toEqual(['goal']);
     expect(thinScenes([sc(100, 'goal'), sc(101, 'goal')])).toHaveLength(2);
     expect(thinScenes([sc(100, 'goal'), sc(101, 'chance')])).toHaveLength(1);
+  });
+});
+
+describe('Vorbericht Testspiel (L-01)', () => {
+  it('ohne Tabelle und Form, mit Stärke, Torhüter und Schlagzeile', () => {
+    const clubs = world.clubs.filter((c) => c.leagueId === world.clubs[0].leagueId && c.matchplan);
+    const pv = friendlyPreview(world, [clubs[0], clubs[1]], world.date);
+    expect(pv.friendly).toBe(true);
+    expect(pv.meetings).toEqual([]);
+    for (const t of pv.teams) { expect(t.place).toBeNull(); expect(t.form).toEqual([]); expect(t.strength).toBeGreaterThan(0); expect(t.goalie).not.toBeNull(); }
+    expect(pv.headline).toMatch(/Testspiel/);
   });
 });

@@ -22,7 +22,7 @@ export function PreviewCard({ preview: pv, sides }: { preview: MatchPreview; sid
   return (
     <section className="card flush preview-card" data-tour="preview">
       <Scene img="match/vorbericht" className="pv-head" color={sides[0].colors.primary}>
-        <span className="pv-kicker">Vorbericht{pv.derby ? ' · Derby' : pv.topGame ? ' · Spitzenspiel' : ''}</span>
+        <span className="pv-kicker">Vorbericht{pv.friendly ? ' · Testspiel' : pv.derby ? ' · Derby' : pv.topGame ? ' · Spitzenspiel' : ''}</span>
         <b className="pv-headline">{pv.headline}</b>
       </Scene>
       <div className="pv-teams">
@@ -31,7 +31,7 @@ export function PreviewCard({ preview: pv, sides }: { preview: MatchPreview; sid
           return (
             <div key={c.id} className={`pv-team${i ? ' away' : ''}`} style={{ '--club': c.colors.primary } as CSSProperties}>
               <span className="pv-crest"><Crest club={c} size={40} /></span>
-              <span className="pv-name"><ClubName c={c} /><small>{t.place ? `Platz ${t.place}` : 'Saisonstart'} · {role(i as 0 | 1)}</small></span>
+              <span className="pv-name"><ClubName c={c} /><small>{t.place ? `Platz ${t.place}` : pv.friendly ? 'Vorbereitung' : 'Saisonstart'} · {role(i as 0 | 1)}</small></span>
               <span className="formpills">{t.form.map((f, k) => <i key={k} className={`fp fp-${FORM_CLASS[f]}`}>{f.startsWith('S') ? 'S' : 'N'}{f.endsWith('nV') ? <sup>V</sup> : null}</i>)}</span>
             </div>
           );

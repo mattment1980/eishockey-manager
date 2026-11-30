@@ -1,6 +1,6 @@
 # Übergabe – Einstieg für jede Sitzung
 
-Stand: 30.11.2026 · **V1.1 Phase 1 und Lieferung 2 online** · `SCHEMA_VERSION` 22 · Rücksprungpunkt V0.99 = Branch `release/v0.99`
+Stand: 30.11.2026 · **V1.1 Phase 1 und Lieferung 2 online** · `SCHEMA_VERSION` 22 · Rücksprungpunkte: `release/v1.01` (Lieferung 2, 30.11.2026), `release/v0.99`
 
 Dieses Dokument bleibt kurz: nur Stand, nächste Schritte und Wegweiser. Verlauf und Details stehen in den unten verlinkten Dateien – nur lesen, wenn die Aufgabe sie braucht.
 
@@ -12,10 +12,7 @@ Dieses Dokument bleibt kurz: nur Stand, nächste Schritte und Wegweiser. Verlauf
 
 ## Nächste Schritte
 
-1. V1.1 Phase 1 gebaut (Vorbericht, Three Stars, Tour, Hilfe, Feedback-Datei, Live-Spiel sichern) – als Nächstes Test mit Testspielern
-2. **Lieferung 2 „Gehälter und Wirtschaft“ online** (30.11.2026, inkl. KI-Ausgaben, Knappheitsmarkt, Stadtbilder); als Nächstes W-07 Playoff-Einnahmen analysieren, Hinweis „Abstiegsgefahr – Ligavertrag empfohlen“; Backlog auf sieben Fächer umstellen (Projekt `backlog-uebersicht.md`)
-3. Danach Lieferung 3: Spielernoten 1–6 und Magazin „Eiszeit“ (Projekt `spielernoten.md`, `magazin-eiszeit.md`)
-4. Phase 2 laut `docs/backlog.md`; Bande/Eis-Sponsoren und Sound 2 ganz am Ende
+Nur Fach 1 „Jetzt“ in `docs/backlog.md` (dort die einzige Liste mit Regeln). Stand 30.11.2026: W-07 Playoff-Einnahmen, L-02 Lieferung 3 (Spielernoten, Magazin „Eiszeit“). Paket „Kleinkram“ auf Zweig `kleinkram`, Deploy nach Freigabe.
 
 ## Wegweiser
 
@@ -23,7 +20,7 @@ Dieses Dokument bleibt kurz: nur Stand, nächste Schritte und Wegweiser. Verlauf
 |---|---|
 | Arbeitsregeln, Aufbau des Codes | `CLAUDE.md` |
 | eine Zahl / einen Balancing-Wert ändern | `docs/parameter.md` → `packages/core/src/config/`, prüfen mit `pnpm check:params <bereich>` |
-| wissen, was offen ist (V1.1, Parking Lot, Beobachten) | `docs/backlog.md` |
+| wissen, was offen ist (sieben Fächer, Kennungen wie W-07) | `docs/backlog.md` |
 | Grundsatzentscheidungen von Matthias | `docs/entscheidungen.md` |
 | Pakete, Ablauf eines Spieltags | `docs/aufbau.md` |
 | wissen, was wann gebaut wurde | `CHANGELOG.md` |
@@ -35,5 +32,5 @@ Dieses Dokument bleibt kurz: nur Stand, nächste Schritte und Wegweiser. Verlauf
 
 - Immer nur eine Sitzung baut am Code; jede Arbeit auf eigenem Zweig, danach Merge in `main`.
 - Prüfen: Parameter `pnpm check:params <bereich>`, Funktionen/Umbauten `pnpm check:full` (reine Umbauten `--umbau`).
-- **Am Sitzungsende:** eine Zeile (bzw. ein kurzer Abschnitt bei neuen Funktionen) im `CHANGELOG.md`; dieses Dokument nur anpassen, wenn sich Stand oder nächste Schritte ändern; Fachdokument nur bei neuen Regeln oder wenn eine Kennzahl ihren Zielbereich verlässt; neue offene Punkte in `docs/backlog.md`.
+- **Am Sitzungsende:** eine Zeile (bzw. ein kurzer Abschnitt bei neuen Funktionen) im `CHANGELOG.md`; dieses Dokument nur anpassen, wenn sich Stand oder nächste Schritte ändern; Fachdokument nur bei neuen Regeln oder wenn eine Kennzahl ihren Zielbereich verlässt; neue offene Punkte in `docs/backlog.md` einsortieren.
 - Das Claude-Projekt hält nur eine Kurzfassung (`uebergabe-stand.md`); maßgeblich ist das Repo.

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { budgetOverview, seasonCalc, ASSUMPTION_LABEL, DEBT, type PlanAssumptions, liquidityForecast, payrollOf, CATEGORY_LABEL, CATEGORY_HINT, INCOME, EXPENSE, GOAL_LABEL, formatMonth, formatDate, type LedgerCategory, compOf } from '@ehm/core';
+import { budgetOverview, seasonCalc, ASSUMPTION_LABEL, DEBT, type PlanAssumptions, liquidityForecast, payrollOf, CATEGORY_LABEL, CATEGORY_HINT, INCOME, EXPENSE, formatMonth, formatDate, type LedgerCategory, compOf } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { euro } from '../../labels.ts';
 import { BackerCard } from './Backers.tsx';
@@ -20,8 +20,6 @@ export function Finances() {
   for (const m of f.ledger) for (const [k, v] of Object.entries(m.items)) totals.set(k as LedgerCategory, (totals.get(k as LedgerCategory) ?? 0) + v);
   const inc = INCOME.reduce((s, k) => s + (totals.get(k) ?? 0), 0);
   const exp = EXPENSE.reduce((s, k) => s + (totals.get(k) ?? 0), 0);
-  const att = f.attendance;
-  const avg = att.length ? att.reduce((a, b) => a + b, 0) / att.length : 0;
   const end = forecast[forecast.length - 1];
   const comp = compOf(world, club.id)!;
 
@@ -53,24 +51,8 @@ export function Finances() {
         <div className="row-between small"><span>Staff</span><b>{euro(pay.staff)}</b></div>
         <div className="row-between small"><span>Gesamt / Etat</span><b>{euro(payroll)} / {euro(f.salaryBudget)}</b></div>
         <div className="meter big"><div className={usage > 1 ? 'over' : ''} style={{ width: `${Math.min(100, usage * 100)}%` }} /></div>
-        {usage > 1 && <p className="small loss">Etat um {Math.round((usage - 1) * 100)} % überzogen – kostet monatlich Vorstandsvertrauen.</p>}
+        {usage > 1 && <p className="small loss">Etat {usage < 1.01 ? 'knapp' : `um ${Math.round((usage - 1) * 100)} %`} überzogen – kostet monatlich Vorstandsvertrauen.</p>}
         <p className="muted small">Wechselfrist für Sofortverpflichtungen: {formatDate(comp.transferDeadline)}</p>
-      </section>
-
-      <section className="card">
-        <h3>Vorstand</h3>
-        <div className="row-between small"><span>Saisonziel</span><b>{club.seasonGoal ? GOAL_LABEL[club.seasonGoal] : '–'}</b></div>
-        <div className="row-between small"><span>Vertrauen</span><b>{club.boardConfidence} %</b></div>
-        <div className="meter big"><div className={club.boardConfidence < 35 ? 'over' : ''} style={{ width: `${club.boardConfidence}%` }} /></div>
-        <p className="muted small">Steigt mit Tabellenplatz und solider Kasse, sinkt bei Etatüberziehung und negativem Kontostand.</p>
-      </section>
-
-      <section className="card">
-        <h3>Zuschauer</h3>
-        <div className="row-between small"><span>Heimspiele</span><b>{att.length}</b></div>
-        <div className="row-between small"><span>Durchschnitt</span><b>{Math.round(avg).toLocaleString('de-DE')}</b></div>
-        <div className="row-between small"><span>Auslastung</span><b>{att.length ? Math.round((avg / club.arena.capacity) * 100) : 0} %</b></div>
-        <div className="row-between small"><span>Ticketpreis (Ø)</span><b>{euro(f.ticketPrice)}</b></div>
       </section>
 
       <section className="card flush">

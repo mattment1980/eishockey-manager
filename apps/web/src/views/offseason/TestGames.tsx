@@ -1,12 +1,13 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { Club, TestGame } from '@ehm/schema';
-import { testSlots, testBlocked, testInput, teamStrength, formatDate, TEST, OFFSEASON_PHASES, phaseDate, friendlyContext, type MatchResult, type Side, humanComp, humanLeague } from '@ehm/core';
+import { testSlots, testBlocked, testInput, teamStrength, formatDate, TEST, OFFSEASON_PHASES, phaseDate, friendlyContext, friendlyPreview, type MatchPreview, type MatchResult, type Side, humanComp, humanLeague } from '@ehm/core';
 import { offseasonPhase } from '@ehm/data';
 import { useStore } from '../../store.tsx';
 import { ClubName } from '../../ui.tsx';
 import { LiveMatch } from '../../components/LiveMatch.tsx';
 import { simMatch } from '../../worker.ts';
 import { Scene } from '../../components/Scene.tsx';
+import { savePendingLive, loadPendingLive, clearPendingLive, type PendingLive } from '../../store/persistence.ts';
 
 const d1 = (v: number) => (v / 10).toFixed(1).replace('.', ',');
 const shortDate = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' });
@@ -19,7 +20,7 @@ export function testWindowEnd(world: ReturnType<typeof useStore>['world']): stri
   return phaseDate(oldSeason, phase + 1) ?? humanComp(world)?.fixtures.find((f) => f.day === 1)?.date ?? '9999-12-31';
 }
 
-export interface LiveTest { t: TestGame; result: MatchResult; sides: [Club, Club] }
+export interface LiveTest { t: TestGame; result: MatchResult; sides: [Club, Club]; preview: MatchPreview }
 
 /** Live-Testspiel als ganzer Bildschirm (wie ein Ligaspiel) */
 export function LiveTestMatch({ live, onClose }: { live: LiveTest; onClose: () => void }) {
@@ -36,9 +37,10 @@ export function LiveTestMatch({ live, onClose }: { live: LiveTest; onClose: () =
       playoff={false}
       subtitle={`Testspiel · ${formatDate(live.t.date, true)}`}
       doneLabel="Zurück zur Sommerpause"
-      book={() => playTest(live.t.id, live.result)}
+      book={async () => { await playTest(live.t.id, live.result); await clearPendingLive(); }}
       onDone={onClose}
       context={context}
+      preview={live.preview}
     />
   );
 }
@@ -53,6 +55,13 @@ export function TestGames({ onLive }: { onLive: (l: LiveTest) => void }) {
   const [opp, setOpp] = useState('');
   const [home, setHome] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
+  /** Unterbrochenes Live-Testspiel (nur, wenn dieses Testspiel noch offen ist) */
+  const [paused, setPaused] = useState<PendingLive | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void loadPendingLive().then((p) => { if (alive && p && tests.some((t) => t.id === p.fixtureId && !t.result)) setPaused(p); });
+    return () => { alive = false; };
+  }, [tests]);
   const others = useMemo(() => world.clubs.filter((c) => c.id !== club?.id && c.leagueId === club?.leagueId && c.matchplan), [world.clubs, club]);
   if (!club?.matchplan) return null;
   const str = (c: Club) => teamStrength(c.matchplan!, byId);
@@ -64,9 +73,14 @@ export function TestGames({ onLive }: { onLive: (l: LiveTest) => void }) {
   const playLive = async (t: TestGame) => {
     setBusy(t.id);
     try {
-      const result = await simMatch({ ...testInput(world, club.id, t), keepEvents: true });
       const h = t.home ? club : clubById.get(t.opponent)!, a = t.home ? clubById.get(t.opponent)! : club;
-      onLive({ t, result, sides: [h, a] });
+      // Unterbrochenes Live-Testspiel (Browser geschlossen): gesichertes Ergebnis gilt
+      if (paused?.fixtureId === t.id) { onLive({ t, result: paused.result, sides: [h, a], preview: paused.preview ?? friendlyPreview(world, [h, a], t.date) }); return; }
+      const preview = friendlyPreview(world, [h, a], t.date);
+      const result = await simMatch({ ...testInput(world, club.id, t), keepEvents: true });
+      // Ergebnis sofort sichern (wie im Ligaspiel), bis es gebucht ist
+      await savePendingLive({ fixtureId: t.id, date: t.date, result, context: friendlyContext(world, [h, a], t.id, t.date), preview });
+      onLive({ t, result, sides: [h, a], preview });
     } finally { setBusy(null); }
   };
 
@@ -94,8 +108,8 @@ export function TestGames({ onLive }: { onLive: (l: LiveTest) => void }) {
                   <b className="test-res">{t.result.score[0]}:{t.result.score[1]}{t.result.decidedIn === 'OT' ? ' n.V.' : t.result.decidedIn === 'SO' ? ' n.P.' : ''}{t.attendance ? <span className="muted small"> · {t.attendance.toLocaleString('de-DE')} Zuschauer</span> : null}</b>
                 ) : due ? (
                   <span className="test-actions">
-                    <button className="btn primary small" disabled={!!busy} onClick={() => playLive(t)}>{busy === t.id ? 'Lade …' : 'Live'}</button>
-                    <button className="btn small" disabled={!!busy} onClick={() => playTest(t.id)}>Sofort</button>
+                    <button className="btn primary small" disabled={!!busy} onClick={() => playLive(t)}>{busy === t.id ? 'Lade …' : paused?.fixtureId === t.id ? 'Fortsetzen' : 'Live'}</button>
+                    <button className="btn small" disabled={!!busy} onClick={() => { if (paused?.fixtureId === t.id) { playTest(t.id, paused.result); void clearPendingLive(); setPaused(null); } else playTest(t.id); }}>Sofort</button>
                   </span>
                 ) : (
                   <span className="test-actions"><span className="muted small">später</span><button className="btn ghost small" onClick={() => removeTest(t.id)} aria-label="Testspiel absagen">Absagen</button></span>

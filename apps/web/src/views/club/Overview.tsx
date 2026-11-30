@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { teamStrength, overall, ageOn, regularTable, nextFixtureOf, GOAL_LABEL, formatDate, injuryStatus, MOOD_LABEL, SPONSOR_LABEL, compOf, rulesOf } from '@ehm/core';
+import { teamStrength, overall, ageOn, regularTable, nextFixtureOf, GOAL_LABEL, formatDate, injuryStatus, MOOD_LABEL, SPONSOR_LABEL, compOf, rulesOf, cityClassOf, CITY_CLASS_TEXT, leagueOfClub } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { EventLogCard } from './Events.tsx';
 import { SponsorsView } from './Sponsors.tsx';
@@ -15,12 +15,16 @@ import { useState, type CSSProperties } from 'react';
 import { FormStrip } from '../../components/FormStrip.tsx';
 import { portraitUrl } from '../../portraits.ts';
 import { PageBanner } from '../../components/Scene.tsx';
-import { arenaImage } from '../../images.ts';
+import { arenaImage, cityImage } from '../../images.ts';
 
 export function Overview({ go }: { go: (t: Tab) => void }) {
   const [mode, setMode] = useState<'club' | 'finances' | 'stadium' | 'sponsors' | 'location'>('club');
-  const { club } = useStore();
-  const banner = !club || mode === 'club' || mode === 'location' ? null
+  const { world, club } = useStore();
+  // Jeder Reiter hat ein Banner über den Reitern – sonst springt die Seite beim Durchklicken (G-08)
+  const cls = club ? cityClassOf(club) : 'C';
+  const banner = !club ? null
+    : mode === 'club' ? <PageBanner img="ui/tab-verein" title={club.name} sub="Übersicht" />
+    : mode === 'location' ? <PageBanner img={cityImage(club.city, cls)} title={club.city} sub={`${CITY_CLASS_TEXT[cls]}${leagueOfClub(world, club.id).region ? ` · ${club.region === 'north' ? 'Norden' : 'Süden'}` : ''}`} />
     : mode === 'finances' ? <PageBanner img="ui/tab-verein" title="Finanzen" sub={club.name} />
     : mode === 'stadium' ? <PageBanner img={arenaImage(club.arena.capacity)} title={club.arena.name} sub={`Stadion · ${club.arena.capacity.toLocaleString('de-DE')} Plätze`} />
     : <PageBanner img="ui/tab-sponsoren" title="Sponsoren" sub={club.name} />;

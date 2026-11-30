@@ -54,7 +54,8 @@
 .tile { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .tile h3 { margin: 0; }
 .tile.hurt { border-left: 4px solid var(--goal); }
-.tile.matchup { clip-path: var(--cut-corner); }
+.tile.matchup { position: relative; clip-path: var(--cut-corner); }
+.tile.matchup::after { content: ''; position: absolute; top: 0; right: 0; width: 22px; height: 22px; background: var(--cut-edge); pointer-events: none; }
 .tile-versus { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; }
 .tile-versus .vs-side { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .tile-versus .vs-bars { grid-template-columns: 30px 1fr 30px; font-size: 0.85rem; }

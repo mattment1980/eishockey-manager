@@ -50,6 +50,7 @@ export function StadiumView() {
       <section className="kpis">
         <div className="kpi" data-tip={`${club.arena.name}: ${num(club.arena.capacity)} Plätze`}><span>Ø Zuschauer</span><strong>{games.length ? `${num(avg)} (${Math.round((avg / club.arena.capacity) * 100)} %)` : '–'}</strong></div>
         <div className="kpi" data-tip="Ausverkaufte Heimspiele (mindestens 98 % der Plätze belegt)"><span>Ausverkauft</span><strong>{sold} von {games.length}</strong></div>
+        <div className="kpi" data-tip="Durchschnittlicher Eintrittspreis über alle Platzbereiche (Preise unten einstellbar)"><span>Ticketpreis Ø</span><strong>{euro(club.finances.ticketPrice)}</strong></div>
         <div className="kpi" data-tip="Stimmung in der Halle (0–100): Auslastung, Stehplatzanteil, Fanstimmung, Derby, Playoffs, Aktionen"><span>Stimmung Ø</span><strong>{games.length ? `${ATMOSPHERE_LABEL(atm)} (${Math.round(atm)})` : '–'}</strong></div>
         <div className="kpi" data-tip="Heimvorteil in der Spiel-Engine aus Menge (Auslastung) und Art (Stimmung) der Zuschauer"><span>Heimvorteil Ø</span><strong>{games.length ? edgeText(edge) : '–'}</strong></div>
         <div className="kpi" data-tip="Fanbasis (langfristig, ändert sich beim Saisonwechsel) und Fanstimmung (kurzfristig)"><span>Fanbasis / Stimmung</span><strong>{Math.round(club.fanBase)} / {MOOD_LABEL(club.mood.fans)}</strong></div>

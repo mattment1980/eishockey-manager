@@ -1,6 +1,6 @@
 # Arbeitsplan bis V1.0
 
-Stand: 29.11.2026 · Reihenfolge festgelegt von Matthias. Alles, was hier nicht steht, gehört in V1.1 (siehe unten).
+Stand: 29.11.2026 · Reihenfolge festgelegt von Matthias. Abgeschlossen; Offenes steht in `docs/backlog.md`.
 
 ## Überblick
 
@@ -119,6 +119,6 @@ Reihenfolge so, dass Punkte mit Wirkung auf Ergebnisse am Ende stehen.
 - Kalibrierung und Wirtschaft ein letztes Mal prüfen, Ergebnisse in `docs/kalibrierung.md`
 - Übergabe aktualisieren, Version „1.0“ im Spiel anzeigen
 
-## V1.1 (nach V1.0, Reihenfolge später festlegen)
+## Nach V1.0
 
-Vorbericht und Three Stars · Sponsoren auf Bande/Eis im Live-Spiel · Stadionausbau (12b) · Jugendarbeit mit Investition · Magazin „Eiszeit“ monatlich · Verletzung mitten im Spiel · Zuschauer/Stimmung im Live-Ticker · Rivalitäten in der Datenwerkstatt · Sponsoren mit Bedingungen · Lizenzverfahren für den Aufstieg · Testspiele gegen Gäste/Turniere · Transfermarkt in der Sommerpause · Grafik (Wappen, Trikots, Ärmel/Helm, Texturen) · danach: mehrere Spielstände, Manager-Karriere, Charakterentwicklung, Multiplayer, App-Version (PWA, Tauri)
+V1.0 ist abgeschlossen; alles Offene steht in `docs/backlog.md` (einzige Liste).

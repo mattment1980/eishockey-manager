@@ -17,6 +17,8 @@
   --radius-sm: 2px;
   /* abgeschnittene Ecke oben rechts für Hervorhebungen (Vereinsblock, Paarung, Profilkopf) */
   --cut-corner: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
+  /* Rahmenlinie an der Schräge der abgeschnittenen Ecke (G-01): Diagonale innerhalb der Fläche, Farbe wie der Rahmen */
+  --cut-edge: linear-gradient(to top right, transparent calc(50% - 1.5px), var(--line) calc(50% - 1.5px), var(--line) calc(50% - 0.2px), transparent calc(50% - 0.2px));
   --cond: 'Barlow Condensed', 'Arial Narrow', 'Roboto Condensed', sans-serif;
   --slant: 12px;
   color-scheme: dark;

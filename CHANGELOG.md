@@ -4,6 +4,13 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 30.11.2026 **Paket „Kleinkram“** (Zweig `kleinkram`):
+  - **T-03/T-04** Verein › Finanzen ohne Karten „Vorstand“ (steht in der Übersicht) und „Zuschauer“; Stadion zeigt dafür den Ø-Ticketpreis als Kennzahl. Hinweis bei knapper Etatüberziehung „knapp“ statt „um 0 %“.
+  - **G-08** Banner über den Reitern auch für Übersicht (Vereinsbild) und Standort (Stadtbild statt Bild unter den Reitern) – die Seite springt beim Durchklicken nicht mehr (Reiter überall auf gleicher Höhe).
+  - **W-03** Verhandlung: Hinweis „Abstiegsgefahr – Ligavertrag empfohlen“, solange in Abstiegsgefahr „in jeder Liga“ gewählt ist.
+  - **L-01** Testspiele in der Sommerpause: Vorbericht vor dem Anpfiff (`friendlyPreview`, ohne Tabelle/Form) und gesichertes Live-Ergebnis (Browser zu → „Fortsetzen“, „Sofort“ nimmt das gesicherte Ergebnis).
+  - **G-01** Rahmenlinie an der abgeschnittenen Ecke (Vereinsblock, Paarung; `--cut-edge`). Sommerpause-Seiten durchgeklickt und fotografiert – ohne Befund.
+  - **X-09/X-03** Backlog mit sieben Fächern und Kennungen nach `docs/backlog.md` übertragen (einzige Liste), Tester-Test aus dem Arbeitsplan genommen, V1.1-Liste in `arbeitsplan-v1.md` durch Verweis ersetzt, Übergabe mit Rücksprungpunkt `release/v1.01`.
 - 30.11.2026 **Lieferung 2 „Gehälter und Wirtschaft“ online** (Merge `gehaelter` → `main`, Freigabe Matthias) inkl. KI-Ausgaben und Knappheitsmarkt; Oberliga-Stärke 8,2 bleibt vorerst so; offen W-07 Playoff-Einnahmen (`docs/backlog.md`).
 - 30.11.2026 **KI gibt den Gehaltsrahmen aus + Knappheitsmarkt** (Zweig `gehaelter`; `docs/wirtschaft.md`):
   - **KI-Ausgaben** (Befund: Sollkader 23 statt 25, Aufrüsten erst ab 10 % frei und nur in der Kaderplanung, Saisonwechsel setzte Restgeld nicht ein): `TARGET` 13/8/2 → 14/9/2; `AI_MONEY.UPGRADE_FROM_ROOM` 0,1 → 0,04, neu `UPGRADE_STEP` 0,05 (vorher fest 0,08) und `ROSTER_CAP` 27; Aufrüsten jetzt auch während der Saison (nur Vereinslose); beim Saisonwechsel steckt die KI freien Rahmen in klar bessere Vereinslose (`summerUpgrades` in `data/transition.ts`); `MARKET_PRICE.TARGET` 0,9 → 0,95 (passend zur neuen Nutzung).

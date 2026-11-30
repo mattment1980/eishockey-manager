@@ -1,8 +1,6 @@
-import { cityClassOf, CITY_CLASS_TEXT, fansOf, fanLoyalty, loyaltyLabel, FAN_SEGMENTS, FAN_SEGMENT_LABEL, FAN_SEGMENT_TEXT, leagueOfClub } from '@ehm/core';
+import { cityClassOf, fansOf, fanLoyalty, loyaltyLabel, FAN_SEGMENTS, FAN_SEGMENT_LABEL, FAN_SEGMENT_TEXT, leagueOfClub } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { PROFILE_LABEL } from '../../labels.ts';
-import { Scene } from '../../components/Scene.tsx';
-import { cityImage } from '../../images.ts';
 import { MarketValueCard } from './Sponsors.tsx';
 import { BackerCard } from './Backers.tsx';
 
@@ -15,13 +13,6 @@ export function LocationView() {
   const cls = cityClassOf(club);
   return (
     <div className="stack">
-      <Scene img={cityImage(club.city, cls)} className="city-scene">
-        <div className="pb-text">
-          <span className="pb-sub">{CITY_CLASS_TEXT[cls]}{leagueOfClub(world, club.id).region ? ` · ${club.region === 'north' ? 'Norden' : 'Süden'}` : ''}</span>
-          <h2>{club.city}</h2>
-        </div>
-      </Scene>
-
       <section className="kpis">
         <div className="kpi" data-tip="Einwohnerklasse der Stadt – bestimmt den Standort-Faktor im Ansehen bei Sponsoren"><span>Stadt</span><strong>Klasse {cls}</strong></div>
         <div className="kpi"><span>Vereinstyp</span><strong>{PROFILE_LABEL[club.profile]}</strong></div>

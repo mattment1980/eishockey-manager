@@ -36,6 +36,8 @@ export interface MatchPreview {
   topGame: boolean;
   /** Schlagzeile (Kommentator-Einstieg) */
   headline: string;
+  /** Testspiel in der Sommerpause (keine Tabelle, keine Form) */
+  friendly?: boolean;
 }
 
 function team(world: World, fixture: Fixture, c: Club, byId: Map<string, Player>): MatchPreviewTeam {
@@ -105,4 +107,27 @@ export function matchPreview(world: World, fixture: Fixture): MatchPreview {
   const topGame = !!teams[0].place && !!teams[1].place && teams[0].place <= PREVIEW.TOP_GAME_PLACES && teams[1].place <= PREVIEW.TOP_GAME_PLACES;
   const base = { role, derby, topGame } as const;
   return { teams, meetings, ...base, headline: headlineOf(clubs, teams, base, fixture) };
+}
+
+/**
+ * Vorbericht zu einem Testspiel in der Sommerpause (L-01): Kaderstärke, Ausfälle und Torhüter wie im Pflichtspiel,
+ * ohne Tabelle, Form und direkten Vergleich. `sides` = [Heim, Gast].
+ */
+export function friendlyPreview(world: World, sides: [Club, Club], date: string): MatchPreview {
+  const byId = new Map(world.players.map((p) => [p.id, p]));
+  const teams = sides.map((c): MatchPreviewTeam => {
+    const absent: MatchPreviewAbsence[] = world.players
+      .filter((p) => p.contract?.clubId === c.id && (p.suspended > 0 || injuryStatus(p, date) === 'injured'))
+      .map((p) => ({ playerId: p.id, reason: p.suspended > 0 ? 'gesperrt' as const : 'verletzt' as const }));
+    const gid = c.matchplan?.goalies[0];
+    return { clubId: c.id, place: null, form: [], strength: c.matchplan ? teamStrength(c.matchplan, byId) : 0, absent, topScorer: null, goalie: gid ? { playerId: gid, svPct: null } : null };
+  }) as [MatchPreviewTeam, MatchPreviewTeam];
+  const gap = teams[0].strength - teams[1].strength;
+  const role = gap >= PREVIEW.FAVORITE_GAP ? 'home' : gap <= -PREVIEW.FAVORITE_GAP ? 'away' : 'open';
+  const derby = sides[0].rivals.includes(sides[1].id) || sides[1].rivals.includes(sides[0].id);
+  const [h, a] = sides;
+  const headline = derby ? `Testspiel mit Derby-Charakter: ${nameOf(h)} gegen ${nameOf(a)}.`
+    : role === 'open' ? `Testspiel auf Augenhöhe: ${nameOf(h)} gegen ${nameOf(a)} – wer ist weiter in der Vorbereitung?`
+    : `Testspiel: ${nameOf(role === 'home' ? h : a)} ist Favorit – ein guter Gradmesser für ${nameOf(role === 'home' ? a : h)}.`;
+  return { teams, meetings: [], role, derby, topGame: false, headline, friendly: true };
 }

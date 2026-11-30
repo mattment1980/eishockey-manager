@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import type { Player, Terms, Perks, PromiseType, Contract } from '@ehm/schema';
 import {
   marketSalary, expectedRole, offerUtility, perkCost, availability, marketInfo, formatDate, ageOn,
-  PERK_COST, PERK_LABEL, ROLE_LABEL, PROMISE_LABEL, type OfferResponse, leagueOutlook, leaguesOfLevel, levelOfClub,
+  PERK_COST, PERK_LABEL, ROLE_LABEL, PROMISE_LABEL, type OfferResponse, leagueOutlook, leaguesOfLevel, levelOfClub, relegationDanger,
 } from '@ehm/core';
 import { useStore } from '../store.tsx';
 import { Sheet } from './Sheet.tsx';
@@ -56,6 +56,8 @@ export function Negotiation({ player, onClose }: { player: Player; onClose: () =
   const promiseOptions: PromiseType[] = g === 'G' ? ['starter', 'playoffs'] : g === 'D' ? ['top4D', 'pp1', 'playoffs'] : ['top6F', 'pp1', 'playoffs'];
   const own = player.contract?.clubId === club.id;
   const outlook = leagueOutlook(world, club.id);
+  // Abstiegsgefahr (ab Februar auf den letzten Plätzen): Ligavertrag empfehlen (W-03)
+  const danger = relegationDanger(world, club.id);
   const myLevel = levelOfClub(world, club.id);
   // Ligavertrag: eigene Liga oder eine Stufe höher (nur bei Aufstieg gültig)
   const leagueChoices = [myLevel - 1, myLevel].filter((lv) => world.leagues.some((l) => l.level === lv && l.playable))
@@ -141,6 +143,7 @@ export function Negotiation({ player, onClose }: { player: Player; onClose: () =
               </div>
             </div>
             <p className="muted small">Lage: Aufstiegschance {chance(outlook.up)}, Abstiegsgefahr {chance(outlook.down)}.</p>
+            {danger && t.clauses.league === null && <p className="small nego-warn">Abstiegsgefahr – Ligavertrag empfohlen: Mit „nur {leagueChoices.find((l) => l.level === myLevel)?.name ?? 'eigene Liga'}“ ist der Spieler bei einem Abstieg vereinslos, statt euer Gehaltsbudget in der tieferen Liga zu belasten.</p>}
 
             <h4>Versprechen</h4>
             {promiseOptions.map((pt) => (

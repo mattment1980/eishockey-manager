@@ -32,7 +32,8 @@ export function Matchday({ onTraining, onLeague }: { onTraining: () => void; onL
     void loadPendingLive().then((p) => {
       if (!alive || !p) return;
       if (p.fixtureId === nextId) setPaused(p);
-      else { setPaused(null); void clearPendingLive(); } // längst gebucht oder veraltet
+      // längst gebucht oder veraltet (gesicherte Testspiele der Sommerpause bleiben liegen, die verwaltet TestGames)
+      else { setPaused(null); if (!(world.offseason?.tests ?? []).some((t) => t.id === p.fixtureId)) void clearPendingLive(); }
     });
     return () => { alive = false; };
   }, [nextId]);
