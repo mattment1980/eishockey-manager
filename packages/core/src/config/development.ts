@@ -6,6 +6,8 @@
  */
 
 export const DEV = {
+  /** Frust (Entscheidung Matthias 30.11.2026): Moral unter FRUST_BELOW kostet in der Saison Stärke – bis FRUST_RATE Punkte je Attribut und Saison bei Moral 0 (verteilt auf die Saisonmonate) */
+  FRUST_BELOW: 35, FRUST_RATE: 8,
   /** Anteil der Lücke zum Potenzial, der pro Jahr geschlossen wird (vor allen Faktoren) */
   YEAR_RATE: 0.19,
   /** Anteil des Jahres, der auf die 8 Saisonmonate entfällt (Rest im Sommer) */

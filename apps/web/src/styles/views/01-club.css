@@ -138,3 +138,5 @@
 .backer-opt { padding: 8px 0; border-top: 1px solid var(--line); }
 .backer-opt p { margin: 4px 0 0; }
 .sp-loyal { opacity: 0.85; }
+.investments .inv-row { padding: 8px 0; border-top: 1px solid var(--line); }
+.investments .inv-row p { margin: 4px 0 0; }

@@ -21,6 +21,8 @@ export const MORALE = {
   DRIFT: 0.04,
   /** Ersatzwert für die Trainer-Motivation, wenn kein Cheftrainer da ist */
   DRIFT_NO_COACH: 0.025,
+  /** Weniger Eiszeit als erwartet: Moral je Minute unter (Erwartung − TOI_GRACE), höchstens TOI_MAX je Spiel (× Diva, ÷ Teamplayer) */
+  TOI_GRACE: 2, TOI_PER_MIN: 0.4, TOI_MAX: 3,
 };
 
 /** Reihenchemie (0–100) */

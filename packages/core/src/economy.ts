@@ -5,7 +5,7 @@ import { teamStrength } from './lineup.ts';
 import { perkCost } from './market/index.ts';
 import { sponsorAnnual, sponsorMonth, sponsorSeasonEnd } from './sponsors/index.ts';
 import { beginSeasonStadium, expectedHomeGame, expectedShopSeason, settleHomeGame, shopMonth, stadiumMonth, type GameForecast } from './stadium/index.ts';
-import { E, PLAN, DEBT, BUDGET_PLAN, CALC, MARKET_VALUE, BACKER } from './config/economy.ts';
+import { E, PLAN, DEBT, BUDGET_PLAN, CALC, MARKET_VALUE, BACKER, INVEST } from './config/economy.ts';
 import { marketValue } from './marketValue.ts';
 import { SLOT } from './sponsors/catalog.ts';
 import { activeDeals } from './sponsors/offers.ts';
@@ -55,7 +55,7 @@ export const CATEGORY_HINT: Partial<Record<LedgerCategory, string>> = {
 /** Kreditlinie eines Vereins in Euro (positiv); darunter gilt eine Transfersperre */
 export const creditLine = (club: Club): number => Math.round(club.finances.budget * DEBT.CREDIT_LINE[club.profile]);
 
-export { E, DEBT, MARKET_VALUE, BACKER };
+export { E, DEBT, MARKET_VALUE, BACKER, INVEST };
 
 export const GOAL_LABEL = {
   title: 'Finale erreichen', semifinal: 'Halbfinale erreichen', quarterfinal: 'Direkt ins Viertelfinale',
@@ -97,7 +97,8 @@ export function expectedIncome(world: World, club: Club, goal: Club['seasonGoal'
   const games = homeGames(world, club.id);
   const exp = expectedHomeGame(world, club);
   const matchday = games * (exp.tickets + exp.catering) + expectedShopSeason(club);
-  const playoffs = (goal ? CALC.PLAYOFFS[CALC.PLAYOFFS_BY_GOAL[goal]] : 0) * exp.tickets;
+  const po = goal ? CALC.PLAYOFFS_BY_GOAL[goal] : 'none';
+  const playoffs = (CALC.PLAYOFFS[po] + (po === 'none' && leagueOfClub(world, club.id).format.playdowns ? CALC.PLAYDOWNS : 0)) * exp.tickets;
   // Mäzen-Verein: fester Zuschuss (Teil des Etats; gleicht einen kleinen Standort aus)
   const backer = patronGrant(world, club);
   return { sponsors, media, matchday, playoffs, backer, total: sponsors + media + matchday + playoffs + backer };
@@ -124,10 +125,20 @@ export function beginSeasonFinances(world: World): World {
     // Sanierung: Fehlbetrag der Vorsaison (carry > 0) wird vom Etat abgezogen
     const budget = Math.round((inc.total * (1 - BUDGET_PLAN.TARGET) - Math.max(0, c.finances.carry)) / 10_000) * 10_000;
     // Gehaltsrahmen (Spieler und Staff, brutto) = Etat − alle übrigen erwarteten Kosten, geteilt durch 1 + Sozialabgaben
-    const salaryBudget = Math.max(0, (budget - expectedOtherCosts(world, { ...c, finances: { ...c.finances, budget } })) / (1 + COSTS.SOCIAL));
+    const frameFor = (x: Club) => Math.max(0, (budget - expectedOtherCosts(world, { ...x, finances: { ...x.finances, budget } })) / (1 + COSTS.SOCIAL));
+    // KI investiert: Überschuss (Gehälter nutzen den Rahmen nicht) → Nachwuchs und Marketing kräftig; Konto im Minus → sparsam
+    let inv = c.investments ?? { youth: 'normal', marketing: 'normal' };
+    if (c.controller.type === 'ai') {
+      const p = payrollOf(world, c.id);
+      const use = (p.players + p.staff) / Math.max(1, frameFor({ ...c, investments: { youth: 'normal', marketing: 'normal' } }));
+      const lvl = c.finances.balance < 0 || c.finances.carry > 0 ? 'low' : use < INVEST.AI_HIGH_BELOW ? 'high' : 'normal';
+      inv = { youth: lvl, marketing: lvl };
+    }
+    const salaryBudget = frameFor({ ...c, investments: inv });
     return {
       ...c,
       seasonGoal: goal,
+      investments: inv,
       backer: { ...c.backer, grant: inc.backer },
       finances: {
         ...c.finances,

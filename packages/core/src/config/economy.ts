@@ -42,6 +42,20 @@ export const COSTS = {
   MARKETING_SHARE: 0.02,
 };
 
+/**
+ * Investitionen in Nachwuchs und Marketing (Entscheidung Matthias 30.11.2026: KI-Vereine mit Überschuss investieren; Mensch wählt selbst).
+ * Kosten: Faktor auf COSTS.YOUTH_* bzw. COSTS.MARKETING_SHARE. Wirkung: Nachwuchs → Qualität (intern) und Größe des Jahrgangs;
+ * Marketing → Loyalität aller Fansegmente je Saison (wirkt über die Fanbasis auf Zuschauer und Ansehen bei Sponsoren).
+ */
+export const INVEST = {
+  COST: { low: 0.65, normal: 1, high: 2 } as Record<'low' | 'normal' | 'high', number>,
+  YOUTH_QUALITY: { low: -4, normal: 0, high: 5 } as Record<'low' | 'normal' | 'high', number>,
+  YOUTH_SIZE: { low: -1, normal: 0, high: 1 } as Record<'low' | 'normal' | 'high', number>,
+  MARKETING_LOYALTY: { low: -1.5, normal: 0, high: 2 } as Record<'low' | 'normal' | 'high', number>,
+  /** KI: „hoch“, wenn der Gehaltsrahmen zu weniger als AI_HIGH_BELOW genutzt würde (Überschuss), „niedrig“ bei Konto im Minus */
+  AI_HIGH_BELOW: 0.95,
+};
+
 /** Saisonplanung der Finanzen und monatliches Vorstandsvertrauen (economy.ts) */
 export const PLAN = {
   /** Verwaltung mindestens dieser Anteil am Etat */
@@ -102,7 +116,9 @@ export const AI_MONEY = {
   /** Freier Gehaltsrahmen macht gute Spieler attraktiver: Gehalt zählt bei der Auswahl nur × 1/(1 + ROOM_VALUE × Anteil frei) */
   ROOM_VALUE: 3,
   /** Aufrüsten in der Kaderplanung: zusätzliche Spieler je 10 % freiem Rahmen über 15 %, höchstens */
-  UPGRADES_MAX: 3,
+  UPGRADES_MAX: 5,
+  /** Aufrüsten ab so viel freiem Rahmen; neuer Spieler mindestens so viel besser (intern) als der schwächste der Position */
+  UPGRADE_FROM_ROOM: 0.1, UPGRADE_MARGIN: 10,
 };
 
 /** Saisonkalkulation (budget.ts): Annahmen mit je fünf Stufen */
@@ -111,7 +127,9 @@ export const CALC = {
   ATTENDANCE: { veryCautious: 0.85, cautious: 0.93, realistic: 1, optimistic: 1.06, veryOptimistic: 1.12 },
   /** Playoff-Annahme: erwartete zusätzliche Heimspiele (je Serie gut 2,5) */
   /** gemessen (Wirtschaft D3+): im Schnitt ≈ 7 Heimspiele nach der Hauptrunde je Verein (Pre-Playoffs, Playoffs, Playdowns) – Werte ≈ 80 % davon */
-  PLAYOFFS: { none: 2.5, prePlayoffs: 3.5, quarterfinal: 5, semifinal: 7.5, final: 10 },
+  PLAYOFFS: { none: 0, prePlayoffs: 3.5, quarterfinal: 5, semifinal: 7.5, final: 10 },
+  /** zusätzlich bei „keine Playoffs“, wenn die Liga Playdowns spielt (nur dort gibt es für die Schwächsten Heimspiele nach der Hauptrunde) */
+  PLAYDOWNS: 2.5,
   /** Prämien-Annahme: Faktor auf die erwarteten Punkteprämien */
   BONUS: { veryLow: 0.5, low: 0.75, normal: 1, high: 1.3, veryHigh: 1.6 },
   /** Transferreserve als Anteil am Etat */

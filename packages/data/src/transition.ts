@@ -238,12 +238,13 @@ export function seasonTransition(input: World): World {
         const pool = isHuman ? [] : w.players
           .filter((p) => !p.contract && !p.nextContract && group(p.position) === g && (!isImport(p) || imports < rules.importSlotsRoster));
         const affordable = pool.filter((p) => marketSalary(w, p) <= perSlot).sort((a, b) => overall(b) - overall(a));
-        const free = affordable.length ? affordable : pool.sort((a, b) => marketSalary(w, a) - marketSalary(w, b)).slice(0, 3);
+        // Nichts Bezahlbares auf dem Markt → eigenen Nachwuchs hochziehen (unten), statt sich zu übernehmen
+        const free = affordable;
         if (isHuman || !free.length) {
-          // Nachwuchsspieler hochziehen, damit eine Aufstellung möglich bleibt (KI nur, wenn der Markt leer ist)
+          // Nachwuchsspieler hochziehen, damit eine Aufstellung möglich bleibt (KI, wenn der Markt nichts Bezahlbares hat) – Gehalt nach Stärke
           const pos: Position = g === 'G' ? 'G' : g === 'D' ? (rng.chance(0.5) ? 'LD' : 'RD') : rng.pick(['C', 'LW', 'RW'] as Position[]);
           const p = gen.generatePlayer({ position: pos, quality: 78 + rng.normal(0, 5), age: rng.int(18, 20), nationality: 'DE', clubId: club.id, role: 'prospect' });
-          p.contract = makeContract({ clubId: club.id, salary: 18_000, untilSeason: next + 1, role: 'prospect' });
+          p.contract = makeContract({ clubId: club.id, salary: Math.max(6_000, Math.round(marketSalary(w, p) / 500) * 500), untilSeason: next + 1, role: 'prospect' });
           w = { ...w, players: [...w.players, p] };
           if (isHuman) w.market.news.unshift({ date, text: `${p.firstName} ${p.lastName} (${pos}) wird aus dem Nachwuchs hochgezogen, um den Kader aufzufüllen.`, kind: 'info', mine: true });
         } else {

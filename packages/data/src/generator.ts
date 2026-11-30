@@ -167,6 +167,7 @@ export class WorldGenerator {
       seasonGoal: null,
       fanBase: clamp(Math.round(tpl.capacity / 80 + this.rng.normal(0, 5)), 10, 100),
       fans: null,
+      investments: { youth: 'normal', marketing: 'normal' },
       backer: ClubBackerSchema.parse({}),
       boardConfidence: 60,
       controller: { type: 'ai', managerId },

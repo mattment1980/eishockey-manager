@@ -177,7 +177,9 @@ export function updateAfterGames(world: World, games: { fixture: Fixture; result
           if (started && st!.shotsAgainst >= 15) d += (st!.saves / st!.shotsAgainst - 0.9) * 40;
         } else if (dressed.has(p.id) && st) {
           const minutes = st.toi / 60;
-          if (minutes < EXPECTED_TOI[role] - 4) d -= 1.5 * diva * team;
+          // Weniger Eiszeit als die Rolle verspricht: je fehlender Minute mehr Frust (Stars in tiefen Reihen)
+          const short = EXPECTED_TOI[role] - MORALE.TOI_GRACE - minutes;
+          if (short > 0) d -= Math.min(MORALE.TOI_MAX, short * MORALE.TOI_PER_MIN) * diva * team;
           if (st.goals + st.assists >= 2) d += 1.5;
           if (hasTrait(p, 'perfektionist') && st.plusMinus <= -2) d -= 1;
         } else {

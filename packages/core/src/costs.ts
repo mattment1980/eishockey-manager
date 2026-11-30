@@ -6,7 +6,7 @@
  * Stellschrauben: config/economy.ts COSTS.
  */
 import type { Club, World } from '@ehm/schema';
-import { COSTS, E } from './config/economy.ts';
+import { COSTS, E, INVEST } from './config/economy.ts';
 import { levelOfClub } from './leagues.ts';
 import { injuryStatus } from './injuries.ts';
 import { dealOf } from './sponsors/offers.ts';
@@ -16,7 +16,7 @@ import { toDisplay } from './ratings.ts';
 export const socialOf = (payroll: number) => payroll * COSTS.SOCIAL;
 
 /** Nachwuchs je Saison (Größe des Nachwuchsbereichs: Fanbasis × Vereinstyp) */
-export const youthPerSeason = (club: Club) => club.fanBase * COSTS.YOUTH_PER_FAN * COSTS.YOUTH_PROFILE[club.profile];
+export const youthPerSeason = (club: Club) => club.fanBase * COSTS.YOUTH_PER_FAN * COSTS.YOUTH_PROFILE[club.profile] * INVEST.COST[club.investments?.youth ?? 'normal'];
 
 /** Spieltagsbetrieb eines Heimspiels (Ordner, Security, Sanitäter, Eis, Energie) */
 export const gamedayCost = (spectators: number, highRisk: boolean) => (COSTS.GAMEDAY_BASE + spectators * COSTS.GAMEDAY_PER_FAN) * (highRisk ? COSTS.HIGH_RISK : 1);
@@ -41,7 +41,7 @@ export function equipmentPerSeason(world: World, club: Club): number {
 
 /** Geschäftsstelle und Marketing je Saison (am Etat = erwarteter Umsatz) */
 export const officePerSeason = (club: Club) => COSTS.OFFICE_BASE + club.finances.budget * COSTS.OFFICE_SHARE;
-export const marketingPerSeason = (club: Club) => club.finances.budget * COSTS.MARKETING_SHARE;
+export const marketingPerSeason = (club: Club) => club.finances.budget * COSTS.MARKETING_SHARE * INVEST.COST[club.investments?.marketing ?? 'normal'];
 
 /** Medizin & Reha im Monat: verletzte Spieler, guter Physio spart */
 export function medicalMonth(world: World, club: Club): number {
@@ -63,4 +63,12 @@ export function fixedMonth(world: World, club: Club): { youth: number; equipment
     office: officePerSeason(club) / 12,
     marketing: marketingPerSeason(club) / 12,
   };
+}
+
+export type InvestLevel = 'low' | 'normal' | 'high';
+export const INVEST_LABEL: Record<InvestLevel, string> = { low: 'sparsam', normal: 'normal', high: 'kräftig' };
+
+/** Investitionsstufe setzen (Eingabe des Managers; wirkt ab sofort auf die Kosten, Nachwuchs beim nächsten Jahrgang, Marketing zum Saisonwechsel) */
+export function setInvestment(world: World, clubId: string, area: 'youth' | 'marketing', level: InvestLevel): World {
+  return { ...world, clubs: world.clubs.map((c) => (c.id === clubId ? { ...c, investments: { ...c.investments, [area]: level } } : c)) };
 }

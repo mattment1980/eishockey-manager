@@ -125,7 +125,7 @@ function aiRound(world: World): World {
       let missing = TARGET[g] - count(g);
       // Vereine mit freiem Gehaltsrahmen rüsten in der Kaderplanung auf: ein deutlich besserer Spieler als ihr schwächster
       const weakest = Math.min(...roster.filter((p) => group(p.position) === g).map(overall), 999);
-      let upgrades = missing <= 0 && nextSeasonPhase && room >= 0.15 && !cautious ? Math.min(AI_MONEY.UPGRADES_MAX, 1 + Math.floor((room - 0.15) / 0.1)) : 0;
+      let upgrades = missing <= 0 && nextSeasonPhase && room >= AI_MONEY.UPGRADE_FROM_ROOM && !cautious ? Math.min(AI_MONEY.UPGRADES_MAX, 1 + Math.floor((room - AI_MONEY.UPGRADE_FROM_ROOM) / 0.08)) : 0;
       if (missing <= 0 && !upgrades) continue;
       pool ??= marketPlayers(w, club.id);
       const imports = roster.filter(isImportDE).length + myOpen.filter((o) => isImportDE(byId.get(o.playerId)!)).length;
@@ -133,7 +133,7 @@ function aiRound(world: World): World {
         .filter((p) => group(p.position) === g && !w.market.offers.some((o) => o.playerId === p.id && o.clubId === club.id && o.status === 'open'))
         .filter((p) => (forSeason === season ? !p.contract : true))
         .filter((p) => !isImportDE(p) || imports < rules.importSlotsRoster)
-        .filter((p) => missing > 0 || overall(p) >= weakest + 15)
+        .filter((p) => missing > 0 || overall(p) >= weakest + AI_MONEY.UPGRADE_MARGIN)
         .map((p) => ({ p, own: p.contract?.clubId === club.id, value: overall(p) - marketSalary(w, p) / (4000 * payFactorOf(w, club.id) * (1 + AI_MONEY.ROOM_VALUE * room)) + (p.contract?.clubId === club.id ? 6 : 0) + (hash01(`ki:${club.id}:${p.id}`) - 0.5) * 6 }))
         .sort((a, b) => b.value - a.value);
       // Begrenzte Zahl Versuche je Lücke (sonst prüft jeder Verein den ganzen Markt)

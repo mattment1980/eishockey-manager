@@ -99,6 +99,8 @@ export const ClubSchema = z.object({
   fanBase: Percent,
   /** Fansegmente (Loyalität langfristig, getrennt von der kurzfristigen Fanstimmung `mood.fans`) */
   fans: ClubFansSchema.nullable().default(null),
+  /** Investitionen: Nachwuchs und Marketing (Stufe; Kosten und Wirkung in core/config/economy.ts INVEST) */
+  investments: z.object({ youth: z.enum(['low', 'normal', 'high']).default('normal'), marketing: z.enum(['low', 'normal', 'high']).default('normal') }).default({}),
   /** Geldgeber (Mäzen, Konzern, Spenden) */
   backer: ClubBackerSchema.default({}),
   boardConfidence: Percent,

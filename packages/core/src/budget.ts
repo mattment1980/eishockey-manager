@@ -3,7 +3,7 @@
  * Hochrechnung = Ist + Rest der Saison nach denselben Annahmen. Formeln wie in economy.ts / stadium (gleiche Grundlagen).
  */
 import type { Club, SeasonPlan, World } from '@ehm/schema';
-import { fixturesOfClub } from './leagues.ts';
+import { fixturesOfClub, leagueOfClub } from './leagues.ts';
 import { monthKey, monthsBetween } from './calendar.ts';
 import { payrollOf, creditLine, E, INCOME, EXPENSE, type LedgerCategory } from './economy.ts';
 import { expectedMedical, fixedMonth, gamedayCost, refereePerGame, socialOf, ticketFee, travelPerGame } from './costs.ts';
@@ -49,7 +49,8 @@ export function seasonCalc(world: World, clubId: string, a: PlanAssumptions, mod
   const homes = fx.filter((f) => f.home === clubId).length;
   const aways = fx.filter((f) => f.away === clubId).length;
   const playedPostHome = fixturesOfClub(world, clubId).filter((f) => f.stage !== 'regular' && f.result && f.home === clubId).length;
-  const poHome = Math.max(0, CALC.PLAYOFFS[a.playoffs] - (mode === 'rest' ? playedPostHome : 0));
+  const playdowns = a.playoffs === 'none' && leagueOfClub(world, clubId).format.playdowns ? CALC.PLAYDOWNS : 0;
+  const poHome = Math.max(0, CALC.PLAYOFFS[a.playoffs] + playdowns - (mode === 'rest' ? playedPostHome : 0));
   const months = monthsBetween(mode === 'season' ? `${world.season}-08` : monthKey(world.date), seasonEnd(world));
   const share = months.length / 12;
   const att = CALC.ATTENDANCE[a.attendance];

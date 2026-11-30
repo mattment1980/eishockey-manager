@@ -36,7 +36,7 @@ export function StaffTalks() {
                     ) : (
                       <span className="btn-row">
                         {[1, 2, 3].map((y) => (
-                          <button key={y} className="btn small" onClick={() => extendStaff(s.id, y)} data-tip={`bis ${world.season + y + 1} · ${euro(staffDemand(s, y))} pro Jahr`}>
+                          <button key={y} className="btn small" onClick={() => extendStaff(s.id, y)} data-tip={`bis ${world.season + y + 1} · ${euro(staffDemand(s, y, world.market.priceIndex))} pro Jahr`}>
                             {y} {y === 1 ? 'Jahr' : 'Jahre'} · {euro(staffDemand(s, y))}
                           </button>
                         ))}

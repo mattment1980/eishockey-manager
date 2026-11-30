@@ -38,7 +38,20 @@ export function staffSalary(role: StaffRole, q: number): number {
 }
 
 /** Gehaltsforderung eines Staff-Mitglieds – nur nach Rolle und Können (Entscheidung Matthias 30.11.2026, nicht nach Liga) */
-export const askingSalary = (s: Staff) => Math.round(staffSalary(s.role, s.ratings[ROLE_MAIN[s.role]]) / 1000) * 1000;
+export const askingSalary = (s: Staff, idx?: Record<string, number>) => Math.round((staffSalary(s.role, s.ratings[ROLE_MAIN[s.role]]) * staffPriceIndex(s.ratings[ROLE_MAIN[s.role]], idx)) / 1000) * 1000;
+
+/**
+ * Marktpreis für Staff (wie bei Spielern: Können bestimmt das Gehalt, der Preis je Leistungsklasse folgt Angebot und Nachfrage):
+ * Index der Klasse nach Können – bis 70 Oberliga-Niveau, 100 Zweitliga-Niveau, ab 130 Erstliga-Niveau, dazwischen gleitend.
+ */
+export function staffPriceIndex(q: number, idx?: Record<string, number>): number {
+  if (!idx) return 1;
+  const i1 = idx['1'] ?? 1, i2 = idx['2'] ?? 1, i3 = idx['3'] ?? 1;
+  if (q <= 70) return i3;
+  if (q <= 100) return i3 + (i2 - i3) * ((q - 70) / 30);
+  if (q <= 130) return i2 + (i1 - i2) * ((q - 100) / 30);
+  return i1;
+}
 
 /** Staff-Qualität (intern), die sich ein Verein mit diesem Etat leisten kann (Weltaufbau) */
 export function staffQualityFor(budget: number): number {
@@ -60,7 +73,7 @@ export function hireStaff(world: World, clubId: string, staffId: string, seasons
   if (!s || s.contract) return { world, error: 'nicht mehr verfügbar' };
   const count = world.staff.filter((x) => x.contract?.clubId === clubId && x.role === s.role).length;
   if (count >= ROLE_LIMIT[s.role]) return { world, error: `höchstens ${ROLE_LIMIT[s.role]} ${STAFF_ROLE_LABEL[s.role]} – erst jemanden entlassen` };
-  const contract = makeContract({ clubId, salary: askingSalary(s), untilSeason: world.season + seasons - 1, role: 'regular' });
+  const contract = makeContract({ clubId, salary: askingSalary(s, world.market.priceIndex), untilSeason: world.season + seasons - 1, role: 'regular' });
   return {
     world: addNews(
       { ...world, staff: world.staff.map((x) => (x.id === staffId ? { ...x, contract } : x)) },
@@ -96,8 +109,8 @@ export { STAFF_TERM_DISCOUNT };
 export const expiringStaff = (world: World, clubId: string) => world.staff.filter((s) => s.contract?.clubId === clubId && s.contract.untilSeason <= world.season);
 
 /** Gehaltsforderung für eine Verlängerung um `years` Saisons: Marktwert, mindestens 3 % mehr als bisher, Rabatt für längere Laufzeit */
-export function staffDemand(s: Staff, years = 1): number {
-  const base = Math.max(askingSalary(s), Math.round((s.contract?.salary ?? 0) * 1.03));
+export function staffDemand(s: Staff, years = 1, idx?: Record<string, number>): number {
+  const base = Math.max(askingSalary(s, idx), Math.round((s.contract?.salary ?? 0) * 1.03));
   return Math.round((base * (1 - STAFF_TERM_DISCOUNT * (Math.min(3, Math.max(1, years)) - 1))) / 1000) * 1000;
 }
 
@@ -106,7 +119,7 @@ export function extendStaff(world: World, staffId: string, years: number): World
   const s = world.staff.find((x) => x.id === staffId);
   if (!s?.contract || s.contract.untilSeason > world.season) return world;
   const y = Math.min(3, Math.max(1, Math.round(years)));
-  const salary = staffDemand(s, y);
+  const salary = staffDemand(s, y, world.market.priceIndex);
   const off = world.offseason ? { ...world.offseason, staffLeave: world.offseason.staffLeave.filter((id) => id !== staffId) } : world.offseason;
   return addNews(
     { ...world, offseason: off, staff: world.staff.map((x) => (x.id === staffId ? { ...x, contract: { ...s.contract!, untilSeason: world.season + y, salary } } : x)) },
@@ -133,9 +146,10 @@ export function extendStaffContracts(world: World, nextSeason: number): World {
   const notes: string[] = [];
   const staff = world.staff.map((s) => {
     if (!s.contract || s.contract.untilSeason >= nextSeason) return s;
-    if (!humanIds.has(s.contract.clubId)) return { ...s, contract: { ...s.contract, untilSeason: nextSeason } };
+    // KI: verlängert zum Marktpreis (Können × Preis der Leistungsklasse) – auch günstiger, wenn der Markt fällt
+    if (!humanIds.has(s.contract.clubId)) return { ...s, contract: { ...s.contract, untilSeason: nextSeason, salary: askingSalary(s, world.market.priceIndex) } };
     if (leave.has(s.id)) { notes.push(`${STAFF_ROLE_LABEL[s.role]} ${s.firstName} ${s.lastName} verlässt den Verein (Vertrag nicht verlängert).`); return { ...s, contract: null }; }
-    const salary = staffDemand(s, 1);
+    const salary = staffDemand(s, 1, world.market.priceIndex);
     notes.push(`Der Vorstand verlängert mit ${STAFF_ROLE_LABEL[s.role]} ${s.firstName} ${s.lastName} um ein Jahr (${fmtNum(salary)} €).`);
     return { ...s, contract: { ...s.contract, untilSeason: nextSeason, salary } };
   });

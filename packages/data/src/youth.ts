@@ -1,5 +1,5 @@
 import type { World, Position, News } from '@ehm/schema';
-import { Rng, academyRating, aiYouthDecisions, YOUTH, levelOfClub } from '@ehm/core';
+import { Rng, academyRating, aiYouthDecisions, YOUTH, levelOfClub, INVEST } from '@ehm/core';
 import { WorldGenerator } from './generator.ts';
 import { isHuman } from '@ehm/core';
 
@@ -23,10 +23,11 @@ export function youthIntake(world: World, year: number): World {
     // Höhere Ligen haben bessere Nachwuchsarbeit (2. Liga = Grundwert)
     const level = YOUTH_BASE + (club.profile === 'development' ? 4 : 0) + (2 - levelOfClub(world, club.id)) * 4;
     const academy = academyRating(world, club.id);
-    const size = YOUTH.SIZE + (academy >= 14 ? 1 : 0);
+    const inv = club.investments?.youth ?? 'normal';
+    const size = Math.max(1, YOUTH.SIZE + (academy >= 14 ? 1 : 0) + INVEST.YOUTH_SIZE[inv]);
     for (let i = 0; i < size; i++) {
       const pos = rng.weighted<Position>(['C', 'LW', 'RW', 'LD', 'RD', 'G'], [2.5, 2, 2, 1.6, 1.6, 0.6]);
-      const p = gen.generatePlayer({ position: pos, quality: level + (academy - 10) * 1.5 + rng.normal(0, 6), age: 17, nationality: 'DE', clubId: null, role: 'prospect' });
+      const p = gen.generatePlayer({ position: pos, quality: level + (academy - 10) * 1.5 + INVEST.YOUTH_QUALITY[inv] + rng.normal(0, 6), age: 17, nationality: 'DE', clubId: null, role: 'prospect' });
       players.push({ ...p, youthClub: club.id });
     }
     if (isHuman(club)) news.push({ date, kind: 'info', mine: true, text: `Neuer Nachwuchsjahrgang: ${size} Talente warten auf eine Entscheidung (Kader › Nachwuchs).` });

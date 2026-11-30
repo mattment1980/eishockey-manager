@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
-import { budgetOverview, seasonCalc, ASSUMPTION_LABEL, DEBT, type PlanAssumptions, liquidityForecast, payrollOf, CATEGORY_LABEL, INCOME, EXPENSE, GOAL_LABEL, formatMonth, formatDate, type LedgerCategory, compOf } from '@ehm/core';
+import { budgetOverview, seasonCalc, ASSUMPTION_LABEL, DEBT, type PlanAssumptions, liquidityForecast, payrollOf, CATEGORY_LABEL, CATEGORY_HINT, INCOME, EXPENSE, GOAL_LABEL, formatMonth, formatDate, type LedgerCategory, compOf } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { euro } from '../../labels.ts';
 import { BackerCard } from './Backers.tsx';
+import { InvestmentsCard } from './Investments.tsx';
 
 const mio = (v: number) => `${(v / 1e6).toFixed(2).replace('.', ',')} Mio €`;
 
@@ -34,6 +35,8 @@ export function Finances() {
       </section>
 
       {overview && <SeasonCalc ov={overview} />}
+
+      <InvestmentsCard />
 
       {club.profile !== 'development' && club.profile !== 'promoted' && <BackerCard />}
 
@@ -176,7 +179,7 @@ function SeasonCalc({ ov }: { ov: ReturnType<typeof budgetOverview> }) {
             const plan = preview ? (row.cat === 'reserve' ? preview.reserve : preview.lines[row.cat as LedgerCategory] ?? 0) : row.plan;
             return (
               <tr key={row.cat} className={isIncome(row.cat) ? 'inc' : 'exp'}>
-                <td>{label(row.cat)}</td><td>{euro(plan)}</td><td>{euro(row.actual)}</td><td className={deviation({ plan, projection: row.projection })}>{row.cat === 'reserve' ? '–' : euro(row.projection)}</td>
+                <td data-tip={CATEGORY_HINT[row.cat as LedgerCategory]}>{label(row.cat)}</td><td>{euro(plan)}</td><td>{euro(row.actual)}</td><td className={deviation({ plan, projection: row.projection })}>{row.cat === 'reserve' ? '–' : euro(row.projection)}</td>
               </tr>
             );
           })}

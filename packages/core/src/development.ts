@@ -203,6 +203,8 @@ export function developPlayer(world: World, p: Player, date: string, share: numb
       const cls = g.cls[k];
       let delta = mean > 0 ? growth * (weights[i] / mean) * noise(k) : 0;
       delta -= declineByAge(ageG, cls) * declineShare * (1.15 - p.hidden.professionalism / 400) * noise(`${k}:abbau`) * (2 - Math.min(1.6, summerForm)) * (plan?.decline ?? 1);
+      // Frust: unzufriedene Spieler (z. B. Stars ohne Eiszeit) verlieren in der Saison an Stärke
+      if (declineShare === 0 && p.condition.morale < DEV.FRUST_BELOW) delta -= DEV.FRUST_RATE * ((DEV.FRUST_BELOW - p.condition.morale) / DEV.FRUST_BELOW) / DEV.SEASON_MONTHS;
       if (k === 'leadership') delta += (f.age >= 22 ? 1.5 : 0.5) * share;
       if (k === 'discipline') delta += (hash01(`${tag}:${p.id}:disz`) - 0.5) * 4 * share;
       const v = vals[k] + roundBy(delta, `${tag}:${p.id}:${k}:r`);
