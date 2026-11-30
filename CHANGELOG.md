@@ -4,7 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
-- 30.11.2026 **W-07 Playoff-Einnahmen** (Zweig `playoff-einnahmen`; Analyse mit neuem `scripts/playoff-check.ts`, Entscheidung Matthias: A + B + C):
+- 30.11.2026 **W-07 Playoff-Einnahmen** (online 30.11.2026, Zweig `playoff-einnahmen`; Analyse mit neuem `scripts/playoff-check.ts`, Entscheidung Matthias: A + B + C):
   - **B – Playoff-Spiele weniger lukrativ:** Playoff- und Topspiel-Zuschlag nicht mehr multipliziert (nur einer gilt); `DEMAND.PLAYOFFS` 0,15 → 0,1, `PLAYOFF_ROUND` 0,06 → 0,04; Gästefans `ST.AWAY_PLAYOFF` 1,3 (vorher fest 1,6 im Code); `ST.ACCEPT_PLAYOFF` 0,25 → 0,15. Umsatz je Playoff-Heimspiel 1,6–1,9× ein Hauptrundenspiel (vorher netto 2,0–2,5×).
   - **A – Planung realistisch:** Etat und Saisonkalkulation rechnen Playoff-Heimspiele netto mit Tickets und Catering × `CALC.PLAYOFF_GAME` 1,4 (vorher nur Tickets × 1,15, ohne Catering und Zusatzkosten); geplant ≈ tatsächlich (±8 %).
   - **C – Überschuss in den Folge-Etat:** 50 % des Kontostands über 5 % der erwarteten Einnahmen fließen in den Etat der neuen Saison (`BUDGET_PLAN.SURPLUS_*`, ab Saison 2, Nachricht für den Manager) – Gegenstück zur Etatkürzung nach einem Minus.
