@@ -34,7 +34,7 @@ export const TOUR: TourStep[] = [
     tab: 'overview',
     target: 'tab-overview',
     title: 'Verein',
-    text: 'Hier stehen die Saisonziele des Vorstands, Finanzen, Stadion und Sponsoren. Schau am Anfang bei den Sponsoren vorbei und mach unter „Finanzen“ deine Saisonkalkulation – wer am Saisonende im Minus steht, bekommt den Etat gekürzt, tief im Minus droht Punktabzug.',
+    text: 'Hier stehen die Saisonziele des Vorstands, Finanzen, Stadion und Sponsoren. Schau am Anfang bei den Sponsoren vorbei und mach unter „Finanzen“ deine Saisonkalkulation – wer am Saisonende im Minus steht, bekommt den Etat gekürzt, tief im Minus droht der Zwangsabstieg.',
   },
   {
     id: 'roster',
@@ -127,7 +127,7 @@ export const HELP: HelpSection[] = [
     title: 'Spielstand',
     items: [
       { q: 'Wo wird gespeichert?', a: 'Automatisch in diesem Browser. Eine Sicherung als Datei gibt es im Hauptmenü unter „Spiel laden“ – damit kannst du auch auf einem anderen Gerät weiterspielen.' },
-      { q: 'Was passiert bei Schulden?', a: 'Konto im Minus: Zinsen und monatlich weniger Vorstandsvertrauen. Unter der Kreditlinie: Transfersperre. Saisonende im Minus: Der Etat der nächsten Saison wird um den Fehlbetrag gekürzt. Tief im Minus: Lizenzauflage mit Punktabzug – beim zweiten Mal innerhalb von drei Jahren die Entlassung. Details unter Verein › Finanzen.' },
+      { q: 'Was passiert bei Schulden?', a: 'Konto im Minus: Zinsen und monatlich weniger Vorstandsvertrauen. Unter der Kreditlinie: Transfersperre. Saisonende im Minus: Der Etat der nächsten Saison wird um den Fehlbetrag gekürzt. Tief im Minus (Saisonbilanz im Mai): Sanierungsfall – die Gehälter der neuen Saison müssen deutlich sinken, Spielern kannst du eine kostenlose Vertragsauflösung anbieten. Gelingt das nicht: Zwangsabstieg, in der untersten Profiliga Insolvenz. Details unter Verein › Finanzen.' },
       { q: 'Wie funktioniert die Saisonkalkulation?', a: 'Unter Verein › Finanzen wählst du Annahmen (Zuschauer, Playoffs, Prämien, Transferreserve). Das Spiel rechnet daraus Einnahmen und Ausgaben je Position. Festgeschrieben siehst du die ganze Saison Plan, Ist und Hochrechnung nebeneinander.' },
       { q: 'Ich habe einen Fehler gefunden.', a: 'Über „?“ › „Feedback senden“ beschreibst du kurz, was passiert ist. Es entsteht eine Datei mit Beschreibung und Spielstand, die du an den Entwickler schickst.' },
     ],

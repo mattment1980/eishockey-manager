@@ -11,7 +11,7 @@ import {
 } from '@ehm/core';
 import { seasonTransition } from './transition.ts';
 import { youthIntake } from './youth.ts';
-import { humanClub } from '@ehm/core';
+import { humanClub, openRestructuring, aiRestructure } from '@ehm/core';
 
 /** Aktuelle Phase der Sommerpause (null = Saison läuft) */
 export function offseasonPhase(world: World): number | null {
@@ -59,6 +59,8 @@ export function advanceOffseason(world: World): World {
       // Saisonbilanz: Der Vorstand bewertet alle Vereine und passt das Vertrauen an
       const { world: rated, reviews } = applySeasonReviews(w);
       w = rated;
+      // Schulden-Stufe 4: Sanierungsauflage für Vereine tief im Minus (Ziel bis zum Saisonwechsel)
+      w = openRestructuring(w, oldSeason + 1);
       if (human) {
         const r = reviews.get(human.id);
         const notes: string[] = [];
@@ -92,6 +94,8 @@ export function advanceOffseason(world: World): World {
       w = sponsorSummer(w);
       // Saison-Exit-Gespräche für den Verein des Managers
       if (human) w = openExitTalks(w, human.id);
+      // KI im Sanierungsfall: kostenlose Vertragsauflösungen anbieten
+      w = aiRestructure(w);
       const out = w;
       return done(out, undefined, (hid) => talksReport(out, hid));
     }
@@ -113,6 +117,8 @@ export function advanceOffseason(world: World): World {
       }
       // Nachwuchsjahrgang für alle Vereine
       w = youthIntake(w, oldSeason + 1);
+      // zweite Runde Vertragsauflösungen der KI (nach Entwicklung und Nachwuchs)
+      w = aiRestructure(w);
     }
     const out = w;
     return done(out, testDay, (hid) => summerReport(out, hid, testDay?.clubId === hid ? testDay : undefined));

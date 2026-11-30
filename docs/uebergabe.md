@@ -13,7 +13,7 @@ Dieses Dokument bleibt kurz: nur Stand, nächste Schritte und Wegweiser. Verlauf
 ## Nächste Schritte
 
 1. V1.1 Phase 1 gebaut (Vorbericht, Three Stars, Tour, Hilfe, Feedback-Datei, Live-Spiel sichern) – als Nächstes Test mit Testspielern
-2. Saisonkalkulation + Schulden gebaut (Branch `saisonkalkulation`); Vereinstyp/Mäzen wartet auf Zustimmung (`docs/backlog.md`)
+2. Wirtschaft vor dem Test in 3 Deployments (`docs/wirtschaft.md`, Projekt `arbeitsplan-wirtschaft.md`): D1 gebaut auf Branch `saisonkalkulation`, wartet auf Freigabe
 3. Phase 2 in Reihenfolge laut `docs/backlog.md` (nächstes Paket: Sponsoren auf Bande/Eis, Sound 2)
 4. Beobachten: Wirtschaft Liga 1 nach Senkung der Zuschauernachfrage (`docs/backlog.md`)
 
@@ -28,7 +28,7 @@ Dieses Dokument bleibt kurz: nur Stand, nächste Schritte und Wegweiser. Verlauf
 | Pakete, Ablauf eines Spieltags | `docs/aufbau.md` |
 | wissen, was wann gebaut wurde | `CHANGELOG.md` |
 | Event, Spieltagsaktion, Trainingslager-Ereignis oder Exit-Gespräch ändern/anlegen | `docs/events-anleitung.md` (mit Prompt-Vorlagen) |
-| Fachdetails | `docs/ligensystem.md`, `training.md`, `verletzungen.md`, `events.md`, `sponsoring.md`, `stadion.md`, `sommerpause.md`, `live-spiel.md`, `kalibrierung.md`, `arbeitsplan-v1.md` |
+| Fachdetails | `docs/wirtschaft.md`, `ligensystem.md`, `training.md`, `verletzungen.md`, `events.md`, `sponsoring.md`, `stadion.md`, `sommerpause.md`, `live-spiel.md`, `kalibrierung.md`, `arbeitsplan-v1.md` |
 | Konzepte, Bilder-/Soundlisten mit Prompts | Claude-Projekt „DEL Eishockey Manager“ |
 
 ## Arbeitsweise

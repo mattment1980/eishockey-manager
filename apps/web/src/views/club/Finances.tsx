@@ -138,11 +138,10 @@ function SeasonCalc({ ov }: { ov: ReturnType<typeof budgetOverview> }) {
     <section className="card season-calc" data-tour="season-calc">
       <div className="row-between"><h3>Saisonkalkulation {world.season}/{String(world.season + 1).slice(2)}</h3>
         <span className={`tag ${ov.fixed ? '' : 'warn'}`}>{ov.fixed ? `festgeschrieben am ${formatDate(club.finances.plan!.fixedOn!)}` : 'Entwurf'}</span></div>
-      {(ov.frozen || ov.carry > 0 || ov.penalty > 0) && (
+      {(ov.frozen || ov.carry > 0) && (
         <div className="alert">
           {ov.frozen && <div><b>Transfersperre:</b> Das Konto liegt unter der Kreditlinie (−{euro(ov.creditLine)}). Neue Spieler können erst wieder verpflichtet werden, wenn es darüber liegt.</div>}
-          {ov.carry > 0 && <div><b>Sanierung:</b> Wegen des Fehlbetrags der Vorsaison ist der Etat um {euro(ov.carry)} gekürzt.</div>}
-          {ov.penalty > 0 && <div><b>Lizenzauflage:</b> {ov.penalty} Punkte Abzug in der Hauptrunde.</div>}
+          {ov.carry > 0 && <div><b>Etatkürzung:</b> Wegen des Fehlbetrags der Vorsaison ist der Etat um {euro(ov.carry)} gekürzt.</div>}
         </div>
       )}
       {!ov.fixed && (
@@ -187,7 +186,7 @@ function SeasonCalc({ ov }: { ov: ReturnType<typeof budgetOverview> }) {
           <li><b>Konto im Minus:</b> {Math.round(DEBT.INTEREST_YEAR * 100)} % Zinsen pro Jahr (monatlich) und jeden Monat −{DEBT.TRUST_NEGATIVE} % Vorstandsvertrauen.</li>
           <li><b>Unter der Kreditlinie</b> (−{euro(ov.creditLine)}): Transfersperre für neue Spieler, −{DEBT.TRUST_BELOW_LINE} % Vertrauen pro Monat.</li>
           <li><b>Saisonende im Minus:</b> Der Fehlbetrag wird vom Etat der nächsten Saison abgezogen, die Finanznote der Saisonbilanz ist höchstens „schwach“.</li>
-          <li><b>Saisonende unter −{euro(Math.round(club.finances.budget * DEBT.PENALTY_FROM))}:</b> Lizenzauflage mit {DEBT.PENALTY_POINTS} Punkten Abzug. Passiert das innerhalb von {DEBT.REPEAT_SEASONS} Jahren noch einmal: doppelter Abzug und Entlassung.</li>
+          <li><b>Saisonbilanz (Mai) unter −{euro(Math.round(club.finances.budget * DEBT.RESTRUCTURE_FROM))}:</b> Sanierungsfall. Die Gehälter der neuen Saison müssen bis zum Saisonwechsel deutlich sinken (kostenlose Vertragsauflösungen in der Kaderplanung). Gelingt das nicht: Zwangsabstieg, in der untersten Profiliga Insolvenz (Game Over).</li>
         </ol>
       </details>
     </section>

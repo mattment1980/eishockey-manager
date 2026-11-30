@@ -26,7 +26,7 @@ Volle Prüfung für Funktionen und Umbauten: `pnpm check:full` (≈ 2 Min. auf 2
 | `stadium.ts` | Zuschauer, Preise, Catering, Fanshop, Dauerkarten, Tagesschwankung; Nachfragefaktoren (Derby, Playoffs, Feiertage, Tabelle, Form, Gegner, Stars), Grundnachfrage je Liga (`DEMAND.LEVEL`) | `ST.*`, `DEMAND.*` | `stadium` |
 | `events.ts` | Häufigkeit der Zufallsereignisse, Abnutzung, KI-Events, Rückkehr der Fanstimmung | `EVT.*` | `events` |
 | `sponsors.ts` | Verhandlungsrunden, Pflichttermine, Kündigung, Angebote während der Saison | `SPON.*` | `sponsors` |
-| `economy.ts` | Medien, Halle, Reisen; Saisonplanung (Mindestanteile Verwaltung/Sponsoren/Gehaltsrahmen, Toleranz der Verwaltung `ADMIN_GAP_TOLERANCE`), Vorstandsvertrauen je Monat (Zielplatz, Überziehung); Schulden-Stufen (Zinsen, Kreditlinie je Vereinstyp, Etatkürzung, Punktabzug); KI-Vorsicht am Markt; Annahmen der Saisonkalkulation | `E`, `PLAN`, `DEBT`, `AI_MONEY`, `CALC` | `economy` |
+| `economy.ts` | Medien, Halle, Reisen; Saisonplanung (Mindestanteile Verwaltung/Sponsoren/Gehaltsrahmen, Toleranz der Verwaltung `ADMIN_GAP_TOLERANCE`), Vorstandsvertrauen je Monat (Zielplatz, Überziehung); Schulden-Stufen (Zinsen, Kreditlinie je Vereinstyp, Etatkürzung, Sanierungsfall mit Ziel und Zusage-Chance), Reinvestition, Sponsoren-Mehrertrag je Liga; KI-Vorsicht am Markt; Annahmen der Saisonkalkulation | `E`, `PLAN`, `DEBT`, `BUDGET_FOLLOW`, `AI_MONEY`, `CALC` | `economy` |
 | `board.ts` | Saisonbilanz (Gewichte der Noten), Vorstandssitzung (Ultimatum, Urlaub, Ambition) | `BOARD_WEIGHTS`, `BOARD` | `board` |
 | `season.ts` | Testspiele, Höchstzahl Nachrichten, Three Stars (Punkte je Aktion), Vorbericht (Favoritenschwelle, Spitzenspiel) | `TEST`, `NEWS_MAX`, `STARS`, `PREVIEW` | `season` |
 

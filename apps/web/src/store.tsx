@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { World, Club, Player, Terms } from '@ehm/schema';
-import { submitOffer, signYouth, type OfferResponse } from '@ehm/core';
+import { submitOffer, signYouth, offerTermination, type OfferResponse } from '@ehm/core';
 import { exportWorldJson, importWorldJson, feedbackJson, type FeedbackInfo } from '@ehm/data';
 import type { Action, SaveGame } from './store/types.ts';
 import { load, persist, fresh, withCompetition, withScouting, humanClubId, hasStoredTemplate, storeTemplate, readTemplate } from './store/persistence.ts';
@@ -29,6 +29,8 @@ interface Store extends TeamActions, BusinessActions, SummerActions {
   makeOffer: (playerId: string, terms: Terms) => OfferResponse;
   /** Nachwuchstalent: Fördervertrag geben (Fehlertext, wenn nicht möglich) */
   signYouth: (playerId: string) => string | null;
+  /** Sanierungsfall: kostenlose Vertragsauflösung anbieten (Antworttext) */
+  offerTermination: (playerId: string) => string;
   /** Datenwerkstatt: Welt ändern (als Aktion, auch während einer Simulation sicher) */
   editWorld: (fn: (w: World) => World) => void;
   /** Vor Spielbeginn: Welt komplett ersetzen (z. B. nach Import oder Neuaufbau) */
@@ -134,6 +136,12 @@ function StoreInner({ initial, children }: { initial: SaveGame; children: ReactN
         const r = submitOffer(save.world, playerId, save.clubId, terms);
         act((w, clubId) => (clubId ? submitOffer(w, playerId, clubId, terms).world : w));
         return r.response;
+      },
+      offerTermination: (playerId) => {
+        if (!save.clubId) return 'Kein Verein gewählt.';
+        const r = offerTermination(save.world, save.clubId, playerId);
+        act((w, clubId) => (clubId ? offerTermination(w, clubId, playerId).world : w));
+        return r.text;
       },
       signYouth: (playerId) => {
         const r = signYouth(save.world, playerId);

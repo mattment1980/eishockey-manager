@@ -82,7 +82,7 @@ function Table({ sel }: { sel: Sel }) {
                 <td>{r.gp}</td><td>{r.w}</td><td>{r.otw}</td><td>{r.otl}</td><td>{r.l}</td>
                 <td className="hide-sm">{r.gf}:{r.ga}</td>
                 <td>{r.gf - r.ga > 0 ? '+' : ''}{r.gf - r.ga}</td>
-                <td><b>{r.pts}</b>{r.penalty ? <small className="loss" data-tip={`${r.penalty} Punkte Abzug (Lizenzauflage wegen Schulden)`}> −{r.penalty}</small> : null}</td>
+                <td><b>{r.pts}</b></td>
                 <td className="form-col"><FormStrip comp={comp} clubId={c.id} /></td>
               </tr>
             );

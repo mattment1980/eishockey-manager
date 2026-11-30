@@ -1,6 +1,7 @@
 /** Saisonkalkulation und Folgen von Schulden (V1.1) */
 import { describe, it, expect } from 'vitest';
-import { seasonCalc, setSeasonPlan, budgetOverview, closeMonth, seasonEndDebt, creditLine, checkLimits, regularTable, humanClub, DEFAULT_ASSUMPTIONS, monthKey } from '@ehm/core';
+import { seasonCalc, setSeasonPlan, budgetOverview, closeMonth, seasonEndDebt, creditLine, checkLimits, humanClub, DEFAULT_ASSUMPTIONS, monthKey, openRestructuring, restructureStatus, terminationCandidates, offerTermination, restructureFailures } from '@ehm/core';
+import { leagueAssignment, generateWorld } from '@ehm/data';
 import type { World } from '@ehm/schema';
 import { human60 } from './fixtures.ts';
 
@@ -49,32 +50,46 @@ describe('Schulden', () => {
     expect(checkLimits(w, free, me.id, w.season)).toMatch(/Transfersperre/);
   });
 
-  it('Saisonende im Minus: Etat gekürzt; tief im Minus: Punktabzug; Wiederholung: Entlassung', () => {
-    let w = human60();
-    const me = humanClub(w)!;
-    const budget = me.finances.budget;
-    let x = seasonEndDebt(setBalance(w, me.id, -100_000), w.season + 1);
-    let c = x.clubs.find((k) => k.id === me.id)!;
-    expect(c.finances.carry).toBe(100_000);
-    expect(c.finances.penalty).toBeNull();
-    x = seasonEndDebt(setBalance(w, me.id, -Math.round(budget * 0.3)), w.season + 1);
-    c = x.clubs.find((k) => k.id === me.id)!;
-    expect(c.finances.penalty?.points).toBe(4);
-    expect(x.fired).toBeNull();
-    x = seasonEndDebt({ ...x, season: w.season + 2 }, w.season + 2);
-    c = x.clubs.find((k) => k.id === me.id)!;
-    expect(c.finances.penalty?.points).toBe(8);
-    expect(x.fired?.clubId).toBe(me.id);
-  });
-
-  it('Punktabzug steht in der Tabelle', () => {
+  it('Saisonende im Minus kürzt den Etat, ein Überschuss wird reinvestiert', () => {
     const w = human60();
     const me = humanClub(w)!;
-    const before = regularTable(w).find((r) => r.clubId === me.id)!.pts;
-    const comp = w.competitions.find((k) => k.fixtures.some((f) => f.home === me.id))!;
-    const x = { ...w, clubs: w.clubs.map((c) => (c.id === me.id ? { ...c, finances: { ...c.finances, penalty: { season: comp.year, points: 4 } } } : c)) };
-    const row = regularTable(x).find((r) => r.clubId === me.id)!;
-    expect(row.pts).toBe(before - 4);
-    expect(row.penalty).toBe(4);
+    const x = seasonEndDebt(setBalance(w, me.id, -100_000), w.season + 1);
+    expect(x.clubs.find((k) => k.id === me.id)!.finances.carry).toBe(100_000);
+  });
+
+  it('Sanierungsfall: Auflage, kostenlose Auflösung, Ziel verfehlt = Zwangsabstieg', () => {
+    let w = human60();
+    const me = humanClub(w)!;
+    w = setBalance(w, me.id, -Math.round(me.finances.budget * 0.3));
+    w = openRestructuring(w, w.season + 1);
+    expect(restructureStatus(w, me.id)!.target).toBeLessThan(me.finances.salaryBudget);
+    // Ziel für den Test unter die laufenden Gehälter legen
+    const now = restructureStatus(w, me.id)!.payroll;
+    w = { ...w, clubs: w.clubs.map((c) => (c.id === me.id ? { ...c, finances: { ...c.finances, restructuring: { ...c.finances.restructuring!, target: Math.round(now * 0.8) } } } : c)) };
+    const st = restructureStatus(w, me.id)!;
+    expect(st.ok).toBe(false);
+    // alle fragen: wer zusagt, ist vereinslos; jeder nur einmal
+    let accepted = 0;
+    for (const p of terminationCandidates(w, me.id)) {
+      const r = offerTermination(w, me.id, p.id);
+      w = r.world;
+      if (r.accepted) { accepted++; expect(w.players.find((x) => x.id === p.id)!.contract).toBeNull(); }
+    }
+    expect(terminationCandidates(w, me.id)).toHaveLength(0);
+    expect(accepted).toBeGreaterThan(0);
+    expect(restructureStatus(w, me.id)!.payroll).toBeLessThan(st.payroll);
+    // Ziel künstlich unerreichbar: gilt als gescheitert
+    const hard = { ...w, clubs: w.clubs.map((c) => (c.id === me.id ? { ...c, finances: { ...c.finances, restructuring: { ...c.finances.restructuring!, target: 0 } } } : c)) };
+    expect(restructureFailures(hard, w.season + 1)).toContain(me.id);
+  });
+
+  it('Zwangsabstieg: eine Liga tiefer, Nachrücker aus der Liga darunter', () => {
+    const full = generateWorld(2026);
+    const lvl = (id: string | undefined) => full.leagues.find((l) => l.id === id)!.level;
+    const club = full.clubs.find((c) => c.matchplan && lvl(c.leagueId) === 1)!;
+    const lg = leagueAssignment(full, [club.id]);
+    expect(lvl(lg.league.get(club.id))).toBe(2);
+    const l1 = full.leagues.find((l) => l.id === club.leagueId)!;
+    expect(full.clubs.filter((c) => lg.league.get(c.id) === l1.id)).toHaveLength(l1.format.teams!);
   });
 });

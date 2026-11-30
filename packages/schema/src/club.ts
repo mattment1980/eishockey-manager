@@ -67,10 +67,9 @@ export const ClubSchema = z.object({
     frozen: z.boolean().default(false),
     /** Etatkürzung dieser Saison aus dem Fehlbetrag der Vorsaison (Sanierung, positiv) bzw. Reinvestition eines Überschusses (negativ) */
     carry: z.number().int().default(0),
-    /** Punktabzug in der Hauptrunde dieser Saison (Lizenzauflage wegen Schulden) */
-    penalty: z.object({ season: z.number().int(), points: z.number().int() }).nullable().default(null),
-    /** Saisons mit Punktabzug (für die Wiederholung) */
-    strikes: z.array(z.number().int()).default([]),
+    /** Sanierungsauflage für die genannte (neue) Saison: Gehälter müssen bis zum Saisonwechsel unter `target`;
+     *  `asked` = Spieler, denen eine kostenlose Vertragsauflösung angeboten wurde */
+    restructuring: z.object({ season: z.number().int(), target: z.number().int(), asked: z.array(z.string()).default([]) }).nullable().default(null),
   }),
   seasonGoal: z.enum(['title', 'semifinal', 'quarterfinal', 'prePlayoffs', 'survival']).nullable(),
   fanBase: Percent,

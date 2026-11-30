@@ -2,7 +2,7 @@ import type { World, Player, News, Position } from '@ehm/schema';
 import { makeContract, EMPTY_MARKET } from '@ehm/schema';
 import {
   Rng, overall, toDisplay, ageOn, beginSeason, seedChemistry, refreshLineup, standardTerms, contractCost, TARGET,
-  regionOf, archiveSeason, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium,
+  regionOf, restructureFailures, DEBT, archiveSeason, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium,
 } from '@ehm/core';
 import type { Club, League } from '@ehm/schema';
 import { NEWCOMER_CITIES, NEWCOMER_COLORS, NEWCOMER_NICKS, STRONG_IMPORTS, FRESH_LEVELS } from './leagueSystem.ts';
@@ -37,7 +37,14 @@ export function seasonTransition(input: World): World {
   const place = (id: string) => finalPlaceOf(world, id) ?? 99;
 
   // Auf- und Abstieg: neue Liga je Verein (Sollgröße der Staffeln über Regionalliga-Aufsteiger bzw. zusätzliche Absteiger)
-  const lg = leagueAssignment(world);
+  // Sanierungsfälle, die ihr Ziel verfehlt haben: Zwangsabstieg bzw. Insolvenz (unterste Profiliga → Regionalliga)
+  const failed = restructureFailures(world, next);
+  const lg = leagueAssignment(world, failed);
+  const bankrupt = new Set(failed.filter((id) => !world.leagues.find((l) => l.id === lg.league.get(id))?.playable));
+  for (const id of failed) {
+    const name = clubName.get(id) ?? id;
+    say(bankrupt.has(id) ? `Insolvenz: ${name} hat das Sanierungsziel verfehlt und meldet den Spielbetrieb ab.` : `Zwangsabstieg: ${name} hat das Sanierungsziel verfehlt und erhält keine Lizenz für die bisherige Liga.`, human.has(id));
+  }
   const budgetFactorOf = (id: string | undefined) => world.leagues.find((l) => l.id === id)?.budgetFactor ?? 1;
   const levelOf = (leagueId: string) => world.leagues.find((l) => l.id === leagueId)?.level ?? 9;
   const oldLevel = new Map(world.clubs.map((c) => [c.id, levelOf(c.leagueId)]));
@@ -179,6 +186,13 @@ export function seasonTransition(input: World): World {
       sponsors: toRegional.has(c.id) ? { ...c.sponsors, deals: [], offers: [] } : { ...c.sponsors, deals: c.sponsors.deals.map((d) => ({ ...d, base: Math.round((d.base * budgetFactorOf(lg.league.get(c.id)) / budgetFactorOf(c.leagueId)) / 1000) * 1000 })), offers: [] } } : c)),
     staff: w.staff.map((s) => (s.contract && toRegional.has(s.contract.clubId) ? { ...s, contract: null } : s)),
   };
+  // Folgen für den Manager: Zwangsabstieg kostet Vertrauen, Insolvenz beendet das Spiel
+  for (const id of failed) {
+    if (!human.has(id)) continue;
+    const name = clubName.get(id) ?? id;
+    if (bankrupt.has(id)) w = { ...w, fired: { clubId: id, season: next, final: true, text: `${name} ist insolvent und meldet den Profi-Spielbetrieb ab. Das Sanierungsziel wurde verfehlt – damit endet auch deine Zeit als Manager.` } };
+    else w = { ...w, clubs: w.clubs.map((c) => (c.id === id ? { ...c, boardConfidence: Math.min(c.boardConfidence, DEBT.TRUST_FORCED_DOWN) } : c)) };
+  }
   for (const n of lg.newcomers) {
     const made = newcomerClub(w, gen, rng, n.league, n.region);
     w = made.world;
@@ -269,16 +283,42 @@ export function seasonTransition(input: World): World {
  * (Entscheidung Matthias: Sollgröße halten). Zu wenige Vereine → Aufsteiger aus der Regionalliga (neue Fantasievereine),
  * zu viele → die Schlechtesten der Vorsaison steigen zusätzlich ab.
  */
-export function leagueAssignment(world: World): { league: Map<string, string>; moves: { clubId: string; to: string; kind: 'up' | 'down' }[]; newcomers: { league: League; region: Club['region'] }[] } {
+export function leagueAssignment(world: World, forced: string[] = []): { league: Map<string, string>; moves: { clubId: string; to: string; kind: 'up' | 'down' }[]; newcomers: { league: League; region: Club['region'] }[] } {
   const league = new Map(world.clubs.map((c) => [c.id, c.leagueId]));
   const moves: { clubId: string; to: string; kind: 'up' | 'down' }[] = [];
   for (const m of leagueMoves(world)) { league.set(m.clubId, m.to); moves.push({ clubId: m.clubId, to: m.to, kind: m.kind }); }
+  // Zwangsabstieg (Sanierungsziel verfehlt): eine Stufe unter der bisherigen Liga, ein sportlicher Aufstieg verfällt
+  const levelOfId = (id: string | undefined) => world.leagues.find((l) => l.id === id)?.level ?? 99;
+  for (const id of forced) {
+    const c = world.clubs.find((x) => x.id === id);
+    if (!c) continue;
+    const to = leagueFor(world, levelOfId(c.leagueId) + 1, c.region);
+    if (!to) continue;
+    league.set(id, to.id);
+    const i = moves.findIndex((m) => m.clubId === id);
+    if (i >= 0) moves.splice(i, 1);
+    moves.push({ clubId: id, to: to.id, kind: 'down' });
+  }
+  const forcedSet = new Set(forced);
   const newcomers: { league: League; region: Club['region'] }[] = [];
   const playable = [...world.leagues].filter((l) => l.playable).sort((a, b) => a.level - b.level);
   for (const l of playable) {
-    const members = world.clubs.filter((c) => league.get(c.id) === l.id);
+    let members = world.clubs.filter((c) => league.get(c.id) === l.id);
     const target = l.format.teams;
     if (!target) continue;
+    // Nachrücker für frei gewordene Plätze: bestplatzierte Vereine der Stufe darunter (nicht selbst im Zwangsabstieg)
+    if (forced.length && members.length < target) {
+      const lower = world.clubs
+        .filter((c) => !forcedSet.has(c.id) && !!world.leagues.find((x) => x.id === league.get(c.id))?.playable && levelOfId(league.get(c.id)) === l.level + 1 && (!l.region || c.region === l.region) && !moves.some((m) => m.clubId === c.id && m.kind === 'down'))
+        .sort((a, b) => (finalPlaceOf(world, a.id) ?? 50) - (finalPlaceOf(world, b.id) ?? 50));
+      for (const c of lower.slice(0, target - members.length)) {
+        league.set(c.id, l.id);
+        const i = moves.findIndex((m) => m.clubId === c.id);
+        if (i >= 0) moves.splice(i, 1);
+        moves.push({ clubId: c.id, to: l.id, kind: 'up' });
+      }
+      members = world.clubs.filter((c) => league.get(c.id) === l.id);
+    }
     if (members.length > target) {
       // zusätzliche Absteiger: schlechteste Platzierung der Vorsaison (Neulinge der Liga zuletzt)
       const rank = (c: Club) => (c.leagueId === l.id ? (finalPlaceOf(world, c.id) ?? 50) : 0);

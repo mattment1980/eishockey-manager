@@ -3,7 +3,6 @@ import { standings } from './season.ts';
 import type { StandingRow } from './season.ts';
 import { humanClub } from './managers.ts';
 import { compOfLeague } from './leagues.ts';
-import { pointPenalty } from './economy.ts';
 
 /** Tabelle, Form der letzten Spiele und Mannschaftsstatistik */
 
@@ -23,12 +22,7 @@ export function regularTableOf(world: World, comp: Competition, leagueId: string
   const games = comp.fixtures
     .filter((f) => f.stage === 'regular' && f.result && set.has(f.home))
     .map((f) => ({ home: f.home, away: f.away, score: f.result!.score, decidedIn: f.result!.decidedIn }));
-  const rows = standings(ids, games, league.format.points);
-  // Punktabzug (Lizenzauflage wegen Schulden, economy.ts seasonEndDebt)
-  const pen = ids.map((id) => [id, pointPenalty(world.clubs.find((c) => c.id === id), comp.year)] as const).filter(([, p]) => p > 0);
-  if (!pen.length) return rows;
-  for (const [id, p] of pen) { const r = rows.find((x) => x.clubId === id)!; r.pts -= p; r.penalty = p; }
-  return rows.sort((x, y) => y.pts - x.pts || (y.gf - y.ga) - (x.gf - x.ga) || y.gf - x.gf);
+  return standings(ids, games, league.format.points);
 }
 
 /**

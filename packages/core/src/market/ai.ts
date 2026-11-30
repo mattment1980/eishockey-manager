@@ -11,6 +11,7 @@ import { credibilityOf, expectedRole, expectedSalary, marketSalary, offerUtility
 import { TARGET } from '../config/market.ts';
 import { AI_MONEY } from '../config/economy.ts';
 import { seasonOutlook } from '../budget.ts';
+import { payrollFor } from '../restructuring.ts';
 
 /** Spieler mit offenen Angeboten entscheiden sich (bei Frist oder klar bestem Angebot). */
 function decide(world: World): World {
@@ -77,6 +78,9 @@ function aiRound(world: World): World {
     if (outlook < 0) budget = Math.max(Math.min(budget, 60_000), budget + outlook * AI_MONEY.SHORTFALL_FACTOR);
     const cautious = outlook < club.finances.budget * AI_MONEY.UPGRADE_MIN_OUTLOOK || club.finances.frozen;
     const maxContract = club.finances.salaryBudget * AI_MONEY.MAX_CONTRACT_SHARE;
+    // Sanierungsfall: für die neue Saison nur bis zum Sanierungsziel verpflichten
+    const rs = club.finances.restructuring;
+    if (rs && rs.season === forSeason) budget = Math.min(budget, rs.target - payrollFor(w, club.id, forSeason));
     // Wer viel Gehaltsrahmen frei hat, bietet mehr (reiche Vereine holen sich die Besten)
     const room = club.finances.salaryBudget > 0 ? Math.min(0.5, Math.max(0, budget / club.finances.salaryBudget)) : 0;
     const factor = PROFILE_FACTOR[club.profile] * (1 + 0.6 * room);

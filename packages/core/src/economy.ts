@@ -266,8 +266,8 @@ export function liquidityForecast(world: World, clubId: string): ForecastMonth[]
 }
 
 /**
- * Saisonwechsel der Finanzen (vor der neuen Saisonplanung): Fehlbetrag mindert den Etat (Stufe 3),
- * tiefes Minus bringt einen Punktabzug (Stufe 4), Wiederholung binnen DEBT.REPEAT_SEASONS kostet den Manager den Job.
+ * Saisonwechsel der Finanzen (vor der neuen Saisonplanung): Fehlbetrag mindert den Etat (Stufe 3), ein Überschuss wird reinvestiert.
+ * Stufe 4 (Sanierungsfall, Zwangsabstieg/Insolvenz) läuft in der Sommerpause: restructuring.ts.
  * `season` = neue Saison. Gilt für alle Vereine; Nachrichten nur für den Manager-Verein.
  */
 export function seasonEndDebt(world: World, season: number): World {
@@ -277,7 +277,7 @@ export function seasonEndDebt(world: World, season: number): World {
     if (!c.matchplan) return c;
     const bal = c.finances.balance;
     const human = isHuman(c);
-    let f = { ...c.finances, carry: 0, penalty: c.finances.penalty?.season === season ? c.finances.penalty : null, plan: null };
+    const f = { ...c.finances, carry: 0, restructuring: null, plan: null };
     if (bal < 0) {
       f.carry = Math.round(Math.min(-bal * DEBT.CARRY_SHARE, c.finances.budget * DEBT.CARRY_MAX) / 10_000) * 10_000;
       if (human) news.push({ date: world.date, kind: 'info', mine: true, text: `Saisonabschluss im Minus (${fmtK(bal, true)}): Der Vorstand kürzt den Etat der neuen Saison um ${fmtK(f.carry)}.` });
@@ -290,19 +290,8 @@ export function seasonEndDebt(world: World, season: number): World {
         if (human) news.push({ date: world.date, kind: 'info', mine: true, text: `Der Vorstand reinvestiert ${fmtK(-f.carry)} aus dem Überschuss der Vorsaison in Verein und Umfeld.` });
       }
     }
-    if (bal < -c.finances.budget * DEBT.PENALTY_FROM) {
-      const repeat = c.finances.strikes.some((s) => s >= season - DEBT.REPEAT_SEASONS);
-      const points = DEBT.PENALTY_POINTS * (repeat ? 2 : 1);
-      f = { ...f, penalty: { season, points }, strikes: [...c.finances.strikes, season] };
-      if (human) {
-        news.push({ date: world.date, kind: 'info', mine: true, text: `Lizenzauflage wegen Schulden: ${c.name} startet mit ${points} Punkten Abzug in die Saison.` });
-        if (repeat && !fired) fired = { clubId: c.id, season, final: false, text: `Zum zweiten Mal in kurzer Zeit tief in den roten Zahlen und mit Punktabzug: Der Vorstand von ${c.name} trennt sich von dir.` };
-      }
-    }
     return { ...c, finances: f };
   });
   return addNews({ ...world, clubs, fired }, news);
 }
 
-/** Punktabzug eines Vereins in einer Saison (Tabelle) */
-export const pointPenalty = (club: Club | undefined, season: number): number => (club?.finances.penalty?.season === season ? club.finances.penalty.points : 0);

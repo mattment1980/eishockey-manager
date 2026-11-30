@@ -115,9 +115,8 @@ export interface BudgetOverview {
   endBalance: number;
   creditLine: number;
   frozen: boolean;
-  /** Etatkürzung aus der Vorsaison, Punktabzug dieser Saison */
+  /** Etatkürzung (positiv) bzw. Reinvestition (negativ) aus der Vorsaison */
   carry: number;
-  penalty: number;
 }
 
 /** Plan, Ist und Hochrechnung je Kategorie (Anzeige Finanzen › Kalkulation, KI-Vorsicht) */
@@ -147,7 +146,6 @@ export function budgetOverview(world: World, clubId: string): BudgetOverview {
     creditLine: creditLine(club),
     frozen: club.finances.frozen,
     carry: club.finances.carry,
-    penalty: club.finances.penalty?.season === world.season ? club.finances.penalty.points : 0,
   };
 }
 

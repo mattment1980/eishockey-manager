@@ -1,4 +1,4 @@
-import { OFFSEASON_PHASES, phaseDate, regularTable, formatDate, youthOf, TEST, pressQuestions, expiringStaff, compOf, importSurplus } from '@ehm/core';
+import { restructureStatus, OFFSEASON_PHASES, phaseDate, regularTable, formatDate, youthOf, TEST, pressQuestions, expiringStaff, compOf, importSurplus } from '@ehm/core';
 import { offseasonPhase } from '@ehm/data';
 import { useStore } from '../../store.tsx';
 import { Crest } from '../../components/Crest.tsx';
@@ -19,6 +19,7 @@ import { TalentEvening } from './TalentEvening.tsx';
 import { Magazine } from './Magazine.tsx';
 import { StaffTalks, CaptainChoice } from './StaffTalks.tsx';
 import { ImportChoice } from './ImportChoice.tsx';
+import { Restructuring } from './Restructuring.tsx';
 import { PageBanner, Scene } from '../../components/Scene.tsx';
 import { phaseImage } from '../../images.ts';
 
@@ -94,6 +95,8 @@ export function Offseason() {
     }
     tasks.push({ label: 'Kapitän für die neue Saison wählen', done: !!off?.captainSet, note: off?.captainSet ? 'gewählt' : 'sonst bleibt es beim bisherigen' });
   }
+  const rs = restructureStatus(world, club.id);
+  if (rs && (ph.id === 'talks' || ph.id === 'summer')) tasks.push({ label: 'Sanierungsziel erreichen (Gehälter senken)', done: rs.ok, note: rs.ok ? 'erreicht' : `noch ${Math.round(rs.gap / 1000)} T€ – sonst Zwangsabstieg` });
   if (ph.id === 'summer') {
     const youth = youthOf(world, club.id).length;
     tasks.push({ label: 'Talenteabend: Nachwuchsjahrgang entscheiden', done: youth === 0, note: youth ? `${youth} Talente offen` : 'erledigt', action: youth ? { label: 'Co-Trainer entscheidet', run: coachYouth } : undefined });
@@ -176,6 +179,7 @@ export function Offseason() {
       {ph.id === 'end' && comp.finished && <SeasonSummary />}
       {ph.id === 'end' && <SeasonFinale />}
       {ph.id === 'review' && <BoardMeeting />}
+      {(ph.id === 'talks' || ph.id === 'summer' || ph.id === 'review') && <Restructuring />}
       {ph.id === 'talks' && <ImportChoice />}
       {ph.id === 'talks' && <ExitTalks />}
       {ph.id === 'talks' && <CaptainChoice />}

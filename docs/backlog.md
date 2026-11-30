@@ -19,10 +19,11 @@ Reihenfolge der V1.1 wird vor dem Start mit Matthias festgelegt. Erledigtes wand
 - ~~Phase 1 – testreif~~ gebaut 30.11.2026 (Vorbericht + Three Stars, Tour + Hilfeseite, Feedback-Datei, Live-Spiel sichern) – nächster Schritt: Test starten
 - Phase 2 – während des Tests: (4) Live-Spiel Rest (Bande/Eis, Sound 2) → (5) Magazin „Eiszeit“ → (6) Jugendarbeit → (7) Stadionausbau 12b zuletzt (erst Tester-Feedback zur Wirtschaft)
 
-**Vereinstyp und Geldgeber (Vorschlag 30.11.2026, wartet auf Zustimmung Matthias)**
-- Mäzen-Club: Mäzen-Stimmung, jährlicher Zuschuss, „Mäzen um Geld bitten“ (Zusage nach Stimmung/Höhe/Erfolg; Absage kostet Stimmung und Vertrauen; unter 20 steigt er aus)
-- Konzern-Club: einmal je Saison Konzernzuschuss (kostet Vertrauen); Traditionsverein: Spendenaufruf; Ausbildungs-/Aufsteiger-Club: toleranter Vorstand
-- Ruf bei Sponsoren nach Punktabzug: 2 Saisons −30 % bei neuen Angeboten
+**Wirtschaft vor dem Test (Arbeitsplan im Projekt `arbeitsplan-wirtschaft.md`)**
+- Deployment 1 (Kalkulation, Schulden, Sanierungsfall, KI-Vorsicht) gebaut auf Branch `saisonkalkulation`
+- Deployment 2: echte Städte, Standort, Marktwert, Sponsoren nach Marktwert, Etat aus Einnahmen (Übergangslösungen entfernen)
+- Deployment 3: Sponsoren-Loyalität, drei Fansegmente (Loyalität ≠ Stimmung), Mäzen/Konzernzuschuss/Spendenaufruf, Ruf bei Sponsoren nach Zwangsabstieg
+
 
 **Nach Phase 1 offen (klein)**
 - Three Stars mit Wirkung: Moral +1 für den 1. Stern, Sterne-Wertung je Saison im Spielerprofil und bei den Ehrungen (Konzept `live-spiel.md` §5; ändert Verhalten → `check:full --save`)
@@ -70,7 +71,7 @@ Reihenfolge der V1.1 wird vor dem Start mit Matthias festgelegt. Erledigtes wand
 - Vertragsgespräche mit Staff ausbauen, Ersatzlizenz bei Langzeitverletzung
 
 **Beobachten**
-- Wirtschaft Liga 1 über mehrere Saisons: seit Saisonkalkulation/Aufsteiger-Fix Ergebnis steigend (S1 724, S3 1.192 T€) – ggf. `PLAN.ADMIN_GAP_TOLERANCE` oder Sponsorenbeträge anpassen
+- Wirtschaft: Liga 3 zerfällt in reiche und arme Vereine (bis 11/26 im Minus bei Ø +5 %) – mit Deployment 2 prüfen (`scripts/wirtschaft-check.ts`)
 - Kalibrierung: Ein-Tor-Spiele und Verlängerungen am unteren Rand, Corsi > 2:1 noch über 5 % (`docs/kalibrierung.md`)
 - Wirtschaft: seit den KI-Events höhere Gewinne (490–560 statt 285–350 T€), Auslastung 80–81 % (Ziel 75–80 %); bei Bedarf Sponsorenbeträge leicht senken
 - Falkenstein: in Testwelt (Startwert 5) auffällig wenige Verletzte, Ursache ungeklärt

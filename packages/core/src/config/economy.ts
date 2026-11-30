@@ -38,7 +38,8 @@ export const PLAN = {
 /**
  * Schulden und ihre Folgen (budget.ts, economy.ts, market/offers.ts) – Wunsch Matthias 30.11.2026: „muss weh tun“.
  * Stufen: 1 Konto < 0 → Zinsen + Vertrauen · 2 unter Kreditlinie → Transfersperre · 3 Saisonende < 0 → Fehlbetrag mindert den Etat
- * der neuen Saison · 4 Saisonende unter PENALTY_FROM → Punktabzug (Wiederholung binnen REPEAT_SEASONS: Entlassung des Managers).
+ * der neuen Saison · 4 Saisonbilanz unter RESTRUCTURE_FROM → Sanierungsauflage (restructuring.ts): Gehälter bis zum Saisonwechsel
+ * unter das Ziel senken (kostenlose Vertragsauflösungen), sonst Zwangsabstieg bzw. in der untersten Profiliga Insolvenz (Entscheidung Matthias 30.11.2026).
  * Prüfen: pnpm check:params economy (zusätzlich npx tsx scripts/econ-check.ts 4 2026).
  */
 export const DEBT = {
@@ -53,14 +54,17 @@ export const DEBT = {
   CARRY_SHARE: 1,
   /** Etat sinkt höchstens um diesen Anteil */
   CARRY_MAX: 0.25,
-  /** Punktabzug ab Kontostand unter diesem Anteil am Etat (Saisonende). Spanne 0,1–0,3 */
-  PENALTY_FROM: 0.15,
-  PENALTY_POINTS: 4,
-  /** Wiederholung binnen dieser Saisons: doppelter Abzug, Manager wird entlassen */
-  REPEAT_SEASONS: 3,
-  /** Saisonbilanz: Finanznote höchstens … bei Saisonende < 0 bzw. mit Punktabzug */
+  /** Sanierungsauflage ab Kontostand unter diesem Anteil am Etat (Saisonbilanz Anfang Mai). Spanne 0,1–0,3 */
+  RESTRUCTURE_FROM: 0.15,
+  /** Sanierungsziel: Gehälter der neuen Saison um (Minus in % des Etats × Faktor) unter den Gehaltsrahmen, mindestens/höchstens */
+  CUT_PER_DEBT: 1, CUT_MIN: 0.1, CUT_MAX: 0.35,
+  /** Bereitschaft zur kostenlosen Auflösung: Grundwert + Faktor × (Marktgehalt / aktuelles Gehalt − 1); Alter ab 31 −, Spanne 0,05–0,95 */
+  ACCEPT_BASE: 0.45, ACCEPT_MARKET: 0.8, ACCEPT_AGE: 0.08,
+  /** Vorstandsvertrauen nach Zwangsabstieg (Manager bleibt im Amt) */
+  TRUST_FORCED_DOWN: 25,
+  /** Saisonbilanz: Finanznote höchstens … bei Saisonende < 0 bzw. im Sanierungsfall */
   GRADE_CAP_NEGATIVE: -1,
-  GRADE_CAP_PENALTY: -2,
+  GRADE_CAP_RESTRUCTURE: -2,
 };
 
 /**
