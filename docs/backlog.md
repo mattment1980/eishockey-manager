@@ -17,6 +17,15 @@ Stand: 30.11.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 
 ## 2 · Offene ToDos / Issues
 
+**Aus Matthias' eigenem Test (2 Saisons, 30.11.2026)**
+- **S-11** Bug: Spieler, die sich unter der Woche verletzen, stehen bei den Spielen derselben Woche noch im Kader · M · zusammen mit S-12 lösen
+- **S-12** Eigene Aufstellung speichern; will die KI sie ändern (z. B. Verletzung), Rückfrage „So können wir nicht spielen – KI stellt auf / selbst anpassen“ statt stiller Auto-Aufstellung (Knopf „Auto“ bleibt) · M
+- **T-06** Nach dem zweiten Spiel der Woche nicht sofort in die nächste Woche springen – in der Woche bleiben, bis „Nächste Woche starten“ geklickt wird · S
+- **E-05** Pop-up bei Ereignissen unter der Woche (z. B. Verletzung) statt nur Nachrichtenzeile · M · Teil von E-03 (Info-Fenster), gemeinsam planen
+- **L-06** Spielberichte der letzten Spiele nochmal ansehen (z. B. unter Liga oder Klick auf das letzte Ergebnis in der Kopfzeile) · M
+- **W-09** Finanz-Historie: unter Finanzen eine Saison wählen und deren Abschlussbilanz sehen · M
+- **T-07** Training: Fitness, Moral und Eingespieltheit auf dem Trainingsreiter zeigen · S
+- **T-05** Zuschauerzahl sichtbar machen – klein, aber zu sehen (Ort klären: Live-Spiel/Spielbericht?) · S
 - **X-04** Feste Zahlen aus Engine (`engine/shots.ts`, `phases.ts`, `modifiers.ts`), Entwicklung (`development.ts`), Spielerpräferenzen (`market/valuation.ts`), Training (`training.ts`), Weltgenerator (`data/generator.ts`) nach `config/` – nur, wenn dort gedreht werden soll · M
 
 ## 3 · Als Nächstes (beschlossen, Reihenfolge fest)
