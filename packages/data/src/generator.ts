@@ -3,8 +3,8 @@ import {
   type World, type Player, type Position, type Staff, type Club, type Trait, type TraitId,
   type SkaterAttribute, type GoalieAttribute, type StaffRole, type Manager, type League,
 } from '@ehm/schema';
-import { Rng, clamp, autoMatchplan, beginSeason, seedChemistry, seedFamiliarity, seedDevRef, staffSalary, ensureSponsors, ensureStadium } from '@ehm/core';
-import { DEFAULT_TACTICS, EMPTY_MARKET, makeContract, TrainingSchema, ClubEventsSchema, ClubSponsorsSchema, ClubStadiumSchema, type Tactics } from '@ehm/schema';
+import { SPONSOR_WORK, beginSeasonFinances, hash01, payFactorOf, Rng, clamp, autoMatchplan, beginSeason, seedChemistry, seedFamiliarity, seedDevRef, staffSalary, ensureSponsors, ensureStadium } from '@ehm/core';
+import { DEFAULT_TACTICS, EMPTY_MARKET, makeContract, TrainingSchema, ClubBackerSchema, ClubEventsSchema, ClubSponsorsSchema, ClubStadiumSchema, type Tactics } from '@ehm/schema';
 import { NAMES, IMPORT_ORIGINS } from './names.ts';
 import { COUNTRY_DE, CLUBS_DEL2_MODEL, BUDGET_BY_PROFILE, type ClubTemplate } from './del2.ts';
 import { ALL_LEAGUES, CLUBS_L1, CLUBS_L3N, CLUBS_L3S, LEAGUE_1, LEAGUE_2, LEAGUE_3N, LEAGUE_3S, LEVEL_IMPORTS, LEVEL_QUALITY, REGION_L2 } from './leagueSystem.ts';
@@ -162,6 +162,8 @@ export class WorldGenerator {
       finances: { budget, balance: Math.round(budget * this.rng.float(0.08, 0.22)), ticketPrice: 20, sponsorIncome: 0, mediaIncome: 0, salaryBudget: 0, ledger: [], attendance: [], plan: null, frozen: false, carry: 0, restructuring: null },
       seasonGoal: null,
       fanBase: clamp(Math.round(tpl.capacity / 80 + this.rng.normal(0, 5)), 10, 100),
+      fans: null,
+      backer: ClubBackerSchema.parse({}),
       boardConfidence: 60,
       controller: { type: 'ai', managerId },
       leagueId: league.id,
@@ -353,7 +355,7 @@ export class WorldGenerator {
     const ratings = {
       tactics: rt(coach), motivation: rt(coach || role === 'athleticsCoach'), discipline: rt(coach),
       development: rt(coach || role === 'goalieCoach' || role === 'youthCoach' || role === 'athleticsCoach'),
-      scouting: rt(role === 'scout'), medical: rt(medicalRole), business: rt(role === 'manager'),
+      scouting: rt(role === 'scout'), medical: rt(medicalRole), business: rt(role === 'manager' || role === 'sponsorManager'),
     };
     return {
       id: this.id('s'),
@@ -401,12 +403,14 @@ export function makeStaffMember(gen: WorldGenerator, role: StaffRole, clubId: st
 }
 
 export function generateWorld(seed: number, opts: Omit<GenerateOptions, 'seed'> = {}): World {
-  return ensureSponsors(ensureStaff(new WorldGenerator({ seed, ...opts }).generate()));
+  // Etat der ersten Saison neu planen, wenn Staff (Sponsorenmanager) und Sponsorenverträge stehen – sonst plant der Vorstand
+  // mit leeren Flächen und ohne Sponsorenarbeit, und die erste Saison endet deutlich im Plus
+  return beginSeasonFinances(ensureSponsors(ensureStaff(new WorldGenerator({ seed, ...opts }).generate())));
 }
 
 export const MEDICAL_ROLES: StaffRole[] = ['doctor', 'physio', 'athleticsCoach'];
 /** Rollen, die es auf dem Staff-Markt gibt */
-export const MARKET_ROLES: StaffRole[] = ['headCoach', 'assistantCoach', 'goalieCoach', 'youthCoach', 'scout', 'doctor', 'physio', 'athleticsCoach', 'manager'];
+export const MARKET_ROLES: StaffRole[] = ['headCoach', 'assistantCoach', 'goalieCoach', 'youthCoach', 'scout', 'doctor', 'physio', 'athleticsCoach', 'manager', 'sponsorManager'];
 /** freie Staff-Leute je Rolle auf dem Markt */
 const POOL_PER_ROLE = 4;
 
@@ -419,9 +423,12 @@ export function ensureStaff(world: World): World {
   const has = (clubId: string, role: StaffRole) => world.staff.some((x) => x.contract?.clubId === clubId && x.role === role);
   // Menschlicher Verein: nur auffüllen, wenn die Abteilung ganz fehlt (alte Spielstände) – bewusst freie Stellen bleiben frei
   const missingClubs = world.clubs.filter((c) => (c.controller.type === 'human' ? MEDICAL_ROLES.every((r) => !has(c.id, r)) : MEDICAL_ROLES.some((r) => !has(c.id, r))));
+  // Sponsorenmanager (D3): ein fester Teil der KI-Vereine hat einen (deterministisch je Verein); der Mensch entscheidet selbst
+  const wantsSpm = (c: World['clubs'][number]) => c.controller.type === 'ai' && !!c.matchplan && !has(c.id, 'sponsorManager') && hash01(`${world.seed}:spm:${c.id}`) < SPONSOR_WORK.AI_SHARE;
+  const spmClubs = world.clubs.filter(wantsSpm);
   const free = (role: StaffRole) => world.staff.filter((x) => !x.contract && x.role === role).length;
   const poolMissing = MARKET_ROLES.some((r) => free(r) < POOL_PER_ROLE);
-  if (!missingClubs.length && !poolMissing) return world;
+  if (!missingClubs.length && !poolMissing && !spmClubs.length) return world;
   const gen = new WorldGenerator({ seed: world.seed + world.staff.length * 31 + world.season, season: world.season, idPrefix: `x${world.staff.length.toString(36)}-` });
   const budgets = world.clubs.map((c) => c.finances.budget);
   const lo = Math.min(...budgets), hi = Math.max(...budgets);
@@ -429,6 +436,12 @@ export function ensureStaff(world: World): World {
   for (const c of missingClubs) {
     const q = 75 + ((c.finances.budget - lo) / Math.max(1, hi - lo)) * 45;
     for (const r of MEDICAL_ROLES) if (!has(c.id, r)) added.push(gen.staffMember(r, c.id, q, world.season + 1));
+  }
+  for (const c of spmClubs) {
+    const q = 70 + ((c.finances.budget - lo) / Math.max(1, hi - lo)) * 55;
+    const m = gen.staffMember('sponsorManager', c.id, q, world.season + 1);
+    // Gehalt nach Gehaltsniveau der Liga (wie auf dem Staff-Markt)
+    added.push(m.contract ? { ...m, contract: { ...m.contract, salary: Math.round((m.contract.salary * payFactorOf(world, c.id)) / 1000) * 1000 } } : m);
   }
   for (const r of MARKET_ROLES) {
     const n = POOL_PER_ROLE - free(r);

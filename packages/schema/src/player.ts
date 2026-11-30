@@ -106,7 +106,7 @@ export const PlayerSchema = z.object({
 });
 export type Player = z.infer<typeof PlayerSchema>;
 
-export const StaffRoleSchema = z.enum(['headCoach', 'assistantCoach', 'goalieCoach', 'scout', 'youthCoach', 'manager', 'doctor', 'physio', 'athleticsCoach']);
+export const StaffRoleSchema = z.enum(['headCoach', 'assistantCoach', 'goalieCoach', 'scout', 'youthCoach', 'manager', 'doctor', 'physio', 'athleticsCoach', 'sponsorManager']);
 export type StaffRole = z.infer<typeof StaffRoleSchema>;
 
 export const StaffSchema = z.object({

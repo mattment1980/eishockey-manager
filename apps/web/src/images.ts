@@ -62,6 +62,17 @@ const PHASE_IMG: Record<string, string> = { end: 'saisonfinale', review: 'vorsta
 export const phaseImage = (id: string, camp?: string | null) => (id === 'camp' ? campImage(camp) : `summer/${PHASE_IMG[id] ?? 'saisonstart'}`);
 
 /** Halle nach Größe */
+/**
+ * Stadtbild für den Reiter „Standort“: eigenes Bild der Stadt (`city/<name>`, z. B. city/rosenheim), sonst Bild nach Stadtgröße
+ * (`city/typ-grossstadt`, `city/typ-mittelstadt`, `city/typ-kleinstadt`). Liste und Prompts: Projekt `bilder-standort.md`.
+ */
+export const citySlug = (city: string) => city.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+export function cityImage(city: string, cls: string): string {
+  const own = `city/${citySlug(city)}`;
+  if (IMAGES.has(own)) return own;
+  return `city/typ-${cls === 'A' || cls === 'B' ? 'grossstadt' : cls === 'E' ? 'kleinstadt' : 'mittelstadt'}`;
+}
+
 export const arenaImage = (capacity: number) => `stadium/halle-${capacity < 4000 ? 'klein' : capacity < 8000 ? 'mittel' : 'gross'}`;
 
 // ---------- Sponsoren (Pakete 14–17) ----------

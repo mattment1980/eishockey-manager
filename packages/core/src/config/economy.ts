@@ -116,6 +116,29 @@ export const MARKET_VALUE = {
   RATING: [1.45, 1.2, 1.0, 0.85, 0.7],
   /** Ein Faktor gilt als Stärke/Schwäche ab dieser Abweichung von 1 */
   FACTOR_NEUTRAL: 0.04,
+  /** Fanbasis: zusätzlich je Punkt gewichteter Fan-Loyalität über/unter 50 */
+  FANS_LOYALTY: 0.003,
+  /** Ruf nach Zwangsabstieg/Insolvenz: neue Angebote × STAIN für STAIN_SEASONS Saisons */
+  STAIN: 0.7, STAIN_SEASONS: 2,
+};
+
+/**
+ * Geldgeber je Vereinstyp (D3, backers.ts). Anteile am Etat der Saison.
+ * Mäzen „spürbar“ (Entscheidung Matthias): fester Zuschuss 10–15 %, Bitte einmal je Saison, Ausstieg unter Stimmung 20.
+ */
+export const BACKER = {
+  /** Mäzen: jährlicher Zuschuss = Durchschnittsetat der Liga × GRANT × (0,75 + Stimmung/200), Stimmung 0–100 (Start 60) */
+  PATRON_GRANT: 0.11,
+  /** Mäzen um Geld bitten: Betrag, Grundchance, Stimmungskosten bei Ja / Nein */
+  PATRON_ASK: 0.07, PATRON_ASK_CHANCE: 0.35, PATRON_ASK_COST: 12, PATRON_ASK_REFUSE: 6,
+  /** Mäzen-Stimmung: je Saison nach Ziel (±), Rückkehr zur Mitte, Ausstieg darunter */
+  PATRON_MOOD_GOAL: 10, PATRON_MOOD_DRIFT: 0.2, PATRON_QUIT_BELOW: 20, PATRON_START: 60,
+  /** Konzernzuschuss: Betrag, Chance (sinkt mit geringem Vertrauen), Vertrauenskosten */
+  CORP_GRANT: 0.08, CORP_CHANCE: 0.8, CORP_TRUST_COST: 8,
+  /** Spendenaufruf (Traditionsverein, nur im Minus): € je Fanbasis-Punkt × Loyalität der treuen Fans / 50 × Etatfaktor der Liga */
+  DONATION_PER_FAN: 1800, DONATION_MOOD: -3,
+  /** Toleranter Vorstand (Ausbildung, Aufsteiger): Vertrauensverlust durch Schulden × */
+  TOLERANT: 0.5,
 };
 
 /** Etat aus erwarteten Einnahmen (economy.ts beginSeasonFinances) */

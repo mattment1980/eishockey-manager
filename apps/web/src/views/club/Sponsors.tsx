@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { SponsorDeal, SponsorOffer, SponsorBonus } from '@ehm/schema';
-import { SLOT, SLOT_ORDER, TYPE, BONUS_LABEL, SPON, activeDeals, dealOf, sponsorAnnual, openSponsorTermine, businessManager, offerValue, seasonLabel, SPONSOR_LABEL, marketRating } from '@ehm/core';
+import { SLOT, SLOT_ORDER, TYPE, BONUS_LABEL, SPON, activeDeals, dealOf, sponsorAnnual, openSponsorTermine, businessManager, offerValue, seasonLabel, SPONSOR_LABEL, marketRating, loyaltyText, SPON_LOYALTY } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { euro } from '../../labels.ts';
 import { fmtK } from '@ehm/core';
@@ -106,13 +106,15 @@ export function SponsorsView() {
 }
 
 function DealRow({ d }: { d: SponsorDeal }) {
+  const { world } = useStore();
   const sat = Math.round(d.satisfaction);
   const tone = sat >= 65 ? 'hi' : sat >= 45 ? 'mid' : sat >= 25 ? 'lo' : 'bad';
   return (
     <div className="sp-deal">
       <div className="sp-deal-head">
         <SponsorLogo type={d.type} name={d.name} size={30} /> <span className="tag" data-tip={TYPE[d.type].wants}>{TYPE[d.type].label}</span>
-        {d.relegationExit && <span className="tag" data-tip="Der Partner steigt bei einem Abstieg aus">Abstiegsklausel</span>}
+        {d.relegationExit && <span className="tag" data-tip={`Der Partner steigt bei einem Abstieg aus – außer er ist sehr treu (Loyalität ab ${SPON_LOYALTY.STAY_AFTER_RELEGATION})`}>Abstiegsklausel</span>}
+        <span className="tag sp-loyal" data-tip="Treue wächst über die Jahre aus der Zufriedenheit – bei Mittelständlern schnell, bei Konzernen kaum. Treue Partner zahlen bei der Verlängerung mehr, verzeihen Durststrecken und bleiben eher nach einem Abstieg.">{loyaltyText(d.loyalty)}{d.since !== undefined && d.since < world.season ? ` · seit ${d.since}` : ''}</span>
       </div>
       <div className="sp-deal-grid small">
         <span><span className="muted">Grundbetrag</span> <b>{tk(d.base)}</b>/Saison</span>
@@ -177,7 +179,7 @@ const EFFECT_ICON = { plus: '▲', neutral: '●', minus: '▼' } as const;
 const EFFECT_TEXT = { plus: 'stärkt', neutral: 'neutral', minus: 'bremst' } as const;
 
 /** Marktwert nur qualitativ (Entscheidung Matthias): Stufe und was ihn stärkt oder bremst – keine Zahlen */
-function MarketValueCard() {
+export function MarketValueCard() {
   const { world, club } = useStore();
   if (!club) return null;
   const r = marketRating(world, club);

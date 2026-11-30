@@ -5,6 +5,8 @@ import { clamp } from '../rng.ts';
 import { STANDS } from '@ehm/schema';
 import type { Club, StandValues, World } from '@ehm/schema';
 import { ST, map } from './constants.ts';
+import { FANS } from '../config/stadium.ts';
+import { fansOf } from '../fans.ts';
 import { pricesOf, refPrices, seatsOf } from './prices.ts';
 
 const regularHomeGames = (world: World, clubId: string) => fixturesOfClub(world, clubId).filter((f) => f.home === clubId && f.stage === 'regular').length || 26;
@@ -15,7 +17,7 @@ export function seasonTicketOffer(world: World, club: Club, discount: number, ca
   const base = club.fanBase * ST.FANS_PER_POINT * (0.5 + 0.4 * (club.fanBase / 100)) * ST.PLAN_UPLIFT;
   const mood = 1 + (club.mood.fans - 50) / 100;
   const pf = clamp(1 + (discount - 0.2) * 1.5, 0.6, 1.4);
-  const amb = 1 + club.ambition * 0.06;
+  const amb = (1 + club.ambition * 0.06) * (1 + ((fansOf(club).core.loyalty - 50) / 50) * FANS.SEASON_TICKETS);
   const camp = ST.ST_CAMPAIGN[campaign];
   const games = regularHomeGames(world, club.id);
   const holders = map((s) => {

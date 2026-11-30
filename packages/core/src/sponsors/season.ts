@@ -4,9 +4,9 @@ import { addDays, daysBetween, hash01 } from '../calendar.ts';
 import { isHuman } from '../managers.ts';
 import { clamp } from '../rng.ts';
 import type { Club, SponsorDeal, SponsorOffer, World } from '@ehm/schema';
-import { SLOT, SLOT_ORDER, SPON } from './catalog.ts';
+import { SLOT, SLOT_ORDER, SPON, SPON_LOYALTY, SPONSOR_WORK } from './catalog.ts';
 import { autoDecide, sponsorNews, setClub } from './negotiate.ts';
-import { activeDeals, attractiveness, businessManager, dealOf, makeOffer } from './offers.ts';
+import { activeDeals, attractiveness, businessManager, dealOf, makeOffer, sponsorManager } from './offers.ts';
 
 /** Fehlende Verträge anlegen (neue Welt, alte Spielstände): alle Flächen belegt, Laufzeiten gestaffelt */
 export function ensureSponsors(world: World): World {
@@ -20,7 +20,9 @@ export function ensureSponsors(world: World): World {
         const key = `${world.seed}:${c.id}:start:${slot}`;
         const base = { ...c, mood: { fans: 50, sponsors: 50 }, sponsors: { ...c.sponsors, deals } };
         const o = makeOffer({ ...world, archive: [] }, base, slot, key, 1 / attractiveness({ ...world, archive: [] }, base));
-        deals.push({ id: `sd-${c.id}-${slot}-${world.season}`, slot, name: o.name, type: o.type, base: o.base, bonuses: o.bonuses, termine: o.termine, termineDone: 0, untilSeason: world.season + Math.floor(hash01(`${key}:${i}:dauer`) * 3), satisfaction: 60, relegationExit: o.relegationExit });
+        // Startwelt: Partner unterschiedlich lange dabei (Loyalität 20–65)
+        const years = Math.floor(hash01(`${key}:seit`) * 6);
+        deals.push({ id: `sd-${c.id}-${slot}-${world.season}`, slot, name: o.name, type: o.type, base: o.base, bonuses: o.bonuses, termine: o.termine, termineDone: 0, untilSeason: world.season + Math.floor(hash01(`${key}:${i}:dauer`) * 3), satisfaction: 60, relegationExit: o.relegationExit, loyalty: Math.round(20 + years * 9 * (0.5 + SPON_LOYALTY.RATE[o.type] / 2)), since: world.season - years });
       });
       return { ...c, sponsors: { ...c.sponsors, deals } };
     }),
@@ -83,7 +85,7 @@ export function sponsorMonth(world: World, month: string, place: (clubId: string
         if (isHuman(c)) msgs.push(`${d.name} ist insolvent – die Fläche „${SLOT[d.slot].label}“ ist frei.`);
         continue;
       }
-      if (sat < SPON.QUIT_BELOW && d.slot !== 'business') {
+      if (sat < SPON.QUIT_BELOW - d.loyalty * SPON_LOYALTY.FORGIVE && d.slot !== 'business') {
         if (isHuman(c)) msgs.push(`${d.name} kündigt den Vertrag als ${SLOT[d.slot].label} – die Unzufriedenheit war zu groß.`);
         continue;
       }
@@ -131,7 +133,8 @@ export function sponsorSeasonEnd(world: World, reached: (clubId: string, round: 
         if (ok) sum += b.amount;
       }
       const missed = Math.max(0, d.termine - d.termineDone);
-      return { ...d, satisfaction: clamp(d.satisfaction - missed * SPON.MISSED_TERMIN, 0, 100), termineDone: 0 };
+      const satisfaction = clamp(d.satisfaction - missed * SPON.MISSED_TERMIN, 0, 100);
+      return { ...d, satisfaction, termineDone: 0, loyalty: loyaltyAfterSeason(d, satisfaction) };
     });
     bonus.set(c.id, sum);
     return { ...c, sponsors: { ...c.sponsors, deals, paidBonus: sum } };
@@ -150,12 +153,13 @@ export function sponsorSummer(world: World): World {
     for (const slot of SLOT_ORDER) {
       if (dealOf(c, slot, next)) continue;
       const old = c.sponsors.deals.find((d) => d.slot === slot && d.untilSeason === world.season);
-      // Verlängerung vom bisherigen Partner, wenn er zufrieden war
-      if (old && old.satisfaction >= 40) {
-        const o = makeOffer(w, { ...c, sponsors: { ...c.sponsors, offers } }, slot, `${c.id}-${next}-${slot}-alt`, 0.8 + old.satisfaction / 250, old.type);
-        offers.push({ ...o, name: old.name, reply: `Verlängerungsangebot des bisherigen Partners (Zufriedenheit ${Math.round(old.satisfaction)}).` });
+      // Verlängerung vom bisherigen Partner, wenn er zufrieden war – treue Partner verzeihen mehr und zahlen mehr
+      if (old && old.satisfaction >= SPON_LOYALTY.RENEW_FROM - old.loyalty * SPON_LOYALTY.FORGIVE) {
+        const o = makeOffer(w, { ...c, sponsors: { ...c.sponsors, offers } }, slot, `${c.id}-${next}-${slot}-alt`, (0.8 + old.satisfaction / 250) * renewalFactor(old.loyalty), old.type);
+        offers.push({ ...o, name: old.name, loyalty: old.loyalty, since: old.since ?? world.season, reply: `Verlängerungsangebot des bisherigen Partners (${loyaltyText(old.loyalty)}, seit ${old.since ?? world.season}).` });
       }
-      const n = slot === 'main' || slot === 'naming' ? 3 : 2;
+      const spm = sponsorManager(w, c.id);
+      const n = (slot === 'main' || slot === 'naming' ? 3 : 2) + (spm && spm.skill >= SPONSOR_WORK.EXTRA_OFFER_FROM ? 1 : 0);
       for (let i = 0; i < n; i++) offers.push(makeOffer(w, { ...c, sponsors: { ...c.sponsors, offers } }, slot, `${c.id}-${next}-${slot}-${i}`));
     }
     const until = addDays(world.date, 80);
@@ -191,7 +195,22 @@ export function sponsorKickoff(world: World): World {
   };
 }
 
-/** Abstieg: Partner mit Ausstiegsklausel steigen aus */
+/** Abstieg: Partner mit Ausstiegsklausel steigen aus – außer sehr treuen */
 export function sponsorRelegation(world: World, clubId: string): World {
-  return setClub(world, clubId, (c) => ({ ...c, sponsors: { ...c.sponsors, deals: c.sponsors.deals.filter((d) => !d.relegationExit) } }));
+  return setClub(world, clubId, (c) => ({ ...c, sponsors: { ...c.sponsors, deals: c.sponsors.deals.filter((d) => !d.relegationExit || d.loyalty >= SPON_LOYALTY.STAY_AFTER_RELEGATION) } }));
+}
+
+/** Loyalität nach einer Saison: wächst aus Zufriedenheit, Tempo je Partner-Typ */
+export function loyaltyAfterSeason(d: SponsorDeal, satisfaction: number): number {
+  const L = SPON_LOYALTY;
+  const step = clamp(L.RATE[d.type] * (satisfaction - L.PIVOT) * L.PER_POINT, -L.MAX_STEP, L.MAX_STEP);
+  return Math.round(clamp(d.loyalty + step, 0, 100) * 10) / 10;
+}
+
+/** Aufschlag einer Verlängerung nach Loyalität (neutral bei NEUTRAL) */
+export const renewalFactor = (loyalty: number) => 1 + ((loyalty - SPON_LOYALTY.NEUTRAL) / 70) * SPON_LOYALTY.PREMIUM;
+
+/** Qualitative Treue eines Partners (Anzeige) */
+export function loyaltyText(v: number): string {
+  return v >= 75 ? 'enge Bindung' : v >= 55 ? 'treuer Partner' : v >= 35 ? 'gewachsene Bindung' : 'lose Bindung';
 }

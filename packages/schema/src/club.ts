@@ -29,6 +29,26 @@ export type SeasonPlan = z.infer<typeof SeasonPlanSchema>;
 export const CityClassSchema = z.enum(['A', 'B', 'C', 'D', 'E']);
 export type CityClass = z.infer<typeof CityClassSchema>;
 
+/** Fansegment: Anteil an der Fanbasis und Loyalität 0–100 (50 = neutral) */
+export const FanSegmentSchema = z.object({ share: z.number(), loyalty: z.number() });
+/** Drei Fansegmente (null = noch nicht angelegt, Startwerte nach Vereinstyp) */
+export const ClubFansSchema = z.object({ core: FanSegmentSchema, casual: FanSegmentSchema, business: FanSegmentSchema });
+export type ClubFans = z.infer<typeof ClubFansSchema>;
+export type FanSegmentKey = keyof ClubFans;
+
+/** Geldgeber je Vereinstyp: Mäzen-Stimmung, genutzte Bitten (Saison), Mäzen ausgestiegen */
+export const ClubBackerSchema = z.object({
+  mood: z.number().default(60),
+  gone: z.boolean().default(false),
+  /** fester Zuschuss des Mäzens in der laufenden Saison (€, beim Saisonstart festgelegt, monatlich gebucht) */
+  grant: z.number().default(0),
+  /** Saison der letzten Bitte an Mäzen bzw. des Konzernzuschusses bzw. des Spendenaufrufs */
+  asked: z.number().int().nullable().default(null),
+  corp: z.number().int().nullable().default(null),
+  donation: z.number().int().nullable().default(null),
+});
+export type ClubBacker = z.infer<typeof ClubBackerSchema>;
+
 export const ControllerSchema = z.object({
   type: z.enum(['human', 'ai']),
   managerId: z.string().optional(),
@@ -77,6 +97,10 @@ export const ClubSchema = z.object({
   }),
   seasonGoal: z.enum(['title', 'semifinal', 'quarterfinal', 'prePlayoffs', 'survival']).nullable(),
   fanBase: Percent,
+  /** Fansegmente (Loyalität langfristig, getrennt von der kurzfristigen Fanstimmung `mood.fans`) */
+  fans: ClubFansSchema.nullable().default(null),
+  /** Geldgeber (Mäzen, Konzern, Spenden) */
+  backer: ClubBackerSchema.default({}),
   boardConfidence: Percent,
   controller: ControllerSchema,
   leagueId: z.string(),

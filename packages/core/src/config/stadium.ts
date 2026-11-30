@@ -103,5 +103,38 @@ export const DEMAND = {
   /** Eigengewächse im Kader: je Spieler, höchstens */
   HOMEGROWN_EACH: 0.006, HOMEGROWN_MAX: 0.03,
   /** Grundnachfrage je Ligaebene (1 = erste Liga); fehlende Ebene = 1. Ziel Auslastung je Liga ≈ 75–82 % */
-  LEVEL: { 1: 0.92 } as Record<number, number>,
+  LEVEL: { 1: 0.91 } as Record<number, number>,
+};
+
+/**
+ * Fansegmente (D3, fans.ts; Entscheidung Matthias: drei Segmente, nicht an Platzbereiche gekoppelt, Loyalität ≠ Stimmung).
+ * Fanbasis = Größe gesamt; Segmente teilen sie auf (share) und haben je eine Loyalität 0–100 (neutral 50).
+ */
+export const FANS = {
+  /** Startwerte je Vereinstyp: Anteil und Loyalität der Segmente treue Fans / Gelegenheit & Familien / Business */
+  START: {
+    tradition: { core: [0.46, 72], casual: [0.42, 50], business: [0.12, 55] },
+    corporate: { core: [0.32, 50], casual: [0.46, 44], business: [0.22, 56] },
+    patron: { core: [0.35, 55], casual: [0.47, 46], business: [0.18, 52] },
+    development: { core: [0.36, 58], casual: [0.52, 48], business: [0.12, 46] },
+    promoted: { core: [0.38, 56], casual: [0.5, 42], business: [0.12, 42] },
+  } as Record<'tradition' | 'corporate' | 'patron' | 'development' | 'promoted', Record<'core' | 'casual' | 'business', [number, number]>>,
+  /** Wie stark jedes Segment pro Saison reagiert (treue Fans träge). Spanne 0,2–1,5 */
+  RATE: { core: 0.5, casual: 1, business: 0.8 },
+  /** Saisonänderung der Loyalität höchstens ± */
+  MAX_STEP: 8,
+  /** Abstieg / Aufstieg: Loyalitätsänderung (vor Tempo) */
+  RELEGATION: -8, PROMOTION: 4,
+  /** Rückkehr zum Startwert des Vereinstyps je Saison (Anteil der Differenz) */
+  DRIFT: 0.06,
+  /** Nachfrage: Loyalität 100 = +DEMAND, 0 = −DEMAND (gewichtet über alle Segmente) */
+  DEMAND: 0.06,
+  /** Treue im Misserfolg: negative Sportfaktoren (Tabelle, Form) werden um Anteil treue Fans × Loyalität × CUSHION gedämpft */
+  CUSHION: 0.9,
+  /** Preisempfindlichkeit: Elastizität × (1 + (50 − Loyalität)/50 × PRICE) */
+  PRICE: 0.3,
+  /** Dauerkarten: × (1 + (Loyalität treue Fans − 50)/50 × SEASON_TICKETS) */
+  SEASON_TICKETS: 0.25,
+  /** Anteile verschieben sich: Gelegenheitsfans wachsen mit Erfolg (je Saison höchstens) */
+  SHARE_STEP: 0.02,
 };

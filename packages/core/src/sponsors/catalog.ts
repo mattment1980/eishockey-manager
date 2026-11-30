@@ -1,7 +1,7 @@
 /** Sponsoring: Flächen, Partner-Typen, Kennzahlen (SPON), Fantasienamen */
 import { hash01 } from '../calendar.ts';
 import type { Club, SponsorBonus, SponsorSlot, SponsorType } from '@ehm/schema';
-import { SPON } from '../config/sponsors.ts';
+import { SPON, SPON_LOYALTY, SPONSOR_WORK } from '../config/sponsors.ts';
 
 export const SLOT: Record<SponsorSlot, { label: string; area: string; share: number; termine: [number, number]; types: Partial<Record<SponsorType, number>> }> = {
   main: { label: 'Hauptsponsor', area: 'Trikotbrust', share: 0.27, termine: [2, 4], types: { konzern: 3, mittelstand: 2, bank: 2, brauerei: 1, autohaus: 1, startup: 1 } },
@@ -25,7 +25,7 @@ export const TYPE: Record<SponsorType, { label: string; wants: string; pay: numb
   startup: { label: 'Start-up', wants: 'Aufmerksamkeit – zahlt gut, kann aber pleitegehen', pay: 1.25, bonusShare: 0.2, patience: 0.55, flex: [1.1, 1.3] },
 };
 
-export { SPON };
+export { SPON, SPON_LOYALTY, SPONSOR_WORK };
 
 export const k1 = (v: number) => Math.round(v / 1000) * 1000;
 

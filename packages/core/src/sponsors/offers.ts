@@ -4,6 +4,8 @@ import { toDisplay } from '../ratings.ts';
 import { clamp } from '../rng.ts';
 import type { Club, SponsorBonus, SponsorOffer, SponsorSlot, SponsorType, World } from '@ehm/schema';
 import { SLOT, TYPE, k1, uniqueName } from './catalog.ts';
+import { SPONSOR_WORK } from '../config/sponsors.ts';
+import { MARKET_VALUE } from '../config/economy.ts';
 import { marketValue } from '../marketValue.ts';
 
 /** Aktive Verträge (laufen bis einschließlich `untilSeason`) */
@@ -21,6 +23,25 @@ export function sponsorAnnual(club: Club, season: number): number {
 export function businessManager(world: World, clubId: string) {
   const gm = world.staff.find((s) => s.contract?.clubId === clubId && s.role === 'manager');
   return gm ? { staff: gm, skill: toDisplay(gm.ratings.business) } : null;
+}
+
+/** Sponsorenmanager des Vereins (Vermarktung 1–20) oder null */
+export function sponsorManager(world: World, clubId: string) {
+  const s = world.staff.find((x) => x.contract?.clubId === clubId && x.role === 'sponsorManager');
+  return s ? { staff: s, skill: toDisplay(s.ratings.business) } : null;
+}
+
+/** Faktor „Sponsorenarbeit“ im Marktwert (ohne Sponsorenmanager unter 1) */
+export function sponsorWork(world: World, clubId: string): number {
+  const s = sponsorManager(world, clubId);
+  return s ? 1 + (s.skill - SPONSOR_WORK.PIVOT) * SPONSOR_WORK.PER_POINT : SPONSOR_WORK.NONE;
+}
+
+/** Ruf nach Zwangsabstieg/Insolvenz: Faktor auf neue Angebote */
+export function stainFactor(world: World, club: Club): number {
+  const until = club.sponsors.stainUntil;
+  const season = world.offseason ? world.season + 1 : world.season;
+  return until !== null && until !== undefined && season <= until ? MARKET_VALUE.STAIN : 1;
 }
 
 /**
@@ -55,7 +76,7 @@ function bonusesFor(type: SponsorType, total: number, club: Club): SponsorBonus[
 /** Neues Angebot für eine Fläche */
 export function makeOffer(world: World, club: Club, slot: SponsorSlot, key: string, value = 1, type?: SponsorType): SponsorOffer {
   const t = type ?? pickType(slot, `${key}:typ`);
-  const v = marketValue(world, club).total * SLOT[slot].share * attractiveness(world, club) * TYPE[t].pay * value * (0.9 + hash01(`${key}:wert`) * 0.2);
+  const v = marketValue(world, club).total * SLOT[slot].share * attractiveness(world, club) * stainFactor(world, club) * TYPE[t].pay * value * (0.9 + hash01(`${key}:wert`) * 0.2);
   const bonuses = bonusesFor(t, v, club);
   const bonusTotal = bonuses.reduce((s, b) => s + b.amount, 0);
   const base = k1(Math.max(4000, v - bonusTotal * 0.6));
