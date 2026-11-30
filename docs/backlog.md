@@ -41,6 +41,12 @@ Reihenfolge der V1.1 wird vor dem Start mit Matthias festgelegt. Erledigtes wand
 - Zusätzliche Spieler-Events (auch interaktiv) mit Wirkung auf Form und Moral: mehr Eiszeit/Reihe 1, Heimweh (Import), Familienereignis, Zoff in der Kabine, Partynacht in der Zeitung, Interview, Formkrise, vorzeitiges Vertragsgespräch, Jubiläum, Kapitän spricht für die Mannschaft – über bestehende Werte, keine neue Engine-Logik
 - Info-Fenster für Ereignisse unter der Woche (nur Darstellung): kleines Fenster statt nur Nachrichtenzeile; vorher Bestandsaufnahme aller Ereignisse (je Ereignis Fenster ja/nein, Text, Bild), danach Bilderliste mit Prompts; bündeln, abschaltbar
 
+**Offene Korrektur (Matthias 30.11.2026)**
+- **W-07 Playoff-Einnahmen analysieren:** Oberliga-Ergebnis Ø +2,4 bis +5 %, Überschuss kommt von 4–5 Vereinen mit langen Playoff-Läufen (bis 1,5 M €), die Hälfte liegt leicht im Minus. Analysieren (Höhe je Runde/Liga, Anteil an den Einnahmen), dann korrigieren: Playoff-Einnahmen senken oder Überschuss in den Etat der Folgesaison. Messen mit `wirtschaft-check.ts 6 2026`
+
+**Ideen bald**
+- **W-05 Marketing und Nachwuchs ausbauen:** Investitionen sind bisher grobe Platzhalter (niedrig/normal/hoch) – später mit mehr Details (Matthias 30.11.2026)
+
 **Nach Phase 1 offen (klein)**
 - Three Stars mit Wirkung: Moral +1 für den 1. Stern, Sterne-Wertung je Saison im Spielerprofil und bei den Ehrungen (Konzept `live-spiel.md` §5; ändert Verhalten → `check:full --save`)
 - Vorbericht und gesichertes Live-Ergebnis auch für Testspiele in der Sommerpause
@@ -92,8 +98,7 @@ Reihenfolge der V1.1 wird vor dem Start mit Matthias festgelegt. Erledigtes wand
 - Kalibrierung: Ein-Tor-Spiele und Verlängerungen am unteren Rand, Corsi > 2:1 noch über 5 % (`docs/kalibrierung.md`)
 - Falkenstein: in Testwelt (Startwert 5) auffällig wenige Verletzte, Ursache ungeklärt
 - Ligen: Oberliga steigt noch leicht (`docs/ligensystem.md`)
-- Oberliga-Ergebnis Ø +2,4 bis +5 %: Überschuss kommt von 4–5 Vereinen mit langen Playoff-Läufen (bis 1,5 M €), die Hälfte liegt leicht im Minus – mit Matthias klären, ob Playoff-Einnahmen in der Oberliga zu hoch sind oder Überschüsse in den Etat der Folgesaison fließen sollen
-- Oberliga-Stärke 8,2 (Ziel 8,5–9): Rahmen wird jetzt voll genutzt, liegt also an der Gehaltskurve unten (`LO_FACTOR` 0,65 brachte nur +0,09) bzw. an der Messung (Ø aller Vertragsspieler inkl. Ergänzung) – Entscheidung Matthias
+- Oberliga-Stärke 8,2 (Ziel 8,5–9): so ausgeliefert (Entscheidung Matthias 30.11.2026); Ursache Gehaltskurve unten bzw. Messung (Ø aller Vertragsspieler)
 - Knappheitsmarkt: Spitzen-Torhüter fast immer +60 % (kaum Angebot); ausländische Stürmer/Verteidiger meist −15 % (starke Ausländer jeden Sommer) – nach Test bewerten
 
 **Später**

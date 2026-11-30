@@ -1,6 +1,6 @@
 # Übergabe – Einstieg für jede Sitzung
 
-Stand: 30.11.2026 · **V1.0 online, V1.1 Phase 1 gebaut** · `SCHEMA_VERSION` 22 · Rücksprungpunkt V0.99 = Branch `release/v0.99`
+Stand: 30.11.2026 · **V1.1 Phase 1 und Lieferung 2 online** · `SCHEMA_VERSION` 22 · Rücksprungpunkt V0.99 = Branch `release/v0.99`
 
 Dieses Dokument bleibt kurz: nur Stand, nächste Schritte und Wegweiser. Verlauf und Details stehen in den unten verlinkten Dateien – nur lesen, wenn die Aufgabe sie braucht.
 
@@ -13,8 +13,8 @@ Dieses Dokument bleibt kurz: nur Stand, nächste Schritte und Wegweiser. Verlauf
 ## Nächste Schritte
 
 1. V1.1 Phase 1 gebaut (Vorbericht, Three Stars, Tour, Hilfe, Feedback-Datei, Live-Spiel sichern) – als Nächstes Test mit Testspielern
-2. Wirtschaft D1–D3 online; **Lieferung 2 „Gehälter und Wirtschaft“ auf Zweig `gehaelter`** (nicht online) inkl. KI-Ausgaben und Knappheitsmarkt; offen: Hinweis „Abstiegsgefahr – Ligavertrag empfohlen“, zwei Fragen an Matthias (`docs/backlog.md` › Beobachten); **Deploy nach Freigabe**
-3. Danach Lieferung 3: Spielernoten 1–6 und Magazin „Eiszeit“ (Projekt `spielernoten.md`, `magazin-eiszeit.md`); Stadtbilder sobald geliefert
+2. **Lieferung 2 „Gehälter und Wirtschaft“ online** (30.11.2026, inkl. KI-Ausgaben, Knappheitsmarkt, Stadtbilder); als Nächstes W-07 Playoff-Einnahmen analysieren, Hinweis „Abstiegsgefahr – Ligavertrag empfohlen“; Backlog auf sieben Fächer umstellen (Projekt `backlog-uebersicht.md`)
+3. Danach Lieferung 3: Spielernoten 1–6 und Magazin „Eiszeit“ (Projekt `spielernoten.md`, `magazin-eiszeit.md`)
 4. Phase 2 laut `docs/backlog.md`; Bande/Eis-Sponsoren und Sound 2 ganz am Ende
 
 ## Wegweiser

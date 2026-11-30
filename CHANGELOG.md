@@ -4,6 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 30.11.2026 **Lieferung 2 „Gehälter und Wirtschaft“ online** (Merge `gehaelter` → `main`, Freigabe Matthias) inkl. KI-Ausgaben und Knappheitsmarkt; Oberliga-Stärke 8,2 bleibt vorerst so; offen W-07 Playoff-Einnahmen (`docs/backlog.md`).
 - 30.11.2026 **KI gibt den Gehaltsrahmen aus + Knappheitsmarkt** (Zweig `gehaelter`; `docs/wirtschaft.md`):
   - **KI-Ausgaben** (Befund: Sollkader 23 statt 25, Aufrüsten erst ab 10 % frei und nur in der Kaderplanung, Saisonwechsel setzte Restgeld nicht ein): `TARGET` 13/8/2 → 14/9/2; `AI_MONEY.UPGRADE_FROM_ROOM` 0,1 → 0,04, neu `UPGRADE_STEP` 0,05 (vorher fest 0,08) und `ROSTER_CAP` 27; Aufrüsten jetzt auch während der Saison (nur Vereinslose); beim Saisonwechsel steckt die KI freien Rahmen in klar bessere Vereinslose (`summerUpgrades` in `data/transition.ts`); `MARKET_PRICE.TARGET` 0,9 → 0,95 (passend zur neuen Nutzung).
   - **Knappheitsmarkt** (`market/scarcity.ts`, `SCARCITY`): Zuschlag/Abschlag −15 % bis +60 % auf die Gehaltsforderung in der Spitze (Bänder 12,5–14 und 14+ × Stürmer/Verteidiger/Torhüter × Deutsch/Import), aus Angebot (vereinslos + auslaufend) gegen Nachfrage (Vereine mit Bedarf und Geld); einmal je Transferfenster (1. November Kaderplanung, Saisonwechsel); nur Nachrichten („Deutscher Markt für Verteidiger leer gefegt …“, höchstens 3 je Fenster). Neue Felder `market.scarcity`, `market.scarcityWindow` mit Standardwert (alte Spielstände laden ohne Migration).
