@@ -12,7 +12,7 @@ Dieses Dokument bleibt kurz: nur Stand, nächste Schritte und Wegweiser. Verlauf
 
 ## Nächste Schritte
 
-Nur Fach 1 „Jetzt“ in `docs/backlog.md` (dort die einzige Liste mit Regeln). Stand 30.11.2026: W-07 Playoff-Einnahmen, L-02 Lieferung 3 (Spielernoten, Magazin „Eiszeit“). Paket „Kleinkram“ online (30.11.2026).
+Nur Fach 1 „Jetzt“ in `docs/backlog.md` (dort die einzige Liste mit Regeln). Stand 30.11.2026: L-02 Lieferung 3 (Spielernoten, Magazin „Eiszeit“). Paket „Kleinkram“ online (30.11.2026).
 
 ## Wegweiser
 
