@@ -7,6 +7,7 @@ import { download } from '../../download.ts';
 import { sound } from '../../sound.ts';
 import logo from '../../assets/logo-large.webp';
 import bg from '../../assets/menu-bg.webp';
+import { HelpSheet } from '../../components/HelpSheet.tsx';
 
 type Panel = 'load' | 'multi' | 'settings' | null;
 
@@ -18,9 +19,10 @@ function ask(text: string): boolean {
  * Hauptmenü (V1.0 Schritt 3, Wunsch Matthias): erscheint bei jedem Start und über Logo/„Menü“ im Spiel.
  * Spiel fortsetzen · Neues Spiel · Spiel laden · Mehrspieler (später) · Editor · Einstellungen.
  */
-export function MainMenu({ onContinue, onNewGame, onEditor }: { onContinue: () => void; onNewGame: () => void; onEditor: () => void }) {
+export function MainMenu({ onContinue, onNewGame, onEditor, onTour }: { onContinue: () => void; onNewGame: () => void; onEditor: () => void; onTour: () => void }) {
   const { world, club, newGame } = useStore();
   const [panel, setPanel] = useState<Panel>(null);
+  const [help, setHelp] = useState(false);
   const open = (p: Panel) => { sound.play('click'); setPanel(p); };
 
   const startNew = () => {
@@ -41,6 +43,7 @@ export function MainMenu({ onContinue, onNewGame, onEditor }: { onContinue: () =
             <MenuItem label="Mehrspieler" sub="Private Ligen mit Freunden" onClick={() => open('multi')} soon />
             <MenuItem label="Editor" sub={club ? 'Namen und Farben anpassen' : 'Vereine, Kader und Daten bearbeiten oder laden'} onClick={onEditor} />
             <MenuItem label="Einstellungen" sub="Ton und Musik" onClick={() => open('settings')} />
+            <MenuItem label="Hilfe & Feedback" sub="Nachlesen, Tour, Fehler melden" onClick={() => { sound.play('click'); setHelp(true); }} />
           </nav>
         ) : (
           <div className="mm-panel">
@@ -56,6 +59,7 @@ export function MainMenu({ onContinue, onNewGame, onEditor }: { onContinue: () =
             {panel === 'settings' && <SoundCard />}
           </div>
         )}
+        {help && <HelpSheet screen="Hauptmenü" onClose={() => setHelp(false)} onTour={() => { setHelp(false); if (club) onTour(); }} />}
         <div className="mm-foot muted small">Testbuild · Spielstand wird automatisch in diesem Browser gespeichert{world.date ? ` · ${formatDate(world.date)}` : ''}</div>
       </div>
     </div>

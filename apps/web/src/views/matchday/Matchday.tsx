@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Club, Fixture } from '@ehm/schema';
 import { nextFixtureOf, matchInputFor, commentaryContext, openSponsorTermine, weekStatus, stageLabel, fixturesOfDay, isImport, formatDate, addDays, pendingCtx, type MatchResult, type Side, type CommentaryContext, compOf, rulesOf, leagueOfClub, finalPlaceOf, matchPreview, type MatchPreview } from '@ehm/core';
 import { useStore } from '../../store.tsx';
@@ -12,6 +12,7 @@ import { dm, WeekStrip, WeekInfo, WeekPlanning, NextGameTile, TableTile, SquadTi
 import { PendingEventCard } from '../club/Events.tsx';
 import { PageBanner, Scene } from '../../components/Scene.tsx';
 import { ThreeStars } from '../../components/MatchInfo.tsx';
+import { savePendingLive, loadPendingLive, clearPendingLive, type PendingLive } from '../../store/persistence.ts';
 
 const resultText = (f: Fixture) =>
   f.result ? `${f.result.score[0]}:${f.result.score[1]}${f.result.decidedIn === 'OT' ? ' n.V.' : f.result.decidedIn === 'SO' ? ' n.P.' : ''}` : '–';
@@ -23,6 +24,18 @@ export function Matchday({ onTraining, onLeague }: { onTraining: () => void; onL
   const [live, setLive] = useState<{ result: MatchResult; fixture: Fixture; sides: [Club, Club]; context: CommentaryContext; preview: MatchPreview } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /** Unterbrochenes Live-Spiel (Browser während des Spiels geschlossen) */
+  const [paused, setPaused] = useState<PendingLive | null>(null);
+  const nextId = club && compOf(world, club.id) ? nextFixtureOf(compOf(world, club.id)!, club.id)?.id : undefined;
+  useEffect(() => {
+    let alive = true;
+    void loadPendingLive().then((p) => {
+      if (!alive || !p) return;
+      if (p.fixtureId === nextId) setPaused(p);
+      else { setPaused(null); void clearPendingLive(); } // längst gebucht oder veraltet
+    });
+    return () => { alive = false; };
+  }, [nextId]);
   if (!club || !club.matchplan) return null;
   const comp = compOf(world, club.id)!;
   const plan = club.matchplan;
@@ -39,13 +52,26 @@ export function Matchday({ onTraining, onLeague }: { onTraining: () => void; onL
     try { await fn(); } catch (err) { setError(err instanceof Error ? err.message : String(err)); } finally { setBusy(null); }
   }
 
+  const resumeLive = (p: PendingLive) => {
+    if (!next || p.fixtureId !== next.id) return;
+    setLive({ result: p.result, fixture: next, sides: [clubById.get(next.home)!, clubById.get(next.away)!], context: p.context, preview: p.preview! });
+  };
+  const bookPaused = (p: PendingLive) => run('day', async () => {
+    await simulate((w) => simDay(w, { [p.fixtureId]: p.result }));
+    await clearPendingLive();
+    setPaused(null);
+  });
+
   const playLive = () => run('live', async () => {
     if (!next) return;
+    if (paused?.fixtureId === next.id) { resumeLive(paused); return; } // gesichertes Ergebnis gilt
     const input = { ...matchInputFor(world, next), keepEvents: true };
     // Kontext vor dem Spiel festhalten (Tabelle und Saisonzahlen ohne dieses Spiel)
     const context = commentaryContext(world, next);
     const preview = matchPreview(world, next);
     const result = await simMatch(input);
+    // Ergebnis sofort sichern: wird der Browser im Spiel geschlossen, geht es beim nächsten Start weiter
+    await savePendingLive({ fixtureId: next.id, date: next.date, result, context, preview });
     setLive({ result, fixture: next, sides: [clubById.get(next.home)!, clubById.get(next.away)!], context, preview });
   });
 
@@ -63,8 +89,8 @@ export function Matchday({ onTraining, onLeague }: { onTraining: () => void; onL
         subtitle={ser ? `${ser.roundName} · Spiel ${live.fixture.gameNo}` : `Spieltag ${live.fixture.day}`}
         doneLabel="Zurück zur Woche"
         bookingLabel="Simuliere übrige Spiele …"
-        book={() => simulate((w) => simDay(w, { [live.fixture.id]: live.result }))}
-        onDone={() => setLive(null)}
+        book={async () => { await simulate((w) => simDay(w, { [live.fixture.id]: live.result })); await clearPendingLive(); }}
+        onDone={() => { setLive(null); setPaused(null); }}
         context={live.context}
         preview={live.preview}
       />
@@ -126,7 +152,7 @@ export function Matchday({ onTraining, onLeague }: { onTraining: () => void; onL
             <span className={step === 1 ? 'on' : ''}>2 · Spiele</span>
           </div>
         )}
-        <div className="cockpit-actions">
+        <div className="cockpit-actions" data-tour="week-actions">
           {pending ? (
             <>
               <button className="btn primary cockpit-decision" onClick={toDecision} data-tip="Zuerst diese Entscheidung treffen – die Antworten stehen in der Karte darunter.">
@@ -141,13 +167,13 @@ export function Matchday({ onTraining, onLeague }: { onTraining: () => void; onL
           ) : next ? (
             <>
               <button className="btn primary" onClick={playLive} disabled={locked || !lineupOk}>{busy === 'live' ? 'Lade …' : `Live: ${next.home === club.id ? 'gegen' : 'bei'} ${clubById.get(next.home === club.id ? next.away : next.home)!.shortName}`}</button>
-              <button className="btn" onClick={() => run('day', () => simulate((w) => simDay(w)))} disabled={locked || !lineupOk}>{busy === 'day' ? 'Simuliere …' : 'Sofort'}</button>
+              <button className="btn" onClick={() => (paused?.fixtureId === next.id ? bookPaused(paused) : run('day', () => simulate((w) => simDay(w))))} disabled={locked || !lineupOk}>{busy === 'day' ? 'Simuliere …' : 'Sofort'}</button>
             </>
           ) : (
             <button className="btn primary" onClick={() => run('day', () => simulate((w) => simDay(w)))} disabled={locked}>{busy === 'day' ? 'Simuliere …' : 'Spieltag simulieren'}</button>
           )}
           <div className="cockpit-more">
-            <button className="btn" onClick={() => setMore(!more)} aria-expanded={more} disabled={locked}>Schnell weiter ▾</button>
+            <button className="btn" onClick={() => setMore(!more)} aria-expanded={more} disabled={locked || !!paused} data-tip={paused ? 'Erst das unterbrochene Live-Spiel abschließen' : undefined}>Schnell weiter ▾</button>
             {more && (
               <div className="cockpit-menu" onClick={() => setMore(false)}>
                 {!next && !eliminated && <button onClick={() => run('own', () => simulate((w) => simDays(w, 100, { untilOwnGameOf: club.id })))}>Bis zum nächsten eigenen Spiel</button>}
@@ -161,6 +187,16 @@ export function Matchday({ onTraining, onLeague }: { onTraining: () => void; onL
         </div>
       </div>
 
+      {paused && next && paused.fixtureId === next.id && (
+        <section className="card resume-live" role="alert">
+          <h3>Live-Spiel unterbrochen</h3>
+          <p className="small">Das Spiel gegen {clubById.get(next.home === club.id ? next.away : next.home)!.shortName} wurde nicht zu Ende geschaut. Das Ergebnis stand beim Anpfiff schon fest und ist gesichert.</p>
+          <div className="st-row">
+            <button className="btn primary" onClick={() => resumeLive(paused)} disabled={locked}>Weiterschauen</button>
+            <button className="btn" onClick={() => bookPaused(paused)} disabled={locked}>Ergebnis übernehmen</button>
+          </div>
+        </section>
+      )}
       {error && <div className="alert">Die Simulation wurde wegen eines Fehlers abgebrochen ({error}). Der Spielstand ist unverändert.</div>}
       {busy && busy !== 'live' && <p className="muted small">Simuliere …</p>}
       {next && !lineupOk && <div className="alert">Zu viele Ausländer aufgestellt ({importsDressed}/{rules.importSlotsGame}). Bitte unter „Reihen“ korrigieren.</div>}

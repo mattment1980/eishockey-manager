@@ -3,6 +3,7 @@ import { WorldSchema } from '@ehm/schema';
 import { beginSeason, initScouting, humanClub } from '@ehm/core';
 import { generateWorld, migrateWorld, ensureChemistry } from '@ehm/data';
 import type { SaveGame } from './types.ts';
+import type { MatchResult, CommentaryContext, MatchPreview } from '@ehm/core';
 
 /**
  * Spielstand und Vorlage im Browser: IndexedDB (größer als localStorage, das nur ca. 5 MB fasst –
@@ -150,4 +151,47 @@ export function loadSoundSettings(): Record<string, unknown> | null {
 
 export function saveSoundSettings(value: unknown): void {
   try { localStorage.setItem(SOUND_KEY, JSON.stringify(value)); } catch { /* Ton-Einstellungen sind entbehrlich */ }
+}
+
+// ------------------------------------------------------------------ Ansichts-Merker (Tour gesehen …)
+
+export const UI_FLAGS_KEY = 'ehm.ui.v1';
+
+/** Kleine Ansichts-Einstellungen (z. B. Tour schon gesehen); fehlen sie, gilt „nein“ */
+export function loadUiFlag(name: string): boolean {
+  try { return !!JSON.parse(localStorage.getItem(UI_FLAGS_KEY) ?? '{}')[name]; } catch { return false; }
+}
+
+export function saveUiFlag(name: string, value: boolean): void {
+  try {
+    const all = JSON.parse(localStorage.getItem(UI_FLAGS_KEY) ?? '{}');
+    all[name] = value;
+    localStorage.setItem(UI_FLAGS_KEY, JSON.stringify(all));
+  } catch { /* entbehrlich */ }
+}
+
+// ------------------------------------------------------------------ Laufendes Live-Spiel (Testreife, V1.1)
+
+export const LIVE_KEY = 'ehm.live.v1';
+
+/** Ergebnis eines Live-Spiels steht beim Anpfiff fest; es wird gesichert, bis es gebucht ist (Browser zu, Absturz …) */
+export interface PendingLive {
+  fixtureId: string;
+  /** Spieltag-Datum, zur Kontrolle beim Fortsetzen */
+  date: string;
+  result: MatchResult;
+  context: CommentaryContext;
+  preview?: MatchPreview;
+}
+
+export async function savePendingLive(p: PendingLive): Promise<void> {
+  try { await idbSet(LIVE_KEY, JSON.stringify(p)); } catch { /* ohne Sicherung läuft das Spiel trotzdem */ }
+}
+
+export async function loadPendingLive(): Promise<PendingLive | null> {
+  try { const v = await idbGet<string>(LIVE_KEY); return v ? JSON.parse(v) as PendingLive : null; } catch { return null; }
+}
+
+export async function clearPendingLive(): Promise<void> {
+  try { await idbSet(LIVE_KEY, ''); } catch { /* entbehrlich */ }
 }

@@ -101,6 +101,8 @@ ul.plain li:last-child { border-bottom: 0; }
   clip-path: polygon(var(--slant) 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%);
 }
 .bc-go:hover { background: var(--ice); }
+.bc-help { align-self: center; width: 36px; height: 36px; flex: none; margin-left: 6px; border: 1px solid var(--line); border-radius: 50%; background: var(--panel-2); color: var(--ice); font-family: var(--cond); font-weight: 800; font-size: 1.2rem; }
+.bc-help:hover { background: var(--ice); color: var(--ice-ink); }
 @media (max-width: 1180px) { .bc-opt { display: none !important; } }
 @media (max-width: 880px) {
   .bc-ticker { height: 42px; }

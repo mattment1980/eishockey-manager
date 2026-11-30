@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useStore } from './store.tsx';
 import { Header } from './components/Header.tsx';
 import { ClubSelect } from './views/club/ClubSelect.tsx';
@@ -15,6 +15,9 @@ import { Workshop } from './views/workshop/Workshop.tsx';
 import { Scene } from './components/Scene.tsx';
 import { sound } from './sound.ts';
 import { MainMenu } from './views/menu/MainMenu.tsx';
+import { Tour } from './components/Tour.tsx';
+import { HelpSheet } from './components/HelpSheet.tsx';
+import { loadUiFlag, saveUiFlag } from './store/persistence.ts';
 
 export type Tab = 'overview' | 'roster' | 'lineup' | 'tactics' | 'training' | 'staff' | 'match' | 'league';
 /** Hauptmenü bei jedem Start; Vereinswahl für ein neues Spiel; Editor als eigener Bildschirm */
@@ -36,8 +39,14 @@ export function App() {
   const [tab, setTab] = useState<Tab>('overview');
   const [screen, setScreen] = useState<Screen>('menu');
   const toMenu = () => { sound.play('click'); setScreen('menu'); };
+  /** Geführte Tour: Schritt (null = aus); startet beim ersten Spiel von selbst */
+  const [tour, setTour] = useState<number | null>(null);
+  const [help, setHelp] = useState(false);
+  const inGame = screen === 'game' && !!club;
+  useEffect(() => { if (inGame && !loadUiFlag('tourDone')) setTour(0); }, [inGame]);
+  const endTour = () => { setTour(null); saveUiFlag('tourDone', true); };
   if (screen === 'menu') {
-    return <UiProvider><MainMenu onContinue={() => setScreen('game')} onNewGame={() => setScreen('game')} onEditor={() => setScreen('editor')} /></UiProvider>;
+    return <UiProvider><MainMenu onContinue={() => setScreen('game')} onNewGame={() => setScreen('game')} onEditor={() => setScreen('editor')} onTour={() => { setScreen('game'); setTour(0); }} /></UiProvider>;
   }
   if (screen === 'editor') {
     return (
@@ -52,7 +61,9 @@ export function App() {
   return (
     <UiProvider>
     <div className="app" style={{ ['--club' as string]: club.colors.primary }}>
-      <Header tab={tab} go={setTab} onMenu={toMenu} />
+      <Header tab={tab} go={setTab} onMenu={toMenu} onHelp={() => { sound.play('click'); setHelp(true); }} />
+      {tour !== null && <Tour step={tour} setStep={setTour} go={setTab} onClose={endTour} />}
+      {help && <HelpSheet screen={TABS.find((t) => t.id === tab)?.label ?? tab} onClose={() => setHelp(false)} onTour={() => { setHelp(false); setTour(0); }} />}
       {saveError && <div className="alert save-alert">{saveError}</div>}
       {world.fired && world.fired.clubId === club.id && (
         <div className="fired-backdrop" role="dialog" aria-label="Entlassung">
@@ -88,7 +99,7 @@ export function App() {
           <span>Menü</span>
         </button>
         {TABS.map((t) => (
-          <button key={t.id} className={tab === t.id ? 'active' : ''} onClick={() => { if (t.id !== tab) sound.play('click'); setTab(t.id); }}>
+          <button key={t.id} data-tour={`tab-${t.id}`} className={tab === t.id ? 'active' : ''} onClick={() => { if (t.id !== tab) sound.play('click'); setTab(t.id); }}>
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true" strokeLinecap="round" strokeLinejoin="round">
               <path d={t.icon} />
             </svg>

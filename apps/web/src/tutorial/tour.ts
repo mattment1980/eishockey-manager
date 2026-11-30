@@ -1,0 +1,133 @@
+/**
+ * Geführte Tour und Hilfeseite (V1.1 Phase 1) – Inhalte als Daten.
+ * Ein Schritt = ein Hinweis in der Oberfläche: `tab` öffnet den Reiter, `target` zeigt auf ein Element mit
+ * `data-tour="…"` (fehlt es, steht der Hinweis in der Mitte). Ändert sich die Oberfläche, nur hier anpassen.
+ * Bild des Begleiters: Platzhalter `tutorial/begleiter` (images.ts), bis Matthias das Bild liefert.
+ */
+import type { Tab } from '../App.tsx';
+
+export interface TourStep {
+  id: string;
+  /** Reiter, der für diesen Schritt geöffnet wird */
+  tab?: Tab;
+  /** Ziel in der Oberfläche (`data-tour`); ohne Ziel: Hinweis in der Mitte */
+  target?: string;
+  title: string;
+  text: string;
+}
+
+/** Erste Woche als Manager: einmal durch alle Reiter */
+export const TOUR: TourStep[] = [
+  {
+    id: 'welcome',
+    title: 'Willkommen an der Bande!',
+    text: 'Ich bin dein Co-Trainer und zeige dir in ein paar Schritten, wie der Laden läuft. Du kannst die Tour jederzeit beenden und später über „?“ oben rechts wieder starten.',
+  },
+  {
+    id: 'header',
+    target: 'header',
+    title: 'Die Anzeigetafel',
+    text: 'Oben siehst du immer das Wichtigste: Tabellenplatz, Kontostand, das Vertrauen des Vorstands und das nächste Spiel. Mit „Weiter ▸“ kommst du von überall direkt zur aktuellen Woche.',
+  },
+  {
+    id: 'club',
+    tab: 'overview',
+    target: 'tab-overview',
+    title: 'Verein',
+    text: 'Hier stehen die Saisonziele des Vorstands, Finanzen, Stadion und Sponsoren. Schau am Anfang bei den Sponsoren vorbei – offene Angebote bringen Geld in die Kasse.',
+  },
+  {
+    id: 'roster',
+    tab: 'roster',
+    target: 'tab-roster',
+    title: 'Kader',
+    text: 'Deine Spieler mit Stärken, Form und Verträgen. Ein Klick auf einen Namen öffnet das Spielerprofil. Über die Leiste darüber erreichst du Kabine, Kaderplaner, Transfermarkt, Scouting und Nachwuchs.',
+  },
+  {
+    id: 'lineup',
+    tab: 'lineup',
+    target: 'tab-lineup',
+    title: 'Reihen',
+    text: 'Vier Sturmreihen, drei Verteidigerpaare, zwei Torhüter. Wer auf einer fremden Position spielt, verliert an Stärke. Achte auf die Ausländerlizenzen – zu viele Importspieler im Aufgebot sperren den Spieltag.',
+  },
+  {
+    id: 'tactics',
+    tab: 'tactics',
+    target: 'tab-tactics',
+    title: 'Taktik und Coaching-Regeln',
+    text: 'Ins laufende Spiel greifst du nicht ein. Stattdessen legst du vorher fest, wie gespielt wird: System bei 5-gegen-5, Special Teams, Matchups und Regeln wie „Bei Rückstand im letzten Drittel offensiver“.',
+  },
+  {
+    id: 'training',
+    tab: 'training',
+    target: 'tab-training',
+    title: 'Training',
+    text: 'Der Wochenplan bestimmt Entwicklung und Frische. Viel Belastung bringt Fortschritt, aber auch müde Beine und Verletzungsrisiko. Wenn du keine Lust auf Planung hast, übernimmt der Co-Trainer.',
+  },
+  {
+    id: 'staff',
+    tab: 'staff',
+    target: 'tab-staff',
+    title: 'Staff',
+    text: 'Trainerteam, Scouts und medizinische Abteilung. Gute Leute kosten Geld, verbessern aber Training, Spielerbewertung und die Heilung von Verletzungen.',
+  },
+  {
+    id: 'week',
+    tab: 'match',
+    target: 'tab-match',
+    title: 'Die Woche',
+    text: 'Hier läuft die Zeit. Erst planst du die Woche und klickst „Woche starten“, dann folgen die Spiele. Taucht eine Entscheidung auf (Termin, Zwischenfall), musst du sie zuerst treffen – oder du lässt den Co-Trainer entscheiden.',
+  },
+  {
+    id: 'play',
+    tab: 'match',
+    target: 'week-actions',
+    title: 'Live oder Sofort',
+    text: '„Live“ zeigt dir das Spiel mit Vorbericht, Eisfläche und Kommentar, danach die Three Stars. „Sofort“ rechnet das Ergebnis direkt aus. Über „Schnell weiter“ überspringst du mehrere Spieltage am Stück.',
+  },
+  {
+    id: 'league',
+    tab: 'league',
+    target: 'tab-league',
+    title: 'Ligen',
+    text: 'Tabellen, Spielplan, Playoffs und Statistiken aller Ligen. Die Besten steigen auf, die Schwächsten müssen in die Playdowns – und wer aus der untersten Profiliga absteigt, ist seinen Job los.',
+  },
+  {
+    id: 'summer',
+    title: 'Die Sommerpause',
+    text: 'Nach der Saison geht es weiter: Vorstandssitzung, Gespräche mit Spielern, Talenteabend, Trainingslager und Testspiele. Du wirst Schritt für Schritt durch die Phasen geführt.',
+  },
+  {
+    id: 'help',
+    target: 'help',
+    title: 'Hilfe und Feedback',
+    text: 'Über „?“ findest du die Hilfeseite zum Nachlesen und kannst die Tour neu starten. Ist dir etwas aufgefallen, schick uns dort über „Feedback senden“ eine Datei mit Spielstand und Beschreibung. Viel Erfolg!',
+  },
+];
+
+export interface HelpSection { title: string; items: { q: string; a: string }[] }
+
+/** Hilfeseite zum Nachlesen: die Tour-Texte plus häufige Fragen */
+export const HELP: HelpSection[] = [
+  {
+    title: 'Die Reiter',
+    items: TOUR.filter((s) => s.tab && s.id !== 'play').map((s) => ({ q: s.title, a: s.text })),
+  },
+  {
+    title: 'Spieltag',
+    items: [
+      { q: 'Live oder Sofort?', a: TOUR.find((s) => s.id === 'play')!.text },
+      { q: 'Was ist der Vorbericht?', a: 'Vor dem Anpfiff eines Live-Spiels: Tabellenplätze, Form der letzten fünf Spiele, Kaderstärke, Schlüsselduell, Ausfälle und die bisherigen Duelle der Saison. Das Spiel beginnt erst mit „Anpfiff“.' },
+      { q: 'Wie entstehen die Three Stars?', a: 'Die drei besten Spieler des Spiels nach Toren, Vorlagen, Siegtor, Plus/Minus, Schüssen, Blocks und Checks; Torhüter nach Paraden, Fangquote und Shutout. Sie stehen nach dem Live-Spiel und nach „Sofort“ in der Woche.' },
+      { q: 'Kann ich während des Spiels eingreifen?', a: 'Nein – die Spiele werden vorab komplett berechnet (später auch im Mehrspieler-Modus). Deine Coaching-Regeln unter „Taktik“ greifen automatisch.' },
+      { q: 'Was passiert, wenn ich mitten im Live-Spiel den Browser schließe?', a: 'Das Ergebnis steht beim Anpfiff schon fest und wird gesichert. Beim nächsten Start kannst du weiterschauen oder das Ergebnis direkt übernehmen.' },
+    ],
+  },
+  {
+    title: 'Spielstand',
+    items: [
+      { q: 'Wo wird gespeichert?', a: 'Automatisch in diesem Browser. Eine Sicherung als Datei gibt es im Hauptmenü unter „Spiel laden“ – damit kannst du auch auf einem anderen Gerät weiterspielen.' },
+      { q: 'Ich habe einen Fehler gefunden.', a: 'Über „?“ › „Feedback senden“ beschreibst du kurz, was passiert ist. Es entsteht eine Datei mit Beschreibung und Spielstand, die du an den Entwickler schickst.' },
+    ],
+  },
+];

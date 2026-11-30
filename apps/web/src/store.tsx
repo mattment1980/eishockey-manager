@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { World, Club, Player, Terms } from '@ehm/schema';
 import { submitOffer, signYouth, type OfferResponse } from '@ehm/core';
-import { exportWorldJson, importWorldJson } from '@ehm/data';
+import { exportWorldJson, importWorldJson, feedbackJson, type FeedbackInfo } from '@ehm/data';
 import type { Action, SaveGame } from './store/types.ts';
 import { load, persist, fresh, withCompetition, withScouting, humanClubId, hasStoredTemplate, storeTemplate, readTemplate } from './store/persistence.ts';
 import { teamActions, type TeamActions } from './store/teamActions.ts';
@@ -39,6 +39,8 @@ interface Store extends TeamActions, BusinessActions, SummerActions {
   loadTemplate: () => Promise<string | null>;
   /** Spielstand als JSON-Text (zum Herunterladen) */
   exportSave: () => string;
+  /** Feedback-Datei (Beschreibung + Spielstand) als JSON-Text */
+  exportFeedback: (info: FeedbackInfo) => string;
   /** Spielstand aus JSON-Text laden; gibt Fehlermeldungen zurück (leer = geladen) */
   importSave: (json: string) => string[];
 }
@@ -159,6 +161,7 @@ function StoreInner({ initial, children }: { initial: SaveGame; children: ReactN
         return null;
       },
       exportSave: () => exportWorldJson(save.world),
+      exportFeedback: (info) => feedbackJson(save.world, info),
       importSave: (json) => {
         const res = importWorldJson(json);
         if (!res.ok) return res.errors;

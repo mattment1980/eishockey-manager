@@ -13,7 +13,7 @@ const weekday = (iso: string) => WEEKDAY[new Date(`${iso}T12:00:00Z`).getUTCDay(
 const shortDate = (iso: string) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.`;
 
 /** Kopfzeile im TV-Look: Ergebnisleiste mit Spiel-Logo, Vereinsblock, Kennzahlen. */
-export function Header({ tab, go, onMenu }: { tab: Tab; go: (t: Tab) => void; onMenu: () => void }) {
+export function Header({ tab, go, onMenu, onHelp }: { tab: Tab; go: (t: Tab) => void; onMenu: () => void; onHelp: () => void }) {
   const { world, club, clubById, simulating } = useStore();
   const comp = humanComp(world)!;
   const league = humanLeague(world);
@@ -50,7 +50,7 @@ export function Header({ tab, go, onMenu }: { tab: Tab; go: (t: Tab) => void; on
   const trust = club.boardConfidence;
 
   return (
-    <header className="bc-head">
+    <header className="bc-head" data-tour="header">
       <div className="bc-ticker">
         <div className="bc-brand">
           <button className="bc-logo" onClick={onMenu} data-tip="Hauptmenü"><img src={logo} alt="Pro Hockey Manager – Hauptmenü" /></button>
@@ -94,6 +94,7 @@ export function Header({ tab, go, onMenu }: { tab: Tab; go: (t: Tab) => void; on
           <div className="bc-date"><span>{weekday(world.date)}</span><b>{shortDate(world.date)}<em>{world.date.slice(0, 4)}</em></b></div>
         </div>
         {simulating && <span className="sim-badge" data-tip="Spieltage werden im Hintergrund berechnet. Du kannst weiter Aufstellung, Markt und Scouting bedienen – deine Eingaben bleiben erhalten.">Simuliere …</span>}
+        <button className="bc-help" aria-label="Hilfe" onClick={onHelp} data-tour="help" data-tip="Hilfe, Tour und Feedback">?</button>
         {tab !== 'match' && (
           <button className="bc-go" aria-label="Weiter" onClick={() => go('match')} data-tip={offseason ? 'Zur Sommerpause' : `Zur Woche${next ? ` (${formatDate(next.date)})` : ''}`}>
             <span className="bc-go-label">Weiter </span><span aria-hidden="true">▸</span>

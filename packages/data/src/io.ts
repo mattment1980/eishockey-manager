@@ -144,7 +144,26 @@ export type ImportResult =
   | { ok: true; world: World }
   | { ok: false; errors: string[] };
 
-/** Welt aus JSON importieren und gegen das Schema prüfen. */
+/** Kennung der Feedback-Datei (Hilfe › Feedback senden) */
+export const FEEDBACK_FORMAT = 'phm-feedback';
+
+export interface FeedbackInfo {
+  description: string;
+  category: string;
+  /** Reiter bzw. Bildschirm beim Absenden */
+  screen: string;
+  /** Browser und Fenstergröße */
+  device: string;
+  /** Zeitpunkt (ISO) */
+  created: string;
+}
+
+/** Feedback-Datei: Beschreibung oben (lesbar), Spielstand darunter (über „Spiel laden“ direkt ladbar) */
+export function feedbackJson(world: World, info: FeedbackInfo): string {
+  return JSON.stringify({ format: FEEDBACK_FORMAT, ...info, schemaVersion: world.schemaVersion, gameDate: world.date, world }, null, 1);
+}
+
+/** Welt aus JSON importieren und gegen das Schema prüfen (auch aus einer Feedback-Datei). */
 export function importWorldJson(json: string): ImportResult {
   let raw: unknown;
   try {
@@ -152,6 +171,8 @@ export function importWorldJson(json: string): ImportResult {
   } catch (e) {
     return { ok: false, errors: [`Ungültiges JSON: ${(e as Error).message}`] };
   }
+  // Feedback-Datei der Tester (Beschreibung + Spielstand): den enthaltenen Spielstand laden
+  if (raw && typeof raw === 'object' && (raw as { format?: unknown }).format === FEEDBACK_FORMAT) raw = (raw as { world?: unknown }).world;
   const parsed = WorldSchema.safeParse(migrateWorld(raw));
   if (!parsed.success) {
     return {

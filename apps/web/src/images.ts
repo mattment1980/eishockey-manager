@@ -3,6 +3,7 @@
  * Schlüssel = Pfad ohne Endung, z. B. 'events/zufall-pyro'.
  * Bilder vom Typ E sind Graustufen und werden mit der Vereinsfarbe eingefärbt (wie das Kurvenbild).
  * Fehlt ein Bild, zeigt `Scene` einen Platzhalter – neue Bilder hier eintragen.
+ * Noch offen (Platzhalter): tutorial/begleiter (Co-Trainer der geführten Tour, Hochformat 600×800).
  */
 import { terminDef, randomDef, actionDef } from '@ehm/core';
 const FILES = `
