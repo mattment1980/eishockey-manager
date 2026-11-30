@@ -74,6 +74,16 @@ export function rulesOfLeague(world: World, leagueId: string): Rules {
 }
 export const rulesOf = (world: World, clubId: string): Rules => rulesOfLeague(world, leagueOfClub(world, clubId).id);
 
+/**
+ * Heimatnation eines Vereins (Ländercode, z. B. 'DE') – maßgeblich für Ausländerlizenzen, Landsleute, Markt.
+ * Aus dem Land seiner Liga; Rückfall 'DE'. Neue Stellen nutzen diesen Helfer statt eines festen 'DE'
+ * (Leitplanke `CLAUDE.md`); die vorhandenen werden beim Paket „Ligen anderer Länder“ umgestellt.
+ */
+export function homeNation(world: World, clubId?: string | null): string {
+  const l = clubId ? leagueOfClub(world, clubId) : undefined;
+  return world.countries.find((c) => c.id === l?.countryId)?.code ?? 'DE';
+}
+
 /** Saison läuft noch in irgendeinem Wettbewerb */
 export const seasonRunning = (world: World) => world.competitions.some((c) => !c.finished);
 

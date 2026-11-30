@@ -6,7 +6,8 @@ Reihenfolge der V1.1 wird vor dem Start mit Matthias festgelegt. Erledigtes wand
 
 - ~~A – Doku verschlanken~~ erledigt 29.11.2026
 - ~~B – Stellschrauben an einen Ort~~ erledigt 29.11.2026 (`config/`, `check:params`, `check:full`)
-- B-Rest (bei Bedarf): Taktik-Feinheiten der Engine (`engine/shots.ts`, `phases.ts`, `modifiers.ts`) und Weltgenerator (`data/generator.ts`) haben noch Zahlen direkt im Code – herauslösen, wenn dort gedreht werden soll
+- B-Rest (bei Bedarf): Taktik-Feinheiten der Engine (`engine/shots.ts`, `phases.ts`, `modifiers.ts`), Entwicklung (`development.ts`), Spielerpräferenzen (`market/valuation.ts`), Training (`training.ts`) und Weltgenerator (`data/generator.ts`) haben noch Zahlen direkt im Code – herauslösen, wenn dort gedreht werden soll
+- ~~Review 2 (Zukunftsfähigkeit)~~ erledigt 30.11.2026: kein Umbau nötig; Doku korrigiert, Leitplanken für Multiplayer und weitere Länder in `CLAUDE.md`. Aufwand je Paket siehe unten „Später“
 - ~~Tests beschleunigen~~ erledigt 29.11.2026 (Testwelten, alle Kerne, parallele Prüfschritte)
 - C Teil 1 – Events als Daten: erledigt 29.11.2026 (`content/events/`, Anleitung `docs/events-anleitung.md`)
 - ~~C Teil 2~~ erledigt 30.11.2026 (Spieltagsaktionen, Trainingslager-Ereignisse, Exit-Gespräche als Daten). Bewusst nicht: alle UI-Texte zentralisieren (erst bei Mehrsprachigkeit). Kandidaten für später im selben Format: Pressekonferenz (`mediaDay.ts`), Sommerpläne (`summerPlans.ts`)

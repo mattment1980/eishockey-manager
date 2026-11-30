@@ -37,6 +37,9 @@ Kataloge und Weltdaten bleiben bei ihrer Logik bzw. in `packages/data` (Inhalte 
 | Thema | Datei | Schlüssel | `check:params` |
 |---|---|---|---|
 | Gewichtung der Attribute je Aktion (Breakout, Forecheck, Schuss, Bully …) | `core/src/ratings.ts` | Gewichtstabelle oben in der Datei | `engine` |
+| **Feinheiten der Entwicklung** (Abbau-Kurven je Alter und Attributklasse, Faktoren für Eiszeit, Trainer, Mentor, Professionalität, Sommerform) | `core/src/development.ts` | **direkt im Code** – herauslösen, wenn dort gedreht werden soll | `development` |
+| **Spielerpräferenzen im Markt** (Gewicht Geld/Rolle/Sport/Sicherheit nach Alter und Traits) | `core/src/market/valuation.ts` | **direkt im Code** | `market` |
+| **Training: Wirkung einzelner Einheiten** (über `INTENSITY`/`TRAIN` hinaus) | `core/src/training.ts` | **teils direkt im Code** | `training` |
 | **Feinheiten der Taktik in der Engine** (Schussorte je Formation, PP/PK-Formationen, Swarm/Man, Block-/Fehlschuss-Formeln) | `core/src/engine/shots.ts`, `phases.ts`, `modifiers.ts` | **direkt im Code** – Kandidat für eine spätere Runde | `engine` |
 | Standardtaktik, Special Teams, Coaching-Regel-Vorlagen | `schema/src/matchplan.ts` · `core/src/coaching.ts` | `DEFAULT_TACTICS`, `DEFAULT_SPECIAL_TEAMS` · `RULE_TEMPLATES` | `engine` |
 | Training: Intensitäten und Schwerpunkte (mit Texten) | `core/src/training.ts` | `INTENSITY`, `FOCUS`, `FOCUS_ATTRS` | `training` |

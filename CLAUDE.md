@@ -46,3 +46,11 @@ Entscheidung Matthias (29.11.2026), Umsetzung ganz am Ende; bis dahin nichts bau
 - Spielstand und Vorlage nur über `store/persistence.ts`; kein neuer direkter `localStorage`-Zugriff (kleine Ansichts-Einstellungen sind ok).
 - Herunterladen/Hochladen nur über `download.ts` bzw. Import im Store.
 - `packages/core` bleibt plattformneutral (kein `window`, `document`, `localStorage`).
+
+## Leitplanken: später Multiplayer und weitere Länder
+
+Vorbeugend aus dem Architektur-Review 2 (30.11.2026, Projekt `architektur-review.md`); bestehende Stellen erst im jeweiligen Paket umbauen, aber nichts Neues dazu bauen:
+- **Manager-Zustand je Verein:** Neue Entscheidungen, Fortschritte oder Ergebnisse eines Managers am `Club` oder nach `clubId` geschlüsselt ablegen – nie als Einzelwert auf `World` (bekannte Altlasten: `World.offseason` mit Vorstand/Presse/Camp/Urlaub/Importfreigabe, `World.fired`, Nachrichten mit `mine`).
+- **Eingaben als `core`-Funktion** `(world, clubId, …) => World`; die Store-Aktion ruft sie nur auf, keine Spiellogik inline im Store (später werden daraus übertragbare Befehle).
+- In `core` kein neues `humanClub(world)`, wo eine `clubId` übergeben werden kann.
+- **Kein neues `'DE'`-Literal** für die Heimatnation (Ausländerlizenzen, Chemie, Markt, Aufstellung): Helfer `homeNation(world, clubId)` aus `leagues.ts` nutzen (liefert vorerst immer `'DE'`); die vorhandenen Stellen werden erst beim Paket „Ligen anderer Länder“ umgestellt.

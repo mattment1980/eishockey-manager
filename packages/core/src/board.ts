@@ -1,4 +1,4 @@
-import { compOf, finalPlaceOf } from './leagues.ts';
+import { compOf, finalPlaceOf, leagueOfClub } from './leagues.ts';
 import type { World, Club, PhaseReport } from '@ehm/schema';
 import { payrollOf, baseFill, GOAL_LABEL } from './economy.ts';
 import { teamStrength } from './lineup.ts';
@@ -42,7 +42,9 @@ function achieved(world: World, clubId: string): { level: number; text: string }
   if (inRound('Halbfinale')) return { level: 3, text: 'Halbfinale erreicht' };
   if (inRound('Viertelfinale')) return { level: 2, text: 'Viertelfinale erreicht' };
   if (comp.down.includes(clubId) || comp.relegated === clubId) return { level: -1, text: 'abgestiegen' };
-  if (place <= 10) return { level: 1, text: `Platz ${place}, Pre-Playoffs` };
+  const fmt = leagueOfClub(world, clubId).format;
+  const playoffLine = fmt.prePlayoffs?.[1] ?? fmt.directPlayoffs?.[1] ?? 10;
+  if (place <= playoffLine) return { level: 1, text: `Platz ${place}, Pre-Playoffs` };
   return { level: 0, text: `Platz ${place}, Klassenerhalt` };
 }
 

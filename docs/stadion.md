@@ -18,7 +18,7 @@ Stand: 27.11.2026
 | `core/stadiumActions.ts` | Katalog der Spieltagsaktionen (`ACTIONS`). Neue Aktion = neuer Eintrag |
 | `core/economy.ts` | bucht: Eintritt (`tickets`/`playoffs`), `catering`, `merch` (Fanshop), Kosten `matchday` (Wareneinsatz, Personal, Fanshop, Aktionen) |
 | `core/matchday.ts` | Prognose je Heimspiel **vor** dem Anpfiff (`homeEdge` an die Engine), Abrechnung nach dem Spiel |
-| `engine/constants.ts` | `HOME` (Standard ohne Zuschauer, z. B. CLI), `HOME_BASE`, `HOME_CROWD`, `HOME_ATMOS` |
+| `config/engine.ts` | `HOME` (Standard ohne Zuschauer, z. B. CLI), `HOME_BASE`, `HOME_CROWD`, `HOME_ATMOS` |
 | `data/transition.ts` | Fanbasis beim Saisonwechsel (Nachricht für den eigenen Verein) |
 | `web/views/Stadium.tsx` | Reiter Verein › Stadion |
 

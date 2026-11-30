@@ -42,6 +42,6 @@ tests/            Vitest-Tests
 Jeder Puckbesitz läuft als Ereigniskette: Bully → Breakout → neutrale Zone/Zoneneintritt
 → Angriffszone (Zyklus) → Schuss (geblockt, vorbei, gehalten, Rebound, Tor).
 Jede Aktion ist ein Duell gewichteter Attribute (inkl. Frische, Form, Moral, Heimvorteil,
-Tagesform, Taktik, personeller Überlegenheit). Alle Stellschrauben liegen in
-`packages/core/src/engine/constants.ts`. Der Zufall ist deterministisch (Startwert),
-jedes Spiel ist reproduzierbar.
+Tagesform, Taktik, personeller Überlegenheit). Die Stellschrauben liegen in
+`packages/core/src/config/` (Übersicht `docs/parameter.md`). Der Zufall ist deterministisch
+(Startwert): gleicher Ausgangszustand → gleiches Ergebnis.
