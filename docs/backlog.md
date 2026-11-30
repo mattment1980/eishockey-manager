@@ -25,6 +25,11 @@ Reihenfolge der V1.1 wird vor dem Start mit Matthias festgelegt. Erledigtes wand
 - Deployment 3: Sponsoren-Loyalität, drei Fansegmente (Loyalität ≠ Stimmung), Mäzen/Konzernzuschuss/Spendenaufruf, Ruf bei Sponsoren nach Zwangsabstieg, Reiter „Standort“ mit Stadtbildern
 
 
+**Vorgemerkt von Matthias (30.11.2026, Reihenfolge offen – Details im Projekt `uebergabe-stand.md`)**
+- Bug Live-Spiel: zweites Tor kurz hintereinander wird nicht angezeigt (Szenen-Warteschlange; prüfen, ob nur Darstellung) – Kandidat vor dem Test
+- Kommentar: „abgefälscht“ öfter (nur Katalog/Auswahl, v. a. Schüsse von der blauen Linie mit Spieler vor dem Tor)
+- Spielernoten pro Spiel (Formeln je Stürmer/Verteidiger/Torhüter; Anzeige Statistik, Profil, Spielbericht, „Eiszeit“; Speicher beachten)
+
 **Nach Phase 1 offen (klein)**
 - Three Stars mit Wirkung: Moral +1 für den 1. Stern, Sterne-Wertung je Saison im Spielerprofil und bei den Ehrungen (Konzept `live-spiel.md` §5; ändert Verhalten → `check:full --save`)
 - Vorbericht und gesichertes Live-Ergebnis auch für Testspiele in der Sommerpause
