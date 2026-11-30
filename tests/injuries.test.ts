@@ -22,7 +22,9 @@ describe('Verletzungen & medizinische Abteilung', () => {
           // Ausnahme: nur ein einsatzfähiger Torhüter im Kader – dann bleibt der Verletzte als Ersatz gemeldet („muss ran“)
           const fitGoalies = t.players.filter((p) => p.position === 'G' && core.isAvailable(byId.get(p.id)!, f.date)).length;
           const ids = [...t.plan.forwardLines.flat(), ...t.plan.defensePairs.flat(), ...(fitGoalies >= 2 ? t.plan.goalies : [t.plan.goalies[0]])];
-          expect(ids.every((id) => core.isAvailable(byId.get(id)!, f.date))).toBe(true);
+          // Ausnahme: weniger als 18 einsatzfähige Feldspieler – dann muss ein Verletzter ran (Kader zu dünn, kein Fehler der Aufstellung)
+          const fitSkaters = t.players.filter((p) => p.position !== 'G' && core.isAvailable(byId.get(p.id)!, f.date)).length;
+          if (fitSkaters >= 18) expect(ids.every((id) => core.isAvailable(byId.get(id)!, f.date))).toBe(true);
         }
       }
     }

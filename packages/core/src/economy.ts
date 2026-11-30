@@ -5,7 +5,7 @@ import { teamStrength } from './lineup.ts';
 import { perkCost } from './market/index.ts';
 import { sponsorAnnual, sponsorMonth, sponsorSeasonEnd } from './sponsors/index.ts';
 import { beginSeasonStadium, expectedHomeGame, expectedShopSeason, settleHomeGame, shopMonth, stadiumMonth, type GameForecast } from './stadium/index.ts';
-import { E, PLAN, DEBT } from './config/economy.ts';
+import { E, PLAN, DEBT, BUDGET_FOLLOW } from './config/economy.ts';
 import { isHuman } from './managers.ts';
 import { addNews } from './news.ts';
 import { fmtK } from './format.ts';
@@ -70,8 +70,9 @@ export function beginSeasonFinances(world: World): World {
     if (!playing(c0)) return c0;
     const c = beginSeasonStadium(c0);
     const lf = leagueOfClub(world, c.id).budgetFactor;
-    // Sanierung: der Fehlbetrag der Vorsaison mindert den Etat dieser Saison (seasonEndDebt)
-    const budget = c.finances.budget - c.finances.carry;
+    // Grundetat für die Sponsorenplanung; Sanierung (carry > 0) kürzt nur die Ausgaben, Reinvestition (carry < 0) fließt in den Betrieb
+    const base = c.finances.budget;
+    const budget = base - Math.max(0, c.finances.carry);
     const rank = ranked.get(c.leagueId)!.indexOf(c.id) + 1;
     const goal = rank <= 2 ? 'title' : rank <= 4 ? 'semifinal' : rank <= 6 ? 'quarterfinal' : rank <= 10 ? 'prePlayoffs' : 'survival';
     const pay = payrollOf(world, c.id);
@@ -79,9 +80,9 @@ export function beginSeasonFinances(world: World): World {
     const exp = expectedHomeGame(world, c);
     const expMatchday = games * (exp.tickets + exp.catering) + expectedShopSeason(c);
     const fixedCosts = pay.players + pay.perks + pay.staff + games * c.arena.capacity * E.ARENA_PER_SEAT + games * E.TRAVEL_PER_GAME;
-    const admin = Math.max(budget * PLAN.ADMIN_MIN, budget - fixedCosts);
+    const admin = Math.max(base * PLAN.ADMIN_MIN, base - fixedCosts);
     const media = Math.round(E.MEDIA_PER_CLUB * lf);
-    const sponsors = Math.max(budget * PLAN.SPONSORS_MIN, fixedCosts + admin - expMatchday - media - E.EXPECTED_PLAYOFF_SHARE * lf);
+    const sponsors = Math.max(base * PLAN.SPONSORS_MIN, (fixedCosts + admin - expMatchday - media - E.EXPECTED_PLAYOFF_SHARE * lf) / (1 + (PLAN.SPONSOR_UPLIFT[leagueOfClub(world, c.id).level] ?? 0.2)));
     return {
       ...c,
       seasonGoal: goal as Club['seasonGoal'],
@@ -105,11 +106,12 @@ export function adminPerMonth(world: World, club: Club): number {
   const games = homeGames(world, club.id);
   const fixed = pay.players + pay.perks + pay.staff + games * club.arena.capacity * E.ARENA_PER_SEAT + games * E.TRAVEL_PER_GAME;
   const budget = club.finances.budget - club.finances.carry;
+  const boost = Math.max(0, -club.finances.carry);
   // Verwaltung gibt nicht viel mehr aus, als hereinkommt: höchstens erwartete Einnahmen (echte Sponsorenverträge) minus Fixkosten plus Toleranz
   const exp = expectedHomeGame(world, club);
   const income = sponsorAnnual(club, world.season) + club.finances.mediaIncome + games * (exp.tickets + exp.catering) + expectedShopSeason(club)
     + E.EXPECTED_PLAYOFF_SHARE * leagueOfClub(world, club.id).budgetFactor;
-  return Math.max(budget * PLAN.ADMIN_MIN, Math.min(budget - fixed, income - fixed + budget * PLAN.ADMIN_GAP_TOLERANCE)) / 12;
+  return Math.max(budget * PLAN.ADMIN_MIN, Math.min(budget - fixed, income - fixed + club.finances.budget * PLAN.ADMIN_GAP_TOLERANCE + boost)) / 12;
 }
 
 /** Ausgabe im laufenden Monat buchen (z. B. Abfindung) */
@@ -279,6 +281,14 @@ export function seasonEndDebt(world: World, season: number): World {
     if (bal < 0) {
       f.carry = Math.round(Math.min(-bal * DEBT.CARRY_SHARE, c.finances.budget * DEBT.CARRY_MAX) / 10_000) * 10_000;
       if (human) news.push({ date: world.date, kind: 'info', mine: true, text: `Saisonabschluss im Minus (${fmtK(bal, true)}): Der Vorstand kürzt den Etat der neuen Saison um ${fmtK(f.carry)}.` });
+    } else if (c.finances.ledger.length) {
+      // Reinvestition: Überschuss über dem Ziel fließt in der neuen Saison in den Betrieb (Infrastruktur, Nachwuchs, Umfeld)
+      const result = c.finances.ledger.reduce((t, m) => t + Object.values(m.items).reduce((a, b) => a + b, 0), 0);
+      const boost = Math.min(c.finances.budget * BUDGET_FOLLOW.MAX, (result - c.finances.budget * BUDGET_FOLLOW.TARGET) * BUDGET_FOLLOW.SHARE);
+      if (boost >= 10_000) {
+        f.carry = -Math.round(boost / 10_000) * 10_000;
+        if (human) news.push({ date: world.date, kind: 'info', mine: true, text: `Der Vorstand reinvestiert ${fmtK(-f.carry)} aus dem Überschuss der Vorsaison in Verein und Umfeld.` });
+      }
     }
     if (bal < -c.finances.budget * DEBT.PENALTY_FROM) {
       const repeat = c.finances.strikes.some((s) => s >= season - DEBT.REPEAT_SEASONS);

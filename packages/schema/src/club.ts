@@ -65,7 +65,7 @@ export const ClubSchema = z.object({
     plan: SeasonPlanSchema.nullable().default(null),
     /** Transfersperre: Konto unter der Kreditlinie (wird monatlich geprüft) */
     frozen: z.boolean().default(false),
-    /** Etatkürzung dieser Saison aus dem Fehlbetrag der Vorsaison (Sanierung) */
+    /** Etatkürzung dieser Saison aus dem Fehlbetrag der Vorsaison (Sanierung, positiv) bzw. Reinvestition eines Überschusses (negativ) */
     carry: z.number().int().default(0),
     /** Punktabzug in der Hauptrunde dieser Saison (Lizenzauflage wegen Schulden) */
     penalty: z.object({ season: z.number().int(), points: z.number().int() }).nullable().default(null),

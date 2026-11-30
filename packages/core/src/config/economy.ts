@@ -19,11 +19,14 @@ export const PLAN = {
   ADMIN_MIN: 0.08,
   /** Verwaltung höchstens erwartete Einnahmen − Fixkosten + diese Toleranz (Anteil am Etat); schützt Vereine, deren
    *  Sponsorenverträge weit unter dem Plan liegen (z. B. Aufsteiger). Spanne 0,05–0,2; größer = näher am alten Verhalten */
-  ADMIN_GAP_TOLERANCE: 0.1,
+  ADMIN_GAP_TOLERANCE: 0.03,
+  /** Erwarteter Mehrertrag der Sponsoren über dem Planwert (Attraktivität, Verhandlung, Boni, Angebote während der Saison);
+   *  der Planwert – Grundlage aller Angebote – wird darum gekürzt. Gemessen 15–40 %. Spanne 0–0,3 */
+  SPONSOR_UPLIFT: { 1: 0.15, 2: 0.25, 3: 0.35 } as Record<number, number>,
   /** Sponsoreneinnahmen (Planwert) mindestens dieser Anteil am Etat */
   SPONSORS_MIN: 0.15,
   /** Gehaltsrahmen mindestens dieser Anteil am Etat (sonst aktuelle Gehälter) */
-  SALARY_BUDGET_MIN: 0.6,
+  SALARY_BUDGET_MIN: 0.68,
   /** Zielplatz je Saisonziel – Abweichung wirkt monatlich auf das Vorstandsvertrauen */
   GOAL_PLACE: { title: 2, semifinal: 3, quarterfinal: 6, prePlayoffs: 10, survival: 12 } as const,
   /** Vertrauen je Platz über/unter dem Ziel und Monat, höchstens ± */
@@ -58,6 +61,19 @@ export const DEBT = {
   /** Saisonbilanz: Finanznote höchstens … bei Saisonende < 0 bzw. mit Punktabzug */
   GRADE_CAP_NEGATIVE: -1,
   GRADE_CAP_PENALTY: -2,
+};
+
+/**
+ * Reinvestition (economy.ts seasonEndDebt): Ergebnis der Saison über dem Ziel wird in der nächsten Saison im Betrieb ausgegeben
+ * (einmalig, nicht in Gehaltsrahmen oder Sponsorenplanung – sonst schaukelt es sich auf). Wunsch Matthias 30.11.2026: nur knapp im Plus.
+ */
+export const BUDGET_FOLLOW = {
+  /** Zielergebnis als Anteil am Etat. Spanne 0–0,03 */
+  TARGET: 0.01,
+  /** Anteil der Abweichung, der in den Etat der nächsten Saison wandert. Spanne 0,3–1 */
+  SHARE: 0.7,
+  /** höchstens dieser Anteil am Etat je Saison */
+  MAX: 0.1,
 };
 
 /** Vorsicht der KI am Transfermarkt (market/ai.ts) */
