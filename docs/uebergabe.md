@@ -13,7 +13,7 @@ Dieses Dokument bleibt kurz: nur Stand, nächste Schritte und Wegweiser. Verlauf
 ## Nächste Schritte
 
 1. V1.1 Phase 1 gebaut (Vorbericht, Three Stars, Tour, Hilfe, Feedback-Datei, Live-Spiel sichern) – als Nächstes Test mit Testspielern
-2. Wirtschaft vor dem Test (`docs/wirtschaft.md`): D1 und D2 online; D3 (Fansegmente, Sponsoren-Loyalität, Geldgeber, Sponsorenmanager, Reiter Standort) auf Branch `wirtschaft-d3`, wartet auf Freigabe; offen: Stadtbilder
+2. Wirtschaft vor dem Test (`docs/wirtschaft.md`): D1–D3 online (D3: Fansegmente, Sponsoren-Loyalität, Geldgeber, Sponsorenmanager, Reiter Standort); offen: Stadtbilder (Paket 19), Vorrang Gehälter/Verwaltung (`docs/backlog.md`)
 3. Phase 2 in Reihenfolge laut `docs/backlog.md` (nächstes Paket: Sponsoren auf Bande/Eis, Sound 2)
 4. Beobachten: Wirtschaft Liga 1 nach Senkung der Zuschauernachfrage (`docs/backlog.md`)
 

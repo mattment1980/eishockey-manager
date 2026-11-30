@@ -22,7 +22,7 @@ Reihenfolge der V1.1 wird vor dem Start mit Matthias festgelegt. Erledigtes wand
 **Wirtschaft vor dem Test (Arbeitsplan im Projekt `arbeitsplan-wirtschaft.md`)**
 - ~~Deployment 1~~ online 30.11.2026
 - ~~Deployment 2~~ online 30.11.2026
-- Deployment 3: **gebaut** auf Branch `wirtschaft-d3`, wartet auf Freigabe (Fansegmente, Sponsoren-Loyalität, Geldgeber, Sponsorenmanager, Reiter „Standort“) – offen: **Stadtbilder** für den Standort (Projekt `bilder-standort.md`, bis dahin Platzhalter)
+- ~~Deployment 3~~ online 30.11.2026 (Fansegmente, Sponsoren-Loyalität, Geldgeber, Sponsorenmanager, Reiter „Standort“) – offen: **Stadtbilder** für den Standort (Projekt `bilder-standort.md`, bis dahin Platzhalter)
 
 
 **Vorrang: Gehälter und Verwaltung (Matthias 30.11.2026, vor dem Tester-Test; erst analysieren, Vorschlag zeigen, dann anpassen)**

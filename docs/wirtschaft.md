@@ -1,6 +1,6 @@
 # Wirtschaft: Einnahmen, Etat, Kalkulation, Schulden
 
-Stand: 30.11.2026 · **Deployment 3 von 3** (Wirtschafts-Block vor dem Test abgeschlossen) (Arbeitsplan im Claude-Projekt `arbeitsplan-wirtschaft.md`, Konzept `wirtschaft-marktwert.md`) · Stadion und Zuschauer: `stadion.md`, Sponsoren: `sponsoring.md`
+Stand: 30.11.2026 · **Deployment 3 von 3 – alle online** (Wirtschafts-Block vor dem Test abgeschlossen) (Arbeitsplan im Claude-Projekt `arbeitsplan-wirtschaft.md`, Konzept `wirtschaft-marktwert.md`) · Stadion und Zuschauer: `stadion.md`, Sponsoren: `sponsoring.md`
 
 ## Entscheidungen Matthias (30.11.2026)
 
