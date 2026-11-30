@@ -21,11 +21,16 @@ Reihenfolge der V1.1 wird vor dem Start mit Matthias festgelegt. Erledigtes wand
 
 **Wirtschaft vor dem Test (Arbeitsplan im Projekt `arbeitsplan-wirtschaft.md`)**
 - ~~Deployment 1~~ online 30.11.2026
-- Deployment 2 (echte Städte, Marktwert, Etat aus Einnahmen) gebaut auf Branch `marktwert`, wartet auf Freigabe
-- Deployment 3: **gebaut** (Fansegmente, Sponsoren-Loyalität, Geldgeber, Sponsorenmanager, Reiter „Standort“) – offen: **Stadtbilder** für den Standort (Projekt `bilder-standort.md`, bis dahin Platzhalter)
+- ~~Deployment 2~~ online 30.11.2026
+- Deployment 3: **gebaut** auf Branch `wirtschaft-d3`, wartet auf Freigabe (Fansegmente, Sponsoren-Loyalität, Geldgeber, Sponsorenmanager, Reiter „Standort“) – offen: **Stadtbilder** für den Standort (Projekt `bilder-standort.md`, bis dahin Platzhalter)
 
+
+**Vorrang: Gehälter und Verwaltung (Matthias 30.11.2026, vor dem Tester-Test; erst analysieren, Vorschlag zeigen, dann anpassen)**
+- A – Startgehälter Liga 1 zu niedrig: In der ersten Verhandlungsrunde fordern Spieler der ersten Liga fast das Doppelte. Startgehalt (Weltaufbau) gegen Forderung (Verhandlung) je Liga und Stärke auswerten, die falsche Seite finden, eine gemeinsame Gehaltskurve; Bezug echte Richtwerte DEL / DEL2 / Oberliga
+- B – „Verwaltung“ zu hoch und nicht nachvollziehbar (Ausgleichsposten, v. a. bei großen Clubs): steilere Gehaltskurve von Liga 1 nach unten und/oder Verwaltung in verständliche Bereiche aufteilen (Geschäftsstelle, Spielbetrieb/Abgaben, Stadion/Energie, Marketing/Fanbetreuung wählbar → Fans/Marktwert, Nachwuchs wählbar → Jugendarbeit, Ausrüstung/Versicherung); danach `wirtschaft-check`, Ziel bleibt knapp im Plus
 
 **Vorgemerkt von Matthias (30.11.2026, Reihenfolge offen – Details im Projekt `uebergabe-stand.md`)**
+- Mäzen-Events (Nachteile eines Mäzen-Clubs, baut auf D3 auf): selten Wünsche des Mäzens (Lieblingsspieler in Reihe 1 für X Spiele, Trainer entlassen, Spieler holen/halten, Mindestplatz bis Stichtag, Auftritt bei seiner Firma); nicht erfüllt → Mäzen-Stimmung sinkt (Zuschuss, Absprung). Als Events nach `events-anleitung.md` (Bedingung Vereinstyp Mäzen), Prüfung/Folgen als Sonderfall; Häufigkeit in `config/`
 - Bug Live-Spiel: zweites Tor kurz hintereinander wird nicht angezeigt (Szenen-Warteschlange; prüfen, ob nur Darstellung) – Kandidat vor dem Test
 - Kommentar: „abgefälscht“ öfter (nur Katalog/Auswahl, v. a. Schüsse von der blauen Linie mit Spieler vor dem Tor)
 - Spielernoten pro Spiel (Formeln je Stürmer/Verteidiger/Torhüter; Anzeige Statistik, Profil, Spielbericht, „Eiszeit“; Speicher beachten)
