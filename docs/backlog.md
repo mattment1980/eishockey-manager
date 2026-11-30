@@ -22,7 +22,7 @@ Reihenfolge der V1.1 wird vor dem Start mit Matthias festgelegt. Erledigtes wand
 **Wirtschaft vor dem Test (Arbeitsplan im Projekt `arbeitsplan-wirtschaft.md`)**
 - ~~Deployment 1~~ online 30.11.2026
 - Deployment 2 (echte Städte, Marktwert, Etat aus Einnahmen) gebaut auf Branch `marktwert`, wartet auf Freigabe
-- Deployment 3: Sponsoren-Loyalität, drei Fansegmente (Loyalität ≠ Stimmung), Mäzen/Konzernzuschuss/Spendenaufruf, Ruf bei Sponsoren nach Zwangsabstieg, Reiter „Standort“ mit Stadtbildern
+- Deployment 3: Sponsoren-Loyalität, drei Fansegmente (Loyalität ≠ Stimmung), Mäzen/Konzernzuschuss/Spendenaufruf, **Sponsorenmanager** (einstellbar, Skill hebt den Sponsorenwert und erleichtert Verhandlungen; Abgrenzung zum Geschäftsführer `businessManager` klären), Ruf bei Sponsoren nach Zwangsabstieg, Reiter „Standort“ mit Stadtbildern
 
 
 **Vorgemerkt von Matthias (30.11.2026, Reihenfolge offen – Details im Projekt `uebergabe-stand.md`)**
@@ -42,6 +42,7 @@ Reihenfolge der V1.1 wird vor dem Start mit Matthias festgelegt. Erledigtes wand
 **AP 2 – Stadionausbau (12b)**
 - Ziel: Halle ausbauen, zu große Nachfrage aus 12a in Einnahmen verwandeln
 - Umfang: Plätze je Bereich (Steh, Sitz, Business), Komfort, Logen, Bauzeit (z. B. über den Sommer), Finanzierung (Eigenmittel, Kredit, Zuschuss von Stadt/Gesellschaftern); Bild `stadium/baustelle` liegt bereit
+- Neuer Marktwert-Faktor **„Stadionerlebnis“** (Wunsch Matthias): neue oder frisch renovierte Halle und viele VIP-/Business-Plätze heben den Sponsorenwert (`marketValue.ts` hat dafür den Image-Faktor, derzeit 1)
 - Vorher klären: Ausbaustufen fest oder frei? Einschränkungen während der Bauzeit? Wer bezahlt was?
 - Prüfen: `npx tsx scripts/econ-check.ts 4 2026`, `pnpm sim seasons 10`
 

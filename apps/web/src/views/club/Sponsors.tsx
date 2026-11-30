@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { SponsorDeal, SponsorOffer, SponsorBonus } from '@ehm/schema';
-import { SLOT, SLOT_ORDER, TYPE, BONUS_LABEL, SPON, activeDeals, dealOf, sponsorAnnual, openSponsorTermine, businessManager, offerValue, seasonLabel, SPONSOR_LABEL, marketValue, cityClassOf } from '@ehm/core';
+import { SLOT, SLOT_ORDER, TYPE, BONUS_LABEL, SPON, activeDeals, dealOf, sponsorAnnual, openSponsorTermine, businessManager, offerValue, seasonLabel, SPONSOR_LABEL, marketRating } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { euro } from '../../labels.ts';
 import { fmtK } from '@ehm/core';
@@ -173,27 +173,24 @@ function OfferRow({ o }: { o: SponsorOffer }) {
   );
 }
 
-const CLASS_LABEL: Record<string, string> = { A: 'Großstadt (> 500.000)', B: 'Großstadt (200.000–500.000)', C: 'Großstadt (100.000–200.000)', D: 'Mittelstadt (40.000–100.000)', E: 'Kleinstadt (< 40.000)' };
-const TYPE_LABEL: Record<string, string> = { tradition: 'Traditionsverein', corporate: 'Konzernverein', patron: 'Mäzen-Verein', development: 'Ausbildungsverein', promoted: 'Aufsteiger' };
-const f2 = (v: number) => `×${v.toFixed(2).replace('.', ',')}`;
+const EFFECT_ICON = { plus: '▲', neutral: '●', minus: '▼' } as const;
+const EFFECT_TEXT = { plus: 'stärkt', neutral: 'neutral', minus: 'bremst' } as const;
 
-/** Marktwert des Vereins: Grundlage aller Sponsorenangebote (Deployment 2 Wirtschaft) */
+/** Marktwert nur qualitativ (Entscheidung Matthias): Stufe und was ihn stärkt oder bremst – keine Zahlen */
 function MarketValueCard() {
   const { world, club } = useStore();
   if (!club) return null;
-  const mv = marketValue(world, club);
-  const rows: [string, string, string][] = [
-    ['Liga', euro(mv.league), 'Sponsoring-Potenzial eines durchschnittlichen Vereins dieser Liga'],
-    ['Standort', f2(mv.location), `${club.city} · ${CLASS_LABEL[cityClassOf(club)]}`],
-    ['Vereinstyp', f2(mv.type), TYPE_LABEL[club.profile]],
-    ['Fanbasis', f2(mv.fans), `Fanbasis ${club.fanBase}`],
-    ['Erfolg', f2(mv.success), 'Platzierungen der letzten drei Saisons'],
-  ];
+  const r = marketRating(world, club);
   return (
-    <section className="card market-value" data-tour="market-value">
-      <div className="row-between"><h3>Marktwert</h3><b className="mv-total">{euro(mv.total)}</b></div>
-      <p className="muted small">So viel ist der Verein Sponsoren pro Saison wert. Alle Angebote richten sich danach – und der Etat nach den Einnahmen. Fanbasis und Erfolg verändern ihn über die Jahre.</p>
-      <table className="stats"><tbody>{rows.map(([k, v, note]) => <tr key={k}><td>{k}</td><td><b>{v}</b></td><td className="muted small">{note}</td></tr>)}</tbody></table>
+    <section className={`card market-value lvl-${r.level}`} data-tour="market-value">
+      <div className="row-between"><h3>Ansehen bei Sponsoren</h3><b className="mv-level">{r.label}</b></div>
+      <p className="small">{r.text}</p>
+      <ul className="plain mv-factors">
+        {r.factors.map((f) => (
+          <li key={f.key} className={`mv-${f.effect}`}><i aria-hidden="true">{EFFECT_ICON[f.effect]}</i><b>{f.label}</b><span className="muted small">{f.note} · {EFFECT_TEXT[f.effect]}</span></li>
+        ))}
+      </ul>
+      <p className="muted small">Danach richten sich alle Angebote – und über die Einnahmen der Etat. Fanbasis und Erfolg verändern das Ansehen über die Jahre.</p>
     </section>
   );
 }

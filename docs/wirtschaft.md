@@ -20,7 +20,7 @@ Typische Verteilung (Startwelt, Ø je Verein, Saison 1): Liga 1 – Einnahmen �
 
 ## Marktwert (`core/marketValue.ts`, `MARKET_VALUE`)
 
-**Marktwert = Ligabasis × Standort × Vereinstyp × Fanbasis × Erfolg × Image** – das Sponsoring-Potenzial pro Saison; Anzeige mit Aufschlüsselung unter Verein › Sponsoren.
+**Marktwert = Ligabasis × Standort × Vereinstyp × Fanbasis × Erfolg × Image** – das Sponsoring-Potenzial pro Saison; Der Wert bleibt **verborgen** (Entscheidung Matthias): Unter Verein › Sponsoren zeigt die Karte „Ansehen bei Sponsoren“ nur eine von sechs Stufen nach Marktwert ÷ Ligabasis (`MARKET_VALUE.RATING`: ab 1,45 Sehr hoch, 1,2 Hoch, 1,0 Gut, 0,85 Mittel, 0,7 Niedrig, darunter Sehr niedrig) und je Faktor ▲/●/▼ mit kurzem Text (neutral, solange der Faktor weniger als 4 % von 1 abweicht – `FACTOR_NEUTRAL`).
 
 | Baustein | Wert |
 |---|---|

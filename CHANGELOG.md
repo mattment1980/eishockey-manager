@@ -4,6 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 30.11.2026 **Marktwert nur qualitativ** (Entscheidung Matthias): Karte „Ansehen bei Sponsoren“ unter Verein › Sponsoren zeigt statt Zahlen eine von sechs Stufen (Sehr hoch „Die Sponsoren stehen Schlange.“ … Sehr niedrig „Ihr müsst Klinken putzen gehen.“) und je Faktor (Standort, Vereinstyp, Fanbasis, Erfolg) ▲ stärkt / ● neutral / ▼ bremst mit kurzem Text (`marketRating`, Stellschrauben `MARKET_VALUE.RATING`, `FACTOR_NEUTRAL`). Rechnung unverändert.
 - 30.11.2026 **Wirtschaft Deployment 2 – Marktwert, Etat aus Einnahmen, echte Städte** (`docs/wirtschaft.md`, Projekt `staedteliste.md`):
   - **Echte Städte** für alle 54 Vereine und die Regionalliga-Aufsteiger; Spitznamen Fantasie, „hart“ und ohne Präfix; Rosenheim in Liga 2; Sperrliste realer Kombinationen `REAL_COMBOS`. Neues Vereinsfeld `location` (Einwohnerklasse A–E, optional fester Standort-Faktor) in Schema, Editor (vor Spielbeginn) und CSV-Import/-Export. Alte Spielstände behalten ihre Namen; Klasse wird aus der Hallengröße geschätzt.
   - **Marktwert** (`core/marketValue.ts`, `MARKET_VALUE`) = Ligabasis × Standort × Vereinstyp × Fanbasis × Erfolg (3 Saisons) × Image; Anzeige unter Verein › Sponsoren. **Sponsorenangebote nach Marktwert** statt Etat; Attraktivität nur noch kurzfristige Stimmung.

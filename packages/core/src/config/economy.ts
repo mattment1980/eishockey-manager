@@ -109,6 +109,13 @@ export const MARKET_VALUE = {
   /** Erfolg der letzten Saisons (neueste zuerst), Gewicht je Saison; Faktor = 1 + (Ø-Platzierung relativ − 0,5) × SUCCESS */
   SUCCESS_WEIGHTS: [0.5, 0.3, 0.2],
   SUCCESS: 0.35,
+  /**
+   * Anzeige nur qualitativ (Entscheidung Matthias 30.11.2026: Marktwert nicht offen zeigen):
+   * Stufe nach Marktwert ÷ Ligabasis, Untergrenzen von „sehr hoch“ bis „niedrig“ (darunter „sehr niedrig“).
+   */
+  RATING: [1.45, 1.2, 1.0, 0.85, 0.7],
+  /** Ein Faktor gilt als Stärke/Schwäche ab dieser Abweichung von 1 */
+  FACTOR_NEUTRAL: 0.04,
 };
 
 /** Etat aus erwarteten Einnahmen (economy.ts beginSeasonFinances) */
