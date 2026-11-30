@@ -28,6 +28,10 @@ summer/camp-zuhause summer/camp-alpen summer/camp-skandinavien summer/camp-teamb
 summer/ehrung summer/jahrbuch summer/abschied* summer/trikot-versteigerung* summer/ultimatum summer/entlassung summer/urlaub
 summer/exit-gespraech summer/talenteabend summer/combine summer/trikotvorstellung* summer/dauerkarten*
 tutorial/begleiter tutorial/begleiter-team
+city/typ-grossstadt city/typ-kleinstadt city/typ-mittelstadt
+city/augsburg city/bad-nauheim city/bielefeld city/bietigheim-bissingen city/bonn city/crimmitschau city/duisburg city/erfurt city/garmisch-partenkirchen city/halle
+city/hamburg city/hannover city/heilbronn city/kassel city/kaufbeuren city/kiel city/krefeld city/landshut city/leverkusen city/lindau
+city/ludwigshafen city/nuernberg city/regensburg city/rosenheim city/rostock city/stuttgart city/tuebingen city/weisswasser
 `.trim().split(/\s+/);
 
 export interface SceneImage { src: string; tint: boolean }

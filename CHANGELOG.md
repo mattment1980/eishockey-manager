@@ -4,6 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 30.11.2026 **Stadtbilder für den Reiter „Standort“** (Paket 19a/b): 31 Bilder in `public/images/city/` (alle 28 Städte aus Liga 1 und 2, dazu drei Typ-Bilder nach Stadtgröße, die für die Oberliga greifen), eingetragen in `images.ts` (`FILES`) und `docs/bilder-manifest.csv`. Nur Bilder, keine Spiellogik.
 - 30.11.2026 **Live-Spiel: kein Tor mehr ohne Szene** (`web/src/scenes.ts`, `thinScenes`): Szenen knapp hintereinander (< 2 s) – Tore gehen vor (die Chance/Strafe davor fällt weg), zwei Tore laufen nacheinander; Torschütze, der gerade erst aufs Eis kam, wird in die Szene gesetzt. Nur Darstellung, Fingerabdruck gleich. Kommentar: Tore von der blauen Linie öfter „abgefälscht“ (6 Ticker- und 2 Szenen-Varianten statt einer einmaligen). Test: jedes Tor bekommt eine Szene.
 - 30.11.2026 Zuschuss Liga 1: `DEMAND.LEVEL[1]` 0,92 → 0,91 (treue Fans kommen stetiger; Auslastung Liga 1 82,5 → 81,9 %, Ziel 72–82).
 - 30.11.2026 **Wirtschaft Deployment 3 – Fans, Sponsoren-Loyalität, Geldgeber, Sponsorenmanager, Standort** (`docs/wirtschaft.md`):
