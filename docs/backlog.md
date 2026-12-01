@@ -25,7 +25,13 @@ Noch leer – nächste Triage mit Matthias (Balancing M-01–M-03 online 01.12.2
 
 ## 3 · Balancing-Issues (Prio 2, nach den Offenen ToDos)
 
-- **X-09** Kalibrierung (`pnpm sim calibrate`) paart alle Vereine aller drei Ligen (Erstligist gegen Oberligist) – Favoriten-, Ein-Tor- und Corsi-Kennzahlen dadurch verzerrt; nur innerhalb einer Liga paaren · S
+- **M-05** Siegchance je Stärkepunkt zu hoch: +1 Punkt → 69–71 % (Ziel 60–63), +3 → 92–93 % (Ziel 75–80); Langzeit-Test 01.12.2026 (5 Welten × 10 Saisons) · M · erst klären: Ligen in sich zu weit auseinander oder Engine gewichtet Stärke zu hoch (`K_*` in `config/engine.ts`)
+- **M-06** Aufsteiger halten die Klasse zu oft: Liga 1 63 %, Liga 2 83 % (Ziel 40–60 %) · M · hängt vermutlich an M-05
+- **W-10** Wirtschaft über 10 Saisons: Sanierungsfälle Ø 5,4 je Sommer (max. 13, Ziel ≤ 3), Insolvenzen 1,8 je Welt (Ziel ≤ 1); Oberliga: Personalanteil 49 % (Ziel 55–65), 31 % der Vereine im Minus; Ergebnis Liga 2/3 +3,5/+3,7 % (Ziel 0–3) · M
+- **W-11** Marktpreis-Index driftet: Liga 1 → 1,32, Liga 2 → 0,68 nach 10 Saisons (Ziel 0,9–1,1) · M · bekannt aus „Beobachten“, jetzt bestätigt
+- **S-17** Stau starker Vereinsloser: Spieler ab Stärke 11 ohne Verein wachsen um ≈ 25 je Sommer auf 240–280 nach 10 Saisons (schon vor dem Balancing gleich) · M · Ursache prüfen: Neuzugänge `STRONG_IMPORTS`/Rückkehrer in `data/transition.ts` vs. Nachfrage, Gehaltsforderungen
+- **S-18** Strategien (Stufe 2, 3 Welten × 6 Saisons): Sparfuchs in Liga 1 +8,1 Mio. € Konto, aber 4 Abstiege (ohne Strategie 0); All-in in der Oberliga +0,12 Punkte/Spiel, 5 Aufstiege (ohne 1) und trotzdem +0,3 Mio. € – Überziehen lohnt sich dort ohne Risiko; Nachwuchs (Investition hoch) bringt in 6 Saisons nichts (siehe W-05) · M
+- Langzeit-Test: `npx tsx scripts/langzeit-check.ts basis|strategie <seed> [saisons]`, Auswertung `scripts/langzeit-report.ts`; Berichte als Dashboards „Langzeit-Test Stufe 1/2“ (Claude-Artefakte, 01.12.2026)
 
 ## 4 · Als Nächstes (beschlossen, Reihenfolge fest)
 
