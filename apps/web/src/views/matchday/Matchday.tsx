@@ -7,7 +7,7 @@ import { LiveMatch } from '../../components/LiveMatch.tsx';
 import { simMatch, simDay, simDays } from '../../worker.ts';
 import { Offseason } from '../offseason/Offseason.tsx';
 import { offseasonPhase } from '@ehm/data';
-import { ClubName, PlayerName } from '../../ui.tsx';
+import { ClubName, PlayerName, useUi } from '../../ui.tsx';
 import { Sheet } from '../../components/Sheet.tsx';
 import { dm, WeekStrip, WeekInfo, WeekPlanning, NextGameTile, TableTile, SquadTile } from './Week.tsx';
 import { PendingEventCard } from '../club/Events.tsx';
@@ -22,6 +22,7 @@ export function Matchday({ onTraining, onLeague, onLineup }: { onTraining: () =>
   const { world, club, byId, clubById, simulate, simulating, startWeek, decideEvent, prepareMatchday: prepareStore, coverLineup } = useStore();
   /** Rückfrage zur Aufstellung für diesen vorbereiteten Spieltag geschlossen (Hinweis bleibt in der Leiste) */
   const [askClosed, setAskClosed] = useState<string | null>(null);
+  const { openReport } = useUi();
   /** Abgeschlossene Woche bestätigt (Montag) – erst danach zeigt die Seite die nächste Woche (T-06) */
   const [ackWeek, setAckWeek] = useState<string | null>(null);
   const [more, setMore] = useState(false);
@@ -280,7 +281,7 @@ export function Matchday({ onTraining, onLeague, onLineup }: { onTraining: () =>
                 return (
                   <li key={f.id} className={mine ? 'mine' : ''}>
                     <span className="res-team"><ClubName c={h} crest={18} /></span>
-                    <b className="res-score">{resultText(f)}</b>
+                    {f.result ? <button className="res-score res-link" onClick={() => openReport(f.id)} data-tip="Spielbericht">{resultText(f)}</button> : <b className="res-score">{resultText(f)}</b>}
                     <span className="res-team right"><ClubName c={a} /><Crest club={a} size={18} /></span>
                     {ser && <small className="res-series muted">{ser.roundName}: {clubById.get(ser.high)!.shortName} {ser.winsHigh}:{ser.winsLow} {clubById.get(ser.low)!.shortName}{ser.winner ? ` – ${clubById.get(ser.winner)!.shortName} weiter` : ''}</small>}
                   </li>

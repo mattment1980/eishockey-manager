@@ -177,3 +177,20 @@ describe('Überschuss in den Folge-Etat (W-07)', () => {
     expect(at(3_000_000, [])).toBe(base);
   });
 });
+
+describe('Finanz-Historie (W-09)', () => {
+  it('Saisonstart sichert die Abschlussbilanz der Vorsaison (Summen; Monate nur beim Manager)', () => {
+    const w = human60();
+    const me = humanClub(w)!;
+    const before = w.clubs.find((c) => c.id === me.id)!.finances;
+    const after = beginSeasonFinances(w).clubs.find((c) => c.id === me.id)!.finances;
+    expect(after.ledger).toEqual([]);
+    const h = after.history.at(-1)!;
+    const sum = (items: Record<string, number>) => Object.values(items).reduce((t, v) => t + v, 0);
+    expect(sum(h.items)).toBeCloseTo(before.ledger.reduce((t, m) => t + sum(m.items), 0), 0);
+    expect(h.balance).toBe(before.balance);
+    expect(h.months?.length).toBe(before.ledger.length);
+    const ai = beginSeasonFinances(w).clubs.find((c) => c.id !== me.id && c.finances.history.length)!;
+    expect(ai.finances.history.at(-1)!.months).toBeUndefined();
+  });
+});

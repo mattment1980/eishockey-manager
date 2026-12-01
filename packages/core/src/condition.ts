@@ -5,6 +5,7 @@ import { toDisplay } from './ratings.ts';
 import { recoveryFactor } from './training.ts';
 import { clamp } from './rng.ts';
 import { COND } from './config/condition.ts';
+import { INJ } from './config/injuries.ts';
 
 /**
  * Zustand der Spieler zwischen den Spielen:
@@ -65,7 +66,9 @@ export function updateCondition(world: World, games: { fixture: Fixture; result:
       const g = played.get(p.id);
       if (!g) {
         if (!p.contract || !clubsPlaying.has(p.contract.clubId)) return p;
-        const form = p.condition.form + (50 - p.condition.form) * COND.FORM_REVERT_IDLE;
+        // verletzt: Form läuft auf einen niedrigeren Wert zu (Trainingsrückstand, S-15), sonst zur Mitte
+        const target = p.injury ? INJ.FORM_INJURED_TARGET : 50;
+        const form = p.condition.form + (target - p.condition.form) * COND.FORM_REVERT_IDLE;
         return { ...p, condition: { ...p.condition, form: Math.round(form * 10) / 10 } };
       }
       const minutes = g.stats.toi / 60;

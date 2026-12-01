@@ -3,7 +3,7 @@ import { hash01 } from './calendar.ts';
 import { applyEffects, eventCtx, type Effect, type EventCtx } from './events.ts';
 import { pairKey, CHEM_START } from './chemistry.ts';
 import { trainFamiliarity, learningRate } from './familiarity.ts';
-import { makeInjury } from './injuries.ts';
+import { makeInjury, withInjury } from './injuries.ts';
 import { bookExpense } from './economy.ts';
 import { ageOn, overall } from './ratings.ts';
 import { addNews } from './news.ts';
@@ -77,7 +77,7 @@ export function startCamp(world: World, clubId: string): World {
     const p = roster[Math.floor(hash01(`campwer:${w.season}:${clubId}`) * Math.min(18, roster.length))];
     if (p) {
       const inj = makeInjury(w, p, w.date, 'training', `camp:${w.season}`);
-      w = addNews({ ...w, players: w.players.map((x) => (x.id === p.id ? { ...x, injury: inj } : x)) }, { date: w.date, kind: 'info', mine: true, text: `Trainingslager: ${p.firstName} ${p.lastName} verletzt sich.` });
+      w = addNews({ ...w, players: w.players.map((x) => (x.id === p.id ? withInjury(x, inj) : x)) }, { date: w.date, kind: 'info', mine: true, text: `Trainingslager: ${p.firstName} ${p.lastName} verletzt sich.` });
     }
   }
   const cost = campCost(def.id, camp.weeks);

@@ -88,6 +88,20 @@ export function matchInputFor(world: World, fixture: Fixture): MatchInput {
 
 const emptyLine = (clubId: string): StatLine => ({ clubId, gp: 0, g: 0, a: 0, pim: 0, pm: 0, sog: 0, toi: 0, gs: 0, sa: 0, ga: 0, w: 0, so: 0 });
 
+/** Spielbericht für das gespeicherte Ergebnis (L-06): Drittel, Torfolge, Strafen, Torhüter, Penaltyschießen */
+export function reportOf(res: MatchResult, byId: Map<string, Player>): Pick<NonNullable<Fixture['result']>, 'periods' | 'goals' | 'pens' | 'gk' | 'so'> {
+  const side = (t: number) => (t === 1 ? 1 : 0) as 0 | 1;
+  return {
+    periods: res.periodScores.map((x) => [x[0], x[1]] as [number, number]),
+    goals: res.events.filter((e) => e.type === 'goal' && e.players?.scorer).map((e) => ({
+      t: Math.round(e.t), s: side(e.team), p: e.players!.scorer, a: [e.players!.assist1, e.players!.assist2].filter((x): x is string => !!x), k: e.result ?? 'EV',
+    })),
+    pens: res.events.filter((e) => e.type === 'penalty' && e.players?.player).map((e) => ({ t: Math.round(e.t), s: side(e.team), p: e.players!.player, r: e.result ?? '' })),
+    gk: res.playerStats.filter((x) => x.toi > 0 && byId.get(x.playerId)?.position === 'G').map((x) => ({ s: side(x.team), p: x.playerId, sa: x.shotsAgainst, ga: x.goalsAgainst })),
+    ...(res.shootout ? { so: res.shootout.attempts.map((x) => ({ s: side(x.team), p: x.shooterId, g: x.scored })) } : {}),
+  };
+}
+
 function record(comp: Competition, fixture: Fixture, res: MatchResult, byId: Map<string, Player>) {
   const teamLine = (t: MatchResult['teamStats'][number]) => ({
     att: t.shotAttempts, pim: t.pim, pp: t.powerPlays, ppg: t.powerPlayGoals, shg: t.shortHandedGoals,
@@ -97,6 +111,7 @@ function record(comp: Competition, fixture: Fixture, res: MatchResult, byId: Map
     score: res.score, decidedIn: res.decidedIn, shots: [res.teamStats[0].shotsOnGoal, res.teamStats[1].shotsOnGoal],
     team: [teamLine(res.teamStats[0]), teamLine(res.teamStats[1])],
     stars: threeStars(res).map((x) => ({ p: x.playerId, r: x.reason })),
+    ...reportOf(res, byId),
   };
   const bucket = fixture.stage === 'regular' ? comp.stats.regular : comp.stats.post;
   const clubs = [fixture.home, fixture.away];

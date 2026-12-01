@@ -83,6 +83,16 @@ export const ClubSchema = z.object({
     salaryBudget: z.number().int(),
     /** Monatsbuch der laufenden Saison */
     ledger: z.array(z.object({ month: z.string(), items: z.record(z.number()) })),
+    /** Abschlussbilanzen früherer Saisons (W-09, ab Saison 2026/27): Summen je Posten; Monate nur beim Manager-Verein */
+    history: z.array(z.object({
+      season: z.number().int(),
+      budget: z.number().int(),
+      salaryBudget: z.number().int(),
+      /** Kontostand zum Saisonende */
+      balance: z.number().int(),
+      items: z.record(z.number()),
+      months: z.array(z.object({ month: z.string(), items: z.record(z.number()) })).optional(),
+    })).default([]),
     /** Zuschauer der Heimspiele der laufenden Saison */
     attendance: z.array(z.number().int()),
     /** Saisonkalkulation des Managers (Annahmen, festgeschriebene Planwerte je Kategorie) */

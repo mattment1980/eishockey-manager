@@ -164,7 +164,7 @@ export class WorldGenerator {
       profile: tpl.profile,
       arena: { name: `Eisarena ${tpl.city}`, capacity: tpl.capacity },
       location: { cityClass: tpl.cityClass ?? null, factor: null },
-      finances: { budget, balance: Math.round(budget * this.rng.float(0.08, 0.22)), ticketPrice: 20, sponsorIncome: 0, mediaIncome: 0, salaryBudget: 0, ledger: [], attendance: [], plan: null, frozen: false, carry: 0, restructuring: null },
+      finances: { budget, balance: Math.round(budget * this.rng.float(0.08, 0.22)), ticketPrice: 20, sponsorIncome: 0, mediaIncome: 0, salaryBudget: 0, ledger: [], history: [], attendance: [], plan: null, frozen: false, carry: 0, restructuring: null },
       seasonGoal: null,
       fanBase: clamp(Math.round(tpl.capacity / 80 + this.rng.normal(0, 5)), 10, 100),
       fans: null,

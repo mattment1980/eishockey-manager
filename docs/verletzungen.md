@@ -10,6 +10,8 @@ Stand: 27.11.2026 – baut auf dem Konzept „verletzungen-und-medizin“ (Entwu
 
 ## Umsetzung (`packages/core/src/injuries.ts`, `staff.ts`)
 
+**Folgen für die Form** (S-15, `withInjury`): Bei jeder neuen Verletzung sinkt die Form einmalig um 2,5 Punkte je erwarteter Ausfallwoche (mindestens 4, höchstens 14; Rückfall halb so viel). Solange der Spieler verletzt ist, strebt die Form zu 42 statt 50 – nach der Rückkehr braucht er einige Spiele, bis er wieder in Form ist.
+
 **Entstehung**
 
 - **Im Spiel:** Das Risiko wird nach jeder Partie für jeden eingesetzten Spieler ausgewürfelt. Grundrisiko: 1,1 % bei 16 Minuten Eiszeit, skaliert mit der Eiszeit.

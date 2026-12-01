@@ -12,6 +12,23 @@
 .res-team { display: flex; align-items: center; gap: 6px; font-weight: 600; }
 .res-team.right { justify-content: flex-end; }
 .res-score { font-variant-numeric: tabular-nums; text-align: center; min-width: 64px; }
+/* Ergebnis anklicken → Spielbericht (L-06) */
+button.res-score.res-link { all: unset; cursor: pointer; font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; min-width: 64px; }
+button.res-score.res-link:hover, button.res-score.res-link:focus-visible { color: var(--ice); text-decoration: underline; }
+.form-strip li.res-link { cursor: pointer; }
+/* Spielbericht */
+.gr-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; margin: 4px 36px 4px 0; }
+.gr-team { display: flex; align-items: center; gap: 10px; font-family: var(--cond); font-size: 1.4rem; text-transform: uppercase; }
+.gr-team.away { justify-content: flex-end; }
+.gr-score { text-align: center; font-family: var(--cond); }
+.gr-score b { display: block; font-size: 2.6rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.gr-score span { font-size: 0.85rem; color: var(--muted); text-transform: uppercase; }
+.gr-sub { text-align: center; margin: 0 0 10px; }
+.gr-block { margin-top: 12px; }
+.gr-block h4 { margin-top: 0; }
+.gr-stats td:first-child { text-align: right; }
+.gr-stats th:first-child { text-align: right; }
+.gr-stats td:nth-child(2) { text-align: center; }
 .res-series { grid-column: 1 / -1; text-align: center; font-size: 0.75rem; }
 .day-nav { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; padding: 10px 14px; text-align: center; }
 .day-nav .btn { padding: 6px 14px; }

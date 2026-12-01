@@ -94,6 +94,11 @@ ul.plain li:last-child { border-bottom: 0; }
 .bc-stats b { font-family: var(--cond); font-weight: 700; font-size: 1.5rem; line-height: 1; }
 .bc-stats b.neg { color: #f87171; }
 .bc-stats b.warn { color: var(--warn); }
+/* „Letztes Spiel“ öffnet den Spielbericht (L-06) – sieht aus wie die übrigen Werte */
+.bc-stats .bc-last { all: unset; cursor: pointer; font-family: var(--cond); font-weight: 700; font-size: 1.5rem; line-height: 1; }
+.bc-stats .bc-last:hover, .bc-stats .bc-last:focus-visible { text-decoration: underline; }
+.bc-games li.res-link { cursor: pointer; }
+.bc-games li.res-link:hover b { text-decoration: underline; }
 .bc-stats em { font-style: normal; font-size: 0.95rem; color: var(--muted); margin-left: 3px; }
 .bc-date { margin-left: auto; align-items: flex-end; border-left: 0 !important; }
 .bc-bar .sim-badge { align-self: center; margin: 0 6px; }
@@ -221,6 +226,8 @@ ul.plain li:last-child { border-bottom: 0; }
 .save-alert { margin: 8px 12px 0; }
 .bc-stats b.win { color: #4ade80; }
 .bc-stats b.loss { color: #f87171; }
+.bc-stats .bc-last.win { color: #4ade80; }
+.bc-stats .bc-last.loss { color: #f87171; }
 .bc-trend .formpills { line-height: 1; }
 @media (max-width: 1380px) { .bc-stats > div { padding: 0 11px; } }
 /* Ladebildschirm, solange der Spielstand aus dem Speicher kommt */

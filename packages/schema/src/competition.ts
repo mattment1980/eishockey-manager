@@ -30,6 +30,17 @@ export const FixtureResultSchema = z.object({
   team: z.tuple([TeamGameLineSchema, TeamGameLineSchema]).optional(),
   /** Three Stars (bester zuerst): Spieler-ID und Kurzbegründung; fehlt bei älteren Spielständen */
   stars: z.array(z.object({ p: z.string(), r: z.string() })).max(3).optional(),
+  // Spielbericht (L-06, ab 01.12.2026; fehlt bei älteren Spielen) – kurze Schlüssel, weil jede Partie der Saison gespeichert wird
+  /** Tore je Drittel (ab 4 = Verlängerung) */
+  periods: z.array(z.tuple([z.number().int(), z.number().int()])).optional(),
+  /** Torfolge: Spielsekunde, Seite (0 Heim, 1 Gast), Torschütze, Vorlagen, Situation (EV/PP/SH) */
+  goals: z.array(z.object({ t: z.number().int(), s: z.union([z.literal(0), z.literal(1)]), p: z.string(), a: z.array(z.string()), k: z.string() })).optional(),
+  /** Strafen: Spielsekunde, Seite, Spieler, Grund */
+  pens: z.array(z.object({ t: z.number().int(), s: z.union([z.literal(0), z.literal(1)]), p: z.string(), r: z.string() })).optional(),
+  /** Torhüter mit Einsatz: Seite, Spieler, Schüsse gegen, Gegentore */
+  gk: z.array(z.object({ s: z.union([z.literal(0), z.literal(1)]), p: z.string(), sa: z.number().int(), ga: z.number().int() })).optional(),
+  /** Penaltyschießen: Seite, Schütze, getroffen */
+  so: z.array(z.object({ s: z.union([z.literal(0), z.literal(1)]), p: z.string(), g: z.boolean() })).optional(),
 });
 export type FixtureResult = z.infer<typeof FixtureResultSchema>;
 

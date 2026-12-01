@@ -143,6 +143,8 @@ export function beginSeasonFinances(world: World): World {
       inv = { youth: lvl, marketing: lvl };
     }
     const salaryBudget = frameFor({ ...c, investments: inv });
+    // Abschlussbilanz der abgelaufenen Saison sichern, bevor das Monatsbuch geleert wird (W-09)
+    const history = closingBalance(c, isHuman(c));
     return {
       ...c,
       seasonGoal: goal,
@@ -156,10 +158,29 @@ export function beginSeasonFinances(world: World): World {
         salaryBudget: Math.round(salaryBudget / 10_000) * 10_000,
         ledger: [],
         attendance: [],
+        history,
       },
     };
   });
   return addNews({ ...world, clubs }, news);
+}
+
+/** Saison (Startjahr) eines Monatsbuchs: August bis Juli */
+function seasonOfLedger(month: string): number {
+  const y = Number(month.slice(0, 4)), m = Number(month.slice(5, 7));
+  return m >= 8 ? y : y - 1;
+}
+
+/** Abschlussbilanzen inkl. der gerade abgelaufenen Saison (Summen je Posten; Monate nur auf Wunsch) */
+function closingBalance(c: Club, withMonths: boolean): Club['finances']['history'] {
+  const f = c.finances;
+  const old = f.history ?? [];
+  if (!f.ledger.length) return old;
+  const season = seasonOfLedger(f.ledger[0].month);
+  const items: Record<string, number> = {};
+  for (const m of f.ledger) for (const [k, v] of Object.entries(m.items)) items[k] = (items[k] ?? 0) + v;
+  const entry = { season, budget: f.budget, salaryBudget: f.salaryBudget, balance: f.balance, items, ...(withMonths ? { months: f.ledger } : {}) };
+  return [...old.filter((h) => h.season !== season), entry].sort((a, b) => a.season - b.season);
 }
 
 /**

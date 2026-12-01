@@ -26,6 +26,9 @@ h3.row-between { display: flex; justify-content: space-between; align-items: cen
 /* Training */
 .tr-mode { flex: 0 1 auto; }
 .tr-mode button { flex: 0 1 auto; }
+/* Zustand der Mannschaft oben im Training (T-07) */
+.tr-state .room-meters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 16px; }
+@media (max-width: 700px) { .tr-state .room-meters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .tr-units { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 10px 0; }
 .tr-unit { background: var(--panel-2); border: 1px solid var(--line); border-top: 4px solid var(--line); border-radius: 0; padding: 10px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .tr-unit.int-hard { border-top-color: var(--goal); }

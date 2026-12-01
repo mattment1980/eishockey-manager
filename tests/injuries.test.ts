@@ -104,3 +104,15 @@ describe('Aufstellung zum Anpfiff (S-11/S-12)', async () => {
     expect(months(playDay(ready).world)).toBe(months(playDay(w0).world));
   });
 });
+
+describe('Verletzung senkt die Form (S-15)', async () => {
+  const { withInjury, INJ } = { ...(await import('@ehm/core')), INJ: (await import('../packages/core/src/config/injuries.ts')).INJ };
+  it('Abzug je erwarteter Ausfallwoche, begrenzt; Rückfall halb', () => {
+    const p = world.players.find((x) => x.position !== 'G')!;
+    const base = { ...p, condition: { ...p.condition, form: 60 } };
+    const inj = (days: number) => ({ kind: 'zerrung' as const, date: world.date, out: world.date, knock: world.date, est: [days, days] as [number, number], play: false, relapses: 0, cause: 'game' as const });
+    expect(withInjury(base, inj(3)).condition.form).toBeCloseTo(60 - INJ.FORM_HIT_MIN, 5);
+    expect(withInjury(base, inj(200)).condition.form).toBeCloseTo(60 - INJ.FORM_HIT_MAX, 5);
+    expect(withInjury(base, inj(200), 0.5).condition.form).toBeCloseTo(60 - INJ.FORM_HIT_MAX / 2, 5);
+  });
+});

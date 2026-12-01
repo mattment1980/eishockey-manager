@@ -100,3 +100,20 @@ describe('Vorbericht Testspiel (L-01)', () => {
     expect(pv.headline).toMatch(/Testspiel/);
   });
 });
+
+describe('Spielbericht (L-06)', async () => {
+  const { aiSeason } = await import('./fixtures.ts');
+  it('Torfolge passt zum Ergebnis, Torhüter und Drittel sind gespeichert', () => {
+    const w = aiSeason();
+    const played = w.competitions.flatMap((c) => c.fixtures.filter((f) => f.result));
+    expect(played.length).toBeGreaterThan(100);
+    for (const f of played.slice(0, 200)) {
+      const r = f.result!;
+      expect(r.goals).toBeDefined();
+      const g = [0, 1].map((s) => r.goals!.filter((x) => x.s === s).length);
+      if (r.decidedIn !== 'SO') expect(g).toEqual(r.score);
+      expect(r.gk!.length).toBeGreaterThanOrEqual(2);
+      expect(r.periods!.length).toBeGreaterThanOrEqual(3);
+    }
+  });
+});

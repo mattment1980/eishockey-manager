@@ -6,7 +6,7 @@ import {
 } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { PlayerName } from '../../ui.tsx';
-import { isDefenseman } from '@ehm/core';
+import { isDefenseman, rosterAverages, teamFamiliarity, familiarityLabel } from '@ehm/core';
 import { PageBanner } from '../../components/Scene.tsx';
 
 const signed = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : '±'}${Math.abs(v).toFixed(1).replace('.', ',')}`;
@@ -39,6 +39,7 @@ export function TrainingView() {
   return (
     <div className="stack">
       <PageBanner img="ui/tab-training" title="Training" sub="Wochenplan" right={<>Woche ab {formatDate(start, true)}<br />{games === 0 ? 'spielfrei' : games === 1 ? '1 Spiel' : `${games} Spiele`}</>} />
+      <TeamState />
 
       <section className="card">
         <div className="row-between">
@@ -188,6 +189,32 @@ function LastWeek() {
           return <span key={x.playerId}>{i > 0 && ', '}{p ? <PlayerName p={p} /> : '–'} <span className="muted">({INDIV_LABEL[x.focus]}{x.auto ? ', Co-Trainer' : ''})</span></span>;
         })}</p>
       )}
+    </section>
+  );
+}
+
+/** Zustand der Mannschaft auf einen Blick (T-07): Fitness, Moral, Form, Taktik-Eingespieltheit */
+function TeamState() {
+  const { club, players } = useStore();
+  if (!club?.matchplan) return null;
+  const avg = rosterAverages(players);
+  const fam = teamFamiliarity(club.familiarity, club.matchplan.tactics, club.matchplan);
+  const meters: [string, number, string, string][] = [
+    ['Fitness Ø', avg.fitness, 'good', 'Durchschnitt des Kaders – harte Einheiten kosten Fitness, Regeneration und spielfreie Tage bringen sie zurück'],
+    ['Moral Ø', avg.morale, 'ice', 'Stimmung im Kader – Siege, Eiszeit, Termine und Ereignisse wirken darauf'],
+    ['Form Ø', avg.form, 'warn', 'Aktuelle Form – steigt mit guten Spielen, sinkt bei Müdigkeit und nach Verletzungen'],
+    ['Eingespieltheit', fam, 'ice', `Taktische Eingespieltheit der gewählten Systeme (${familiarityLabel(fam)}) – Taktik- und Special-Teams-Training sowie Spiele verbessern sie`],
+  ];
+  return (
+    <section className="card tile tr-state" aria-label="Zustand der Mannschaft">
+      <div className="room-meters">
+        {meters.map(([label, v, tone, tip]) => (
+          <div key={label} className={`room-meter ${tone}`} data-tip={tip}>
+            <span>{label}</span><b>{v.toFixed(1).replace('.', ',')}</b>
+            <i><em style={{ width: `${Math.max(0, Math.min(100, v))}%` }} /></i>
+          </div>
+        ))}
+      </div>
     </section>
   );
 }

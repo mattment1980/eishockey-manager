@@ -124,7 +124,8 @@ describe('Knappheitsmarkt', () => {
     const w2 = scarcityUpdate({ ...w0, market: { ...w0.market, scarcityWindow: '' } });
     expect(w2.market.scarcityWindow).toBe(win.id);
     const strong = Object.values(w2.market.scarcity).filter((f) => f >= SCARCITY.NEWS_FROM || f <= SCARCITY.NEWS_DROP_FROM).length;
-    const news = w2.market.news.length - w0.market.news.length;
+    const old = new Set(w0.market.news);
+    const news = w2.market.news.filter((n) => !old.has(n)).length; // Liste ist gedeckelt → neue Einträge zählen, nicht die Länge
     expect(news).toBe(Math.min(SCARCITY.NEWS_MAX, strong));
     expect(scarcityHeadline('top:D:de', 0.5)).toContain('Deutscher Markt für Verteidiger leer gefegt');
   });

@@ -4,6 +4,12 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 01.12.2026 **Paket „Bedienung 2“** (Zweig `bedienung-2`, aus Matthias' Test):
+  - **L-06 Spielberichte:** Jedes Spiel speichert Drittelergebnisse, Torfolge (Zeit, Schütze, Vorlagen, Über-/Unterzahl), Strafen, Torhüter-Werte und Penaltyschießen (`FixtureResult.periods/goals/pens/gk/so`, gebaut in `reportOf`, `matchday.ts`; ca. 1,3 MB je Saison im Spielstand). Fenster `GameReport` öffnet per Klick auf „Letztes Spiel“ in der Kopfzeile, ein Ergebnis im Ticker, im Spielplan, im Formstreifen und in den Ergebnissen der Woche. Spiele vor dem 01.12.2026 zeigen nur Statistik.
+  - **W-09 Finanz-Historie:** Beim Saisonwechsel wird die Abschlussbilanz gesichert (`finances.history`: Etat, Gehaltsrahmen, Kontostand, Summen je Posten; beim Manager zusätzlich die Monate). Reiter Finanzen: Saison wählen. Erste Einträge ab dem nächsten Saisonwechsel.
+  - **T-07** Trainingsreiter zeigt Fitness Ø, Moral Ø, Form Ø und Eingespieltheit.
+  - **S-15 Verletzung senkt die Form:** einmalig 2,5 Punkte je erwarteter Ausfallwoche (4–14, Rückfall halb; `INJ.FORM_HIT_*`), während der Verletzung strebt die Form zu 42 statt 50 (`INJ.FORM_INJURED_TARGET`).
+  - Nebenbei: Test zum Knappheitsmarkt zählte Nachrichten über die (gedeckelte) Listenlänge. Tests 130 grün, alle Kennzahlen im Ziel, neue Basis gespeichert.
 - 01.12.2026 **Paket „Bugs & Bedienung“** (online 01.12.2026, Zweig `bugs-bedienung`, aus Matthias' Test):
   - **S-11** Verletzte spielten mit: Ausfälle wurden vor den Ereignissen der Woche ersetzt, und das Live-Spiel rechnete mit dem Stand vor Training/Heilung/Ereignissen. Jetzt läuft alles bis zum Anpfiff einmal (`prepareMatchday`, Marke `World.prepared`), Ausfälle werden danach ersetzt, das Live-Spiel nutzt den vorbereiteten Stand. Gleiche Reihenfolge bei „Woche starten“.
   - **S-12** Eigene Aufstellung wird nicht mehr still geändert: Fällt ein aufgestellter Spieler aus (verletzt, gesperrt, nicht mehr im Kader), fragt die Woche vor dem Anpfiff „KI stellt auf“ (ersetzt nur die Ausfälle) oder „Selbst anpassen“; „Schnell weiter“ hält dort an. Nach einem Transfer ersetzt der Co-Trainer nur Abgänge statt die Aufstellung neu zu bauen.

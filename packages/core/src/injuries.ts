@@ -84,6 +84,13 @@ function pickKind(key: string, cause: 'game' | 'training', goalie: boolean): Inj
 }
 
 /** Neue Verletzung anlegen (Dauer, Prognose, ab wann angeschlagen) */
+/** Spieler mit neuer Verletzung: Form sinkt je erwarteter Ausfallwoche (S-15) */
+export function withInjury(p: Player, injury: Injury, share = 1): Player {
+  const weeks = (injury.est[0] + injury.est[1]) / 2 / 7;
+  const hit = clamp(weeks * INJ.FORM_HIT_PER_WEEK, INJ.FORM_HIT_MIN, INJ.FORM_HIT_MAX) * share;
+  return { ...p, injury, condition: { ...p.condition, form: Math.round(Math.max(10, p.condition.form - hit) * 10) / 10 } };
+}
+
 export function makeInjury(world: World, p: Player, date: string, cause: 'game' | 'training', key: string): Injury {
   const kind = pickKind(key, cause, p.position === 'G');
   const [lo, hi] = INJURY[kind].days;
@@ -133,7 +140,7 @@ export function gameInjuries(world: World, games: { fixture: Fixture; result: Ma
           const total = daysBetween(p.injury.date, p.injury.out);
           const extra = Math.max(4, Math.round(total * 0.5));
           const out = addDays(date, extra);
-          changed.set(p.id, { ...p, injury: { ...p.injury, out, knock: out, play: false, relapses: p.injury.relapses + 1, est: [daysBetween(p.injury.date, out) - 2, daysBetween(p.injury.date, out) + 4] } });
+          changed.set(p.id, withInjury(p, { ...p.injury, out, knock: out, play: false, relapses: p.injury.relapses + 1, est: [daysBetween(p.injury.date, out) - 2, daysBetween(p.injury.date, out) + 4] }, 0.5));
           if (clubId === me) news.push(say(date, `Rückfall: ${p.firstName} ${p.lastName} (${INJURY[p.injury.kind].label}) fällt weitere ${Math.round(extra / 7) || 1} Woche(n) aus.`));
         }
         continue;
@@ -144,7 +151,7 @@ export function gameInjuries(world: World, games: { fixture: Fixture; result: Ma
       const risk = INJ.GAME_BASE * exposure * proneness(p) * fitnessFactor(p) * ageFactor(p, date) * phys * medicalFactors(world, clubId).risk;
       if (hash01(`${key}:verletzt`) >= risk) continue;
       const injury = makeInjury(world, p, date, 'game', key);
-      changed.set(p.id, { ...p, injury });
+      changed.set(p.id, withInjury(p, injury));
       if (clubId === me) news.push(say(date, `Verletzt: ${p.firstName} ${p.lastName} – ${INJURY[injury.kind].label} im Spiel gegen ${opp?.shortName ?? ''} (Prognose ${injury.est[0]}–${injury.est[1]} Tage).`));
     }
   }
@@ -167,7 +174,7 @@ export function trainingInjuries(world: World, start: string, load: Map<string, 
     const key = `${start}:${p.id}:training`;
     if (hash01(key) >= risk) continue;
     const injury = makeInjury(world, p, addDays(start, 2), 'training', key);
-    changed.set(p.id, { ...p, injury });
+    changed.set(p.id, withInjury(p, injury));
     if (clubId === me) news.push(say(start, `Verletzt im Training: ${p.firstName} ${p.lastName} – ${INJURY[injury.kind].label} (Prognose ${injury.est[0]}–${injury.est[1]} Tage).`));
   }
   if (!changed.size) return world;

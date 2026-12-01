@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { budgetOverview, seasonCalc, ASSUMPTION_LABEL, DEBT, type PlanAssumptions, liquidityForecast, payrollOf, CATEGORY_LABEL, CATEGORY_HINT, INCOME, EXPENSE, formatMonth, formatDate, type LedgerCategory, compOf } from '@ehm/core';
+import { budgetOverview, seasonCalc, ASSUMPTION_LABEL, DEBT, type PlanAssumptions, liquidityForecast, payrollOf, CATEGORY_LABEL, CATEGORY_HINT, INCOME, EXPENSE, formatMonth, formatDate, type LedgerCategory, compOf, seasonLabel } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { euro } from '../../labels.ts';
 import { BackerCard } from './Backers.tsx';
@@ -9,9 +9,20 @@ const mio = (v: number) => `${(v / 1e6).toFixed(2).replace('.', ',')} Mio €`;
 
 export function Finances() {
   const { world, club } = useStore();
+  /** gewählte frühere Saison (W-09); null = laufende Saison */
+  const [past, setPast] = useState<number | null>(null);
   const forecast = useMemo(() => (club ? liquidityForecast(world, club.id) : []), [world, club]);
   const overview = useMemo(() => (club ? budgetOverview(world, club.id) : null), [world, club]);
   if (!club) return null;
+  const history = club.finances.history ?? [];
+  const picker = history.length > 0 && (
+    <div className="segmented fin-seasons" role="tablist" aria-label="Saison">
+      <button className={past === null ? 'on' : ''} onClick={() => setPast(null)}>{seasonLabel(world.season)} (laufend)</button>
+      {[...history].reverse().map((h) => <button key={h.season} className={past === h.season ? 'on' : ''} onClick={() => setPast(h.season)}>{seasonLabel(h.season)}</button>)}
+    </div>
+  );
+  const shownPast = past !== null ? history.find((h) => h.season === past) : undefined;
+  if (shownPast) return <div className="stack">{picker}<PastSeason h={shownPast} /></div>;
   const f = club.finances;
   const pay = payrollOf(world, club.id);
   const payroll = pay.players + pay.perks + pay.staff;
@@ -25,6 +36,7 @@ export function Finances() {
 
   return (
     <div className="stack">
+      {picker}
       <section className="kpis">
         <div className="kpi"><span>Kontostand</span><strong className={f.balance < 0 ? 'loss' : ''}>{euro(f.balance)}</strong></div>
         <div className="kpi"><span>Hochrechnung Saisonende</span><strong className={overview && overview.endBalance < 0 ? 'loss' : ''}>{overview ? euro(overview.endBalance) : end ? euro(end.balance) : '–'}</strong></div>
@@ -68,6 +80,49 @@ export function Finances() {
         <p className="muted small pad">Sponsoring {euro(f.sponsorIncome)} und Medien {euro(f.mediaIncome)} pro Saison, monatlich verbucht.</p>
       </section>
     </div>
+  );
+}
+
+/** Abschlussbilanz einer früheren Saison (W-09) */
+function PastSeason({ h }: { h: NonNullable<ReturnType<typeof useStore>['club']>['finances']['history'][number] }) {
+  const v = (k: LedgerCategory) => h.items[k] ?? 0;
+  const inc = INCOME.reduce((s, k) => s + v(k), 0);
+  const exp = EXPENSE.reduce((s, k) => s + v(k), 0);
+  const months = h.months ?? [];
+  return (
+    <>
+      <section className="kpis">
+        <div className="kpi"><span>Ergebnis</span><strong className={inc + exp < 0 ? 'loss' : 'win'}>{euro(inc + exp)}</strong></div>
+        <div className="kpi"><span>Kontostand Saisonende</span><strong className={h.balance < 0 ? 'loss' : ''}>{euro(h.balance)}</strong></div>
+        <div className="kpi"><span>Etat</span><strong>{mio(h.budget)}</strong></div>
+        <div className="kpi"><span>Gehaltsrahmen</span><strong>{mio(h.salaryBudget)}</strong></div>
+      </section>
+      <section className="card flush">
+        <h3 className="card-title">Abschlussbilanz {seasonLabel(h.season)}</h3>
+        <table className="stats">
+          <tbody>
+            {INCOME.map((k) => <tr key={k}><td>{CATEGORY_LABEL[k]}</td><td className="win">{euro(v(k))}</td></tr>)}
+            <tr className="sum"><td><b>Einnahmen</b></td><td><b>{euro(inc)}</b></td></tr>
+            {EXPENSE.map((k) => <tr key={k}><td>{CATEGORY_LABEL[k]}</td><td className="loss">{euro(v(k))}</td></tr>)}
+            <tr className="sum"><td><b>Ausgaben</b></td><td><b>{euro(exp)}</b></td></tr>
+            <tr className="sum"><td><b>Ergebnis</b></td><td><b className={inc + exp < 0 ? 'loss' : 'win'}>{euro(inc + exp)}</b></td></tr>
+          </tbody>
+        </table>
+      </section>
+      {months.length > 0 && (
+        <section className="card flush">
+          <h3 className="card-title">Monate</h3>
+          <table className="stats">
+            <thead><tr><th>Monat</th><th className="num">Einnahmen</th><th className="num">Ausgaben</th><th className="num">Ergebnis</th></tr></thead>
+            <tbody>{months.map((m) => {
+              const i = Object.values(m.items).filter((x) => x > 0).reduce((s, x) => s + x, 0);
+              const e = Object.values(m.items).filter((x) => x < 0).reduce((s, x) => s + x, 0);
+              return <tr key={m.month}><td>{formatMonth(m.month)}</td><td className="num win">{euro(i)}</td><td className="num loss">{euro(e)}</td><td className={`num ${i + e < 0 ? 'loss' : 'win'}`}>{euro(i + e)}</td></tr>;
+            })}</tbody>
+          </table>
+        </section>
+      )}
+    </>
   );
 }
 

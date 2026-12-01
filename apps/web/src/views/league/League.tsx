@@ -102,6 +102,7 @@ function Table({ sel }: { sel: Sel }) {
 
 function Games({ sel }: { sel: Sel }) {
   const { club, clubById } = useStore();
+  const { openReport } = useUi();
   const comp = sel.comp;
   // Staffel: Hauptrunde nur die eigenen Spiele, Nachsaison alle (über Kreuz)
   const mine = (f: Fixture) => f.stage !== 'regular' || sel.ids.has(f.home) || sel.ids.has(f.away);
@@ -129,7 +130,7 @@ function Games({ sel }: { sel: Sel }) {
             const side = f.home === club?.id ? 0 : 1;
             const won = f.result!.score[side] > f.result!.score[1 - side];
             const ot = f.result!.decidedIn !== 'REG';
-            return <li key={f.id} className={won ? 'w' : ot ? 'otl' : 'l'} data-tip={`${clubById.get(f.home)!.shortName} ${f.result!.score.join(':')} ${clubById.get(f.away)!.shortName}`}>{won ? 'S' : ot ? 'V' : 'N'}</li>;
+            return <li key={f.id} className={`${won ? 'w' : ot ? 'otl' : 'l'} res-link`} onClick={() => openReport(f.id)} data-tip={`${clubById.get(f.home)!.shortName} ${f.result!.score.join(':')} ${clubById.get(f.away)!.shortName} – Spielbericht`}>{won ? 'S' : ot ? 'V' : 'N'}</li>;
           })}
         </ul>
         <p className="muted small pad">S = Sieg, V = Niederlage nach Verlängerung/Penaltys, N = Niederlage</p>
@@ -140,6 +141,7 @@ function Games({ sel }: { sel: Sel }) {
 
 function FixtureList({ list, comp }: { list: Fixture[]; comp: Competition }) {
   const { club, clubById } = useStore();
+  const { openReport } = useUi();
   return (
     <ul className="results">
       {list.map((f) => {
@@ -150,7 +152,9 @@ function FixtureList({ list, comp }: { list: Fixture[]; comp: Competition }) {
         return (
           <li key={f.id} className={mine ? 'mine' : ''}>
             <span className="res-team"><ClubName c={h} crest={22} /></span>
-            <b className="res-score">{r ? `${r.score[0]}:${r.score[1]}${r.decidedIn === 'OT' ? ' n.V.' : r.decidedIn === 'SO' ? ' n.P.' : ''}` : '–:–'}</b>
+            {r
+              ? <button className="res-score res-link" onClick={() => openReport(f.id)} data-tip="Spielbericht">{`${r.score[0]}:${r.score[1]}${r.decidedIn === 'OT' ? ' n.V.' : r.decidedIn === 'SO' ? ' n.P.' : ''}`}</button>
+              : <b className="res-score">–:–</b>}
             <span className="res-team right"><ClubName c={a} /><Crest club={a} size={22} /></span>
             {ser && <small className="res-series muted">{ser.roundName}, Spiel {f.gameNo}</small>}
           </li>

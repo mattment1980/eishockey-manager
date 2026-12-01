@@ -4,6 +4,7 @@ import { FormStrip } from './FormStrip.tsx';
 import type { Fixture } from '@ehm/schema';
 import { useStore } from '../store.tsx';
 import { Crest } from './Crest.tsx';
+import { useUi } from '../uiContext.ts';
 import { euro } from '../labels.ts';
 import logo from '../assets/logo.webp';
 import type { Tab } from '../App.tsx';
@@ -14,6 +15,7 @@ const shortDate = (iso: string) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.`;
 
 /** Kopfzeile im TV-Look: Ergebnisleiste mit Spiel-Logo, Vereinsblock, Kennzahlen. */
 export function Header({ tab, go, onMenu, onHelp }: { tab: Tab; go: (t: Tab) => void; onMenu: () => void; onHelp: () => void }) {
+  const { openReport } = useUi();
   const { world, club, clubById, simulating } = useStore();
   const comp = humanComp(world)!;
   const league = humanLeague(world);
@@ -61,7 +63,7 @@ export function Header({ tab, go, onMenu, onHelp }: { tab: Tab; go: (t: Tab) => 
             const h = clubById.get(f.home), a = clubById.get(f.away);
             const mine = f.home === club.id || f.away === club.id;
             return (
-              <li key={f.id} className={mine ? 'mine' : ''}>
+              <li key={f.id} className={`${mine ? 'mine' : ''}${f.result ? ' res-link' : ''}`} onClick={f.result ? () => openReport(f.id) : undefined} data-tip={f.result ? 'Spielbericht' : undefined}>
                 <i style={{ background: h?.colors.primary }} />
                 <span>{h?.shortName}</span>
                 <b>{f.result ? `${f.result.score[0]}:${f.result.score[1]}` : '–:–'}</b>
@@ -88,7 +90,7 @@ export function Header({ tab, go, onMenu, onHelp }: { tab: Tab; go: (t: Tab) => 
           <div><span>Kontostand</span><b className={balance < 0 ? 'neg' : ''}>{euro(balance)}</b></div>
           <div className="bc-opt"><span>Vorstand</span><b className={trust < 30 ? 'warn' : ''}>{trust} %</b></div>
           {/* letztes Spiel und Trend nur am PC (Wunsch Matthias), bei schmalem Fenster ausgeblendet */}
-          {lastText && <div className="bc-opt"><span>Letztes Spiel</span><b className={lastText.won ? 'win' : 'loss'} data-tip={last ? formatDate(last.date) : undefined}>{lastText.text}</b></div>}
+          {lastText && <div className="bc-opt"><span>Letztes Spiel</span><button className={`bc-last ${lastText.won ? 'win' : 'loss'}`} onClick={() => last && openReport(last.id)} data-tip={last ? `${formatDate(last.date)} – Spielbericht` : undefined}>{lastText.text}</button></div>}
           {lastText && <div className="bc-opt bc-trend"><span>Trend</span><FormStrip comp={comp} clubId={club.id} /></div>}
           <div className="bc-opt"><span>Nächstes Spiel</span><b>{opp ? `${next!.home === club.id ? 'vs.' : '@'} ${opp.shortName} · ${weekday(next!.date)}` : '–'}</b></div>
           <div className="bc-date"><span>{weekday(world.date)}</span><b>{shortDate(world.date)}<em>{world.date.slice(0, 4)}</em></b></div>

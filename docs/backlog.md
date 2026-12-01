@@ -14,9 +14,7 @@ Stand: 30.11.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 
 ## 1 · Jetzt (höchstens 3, mit „fertig, wenn …“)
 
-Paket „Bedienung 2“ (aus Matthias' Test, 30.11.2026):
-- **L-06 + W-09** Spielberichte der letzten Spiele nochmal ansehen (unter Liga oder Klick auf das letzte Ergebnis in der Kopfzeile); Finanz-Historie (Saison wählen, Abschlussbilanz) · M · fertig, wenn per Bildschirmfoto geprüft
-- **T-07 + S-15** Fitness, Moral und Eingespieltheit auf dem Trainingsreiter; Verletzungen senken die Form · S · fertig, wenn per Bildschirmfoto geprüft und Kennzahlen im Ziel (`check:full --save`)
+Noch leer – nächste Triage mit Matthias (Vorschlag: E-05 zusammen mit E-03 planen).
 
 ## 2 · Offene ToDos / Issues
 
