@@ -14,3 +14,4 @@ export * from './sponsors.ts';
 export * from './economy.ts';
 export * from './board.ts';
 export * from './season.ts';
+export * from './news.ts';

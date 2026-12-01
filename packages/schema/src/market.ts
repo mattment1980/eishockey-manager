@@ -43,12 +43,27 @@ export const OfferSchema = z.object({
 });
 export type Offer = z.infer<typeof OfferSchema>;
 
+/**
+ * Art einer Meldung (E-03/E-05). Jede neue Meldung bekommt eine Art; ob sie im Info-Fenster erscheint,
+ * steht im Katalog `NEWS_TOPIC` (`core/src/config/news.ts`). Neue Art = hier ergänzen + dort einsortieren.
+ */
+export const NEWS_TOPICS = [
+  'injury', 'injury.back', 'lineup.cover', 'event',
+  'market.bid', 'market.decision', 'market.promise', 'market.raise.threat', 'market.raise', 'market.pending', 'market.scarcity', 'market.league',
+  'finance.crisis', 'finance.restructuring', 'backer.exit', 'backer.reply', 'stadium.incident',
+  'sponsor.exit', 'sponsor.deal', 'staff', 'summer', 'other',
+] as const;
+export const NewsTopicSchema = z.enum(NEWS_TOPICS);
+export type NewsTopic = z.infer<typeof NewsTopicSchema>;
+
 export const NewsSchema = z.object({
   date: z.string(),
   text: z.string(),
   kind: z.enum(['signing', 'offer', 'decision', 'promise', 'info']),
   /** betrifft den Verein des Managers */
   mine: z.boolean(),
+  /** Art der Meldung (Katalog `NEWS_TOPIC`); alte Spielstände: 'other' */
+  topic: NewsTopicSchema.default('other'),
 });
 export type News = z.infer<typeof NewsSchema>;
 

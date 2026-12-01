@@ -17,6 +17,7 @@ import { sound } from './sound.ts';
 import { MainMenu } from './views/menu/MainMenu.tsx';
 import { Tour } from './components/Tour.tsx';
 import { HelpSheet } from './components/HelpSheet.tsx';
+import { NewsDigest } from './components/NewsDigest.tsx';
 import { loadUiFlag, saveUiFlag } from './store/persistence.ts';
 
 export type Tab = 'overview' | 'roster' | 'lineup' | 'tactics' | 'training' | 'staff' | 'match' | 'league';
@@ -65,6 +66,7 @@ export function App() {
       {tour !== null && <Tour step={tour} setStep={setTour} go={setTab} onClose={endTour} />}
       {help && <HelpSheet screen={TABS.find((t) => t.id === tab)?.label ?? tab} onClose={() => setHelp(false)} onTour={() => { setHelp(false); setTour(0); }} />}
       {saveError && <div className="alert save-alert">{saveError}</div>}
+      {tour === null && !world.fired && <NewsDigest go={setTab} />}
       {world.fired && world.fired.clubId === club.id && (
         <div className="fired-backdrop" role="dialog" aria-label="Entlassung">
           <div className="fired-card card">

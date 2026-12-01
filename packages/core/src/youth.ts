@@ -61,7 +61,7 @@ export function releaseRemainingYouth(world: World, date: string): World {
   const open = world.players.filter((p) => p.youthClub && !p.contract);
   if (!open.length) return world;
   const human = humanClubIds(world);
-  const news: News[] = open.filter((p) => human.has(p.youthClub!)).map((p) => ({ date, kind: 'info', mine: true, text: `Ohne Fördervertrag: ${p.firstName} ${p.lastName} verlässt den Nachwuchs und ist vereinslos.` }));
+  const news: News[] = open.filter((p) => human.has(p.youthClub!)).map((p) => ({ date, kind: 'info', mine: true, topic: 'summer', text: `Ohne Fördervertrag: ${p.firstName} ${p.lastName} verlässt den Nachwuchs und ist vereinslos.` }));
   let w = world;
   for (const p of open) w = releaseYouth(w, p.id);
   return addNews(w, news);

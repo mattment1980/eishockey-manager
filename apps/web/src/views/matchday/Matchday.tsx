@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Club, Fixture } from '@ehm/schema';
-import { nextFixtureOf, matchInputFor, commentaryContext, openSponsorTermine, weekStatus, stageLabel, fixturesOfDay, isImport, formatDate, addDays, pendingCtx, type MatchResult, type Side, type CommentaryContext, compOf, rulesOf, leagueOfClub, finalPlaceOf, matchPreview, type MatchPreview, prepareMatchday, lineupQuestion, mondayOf, fixturesOfClub, homeGameForecast } from '@ehm/core';
+import { nextFixtureOf, matchInputFor, commentaryContext, openSponsorTermine, weekStatus, stageLabel, fixturesOfDay, isImport, formatDate, addDays, pendingCtx, type MatchResult, type Side, type CommentaryContext, compOf, rulesOf, leagueOfClub, finalPlaceOf, matchPreview, type MatchPreview, prepareMatchday, lineupQuestion, lineupStuck, mondayOf, fixturesOfClub, homeGameForecast } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { Crest } from '../../components/Crest.tsx';
 import { LiveMatch } from '../../components/LiveMatch.tsx';
@@ -13,6 +13,7 @@ import { dm, WeekStrip, WeekInfo, WeekPlanning, NextGameTile, TableTile, SquadTi
 import { PendingEventCard } from '../club/Events.tsx';
 import { PageBanner, Scene } from '../../components/Scene.tsx';
 import { ThreeStars } from '../../components/MatchInfo.tsx';
+import { digestHold } from '../../digest.ts';
 import { savePendingLive, loadPendingLive, clearPendingLive, type PendingLive } from '../../store/persistence.ts';
 
 const resultText = (f: Fixture) =>
@@ -32,6 +33,9 @@ export function Matchday({ onTraining, onLeague, onLineup }: { onTraining: () =>
   const [error, setError] = useState<string | null>(null);
   /** Unterbrochenes Live-Spiel (Browser während des Spiels geschlossen) */
   const [paused, setPaused] = useState<PendingLive | null>(null);
+  // Info-Fenster warten, solange ein Live-Spiel läuft oder unterbrochen ist (Ergebnis steht beim Anpfiff fest)
+  const watching = !!live || !!paused;
+  useEffect(() => (watching ? digestHold.add() : undefined), [watching]);
   const nextId = club && compOf(world, club.id) ? nextFixtureOf(compOf(world, club.id)!, club.id)?.id : undefined;
   useEffect(() => {
     let alive = true;
@@ -52,6 +56,8 @@ export function Matchday({ onTraining, onLeague, onLineup }: { onTraining: () =>
   const importsDressed = [...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies].filter((id) => isImport(byId.get(id)!, 'DE')).length;
   // Aufstellung zum Anpfiff (S-11/S-12): verletzte, gesperrte oder abgegebene Spieler → Rückfrage statt stiller Änderung
   const issues = lineupQuestion(world, club.id);
+  // Dünner Kader: kein gesunder Ersatz – der Spieler muss trotzdem ran (sperrt nicht, nur Hinweis)
+  const stuck = world.prepared && world.prepared > world.date ? lineupStuck(world, club.id) : [];
   const lineupOk = importsDressed <= rules.importSlotsGame && !issues.length;
   /** Spieltag bis zum Anpfiff vorbereiten; null, wenn die Aufstellung erst geklärt werden muss */
   const kickoff = () => {
@@ -242,6 +248,9 @@ export function Matchday({ onTraining, onLeague, onLineup }: { onTraining: () =>
         </Sheet>
       )}
 
+      {stuck.length > 0 && issues.length === 0 && (
+        <div className="alert">Kein gesunder Ersatz im Kader: {stuck.map((id, i) => <span key={id}>{i ? ', ' : ''}{byId.get(id) ? <PlayerName p={byId.get(id)!} /> : 'ein Spieler'}</span>)} {stuck.length > 1 ? 'müssen' : 'muss'} trotz Ausfall ran. Neue Spieler gibt es im Kader › Markt.</div>
+      )}
       {paused && next && paused.fixtureId === next.id && (
         <section className="card resume-live" role="alert">
           <h3>Live-Spiel unterbrochen</h3>

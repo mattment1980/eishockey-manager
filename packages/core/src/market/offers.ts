@@ -207,12 +207,14 @@ export function sign(world: World, offer: Offer): World {
   const text = extension
     ? `${p.firstName} ${p.lastName} verlängert bei ${club.name} (${t.years} ${t.years === 1 ? 'Jahr' : 'Jahre'}).`
     : `${p.firstName} ${p.lastName} unterschreibt bei ${club.name} ${seasonTxt} (${t.years} ${t.years === 1 ? 'Jahr' : 'Jahre'}).`;
-  market = marketNews(market, { date: world.date, text, kind: 'signing', mine });
+  // Eigener Spieler geht zu einem anderen Verein → Fenster; eigene Zusagen meldet die Entscheidung darunter
+  const leaves = !!fromClub && human.includes(fromClub) && !human.includes(offer.clubId);
+  market = marketNews(market, { date: world.date, text, kind: 'signing', mine, topic: leaves ? 'market.decision' : 'market.league' });
   // Entscheidung auf ein Angebot des Managers: eigene Meldung mit Zusage oder Absage (S-14)
   for (const o of world.market.offers) {
     if (o.playerId !== p.id || o.status !== 'open' || !human.includes(o.clubId)) continue;
     const yes = o.id === offer.id;
-    market = marketNews(market, { date: world.date, kind: 'decision', mine: true, text: yes
+    market = marketNews(market, { date: world.date, kind: 'decision', mine: true, topic: 'market.decision', text: yes
       ? `Zusage: ${p.firstName} ${p.lastName} nimmt euer Angebot an (${seasonTxt}, ${t.years} ${t.years === 1 ? 'Jahr' : 'Jahre'}).`
       : `Absage: ${p.firstName} ${p.lastName} hat sich für ${club.name} entschieden – euer Angebot ist damit vom Tisch.` });
   }

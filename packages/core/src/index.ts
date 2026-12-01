@@ -52,3 +52,4 @@ export * from './marketValue.ts';
 export * from './fans.ts';
 export * from './backers.ts';
 export * from './costs.ts';
+export { NEWS_TOPIC, NEWS_GROUP, type NewsGroup } from './config/news.ts';

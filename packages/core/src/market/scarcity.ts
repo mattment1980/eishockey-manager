@@ -101,7 +101,7 @@ export function scarcityUpdate(world: World): World {
       .filter(([, f]) => f >= SC.NEWS_FROM || f <= SC.NEWS_DROP_FROM)
       .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))
       .slice(0, SC.NEWS_MAX)
-      .map(([k, f]) => myNews(w.date, scarcityHeadline(k, f)));
+      .map(([k, f]) => myNews(w.date, scarcityHeadline(k, f), 'market.scarcity'));
     w = addNews(w, news);
   }
   return w;

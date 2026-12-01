@@ -38,7 +38,7 @@ function decide(world: World): World {
       w = { ...w, market: { ...w.market, decideBy: { ...w.market.decideBy, [pid]: by2 } } };
       // Manager mit offenem Angebot: Bescheid geben, dass sich der Spieler noch Zeit lässt (S-14)
       const human = humanClubIds(w);
-      if (offers.some((o) => human.has(o.clubId))) w = { ...w, market: marketNews(w.market, { date: w.date, kind: 'decision', mine: true, text: `${p.firstName} ${p.lastName} hat sich noch nicht entschieden – kein Angebot überzeugt ihn bisher. Neue Frist: ${formatDate(by2)}.` }) };
+      if (offers.some((o) => human.has(o.clubId))) w = { ...w, market: marketNews(w.market, { date: w.date, kind: 'decision', mine: true, topic: 'market.pending', text: `${p.firstName} ${p.lastName} hat sich noch nicht entschieden – kein Angebot überzeugt ihn bisher. Neue Frist: ${formatDate(by2)}.` }) };
     }
   }
   return w;
@@ -120,8 +120,14 @@ function aiRound(world: World): World {
       const terms = { ...o.terms, salary: o.terms.salary + raise };
       const market = { ...w.market, offers: w.market.offers.map((x) => (x.id === o.id ? { ...x, terms, raises: x.raises + 1, date: w.date } : x)) };
       w = { ...w, market };
-      const humanInvolved = w.market.offers.some((x) => x.playerId === p.id && x.status === 'open' && isHuman(w.clubs.find((c) => c.id === x.clubId)));
-      if (humanInvolved) w = { ...w, market: marketNews(w.market, { date: w.date, text: `${club.name} bessert das Angebot für ${p.firstName} ${p.lastName} nach.`, kind: 'offer', mine: true }) };
+      const humanOffer = w.market.offers.find((x) => x.playerId === p.id && x.status === 'open' && isHuman(w.clubs.find((c) => c.id === x.clubId)));
+      if (humanOffer) {
+        // Fenster nur, wenn das Angebot des Managers danach nicht mehr klar vorne liegt (Matthias 01.12.2026)
+        const code = tendency(w, p, humanOffer.clubId).code;
+        const threat = code === 'behind' || code === 'close';
+        const text = `${club.name} bessert das Angebot für ${p.firstName} ${p.lastName} nach.${code === 'behind' ? ' Euer Angebot liegt nicht mehr vorne.' : code === 'close' ? ' Es wird eng.' : ''}`;
+        w = { ...w, market: marketNews(w.market, { date: w.date, text, kind: 'offer', mine: true, topic: threat ? 'market.raise.threat' : 'market.raise' }) };
+      }
     }
 
     // Lücken füllen (Marktliste einmal je Verein; submitOffer prüft Verfügbarkeit ohnehin erneut)
@@ -161,7 +167,7 @@ function aiRound(world: World): World {
           if (missing > 0) missing--; else upgrades--;
           const humanOwns = p.contract && isHuman(w.clubs.find((c) => c.id === p.contract!.clubId));
           if (humanOwns && res.response.kind === 'interested') {
-            w = { ...w, market: marketNews(w.market, { date: w.date, text: `${club.name} bietet für euren Spieler ${p.firstName} ${p.lastName}.`, kind: 'offer', mine: true }) };
+            w = { ...w, market: marketNews(w.market, { date: w.date, text: `${club.name} bietet für euren Spieler ${p.firstName} ${p.lastName}.`, kind: 'offer', mine: true, topic: 'market.bid' }) };
           }
         } else {
           w = { ...w, market: res.world.market };
@@ -190,10 +196,10 @@ function checkPromises(world: World): World {
         const kept = pr.type === 'top6F' ? top6.has(p.id) : pr.type === 'top4D' ? top4.has(p.id) : pr.type === 'pp1' ? pp1.has(p.id) : plan.goalies[0] === p.id;
         const strikes = kept ? 0 : pr.strikes + 1;
         const status = strikes === 0 ? 'ok' : strikes === 1 ? 'risk' : 'broken';
-        if (status === 'risk' && pr.status === 'ok') newsItems.push({ date: w.date, text: `${p.firstName} ${p.lastName} ist unzufrieden: Versprechen „${PROMISE_LABEL[pr.type]}“ wird nicht eingehalten.`, kind: 'promise', mine: true });
+        if (status === 'risk' && pr.status === 'ok') newsItems.push({ date: w.date, text: `${p.firstName} ${p.lastName} ist unzufrieden: Versprechen „${PROMISE_LABEL[pr.type]}“ wird nicht eingehalten.`, kind: 'promise', mine: true, topic: 'market.promise' });
         if (status === 'broken') {
           cred = Math.max(0.3, cred - 0.06);
-          newsItems.push({ date: w.date, text: `Versprechen gebrochen: ${p.firstName} ${p.lastName} („${PROMISE_LABEL[pr.type]}“). Seine Moral sinkt, eure Glaubwürdigkeit leidet.`, kind: 'promise', mine: true });
+          newsItems.push({ date: w.date, text: `Versprechen gebrochen: ${p.firstName} ${p.lastName} („${PROMISE_LABEL[pr.type]}“). Seine Moral sinkt, eure Glaubwürdigkeit leidet.`, kind: 'promise', mine: true, topic: 'market.promise' });
         }
         return { ...pr, strikes, status: status as 'ok' | 'risk' | 'broken' };
       });

@@ -116,3 +116,21 @@ describe('Verletzung senkt die Form (S-15)', async () => {
     expect(withInjury(base, inj(200), 0.5).condition.form).toBeCloseTo(60 - INJ.FORM_HIT_MAX / 2, 5);
   });
 });
+
+describe('Dünner Kader: Ausfall ohne Ersatz sperrt den Spieltag nicht', async () => {
+  const core = await import('@ehm/core');
+  const { human60 } = await import('./fixtures.ts');
+  it('lineupStuck erkennt Ausfälle ohne gesunden Ersatz, lineupQuestion fragt dann nicht', () => {
+    const w0 = core.prepareMatchday(human60());
+    const me = core.humanClub(w0)!.id;
+    const date = w0.prepared!;
+    const plan = w0.clubs.find((c) => c.id === me)!.matchplan!;
+    const dressed = new Set([...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies]);
+    const victim = plan.forwardLines[0][0];
+    // alle nicht aufgestellten Feldspieler verletzt, dazu ein aufgestellter Stürmer → kein Ersatz möglich
+    const inj = { kind: 'zerrung' as const, date, out: '2999-01-01', knock: '2999-01-01', est: [9, 9] as [number, number], play: false, relapses: 0, cause: 'game' as const };
+    const w = { ...w0, players: w0.players.map((p) => (p.contract?.clubId === me && p.position !== 'G' && (!dressed.has(p.id) || p.id === victim) ? { ...p, injury: inj } : p)) };
+    expect(core.lineupStuck(w, me)).toEqual([victim]);
+    expect(core.lineupQuestion(w, me)).toEqual([]);
+  });
+});

@@ -291,8 +291,8 @@ export function summerNews(world: World, report: Map<string, DevReportLine>, clu
   const down = lines.filter((x) => d(x) <= -4).sort((a, b) => d(a) - d(b)).slice(0, 3);
   const fmt = (v: number) => (v / 10).toFixed(1).replace('.', ',');
   const news: News[] = [];
-  for (const x of up) news.push({ date, kind: 'info', mine: true, text: `${x.r.jump ? 'Entwicklungssprung' : 'Sommertraining'}: ${x.p.firstName} ${x.p.lastName} verbessert sich um ${fmt(d(x))} auf ${fmt(x.r.after)}.` });
-  for (const x of down) news.push({ date, kind: 'info', mine: true, text: `Alter macht sich bemerkbar: ${x.p.firstName} ${x.p.lastName} verliert ${fmt(-d(x))} (jetzt ${fmt(x.r.after)}).` });
+  for (const x of up) news.push({ date, kind: 'info', mine: true, topic: 'summer', text: `${x.r.jump ? 'Entwicklungssprung' : 'Sommertraining'}: ${x.p.firstName} ${x.p.lastName} verbessert sich um ${fmt(d(x))} auf ${fmt(x.r.after)}.` });
+  for (const x of down) news.push({ date, kind: 'info', mine: true, topic: 'summer', text: `Alter macht sich bemerkbar: ${x.p.firstName} ${x.p.lastName} verliert ${fmt(-d(x))} (jetzt ${fmt(x.r.after)}).` });
   return news;
 }
 

@@ -31,7 +31,7 @@ export function seasonTransition(input: World): World {
   const clubName = new Map(world.clubs.map((c) => [c.id, c.name]));
   const news: News[] = [];
   const date = `${next}-07-15`;
-  const say = (text: string, mine: boolean) => news.push({ date, text, kind: 'info', mine });
+  const say = (text: string, mine: boolean) => news.push({ date, text, kind: 'info', mine, topic: 'summer' });
 
   // Playoff-Versprechen bewerten
   const place = (id: string) => finalPlaceOf(world, id) ?? 99;
@@ -215,7 +215,7 @@ export function seasonTransition(input: World): World {
       .sort((a, b) => Number(chosen.has(a.id)) - Number(chosen.has(b.id)) || overall(b) - overall(a));
     if (imps.length <= lim) continue;
     const out = new Set(imps.slice(lim).map((p) => p.id));
-    if (human.has(club.id)) for (const p of imps.slice(lim)) w.market.news.unshift({ date, text: `${p.firstName} ${p.lastName} verliert seine Ausländerlizenz (neue Liga: ${lim} Lizenzen) und ist vereinslos.`, kind: 'info', mine: true });
+    if (human.has(club.id)) for (const p of imps.slice(lim)) w.market.news.unshift({ date, text: `${p.firstName} ${p.lastName} verliert seine Ausländerlizenz (neue Liga: ${lim} Lizenzen) und ist vereinslos.`, kind: 'info', mine: true, topic: 'summer' });
     w = { ...w, players: w.players.map((p) => (out.has(p.id) ? { ...p, contract: null } : p)) };
   }
 
@@ -246,7 +246,7 @@ export function seasonTransition(input: World): World {
           const p = gen.generatePlayer({ position: pos, quality: 78 + rng.normal(0, 5), age: rng.int(18, 20), nationality: 'DE', clubId: club.id, role: 'prospect' });
           p.contract = makeContract({ clubId: club.id, salary: Math.max(6_000, Math.round(marketSalary(w, p) / 500) * 500), untilSeason: next + 1, role: 'prospect' });
           w = { ...w, players: [...w.players, p] };
-          if (isHuman) w.market.news.unshift({ date, text: `${p.firstName} ${p.lastName} (${pos}) wird aus dem Nachwuchs hochgezogen, um den Kader aufzufüllen.`, kind: 'info', mine: true });
+          if (isHuman) w.market.news.unshift({ date, text: `${p.firstName} ${p.lastName} (${pos}) wird aus dem Nachwuchs hochgezogen, um den Kader aufzufüllen.`, kind: 'info', mine: true, topic: 'summer' });
         } else {
           const pick = free[Math.min(free.length - 1, rng.int(0, 2))];
           const terms = standardTerms(w, pick, club, 1);
@@ -265,7 +265,7 @@ export function seasonTransition(input: World): World {
       const ids = new Set(roster().map((p) => p.id));
       if (plan && ![...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies].every((id) => ids.has(id))) {
         w = forceLineup(w, club.id);
-        w.market.news.unshift({ date, text: 'Die Aufstellung wurde an den neuen Kader angepasst – bitte prüfen.', kind: 'info', mine: true });
+        w.market.news.unshift({ date, text: 'Die Aufstellung wurde an den neuen Kader angepasst – bitte prüfen.', kind: 'info', mine: true, topic: 'summer' });
       }
     }
   }
@@ -301,7 +301,7 @@ export function seasonTransition(input: World): World {
   // Knappheitsmarkt: neues Fenster (laufende Saison) – Nachrichten zu deutlichen Ausschlägen
   let out: World = scarcityUpdate({ ...mp.world, offseason: null });
   const moves = Object.entries(mp.change).filter(([, v]) => Math.abs(v) >= 0.02);
-  if (moves.length && human.size) out = addNews(out, myNews(out.date, `Gehaltsmarkt: ${moves.map(([lv, v]) => `Spieler auf ${lv === '1' ? 'Erstliga' : lv === '2' ? 'Zweitliga' : 'Oberliga'}-Niveau ${v > 0 ? 'teurer' : 'günstiger'} (${v > 0 ? '+' : '−'}${Math.round(Math.abs(v) * 100)} %)`).join(', ')}.`));
+  if (moves.length && human.size) out = addNews(out, myNews(out.date, `Gehaltsmarkt: ${moves.map(([lv, v]) => `Spieler auf ${lv === '1' ? 'Erstliga' : lv === '2' ? 'Zweitliga' : 'Oberliga'}-Niveau ${v > 0 ? 'teurer' : 'günstiger'} (${v > 0 ? '+' : '−'}${Math.round(Math.abs(v) * 100)} %)`).join(', ')}.`, 'summer'));
   return out;
 }
 

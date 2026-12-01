@@ -44,7 +44,7 @@ export function openRestructuring(world: World, newSeason: number): World {
   const clubs = world.clubs.map((c) => {
     if (!c.matchplan || c.finances.balance >= -c.finances.budget * DEBT.RESTRUCTURE_FROM) return c;
     const target = restructureTarget(c);
-    if (isHuman(c)) news.push({ date: world.date, kind: 'info', mine: true, text: `Sanierungsfall: ${c.name} steht mit ${fmtK(c.finances.balance, true)} tief im Minus. Bis zum Saisonwechsel müssen die Gehälter der neuen Saison unter ${fmtK(target)} sinken – sonst droht der Zwangsabstieg. Spielern kannst du in der Kaderplanung eine kostenlose Vertragsauflösung anbieten.` });
+    if (isHuman(c)) news.push({ date: world.date, kind: 'info', mine: true, topic: 'finance.restructuring', text: `Sanierungsfall: ${c.name} steht mit ${fmtK(c.finances.balance, true)} tief im Minus. Bis zum Saisonwechsel müssen die Gehälter der neuen Saison unter ${fmtK(target)} sinken – sonst droht der Zwangsabstieg. Spielern kannst du in der Kaderplanung eine kostenlose Vertragsauflösung anbieten.` });
     return { ...c, finances: { ...c.finances, restructuring: { season: newSeason, target, asked: [] } } };
   });
   return addNews({ ...world, clubs }, news);
@@ -91,7 +91,7 @@ export function offerTermination(world: World, clubId: string, playerId: string)
   w = { ...w, players: w.players.map((x) => (x.id === playerId ? { ...x, contract: null, nextContract: x.nextContract?.clubId === clubId ? null : x.nextContract } : x)) };
   w = refreshLineup(w, clubId);
   const text = `${name} stimmt der Auflösung zu und ist ab sofort vereinslos (spart ${fmtK(contractCost(p.contract!))} pro Saison).`;
-  if (isHuman(club)) w = addNews(w, { date: w.date, kind: 'info', mine: true, text: `Vertragsauflösung wegen drohender Insolvenz: ${text}` });
+  if (isHuman(club)) w = addNews(w, { date: w.date, kind: 'info', mine: true, topic: 'finance.restructuring', text: `Vertragsauflösung wegen drohender Insolvenz: ${text}` });
   return { world: w, accepted, text };
 }
 

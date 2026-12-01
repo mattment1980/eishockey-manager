@@ -60,10 +60,11 @@ Stand: 27.11.2026
    - Das Training läuft mit 3 Einheiten minus der Zahl der Termine.
    - Danach werden die Termine ausgewertet (`runWeekEvents`).
    - Mit etwas Glück kommt ein Zufallsereignis: frühestens 12 Tage nach dem letzten, sicher nach 24 Tagen, dazwischen mit 40 % je Woche.
-2. **Offenes Zufallsereignis:** Eine Karte oben im Reiter Spieltag zeigt die Antworten. Die Spielknöpfe erscheinen erst nach der Entscheidung. Bei „Schnell weiter“ entscheidet der Co-Trainer (`fallback`).
+2. **Offenes Zufallsereignis:** Ein eigenes Fenster mit Bild und Antworten öffnet sich (E-05, „Später entscheiden“ möglich); die Karte bleibt oben im Reiter Woche. Die Spielknöpfe erscheinen erst nach der Entscheidung. Bei „Schnell weiter“ entscheidet der Co-Trainer (`fallback`).
 3. **Termin-Plätze:** 2 pro Woche, bei 3 Spielen nur 1.
 4. **Abnutzung:** Jede Wiederholung desselben Termins in den letzten 4 Wochen senkt die Wirkung auf 60 %. Manche Termine haben zusätzlich eine Pause.
-5. **Ergebnisse:** Sie stehen unter „Vereinsleben“ im Reiter Verein und im Wochenrückblick, dazu als Nachricht.
+5. **Ergebnisse:** Sie stehen unter „Vereinsleben“ im Reiter Verein und im Wochenrückblick, dazu als Nachricht und im Info-Fenster.
+6. **Info-Fenster (E-03, 01.12.2026):** Nach jedem Zeitschritt sammelt das Fenster „Neues aus dem Verein“ alle neuen Meldungen, deren Art im Katalog `NEWS_TOPIC` (`core/config/news.ts`) `popup: true` hat – gebündelt nach Gruppen mit Bild und Sprung in den passenden Reiter. Während eines Live-Spiels wartet es (das Ergebnis steht beim Anpfiff fest). Gruppen lassen sich im Fenster oder unter Hauptmenü › Einstellungen abschalten. Sommerpause-Meldungen erscheinen nicht (eigene Seiten).
 
 ## Stimmung im Umfeld (`Club.mood`)
 

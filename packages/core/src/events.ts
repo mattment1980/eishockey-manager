@@ -290,7 +290,7 @@ export function applyEffects(world: World, clubId: string, effects: Effect[], ct
 export function logEvent(world: World, clubId: string, entry: EventLog, doneId: string): World {
   const w = { ...world, clubs: world.clubs.map((c) => (c.id === clubId ? { ...c, events: { ...c.events, log: [entry, ...c.events.log].slice(0, 40), done: [...c.events.done, { id: doneId, date: entry.date }].slice(-60) } } : c)) };
   // Nachrichten nur für den Verein des Managers; KI-Vereine führen ihr Vereinsleben still
-  return isHuman(w.clubs.find((c) => c.id === clubId)!) ? addNews(w, myNews(entry.date, `${entry.title}: ${entry.text}`)) : w;
+  return isHuman(w.clubs.find((c) => c.id === clubId)!) ? addNews(w, myNews(entry.date, `${entry.title}: ${entry.text}`, 'event')) : w;
 }
 
 // ---------- Ablauf ----------

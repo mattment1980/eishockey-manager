@@ -1,0 +1,122 @@
+/**
+ * Info-Fenster (E-03/E-05, Matthias 01.12.2026):
+ * - „Neues aus dem Verein“: nach jedem Zeitschritt alle neuen Meldungen, deren Art im Katalog `NEWS_TOPIC` popup = true hat,
+ *   gebündelt nach Gruppen (Bild, Knopf zum passenden Reiter, je Gruppe abschaltbar).
+ * - Entscheidungen (Zufallsereignisse mit Auswahl) als eigenes Fenster mit Bild und Antworten.
+ * Während eines Live-Spiels wartet beides (`digestHold`), damit nichts vom Ergebnis verraten wird.
+ */
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import type { News } from '@ehm/schema';
+import { NEWS_GROUP, NEWS_TOPIC, pendingCtx, formatDate, type NewsGroup } from '@ehm/core';
+import { useStore } from '../store.tsx';
+import { Sheet } from './Sheet.tsx';
+import { Scene } from './Scene.tsx';
+import { PendingEventCard } from '../views/club/Events.tsx';
+import { digestHold, groupOff, setGroupOff } from '../digest.ts';
+
+type Tab = 'overview' | 'roster' | 'lineup' | 'tactics' | 'training' | 'match' | 'league' | 'staff';
+
+/** Darstellung je Gruppe: Bild und Sprung in den passenden Reiter */
+const LOOK: Record<NewsGroup, { img: string; tab: Tab; go: string }> = {
+  injuries: { img: 'ui/tab-medizin', tab: 'roster', go: 'Zum Kader' },
+  events: { img: 'ui/tab-spieltag', tab: 'match', go: 'Zur Woche' },
+  market: { img: 'ui/tab-markt', tab: 'roster', go: 'Zum Kader › Markt' },
+  finance: { img: 'ui/tab-verein', tab: 'overview', go: 'Zum Verein › Finanzen' },
+  sponsors: { img: 'ui/tab-sponsoren', tab: 'overview', go: 'Zum Verein › Sponsoren' },
+  staff: { img: 'ui/tab-staff', tab: 'staff', go: 'Zum Staff' },
+  summer: { img: 'summer/saisonfinale', tab: 'match', go: 'Zur Sommerpause' },
+  other: { img: 'ui/leer-nachrichten', tab: 'match', go: 'Zur Woche' },
+};
+const ORDER: NewsGroup[] = ['injuries', 'events', 'market', 'finance', 'sponsors', 'staff', 'summer', 'other'];
+
+const keyOf = (n: News) => `${n.date}|${n.text}`;
+const popupWorthy = (n: News) => n.mine && NEWS_TOPIC[n.topic]?.popup && !groupOff(NEWS_TOPIC[n.topic].group);
+
+export function NewsDigest({ go }: { go: (t: Tab) => void }) {
+  const { world, club, simulating } = useStore();
+  const held = useSyncExternalStore(digestHold.subscribe, digestHold.get);
+  const [items, setItems] = useState<News[]>([]);
+  const seen = useRef<{ clubId: string; date: string; keys: Set<string> } | null>(null);
+
+  // Neue Meldungen seit dem letzten Stand sammeln (während einer Simulation erst am Ende)
+  useEffect(() => {
+    if (simulating || !club) return;
+    const keys = new Set(world.market.news.map(keyOf));
+    const prev = seen.current;
+    seen.current = { clubId: club.id, date: world.date, keys };
+    // Erster Stand, anderer Verein, Spielstand geladen (Datum zurück oder keine Überschneidung): nichts nachmelden
+    if (!prev || prev.clubId !== club.id || world.date < prev.date) return;
+    if (prev.keys.size && !world.market.news.some((n) => prev.keys.has(keyOf(n)))) return;
+    const fresh = world.market.news.filter((n) => !prev.keys.has(keyOf(n)) && n.date >= prev.date && popupWorthy(n));
+    if (fresh.length) setItems((old) => [...fresh, ...old]);
+  }, [world.market.news, world.date, simulating, club]);
+
+  // Entscheidung: eigenes Fenster, bis beantwortet oder „Später“
+  const pend = club ? pendingCtx(world, club.id) : null;
+  const pendKey = pend ? `${pend.def.id}|${world.date}` : null;
+  const [laterKey, setLaterKey] = useState<string | null>(null);
+
+  if (held || simulating) return null;
+
+  if (items.length) {
+    const groups = ORDER.map((g) => [g, items.filter((n) => NEWS_TOPIC[n.topic].group === g)] as const).filter(([, l]) => l.length);
+    const close = () => setItems([]);
+    return (
+      <Sheet onClose={close} label="Neues aus dem Verein" wide>
+        <h2 className="digest-title">Neues aus dem Verein</h2>
+        <div className="digest">
+          {groups.map(([g, list]) => (
+            <section key={g} className="digest-group">
+              <Scene img={LOOK[g].img} className="digest-scene"><span className="digest-label">{NEWS_GROUP[g].label}</span></Scene>
+              <ul className="digest-list">
+                {list.map((n) => <li key={keyOf(n)}><small className="muted" data-tip={formatDate(n.date)}>{`${+n.date.slice(8, 10)}.${+n.date.slice(5, 7)}.`}</small><span>{n.text}</span></li>)}
+              </ul>
+              <div className="digest-actions">
+                <button className="btn small" onClick={() => { close(); go(LOOK[g].tab); }}>{LOOK[g].go} ›</button>
+                <button className="btn ghost small" onClick={() => { setGroupOff(g, true); setItems((old) => old.filter((n) => NEWS_TOPIC[n.topic].group !== g)); }}
+                  data-tip="Diese Meldungen erscheinen dann nur noch in der Nachrichtenliste. Wieder einschalten: Hauptmenü › Einstellungen.">
+                  Nicht mehr im Fenster zeigen
+                </button>
+              </div>
+            </section>
+          ))}
+        </div>
+        <div className="st-row digest-foot">
+          <button className="btn primary" onClick={close}>Weiter</button>
+        </div>
+      </Sheet>
+    );
+  }
+
+  if (pend && pendKey !== laterKey && !groupOff('events')) {
+    return (
+      <Sheet onClose={() => setLaterKey(pendKey)} label="Entscheidung">
+        <PendingEventCard />
+        <div className="st-row">
+          <button className="btn ghost" onClick={() => setLaterKey(pendKey)} data-tip="Die Karte bleibt im Reiter Woche – vor dem nächsten Spiel musst du (oder der Co-Trainer) entscheiden.">Später entscheiden</button>
+        </div>
+      </Sheet>
+    );
+  }
+  return null;
+}
+
+/** Einstellungen: welche Gruppen im Info-Fenster erscheinen (Hauptmenü › Einstellungen) */
+export function NewsSettingsCard() {
+  const [, force] = useState(0);
+  const groups: NewsGroup[] = ['injuries', 'events', 'market', 'finance', 'sponsors'];
+  return (
+    <section className="card">
+      <h3>Info-Fenster</h3>
+      <p className="muted small">Wichtige Meldungen erscheinen nach jedem Schritt gebündelt in einem Fenster „Neues aus dem Verein“; Entscheidungen öffnen ein eigenes Fenster. Alles steht außerdem in den Nachrichten im Reiter Woche.</p>
+      <div className="sound-rows">
+        {groups.map((g) => (
+          <label key={g} className="check">
+            <input type="checkbox" checked={!groupOff(g)} onChange={(e) => { setGroupOff(g, !e.target.checked); force((x) => x + 1); }} />
+            {NEWS_GROUP[g].label}{g === 'events' ? ' (inkl. Entscheidungen)' : ''}
+          </label>
+        ))}
+      </div>
+    </section>
+  );
+}

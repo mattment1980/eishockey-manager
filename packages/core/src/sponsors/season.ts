@@ -107,7 +107,7 @@ export function sponsorMonth(world: World, month: string, place: (clubId: string
     if (c.controller.type === 'ai' && offers.length) w = autoDecide(w, c.id, 'ai');
     else if (isHuman(c) && c.sponsors.delegate && businessManager(w, c.id) && offers.length) w = autoDecide(w, c.id, 'gm');
   }
-  for (const m of msgs) w = sponsorNews(w, m);
+  for (const m of msgs) w = sponsorNews(w, m, 'sponsor.exit');
   return w;
 }
 

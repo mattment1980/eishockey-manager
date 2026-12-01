@@ -115,7 +115,7 @@ export function playTest(world: World, clubId: string, testId: string, pre?: Mat
     ...w,
     clubs: w.clubs.map((c) => (c.id === clubId ? { ...c, mood: { ...c.mood, fans: Math.round(Math.max(0, Math.min(100, c.mood.fans + (won ? 1 : -0.5))) * 10) / 10 } } : c)),
   };
-  w = addNews(w, { date: t.date, kind: 'info', mine: true, text: `Testspiel ${t.home ? 'gegen' : 'bei'} ${opp.name}: ${score}${attendance ? ` (${fmtNum(attendance)} Zuschauer)` : ''}`.replace(/\.?$/, '.') });
+  w = addNews(w, { date: t.date, kind: 'info', mine: true, topic: 'summer', text: `Testspiel ${t.home ? 'gegen' : 'bei'} ${opp.name}: ${score}${attendance ? ` (${fmtNum(attendance)} Zuschauer)` : ''}`.replace(/\.?$/, '.') });
   return setTests(w, tests(w).map((x) => (x.id === testId ? { ...x, result: { score: [result.score[mySide], result.score[1 - mySide]] as [number, number], decidedIn: result.decidedIn }, attendance } : x)));
 }
 

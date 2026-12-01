@@ -30,7 +30,7 @@ export function youthIntake(world: World, year: number): World {
       const p = gen.generatePlayer({ position: pos, quality: level + (academy - 10) * 1.5 + INVEST.YOUTH_QUALITY[inv] + rng.normal(0, 6), age: 17, nationality: 'DE', clubId: null, role: 'prospect' });
       players.push({ ...p, youthClub: club.id });
     }
-    if (isHuman(club)) news.push({ date, kind: 'info', mine: true, text: `Neuer Nachwuchsjahrgang: ${size} Talente warten auf eine Entscheidung (Kader › Nachwuchs).` });
+    if (isHuman(club)) news.push({ date, kind: 'info', mine: true, topic: 'summer', text: `Neuer Nachwuchsjahrgang: ${size} Talente warten auf eine Entscheidung (Kader › Nachwuchs).` });
   }
   // Den eigenen Nachwuchs kennt jeder Verein gut (Kenntnisstufe 3), andere Vereine kaum
   const scouting = { ...world.scouting };

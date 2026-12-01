@@ -77,7 +77,7 @@ export function hireStaff(world: World, clubId: string, staffId: string, seasons
   return {
     world: addNews(
       { ...world, staff: world.staff.map((x) => (x.id === staffId ? { ...x, contract } : x)) },
-      myNews(world.date, `${STAFF_ROLE_LABEL[s.role]} ${s.firstName} ${s.lastName} unterschreibt bis ${world.season + seasons}.`),
+      myNews(world.date, `${STAFF_ROLE_LABEL[s.role]} ${s.firstName} ${s.lastName} unterschreibt bis ${world.season + seasons}.`, 'staff'),
     ),
   };
 }
@@ -97,7 +97,7 @@ export function releaseStaff(world: World, staffId: string): World {
   const w = bookExpense(world, s.contract.clubId, 'staff', cost);
   return addNews(
     { ...w, staff: w.staff.map((x) => (x.id === staffId ? { ...x, contract: null } : x)) },
-    myNews(w.date, `${STAFF_ROLE_LABEL[s.role]} ${s.firstName} ${s.lastName} entlassen – Abfindung ${fmtNum(cost)} €.`),
+    myNews(w.date, `${STAFF_ROLE_LABEL[s.role]} ${s.firstName} ${s.lastName} entlassen – Abfindung ${fmtNum(cost)} €.`, 'staff'),
   );
 }
 
@@ -123,7 +123,7 @@ export function extendStaff(world: World, staffId: string, years: number): World
   const off = world.offseason ? { ...world.offseason, staffLeave: world.offseason.staffLeave.filter((id) => id !== staffId) } : world.offseason;
   return addNews(
     { ...world, offseason: off, staff: world.staff.map((x) => (x.id === staffId ? { ...x, contract: { ...s.contract!, untilSeason: world.season + y, salary } } : x)) },
-    myNews(world.date, `${STAFF_ROLE_LABEL[s.role]} ${s.firstName} ${s.lastName} verlängert bis ${world.season + y + 1} (${fmtNum(salary)} € pro Jahr).`),
+    myNews(world.date, `${STAFF_ROLE_LABEL[s.role]} ${s.firstName} ${s.lastName} verlängert bis ${world.season + y + 1} (${fmtNum(salary)} € pro Jahr).`, 'staff'),
   );
 }
 
@@ -154,6 +154,6 @@ export function extendStaffContracts(world: World, nextSeason: number): World {
     return { ...s, contract: { ...s.contract, untilSeason: nextSeason, salary } };
   });
   w = { ...w, staff };
-  for (const n of notes) w = addNews(w, myNews(w.date, n));
+  for (const n of notes) w = addNews(w, myNews(w.date, n, 'staff'));
   return w;
 }

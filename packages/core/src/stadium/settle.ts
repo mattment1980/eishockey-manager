@@ -40,7 +40,7 @@ export function settleHomeGame(world: World, fixture: Fixture, fc: GameForecast)
     }),
   };
   if (cat.incident && isHuman(club)) {
-    w = addNews(w, myNews(fixture.date, `Catering: Störung beim Heimspiel (Kühlung/Kassen) – ${Math.round(cat.incident / 1000)} T€ Zusatzkosten im Eigenbetrieb.`));
+    w = addNews(w, myNews(fixture.date, `Catering: Störung beim Heimspiel (Kühlung/Kassen) – ${Math.round(cat.incident / 1000)} T€ Zusatzkosten im Eigenbetrieb.`, 'stadium.incident'));
   }
   if (action) {
     const k = Math.pow(ST.WEAR, club.stadium.games.slice(-4).filter((g) => g.actionId === action.id).length);

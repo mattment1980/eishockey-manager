@@ -18,7 +18,7 @@ import { runWeekEvents, planAiTermine, resolvePending, updateMoods, isGameOfSeas
 
 /** Offene Zufallsereignisse: Der Co-Trainer entscheidet, wenn der Spieltag beginnt */
 const resolveOpenEvents = (w: World): World => w.clubs.reduce((acc, c) => (c.events.pending ? resolvePending(acc, c.id) : acc), w);
-import { healInjuries, coverInjuries, coverPlan, gameInjuries, matchReady, serveSuspensions, lineupIssues } from './injuries.ts';
+import { healInjuries, coverInjuries, coverPlan, gameInjuries, matchReady, serveSuspensions, lineupIssues, lineupStuck } from './injuries.ts';
 import { leagueOf, regularTable } from './standings.ts';
 import { compOf, fixturesOfClub, seasonRunning } from './leagues.ts';
 import { sanitizePlan } from './lineup.ts';
@@ -244,7 +244,10 @@ export function lineupQuestion(world: World, clubId: string) {
   const date = world.prepared;
   if (!date || date <= world.date) return [];
   const plays = world.competitions.some((c) => c.fixtures.some((f) => f.date === date && !f.result && (f.home === clubId || f.away === clubId)));
-  return plays ? lineupIssues(world, clubId, date) : [];
+  if (!plays) return [];
+  // Ohne möglichen Ersatz (dünner Kader) wird nicht gefragt – der Spieler muss ran (Hinweis in der Oberfläche)
+  const stuck = new Set(lineupStuck(world, clubId, date));
+  return lineupIssues(world, clubId, date).filter((x) => x.reason === 'nicht im Kader' || !stuck.has(x.playerId));
 }
 
 /** Datum des nächsten Spieltags über alle Wettbewerbe (null = Saison vorbei) */

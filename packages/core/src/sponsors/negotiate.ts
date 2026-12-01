@@ -3,11 +3,11 @@ import { hash01 } from '../calendar.ts';
 import { isHuman } from '../managers.ts';
 import { addNews, myNews } from '../news.ts';
 import { clamp } from '../rng.ts';
-import type { Club, SponsorDeal, SponsorOffer, World } from '@ehm/schema';
+import type { Club, NewsTopic, SponsorDeal, SponsorOffer, World } from '@ehm/schema';
 import { SLOT, SPON, SPON_LOYALTY, SPONSOR_WORK, TYPE, k1 } from './catalog.ts';
 import { businessManager, offerValue, sponsorManager } from './offers.ts';
 
-export const sponsorNews = (world: World, text: string): World => addNews(world, myNews(world.date, text));
+export const sponsorNews = (world: World, text: string, topic: NewsTopic = 'sponsor.deal'): World => addNews(world, myNews(world.date, text, topic));
 export const setClub = (world: World, clubId: string, f: (c: Club) => Club): World => ({ ...world, clubs: world.clubs.map((c) => (c.id === clubId ? f(c) : c)) });
 
 /** Saison, ab der ein neuer Vertrag läuft (in der Sommerpause: die kommende) */

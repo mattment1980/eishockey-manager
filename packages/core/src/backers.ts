@@ -123,7 +123,7 @@ export function askBacker(world: World, clubId: string, action: BackerAction): {
     w = setClub(w, clubId, (c) => bookSubsidy({ ...c, backer: { ...c.backer, donation: world.season }, mood: { ...c.mood, fans: clamp(c.mood.fans + BACKER.DONATION_MOOD, 0, 100) } }, month, opt.amount));
     text = `Die Fans stehen zu ihrem Verein: Der Spendenaufruf bringt ${fmtK(opt.amount)}.`;
   }
-  if (isHuman(club)) w = addNews(w, myNews(world.date, text));
+  if (isHuman(club)) w = addNews(w, myNews(world.date, text, 'backer.reply'));
   return { world: w, ok, text };
 }
 
@@ -151,6 +151,6 @@ export function backerSeason(world: World): World {
     return { ...c, backer: { ...c.backer, mood: Math.round(mood), gone, grant: gone ? 0 : c.backer.grant } };
   });
   let w: World = { ...world, clubs };
-  for (const t of news) w = addNews(w, myNews(world.date, t));
+  for (const t of news) w = addNews(w, myNews(world.date, t, 'backer.exit'));
   return w;
 }

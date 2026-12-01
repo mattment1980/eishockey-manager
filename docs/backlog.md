@@ -15,12 +15,11 @@ Stand: 01.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 
 ## 1 · Jetzt (höchstens 3, mit „fertig, wenn …“)
 
-Noch leer – als Nächstes E-05 + E-03 (Fach 4).
+Noch leer – als Nächstes M-02 + M-01 + M-03 (Fach 3/4).
 
 ## 2 · Offene ToDos / Issues
 
 **Aus Matthias' eigenem Test (2 Saisons, 30.11.2026)**
-- **E-05** Pop-up bei Ereignissen unter der Woche (z. B. Verletzung) statt nur Nachrichtenzeile · M · Teil von E-03 (Info-Fenster), gemeinsam planen
 - **X-04** Feste Zahlen aus Engine (`engine/shots.ts`, `phases.ts`, `modifiers.ts`), Entwicklung (`development.ts`), Spielerpräferenzen (`market/valuation.ts`), Training (`training.ts`), Weltgenerator (`data/generator.ts`) nach `config/` – nur, wenn dort gedreht werden soll · M
 
 ## 3 · Balancing-Issues (Prio 2, nach den Offenen ToDos)
@@ -32,8 +31,7 @@ Noch leer – als Nächstes E-05 + E-03 (Fach 4).
 ## 4 · Als Nächstes (beschlossen, Reihenfolge fest)
 
 Reihenfolge Matthias 01.12.2026:
-1. **E-05 + E-03** Pop-up / Info-Fenster bei Ereignissen unter der Woche – erst Bestandsaufnahme der Ereignisse (Fenster ja/nein, Bild), dann bauen
-2. **M-02 + M-01 + M-03** Balancing: hohe Ergebnisse, Fitness, Ligawechsel nach unten (Fach 3) – erst messen, dann drehen
+1. **M-02 + M-01 + M-03** Balancing: hohe Ergebnisse, Fitness, Ligawechsel nach unten (Fach 3) – erst messen, dann drehen
 
 **Nach der Feature-Pause** (ruht, Reihenfolge bleibt):
 - **L-02** Lieferung 3: Spielernoten 1–6 und Magazin „Eiszeit“ für alle Ligen · L · Konzepte im Projekt `spielernoten.md`, `magazin-eiszeit.md`
@@ -48,7 +46,6 @@ Reihenfolge Matthias 01.12.2026:
 - **L-03** Three Stars mit Wirkung: Moral +1 für den 1. Stern, Sterne-Wertung je Saison im Profil und bei den Ehrungen · S · Projekt `live-spiel.md` §5 (ändert Verhalten → `check:full --save`)
 - **E-01** Mäzen-Events: seltene Wünsche des Mäzens (Lieblingsspieler in Reihe 1, Trainer entlassen, Spieler holen/halten, Mindestplatz bis Stichtag, Auftritt bei seiner Firma); nicht erfüllt → Mäzen-Stimmung sinkt (`club.backer.mood`). Als Events nach `events-anleitung.md`, Häufigkeit in `config/` · M
 - **E-02** Zusätzliche Spieler-Events, auch interaktiv, mit Wirkung auf Form und Moral: mehr Eiszeit/Reihe 1, Heimweh (Import), Familienereignis, Kabinenzoff, Partynacht in der Zeitung, Interview, Formkrise, vorzeitiges Vertragsgespräch, Jubiläum, Kapitän spricht für die Mannschaft – über bestehende Werte · M
-- **E-03** Info-Fenster für Ereignisse unter der Woche (nur Darstellung): Bestandsaufnahme aller Ereignisse (Fenster ja/nein, Text, Bild), Bilderliste mit Prompts; bündeln, abschaltbar · M
 - **L-04** Zuschauer und Stimmung im Live-Ticker · M
 - **W-06** Sponsoren mit Bedingungen · M
 - **S-03** Transfermarkt in der Sommerpause · M
@@ -90,4 +87,4 @@ Reihenfolge Matthias 01.12.2026:
 ## 8 · Wartet auf Matthias
 
 - Sounds Paket 2 erzeugen (`sound-liste.md`)
-- Einplanung E-01 bis E-03
+- Einplanung E-01 und E-02

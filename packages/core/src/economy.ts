@@ -129,7 +129,7 @@ export function beginSeasonFinances(world: World): World {
     // Überschuss der Vorjahre (W-07): Teil des Kontostands über der Reserve fließt in den Etat (nicht beim Weltaufbau – dann ist das Buch noch leer)
     const surplus = c.finances.ledger.length && c.finances.carry <= 0
       ? Math.round((Math.max(0, c.finances.balance - inc.total * BUDGET_PLAN.SURPLUS_RESERVE) * BUDGET_PLAN.SURPLUS_SHARE) / 10_000) * 10_000 : 0;
-    if (surplus > 0 && isHuman(c)) news.push({ date: world.date, kind: 'info', mine: true, text: `Etat der neuen Saison: Der Vorstand gibt ${fmtK(surplus)} aus dem Überschuss der Vorjahre frei (${Math.round(BUDGET_PLAN.SURPLUS_SHARE * 100)} % des Kontostands über der Reserve).` });
+    if (surplus > 0 && isHuman(c)) news.push({ date: world.date, kind: 'info', mine: true, topic: 'summer', text: `Etat der neuen Saison: Der Vorstand gibt ${fmtK(surplus)} aus dem Überschuss der Vorjahre frei (${Math.round(BUDGET_PLAN.SURPLUS_SHARE * 100)} % des Kontostands über der Reserve).` });
     // Sanierung: Fehlbetrag der Vorsaison (carry > 0) wird vom Etat abgezogen
     const budget = Math.round((inc.total * (1 - BUDGET_PLAN.TARGET) + surplus - Math.max(0, c.finances.carry)) / 10_000) * 10_000;
     // Gehaltsrahmen (Spieler und Staff, brutto) = Etat − alle übrigen erwarteten Kosten, geteilt durch 1 + Sozialabgaben
@@ -279,7 +279,7 @@ export function closeMonth(world: World, month: string, place: (clubId: string) 
     if (below) conf -= (DEBT.TRUST_BELOW_LINE - DEBT.TRUST_NEGATIVE) * tol;
     if (below !== x.finances.frozen) {
       x = { ...x, finances: { ...x.finances, frozen: below } };
-      if (isHuman(x)) news.push({ date: world.date, kind: 'info', mine: true, text: below
+      if (isHuman(x)) news.push({ date: world.date, kind: 'info', mine: true, topic: 'finance.crisis', text: below
         ? `Krisensitzung bei ${x.name}: Das Konto liegt unter der Kreditlinie (−${fmtK(creditLine(x))}). Bis es wieder darüber liegt, gilt eine Transfersperre für neue Spieler.`
         : `Aufatmen bei ${x.name}: Das Konto liegt wieder über der Kreditlinie – die Transfersperre ist aufgehoben.` });
     }
@@ -384,7 +384,7 @@ export function seasonEndDebt(world: World, season: number): World {
     const f = { ...c.finances, carry: 0, restructuring: null, plan: null };
     if (bal < 0) {
       f.carry = Math.round(Math.min(-bal * DEBT.CARRY_SHARE, c.finances.budget * DEBT.CARRY_MAX) / 10_000) * 10_000;
-      if (human) news.push({ date: world.date, kind: 'info', mine: true, text: `Saisonabschluss im Minus (${fmtK(bal, true)}): Der Vorstand kürzt den Etat der neuen Saison um ${fmtK(f.carry)}.` });
+      if (human) news.push({ date: world.date, kind: 'info', mine: true, topic: 'summer', text: `Saisonabschluss im Minus (${fmtK(bal, true)}): Der Vorstand kürzt den Etat der neuen Saison um ${fmtK(f.carry)}.` });
     }
     return { ...c, finances: f };
   });

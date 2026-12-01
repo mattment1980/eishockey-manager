@@ -4,6 +4,13 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 01.12.2026 **E-03 + E-05 Info-Fenster** (Zweig `info-fenster`, Entscheidung Matthias):
+  - Jede Meldung an den Manager hat eine **Art** (`News.topic`, Standard `other` für alte Spielstände; `myNews(date, text, topic)`); Katalog `NEWS_TOPIC` in `core/config/news.ts` legt Gruppe und Fenster ja/nein fest (Tabelle mit Matthias abgestimmt). Typprüfung erzwingt die Art, `tests/news.test.ts` meldet Manager-Nachrichten ohne Art.
+  - **Fenster „Neues aus dem Verein“** nach jedem Zeitschritt (Zum nächsten Spiel, Spiel, Schnell weiter): neue Meldungen mit Fenster = ja, gebündelt nach Gruppen (Verletzungen, Ereignisse, Markt, Finanzen, Sponsoren) mit Bild, Sprung in den Reiter und „Nicht mehr im Fenster zeigen“; An/Aus je Gruppe unter Hauptmenü › Einstellungen. Wartet während eines Live-Spiels.
+  - **Entscheidungen als Fenster** (E-05): Zufallsereignisse öffnen ein eigenes Fenster mit Bild und Antworten, „Später entscheiden“ lässt die Karte im Reiter Woche.
+  - „Konkurrenz bessert nach“ kommt ins Fenster nur, wenn euer Angebot danach nicht mehr vorne liegt oder es eng wird (Text sagt es dazu). Eigener Spieler unterschreibt woanders → Fenster.
+  - **Fehler behoben:** Bei dünnem Kader (kein gesunder Feldspieler frei) hing der Spieltag fest – „KI stellt auf“ konnte nichts ersetzen, die Rückfrage blieb. Jetzt sperren Ausfälle ohne möglichen Ersatz nicht mehr (`lineupStuck`); Hinweis „Kein gesunder Ersatz im Kader: … muss trotz Ausfall ran“.
+  - Spielverhalten unverändert (Fingerabdruck ohne Meldungen gleich), neue Basis gespeichert (Meldungen haben ein neues Feld). Tests 133 grün.
 - 01.12.2026 **Paket „Bedienung 3“** (online 01.12.2026, Zweig `bedienung-3`, Wunsch Matthias):
   - **T-11** Knopf „Woche starten“ heißt jetzt **„Zum nächsten Spiel“** (mit Tooltip); Texte in Wochenplan, Tour und `docs/training.md` angepasst. „Nächste Woche starten“ nach dem letzten Spiel bleibt.
   - **T-09** Aufstellung neu: links die **vollständige Spielerliste** (Sturm, Verteidigung, Tor; je Spieler aktuelle Position wie „S2 LW“ oder „Tribüne“, Fitness, Stärke, ✚ verletzt), am PC unter der Kopfzeile fest stehend; rechts die Reihen, Über-/Unterzahl, Kapitän und Eiszeit untereinander. Beim Ziehen scrollt die Seite am oberen/unteren Rand mit – jede Position ist per Drag & Drop erreichbar. Am Handy Liste oben (eigener Scrollbereich), Ziehen über den Griff ⠿, Auswahl ▾ bleibt.

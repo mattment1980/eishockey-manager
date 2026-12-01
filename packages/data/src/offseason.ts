@@ -113,7 +113,7 @@ export function advanceOffseason(world: World): World {
       w = dev;
       if (human) {
         testDay = buildTestDay(prev, w, report, human.id);
-        w = { ...w, market: { ...w.market, news: [{ date: target, kind: 'info' as const, mine: true, text: 'Tag der Leistungstests: Die Ergebnisse des Sommertrainings liegen vor (Spieltag › Sommerpause).' }, ...w.market.news].slice(0, 120) } };
+        w = { ...w, market: { ...w.market, news: [{ date: target, kind: 'info' as const, mine: true, topic: 'summer' as const, text: 'Tag der Leistungstests: Die Ergebnisse des Sommertrainings liegen vor (Spieltag › Sommerpause).' }, ...w.market.news].slice(0, 120) } };
       }
       // Nachwuchsjahrgang für alle Vereine
       w = youthIntake(w, oldSeason + 1);

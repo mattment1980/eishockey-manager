@@ -200,7 +200,7 @@ export function progressRetrain(world: World, months: number, date: string): { w
     const to = p.retrain.to;
     const done = { ...applyRetrainBoost(p, to), position: to, retrain: null };
     if (p.contract && human.has(p.contract.clubId)) {
-      news.push({ date, text: `Umschulung abgeschlossen: ${p.firstName} ${p.lastName} spielt jetzt als ${to} (Stärke dort ${toDisplay(overall(done))}).`, kind: 'info', mine: true });
+      news.push({ date, text: `Umschulung abgeschlossen: ${p.firstName} ${p.lastName} spielt jetzt als ${to} (Stärke dort ${toDisplay(overall(done))}).`, kind: 'info', mine: true, topic: 'summer' });
     }
     return done;
   });

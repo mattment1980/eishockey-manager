@@ -3,6 +3,7 @@ import { regularTable, seasonLabel, stageLabel, OFFSEASON_PHASES, formatDate, co
 import { useStore } from '../../store.tsx';
 import { Crest } from '../../components/Crest.tsx';
 import { SoundCard } from '../../components/SoundCard.tsx';
+import { NewsSettingsCard } from '../../components/NewsDigest.tsx';
 import { download } from '../../download.ts';
 import { sound } from '../../sound.ts';
 import logo from '../../assets/logo-large.webp';
@@ -56,7 +57,7 @@ export function MainMenu({ onContinue, onNewGame, onEditor, onTour }: { onContin
                 <p className="muted small">Kommt nach Version 1.0. Das Einzelspiel funktioniert weiter komplett ohne Internet.</p>
               </section>
             )}
-            {panel === 'settings' && <SoundCard />}
+            {panel === 'settings' && <><SoundCard /><NewsSettingsCard /></>}
           </div>
         )}
         {help && <HelpSheet screen="Hauptmenü" onClose={() => setHelp(false)} onTour={() => { setHelp(false); if (club) onTour(); }} />}

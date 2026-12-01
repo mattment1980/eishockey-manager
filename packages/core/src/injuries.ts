@@ -1,4 +1,4 @@
-import type { World, Player, Injury, InjuryKind, Matchplan, Fixture, News, Club } from '@ehm/schema';
+import type { World, Player, Injury, InjuryKind, Matchplan, Fixture, News, NewsTopic, Club } from '@ehm/schema';
 import { compOf, rulesOf } from './leagues.ts';
 import type { MatchResult } from './engine/types.ts';
 import { addDays, daysBetween, hash01, formatDate } from './calendar.ts';
@@ -113,7 +113,7 @@ export function prognosisText(inj: Injury, date: string): string {
   return wk(lo) === wk(hi) ? `noch ca. ${wk(hi)} ${wk(hi) === 1 ? 'Woche' : 'Wochen'}` : `noch ${wk(lo)}–${wk(hi)} Wochen`;
 }
 
-const say = myNews;
+const say = (date: string, text: string, topic: NewsTopic = 'injury') => myNews(date, text, topic);
 /** gesammelte Meldungen (älteste zuerst) in den Ticker */
 const pushNews = (world: World, items: News[]): World => addNews(world, [...items].reverse());
 const humanClubId = (world: World) => humanClub(world)?.id;
@@ -189,7 +189,7 @@ export function healInjuries(world: World, date: string): World {
   const players = world.players.map((p) => {
     if (!p.injury || date < p.injury.out) return p;
     any = true;
-    if (p.contract?.clubId === me) news.push(say(p.injury.out, `Wieder fit: ${p.firstName} ${p.lastName} (${INJURY[p.injury.kind].label}) steht wieder zur Verfügung.`));
+    if (p.contract?.clubId === me) news.push(say(p.injury.out, `Wieder fit: ${p.firstName} ${p.lastName} (${INJURY[p.injury.kind].label}) steht wieder zur Verfügung.`, 'injury.back'));
     const entry = { kind: p.injury.kind, date: p.injury.date, days: daysBetween(p.injury.date, p.injury.out) };
     return { ...p, injury: null, injuries: [...p.injuries, entry].slice(-20) };
   });
@@ -301,7 +301,7 @@ export function serveSuspensions(world: World, fixtures: Fixture[]): World {
   });
   let w = { ...world, players };
   const human = humanClub(w);
-  for (const p of back) if (human && p.contract?.clubId === human.id) w = addNews(w, myNews(w.date, `${p.firstName} ${p.lastName} hat seine Sperre abgesessen und steht wieder zur Verfügung.`));
+  for (const p of back) if (human && p.contract?.clubId === human.id) w = addNews(w, myNews(w.date, `${p.firstName} ${p.lastName} hat seine Sperre abgesessen und steht wieder zur Verfügung.`, 'injury.back'));
   return w;
 }
 
@@ -327,6 +327,19 @@ export function lineupIssues(world: World, clubId: string, date = world.prepared
   return out;
 }
 
+/**
+ * Ausfälle, für die im ganzen Kader kein gesunder Ersatz da ist (dünner Kader): Der Spieler muss trotzdem ran –
+ * wie bei der KI. Sie sperren den Spieltag nicht (sonst hinge der Manager fest, „KI stellt auf“ kann nichts tun).
+ */
+export function lineupStuck(world: World, clubId: string, date = world.prepared ?? world.date): string[] {
+  const club = world.clubs.find((c) => c.id === clubId);
+  if (!club?.matchplan) return [];
+  const roster = world.players.filter((p) => p.contract?.clubId === clubId);
+  const { plan } = coverPlan(club.matchplan, roster, date);
+  const byId = new Map(roster.map((p) => [p.id, p]));
+  return [...new Set([...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies])].filter((id) => { const p = byId.get(id); return !!p && !isAvailable(p, date); });
+}
+
 /** „KI stellt auf“: Ausfälle in der Aufstellung des Vereins durch die besten freien Spieler ersetzen (Rest bleibt wie gespeichert) */
 export function coverLineup(world: World, clubId: string, date = world.prepared ?? world.date): World {
   const club = world.clubs.find((c) => c.id === clubId);
@@ -337,7 +350,7 @@ export function coverLineup(world: World, clubId: string, date = world.prepared 
   const byId = new Map(roster.map((p) => [p.id, p]));
   const news = swaps.map((x) => {
     const o = world.players.find((p) => p.id === x.out), n = byId.get(x.in);
-    return say(date, `Co-Trainer: Für ${o?.lastName ?? 'einen Abgang'} rückt ${n ? `${n.firstName} ${n.lastName}` : 'ein Ersatz'} in die Aufstellung.`);
+    return say(date, `Co-Trainer: Für ${o?.lastName ?? 'einen Abgang'} rückt ${n ? `${n.firstName} ${n.lastName}` : 'ein Ersatz'} in die Aufstellung.`, 'lineup.cover');
   });
   return pushNews({ ...world, clubs: world.clubs.map((c) => (c.id === clubId ? { ...c, matchplan: plan } : c)) }, news);
 }
