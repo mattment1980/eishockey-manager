@@ -4,7 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
-- 01.12.2026 **Balancing 2** (Zweig `balancing-2`, Vorschläge Matthias aus dem Langzeit-Test; enthält auch X-09 und die Langzeit-Skripte):
+- 01.12.2026 **Balancing 2** (online 01.12.2026, Zweig `balancing-2`, Vorschläge Matthias aus dem Langzeit-Test; enthält auch X-09 und die Langzeit-Skripte):
   - **M-05 Stärke:** `K`/`K_SHOT` 0,15 → 0,06. Siegchance bei +1 Stärkepunkt 69–71 % → 61–63 %, bei +3 92–93 % → 80–82 % (Ziel 75–80). Tore/Spiel unverändert im Ziel.
   - **S-17 Vereinslose:** wechseln jede Woche mit kleiner Chance ins Ausland und verschwinden (`market/abroad.ts`, `FREE_AGENTS`: 2 %/Woche, × 1,5 Ausländer, × 1,5 ab Stärke 11, × 1,3 ab 30 Jahren, unter 22 nie; nicht mit offenem Angebot oder Einsatz in der Saison; Meldung, wenn er auf der Beobachtungsliste stand). Polster beim Saisonwechsel 160 → 120 (`POOL_BUFFER`), starke Ausländer Liga 1 weniger (`STRONG_IMPORTS` 1,5/8/40 → 1/4/30). Starke Vereinslose zum Saisonstart 180 → 42.
   - **W-11 Preis-Index:** kehrt je Sommer um 25 % zum Grundniveau 1,0 zurück (`MARKET_PRICE.REVERT`). Nach 10 Saisons Liga 1 1,32 → 1,23, Liga 2 0,68 → 0,87.

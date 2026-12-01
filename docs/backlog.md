@@ -15,7 +15,7 @@ Stand: 01.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 
 ## 1 · Jetzt (höchstens 3, mit „fertig, wenn …“)
 
-Noch leer – nächste Triage mit Matthias (Balancing 2 auf Zweig `balancing-2`, wartet auf Freigabe).
+Noch leer – nächste Triage mit Matthias (Balancing 2 online 01.12.2026).
 
 ## 2 · Offene ToDos / Issues
 
