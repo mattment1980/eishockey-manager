@@ -29,6 +29,16 @@ export interface PageGuide {
 export const PAGE_GUIDES: PageGuide[] = [
   // ——— Verein ———
   {
+    id: 'overview.club', tab: 'overview', sub: 'club', group: 'Verein', title: 'Vereinsübersicht',
+    steps: [
+      { target: 'page-banner', title: 'Dein Verein', text: 'Die Startseite deines Vereins: wie es sportlich und wirtschaftlich steht und wie die Stimmung ist. Über die Leiste darunter geht es zu Finanzen, Stadion, Sponsoren und Standort.' },
+      { target: 'ov-hero', title: 'Auf einen Blick', text: 'Wappen, Vereinstyp und Halle. Der Vereinstyp – Traditionsverein, Mäzen, Konzern, Ausbildungsverein – bestimmt, wer dir in der Not hilft und wie geduldig der Vorstand ist.' },
+      { target: 'ov-mood', title: 'Stimmungsbarometer', text: 'Vorstand, Fans und Sponsoren. Das Vertrauen des Vorstands ist dein Job-Barometer: Fällt es zu tief, wirst du entlassen. Fans und Sponsoren wirken auf Zuschauer und Einnahmen.' },
+      { target: 'ov-groups', title: 'Sportlich, Wirtschaft, Kader', text: 'Die wichtigsten Zahlen nebeneinander: Tabelle, Kaderstärke und Saisonziel, Etat und Kontostand, Alter und Verletzte. Am Saisonziel misst dich der Vorstand.' },
+      { target: 'ov-row', title: 'Schlüsselspieler und letzte Spiele', text: 'Deine stärksten Spieler und die jüngsten Ergebnisse. Ein Klick auf einen Spieler öffnet sein Profil.' },
+    ],
+  },
+  {
     id: 'overview.finances', tab: 'overview', sub: 'finances', group: 'Verein', title: 'Finanzen',
     steps: [
       { target: 'page-banner', title: 'Finanzen', text: 'Hier behältst du das Geld im Blick: was reinkommt, was rausgeht und wo dein Konto am Saisonende landet. Der Vorstand misst dich daran.' },
@@ -39,6 +49,38 @@ export const PAGE_GUIDES: PageGuide[] = [
       { target: 'fin-payroll', title: 'Gehaltsetat', text: 'Gehälter, Nebenleistungen und Staff gegen deinen Gehaltsrahmen. Überziehst du ihn, verliert der Vorstand jeden Monat Vertrauen – und wer aufsteigen will, darf ihn höchstens um 5 % überziehen und muss die Saison im Plus beenden (Aufstiegslizenz).' },
       { target: 'fin-ledger', title: 'Einnahmen und Ausgaben', text: 'Jede Position einzeln: Tickets, Sponsoren, Medien, Gehälter, Reisen und so weiter. Gut, um herauszufinden, wo das Geld wirklich hingeht.' },
       { title: 'Wenn es eng wird', text: 'Rutscht das Konto ins Minus, kosten Zinsen und Vertrauen. Unter der Kreditlinie gibt es eine Transfersperre, und ein Minus zum Saisonende kürzt den nächsten Etat. Tief im Minus wird es ein Sanierungsfall. Also: lieber früh sparen als spät retten.' },
+    ],
+  },
+  // ——— Verein (weitere) ———
+  {
+    id: 'overview.stadium', tab: 'overview', sub: 'stadium', group: 'Verein', title: 'Stadion',
+    steps: [
+      { target: 'page-banner', title: 'Stadion', text: 'Alles rund um deine Heimspiele: Preise, Catering, Aktionen am Spieltag und wie voll die Halle ist.' },
+      { target: 'st-kpis', title: 'Kennzahlen', text: 'Zuschauerschnitt, ausverkaufte Spiele, mittlerer Ticketpreis, Stimmung und wie sehr dich deine Fans tragen. Eine volle Halle mit guter Stimmung hilft auch auf dem Eis.' },
+      { target: 'st-next', title: 'Nächstes Heimspiel', text: 'Wie viele Zuschauer erwartet werden. Gegner, Tabellenplatz, Derby, Wochentag und Stimmung spielen mit – die genaue Zahl gibt es erst am Spieltag.' },
+      { target: 'st-prices', title: 'Eintrittspreise', text: 'Deine Ticketpreise, dazu Aufschläge für Playoffs und Topspiele. Zu teuer kostet Zuschauer und Stimmung, zu billig verschenkt Geld. Ein maßvoller Aufschlag in den Playoffs wird gern bezahlt.' },
+      { target: 'st-catering', title: 'Catering und Fanshop', text: 'Selbst betreiben bringt mehr bei voller Halle, verpachten ist sicherer. Je nach Zuschauerzahl lohnt sich das eine oder das andere.' },
+      { target: 'st-actions', title: 'Spieltagsaktionen', text: 'Familientag, Business-Spieltag, Fan-Tag mit Choreo, Retro-Spiel und mehr: Sie locken Zuschauer, heben die Stimmung oder erfüllen Pflichttermine deiner Sponsoren.' },
+      { target: 'st-games', title: 'Heimspiele der Saison', text: 'Alle Heimspiele mit Zuschauern und Einnahmen – gut, um zu sehen, welche Preise und Aktionen funktioniert haben.' },
+    ],
+  },
+  {
+    id: 'overview.sponsors', tab: 'overview', sub: 'sponsors', group: 'Verein', title: 'Sponsoren',
+    steps: [
+      { target: 'page-banner', title: 'Sponsoren', text: 'Deine Partner, ihre Flächen und neue Angebote. Sponsoring ist eine der größten Einnahmen – hier lohnt sich Sorgfalt.' },
+      { target: 'sp-kpis', title: 'Kennzahlen', text: 'Was fest reinkommt, welche Boni möglich sind, wie viele Pflichttermine anstehen und wie zufrieden die Sponsoren sind.' },
+      { target: 'market-value', title: 'Ansehen bei Sponsoren', text: 'Wie interessant dein Verein für Partner ist. Es hängt an Stadt, Vereinstyp, Fans, Erfolg und deiner Sponsorenarbeit – und danach richten sich alle Angebote.' },
+      { target: 'sp-partners', title: 'Eure Partner im Blick', text: 'Welche Flächen belegt sind – Hauptsponsor, Ärmel, Helm, Bande, Eisfläche, Hallenname und mehr – und welche noch frei sind.' },
+      { target: 'sp-manager', title: 'Geschäftsführer', text: 'Ein guter Geschäftsführer holt mehr aus Verhandlungen heraus. Ohne ihn verhandelst du selbst. Kandidaten findest du im Staff-Markt.' },
+      { target: 'sp-slot', title: 'Flächen und Angebote', text: 'Je Fläche siehst du den laufenden Vertrag und neue Angebote. Achte nicht nur auf die Summe: Boni, Laufzeit und Pflichttermine gehören dazu. Halte Termine ein, dann bleiben die Partner treu.' },
+    ],
+  },
+  {
+    id: 'overview.location', tab: 'overview', sub: 'location', group: 'Verein', title: 'Standort',
+    steps: [
+      { target: 'page-banner', title: 'Standort', text: 'Deine Stadt und deine Fans. Beides ändert sich nur langsam, bestimmt aber, wie viel Geld und Zuschauer möglich sind.' },
+      { target: 'loc-kpis', title: 'Stadt und Fanbasis', text: 'Die Größe der Stadt, deine Fanbasis und wie treu die Fans im Schnitt sind. Größere Städte locken mehr Sponsoren.' },
+      { target: 'fan-segments', title: 'Fangruppen', text: 'Treue Fans, Gelegenheitsbesucher und Familien, Business-Kunden: Jede Gruppe reagiert anders auf Preise und Erfolg. Die Treue wächst einmal pro Saison – mit Eigengewächsen, guter Stimmung, einem schönen Hallenerlebnis und Erfolg. Ein Abstieg kostet viel.' },
     ],
   },
   // ——— Kader ———
@@ -59,6 +101,45 @@ export const PAGE_GUIDES: PageGuide[] = [
       { target: 'market-filters', title: 'Filter und Sortierung', text: 'Position, Alter, Stärke, Nation und mehr. Stärke und Talent siehst du nur so genau, wie deine Scouts einen Spieler kennen – je mehr Punkte, desto sicherer die Einschätzung.' },
       { target: 'market-list', title: 'Die Liste', text: '„Verhandelbar“ heißt: Du kannst jetzt bieten. Du siehst auch, wie viele andere Vereine schon ein Angebot abgegeben haben und ob deins gerade vorne liegt. Klick auf den Spieler, um ein Angebot zu machen.' },
       { title: 'Was zieht einen Spieler?', text: 'Nicht nur Geld: Rolle und Eiszeit, die Liga, deine Perspektive und wie gut er zu deiner Stadt passt. Junge Spieler gehen ungern eine Liga tiefer. Vereinslose warten nicht ewig – manche wechseln irgendwann ins Ausland.' },
+    ],
+  },
+  // ——— Kader (weitere) ———
+  {
+    id: 'roster.locker', tab: 'roster', sub: 'locker', group: 'Kader', title: 'Kabine',
+    steps: [
+      { target: 'page-banner', title: 'Kabine', text: 'Wie es in der Mannschaft aussieht: Klima, Moral, Charaktere und wer mit wem gut kann.' },
+      { target: 'lk-climate', title: 'Teamklima', text: 'Die Stimmung im ganzen Team. Ein gutes Klima hält die Moral oben, Grüppchen und Streit ziehen sie runter.' },
+      { target: 'lk-hints', title: 'Hinweise', text: 'Worauf du achten solltest: unzufriedene Spieler, Reibung zwischen Charakteren, Wünsche nach mehr Eiszeit.' },
+      { target: 'lk-chem', title: 'Reihen-Eingespieltheit', text: 'Reihen, die oft zusammen spielen, werden besser – lass sie also nicht ständig auseinanderreißen. Passen Charaktere nicht zusammen, gibt es Reibung.' },
+      { target: 'lk-morale', title: 'Moral', text: 'Moral steigt mit Siegen, Eiszeit und lockerem Training und sinkt bei Niederlagen, harter Belastung und Bankdrücken.' },
+      { target: 'lk-chars', title: 'Charaktere', text: 'Leader, Teamplayer, Hitzkopf, Diva, Kabinenclown und mehr: Charakterzüge prägen Kabine und Spiel. Ein guter Kapitän und ein paar Teamplayer halten den Laden zusammen.' },
+    ],
+  },
+  {
+    id: 'roster.planner', tab: 'roster', sub: 'planner', group: 'Kader', title: 'Kaderplaner',
+    steps: [
+      { target: 'page-banner', title: 'Kaderplaner', text: 'Der Blick auf die nächste Saison: Wer bleibt, wer geht, wer kommt, und was das kostet.' },
+      { target: 'pl-summary', title: 'Kader nächste Saison', text: 'So viele Spieler hast du für die nächste Saison sicher, wie viele Ausländerlizenzen belegt sind und welche Kosten schon gebunden sind.' },
+      { target: 'pl-expiring', title: 'Vertrag läuft aus', text: 'Hier entscheidest du, wen du verlängern willst. Ab November kann jeder Verein um deine Spieler mit auslaufendem Vertrag werben – rechtzeitig handeln lohnt sich.' },
+      { target: 'pl-new', title: 'Neuzugänge und Abgänge', text: 'Wer schon für die nächste Saison unterschrieben hat und wer dich verlässt.' },
+      { target: 'pl-contracted', title: 'Unter Vertrag', text: 'Alle mit laufendem Vertrag. Achte auf lange, teure Verträge älterer Spieler – die werden schnell zur Last.' },
+    ],
+  },
+  {
+    id: 'roster.scouting', tab: 'roster', sub: 'scouting', group: 'Kader', title: 'Scouting',
+    steps: [
+      { target: 'page-banner', title: 'Scouting', text: 'Was deine Scouts über Spieler anderer Vereine wissen. Ohne Scouting kaufst du die Katze im Sack.' },
+      { target: 'sc-leagues', title: 'Ligen beobachten', text: 'Wähle, welche Ligen deine Scouts im Blick haben. Scouts und ihre Regionen verwaltest du unter Staff.' },
+      { target: 'sc-status', title: 'Vereinslos, unter Vertrag, beobachtet', text: 'Filter nach Vertragslage. Spieler auf deiner Beobachtungsliste haben bei den Scouts Vorrang – so lernst du Wunschkandidaten schnell kennen.' },
+      { target: 'sc-list', title: 'Wissensstand', text: 'Die Punkte zeigen, wie gut du einen Spieler kennst. Wenig Wissen heißt: Stärke und Talent sind nur grob geschätzt. Erst bei vollem Wissen siehst du die echten Werte.' },
+    ],
+  },
+  {
+    id: 'roster.youth', tab: 'roster', sub: 'youth', group: 'Kader', title: 'Nachwuchs',
+    steps: [
+      { target: 'page-banner', title: 'Nachwuchs', text: 'Deine Talente aus dem eigenen Nachwuchs. Eigengewächse sind günstig, machen die Fans treuer – und manchmal wird aus einem 17-Jährigen ein Star.' },
+      { target: 'yo-class', title: 'Nachwuchsjahrgang', text: 'Die Talente des aktuellen Jahrgangs. Mit einem Fördervertrag holst du sie in den Kader, mit „Freigeben“ lässt du sie gehen. Wie gut die Jahrgänge sind, hängt auch von deiner Investition in den Nachwuchs ab.' },
+      { target: 'yo-young', title: 'Junge Spieler im Kader', text: 'Deine Spieler bis 21. Sie entwickeln sich am schnellsten – vor allem mit Eiszeit, einem guten Trainer und Einzeltraining.' },
     ],
   },
   // ——— Reihen ———
@@ -120,6 +201,16 @@ export const PAGE_GUIDES: PageGuide[] = [
       { target: 'tr-help', title: 'So wirkt das Training', text: 'Die Kurzanleitung zu allen Schwerpunkten und Härtestufen – zum Nachschlagen, wenn du selbst planst.' },
     ],
   },
+  // ——— Staff ———
+  {
+    id: 'staff', tab: 'staff', group: 'Training und Staff', title: 'Staff',
+    steps: [
+      { target: 'page-banner', title: 'Staff', text: 'Dein Team hinter dem Team: Trainer, Scouts, Ärzte, Physios und der Geschäftsführer. Oben rechts siehst du, was alle zusammen kosten.' },
+      { target: 'staff-med', title: 'Medizinische Abteilung', text: 'Ärzte und Physios sorgen dafür, dass Verletzte schneller zurückkommen und seltener rückfällig werden.' },
+      { target: 'staff-team', title: 'Deine Leute', text: 'Jede Person mit Stärken und Vertrag. Der Cheftrainer prägt Taktik, Entwicklung und wie viele Coaching-Regeln greifen. Scouts setzt du hier auf Regionen an.' },
+      { target: 'staff-market', title: 'Staff-Markt', text: 'Hier findest du neue Leute. Gute Leute kosten mehr Gehalt – rechne nach, ob sich das lohnt. Der Staff zählt mit zum Gehaltsrahmen.' },
+    ],
+  },
   // ——— Woche ———
   {
     id: 'match', tab: 'match', group: 'Woche und Ligen', title: 'Woche',
@@ -132,6 +223,44 @@ export const PAGE_GUIDES: PageGuide[] = [
       { target: 'week-next', title: 'Nächstes Spiel', text: 'Gegner, Stärkevergleich und bei Heimspielen die erwarteten Zuschauer.' },
       { target: 'week-locker', title: 'Kabine', text: 'Wie es der Mannschaft geht: Fitness, Moral, Form und wer verletzt oder angeschlagen ist. Angeschlagene kannst du spielen lassen – mit Risiko.' },
       { target: 'week-news', title: 'Nachrichten', text: 'Alles, was im Verein und in der Liga passiert. Wichtiges kommt zusätzlich im Fenster „Neues aus dem Verein“; welche Gruppen dort auftauchen, stellst du im Fenster selbst ein.' },
+    ],
+  },
+  // ——— Ligen ———
+  {
+    id: 'league.table', tab: 'league', sub: 'table', group: 'Woche und Ligen', title: 'Ligen: Tabelle',
+    steps: [
+      { target: 'page-banner', title: 'Ligen', text: 'Tabellen, Spiele, Playoffs und Statistiken aller Ligen. Deine Liga ist mit ★ markiert.' },
+      { target: 'league-pick', title: 'Liga wählen', text: 'Hier wechselst du die Liga – auch, um mal nach oben zu schielen oder Spieler in tieferen Ligen zu entdecken.' },
+      { target: 'league-table', title: 'Tabelle', text: 'Die Farben zeigen, wer direkt in die Playoffs kommt, wer in die Pre-Playoffs muss und wer gegen den Abstieg spielt. Wer aufsteigt, braucht außerdem eine Lizenz: Plus zum Saisonende und Gehaltsrahmen höchstens um 5 % überzogen.' },
+    ],
+  },
+  {
+    id: 'league.games', tab: 'league', sub: 'games', group: 'Woche und Ligen', title: 'Ligen: Spiele',
+    steps: [
+      { target: 'page-banner', title: 'Spiele', text: 'Der Spielplan der Liga, Spieltag für Spieltag.' },
+      { target: 'league-days', title: 'Spieltage', text: 'Blättere durch die Spieltage. Ein Klick auf ein gespieltes Spiel öffnet den Spielbericht mit Torfolge und Strafen.' },
+      { target: 'league-mine', title: 'Eure Saison', text: 'Alle deine Spiele als Formstreifen – auch hier öffnet ein Klick den Spielbericht.' },
+    ],
+  },
+  {
+    id: 'league.playoffs', tab: 'league', sub: 'playoffs', group: 'Woche und Ligen', title: 'Ligen: Playoffs',
+    steps: [
+      { target: 'page-banner', title: 'Playoffs', text: 'Nach der Hauptrunde geht es in Serien weiter: Pre-Playoffs, Playoffs und Playdowns gegen den Abstieg.' },
+      { target: 'league-playoffs', title: 'Serien', text: 'Jede Serie mit Stand und Siegern. Der Meister ist sportlich für den Aufstieg qualifiziert – ohne Lizenz rückt der Nächste nach.' },
+    ],
+  },
+  {
+    id: 'league.stats', tab: 'league', sub: 'stats', group: 'Woche und Ligen', title: 'Ligen: Spieler',
+    steps: [
+      { target: 'page-banner', title: 'Spielerstatistik', text: 'Die besten Spieler der Liga: Punkte, Tore, Vorlagen, Torhüter und mehr.' },
+      { target: 'league-stats', title: 'Ranglisten', text: 'Wähle oben die Kategorie und Hauptrunde oder Playoffs. Gut, um Spieler für deinen Transfermarkt zu entdecken – ein Klick öffnet das Profil.' },
+    ],
+  },
+  {
+    id: 'league.teams', tab: 'league', sub: 'teams', group: 'Woche und Ligen', title: 'Ligen: Teams',
+    steps: [
+      { target: 'page-banner', title: 'Teamstatistik', text: 'Wie die Mannschaften spielen: Tore, Schüsse, Überzahl, Unterzahl und mehr.' },
+      { target: 'league-teams', title: 'Vergleich', text: 'Wähle oben die Ansicht und sortiere, um zu sehen, wo du stehst – auch frühere Saisons. Schwache Unterzahl? Dann lohnt sich ein Blick auf Taktik und Training.' },
     ],
   },
 ];

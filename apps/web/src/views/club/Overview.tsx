@@ -73,7 +73,7 @@ function ClubOverview({ go }: { go: (t: Tab) => void }) {
 
   return (
     <div className="stack">
-      <section className="ov-hero" style={style}>
+      <section data-tour="ov-hero" className="ov-hero" style={style}>
         <div className="ov-hero-club arena">
           <span className="ov-crest"><Crest club={club} size={92} /></span>
           <div className="ov-hero-text">
@@ -82,7 +82,7 @@ function ClubOverview({ go }: { go: (t: Tab) => void }) {
             <span>{club.arena.name} · {club.arena.capacity.toLocaleString('de-DE')} Plätze</span>
           </div>
         </div>
-        <div className="ov-mood">
+        <div data-tour="ov-mood" className="ov-mood">
           <h3>Stimmungsbarometer</h3>
           <Meter label="Vorstand" value={`${trust} %`} pct={trust} tone={trust < 30 ? 'warn' : 'ice'} tip="Vertrauen des Vorstands in dich als Manager" />
           <Meter label="Fans" value={`${MOOD_LABEL(fans)} · ${Math.round(fans)}`} pct={fans} tip="Fanstimmung (0–100): wirkt auf die Zuschauerzahl (bis ±10 % der Halle). Steigt mit Siegen und Fan-Aktionen." />
@@ -90,7 +90,7 @@ function ClubOverview({ go }: { go: (t: Tab) => void }) {
         </div>
       </section>
 
-      <section className="ov-groups">
+      <section data-tour="ov-groups" className="ov-groups">
         <div className="ov-group">
           <h3>Sportlich</h3>
           <dl>
@@ -123,7 +123,7 @@ function ClubOverview({ go }: { go: (t: Tab) => void }) {
         </div>
       </section>
 
-      <section className="ov-row">
+      <section data-tour="ov-row" className="ov-row">
         <div className="card ov-stars">
           <h3>Schlüsselspieler</h3>
           <div className="ov-star-grid">

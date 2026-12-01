@@ -34,20 +34,20 @@ export function Locker() {
 
   return (
     <div className="stack">
-      <section className="card">
+      <section data-tour="lk-climate" className="card">
         <div className="row-between"><h3>Teamklima</h3><b className="rating">{data.climate}</b></div>
         <div className="meter big"><div style={{ width: `${data.climate}%` }} /></div>
         <p className="muted small">{moodLabel(data.climate)} · Kapitän: {data.captain ? <PlayerName p={data.captain} full /> : '–'}{plan.captain ? '' : ' (automatisch)'} · Das Klima verschiebt die Tagesform der ganzen Mannschaft leicht.</p>
       </section>
 
       {data.issues.length > 0 && (
-        <section className="card">
+        <section data-tour="lk-hints" className="card">
           <h3>Hinweise</h3>
           <ul className="plain">{data.issues.map((i, k) => <li key={k} className={i.level === 'bad' ? 'neg small' : 'small'}>{i.level === 'bad' ? '⚠ ' : '• '}{i.text}</li>)}</ul>
         </section>
       )}
 
-      <section className="card">
+      <section data-tour="lk-chem" className="card">
         <h3>Reihen-Eingespieltheit (Chemie)</h3>
         <ul className="plain">
           {plan.forwardLines.map((l, i) => (
@@ -60,7 +60,7 @@ export function Locker() {
         <p className="muted small">Die Eingespieltheit einer Reihe wächst mit jedem gemeinsamen Spiel und im Trainingslager, verblasst bei Trennung und hängt von den Charakteren ab. Eingespielte Reihen spielen etwas besser, Reibung kostet entsprechend.</p>
       </section>
 
-      <section className="card">
+      <section data-tour="lk-morale" className="card">
         <h3>Moral</h3>
         <ul className="plain">
           {sorted.map((p) => (
@@ -74,7 +74,7 @@ export function Locker() {
         </ul>
       </section>
 
-      <section className="card">
+      <section data-tour="lk-chars" className="card">
         <h3>Charaktere</h3>
         <ul className="plain">
           {personality.map((p) => (

@@ -38,7 +38,7 @@ export function SponsorsView() {
 
   return (
     <div className="stack">
-      <section className="kpis">
+      <section data-tour="sp-kpis" className="kpis">
         <div className="kpi" data-tip="Summe der Grundbeträge pro Saison (Business-Club schwankt mit der Sponsorenstimmung)"><span>Sponsoring fix</span><strong>{euro(Math.round(fix))}</strong></div>
         <div className="kpi" data-tip="Alle Boni zusammen, wenn jedes Ziel erreicht wird"><span>Boni möglich</span><strong>{euro(bonusMax)}</strong></div>
         <div className="kpi" data-tip="Pflichttermine der Partner in dieser Saison. Erfüllt werden sie mit der Spieltagsaktion „Business-Spieltag“ (Verein › Stadion) und dem Termin „Werbedreh“ beim Wochenstart. Fehlende Termine kosten am Saisonende Zufriedenheit."><span>Pflichttermine offen</span><strong className={termineOpen > 0 ? '' : 'up'}>{termineOpen} von {termineAll}</strong></div>
@@ -47,7 +47,7 @@ export function SponsorsView() {
 
       <MarketValueCard />
 
-      <section className="card">
+      <section data-tour="sp-partners" className="card">
         <div className="row-between">
           <h3>Eure Partner im Blick</h3>
           <span className="muted small">{deals.length} von {SLOT_ORDER.length} Flächen belegt{world.offseason ? ` · Stand ${seasonLabel(season)}` : ''}</span>
@@ -55,7 +55,7 @@ export function SponsorsView() {
         <SponsorShowcase club={club} season={season} />
       </section>
 
-      <section className="card">
+      <section data-tour="sp-manager" className="card">
         <div className="row-between">
           <h3>Geschäftsführer</h3>
           {gm && <span className="muted small">{gm.staff.firstName} {gm.staff.lastName} · Vermarktung {gm.skill}</span>}
@@ -85,7 +85,7 @@ export function SponsorsView() {
         const nextDeal = world.offseason ? dealOf(club, slot, nextSeason) : deal;
         const slotOffers = offers.filter((o) => o.slot === slot).sort((a, b) => offerValue(b) - offerValue(a));
         return (
-          <section key={slot} className={`card sp-slot${!deal ? ' empty' : ''}`}>
+          <section key={slot} className={`card sp-slot${!deal ? ' empty' : ''}`} data-tour={slot === SLOT_ORDER[0] ? 'sp-slot' : undefined}>
             <div className="row-between">
               <div>
                 <h3>{SLOT[slot].label}</h3>

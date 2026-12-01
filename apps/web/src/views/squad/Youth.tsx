@@ -17,7 +17,7 @@ export function YouthDecisions({ compact }: { compact?: boolean }) {
   const open = youthOf(world, club.id);
   if (!open.length) return compact ? null : <p className="muted small">Kein offener Jahrgang. Der nächste kommt im Sommer (Sommerpause, Phase „Sommertraining“).</p>;
   return (
-    <section className="card flush">
+    <section data-tour="yo-class" className="card flush">
       <h3 className="card-title">Nachwuchsjahrgang {world.season + 1} · {open.length} Talente</h3>
       <p className="muted small pad">Fördervertrag: {YOUTH.YEARS} Jahre, {euro(YOUTH.SALARY)} pro Jahr, ab der neuen Saison. Nicht übernommene Talente werden beim Saisonwechsel vereinslos – dann können andere Vereine sie holen.</p>
       <ul className="roster">
@@ -57,7 +57,7 @@ export function Youth() {
         <span className="tag" data-tip="Qualität der Nachwuchsarbeit: bester Entwicklungswert im Trainerteam. Beeinflusst Größe und Stärke des jährlichen Jahrgangs.">Nachwuchsarbeit {academy}/20</span>
       </div>
       <YouthDecisions />
-      <section className="card flush">
+      <section data-tour="yo-young" className="card flush">
         <h3 className="card-title">Junge Spieler im Kader (bis 21)</h3>
         {prospects.length === 0 ? <p className="muted pad">Keine jungen Spieler im Kader.</p> : (
           <ul className="roster">

@@ -46,14 +46,14 @@ export function Scouting() {
 
       <div className="filter-row">
         <span data-tip="Deine Scouts arbeiten nach der Beobachtungsliste die Spieler der gewählten Ligen ab – unabhängig von ihrer Einsatzregion.">Ligen scouten</span>
-        <div className="chip-row">
+        <div className="chip-row" data-tour="sc-leagues">
           {leaguesByLevel(world).filter((l) => l.playable).map((l) => (
             <button key={l.id} className={`fchip ${st?.leagues.includes(l.id) ? 'on' : ''}`} onClick={() => toggleScoutLeague(l.id)} data-tip={l.name}>👁 {leagueShort(l)}</button>
           ))}
         </div>
       </div>
 
-      <div className="segmented small-seg">
+      <div className="segmented small-seg" data-tour="sc-status">
         {([['free', 'Vereinslos'], ['league', 'Unter Vertrag'], ['watch', `Beobachtet (${st?.watch.length ?? 0})`]] as [StatusFilter, string][]).map(([id, l]) => (
           <button key={id} className={status === id ? 'on' : ''} onClick={() => setStatus(id)}>{l}</button>
         ))}
@@ -65,7 +65,7 @@ export function Scouting() {
       </div>
       {showFilters && <FilterPanel f={f} setF={setF} nations={nations} salary={false} contract={status === 'league'} world={world} />}
       <p className="muted small">{list.length} Spieler gefunden</p>
-      <section className="card flush">
+      <section data-tour="sc-list" className="card flush">
         <ul className="roster">
           {list.length === 0 && <li className="muted">Keine Spieler gefunden.</li>}
           {list.slice(0, 80).map(({ p, v }) => (

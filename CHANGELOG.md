@@ -4,6 +4,11 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 01.12.2026 **T-12 Tutorial, Pakete 1 + 2** (Zweig `t12-tutorial`):
+  - **Seiten-Touren:** Jede der 24 Unterseiten der Saison (Verein ×5, Kader ×6, Reihen, Taktik ×4, Training, Staff, Woche, Ligen ×5) hat ein „?“ oben rechts im Seitenkopf, das genau diese Seite erklärt (2–8 Schritte: wozu, was siehst du, was kannst du tun, worauf achten). Kein Autostart. Inhalte als Daten in `web/src/tutorial/pages.ts`, Unterseiten über `useSubPage` (`guide.tsx`), damit Tour und Handbuch sie öffnen können.
+  - **Handbuch** statt Hilfeseite: dieselben Texte nach Bereichen, mit Suche und „Auf der Seite zeigen“; häufige Fragen bleiben. Einstiegs-Tour mit neuem Schritt zum „?“. Hohe Bereiche: Tour scrollt zum Anfang, Blase unten.
+  - **Keine Engine-Zahlen in der Oberfläche** (Matthias): Fitness, angeschlagen spielen, fremde Position (Aufstellung jetzt „↓“ und „etwas/deutlich/viel schwächer“), Taktik- und Reihen-Eingespieltheit, Trainingswirkung, Entwicklungstempo („Hilft gerade/Bremst gerade“), Heimvorteil im Stadion („normal/stark …“) in Worten.
+  - Test `tests/tutorial.test.ts`: eindeutige Kennungen, jede Zielmarke steht in der Oberfläche, keine Prozentwirkungen in Tour-Texten. 146 Tests grün, Fingerabdruck unverändert. Offen: Paket 3 (Sommerpause, Hinweise beim ersten Auftreten).
 - 01.12.2026 **Triage: W-12 + W-13** (online 01.12.2026, Zweig `triage-3`, Triage Matthias 01.12.2026):
   - **W-13 Tausch bei vollem Kader:** Ab 6 % freiem Rahmen darf die KI einen Spieler über `ROSTER_CAP` verpflichten und löst danach den Schwächsten einer Positionsgruppe über ihrem Ziel gegen Abfindung (50 % der Restkosten) auf (`aiRosterTrim` in `market/release.ts`, `AI_MONEY.SWAP_*`); ebenso beim Aufrüsten im Sommer (`summerUpgrades`). Liga 1: Rahmen 92 → 97 % genutzt, Ergebnis +4,0 → +0,4 % vom Umsatz, Preis-Index nach 10 Saisons 1,23 → 1,04.
   - **W-12 Startwelt:** Generator rechnet Nebenleistungen in den Kader ein und passt nach der Etatplanung ein zweites Mal an; `SALARY.FIT_SHARE` 0,95 → 0,99. Startkader 108–113 % → 96–98 % des Gehaltsrahmens; Startstärke Liga 1/2/3 ≈ −0,15/−0,35/−0,4 (Liga 3 startet bei ≈ 8,1–8,5 und steigt in 10 Saisons auf Ø 8,8).

@@ -13,7 +13,7 @@ export function LocationView() {
   const cls = cityClassOf(club);
   return (
     <div className="stack">
-      <section className="kpis">
+      <section data-tour="loc-kpis" className="kpis">
         <div className="kpi" data-tip="Einwohnerklasse der Stadt – bestimmt den Standort-Faktor im Ansehen bei Sponsoren"><span>Stadt</span><strong>Klasse {cls}</strong></div>
         <div className="kpi"><span>Vereinstyp</span><strong>{PROFILE_LABEL[club.profile]}</strong></div>
         <div className="kpi"><span>Liga</span><strong>{leagueOfClub(world, club.id).name}</strong></div>

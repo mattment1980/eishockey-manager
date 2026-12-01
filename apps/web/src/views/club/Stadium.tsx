@@ -24,9 +24,10 @@ const num = fmtNum;
 const shortDate = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' });
 const tk = (v: number) => fmtK(v);
 /** Heimvorteil im Verhältnis zum Liga-Standard */
+/** Heimvorteil in Worten (T-12: keine Engine-Zahlen in der Oberfläche) */
 const edgeText = (e: number) => {
   const r = e / ENGINE_CONSTANTS.HOME;
-  return `${r >= 1 ? '+' : ''}${Math.round((r - 1) * 100)} % ggü. Standard`;
+  return r >= 1.15 ? 'sehr stark' : r >= 1.03 ? 'stark' : r > 0.97 ? 'normal' : r > 0.85 ? 'schwach' : 'kaum spürbar';
 };
 
 function homeFixtures(world: World, club: Club): Fixture[] {
@@ -47,12 +48,12 @@ export function StadiumView() {
 
   return (
     <div className="stack">
-      <section className="kpis">
+      <section data-tour="st-kpis" className="kpis">
         <div className="kpi" data-tip={`${club.arena.name}: ${num(club.arena.capacity)} Plätze`}><span>Ø Zuschauer</span><strong>{games.length ? `${num(avg)} (${Math.round((avg / club.arena.capacity) * 100)} %)` : '–'}</strong></div>
         <div className="kpi" data-tip="Ausverkaufte Heimspiele (mindestens 98 % der Plätze belegt)"><span>Ausverkauft</span><strong>{sold} von {games.length}</strong></div>
         <div className="kpi" data-tip="Durchschnittlicher Eintrittspreis über alle Platzbereiche (Preise unten einstellbar)"><span>Ticketpreis Ø</span><strong>{euro(club.finances.ticketPrice)}</strong></div>
         <div className="kpi" data-tip="Stimmung in der Halle (0–100): Auslastung, Stehplatzanteil, Fanstimmung, Derby, Playoffs, Aktionen"><span>Stimmung Ø</span><strong>{games.length ? `${ATMOSPHERE_LABEL(atm)} (${Math.round(atm)})` : '–'}</strong></div>
-        <div className="kpi" data-tip="Heimvorteil in der Spiel-Engine aus Menge (Auslastung) und Art (Stimmung) der Zuschauer"><span>Heimvorteil Ø</span><strong>{games.length ? edgeText(edge) : '–'}</strong></div>
+        <div className="kpi" data-tip="Wie sehr dich deine Zuschauer tragen – volle Halle und gute Stimmung helfen auf dem Eis"><span>Heimvorteil Ø</span><strong>{games.length ? edgeText(edge) : '–'}</strong></div>
         <div className="kpi" data-tip="Fanbasis (langfristig, ändert sich beim Saisonwechsel) und Fanstimmung (kurzfristig)"><span>Fanbasis / Stimmung</span><strong>{Math.round(club.fanBase)} / {MOOD_LABEL(club.mood.fans)}</strong></div>
       </section>
 
@@ -89,7 +90,7 @@ function NextGame({ club, fixture }: { club: Club; fixture: Fixture }) {
   const out = useMemo(() => attendanceOutlook(world, fixture, fc), [world, fixture, fc]);
   const action = actionFor(world, club, fixture);
   return (
-    <section className="card">
+    <section data-tour="st-next" className="card">
       {(action || fc.derby) && <Scene img={action ? actionImage(action.id) : 'match/derby'} className="card-scene" />}
       <div className="row-between">
         <h3>Nächstes Heimspiel: <Opp id={fixture.away} /></h3>
@@ -120,7 +121,7 @@ function Prices({ club }: { club: Club }) {
     return { now: homeGameForecast(world, next), then: homeGameForecast(w, next) };
   }, [world, club.id, draft, changed, next]);
   return (
-    <section className="card">
+    <section data-tour="st-prices" className="card">
       <div className="row-between">
         <h3>Eintrittspreise</h3>
         <span className="muted small">Ø {euro(club.finances.ticketPrice)} je Platz</span>
@@ -183,7 +184,7 @@ function Catering({ club }: { club: Club }) {
   const sum = (k: string) => club.finances.ledger.reduce((t, m) => t + (m.items[k] ?? 0), 0);
   const costs = club.stadium.games.reduce((t, g) => t + g.costs, 0);
   return (
-    <section className="card">
+    <section data-tour="st-catering" className="card">
       <div className="scene-duo card-scene"><Scene img="stadium/catering" /><Scene img="stadium/fanshop" /></div>
       <h3>Catering &amp; Fanshop</h3>
       <div className="st-row small">
@@ -226,7 +227,7 @@ function Actions({ club, fixtures }: { club: Club; fixtures: Fixture[] }) {
   const gm = businessManager(world, club.id);
   if (!fixtures.length) return null;
   return (
-    <section className="card">
+    <section data-tour="st-actions" className="card">
       <div className="row-between">
         <h3>Spieltagsaktionen</h3>
         <span className="muted small">eine Aktion je Heimspiel · kostet keine Trainingseinheit</span>
@@ -275,7 +276,7 @@ function Reports({ club }: { club: Club }) {
   const games = [...club.stadium.games].reverse();
   if (!games.length) return <section className="card"><h3>Heimspiele</h3><p className="muted small">Noch kein Heimspiel in dieser Saison.</p></section>;
   return (
-    <section className="card">
+    <section data-tour="st-games" className="card">
       <h3>Heimspiele der Saison</h3>
       <div className="scroll-x">
         <table className="stats">

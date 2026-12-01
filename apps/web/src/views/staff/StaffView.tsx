@@ -70,7 +70,7 @@ export function StaffView() {
     <div className="stack">
       <PageBanner img="ui/tab-staff" title="Staff" sub="Trainer, Scouts, Medizin" help="staff" right={<>{staff.length} Personen<br />{euro(total)} / Jahr</>} />
 
-      <section className="card med-summary">
+      <section data-tour="staff-med" className="card med-summary">
         <Scene img="ui/tab-medizin" className="card-scene" />
         <h3>Medizinische Abteilung</h3>
         <div className="kpis">
@@ -85,7 +85,7 @@ export function StaffView() {
         const relevant = RELEVANT[s.role];
         const cost = severance(world, s);
         return (
-          <section key={s.id} className="card">
+          <section key={s.id} className="card" data-tour={s === staff[0] ? 'staff-team' : undefined}>
             <div className="row-between">
               <div className="staff-head">
                 <Avatar p={s} size={64} clubId={club.id} />
@@ -145,7 +145,7 @@ function StaffMarket() {
   const full = mine >= ROLE_LIMIT[role];
   const free = world.staff.filter((s) => !s.contract && s.role === role).sort((a, b) => b.ratings[ROLE_MAIN[role]] - a.ratings[ROLE_MAIN[role]]);
   return (
-    <section className="card">
+    <section data-tour="staff-market" className="card">
       <h3>Staff-Markt</h3>
       <p className="muted small">Vereinslose Trainer, Scouts und medizinisches Personal. Das Gehalt läuft monatlich über „Gehälter Staff“.</p>
       <div className="segmented small-seg">

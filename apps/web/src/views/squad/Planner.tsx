@@ -44,7 +44,7 @@ export function Planner() {
 
   return (
     <div className="stack">
-      <section className="card">
+      <section data-tour="pl-summary" className="card">
         <h3>Kader {next}/{String(next + 1).slice(2)}</h3>
         <div className="kpis inner">
           {(['F', 'D', 'G'] as const).map((g) => {
@@ -60,7 +60,7 @@ export function Planner() {
         <p className="muted small">{negotiationsOpen ? 'Verhandlungsphase läuft – andere Vereine bieten auch für deine Spieler mit auslaufendem Vertrag.' : `Verhandlungen über Vorverträge starten am 1. November. Offene Angebote: ${open.length}.`}</p>
       </section>
 
-      <section className="card flush">
+      <section data-tour="pl-expiring" className="card flush">
         <h3 className="card-title">Vertrag läuft aus ({expiring.length})</h3>
         <ul className="roster">
           {expiring.length === 0 && <li className="muted static">Keine.</li>}
@@ -78,7 +78,7 @@ export function Planner() {
         <p className="muted small pad">Antippen zum Verlängern. Eigene Spieler haben einen Loyalitätsbonus – gebrochene Versprechen schmälern ihn.</p>
       </section>
 
-      <section className="card flush">
+      <section data-tour="pl-new" className="card flush">
         <h3 className="card-title">Neuzugänge ({arriving.length})</h3>
         <ul className="roster">
           {arriving.length === 0 && <li className="muted static">Noch keine.</li>}
@@ -94,7 +94,7 @@ export function Planner() {
         </ul>
       </section>
 
-      <section className="card flush">
+      <section data-tour="pl-contracted" className="card flush">
         <h3 className="card-title">Unter Vertrag ({staying.length})</h3>
         <ul className="roster">
           {staying.sort((a, b) => overall(b) - overall(a)).map((p) => row(p, <>bis {p.contract!.untilSeason + 1} · {euro(p.contract!.salary)}</>))}

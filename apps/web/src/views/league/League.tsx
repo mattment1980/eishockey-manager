@@ -28,7 +28,7 @@ export function League() {
   return (
     <div className="stack">
       <PageBanner img="ui/tab-liga" title={league.name} sub={`Saison ${comp.year}/${String(comp.year + 1).slice(2)}`} help={`league.${view}`} />
-      <div className="segmented league-pick" role="tablist" aria-label="Liga">
+      <div className="segmented league-pick" data-tour="league-pick" role="tablist" aria-label="Liga">
         {leagues.map((l) => (
           <button key={l.id} className={l.id === league.id ? 'on' : ''} onClick={() => setLid(l.id)} data-tip={l.name}>
             {leagueShort(l)}{l.id === club?.leagueId ? ' ★' : ''}
@@ -70,7 +70,7 @@ function Table({ sel }: { sel: Sel }) {
   const zone = (place: number) =>
     place <= fmt.directPlayoffs[1] ? 'z-po' : fmt.prePlayoffs && place <= fmt.prePlayoffs[1] ? 'z-pre' : fmt.playdowns && place >= fmt.playdowns[0] ? 'z-pd' : fmt.lastPlaceDown && place === n ? 'z-down' : '';
   return (
-    <section className="card flush">
+    <section data-tour="league-table" className="card flush">
       <table className="stats league">
         <thead><tr><th>#</th><th>Verein</th><th data-tip="Spiele">Sp</th><th data-tip="Siege nach regulärer Spielzeit (3 Punkte)">S</th><th data-tip="Siege nach Verlängerung oder Penaltyschießen (2 Punkte)">SnV</th><th data-tip="Niederlagen nach Verlängerung oder Penaltyschießen (1 Punkt)">NnV</th><th data-tip="Niederlagen nach regulärer Spielzeit">N</th><th className="hide-sm" data-tip="Tore : Gegentore">Tore</th><th data-tip="Tordifferenz">Diff</th><th data-tip="Punkte">Pkt</th><th className="form-col" data-tip="Letzte 5 Spiele (ältestes links). Grün = Sieg, Rot = Niederlage, V = nach Verlängerung/Penaltys">Form</th></tr></thead>
         <tbody>
@@ -116,7 +116,7 @@ function Games({ sel }: { sel: Sel }) {
   const own = comp.fixtures.filter((f) => f.home === club?.id || f.away === club?.id);
   return (
     <>
-      <section className="card flush">
+      <section data-tour="league-days" className="card flush">
         <div className="day-nav">
           <button className="btn" onClick={() => setIdx((d) => Math.max(0, d - 1))} disabled={idx <= 0}>‹</button>
           <strong>{label}<br /><span className="muted small">{list[0] ? formatDate(list[0].date, true) : ''}</span></strong>
@@ -124,7 +124,7 @@ function Games({ sel }: { sel: Sel }) {
         </div>
         <FixtureList list={list} comp={comp} />
       </section>
-      {own.length > 0 && <section className="card flush">
+      {own.length > 0 && <section data-tour="league-mine" className="card flush">
         <h3 className="card-title">Eure Saison</h3>
         <ul className="form-strip">
           {own.filter((f) => f.result).map((f) => {
@@ -168,7 +168,7 @@ function FixtureList({ list, comp }: { list: Fixture[]; comp: Competition }) {
 function Playoffs({ sel }: { sel: Sel }) {
   const comp = sel.comp;
   if (!comp.finalStandings) {
-    return <section className="card"><p className="muted">Die Nachsaison beginnt nach dem letzten Hauptrundenspieltag. {formatText(sel.league, comp.groups.length)}</p></section>;
+    return <section className="card" data-tour="league-playoffs"><p className="muted">Die Nachsaison beginnt nach dem letzten Hauptrundenspieltag. {formatText(sel.league, comp.groups.length)}</p></section>;
   }
   const groups = new Map<string, Series[]>();
   const rank = (s: Series) => (s.stage === 'playdowns' ? 100 : 0) + s.roundNo;
@@ -178,7 +178,7 @@ function Playoffs({ sel }: { sel: Sel }) {
   return (
     <>
       {[...groups.entries()].map(([name, list]) => (
-        <section key={name} className="card">
+        <section key={name} className="card" data-tour="league-playoffs">
           <h3>{name}</h3>
           {list.map((s) => <SeriesRow key={s.id} s={s} comp={comp} />)}
         </section>
@@ -239,7 +239,7 @@ function Stats({ sel }: { sel: Sel }) {
           <button key={id} className={view === id ? 'on' : ''} onClick={() => setView(id)}>{l}</button>
         ))}
       </div>
-      <section className="card flush">
+      <section className="card flush" data-tour="league-stats">
         {rows.length === 0 && <p className="muted pad">Noch keine Daten.</p>}
         {rows.length > 0 && view !== 'goalies' && (
           <table className="stats">
@@ -379,7 +379,7 @@ function TeamStats({ sel }: { sel: Sel }) {
           <button key={id} className={view === id ? 'on' : ''} onClick={() => { setView(id); setSort(id === 'crowd' ? 'homeAvg' : COLS[id][view === 'general' ? 2 : 1]?.key ?? COLS[id][0].key); }}>{l}</button>
         ))}
       </div>
-      <section className="card flush scroll-x">
+      <section className="card flush scroll-x" data-tour="league-teams">
         {sorted.length === 0 ? <p className="muted pad">Noch keine Spiele.</p> : (
           <table className="stats teamstats">
             <thead>
