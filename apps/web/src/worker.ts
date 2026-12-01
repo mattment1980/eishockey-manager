@@ -11,7 +11,7 @@ function run(req: WorkerRequest): Promise<WorkerResponse> {
       if (req.type === 'day') return resolve({ type: 'world', world: playDay(req.world, req.preplayed).world });
       resolve({
         type: 'world',
-        world: playDays(req.world, req.count, (w) => (!!req.untilRegularEnd && !!humanComp(w)?.finalStandings) || (!!req.untilOwnGameOf && !!compOf(w, req.untilOwnGameOf) && !!nextFixtureOf(compOf(w, req.untilOwnGameOf)!, req.untilOwnGameOf))),
+        world: playDays(req.world, req.count, (w) => (!!req.untilRegularEnd && !!humanComp(w)?.finalStandings) || (!!req.untilOwnGameOf && !!compOf(w, req.untilOwnGameOf) && !!nextFixtureOf(compOf(w, req.untilOwnGameOf)!, req.untilOwnGameOf)), { askLineupOf: req.askLineupOf }),
       });
     };
     try {
@@ -39,7 +39,7 @@ export async function simDay(world: World, preplayed: Record<string, MatchResult
   return (r as Extract<WorkerResponse, { type: 'world' }>).world;
 }
 
-export async function simDays(world: World, count: number, opts: { untilOwnGameOf?: string; untilRegularEnd?: boolean } = {}): Promise<World> {
+export async function simDays(world: World, count: number, opts: { untilOwnGameOf?: string; untilRegularEnd?: boolean; askLineupOf?: string } = {}): Promise<World> {
   const r = await run({ type: 'days', world, count, ...opts });
   return (r as Extract<WorkerResponse, { type: 'world' }>).world;
 }

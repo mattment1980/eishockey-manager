@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { playerView, ageOn, availability, marketInfo, regionOf, REGION_LABEL, scoutsOf } from '@ehm/core';
+import { playerView, ageOn, availability, marketInfo, regionOf, REGION_LABEL, scoutsOf, formatDate, fmtNum } from '@ehm/core';
 import { useStore } from '../store.tsx';
 import { PlayerSheet } from './PlayerSheet.tsx';
 import { Negotiation } from './Negotiation.tsx';
@@ -21,6 +21,14 @@ export function PlayerProfile({ id, onClose }: { id: string; onClose: () => void
   const other = p.contract ? clubById.get(p.contract.clubId) : undefined;
   const clubName = other ? <ClubName c={other} full /> : 'vereinslos';
   if (nego) return <Negotiation player={p} onClose={() => setNego(false)} />;
+  // Offenes Angebot: immer zeigen, bis wann sich der Spieler entscheidet (S-13)
+  const myOffer = world.market.offers.find((o) => o.playerId === p.id && o.clubId === club.id && o.status === 'open');
+  const decideBy = world.market.decideBy[p.id];
+  const offerNote = myOffer && (
+    <p className="offer-status small" data-tip="Bei einem klar besseren Angebot kann er sich auch früher entscheiden. Überzeugt ihn bis zur Frist keines, verlängert er sie.">
+      Euer Angebot liegt vor (seit {formatDate(myOffer.date)}, {fmtNum(myOffer.terms.salary)} € im Jahr). {p.lastName} entscheidet sich {decideBy ? <>spätestens am <b>{formatDate(decideBy)}</b></> : 'in den nächsten Wochen'}.
+    </p>
+  );
 
   if (own) {
     return (
@@ -32,6 +40,7 @@ export function PlayerProfile({ id, onClose }: { id: string; onClose: () => void
           </div>
         )}
         <CombineCard p={p} />
+        {offerNote}
         {av.ok && <button className="btn primary block" onClick={() => setNego(true)}>{info?.myOffer ? 'Verlängerungsangebot ansehen / ändern' : 'Vertrag verlängern'}</button>}
       </PlayerSheet>
     );
@@ -42,6 +51,7 @@ export function PlayerProfile({ id, onClose }: { id: string; onClose: () => void
   return (
     <PlayerSheet player={p} date={world.date} onClose={onClose} view={view} clubName={clubName}>
       <div className="sheet-actions">
+        {offerNote}
         <button className={`btn block ${watched ? '' : 'primary'}`} onClick={() => toggleWatch(p.id)}
           data-tip="Deine Scouts beobachten ihn bevorzugt – auch außerhalb ihrer Einsatzregion (dort etwas langsamer).">
           {watched ? '✓ Wird gescoutet – Auftrag beenden' : 'Scoute diesen Spieler'}

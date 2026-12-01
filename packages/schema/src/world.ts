@@ -30,6 +30,8 @@ export const WorldSchema = z.object({
   chemistry: z.record(z.number()).default({}),
   /** Sommerpause in Phasen (null = keine Sommerpause, Saison läuft) */
   offseason: OffseasonSchema.nullable().default(null),
+  /** Spieltag vorbereitet (Training, Heilung, Ereignisse der Woche gelaufen) für dieses Datum – nichts davon läuft doppelt (S-11/S-12) */
+  prepared: z.string().nullable().default(null),
   /** Manager entlassen (Ultimatum verfehlt) */
   fired: z.object({ clubId: z.string(), season: z.number().int(), text: z.string(), final: z.boolean().default(false) }).nullable().default(null),
   /** Abgeschlossene Saisons (neueste zuletzt) */

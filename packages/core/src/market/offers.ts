@@ -3,6 +3,7 @@ import { compOf, rulesOf, rulesOfFor } from '../leagues.ts';
 import { addDays, formatDate, hash01 } from '../calendar.ts';
 import { seasonLabel } from '../history.ts';
 import { autoMatchplan } from '../lineup.ts';
+import { coverPlan } from '../injuries.ts';
 import { isHuman, humanClubIds } from '../managers.ts';
 import { NEWS_MAX } from '../news.ts';
 import { overall, toDisplay } from '../ratings.ts';
@@ -207,12 +208,20 @@ export function sign(world: World, offer: Offer): World {
     ? `${p.firstName} ${p.lastName} verlängert bei ${club.name} (${t.years} ${t.years === 1 ? 'Jahr' : 'Jahre'}).`
     : `${p.firstName} ${p.lastName} unterschreibt bei ${club.name} ${seasonTxt} (${t.years} ${t.years === 1 ? 'Jahr' : 'Jahre'}).`;
   market = marketNews(market, { date: world.date, text, kind: 'signing', mine });
+  // Entscheidung auf ein Angebot des Managers: eigene Meldung mit Zusage oder Absage (S-14)
+  for (const o of world.market.offers) {
+    if (o.playerId !== p.id || o.status !== 'open' || !human.includes(o.clubId)) continue;
+    const yes = o.id === offer.id;
+    market = marketNews(market, { date: world.date, kind: 'decision', mine: true, text: yes
+      ? `Zusage: ${p.firstName} ${p.lastName} nimmt euer Angebot an (${seasonTxt}, ${t.years} ${t.years === 1 ? 'Jahr' : 'Jahre'}).`
+      : `Absage: ${p.firstName} ${p.lastName} hat sich für ${club.name} entschieden – euer Angebot ist damit vom Tisch.` });
+  }
   let w: World = { ...world, players, market };
   if (immediate) w = refreshLineup(w, offer.clubId);
   return w;
 }
 
-/** Aufstellung eines KI-Vereins nach Kaderänderung neu bauen; beim Menschen nur, wenn ungültig. */
+/** Aufstellung eines KI-Vereins nach Kaderänderung neu bauen; beim Menschen nur Abgänge ersetzen, wenn sie ungültig ist. */
 export function refreshLineup(world: World, clubId: string): World {
   const club = world.clubs.find((c) => c.id === clubId)!;
   const roster = world.players.filter((p) => p.contract?.clubId === clubId);
@@ -220,6 +229,12 @@ export function refreshLineup(world: World, clubId: string): World {
   const plan = club.matchplan;
   const valid = plan && [...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies, ...plan.powerPlay.flatMap((u) => [...u.forwards, ...u.defense]), ...plan.penaltyKill.flatMap((u) => [...u.forwards, ...u.defense])].every((id) => ids.has(id));
   if (isHuman(club) && valid) return world;
+  // Manager: gespeicherte Aufstellung behalten, nur Abgänge ersetzen (S-12) – kein stiller Neuaufbau
+  if (isHuman(club) && plan) {
+    try {
+      return { ...world, clubs: world.clubs.map((c) => (c.id === clubId ? { ...c, matchplan: coverPlan(plan, roster, world.date).plan } : c)) };
+    } catch { /* unten neu aufbauen */ }
+  }
   try {
     const next = autoMatchplan(roster, { countryCode: 'DE', importSlotsGame: rulesOf(world, clubId).importSlotsGame, tactics: plan?.tactics, keep: plan ? { specialTeams: plan.specialTeams, matchups: plan.matchups, rules: plan.rules, captain: plan.captain && ids.has(plan.captain) ? plan.captain : null } : undefined });
     return { ...world, clubs: world.clubs.map((c) => (c.id === clubId ? { ...c, matchplan: next } : c)) };

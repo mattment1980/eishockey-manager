@@ -38,6 +38,7 @@
 .sb-score b:first-child { clip-path: polygon(8px 0, 100% 0, 100% 100%, 0 100%); } .sb-score b:last-child { clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
 @media (max-width: 560px) { .sb-score b { font-size: 2rem; padding: 0 7px; } }
 .sb-clock { padding: 2px 10px; background: var(--ice); color: var(--ice-ink); font-family: var(--cond); font-weight: 800; font-size: 1rem; letter-spacing: 0.06em; text-transform: uppercase; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sb-crowd { margin-top: 3px; font-size: 0.7rem; color: var(--muted); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: center; }
 .controls { display: flex; flex-wrap: wrap; gap: 8px; }
 .controls > .btn { flex: 1 1 0; }
 .controls .segmented { order: -1; flex: 1 1 100%; flex-wrap: nowrap; }

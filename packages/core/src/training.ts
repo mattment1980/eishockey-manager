@@ -357,5 +357,6 @@ export function weekStatus(world: World, clubId: string): WeekStatus | null {
 /** Woche starten: Training aller Vereine bis zur Woche des nächsten Spieltags */
 export function startWeek(world: World): World {
   const date = nextMatchDate(world);
-  return date ? runWeekEvents(coverInjuries(healInjuries(runTraining(world, date), date), date), date) : world;
+  // Ausfälle erst nach den Ereignissen der Woche ersetzen; die Aufstellung des Managers fragt die Oberfläche vor dem Anpfiff ab (S-11/S-12)
+  return date ? coverInjuries(runWeekEvents(healInjuries(runTraining(world, date), date), date), date, { human: false }) : world;
 }

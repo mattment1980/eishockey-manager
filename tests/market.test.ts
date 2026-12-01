@@ -129,3 +129,20 @@ describe('Knappheitsmarkt', () => {
     expect(scarcityHeadline('top:D:de', 0.5)).toContain('Deutscher Markt für Verteidiger leer gefegt');
   });
 });
+
+describe('Meldung zur Entscheidung (S-14)', () => {
+  it('Absage, wenn ein Spieler mit offenem Manager-Angebot woanders unterschreibt; Zusage beim eigenen', async () => {
+    const { sign, standardTerms, humanClub } = await import('@ehm/core');
+    const w0 = human60();
+    const me = humanClub(w0)!;
+    const other = w0.clubs.find((c) => c.id !== me.id && c.matchplan)!;
+    const p = w0.players.find((x) => x.contract && x.contract.clubId !== me.id && x.contract.clubId !== other.id)!;
+    const mk = (id: string, clubId: string) => ({ id, playerId: p.id, clubId, terms: standardTerms(w0, p, w0.clubs.find((c) => c.id === clubId)!, 1), forSeason: w0.season + 1, date: w0.date, status: 'open' as const, raises: 0 });
+    const mine = mk('o-me', me.id), theirs = mk('o-ki', other.id);
+    const w1 = { ...w0, market: { ...w0.market, offers: [...w0.market.offers, mine, theirs] } };
+    const lost = sign(w1, theirs).market.news.filter((n) => n.kind === 'decision' && n.mine);
+    expect(lost[0]?.text).toMatch(/^Absage: .*hat sich für/);
+    const won = sign(w1, mine).market.news.filter((n) => n.kind === 'decision' && n.mine);
+    expect(won[0]?.text).toMatch(/^Zusage: .*nimmt euer Angebot an/);
+  });
+});

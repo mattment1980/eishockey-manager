@@ -89,7 +89,7 @@ export function App() {
         {tab === 'lineup' && <Lineup />}
         {tab === 'tactics' && <TacticsView />}
         {tab === 'training' && <TrainingView />}
-        {tab === 'match' && <Matchday onTraining={() => setTab('training')} onLeague={() => setTab('league')} />}
+        {tab === 'match' && <Matchday onTraining={() => setTab('training')} onLeague={() => setTab('league')} onLineup={() => setTab('lineup')} />}
         {tab === 'league' && <League />}
         {tab === 'staff' && <StaffView />}
       </main>

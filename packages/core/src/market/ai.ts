@@ -1,8 +1,8 @@
 /** Markt: Zeitablauf – Entscheidungen, KI-Markt, Versprechen */
 import { compOf, rulesOf, payFactorOf, levelOfClub } from '../leagues.ts';
 import { placeOf } from '../stadium/demand.ts';
-import { addDays, daysBetween, hash01, monthKey } from '../calendar.ts';
-import { isHuman } from '../managers.ts';
+import { addDays, daysBetween, hash01, monthKey, formatDate } from '../calendar.ts';
+import { isHuman, humanClubIds } from '../managers.ts';
 import { ageOn, overall, toDisplay } from '../ratings.ts';
 import { NO_PERKS } from '@ehm/schema';
 import type { Club, News, Offer, Player, Terms, World } from '@ehm/schema';
@@ -34,7 +34,11 @@ function decide(world: World): World {
     if (best.u >= reservation(w, p)) {
       w = sign(w, best.o);
     } else if (due) {
-      w = { ...w, market: { ...w.market, decideBy: { ...w.market.decideBy, [pid]: addDays(w.date, 21) } } };
+      const by2 = addDays(w.date, 21);
+      w = { ...w, market: { ...w.market, decideBy: { ...w.market.decideBy, [pid]: by2 } } };
+      // Manager mit offenem Angebot: Bescheid geben, dass sich der Spieler noch Zeit lässt (S-14)
+      const human = humanClubIds(w);
+      if (offers.some((o) => human.has(o.clubId))) w = { ...w, market: marketNews(w.market, { date: w.date, kind: 'decision', mine: true, text: `${p.firstName} ${p.lastName} hat sich noch nicht entschieden – kein Angebot überzeugt ihn bisher. Neue Frist: ${formatDate(by2)}.` }) };
     }
   }
   return w;

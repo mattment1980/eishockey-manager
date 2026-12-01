@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { Club, LeagueFormat, Matchplan } from '@ehm/schema';
-import { Narrator, threeStars, type CommentaryContext, type MatchPreview, type MatchResult, type Side } from '@ehm/core';
+import { Narrator, threeStars, fmtNum, type CommentaryContext, type MatchPreview, type MatchResult, type Side } from '@ehm/core';
 import { useStore } from '../store.tsx';
 import { PlayerName } from '../ui.tsx';
 import { Crest } from './Crest.tsx';
@@ -104,9 +104,11 @@ interface Props {
   context: CommentaryContext;
   /** Vorbericht: wird vor dem Anpfiff gezeigt, das Spiel startet erst mit „Anpfiff“ */
   preview?: MatchPreview;
+  /** Zuschauer – klein in der Anzeigetafel (T-05) */
+  spectators?: number;
 }
 
-export function LiveMatch({ result, sides, mySide, plan, format, playoff, subtitle, doneLabel, book, onDone, bookingLabel, context, preview }: Props) {
+export function LiveMatch({ result, sides, mySide, plan, format, playoff, subtitle, doneLabel, book, onDone, bookingLabel, context, preview, spectators }: Props) {
   const { byId } = useStore();
   const [now, setNow] = useState(0);
   const [kickedOff, setKickedOff] = useState(!preview);
@@ -293,6 +295,7 @@ export function LiveMatch({ result, sides, mySide, plan, format, playoff, subtit
               <div className="sb-clock">
                 {finished ? `Ende${result.decidedIn === 'OT' ? ' n.V.' : result.decidedIn === 'SO' ? ' n.P.' : ''}` : inBreak ? `${periodName} · Ende` : `${periodName} · ${mmss(elapsed)}`}
               </div>
+              {spectators ? <div className="sb-crowd">{fmtNum(spectators)} Zuschauer</div> : null}
             </div>
             <div className="sb-team away arena" style={{ '--club': sides[1].colors.primary } as CSSProperties}><span className="sb-crest"><Crest club={sides[1]} size={48} /></span><span>{sides[1].shortName}</span></div>
           </section>

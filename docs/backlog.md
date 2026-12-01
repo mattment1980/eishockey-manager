@@ -14,24 +14,19 @@ Stand: 30.11.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 
 ## 1 · Jetzt (höchstens 3, mit „fertig, wenn …“)
 
-Paket „Bugs & Bedienung“ (aus Matthias' Test, 30.11.2026):
-- **S-11 + S-12** Verletzte unter der Woche raus aus dem Kader; eigene Aufstellung speichern, bei nötigen Änderungen Rückfrage „So können wir nicht spielen – KI stellt auf / selbst anpassen“ statt stiller Auto-Aufstellung (Knopf „Auto“ bleibt) · M · fertig, wenn kein verletzter Spieler mehr in einem Spiel steht und die eigene Aufstellung nur nach Rückfrage geändert wird
-- **T-08 + T-06** Menü „Schnell weiter“ nicht mehr abgeschnitten (`.cockpit-bar { overflow: hidden }` in `styles/views/08-matchday.css`); nach dem zweiten Spiel in der Woche bleiben, bis „Nächste Woche starten“ geklickt wird · S · fertig, wenn per Bildschirmfoto geprüft
-- **S-13 + S-14 + T-05** Offenes Angebot: Entscheidungsdatum in der Spielerübersicht; Meldung bei Zusage/Absage; Zuschauerzahl klein in der Anzeigetafel des Live-Spiels · S · fertig, wenn per Bildschirmfoto geprüft
+Paket „Bedienung 2“ (aus Matthias' Test, 30.11.2026):
+- **L-06 + W-09** Spielberichte der letzten Spiele nochmal ansehen (unter Liga oder Klick auf das letzte Ergebnis in der Kopfzeile); Finanz-Historie (Saison wählen, Abschlussbilanz) · M · fertig, wenn per Bildschirmfoto geprüft
+- **T-07 + S-15** Fitness, Moral und Eingespieltheit auf dem Trainingsreiter; Verletzungen senken die Form · S · fertig, wenn per Bildschirmfoto geprüft und Kennzahlen im Ziel (`check:full --save`)
 
 ## 2 · Offene ToDos / Issues
 
 **Aus Matthias' eigenem Test (2 Saisons, 30.11.2026)**
 - **E-05** Pop-up bei Ereignissen unter der Woche (z. B. Verletzung) statt nur Nachrichtenzeile · M · Teil von E-03 (Info-Fenster), gemeinsam planen
-- **L-06** Spielberichte der letzten Spiele nochmal ansehen (z. B. unter Liga oder Klick auf das letzte Ergebnis in der Kopfzeile) · M
-- **W-09** Finanz-Historie: unter Finanzen eine Saison wählen und deren Abschlussbilanz sehen · M
-- **T-07** Training: Fitness, Moral und Eingespieltheit auf dem Trainingsreiter zeigen · S
-- **S-15** Verletzungen senken die Form · S · ändert Verhalten → `check:full --save`, ggf. `pnpm sim calibrate 10`
 - **X-04** Feste Zahlen aus Engine (`engine/shots.ts`, `phases.ts`, `modifiers.ts`), Entwicklung (`development.ts`), Spielerpräferenzen (`market/valuation.ts`), Training (`training.ts`), Weltgenerator (`data/generator.ts`) nach `config/` – nur, wenn dort gedreht werden soll · M
 
 ## 3 · Als Nächstes (beschlossen, Reihenfolge fest)
 
-1. Paket „Bedienung 2“: **L-06** Spielberichte, **W-09** Finanz-Historie, **T-07** Werte im Training, **S-15** Verletzungen senken die Form (Punkte unter Fach 2)
+1. **E-05** Pop-up bei Ereignissen unter der Woche – zusammen mit E-03 (Info-Fenster) planen
 
 **Nach der Feature-Pause** (ruht, Reihenfolge bleibt):
 - **L-02** Lieferung 3: Spielernoten 1–6 und Magazin „Eiszeit“ für alle Ligen · L · Konzepte im Projekt `spielernoten.md`, `magazin-eiszeit.md`
@@ -86,5 +81,6 @@ Paket „Bugs & Bedienung“ (aus Matthias' Test, 30.11.2026):
 
 ## 7 · Wartet auf Matthias
 
+- Freigabe Deploy Paket „Bugs & Bedienung“ (Zweig `bugs-bedienung`)
 - Sounds Paket 2 erzeugen (`sound-liste.md`)
 - Einplanung E-01 bis E-03

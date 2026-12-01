@@ -1,5 +1,5 @@
 import type { Matchplan, Training } from '@ehm/schema';
-import { withdrawOffer, startWeek, hireStaff, releaseStaff, resolvePending, toggleScoutLeague } from '@ehm/core';
+import { withdrawOffer, startWeek, hireStaff, releaseStaff, resolvePending, toggleScoutLeague, prepareMatchday, coverLineup } from '@ehm/core';
 import type { Act } from './types.ts';
 
 /** Eingaben rund um Mannschaft und Woche: Aufstellung, Training, Lazarett, Staff, Scouting, Termine, Markt */
@@ -23,9 +23,15 @@ export interface TeamActions {
   decideEvent: (optionId?: string) => void;
   /** Wochenablauf: Training der anstehenden Woche ausführen */
   startWeek: () => void;
+  /** Nächsten Spieltag bis zum Anpfiff vorbereiten (Training, Heilung, Ereignisse) – danach Aufstellung prüfen (S-12) */
+  prepareMatchday: () => void;
+  /** „KI stellt auf“: Ausfälle in der eigenen Aufstellung ersetzen, Rest bleibt */
+  coverLineup: () => void;
 }
 
 export const teamActions = (act: Act): TeamActions => ({
+  prepareMatchday: () => act((w) => prepareMatchday(w)),
+  coverLineup: () => act((w, clubId) => (clubId ? coverLineup(w, clubId) : w)),
   setMatchplan: (plan) =>
     act((w, clubId) => ({ ...w, clubs: w.clubs.map((c) => (c.id === clubId ? { ...c, matchplan: plan } : c)) })),
   setTraining: (patch) => act((w, clubId) => ({ ...w, clubs: w.clubs.map((c) => (c.id === clubId ? { ...c, training: { ...c.training, ...patch } } : c)) })),

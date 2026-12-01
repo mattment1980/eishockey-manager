@@ -4,7 +4,7 @@ import { simulateMatch, playDay, playDays, nextFixtureOf, type MatchInput, type 
 export type WorkerRequest =
   | { type: 'match'; input: MatchInput }
   | { type: 'day'; world: World; preplayed: Record<string, MatchResult> }
-  | { type: 'days'; world: World; count: number; untilOwnGameOf?: string; untilRegularEnd?: boolean };
+  | { type: 'days'; world: World; count: number; untilOwnGameOf?: string; untilRegularEnd?: boolean; askLineupOf?: string };
 
 export type WorkerResponse =
   | { type: 'match'; result: MatchResult }
@@ -31,7 +31,7 @@ function handle(req: WorkerRequest, post: (r: WorkerResponse) => void) {
       const own = req.untilOwnGameOf ? compOf(w, req.untilOwnGameOf) : null;
       if (req.untilOwnGameOf && own && nextFixtureOf(own, req.untilOwnGameOf)) return true;
       return false;
-    });
+    }, { askLineupOf: req.askLineupOf });
     post({ type: 'world', world });
   }
 }

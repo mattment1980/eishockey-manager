@@ -225,7 +225,7 @@ export function coverPlan(plan: Matchplan, roster: Player[], date: string): { pl
 }
 
 /** Vor einem Spieltag: Ausfälle in allen Aufstellungen ersetzen; KI baut nach Rückkehrern neu auf */
-export function coverInjuries(world: World, date: string): World {
+export function coverInjuries(world: World, date: string, opts: { human?: boolean } = {}): World {
   const news: News[] = [];
   let players = world.players;
   const clubs = world.clubs.map((c): Club => {
@@ -257,6 +257,8 @@ export function coverInjuries(world: World, date: string): World {
       }
       return c;
     }
+    // Manager: nur als Rückfall (z. B. Simulation ohne Oberfläche) – sonst fragt die Oberfläche vorher (S-12)
+    if (opts.human === false) return c;
     const { plan, swaps } = coverPlan(c.matchplan, roster, date);
     if (!swaps.length) return c;
     const byId = new Map(roster.map((p) => [p.id, p]));
@@ -294,4 +296,41 @@ export function serveSuspensions(world: World, fixtures: Fixture[]): World {
   const human = humanClub(w);
   for (const p of back) if (human && p.contract?.clubId === human.id) w = addNews(w, myNews(w.date, `${p.firstName} ${p.lastName} hat seine Sperre abgesessen und steht wieder zur Verfügung.`));
   return w;
+}
+
+export interface LineupIssue { playerId: string; reason: 'verletzt' | 'gesperrt' | 'nicht im Kader' }
+
+/**
+ * Aufstellungsprobleme eines Vereins zum nächsten Anpfiff (S-12): aufgestellte Spieler, die verletzt, gesperrt
+ * oder nicht mehr im Kader sind. Datum = vorbereiteter Spieltag, sonst heute.
+ */
+export function lineupIssues(world: World, clubId: string, date = world.prepared ?? world.date): LineupIssue[] {
+  const club = world.clubs.find((c) => c.id === clubId);
+  if (!club?.matchplan) return [];
+  const byId = new Map(world.players.map((p) => [p.id, p]));
+  const plan = club.matchplan;
+  const dressed = [...new Set([...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies])];
+  const out: LineupIssue[] = [];
+  for (const id of dressed) {
+    const p = byId.get(id);
+    if (!p || p.contract?.clubId !== clubId) out.push({ playerId: id, reason: 'nicht im Kader' });
+    else if (p.suspended > 0) out.push({ playerId: id, reason: 'gesperrt' });
+    else if (!isAvailable(p, date)) out.push({ playerId: id, reason: 'verletzt' });
+  }
+  return out;
+}
+
+/** „KI stellt auf“: Ausfälle in der Aufstellung des Vereins durch die besten freien Spieler ersetzen (Rest bleibt wie gespeichert) */
+export function coverLineup(world: World, clubId: string, date = world.prepared ?? world.date): World {
+  const club = world.clubs.find((c) => c.id === clubId);
+  if (!club?.matchplan) return world;
+  const roster = world.players.filter((p) => p.contract?.clubId === clubId);
+  const { plan, swaps } = coverPlan(club.matchplan, roster, date);
+  if (!swaps.length) return world;
+  const byId = new Map(roster.map((p) => [p.id, p]));
+  const news = swaps.map((x) => {
+    const o = world.players.find((p) => p.id === x.out), n = byId.get(x.in);
+    return say(date, `Co-Trainer: Für ${o?.lastName ?? 'einen Abgang'} rückt ${n ? `${n.firstName} ${n.lastName}` : 'ein Ersatz'} in die Aufstellung.`);
+  });
+  return pushNews({ ...world, clubs: world.clubs.map((c) => (c.id === clubId ? { ...c, matchplan: plan } : c)) }, news);
 }

@@ -73,3 +73,34 @@ describe('Verletzungen & medizinische Abteilung', () => {
     if (r.ok) expect(r.world.clubs.every((c) => r.world.staff.some((s) => s.contract?.clubId === c.id && s.role === 'doctor'))).toBe(true);
   });
 });
+
+describe('Aufstellung zum Anpfiff (S-11/S-12)', async () => {
+  const { prepareMatchday, lineupQuestion, coverLineup, nextMatchDay, humanClub } = await import('@ehm/core');
+  const { human60 } = await import('./fixtures.ts');
+  it('Vorbereiten lässt die Manager-Aufstellung stehen, meldet Ausfälle, „KI stellt auf“ ersetzt nur diese; playDay läuft danach ohne Doppelung', () => {
+    const w0 = human60();
+    const me = humanClub(w0)!;
+    const ready = prepareMatchday(w0);
+    const date = nextMatchDay(ready)!;
+    expect(ready.prepared).toBe(date);
+    expect(prepareMatchday(ready)).toBe(ready); // zweites Mal: nichts zu tun
+    // einen aufgestellten Spieler sperren (Ausfall wie verletzt)
+    const plan = ready.clubs.find((c) => c.id === me.id)!.matchplan!;
+    const victim = plan.forwardLines[0][0];
+    const hurt = { ...ready, players: ready.players.map((p) => (p.id === victim ? { ...p, suspended: 2 } : p)) };
+    const plays = hurt.competitions.some((c) => c.fixtures.some((f) => f.date === date && (f.home === me.id || f.away === me.id)));
+    if (plays) {
+      expect(lineupQuestion(hurt, me.id).map((x) => x.playerId)).toContain(victim);
+      const fixed = coverLineup(hurt, me.id);
+      const plan2 = fixed.clubs.find((c) => c.id === me.id)!.matchplan!;
+      expect(plan2.forwardLines.flat()).not.toContain(victim);
+      // alle übrigen Plätze unverändert
+      const same = plan.forwardLines.flat().filter((id, i) => id !== victim && plan2.forwardLines.flat()[i] === id).length;
+      expect(same).toBe(plan.forwardLines.flat().length - 1);
+      expect(lineupQuestion(fixed, me.id)).toEqual([]);
+    }
+    // Monatsabschlüsse laufen nicht doppelt
+    const months = (w: typeof w0) => w.clubs.find((c) => c.id === me.id)!.finances.ledger.length;
+    expect(months(playDay(ready).world)).toBe(months(playDay(w0).world));
+  });
+});

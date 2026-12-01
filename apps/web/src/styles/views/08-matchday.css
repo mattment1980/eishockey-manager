@@ -3,7 +3,7 @@
 /* Spieltag-Cockpit */
 .cockpit-bar {
   position: sticky; top: 132px; z-index: 4; display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px 14px; padding: 0 12px 0 0;
-  background: rgba(4, 6, 12, 0.97); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; backdrop-filter: blur(6px);
+  background: rgba(4, 6, 12, 0.97); border: 1px solid var(--line); border-radius: var(--radius); backdrop-filter: blur(6px); /* kein overflow: hidden – sonst wird das Menü „Schnell weiter“ abgeschnitten (T-08) */
 }
 .cockpit-title {
   display: flex; flex-direction: column-reverse; justify-content: center; gap: 2px; min-width: 0; padding: 10px 40px 10px 16px; background: var(--panel-2);
@@ -26,6 +26,10 @@
 .cockpit-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 6; width: 17rem; display: flex; flex-direction: column; gap: 4px; padding: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 0; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
 .cockpit-menu button { text-align: left; background: var(--panel-2); border: 1px solid var(--line); border-radius: 0; padding: 7px 10px; font-size: 0.86rem; }
 .cockpit-menu p { margin: 4px 2px 0; }
+/* Rückfrage zur Aufstellung vor dem Anpfiff (S-12) */
+.lineup-ask { border-left: 3px solid var(--warn); }
+.lineup-ask h3 { margin-top: 0; }
+.lineup-ask-list { margin: 8px 0 12px; padding-left: 18px; }
 .cockpit-status { margin: 0; color: var(--muted); }
 .week-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
 .wday { background: var(--panel); border: 1px solid var(--line); border-radius: 0; padding: 0 9px 9px; display: flex; flex-direction: column; gap: 6px; min-height: 112px; min-width: 0; font-size: 0.84rem; overflow: hidden; }

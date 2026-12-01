@@ -182,6 +182,8 @@ export interface PendingLive {
   result: MatchResult;
   context: CommentaryContext;
   preview?: MatchPreview;
+  /** Zuschauer (Anzeigetafel) */
+  spectators?: number;
 }
 
 export async function savePendingLive(p: PendingLive): Promise<void> {

@@ -125,6 +125,7 @@ export class WorldGenerator {
       chemistry: {},
       offseason: null,
       fired: null,
+    prepared: null,
     };
     return beginSeason(ensureStadium(seedDevRef(seedFamiliarity(seedChemistry(base, () => this.rng.next())))), this.opts.seed);
   }

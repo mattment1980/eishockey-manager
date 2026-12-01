@@ -11,6 +11,7 @@
 .sheet:has(> .ph-head) > .sheet-x { float: none; margin: 0 0 -34px auto; }
 .sheet-actions { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 4px; }
 .sheet-actions .btn.block { margin-top: 6px; }
+.offer-status { margin: 6px 0; padding: 6px 10px; border-left: 3px solid var(--ice); background: var(--panel-2); }
 .sheet-actions p { margin: 2px 0; }
 .sheet-talent { margin-top: 4px; display: flex; gap: 6px; align-items: center; }
 

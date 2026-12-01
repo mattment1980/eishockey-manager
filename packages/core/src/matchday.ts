@@ -18,7 +18,7 @@ import { runWeekEvents, planAiTermine, resolvePending, updateMoods, isGameOfSeas
 
 /** Offene Zufallsereignisse: Der Co-Trainer entscheidet, wenn der Spieltag beginnt */
 const resolveOpenEvents = (w: World): World => w.clubs.reduce((acc, c) => (c.events.pending ? resolvePending(acc, c.id) : acc), w);
-import { healInjuries, coverInjuries, coverPlan, gameInjuries, matchReady, serveSuspensions } from './injuries.ts';
+import { healInjuries, coverInjuries, coverPlan, gameInjuries, matchReady, serveSuspensions, lineupIssues } from './injuries.ts';
 import { leagueOf, regularTable } from './standings.ts';
 import { compOf, fixturesOfClub, seasonRunning } from './leagues.ts';
 import { sanitizePlan } from './lineup.ts';
@@ -149,19 +149,11 @@ export function playDay(world: World, preplayed: Record<string, MatchResult> = {
   const byId = new Map(w.players.map((p) => [p.id, p]));
   const results: Record<string, MatchResult> = {};
   const todays = playing.flatMap((x) => x.games);
-  // Monatsabschlüsse bis zum Spieltag
-  const placeBefore = placeLookup(w);
-  w = closeMonthsBetween(w, w.date, date, placeBefore);
-  // Entwicklung der Spieler für abgeschlossene Saisonmonate
-  w = developMonths(w, w.date, date);
-  // KI-Vereine planen ihre Termine der Woche (ersetzen Trainingseinheiten), dann Training der laufenden Woche(n)
-  if (todays.length) w = planAiTermine(w, date);
-  if (todays.length) w = runTraining(w, date);
-  // Verletzungen: Genesene zurück, Ausfälle in den Aufstellungen ersetzen
-  w = coverInjuries(healInjuries(w, date), date);
-  // Events: Termine der Woche, Zufallsereignis (offene Entscheidung übernimmt der Co-Trainer)
-  if (todays.length) w = runWeekEvents(w, date);
-  if (todays.length) w = resolveOpenEvents(w);
+  // Bis zum Anpfiff (Monate, Training, Heilung, Ereignisse) – läuft nur einmal, auch wenn der Spieltag schon vorbereitet wurde
+  if (w.prepared !== date) w = beforeKickoff(w, date);
+  // Ausfälle in den Aufstellungen ersetzen – nach den Ereignissen der Woche (S-11); beim Menschen nur noch als Rückfall,
+  // die Oberfläche fragt vorher (lineupIssues/coverLineup)
+  w = coverInjuries(w, date);
   // Zuschauer vor dem Anpfiff (Nachfrage, Stimmung, Heimvorteil); Abrechnung nach dem Spiel
   const forecasts = new Map<string, GameForecast>(todays.map((f) => [f.id, homeGameForecast(w, f, { gameDay: true })]));
   for (const x of playing) {
@@ -199,6 +191,47 @@ export function playDay(world: World, preplayed: Record<string, MatchResult> = {
   return { world: w, results };
 }
 
+/** Alles bis zum Anpfiff eines Spieltags: Monatsabschlüsse, Entwicklung, Termine und Training, Heilung, Ereignisse der Woche */
+function beforeKickoff(world: World, date: string): World {
+  let w = world;
+  // Monatsabschlüsse bis zum Spieltag
+  w = closeMonthsBetween(w, w.date, date, placeLookup(w));
+  // Entwicklung der Spieler für abgeschlossene Saisonmonate
+  w = developMonths(w, w.date, date);
+  // KI-Vereine planen ihre Termine der Woche (ersetzen Trainingseinheiten), dann Training der laufenden Woche(n)
+  w = planAiTermine(w, date);
+  w = runTraining(w, date);
+  // Genesene zurück
+  w = healInjuries(w, date);
+  // Events: Termine der Woche, Zufallsereignis (offene Entscheidung übernimmt der Co-Trainer)
+  w = runWeekEvents(w, date);
+  w = resolveOpenEvents(w);
+  return { ...w, prepared: date };
+}
+
+/**
+ * Nächsten Spieltag bis zum Anpfiff vorbereiten (S-11/S-12): Training, Heilung und Ereignisse der Woche laufen,
+ * KI-Vereine ersetzen Ausfälle; die Aufstellung des Managers bleibt unangetastet (Prüfung mit lineupIssues).
+ * Ohne Wirkung, wenn der Spieltag schon vorbereitet ist; playDay setzt danach ohne Doppelung fort.
+ */
+export function prepareMatchday(world: World): World {
+  const w = prepareNextDay(world);
+  const date = nextMatchDay(w);
+  if (!date || w.prepared === date) return w;
+  return coverInjuries(beforeKickoff(w, date), date, { human: false });
+}
+
+/**
+ * Muss der Manager vor dem Anpfiff gefragt werden? Probleme in seiner Aufstellung, wenn der nächste Spieltag
+ * vorbereitet ist und sein Verein an dem Tag spielt (sonst leer).
+ */
+export function lineupQuestion(world: World, clubId: string) {
+  const date = world.prepared;
+  if (!date || date <= world.date) return [];
+  const plays = world.competitions.some((c) => c.fixtures.some((f) => f.date === date && !f.result && (f.home === clubId || f.away === clubId)));
+  return plays ? lineupIssues(world, clubId, date) : [];
+}
+
 /** Datum des nächsten Spieltags über alle Wettbewerbe (null = Saison vorbei) */
 export function nextMatchDay(world: World): string | null {
   const dates = world.competitions.filter((c) => !c.finished).flatMap((c) => c.fixtures.filter((f) => f.day === c.day + 1 && !f.result).map((f) => f.date));
@@ -228,10 +261,15 @@ function placeLookup(world: World): (clubId: string) => number | null {
 }
 
 /** Mehrere Spieltage am Stück (z. B. bis Hauptrundenende). */
-export function playDays(world: World, count: number, stopAt?: (w: World) => boolean): World {
+export function playDays(world: World, count: number, stopAt?: (w: World) => boolean, opts: { askLineupOf?: string } = {}): World {
   let w = world;
   for (let i = 0; i < count; i++) {
     if (!seasonRunning(w)) break;
+    // Manager-Aufstellung mit Ausfällen: vor dem Anpfiff anhalten, damit die Oberfläche fragen kann (S-12)
+    if (opts.askLineupOf) {
+      w = prepareMatchday(w);
+      if (lineupQuestion(w, opts.askLineupOf).length) break;
+    }
     w = playDay(w).world;
     if (stopAt?.(w)) break;
   }

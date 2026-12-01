@@ -4,6 +4,13 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 01.12.2026 **Paket „Bugs & Bedienung“** (Zweig `bugs-bedienung`, aus Matthias' Test):
+  - **S-11** Verletzte spielten mit: Ausfälle wurden vor den Ereignissen der Woche ersetzt, und das Live-Spiel rechnete mit dem Stand vor Training/Heilung/Ereignissen. Jetzt läuft alles bis zum Anpfiff einmal (`prepareMatchday`, Marke `World.prepared`), Ausfälle werden danach ersetzt, das Live-Spiel nutzt den vorbereiteten Stand. Gleiche Reihenfolge bei „Woche starten“.
+  - **S-12** Eigene Aufstellung wird nicht mehr still geändert: Fällt ein aufgestellter Spieler aus (verletzt, gesperrt, nicht mehr im Kader), fragt die Woche vor dem Anpfiff „KI stellt auf“ (ersetzt nur die Ausfälle) oder „Selbst anpassen“; „Schnell weiter“ hält dort an. Nach einem Transfer ersetzt der Co-Trainer nur Abgänge statt die Aufstellung neu zu bauen.
+  - **T-06** Nach dem letzten Spiel bleibt die Woche stehen („3 · Abgeschlossen“), bis „Nächste Woche starten“ geklickt wird. **T-08** Menü „Schnell weiter“ nicht mehr abgeschnitten.
+  - **S-13** Spielerprofil zeigt ein offenes Angebot mit Frist („entscheidet sich spätestens am …“). **S-14** Meldung „Zusage“/„Absage“ zu eigenen Angeboten, dazu ein Hinweis, wenn ein Spieler die Frist verlängert. **T-05** Zuschauerzahl klein in der Anzeigetafel des Live-Spiels.
+  - Nebenbei: Hinweis „erste Woche der Saison“ erschien jede Woche; Ausländer-Warnung erschien bei jedem Aufstellungsproblem.
+  - Tests 127 grün (neu: Aufstellung zum Anpfiff, Zusage/Absage), neue Basis gespeichert (andere Reihenfolge bei Ausfällen).
 - 30.11.2026 **W-07 Playoff-Einnahmen** (online 30.11.2026, Zweig `playoff-einnahmen`; Analyse mit neuem `scripts/playoff-check.ts`, Entscheidung Matthias: A + B + C):
   - **B – Playoff-Spiele weniger lukrativ:** Playoff- und Topspiel-Zuschlag nicht mehr multipliziert (nur einer gilt); `DEMAND.PLAYOFFS` 0,15 → 0,1, `PLAYOFF_ROUND` 0,06 → 0,04; Gästefans `ST.AWAY_PLAYOFF` 1,3 (vorher fest 1,6 im Code); `ST.ACCEPT_PLAYOFF` 0,25 → 0,15. Umsatz je Playoff-Heimspiel 1,6–1,9× ein Hauptrundenspiel (vorher netto 2,0–2,5×).
   - **A – Planung realistisch:** Etat und Saisonkalkulation rechnen Playoff-Heimspiele netto mit Tickets und Catering × `CALC.PLAYOFF_GAME` 1,4 (vorher nur Tickets × 1,15, ohne Catering und Zusatzkosten); geplant ≈ tatsächlich (±8 %).
