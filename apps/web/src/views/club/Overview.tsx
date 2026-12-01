@@ -11,23 +11,25 @@ import type { Tab } from '../../App.tsx';
 import { Finances } from './Finances.tsx';
 import { StadiumView } from './Stadium.tsx';
 import { LocationView } from './Location.tsx';
-import { useState, type CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 import { FormStrip } from '../../components/FormStrip.tsx';
 import { portraitUrl } from '../../portraits.ts';
 import { PageBanner } from '../../components/Scene.tsx';
+import { useSubPage } from '../../guide.tsx';
 import { arenaImage, cityImage } from '../../images.ts';
 
 export function Overview({ go }: { go: (t: Tab) => void }) {
-  const [mode, setMode] = useState<'club' | 'finances' | 'stadium' | 'sponsors' | 'location'>('club');
+  const [mode, setMode] = useSubPage<'club' | 'finances' | 'stadium' | 'sponsors' | 'location'>('overview', 'club');
+  const help = `overview.${mode}`;
   const { world, club } = useStore();
   // Jeder Reiter hat ein Banner über den Reitern – sonst springt die Seite beim Durchklicken (G-08)
   const cls = club ? cityClassOf(club) : 'C';
   const banner = !club ? null
-    : mode === 'club' ? <PageBanner img="ui/tab-verein" title={club.name} sub="Übersicht" />
-    : mode === 'location' ? <PageBanner img={cityImage(club.city, cls)} title={club.city} sub={`${CITY_CLASS_TEXT[cls]}${leagueOfClub(world, club.id).region ? ` · ${club.region === 'north' ? 'Norden' : 'Süden'}` : ''}`} />
-    : mode === 'finances' ? <PageBanner img="ui/tab-verein" title="Finanzen" sub={club.name} />
-    : mode === 'stadium' ? <PageBanner img={arenaImage(club.arena.capacity)} title={club.arena.name} sub={`Stadion · ${club.arena.capacity.toLocaleString('de-DE')} Plätze`} />
-    : <PageBanner img="ui/tab-sponsoren" title="Sponsoren" sub={club.name} />;
+    : mode === 'club' ? <PageBanner img="ui/tab-verein" title={club.name} sub="Übersicht" help={help} />
+    : mode === 'location' ? <PageBanner img={cityImage(club.city, cls)} title={club.city} sub={`${CITY_CLASS_TEXT[cls]}${leagueOfClub(world, club.id).region ? ` · ${club.region === 'north' ? 'Norden' : 'Süden'}` : ''}`} help={help} />
+    : mode === 'finances' ? <PageBanner img="ui/tab-verein" title="Finanzen" sub={club.name} help={help} />
+    : mode === 'stadium' ? <PageBanner img={arenaImage(club.arena.capacity)} title={club.arena.name} sub={`Stadion · ${club.arena.capacity.toLocaleString('de-DE')} Plätze`} help={help} />
+    : <PageBanner img="ui/tab-sponsoren" title="Sponsoren" sub={club.name} help={help} />;
   return (
     <div className="stack">
       {banner}

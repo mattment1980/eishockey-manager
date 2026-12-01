@@ -38,10 +38,10 @@ export function TrainingView() {
 
   return (
     <div className="stack">
-      <PageBanner img="ui/tab-training" title="Training" sub="Wochenplan" right={<>Woche ab {formatDate(start, true)}<br />{games === 0 ? 'spielfrei' : games === 1 ? '1 Spiel' : `${games} Spiele`}</>} />
+      <PageBanner img="ui/tab-training" title="Training" sub="Wochenplan" help="training" right={<>Woche ab {formatDate(start, true)}<br />{games === 0 ? 'spielfrei' : games === 1 ? '1 Spiel' : `${games} Spiele`}</>} />
       <TeamState />
 
-      <section className="card">
+      <section className="card" data-tour="tr-plan">
         <div className="row-between">
           <h3>Wochenplan</h3>
           <div className="segmented tr-mode">
@@ -89,13 +89,13 @@ export function TrainingView() {
       <IndividualCard start={start} />
       <LastWeek />
 
-      <section className="card">
+      <section className="card" data-tour="tr-help">
         <h3>So wirkt das Training</h3>
         <ul className="small muted tr-help">
-          <li><b>Athletik, Angriff, Defensive, Video, Torhüter:</b> lenken die Entwicklung auf die passenden Werte. Je härter und häufiger, desto schneller entwickeln sich die Spieler (bis etwa +15 %).</li>
+          <li><b>Athletik, Angriff, Defensive, Video, Torhüter:</b> lenken die Entwicklung auf die passenden Werte. Je härter und häufiger, desto schneller entwickeln sich die Spieler.</li>
           <li><b>Taktik, Über-/Unterzahl:</b> verbessern die Eingespieltheit der gewählten Systeme. <b>Reihen-Zusammenspiel:</b> stärkt die Chemie der aktuellen Reihen.</li>
           <li><b>Hart</b> kostet Frische und bremst die Erholung, zwei oder drei harte Einheiten drücken auf die Moral. <b>Locker</b> und <b>Regeneration</b> geben Frische und Moral zurück.</li>
-          <li><b>Einzeltraining</b> beschleunigt die Entwicklung eines Spielers (bis +22 %) in seinem Schwerpunkt und tut der Moral gut.</li>
+          <li><b>Einzeltraining</b> beschleunigt die Entwicklung eines Spielers in seinem Schwerpunkt deutlich und tut der Moral gut.</li>
         </ul>
       </section>
     </div>
@@ -152,7 +152,7 @@ function IndividualCard({ start }: { start: string }) {
   };
 
   return (
-    <section className="card">
+    <section className="card" data-tour="tr-indiv">
       <h3>Einzeltraining</h3>
       <p className="muted small">Bis zu drei Spieler bekommen Extraschichten. Freie Plätze besetzt der Co-Trainer jede Woche neu.</p>
       <div className="tr-indivs">{[0, 1, 2].map(slot)}</div>
@@ -177,7 +177,7 @@ function LastWeek() {
   const wk = club?.training.week;
   if (!wk) return null;
   return (
-    <section className="card">
+    <section className="card" data-tour="tr-last">
       <h3>Letzte Woche <span className="muted small">ab {formatDate(wk.start)} – {formatDate(addDays(wk.start, 6))}</span></h3>
       <p className="small">
         {wk.byCoach ? 'Plan des Co-Trainers' : 'Dein Plan'}: {wk.units.map((u) => `${FOCUS[u.focus].short} (${INTENSITY[u.intensity].label.toLowerCase()})`).join(' · ')}
@@ -206,7 +206,7 @@ function TeamState() {
     ['Eingespieltheit', fam, 'ice', `Taktische Eingespieltheit der gewählten Systeme (${familiarityLabel(fam)}) – Taktik- und Special-Teams-Training sowie Spiele verbessern sie`],
   ];
   return (
-    <section className="card tile tr-state" aria-label="Zustand der Mannschaft">
+    <section className="card tile tr-state" data-tour="tr-state" aria-label="Zustand der Mannschaft">
       <div className="room-meters">
         {meters.map(([label, v, tone, tip]) => (
           <div key={label} className={`room-meter ${tone}`} data-tip={tip}>

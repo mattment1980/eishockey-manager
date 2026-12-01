@@ -251,7 +251,7 @@ export function Lineup() {
 
   return (
     <div className="stack">
-      <PageBanner img="ui/tab-reihen" title="Reihen" sub="Aufstellung" right={<button className="btn" onClick={() => setMatchplan(autoMatchplan(players.filter((p) => isAvailable(p, world.date)), { countryCode: 'DE', importSlotsGame: rules.importSlotsGame, tactics: plan.tactics, keep: { specialTeams: plan.specialTeams, matchups: plan.matchups, rules: plan.rules, captain: plan.captain } }))}
+      <PageBanner img="ui/tab-reihen" title="Reihen" sub="Aufstellung" help="lineup" right={<button className="btn" data-tour="lu-auto" onClick={() => setMatchplan(autoMatchplan(players.filter((p) => isAvailable(p, world.date)), { countryCode: 'DE', importSlotsGame: rules.importSlotsGame, tactics: plan.tactics, keep: { specialTeams: plan.specialTeams, matchups: plan.matchups, rules: plan.rules, captain: plan.captain } }))}
           data-tip="Aufstellung nach Grundstärke automatisch bauen (Über-/Unterzahl inklusive)">
           Automatisch
         </button>} />
@@ -262,7 +262,7 @@ export function Lineup() {
       {msg && <div className="alert">{msg}</div>}
 
       <div className="lineup-grid">
-        <aside className="card pool-card" aria-label="Alle Spieler">
+        <aside className="card pool-card" aria-label="Alle Spieler" data-tour="lu-pool">
           <h3 className="row-between">Spieler <span className="muted small">{dressed.size} im Kader · {bench.length} Tribüne</span></h3>
           {GROUPS.map(([g, of]) => (
             <div key={g} className="pool-group">
@@ -290,7 +290,7 @@ export function Lineup() {
         <div className="stack">
           <div className="lines-grid">
             {plan.forwardLines.map((_, i) => (
-              <section key={`f${i}`} className="card line-card">
+              <section key={`f${i}`} className="card line-card" data-tour={i === 0 ? 'lu-lines' : undefined}>
                 <h3 className="row-between">{i + 1}. Sturmreihe <span className="row-gap"><span className="muted small" data-tip="Durchschnittliche aktuelle Stärke der Reihe">Ø {fmt1(toDisplay1(unitAvg(plan.forwardLines[i], F_SLOTS)))}</span><ChemChip ids={plan.forwardLines[i]} /></span></h3>
                 {pick({ k: 'F', i, j: 0 }, 'LW', skaters)}
                 {pick({ k: 'F', i, j: 1 }, 'C', skaters)}
@@ -304,7 +304,7 @@ export function Lineup() {
                 {pick({ k: 'D', i, j: 1 }, 'RD', skaters)}
               </section>
             ))}
-            <section className="card line-card">
+            <section className="card line-card" data-tour="lu-goalies">
               <h3>Torhüter</h3>
               {pick({ k: 'G', j: 0 }, 'Start', goalies)}
               {pick({ k: 'G', j: 1 }, 'Backup', goalies)}
@@ -313,7 +313,7 @@ export function Lineup() {
 
           <div className="lines-grid">
             {[0, 1].map((i) => (
-              <section key={`pp${i}`} className="card line-card special">
+              <section key={`pp${i}`} className="card line-card special" data-tour={i === 0 ? 'lu-special' : undefined}>
                 <h3>Überzahl {i + 1}</h3>
                 {[0, 1, 2].map((j) => pick({ k: 'PPF', i, j }, 'F', dressedSkaters, offenseRating))}
                 {[0, 1].map((j) => pick({ k: 'PPD', i, j }, 'D', dressedSkaters, offenseRating))}
@@ -330,7 +330,7 @@ export function Lineup() {
           <p className="muted small">In Über- und Unterzahl zeigt die Zahl die (aktuelle) Offensiv- bzw. Defensivstärke.</p>
 
           <div className="lines-grid">
-            <section className="card">
+            <section className="card" data-tour="lu-captain">
               <div className="row-between">
                 <h3>Kapitän</h3>
                 <select className="select" value={plan.captain ?? ''} onChange={(e) => setMatchplan({ ...clone(plan), captain: e.target.value || null })} aria-label="Kapitän">
@@ -341,7 +341,7 @@ export function Lineup() {
               <p className="muted small">Der Kapitän zählt doppelt fürs Teamklima und verstärkt den Leader-Effekt seiner Reihe.</p>
             </section>
 
-            <section className="card">
+            <section className="card" data-tour="lu-icetime">
               <div className="row-between">
                 <h3>Eiszeit</h3>
                 <select className="select" value={preset} onChange={(e) => {

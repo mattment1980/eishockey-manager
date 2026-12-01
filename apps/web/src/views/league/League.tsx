@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useSubPage } from '../../guide.tsx';
 import type { Fixture, Series, StatLine } from '@ehm/schema';
 import { regularTable, regularDays, formatDate, teamSeasonStats, seasonLabel, attendanceStats, compOfLeague, leaguesByLevel, leagueShort, type TeamSeasonStats } from '@ehm/core';
 import type { Competition, League as LeagueT } from '@ehm/schema';
@@ -16,7 +17,7 @@ interface Sel { league: LeagueT; comp: Competition; ids: Set<string> }
 
 /** Reiter „Ligen“: oben die Liga wählen (Oberliga Nord und Süd getrennt), darunter Tabelle, Spiele, Playoffs, Statistik */
 export function League() {
-  const [view, setView] = useState<View>('table');
+  const [view, setView] = useSubPage<View>('league', 'table');
   const { world, club } = useStore();
   const leagues = leaguesByLevel(world).filter((l) => l.playable && compOfLeague(world, l.id));
   const [lid, setLid] = useState<string>(club?.leagueId ?? leagues[0]?.id ?? '');
@@ -26,7 +27,7 @@ export function League() {
   const sel: Sel = { league, comp, ids: new Set(world.clubs.filter((c) => c.leagueId === league.id).map((c) => c.id)) };
   return (
     <div className="stack">
-      <PageBanner img="ui/tab-liga" title={league.name} sub={`Saison ${comp.year}/${String(comp.year + 1).slice(2)}`} />
+      <PageBanner img="ui/tab-liga" title={league.name} sub={`Saison ${comp.year}/${String(comp.year + 1).slice(2)}`} help={`league.${view}`} />
       <div className="segmented league-pick" role="tablist" aria-label="Liga">
         {leagues.map((l) => (
           <button key={l.id} className={l.id === league.id ? 'on' : ''} onClick={() => setLid(l.id)} data-tip={l.name}>

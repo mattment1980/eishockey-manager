@@ -348,3 +348,6 @@ table.stats.plans th:first-child, table.stats.plans td:first-child { width: 3rem
 .help-item p { margin: 6px 0 0; }
 .feedback-form { display: flex; flex-direction: column; gap: 12px; }
 .feedback-form textarea { width: 100%; resize: vertical; font: inherit; color: inherit; background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px; }
+/* Suche im Handbuch (T-12) */
+.help-search { width: 100%; font: inherit; color: inherit; background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px 10px; }
+.help-item .btn { margin: 4px 0 8px; }

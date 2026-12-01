@@ -17,6 +17,8 @@ import { sound } from './sound.ts';
 import { MainMenu } from './views/menu/MainMenu.tsx';
 import { Tour } from './components/Tour.tsx';
 import { HelpSheet } from './components/HelpSheet.tsx';
+import { GuideProvider, useGuide } from './guide.tsx';
+import { pageGuide } from './tutorial/pages.ts';
 import { NewsDigest } from './components/NewsDigest.tsx';
 import { loadUiFlag, saveUiFlag } from './store/persistence.ts';
 
@@ -61,12 +63,14 @@ export function App() {
 
   return (
     <UiProvider>
+    <GuideProvider>
     <div className="app" style={{ ['--club' as string]: club.colors.primary }}>
       <Header tab={tab} go={setTab} onMenu={toMenu} onHelp={() => { sound.play('click'); setHelp(true); }} />
       {tour !== null && <Tour step={tour} setStep={setTour} go={setTab} onClose={endTour} />}
+      <PageTourHost go={setTab} />
       {help && <HelpSheet screen={TABS.find((t) => t.id === tab)?.label ?? tab} onClose={() => setHelp(false)} onTour={() => { setHelp(false); setTour(0); }} />}
       {saveError && <div className="alert save-alert">{saveError}</div>}
-      {tour === null && !world.fired && <NewsDigest go={setTab} />}
+      {tour === null && !world.fired && <DigestUnlessGuide go={setTab} />}
       {world.fired && world.fired.clubId === club.id && (
         <div className="fired-backdrop" role="dialog" aria-label="Entlassung">
           <div className="fired-card card">
@@ -110,6 +114,26 @@ export function App() {
         ))}
       </nav>
     </div>
+    </GuideProvider>
     </UiProvider>
   );
+}
+
+/** Seiten-Tour (T-12): öffnet Reiter und Unterseite, zeigt die Schritte aus tutorial/pages.ts */
+function PageTourHost({ go }: { go: (t: Tab) => void }) {
+  const g = useGuide();
+  const guide = g?.page ? pageGuide(g.page.id) : undefined;
+  useEffect(() => {
+    if (!g || !guide) return;
+    go(guide.tab);
+    if (guide.sub) g.setSub(guide.tab, guide.sub);
+  }, [guide?.id]);
+  if (!g?.page || !guide) return null;
+  return <Tour key={guide.id} steps={guide.steps} label={guide.title} step={g.page.step} setStep={g.setPageStep} go={go} onClose={g.endPage} />;
+}
+
+/** Fenster „Neues aus dem Verein“ wartet, solange eine Seiten-Tour läuft */
+function DigestUnlessGuide({ go }: { go: (t: Tab) => void }) {
+  const g = useGuide();
+  return g?.page ? null : <NewsDigest go={go} />;
 }

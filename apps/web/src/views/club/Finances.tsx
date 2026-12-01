@@ -37,7 +37,7 @@ export function Finances() {
   return (
     <div className="stack">
       {picker}
-      <section className="kpis">
+      <section className="kpis" data-tour="fin-kpis">
         <div className="kpi"><span>Kontostand</span><strong className={f.balance < 0 ? 'loss' : ''}>{euro(f.balance)}</strong></div>
         <div className="kpi"><span>Hochrechnung Saisonende</span><strong className={overview && overview.endBalance < 0 ? 'loss' : ''}>{overview ? euro(overview.endBalance) : end ? euro(end.balance) : '–'}</strong></div>
         <div className="kpi"><span>Ergebnis bisher</span><strong className={inc + exp < 0 ? 'loss' : 'win'}>{euro(inc + exp)}</strong></div>
@@ -50,13 +50,13 @@ export function Finances() {
 
       {club.profile !== 'development' && club.profile !== 'promoted' && <BackerCard />}
 
-      <section className="card">
+      <section className="card" data-tour="fin-liquidity">
         <h3>Liquidität</h3>
         <LiquidityChart data={forecast} today={world.date.slice(0, 7)} />
         <p className="muted small">Linie: Kontostand (gestrichelt = Prognose). Balken: Monatsergebnis.</p>
       </section>
 
-      <section className="card">
+      <section className="card" data-tour="fin-payroll">
         <h3>Gehaltsetat</h3>
         <div className="row-between small"><span>Spieler</span><b>{euro(pay.players)}</b></div>
         <div className="row-between small"><span>Nebenleistungen</span><b>{euro(pay.perks)}</b></div>
@@ -67,7 +67,7 @@ export function Finances() {
         <p className="muted small">Wechselfrist für Sofortverpflichtungen: {formatDate(comp.transferDeadline)}</p>
       </section>
 
-      <section className="card flush">
+      <section className="card flush" data-tour="fin-ledger">
         <h3 className="card-title">Einnahmen & Ausgaben (Saison)</h3>
         <table className="stats">
           <tbody>

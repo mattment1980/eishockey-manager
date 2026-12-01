@@ -93,6 +93,12 @@ export const TOUR: TourStep[] = [
     text: 'Tabellen, Spielplan, Playoffs und Statistiken aller Ligen. Die Besten steigen auf, die Schwächsten müssen in die Playdowns – und wer aus der untersten Profiliga absteigt, ist seinen Job los.',
   },
   {
+    id: 'pages',
+    target: 'page-banner',
+    title: 'Jede Seite erklärt sich',
+    text: 'Oben rechts im Seitenkopf findest du auf jeder Seite ein „?“. Ein Klick, und ich zeige dir genau diese Seite: was du dort siehst und was du tun kannst.',
+  },
+  {
     id: 'summer',
     title: 'Die Sommerpause',
     text: 'Nach der Saison geht es weiter: Vorstandssitzung, Gespräche mit Spielern, Talenteabend, Trainingslager und Testspiele. Du wirst Schritt für Schritt durch die Phasen geführt.',
@@ -101,7 +107,7 @@ export const TOUR: TourStep[] = [
     id: 'help',
     target: 'help',
     title: 'Hilfe und Feedback',
-    text: 'Über „?“ findest du die Hilfeseite zum Nachlesen und kannst die Tour neu starten. Ist dir etwas aufgefallen, schick uns dort über „Feedback senden“ eine Datei mit Spielstand und Beschreibung. Viel Erfolg!',
+    text: 'Über „?“ oben in der Kopfzeile findest du das Handbuch mit allen Seiten zum Nachlesen und kannst diese Tour neu starten. Ist dir etwas aufgefallen, schick uns dort über „Feedback senden“ eine Datei mit Spielstand und Beschreibung. Viel Erfolg!',
   },
 ];
 

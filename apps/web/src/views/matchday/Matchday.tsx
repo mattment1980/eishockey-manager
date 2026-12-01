@@ -171,8 +171,8 @@ export function Matchday({ onTraining, onLeague, onLineup }: { onTraining: () =>
     : { img: 'ui/tab-spieltag', title: 'Woche' };
   return (
     <div className="stack cockpit">
-      <PageBanner img={banner.img} title={banner.title} sub={club.name} />
-      <div className="cockpit-bar">
+      <PageBanner img={banner.img} title={banner.title} sub={club.name} help="match" />
+      <div className="cockpit-bar" data-tour="week-bar">
         <div className="cockpit-title">
           <b>{week ? `Woche ${week0} – ${week1}` : 'Woche'}</b>
           <span className="muted small">{stageLabel(comp, club.id)}</span>
@@ -309,7 +309,7 @@ export function Matchday({ onTraining, onLeague, onLineup }: { onTraining: () =>
           </section>
         )}
         {world.market.news.length > 0 && (
-          <section className="card flush">
+          <section className="card flush" data-tour="week-news">
             <div className="row-between card-title"><h3>Nachrichten</h3>{world.market.news.length > 6 && <button className="btn ghost small" onClick={() => setAllNews(!allNews)}>{allNews ? 'weniger' : 'alle anzeigen'}</button>}</div>
             <ul className="news">
               {world.market.news.slice(0, allNews ? 40 : 6).map((n, i) => (

@@ -139,7 +139,7 @@ export function Market() {
 
   return (
     <div className="market-layout">
-      <aside className={`mtree-wrap ${treeOpen ? 'open' : ''}`}>
+      <aside className={`mtree-wrap ${treeOpen ? 'open' : ''}`} data-tour="market-tree">
         <button className="btn block mtree-toggle" onClick={() => setTreeOpen((x) => !x)}>{nodeLabel(node)} {treeOpen ? '▲' : '▼'}</button>
         {tree}
       </aside>
@@ -149,13 +149,13 @@ export function Market() {
       <QuickFilters f={f} setF={setF}>
         {node.k !== 'available' && <button className={onlyAvailable ? 'on' : ''} onClick={() => setOnlyAvailable((x) => !x)} data-tip="Nur Spieler, um die du gerade bieten kannst">Nur verhandelbar</button>}
       </QuickFilters>
-      <div className="row-between">
+      <div className="row-between" data-tour="market-filters">
         <button className="btn" onClick={() => setShowFilters((x) => !x)}>Filter{activeFilters ? ` (${activeFilters})` : ''} {showFilters ? '▲' : '▼'}</button>
         <SortSelect f={f} setF={setF} />
       </div>
       {showFilters && <FilterPanel f={f} setF={setF} nations={nations} world={world} />}
       <p className="muted small">{list.length} Spieler gefunden</p>
-      <section className="card flush">
+      <section className="card flush" data-tour="market-list">
         <ul className="roster">
           {list.length === 0 && <li className="muted empty-state"><Scene img="ui/leer-angebote" /><span>Keine Spieler gefunden – Filter lockern oder in einer anderen Liga suchen.</span></li>}
           {list.slice(0, 120).map(({ p, v, m }) => {

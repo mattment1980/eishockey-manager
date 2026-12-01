@@ -29,7 +29,7 @@ export function RulesEditor() {
 
   return (
     <>
-      <section className="card">
+      <section className="card" data-tour="rules-slots">
         <div className="row-between">
           <h3>Regelplätze</h3>
           <b className={enabled.length > cap.slots ? 'loss' : ''}>{Math.min(enabled.length, cap.slots)} / {cap.slots}</b>
@@ -63,7 +63,7 @@ export function RulesEditor() {
         );
       })}
 
-      <section className="card">
+      <section className="card" data-tour="rules-add">
         <h3>Regel hinzufügen</h3>
         <div className="template-list">
           {RULE_TEMPLATES.map((t) => (

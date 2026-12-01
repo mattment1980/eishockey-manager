@@ -68,7 +68,7 @@ export function StaffView() {
 
   return (
     <div className="stack">
-      <PageBanner img="ui/tab-staff" title="Staff" sub="Trainer, Scouts, Medizin" right={<>{staff.length} Personen<br />{euro(total)} / Jahr</>} />
+      <PageBanner img="ui/tab-staff" title="Staff" sub="Trainer, Scouts, Medizin" help="staff" right={<>{staff.length} Personen<br />{euro(total)} / Jahr</>} />
 
       <section className="card med-summary">
         <Scene img="ui/tab-medizin" className="card-scene" />

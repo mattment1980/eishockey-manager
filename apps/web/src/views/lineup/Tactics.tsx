@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useSubPage } from '../../guide.tsx';
 import type { Tactics, Matchplan, Matchup, SpecialTeams } from '@ehm/schema';
 import { DEFAULT_TACTICS } from '@ehm/schema';
 import { useStore } from '../../store.tsx';
@@ -20,7 +20,7 @@ export function FamiliaritySummary() {
   if (!club || !plan) return null;
   const avg = teamFamiliarity(club.familiarity, plan.tactics, plan);
   return (
-    <section className="card">
+    <section className="card" data-tour="tac-fam">
       <div className="row-between"><h3>Taktische Eingespieltheit</h3><b className="rating" data-tip="Durchschnitt über alle gewählten Systeme (5-gegen-5 und Special Teams)">{Math.round(avg)}</b></div>
       <div className="meter big"><div style={{ width: `${avg}%` }} /></div>
       <p className="muted small">{familiarityLabel(avg)} · Gut einstudierte Systeme machen die ganze Mannschaft stärker. Neue Systeme müssen erst einstudiert werden – häufige Wechsel kosten Leistung. Ein starker Taktiker als Cheftrainer und der „Taktikfuchs“ beschleunigen das Lernen.</p>
@@ -31,10 +31,10 @@ export function FamiliaritySummary() {
 type Mode = 'ev' | 'special' | 'matchups' | 'rules';
 
 export function TacticsView() {
-  const [mode, setMode] = useState<Mode>('ev');
+  const [mode, setMode] = useSubPage<Mode>('tactics', 'ev');
   return (
     <div className="stack">
-      <PageBanner img="ui/tab-taktik" title="Taktik" sub={{ ev: '5-gegen-5', special: 'Special Teams', matchups: 'Matchups', rules: 'Coaching-Regeln' }[mode]} />
+      <PageBanner img="ui/tab-taktik" title="Taktik" help={`tactics.${mode}`} sub={{ ev: '5-gegen-5', special: 'Special Teams', matchups: 'Matchups', rules: 'Coaching-Regeln' }[mode]} />
       <div className="tabs">
         <button className={mode === 'ev' ? 'on' : ''} onClick={() => setMode('ev')}>5-gegen-5</button>
         <button className={mode === 'special' ? 'on' : ''} onClick={() => setMode('special')}>Special Teams</button>
@@ -67,7 +67,7 @@ function EvenStrength() {
         const def = TACTIC_OPTIONS[k];
         const current = def.options.find((o) => o.value === t[k]);
         return (
-          <section key={k} className="card">
+          <section key={k} className="card" data-tour={k === Object.keys(TACTIC_OPTIONS)[0] ? 'tac-system' : undefined}>
             <h3>{def.title}</h3>
             <div className="segmented">
               {def.options.map((o) => (
@@ -107,21 +107,21 @@ function SpecialTeamsView() {
   const pk = PK_OPTIONS.find((o) => o.value === st.pkFormation)!;
   return (
     <>
-      <section className="card">
+      <section className="card" data-tour="tac-pp">
         <h3>Überzahl-Formation</h3>
         <div className="segmented">
           {PP_OPTIONS.map((o) => <button key={o.value} className={`fam-btn ${st.ppFormation === o.value ? 'on' : ''}`} onClick={() => set({ ppFormation: o.value })}>{o.label}<Fam rec={fam} k={`pp:${o.value}`} /></button>)}
         </div>
         <p className="muted small hint">{pp.hint}</p>
       </section>
-      <section className="card">
+      <section className="card" data-tour="tac-pk">
         <h3>Unterzahl-Formation</h3>
         <div className="segmented">
           {PK_OPTIONS.map((o) => <button key={o.value} className={`fam-btn ${st.pkFormation === o.value ? 'on' : ''}`} onClick={() => set({ pkFormation: o.value })}>{o.label}<Fam rec={fam} k={`pk:${o.value}`} /></button>)}
         </div>
         <p className="muted small hint">{pk.hint}</p>
       </section>
-      <section className="card">
+      <section className="card" data-tour="tac-6on5">
         <h3>6-gegen-5 (Torhüter raus)</h3>
         <p className="muted small">Wann der Torhüter vom Eis geht, steuerst du über eine Coaching-Regel (Vorlage „Torhüter raus“). Mit sechs Feldspielern spielt die erste Überzahl-Einheit plus ein weiterer Stürmer. Gelingt dem Gegner eine Befreiung, droht ein Treffer ins leere Tor.</p>
         <p className="muted small">Die Besetzung der Über- und Unterzahl-Einheiten stellst du unter „Reihen“ ein.</p>
@@ -140,7 +140,7 @@ function Matchups() {
   const pairName = (i: number) => `${i + 1}. Paar (${plan.defensePairs[i].map((id) => byId.get(id)?.lastName).join(', ')})`;
   return (
     <>
-      <section className="card">
+      <section className="card" data-tour="tac-matchups">
         <h3>Wer spielt gegen wen?</h3>
         <p className="muted small">Bei 5-gegen-5 versucht der Trainer, deine Einheit gegen die gewählte gegnerische Sturmreihe zu schicken. Daheim gelingt das meist (letzter Wechsel bei Unterbrechungen), auswärts deutlich seltener. Ein taktisch starker Trainer erhöht die Quote. Ausgeruht muss die Einheit sein.</p>
       </section>

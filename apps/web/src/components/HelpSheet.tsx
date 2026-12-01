@@ -2,49 +2,79 @@ import { useState } from 'react';
 import { useStore } from '../store.tsx';
 import { download } from '../download.ts';
 import { HELP } from '../tutorial/tour.ts';
+import { PAGE_GUIDES } from '../tutorial/pages.ts';
+import { useGuide } from '../guide.tsx';
 import { Sheet } from './Sheet.tsx';
 import { Scene } from './Scene.tsx';
 
 const CATEGORIES = ['Fehler / Absturz', 'Falsche Anzeige oder Zahl', 'Balancing (zu leicht/schwer)', 'Bedienung unklar', 'Idee / Wunsch'];
 
-/** Hilfeseite zum Nachlesen, Tour neu starten, Feedback-Datei erstellen (V1.1 Phase 1) */
+/** Handbuch (T-12), Einstiegs-Tour neu starten, Feedback-Datei erstellen (V1.1 Phase 1) */
 export function HelpSheet({ onClose, onTour, screen, initial = 'help' }: { onClose: () => void; onTour: () => void; screen: string; initial?: 'help' | 'feedback' }) {
   const [mode, setMode] = useState<'help' | 'feedback'>(initial);
   return (
     <Sheet onClose={onClose} label="Hilfe" wide>
       <div className="help-sheet">
         <div className="tabs">
-          <button className={mode === 'help' ? 'on' : ''} onClick={() => setMode('help')}>Hilfe</button>
+          <button className={mode === 'help' ? 'on' : ''} onClick={() => setMode('help')}>Handbuch</button>
           <button className={mode === 'feedback' ? 'on' : ''} onClick={() => setMode('feedback')}>Feedback senden</button>
         </div>
-        {mode === 'help' ? <HelpPage onTour={onTour} /> : <FeedbackForm screen={screen} onDone={onClose} />}
+        {mode === 'help' ? <HelpPage onTour={onTour} onClose={onClose} /> : <FeedbackForm screen={screen} onDone={onClose} />}
       </div>
     </Sheet>
   );
 }
 
-function HelpPage({ onTour }: { onTour: () => void }) {
+/** Handbuch (T-12): Seiten-Erklärungen aus tutorial/pages.ts nach Bereichen, dazu häufige Fragen; mit Suche */
+function HelpPage({ onTour, onClose }: { onTour: () => void; onClose: () => void }) {
+  const g = useGuide();
+  const [q, setQ] = useState('');
+  const needle = q.trim().toLowerCase();
+  const hit = (...xs: string[]) => !needle || xs.some((x) => x.toLowerCase().includes(needle));
+  const groups = [...new Set(PAGE_GUIDES.map((p) => p.group))];
+  const show = (id: string) => { onClose(); g?.startPage(id); };
   return (
     <div className="stack">
       <section className="card help-intro">
         <Scene img="tutorial/begleiter-team" className="help-photo" />
         <div>
-          <h3>Hilfe</h3>
-          <p className="small">Alles Wichtige zum Nachlesen. Die geführte Tour zeigt dir die Reiter direkt in der Oberfläche.</p>
-          <button className="btn primary small" onClick={onTour}>Tour starten</button>
+          <h3>Handbuch</h3>
+          <p className="small">Was du auf jeder Seite siehst und tun kannst. „Auf der Seite zeigen“ führt dich direkt hin – oder klick auf einer Seite oben rechts auf „?“. Die Einstiegs-Tour zeigt dir einmal alle Reiter.</p>
+          <button className="btn primary small" onClick={onTour}>Einstiegs-Tour starten</button>
         </div>
       </section>
-      {HELP.map((sec) => (
-        <section key={sec.title} className="card">
-          <h3>{sec.title}</h3>
-          {sec.items.map((it) => (
-            <details key={it.q} className="help-item">
-              <summary>{it.q}</summary>
-              <p className="small">{it.a}</p>
-            </details>
-          ))}
-        </section>
-      ))}
+      <input className="help-search" type="search" placeholder="Suchen, z. B. Lizenz, Einzeltraining, Überzahl …" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Im Handbuch suchen" />
+      {groups.map((grp) => {
+        const pages = PAGE_GUIDES.filter((p) => p.group === grp && hit(p.title, ...p.steps.flatMap((s) => [s.title, s.text])));
+        if (!pages.length) return null;
+        return (
+          <section key={grp} className="card">
+            <h3>{grp}</h3>
+            {pages.map((p) => (
+              <details key={p.id} className="help-item" open={!!needle}>
+                <summary>{p.title}</summary>
+                {p.steps.map((s) => <p key={s.title} className="small"><b>{s.title}:</b> {s.text}</p>)}
+                <button className="btn small" onClick={() => show(p.id)}>Auf der Seite zeigen</button>
+              </details>
+            ))}
+          </section>
+        );
+      })}
+      {HELP.map((sec) => {
+        const items = sec.items.filter((it) => hit(it.q, it.a));
+        if (!items.length) return null;
+        return (
+          <section key={sec.title} className="card">
+            <h3>{sec.title}</h3>
+            {items.map((it) => (
+              <details key={it.q} className="help-item" open={!!needle}>
+                <summary>{it.q}</summary>
+                <p className="small">{it.a}</p>
+              </details>
+            ))}
+          </section>
+        );
+      })}
     </div>
   );
 }

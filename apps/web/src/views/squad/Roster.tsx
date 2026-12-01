@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useSubPage } from '../../guide.tsx';
 import type { Player } from '@ehm/schema';
 import { overall, toDisplay, ageOn, offenseRating, defenseRating, perkCost, effectiveRating, talentStars, ovrChange, devFactors, youthOf, ROLE_LABEL, compOf, rulesOf } from '@ehm/core';
 import { useStore } from '../../store.tsx';
@@ -30,13 +31,13 @@ const GROUPS: { title: string; pos: Player['position'][] }[] = [
 type Sort = 'overall' | 'current' | 'age' | 'salary' | 'off' | 'def' | 'points' | 'dev';
 
 export function Roster() {
-  const [mode, setMode] = useState<'roster' | 'locker' | 'planner' | 'market' | 'scouting' | 'youth'>('roster');
+  const [mode, setMode] = useSubPage<'roster' | 'locker' | 'planner' | 'market' | 'scouting' | 'youth'>('roster', 'roster');
   const { world, club } = useStore();
   const openYouth = club ? youthOf(world, club.id).length : 0;
   const [img, title] = ROSTER_BANNER[mode];
   return (
     <div className="stack">
-      <PageBanner img={img} title={title} sub={club?.name} />
+      <PageBanner img={img} title={title} sub={club?.name} help={`roster.${mode}`} />
       <div className="tabs">
         <button className={mode === 'roster' ? 'on' : ''} onClick={() => setMode('roster')}>Kader</button>
         <button className={mode === 'locker' ? 'on' : ''} onClick={() => setMode('locker')}>Kabine</button>
@@ -105,7 +106,7 @@ function RosterList() {
     <div className="stack">
       <div className="row-between">
         <h2>Kader <span className="muted small">{players.length}/{rulesOf(world, club?.id ?? '').maxRoster}</span></h2>
-        <select className="select" value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sortierung">
+        <select className="select" value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sortierung" data-tour="roster-sort">
           <option value="overall">nach Stärke</option>
           <option value="current">nach aktueller Stärke</option>
           <option value="points">nach Punkten</option>
@@ -116,16 +117,16 @@ function RosterList() {
           <option value="salary">nach Gehalt</option>
         </select>
       </div>
-      <div className="segmented small-seg">
+      <div className="segmented small-seg" data-tour="roster-views">
         {([['overview', 'Übersicht'], ['stats', 'Leistung'], ['skills', 'Stärken'], ['dev', 'Entwicklung'], ['contract', 'Vertrag']] as [View, string][]).map(([id, l]) => (
           <button key={id} className={view === id ? 'on' : ''} onClick={() => setView(id)}>{l}</button>
         ))}
       </div>
-      {GROUPS.map((g) => {
+      {GROUPS.map((g, gi) => {
         const list = players.filter((p) => g.pos.includes(p.position)).sort((a, b) => key(b) - key(a));
         const goalies = g.title === 'Tor';
         return (
-          <section key={g.title} className="card flush">
+          <section key={g.title} className="card flush" data-tour={gi === 0 ? 'roster-list' : undefined}>
             <h3 className="card-title">{g.title}</h3>
 
             {view === 'overview' && (

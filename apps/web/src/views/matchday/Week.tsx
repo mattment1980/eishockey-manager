@@ -148,7 +148,7 @@ export function WeekPlanning({ st, onTraining }: { st: WeekStatus; onTraining: (
   return (
     <div className="cockpit-plan">
       {ahead && <p className="cockpit-ahead small"><b>Vorplanen: Woche ab {dm(start)}</b> <span className="muted">· {games ? `${games} Spiel${games > 1 ? 'e' : ''}` : 'spielfrei'} · gilt bei „Zum nächsten Spiel“</span></p>}
-      <section className="card">
+      <section className="card" data-tour="week-training">
         <div className="row-between">
           <h3>Training <span className="muted small">{byCoach ? 'Co-Trainer' : 'dein Plan'}</span></h3>
           <button className="btn ghost small" onClick={onTraining}>Anpassen</button>
@@ -161,7 +161,7 @@ export function WeekPlanning({ st, onTraining }: { st: WeekStatus; onTraining: (
           {indiv.length > 0 && <> · Einzeltraining: {indiv.map((x, i) => { const p = byId.get(x.playerId); return <span key={x.playerId}>{i > 0 && ', '}{p ? <PlayerName p={p} /> : '–'}</span>; })}</>}
         </p>
       </section>
-      <section className="card"><TerminPlanner games={games} date={start} /></section>
+      <section className="card" data-tour="week-termine"><TerminPlanner games={games} date={start} /></section>
     </div>
   );
 }
@@ -186,7 +186,7 @@ export function NextGameTile({ fixture }: { fixture: Fixture | null }) {
   const fc = home.id === club.id ? homeGameForecast(world, fixture) : null;
   const total = sHome + sAway || 1;
   return (
-    <section className="card tile matchup">
+    <section className="card tile matchup" data-tour="week-next">
       <div className="mu-head"><span>Nächstes Spiel</span><span>{head} · {formatDate(fixture.date, true)}</span></div>
       <div className="mu-teams">
         {[home, away].map((c, i) => (
@@ -270,7 +270,7 @@ export function SquadTile() {
   const dressed = new Set([...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies]);
   const back = players.filter((p) => !p.injury && !dressed.has(p.id) && p.injuries.length > 0 && daysBetween(addDays(p.injuries.at(-1)!.date, p.injuries.at(-1)!.days), date) <= 10);
   return (
-    <section className={`card tile${hurt.length ? ' hurt' : ''}`}>
+    <section className={`card tile${hurt.length ? ' hurt' : ''}`} data-tour="week-locker">
       <h3>Kabine</h3>
       <div className="room-meters">
         {([['Fitness Ø', now.fitness, 'good'], ['Moral Ø', now.morale, 'ice'], ['Form Ø', now.form, 'warn']] as const).map(([label, v, tone]) => (

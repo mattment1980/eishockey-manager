@@ -180,3 +180,8 @@ tr.me td.good, tr.me td.bad { background: color-mix(in srgb, var(--ice) 12%, tra
 .digest-list li { display: grid; grid-template-columns: 44px 1fr; gap: 8px; font-size: 0.9rem; line-height: 1.35; }
 .digest-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 12px 10px; }
 .digest-foot { justify-content: flex-end; margin-top: 12px; }
+
+/* „?“ im Seitenkopf: Seiten-Tour starten (T-12) */
+.pb-help { position: absolute; top: 8px; right: 8px; z-index: 2; width: 26px; height: 26px; padding: 0; border: 1px solid rgba(255, 255, 255, 0.45); background: rgba(4, 6, 12, 0.55); color: #fff; font-weight: 700; font-size: 0.9rem; line-height: 1; cursor: pointer; border-radius: var(--radius); }
+.pb-help:hover, .pb-help:focus-visible { background: var(--club, #2b6cb0); border-color: #fff; }
+.page-banner:has(.pb-help) .pb-right { margin-right: 30px; }
