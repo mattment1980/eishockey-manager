@@ -4,7 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
-- 01.12.2026 **T-12 Tutorial, Pakete 1 + 2** (Zweig `t12-tutorial`):
+- 01.12.2026 **T-12 Tutorial, Pakete 1 + 2** (online 01.12.2026, Zweig `t12-tutorial`):
   - **Seiten-Touren:** Jede der 24 Unterseiten der Saison (Verein ×5, Kader ×6, Reihen, Taktik ×4, Training, Staff, Woche, Ligen ×5) hat ein „?“ oben rechts im Seitenkopf, das genau diese Seite erklärt (2–8 Schritte: wozu, was siehst du, was kannst du tun, worauf achten). Kein Autostart. Inhalte als Daten in `web/src/tutorial/pages.ts`, Unterseiten über `useSubPage` (`guide.tsx`), damit Tour und Handbuch sie öffnen können.
   - **Handbuch** statt Hilfeseite: dieselben Texte nach Bereichen, mit Suche und „Auf der Seite zeigen“; häufige Fragen bleiben. Einstiegs-Tour mit neuem Schritt zum „?“. Hohe Bereiche: Tour scrollt zum Anfang, Blase unten.
   - **Keine Engine-Zahlen in der Oberfläche** (Matthias): Fitness, angeschlagen spielen, fremde Position (Aufstellung jetzt „↓“ und „etwas/deutlich/viel schwächer“), Taktik- und Reihen-Eingespieltheit, Trainingswirkung, Entwicklungstempo („Hilft gerade/Bremst gerade“), Heimvorteil im Stadion („normal/stark …“) in Worten.
