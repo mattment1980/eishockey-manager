@@ -4,7 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
-- 01.12.2026 **Paket „Bedienung 2“** (Zweig `bedienung-2`, aus Matthias' Test):
+- 01.12.2026 **Paket „Bedienung 2“** (online 01.12.2026, Zweig `bedienung-2`, aus Matthias' Test):
   - **L-06 Spielberichte:** Jedes Spiel speichert Drittelergebnisse, Torfolge (Zeit, Schütze, Vorlagen, Über-/Unterzahl), Strafen, Torhüter-Werte und Penaltyschießen (`FixtureResult.periods/goals/pens/gk/so`, gebaut in `reportOf`, `matchday.ts`; ca. 1,3 MB je Saison im Spielstand). Fenster `GameReport` öffnet per Klick auf „Letztes Spiel“ in der Kopfzeile, ein Ergebnis im Ticker, im Spielplan, im Formstreifen und in den Ergebnissen der Woche. Spiele vor dem 01.12.2026 zeigen nur Statistik.
   - **W-09 Finanz-Historie:** Beim Saisonwechsel wird die Abschlussbilanz gesichert (`finances.history`: Etat, Gehaltsrahmen, Kontostand, Summen je Posten; beim Manager zusätzlich die Monate). Reiter Finanzen: Saison wählen. Erste Einträge ab dem nächsten Saisonwechsel.
   - **T-07** Trainingsreiter zeigt Fitness Ø, Moral Ø, Form Ø und Eingespieltheit.
