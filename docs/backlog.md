@@ -22,6 +22,9 @@ Leer – T-12 Tutorial komplett online 01.12.2026 (siehe CHANGELOG); nächste Tr
 **Aus Matthias' eigenem Test (2 Saisons, 30.11.2026)**
 - **X-04** Feste Zahlen aus Engine (`engine/shots.ts`, `phases.ts`, `modifiers.ts`), Entwicklung (`development.ts`), Spielerpräferenzen (`market/valuation.ts`), Training (`training.ts`), Weltgenerator (`data/generator.ts`) nach `config/` – nur, wenn dort gedreht werden soll · M
 
+**Aus Matthias' Test (01.12.2026)**
+- **S-20** Auto-Aufstellung setzt Spieler oft auf fremde Positionen · M · `core/lineup.ts` `autoMatchplan` (gilt auch für KI-Vereine, Verletzungsersatz, Vorschau, Markt). Ursache: Plätze werden nacheinander besetzt (G → C → LW aus LW/RW/C → RW aus dem Rest → LD aus LD/RD → RD), Positionsabzug klein (`POS_FIT_*` in `config/engine.ts`: −3 % Seite, −4 % C→Flügel, −8 % Flügel→C) – die zuerst gefüllte Seite greift die Spieler der anderen ab, überzählige Center rutschen auf die Flügel → Kettenfehler, zwei Spieler zahlen Abzug statt keinem. Vorschlag: (1) alle Plätze gemeinsam zuordnen (Gesamtstärke maximieren), (2) Stammposition bevorzugen, fremde Position nur bei deutlichem Vorsprung (z. B. ≥ 2 Punkte), (3) optional Fitness/Form statt nur `overall` einrechnen. Ändert Ergebnisse → `check:full --save`
+
 
 ## 3 · Balancing-Issues (Prio 2, nach den Offenen ToDos)
 
