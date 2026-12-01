@@ -15,7 +15,7 @@ Stand: 01.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 
 ## 1 · Jetzt (höchstens 3, mit „fertig, wenn …“)
 
-Leer – W-12 und W-13 online 01.12.2026; nächste Triage mit Matthias.
+- **T-12** Tutorial ausbauen (Matthias 01.12.2026, Verbesserung am Bestehenden): Seiten-Touren je Unterseite über „?“ im Seitenkopf (kein Autostart), Handbuch statt Hilfeseite (gleiche Texte, Suche, „Auf der Seite zeigen“), Hinweise beim ersten Auftreten; qualitativ, keine Engine-Details, Ton locker · L · Pakete: 1 Kernseiten + Gerüst, 2 restliche Saisonseiten, 3 Sommerpause (+ T-02) und Ersthinweise · fertig, wenn jede Unterseite eine Seiten-Tour hat, ein Test alle Zielmarken prüft und die UI keine Engine-Details mehr nennt
 
 ## 2 · Offene ToDos / Issues
 
@@ -49,7 +49,6 @@ Reihenfolge Matthias 01.12.2026:
 - **W-06** Sponsoren mit Bedingungen · M
 - **S-03** Transfermarkt in der Sommerpause · M
 - **S-04** Vertragsgespräche mit Staff ausbauen, Ersatzlizenz bei Langzeitverletzung · M
-- **T-02** Tour-Schritte für die Sommerpause · S
 - **G-04** Grafik: Wappen-Upload/Platzhalter (10 Wappen in `images/crests/`), Trikot-Vorlagen, Reserve-Sponsoren aus Paket 12, Porträts in Markt-/Scouting-/Staff-Listen, Sommerpause-Seiten, Datenwerkstatt · M
 - **G-07** Stadtbilder für die 26 Oberliga-Städte (bis dahin Typ-Bilder) · S
 
