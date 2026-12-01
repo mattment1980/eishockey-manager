@@ -48,6 +48,7 @@ Reihenfolge Matthias 01.12.2026:
 
 ## 5 · Ideen – bald (gewollt, Einplanung offen)
 
+- **T-19** Aufbau der Seite „Woche“ überarbeiten (Wunsch Matthias 01.12.2026, nicht dringend) · M · Stand nach T-15 (Bedienung 4): Kopfleiste mit Ablauf und Knöpfen, Statuszeile, Wochenstreifen Mo–So, Trainingszeile, Vorplanen/Termine, Kacheln „Nächstes Spiel“ + Tabelle/Playoffs, darunter letzter Spieltag und Nachrichten (`views/matchday/Matchday.tsx`, `Week.tsx`, CSS `styles/views/08-matchday.css`). Vorher mit Matthias klären: was gehört nach oben, was ist überflüssig, Reihenfolge und Gewichtung der Blöcke, Handy-Ansicht. Mit **T-10** (Seitenleisten mit Tabelle und nächsten Spielen) zusammen denken. Bildschirmfotos vorher/nachher PC und Handy
 - **T-10** Seitenleisten am Desktop: links/rechts dauerhaft Tabelle der eigenen Liga und die nächsten Spiele (Matthias 01.12.2026: „mehr immersive, als für die Tabelle immer wo hin klicken“) · M · Vorher klären: welche Seite was, kompakte Tabelle (Platz, Team, Spiele, Punkte; eigener Verein hervorgehoben), wie viele nächste Spiele, ab welcher Breite (Handy/Tablet ohne Leisten), einklappbar? Mit **T-09** zusammen denken: Aufstellung braucht Breite → dort Leisten ggf. eingeklappt. Bildschirmfotos aller Reiter
 - **W-05** Marketing und Nachwuchs ausbauen: Investitionen (niedrig/normal/hoch) sind bisher grobe Platzhalter · M
 - **L-03** Three Stars mit Wirkung: Moral +1 für den 1. Stern, Sterne-Wertung je Saison im Profil und bei den Ehrungen · S · Projekt `live-spiel.md` §5 (ändert Verhalten → `check:full --save`)
