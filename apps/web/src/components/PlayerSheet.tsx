@@ -137,7 +137,7 @@ export function PlayerSheet({ player, date, onClose, view, clubName, children, w
 
       {!view && (
         <div className="cond-grid">
-          <div className="good" data-tip="Fitness zum nächsten Spiel (Erholung bis dahin ist eingerechnet). Sinkt mit der Eiszeit, erholt sich an spielfreien Tagen. Jeder Prozentpunkt unter 100 kostet 0,3 % Leistung."><span>Fitness <small>{fitnessLabel(cond.fitness)}</small></span><b>{Math.round(cond.fitness)} %</b><i><em style={{ width: `${cond.fitness}%` }} /></i></div>
+          <div className="good" data-tip="Fitness zum nächsten Spiel (Erholung bis dahin ist eingerechnet). Sinkt mit der Eiszeit, erholt sich an spielfreien Tagen. Wer müde ist, spielt schwächer."><span>Fitness <small>{fitnessLabel(cond.fitness)}</small></span><b>{Math.round(cond.fitness)} %</b><i><em style={{ width: `${cond.fitness}%` }} /></i></div>
           <div className="ice" data-tip="Form folgt den Leistungen der letzten Spiele (50 = normal)"><span>Form <small>{formLabel(cond.form)}</small></span><b>{Math.round(cond.form)}</b><i><em style={{ width: `${cond.form}%` }} /></i></div>
           <div className="warn" data-tip="Moral hängt von Ergebnissen, Eiszeit, Rolle und Versprechen ab"><span>Moral <small>{moodLabel(cond.morale)}</small></span><b>{Math.round(cond.morale)}</b><i><em style={{ width: `${cond.morale}%` }} /></i></div>
         </div>

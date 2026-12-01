@@ -4,7 +4,7 @@ import { DEFAULT_TACTICS } from '@ehm/schema';
 import { useStore } from '../../store.tsx';
 import { TACTIC_OPTIONS } from '../../labels.ts';
 import { RulesEditor } from './Rules.tsx';
-import { familiarityValue, familiarityLabel, teamFamiliarity, familiarityEffect, ENGINE_CONSTANTS } from '@ehm/core';
+import { familiarityValue, familiarityLabel, teamFamiliarity } from '@ehm/core';
 import { PageBanner } from '../../components/Scene.tsx';
 
 /** Eingespieltheit eines Systems als kleiner Balken im Auswahlknopf */
@@ -19,12 +19,11 @@ export function FamiliaritySummary() {
   const plan = club?.matchplan;
   if (!club || !plan) return null;
   const avg = teamFamiliarity(club.familiarity, plan.tactics, plan);
-  const eff = familiarityEffect(avg, ENGINE_CONSTANTS.FAMILIARITY_EFFECT) * 100;
   return (
     <section className="card">
       <div className="row-between"><h3>Taktische Eingespieltheit</h3><b className="rating" data-tip="Durchschnitt über alle gewählten Systeme (5-gegen-5 und Special Teams)">{Math.round(avg)}</b></div>
       <div className="meter big"><div style={{ width: `${avg}%` }} /></div>
-      <p className="muted small">{familiarityLabel(avg)} · Wirkung im Spiel: {eff >= 0 ? '+' : ''}{eff.toFixed(1).replace('.', ',')} % für alle Spieler. Neue Systeme müssen erst einstudiert werden – häufige Wechsel kosten Leistung. Ein starker Taktiker als Cheftrainer und der „Taktikfuchs“ beschleunigen das Lernen.</p>
+      <p className="muted small">{familiarityLabel(avg)} · Gut einstudierte Systeme machen die ganze Mannschaft stärker. Neue Systeme müssen erst einstudiert werden – häufige Wechsel kosten Leistung. Ein starker Taktiker als Cheftrainer und der „Taktikfuchs“ beschleunigen das Lernen.</p>
     </section>
   );
 }

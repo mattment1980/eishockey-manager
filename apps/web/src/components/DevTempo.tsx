@@ -1,6 +1,8 @@
 import type { DevFactors } from '@ehm/core';
 
-const pct = (f: number) => `${f >= 1 ? '+' : '−'}${Math.round(Math.abs(f - 1) * 100)} %`;
+/** Einflüsse in Worten (T-12: keine Formeln in der Oberfläche) */
+const drivers = (f: DevFactors, up: boolean) => ([['Talent', f.talent], ['Eiszeit', f.playtime], ['Trainer', f.coach], ['Mentor', f.mentor], ['Einstellung', f.personality], ['Training', f.training], ['Liga', f.league]] as [string, number][])
+  .filter(([, v]) => (up ? v > 1.03 : v < 0.97)).map(([k]) => k).join(', ');
 
 export const tempoLabel = (f: DevFactors) => {
   if (f.age >= 30) return 'Abbau';
@@ -19,7 +21,7 @@ export function DevTempo({ f }: { f: DevFactors }) {
     ? 'Der Spieler hat sein Potenzial ausgeschöpft – er hält sein Niveau, wächst aber kaum noch.'
     : f.age >= 30
     ? `Ab etwa 30 Jahren baut die Physis ab (Eislaufen, Beweglichkeit, Kraft, Ausdauer), später auch Technik. Mentale Werte halten am längsten. Professionalität bremst den Abbau.`
-    : `Entwicklungstempo (Faktor ${f.total.toFixed(2).replace('.', ',')}): Talent ${pct(f.talent)}, Eiszeit ${pct(f.playtime)}, Trainer ${pct(f.coach)}, Mentor ${pct(f.mentor)}, Einstellung ${pct(f.personality)}, Training ${pct(f.training)}${f.league !== 1 ? `, Liga ${pct(f.league)}` : ''}. Wie schnell sich der Spieler seinem Potenzial nähert – junge Spieler entwickeln sich am stärksten.`;
+    : `Wie schnell sich der Spieler seinem Potenzial nähert – junge Spieler entwickeln sich am stärksten.${drivers(f, true) ? ` Hilft gerade: ${drivers(f, true)}.` : ''}${drivers(f, false) ? ` Bremst gerade: ${drivers(f, false)}.` : ''}`;
   const cls = label === 'sehr hoch' || label === 'hoch' ? 'pos' : label === 'gebremst' || label === 'niedrig' || label === 'Abbau' || label === 'Ligagrenze' ? 'neg' : '';
   return <span className={`tag ${cls}`} data-tip={tip}>{label}</span>;
 }

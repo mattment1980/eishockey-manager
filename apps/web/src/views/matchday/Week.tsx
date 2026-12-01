@@ -288,7 +288,7 @@ export function SquadTile() {
             return (
               <li key={p.id} className={st}>
                 <span><PlayerName p={p} /> <span className="muted small">{injuryLabel(inj.kind)} · {prognosisText(inj, date)}</span></span>
-                <span className="segmented small-seg inj-toggle" data-tip="Angeschlagen spielen: rund 4–5 % weniger Leistung und ein Rückfallrisiko. Ausfälle ersetzt der Co-Trainer automatisch.">
+                <span className="segmented small-seg inj-toggle" data-tip="Angeschlagen spielen: spürbar weniger Leistung und ein Rückfallrisiko. Ausfälle ersetzt der Co-Trainer automatisch.">
                   <button className={!inj.play ? 'on' : ''} onClick={() => setInjuryPlay(p.id, false)}>Schonen</button>
                   <button className={inj.play ? 'on' : ''} onClick={() => setInjuryPlay(p.id, true)}>{st === 'knock' ? 'Einsetzen' : 'Früh'}</button>
                 </span>

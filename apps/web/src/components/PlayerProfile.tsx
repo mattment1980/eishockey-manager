@@ -35,7 +35,7 @@ export function PlayerProfile({ id, onClose }: { id: string; onClose: () => void
       <PlayerSheet player={p} date={world.date} onClose={onClose} clubName={club.name} world={world}>
         {p.position !== 'G' && (
           <div className="sheet-retrain">
-            <span className="muted small" data-tip="Positionsumschulung: dauert je nach Wechsel 3 bis 12 Monate, im Sommer geht es schneller. Auf fremder Position verliert ein Spieler Leistung (Seitenwechsel −3 %, Center → Flügel −4 %, Flügel → Center −8 %, Sturm ↔ Abwehr −15 %); die Umschulung baut den Abzug schrittweise ab.">Umschulung</span>
+            <span className="muted small" data-tip="Positionsumschulung: dauert je nach Wechsel 3 bis 12 Monate, im Sommer geht es schneller. Auf fremder Position spielt ein Spieler schwächer – ein Seitenwechsel kostet wenig, vom Flügel ins Zentrum schon mehr, zwischen Sturm und Abwehr sehr viel; die Umschulung baut den Abzug schrittweise ab.">Umschulung</span>
             <RetrainCell p={p} />
           </div>
         )}

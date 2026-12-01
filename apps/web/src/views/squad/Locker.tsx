@@ -57,7 +57,7 @@ export function Locker() {
             <li key={`d${i}`} className="row-between small"><span>{i + 1}. Verteidigung · {unit(l)}</span><span className={`chip ${chemClass(data.pairs[i])}`} data-tip={chemTip(data.pairs[i])}>{chemLabel(data.pairs[i])}</span></li>
           ))}
         </ul>
-        <p className="muted small">Die Eingespieltheit einer Reihe wächst mit jedem gemeinsamen Spiel und im Trainingslager, verblasst bei Trennung und hängt von den Charakteren ab. Eingespielte Reihen spielen bis zu 3 % besser, Reibung kostet entsprechend.</p>
+        <p className="muted small">Die Eingespieltheit einer Reihe wächst mit jedem gemeinsamen Spiel und im Trainingslager, verblasst bei Trennung und hängt von den Charakteren ab. Eingespielte Reihen spielen etwas besser, Reibung kostet entsprechend.</p>
       </section>
 
       <section className="card">

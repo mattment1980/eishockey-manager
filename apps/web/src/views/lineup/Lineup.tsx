@@ -204,6 +204,8 @@ export function Lineup() {
   /** Positionsplatz eines Reihen-Slots (für den Abzug auf fremder Position) */
   const slotPos = (label: string): Position | null => (['LW', 'C', 'RW', 'LD', 'RD'].includes(label) ? (label as Position) : null);
   const malus = (p: Player, pos: Position | null) => (pos ? Math.round((1 - positionFit(p, pos)) * 100) : 0);
+  /** Abzug auf fremder Position in Worten (T-12: keine Engine-Zahlen in der Oberfläche) */
+  const malusWord = (m: number) => (m <= 4 ? 'etwas schwächer' : m <= 8 ? 'deutlich schwächer' : 'viel schwächer');
 
   const pick = (slot: Slot, label: string, list: Player[], rate: Rate = overall) => {
     const id = get(plan, slot);
@@ -211,7 +213,7 @@ export function Lineup() {
     const key = slotKey(slot);
     const sp = slotPos(label);
     const base = (o: Player) => (sp ? slotRating(o, sp) : rate(o));
-    const opt = (o: Player) => `${o.lastName} (${o.position}${malus(o, sp) ? ` −${malus(o, sp)} %` : ''}, ${fmt1(toDisplay1(effectiveRating(o, base(o))))} · Basis ${fmt1(toDisplay1(base(o)))})${isImport(o, 'DE') ? ' ★' : ''}${!dressed.has(o.id) ? ' – Tribüne' : ''}${injuryStatus(o, world.date) === 'injured' ? ' ✚ verletzt' : injuryStatus(o, world.date) === 'knock' ? ' ✚ angeschlagen' : ''}`;
+    const opt = (o: Player) => `${o.lastName} (${o.position}${malus(o, sp) ? ` · ${malusWord(malus(o, sp))}` : ''}, ${fmt1(toDisplay1(effectiveRating(o, base(o))))} · Basis ${fmt1(toDisplay1(base(o)))})${isImport(o, 'DE') ? ' ★' : ''}${!dressed.has(o.id) ? ' – Tribüne' : ''}${injuryStatus(o, world.date) === 'injured' ? ' ✚ verletzt' : injuryStatus(o, world.date) === 'knock' ? ' ✚ angeschlagen' : ''}`;
     return (
       <div key={key} className={`slot dnd ${over === key ? 'over' : ''} ${drag?.id === id ? 'dragging' : ''}`} data-slot={key} {...(p ? handle(p) : {})}>
         <span className="slot-label">{label}</span>
@@ -223,8 +225,8 @@ export function Lineup() {
               <PlayerName p={p} />
               {isImport(p, 'DE') && <span className="imp" data-tip="Importspieler (Ausländerlizenz)">★</span>}
               {sp && p.position !== sp && (
-                <span className="offpos" data-tip={`Spielt nicht auf seiner Stammposition (${p.position}): −${malus(p, sp)} % Leistung als ${sp}.${p.retrain?.to === sp ? ` Umschulung auf ${sp} läuft (${Math.round(p.retrain.progress * 100)} %) und verringert den Abzug.` : ' Eine Positionsumschulung (Spielerprofil) baut den Abzug ab.'}`}>
-                  {p.position} −{malus(p, sp)} %
+                <span className="offpos" data-tip={`Spielt nicht auf seiner Stammposition (${p.position}) und ist als ${sp} ${malusWord(malus(p, sp))}.${p.retrain?.to === sp ? ` Umschulung auf ${sp} läuft (${Math.round(p.retrain.progress * 100)} %) und verringert den Abzug.` : ' Eine Positionsumschulung (Spielerprofil) baut den Abzug ab.'}`}>
+                  {p.position} ↓
                 </span>
               )}
             </span>
