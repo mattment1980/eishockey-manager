@@ -15,7 +15,10 @@ Stand: 01.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 
 ## 1 · Jetzt (höchstens 3, mit „fertig, wenn …“)
 
-Noch leer – nächste Triage mit Matthias (Balancing 2 online 01.12.2026).
+Triage Matthias 01.12.2026 (Zweig `triage-3`):
+- **W-13** Liga 1: KI kann freien Rahmen nicht ausgeben (Kader voll bei 27) – schwächsten Spieler gegen Abfindung auflösen und aufrüsten · M · fertig, wenn Liga 1 den Rahmen zu ≥ 95 % nutzt und der Preis-Index Liga 1 nach 10 Saisons ≤ 1,1 liegt
+- **M-06** Aufsteiger halten die Klasse zu oft (69 %, Ziel 40–60 %) · M · fertig, wenn Liga 1 und 2 im Langzeit-Test 40–60 % zeigen (oder Ursache benannt und mit Matthias entschieden)
+- **W-12** Startwelt: Kader liegen 7–13 % über dem Gehaltsrahmen · M · fertig, wenn die Startkader im Median ≤ 100 % des Rahmens liegen (Nebenleistungen eingerechnet); Startstärke je Liga vorher/nachher dokumentiert
 
 ## 2 · Offene ToDos / Issues
 
@@ -25,12 +28,7 @@ Noch leer – nächste Triage mit Matthias (Balancing 2 online 01.12.2026).
 
 ## 3 · Balancing-Issues (Prio 2, nach den Offenen ToDos)
 
-- **M-06** Aufsteiger halten die Klasse zu oft: Liga 1 und 2 je 69 % nach Balancing 2 (Ziel 40–60 %; vorher 63/83 %) · M · Stärke wirkt jetzt schwächer, Aufsteiger holen über den Markt auf
-- **W-10** Wirtschaft nach Balancing 2: Sanierungsfälle Ø 4,0 je Sommer (max. 10, Ziel ≤ 3); Ergebnis Liga 1 +4,0 %, Liga 2/3 +3,4/+3,2 % (Ziel 0–3); Oberliga Personalanteil 49 % (Ziel 55–65), 27 % im Minus · M · Liga 1 schöpft den Rahmen nur zu 92 % aus (siehe W-13)
 - **W-11** Preis-Index Liga 1 nach 10 Saisons 1,23 (Ziel 0,9–1,1; mit Rückkehr zum Grundniveau, vorher 1,32) · S · Ursache W-13
-- **W-12** Startwelt: Kader liegen 7–13 % über dem Gehaltsrahmen (Generator passt nur Gehälter ohne Nebenleistungen an, danach neue Planung) · M · Lösung verschiebt die Startstärke aller Ligen – mit Matthias abstimmen; bis dahin zählt für die Aufstiegslizenz in Saison 1 nur der Kontostand
-- **W-13** Liga 1: KI kann freien Rahmen nicht ausgeben, weil die Kader voll sind (`ROSTER_CAP` 27) – Idee: schwächsten Spieler gegen Abfindung auflösen und aufrüsten · M
-- **S-19** Vertragsauflösung gegen Abfindung (50 % der Restkosten) auch für den Manager (Idee Matthias 01.12.2026; KI nutzt sie seit Balancing 2) · M · neue Funktion → nach der Feature-Pause
 - **S-18** Strategien nach Balancing 2: All-in steigt in Liga 2 dreimal auf (Kontrolle 1) – das Skript erhöht den Gehaltsrahmen selbst, die 5 %-Regel greift dort nicht; Endkonto −3,4 Mio. € gegenüber unverändert · S · Messung anpassen (Ausgaben über dem Rahmen statt höherer Rahmen)
 - Langzeit-Test: `npx tsx scripts/langzeit-check.ts basis|strategie <seed> [saisons]`, Auswertung `scripts/langzeit-report.ts`; Berichte als Dashboards „Langzeit-Test Stufe 1/2“ (Claude-Artefakte, 01.12.2026)
 
@@ -61,6 +59,7 @@ Reihenfolge Matthias 01.12.2026:
 
 ## 6 · Ideen – später
 
+- **S-19** Vertragsauflösung gegen Abfindung (50 % der Restkosten) auch für den Manager (Idee Matthias 01.12.2026; KI nutzt sie seit Balancing 2) · M · geparkt (Matthias 01.12.2026)
 - **L-05** Verletzung mitten im Spiel mit Ticker und Szene (Engine-Änderung, verändert Ergebnisse)
 - **S-05** Rivalitäten in der Datenwerkstatt
 - **S-06** Lizenzverfahren für den Aufstieg
@@ -77,6 +76,7 @@ Reihenfolge Matthias 01.12.2026:
 
 ## 7 · Beobachten
 
+- **W-10** (beobachten, Matthias 01.12.2026) Wirtschaft nach Balancing 2: Sanierungsfälle Ø 4,0 je Sommer (max. 10, Ziel ≤ 3); Ergebnis Liga 1 +4,0 %, Liga 2/3 +3,4/+3,2 % (Ziel 0–3); Oberliga Personalanteil 49 % (Ziel 55–65), 27 % im Minus · M · Liga 1 schöpft den Rahmen nur zu 92 % aus (siehe W-13)
 - **W-08** Oberliga-Stärke 8,2 (Ziel 8,5–9) – so ausgeliefert (Matthias 30.11.2026); Ursache Gehaltskurve unten bzw. Messung (Ø aller Vertragsspieler)
 - Personalanteil 40–58 % (Ziel 55–65 %) – nach Lieferung 2 neu messen
 - Sanierungsfälle 0–6 je Sommer
