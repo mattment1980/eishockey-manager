@@ -24,6 +24,10 @@ Leer – T-12 Tutorial komplett online 01.12.2026 (siehe CHANGELOG); nächste Tr
 
 **Aus Matthias' Test (01.12.2026)**
 - **S-20** Auto-Aufstellung setzt Spieler oft auf fremde Positionen · M · `core/lineup.ts` `autoMatchplan` (gilt auch für KI-Vereine, Verletzungsersatz, Vorschau, Markt). Ursache: Plätze werden nacheinander besetzt (G → C → LW aus LW/RW/C → RW aus dem Rest → LD aus LD/RD → RD), Positionsabzug klein (`POS_FIT_*` in `config/engine.ts`: −3 % Seite, −4 % C→Flügel, −8 % Flügel→C) – die zuerst gefüllte Seite greift die Spieler der anderen ab, überzählige Center rutschen auf die Flügel → Kettenfehler, zwei Spieler zahlen Abzug statt keinem. Vorschlag: (1) alle Plätze gemeinsam zuordnen (Gesamtstärke maximieren), (2) Stammposition bevorzugen, fremde Position nur bei deutlichem Vorsprung (z. B. ≥ 2 Punkte), (3) optional Fitness/Form statt nur `overall` einrechnen. Ändert Ergebnisse → `check:full --save`
+- **T-13** Menüleiste: „Ligen“ in „Statistiken“ umbenennen · S · `apps/web/src/App.tsx` (Menüeintrag `league`), Seitenkopf und Tour-Text in `tutorial/pages.ts` mitziehen; Workshop-Reiter „Ligen“ bleibt
+- **T-14** Three Stars: Beschriftung „1. Star / 2. Star / 3. Star“ statt „1. Stern …“ · S · `components/MatchInfo.tsx` `STAR_LABEL`
+- **T-15** Wochenübersicht entschlacken: Kabine, Training und Three Stars dort herausnehmen · S · `views/matchday/Matchday.tsx` (`WeekPlanning`, `ThreeStars`), `Week.tsx` (Kabine); vorher klären, ob die Inhalte anderswo erreichbar bleiben (Kabine-Reiter, Training, Spielbericht)
+- **S-21** Namen wiederholen sich zu oft – Namensdatenbank erweitern · M · `packages/data/src/names.ts`: deutsch 40 Vor-/50 Nachnamen, übrige Herkünfte nur 5–15 je Liste; Ziel deutlich mehr je Herkunft (z. B. 150+/250+ deutsch, 40+/60+ sonst) und Doppelte (gleicher Vor- + Nachname) bei der Erzeugung vermeiden; gilt für neue Spieler/Talente, bestehende Spielstände unverändert
 
 
 ## 3 · Balancing-Issues (Prio 2, nach den Offenen ToDos)
