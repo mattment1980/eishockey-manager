@@ -15,7 +15,7 @@ Stand: 01.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 
 ## 1 · Jetzt (höchstens 3, mit „fertig, wenn …“)
 
-Paket Balancing M-01/M-02/M-03 fertig (Zweig `balancing`), Freigabe offen. Offen: Ziel „10+ Tore höchstens 2–3 %“ (siehe M-04).
+Noch leer – nächste Triage mit Matthias (Balancing M-01–M-03 online 01.12.2026, Matthias testet).
 
 ## 2 · Offene ToDos / Issues
 
@@ -25,7 +25,6 @@ Paket Balancing M-01/M-02/M-03 fertig (Zweig `balancing`), Freigabe offen. Offen
 
 ## 3 · Balancing-Issues (Prio 2, nach den Offenen ToDos)
 
-- **M-04** Spiele mit 10+ Toren: Ziel Matthias höchstens 2–3 %; nach M-02 Liga 1 ≈ 6–10 % bei 5,7–6,2 Toren/Spiel (Streuung 1,1–1,2 wie echtes Eishockey; NHL 2022/23: 96 von 1.312 Spielen ≈ 7 % bei ≈ 6,3 Toren). 2–3 % nur bei ≈ 5 Toren/Spiel – Entscheidung Matthias: Ziel anpassen oder Torschnitt weiter senken · S
 - **X-09** Kalibrierung (`pnpm sim calibrate`) paart alle Vereine aller drei Ligen (Erstligist gegen Oberligist) – Favoriten-, Ein-Tor- und Corsi-Kennzahlen dadurch verzerrt; nur innerhalb einer Liga paaren · S
 
 ## 4 · Als Nächstes (beschlossen, Reihenfolge fest)
