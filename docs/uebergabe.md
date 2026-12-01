@@ -1,6 +1,6 @@
 # Übergabe – Einstieg für jede Sitzung
 
-Stand: 30.11.2026 · **V1.1 Phase 1 und Lieferung 2 online** · `SCHEMA_VERSION` 22 · Rücksprungpunkte: `release/v1.01` (Lieferung 2, 30.11.2026), `release/v0.99`
+Stand: 01.12.2026 · **V1.1 Phase 1, Lieferung 2 und Bedienungspakete online** · `SCHEMA_VERSION` 22 · Rücksprungpunkte: `release/v1.01` (Lieferung 2, 30.11.2026), `release/v0.99`
 
 Dieses Dokument bleibt kurz: nur Stand, nächste Schritte und Wegweiser. Verlauf und Details stehen in den unten verlinkten Dateien – nur lesen, wenn die Aufgabe sie braucht.
 
@@ -12,7 +12,7 @@ Dieses Dokument bleibt kurz: nur Stand, nächste Schritte und Wegweiser. Verlauf
 
 ## Nächste Schritte
 
-Nur Fach 1 „Jetzt“ in `docs/backlog.md` (dort die einzige Liste mit Regeln). Stand 01.12.2026: Feature-Pause; Pakete „Bugs & Bedienung“ und „Bedienung 2“ (Spielberichte, Finanz-Historie, Teamwerte im Training, Formabzug bei Verletzung) online, ebenso „Bedienung 3“ (T-11 Knopf „Zum nächsten Spiel“, T-09 Aufstellung mit Spielerliste). Reihenfolge danach (Matthias): E-05 + E-03, dann Balancing M-02 + M-01. Paket „Kleinkram“ und W-07 Playoff-Einnahmen online (30.11.2026).
+Nur Fach 1 „Jetzt“ in `docs/backlog.md` (dort die einzige Liste mit Regeln). Stand 01.12.2026: Feature-Pause; Bedienungspakete 1–3 online (Details `CHANGELOG.md`). Reihenfolge danach (Matthias): E-05 + E-03, dann Balancing M-01 bis M-03.
 
 ## Wegweiser
 
@@ -20,7 +20,7 @@ Nur Fach 1 „Jetzt“ in `docs/backlog.md` (dort die einzige Liste mit Regeln).
 |---|---|
 | Arbeitsregeln, Aufbau des Codes | `CLAUDE.md` |
 | eine Zahl / einen Balancing-Wert ändern | `docs/parameter.md` → `packages/core/src/config/`, prüfen mit `pnpm check:params <bereich>` |
-| wissen, was offen ist (sieben Fächer, Kennungen wie W-07) | `docs/backlog.md` |
+| wissen, was offen ist (acht Fächer, Kennungen wie W-07) | `docs/backlog.md` |
 | Grundsatzentscheidungen von Matthias | `docs/entscheidungen.md` |
 | Pakete, Ablauf eines Spieltags | `docs/aufbau.md` |
 | wissen, was wann gebaut wurde | `CHANGELOG.md` |
