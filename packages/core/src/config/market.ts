@@ -115,6 +115,11 @@ export const MARKET_PRICE = {
   TARGET: 0.95,
   /** Anpassung je Prozentpunkt Abweichung (× 0,01), höchstens ± MAX_STEP je Sommer; Index begrenzt MIN–MAX */
   SENS: 1, MAX_STEP: 0.12, MIN: 0.6, MAX: 1.8,
+  /**
+   * Rückkehr zum Grundniveau 1,0 je Sommer (Anteil der Abweichung): der Markt außerhalb der Liga hält die Preise fest.
+   * W-11 (01.12.2026, vorher 0): Index driftete in 10 Saisons auf 1,32 (Liga 1) bzw. 0,68 (Liga 2). Spanne 0,1–0,4
+   */
+  REVERT: 0.25,
 };
 
 /**
@@ -137,4 +142,21 @@ export const SCARCITY = {
   NEWS_FROM: 0.2, NEWS_DROP_FROM: -0.1, NEWS_MAX: 3,
   /** Fenster: Start der Kaderplanung (Monat 11 der laufenden Saison) */
   PLANNING_MONTH: 11,
+};
+
+/**
+ * Vereinslose (S-17/W-11, Matthias 01.12.2026): Markt außerhalb der Blase.
+ * Vereinslose wechseln mit einer kleinen Chance je Woche ins Ausland oder in andere Ligen und verschwinden aus der Welt
+ * (market/abroad.ts). Ohne das stauten sich starke Ausländer über Jahre (≈ 200 mit Stärke ≥ 11 nach 5 Saisons).
+ * Prüfen: npx tsx scripts/fa-check.ts 2026 5 und npx tsx scripts/balance-check.ts 2026 3 markt
+ */
+export const FREE_AGENTS = {
+  /** Grundchance je Woche. Spanne 0,01–0,05 (0,02 ≈ 50 % Verbleib nach einem halben Jahr) */
+  LEAVE_WEEK: 0.02,
+  /** Faktor für Ausländer (haben andere Märkte), für starke Spieler (ab STRONG_FROM, Anzeige) und ab AGE_FROM Jahren */
+  IMPORT: 1.5, STRONG_FROM: 11, STRONG: 1.5, AGE_FROM: 30, AGE: 1.3,
+  /** Jüngere bleiben (suchen in der Nähe einen Verein); höchstens so viel Chance je Woche */
+  MIN_AGE: 22, MAX_WEEK: 0.08,
+  /** Saisonwechsel: Polster an Vereinslosen über den freien Kaderplätzen (vorher fest 160). Spanne 80–200 */
+  POOL_BUFFER: 120,
 };

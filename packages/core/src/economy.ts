@@ -131,7 +131,9 @@ export function beginSeasonFinances(world: World): World {
       ? Math.round((Math.max(0, c.finances.balance - inc.total * BUDGET_PLAN.SURPLUS_RESERVE) * BUDGET_PLAN.SURPLUS_SHARE) / 10_000) * 10_000 : 0;
     if (surplus > 0 && isHuman(c)) news.push({ date: world.date, kind: 'info', mine: true, topic: 'summer', text: `Etat der neuen Saison: Der Vorstand gibt ${fmtK(surplus)} aus dem Überschuss der Vorjahre frei (${Math.round(BUDGET_PLAN.SURPLUS_SHARE * 100)} % des Kontostands über der Reserve).` });
     // Sanierung: Fehlbetrag der Vorsaison (carry > 0) wird vom Etat abgezogen
-    const budget = Math.round((inc.total * (1 - BUDGET_PLAN.TARGET) + surplus - Math.max(0, c.finances.carry)) / 10_000) * 10_000;
+    // Dünnes Polster (W-10): vorsichtiger planen
+    const target = c.finances.balance < inc.total * BUDGET_PLAN.RESERVE_FROM ? BUDGET_PLAN.RESERVE_TARGET : BUDGET_PLAN.TARGET;
+    const budget = Math.round((inc.total * (1 - target) + surplus - Math.max(0, c.finances.carry)) / 10_000) * 10_000;
     // Gehaltsrahmen (Spieler und Staff, brutto) = Etat − alle übrigen erwarteten Kosten, geteilt durch 1 + Sozialabgaben
     const frameFor = (x: Club) => Math.max(0, (budget - expectedOtherCosts(world, { ...x, finances: { ...x.finances, budget } })) / (1 + COSTS.SOCIAL));
     // KI investiert: Überschuss (Gehälter nutzen den Rahmen nicht) → Nachwuchs und Marketing kräftig; Konto im Minus → sparsam

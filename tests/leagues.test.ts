@@ -51,8 +51,9 @@ describe('Ligensystem', () => {
     const l1 = core.compOfLeague(w, 'de-1')!, l2 = core.compOfLeague(w, 'de-2')!, ol = core.compOfLeague(w, 'de-3n')!;
     while (offseasonPhase(w) !== null) w = advanceOffseason(w);
     expect(WorldSchema.safeParse(w).success).toBe(true);
-    expect(levelOf(w, l2.champion!)).toBe(1);
-    expect(levelOf(w, ol.champion!)).toBe(2);
+    // Aufsteiger nach der Lizenzprüfung (S-18): Meister oder Nachrücker
+    expect(levelOf(w, l2.promoted || l2.champion!)).toBe(1);
+    expect(levelOf(w, ol.promoted || ol.champion!)).toBe(2);
     for (const id of l1.down) expect(levelOf(w, id)).toBe(2);
     for (const id of ol.down) expect(levelOf(w, id)).toBe(4);
     const count = (id: string) => w.clubs.filter((c) => c.leagueId === id).length;
@@ -70,9 +71,29 @@ describe('Ligensystem', () => {
     }
   });
 
+  it('Aufstiegslizenz (S-18): ohne Lizenz steigt der Nächste auf, ohne Kandidaten bleibt der Absteiger', () => {
+    const champ = core.compOfLeague(played, 'de-2')!.champion!;
+    let w: World = { ...played, competitions: played.competitions.map((c) => ({ ...c, promoted: null, licenceDenied: [] })) };
+    w = { ...w, clubs: w.clubs.map((c) => (c.id === champ ? { ...c, finances: { ...c.finances, balance: -5_000_000 } } : c)) };
+    expect(core.licenceCheck(w, champ).ok).toBe(false);
+    w = core.reviewLicences(w, ['de-2']);
+    const l2 = core.compOfLeague(w, 'de-2')!;
+    expect(core.promotionOrder(l2)[0]).toBe(champ);
+    expect(l2.licenceDenied[0]).toBe(champ);
+    expect(l2.promoted).toBeTruthy();
+    expect(l2.promoted).not.toBe(champ);
+    expect(core.licenceCheck(w, l2.promoted!).ok).toBe(true);
+    expect(core.leagueMoves(w).find((m) => m.kind === 'up' && m.from === 'de-2')?.clubId).toBe(l2.promoted);
+    // niemand mit Lizenz: kein Aufsteiger, ein Absteiger weniger aus der Liga darüber
+    const none: World = { ...w, competitions: w.competitions.map((c) => (c.leagueId === 'de-2' ? { ...c, promoted: '' } : c)) };
+    const downs = (x: World) => core.leagueMoves(x).filter((m) => m.kind === 'down' && m.from === 'de-1').length;
+    expect(core.leagueMoves(none).some((m) => m.kind === 'up' && m.from === 'de-2')).toBe(false);
+    expect(downs(none)).toBe(downs(w) - 1);
+  });
+
   it('Vertragsklauseln: Gehalt bei Aufstieg, Ligavertrag wird bei Abstieg ungültig', () => {
     const l1 = core.compOfLeague(played, 'de-1')!, l2 = core.compOfLeague(played, 'de-2')!;
-    const up = l2.champion!, down = l1.down[0];
+    const up = l2.promoted || l2.champion!, down = l1.down[0];
     const pick = (clubId: string) => played.players.find((p) => p.contract?.clubId === clubId && p.contract.untilSeason > played.season && p.nationalities.includes('DE'))!;
     const a = pick(up), b = pick(down);
     const w0: World = {

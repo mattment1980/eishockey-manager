@@ -37,6 +37,7 @@ export const NEWS_TOPIC: Record<NewsTopic, { group: NewsGroup; popup: boolean; l
   'market.league': { group: 'market', popup: false, label: 'Transfers anderer Vereine' },
   'finance.crisis': { group: 'finance', popup: true, label: 'Krisensitzung mit Transfersperre, Sperre aufgehoben' },
   'finance.restructuring': { group: 'finance', popup: true, label: 'Sanierungsfall, Vertragsauflösung wegen drohender Insolvenz' },
+  'finance.licence': { group: 'finance', popup: true, label: 'Aufstiegslizenz verweigert oder Aufstieg als Nachrücker' },
   'backer.exit': { group: 'finance', popup: true, label: 'Mäzen zieht sich zurück' },
   'backer.reply': { group: 'finance', popup: false, label: 'Antwort auf eure Bitte (Mäzen, Konzern, Spendenaufruf)' },
   'stadium.incident': { group: 'finance', popup: false, label: 'Catering-Störung beim Heimspiel' },

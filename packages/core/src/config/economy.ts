@@ -127,6 +127,17 @@ export const AI_MONEY = {
   UPGRADE_FROM_ROOM: 0.04, UPGRADE_MARGIN: 10,
   /** Aufrüsten nur bis zu dieser Kadergröße (Liga-Höchstgrenze maxRoster gilt zusätzlich). Spanne 25–28 */
   ROSTER_CAP: 27,
+  /**
+   * Notbremse während der Saison (W-10, 01.12.2026, Idee Matthias): Hochrechnung des Kontostands unter −CUT_FROM × Etat →
+   * KI löst je Monat bis zu CUT_MAX Verträge auf (schlechtestes Preis-Leistungs-Verhältnis zuerst). Abfindung = RELEASE_FEE × Restkosten.
+   * Mindestbesetzung CUT_KEEP bleibt. Nur September bis Februar. Spanne CUT_FROM 0,02–0,1, RELEASE_FEE 0,3–0,8
+   */
+  CUT_FROM: 0.04, CUT_MAX: 2, RELEASE_FEE: 0.5, CUT_KEEP: { F: 13, D: 8, G: 2 },
+  /**
+   * Angebot darf den freien Rahmen um diesen Anteil überschreiten (vorher fest 0,1). In Ligen mit Aufstieg 0 (S-18:
+   * Aufstiegslizenz nur bis 5 % über dem Rahmen – KI-Vereine überzogen im Mittel um 0–4 %, ein Viertel um mehr als 5 %).
+   */
+  OVERBID: 0.1, OVERBID_PROMOTION: 0,
 };
 
 /** Saisonkalkulation (budget.ts): Annahmen mit je fünf Stufen */
@@ -227,4 +238,9 @@ export const BUDGET_PLAN = {
    * rutscht nicht gleich ins Minus; was mehr hereinkommt, fließt über SURPLUS_* im Folgejahr in den Etat. Spanne 0,4–1
    */
   PLAYOFF_CAUTION: 0.6,
+  /**
+   * Puffer bei dünner Kasse (W-10, 01.12.2026): Kontostand unter RESERVE_FROM × erwartete Einnahmen → Zielergebnis RESERVE_TARGET statt TARGET.
+   * Ergebnisse streuen je Saison stark (10 %-Wert ≈ −12 % der Einnahmen); wer kein Polster hat, plant vorsichtiger. Spanne FROM 0–0,2, TARGET 0,02–0,08
+   */
+  RESERVE_FROM: 0.1, RESERVE_TARGET: 0.04,
 };

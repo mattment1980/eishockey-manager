@@ -14,6 +14,8 @@ import { AI_MONEY } from '../config/economy.ts';
 import { seasonOutlook } from '../budget.ts';
 import { scarcityUpdate } from './scarcity.ts';
 import { payrollFor } from '../restructuring.ts';
+import { freeAgentsLeave } from './abroad.ts';
+import { aiCostCuts } from './release.ts';
 
 /** Spieler mit offenen Angeboten entscheiden sich (bei Frist oder klar bestem Angebot). */
 function decide(world: World): World {
@@ -103,6 +105,7 @@ function aiRound(world: World): World {
     if (outlook < 0) budget = Math.max(Math.min(budget, 60_000), budget + outlook * AI_MONEY.SHORTFALL_FACTOR);
     const cautious = outlook < club.finances.budget * AI_MONEY.UPGRADE_MIN_OUTLOOK || club.finances.frozen;
     const maxContract = club.finances.salaryBudget * AI_MONEY.MAX_CONTRACT_SHARE;
+    const overbid = levelOfClub(w, club.id) > 1 ? AI_MONEY.OVERBID_PROMOTION : AI_MONEY.OVERBID;
     // Sanierungsfall: für die neue Saison nur bis zum Sanierungsziel verpflichten
     const rs = club.finances.restructuring;
     if (rs && rs.season === forSeason) budget = Math.min(budget, rs.target - payrollFor(w, club.id, forSeason));
@@ -157,7 +160,7 @@ function aiRound(world: World): World {
         const terms = standardTerms(w, p, club, factor * (0.95 + hash01(`bieten:${club.id}:${p.id}`) * 0.12));
         const cost = contractCost(terms);
         if (cost > budget && budget < 40_000) continue;
-        if (cost > budget * 1.1) continue;
+        if (cost > budget * (1 + overbid)) continue;
         if (cost > maxContract) continue; // kein Einzelvertrag, der den Gehaltsrahmen sprengt
         const res = submitOffer(w, p.id, club.id, terms);
         if (res.response.kind === 'interested' || res.response.kind === 'accepted') {
@@ -217,8 +220,8 @@ function checkPromises(world: World): World {
 /** Markt-Fortschritt bis zum neuen Datum (aufgerufen nach jedem Spieltag). */
 export function marketTick(world: World, prevDate: string): World {
   let w = scarcityUpdate(world);
-  if (monthKey(prevDate) !== monthKey(w.date)) w = checkPromises(w);
-  if (daysBetween(w.market.lastAiRun, w.date) >= 7) w = aiRound(w);
+  if (monthKey(prevDate) !== monthKey(w.date)) w = aiCostCuts(checkPromises(w));
+  if (daysBetween(w.market.lastAiRun, w.date) >= 7) w = aiRound(freeAgentsLeave(w));
   w = decide(w);
   return w;
 }

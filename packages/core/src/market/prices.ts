@@ -21,7 +21,8 @@ export function marketPriceUpdate(world: World): { world: World; change: Record<
     if (!pay) continue;
     const use = pay / frame;
     const step = Math.max(-MP.MAX_STEP, Math.min(MP.MAX_STEP, (MP.TARGET - use) * MP.SENS));
-    const next = Math.max(MP.MIN, Math.min(MP.MAX, priceIndexOf(idx, level) * (1 + step)));
+    const moved = priceIndexOf(idx, level) * (1 + step);
+    const next = Math.max(MP.MIN, Math.min(MP.MAX, 1 + (moved - 1) * (1 - MP.REVERT)));
     change[level] = next / priceIndexOf(idx, level) - 1;
     idx[String(level)] = Math.round(next * 1000) / 1000;
   }

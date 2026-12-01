@@ -62,3 +62,14 @@ export const SHORTAGE = {
   /** Stärke der Nachwuchs-Platzhalter je Investition: [von, bis] */
   TEMP_STRENGTH: { low: [3, 4], normal: [4, 5], high: [5, 7] } as Record<'low' | 'normal' | 'high', [number, number]>,
 };
+
+/**
+ * Aufstiegslizenz (S-18, Entscheidung Matthias 01.12.2026): geprüft, sobald der Wettbewerb entschieden ist.
+ * Bedingungen: hochgerechneter Kontostand zum Saisonende ≥ MIN_BALANCE und Gehälter (inkl. Nebenleistungen, Staff) höchstens Gehaltsrahmen × (1 + MAX_OVERRUN).
+ * Ohne Lizenz steigt der nächste Verein mit Lizenz auf (Reihenfolge: Playoff-Runde, dann Hauptrunde).
+ */
+export const LICENCE = {
+  MIN_BALANCE: 0,
+  /** erlaubte Überschreitung des Gehaltsrahmens (Vorstand mahnt ab 5 %). Spanne 0–0,1 */
+  MAX_OVERRUN: 0.05,
+};

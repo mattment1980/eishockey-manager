@@ -2,7 +2,7 @@ import type { World, Player, News, Position } from '@ehm/schema';
 import { makeContract, EMPTY_MARKET } from '@ehm/schema';
 import {
   Rng, overall, toDisplay, ageOn, beginSeason, seedChemistry, refreshLineup, standardTerms, contractCost, TARGET,
-  regionOf, restructureFailures, DEBT, AI_MONEY, scarcityUpdate, fansChange, MARKET_VALUE, marketPriceUpdate, addNews, myNews, marketSalary, archiveSeason, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium,
+  regionOf, restructureFailures, DEBT, AI_MONEY, FREE_AGENTS, scarcityUpdate, fansChange, MARKET_VALUE, marketPriceUpdate, addNews, myNews, marketSalary, archiveSeason, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium,
 } from '@ehm/core';
 import type { Club, League } from '@ehm/schema';
 import { NEWCOMER_CITIES, NEWCOMER_COLORS, NEWCOMER_NICKS, REAL_COMBOS, STRONG_IMPORTS, FRESH_LEVELS } from './leagueSystem.ts';
@@ -128,7 +128,7 @@ export function seasonTransition(input: World): World {
   for (const p of players) { const c = p.nextContract?.clubId ?? p.contract?.clubId; if (c) signed.set(c, (signed.get(c) ?? 0) + 1); }
   const openSlots = world.clubs.filter((c) => c.matchplan).reduce((s, c) => s + Math.max(0, 25 - (signed.get(c.id) ?? 0)), 0);
   const freeNow = players.filter((p) => !p.contract && !p.nextContract).length;
-  const freshCount = multi ? Math.max(60, Math.min(400, openSlots + 160 - freeNow)) : 36;
+  const freshCount = multi ? Math.max(60, Math.min(400, openSlots + FREE_AGENTS.POOL_BUFFER - freeNow)) : 36;
   const strong: Player[] = [];
   // Starke Ausländer für die oberen Ligen, wenn dort Lizenzen frei sind (Balancing der Ligen, Entscheidung Matthias 29.11.2026)
   if (multi) {
@@ -162,7 +162,7 @@ export function seasonTransition(input: World): World {
   // Wert für den Markt: junge Spieler zählen mit ihrem Potenzial
   const marketValue = (p: Player) => overall(p) + (ageOn(p.birthDate, `${next}-08-01`) <= 21 ? Math.max(0, p.hidden.potential - overall(p)) * 0.6 : 0);
   const free = players.filter((p) => !p.contract && !p.nextContract).sort((a, b) => marketValue(b) - marketValue(a));
-  const cap = multi ? Math.max(220, openSlots + 160) : 90;
+  const cap = multi ? Math.max(220, openSlots + FREE_AGENTS.POOL_BUFFER) : 90;
   if (free.length > cap) {
     const drop = new Set(free.slice(cap).map((p) => p.id));
     players = players.filter((p) => !drop.has(p.id));

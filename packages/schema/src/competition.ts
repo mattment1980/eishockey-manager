@@ -107,6 +107,10 @@ export const CompetitionSchema = z.object({
   relegated: z.string().nullable(),
   /** alle sportlichen Absteiger (z. B. Letzter je Staffel) */
   down: z.array(z.string()).default([]),
+  /** Aufsteiger nach der Lizenzprüfung (S-18; null = Meister bzw. noch nicht geprüft) */
+  promoted: z.string().nullable().default(null),
+  /** Vereine, denen die Lizenz für die höhere Liga verweigert wurde (S-18) */
+  licenceDenied: z.array(z.string()).default([]),
   finished: z.boolean(),
 });
 export type Competition = z.infer<typeof CompetitionSchema>;

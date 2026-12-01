@@ -170,11 +170,21 @@ describe('Überschuss in den Folge-Etat (W-07)', () => {
     const w = aiSeason();
     const c = w.clubs.find((x) => x.matchplan && x.finances.ledger.length)!;
     const at = (balance: number, ledger = c.finances.ledger) => beginSeasonFinances({ ...w, clubs: w.clubs.map((x) => (x.id === c.id ? { ...x, finances: { ...x.finances, balance, carry: 0, ledger } } : x)) }).clubs.find((x) => x.id === c.id)!.finances.budget;
-    const base = at(0);
-    const rich = at(3_000_000);
+    // beide Stände über Reserve und Puffergrenze (W-10)
+    const base = at(5_000_000);
+    const rich = at(8_000_000);
     expect(rich - base).toBeGreaterThan(3_000_000 * BUDGET_PLAN.SURPLUS_SHARE * 0.8);
     expect(rich - base).toBeLessThanOrEqual(3_000_000 * BUDGET_PLAN.SURPLUS_SHARE + 10_000);
-    expect(at(3_000_000, [])).toBe(base);
+    expect(at(8_000_000, [])).toBe(at(5_000_000, []));
+  });
+
+  it('Dünnes Polster (W-10): Kontostand unter der Puffergrenze → vorsichtiger Etat', () => {
+    const w = aiSeason();
+    const c = w.clubs.find((x) => x.matchplan && x.finances.ledger.length)!;
+    const at = (balance: number) => beginSeasonFinances({ ...w, clubs: w.clubs.map((x) => (x.id === c.id ? { ...x, finances: { ...x.finances, balance, carry: 0, ledger: [] } } : x)) }).clubs.find((x) => x.id === c.id)!.finances.budget;
+    const thin = at(0), solid = at(5_000_000);
+    expect(solid).toBeGreaterThan(thin);
+    expect((solid - thin) / solid).toBeCloseTo(BUDGET_PLAN.RESERVE_TARGET - BUDGET_PLAN.TARGET, 1);
   });
 });
 

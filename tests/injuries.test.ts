@@ -78,7 +78,8 @@ describe('Aufstellung zum Anpfiff (S-11/S-12)', async () => {
   it('Vorbereiten lässt die Manager-Aufstellung stehen, meldet Ausfälle, „KI stellt auf“ ersetzt nur diese; playDay läuft danach ohne Doppelung', () => {
     const w0 = human60();
     const me = humanClub(w0)!;
-    const ready = prepareMatchday(w0);
+    // Ausfälle aus der Testwelt vorher ersetzen (sauberer Ausgangspunkt)
+    const ready = coverLineup(prepareMatchday(w0), me.id);
     const date = nextMatchDay(ready)!;
     expect(ready.prepared).toBe(date);
     expect(prepareMatchday(ready)).toBe(ready); // zweites Mal: nichts zu tun
@@ -119,8 +120,8 @@ describe('Dünner Kader: Ausfall ohne Ersatz sperrt den Spieltag nicht', async (
   const core = await import('@ehm/core');
   const { human60 } = await import('./fixtures.ts');
   it('lineupStuck erkennt Ausfälle ohne gesunden Ersatz, lineupQuestion fragt dann nicht', () => {
-    const w0 = core.prepareMatchday(human60());
-    const me = core.humanClub(w0)!.id;
+    const me = core.humanClub(human60())!.id;
+    const w0 = core.coverLineup(core.prepareMatchday(human60()), me);
     const date = w0.prepared!;
     const plan = w0.clubs.find((c) => c.id === me)!.matchplan!;
     const dressed = new Set([...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies]);

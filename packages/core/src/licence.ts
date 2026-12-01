@@ -1,0 +1,75 @@
+/**
+ * Aufstiegslizenz (S-18, Entscheidung Matthias 01.12.2026): Aufsteigen darf nur, wer zum Saisonende im Plus steht
+ * und seinen Gehaltsrahmen höchstens um LICENCE.MAX_OVERRUN überzogen hat. Geprüft, sobald ein Wettbewerb entschieden ist;
+ * das Ergebnis steht am Wettbewerb (`promoted`, `licenceDenied`) und gilt bis zum Saisonwechsel.
+ */
+import type { Competition, News, World } from '@ehm/schema';
+import { LICENCE } from './config/season.ts';
+import { seasonCalc, defaultAssumptions } from './budget.ts';
+import { isHuman } from './managers.ts';
+import { addNews, myNews } from './news.ts';
+import { leagueById, leagueFor } from './leagues.ts';
+import { fmtK } from './format.ts';
+import { payrollOf } from './economy.ts';
+
+export interface LicenceCheck { ok: boolean; balance: number; payRatio: number }
+
+/**
+ * Lizenz für die höhere Liga: hochgerechneter Kontostand zum Saisonende und Auslastung des Gehaltsrahmens
+ * (Gehälter, Nebenleistungen, Staff ÷ Gehaltsrahmen – wie beim Vorstandsvertrauen).
+ */
+export function licenceCheck(world: World, clubId: string): LicenceCheck {
+  const club = world.clubs.find((c) => c.id === clubId)!;
+  const rest = seasonCalc(world, clubId, { ...defaultAssumptions(club), playoffs: 'none' }, 'rest');
+  const balance = club.finances.balance + rest.result;
+  const pay = payrollOf(world, clubId);
+  const payRatio = (pay.players + pay.perks + pay.staff) / Math.max(1, club.finances.salaryBudget);
+  // Erste Saison einer Welt: Kader vom Generator (liegt oft über dem Rahmen) – nur der Kontostand zählt
+  const firstSeason = !club.finances.history.length;
+  return { ok: balance >= LICENCE.MIN_BALANCE && (firstSeason || payRatio <= 1 + LICENCE.MAX_OVERRUN), balance, payRatio };
+}
+
+/** Reihenfolge für den Aufstieg: tiefste erreichte Playoff-Runde (Meister zuerst), dann Platz nach der Hauptrunde */
+export function promotionOrder(comp: Competition): string[] {
+  const depth = new Map<string, number>();
+  for (const s of comp.series.filter((x) => x.stage === 'playoffs')) {
+    for (const id of [s.high, s.low]) depth.set(id, Math.max(depth.get(id) ?? 0, s.roundNo + (s.winner === id ? 1 : 0)));
+  }
+  const base = comp.finalStandings ?? [];
+  const order = [...base].sort((a, b) => (depth.get(b) ?? 0) - (depth.get(a) ?? 0) || base.indexOf(a) - base.indexOf(b));
+  return comp.champion ? [comp.champion, ...order.filter((x) => x !== comp.champion)] : order;
+}
+
+/** Nach dem letzten Spiel eines Wettbewerbs: Lizenz der Aufstiegskandidaten prüfen, Aufsteiger festhalten ('' = niemand erhält eine Lizenz) */
+export function reviewLicences(world: World, leagueIds: string[] = world.competitions.filter((c) => c.finished && c.promoted === null).map((c) => c.leagueId)): World {
+  if (!leagueIds.length) return world;
+  let w = world;
+  const news: News[] = [];
+  for (const id of leagueIds) {
+    const comp = w.competitions.find((c) => c.leagueId === id);
+    if (!comp?.finished || !comp.champion || comp.promoted !== null) continue;
+    const level = leagueById(w, comp.leagueId)?.level ?? 0;
+    const champ = w.clubs.find((c) => c.id === comp.champion);
+    if (level <= 1 || !champ || !leagueFor(w, level - 1, champ.region)?.playable) continue;
+    const denied: string[] = [];
+    let promoted: string | null = null;
+    for (const cid of promotionOrder(comp)) {
+      const chk = licenceCheck(w, cid);
+      const club = w.clubs.find((c) => c.id === cid)!;
+      if (chk.ok) { promoted = cid; break; }
+      denied.push(cid);
+      const why = chk.balance < LICENCE.MIN_BALANCE ? `Kontostand zum Saisonende ${fmtK(chk.balance, true)}` : `Gehaltsrahmen um ${Math.round((chk.payRatio - 1) * 100)} % überzogen`;
+      news.push(isHuman(club)
+        ? myNews(w.date, `Keine Lizenz für die höhere Liga: ${club.name} darf nicht aufsteigen (${why}). Erlaubt sind ein Plus zum Saisonende und höchstens ${Math.round(LICENCE.MAX_OVERRUN * 100)} % Überschreitung des Gehaltsrahmens.`, 'finance.licence')
+        : { date: w.date, kind: 'info', mine: false, topic: 'other', text: `${club.name} erhält keine Lizenz für die höhere Liga (${why}).` });
+    }
+    if (promoted && promoted !== comp.champion) {
+      const club = w.clubs.find((c) => c.id === promoted)!;
+      news.push(isHuman(club)
+        ? myNews(w.date, `Aufstieg als Nachrücker: ${club.name} übernimmt den Platz in der höheren Liga, weil ${denied.length === 1 ? 'der Meister keine Lizenz erhält' : 'die Vereine davor keine Lizenz erhalten'}.`, 'finance.licence')
+        : { date: w.date, kind: 'info', mine: false, topic: 'other', text: `${club.name} steigt als Nachrücker auf.` });
+    }
+    w = { ...w, competitions: w.competitions.map((c) => (c.leagueId === id ? { ...c, promoted: promoted ?? '', licenceDenied: denied } : c)) };
+  }
+  return addNews(w, news);
+}

@@ -55,6 +55,8 @@ export function createCompetition(world: World, level: number, seed: number): Co
     champion: null,
     relegated: null,
     down: [],
+    promoted: null,
+    licenceDenied: [],
     finished: false,
   };
 }

@@ -128,7 +128,8 @@ export function leagueMoves(world: World): LeagueMove[] {
   for (const comp of world.competitions) {
     if (!comp.finished) continue;
     const level = leagueById(world, comp.leagueId)?.level ?? 0;
-    const up = comp.champion;
+    // Aufstiegslizenz (S-18): geprüfter Aufsteiger, sonst der Meister; '' = niemand erhält eine Lizenz
+    const up = comp.promoted === null ? comp.champion : comp.promoted || null;
     if (up && level > 1) {
       const c = world.clubs.find((x) => x.id === up);
       const to = c && leagueFor(world, level - 1, c.region);
@@ -139,6 +140,15 @@ export function leagueMoves(world: World): LeagueMove[] {
       const to = c && leagueFor(world, level + 1, c.region);
       if (c && to) moves.push({ clubId: id, from: c.leagueId, to: to.id, kind: 'down' });
     }
+  }
+  // Kein Verein mit Lizenz: der sportliche Absteiger der Liga darüber bleibt (Klassenerhalt)
+  for (const comp of world.competitions) {
+    if (!comp.finished || comp.promoted !== '') continue;
+    const level = leagueById(world, comp.leagueId)?.level ?? 0;
+    const champ = world.clubs.find((x) => x.id === comp.champion);
+    const above = champ && leagueFor(world, level - 1, champ.region);
+    const i = above ? moves.findIndex((m) => m.kind === 'down' && m.from === above.id) : -1;
+    if (i >= 0) moves.splice(i, 1);
   }
   return moves;
 }

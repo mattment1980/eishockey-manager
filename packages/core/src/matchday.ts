@@ -9,6 +9,7 @@ import { bookFixture, closeMonthsBetween, evaluateSeason } from './economy.ts';
 import { homeGameForecast, type GameForecast } from './stadium/index.ts';
 import { updateScouting } from './scouting.ts';
 import { marketTick } from './market/index.ts';
+import { reviewLicences } from './licence.ts';
 import { coachingCapacity, defaultRules } from './coaching.ts';
 import { updateAfterGames, unitChemistry, teamClimate, captainOf } from './chemistry.ts';
 import { toDisplay } from './ratings.ts';
@@ -239,6 +240,8 @@ export function playDay(world: World, preplayed: Record<string, MatchResult> = {
   // Erholung bis zum nächsten Spieltag: Die Fitness zeigt damit immer den Stand zum nächsten Anpfiff
   const nextDate = nextMatchDay(w);
   if (nextDate) w = recoverFitness(w, restDays(date, nextDate));
+  // Aufstiegslizenz prüfen, sobald ein Wettbewerb entschieden ist (S-18)
+  w = reviewLicences(w);
   if (!seasonRunning(w)) w = finishSeason(w);
   return { world: w, results };
 }

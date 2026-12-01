@@ -2,7 +2,7 @@ import { comp } from './helpers.ts';
 /** Tests: Markt, Verträge, Saisonwechsel */
 import { describe, it, expect } from 'vitest';
 import { generateWorld, seasonTransition } from '@ehm/data';
-import { playDays, submitOffer, expectedSalary, expectedRole, availability, playDay as playOne, scarcityTable, scarcityWindowOf, scarcityUpdate, scarcityBand, scarcityHeadline, marketSalary, SCARCITY } from '@ehm/core';
+import { playDays, submitOffer, expectedSalary, expectedRole, availability, playDay as playOne, scarcityTable, scarcityWindowOf, scarcityUpdate, scarcityBand, scarcityHeadline, marketSalary, SCARCITY, leaveChance, freeAgentsLeave, FREE_AGENTS, releaseFee, releasePlayer, monthsLeft, aiCostCuts, contractCost, AI_MONEY, posGroup } from '@ehm/core';
 import { NO_PERKS } from '@ehm/schema';
 import { aiSeason, humanSeason, human60 } from './fixtures.ts';
 
@@ -145,5 +145,50 @@ describe('Meldung zur Entscheidung (S-14)', () => {
     expect(lost[0]?.text).toMatch(/^Absage: .*hat sich für/);
     const won = sign(w1, mine).market.news.filter((n) => n.kind === 'decision' && n.mine);
     expect(won[0]?.text).toMatch(/^Zusage: .*nimmt euer Angebot an/);
+  });
+});
+
+describe('Vereinslose und Notbremse (S-17, W-10)', () => {
+  it('Vereinslose wechseln ins Ausland – nicht mit offenem Angebot, Vertrag oder Einsatz in der Saison', () => {
+    let w = human60();
+    const free = w.players.filter((p) => !p.contract && !p.nextContract);
+    expect(free.length).toBeGreaterThan(5);
+    for (const p of w.players.filter((x) => x.contract)) expect(leaveChance(w, p)).toBe(0);
+    expect(Math.max(...free.map((p) => leaveChance(w, p)))).toBeLessThanOrEqual(FREE_AGENTS.MAX_WEEK);
+    // Beobachtungsliste des Managers: Meldung und Eintrag fällt weg
+    const me = w.clubs.find((c) => c.controller.type === 'human')!.id;
+    const keep = free[0];
+    const watched = free.slice(1).map((p) => p.id);
+    w = { ...w, scouting: { ...w.scouting, [me]: { ...w.scouting[me], watch: watched } }, market: { ...w.market, offers: [{ id: 'o-test', playerId: keep.id, clubId: me, status: 'open', terms: w.market.offers[0]?.terms ?? ({} as never), date: w.date, forSeason: w.season, raises: 0 } as never] } };
+    let x = w;
+    for (let i = 0; i < 60; i++) x = freeAgentsLeave({ ...x, date: `${2027 + Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, '0')}-0${(i % 7) + 1}` });
+    const ids = new Set(x.players.map((p) => p.id));
+    expect(ids.has(keep.id)).toBe(true);
+    expect(free.filter((p) => !ids.has(p.id)).length).toBeGreaterThan(0);
+    expect(w.players.filter((p) => p.contract).every((p) => ids.has(p.id))).toBe(true);
+    expect(x.scouting[me].watch.every((id) => ids.has(id))).toBe(true);
+    expect(x.market.news.some((n) => n.mine && /Beobachtungsliste/.test(n.text))).toBe(true);
+  });
+
+  it('Vertragsauflösung: Abfindung = Anteil der Restkosten; Notbremse hält die Mindestbesetzung', () => {
+    const w = human60();
+    const club = w.clubs.find((c) => c.controller.type === 'ai' && c.matchplan)!;
+    const p = w.players.find((x) => x.contract?.clubId === club.id && !x.nextContract)!;
+    const fee = releaseFee(w, p);
+    expect(fee).toBeCloseTo((contractCost(p.contract!) / 12) * monthsLeft(w, p) * AI_MONEY.RELEASE_FEE, -4);
+    const r = releasePlayer(w, club.id, p.id);
+    expect(r.players.find((x) => x.id === p.id)!.contract).toBeNull();
+    expect(r.clubs.find((c) => c.id === club.id)!.finances.balance).toBe(club.finances.balance - fee);
+    // tief im Minus: höchstens CUT_MAX Auflösungen je Monat, Mindestbesetzung bleibt
+    const poor = { ...w, date: '2027-12-01', clubs: w.clubs.map((c) => (c.id === club.id ? { ...c, finances: { ...c.finances, balance: -20_000_000 } } : c)) };
+    const cut = aiCostCuts(poor);
+    const before = poor.players.filter((x) => x.contract?.clubId === club.id);
+    const after = cut.players.filter((x) => x.contract?.clubId === club.id);
+    expect(before.length - after.length).toBeGreaterThan(0);
+    expect(before.length - after.length).toBeLessThanOrEqual(AI_MONEY.CUT_MAX);
+    for (const g of ['F', 'D', 'G'] as const) expect(after.filter((x) => posGroup(x.position) === g).length).toBeGreaterThanOrEqual(Math.min(AI_MONEY.CUT_KEEP[g], before.filter((x) => posGroup(x.position) === g).length));
+    // Sommer: keine Notbremse
+    const summer = { ...poor, date: '2028-06-01' };
+    expect(aiCostCuts(summer)).toBe(summer);
   });
 });
