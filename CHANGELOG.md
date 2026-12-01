@@ -4,7 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
-- 01.12.2026 **Paket „Bugs & Bedienung“** (Zweig `bugs-bedienung`, aus Matthias' Test):
+- 01.12.2026 **Paket „Bugs & Bedienung“** (online 01.12.2026, Zweig `bugs-bedienung`, aus Matthias' Test):
   - **S-11** Verletzte spielten mit: Ausfälle wurden vor den Ereignissen der Woche ersetzt, und das Live-Spiel rechnete mit dem Stand vor Training/Heilung/Ereignissen. Jetzt läuft alles bis zum Anpfiff einmal (`prepareMatchday`, Marke `World.prepared`), Ausfälle werden danach ersetzt, das Live-Spiel nutzt den vorbereiteten Stand. Gleiche Reihenfolge bei „Woche starten“.
   - **S-12** Eigene Aufstellung wird nicht mehr still geändert: Fällt ein aufgestellter Spieler aus (verletzt, gesperrt, nicht mehr im Kader), fragt die Woche vor dem Anpfiff „KI stellt auf“ (ersetzt nur die Ausfälle) oder „Selbst anpassen“; „Schnell weiter“ hält dort an. Nach einem Transfer ersetzt der Co-Trainer nur Abgänge statt die Aufstellung neu zu bauen.
   - **T-06** Nach dem letzten Spiel bleibt die Woche stehen („3 · Abgeschlossen“), bis „Nächste Woche starten“ geklickt wird. **T-08** Menü „Schnell weiter“ nicht mehr abgeschnitten.

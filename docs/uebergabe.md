@@ -12,7 +12,7 @@ Dieses Dokument bleibt kurz: nur Stand, nächste Schritte und Wegweiser. Verlauf
 
 ## Nächste Schritte
 
-Nur Fach 1 „Jetzt“ in `docs/backlog.md` (dort die einzige Liste mit Regeln). Stand 01.12.2026: Feature-Pause; Paket „Bugs & Bedienung“ fertig (Zweig `bugs-bedienung`, Deploy nach Freigabe), als Nächstes Paket „Bedienung 2“ (L-06/W-09, T-07/S-15). Paket „Kleinkram“ und W-07 Playoff-Einnahmen online (30.11.2026).
+Nur Fach 1 „Jetzt“ in `docs/backlog.md` (dort die einzige Liste mit Regeln). Stand 01.12.2026: Feature-Pause; Paket „Bugs & Bedienung“ online, als Nächstes Paket „Bedienung 2“ (L-06/W-09, T-07/S-15). Paket „Kleinkram“ und W-07 Playoff-Einnahmen online (30.11.2026).
 
 ## Wegweiser
 

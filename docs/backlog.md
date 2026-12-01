@@ -81,6 +81,5 @@ Paket „Bedienung 2“ (aus Matthias' Test, 30.11.2026):
 
 ## 7 · Wartet auf Matthias
 
-- Freigabe Deploy Paket „Bugs & Bedienung“ (Zweig `bugs-bedienung`)
 - Sounds Paket 2 erzeugen (`sound-liste.md`)
 - Einplanung E-01 bis E-03
