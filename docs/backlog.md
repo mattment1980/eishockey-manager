@@ -15,9 +15,9 @@ Stand: 01.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 
 ## 1 · Jetzt (höchstens 3, mit „fertig, wenn …“)
 
-- **S-20** Auto-Aufstellung ohne fremde Positionen · gebaut auf Zweig `s20-aufstellung`, fertig, wenn Matthias freigibt und es online ist (Details `CHANGELOG.md`)
+Leer – S-20 Auto-Aufstellung online 02.12.2026 (siehe CHANGELOG); nächste Triage mit Matthias.
 
-Danach laut Vorschlag 01.12.2026: W-14 Zuschauer/Hallenmiete (eigene Lieferung), T-18 + S-21 – Reihenfolge in der nächsten Triage bestätigen.
+Vorschlag 01.12.2026: W-14 Zuschauer/Hallenmiete (eigene Lieferung), T-18 + S-21 – Reihenfolge in der nächsten Triage bestätigen.
 
 ## 2 · Offene ToDos / Issues
 

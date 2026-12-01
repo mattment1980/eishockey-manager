@@ -4,7 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
-- 01.12.2026 **S-20 Auto-Aufstellung** (Zweig `s20-aufstellung`, wartet auf Freigabe; Entscheidung Matthias 01.12.2026):
+- 01.12.2026 **S-20 Auto-Aufstellung** (online 02.12.2026, Zweig `s20-aufstellung`; Entscheidung Matthias 01.12.2026):
   - `autoMatchplan` vergibt Sturm- und Abwehrplätze jetzt **gemeinsam** (alle Paarungen Spieler–Platz, die beste zuerst) statt Seite für Seite – die zuerst besetzte Seite nimmt der anderen keine Spieler mehr weg. Stammposition zuerst, fremde Position nur mit **≥ 2 Stärkepunkten Vorsprung** (`LINEUP.OFF_POSITION_MARGIN` 20 in `config/engine.ts`). **Fitness und Form/Moral** zählen leicht mit (`LINEUP.CONDITION_WEIGHT` 0,5 = halbe Spielwirkung), auch für die Reihenfolge der Reihen.
   - Ausfall-Ersatz (`coverPlan`, „KI stellt auf“, „Schnell weiter“) sucht den Ersatz für den freien Platz nach derselben Regel statt einfach den stärksten freien Spieler.
   - Gilt für KI-Vereine, „Automatisch aufstellen“ im Reiter Reihen, Vorschau und Markt. Messung neu: `npx tsx scripts/lineup-check.ts [seed]` – Startwelt 2026/2027: Spieler auf fremder Position je Verein Ø 6,3/6,7 → 0, Mannschaftsstärke Ø +0,13.
