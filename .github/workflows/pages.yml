@@ -3,6 +3,10 @@ name: Web-App auf GitHub Pages veröffentlichen
 on:
   push:
     branches: [main]
+    # Reine Doku-Änderungen (Backlog, Changelog, Übergabe …) veröffentlichen nichts (Entscheidung Matthias 01.12.2026)
+    paths-ignore:
+      - 'docs/**'
+      - '*.md'
   workflow_dispatch:
 
 permissions:
