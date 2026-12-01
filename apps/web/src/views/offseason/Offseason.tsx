@@ -251,7 +251,7 @@ function SeasonSummary() {
       </section>
       <section className="kpis">
         <div className="kpi"><span>Hauptrunde</span><strong>Platz {place}</strong></div>
-        <div className="kpi"><span>Nachsaison</span><strong>{outcome}</strong></div>
+        <div className="kpi"><span>Playoffs</span><strong>{outcome}</strong></div>
         {releg && <div className="kpi"><span>Absteiger</span><strong>{releg.name}</strong></div>}
         <div className="kpi"><span>Vorstand</span><strong>{club.boardConfidence} % Vertrauen</strong></div>
       </section>

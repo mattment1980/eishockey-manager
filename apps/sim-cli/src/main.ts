@@ -200,7 +200,7 @@ function cmdSeason() {
     const zone = i < 6 ? 'VF ' : i < 10 ? 'PPO' : 'PD ';
     console.log(`${lpad(i + 1, 2)}  ${pad(c.name, 28)} ${lpad(r.gp, 3)} ${lpad(r.w, 3)} ${lpad(r.otw, 4)} ${lpad(r.otl, 4)} ${lpad(r.l, 3)} ${lpad(`${r.gf}:${r.ga}`, 8)} ${lpad(r.pts, 4)}  ${fmt(strengthOf(world, c) / 10, 1)}  ${zone}`);
   });
-  console.log('\nNachsaison');
+  console.log('\nPlayoffs');
   for (const s of comp.series) {
     console.log(`${pad(s.roundName, 16)} ${pad(name(s.high), 28)} ${s.winsHigh}:${s.winsLow}  ${pad(name(s.low), 28)} → ${name(s.winner!)}`);
   }

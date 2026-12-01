@@ -21,7 +21,7 @@ import { runWeekEvents, planAiTermine, resolvePending, updateMoods, isGameOfSeas
 
 /** Offene Zufallsereignisse: Der Co-Trainer entscheidet, wenn der Spieltag beginnt */
 const resolveOpenEvents = (w: World): World => w.clubs.reduce((acc, c) => (c.events.pending ? resolvePending(acc, c.id) : acc), w);
-import { healInjuries, coverInjuries, coverPlan, gameInjuries, matchReady, serveSuspensions, lineupIssues, lineupStuck } from './injuries.ts';
+import { healInjuries, coverInjuries, coverLineup, coverPlan, gameInjuries, matchReady, serveSuspensions, lineupIssues, lineupStuck } from './injuries.ts';
 import { leagueOf, regularTable } from './standings.ts';
 import { compOf, fixturesOfClub, seasonRunning } from './leagues.ts';
 import { sanitizePlan } from './lineup.ts';
@@ -318,11 +318,17 @@ function placeLookup(world: World): (clubId: string) => number | null {
   return (id) => places.get(id) ?? null;
 }
 
-/** Mehrere Spieltage am Stück (z. B. bis Hauptrundenende). */
-export function playDays(world: World, count: number, stopAt?: (w: World) => boolean, opts: { askLineupOf?: string } = {}): World {
+/** Mehrere Spieltage am Stück (z. B. bis Hauptrundenende).
+ *  askLineupOf: bei Ausfällen in der Aufstellung des Vereins vor dem Anpfiff anhalten (S-12).
+ *  coverLineupOf: Ausfälle ohne Rückfrage wie „KI stellt auf“ ersetzen (T-16, „Schnell weiter“). */
+export function playDays(world: World, count: number, stopAt?: (w: World) => boolean, opts: { askLineupOf?: string; coverLineupOf?: string } = {}): World {
   let w = world;
   for (let i = 0; i < count; i++) {
     if (!seasonRunning(w)) break;
+    if (opts.coverLineupOf) {
+      w = prepareMatchday(w);
+      if (lineupQuestion(w, opts.coverLineupOf).length) w = coverLineup(w, opts.coverLineupOf);
+    }
     // Manager-Aufstellung mit Ausfällen: vor dem Anpfiff anhalten, damit die Oberfläche fragen kann (S-12)
     if (opts.askLineupOf) {
       w = prepareMatchday(w);

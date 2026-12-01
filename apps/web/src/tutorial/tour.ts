@@ -89,8 +89,8 @@ export const TOUR: TourStep[] = [
     id: 'league',
     tab: 'league',
     target: 'tab-league',
-    title: 'Ligen',
-    text: 'Tabellen, Spielplan, Playoffs und Statistiken aller Ligen. Die Besten steigen auf, die Schwächsten müssen in die Playdowns – und wer aus der untersten Profiliga absteigt, ist seinen Job los.',
+    title: 'Statistiken',
+    text: 'Tabellen, Spielplan, Playoffs und Ranglisten aller Ligen. Die Besten steigen auf, die Schwächsten müssen in die Playdowns – und wer aus der untersten Profiliga absteigt, ist seinen Job los.',
   },
   {
     id: 'pages',

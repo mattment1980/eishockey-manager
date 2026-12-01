@@ -236,6 +236,11 @@ export function beginSeason(world: World, seed: number): World {
   return prepareNextDay(beginSeasonFinances(seasonEndDebt(w, w.season)));
 }
 
+/** Anzeigename einer Spielphase (Pre-Playoffs und Playdowns behalten ihren Namen, T-17) */
+export function stageName(stage: Stage): string {
+  return stage === 'prePlayoffs' ? 'Pre-Playoffs' : stage === 'playdowns' ? 'Playdowns' : stage === 'regular' ? 'Hauptrunde' : 'Playoffs';
+}
+
 export function stageLabel(comp: Competition, clubId?: string): string {
   if (comp.finished) return 'Saison beendet';
   if (clubId) {
@@ -247,5 +252,5 @@ export function stageLabel(comp: Competition, clubId?: string): string {
   const next = comp.fixtures.filter((f) => f.day === comp.day + 1);
   if (next.some((f) => f.stage === 'regular')) return `Hauptrunde · Spieltag ${comp.day + 1} von ${regularDays(comp)}`;
   const names = [...new Set(next.map((f) => comp.series.find((s) => s.id === f.seriesId)?.roundName).filter(Boolean))];
-  return names.join(' · ') || 'Nachsaison';
+  return names.join(' · ') || 'Playoffs';
 }

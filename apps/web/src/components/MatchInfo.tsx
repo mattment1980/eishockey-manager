@@ -72,7 +72,7 @@ export function PreviewCard({ preview: pv, sides }: { preview: MatchPreview; sid
   );
 }
 
-const STAR_LABEL = ['1. Stern', '2. Stern', '3. Stern'];
+const STAR_LABEL = ['1. Star', '2. Star', '3. Star'];
 
 /** Three Stars als drei Karten mit Porträt (nach dem Spiel; aus dem Ergebnis oder gespeichert am Spiel) */
 export function ThreeStars({ stars, title = 'Three Stars' }: { stars: Pick<Star, 'playerId' | 'reason'>[]; title?: string }) {

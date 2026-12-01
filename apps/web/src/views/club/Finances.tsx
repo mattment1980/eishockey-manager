@@ -156,7 +156,7 @@ const SIGNED = (v: number) => (v > 0 ? `+${euro(v)}` : euro(v));
 type Key = keyof PlanAssumptions;
 const KEYS: [Key, string, string][] = [
   ['attendance', 'Zuschauer', 'Faktor auf die erwarteten Zuschauer je Heimspiel (Ticketing, Catering)'],
-  ['playoffs', 'Playoffs', 'Zusätzliche Heimspiele in der Nachsaison'],
+  ['playoffs', 'Playoffs', 'Zusätzliche Heimspiele in den Playoffs'],
   ['bonus', 'Prämien', 'Punkteprämien der Spieler (und Playoff-Prämie ab Viertelfinale)'],
   ['reserve', 'Transferreserve', 'Geld, das du für Neuverpflichtungen während der Saison zurücklegst'],
 ];

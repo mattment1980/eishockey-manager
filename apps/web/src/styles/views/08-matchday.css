@@ -50,11 +50,11 @@
 .accent { color: var(--ice); }
 .week-info { margin: 0; padding: 0 2px; }
 .week-info.tone-good b { color: var(--good); } .week-info.tone-bad b { color: var(--goal); } .week-info.tone-mixed b { color: var(--warn); }
-.cockpit-plan { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.cockpit-plan { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .cockpit-plan .card { display: flex; flex-direction: column; gap: 6px; }
 .cockpit-plan h3 { margin: 0; }
 .cockpit-plan .week-termine { background: none; padding: 0; }
-.cockpit-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.cockpit-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .tile { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .tile h3 { margin: 0; }
 .tile.hurt { border-left: 4px solid var(--goal); }
@@ -107,6 +107,8 @@
 .mini-table li.me { background: color-mix(in srgb, var(--club) 35%, transparent); border-radius: 0; }
 .mini-table li > b { text-align: right; }
 .mini-table li .muted.small:first-child + span { grid-column: 2 / -1; }
+.mini-table.series li { grid-template-columns: minmax(0, auto) minmax(0, 1fr); }
+.mini-table.series li .muted.small:first-child + span { grid-column: auto; text-align: right; }
 .mini-injuries { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .mini-injuries li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 8px; font-size: 0.86rem; }
 .mini-injuries .inj-toggle { flex: none; }
@@ -114,7 +116,7 @@
 .cockpit-bottom { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: start; }
 .cockpit-bottom .card-title h3 { margin: 0; }
 .results.compact li { padding: 5px 12px; font-size: 0.85rem; }
-@media (max-width: 1100px) { .cockpit-tiles { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .cockpit-tiles .matchup { grid-column: 1 / -1; } }
+@media (max-width: 1100px) { .cockpit-tiles { grid-template-columns: minmax(0, 1fr); } .cockpit-tiles .matchup { grid-column: 1 / -1; } }
 @media (max-width: 720px) {
   .cockpit-bar { position: static; padding: 0 10px 10px 0; }
   .cockpit-actions { padding-left: 10px; }

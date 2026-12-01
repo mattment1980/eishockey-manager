@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Club, Fixture } from '@ehm/schema';
-import { withTempPlayers, nextFixtureOf, matchInputFor, commentaryContext, openSponsorTermine, weekStatus, stageLabel, fixturesOfDay, isImport, formatDate, addDays, pendingCtx, type MatchResult, type Side, type CommentaryContext, compOf, rulesOf, leagueOfClub, finalPlaceOf, matchPreview, type MatchPreview, prepareMatchday, lineupQuestion, lineupStuck, shortageFor, SHORTAGE, mondayOf, fixturesOfClub, homeGameForecast } from '@ehm/core';
+import { withTempPlayers, nextFixtureOf, matchInputFor, commentaryContext, openSponsorTermine, weekStatus, stageLabel, stageName, fixturesOfDay, isImport, formatDate, addDays, pendingCtx, type MatchResult, type Side, type CommentaryContext, compOf, rulesOf, leagueOfClub, finalPlaceOf, matchPreview, type MatchPreview, prepareMatchday, lineupQuestion, lineupStuck, shortageFor, SHORTAGE, mondayOf, fixturesOfClub, homeGameForecast } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { Crest } from '../../components/Crest.tsx';
 import { LiveMatch } from '../../components/LiveMatch.tsx';
@@ -9,17 +9,16 @@ import { Offseason } from '../offseason/Offseason.tsx';
 import { offseasonPhase } from '@ehm/data';
 import { ClubName, PlayerName, useUi } from '../../ui.tsx';
 import { Sheet } from '../../components/Sheet.tsx';
-import { dm, WeekStrip, WeekInfo, WeekPlanning, NextGameTile, TableTile, SquadTile } from './Week.tsx';
+import { dm, WeekStrip, WeekInfo, WeekPlanning, NextGameTile, TableTile } from './Week.tsx';
 import { PendingEventCard } from '../club/Events.tsx';
 import { PageBanner, Scene } from '../../components/Scene.tsx';
-import { ThreeStars } from '../../components/MatchInfo.tsx';
 import { digestHold } from '../../digest.ts';
 import { savePendingLive, loadPendingLive, clearPendingLive, type PendingLive } from '../../store/persistence.ts';
 
 const resultText = (f: Fixture) =>
   f.result ? `${f.result.score[0]}:${f.result.score[1]}${f.result.decidedIn === 'OT' ? ' n.V.' : f.result.decidedIn === 'SO' ? ' n.P.' : ''}` : '–';
 
-export function Matchday({ onTraining, onLeague, onLineup }: { onTraining: () => void; onLeague: () => void; onLineup: () => void }) {
+export function Matchday({ onLeague, onLineup }: { onLeague: () => void; onLineup: () => void }) {
   const { world, club, byId, clubById, simulate, simulating, startWeek, decideEvent, prepareMatchday: prepareStore, coverLineup } = useStore();
   /** Rückfrage zur Aufstellung für diesen vorbereiteten Spieltag geschlossen (Hinweis bleibt in der Leiste) */
   const [askClosed, setAskClosed] = useState<string | null>(null);
@@ -58,7 +57,8 @@ export function Matchday({ onTraining, onLeague, onLineup }: { onTraining: () =>
   const issues = lineupQuestion(world, club.id);
   // Dünner Kader: kein gesunder Ersatz – der Spieler muss trotzdem ran (sperrt nicht, nur Hinweis)
   const stuck = world.prepared && world.prepared > world.date ? lineupStuck(world, club.id) : [];
-  const lineupOk = importsDressed <= rules.importSlotsGame && !issues.length;
+  const importsOk = importsDressed <= rules.importSlotsGame;
+  const lineupOk = importsOk && !issues.length;
   /** Spieltag bis zum Anpfiff vorbereiten; null, wenn die Aufstellung erst geklärt werden muss */
   const kickoff = () => {
     const ready = prepareMatchday(world);
@@ -166,7 +166,7 @@ export function Matchday({ onTraining, onLeague, onLineup }: { onTraining: () =>
 
   const opp = next ? (next.home === club.id ? next.away : next.home) : null;
   const openTermine = openSponsorTermine(club, world.season);
-  const banner = next && next.stage !== 'regular' ? { img: 'match/playoffs', title: 'Nachsaison' }
+  const banner = next && next.stage !== 'regular' ? { img: 'match/playoffs', title: stageName(next.stage) }
     : opp && club.rivals.includes(opp) ? { img: 'match/derby', title: 'Derby-Woche' }
     : { img: 'ui/tab-spieltag', title: 'Woche' };
   return (
@@ -212,11 +212,11 @@ export function Matchday({ onTraining, onLeague, onLineup }: { onTraining: () =>
             <button className="btn" onClick={() => setMore(!more)} aria-expanded={more} disabled={locked || !!paused} data-tip={paused ? 'Erst das unterbrochene Live-Spiel abschließen' : undefined}>Schnell weiter ▾</button>
             {more && (
               <div className="cockpit-menu" onClick={() => setMore(false)}>
-                {!next && !eliminated && <button onClick={() => run('own', () => simulate((w) => simDays(w, 100, { untilOwnGameOf: club.id, askLineupOf: club.id })))}>Bis zum nächsten eigenen Spiel</button>}
-                <button onClick={() => run('5', () => simulate((w) => simDays(w, 5, { askLineupOf: club.id })))} disabled={!lineupOk}>5 Spieltage</button>
-                {regularRunning && <button onClick={() => run('reg', () => simulate((w) => simDays(w, 200, { untilRegularEnd: true, askLineupOf: club.id })))} disabled={!lineupOk}>Bis Hauptrundenende</button>}
-                {!regularRunning && <button onClick={() => run('all', () => simulate((w) => simDays(w, 200, { askLineupOf: club.id })))} disabled={!lineupOk}>Bis Saisonende</button>}
-                <p className="muted small">Eigene Spiele laufen mit deiner Aufstellung und Taktik, das Training nach deinem Plan oder dem des Co-Trainers; offene Entscheidungen trifft der Co-Trainer. Fällt ein aufgestellter Spieler aus, hält die Simulation vor dem Spiel an und fragt.</p>
+                {!next && !eliminated && <button onClick={() => run('own', () => simulate((w) => simDays(w, 100, { untilOwnGameOf: club.id, coverLineupOf: club.id })))}>Bis zum nächsten eigenen Spiel</button>}
+                <button onClick={() => run('5', () => simulate((w) => simDays(w, 5, { coverLineupOf: club.id })))} disabled={!importsOk}>5 Spieltage</button>
+                {regularRunning && <button onClick={() => run('reg', () => simulate((w) => simDays(w, 200, { untilRegularEnd: true, coverLineupOf: club.id })))} disabled={!importsOk}>Bis Hauptrundenende</button>}
+                {!regularRunning && <button onClick={() => run('all', () => simulate((w) => simDays(w, 200, { coverLineupOf: club.id })))} disabled={!importsOk}>Bis Saisonende</button>}
+                <p className="muted small">Eigene Spiele laufen mit deiner Aufstellung und Taktik, das Training nach deinem Plan oder dem des Co-Trainers; offene Entscheidungen trifft der Co-Trainer. Fällt ein aufgestellter Spieler aus, stellt der Co-Trainer ohne Rückfrage um.</p>
               </div>
             )}
           </div>
@@ -278,16 +278,14 @@ export function Matchday({ onTraining, onLeague, onLineup }: { onTraining: () =>
 
       {shown && <WeekStrip st={shown} next={weekDone ? null : next} />}
       {shown && <WeekInfo st={shown} />}
-      {week && !weekDone && <WeekPlanning st={week} onTraining={onTraining} />}
+      {week && !weekDone && <WeekPlanning st={week} />}
 
       <div className="cockpit-tiles">
         {next ? <NextGameTile fixture={next} /> : <section className="card tile"><h3>Nächstes Spiel</h3><p className="small muted">{status}</p></section>}
         <TableTile go={onLeague} />
-        <SquadTile />
       </div>
 
       <div className="cockpit-bottom">
-        {myLast?.result?.stars && <ThreeStars stars={myLast.result.stars.map((x) => ({ playerId: x.p, reason: x.r }))} title={`Three Stars · ${clubById.get(myLast.home)!.shortName} ${myLast.result.score[0]}:${myLast.result.score[1]} ${clubById.get(myLast.away)!.shortName}`} />}
         {lastResults.length > 0 && (
           <section className="card flush">
             <h3 className="card-title">{lastResults[0].stage === 'regular' ? `Spieltag ${lastDay}` : 'Letzter Spieltag'} <span className="muted small">· {formatDate(lastResults[0].date)}</span></h3>

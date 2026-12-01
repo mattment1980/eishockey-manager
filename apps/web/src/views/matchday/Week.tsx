@@ -1,13 +1,13 @@
 import type { Fixture, Club, TrainingUnit } from '@ehm/schema';
 import type { CSSProperties } from 'react';
 import {
-  injuryStatus, injuryLabel, prognosisText, daysBetween, weekStatus, weekEffect, rosterAverages, teamStrength, regularTable,
-  INTENSITY, FOCUS, loadLabel, coachPlan, individualFor, formatDate, addDays, terminDef, ACTIONS, actionBlocked, actionDef, homeGameForecast, attendanceOutlook,
+  weekStatus, rosterAverages, teamStrength, regularTable,
+  INTENSITY, FOCUS, loadLabel, coachPlan, formatDate, addDays, terminDef, ACTIONS, actionBlocked, actionDef, homeGameForecast, attendanceOutlook,
   type WeekStatus,
   compOf,
 } from '@ehm/core';
 import { useStore } from '../../store.tsx';
-import { ClubName, PlayerName } from '../../ui.tsx';
+import { ClubName } from '../../ui.tsx';
 import { Crest } from '../../components/Crest.tsx';
 import { FormStrip } from '../../components/FormStrip.tsx';
 import { TerminPlanner } from '../club/Events.tsx';
@@ -15,7 +15,6 @@ import { Scene } from '../../components/Scene.tsx';
 import { SponsorPick } from '../../components/SponsorPick.tsx';
 
 const d1 = (v: number) => v.toFixed(1).replace('.', ',');
-const signed = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : '±'}${d1(Math.abs(v))}`;
 const DAY = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 /** 23.11. */
 export const dm = (iso: string) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.`;
@@ -130,37 +129,17 @@ export function WeekInfo({ st }: { st: WeekStatus }) {
  * Wochenplanung: vor dem Start für die anstehende Woche; läuft die Woche schon, für die kommende Woche
  * (Vorplanen, Wunsch Matthias – Training und Termine greifen beim nächsten „Zum nächsten Spiel“).
  */
-export function WeekPlanning({ st, onTraining }: { st: WeekStatus; onTraining: () => void }) {
-  const { world, club, players } = useStore();
+export function WeekPlanning({ st }: { st: WeekStatus }) {
+  const { world, club } = useStore();
   if (!club || (!st.needsStart && !st.started)) return null;
   const ahead = !st.needsStart;
   const start = ahead ? addDays(st.start, 7) : st.start;
-  const target: WeekStatus = ahead
-    ? { start, started: false, needsStart: true, fixtures: compOf(world, club.id)!.fixtures.filter((f) => f.date >= start && f.date < addDays(start, 7) && (f.home === club.id || f.away === club.id)) }
-    : st;
-  const { units, byCoach } = weekPlan(club, target, world);
-  const games = target.fixtures.length;
-  const eff = players.map((p) => weekEffect(p, units, games, false));
-  const avg = (k: 'fitness' | 'morale') => (eff.length ? eff.reduce((s, e) => s + e[k], 0) / eff.length : 0);
-  const load = units.reduce((s, u) => s + INTENSITY[u.intensity].load, 0);
-  const indiv = individualFor(world, club, start);
-  const byId = new Map(players.map((p) => [p.id, p]));
+  const games = ahead
+    ? compOf(world, club.id)!.fixtures.filter((f) => f.date >= start && f.date < addDays(start, 7) && (f.home === club.id || f.away === club.id)).length
+    : st.fixtures.length;
   return (
     <div className="cockpit-plan">
       {ahead && <p className="cockpit-ahead small"><b>Vorplanen: Woche ab {dm(start)}</b> <span className="muted">· {games ? `${games} Spiel${games > 1 ? 'e' : ''}` : 'spielfrei'} · gilt bei „Zum nächsten Spiel“</span></p>}
-      <section className="card" data-tour="week-training">
-        <div className="row-between">
-          <h3>Training <span className="muted small">{byCoach ? 'Co-Trainer' : 'dein Plan'}</span></h3>
-          <button className="btn ghost small" onClick={onTraining}>Anpassen</button>
-        </div>
-        <div className="week-units">
-          {units.map((u, i) => <span key={i} className={`tag int-${u.intensity}`} data-tip={FOCUS[u.focus].text}>{FOCUS[u.focus].short} · {INTENSITY[u.intensity].label}</span>)}
-        </div>
-        <p className="small muted">
-          Belastung {loadLabel(load)} · Fitness {signed(avg('fitness'))} · Moral {signed(avg('morale'))}
-          {indiv.length > 0 && <> · Einzeltraining: {indiv.map((x, i) => { const p = byId.get(x.playerId); return <span key={x.playerId}>{i > 0 && ', '}{p ? <PlayerName p={p} /> : '–'}</span>; })}</>}
-        </p>
-      </section>
       <section className="card" data-tour="week-termine"><TerminPlanner games={games} date={start} /></section>
     </div>
   );
@@ -211,7 +190,7 @@ export function NextGameTile({ fixture }: { fixture: Fixture | null }) {
   );
 }
 
-/** Tabellenausschnitt rund um den eigenen Platz bzw. eigene Serie in der Nachsaison */
+/** Tabellenausschnitt rund um den eigenen Platz bzw. eigene Serie in den Playoffs */
 export function TableTile({ go }: { go: () => void }) {
   const { world, club, clubById } = useStore();
   if (!club) return null;
@@ -224,8 +203,8 @@ export function TableTile({ go }: { go: () => void }) {
     const list = rounds.length ? rounds : shown.slice(-4);
     return (
       <section className="card tile">
-        <div className="row-between"><h3>Nachsaison</h3><button className="btn ghost small" onClick={go}>Ligen</button></div>
-        <ul className="mini-table">
+        <div className="row-between"><h3>Playoffs</h3><button className="btn ghost small" onClick={go}>Statistiken</button></div>
+        <ul className="mini-table series">
           {list.map((s) => (
             <li key={s.id} className={s.high === club.id || s.low === club.id ? 'me' : ''}>
               <span className="muted small">{s.roundName.replace(/^Pre-Playoffs.*/, 'Pre-PO').replace(/^Playdown-Finale/, 'PD-Finale')}</span>
@@ -255,49 +234,6 @@ export function TableTile({ go }: { go: () => void }) {
           );
         })}
       </ul>
-    </section>
-  );
-}
-
-/** Kabine: Fitness, Moral, Form und Lazarett mit Schonen/Einsetzen */
-export function SquadTile() {
-  const { world, club, players, setInjuryPlay } = useStore();
-  if (!club?.matchplan) return null;
-  const date = world.date;
-  const now = rosterAverages(players);
-  const hurt = players.filter((p) => injuryStatus(p, date) !== 'fit').sort((a, b) => (a.injury!.out < b.injury!.out ? -1 : 1));
-  const plan = club.matchplan;
-  const dressed = new Set([...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies]);
-  const back = players.filter((p) => !p.injury && !dressed.has(p.id) && p.injuries.length > 0 && daysBetween(addDays(p.injuries.at(-1)!.date, p.injuries.at(-1)!.days), date) <= 10);
-  return (
-    <section className={`card tile${hurt.length ? ' hurt' : ''}`} data-tour="week-locker">
-      <h3>Kabine</h3>
-      <div className="room-meters">
-        {([['Fitness Ø', now.fitness, 'good'], ['Moral Ø', now.morale, 'ice'], ['Form Ø', now.form, 'warn']] as const).map(([label, v, tone]) => (
-          <div key={label} className={`room-meter ${tone}`}>
-            <span>{label}</span><b>{d1(v)}</b>
-            <i><em style={{ width: `${Math.max(0, Math.min(100, v))}%` }} /></i>
-          </div>
-        ))}
-      </div>
-      {hurt.length === 0 ? <div className="empty-state"><Scene img="ui/leer-lazarett" /><p className="small muted">Lazarett leer – alle fit.</p></div> : (
-        <ul className="mini-injuries">
-          {hurt.map((p) => {
-            const st = injuryStatus(p, date);
-            const inj = p.injury!;
-            return (
-              <li key={p.id} className={st}>
-                <span><PlayerName p={p} /> <span className="muted small">{injuryLabel(inj.kind)} · {prognosisText(inj, date)}</span></span>
-                <span className="segmented small-seg inj-toggle" data-tip="Angeschlagen spielen: spürbar weniger Leistung und ein Rückfallrisiko. Ausfälle ersetzt der Co-Trainer automatisch.">
-                  <button className={!inj.play ? 'on' : ''} onClick={() => setInjuryPlay(p.id, false)}>Schonen</button>
-                  <button className={inj.play ? 'on' : ''} onClick={() => setInjuryPlay(p.id, true)}>{st === 'knock' ? 'Einsetzen' : 'Früh'}</button>
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-      {back.length > 0 && <p className="small">Wieder fit, nicht aufgestellt: {back.map((p, i) => <span key={p.id}>{i > 0 && ', '}<PlayerName p={p} /></span>)}</p>}
     </section>
   );
 }

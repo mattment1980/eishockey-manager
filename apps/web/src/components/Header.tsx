@@ -26,7 +26,7 @@ export function Header({ tab, go, onMenu, onHelp }: { tab: Tab; go: (t: Tab) => 
     const mine = (f: { stage: string; home: string }) => f.stage !== 'regular' || own.has(f.home);
     // Spieltagsnummer der eigenen Staffel (Staffeln mit weniger Vereinen haben weniger Spieltage)
     const ownDays = [...new Set(comp.fixtures.filter((f) => f.stage === 'regular' && own.has(f.home)).map((f) => f.day))].sort((a, b) => a - b);
-    const roundLabel = (games: Fixture[]) => games[0].stage === 'regular' ? `${ownDays.indexOf(games[0].day) + 1}. Spieltag` : comp.series.find((s) => s.id === games[0].seriesId)?.roundName ?? 'Nachsaison';
+    const roundLabel = (games: Fixture[]) => games[0].stage === 'regular' ? `${ownDays.indexOf(games[0].day) + 1}. Spieltag` : comp.series.find((s) => s.id === games[0].seriesId)?.roundName ?? 'Playoffs';
     const played = comp.fixtures.filter((f) => f.day === comp.day && f.result && mine(f));
     if (played.length) return { label: roundLabel(played), games: played };
     const nextDay = Math.min(...comp.fixtures.filter((f) => f.day > comp.day && mine(f)).map((f) => f.day));

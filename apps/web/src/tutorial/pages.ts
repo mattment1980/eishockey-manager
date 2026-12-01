@@ -109,7 +109,8 @@ export const PAGE_GUIDES: PageGuide[] = [
   {
     id: 'roster.locker', tab: 'roster', sub: 'locker', group: 'Kader', title: 'Kabine',
     steps: [
-      { target: 'page-banner', title: 'Kabine', text: 'Wie es in der Mannschaft aussieht: Klima, Moral, Charaktere und wer mit wem gut kann.' },
+      { target: 'page-banner', title: 'Kabine', text: 'Wie es in der Mannschaft aussieht: wer verletzt ist, Klima, Moral, Charaktere und wer mit wem gut kann.' },
+      { target: 'lk-injuries', title: 'Lazarett', text: 'Wer verletzt oder angeschlagen ist und wann er zurückkommt. Angeschlagene kannst du spielen lassen – mit Risiko. Fällt ein aufgestellter Spieler aus, fragt die Woche vor dem Spiel nach.' },
       { target: 'lk-climate', title: 'Teamklima', text: 'Die Stimmung im ganzen Team. Ein gutes Klima hält die Moral oben, Grüppchen und Streit ziehen sie runter.' },
       { target: 'lk-hints', title: 'Hinweise', text: 'Worauf du achten solltest: unzufriedene Spieler, Reibung zwischen Charakteren, Wünsche nach mehr Eiszeit.' },
       { target: 'lk-chem', title: 'Reihen-Eingespieltheit', text: 'Reihen, die oft zusammen spielen, werden besser – lass sie also nicht ständig auseinanderreißen. Passen Charaktere nicht zusammen, gibt es Reibung.' },
@@ -215,29 +216,27 @@ export const PAGE_GUIDES: PageGuide[] = [
   },
   // ——— Woche ———
   {
-    id: 'match', tab: 'match', group: 'Woche und Ligen', title: 'Woche',
+    id: 'match', tab: 'match', group: 'Woche und Statistiken', title: 'Woche',
     steps: [
       { target: 'page-banner', title: 'Die Woche', text: 'Hier läuft die Zeit. Jede Woche planst du zuerst, dann werden die Spiele gespielt.' },
       { target: 'week-bar', title: 'Ablauf', text: 'Oben siehst du, wo du in der Woche stehst: planen, spielen, abgeschlossen. Daneben stehen offene Pflichttermine deiner Sponsoren.' },
       { target: 'week-actions', title: 'Weiter', text: '„Zum nächsten Spiel“ lässt die Trainingstage laufen. Dann wählst du „Live“ (mit Eisfläche und Kommentar) oder „Sofort“ (Ergebnis direkt). „Schnell weiter“ überspringt mehrere Spieltage. Steht eine Entscheidung an, kommt sie zuerst – oder du lässt den Co-Trainer entscheiden.' },
-      { target: 'week-training', title: 'Training der Woche', text: 'Der Trainingsplan dieser Woche in Kurzform, mit der Wirkung auf Fitness und Moral. „Anpassen“ führt zum Training.' },
       { target: 'week-termine', title: 'Termine', text: 'Teamabend, Autogrammstunde, Werbedreh und mehr: für die Mannschaft, die Fans oder die Sponsoren. Manche sind Pflicht aus deinen Sponsorenverträgen, andere bringen Stimmung oder Geld – kosten aber Zeit, Kraft oder Geld.' },
       { target: 'week-next', title: 'Nächstes Spiel', text: 'Gegner, Stärkevergleich und bei Heimspielen die erwarteten Zuschauer.' },
-      { target: 'week-locker', title: 'Kabine', text: 'Wie es der Mannschaft geht: Fitness, Moral, Form und wer verletzt oder angeschlagen ist. Angeschlagene kannst du spielen lassen – mit Risiko.' },
       { target: 'week-news', title: 'Nachrichten', text: 'Alles, was im Verein und in der Liga passiert. Wichtiges kommt zusätzlich im Fenster „Neues aus dem Verein“; welche Gruppen dort auftauchen, stellst du im Fenster selbst ein.' },
     ],
   },
-  // ——— Ligen ———
+  // ——— Statistiken ———
   {
-    id: 'league.table', tab: 'league', sub: 'table', group: 'Woche und Ligen', title: 'Ligen: Tabelle',
+    id: 'league.table', tab: 'league', sub: 'table', group: 'Woche und Statistiken', title: 'Statistiken: Tabelle',
     steps: [
-      { target: 'page-banner', title: 'Ligen', text: 'Tabellen, Spiele, Playoffs und Statistiken aller Ligen. Deine Liga ist mit ★ markiert.' },
+      { target: 'page-banner', title: 'Statistiken', text: 'Tabellen, Spiele, Playoffs und Ranglisten aller Ligen. Deine Liga ist mit ★ markiert.' },
       { target: 'league-pick', title: 'Liga wählen', text: 'Hier wechselst du die Liga – auch, um mal nach oben zu schielen oder Spieler in tieferen Ligen zu entdecken.' },
       { target: 'league-table', title: 'Tabelle', text: 'Die Farben zeigen, wer direkt in die Playoffs kommt, wer in die Pre-Playoffs muss und wer gegen den Abstieg spielt. Wer aufsteigt, braucht außerdem eine Lizenz: Plus zum Saisonende und Gehaltsrahmen höchstens um 5 % überzogen.' },
     ],
   },
   {
-    id: 'league.games', tab: 'league', sub: 'games', group: 'Woche und Ligen', title: 'Ligen: Spiele',
+    id: 'league.games', tab: 'league', sub: 'games', group: 'Woche und Statistiken', title: 'Statistiken: Spiele',
     steps: [
       { target: 'page-banner', title: 'Spiele', text: 'Der Spielplan der Liga, Spieltag für Spieltag.' },
       { target: 'league-days', title: 'Spieltage', text: 'Blättere durch die Spieltage. Ein Klick auf ein gespieltes Spiel öffnet den Spielbericht mit Torfolge und Strafen.' },
@@ -245,21 +244,21 @@ export const PAGE_GUIDES: PageGuide[] = [
     ],
   },
   {
-    id: 'league.playoffs', tab: 'league', sub: 'playoffs', group: 'Woche und Ligen', title: 'Ligen: Playoffs',
+    id: 'league.playoffs', tab: 'league', sub: 'playoffs', group: 'Woche und Statistiken', title: 'Statistiken: Playoffs',
     steps: [
       { target: 'page-banner', title: 'Playoffs', text: 'Nach der Hauptrunde geht es in Serien weiter: Pre-Playoffs, Playoffs und Playdowns gegen den Abstieg.' },
       { target: 'league-playoffs', title: 'Serien', text: 'Jede Serie mit Stand und Siegern. Der Meister ist sportlich für den Aufstieg qualifiziert – ohne Lizenz rückt der Nächste nach.' },
     ],
   },
   {
-    id: 'league.stats', tab: 'league', sub: 'stats', group: 'Woche und Ligen', title: 'Ligen: Spieler',
+    id: 'league.stats', tab: 'league', sub: 'stats', group: 'Woche und Statistiken', title: 'Statistiken: Spieler',
     steps: [
       { target: 'page-banner', title: 'Spielerstatistik', text: 'Die besten Spieler der Liga: Punkte, Tore, Vorlagen, Torhüter und mehr.' },
       { target: 'league-stats', title: 'Ranglisten', text: 'Wähle oben die Kategorie und Hauptrunde oder Playoffs. Gut, um Spieler für deinen Transfermarkt zu entdecken – ein Klick öffnet das Profil.' },
     ],
   },
   {
-    id: 'league.teams', tab: 'league', sub: 'teams', group: 'Woche und Ligen', title: 'Ligen: Teams',
+    id: 'league.teams', tab: 'league', sub: 'teams', group: 'Woche und Statistiken', title: 'Statistiken: Teams',
     steps: [
       { target: 'page-banner', title: 'Teamstatistik', text: 'Wie die Mannschaften spielen: Tore, Schüsse, Überzahl, Unterzahl und mehr.' },
       { target: 'league-teams', title: 'Vergleich', text: 'Wähle oben die Ansicht und sortiere, um zu sehen, wo du stehst – auch frühere Saisons. Schwache Unterzahl? Dann lohnt sich ein Blick auf Taktik und Training.' },

@@ -15,7 +15,7 @@ type View = 'table' | 'games' | 'playoffs' | 'stats' | 'teams';
 /** Gewählte Liga: Liga-Objekt, Wettbewerb (bei Staffeln gemeinsam) und die Vereine der Liga/Staffel */
 interface Sel { league: LeagueT; comp: Competition; ids: Set<string> }
 
-/** Reiter „Ligen“: oben die Liga wählen (Oberliga Nord und Süd getrennt), darunter Tabelle, Spiele, Playoffs, Statistik */
+/** Reiter „Statistiken“: oben die Liga wählen (Oberliga Nord und Süd getrennt), darunter Tabelle, Spiele, Playoffs, Statistik */
 export function League() {
   const [view, setView] = useSubPage<View>('league', 'table');
   const { world, club } = useStore();
@@ -112,7 +112,7 @@ function Games({ sel }: { sel: Sel }) {
   const day = days[Math.min(idx, days.length - 1)] ?? 1;
   const list = comp.fixtures.filter((f) => f.day === day && mine(f));
   const regDays = days.filter((d) => d <= regularDays(comp));
-  const label = list[0]?.stage === 'regular' ? `Spieltag ${regDays.indexOf(day) + 1} von ${regDays.length}` : `Nachsaison · Tag ${days.indexOf(day) - regDays.length + 1}`;
+  const label = list[0]?.stage === 'regular' ? `Spieltag ${regDays.indexOf(day) + 1} von ${regDays.length}` : `Playoffs · Tag ${days.indexOf(day) - regDays.length + 1}`;
   const own = comp.fixtures.filter((f) => f.home === club?.id || f.away === club?.id);
   return (
     <>
@@ -168,7 +168,7 @@ function FixtureList({ list, comp }: { list: Fixture[]; comp: Competition }) {
 function Playoffs({ sel }: { sel: Sel }) {
   const comp = sel.comp;
   if (!comp.finalStandings) {
-    return <section className="card" data-tour="league-playoffs"><p className="muted">Die Nachsaison beginnt nach dem letzten Hauptrundenspieltag. {formatText(sel.league, comp.groups.length)}</p></section>;
+    return <section className="card" data-tour="league-playoffs"><p className="muted">Die Playoffs beginnen nach dem letzten Hauptrundenspieltag. {formatText(sel.league, comp.groups.length)}</p></section>;
   }
   const groups = new Map<string, Series[]>();
   const rank = (s: Series) => (s.stage === 'playdowns' ? 100 : 0) + s.roundNo;
@@ -232,7 +232,7 @@ function Stats({ sel }: { sel: Sel }) {
     <>
       <div className="segmented small-seg">
         <button className={bucket === 'regular' ? 'on' : ''} onClick={() => setBucket('regular')}>Hauptrunde</button>
-        <button className={bucket === 'post' ? 'on' : ''} onClick={() => setBucket('post')}>Nachsaison</button>
+        <button className={bucket === 'post' ? 'on' : ''} onClick={() => setBucket('post')}>Playoffs</button>
       </div>
       <div className="segmented small-seg">
         {([['points', 'Scorer'], ['goals', 'Tore'], ['defense', 'Verteidiger'], ['goalies', 'Torhüter']] as [StatView, string][]).map(([id, l]) => (
@@ -366,7 +366,7 @@ function TeamStats({ sel }: { sel: Sel }) {
       <div className="row-between season-row">
         <div className="segmented small-seg">
           <button className={bucket === 'regular' ? 'on' : ''} onClick={() => setBucket('regular')}>Hauptrunde</button>
-          <button className={bucket === 'post' ? 'on' : ''} onClick={() => setBucket('post')}>Nachsaison</button>
+          <button className={bucket === 'post' ? 'on' : ''} onClick={() => setBucket('post')}>Playoffs</button>
         </div>
         <select className="select" value={season} onChange={(e) => setSeason(Number(e.target.value))} aria-label="Saison" data-tip="Mannschaftsstatistik vergangener Saisons">
           <option value={comp.year}>Saison {seasonLabel(comp.year)}{comp.finished ? '' : ' (laufend)'}</option>

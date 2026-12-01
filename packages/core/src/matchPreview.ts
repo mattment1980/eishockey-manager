@@ -4,6 +4,7 @@
  */
 import type { Club, Fixture, Player, World } from '@ehm/schema';
 import { compOf } from './leagues.ts';
+import { stageName } from './competition.ts';
 import { regularTable, lastResults, type FormCode } from './standings.ts';
 import { teamStrength } from './lineup.ts';
 import { injuryStatus } from './injuries.ts';
@@ -75,7 +76,7 @@ const nameOf = (c: Club) => c.city || c.name;
 
 function headlineOf(clubs: [Club, Club], t: [MatchPreviewTeam, MatchPreviewTeam], p: Pick<MatchPreview, 'role' | 'derby' | 'topGame'>, fixture: Fixture): string {
   const [h, a] = clubs;
-  if (fixture.stage !== 'regular') return `Nachsaison: ${nameOf(h)} gegen ${nameOf(a)} – jetzt zählt jedes Spiel.`;
+  if (fixture.stage !== 'regular') return `${stageName(fixture.stage)}: ${nameOf(h)} gegen ${nameOf(a)} – jetzt zählt jedes Spiel.`;
   if (p.derby) return `Derby-Zeit! ${nameOf(h)} empfängt ${nameOf(a)} – hier geht es um mehr als drei Punkte.`;
   if (p.topGame) return `Spitzenspiel: Der ${t[0].place}. empfängt den ${t[1].place}.`;
   if (t[0].place && t[1].place) {

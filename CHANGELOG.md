@@ -4,6 +4,13 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 01.12.2026 **Paket „Bedienung 4“** (Zweig `bedienung-4`, wartet auf Freigabe):
+  - **T-13** Menüpunkt „Ligen“ heißt jetzt „Statistiken“ (Menü, Einstiegs-Tour, Seiten-Touren und Handbuch-Gruppe „Woche und Statistiken“, Knopf in der Playoff-Kachel); der Seitenkopf zeigt weiter den Liganamen, der Werkstatt-Reiter „Ligen“ bleibt.
+  - **T-14** Three Stars: „1. Star / 2. Star / 3. Star“ statt „Stern“.
+  - **T-16** „Schnell weiter“ fragt bei Ausfällen nicht mehr: Vor jedem Spieltag stellt der Co-Trainer wie bei „KI stellt auf“ um (`playDays` Option `coverLineupOf`, Meldung `lineup.cover`); die Menüpunkte sind nur noch bei zu vielen Ausländern gesperrt. Einzelne Spiele („Live“/„Sofort“) fragen weiter.
+  - **T-17** „Nachsaison“ heißt in der Oberfläche „Playoffs“ (Kopfzeile, Banner, Statistiken-Umschalter und Spieltagsanzeige, Playoff-Kachel, Saisonbilanz, Finanzen, Vorbericht, Konsole). Pre-Playoffs und Playdowns behalten ihren Namen (neuer Helfer `stageName` in `core/competition.ts`, genutzt für Banner und Vorbericht).
+  - **T-15** Wochenübersicht entschlackt: Trainingskarte, Kachel „Kabine“ und Three Stars sind raus (Termine, Nächstes Spiel, Tabelle, Ergebnisse, Nachrichten bleiben); Altfehler behoben: In der Playoff-Kachel überlappte der Rundenname das Ergebnis. Erreichbar bleiben: Training und Fitness/Moral/Form Ø auf dem Trainingsreiter, Three Stars im Spielbericht und im Live-Spiel, das **Lazarett mit „Schonen/Einsetzen“ zieht nach Kader › Kabine** (neue Karte oben, Tour-Schritt `lk-injuries`).
+  - Test neu: „Schnell weiter“ hält mit `askLineupOf` an und spielt mit `coverLineupOf` weiter (`tests/injuries.test.ts`).
 - 01.12.2026 **T-12 Tutorial, Paket 3** (online 01.12.2026, Zweig `t12-paket3`):
   - **Sommerpause:** Jede der sieben Phasen hat ein „?“ oben rechts auf der Phasenkarte mit eigener Seiten-Tour (Aufgaben, Weiter-Knopf, Vorstandssitzung, Exit-Gespräche, Staff-Verträge, Sommerpläne, Talenteabend, Combine, Medientag, Testspiele, Trainingslager, Magazin). Im Handbuch als Bereich „Sommerpause“; „Auf der Seite zeigen“ nur in der passenden Phase (Woche nur während der Saison).
   - **Hinweise beim ersten Auftreten** (`web/src/tutorial/hints.ts`, `components/FirstHints.tsx`): kleine Karte des Co-Trainers unten links, je Anlass einmal – Sommerpause, erster Verletzter, Personalnot, erstes eigenes Angebot, auslaufende Verträge ab November, Sponsorenangebot, Nachwuchs wartet, Gehaltsrahmen überzogen, Konto im Minus, Aufstieg in Sicht (Lizenz). „Zeig mir“ startet die passende Seiten-Tour, „Keine Tipps mehr“ schaltet alle ab (Ansichts-Einstellung). T-02 (Tour-Schritte Sommerpause) damit erledigt.

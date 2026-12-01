@@ -102,6 +102,24 @@ describe('Aufstellung zum Anpfiff (S-11/S-12)', async () => {
     const months = (w: typeof w0) => w.clubs.find((c) => c.id === me.id)!.finances.ledger.length;
     expect(months(playDay(ready).world)).toBe(months(playDay(w0).world));
   });
+
+  it('„Schnell weiter“ (T-16): askLineupOf hält bei Ausfall an, coverLineupOf stellt ohne Rückfrage um und spielt weiter', async () => {
+    const { playDays } = await import('@ehm/core');
+    const w0 = human60();
+    const ready = coverLineup(prepareMatchday(w0), humanClub(w0)!.id);
+    const me = humanClub(ready)!;
+    const date = ready.prepared!;
+    const plays = ready.competitions.some((c) => c.fixtures.some((f) => f.date === date && (f.home === me.id || f.away === me.id)));
+    if (!plays) return;
+    const victim = me.matchplan!.forwardLines[0][0];
+    const hurt = { ...ready, players: ready.players.map((p) => (p.id === victim ? { ...p, suspended: 2 } : p)) };
+    // mit Rückfrage: bleibt vor dem Spiel stehen
+    expect(playDays(hurt, 1, undefined, { askLineupOf: me.id }).date).toBe(hurt.date);
+    // ohne Rückfrage: Co-Trainer ersetzt, der Spieltag wird gespielt
+    const auto = playDays(hurt, 1, undefined, { coverLineupOf: me.id });
+    expect(auto.date > hurt.date).toBe(true);
+    expect(auto.market.news.some((n) => n.topic === 'lineup.cover')).toBe(true);
+  });
 });
 
 describe('Verletzung senkt die Form (S-15)', async () => {

@@ -1,17 +1,52 @@
 import { useMemo, useState } from 'react';
 import type { Player } from '@ehm/schema';
-import { teamClimate, climateIssues, captainOf, unitChemistry, hasTrait } from '@ehm/core';
+import { teamClimate, climateIssues, captainOf, unitChemistry, hasTrait, injuryStatus, injuryLabel, prognosisText, daysBetween, addDays } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { PlayerName, useUi } from '../../ui.tsx';
 import { FamiliaritySummary } from '../lineup/Tactics.tsx';
 import { TRAIT_LABEL } from '../../labels.ts';
+import { Scene } from '../../components/Scene.tsx';
 
 export const chemLabel = (c: number) => (c >= 75 ? 'eingespielt' : c >= 58 ? 'gut' : c >= 42 ? 'neutral' : c >= 28 ? 'holprig' : 'Reibung');
 export const chemClass = (c: number) => (c >= 58 ? 'top' : c < 42 ? 'low' : '');
 export const chemTip = (c: number) => `Eingespieltheit der Reihe ${Math.round(c)}/100 (${chemLabel(c)}): wächst mit gemeinsamen Spielen und im Trainingslager, Charaktere können helfen oder stören. Wirkung ${((c - 50) / 50 * 3).toFixed(1).replace('.', ',')} %.`;
 const moodLabel = (m: number) => (m >= 75 ? 'Euphorisch' : m >= 62 ? 'Gut' : m >= 48 ? 'Okay' : m >= 35 ? 'Gereizt' : 'Unzufrieden');
 
-/** Kabine: Teamklima, Moral, Reihenchemie und Konflikte */
+/** Lazarett: Verletzte und Angeschlagene mit Schonen/Einsetzen (vorher Kachel „Kabine“ in der Woche, T-15) */
+function Infirmary() {
+  const { world, club, players, setInjuryPlay } = useStore();
+  if (!club?.matchplan) return null;
+  const date = world.date;
+  const hurt = players.filter((p) => injuryStatus(p, date) !== 'fit').sort((a, b) => (a.injury!.out < b.injury!.out ? -1 : 1));
+  const plan = club.matchplan;
+  const dressed = new Set([...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies]);
+  const back = players.filter((p) => !p.injury && !dressed.has(p.id) && p.injuries.length > 0 && daysBetween(addDays(p.injuries.at(-1)!.date, p.injuries.at(-1)!.days), date) <= 10);
+  return (
+    <section data-tour="lk-injuries" className={`card${hurt.length ? ' tile hurt' : ''}`}>
+      <h3>Lazarett</h3>
+      {hurt.length === 0 ? <div className="empty-state"><Scene img="ui/leer-lazarett" /><p className="small muted">Lazarett leer – alle fit.</p></div> : (
+        <ul className="mini-injuries">
+          {hurt.map((p) => {
+            const st = injuryStatus(p, date);
+            const inj = p.injury!;
+            return (
+              <li key={p.id} className={st}>
+                <span><PlayerName p={p} /> <span className="muted small">{injuryLabel(inj.kind)} · {prognosisText(inj, date)}</span></span>
+                <span className="segmented small-seg inj-toggle" data-tip="Angeschlagen spielen: spürbar weniger Leistung und ein Rückfallrisiko. Ausfälle ersetzt der Co-Trainer automatisch.">
+                  <button className={!inj.play ? 'on' : ''} onClick={() => setInjuryPlay(p.id, false)}>Schonen</button>
+                  <button className={inj.play ? 'on' : ''} onClick={() => setInjuryPlay(p.id, true)}>{st === 'knock' ? 'Einsetzen' : 'Früh'}</button>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {back.length > 0 && <p className="small">Wieder fit, nicht aufgestellt: {back.map((p, i) => <span key={p.id}>{i > 0 && ', '}<PlayerName p={p} /></span>)}</p>}
+    </section>
+  );
+}
+
+/** Kabine: Lazarett, Teamklima, Moral, Reihenchemie und Konflikte */
 export function Locker() {
   const { world, club, players, byId } = useStore();
   const { openPlayer } = useUi();
@@ -34,6 +69,7 @@ export function Locker() {
 
   return (
     <div className="stack">
+      <Infirmary />
       <section data-tour="lk-climate" className="card">
         <div className="row-between"><h3>Teamklima</h3><b className="rating">{data.climate}</b></div>
         <div className="meter big"><div style={{ width: `${data.climate}%` }} /></div>
