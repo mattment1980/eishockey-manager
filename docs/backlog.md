@@ -8,8 +8,9 @@ Stand: 30.11.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 - **Feature-Pause (Matthias 01.12.2026):** bis auf Weiteres nur Fehlerbehebung und Verbesserungen am Bestehenden; neue Funktionen (L-02, S-01, S-02, G-02, G-03 und die Ideen-Fächer) ruhen.
 - **Nur Entwicklung des Spiels:** Tests mit Testspielern (Auswahl, Termin, Ablauf) plant Matthias separat – nicht Teil dieser Liste.
 - **Eintrag = eine Zeile:** `Kennung · Titel · Größe (S/M/L) · Verweis`. Kennungen bleiben fest, auch wenn ein Punkt das Fach wechselt; neue Kennung = nächste freie Nummer im Bereich.
-- **Bereiche:** W Wirtschaft · L Live-Spiel · E Events · S Spiel/Kader/Markt · G Grafik/Sound · T Tutorial/UX · X Technik/Doku
-- **Ablauf:** Ende jeder Sitzung → neue Punkte einsortieren. Start jeder Lieferung → kurze Triage mit Matthias: was rückt von 4 nach 3, von 3 nach 1, was fliegt raus.
+- **Bereiche:** W Wirtschaft · L Live-Spiel · E Events · S Spiel/Kader/Markt · M Spielsimulation (Engine, Fitness, Form) · G Grafik/Sound · T Tutorial/UX · X Technik/Doku
+- **Fächer und Priorität:** 1 Jetzt → 2 Offene ToDos/Issues (Prio 1) → 3 Balancing-Issues (Prio 2) → 4 Als Nächstes → 5 Ideen bald → 6 Ideen später → 7 Beobachten → 8 Wartet auf Matthias. Balancing-Issue = Spiel funktioniert, wirkt aber unrealistisch; Vorgehen: erst messen (Kennzahl + Zielwert), dann Stellschraube drehen. Balancing und Issues gelten als Verbesserung am Bestehenden (auch während der Feature-Pause).
+- **Ablauf:** Ende jeder Sitzung → neue Punkte einsortieren. Start jeder Lieferung → kurze Triage mit Matthias: was rückt von 5 nach 4, von 4 nach 1, was fliegt raus.
 - **Parallel arbeiten:** Nur eine Sitzung baut an Spiellogik. Reine Inhaltslieferungen (Bilder, Sounds) dürfen parallel auf eigenem Zweig ab `main` laufen, wenn sie nur eigene Dateien plus Zuordnung (`images.ts`/`sound.ts`) und eine Zeile im `CHANGELOG.md` berühren; Backlog und Übergabe pflegt dann die Haupt-Sitzung.
 
 ## 1 · Jetzt (höchstens 3, mit „fertig, wenn …“)
@@ -22,7 +23,15 @@ Noch leer – nächste Triage mit Matthias (Vorschlag: E-05 zusammen mit E-03 pl
 - **E-05** Pop-up bei Ereignissen unter der Woche (z. B. Verletzung) statt nur Nachrichtenzeile · M · Teil von E-03 (Info-Fenster), gemeinsam planen
 - **X-04** Feste Zahlen aus Engine (`engine/shots.ts`, `phases.ts`, `modifiers.ts`), Entwicklung (`development.ts`), Spielerpräferenzen (`market/valuation.ts`), Training (`training.ts`), Weltgenerator (`data/generator.ts`) nach `config/` – nur, wenn dort gedreht werden soll · M
 
-## 3 · Als Nächstes (beschlossen, Reihenfolge fest)
+**Matthias 01.12.2026**
+- **T-09** Aufstellung: Drag & Drop in die unteren Reihen (z. B. Bank → Verteidigung 3) unmöglich, weil die Seite beim Ziehen nicht nach unten scrollt · M · Vorschlag Matthias: links die **vollständige Spielerliste** (alle Spieler, nicht nur die Bank) fest stehend und ohne Scrollen, rechts daneben die Reihen in eigenem Scrollbereich → jeder Spieler ist für jede Reihe per Drag & Drop erreichbar. Zusätzlich: automatisches Scrollen beim Ziehen am Rand; Handy (Griff ⠿ bzw. Tippen statt Ziehen) prüfen. `web/src/views/lineup/Lineup.tsx`; Bildschirmfotos PC/Handy
+
+## 3 · Balancing-Issues (Prio 2, nach den Offenen ToDos)
+
+- **M-01** Fitness sinkt zu wenig, Belastungssteuerung spielt keine Rolle (Matthias 01.12.2026) · M · Befund: Feldspieler verlieren 0,5 je Eiszeitminute (≈ −8 bis −10 je Spiel), erholen sich 20 % des Rückstands je Tag (`COND` in `config/condition.ts`) → nach 2 freien Tagen fast wieder voll; Wirkung nur 0,3 % Leistung je Prozentpunkt (`FITNESS_EFFECT` in `config/engine.ts`) → selbst müde Spieler ≈ −3 %. Vorher Ziel festlegen (z. B. nach 3 Spielen in 5 Tagen bzw. mit viel Eiszeit spürbar müde, Rotation lohnt sich); Hebel `DRAIN_PER_MIN`, `RECOVER_BASE`, `FITNESS_EFFECT`, Trainingsbelastung. Prüfen: `pnpm check:params condition`, `pnpm sim calibrate 10`, Saisonverlauf mit `pnpm sim season`
+- **M-02** Zu viele sehr hohe Ergebnisse (8:7, 13:2 …) (Matthias 01.12.2026) · M · Vermutung Matthias: Torhüter-Tagesform zu gewichtig (`GOALIE_FORM_SD` 0,22, zusammen mit Team-Tagesform `DAY_FORM_SD` 0,2, beide Logit, `config/engine.ts`). Weitere Kandidaten: Torhüterwechsel nach vielen Gegentoren greift zu spät oder nie (`coaching.ts`, `engine/rules.ts`), Stärkeunterschiede innerhalb einer Liga. Erst messen: Anteil Spiele mit ≥ 10 Toren und mit ≥ 6 Toren Differenz über eine Saison je Liga, Richtwert DEL/DEL2 recherchieren; dann drehen. Hängt mit „Kalibrierung“ unter Beobachten zusammen. Prüfen: `pnpm sim calibrate 10` (Ergebnis in `docs/kalibrierung.md`)
+
+## 4 · Als Nächstes (beschlossen, Reihenfolge fest)
 
 1. **E-05** Pop-up bei Ereignissen unter der Woche – zusammen mit E-03 (Info-Fenster) planen
 
@@ -32,8 +41,9 @@ Noch leer – nächste Triage mit Matthias (Vorschlag: E-05 zusammen mit E-03 pl
 - **S-02** Stadionausbau 12b · L · Halle ausbauen, zu große Nachfrage in Einnahmen verwandeln: Plätze je Bereich (Steh, Sitz, Business), Komfort, Logen, Bauzeit (Sommer), Finanzierung (Eigenmittel, Kredit, Zuschuss); neuer Marktwert-Faktor „Stadionerlebnis“ (Image-Faktor in `marketValue.ts`, derzeit 1); Bild `stadium/baustelle` liegt bereit. Vorher klären: Ausbaustufen fest oder frei? Einschränkungen in der Bauzeit? Wer bezahlt was? Prüfen: `npx tsx scripts/econ-check.ts 4 2026`, `pnpm sim seasons 10`
 - Ganz am Ende: **G-02** Sponsoren auf Bande und Eis · M (Logos und Vorlagen liegen bereit) · **G-03** Sound-Paket 2 · S (Raunen bei Gegentor, Pfiffe, Fangesänge, Schuss/Pfosten, Check an die Bande, Orgel, Songs; Dateien liefert Matthias, Liste im Projekt `sound-liste.md`)
 
-## 4 · Ideen – bald (gewollt, Einplanung offen)
+## 5 · Ideen – bald (gewollt, Einplanung offen)
 
+- **T-10** Seitenleisten am Desktop: links/rechts dauerhaft Tabelle der eigenen Liga und die nächsten Spiele (Matthias 01.12.2026: „mehr immersive, als für die Tabelle immer wo hin klicken“) · M · Vorher klären: welche Seite was, kompakte Tabelle (Platz, Team, Spiele, Punkte; eigener Verein hervorgehoben), wie viele nächste Spiele, ab welcher Breite (Handy/Tablet ohne Leisten), einklappbar? Mit **T-09** zusammen denken: Aufstellung braucht Breite → dort Leisten ggf. eingeklappt. Bildschirmfotos aller Reiter
 - **W-05** Marketing und Nachwuchs ausbauen: Investitionen (niedrig/normal/hoch) sind bisher grobe Platzhalter · M
 - **L-03** Three Stars mit Wirkung: Moral +1 für den 1. Stern, Sterne-Wertung je Saison im Profil und bei den Ehrungen · S · Projekt `live-spiel.md` §5 (ändert Verhalten → `check:full --save`)
 - **E-01** Mäzen-Events: seltene Wünsche des Mäzens (Lieblingsspieler in Reihe 1, Trainer entlassen, Spieler holen/halten, Mindestplatz bis Stichtag, Auftritt bei seiner Firma); nicht erfüllt → Mäzen-Stimmung sinkt (`club.backer.mood`). Als Events nach `events-anleitung.md`, Häufigkeit in `config/` · M
@@ -47,7 +57,7 @@ Noch leer – nächste Triage mit Matthias (Vorschlag: E-05 zusammen mit E-03 pl
 - **G-04** Grafik: Wappen-Upload/Platzhalter (10 Wappen in `images/crests/`), Trikot-Vorlagen, Reserve-Sponsoren aus Paket 12, Porträts in Markt-/Scouting-/Staff-Listen, Sommerpause-Seiten, Datenwerkstatt · M
 - **G-07** Stadtbilder für die 26 Oberliga-Städte (bis dahin Typ-Bilder) · S
 
-## 5 · Ideen – später
+## 6 · Ideen – später
 
 - **L-05** Verletzung mitten im Spiel mit Ticker und Szene (Engine-Änderung, verändert Ergebnisse)
 - **S-05** Rivalitäten in der Datenwerkstatt
@@ -63,7 +73,7 @@ Noch leer – nächste Triage mit Matthias (Vorschlag: E-05 zusammen mit E-03 pl
 - **X-07** V2: Entwickler-Editor für Parameter und Inhalte (außerhalb des Spiels, nur für Entwickler)
 - **X-08** Mehrsprachigkeit (dann UI-Texte zentralisieren)
 
-## 6 · Beobachten
+## 7 · Beobachten
 
 - **W-08** Oberliga-Stärke 8,2 (Ziel 8,5–9) – so ausgeliefert (Matthias 30.11.2026); Ursache Gehaltskurve unten bzw. Messung (Ø aller Vertragsspieler)
 - Personalanteil 40–58 % (Ziel 55–65 %) – nach Lieferung 2 neu messen
@@ -77,7 +87,7 @@ Noch leer – nächste Triage mit Matthias (Vorschlag: E-05 zusammen mit E-03 pl
 - Oberliga-Ergebnis nach W-07 +3,5 bis +5 % (Vorsicht bei Playoff-Einnahmen, Überschuss fließt zur Hälfte in den Folge-Etat) – Ziel 0 bis +2 %; Hebel `BUDGET_PLAN.PLAYOFF_CAUTION` (0,8 brachte bis 11 Sanierungsfälle)
 - Marktpreis Liga 1 steigt über 6 Saisons auf ≈ 1,2 (Rahmen dort zu ≈ 90 % genutzt, Ziel 0,95)
 
-## 7 · Wartet auf Matthias
+## 8 · Wartet auf Matthias
 
 - Sounds Paket 2 erzeugen (`sound-liste.md`)
 - Einplanung E-01 bis E-03
