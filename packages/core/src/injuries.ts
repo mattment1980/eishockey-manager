@@ -1,9 +1,9 @@
-import type { World, Player, Injury, InjuryKind, Matchplan, Fixture, News, NewsTopic, Club } from '@ehm/schema';
+import type { World, Player, Injury, InjuryKind, Matchplan, Fixture, News, NewsTopic, Club, Position } from '@ehm/schema';
 import { compOf, rulesOf } from './leagues.ts';
 import type { MatchResult } from './engine/types.ts';
 import { addDays, daysBetween, hash01, formatDate } from './calendar.ts';
 import { overall, ageOn } from './ratings.ts';
-import { autoMatchplan, sanitizePlan } from './lineup.ts';
+import { autoMatchplan, sanitizePlan, slotPick, F_SLOTS, D_SLOTS } from './lineup.ts';
 import { staffLevel } from './staff.ts';
 import { groupOf } from './positions.ts';
 import { clamp } from './rng.ts';
@@ -208,6 +208,13 @@ export function coverPlan(plan: Matchplan, roster: Player[], date: string): { pl
   const group = groupOf;
   const used = new Set(dressed);
   const free = roster.filter((p) => !used.has(p.id) && isAvailable(p, date)).sort((a, b) => overall(b) - overall(a));
+  /** Platz des Ausfalls in der Aufstellung – der Ersatz wird für genau diesen Platz gesucht (S-20) */
+  const slotOf = (id: string): Position => {
+    for (const l of plan.forwardLines) { const k = l.indexOf(id); if (k >= 0) return F_SLOTS[k]; }
+    for (const l of plan.defensePairs) { const k = l.indexOf(id); if (k >= 0) return D_SLOTS[k]; }
+    return 'G';
+  };
+  const best = (list: Player[], slot: Position) => list.reduce<Player | undefined>((b, x) => (!b || slotPick(x, slot) > slotPick(b, slot) ? x : b), undefined);
   const next: Matchplan = structuredClone(plan);
   const swaps: { out: string; in: string }[] = [];
   const replace = (outId: string, inId: string) => {
@@ -218,7 +225,9 @@ export function coverPlan(plan: Matchplan, roster: Player[], date: string): { pl
   for (const id of missing) {
     const p = byId.get(id);
     const g = p ? group(p) : 'F';
-    const sub = free.find((x) => !used.has(x.id) && group(x) === g) ?? (g !== 'G' ? free.find((x) => !used.has(x.id) && group(x) !== 'G') : undefined);
+    const slot = slotOf(id);
+    const open = free.filter((x) => !used.has(x.id));
+    const sub = best(open.filter((x) => group(x) === g), slot) ?? (g !== 'G' ? best(open.filter((x) => group(x) !== 'G'), slot) : undefined);
     if (!sub) {
       // niemand mehr da – der Spieler muss ran; fehlt der Starttorhüter, rückt wenigstens der Ersatz ins Tor
       if (g === 'G' && next.goalies[0] === id) next.goalies = [next.goalies[1], id];

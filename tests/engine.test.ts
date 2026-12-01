@@ -143,7 +143,7 @@ describe('Spieler auf fremder Position', () => {
     expect(teamStrength(plan, byId)).toBeLessThan(teamStrength(base.plan, byId));
     const a = world.clubs[1].id;
     let gNormal = 0, gSwapped = 0;
-    for (let s = 0; s < 60; s++) {
+    for (let s = 0; s < 300; s++) { // 300 statt 60: bei 60 Spielen überdeckt die Streuung den Effekt (S-20)
       gNormal += simulateMatch({ home: base, away: input(a), seed: s, phase: 'regular', format: fmt }).score[0];
       gSwapped += simulateMatch({ home: { ...base, plan }, away: input(a), seed: s, phase: 'regular', format: fmt }).score[0];
     }

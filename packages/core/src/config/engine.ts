@@ -145,3 +145,13 @@ export const C = {
   POS_FIT_CROSS: 0.85,
 } as const;
 
+/** Automatische Aufstellung durch den Co-Trainer (S-20, `autoMatchplan` und Ausfall-Ersatz in `lineup.ts`) */
+export const LINEUP = {
+  /** Fremde Position nur, wenn der Spieler dort (mit Positionsabzug) mindestens so viel besser ist als ein Spieler mit dieser Stammposition –
+   *  in internen Punkten (10 = 1 Stärkepunkt der Anzeige). 20 = 2 Stärkepunkte (Matthias 01.12.2026); 0 = rein nach Stärke. Spanne 0–30 */
+  OFF_POSITION_MARGIN: 20,
+  /** Wie stark Fitness und Form/Moral in die Auswahl eingehen (Anteil an ihrer echten Wirkung im Spiel): 0 = nur Stärke, 1 = volle Wirkung.
+   *  0,5 = leicht (Matthias 01.12.2026). Spanne 0–1 */
+  CONDITION_WEIGHT: 0.5,
+} as const;
+

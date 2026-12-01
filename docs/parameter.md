@@ -15,7 +15,7 @@ Volle Prüfung für Funktionen und Umbauten: `pnpm check:full` (≈ 2 Min. auf 2
 
 | Datei (`config/…`) | Inhalt | Schlüssel | `check:params` |
 |---|---|---|---|
-| `engine.ts` | Torhüterwechsel durch den Trainer nach Gegentoren (`AUTO_PULL_*`, M-02). Match-Engine: Duelle, Schüsse, Schussqualität, Strafen, Wechsel, Ermüdung, Penaltyschießen, Taktik-Effekte, Heimvorteil, Tagesform, Wirkung von Form/Moral/Fitness/Chemie, Taktik-Eingespieltheit, Positions-Malus | `C.*` (z. B. `K`, `Q_SLOT`, `PENALTY_PER_DUEL`, `HOME_BASE`, `FORM_EFFECT`, `FAMILIARITY_EFFECT`, `POS_FIT_*`) | `engine` (+ `pnpm sim calibrate 10`) |
+| `engine.ts` | Torhüterwechsel durch den Trainer nach Gegentoren (`AUTO_PULL_*`, M-02). Match-Engine: Duelle, Schüsse, Schussqualität, Strafen, Wechsel, Ermüdung, Penaltyschießen, Taktik-Effekte, Heimvorteil, Tagesform, Wirkung von Form/Moral/Fitness/Chemie, Taktik-Eingespieltheit, Positions-Malus; Auto-Aufstellung des Co-Trainers (S-20: Vorsprung für fremde Position, Gewicht von Fitness/Form) | `C.*` (z. B. `K`, `Q_SLOT`, `PENALTY_PER_DUEL`, `HOME_BASE`, `FORM_EFFECT`, `FAMILIARITY_EFFECT`, `POS_FIT_*`), `LINEUP.OFF_POSITION_MARGIN`, `LINEUP.CONDITION_WEIGHT` | `engine` (+ `pnpm sim calibrate 10`) |
 | `development.ts` | Entwicklung, Alterung, Talent, Sprünge, Grenze je Liga; Nachwuchsjahrgang | `DEV.*`, `YOUTH` | `development` |
 | `condition.ts` | Fitness und Form | `COND.*` | `condition` |
 | `training.ts` | Training (Belastung, Tempo, Einzeltraining), Taktik-Eingespieltheit Start/Untergrenze | `TRAIN.*`, `FAM_DEFAULT`, `FAM_NEUTRAL`, `FAM_FLOOR` | `training` |

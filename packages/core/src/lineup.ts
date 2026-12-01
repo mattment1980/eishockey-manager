@@ -1,6 +1,7 @@
 import { DEFAULT_TACTICS, DEFAULT_SPECIAL_TEAMS, type Matchplan, type Player, type Position, type Tactics } from '@ehm/schema';
 import { defaultRules } from './coaching.ts';
-import { overall, offenseRating, defenseRating, weightedSkater, W, slotRating } from './ratings.ts';
+import { overall, offenseRating, defenseRating, weightedSkater, W, slotRating, effectiveRating } from './ratings.ts';
+import { LINEUP } from './config/index.ts';
 
 export interface LineupOptions {
   /** Ländercode, der als „einheimisch“ gilt (z. B. DE) */
@@ -17,42 +18,57 @@ export const D_SLOTS = ['LD', 'RD'] as const satisfies readonly Position[];
 
 export const isImport = (p: Player, countryCode: string) => !p.nationalities.includes(countryCode);
 
+/** Zustand vor dem Spiel als Faktor für die Auswahl (Fitness, Form, Moral; abgeschwächt über LINEUP.CONDITION_WEIGHT) */
+export const conditionPick = (p: Player): number => 1 + (effectiveRating(p, 1) - 1) * LINEUP.CONDITION_WEIGHT;
+
+/**
+ * Auswahlwert eines Spielers für einen Platz (S-20): Stärke dort (mit Positionsabzug) × Zustand;
+ * Spieler mit dieser Stammposition bekommen den Vorsprung LINEUP.OFF_POSITION_MARGIN – eine fremde Position
+ * lohnt sich also nur, wenn der Spieler dort deutlich besser ist.
+ */
+export function slotPick(p: Player, slot: Position): number {
+  return slotRating(p, slot) * conditionPick(p) + (p.position === slot ? LINEUP.OFF_POSITION_MARGIN : 0);
+}
+
 /**
  * Automatische Aufstellung (KI-Co-Trainer): beste Spieler je Position,
  * unter Beachtung der Ausländerlizenzen pro Spiel.
+ * Sturm und Abwehr werden jeweils gemeinsam vergeben (beste Paarung Spieler–Platz zuerst), damit nicht die
+ * zuerst besetzte Seite der anderen die Spieler wegnimmt (S-20). Fremde Position nur mit deutlichem Vorsprung.
  */
 export function autoMatchplan(players: Player[], opts: LineupOptions): Matchplan {
   const used = new Set<string>();
   let imports = 0;
-  const sorted = [...players].sort((a, b) => overall(b) - overall(a));
+  const canUse = (p: Player) => !used.has(p.id) && (!isImport(p, opts.countryCode) || imports < opts.importSlotsGame);
+  const use = (p: Player) => { used.add(p.id); if (isImport(p, opts.countryCode)) imports++; };
 
-  /** Beste Spieler für einen Platz: Stärke dort × Positionsfaktor; `allowed` = in Frage kommende Stammpositionen */
-  const take = (slot: Position, allowed: Position[], count: number): Player[] => {
-    const out: Player[] = [];
-    const pick = (pool: Player[]) => {
-      const ranked = pool.map((p) => ({ p, r: slotRating(p, slot) })).sort((a, b) => b.r - a.r);
-      for (const { p } of ranked) {
-        if (out.length >= count) break;
-        if (used.has(p.id)) continue;
-        const imp = isImport(p, opts.countryCode);
-        if (imp && imports >= opts.importSlotsGame) continue;
-        used.add(p.id);
-        if (imp) imports++;
-        out.push(p);
-      }
-    };
-    pick(sorted.filter((p) => allowed.includes(p.position)));
-    // Notfall: beliebige Feldspieler auffüllen (ohne Ausländerlimit zu brechen)
-    if (out.length < count) pick(sorted.filter((p) => (slot === 'G') === (p.position === 'G')));
-    return out.sort((a, b) => slotRating(b, slot) - slotRating(a, slot));
+  /** Plätze einer Gruppe gemeinsam besetzen: alle Paarungen (Spieler, Platz) nach Auswahlwert, die beste zuerst */
+  const fill = (need: Partial<Record<Position, number>>, pool: Player[]): Record<string, Player[]> => {
+    const out: Record<string, Player[]> = {};
+    const slots = Object.keys(need) as Position[];
+    for (const s of slots) out[s] = [];
+    const pairs = pool.flatMap((p) => slots.map((slot) => ({ p, slot, v: slotPick(p, slot) })))
+      .sort((a, b) => b.v - a.v || (a.p.id < b.p.id ? -1 : 1));
+    for (const { p, slot } of pairs) {
+      if (out[slot].length >= need[slot]! || !canUse(p)) continue;
+      use(p);
+      out[slot].push(p);
+    }
+    // Notfall: fehlende Plätze mit beliebigen freien Spielern auffüllen (ohne Ausländerlimit zu brechen)
+    for (const slot of slots) {
+      const rest = players.filter((p) => (slot === 'G') === (p.position === 'G') && canUse(p))
+        .sort((a, b) => slotRating(b, slot) * conditionPick(b) - slotRating(a, slot) * conditionPick(a));
+      for (const p of rest) { if (out[slot].length >= need[slot]!) break; if (canUse(p)) { use(p); out[slot].push(p); } }
+      // Reihen 1–4 nach Stärke auf dem Platz (mit Zustand)
+      out[slot].sort((a, b) => slotRating(b, slot) * conditionPick(b) - slotRating(a, slot) * conditionPick(a));
+    }
+    return out;
   };
 
-  const goalies = take('G', ['G'], 2);
-  const centers = take('C', ['C'], 4);
-  const lw = take('LW', ['LW', 'RW', 'C'], 4);
-  const rw = take('RW', ['RW', 'LW', 'C'], 4);
-  const ld = take('LD', ['LD', 'RD'], 3);
-  const rd = take('RD', ['RD', 'LD'], 3);
+  const g = fill({ G: 2 }, players.filter((p) => p.position === 'G'));
+  const f = fill({ C: 4, LW: 4, RW: 4 }, players.filter((p) => p.position === 'C' || p.position === 'LW' || p.position === 'RW'));
+  const d = fill({ LD: 3, RD: 3 }, players.filter((p) => p.position === 'LD' || p.position === 'RD'));
+  const goalies = g.G, centers = f.C, lw = f.LW, rw = f.RW, ld = d.LD, rd = d.RD;
   if (goalies.length < 2 || centers.length < 4 || lw.length < 4 || rw.length < 4 || ld.length < 3 || rd.length < 3) {
     throw new Error('autoMatchplan: Kader zu klein für eine vollständige Aufstellung');
   }

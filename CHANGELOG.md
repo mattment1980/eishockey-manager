@@ -4,6 +4,12 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 01.12.2026 **S-20 Auto-Aufstellung** (Zweig `s20-aufstellung`, wartet auf Freigabe; Entscheidung Matthias 01.12.2026):
+  - `autoMatchplan` vergibt Sturm- und Abwehrplätze jetzt **gemeinsam** (alle Paarungen Spieler–Platz, die beste zuerst) statt Seite für Seite – die zuerst besetzte Seite nimmt der anderen keine Spieler mehr weg. Stammposition zuerst, fremde Position nur mit **≥ 2 Stärkepunkten Vorsprung** (`LINEUP.OFF_POSITION_MARGIN` 20 in `config/engine.ts`). **Fitness und Form/Moral** zählen leicht mit (`LINEUP.CONDITION_WEIGHT` 0,5 = halbe Spielwirkung), auch für die Reihenfolge der Reihen.
+  - Ausfall-Ersatz (`coverPlan`, „KI stellt auf“, „Schnell weiter“) sucht den Ersatz für den freien Platz nach derselben Regel statt einfach den stärksten freien Spieler.
+  - Gilt für KI-Vereine, „Automatisch aufstellen“ im Reiter Reihen, Vorschau und Markt. Messung neu: `npx tsx scripts/lineup-check.ts [seed]` – Startwelt 2026/2027: Spieler auf fremder Position je Verein Ø 6,3/6,7 → 0, Mannschaftsstärke Ø +0,13.
+  - Langzeit-Test (2 Welten × 10 Saisons, vorher → nachher): Tore Liga 2/3 5,68/5,59 → 5,78/5,71, Sanierungsfälle 3,05 → 1,60 je Sommer, sonst im Rahmen der Streuung; Aufsteiger halten 67/78 → 89/89 % (wenige Fälle, M-06 beobachten). Kennzahlen (Startwert 2026): Heimsiege 54,5 → 55,9 %, Ø Spielerstärke Liga 1/3 +0,06/+0,07.
+  - Test „Tausch Sturm ↔ Abwehr kostet Tore“ rechnet 300 statt 60 Spiele (vorher überdeckte die Streuung den Effekt). 149 Tests grün, neue Basis (Fingerabdruck, Kennzahlen).
 - 01.12.2026 **Paket „Bedienung 4“** (online 01.12.2026, Zweig `bedienung-4`):
   - **T-13** Menüpunkt „Ligen“ heißt jetzt „Statistiken“ (Menü, Einstiegs-Tour, Seiten-Touren und Handbuch-Gruppe „Woche und Statistiken“, Knopf in der Playoff-Kachel); der Seitenkopf zeigt weiter den Liganamen, der Werkstatt-Reiter „Ligen“ bleibt.
   - **T-14** Three Stars: „1. Star / 2. Star / 3. Star“ statt „Stern“.
