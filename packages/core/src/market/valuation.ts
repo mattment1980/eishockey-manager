@@ -267,6 +267,11 @@ export function offerUtility(world: World, p: Player, clubId: string, terms: Ter
   const basePay = strengthPayFactor(world.leagues.filter((l) => l.playable).map((l) => l.payFactor ?? 1), p);
   const fitLevel = basePay >= 1.5 ? 1 : basePay >= 0.8 ? 2 : 3;
   const prestige = -(0.12 + 0.1 * pr.sport) * Math.max(0, level - fitLevel) + 0.04 * Math.max(0, fitLevel - level);
+  // Abstieg aus der eigenen (passenden) Liga: junge und Spieler im besten Alter verweigern ihn fast immer (M-03)
+  const curLevel = p.contract ? leagueOfClub(world, p.contract.clubId).level : null;
+  const stepDown = curLevel === null ? 0 : Math.max(0, level - Math.max(curLevel, fitLevel));
+  const stepPer = age <= UTILITY.STEP_DOWN_MAX_AGE[0] ? UTILITY.STEP_DOWN[0] : age <= UTILITY.STEP_DOWN_MAX_AGE[1] ? UTILITY.STEP_DOWN[1] : 0;
+  const refuseDown = -stepPer * stepDown;
   // Über der Entwicklungsgrenze der Liga: Spieler will unbedingt höher spielen (Entscheidung Matthias 29.11.2026)
   const stuck = aboveLeagueCap(world, p, clubId);
   const capWish = stuck ? -(CAP_WISH + 0.1 * pr.sport) : 0;
@@ -274,7 +279,7 @@ export function offerUtility(world: World, p: Player, clubId: string, terms: Ter
     ? 0.12 + (p.condition.morale - 55) / 250 - p.contract.promises.filter((x) => x.status === 'broken').length * 0.1
     : 0;
   const noise = (hash01(`passt:${p.id}:${clubId}`) - 0.5) * UTILITY.NOISE;
-  return pr.money * money + pr.role * role + pr.sport * sport * 0.5 + pr.security * security + clauses + promises + attract + prestige + capWish + loyalty + noise;
+  return pr.money * money + pr.role * role + pr.sport * sport * 0.5 + pr.security * security + clauses + promises + attract + prestige + refuseDown + capWish + loyalty + noise;
 }
 
 /** Mindestnutzen, ab dem der Spieler unterschreibt – sinkt, wenn die Frist verstrichen ist. */

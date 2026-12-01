@@ -10,11 +10,20 @@ export const C = {
   /** Wirkung Schütze vs. Torhüter auf die Torwahrscheinlichkeit */
   K_SHOT: 0.15,
   /** Tagesform je Team (Standardabweichung, Logit) */
-  DAY_FORM_SD: 0.2,
+  DAY_FORM_SD: 0.08,
   /** Anteil der Tagesform, der auf Puckbesitz-Duelle wirkt (Rest wirkt auf den Abschluss) */
   DAY_FORM_POSSESSION: 0.35,
   /** Tagesform des Torhüters (Standardabweichung, Logit) */
-  GOALIE_FORM_SD: 0.22,
+  GOALIE_FORM_SD: 0.1,
+  /**
+   * Torhüterwechsel durch den Trainer (M-02, Matthias 01.12.2026): nach so vielen Gegentoren des Starters kommt der Backup –
+   * einmal je Spiel, für KI und Manager gleich (zusätzlich zur Coaching-Regel „Torhüterwechsel“).
+   * Bis Minute AUTO_PULL_EARLY_UNTIL schon ab AUTO_PULL_GA_EARLY, danach bis AUTO_PULL_LATE_UNTIL ab AUTO_PULL_GA_LATE; später kein Wechsel mehr.
+   */
+  AUTO_PULL_GA_EARLY: 5,
+  AUTO_PULL_EARLY_UNTIL: 40,
+  AUTO_PULL_GA_LATE: 6,
+  AUTO_PULL_LATE_UNTIL: 50,
 
   // --- Personelle Überlegenheit (je zusätzlichem Feldspieler) ---
   ADV_BREAKOUT: 0.5,
@@ -33,7 +42,7 @@ export const C = {
   HOME: 0.04,
   /** Heimvorteil aus den Zuschauern (M12a): Grundwert + Menge (Auslastung 0–1) + Art (Stimmung 0–1) */
   HOME_BASE: 0.010,
-  HOME_CROWD: 0.025,
+  HOME_CROWD: 0.02,  // 0,025 → 0,02 (M-02, 01.12.2026: weniger Tagesform-Zufall → Heimvorteil wirkte stärker, Heimsiege 58 %)
   HOME_ATMOS: 0.017,
 
   // --- Zeitbedarf je Phase (Sekunden) ---
@@ -57,10 +66,11 @@ export const C = {
   STOPPAGE_PER_ACTION: 0.035,
 
   // --- Schüsse: Torwahrscheinlichkeit bei Schuss aufs Tor (vor Skill-Effekt) ---
-  Q_SLOT: 0.125,
-  Q_CIRCLE: 0.058,
-  Q_POINT: 0.027,
-  Q_REBOUND: 0.24,
+  // M-02 (01.12.2026): alle Grundwerte × 0,96 (Tore/Spiel Liga 1 ≈ 5,8, Liga 2 ≈ 6,2 wie DEL/DEL2)
+  Q_SLOT: 0.12,
+  Q_CIRCLE: 0.0557,
+  Q_POINT: 0.026,
+  Q_REBOUND: 0.23,
   Q_RUSH_BONUS: 0.04,
   Q_TURNOVER_BONUS: 0.05,
   BLOCK: { slot: 0.12, circle: 0.24, point: 0.38, rebound: 0.05 },
@@ -123,8 +133,8 @@ export const C = {
   /** Deckel für Form + Moral + Traits + Chemie (±) */
   CHARACTER_CAP: 0.08,
   // Fitness & Eingespieltheit
-  /** Leistungsverlust je Prozentpunkt Fitness unter 100 (außerhalb des Charakter-Deckels) */
-  FITNESS_EFFECT: 0.003,
+  /** Leistungsverlust je Prozentpunkt Fitness unter 100 (außerhalb des Charakter-Deckels); 0,003 → 0,0055 (M-01: bei 82 ≈ −10 %) */
+  FITNESS_EFFECT: 0.0055,
   /** Maximaler Effekt der Taktik-Eingespieltheit des Teams (±) */
   FAMILIARITY_EFFECT: 0.025,
   /** Spieler auf fremder Position (Faktor auf die Leistung, siehe positionFit in ratings.ts) */

@@ -35,6 +35,19 @@ export function conditionMet(this: MatchSim, tm: TeamState, c: RuleCondition): b
   }
 }
 
+/** Trainer wechselt den Torhüter nach vielen Gegentoren (M-02) – einmal je Spiel, Backup bekommt eine eigene Tagesform. */
+export function autoGoalieChange(this: MatchSim, b: Side) {
+  const tm = this.teams[b];
+  const backup = tm.plan.goalies[1];
+  if (tm.goaliePulled || tm.goalieId !== tm.plan.goalies[0] || !backup || backup === tm.goalieId || !tm.byId.has(backup)) return;
+  const min = this.gameMinute();
+  const limit = min < C.AUTO_PULL_EARLY_UNTIL ? C.AUTO_PULL_GA_EARLY : min < C.AUTO_PULL_LATE_UNTIL ? C.AUTO_PULL_GA_LATE : Infinity;
+  if (this.ps.get(tm.goalieId)!.goalsAgainst < limit) return;
+  tm.goalieId = backup;
+  this.goalieForm[b] = this.rng.normal(0, C.GOALIE_FORM_SD);
+  this.tick('coach', `Torhüterwechsel bei ${tm.shortName}: ${this.name(b, backup)} kommt ins Tor.`, b);
+}
+
 /** Regeln prüfen und Wirkungen setzen (Wirkung bei Unterbrechung; Torhüter raus auch bei Puckbesitz). */
 export function coaching(this: MatchSim, stoppage: boolean, next: Next) {
   for (const tm of this.teams) {

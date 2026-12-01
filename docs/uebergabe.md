@@ -12,7 +12,7 @@ Dieses Dokument bleibt kurz: nur Stand, nächste Schritte und Wegweiser. Verlauf
 
 ## Nächste Schritte
 
-Nur Fach 1 „Jetzt“ in `docs/backlog.md` (dort die einzige Liste mit Regeln). Stand 01.12.2026: Feature-Pause; Bedienungspakete 1–3 online (Details `CHANGELOG.md`). Info-Fenster (E-03/E-05) online. Als Nächstes: Triage (S-16 Platzhalter/0:5, Balancing M-01 bis M-03).
+Nur Fach 1 „Jetzt“ in `docs/backlog.md` (dort die einzige Liste mit Regeln). Stand 01.12.2026: Feature-Pause; Bedienungspakete 1–3 online (Details `CHANGELOG.md`). Info-Fenster (E-03/E-05) und S-16 Personalnot online; Balancing M-01–M-03 fertig (Zweig `balancing`). Offen: M-04 (Ziel 10+ Tore), X-09.
 
 ## Wegweiser
 

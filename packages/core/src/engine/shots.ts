@@ -235,6 +235,7 @@ export function goal(this: MatchSim, a: Side, scorer: string, onIce: string[], l
   const astText = assists.length ? ` (${assists.map((id) => this.name(a, id)).join(', ')})` : ' (ohne Vorlage)';
   const kindText = (emptyNet ? ' – ins leere Tor' : '') + (kind === 'PP' ? ' – Überzahltor' : kind === 'SH' ? ' – Unterzahltor' : '');
   this.tick('goal', `TOR für ${tmA.name}! ${this.name(a, scorer)}${astText} – ${this.score[0]}:${this.score[1]}${kindText}`, a);
+  if (!emptyNet) this.autoGoalieChange(b);
 }
 
 export function unitShotAttempt(this: MatchSim, a: Side, xg: number) {

@@ -15,7 +15,7 @@ Stand: 01.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 
 ## 1 · Jetzt (höchstens 3, mit „fertig, wenn …“)
 
-**Balancing M-02 + M-01 + M-03** (Zielwerte Matthias 01.12.2026): Tore/Spiel Liga 1 ≈ 5,8, Liga 2 ≈ 6,0–6,3, Oberliga etwas höher; Spiele mit 10+ Toren höchstens 2–3 %; Torhüter mit 6+ Gegentoren ≈ 6–8 % (früher Wechsel); Fitness spürbar (3 Spiele in 5 Tagen / viel Eiszeit → ≈ 80–85 %, ≈ −8 bis −10 % Leistung); Wechsel in tiefere Liga für Spieler im Bereich der höheren Liga unter 30: Liga 2 erst ab ≈ ×3 Gehalt, Liga 3 ab ≈ ×5, ab 32 wie heute. Messung vorher: Tore 6,2–6,8, 10+ Tore 11–16 %, Torhüter 6+ GT 21–24 %, Fitness Ø 95, Wechsel nach unten ab ×1,1–2,1.
+Paket Balancing M-01/M-02/M-03 fertig (Zweig `balancing`), Freigabe offen. Offen: Ziel „10+ Tore höchstens 2–3 %“ (siehe M-04).
 
 ## 2 · Offene ToDos / Issues
 
@@ -25,14 +25,12 @@ Stand: 01.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 
 ## 3 · Balancing-Issues (Prio 2, nach den Offenen ToDos)
 
-- **M-01** Fitness sinkt zu wenig, Belastungssteuerung spielt keine Rolle (Matthias 01.12.2026) · M · Befund: Feldspieler verlieren 0,5 je Eiszeitminute (≈ −8 bis −10 je Spiel), erholen sich 20 % des Rückstands je Tag (`COND` in `config/condition.ts`) → nach 2 freien Tagen fast wieder voll; Wirkung nur 0,3 % Leistung je Prozentpunkt (`FITNESS_EFFECT` in `config/engine.ts`) → selbst müde Spieler ≈ −3 %. Vorher Ziel festlegen (z. B. nach 3 Spielen in 5 Tagen bzw. mit viel Eiszeit spürbar müde, Rotation lohnt sich); Hebel `DRAIN_PER_MIN`, `RECOVER_BASE`, `FITNESS_EFFECT`, Trainingsbelastung. Prüfen: `pnpm check:params condition`, `pnpm sim calibrate 10`, Saisonverlauf mit `pnpm sim season`
-- **M-02** Zu viele sehr hohe Ergebnisse (8:7, 13:2 …) (Matthias 01.12.2026) · M · Vermutung Matthias: Torhüter-Tagesform zu gewichtig (`GOALIE_FORM_SD` 0,22, zusammen mit Team-Tagesform `DAY_FORM_SD` 0,2, beide Logit, `config/engine.ts`). Weitere Kandidaten: Torhüterwechsel nach vielen Gegentoren greift zu spät oder nie (`coaching.ts`, `engine/rules.ts`), Stärkeunterschiede innerhalb einer Liga. Erst messen: Anteil Spiele mit ≥ 10 Toren und mit ≥ 6 Toren Differenz über eine Saison je Liga, Richtwert DEL/DEL2 recherchieren; dann drehen. Hängt mit „Kalibrierung“ unter Beobachten zusammen. Prüfen: `pnpm sim calibrate 10` (Ergebnis in `docs/kalibrierung.md`)
-- **M-03** Starke Spieler im besten Alter wechseln zu leicht in eine tiefere Liga (Matthias 01.12.2026: „eine 14 mit 23 Jahren will nicht in Liga 2 oder 3 – es sei denn, es wird so absurd viel bezahlt, dass der Club sich ruinieren würde“) · M · Heute: Liga-Prestige im Nutzen `fit()` (`market/valuation.ts`) = −(0,12 + 0,1 × Ehrgeiz) je Stufe unter der passenden Liga (passend nach Gehaltsfaktor: ≥ 1,5 → Liga 1, ≥ 0,8 → Liga 2); Geld gleicht das zu leicht aus. Vorschlag: Abschlag stärker und abhängig von Alter (jung/bestes Alter hoch, ab etwa 32 schwächer) und Abstand zur Liga; Geld wirkt dagegen erst, wenn das Angebot weit über dem liegt, was der Verein sich leisten kann (Schwelle in `config/market.ts`). Erst messen: Wechsel je Saison nach unten, aufgeteilt nach Stärke und Alter (KI und Manager), Zielwert mit Matthias festlegen. Prüfen: `pnpm check:params market`, `npx tsx scripts/wirtschaft-check.ts 6 2026`, Ligastärke stabil
+- **M-04** Spiele mit 10+ Toren: Ziel Matthias höchstens 2–3 %; nach M-02 Liga 1 ≈ 6–10 % bei 5,7–6,2 Toren/Spiel (Streuung 1,1–1,2 wie echtes Eishockey; NHL 2022/23: 96 von 1.312 Spielen ≈ 7 % bei ≈ 6,3 Toren). 2–3 % nur bei ≈ 5 Toren/Spiel – Entscheidung Matthias: Ziel anpassen oder Torschnitt weiter senken · S
+- **X-09** Kalibrierung (`pnpm sim calibrate`) paart alle Vereine aller drei Ligen (Erstligist gegen Oberligist) – Favoriten-, Ein-Tor- und Corsi-Kennzahlen dadurch verzerrt; nur innerhalb einer Liga paaren · S
 
 ## 4 · Als Nächstes (beschlossen, Reihenfolge fest)
 
 Reihenfolge Matthias 01.12.2026:
-1. **M-02 + M-01 + M-03** Balancing: hohe Ergebnisse, Fitness, Ligawechsel nach unten (Fach 3) – erst messen, dann drehen
 
 **Nach der Feature-Pause** (ruht, Reihenfolge bleibt):
 - **L-02** Lieferung 3: Spielernoten 1–6 und Magazin „Eiszeit“ für alle Ligen · L · Konzepte im Projekt `spielernoten.md`, `magazin-eiszeit.md`
@@ -79,7 +77,7 @@ Reihenfolge Matthias 01.12.2026:
 - Ausreißer-Saisons Liga 1/2 um +6 % (eine je 6 Saisons)
 - Knappheitsmarkt: Spitzen-Torhüter fast immer +60 %, ausländische Stürmer/Verteidiger meist −15 %
 - Fansegmente: Stärke der Wirkung (Nachfrage ±6 %, Dauerkarten ±25 %); Mäzen-Ausstieg
-- Kalibrierung: Ein-Tor-Spiele und Verlängerungen am unteren Rand, Corsi > 2:1 über 5 % (`docs/kalibrierung.md`)
+- Kalibrierung: Ein-Tor-Spiele und Verlängerungen am unteren Rand, Corsi > 2:1 über 5 % (`docs/kalibrierung.md`; Messung verzerrt, siehe X-09; in echten Saisons Verlängerung 19–22 %, Ein-Tor-Spiele inkl. OT 37–43 %)
 - Falkenstein: in der Testwelt (Startwert 5) auffällig wenige Verletzte, Ursache ungeklärt
 - Oberliga wird langsam stärker (`docs/ligensystem.md`)
 - Oberliga-Ergebnis nach W-07 +3,5 bis +5 % (Vorsicht bei Playoff-Einnahmen, Überschuss fließt zur Hälfte in den Folge-Etat) – Ziel 0 bis +2 %; Hebel `BUDGET_PLAN.PLAYOFF_CAUTION` (0,8 brachte bis 11 Sanierungsfälle)

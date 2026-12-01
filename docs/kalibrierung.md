@@ -53,6 +53,10 @@ Neu: `POS_FIT_SIDE` 0,97 (LW ↔ RW, LD ↔ RD), `POS_FIT_C_TO_W` 0,96, `POS_FIT
 
 `pnpm sim calibrate 10`, gleiche Werte auf `main` vor und nach S-16 (Personalnot ändert die Kalibrierung nicht): Tore 3,09, Schüsse 29,6, Corsi 57,3, Fangquote 89,9 %, xG 2,95, leeres Tor 0,23, Überzahlquote 18,7 %, Heimsiege 54,1 % – im Rahmen. **Deutlich außerhalb:** Verlängerung 15,2 % (Ziel 20–25 %), Ein-Tor-Spiele 13,9 % (Ziel 20–26 %), Corsi > 2:1 in 20,5 % der Spiele (Ziel < 5 %), Siegquote klarer Favorit (> 1,5 Punkte) 88,2 % (Ziel 65–70 %). Gegenüber 29.11. (Verlängerung 19,7 %, Ein-Tor-Spiele 19–23 %, Corsi > 2:1 7 %) sind die Spiele einseitiger geworden; 31.120 von 57.240 Spielen haben über 1,5 Punkte Stärkeunterschied (am 27.11.: 40) – die Kalibrierungswelt (alle drei Ligen, Startwert 2026) hat seit Lieferung 2 viel größere Stärkeunterschiede. Untersuchung in M-02.
 
+## Balancing M-02 (01.12.2026)
+
+Torhüterwechsel nach Gegentoren, Tagesform 0,08 / Torhüterform 0,10, Torwahrscheinlichkeit × 0,96, `HOME_CROWD` 0,02. `pnpm sim calibrate 10`: Tore 2,94, Schüsse 29,5, Corsi 57,4, Fangquote 90,4 %, Überzahlquote 17,8 %, Heimsiege 54,3 %, Verlängerung 16,0 %, Ein-Tor-Spiele 14,5 %, Corsi > 2:1 18,7 % – die letzten drei weiter verzerrt, weil die Kalibrierung über alle Ligen paart (X-09). Maßgeblich für das Balancing ist jetzt `scripts/balance-check.ts` (echte Saisons je Liga): Liga 1 Tore/Spiel 5,7–6,2, Verlängerung 19–22 %, Ein-Tor-Spiele (inkl. OT) 38–40 %, Streuung 1,1–1,2.
+
 ## Offene Punkte
 
 Neu vor M7: `FITNESS_EFFECT` 0,003 (je Prozentpunkt Fitness unter 100, außerhalb des Charakter-Deckels) und `FAMILIARITY_EFFECT` 0,025 (Taktik-Eingespieltheit ±2,5 %, neutral bei 60, innerhalb des Deckels). Fitness sinkt mit der Eiszeit (`COND` in `condition.ts`) und erholt sich an freien Tagen; Form folgt den Leistungen. Die Ligakennzahlen bleiben praktisch unverändert (Tore 3,06 statt 3,09, Verlängerung 21 % statt 20 %), weil alle Teams gleichermaßen betroffen sind. Hinweis: `calibrate` simuliert Einzelspiele mit frisch erzeugten Welten; den Verlauf von Fitness, Form und Eingespieltheit über eine Saison prüfen die Tests und `pnpm sim season`.

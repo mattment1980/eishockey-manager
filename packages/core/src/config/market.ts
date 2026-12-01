@@ -95,6 +95,14 @@ export const UTILITY = {
   NOISE: 0.2,
   /** Ansprüche sinken je Woche nach Ablauf der Entscheidungsfrist */
   DEADLINE_DROP_PER_WEEK: 0.06,
+  /**
+   * Abstieg verweigern (M-03, Matthias 01.12.2026): Ein Spieler, dessen Stärke zu seiner (höheren) aktuellen Liga passt, geht nur
+   * für sehr viel Geld eine Liga tiefer. Zusätzlicher Abzug je Ligastufe unter max(aktuelle Liga, passende Liga), nach Alter:
+   * bis MAX_AGE[0] DOWN[0], bis MAX_AGE[1] DOWN[1], danach 0 (wie vorher). Ziel: unter 30 Liga 2 erst ab ≈ ×3 Gehalt, Liga 3 ab ≈ ×5.
+   * Gilt nicht für Vereinslose (sonst fände ein starker Vereinsloser in tieferen Ligen nie einen Verein).
+   */
+  STEP_DOWN_MAX_AGE: [29, 31] as const,
+  STEP_DOWN: [1.3, 0.6] as const,
 };
 
 /**
