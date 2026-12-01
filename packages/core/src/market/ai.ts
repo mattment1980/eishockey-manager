@@ -15,7 +15,7 @@ import { seasonOutlook } from '../budget.ts';
 import { scarcityUpdate } from './scarcity.ts';
 import { payrollFor } from '../restructuring.ts';
 import { freeAgentsLeave } from './abroad.ts';
-import { aiCostCuts } from './release.ts';
+import { aiCostCuts, aiRosterTrim } from './release.ts';
 
 /** Spieler mit offenen Angeboten entscheiden sich (bei Frist oder klar bestem Angebot). */
 function decide(world: World): World {
@@ -141,7 +141,9 @@ function aiRound(world: World): World {
       // Vereine mit freiem Gehaltsrahmen rüsten in der Kaderplanung auf: ein deutlich besserer Spieler als ihr schwächster
       const weakest = Math.min(...roster.filter((p) => group(p.position) === g).map(overall), 999);
       // auch während der Saison (dann nur Vereinslose, siehe Filter unten) – sonst bleibt freies Geld bis zum Sommer liegen
-      const space = Math.min(AI_MONEY.ROSTER_CAP, rules.maxRoster) - roster.length - myOpen.length - added;
+      // voller Kader mit viel freiem Rahmen: einer mehr, danach löst aiRosterTrim den Schwächsten auf (W-13)
+      const swap = room >= AI_MONEY.SWAP_FROM_ROOM && !cautious ? AI_MONEY.SWAP_EXTRA : 0;
+      const space = Math.min(AI_MONEY.ROSTER_CAP + swap, rules.maxRoster) - roster.length - myOpen.length - added;
       let upgrades = missing <= 0 && space > 0 && room >= AI_MONEY.UPGRADE_FROM_ROOM && !cautious ? Math.min(space, AI_MONEY.UPGRADES_MAX, 1 + Math.floor((room - AI_MONEY.UPGRADE_FROM_ROOM) / AI_MONEY.UPGRADE_STEP)) : 0;
       if (missing <= 0 && !upgrades) continue;
       pool ??= marketPlayers(w, club.id);
@@ -222,7 +224,7 @@ export function marketTick(world: World, prevDate: string): World {
   let w = scarcityUpdate(world);
   if (monthKey(prevDate) !== monthKey(w.date)) w = aiCostCuts(checkPromises(w));
   if (daysBetween(w.market.lastAiRun, w.date) >= 7) w = aiRound(freeAgentsLeave(w));
-  w = decide(w);
+  w = aiRosterTrim(decide(w));
   return w;
 }
 

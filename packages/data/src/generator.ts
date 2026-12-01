@@ -3,7 +3,7 @@ import {
   type World, type Player, type Position, type Staff, type Club, type Trait, type TraitId,
   type SkaterAttribute, type GoalieAttribute, type StaffRole, type Manager, type League,
 } from '@ehm/schema';
-import { askingSalary, ROLE_MAIN, STAFF_QUALITY, staffQualityFor, SALARY, salaryOn, strengthPayFactor, SPONSOR_WORK, beginSeasonFinances, hash01, payFactorOf, Rng, clamp, autoMatchplan, beginSeason, seedChemistry, seedFamiliarity, seedDevRef, staffSalary, ensureSponsors, ensureStadium } from '@ehm/core';
+import { askingSalary, ROLE_MAIN, STAFF_QUALITY, staffQualityFor, SALARY, salaryOn, strengthPayFactor, SPONSOR_WORK, beginSeasonFinances, hash01, payFactorOf, Rng, clamp, autoMatchplan, beginSeason, seedChemistry, seedFamiliarity, seedDevRef, staffSalary, ensureSponsors, ensureStadium, perkCost } from '@ehm/core';
 import { DEFAULT_TACTICS, EMPTY_MARKET, makeContract, TrainingSchema, ClubBackerSchema, ClubEventsSchema, ClubSponsorsSchema, ClubStadiumSchema, type Tactics } from '@ehm/schema';
 import { NAMES, IMPORT_ORIGINS } from './names.ts';
 import { COUNTRY_DE, CLUBS_DEL2_MODEL, BUDGET_BY_PROFILE, type ClubTemplate } from './del2.ts';
@@ -411,7 +411,9 @@ export function makeStaffMember(gen: WorldGenerator, role: StaffRole, clubId: st
 export function generateWorld(seed: number, opts: Omit<GenerateOptions, 'seed'> = {}): World {
   // Etat der ersten Saison neu planen, wenn Staff (Sponsorenmanager) und Sponsorenverträge stehen – sonst plant der Vorstand
   // mit leeren Flächen und ohne Sponsorenarbeit, und die erste Saison endet deutlich im Plus
-  return fitClubsToMoney(beginSeasonFinances(ensureSponsors(ensureStaff(new WorldGenerator({ seed, ...opts }).generate()))));
+  // W-12 (01.12.2026): zweimal anpassen – die Neuplanung nach dem ersten Durchgang senkt den Rahmen um 6–13 %
+  const once = fitClubsToMoney(beginSeasonFinances(ensureSponsors(ensureStaff(new WorldGenerator({ seed, ...opts }).generate()))));
+  return fitClubsToMoney(once);
 }
 
 /**
@@ -440,7 +442,9 @@ export function fitClubsToMoney(world: World, only?: Set<string>): World {
     const staffCost = staff.filter((s) => s.contract?.clubId === c.id).reduce((t, s) => t + s.contract!.salary, 0);
     const target = Math.max(0, (c.finances.salaryBudget - staffCost) * SALARY.FIT_SHARE);
     const roster = world.players.filter((p) => p.contract?.clubId === c.id);
-    const cost = (d: number) => roster.reduce((t, p) => { const x = shiftPlayer(p, d); return t + salaryOn(world.date, x, strengthPayFactor(pays, x)); }, 0);
+    // Nebenleistungen zählen zum Gehaltsrahmen (W-12, 01.12.2026)
+    const perks = roster.reduce((t, p) => t + (p.contract ? perkCost(p.contract.perks) : 0), 0);
+    const cost = (d: number) => perks + roster.reduce((t, p) => { const x = shiftPlayer(p, d); return t + salaryOn(world.date, x, strengthPayFactor(pays, x)); }, 0);
     let lo = -30, hi = 40;
     for (let i = 0; i < 24; i++) { const mid = (lo + hi) / 2; if (cost(mid) > target) hi = mid; else lo = mid; }
     shiftOf.set(c.id, Math.round(lo));

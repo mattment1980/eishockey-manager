@@ -2,7 +2,7 @@ import type { World, Player, News, Position } from '@ehm/schema';
 import { makeContract, EMPTY_MARKET } from '@ehm/schema';
 import {
   Rng, overall, toDisplay, ageOn, beginSeason, seedChemistry, refreshLineup, standardTerms, contractCost, TARGET,
-  regionOf, restructureFailures, DEBT, AI_MONEY, FREE_AGENTS, scarcityUpdate, fansChange, MARKET_VALUE, marketPriceUpdate, addNews, myNews, marketSalary, archiveSeason, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium,
+  regionOf, restructureFailures, DEBT, AI_MONEY, FREE_AGENTS, releasePlayer, releaseFee, scarcityUpdate, fansChange, MARKET_VALUE, marketPriceUpdate, addNews, myNews, marketSalary, archiveSeason, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium,
 } from '@ehm/core';
 import type { Club, League } from '@ehm/schema';
 import { NEWCOMER_CITIES, NEWCOMER_COLORS, NEWCOMER_NICKS, REAL_COMBOS, STRONG_IMPORTS, FRESH_LEVELS } from './leagueSystem.ts';
@@ -394,10 +394,12 @@ function summerUpgrades(world: World, club: Club, rules: ReturnType<typeof rules
   const cap = Math.min(AI_MONEY.ROSTER_CAP, rules.maxRoster);
   for (let k = 0; k < AI_MONEY.UPGRADES_MAX; k++) {
     const roster = w.players.filter((p) => p.contract?.clubId === club.id);
-    if (roster.length >= cap) break;
     const paid = roster.reduce((t, p) => t + contractCost(p.contract!), 0) + w.staff.filter((s) => s.contract?.clubId === club.id).reduce((t, s) => t + (s.contract?.salary ?? 0), 0);
     const room = frame - paid;
     if (room < frame * AI_MONEY.UPGRADE_FROM_ROOM) break;
+    // voller Kader: tauschen, wenn viel Rahmen frei ist (W-13) – Schwächster der Gruppe geht gegen Abfindung
+    const full = roster.length >= cap;
+    if (full && room < frame * AI_MONEY.SWAP_FROM_ROOM) break;
     const imports = roster.filter(isImport).length;
     const weakest = (g: 'F' | 'D' | 'G') => Math.min(...roster.filter((p) => group(p.position) === g).map(overall), 999);
     const limit = Math.min(room, frame * AI_MONEY.MAX_CONTRACT_SHARE);
@@ -408,6 +410,11 @@ function summerUpgrades(world: World, club: Club, rules: ReturnType<typeof rules
       .sort((a, b) => overall(b.p) - overall(a.p));
     if (!cands.length) break;
     const { p: pick, terms } = cands[Math.min(cands.length - 1, rng.int(0, 1))];
+    if (full) {
+      const out = roster.filter((p) => group(p.position) === group(pick.position)).sort((a, b) => overall(a) - overall(b))[0];
+      if (!out || contractCost(terms) + releaseFee(w, out) > room) break;
+      w = releasePlayer(w, club.id, out.id);
+    }
     const contract = makeContract({ clubId: club.id, salary: terms.salary, untilSeason: next + terms.years - 1, role: terms.role, perks: terms.perks, clauses: terms.clauses, fromSeason: next });
     w = { ...w, players: w.players.map((p) => (p.id === pick.id ? { ...p, contract } : p)) };
   }

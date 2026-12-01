@@ -67,8 +67,10 @@ export const SALARY = {
   MID_CURVE: 2,
   /** Weltaufbau: Startgehalt = Gehalt nach Stärke × Zufall (1 ± START_SPREAD) */
   START_SPREAD: 0.12,
-  /** Weltaufbau: Kaderstärke so, dass der Kader diesen Anteil des Gehaltsrahmens (nach Staff) kostet (Rest: Spielraum für den Markt) */
-  FIT_SHARE: 0.95,
+  /** Weltaufbau: Kaderstärke so, dass der Kader (inkl. Nebenleistungen) diesen Anteil des Gehaltsrahmens (nach Staff) kostet.
+   *  W-12 (01.12.2026) 0,95 → 0,99, dazu Nebenleistungen und zweiter Durchgang: Startkader 108–113 % → 96–98 % des Rahmens;
+   *  Startstärke Liga 1/2/3 ≈ −0,15/−0,35/−0,4. Spanne 0,9–1 */
+  FIT_SHARE: 0.99,
   /** Ligavertrag als Standard in Liga 1 (Entscheidung Matthias 30.11.2026): Spieler ab diesem Gehaltsniveau nach Stärke (1 = Liga-2-Niveau) bekommen einen Vertrag, der nur in Liga 1 gilt */
   LEAGUE_CLAUSE_FROM: 1.3,
   /** Abstiegsgefahr: ab diesem Monat der Saison (2 = Februar) auf den letzten DANGER_PLACES Plätzen → neue Verträge nur als Ligavertrag */

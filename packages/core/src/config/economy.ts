@@ -138,6 +138,12 @@ export const AI_MONEY = {
    * Aufstiegslizenz nur bis 5 % über dem Rahmen – KI-Vereine überzogen im Mittel um 0–4 %, ein Viertel um mehr als 5 %).
    */
   OVERBID: 0.1, OVERBID_PROMOTION: 0,
+  /**
+   * Tausch bei vollem Kader (W-13, 01.12.2026): ab SWAP_FROM_ROOM freiem Rahmen darf die KI SWAP_EXTRA Spieler über ROSTER_CAP
+   * verpflichten und löst danach den Schwächsten der Positionsgruppe gegen Abfindung (RELEASE_FEE) auf. Vorher blieb in Liga 1
+   * ≈ 8 % des Rahmens liegen (Kader voll), der Preis-Index stieg. Spanne SWAP_FROM_ROOM 0,03–0,15
+   */
+  SWAP_FROM_ROOM: 0.06, SWAP_EXTRA: 1,
 };
 
 /** Saisonkalkulation (budget.ts): Annahmen mit je fünf Stufen */

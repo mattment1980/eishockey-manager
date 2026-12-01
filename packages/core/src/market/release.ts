@@ -5,6 +5,7 @@
  */
 import type { Club, Player, World } from '@ehm/schema';
 import { AI_MONEY } from '../config/economy.ts';
+import { TARGET } from '../config/market.ts';
 import { bookExpense } from '../economy.ts';
 import { seasonOutlook } from '../budget.ts';
 import { payFactorOf } from '../leagues.ts';
@@ -62,6 +63,28 @@ export function aiCostCuts(world: World): World {
       w = releasePlayer(w, club.id, pick.p.id);
       w = { ...w, market: marketNews(w.market, { date: w.date, kind: 'info', mine: false, topic: 'market.league', text: `${club.name} löst aus Kostengründen den Vertrag mit ${pick.p.firstName} ${pick.p.lastName} auf (Abfindung ${fmtK(fee)}).` }) };
       club = w.clubs.find((c) => c.id === club.id)!;
+    }
+  }
+  return w;
+}
+
+/**
+ * Kader über ROSTER_CAP (nach einem Tausch, W-13): KI löst den Schwächsten einer Positionsgruppe über ihrem Ziel auf,
+ * gegen Abfindung. Spieler mit neuem Vertrag woanders zählen nicht (gehen ohnehin).
+ */
+export function aiRosterTrim(world: World): World {
+  let w = world;
+  for (const club of world.clubs) {
+    if (club.controller.type !== 'ai' || !club.matchplan) continue;
+    for (let k = 0; k < 3; k++) {
+      const roster = w.players.filter((p) => p.contract?.clubId === club.id && !(p.nextContract && p.nextContract.clubId !== club.id));
+      if (roster.length <= AI_MONEY.ROSTER_CAP) break;
+      const count = (g: 'F' | 'D' | 'G') => roster.filter((p) => group(p.position) === g).length;
+      const pick = roster.filter((p) => count(group(p.position)) > TARGET[group(p.position)]).sort((a, b) => overall(a) - overall(b))[0];
+      if (!pick) break;
+      const fee = releaseFee(w, pick);
+      w = releasePlayer(w, club.id, pick.id);
+      w = { ...w, market: marketNews(w.market, { date: w.date, kind: 'info', mine: false, topic: 'market.league', text: `${club.name} trennt sich nach einer Verpflichtung von ${pick.firstName} ${pick.lastName} (Abfindung ${fmtK(fee)}).` }) };
     }
   }
   return w;
