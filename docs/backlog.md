@@ -15,7 +15,7 @@ Stand: 01.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 
 ## 1 · Jetzt (höchstens 3, mit „fertig, wenn …“)
 
-Noch leer – nächste Triage mit Matthias (Balancing M-01–M-03 online 01.12.2026, Matthias testet).
+Noch leer – nächste Triage mit Matthias (Balancing 2 auf Zweig `balancing-2`, wartet auf Freigabe).
 
 ## 2 · Offene ToDos / Issues
 
@@ -25,12 +25,13 @@ Noch leer – nächste Triage mit Matthias (Balancing M-01–M-03 online 01.12.2
 
 ## 3 · Balancing-Issues (Prio 2, nach den Offenen ToDos)
 
-- **M-05** Siegchance je Stärkepunkt zu hoch: +1 Punkt → 69–71 % (Ziel 60–63), +3 → 92–93 % (Ziel 75–80); Langzeit-Test 01.12.2026 (5 Welten × 10 Saisons) · M · erst klären: Ligen in sich zu weit auseinander oder Engine gewichtet Stärke zu hoch (`K_*` in `config/engine.ts`)
-- **M-06** Aufsteiger halten die Klasse zu oft: Liga 1 63 %, Liga 2 83 % (Ziel 40–60 %) · M · hängt vermutlich an M-05
-- **W-10** Wirtschaft über 10 Saisons: Sanierungsfälle Ø 5,4 je Sommer (max. 13, Ziel ≤ 3), Insolvenzen 1,8 je Welt (Ziel ≤ 1); Oberliga: Personalanteil 49 % (Ziel 55–65), 31 % der Vereine im Minus; Ergebnis Liga 2/3 +3,5/+3,7 % (Ziel 0–3) · M
-- **W-11** Marktpreis-Index driftet: Liga 1 → 1,32, Liga 2 → 0,68 nach 10 Saisons (Ziel 0,9–1,1) · M · bekannt aus „Beobachten“, jetzt bestätigt
-- **S-17** Stau starker Vereinsloser: Spieler ab Stärke 11 ohne Verein wachsen um ≈ 25 je Sommer auf 240–280 nach 10 Saisons (schon vor dem Balancing gleich) · M · Ursache prüfen: Neuzugänge `STRONG_IMPORTS`/Rückkehrer in `data/transition.ts` vs. Nachfrage, Gehaltsforderungen
-- **S-18** Strategien (Stufe 2, 3 Welten × 6 Saisons): Sparfuchs in Liga 1 +8,1 Mio. € Konto, aber 4 Abstiege (ohne Strategie 0); All-in in der Oberliga +0,12 Punkte/Spiel, 5 Aufstiege (ohne 1) und trotzdem +0,3 Mio. € – Überziehen lohnt sich dort ohne Risiko; Nachwuchs (Investition hoch) bringt in 6 Saisons nichts (siehe W-05) · M
+- **M-06** Aufsteiger halten die Klasse zu oft: Liga 1 und 2 je 69 % nach Balancing 2 (Ziel 40–60 %; vorher 63/83 %) · M · Stärke wirkt jetzt schwächer, Aufsteiger holen über den Markt auf
+- **W-10** Wirtschaft nach Balancing 2: Sanierungsfälle Ø 4,0 je Sommer (max. 10, Ziel ≤ 3); Ergebnis Liga 1 +4,0 %, Liga 2/3 +3,4/+3,2 % (Ziel 0–3); Oberliga Personalanteil 49 % (Ziel 55–65), 27 % im Minus · M · Liga 1 schöpft den Rahmen nur zu 92 % aus (siehe W-13)
+- **W-11** Preis-Index Liga 1 nach 10 Saisons 1,23 (Ziel 0,9–1,1; mit Rückkehr zum Grundniveau, vorher 1,32) · S · Ursache W-13
+- **W-12** Startwelt: Kader liegen 7–13 % über dem Gehaltsrahmen (Generator passt nur Gehälter ohne Nebenleistungen an, danach neue Planung) · M · Lösung verschiebt die Startstärke aller Ligen – mit Matthias abstimmen; bis dahin zählt für die Aufstiegslizenz in Saison 1 nur der Kontostand
+- **W-13** Liga 1: KI kann freien Rahmen nicht ausgeben, weil die Kader voll sind (`ROSTER_CAP` 27) – Idee: schwächsten Spieler gegen Abfindung auflösen und aufrüsten · M
+- **S-19** Vertragsauflösung gegen Abfindung (50 % der Restkosten) auch für den Manager (Idee Matthias 01.12.2026; KI nutzt sie seit Balancing 2) · M · neue Funktion → nach der Feature-Pause
+- **S-18** Strategien nach Balancing 2: All-in steigt in Liga 2 dreimal auf (Kontrolle 1) – das Skript erhöht den Gehaltsrahmen selbst, die 5 %-Regel greift dort nicht; Endkonto −3,4 Mio. € gegenüber unverändert · S · Messung anpassen (Ausgaben über dem Rahmen statt höherer Rahmen)
 - Langzeit-Test: `npx tsx scripts/langzeit-check.ts basis|strategie <seed> [saisons]`, Auswertung `scripts/langzeit-report.ts`; Berichte als Dashboards „Langzeit-Test Stufe 1/2“ (Claude-Artefakte, 01.12.2026)
 
 ## 4 · Als Nächstes (beschlossen, Reihenfolge fest)

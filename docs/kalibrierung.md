@@ -57,6 +57,10 @@ Neu: `POS_FIT_SIDE` 0,97 (LW ↔ RW, LD ↔ RD), `POS_FIT_C_TO_W` 0,96, `POS_FIT
 
 Torhüterwechsel nach Gegentoren, Tagesform 0,08 / Torhüterform 0,10, Torwahrscheinlichkeit × 0,96, `HOME_CROWD` 0,02. `pnpm sim calibrate 10`: Tore 2,94, Schüsse 29,5, Corsi 57,4, Fangquote 90,4 %, Überzahlquote 17,8 %, Heimsiege 54,3 %, Verlängerung 16,0 %, Ein-Tor-Spiele 14,5 %, Corsi > 2:1 18,7 % – die letzten drei weiter verzerrt, weil die Kalibrierung über alle Ligen paart (X-09). Maßgeblich für das Balancing ist jetzt `scripts/balance-check.ts` (echte Saisons je Liga): Liga 1 Tore/Spiel 5,7–6,2, Verlängerung 19–22 %, Ein-Tor-Spiele (inkl. OT) 38–40 %, Streuung 1,1–1,2.
 
+## Balancing 2 / M-05 und X-09 (01.12.2026)
+
+`calibrate` paart jetzt nur innerhalb einer Liga (X-09). `K` und `K_SHOT` 0,15 → 0,06. `pnpm sim calibrate 10` (20.280 Spiele): Tore 2,76, Fangquote 91,0 %, leeres Tor 0,30, Überzahlquote 16,4 %, Verlängerung 23,1 %, Heimsiege 56,5 %, Ein-Tor-Spiele 20,0 %, Corsi > 2:1 4,0 %. Favorit gewinnt: ausgeglichen 51,4 %, leicht 55,6 %, Favorit 62,6 %, klar 70,0 % (Ziel 65–70 %). Maßgeblich bleibt der Langzeit-Test (echte Saisons): Tore/Spiel Liga 1/2/3 5,9/6,1/5,7, +1 Stärkepunkt 61–63 % Siege, +3 Punkte 80–82 %. Ein Zwischenstand mit Torwahrscheinlichkeit × 1,04 ergab im Langzeit-Test 6,2 Tore in Liga 1 und wurde verworfen.
+
 ## Offene Punkte
 
 Neu vor M7: `FITNESS_EFFECT` 0,003 (je Prozentpunkt Fitness unter 100, außerhalb des Charakter-Deckels) und `FAMILIARITY_EFFECT` 0,025 (Taktik-Eingespieltheit ±2,5 %, neutral bei 60, innerhalb des Deckels). Fitness sinkt mit der Eiszeit (`COND` in `condition.ts`) und erholt sich an freien Tagen; Form folgt den Leistungen. Die Ligakennzahlen bleiben praktisch unverändert (Tore 3,06 statt 3,09, Verlängerung 21 % statt 20 %), weil alle Teams gleichermaßen betroffen sind. Hinweis: `calibrate` simuliert Einzelspiele mit frisch erzeugten Welten; den Verlauf von Fitness, Form und Eingespieltheit über eine Saison prüfen die Tests und `pnpm sim season`.

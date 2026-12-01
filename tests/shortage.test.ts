@@ -19,7 +19,8 @@ function thin(w: World, clubId: string, keepF: number, keepG: number): World {
 
 describe('Personalnot (S-16)', () => {
   const base = prepareMatchday(human60());
-  const fixture = base.competitions.flatMap((c) => c.fixtures).find((f) => !f.result && f.date === base.prepared)!;
+  // Paarung, deren Heimverein ohne Personalnot antritt (Testwelt kann Verletzte haben)
+  const fixture = base.competitions.flatMap((c) => c.fixtures).find((f) => !f.result && f.date === base.prepared && !matchInputFor(base, f).home.players.some((p) => isTemp(p.id)))!;
   const clubId = fixture.home;
 
   it('genug Spieler: nichts ändert sich', () => {

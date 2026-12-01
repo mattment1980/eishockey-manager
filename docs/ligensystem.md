@@ -17,10 +17,17 @@ Stand: 29.11.2026 · Branch `ligensystem` (Rücksprungpunkt V0.99: Branch `relea
 
 ## Auf- und Abstieg
 
-- Meister steigt eine Stufe auf (Ziel spielbar), Absteiger eine Stufe ab – rein sportlich, keine Lizenzprüfung.
+- Meister steigt eine Stufe auf (Ziel spielbar), Absteiger eine Stufe ab – seit 01.12.2026 mit Aufstiegslizenz (siehe unten).
 - Zielgrößen bleiben (14/14/12/14): Fehlende Plätze füllen neue Vereine aus der Regionalliga (echte Städte, Fantasie-Spitznamen; bei Zwangsabstieg/Insolvenz zuerst Nachrücker aus der Liga darunter), überzählige Vereine steigen zusätzlich ab (Option A).
 - Absteiger in die Regionalliga verlieren alle Spieler-, Staff- und Sponsorenverträge und den Spielbetrieb.
 - Eigener Verein steigt aus der Oberliga ab → Game Over (`World.fired.final`), keine letzte Chance.
+
+### Aufstiegslizenz (S-18, Entscheidung Matthias 01.12.2026)
+
+- Geprüft, sobald ein Wettbewerb entschieden ist (`core/licence.ts`, `reviewLicences` am Ende von `playDay`); Ergebnis am Wettbewerb: `promoted` (Aufsteiger, `''` = niemand) und `licenceDenied`.
+- Lizenz nur mit hochgerechnetem Kontostand zum Saisonende ≥ 0 und Gehältern (inkl. Nebenleistungen, Staff) höchstens 5 % über dem Gehaltsrahmen (`LICENCE` in `config/season.ts`; gleiche Quote wie beim Vorstandsvertrauen). In der ersten Saison einer Welt zählt nur der Kontostand (Startkader vom Generator liegen oft über dem Rahmen).
+- Ohne Lizenz rückt der Nächste nach: tiefste Playoff-Runde, dann Platz nach der Hauptrunde (`promotionOrder`). Hat niemand eine Lizenz, bleibt der sportliche Absteiger der Liga darüber (`leagueMoves`).
+- Meldung beim Manager (Art `finance.licence`, Info-Fenster), sonst als Ligameldung.
 
 ## Geld je Liga (29.11.2026, Wunsch Matthias: Gehälter und Sponsoren ligaspezifisch)
 

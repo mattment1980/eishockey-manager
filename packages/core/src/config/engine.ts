@@ -6,10 +6,10 @@
  */
 export const C = {
   /** Wirkung eines Unterschieds von 20 internen Punkten (= 2 Anzeigepunkte) in Logit (Zweikämpfe).
-   *  Spanne 0,05–0,2; M-05 (01.12.2026) 0,15 → 0,08: +1 Stärkepunkt ≈ 64 % Siege (vorher 70 %), Ziel 60–63 %. */
-  K: 0.08,
-  /** Wirkung Schütze vs. Torhüter auf die Torwahrscheinlichkeit. Spanne 0,05–0,2; M-05: 0,15 → 0,08 */
-  K_SHOT: 0.08,
+   *  Spanne 0,05–0,2; M-05 (01.12.2026) 0,15 → 0,06: +1 Stärkepunkt 70 → ≈ 61 % Siege (Ziel 60–63 %), +3 Punkte 93 → ≈ 80 %. */
+  K: 0.06,
+  /** Wirkung Schütze vs. Torhüter auf die Torwahrscheinlichkeit. Spanne 0,05–0,2; M-05: 0,15 → 0,06 */
+  K_SHOT: 0.06,
   /** Tagesform je Team (Standardabweichung, Logit) */
   DAY_FORM_SD: 0.08,
   /** Anteil der Tagesform, der auf Puckbesitz-Duelle wirkt (Rest wirkt auf den Abschluss) */
@@ -68,11 +68,10 @@ export const C = {
 
   // --- Schüsse: Torwahrscheinlichkeit bei Schuss aufs Tor (vor Skill-Effekt) ---
   // M-02 (01.12.2026): alle Grundwerte × 0,96 (Tore/Spiel Liga 1 ≈ 5,8, Liga 2 ≈ 6,2 wie DEL/DEL2)
-  // M-05 (01.12.2026): × 1,04 als Ausgleich für K_SHOT 0,08 (sonst 2,74 statt 2,84 Tore je Team)
-  Q_SLOT: 0.125,
-  Q_CIRCLE: 0.058,
-  Q_POINT: 0.027,
-  Q_REBOUND: 0.24,
+  Q_SLOT: 0.12,
+  Q_CIRCLE: 0.0557,
+  Q_POINT: 0.026,
+  Q_REBOUND: 0.23,
   Q_RUSH_BONUS: 0.04,
   Q_TURNOVER_BONUS: 0.05,
   BLOCK: { slot: 0.12, circle: 0.24, point: 0.38, rebound: 0.05 },
