@@ -12,7 +12,7 @@ Dieses Dokument bleibt kurz: nur Stand, nächste Schritte und Wegweiser. Verlauf
 
 ## Nächste Schritte
 
-Nur Fach 1 „Jetzt“ in `docs/backlog.md` (dort die einzige Liste mit Regeln). Stand 30.11.2026: L-02 Lieferung 3 (Spielernoten, Magazin „Eiszeit“). Paket „Kleinkram“ und W-07 Playoff-Einnahmen online (30.11.2026).
+Nur Fach 1 „Jetzt“ in `docs/backlog.md` (dort die einzige Liste mit Regeln). Stand 01.12.2026: Feature-Pause – Paket „Bugs & Bedienung“ (S-11/S-12, T-08/T-06, S-13/S-14/T-05). Paket „Kleinkram“ und W-07 Playoff-Einnahmen online (30.11.2026).
 
 ## Wegweiser
 

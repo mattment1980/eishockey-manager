@@ -5,6 +5,7 @@ Stand: 30.11.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 ## Regeln (Entscheidung Matthias 30.11.2026)
 
 - **Eine Liste:** nur diese Datei. Konzeptdokumente enthalten nur Konzept und Entscheidungen; „Offen“-Abschnitte wandern hierher. `docs/uebergabe.md` verweist nur auf Fach 1. Erledigtes → `CHANGELOG.md` (hier streichen).
+- **Feature-Pause (Matthias 01.12.2026):** bis auf Weiteres nur Fehlerbehebung und Verbesserungen am Bestehenden; neue Funktionen (L-02, S-01, S-02, G-02, G-03 und die Ideen-Fächer) ruhen.
 - **Nur Entwicklung des Spiels:** Tests mit Testspielern (Auswahl, Termin, Ablauf) plant Matthias separat – nicht Teil dieser Liste.
 - **Eintrag = eine Zeile:** `Kennung · Titel · Größe (S/M/L) · Verweis`. Kennungen bleiben fest, auch wenn ein Punkt das Fach wechselt; neue Kennung = nächste freie Nummer im Bereich.
 - **Bereiche:** W Wirtschaft · L Live-Spiel · E Events · S Spiel/Kader/Markt · G Grafik/Sound · T Tutorial/UX · X Technik/Doku
@@ -13,30 +14,30 @@ Stand: 30.11.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 
 ## 1 · Jetzt (höchstens 3, mit „fertig, wenn …“)
 
-- **L-02** Lieferung 3: Spielernoten 1–6 und Magazin „Eiszeit“ für alle Ligen · L · Konzepte im Projekt `spielernoten.md`, `magazin-eiszeit.md` · fertig, wenn online nach Freigabe
+Paket „Bugs & Bedienung“ (aus Matthias' Test, 30.11.2026):
+- **S-11 + S-12** Verletzte unter der Woche raus aus dem Kader; eigene Aufstellung speichern, bei nötigen Änderungen Rückfrage „So können wir nicht spielen – KI stellt auf / selbst anpassen“ statt stiller Auto-Aufstellung (Knopf „Auto“ bleibt) · M · fertig, wenn kein verletzter Spieler mehr in einem Spiel steht und die eigene Aufstellung nur nach Rückfrage geändert wird
+- **T-08 + T-06** Menü „Schnell weiter“ nicht mehr abgeschnitten (`.cockpit-bar { overflow: hidden }` in `styles/views/08-matchday.css`); nach dem zweiten Spiel in der Woche bleiben, bis „Nächste Woche starten“ geklickt wird · S · fertig, wenn per Bildschirmfoto geprüft
+- **S-13 + S-14 + T-05** Offenes Angebot: Entscheidungsdatum in der Spielerübersicht; Meldung bei Zusage/Absage; Zuschauerzahl klein in der Anzeigetafel des Live-Spiels · S · fertig, wenn per Bildschirmfoto geprüft
 
 ## 2 · Offene ToDos / Issues
 
 **Aus Matthias' eigenem Test (2 Saisons, 30.11.2026)**
-- **S-11** Bug: Spieler, die sich unter der Woche verletzen, stehen bei den Spielen derselben Woche noch im Kader · M · zusammen mit S-12 lösen
-- **S-12** Eigene Aufstellung speichern; will die KI sie ändern (z. B. Verletzung), Rückfrage „So können wir nicht spielen – KI stellt auf / selbst anpassen“ statt stiller Auto-Aufstellung (Knopf „Auto“ bleibt) · M
-- **T-06** Nach dem zweiten Spiel der Woche nicht sofort in die nächste Woche springen – in der Woche bleiben, bis „Nächste Woche starten“ geklickt wird · S
 - **E-05** Pop-up bei Ereignissen unter der Woche (z. B. Verletzung) statt nur Nachrichtenzeile · M · Teil von E-03 (Info-Fenster), gemeinsam planen
 - **L-06** Spielberichte der letzten Spiele nochmal ansehen (z. B. unter Liga oder Klick auf das letzte Ergebnis in der Kopfzeile) · M
 - **W-09** Finanz-Historie: unter Finanzen eine Saison wählen und deren Abschlussbilanz sehen · M
 - **T-07** Training: Fitness, Moral und Eingespieltheit auf dem Trainingsreiter zeigen · S
-- **T-05** Zuschauerzahl klein in der Anzeigetafel des Live-Spiels zeigen (nur dort, Matthias 30.11.2026) · S
-- **T-08** Bug: Ausklappmenü „Schnell weiter“ (Woche) wird abgeschnitten – Ursache `.cockpit-bar { overflow: hidden }` in `styles/views/08-matchday.css` · S
-- **S-13** Offenes Angebot: in der Spielerübersicht immer zeigen, bis wann sich der Spieler entscheidet · S
-- **S-14** Meldung, sobald sich ein Spieler auf ein Angebot entscheidet (Zusage oder Absage) · S
 - **S-15** Verletzungen senken die Form · S · ändert Verhalten → `check:full --save`, ggf. `pnpm sim calibrate 10`
 - **X-04** Feste Zahlen aus Engine (`engine/shots.ts`, `phases.ts`, `modifiers.ts`), Entwicklung (`development.ts`), Spielerpräferenzen (`market/valuation.ts`), Training (`training.ts`), Weltgenerator (`data/generator.ts`) nach `config/` – nur, wenn dort gedreht werden soll · M
 
 ## 3 · Als Nächstes (beschlossen, Reihenfolge fest)
 
-1. **S-01** Jugendarbeit mit Investition · M · Investitionsstufen im Etat, Wirkung auf Anzahl und Potenzial der Talente (`core/youth.ts`, `data/youth.ts`), Anzeige beim Talenteabend; prüfen mit `pnpm sim seasons 10` (Ligastärke und Alter stabil); passt mit W-05 zusammen
-2. **S-02** Stadionausbau 12b · L · Halle ausbauen, zu große Nachfrage in Einnahmen verwandeln: Plätze je Bereich (Steh, Sitz, Business), Komfort, Logen, Bauzeit (Sommer), Finanzierung (Eigenmittel, Kredit, Zuschuss); neuer Marktwert-Faktor „Stadionerlebnis“ (Image-Faktor in `marketValue.ts`, derzeit 1); Bild `stadium/baustelle` liegt bereit. Vorher klären: Ausbaustufen fest oder frei? Einschränkungen in der Bauzeit? Wer bezahlt was? Prüfen: `npx tsx scripts/econ-check.ts 4 2026`, `pnpm sim seasons 10`
-3. Ganz am Ende: **G-02** Sponsoren auf Bande und Eis · M (Logos und Vorlagen liegen bereit) · **G-03** Sound-Paket 2 · S (Raunen bei Gegentor, Pfiffe, Fangesänge, Schuss/Pfosten, Check an die Bande, Orgel, Songs; Dateien liefert Matthias, Liste im Projekt `sound-liste.md`)
+1. Paket „Bedienung 2“: **L-06** Spielberichte, **W-09** Finanz-Historie, **T-07** Werte im Training, **S-15** Verletzungen senken die Form (Punkte unter Fach 2)
+
+**Nach der Feature-Pause** (ruht, Reihenfolge bleibt):
+- **L-02** Lieferung 3: Spielernoten 1–6 und Magazin „Eiszeit“ für alle Ligen · L · Konzepte im Projekt `spielernoten.md`, `magazin-eiszeit.md`
+- **S-01** Jugendarbeit mit Investition · M · Investitionsstufen im Etat, Wirkung auf Anzahl und Potenzial der Talente (`core/youth.ts`, `data/youth.ts`), Anzeige beim Talenteabend; prüfen mit `pnpm sim seasons 10` (Ligastärke und Alter stabil); passt mit W-05 zusammen
+- **S-02** Stadionausbau 12b · L · Halle ausbauen, zu große Nachfrage in Einnahmen verwandeln: Plätze je Bereich (Steh, Sitz, Business), Komfort, Logen, Bauzeit (Sommer), Finanzierung (Eigenmittel, Kredit, Zuschuss); neuer Marktwert-Faktor „Stadionerlebnis“ (Image-Faktor in `marketValue.ts`, derzeit 1); Bild `stadium/baustelle` liegt bereit. Vorher klären: Ausbaustufen fest oder frei? Einschränkungen in der Bauzeit? Wer bezahlt was? Prüfen: `npx tsx scripts/econ-check.ts 4 2026`, `pnpm sim seasons 10`
+- Ganz am Ende: **G-02** Sponsoren auf Bande und Eis · M (Logos und Vorlagen liegen bereit) · **G-03** Sound-Paket 2 · S (Raunen bei Gegentor, Pfiffe, Fangesänge, Schuss/Pfosten, Check an die Bande, Orgel, Songs; Dateien liefert Matthias, Liste im Projekt `sound-liste.md`)
 
 ## 4 · Ideen – bald (gewollt, Einplanung offen)
 
