@@ -3,7 +3,7 @@ import type { World, Club, Player } from '@ehm/schema';
 import {
   simulateMatch, roundRobinSchedule, teamStrength, overall, toDisplay, Rng, playDays, regularTable, INCOME, EXPENSE, payrollOf, ageOn,
   type MatchResult, type TeamInput,
-  compOfLeague,
+  compOfLeague, levelOfClub,
 } from '@ehm/core';
 import { generateWorld, exportWorldJson, advanceOffseason, offseasonPhase } from '@ehm/data';
 
@@ -128,7 +128,9 @@ function cmdCalibrate() {
   const rng = new Rng(99);
   const t0 = Date.now();
   for (let s = 0; s < seasons; s++) {
-    for (const f of roundRobinSchedule(world.clubs.map((c) => c.id), fmtL.roundRobins, rng)) {
+    // X-09 (01.12.2026): nur innerhalb einer Liga paaren (vorher alle Vereine aller Ligen gegeneinander → Kennzahlen verzerrt)
+    const byLeague = [...new Set(world.clubs.filter((c) => c.matchplan).map((c) => levelOfClub(world, c.id)))].map((lv) => world.clubs.filter((c) => c.matchplan && levelOfClub(world, c.id) === lv).map((c) => c.id));
+    for (const f of byLeague.flatMap((ids) => roundRobinSchedule(ids, fmtL.roundRobins, rng))) {
       const r = simulateMatch({ home: inputs.get(f.home)!, away: inputs.get(f.away)!, seed: rng.int(0, 2 ** 31), phase: 'regular', format: fmtL, keepEvents: false });
       agg.games++;
       for (const ts of r.teamStats) {
