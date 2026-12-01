@@ -15,7 +15,7 @@ Stand: 01.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 
 ## 1 · Jetzt (höchstens 3, mit „fertig, wenn …“)
 
-Noch leer – als Nächstes Balancing M-02 + M-01 + M-03 (erst messen, Zahlen an Matthias).
+**Balancing M-02 + M-01 + M-03** (Zielwerte Matthias 01.12.2026): Tore/Spiel Liga 1 ≈ 5,8, Liga 2 ≈ 6,0–6,3, Oberliga etwas höher; Spiele mit 10+ Toren höchstens 2–3 %; Torhüter mit 6+ Gegentoren ≈ 6–8 % (früher Wechsel); Fitness spürbar (3 Spiele in 5 Tagen / viel Eiszeit → ≈ 80–85 %, ≈ −8 bis −10 % Leistung); Wechsel in tiefere Liga für Spieler im Bereich der höheren Liga unter 30: Liga 2 erst ab ≈ ×3 Gehalt, Liga 3 ab ≈ ×5, ab 32 wie heute. Messung vorher: Tore 6,2–6,8, 10+ Tore 11–16 %, Torhüter 6+ GT 21–24 %, Fitness Ø 95, Wechsel nach unten ab ×1,1–2,1.
 
 ## 2 · Offene ToDos / Issues
 

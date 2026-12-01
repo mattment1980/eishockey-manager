@@ -4,7 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
-- 01.12.2026 **S-16 Personalnot** (Zweig `kurzbank`, Regeln Matthias):
+- 01.12.2026 **S-16 Personalnot** (online 01.12.2026, Zweig `kurzbank`, Regeln Matthias):
   - Zu wenige einsatzfähige Spieler: erst **drei Sturmreihen** (gesunde Spieler der 4. Reihe füllen Lücken, 4. Reihe ohne Eiszeit – Engine wählt Reihen mit Anteil 0 nie, auch nicht über „Topreihen“-Regel oder Matchups), dann **Nachwuchs-Platzhalter** je Spiel (nie im Kader, ohne Statistik/Sterne/Verletzungen/Scouting; Stärke nach Nachwuchs-Investition 3–4 / 4–5 / 5–7, `SHORTAGE` in `config/season.ts`). Fehlt ein Torhüter, ebenso. Neu `shortage.ts`, `FixtureResult.nw` (Namen im Spielbericht), Erzähler kennt die Platzhalter.
   - Ersetzt die Zwischenlösung „Verletzter muss ran“; Hinweis vor dem Spiel und Meldung im Info-Fenster beim Manager. Spielwertung 0:5 mit Strafe verworfen.
   - Tests 137 grün (neu `tests/shortage.test.ts`; Verletzungstest ohne Ausnahmen: nie ein Verletzter auf dem Eis), neue Basis gespeichert. `pnpm sim calibrate 10` unverändert gegenüber `main` (Engine nur bei Reihen ohne Eiszeit betroffen) – Abweichungen siehe `docs/kalibrierung.md` (M-02).
