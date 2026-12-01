@@ -4,7 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
-- 01.12.2026 **E-03 + E-05 Info-Fenster** (Zweig `info-fenster`, Entscheidung Matthias):
+- 01.12.2026 **E-03 + E-05 Info-Fenster** (online 01.12.2026, Zweig `info-fenster`, Entscheidung Matthias):
   - Jede Meldung an den Manager hat eine **Art** (`News.topic`, Standard `other` für alte Spielstände; `myNews(date, text, topic)`); Katalog `NEWS_TOPIC` in `core/config/news.ts` legt Gruppe und Fenster ja/nein fest (Tabelle mit Matthias abgestimmt). Typprüfung erzwingt die Art, `tests/news.test.ts` meldet Manager-Nachrichten ohne Art.
   - **Fenster „Neues aus dem Verein“** nach jedem Zeitschritt (Zum nächsten Spiel, Spiel, Schnell weiter): neue Meldungen mit Fenster = ja, gebündelt nach Gruppen (Verletzungen, Ereignisse, Markt, Finanzen, Sponsoren) mit Bild, Sprung in den Reiter und „Nicht mehr im Fenster zeigen“; An/Aus je Gruppe unter Hauptmenü › Einstellungen. Wartet während eines Live-Spiels.
   - **Entscheidungen als Fenster** (E-05): Zufallsereignisse öffnen ein eigenes Fenster mit Bild und Antworten, „Später entscheiden“ lässt die Karte im Reiter Woche.

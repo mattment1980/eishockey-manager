@@ -15,7 +15,7 @@ Stand: 01.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 
 ## 1 · Jetzt (höchstens 3, mit „fertig, wenn …“)
 
-Noch leer – als Nächstes M-02 + M-01 + M-03 (Fach 3/4).
+Noch leer – nächste Triage mit Matthias (Kandidaten: S-16, M-02 + M-01 + M-03).
 
 ## 2 · Offene ToDos / Issues
 
