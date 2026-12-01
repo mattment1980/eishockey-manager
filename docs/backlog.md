@@ -15,9 +15,9 @@ Stand: 01.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 
 ## 1 · Jetzt (höchstens 3, mit „fertig, wenn …“)
 
-- **Paket „Bedienung 4“** (T-13, T-14, T-15, T-16, T-17) · gebaut auf Zweig `bedienung-4`, fertig, wenn Matthias freigibt und es online ist (Details `CHANGELOG.md`)
+Leer – Paket „Bedienung 4“ (T-13–T-17) online 01.12.2026 (siehe CHANGELOG); nächste Triage mit Matthias.
 
-Danach laut Vorschlag 01.12.2026: S-20 Auto-Aufstellung (eigene Lieferung), W-14 Zuschauer/Hallenmiete (eigene Lieferung), T-18 + S-21 – Reihenfolge in der nächsten Triage bestätigen.
+Vorschlag 01.12.2026: S-20 Auto-Aufstellung (eigene Lieferung), W-14 Zuschauer/Hallenmiete (eigene Lieferung), T-18 + S-21 – Reihenfolge in der nächsten Triage bestätigen.
 
 ## 2 · Offene ToDos / Issues
 

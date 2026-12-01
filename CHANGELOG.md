@@ -4,7 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
-- 01.12.2026 **Paket „Bedienung 4“** (Zweig `bedienung-4`, wartet auf Freigabe):
+- 01.12.2026 **Paket „Bedienung 4“** (online 01.12.2026, Zweig `bedienung-4`):
   - **T-13** Menüpunkt „Ligen“ heißt jetzt „Statistiken“ (Menü, Einstiegs-Tour, Seiten-Touren und Handbuch-Gruppe „Woche und Statistiken“, Knopf in der Playoff-Kachel); der Seitenkopf zeigt weiter den Liganamen, der Werkstatt-Reiter „Ligen“ bleibt.
   - **T-14** Three Stars: „1. Star / 2. Star / 3. Star“ statt „Stern“.
   - **T-16** „Schnell weiter“ fragt bei Ausfällen nicht mehr: Vor jedem Spieltag stellt der Co-Trainer wie bei „KI stellt auf“ um (`playDays` Option `coverLineupOf`, Meldung `lineup.cover`); die Menüpunkte sind nur noch bei zu vielen Ausländern gesperrt. Einzelne Spiele („Live“/„Sofort“) fragen weiter.
