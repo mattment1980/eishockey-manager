@@ -58,7 +58,6 @@ Reihenfolge Matthias 01.12.2026:
 - **S-19** Vertragsauflösung gegen Abfindung (50 % der Restkosten) auch für den Manager (Idee Matthias 01.12.2026; KI nutzt sie seit Balancing 2) · M · geparkt (Matthias 01.12.2026)
 - **L-05** Verletzung mitten im Spiel mit Ticker und Szene (Engine-Änderung, verändert Ergebnisse)
 - **S-05** Rivalitäten in der Datenwerkstatt
-- **S-06** Lizenzverfahren für den Aufstieg
 - **S-07** Testspiele gegen Gäste oder Turniere
 - **G-05** Sponsoren auf Ärmel und Helm, Texturen
 - **E-04** Pressekonferenz (`mediaDay.ts`) und Sommerpläne (`summerPlans.ts`) als Daten
@@ -72,19 +71,13 @@ Reihenfolge Matthias 01.12.2026:
 
 ## 7 · Beobachten
 
-- **M-06** (beobachten, Matthias 01.12.2026) Aufsteiger halten die Klasse in 69 % (Ziel 40–60 %): Aufsteiger sind fast immer das schwächste Team (Ø Stärke-Rang 13 von 14, ≈ 1 Punkt unter dem Schnitt), werden aber nur in ≈ 31 % (Liga 1) Letzter – nur der Letzte steigt ab, und Stärke wirkt seit M-05 schwächer. Optionen, falls nötig: zwei Absteiger, Aufsteiger-Etat, Ziel anpassen
-- **W-10** (beobachten, Matthias 01.12.2026) Wirtschaft nach Balancing 2: Sanierungsfälle Ø 4,0 je Sommer (max. 10, Ziel ≤ 3); Ergebnis Liga 1 +4,0 %, Liga 2/3 +3,4/+3,2 % (Ziel 0–3); Oberliga Personalanteil 49 % (Ziel 55–65), 27 % im Minus · M · Liga 1 schöpft den Rahmen nur zu 92 % aus (siehe W-13)
-- **W-08** Oberliga-Stärke 8,2 (Ziel 8,5–9) – so ausgeliefert (Matthias 30.11.2026); Ursache Gehaltskurve unten bzw. Messung (Ø aller Vertragsspieler)
-- Personalanteil 40–58 % (Ziel 55–65 %) – nach Lieferung 2 neu messen
-- Sanierungsfälle 0–6 je Sommer
-- Ausreißer-Saisons Liga 1/2 um +6 % (eine je 6 Saisons)
+- **M-06** (beobachten, Matthias 01.12.2026) Aufsteiger halten die Klasse zu oft: Liga 1 64 %, Liga 2 76 % (Ziel 40–60 %; Langzeit-Test nach W-12/W-13). Aufsteiger sind fast immer das schwächste Team (Ø Stärke-Rang 13 von 14, ≈ 1 Punkt unter dem Schnitt), werden aber nur in ≈ 31 % (Liga 1) Letzter – nur der Letzte steigt ab, und Stärke wirkt seit M-05 schwächer. Optionen, falls nötig: zwei Absteiger, Aufsteiger-Etat, Ziel anpassen
+- **W-10** (beobachten, Matthias 01.12.2026) Wirtschaft, Stand Langzeit-Test nach W-12/W-13 (5 Welten × 10 Saisons): Sanierungsfälle Ø 3,1 je Sommer (max. 9, Ziel ≤ 3; vor Balancing 2: 5,4); Ergebnis Liga 1/2/3 +0,4/+3,1/+3,6 % vom Umsatz (Ziel 0–3); Personalanteil Liga 1/2/3 64/56/48 % (Ziel 55–65, Oberliga zu niedrig); Vereine im Minus 12/10/19 %; Insolvenzen 0,2 je Welt. Frühere Einzelbeobachtungen (Oberliga-Ergebnis nach W-07 +3,5 bis +5 %, Ausreißer-Saisons um +6 %, Sanierungsfälle 0–6) gehen hierin auf; Hebel u. a. `BUDGET_PLAN.PLAYOFF_CAUTION` (0,8 brachte bis 11 Sanierungsfälle), `RESERVE_*`
+- **W-08** Oberliga-Stärke: startet seit W-12 bei ≈ 8,1–8,5 und steigt über 10 Saisons auf Ø 8,8 (Stärke-Drift Liga 2/3 +0,8/+0,9, Ziel ±0,5); Ziel 8,5–9 im Mittel erreicht – beobachten, ob der Anstieg nach 10 Saisons weitergeht (`docs/ligensystem.md`)
 - Knappheitsmarkt: Spitzen-Torhüter fast immer +60 %, ausländische Stürmer/Verteidiger meist −15 %
 - Fansegmente: Stärke der Wirkung (Nachfrage ±6 %, Dauerkarten ±25 %); Mäzen-Ausstieg
-- Kalibrierung: Ein-Tor-Spiele und Verlängerungen am unteren Rand, Corsi > 2:1 über 5 % (`docs/kalibrierung.md`; Messung verzerrt, siehe X-09; in echten Saisons Verlängerung 19–22 %, Ein-Tor-Spiele inkl. OT 37–43 %)
+- Kalibrierung (`docs/kalibrierung.md`): klarer Favorit 70 %, Überzahlquote 16,4 % knapp unter dem Richtwert; in echten Saisons Verlängerung 22 % (im Ziel)
 - Falkenstein: in der Testwelt (Startwert 5) auffällig wenige Verletzte, Ursache ungeklärt
-- Oberliga wird langsam stärker (`docs/ligensystem.md`)
-- Oberliga-Ergebnis nach W-07 +3,5 bis +5 % (Vorsicht bei Playoff-Einnahmen, Überschuss fließt zur Hälfte in den Folge-Etat) – Ziel 0 bis +2 %; Hebel `BUDGET_PLAN.PLAYOFF_CAUTION` (0,8 brachte bis 11 Sanierungsfälle)
-- Marktpreis Liga 1 steigt über 6 Saisons auf ≈ 1,2 (Rahmen dort zu ≈ 90 % genutzt, Ziel 0,95)
 
 ## 8 · Wartet auf Matthias
 
