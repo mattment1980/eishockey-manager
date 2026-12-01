@@ -67,7 +67,7 @@ export function threeStars(res: MatchResult): Star[] {
   const gwg = winningGoalScorer(res);
   const winSide: Side | null = res.score[0] === res.score[1] ? null : res.score[0] > res.score[1] ? 0 : 1;
   return res.playerStats
-    .filter((s) => s.toi > 0 || s.shotsAgainst > 0)
+    .filter((s) => (s.toi > 0 || s.shotsAgainst > 0) && !s.playerId.startsWith('nw:')) // keine Nachwuchs-Platzhalter (S-16)
     .map((s) => {
       const won = s.team === winSide;
       const winner = s.playerId === gwg;

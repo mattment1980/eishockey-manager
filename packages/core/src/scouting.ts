@@ -57,7 +57,7 @@ export function updateScouting(world: World, newDate: string, results: { home: s
     for (const r of results) {
       if (r.home !== clubId && r.away !== clubId) continue;
       const oppSide = r.home === clubId ? 1 : 0;
-      for (const ps of r.result.playerStats) if (ps.team === oppSide && ps.toi > 0) add(ps.playerId, S.PER_GAME_FACED);
+      for (const ps of r.result.playerStats) if (ps.team === oppSide && ps.toi > 0 && !ps.playerId.startsWith('nw:')) add(ps.playerId, S.PER_GAME_FACED);
     }
     // Scouts
     const days = Math.max(0, daysBetween(st0.lastUpdate, newDate));

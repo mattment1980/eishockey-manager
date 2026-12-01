@@ -21,7 +21,7 @@ const AREAS: Record<string, { tests: string[]; extra?: string }> = {
   condition: { tests: ['team', 'training'] },
   training: { tests: ['training', 'team'] },
   chemistry: { tests: ['team'] },
-  injuries: { tests: ['injuries'] },
+  injuries: { tests: ['injuries', 'shortage'] },
   market: { tests: ['market'] },
   scouting: { tests: ['team', 'season'] },
   stadium: { tests: ['stadium', 'eventKatalog'] },

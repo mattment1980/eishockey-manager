@@ -111,6 +111,8 @@ export function applyRuleEffects(this: MatchSim, tm: TeamState) {
       if (a.type === 'matchups') matchups = a.on;
     }
   }
+  // Personalnot (S-16): Ohne 4. Reihe bleibt sie auch bei „Topreihen“ draußen
+  if (tm.plan.forwardShares[3] === 0 && shares[3] > 0) { const s = shares.slice(0, 3); const t = s.reduce((a, b) => a + b, 0); shares = [...s.map((x) => x / t), 0]; }
   tm.tactics = tactics;
   const fam = sideInput(this.input, tm.side).familiarity;
   if (fam) tm.famMod = familiarityEffect(teamFamiliarity(fam, tactics, tm.plan), C.FAMILIARITY_EFFECT);

@@ -77,7 +77,7 @@ export function pickNext(toi: number[], shares: number[], current: number): numb
   const total = toi.reduce((s, x) => s + x, 0) + 1;
   let best = -1, bestDeficit = -Infinity;
   for (let i = 0; i < toi.length; i++) {
-    if (i === current) continue;
+    if (i === current || shares[i] <= 0) continue; // Reihe ohne Eiszeit (Kurzbank, S-16) bleibt draußen
     const deficit = shares[i] * total - toi[i];
     if (deficit > bestDeficit) { bestDeficit = deficit; best = i; }
   }

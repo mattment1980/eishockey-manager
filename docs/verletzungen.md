@@ -64,6 +64,7 @@ Die Werte gehen von 1 bis 20. Bei 10 ist die Wirkung neutral.
 - Vor jedem Spieltag werden nicht einsatzfähige Spieler durch den besten freien Spieler derselben Gruppe ersetzt (`coverPlan`). Der Manager bekommt dazu eine Nachricht.
 - Die KI stellt bei Ausfällen und nach Rückkehrern neu auf.
 - Die Match-Engine bekommt nie einen verletzten Spieler.
+- **Personalnot (S-16, Matthias 01.12.2026, `shortage.ts`):** Reicht der Kader nach dem Ersetzen nicht, spielt das Team mit **drei Sturmreihen** – gesunde Spieler der 4. Reihe füllen die Lücken (auch in der Abwehr, mit Positionsabzug), die 4. Reihe bekommt keine Eiszeit (auch nicht über Coaching-Regeln oder Matchups). Fehlt dann noch jemand (auch ein Torhüter), springt der **Nachwuchs** ein: Platzhalter je Spiel, neu bestimmt, nie im Kader, ohne Saisonstatistik, Sterne, Verletzungen und Scouting; im Spielbericht mit Namen und „(Nachwuchs)“. Stärke zufällig je Nachwuchs-Investition: niedrig 3–4, normal 4–5, hoch 5–7 (`SHORTAGE.TEMP_STRENGTH` in `config/season.ts`). Gilt für KI und Manager gleich; der Manager sieht vor dem Spiel einen Hinweis und danach eine Meldung im Info-Fenster. Keine Spielwertung 0:5, keine Strafe (verworfen, Matthias 01.12.2026).
 
 **Staff-Markt**
 

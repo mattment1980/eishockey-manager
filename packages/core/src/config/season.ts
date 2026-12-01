@@ -52,3 +52,13 @@ export const PREVIEW = {
   /** Spitzenspiel: beide Teams in den ersten … Plätzen */
   TOP_GAME_PLACES: 3,
 };
+
+/**
+ * Personalnot (S-16, Matthias 01.12.2026): Fehlen nach „KI stellt auf“ noch Spieler, spielt das Team mit drei Sturmreihen;
+ * was dann noch fehlt (auch ein Torhüter), füllt der Nachwuchs mit Platzhaltern – je Spiel neu, nie im Kader.
+ * Stärke (Anzeige 1–20) zufällig im Bereich je Nachwuchs-Investition des Vereins.
+ */
+export const SHORTAGE = {
+  /** Stärke der Nachwuchs-Platzhalter je Investition: [von, bis] */
+  TEMP_STRENGTH: { low: [3, 4], normal: [4, 5], high: [5, 7] } as Record<'low' | 'normal' | 'high', [number, number]>,
+};

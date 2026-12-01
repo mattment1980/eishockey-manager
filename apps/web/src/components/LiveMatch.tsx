@@ -258,7 +258,7 @@ export function LiveMatch({ result, sides, mySide, plan, format, playoff, subtit
   const shownScore: [number, number] = finished ? result.score : [live.teams[0].goals, live.teams[1].goals];
   const tickerNow = ticker.slice(0, cutIndex(ticker, now)).reverse();
   const colors: [string, string] = mySide === 0 ? [visible(sides[0]), '#94a3b8'] : ['#94a3b8', visible(sides[1])];
-  const nameOf = (id: string) => { const p = byId.get(id); return p ? `${p.firstName[0]}. ${p.lastName}` : id; };
+  const nameOf = (id: string) => { const p = byId.get(id); const c = context.players[id]; return p ? `${p.firstName[0]}. ${p.lastName}` : c ? `${c.first[0]}. ${c.last} (Nachwuchs)` : id; };
   const me = sides[mySide];
   const iceColors = useMemo(() => rinkColors(sides[0], sides[1]), [sides]);
   const freshLine = tickerNow.find((t) => t.type !== 'coach');

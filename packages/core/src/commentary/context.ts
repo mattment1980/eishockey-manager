@@ -3,7 +3,7 @@
  * Alles wird vor dem Anpfiff aus der Welt gelesen; der Kommentar selbst braucht danach nur noch das Spielergebnis.
  */
 import { compOf, finalPlaceOf } from '../leagues.ts';
-import type { Club, Fixture, World } from '@ehm/schema';
+import type { Club, Fixture, Player, World } from '@ehm/schema';
 import { regularTable, lastResults } from '../standings.ts';
 import { ageOn } from '../ratings.ts';
 import { captainOf } from '../chemistry.ts';
@@ -117,4 +117,14 @@ export function friendlyContext(world: World, sides: [Club, Club], id: string, d
     stage: 'friendly',
     tableSize: 0,
   };
+}
+
+/** Nachwuchs-Platzhalter eines Spiels (S-16) in den Kontext aufnehmen – der Erzähler kennt sonst nur Spieler mit Vertrag */
+export function withTempPlayers(ctx: CommentaryContext, input: { home: { players: Player[] }; away: { players: Player[] } }): CommentaryContext {
+  const players = { ...ctx.players };
+  for (const p of [...input.home.players, ...input.away.players]) {
+    if (!p.id.startsWith('nw:')) continue;
+    players[p.id] = { first: p.firstName, last: p.lastName, pos: p.position, age: 18, captain: false, homegrown: true, gp: 0, goals: 0, points: 0 };
+  }
+  return { ...ctx, players };
 }

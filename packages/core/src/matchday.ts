@@ -1,4 +1,6 @@
-import type { World, Club, Player, Competition, Fixture, StatLine, Matchplan } from '@ehm/schema';
+import type { World, Club, Player, Competition, Fixture, StatLine, Matchplan, News } from '@ehm/schema';
+import { addNews, myNews } from './news.ts';
+import { isHuman } from './managers.ts';
 import { OffseasonSchema } from '@ehm/schema';
 import { simulateMatch } from './engine/match.ts';
 import { threeStars } from './threeStars.ts';
@@ -22,6 +24,7 @@ import { healInjuries, coverInjuries, coverPlan, gameInjuries, matchReady, serve
 import { leagueOf, regularTable } from './standings.ts';
 import { compOf, fixturesOfClub, seasonRunning } from './leagues.ts';
 import { sanitizePlan } from './lineup.ts';
+import { applyShortage, isTemp } from './shortage.ts';
 import { prepareNextDay, needed } from './competition.ts';
 
 /**
@@ -46,6 +49,14 @@ export function planFor(world: World, club: Club, fixture: Fixture): Matchplan {
   return plan;
 }
 
+/** Personalnot eines Vereins für ein Spiel (S-16): Aufstellung nach „KI stellt auf“, dann drei Sturmreihen / Nachwuchs */
+export function shortageFor(world: World, clubId: string, fixture: Fixture) {
+  const c = world.clubs.find((x) => x.id === clubId)!;
+  const roster = world.players.filter((p) => p.contract?.clubId === c.id);
+  const plan = coverPlan(planFor(world, c, fixture), roster, fixture.date).plan;
+  return applyShortage(plan, roster, c, fixture, world.players.find((p) => p.position !== 'G'));
+}
+
 export function matchInputFor(world: World, fixture: Fixture): MatchInput {
   const comp = compOf(world, fixture.home)!;
   const fmt = leagueOf(world, comp).format;
@@ -56,9 +67,12 @@ export function matchInputFor(world: World, fixture: Fixture): MatchInput {
     const roster = world.players.filter((p) => p.contract?.clubId === c.id);
     // Verletzte ersetzen, angeschlagene Spieler mit Abzug
     plan = coverPlan(plan, roster, fixture.date).plan;
+    // Personalnot (S-16): drei Sturmreihen, dann Nachwuchs-Platzhalter (nur für dieses Spiel)
+    const short = applyShortage(plan, roster, c, fixture, world.players.find((p) => p.position !== 'G'));
+    plan = short.plan;
     // „Spiel der Saison“: Formschub für alle
     const gos = isGameOfSeason(c, fixture.id);
-    const players = roster.map((p) => matchReady(p, fixture.date)).map((p) => (gos ? { ...p, condition: { ...p.condition, form: Math.min(100, p.condition.form + EVT.GOS_FORM) } } : p));
+    const players = [...roster, ...short.temps].map((p) => matchReady(p, fixture.date)).map((p) => (gos ? { ...p, condition: { ...p.condition, form: Math.min(100, p.condition.form + EVT.GOS_FORM) } } : p));
     const byId = new Map(players.map((p) => [p.id, p]));
     // Formationen nur mit aufgestellten Spielern (z. B. nach Umbau der Reihen)
     plan = sanitizePlan(plan, byId);
@@ -88,6 +102,22 @@ export function matchInputFor(world: World, fixture: Fixture): MatchInput {
 
 const emptyLine = (clubId: string): StatLine => ({ clubId, gp: 0, g: 0, a: 0, pim: 0, pm: 0, sog: 0, toi: 0, gs: 0, sa: 0, ga: 0, w: 0, so: 0 });
 
+/** Personalnot beim Manager-Verein: Meldung „drei Sturmreihen / Nachwuchs hilft aus“ (Info-Fenster) */
+function shortageNews(world: World, f: Fixture, input: MatchInput): News[] {
+  const out: News[] = [];
+  for (const t of [input.home, input.away]) {
+    const club = world.clubs.find((c) => c.id === t.clubId);
+    if (!club || !isHuman(club)) continue;
+    const temps = t.players.filter((p) => isTemp(p.id));
+    const three = t.plan.forwardShares[3] === 0 && (club.matchplan?.forwardShares[3] ?? 0) > 0;
+    if (!temps.length && !three) continue;
+    const opp = world.clubs.find((c) => c.id === (t.clubId === f.home ? f.away : f.home))?.shortName ?? '';
+    const parts = [three ? 'nur drei Sturmreihen' : '', temps.length ? `${temps.length === 1 ? 'ein Nachwuchsspieler hilft' : `${temps.length} Nachwuchsspieler helfen`} aus (${temps.map((p) => `${p.firstName[0]}. ${p.lastName}, ${p.position}`).join('; ')})` : ''].filter(Boolean);
+    out.push(myNews(f.date, `Personalnot gegen ${opp}: ${parts.join(', ')}.`, 'lineup.cover'));
+  }
+  return out;
+}
+
 /** Spielbericht für das gespeicherte Ergebnis (L-06): Drittel, Torfolge, Strafen, Torhüter, Penaltyschießen */
 export function reportOf(res: MatchResult, byId: Map<string, Player>): Pick<NonNullable<Fixture['result']>, 'periods' | 'goals' | 'pens' | 'gk' | 'so'> {
   const side = (t: number) => (t === 1 ? 1 : 0) as 0 | 1;
@@ -102,7 +132,8 @@ export function reportOf(res: MatchResult, byId: Map<string, Player>): Pick<NonN
   };
 }
 
-function record(comp: Competition, fixture: Fixture, res: MatchResult, byId: Map<string, Player>) {
+function record(comp: Competition, fixture: Fixture, res: MatchResult, byId: Map<string, Player>, temps: Player[] = []) {
+  const withTemps = temps.length ? new Map([...byId, ...temps.map((p) => [p.id, p] as const)]) : byId;
   const teamLine = (t: MatchResult['teamStats'][number]) => ({
     att: t.shotAttempts, pim: t.pim, pp: t.powerPlays, ppg: t.powerPlayGoals, shg: t.shortHandedGoals,
     fow: t.faceoffsWon, hits: t.hits, blocks: t.blocks, xg: Math.round(t.xg * 100) / 100,
@@ -111,7 +142,8 @@ function record(comp: Competition, fixture: Fixture, res: MatchResult, byId: Map
     score: res.score, decidedIn: res.decidedIn, shots: [res.teamStats[0].shotsOnGoal, res.teamStats[1].shotsOnGoal],
     team: [teamLine(res.teamStats[0]), teamLine(res.teamStats[1])],
     stars: threeStars(res).map((x) => ({ p: x.playerId, r: x.reason })),
-    ...reportOf(res, byId),
+    ...reportOf(res, withTemps),
+    ...(temps.length ? { nw: temps.map((p) => ({ id: p.id, n: `${p.firstName} ${p.lastName}`, pos: p.position })) } : {}),
   };
   const bucket = fixture.stage === 'regular' ? comp.stats.regular : comp.stats.post;
   const clubs = [fixture.home, fixture.away];
@@ -170,18 +202,23 @@ export function playDay(world: World, preplayed: Record<string, MatchResult> = {
   // die Oberfläche fragt vorher (lineupIssues/coverLineup)
   w = coverInjuries(w, date);
   // Zuschauer vor dem Anpfiff (Nachfrage, Stimmung, Heimvorteil); Abrechnung nach dem Spiel
+  const shortNews: News[] = [];
   const forecasts = new Map<string, GameForecast>(todays.map((f) => [f.id, homeGameForecast(w, f, { gameDay: true })]));
   for (const x of playing) {
     const comp = comps.get(x.c.leagueId)!;
     for (const f0 of x.games) {
       const f = comp.fixtures.find((y) => y.id === f0.id)!;
-      const res = preplayed[f.id] ?? simulateMatch({ ...matchInputFor(w, f), homeEdge: forecasts.get(f.id)!.homeEdge });
+      const input = matchInputFor(w, f);
+      const res = preplayed[f.id] ?? simulateMatch({ ...input, homeEdge: forecasts.get(f.id)!.homeEdge });
       results[f.id] = res;
-      record(comp, f, res, byId);
+      const temps = [...input.home.players, ...input.away.players].filter((p) => isTemp(p.id));
+      record(comp, f, res, byId, temps);
+      shortNews.push(...shortageNews(w, f, input));
     }
     comp.day += 1;
   }
   w = { ...w, competitions: w.competitions.map((c) => comps.get(c.leagueId) ?? c), date };
+  if (shortNews.length) w = addNews(w, shortNews);
   const played = [...comps.values()].flatMap((c) => c.fixtures.filter((f) => results[f.id]));
   // Einnahmen/Ausgaben der Spiele, Spieltagsaktionen
   for (const f of played) w = bookFixture(w, f, forecasts.get(f.id)!);

@@ -41,6 +41,8 @@ export const FixtureResultSchema = z.object({
   gk: z.array(z.object({ s: z.union([z.literal(0), z.literal(1)]), p: z.string(), sa: z.number().int(), ga: z.number().int() })).optional(),
   /** Penaltyschießen: Seite, Schütze, getroffen */
   so: z.array(z.object({ s: z.union([z.literal(0), z.literal(1)]), p: z.string(), g: z.boolean() })).optional(),
+  /** Nachwuchs-Platzhalter dieses Spiels (S-16, nicht im Kader): ID, Name, Position */
+  nw: z.array(z.object({ id: z.string(), n: z.string(), pos: z.string() })).optional(),
 });
 export type FixtureResult = z.infer<typeof FixtureResultSchema>;
 

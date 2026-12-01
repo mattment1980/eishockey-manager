@@ -4,6 +4,10 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 01.12.2026 **S-16 Personalnot** (Zweig `kurzbank`, Regeln Matthias):
+  - Zu wenige einsatzfähige Spieler: erst **drei Sturmreihen** (gesunde Spieler der 4. Reihe füllen Lücken, 4. Reihe ohne Eiszeit – Engine wählt Reihen mit Anteil 0 nie, auch nicht über „Topreihen“-Regel oder Matchups), dann **Nachwuchs-Platzhalter** je Spiel (nie im Kader, ohne Statistik/Sterne/Verletzungen/Scouting; Stärke nach Nachwuchs-Investition 3–4 / 4–5 / 5–7, `SHORTAGE` in `config/season.ts`). Fehlt ein Torhüter, ebenso. Neu `shortage.ts`, `FixtureResult.nw` (Namen im Spielbericht), Erzähler kennt die Platzhalter.
+  - Ersetzt die Zwischenlösung „Verletzter muss ran“; Hinweis vor dem Spiel und Meldung im Info-Fenster beim Manager. Spielwertung 0:5 mit Strafe verworfen.
+  - Tests 137 grün (neu `tests/shortage.test.ts`; Verletzungstest ohne Ausnahmen: nie ein Verletzter auf dem Eis), neue Basis gespeichert. `pnpm sim calibrate 10` unverändert gegenüber `main` (Engine nur bei Reihen ohne Eiszeit betroffen) – Abweichungen siehe `docs/kalibrierung.md` (M-02).
 - 01.12.2026 **E-03 + E-05 Info-Fenster** (online 01.12.2026, Zweig `info-fenster`, Entscheidung Matthias):
   - Jede Meldung an den Manager hat eine **Art** (`News.topic`, Standard `other` für alte Spielstände; `myNews(date, text, topic)`); Katalog `NEWS_TOPIC` in `core/config/news.ts` legt Gruppe und Fenster ja/nein fest (Tabelle mit Matthias abgestimmt). Typprüfung erzwingt die Art, `tests/news.test.ts` meldet Manager-Nachrichten ohne Art.
   - **Fenster „Neues aus dem Verein“** nach jedem Zeitschritt (Zum nächsten Spiel, Spiel, Schnell weiter): neue Meldungen mit Fenster = ja, gebündelt nach Gruppen (Verletzungen, Ereignisse, Markt, Finanzen, Sponsoren) mit Bild, Sprung in den Reiter und „Nicht mehr im Fenster zeigen“; An/Aus je Gruppe unter Hauptmenü › Einstellungen. Wartet während eines Live-Spiels.

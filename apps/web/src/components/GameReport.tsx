@@ -32,7 +32,10 @@ export function GameReport({ fixtureId, onClose }: { fixtureId: string; onClose:
   const label = ser ? `${ser.roundName} · Spiel ${f.gameNo}` : `Spieltag ${[...new Set(regular)].sort((x, y) => x - y).indexOf(f.day) + 1}`;
   const game = h.stadium.games.find((g) => g.fixtureId === f.id);
   const crowd = game ? Object.values(game.attendance).reduce((t, v) => t + v, 0) : null;
-  const who = (id: string) => (byId.get(id) ? <PlayerName p={byId.get(id)!} /> : <span className="muted">ehemaliger Spieler</span>);
+  const temp = new Map((r.nw ?? []).map((x) => [x.id, x]));
+  const who = (id: string) => (byId.get(id) ? <PlayerName p={byId.get(id)!} />
+    : temp.get(id) ? <span data-tip="Nachwuchs-Platzhalter: sprang wegen Personalnot nur für dieses Spiel ein">{temp.get(id)!.n} <span className="muted">(Nachwuchs)</span></span>
+    : <span className="muted">ehemaliger Spieler</span>);
   // Spielstand nach jedem Tor
   let run: [number, number] = [0, 0];
   const goals = (r.goals ?? []).map((g) => { run = g.s === 0 ? [run[0] + 1, run[1]] : [run[0], run[1] + 1]; return { ...g, score: run }; });

@@ -18,13 +18,11 @@ describe('Verletzungen & medizinische Abteilung', () => {
       if (f) {
         const input = core.matchInputFor(w, f);
         for (const t of [input.home, input.away]) {
-          const byId = new Map(w.players.map((p) => [p.id, p]));
-          // Ausnahme: nur ein einsatzfähiger Torhüter im Kader – dann bleibt der Verletzte als Ersatz gemeldet („muss ran“)
-          const fitGoalies = t.players.filter((p) => p.position === 'G' && core.isAvailable(byId.get(p.id)!, f.date)).length;
-          const ids = [...t.plan.forwardLines.flat(), ...t.plan.defensePairs.flat(), ...(fitGoalies >= 2 ? t.plan.goalies : [t.plan.goalies[0]])];
-          // Ausnahme: weniger als 18 einsatzfähige Feldspieler – dann muss ein Verletzter ran (Kader zu dünn, kein Fehler der Aufstellung)
-          const fitSkaters = t.players.filter((p) => p.position !== 'G' && core.isAvailable(byId.get(p.id)!, f.date)).length;
-          if (fitSkaters >= 18) expect(ids.every((id) => core.isAvailable(byId.get(id)!, f.date))).toBe(true);
+          // Personalnot (S-16): drei Sturmreihen bzw. Nachwuchs-Platzhalter – ein Verletzter steht nie mehr auf dem Eis
+          const byId = new Map([...w.players, ...t.players.filter((p) => core.isTemp(p.id))].map((p) => [p.id, p]));
+          const lines = t.plan.forwardShares[3] === 0 ? t.plan.forwardLines.slice(0, 3) : t.plan.forwardLines;
+          const ids = [...lines.flat(), ...t.plan.defensePairs.flat(), ...t.plan.goalies];
+          expect(ids.every((id) => core.isAvailable(byId.get(id)!, f.date))).toBe(true);
         }
       }
     }

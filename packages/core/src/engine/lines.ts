@@ -113,6 +113,7 @@ export function applyMatchups(this: MatchSim, tm: TeamState, stoppage: boolean) 
   const opp = this.teams[1 - tm.side];
   for (const m of tm.plan.matchups ?? []) {
     if (opp.curF !== m.vs) continue;
+    if (m.unit === 'line' && !(tm.shares[m.mine] > 0)) continue; // Reihe ohne Eiszeit (Kurzbank, S-16)
     const already = m.unit === 'line' ? tm.curF === m.mine : tm.curD === m.mine;
     if (already) continue;
     const ids = m.unit === 'line' ? tm.plan.forwardLines[m.mine] : tm.plan.defensePairs[m.mine];

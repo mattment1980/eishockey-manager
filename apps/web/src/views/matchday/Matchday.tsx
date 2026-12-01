@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Club, Fixture } from '@ehm/schema';
-import { nextFixtureOf, matchInputFor, commentaryContext, openSponsorTermine, weekStatus, stageLabel, fixturesOfDay, isImport, formatDate, addDays, pendingCtx, type MatchResult, type Side, type CommentaryContext, compOf, rulesOf, leagueOfClub, finalPlaceOf, matchPreview, type MatchPreview, prepareMatchday, lineupQuestion, lineupStuck, mondayOf, fixturesOfClub, homeGameForecast } from '@ehm/core';
+import { withTempPlayers, nextFixtureOf, matchInputFor, commentaryContext, openSponsorTermine, weekStatus, stageLabel, fixturesOfDay, isImport, formatDate, addDays, pendingCtx, type MatchResult, type Side, type CommentaryContext, compOf, rulesOf, leagueOfClub, finalPlaceOf, matchPreview, type MatchPreview, prepareMatchday, lineupQuestion, lineupStuck, shortageFor, SHORTAGE, mondayOf, fixturesOfClub, homeGameForecast } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { Crest } from '../../components/Crest.tsx';
 import { LiveMatch } from '../../components/LiveMatch.tsx';
@@ -92,7 +92,7 @@ export function Matchday({ onTraining, onLeague, onLineup }: { onTraining: () =>
     if (!ready) return;
     const input = { ...matchInputFor(ready, next), keepEvents: true };
     // Kontext vor dem Spiel festhalten (Tabelle und Saisonzahlen ohne dieses Spiel)
-    const context = commentaryContext(ready, next);
+    const context = withTempPlayers(commentaryContext(ready, next), input);
     const preview = matchPreview(ready, next);
     // Zuschauer wie in der Abrechnung (Prognose am Spieltag) – für die Anzeigetafel (T-05)
     const spectators = homeGameForecast(ready, next, { gameDay: true }).total;
@@ -248,9 +248,18 @@ export function Matchday({ onTraining, onLeague, onLineup }: { onTraining: () =>
         </Sheet>
       )}
 
-      {stuck.length > 0 && issues.length === 0 && (
-        <div className="alert">Kein gesunder Ersatz im Kader: {stuck.map((id, i) => <span key={id}>{i ? ', ' : ''}{byId.get(id) ? <PlayerName p={byId.get(id)!} /> : 'ein Spieler'}</span>)} {stuck.length > 1 ? 'müssen' : 'muss'} trotz Ausfall ran. Neue Spieler gibt es im Kader › Markt.</div>
-      )}
+      {stuck.length > 0 && issues.length === 0 && next && (() => {
+        const sh = shortageFor(world, club.id, next);
+        const [lo, hi] = SHORTAGE.TEMP_STRENGTH[club.investments?.youth ?? 'normal'];
+        return (
+          <div className="alert" data-tip="Die Platzhalter gibt es nur für dieses Spiel – sie stehen nie im Kader. Ihre Stärke hängt von der Nachwuchs-Investition ab (Verein › Finanzen).">
+            Personalnot – kein gesunder Ersatz für {stuck.map((id, i) => <span key={id}>{i ? ', ' : ''}{byId.get(id) ? <PlayerName p={byId.get(id)!} /> : 'einen Spieler'}</span>)}.
+            {sh.threeLines && ' Wir spielen mit drei Sturmreihen.'}
+            {sh.temps.length > 0 && ` ${sh.temps.length === 1 ? 'Ein Nachwuchsspieler hilft' : `${sh.temps.length} Nachwuchsspieler helfen`} aus (${sh.temps.map((p) => p.position).join(', ')}; Stärke ${lo}–${hi}).`}
+            {' '}Verstärkung gibt es im Kader › Markt.
+          </div>
+        );
+      })()}
       {paused && next && paused.fixtureId === next.id && (
         <section className="card resume-live" role="alert">
           <h3>Live-Spiel unterbrochen</h3>
