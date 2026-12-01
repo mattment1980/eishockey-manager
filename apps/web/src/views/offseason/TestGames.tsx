@@ -87,7 +87,7 @@ export function TestGames({ onLive }: { onLive: (l: LiveTest) => void }) {
   const played = tests.filter((t) => t.result);
   const wins = played.filter((t) => t.result!.score[0] > t.result!.score[1]).length;
   return (
-    <section className="card tests">
+    <section data-tour="so-tests" className="card tests">
       <Scene img="match/testspiel" className="card-scene" />
       <div className="row-between">
         <h3>Testspiele <span className="muted small">{tests.length} von {TEST.MIN}–{TEST.MAX} geplant{played.length ? ` · ${wins} von ${played.length} gewonnen` : ''}</span></h3>

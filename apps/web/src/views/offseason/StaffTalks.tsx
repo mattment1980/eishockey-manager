@@ -11,7 +11,7 @@ export function StaffTalks() {
   const list = expiringStaff(world, club.id);
   const leave = new Set(world.offseason?.staffLeave ?? []);
   return (
-    <section className="card">
+    <section data-tour="so-staff" className="card">
       <h3>Staff-Verträge <span className="muted small">{list.length ? `${list.length} ${list.length === 1 ? 'läuft' : 'laufen'} aus` : 'alle verlängert'}</span></h3>
       <p className="muted small">
         Verlängern zur Forderung des Staff-Mitglieds (Marktwert, mindestens 3 % mehr als bisher; je weiteres Jahr 3 % Rabatt) – oder auslaufen lassen:

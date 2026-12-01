@@ -26,7 +26,7 @@ function PressConference() {
   const qs = pressQuestions(world, club.id);
   const press = world.offseason?.media.press ?? {};
   return (
-    <section className="card">
+    <section data-tour="so-media" className="card">
       <Scene img="media/pressekonferenz" className="card-scene" />
       <h3>Pressekonferenz <span className="muted small">{Object.keys(press).length} von {qs.length} Fragen</span></h3>
       <div className="press">

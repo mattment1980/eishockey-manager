@@ -18,7 +18,7 @@ export function SeasonFinale() {
   const mine = (id: string) => id === club.id;
   return (
     <>
-      <section className="card">
+      <section data-tour="so-finale" className="card">
         <Scene img="summer/ehrung" className="card-scene" />
         <h3>Ligaehrungen {comp.year}/{String(comp.year + 1).slice(2)}</h3>
         <div className="award-grid">

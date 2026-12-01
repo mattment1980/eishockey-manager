@@ -15,7 +15,7 @@ Stand: 01.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 
 ## 1 · Jetzt (höchstens 3, mit „fertig, wenn …“)
 
-- **T-12** Tutorial ausbauen (Matthias 01.12.2026, Verbesserung am Bestehenden): Seiten-Touren je Unterseite über „?“ im Seitenkopf (kein Autostart), Handbuch statt Hilfeseite (gleiche Texte, Suche, „Auf der Seite zeigen“), Hinweise beim ersten Auftreten; qualitativ, keine Engine-Details, Ton locker · L · Pakete: 1 Kernseiten + Gerüst ✓, 2 restliche Saisonseiten ✓ (online 01.12.2026), 3 Sommerpause (+ T-02) und Ersthinweise offen · fertig, wenn jede Unterseite eine Seiten-Tour hat, ein Test alle Zielmarken prüft und die UI keine Engine-Details mehr nennt
+- **T-12** Tutorial ausbauen (Matthias 01.12.2026, Verbesserung am Bestehenden): Seiten-Touren je Unterseite über „?“ im Seitenkopf (kein Autostart), Handbuch statt Hilfeseite (gleiche Texte, Suche, „Auf der Seite zeigen“), Hinweise beim ersten Auftreten; qualitativ, keine Engine-Details, Ton locker · L · Pakete: 1 Kernseiten + Gerüst ✓, 2 restliche Saisonseiten ✓ (online 01.12.2026), 3 Sommerpause (+ T-02) und Ersthinweise ✓ (Zweig `t12-paket3`, wartet auf Freigabe) · fertig, wenn jede Unterseite eine Seiten-Tour hat, ein Test alle Zielmarken prüft und die UI keine Engine-Details mehr nennt
 
 ## 2 · Offene ToDos / Issues
 

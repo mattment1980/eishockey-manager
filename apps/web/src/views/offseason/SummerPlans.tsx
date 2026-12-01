@@ -21,7 +21,7 @@ export function SummerPlans() {
     return ids.length && ids.every((x) => x === ids[0]) ? ids[0] : '';
   };
   return (
-    <section className="card">
+    <section data-tour="so-plans" className="card">
       <Scene img="summer/sommertraining" className="card-scene" />
       <div className="row-between">
         <h3>Sommerpläne <span className="muted small">{Object.keys(plans).length} von {roster.length} mit Schwerpunkt</span></h3>

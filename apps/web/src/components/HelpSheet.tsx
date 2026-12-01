@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { useStore } from '../store.tsx';
 import { download } from '../download.ts';
 import { HELP } from '../tutorial/tour.ts';
-import { PAGE_GUIDES } from '../tutorial/pages.ts';
+import { PAGE_GUIDES, type PageGuide } from '../tutorial/pages.ts';
+import { OFFSEASON_PHASES } from '@ehm/core';
+import { offseasonPhase } from '@ehm/data';
 import { useGuide } from '../guide.tsx';
 import { Sheet } from './Sheet.tsx';
 import { Scene } from './Scene.tsx';
@@ -28,6 +30,11 @@ export function HelpSheet({ onClose, onTour, screen, initial = 'help' }: { onClo
 /** Handbuch (T-12): Seiten-Erklärungen aus tutorial/pages.ts nach Bereichen, dazu häufige Fragen; mit Suche */
 function HelpPage({ onTour, onClose }: { onTour: () => void; onClose: () => void }) {
   const g = useGuide();
+  const { world } = useStore();
+  const ph = offseasonPhase(world);
+  const phaseId = ph === null ? null : OFFSEASON_PHASES[ph].id;
+  // Sommerpausen-Seiten nur in ihrer Phase, die Woche nur während der Saison
+  const available = (p: PageGuide) => (p.offseason ? p.sub === phaseId : p.tab === 'match' ? phaseId === null : true);
   const [q, setQ] = useState('');
   const needle = q.trim().toLowerCase();
   const hit = (...xs: string[]) => !needle || xs.some((x) => x.toLowerCase().includes(needle));
@@ -54,7 +61,9 @@ function HelpPage({ onTour, onClose }: { onTour: () => void; onClose: () => void
               <details key={p.id} className="help-item" open={!!needle}>
                 <summary>{p.title}</summary>
                 {p.steps.map((s) => <p key={s.title} className="small"><b>{s.title}:</b> {s.text}</p>)}
-                <button className="btn small" onClick={() => show(p.id)}>Auf der Seite zeigen</button>
+                {available(p)
+                  ? <button className="btn small" onClick={() => show(p.id)}>Auf der Seite zeigen</button>
+                  : <p className="muted small">{p.offseason ? 'Zu sehen, wenn diese Phase der Sommerpause läuft.' : 'Zu sehen während der Saison.'}</p>}
               </details>
             ))}
           </section>

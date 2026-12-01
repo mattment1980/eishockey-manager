@@ -10,7 +10,7 @@ export function CampEvents() {
   if (!club || !camp) return null;
   const def = campDef(camp.choice);
   return (
-    <section className="card">
+    <section data-tour="so-camp" className="card">
       <Scene img={campImage(camp.choice)} className="card-scene" />
       <h3>Im Trainingslager: {def.label} <span className="muted small">{camp.weeks} {camp.weeks === 1 ? 'Woche' : 'Wochen'}</span></h3>
       <p className="muted small">{def.text}</p>

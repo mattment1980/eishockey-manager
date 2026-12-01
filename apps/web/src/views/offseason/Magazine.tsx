@@ -15,7 +15,7 @@ export function Magazine() {
   if (!pv || !club) return null;
   const cover = pv.favorites[0];
   return (
-    <section className="card magazine">
+    <section data-tour="so-magazine" className="card magazine">
       <header className="mag-mast">
         <div>
           <div className="mag-name">{MAGAZINE.name}</div>

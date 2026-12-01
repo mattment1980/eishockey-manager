@@ -39,7 +39,7 @@ export function ExitTalks() {
   const next = () => { setLast(null); setSel(list.find((x) => !x.answer && x.playerId !== current)?.playerId ?? null); };
 
   return (
-    <section className="card talks">
+    <section data-tour="so-exit" className="card talks">
       <Scene img="summer/exit-gespraech" className="card-scene" />
       <div className="row-between">
         <h3>Saison-Exit-Gespräche <span className="muted small">{list.length - open} von {list.length} geführt</span></h3>

@@ -23,6 +23,8 @@ export interface PageGuide {
   title: string;
   /** Gliederung im Handbuch */
   group: string;
+  /** Phase der Sommerpause (Seite nur dann zu sehen); sonst nur während der Saison bzw. immer */
+  offseason?: boolean;
   steps: GuideStep[];
 }
 
@@ -261,6 +263,74 @@ export const PAGE_GUIDES: PageGuide[] = [
     steps: [
       { target: 'page-banner', title: 'Teamstatistik', text: 'Wie die Mannschaften spielen: Tore, Schüsse, Überzahl, Unterzahl und mehr.' },
       { target: 'league-teams', title: 'Vergleich', text: 'Wähle oben die Ansicht und sortiere, um zu sehen, wo du stehst – auch frühere Saisons. Schwache Unterzahl? Dann lohnt sich ein Blick auf Taktik und Training.' },
+    ],
+  },
+  // ——— Sommerpause (Phasen, nur in der Sommerpause zu sehen) ———
+  {
+    id: 'match.end', tab: 'match', sub: 'end', group: 'Sommerpause', title: 'Saisonende', offseason: true,
+    steps: [
+      { target: 'phase-banner', title: 'Saisonende', text: 'Die Saison ist vorbei. Hier ziehst du Bilanz: Meister, Ehrungen und die Wahl der Fans. Die Karte zeigt, was in dieser Phase zu tun ist.' },
+      { target: 'so-bar', title: 'Weiter', text: 'Oben rechts geht es in die nächste Phase. Offene Aufgaben siehst du daneben – lässt du sie liegen, übernehmen Co-Trainer, Vorstand oder Pressestelle. Das ist okay, aber selbst entscheiden lohnt sich meistens.' },
+      { target: 'so-finale', title: 'Saisonfinale', text: 'Ehrungen der Liga, das All-Star-Team und die Fanwahl zum Spieler der Saison. Mit der freiwilligen Trikotversteigerung kannst du noch ein bisschen Geld einsammeln.' },
+      { target: 'so-calendar', title: 'Kalender', text: 'Die Phasen der Sommerpause bis zum ersten Spieltag. Abgeschlossene Phasen kannst du anklicken, um ihren Bericht nachzulesen.' },
+    ],
+  },
+  {
+    id: 'match.review', tab: 'match', sub: 'review', group: 'Sommerpause', title: 'Saisonbilanz', offseason: true,
+    steps: [
+      { target: 'phase-banner', title: 'Saisonbilanz', text: 'Der Vorstand bewertet deine Saison, die Spieler gehen in den Urlaub.' },
+      { target: 'so-bar', title: 'Weiter', text: 'Oben rechts geht es in die nächste Phase. Offene Aufgaben siehst du daneben – lässt du sie liegen, übernehmen Co-Trainer, Vorstand oder Pressestelle. Das ist okay, aber selbst entscheiden lohnt sich meistens.' },
+      { target: 'so-board', title: 'Vorstandssitzung', text: 'Der Vorstand zieht Bilanz und bietet dir drei Pakete für die neue Saison an: Angriff (mehr Geld, höhere Erwartungen), Kontinuität oder Konsolidierung (weniger Geld, weniger Druck). Dazu legst du fest, wie die Spieler den Urlaub verbringen: abschalten oder mit Sommerplänen weiterarbeiten.' },
+      { target: 'restructuring', title: 'Sanierungsfall', text: 'Nur wenn das Konto tief im Minus ist: Dann müssen die Gehälter für die neue Saison deutlich sinken. Spielern kannst du eine kostenlose Vertragsauflösung anbieten. Schaffst du das Ziel nicht, droht der Zwangsabstieg.' },
+    ],
+  },
+  {
+    id: 'match.talks', tab: 'match', sub: 'talks', group: 'Sommerpause', title: 'Kaderplanung', offseason: true,
+    steps: [
+      { target: 'phase-banner', title: 'Kaderplanung', text: 'Die wichtigste Phase für den Kader: Gespräche mit allen Spielern, Verträge und Pläne für den Sommer.' },
+      { target: 'so-bar', title: 'Weiter', text: 'Oben rechts geht es in die nächste Phase. Offene Aufgaben siehst du daneben – lässt du sie liegen, übernehmen Co-Trainer, Vorstand oder Pressestelle. Das ist okay, aber selbst entscheiden lohnt sich meistens.' },
+      { target: 'so-exit', title: 'Exit-Gespräche', text: 'Mit jedem Spieler ein kurzes Gespräch zum Saisonende: Lob, Kritik, Rolle für die nächste Saison. Das wirkt auf Moral und Zufriedenheit. Keine Zeit? Dann führt der Co-Trainer die Gespräche.' },
+      { target: 'so-imports', title: 'Ausländerlizenzen', text: 'Erscheint nur, wenn du in der neuen Liga weniger Lizenzen hast als Ausländer unter Vertrag – etwa nach einem Abstieg. Dann wählst du, wer gehen muss.' },
+      { target: 'so-staff', title: 'Staff-Verträge', text: 'Auslaufende Verträge deiner Trainer, Scouts und Ärzte. Verlängern oder gehen lassen – entscheidest du nicht, verlängert der Vorstand um ein Jahr.' },
+      { target: 'so-plans', title: 'Sommerpläne', text: 'Für jeden Spieler ein Schwerpunkt für den Sommer: an Schwächen arbeiten, Stärken ausbauen oder einfach fit bleiben. Der Co-Trainer macht auf Wunsch Vorschläge.' },
+      { title: 'Verträge und Kapitän', text: 'Kläre die auslaufenden Verträge im Kader-Planer und wähle einen Kapitän für die neue Saison. Der Transfermarkt läuft weiter.' },
+    ],
+  },
+  {
+    id: 'match.summer', tab: 'match', sub: 'summer', group: 'Sommerpause', title: 'Sommertraining', offseason: true,
+    steps: [
+      { target: 'phase-banner', title: 'Sommertraining', text: 'Die Spieler trainieren individuell. Letzte Chance, den Kader vor dem Saisonwechsel zu ergänzen.' },
+      { target: 'so-bar', title: 'Weiter', text: 'Oben rechts geht es in die nächste Phase. Offene Aufgaben siehst du daneben – lässt du sie liegen, übernehmen Co-Trainer, Vorstand oder Pressestelle. Das ist okay, aber selbst entscheiden lohnt sich meistens.' },
+      { target: 'so-talent', title: 'Talenteabend', text: 'Der neue Nachwuchsjahrgang stellt sich vor. Gib den Talenten einen Fördervertrag oder lass sie ziehen – oder der Co-Trainer entscheidet.' },
+      { target: 'so-testday', title: 'Tag der Leistungstests', text: 'Wie fit deine Spieler aus dem Urlaub kommen und wer im Sommer zugelegt hat.' },
+    ],
+  },
+  {
+    id: 'match.kickoff', tab: 'match', sub: 'kickoff', group: 'Sommerpause', title: 'Saisonwechsel und Trainingsauftakt', offseason: true,
+    steps: [
+      { target: 'phase-banner', title: 'Saisonwechsel und Trainingsauftakt', text: 'Neue Verträge gelten, Neuzugänge sind da, die Mannschaft trifft sich zum ersten Training. Jetzt beginnt die Vorbereitung.' },
+      { target: 'so-bar', title: 'Weiter', text: 'Oben rechts geht es in die nächste Phase. Offene Aufgaben siehst du daneben – lässt du sie liegen, übernehmen Co-Trainer, Vorstand oder Pressestelle. Das ist okay, aber selbst entscheiden lohnt sich meistens.' },
+      { target: 'so-combine', title: 'Combine', text: 'Die Ergebnisse der Leistungstests – gut, um zu sehen, wer in Form ist und wer noch Arbeit braucht.' },
+      { target: 'so-media', title: 'Medientag', text: 'Pressekonferenz, Trikotvorstellung und Dauerkarten. Deine Antworten wirken auf die Stimmung – eine Kampfansage begeistert die Fans, setzt dich aber unter Druck. Bei den Dauerkarten legst du Rabatt und Kampagne fest – sie bringen früh sicheres Geld.' },
+      { target: 'so-tests', title: 'Testspiele', text: 'Plane ein paar Testspiele. Sie bringen Eingespieltheit und zeigen dir, wo es noch hakt – Ergebnisse zählen nicht. Ein Trainingslager buchst du ebenfalls in dieser Phase.' },
+    ],
+  },
+  {
+    id: 'match.camp', tab: 'match', sub: 'camp', group: 'Sommerpause', title: 'Trainingslager', offseason: true,
+    steps: [
+      { target: 'phase-banner', title: 'Trainingslager', text: 'Ein paar Tage intensive Arbeit: Dein Wochenplan aus dem Training wirkt hier stärker als sonst.' },
+      { target: 'so-bar', title: 'Weiter', text: 'Oben rechts geht es in die nächste Phase. Offene Aufgaben siehst du daneben – lässt du sie liegen, übernehmen Co-Trainer, Vorstand oder Pressestelle. Das ist okay, aber selbst entscheiden lohnt sich meistens.' },
+      { target: 'so-camp', title: 'Ereignisse im Lager', text: 'Im Trainingslager passiert immer etwas – von der Zimmerbelegung bis zur Rookie-Taufe. Deine Entscheidungen wirken auf Moral und Zusammenhalt.' },
+      { target: 'so-tests', title: 'Testspiele', text: 'Weiter mit den Testspielen. Probier ruhig Reihen und Systeme aus, solange es nicht zählt.' },
+    ],
+  },
+  {
+    id: 'match.preseason', tab: 'match', sub: 'preseason', group: 'Sommerpause', title: 'Vorbereitungsspiele', offseason: true,
+    steps: [
+      { target: 'phase-banner', title: 'Vorbereitungsspiele', text: 'Letzte Tests und Feinschliff. Bald geht es los.' },
+      { target: 'so-bar', title: 'Weiter', text: 'Oben rechts geht es in die nächste Phase. Offene Aufgaben siehst du daneben – lässt du sie liegen, übernehmen Co-Trainer, Vorstand oder Pressestelle. Das ist okay, aber selbst entscheiden lohnt sich meistens.' },
+      { target: 'so-magazine', title: 'Magazin „Eiszeit“', text: 'Das Sonderheft zur neuen Saison: Prognosen, Favoriten und Geheimtipps für alle Ligen. Lohnt sich, um die Gegner kennenzulernen.' },
+      { target: 'so-tests', title: 'Feinschliff', text: 'Die letzten Testspiele. Stell Reihen und Taktik so ein, wie du in die Saison gehen willst – eingespielt wird im Lager und in den Tests.' },
     ],
   },
 ];

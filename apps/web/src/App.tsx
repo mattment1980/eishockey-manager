@@ -18,6 +18,7 @@ import { MainMenu } from './views/menu/MainMenu.tsx';
 import { Tour } from './components/Tour.tsx';
 import { HelpSheet } from './components/HelpSheet.tsx';
 import { GuideProvider, useGuide } from './guide.tsx';
+import { FirstHints } from './components/FirstHints.tsx';
 import { pageGuide } from './tutorial/pages.ts';
 import { NewsDigest } from './components/NewsDigest.tsx';
 import { loadUiFlag, saveUiFlag } from './store/persistence.ts';
@@ -68,6 +69,7 @@ export function App() {
       <Header tab={tab} go={setTab} onMenu={toMenu} onHelp={() => { sound.play('click'); setHelp(true); }} />
       {tour !== null && <Tour step={tour} setStep={setTour} go={setTab} onClose={endTour} />}
       <PageTourHost go={setTab} />
+      {tour === null && !world.fired && <FirstHints />}
       {help && <HelpSheet screen={TABS.find((t) => t.id === tab)?.label ?? tab} onClose={() => setHelp(false)} onTour={() => { setHelp(false); setTour(0); }} />}
       {saveError && <div className="alert save-alert">{saveError}</div>}
       {tour === null && !world.fired && <DigestUnlessGuide go={setTab} />}

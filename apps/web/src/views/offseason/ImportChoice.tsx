@@ -15,7 +15,7 @@ export function ImportChoice() {
   const chosen = world.offseason.importRelease.filter((id) => sx.imports.includes(id));
   const list = sx.imports.map((id) => byId.get(id)!).filter(Boolean).sort((a, b) => overall(b) - overall(a));
   return (
-    <section className="card">
+    <section data-tour="so-imports" className="card">
       <h3>Ausländerlizenzen in der {sx.league.name}</h3>
       <p className="small">
         Nächste Saison stehen dir nur <b>{sx.limit}</b> Lizenzen zur Verfügung, im Kader stehen <b>{sx.imports.length}</b> Ausländer.

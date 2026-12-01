@@ -17,7 +17,7 @@ export function TalentEvening() {
   const reports = open.map((p) => talentReport(world, club.id, p)).sort((a, b) => b.stars - a.stars);
   const spots = freeRosterSpots(world, club.id);
   return (
-    <section className="card talent-evening">
+    <section data-tour="so-talent" className="card talent-evening">
       <Scene img="summer/talenteabend" className="card-scene" />
       <div className="row-between">
         <div>

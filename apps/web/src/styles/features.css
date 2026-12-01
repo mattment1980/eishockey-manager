@@ -351,3 +351,11 @@ table.stats.plans th:first-child, table.stats.plans td:first-child { width: 3rem
 /* Suche im Handbuch (T-12) */
 .help-search { width: 100%; font: inherit; color: inherit; background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px 10px; }
 .help-item .btn { margin: 4px 0 8px; }
+/* „?“ auf der Phasenkarte der Sommerpause (T-12) */
+.phase-banner { position: relative; }
+/* Hinweis beim ersten Auftreten (T-12): unten links, über der Reiterleiste */
+.first-hint { position: fixed; left: 12px; bottom: 76px; z-index: 15; width: min(420px, calc(100vw - 24px)); display: flex; gap: 12px; padding: 12px; border-left: 3px solid var(--club, var(--ice)); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45); }
+.first-hint-guide { flex: 0 0 64px; min-height: 84px; background-size: cover; background-position: top center; }
+.first-hint-body h3 { margin: 2px 0 4px; }
+.first-hint-body p { margin: 0 0 8px; }
+.first-hint-actions { display: flex; flex-wrap: wrap; gap: 6px; }

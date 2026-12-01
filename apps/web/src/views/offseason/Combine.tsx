@@ -24,7 +24,7 @@ export function Combine() {
     return da.lowerBetter ? a.now[sort] - b.now[sort] : b.now[sort] - a.now[sort];
   });
   return (
-    <section className="card combine">
+    <section data-tour="so-combine" className="card combine">
       <Scene img="summer/combine" className="card-scene" />
       <h3>Combine zum Trainingsauftakt</h3>
       <p className="muted small">Erster Tag nach dem Sommer: Sprint auf dem Eis, Kraftraum, Pendellauf und Schussradar (Torhüter: Reaktionszeit). Die Zahlen zeigen, wer im Sommer gearbeitet hat – verglichen mit dem Vorjahr.</p>

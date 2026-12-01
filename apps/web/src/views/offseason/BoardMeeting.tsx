@@ -12,7 +12,7 @@ export function BoardMeeting() {
   const base = club.seasonGoal ?? 'survival';
   const goalAfter = (shift: number) => GOALS[Math.max(0, Math.min(GOALS.length - 1, GOALS.indexOf(base) + shift))];
   return (
-    <section className="card board-meeting">
+    <section data-tour="so-board" className="card board-meeting">
       {b.ultimatum && <Scene img="summer/ultimatum" className="card-scene" />}
       <h3>Vorstandssitzung</h3>
       {b.ultimatum && (

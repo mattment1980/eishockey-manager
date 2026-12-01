@@ -1,4 +1,5 @@
 import { restructureStatus, OFFSEASON_PHASES, phaseDate, regularTable, formatDate, youthOf, TEST, pressQuestions, expiringStaff, compOf, importSurplus } from '@ehm/core';
+import { PageHelp } from '../../guide.tsx';
 import { offseasonPhase } from '@ehm/data';
 import { useStore } from '../../store.tsx';
 import { Crest } from '../../components/Crest.tsx';
@@ -118,7 +119,7 @@ export function Offseason() {
 
   return (
     <div className="stack summer">
-      <div className="cockpit-bar">
+      <div className="cockpit-bar" data-tour="so-bar">
         <div className="cockpit-title">
           <b>Sommerpause · {ph.name}</b>
           <span className="muted small">Phase {phase + 1} von {OFFSEASON_PHASES.length} · {formatDate(world.date)}{firstGame ? ` · erster Spieltag ${formatDate(firstGame)}` : ''}</span>
@@ -130,7 +131,7 @@ export function Offseason() {
       </div>
       {confirm && <p className="alert small">Noch offen: {openTasks.map((t) => t.label).join(', ')}. Wenn du weitergehst, übernehmen Co-Trainer, Vorstand und Pressestelle mit Standardentscheidungen.</p>}
 
-      <div className="summer-cal">
+      <div className="summer-cal" data-tour="so-calendar">
         {OFFSEASON_PHASES.map((p, i) => {
           const from = start(i), to = endOf(i);
           const inPhase = tests.filter((t) => p.newSeason && from && to && t.date >= from && t.date < to);
@@ -157,8 +158,9 @@ export function Offseason() {
         </div>
       </div>
 
-      <section className="card phase-banner">
+      <section className="card phase-banner" data-tour="phase-banner">
         <Scene img={phaseImage(ph.id, off?.camp.choice)} className="card-scene tall" />
+        <PageHelp id={`match.${ph.id}`} />
         <div className="muted small">Phase {phase + 1} · {ph.date ? `ab ${formatDate(phaseDate(oldSeason, phase)!)}` : 'jetzt'}</div>
         <h2>{ph.name}</h2>
         <p className="small">{ph.text}</p>
@@ -198,7 +200,7 @@ export function Offseason() {
 
 
       {testDay && (
-        <section className={`card td-teaser ${testDay.seen ? '' : 'fresh'}`}>
+        <section className={`card td-teaser ${testDay.seen ? '' : 'fresh'}`} data-tour="so-testday">
           <div className="row-between">
             <div>
               <h3>Tag der Leistungstests {!testDay.seen && <span className="badge-dot">neu</span>}</h3>
