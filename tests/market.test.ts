@@ -2,7 +2,7 @@ import { comp } from './helpers.ts';
 /** Tests: Markt, Verträge, Saisonwechsel */
 import { describe, it, expect } from 'vitest';
 import { generateWorld, seasonTransition } from '@ehm/data';
-import { playDays, submitOffer, expectedSalary, expectedRole, availability, playDay as playOne, scarcityTable, scarcityWindowOf, scarcityUpdate, scarcityBand, scarcityHeadline, marketSalary, SCARCITY, leaveChance, freeAgentsLeave, FREE_AGENTS, releaseFee, releasePlayer, monthsLeft, aiCostCuts, contractCost, AI_MONEY, posGroup } from '@ehm/core';
+import { playDays, submitOffer, expectedSalary, expectedRole, availability, playDay as playOne, scarcityTable, scarcityWindowOf, scarcityUpdate, scarcityBand, scarcityHeadline, marketSalary, SCARCITY, leaveChance, freeAgentsLeave, FREE_AGENTS, aiRosterTrim, TARGET as KADER_ZIEL, releaseFee, releasePlayer, monthsLeft, aiCostCuts, contractCost, AI_MONEY, posGroup } from '@ehm/core';
 import { NO_PERKS } from '@ehm/schema';
 import { aiSeason, humanSeason, human60 } from './fixtures.ts';
 
@@ -190,5 +190,27 @@ describe('Vereinslose und Notbremse (S-17, W-10)', () => {
     // Sommer: keine Notbremse
     const summer = { ...poor, date: '2028-06-01' };
     expect(aiCostCuts(summer)).toBe(summer);
+  });
+
+  it('Tausch bei vollem Kader (W-13): über ROSTER_CAP löst die KI den Schwächsten einer Gruppe über ihrem Ziel auf', () => {
+    const w = human60();
+    const club = w.clubs.find((c) => c.controller.type === 'ai' && c.matchplan)!;
+    // wie aiRosterTrim: wer schon woanders unterschrieben hat, zählt nicht
+    const stays = (p: typeof w.players[number]) => p.contract?.clubId === club.id && !(p.nextContract && p.nextContract.clubId !== club.id);
+    const mine = () => w.players.filter(stays);
+    const free = w.players.filter((p) => !p.contract && !p.nextContract && p.position !== 'G');
+    const need = AI_MONEY.ROSTER_CAP + 1 - mine().length;
+    const add = new Set(free.slice(0, Math.max(0, need)).map((p) => p.id));
+    const contract = mine()[0].contract!;
+    const full = { ...w, players: w.players.map((p) => (add.has(p.id) ? { ...p, contract: { ...contract, promises: [] } } : p)) };
+    const before = full.players.filter(stays);
+    expect(before.length).toBe(AI_MONEY.ROSTER_CAP + 1);
+    const t = aiRosterTrim(full);
+    const after = t.players.filter(stays);
+    expect(after.length).toBe(AI_MONEY.ROSTER_CAP);
+    const gone = before.find((p) => !after.some((x) => x.id === p.id))!;
+    const g = posGroup(gone.position);
+    expect(before.filter((p) => posGroup(p.position) === g).length).toBeGreaterThan(KADER_ZIEL[g]);
+    expect(t.clubs.find((c) => c.id === club.id)!.finances.balance).toBeLessThan(club.finances.balance);
   });
 });

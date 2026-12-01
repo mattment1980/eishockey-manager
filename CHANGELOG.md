@@ -4,6 +4,11 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 01.12.2026 **Triage: W-12 + W-13** (Zweig `triage-3`, Triage Matthias 01.12.2026):
+  - **W-13 Tausch bei vollem Kader:** Ab 6 % freiem Rahmen darf die KI einen Spieler über `ROSTER_CAP` verpflichten und löst danach den Schwächsten einer Positionsgruppe über ihrem Ziel gegen Abfindung (50 % der Restkosten) auf (`aiRosterTrim` in `market/release.ts`, `AI_MONEY.SWAP_*`); ebenso beim Aufrüsten im Sommer (`summerUpgrades`). Liga 1: Rahmen 92 → 97 % genutzt, Ergebnis +4,0 → +0,4 % vom Umsatz, Preis-Index nach 10 Saisons 1,23 → 1,04.
+  - **W-12 Startwelt:** Generator rechnet Nebenleistungen in den Kader ein und passt nach der Etatplanung ein zweites Mal an; `SALARY.FIT_SHARE` 0,95 → 0,99. Startkader 108–113 % → 96–98 % des Gehaltsrahmens; Startstärke Liga 1/2/3 ≈ −0,15/−0,35/−0,4 (Liga 3 startet bei ≈ 8,1–8,5 und steigt in 10 Saisons auf Ø 8,8).
+  - Wirtschaft im Langzeit-Test (5 Welten × 10 Saisons, gegenüber Balancing 2): Sanierungsfälle 4,0 → 3,1 je Sommer, Oberliga-Vereine im Minus 27 → 19 %, Insolvenzen 0,2 je Welt. Stärke-Drift Liga 2/3 +0,8/+0,9 (Startkader schwächer, gelb).
+  - **M-06** (Aufsteiger halten 64/76 %) und **W-10** auf „Beobachten“, **S-19** geparkt (Entscheidung Matthias). Tests 143 grün (neu: Startkader im Rahmen, Tausch), neue Basis.
 - 01.12.2026 **Balancing 2** (online 01.12.2026, Zweig `balancing-2`, Vorschläge Matthias aus dem Langzeit-Test; enthält auch X-09 und die Langzeit-Skripte):
   - **M-05 Stärke:** `K`/`K_SHOT` 0,15 → 0,06. Siegchance bei +1 Stärkepunkt 69–71 % → 61–63 %, bei +3 92–93 % → 80–82 % (Ziel 75–80). Tore/Spiel unverändert im Ziel.
   - **S-17 Vereinslose:** wechseln jede Woche mit kleiner Chance ins Ausland und verschwinden (`market/abroad.ts`, `FREE_AGENTS`: 2 %/Woche, × 1,5 Ausländer, × 1,5 ab Stärke 11, × 1,3 ab 30 Jahren, unter 22 nie; nicht mit offenem Angebot oder Einsatz in der Saison; Meldung, wenn er auf der Beobachtungsliste stand). Polster beim Saisonwechsel 160 → 120 (`POOL_BUFFER`), starke Ausländer Liga 1 weniger (`STRONG_IMPORTS` 1,5/8/40 → 1/4/30). Starke Vereinslose zum Saisonstart 180 → 42.

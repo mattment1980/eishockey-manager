@@ -71,6 +71,14 @@ describe('Ligensystem', () => {
     }
   });
 
+  it('Startwelt (W-12): Kader samt Nebenleistungen liegen im Median im Gehaltsrahmen', () => {
+    for (const lv of [1, 2, 3]) {
+      const r = base.clubs.filter((c) => c.matchplan && levelOf(base, c.id) === lv).map((c) => { const p = core.payrollOf(base, c.id); return (p.players + p.perks + p.staff) / c.finances.salaryBudget; }).sort((a, b) => a - b);
+      expect(r[r.length >> 1]).toBeLessThanOrEqual(1);
+      expect(r[r.length >> 1]).toBeGreaterThan(0.9);
+    }
+  });
+
   it('Aufstiegslizenz (S-18): ohne Lizenz steigt der Nächste auf, ohne Kandidaten bleibt der Absteiger', () => {
     const champ = core.compOfLeague(played, 'de-2')!.champion!;
     let w: World = { ...played, competitions: played.competitions.map((c) => ({ ...c, promoted: null, licenceDenied: [] })) };

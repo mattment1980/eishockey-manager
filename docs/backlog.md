@@ -15,10 +15,7 @@ Stand: 01.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 
 ## 1 · Jetzt (höchstens 3, mit „fertig, wenn …“)
 
-Triage Matthias 01.12.2026 (Zweig `triage-3`):
-- **W-13** Liga 1: KI kann freien Rahmen nicht ausgeben (Kader voll bei 27) – schwächsten Spieler gegen Abfindung auflösen und aufrüsten · M · fertig, wenn Liga 1 den Rahmen zu ≥ 95 % nutzt und der Preis-Index Liga 1 nach 10 Saisons ≤ 1,1 liegt
-- **M-06** Aufsteiger halten die Klasse zu oft (69 %, Ziel 40–60 %) · M · fertig, wenn Liga 1 und 2 im Langzeit-Test 40–60 % zeigen (oder Ursache benannt und mit Matthias entschieden)
-- **W-12** Startwelt: Kader liegen 7–13 % über dem Gehaltsrahmen · M · fertig, wenn die Startkader im Median ≤ 100 % des Rahmens liegen (Nebenleistungen eingerechnet); Startstärke je Liga vorher/nachher dokumentiert
+Leer – W-12 und W-13 auf Zweig `triage-3` erledigt (wartet auf Freigabe); nächste Triage mit Matthias.
 
 ## 2 · Offene ToDos / Issues
 
@@ -28,7 +25,6 @@ Triage Matthias 01.12.2026 (Zweig `triage-3`):
 
 ## 3 · Balancing-Issues (Prio 2, nach den Offenen ToDos)
 
-- **W-11** Preis-Index Liga 1 nach 10 Saisons 1,23 (Ziel 0,9–1,1; mit Rückkehr zum Grundniveau, vorher 1,32) · S · Ursache W-13
 - **S-18** Strategien nach Balancing 2: All-in steigt in Liga 2 dreimal auf (Kontrolle 1) – das Skript erhöht den Gehaltsrahmen selbst, die 5 %-Regel greift dort nicht; Endkonto −3,4 Mio. € gegenüber unverändert · S · Messung anpassen (Ausgaben über dem Rahmen statt höherer Rahmen)
 - Langzeit-Test: `npx tsx scripts/langzeit-check.ts basis|strategie <seed> [saisons]`, Auswertung `scripts/langzeit-report.ts`; Berichte als Dashboards „Langzeit-Test Stufe 1/2“ (Claude-Artefakte, 01.12.2026)
 
@@ -76,6 +72,7 @@ Reihenfolge Matthias 01.12.2026:
 
 ## 7 · Beobachten
 
+- **M-06** (beobachten, Matthias 01.12.2026) Aufsteiger halten die Klasse in 69 % (Ziel 40–60 %): Aufsteiger sind fast immer das schwächste Team (Ø Stärke-Rang 13 von 14, ≈ 1 Punkt unter dem Schnitt), werden aber nur in ≈ 31 % (Liga 1) Letzter – nur der Letzte steigt ab, und Stärke wirkt seit M-05 schwächer. Optionen, falls nötig: zwei Absteiger, Aufsteiger-Etat, Ziel anpassen
 - **W-10** (beobachten, Matthias 01.12.2026) Wirtschaft nach Balancing 2: Sanierungsfälle Ø 4,0 je Sommer (max. 10, Ziel ≤ 3); Ergebnis Liga 1 +4,0 %, Liga 2/3 +3,4/+3,2 % (Ziel 0–3); Oberliga Personalanteil 49 % (Ziel 55–65), 27 % im Minus · M · Liga 1 schöpft den Rahmen nur zu 92 % aus (siehe W-13)
 - **W-08** Oberliga-Stärke 8,2 (Ziel 8,5–9) – so ausgeliefert (Matthias 30.11.2026); Ursache Gehaltskurve unten bzw. Messung (Ø aller Vertragsspieler)
 - Personalanteil 40–58 % (Ziel 55–65 %) – nach Lieferung 2 neu messen
