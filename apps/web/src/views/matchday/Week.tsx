@@ -128,7 +128,7 @@ export function WeekInfo({ st }: { st: WeekStatus }) {
 
 /**
  * Wochenplanung: vor dem Start für die anstehende Woche; läuft die Woche schon, für die kommende Woche
- * (Vorplanen, Wunsch Matthias – Training und Termine greifen beim nächsten „Woche starten“).
+ * (Vorplanen, Wunsch Matthias – Training und Termine greifen beim nächsten „Zum nächsten Spiel“).
  */
 export function WeekPlanning({ st, onTraining }: { st: WeekStatus; onTraining: () => void }) {
   const { world, club, players } = useStore();
@@ -147,7 +147,7 @@ export function WeekPlanning({ st, onTraining }: { st: WeekStatus; onTraining: (
   const byId = new Map(players.map((p) => [p.id, p]));
   return (
     <div className="cockpit-plan">
-      {ahead && <p className="cockpit-ahead small"><b>Vorplanen: Woche ab {dm(start)}</b> <span className="muted">· {games ? `${games} Spiel${games > 1 ? 'e' : ''}` : 'spielfrei'} · gilt beim nächsten „Woche starten“</span></p>}
+      {ahead && <p className="cockpit-ahead small"><b>Vorplanen: Woche ab {dm(start)}</b> <span className="muted">· {games ? `${games} Spiel${games > 1 ? 'e' : ''}` : 'spielfrei'} · gilt bei „Zum nächsten Spiel“</span></p>}
       <section className="card">
         <div className="row-between">
           <h3>Training <span className="muted small">{byCoach ? 'Co-Trainer' : 'dein Plan'}</span></h3>

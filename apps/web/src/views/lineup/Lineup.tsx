@@ -99,21 +99,43 @@ function useDrag(onDrop: (id: string, slot: Slot) => void) {
   const start = useRef<{ id: string; label: string; x: number; y: number; active: boolean } | null>(null);
   const dropRef = useRef(onDrop);
   dropRef.current = onDrop;
+  const pos = useRef<{ x: number; y: number } | null>(null);
+  const raf = useRef(0);
 
   useEffect(() => {
+    const target = (x: number, y: number) => (document.elementFromPoint(x, y)?.closest('[data-slot]') as HTMLElement | null)?.dataset.slot ?? null;
+    /** T-09: Seite scrollt beim Ziehen am oberen/unteren Rand mit (Kopfzeile und Reiterleiste ausgenommen) */
+    const tick = () => {
+      raf.current = 0;
+      const p = pos.current;
+      if (!p || !start.current?.active) return;
+      const top = document.querySelector('.bc-head')?.getBoundingClientRect().bottom ?? 0;
+      const bottom = document.querySelector('.tabbar')?.getBoundingClientRect().top ?? window.innerHeight;
+      const zone = 70;
+      const dy = p.y < top + zone ? -Math.ceil((top + zone - p.y) / 4) : p.y > bottom - zone ? Math.ceil((p.y - (bottom - zone)) / 4) : 0;
+      if (dy) {
+        const before = window.scrollY;
+        window.scrollBy(0, Math.max(-24, Math.min(24, dy)));
+        if (window.scrollY !== before) setOver(target(p.x, p.y));
+      }
+      raf.current = requestAnimationFrame(tick);
+    };
     const move = (e: PointerEvent) => {
       const st = start.current;
       if (!st) return;
       if (!st.active && Math.hypot(e.clientX - st.x, e.clientY - st.y) < 6) return;
       st.active = true;
       e.preventDefault();
+      pos.current = { x: e.clientX, y: e.clientY };
+      if (!raf.current) raf.current = requestAnimationFrame(tick);
       setDrag({ id: st.id, label: st.label, x: e.clientX, y: e.clientY });
-      const el = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-slot]') as HTMLElement | null;
-      setOver(el?.dataset.slot ?? null);
+      setOver(target(e.clientX, e.clientY));
     };
     const up = (e: PointerEvent) => {
       const st = start.current;
       start.current = null;
+      pos.current = null;
+      if (raf.current) { cancelAnimationFrame(raf.current); raf.current = 0; }
       if (!st?.active) return;
       const el = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-slot]') as HTMLElement | null;
       setDrag(null);
@@ -131,6 +153,7 @@ function useDrag(onDrop: (id: string, slot: Slot) => void) {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', up);
+      if (raf.current) cancelAnimationFrame(raf.current);
     };
   }, []);
 
@@ -217,6 +240,12 @@ export function Lineup() {
   };
 
   const dressedSkaters = skaters.filter((p) => dressed.has(p.id));
+  /** Wo steht der Spieler gerade? (für die Spielerliste links) */
+  const placeOf = new Map<string, string>();
+  plan.forwardLines.forEach((l, i) => l.forEach((id, j) => placeOf.set(id, `S${i + 1} ${F_SLOTS[j]}`)));
+  plan.defensePairs.forEach((l, i) => l.forEach((id, j) => placeOf.set(id, `V${i + 1} ${D_SLOTS[j]}`)));
+  plan.goalies.forEach((id, j) => placeOf.set(id, j === 0 ? 'Start' : 'Backup'));
+  const GROUPS: [string, (p: Player) => boolean][] = [['Sturm', (p) => ['LW', 'C', 'RW'].includes(p.position)], ['Verteidigung', (p) => ['LD', 'RD'].includes(p.position)], ['Tor', (p) => p.position === 'G']];
 
   return (
     <div className="stack">
@@ -224,92 +253,108 @@ export function Lineup() {
           data-tip="Aufstellung nach Grundstärke automatisch bauen (Über-/Unterzahl inklusive)">
           Automatisch
         </button>} />
-      <p className="muted small">Spieler per Drag & Drop auf eine Position ziehen (am Handy über den Griff ⠿) – oder über ▾ aus der Liste wählen. Belegte Positionen werden getauscht. Die große Zahl ist die <b>aktuelle Stärke</b> (Fitness, Form, Moral), der Balken die Fitness.</p>
+      <p className="muted small">Spieler aus der Spielerliste (oder aus einer Reihe) per Drag & Drop auf eine Position ziehen – am Handy über den Griff ⠿; am Rand scrollt die Seite mit. Oder über ▾ aus der Liste wählen. Belegte Positionen werden getauscht. Die große Zahl ist die <b>aktuelle Stärke</b> (Fitness, Form, Moral), der Balken die Fitness.</p>
       {imports > rules.importSlotsGame && (
         <div className="alert">Zu viele Ausländer im Spieltagskader: {imports} von maximal {rules.importSlotsGame}. ★ = Importspieler</div>
       )}
       {msg && <div className="alert">{msg}</div>}
 
       <div className="lineup-grid">
-        <div className="stack">
-          {plan.forwardLines.map((_, i) => (
-            <section key={`f${i}`} className="card line-card">
-              <h3 className="row-between">{i + 1}. Sturmreihe <span className="row-gap"><span className="muted small" data-tip="Durchschnittliche aktuelle Stärke der Reihe">Ø {fmt1(toDisplay1(unitAvg(plan.forwardLines[i], F_SLOTS)))}</span><ChemChip ids={plan.forwardLines[i]} /></span></h3>
-              {pick({ k: 'F', i, j: 0 }, 'LW', skaters)}
-              {pick({ k: 'F', i, j: 1 }, 'C', skaters)}
-              {pick({ k: 'F', i, j: 2 }, 'RW', skaters)}
-            </section>
-          ))}
-          {plan.defensePairs.map((_, i) => (
-            <section key={`d${i}`} className="card line-card">
-              <h3 className="row-between">{i + 1}. Verteidigerpaar <span className="row-gap"><span className="muted small" data-tip="Durchschnittliche aktuelle Stärke des Paars">Ø {fmt1(toDisplay1(unitAvg(plan.defensePairs[i], D_SLOTS)))}</span><ChemChip ids={plan.defensePairs[i]} /></span></h3>
-              {pick({ k: 'D', i, j: 0 }, 'LD', skaters)}
-              {pick({ k: 'D', i, j: 1 }, 'RD', skaters)}
-            </section>
-          ))}
-          <section className="card line-card">
-            <h3>Torhüter</h3>
-            {pick({ k: 'G', j: 0 }, 'Start', goalies)}
-            {pick({ k: 'G', j: 1 }, 'Backup', goalies)}
-          </section>
-        </div>
-
-        <div className="stack">
-          <section className="card bench-card">
-            <h3>Tribüne <span className="muted small">· ziehen zum Einsetzen</span></h3>
-            <ul className="plain bench">
-              {bench.length === 0 && <li className="muted small">Alle Spieler im Kader.</li>}
-              {bench.map((p) => (
-                <li key={p.id} className={`row-between bench-item ${drag?.id === p.id ? 'dragging' : ''}`} {...handle(p)} onClick={() => openPlayer(p.id)}>
-                  <span className="bench-who"><span className="grip" aria-hidden>⠿</span><Avatar p={p} size={30} /><span className={`pos pos-${p.position}`}>{p.position}</span> <PlayerName p={p} /></span>
-                  <span className="row-gap"><FitnessBar value={p.condition.fitness} /><EffectiveBadge p={p} /></span>
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          <section className="card">
-            <div className="row-between">
-              <h3>Kapitän</h3>
-              <select className="select" value={plan.captain ?? ''} onChange={(e) => setMatchplan({ ...clone(plan), captain: e.target.value || null })} aria-label="Kapitän">
-                <option value="">Automatisch (bester Leader)</option>
-                {skaters.map((p) => <option key={p.id} value={p.id}>{p.lastName} ({p.position}, Führung {toDisplay(p.skater.leadership)})</option>)}
-              </select>
+        <aside className="card pool-card" aria-label="Alle Spieler">
+          <h3 className="row-between">Spieler <span className="muted small">{dressed.size} im Kader · {bench.length} Tribüne</span></h3>
+          {GROUPS.map(([g, of]) => (
+            <div key={g} className="pool-group">
+              <h4>{g}</h4>
+              <ul className="plain pool">
+                {[...players].filter(of).sort((a, b) => effectiveRating(b) - effectiveRating(a)).map((p) => {
+                  const at = placeOf.get(p.id);
+                  const inj = injuryStatus(p, world.date);
+                  return (
+                    <li key={p.id} className={`pool-item ${at ? '' : 'out'} ${drag?.id === p.id ? 'dragging' : ''}`} {...handle(p)} onClick={() => openPlayer(p.id)}>
+                      <span className="grip" aria-hidden>⠿</span>
+                      <span className={`pos pos-${p.position}`}>{p.position}</span>
+                      <span className="pool-name"><PlayerName p={p} />{isImport(p, 'DE') && <span className="imp" data-tip="Importspieler (Ausländerlizenz)">★</span>}{inj !== 'fit' && <span className="inj" data-tip={inj === 'injured' ? 'Verletzt' : 'Angeschlagen'}>✚</span>}</span>
+                      <span className={`pool-at ${at ? '' : 'muted'}`} data-tip={at ? 'Aktuelle Position in der Aufstellung' : 'Nicht im Spieltagskader'}>{at ?? 'Tribüne'}</span>
+                      <FitnessBar value={p.condition.fitness} />
+                      <EffectiveBadge p={p} />
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
-            <p className="muted small">Der Kapitän zählt doppelt fürs Teamklima und verstärkt den Leader-Effekt seiner Reihe.</p>
-          </section>
-
-          <section className="card">
-            <div className="row-between">
-              <h3>Eiszeit</h3>
-              <select className="select" value={preset} onChange={(e) => {
-                const v = SHARES[e.target.value]; if (!v) return;
-                setMatchplan({ ...clone(plan), forwardShares: v.f, defenseShares: v.d });
-              }} aria-label="Eiszeitverteilung">
-                <option value="balanced">Ausgeglichen</option>
-                <option value="standard">Standard</option>
-                <option value="top">Topreihen stark</option>
-                {preset === 'custom' && <option value="custom">Individuell</option>}
-              </select>
-            </div>
-            <p className="muted small">Sturm {plan.forwardShares.map((x) => Math.round(x * 100)).join(' / ')} % · Verteidigung {plan.defenseShares.map((x) => Math.round(x * 100)).join(' / ')} %. Viel Eiszeit kostet Fitness – bei dichtem Spielplan lohnt es sich, die Last zu verteilen.</p>
-          </section>
-
-          {[0, 1].map((i) => (
-            <section key={`pp${i}`} className="card line-card special">
-              <h3>Überzahl {i + 1}</h3>
-              {[0, 1, 2].map((j) => pick({ k: 'PPF', i, j }, 'F', dressedSkaters, offenseRating))}
-              {[0, 1].map((j) => pick({ k: 'PPD', i, j }, 'D', dressedSkaters, offenseRating))}
-            </section>
           ))}
-          {[0, 1].map((i) => (
-            <section key={`pk${i}`} className="card line-card special">
-              <h3>Unterzahl {i + 1}</h3>
-              {[0, 1].map((j) => pick({ k: 'PKF', i, j }, 'F', dressedSkaters, defenseRating))}
-              {[0, 1].map((j) => pick({ k: 'PKD', i, j }, 'D', dressedSkaters, defenseRating))}
+        </aside>
+
+        <div className="stack">
+          <div className="lines-grid">
+            {plan.forwardLines.map((_, i) => (
+              <section key={`f${i}`} className="card line-card">
+                <h3 className="row-between">{i + 1}. Sturmreihe <span className="row-gap"><span className="muted small" data-tip="Durchschnittliche aktuelle Stärke der Reihe">Ø {fmt1(toDisplay1(unitAvg(plan.forwardLines[i], F_SLOTS)))}</span><ChemChip ids={plan.forwardLines[i]} /></span></h3>
+                {pick({ k: 'F', i, j: 0 }, 'LW', skaters)}
+                {pick({ k: 'F', i, j: 1 }, 'C', skaters)}
+                {pick({ k: 'F', i, j: 2 }, 'RW', skaters)}
+              </section>
+            ))}
+            {plan.defensePairs.map((_, i) => (
+              <section key={`d${i}`} className="card line-card">
+                <h3 className="row-between">{i + 1}. Verteidigerpaar <span className="row-gap"><span className="muted small" data-tip="Durchschnittliche aktuelle Stärke des Paars">Ø {fmt1(toDisplay1(unitAvg(plan.defensePairs[i], D_SLOTS)))}</span><ChemChip ids={plan.defensePairs[i]} /></span></h3>
+                {pick({ k: 'D', i, j: 0 }, 'LD', skaters)}
+                {pick({ k: 'D', i, j: 1 }, 'RD', skaters)}
+              </section>
+            ))}
+            <section className="card line-card">
+              <h3>Torhüter</h3>
+              {pick({ k: 'G', j: 0 }, 'Start', goalies)}
+              {pick({ k: 'G', j: 1 }, 'Backup', goalies)}
             </section>
-          ))}
+          </div>
+
+          <div className="lines-grid">
+            {[0, 1].map((i) => (
+              <section key={`pp${i}`} className="card line-card special">
+                <h3>Überzahl {i + 1}</h3>
+                {[0, 1, 2].map((j) => pick({ k: 'PPF', i, j }, 'F', dressedSkaters, offenseRating))}
+                {[0, 1].map((j) => pick({ k: 'PPD', i, j }, 'D', dressedSkaters, offenseRating))}
+              </section>
+            ))}
+            {[0, 1].map((i) => (
+              <section key={`pk${i}`} className="card line-card special">
+                <h3>Unterzahl {i + 1}</h3>
+                {[0, 1].map((j) => pick({ k: 'PKF', i, j }, 'F', dressedSkaters, defenseRating))}
+                {[0, 1].map((j) => pick({ k: 'PKD', i, j }, 'D', dressedSkaters, defenseRating))}
+              </section>
+            ))}
+          </div>
           <p className="muted small">In Über- und Unterzahl zeigt die Zahl die (aktuelle) Offensiv- bzw. Defensivstärke.</p>
+
+          <div className="lines-grid">
+            <section className="card">
+              <div className="row-between">
+                <h3>Kapitän</h3>
+                <select className="select" value={plan.captain ?? ''} onChange={(e) => setMatchplan({ ...clone(plan), captain: e.target.value || null })} aria-label="Kapitän">
+                  <option value="">Automatisch (bester Leader)</option>
+                  {skaters.map((p) => <option key={p.id} value={p.id}>{p.lastName} ({p.position}, Führung {toDisplay(p.skater.leadership)})</option>)}
+                </select>
+              </div>
+              <p className="muted small">Der Kapitän zählt doppelt fürs Teamklima und verstärkt den Leader-Effekt seiner Reihe.</p>
+            </section>
+
+            <section className="card">
+              <div className="row-between">
+                <h3>Eiszeit</h3>
+                <select className="select" value={preset} onChange={(e) => {
+                  const v = SHARES[e.target.value]; if (!v) return;
+                  setMatchplan({ ...clone(plan), forwardShares: v.f, defenseShares: v.d });
+                }} aria-label="Eiszeitverteilung">
+                  <option value="balanced">Ausgeglichen</option>
+                  <option value="standard">Standard</option>
+                  <option value="top">Topreihen stark</option>
+                  {preset === 'custom' && <option value="custom">Individuell</option>}
+                </select>
+              </div>
+              <p className="muted small">Sturm {plan.forwardShares.map((x) => Math.round(x * 100)).join(' / ')} % · Verteidigung {plan.defenseShares.map((x) => Math.round(x * 100)).join(' / ')} %. Viel Eiszeit kostet Fitness – bei dichtem Spielplan lohnt es sich, die Last zu verteilen.</p>
+            </section>
+          </div>
         </div>
       </div>
       {drag && <div className="drag-ghost" style={{ left: drag.x + 12, top: drag.y + 8 }}>{drag.label}</div>}

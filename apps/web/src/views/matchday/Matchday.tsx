@@ -122,7 +122,7 @@ export function Matchday({ onTraining, onLeague, onLineup }: { onTraining: () =>
   // --- Sommerpause (Saisonende bis Saisonstart)
   if (offseasonPhase(world) !== null) return <Offseason />;
 
-  // Wochenablauf: erst die Woche starten (Training), dann die Spieltage der Woche
+  // Wochenablauf: erst „Zum nächsten Spiel“ (Training bis zum Spieltag), dann die Spieltage der Woche
   const week = weekStatus(world, club.id);
   // Nur ein gültiges Ereignis blockiert (ein veraltetes ohne Karte darf die Woche nicht festhalten)
   const pend = pendingCtx(world, club.id);
@@ -193,7 +193,7 @@ export function Matchday({ onTraining, onLeague, onLineup }: { onTraining: () =>
           ) : weekDone ? (
             <button className="btn primary" onClick={() => setAckWeek(curStart)} disabled={locked} data-tip="Die Woche ist gespielt – weiter zur Planung der nächsten Woche">Nächste Woche starten</button>
           ) : needsStart ? (
-            <button className="btn primary" onClick={startWeek} disabled={locked}>Woche starten</button>
+            <button className="btn primary" onClick={startWeek} disabled={locked} data-tip="Spielt die Trainingstage (und Termine) bis zum nächsten Spiel durch – danach kommt die Aufstellung, dann das Spiel.">Zum nächsten Spiel</button>
           ) : next ? (
             <>
               <button className="btn primary" onClick={playLive} disabled={locked || !lineupOk}>{busy === 'live' ? 'Lade …' : `Live: ${next.home === club.id ? 'gegen' : 'bei'} ${clubById.get(next.home === club.id ? next.away : next.home)!.shortName}`}</button>

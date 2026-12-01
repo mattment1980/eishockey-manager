@@ -4,6 +4,10 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 01.12.2026 **Paket „Bedienung 3“** (Zweig `bedienung-3`, Wunsch Matthias):
+  - **T-11** Knopf „Woche starten“ heißt jetzt **„Zum nächsten Spiel“** (mit Tooltip); Texte in Wochenplan, Tour und `docs/training.md` angepasst. „Nächste Woche starten“ nach dem letzten Spiel bleibt.
+  - **T-09** Aufstellung neu: links die **vollständige Spielerliste** (Sturm, Verteidigung, Tor; je Spieler aktuelle Position wie „S2 LW“ oder „Tribüne“, Fitness, Stärke, ✚ verletzt), am PC unter der Kopfzeile fest stehend; rechts die Reihen, Über-/Unterzahl, Kapitän und Eiszeit untereinander. Beim Ziehen scrollt die Seite am oberen/unteren Rand mit – jede Position ist per Drag & Drop erreichbar. Am Handy Liste oben (eigener Scrollbereich), Ziehen über den Griff ⠿, Auswahl ▾ bleibt.
+  - Reiner Oberflächen-Umbau: Fingerabdruck gleich der Basis.
 - 01.12.2026 **Paket „Bedienung 2“** (online 01.12.2026, Zweig `bedienung-2`, aus Matthias' Test):
   - **L-06 Spielberichte:** Jedes Spiel speichert Drittelergebnisse, Torfolge (Zeit, Schütze, Vorlagen, Über-/Unterzahl), Strafen, Torhüter-Werte und Penaltyschießen (`FixtureResult.periods/goals/pens/gk/so`, gebaut in `reportOf`, `matchday.ts`; ca. 1,3 MB je Saison im Spielstand). Fenster `GameReport` öffnet per Klick auf „Letztes Spiel“ in der Kopfzeile, ein Ergebnis im Ticker, im Spielplan, im Formstreifen und in den Ergebnissen der Woche. Spiele vor dem 01.12.2026 zeigen nur Statistik.
   - **W-09 Finanz-Historie:** Beim Saisonwechsel wird die Abschlussbilanz gesichert (`finances.history`: Etat, Gehaltsrahmen, Kontostand, Summen je Posten; beim Manager zusätzlich die Monate). Reiter Finanzen: Saison wählen. Erste Einträge ab dem nächsten Saisonwechsel.

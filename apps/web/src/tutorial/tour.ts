@@ -48,7 +48,7 @@ export const TOUR: TourStep[] = [
     tab: 'lineup',
     target: 'tab-lineup',
     title: 'Reihen',
-    text: 'Vier Sturmreihen, drei Verteidigerpaare, zwei Torhüter. Wer auf einer fremden Position spielt, verliert an Stärke. Achte auf die Ausländerlizenzen – zu viele Importspieler im Aufgebot sperren den Spieltag.',
+    text: 'Vier Sturmreihen, drei Verteidigerpaare, zwei Torhüter. Links steht die ganze Mannschaft – ziehe Spieler von dort auf eine Position. Wer auf einer fremden Position spielt, verliert an Stärke. Achte auf die Ausländerlizenzen – zu viele Importspieler im Aufgebot sperren den Spieltag.',
   },
   {
     id: 'tactics',
@@ -76,7 +76,7 @@ export const TOUR: TourStep[] = [
     tab: 'match',
     target: 'tab-match',
     title: 'Die Woche',
-    text: 'Hier läuft die Zeit. Erst planst du die Woche und klickst „Woche starten“, dann folgen die Spiele. Taucht eine Entscheidung auf (Termin, Zwischenfall), musst du sie zuerst treffen – oder du lässt den Co-Trainer entscheiden.',
+    text: 'Hier läuft die Zeit. Erst planst du die Woche und klickst „Zum nächsten Spiel“ – dann laufen die Trainingstage durch und das Spiel steht an. Taucht eine Entscheidung auf (Termin, Zwischenfall), musst du sie zuerst treffen – oder du lässt den Co-Trainer entscheiden.',
   },
   {
     id: 'play',

@@ -1,6 +1,6 @@
 # Backlog – einzige Liste offener Punkte
 
-Stand: 30.11.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdokumenten bzw. im Claude-Projekt.
+Stand: 01.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdokumenten bzw. im Claude-Projekt.
 
 ## Regeln (Entscheidung Matthias 30.11.2026)
 
@@ -15,17 +15,13 @@ Stand: 30.11.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 
 ## 1 · Jetzt (höchstens 3, mit „fertig, wenn …“)
 
-Noch leer – nächste Triage mit Matthias (Vorschlag: E-05 zusammen mit E-03 planen).
+Noch leer – als Nächstes E-05 + E-03 (Fach 4).
 
 ## 2 · Offene ToDos / Issues
 
 **Aus Matthias' eigenem Test (2 Saisons, 30.11.2026)**
 - **E-05** Pop-up bei Ereignissen unter der Woche (z. B. Verletzung) statt nur Nachrichtenzeile · M · Teil von E-03 (Info-Fenster), gemeinsam planen
 - **X-04** Feste Zahlen aus Engine (`engine/shots.ts`, `phases.ts`, `modifiers.ts`), Entwicklung (`development.ts`), Spielerpräferenzen (`market/valuation.ts`), Training (`training.ts`), Weltgenerator (`data/generator.ts`) nach `config/` – nur, wenn dort gedreht werden soll · M
-
-**Matthias 01.12.2026**
-- **T-11** Knopf „Woche starten“ (Reiter Woche, Phase 1 · Woche planen) umbenennen in **„Zum nächsten Spiel“** (Entscheidung Matthias 01.12.2026) – der Knopf spielt die Trainingstage bis zum nächsten Spiel durch · S · `web/src/views/matchday/Matchday.tsx` Z. 196, dazu Tooltip, Tour/Hilfeseite und Texte, die „Woche starten“ nennen (z. B. `Week.tsx`)
-- **T-09** Aufstellung: Drag & Drop in die unteren Reihen (z. B. Bank → Verteidigung 3) unmöglich, weil die Seite beim Ziehen nicht nach unten scrollt · M · Vorschlag Matthias: links die **vollständige Spielerliste** (alle Spieler, nicht nur die Bank) fest stehend und ohne Scrollen, rechts daneben die Reihen in eigenem Scrollbereich → jeder Spieler ist für jede Reihe per Drag & Drop erreichbar. Zusätzlich: automatisches Scrollen beim Ziehen am Rand; Handy (Griff ⠿ bzw. Tippen statt Ziehen) prüfen. `web/src/views/lineup/Lineup.tsx`; Bildschirmfotos PC/Handy
 
 ## 3 · Balancing-Issues (Prio 2, nach den Offenen ToDos)
 
@@ -34,7 +30,9 @@ Noch leer – nächste Triage mit Matthias (Vorschlag: E-05 zusammen mit E-03 pl
 
 ## 4 · Als Nächstes (beschlossen, Reihenfolge fest)
 
-1. **E-05** Pop-up bei Ereignissen unter der Woche – zusammen mit E-03 (Info-Fenster) planen
+Reihenfolge Matthias 01.12.2026:
+1. **E-05 + E-03** Pop-up / Info-Fenster bei Ereignissen unter der Woche – erst Bestandsaufnahme der Ereignisse (Fenster ja/nein, Bild), dann bauen
+2. **M-02 + M-01** Balancing: hohe Ergebnisse, Fitness (Fach 3) – erst messen, dann drehen
 
 **Nach der Feature-Pause** (ruht, Reihenfolge bleibt):
 - **L-02** Lieferung 3: Spielernoten 1–6 und Magazin „Eiszeit“ für alle Ligen · L · Konzepte im Projekt `spielernoten.md`, `magazin-eiszeit.md`

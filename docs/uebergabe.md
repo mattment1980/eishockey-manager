@@ -12,7 +12,7 @@ Dieses Dokument bleibt kurz: nur Stand, nächste Schritte und Wegweiser. Verlauf
 
 ## Nächste Schritte
 
-Nur Fach 1 „Jetzt“ in `docs/backlog.md` (dort die einzige Liste mit Regeln). Stand 01.12.2026: Feature-Pause; Pakete „Bugs & Bedienung“ und „Bedienung 2“ (Spielberichte, Finanz-Historie, Teamwerte im Training, Formabzug bei Verletzung) online; als Nächstes Triage (Vorschlag E-05 mit E-03). Paket „Kleinkram“ und W-07 Playoff-Einnahmen online (30.11.2026).
+Nur Fach 1 „Jetzt“ in `docs/backlog.md` (dort die einzige Liste mit Regeln). Stand 01.12.2026: Feature-Pause; Pakete „Bugs & Bedienung“ und „Bedienung 2“ (Spielberichte, Finanz-Historie, Teamwerte im Training, Formabzug bei Verletzung) online; dazu „Bedienung 3“ (T-11 Knopf „Zum nächsten Spiel“, T-09 Aufstellung mit Spielerliste). Reihenfolge danach (Matthias): E-05 + E-03, dann Balancing M-02 + M-01. Paket „Kleinkram“ und W-07 Playoff-Einnahmen online (30.11.2026).
 
 ## Wegweiser
 
