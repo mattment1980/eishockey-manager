@@ -4,7 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
-- 01.12.2026 **Paket „Bedienung 3“** (Zweig `bedienung-3`, Wunsch Matthias):
+- 01.12.2026 **Paket „Bedienung 3“** (online 01.12.2026, Zweig `bedienung-3`, Wunsch Matthias):
   - **T-11** Knopf „Woche starten“ heißt jetzt **„Zum nächsten Spiel“** (mit Tooltip); Texte in Wochenplan, Tour und `docs/training.md` angepasst. „Nächste Woche starten“ nach dem letzten Spiel bleibt.
   - **T-09** Aufstellung neu: links die **vollständige Spielerliste** (Sturm, Verteidigung, Tor; je Spieler aktuelle Position wie „S2 LW“ oder „Tribüne“, Fitness, Stärke, ✚ verletzt), am PC unter der Kopfzeile fest stehend; rechts die Reihen, Über-/Unterzahl, Kapitän und Eiszeit untereinander. Beim Ziehen scrollt die Seite am oberen/unteren Rand mit – jede Position ist per Drag & Drop erreichbar. Am Handy Liste oben (eigener Scrollbereich), Ziehen über den Griff ⠿, Auswahl ▾ bleibt.
   - Reiner Oberflächen-Umbau: Fingerabdruck gleich der Basis.
