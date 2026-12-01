@@ -15,7 +15,7 @@ Stand: 01.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 
 ## 1 · Jetzt (höchstens 3, mit „fertig, wenn …“)
 
-Leer – W-12 und W-13 auf Zweig `triage-3` erledigt (wartet auf Freigabe); nächste Triage mit Matthias.
+Leer – W-12 und W-13 online 01.12.2026; nächste Triage mit Matthias.
 
 ## 2 · Offene ToDos / Issues
 

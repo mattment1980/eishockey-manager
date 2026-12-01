@@ -4,7 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
-- 01.12.2026 **Triage: W-12 + W-13** (Zweig `triage-3`, Triage Matthias 01.12.2026):
+- 01.12.2026 **Triage: W-12 + W-13** (online 01.12.2026, Zweig `triage-3`, Triage Matthias 01.12.2026):
   - **W-13 Tausch bei vollem Kader:** Ab 6 % freiem Rahmen darf die KI einen Spieler über `ROSTER_CAP` verpflichten und löst danach den Schwächsten einer Positionsgruppe über ihrem Ziel gegen Abfindung (50 % der Restkosten) auf (`aiRosterTrim` in `market/release.ts`, `AI_MONEY.SWAP_*`); ebenso beim Aufrüsten im Sommer (`summerUpgrades`). Liga 1: Rahmen 92 → 97 % genutzt, Ergebnis +4,0 → +0,4 % vom Umsatz, Preis-Index nach 10 Saisons 1,23 → 1,04.
   - **W-12 Startwelt:** Generator rechnet Nebenleistungen in den Kader ein und passt nach der Etatplanung ein zweites Mal an; `SALARY.FIT_SHARE` 0,95 → 0,99. Startkader 108–113 % → 96–98 % des Gehaltsrahmens; Startstärke Liga 1/2/3 ≈ −0,15/−0,35/−0,4 (Liga 3 startet bei ≈ 8,1–8,5 und steigt in 10 Saisons auf Ø 8,8).
   - Wirtschaft im Langzeit-Test (5 Welten × 10 Saisons, gegenüber Balancing 2): Sanierungsfälle 4,0 → 3,1 je Sommer, Oberliga-Vereine im Minus 27 → 19 %, Insolvenzen 0,2 je Welt. Stärke-Drift Liga 2/3 +0,8/+0,9 (Startkader schwächer, gelb).
