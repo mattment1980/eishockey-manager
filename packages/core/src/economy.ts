@@ -7,6 +7,7 @@ import { sponsorAnnual, sponsorMonth, sponsorSeasonEnd } from './sponsors/index.
 import { beginSeasonStadium, expectedHomeGame, expectedShopSeason, settleHomeGame, shopMonth, stadiumMonth, type GameForecast } from './stadium/index.ts';
 import { E, PLAN, DEBT, BUDGET_PLAN, CALC, MARKET_VALUE, BACKER, INVEST, AI_MONEY } from './config/economy.ts';
 import { marketValue } from './marketValue.ts';
+import { phasedByLevel } from './promotion.ts';
 import { SLOT } from './sponsors/catalog.ts';
 import { activeDeals } from './sponsors/offers.ts';
 import { isHuman } from './managers.ts';
@@ -86,7 +87,7 @@ function homeGames(world: World, clubId: string): number {
  * (Marktwert) und Boni, Medien, Heimspiele (Tickets, Catering netto), Fanshop netto, Playoff-Heimspiele nach Saisonziel.
  */
 export function expectedIncome(world: World, club: Club, goal: Club['seasonGoal'] = club.seasonGoal): { sponsors: number; media: number; matchday: number; playoffs: number; backer: number; total: number } {
-  const lf = leagueOfClub(world, club.id).budgetFactor;
+  const lf = phasedByLevel(world, club.id, (lv) => world.leagues.find((l) => l.level === lv)?.budgetFactor ?? leagueOfClub(world, club.id).budgetFactor);
   const mv = marketValue(world, club).total;
   const deals = activeDeals(club, world.season);
   const taken = new Set(deals.map((d) => d.slot));

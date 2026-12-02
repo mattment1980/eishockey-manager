@@ -67,9 +67,10 @@ export const FRESH_LEVELS: [number, number][] = [[26, 0.35], [4, 0.35], [-14, 0.
  * Anzahl = freie Ausländerlizenzen der Stufe × `perSlot` + `extra` (höchstens `max`), Stärke intern (130 = Anzeige 13).
  * Damit finden die Vereine der 1. Liga genug Verstärkung für ihren Etat (Balancing der Ligen, 29.11.2026).
  * S-17 (01.12.2026): Stufe 1 perSlot 1,5 → 1, extra 8 → 4, max 40 → 30 – ein Großteil blieb ohne Verein liegen.
+ * M-06 (02.12.2026): Stufe 1 perSlot 1 → 0,8, extra 4 → 0 – Aufsteiger kauften sich mit frischen starken Ausländern in Liga 1 ein.
  */
 export const STRONG_IMPORTS: Record<number, { quality: number; sd: number; age: [number, number]; perSlot: number; extra: number; max: number }> = {
-  1: { quality: 136, sd: 7, age: [23, 30], perSlot: 1, extra: 4, max: 30 },
+  1: { quality: 136, sd: 7, age: [23, 30], perSlot: 0.8, extra: 0, max: 30 },
   2: { quality: 112, sd: 6, age: [22, 31], perSlot: 0.5, extra: 2, max: 12 },
 };
 

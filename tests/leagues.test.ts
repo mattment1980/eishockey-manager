@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { World, Terms } from '@ehm/schema';
 import { WorldSchema } from '@ehm/schema';
 import * as core from '@ehm/core';
+import { phasedByLevel, PROMOTION } from '@ehm/core';
 import { generateWorld, advanceOffseason, offseasonPhase } from '@ehm/data';
 
 const base = generateWorld(2031);
@@ -166,5 +167,22 @@ describe('Ligensystem', () => {
     const w1 = core.toggleScoutLeague(w0, me, 'de-1');
     expect(w1.scouting[me].leagues).toEqual(['de-1']);
     expect(core.toggleScoutLeague(w1, me, 'de-1').scouting[me].leagues).toEqual([]);
+  });
+});
+
+describe('M-06 Aufsteiger wachsen stufenweise in die neue Liga', () => {
+  const arch = (season: number, leagueId: string) => ({ season, leagueId, table: [{ clubId: 'X' }] });
+  const mk = (archive: unknown[]) => ({
+    leagues: [{ id: 'L1', level: 1 }, { id: 'L2', level: 2 }],
+    clubs: [{ id: 'X', leagueId: 'L1' }],
+    archive,
+  }) as never;
+  const base = (lv: number) => (lv === 1 ? 100 : 40);
+  it('1. Jahr, 2. Jahr, danach voll; ohne Aufstieg voll', () => {
+    expect(phasedByLevel(mk([arch(2026, 'L2')]), 'X', base)).toBeCloseTo(40 + 60 * PROMOTION.PHASE[0]);
+    expect(phasedByLevel(mk([arch(2027, 'L1'), arch(2026, 'L2')]), 'X', base)).toBeCloseTo(40 + 60 * PROMOTION.PHASE[1]);
+    expect(phasedByLevel(mk([arch(2028, 'L1'), arch(2027, 'L1'), arch(2026, 'L2')]), 'X', base)).toBe(100);
+    expect(phasedByLevel(mk([]), 'X', base)).toBe(100);
+    expect(phasedByLevel(mk([arch(2026, 'L1')]), 'X', base)).toBe(100);
   });
 });

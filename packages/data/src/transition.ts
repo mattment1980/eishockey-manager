@@ -2,7 +2,7 @@ import type { World, Player, News, Position } from '@ehm/schema';
 import { makeContract, EMPTY_MARKET } from '@ehm/schema';
 import {
   Rng, overall, toDisplay, ageOn, beginSeason, seedChemistry, refreshLineup, standardTerms, contractCost, TARGET,
-  regionOf, restructureFailures, DEBT, AI_MONEY, FREE_AGENTS, releasePlayer, releaseFee, scarcityUpdate, fansChange, MARKET_VALUE, marketPriceUpdate, addNews, myNews, marketSalary, archiveSeason, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium,
+  PROMOTION, regionOf, restructureFailures, DEBT, AI_MONEY, FREE_AGENTS, releasePlayer, releaseFee, scarcityUpdate, fansChange, MARKET_VALUE, marketPriceUpdate, addNews, myNews, marketSalary, archiveSeason, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium,
 } from '@ehm/core';
 import type { Club, League } from '@ehm/schema';
 import { NEWCOMER_CITIES, NEWCOMER_COLORS, NEWCOMER_NICKS, REAL_COMBOS, STRONG_IMPORTS, FRESH_LEVELS } from './leagueSystem.ts';
@@ -46,6 +46,13 @@ export function seasonTransition(input: World): World {
     say(bankrupt.has(id) ? `Insolvenz: ${name} hat das Sanierungsziel verfehlt und meldet den Spielbetrieb ab.` : `Zwangsabstieg: ${name} hat das Sanierungsziel verfehlt und erhält keine Lizenz für die bisherige Liga.`, human.has(id));
   }
   const budgetFactorOf = (id: string | undefined) => world.leagues.find((l) => l.id === id)?.budgetFactor ?? 1;
+  // M-06: Aufsteiger wachsen stufenweise in die neue Liga (1. Jahr PROMOTION.PHASE[0] des Sprungs); Absteiger sofort voll
+  const levelOfId = (id: string | undefined) => world.leagues.find((l) => l.id === id)?.level ?? 99;
+  const stepFactor = (from: string | undefined, to: string | undefined) => {
+    const a = budgetFactorOf(from), b = budgetFactorOf(to);
+    const share = levelOfId(to) < levelOfId(from) ? PROMOTION.PHASE[0] ?? 1 : 1;
+    return (a + (b - a) * share) / a;
+  };
   const levelOf = (leagueId: string) => world.leagues.find((l) => l.id === leagueId)?.level ?? 9;
   const oldLevel = new Map(world.clubs.map((c) => [c.id, levelOf(c.leagueId)]));
   const newLevel = (clubId: string) => levelOf(lg.league.get(clubId) ?? '');
@@ -188,9 +195,9 @@ export function seasonTransition(input: World): World {
     ...w,
     clubs: w.clubs.map((c) => (lg.league.get(c.id) !== c.leagueId ? { ...c, leagueId: lg.league.get(c.id) ?? c.leagueId, rivals: [],
       // Etat folgt dem Niveau der neuen Liga
-      finances: { ...c.finances, budget: Math.round((c.finances.budget * budgetFactorOf(lg.league.get(c.id)) / budgetFactorOf(c.leagueId)) / 10_000) * 10_000 }, matchplan: toRegional.has(c.id) ? null : c.matchplan, controller: toRegional.has(c.id) ? { type: 'ai' as const } : c.controller,
+      finances: { ...c.finances, budget: Math.round((c.finances.budget * stepFactor(c.leagueId, lg.league.get(c.id))) / 10_000) * 10_000 }, matchplan: toRegional.has(c.id) ? null : c.matchplan, controller: toRegional.has(c.id) ? { type: 'ai' as const } : c.controller,
       // Ligaklausel: laufende Sponsorenverträge folgen dem Niveau der neuen Liga (sonst fehlt Aufsteigern fast der ganze Etat)
-      sponsors: toRegional.has(c.id) ? { ...c.sponsors, deals: [], offers: [] } : { ...c.sponsors, deals: c.sponsors.deals.map((d) => ({ ...d, base: Math.round((d.base * budgetFactorOf(lg.league.get(c.id)) / budgetFactorOf(c.leagueId)) / 1000) * 1000 })), offers: [] } } : c)),
+      sponsors: toRegional.has(c.id) ? { ...c.sponsors, deals: [], offers: [] } : { ...c.sponsors, deals: c.sponsors.deals.map((d) => ({ ...d, base: Math.round((d.base * stepFactor(c.leagueId, lg.league.get(c.id))) / 1000) * 1000 })), offers: [] } } : c)),
     staff: w.staff.map((s) => (s.contract && toRegional.has(s.contract.clubId) ? { ...s, contract: null } : s)),
   };
   // Folgen für den Manager: Zwangsabstieg kostet Vertrauen, Insolvenz beendet das Spiel
