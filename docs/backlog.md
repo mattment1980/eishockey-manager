@@ -1,6 +1,6 @@
 # Backlog – einzige Liste offener Punkte
 
-Stand: 01.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdokumenten bzw. im Claude-Projekt.
+Stand: 02.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdokumenten bzw. im Claude-Projekt.
 
 ## Regeln (Entscheidung Matthias 30.11.2026)
 
@@ -15,9 +15,9 @@ Stand: 01.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 
 ## 1 · Jetzt (höchstens 3, mit „fertig, wenn …“)
 
-Leer – S-20 Auto-Aufstellung online 02.12.2026 (siehe CHANGELOG); nächste Triage mit Matthias.
+- **T-18 + S-21** gebaut (Zweig `t18-s21`), wartet auf Freigabe – fertig, wenn online (Details CHANGELOG 02.12.2026).
 
-Vorschlag 01.12.2026: W-14 Zuschauer/Hallenmiete (eigene Lieferung), T-18 + S-21 – Reihenfolge in der nächsten Triage bestätigen.
+Danach (Triage 02.12.2026): **W-14** Zuschauer/Hallenmiete als eigene Lieferung.
 
 ## 2 · Offene ToDos / Issues
 
@@ -25,9 +25,7 @@ Vorschlag 01.12.2026: W-14 Zuschauer/Hallenmiete (eigene Lieferung), T-18 + S-21
 - **X-04** Feste Zahlen aus Engine (`engine/shots.ts`, `phases.ts`, `modifiers.ts`), Entwicklung (`development.ts`), Spielerpräferenzen (`market/valuation.ts`), Training (`training.ts`), Weltgenerator (`data/generator.ts`) nach `config/` – nur, wenn dort gedreht werden soll · M
 
 **Aus Matthias' Test (01.12.2026)**
-- **T-18** Tag der Leistungstests (Entwicklung am Saisonende): alle Spieler untereinander in einer Liste statt ein Bildschirm je Spieler mit „Nächster Spieler“ – die Ergebnisse trotzdem nacheinander aufdecken (Messung/Hochzählen Zeile für Zeile, automatisch), damit man nicht so viel klicken muss · S–M · `components/testday/TestDayShow.tsx` (Schritt `player`, `CountUp`), Kommentare `testday/comments.ts`; „Rest überspringen“ = alles sofort aufdecken; Nachwuchsjahrgang danach unverändert
 - **W-14** Große Hallen bleiben leer, Playoffs nicht voller als die Hauptrunde (Matthias: Hamburg, Fanbasis 98, 14.100 Plätze, normale Preise → Ø 7.900, Spiel 7 Playoffs < 8.000) · M · Befund (01.12.2026, `core/stadium/demand.ts`): (1) Fanbasis ist auf 100 gedeckelt, der Generator setzt sie aus Kapazität/80 (`data/generator.ts`) → jede Halle ab ≈ 8.000 Plätzen startet bei 100; Grundnachfrage dann höchstens 100 × 76 × 0,9 × 0,91 ≈ 6.200 (Liga 1), mit allen Zuschlägen ≈ 8–9.000 – Stadtgröße/`cityClass` und Hallengröße fließen nicht ein, 14.000 sind praktisch unerreichbar. (2) Playoffs: Nachfrage nur +14–26 % (`DEMAND.PLAYOFFS` 0,1 + 0,04/Runde, seit W-07 gesenkt), gleichzeitig Playoff-Aufschlag +25 % auf die Preise (Akzeptanz nur +15 %) und keine Dauerkarten-Garantie (92 % erscheinen nur in der Hauptrunde) → Playoff-Spiele kaum voller, teils leerer. Vorschlag: Grundnachfrage zusätzlich an Stadtgröße/Einzugsgebiet koppeln (oder Fanbasis-Skala ohne harten Deckel), Playoff-Nachfrage spätester Runden deutlich höher (Spiel 7 / Finale ausverkauft bei ordentlicher Fanbasis), Dauerkarten-Vorkaufsrecht für Playoffs; dabei W-07-Ziel (Playoff-Einnahmen) und Auslastungsziele (Liga 1 ≈ 82 %) halten. **Gegenhebel (Matthias 01.12.2026):** Auslastung hoch + Kosten hoch, Ergebnis ± gleich – große Hallen über höhere Miete je Platz (`ARENA_PER_SEAT`, ggf. gestaffelt nach Kapazität, `core/costs.ts` `arenaPerGame`) gegenrechnen, sodass Vereine weiter nur knapp im Plus sind (< 1 Mio. € Gewinn/Saison). Feinbalancing ohnehin erneut bei S-02 Stadionausbau und S-01 Jugendarbeit · prüfen mit `npx tsx scripts/econ-check.ts`, `wirtschaft-check.ts`, `playoff-check.ts` · Review 3: die 54 festen Zahlen in `stadium/demand.ts` dabei nach `config/stadium.ts` holen
-- **S-21** Namen wiederholen sich zu oft – Namensdatenbank erweitern · M · `packages/data/src/names.ts`: deutsch 40 Vor-/50 Nachnamen, übrige Herkünfte nur 5–15 je Liste; Ziel deutlich mehr je Herkunft (z. B. 150+/250+ deutsch, 40+/60+ sonst) und Doppelte (gleicher Vor- + Nachname) bei der Erzeugung vermeiden; gilt für neue Spieler/Talente, bestehende Spielstände unverändert
 
 
 ## 3 · Balancing-Issues (Prio 2, nach den Offenen ToDos)

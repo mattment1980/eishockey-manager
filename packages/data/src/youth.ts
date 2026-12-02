@@ -1,6 +1,6 @@
 import type { World, Position, News } from '@ehm/schema';
 import { Rng, academyRating, aiYouthDecisions, YOUTH, levelOfClub, INVEST } from '@ehm/core';
-import { WorldGenerator } from './generator.ts';
+import { namesInUse, WorldGenerator } from './generator.ts';
 import { isHuman } from '@ehm/core';
 
 /**
@@ -14,7 +14,7 @@ export const YOUTH_BASE = 72;
 
 export function youthIntake(world: World, year: number): World {
   const rng = new Rng(`${world.seed}:nachwuchs:${year}`);
-  const gen = new WorldGenerator({ seed: world.seed + year * 104729, season: year, idPrefix: `y${year}-` });
+  const gen = new WorldGenerator({ seed: world.seed + year * 104729, season: year, idPrefix: `y${year}-`, takenNames: namesInUse(world) });
   const players = [...world.players];
   const news: News[] = [];
   const date = `${year}-07-15`;

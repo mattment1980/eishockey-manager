@@ -135,7 +135,7 @@ export const TACTIC_OPTIONS: { [K in keyof Tactics]: { title: string; options: O
 
 export const NATION_LABEL: Record<string, string> = {
   DE: 'Deutschland', CA: 'Kanada', US: 'USA', SE: 'Schweden', FI: 'Finnland', CZ: 'Tschechien',
-  SK: 'Slowakei', LV: 'Lettland', AT: 'Österreich',
+  SK: 'Slowakei', LV: 'Lettland', AT: 'Österreich', CH: 'Schweiz', NO: 'Norwegen', DK: 'Dänemark', SI: 'Slowenien',
 };
 
 export const euro = (v: number) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(v);
