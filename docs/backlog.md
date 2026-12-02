@@ -15,7 +15,7 @@ Stand: 02.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 
 ## 1 · Jetzt (höchstens 3, mit „fertig, wenn …“)
 
-- **X-12** Parameter-Labor Stufe 1 gebaut (Zweig `x12-labor`), wartet auf Freigabe – fertig, wenn online (Details CHANGELOG 02.12.2026).
+- **X-12** Parameter-Labor (Skript + Entwickler-Labor im Browser) gebaut (Zweig `x12-labor`), wartet auf Freigabe – fertig, wenn online (Details CHANGELOG 02.12.2026).
 
 
 ## 2 · Offene ToDos / Issues
@@ -43,7 +43,7 @@ Reihenfolge Matthias 01.12.2026:
 
 ## 5 · Ideen – bald (gewollt, Einplanung offen)
 
-- **X-12b** Parameter-Labor Stufe 2 (Review 3): Entwickler-Seite mit Schiebereglern, Läufe im Browser über mehrere Worker, Parameter-Verzeichnis mit Spannen · L · gehört zu **X-07**; Stufe 1 (Skript `labor.ts`) online 02.12.2026
+- **X-12b** Entwickler-Labor ausbauen (nach Bedarf): weitere Stellschrauben in den Katalog, Ergebnisse speichern und Szenarien vergleichen, Strategie-Läufe (Stufe 2) im Browser · M · gehört zu **X-07**
 - **X-13** Grundlage Admin-Editor (Review 3): Inhaltsformat der Events (`content/events/format.ts`) zusätzlich als Zod-Schema (Prüfung zur Laufzeit), Inhaltspakete als JSON einbinden; **Verletzungsarten als Katalog** statt Aufzählung im Schema (`INJURY_KINDS` + Tabelle `INJURY` in `injuries.ts`, Migration) · M–L · sinnvoll vor L-07 (Posts gleich im Editor-Format) und S-21; Editor-Oberfläche danach 2–3 Sitzungen (X-07)
 - Bei **T-19/T-10/L-07** die Komponente `Matchday` (305 Zeilen) zerlegen; bei **L-04** `LiveMatch` (353 Zeilen) – Review 3
 
@@ -91,6 +91,8 @@ Reihenfolge Matthias 01.12.2026:
 - Falkenstein: in der Testwelt (Startwert 5) auffällig wenige Verletzte, Ursache ungeklärt
 
 ## 8 · Wartet auf Matthias
+
+- Entwickler-Labor im Hauptmenü vor der Freigabe für Testspieler ausblenden (`views/menu/MainMenu.tsx`, Matthias 02.12.2026)
 
 - Sounds Paket 2 erzeugen (`sound-liste.md`)
 - Einplanung E-01 und E-02

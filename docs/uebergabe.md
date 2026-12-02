@@ -12,7 +12,7 @@ Dieses Dokument bleibt kurz: nur Stand, nächste Schritte und Wegweiser. Verlauf
 
 ## Nächste Schritte
 
-Nur Fach 1 „Jetzt“ in `docs/backlog.md` (dort die einzige Liste mit Regeln). Stand 01.12.2026: Feature-Pause; Bedienungspakete 1–3 online (Details `CHANGELOG.md`). Info-Fenster (E-03/E-05) und S-16 Personalnot online; Balancing M-01–M-03 online; **Balancing 2** (M-05, S-17, W-10, W-11, S-18, X-09, Langzeit-Test) online 01.12.2026. W-12/W-13, T-12 Tutorial komplett Paket „Bedienung 4“ (T-13–T-17) und S-20 Auto-Aufstellung online. T-18 + S-21 online. W-14 (Zuschauer, Playoffs, Hallenmiete) online. M-06 Aufsteiger online. Aufräumpaket X-14 + X-11 online. **Fach „Jetzt“: X-12 Parameter-Labor auf Zweig `x12-labor`, wartet auf Freigabe.**
+Nur Fach 1 „Jetzt“ in `docs/backlog.md` (dort die einzige Liste mit Regeln). Stand 01.12.2026: Feature-Pause; Bedienungspakete 1–3 online (Details `CHANGELOG.md`). Info-Fenster (E-03/E-05) und S-16 Personalnot online; Balancing M-01–M-03 online; **Balancing 2** (M-05, S-17, W-10, W-11, S-18, X-09, Langzeit-Test) online 01.12.2026. W-12/W-13, T-12 Tutorial komplett Paket „Bedienung 4“ (T-13–T-17) und S-20 Auto-Aufstellung online. T-18 + S-21 online. W-14 (Zuschauer, Playoffs, Hallenmiete) online. M-06 Aufsteiger online. Aufräumpaket X-14 + X-11 online. **Fach „Jetzt“: X-12 Parameter-Labor (Skript + Entwickler-Labor im Hauptmenü) auf Zweig `x12-labor`, wartet auf Freigabe.**
 
 ## Wegweiser
 
