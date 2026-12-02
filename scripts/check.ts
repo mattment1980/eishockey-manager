@@ -32,6 +32,7 @@ const AREAS: Record<string, { tests: string[]; extra?: string }> = {
   season: { tests: ['summer', 'eventKatalog', 'matchInfo'] },
   leagues: { tests: ['leagues'], extra: 'npx tsx scripts/league-check.ts 2' },
   commentary: { tests: ['commentary'], extra: 'npx tsx scripts/commentary-check.ts 10' },
+  grades: { tests: ['grades', 'magazine'], extra: 'npx tsx scripts/noten-check.ts 2' },
 };
 
 const FP_BASE = new URL('./fingerprint-basis.txt', import.meta.url);

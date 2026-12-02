@@ -185,3 +185,18 @@ tr.me td.good, tr.me td.bad { background: color-mix(in srgb, var(--ice) 12%, tra
 .pb-help { position: absolute; top: 8px; right: 8px; z-index: 2; width: 26px; height: 26px; padding: 0; border: 1px solid rgba(255, 255, 255, 0.45); background: rgba(4, 6, 12, 0.55); color: #fff; font-weight: 700; font-size: 0.9rem; line-height: 1; cursor: pointer; border-radius: var(--radius); }
 .pb-help:hover, .pb-help:focus-visible { background: var(--club, #2b6cb0); border-color: #fff; }
 .page-banner:has(.pb-help) .pb-right { margin-right: 30px; }
+
+/* Spielernoten (L-02): Schild im TV-Look, Farbe nach Note */
+.grade { display: inline-block; min-width: 2.6em; text-align: center; font-family: var(--cond); font-weight: 700; font-variant-numeric: tabular-nums; padding: 0 6px; clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%); }
+.grade.g1 { background: var(--good); color: #032217; }
+.grade.g2 { background: color-mix(in srgb, var(--good) 35%, transparent); color: #c9f7e4; }
+.grade.g3 { background: color-mix(in srgb, var(--muted) 22%, transparent); color: var(--text); }
+.grade.g4 { background: color-mix(in srgb, var(--warn) 30%, transparent); color: #fde9b0; }
+.grade.g5 { background: color-mix(in srgb, var(--goal) 45%, transparent); color: #fee2e2; }
+.grade.none { color: var(--muted); font-weight: 400; font-size: 0.8em; }
+.grade.best { outline: 1px solid var(--good); outline-offset: 1px; }
+.grade.worst { outline: 1px solid var(--goal); outline-offset: 1px; }
+.grade.avg { min-width: 3.2em; }
+.grade-box .grade-curve { display: block; margin: 6px 0 4px; color: var(--muted); }
+.grade-row { display: flex; flex-wrap: wrap; gap: 4px; }
+.grade-row button { background: none; border: 0; padding: 0; cursor: pointer; }

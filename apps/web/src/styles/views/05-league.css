@@ -65,3 +65,11 @@ table.league td:nth-child(2), table.league th:nth-child(2) { text-align: left; }
 /* Ligenwahl oben im Reiter „Ligen“ */
 .league-pick { flex-wrap: wrap; }
 .league-pick button { min-width: 6.5rem; }
+/* Spielbericht: Noten (L-02) */
+.gr-grades { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.gr-grades h5 { margin: 0 0 4px; font-family: var(--cond); font-size: 1rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.gr-grade-table td { padding-top: 2px; padding-bottom: 2px; }
+.gr-grade-table td:first-child { width: 2.4em; }
+.gr-grade-table tr.best td:nth-child(2) { color: #c9f7e4; font-weight: 600; }
+.gr-grade-table tr.worst td:nth-child(2) { color: #fecaca; }
+@media (max-width: 640px) { .gr-grades { grid-template-columns: 1fr; } }

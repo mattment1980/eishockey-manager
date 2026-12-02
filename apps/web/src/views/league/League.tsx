@@ -9,6 +9,8 @@ import { Crest } from '../../components/Crest.tsx';
 import { FormStrip } from '../../components/FormStrip.tsx';
 import { ClubName, PlayerNameId, useUi } from '../../ui.tsx';
 import { PageBanner } from '../../components/Scene.tsx';
+import { AvgGrade, avgOf } from '../../components/Grade.tsx';
+import { GRADES } from '@ehm/core';
 
 type View = 'table' | 'games' | 'playoffs' | 'stats' | 'teams';
 
@@ -207,7 +209,7 @@ function SeriesRow({ s, comp }: { s: Series; comp: Competition }) {
   );
 }
 
-type StatView = 'points' | 'goals' | 'goalies' | 'defense';
+type StatView = 'points' | 'goals' | 'goalies' | 'defense' | 'grades';
 
 function Stats({ sel }: { sel: Sel }) {
   const { byId, clubById, club } = useStore();
@@ -217,6 +219,8 @@ function Stats({ sel }: { sel: Sel }) {
   // Hauptrunde: nur Spieler der gewählten Staffel; Nachsaison des gemeinsamen Wettbewerbs komplett
   const entries = useMemo(() => (Object.entries(comp.stats[bucket]) as [string, StatLine][]).filter(([, s]) => bucket === 'post' || sel.ids.has(s.clubId)), [comp, bucket, sel.ids]);
   const minGs = bucket === 'regular' ? Math.max(1, Math.floor(comp.day * 0.25)) : 1;
+  // Notenliste: ab GRADES.MIN_GAMES_AVG benoteten Spielen, später in der Saison ab einem Drittel der Spieltage
+  const minGraded = bucket === 'regular' ? Math.max(GRADES.MIN_GAMES_AVG, Math.floor(comp.day * 0.33)) : 2;
   const rows = useMemo(() => {
     const skaters = entries.filter(([id]) => byId.get(id)?.position !== 'G');
     const isD = (id: string) => ['LD', 'RD'].includes(byId.get(id)!.position);
@@ -225,8 +229,9 @@ function Stats({ sel }: { sel: Sel }) {
       case 'goals': return skaters.sort(([, a], [, b]) => b.g - a.g || b.a - a.a).slice(0, 25);
       case 'defense': return skaters.filter(([id]) => isD(id)).sort(([, a], [, b]) => b.g + b.a - (a.g + a.a)).slice(0, 25);
       case 'goalies': return entries.filter(([id, s]) => byId.get(id)?.position === 'G' && s.gs >= minGs).sort(([, a], [, b]) => (b.sa - b.ga) / Math.max(1, b.sa) - (a.sa - a.ga) / Math.max(1, a.sa));
+      case 'grades': return entries.filter(([, s]) => (s.gn ?? 0) >= minGraded).sort(([, a], [, b]) => avgOf([a], 1)! - avgOf([b], 1)! || (b.gn ?? 0) - (a.gn ?? 0)).slice(0, 30);
     }
-  }, [entries, view, byId, minGs]);
+  }, [entries, view, byId, minGs, minGraded]);
   const name = (id: string) => { const p = byId.get(id)!; return `${p.firstName[0]}. ${p.lastName}`; };
   return (
     <>
@@ -235,19 +240,31 @@ function Stats({ sel }: { sel: Sel }) {
         <button className={bucket === 'post' ? 'on' : ''} onClick={() => setBucket('post')}>Playoffs</button>
       </div>
       <div className="segmented small-seg">
-        {([['points', 'Scorer'], ['goals', 'Tore'], ['defense', 'Verteidiger'], ['goalies', 'Torhüter']] as [StatView, string][]).map(([id, l]) => (
+        {([['points', 'Scorer'], ['goals', 'Tore'], ['defense', 'Verteidiger'], ['goalies', 'Torhüter'], ['grades', 'Noten']] as [StatView, string][]).map(([id, l]) => (
           <button key={id} className={view === id ? 'on' : ''} onClick={() => setView(id)}>{l}</button>
         ))}
       </div>
       <section className="card flush" data-tour="league-stats">
         {rows.length === 0 && <p className="muted pad">Noch keine Daten.</p>}
-        {rows.length > 0 && view !== 'goalies' && (
+        {rows.length > 0 && view === 'grades' && (
           <table className="stats">
-            <thead><tr><th>Spieler</th><th>Verein</th><th>Sp</th><th>T</th><th>A</th><th>P</th><th>+/-</th><th>SM</th></tr></thead>
+            <thead><tr><th>#</th><th>Spieler</th><th>Pos</th><th>Verein</th><th data-tip="benotete Spiele">Sp</th><th>T</th><th>A</th><th>+/-</th><th data-tip="Notenschnitt (Schulnoten 1–6, Liste aufsteigend)">Ø Note</th></tr></thead>
+            <tbody>
+              {rows.map(([id, s], i) => (
+                <tr key={id} className={s.clubId === club?.id ? 'me' : ''}>
+                  <td>{i + 1}</td><td><PlayerNameId id={id} /></td><td className="muted">{byId.get(id)?.position}</td><td><ClubName c={clubById.get(s.clubId)!} /></td><td>{s.gn}</td><td>{s.g}</td><td>{s.a}</td><td>{s.pm > 0 ? '+' : ''}{s.pm}</td><td><AvgGrade lines={[s]} min={1} chip /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        {rows.length > 0 && view !== 'goalies' && view !== 'grades' && (
+          <table className="stats">
+            <thead><tr><th>Spieler</th><th>Verein</th><th>Sp</th><th>T</th><th>A</th><th>P</th><th>+/-</th><th>SM</th><th data-tip="Notenschnitt (Schulnoten 1–6)">Ø Note</th></tr></thead>
             <tbody>
               {rows.map(([id, s]) => (
                 <tr key={id} className={s.clubId === club?.id ? 'me' : ''}>
-                  <td><PlayerNameId id={id} /></td><td><ClubName c={clubById.get(s.clubId)!} /></td><td>{s.gp}</td><td>{s.g}</td><td>{s.a}</td><td><b>{s.g + s.a}</b></td><td>{s.pm > 0 ? '+' : ''}{s.pm}</td><td>{s.pim}</td>
+                  <td><PlayerNameId id={id} /></td><td><ClubName c={clubById.get(s.clubId)!} /></td><td>{s.gp}</td><td>{s.g}</td><td>{s.a}</td><td><b>{s.g + s.a}</b></td><td>{s.pm > 0 ? '+' : ''}{s.pm}</td><td>{s.pim}</td><td><AvgGrade lines={[s]} chip /></td>
                 </tr>
               ))}
             </tbody>
@@ -255,20 +272,21 @@ function Stats({ sel }: { sel: Sel }) {
         )}
         {rows.length > 0 && view === 'goalies' && (
           <table className="stats">
-            <thead><tr><th>Torhüter</th><th>Verein</th><th>Sp</th><th>Fq</th><th>GAA</th><th>S</th><th>SO</th></tr></thead>
+            <thead><tr><th>Torhüter</th><th>Verein</th><th>Sp</th><th>Fq</th><th>GAA</th><th>S</th><th>SO</th><th data-tip="Notenschnitt (Schulnoten 1–6)">Ø Note</th></tr></thead>
             <tbody>
               {rows.map(([id, s]) => (
                 <tr key={id} className={s.clubId === club?.id ? 'me' : ''}>
                   <td><PlayerNameId id={id} /></td><td><ClubName c={clubById.get(s.clubId)!} /></td><td>{s.gs}</td>
                   <td>{s.sa ? (((s.sa - s.ga) / s.sa) * 100).toFixed(1).replace('.', ',') : '–'}</td>
                   <td>{s.toi ? ((s.ga * 3600) / s.toi).toFixed(2).replace('.', ',') : '–'}</td>
-                  <td>{s.w}</td><td>{s.so}</td>
+                  <td>{s.w}</td><td>{s.so}</td><td><AvgGrade lines={[s]} chip /></td>
                 </tr>
               ))}
             </tbody>
           </table>
         )}
       </section>
+      {view === 'grades' && <p className="muted small">Notenschnitt aller Spieler mit mindestens {minGraded} benoteten Spielen – Schulnoten 1–6 wie im Kicker. Ø Note in den anderen Listen ab {GRADES.MIN_GAMES_AVG} Spielen.</p>}
       {view === 'goalies' && <p className="muted small">Fq = Fangquote in %, GAA = Gegentore pro 60 Minuten, SO = Spiele ohne Gegentor. Mindestens {minGs} Einsätze.</p>}
     </>
   );

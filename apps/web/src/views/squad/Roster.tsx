@@ -16,6 +16,7 @@ import { DevTempo } from '../../components/DevTempo.tsx';
 import { Avatar } from '../../components/Avatar.tsx';
 import { TRAIT_LABEL, SKATER_LABEL, GOALIE_LABEL, euro, mmss } from '../../labels.ts';
 import { PageBanner } from '../../components/Scene.tsx';
+import { AvgGrade, avgOf } from '../../components/Grade.tsx';
 
 const ROSTER_BANNER = {
   roster: ['ui/tab-kader', 'Kader'], locker: ['ui/tab-kader', 'Kabine'], planner: ['summer/kaderplanung', 'Kaderplaner'],
@@ -28,7 +29,7 @@ const GROUPS: { title: string; pos: Player['position'][] }[] = [
   { title: 'Tor', pos: ['G'] },
 ];
 
-type Sort = 'overall' | 'current' | 'age' | 'salary' | 'off' | 'def' | 'points' | 'dev';
+type Sort = 'overall' | 'current' | 'age' | 'salary' | 'off' | 'def' | 'points' | 'dev' | 'grade';
 
 export function Roster() {
   const [mode, setMode] = useSubPage<'roster' | 'locker' | 'planner' | 'market' | 'scouting' | 'youth'>('roster', 'roster');
@@ -79,8 +80,8 @@ function RosterList() {
   const comp = club ? compOf(world, club.id) : null;
   const line = (id: string) => {
     const r = comp?.stats.regular[id], q = comp?.stats.post[id];
-    const z = { gp: 0, g: 0, a: 0, pim: 0, pm: 0, sog: 0, toi: 0, gs: 0, sa: 0, ga: 0, w: 0, so: 0 };
-    const add = (x: typeof z, y?: typeof z) => (y ? Object.fromEntries(Object.keys(x).map((k) => [k, (x as Record<string, number>)[k] + (y as Record<string, number>)[k]])) as typeof z : x);
+    const z = { gp: 0, g: 0, a: 0, pim: 0, pm: 0, sog: 0, toi: 0, gs: 0, sa: 0, ga: 0, w: 0, so: 0, gr: 0, gn: 0 };
+    const add = (x: typeof z, y?: Partial<typeof z>) => (y ? Object.fromEntries(Object.keys(x).map((k) => [k, (x as Record<string, number>)[k] + ((y as Record<string, number>)[k] ?? 0)])) as typeof z : x);
     return add(add(z, r), q);
   };
   const key = (p: Player) => {
@@ -90,6 +91,7 @@ function RosterList() {
     if (sort === 'salary') return p.contract?.salary ?? 0;
     if (sort === 'off') return offenseRating(p);
     if (sort === 'def') return defenseRating(p);
+    if (sort === 'grade') { const a = avgOf([line(p.id) as never]); return a == null ? -99 : -a; }
     if (sort === 'points') { const l = line(p.id); return p.position === 'G' ? (l.sa ? (l.sa - l.ga) / l.sa : 0) : l.g + l.a; }
     return overall(p);
   };
@@ -110,6 +112,7 @@ function RosterList() {
           <option value="overall">nach Stärke</option>
           <option value="current">nach aktueller Stärke</option>
           <option value="points">nach Punkten</option>
+          <option value="grade">nach Note</option>
           <option value="off">nach Offensive</option>
           <option value="def">nach Defensive</option>
           <option value="dev">nach Entwicklung</option>
@@ -159,8 +162,8 @@ function RosterList() {
               <table className="stats roster-table">
                 <thead>
                   {goalies
-                    ? <tr><th>Spieler</th><th>Sp</th><th>S</th><th>Fq</th><th>GAA</th><th>SO</th></tr>
-                    : <tr><th>Spieler</th><th>Sp</th><th>T</th><th>A</th><th>P</th><th>+/-</th><th>S</th><th>SM</th><th>Eis/Sp</th></tr>}
+                    ? <tr><th>Spieler</th><th>Sp</th><th>S</th><th>Fq</th><th>GAA</th><th>SO</th><th data-tip="Notenschnitt der Saison (Schulnoten 1–6)">Ø Note</th></tr>
+                    : <tr><th>Spieler</th><th>Sp</th><th>T</th><th>A</th><th>P</th><th>+/-</th><th>S</th><th>SM</th><th>Eis/Sp</th><th data-tip="Notenschnitt der Saison (Schulnoten 1–6)">Ø Note</th></tr>}
                 </thead>
                 <tbody>
                   {list.map((p) => {
@@ -170,12 +173,14 @@ function RosterList() {
                         <td>{name(p)}</td><td>{l.gs}</td><td>{l.w}</td>
                         <td>{l.sa ? (((l.sa - l.ga) / l.sa) * 100).toFixed(1).replace('.', ',') : '–'}</td>
                         <td>{l.toi ? ((l.ga * 3600) / l.toi).toFixed(2).replace('.', ',') : '–'}</td><td>{l.so}</td>
+                        <td><AvgGrade lines={[l as never]} chip /></td>
                       </tr>
                     ) : (
                       <tr key={p.id}>
                         <td>{name(p)}</td><td>{l.gp}</td><td>{l.g}</td><td>{l.a}</td><td><b>{l.g + l.a}</b></td>
                         <td>{l.pm > 0 ? '+' : ''}{l.pm}</td><td>{l.sog}</td><td>{l.pim}</td>
                         <td>{l.gp ? mmss(l.toi / l.gp) : '–'}</td>
+                        <td><AvgGrade lines={[l as never]} chip /></td>
                       </tr>
                     );
                   })}

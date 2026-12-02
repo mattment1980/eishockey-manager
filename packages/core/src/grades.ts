@@ -131,3 +131,14 @@ export function gradePoints(res: MatchResult, plans: [Matchplan, Matchplan], pos
   }
   return out;
 }
+
+/** Noten nach Seite aufteilen (Speicherform am Spielergebnis) */
+export function gradesBySide(res: MatchResult, grades: Record<string, Grade2>): [Record<string, Grade2>, Record<string, Grade2>] {
+  const out: [Record<string, Grade2>, Record<string, Grade2>] = [{}, {}];
+  for (const s of res.playerStats) if (grades[s.playerId] !== undefined) out[s.team][s.playerId] = grades[s.playerId];
+  return out;
+}
+
+/** Alle Noten eines gespeicherten Spiels (beide Seiten) als eine Liste */
+export const gradesOf = (r: { grades?: [Record<string, number>, Record<string, number>] } | undefined): [string, number, 0 | 1][] =>
+  r?.grades ? ([0, 1] as const).flatMap((s) => Object.entries(r.grades![s]).map(([id, g]) => [id, g, s] as [string, number, 0 | 1])) : [];

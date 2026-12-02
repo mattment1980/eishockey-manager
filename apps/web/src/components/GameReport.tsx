@@ -5,6 +5,9 @@ import { Sheet } from './Sheet.tsx';
 import { Crest } from './Crest.tsx';
 import { PlayerName } from './Names.tsx';
 import { ThreeStars } from './MatchInfo.tsx';
+import { GradeChip } from './Grade.tsx';
+import type { Club, Player } from '@ehm/schema';
+import type { ReactNode } from 'react';
 
 const mmss = (t: number) => `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
 const SIT: Record<string, string> = { PP: 'Überzahl', SH: 'Unterzahl' };
@@ -98,6 +101,8 @@ export function GameReport({ fixtureId, onClose }: { fixtureId: string; onClose:
         </table>
       </section>
 
+      {r.grades && <GradesBlock grades={r.grades} sides={sides} byId={byId} who={who} />}
+
       {r.gk && r.gk.length > 0 && (
         <section className="gr-block">
           <h4>Torhüter</h4>
@@ -119,5 +124,40 @@ export function GameReport({ fixtureId, onClose }: { fixtureId: string; onClose:
 
       {r.stars && r.stars.length > 0 && <ThreeStars stars={r.stars.map((x) => ({ playerId: x.p, reason: x.r }))} />}
     </Sheet>
+  );
+}
+
+const POS_ORDER: Record<string, number> = { G: 0, LD: 1, RD: 1, C: 2, LW: 2, RW: 2 };
+
+/** Noten beider Teams (L-02): je Team nach Position, bester und schwächster Spieler hervorgehoben */
+function GradesBlock({ grades, sides, byId, who }: { grades: [Record<string, number>, Record<string, number>]; sides: Club[]; byId: Map<string, Player>; who: (id: string) => ReactNode }) {
+  return (
+    <section className="gr-block" data-tour="report-grades">
+      <h4>Noten</h4>
+      <div className="gr-grades">
+        {([0, 1] as const).map((s) => {
+          const list = Object.entries(grades[s]).map(([id, g]) => ({ id, g, pos: byId.get(id)?.position ?? '' }))
+            .sort((a, b) => (POS_ORDER[a.pos] ?? 3) - (POS_ORDER[b.pos] ?? 3) || a.g - b.g);
+          const best = Math.min(...list.map((x) => x.g)), worst = Math.max(...list.map((x) => x.g));
+          return (
+            <div key={s}>
+              <h5>{sides[s].shortName} <span className="muted small">Ø {(list.reduce((t, x) => t + x.g, 0) / Math.max(1, list.length) / 2).toFixed(2).replace('.', ',')}</span></h5>
+              <table className="stats gr-grade-table">
+                <tbody>
+                  {list.map((x) => (
+                    <tr key={x.id} className={x.g === best ? 'best' : x.g === worst && worst !== best ? 'worst' : ''}>
+                      <td className="muted small">{x.pos}</td>
+                      <td>{who(x.id)}</td>
+                      <td className="num"><GradeChip g2={x.g} mark={x.g === best ? 'best' : x.g === worst && worst !== best ? 'worst' : undefined} /></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          );
+        })}
+      </div>
+      <p className="muted small">Schulnoten 1–6 wie im Kicker, aus Scorerpunkten, Schüssen und dem Spiel der eigenen Reihe auf dem Eis (Torhüter: gehaltene Schüsse gemessen an ihrer Gefährlichkeit). Unter 5 Minuten Eiszeit keine Note.</p>
+    </section>
   );
 }

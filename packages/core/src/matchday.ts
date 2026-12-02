@@ -1,7 +1,7 @@
 import type { World, Club, Player, Competition, Fixture, StatLine, Matchplan, News } from '@ehm/schema';
 import { addNews, myNews } from './news.ts';
 import { isHuman, humanClubIds } from './managers.ts';
-import { gradeMatch } from './grades.ts';
+import { gradeMatch, gradesBySide } from './grades.ts';
 import { runFeeds } from './feed.ts';
 import { OffseasonSchema } from '@ehm/schema';
 import { simulateMatch } from './engine/match.ts';
@@ -149,7 +149,7 @@ function record(comp: Competition, fixture: Fixture, res: MatchResult, byId: Map
     stars: threeStars(res).map((x) => ({ p: x.playerId, r: x.reason })),
     ...reportOf(res, withTemps),
     ...(temps.length ? { nw: temps.map((p) => ({ id: p.id, n: `${p.firstName} ${p.lastName}`, pos: p.position })) } : {}),
-    ...(keepGrades && Object.keys(grades).length ? { grades } : {}),
+    ...(keepGrades && Object.keys(grades).length ? { grades: gradesBySide(res, grades) } : {}),
   };
   const bucket = fixture.stage === 'regular' ? comp.stats.regular : comp.stats.post;
   const clubs = [fixture.home, fixture.away];

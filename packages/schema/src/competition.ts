@@ -43,8 +43,8 @@ export const FixtureResultSchema = z.object({
   so: z.array(z.object({ s: z.union([z.literal(0), z.literal(1)]), p: z.string(), g: z.boolean() })).optional(),
   /** Nachwuchs-Platzhalter dieses Spiels (S-16, nicht im Kader): ID, Name, Position */
   nw: z.array(z.object({ id: z.string(), n: z.string(), pos: z.string() })).optional(),
-  /** Spielernoten (L-02): Spieler-ID → Note ×2 (2 = 1,0 … 12 = 6,0); nur Spiele der Ligen mit Manager-Verein */
-  grades: z.record(z.number().int()).optional(),
+  /** Spielernoten (L-02) je Seite (0 Heim, 1 Gast): Spieler-ID → Note ×2 (2 = 1,0 … 12 = 6,0); nur Spiele der Ligen mit Manager-Verein */
+  grades: z.tuple([z.record(z.number().int()), z.record(z.number().int())]).optional(),
 });
 export type FixtureResult = z.infer<typeof FixtureResultSchema>;
 

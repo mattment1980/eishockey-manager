@@ -3,6 +3,7 @@ import type { Player, StatLine } from '@ehm/schema';
 import { seasonLabel, compOf, humanComp } from '@ehm/core';
 import { useStore } from '../store.tsx';
 import { ClubName } from './Names.tsx';
+import { AvgGrade } from './Grade.tsx';
 
 type Row = { season: number; current: boolean; line: StatLine };
 
@@ -37,9 +38,9 @@ export function CareerStats({ player }: { player: Player }) {
           <table className="stats career-table">
             <thead>
               {goalie ? (
-                <tr><th>Saison</th><th>Verein</th><th data-tip="Spiele">Sp</th><th data-tip="Siege">S</th><th data-tip="Gegentore im Schnitt je 60 Minuten">GT/60</th><th data-tip="Fangquote">Fq</th><th data-tip="Zu-null-Spiele">Shutout</th></tr>
+                <tr><th>Saison</th><th>Verein</th><th data-tip="Spiele">Sp</th><th data-tip="Siege">S</th><th data-tip="Gegentore im Schnitt je 60 Minuten">GT/60</th><th data-tip="Fangquote">Fq</th><th data-tip="Zu-null-Spiele">Shutout</th><th data-tip="Notenschnitt (Schulnoten 1–6)">Ø Note</th></tr>
               ) : (
-                <tr><th>Saison</th><th>Verein</th><th data-tip="Spiele">Sp</th><th data-tip="Tore">T</th><th data-tip="Vorlagen">V</th><th data-tip="Punkte">P</th><th data-tip="Plus/Minus">+/−</th><th data-tip="Strafminuten">SM</th><th data-tip="Schüsse aufs Tor">Sch</th></tr>
+                <tr><th>Saison</th><th>Verein</th><th data-tip="Spiele">Sp</th><th data-tip="Tore">T</th><th data-tip="Vorlagen">V</th><th data-tip="Punkte">P</th><th data-tip="Plus/Minus">+/−</th><th data-tip="Strafminuten">SM</th><th data-tip="Schüsse aufs Tor">Sch</th><th data-tip="Notenschnitt (Schulnoten 1–6)">Ø Note</th></tr>
               )}
             </thead>
             <tbody>
@@ -70,6 +71,7 @@ function StatRow({ row, goalie }: { row: Row; goalie: boolean }) {
           <td>{l.toi > 0 ? f2((l.ga * 3600) / l.toi) : '–'}</td>
           <td>{l.sa > 0 ? f3(1 - l.ga / l.sa) : '–'}</td>
           <td>{l.so}</td>
+          <td><AvgGrade lines={[l]} min={1} /></td>
         </>
       ) : (
         <>
@@ -79,6 +81,7 @@ function StatRow({ row, goalie }: { row: Row; goalie: boolean }) {
           <td>{l.pm > 0 ? `+${l.pm}` : l.pm}</td>
           <td>{l.pim}</td>
           <td>{l.sog}</td>
+          <td><AvgGrade lines={[l]} min={1} /></td>
         </>
       )}
     </tr>
@@ -86,5 +89,5 @@ function StatRow({ row, goalie }: { row: Row; goalie: boolean }) {
 }
 
 function sum(a: StatLine, b: StatLine): StatLine {
-  return { ...a, gp: a.gp + b.gp, g: a.g + b.g, a: a.a + b.a, pim: a.pim + b.pim, pm: a.pm + b.pm, sog: a.sog + b.sog, toi: a.toi + b.toi, gs: a.gs + b.gs, sa: a.sa + b.sa, ga: a.ga + b.ga, w: a.w + b.w, so: a.so + b.so };
+  return { ...a, gp: a.gp + b.gp, g: a.g + b.g, a: a.a + b.a, pim: a.pim + b.pim, pm: a.pm + b.pm, sog: a.sog + b.sog, toi: a.toi + b.toi, gs: a.gs + b.gs, sa: a.sa + b.sa, ga: a.ga + b.ga, w: a.w + b.w, so: a.so + b.so, gr: (a.gr ?? 0) + (b.gr ?? 0), gn: (a.gn ?? 0) + (b.gn ?? 0) };
 }

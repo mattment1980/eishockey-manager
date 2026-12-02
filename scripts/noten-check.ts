@@ -7,7 +7,7 @@
  */
 import { writeFileSync } from 'node:fs';
 import { generateWorld } from '@ehm/data';
-import { playDays, overall, toDisplay, posGroup, GRADES } from '@ehm/core';
+import { playDays, overall, toDisplay, posGroup, GRADES, gradesOf } from '@ehm/core';
 import type { World, Position } from '@ehm/schema';
 
 const args = process.argv.slice(2);
@@ -42,7 +42,7 @@ for (let k = 0; k < worlds; k++) {
     const league = w.leagues.find((l) => l.id === comp.leagueId)?.name ?? comp.leagueId;
     for (const f of comp.fixtures) {
       if (!f.result?.grades) continue;
-      for (const [id, g2] of Object.entries(f.result.grades)) {
+      for (const [id, g2] of gradesOf(f.result)) {
         const p = byId.get(id);
         if (!p) continue;
         rows.push({ g2, group: posGroup(p.position), league, pos: p.position });
@@ -59,9 +59,10 @@ for (let k = 0; k < worlds; k++) {
       if (!r?.grades || !r.goals) continue;
       const goalsBy = new Map<string, number>();
       for (const g of r.goals) goalsBy.set(g.p, (goalsBy.get(g.p) ?? 0) + 1);
-      for (const [id, n] of goalsBy) if (n >= 3 && r.grades[id] !== undefined) samples.push({ what: 'Hattrick', g2: r.grades[id] });
+      const gr = new Map(gradesOf(r).map(([id, g2]) => [id, g2]));
+      for (const [id, n] of goalsBy) if (n >= 3 && gr.has(id)) samples.push({ what: 'Hattrick', g2: gr.get(id)! });
       for (const gk of r.gk ?? []) {
-        const g2 = r.grades[gk.p];
+        const g2 = gr.get(gk.p);
         if (g2 === undefined) continue;
         if (gk.ga >= 6) samples.push({ what: 'Torhüter ≥ 6 Gegentore', g2 });
         if (gk.ga === 0 && gk.sa >= 20) samples.push({ what: 'Torhüter Shutout', g2 });
