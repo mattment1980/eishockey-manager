@@ -10,6 +10,12 @@ export const E = {
   ARENA_PER_SEAT: 1.6,
   /** Hallenmiete je Liga (Anteil von ARENA_PER_SEAT): tiefere Ligen spielen in städtischen Hallen mit vergünstigter Eismiete (30.11.2026; Halle+Spieltag lag in der Oberliga bei 25 % des Aufwands, real ≈ 13 %). Spanne 0,4–1 */
   ARENA_LEAGUE: { 1: 1, 2: 0.85, 3: 0.6, 4: 0.5 } as Record<number, number>,
+  /**
+   * W-14 (02.12.2026): Miete je Platz steigt mit der Hallengröße (große Arenen gehören Betreibergesellschaften).
+   * Faktor = (Plätze / ARENA_SIZE_REF) ^ ARENA_SIZE_EXP, mindestens 1 (kleinere Hallen wie vorher); 0 = aus. Spanne 0–0,6
+   */
+  ARENA_SIZE_REF: 6_000,
+  ARENA_SIZE_EXP: 0.45,
   TRAVEL_PER_GAME: 5_500,
   /** Erwarteter Zusatzerlös (Playoffs, Zuschauerschwankung), um den die Sponsoren niedriger geplant werden */
   EXPECTED_PLAYOFF_SHARE: 150_000,
@@ -54,6 +60,10 @@ export const INVEST = {
   YOUTH_QUALITY: { low: -4, normal: 0, high: 5 } as Record<'low' | 'normal' | 'high', number>,
   YOUTH_SIZE: { low: -1, normal: 0, high: 1 } as Record<'low' | 'normal' | 'high', number>,
   MARKETING_LOYALTY: { low: -1.5, normal: 0, high: 2 } as Record<'low' | 'normal' | 'high', number>,
+  /** W-14 (02.12.2026, Idee Matthias): Marketing wirkt auch auf die Fanbasis (Punkte je Saisonwechsel). Spanne 0–1,5 */
+  MARKETING_FANBASE: { low: -0.6, normal: 0, high: 0.6 } as Record<'low' | 'normal' | 'high', number>,
+  /** W-14: Marketing kostet in großen Städten mehr (Faktor auf die Marketingkosten je Einwohnerklasse) */
+  MARKETING_CITY: { A: 1.6, B: 1.3, C: 1.0, D: 0.85, E: 0.75 } as Record<'A' | 'B' | 'C' | 'D' | 'E', number>,
   /** KI: „hoch“, wenn der Gehaltsrahmen zu weniger als AI_HIGH_BELOW genutzt würde (Überschuss), „niedrig“ bei Konto im Minus */
   AI_HIGH_BELOW: 0.95,
 };

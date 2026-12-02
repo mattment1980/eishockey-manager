@@ -56,4 +56,5 @@ export * from './costs.ts';
 export { NEWS_TOPIC, NEWS_GROUP, type NewsGroup } from './config/news.ts';
 export { SHORTAGE } from './config/season.ts';
 export { FREE_AGENTS } from './config/market.ts';
+export { CATCHMENT } from './config/stadium.ts';
 export * from './shortage.ts';

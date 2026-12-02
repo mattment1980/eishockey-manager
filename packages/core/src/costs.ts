@@ -8,6 +8,7 @@
 import type { Club, World } from '@ehm/schema';
 import { COSTS, E, INVEST } from './config/economy.ts';
 import { levelOfClub } from './leagues.ts';
+import { cityClassOf } from './stadium/catchment.ts';
 import { injuryStatus } from './injuries.ts';
 import { dealOf } from './sponsors/offers.ts';
 import { toDisplay } from './ratings.ts';
@@ -29,7 +30,9 @@ export const travelPerGame = (world: World, clubId: string) => E.TRAVEL_PER_GAME
 
 /** Schiedsrichter je Heimspiel bzw. Lizenz/Verband je Saison nach Ligaebene */
 /** Hallenmiete je Heimspiel: Plätze × Satz × Ligafaktor (städtische Eismiete in tieferen Ligen vergünstigt) */
-export const arenaPerGame = (world: World, club: Club) => club.arena.capacity * E.ARENA_PER_SEAT * (E.ARENA_LEAGUE[levelOfClub(world, club.id)] ?? 1);
+/** Hallenmiete je Heimspiel; große Arenen kosten je Platz mehr (W-14) */
+export const arenaPerGame = (world: World, club: Club) =>
+  club.arena.capacity * E.ARENA_PER_SEAT * (E.ARENA_LEAGUE[levelOfClub(world, club.id)] ?? 1) * Math.max(1, Math.pow(club.arena.capacity / E.ARENA_SIZE_REF, E.ARENA_SIZE_EXP));
 
 export const refereePerGame = (world: World, clubId: string) => COSTS.REFEREE[levelOfClub(world, clubId)] ?? COSTS.REFEREE[3];
 export const licensePerSeason = (world: World, clubId: string) => COSTS.LICENSE[levelOfClub(world, clubId)] ?? COSTS.LICENSE[3];
@@ -44,7 +47,8 @@ export function equipmentPerSeason(world: World, club: Club): number {
 
 /** Geschäftsstelle und Marketing je Saison (am Etat = erwarteter Umsatz) */
 export const officePerSeason = (club: Club) => COSTS.OFFICE_BASE + club.finances.budget * COSTS.OFFICE_SHARE;
-export const marketingPerSeason = (club: Club) => club.finances.budget * COSTS.MARKETING_SHARE * INVEST.COST[club.investments?.marketing ?? 'normal'];
+/** Marketing: Anteil am Etat, in großen Städten teurer (W-14, Idee Matthias 02.12.2026) */
+export const marketingPerSeason = (club: Club) => club.finances.budget * COSTS.MARKETING_SHARE * INVEST.COST[club.investments?.marketing ?? 'normal'] * INVEST.MARKETING_CITY[cityClassOf(club)];
 
 /** Medizin & Reha im Monat: verletzte Spieler, guter Physio spart */
 export function medicalMonth(world: World, club: Club): number {

@@ -105,8 +105,32 @@ export const DEMAND = {
   STAR_FROM: 14, STAR_PER_POINT: 0.012, STAR_MIN: -0.03, STAR_MAX: 0.04,
   /** Eigengewächse im Kader: je Spieler, höchstens */
   HOMEGROWN_EACH: 0.006, HOMEGROWN_MAX: 0.03,
-  /** Grundnachfrage je Ligaebene (1 = erste Liga); fehlende Ebene = 1. Ziel Auslastung je Liga ≈ 75–82 % */
-  LEVEL: { 1: 0.91 } as Record<number, number>,
+  /** Grundnachfrage je Ligaebene (1 = erste Liga); fehlende Ebene = letzter Wert. W-14 (02.12.2026, vorher { 1: 0,91 }, sonst 1) – jetzt relativ zum Stadtpotenzial */
+  LEVEL: { 1: 1, 2: 0.85, 3: 0.7 } as Record<number, number>,
+  /**
+   * W-14 Playoffs (Entscheidung Matthias 02.12.2026: steigend bis ausverkauft): Zuschlag je Runde nach Rundenname
+   * statt PLAYOFFS + PLAYOFF_ROUND × Runde. Unbekannte Runde = PLAYOFFS.
+   */
+  PLAYOFF_STAGE: { Achtelfinale: 0.18, Viertelfinale: 0.28, Halbfinale: 0.42, Finale: 0.6 } as Record<string, number>,
+};
+
+/**
+ * W-14 Einzugsgebiet (Entscheidung Matthias 02.12.2026): die Stadtgröße legt das Zuschauerpotenzial fest, degressiv
+ * (Konkurrenz durch andere Vereine, Sportarten, Kultur). Wert = Grundnachfrage bei Fanbasis 100 in Liga 1, vor allen
+ * Zu-/Abschlägen. Mit allem „sehr gut“ (Spitze, Form, Derby, Stimmung, Playoffs) füllt eine Großstadt knapp 20.000 Plätze.
+ * Einwohnerklassen: A > 500.000 · B 200.000–500.000 · C 100.000–200.000 · D 40.000–100.000 · E < 40.000.
+ */
+export const CATCHMENT = {
+  POTENTIAL: { A: 15_000, B: 11_000, C: 8_800, D: 7_200, E: 5_800 } as Record<'A' | 'B' | 'C' | 'D' | 'E', number>,
+  /** Weltgenerator: Fanbasis so, dass die Grundnachfrage zu Beginn diesen Anteil der Halle füllt (je Ligaebene, Rest = letzter Wert) */
+  START_FILL: { 1: 0.76, 2: 0.72, 3: 0.66 } as Record<number, number>,
+  /** Streuung der Start-Fanbasis (Punkte) */
+  START_SD: 5,
+  /**
+   * Fanbasis je Saisonwechsel nach Stadtgröße (Konkurrenz, Entscheidung Matthias 02.12.2026: in großen Städten fällt sie
+   * schneller wieder ab, kleine Orte sind treuer). Punkte je Saison. Spanne −1,5…+0,5
+   */
+  DRIFT: { A: -0.7, B: -0.35, C: 0, D: 0.15, E: 0.25 } as Record<'A' | 'B' | 'C' | 'D' | 'E', number>,
 };
 
 /**

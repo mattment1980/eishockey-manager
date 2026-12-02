@@ -148,7 +148,7 @@ Konzept Matthias: In der Spitze bestimmen Angebot und Nachfrage den Preis.
 
 ## Playoff-Einnahmen und Überschuss (W-07, 30.11.2026)
 
-- **Playoff-Heimspiel:** Nachfrage + `DEMAND.PLAYOFFS` + `PLAYOFF_ROUND` je Runde, Gästefans × `ST.AWAY_PLAYOFF`, Preis nur mit Playoff-Zuschlag (nicht zusätzlich Topspiel), akzeptiert bis `ST.ACCEPT_PLAYOFF`. Ergebnis: Umsatz 1,6–1,9× ein Hauptrundenspiel.
+- **Playoff-Heimspiel:** Nachfrage + `DEMAND.PLAYOFF_STAGE` je Runde (W-14; Dauerkarteninhaber kommen ohne Zusatzkarte), Gästefans × `ST.AWAY_PLAYOFF`, Preis nur mit Playoff-Zuschlag (nicht zusätzlich Topspiel), akzeptiert bis `ST.ACCEPT_PLAYOFF`. Ergebnis: Umsatz 1,6–1,9× ein Hauptrundenspiel.
 - **Planung:** erwartete Playoff-Heimspiele nach Saisonziel (`CALC.PLAYOFFS`) × netto je Spiel (Tickets und Catering × `CALC.PLAYOFF_GAME`, abzüglich Halle, Spieltag Hochrisiko, Gebühren); im Etat davon nur `BUDGET_PLAN.PLAYOFF_CAUTION` (60 %).
 - **Überschuss:** Beim Saisonstart fließt `SURPLUS_SHARE` (50 %) des Kontostands über `SURPLUS_RESERVE` (5 % der erwarteten Einnahmen) in den Etat – Gegenstück zur Etatkürzung nach einem Minus. Nicht beim Weltaufbau.
 - Prüfen: `npx tsx scripts/playoff-check.ts 3` (geplant gegenüber tatsächlich je Liga, Ergebnis nach Playoff-Heimspielen) und `wirtschaft-check.ts 6 2026`.

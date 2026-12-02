@@ -49,7 +49,7 @@ Die eigene Phase „Transfermarkt“ ist entfallen (Entscheidung Matthias); der 
 **Saisonwechsel & Trainingsauftakt → Medientag** (`core/mediaDay.ts`, Dauerkarten in `stadium.ts`)
 - Pressekonferenz mit drei Fragen (Ziel, Star, Derby) und je drei Antworten mit Ergebnis-Meldung; Ziel-Frage setzt `Club.ambition` (−1/0/+1).
 - Trikotvorstellung mit dem Hauptsponsor (Pflichttermin): klassisch, modern (Renner oder Flop), retro (Traditionsvereine +); Verkauf zum Start nach Fanbasis und Stimmung.
-- Dauerkarten: Rabatt 10–30 % auf alle Hauptrunden-Heimspiele, Kampagne (Frühbucher 8 T€, Familienpaket 5 T€ + Fanbasis). Prognose je Bereich (Anteil der erwarteten Zuschauer: Steh 38 %, Sitz 45 %, Business 55 %, höchstens 65 % der Plätze; Stimmung, Rabatt, Kampagne, Kampfansage). Erlös sofort; in der Hauptrunde kommen 92 % der Inhaber auch zu schwachen Spielen, Einzelkarten zahlen nur die übrigen. Verkauf spätestens zum Trainingslager, KI-Vereine mit 20 % Rabatt.
+- Dauerkarten: Rabatt 10–30 % auf alle Hauptrunden-Heimspiele, Kampagne (Frühbucher 8 T€, Familienpaket 5 T€ + Fanbasis). Prognose je Bereich (Anteil der erwarteten Zuschauer: Steh 38 %, Sitz 45 %, Business 55 %, höchstens 65 % der Plätze; Stimmung, Rabatt, Kampagne, Kampfansage). Erlös sofort; 92 % der Inhaber kommen auch zu schwachen Spielen, seit W-14 auch zu den Playoffs, Einzelkarten zahlen nur die übrigen. Verkauf spätestens zum Trainingslager, KI-Vereine mit 20 % Rabatt.
 - Trainingslager buchen (siehe unten).
 
 **Trainingslager** (`core/camp.ts`)

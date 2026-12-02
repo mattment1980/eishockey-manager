@@ -8,14 +8,9 @@ import { MARKET_VALUE as MV } from './config/economy.ts';
 import { compOf } from './leagues.ts';
 import { leagueOfClub } from './leagues.ts';
 import { fanLoyalty, loyaltyLabel } from './fans.ts';
+import { cityClassOf } from './stadium/catchment.ts';
+export { cityClassOf };
 import { sponsorManager, sponsorWork } from './sponsors/offers.ts';
-
-/** Einwohnerklasse; alte Spielstände ohne Angabe: geschätzt aus der Hallengröße */
-export function cityClassOf(club: Club): CityClass {
-  if (club.location?.cityClass) return club.location.cityClass;
-  const cap = club.arena.capacity;
-  return cap >= 10_000 ? 'A' : cap >= 7_000 ? 'B' : cap >= 4_500 ? 'C' : cap >= 3_000 ? 'D' : 'E';
-}
 
 /** Standort-Faktor (fester Wert aus dem Editor hat Vorrang) */
 export function locationFactor(club: Club): number {
