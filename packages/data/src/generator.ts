@@ -3,7 +3,7 @@ import {
   type World, type Player, type Position, type Staff, type Club, type Trait, type TraitId,
   type SkaterAttribute, type GoalieAttribute, type StaffRole, type Manager, type League,
 } from '@ehm/schema';
-import { askingSalary, ROLE_MAIN, STAFF_QUALITY, staffQualityFor, SALARY, salaryOn, strengthPayFactor, SPONSOR_WORK, beginSeasonFinances, hash01, payFactorOf, Rng, clamp, autoMatchplan, beginSeason, seedChemistry, seedFamiliarity, seedDevRef, staffSalary, ensureSponsors, ensureStadium, perkCost } from '@ehm/core';
+import { askingSalary, ROLE_MAIN, STAFF_QUALITY, staffQualityFor, SALARY, salaryOn, strengthPayFactor, SPONSOR_WORK, beginSeasonFinances, hash01, payFactorOf, Rng, clamp, autoMatchplan, beginSeason, seedChemistry, seedFamiliarity, seedDevRef, staffSalary, ensureSponsors, ensureStadium, perkCost, startFanBase, cityClassOf, CATCHMENT, ST } from '@ehm/core';
 import { DEFAULT_TACTICS, EMPTY_MARKET, makeContract, TrainingSchema, ClubBackerSchema, ClubEventsSchema, ClubSponsorsSchema, ClubStadiumSchema, type Tactics } from '@ehm/schema';
 import { NAMES, IMPORT_ORIGINS } from './names.ts';
 import { COUNTRY_DE, CLUBS_DEL2_MODEL, BUDGET_BY_PROFILE, type ClubTemplate } from './del2.ts';
@@ -173,7 +173,8 @@ export class WorldGenerator {
       location: { cityClass: tpl.cityClass ?? null, factor: null },
       finances: { budget, balance: Math.round(budget * this.rng.float(0.08, 0.22)), ticketPrice: 20, sponsorIncome: 0, mediaIncome: 0, salaryBudget: 0, ledger: [], history: [], attendance: [], plan: null, frozen: false, carry: 0, restructuring: null },
       seasonGoal: null,
-      fanBase: clamp(Math.round(tpl.capacity / 80 + this.rng.normal(0, 5)), 10, 100),
+      // W-14: Fanbasis aus Stadtgröße (Einzugsgebiet), Hallengröße und Liga – so, dass die Halle zu Beginn passend gefüllt ist
+      fanBase: clamp(Math.round(startFanBase(tpl.capacity, tpl.cityClass ?? cityClassOf({ location: { cityClass: null, factor: null }, arena: { capacity: tpl.capacity } } as never), league.level, ST.PLAN_UPLIFT) + this.rng.normal(0, CATCHMENT.START_SD)), 10, 100),
       fans: null,
       investments: { youth: 'normal', marketing: 'normal' },
       backer: ClubBackerSchema.parse({}),

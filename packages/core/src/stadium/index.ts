@@ -10,6 +10,7 @@
  * Dateien: constants (ST), prices, demand (Prognose, Heimvorteil), seasonTickets, catering (inkl. Fanshop),
  * settle (Abrechnung eines Heimspiels), planning (Planung, Geschäftsführer, KI, Saisonwechsel), actions (Spieltagsaktionen) */
 export * from './constants.ts';
+export * from './catchment.ts';
 export * from './prices.ts';
 export * from './demand.ts';
 export * from './seasonTickets.ts';

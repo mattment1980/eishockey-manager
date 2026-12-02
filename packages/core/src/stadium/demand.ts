@@ -1,5 +1,5 @@
 /** Stadion: Nachfrage, Prognose je Heimspiel, Heimvorteil */
-import { compOf, fixturesOfClub, levelOfClub } from '../leagues.ts';
+import { compOf, fixturesOfClub } from '../leagues.ts';
 import { hash01, daysBetween } from '../calendar.ts';
 import { C } from '../engine/constants.ts';
 import { overall, toDisplay } from '../ratings.ts';
@@ -13,6 +13,7 @@ import type { Club, Fixture, StandValues, World } from '@ehm/schema';
 import { ST, map, r1, sumOf } from './constants.ts';
 import { DEMAND, FANS } from '../config/stadium.ts';
 import { fanCushion, fanLoyalty } from '../fans.ts';
+import { baseDemand } from './catchment.ts';
 import { pricesOf, refPrices, seatsOf } from './prices.ts';
 
 export interface Factor { key: string; label: string; pct: number }
@@ -101,7 +102,7 @@ export function homeGameForecast(world: World, fixture: Fixture, opts: { place?:
   if (derby) add('derby', 'Derby', D.DERBY);
   if (playoffs) {
     const ser = comp.series.find((s) => s.id === fixture.seriesId);
-    add('stage', ser?.roundName ?? 'Playoffs', D.PLAYOFFS + D.PLAYOFF_ROUND * (ser?.roundNo ?? 1));
+    add('stage', ser?.roundName ?? 'Playoffs', D.PLAYOFF_STAGE[ser?.roundName ?? ''] ?? D.PLAYOFFS);
   } else if (fixture.stage !== 'regular') add('stage', fixture.stage === 'playdowns' ? 'Playdowns' : 'Pre-Playoffs', D.OTHER_STAGE);
   // Termin
   const wd = new Date(`${fixture.date}T12:00:00Z`).getUTCDay();
@@ -124,7 +125,7 @@ export function homeGameForecast(world: World, fixture: Fixture, opts: { place?:
   const k = action ? actionWear(home, action.id) : 1;
   if (opts.gameDay) add('luck', 'Tagesform des Publikums', (hash01(`zuschauer:${fixture.id}:${world.season}`) - 0.5) * 2 * ST.DAY_SWING);
 
-  const base = home.fanBase * ST.FANS_PER_POINT * (0.5 + 0.4 * (home.fanBase / 100)) * (D.LEVEL[levelOfClub(world, home.id)] ?? 1);
+  const base = baseDemand(world, home);
   const mult = Math.max(0.3, 1 + factors.reduce((t, f) => t + f.pct, 0));
   const seats = seatsOf(home);
   const cap = home.arena.capacity;
@@ -148,7 +149,7 @@ export function homeGameForecast(world: World, fixture: Fixture, opts: { place?:
   // Überhang Stehplatz weicht teilweise auf Sitzplätze aus
   const spill = Math.max(0, demand.standing - seats.standing) * ST.SPILL;
   demand.seated += spill;
-  // Dauerkarten (nur Hauptrunde): Inhaber kommen zu 92 % – auch zu schwachen Spielen; Einzelkarten zahlen nur die übrigen
+  // Dauerkarten (auch Playoffs, W-14): Inhaber kommen zu 92 % – auch zu schwachen Spielen; Einzelkarten zahlen nur die übrigen
   const held = heldSeats(world, home, fixture);
   const attendance = map((s) => Math.round(Math.min(seats[s], Math.max(demand[s], held[s]))));
   const turnedAway = Math.round(Math.max(0, STANDS.reduce((t, s) => t + Math.max(0, demand[s] - attendance[s]), 0) - spill));
@@ -199,10 +200,10 @@ export function attendanceOutlook(world: World, fixture: Fixture, fc: GameForeca
   };
 }
 
-/** Anwesende Dauerkarteninhaber je Bereich (nur Hauptrunde der Verkaufssaison) */
+/** Anwesende Dauerkarteninhaber je Bereich (Verkaufssaison; seit W-14 auch Playoffs und Playdowns, Entscheidung Matthias 02.12.2026) */
 export function heldSeats(world: World, club: Club, fixture: Fixture): StandValues {
   const st = club.stadium.seasonTickets;
-  if (!st.holders || st.season !== world.season || fixture.stage !== 'regular') return { standing: 0, seated: 0, business: 0 };
+  if (!st.holders || st.season !== world.season) return { standing: 0, seated: 0, business: 0 };
   return map((s) => Math.round(st.holders![s] * ST.ST_SHOW));
 }
 

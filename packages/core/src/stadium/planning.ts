@@ -8,6 +8,9 @@ import { ACTIONS } from './actions.ts';
 import { STANDS } from '@ehm/schema';
 import type { Club, ClubStadium, StandValues, World } from '@ehm/schema';
 import { cateringOf } from './catering.ts';
+import { baseDemand, cityClassOf } from './catchment.ts';
+import { CATCHMENT } from '../config/stadium.ts';
+import { INVEST } from '../config/economy.ts';
 import { ST, map, r1, sumOf } from './constants.ts';
 import type { GameForecast } from './demand.ts';
 import { averagePrice, cateringMode, changePrices, pricesOf, refPrices, roundPrice, seatsOf } from './prices.ts';
@@ -15,7 +18,7 @@ import { averagePrice, cateringMode, changePrices, pricesOf, refPrices, roundPri
 /** Erwartung je Heimspiel ohne Sondereinflüsse (Saisonplanung, Liquiditätsprognose) */
 export function expectedHomeGame(world: World, club: Club): { fans: number; tickets: number; catering: number; cateringIncome: number; cateringCosts: number } {
   const seats = seatsOf(club), p = pricesOf(club), ref = refPrices(club);
-  const base = club.fanBase * ST.FANS_PER_POINT * (0.5 + 0.4 * (club.fanBase / 100)) * ST.PLAN_UPLIFT;
+  const base = baseDemand(world, club) * ST.PLAN_UPLIFT;
   const att = map((s) => Math.min(seats[s], base * (seats[s] / club.arena.capacity) * clamp(Math.pow(ref[s] / p[s], ST.ELASTICITY[s]), 0.3, 1.8)));
   const total = sumOf(att);
   const tickets = STANDS.reduce((t, s) => t + att[s] * p[s], 0);
@@ -89,6 +92,9 @@ export function fanBaseChange(world: World, club: Club): { delta: number; reason
     ['Familien- und Nachwuchsaktionen', Math.min(1.5, games.filter((g) => g.actionId && ACTIONS.find((a) => a.id === g.actionId)?.family).length * 0.25)],
     ['Erlebnis in der Halle', ((games.reduce((t, g) => t + g.atmosphere, 0) / games.length - 55) / 45) * 0.6],
     ['überfüllte Halle', fill > 0.97 && want > 1.15 ? -0.3 : 0],
+    // W-14 (Matthias 02.12.2026): Konkurrenz in großen Städten, treue kleine Orte; Marketing wirkt auf die Fanbasis
+    ['Konkurrenz in der Stadt', CATCHMENT.DRIFT[cityClassOf(club)]],
+    ['Marketing', INVEST.MARKETING_FANBASE[club.investments?.marketing ?? 'normal']],
   ];
   // leichte Rückkehr zur Mitte, damit die Liga stabil bleibt
   const drift = (50 - club.fanBase) * 0.04;
