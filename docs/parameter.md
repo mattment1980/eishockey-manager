@@ -78,6 +78,8 @@ Kataloge und Weltdaten bleiben bei ihrer Logik bzw. in `packages/data` (Inhalte 
 | `pnpm fingerprint` | Hash des Spielverhaltens (Basis `scripts/fingerprint-basis.txt`) |
 | `pnpm sim calibrate 10` | Engine-Kalibrierung über 10 Saisons (`docs/kalibrierung.md`) |
 | `pnpm sim seasons 10` | Langzeit-Balance (Ligastärke, Alter) |
+| `npx tsx scripts/labor.ts <variante…> [--profil schnell\|mittel\|voll]` | Parameter-Labor (X-12): Varianten (Name aus `scripts/labor-varianten.ts`, JSON-Datei oder JSON wie `'{"PROMOTION.PHASE":[0.3,0.7]}'`) gegen die Basis im Langzeit-Test; schnell 2 × 3 Saisons ≈ 3–5 Min, mittel 3 × 6, voll 5 × 10; Basis und Varianten werden je Code-Stand zwischengespeichert; `--liste` zeigt fertige Varianten. Dasselbe mit Oberfläche: Hauptmenü › Entwickler-Labor (Katalog `packages/data/src/lab/catalog.ts`) |
+| `npx tsx scripts/labor-serie.ts <heim> <gast> [spiele] [szenario-json …] \| --stufen <pfad> <von> <bis> <n>` | Spielserie: zwei Vereine (Kürzel der Startwelt 2026) n-mal je Szenario, Sensitivität eines Parameters in Stufen; im Browser: Entwickler-Labor › Spielserie |
 | `npx tsx scripts/econ-check.ts 4 2026` | Wirtschaft ausführlich je Liga |
 | `npx tsx scripts/league-check.ts 2` | Ligensystem: Stärke, Meister, Absteiger |
 | `npx tsx scripts/commentary-check.ts 10` | Kommentar lesen, Wiederholungen |

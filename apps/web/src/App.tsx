@@ -15,6 +15,7 @@ import { Workshop } from './views/workshop/Workshop.tsx';
 import { Scene } from './components/Scene.tsx';
 import { sound } from './sound.ts';
 import { MainMenu } from './views/menu/MainMenu.tsx';
+import { Lab } from './views/lab/Lab.tsx';
 import { Tour } from './components/Tour.tsx';
 import { HelpSheet } from './components/HelpSheet.tsx';
 import { GuideProvider, useGuide } from './guide.tsx';
@@ -25,7 +26,7 @@ import { loadUiFlag, saveUiFlag } from './store/persistence.ts';
 
 export type Tab = 'overview' | 'roster' | 'lineup' | 'tactics' | 'training' | 'staff' | 'match' | 'league';
 /** Hauptmenü bei jedem Start; Vereinswahl für ein neues Spiel; Editor als eigener Bildschirm */
-type Screen = 'menu' | 'game' | 'editor';
+type Screen = 'menu' | 'game' | 'editor' | 'lab';
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'overview', label: 'Verein', icon: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z' },
@@ -50,7 +51,10 @@ export function App() {
   useEffect(() => { if (inGame && !loadUiFlag('tourDone')) setTour(0); }, [inGame]);
   const endTour = () => { setTour(null); saveUiFlag('tourDone', true); };
   if (screen === 'menu') {
-    return <UiProvider><MainMenu onContinue={() => setScreen('game')} onNewGame={() => setScreen('game')} onEditor={() => setScreen('editor')} onTour={() => { setScreen('game'); setTour(0); }} /></UiProvider>;
+    return <UiProvider><MainMenu onContinue={() => setScreen('game')} onNewGame={() => setScreen('game')} onEditor={() => setScreen('editor')} onLab={() => setScreen('lab')} onTour={() => { setScreen('game'); setTour(0); }} /></UiProvider>;
+  }
+  if (screen === 'lab') {
+    return <UiProvider><div className="app"><main className="content"><Lab onClose={() => setScreen('menu')} /></main></div></UiProvider>;
   }
   if (screen === 'editor') {
     return (

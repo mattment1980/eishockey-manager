@@ -60,5 +60,7 @@ export { NEWS_TOPIC, NEWS_GROUP, type NewsGroup } from './config/news.ts';
 export { SHORTAGE } from './config/season.ts';
 export { FREE_AGENTS } from './config/market.ts';
 export { CATCHMENT } from './config/stadium.ts';
+/** Alle Stellschrauben als Namensraum (Parameter-Labor, X-12) */
+export * as CONFIG from './config/index.ts';
 export { PROMOTION } from './config/economy.ts';
 export * from './shortage.ts';

@@ -20,7 +20,7 @@ function ask(text: string): boolean {
  * Hauptmenü (V1.0 Schritt 3, Wunsch Matthias): erscheint bei jedem Start und über Logo/„Menü“ im Spiel.
  * Spiel fortsetzen · Neues Spiel · Spiel laden · Mehrspieler (später) · Editor · Einstellungen.
  */
-export function MainMenu({ onContinue, onNewGame, onEditor, onTour }: { onContinue: () => void; onNewGame: () => void; onEditor: () => void; onTour: () => void }) {
+export function MainMenu({ onContinue, onNewGame, onEditor, onLab, onTour }: { onContinue: () => void; onNewGame: () => void; onEditor: () => void; onLab: () => void; onTour: () => void }) {
   const { world, club, newGame } = useStore();
   const [panel, setPanel] = useState<Panel>(null);
   const [help, setHelp] = useState(false);
@@ -45,6 +45,8 @@ export function MainMenu({ onContinue, onNewGame, onEditor, onTour }: { onContin
             <MenuItem label="Editor" sub={club ? 'Namen und Farben anpassen' : 'Vereine, Kader und Daten bearbeiten oder laden'} onClick={onEditor} />
             <MenuItem label="Einstellungen" sub="Ton und Musik" onClick={() => open('settings')} />
             <MenuItem label="Hilfe & Feedback" sub="Nachlesen, Tour, Fehler melden" onClick={() => { sound.play('click'); setHelp(true); }} />
+            {/* Entwicklerwerkzeug (X-12): vor der Freigabe für Testspieler wieder ausblenden (Matthias 02.12.2026) */}
+            <MenuItem label="Entwickler-Labor" sub="Stellschrauben testen und Szenarien rechnen" onClick={() => { sound.play('click'); onLab(); }} />
           </nav>
         ) : (
           <div className="mm-panel">
