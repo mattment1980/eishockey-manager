@@ -5,6 +5,7 @@ import { bookExpense } from './economy.ts';
 import { humanClub } from './managers.ts';
 import { compOf, nextLeagueOf } from './leagues.ts';
 import { BOARD } from './config/board.ts';
+import { updateClub } from './update.ts';
 
 /**
  * Vorstandssitzung (Sommerpause, Phase Saisonbilanz).
@@ -44,7 +45,7 @@ export function openBoardMeeting(world: World, clubId: string): World {
   const club = world.clubs.find((c) => c.id === clubId)!;
   const ultimatum = club.boardConfidence < BOARD.ULTIMATUM_BELOW;
   let w = upd(world, (b) => ({ ...b, ultimatum }));
-  if (ultimatum) w = { ...w, clubs: w.clubs.map((c) => (c.id === clubId ? { ...c, ultimatum: { season: world.season + 1 } } : c)) };
+  if (ultimatum) w = updateClub(w, clubId, (c) => ({ ...c, ultimatum: { season: world.season + 1 } }));
   return w;
 }
 
@@ -67,7 +68,7 @@ export function negotiateBoard(world: World, clubId: string): World {
     const extra = Math.round((club.finances.salaryBudget * 0.05) / 10_000) * 10_000;
     return upd(world, (x) => ({ ...x, negotiated: 'won', salaryFactor: Math.round((x.salaryFactor + 0.05) * 100) / 100, grant: x.grant + extra, outcome: `Der Vorstand lenkt ein: 5 % mehr Gehaltsrahmen, die Gesellschafter legen ${Math.round(extra / 1000)} T€ dazu.` }));
   }
-  const w = { ...world, clubs: world.clubs.map((c) => (c.id === clubId ? { ...c, boardConfidence: Math.max(0, c.boardConfidence - 4) } : c)) };
+  const w = updateClub(world, clubId, (c) => ({ ...c, boardConfidence: Math.max(0, c.boardConfidence - 4) }));
   return upd(w, (x) => ({ ...x, negotiated: 'lost', outcome: 'Der Vorstand bleibt hart – und notiert sich, dass du mehr wolltest (Vertrauen −4).' }));
 }
 
@@ -109,7 +110,7 @@ export function applyBoardMeeting(world: World, board: NonNullable<World['offsea
 export function checkUltimatum(world: World, clubId: string, sportGrade: number): { world: World; note: string | null } {
   const club = world.clubs.find((c) => c.id === clubId)!;
   if (!club.ultimatum || club.ultimatum.season !== (compOf(world, clubId)?.year ?? world.season)) return { world, note: null };
-  const cleared = { ...world, clubs: world.clubs.map((c) => (c.id === clubId ? { ...c, ultimatum: null } : c)) };
+  const cleared = updateClub(world, clubId, (c) => ({ ...c, ultimatum: null }));
   if (sportGrade < 0) {
     return {
       world: { ...cleared, fired: { clubId, season: world.season, text: `Ultimatum verfehlt: Der Vorstand von ${club.name} trennt sich von dir.`, final: false } },

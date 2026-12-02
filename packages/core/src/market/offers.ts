@@ -11,6 +11,7 @@ import { makeContract } from '@ehm/schema';
 import type { Market, News, Offer, Player, Terms, World } from '@ehm/schema';
 import { isImportDE } from './labels.ts';
 import { expectedSalary, offerUtility, preferences, strengthRanking, marketSalary } from './valuation.ts';
+import { updateClub } from '../update.ts';
 
 export type Availability =
   | { ok: true; forSeason: number; immediate: boolean }
@@ -234,12 +235,12 @@ export function refreshLineup(world: World, clubId: string): World {
   // Manager: gespeicherte Aufstellung behalten, nur Abgänge ersetzen (S-12) – kein stiller Neuaufbau
   if (isHuman(club) && plan) {
     try {
-      return { ...world, clubs: world.clubs.map((c) => (c.id === clubId ? { ...c, matchplan: coverPlan(plan, roster, world.date).plan } : c)) };
+      return updateClub(world, clubId, (c) => ({ ...c, matchplan: coverPlan(plan, roster, world.date).plan }));
     } catch { /* unten neu aufbauen */ }
   }
   try {
     const next = autoMatchplan(roster, { countryCode: 'DE', importSlotsGame: rulesOf(world, clubId).importSlotsGame, tactics: plan?.tactics, keep: plan ? { specialTeams: plan.specialTeams, matchups: plan.matchups, rules: plan.rules, captain: plan.captain && ids.has(plan.captain) ? plan.captain : null } : undefined });
-    return { ...world, clubs: world.clubs.map((c) => (c.id === clubId ? { ...c, matchplan: next } : c)) };
+    return updateClub(world, clubId, (c) => ({ ...c, matchplan: next }));
   } catch {
     return world;
   }

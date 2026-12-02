@@ -7,6 +7,7 @@ import { teamStrength } from './lineup.ts';
 import { ovrChange } from './development.ts';
 import { applyEffects, eventCtx } from './events.ts';
 import { isDefenseman } from './positions.ts';
+import { updatePlayer } from './update.ts';
 
 /**
  * Saisonfinale (Sommerpause, Phase Saisonende): Ligaehrungen, All-Star-Team, Vereinsehrungen (Fanwahl,
@@ -209,7 +210,7 @@ export function countFanVote(world: World, clubId: string): World {
   if (!world.offseason || world.offseason.show.fanVote) return world;
   const win = fanVoteNominees(world, clubId)[0];
   if (!win) return world;
-  const w = { ...world, players: world.players.map((p) => (p.id === win.playerId ? { ...p, condition: { ...p.condition, morale: Math.min(100, p.condition.morale + 5) } } : p)) };
+  const w = updatePlayer(world, win.playerId, (p) => ({ ...p, condition: { ...p.condition, morale: Math.min(100, p.condition.morale + 5) } }));
   return updShow(applyEffects(w, clubId, [{ kind: 'fans', amount: 1 }], eventCtx(w, clubId, w.date)), (s) => ({ ...s, fanVote: win.playerId }));
 }
 

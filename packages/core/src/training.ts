@@ -70,19 +70,10 @@ const DEV_SHARE: Record<TrainingFocus, [number, number]> = {
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
 
-/** Montag der Woche eines Datums */
-export function mondayOf(iso: string): string {
-  const d = new Date(`${iso}T12:00:00Z`);
-  return addDays(iso, -((d.getUTCDay() + 6) % 7));
-}
-
 const rosterOf = (world: World, clubId: string) => world.players.filter((p) => p.contract?.clubId === clubId);
 
-/** Spiele eines Vereins in der Woche ab `start` */
-export function gamesInWeek(world: World, clubId: string, start: string): number {
-  const end = addDays(start, 7);
-  return fixturesOfClub(world, clubId).filter((f) => f.date >= start && f.date < end).length;
-}
+export { gamesInWeek, mondayOf } from './week.ts';
+import { gamesInWeek, mondayOf } from './week.ts';
 
 const STEP_DOWN: Record<TrainingIntensity, TrainingIntensity> = { hard: 'medium', medium: 'light', light: 'recovery', recovery: 'recovery' };
 

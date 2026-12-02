@@ -13,6 +13,7 @@ import { expectedHomeGame } from './stadium/index.ts';
 import { ST } from './stadium/constants.ts';
 import { posGroup } from './positions.ts';
 import { CALC } from './config/economy.ts';
+import { updateClub } from './update.ts';
 
 export type PlanAssumptions = Pick<SeasonPlan, 'attendance' | 'playoffs' | 'bonus' | 'reserve'>;
 export const DEFAULT_ASSUMPTIONS: PlanAssumptions = { attendance: 'realistic', playoffs: 'none', bonus: 'normal', reserve: 'none' };
@@ -113,7 +114,7 @@ export function setSeasonPlan(world: World, clubId: string, a: PlanAssumptions, 
     fixedOn: fix ? world.date : null,
     lines: calc ? { ...calc.lines, reserve: calc.reserve } as Record<string, number> : {},
   };
-  return { ...world, clubs: world.clubs.map((c) => (c.id === clubId ? { ...c, finances: { ...c.finances, plan } } : c)) };
+  return updateClub(world, clubId, (c) => ({ ...c, finances: { ...c.finances, plan } }));
 }
 
 export interface BudgetRow { cat: LedgerCategory | 'reserve'; plan: number; actual: number; projection: number }

@@ -12,6 +12,7 @@ import { cityClassOf } from './stadium/catchment.ts';
 import { injuryStatus } from './injuries.ts';
 import { dealOf } from './sponsors/offers.ts';
 import { toDisplay } from './ratings.ts';
+import { updateClub } from './update.ts';
 
 /** Sozialabgaben & Versicherung auf eine Gehaltssumme */
 export const socialOf = (payroll: number) => payroll * COSTS.SOCIAL;
@@ -77,5 +78,5 @@ export const INVEST_LABEL: Record<InvestLevel, string> = { low: 'sparsam', norma
 
 /** Investitionsstufe setzen (Eingabe des Managers; wirkt ab sofort auf die Kosten, Nachwuchs beim nächsten Jahrgang, Marketing zum Saisonwechsel) */
 export function setInvestment(world: World, clubId: string, area: 'youth' | 'marketing', level: InvestLevel): World {
-  return { ...world, clubs: world.clubs.map((c) => (c.id === clubId ? { ...c, investments: { ...c.investments, [area]: level } } : c)) };
+  return updateClub(world, clubId, (c) => ({ ...c, investments: { ...c.investments, [area]: level } }));
 }

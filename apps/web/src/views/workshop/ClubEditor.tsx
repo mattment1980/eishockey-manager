@@ -5,6 +5,7 @@ import { useStore } from '../../store.tsx';
 import { Crest } from '../../components/Crest.tsx';
 import { PROFILE_LABEL, euro } from '../../labels.ts';
 import type { WorkshopMode } from './Workshop.tsx';
+import { updateClub } from '@ehm/core';
 
 const PROFILES: ClubProfile[] = ['tradition', 'corporate', 'patron', 'development', 'promoted'];
 
@@ -22,7 +23,7 @@ export function ClubEditor({ mode }: { mode: WorkshopMode }) {
     if (!draft.name.trim() || !draft.shortName.trim()) return setMsg('Name und Kürzel dürfen nicht leer sein.');
     if (world.clubs.some((c) => c.id !== draft.id && c.shortName.toUpperCase() === draft.shortName.toUpperCase())) return setMsg(`Das Kürzel ${draft.shortName} ist schon vergeben.`);
     const d = { ...draft, shortName: draft.shortName.toUpperCase().slice(0, 4) };
-    editWorld((w) => ({ ...w, clubs: w.clubs.map((c) => (c.id === d.id ? (mode === 'setup' ? d : { ...c, name: d.name, shortName: d.shortName, city: d.city, nickname: d.nickname, colors: d.colors, arena: { ...c.arena, name: d.arena.name } }) : c)) }));
+    editWorld((w) => (updateClub(w, d.id, (c) => (mode === 'setup' ? d : { ...c, name: d.name, shortName: d.shortName, city: d.city, nickname: d.nickname, colors: d.colors, arena: { ...c.arena, name: d.arena.name } }))));
     setMsg('Gespeichert.');
   };
   return (

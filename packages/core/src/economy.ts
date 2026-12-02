@@ -2,11 +2,13 @@ import { compOf, fixturesOfClub, leagueOfClub } from './leagues.ts';
 import type { World, Club, Fixture, News } from '@ehm/schema';
 import { monthKey, monthsBetween, nextMonth } from './calendar.ts';
 import { teamStrength } from './lineup.ts';
-import { perkCost } from './market/index.ts';
+import { perkCost } from './market/labels.ts';
 import { sponsorAnnual, sponsorMonth, sponsorSeasonEnd } from './sponsors/index.ts';
 import { beginSeasonStadium, expectedHomeGame, expectedShopSeason, settleHomeGame, shopMonth, stadiumMonth, type GameForecast } from './stadium/index.ts';
 import { E, PLAN, DEBT, BUDGET_PLAN, CALC, MARKET_VALUE, BACKER, INVEST, AI_MONEY } from './config/economy.ts';
 import { marketValue } from './marketValue.ts';
+import { book, bookExpense, EXPENSE, INCOME, type LedgerCategory } from './ledger.ts';
+export { bookExpense };
 import { phasedByLevel } from './promotion.ts';
 import { SLOT } from './sponsors/catalog.ts';
 import { activeDeals } from './sponsors/offers.ts';
@@ -16,6 +18,7 @@ import { fmtK } from './format.ts';
 import { aiBackerMonth, backerSeason, hasPatron, patronGrant } from './backers.ts';
 import { arenaPerGame, expectedMedical, fixedMonth, gamedayCost, medicalMonth, refereePerGame, socialOf, ticketFee, travelPerGame } from './costs.ts';
 import { COSTS } from './config/economy.ts';
+import { updateClub } from './update.ts';
 
 /**
  * Wirtschaft (Basis): Ticketing, Catering, Fanshop, Sponsoren, Medien, Gehälter, Halle, Reisen, Verwaltung.
@@ -24,34 +27,7 @@ import { COSTS } from './config/economy.ts';
  * sportlicher Erfolg (Zuschauer, Playoff-Heimspiele) entscheidet über Gewinn oder Verlust.
  */
 
-export type LedgerCategory =
-  | 'tickets' | 'catering' | 'merch' | 'sponsors' | 'media' | 'playoffs' | 'subsidy'
-  | 'salaries' | 'perks' | 'bonus' | 'staff' | 'social' | 'youth' | 'arena' | 'gameday' | 'matchday' | 'fees' | 'travel' | 'equipment' | 'medical'
-  | 'license' | 'office' | 'marketing' | 'admin' | 'interest';
-
-export const CATEGORY_LABEL: Record<LedgerCategory, string> = {
-  tickets: 'Ticketing', catering: 'Catering', merch: 'Fanshop & Merchandising', subsidy: 'Zuschüsse der Gesellschafter', sponsors: 'Sponsoring', media: 'Medien', playoffs: 'Playoff-Ticketing',
-  salaries: 'Gehälter Spieler', perks: 'Nebenleistungen (Wohnung, Auto, …)', bonus: 'Prämien', staff: 'Gehälter Staff', social: 'Sozialabgaben & Versicherung', youth: 'Nachwuchs', arena: 'Hallenmiete', gameday: 'Spieltagsbetrieb (Ordner, Security, Energie)',
-  matchday: 'Catering, Fanshop, Aktionen', fees: 'Ticketing-Gebühren', travel: 'Reisen', equipment: 'Ausrüstung', medical: 'Medizin & Reha', license: 'Lizenz, Verband, Schiedsrichter',
-  office: 'Geschäftsstelle', marketing: 'Marketing & Werbung', admin: 'Sonstiges (Ereignisse)', interest: 'Zinsen (Konto im Minus)',
-};
-export const INCOME: LedgerCategory[] = ['tickets', 'playoffs', 'catering', 'merch', 'sponsors', 'media', 'subsidy'];
-export const EXPENSE: LedgerCategory[] = ['salaries', 'perks', 'bonus', 'staff', 'social', 'youth', 'arena', 'gameday', 'matchday', 'fees', 'travel', 'equipment', 'medical', 'license', 'office', 'marketing', 'admin', 'interest'];
-
-/** Erklärung je Kostenposten (Anzeige: wovon er abhängt) */
-export const CATEGORY_HINT: Partial<Record<LedgerCategory, string>> = {
-  social: 'Anteil auf alle Gehälter von Spielern und Staff – teure Kader kosten mehr als ihr Gehalt',
-  youth: 'Größe des Nachwuchsbereichs: Fanbasis und Vereinstyp',
-  arena: 'Plätze der Halle je Heimspiel',
-  gameday: 'je Heimspiel und Zuschauer; Derbys und Playoffs brauchen mehr Security',
-  fees: 'Anteil an den Ticketeinnahmen',
-  travel: 'je Auswärtsspiel, nach Entfernung der Liga',
-  equipment: 'je Kaderspieler; ein Ausrüster-Sponsor übernimmt einen Teil',
-  medical: 'je verletztem Spieler und Monat; ein guter Physio spart',
-  license: 'Liga-Lizenz und Schiedsrichter je Heimspiel – nach Liga',
-  office: 'Grundbetrag und Anteil am Etat',
-  marketing: 'Anteil am Etat',
-};
+export { CATEGORY_HINT, CATEGORY_LABEL, EXPENSE, INCOME, type LedgerCategory } from './ledger.ts';
 
 /** Kreditlinie eines Vereins in Euro (positiv); darunter gilt eine Transfersperre */
 export const creditLine = (club: Club): number => Math.round(club.finances.budget * DEBT.CREDIT_LINE[club.profile]);
@@ -201,18 +177,6 @@ export function expectedOtherCosts(world: World, club: Club): number {
 }
 
 /** Ausgabe im laufenden Monat buchen (z. B. Abfindung) */
-export function bookExpense(world: World, clubId: string, cat: LedgerCategory, amount: number): World {
-  return { ...world, clubs: world.clubs.map((c) => (c.id === clubId ? book(c, monthKey(world.date), cat, -amount) : c)) };
-}
-
-function book(club: Club, month: string, cat: LedgerCategory, amount: number): Club {
-  const ledger = club.finances.ledger.map((m) => ({ month: m.month, items: { ...m.items } }));
-  let entry = ledger.find((m) => m.month === month);
-  if (!entry) { entry = { month, items: {} }; ledger.push(entry); ledger.sort((a, b) => a.month.localeCompare(b.month)); }
-  entry.items[cat] = (entry.items[cat] ?? 0) + amount;
-  return { ...club, finances: { ...club.finances, ledger, balance: Math.round(club.finances.balance + amount) } };
-}
-
 /** Einnahmen/Ausgaben eines gespielten Spiels buchen (Heimspiel: Zuschauer aus der Prognose vor dem Spiel). */
 export function bookFixture(world: World, fixture: Fixture, fc: GameForecast | null): World {
   const month = monthKey(fixture.date);
@@ -236,7 +200,7 @@ export function bookFixture(world: World, fixture: Fixture, fc: GameForecast | n
       }),
     };
   }
-  return { ...w, clubs: w.clubs.map((c) => (c.id === fixture.away ? book(c, month, 'travel', -travelPerGame(w, c.id)) : c)) };
+  return updateClub(w, fixture.away, (c) => book(c, month, 'travel', -travelPerGame(w, c.id)));
 }
 
 /** Monatsabschluss: laufende Einnahmen und Ausgaben, Vorstandsvertrauen. */

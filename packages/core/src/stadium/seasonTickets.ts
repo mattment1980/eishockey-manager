@@ -1,6 +1,6 @@
 /** Stadion: Dauerkarten */
 import { fixturesOfClub } from '../leagues.ts';
-import { bookExpense } from '../economy.ts';
+import { bookExpense } from '../ledger.ts';
 import { clamp } from '../rng.ts';
 import { STANDS } from '@ehm/schema';
 import type { Club, StandValues, World } from '@ehm/schema';

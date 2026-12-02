@@ -9,6 +9,7 @@ import { ageOn, overall } from './ratings.ts';
 import { addNews } from './news.ts';
 import { CAMP_SPEC } from './content/events/camp.ts';
 import { compileCampEvent } from './content/events/compile.ts';
+import { updateClub } from './update.ts';
 
 /**
  * Trainingslager (Sommerpause): Der Manager bucht beim Trainingsauftakt ein Camp und die Dauer.
@@ -67,7 +68,7 @@ export function startCamp(world: World, clubId: string): World {
     }
   }
   w = { ...w, chemistry };
-  if (club.matchplan) w = { ...w, clubs: w.clubs.map((c) => (c.id === clubId ? { ...c, familiarity: trainFamiliarity(w, c, c.matchplan!, Math.min(0.6, learningRate(w, c.id) * 4 * def.fam * k), 0) } : c)) };
+  if (club.matchplan) w = updateClub(w, clubId, (c) => ({ ...c, familiarity: trainFamiliarity(w, c, c.matchplan!, Math.min(0.6, learningRate(w, c.id) * 4 * def.fam * k), 0) }));
   w = { ...w, players: w.players.map((p) => (p.contract?.clubId === clubId ? { ...p, condition: { ...p.condition, fitness: Math.max(60, Math.min(100, p.condition.fitness + def.fitness)), morale: Math.round(Math.max(5, Math.min(100, p.condition.morale + def.morale * k)) * 10) / 10 } } : p)) };
   // Fitness-Gewinn im Höhentraining: Ausdauer wächst leicht
   if (def.id === 'alps') w = { ...w, players: w.players.map((p) => (p.contract?.clubId === clubId && p.skater.stamina < 200 && hash01(`alpen:${w.season}:${p.id}`) < 0.5 * k ? { ...p, skater: { ...p.skater, stamina: p.skater.stamina + 1 } } : p)) };

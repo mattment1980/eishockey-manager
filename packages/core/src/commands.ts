@@ -1,0 +1,74 @@
+/**
+ * Eingaben des Managers als reine Funktionen `(world, clubId, …) => World` (X-11, Review 3; Leitplanke Multiplayer):
+ * Der Store ruft sie nur auf. Später lassen sie sich als Befehle übertragen und auf dem Server gleich ausführen.
+ * Jede Funktion ändert nur den Verein `clubId` bzw. dessen Spieler/Staff; ohne Verein bleibt die Welt unverändert.
+ */
+import type { ClubStadium, Matchplan, StandValues, Training, World } from '@ehm/schema';
+import { updateClub } from './update.ts';
+import { changePrices } from './stadium/prices.ts';
+import { stadiumMonth } from './stadium/planning.ts';
+import { autoDecide } from './sponsors/negotiate.ts';
+import { businessManager } from './sponsors/people.ts';
+
+type ClubId = string | null | undefined;
+
+/** Aufstellung setzen */
+export const setMatchplan = (w: World, clubId: ClubId, plan: Matchplan): World => updateClub(w, clubId, (c) => ({ ...c, matchplan: plan }));
+
+/** Training ändern (Wochenplan, Einzeltraining, Co-Trainer-Regel) */
+export const setTraining = (w: World, clubId: ClubId, patch: Partial<Training>): World =>
+  updateClub(w, clubId, (c) => ({ ...c, training: { ...c.training, ...patch } }));
+
+/** Angeschlagenen Spieler des Vereins einsetzen (true) oder schonen (false) */
+export const setInjuryPlay = (w: World, clubId: ClubId, playerId: string, play: boolean): World => ({
+  ...w,
+  players: w.players.map((p) => (p.id === playerId && p.injury && p.contract?.clubId === clubId ? { ...p, injury: { ...p.injury, play } } : p)),
+});
+
+/** Spieler auf die Beobachtungsliste der Scouts setzen oder herunternehmen */
+export function toggleWatch(w: World, clubId: ClubId, playerId: string): World {
+  if (!clubId || !w.scouting[clubId]) return w;
+  const st = w.scouting[clubId];
+  const watch = st.watch.includes(playerId) ? st.watch.filter((x) => x !== playerId) : [...st.watch, playerId];
+  return { ...w, scouting: { ...w.scouting, [clubId]: { ...st, watch } } };
+}
+
+/** Einsatzregion eines eigenen Scouts */
+export const setScoutRegion = (w: World, clubId: ClubId, scoutId: string, region: string): World => ({
+  ...w,
+  staff: w.staff.map((x) => (x.id === scoutId && x.contract?.clubId === clubId ? { ...x, region } : x)),
+});
+
+/** Termine der nächsten Woche */
+export const setTermine = (w: World, clubId: ClubId, plan: { id: string; option?: string; subject?: string; sponsor?: string }[]): World =>
+  updateClub(w, clubId, (c) => ({ ...c, events: { ...c.events, plan } }));
+
+/** Sponsoren-Leitlinie; übernimmt der Geschäftsführer, entscheidet er offene Angebote sofort */
+export function setSponsorPolicy(w: World, clubId: ClubId, patch: { delegate?: boolean; strategy?: 'safe' | 'balanced' | 'bonus' }): World {
+  let x = updateClub(w, clubId, (c) => ({ ...c, sponsors: { ...c.sponsors, ...patch } }));
+  if (clubId && patch.delegate && businessManager(x, clubId)) x = autoDecide(x, clubId, 'gm');
+  return x;
+}
+
+/** Eintrittspreise je Bereich */
+export const setTicketPrices = (w: World, clubId: ClubId, prices: StandValues): World => updateClub(w, clubId, (c) => changePrices(c, prices));
+
+export type StadiumPatch = Partial<Pick<ClubStadium, 'playoffSurcharge' | 'topSurcharge' | 'shop' | 'delegate' | 'strategy' | 'autoActions'>> & { catering?: Partial<Pick<ClubStadium['catering'], 'level' | 'pricing'>> };
+
+/** Stadion-Einstellungen; übernimmt der Geschäftsführer die Preise, setzt er sie sofort nach Leitlinie */
+export function setStadiumOptions(w: World, clubId: ClubId, patch: StadiumPatch): World {
+  const x = updateClub(w, clubId, (c) => ({ ...c, stadium: { ...c.stadium, ...patch, catering: { ...c.stadium.catering, ...(patch.catering ?? {}) } } }));
+  return clubId && (patch.delegate || patch.strategy) && businessManager(x, clubId) ? stadiumMonth(x, clubId) : x;
+}
+
+/** Spieltagsaktion für ein Heimspiel (null = keine) */
+export const setMatchdayAction = (w: World, clubId: ClubId, fixtureId: string, actionId: string | null): World =>
+  updateClub(w, clubId, (c) => {
+    const actions = { ...c.stadium.actions };
+    if (actionId) actions[fixtureId] = actionId; else delete actions[fixtureId];
+    return { ...c, stadium: { ...c.stadium, actions } };
+  });
+
+/** Spieltagsaktion mit Pflichttermin: für welchen Sponsor-Vertrag sie zählt */
+export const setActionSponsor = (w: World, clubId: ClubId, fixtureId: string, dealId: string): World =>
+  updateClub(w, clubId, (c) => ({ ...c, stadium: { ...c.stadium, actionSponsors: { ...c.stadium.actionSponsors, [fixtureId]: dealId } } }));

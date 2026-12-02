@@ -15,6 +15,7 @@ import { ageOn } from './ratings.ts';
 import { hash01 } from './calendar.ts';
 import { clamp } from './rng.ts';
 import { fmtK } from './format.ts';
+import { updateClub } from './update.ts';
 
 /** Vertrag, der in der Saison `season` für diesen Verein gilt (laufend oder bereits unterschrieben) */
 function contractFor(p: Player, clubId: string, season: number) {
@@ -85,7 +86,7 @@ export function offerTermination(world: World, clubId: string, playerId: string)
   const r = club?.finances.restructuring;
   if (!club || !p || !r || p.contract?.clubId !== clubId || r.asked.includes(playerId)) return { world, accepted: false, text: 'Nicht möglich.' };
   const accepted = hash01(`aufloesung:${playerId}:${r.season}`) < terminationChance(world, p);
-  let w: World = { ...world, clubs: world.clubs.map((c) => (c.id === clubId ? { ...c, finances: { ...c.finances, restructuring: { ...r, asked: [...r.asked, playerId] } } } : c)) };
+  let w: World = updateClub(world, clubId, (c) => ({ ...c, finances: { ...c.finances, restructuring: { ...r, asked: [...r.asked, playerId] } } }));
   const name = `${p.firstName} ${p.lastName}`;
   if (!accepted) return { world: w, accepted, text: `${name} lehnt ab – er besteht auf seinem Vertrag.` };
   w = { ...w, players: w.players.map((x) => (x.id === playerId ? { ...x, contract: null, nextContract: x.nextContract?.clubId === clubId ? null : x.nextContract } : x)) };

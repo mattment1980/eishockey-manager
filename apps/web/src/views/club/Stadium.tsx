@@ -15,6 +15,7 @@ import { fmtK, fmtNum } from '@ehm/core';
 import { Scene } from '../../components/Scene.tsx';
 import { actionImage } from '../../images.ts';
 import { SponsorPick } from '../../components/SponsorPick.tsx';
+import { updateClub } from '@ehm/core';
 
 /** Bild je Platzbereich */
 const STAND_IMG: Record<Stand, string> = { standing: 'stadium/block-steh', seated: 'stadium/block-sitz', business: 'stadium/block-vip' };
@@ -117,7 +118,7 @@ function Prices({ club }: { club: Club }) {
   const next = homeFixtures(world, club)[0];
   const preview = useMemo(() => {
     if (!next || !changed) return null;
-    const w = { ...world, clubs: world.clubs.map((c) => (c.id === club.id ? { ...c, stadium: { ...c.stadium, prices: draft } } : c)) };
+    const w = updateClub(world, club.id, (c) => ({ ...c, stadium: { ...c.stadium, prices: draft } }));
     return { now: homeGameForecast(world, next), then: homeGameForecast(w, next) };
   }, [world, club.id, draft, changed, next]);
   return (

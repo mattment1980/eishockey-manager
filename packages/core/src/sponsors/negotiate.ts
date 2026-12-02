@@ -6,9 +6,10 @@ import { clamp } from '../rng.ts';
 import type { Club, NewsTopic, SponsorDeal, SponsorOffer, World } from '@ehm/schema';
 import { SLOT, SPON, SPON_LOYALTY, SPONSOR_WORK, TYPE, k1 } from './catalog.ts';
 import { businessManager, offerValue, sponsorManager } from './offers.ts';
+import { updateClub } from '../update.ts';
 
 export const sponsorNews = (world: World, text: string, topic: NewsTopic = 'sponsor.deal'): World => addNews(world, myNews(world.date, text, topic));
-export const setClub = (world: World, clubId: string, f: (c: Club) => Club): World => ({ ...world, clubs: world.clubs.map((c) => (c.id === clubId ? f(c) : c)) });
+export const setClub = (world: World, clubId: string, f: (c: Club) => Club): World => (updateClub(world, clubId, (c) => f(c)));
 
 /** Saison, ab der ein neuer Vertrag läuft (in der Sommerpause: die kommende) */
 const startSeason = (world: World) => (world.offseason ? world.season + 1 : world.season);

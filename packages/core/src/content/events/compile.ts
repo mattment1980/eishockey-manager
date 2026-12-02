@@ -3,7 +3,8 @@
  * Hier steht die einzige Logik der Events – die Kataloge selbst sind reine Daten.
  */
 import type { Player, World, HomeGameReport } from '@ehm/schema';
-import { wear, type EventCtx, type Outcome, type Effect, type TerminDef, type RandomDef } from '../../events.ts';
+import { wear } from '../../eventWear.ts';
+import type { EventCtx, Outcome, Effect, TerminDef, RandomDef } from '../../events.ts';
 import { hasTrait } from '../../chemistry.ts';
 import { overall, ageOn } from '../../ratings.ts';
 import { hash01 } from '../../calendar.ts';

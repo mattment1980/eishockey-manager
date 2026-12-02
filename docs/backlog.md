@@ -15,7 +15,7 @@ Stand: 02.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 
 ## 1 · Jetzt (höchstens 3, mit „fertig, wenn …“)
 
-Leer – M-06 Aufsteiger online 02.12.2026 (siehe CHANGELOG, weiter unter „Beobachten“); nächste Triage.
+- **Aufräumpaket X-14 + X-11** gebaut (Zweig `aufraeumen`), wartet auf Freigabe – fertig, wenn online (Details CHANGELOG 02.12.2026).
 
 
 ## 2 · Offene ToDos / Issues
@@ -43,8 +43,6 @@ Reihenfolge Matthias 01.12.2026:
 
 ## 5 · Ideen – bald (gewollt, Einplanung offen)
 
-- **X-14** Reiner Umbau: die festen Zahlen in `stadium/demand.ts` (Stimmung, Gästefans, Standplatz-Stimmung, Vorverkauf …) nach `config/stadium.ts` (Review 3, aus W-14) · S · `check:full --umbau`
-- **X-11** Reiner Umbau (Review 3): Helfer `updateClub(world, id, fn)` / `updatePlayer` statt 39× bzw. 6× derselben Änderungszeile; Import-Kreis aus 12 Dateien in `core` (economy, events, injuries, training, staff, costs, fans, backers, marketValue, sponsors/offers, stadium/actions, content/events/compile) über eine gemeinsame Blattdatei auflösen; kleine Store-Eingaben (Aufstellung, Training, Preise, Flächen, Termine, Schonen) als `core`-Funktionen `(world, clubId, …)` – zugleich Befehlsschicht für Multiplayer · M · `check:full --umbau` (Fingerabdruck gleich)
 - **X-12** Parameter-Labor Stufe 1 (Review 3): `langzeit-check --params variante.json` (Überschreibungen über `applyParams`), Vergleichsbericht Basis ↔ Variante mit Ampel · M · Stufe 2 (Entwickler-Seite mit Schiebereglern, Läufe im Browser über mehrere Worker, Parameter-Verzeichnis mit Spannen) 2–3 Sitzungen, gehört zu **X-07**
 - **X-13** Grundlage Admin-Editor (Review 3): Inhaltsformat der Events (`content/events/format.ts`) zusätzlich als Zod-Schema (Prüfung zur Laufzeit), Inhaltspakete als JSON einbinden; **Verletzungsarten als Katalog** statt Aufzählung im Schema (`INJURY_KINDS` + Tabelle `INJURY` in `injuries.ts`, Migration) · M–L · sinnvoll vor L-07 (Posts gleich im Editor-Format) und S-21; Editor-Oberfläche danach 2–3 Sitzungen (X-07)
 - Bei **T-19/T-10/L-07** die Komponente `Matchday` (305 Zeilen) zerlegen; bei **L-04** `LiveMatch` (353 Zeilen) – Review 3

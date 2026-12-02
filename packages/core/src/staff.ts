@@ -1,7 +1,7 @@
 import type { World, Staff, StaffRole, News } from '@ehm/schema';
 import { makeContract } from '@ehm/schema';
 import { toDisplay } from './ratings.ts';
-import { bookExpense } from './economy.ts';
+import { bookExpense } from './ledger.ts';
 import { addNews, myNews } from './news.ts';
 import { fmtNum } from './format.ts';
 import { ROLE_LIMIT } from './config/market.ts';
