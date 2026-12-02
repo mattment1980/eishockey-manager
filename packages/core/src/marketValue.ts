@@ -9,6 +9,7 @@ import { compOf } from './leagues.ts';
 import { leagueOfClub } from './leagues.ts';
 import { fanLoyalty, loyaltyLabel } from './fans.ts';
 import { cityClassOf } from './stadium/catchment.ts';
+import { phasedByLevel } from './promotion.ts';
 export { cityClassOf };
 import { sponsorManager, sponsorWork } from './sponsors/offers.ts';
 
@@ -49,7 +50,8 @@ export interface MarketValue {
 
 /** Marktwert (Sponsoring-Potenzial pro Saison) mit Aufschlüsselung */
 export function marketValue(world: World, club: Club): MarketValue {
-  const league = MV.LEAGUE_BASE[leagueOfClub(world, club.id).level] ?? MV.LEAGUE_BASE[4];
+  // M-06: nach einem Aufstieg stufenweise (PROMOTION.PHASE)
+  const league = phasedByLevel(world, club.id, (lv) => MV.LEAGUE_BASE[lv] ?? MV.LEAGUE_BASE[4]);
   const location = locationFactor(club);
   const type = MV.TYPE[club.profile];
   const fans = 1 + (club.fanBase - 50) * MV.FANS + (fanLoyalty(club) - 50) * MV.FANS_LOYALTY;

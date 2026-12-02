@@ -25,6 +25,16 @@ export const E = {
  * Kostenposten der Vereine (costs.ts, Entscheidung Matthias 30.11.2026: kein Restposten „Verwaltung“, jeder Posten mit echtem Treiber;
  * Vorbild: reale GuV eines DEL2-Vereins, Projekt `kostenstruktur.md`). Mit der Liga skalieren nur Lizenz/Verband/Schiedsrichter und Reisen (Entfernung).
  */
+/**
+ * M-06 Aufsteiger (Matthias 02.12.2026): Sponsoren und Medien wachsen nach einem Aufstieg stufenweise in die neue Liga hinein.
+ * Anteil des Sprungs (neue minus alte Liga) im 1., 2. … Jahr nach dem Aufstieg; danach voll. [] = sofort voll (vorher).
+ * Wirkt auf Ligabasis des Marktwerts (Sponsoren) und Medieneinnahmen. Prüfen: Langzeit-Test „Aufsteiger hält die Klasse“ (Ziel 40–60 %).
+ */
+export const PROMOTION = {
+  /** 35 / 70 % (Langzeit-Varianten 02.12.2026: 50/75 → Liga 1 hält 70 %, 35/70 → 63 %, vorher 81 %) */
+  PHASE: [0.35, 0.7] as number[],
+};
+
 export const COSTS = {
   /** Sozialabgaben & Versicherung (Berufsgenossenschaft, Unfall, Invalidität) auf Gehälter Spieler und Staff. Real DEL2 ≈ 0,32. Spanne 0,15–0,35 */
   SOCIAL: 0.25,

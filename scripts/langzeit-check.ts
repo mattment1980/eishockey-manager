@@ -5,11 +5,26 @@
  * Strategien: spar (Gehaltsrahmen × 0,7), allin (× 1,3), jugend (Nachwuchs-Investition hoch), kontrolle (unverändert).
  * Gleiche Startwerte wie Stufe 1 → jeder Strategie-Verein lässt sich mit sich selbst im unveränderten Lauf vergleichen.
  * Ausgabe: /tmp/langzeit/<modus>-<seed>.json (Ordner über LANGZEIT_DIR änderbar)
+ * Parameter-Varianten (M-06): LANGZEIT_PARAMS='{"PROMOTION.PHASE":[0.5,0.75],"STRONG_IMPORTS.1.extra":0}' überschreibt Stellschrauben
+ * aus core/config und data/leagueSystem nur für diesen Lauf (Pfad = Objekt.Schlüssel…).
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { generateWorld, advanceOffseason, offseasonPhase } from '@ehm/data';
 import { playDay, levelOfClub, teamStrength, toDisplay1, overall, ageOn, payrollOf, compOfLeague, regularTableOf } from '@ehm/core';
 import type { World } from '@ehm/schema';
+import * as CONFIG from '../packages/core/src/config/index.ts';
+import * as LEAGUES from '../packages/data/src/leagueSystem.ts';
+
+// Parameter-Varianten nur für diesen Lauf
+const overrides: Record<string, unknown> = JSON.parse(process.env.LANGZEIT_PARAMS ?? '{}');
+for (const [path, value] of Object.entries(overrides)) {
+  const [root, ...keys] = path.split('.');
+  let obj = (CONFIG as Record<string, any>)[root] ?? (LEAGUES as Record<string, any>)[root];
+  if (!obj) throw new Error(`Unbekannte Stellschraube ${root}`);
+  for (const k of keys.slice(0, -1)) obj = obj[k];
+  obj[keys[keys.length - 1]] = value;
+  console.log(`Parameter ${path} = ${JSON.stringify(value)}`);
+}
 
 const mode = (process.argv[2] ?? 'basis') as 'basis' | 'strategie';
 const seed = Number(process.argv[3] ?? 2026);
