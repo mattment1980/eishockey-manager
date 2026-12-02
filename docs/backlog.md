@@ -22,7 +22,6 @@ Leer – X-12 Parameter-Labor online 02.12.2026 (Skript, Entwickler-Labor im Hau
 
 **Aus Matthias' eigenem Test (2 Saisons, 30.11.2026)**
 - **W-16** Weniger Sponsorentermine (Wunsch Matthias 02.12.2026): 16–20 Pflichttermine pro Saison sind spielerisch eher nervig – deutlich weniger Termine, dafür je Termin mehr Gewicht (Wert beim Verhandeln, Abzug bei Fehlen), Sponsoreinnahmen gesamt etwa gleich halten · S–M · `core/sponsors/`, `config/sponsors.ts`, Termine `content/events/termine.ts`, `docs/sponsoring.md`
-- **X-04** Feste Zahlen aus Engine (`engine/shots.ts`, `phases.ts`, `modifiers.ts`), Entwicklung (`development.ts`), Spielerpräferenzen (`market/valuation.ts`), Training (`training.ts`), Weltgenerator (`data/generator.ts`) nach `config/` – nur, wenn dort gedreht werden soll · M
 
 **Aus Matthias' Test (01.12.2026)**
 
@@ -82,6 +81,7 @@ Reihenfolge Matthias 01.12.2026:
 
 ## 7 · Beobachten
 
+- **X-04** (opportunistisch, Matthias 02.12.2026: nur mit erledigen, wenn wir den Wert ohnehin anfassen; zuletzt `MISS_ACC`, `BLOWOUT_*`) Feste Zahlen aus Engine (`engine/shots.ts`, `phases.ts`, `modifiers.ts`), Entwicklung (`development.ts`), Spielerpräferenzen (`market/valuation.ts`), Training (`training.ts`), Weltgenerator (`data/generator.ts`) nach `config/` – nur, wenn dort gedreht werden soll · M
 - **S-18** (geparkt, Matthias 02.12.2026: beim nächsten Strategie-Lauf mit erledigen, betrifft nur das Prüfskript, nicht das Spiel) Strategien nach Balancing 2: All-in steigt in Liga 2 dreimal auf (Kontrolle 1) – das Skript erhöht den Gehaltsrahmen selbst, die 5 %-Regel greift dort nicht; Endkonto −3,4 Mio. € gegenüber unverändert · S · Messung anpassen (Ausgaben über dem Rahmen statt höherer Rahmen)
 - **M-06** (beobachten) Aufsteiger hält Liga 1 73 %, Liga 2 69 % (Langzeit-Test 02.12.2026). **Ziel angepasst nach echter Bilanz** (Matthias 02.12.2026): Liga 1 60–80 %, Liga 2 70–90 % – DEL seit 2021: 2 von 3 Aufsteigern im 1. Jahr gehalten (Bietigheim, Frankfurt; Dresden abgestiegen), DEL2 seit 2017 ≈ 85–90 % (nur Deggendorf 2019 direkt wieder runter). Liga 2 liegt knapp darunter – beobachten
 - **W-14** (beobachten) Langzeit-Test 02.12.2026 (5 Welten × 10 Saisons, vorher → jetzt): Ergebnis vom Umsatz Liga 1/2/3 0,6/3,6/3,2 → 1,9/1,4/1,4 % (alle im Ziel), Personalanteil Liga 1 64 → 60 %, Sanierungsfälle Ø 2,8 → 3,0 (max 8 → 9), Insolvenzen gleich (0,4 je Welt), Vereine im Minus Liga 3 20 → 24 % (Grenze 25). Auffällig: verschiedene Meister Liga 1 in 10 Saisons 5,2 → 4,2 (Großstädte stärker?) und Aufsteiger hält Liga 1 76 → 84 % (M-06). Erste Saison Liga 1: Etat −5 %, Ergebnis +4,7 %
