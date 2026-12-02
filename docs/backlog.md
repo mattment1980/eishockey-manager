@@ -15,7 +15,7 @@ Stand: 02.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 
 ## 1 · Jetzt (höchstens 3, mit „fertig, wenn …“)
 
-- **M-06** Aufsteiger: Stufen 35/70 % + weniger starke Ausländer gebaut (Zweig `m06`), wartet auf Freigabe – fertig, wenn online (Details CHANGELOG 02.12.2026).
+Leer – M-06 Aufsteiger online 02.12.2026 (siehe CHANGELOG, weiter unter „Beobachten“); nächste Triage.
 
 
 ## 2 · Offene ToDos / Issues

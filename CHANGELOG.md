@@ -4,7 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
-- 02.12.2026 **M-06 Aufsteiger** (Zweig `m06`, wartet auf Freigabe; Entscheidung Matthias 02.12.2026 nach Variantentest):
+- 02.12.2026 **M-06 Aufsteiger** (online 02.12.2026, Zweig `m06`; Entscheidung Matthias 02.12.2026 nach Variantentest):
   - **Stufen nach dem Aufstieg** (`PROMOTION.PHASE` in `config/economy.ts`, neue Datei `core/promotion.ts`): Sponsoren (Ligabasis des Marktwerts und Umrechnung laufender Verträge beim Saisonwechsel) und Medien wachsen in die neue Liga hinein – 1. Jahr 35 %, 2. Jahr 70 % des Sprungs, danach voll. Erkennung über das Saisonarchiv. Beispiel Rosenheim (Aufstieg in Liga 1): Etat vorher 8,8 Mio. €, mit Stufe 50 % gemessen 7,0 Mio. €, mit 35 % entsprechend weniger.
   - **Weniger frische starke Ausländer für Liga 1** (`STRONG_IMPORTS[1]` perSlot 1 → 0,8, extra 4 → 0): Aufsteiger kauften sich vorher mit 6 von 7 Zugängen frisch erzeugter Stärke 12–14 ein.
   - Variantentest (je 3 Welten × 10 Saisons; Aufsteiger hält Liga 1, vorher 81 %): 50/75 % → 70 %, 50/75 % + weniger Ausländer → 67 %, 35/70 % → 63 %. Bestätigungslauf der gewählten Kombination (5 Welten × 10 Saisons, Stand nach W-14 → jetzt): Aufsteiger hält Liga 1 84 → 73 %, Liga 2 62 → 69 %; Insolvenzen 0,4 → 0, verschiedene Meister Liga 1 4,2 → 5,2, Ergebnis vom Umsatz 2,2/1,1/1,6 % (im Ziel), Sanierungsfälle 3,0 → 3,1.
