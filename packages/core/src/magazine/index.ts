@@ -228,7 +228,7 @@ function findStories(world: World, own: Club, f: Facts, final: boolean): Story[]
     if (t.streak >= M.STREAK_MIN) out.push(mk('streak', W.streak + t.streak / 2 + bonus, t.clubId, { serie: t.streak }));
     const drop = t.placeStart ? t.place - t.placeStart : 0;
     if (t.losing >= M.LOSING_MIN || (drop >= M.DROP_MIN && t.ppg < 1.2)) {
-      out.push(mk('crash', W.crash + t.losing / 2 + drop / 2 + bonus + (t.expect && t.expect <= 3 ? 2 : 0), t.clubId, { serie: t.losing || undefined, vorplatz: t.placeStart || undefined, verloren: t.l + t.otl }, { favorite: !!t.expect && t.expect <= 3 }));
+      out.push(mk('crash', W.crash + Math.min(3, t.losing / 3 + drop / 3) + bonus + (t.expect && t.expect <= 3 ? 1.5 : 0), t.clubId, { serie: t.losing || undefined, vorplatz: t.placeStart || undefined, verloren: t.l + t.otl }, { favorite: !!t.expect && t.expect <= 3 }));
     }
     if (t.expect && t.place <= Math.ceil(f.n / 2) && t.expect - t.place >= M.SURPRISE_MIN && f.table[0].gp >= 6) {
       out.push(mk('surprise', W.surprise + (t.expect - t.place) / 2 + bonus, t.clubId, { erwartet: t.expect }));

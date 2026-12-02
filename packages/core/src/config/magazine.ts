@@ -25,7 +25,7 @@ export const MAGAZINE_CFG = {
   RANK_W: { ppg: 1, gd: 0.35, xg: 2, form: 0.5, table: 0.06 },
   /** Leitartikel: Gewicht je Geschichte (größer = eher Titelgeschichte) */
   STORY_W: {
-    leader: 9, dominance: 6, streak: 7, crash: 7, surprise: 6, coach: 6, goalie: 5, scorer: 5, derby: 4, crowd: 3, bottom: 5,
+    leader: 9, dominance: 6, streak: 7, crash: 5, surprise: 6, coach: 6, goalie: 5, scorer: 5, derby: 4, crowd: 3, bottom: 5,
     tight: 5, month: 1, champion: 20, final: 12,
   } as Record<string, number>,
   /** Geschichte „Serie“ ab so vielen Siegen in Folge, „Absturz“ ab so vielen Niederlagen bzw. Plätzen */

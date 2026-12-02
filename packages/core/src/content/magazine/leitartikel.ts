@@ -104,7 +104,7 @@ const TIGHT: MagBlock[] = [
 
 // ---------------------------------------------------------------- Siegesserie
 const STREAK: MagBlock[] = [
-  ...group('la-streak-head', 'head.streak', ['{serie} Siege am Stück', 'Die Serie lebt', '{team} kann nicht verlieren', ['Unaufhaltsam?', { streak: 7 }]]),
+  ...group('la-streak-head', 'head.streak', ['{serie} Siege am Stück', 'Die Serie lebt', '{team} kann nicht verlieren', ['Unaufhaltsam?', { streak: 7 }], '{team} im Rausch', 'Lauf, {team}, lauf!']),
   ...group('la-streak-sub', 'sub.streak', [
     '{team} reiht Sieg an Sieg – und wird mit jedem Spiel selbstbewusster.',
     'Seit {serie} Spielen ungeschlagen: {team} ist das Team der Stunde.',
@@ -127,7 +127,7 @@ const STREAK: MagBlock[] = [
 
 // ---------------------------------------------------------------- Absturz
 const CRASH: MagBlock[] = [
-  ...group('la-crash-head', 'head.crash', ['Freier Fall in {team}', 'Krise? Krise!', 'Was ist los in {team}?', ['Der Favorit taumelt', { favorite: true }]]),
+  ...group('la-crash-head', 'head.crash', ['Freier Fall in {team}', 'Krise? Krise!', 'Was ist los in {team}?', ['Der Favorit taumelt', { favorite: true }], '{team} im Sinkflug', 'Alarmstufe Rot in {team}', ['Schwarze Wochen für {team}', { losing: 4 }]]),
   ...group('la-crash-sub', 'sub.crash', [
     '{verloren} Niederlagen im {monat} – bei {team} brennt es lichterloh.',
     'Platz {platz} und kein Ende in Sicht: {team} sucht den Notausgang.',
@@ -220,7 +220,7 @@ const GOALIE: MagBlock[] = [
 
 // ---------------------------------------------------------------- Punktejäger
 const SCORER: MagBlock[] = [
-  ...group('la-sc-head', 'head.scorer', ['{spielerNach} trifft und trifft', 'Die Punktemaschine', '{scorer} Punkte in einem Monat']),
+  ...group('la-sc-head', 'head.scorer', ['{spielerNach} trifft und trifft', 'Die Punktemaschine', '{scorer} Punkte in einem Monat', 'Niemand stoppt {spielerNach}']),
   ...group('la-sc-sub', 'sub.scorer', [
     '{tore} Tore, {vorlagen} Vorlagen: {spieler} war im {monat} nicht zu halten.',
     '{team} hat einen Mann in Topform – und die Gegner keinen Plan gegen ihn.',
@@ -300,7 +300,53 @@ const FINAL: MagBlock[] = [
   ...group('la-final-twist', 'lead.twist.final', ['Eine Saison, die man in {team} nicht so schnell vergessen wird.']),
 ];
 
+// ---------------------------------------------------------------- Ausbau (03.12.2026)
+const MORE: MagBlock[] = [
+  ...group('la-titel-b', 'lead.title', ['Notizen aus vier Wochen Eishockey', 'Die {liga} im {monat}', 'Was bleibt vom {monat}', ['Der erste Kassensturz', { first: true }], ['Wintermärchen und Albträume', { month: 1 }]]),
+  ...group('la-schluss-b', 'lead.close', [
+    'Bleiben Sie dran – wir tun es auch.',
+    'Die Liga dreht sich weiter, und wir drehen uns mit.',
+    ['Im Februar trennt sich traditionell die Spreu vom Weizen. Der Januar hat schon einmal gesiebt.', { month: 1 }],
+    ['Noch ein paar Wochen Hauptrunde – und jeder Fehler wird teurer.', { month: [2, 3] }],
+    ['Der Oktober wird zeigen, ob die ersten Eindrücke stimmen. Meistens tun sie es nur halb.', { month: 9 }],
+    'Ein Monat ist kein Trend. Zwei Monate schon eher.',
+  ]),
+  ...group('la-leader-open-b', 'lead.open.leader', ['Die Tabelle hat einen neuen Kopf.', 'Platz 1 hat den Besitzer gewechselt – und {vorgaenger} schaut von unten zu.', ['Rosen gibt es selten in dieser Liga, aber {team} hat sich im {monat} welche verdient.', {}]]),
+  ...group('la-leader-fact-b', 'lead.fact.leader', ['{team} steht mit {punkte} Punkten ganz oben, {zweiter} folgt mit {abstand} Zählern Rückstand, {vorgaenger} ist abgerutscht.', 'Möglich wurde das durch {siege} Siege im {monat} – mehr als jeder Konkurrent an der Spitze.']),
+  ...group('la-leader-twist-b', 'lead.twist.leader', ['Jetzt kommt der schwierigere Teil: oben bleiben.', ['{abstand} Punkte Vorsprung sind ein Polster, aber kein Federbett.', { gap: 3 }], ['Die eigene Halle wird jetzt noch lauter – und die Erwartungen auch.', { mine: true }]]),
+  ...group('la-dom-open-b', 'lead.open.dominance', ['Man muss es so deutlich sagen: {team} spielt derzeit in einer anderen Gewichtsklasse.', ['In der eigenen Halle hat man sich an den Blick auf Platz 1 gewöhnt.', { mine: true }]]),
+  ...group('la-dom-fact-b', 'lead.fact.dominance', ['Mit {punkte} Punkten thront {team} über allen, {zweiter} liegt bereits {abstand} Zähler zurück.']),
+  ...group('la-dom-twist-b', 'lead.twist.dominance', ['Die einzige Gefahr für {team} heißt Langeweile – und vielleicht Übermut.', 'Für den Rest der Liga bleibt der Kampf um die Plätze dahinter – und der ist offen.']),
+  ...group('la-tight-open-b', 'lead.open.tight', ['Oben ist es so eng wie in einer Gästekabine im Oberliga-Stadion.', 'Wer im Moment Tabellenführer ist, sollte es genießen – es kann morgen schon vorbei sein.']),
+  ...group('la-tight-fact-b', 'lead.fact.tight', ['Drei Teams, wenige Punkte: {team} vor {zweiter} und {dritter}, keiner kann sich absetzen.']),
+  ...group('la-tight-twist-b', 'lead.twist.tight', ['Kleine Dinge werden entscheiden: ein Pfostenschuss, ein Penalty, eine Strafe zu viel.', 'Für die Tabellenrechner beginnt eine schöne Zeit.']),
+  ...group('la-streak-open-b', 'lead.open.streak', ['Siegen kann man sich angewöhnen. {team} hat es im {monat} vorgemacht.', 'Wer {team} gerade schlagen will, braucht einen sehr guten Abend.']),
+  ...group('la-streak-fact-b', 'lead.fact.streak', ['{serie} Siege in Folge, Platz {platz} – und das Gefühl, dass da noch mehr kommt.', 'Der Lauf hat {team} {punkte} Punkte und Platz {platz} beschert.']),
+  ...group('la-streak-twist-b', 'lead.twist.streak', ['Die Gegner wissen inzwischen, was auf sie zukommt. Verhindern konnten sie es bisher nicht.', ['Die Halle in {team} ist längst wieder ausverkauft, wenn es nach der Stimmung geht.', { mine: true }]]),
+  ...group('la-crash-open-b', 'lead.open.crash', ['Absturz ist ein großes Wort. Für {team} passt es im {monat} leider.', 'Wenn es läuft, läuft es. Wenn nicht, dann so wie bei {team} im {monat}.', ['Es tut weh, es zu schreiben: Der {monat} war für {team} ein einziger Rückschlag.', { mine: true }]]),
+  ...group('la-crash-fact-b', 'lead.fact.crash', [['{serie} Niederlagen am Stück haben {team} auf Platz {platz} gedrückt.', { losing: 4 }], 'Nur {siege} Siege aus {spiele} Spielen im {monat} – Platz {platz}.']),
+  ...group('la-crash-twist-b', 'lead.twist.crash', ['Die nächsten Spiele werden zeigen, ob das eine Delle ist oder ein Riss.', 'Spieler, Trainer, Vorstand: Jeder wird sich jetzt Fragen gefallen lassen müssen.']),
+  ...group('la-sur-open-b', 'lead.open.surprise', ['Jede Saison braucht ein Märchen. In dieser heißt es {team}.', 'Was macht eigentlich {team}? Antwort: Punkte. Viele Punkte.']),
+  ...group('la-sur-twist-b', 'lead.twist.surprise', ['Mit jedem Sieg wächst die Gefahr, dass aus dem Underdog ein Gejagter wird.', ['In der eigenen Halle genießt man jeden Abend – zu Recht.', { mine: true }]]),
+  ...group('la-coach-open-b', 'lead.open.coach', ['Im Eishockey ist der Trainer oft der Erste, der die Rechnung bekommt.', 'Platz {platz} – und die Fragen werden lauter.']),
+  ...group('la-coach-twist-b', 'lead.twist.coach', ['Der Vorstand hält sich offiziell bedeckt. Inoffiziell wird telefoniert.', 'Eine Trainerentlassung ist keine Strategie. Aber manchmal das letzte Mittel.']),
+  ...group('la-gk-open-b', 'lead.open.goalie', ['Torhüter sind entweder Helden oder Sündenböcke. {spielerNach} war im {monat} eindeutig Ersteres.', 'Es gibt Monate, in denen ein Torhüter eine Mannschaft trägt. {spieler} aus {team} hatte so einen.']),
+  ...group('la-gk-twist-b', 'lead.twist.goalie', ['Wer gegen {team} spielt, braucht derzeit einen Plan B – und einen Plan C.', 'Die Stürmer der Liga dürften von ihm träumen. Schlecht.']),
+  ...group('la-sc-open-b', 'lead.open.scorer', ['{spieler} hat im {monat} ein persönliches Feuerwerk abgebrannt.', 'Manche Spieler treffen, {spieler} aus {team} trifft im Moment alles.']),
+  ...group('la-sc-twist-b', 'lead.twist.scorer', ['Die Frage ist nicht, ob er trifft, sondern wie oft.', 'Bei {team} wird man diesen {monat} in guter Erinnerung behalten.']),
+  ...group('la-derby-open-b', 'lead.open.derby', ['Derbytage sind Feiertage – zumindest für die Sieger.', ['Das Derby! Und am Ende hatte die eigene Kurve das letzte Wort.', { ownWon: true }]]),
+  ...group('la-derby-twist-b', 'lead.twist.derby', ['Das Rückspiel ist schon jetzt das meistdiskutierte Spiel der Region.', ['In {gegner} wird man es nicht gerne lesen, aber: verdient.', { ownWon: true }]]),
+  ...group('la-bot-open-b', 'lead.open.bottom', ['Unten in der Tabelle wird es Ernst.', 'Der Keller der {liga} hat zwei Bewohner, und beide wollen raus.']),
+  ...group('la-bot-twist-b', 'lead.twist.bottom', ['Jedes Duell der beiden wird zum Kampf auf Biegen und Brechen.', ['Der Nervenkitzel ist echt – auch in der eigenen Halle.', { mine: true }]]),
+  ...group('la-month-open-b', 'lead.open.month', ['Kein Paukenschlag, aber viele kleine Töne – so klang der {monat}.', 'Manchmal sind die ruhigen Monate die aufschlussreichsten.']),
+  ...group('la-month-twist-b', 'lead.twist.month', ['Die Tabelle wird es irgendwann zeigen.', 'So sieht Formstärke aus, wenn niemand hinschaut.']),
+  ...group('la-champ-open-b', 'lead.open.champion', [['Wir haben es! {team} ist Meister – und die Stadt steht kopf.', { mine: true }], 'Der Pokal hat ein neues Zuhause: {team}.']),
+  ...group('la-champ-twist-b', 'lead.twist.champion', ['Eine Meisterschaft vergisst man nicht. Diese schon gar nicht.', ['Die Feier wird lang, und sie ist mehr als verdient.', { mine: true }]]),
+  ...group('la-final-twist-b', 'lead.twist.final', ['Ein Titel ohne Playoff-Drama – aber mit einer Hauptrunde, die keine Zweifel ließ.']),
+  ...group('la-crowd-twist-b', 'lead.twist.crowd', ['Das ist der Stoff, aus dem Eishockey-Abende gemacht sind.']),
+];
+
 export const LEITARTIKEL: MagBlock[] = [
   ...TITLE, ...CLOSE, ...LEADER, ...DOMINANCE, ...TIGHT, ...STREAK, ...CRASH, ...SURPRISE, ...COACH, ...GOALIE, ...SCORER, ...DERBY, ...CROWD,
-  ...BOTTOM, ...MONTH, ...CHAMPION, ...FINAL,
+  ...BOTTOM, ...MONTH, ...CHAMPION, ...FINAL, ...MORE,
 ];
