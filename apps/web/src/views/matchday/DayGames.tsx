@@ -72,9 +72,9 @@ export function NewsCard() {
   }
   return (
     <section className="card flush wk-news" data-tour="week-news">
-      <div className="row-between card-title"><h3>Nachrichten</h3>{news.length > 8 && <button className="btn ghost small" onClick={() => setAll(!all)}>{all ? 'weniger' : 'alle anzeigen'}</button>}</div>
+      <div className="row-between card-title"><h3>Nachrichten</h3>{news.length > 12 && <button className="btn ghost small" onClick={() => setAll(!all)}>{all ? 'weniger' : 'alle anzeigen'}</button>}</div>
       <ul className="news">
-        {news.slice(0, all ? 40 : 8).map((n, i) => (
+        {news.slice(0, all ? 40 : 12).map((n, i) => (
           <li key={i} className={n.mine ? 'mine' : ''}><small className="muted">{formatDate(n.date)}</small><span>{n.text}</span></li>
         ))}
       </ul>

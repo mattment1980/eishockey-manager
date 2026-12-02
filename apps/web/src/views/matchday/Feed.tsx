@@ -89,7 +89,7 @@ export function FeedPanel() {
   const [all, setAll] = useState(false);
   if (!club) return null;
   const posts = club.feed.posts;
-  const shown = posts.slice(0, all ? posts.length : 15);
+  const shown = posts.slice(0, all ? posts.length : 12);
   return (
     <section className="card flush wk-feedcard" data-tour="week-feed" style={{ '--club': club.colors.primary } as CSSProperties}>
       <div className="row-between card-title"><h3>Im Netz</h3><span className="muted small">#{club.shortName}</span></div>
@@ -100,7 +100,7 @@ export function FeedPanel() {
       ) : (
         <p className="muted small feed-empty">Noch ruhig im Netz. Nach den ersten Spielen melden sich Fans, Spieler und Sponsoren.</p>
       )}
-      {posts.length > 15 && <button className="btn ghost small feed-more" onClick={() => setAll(!all)}>{all ? 'weniger' : `alle ${posts.length} anzeigen`}</button>}
+      {posts.length > 12 && <button className="btn ghost small feed-more" onClick={() => setAll(!all)}>{all ? 'weniger' : `alle ${posts.length} anzeigen`}</button>}
     </section>
   );
 }

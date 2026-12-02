@@ -222,11 +222,11 @@ export const PAGE_GUIDES: PageGuide[] = [
       { target: 'week-bar', title: 'Woche und Saison', text: 'Woche, Datum und Saisonstand auf einen Blick. Jede Woche planst du zuerst, dann werden die Spiele gespielt.' },
       { target: 'week-actions', title: 'Weiter', text: '„Zum nächsten Spiel“ lässt die Trainingstage laufen. Dann wählst du „Live“ (mit Eisfläche und Kommentar) oder „Sofort“ (Ergebnis direkt). „Schnell weiter“ überspringt mehrere Spieltage. Steht eine Entscheidung an, kommt sie zuerst – oder du lässt den Co-Trainer entscheiden.' },
       { target: 'week-termine', title: 'Wochenplan und Termine', text: 'Mo bis So: Training, Termine und Spiele. Klick auf einen spielfreien Tag, um dort einen Termin zu planen – Teamabend, Autogrammstunde, Werbedreh und mehr. An Trainingstagen ersetzt der Termin die Einheit, an trainingsfreien Tagen vor einem Spiel nicht. Läuft die Woche schon, planst du über „Nächste Woche planen“ vor.' },
-      { target: 'week-feed', title: 'Im Netz', text: 'Was Fans, Spieler, Sponsoren und die Gegner gerade posten. Reine Stimmung – du siehst, wie deine Arbeit ankommt. Auf dem Handy schiebst du den Feed über „Feed“ am linken Rand herein.' },
+      { target: 'week-news', title: 'Nachrichten', text: 'Alles, was im Verein und in der Liga passiert. Wichtiges kommt zusätzlich im Fenster „Neues aus dem Verein“; welche Gruppen dort auftauchen, stellst du im Fenster selbst ein.' },
       { target: 'week-next', title: 'Nächstes Spiel', text: 'Gegner, Stärkevergleich, Form und bei Heimspielen die erwarteten Zuschauer.' },
       { target: 'week-games', title: 'Die anderen Spiele', text: 'Vor deinem Spiel die Paarungen des Spieltags, danach die Ergebnisse – ein Klick aufs Ergebnis öffnet den Spielbericht.' },
       { target: 'week-table', title: 'Tabelle', text: 'Die ganze Tabelle deiner Liga, in den Playoffs die Serien. Auf dem Handy über „Tabelle“ am rechten Rand.' },
-      { target: 'week-news', title: 'Nachrichten', text: 'Alles, was im Verein und in der Liga passiert. Wichtiges kommt zusätzlich im Fenster „Neues aus dem Verein“; welche Gruppen dort auftauchen, stellst du im Fenster selbst ein.' },
+      { target: 'week-feed', title: 'Im Netz', text: 'Was Fans, Spieler, Sponsoren und die Gegner gerade posten. Reine Stimmung – du siehst, wie deine Arbeit ankommt. Am PC unten auf der Seite, auf dem Handy schiebst du ihn über „Feed“ am linken Rand herein.' },
     ],
   },
   // ——— Statistiken ———

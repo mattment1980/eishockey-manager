@@ -172,7 +172,7 @@ export function Matchday({ onLeague, onLineup }: { onLeague: () => void; onLineu
   const planning = !!stripWeek && ((ahead && !!aheadWeek) || (!!week && needsStart && !weekDone));
 
   return (
-    <div className="stack cockpit wk">
+    <div className={`stack cockpit wk${drawer ? ` open-${drawer}` : ''}`}>
       <div className="wk-head">
         <div className="wk-date" data-tour="page-banner" style={{ '--club': club.colors.primary } as CSSProperties}>
           <div data-tour="week-bar">
@@ -243,19 +243,19 @@ export function Matchday({ onLeague, onLineup }: { onLeague: () => void; onLineu
         </div>
       )}
 
-      <div className={`wk-grid${drawer ? ` open-${drawer}` : ''}`}>
-        <aside className="wk-side wk-left" aria-label="Social-Media-Feed"><FeedPanel /></aside>
+      <div className="wk-grid">
+        <div className="wk-news-col"><NewsCard /></div>
         <div className="wk-mid">
           {next ? <NextGameTile fixture={next} /> : <section className="card tile"><h3>Nächstes Spiel</h3><p className="small muted">{status}</p></section>}
           <DayGames next={next} />
         </div>
         <aside className="wk-side wk-right" aria-label="Tabelle"><LeagueTable go={onLeague} /></aside>
-        <button className="wk-grip left" onClick={() => setDrawer(drawer === 'left' ? null : 'left')} aria-expanded={drawer === 'left'}>Feed</button>
-        <button className="wk-grip right" onClick={() => setDrawer(drawer === 'right' ? null : 'right')} aria-expanded={drawer === 'right'}>Tabelle</button>
-        {drawer && <div className="wk-backdrop" onClick={() => setDrawer(null)} />}
       </div>
 
-      <NewsCard />
+      <aside className="wk-side wk-left wk-feedrow" aria-label="Social-Media-Feed"><FeedPanel /></aside>
+      <button className="wk-grip left" onClick={() => setDrawer(drawer === 'left' ? null : 'left')} aria-expanded={drawer === 'left'}>Feed</button>
+      <button className="wk-grip right" onClick={() => setDrawer(drawer === 'right' ? null : 'right')} aria-expanded={drawer === 'right'}>Tabelle</button>
+      {drawer && <div className="wk-backdrop" onClick={() => setDrawer(null)} />}
     </div>
   );
 }
