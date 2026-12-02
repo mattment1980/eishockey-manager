@@ -1,6 +1,7 @@
 import type { World, Club, Player, Competition, Fixture, StatLine, Matchplan, News } from '@ehm/schema';
 import { addNews, myNews } from './news.ts';
-import { isHuman } from './managers.ts';
+import { isHuman, humanClubIds } from './managers.ts';
+import { gradeMatch } from './grades.ts';
 import { runFeeds } from './feed.ts';
 import { OffseasonSchema } from '@ehm/schema';
 import { simulateMatch } from './engine/match.ts';
@@ -134,7 +135,9 @@ export function reportOf(res: MatchResult, byId: Map<string, Player>): Pick<NonN
   };
 }
 
-function record(comp: Competition, fixture: Fixture, res: MatchResult, byId: Map<string, Player>, temps: Player[] = []) {
+function record(comp: Competition, fixture: Fixture, res: MatchResult, byId: Map<string, Player>, temps: Player[] = [], input?: MatchInput, keepGrades = false) {
+  // Spielernoten (L-02, rein darstellend): Saisonschnitt für alle, Einzelnoten nur in Ligen mit Manager-Verein
+  const grades = input ? gradeMatch(res, [input.home.plan, input.away.plan], (id) => byId.get(id)?.position) : {};
   const withTemps = temps.length ? new Map([...byId, ...temps.map((p) => [p.id, p] as const)]) : byId;
   const teamLine = (t: MatchResult['teamStats'][number]) => ({
     att: t.shotAttempts, pim: t.pim, pp: t.powerPlays, ppg: t.powerPlayGoals, shg: t.shortHandedGoals,
@@ -146,6 +149,7 @@ function record(comp: Competition, fixture: Fixture, res: MatchResult, byId: Map
     stars: threeStars(res).map((x) => ({ p: x.playerId, r: x.reason })),
     ...reportOf(res, withTemps),
     ...(temps.length ? { nw: temps.map((p) => ({ id: p.id, n: `${p.firstName} ${p.lastName}`, pos: p.position })) } : {}),
+    ...(keepGrades && Object.keys(grades).length ? { grades } : {}),
   };
   const bucket = fixture.stage === 'regular' ? comp.stats.regular : comp.stats.post;
   const clubs = [fixture.home, fixture.away];
@@ -155,6 +159,8 @@ function record(comp: Competition, fixture: Fixture, res: MatchResult, byId: Map
     if (!p) continue;
     const line = (bucket[s.playerId] = { ...(bucket[s.playerId] ?? emptyLine(clubs[s.team])) });
     line.gp++;
+    const g2 = grades[s.playerId];
+    if (g2 !== undefined) { line.gr = (line.gr ?? 0) + g2; line.gn = (line.gn ?? 0) + 1; }
     line.g += s.goals; line.a += s.assists; line.pim += s.pim; line.pm += s.plusMinus; line.sog += s.shotsOnGoal; line.toi += s.toi;
     if (p.position === 'G') {
       const won = res.score[s.team] > res.score[1 - s.team];
@@ -198,6 +204,8 @@ export function playDay(world: World, preplayed: Record<string, MatchResult> = {
   const byId = new Map(w.players.map((p) => [p.id, p]));
   const results: Record<string, MatchResult> = {};
   const todays = playing.flatMap((x) => x.games);
+  // Ligen mit Manager-Verein: Einzelnoten je Spiel speichern (L-02)
+  const gradesKept = new Set([...humanClubIds(w)].map((id) => compOf(w, id)?.leagueId).filter((x): x is string => !!x));
   // Bis zum Anpfiff (Monate, Training, Heilung, Ereignisse) – läuft nur einmal, auch wenn der Spieltag schon vorbereitet wurde
   if (w.prepared !== date) w = beforeKickoff(w, date);
   // Ausfälle in den Aufstellungen ersetzen – nach den Ereignissen der Woche (S-11); beim Menschen nur noch als Rückfall,
@@ -214,7 +222,7 @@ export function playDay(world: World, preplayed: Record<string, MatchResult> = {
       const res = preplayed[f.id] ?? simulateMatch({ ...input, homeEdge: forecasts.get(f.id)!.homeEdge });
       results[f.id] = res;
       const temps = [...input.home.players, ...input.away.players].filter((p) => isTemp(p.id));
-      record(comp, f, res, byId, temps);
+      record(comp, f, res, byId, temps, input, gradesKept.has(x.c.leagueId));
       shortNews.push(...shortageNews(w, f, input));
     }
     comp.day += 1;

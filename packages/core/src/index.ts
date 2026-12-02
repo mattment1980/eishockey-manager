@@ -46,6 +46,7 @@ export * from './managers.ts';
 export * from './commentary/index.ts';
 export * from './leagues.ts';
 export * from './threeStars.ts';
+export * from './grades.ts';
 export * from './matchPreview.ts';
 export * from './budget.ts';
 export * from './restructuring.ts';
@@ -61,6 +62,7 @@ export { NEWS_TOPIC, NEWS_GROUP, type NewsGroup } from './config/news.ts';
 export { SHORTAGE } from './config/season.ts';
 export { FREE_AGENTS } from './config/market.ts';
 export { CATCHMENT } from './config/stadium.ts';
+export { GRADES } from './config/grades.ts';
 /** Alle Stellschrauben als Namensraum (Parameter-Labor, X-12) */
 export * as CONFIG from './config/index.ts';
 export { PROMOTION } from './config/economy.ts';

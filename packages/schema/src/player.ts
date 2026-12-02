@@ -26,6 +26,9 @@ export const StatLineSchema = z.object({
   ga: z.number().int(),
   w: z.number().int(),
   so: z.number().int(),
+  /** Spielernoten (L-02): Summe der Noten ×2 und Anzahl benoteter Spiele; fehlt bei älteren Spielständen */
+  gr: z.number().int().optional(),
+  gn: z.number().int().optional(),
 });
 export type StatLine = z.infer<typeof StatLineSchema>;
 
