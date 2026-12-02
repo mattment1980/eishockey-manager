@@ -12,7 +12,8 @@
   - Reine Parameteränderung: `pnpm check:params <bereich>` (Typecheck, Tests des Bereichs, Kennzahlen vorher/nachher). Gewollte Wirkung → mit `--save` als neue Basis speichern.
   - Funktionen und Umbauten: `pnpm check:full` vor dem Merge; reine Umbauten mit `pnpm check:full --umbau` (Fingerabdruck muss gleich `scripts/fingerprint-basis.txt` bleiben). Hat sich das Verhalten gewollt geändert: `pnpm check:full --save`.
   - Engine-Änderungen zusätzlich `pnpm sim calibrate 10` (Ergebnis in `docs/kalibrierung.md`). Reine CSS-Umbauten: Bildschirmfotos vorher/nachher.
-- Gemeinsame Hilfen nutzen statt neu schreiben: `positions.ts`, `managers.ts` (`isHuman`, `humanClub`), `news.ts` (`addNews`, `myNews`), `format.ts` (`fmtNum`, `fmtK`), `clamp` aus `rng.ts`, `seasonLabel` aus `history.ts`, Liga-Helfer aus `leagues.ts`.
+- Gemeinsame Hilfen nutzen statt neu schreiben: `positions.ts`, `managers.ts` (`isHuman`, `humanClub`), `news.ts` (`addNews`, `myNews`), `format.ts` (`fmtNum`, `fmtK`), `clamp` aus `rng.ts`, `seasonLabel` aus `history.ts`, Liga-Helfer aus `leagues.ts`, `updateClub`/`updatePlayer` aus `update.ts` (einen Verein/Spieler ändern), Buchen über `ledger.ts` (`bookExpense`), Woche über `week.ts` (`mondayOf`, `gamesInWeek`).
+- **Keine Import-Kreise in `core`** (X-11, Test `tests/architektur.test.ts`): Was viele Teilsysteme brauchen, gehört in eine Blattdatei ohne Abhängigkeit zu großen Modulen (Beispiele `ledger.ts`, `week.ts`, `eventWear.ts`, `sponsors/people.ts`, `market/labels.ts`); nicht `economy.ts` oder ein `index.ts` aus einem Teilsystem heraus importieren, wenn eine Blattdatei reicht.
 
 ## Doku pflegen
 
@@ -52,6 +53,6 @@ Entscheidung Matthias (29.11.2026), Umsetzung ganz am Ende; bis dahin nichts bau
 
 Vorbeugend aus dem Architektur-Review 2 (30.11.2026, Projekt `architektur-review.md`); bestehende Stellen erst im jeweiligen Paket umbauen, aber nichts Neues dazu bauen:
 - **Manager-Zustand je Verein:** Neue Entscheidungen, Fortschritte oder Ergebnisse eines Managers am `Club` oder nach `clubId` geschlüsselt ablegen – nie als Einzelwert auf `World` (bekannte Altlasten: `World.offseason` mit Vorstand/Presse/Camp/Urlaub/Importfreigabe, `World.fired`, Nachrichten mit `mine`).
-- **Eingaben als `core`-Funktion** `(world, clubId, …) => World`; die Store-Aktion ruft sie nur auf, keine Spiellogik inline im Store (später werden daraus übertragbare Befehle).
+- **Eingaben als `core`-Funktion** `(world, clubId, …) => World`; die Store-Aktion ruft sie nur auf, keine Spiellogik inline im Store (später werden daraus übertragbare Befehle). Kleine Eingaben liegen in `core/commands.ts` (Aufstellung, Training, Schonen, Scouting, Termine, Sponsoren-Leitlinie, Preise, Stadion, Spieltagsaktionen) – neue kleine Eingaben dort ergänzen.
 - In `core` kein neues `humanClub(world)`, wo eine `clubId` übergeben werden kann.
 - **Kein neues `'DE'`-Literal** für die Heimatnation (Ausländerlizenzen, Chemie, Markt, Aufstellung): Helfer `homeNation(world, clubId)` aus `leagues.ts` nutzen (liefert vorerst immer `'DE'`); die vorhandenen Stellen werden erst beim Paket „Ligen anderer Länder“ umgestellt.

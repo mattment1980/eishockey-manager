@@ -1,7 +1,6 @@
-import type { ClubStadium, StandValues } from '@ehm/schema';
-import { setInvestment, type InvestLevel, askBacker, type BackerAction, setSeasonPlan, type PlanAssumptions, acceptOffer, rejectOffer, negotiateOffer, autoDecide, businessManager, changePrices, setCateringMode, stadiumMonth } from '@ehm/core';
+import type { StandValues } from '@ehm/schema';
+import { setInvestment, type InvestLevel, askBacker, type BackerAction, setSeasonPlan, type PlanAssumptions, acceptOffer, rejectOffer, negotiateOffer, setCateringMode, setSponsorPolicy, setTicketPrices, setStadiumOptions, setMatchdayAction, setActionSponsor, type StadiumPatch } from '@ehm/core';
 import type { Act } from './types.ts';
-import { updateClub } from '@ehm/core';
 
 /** Eingaben rund um Sponsoren und Stadion */
 export interface BusinessActions {
@@ -11,7 +10,7 @@ export interface BusinessActions {
   setSponsorPolicy: (patch: { delegate?: boolean; strategy?: 'safe' | 'balanced' | 'bonus' }) => void;
   /** Stadion: Preise, Catering, Fanshop, Geschäftsführer, Spieltagsaktionen */
   setTicketPrices: (prices: StandValues) => void;
-  setStadium: (patch: Partial<Pick<ClubStadium, 'playoffSurcharge' | 'topSurcharge' | 'shop' | 'delegate' | 'strategy' | 'autoActions'>> & { catering?: Partial<Pick<ClubStadium['catering'], 'level' | 'pricing'>> }) => void;
+  setStadium: (patch: StadiumPatch) => void;
   setCateringMode: (mode: 'own' | 'lease') => void;
   /** Spieltagsaktion für ein Heimspiel (null = keine) */
   setMatchdayAction: (fixtureId: string, actionId: string | null) => void;
@@ -32,35 +31,10 @@ export const businessActions = (act: Act): BusinessActions => ({
   acceptSponsor: (offerId) => act((w, clubId) => (clubId ? acceptOffer(w, clubId, offerId) : w)),
   rejectSponsor: (offerId) => act((w, clubId) => (clubId ? rejectOffer(w, clubId, offerId) : w)),
   negotiateSponsor: (offerId, ask) => act((w, clubId) => (clubId ? negotiateOffer(w, clubId, offerId, ask).world : w)),
-  setSponsorPolicy: (patch) => act((w, clubId) => {
-    let x = updateClub(w, clubId, (c) => ({ ...c, sponsors: { ...c.sponsors, ...patch } }));
-    // Geschäftsführer übernimmt: offene Angebote sofort entscheiden
-    if (clubId && patch.delegate && businessManager(x, clubId)) x = autoDecide(x, clubId, 'gm');
-    return x;
-  }),
-  setTicketPrices: (prices) => act((w, clubId) => (updateClub(w, clubId, (c) => changePrices(c, prices)))),
-  setStadium: (patch) => act((w, clubId) => {
-    const x = {
-      ...w,
-      clubs: w.clubs.map((c) => (c.id === clubId ? { ...c, stadium: { ...c.stadium, ...patch, catering: { ...c.stadium.catering, ...(patch.catering ?? {}) } } } : c)),
-    };
-    // Geschäftsführer übernimmt die Preise: sofort nach Leitlinie setzen (nur der eigene Verein)
-    return clubId && (patch.delegate || patch.strategy) && businessManager(x, clubId)
-      ? stadiumMonth(x, clubId)
-      : x;
-  }),
+  setSponsorPolicy: (patch) => act((w, clubId) => setSponsorPolicy(w, clubId, patch)),
+  setTicketPrices: (prices) => act((w, clubId) => setTicketPrices(w, clubId, prices)),
+  setStadium: (patch) => act((w, clubId) => setStadiumOptions(w, clubId, patch)),
   setCateringMode: (mode) => act((w, clubId) => (clubId ? setCateringMode(w, clubId, mode) : w)),
-  setMatchdayAction: (fixtureId, actionId) => act((w, clubId) => ({
-    ...w,
-    clubs: w.clubs.map((c) => {
-      if (c.id !== clubId) return c;
-      const actions = { ...c.stadium.actions };
-      if (actionId) actions[fixtureId] = actionId; else delete actions[fixtureId];
-      return { ...c, stadium: { ...c.stadium, actions } };
-    }),
-  })),
-  setActionSponsor: (fixtureId, dealId) => act((w, clubId) => ({
-    ...w,
-    clubs: w.clubs.map((c) => (c.id === clubId ? { ...c, stadium: { ...c.stadium, actionSponsors: { ...c.stadium.actionSponsors, [fixtureId]: dealId } } } : c)),
-  })),
+  setMatchdayAction: (fixtureId, actionId) => act((w, clubId) => setMatchdayAction(w, clubId, fixtureId, actionId)),
+  setActionSponsor: (fixtureId, dealId) => act((w, clubId) => setActionSponsor(w, clubId, fixtureId, dealId)),
 });
