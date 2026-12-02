@@ -2,6 +2,7 @@ import type { World, Club, Player, Competition, Fixture, StatLine, Matchplan, Ne
 import { addNews, myNews } from './news.ts';
 import { isHuman, humanClubIds } from './managers.ts';
 import { gradeMatch, gradesBySide } from './grades.ts';
+import { runMagazines, finishMagazines } from './magazine/index.ts';
 import { runFeeds } from './feed.ts';
 import { OffseasonSchema } from '@ehm/schema';
 import { simulateMatch } from './engine/match.ts';
@@ -262,6 +263,8 @@ function beforeKickoff(world: World, date: string): World {
   let w = world;
   // Monatsabschlüsse bis zum Spieltag
   w = closeMonthsBetween(w, w.date, date, placeLookup(w));
+  // Magazin „Eiszeit“: Monatsausgaben der Manager-Vereine (rein darstellend)
+  w = runMagazines(w, date);
   // Entwicklung der Spieler für abgeschlossene Saisonmonate
   w = developMonths(w, w.date, date);
   // KI-Vereine planen ihre Termine der Woche (ersetzen Trainingseinheiten), dann Training der laufenden Woche(n)
@@ -310,7 +313,7 @@ export function nextMatchDay(world: World): string | null {
 /** Alle Wettbewerbe beendet: Saisonbilanz, restliche Monate abrechnen, Sommerpause beginnt */
 function finishSeason(world: World): World {
   if (world.offseason || !world.competitions.length || seasonRunning(world)) return world;
-  let w = evaluateSeason(world);
+  let w = evaluateSeason(finishMagazines(world));
   const seasonEnd = `${w.competitions[0].year + 1}-08-01`;
   w = developMonths(w, w.date, seasonEnd);
   w = closeMonthsBetween(w, w.date, seasonEnd, () => null);

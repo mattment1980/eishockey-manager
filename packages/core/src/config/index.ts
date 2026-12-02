@@ -18,3 +18,4 @@ export * from './news.ts';
 export * from './scouting.ts';
 export * from './social.ts';
 export * from './grades.ts';
+export * from './magazine.ts';

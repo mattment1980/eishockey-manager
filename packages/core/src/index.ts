@@ -67,3 +67,6 @@ export { GRADES } from './config/grades.ts';
 export * as CONFIG from './config/index.ts';
 export { PROMOTION } from './config/economy.ts';
 export * from './shortage.ts';
+export * from './magazine/index.ts';
+export { MAGAZINE_CFG } from './config/magazine.ts';
+export { MAGAZINE_PARTS, COND_FIELDS } from './content/magazine/index.ts';

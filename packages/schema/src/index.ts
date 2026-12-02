@@ -5,6 +5,7 @@ export * from './training.ts';
 export * from './sponsors.ts';
 export * from './events.ts';
 export * from './feed.ts';
+export * from './magazine.ts';
 export * from './stadium.ts';
 export * from './matchplan.ts';
 export * from './club.ts';
