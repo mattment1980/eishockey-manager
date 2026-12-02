@@ -434,3 +434,68 @@ table.stats.plans th:first-child, table.stats.plans td:first-child { width: 3rem
 .lab-sweep input { width: 90px; }
 .lab-bar-cell { display: inline-block; width: 70px; height: 8px; background: var(--panel-2); vertical-align: middle; }
 .lab-bar-cell > span { display: block; height: 100%; background: var(--ice); }
+
+/* Magazin „Eiszeit“ – Monatsausgabe (L-02) */
+.ez { margin: -4px -2px 0; }
+.ez-cover { min-height: 340px; display: flex; flex-direction: column; justify-content: space-between; background-position: center 30%; }
+.ez-cover::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(4, 6, 12, 0.7) 0%, rgba(4, 6, 12, 0.05) 35%, rgba(4, 6, 12, 0.15) 55%, rgba(4, 6, 12, 0.92) 100%); pointer-events: none; }
+.ez-cover > * { z-index: 1; }
+.ez-mast { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; padding: 14px 18px 8px; border-bottom: 3px solid var(--goal); }
+.ez-mast .mag-name { font-size: 3rem; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6); }
+.ez-mast-meta { display: flex; flex-direction: column; align-items: flex-end; text-align: right; color: #fff; font-size: 0.85rem; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8); }
+.ez-mast-meta b { background: var(--goal); padding: 1px 8px; clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; margin: 2px 0; }
+.ez-cover-text { padding: 12px 18px 16px; max-width: 760px; }
+.ez-headline { font-family: Georgia, 'Times New Roman', serif; font-size: 2.3rem; line-height: 1.05; margin: 2px 0 6px; color: #fff; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7); }
+.ez-headline.small { font-size: 1.5rem; text-shadow: none; }
+.ez-sub { margin: 0; color: #e6eef9; font-size: 1.05rem; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8); }
+.ez-dots { display: none; }
+.ez-pages { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px 22px; padding: 16px 18px; }
+.ez-page { min-width: 0; }
+.ez-team { grid-column: 1 / -1; }
+.ez-rubrik { height: 64px; display: flex; align-items: flex-end; margin-bottom: 10px; }
+.ez-rubrik::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(4, 6, 12, 0.85), rgba(4, 6, 12, 0.2)); }
+.ez-rubrik-title { z-index: 1; font-family: Georgia, 'Times New Roman', serif; font-weight: 900; font-size: 1.25rem; color: #fff; padding: 6px 12px; }
+.ez-page p { line-height: 1.55; margin: 0 0 10px; }
+.ez-lead p.ez-first::first-letter { font-family: Georgia, serif; font-size: 2.6rem; float: left; line-height: 0.9; padding: 4px 6px 0 0; color: var(--ice); font-weight: 900; }
+.ez-author { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.ez-author-img { width: 52px; height: 52px; border-radius: 50%; flex: none; filter: grayscale(1); }
+.ez-initials { width: 52px; height: 52px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--panel-2); border: 1px solid var(--line); font-family: Georgia, serif; font-weight: 900; color: var(--muted); }
+.ez-col-title { font-family: Georgia, 'Times New Roman', serif; font-style: italic; margin: 2px 0 8px; }
+.ez-column { border-left: 3px solid var(--ice); padding-left: 14px; }
+.ez-rink { display: flex; flex-direction: column; gap: 10px; padding: 12px; background: linear-gradient(180deg, #e9f3fb0f, #e9f3fb05), repeating-linear-gradient(90deg, transparent 0 calc(50% - 1px), color-mix(in srgb, var(--goal) 45%, transparent) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px) 100%); border: 1px solid var(--line); }
+.ez-line { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.ez-line.d { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0 12%; }
+.ez-line.g { grid-template-columns: minmax(0, 1fr); padding: 0 33%; }
+.ez-star { background: var(--panel-2); border-top: 3px solid var(--ice); padding: 8px 10px; }
+.ez-star.pos-D { border-top-color: var(--good); }
+.ez-star.pos-G { border-top-color: var(--warn); }
+.ez-star-head { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.ez-face { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: var(--panel); }
+.ez-face.big { width: 56px; height: 56px; }
+.ez-star-stats { color: var(--muted); margin: 4px 0; }
+.ez-star p { margin: 0; line-height: 1.4; }
+.ez-intro { font-style: italic; color: var(--muted); }
+.ez-qa .ez-q { font-weight: 700; margin-bottom: 2px; }
+.ez-popup { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; align-items: start; }
+.ez-popup-cover { aspect-ratio: 3 / 4; display: flex; align-items: flex-start; padding: 6px 8px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45); }
+.ez-popup-cover .mag-name, .ez-shelf-cover .mag-name { font-size: 1.4rem; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7); }
+.ez-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+.ez-shelf-item { display: flex; flex-direction: column; gap: 4px; text-align: left; background: none; border: 0; color: inherit; padding: 0; cursor: pointer; }
+.ez-shelf-cover { aspect-ratio: 3 / 4; padding: 6px 8px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4); }
+.ez-shelf-item:hover .ez-shelf-cover { outline: 2px solid var(--ice); }
+.ez-new { position: absolute; right: 6px; bottom: 6px; }
+.ez-shelf-head { font-family: Georgia, serif; font-weight: 700; line-height: 1.2; }
+@media (max-width: 760px) {
+  .ez-cover { min-height: 300px; }
+  .ez-mast .mag-name { font-size: 2.2rem; }
+  .ez-headline { font-size: 1.7rem; }
+  .ez-dots { display: flex; justify-content: center; gap: 8px; padding: 8px 0 0; }
+  .ez-dots button { width: 9px; height: 9px; border-radius: 50%; border: 0; padding: 0; background: var(--line); }
+  .ez-dots button.on { background: var(--ice); }
+  .ez-pages { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 0; padding: 10px 0; scrollbar-width: none; }
+  .ez-pages::-webkit-scrollbar { display: none; }
+  .ez-page { flex: 0 0 100%; scroll-snap-align: start; padding: 0 14px; }
+  .ez-column { border-left: 0; padding-left: 14px; }
+  .ez-line, .ez-line.d, .ez-line.g { grid-template-columns: minmax(0, 1fr); padding: 0; }
+  .ez-popup { grid-template-columns: 96px minmax(0, 1fr); }
+}

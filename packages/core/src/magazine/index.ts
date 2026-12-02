@@ -106,14 +106,6 @@ function withIssue(mag: ClubMagazine, issue: MagazineIssue, used: string[], snap
   return { ...mag, issues: [...mag.issues, issue], used: [...mag.used, ...used].slice(-M.LOCK), snap };
 }
 
-/** Eingabe: Fenster gezeigt bzw. Ausgabe gelesen (Archiv) */
-export function markMagazine(world: World, clubId: string, no: number, what: 'seen' | 'read'): World {
-  return updateClub(world, clubId, (c) => {
-    const mag = magazineOf(c);
-    return { ...c, magazine: { ...mag, issues: mag.issues.map((i) => (i.no === no ? { ...i, seen: true, read: what === 'read' ? true : i.read } : i)) } };
-  });
-}
-
 // ---------------------------------------------------------------- Ausgabe bauen
 
 interface Window { from: string; to: string; month: string; kind: MagazineIssue['kind'] }

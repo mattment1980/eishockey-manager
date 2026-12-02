@@ -72,3 +72,10 @@ export const setMatchdayAction = (w: World, clubId: ClubId, fixtureId: string, a
 /** Spieltagsaktion mit Pflichttermin: für welchen Sponsor-Vertrag sie zählt */
 export const setActionSponsor = (w: World, clubId: ClubId, fixtureId: string, dealId: string): World =>
   updateClub(w, clubId, (c) => ({ ...c, stadium: { ...c.stadium, actionSponsors: { ...c.stadium.actionSponsors, [fixtureId]: dealId } } }));
+
+/** Magazin „Eiszeit“ (L-02): Fenster der Ausgabe `no` gezeigt (seen) bzw. Ausgabe gelesen (read) */
+export const markMagazine = (w: World, clubId: ClubId, no: number, what: 'seen' | 'read'): World =>
+  updateClub(w, clubId, (c) => {
+    if (!c.magazine) return c;
+    return { ...c, magazine: { ...c.magazine, issues: c.magazine.issues.map((i) => (i.no === no ? { ...i, seen: true, read: what === 'read' ? true : i.read } : i)) } };
+  });

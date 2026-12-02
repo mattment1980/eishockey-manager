@@ -10,9 +10,10 @@ import { FormStrip } from '../../components/FormStrip.tsx';
 import { ClubName, PlayerNameId, useUi } from '../../ui.tsx';
 import { PageBanner } from '../../components/Scene.tsx';
 import { AvgGrade, avgOf } from '../../components/Grade.tsx';
+import { EiszeitArchive } from '../../components/Eiszeit.tsx';
 import { GRADES } from '@ehm/core';
 
-type View = 'table' | 'games' | 'playoffs' | 'stats' | 'teams';
+type View = 'table' | 'games' | 'playoffs' | 'stats' | 'teams' | 'eiszeit';
 
 /** Gewählte Liga: Liga-Objekt, Wettbewerb (bei Staffeln gemeinsam) und die Vereine der Liga/Staffel */
 interface Sel { league: LeagueT; comp: Competition; ids: Set<string> }
@@ -38,7 +39,7 @@ export function League() {
         ))}
       </div>
       <div className="tabs">
-        {([['table', 'Tabelle'], ['games', 'Spiele'], ['playoffs', 'Playoffs'], ['stats', 'Spieler'], ['teams', 'Teams']] as [View, string][]).map(([id, l]) => (
+        {([['table', 'Tabelle'], ['games', 'Spiele'], ['playoffs', 'Playoffs'], ['stats', 'Spieler'], ['teams', 'Teams'], ['eiszeit', 'Eiszeit']] as [View, string][]).map(([id, l]) => (
           <button key={id} className={view === id ? 'on' : ''} onClick={() => setView(id)}>{l}</button>
         ))}
       </div>
@@ -46,6 +47,7 @@ export function League() {
       {view === 'games' && <Games key={league.id} sel={sel} />}
       {view === 'playoffs' && <Playoffs sel={sel} />}
       {view === 'stats' && <Stats sel={sel} />}
+      {view === 'eiszeit' && <EiszeitArchive />}
       {view === 'teams' && <TeamStats key={league.id} sel={sel} />}
     </div>
   );

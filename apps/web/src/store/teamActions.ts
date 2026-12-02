@@ -1,5 +1,5 @@
 import type { Matchplan, TerminPlan, Training } from '@ehm/schema';
-import { withdrawOffer, startWeek, hireStaff, releaseStaff, resolvePending, toggleScoutLeague, prepareMatchday, coverLineup, setMatchplan, setTraining, setInjuryPlay, toggleWatch, setScoutRegion, setTermine } from '@ehm/core';
+import { withdrawOffer, startWeek, hireStaff, releaseStaff, resolvePending, toggleScoutLeague, prepareMatchday, coverLineup, setMatchplan, setTraining, setInjuryPlay, toggleWatch, setScoutRegion, setTermine, markMagazine } from '@ehm/core';
 import type { Act } from './types.ts';
 
 /** Eingaben rund um Mannschaft und Woche: Aufstellung, Training, Lazarett, Staff, Scouting, Termine, Markt */
@@ -27,11 +27,14 @@ export interface TeamActions {
   prepareMatchday: () => void;
   /** „KI stellt auf“: Ausfälle in der eigenen Aufstellung ersetzen, Rest bleibt */
   coverLineup: () => void;
+  /** Magazin „Eiszeit“: Ausgabe als gezeigt bzw. gelesen markieren */
+  markMagazine: (no: number, what: 'seen' | 'read') => void;
 }
 
 export const teamActions = (act: Act): TeamActions => ({
   prepareMatchday: () => act((w) => prepareMatchday(w)),
   coverLineup: () => act((w, clubId) => (clubId ? coverLineup(w, clubId) : w)),
+  markMagazine: (no, what) => act((w, clubId) => markMagazine(w, clubId, no, what)),
   setMatchplan: (plan) => act((w, clubId) => setMatchplan(w, clubId, plan)),
   setTraining: (patch) => act((w, clubId) => setTraining(w, clubId, patch)),
   setInjuryPlay: (playerId, play) => act((w, clubId) => setInjuryPlay(w, clubId, playerId, play)),

@@ -267,6 +267,13 @@ export const PAGE_GUIDES: PageGuide[] = [
       { target: 'league-teams', title: 'Vergleich', text: 'Wähle oben die Ansicht und sortiere, um zu sehen, wo du stehst – auch frühere Saisons. Schwache Unterzahl? Dann lohnt sich ein Blick auf Taktik und Training.' },
     ],
   },
+  {
+    id: 'league.eiszeit', tab: 'league', sub: 'eiszeit', group: 'Woche und Statistiken', title: 'Statistiken: Eiszeit',
+    steps: [
+      { target: 'page-banner', title: 'Magazin „Eiszeit“', text: 'Am Ende jedes Monats erscheint eine neue Ausgabe des Hockey-Magazins zu deiner Liga – dazu eine Ausgabe nach den Playoffs. Neue Ausgaben öffnen sich in einem eigenen Fenster.' },
+      { target: 'eiszeit-archive', title: 'Archiv', text: 'Alle Ausgaben der Saison zum Nachlesen: Leitartikel, die Kolumne deines Lokalreporters, das Team des Monats nach Noten, das Power-Ranking und ein Interview. Das Magazin ist reine Unterhaltung – es wirkt nicht auf deine Spieler.' },
+    ],
+  },
   // ——— Sommerpause (Phasen, nur in der Sommerpause zu sehen) ———
   {
     id: 'match.end', tab: 'match', sub: 'end', group: 'Sommerpause', title: 'Saisonende', offseason: true,

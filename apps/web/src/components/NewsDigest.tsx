@@ -13,6 +13,7 @@ import { Sheet } from './Sheet.tsx';
 import { Scene } from './Scene.tsx';
 import { PendingEventCard } from '../views/club/Events.tsx';
 import { digestHold, groupOff, setGroupOff } from '../digest.ts';
+import { EiszeitPopup } from './Eiszeit.tsx';
 
 type Tab = 'overview' | 'roster' | 'lineup' | 'tactics' | 'training' | 'match' | 'league' | 'staff';
 
@@ -98,7 +99,8 @@ export function NewsDigest({ go }: { go: (t: Tab) => void }) {
       </Sheet>
     );
   }
-  return null;
+  // Magazin „Eiszeit“: neue Ausgabe nach den Meldungen und Entscheidungen
+  return <EiszeitPopup />;
 }
 
 /** Einstellungen: welche Gruppen im Info-Fenster erscheinen (Hauptmenü › Einstellungen) */
