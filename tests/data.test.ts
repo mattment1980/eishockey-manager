@@ -4,8 +4,9 @@ import { WorldSchema } from '@ehm/schema';
 import { overall, playDays } from '@ehm/core';
 import {
   generateWorld, parseCsv, autoMap, guessKind, PLAYER_FIELDS, CLUB_FIELDS, previewPlayers, applyPlayers, previewClubs, applyClubs,
-  exportPlayersCsv, exportClubsCsv, rebuildWorld,
+  exportPlayersCsv, exportClubsCsv, rebuildWorld, youthIntake,
 } from '@ehm/data';
+import { aiSeason } from './fixtures.ts';
 
 describe('CSV', () => {
   it('liest Semikolon, Komma, Anführungszeichen und erkennt die Spalten', () => {
@@ -76,5 +77,26 @@ describe('CSV', () => {
     expect(playDays(r.world, 2).competitions[0].day).toBe(2);
     const broken = rebuildWorld({ ...w, players: w.players.filter((p) => p.position !== 'G') });
     expect(broken.errors.some((e) => e.includes('Torhüter'))).toBe(true);
+  });
+});
+
+describe('Namen (S-21)', () => {
+  it('Startwelt ohne doppelte Namen, neue Länder und gemischte deutsche Namen', () => {
+    const w = generateWorld(2026);
+    const names = [...w.players, ...w.staff].map((x) => `${x.firstName} ${x.lastName}`);
+    expect(new Set(names).size).toBe(names.length);
+    const nats = new Set(w.players.map((p) => p.nationalities[0]));
+    expect(['CH', 'NO', 'DK', 'SI'].some((n) => nats.has(n))).toBe(true);
+    const deLast = new Set(w.players.filter((p) => p.nationalities[0] === 'DE').map((p) => p.lastName));
+    expect(deLast.size).toBeGreaterThan(150);
+  });
+
+  it('Nachwuchs und Saisonwechsel vergeben keine schon benutzten Namen', () => {
+    const w = aiSeason();
+    const before = new Set([...w.players, ...w.staff].map((x) => `${x.firstName} ${x.lastName}`));
+    const next = youthIntake(w, w.season + 1);
+    const fresh = next.players.filter((p) => !w.players.some((q) => q.id === p.id));
+    expect(fresh.length).toBeGreaterThan(0);
+    for (const p of fresh) expect(before.has(`${p.firstName} ${p.lastName}`)).toBe(false);
   });
 });

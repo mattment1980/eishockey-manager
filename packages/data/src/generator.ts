@@ -65,7 +65,13 @@ export interface GenerateOptions {
   idPrefix?: string;
   /** nur die 2. Liga (14 Vereine) – für schnelle Tests und Werkzeuge */
   singleLeague?: boolean;
+  /** schon vergebene Namen („Vorname Nachname“) – neue Personen bekommen keinen davon (S-21) */
+  takenNames?: Iterable<string>;
 }
+
+/** Alle Namen von Spielern und Staff einer Welt, für `takenNames` */
+export const namesInUse = (world: Pick<World, 'players' | 'staff'>) =>
+  [...world.players, ...world.staff].map((x) => `${x.firstName} ${x.lastName}`);
 
 export class WorldGenerator {
   private rng: Rng;
@@ -78,6 +84,7 @@ export class WorldGenerator {
     this.rng = new Rng(opts.seed);
     this.season = opts.season ?? 2026;
     this.date = `${this.season}-08-01`;
+    for (const n of opts.takenNames ?? []) this.usedNames.add(n);
   }
 
   private id(prefix: string) {
@@ -245,8 +252,8 @@ export class WorldGenerator {
     const pool = NAMES[nat] ?? NAMES.DE;
     for (let i = 0; i < 50; i++) {
       const f = this.rng.pick(pool.first), l = this.rng.pick(pool.last);
-      if (!this.usedNames.has(f + l)) {
-        this.usedNames.add(f + l);
+      if (!this.usedNames.has(`${f} ${l}`)) {
+        this.usedNames.add(`${f} ${l}`);
         return [f, l];
       }
     }
@@ -487,7 +494,7 @@ export function ensureStaff(world: World): World {
   const free = (role: StaffRole) => world.staff.filter((x) => !x.contract && x.role === role).length;
   const poolMissing = MARKET_ROLES.some((r) => free(r) < POOL_PER_ROLE);
   if (!missingClubs.length && !poolMissing && !spmClubs.length) return world;
-  const gen = new WorldGenerator({ seed: world.seed + world.staff.length * 31 + world.season, season: world.season, idPrefix: `x${world.staff.length.toString(36)}-` });
+  const gen = new WorldGenerator({ seed: world.seed + world.staff.length * 31 + world.season, season: world.season, idPrefix: `x${world.staff.length.toString(36)}-`, takenNames: namesInUse(world) });
   const budgets = world.clubs.map((c) => c.finances.budget);
   const lo = Math.min(...budgets), hi = Math.max(...budgets);
   const added: Staff[] = [];
@@ -510,7 +517,7 @@ export function ensureStaff(world: World): World {
  */
 export function ensureLeagueSystem(world: World): World {
   if (world.leagues.length > 1 || world.leagues[0]?.id !== LEAGUE_2.id) return world;
-  const gen = new WorldGenerator({ seed: world.seed + 2222, season: world.season, idPrefix: 'L-' });
+  const gen = new WorldGenerator({ seed: world.seed + 2222, season: world.season, idPrefix: 'L-', takenNames: namesInUse(world) });
   const players: Player[] = [], staff: Staff[] = [], managers: Manager[] = [];
   const taken = new Set(world.clubs.map((c) => c.shortName));
   const clubs = [

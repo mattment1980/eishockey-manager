@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { TestDay } from '@ehm/schema';
 import { ageOn, talentStars, playerView, youthOf, YOUTH } from '@ehm/core';
 import { useStore } from '../../store.tsx';
@@ -9,11 +9,11 @@ import { euro, POSITION_LABEL } from '../../labels.ts';
 import { coachComment, youthComment, attrLabel } from './comments.ts';
 
 type Line = TestDay['lines'][number];
-type Step = { k: 'intro' } | { k: 'player'; i: number } | { k: 'summary' } | { k: 'youth'; i: number } | { k: 'end' };
+type Step = { k: 'intro' } | { k: 'list'; instant: boolean } | { k: 'summary' } | { k: 'youth'; i: number } | { k: 'end' };
 
 const reduced = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-/** Zahl, die nach einer kurzen „Messung“ vom alten auf den neuen Wert zählt */
+/** Zahl, die nach einer kurzen „Messung“ vom alten auf den neuen Wert zählt (≈ 2 s wie früher je Spieler) */
 function Reveal({ from, to, onDone }: { from: number; to: number; onDone: () => void }) {
   const [v, setV] = useState(from);
   const [measuring, setMeasuring] = useState(!reduced());
@@ -33,23 +33,96 @@ function Reveal({ from, to, onDone }: { from: number; to: number; onDone: () => 
     return () => cancelAnimationFrame(raf);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [from, to]);
+  return <span className={`td-num ${measuring ? 'measuring' : ''}`}>{measuring ? 'Messung …' : fmt1(v / 10)}</span>;
+}
+
+const tone = (l: Line) => {
+  const d = (l.after - l.before) / 10;
+  return l.jump ? 'jump' : d >= 0.2 ? 'up' : d <= -0.2 ? 'down' : 'flat';
+};
+
+/**
+ * Alle Spieler untereinander; die Ergebnisse werden Zeile für Zeile automatisch aufgedeckt
+ * (Messung, dann Hochzählen). Aufgedeckte Zeilen lassen sich aufklappen: Werte und Kommentar des Trainers.
+ */
+function TestList({ lines, season, coachName, instant, onSummary }: { lines: Line[]; season: string; coachName: string; instant: boolean; onSummary: () => void }) {
+  const { world, byId } = useStore();
+  const [cur, setCur] = useState(instant || reduced() ? lines.length : 0);
+  const [open, setOpen] = useState<Set<string>>(() => new Set());
+  const rowRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const done = cur >= lines.length;
+  useEffect(() => {
+    if (done) return;
+    rowRefs.current[cur]?.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
+  }, [cur, done]);
+  const toggle = (id: string) => setOpen((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const allOpen = done && lines.length > 0 && open.size === lines.length;
   return (
-    <div className={`td-number ${measuring ? 'measuring' : ''}`}>
-      {fmt1(v / 10)}
-      {measuring && <small>Messung läuft …</small>}
+    <div className="td-listwrap">
+      <div className="td-kicker">Sommertraining {season}</div>
+      <h2>Ergebnisse der Leistungstests</h2>
+      <div className="td-progress">{done ? `Alle ${lines.length} Ergebnisse da – antippen für Details` : `${cur + 1} / ${lines.length} · Messung läuft`}</div>
+      <div className="td-list" role="list">
+        {lines.map((l, i) => {
+          const p = byId.get(l.playerId)!;
+          const age = ageOn(p.birthDate, world.date);
+          const d = (l.after - l.before) / 10;
+          const shown = i < cur;
+          const active = i === cur;
+          const isOpen = shown && open.has(l.playerId);
+          const ups = Object.entries(l.attrs).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 3);
+          const downs = Object.entries(l.attrs).filter(([, v]) => v < 0).sort((a, b) => a[1] - b[1]).slice(0, 2);
+          return (
+            <div key={l.playerId} ref={(el) => { rowRefs.current[i] = el; }} role="listitem"
+              className={`td-row ${shown ? `shown ${tone(l)}` : active ? 'active' : 'waiting'} ${isOpen ? 'open' : ''}`}>
+              <button type="button" className="td-rowhead" disabled={!shown} onClick={() => toggle(l.playerId)} aria-expanded={isOpen}>
+                <span className={`pos pos-${p.position}`}>{p.position}</span>
+                <span className="td-rowname">
+                  <b>{p.firstName} {p.lastName}</b>
+                  <small className="muted">{age} J. · <Talent view={{ stars: talentStars(p.hidden.potential) }} compact /></small>
+                </span>
+                <span className="td-rowbefore">{fmt1(l.before / 10)}</span>
+                <span className="td-arrow">→</span>
+                {shown ? <span className="td-num">{fmt1(l.after / 10)}</span>
+                  : active ? <Reveal from={l.before} to={l.after} onDone={() => setCur((c) => Math.max(c, i + 1))} />
+                  : <span className="td-num muted">–</span>}
+                <span className={`td-d ${d >= 0.2 ? 'up' : d <= -0.2 ? 'down' : ''}`}>
+                  {shown ? (l.jump ? '⚡ ' : '') + (d >= 0.05 ? '+' : d <= -0.05 ? '−' : '±') + fmt1(Math.abs(d)) : ''}
+                </span>
+                <span className="td-caret" aria-hidden>{shown ? (isOpen ? '▾' : '▸') : ''}</span>
+              </button>
+              {isOpen && (
+                <div className="td-rowbody">
+                  {l.jump && <div className="td-banner">Entwicklungssprung!</div>}
+                  <div className="td-chips">
+                    {ups.map(([k, v]) => <span key={k} className="chip top">{attrLabel(k)} +{fmt1(v / 10)}</span>)}
+                    {downs.map(([k, v]) => <span key={k} className="chip low">{attrLabel(k)} −{fmt1(-v / 10)}</span>)}
+                    {!ups.length && !downs.length && <span className="muted small">Keine nennenswerten Veränderungen</span>}
+                  </div>
+                  <blockquote className="td-quote">„{coachComment(p, l, age, `${l.playerId}:${season}`)}“<cite>– {coachName}</cite></blockquote>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      <div className="row-gap wrap center td-listbtns">
+        {!done && <button className="btn ghost" onClick={() => setCur(lines.length)}>Alles aufdecken</button>}
+        {done && <button className="btn ghost" onClick={() => setOpen(allOpen ? new Set() : new Set(lines.map((l) => l.playerId)))}>{allOpen ? 'Alle zuklappen' : 'Alle aufklappen'}</button>}
+        <button className="btn primary" disabled={!done} onClick={onSummary}>Zur Bilanz</button>
+      </div>
     </div>
   );
 }
 
 /**
- * Tag der Leistungstests: Der Trainer stellt nach dem Sommertraining Spieler für Spieler die Ergebnisse vor
- * (vom kleinsten zum größten Fortschritt), dann folgen Bilanz und die Vorstellung des Nachwuchsjahrgangs.
+ * Tag der Leistungstests: Nach dem Sommertraining werden die Ergebnisse aller Spieler in einer Liste nacheinander
+ * aufgedeckt (vom kleinsten zum größten Fortschritt), dann folgen Bilanz und die Vorstellung des Nachwuchsjahrgangs.
  */
 export function TestDayShow({ onClose }: { onClose: () => void }) {
   const { world, club, byId, markTestDaySeen, signYouth, releaseYouth } = useStore();
   const td = world.offseason?.testDay;
   const [step, setStep] = useState<Step>({ k: 'intro' });
-  const [revealed, setRevealed] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const lines = useMemo(() => (td?.lines ?? []).filter((l) => byId.has(l.playerId)).sort((a, b) => a.after - a.before - (b.after - b.before)), [td, byId]);
   const youth = useMemo(() => (club ? youthOf(world, club.id).sort((a, b) => a.hidden.potential - b.hidden.potential) : []), [world, club]);
@@ -59,7 +132,7 @@ export function TestDayShow({ onClose }: { onClose: () => void }) {
   const coachName = coach ? `${coach.firstName} ${coach.lastName}` : 'Das Trainerteam';
   const season = world.offseason ? world.date.slice(0, 4) : '';
   const finish = () => { markTestDaySeen(); onClose(); };
-  const go = (s: Step) => { setRevealed(false); setMsg(null); setStep(s); };
+  const go = (s: Step) => { setMsg(null); setStep(s); };
   const afterPlayers: Step = { k: 'summary' };
   const afterSummary: Step = youthIds.length ? { k: 'youth', i: 0 } : { k: 'end' };
 
@@ -75,51 +148,20 @@ export function TestDayShow({ onClose }: { onClose: () => void }) {
         <div className="td-kicker">Sommertraining {season}</div>
         <h2>Tag der Leistungstests</h2>
         <p>{coachName} hat den ganzen Kader durch die Tests geschickt: Eislaufen, Kraft, Technik, Spielverständnis. {lines.length} Spieler, {lines.length} Ergebnisse – wer hat im Sommer zugelegt, wer hat nachgelassen?</p>
-        <p className="muted small">Die Ergebnisse kommen der Reihe nach, das Beste zum Schluss.</p>
+        <p className="muted small">Die Ergebnisse kommen der Reihe nach in einer Liste, das Beste zum Schluss. Antippen zeigt Details und den Kommentar.</p>
         <div className="row-gap wrap center">
-          <button className="btn primary big" onClick={() => go(lines.length ? { k: 'player', i: 0 } : afterPlayers)}>Los geht’s</button>
+          <button className="btn primary big" onClick={() => go(lines.length ? { k: 'list', instant: false } : afterPlayers)}>Los geht’s</button>
+          <button className="btn ghost" onClick={() => go({ k: 'list', instant: true })}>Alles sofort zeigen</button>
           <button className="btn ghost" onClick={() => go(afterPlayers)}>Gleich zur Bilanz</button>
         </div>
       </div>
     );
-  } else if (step.k === 'player') {
-    const l: Line = lines[step.i];
-    const p = byId.get(l.playerId)!;
-    const age = ageOn(p.birthDate, world.date);
-    const d = (l.after - l.before) / 10;
-    const ups = Object.entries(l.attrs).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 3);
-    const downs = Object.entries(l.attrs).filter(([, v]) => v < 0).sort((a, b) => a[1] - b[1]).slice(0, 2);
-    const last = step.i === lines.length - 1;
+  } else if (step.k === 'list') {
     body = (
-      <div key={l.playerId} className={`td-player ${revealed ? (l.jump ? 'jump' : d >= 0.2 ? 'up' : d <= -0.2 ? 'down' : 'flat') : ''}`}>
-        <div className="td-progress">{step.i + 1} / {lines.length}</div>
-        <div className="td-who">
-          <span className={`pos pos-${p.position}`}>{p.position}</span>
-          <div>
-            <h2>{p.firstName} {p.lastName}</h2>
-            <div className="muted small">{POSITION_LABEL[p.position]} · {age} Jahre · Talent <Talent view={{ stars: talentStars(p.hidden.potential) }} compact /></div>
-          </div>
-        </div>
-        <div className="td-stage">
-          <div className="td-before"><small>vorher</small>{fmt1(l.before / 10)}</div>
-          <Reveal from={l.before} to={l.after} onDone={() => setRevealed(true)} />
-        </div>
-        {revealed && (
-          <div className="td-result">
-            {l.jump && <div className="td-banner">Entwicklungssprung!</div>}
-            <div className={`td-delta ${d >= 0.2 ? 'up' : d <= -0.2 ? 'down' : ''}`}>{d >= 0.05 ? '▲ +' : d <= -0.05 ? '▼ −' : '= '}{fmt1(Math.abs(d))}</div>
-            <div className="td-chips">
-              {ups.map(([k, v]) => <span key={k} className="chip top">{attrLabel(k)} +{fmt1(v / 10)}</span>)}
-              {downs.map(([k, v]) => <span key={k} className="chip low">{attrLabel(k)} −{fmt1(-v / 10)}</span>)}
-            </div>
-            <blockquote className="td-quote">„{coachComment(p, l, age, `${l.playerId}:${season}`)}“<cite>– {coachName}</cite></blockquote>
-          </div>
-        )}
-        <div className="row-gap wrap center">
-          <button className="btn primary" disabled={!revealed} onClick={() => go(last ? afterPlayers : { k: 'player', i: step.i + 1 })}>{last ? 'Zur Bilanz' : 'Nächster Spieler'}</button>
-          <button className="btn ghost" onClick={() => go(afterPlayers)}>Rest überspringen</button>
-        </div>
-      </div>
+      <TestList
+        lines={lines} season={season} coachName={coachName} instant={step.instant}
+        onSummary={() => go(afterPlayers)}
+      />
     );
   } else if (step.k === 'summary') {
     const delta = (l: Line) => l.after - l.before;
@@ -193,7 +235,7 @@ export function TestDayShow({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="td-backdrop" role="dialog" aria-label="Tag der Leistungstests">
-      <div className="td-sheet">
+      <div className={`td-sheet ${step.k === 'list' ? 'wide' : ''}`}>
         <button className="sheet-x" onClick={finish} aria-label="Schließen" data-tip="Schließen – die Ergebnisse bleiben in der Sommerpause abrufbar">✕</button>
         {body}
       </div>

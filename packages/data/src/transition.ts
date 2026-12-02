@@ -6,7 +6,7 @@ import {
 } from '@ehm/core';
 import type { Club, League } from '@ehm/schema';
 import { NEWCOMER_CITIES, NEWCOMER_COLORS, NEWCOMER_NICKS, REAL_COMBOS, STRONG_IMPORTS, FRESH_LEVELS } from './leagueSystem.ts';
-import { WorldGenerator, ensureStaff, fitClubsToMoney } from './generator.ts';
+import { namesInUse, WorldGenerator, ensureStaff, fitClubsToMoney } from './generator.ts';
 import { IMPORT_ORIGINS } from './names.ts';
 import { posGroup } from '@ehm/core';
 import { isHuman, humanClubIds } from '@ehm/core';
@@ -26,7 +26,7 @@ export function seasonTransition(input: World): World {
   const old = world.season;
   const next = old + 1;
   const rng = new Rng(`${world.seed}:wechsel:${old}`);
-  const gen = new WorldGenerator({ seed: world.seed + old * 7919, season: next, idPrefix: `s${next}-` });
+  const gen = new WorldGenerator({ seed: world.seed + old * 7919, season: next, idPrefix: `s${next}-`, takenNames: namesInUse(world) });
   const human = humanClubIds(world);
   const clubName = new Map(world.clubs.map((c) => [c.id, c.name]));
   const news: News[] = [];
