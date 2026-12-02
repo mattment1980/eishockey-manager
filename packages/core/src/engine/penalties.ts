@@ -14,7 +14,8 @@ export function penaltyCheck(this: MatchSim, side: Side, on: OnIce, weight: numb
   const phys = ({ fair: 0.7, normal: 1, hard: 1.45 } as const)[tm.tactics.physicality];
   const offender = this.pickWeighted(side, ids, (p) => (220 - p.skater.discipline) * (0.5 + p.skater.bodyChecking / 200));
   const p = tm.byId.get(offender)!;
-  const disc = (1 + (100 - p.skater.discipline) / 120) * tm.penaltyFactor * (1 + 0.35 * (tm.traits.get(offender)?.hitzkopf ?? 0));
+  const dRef = 100 + C.DISCIPLINE_REL * (this.matchAvg('discipline') - 100);
+  const disc = (1 + (dRef - p.skater.discipline) / 120) * tm.penaltyFactor * (1 + 0.35 * (tm.traits.get(offender)?.hitzkopf ?? 0));
   const fatigue = 1 + (100 - (tm.fresh.get(offender) ?? 100)) / 250;
   if (!this.rng.chance(C.PENALTY_PER_DUEL * weight * phys * disc * fatigue)) return;
   const opp = (1 - side) as Side;

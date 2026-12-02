@@ -143,7 +143,8 @@ export function shot(this: MatchSim, a: Side, q: Quality | 'reboundQ'): Next {
     this.tick('save', `Starke Parade von ${this.name(b, goalie)} gegen ${this.name(a, shooter)}!`, b);
   }
   const rc = gp.goalie?.reboundControl ?? 80;
-  const pReb = clamp(C.REBOUND_BASE - 0.08 * ((rc - 100) / 50), 0.06, 0.34);
+  const rRef = 100 + C.REBOUND_REL * (this.matchAvg('reboundControl') - 100);
+  const pReb = clamp(C.REBOUND_BASE - 0.08 * ((rc - rRef) / 50), 0.06, 0.34);
   if (!rebound && this.rng.chance(pReb)) {
     const pA = this.duel(a, this.group(a, oa.F, W.battle), this.group(b, ob.D, W.battle), -0.3, C.PHYS_BATTLE[ta.physicality] - C.PHYS_BATTLE[tb.physicality]);
     if (this.rng.chance(pA)) {

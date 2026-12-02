@@ -59,6 +59,18 @@ export const VARIANTEN: Record<string, Variante> = {
     text: 'Fehlschüsse relativ, Genauigkeit wirkt deutlich schwächer (0,14 → 0,08)',
     params: { 'C.MISS_REL': 1, 'C.MISS_ACC': 0.08 },
   },
+  'kantersieg-sanft': {
+    text: 'Ab 4 Toren Vorsprung: Führender schießt 30 % weniger, Zurückliegender 15 % weniger (M-07)',
+    params: { 'C.BLOWOUT_LEAD': 0.3, 'C.BLOWOUT_TRAIL': 0.15 },
+  },
+  'kantersieg-stark': {
+    text: 'Ab 4 Toren Vorsprung: Führender 50 % weniger, Zurückliegender 30 % weniger (M-07)',
+    params: { 'C.BLOWOUT_LEAD': 0.5, 'C.BLOWOUT_TRAIL': 0.3 },
+  },
+  'bezug-kader': {
+    text: 'Disziplin, Ausdauer und Abpraller-Kontrolle gegen den Durchschnitt beider Kader statt festen Wert (M-07)',
+    params: { 'C.DISCIPLINE_REL': 1, 'C.STAMINA_REL': 1, 'C.REBOUND_REL': 1 },
+  },
   'tore-weniger-l1': {
     text: 'Nur Torquote insgesamt senken (alle Q-Werte × 0,94) – zum Vergleich',
     params: { 'C.Q_SLOT': 0.1128, 'C.Q_CIRCLE': 0.05236, 'C.Q_POINT': 0.02444, 'C.Q_REBOUND': 0.2162 },
