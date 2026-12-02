@@ -27,6 +27,7 @@ export * from './staff.ts';
 export * from './injuries.ts';
 export * from './events.ts';
 export * from './eventCatalog.ts';
+export * from './feed.ts';
 export * from './sponsors/index.ts';
 export * from './stadium/index.ts';
 export * from './exitTalks.ts';

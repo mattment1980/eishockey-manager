@@ -7,6 +7,7 @@ import { trainingInjuries, healInjuries, coverInjuries } from './injuries.ts';
 import { runWeekEvents } from './events.ts';
 import { familiarityKeys, familiarityValue, learningRate, trainFamiliarity, teamFamiliarity } from './familiarity.ts';
 import { isDefenseman } from './positions.ts';
+import { gameDatesInWeek, unitsDropped } from './week.ts';
 import { clamp } from './rng.ts';
 import { isHuman } from './managers.ts';
 import { TRAIN } from './config/training.ts';
@@ -72,7 +73,7 @@ const r1 = (v: number) => Math.round(v * 10) / 10;
 
 const rosterOf = (world: World, clubId: string) => world.players.filter((p) => p.contract?.clubId === clubId);
 
-export { gamesInWeek, mondayOf } from './week.ts';
+export { gamesInWeek, mondayOf, gameDatesInWeek, weekDays, trainingDays, terminCostsUnit, unitsDropped } from './week.ts';
 import { gamesInWeek, mondayOf } from './week.ts';
 
 const STEP_DOWN: Record<TrainingIntensity, TrainingIntensity> = { hard: 'medium', medium: 'light', light: 'recovery', recovery: 'recovery' };
@@ -147,8 +148,8 @@ export function recoveryFactor(training: Training | undefined): number {
 
 /** Plan, der in einer Woche tatsächlich trainiert wird */
 export function weekPlan(world: World, club: Club, start: string): { units: TrainingUnit[]; byCoach: boolean } {
-  // Termine (Events) ersetzen je eine Trainingseinheit – die letzten fallen weg
-  const drop = Math.min(2, club.events.plan.length);
+  // Termine (Events) ersetzen je eine Trainingseinheit – die letzten fallen weg; an trainingsfreien Tagen (Vortag eines Spiels) nicht
+  const drop = unitsDropped(club.events.plan, start, gameDatesInWeek(world, club.id, start));
   if (isHuman(club) && club.training.plan) return { units: club.training.plan.slice(0, 3 - drop), byCoach: false };
   return { units: coachPlan(world, club, start).slice(0, 3 - drop), byCoach: true };
 }

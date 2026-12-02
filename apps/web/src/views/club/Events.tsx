@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Player } from '@ehm/schema';
-import { TERMINE, openSponsorTermine, openTerminDeals, eventCtx, terminBlocked, terminSlots, pendingCtx, wear, MOOD_LABEL, SPONSOR_LABEL, formatDate, type EventCategory, type TerminDef } from '@ehm/core';
+import { TERMINE, openSponsorTermine, openTerminDeals, eventCtx, terminBlocked, pendingCtx, wear, MOOD_LABEL, SPONSOR_LABEL, formatDate, type EventCategory, type TerminDef } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { PlayerName } from '../../ui.tsx';
 import { euro } from '../../labels.ts';
@@ -11,71 +11,68 @@ import { eventImage, logImage } from '../../images.ts';
 const CAT_LABEL: Record<EventCategory, string> = { team: 'Mannschaft', economy: 'Wirtschaft', fans: 'Fans' };
 const CAT_ORDER: EventCategory[] = ['team', 'economy', 'fans'];
 
-/** Termine der anstehenden Woche planen – jeder ersetzt eine Trainingseinheit */
-export function TerminPlanner({ games, date }: { games: number; date: string }) {
+/**
+ * Termin für einen Tag der geplanten Woche auswählen (Klick auf den Tag im Wochenstreifen).
+ * `start` = Montag der geplanten Woche, `day` = gewählter Tag, `costs` = ersetzt er dort eine Trainingseinheit.
+ */
+export function TerminPicker({ start, day, costs, onDone }: { start: string; day: string; costs: boolean; onDone: () => void }) {
   const { world, club, players, setTermine } = useStore();
-  const [open, setOpen] = useState(false);
   const [cat, setCat] = useState<EventCategory>('team');
   if (!club) return null;
   const plan = club.events.plan;
-  const slots = terminSlots(games);
-  const ctx = eventCtx(world, club.id, date);
-  const remove = (i: number) => setTermine(plan.filter((_, j) => j !== i));
+  const ctx = eventCtx(world, club.id, start);
   const add = (def: TerminDef, extra: { option?: string; subject?: string } = {}) => {
     const sponsor = def.sponsorTermin ? openTerminDeals(club, world.season)[0]?.id : undefined;
-    setTermine([...plan, { id: def.id, ...extra, ...(sponsor ? { sponsor } : {}) }]);
-    setOpen(false);
+    setTermine([...plan, { id: def.id, day, ...extra, ...(sponsor ? { sponsor } : {}) }]);
+    onDone();
   };
-  const setSponsor = (i: number, sponsor: string) => setTermine(plan.map((e, j) => (j === i ? { ...e, sponsor } : e)));
-  const byId = new Map(players.map((p) => [p.id, p]));
   return (
-    <div className="week-termine">
-      <div className="row-between">
-        <strong className="small">Termine ({plan.length}/{slots})</strong>
-        {plan.length < slots && <button className="btn ghost small" onClick={() => setOpen(!open)}>{open ? 'Schließen' : 'Termin planen'}</button>}
+    <div className="termin-picker">
+      <h3>Termin am {formatDate(day)}</h3>
+      <p className="muted small">{costs ? 'Ersetzt die Trainingseinheit an diesem Tag.' : 'Trainingsfreier Tag (Vortag eines Spiels) – es fällt kein Training weg.'}</p>
+      {openSponsorTermine(club, world.season) > 0 && <p className="small">Sponsoren warten noch auf <b>{openSponsorTermine(club, world.season)} Pflichttermine</b> in dieser Saison – der „Business-Spieltag“ und der Termin „Werbedreh“ zählen dafür.</p>}
+      <div className="segmented small-seg">
+        {CAT_ORDER.map((c) => <button key={c} className={cat === c ? 'on' : ''} onClick={() => setCat(c)}>{CAT_LABEL[c]}</button>)}
       </div>
-      {plan.length === 0 && !open && <p className="muted small">Keine Termine – volle Trainingswoche. Jeder Termin ersetzt eine Trainingseinheit.</p>}
-      {openSponsorTermine(club, world.season) > 0 && <p className="small">Sponsoren warten noch auf <b>{openSponsorTermine(club, world.season)} Pflichttermine</b> in dieser Saison – der „Business-Spieltag“ (Verein › Stadion) und der Termin „Werbedreh“ zählen dafür.</p>}
-      {plan.map((e, i) => {
-        const def = TERMINE.find((t) => t.id === e.id);
-        const subj = e.subject ? byId.get(e.subject) : undefined;
-        return (
-          <div key={i} className="termin-row">
-            <span className={`tag cat-${def?.category}`}>{def ? CAT_LABEL[def.category] : ''}</span>
-            <span><b>{def?.label}</b>{e.option ? ` (${def?.options?.find((o) => o.id === e.option)?.label})` : ''}{subj && <> mit <PlayerName p={subj} /></>}
-              {def?.sponsorTermin && <SponsorPick className="select small-select" value={e.sponsor} onChange={(d) => setSponsor(i, d)} />}</span>
-            <span className="muted small">statt einer Trainingseinheit</span>
-            <button className="btn ghost small" onClick={() => remove(i)} aria-label="Termin entfernen">✕</button>
-          </div>
-        );
-      })}
-      {open && (
-        <div className="termin-picker">
-          <div className="segmented small-seg">
-            {CAT_ORDER.map((c) => <button key={c} className={cat === c ? 'on' : ''} onClick={() => setCat(c)}>{CAT_LABEL[c]}</button>)}
-          </div>
-          <ul className="termin-list">
-            {TERMINE.filter((t) => t.category === cat).map((t) => {
-              const blocked = plan.some((p) => p.id === t.id) ? 'schon geplant' : terminBlocked(t, ctx);
-              const k = wear(ctx, t.id);
-              return (
-                <li key={t.id} className={blocked ? 'blocked' : ''}>
-                  <Scene img={eventImage(t.id)} className="thumb" />
-                  <div>
-                    <b>{t.label}</b>{t.cost ? <span className="muted small"> · {euro(t.cost)}</span> : null}
-                    {k < 1 && !blocked && <span className="tag" data-tip="Kürzlich schon gemacht – die Wirkung ist geringer">abgenutzt</span>}
-                    <div className="small"><span className="pro">+ {t.pros}</span></div>
-                    <div className="small"><span className="con">− {t.cons}</span></div>
-                    {blocked && <div className="small muted">{blocked}</div>}
-                  </div>
-                  <TerminAdd def={t} disabled={!!blocked} players={players} onAdd={(x) => add(t, x)} />
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      )}
+      <ul className="termin-list">
+        {TERMINE.filter((t) => t.category === cat).map((t) => {
+          const blocked = plan.some((p) => p.id === t.id) ? 'schon geplant' : terminBlocked(t, ctx);
+          const k = wear(ctx, t.id);
+          return (
+            <li key={t.id} className={blocked ? 'blocked' : ''}>
+              <Scene img={eventImage(t.id)} className="thumb" />
+              <div>
+                <b>{t.label}</b>{t.cost ? <span className="muted small"> · {euro(t.cost)}</span> : null}
+                {k < 1 && !blocked && <span className="tag" data-tip="Kürzlich schon gemacht – die Wirkung ist geringer">abgenutzt</span>}
+                <div className="small"><span className="pro">+ {t.pros}</span></div>
+                <div className="small"><span className="con">− {t.cons}</span></div>
+                {blocked && <div className="small muted">{blocked}</div>}
+              </div>
+              <TerminAdd def={t} disabled={!!blocked} players={players} onAdd={(x) => add(t, x)} />
+            </li>
+          );
+        })}
+      </ul>
     </div>
+  );
+}
+
+/** Ein geplanter Termin im Tageskasten: Name, ggf. Sponsor, Entfernen */
+export function TerminChip({ index }: { index: number }) {
+  const { club, players, setTermine } = useStore();
+  if (!club) return null;
+  const plan = club.events.plan;
+  const e = plan[index];
+  if (!e) return null;
+  const def = TERMINE.find((t) => t.id === e.id);
+  const subj = e.subject ? players.find((p) => p.id === e.subject) : undefined;
+  const opt = e.option ? def?.options?.find((o) => o.id === e.option)?.label : undefined;
+  return (
+    <span className={`termin-chip cat-${def?.category}`} onClick={(ev) => ev.stopPropagation()}>
+      <span className="tag termin" data-tip={[CAT_LABEL[def?.category ?? 'team'], opt, subj ? `mit ${subj.firstName} ${subj.lastName}` : ''].filter(Boolean).join(' · ')}>{def?.label ?? e.id}</span>
+      {def?.sponsorTermin && <SponsorPick className="select small-select" value={e.sponsor} onChange={(d) => setTermine(plan.map((x, j) => (j === index ? { ...x, sponsor: d } : x)))} />}
+      <button className="termin-x" onClick={() => setTermine(plan.filter((_, j) => j !== index))} aria-label="Termin entfernen" data-tip="Termin entfernen">✕</button>
+    </span>
   );
 }
 

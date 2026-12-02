@@ -1,6 +1,7 @@
 import type { World, Club, Player, Competition, Fixture, StatLine, Matchplan, News } from '@ehm/schema';
 import { addNews, myNews } from './news.ts';
 import { isHuman } from './managers.ts';
+import { runFeeds } from './feed.ts';
 import { OffseasonSchema } from '@ehm/schema';
 import { simulateMatch } from './engine/match.ts';
 import { threeStars } from './threeStars.ts';
@@ -242,6 +243,8 @@ export function playDay(world: World, preplayed: Record<string, MatchResult> = {
   if (nextDate) w = recoverFitness(w, restDays(date, nextDate));
   // Aufstiegslizenz prüfen, sobald ein Wettbewerb entschieden ist (S-18)
   w = reviewLicences(w);
+  // Social-Media-Feed der Manager-Vereine (rein darstellend)
+  w = runFeeds(w, date, played);
   if (!seasonRunning(w)) w = finishSeason(w);
   return { world: w, results };
 }

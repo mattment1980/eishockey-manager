@@ -189,6 +189,7 @@ export class WorldGenerator {
       events: ClubEventsSchema.parse({}),
       sponsors: ClubSponsorsSchema.parse({}),
       stadium: ClubStadiumSchema.parse({}),
+      feed: { posts: [], roster: [], last: null },
       rivals: [],
       ultimatum: null,
       ambition: 0,

@@ -1,4 +1,4 @@
-import type { Matchplan, Training } from '@ehm/schema';
+import type { Matchplan, TerminPlan, Training } from '@ehm/schema';
 import { withdrawOffer, startWeek, hireStaff, releaseStaff, resolvePending, toggleScoutLeague, prepareMatchday, coverLineup, setMatchplan, setTraining, setInjuryPlay, toggleWatch, setScoutRegion, setTermine } from '@ehm/core';
 import type { Act } from './types.ts';
 
@@ -18,7 +18,7 @@ export interface TeamActions {
   withdraw: (playerId: string) => void;
   setScoutRegion: (scoutId: string, region: string) => void;
   /** Events: Termine der nächsten Woche festlegen, Zufallsereignis entscheiden */
-  setTermine: (plan: { id: string; option?: string; subject?: string; sponsor?: string }[]) => void;
+  setTermine: (plan: TerminPlan[]) => void;
   /** Antwort auf das offene Zufallsereignis; ohne Antwort entscheidet der Co-Trainer */
   decideEvent: (optionId?: string) => void;
   /** Wochenablauf: Training der anstehenden Woche ausführen */

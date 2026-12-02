@@ -6,6 +6,7 @@ import { MatchplanSchema } from './matchplan.ts';
 import { ClubSponsorsSchema } from './sponsors.ts';
 import { ClubStadiumSchema, StandValuesSchema } from './stadium.ts';
 import { TrainingSchema } from './training.ts';
+import { ClubFeedSchema } from './feed.ts';
 
 /** Region für zweigleisige Ligen (Oberliga Nord/Süd) */
 export const RegionSchema = z.enum(['north', 'south']);
@@ -133,6 +134,8 @@ export const ClubSchema = z.object({
   sponsors: ClubSponsorsSchema.default({}),
   /** Stadionbetrieb: Preise, Catering, Fanshop, Spieltagsaktionen */
   stadium: ClubStadiumSchema.default({}),
+  /** Social-Media-Feed (nur Manager-Vereine; rein darstellend) */
+  feed: ClubFeedSchema.default({}),
   /** Rivalen (Derbys) */
   rivals: z.array(z.string()).default([]),
   /** Ultimatum des Vorstands: Saisonziel der genannten Saison muss erreicht werden */

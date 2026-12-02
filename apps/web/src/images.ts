@@ -28,6 +28,12 @@ summer/camp-zuhause summer/camp-alpen summer/camp-skandinavien summer/camp-teamb
 summer/ehrung summer/jahrbuch summer/abschied* summer/trikot-versteigerung* summer/ultimatum summer/entlassung summer/urlaub
 summer/exit-gespraech summer/talenteabend summer/combine summer/trikotvorstellung* summer/dauerkarten*
 tutorial/begleiter tutorial/begleiter-team
+feed/fans-jubel* feed/fans-selfie-sieg* feed/fans-anstossen feed/fans-schal-hoch* feed/fans-auswaertsfahrt* feed/fans-heimweg-sieg feed/fans-frust* feed/fans-leere-raenge feed/fans-regen-parkplatz feed/fans-protest-banner*
+feed/vorfreude-halle-abend feed/vorfreude-trikot-anziehen* feed/vorfreude-tickets feed/vorfreude-kneipe* feed/spieler-kabine* feed/spieler-schlittschuhe feed/spieler-kraftraum feed/spieler-eisbad feed/spieler-teamkreis* feed/spieler-reha
+feed/spieler-bus-nacht feed/spieler-sieg-kabine* feed/spieler-autogramm* feed/spieler-schlaeger feed/sponsor-lounge feed/sponsor-handschlag feed/sponsor-bierglas feed/sponsor-werbedreh feed/gegner-kurve* feed/gegner-jubel*
+feed/alltag-eismaschine feed/alltag-leere-halle feed/alltag-bratwurst feed/alltag-pucks feed/alltag-schnee-halle feed/alltag-fanshop* feed/anlass-unterschrift feed/anlass-trikot-rueckseite* feed/anlass-kruecken feed/anlass-playoffbart
+feed/avatar-puck feed/avatar-schal* feed/avatar-schlaeger feed/avatar-maske feed/avatar-pokal feed/avatar-bierkrug feed/avatar-brezel feed/avatar-hund feed/avatar-baer feed/avatar-wolf feed/avatar-fuchs feed/avatar-eule feed/avatar-berge feed/avatar-stern
+feed/avatar-herz feed/avatar-kaffee feed/avatar-trikot* feed/avatar-tor feed/avatar-sponsor feed/avatar-presse
 city/typ-grossstadt city/typ-kleinstadt city/typ-mittelstadt
 city/augsburg city/bad-nauheim city/bielefeld city/bietigheim-bissingen city/bonn city/crimmitschau city/duisburg city/erfurt city/garmisch-partenkirchen city/halle
 city/hamburg city/hannover city/heilbronn city/kassel city/kaufbeuren city/kiel city/krefeld city/landshut city/leverkusen city/lindau

@@ -3,7 +3,7 @@
  * Der Store ruft sie nur auf. Später lassen sie sich als Befehle übertragen und auf dem Server gleich ausführen.
  * Jede Funktion ändert nur den Verein `clubId` bzw. dessen Spieler/Staff; ohne Verein bleibt die Welt unverändert.
  */
-import type { ClubStadium, Matchplan, StandValues, Training, World } from '@ehm/schema';
+import type { ClubStadium, Matchplan, StandValues, TerminPlan, Training, World } from '@ehm/schema';
 import { updateClub } from './update.ts';
 import { changePrices } from './stadium/prices.ts';
 import { stadiumMonth } from './stadium/planning.ts';
@@ -40,7 +40,7 @@ export const setScoutRegion = (w: World, clubId: ClubId, scoutId: string, region
 });
 
 /** Termine der nächsten Woche */
-export const setTermine = (w: World, clubId: ClubId, plan: { id: string; option?: string; subject?: string; sponsor?: string }[]): World =>
+export const setTermine = (w: World, clubId: ClubId, plan: TerminPlan[]): World =>
   updateClub(w, clubId, (c) => ({ ...c, events: { ...c.events, plan } }));
 
 /** Sponsoren-Leitlinie; übernimmt der Geschäftsführer, entscheidet er offene Angebote sofort */
