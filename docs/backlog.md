@@ -20,8 +20,10 @@ Leer – X-12 Parameter-Labor online 02.12.2026 (Skript, Entwickler-Labor im Hau
 
 ## 2 · Offene ToDos / Issues
 
-**Aus Matthias' eigenem Test (2 Saisons, 30.11.2026)**
+**Paket „Kleinigkeiten“** (Matthias 02.12.2026): kleine Punkte (Größe S, höchstens S–M) hier sammeln; sobald 5–6 Themen drin sind, in einem Rutsch erledigen (ein Zweig, ein Deploy).
 - **W-16** Weniger Sponsorentermine (Wunsch Matthias 02.12.2026): 16–20 Pflichttermine pro Saison sind spielerisch eher nervig – deutlich weniger Termine, dafür je Termin mehr Gewicht (Wert beim Verhandeln, Abzug bei Fehlen), Sponsoreinnahmen gesamt etwa gleich halten · S–M · `core/sponsors/`, `config/sponsors.ts`, Termine `content/events/termine.ts`, `docs/sponsoring.md`
+
+**Aus Matthias' eigenem Test (2 Saisons, 30.11.2026)**
 
 **Aus Matthias' Test (01.12.2026)**
 
