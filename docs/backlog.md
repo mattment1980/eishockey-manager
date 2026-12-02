@@ -30,7 +30,6 @@ Leer – X-12 Parameter-Labor online 02.12.2026 (Skript, Entwickler-Labor im Hau
 ## 3 · Balancing-Issues (Prio 2, nach den Offenen ToDos)
 
 - **M-07** Kantersiege: Spielstandseffekt ab 4 Toren eingebaut (02.12.2026), 10+ Tore jetzt 8,5–9,3 % (Ziel ≤ 8) – beobachten; falls nötig Torhüter-Tagesform oder Leistungsspanne der Oberliga prüfen. Liga 1 hat weiter ≈ 7 % mehr Schussversuche, Bezug Kaderdurchschnitt für Disziplin/Ausdauer/Abpraller brachte nichts · S · Labor, `docs/kalibrierung.md`
-- **S-18** Strategien nach Balancing 2: All-in steigt in Liga 2 dreimal auf (Kontrolle 1) – das Skript erhöht den Gehaltsrahmen selbst, die 5 %-Regel greift dort nicht; Endkonto −3,4 Mio. € gegenüber unverändert · S · Messung anpassen (Ausgaben über dem Rahmen statt höherer Rahmen)
 - Langzeit-Test: `npx tsx scripts/langzeit-check.ts basis|strategie <seed> [saisons]`, Auswertung `scripts/langzeit-report.ts`; Berichte als Dashboards „Langzeit-Test Stufe 1/2“ (Claude-Artefakte, 01.12.2026)
 
 ## 4 · Als Nächstes (beschlossen, Reihenfolge fest)
@@ -83,6 +82,7 @@ Reihenfolge Matthias 01.12.2026:
 
 ## 7 · Beobachten
 
+- **S-18** (geparkt, Matthias 02.12.2026: beim nächsten Strategie-Lauf mit erledigen, betrifft nur das Prüfskript, nicht das Spiel) Strategien nach Balancing 2: All-in steigt in Liga 2 dreimal auf (Kontrolle 1) – das Skript erhöht den Gehaltsrahmen selbst, die 5 %-Regel greift dort nicht; Endkonto −3,4 Mio. € gegenüber unverändert · S · Messung anpassen (Ausgaben über dem Rahmen statt höherer Rahmen)
 - **M-06** (beobachten) Aufsteiger hält Liga 1 73 %, Liga 2 69 % (Langzeit-Test 02.12.2026). **Ziel angepasst nach echter Bilanz** (Matthias 02.12.2026): Liga 1 60–80 %, Liga 2 70–90 % – DEL seit 2021: 2 von 3 Aufsteigern im 1. Jahr gehalten (Bietigheim, Frankfurt; Dresden abgestiegen), DEL2 seit 2017 ≈ 85–90 % (nur Deggendorf 2019 direkt wieder runter). Liga 2 liegt knapp darunter – beobachten
 - **W-14** (beobachten) Langzeit-Test 02.12.2026 (5 Welten × 10 Saisons, vorher → jetzt): Ergebnis vom Umsatz Liga 1/2/3 0,6/3,6/3,2 → 1,9/1,4/1,4 % (alle im Ziel), Personalanteil Liga 1 64 → 60 %, Sanierungsfälle Ø 2,8 → 3,0 (max 8 → 9), Insolvenzen gleich (0,4 je Welt), Vereine im Minus Liga 3 20 → 24 % (Grenze 25). Auffällig: verschiedene Meister Liga 1 in 10 Saisons 5,2 → 4,2 (Großstädte stärker?) und Aufsteiger hält Liga 1 76 → 84 % (M-06). Erste Saison Liga 1: Etat −5 %, Ergebnis +4,7 %
 - **W-10** (beobachten, Matthias 01.12.2026) Wirtschaft, Stand Langzeit-Test nach W-12/W-13 (5 Welten × 10 Saisons): Sanierungsfälle Ø 3,1 je Sommer (max. 9, Ziel ≤ 3; vor Balancing 2: 5,4); Ergebnis Liga 1/2/3 +0,4/+3,1/+3,6 % vom Umsatz (Ziel 0–3); Personalanteil Liga 1/2/3 64/56/48 % (Ziel 55–65, Oberliga zu niedrig); Vereine im Minus 12/10/19 %; Insolvenzen 0,2 je Welt. Frühere Einzelbeobachtungen (Oberliga-Ergebnis nach W-07 +3,5 bis +5 %, Ausreißer-Saisons um +6 %, Sanierungsfälle 0–6) gehen hierin auf; Hebel u. a. `BUDGET_PLAN.PLAYOFF_CAUTION` (0,8 brachte bis 11 Sanierungsfälle), `RESERVE_*`
