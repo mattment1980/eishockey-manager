@@ -165,3 +165,36 @@ export const FANS = {
   /** Anteile verschieben sich: Gelegenheitsfans wachsen mit Erfolg (je Saison höchstens) */
   SHARE_STEP: 0.02,
 };
+
+/**
+ * Feinheiten der Zuschauerberechnung (stadium/demand.ts), X-14 (02.12.2026): vorher als feste Zahlen im Code, Werte unverändert.
+ * Prüfen nach Änderung: pnpm check:params stadium.
+ */
+export const CROWD = {
+  /** Nachfragefaktoren erst ab diesem Betrag anzeigen/zählen; Untergrenze des Gesamtfaktors */
+  FACTOR_MIN: 0.005, MIN_MULT: 0.3,
+  /** Tabellenplatz zählt ab diesem Spieltag; Gegner bis zu diesem Platz = Topspiel */
+  TABLE_FROM_DAY: 6, TOP_OPP_PLACE: 4,
+  /** Form: letzte n Spiele, mindestens m gespielt */
+  FORM_GAMES: 5, FORM_MIN: 3,
+  /** Stärke des besten Spielers, wenn der Kader leer ist */
+  STAR_DEFAULT: 12,
+  /** Event-Bonus auf die Zuschauer: Anteil ÷ dieser Wert = Nachfragefaktor */
+  EVENT_SCALE: 0.75,
+  /** Stimmung je Bereich: Fanstimmung wirkt auf Stehplätze, Sponsorenstimmung auf Business (±) */
+  STAND_MOOD: { standing: 0.05, business: 0.15 },
+  /** Preisfaktor der Nachfrage: Grenzen; kleinster Preis für die Rechnung */
+  PRICE_FACTOR: [0.3, 1.8] as [number, number], MIN_PRICE: 0.5,
+  /** Aktionen „nur unter der Woche“ wirken am Wochenende so stark */
+  WEEKDAY_ONLY_WEEKEND: 0.5,
+  /** Gästefans: Entfernungsfaktor = Basis + Zufall × Spanne; Derby-Faktor; Preisempfindlichkeit und Grenzen; Gästeblock im Derby × */
+  AWAY_DIST: [0.5, 1] as [number, number], AWAY_DERBY: 2.2, AWAY_PRICE_EXP: 0.5, AWAY_PRICE: [0.6, 1.3] as [number, number], AWAY_BLOCK_DERBY: 1.5,
+  /** Freikarten: Anteil für Stehplätze */
+  FREE_STANDING_SHARE: 0.6,
+  /** Stimmung in der Halle (0–100): Grundwert, Auslastung, Stehplatzanteil, Fanstimmung, Derby, Playoffs (+ je Runde), Gästeblock */
+  ATMOS: { BASE: 5, FILL: 35, STANDING_MAX: 25, STANDING_REF: 0.6, STANDING: 20, FAN_MOOD: 0.35, DERBY: 10, PLAYOFF: 6, PLAYOFF_ROUND: 2, AWAY_MAX: 5, AWAY: 60 },
+  /** Vorverkauf: Anteil der Einzelkarten am Spieltag, Abnahme über DAYS Tage, Untergrenze */
+  PRESALE: { FINAL: 0.85, SPAN: 0.65, DAYS: 28, MIN: 0.2 },
+  /** Geschäftsführer-Vorschläge: Business fast voll ab, schwache Auslastung unter, Kindertag jedes n-te Heimspiel */
+  SUGGEST: { BUSINESS_FULL: 0.97, LOW_FILL: 0.62, KIDS_EVERY: 6 },
+};
