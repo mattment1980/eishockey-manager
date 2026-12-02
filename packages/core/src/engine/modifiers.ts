@@ -60,7 +60,9 @@ export function group(this: MatchSim, side: Side, ids: string[], w: Partial<Reco
 export function scoreEffect(this: MatchSim, a: Side): number {
   if (this.period < 2 || this.period > 3) return 1;
   const diff = this.score[a] - this.score[1 - a];
-  if (diff === 0 || Math.abs(diff) > 3) return 1;
+  if (diff === 0) return 1;
+  // Kantersieg (M-07): ab 4 Toren Vorsprung nimmt der Führende Tempo raus, der Rückstand resigniert
+  if (Math.abs(diff) > 3) return diff > 0 ? 1 - C.BLOWOUT_LEAD : 1 - C.BLOWOUT_TRAIL;
   const late = this.period === 3 ? 1 : 0.5;
   return diff < 0 ? 1 + C.SCORE_EFFECT_TRAIL * late : 1 - C.SCORE_EFFECT_LEAD * late;
 }

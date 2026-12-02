@@ -38,6 +38,15 @@ export const C = {
   /** Spielstandseffekt: Zuschlag/Abschlag auf die Schussrate im 3. Drittel */
   SCORE_EFFECT_TRAIL: 0.3,
   SCORE_EFFECT_LEAD: 0.2,
+  /** Kantersieg (M-07): ab 4 Toren Vorsprung (2. und 3. Drittel) Abschlag auf die Schussrate des Führenden bzw. des Zurückliegenden.
+   *  0 = keine Wirkung. Spanne 0–0,6; M-07 (02.12.2026) 0 → 0,3 / 0,15: 10+ Tore L1/L3 10,3 → 8,5 / 9,3 %, Tore/Spiel alle Ligen im Ziel */
+  BLOWOUT_LEAD: 0.3,
+  BLOWOUT_TRAIL: 0.15,
+  /** Bezug für Disziplin (Strafen), Ausdauer (Ermüdung) und Abpraller-Kontrolle des Torhüters: 0 = fester Wert 100
+   *  (starke Ligen: weniger Strafen, weniger Ermüdung), 1 = Durchschnitt beider Kader im Spiel (ligaunabhängig). Spanne 0–1 */
+  DISCIPLINE_REL: 0,
+  STAMINA_REL: 0,
+  REBOUND_REL: 0,
 
   /** Heimvorteil auf alle Duelle (Standard, wenn keine Zuschauer übergeben werden, z. B. CLI-Kalibrierung) */
   HOME: 0.04,

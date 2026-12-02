@@ -28,7 +28,7 @@ Leer – X-12 Parameter-Labor online 02.12.2026 (Skript, Entwickler-Labor im Hau
 
 ## 3 · Balancing-Issues (Prio 2, nach den Offenen ToDos)
 
-- **M-07** Kantersiege: Spiele mit 10+ Toren in Liga 1 und 3 ≈ 10 % (Ziel ≤ 8 %) nach Balancing Tore; in Liga 1 außerdem ≈ 7 % mehr Schussversuche und weniger Strafen als in Liga 2 (Disziplin, Ausdauer und Rebound-Kontrolle mit festem Bezug in der Engine) · S–M · Labor, `docs/kalibrierung.md`
+- **M-07** Kantersiege: Spielstandseffekt ab 4 Toren eingebaut (02.12.2026), 10+ Tore jetzt 8,5–9,3 % (Ziel ≤ 8) – beobachten; falls nötig Torhüter-Tagesform oder Leistungsspanne der Oberliga prüfen. Liga 1 hat weiter ≈ 7 % mehr Schussversuche, Bezug Kaderdurchschnitt für Disziplin/Ausdauer/Abpraller brachte nichts · S · Labor, `docs/kalibrierung.md`
 - **S-18** Strategien nach Balancing 2: All-in steigt in Liga 2 dreimal auf (Kontrolle 1) – das Skript erhöht den Gehaltsrahmen selbst, die 5 %-Regel greift dort nicht; Endkonto −3,4 Mio. € gegenüber unverändert · S · Messung anpassen (Ausgaben über dem Rahmen statt höherer Rahmen)
 - Langzeit-Test: `npx tsx scripts/langzeit-check.ts basis|strategie <seed> [saisons]`, Auswertung `scripts/langzeit-report.ts`; Berichte als Dashboards „Langzeit-Test Stufe 1/2“ (Claude-Artefakte, 01.12.2026)
 

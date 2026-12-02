@@ -60,6 +60,21 @@ export class MatchSim {
   emptyNet: [number, number] = [0, 0];
   replay: MatchReplay = { steps: [], ice: [] };
   lastPenaltyNow = false;
+  /** Durchschnitt beider Kader je Spiel (Bezug für ligaunabhängige Formeln, M-07), lazy */
+  private avgCache = new Map<string, number>();
+  matchAvg(key: 'discipline' | 'stamina' | 'reboundControl'): number {
+    let v = this.avgCache.get(key);
+    if (v === undefined) {
+      const xs: number[] = [];
+      for (const tm of this.teams) for (const p of tm.byId.values()) {
+        if (key === 'reboundControl') { if (p.position === 'G' && p.goalie) xs.push(p.goalie.reboundControl); }
+        else if (p.position !== 'G') xs.push(p.skater[key]);
+      }
+      v = xs.length ? xs.reduce((t, x) => t + x, 0) / xs.length : 100;
+      this.avgCache.set(key, v);
+    }
+    return v;
+  }
   penaltySide: Side = 0;
 
   constructor(readonly input: MatchInput) {
@@ -227,7 +242,8 @@ export class MatchSim {
         const p = tm.byId.get(id)!;
         if (p.position === 'G') continue;
         if (onSet.has(id)) {
-          const drain = C.DRAIN * (1.3 - p.skater.stamina / 200) * tempo;
+          const stRef = 100 + C.STAMINA_REL * (this.matchAvg('stamina') - 100);
+          const drain = C.DRAIN * (1.3 - (p.skater.stamina - stRef + 100) / 200) * tempo;
           tm.fresh.set(id, Math.max(0, f - dt * drain));
           const st = this.ps.get(id)!;
           st.toi += dt;
