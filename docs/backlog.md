@@ -22,6 +22,8 @@ Leer – X-12 Parameter-Labor online 02.12.2026 (Skript, Entwickler-Labor im Hau
 
 **Paket „Kleinigkeiten“** (Matthias 02.12.2026): kleine Punkte (Größe S, höchstens S–M) hier sammeln; sobald 5–6 Themen drin sind, in einem Rutsch erledigen (ein Zweig, ein Deploy).
 - **W-16** Weniger Sponsorentermine (Wunsch Matthias 02.12.2026): 16–20 Pflichttermine pro Saison sind spielerisch eher nervig – deutlich weniger Termine, dafür je Termin mehr Gewicht (Wert beim Verhandeln, Abzug bei Fehlen), Sponsoreinnahmen gesamt etwa gleich halten · S–M · `core/sponsors/`, `config/sponsors.ts`, Termine `content/events/termine.ts`, `docs/sponsoring.md`
+- **L-03** (Freigabe Feature-Pause Matthias 02.12.2026) Three Stars mit Wirkung: Moral +1 für den 1. Stern, Sterne-Wertung je Saison im Profil und bei den Ehrungen · S · Projekt `live-spiel.md` §5 (ändert Verhalten → `check:full --save`)
+- **G-07** Stadtbilder für die 26 Oberliga-Städte (bis dahin Typ-Bilder) · S · Bilder liefert Matthias
 
 **Aus Matthias' eigenem Test (2 Saisons, 30.11.2026)**
 
@@ -53,7 +55,6 @@ Reihenfolge Matthias 01.12.2026:
 - **T-19** Aufbau der Seite „Woche“ überarbeiten (Wunsch Matthias 01.12.2026, nicht dringend) · M · Stand nach T-15 (Bedienung 4): Kopfleiste mit Ablauf und Knöpfen, Statuszeile, Wochenstreifen Mo–So, Trainingszeile, Vorplanen/Termine, Kacheln „Nächstes Spiel“ + Tabelle/Playoffs, darunter letzter Spieltag und Nachrichten (`views/matchday/Matchday.tsx`, `Week.tsx`, CSS `styles/views/08-matchday.css`). Vorher mit Matthias klären: was gehört nach oben, was ist überflüssig, Reihenfolge und Gewichtung der Blöcke, Handy-Ansicht. Mit **T-10** (Seitenleisten mit Tabelle und nächsten Spielen) zusammen denken. Bildschirmfotos vorher/nachher PC und Handy
 - **T-10** Seitenleisten am Desktop: links/rechts dauerhaft Tabelle der eigenen Liga und die nächsten Spiele (Matthias 01.12.2026: „mehr immersive, als für die Tabelle immer wo hin klicken“) · M · Vorher klären: welche Seite was, kompakte Tabelle (Platz, Team, Spiele, Punkte; eigener Verein hervorgehoben), wie viele nächste Spiele, ab welcher Breite (Handy/Tablet ohne Leisten), einklappbar? Mit **T-09** zusammen denken: Aufstellung braucht Breite → dort Leisten ggf. eingeklappt. Bildschirmfotos aller Reiter
 - **W-05** Marketing und Nachwuchs ausbauen: Investitionen (niedrig/normal/hoch) sind bisher grobe Platzhalter · M
-- **L-03** Three Stars mit Wirkung: Moral +1 für den 1. Stern, Sterne-Wertung je Saison im Profil und bei den Ehrungen · S · Projekt `live-spiel.md` §5 (ändert Verhalten → `check:full --save`)
 - **E-01** Mäzen-Events: seltene Wünsche des Mäzens (Lieblingsspieler in Reihe 1, Trainer entlassen, Spieler holen/halten, Mindestplatz bis Stichtag, Auftritt bei seiner Firma); nicht erfüllt → Mäzen-Stimmung sinkt (`club.backer.mood`). Als Events nach `events-anleitung.md`, Häufigkeit in `config/` · M
 - **E-02** Zusätzliche Spieler-Events, auch interaktiv, mit Wirkung auf Form und Moral: mehr Eiszeit/Reihe 1, Heimweh (Import), Familienereignis, Kabinenzoff, Partynacht in der Zeitung, Interview, Formkrise, vorzeitiges Vertragsgespräch, Jubiläum, Kapitän spricht für die Mannschaft – über bestehende Werte · M
 - **L-04** Zuschauer und Stimmung im Live-Ticker · M
@@ -61,7 +62,6 @@ Reihenfolge Matthias 01.12.2026:
 - **S-03** Transfermarkt in der Sommerpause · M
 - **S-04** Vertragsgespräche mit Staff ausbauen, Ersatzlizenz bei Langzeitverletzung · M
 - **G-04** Grafik: Wappen-Upload/Platzhalter (10 Wappen in `images/crests/`), Trikot-Vorlagen, Reserve-Sponsoren aus Paket 12, Porträts in Markt-/Scouting-/Staff-Listen, Sommerpause-Seiten, Datenwerkstatt · M
-- **G-07** Stadtbilder für die 26 Oberliga-Städte (bis dahin Typ-Bilder) · S
 
 ## 6 · Ideen – später
 
