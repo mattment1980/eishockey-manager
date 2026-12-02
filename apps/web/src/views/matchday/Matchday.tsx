@@ -1,32 +1,31 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import type { Club, Fixture } from '@ehm/schema';
-import { withTempPlayers, nextFixtureOf, matchInputFor, commentaryContext, openSponsorTermine, weekStatus, stageLabel, stageName, fixturesOfDay, isImport, formatDate, addDays, pendingCtx, type MatchResult, type Side, type CommentaryContext, compOf, rulesOf, leagueOfClub, finalPlaceOf, matchPreview, type MatchPreview, prepareMatchday, lineupQuestion, lineupStuck, shortageFor, SHORTAGE, mondayOf, fixturesOfClub, homeGameForecast } from '@ehm/core';
+import { withTempPlayers, nextFixtureOf, matchInputFor, commentaryContext, openSponsorTermine, weekStatus, stageLabel, stageName, isImport, formatDate, addDays, pendingCtx, type MatchResult, type Side, type CommentaryContext, compOf, rulesOf, leagueOfClub, finalPlaceOf, matchPreview, type MatchPreview, prepareMatchday, lineupQuestion, lineupStuck, mondayOf, fixturesOfClub, homeGameForecast } from '@ehm/core';
 import { useStore } from '../../store.tsx';
-import { Crest } from '../../components/Crest.tsx';
 import { LiveMatch } from '../../components/LiveMatch.tsx';
 import { simMatch, simDay, simDays } from '../../worker.ts';
 import { Offseason } from '../offseason/Offseason.tsx';
 import { offseasonPhase } from '@ehm/data';
-import { ClubName, PlayerName, useUi } from '../../ui.tsx';
-import { Sheet } from '../../components/Sheet.tsx';
-import { dm, WeekStrip, WeekInfo, WeekPlanning, NextGameTile, TableTile } from './Week.tsx';
+import { dm, WeekStrip, WeekInfo, NextGameTile, LeagueTable } from './Week.tsx';
+import { FeedPanel } from './Feed.tsx';
+import { DayGames, NewsCard } from './DayGames.tsx';
 import { PendingEventCard } from '../club/Events.tsx';
-import { PageBanner, Scene } from '../../components/Scene.tsx';
+import { Alerts } from './Alerts.tsx';
+import { PageHelp } from '../../guide.tsx';
 import { digestHold } from '../../digest.ts';
 import { savePendingLive, loadPendingLive, clearPendingLive, type PendingLive } from '../../store/persistence.ts';
 
-const resultText = (f: Fixture) =>
-  f.result ? `${f.result.score[0]}:${f.result.score[1]}${f.result.decidedIn === 'OT' ? ' n.V.' : f.result.decidedIn === 'SO' ? ' n.P.' : ''}` : '–';
-
 export function Matchday({ onLeague, onLineup }: { onLeague: () => void; onLineup: () => void }) {
-  const { world, club, byId, clubById, simulate, simulating, startWeek, decideEvent, prepareMatchday: prepareStore, coverLineup } = useStore();
+  const { world, club, byId, clubById, simulate, simulating, startWeek, decideEvent, prepareMatchday: prepareStore } = useStore();
   /** Rückfrage zur Aufstellung für diesen vorbereiteten Spieltag geschlossen (Hinweis bleibt in der Leiste) */
   const [askClosed, setAskClosed] = useState<string | null>(null);
-  const { openReport } = useUi();
   /** Abgeschlossene Woche bestätigt (Montag) – erst danach zeigt die Seite die nächste Woche (T-06) */
   const [ackWeek, setAckWeek] = useState<string | null>(null);
   const [more, setMore] = useState(false);
-  const [allNews, setAllNews] = useState(false);
+  /** Streifen zeigt die kommende Woche zum Vorplanen */
+  const [ahead, setAhead] = useState(false);
+  /** Handy: eingeschobene Leiste (Feed links, Tabelle rechts) */
+  const [drawer, setDrawer] = useState<'left' | 'right' | null>(null);
   const [live, setLive] = useState<{ result: MatchResult; fixture: Fixture; sides: [Club, Club]; context: CommentaryContext; preview: MatchPreview; spectators?: number } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -148,9 +147,6 @@ export function Matchday({ onLeague, onLineup }: { onLeague: () => void; onLineu
   const weekDone = !!week && week.start > curStart && curGames.length > 0 && curGames.every((f) => f.result) && ackWeek !== curStart && !pending;
   const shown = weekDone ? { start: curStart, fixtures: curGames, started: true, needsStart: false } : week;
   const needsStart = !!week?.needsStart;
-  const lastDay = comp.day;
-  const lastResults = lastDay > 0 ? fixturesOfDay(comp, lastDay) : [];
-  const myLast = lastResults.find((f) => f.home === club.id || f.away === club.id);
   const regularRunning = !comp.finalStandings;
   const mySeries = comp.series.filter((s) => s.high === club.id || s.low === club.id);
   const inActiveSeries = mySeries.some((s) => !s.winner);
@@ -160,33 +156,37 @@ export function Matchday({ onLeague, onLineup }: { onLeague: () => void; onLineu
   const survived = eliminated && mySeries.some((s) => s.stage === 'playdowns') && !comp.down.includes(club.id);
   const locked = !!busy || simulating;
   const status = !next ? (comp.down.includes(club.id) ? 'Abgestiegen' : survived ? 'Klassenerhalt geschafft' : eliminated ? 'Saison beendet – die übrigen Serien laufen noch' : waitingForQuarter ? `Platz ${place}: direkt im ${comp.groups.length > 1 ? 'Achtelfinale' : 'Viertelfinale'} – ihr wartet auf die Pre-Playoffs` : 'An diesem Spieltag spielfrei') : null;
-  const step = needsStart ? 0 : 1;
   const week0 = shown ? dm(shown.start) : '';
   const week1 = shown ? `${dm(addDays(shown.start, 6))}${addDays(shown.start, 6).slice(0, 4)}` : '';
-
   const opp = next ? (next.home === club.id ? next.away : next.home) : null;
   const openTermine = openSponsorTermine(club, world.season);
-  const banner = next && next.stage !== 'regular' ? { img: 'match/playoffs', title: stageName(next.stage) }
-    : opp && club.rivals.includes(opp) ? { img: 'match/derby', title: 'Derby-Woche' }
-    : { img: 'ui/tab-spieltag', title: 'Woche' };
+  const mood = next && next.stage !== 'regular' ? stageName(next.stage) : opp && club.rivals.includes(opp) ? 'Derby-Woche' : null;
+  // Termine planen: vor dem Start die anstehende Woche; läuft die Woche, wahlweise schon die nächste (Vorplanen)
+  const canAhead = !!week && week.started && !weekDone;
+  const aheadWeek = canAhead ? (() => {
+    const start = addDays(week.start, 7);
+    const fixtures = fixturesOfClub(world, club.id).filter((f) => f.date >= start && f.date < addDays(start, 7));
+    return { start, fixtures, started: false, needsStart: true };
+  })() : null;
+  const stripWeek = ahead && aheadWeek ? aheadWeek : shown;
+  const planning = !!stripWeek && ((ahead && !!aheadWeek) || (!!week && needsStart && !weekDone));
+
   return (
-    <div className="stack cockpit">
-      <PageBanner img={banner.img} title={banner.title} sub={club.name} help="match" />
-      <div className="cockpit-bar" data-tour="week-bar">
-        <div className="cockpit-title">
-          <b>{week ? `Woche ${week0} – ${week1}` : 'Woche'}</b>
-          <span className="muted small">{stageLabel(comp, club.id)}</span>
-          {week && comp.day === 0 && world.date < week.start && <span className="muted small" data-tip="Bis zum ersten Spieltag läuft die Zeit (Training, Monatsabrechnung, Markt) beim ersten Spiel automatisch ab.">Heute ist der {formatDate(world.date)} – das ist die erste Woche der Saison</span>}
-          {openTermine > 0 && <span className="tag cockpit-sponsor" data-tip="Pflichttermine aus den Sponsorenverträgen: Termin „Werbedreh“ oder Spieltagsaktion „Business-Spieltag“ – offene Termine kosten Zufriedenheit">Sponsoren: {openTermine} Pflichttermin{openTermine > 1 ? 'e' : ''} offen</span>}
-        </div>
-        {week && (
-          <div className="cockpit-steps small" aria-label="Ablauf der Woche">
-            <span className={weekDone ? 'done' : step === 0 ? 'on' : 'done'}>1 · Woche planen</span>
-            <span className={weekDone ? 'done' : step === 1 ? 'on' : ''}>2 · Spiele</span>
-            {weekDone && <span className="on">3 · Abgeschlossen</span>}
+    <div className="stack cockpit wk">
+      <div className="wk-head">
+        <div className="wk-date" data-tour="page-banner" style={{ '--club': club.colors.primary } as CSSProperties}>
+          <div data-tour="week-bar">
+            <span className="muted small">{stageLabel(comp, club.id)}</span>
+            <b>{week ? `Woche ${week0} – ${week1}` : 'Woche'}</b>
           </div>
-        )}
-        <div className="cockpit-actions" data-tour="week-actions">
+          <div className="wk-tags">
+            {mood && <span className="tag wk-mood">{mood}</span>}
+            {week && comp.day === 0 && world.date < week.start && <span className="tag" data-tip="Bis zum ersten Spieltag läuft die Zeit (Training, Monatsabrechnung, Markt) beim ersten Spiel automatisch ab.">Saisonstart · heute {formatDate(world.date)}</span>}
+            {openTermine > 0 && <span className="tag cockpit-sponsor" data-tip="Pflichttermine aus den Sponsorenverträgen: Termin „Werbedreh“ oder Spieltagsaktion „Business-Spieltag“ – offene Termine kosten Zufriedenheit">Sponsoren: {openTermine} Pflichttermin{openTermine > 1 ? 'e' : ''} offen</span>}
+          </div>
+          <PageHelp id="match" />
+        </div>
+        <div className="cockpit-actions wk-actions" data-tour="week-actions">
           {pending ? (
             <>
               <button className="btn primary cockpit-decision" onClick={toDecision} data-tip="Zuerst diese Entscheidung treffen – die Antworten stehen in der Karte darunter.">
@@ -197,9 +197,9 @@ export function Matchday({ onLeague, onLineup }: { onLeague: () => void; onLineu
               </button>
             </>
           ) : weekDone ? (
-            <button className="btn primary" onClick={() => setAckWeek(curStart)} disabled={locked} data-tip="Die Woche ist gespielt – weiter zur Planung der nächsten Woche">Nächste Woche starten</button>
+            <button className="btn primary" onClick={() => { setAckWeek(curStart); setAhead(false); }} disabled={locked} data-tip="Die Woche ist gespielt – weiter zur Planung der nächsten Woche">Nächste Woche starten</button>
           ) : needsStart ? (
-            <button className="btn primary" onClick={startWeek} disabled={locked} data-tip="Spielt die Trainingstage (und Termine) bis zum nächsten Spiel durch – danach kommt die Aufstellung, dann das Spiel.">Zum nächsten Spiel</button>
+            <button className="btn primary" onClick={() => { startWeek(); setAhead(false); }} disabled={locked} data-tip="Spielt die Trainingstage (und Termine) bis zum nächsten Spiel durch – danach kommt die Aufstellung, dann das Spiel.">Zum nächsten Spiel</button>
           ) : next ? (
             <>
               <button className="btn primary" onClick={playLive} disabled={locked || !lineupOk}>{busy === 'live' ? 'Lade …' : `Live: ${next.home === club.id ? 'gegen' : 'bei'} ${clubById.get(next.home === club.id ? next.away : next.home)!.shortName}`}</button>
@@ -223,103 +223,39 @@ export function Matchday({ onLeague, onLineup }: { onLeague: () => void; onLineu
         </div>
       </div>
 
-      {issues.length > 0 && (
-        <section className="card lineup-ask" role="alert">
-          <h3>Aufstellung prüfen</h3>
-          <p className="small">So können wir nicht spielen: {issues.map((x, i) => <span key={x.playerId}>{i ? ', ' : ''}{byId.get(x.playerId) ? <PlayerName p={byId.get(x.playerId)!} /> : 'ein Spieler'} ({x.reason})</span>)}.</p>
-          <div className="st-row">
-            <button className="btn primary" onClick={coverLineup} disabled={locked}>KI stellt auf</button>
-            <button className="btn" onClick={onLineup}>Selbst anpassen</button>
-          </div>
-        </section>
-      )}
-      {issues.length > 0 && askClosed !== world.prepared && (
-        <Sheet onClose={() => setAskClosed(world.prepared)} label="Aufstellung prüfen">
-          <h3>So können wir nicht spielen</h3>
-          <p>Vor dem Anpfiff fallen aus deiner gespeicherten Aufstellung aus:</p>
-          <ul className="lineup-ask-list">
-            {issues.map((x) => <li key={x.playerId}>{byId.get(x.playerId) ? <PlayerName p={byId.get(x.playerId)!} /> : 'Ein Spieler'} – {x.reason}</li>)}
-          </ul>
-          <p className="muted small">„KI stellt auf“ ersetzt nur die Ausfälle durch die besten freien Spieler, der Rest deiner Aufstellung bleibt. Oder du stellst selbst um.</p>
-          <div className="st-row">
-            <button className="btn primary" onClick={() => { coverLineup(); setAskClosed(world.prepared); }}>KI stellt auf</button>
-            <button className="btn" onClick={() => { setAskClosed(world.prepared); onLineup(); }}>Selbst anpassen</button>
-          </div>
-        </Sheet>
-      )}
-
-      {stuck.length > 0 && issues.length === 0 && next && (() => {
-        const sh = shortageFor(world, club.id, next);
-        const [lo, hi] = SHORTAGE.TEMP_STRENGTH[club.investments?.youth ?? 'normal'];
-        return (
-          <div className="alert" data-tip="Die Platzhalter gibt es nur für dieses Spiel – sie stehen nie im Kader. Ihre Stärke hängt von der Nachwuchs-Investition ab (Verein › Finanzen).">
-            Personalnot – kein gesunder Ersatz für {stuck.map((id, i) => <span key={id}>{i ? ', ' : ''}{byId.get(id) ? <PlayerName p={byId.get(id)!} /> : 'einen Spieler'}</span>)}.
-            {sh.threeLines && ' Wir spielen mit drei Sturmreihen.'}
-            {sh.temps.length > 0 && ` ${sh.temps.length === 1 ? 'Ein Nachwuchsspieler hilft' : `${sh.temps.length} Nachwuchsspieler helfen`} aus (${sh.temps.map((p) => p.position).join(', ')}; Stärke ${lo}–${hi}).`}
-            {' '}Verstärkung gibt es im Kader › Markt.
-          </div>
-        );
-      })()}
-      {paused && next && paused.fixtureId === next.id && (
-        <section className="card resume-live" role="alert">
-          <h3>Live-Spiel unterbrochen</h3>
-          <p className="small">Das Spiel gegen {clubById.get(next.home === club.id ? next.away : next.home)!.shortName} wurde nicht zu Ende geschaut. Das Ergebnis stand beim Anpfiff schon fest und ist gesichert.</p>
-          <div className="st-row">
-            <button className="btn primary" onClick={() => resumeLive(paused)} disabled={locked}>Weiterschauen</button>
-            <button className="btn" onClick={() => bookPaused(paused)} disabled={locked}>Ergebnis übernehmen</button>
-          </div>
-        </section>
-      )}
+      <Alerts issues={issues} askClosed={askClosed} setAskClosed={setAskClosed} stuck={stuck} next={next} paused={paused} resumeLive={resumeLive} bookPaused={bookPaused} locked={locked} onLineup={onLineup} />
       {error && <div className="alert">Die Simulation wurde wegen eines Fehlers abgebrochen ({error}). Der Spielstand ist unverändert.</div>}
       {busy && busy !== 'live' && <p className="muted small">Simuliere …</p>}
       {next && importsDressed > rules.importSlotsGame && <div className="alert">Zu viele Ausländer aufgestellt ({importsDressed}/{rules.importSlotsGame}). Bitte unter „Reihen“ korrigieren.</div>}
       {status && <p className="cockpit-status small">{status}</p>}
       <div id="entscheidung"><PendingEventCard /></div>
 
-      {shown && <WeekStrip st={shown} next={weekDone ? null : next} />}
-      {shown && <WeekInfo st={shown} />}
-      {week && !weekDone && <WeekPlanning st={week} />}
+      {stripWeek && (
+        <div className="wk-strip">
+          {canAhead && (
+            <div className="segmented small-seg wk-weeksel">
+              <button className={!ahead ? 'on' : ''} onClick={() => setAhead(false)}>Diese Woche</button>
+              <button className={ahead ? 'on' : ''} onClick={() => setAhead(true)} data-tip="Training und Termine der kommenden Woche schon jetzt planen – gilt bei „Zum nächsten Spiel“">Nächste Woche planen</button>
+            </div>
+          )}
+          <WeekStrip st={stripWeek} next={weekDone ? null : next} plan={planning} ahead={ahead && !!aheadWeek} />
+          {shown && !ahead && <WeekInfo st={shown} />}
+        </div>
+      )}
 
-      <div className="cockpit-tiles">
-        {next ? <NextGameTile fixture={next} /> : <section className="card tile"><h3>Nächstes Spiel</h3><p className="small muted">{status}</p></section>}
-        <TableTile go={onLeague} />
+      <div className={`wk-grid${drawer ? ` open-${drawer}` : ''}`}>
+        <aside className="wk-side wk-left" aria-label="Social-Media-Feed"><FeedPanel /></aside>
+        <div className="wk-mid">
+          {next ? <NextGameTile fixture={next} /> : <section className="card tile"><h3>Nächstes Spiel</h3><p className="small muted">{status}</p></section>}
+          <DayGames next={next} />
+        </div>
+        <aside className="wk-side wk-right" aria-label="Tabelle"><LeagueTable go={onLeague} /></aside>
+        <button className="wk-grip left" onClick={() => setDrawer(drawer === 'left' ? null : 'left')} aria-expanded={drawer === 'left'}>Feed</button>
+        <button className="wk-grip right" onClick={() => setDrawer(drawer === 'right' ? null : 'right')} aria-expanded={drawer === 'right'}>Tabelle</button>
+        {drawer && <div className="wk-backdrop" onClick={() => setDrawer(null)} />}
       </div>
 
-      <div className="cockpit-bottom">
-        {lastResults.length > 0 && (
-          <section className="card flush">
-            <h3 className="card-title">{lastResults[0].stage === 'regular' ? `Spieltag ${lastDay}` : 'Letzter Spieltag'} <span className="muted small">· {formatDate(lastResults[0].date)}</span></h3>
-            <ul className="results compact">
-              {lastResults.map((f) => {
-                const h = clubById.get(f.home)!, a = clubById.get(f.away)!;
-                const ser = seriesOf(f);
-                const mine = f.home === club.id || f.away === club.id;
-                return (
-                  <li key={f.id} className={mine ? 'mine' : ''}>
-                    <span className="res-team"><ClubName c={h} crest={18} /></span>
-                    {f.result ? <button className="res-score res-link" onClick={() => openReport(f.id)} data-tip="Spielbericht">{resultText(f)}</button> : <b className="res-score">{resultText(f)}</b>}
-                    <span className="res-team right"><ClubName c={a} /><Crest club={a} size={18} /></span>
-                    {ser && <small className="res-series muted">{ser.roundName}: {clubById.get(ser.high)!.shortName} {ser.winsHigh}:{ser.winsLow} {clubById.get(ser.low)!.shortName}{ser.winner ? ` – ${clubById.get(ser.winner)!.shortName} weiter` : ''}</small>}
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        )}
-        {world.market.news.length > 0 && (
-          <section className="card flush" data-tour="week-news">
-            <div className="row-between card-title"><h3>Nachrichten</h3>{world.market.news.length > 6 && <button className="btn ghost small" onClick={() => setAllNews(!allNews)}>{allNews ? 'weniger' : 'alle anzeigen'}</button>}</div>
-            <ul className="news">
-              {world.market.news.slice(0, allNews ? 40 : 6).map((n, i) => (
-                <li key={i} className={n.mine ? 'mine' : ''}><small className="muted">{formatDate(n.date)}</small><span>{n.text}</span></li>
-              ))}
-            </ul>
-          </section>
-        )}
-        {world.market.news.length === 0 && (
-          <section className="card empty-state"><Scene img="ui/leer-nachrichten" /><p className="small muted">Noch keine Nachrichten. Verletzungen, Transfers und Meldungen aus dem Verein erscheinen hier.</p></section>
-        )}
-      </div>
+      <NewsCard />
     </div>
   );
 }

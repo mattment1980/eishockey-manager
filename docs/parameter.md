@@ -62,6 +62,7 @@ Kataloge und Weltdaten bleiben bei ihrer Logik bzw. in `packages/data` (Inhalte 
 |---|---|---|
 | Große Chancen als Szene, Druckkurve | `web/src/rinkShow.ts` | `BIG_CHANCE_XG`, `PRESSURE_BIN` |
 | Drittelpause im Live-Spiel | `web/src/components/LiveMatch.tsx` | `BREAK_MS` |
+| Social-Media-Feed (L-07): Menge je Fanbasis, Absender-Mischung, Bildanteil, Likes, gespeicherte Posts | `core/src/config/social.ts` | `SOCIAL` (Inhalte `core/src/content/feed/`) |
 | Bilder: Zuordnung, Einfärbung | `web/src/images.ts` | `FILES` + Helfer |
 | Porträts | `web/src/portraits.ts` | `FACES`, `BY_NATION` |
 | Sounds, Pegel, Musik | `web/src/sound.ts` | `SFX`, `AMBIENCE`, `MUSIC`, `LEVEL`, `MUSIC_LIVE`, `DEFAULT_SOUND` |

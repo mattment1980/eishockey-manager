@@ -15,11 +15,9 @@ Stand: 02.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 
 ## 1 · Jetzt (höchstens 3, mit „fertig, wenn …“)
 
-**Paket „Woche & Feed“** (Matthias 02.12.2026, vor L-02; größtenteils Oberfläche) – fertig, wenn die Seite „Woche“ nach Matthias' Entwurf (Bild folgt) steht, der Feed dort läuft und Handy-Ansicht + Bildschirmfotos vorher/nachher abgenommen sind. Handy: Zusatzblöcke als einschiebbare Leisten. T-10 (dauerhafte Seitenleisten in allen Reitern) vorerst nicht.
-- **T-19** Aufbau der Seite „Woche“ überarbeiten (Wunsch Matthias 01.12.2026, nicht dringend) · M · Stand nach T-15 (Bedienung 4): Kopfleiste mit Ablauf und Knöpfen, Statuszeile, Wochenstreifen Mo–So, Trainingszeile, Vorplanen/Termine, Kacheln „Nächstes Spiel“ + Tabelle/Playoffs, darunter letzter Spieltag und Nachrichten (`views/matchday/Matchday.tsx`, `Week.tsx`, CSS `styles/views/08-matchday.css`). Vorher mit Matthias klären: was gehört nach oben, was ist überflüssig, Reihenfolge und Gewichtung der Blöcke, Handy-Ansicht. Mit **T-10** (Seitenleisten mit Tabelle und nächsten Spielen) zusammen denken. Bildschirmfotos vorher/nachher PC und Handy
-- **L-07** Social-Media-Feed als Stimmungs-Gimmick (Idee Matthias 02.12.2026) · M · Unter der Woche und gehäuft nach Spielen, Events, Transfers, Verletzungen erscheinen zufällige Posts von Fans, Sponsoren, eigenen Spielern, gegnerischen Teams/Fans (später evtl. Presse, Mäzen) – z. B. „Geiles Spiel gestern! Die Jungs sind super …“ oder „Schon wieder ein mieser Auftritt. Es reicht – Trainer raus!“. Ton folgt der Lage (Ergebnis, Serie, Tabellenplatz, Fanstimmung, Derby, Playoffs). Inhalte als Daten wie die Events (`core/content/…`): einige hundert Posts je Absender-Typ und Stimmung mit Platzhaltern (Verein, Gegner, Spieler, Ergebnis), dazu eine Bild-Datenbank je Kategorie (nicht jeder Post mit Bild; Bilder liefert Matthias, Liste mit Prompts vorab). Rein darstellend, ohne Wirkung auf Werte. Entschieden (Matthias 02.12.2026): **Ort** Wochencockpit (Platz, der durch T-15 frei wurde) – zusammen mit **T-19**/**T-10** als ein Paket planen. **Menge** nach Fanbasis: kleine Vereine 1–2 Posts je Woche, große 10–15, zusätzlich mehr, je mehr passiert (Spiele, Serien, Events, Transfers, Verletzungen). **Handles** zufällig gebaut aus Vereinskürzel, Vornamen, Stadtnamen, Jahreszahlen plus 200–300 freie Elemente ohne Struktur. **Posts passen unbedingt zur echten Lage**: Ergebnisse, Serien, Tabelle, Statistiken (Tore, Punkte, Strafen, Torhüterleistung), Spielereigenschaften, Charakterzüge und Stärken – Platzhalter und Bedingungen dafür im Format der Inhalte
-
-
+**Paket „Woche & Feed“** (Matthias 02.12.2026) – gebaut auf Zweig `feature/woche-und-feed`, wartet auf Abnahme der Bildschirmfotos und „Deploy“ (Details `CHANGELOG.md`). Nach dem Merge: T-19 und L-07 streichen.
+- **T-19** Seite „Woche“ nach Entwurf · M · gebaut
+- **L-07** Social-Media-Feed · M · gebaut; Bilder (Pakete 19/20, Projekt `social-feed.md`) liefert Matthias
 
 ## 2 · Offene ToDos / Issues
 
@@ -51,7 +49,7 @@ Reihenfolge Matthias 01.12.2026:
 
 - **X-12b** Entwickler-Labor ausbauen (nach Bedarf): weitere Stellschrauben in den Katalog, Ergebnisse speichern und Szenarien vergleichen, Strategie-Läufe (Stufe 2) im Browser · M · gehört zu **X-07**
 - **X-13** Grundlage Admin-Editor (Review 3): Inhaltsformat der Events (`content/events/format.ts`) zusätzlich als Zod-Schema (Prüfung zur Laufzeit), Inhaltspakete als JSON einbinden; **Verletzungsarten als Katalog** statt Aufzählung im Schema (`INJURY_KINDS` + Tabelle `INJURY` in `injuries.ts`, Migration) · M–L · sinnvoll vor L-07 (Posts gleich im Editor-Format) und S-21; Editor-Oberfläche danach 2–3 Sitzungen (X-07)
-- Bei **T-19/T-10/L-07** die Komponente `Matchday` (305 Zeilen) zerlegen; bei **L-04** `LiveMatch` (353 Zeilen) – Review 3
+- Bei **L-04** `LiveMatch` (353 Zeilen) zerlegen – Review 3 (`Matchday` mit T-19 zerlegt)
 
 - **T-10** Seitenleisten am Desktop: links/rechts dauerhaft Tabelle der eigenen Liga und die nächsten Spiele (Matthias 01.12.2026: „mehr immersive, als für die Tabelle immer wo hin klicken“) · M · Vorher klären: welche Seite was, kompakte Tabelle (Platz, Team, Spiele, Punkte; eigener Verein hervorgehoben), wie viele nächste Spiele, ab welcher Breite (Handy/Tablet ohne Leisten), einklappbar? Mit **T-09** zusammen denken: Aufstellung braucht Breite → dort Leisten ggf. eingeklappt. Bildschirmfotos aller Reiter · zurückgestellt (Matthias 02.12.2026: erst Woche-Seite nach Entwurf, dann neu bewerten)
 - **W-05** Marketing und Nachwuchs ausbauen: Investitionen (niedrig/normal/hoch) sind bisher grobe Platzhalter · M

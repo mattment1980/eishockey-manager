@@ -1,8 +1,9 @@
 import type { Fixture, Club, TrainingUnit } from '@ehm/schema';
-import type { CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import {
   weekStatus, rosterAverages, teamStrength, regularTable,
   INTENSITY, FOCUS, loadLabel, coachPlan, formatDate, addDays, terminDef, ACTIONS, actionBlocked, actionDef, homeGameForecast, attendanceOutlook,
+  trainingDays, terminCostsUnit, unitsDropped, terminSlots, weekDays,
   type WeekStatus,
   compOf,
 } from '@ehm/core';
@@ -10,8 +11,8 @@ import { useStore } from '../../store.tsx';
 import { ClubName } from '../../ui.tsx';
 import { Crest } from '../../components/Crest.tsx';
 import { FormStrip } from '../../components/FormStrip.tsx';
-import { TerminPlanner } from '../club/Events.tsx';
-import { Scene } from '../../components/Scene.tsx';
+import { Sheet } from '../../components/Sheet.tsx';
+import { TerminPicker, TerminChip } from '../club/Events.tsx';
 import { SponsorPick } from '../../components/SponsorPick.tsx';
 
 const d1 = (v: number) => v.toFixed(1).replace('.', ',');
@@ -25,73 +26,118 @@ const score = (f: Fixture, clubId: string) => {
 };
 const won = (f: Fixture, clubId: string) => !!f.result && (f.home === clubId ? f.result.score[0] > f.result.score[1] : f.result.score[1] > f.result.score[0]);
 
-/** Trainingseinheiten und Termine der Woche (vor dem Start: Planung, danach: was gelaufen ist) */
-export function weekPlan(club: Club, st: WeekStatus, world: Parameters<typeof coachPlan>[0]): { units: TrainingUnit[]; termine: string[]; byCoach: boolean } {
+type Item = { kind: 'unit'; label: string; cls: string; tip: string } | { kind: 'termin'; index: number } | { kind: 'done'; label: string };
+
+/**
+ * Was an welchem Tag passiert: Trainingseinheiten auf die Trainingstage, Termine auf ihren Tag (alte Spielstände ohne Tag:
+ * auf freie Trainingstage). Vor dem Start die Planung, danach was gelaufen ist.
+ */
+function dayItems(club: Club, start: string, gameDates: string[], planning: boolean, world: Parameters<typeof coachPlan>[0]): Map<string, Item[]> {
   const t = club.training;
-  if (st.started && t.week) {
-    const end = addDays(st.start, 7);
-    const termine = club.events.done.filter((d) => d.date >= st.start && d.date < end && terminDef(d.id)).map((d) => terminDef(d.id)!.label);
-    return { units: t.week.units, termine, byCoach: t.week.byCoach };
+  const train = trainingDays(start, gameDates);
+  const out = new Map<string, Item[]>();
+  const put = (d: string, it: Item) => out.set(d, [...(out.get(d) ?? []), it]);
+  const unitItem = (u: TrainingUnit): Item => ({ kind: 'unit', label: FOCUS[u.focus].short, cls: `int-${u.intensity}`, tip: `${FOCUS[u.focus].label} · ${INTENSITY[u.intensity].label}` });
+  let units: TrainingUnit[];
+  const taken = new Set<string>();
+  if (planning) {
+    const plan = club.events.plan;
+    units = (t.plan ?? coachPlan(world, club, start)).slice(0, 3 - unitsDropped(plan, start, gameDates));
+    const dated = plan.map((e, i) => ({ e, i })).filter((x) => x.e.day && x.e.day >= start && x.e.day < addDays(start, 7));
+    for (const x of dated) { put(x.e.day!, { kind: 'termin', index: x.i }); if (train.includes(x.e.day!)) taken.add(x.e.day!); }
+    const free = train.filter((d) => !taken.has(d));
+    plan.forEach((e, i) => {
+      if (dated.some((x) => x.i === i)) return;
+      const d = free.shift() ?? train[train.length - 1];
+      if (d) { put(d, { kind: 'termin', index: i }); taken.add(d); }
+    });
+  } else {
+    units = t.week && t.week.start === start ? t.week.units : [];
+    const end = addDays(start, 7);
+    const games = new Set(gameDates);
+    for (const d of club.events.done.filter((x) => x.date >= start && x.date < end && terminDef(x.id))) {
+      let day = d.date;
+      while (games.has(day) && day > start) day = addDays(day, -1);
+      put(day, { kind: 'done', label: terminDef(d.id)!.label });
+      taken.add(day);
+    }
   }
-  const planned = club.events.plan.map((e) => terminDef(e.id)?.label ?? e.id);
-  return { units: (t.plan ?? coachPlan(world, club, st.start)).slice(0, 3 - Math.min(2, planned.length)), termine: planned, byCoach: !t.plan };
+  const slots = train.filter((d) => !taken.has(d));
+  units.forEach((u, i) => { const d = slots[Math.min(i, slots.length - 1)] ?? train[train.length - 1]; if (d) put(d, unitItem(u)); });
+  return out;
 }
 
-/** Wochenstreifen Mo–So: Training, Termine, Spiele (Heimspiel mit Spieltagsaktion) */
-export function WeekStrip({ st, next }: { st: WeekStatus; next: Fixture | null }) {
+/**
+ * Wochenstreifen Mo–So: Training, Termine, Spiele (Heimspiel mit Spieltagsaktion).
+ * `plan` = in dieser Woche dürfen Termine geplant werden (Klick auf einen spielfreien Tag).
+ */
+export function WeekStrip({ st, next, plan, ahead }: { st: WeekStatus; next: Fixture | null; plan: boolean; ahead?: boolean }) {
   const { world, club, clubById, setMatchdayAction, setActionSponsor } = useStore();
+  const [pick, setPick] = useState<string | null>(null);
   if (!club) return null;
-  const { units, termine } = weekPlan(club, st, world);
-  const days = Array.from({ length: 7 }, (_, i) => addDays(st.start, i));
+  const days = weekDays(st.start);
   const gameDay = new Map(st.fixtures.map((f) => [f.date, f]));
-  // Training und Termine auf die spielfreien Tage verteilen (Reihenfolge wie im Plan)
-  const items: { kind: 'unit' | 'termin'; label: string; cls: string; tip?: string }[] = [
-    ...units.map((u) => ({ kind: 'unit' as const, label: FOCUS[u.focus].short, cls: `int-${u.intensity}`, tip: `${FOCUS[u.focus].label} · ${INTENSITY[u.intensity].label}` })),
-    ...termine.map((l) => ({ kind: 'termin' as const, label: l, cls: 'termin' })),
-  ];
-  const free = days.filter((d) => !gameDay.has(d) && !gameDay.has(addDays(d, 1)));
-  const slots = free.length >= items.length ? free : days.filter((d) => !gameDay.has(d));
-  const onDay = new Map<string, typeof items>();
-  items.forEach((it, i) => { const d = slots[Math.min(i, slots.length - 1)]; if (d) onDay.set(d, [...(onDay.get(d) ?? []), it]); });
+  const gameDates = st.fixtures.map((f) => f.date);
+  const items = dayItems(club, st.start, gameDates, plan, world);
+  const train = new Set(trainingDays(st.start, gameDates));
+  const slots = terminSlots(st.fixtures.length);
+  const full = club.events.plan.length >= slots;
 
   return (
-    <div className="week-strip">
-      {days.map((d, i) => {
-        const f = gameDay.get(d);
-        const past = d < world.date || (f && !!f.result);
-        if (f) {
-          const home = f.home === club.id;
-          const opp = clubById.get(home ? f.away : f.home)!;
-          const isNext = next?.id === f.id;
-          const chosen = club.stadium.actions[f.id] ?? '';
+    <>
+      <div className={`week-strip${plan ? ' planning' : ''}${ahead ? ' ahead' : ''}`} data-tour="week-termine">
+        {days.map((d, i) => {
+          const f = gameDay.get(d);
+          const past = !ahead && (d < world.date || (f && !!f.result));
+          if (f) {
+            const home = f.home === club.id;
+            const opp = clubById.get(home ? f.away : f.home)!;
+            const isNext = next?.id === f.id;
+            const chosen = club.stadium.actions[f.id] ?? '';
+            return (
+              <div key={d} className={`wday game${isNext ? ' next' : ''}${f.result ? (won(f, club.id) ? ' w' : ' l') : ''}`} style={{ '--club': club.colors.primary } as CSSProperties}>
+                <div className="wday-head"><b>{DAY[i]}</b><span>{dm(d)}</span></div>
+                <div className="wday-opp">{home ? 'gegen' : 'bei'} <ClubName c={opp} crest={16} /></div>
+                {f.result ? <div className="wday-res">{score(f, club.id)}</div> : isNext ? <div className="small accent">als Nächstes</div> : <div className="small muted">{home ? 'Heimspiel' : 'Auswärts'}</div>}
+                {home && !f.result && (
+                  <select className="wday-action" value={chosen} onChange={(e) => setMatchdayAction(f.id, e.target.value || null)} aria-label="Spieltagsaktion"
+                    data-tip={chosen ? `${actionDef(chosen)?.pros} – Nachteil: ${actionDef(chosen)?.cons}` : 'Spieltagsaktion für dieses Heimspiel (Details unter Verein › Stadion)'}>
+                    <option value="">Aktion: keine</option>
+                    {ACTIONS.map((a) => { const why = actionBlocked(world, club, f, a); return <option key={a.id} value={a.id} disabled={!!why}>{a.label}{why ? ` – ${why}` : ''}</option>; })}
+                  </select>
+                )}
+                {home && !f.result && actionDef(chosen)?.sponsorTermin && (
+                  <SponsorPick className="wday-action" value={club.stadium.actionSponsors[f.id]} onChange={(x) => setActionSponsor(f.id, x)} />
+                )}
+                {home && f.result && (() => { const g = club.stadium.games.find((x) => x.fixtureId === f.id); return g ? <div className="small muted">{(g.attendance.standing + g.attendance.seated + g.attendance.business).toLocaleString('de-DE')} Zuschauer</div> : null; })()}
+              </div>
+            );
+          }
+          const its = items.get(d) ?? [];
+          const canAdd = plan && !full && d >= world.date;
+          const offDay = !train.has(d);
           return (
-            <div key={d} className={`wday game${isNext ? ' next' : ''}${f.result ? (won(f, club.id) ? ' w' : ' l') : ''}`} style={{ '--club': club.colors.primary } as CSSProperties}>
+            <div key={d} className={`wday${past ? ' past' : ''}${canAdd ? ' can-add' : ''}${offDay ? ' off' : ''}`}
+              onClick={canAdd ? () => setPick(d) : undefined} role={canAdd ? 'button' : undefined} tabIndex={canAdd ? 0 : undefined}
+              onKeyDown={canAdd ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setPick(d); } } : undefined}
+              data-tip={canAdd ? (offDay ? 'Termin planen – trainingsfreier Tag, es fällt kein Training weg' : 'Termin planen – ersetzt die Trainingseinheit an diesem Tag') : undefined}>
               <div className="wday-head"><b>{DAY[i]}</b><span>{dm(d)}</span></div>
-              <div className="wday-opp">{home ? 'gegen' : 'bei'} <ClubName c={opp} crest={16} /></div>
-              {f.result ? <div className="wday-res">{score(f, club.id)}</div> : isNext ? <div className="small accent">als Nächstes</div> : <div className="small muted">offen</div>}
-              {home && !f.result && (
-                <select className="wday-action" value={chosen} onChange={(e) => setMatchdayAction(f.id, e.target.value || null)} aria-label="Spieltagsaktion"
-                  data-tip={chosen ? `${actionDef(chosen)?.pros} – Nachteil: ${actionDef(chosen)?.cons}` : 'Spieltagsaktion für dieses Heimspiel (Details unter Verein › Stadion)'}>
-                  <option value="">Aktion: keine</option>
-                  {ACTIONS.map((a) => { const why = actionBlocked(world, club, f, a); return <option key={a.id} value={a.id} disabled={!!why}>{a.label}{why ? ` – ${why}` : ''}</option>; })}
-                </select>
-              )}
-              {home && !f.result && actionDef(chosen)?.sponsorTermin && (
-                <SponsorPick className="wday-action" value={club.stadium.actionSponsors[f.id]} onChange={(d) => setActionSponsor(f.id, d)} />
-              )}
-              {home && f.result && (() => { const g = club.stadium.games.find((x) => x.fixtureId === f.id); return g ? <div className="small muted">{(g.attendance.standing + g.attendance.seated + g.attendance.business).toLocaleString('de-DE')} Zuschauer</div> : null; })()}
+              {its.map((it, k) => it.kind === 'termin' ? (plan ? <TerminChip key={k} index={it.index} /> : null)
+                : it.kind === 'done' ? <span key={k} className="tag termin">{it.label}</span>
+                : <span key={k} className={`tag ${it.cls}`} data-tip={it.tip}>{it.label}</span>)}
+              {!its.length && <span className="small muted">{offDay ? 'trainingsfrei' : 'frei'}</span>}
+              {canAdd && <span className="wday-add">+ Termin</span>}
             </div>
           );
-        }
-        const its = onDay.get(d) ?? [];
-        return (
-          <div key={d} className={`wday${past ? ' past' : ''}`}>
-            <div className="wday-head"><b>{DAY[i]}</b><span>{dm(d)}</span></div>
-            {its.length ? its.map((it, k) => <span key={k} className={`tag ${it.cls}`} data-tip={it.tip}>{it.label}</span>) : <span className="small muted">frei</span>}
-          </div>
-        );
-      })}
-    </div>
+        })}
+      </div>
+      {plan && <p className="week-hint small muted">Termine ({club.events.plan.length}/{slots}): Klick auf einen Tag. An Trainingstagen ersetzt ein Termin die Einheit, an trainingsfreien Tagen nicht.</p>}
+      {pick && (
+        <Sheet onClose={() => setPick(null)} label="Termin planen" wide>
+          <TerminPicker start={st.start} day={pick} costs={terminCostsUnit(pick, st.start, gameDates)} onDone={() => setPick(null)} />
+        </Sheet>
+      )}
+    </>
   );
 }
 
@@ -122,26 +168,6 @@ export function WeekInfo({ st }: { st: WeekStatus }) {
       <b>Vorwoche:</b> {games.length ? `${wins} von ${games.length} gewonnen (${games.map((f) => score(f, club.id)).join(', ')})` : 'spielfrei'}
       {b && <span className="muted"> · Fitness Ø {d1(b.fitness)} → {d1(now.fitness)} · Moral Ø {d1(b.morale)} → {d1(now.morale)} · Form Ø {d1(b.form)} → {d1(now.form)}</span>}
     </p>
-  );
-}
-
-/**
- * Wochenplanung: vor dem Start für die anstehende Woche; läuft die Woche schon, für die kommende Woche
- * (Vorplanen, Wunsch Matthias – Training und Termine greifen beim nächsten „Zum nächsten Spiel“).
- */
-export function WeekPlanning({ st }: { st: WeekStatus }) {
-  const { world, club } = useStore();
-  if (!club || (!st.needsStart && !st.started)) return null;
-  const ahead = !st.needsStart;
-  const start = ahead ? addDays(st.start, 7) : st.start;
-  const games = ahead
-    ? compOf(world, club.id)!.fixtures.filter((f) => f.date >= start && f.date < addDays(start, 7) && (f.home === club.id || f.away === club.id)).length
-    : st.fixtures.length;
-  return (
-    <div className="cockpit-plan">
-      {ahead && <p className="cockpit-ahead small"><b>Vorplanen: Woche ab {dm(start)}</b> <span className="muted">· {games ? `${games} Spiel${games > 1 ? 'e' : ''}` : 'spielfrei'} · gilt bei „Zum nächsten Spiel“</span></p>}
-      <section className="card" data-tour="week-termine"><TerminPlanner games={games} date={start} /></section>
-    </div>
   );
 }
 
@@ -190,8 +216,8 @@ export function NextGameTile({ fixture }: { fixture: Fixture | null }) {
   );
 }
 
-/** Tabellenausschnitt rund um den eigenen Platz bzw. eigene Serie in den Playoffs */
-export function TableTile({ go }: { go: () => void }) {
+/** Tabelle der eigenen Liga (ganz) bzw. die Serien in den Playoffs */
+export function LeagueTable({ go }: { go: () => void }) {
   const { world, club, clubById } = useStore();
   if (!club) return null;
   const comp = compOf(world, club.id)!;
@@ -200,10 +226,10 @@ export function TableTile({ go }: { go: () => void }) {
     const mine = (id: string) => clubById.get(id)?.leagueId === club.leagueId;
     const shown = comp.series.filter((s) => s.stage === 'playoffs' || mine(s.high) || mine(s.low));
     const rounds = shown.filter((s) => !s.winner);
-    const list = rounds.length ? rounds : shown.slice(-4);
+    const list = rounds.length ? rounds : shown.slice(-8);
     return (
-      <section className="card tile">
-        <div className="row-between"><h3>Playoffs</h3><button className="btn ghost small" onClick={go}>Statistiken</button></div>
+      <section className="card flush wk-tablecard" data-tour="week-table">
+        <div className="row-between card-title"><h3>Playoffs</h3><button className="btn ghost small" onClick={go}>Statistiken</button></div>
         <ul className="mini-table series">
           {list.map((s) => (
             <li key={s.id} className={s.high === club.id || s.low === club.id ? 'me' : ''}>
@@ -216,19 +242,19 @@ export function TableTile({ go }: { go: () => void }) {
     );
   }
   const table = regularTable(world);
-  const i = Math.max(0, table.findIndex((r) => r.clubId === club.id));
-  const from = Math.max(0, Math.min(table.length - 5, i - 2));
   return (
-    <section className="card tile">
-      <div className="row-between"><h3>Tabelle</h3><button className="btn ghost small" onClick={go}>Ganze Tabelle</button></div>
-      <ul className="mini-table">
-        {table.slice(from, from + 5).map((r, k) => {
+    <section className="card flush wk-tablecard" data-tour="week-table" style={{ '--club': club.colors.primary } as CSSProperties}>
+      <div className="row-between card-title"><h3>Tabelle</h3><button className="btn ghost small" onClick={go}>Statistiken</button></div>
+      <ul className="mini-table full">
+        <li className="mt-head muted small"><span>#</span><span>Team</span><span>Sp</span><span>Diff</span><span>Pkt</span></li>
+        {table.map((r, k) => {
           const c = clubById.get(r.clubId)!;
           return (
             <li key={r.clubId} className={r.clubId === club.id ? 'me' : ''}>
-              <span className="mt-rank">{from + k + 1}.</span>
+              <span className="mt-rank">{k + 1}.</span>
               <span className="mt-club"><ClubName c={c} crest={16} /></span>
-              <span className="muted small">{r.gp} Sp</span>
+              <span className="muted small">{r.gp}</span>
+              <span className="muted small">{r.gf - r.ga > 0 ? '+' : ''}{r.gf - r.ga}</span>
               <b>{r.pts}</b>
             </li>
           );

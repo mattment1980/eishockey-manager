@@ -308,7 +308,9 @@ function runTermine(world: World, clubId: string, date: string): World {
     if (terminBlocked(def, ctx)) continue;
     const out = def.resolve(ctx);
     w = applyEffects(w, clubId, out.effects, out.subject ? { ...ctx, subject: out.subject } : ctx);
-    w = logEvent(w, clubId, { date, defId: def.id, title: def.label, text: out.text, tone: out.tone }, def.id);
+    // Termin mit Tag (Wochenstreifen): im Vereinsleben an diesem Tag eintragen, sofern er in der laufenden Woche liegt
+    const on = entry.day && entry.day >= mondayOf(date) && entry.day <= date ? entry.day : date;
+    w = logEvent(w, clubId, { date: on, defId: def.id, title: def.label, text: out.text, tone: out.tone }, def.id);
     if (def.sponsorTermin) w = creditSponsorTermin(w, clubId, entry.sponsor);
   }
   return updateClub(w, clubId, (c) => ({ ...c, events: { ...c.events, plan: [] } }));

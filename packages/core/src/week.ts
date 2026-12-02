@@ -37,7 +37,9 @@ export function trainingDays(start: string, gameDates: string[]): string[] {
 
 /** Ersetzt ein Termin eine Trainingseinheit? Ohne Tag oder an einem Trainingstag ja, an einem trainingsfreien Tag nein. */
 export function terminCostsUnit(day: string | undefined, start: string, gameDates: string[]): boolean {
-  return !day || trainingDays(start, gameDates).includes(day);
+  // ohne Tag oder Tag außerhalb dieser Woche (z. B. Wochen übersprungen): wie bisher eine Einheit
+  if (!day || day < start || day >= addDays(start, 7)) return true;
+  return trainingDays(start, gameDates).includes(day);
 }
 
 /** Wie viele Trainingseinheiten die geplanten Termine einer Woche kosten (höchstens zwei) */

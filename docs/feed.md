@@ -1,0 +1,19 @@
+# Social-Media-Feed (L-07)
+
+Rein darstellend: der Feed ändert keine Werte. Konzept und Bilderliste mit Prompts: Claude-Projekt `social-feed.md`.
+
+## Ablauf
+
+- Nach jedem Spieltag (`matchday.ts` → `runFeeds`) für jeden Manager-Verein: Posts für den Zeitraum seit dem letzten Lauf (`club.feed.last`, höchstens 14 Tage).
+- Anlässe: Alltag/Tabelle über die Woche verteilt · je eigenes Spiel Vorbericht (Vortag) und Ergebnis (Spieltag) · Zu-/Abgänge (Vergleich mit `club.feed.roster`) · Verletzungen ab 7 Tagen · Termine, Spieltagsaktionen, Zufallsereignisse aus dem Vereinsleben.
+- Menge: Grundmenge je Woche nach Fanbasis (`SOCIAL.WEEK_MIN`–`WEEK_MAX`), Anteile je Anlass, Zuschläge für Derby, Playoffs, Serien.
+- Absender je Anlass nach `SOCIAL.MIX`; ohne passenden Post fällt die Wahl auf einen Fan-Post.
+- Ton: Stimmungswert aus Ergebnis (Derby/Playoffs verstärkt), Serien, Fanstimmung und Tabellenplatz, ± Streuung; Gegner sehen das Spiel spiegelverkehrt. Posts im gewünschten Ton werden bevorzugt, Nachbartöne möglich.
+- Ein Post wird nur gewählt, wenn alle Bedingungen zutreffen und alle Platzhalter belegt sind. Kürzlich genutzte Posts (`NO_REPEAT`) pausieren.
+- Zufall nur über `Rng` mit Startwert aus Verein + Datum → gleicher Stand, gleicher Feed.
+
+## Inhalte
+
+`core/src/content/feed/`: `format.ts` (Vokabular, Platzhalter), `posts.ts` (Posts in Gruppen je Absender und Anlass; neue ans Ende einer Gruppe oder als neue Gruppe), `handles.ts` (Vornamen, Eishockey-Wörter, freie Elemente, Muster). Bilder `images/feed/` (Pakete 19/20), Zuordnung `FILES` in `web/src/images.ts`; fehlt eine Datei, bleibt das Bild weg.
+
+Prüfen: `npx vitest run tests/feed.test.ts`.

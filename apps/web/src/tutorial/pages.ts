@@ -218,11 +218,14 @@ export const PAGE_GUIDES: PageGuide[] = [
   {
     id: 'match', tab: 'match', group: 'Woche und Statistiken', title: 'Woche',
     steps: [
-      { target: 'page-banner', title: 'Die Woche', text: 'Hier läuft die Zeit. Jede Woche planst du zuerst, dann werden die Spiele gespielt.' },
-      { target: 'week-bar', title: 'Ablauf', text: 'Oben siehst du, wo du in der Woche stehst: planen, spielen, abgeschlossen. Daneben stehen offene Pflichttermine deiner Sponsoren.' },
+      { target: 'page-banner', title: 'Die Woche', text: 'Hier läuft die Zeit. Oben links siehst du, welche Woche gerade dran ist und wo die Saison steht – mit Schildern für Derby, Playoffs und offene Sponsorentermine.' },
+      { target: 'week-bar', title: 'Woche und Saison', text: 'Woche, Datum und Saisonstand auf einen Blick. Jede Woche planst du zuerst, dann werden die Spiele gespielt.' },
       { target: 'week-actions', title: 'Weiter', text: '„Zum nächsten Spiel“ lässt die Trainingstage laufen. Dann wählst du „Live“ (mit Eisfläche und Kommentar) oder „Sofort“ (Ergebnis direkt). „Schnell weiter“ überspringt mehrere Spieltage. Steht eine Entscheidung an, kommt sie zuerst – oder du lässt den Co-Trainer entscheiden.' },
-      { target: 'week-termine', title: 'Termine', text: 'Teamabend, Autogrammstunde, Werbedreh und mehr: für die Mannschaft, die Fans oder die Sponsoren. Manche sind Pflicht aus deinen Sponsorenverträgen, andere bringen Stimmung oder Geld – kosten aber Zeit, Kraft oder Geld.' },
-      { target: 'week-next', title: 'Nächstes Spiel', text: 'Gegner, Stärkevergleich und bei Heimspielen die erwarteten Zuschauer.' },
+      { target: 'week-termine', title: 'Wochenplan und Termine', text: 'Mo bis So: Training, Termine und Spiele. Klick auf einen spielfreien Tag, um dort einen Termin zu planen – Teamabend, Autogrammstunde, Werbedreh und mehr. An Trainingstagen ersetzt der Termin die Einheit, an trainingsfreien Tagen vor einem Spiel nicht. Läuft die Woche schon, planst du über „Nächste Woche planen“ vor.' },
+      { target: 'week-feed', title: 'Im Netz', text: 'Was Fans, Spieler, Sponsoren und die Gegner gerade posten. Reine Stimmung – du siehst, wie deine Arbeit ankommt. Auf dem Handy schiebst du den Feed über „Feed“ am linken Rand herein.' },
+      { target: 'week-next', title: 'Nächstes Spiel', text: 'Gegner, Stärkevergleich, Form und bei Heimspielen die erwarteten Zuschauer.' },
+      { target: 'week-games', title: 'Die anderen Spiele', text: 'Vor deinem Spiel die Paarungen des Spieltags, danach die Ergebnisse – ein Klick aufs Ergebnis öffnet den Spielbericht.' },
+      { target: 'week-table', title: 'Tabelle', text: 'Die ganze Tabelle deiner Liga, in den Playoffs die Serien. Auf dem Handy über „Tabelle“ am rechten Rand.' },
       { target: 'week-news', title: 'Nachrichten', text: 'Alles, was im Verein und in der Liga passiert. Wichtiges kommt zusätzlich im Fenster „Neues aus dem Verein“; welche Gruppen dort auftauchen, stellst du im Fenster selbst ein.' },
     ],
   },
