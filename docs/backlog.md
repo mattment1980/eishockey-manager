@@ -15,7 +15,7 @@ Stand: 02.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 
 ## 1 · Jetzt (höchstens 3, mit „fertig, wenn …“)
 
-Leer – W-14 online 02.12.2026 (siehe CHANGELOG); Langzeit-Test dazu läuft; nächste Triage.
+Leer – W-14 online 02.12.2026 (siehe CHANGELOG, Langzeit-Test unter „Beobachten“); nächste Triage.
 
 
 ## 2 · Offene ToDos / Issues
@@ -84,7 +84,7 @@ Reihenfolge Matthias 01.12.2026:
 ## 7 · Beobachten
 
 - **M-06** (beobachten, Matthias 01.12.2026) Aufsteiger halten die Klasse zu oft: Liga 1 64 %, Liga 2 76 % (Ziel 40–60 %; Langzeit-Test nach W-12/W-13). Aufsteiger sind fast immer das schwächste Team (Ø Stärke-Rang 13 von 14, ≈ 1 Punkt unter dem Schnitt), werden aber nur in ≈ 31 % (Liga 1) Letzter – nur der Letzte steigt ab, und Stärke wirkt seit M-05 schwächer. Optionen, falls nötig: zwei Absteiger, Aufsteiger-Etat, Ziel anpassen
-- **W-14** (beobachten) Liga-1-Etat und -Stärke nach der neuen Fanbasis-Skala (Saison 1 Etat −5 %, Stärke −0,27; erste Saison Ergebnis +4,7 % vom Umsatz) – im Langzeit-Test prüfen
+- **W-14** (beobachten) Langzeit-Test 02.12.2026 (5 Welten × 10 Saisons, vorher → jetzt): Ergebnis vom Umsatz Liga 1/2/3 0,6/3,6/3,2 → 1,9/1,4/1,4 % (alle im Ziel), Personalanteil Liga 1 64 → 60 %, Sanierungsfälle Ø 2,8 → 3,0 (max 8 → 9), Insolvenzen gleich (0,4 je Welt), Vereine im Minus Liga 3 20 → 24 % (Grenze 25). Auffällig: verschiedene Meister Liga 1 in 10 Saisons 5,2 → 4,2 (Großstädte stärker?) und Aufsteiger hält Liga 1 76 → 84 % (M-06). Erste Saison Liga 1: Etat −5 %, Ergebnis +4,7 %
 - **W-10** (beobachten, Matthias 01.12.2026) Wirtschaft, Stand Langzeit-Test nach W-12/W-13 (5 Welten × 10 Saisons): Sanierungsfälle Ø 3,1 je Sommer (max. 9, Ziel ≤ 3; vor Balancing 2: 5,4); Ergebnis Liga 1/2/3 +0,4/+3,1/+3,6 % vom Umsatz (Ziel 0–3); Personalanteil Liga 1/2/3 64/56/48 % (Ziel 55–65, Oberliga zu niedrig); Vereine im Minus 12/10/19 %; Insolvenzen 0,2 je Welt. Frühere Einzelbeobachtungen (Oberliga-Ergebnis nach W-07 +3,5 bis +5 %, Ausreißer-Saisons um +6 %, Sanierungsfälle 0–6) gehen hierin auf; Hebel u. a. `BUDGET_PLAN.PLAYOFF_CAUTION` (0,8 brachte bis 11 Sanierungsfälle), `RESERVE_*`
 - **W-08** Oberliga-Stärke: startet seit W-12 bei ≈ 8,1–8,5 und steigt über 10 Saisons auf Ø 8,8 (Stärke-Drift Liga 2/3 +0,8/+0,9, Ziel ±0,5); Ziel 8,5–9 im Mittel erreicht – beobachten, ob der Anstieg nach 10 Saisons weitergeht (`docs/ligensystem.md`)
 - Knappheitsmarkt: Spitzen-Torhüter fast immer +60 %, ausländische Stürmer/Verteidiger meist −15 %
