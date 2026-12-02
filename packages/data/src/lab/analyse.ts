@@ -2,7 +2,7 @@
  * Auswertung des Langzeit-Tests (X-12): Zielwerte, Ampel, Kennzahlen je Liga – ohne Dateizugriff.
  * Genutzt von `scripts/langzeit-report.ts`, `scripts/labor.ts` und dem Entwickler-Labor im Browser.
  */
-export type Lg = { lv: number; games: number; goals: number; ge10: number; ot: number; one: number; home: number; pulled: number; ga6: number; injuries: number; teams: number; fitAvg: number; fitP10: number; pairs: [number, number][]; ppgTop: number; ppgBottom: number; strengthAvg: number; strengthTop: number; strengthBottom: number; champions: string[]; income: number; expense: number; personnel: number; balanceAvg: number; neg: number; budgetUse: number };
+export type Lg = { lv: number; games: number; goals: number; ge10: number; ot: number; one: number; home: number; pulled: number; ga6: number; injuries: number; teams: number; fitAvg: number; fitP10: number; pairs: [number, number][]; favN?: number; favW?: number; favOt?: number; favOtW?: number; ppgTop: number; ppgBottom: number; strengthAvg: number; strengthTop: number; strengthBottom: number; champions: string[]; income: number; expense: number; personnel: number; balanceAvg: number; neg: number; budgetUse: number };
 export type Cl = { id: string; lv: number; rank: number; of: number; ppg: number; balance: number; result: number; income: number; strength: number | null; budget: number; youth: string; strat: string | null; champion: boolean; restructuring: boolean };
 export type Season = { season: number; leagues: Lg[]; clubs: Cl[]; priceIndex: Record<string, number>; restructuring: number; events: string[]; moves: [number, number, number, number][]; faStart: { ge11: number; ge9: number }; levelAfter: Record<string, number> };
 export type Run = { mode: string; seed: number; seasons: number; strategies: Record<string, string>; names: Record<string, string>; data: Season[] };
@@ -33,6 +33,10 @@ export const T: Target[] = [
   { key: 'pulled', label: 'Torhüterwechsel', unit: '%', lo: 8, hi: 15, group: 'Spiel' },
   { key: 'p1', label: 'Siegchance bei +1 Stärkepunkt', unit: '%', lo: 60, hi: 63, group: 'Ausgeglichenheit' },
   { key: 'p3', label: 'Siegchance bei +3 Stärkepunkten', unit: '%', lo: 75, hi: 80, group: 'Ausgeglichenheit' },
+  // Echte DEL 2022/23–2025/26 (252 Spiele, Recherche 02.12.2026): Top 4 gewinnen 77 % gegen die Bottom 4 (Saisons 72–81 %)
+  { key: 'top4', label: 'Top 4 gewinnen gegen Bottom 4 (Hauptrunde)', unit: '%', lo: 74, hi: 80, group: 'Ausgeglichenheit' },
+  // DEL 2024/25: 13 von 64 dieser Spiele in Verlängerung/Penaltyschießen, Favorit gewann davon 8
+  { key: 'top4Ot', label: 'Top 4 gegen Bottom 4: Anteil Verlängerung', unit: '%', lo: 15, hi: 25, group: 'Ausgeglichenheit' },
   { key: 'champs', label: 'Verschiedene Meister in 10 Saisons', unit: '', lo: 4, hi: 999, group: 'Ausgeglichenheit' },
   { key: 'ppgSpread', label: 'Punkte/Spiel: Erster minus Letzter', unit: '', lo: 0.9, hi: 1.6, group: 'Ausgeglichenheit' },
   // Ziel nach echter Bilanz 2017–2026 (Recherche 02.12.2026): DEL 2 von 3 Aufsteigern im 1. Jahr gehalten, DEL2 ≈ 85–90 %
@@ -66,6 +70,9 @@ export function stufe1(basis: Run[]): { ziele: Row[]; verlauf: Row[]; sommer: Ro
     set('pulled', lv, (100 * sum((l) => l.pulled)) / g);
     const c = curve(ls.flatMap((l) => l.pairs));
     set('p1', lv, c.p1); set('p3', lv, c.p3);
+    const fn = sum((l) => l.favN ?? 0);
+    set('top4', lv, fn ? (100 * sum((l) => l.favW ?? 0)) / fn : NaN);
+    set('top4Ot', lv, fn ? (100 * sum((l) => l.favOt ?? 0)) / fn : NaN);
     set('champs', lv, mean(basis.map((r) => new Set(r.data.flatMap((s) => s.leagues.find((l) => l.lv === lv)!.champions)).size)));
     set('ppgSpread', lv, mean(ls.map((l) => l.ppgTop - l.ppgBottom)));
     set('strDrift', lv, mean(basis.map((r) => r.data.at(-1)!.leagues.find((l) => l.lv === lv)!.strengthAvg - r.data[0].leagues.find((l) => l.lv === lv)!.strengthAvg)));

@@ -55,8 +55,8 @@ export function simulateLab(mode: 'basis' | 'strategie', seed: number, seasons: 
   for (let s = 0; s < seasons; s++) {
     const seasonNo = w.season;
     type L = Record<string, number> & { pairs?: [number, number][] };
-    const L: Record<number, { games: number; goals: number; ge10: number; ot: number; one: number; home: number; pulled: number; ga6: number; inj: number; fit: number[]; pairs: [number, number][] }> = {};
-    for (const lv of levels) L[lv] = { games: 0, goals: 0, ge10: 0, ot: 0, one: 0, home: 0, pulled: 0, ga6: 0, inj: 0, fit: [], pairs: [] };
+    const L: Record<number, { games: number; goals: number; ge10: number; ot: number; one: number; home: number; pulled: number; ga6: number; inj: number; fit: number[]; pairs: [number, number][]; reg: [string, string, number, number][] }> = {};
+    for (const lv of levels) L[lv] = { games: 0, goals: 0, ge10: 0, ot: 0, one: 0, home: 0, pulled: 0, ga6: 0, inj: 0, fit: [], pairs: [], reg: [] };
     // Stärke zum Saisonstart
     const byId0 = new Map(w.players.map((p) => [p.id, p]));
     const strength0: Record<number, number[]> = {};
@@ -86,6 +86,7 @@ export function simulateLab(mode: 'basis' | 'strategie', seed: number, seasons: 
         if (gks.length > 2) g.pulled++;
         if (Math.max(0, ...gks.map((x) => x.goalsAgainst)) >= 6) g.ga6++;
         g.pairs.push([Math.round((st[0] - st[1]) * 100) / 100, a > b ? 1 : 0]);
+        if (f.stage === 'regular') g.reg.push([f.home, f.away, a > b ? 1 : 0, res.decidedIn !== 'REG' ? 1 : 0]);
         for (const id of [f.home, f.away]) {
           const c = before.clubs.find((x) => x.id === id)!;
           for (const pid of [...c.matchplan!.forwardLines.flat(), ...c.matchplan!.defensePairs.flat()]) { const p = byId.get(pid); if (p) g.fit.push(p.condition.fitness); }
@@ -106,6 +107,7 @@ export function simulateLab(mode: 'basis' | 'strategie', seed: number, seasons: 
     const leagues: unknown[] = [];
     const clubsOut: unknown[] = [];
     for (const lv of levels) {
+      const g0 = L[lv];
       const cs = clubsOf(w, lv);
       const leagueIds = [...new Set(cs.map((c) => c.leagueId))];
       const rows = leagueIds.flatMap((lid) => { const comp = compOfLeague(w, lid); return comp ? regularTableOf(w, comp, lid) : []; });
@@ -128,12 +130,26 @@ export function simulateLab(mode: 'basis' | 'strategie', seed: number, seasons: 
       const g = L[lv];
       const fs = g.fit.sort((x, y) => x - y);
       const ppg = rows.map((x) => x.pts / Math.max(1, x.gp));
+      // Favoriten (Vergleich mit DEL 2022–2026): Top 4 gegen Bottom 4 je Staffel nach Hauptrundenplatz
+      const fav = { n: 0, w: 0, ot: 0, otW: 0 };
+      for (const lid of leagueIds) {
+        const comp = compOfLeague(w, lid);
+        const tbl = comp ? regularTableOf(w, comp, lid) : [];
+        if (tbl.length < 8) continue;
+        const top = new Set(tbl.slice(0, 4).map((x) => x.clubId)), bottom = new Set(tbl.slice(-4).map((x) => x.clubId));
+        for (const [h, a2, hw, ot] of g0.reg) {
+          const favHome = top.has(h) && bottom.has(a2), favAway = top.has(a2) && bottom.has(h);
+          if (!favHome && !favAway) continue;
+          const won = favHome ? hw : 1 - hw;
+          fav.n++; fav.w += won; fav.ot += ot; fav.otW += ot ? won : 0;
+        }
+      }
       leagues.push({
         lv, games: g.games, goals: g.goals, ge10: g.ge10, ot: g.ot, one: g.one, home: g.home, pulled: g.pulled, ga6: g.ga6, injuries: g.inj, teams: cs.length,
         fitAvg: fs.reduce((t, x) => t + x, 0) / Math.max(1, fs.length), fitP10: fs[Math.floor(fs.length * 0.1)] ?? 0, pairs: g.pairs,
         ppgTop: Math.max(...ppg), ppgBottom: Math.min(...ppg),
         strengthAvg: strength0[lv].reduce((t, x) => t + x, 0) / strength0[lv].length, strengthTop: Math.max(...strength0[lv]), strengthBottom: Math.min(...strength0[lv]),
-        champions: champs, income: inc, expense: exp, personnel: pers, balanceAvg: bal / cs.length, neg, budgetUse: pay / Math.max(1, sal),
+        favN: fav.n, favW: fav.w, favOt: fav.ot, favOtW: fav.otW, champions: champs, income: inc, expense: exp, personnel: pers, balanceAvg: bal / cs.length, neg, budgetUse: pay / Math.max(1, sal),
       });
     }
 
