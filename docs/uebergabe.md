@@ -12,7 +12,7 @@ Dieses Dokument bleibt kurz: nur Stand, nächste Schritte und Wegweiser. Verlauf
 
 ## Nächste Schritte
 
-Nur Fach 1 „Jetzt“ in `docs/backlog.md` (dort die einzige Liste mit Regeln). Stand 01.12.2026: Feature-Pause; Bedienungspakete 1–3 online (Details `CHANGELOG.md`). Info-Fenster (E-03/E-05) und S-16 Personalnot online; Balancing M-01–M-03 online; **Balancing 2** (M-05, S-17, W-10, W-11, S-18, X-09, Langzeit-Test) online 01.12.2026. W-12/W-13, T-12 Tutorial komplett Paket „Bedienung 4“ (T-13–T-17) und S-20 Auto-Aufstellung online. T-18 + S-21 online. W-14 (Zuschauer, Playoffs, Hallenmiete) online. M-06 Aufsteiger online. Aufräumpaket X-14 + X-11 online. X-12 Parameter-Labor online (Hauptmenü › Entwickler-Labor). Feature-Pause aufgehoben; Paket **„Woche & Feed“** (T-19 neue Seite „Woche“, Termine per Klick auf den Tag, L-07 Social-Media-Feed `docs/feed.md`) online 02.12.2026. Fach „Jetzt“ leer – nächste Triage, dann L-02.
+Nur Fach 1 „Jetzt“ in `docs/backlog.md` (dort die einzige Liste mit Regeln). Stand 01.12.2026: Feature-Pause; Bedienungspakete 1–3 online (Details `CHANGELOG.md`). Info-Fenster (E-03/E-05) und S-16 Personalnot online; Balancing M-01–M-03 online; **Balancing 2** (M-05, S-17, W-10, W-11, S-18, X-09, Langzeit-Test) online 01.12.2026. W-12/W-13, T-12 Tutorial komplett Paket „Bedienung 4“ (T-13–T-17) und S-20 Auto-Aufstellung online. T-18 + S-21 online. W-14 (Zuschauer, Playoffs, Hallenmiete) online. M-06 Aufsteiger online. Aufräumpaket X-14 + X-11 online. X-12 Parameter-Labor online (Hauptmenü › Entwickler-Labor). Feature-Pause aufgehoben; Paket **„Woche & Feed“** (T-19 neue Seite „Woche“, Termine per Klick auf den Tag, L-07 Social-Media-Feed `docs/feed.md`) online 02.12.2026. **L-02** Spielernoten + Magazin „Eiszeit“ gebaut auf Zweig `l-02-noten-magazin` (03.12.2026, `docs/eiszeit.md`): wartet auf Bilder Pakete 21–23, Abnahme der Bildschirmfotos und „Deploy“.
 
 ## Wegweiser
 
@@ -25,7 +25,7 @@ Nur Fach 1 „Jetzt“ in `docs/backlog.md` (dort die einzige Liste mit Regeln).
 | Pakete, Ablauf eines Spieltags | `docs/aufbau.md` |
 | wissen, was wann gebaut wurde | `CHANGELOG.md` |
 | Event, Spieltagsaktion, Trainingslager-Ereignis oder Exit-Gespräch ändern/anlegen | `docs/events-anleitung.md` (mit Prompt-Vorlagen) |
-| Fachdetails | `docs/wirtschaft.md`, `ligensystem.md`, `training.md`, `verletzungen.md`, `events.md`, `sponsoring.md`, `stadion.md`, `sommerpause.md`, `live-spiel.md`, `kalibrierung.md`, `arbeitsplan-v1.md` |
+| Fachdetails | `docs/eiszeit.md` (Noten, Magazin), `docs/wirtschaft.md`, `ligensystem.md`, `training.md`, `verletzungen.md`, `events.md`, `sponsoring.md`, `stadion.md`, `sommerpause.md`, `live-spiel.md`, `kalibrierung.md`, `arbeitsplan-v1.md` |
 | Konzepte, Bilder-/Soundlisten mit Prompts | Claude-Projekt „DEL Eishockey Manager“ |
 
 ## Arbeitsweise
