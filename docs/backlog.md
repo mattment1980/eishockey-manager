@@ -15,7 +15,7 @@ Stand: 02.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 
 ## 1 · Jetzt (höchstens 3, mit „fertig, wenn …“)
 
-- **X-12** Parameter-Labor (Skript + Entwickler-Labor im Browser) gebaut (Zweig `x12-labor`), wartet auf Freigabe – fertig, wenn online (Details CHANGELOG 02.12.2026).
+Leer – X-12 Parameter-Labor online 02.12.2026 (Skript, Entwickler-Labor im Hauptmenü mit Langzeit-Test und Spielserie; siehe CHANGELOG); nächste Triage.
 
 
 ## 2 · Offene ToDos / Issues
