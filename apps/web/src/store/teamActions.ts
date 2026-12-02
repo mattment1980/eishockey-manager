@@ -1,6 +1,7 @@
 import type { Matchplan, Training } from '@ehm/schema';
 import { withdrawOffer, startWeek, hireStaff, releaseStaff, resolvePending, toggleScoutLeague, prepareMatchday, coverLineup } from '@ehm/core';
 import type { Act } from './types.ts';
+import { updateClub } from '@ehm/core';
 
 /** Eingaben rund um Mannschaft und Woche: Aufstellung, Training, Lazarett, Staff, Scouting, Termine, Markt */
 export interface TeamActions {
@@ -33,8 +34,8 @@ export const teamActions = (act: Act): TeamActions => ({
   prepareMatchday: () => act((w) => prepareMatchday(w)),
   coverLineup: () => act((w, clubId) => (clubId ? coverLineup(w, clubId) : w)),
   setMatchplan: (plan) =>
-    act((w, clubId) => ({ ...w, clubs: w.clubs.map((c) => (c.id === clubId ? { ...c, matchplan: plan } : c)) })),
-  setTraining: (patch) => act((w, clubId) => ({ ...w, clubs: w.clubs.map((c) => (c.id === clubId ? { ...c, training: { ...c.training, ...patch } } : c)) })),
+    act((w, clubId) => (updateClub(w, clubId, (c) => ({ ...c, matchplan: plan })))),
+  setTraining: (patch) => act((w, clubId) => (updateClub(w, clubId, (c) => ({ ...c, training: { ...c.training, ...patch } })))),
   setInjuryPlay: (playerId, play) => act((w) => ({ ...w, players: w.players.map((p) => (p.id === playerId && p.injury ? { ...p, injury: { ...p.injury, play } } : p)) })),
   hireStaff: (staffId, seasons) => act((w, clubId) => (clubId ? hireStaff(w, clubId, staffId, seasons).world : w)),
   releaseStaff: (staffId) => act((w) => releaseStaff(w, staffId)),
@@ -49,7 +50,7 @@ export const teamActions = (act: Act): TeamActions => ({
   toggleScoutLeague: (leagueId) => act((w, clubId) => (clubId ? toggleScoutLeague(w, clubId, leagueId) : w)),
   setScoutRegion: (scoutId, region) =>
     act((w) => ({ ...w, staff: w.staff.map((x) => (x.id === scoutId ? { ...x, region } : x)) })),
-  setTermine: (plan) => act((w, clubId) => ({ ...w, clubs: w.clubs.map((c) => (c.id === clubId ? { ...c, events: { ...c.events, plan } } : c)) })),
+  setTermine: (plan) => act((w, clubId) => (updateClub(w, clubId, (c) => ({ ...c, events: { ...c.events, plan } })))),
   decideEvent: (optionId) => act((w, clubId) => (clubId ? resolvePending(w, clubId, optionId) : w)),
   startWeek: () => act((w) => startWeek(w)),
 });

@@ -10,6 +10,7 @@ import { namesInUse, WorldGenerator, ensureStaff, fitClubsToMoney } from './gene
 import { IMPORT_ORIGINS } from './names.ts';
 import { posGroup } from '@ehm/core';
 import { isHuman, humanClubIds } from '@ehm/core';
+import { updateClub, updatePlayer } from '@ehm/core';
 
 const group = posGroup;
 const isImport = (p: Player) => !p.nationalities.includes('DE');
@@ -205,7 +206,7 @@ export function seasonTransition(input: World): World {
     if (!human.has(id)) continue;
     const name = clubName.get(id) ?? id;
     if (bankrupt.has(id)) w = { ...w, fired: { clubId: id, season: next, final: true, text: `${name} ist insolvent und meldet den Profi-Spielbetrieb ab. Das Sanierungsziel wurde verfehlt – damit endet auch deine Zeit als Manager.` } };
-    else w = { ...w, clubs: w.clubs.map((c) => (c.id === id ? { ...c, boardConfidence: Math.min(c.boardConfidence, DEBT.TRUST_FORCED_DOWN) } : c)) };
+    else w = updateClub(w, id, (c) => ({ ...c, boardConfidence: Math.min(c.boardConfidence, DEBT.TRUST_FORCED_DOWN) }));
   }
   for (const n of lg.newcomers) {
     const made = newcomerClub(w, gen, rng, n.league, n.region);
@@ -258,7 +259,7 @@ export function seasonTransition(input: World): World {
           const pick = free[Math.min(free.length - 1, rng.int(0, 2))];
           const terms = standardTerms(w, pick, club, 1);
           const contract = makeContract({ clubId: club.id, salary: terms.salary, untilSeason: next + terms.years - 1, role: terms.role, perks: terms.perks, clauses: terms.clauses, fromSeason: next });
-          w = { ...w, players: w.players.map((p) => (p.id === pick.id ? { ...p, contract } : p)) };
+          w = updatePlayer(w, pick.id, (p) => ({ ...p, contract }));
           void contractCost;
         }
         missing--;
@@ -423,14 +424,14 @@ function summerUpgrades(world: World, club: Club, rules: ReturnType<typeof rules
       w = releasePlayer(w, club.id, out.id);
     }
     const contract = makeContract({ clubId: club.id, salary: terms.salary, untilSeason: next + terms.years - 1, role: terms.role, perks: terms.perks, clauses: terms.clauses, fromSeason: next });
-    w = { ...w, players: w.players.map((p) => (p.id === pick.id ? { ...p, contract } : p)) };
+    w = updatePlayer(w, pick.id, (p) => ({ ...p, contract }));
   }
   return w;
 }
 
 function forceLineup(world: World, clubId: string): World {
   // menschlicher Verein: Aufstellung neu bauen (refreshLineup lässt gültige Pläne unangetastet)
-  const tmp = { ...world, clubs: world.clubs.map((c) => (c.id === clubId ? { ...c, controller: { type: 'ai' as const } } : c)) };
+  const tmp = updateClub(world, clubId, (c) => ({ ...c, controller: { type: 'ai' as const } }));
   const rebuilt = refreshLineup(tmp, clubId);
-  return { ...rebuilt, clubs: rebuilt.clubs.map((c) => (c.id === clubId ? { ...c, controller: world.clubs.find((x) => x.id === clubId)!.controller } : c)) };
+  return updateClub(rebuilt, clubId, (c) => ({ ...c, controller: world.clubs.find((x) => x.id === clubId)!.controller }));
 }

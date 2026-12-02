@@ -51,6 +51,7 @@ export * from './restructuring.ts';
 export * from './licence.ts';
 export * from './marketValue.ts';
 export * from './promotion.ts';
+export * from './update.ts';
 export * from './fans.ts';
 export * from './backers.ts';
 export * from './costs.ts';

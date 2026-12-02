@@ -16,6 +16,7 @@ import { fmtK } from './format.ts';
 import { aiBackerMonth, backerSeason, hasPatron, patronGrant } from './backers.ts';
 import { arenaPerGame, expectedMedical, fixedMonth, gamedayCost, medicalMonth, refereePerGame, socialOf, ticketFee, travelPerGame } from './costs.ts';
 import { COSTS } from './config/economy.ts';
+import { updateClub } from './update.ts';
 
 /**
  * Wirtschaft (Basis): Ticketing, Catering, Fanshop, Sponsoren, Medien, Gehälter, Halle, Reisen, Verwaltung.
@@ -202,7 +203,7 @@ export function expectedOtherCosts(world: World, club: Club): number {
 
 /** Ausgabe im laufenden Monat buchen (z. B. Abfindung) */
 export function bookExpense(world: World, clubId: string, cat: LedgerCategory, amount: number): World {
-  return { ...world, clubs: world.clubs.map((c) => (c.id === clubId ? book(c, monthKey(world.date), cat, -amount) : c)) };
+  return updateClub(world, clubId, (c) => book(c, monthKey(world.date), cat, -amount));
 }
 
 function book(club: Club, month: string, cat: LedgerCategory, amount: number): Club {
@@ -236,7 +237,7 @@ export function bookFixture(world: World, fixture: Fixture, fc: GameForecast | n
       }),
     };
   }
-  return { ...w, clubs: w.clubs.map((c) => (c.id === fixture.away ? book(c, month, 'travel', -travelPerGame(w, c.id)) : c)) };
+  return updateClub(w, fixture.away, (c) => book(c, month, 'travel', -travelPerGame(w, c.id)));
 }
 
 /** Monatsabschluss: laufende Einnahmen und Ausgaben, Vorstandsvertrauen. */

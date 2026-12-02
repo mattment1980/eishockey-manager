@@ -13,6 +13,7 @@ import { isHuman } from './managers.ts';
 import { rolePromiseFor } from './positions.ts';
 import { openSponsorTermine } from './sponsors/index.ts';
 import { EVT } from './config/events.ts';
+import { updateClub } from './update.ts';
 
 /**
  * Events (Meilenstein 10): planbare Termine und Zufallsereignisse mit Entscheidung.
@@ -288,7 +289,7 @@ export function applyEffects(world: World, clubId: string, effects: Effect[], ct
 }
 
 export function logEvent(world: World, clubId: string, entry: EventLog, doneId: string): World {
-  const w = { ...world, clubs: world.clubs.map((c) => (c.id === clubId ? { ...c, events: { ...c.events, log: [entry, ...c.events.log].slice(0, 40), done: [...c.events.done, { id: doneId, date: entry.date }].slice(-60) } } : c)) };
+  const w = updateClub(world, clubId, (c) => ({ ...c, events: { ...c.events, log: [entry, ...c.events.log].slice(0, 40), done: [...c.events.done, { id: doneId, date: entry.date }].slice(-60) } }));
   // Nachrichten nur für den Verein des Managers; KI-Vereine führen ihr Vereinsleben still
   return isHuman(w.clubs.find((c) => c.id === clubId)!) ? addNews(w, myNews(entry.date, `${entry.title}: ${entry.text}`, 'event')) : w;
 }
@@ -310,7 +311,7 @@ function runTermine(world: World, clubId: string, date: string): World {
     w = logEvent(w, clubId, { date, defId: def.id, title: def.label, text: out.text, tone: out.tone }, def.id);
     if (def.sponsorTermin) w = creditSponsorTermin(w, clubId, entry.sponsor);
   }
-  return { ...w, clubs: w.clubs.map((c) => (c.id === clubId ? { ...c, events: { ...c.events, plan: [] } } : c)) };
+  return updateClub(w, clubId, (c) => ({ ...c, events: { ...c.events, plan: [] } }));
 }
 
 /** Zufallsereignis würfeln (höchstens eines offen; Abstand 12–24 Tage) */
@@ -354,7 +355,7 @@ export function pendingCtx(world: World, clubId: string): { def: RandomDef; ctx:
 /** Entscheidung zu einem offenen Zufallsereignis */
 export function resolvePending(world: World, clubId: string, optionId?: string): World {
   const pc = pendingCtx(world, clubId);
-  const clear = (w: World) => ({ ...w, clubs: w.clubs.map((c) => (c.id === clubId ? { ...c, events: { ...c.events, pending: null } } : c)) });
+  const clear = (w: World) => (updateClub(w, clubId, (c) => ({ ...c, events: { ...c.events, pending: null } })));
   if (!pc) return clear(world);
   const opt = pc.def.options.find((o) => o.id === (optionId ?? pc.def.fallback)) ?? pc.def.options[0];
   const out = opt.resolve(pc.ctx);
@@ -380,7 +381,7 @@ export function runWeekEvents(world: World, date: string): World {
     w = runTermine(w, club.id, date);
     w = rollRandom(w, club.id, date);
     if (!isHuman(club) && w.clubs.find((c) => c.id === club.id)!.events.pending) w = resolvePending(w, club.id, aiAnswer(w, club.id));
-    w = { ...w, clubs: w.clubs.map((c) => (c.id === club.id ? { ...c, events: { ...c.events, week: start } } : c)) };
+    w = updateClub(w, club.id, (c) => ({ ...c, events: { ...c.events, week: start } }));
   }
   return w;
 }
@@ -421,7 +422,7 @@ export function planAiTermine(world: World, date: string): World {
     if (!pick) continue;
     const def = terminDef(pick.id)!;
     if (def.cost && club.finances.balance < def.cost * 5) continue;
-    w = { ...w, clubs: w.clubs.map((c) => (c.id === club.id ? { ...c, events: { ...c.events, plan: [pick!] } } : c)) };
+    w = updateClub(w, club.id, (c) => ({ ...c, events: { ...c.events, plan: [pick!] } }));
   }
   return w;
 }

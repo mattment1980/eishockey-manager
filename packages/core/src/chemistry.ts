@@ -3,6 +3,7 @@ import type { MatchResult } from './engine/types.ts';
 import { toDisplay } from './ratings.ts';
 import { CHEM_START, CHEM, MORALE } from './config/chemistry.ts';
 import { CAPTAIN_PICK } from './config/chemistry.ts';
+import { updateClub } from './update.ts';
 
 /**
  * Chemie & Moral (Light):
@@ -72,7 +73,7 @@ export function chooseCaptain(world: World, clubId: string, playerId: string | n
   if (!club?.matchplan) return world;
   const before = captainOf(world, club);
   const plan = { ...club.matchplan, captain: playerId };
-  let w: World = { ...world, clubs: world.clubs.map((c) => (c.id === clubId ? { ...c, matchplan: plan } : c)) };
+  let w: World = updateClub(world, clubId, (c) => ({ ...c, matchplan: plan }));
   const after = captainOf(w, w.clubs.find((c) => c.id === clubId)!);
   if (before && after && before.id !== after.id) {
     w = {

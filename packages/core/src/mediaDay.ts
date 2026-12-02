@@ -4,6 +4,7 @@ import { overall } from './ratings.ts';
 import { creditSponsorTermin } from './sponsors/index.ts';
 import { hash01 } from './calendar.ts';
 import { GOAL_TEXT } from './boardMeeting.ts';
+import { updateClub } from './update.ts';
 
 /**
  * Medientag (Sommerpause, Phase Saisonwechsel & Trainingsauftakt): Pressekonferenz mit drei Fragen,
@@ -95,7 +96,7 @@ export function answerPress(world: World, clubId: string, qId: string, answerId:
   const ans = item.q.answers.find((a) => a.id === answerId) ?? item.q.answers.find((a) => a.id === item.q.fallback)!;
   const res = ans.resolve(item.ctx);
   let w = applyEffects(world, clubId, res.effects, eventCtx(world, clubId, world.date, { subject: item.ctx.star ?? undefined }));
-  if (res.ambition !== undefined) w = { ...w, clubs: w.clubs.map((c) => (c.id === clubId ? { ...c, ambition: res.ambition! } : c)) };
+  if (res.ambition !== undefined) w = updateClub(w, clubId, (c) => ({ ...c, ambition: res.ambition! }));
   return updMedia(w, (m) => ({ ...m, press: { ...m.press, [qId]: { answer: ans.id, outcome: res.text, tone: res.tone } } }));
 }
 

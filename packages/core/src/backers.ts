@@ -17,10 +17,11 @@ import { leagueOfClub } from './leagues.ts';
 import { isHuman } from './managers.ts';
 import { addNews, myNews } from './news.ts';
 import { clamp } from './rng.ts';
+import { updateClub } from './update.ts';
 
 export type BackerAction = 'patron' | 'corporate' | 'donation';
 
-const setClub = (world: World, clubId: string, f: (c: Club) => Club): World => ({ ...world, clubs: world.clubs.map((c) => (c.id === clubId ? f(c) : c)) });
+const setClub = (world: World, clubId: string, f: (c: Club) => Club): World => (updateClub(world, clubId, (c) => f(c)));
 const k10 = (v: number) => Math.round(v / 10_000) * 10_000;
 
 function bookSubsidy(club: Club, month: string, amount: number): Club {

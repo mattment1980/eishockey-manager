@@ -10,6 +10,7 @@ import { clamp } from './rng.ts';
 import { addNews, myNews } from './news.ts';
 import { humanClub } from './managers.ts';
 import { INJ } from './config/injuries.ts';
+import { updateClub } from './update.ts';
 
 /**
  * Verletzungen und medizinische Abteilung (Meilenstein 9, Konzept „verletzungen-und-medizin“):
@@ -361,5 +362,5 @@ export function coverLineup(world: World, clubId: string, date = world.prepared 
     const o = world.players.find((p) => p.id === x.out), n = byId.get(x.in);
     return say(date, `Co-Trainer: Für ${o?.lastName ?? 'einen Abgang'} rückt ${n ? `${n.firstName} ${n.lastName}` : 'ein Ersatz'} in die Aufstellung.`, 'lineup.cover');
   });
-  return pushNews({ ...world, clubs: world.clubs.map((c) => (c.id === clubId ? { ...c, matchplan: plan } : c)) }, news);
+  return pushNews(updateClub(world, clubId, (c) => ({ ...c, matchplan: plan })), news);
 }

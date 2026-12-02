@@ -1,6 +1,7 @@
 import type { ClubStadium, StandValues } from '@ehm/schema';
 import { setInvestment, type InvestLevel, askBacker, type BackerAction, setSeasonPlan, type PlanAssumptions, acceptOffer, rejectOffer, negotiateOffer, autoDecide, businessManager, changePrices, setCateringMode, stadiumMonth } from '@ehm/core';
 import type { Act } from './types.ts';
+import { updateClub } from '@ehm/core';
 
 /** Eingaben rund um Sponsoren und Stadion */
 export interface BusinessActions {
@@ -32,12 +33,12 @@ export const businessActions = (act: Act): BusinessActions => ({
   rejectSponsor: (offerId) => act((w, clubId) => (clubId ? rejectOffer(w, clubId, offerId) : w)),
   negotiateSponsor: (offerId, ask) => act((w, clubId) => (clubId ? negotiateOffer(w, clubId, offerId, ask).world : w)),
   setSponsorPolicy: (patch) => act((w, clubId) => {
-    let x = { ...w, clubs: w.clubs.map((c) => (c.id === clubId ? { ...c, sponsors: { ...c.sponsors, ...patch } } : c)) };
+    let x = updateClub(w, clubId, (c) => ({ ...c, sponsors: { ...c.sponsors, ...patch } }));
     // Geschäftsführer übernimmt: offene Angebote sofort entscheiden
     if (clubId && patch.delegate && businessManager(x, clubId)) x = autoDecide(x, clubId, 'gm');
     return x;
   }),
-  setTicketPrices: (prices) => act((w, clubId) => ({ ...w, clubs: w.clubs.map((c) => (c.id === clubId ? changePrices(c, prices) : c)) })),
+  setTicketPrices: (prices) => act((w, clubId) => (updateClub(w, clubId, (c) => changePrices(c, prices)))),
   setStadium: (patch) => act((w, clubId) => {
     const x = {
       ...w,

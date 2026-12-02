@@ -7,6 +7,7 @@ import { useStore } from '../../store.tsx';
 import { SKATER_LABEL, GOALIE_LABEL, TRAIT_LABEL, POSITION_LABEL } from '../../labels.ts';
 import { fmt1 } from '../../format.ts';
 import type { WorkshopMode } from './Workshop.tsx';
+import { updatePlayer } from '@ehm/core';
 
 const POSITIONS: Position[] = ['C', 'LW', 'RW', 'LD', 'RD', 'G'];
 const PLAYER_TRAITS = TRAIT_IDS.slice(0, 15) as readonly TraitId[];
@@ -45,7 +46,7 @@ export function PlayerEditor({ mode }: { mode: WorkshopMode }) {
     if (!draft) return;
     if (!draft.firstName.trim() || !draft.lastName.trim()) return setMsg('Vor- und Nachname dürfen nicht leer sein.');
     if (!setup) {
-      editWorld((w) => ({ ...w, players: w.players.map((p) => (p.id === draft.id ? { ...p, firstName: draft.firstName.trim(), lastName: draft.lastName.trim() } : p)) }));
+      editWorld((w) => (updatePlayer(w, draft.id, (p) => ({ ...p, firstName: draft.firstName.trim(), lastName: draft.lastName.trim() }))));
       return setMsg('Gespeichert.');
     }
     const fixed = { ...draft, hidden: { ...draft.hidden, potential: Math.max(draft.hidden.potential, Math.round(overall(draft))) } };
