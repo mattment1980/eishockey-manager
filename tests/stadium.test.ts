@@ -2,11 +2,11 @@ import { describe, it, expect } from 'vitest';
 import type { World } from '@ehm/schema';
 import {
   playDays, homeGameForecast, seatsOf, pricesOf, changePrices, cateringOf, fanBaseChange, ACTIONS, TERMINE, ST, ENGINE_CONSTANTS as C,
-  setCateringMode, cateringMode, openSponsorTermine,
+  setCateringMode, cateringMode, openSponsorTermine, baseDemandOf, startFanBase, CATCHMENT, arenaPerGame,
 } from '@ehm/core';
 import { generateWorld, importWorldJson, exportWorldJson } from '@ehm/data';
 import { world, comp } from './helpers.ts';
-import { human60, humanStart } from './fixtures.ts';
+import { human60, humanStart, humanSeason } from './fixtures.ts';
 
 const human = (w: World, id: string): World => ({ ...w, clubs: w.clubs.map((c) => (c.id === id ? { ...c, controller: { type: 'human' as const } } : c)) });
 const firstHome = (w: World, clubId: string) => comp(w)!.fixtures.find((f) => f.home === clubId && !f.result)!;
@@ -127,5 +127,29 @@ describe('Stadion & Zuschauer', () => {
     const res = importWorldJson(JSON.stringify(raw));
     expect(res.ok).toBe(true);
     if (res.ok) for (const c of res.world.clubs) { expect(c.rivals.length).toBe(1); expect(c.arena.seats).toBeDefined(); }
+  });
+});
+
+describe('W-14 Einzugsgebiet, Playoffs, Hallenmiete', () => {
+  const club = (cityClass: 'A' | 'B' | 'C' | 'D' | 'E', fanBase: number, capacity = 6000) =>
+    ({ location: { cityClass, factor: null }, arena: { capacity }, fanBase }) as never;
+  it('Stadtgröße entscheidet, degressiv; Großstadt mit Fanbasis 100 kann ≈ 20.000 Plätze füllen', () => {
+    const pot = (['A', 'B', 'C', 'D', 'E'] as const).map((c) => baseDemandOf(club(c, 100), 1));
+    for (let i = 1; i < pot.length; i++) expect(pot[i]).toBeLessThan(pot[i - 1]);
+    expect(pot[0] / pot[4]).toBeLessThan(3); // nicht linear zur Einwohnerzahl (A > 500.000, E < 40.000)
+    expect(pot[0] * 1.35).toBeGreaterThan(19_000);
+    expect(baseDemandOf(club('A', 50), 1)).toBeLessThan(pot[0] / 2);
+    expect(baseDemandOf(club('C', 80), 3)).toBeLessThan(baseDemandOf(club('C', 80), 1));
+  });
+  it('Start-Fanbasis trifft die Startauslastung', () => {
+    const fb = startFanBase(6000, 'C', 2, 1);
+    expect(baseDemandOf(club('C', fb), 2) / 6000).toBeCloseTo(CATCHMENT.START_FILL[2], 2);
+  });
+  it('große Hallen zahlen je Platz mehr Miete, kleine wie bisher', () => {
+    const w = humanSeason();
+    const c = w.clubs[0];
+    const per = (cap: number) => arenaPerGame(w, { ...c, arena: { ...c.arena, capacity: cap } }) / cap;
+    expect(per(14_000)).toBeGreaterThan(per(6_000) * 1.3);
+    expect(per(3_000)).toBeCloseTo(per(6_000), 5);
   });
 });

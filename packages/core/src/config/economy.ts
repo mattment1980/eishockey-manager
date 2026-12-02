@@ -12,10 +12,10 @@ export const E = {
   ARENA_LEAGUE: { 1: 1, 2: 0.85, 3: 0.6, 4: 0.5 } as Record<number, number>,
   /**
    * W-14 (02.12.2026): Miete je Platz steigt mit der Hallengröße (große Arenen gehören Betreibergesellschaften).
-   * Faktor = (Plätze / ARENA_SIZE_REF) ^ ARENA_SIZE_EXP; 0 = wie vorher. Spanne 0–0,5
+   * Faktor = (Plätze / ARENA_SIZE_REF) ^ ARENA_SIZE_EXP, mindestens 1 (kleinere Hallen wie vorher); 0 = aus. Spanne 0–0,6
    */
   ARENA_SIZE_REF: 6_000,
-  ARENA_SIZE_EXP: 0.3,
+  ARENA_SIZE_EXP: 0.45,
   TRAVEL_PER_GAME: 5_500,
   /** Erwarteter Zusatzerlös (Playoffs, Zuschauerschwankung), um den die Sponsoren niedriger geplant werden */
   EXPECTED_PLAYOFF_SHARE: 150_000,
