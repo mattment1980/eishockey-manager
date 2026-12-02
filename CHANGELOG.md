@@ -4,6 +4,11 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 02.12.2026 **X-12 Parameter-Labor Stufe 1** (Zweig `x12-labor`, wartet auf Freigabe; nur Prüfskripte, Spiel unverändert):
+  - `scripts/labor.ts`: vergleicht Varianten von Stellschrauben mit der Basis im Langzeit-Test – Läufe parallel auf allen Kernen, Basis und Varianten je Code-Stand zwischengespeichert. Konsole: Kennzahlen im Ziel (Basis → Variante), Ampelwechsel und nennenswerte Unterschiede mit Einschätzung („klar“ ab 3 Welten, „Tendenz“ bei 2 Welten, sonst „eher Zufall“); vollständige Tabelle als `vergleich.md`/`.csv`.
+  - **Kurze Profile:** `schnell` (2 Welten × 3 Saisons, ≈ 3–5 Min je Variante), `mittel` (3 × 6), `voll` (5 × 10).
+  - **Fertige Varianten** (`scripts/labor-varianten.ts`): `aufsteiger-hart`, `aufsteiger-weich`, `miete-hoch`, `marketing-stark`, `konkurrenz-stark`, `auslaender-mehr`; eigene als JSON-Datei oder direkt als JSON.
+  - Auswertung des Langzeit-Tests in `scripts/langzeit-lib.ts` ausgelagert (gemeinsam für `langzeit-report.ts` und Labor); Kennzeichnungen für kürzere Läufe angepasst („Insolvenzen pro Welt (je 10 Saisons)“, „Marktpreis-Index am Ende“).
 - 02.12.2026 **Aufräumpaket X-14 + X-11** (online 02.12.2026, Zweig `aufraeumen`; reiner Umbau, Fingerabdruck gleich):
   - **X-14** Feste Zahlen der Zuschauerberechnung (`stadium/demand.ts`: Stimmung in der Halle, Gästefans, Preisgrenzen, Vorverkauf, Vorschläge des Geschäftsführers …) als `CROWD` in `config/stadium.ts`, Werte unverändert.
   - **X-11a** Helfer `updateClub(world, id, f)` / `updatePlayer` (`core/update.ts`) statt 35 wiederholter `clubs.map((c) => (c.id === … ? … : c))` in core, data und web.
