@@ -499,3 +499,6 @@ table.stats.plans th:first-child, table.stats.plans td:first-child { width: 3rem
   .ez-line, .ez-line.d, .ez-line.g { grid-template-columns: minmax(0, 1fr); padding: 0; }
   .ez-popup { grid-template-columns: 96px minmax(0, 1fr); }
 }
+.sheet.wide:has(> .ez) { max-width: min(1120px, 96vw); width: min(1120px, 96vw); }
+.ez .mag-ranking li { grid-template-columns: 2rem minmax(0, 1fr) auto 2.6rem; }
+.ez .mag-str { white-space: nowrap; font-variant-numeric: tabular-nums; }

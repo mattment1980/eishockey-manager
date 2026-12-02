@@ -27,8 +27,16 @@ export function condOk(c: MagCond | undefined, ctx: Ctx): boolean {
   return true;
 }
 
+/** Einzahl nach „1“: „1 Siege“ → „1 Sieg“ (Bausteine sind in der Mehrzahl geschrieben) */
+const SINGULAR: Record<string, string> = {
+  Siege: 'Sieg', Niederlagen: 'Niederlage', Pleiten: 'Pleite', Tore: 'Tor', Gegentore: 'Gegentor', Vorlagen: 'Vorlage', Assists: 'Assist',
+  Punkte: 'Punkt', Punkten: 'Punkt', Spiele: 'Spiel', Spielen: 'Spiel', Plätze: 'Platz', Ränge: 'Rang', Einsätzen: 'Einsatz', Einsätze: 'Einsatz', Zählern: 'Zähler',
+};
+const ONE = new RegExp(`(^|[^\\d,.+-])1 (${Object.keys(SINGULAR).join('|')})\\b`, 'g');
+export const singular = (text: string) => text.replace(ONE, (_, pre, w) => `${pre}1 ${SINGULAR[w]}`);
+
 /** Text mit Platzhaltern füllen (fehlende bleiben stehen – der Test fängt sie) */
-export const fill = (text: string, vars: Vars) => text.replace(PH, (m, k) => (vars[k] == null || vars[k] === '' ? m : String(vars[k])));
+export const fill = (text: string, vars: Vars) => singular(text.replace(PH, (m, k) => (vars[k] == null || vars[k] === '' ? m : String(vars[k]))));
 
 /**
  * Schreiber einer Ausgabe: wählt je Platz einen passenden Baustein, meidet kürzlich benutzte (recent, älteste zuerst)
