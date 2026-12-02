@@ -17,7 +17,7 @@ Stand: 02.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 
 **Paket „Woche & Feed“** (Matthias 02.12.2026) – gebaut auf Zweig `feature/woche-und-feed`, wartet auf Abnahme der Bildschirmfotos und „Deploy“ (Details `CHANGELOG.md`). Nach dem Merge: T-19 und L-07 streichen.
 - **T-19** Seite „Woche“ nach Entwurf · M · gebaut
-- **L-07** Social-Media-Feed · M · gebaut; Bilder (Pakete 19/20, Projekt `social-feed.md`) liefert Matthias
+- **L-07** Social-Media-Feed · M · gebaut, Bilder (Pakete 19/20) eingebaut
 
 ## 2 · Offene ToDos / Issues
 
