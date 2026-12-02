@@ -5,7 +5,7 @@ Stand: 02.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 ## Regeln (Entscheidung Matthias 30.11.2026)
 
 - **Eine Liste:** nur diese Datei. Konzeptdokumente enthalten nur Konzept und Entscheidungen; „Offen“-Abschnitte wandern hierher. `docs/uebergabe.md` verweist nur auf Fach 1. Erledigtes → `CHANGELOG.md` (hier streichen).
-- **Feature-Pause (Matthias 01.12.2026) – aufgehoben 02.12.2026.** Nächstes Paket „Woche & Feed“, danach L-02 → S-01 → S-02.
+- **Feature-Pause (Matthias 01.12.2026) – aufgehoben 02.12.2026.** Paket „Woche & Feed“ online 02.12.2026, danach L-02 → S-01 → S-02.
 - **Nur Entwicklung des Spiels:** Tests mit Testspielern (Auswahl, Termin, Ablauf) plant Matthias separat – nicht Teil dieser Liste.
 - **Eintrag = eine Zeile:** `Kennung · Titel · Größe (S/M/L) · Verweis`. Kennungen bleiben fest, auch wenn ein Punkt das Fach wechselt; neue Kennung = nächste freie Nummer im Bereich.
 - **Bereiche:** W Wirtschaft · L Live-Spiel · E Events · S Spiel/Kader/Markt · M Spielsimulation (Engine, Fitness, Form) · G Grafik/Sound · T Tutorial/UX · X Technik/Doku
@@ -15,9 +15,7 @@ Stand: 02.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 
 ## 1 · Jetzt (höchstens 3, mit „fertig, wenn …“)
 
-**Paket „Woche & Feed“** (Matthias 02.12.2026) – gebaut auf Zweig `feature/woche-und-feed`, wartet auf Abnahme der Bildschirmfotos und „Deploy“ (Details `CHANGELOG.md`). Nach dem Merge: T-19 und L-07 streichen.
-- **T-19** Seite „Woche“ nach Entwurf · M · gebaut
-- **L-07** Social-Media-Feed · M · gebaut, Bilder (Pakete 19/20) eingebaut
+Leer – nächste Triage (Reihenfolge laut Fach 4: L-02 → S-01 → S-02).
 
 ## 2 · Offene ToDos / Issues
 
