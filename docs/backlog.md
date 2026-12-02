@@ -15,7 +15,7 @@ Stand: 02.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 
 ## 1 · Jetzt (höchstens 3, mit „fertig, wenn …“)
 
-- **W-14** Zuschauer, Playoffs, Hallenmiete gebaut (Zweig `w14`), wartet auf Freigabe – fertig, wenn online (Details CHANGELOG 02.12.2026). Offen daraus: die festen Zahlen in `stadium/demand.ts` nach `config/stadium.ts` holen (Review 3, eigener Umbau X-14).
+Leer – W-14 online 02.12.2026 (siehe CHANGELOG); Langzeit-Test dazu läuft; nächste Triage.
 
 
 ## 2 · Offene ToDos / Issues

@@ -4,7 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
-- 02.12.2026 **W-14 Zuschauer, Playoffs, Hallenmiete** (Zweig `w14`, wartet auf Freigabe; Entscheidungen Matthias 02.12.2026):
+- 02.12.2026 **W-14 Zuschauer, Playoffs, Hallenmiete** (online 02.12.2026, Zweig `w14`; Entscheidungen Matthias 02.12.2026):
   - **Einzugsgebiet:** Grundnachfrage = Potenzial der Stadt (Einwohnerklasse A–E, degressiv: 15.000 / 11.000 / 8.800 / 7.200 / 5.800 bei Fanbasis 100 in Liga 1) × Ligaebene (1 / 0,85 / 0,7) × Kurve der Fanbasis (neue Datei `stadium/catchment.ts`, `CATCHMENT` in `config/stadium.ts`). Großstadt mit Fanbasis 100 und allem „sehr gut“ ≈ 20.000 Zuschauer. Gilt auch für Planung und Dauerkarten-Prognose. Weltgenerator: Fanbasis aus Stadt, Halle und Liga, sodass die Halle zu Beginn passend gefüllt ist (`CATCHMENT.START_FILL` 76/72/66 % Grundnachfrage). Bestehende Spielstände: die Fanbasis bleibt, die Nachfrage richtet sich ab sofort nach der Stadt (Vereine in Großstädten mehr, in kleinen Orten mit großer Halle weniger Zuschauer).
   - **Fanbasis je Saisonwechsel:** Konkurrenz in großen Städten (A −0,7 … E +0,25 Punkte) und Marketing (niedrig/hoch −0,6/+0,6); Marketing kostet in großen Städten mehr (A × 1,6 … E × 0,75).
   - **Playoffs:** Zuschlag je Runde statt Grundwert + Runde (Achtel 18 %, Viertel 28 %, Halb 42 %, Finale 60 %); **Dauerkarten gelten auch in den Playoffs** (Text Medientag angepasst). Gemessen (2 Welten): Liga 1 Viertel/Halb/Finale 88/97/99 %, Liga 2 86/94/100 %.
