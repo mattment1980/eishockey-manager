@@ -14,6 +14,8 @@ export const LAB_PARAMS: LabParam[] = [
   P('Spiel', 'C.DAY_FORM_SD', 'Tagesform (Streuung)', 0, 0.2, 0.01, 'Zufällige Tagesform je Team und Spiel – mehr = mehr Überraschungen'),
   P('Spiel', 'C.GOALIE_FORM_SD', 'Torhüter-Tagesform', 0, 0.25, 0.01, 'Streuung der Torhüterleistung je Spiel'),
   P('Spiel', 'C.SHOT_PER_ACTION', 'Schüsse je Angriffsaktion', 0.2, 0.45, 0.01, 'Mehr = mehr Schüsse und Tore'),
+  P('Spiel', 'C.MISS_BASE', 'Fehlschüsse (Grundwert)', 0.2, 0.4, 0.01, 'Anteil der Schüsse am Tor vorbei – mehr = weniger Tore'),
+  P('Spiel', 'C.MISS_REL', 'Fehlschüsse: Bezug Gegnerabwehr', 0, 1, 0.1, '0 = Genauigkeit gegen festen Wert (starke Ligen treffen öfter), 1 = gegen die Abwehr des Gegners'),
   P('Spiel', 'C.HOME_BASE', 'Heimvorteil (Grundwert)', 0, 0.03, 0.001, 'Heimvorteil ohne Zuschauer'),
   P('Spiel', 'C.HOME_CROWD', 'Heimvorteil durch volle Halle', 0, 0.05, 0.001, 'Zusätzlicher Heimvorteil bei voller Halle'),
   P('Spiel', 'C.AUTO_PULL_GA_EARLY', 'Torhüterwechsel ab Gegentoren', 3, 8, 1, 'Ab so vielen Gegentoren (bis Minute 40) wechselt der Trainer den Torhüter'),
