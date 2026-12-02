@@ -43,6 +43,26 @@ export const VARIANTEN: Record<string, Variante> = {
     text: 'Mehr Tagesform-Zufall bei Team und Torhüter (0,08 / 0,10 → 0,12 / 0,14)',
     params: { 'C.DAY_FORM_SD': 0.12, 'C.GOALIE_FORM_SD': 0.14 },
   },
+  'fehlschuss-relativ': {
+    text: 'Fehlschüsse hängen von Genauigkeit gegen die gegnerische Abwehr ab statt vom festen Wert (bessere Ligen schießen nicht mehr automatisch genauer)',
+    params: { 'C.MISS_REL': 1 },
+  },
+  'fehlschuss-relativ-2': {
+    text: 'Wie fehlschuss-relativ, dazu Grund-Fehlschussquote 0,30 → 0,28',
+    params: { 'C.MISS_REL': 1, 'C.MISS_BASE': 0.28 },
+  },
+  'fehlschuss-relativ-a': {
+    text: 'Fehlschüsse relativ, Genauigkeit wirkt schwächer (0,14 → 0,10), Grundquote 0,30 → 0,31',
+    params: { 'C.MISS_REL': 1, 'C.MISS_ACC': 0.1, 'C.MISS_BASE': 0.31 },
+  },
+  'fehlschuss-relativ-b': {
+    text: 'Fehlschüsse relativ, Genauigkeit wirkt deutlich schwächer (0,14 → 0,08)',
+    params: { 'C.MISS_REL': 1, 'C.MISS_ACC': 0.08 },
+  },
+  'tore-weniger-l1': {
+    text: 'Nur Torquote insgesamt senken (alle Q-Werte × 0,94) – zum Vergleich',
+    params: { 'C.Q_SLOT': 0.1128, 'C.Q_CIRCLE': 0.05236, 'C.Q_POINT': 0.02444, 'C.Q_REBOUND': 0.2162 },
+  },
 };
 
 /** Laufzeit-Profile: Welten × Saisons (Laufzeit grob bei 2 Kernen; mehr Kerne = schneller), Basis wird zwischengespeichert */

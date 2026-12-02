@@ -75,7 +75,15 @@ export const C = {
   Q_RUSH_BONUS: 0.04,
   Q_TURNOVER_BONUS: 0.05,
   BLOCK: { slot: 0.12, circle: 0.24, point: 0.38, rebound: 0.05 },
-  MISS_BASE: 0.3,
+  /** Grundquote Fehlschüsse; 0,30 → 0,31 (Balancing Tore 02.12.2026, mit MISS_REL) */
+  MISS_BASE: 0.31,
+  /** Wirkung der Schussgenauigkeit auf Fehlschüsse (je 50 Punkte über dem Bezug weniger Fehlschüsse). Spanne 0,05–0,2;
+   *  0,14 → 0,10 (02.12.2026: mit Bezug Gegnerabwehr sonst zu viele Kantersiege und zu viel Stärkewirkung) */
+  MISS_ACC: 0.1,
+  /** Bezug der Schussgenauigkeit: 0 = fester Wert 100 (bessere Ligen treffen öfter das Tor → mehr Tore), 1 = Abwehr des Gegners
+   *  (Schussblocken/Stellungsspiel; ligaunabhängig). Spanne 0–1; 0 → 1 (02.12.2026: Liga 1 hatte 9 % mehr Tore als Liga 2,
+   *  Langzeit-Test Tore/Spiel L1/L2/L3 6,36/5,91/5,49 → 6,08/5,84/6,11) */
+  MISS_REL: 1,
   REBOUND_BASE: 0.2,
   FREEZE: 0.55,
 

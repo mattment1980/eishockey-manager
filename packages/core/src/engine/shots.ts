@@ -76,7 +76,9 @@ export function shot(this: MatchSim, a: Side, q: Quality | 'reboundQ'): Next {
   const blockSkill = this.group(b, this.all(ob), { shotBlocking: 0.6, defPositioning: 0.4 });
   const pBlock = clamp(C.BLOCK[loc] * (0.7 + 0.6 * (blockSkill / 200)) * (tb.defensiveZone === 'swarm' ? 0.85 : 1), 0, 0.6);
   const acc = sp.skater.shotAccuracy * this.mult(a, shooter);
-  const pMiss = clamp(C.MISS_BASE - 0.14 * ((acc - 100) / 50), 0.15, 0.55);
+  // Bezug der Schussgenauigkeit: fest 100 (MISS_REL 0) oder die Abwehr des Gegners (MISS_REL 1) – siehe config/engine.ts
+  const missRef = 100 + C.MISS_REL * (blockSkill - 100);
+  const pMiss = clamp(C.MISS_BASE - C.MISS_ACC * ((acc - missRef) / 50), 0.15, 0.55);
   const xg = qs * (1 - pBlock) * (1 - pMiss);
 
   const st = this.ps.get(shooter)!;
