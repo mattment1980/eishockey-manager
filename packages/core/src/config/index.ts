@@ -15,3 +15,4 @@ export * from './economy.ts';
 export * from './board.ts';
 export * from './season.ts';
 export * from './news.ts';
+export * from './scouting.ts';

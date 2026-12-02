@@ -16,7 +16,7 @@ Nachschlagen bei Bedarf. Arbeitsregeln und Wegweiser stehen in `CLAUDE.md`, Stel
 | `packages/data` | Weltgenerator, Namen, Import/Export + Migration v1→v22 (`io.ts`), Ligensystem und Vereinsvorlagen (`leagueSystem.ts`), CSV mit Spaltenzuordnung (`csv.ts`), Datensatz-Neuaufbau (`rebuild.ts`), Nachwuchsjahrgang (`youth.ts`), Saisonwechsel (`transition.ts`), Sommerpause-Ablauf (`offseason.ts`) |
 | `apps/web` | Oberfläche (Hauptmenü, Spiel, Datenwerkstatt; `views/` mit einem Ordner je Bereich: `club`, `squad`, `lineup`, `training`, `staff`, `matchday`, `offseason`, `league`, `workshop`, `menu`); `store.tsx` = Spielstand mit Aktions-Warteschlange (Eingaben während einer Simulation werden danach erneut angewendet), Aktionen gruppiert in `store/*Actions.ts`, Export/Import als Datei; `ui.tsx` = globale Fenster (`components/PlayerProfile`, `ClubSheet`, `HoverLayer`), `PlayerName`/`ClubName` für klickbare Namen, `data-tip` für Tooltips; Stimmungsbilder über `images.ts` + `components/Scene.tsx`; CSS in `styles/` (base, views mit 10 Bereichsdateien, components, features) |
 | `apps/sim-cli` | `pnpm sim generate | match | season | calibrate | seasons` |
-| `tests/` | eine Datei je Bereich (Stand 30.11.2026: 106 Tests in 15 Dateien), vorgerechnete Testwelten `fixtures.ts` |
+| `tests/` | eine Datei je Bereich (Stand 02.12.2026: 149 Tests in 20 Dateien, ≈ 85 s; `check:full` ≈ 3 Min.), vorgerechnete Testwelten `fixtures.ts` |
 
 ## Ablauf eines Spieltags (`playDay` in `matchday.ts`)
 

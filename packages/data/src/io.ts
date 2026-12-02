@@ -136,8 +136,9 @@ export function ensureChemistry(world: World): World {
 }
 
 /** Welt als JSON exportieren (Grundlage für Datenpakete und Spielstände). */
+/** Spielstand als Datei: kompakt ohne Einrückung (eingerückt wäre er ≈ 2,4× so groß, Review 3 / X-10) */
 export function exportWorldJson(world: World): string {
-  return JSON.stringify(world, null, 2);
+  return JSON.stringify(world);
 }
 
 export type ImportResult =
@@ -160,7 +161,9 @@ export interface FeedbackInfo {
 
 /** Feedback-Datei: Beschreibung oben (lesbar), Spielstand darunter (über „Spiel laden“ direkt ladbar) */
 export function feedbackJson(world: World, info: FeedbackInfo): string {
-  return JSON.stringify({ format: FEEDBACK_FORMAT, ...info, schemaVersion: world.schemaVersion, gameDate: world.date, world }, null, 1);
+  // Kopf eingerückt (lesbar), Spielstand kompakt (X-10)
+  const head = JSON.stringify({ format: FEEDBACK_FORMAT, ...info, schemaVersion: world.schemaVersion, gameDate: world.date }, null, 1);
+  return `${head.slice(0, -2)},\n "world": ${JSON.stringify(world)}\n}`;
 }
 
 /** Welt aus JSON importieren und gegen das Schema prüfen (auch aus einer Feedback-Datei). */

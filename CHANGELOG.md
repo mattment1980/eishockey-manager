@@ -4,6 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 02.12.2026 **X-10 aus Architektur-Review 3** (online 02.12.2026): Spielstand-Export und Datensatz (Werkstatt) als kompaktes JSON statt eingerückt – Saisonende 16,9 → 7,0 MB; Feedback-Datei: Kopf (Beschreibung, Kategorie, Gerät) weiter lesbar eingerückt, Spielstand kompakt, weiter über „Spiel laden“ ladbar. `config/index.ts` sammelt jetzt auch `scouting.ts`. Neues Mess-Skript `npx tsx scripts/perf-check.ts [seed] [saisons]` (Weltaufbau, Spieltag, Saison, Sommerpause, Spielstandgröße). `docs/aufbau.md` und `CLAUDE.md` (Prüfskripte) nachgezogen. Reiner Umbau, Fingerabdruck gleich. Review-Bericht im Projekt `architektur-review.md`, Folgepunkte X-11 bis X-13 im Backlog.
 - 01.12.2026 **S-20 Auto-Aufstellung** (online 02.12.2026, Zweig `s20-aufstellung`; Entscheidung Matthias 01.12.2026):
   - `autoMatchplan` vergibt Sturm- und Abwehrplätze jetzt **gemeinsam** (alle Paarungen Spieler–Platz, die beste zuerst) statt Seite für Seite – die zuerst besetzte Seite nimmt der anderen keine Spieler mehr weg. Stammposition zuerst, fremde Position nur mit **≥ 2 Stärkepunkten Vorsprung** (`LINEUP.OFF_POSITION_MARGIN` 20 in `config/engine.ts`). **Fitness und Form/Moral** zählen leicht mit (`LINEUP.CONDITION_WEIGHT` 0,5 = halbe Spielwirkung), auch für die Reihenfolge der Reihen.
   - Ausfall-Ersatz (`coverPlan`, „KI stellt auf“, „Schnell weiter“) sucht den Ersatz für den freien Platz nach derselben Regel statt einfach den stärksten freien Spieler.

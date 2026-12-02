@@ -30,10 +30,6 @@ Vorschlag 01.12.2026: W-14 Zuschauer/Hallenmiete (eigene Lieferung), T-18 + S-21
 - **S-21** Namen wiederholen sich zu oft – Namensdatenbank erweitern · M · `packages/data/src/names.ts`: deutsch 40 Vor-/50 Nachnamen, übrige Herkünfte nur 5–15 je Liste; Ziel deutlich mehr je Herkunft (z. B. 150+/250+ deutsch, 40+/60+ sonst) und Doppelte (gleicher Vor- + Nachname) bei der Erzeugung vermeiden; gilt für neue Spieler/Talente, bestehende Spielstände unverändert
 
 
-**Aus dem Architektur-Review 3 (02.12.2026, Projekt `architektur-review.md`)**
-
-- **X-10** Export/Feedback-Datei kompakt statt eingerückt (`exportWorldJson` in `data/io.ts`: 16,9 → 7,0 MB am Saisonende, gepackt wären es 1,4 MB) · dazu `docs/aufbau.md` (149 Tests/20 Dateien) und `config/index.ts` (+ `scouting.ts`) nachziehen; Mess-Skript `scripts/perf-check.ts` (Zweig `perf-check`) übernehmen · S
-
 ## 3 · Balancing-Issues (Prio 2, nach den Offenen ToDos)
 
 - **S-18** Strategien nach Balancing 2: All-in steigt in Liga 2 dreimal auf (Kontrolle 1) – das Skript erhöht den Gehaltsrahmen selbst, die 5 %-Regel greift dort nicht; Endkonto −3,4 Mio. € gegenüber unverändert · S · Messung anpassen (Ausgaben über dem Rahmen statt höherer Rahmen)
