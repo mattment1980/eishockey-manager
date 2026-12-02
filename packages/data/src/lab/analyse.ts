@@ -32,7 +32,8 @@ export const T: Target[] = [
   { key: 'ga6', label: 'Torhüter mit 6+ Gegentoren', unit: '%', lo: 4, hi: 10, group: 'Spiel' },
   { key: 'pulled', label: 'Torhüterwechsel', unit: '%', lo: 8, hi: 15, group: 'Spiel' },
   { key: 'p1', label: 'Siegchance bei +1 Stärkepunkt', unit: '%', lo: 60, hi: 63, group: 'Ausgeglichenheit' },
-  { key: 'p3', label: 'Siegchance bei +3 Stärkepunkten', unit: '%', lo: 75, hi: 80, group: 'Ausgeglichenheit' },
+  // 75–80 → 78–84 (Matthias 02.12.2026): geschätzter Wert; maßgeblich ist „Top 4 gegen Bottom 4“, das an der echten DEL geprüft ist
+  { key: 'p3', label: 'Siegchance bei +3 Stärkepunkten', unit: '%', lo: 78, hi: 84, group: 'Ausgeglichenheit' },
   // Echte DEL 2022/23–2025/26 (252 Spiele, Recherche 02.12.2026): Top 4 gewinnen 77 % gegen die Bottom 4 (Saisons 72–81 %)
   { key: 'top4', label: 'Top 4 gewinnen gegen Bottom 4 (Hauptrunde)', unit: '%', lo: 74, hi: 80, group: 'Ausgeglichenheit' },
   // DEL 2024/25: 13 von 64 dieser Spiele in Verlängerung/Penaltyschießen, Favorit gewann davon 8
