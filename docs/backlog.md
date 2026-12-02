@@ -15,7 +15,7 @@ Stand: 02.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 
 ## 1 · Jetzt (höchstens 3, mit „fertig, wenn …“)
 
-- **T-18 + S-21** gebaut (Zweig `t18-s21`), wartet auf Freigabe – fertig, wenn online (Details CHANGELOG 02.12.2026).
+Leer – T-18 + S-21 online 02.12.2026 (siehe CHANGELOG); nächste Triage.
 
 Danach (Triage 02.12.2026): **W-14** Zuschauer/Hallenmiete als eigene Lieferung.
 
