@@ -2,10 +2,10 @@ import type { World, Club, Player, TraitId, EventLog, Fixture } from '@ehm/schem
 import { fixturesOfClub } from './leagues.ts';
 import type { MatchResult } from './engine/types.ts';
 import type { LedgerCategory } from './economy.ts';
-import { bookExpense } from './economy.ts';
+import { bookExpense } from './ledger.ts';
 import { addDays, daysBetween, hash01 } from './calendar.ts';
 import { pairKey, CHEM_START, hasTrait } from './chemistry.ts';
-import { mondayOf, gamesInWeek } from './training.ts';
+import { mondayOf, gamesInWeek } from './week.ts';
 import { creditSponsorTermin } from './sponsors/index.ts';
 import { clamp } from './rng.ts';
 import { addNews, myNews } from './news.ts';
@@ -182,7 +182,7 @@ export function eventCtx(world: World, clubId: string, date: string, extra: Part
 }
 
 /** Abnutzung eines Termins: 1 = volle Wirkung */
-export const wear = (ctx: EventCtx, id: string) => Math.pow(EVT.WEAR, ctx.recent(id, 4));
+export { wear } from './eventWear.ts';
 
 /** Terminplätze in einer Woche (jeder ersetzt eine Trainingseinheit) */
 export const terminSlots = (games: number) => (games >= 3 ? 1 : 2);

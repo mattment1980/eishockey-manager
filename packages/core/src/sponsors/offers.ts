@@ -19,23 +19,7 @@ export function sponsorAnnual(club: Club, season: number): number {
   return deals.reduce((s, d) => s + d.base * (d.slot === 'business' ? 0.8 + club.mood.sponsors / 250 : 1), 0);
 }
 
-/** Geschäftsführer des Vereins (Vermarktung 1–20) oder null */
-export function businessManager(world: World, clubId: string) {
-  const gm = world.staff.find((s) => s.contract?.clubId === clubId && s.role === 'manager');
-  return gm ? { staff: gm, skill: toDisplay(gm.ratings.business) } : null;
-}
-
-/** Sponsorenmanager des Vereins (Vermarktung 1–20) oder null */
-export function sponsorManager(world: World, clubId: string) {
-  const s = world.staff.find((x) => x.contract?.clubId === clubId && x.role === 'sponsorManager');
-  return s ? { staff: s, skill: toDisplay(s.ratings.business) } : null;
-}
-
-/** Faktor „Sponsorenarbeit“ im Marktwert (ohne Sponsorenmanager unter 1) */
-export function sponsorWork(world: World, clubId: string): number {
-  const s = sponsorManager(world, clubId);
-  return s ? 1 + (s.skill - SPONSOR_WORK.PIVOT) * SPONSOR_WORK.PER_POINT : SPONSOR_WORK.NONE;
-}
+export { businessManager, sponsorManager, sponsorWork } from './people.ts';
 
 /** Ruf nach Zwangsabstieg/Insolvenz: Faktor auf neue Angebote */
 export function stainFactor(world: World, club: Club): number {

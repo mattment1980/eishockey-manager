@@ -6,7 +6,7 @@
 import type { Club, Player, World } from '@ehm/schema';
 import { AI_MONEY } from '../config/economy.ts';
 import { TARGET } from '../config/market.ts';
-import { bookExpense } from '../economy.ts';
+import { bookExpense } from '../ledger.ts';
 import { seasonOutlook } from '../budget.ts';
 import { payFactorOf } from '../leagues.ts';
 import { overall } from '../ratings.ts';
