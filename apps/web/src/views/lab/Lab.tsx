@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { LAB } from '@ehm/data';
 import { download } from '../../download.ts';
 import { cachedBasis, rememberBasis, runJobs, workerCount, type Job } from '../../lab/runner.ts';
+import { SeriesPanel } from './Series.tsx';
 
 type Params = Record<string, number>;
 const fmt = (x: number, step = 0.01) => {
@@ -26,6 +27,7 @@ export function Lab({ onClose }: { onClose: () => void }) {
   const [state, setState] = useState<{ phase: 'idle' | 'running' | 'done' | 'error'; done: number; total: number; message?: string }>({ phase: 'idle', done: 0, total: 0 });
   const [result, setResult] = useState<ReturnType<typeof LAB.vergleiche> | null>(null);
   const [all, setAll] = useState(false);
+  const [mode, setMode] = useState<'langzeit' | 'serie'>('langzeit');
   const stopRef = useRef<() => void>(() => {});
 
   const changed = LAB.LAB_PARAMS.filter((p) => Math.abs(vals[p.path] - base[p.path]) > 1e-12);
@@ -83,6 +85,11 @@ export function Lab({ onClose }: { onClose: () => void }) {
         </div>
       </header>
 
+      <nav className="lab-tabs">
+        <button className={mode === 'langzeit' ? 'active' : ''} onClick={() => setMode('langzeit')}>Langzeit-Test<small>ganze Welten über mehrere Saisons</small></button>
+        <button className={mode === 'serie' ? 'active' : ''} onClick={() => setMode('serie')}>Spielserie<small>zwei Teams n-mal, Szenarien und Stufen</small></button>
+      </nav>
+
       <section className="card lab-bar">
         <label>Vorlage
           <select defaultValue="" onChange={(e) => { if (e.target.value === '__reset') setVals(base); else loadPreset(e.target.value); e.target.value = ''; }}>
@@ -91,11 +98,11 @@ export function Lab({ onClose }: { onClose: () => void }) {
             <option value="__reset">Alles zurücksetzen</option>
           </select>
         </label>
-        <label>Umfang
+        {mode === 'langzeit' && <label>Umfang
           <select value={profil} onChange={(e) => setProfil(e.target.value as keyof typeof LAB.PROFILE)} disabled={running}>
             {Object.entries(LAB.PROFILE).map(([k, v]) => <option key={k} value={k}>{k}: {v.welten} Welten × {v.saisons} Saisons</option>)}
           </select>
-        </label>
+        </label>}
         <div className="lab-count"><strong>{changed.length}</strong> geändert</div>
       </section>
 
@@ -129,7 +136,9 @@ export function Lab({ onClose }: { onClose: () => void }) {
         })}
       </div>
 
-      <section className="card lab-run">
+      {mode === 'serie' && <SeriesPanel current={scenario} />}
+
+      {mode === 'langzeit' && <section className="card lab-run">
         <h3>Szenario</h3>
         <pre className="lab-json">{changed.length ? JSON.stringify(scenario, null, 1) : '{} – noch nichts geändert'}</pre>
         <div className="row-gap wrap">
@@ -147,9 +156,9 @@ export function Lab({ onClose }: { onClose: () => void }) {
           <div className="lab-progress"><div style={{ width: `${(100 * state.done) / Math.max(1, state.total)}%` }} /><span>{state.done} / {state.total} Saisons</span></div>
         )}
         {state.phase === 'error' && <p className="loss">Fehler: {state.message}</p>}
-      </section>
+      </section>}
 
-      {result && (
+      {mode === 'langzeit' && result && (
         <section className="card lab-result">
           <h3>Ergebnis</h3>
           <p>Kennzahlen im Ziel: Basis <strong>{result.gruenBasis}</strong> → Variante <strong>{result.gruenVariante}</strong> von {result.zeilen.length}</p>

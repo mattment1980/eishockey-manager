@@ -35,3 +35,18 @@ describe('Parameter-Labor', () => {
     }
   });
 });
+
+describe('Spielserie', () => {
+  it('ist wiederholbar, setzt Werte zurück und liefert stimmige Kennzahlen', () => {
+    const cs = LAB.labClubs(2026);
+    const o = { worldSeed: 2026, home: cs[0].id, away: cs[1].id, games: 6, params: { 'C.K': 0.12 } };
+    const k = LAB.readParam('C.K');
+    const a = LAB.matchSeries(o), b = LAB.matchSeries(o);
+    expect(a).toEqual(b);
+    expect(LAB.readParam('C.K')).toBe(k);
+    expect(a.homeWins + a.awayWins).toBe(6);
+    const m = LAB.seriesSummary(a);
+    expect(m.homeWinLo).toBeLessThanOrEqual(m.homeWinPct);
+    expect(m.homeWinHi).toBeGreaterThanOrEqual(m.homeWinPct);
+  });
+});
