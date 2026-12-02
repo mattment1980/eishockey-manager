@@ -4,7 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
-- 02.12.2026 **Aufräumpaket X-14 + X-11** (Zweig `aufraeumen`, wartet auf Freigabe; reiner Umbau, Fingerabdruck gleich):
+- 02.12.2026 **Aufräumpaket X-14 + X-11** (online 02.12.2026, Zweig `aufraeumen`; reiner Umbau, Fingerabdruck gleich):
   - **X-14** Feste Zahlen der Zuschauerberechnung (`stadium/demand.ts`: Stimmung in der Halle, Gästefans, Preisgrenzen, Vorverkauf, Vorschläge des Geschäftsführers …) als `CROWD` in `config/stadium.ts`, Werte unverändert.
   - **X-11a** Helfer `updateClub(world, id, f)` / `updatePlayer` (`core/update.ts`) statt 35 wiederholter `clubs.map((c) => (c.id === … ? … : c))` in core, data und web.
   - **X-11b** Import-Kreis in `core` aufgelöst (vorher 34 Dateien in einem Kreis, jetzt keiner): Blattdateien `ledger.ts` (Buchungsarten, `bookExpense`), `week.ts` (`mondayOf`, `gamesInWeek`), `eventWear.ts`, `sponsors/people.ts` (Geschäftsführer, Sponsorenmanager); alte Fundorte exportieren weiter. Neuer Test `tests/architektur.test.ts` fängt neue Kreise.

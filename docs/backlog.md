@@ -15,7 +15,7 @@ Stand: 02.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 
 ## 1 · Jetzt (höchstens 3, mit „fertig, wenn …“)
 
-- **Aufräumpaket X-14 + X-11** gebaut (Zweig `aufraeumen`), wartet auf Freigabe – fertig, wenn online (Details CHANGELOG 02.12.2026).
+Leer – Aufräumpaket X-14 + X-11 online 02.12.2026 (siehe CHANGELOG); nächste Triage (Vorschlag: Seite „Woche“ T-19/T-10/L-07).
 
 
 ## 2 · Offene ToDos / Issues
