@@ -48,7 +48,8 @@ const T: Target[] = [
   { key: 'p3', label: 'Siegchance bei +3 Stärkepunkten', unit: '%', lo: 75, hi: 80, group: 'Ausgeglichenheit' },
   { key: 'champs', label: 'Verschiedene Meister in 10 Saisons', unit: '', lo: 4, hi: 999, group: 'Ausgeglichenheit' },
   { key: 'ppgSpread', label: 'Punkte/Spiel: Erster minus Letzter', unit: '', lo: 0.9, hi: 1.6, group: 'Ausgeglichenheit' },
-  { key: 'promoSurvive', label: 'Aufsteiger hält die Klasse', unit: '%', lo: 40, hi: 60, group: 'Auf- und Abstieg' },
+  // Ziel nach echter Bilanz 2017–2026 (Recherche 02.12.2026): DEL 2 von 3 Aufsteigern im 1. Jahr gehalten, DEL2 ≈ 85–90 %
+  { key: 'promoSurvive', label: 'Aufsteiger hält die Klasse', unit: '%', lo: 60, hi: 90, group: 'Auf- und Abstieg', byLv: { 1: [60, 80], 2: [70, 90] } },
   { key: 'strDrift', label: 'Stärke-Drift über die Saisons (letzte minus erste)', unit: 'Pkt', lo: -0.5, hi: 0.5, group: 'Liga-Gefüge' },
   { key: 'strAvg', label: 'Durchschnittsstärke der Liga', unit: 'Pkt', lo: -99, hi: 99, group: 'Liga-Gefüge' },
   { key: 'fit', label: 'Fitness vor dem Spiel (Ø)', unit: '%', lo: 88, hi: 92, group: 'Fitness und Verletzungen' },

@@ -4,6 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 02.12.2026 Langzeit-Test: Ziel „Aufsteiger hält die Klasse“ 40–60 % → Liga 1 60–80 %, Liga 2 70–90 % (echte Bilanz DEL seit 2021, DEL2 seit 2017; Entscheidung Matthias). Stand nach M-06: 73 % ✓, 69 % (knapp darunter).
 - 02.12.2026 **M-06 Aufsteiger** (online 02.12.2026, Zweig `m06`; Entscheidung Matthias 02.12.2026 nach Variantentest):
   - **Stufen nach dem Aufstieg** (`PROMOTION.PHASE` in `config/economy.ts`, neue Datei `core/promotion.ts`): Sponsoren (Ligabasis des Marktwerts und Umrechnung laufender Verträge beim Saisonwechsel) und Medien wachsen in die neue Liga hinein – 1. Jahr 35 %, 2. Jahr 70 % des Sprungs, danach voll. Erkennung über das Saisonarchiv. Beispiel Rosenheim (Aufstieg in Liga 1): Etat vorher 8,8 Mio. €, mit Stufe 50 % gemessen 7,0 Mio. €, mit 35 % entsprechend weniger.
   - **Weniger frische starke Ausländer für Liga 1** (`STRONG_IMPORTS[1]` perSlot 1 → 0,8, extra 4 → 0): Aufsteiger kauften sich vorher mit 6 von 7 Zugängen frisch erzeugter Stärke 12–14 ein.
