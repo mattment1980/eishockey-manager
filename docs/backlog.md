@@ -5,7 +5,7 @@ Stand: 02.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 ## Regeln (Entscheidung Matthias 30.11.2026)
 
 - **Eine Liste:** nur diese Datei. Konzeptdokumente enthalten nur Konzept und Entscheidungen; „Offen“-Abschnitte wandern hierher. `docs/uebergabe.md` verweist nur auf Fach 1. Erledigtes → `CHANGELOG.md` (hier streichen).
-- **Feature-Pause (Matthias 01.12.2026) – aufgehoben 02.12.2026.** Paket „Woche & Feed“ online 02.12.2026, danach L-02 → S-01 → S-02.
+- **Feature-Pause (Matthias 01.12.2026) – aufgehoben 02.12.2026.** Paket „Woche & Feed“ online 02.12.2026; jetzt L-02, danach S-01 → S-02.
 - **Nur Entwicklung des Spiels:** Tests mit Testspielern (Auswahl, Termin, Ablauf) plant Matthias separat – nicht Teil dieser Liste.
 - **Eintrag = eine Zeile:** `Kennung · Titel · Größe (S/M/L) · Verweis`. Kennungen bleiben fest, auch wenn ein Punkt das Fach wechselt; neue Kennung = nächste freie Nummer im Bereich.
 - **Bereiche:** W Wirtschaft · L Live-Spiel · E Events · S Spiel/Kader/Markt · M Spielsimulation (Engine, Fitness, Form) · G Grafik/Sound · T Tutorial/UX · X Technik/Doku
@@ -15,7 +15,10 @@ Stand: 02.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 
 ## 1 · Jetzt (höchstens 3, mit „fertig, wenn …“)
 
-Leer – nächste Triage (Reihenfolge laut Fach 4: L-02 → S-01 → S-02).
+**L-02 Spielernoten und Magazin „Eiszeit“** (abgestimmt mit Matthias 03.12.2026; Konzepte im Projekt `spielernoten.md`, `magazin-eiszeit.md`, Bilder `bilder-eiszeit.md`) · L – fertig, wenn
+- jeder Spieler nach jedem Spiel eine Note 1,0–6,0 (halbe Schritte) aus einfachen und Advanced Stats bekommt (Corsi-/xG-Anteil auf dem Eis, Torhüter: gehaltene Tore über Erwartung), gespeichert für alle Spiele der eigenen Liga, sichtbar im Spielbericht, Ø Note in Statistik, Spielerprofil und Kader; Verteilung per Prüfskript kalibriert;
+- am Monatsende (Sep–Apr + Playoff-Ausgabe) „Eiszeit – <Liga> · Ausgabe n“ als eigenes Fenster erscheint (Archiv unter Statistiken) mit Kopf/Titelbild, Leitartikel (2–3 Absätze), Kolumne des Lokalkolumnisten (Ton nach den letzten 4 Wochen), Team des Monats (1 G, 2 D, 3 F nach Noten mit Monatswerten), Power-Ranking (NHL.com-Aufbau, Sätze mit Augenzwinkern) und Interview (Antworten nach Charakterzug);
+- Texte als Bausteine (≈ 900) in `core/content/magazine/` mit Katalog-Test und Wiederholungs-Prüfung; Bilder Pakete 21–23 eingebaut; Bildschirmfotos PC/Handy abgenommen.
 
 ## 2 · Offene ToDos / Issues
 
@@ -38,13 +41,13 @@ Leer – nächste Triage (Reihenfolge laut Fach 4: L-02 → S-01 → S-02).
 Reihenfolge Matthias 01.12.2026:
 
 **Nach der Feature-Pause** (ruht, Reihenfolge bleibt):
-- **L-02** Lieferung 3: Spielernoten 1–6 und Magazin „Eiszeit“ für alle Ligen · L · Konzepte im Projekt `spielernoten.md`, `magazin-eiszeit.md`
 - **S-01** Jugendarbeit mit Investition · M · Investitionsstufen im Etat, Wirkung auf Anzahl und Potenzial der Talente (`core/youth.ts`, `data/youth.ts`), Anzeige beim Talenteabend; prüfen mit `pnpm sim seasons 10` (Ligastärke und Alter stabil); passt mit W-05 zusammen
 - **S-02** Stadionausbau 12b · L · **Mit S-02 die gesamte Wirtschaft rund um Zuschauer und Stadion neu aufsetzen** (Nachfrage, Preise, Dauerkarten, Catering, Hallenmiete, Fanbasis/Einzugsgebiet; Matthias 02.12.2026) – W-14 ist nur eine Zwischenlösung bis dahin; dazu W-15 (alle Quellen steuerbar, „Ruhe im Verein“). Halle ausbauen, zu große Nachfrage in Einnahmen verwandeln: Plätze je Bereich (Steh, Sitz, Business), Komfort, Logen, Bauzeit (Sommer), Finanzierung (Eigenmittel, Kredit, Zuschuss); neuer Marktwert-Faktor „Stadionerlebnis“ (Image-Faktor in `marketValue.ts`, derzeit 1); Bild `stadium/baustelle` liegt bereit. Vorher klären: Ausbaustufen fest oder frei? Einschränkungen in der Bauzeit? Wer bezahlt was? Prüfen: `npx tsx scripts/econ-check.ts 4 2026`, `pnpm sim seasons 10`
 - Ganz am Ende: **G-02** Sponsoren auf Bande und Eis · M (Logos und Vorlagen liegen bereit) · **G-03** Sound-Paket 2 · S (Raunen bei Gegentor, Pfiffe, Fangesänge, Schuss/Pfosten, Check an die Bande, Orgel, Songs; Dateien liefert Matthias, Liste im Projekt `sound-liste.md`)
 
 ## 5 · Ideen – bald (gewollt, Einplanung offen)
 
+- **S-23** Leistung wirkt auf die Entwicklung (Wunsch Matthias 03.12.2026): am Saisonende auf Basis des Notenschnitts auf-/abwerten („hat seine Leistung nicht gebracht“ / „hat sein Limit verschoben“, Potenzial) · M · nach L-02; erst im Labor messen (Balancing)
 - **X-12b** Entwickler-Labor ausbauen (nach Bedarf): weitere Stellschrauben in den Katalog, Ergebnisse speichern und Szenarien vergleichen, Strategie-Läufe (Stufe 2) im Browser · M · gehört zu **X-07**
 - **X-13** Grundlage Admin-Editor (Review 3): Inhaltsformat der Events (`content/events/format.ts`) zusätzlich als Zod-Schema (Prüfung zur Laufzeit), Inhaltspakete als JSON einbinden; **Verletzungsarten als Katalog** statt Aufzählung im Schema (`INJURY_KINDS` + Tabelle `INJURY` in `injuries.ts`, Migration) · M–L · sinnvoll vor L-07 (Posts gleich im Editor-Format) und S-21; Editor-Oberfläche danach 2–3 Sitzungen (X-07)
 - Bei **L-04** `LiveMatch` (353 Zeilen) zerlegen – Review 3 (`Matchday` mit T-19 zerlegt)
@@ -61,6 +64,7 @@ Reihenfolge Matthias 01.12.2026:
 
 ## 6 · Ideen – später
 
+- **L-08** Magazin „Eiszeit“ erweitern: Gerüchteküche, Lazarett, Zuschauer-Ecke, Blick in die anderen Ligen, Leserbriefe, Interviews mit Auswahl, Wirkung auf Fanstimmung · M · Projekt `magazin-eiszeit.md`
 - **W-15** Wirtschaft mit Stellhebeln und „Ruhe im Verein“ (Idee Matthias 02.12.2026, große Sache, zusammen mit S-02) · L · (1) **Alle Ein- und Ausgabequellen beeinflussbar**: für jede Quelle (Tickets, Catering, Fanshop, Sponsoren, Medien, Geschäftsstelle, Marketing, Pressearbeit, Nachwuchs, Medizin, Reisen, Halle …) eine Entscheidung mit Wirkung, Logiken dafür erst gemeinsam ausdenken. (2) Damit Sparen spürbar wird (z. B. unterfinanzierte Geschäftsstelle, schlechte Pressearbeit): neuer Wert **„Ruhe im Verein“ 1–100** (100 = totale Ruhe). Viel Ruhe: Spieler schätzen das, bessere Moral, Spieler kommen gern (Markt). Viel Unruhe: Moral sinkt, mehr Disziplinlosigkeiten (Strafen, Events), Spieler wollen nicht kommen, negative Events häufiger, Fanbasis baut schneller ab usw. Vorher klären: Treiber (Finanzen, Ergebnisse, Vorstand, Mäzen, Presse, Trainerwechsel, Kabinenzoff), Wirkungsstärke, Anzeige ohne Engine-Zahlen, Verhältnis zu Fanstimmung/Vorstandsvertrauen; KI-Vereine gleich behandeln
 - **S-22** Simulierte ausländische Ligen (Idee Matthias 02.12.2026) · L · Vereinfachte Simulation ausländischer Ligen (nur Ergebnisse und Spielerwerte, keine volle Engine), in denen die Ausländer tatsächlich unter Vertrag stehen. Folge für den Transfermarkt: kaum noch Vereinslose – Spieler kommen per Wechsel (Ablöse/Ausstiegsklausel, Vertragsende) aus diesen Ligen, nicht aus einem großen Pool vereinsloser Spieler; soll die Wirtschaft entlasten (weniger Billig-Angebote, ersetzt S-17 „Vereinslose wechseln ins Ausland“ und den Pool-Puffer `FREE_AGENTS.POOL_BUFFER`). Dieselbe vereinfachte Simulation später ggf. für Nachwuchsligen nutzen – Reihenfolge (erst Jugend oder erst Ausland) offen. Vorher klären: welche Länder/Ligen, wie viele Vereine, Stärke je Liga, Ablösesummen, Wechsel deutscher Spieler ins Ausland. Passt zu S-03 (Transfermarkt in der Sommerpause), W-10 (Wirtschaft) und S-01 (Jugendarbeit)
 - **S-19** Vertragsauflösung gegen Abfindung (50 % der Restkosten) auch für den Manager (Idee Matthias 01.12.2026; KI nutzt sie seit Balancing 2) · M · geparkt (Matthias 01.12.2026)
