@@ -12,6 +12,8 @@ import { compOf, fixturesOfClub, homeNation } from './leagues.ts';
 import { regularTableOf } from './standings.ts';
 import { ageOn } from './ratings.ts';
 import { SOCIAL } from './config/social.ts';
+import { MEDIA_TEAM } from './config/business.ts';
+import { bizOf } from './business/effects.ts';
 import { stadiumSignals } from './venue/signals.ts';
 import { POSTS, IMAGE_POOLS } from './content/feed/posts.ts';
 import { FIRST_NAMES, HOCKEY, FREE, FAN_PATTERNS, ULTRA_PATTERNS, ULTRA_NAMES, FAN_AVATARS } from './content/feed/handles.ts';
@@ -308,6 +310,7 @@ function author(from: FeedSender, l: FeedLage, s: Subj | undefined, rng: Rng): A
     }
     case 'oppFan': return l.opp ? fanAuthor(l.opp, rng.int(0, 9)) : null;
     case 'oppClub': return l.opp ? { name: l.opp.name, handle: ascii(l.opp.name).slice(0, 24), avatar: `club:${l.opp.id}` } : null;
+    case 'club': return { name: c.name, handle: ascii(c.name).slice(0, 24), avatar: `club:${c.id}` };
   }
 }
 
@@ -386,6 +389,19 @@ export function runFeed(world: World, clubId: string, date: string, played: Fixt
     const eve = addDays(f.date, -1) > last ? addDays(f.date, -1) : f.date;
     add(before, 'preview', count(rng, B * SOCIAL.PREVIEW_SHARE * mult), () => eve);
     add(after, 'result', count(rng, B * SOCIAL.RESULT_SHARE * mult), () => f.date);
+  }
+  // Medienteam (S-02b): der eigene Verein postet – zu Spielen und unter der Woche, je stärker das Team, desto öfter
+  const clubPost = MEDIA_TEAM.POST[bizOf(club).media];
+  if (clubPost > 0) {
+    for (const f of played.filter((x) => x.result && (x.home === clubId || x.away === clubId))) {
+      if (!rng.chance(clubPost)) continue;
+      const post = makePost(world, gameLage(world, club, f, date), 'club', 'result', rng, recent, f.date);
+      if (post) out.push(post);
+    }
+    for (let i = 0; i < count(rng, clubPost * 2 * span / 7); i++) {
+      const post = makePost(world, base, 'club', 'daily', rng, recent, dayIn());
+      if (post) out.push(post);
+    }
   }
   // Zu- und Abgänge (Vergleich mit dem Kader beim letzten Lauf)
   const roster = rosterOf(world, clubId);

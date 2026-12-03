@@ -2,7 +2,8 @@
 import { z } from 'zod';
 
 /** Absender eines Posts */
-export const FEED_SENDERS = ['fan', 'ultra', 'player', 'sponsor', 'oppFan', 'oppClub'] as const;
+/** `club` = eigener Verein (Medienteam, S-02b) */
+export const FEED_SENDERS = ['fan', 'ultra', 'player', 'sponsor', 'oppFan', 'oppClub', 'club'] as const;
 export type FeedSender = (typeof FEED_SENDERS)[number];
 /** Ton eines Posts, von begeistert bis wütend */
 export const FEED_TONES = ['euphoric', 'positive', 'neutral', 'critical', 'angry'] as const;

@@ -3,7 +3,6 @@ import { budgetOverview, seasonCalc, ASSUMPTION_LABEL, DEBT, type PlanAssumption
 import { useStore } from '../../store.tsx';
 import { euro } from '../../labels.ts';
 import { BackerCard } from './Backers.tsx';
-import { InvestmentsCard } from './Investments.tsx';
 
 const mio = (v: number) => `${(v / 1e6).toFixed(2).replace('.', ',')} Mio €`;
 
@@ -46,7 +45,6 @@ export function Finances() {
 
       {overview && <SeasonCalc ov={overview} />}
 
-      <InvestmentsCard />
 
       {club.profile !== 'development' && club.profile !== 'promoted' && <BackerCard />}
 

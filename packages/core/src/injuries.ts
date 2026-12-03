@@ -1,3 +1,4 @@
+import { equipmentInjury } from './business/effects.ts';
 import type { World, Player, Injury, InjuryKind, Matchplan, Fixture, News, NewsTopic, Club, Position } from '@ehm/schema';
 import { amplified, roomAmp } from './venue/effects.ts';
 import { compOf, rulesOf } from './leagues.ts';
@@ -66,7 +67,8 @@ export function medicalFactors(world: World, clubId: string): { risk: number; du
   const med = roomAmp(club, 'medical'), gym = roomAmp(club, 'gym');
   return {
     // Athletiktrainer: 10 = neutral, 20 = −25 %, unbesetzt = +30 %
-    risk: amplified(1.3, m.athletics ? 1.25 - m.athletics * 0.025 : 1.3, gym),
+    // Ausrüstung und Zeugwart (S-02b)
+    risk: amplified(1.3, m.athletics ? 1.25 - m.athletics * 0.025 : 1.3, gym) * (club ? equipmentInjury(world, club) : 1),
     // Physiotherapeut: 10 = neutral, 20 = −20 %, unbesetzt = +25 %
     duration: amplified(1.25, m.physio ? 1.2 - m.physio * 0.02 : 1.25, med),
     // Arzt: Rückfallrisiko und Genauigkeit der Prognose (halbe Spannweite als Anteil der Ausfallzeit)

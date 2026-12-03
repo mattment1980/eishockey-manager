@@ -135,7 +135,17 @@ export function simulateLab(mode: 'basis' | 'strategie', seed: number, seasons: 
           soldOut: gm.length ? gm.filter((x) => x.turnedAway >= Math.max(80, cap * 0.03)).length / gm.length : 0,
           turned: gm.length ? gm.reduce((t, x) => t + x.turnedAway, 0) / gm.length : 0,
         } : null;
-        clubsOut.push({ venue, id: c.id, lv, rank: row + 1, of: rows.length, ppg: rr ? rr.pts / Math.max(1, rr.gp) : 0, balance: c.finances.balance, result: ci - ce, income: ci, strength: clubStrength[c.id] ?? null, budget: c.finances.budget, youth: c.investments.youth, strat: strat.get(c.id) ?? null, champion: champs.includes(c.id), restructuring: !!c.finances.restructuring });
+        // Betrieb (S-02b): Stufen, Posten der Geschäftsstelle, Vorfälle, Mietaufschlag des Betreibers
+        const items: Record<string, number> = {};
+        for (const m of c.finances.ledger) for (const [k, v] of Object.entries(m.items)) items[k] = (items[k] ?? 0) + v;
+        const bz = c.business;
+        const biz = bz ? {
+          office: bz.office, media: bz.media, shops: bz.shops, security: bz.security, travel: bz.travel, equipment: bz.equipment,
+          incidents: bz.incidents.filter((i) => i.date >= `${w.season}-08-01`).length, severe: bz.incidents.filter((i) => i.date >= `${w.season}-08-01` && i.severe).length,
+          opRent: vv?.operatorRent ?? 0,
+          items: Object.fromEntries(['sales', 'marketing', 'fancare', 'office', 'mediaTeam', 'mediaOwn', 'security', 'gameday', 'travel', 'equipment', 'fines', 'merch', 'youth', 'fees', 'arena'].map((k) => [k, Math.round(items[k] ?? 0)])),
+        } : null;
+        clubsOut.push({ biz, venue, id: c.id, lv, rank: row + 1, of: rows.length, ppg: rr ? rr.pts / Math.max(1, rr.gp) : 0, balance: c.finances.balance, result: ci - ce, income: ci, strength: clubStrength[c.id] ?? null, budget: c.finances.budget, youth: c.investments.youth, strat: strat.get(c.id) ?? null, champion: champs.includes(c.id), restructuring: !!c.finances.restructuring });
       }
       const g = L[lv];
       const fs = g.fit.sort((x, y) => x - y);

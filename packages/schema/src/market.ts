@@ -50,7 +50,7 @@ export type Offer = z.infer<typeof OfferSchema>;
 export const NEWS_TOPICS = [
   'injury', 'injury.back', 'lineup.cover', 'event',
   'market.bid', 'market.decision', 'market.promise', 'market.raise.threat', 'market.raise', 'market.pending', 'market.scarcity', 'market.league',
-  'finance.crisis', 'finance.restructuring', 'finance.licence', 'backer.exit', 'backer.reply', 'stadium.incident', 'stadium.build',
+  'finance.crisis', 'finance.restructuring', 'finance.licence', 'backer.exit', 'backer.reply', 'stadium.incident', 'stadium.build', 'office.mishap', 'security.incident', 'security.sanction',
   'sponsor.exit', 'sponsor.deal', 'staff', 'summer', 'youth', 'youth.big', 'other',
 ] as const;
 export const NewsTopicSchema = z.enum(NEWS_TOPICS);

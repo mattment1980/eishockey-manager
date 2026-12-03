@@ -82,10 +82,11 @@ describe('Feed im Spiel', () => {
   });
 
   it('Menge folgt der Fanbasis (kleiner Verein wenige, großer viele Posts je Woche)', () => {
+    // ohne Medienteam: es geht um die Posts der Fans (Beiträge des eigenen Vereins hängen am Medienteam, S-02b)
     const perWeek = (fanBase: number) => {
       let n = 0;
       for (let k = 0; k < 20; k++) {
-        const x = { ...w, clubs: w.clubs.map((c) => (c.id === me.id ? { ...c, fanBase, feed: { posts: [], roster: [], last: core.addDays(w.date, -7 - k) } } : c)) };
+        const x = { ...w, clubs: w.clubs.map((c) => (c.id === me.id ? { ...c, fanBase, business: { ...c.business, media: 'none' as const }, feed: { posts: [], roster: [], last: core.addDays(w.date, -7 - k) } } : c)) };
         const date = core.addDays(w.date, -k);
         n += runFeed(x, me.id, date, []).clubs.find((c) => c.id === me.id)!.feed.posts.length;
       }

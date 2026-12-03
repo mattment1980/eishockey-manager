@@ -6,9 +6,9 @@
  * Wirkung: Nachfrage (leicht), Treue im Misserfolg, Preisempfindlichkeit, Dauerkarten, Marktwert.
  * Stellschrauben: config/stadium.ts FANS.
  */
+import { marketingLoyalty } from './business/effects.ts';
 import type { Club, ClubFans, FanSegmentKey, World } from '@ehm/schema';
 import { FANS } from './config/stadium.ts';
-import { INVEST } from './config/economy.ts';
 import { finalPlaceOf } from './leagues.ts';
 import { clamp } from './rng.ts';
 import { ACTIONS } from './stadium/actions.ts';
@@ -66,7 +66,7 @@ export function fansChange(world: World, club: Club, move: 'up' | 'down' | null)
   const atmo = games.length ? (games.reduce((t, g) => t + g.atmosphere, 0) / games.length - 55) / 45 : 0;
   const family = games.filter((g) => g.actionId && ACTIONS.find((a) => a.id === g.actionId)?.family).length;
   const homegrown = world.players.filter((p) => p.contract?.clubId === club.id && p.youthClub === club.id).length;
-  const mv = (move === 'down' ? FANS.RELEGATION : move === 'up' ? FANS.PROMOTION : 0) + INVEST.MARKETING_LOYALTY[club.investments?.marketing ?? 'normal'];
+  const mv = (move === 'down' ? FANS.RELEGATION : move === 'up' ? FANS.PROMOTION : 0) + marketingLoyalty(world, club);
   const raw: Record<FanSegmentKey, number> = {
     core: mood * 4 + table * 4 + Math.min(3, homegrown * 0.5) + atmo * 2 + mv,
     casual: mood * 5 + table * 8 + Math.min(3, family * 0.5) + atmo * 3 + mv,

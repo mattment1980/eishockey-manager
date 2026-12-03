@@ -3,7 +3,8 @@
  * Der Store ruft sie nur auf. Später lassen sie sich als Befehle übertragen und auf dem Server gleich ausführen.
  * Jede Funktion ändert nur den Verein `clubId` bzw. dessen Spieler/Staff; ohne Verein bleibt die Welt unverändert.
  */
-import type { ClubStadium, Matchplan, StandValues, TerminPlan, Training, World } from '@ehm/schema';
+import type { ClubBusiness, ClubStadium, Matchplan, StandValues, TerminPlan, Training, World } from '@ehm/schema';
+import { bizOf } from './business/effects.ts';
 import { updateClub } from './update.ts';
 import { changePrices } from './stadium/prices.ts';
 import { stadiumMonth } from './stadium/planning.ts';
@@ -79,3 +80,18 @@ export const markMagazine = (w: World, clubId: ClubId, no: number, what: 'seen' 
     if (!c.magazine) return c;
     return { ...c, magazine: { ...c.magazine, issues: c.magazine.issues.map((i) => (i.no === no ? { ...i, seen: true, read: what === 'read' ? true : i.read } : i)) } };
   });
+
+/** Betrieb & Geschäftsstelle (S-02b): Abteilungen, Medienteam, Läden, Sicherheitsdienst, Reisen, Ausrüstung (wirkt ab sofort) */
+export type BusinessPatch = Partial<Pick<ClubBusiness, 'media' | 'security' | 'travel' | 'equipment'>> & { office?: Partial<ClubBusiness['office']>; shops?: Partial<ClubBusiness['shops']> };
+export function setBusiness(w: World, clubId: ClubId, patch: BusinessPatch): World {
+  return updateClub(w, clubId, (c) => {
+    const b = bizOf(c);
+    const office = { ...b.office, ...patch.office };
+    return {
+      ...c,
+      // Marketing-Stufe auch im alten Feld (Anzeige Investitionen, alte Auswertungen)
+      investments: { ...c.investments, marketing: office.marketing },
+      business: { ...b, ...patch, office, shops: { ...b.shops, ...patch.shops } },
+    };
+  });
+}

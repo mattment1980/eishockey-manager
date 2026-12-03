@@ -1,3 +1,5 @@
+import { equipmentMorale, travelMorale } from './business/effects.ts';
+import { tripOf } from './business/costs.ts';
 import { finishBuilds, expireTempUps } from './academy.ts';
 import { finishVenueBuilds } from './venue/build.ts';
 import { playYouthRounds, finishYouthSeason } from './youthLeague.ts';
@@ -80,7 +82,12 @@ export function matchInputFor(world: World, fixture: Fixture): MatchInput {
     plan = short.plan;
     // „Spiel der Saison“: Formschub für alle
     const gos = isGameOfSeason(c, fixture.id);
-    const players = [...roster, ...short.temps].map((p) => matchReady(p, fixture.date)).map((p) => (gos ? { ...p, condition: { ...p.condition, form: Math.min(100, p.condition.form + EVT.GOS_FORM) } } : p));
+    // Betrieb (S-02b): lange Busfahrt am Spieltag kostet Frische (Auswärtsteam), Reise-Leitlinie und Ausrüstung wirken klein auf die Moral
+    const trip = id === fixture.away ? tripOf(world, c, world.clubs.find((x) => x.id === fixture.home)) : null;
+    const morale = equipmentMorale(world, c) + (trip ? travelMorale(c) : 0);
+    const tired = trip?.fatigue ?? 0;
+    const players = [...roster, ...short.temps].map((p) => matchReady(p, fixture.date)).map((p) => (gos ? { ...p, condition: { ...p.condition, form: Math.min(100, p.condition.form + EVT.GOS_FORM) } } : p))
+      .map((p) => (tired || morale ? { ...p, condition: { ...p.condition, fitness: Math.max(40, p.condition.fitness - tired), morale: Math.max(0, Math.min(100, p.condition.morale + morale)) } } : p));
     const byId = new Map(players.map((p) => [p.id, p]));
     // Formationen nur mit aufgestellten Spielern (z. B. nach Umbau der Reihen)
     plan = sanitizePlan(plan, byId);

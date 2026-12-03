@@ -6,8 +6,12 @@ import type { Club, HomeGameReport, Stand, World } from '@ehm/schema';
 import { AI_VENUE as A, VENUE as V } from '../config/venue.ts';
 import { Rng } from '../rng.ts';
 import { levelOfClub } from '../leagues.ts';
-import { venueOptions, orderVenueBuild, annuity, type VenueOption, type Funding } from './build.ts';
-import { loanRates } from './money.ts';
+import { venueOptions, orderVenueBuild, annuity, operatorAnswer, type VenueOption, type Funding } from './build.ts';
+import { loanRates, venueRental } from './money.ts';
+import { OPERATOR } from '../config/business.ts';
+import { arenaPerGame } from '../costs.ts';
+import { isHuman } from '../managers.ts';
+import { addNews, myNews } from '../news.ts';
 import { kioskWait } from './effects.ts';
 import { SIGNALS } from './signals.ts';
 
@@ -15,6 +19,8 @@ const total = (g: HomeGameReport) => g.attendance.standing + g.attendance.seated
 
 /** Finanzierung für die KI: Eigenmittel mit Reserve, sonst kleiner Kredit; null = nicht leisten */
 function fundingFor(world: World, club: Club, o: VenueOption): Funding | null {
+  // Betreiberhalle (S-02b): beim Betreiber beantragen
+  if (o.operatorOnly) return operatorAnswer(club, o) ? null : 'operator';
   const f = club.finances;
   if (f.balance < 0 || f.carry > 0 || f.frozen || f.restructuring) return null;
   if (f.balance - o.cost >= f.budget * A.RESERVE) return 'cash';
@@ -50,6 +56,22 @@ export function aiVenueWishes(world: World, club: Club, rng: Rng): VenueOption[]
       }
     }
   }
+  // 1b. Logen (S-02b): Business-Ebene oft ausverkauft und VIP schon ausgebaut
+  const bizOut = games.filter((g) => g.demand.business > g.attendance.business * 1.02 && g.attendance.business > 0).length / games.length;
+  if (bizOut >= A.SOLDOUT_SHARE && club.venue.facilities.vip >= Math.min(3, A.ROOM_CAP[level] ?? 1) && !wishes.some((o) => o.key.startsWith('loges:'))) {
+    const l = opts.find((o) => o.key.startsWith('loges:'));
+    if (l) wishes.push(l);
+  }
+  // 1c. Übernahme der städtischen Halle (S-02b), wenn Kreditrate + Unterhalt − Vermietung unter der Miete liegt
+  if (club.venue.ownership === 'city') {
+    const buy = opts.find((o) => o.key === 'buy');
+    if (buy) {
+      const rent = arenaPerGame(world, club) * 26;
+      const seats = club.arena.capacity;
+      const own = annuity(buy.cost, buy.years) + seats * V.OWN_UPKEEP_PER_SEAT - venueRental({ ...club, venue: { ...club.venue, ownership: 'own' } });
+      if (own < rent * A.BUY_MARGIN) wishes.push(buy);
+    }
+  }
   // 2. Schlangen an den Kiosken
   if (games.filter((g) => total(g) / cap > kioskWait(club)).length / games.length >= A.QUEUE_SHARE) {
     const k = opts.find((o) => o.key === 'facility:kiosks');
@@ -70,9 +92,36 @@ export function aiVenueWishes(world: World, club: Club, rng: Rng): VenueOption[]
   return wishes;
 }
 
+/**
+ * Betreiberhallen (S-02b): Bei Dauer-Ausverkauf baut der Betreiber von selbst einen Block für den Bereich mit dem größten Überhang
+ * (auch beim Manager-Verein; die Miete steigt dauerhaft).
+ */
+export function operatorSummer(world: World): World {
+  let w = world;
+  const news = [];
+  for (const c of world.clubs) {
+    if (c.venue.ownership !== 'operator' || !c.matchplan || !c.venue.blocks.length) continue;
+    const games = c.stadium.games.filter((g) => !g.playoffs);
+    if (games.length < 5 || c.venue.builds.some((b) => b.funding === 'operator')) continue;
+    const cap = Math.max(1, c.arena.capacity);
+    const soldOut = games.filter((g) => g.turnedAway >= Math.max(SIGNALS.TURNED_MIN, cap * SIGNALS.TURNED_SHARE)).length / games.length;
+    if (soldOut < OPERATOR.AUTO_SOLDOUT) continue;
+    const over = (s: Stand) => games.reduce((t, g) => t + Math.max(0, g.demand[s] - g.attendance[s]), 0);
+    const stand = (['standing', 'seated'] as Stand[]).sort((a, b) => over(b) - over(a))[0];
+    const o = venueOptions(c).filter((x) => !x.blocked && x.operatorOnly && x.key.startsWith('block:') && x.key.endsWith(`:${stand}`))
+      .sort((a, b) => (a.key.includes(':lower:') ? 0 : 1) - (b.key.includes(':lower:') ? 0 : 1) || a.cost - b.cost)[0];
+    if (!o) continue;
+    const r = orderVenueBuild(w, c.id, o.key, 'operator', true);
+    if (r.error) continue;
+    w = r.world;
+    if (isHuman(c)) news.push(myNews(world.date, `Halle: Der Betreiber reagiert auf die ständig ausverkaufte Halle und baut aus – ${o.label}. Die Miete steigt dafür dauerhaft.`, 'stadium.build'));
+  }
+  return addNews(w, news);
+}
+
 /** Sommer: alle KI-Vereine prüfen ihre Halle und geben bis zu MAX_ORDERS Bauten in Auftrag */
 export function aiVenueSummer(world: World): World {
-  let w = world;
+  let w = operatorSummer(world);
   for (const c0 of world.clubs) {
     if (c0.controller.type !== 'ai' || !c0.matchplan) continue;
     const rng = new Rng(`${world.seed}:halle:${world.season}:${c0.id}`);

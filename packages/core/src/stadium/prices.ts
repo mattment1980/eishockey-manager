@@ -1,4 +1,5 @@
 /** Stadion: Plätze und Preise */
+import { priceAnger } from '../business/effects.ts';
 import { VENUE } from '../config/venue.ts';
 import { clamp } from '../rng.ts';
 import { STANDS } from '@ehm/schema';
@@ -36,7 +37,8 @@ export function changePrices(club: Club, next: StandValues): Club {
   const prev = pricesOf(club), seats = seatsOf(club);
   const w = (p: StandValues) => STANDS.reduce((t, s) => t + seats[s] * p[s], 0);
   const r = w(next) / Math.max(1, w(prev)) - 1;
-  const fans = r > 0.02 ? -Math.min(8, r * 40) : r < -0.02 ? Math.min(3, -r * 12) : 0;
+  // Fanbetreuung (S-02b) dämpft oder verstärkt den Ärger über Erhöhungen
+  const fans = r > 0.02 ? -Math.min(8, r * 40) * priceAnger(club) : r < -0.02 ? Math.min(3, -r * 12) : 0;
   const prices = map((s) => roundPrice(clamp(next[s], 1, 500)));
   const c = { ...club, stadium: { ...club.stadium, prices }, mood: { ...club.mood, fans: r1(clamp(club.mood.fans + fans, 0, 100)) } };
   return { ...c, finances: { ...c.finances, ticketPrice: averagePrice(c) } };

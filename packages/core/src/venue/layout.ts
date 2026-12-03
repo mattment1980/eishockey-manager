@@ -135,7 +135,7 @@ export function startVenue(club: Club, level: number): ClubVenue {
   const vip = V.START_VIP.filter((x) => seats.business >= x).length;
   // Kioske mindestens Stufe 1 (sonst fiele die Oberliga zwangsweise auf Basis-Catering zurück)
   const facilities = Object.fromEntries(FACILITIES.map((f) => [f, f === 'vip' ? vip : f === 'kiosks' ? Math.max(1, lv) : lv])) as ClubVenue['facilities'];
-  return { ownership, blocks: layoutBlocks(seats.standing, seats.seated), businessSeats: seats.business, comfort: V.START_COMFORT[ownership], facilities, builds: [], loans: [] };
+  return { ownership, blocks: layoutBlocks(seats.standing, seats.seated), businessSeats: seats.business, comfort: V.START_COMFORT[ownership], facilities, builds: [], loans: [], operatorRent: 0 };
 }
 
 // ── Offene Plätze ──────────────────────────────────────────────────────────

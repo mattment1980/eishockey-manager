@@ -134,6 +134,8 @@ export const AI_VENUE = {
   SOLDOUT_SHARE: 0.5, QUEUE_SHARE: 0.5,
   /** Höchstens so viele neue Bauaufträge je Sommer */
   MAX_ORDERS: 2,
+  /** Übernahme der städtischen Halle (S-02b): wenn Kreditrate + Unterhalt − Vermietung unter BUY_MARGIN × bisheriger Miete liegen. Spanne 0,7–1 */
+  BUY_MARGIN: 0.85,
   /** Eigenmittel nur, wenn danach noch RESERVE × Etat auf dem Konto bleibt; sonst Kredit, solange alle Raten unter LOAN_SHARE × Etat */
   RESERVE: 0.12, LOAN_SHARE: 0.04,
   /** Räume nur bei „Geld übrig“: Kontostand über SPARE × Etat; Reihenfolge und Höchststufe je Ligaebene */

@@ -9,6 +9,7 @@ export * from './feed.ts';
 export * from './magazine.ts';
 export * from './stadium.ts';
 export * from './venue.ts';
+export * from './business.ts';
 export * from './matchplan.ts';
 export * from './club.ts';
 export * from './competition.ts';

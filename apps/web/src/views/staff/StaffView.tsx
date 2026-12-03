@@ -9,8 +9,8 @@ import { Avatar } from '../../components/Avatar.tsx';
 import { TRAIT_LABEL, NATION_LABEL, euro } from '../../labels.ts';
 import { PageBanner, Scene } from '../../components/Scene.tsx';
 
-const ORDER: StaffRole[] = ['headCoach', 'assistantCoach', 'goalieCoach', 'youthCoach', 'scout', 'doctor', 'physio', 'athleticsCoach', 'manager', 'sponsorManager'];
-const MARKET: StaffRole[] = ['headCoach', 'assistantCoach', 'goalieCoach', 'youthCoach', 'scout', 'doctor', 'physio', 'athleticsCoach', 'sponsorManager'];
+const ORDER: StaffRole[] = ['headCoach', 'assistantCoach', 'goalieCoach', 'youthCoach', 'scout', 'doctor', 'physio', 'athleticsCoach', 'equipmentManager', 'manager', 'sponsorManager'];
+const MARKET: StaffRole[] = ['headCoach', 'assistantCoach', 'goalieCoach', 'youthCoach', 'scout', 'doctor', 'physio', 'athleticsCoach', 'equipmentManager', 'sponsorManager'];
 
 const RATINGS: { key: keyof Staff['ratings']; label: string; effect: string }[] = [
   { key: 'tactics', label: 'Taktik', effect: 'Coaching-Regeln und Einüben neuer Systeme' },
@@ -40,6 +40,7 @@ const RELEVANT: Record<StaffRole, (keyof Staff['ratings'])[]> = {
   doctor: ['medical'],
   physio: ['medical'],
   athleticsCoach: ['medical'],
+  equipmentManager: ['discipline'],
 };
 
 function Bar({ label, value, note }: { label: string; value: number; note: string }) {

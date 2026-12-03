@@ -6,6 +6,7 @@
 import type { BlockKind, Club, ClubVenue, Facility, VenueBlock, VenueSide, VenueTier, World } from '@ehm/schema';
 import { FACILITIES } from '@ehm/schema';
 import { VENUE as V } from '../config/venue.ts';
+import { OPERATOR } from '../config/business.ts';
 import { addDays } from '../calendar.ts';
 import { updateClub } from '../update.ts';
 import { book } from '../ledger.ts';
@@ -20,7 +21,7 @@ import {
 import { loanRates } from './money.ts';
 
 export type VenueGroup = 'stand' | 'comfort' | 'facility' | 'arena';
-export type Funding = 'cash' | 'loan';
+export type Funding = 'cash' | 'loan' | 'operator';
 
 export interface VenueOption {
   key: string;
@@ -38,6 +39,8 @@ export interface VenueOption {
   blocked: string | null;
   /** Zielstufe (Räume, Komfort) */
   to: number;
+  /** Betreiberhalle (S-02b): nur beim Betreiber zu beantragen (er baut und zahlt, die Miete steigt) */
+  operatorOnly?: boolean;
 }
 
 const OTHER: Record<BlockKind, BlockKind> = { standing: 'seated', seated: 'standing' };
@@ -58,10 +61,14 @@ export function venueOptions(club: Club): VenueOption[] {
   const own = v.ownership;
   const share = own === 'city' ? 1 - V.CITY_SHARE : 1;
   const arenaRunning = v.builds.some((b) => b.key.startsWith('newArena'));
-  const opLocked = own === 'operator' ? 'Entscheidet der Betreiber der Halle' : null;
-  const standLock = opLocked ?? (arenaRunning ? 'Neubau läuft' : null);
+  // Betreiberhalle (S-02b): Tribünen, Komfort, Logen und VIP beim Betreiber beantragen statt selbst bauen
+  const opLocked = null;
+  const standLock = arenaRunning ? 'Neubau läuft' : null;
   const out: VenueOption[] = [];
-  const opt = (o: Omit<VenueOption, 'cost'> & { cost?: number }) => out.push({ ...o, total: r1k(o.total), cost: r1k(o.cost ?? o.total * share) });
+  const opt = (o: Omit<VenueOption, 'cost'> & { cost?: number }) => out.push({
+    ...o, total: r1k(o.total), cost: r1k(o.cost ?? o.total * share),
+    operatorOnly: own === 'operator' && (o.group === 'stand' || o.group === 'comfort' || (o.group === 'facility' && !V.OPERATOR_ROOMS.includes(o.key.split(':')[1] as Facility))),
+  });
   const block = (side: VenueSide, tier: VenueTier, slot: number) => v.blocks.find((b) => b.side === side && b.tier === tier && b.slot === slot);
   for (const side of SIDES) {
     for (const tier of TIERS) {
@@ -109,7 +116,7 @@ export function venueOptions(club: Club): VenueOption[] {
     if (lv >= 3) continue;
     const to = lv + 1;
     const busy = v.builds.some((b) => b.key === `facility:${f}`) ? 'Baustelle läuft' : null;
-    const lock = own === 'operator' && !V.OPERATOR_ROOMS.includes(f) ? opLocked : f === 'vip' && arenaRunning ? 'Neubau läuft' : null;
+    const lock = f === 'vip' && arenaRunning ? 'Neubau läuft' : opLocked;
     opt({
       key: `facility:${f}`, label: `${FACILITY_LABEL[f]}: Stufe ${to} (${LEVEL_LABEL[to]})${f === 'vip' ? ` – ${V.VIP_SEATS[to - 1]} Business-Plätze mehr` : ''}`, group: 'facility',
       total: V.FACILITY_COST[f][to - 1], weeks: (f === 'vip' ? V.WEEKS.vip : V.WEEKS.facility)[to - 1], years: V.LOAN.YEARS.small, seats: f === 'vip' ? V.VIP_SEATS[to - 1] : 0, to,
@@ -132,13 +139,37 @@ export function venueOptions(club: Club): VenueOption[] {
   return out;
 }
 
-/** Bau in Auftrag geben (Eingabe des Managers). Eigenmittel: sofort vom Konto; Kredit: Rate je Saison ab sofort */
-export function orderVenueBuild(world: World, clubId: string, key: string, funding: Funding): { world: World; error?: string } {
+/**
+ * Betreiberhalle (S-02b): Sagt der Betreiber zu? Tribünen bei hoher Auslastung, Komfort, Logen und VIP bei voller Business-Ebene
+ * oder hoher Auslastung. null = Zusage, sonst Grund der Absage.
+ */
+export function operatorAnswer(club: Club, o: VenueOption): string | null {
+  const games = club.stadium.games.filter((g) => !g.playoffs).slice(-13);
+  if (games.length < OPERATOR.MIN_GAMES) return 'Der Betreiber will erst ein paar Heimspiele sehen';
+  const cap = Math.max(1, club.arena.capacity);
+  const fill = games.reduce((t, g) => t + g.attendance.standing + g.attendance.seated + g.attendance.business, 0) / games.length / cap;
+  const bizFill = games.reduce((t, g) => t + g.attendance.business, 0) / games.length / Math.max(1, club.arena.seats?.business ?? 0);
+  if (o.group === 'stand' && !o.key.startsWith('loges:')) return fill >= OPERATOR.FILL ? null : `Der Betreiber baut erst bei voller Halle (Auslastung bisher ${Math.round(fill * 100)} %)`;
+  return bizFill >= OPERATOR.BUSINESS_FILL || fill >= OPERATOR.FILL ? null : 'Der Betreiber sieht dafür noch keine Nachfrage (Business-Plätze nicht voll)';
+}
+
+/** Bau in Auftrag geben (Eingabe des Managers). Eigenmittel: sofort vom Konto; Kredit: Rate je Saison ab sofort; Betreiber: baut und zahlt (Miete steigt) */
+export function orderVenueBuild(world: World, clubId: string, key: string, funding: Funding, force = false): { world: World; error?: string } {
   const club = world.clubs.find((c) => c.id === clubId);
   if (!club) return { world, error: 'Verein fehlt' };
   const o = venueOptions(club).find((x) => x.key === key);
   if (!o) return { world, error: 'Ausbau nicht möglich' };
   if (o.blocked) return { world, error: o.blocked };
+  if (o.operatorOnly && funding !== 'operator') return { world, error: 'Das entscheidet der Betreiber der Halle – beim Betreiber beantragen' };
+  if (funding === 'operator') {
+    if (club.venue.ownership !== 'operator' || !o.operatorOnly) return { world, error: 'Nur in einer Betreiberhalle' };
+    const no = force ? null : operatorAnswer(club, o);
+    if (no) return { world, error: no };
+    const ready = addDays(world.date, o.weeks * 7);
+    let w = updateClub(world, clubId, (c) => syncArena({ ...c, venue: { ...c.venue, builds: [...c.venue.builds, { key, label: o.label, to: o.to, start: world.date, ready, cost: o.total, funding }] } }));
+    if (o.weeks === 0) w = finishVenueBuilds(w, world.date);
+    return { world: w };
+  }
   if (club.finances.frozen) return { world, error: 'Transfersperre – erst das Konto sanieren' };
   const rate = annuity(o.cost, o.years);
   if (funding === 'cash' && club.finances.balance < o.cost) return { world, error: 'Nicht genug Geld auf dem Konto' };
@@ -195,6 +226,9 @@ export function finishVenueBuilds(world: World, date: string): World {
     let c = pinCity(c0);
     c = { ...c, venue: { ...c.venue, builds: c.venue.builds.filter((b) => b.ready > date) } };
     for (const b of done) c = apply(c, b.key, b.to);
+    // Betreiber hat gebaut (S-02b): Miete steigt dauerhaft
+    const opRent = done.filter((b) => b.funding === 'operator').reduce((t, b) => t + Math.round(b.cost * OPERATOR.RENT_SHARE), 0);
+    if (opRent) c = { ...c, venue: { ...c.venue, operatorRent: (c.venue.operatorRent ?? 0) + opRent } };
     c = syncArena(c);
     clubs.push(c);
     if (isHuman(c)) for (const b of done) news.push(myNews(date, `Halle: ${b.label} – fertig. ${c.arena.name} hat jetzt ${c.arena.capacity.toLocaleString('de-DE')} Plätze.`, 'stadium.build'));
@@ -204,7 +238,8 @@ export function finishVenueBuilds(world: World, date: string): World {
 
 /** Kurztext einer laufenden Finanzierung (Anzeige) */
 export const fundingText = (cost: number, funding: Funding, years: number) =>
-  funding === 'cash' ? `${fmtK(cost)} aus Eigenmitteln` : `Kredit ${fmtK(cost)}, ${fmtK(annuity(cost, years))} je Saison über ${years} Jahre`;
+  funding === 'cash' ? `${fmtK(cost)} aus Eigenmitteln` : funding === 'operator' ? `Betreiber baut (${fmtK(cost)}), Miete +${fmtK(cost * OPERATOR.RENT_SHARE)} je Saison`
+    : `Kredit ${fmtK(cost)}, ${fmtK(annuity(cost, years))} je Saison über ${years} Jahre`;
 
 
 /**

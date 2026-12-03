@@ -9,7 +9,7 @@ import {
   venueOptions, orderVenueBuild, venueUpkeep, loanRates, venueRental, annuity, closedShare, buildAt, blockLabel, totalSeats,
   SIDES, TIERS, VENUE, SIDE_LABEL, KIND_LABEL, FACILITY_LABEL, FACILITY_HINT, LEVEL_LABEL, COMFORT_LABEL, COMFORT_HINT, OWNERSHIP_LABEL, OWNERSHIP_HINT,
   logeIncome, awayMin, levelOfClub,
-  formatDate, fmtK, fmtNum, type VenueOption, type Funding,
+  formatDate, fmtK, fmtNum, type VenueOption, type Funding, OPERATOR,
 } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { Scene } from '../../components/Scene.tsx';
@@ -118,11 +118,13 @@ function OptionRow({ world, club, o }: { world: World; club: Club; o: VenueOptio
   const [pending, setPending] = useState<Funding | null>(null);
   const check = (f: Funding) => (o.blocked ? o.blocked : orderVenueBuild(world, club.id, o.key, f).error ?? null);
   const errCash = check('cash'), errLoan = check('loan');
+  const errOp = o.operatorOnly ? check('operator') : null;
   const rate = annuity(o.cost, o.years);
-  const city = o.cost < o.total;
+  const city = o.cost < o.total && !o.operatorOnly;
+  const opRent = Math.round(o.total * OPERATOR.RENT_SHARE);
   return (
     <div className={`inv-row vn-opt${o.blocked ? ' off' : ''}`}>
-      <div className="row-between"><b>{o.label}</b><span className="small">{fmtK(o.cost)}</span></div>
+      <div className="row-between"><b>{o.label}</b><span className="small">{o.operatorOnly ? `Betreiber · Miete +${fmtK(opRent)}/Saison` : fmtK(o.cost)}</span></div>
       <p className="muted small">
         {o.weeks ? `Bauzeit ${o.weeks} Wochen (fertig ${formatDate(addWeeks(world.date, o.weeks))})` : 'sofort'}
         {city ? ` · Gesamt ${fmtK(o.total)}, die Stadt trägt ${fmtK(o.total - o.cost)}` : ''}
@@ -131,11 +133,16 @@ function OptionRow({ world, club, o }: { world: World; club: Club; o: VenueOptio
       </p>
       {!o.blocked && (pending ? (
         <div className="row-between small vn-confirm">
-          <span>{pending === 'cash' ? `${fmtK(o.cost)} sofort vom Konto` : `Kredit: ${fmtK(rate)} je Saison über ${o.years} Jahre`} – wirklich bauen?</span>
+          <span>{pending === 'cash' ? `${fmtK(o.cost)} sofort vom Konto` : pending === 'operator' ? `Der Betreiber baut, die Miete steigt dauerhaft um ${fmtK(opRent)} je Saison` : `Kredit: ${fmtK(rate)} je Saison über ${o.years} Jahre`} – {pending === 'operator' ? 'beantragen' : 'wirklich bauen'}?</span>
           <span className="row">
-            <button className="btn small primary" onClick={() => { order(o.key, pending); setPending(null); }}>Bauen</button>
+            <button className="btn small primary" onClick={() => { order(o.key, pending); setPending(null); }}>{pending === 'operator' ? 'Beantragen' : 'Bauen'}</button>
             <button className="btn small" onClick={() => setPending(null)}>Abbrechen</button>
           </span>
+        </div>
+      ) : o.operatorOnly ? (
+        <div className="row small vn-fund">
+          <button className="btn small" disabled={!!errOp} data-tip={errOp ?? `Der Betreiber baut und trägt die Kosten (${fmtK(o.total)}); dafür steigt die Miete dauerhaft`} onClick={() => setPending('operator')}>Beim Betreiber beantragen</button>
+          {errOp && <span className="muted small">{errOp}</span>}
         </div>
       ) : (
         <div className="row small vn-fund">

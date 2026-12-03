@@ -3,6 +3,7 @@
  * Ligabasis × Standort × Vereinstyp × Fanbasis × Erfolg × Image – Grundlage der Sponsorenangebote und damit des Etats.
  * Stellschrauben: config/economy.ts MARKET_VALUE.
  */
+import { businessImage } from './business/effects.ts';
 import { pressImage } from './venue/effects.ts';
 import type { CityClass, Club, World } from '@ehm/schema';
 import { MARKET_VALUE as MV } from './config/economy.ts';
@@ -59,7 +60,8 @@ export function marketValue(world: World, club: Club): MarketValue {
   const fans = 1 + (club.fanBase - 50) * MV.FANS + (fanLoyalty(club) - 50) * MV.FANS_LOYALTY;
   const success = 1 + (successScore(world, club.id) - 0.5) * MV.SUCCESS;
   // Image: „Stadionerlebnis“ aus dem Komfort der Halle (S-02a); später Vereinsereignisse
-  const image = comfortImage(club) * pressImage(club);
+  // Halle (S-02a) und Betrieb (S-02b: Marketing, Medienteam)
+  const image = comfortImage(club) * pressImage(club) * businessImage(world, club);
   const work = sponsorWork(world, club.id);
   return { total: Math.round((league * location * type * fans * success * image * work) / 1000) * 1000, league, location, type, fans, success, image, work };
 }

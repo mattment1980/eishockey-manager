@@ -16,6 +16,7 @@ import { Scene } from '../../components/Scene.tsx';
 import { actionImage } from '../../images.ts';
 import { SponsorPick } from '../../components/SponsorPick.tsx';
 import { updateClub } from '@ehm/core';
+import { SecurityCard } from './Office.tsx';
 
 /** Bild je Platzbereich */
 const STAND_IMG: Record<Stand, string> = { standing: 'stadium/block-steh', seated: 'stadium/block-sitz', business: 'stadium/block-vip' };
@@ -61,6 +62,7 @@ export function StadiumView() {
       {next[0] && <NextGame club={club} fixture={next[0]} />}
       <Prices key={JSON.stringify(pricesOf(club))} club={club} />
       <Catering club={club} />
+      <SecurityCard world={world} club={club} fans={games.length ? Math.round(avg) : Math.round(club.arena.capacity * 0.8)} />
       <Actions club={club} fixtures={next.slice(0, 10)} />
       <Reports club={club} />
     </div>
@@ -213,12 +215,7 @@ function Catering({ club }: { club: Club }) {
           {(Object.keys(ST.PRICING) as (keyof typeof ST.PRICING)[]).map((k) => <button key={k} className={cat.pricing === k ? 'on' : ''} onClick={() => setStadium({ catering: { pricing: k } })}>{ST.PRICING[k].label}</button>)}
         </div>
       </div>
-      <div className="st-row small">
-        <span data-tip="Größerer Fanshop: mehr Umsatz, höhere Fixkosten je Monat">Fanshop</span>
-        <div className="segmented small-seg">
-          {(Object.keys(ST.SHOP) as (keyof typeof ST.SHOP)[]).map((k) => <button key={k} className={club.stadium.shop === k ? 'on' : ''} onClick={() => setStadium({ shop: k })}>{ST.SHOP[k].label}</button>)}
-        </div>
-      </div>
+      <p className="muted small">Fanshop (Halle, Innenstadt, online): Verein › Standort › Geschäftsstelle.</p>
       <div className="row-between small"><span>Catering {mode === 'own' ? 'Umsatz' : 'Pacht'} (Saison)</span><b>{euro(sum('catering'))}</b></div>
       <div className="row-between small"><span>Spieltagskosten (Catering, Aktionen)</span><b>{euro(costs ? -costs : 0)}</b></div>
       <div className="row-between small"><span>Fanshop Umsatz</span><b>{euro(sum('merch'))}</b></div>

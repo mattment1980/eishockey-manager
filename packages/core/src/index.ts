@@ -35,6 +35,7 @@ export * from './feed.ts';
 export * from './sponsors/index.ts';
 export * from './stadium/index.ts';
 export * from './venue/index.ts';
+export * from './business/index.ts';
 export * from './exitTalks.ts';
 export * from './testGames.ts';
 export * from './awards.ts';

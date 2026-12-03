@@ -10,35 +10,41 @@ import { ROOMS } from './config/venue.ts';
 import type { Club, World } from '@ehm/schema';
 import { COSTS, E, INVEST } from './config/economy.ts';
 import { levelOfClub } from './leagues.ts';
-import { cityClassOf } from './stadium/catchment.ts';
 import { injuryStatus } from './injuries.ts';
 import { dealOf } from './sponsors/offers.ts';
 import { toDisplay } from './ratings.ts';
 import { updateClub } from './update.ts';
 import { academyCost, youthTarget } from './academy.ts';
 import { loanRates, venueUpkeep } from './venue/money.ts';
+import { EQUIPMENT } from './config/business.ts';
+import { adminEfficiency, bizOf, keeperAmp, outfitterCover } from './business/effects.ts';
+import { adminPerSeason, fanCarePerSeason, marketingCost, mediaTeamCost, salesPerSeason, securityCost, tripOf, averageTrip } from './business/costs.ts';
 
 /** Sozialabgaben & Versicherung auf eine Gehaltssumme */
 export const socialOf = (payroll: number) => payroll * COSTS.SOCIAL;
 
 /**
  * Nachwuchs je Saison (S-01): Kosten der Akademie (Teams, Übungsleiter, Unterhalt, Wohnraum, Leistungszentrum, Ausrüstung, Raten).
- * KI-Vereine geben mindestens den bisherigen Betrag aus (Anteil am Etat × Vereinstyp × Investitionsstufe) – so bleiben
- * ihre Geldflüsse wie vor S-01 (Grobprüfung); der Rest steckt in Personal, das nicht einzeln geführt wird.
+ * S-02b (Entscheidung Matthias 03.12.2026): auch KI-Vereine zahlen nur ihre Akademie – deren Ausbau entscheiden sie nach Vereinstyp
+ * (data/academy.ts); der frühere Mindestbetrag (Anteil am Etat) entfällt.
  */
-export const youthPerSeason = (club: Club, season?: number) => {
-  const academy = academyCost(club, season ?? 0).total;
-  return club.controller.type === 'human' ? academy : Math.max(academy, youthTarget(club) * INVEST.COST[club.investments?.youth ?? 'normal']);
-};
+export const youthPerSeason = (club: Club, season?: number) => academyCost(club, season ?? 0).total;
+/** Früherer Richtwert der KI-Nachwuchskosten (Anteil am Etat × Vereinstyp × Stufe) – nur noch Planungsgröße der KI-Akademie */
+export const youthGuide = (club: Club) => youthTarget(club) * INVEST.COST[club.investments?.youth ?? 'normal'];
 
-/** Spieltagsbetrieb eines Heimspiels (Ordner, Security, Sanitäter, Eis, Energie) */
-export const gamedayCost = (spectators: number, highRisk: boolean) => (COSTS.GAMEDAY_BASE + spectators * COSTS.GAMEDAY_PER_FAN) * (highRisk ? COSTS.HIGH_RISK : 1);
+/** Spieltagsbetrieb eines Heimspiels (Eis, Energie, Sanitäter, Einlass); Security getrennt (S-02b: `securityCost`). Einkauf über die Verwaltung */
+export const gamedayCost = (spectators: number, highRisk: boolean, club?: Club) => (COSTS.GAMEDAY_BASE + spectators * COSTS.GAMEDAY_PER_FAN) * (highRisk ? COSTS.HIGH_RISK : 1) * adminEfficiency(club);
+export { securityCost };
 
 /** Ticketing-Gebühren auf Ticketeinnahmen */
 export const ticketFee = (tickets: number) => tickets * COSTS.TICKET_FEE;
 
-/** Reisekosten je Auswärtsspiel nach Entfernung der Liga */
-export const travelPerGame = (world: World, clubId: string) => E.TRAVEL_PER_GAME * (COSTS.DISTANCE[levelOfClub(world, clubId)] ?? 1);
+/** Reisekosten einer Auswärtsfahrt (S-02b: echte Entfernung, Leitlinie); ohne Gastgeber: Mittel der Liga (Planung der Playoffs) */
+export function travelPerGame(world: World, clubId: string, homeId?: string): number {
+  const club = world.clubs.find((c) => c.id === clubId);
+  if (!club) return E.TRAVEL_PER_GAME;
+  return homeId ? tripOf(world, club, world.clubs.find((c) => c.id === homeId)).cost : averageTrip(world, club);
+}
 
 /** Schiedsrichter je Heimspiel bzw. Lizenz/Verband je Saison nach Ligaebene */
 /** Hallenmiete je Heimspiel: Plätze × Satz × Ligafaktor (städtische Eismiete in tieferen Ligen vergünstigt) */
@@ -54,13 +60,16 @@ export function equipmentPerSeason(world: World, club: Club): number {
   const roster = world.players.filter((p) => p.contract?.clubId === club.id);
   const n = roster.length || 26;
   const pay = roster.reduce((t, p) => t + (p.contract?.salary ?? 0), 0);
-  return (n * COSTS.EQUIP_PER_PLAYER + pay * COSTS.EQUIP_SALARY_SHARE) * (dealOf(club, 'outfitter', world.season) ? 1 - COSTS.OUTFITTER_COVER : 1);
+  // S-02b: Stufe der Ausrüstung, Einkauf über die Verwaltung, Zeugwart spart Material; Ausrüster-Sponsor übernimmt je Stufe einen Anteil
+  const keeper = 1 - Math.max(0, keeperAmp(world, club.id) - EQUIPMENT.KEEPER_BASE) / 0.6 * EQUIPMENT.KEEPER_SAVE;
+  const base = (n * COSTS.EQUIP_PER_PLAYER + pay * COSTS.EQUIP_SALARY_SHARE) * EQUIPMENT.COST[bizOf(club).equipment] * adminEfficiency(club) * keeper;
+  return base * (dealOf(club, 'outfitter', world.season) ? 1 - outfitterCover(club) : 1);
 }
 
-/** Geschäftsstelle und Marketing je Saison (am Etat = erwarteter Umsatz) */
-export const officePerSeason = (club: Club) => COSTS.OFFICE_BASE + club.finances.budget * COSTS.OFFICE_SHARE;
-/** Marketing: Anteil am Etat, in großen Städten teurer (W-14, Idee Matthias 02.12.2026) */
-export const marketingPerSeason = (club: Club) => club.finances.budget * COSTS.MARKETING_SHARE * INVEST.COST[club.investments?.marketing ?? 'normal'] * INVEST.MARKETING_CITY[cityClassOf(club)];
+/** Geschäftsstelle: Verwaltung (S-02b; Liga, Verträge, Umsatz) */
+export const officePerSeason = (world: World, club: Club) => adminPerSeason(world, club);
+/** Geschäftsstelle: Marketing (S-02b: Stadtgröße × Liga × Stufe) */
+export const marketingPerSeason = (world: World, club: Club) => marketingCost(world, club);
 
 /** Medizin & Reha im Monat: verletzte Spieler, guter Physio spart */
 export function medicalMonth(world: World, club: Club): number {
@@ -74,14 +83,19 @@ export function medicalMonth(world: World, club: Club): number {
 export const expectedMedical = () => 1.2 * COSTS.MEDICAL_PER_INJURED * 12 * (1 - 0.5 * COSTS.PHYSIO_SAVE);
 
 /** Feste Monatskosten (ohne Gehälter/Sozialabgaben und Spielkosten): Nachwuchs, Ausrüstung, Lizenz, Geschäftsstelle, Marketing */
-export function fixedMonth(world: World, club: Club): { youth: number; equipment: number; license: number; office: number; marketing: number; venue: number; build: number } {
+export function fixedMonth(world: World, club: Club): { youth: number; equipment: number; license: number; office: number; marketing: number; sales: number; fancare: number; mediaTeam: number; rent: number; venue: number; build: number } {
   return {
     youth: youthPerSeason(club, world.season) / 12,
     equipment: equipmentPerSeason(world, club) / 12,
     // Gästekabine unter der Mindeststufe der Liga (S-02a): Geldstrafe je Saison
     license: (licensePerSeason(world, club.id) + (awayBelowMin(club, levelOfClub(world, club.id)) ? ROOMS.AWAY_FINE[levelOfClub(world, club.id)] ?? 0 : 0)) / 12,
-    office: officePerSeason(club) / 12,
-    marketing: marketingPerSeason(club) / 12,
+    office: officePerSeason(world, club) / 12,
+    marketing: marketingPerSeason(world, club) / 12,
+    // Geschäftsstelle (S-02b): Vertrieb, Fanbetreuung; Medienteam; Mietaufschlag des Betreibers für dessen Ausbauten
+    sales: salesPerSeason(world, club) / 12,
+    fancare: fanCarePerSeason(world, club) / 12,
+    mediaTeam: mediaTeamCost(world, club) / 12,
+    rent: (club.venue?.operatorRent ?? 0) / 12,
     // Halle (S-02a): Unterhalt der Anlagen bzw. der eigenen Halle, Kreditraten für Bauten
     venue: venueUpkeep(club).total / 12,
     build: loanRates(club.venue, world.season) / 12,
@@ -91,7 +105,16 @@ export function fixedMonth(world: World, club: Club): { youth: number; equipment
 export type InvestLevel = 'low' | 'normal' | 'high';
 export const INVEST_LABEL: Record<InvestLevel, string> = { low: 'sparsam', normal: 'normal', high: 'kräftig' };
 
-/** Investitionsstufe setzen (Eingabe des Managers; wirkt ab sofort auf die Kosten, Nachwuchs beim nächsten Jahrgang, Marketing zum Saisonwechsel) */
+/** Investitionsstufe setzen (Eingabe des Managers; wirkt ab sofort auf die Kosten, Nachwuchs beim nächsten Jahrgang). Marketing = Abteilung der Geschäftsstelle (S-02b) */
 export function setInvestment(world: World, clubId: string, area: 'youth' | 'marketing', level: InvestLevel): World {
-  return updateClub(world, clubId, (c) => ({ ...c, investments: { ...c.investments, [area]: level } }));
+  return updateClub(world, clubId, (c) => (area === 'marketing'
+    ? { ...c, investments: { ...c.investments, marketing: level }, business: { ...bizOf(c), office: { ...bizOf(c).office, marketing: level } } }
+    : { ...c, investments: { ...c.investments, [area]: level } }));
 }
+
+/** Summe der festen Monatskosten (fixedMonth) */
+export const fixedMonthTotal = (f: ReturnType<typeof fixedMonth>) => Object.values(f).reduce((t, v) => t + v, 0);
+
+/** Kosten eines Heimspiels (Halle, Spieltagsbetrieb, Sicherheitsdienst, Ticketing, Schiedsrichter) */
+export const homeGameCosts = (world: World, club: Club, fans: number, tickets: number, highRisk = false) =>
+  arenaPerGame(world, club) + gamedayCost(fans, highRisk, club) + securityCost(club, fans, highRisk) + ticketFee(tickets) + refereePerGame(world, club.id);
