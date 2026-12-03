@@ -4,7 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
-- 03.12.2026 **S-01b Nachschlag: Internatsplätze und Top-Talente aller Ligen** (Zweig `feature/s01b-internat`, Wunsch Matthias 03.12.2026):
+- 03.12.2026 **S-01b Nachschlag: Internatsplätze und Top-Talente aller Ligen** (online 03.12.2026, Zweig `feature/s01b-internat`, Wunsch Matthias 03.12.2026):
   - **Internatsplätze begrenzt** (`ACADEMY.BOARDING_PLACES`: kleines Internat 6, großes 15): Ein beim Abwerben versprochener Platz belegt einen Platz (`PlayerYouth.boarding`) und wird frei, sobald der Spieler den Nachwuchs verlässt (Profi, Abschied, Wechsel). Anzeige unter Akademie › Betrieb („X von 6 belegt“), im Angebot („n frei“) und im Kader („Internat“); ohne freien Platz kein Angebot mit Internatsplatz.
   - **Top-Talente in allen Ligen** (sobald es einen Manager-Verein gibt), Liste mit Ligafilter (Staffeln einer Stufe zusammen). Zusage neu abgestimmt (`POACH.ACCEPT_*`, `OFFER_*`): Talente aus höheren Ligen oder besseren Akademien wechseln selten, aus unteren Ligen mit gutem Angebot meist. Kennzahlen unverändert, Fingerabdruck (Manager) neu gespeichert.
 
