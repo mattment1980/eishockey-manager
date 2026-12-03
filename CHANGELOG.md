@@ -4,7 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
-- 03.12.2026 **Porträts auf 400 Gesichter erweitert** (Zweig `feature/portraets-400`; Lieferung Matthias 03.12.2026, rein darstellend):
+- 03.12.2026 **Porträts auf 400 Gesichter erweitert** (online 03.12.2026, Zweig `feature/portraets-400`; Lieferung Matthias 03.12.2026, rein darstellend):
   - 300 neue Gesichter `face_101`–`face_400` (je 5 Altersstufen, 256 × 320 WebP) unter `web/public/portraits/`; von Hand gesichtet und den Herkunftsgruppen zugeordnet (nord 76, eur 105, asia 10, black 49, mixed 60 neu).
   - **Gesicht fest am Spieler:** neues Feld `Player.face` (optional, kein Bruch), beim Erzeugen gesetzt (`newFace` in der Blattdatei `core/faces.ts`, Generator). Spieler ohne Feld (alte Spielstände) behalten exakt ihr bisheriges Gesicht aus 1–100 (`LEGACY_FACES`, nie ändern). Neue Gesichter künftig nur an die Gruppe in `FACES` anhängen – ändert nichts an bestehenden Spielern. Nachwuchs-Platzhalter übernehmen das Gesicht ihrer Vorlage nicht.
   - Zuordnung von `web/src/portraits.ts` nach `core/faces.ts` verschoben; Test `tests/faces.test.ts` (alte Zuordnung, Bilder vollständig, neue Spieler mit Gesicht). Kennzahlen unverändert; Fingerabdruck neu gespeichert (nur das neue Feld).
