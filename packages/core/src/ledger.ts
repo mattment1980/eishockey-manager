@@ -9,22 +9,27 @@ import { updateClub } from './update.ts';
 export type LedgerCategory =
   | 'tickets' | 'catering' | 'merch' | 'sponsors' | 'media' | 'playoffs' | 'subsidy'
   | 'salaries' | 'perks' | 'bonus' | 'staff' | 'social' | 'youth' | 'arena' | 'gameday' | 'matchday' | 'fees' | 'travel' | 'equipment' | 'medical'
-  | 'license' | 'office' | 'marketing' | 'admin' | 'interest';
+  | 'license' | 'office' | 'marketing' | 'admin' | 'interest' | 'venue' | 'build' | 'rental' | 'loges';
 
 export const CATEGORY_LABEL: Record<LedgerCategory, string> = {
   tickets: 'Ticketing', catering: 'Catering', merch: 'Fanshop & Merchandising', subsidy: 'Zuschüsse der Gesellschafter', sponsors: 'Sponsoring', media: 'Medien', playoffs: 'Playoff-Ticketing',
   salaries: 'Gehälter Spieler', perks: 'Nebenleistungen (Wohnung, Auto, …)', bonus: 'Prämien', staff: 'Gehälter Staff', social: 'Sozialabgaben & Versicherung', youth: 'Nachwuchs', arena: 'Hallenmiete', gameday: 'Spieltagsbetrieb (Ordner, Security, Energie)',
   matchday: 'Catering, Fanshop, Aktionen', fees: 'Ticketing-Gebühren', travel: 'Reisen', equipment: 'Ausrüstung', medical: 'Medizin & Reha', license: 'Lizenz, Verband, Schiedsrichter',
   office: 'Geschäftsstelle', marketing: 'Marketing & Werbung', admin: 'Sonstiges (Ereignisse)', interest: 'Zinsen (Konto im Minus)',
+  venue: 'Halle: Unterhalt der Anlagen', build: 'Halle: Bauten (Eigenmittel, Kreditraten)', rental: 'Hallenvermietung (Fremdveranstaltungen)', loges: 'Logen (Saisonmiete)',
 };
-export const INCOME: LedgerCategory[] = ['tickets', 'playoffs', 'catering', 'merch', 'sponsors', 'media', 'subsidy'];
-export const EXPENSE: LedgerCategory[] = ['salaries', 'perks', 'bonus', 'staff', 'social', 'youth', 'arena', 'gameday', 'matchday', 'fees', 'travel', 'equipment', 'medical', 'license', 'office', 'marketing', 'admin', 'interest'];
+export const INCOME: LedgerCategory[] = ['tickets', 'playoffs', 'catering', 'merch', 'sponsors', 'media', 'subsidy', 'loges', 'rental'];
+export const EXPENSE: LedgerCategory[] = ['salaries', 'perks', 'bonus', 'staff', 'social', 'youth', 'arena', 'gameday', 'matchday', 'fees', 'travel', 'equipment', 'medical', 'license', 'office', 'marketing', 'venue', 'build', 'admin', 'interest'];
 
 /** Erklärung je Kostenposten (Anzeige: wovon er abhängt) */
 export const CATEGORY_HINT: Partial<Record<LedgerCategory, string>> = {
   social: 'Anteil auf alle Gehälter von Spielern und Staff – teure Kader kosten mehr als ihr Gehalt',
   youth: 'Größe des Nachwuchsbereichs: Fanbasis und Vereinstyp',
-  arena: 'Plätze der Halle je Heimspiel',
+  arena: 'Plätze der Halle je Heimspiel (städtische Halle oder Betreiber; eigene Halle: keine Miete)',
+  venue: 'Wert der Räume, des Komforts und der Logen; eigene Halle zusätzlich je Platz (Verein › Halle)',
+  build: 'Bauten aus Eigenmitteln (sofort) und Kreditraten (je Saison)',
+  rental: 'nur eigene Halle: Konzerte und Messen, je Platz und Komfort',
+  loges: 'Logen an Firmen vermietet – Miete nach Liga und Ansehen, Anzahl nach Ansehen und Treue der Business-Fans',
   gameday: 'je Heimspiel und Zuschauer; Derbys und Playoffs brauchen mehr Security',
   fees: 'Anteil an den Ticketeinnahmen',
   travel: 'je Auswärtsspiel, nach Entfernung der Liga',

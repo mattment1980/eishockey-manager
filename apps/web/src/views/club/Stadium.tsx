@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { Club, Fixture, Stand, StandValues, World } from '@ehm/schema';
 import { STANDS } from '@ehm/schema';
-import { homeGameForecast, attendanceOutlook, seatsOf, pricesOf, refPrices, cateringMode, cateringSwitchNow, businessManager, actionBlocked, actionFor, ACTIONS, actionDef, ST, STAND_LABEL, ATMOSPHERE_LABEL, MOOD_LABEL, ENGINE_CONSTANTS, formatDate, type GameForecast, compOf } from '@ehm/core';
+import { kioskAllows, homeGameForecast, attendanceOutlook, seatsOf, pricesOf, refPrices, cateringMode, cateringSwitchNow, businessManager, actionBlocked, actionFor, ACTIONS, actionDef, ST, STAND_LABEL, ATMOSPHERE_LABEL, MOOD_LABEL, ENGINE_CONSTANTS, formatDate, type GameForecast, compOf } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { ClubName } from '../../ui.tsx';
 
@@ -201,7 +201,10 @@ function Catering({ club }: { club: Club }) {
       <div className="st-row small">
         <span data-tip="Sortiment: Premium steigert die Ausgaben je Kopf und verkürzt Wartezeiten bei voller Halle, kostet aber mehr">Angebot</span>
         <div className="segmented small-seg">
-          {(Object.keys(ST.LEVEL) as (keyof typeof ST.LEVEL)[]).map((k) => <button key={k} className={cat.level === k ? 'on' : ''} onClick={() => setStadium({ catering: { level: k } })}>{ST.LEVEL[k].label}</button>)}
+          {(Object.keys(ST.LEVEL) as (keyof typeof ST.LEVEL)[]).map((k) => {
+            const ok = kioskAllows(club, k);
+            return <button key={k} className={cat.level === k ? 'on' : ''} disabled={!ok} data-tip={ok ? undefined : 'Dafür reichen die Kioske nicht – unter Verein › Halle ausbauen'} onClick={() => setStadium({ catering: { level: k } })}>{ST.LEVEL[k].label}</button>;
+          })}
         </div>
       </div>
       <div className="st-row small">

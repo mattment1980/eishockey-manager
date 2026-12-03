@@ -126,6 +126,10 @@ export function migrateWorld(raw: unknown): unknown {
     // S-01 Jugendarbeit: Akademie, Jugendspieler, Nachwuchsligen (Standardwerte; Ausstattung und Kader setzt ensureAcademy nach dem Parsen)
     w.schemaVersion = 23;
   }
+  if (w.schemaVersion === 23) {
+    // S-02a Halle & Ausbau: Blöcke, Räume und Besitzmodell legt ensureStadium → ensureVenue aus der bisherigen Halle an
+    w.schemaVersion = 24;
+  }
   void SCHEMA_VERSION;
   return w;
 }

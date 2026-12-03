@@ -5,6 +5,8 @@
  * Dieselben Formeln nutzen Monatsbuch (economy.ts), Etatplanung, Saisonkalkulation (budget.ts) und Liquiditätsprognose.
  * Stellschrauben: config/economy.ts COSTS.
  */
+import { medicalCostFactor, awayBelowMin } from './venue/effects.ts';
+import { ROOMS } from './config/venue.ts';
 import type { Club, World } from '@ehm/schema';
 import { COSTS, E, INVEST } from './config/economy.ts';
 import { levelOfClub } from './leagues.ts';
@@ -14,6 +16,7 @@ import { dealOf } from './sponsors/offers.ts';
 import { toDisplay } from './ratings.ts';
 import { updateClub } from './update.ts';
 import { academyCost, youthTarget } from './academy.ts';
+import { loanRates, venueUpkeep } from './venue/money.ts';
 
 /** Sozialabgaben & Versicherung auf eine Gehaltssumme */
 export const socialOf = (payroll: number) => payroll * COSTS.SOCIAL;
@@ -41,7 +44,7 @@ export const travelPerGame = (world: World, clubId: string) => E.TRAVEL_PER_GAME
 /** Hallenmiete je Heimspiel: Plätze × Satz × Ligafaktor (städtische Eismiete in tieferen Ligen vergünstigt) */
 /** Hallenmiete je Heimspiel; große Arenen kosten je Platz mehr (W-14) */
 export const arenaPerGame = (world: World, club: Club) =>
-  club.arena.capacity * E.ARENA_PER_SEAT * (E.ARENA_LEAGUE[levelOfClub(world, club.id)] ?? 1) * Math.max(1, Math.pow(club.arena.capacity / E.ARENA_SIZE_REF, E.ARENA_SIZE_EXP));
+  club.venue?.ownership === 'own' ? 0 : club.arena.capacity * E.ARENA_PER_SEAT * (E.ARENA_LEAGUE[levelOfClub(world, club.id)] ?? 1) * Math.max(1, Math.pow(club.arena.capacity / E.ARENA_SIZE_REF, E.ARENA_SIZE_EXP));
 
 export const refereePerGame = (world: World, clubId: string) => COSTS.REFEREE[levelOfClub(world, clubId)] ?? COSTS.REFEREE[3];
 export const licensePerSeason = (world: World, clubId: string) => COSTS.LICENSE[levelOfClub(world, clubId)] ?? COSTS.LICENSE[3];
@@ -64,20 +67,24 @@ export function medicalMonth(world: World, club: Club): number {
   const injured = world.players.filter((p) => p.contract?.clubId === club.id && injuryStatus(p, world.date) === 'injured').length;
   const physio = world.staff.find((s) => s.contract?.clubId === club.id && s.role === 'physio');
   const skill = physio ? toDisplay(physio.ratings.medical) : 0;
-  return injured * COSTS.MEDICAL_PER_INJURED * (1 - (skill / 20) * COSTS.PHYSIO_SAVE);
+  return injured * COSTS.MEDICAL_PER_INJURED * (1 - (skill / 20) * COSTS.PHYSIO_SAVE) * medicalCostFactor(club);
 }
 
 /** Erwartete Medizinkosten je Saison (≈ 1,2 Verletzte im Schnitt) */
 export const expectedMedical = () => 1.2 * COSTS.MEDICAL_PER_INJURED * 12 * (1 - 0.5 * COSTS.PHYSIO_SAVE);
 
 /** Feste Monatskosten (ohne Gehälter/Sozialabgaben und Spielkosten): Nachwuchs, Ausrüstung, Lizenz, Geschäftsstelle, Marketing */
-export function fixedMonth(world: World, club: Club): { youth: number; equipment: number; license: number; office: number; marketing: number } {
+export function fixedMonth(world: World, club: Club): { youth: number; equipment: number; license: number; office: number; marketing: number; venue: number; build: number } {
   return {
     youth: youthPerSeason(club, world.season) / 12,
     equipment: equipmentPerSeason(world, club) / 12,
-    license: licensePerSeason(world, club.id) / 12,
+    // Gästekabine unter der Mindeststufe der Liga (S-02a): Geldstrafe je Saison
+    license: (licensePerSeason(world, club.id) + (awayBelowMin(club, levelOfClub(world, club.id)) ? ROOMS.AWAY_FINE[levelOfClub(world, club.id)] ?? 0 : 0)) / 12,
     office: officePerSeason(club) / 12,
     marketing: marketingPerSeason(club) / 12,
+    // Halle (S-02a): Unterhalt der Anlagen bzw. der eigenen Halle, Kreditraten für Bauten
+    venue: venueUpkeep(club).total / 12,
+    build: loanRates(club.venue, world.season) / 12,
   };
 }
 

@@ -8,11 +8,13 @@ import { LICENCE } from './config/season.ts';
 import { seasonCalc, defaultAssumptions } from './budget.ts';
 import { isHuman } from './managers.ts';
 import { addNews, myNews } from './news.ts';
-import { leagueById, leagueFor } from './leagues.ts';
+import { leagueById, leagueFor, levelOfClub } from './leagues.ts';
+import { awayMin } from './venue/effects.ts';
+import { aiUpgradeFacility } from './venue/build.ts';
 import { fmtK } from './format.ts';
 import { payrollOf } from './economy.ts';
 
-export interface LicenceCheck { ok: boolean; balance: number; payRatio: number }
+export interface LicenceCheck { ok: boolean; balance: number; payRatio: number; /** Gästekabine erfüllt die Mindeststufe der höheren Liga (S-02a) */ away: boolean; awayNeed: number }
 
 /**
  * Lizenz für die höhere Liga: hochgerechneter Kontostand zum Saisonende und Auslastung des Gehaltsrahmens
@@ -26,7 +28,11 @@ export function licenceCheck(world: World, clubId: string): LicenceCheck {
   const payRatio = (pay.players + pay.perks + pay.staff) / Math.max(1, club.finances.salaryBudget);
   // Erste Saison einer Welt: Kader vom Generator (liegt oft über dem Rahmen) – nur der Kontostand zählt
   const firstSeason = !club.finances.history.length;
-  return { ok: balance >= LICENCE.MIN_BALANCE && (firstSeason || payRatio <= 1 + LICENCE.MAX_OVERRUN), balance, payRatio };
+  // Gästekabine (S-02a): Mindeststufe der höheren Liga – fertig oder bis zum Saisonstart im Bau
+  const awayNeed = awayMin(Math.max(1, levelOfClub(world, clubId) - 1));
+  const building = club.venue.builds.find((b) => b.key === 'facility:awayLocker' && b.to >= awayNeed && b.ready <= `${world.season + 1}-09-01`);
+  const away = !club.venue.blocks.length || club.venue.facilities.awayLocker >= awayNeed || !!building;
+  return { ok: balance >= LICENCE.MIN_BALANCE && (firstSeason || payRatio <= 1 + LICENCE.MAX_OVERRUN) && away, balance, payRatio, away, awayNeed };
 }
 
 /** Reihenfolge für den Aufstieg: tiefste erreichte Playoff-Runde (Meister zuerst), dann Platz nach der Hauptrunde */
@@ -54,11 +60,17 @@ export function reviewLicences(world: World, leagueIds: string[] = world.competi
     const denied: string[] = [];
     let promoted: string | null = null;
     for (const cid of promotionOrder(comp)) {
-      const chk = licenceCheck(w, cid);
-      const club = w.clubs.find((c) => c.id === cid)!;
+      let chk = licenceCheck(w, cid);
+      let club = w.clubs.find((c) => c.id === cid)!;
+      // KI-Vereine rüsten die Gästekabine nach, wenn nur sie fehlt (S-02a)
+      if (!chk.away && !isHuman(club)) {
+        w = aiUpgradeFacility(w, cid, 'awayLocker', chk.awayNeed);
+        chk = licenceCheck(w, cid);
+        club = w.clubs.find((c) => c.id === cid)!;
+      }
       if (chk.ok) { promoted = cid; break; }
       denied.push(cid);
-      const why = chk.balance < LICENCE.MIN_BALANCE ? `Kontostand zum Saisonende ${fmtK(chk.balance, true)}` : `Gehaltsrahmen um ${Math.round((chk.payRatio - 1) * 100)} % überzogen`;
+      const why = chk.balance < LICENCE.MIN_BALANCE ? `Kontostand zum Saisonende ${fmtK(chk.balance, true)}` : !chk.away ? `Gästekabine unter der Mindeststufe ${chk.awayNeed} der höheren Liga` : `Gehaltsrahmen um ${Math.round((chk.payRatio - 1) * 100)} % überzogen`;
       news.push(isHuman(club)
         ? myNews(w.date, `Keine Lizenz für die höhere Liga: ${club.name} darf nicht aufsteigen (${why}). Erlaubt sind ein Plus zum Saisonende und höchstens ${Math.round(LICENCE.MAX_OVERRUN * 100)} % Überschreitung des Gehaltsrahmens.`, 'finance.licence')
         : { date: w.date, kind: 'info', mine: false, topic: 'other', text: `${club.name} erhält keine Lizenz für die höhere Liga (${why}).` });

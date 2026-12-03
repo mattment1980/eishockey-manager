@@ -86,7 +86,7 @@ export function EiszeitIssue({ issue: i }: { issue: MagazineIssue }) {
   const clubs = clubById;
   const pages = useRef<HTMLDivElement>(null);
   const [page, setPage] = useState(0);
-  const N = i.youth ? 6 : 5;
+  const N = 5 + (i.youth ? 1 : 0) + (i.stadium ? 1 : 0);
   const onScroll = () => { const el = pages.current; if (el) setPage(Math.round(el.scrollLeft / Math.max(1, el.clientWidth))); };
   const goPage = (n: number) => { const el = pages.current; if (el) el.scrollTo({ left: n * el.clientWidth, behavior: 'smooth' }); };
   const col = i.column;
@@ -163,6 +163,12 @@ export function EiszeitIssue({ issue: i }: { issue: MagazineIssue }) {
               </div>
             )}
             {i.youth.paras.map((p, k) => <p key={k} className={k === 0 ? 'ez-first' : ''}>{p}</p>)}
+          </Rubrik>
+        )}
+
+        {i.stadium && (
+          <Rubrik title={`Rund ums Stadion · ${i.stadium.title}`} img="rubrik-stadion" className="ez-stadium">
+            {i.stadium.paras.map((p, k) => <p key={k} className={k === 0 ? 'ez-first' : ''}>{p}</p>)}
           </Rubrik>
         )}
       </div>

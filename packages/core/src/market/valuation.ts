@@ -1,4 +1,5 @@
 /** Markt: Bewertung des Spielers (Gehalt, Rolle, Wünsche, Nutzen eines Angebots) */
+import { lockerMarket } from '../venue/effects.ts';
 import { daysBetween, hash01 } from '../calendar.ts';
 import { teamStrength } from '../lineup.ts';
 import { leagueOfClub, payFactorOf } from '../leagues.ts';
@@ -286,7 +287,9 @@ export function offerUtility(world: World, p: Player, clubId: string, terms: Ter
   const noise = (hash01(`passt:${p.id}:${clubId}`) - 0.5) * UTILITY.NOISE;
   // Eigengewächs: akzeptiert beim Ausbildungsverein ein um HOMEGROWN_DISCOUNT niedrigeres Gehalt
   const homegrown = pr.money * homegrownDiscount(world, p, clubId);
-  return homegrown + pr.money * money + pr.role * role + pr.sport * sport * 0.5 + pr.security * security + clauses + promises + attract + prestige + refuseDown + capWish + loyalty + noise;
+  // Heimkabine (S-02a): Profibedingungen wirken wie etwas mehr oder weniger Gehalt
+  const locker = pr.money * lockerMarket(club);
+  return locker + homegrown + pr.money * money + pr.role * role + pr.sport * sport * 0.5 + pr.security * security + clauses + promises + attract + prestige + refuseDown + capWish + loyalty + noise;
 }
 
 /** Mindestnutzen, ab dem der Spieler unterschreibt – sinkt, wenn die Frist verstrichen ist. */

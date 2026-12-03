@@ -20,3 +20,4 @@ export * from './social.ts';
 export * from './grades.ts';
 export * from './magazine.ts';
 export * from './youth.ts';
+export * from './venue.ts';

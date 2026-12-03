@@ -13,6 +13,7 @@ import { CATCHMENT } from '../config/stadium.ts';
 import { INVEST } from '../config/economy.ts';
 import { ST, map, r1, sumOf } from './constants.ts';
 import type { GameForecast } from './demand.ts';
+import { ensureVenue } from '../venue/layout.ts';
 import { averagePrice, cateringMode, changePrices, pricesOf, refPrices, roundPrice, seatsOf } from './prices.ts';
 
 /** Erwartung je Heimspiel ohne Sondereinflüsse (Saisonplanung, Liquiditätsprognose) */
@@ -121,5 +122,6 @@ export function ensureStadium(world: World): World {
     }
     clubs = clubs.map((c) => (c.rivals.length || !rivals.has(c.id) ? c : { ...c, rivals: rivals.get(c.id)! }));
   }
-  return { ...world, clubs };
+  // Halle & Ausbau (S-02a): Blöcke und Räume aus der bisherigen Halle
+  return ensureVenue({ ...world, clubs });
 }

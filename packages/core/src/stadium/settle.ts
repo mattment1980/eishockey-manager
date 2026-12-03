@@ -1,4 +1,5 @@
 /** Stadion: Abrechnung eines Heimspiels */
+import { vipAction } from '../venue/effects.ts';
 import { applyEffects, eventCtx, logEvent } from '../events.ts';
 import { isHuman } from '../managers.ts';
 import { addNews, myNews } from '../news.ts';
@@ -48,7 +49,12 @@ export function settleHomeGame(world: World, fixture: Fixture, fc: GameForecast)
     const out = action.after({ ...ctx, report, k, won });
     w = applyEffects(w, club.id, out.effects, ctx);
     w = logEvent(w, club.id, { date: fixture.date, defId: action.id, title: `Spieltagsaktion: ${action.label}`, text: out.text, tone: out.tone }, action.id);
-    if (action.sponsorTermin) w = creditSponsorTermin(w, club.id, club.stadium.actionSponsors[fixture.id]);
+    if (action.sponsorTermin) {
+      w = creditSponsorTermin(w, club.id, club.stadium.actionSponsors[fixture.id]);
+      // VIP-Bereich (S-02a): Business-Spieltag wirkt je Stufe stärker
+      const extra = vipAction(club) * k;
+      if (extra) w = { ...w, clubs: w.clubs.map((c) => (c.id === club.id ? { ...c, mood: { ...c.mood, sponsors: r1(clamp(c.mood.sponsors + extra, 0, 100)) } } : c)) };
+    }
   }
   return { world: w, report, catering: cat, actionCost };
 }

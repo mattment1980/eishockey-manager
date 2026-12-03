@@ -67,6 +67,16 @@ export const PAGE_GUIDES: PageGuide[] = [
     ],
   },
   {
+    id: 'overview.venue', tab: 'overview', sub: 'venue', group: 'Verein', title: 'Halle & Ausbau',
+    steps: [
+      { target: 'page-banner', title: 'Halle & Ausbau', text: 'Deine Halle von oben: Blöcke, Logen, VIP-Bereich und Räume. Hier baust du aus – Block für Block, auch während der Saison.' },
+      { target: 'vn-kpis', title: 'Kennzahlen', text: 'Wem die Halle gehört, wie viele Plätze nutzbar sind, wie bequem sie ist und was sie laufend kostet: Unterhalt der Anlagen und Kreditraten für Bauten.' },
+      { target: 'vn-map', title: 'Draufsicht', text: 'Orange sind Stehplätze, blau Sitzplätze, gold die Logen. Ein Plus zeigt einen freien Platz für einen neuen Block; der Oberrang geht nur über einem Unterrang. Schraffiert heißt Baustelle – dort sind Plätze gesperrt.' },
+      { target: 'vn-detail', title: 'Ausbauen', text: 'Klick auf einen Block oder eine Ecke zeigt, was sich bauen lässt: neuer Block, Umbau Steh/Sitz, Logen, Komfort, Räume. Bezahlen kannst du aus Eigenmitteln oder per Kredit – große Bauten dauern länger.' },
+      { title: 'Besitz und Neubau', text: 'In der städtischen Halle trägt die Stadt einen Teil jedes Ausbaus, in der Arena eines Betreibers baust du nur die Mannschaftsräume. Mit eigener Halle zahlst du keine Miete, aber Unterhalt – und kannst sie an Konzerte und Messen vermieten. Übernahme und Neubau findest du unter „Besitz und Neubau“.' },
+    ],
+  },
+  {
     id: 'overview.sponsors', tab: 'overview', sub: 'sponsors', group: 'Verein', title: 'Sponsoren',
     steps: [
       { target: 'page-banner', title: 'Sponsoren', text: 'Deine Partner, ihre Flächen und neue Angebote. Sponsoring ist eine der größten Einnahmen – hier lohnt sich Sorgfalt.' },

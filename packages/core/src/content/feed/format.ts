@@ -13,6 +13,9 @@
  *   {spieler} {spielerVorname} {spielerNachname} (= `subject`) · {tore} {punkte} (des Spielers im Spiel) · {paraden} {fangquote} (Torhüter)
  *   {strafen} (Strafen des Spielers) · {platz} {punkteTabelle} {serie} (Spiele in Folge) · {zuschauer} · {trainer} {kapitaen} {sponsor}
  *   {ausfall} (z. B. „drei Wochen“) · {termin} (Termin/Ereignis) · {runde} {serienstand} (Playoffs) · {tag} (Wochentag des Spiels)
+ *   {halle} (Name der eigenen Halle)
+ *
+ * Anlass „stadium“ (S-02a): Rückmeldung zur Halle nach einem Heimspiel; Bedingung `stadium` = Thema (venue/signals.ts STADIUM_TOPICS).
  * Ist ein Platzhalter in der Lage nicht belegt (z. B. {zuschauer} bei Auswärtsspielen), wird der Post nicht gewählt.
  *
  * Bilder: Schlüssel unter apps/web/public/images/feed/ ohne Endung (z. B. 'fans-jubel'); mehrere = Pool.
@@ -22,7 +25,7 @@ import type { FeedSender, FeedTone, TraitId } from '@ehm/schema';
 
 export type { FeedSender, FeedTone };
 /** Anlass: Ergebnis, Vorbericht (Vortag), Alltag, Tabelle, Zu-/Abgang, Verletzung, Termin/Ereignis im Verein */
-export type FeedOccasion = 'result' | 'preview' | 'daily' | 'table' | 'transfer' | 'injury' | 'event';
+export type FeedOccasion = 'result' | 'preview' | 'daily' | 'table' | 'transfer' | 'injury' | 'event' | 'stadium';
 /** Betroffener Spieler: Torschütze (meiste Tore), Topscorer (meiste Punkte), eigener Torhüter, Strafensünder, Zu-/Abgang/Verletzter (Anlass), beliebiger Leistungsträger */
 export type FeedSubject = 'scorer' | 'star' | 'goalie' | 'sinner' | 'news' | 'any';
 
@@ -70,6 +73,8 @@ export interface FeedCond {
   eventGood?: boolean;
   /** Monate (1–12) */
   months?: number[];
+  /** Anlass stadium: Themen der Halle (venue/signals.ts), z. B. ['queue'] */
+  stadium?: string[];
 }
 
 export interface PostDef {

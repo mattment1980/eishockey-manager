@@ -101,3 +101,38 @@
 .jersey-preview { float: right; width: 220px; margin: 0 0 8px 12px; }
 .jersey-preview .sp-show-jersey { min-height: 230px; }
 @media (max-width: 560px) { .jersey-preview { float: none; width: auto; margin: 0 0 8px; } }
+
+/* Halle & Ausbau (S-02a): Draufsicht, Blöcke, Räume */
+.vn-map { width: 100%; max-width: 760px; display: block; margin: 6px auto 0; user-select: none; }
+.vn-ice { fill: #e9f6fb; stroke: #9fb8cc; stroke-width: 2; }
+.vn-ice-text { font-family: var(--cond); font-size: 13px; font-weight: 700; fill: #0b1324; text-anchor: middle; text-transform: uppercase; letter-spacing: 0.04em; }
+.vn-ice-text.strong { fill: #b45309; }
+.vn-slot { cursor: pointer; }
+.vn-block { stroke: #04060c; stroke-width: 1; }
+.vn-slot:hover .vn-block, .vn-slot:hover .vn-empty { filter: brightness(1.15); }
+.vn-slot.sel .vn-block, .vn-slot.sel .vn-empty { stroke: var(--ice); stroke-width: 3; }
+.vn-empty { fill: rgba(62, 230, 242, 0.04); stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 3; }
+.vn-empty.far { fill: transparent; stroke: var(--line); }
+.vn-seats { font-family: var(--cond); font-size: 14px; font-weight: 800; fill: #04060c; text-anchor: middle; pointer-events: none; paint-order: stroke; stroke: rgba(255, 255, 255, 0.75); stroke-width: 3px; }
+.vn-plus { font-family: var(--cond); font-size: 18px; font-weight: 800; fill: var(--muted); text-anchor: middle; pointer-events: none; }
+.vn-room { cursor: pointer; }
+.vn-room-box { fill: var(--panel-2); stroke: var(--line); stroke-width: 1; }
+.vn-room-box.sel, .vn-room:hover .vn-room-box { stroke: var(--ice); }
+.vn-room-text { font-family: var(--cond); font-size: 12px; font-weight: 700; fill: var(--text); text-transform: uppercase; letter-spacing: 0.03em; }
+.vn-dot { fill: var(--line); }
+.vn-dot.on { fill: var(--ice); }
+.vn-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 8px; }
+.vn-legend i { display: inline-block; width: 12px; height: 12px; margin-right: 5px; vertical-align: -1px; border: 1px solid #04060c; }
+.vn-legend i.hatch { background: repeating-linear-gradient(45deg, #fbbf24 0 3px, rgba(4, 6, 12, 0.6) 3px 7px); }
+.vn-legend i.empty { border: 1px dashed var(--muted); background: transparent; }
+.vn-builds { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+.vn-opt.off { opacity: 0.6; }
+.vn-fund, .vn-confirm { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.vn-confirm .row { display: flex; gap: 8px; }
+.vn-opt { padding: 8px 0 10px; }
+.vn-opt + .vn-opt { border-top: 1px solid var(--line); }
+.vn-room-row { padding: 8px 0; border-top: 1px solid var(--line); }
+.vn-room-row .vn-opt { border: 0; padding: 4px 0 0; }
+
+.vn-photo { width: 100%; aspect-ratio: 16 / 9; margin-top: 6px; background-size: cover; background-position: center; }
+.vn-view { margin: 0; }

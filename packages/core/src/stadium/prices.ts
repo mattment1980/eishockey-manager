@@ -1,4 +1,5 @@
 /** Stadion: Plätze und Preise */
+import { VENUE } from '../config/venue.ts';
 import { clamp } from '../rng.ts';
 import { STANDS } from '@ehm/schema';
 import type { Club, StandValues } from '@ehm/schema';
@@ -15,7 +16,9 @@ export function seatsOf(club: Club): StandValues {
 }
 
 /** üblicher Preis für diesen Verein (Nachfrage-Referenz) */
-export const refPrices = (club: Club): StandValues => map((s) => ST.REF_PRICE[s] * ST.PROFILE_PRICE[club.profile]);
+export const refPrices = (club: Club): StandValues => map((s) => ST.REF_PRICE[s] * ST.PROFILE_PRICE[club.profile] * comfortPrice(club));
+/** Komfort (S-02a): Fans akzeptieren je Stufe über 1 einen höheren üblichen Preis */
+const comfortPrice = (club: Club) => (club.venue?.blocks.length ? 1 + VENUE.COMFORT_PRICE * Math.max(0, club.venue.comfort - 1) : 1);
 export const roundPrice = (v: number) => Math.max(1, Math.round(v * 2) / 2);
 export const defaultPrices = (club: Club): StandValues => map((s) => roundPrice(refPrices(club)[s]));
 export const pricesOf = (club: Club): StandValues => club.stadium.prices ?? defaultPrices(club);

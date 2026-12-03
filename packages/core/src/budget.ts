@@ -2,10 +2,12 @@
  * Saisonkalkulation (Wunsch Matthias 30.11.2026): Planwerte je Kategorie aus Annahmen, Ist aus dem Monatsbuch,
  * Hochrechnung = Ist + Rest der Saison nach denselben Annahmen. Formeln wie in economy.ts / stadium (gleiche Grundlagen).
  */
+import { logeIncome } from './venue/loges.ts';
 import type { Club, SeasonPlan, World } from '@ehm/schema';
 import { fixturesOfClub, leagueOfClub } from './leagues.ts';
 import { monthKey, monthsBetween } from './calendar.ts';
 import { payrollOf, creditLine, E, INCOME, EXPENSE, type LedgerCategory } from './economy.ts';
+import { venueRental } from './venue/money.ts';
 import { arenaPerGame, expectedMedical, fixedMonth, gamedayCost, refereePerGame, socialOf, ticketFee, travelPerGame } from './costs.ts';
 import { sponsorAnnual } from './sponsors/index.ts';
 import { hasPatron } from './backers.ts';
@@ -96,6 +98,10 @@ export function seasonCalc(world: World, clubId: string, a: PlanAssumptions, mod
     license: -(fm.license * months.length + (homes + poHome) * refereePerGame(world, clubId)),
     office: -fm.office * months.length,
     marketing: -fm.marketing * months.length,
+    venue: -fm.venue * months.length,
+    build: -fm.build * months.length,
+    rental: venueRental(club) * share,
+    loges: logeIncome(world, club).total * share,
   };
   for (const k of Object.keys(lines) as LedgerCategory[]) lines[k] = Math.round(lines[k]! / 1000) * 1000;
   const reserve = mode === 'season' ? -Math.round((club.finances.budget * CALC.RESERVE[a.reserve]) / 10_000) * 10_000 : 0;

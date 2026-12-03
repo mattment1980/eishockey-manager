@@ -430,13 +430,73 @@ const MORE = [
 ];
 
 /** Alle Posts */
+
+// ---------------------------------------------------------------- Halle (S-02a): Rückmeldungen nach Heimspielen, Thema über `if.stadium`
+const st = (t: string) => ({ if: { stadium: [t] } });
+const STADIUM_FAN = group('fan-std', 'fan', 'stadium', [
+  [A, '45 Minuten für eine Bratwurst. Das zweite Drittel hab ich in der Schlange verbracht. Danke, {halle}. 🌭', st('queue')],
+  [C, 'Volle Halle, schön und gut – aber die Kioske sind völlig überfordert. Da muss {verein} nachbessern.', st('queue')],
+  [A, 'Pause vorbei, Bier immer noch nicht. Wer plant eigentlich die Gastro in der {halle}?', st('queue')],
+  [C, '{zuschauer} Leute und gefühlt zwei Kassen. Die Schlangen reichen bis zum Eingang.', st('queue')],
+  [P, 'Halle voll und trotzdem in zwei Minuten Bier und Brezel. Die neuen Kioske sind Gold wert! 🍺', st('noQueue')],
+  [P, 'Respekt an die Gastro: {zuschauer} Leute und kein Anstehen. So macht das Spaß.', st('noQueue')],
+  [A, 'Wieder keine Karte bekommen. Ausverkauft, ausverkauft, ausverkauft. Baut endlich an! 😤', st('soldOut')],
+  [C, '{stadt} will Eishockey sehen, aber die {halle} ist zu klein. Hunderte standen vor der Tür.', st('soldOut')],
+  [C, 'Stehplätze weg in Minuten. Liebe {kurz}-Verantwortliche: Die Nachfrage ist da – die Plätze nicht.', st('soldOut')],
+  [A, 'Mein Sohn wollte zum ersten Mal mit. Keine Tickets mehr. Erklär das mal einem Achtjährigen.', st('soldOut')],
+  [C, 'Gähnende Leere in der {halle}. {zuschauer} Zuschauer – das tut weh.', st('empty')],
+  [A, 'Halbleere Halle, keine Stimmung. Kein Wunder bei den Preisen und dem Gekicke.', st('empty')],
+  [C, 'Wo sind die alle hin? Früher war die {halle} voll. Heute hört man jeden Schlittschuh.', st('empty')],
+  [C, 'Drei Drittel auf der Holzbank, kein Videowürfel, keine Wiederholung. Die {halle} ist ein Museum.', st('comfortLow')],
+  [C, 'Mein Rücken nach diesem Spiel: 😵 Irgendwann könnte man in bequemere Sitze investieren.', st('comfortLow')],
+  [E, 'Neuer Videowürfel, LED-Show, bequeme Sitze – die {halle} ist echt eine Klasse für sich! ✨', st('comfortHigh')],
+  [P, 'Man kann über vieles meckern, aber der Komfort in der {halle} ist top. Fühlt sich an wie in der großen Liga.', st('comfortHigh')],
+  [C, 'Baustelle, Bauzaun, halber Block gesperrt. Hoffentlich lohnt sich das am Ende. 🚧', st('building')],
+  [N, 'Kräne über der {halle}. Ich bin gespannt, wie es aussieht, wenn alles fertig ist.', st('building')],
+  [C, 'Wegen der Baustelle sitze ich diese Saison woanders. Ungewohnt, aber für die Zukunft – okay.', st('building')],
+  [E, 'Endlich fertig! Erster Abend im neuen Bereich der {halle} – Gänsehaut! 🏟️', st('built')],
+  [P, 'Der Umbau hat sich gelohnt. {verein} macht was aus der {halle}.', st('built')],
+  [E, 'Neu, schick, unsere Halle. Danke an alle, die das möglich gemacht haben! 💙', st('built')],
+]);
+const STADIUM_ULTRA = group('ultra-std', 'ultra', 'stadium', [
+  [A, 'KURVE VOLL, KASSEN LEER! 90 Minuten Schlange, aber Hauptsache die Logen kriegen ihr Buffet. #{kurz}', st('queue')],
+  [A, 'Wieder hunderte Treue vor der Tür. Mehr Stehplätze für die Kurve – jetzt! ✊', st('soldOut')],
+  [C, 'Leere Ränge sind keine Kulisse. Kommt in die Kurve, {stadt}!', st('empty')],
+]);
+const STADIUM_PLAYER = group('player-std', 'player', 'stadium', [
+  [C, 'Kabine wieder zu eng, Dusche wieder kalt. Wir geben alles – die Bedingungen sind ehrlich gesagt nicht erstklassig.', { subject: 'any', ...st('lockerBad') }],
+  [C, 'Wenn die Massagebank im Flur steht, weißt du, dass die Kabine zu klein ist. 😅 #Profialltag', { subject: 'any', ...st('lockerBad') }],
+  [P, 'Neue Kabine, Entmüdungsbecken, Videoraum – hier fühlt man sich als Profi wertgeschätzt. 🙏', { subject: 'any', ...st('lockerGood') }],
+  [P, 'Ehrlich: So eine Kabine hatte ich noch bei keinem Verein. Danke {verein}!', { subject: 'any', ...st('lockerGood') }],
+  [P, 'Morgens Kraftraum, mittags Reha-Bereich, abends Eis – die Bedingungen hier sind top. 💪', { subject: 'any', ...st('roomsTop') }],
+  [P, 'Mit der Ausstattung hier kommst du schneller zurück. Großes Lob an unser Medical Team. 🏥', { subject: 'any', ...st('roomsTop') }],
+]);
+const STADIUM_SPONSOR = group('sponsor-std', 'sponsor', 'stadium', [
+  [P, 'Toller Abend mit unseren Gästen im Business-Club der {halle}. Eishockey verbindet! 🥂', st('vipGood')],
+  [P, 'Gute Gespräche, gutes Essen, gutes Spiel. Danke {verein} für die Gastfreundschaft im VIP-Bereich.', st('vipGood')],
+  [N, 'Business-Bereich wieder ausgebucht – für unsere Kunden wird es eng. Wir freuen uns auf mehr Platz.', st('vipBad')],
+  [P, 'Stolz, Partner von {verein} zu sein – die neue {halle} ist ein echtes Aushängeschild für {stadt}.', st('built')],
+]);
+const STADIUM_OPP = [
+  ...group('oppfan-std', 'oppFan', 'stadium', [
+    [A, 'Gästekabine in {stadt} = Abstellkammer mit Heizung aus. So gewinnt man also Heimspiele. 🙄', st('awayLocker')],
+    [C, 'Unsere Jungs mussten sich im Flur umziehen. Willkommen in der {halle}. Fairplay sieht anders aus.', st('awayLocker')],
+  ]),
+  ...group('oppclub-std', 'oppClub', 'stadium', [
+    [C, 'Kurzer Hinweis an die Liga: Die Gästekabine in der {halle} entspricht gerade so dem Minimum. Wir nehmen es sportlich.', st('awayLocker')],
+  ]),
+];
+
 export const POSTS: PostDef[] = [
   ...FAN_RESULT, ...FAN_PREVIEW, ...FAN_DAILY, ...FAN_TABLE, ...FAN_TRANSFER, ...FAN_INJURY, ...FAN_EVENT,
   ...ULTRA, ...PLAYER, ...SPONSOR, ...OPP_FAN, ...OPP_CLUB, ...MORE,
+  ...STADIUM_FAN, ...STADIUM_ULTRA, ...STADIUM_PLAYER, ...STADIUM_SPONSOR, ...STADIUM_OPP,
 ];
 
 /** Standard-Bild-Pools (Dateien unter images/feed/, Paket 19), wenn ein Post keinen eigenen Pool hat */
 export const IMAGE_POOLS: { from?: FeedSender[]; on?: FeedOccasion[]; good?: boolean; pool: string[] }[] = [
+  // Halle (S-02a): eigene Bilder liefert Matthias (Projekt `bilder-stadion.md`, Paket 29) – bis dahin ohne Bild
+  { on: ['stadium'], pool: [] },
   { from: ['fan', 'ultra'], on: ['result'], good: true, pool: ['fans-jubel', 'fans-selfie-sieg', 'fans-anstossen', 'fans-schal-hoch', 'fans-heimweg-sieg'] },
   { from: ['fan', 'ultra'], on: ['result'], good: false, pool: ['fans-frust', 'fans-leere-raenge', 'fans-regen-parkplatz', 'fans-protest-banner'] },
   { from: ['fan', 'ultra'], on: ['preview'], pool: ['vorfreude-halle-abend', 'vorfreude-trikot-anziehen', 'vorfreude-tickets', 'vorfreude-kneipe', 'fans-auswaertsfahrt'] },

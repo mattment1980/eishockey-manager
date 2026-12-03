@@ -1,9 +1,11 @@
 import type { StandValues } from '@ehm/schema';
-import { setInvestment, type InvestLevel, askBacker, type BackerAction, setSeasonPlan, type PlanAssumptions, acceptOffer, rejectOffer, negotiateOffer, setCateringMode, setSponsorPolicy, setTicketPrices, setStadiumOptions, setMatchdayAction, setActionSponsor, type StadiumPatch } from '@ehm/core';
+import { setInvestment, type InvestLevel, askBacker, type BackerAction, setSeasonPlan, type PlanAssumptions, acceptOffer, rejectOffer, negotiateOffer, setCateringMode, setSponsorPolicy, setTicketPrices, setStadiumOptions, setMatchdayAction, setActionSponsor, type StadiumPatch, orderVenueBuild, type Funding } from '@ehm/core';
 import type { Act } from './types.ts';
 
 /** Eingaben rund um Sponsoren und Stadion */
 export interface BusinessActions {
+  /** Halle & Ausbau (S-02a): Bau in Auftrag geben (Prüfung vorab in der Oberfläche über orderVenueBuild(...).error) */
+  orderVenueBuild: (key: string, funding: Funding) => void;
   acceptSponsor: (offerId: string) => void;
   rejectSponsor: (offerId: string) => void;
   negotiateSponsor: (offerId: string, ask: { base: number; termine: number }) => void;
@@ -25,6 +27,7 @@ export interface BusinessActions {
 }
 
 export const businessActions = (act: Act): BusinessActions => ({
+  orderVenueBuild: (key, funding) => act((w, clubId) => (clubId ? orderVenueBuild(w, clubId, key, funding).world : w)),
   setSeasonPlan: (a, fix) => act((w, clubId) => (clubId ? setSeasonPlan(w, clubId, a, fix) : w)),
   askBacker: (action) => act((w, clubId) => (clubId ? askBacker(w, clubId, action).world : w)),
   setInvestment: (area, level) => act((w, clubId) => (clubId ? setInvestment(w, clubId, area, level) : w)),

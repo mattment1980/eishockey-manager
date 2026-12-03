@@ -1,0 +1,90 @@
+/**
+ * KI-Ausbau der Halle (S-02a, Regeln abgenickt von Matthias 03.12.2026): einmal je Sommer bei der Saisonbilanz.
+ * Nutzt dieselben Bauangebote und Prüfungen wie der Manager (`venueOptions`, `orderVenueBuild`). Stellschrauben `AI_VENUE`.
+ */
+import type { Club, HomeGameReport, Stand, World } from '@ehm/schema';
+import { AI_VENUE as A, VENUE as V } from '../config/venue.ts';
+import { Rng } from '../rng.ts';
+import { levelOfClub } from '../leagues.ts';
+import { venueOptions, orderVenueBuild, annuity, type VenueOption, type Funding } from './build.ts';
+import { loanRates } from './money.ts';
+import { kioskWait } from './effects.ts';
+import { SIGNALS } from './signals.ts';
+
+const total = (g: HomeGameReport) => g.attendance.standing + g.attendance.seated + g.attendance.business;
+
+/** Finanzierung für die KI: Eigenmittel mit Reserve, sonst kleiner Kredit; null = nicht leisten */
+function fundingFor(world: World, club: Club, o: VenueOption): Funding | null {
+  const f = club.finances;
+  if (f.balance < 0 || f.carry > 0 || f.frozen || f.restructuring) return null;
+  if (f.balance - o.cost >= f.budget * A.RESERVE) return 'cash';
+  const limit = (o.group === 'arena' ? V.LOAN_MAX_ARENA : A.LOAN_SHARE) * f.budget;
+  return loanRates(club.venue, world.season) + annuity(o.cost, o.years) <= limit ? 'loan' : null;
+}
+
+/** Was die KI diesen Sommer bauen will (Reihenfolge = Priorität) */
+export function aiVenueWishes(world: World, club: Club, rng: Rng): VenueOption[] {
+  const games = club.stadium.games;
+  if (!club.venue.blocks.length || games.length < 5) return [];
+  const opts = venueOptions(club).filter((o) => !o.blocked);
+  const cap = Math.max(1, club.arena.capacity);
+  const level = levelOfClub(world, club.id);
+  const wishes: VenueOption[] = [];
+  const soldOut = games.filter((g) => g.turnedAway >= Math.max(SIGNALS.TURNED_MIN, cap * SIGNALS.TURNED_SHARE)).length / games.length;
+  const fill = games.reduce((t, g) => t + total(g), 0) / games.length / cap;
+  // 1. Tribünen: Bereich mit dem größten Überhang
+  if (soldOut >= A.SOLDOUT_SHARE && rng.chance(A.APPETITE[club.profile] ?? 0.5)) {
+    const over = (s: Stand) => games.reduce((t, g) => t + Math.max(0, g.demand[s] - g.attendance[s]), 0);
+    const stand = (['standing', 'seated', 'business'] as Stand[]).sort((a, b) => over(b) - over(a))[0];
+    if (stand === 'business') {
+      const vip = opts.find((o) => o.key === 'facility:vip') ?? opts.find((o) => o.key.startsWith('loges:'));
+      if (vip) wishes.push(vip);
+    } else {
+      const blocks = opts.filter((o) => o.key.startsWith('block:') && o.key.endsWith(`:${stand}`))
+        .sort((a, b) => (a.key.includes(':lower:') ? 0 : 1) - (b.key.includes(':lower:') ? 0 : 1) || a.cost - b.cost);
+      if (blocks[0]) wishes.push(blocks[0]);
+      // Neubau, wenn kein Platz mehr ist und die Halle fast immer voll
+      else if (soldOut >= A.NEW_SOLDOUT && club.finances.balance > club.finances.budget * A.NEW_BALANCE && rng.chance(A.NEW_CHANCE)) {
+        const next = opts.filter((o) => o.key.startsWith('newArena:') && o.seats > 0).sort((a, b) => a.seats - b.seats)[0];
+        if (next) wishes.push(next);
+      }
+    }
+  }
+  // 2. Schlangen an den Kiosken
+  if (games.filter((g) => total(g) / cap > kioskWait(club)).length / games.length >= A.QUEUE_SHARE) {
+    const k = opts.find((o) => o.key === 'facility:kiosks');
+    if (k) wishes.push(k);
+  }
+  // 3. Geld übrig: Räume in fester Reihenfolge bis zur Höchststufe der Liga
+  if (club.finances.balance > club.finances.budget * A.SPARE) {
+    const capLv = A.ROOM_CAP[level] ?? 1;
+    for (const r of A.ROOM_ORDER) {
+      const key = r === 'comfort' ? 'comfort' : `facility:${r}`;
+      const o = opts.find((x) => x.key === key);
+      if (!o || o.to > capLv) continue;
+      if (r === 'comfort' && fill < A.COMFORT_FILL) continue;
+      wishes.push(o);
+      break;
+    }
+  }
+  return wishes;
+}
+
+/** Sommer: alle KI-Vereine prüfen ihre Halle und geben bis zu MAX_ORDERS Bauten in Auftrag */
+export function aiVenueSummer(world: World): World {
+  let w = world;
+  for (const c0 of world.clubs) {
+    if (c0.controller.type !== 'ai' || !c0.matchplan) continue;
+    const rng = new Rng(`${world.seed}:halle:${world.season}:${c0.id}`);
+    let n = 0;
+    for (const o of aiVenueWishes(w, c0, rng)) {
+      if (n >= A.MAX_ORDERS) break;
+      const club = w.clubs.find((c) => c.id === c0.id)!;
+      const funding = fundingFor(w, club, o);
+      if (!funding) continue;
+      const r = orderVenueBuild(w, club.id, o.key, funding);
+      if (!r.error) { w = r.world; n++; }
+    }
+  }
+  return w;
+}
