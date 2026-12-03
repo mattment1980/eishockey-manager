@@ -10,10 +10,11 @@ import { S } from './config/scouting.ts';
  * Quellen: Liga-Vertrautheit, Spiele gegeneinander, Scouts (nach Region, Beobachtungsliste zuerst).
  */
 
-export const REGIONS = ['DE', 'Skandinavien', 'Nordamerika', 'Osteuropa'] as const;
+/** Einsatzgebiete der Scouts; „Jugend“ = Jugendscout (S-01, wirkt auf das Talent der Akademie, scoutet keine Profis) */
+export const REGIONS = ['DE', 'Skandinavien', 'Nordamerika', 'Osteuropa', 'Jugend'] as const;
 export type Region = (typeof REGIONS)[number];
 export const REGION_LABEL: Record<Region, string> = {
-  DE: 'Deutschland & Österreich', Skandinavien: 'Skandinavien', Nordamerika: 'Nordamerika', Osteuropa: 'Mittel- & Osteuropa',
+  DE: 'Deutschland & Österreich', Skandinavien: 'Skandinavien', Nordamerika: 'Nordamerika', Osteuropa: 'Mittel- & Osteuropa', Jugend: 'Jugend (eigene Akademie)',
 };
 
 export function regionOf(p: Player): Region {
@@ -65,6 +66,7 @@ export function updateScouting(world: World, newDate: string, results: { home: s
     const leagueOf = new Map(world.clubs.map((c) => [c.id, c.leagueId]));
     const inLeague = (p: Player) => !!p.contract && st.leagues.includes(leagueOf.get(p.contract.clubId) ?? '');
     for (const scout of scoutsOf(world, clubId)) {
+      if (scout.region === 'Jugend') continue; // Jugendscouts arbeiten für die Akademie (S-01)
       const region = (scout.region ?? 'DE') as Region;
       let bank = (st.bank[scout.id] ?? 0) + (days / 7) * (S.WEEKLY_BASE + S.WEEKLY_PER_RATING * scout.ratings.scouting);
       const pool = world.players.filter((p) => p.contract?.clubId !== clubId && regionOf(p) === region && (st.knowledge[p.id] ?? 0) < 400);

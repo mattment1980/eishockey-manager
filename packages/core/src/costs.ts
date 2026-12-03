@@ -13,12 +13,13 @@ import { injuryStatus } from './injuries.ts';
 import { dealOf } from './sponsors/offers.ts';
 import { toDisplay } from './ratings.ts';
 import { updateClub } from './update.ts';
+import { academyCost } from './academy.ts';
 
 /** Sozialabgaben & Versicherung auf eine Gehaltssumme */
 export const socialOf = (payroll: number) => payroll * COSTS.SOCIAL;
 
-/** Nachwuchs je Saison (Größe des Nachwuchsbereichs: Fanbasis × Vereinstyp) */
-export const youthPerSeason = (club: Club) => club.finances.budget * COSTS.YOUTH_SHARE * COSTS.YOUTH_PROFILE[club.profile] * INVEST.COST[club.investments?.youth ?? 'normal'];
+/** Nachwuchs je Saison (S-01): Kosten der Akademie (Teams, Übungsleiter, Unterhalt, Wohnraum, Leistungszentrum, Ausrüstung, Raten) */
+export const youthPerSeason = (club: Club, season?: number) => academyCost(club, season ?? 0).total;
 
 /** Spieltagsbetrieb eines Heimspiels (Ordner, Security, Sanitäter, Eis, Energie) */
 export const gamedayCost = (spectators: number, highRisk: boolean) => (COSTS.GAMEDAY_BASE + spectators * COSTS.GAMEDAY_PER_FAN) * (highRisk ? COSTS.HIGH_RISK : 1);
@@ -65,7 +66,7 @@ export const expectedMedical = () => 1.2 * COSTS.MEDICAL_PER_INJURED * 12 * (1 -
 /** Feste Monatskosten (ohne Gehälter/Sozialabgaben und Spielkosten): Nachwuchs, Ausrüstung, Lizenz, Geschäftsstelle, Marketing */
 export function fixedMonth(world: World, club: Club): { youth: number; equipment: number; license: number; office: number; marketing: number } {
   return {
-    youth: youthPerSeason(club) / 12,
+    youth: youthPerSeason(club, world.season) / 12,
     equipment: equipmentPerSeason(world, club) / 12,
     license: licensePerSeason(world, club.id) / 12,
     office: officePerSeason(club) / 12,

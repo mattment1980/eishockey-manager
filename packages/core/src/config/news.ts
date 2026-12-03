@@ -9,7 +9,7 @@
  */
 import type { NewsTopic } from '@ehm/schema';
 
-export type NewsGroup = 'injuries' | 'events' | 'market' | 'finance' | 'sponsors' | 'staff' | 'summer' | 'other';
+export type NewsGroup = 'injuries' | 'events' | 'market' | 'finance' | 'sponsors' | 'staff' | 'summer' | 'youth' | 'other';
 
 export const NEWS_GROUP: Record<NewsGroup, { label: string }> = {
   injuries: { label: 'Verletzungen und Ausfälle' },
@@ -19,6 +19,7 @@ export const NEWS_GROUP: Record<NewsGroup, { label: string }> = {
   sponsors: { label: 'Sponsoren' },
   staff: { label: 'Staff' },
   summer: { label: 'Sommerpause' },
+  youth: { label: 'Nachwuchs' },
   other: { label: 'Sonstiges' },
 };
 
@@ -45,5 +46,7 @@ export const NEWS_TOPIC: Record<NewsTopic, { group: NewsGroup; popup: boolean; l
   'sponsor.deal': { group: 'sponsors', popup: false, label: 'Unterschrift, Verhandlung abgebrochen' },
   'staff': { group: 'staff', popup: false, label: 'Staff: Unterschrift, Verlängerung, Entlassung, Abgang' },
   'summer': { group: 'summer', popup: false, label: 'Sommerpause: Entwicklung, Nachwuchs, Lizenzen, Etat (eigene Seiten)' },
+  'youth': { group: 'youth', popup: false, label: 'Nachwuchs: Abbrecher, Ergebnisse, Bauten, Hochziehen' },
+  'youth.big': { group: 'youth', popup: true, label: 'Nachwuchs: Meister, Abstieg, Abwerbung (Entscheidung Matthias 03.12.2026)' },
   'other': { group: 'other', popup: false, label: 'Sonstiges' },
 };

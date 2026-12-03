@@ -1,3 +1,5 @@
+import { finishBuilds, expireTempUps } from './academy.ts';
+import { playYouthRounds, finishYouthSeason } from './youthLeague.ts';
 import type { World, Club, Player, Competition, Fixture, StatLine, Matchplan, News } from '@ehm/schema';
 import { addNews, myNews } from './news.ts';
 import { isHuman, humanClubIds } from './managers.ts';
@@ -272,6 +274,8 @@ function beforeKickoff(world: World, date: string): World {
   w = runTraining(w, date);
   // Genesene zurück
   w = healInjuries(w, date);
+  // Jugend (S-01): fertige Bauten, Ende temporärer Hochzieh-Phasen, Spieltage der Nachwuchsligen
+  w = playYouthRounds(expireTempUps(finishBuilds(w, date), date), date);
   // Events: Termine der Woche, Zufallsereignis (offene Entscheidung übernimmt der Co-Trainer)
   w = runWeekEvents(w, date);
   w = resolveOpenEvents(w);
@@ -313,7 +317,7 @@ export function nextMatchDay(world: World): string | null {
 /** Alle Wettbewerbe beendet: Saisonbilanz, restliche Monate abrechnen, Sommerpause beginnt */
 function finishSeason(world: World): World {
   if (world.offseason || !world.competitions.length || seasonRunning(world)) return world;
-  let w = evaluateSeason(finishMagazines(world));
+  let w = evaluateSeason(finishMagazines(finishYouthSeason(world, world.date)));
   const seasonEnd = `${w.competitions[0].year + 1}-08-01`;
   w = developMonths(w, w.date, seasonEnd);
   w = closeMonthsBetween(w, w.date, seasonEnd, () => null);

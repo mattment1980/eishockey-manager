@@ -1,5 +1,6 @@
 /** Datenmodell: Verein, Liga, Land, Manager */
 import { z } from 'zod';
+import { ClubAcademySchema } from './youth.ts';
 import { Percent } from './basics.ts';
 import { ClubEventsSchema, ClubMoodSchema, ClubProfileSchema } from './events.ts';
 import { MatchplanSchema } from './matchplan.ts';
@@ -113,6 +114,8 @@ export const ClubSchema = z.object({
   fans: ClubFansSchema.nullable().default(null),
   /** Investitionen: Nachwuchs und Marketing (Stufe; Kosten und Wirkung in core/config/economy.ts INVEST) */
   investments: z.object({ youth: z.enum(['low', 'normal', 'high']).default('normal'), marketing: z.enum(['low', 'normal', 'high']).default('normal') }).default({}),
+  /** Nachwuchsakademie (S-01): Eisflächen, Wohnraum, Leistungszentrum, Ausrüstung, Ruf, Nachwuchsligen */
+  academy: ClubAcademySchema.default({}),
   /** Geldgeber (Mäzen, Konzern, Spenden) */
   backer: ClubBackerSchema.default({}),
   boardConfidence: Percent,

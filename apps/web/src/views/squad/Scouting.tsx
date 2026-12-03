@@ -24,7 +24,7 @@ export function Scouting() {
     if (!clubId) return [];
     return world.players
       .filter((p) => p.contract?.clubId !== clubId)
-      .filter((p) => (status === 'free' ? !p.contract : status === 'league' ? !!p.contract : st?.watch.includes(p.id)))
+      .filter((p) => (status === 'free' ? !p.contract && !p.youth : status === 'league' ? !!p.contract : st?.watch.includes(p.id)))
       .filter((p) => matchesBasic(world, p, f))
       .map((p) => { const age = ageOn(p.birthDate, world.date); return { p, age, v: playerView(world, clubId, p, age) }; })
       .filter(({ p, v }) => matchesView(p, v, f))

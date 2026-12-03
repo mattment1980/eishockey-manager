@@ -135,7 +135,7 @@ export function seasonTransition(input: World): World {
   const signed = new Map<string, number>();
   for (const p of players) { const c = p.nextContract?.clubId ?? p.contract?.clubId; if (c) signed.set(c, (signed.get(c) ?? 0) + 1); }
   const openSlots = world.clubs.filter((c) => c.matchplan).reduce((s, c) => s + Math.max(0, 25 - (signed.get(c.id) ?? 0)), 0);
-  const freeNow = players.filter((p) => !p.contract && !p.nextContract).length;
+  const freeNow = players.filter((p) => !p.contract && !p.nextContract && !p.youth).length;
   const freshCount = multi ? Math.max(60, Math.min(400, openSlots + FREE_AGENTS.POOL_BUFFER - freeNow)) : 36;
   const strong: Player[] = [];
   // Starke Ausländer für die oberen Ligen, wenn dort Lizenzen frei sind (Balancing der Ligen, Entscheidung Matthias 29.11.2026)
@@ -169,7 +169,7 @@ export function seasonTransition(input: World): World {
   // Markt nicht überlaufen lassen: schwächste Vereinslose wechseln in tiefere Ligen
   // Wert für den Markt: junge Spieler zählen mit ihrem Potenzial
   const marketValue = (p: Player) => overall(p) + (ageOn(p.birthDate, `${next}-08-01`) <= 21 ? Math.max(0, p.hidden.potential - overall(p)) * 0.6 : 0);
-  const free = players.filter((p) => !p.contract && !p.nextContract).sort((a, b) => marketValue(b) - marketValue(a));
+  const free = players.filter((p) => !p.contract && !p.nextContract && !p.youth).sort((a, b) => marketValue(b) - marketValue(a));
   const cap = multi ? Math.max(220, openSlots + FREE_AGENTS.POOL_BUFFER) : 90;
   if (free.length > cap) {
     const drop = new Set(free.slice(cap).map((p) => p.id));
@@ -244,7 +244,7 @@ export function seasonTransition(input: World): World {
         const paid = roster().reduce((t, p) => t + (p.contract?.salary ?? 0), 0) + w.staff.filter((s) => s.contract?.clubId === club.id).reduce((t, s) => t + (s.contract?.salary ?? 0), 0);
         const perSlot = Math.max(0, (club.finances.salaryBudget - paid) / Math.max(1, open)) * 1.1;
         const pool = isHuman ? [] : w.players
-          .filter((p) => !p.contract && !p.nextContract && group(p.position) === g && (!isImport(p) || imports < rules.importSlotsRoster));
+          .filter((p) => !p.contract && !p.nextContract && !p.youth && group(p.position) === g && (!isImport(p) || imports < rules.importSlotsRoster));
         const affordable = pool.filter((p) => marketSalary(w, p) <= perSlot).sort((a, b) => overall(b) - overall(a));
         // Nichts Bezahlbares auf dem Markt → eigenen Nachwuchs hochziehen (unten), statt sich zu übernehmen
         const free = affordable;
@@ -412,7 +412,7 @@ function summerUpgrades(world: World, club: Club, rules: ReturnType<typeof rules
     const weakest = (g: 'F' | 'D' | 'G') => Math.min(...roster.filter((p) => group(p.position) === g).map(overall), 999);
     const limit = Math.min(room, frame * AI_MONEY.MAX_CONTRACT_SHARE);
     const cands = w.players
-      .filter((p) => !p.contract && !p.nextContract && (!isImport(p) || imports < rules.importSlotsRoster) && overall(p) >= weakest(group(p.position)) + AI_MONEY.UPGRADE_MARGIN)
+      .filter((p) => !p.contract && !p.nextContract && !p.youth && (!isImport(p) || imports < rules.importSlotsRoster) && overall(p) >= weakest(group(p.position)) + AI_MONEY.UPGRADE_MARGIN)
       .map((p) => ({ p, terms: standardTerms(w, p, club, 1) }))
       .filter((x) => contractCost(x.terms) <= limit)
       .sort((a, b) => overall(b.p) - overall(a.p));

@@ -2,10 +2,10 @@
 import { describe, it, expect } from 'vitest';
 import { WorldSchema } from '@ehm/schema';
 import {
-  playDays, overall, ageOn, developSummer, devFactors, talentSpeed, youthOf, signYouth, ovrChange, attrChange,
+  playDays, overall, ageOn, developSummer, devFactors, talentSpeed, ovrChange, attrChange,
   devCapOfClub, aboveLeagueCap, offerUtility, standardTerms, DEV,
 } from '@ehm/core';
-import { generateWorld, advanceOffseason, offseasonPhase, youthIntake, exportWorldJson, importWorldJson } from '@ehm/data';
+import { generateWorld, advanceOffseason, offseasonPhase, exportWorldJson, importWorldJson } from '@ehm/data';
 import { humanSeason } from './fixtures.ts';
 
 describe('Spielerentwicklung', () => {
@@ -82,47 +82,5 @@ describe('Entwicklungsgrenze je Liga', () => {
   });
 });
 
-describe('Nachwuchsjahrgang', () => {
-  it('jeder Verein bekommt Talente, KI entscheidet sofort, der Manager selbst', () => {
-    let w = generateWorld(94, { singleLeague: true });
-    const me = w.clubs[0].id;
-    w = { ...w, clubs: w.clubs.map((c) => (c.id === me ? { ...c, controller: { type: 'human' as const } } : c)) };
-    w = youthIntake(w, w.season + 1);
-    expect(youthOf(w, me).length).toBeGreaterThanOrEqual(4);
-    for (const c of w.clubs.filter((x) => x.id !== me)) expect(youthOf(w, c.id).length).toBe(0);
-    const youngsters = w.players.filter((p) => p.id.startsWith(`py${w.season + 1}-`));
-    expect(youngsters.length).toBeGreaterThanOrEqual(w.clubs.length * 4);
-    expect(youngsters.every((p) => { const a = ageOn(p.birthDate, `${w.season + 1}-07-15`); return a >= 16 && a <= 18; })).toBe(true);
-    const pick = youthOf(w, me)[0];
-    const r = signYouth(w, pick.id);
-    expect(r.error).toBeUndefined();
-    expect(r.world.players.find((p) => p.id === pick.id)!.contract!.clubId).toBe(me);
-  });
+// Nachwuchsjahrgang: seit S-01 über die Akademie – Tests in tests/academy.test.ts
 
-  it('Sommerpause: Jahrgang im Sommertraining, offene Talente werden beim Saisonwechsel frei', () => {
-    let w = humanSeason();
-    const me = w.clubs[0].id;
-    while (offseasonPhase(w) !== null && w.offseason?.phase !== 3) w = advanceOffseason(w);
-    expect(youthOf(w, me).length).toBeGreaterThan(0);
-    // Tag der Leistungstests: Ergebnisse für den eigenen Kader, ohne Einzelmeldungen vorab
-    const td = w.offseason!.testDay!;
-    expect(td.clubId).toBe(me);
-    expect(td.seen).toBe(false);
-    expect(td.lines.length).toBeGreaterThan(15);
-    expect(td.lines.some((l) => Object.keys(l.attrs).length > 0)).toBe(true);
-    expect(w.market.news.some((n) => n.text.startsWith('Sommertraining:') || n.text.startsWith('Entwicklungssprung:'))).toBe(false);
-    w = advanceOffseason(w); // Saisonwechsel
-    expect(youthOf(w, me).length).toBe(0);
-    expect(WorldSchema.safeParse(w).success).toBe(true);
-  });
-
-  it('migriert v7-Spielstände', () => {
-    const w = generateWorld(96, { singleLeague: true });
-    const raw = JSON.parse(exportWorldJson(w));
-    raw.schemaVersion = 7;
-    for (const p of raw.players) { delete p.dev; delete p.youthClub; }
-    const res = importWorldJson(JSON.stringify(raw));
-    expect(res.ok).toBe(true);
-    if (res.ok) expect(Object.keys(res.world.players[0].dev.ref).length).toBeGreaterThan(0);
-  });
-});

@@ -27,7 +27,7 @@ export function scarcityWindowOf(world: World): { id: string; forSeason: number 
 }
 
 /** Steht der Spieler im Fenster zur Verfügung? (vereinslos oder Vertrag läuft vor `forSeason` aus, ohne Anschlussvertrag) */
-const onMarket = (p: Player, forSeason: number) => !p.nextContract && (!p.contract || p.contract.untilSeason < forSeason);
+const onMarket = (p: Player, forSeason: number) => !p.youth && !p.nextContract && (!p.contract || p.contract.untilSeason < forSeason);
 
 /** Vertrag eines Spielers bei `clubId` für die Saison `season` */
 const signedFor = (p: Player, clubId: string, season: number) =>

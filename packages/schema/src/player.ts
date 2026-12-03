@@ -1,5 +1,6 @@
 /** Datenmodell: Spieler und Staff: Entwicklung, Statistik, Verletzungen */
 import { z } from 'zod';
+import { PlayerYouthSchema } from './youth.ts';
 import { ConditionSchema, ContractSchema, GoalieAttributesSchema, HiddenAttributesSchema, PositionSchema, Rating, SkaterAttributesSchema, TraitSchema } from './basics.ts';
 
 /** Entwicklungsverlauf eines Spielers */
@@ -86,6 +87,8 @@ export const PlayerSchema = z.object({
   dev: PlayerDevSchema.default({}),
   /** Nachwuchsspieler aus dem Jahrgang dieses Vereins, noch ohne Profivertrag */
   youthClub: z.string().nullable().default(null),
+  /** Jugendspieler eines Manager-Vereins (S-01): Team, Kaderplanung, temporär hochgezogen; null = kein Jugendspieler */
+  youth: PlayerYouthSchema.nullable().default(null),
   /** Statistik der abgeschlossenen Saisons (neueste zuletzt) */
   career: z.array(CareerSeasonSchema).default([]),
   /** aktuelle Verletzung (null = gesund) */

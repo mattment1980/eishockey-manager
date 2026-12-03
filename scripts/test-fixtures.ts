@@ -6,7 +6,7 @@
  *            tests/.fixtures/human-season.json    (dieselbe Welt bis Saisonende)
  */
 import { writeFileSync, mkdirSync } from 'node:fs';
-import { generateWorld } from '@ehm/data';
+import { generateWorld, ensureAcademy } from '@ehm/data';
 import { playDays, humanComp } from '@ehm/core';
 
 const dir = new URL('../tests/.fixtures/', import.meta.url);
@@ -18,7 +18,7 @@ if (process.argv[2] === 'ai') {
 } else {
   let w = generateWorld(2027, { singleLeague: true });
   const me = w.clubs[0].id;
-  w = { ...w, clubs: w.clubs.map((c) => (c.id === me ? { ...c, controller: { type: 'human' as const } } : c)) };
+  w = ensureAcademy({ ...w, clubs: w.clubs.map((c) => (c.id === me ? { ...c, controller: { type: 'human' as const } } : c)) });
   const first = humanComp(w)!.fixtures.find((f) => f.home === me && !f.result)!;
   w = { ...w, clubs: w.clubs.map((c) => (c.id === me ? { ...c, stadium: { ...c.stadium, actions: { [first.id]: 'sponsorenabend' } } } : c)) };
   w = playDays(w, 60);

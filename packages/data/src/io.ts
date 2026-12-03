@@ -1,3 +1,4 @@
+import { ensureAcademy } from './academy.ts';
 import { ensureStaff, ensureLeagueSystem } from './generator.ts';
 import { LEAGUE_2, REGION_L2 } from './leagueSystem.ts';
 import { WorldSchema, SCHEMA_VERSION, type World } from '@ehm/schema';
@@ -121,6 +122,10 @@ export function migrateWorld(raw: unknown): unknown {
     }
     w.schemaVersion = 22;
   }
+  if (w.schemaVersion === 22) {
+    // S-01 Jugendarbeit: Akademie, Jugendspieler, Nachwuchsligen (Standardwerte; Ausstattung und Kader setzt ensureAcademy nach dem Parsen)
+    w.schemaVersion = 23;
+  }
   void SCHEMA_VERSION;
   return w;
 }
@@ -128,7 +133,7 @@ export function migrateWorld(raw: unknown): unknown {
 /** Alte Spielstände: Reihen bekommen eine Anfangschemie (vor v6), Vereine eine Taktik-Eingespieltheit (vor v7) */
 export function ensureChemistry(world: World): World {
   // medizinische Abteilung und Staff-Markt (ab v13)
-  let w = ensureStadium(ensureSponsors(ensureStaff(seedDevRef(seedFamiliarity(ensureLeagueSystem(world))))));
+  let w = ensureAcademy(ensureStadium(ensureSponsors(ensureStaff(seedDevRef(seedFamiliarity(ensureLeagueSystem(world)))))));
   if (Object.keys(w.chemistry).length > 0) return w;
   const rng = new Rng(w.seed + 606);
   w = seedChemistry(w, () => rng.next());

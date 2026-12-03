@@ -18,7 +18,7 @@ import { YOUTH } from './config/development.ts';
 export { YOUTH };
 
 /** Talente aus dem Jahrgang eines Vereins, die noch auf eine Entscheidung warten */
-export const youthOf = (world: World, clubId: string): Player[] => world.players.filter((p) => p.youthClub === clubId && !p.contract);
+export const youthOf = (world: World, clubId: string): Player[] => world.players.filter((p) => p.youthClub === clubId && !p.contract && !p.youth);
 
 /** Qualität des Nachwuchses eines Vereins (Anzeige 1–20): bester Entwicklungstrainer */
 export function academyRating(world: World, clubId: string): number {
@@ -58,7 +58,7 @@ export function aiYouthDecisions(world: World, clubId: string): World {
 
 /** Beim Saisonwechsel: nicht entschiedene Talente werden freigegeben (mit Nachricht für den Manager) */
 export function releaseRemainingYouth(world: World, date: string): World {
-  const open = world.players.filter((p) => p.youthClub && !p.contract);
+  const open = world.players.filter((p) => p.youthClub && !p.contract && !p.youth);
   if (!open.length) return world;
   const human = humanClubIds(world);
   const news: News[] = open.filter((p) => human.has(p.youthClub!)).map((p) => ({ date, kind: 'info', mine: true, topic: 'summer', text: `Ohne Fördervertrag: ${p.firstName} ${p.lastName} verlässt den Nachwuchs und ist vereinslos.` }));

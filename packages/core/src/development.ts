@@ -1,3 +1,4 @@
+import { youthDevFactors } from './academy.ts';
 import { compOf, fixturesOfClub, levelOfClub } from './leagues.ts';
 import type { World, Player, SkaterAttribute, GoalieAttribute, News, TestDay } from '@ehm/schema';
 import { SKATER_ATTRIBUTES, GOALIE_ATTRIBUTES } from '@ehm/schema';
@@ -131,14 +132,17 @@ export function devFactors(world: World, p: Player, date: string, withTraining =
   const staff = clubId ? world.staff.filter((s) => s.contract?.clubId === clubId) : [];
   const devCoach = staff.filter((s) => s.role === 'assistantCoach' || s.role === 'youthCoach' || s.role === 'goalieCoach').reduce((m, s) => Math.max(m, toDisplay(s.ratings.development)), 0) || 8;
   const ausbilder = staff.some((s) => s.traits.some((t) => t.id === 'ausbilder' && t.strength >= 50));
-  const coach = (0.85 + (devCoach / 20) * 0.3) * (ausbilder && age <= 23 ? 1.1 : 1);
+  const coachPro = (0.85 + (devCoach / 20) * 0.3) * (ausbilder && age <= 23 ? 1.1 : 1);
   const mentorHere = clubId && age <= 23
     ? world.players.some((m) => m.id !== p.id && m.contract?.clubId === clubId && hasTrait(m, 'mentor') && ageOn(m.birthDate, date) >= 27)
     : false;
   const mentor = mentorHere ? 1.08 : 1;
   const personality = (0.85 + (p.hidden.professionalism / 200) * 0.3) * (hasTrait(p, 'perfektionist') ? 1.1 : 1);
   const talent = talentSpeed(p.hidden.potential);
-  const playtime = playtimeFactor(world, p);
+  // Jugendspieler (S-01): Spielzeit im Jugendteam und Entwicklungsfaktor der Akademie statt Profi-Spielzeit/Trainer
+  const yf = youthDevFactors(world, p);
+  const playtime = yf ? yf.playtime : playtimeFactor(world, p);
+  const coach = yf ? yf.coach : coachPro;
   const training = withTraining && clubId ? trainingDev(world.clubs.find((c) => c.id === clubId), p).factor : 1;
   const ovr = overall(p);
   const level = devLevel(world, clubId);

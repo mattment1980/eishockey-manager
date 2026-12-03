@@ -1,0 +1,322 @@
+/**
+ * Jugendarbeit (S-01) – Erzeugen und Jahreslauf: Startausstattung der Akademien, Kader U17/U20 der Manager-Vereine,
+ * Jahrgang (Kandidaten, Abbrecher, Empfehlungen) im Sommer, Umsetzung der Kaderplanung zum Saisonwechsel,
+ * KI-Vereine (Teamstärken, Ausbau, Übernahmen). Regeln in `core/academy.ts`, Ligen `core/youthLeague.ts`.
+ */
+import type { Club, News, Player, Position, TeamStrength, World, YouthTeam } from '@ehm/schema';
+import { HousingSchema } from '@ehm/schema';
+import {
+  Rng, ACADEMY as A, YOUTH, isHuman, academyCost, youthTarget, poolPerYear, talentIndex, exceptionalChance, teamDevFactor, academyIndices,
+  youthPlayers, youthAge, dropoutChance, updateReputation, buildYouthLeagues, seedTiers, signYouth, aiYouthDecisions, overall, addNews,
+  helpersNeeded, staffQualityFor, levelOfClub, talentStars, rulesOf, rosterCount, nextBuild, orderBuild, TEAM_LABEL, finishBuilds, expireTempUps,
+} from '@ehm/core';
+import { WorldGenerator, namesInUse, makeStaffMember } from './generator.ts';
+
+const HOUSING = HousingSchema.options;
+const POSITIONS: Position[] = ['C', 'LW', 'RW', 'LD', 'RD', 'G'];
+const POS_WEIGHTS = [2.5, 2, 2, 1.6, 1.6, 0.6];
+const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+
+/** Potenzial eines neuen Kandidaten (Anker für alle gleich, Talent-Index verschiebt, Ausnahmetalent mit eigener Chance) */
+export function drawPotential(rng: Rng, talent: number): number {
+  if (rng.next() < exceptionalChance(talent)) return A.EXCEPT_FROM + rng.float(0, A.EXCEPT_SPAN);
+  return clamp(A.POT_MEAN + (talent - 10) * A.POT_PER_INDEX + rng.normal(0, A.POT_SD), 60, A.EXCEPT_FROM + A.EXCEPT_SPAN);
+}
+
+/** Jugendspieler erzeugen: Jugendalter `age` in Saison `season`, Stärke aus Basis-Entwicklung und Potenzial */
+function makeYouth(gen: WorldGenerator, rng: Rng, club: Club, world: World, season: number, age: number, team: 'cand' | 'u17' | 'u20'): Player {
+  const talent = talentIndex(world, club);
+  const pot = drawPotential(rng, talent);
+  const pos = rng.weighted(POSITIONS, POS_WEIGHTS);
+  const basisDev = teamDevFactor(world, club, 'basis');
+  // Stärke mit 15; ältere Jahrgänge haben schon Entwicklung hinter sich (≈ ein Drittel der Lücke je Jahr)
+  let q = A.START_Q + (pot - A.POT_MEAN) * A.START_POT_SHARE + (basisDev - 1) * A.START_DEV + rng.normal(0, A.START_SD);
+  for (let y = 15; y < age; y++) q += (pot - q) * 0.17 * teamDevFactor(world, club, y < 17 ? 'u17' : 'u20');
+  q = Math.min(q, pot - 4);
+  const p = gen.generatePlayer({ position: pos, quality: q, age, nationality: 'DE', clubId: null, role: 'prospect' });
+  const m = rng.int(1, 12), d = rng.int(1, 28);
+  return {
+    ...p,
+    birthDate: `${season - age}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`,
+    hidden: { ...p.hidden, potential: Math.round(Math.max(pot, overall(p) + 4)) },
+    youthClub: club.id,
+    youth: { team, keep: null, upUntil: null, gp: 0, g: 0, a: 0 },
+  };
+}
+
+const genFor = (world: World, tag: string) =>
+  new WorldGenerator({ seed: world.seed + [...tag].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 7), season: world.season, idPrefix: `j${tag}-`, takenNames: namesInUse(world) });
+
+/** U17- und U20-Kader eines Manager-Vereins anlegen (neues Spiel, alter Spielstand) */
+export function ensureHumanYouth(world: World, clubId: string): World {
+  const club = world.clubs.find((c) => c.id === clubId);
+  if (!club || youthPlayers(world, clubId).length) return world;
+  const rng = new Rng(`${world.seed}:jugendkader:${clubId}:${world.season}`);
+  const gen = genFor(world, `k${clubId.slice(2)}${world.season}`);
+  const pool = poolPerYear(club);
+  const fresh: Player[] = [];
+  // Je Jahrgang so viele, wie Pool und Kaderplätze hergeben (U17: 2 Jahrgänge, U20: 3 Jahrgänge)
+  for (const [team, ages] of [['u17', [15, 16]], ['u20', [17, 18, 19]]] as const) {
+    const per = Math.floor(A.ROSTER / ages.length);
+    for (const age of ages) {
+      const n = Math.min(per + (age === ages[0] ? A.ROSTER - per * ages.length : 0), Math.round(pool * (1 - A.DROPOUT * (age - 15))));
+      for (let i = 0; i < n; i++) fresh.push(makeYouth(gen, rng, club, world, world.season, age, team));
+    }
+  }
+  // Startausstattung Staff: ein Nachwuchstrainer (U20), wenn noch keiner da ist – weitere und Jugendscouts stellt der Manager selbst ein
+  let staff = world.staff;
+  if (!staff.some((s) => s.contract?.clubId === clubId && s.role === 'youthCoach')) {
+    staff = [...staff, makeStaffMember(gen, 'youthCoach', clubId, staffQualityFor(club.finances.budget), world.season + 1)];
+  }
+  return { ...world, players: [...world.players, ...fresh], staff };
+}
+
+/** KI-Teamstärke aus den Indizes (kein Kader) */
+function aiStrength(world: World, club: Club, team: YouthTeam, rng: Rng): TeamStrength {
+  const i = academyIndices(world, club);
+  const base = A.AI_TEAM[team] + (i.talent - 10) * A.AI_TALENT + (teamDevFactor(world, club, team) - 1) * A.AI_DEV + (i.inflow - 10) * 0.25;
+  const v = () => base + rng.normal(0, A.AI_SD);
+  return { off: v(), def: v(), g: v() };
+}
+
+/** Ausstattung, die mit dem bisherigen Jugendbudget bezahlbar ist (Startausstattung, KI-Ausbau) */
+const UPGRADES: ((c: Club) => Club | null)[] = [
+  (c) => (c.academy.helpers < helpersNeeded(c) - 2 ? withAc(c, { helpers: helpersNeeded(c) - 2 }) : null),
+  (c) => (c.academy.equipment === 'basic' ? withAc(c, { equipment: 'good' }) : null),
+  (c) => (c.academy.housing === 'none' ? withAc(c, { housing: 'families' }) : null),
+  (c) => (c.academy.helpers < helpersNeeded(c) ? withAc(c, { helpers: helpersNeeded(c) }) : null),
+  (c) => (c.academy.center < 1 ? withAc(c, { center: 1 }) : null),
+  (c) => (c.academy.equipment === 'good' ? withAc(c, { equipment: 'top' }) : null),
+  (c) => (c.academy.housing === 'families' ? withAc(c, { housing: 'smallBoarding' }) : null),
+  (c) => (c.academy.rinks < 2 ? withAc(c, { rinks: 2, helpers: c.academy.helpers + A.BASIS_AGE_GROUPS }) : null),
+  (c) => (c.academy.center < 2 ? withAc(c, { center: 2 }) : null),
+  (c) => (c.academy.rinks < 3 ? withAc(c, { rinks: 3, helpers: c.academy.helpers + A.BASIS_AGE_GROUPS }) : null),
+  (c) => (c.academy.center < 3 ? withAc(c, { center: 3 }) : null),
+  (c) => (c.academy.housing === 'smallBoarding' ? withAc(c, { housing: 'largeBoarding' }) : null),
+];
+const withAc = (c: Club, patch: Partial<Club['academy']>): Club => ({ ...c, academy: { ...c.academy, ...patch } });
+
+/** Startausstattung: von der kleinsten Ausstattung aus ausbauen, solange die Kosten im bisherigen Jugendbudget bleiben (Bauten gelten als abbezahlt) */
+function startAcademy(world: World, club: Club): Club {
+  // Stufen der Nachwuchsligen vorläufig nach Ligaebene (endgültig nach Stärke in seedTiers, danach trimToTarget)
+  const lv = Math.min(3, Math.max(1, levelOfClub(world, club.id)));
+  let c = withAc(club, { rinks: 1, housing: 'none', center: 0, equipment: 'basic', helpers: 2, builds: [], loans: [], tiers: { u17: lv, u20: lv } });
+  const target = youthTarget(club);
+  for (const up of UPGRADES) {
+    const next = up(c);
+    if (next && academyCost(next, world.season).total <= target) c = next;
+  }
+  return c;
+}
+
+/** Nach der endgültigen Stufe: Betrieb abspecken, bis die Kosten wieder ins bisherige Jugendbudget passen (höchstens +10 %) */
+function trimToTarget(club: Club, season: number): Club {
+  let c = club;
+  const steps: ((x: Club) => Club | null)[] = [
+    (x) => (x.academy.equipment === 'top' ? withAc(x, { equipment: 'good' }) : null),
+    (x) => (x.academy.housing === 'smallBoarding' || x.academy.housing === 'largeBoarding' ? withAc(x, { housing: 'families' }) : null),
+    (x) => (x.academy.center > 0 ? withAc(x, { center: x.academy.center - 1 }) : null),
+    (x) => (x.academy.helpers > 2 ? withAc(x, { helpers: x.academy.helpers - 2 }) : null),
+    (x) => (x.academy.equipment === 'good' ? withAc(x, { equipment: 'basic' }) : null),
+    (x) => (x.academy.housing === 'families' ? withAc(x, { housing: 'none' }) : null),
+  ];
+  for (const step of steps) {
+    while (academyCost(c, season).total > youthTarget(c) * 1.1) { const n = step(c); if (!n) break; c = n; }
+  }
+  return c;
+}
+
+/** Erstmaliger Aufbau (neue Welt, alter Spielstand): Ausstattung, Ruf, KI-Stärken, Stufen, Ligen; danach Kader der Manager-Vereine */
+export function ensureAcademy(world: World): World {
+  let w = world;
+  if (!w.youth) {
+    w = { ...w, clubs: w.clubs.map((c) => (c.matchplan ? startAcademy(w, c) : c)) };
+    // Ruf: Startwert = Schnitt der Indizes (zweimal, weil der Ruf selbst Zulauf und Talent beeinflusst)
+    for (let k = 0; k < 2; k++) {
+      const cur = w;
+      w = { ...w, clubs: w.clubs.map((c) => { if (!c.matchplan) return c; const i = academyIndices(cur, c); return withAc(c, { reputation: clamp((i.inflow + i.talent + i.dev) / 3, 1, 20) }); }) };
+    }
+    const rng = new Rng(`${w.seed}:jugendstart`);
+    w = { ...w, clubs: w.clubs.map((c) => (c.matchplan ? withAc(c, { strength: { u17: aiStrength(w, c, 'u17', rng), u20: aiStrength(w, c, 'u20', rng) }, intake: w.season }) : c)) };
+    for (const c of w.clubs) if (isHuman(c)) w = ensureHumanYouth(w, c.id);
+    w = seedTiers(w);
+    w = { ...w, clubs: w.clubs.map((c) => (c.matchplan ? trimToTarget(c, w.season) : c)) };
+    w = buildYouthLeagues(w, w.season);
+  }
+  for (const c of w.clubs) if (isHuman(c) && c.matchplan) w = ensureHumanYouth(w, c.id);
+  return w;
+}
+
+// ── Sommer: Jahrgang ───────────────────────────────────────────────────────
+
+/** Empfehlung des Nachwuchsleiters: die Besten (nach geschätzten Sternen und Stärke) für die freien Plätze */
+const promise = (p: Player) => talentStars(p.hidden.potential) * 10 + overall(p) / 4;
+
+/**
+ * Jahrgang im Sommer (Phase „Sommertraining“) für die Saison `season`:
+ * alle Vereine – Ruf, fertige Bauten; KI – Ausbau/Abbau, neue Teamstärken, Übernahmen in den Profikader;
+ * Manager – Abbrecher, Kandidaten aus dem Pool, vorbelegte Kaderplanung.
+ */
+export function youthYear(world: World, season: number): World {
+  let w = updateReputation(finishBuilds(world, `${season}-07-15`));
+  const date = `${season}-07-15`;
+  const news: News[] = [];
+  const rng = new Rng(`${w.seed}:jahrgang:${season}`);
+  for (const club0 of w.clubs) {
+    const club = w.clubs.find((c) => c.id === club0.id)!;
+    if (!club.matchplan || club.academy.intake === season) continue;
+    if (isHuman(club)) {
+      w = humanYear(w, club, season, rng.fork(club.id), news, date);
+    } else {
+      w = aiAcademy(w, club, season, rng.fork(club.id));
+    }
+    w = { ...w, clubs: w.clubs.map((c) => (c.id === club.id ? withAc(c, { intake: season }) : c)) };
+  }
+  // KI: Übernahmen in den Profikader (wie der bisherige Jahrgang, Größe und Qualität aus der Akademie)
+  w = aiIntake(w, season);
+  return addNews(w, news);
+}
+
+function humanYear(world: World, club: Club, season: number, rng: Rng, news: News[], date: string): World {
+  let w = world;
+  // Abbrecher (alle Jugendspieler, nicht die gerade hochgezogenen)
+  const leave = youthPlayers(w, club.id).filter((p) => p.youth!.team !== 'cand' && !p.youth!.upUntil && rng.next() < dropoutChance(w, club, p));
+  if (leave.length) {
+    news.push({ date, kind: 'info', mine: true, topic: 'youth', text: `Abbrecher: ${leave.map((p) => `${p.firstName} ${p.lastName}`).join(', ')} ${leave.length === 1 ? 'hört' : 'hören'} mit dem Leistungssport auf.` });
+    const gone = new Set(leave.map((p) => p.id));
+    w = { ...w, players: w.players.filter((p) => !gone.has(p.id)) };
+  }
+  // Kandidaten aus dem Pool (Jahrgang 15)
+  const gen = genFor(w, `${season}${club.shortName.toLowerCase()}`);
+  const n = Math.max(1, Math.round(poolPerYear(club) * (0.85 + rng.next() * 0.3)));
+  const cands = Array.from({ length: n }, () => makeYouth(gen, rng, club, w, season, 15, 'cand'));
+  w = { ...w, players: [...w.players, ...cands] };
+  w = recommend(w, club.id, season);
+  news.push({ date, kind: 'info', mine: true, topic: 'youth', text: `Kaderplanung Nachwuchs: ${n} Kandidaten aus dem Jahrgang ${season - 15} – der Nachwuchsleiter hat eine Empfehlung vorbereitet (Nachwuchs › Talente).` });
+  return w;
+}
+
+/** Kaderplanung vorbelegen: je Team die Besten bis zur Kadergröße; Abgänger aus der U20 bei Perspektive einen Fördervertrag */
+export function recommend(world: World, clubId: string, season: number): World {
+  const all = youthPlayers(world, clubId);
+  const keep = new Map<string, boolean>();
+  const nextTeam = (p: Player): YouthTeam | 'pro' => { const a = youthAge(p, season); return a <= 16 ? 'u17' : a <= 19 ? 'u20' : 'pro'; };
+  for (const team of ['u17', 'u20'] as const) {
+    const list = all.filter((p) => nextTeam(p) === team).sort((a, b) => promise(b) - promise(a));
+    // Torhüter: zwei behalten
+    const g = list.filter((p) => p.position === 'G').slice(0, 2);
+    const rest = list.filter((p) => p.position !== 'G').slice(0, A.ROSTER - g.length);
+    const chosen = new Set([...g, ...rest].map((p) => p.id));
+    for (const p of list) keep.set(p.id, chosen.has(p.id));
+  }
+  // Abgänger aus der U20: Fördervertrag bei Perspektive (3 Sterne oder Stärke nahe am Profikader) und freiem Kaderplatz
+  const rules = rulesOf(world, clubId);
+  let free = rules.maxRoster - rosterCount(world, clubId, season);
+  for (const p of all.filter((x) => nextTeam(x) === 'pro').sort((a, b) => promise(b) - promise(a))) {
+    const ok = free > 0 && (talentStars(p.hidden.potential) >= 3 || overall(p) >= 85);
+    keep.set(p.id, ok);
+    if (ok) free--;
+  }
+  return { ...world, players: world.players.map((p) => (keep.has(p.id) && p.youth ? { ...p, youth: { ...p.youth, keep: keep.get(p.id)! } } : p)) };
+}
+
+/** Kaderplanung umsetzen (Saisonwechsel): Kandidaten → U17, U17 → U20, U20-Abgänger → Fördervertrag oder vereinslos */
+export function applyYouthPlans(world: World, season: number, date: string): World {
+  // temporär Hochgezogene kommen zum Saisonwechsel zurück (ihr Vertrag läuft mit der Saison aus)
+  let w = expireTempUps(world, '9999-12-31');
+  const news: News[] = [];
+  for (const club of w.clubs.filter((c) => isHuman(c))) {
+    const all = youthPlayers(w, club.id);
+    if (!all.length) continue;
+    const remove = new Set<string>();
+    const update = new Map<string, Player>();
+    const toPro: string[] = [];
+    const released: Player[] = [];
+    for (const p of all) {
+      if (p.youth!.upUntil) continue; // bleibt, bis die Zeit bei den Profis endet; Planung im nächsten Sommer
+      const age = youthAge(p, season);
+      const keep = p.youth!.keep ?? true;
+      if (age >= 20) { if (keep) toPro.push(p.id); else released.push(p); continue; }
+      const team: YouthTeam = age <= 16 ? 'u17' : 'u20';
+      if (!keep) { if (p.youth!.team === 'cand' || age < 17) remove.add(p.id); else released.push(p); continue; }
+      update.set(p.id, { ...p, youth: { ...p.youth!, team, keep: null, gp: 0, g: 0, a: 0 } });
+    }
+    // Kadergrenze je Team: Überzählige (schwächste Perspektive) gehen
+    for (const team of ['u17', 'u20'] as const) {
+      const list = [...update.values()].filter((p) => p.youth!.team === team).sort((a, b) => promise(b) - promise(a));
+      for (const p of list.slice(A.ROSTER)) { update.delete(p.id); if (youthAge(p, season) >= 17) released.push(p); else remove.add(p.id); }
+    }
+    const rel = new Set(released.map((p) => p.id));
+    w = { ...w, players: w.players.filter((p) => !remove.has(p.id)).map((p) => update.get(p.id) ?? (rel.has(p.id) ? { ...p, youth: null, youthClub: null } : p)) };
+    for (const id of toPro) {
+      const p0 = w.players.find((p) => p.id === id)!;
+      const tmp = { ...w, players: w.players.map((p) => (p.id === id ? { ...p, youth: null } : p)) };
+      const r = signYouth(tmp, id);
+      if (r.error) { w = { ...w, players: w.players.map((p) => (p.id === id ? { ...p, youth: null, youthClub: null } : p)) }; released.push(p0); continue; }
+      // Eigengewächs bleibt als Ausbildungsverein vermerkt
+      w = { ...r.world, players: r.world.players.map((p) => (p.id === id ? { ...p, youthClub: club.id } : p)) };
+      news.push({ date, kind: 'info', mine: true, topic: 'youth', text: `Aus der eigenen Jugend: ${p0.firstName} ${p0.lastName} bekommt einen Fördervertrag bei den Profis.` });
+    }
+    if (released.length) news.push({ date, kind: 'info', mine: true, topic: 'youth', text: `Nicht übernommen und vereinslos: ${released.map((p) => `${p.firstName} ${p.lastName}`).join(', ')}.` });
+  }
+  return addNews(w, news);
+}
+
+// ── KI ─────────────────────────────────────────────────────────────────────
+
+/** KI: Ausbau, wenn Geld da ist und die Kosten unter dem bisherigen Jugendbudget liegen; Abbau bei Geldnot; neue Teamstärken */
+function aiAcademy(world: World, club: Club, season: number, rng: Rng): World {
+  let c = club;
+  const target = youthTarget(c);
+  const cost = academyCost(c, season).total;
+  if (c.finances.balance < -0.05 * c.finances.budget || cost > target * A.AI_DOWN) {
+    // Abbau ohne Bauten: Ausrüstung, Übungsleiter, Gastfamilien
+    if (c.academy.equipment === 'top') c = withAc(c, { equipment: 'good' });
+    else if (c.academy.helpers > helpersNeeded(c) - 2) c = withAc(c, { helpers: Math.max(0, c.academy.helpers - 2) });
+    else if (c.academy.equipment === 'good') c = withAc(c, { equipment: 'basic' });
+  } else if (c.finances.balance > 0 && cost < target * A.AI_UP) {
+    // erster sinnvoller Ausbauschritt (Betrieb sofort, Bauten über einen Auftrag mit Rate)
+    for (const up of UPGRADES) {
+      const next = up(c);
+      if (!next || academyCost(next, season).total > target * 1.05) continue;
+      const build = next.academy.rinks > c.academy.rinks ? 'rink' : next.academy.center > c.academy.center ? 'center' : HOUSING.indexOf(next.academy.housing) >= 2 && next.academy.housing !== c.academy.housing ? 'housing' : null;
+      if (build && nextBuild(c, build)) {
+        const r = orderBuild({ ...world, clubs: world.clubs.map((x) => (x.id === c.id ? c : x)) }, c.id, build);
+        if (!r.error) c = r.world.clubs.find((x) => x.id === c.id)!;
+        if (build === 'rink') c = withAc(c, { helpers: c.academy.helpers + A.BASIS_AGE_GROUPS });
+      } else if (!build) c = next;
+      break;
+    }
+  }
+  const w = { ...world, clubs: world.clubs.map((x) => (x.id === c.id ? c : x)) };
+  const fresh = w.clubs.find((x) => x.id === c.id)!;
+  return { ...w, clubs: w.clubs.map((x) => (x.id === c.id ? withAc(x, { strength: { u17: aiStrength(w, fresh, 'u17', rng), u20: aiStrength(w, fresh, 'u20', rng) } }) : x)) };
+}
+
+/**
+ * KI-Vereine: Übernahmen in den Profikader wie bisher (Jahrgang im Alter 17, KI entscheidet sofort, Rest vereinslos),
+ * Größe aus dem Zulauf, Qualität aus Talent und Entwicklung – ohne Ligabonus (Entscheidung 10).
+ */
+function aiIntake(world: World, year: number): World {
+  const rng = new Rng(`${world.seed}:nachwuchs:${year}`);
+  const gen = new WorldGenerator({ seed: world.seed + year * 104729, season: year, idPrefix: `y${year}-`, takenNames: namesInUse(world) });
+  const players = [...world.players];
+  for (const club of world.clubs) {
+    if (!club.matchplan || isHuman(club)) continue;
+    const i = academyIndices(world, club);
+    const size = Math.max(1, Math.round(YOUTH.SIZE * (0.6 + i.inflow / 25)));
+    const dev = (teamDevFactor(world, club, 'u17') + teamDevFactor(world, club, 'u20')) / 2;
+    for (let k = 0; k < size; k++) {
+      const pos = rng.weighted<Position>(POSITIONS, POS_WEIGHTS);
+      const pot = drawPotential(rng, i.talent);
+      const q = Math.min(pot - 5, 72 + (dev - 1) * 20 + (pot - A.POT_MEAN) * 0.15 + rng.normal(0, 6));
+      const p = gen.generatePlayer({ position: pos, quality: q, age: 17, nationality: 'DE', clubId: null, role: 'prospect' });
+      players.push({ ...p, hidden: { ...p.hidden, potential: Math.round(Math.max(pot, overall(p) + 5)) }, youthClub: club.id });
+    }
+  }
+  let w: World = { ...world, players };
+  for (const c of w.clubs) if (c.controller.type !== 'human') w = aiYouthDecisions(w, c.id);
+  return w;
+}
+
+export { TEAM_LABEL };

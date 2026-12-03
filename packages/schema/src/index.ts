@@ -1,5 +1,6 @@
 /** Datenmodell des Spiels (Zod-Schemas), nach Bereichen aufgeteilt; nach außen ein Paket. */
 export * from './basics.ts';
+export * from './youth.ts';
 export * from './player.ts';
 export * from './training.ts';
 export * from './sponsors.ts';

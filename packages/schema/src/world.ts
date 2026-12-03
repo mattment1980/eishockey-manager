@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import { SeasonArchiveSchema } from './archive.ts';
 import { SCHEMA_VERSION } from './basics.ts';
+import { YouthLeaguesSchema } from './youth.ts';
 import { ClubSchema, CountrySchema, LeagueSchema, ManagerSchema } from './club.ts';
 import { CompetitionSchema } from './competition.ts';
 import { EMPTY_MARKET, MarketSchema, ScoutingStateSchema } from './market.ts';
@@ -34,6 +35,8 @@ export const WorldSchema = z.object({
   prepared: z.string().nullable().default(null),
   /** Manager entlassen (Ultimatum verfehlt) */
   fired: z.object({ clubId: z.string(), season: z.number().int(), text: z.string(), final: z.boolean().default(false) }).nullable().default(null),
+  /** Nachwuchsligen U17/U20 der laufenden Saison (S-01) */
+  youth: YouthLeaguesSchema.nullable().default(null),
   /** Abgeschlossene Saisons (neueste zuletzt) */
   archive: z.array(SeasonArchiveSchema).default([]),
 });

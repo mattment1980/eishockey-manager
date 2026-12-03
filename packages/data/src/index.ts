@@ -6,6 +6,7 @@ export * from './io.ts';
 export * from './transition.ts';
 export * from './offseason.ts';
 export * from './youth.ts';
+export * from './academy.ts';
 export * from './csv.ts';
 export * from './rebuild.ts';
 export * as LAB from './lab/index.ts';

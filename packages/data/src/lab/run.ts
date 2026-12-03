@@ -63,7 +63,7 @@ export function simulateLab(mode: 'basis' | 'strategie', seed: number, seasons: 
     const clubStrength: Record<string, number> = {};
     for (const lv of levels) strength0[lv] = clubsOf(w, lv).map((c) => { const v = toDisplay1(teamStrength(c.matchplan!, byId0)); clubStrength[c.id] = v; return v; });
     const faStart = { ge11: 0, ge9: 0 };
-    for (const p of w.players) if (!p.contract) { const st = toDisplay1(overall(p)); if (st >= 11) faStart.ge11++; if (st >= 9) faStart.ge9++; }
+    for (const p of w.players) if (!p.contract && !p.youth) { const st = toDisplay1(overall(p)); if (st >= 11) faStart.ge11++; if (st >= 9) faStart.ge9++; }
     const levelAtStart = new Map(w.clubs.map((c) => [c.id, c.matchplan ? levelOfClub(w, c.id) : 0]));
 
     for (let i = 0; i < 400; i++) {

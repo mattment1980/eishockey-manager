@@ -26,9 +26,10 @@ const LOOK: Record<NewsGroup, { img: string; tab: Tab; go: string }> = {
   sponsors: { img: 'ui/tab-sponsoren', tab: 'overview', go: 'Zum Verein › Sponsoren' },
   staff: { img: 'ui/tab-staff', tab: 'staff', go: 'Zum Staff' },
   summer: { img: 'summer/saisonfinale', tab: 'match', go: 'Zur Sommerpause' },
+  youth: { img: 'summer/talenteabend', tab: 'roster', go: 'Zum Nachwuchs' },
   other: { img: 'ui/leer-nachrichten', tab: 'match', go: 'Zur Woche' },
 };
-const ORDER: NewsGroup[] = ['injuries', 'events', 'market', 'finance', 'sponsors', 'staff', 'summer', 'other'];
+const ORDER: NewsGroup[] = ['injuries', 'events', 'market', 'finance', 'sponsors', 'staff', 'summer', 'youth', 'other'];
 
 const keyOf = (n: News) => `${n.date}|${n.text}`;
 const popupWorthy = (n: News) => n.mine && NEWS_TOPIC[n.topic]?.popup && !groupOff(NEWS_TOPIC[n.topic].group);

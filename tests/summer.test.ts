@@ -245,9 +245,9 @@ describe('Sommerpause: Sommer 3', () => {
   });
 
   it('Combine zum Auftakt, Talenteabend, Saisonvorschau', async () => {
-    const { combineRows, combineLeaders, talentReport, youthOf, seasonPreview } = await import('@ehm/core');
+    const { combineRows, combineLeaders, talentReport, youthPlayers, seasonPreview } = await import('@ehm/core');
     let w = toPhase(base, 'summer');
-    const youth = youthOf(w, me);
+    const youth = youthPlayers(w, me, 'cand');
     expect(youth.length).toBeGreaterThan(0);
     const rep = talentReport(w, me, youth[0]);
     expect(rep.strengths.length).toBe(3);

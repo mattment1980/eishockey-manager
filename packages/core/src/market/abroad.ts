@@ -9,7 +9,7 @@ import { marketNews } from './offers.ts';
 
 /** Chance je Woche, dass ein Vereinsloser den Markt verlässt (0, wenn er bleibt). */
 export function leaveChance(world: World, p: Player): number {
-  if (p.contract || p.nextContract) return 0;
+  if (p.contract || p.nextContract || p.youth) return 0;
   const age = ageOn(p.birthDate, world.date);
   if (age < FA.MIN_AGE) return 0;
   let c = FA.LEAVE_WEEK;

@@ -44,8 +44,8 @@ export function Market() {
       case 'watch': return !!st?.watch.includes(p.id);
       case 'league': return !!p.contract && leagueOf.get(p.contract.clubId) === n.id;
       case 'club': return p.contract?.clubId === n.id;
-      case 'freeDE': return !p.contract && regionOf(p) === 'DE';
-      case 'abroad': return !p.contract && regionOf(p) !== 'DE' && (!n.region || regionOf(p) === n.region);
+      case 'freeDE': return !p.contract && !p.youth && regionOf(p) === 'DE';
+      case 'abroad': return !p.contract && !p.youth && regionOf(p) !== 'DE' && (!n.region || regionOf(p) === n.region);
     }
   };
   // Anzahl je Knoten in einem Durchlauf (statt je Knoten alle Spieler zu filtern)

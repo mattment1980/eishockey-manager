@@ -7,10 +7,11 @@ import {
   applySeasonReviews, runTraining, healInjuries, sponsorSummer, sponsorKickoff, clearTrainingLog, recoverFitness, talksReport, transferReport, summerReport, kickoffReport, trainingReport,
   openExitTalks, coachTalks, applyTalkMorale, playDueTests,
   applyAwardsMorale, countFanVote, openBoardMeeting, boardDefaults, applyBoardMeeting, checkUltimatum, checkDropOut, mediaDefaults, sellSeasonTickets, startCamp, campDefaults,
-  applyEffects, eventCtx, coachPlans, runCombine, snapshotRosters,
+  applyEffects, eventCtx, coachPlans, runCombine, snapshotRosters, buildYouthLeagues,
 } from '@ehm/core';
 import { seasonTransition } from './transition.ts';
 import { youthIntake } from './youth.ts';
+import { applyYouthPlans } from './academy.ts';
 import { humanClub, openRestructuring, aiRestructure } from '@ehm/core';
 
 /** Aktuelle Phase der Sommerpause (null = Saison läuft) */
@@ -125,10 +126,12 @@ export function advanceOffseason(world: World): World {
   }
   if (ph.id === 'kickoff') {
     const prev = w;
-    w = healInjuries(releaseRemainingYouth(w, target), target);
+    w = healInjuries(releaseRemainingYouth(applyYouthPlans(w, oldSeason + 1, target), target), target);
     // Sponsoren: offene Flächen unterschreibt der Vorstand bzw. der Geschäftsführer
     w = sponsorKickoff(w);
     w = clearTrainingLog(resetDevRef(seasonTransition(w)));
+    // Nachwuchsligen der neuen Saison (Stufen nach Auf-/Abstieg)
+    w = buildYouthLeagues(w, w.season);
     // Exit-Gespräche: Moral zum Saisonstart (der Saisonwechsel setzt den Sommer-Zustand zurück, daher die Gespräche von vorher)
     w = { ...applyTalkMorale({ ...w, offseason: world.offseason }), offseason: w.offseason };
     // Neue Saison: öffentliche Ziele zurücksetzen; Vorstandssitzung umsetzen (Gehaltsrahmen, Ziel, Zuschuss, Urlaubsmoral)

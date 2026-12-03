@@ -20,6 +20,7 @@ export type Availability =
 export function availability(world: World, p: Player, clubId: string): Availability {
   const season = world.season;
   const comp = compOf(world, clubId);
+  if (p.youth) return { ok: false, reason: 'Jugendspieler – nicht auf dem Markt' };
   if (p.nextContract) return { ok: false, reason: `hat bereits für ${p.nextContract.fromSeason ?? season + 1}/${String((p.nextContract.fromSeason ?? season + 1) + 1).slice(2)} unterschrieben` };
   if (world.market.blocked.includes(`${p.id}:${clubId}`)) return { ok: false, reason: 'hat die Gespräche mit euch abgebrochen' };
   if (!p.contract) {
@@ -50,7 +51,7 @@ export function marketNews(m: Market, n: News): Market {
 }
 
 export function rosterCount(world: World, clubId: string, forSeason: number, pred: (p: Player) => boolean = () => true): number {
-  return world.players.filter((p) => pred(p) && (
+  return world.players.filter((p) => pred(p) && !p.youth?.upUntil && (
     forSeason === world.season
       ? p.contract?.clubId === clubId
       : (p.contract?.clubId === clubId && p.contract.untilSeason >= forSeason) || p.nextContract?.clubId === clubId
