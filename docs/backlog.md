@@ -76,7 +76,7 @@ Reihenfolge Matthias 01.12.2026:
 - **S-08** Mehrere Spielstände
 - **S-09** Manager-Karriere mit Vereinswechsel (auch nach Entlassung)
 - **S-10** Entwicklung der Charakterzüge über die Karriere
-- **X-05** Multiplayer (Server, Accounts, private Ligen)
+- **X-05** Multiplayer (Server, Accounts, private Ligen) · Zeitablauf (Matthias 03.12.2026): Server schaltet nach festem Takt weiter, offene Entscheidungen übernimmt nach der Frist der Co-Trainer; **Bereit-Knopf** – haben alle Manager ihre Eingaben gemacht, geht es vor der Frist weiter
 - **X-06** App-Version: erst PWA, dann Tauri (Leitplanken in `CLAUDE.md`)
 - **X-07** V2: Entwickler-Editor für Parameter und Inhalte (außerhalb des Spiels, nur für Entwickler)
 - **X-08** Mehrsprachigkeit (dann UI-Texte zentralisieren)
