@@ -15,7 +15,7 @@ Stand: 03.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 
 ## 1 · Jetzt (höchstens 3, mit „fertig, wenn …“)
 
-**S-01** Jugendarbeit (Fach 4, Schritt 1) – fertig, wenn Investitionsstufen wirken, Anzeige beim Talenteabend steht und `pnpm sim seasons 10` Ligastärke und Alter stabil zeigt.
+**S-01a** Jugendarbeit Kern (Fach 4, Schritt 1; Projekt `jugendarbeit.md`) – fertig, wenn die drei Größen über ihre Hebel wirken, U17/U20 mit Ligen laufen, Hochziehen funktioniert und `pnpm sim seasons 10` Ligastärke und Alter stabil zeigt.
 
 ## 2 · Offene ToDos / Issues
 
@@ -38,7 +38,7 @@ Stand: 03.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 
 Fahrplan Matthias 03.12.2026 (Rücksprungpunkt davor: `release/v1.02`). Schritte 1–4 je mit **Grobprüfung** (`check:full`, Labor `schnell`, kurzer Langzeit-Lauf: nur „nichts kippt“ – keine Insolvenzwelle, Ligastärke stabil, Zuschauer plausibel); Abweichungen nicht sofort drehen, sondern in Fach 3 notieren.
 
-1. **S-01** Jugendarbeit mit Investition (mit **W-05** Nachwuchs) · M · Investitionsstufen im Etat, Wirkung auf Anzahl und Potenzial der Talente (`core/youth.ts`, `data/youth.ts`), Anzeige beim Talenteabend; prüfen mit `pnpm sim seasons 10` (Ligastärke und Alter stabil)
+1. **S-01** Jugendarbeit (mit **W-05** Nachwuchs) · L · Konzept entschieden 03.12.2026: Projekt `jugendarbeit.md`. Zwei Lieferungen: **S-01a Kern** (Zulauf/Talent/Entwicklung mit Hebeln Wohnraum, Jugendscouts, Nachwuchstrainer, Eiszeit/zweite Eisfläche, Leistungszentrum, Ausrüstung; U17/U20 mit echten Spielern nur bei Manager-Vereinen, leichte Ligen mit Auf-/Abstieg, Hochziehen temporär (max. 3, außerhalb der Kaderregeln) oder per Vertrag, Abbrecher, Meldungen, Oberfläche „Nachwuchs“) → **S-01b Tiefe** (Basis U9–U15, Ausbildungsphilosophie, Charakterzüge, Abwerbung beide Richtungen + Ausbildungsentschädigung, Events, Feed, Magazin). Prüfen: `pnpm sim seasons 10` (Ligastärke, Alter stabil), `perf-check`
 2. **S-02** Stadionausbau 12b mit neuer Zuschauer-/Stadionwirtschaft · L · Nachfrage, Preise, Dauerkarten, Catering, Hallenmiete, Fanbasis/Einzugsgebiet neu (W-14 war Zwischenlösung). Halle ausbauen: Plätze je Bereich (Steh, Sitz, Business), Komfort, Logen, Bauzeit (Sommer), Finanzierung (Eigenmittel, Kredit, Zuschuss); Marktwert-Faktor „Stadionerlebnis“ (`marketValue.ts`, derzeit 1); Bild `stadium/baustelle` liegt bereit. Vorher klären: Ausbaustufen fest oder frei? Einschränkungen in der Bauzeit? Wer bezahlt was? Prüfen: `npx tsx scripts/econ-check.ts 4 2026`, `pnpm sim seasons 10`
 3. **W-15** Ruhe im Verein + alle Ein-/Ausgabequellen steuerbar · L · nach S-02, weil die Ruhe an Wirtschaftsentscheidungen hängt (z. B. wenig Öffentlichkeitsarbeit → Unruhe); Details Fach 6 → hierher verschoben
 4. **S-22** Simulierte ausländische Ligen · L · Details siehe Eintrag unten (Fach 6 → hierher verschoben)
