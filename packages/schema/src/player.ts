@@ -73,6 +73,8 @@ export const PlayerSchema = z.object({
   nationalities: z.array(z.string().length(2)).min(1), // ISO-Ländercodes
   position: PositionSchema,
   shoots: z.enum(['L', 'R']),
+  /** Porträt (Nummer des Gesichts, fest ab Erzeugung); fehlt bei Spielern aus Spielständen vor der Erweiterung auf 400 Gesichter */
+  face: z.number().int().positive().optional(),
   skater: SkaterAttributesSchema,
   goalie: GoalieAttributesSchema.optional(),
   hidden: HiddenAttributesSchema,

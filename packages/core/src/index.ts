@@ -7,6 +7,7 @@ export { simulateMatch } from './engine/match.ts';
 export { C as ENGINE_CONSTANTS } from './engine/constants.ts';
 export * from './competition.ts';
 export * from './calendar.ts';
+export * from './faces.ts';
 export * from './economy.ts';
 export * from './scouting.ts';
 export * from './market/index.ts';

@@ -3,7 +3,7 @@ import {
   type World, type Player, type Position, type Staff, type Club, type Trait, type TraitId,
   type SkaterAttribute, type GoalieAttribute, type StaffRole, type Manager, type League,
 } from '@ehm/schema';
-import { askingSalary, ROLE_MAIN, STAFF_QUALITY, staffQualityFor, SALARY, salaryOn, strengthPayFactor, SPONSOR_WORK, beginSeasonFinances, hash01, payFactorOf, Rng, clamp, autoMatchplan, beginSeason, seedChemistry, seedFamiliarity, seedDevRef, staffSalary, ensureSponsors, ensureStadium, perkCost, startFanBase, cityClassOf, CATCHMENT, ST } from '@ehm/core';
+import { askingSalary, ROLE_MAIN, STAFF_QUALITY, staffQualityFor, SALARY, salaryOn, strengthPayFactor, SPONSOR_WORK, beginSeasonFinances, hash01, payFactorOf, Rng, clamp, autoMatchplan, beginSeason, seedChemistry, seedFamiliarity, seedDevRef, staffSalary, ensureSponsors, ensureStadium, perkCost, startFanBase, cityClassOf, CATCHMENT, ST, newFace } from '@ehm/core';
 import { DEFAULT_TACTICS, EMPTY_MARKET, makeContract, TrainingSchema, ClubBackerSchema, ClubEventsSchema, ClubSponsorsSchema, ClubStadiumSchema, ClubMagazineSchema, type Tactics } from '@ehm/schema';
 import { NAMES, IMPORT_ORIGINS } from './names.ts';
 import { COUNTRY_DE, CLUBS_DEL2_MODEL, BUDGET_BY_PROFILE, type ClubTemplate } from './del2.ts';
@@ -321,13 +321,15 @@ export class WorldGenerator {
       clamp(isImport ? 60_000 + (q - 95) * 2_600 : 28_000 + (q - 75) * 1_900, 15_000, 220_000) * rng.float(0.85, 1.15) / 500,
     ) * 500;
 
+    const id = this.id('p');
     return {
-      id: this.id('p'),
+      id,
       firstName,
       lastName,
       birthDate: this.birthDate(o.age),
       nationalities,
       position: o.position,
+      face: newFace(id, nationalities[0]),
       shoots: rng.chance(0.6) ? 'L' : 'R',
       skater: skater as Player['skater'],
       goalie: goalie as Player['goalie'],

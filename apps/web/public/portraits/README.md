@@ -43,3 +43,9 @@
 - Der Zuschnitt entfernt Trennlinien und passt die Zellen proportional auf 4:5 an. Ein Exporttest prüft WebP-Format, Pixelmaße, Dateigröße, eindeutige Dateiinhalte, Bildpfade und ZIP-Integrität.
 - Für den späteren Ausbau beginnt Raster 26 mit `face_101` bis `face_104`. Bis `face_160` folgen insgesamt 15 weitere Raster mit demselben Aufbau. Neue Einträge werden an `players` in `portraits.json` angehängt.
 
+
+## Erweiterung 03.12.2026 – `face_101` bis `face_400`
+
+- 75 weitere Raster (026–100), 300 Spieleridentitäten, 1500 Porträts, gleicher Aufbau (256 × 320 WebP, 10.076–18.414 Bytes).
+- Eine `portraits.json` nutzt das Spiel nicht: Welches Gesicht ein Spieler trägt, steht in `packages/core/src/faces.ts` (Herkunftsgruppen) und wird beim Erzeugen eines Spielers fest gespeichert (`Player.face`).
+- Weitere Gesichter: Ordner `face_<nr>` mit den fünf Altersstufen ablegen und die Nummer in `faces.ts` an die passende Gruppe anhängen.

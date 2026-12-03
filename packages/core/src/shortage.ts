@@ -36,6 +36,8 @@ function makeTemp(template: Player, club: Club, fixture: Fixture, k: number, pos
   return {
     ...template,
     id: key,
+    // eigenes Gesicht statt dem der Vorlage (über die Platzhalter-ID)
+    face: undefined,
     firstName: FIRST[Math.floor(hash01(`${key}:f`) * FIRST.length)],
     lastName: LAST[Math.floor(hash01(`${key}:l`) * LAST.length)],
     birthDate: `${birthYear}-06-01`,
