@@ -51,7 +51,9 @@ export const MagazineIssueSchema = z.object({
     intro: z.string(),
     qa: z.array(z.object({ q: z.string(), a: z.string() })),
   }).nullable(),
-  /** Alle genannten Spieler, Staff und Vereine (Prüfung, Verlinkung) */
+  /** Rubrik „Nachwuchs“ (S-01b): gelegentlich – Talent des Monats, Meilensteine, Tabellen der Jugend */
+  youth: z.object({ title: z.string(), paras: z.array(z.string()), playerId: z.string().nullable() }).nullable().default(null),
+    /** Alle genannten Spieler, Staff und Vereine (Prüfung, Verlinkung) */
   ids: z.array(z.string()).default([]),
   /** Fenster gezeigt / Ausgabe gelesen */
   seen: z.boolean().default(false),

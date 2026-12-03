@@ -169,6 +169,18 @@ const FAN_EVENT = group('fan-evt', 'fan', 'event', [
   [N, 'Das mit der Pyro war unnötig. Am Ende zahlt der Verein.', { if: { event: ['pyro'] } }],
   [N, '„{termin}“ – hat jemand mehr mitbekommen?'],
   [P, '„{termin}“ – solche Sachen machen diesen Verein aus.', { if: { eventGood: true } }],
+  // Nachwuchs (S-01b Teil 2)
+  [E, 'Unsere Jugend ist Meister! 🏆 {termin} – die Zukunft sieht gut aus.', { if: { event: ['jugendMeister'] } }],
+  [P, 'Glückwunsch an den Nachwuchs! Ich war bei fast jedem Heimspiel der Jungs – verdient!', { if: { event: ['jugendMeister'] } }],
+  [E, 'Ein Eigengewächs bei den Profis! Genau so muss das laufen. 💙', { if: { event: ['jugendHoch'] } }],
+  [P, 'Endlich bekommt mal einer aus der eigenen Jugend eine Chance. Weiter so!', { if: { event: ['jugendHoch'] } }],
+  [P, 'Neues Talent im Nachwuchs. Hab gehört, der Junge kann richtig was.', { if: { event: ['jugendZugang'] } }],
+  [C, 'Schon wieder schnappt uns ein Großer ein Talent weg. Wie sollen wir so je oben ankommen?', { if: { event: ['jugendAbgang'] } }],
+  [N, 'Talent weg, Ausbildungsentschädigung da. So ist das Geschäft wohl.', { if: { event: ['jugendAbgang'] } }],
+  [E, 'Was für ein Turnier in unserer Halle! Die Kleinen haben alles gegeben 🏒', { if: { event: ['jugendTurnier'], eventGood: true } }],
+  [P, 'Mein Neffe war beim Sichtungstag. Er will jetzt nur noch Eishockey spielen 😄', { if: { event: ['jugendSichtung'], eventGood: true } }],
+  [P, 'Schöner Artikel über unser Nachwuchstalent heute. Den Namen merk ich mir!', { if: { event: ['jugendPresse'] } }],
+  [P, 'Ein Ex-Profi als Übungsleiter für die Kids – stark vom Verein!', { if: { event: ['jugendExProfi'], eventGood: true } }],
 ]);
 
 // ---------------------------------------------------------------- Ultras / Fanclubs

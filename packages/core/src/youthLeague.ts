@@ -12,7 +12,7 @@ import { addDays } from './calendar.ts';
 import { overall } from './ratings.ts';
 import { isHuman } from './managers.ts';
 import { addNews } from './news.ts';
-import { youthPlayers, TEAM_LABEL, basisStrength, BASIS_TEAMS } from './academy.ts';
+import { youthPlayers, TEAM_LABEL, basisStrength, BASIS_TEAMS, noteYouth } from './academy.ts';
 
 const TEAMS: YouthTeam[] = ['u17', 'u20'];
 const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
@@ -223,11 +223,12 @@ export function finishYouthSeason(world: World, date: string): World {
   const human = (id: string) => isHuman(w.clubs.find((c) => c.id === id));
   const label = (lg: YouthLeague) => youthLeagueName(lg);
   const rep = new Map<string, number>();
+  const notes: { clubId: string; text: string }[] = [];
   for (const lg of yy.leagues) {
     const table = sortRows(lg.rows);
     champions.push({ season: yy.season, team: lg.team, tier: lg.tier, group: lg.group, clubId: table[0].clubId });
     rep.set(table[0].clubId, (rep.get(table[0].clubId) ?? 0) + BASIS.TITLE_REP);
-    if (human(table[0].clubId)) news.push({ date, kind: 'info', mine: true, topic: 'youth.big', text: `Meister! Die ${label(lg)} geht an euch.` });
+    if (human(table[0].clubId)) { news.push({ date, kind: 'info', mine: true, topic: 'youth.big', text: `Meister! Die ${label(lg)} geht an euch.` }); notes.push({ clubId: table[0].clubId, text: `Die ${TEAM_LABEL[lg.team]} gewinnt die ${label(lg)}.` }); }
     if (lg.team !== 'u17' && lg.team !== 'u20') continue;
     const up = lg.tier > 1 ? table.slice(0, lg.tier === 3 ? 1 : L.MOVES) : [];
     const down = lg.tier < 3 ? table.slice(-L.MOVES) : [];
@@ -235,6 +236,7 @@ export function finishYouthSeason(world: World, date: string): World {
     for (const r of down) { tiers.get(r.clubId)![lg.team] = lg.tier + 1; if (human(r.clubId)) news.push({ date, kind: 'info', mine: true, topic: 'youth.big', text: `Abstieg: Eure ${TEAM_LABEL[lg.team]} muss in Stufe ${lg.tier + 1}.` }); }
   }
   w = { ...w, clubs: w.clubs.map((c) => (tiers.has(c.id) ? { ...c, academy: { ...c.academy, tiers: tiers.get(c.id)!, reputation: Math.min(20, c.academy.reputation + (rep.get(c.id) ?? 0)) } } : c)), youth: { ...yy, champions: champions.slice(-300) } };
+  for (const n of notes) w = noteYouth(w, n.clubId, date, 'jugendMeister', 'Nachwuchs-Meister', n.text, 'good');
   return addNews(w, news);
 }
 

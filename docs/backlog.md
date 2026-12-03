@@ -15,7 +15,7 @@ Stand: 03.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 
 ## 1 · Jetzt (höchstens 3, mit „fertig, wenn …“)
 
-**S-01b** Jugendarbeit Tiefe (Fach 4, Schritt 1; Projekt `jugendarbeit.md`; S-01a online 03.12.2026) – Design entschieden (Projekt Entscheidungen 14–17). Teil 1 (Basis U9–U15 + Ligen, Philosophie, Charakterzüge, Eigengewächs-Treue) gebaut 03.12.2026; offen: Abwerbung beide Richtungen + Ausbildungsentschädigung, Events, Feed, Magazin-Rubrik, Bilder Pakete 24–27.
+**S-01b** Jugendarbeit Tiefe (Fach 4, Schritt 1; Projekt `jugendarbeit.md`; S-01a online 03.12.2026) – Design entschieden (Projekt Entscheidungen 14–17). Teil 1 (Basis U9–U15 + Ligen, Philosophie, Charakterzüge, Eigengewächs-Treue) gebaut 03.12.2026; Teil 2 (Abwerbung beide Richtungen + Ausbildungsentschädigung, Top-Talente, 9 Events, Feed, Magazin-Rubrik) gebaut 03.12.2026; offen: Bilder Pakete 24–28 einbauen, sobald geliefert.
 
 ## 2 · Offene ToDos / Issues
 
@@ -107,6 +107,6 @@ Ganz am Ende: **G-02** Sponsoren auf Bande und Eis · M (Logos und Vorlagen lieg
 
 - Entwickler-Labor im Hauptmenü vor der Freigabe für Testspieler ausblenden (`views/menu/MainMenu.tsx`, Matthias 02.12.2026)
 
-- **Bilder Nachwuchs erzeugen** (ChatGPT, Matthias 03.12.2026 – gerade Nutzungslimit): Pakete 24–27 nach Projekt `bilder-nachwuchs.md` (Seitenköpfe, Bauten, Teams, Meldungen); dazu **Paket 28** Nachwuchs-Bilder für Feed, Events und Magazin – Prompt ergänze ich im selben Projektdokument, sobald die Events von S-01b Teil 2 stehen
+- **Bilder Nachwuchs erzeugen** (ChatGPT, Matthias 03.12.2026 – gerade Nutzungslimit): Pakete 24–27 nach Projekt `bilder-nachwuchs.md` (Seitenköpfe, Bauten, Teams, Meldungen); dazu **Paket 28** (Nachwuchs-Events, Feed, Magazin-Rubrik) – Prompt steht im selben Projektdokument
 - Sounds Paket 2 erzeugen (`sound-liste.md`)
 - Einplanung E-01 und E-02

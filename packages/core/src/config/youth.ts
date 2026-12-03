@@ -169,3 +169,41 @@ export const YOUTH_LEAGUE = {
   /** Punkte: Sieg, Sieg nach Verlängerung, Niederlage nach Verlängerung */
   WIN: 3, OT_WIN: 2, OT_LOSS: 1,
 };
+
+/**
+ * Abwerbung in beide Richtungen (S-01b Teil 2, Entscheidungen 5/16) – Genutzt in: core/youthPoach.ts.
+ * Gegen den Manager: im Winter (Dezember) und Sommer fragen Vereine mit höherer Liga oder höherem Akademie-Ruf bei Top-Talenten an.
+ * Durch den Manager: „Top-Talente der Liga“ (echte Spieler bei KI-Vereinen), Angebot an den Spieler, feste Ausbildungsentschädigung an den Verein.
+ */
+export const POACH = {
+  /** Ausbildungsentschädigung (€) je Alter (bis 16 / 17–18 / ab 19) und echter Sterne-Stufe (unter 3,5 / 3,5–4,5 / ab 4,5); angelehnt an die echte Regel. Spanne 10.000–60.000 */
+  FEE: [[10_000, 15_000, 20_000], [20_000, 30_000, 40_000], [35_000, 50_000, 60_000]],
+  /** Anfragen nur bei Talenten ab so vielen echten Sternen (Potenzial-Sterne 0,5–5) */
+  MIN_STARS: 4,
+  /** Chance je Fenster und Talent: Grundwert + je halbem Stern über MIN_STARS. Spanne 0,1–0,5 */
+  CHANCE: 0.2, CHANCE_PER_HALF: 0.08,
+  /** höchstens so viele Anfragen je Fenster (eine Entscheidung nach der anderen) */
+  MAX_PER_WINDOW: 1,
+  /** Tage bis zur Antwort; danach entscheidet der Nachwuchsleiter (Standard: Perspektive versprechen) */
+  DECIDE_DAYS: 14,
+  /** Fördergeld je Sterne-Stufe (einmalig, € – bindet das Talent bis zum nächsten Sommer) */
+  BONUS: [8_000, 15_000, 25_000],
+  /** Perspektive versprechen: Chance, dass er bleibt – Grundwert + Unterschied Ligastufe/Ruf zum anfragenden Verein */
+  STAY_BASE: 0.7, STAY_PER_LEVEL: -0.15, STAY_PER_REP: -0.02,
+  /** Monate (1–12) mit Anfragefenster während der Saison */
+  WINTER_MONTH: 12,
+
+  // ── Durch den Manager ─────────────────────────────────────────────────────
+  /** Top-Talente je KI-Verein in Ligen mit Manager-Verein (echte Spieler, 15–19 Jahre) */
+  TOP_PER_CLUB: 2,
+  /** aus so vielen gezogenen Kandidaten wird der beste genommen (Top-Talent) */
+  TOP_DRAW: 6,
+  /** Zusage: Wert des Angebots gegen die jetzige Perspektive (Logistik); je Ligastufe besser / je Ruf-Punkt */
+  ACCEPT_BASE: -0.6, ACCEPT_PER_LEVEL: 0.7, ACCEPT_PER_REP: 0.08, ACCEPT_TIER: 0.25,
+  /** Wert der Zusätze: Perspektive (Hochzieh-Versprechen), Internatsplatz (nur mit Internat), Fördergeld je 10.000 € */
+  OFFER_PROMISE: 0.6, OFFER_HOUSING: 0.5, OFFER_PER_10K: 0.35,
+  /** Abgeworbene dürfen den Kader bis zum Saisonwechsel um so viele überschreiten (dann gilt wieder ACADEMY.ROSTER) */
+  ROSTER_EXTRA: 3,
+  /** Steilheit der Zusage-Kurve */
+  ACCEPT_SLOPE: 1.6,
+};

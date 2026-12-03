@@ -8,7 +8,7 @@ import { HousingSchema } from '@ehm/schema';
 import {
   Rng, ACADEMY as A, YOUTH, isHuman, academyCost, youthTarget, poolPerYear, talentIndex, exceptionalChance, teamDevFactor, academyIndices,
   youthPlayers, youthAge, dropoutChance, updateReputation, buildYouthLeagues, seedTiers, signYouth, aiYouthDecisions, overall, addNews,
-  helpersNeeded, staffQualityFor, coachOf, YOUTH_TRAITS, levelOfClub, YOUTH_FOCUS as FOCUS, focusBlend, u15Bonus, basisYear, initBasis, ensureBasisLeagues, talentStars, rulesOf, rosterCount, nextBuild, orderBuild, TEAM_LABEL, finishBuilds, expireTempUps,
+  helpersNeeded, staffQualityFor, POACH, rollApproaches, coachOf, YOUTH_TRAITS, levelOfClub, YOUTH_FOCUS as FOCUS, focusBlend, u15Bonus, basisYear, initBasis, ensureBasisLeagues, talentStars, rulesOf, rosterCount, nextBuild, orderBuild, TEAM_LABEL, finishBuilds, expireTempUps,
 } from '@ehm/core';
 import { WorldGenerator, namesInUse, makeStaffMember } from './generator.ts';
 
@@ -43,7 +43,7 @@ function makeYouth(gen: WorldGenerator, rng: Rng, club: Club, world: World, seas
     birthDate: `${season - age}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`,
     hidden: { ...p.hidden, potential: Math.round(Math.max(pot, overall(p) + 4)) },
     youthClub: club.id,
-    youth: { team, keep: null, upUntil: null, gp: 0, g: 0, a: 0 },
+    youth: { team, keep: null, upUntil: null, gp: 0, g: 0, a: 0, boundUntil: null, promise: null, upAt: null },
   };
 }
 
@@ -69,7 +69,8 @@ const genFor = (world: World, tag: string) =>
 /** U17- und U20-Kader eines Manager-Vereins anlegen (neues Spiel, alter Spielstand) */
 export function ensureHumanYouth(world: World, clubId: string): World {
   const club = world.clubs.find((c) => c.id === clubId);
-  if (!club || youthPlayers(world, clubId).length) return world;
+  if (!club) return world;
+  if (youthPlayers(world, clubId).length) return ensureTopTalents(world, world.season);
   const rng = new Rng(`${world.seed}:jugendkader:${clubId}:${world.season}`);
   const gen = genFor(world, `k${clubId.slice(2)}${world.season}`);
   const pool = poolPerYear(club);
@@ -87,7 +88,54 @@ export function ensureHumanYouth(world: World, clubId: string): World {
   if (!staff.some((s) => s.contract?.clubId === clubId && s.role === 'youthCoach')) {
     staff = [...staff, makeStaffMember(gen, 'youthCoach', clubId, staffQualityFor(club.finances.budget), world.season + 1)];
   }
-  return { ...world, players: [...world.players, ...fresh], staff };
+  return ensureTopTalents({ ...world, players: [...world.players, ...fresh], staff }, world.season);
+}
+
+// ── Top-Talente der KI-Vereine (S-01b Teil 2) ──────────────────────────────
+
+/** Ligastufen mit einem Manager-Verein: nur dort führen KI-Vereine echte Top-Talente (Abwerbung) */
+const humanLevels = (world: World) => new Set(world.clubs.filter((c) => isHuman(c) && c.matchplan).map((c) => levelOfClub(world, c.id)));
+
+/**
+ * KI-Vereine in Ligen mit Manager-Verein: je Verein POACH.TOP_PER_CLUB echte Top-Talente (15–19 Jahre) als Jugendspieler,
+ * jeweils der Beste aus POACH.TOP_DRAW gezogenen Kandidaten der eigenen Akademie. Sie gehören zum kleinen Jahrgang des Vereins
+ * (Teamstärken der KI unverändert) und werden mit 20 übernommen oder freigegeben – der Markt wird nicht geflutet.
+ * Erster Aufbau mit Altern 15–19, danach rückt jährlich ein 15-Jähriger nach.
+ */
+export function ensureTopTalents(world: World, season: number): World {
+  const levels = humanLevels(world);
+  if (!levels.size) return world;
+  let w = world;
+  const fresh: Player[] = [];
+  for (const club of world.clubs) {
+    if (!club.matchplan || isHuman(club) || !levels.has(levelOfClub(world, club.id))) continue;
+    const have = youthPlayers(world, club.id).filter((p) => p.youth!.team !== 'cand').length;
+    if (have >= POACH.TOP_PER_CLUB) continue;
+    const rng = new Rng(`${world.seed}:toptalent:${club.id}:${season}`);
+    const gen = genFor(world, `t${club.id.slice(2)}${season}`);
+    for (let k = have; k < POACH.TOP_PER_CLUB; k++) {
+      const age = have === 0 ? rng.int(15, 19) : 15;
+      const team: YouthTeam = age <= 16 ? 'u17' : 'u20';
+      const draws = Array.from({ length: POACH.TOP_DRAW }, () => makeYouth(gen, rng, club, w, season, age, team));
+      fresh.push(draws.sort((a, b) => b.hidden.potential - a.hidden.potential)[0]);
+    }
+  }
+  return fresh.length ? { ...w, players: [...w.players, ...fresh] } : w;
+}
+
+/** Jahreswechsel der KI-Top-Talente: Team nach Alter; mit 20 in den Jahrgang der Übernahmen (KI entscheidet in aiIntake) */
+function ageTopTalents(world: World, season: number): World {
+  return {
+    ...world,
+    players: world.players.map((p) => {
+      if (!p.youth || !p.youthClub || p.contract || p.youth.team === 'cand') return p;
+      const club = world.clubs.find((c) => c.id === p.youthClub);
+      if (!club || isHuman(club)) return p;
+      const age = youthAge(p, season);
+      if (age >= 20) return { ...p, youth: null };
+      return { ...p, youth: { ...p.youth, team: age <= 16 ? 'u17' : 'u20', gp: 0, g: 0, a: 0, promise: null } };
+    }),
+  };
 }
 
 /** KI-Teamstärke aus den Indizes (kein Kader) */
@@ -200,9 +248,12 @@ export function youthYear(world: World, season: number): World {
     const cur = w;
     w = { ...w, clubs: w.clubs.map((c) => (c.id === club.id ? withAc(basisYear(cur, c, season, rng.fork(`basis:${c.id}`)), { intake: season }) : c)) };
   }
-  // KI: Übernahmen in den Profikader (wie der bisherige Jahrgang, Größe und Qualität aus der Akademie)
-  w = aiIntake(w, season);
-  return addNews(w, news);
+  // KI: Top-Talente altern (mit 20 in den Übernahme-Jahrgang), Übernahmen in den Profikader, neue Top-Talente
+  w = aiIntake(ageTopTalents(w, season), season);
+  w = ensureTopTalents(w, season);
+  // Sommerfenster der Abwerbung (S-01b): Vereine fragen bei Top-Talenten der Manager an
+  w = rollApproaches(addNews(w, news), date, `${season}-S`);
+  return w;
 }
 
 function humanYear(world: World, club: Club, season: number, rng: Rng, news: News[], date: string): World {

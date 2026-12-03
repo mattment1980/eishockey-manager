@@ -6,6 +6,8 @@ import {
   playYouthRounds, youthRoundDate, finishYouthSeason, tempUp, expireTempUps, rosterCount, availability, upCount, ageOn,
   ACADEMY, helperFactor, setHelpers, devFactors, youthOf, levelOfClub,
   BASIS, basisStrength, setFocus, focusShare, homegrownDiscount, HOMEGROWN_DISCOUNT, aboveLeagueCap, marketSalary, offerUtility, standardTerms,
+  resolvePending, pendingCtx, youthRubric, noteYouth,
+  POACH, rollApproaches, resolveApproach, pendingApproach, checkPromises, poachTalent, poachChance, topTalents, trainingFee, realStars, addDays,
 } from '@ehm/core';
 import { generateWorld, ensureAcademy, youthYear, applyYouthPlans, exportWorldJson, importWorldJson } from '@ehm/data';
 
@@ -29,7 +31,8 @@ describe('Akademie', () => {
     expect(youthPlayers(w, me, 'u17').length).toBeGreaterThan(10);
     expect(youthPlayers(w, me, 'u20').length).toBeGreaterThan(10);
     expect(youthPlayers(w, me).length).toBeLessThanOrEqual(2 * ACADEMY.ROSTER);
-    for (const c of w.clubs.filter((x) => x.id !== me)) expect(youthPlayers(w, c.id).length).toBe(0);
+    // KI-Vereine: nur die Top-Talente (Abwerbung), keine Kader
+    for (const c of w.clubs.filter((x) => x.id !== me && x.matchplan)) expect(youthPlayers(w, c.id).length).toBe(POACH.TOP_PER_CLUB);
     // Jugendspieler sind nicht auf dem Markt und zählen nicht zum Profikader
     const y = youthPlayers(w, me)[0];
     expect(availability(w, y, w.clubs[1].id).ok).toBe(false);
@@ -180,5 +183,130 @@ describe('Kaderplanung und Hochziehen', () => {
     const a = offerUtility(w, own!, me, terms, w.season + 1);
     const b = offerUtility(w, { ...own!, youthClub: w.clubs[1].id }, me, terms, w.season + 1);
     expect(a).toBeGreaterThan(b);
+  });
+});
+
+describe('Abwerbung (S-01b Teil 2)', () => {
+  const star = (w: World, id: string, pot = 132): World => ({ ...w, players: w.players.map((p) => (p.id === id ? { ...p, hidden: { ...p.hidden, potential: pot } } : p)) });
+  const bal = (w: World, id: string) => w.clubs.find((c) => c.id === id)!.finances.balance;
+  /** Manager-Verein mit schwachem Ruf, ein KI-Verein mit sehr gutem: der fragt an */
+  const setup = (seed: number) => {
+    const { w: w0, me } = fresh(seed);
+    const other = w0.clubs.find((c) => c.id !== me && c.matchplan)!.id;
+    let w: World = { ...w0, clubs: w0.clubs.map((c) => (c.id === me ? { ...c, academy: { ...c.academy, reputation: 3 } } : c.id === other ? { ...c, academy: { ...c.academy, reputation: 18 } } : c)) };
+    const p = youthPlayers(w, me, 'u20')[0];
+    w = star(w, p.id);
+    // alle anderen eigenen Jugendspieler unter die Anfrage-Schwelle
+    w = { ...w, players: w.players.map((x) => (x.youthClub === me && x.youth && x.id !== p.id ? { ...x, hidden: { ...x.hidden, potential: 90 } } : x)) };
+    return { w, me, other, pid: p.id };
+  };
+  /** Anfrage erzwingen: Fenster durchprobieren, bis eines trifft */
+  const ask = (w: World): World => { for (let k = 0; k < 40; k++) { const x = rollApproaches(w, w.date, `t${k}`); if (x.clubs.some((c) => c.academy.approach)) return x; } throw new Error('keine Anfrage'); };
+
+  it('Top-Talente: echte Spieler 15–19 bei den KI-Vereinen der Liga, Jahreswechsel flutet den Markt nicht', () => {
+    const { w, me } = fresh(51);
+    const tops = topTalents(w, me);
+    expect(tops.length).toBe(POACH.TOP_PER_CLUB * w.clubs.filter((c) => c.matchplan && c.id !== me).length);
+    for (const p of tops) { const a = w.season - Number(p.birthDate.slice(0, 4)); expect(a).toBeGreaterThanOrEqual(15); expect(a).toBeLessThanOrEqual(19); }
+    const free = (x: World) => x.players.filter((p) => !p.contract && !p.youth && !p.youthClub).length;
+    const w2 = youthYear(w, w.season + 1);
+    expect(topTalents(w2, me).length).toBe(tops.length);
+    // höchstens ein zusätzlicher Vereinsloser je KI-Verein aus den Top-Talenten (Rest wie bisher aus dem Jahrgang)
+    const w0 = youthYear({ ...w, players: w.players.filter((p) => !(p.youth && p.youthClub !== me)) }, w.season + 1);
+    expect(free(w2) - free(w0)).toBeLessThanOrEqual(w.clubs.length);
+  });
+
+  it('Anfrage: ziehen lassen bringt die feste Entschädigung, das Talent wechselt', () => {
+    const { w: w0, me, other, pid } = setup(53);
+    const w = ask(w0);
+    const pa = pendingApproach(w, me)!;
+    expect(pa.player.id).toBe(pid);
+    expect(pa.fee).toBe(trainingFee(pa.player, w.season));
+    expect(pa.fee).toBeGreaterThanOrEqual(10_000);
+    expect(pa.fee).toBeLessThanOrEqual(60_000);
+    const from = pa.from.id;
+    const w2 = resolveApproach(w, me, 'release');
+    const p = w2.players.find((x) => x.id === pid)!;
+    expect(p.youthClub).toBe(from);
+    expect(bal(w2, me) - bal(w, me)).toBe(pa.fee);
+    expect(pendingApproach(w2, me)).toBeNull();
+    expect(other).toBeDefined();
+  });
+
+  it('Anfrage: Fördergeld bindet ein Jahr, keine neue Anfrage', () => {
+    const { w: w0, me, pid } = setup(55);
+    const w = ask(w0);
+    const pa = pendingApproach(w, me)!;
+    const w2 = resolveApproach(w, me, 'bonus');
+    expect(w2.players.find((x) => x.id === pid)!.youthClub).toBe(me);
+    expect(bal(w, me) - bal(w2, me)).toBe(pa.bonus);
+    let x = w2;
+    for (let k = 0; k < 40; k++) x = rollApproaches(x, x.date, `b${k}`);
+    expect(pendingApproach(x, me)).toBeNull();
+  });
+
+  it('Perspektive: bleibt er, muss er bis zum Stichtag hochgezogen werden – sonst geht er', () => {
+    // Saat suchen, bei der er nach dem Versprechen bleibt
+    for (const seed of [57, 59, 61, 63, 65, 67]) {
+      const { w: w0, me, pid } = setup(seed);
+      const w = ask(w0);
+      const w2 = resolveApproach(w, me);
+      const p = w2.players.find((x) => x.id === pid)!;
+      if (p.youthClub !== me) continue;
+      expect(p.youth!.promise).not.toBeNull();
+      const w3 = checkPromises(w2, addDays(p.youth!.promise!.until, 1));
+      expect(w3.players.find((x) => x.id === pid)!.youthClub).toBe(p.youth!.promise!.clubId);
+      // gehalten: einmal hochgezogen → bleibt
+      const kept = { ...w2, players: w2.players.map((x) => (x.id === pid ? { ...x, youth: { ...x.youth!, upAt: addDays(x.youth!.promise!.since, 5) } } : x)) };
+      const w4 = checkPromises(kept, addDays(p.youth!.promise!.until, 1));
+      expect(w4.players.find((x) => x.id === pid)!.youthClub).toBe(me);
+      expect(w4.players.find((x) => x.id === pid)!.youth!.promise).toBeNull();
+      return;
+    }
+    throw new Error('kein Fall, in dem er bleibt');
+  });
+
+  it('Abwerben durch den Manager: Angebot wirkt auf die Zusage, ein Versuch je Saison, Entschädigung an den Verein', () => {
+    const { w, me } = fresh(69);
+    const p = topTalents(w, me)[0];
+    const none = poachChance(w, me, p, { promise: false, housing: false, money: 0 });
+    const rich = poachChance(w, me, p, { promise: true, housing: false, money: 30_000 });
+    expect(rich).toBeGreaterThan(none);
+    const from = p.youthClub!;
+    const r = poachTalent(w, me, p.id, { promise: true, housing: false, money: 1_000_000 });
+    expect(r.error).toBeUndefined();
+    expect(r.accepted).toBe(true);
+    const moved = r.world.players.find((x) => x.id === p.id)!;
+    expect(moved.youthClub).toBe(me);
+    expect(moved.youth!.promise).not.toBeNull();
+    expect(bal(r.world, from) - bal(w, from)).toBe(trainingFee(p, w.season));
+    expect(poachTalent(r.world, me, topTalents(r.world, me)[0].id, { promise: false, housing: false, money: 0 }).error).toBeUndefined();
+    const again = poachTalent(r.world, me, p.id, { promise: false, housing: false, money: 0 });
+    expect(again.error).toBeDefined();
+    expect(realStars(p)).toBeGreaterThan(0);
+  });
+
+  it('Nachwuchs-Events: betroffen ist ein eigener Jugendspieler, Wirkung auf Akademie und Spieler', () => {
+    const { w: w0, me } = fresh(71);
+    const y = youthPlayers(w0, me, 'u20')[0];
+    const set = (defId: string): World => ({ ...w0, clubs: w0.clubs.map((c) => (c.id === me ? { ...c, events: { ...c.events, pending: { defId, date: w0.date, subjects: [y.id] } } } : c)) });
+    const w = set('jugendEltern');
+    expect(pendingCtx(w, me)?.ctx.subject?.id).toBe(y.id);
+    const rep = w.clubs.find((c) => c.id === me)!.academy.reputation;
+    const w2 = resolvePending(w, me, 'eiszeit');
+    expect(w2.clubs.find((c) => c.id === me)!.academy.reputation).toBeLessThan(rep);
+    expect(w2.players.find((p) => p.id === y.id)!.condition.morale).toBeGreaterThan(y.condition.morale);
+    // Ex-Profi: ein Übungsleiter mehr
+    const w3 = resolvePending({ ...w0, clubs: w0.clubs.map((c) => (c.id === me ? { ...c, events: { ...c.events, pending: { defId: 'jugendExProfi', date: w0.date, subjects: [] } } } : c)) }, me, 'ja');
+    expect(w3.clubs.find((c) => c.id === me)!.academy.helpers).toBe(w0.clubs.find((c) => c.id === me)!.academy.helpers + 1);
+  });
+
+  it('Magazin-Rubrik Nachwuchs: mit Meilenstein im Zeitraum, sonst nur jede zweite Ausgabe mit Spielen', () => {
+    const { w: w0, me } = fresh(73);
+    expect(youthRubric(w0, me, 1, '2000-01-01', w0.date)).toBeNull();
+    const w = noteYouth(w0, me, w0.date, 'jugendHoch', 'Hochgezogen', 'Max Muster spielt bei den Profis mit.', 'good');
+    const r = youthRubric(w, me, 1, '2000-01-01', w0.date)!;
+    expect(r.paras.some((p) => p.includes('Max Muster'))).toBe(true);
+    expect(r.paras.join(' ')).not.toMatch(/\{\w+\}/);
   });
 });

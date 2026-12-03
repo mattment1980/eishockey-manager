@@ -260,6 +260,17 @@ export function setHousing(world: World, clubId: string, housing: Housing): Worl
 export const setEquipment = (world: World, clubId: string, equipment: EquipmentLevel): World =>
   updateClub(world, clubId, (c) => ({ ...c, academy: { ...c.academy, equipment } }));
 
+// ── Vereinsleben ───────────────────────────────────────────────────────────
+
+/** Meilensteine des Nachwuchs im Vereinsleben (ohne Meldung; der Feed greift sie auf). Kennungen für Feed-Bedingungen: */
+export const YOUTH_NOTE_IDS = ['jugendMeister', 'jugendZugang', 'jugendAbgang', 'jugendHoch'] as const;
+export type YouthNoteId = (typeof YOUTH_NOTE_IDS)[number];
+export function noteYouth(world: World, clubId: string, date: string, defId: YouthNoteId, title: string, text: string, tone: 'good' | 'bad' | 'mixed' | 'neutral'): World {
+  const club = world.clubs.find((c) => c.id === clubId);
+  if (!club || !isHuman(club)) return world;
+  return updateClub(world, clubId, (c) => ({ ...c, events: { ...c.events, log: [{ date, defId, title, text, tone }, ...c.events.log].slice(0, 40) } }));
+}
+
 // ── Hochziehen ─────────────────────────────────────────────────────────────
 
 export const upCount = (world: World, clubId: string) => world.players.filter((p) => p.youthClub === clubId && p.youth?.upUntil).length;
@@ -273,7 +284,8 @@ export function tempUp(world: World, playerId: string): { world: World; error?: 
   if (upCount(world, p.youthClub) >= A.UP_MAX) return { world, error: `Höchstens ${A.UP_MAX} Spieler gleichzeitig hochgezogen` };
   const until = addDays(world.date, A.UP_DAYS);
   const contract = { clubId: p.youthClub, salary: 0, untilSeason: world.season, role: 'prospect' as const, perks: { housing: 0, car: 0, flights: 0, family: 0, extras: 0 }, bonus: { perPoint: 0, playoffs: 0 }, clauses: { exit: false, relegation: false, league: null, promotionRaise: 0, relegationCut: 0 }, promises: [] };
-  return { world: { ...world, players: world.players.map((x) => (x.id === playerId ? { ...x, contract, youth: { ...x.youth!, upUntil: until } } : x)) } };
+  const w = { ...world, players: world.players.map((x) => (x.id === playerId ? { ...x, contract, youth: { ...x.youth!, upUntil: until, upAt: world.date } } : x)) };
+  return { world: noteYouth(w, p.youthClub, world.date, 'jugendHoch', 'Hochgezogen', `${p.firstName} ${p.lastName} trainiert und spielt ab sofort bei den Profis mit.`, 'good') };
 }
 
 /** Temporär hochgezogenen Spieler zurück in die Jugend (vorzeitig oder bei Ablauf) */

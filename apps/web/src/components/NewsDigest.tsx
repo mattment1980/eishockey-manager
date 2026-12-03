@@ -7,13 +7,14 @@
  */
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { News } from '@ehm/schema';
-import { NEWS_GROUP, NEWS_TOPIC, pendingCtx, formatDate, type NewsGroup } from '@ehm/core';
+import { NEWS_GROUP, NEWS_TOPIC, pendingCtx, pendingApproach, formatDate, type NewsGroup } from '@ehm/core';
 import { useStore } from '../store.tsx';
 import { Sheet } from './Sheet.tsx';
 import { Scene } from './Scene.tsx';
 import { PendingEventCard } from '../views/club/Events.tsx';
 import { digestHold, groupOff, setGroupOff } from '../digest.ts';
 import { EiszeitPopup } from './Eiszeit.tsx';
+import { ApproachCard } from '../views/youth/Poach.tsx';
 
 import type { Tab } from '../App.tsx';
 
@@ -57,6 +58,10 @@ export function NewsDigest({ go }: { go: (t: Tab) => void }) {
   const pend = club ? pendingCtx(world, club.id) : null;
   const pendKey = pend ? `${pend.def.id}|${world.date}` : null;
   const [laterKey, setLaterKey] = useState<string | null>(null);
+  // Abwerbe-Anfrage im Nachwuchs (S-01b): ebenfalls eigenes Fenster
+  const appr = club ? pendingApproach(world, club.id) : null;
+  const apprKey = appr ? `${appr.player.id}|${appr.date}` : null;
+  const [laterAppr, setLaterAppr] = useState<string | null>(null);
 
   if (held || simulating) return null;
 
@@ -96,6 +101,16 @@ export function NewsDigest({ go }: { go: (t: Tab) => void }) {
         <PendingEventCard />
         <div className="st-row">
           <button className="btn ghost" onClick={() => setLaterKey(pendKey)} data-tip="Die Karte bleibt im Reiter Woche – vor dem nächsten Spiel musst du (oder der Co-Trainer) entscheiden.">Später entscheiden</button>
+        </div>
+      </Sheet>
+    );
+  }
+  if (appr && apprKey !== laterAppr) {
+    return (
+      <Sheet onClose={() => setLaterAppr(apprKey)} label="Entscheidung Nachwuchs">
+        <ApproachCard />
+        <div className="st-row">
+          <button className="btn ghost" onClick={() => setLaterAppr(apprKey)} data-tip="Die Anfrage bleibt im Reiter Nachwuchs › Übersicht – nach zwei Wochen entscheidet der Nachwuchsleiter.">Später entscheiden</button>
         </div>
       </Sheet>
     );

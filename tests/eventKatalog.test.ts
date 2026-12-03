@@ -12,7 +12,7 @@ import { world } from './helpers.ts';
 const { TERMINE_SPEC, ZUFALL_SPEC, AKTIONEN_SPEC, CAMP_SPEC, GESPRAECHE_SPEC } = core;
 const ALL = [...TERMINE_SPEC, ...ZUFALL_SPEC];
 const FILES = readFileSync(new URL('../apps/web/src/images.ts', import.meta.url), 'utf8');
-const PLACEHOLDERS = ['{subject}', '{subject2}', '{captain}', '{losingStreak}'];
+const PLACEHOLDERS = ['{subject}', '{subject2}', '{subjectFirst}', '{captain}', '{losingStreak}'];
 const ACTION_PLACEHOLDERS = ['{stehSitz}', '{business}', '{stimmung}', '{freikarten}', '{spende}'];
 const CAMP_PLACEHOLDERS = ['{subject}', '{subject2}', '{subjectFirst}'];
 const TALK_PLACEHOLDERS = ['{name}', '{age}', '{gp}', '{points}', '{toi}', '{svp}', '{league}', '{promise}'];

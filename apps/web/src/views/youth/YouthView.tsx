@@ -15,11 +15,12 @@ import { RatingBadge } from '../../components/Badges.tsx';
 import { DevArrow } from '../../components/DevArrow.tsx';
 import { Avatar } from '../../components/Avatar.tsx';
 import { euro } from '../../labels.ts';
+import { ApproachCard, TopTalents } from './Poach.tsx';
 
 type Sub = 'overview' | 'teams' | 'roster' | 'academy' | 'talents';
 const BANNER: Record<Sub, [string, string]> = {
   overview: ['summer/talenteabend', 'Nachwuchs'], teams: ['ui/tab-liga', 'Teams und Ligen'], roster: ['ui/tab-kader', 'Kader U17 / U20'],
-  academy: ['ui/tab-training', 'Akademie'], talents: ['summer/talenteabend', 'Kaderplanung Nachwuchs'],
+  academy: ['ui/tab-training', 'Akademie'], talents: ['summer/talenteabend', 'Talente'],
 };
 const fmt1 = (v: number) => v.toFixed(1).replace('.', ',');
 const k = (v: number) => euro(Math.round(v / 1000) * 1000);
@@ -43,7 +44,7 @@ export function YouthView({ go }: { go: (t: Tab) => void }) {
       {sub === 'teams' && <Teams />}
       {sub === 'roster' && <YouthRoster />}
       {sub === 'academy' && <Academy go={go} />}
-      {sub === 'talents' && <Planning />}
+      {sub === 'talents' && <><Planning /><TopTalents /></>}
     </div>
   );
 }
@@ -73,6 +74,7 @@ function Overview({ go, setSub }: { go: (t: Tab) => void; setSub: (s: Sub) => vo
   const news = world.market.news.filter((n) => n.mine && (n.topic === 'youth' || n.topic === 'youth.big')).slice(0, 6);
   return (
     <>
+      <ApproachCard />
       <section className="kpis" data-tour="yo-kpis">
         <Meter label="Zulauf" value={i.inflow} tip="Wie viele Jugendliche kommen: Eisflächen (Anzahl Teams), Stadtgröße, Wohnraum, Ruf" />
         <Meter label="Talent" value={i.talent} tip="Wie viel Potenzial sie mitbringen: Jugendscouts, Ruf, Internat" />
@@ -196,7 +198,7 @@ function YouthRoster() {
                 <span className={`pos pos-${p.position}`}>{p.position}</span>
                 <div className="roster-main">
                   <strong><PlayerName p={p} /> <span className="talent" data-tip="Einschätzung des Nachwuchsleiters (je besser die Jugendscouts, desto genauer)"><Stars value={youthStars(world, club, p)} /></span></strong>
-                  <small className="muted">{age} J · {p.youth!.gp} Sp, {p.youth!.g} T, {p.youth!.a} V{p.youth!.upUntil ? ` · bei den Profis bis ${formatDate(p.youth!.upUntil)}` : ''}</small>
+                  <small className="muted">{age} J · {p.youth!.gp} Sp, {p.youth!.g} T, {p.youth!.a} V{p.youth!.upUntil ? ` · bei den Profis bis ${formatDate(p.youth!.upUntil)}` : ''}{p.youth!.promise ? ` · Perspektive versprochen bis ${formatDate(p.youth!.promise.until)}` : ''}{p.youth!.boundUntil && p.youth!.boundUntil > world.date ? ' · gebunden' : ''}</small>
                 </div>
                 <DevArrow delta={ovrChange(p)} />
                 <RatingBadge p={p} />

@@ -172,10 +172,11 @@ export const PAGE_GUIDES: PageGuide[] = [
     ],
   },
   {
-    id: 'youth.talents', tab: 'youth', sub: 'talents', group: 'Nachwuchs', title: 'Nachwuchs: Kaderplanung',
+    id: 'youth.talents', tab: 'youth', sub: 'talents', group: 'Nachwuchs', title: 'Nachwuchs: Talente',
     steps: [
       { target: 'page-banner', title: 'Kaderplanung', text: 'Im Sommer stellt der Nachwuchsleiter den neuen Jahrgang vor und schlägt die Kader für die kommende Saison vor.' },
       { target: 'yo-plan', title: 'Übernehmen oder nicht', text: 'Alles ist mit seiner Empfehlung vorbelegt – du änderst nur, wo du anders entscheiden willst. Wer aus der U20 herauswächst, bekommt einen Fördervertrag bei den Profis oder geht.' },
+      { target: 'yo-top', title: 'Top-Talente der Liga', text: 'Die besten Nachwuchsspieler der anderen Vereine deiner Liga. Mit einem Angebot – Perspektive, Internatsplatz oder Fördergeld – kannst du einen in deinen Nachwuchs holen; sein Verein bekommt eine feste Ausbildungsentschädigung. Umgekehrt fragen größere Vereine auch bei deinen Besten an.' },
     ],
   },
   // ——— Reihen ———

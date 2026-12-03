@@ -1,5 +1,5 @@
 import type { EquipmentLevel, Housing, YouthBreadth, YouthFocus } from '@ehm/schema';
-import { orderBuild, setHousing, setEquipment, setHelpers, tempUp, sendDown, extendUp, setYouthKeep, setFocus, setBreadth, type BuildKind } from '@ehm/core';
+import { orderBuild, setHousing, setEquipment, setHelpers, tempUp, sendDown, extendUp, setYouthKeep, setFocus, setBreadth, resolveApproach, poachTalent, type BuildKind, type ApproachChoice, type PoachOffer } from '@ehm/core';
 import { recommend } from '@ehm/data';
 import type { Act } from './types.ts';
 
@@ -19,6 +19,9 @@ export interface YouthActions {
   setBreadth: (b: YouthBreadth) => void;
   /** Kaderplanung auf die Empfehlung des Nachwuchsleiters zurücksetzen */
   youthRecommend: () => void;
+  /** Abwerbung (S-01b): Entscheidung zu einer Anfrage, Angebot an ein Talent eines anderen Vereins */
+  resolveApproach: (choice: ApproachChoice) => void;
+  poachTalent: (playerId: string, offer: PoachOffer) => void;
 }
 
 export const youthActions = (act: Act): YouthActions => ({
@@ -33,4 +36,6 @@ export const youthActions = (act: Act): YouthActions => ({
   setFocus: (f) => act((w, clubId) => (clubId ? setFocus(w, clubId, f) : w)),
   setBreadth: (b) => act((w, clubId) => (clubId ? setBreadth(w, clubId, b) : w)),
   youthRecommend: () => act((w, clubId) => (clubId ? recommend(w, clubId, w.season + 1) : w)),
+  resolveApproach: (choice) => act((w, clubId) => (clubId ? resolveApproach(w, clubId, choice) : w)),
+  poachTalent: (playerId, offer) => act((w, clubId) => (clubId ? poachTalent(w, clubId, playerId, offer).world : w)),
 });
