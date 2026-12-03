@@ -1,6 +1,6 @@
 # Übergabe – Einstieg für jede Sitzung
 
-Stand: 02.12.2026 · **V1.1 Phase 1, Lieferung 2, Bedienungspakete und „Woche & Feed“ online** · `SCHEMA_VERSION` 22 · Rücksprungpunkte: `release/v1.01` (Lieferung 2, 30.11.2026), `release/v0.99`
+Stand: 03.12.2026 · **V1.1 Phase 1, Lieferung 2, Bedienungspakete, „Woche & Feed“ und L-02 online** · `SCHEMA_VERSION` 22 · Rücksprungpunkte: `release/v1.01` (Lieferung 2, 30.11.2026), `release/v0.99`
 
 Dieses Dokument bleibt kurz: nur Stand, nächste Schritte und Wegweiser. Verlauf und Details stehen in den unten verlinkten Dateien – nur lesen, wenn die Aufgabe sie braucht.
 
@@ -12,7 +12,7 @@ Dieses Dokument bleibt kurz: nur Stand, nächste Schritte und Wegweiser. Verlauf
 
 ## Nächste Schritte
 
-Nur Fach 1 „Jetzt“ in `docs/backlog.md` (dort die einzige Liste mit Regeln). Stand 01.12.2026: Feature-Pause; Bedienungspakete 1–3 online (Details `CHANGELOG.md`). Info-Fenster (E-03/E-05) und S-16 Personalnot online; Balancing M-01–M-03 online; **Balancing 2** (M-05, S-17, W-10, W-11, S-18, X-09, Langzeit-Test) online 01.12.2026. W-12/W-13, T-12 Tutorial komplett Paket „Bedienung 4“ (T-13–T-17) und S-20 Auto-Aufstellung online. T-18 + S-21 online. W-14 (Zuschauer, Playoffs, Hallenmiete) online. M-06 Aufsteiger online. Aufräumpaket X-14 + X-11 online. X-12 Parameter-Labor online (Hauptmenü › Entwickler-Labor). Feature-Pause aufgehoben; Paket **„Woche & Feed“** (T-19 neue Seite „Woche“, Termine per Klick auf den Tag, L-07 Social-Media-Feed `docs/feed.md`) online 02.12.2026. **L-02** Spielernoten + Magazin „Eiszeit“ gebaut auf Zweig `l-02-noten-magazin` (03.12.2026, `docs/eiszeit.md`): Bilder eingebaut, wartet auf Abnahme der Bildschirmfotos und „Deploy“.
+Nur Fach 1 „Jetzt“ in `docs/backlog.md` (dort die einzige Liste mit Regeln). Stand 01.12.2026: Feature-Pause; Bedienungspakete 1–3 online (Details `CHANGELOG.md`). Info-Fenster (E-03/E-05) und S-16 Personalnot online; Balancing M-01–M-03 online; **Balancing 2** (M-05, S-17, W-10, W-11, S-18, X-09, Langzeit-Test) online 01.12.2026. W-12/W-13, T-12 Tutorial komplett Paket „Bedienung 4“ (T-13–T-17) und S-20 Auto-Aufstellung online. T-18 + S-21 online. W-14 (Zuschauer, Playoffs, Hallenmiete) online. M-06 Aufsteiger online. Aufräumpaket X-14 + X-11 online. X-12 Parameter-Labor online (Hauptmenü › Entwickler-Labor). Feature-Pause aufgehoben; Paket **„Woche & Feed“** (T-19 neue Seite „Woche“, Termine per Klick auf den Tag, L-07 Social-Media-Feed `docs/feed.md`) online 02.12.2026. **L-02** Spielernoten + Magazin „Eiszeit“ online 03.12.2026 (`docs/eiszeit.md`). Fach „Jetzt“ leer – nächste Triage, dann S-01 → S-02.
 
 ## Wegweiser
 

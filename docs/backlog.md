@@ -5,7 +5,7 @@ Stand: 02.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 ## Regeln (Entscheidung Matthias 30.11.2026)
 
 - **Eine Liste:** nur diese Datei. Konzeptdokumente enthalten nur Konzept und Entscheidungen; „Offen“-Abschnitte wandern hierher. `docs/uebergabe.md` verweist nur auf Fach 1. Erledigtes → `CHANGELOG.md` (hier streichen).
-- **Feature-Pause (Matthias 01.12.2026) – aufgehoben 02.12.2026.** Paket „Woche & Feed“ online 02.12.2026; jetzt L-02, danach S-01 → S-02.
+- **Feature-Pause (Matthias 01.12.2026) – aufgehoben 02.12.2026.** Paket „Woche & Feed“ online 02.12.2026; L-02 online 03.12.2026; danach S-01 → S-02.
 - **Nur Entwicklung des Spiels:** Tests mit Testspielern (Auswahl, Termin, Ablauf) plant Matthias separat – nicht Teil dieser Liste.
 - **Eintrag = eine Zeile:** `Kennung · Titel · Größe (S/M/L) · Verweis`. Kennungen bleiben fest, auch wenn ein Punkt das Fach wechselt; neue Kennung = nächste freie Nummer im Bereich.
 - **Bereiche:** W Wirtschaft · L Live-Spiel · E Events · S Spiel/Kader/Markt · M Spielsimulation (Engine, Fitness, Form) · G Grafik/Sound · T Tutorial/UX · X Technik/Doku
@@ -15,11 +15,7 @@ Stand: 02.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 
 ## 1 · Jetzt (höchstens 3, mit „fertig, wenn …“)
 
-**L-02 Spielernoten und Magazin „Eiszeit“** (abgestimmt mit Matthias 03.12.2026; Konzepte im Projekt `spielernoten.md`, `magazin-eiszeit.md`, Bilder `bilder-eiszeit.md`) · L – fertig, wenn
-- jeder Spieler nach jedem Spiel eine Note 1,0–6,0 (halbe Schritte) aus einfachen und Advanced Stats bekommt (Corsi-/xG-Anteil auf dem Eis, Torhüter: gehaltene Tore über Erwartung), gespeichert für alle Spiele der eigenen Liga, sichtbar im Spielbericht, Ø Note in Statistik, Spielerprofil und Kader; Verteilung per Prüfskript kalibriert;
-- am Monatsende (Sep–Apr + Playoff-Ausgabe) „Eiszeit – <Liga> · Ausgabe n“ als eigenes Fenster erscheint (Archiv unter Statistiken) mit Kopf/Titelbild, Leitartikel (2–3 Absätze), Kolumne des Lokalkolumnisten (Ton nach den letzten 4 Wochen), Team des Monats (1 G, 2 D, 3 F nach Noten mit Monatswerten), Power-Ranking (NHL.com-Aufbau, Sätze mit Augenzwinkern) und Interview (Antworten nach Charakterzug);
-- Texte als Bausteine (≈ 900) in `core/content/magazine/` mit Katalog-Test und Wiederholungs-Prüfung; Bilder Pakete 21–23 eingebaut; Bildschirmfotos PC/Handy abgenommen.
-- Stand 03.12.2026: gebaut auf Zweig `l-02-noten-magazin`, `check:full` grün; Bilder Pakete 21–23 eingebaut; offen: Abnahme Bildschirmfotos, Deploy.
+_leer – L-02 online 03.12.2026; nächste Triage, dann S-01 → S-02._
 
 ## 2 · Offene ToDos / Issues
 
