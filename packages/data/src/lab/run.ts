@@ -5,7 +5,7 @@
  */
 import { advanceOffseason, offseasonPhase } from '../offseason.ts';
 import { generateWorld } from '../generator.ts';
-import { playDay, levelOfClub, teamStrength, toDisplay1, overall, ageOn, payrollOf, compOfLeague, regularTableOf } from '@ehm/core';
+import { playDay, totalSeats, loanRates, venueUpkeep, OFFSEASON_PHASES, levelOfClub, teamStrength, toDisplay1, overall, ageOn, payrollOf, compOfLeague, regularTableOf } from '@ehm/core';
 import type { World } from '@ehm/schema';
 import type { Run as LabRun } from './analyse.ts';
 
@@ -125,7 +125,17 @@ export function simulateLab(mode: 'basis' | 'strategie', seed: number, seasons: 
         const pr = payrollOf(w, c.id); pay += pr.players + pr.staff; sal += c.finances.salaryBudget;
         const row = rows.findIndex((x) => x.clubId === c.id);
         const rr = rows[row];
-        clubsOut.push({ id: c.id, lv, rank: row + 1, of: rows.length, ppg: rr ? rr.pts / Math.max(1, rr.gp) : 0, balance: c.finances.balance, result: ci - ce, income: ci, strength: clubStrength[c.id] ?? null, budget: c.finances.budget, youth: c.investments.youth, strat: strat.get(c.id) ?? null, champion: champs.includes(c.id), restructuring: !!c.finances.restructuring });
+        // Halle (S-02a): Stand zum Saisonende und Zuschauerlage der Saison
+        const gm = c.stadium.games, cap = Math.max(1, c.arena.capacity), vv = c.venue;
+        const tot = (x: (typeof gm)[number]) => x.attendance.standing + x.attendance.seated + x.attendance.business;
+        const venue = vv?.blocks.length ? {
+          own: vv.ownership, seats: totalSeats(vv), cap: c.arena.capacity, comfort: vv.comfort, fac: vv.facilities, loges: vv.blocks.reduce((t, b) => t + b.loges, 0),
+          rates: loanRates(vv, w.season), upkeep: Math.round(venueUpkeep(c).total), building: vv.builds.length,
+          fill: gm.length ? gm.reduce((t, x) => t + tot(x), 0) / gm.length / cap : 0,
+          soldOut: gm.length ? gm.filter((x) => x.turnedAway >= Math.max(80, cap * 0.03)).length / gm.length : 0,
+          turned: gm.length ? gm.reduce((t, x) => t + x.turnedAway, 0) / gm.length : 0,
+        } : null;
+        clubsOut.push({ venue, id: c.id, lv, rank: row + 1, of: rows.length, ppg: rr ? rr.pts / Math.max(1, rr.gp) : 0, balance: c.finances.balance, result: ci - ce, income: ci, strength: clubStrength[c.id] ?? null, budget: c.finances.budget, youth: c.investments.youth, strat: strat.get(c.id) ?? null, champion: champs.includes(c.id), restructuring: !!c.finances.restructuring });
       }
       const g = L[lv];
       const fs = g.fit.sort((x, y) => x - y);
@@ -157,8 +167,16 @@ export function simulateLab(mode: 'basis' | 'strategie', seed: number, seasons: 
     const snap = new Map(w.players.map((p) => [p.id, { club: p.contract?.clubId, lv: p.contract ? levelOfClub(w, p.contract.clubId) : 0, str: toDisplay1(overall(p)), age: ageOn(p.birthDate, `${w.season + 1}-08-01`) }]));
     const newsBefore = new Set(w.market.news.map((n) => n.date + n.text));
     let restr = 0;
+    const venueOrders: { id: string; lv: number; key: string; cost: number; funding: string; ready: string }[] = [];
     {
-      while (offseasonPhase(w) !== null) { w = applyStrategies(advanceOffseason(w)); restr = Math.max(restr, w.clubs.filter((c) => c.finances.restructuring).length); }
+      while (offseasonPhase(w) !== null) {
+        w = applyStrategies(advanceOffseason(w));
+        restr = Math.max(restr, w.clubs.filter((c) => c.finances.restructuring).length);
+        // Halle (S-02a): Bauaufträge der KI direkt nach der Saisonbilanz festhalten (kleine Bauten sind bis zum Saisonstart schon fertig)
+        if (w.offseason && OFFSEASON_PHASES[w.offseason.phase]?.id === 'review') {
+          for (const c of w.clubs) for (const b of c.venue?.builds ?? []) if (b.start === w.date) venueOrders.push({ id: c.id, lv: levelOfClub(w, c.id), key: b.key, cost: b.cost, funding: b.funding, ready: b.ready });
+        }
+      }
     }
     const priceIndex = { ...w.market.priceIndex };
     const events = w.market.news.filter((n) => !newsBefore.has(n.date + n.text) && (n.text.startsWith('Zwangsabstieg') || n.text.startsWith('Insolvenz'))).map((n) => n.text.split(' hat')[0]);
@@ -169,7 +187,7 @@ export function simulateLab(mode: 'basis' | 'strategie', seed: number, seasons: 
       moves.push([o.lv, levelOfClub(w, p.contract.clubId), o.str, o.age]);
     }
     const levelAfter = Object.fromEntries(w.clubs.filter((c) => c.matchplan).map((c) => [c.id, levelOfClub(w, c.id)]));
-    out.data.push({ season: seasonNo, leagues, clubs: clubsOut, priceIndex, restructuring: restr, events, moves, faStart, levelAfter });
+    out.data.push({ season: seasonNo, leagues, clubs: clubsOut, venueOrders, priceIndex, restructuring: restr, events, moves, faStart, levelAfter });
     onSeason?.(out as unknown as LabRun, s + 1, Math.round((Date.now() - t0) / 1000));
   }
   return out as unknown as LabRun;

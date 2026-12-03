@@ -173,3 +173,21 @@ describe('Halle: Wirkungen der Räume (Matthias 03.12.2026)', () => {
     expect(r!.paras.join(' ')).toMatch(/Stehplätzen/);
   });
 });
+
+describe('Halle: KI-Ausbau', () => {
+  it('ausverkauft mit Abgewiesenen → Block; Geld übrig → Raum; im Minus → nichts', async () => {
+    const { aiVenueSummer, Rng, aiVenueWishes } = await import('@ehm/core');
+    const w0 = clone();
+    const c = { ...first(w0), profile: 'corporate' as const };
+    const s = c.arena.seats!;
+    const game = { fixtureId: 'x', date: w0.date, opponent: 'y', playoffs: false, derby: false, attendance: { ...s }, demand: { standing: s.standing * 1.5, seated: s.seated, business: s.business }, away: 0, turnedAway: 2000, free: 0, atmosphere: 80, homeEdge: 0.04, tickets: 1, catering: 1, costs: 0, actionId: null };
+    const rich = { ...c, stadium: { ...c.stadium, games: Array.from({ length: 10 }, (_, i) => ({ ...game, fixtureId: `g${i}` })) }, finances: { ...c.finances, balance: c.finances.budget } };
+    const keys = aiVenueWishes(w0, rich, new Rng('t')).map((o) => o.key);
+    expect(keys.some((k) => k.startsWith('block:') && k.endsWith(':standing'))).toBe(true);
+    expect(keys.some((k) => k.startsWith('facility:') || k === 'comfort')).toBe(true);
+    const w1 = { ...w0, clubs: w0.clubs.map((x) => (x.id === c.id ? rich : x)) };
+    expect(aiVenueSummer(w1).clubs.find((x) => x.id === c.id)!.venue.builds.length).toBeGreaterThan(0);
+    const poor = { ...w0, clubs: w0.clubs.map((x) => (x.id === c.id ? { ...rich, finances: { ...rich.finances, balance: -1 } } : x)) };
+    expect(aiVenueSummer(poor).clubs.find((x) => x.id === c.id)!.venue.builds.length).toBe(0);
+  });
+});

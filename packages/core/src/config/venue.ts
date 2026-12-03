@@ -120,3 +120,28 @@ export const ROOMS = {
   LOGE_BASE: 0.6, LOGE_MV_SHARE: 0.4, LOGE_LOYALTY: 150, LOGE_RANGE: [0.3, 1] as [number, number],
 };
 
+
+/**
+ * KI-Ausbau (S-02a, Regeln abgenickt von Matthias 03.12.2026): einmal je Sommer (Saisonbilanz) nach Vereinstyp.
+ * Ausverkauft mit vielen Abgewiesenen → Block (Bereich mit dem größten Überhang), Schlangen → Kioske, Geld übrig → Räume in fester
+ * Reihenfolge (Medizin/Kraftraum → Heimkabine → VIP → Komfort → Presse), Kredit nur klein und nicht im Minus, Neubau sehr selten.
+ * Prüfen: npx tsx scripts/stadion-langzeit.ts (Stadion-Kennzahlen über viele Saisons).
+ */
+export const AI_VENUE = {
+  /** Bereitschaft zu Tribünenbauten je Vereinstyp (Wahrscheinlichkeit, wenn der Bedarf da ist) */
+  APPETITE: { corporate: 0.9, tradition: 0.8, patron: 0.7, development: 0.45, promoted: 0.4 } as Record<string, number>,
+  /** Bedarf: Anteil der Heimspiele mit vielen Abgewiesenen bzw. mit Schlangen an den Kiosken (Vorsaison) */
+  SOLDOUT_SHARE: 0.5, QUEUE_SHARE: 0.5,
+  /** Höchstens so viele neue Bauaufträge je Sommer */
+  MAX_ORDERS: 2,
+  /** Eigenmittel nur, wenn danach noch RESERVE × Etat auf dem Konto bleibt; sonst Kredit, solange alle Raten unter LOAN_SHARE × Etat */
+  RESERVE: 0.12, LOAN_SHARE: 0.04,
+  /** Räume nur bei „Geld übrig“: Kontostand über SPARE × Etat; Reihenfolge und Höchststufe je Ligaebene */
+  SPARE: 0.15,
+  ROOM_ORDER: ['medical', 'gym', 'homeLocker', 'vip', 'comfort', 'press'] as string[],
+  ROOM_CAP: { 1: 3, 2: 2, 3: 1 } as Record<number, number>,
+  /** Komfort nur bei gut gefüllter Halle (Ø Auslastung Vorsaison) */
+  COMFORT_FILL: 0.8,
+  /** Neubau: Halle fast immer ausverkauft (Anteil), kein freier Steckplatz, Konto über NEW_BALANCE × Etat, Chance je Sommer */
+  NEW_SOLDOUT: 0.8, NEW_BALANCE: 0.25, NEW_CHANCE: 0.15,
+};
