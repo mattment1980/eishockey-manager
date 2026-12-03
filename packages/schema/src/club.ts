@@ -6,6 +6,7 @@ import { ClubEventsSchema, ClubMoodSchema, ClubProfileSchema } from './events.ts
 import { MatchplanSchema } from './matchplan.ts';
 import { ClubSponsorsSchema } from './sponsors.ts';
 import { ClubStadiumSchema, StandValuesSchema } from './stadium.ts';
+import { ClubVenueSchema } from './venue.ts';
 import { TrainingSchema } from './training.ts';
 import { ClubFeedSchema } from './feed.ts';
 import { ClubMagazineSchema } from './magazine.ts';
@@ -138,6 +139,8 @@ export const ClubSchema = z.object({
   sponsors: ClubSponsorsSchema.default({}),
   /** Stadionbetrieb: Preise, Catering, Fanshop, Spieltagsaktionen */
   stadium: ClubStadiumSchema.default({}),
+  /** Halle & Ausbau (S-02a): Besitzmodell, Blöcke, Logen, VIP, Komfort, Räume, Baustellen, Kredite; Plätze in `arena` werden daraus abgeleitet */
+  venue: ClubVenueSchema.default({}),
   /** Social-Media-Feed (nur Manager-Vereine; rein darstellend) */
   feed: ClubFeedSchema.default({}),
   /** Magazin „Eiszeit“ (L-02, nur Manager-Vereine; rein darstellend) */

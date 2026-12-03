@@ -15,6 +15,7 @@ import { CROWD as X, DEMAND, FANS } from '../config/stadium.ts';
 import { fanCushion, fanLoyalty } from '../fans.ts';
 import { baseDemand } from './catchment.ts';
 import { pricesOf, refPrices, seatsOf } from './prices.ts';
+import { comfortDemand } from '../venue/money.ts';
 
 export interface Factor { key: string; label: string; pct: number }
 
@@ -119,6 +120,8 @@ export function homeGameForecast(world: World, fixture: Fixture, opts: { place?:
   const star = roster.length ? Math.max(...roster.map((p) => toDisplay(overall(p)))) : X.STAR_DEFAULT;
   const homegrown = roster.filter((p) => p.youthClub === home.id).length;
   add('idols', 'Stars und Eigengewächse', clamp((star - D.STAR_FROM) * D.STAR_PER_POINT, D.STAR_MIN, D.STAR_MAX) + Math.min(D.HOMEGROWN_MAX, homegrown * D.HOMEGROWN_EACH));
+  const comfort = comfortDemand(home);
+  if (comfort) add('comfort', 'Komfort der Halle', comfort);
   if (home.events.attendance) add('event', 'Vereinsleben (Events)', home.events.attendance.pct / X.EVENT_SCALE);
   // Aktion
   const action = opts.action !== undefined ? (opts.action ? actionDef(opts.action) ?? null : null) : actionFor(world, home, fixture);

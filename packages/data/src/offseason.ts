@@ -1,5 +1,5 @@
 import type { World } from '@ehm/schema';
-import { humanComp, resetTried, decideDueApproaches } from '@ehm/core';
+import { humanComp, resetTried, decideDueApproaches, finishVenueBuilds } from '@ehm/core';
 import type { PhaseReport } from '@ehm/schema';
 import { OffseasonSchema } from '@ehm/schema';
 import {
@@ -50,6 +50,8 @@ export function advanceOffseason(world: World): World {
   };
   if (!ph.newSeason) {
     w = healInjuries(marketAdvance(w, Math.max(0, daysBetween(w.date, target))), target);
+    // Halle (S-02a): Baustellen, die bis zu dieser Phase fertig sind
+    w = finishVenueBuilds(w, target);
     if (ph.id === 'review') {
       // Saisonfinale: Ehrungen geben Moral, die Fanwahl wird spätestens jetzt ausgezählt
       w = applyAwardsMorale(w);

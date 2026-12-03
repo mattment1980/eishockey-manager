@@ -1,6 +1,6 @@
 # Backlog – einzige Liste offener Punkte
 
-Stand: 03.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdokumenten bzw. im Claude-Projekt.
+Stand: 03.12.2026 (S-02a) · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdokumenten bzw. im Claude-Projekt.
 
 ## Regeln (Entscheidung Matthias 30.11.2026)
 
@@ -14,6 +14,8 @@ Stand: 03.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 - **Parallel arbeiten:** Nur eine Sitzung baut an Spiellogik. Reine Inhaltslieferungen (Bilder, Sounds) dürfen parallel auf eigenem Zweig ab `main` laufen, wenn sie nur eigene Dateien plus Zuordnung (`images.ts`/`sound.ts`) und eine Zeile im `CHANGELOG.md` berühren; Backlog und Übergabe pflegt dann die Haupt-Sitzung.
 
 ## 1 · Jetzt (höchstens 3, mit „fertig, wenn …“)
+
+**S-02a** Halle & Ausbau (Fach 4, Schritt 2; Projekt `stadionausbau.md`) – gebaut auf Zweig `s02a-halle`, wartet auf „Deploy“. Fertig, wenn online und die **Wirkungen der Räume** (Kioske, Presse, Heim-/Gästekabine, Medizin, Kraftraum; Stärke von Komfort und VIP) mit Matthias festgelegt sind (offene Fragen im Projektdokument).
 
 **S-01b** Jugendarbeit Tiefe (Fach 4, Schritt 1; Projekt `jugendarbeit.md`; S-01a online 03.12.2026) – Design entschieden (Projekt Entscheidungen 14–17). Teil 1 (Basis U9–U15 + Ligen, Philosophie, Charakterzüge, Eigengewächs-Treue) online 03.12.2026; Teil 2 (Abwerbung beide Richtungen + Ausbildungsentschädigung, Top-Talente, 9 Events, Feed, Magazin-Rubrik) online 03.12.2026; offen: Bilder Pakete 24–28 einbauen, sobald geliefert.
 
@@ -33,6 +35,7 @@ Stand: 03.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 ## 3 · Balancing-Issues (Prio 2, nach den Offenen ToDos)
 
 - Langzeit-Test: `npx tsx scripts/langzeit-check.ts basis|strategie <seed> [saisons]`, Auswertung `scripts/langzeit-report.ts`; Berichte als Dashboards „Langzeit-Test Stufe 1/2“ (Claude-Artefakte, 01.12.2026)
+- **S-02a Grobprüfung (03.12.2026):** Unterhalt der Anlagen (`VENUE.UPKEEP_SHARE` 0,06 ≈ 1,5 % des Etats) senkt die Ø Spielerstärke in Liga 2 um 0,20 (ohne Unterhalt ±0), Liga 1/3 unverändert – gewollter Geldabfluss, Stärke in der großen Balancing-Runde prüfen (ggf. Start-Ausstattung Liga 2 oder Satz senken)
 - **S-01a Grobprüfung (03.12.2026):** Liga 3 Ø Spielerstärke −0,18 und Saisonergebnis −19 T€ (KI-Übernahmen ohne Ligabonus, Mindestkosten der Akademie über dem bisherigen Nachwuchsbetrag kleiner Vereine) – in der großen Balancing-Runde prüfen
 
 ## 4 · Als Nächstes (beschlossen, Reihenfolge fest)
@@ -40,8 +43,8 @@ Stand: 03.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 Fahrplan Matthias 03.12.2026 (Rücksprungpunkt davor: `release/v1.02`). Schritte 1–4 je mit **Grobprüfung** (`check:full`, Labor `schnell`, kurzer Langzeit-Lauf: nur „nichts kippt“ – keine Insolvenzwelle, Ligastärke stabil, Zuschauer plausibel); Abweichungen nicht sofort drehen, sondern in Fach 3 notieren.
 
 1. **S-01** Jugendarbeit (mit **W-05** Nachwuchs) · L · Konzept entschieden 03.12.2026: Projekt `jugendarbeit.md`. Zwei Lieferungen: **S-01a Kern** (Zulauf/Talent/Entwicklung mit Hebeln Wohnraum, Jugendscouts, Nachwuchstrainer, Eiszeit/zweite Eisfläche, Leistungszentrum, Ausrüstung; U17/U20 mit echten Spielern nur bei Manager-Vereinen, leichte Ligen mit Auf-/Abstieg, Hochziehen temporär (max. 3, außerhalb der Kaderregeln) oder per Vertrag, Abbrecher, Meldungen, Oberfläche „Nachwuchs“) → **S-01b Tiefe** (Basis U9–U15, Ausbildungsphilosophie, Charakterzüge, Abwerbung beide Richtungen + Ausbildungsentschädigung, Events, Feed, Magazin). Prüfen: `pnpm sim seasons 10` (Ligastärke, Alter stabil), `perf-check`
-2. **S-02** Stadionausbau 12b mit neuer Zuschauer-/Stadionwirtschaft · L · Nachfrage, Preise, Dauerkarten, Catering, Hallenmiete, Fanbasis/Einzugsgebiet neu (W-14 war Zwischenlösung). Halle ausbauen: Plätze je Bereich (Steh, Sitz, Business), Komfort, Logen, Bauzeit (Sommer), Finanzierung (Eigenmittel, Kredit, Zuschuss); Marktwert-Faktor „Stadionerlebnis“ (`marketValue.ts`, derzeit 1); Bild `stadium/baustelle` liegt bereit. Vorher klären: Ausbaustufen fest oder frei? Einschränkungen in der Bauzeit? Wer bezahlt was? Prüfen: `npx tsx scripts/econ-check.ts 4 2026`, `pnpm sim seasons 10`
-3. **W-15** Ruhe im Verein + alle Ein-/Ausgabequellen steuerbar · L · nach S-02, weil die Ruhe an Wirtschaftsentscheidungen hängt (z. B. wenig Öffentlichkeitsarbeit → Unruhe); Details Fach 6 → hierher verschoben
+2. **S-02** Stadion und gesamte Wirtschaft · L · Konzept Projekt `stadionausbau.md` (Matthias 03.12.2026: jede Einnahme/Ausgabe an eine Entscheidung knüpfen). **S-02a** Halle & Ausbau – siehe Fach 1. **S-02b** Betrieb & Geschäftsstelle: Abteilungen in Stufen (Vertrieb/Ticketing, Marketing/Medien, Fanbetreuung, Verwaltung) statt `OFFICE_SHARE`/`MARKETING_SHARE`, Sicherheitsdienst (Spieltagsbetrieb), Reisen (Bus/Übernachtung/Flug), eigenes Medienteam, Wirkungen der Räume, KI baut aus (z. B. bei Dauer-Ausverkauf), übrige „Prozent vom Etat“-Posten abbauen (Nachwuchs-Mindestbetrag KI, Verwaltung). Prüfen: `npx tsx scripts/econ-check.ts 4 2026`, `pnpm sim seasons 10`
+3. **W-15** Ruhe im Verein · L · nach S-02, weil die Ruhe an Wirtschaftsentscheidungen hängt (z. B. wenig Öffentlichkeitsarbeit → Unruhe); Teil (1) „alle Ein-/Ausgabequellen steuerbar“ ist in S-02 aufgegangen (Matthias 03.12.2026)
 4. **S-22** Simulierte ausländische Ligen · L · Details siehe Eintrag unten (Fach 6 → hierher verschoben)
 5. **Zeit-Paket:** **T-20** Tagesschritt (Variante B) + **Sommerpause in Wochen statt Phasen** (Phasen werden Termine in bestimmten Wochen, gleiche Uhr ohne Spiele; Matthias: Phasen sind ein Bruch im Spiel) + **S-03** Transfermarkt in der Sommerpause · L
 6. **Große Balancing-Runde** · L · vorher Zielwerte um Jugend, Stadion, Ruhe im Verein und Auslandsmarkt ergänzen; Mängelliste aus Fach 3

@@ -1,0 +1,79 @@
+/**
+ * Stellschrauben: Halle & Ausbau (S-02a, Entscheidung Matthias 03.12.2026, Projekt `stadionausbau.md`).
+ * Genutzt in: venue/*.ts, costs.ts, stadium/demand.ts, marketValue.ts.
+ * Prüfen nach Änderung: pnpm check:params venue (zusätzlich: npx tsx scripts/econ-check.ts 4 2026).
+ * Reine Parameteränderung → eine Zeile im CHANGELOG.md (alter → neuer Wert, Anlass, Kennzahl).
+ *
+ * Geld aus dem Kreislauf nehmen (Wunsch Matthias): UPKEEP_SHARE (Unterhalt der Anlagen), OWN_UPKEEP_PER_SEAT, LOAN.RATE,
+ * Bausummen (*_COST, BUILD_PER_SEAT), CITY_SHARE. Unterhalt und Kreditraten fließen in die Etatplanung (Gehaltsrahmen sinkt).
+ */
+import type { Facility, Ownership, VenueSide, VenueTier } from '@ehm/schema';
+
+type Lv = [number, number, number];
+
+export const VENUE = {
+  /** Steckplätze je Seite (Nord/Süd = Längsseiten, West/Ost = Kurven); je Steckplatz ein Unter- und ein Oberrang-Block */
+  SLOTS: { N: 4, S: 4, W: 2, E: 2 } as Record<VenueSide, number>,
+  /** Plätze eines neuen Stehplatz-Blocks je Rang (Längsseite / Kurve) */
+  BLOCK_SEATS: { lower: { long: 550, end: 500 }, upper: { long: 650, end: 550 } } as Record<VenueTier, { long: number; end: number }>,
+  /** Sitzplätze brauchen mehr Raum: Block als Sitzplatz = Stehplätze × SEATED_FACTOR (auch beim Umbau). Spanne 0,5–0,75 */
+  SEATED_FACTOR: 0.6,
+  /** Kleinster Block beim Anlegen aus einer bestehenden Halle */
+  MIN_BLOCK: 150,
+  /** Bausumme je Platz (€) nach Rang und Art; Oberrang braucht Tragwerk */
+  BUILD_PER_SEAT: { lower: { standing: 1_500, seated: 2_200 }, upper: { standing: 2_600, seated: 3_200 } } as Record<VenueTier, { standing: number; seated: number }>,
+  /** Umbau Steh ↔ Sitz: je Platz nach dem Umbau */
+  CONVERT_PER_SEAT: 450,
+  /** Logenreihe auf einem Unterrang-Block der Längsseite: Logen je Reihe, Plätze je Loge, Bausumme je Loge */
+  LOGES_PER_BLOCK: 4, LOGE_SEATS: 12, LOGE_COST: 90_000,
+  /** VIP-Bereich (Business-Club): zusätzliche Business-Plätze je Stufe und Bausumme der Stufe */
+  VIP_SEATS: [120, 150, 200] as Lv,
+  /** Komfort (1 Videowürfel & Beschallung, 2 bessere Sitze & Umläufe, 3 Premium: LED, Klima, Lichtanlage): Grundbetrag + je Platz */
+  COMFORT_COST: [250_000, 600_000, 1_200_000] as Lv,
+  COMFORT_PER_SEAT: [30, 60, 100] as Lv,
+  /** Komfort wirkt auf die Nachfrage (alle Bereiche, additiv) und den Marktwert-Faktor „Stadionerlebnis“ (Stufe 0–3). Stufe 1 = neutral */
+  COMFORT_DEMAND: [-0.03, 0, 0.03, 0.06],
+  COMFORT_IMAGE: [0.97, 1, 1.03, 1.06],
+  /** Bausumme je Stufe (1, 2, 3) der Räume; Stufe 0 = Grundausstattung ohne Unterhalt */
+  FACILITY_COST: {
+    vip: [350_000, 600_000, 1_000_000],
+    kiosks: [120_000, 250_000, 450_000],
+    press: [60_000, 150_000, 300_000],
+    homeLocker: [100_000, 250_000, 600_000],
+    awayLocker: [50_000, 120_000, 250_000],
+    medical: [80_000, 200_000, 500_000],
+    gym: [70_000, 180_000, 450_000],
+  } as Record<Facility, Lv>,
+  /** Bauzeit in Wochen (großer Ausbau dauert länger, Entscheidung Matthias) */
+  WEEKS: { lower: 14, upper: 26, convert: 6, loges: 8, comfort: [8, 12, 16] as Lv, vip: [10, 14, 20] as Lv, facility: [4, 6, 10] as Lv, newArena: 80 },
+  /** Während des Baus gesperrt: Oberrang sperrt diesen Anteil des Unterrang-Blocks darunter, Logen ihren Block anteilig, Umbau den ganzen Block */
+  CLOSE_UPPER: 0.3, CLOSE_LOGES: 0.25,
+  /** Kredit: Zins und Laufzeit (Jahre) – kleine Bauten, Tribünen, Hallenkauf/Neubau */
+  LOAN: { RATE: 0.05, YEARS: { small: 8, stand: 15, arena: 25 } },
+  /** Kreditraten aller Bauten zusammen höchstens dieser Anteil am Etat (sonst lehnt der Vorstand ab). Spanne 0,04–0,15 */
+  LOAN_MAX_SHARE: 0.08,
+  /** Hallenkauf und Neubau: eigene, höhere Grenze für alle Kreditraten zusammen (Langzeitprojekt). Spanne 0,1–0,35 */
+  LOAN_MAX_ARENA: 0.25,
+  /** Städtische Halle: Die Stadt trägt diesen Anteil jeder Bausumme (ihr gehört die Halle). Spanne 0–0,6 */
+  CITY_SHARE: 0.4,
+  /** Betreiberhalle: Tribünen, Komfort, VIP, Logen und Kioske entscheidet der Betreiber – der Verein baut nur die Mannschaftsräume */
+  OPERATOR_ROOMS: ['press', 'homeLocker', 'awayLocker', 'medical', 'gym'] as Facility[],
+  /** Unterhalt je Saison: Anteil am Wert der Anlagen (Räume, VIP, Komfort, Logen). 0 = aus. Spanne 0–0,1 */
+  UPKEEP_SHARE: 0.06,
+  /** Eigene Halle: Unterhalt je Platz und Saison (Gebäude, Technik, Versicherung) statt Miete */
+  OWN_UPKEEP_PER_SEAT: 18,
+  /** Eigene Halle: Fremdveranstaltungen (Konzerte, Messen) je Platz und Saison × Komfort (Stufe 0–3) */
+  RENTAL_PER_SEAT: 12, RENTAL_COMFORT: [0.7, 1, 1.25, 1.5],
+  /** Übernahme der städtischen Halle: Preis je Platz × Komfort (Stufe 0–3) */
+  BUY_PER_SEAT: 500, BUY_COMFORT: [0.8, 1, 1.15, 1.3],
+  /** Neubau: Plätze je Vorlage, Bausumme je Platz, Anteil der Stadt (Zuschuss), Ausstattung der neuen Halle */
+  NEW_ARENA: { S: 3_500, M: 6_000, L: 9_000, XL: 13_000 } as Record<string, number>,
+  NEW_PER_SEAT: 4_000, NEW_CITY_GRANT: 0.5, NEW_COMFORT: 2, NEW_FACILITY: 2,
+  /** Startausstattung: Betreibergesellschaft ab dieser Hallengröße, sonst städtische Halle */
+  OPERATOR_FROM: 8_000,
+  START_COMFORT: { city: 1, operator: 2, own: 1 } as Record<Ownership, number>,
+  /** Räume nach Ligaebene (1 = erste Liga; fehlende Ebene = letzter Wert) */
+  START_FACILITY: { 1: 2, 2: 1, 3: 0 } as Record<number, number>,
+  /** VIP-Stufe aus den Business-Plätzen der bisherigen Halle (ab … Plätzen Stufe 1, 2, 3) */
+  START_VIP: [150, 450, 900] as Lv,
+};

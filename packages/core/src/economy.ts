@@ -16,6 +16,7 @@ import { isHuman } from './managers.ts';
 import { addNews } from './news.ts';
 import { fmtK } from './format.ts';
 import { aiBackerMonth, backerSeason, hasPatron, patronGrant } from './backers.ts';
+import { venueRental } from './venue/money.ts';
 import { arenaPerGame, expectedMedical, fixedMonth, gamedayCost, medicalMonth, refereePerGame, socialOf, ticketFee, travelPerGame } from './costs.ts';
 import { COSTS } from './config/economy.ts';
 import { updateClub } from './update.ts';
@@ -62,7 +63,7 @@ function homeGames(world: World, clubId: string): number {
  * Erwartete Einnahmen einer Saison (Grundlage des Etats): Sponsoren aus laufenden Verträgen plus erwarteter Anteil freier Flächen
  * (Marktwert) und Boni, Medien, Heimspiele (Tickets, Catering netto), Fanshop netto, Playoff-Heimspiele nach Saisonziel.
  */
-export function expectedIncome(world: World, club: Club, goal: Club['seasonGoal'] = club.seasonGoal): { sponsors: number; media: number; matchday: number; playoffs: number; backer: number; total: number } {
+export function expectedIncome(world: World, club: Club, goal: Club['seasonGoal'] = club.seasonGoal): { sponsors: number; media: number; matchday: number; playoffs: number; backer: number; rental: number; total: number } {
   const lf = phasedByLevel(world, club.id, (lv) => world.leagues.find((l) => l.level === lv)?.budgetFactor ?? leagueOfClub(world, club.id).budgetFactor);
   const mv = marketValue(world, club).total;
   const deals = activeDeals(club, world.season);
@@ -81,7 +82,9 @@ export function expectedIncome(world: World, club: Club, goal: Club['seasonGoal'
   const playoffs = BUDGET_PLAN.PLAYOFF_CAUTION * poGames * Math.max(0, poTickets + exp.catering * CALC.PLAYOFF_GAME - arenaPerGame(world, club) - gamedayCost(exp.fans, true) - ticketFee(poTickets));
   // Mäzen-Verein: fester Zuschuss (Teil des Etats; gleicht einen kleinen Standort aus)
   const backer = patronGrant(world, club);
-  return { sponsors, media, matchday, playoffs, backer, total: sponsors + media + matchday + playoffs + backer };
+  // eigene Halle (S-02a): Fremdveranstaltungen
+  const rental = venueRental(club);
+  return { sponsors, media, matchday, playoffs, backer, rental, total: sponsors + media + matchday + playoffs + backer + rental };
 }
 
 /**
@@ -173,7 +176,7 @@ export function expectedOtherCosts(world: World, club: Club): number {
   const g = expectedHomeGame(world, club);
   const perHome = arenaPerGame(world, club) + gamedayCost(g.fans, false) + ticketFee(g.tickets) + refereePerGame(world, club.id);
   const f = fixedMonth(world, club);
-  return homes * perHome + aways * travelPerGame(world, club.id) + 12 * (f.youth + f.equipment + f.license + f.office + f.marketing) + expectedMedical();
+  return homes * perHome + aways * travelPerGame(world, club.id) + 12 * (f.youth + f.equipment + f.license + f.office + f.marketing + f.venue + f.build) + expectedMedical();
 }
 
 /** Ausgabe im laufenden Monat buchen (z. B. Abfindung) */
@@ -227,6 +230,10 @@ export function closeMonth(world: World, month: string, place: (clubId: string) 
     x = book(x, month, 'license', -fm.license);
     x = book(x, month, 'office', -fm.office);
     x = book(x, month, 'marketing', -fm.marketing);
+    if (fm.venue) x = book(x, month, 'venue', -fm.venue);
+    if (fm.build) x = book(x, month, 'build', -fm.build);
+    const rent = venueRental(c) / 12;
+    if (rent) x = book(x, month, 'rental', rent);
     const med = medicalMonth(world, c);
     if (med) x = book(x, month, 'medical', -med);
     // Vorstand
@@ -320,8 +327,8 @@ export function liquidityForecast(world: World, clubId: string): ForecastMonth[]
   const shopM = expectedShopSeason(club) / 12;
   const fm = fixedMonth(world, club);
   const monthly = {
-    inc: (sponsorAnnual(club, world.season) + club.finances.mediaIncome + (hasPatron(club) ? club.backer.grant : 0)) / 12 + shopM,
-    exp: (pay.players + pay.perks + pay.staff + socialOf(pay.players + pay.staff) + expectedMedical()) / 12 + fm.youth + fm.equipment + fm.license + fm.office + fm.marketing,
+    inc: (sponsorAnnual(club, world.season) + club.finances.mediaIncome + (hasPatron(club) ? club.backer.grant : 0) + venueRental(club)) / 12 + shopM,
+    exp: (pay.players + pay.perks + pay.staff + socialOf(pay.players + pay.staff) + expectedMedical()) / 12 + fm.youth + fm.equipment + fm.license + fm.office + fm.marketing + fm.venue + fm.build,
   };
   const startMonth = out.length && out[out.length - 1].month >= current ? nextMonth(out[out.length - 1].month) : current;
   balance = running;

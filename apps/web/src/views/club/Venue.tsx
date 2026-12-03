@@ -1,0 +1,275 @@
+/**
+ * Verein › Halle (S-02a): Draufsicht der Halle mit Blöcken (Unter-/Oberrang), Logen, VIP und Räumen; Ausbau mit Bauzeit
+ * und Finanzierung (Eigenmittel oder Kredit); Besitzmodell, Übernahme, Neubau. Regeln in `core/venue/`.
+ */
+import { useMemo, useState } from 'react';
+import type { Club, Facility, VenueBlock, VenueSide, VenueTier, World } from '@ehm/schema';
+import { FACILITIES } from '@ehm/schema';
+import {
+  venueOptions, orderVenueBuild, venueUpkeep, loanRates, venueRental, annuity, closedShare, buildAt, blockLabel, totalSeats,
+  SIDES, TIERS, VENUE, SIDE_LABEL, KIND_LABEL, FACILITY_LABEL, FACILITY_HINT, LEVEL_LABEL, COMFORT_LABEL, OWNERSHIP_LABEL, OWNERSHIP_HINT,
+  formatDate, fmtK, fmtNum, type VenueOption, type Funding,
+} from '@ehm/core';
+import { useStore } from '../../store.tsx';
+
+type Sel = { kind: 'slot'; side: VenueSide; tier: VenueTier; slot: number } | { kind: 'rooms' } | { kind: 'arena' } | null;
+
+// ── Geometrie der Draufsicht ───────────────────────────────────────────────
+const RINK = { x: 230, y: 165, w: 300, h: 140 };
+const GAP = 10, DEPTH = 52, GAP2 = 6, PAD = 3;
+/** Rechteck eines Steckplatzes */
+function slotRect(side: VenueSide, tier: VenueTier, slot: number): { x: number; y: number; w: number; h: number } {
+  const n = VENUE.SLOTS[side];
+  const off = GAP + (tier === 'upper' ? DEPTH + GAP2 : 0);
+  if (side === 'N' || side === 'S') {
+    const w = RINK.w / n;
+    const x = RINK.x + slot * w + PAD / 2;
+    const y = side === 'N' ? RINK.y - off - DEPTH : RINK.y + RINK.h + off;
+    return { x, y, w: w - PAD, h: DEPTH };
+  }
+  const h = RINK.h / n;
+  const y = RINK.y + slot * h + PAD / 2;
+  const x = side === 'W' ? RINK.x - off - DEPTH : RINK.x + RINK.w + off;
+  return { x, y, w: DEPTH, h: h - PAD };
+}
+/** Logenreihe: Streifen an der Außenkante des Unterrang-Blocks */
+function logeRect(side: VenueSide, slot: number) {
+  const r = slotRect(side, 'lower', slot);
+  return side === 'N' ? { x: r.x, y: r.y, w: r.w, h: 7 } : { x: r.x, y: r.y + r.h - 7, w: r.w, h: 7 };
+}
+
+const COLOR = { standing: '#f59e0b', seated: '#3b82f6', business: '#c084fc' };
+
+function StadiumMap({ club, sel, onSelect }: { club: Club; sel: Sel; onSelect: (s: Sel) => void }) {
+  const v = club.venue;
+  const blockAt = (side: VenueSide, tier: VenueTier, slot: number) => v.blocks.find((b) => b.side === side && b.tier === tier && b.slot === slot);
+  const isSel = (side: VenueSide, tier: VenueTier, slot: number) => sel?.kind === 'slot' && sel.side === side && sel.tier === tier && sel.slot === slot;
+  const arenaBuild = v.builds.find((b) => b.key.startsWith('newArena'));
+  const lv = v.facilities;
+  const dots = (n: number, x: number, y: number) => [0, 1, 2].map((i) => <circle key={i} cx={x + i * 9} cy={y} r={3} className={i < n ? 'vn-dot on' : 'vn-dot'} />);
+  const room = (x: number, y: number, rows: [string, number][]) => (
+    <g className="vn-room" onClick={() => onSelect({ kind: 'rooms' })}>
+      <rect x={x} y={y} width={118} height={rows.length * 17 + 8} className={sel?.kind === 'rooms' ? 'vn-room-box sel' : 'vn-room-box'} />
+      {rows.map(([label, n], i) => (
+        <g key={label}>
+          <text x={x + 6} y={y + 16 + i * 17} className="vn-room-text">{label}</text>
+          {dots(n, x + 92, y + 12 + i * 17)}
+        </g>
+      ))}
+    </g>
+  );
+  return (
+    <svg viewBox="96 30 568 410" className="vn-map" role="img" aria-label={`Draufsicht ${club.arena.name}`}>
+      <defs>
+        <pattern id="vn-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="8" height="8" fill="rgba(4,6,12,0.55)" />
+          <line x1="0" y1="0" x2="0" y2="8" stroke="#fbbf24" strokeWidth="3" />
+        </pattern>
+      </defs>
+      {/* Eisfläche */}
+      <rect x={RINK.x} y={RINK.y} width={RINK.w} height={RINK.h} rx={38} className="vn-ice" />
+      <line x1={RINK.x + RINK.w / 2} y1={RINK.y} x2={RINK.x + RINK.w / 2} y2={RINK.y + RINK.h} stroke="#ef4444" strokeWidth={3} />
+      <line x1={RINK.x + RINK.w * 0.33} y1={RINK.y} x2={RINK.x + RINK.w * 0.33} y2={RINK.y + RINK.h} stroke="#3b82f6" strokeWidth={3} />
+      <line x1={RINK.x + RINK.w * 0.67} y1={RINK.y} x2={RINK.x + RINK.w * 0.67} y2={RINK.y + RINK.h} stroke="#3b82f6" strokeWidth={3} />
+      <circle cx={RINK.x + RINK.w / 2} cy={RINK.y + RINK.h / 2} r={18} fill="none" stroke="#3b82f6" strokeWidth={1.5} />
+      {/* Blöcke und freie Steckplätze */}
+      {SIDES.flatMap((side) => TIERS.flatMap((tier) => Array.from({ length: VENUE.SLOTS[side] }, (_, slot) => {
+        const r = slotRect(side, tier, slot);
+        const b = blockAt(side, tier, slot);
+        const running = buildAt(v, side, tier, slot);
+        const lowerThere = tier === 'lower' || !!blockAt(side, 'lower', slot);
+        const cls = `vn-slot${isSel(side, tier, slot) ? ' sel' : ''}`;
+        const cx = r.x + r.w / 2, cy = r.y + r.h / 2 + 5;
+        if (!b) {
+          return (
+            <g key={`${side}${tier}${slot}`} className={cls} onClick={() => onSelect({ kind: 'slot', side, tier, slot })}>
+              <rect x={r.x} y={r.y} width={r.w} height={r.h} className={running ? 'vn-empty building' : lowerThere ? 'vn-empty' : 'vn-empty far'} />
+              {running && <rect x={r.x} y={r.y} width={r.w} height={r.h} fill="url(#vn-hatch)" />}
+              <text x={cx} y={cy} className="vn-plus">{running ? 'Bau' : lowerThere ? '+' : ''}</text>
+            </g>
+          );
+        }
+        const closed = closedShare(v, b);
+        return (
+          <g key={`${side}${tier}${slot}`} className={cls} onClick={() => onSelect({ kind: 'slot', side, tier, slot })}>
+            <rect x={r.x} y={r.y} width={r.w} height={r.h} fill={COLOR[b.kind]} className="vn-block" />
+            {closed > 0 && <rect x={r.x} y={r.y} width={r.w} height={r.h} fill="url(#vn-hatch)" />}
+            {b.loges > 0 && <rect {...logeRect(side, slot)} fill={COLOR.business} stroke="#04060c" strokeWidth={1} />}
+            <text x={cx} y={cy} className="vn-seats">{fmtNum(b.seats)}</text>
+          </g>
+        );
+      })))}
+      {/* Räume in den Ecken */}
+      {room(100, 34, [['VIP', lv.vip], ['Kioske', lv.kiosks]])}
+      {room(542, 34, [['Presse', lv.press], ['Komfort', v.comfort]])}
+      {room(100, 382, [['Heimkabine', lv.homeLocker], ['Gästekabine', lv.awayLocker]])}
+      {room(542, 382, [['Medizin', lv.medical], ['Kraftraum', lv.gym]])}
+      {arenaBuild && <text x={380} y={RINK.y + 24} className="vn-ice-text strong">Neubau läuft – fertig {formatDate(arenaBuild.ready)}</text>}
+    </svg>
+  );
+}
+
+/** Eine Bauoption mit Kosten, Bauzeit und Finanzierung (zweistufig: wählen, dann bestätigen) */
+function OptionRow({ world, club, o }: { world: World; club: Club; o: VenueOption }) {
+  const { orderVenueBuild: order } = useStore();
+  const [pending, setPending] = useState<Funding | null>(null);
+  const check = (f: Funding) => (o.blocked ? o.blocked : orderVenueBuild(world, club.id, o.key, f).error ?? null);
+  const errCash = check('cash'), errLoan = check('loan');
+  const rate = annuity(o.cost, o.years);
+  const city = o.cost < o.total;
+  return (
+    <div className={`inv-row vn-opt${o.blocked ? ' off' : ''}`}>
+      <div className="row-between"><b>{o.label}</b><span className="small">{fmtK(o.cost)}</span></div>
+      <p className="muted small">
+        {o.weeks ? `Bauzeit ${o.weeks} Wochen (fertig ${formatDate(addWeeks(world.date, o.weeks))})` : 'sofort'}
+        {city ? ` · Gesamt ${fmtK(o.total)}, die Stadt trägt ${fmtK(o.total - o.cost)}` : ''}
+        {o.seats ? ` · ${o.seats > 0 ? '+' : ''}${fmtNum(o.seats)} Plätze` : ''}
+        {o.blocked ? ` · ${o.blocked}` : ''}
+      </p>
+      {!o.blocked && (pending ? (
+        <div className="row-between small vn-confirm">
+          <span>{pending === 'cash' ? `${fmtK(o.cost)} sofort vom Konto` : `Kredit: ${fmtK(rate)} je Saison über ${o.years} Jahre`} – wirklich bauen?</span>
+          <span className="row">
+            <button className="btn small primary" onClick={() => { order(o.key, pending); setPending(null); }}>Bauen</button>
+            <button className="btn small" onClick={() => setPending(null)}>Abbrechen</button>
+          </span>
+        </div>
+      ) : (
+        <div className="row small vn-fund">
+          <button className="btn small" disabled={!!errCash} data-tip={errCash ?? `${fmtK(o.cost)} sofort aus Eigenmitteln (Konto ${fmtK(club.finances.balance)})`} onClick={() => setPending('cash')}>Eigenmittel</button>
+          <button className="btn small" disabled={!!errLoan} data-tip={errLoan ?? `Rate ${fmtK(rate)} je Saison über ${o.years} Jahre (${Math.round(VENUE.LOAN.RATE * 100)} % Zins)`} onClick={() => setPending('loan')}>Kredit · {fmtK(rate)}/Saison</button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const addWeeks = (iso: string, w: number) => {
+  const d = new Date(`${iso}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + w * 7);
+  return d.toISOString().slice(0, 10);
+};
+
+function SlotPanel({ world, club, sel }: { world: World; club: Club; sel: Extract<Sel, { kind: 'slot' }> }) {
+  const v = club.venue;
+  const b: VenueBlock | undefined = v.blocks.find((x) => x.side === sel.side && x.tier === sel.tier && x.slot === sel.slot);
+  const running = buildAt(v, sel.side, sel.tier, sel.slot);
+  const opts = venueOptions(club).filter((o) => {
+    const k = o.key.split(':');
+    if (k[0] === 'block' || k[0] === 'convert') return k[1] === sel.side && k[2] === sel.tier && Number(k[3]) === sel.slot;
+    if (k[0] === 'loges') return sel.tier === 'lower' && k[1] === sel.side && Number(k[2]) === sel.slot;
+    return false;
+  });
+  const closed = b ? closedShare(v, b) : 0;
+  return (
+    <section className="card" data-tour="vn-detail">
+      <div className="row-between">
+        <h3>{blockLabel(sel)}</h3>
+        <span className="muted small">{SIDE_LABEL[sel.side]}</span>
+      </div>
+      {b ? (
+        <p className="small">
+          <b>{fmtNum(b.seats)} {KIND_LABEL[b.kind]}</b>
+          {b.loges ? ` · ${b.loges} Logen (${b.loges * VENUE.LOGE_SEATS} Business-Plätze)` : ''}
+          {closed > 0 ? <span className="down"> · wegen Bauarbeiten {Math.round(closed * 100)} % gesperrt</span> : ''}
+        </p>
+      ) : <p className="muted small">Freier Platz für einen neuen Block{sel.tier === 'upper' ? ' im Oberrang' : ''}.</p>}
+      {running && <p className="small">Baustelle: {running.label} – fertig am <b>{formatDate(running.ready)}</b>.</p>}
+      {opts.map((o) => <OptionRow key={o.key} world={world} club={club} o={o} />)}
+    </section>
+  );
+}
+
+function RoomsPanel({ world, club }: { world: World; club: Club }) {
+  const v = club.venue;
+  const opts = venueOptions(club);
+  const of = (key: string) => opts.find((o) => o.key === key);
+  const running = (key: string) => v.builds.find((b) => b.key === key);
+  const rows: { key: string; title: string; level: number; hint: string; now: string }[] = [
+    { key: 'comfort', title: 'Komfort der Halle', level: v.comfort, hint: 'Mehr Komfort lockt Zuschauer und hebt das Ansehen bei Sponsoren (Stadionerlebnis).', now: COMFORT_LABEL[v.comfort] },
+    ...FACILITIES.map((f: Facility) => ({ key: `facility:${f}`, title: FACILITY_LABEL[f], level: v.facilities[f], hint: FACILITY_HINT[f], now: LEVEL_LABEL[v.facilities[f]] })),
+  ];
+  return (
+    <section className="card" data-tour="vn-rooms">
+      <h3>Komfort und Räume</h3>
+      <p className="muted small">Jede Stufe kostet einmalig den Bau und danach laufend Unterhalt. Was die Räume bewirken, legen wir noch fest – bisher wirken Komfort und VIP-Bereich.</p>
+      {rows.map((r) => {
+        const o = of(r.key), run = running(r.key);
+        return (
+          <div key={r.key} className="vn-room-row">
+            <div className="row-between"><b>{r.title}</b><span className="small">Stufe {r.level} · {r.now}</span></div>
+            <p className="muted small">{r.hint}</p>
+            {run ? <p className="small">Im Bau: {run.label} – fertig am <b>{formatDate(run.ready)}</b>.</p>
+              : o ? <OptionRow world={world} club={club} o={o} /> : <p className="muted small">Voll ausgebaut.</p>}
+          </div>
+        );
+      })}
+    </section>
+  );
+}
+
+function ArenaPanel({ world, club }: { world: World; club: Club }) {
+  const v = club.venue;
+  const opts = venueOptions(club).filter((o) => o.group === 'arena');
+  return (
+    <section className="card" data-tour="vn-arena">
+      <h3>Besitz und Neubau</h3>
+      <p className="small"><b>{OWNERSHIP_LABEL[v.ownership]}</b> – {OWNERSHIP_HINT[v.ownership]}</p>
+      {opts.map((o) => <OptionRow key={o.key} world={world} club={club} o={o} />)}
+    </section>
+  );
+}
+
+/** Verein › Halle */
+export function VenueView() {
+  const { world, club } = useStore();
+  const [sel, setSel] = useState<Sel>(null);
+  const money = useMemo(() => (club ? { upkeep: venueUpkeep(club), rates: loanRates(club.venue, world.season), rental: venueRental(club) } : null), [club, world.season]);
+  if (!club || !money) return null;
+  const v = club.venue;
+  const seats = club.arena.seats ?? { standing: 0, seated: 0, business: 0 };
+  const full = totalSeats(v);
+  return (
+    <div className="stack">
+      <section className="kpis" data-tour="vn-kpis">
+        <div className="kpi" data-tip={OWNERSHIP_HINT[v.ownership]}><span>Halle</span><strong>{OWNERSHIP_LABEL[v.ownership]}</strong></div>
+        <div className="kpi" data-tip={full !== club.arena.capacity ? `Wegen Bauarbeiten sind ${fmtNum(full - club.arena.capacity)} Plätze gesperrt` : 'Alle Plätze nutzbar'}>
+          <span>Plätze</span><strong>{fmtNum(club.arena.capacity)}{full !== club.arena.capacity ? ` von ${fmtNum(full)}` : ''}</strong>
+        </div>
+        <div className="kpi"><span>Steh / Sitz / Business</span><strong>{fmtNum(seats.standing)} / {fmtNum(seats.seated)} / {fmtNum(seats.business)}</strong></div>
+        <div className="kpi" data-tip={COMFORT_LABEL[v.comfort]}><span>Komfort</span><strong>Stufe {v.comfort} von 3</strong></div>
+        <div className="kpi" data-tip={`Anlagen ${fmtK(money.upkeep.facilities)}${money.upkeep.building ? ` · Gebäude ${fmtK(money.upkeep.building)}` : ''}`}><span>Unterhalt / Saison</span><strong>{fmtK(money.upkeep.total)}</strong></div>
+        <div className="kpi" data-tip={v.loans.length ? v.loans.map((l) => `${l.label}: ${fmtK(l.perYear)} bis ${l.untilSeason}/${String(l.untilSeason + 1).slice(2)}`).join(' · ') : 'Keine Kredite'}><span>Kreditraten / Saison</span><strong>{fmtK(money.rates)}</strong></div>
+        {money.rental > 0 && <div className="kpi" data-tip="Konzerte und Messen in der eigenen Halle"><span>Vermietung / Saison</span><strong className="up">{fmtK(money.rental)}</strong></div>}
+      </section>
+
+      <section className="card" data-tour="vn-map">
+        <div className="row-between">
+          <h3>{club.arena.name}</h3>
+          <span className="muted small">Block anklicken zum Ausbauen</span>
+        </div>
+        <StadiumMap club={club} sel={sel} onSelect={setSel} />
+        <div className="vn-legend small">
+          <span><i style={{ background: COLOR.standing }} />Stehplätze</span>
+          <span><i style={{ background: COLOR.seated }} />Sitzplätze</span>
+          <span><i style={{ background: COLOR.business }} />Logen</span>
+          <span><i className="hatch" />Baustelle</span>
+          <span><i className="empty" />frei (+ = baubar)</span>
+          <button className="btn small" onClick={() => setSel({ kind: 'rooms' })}>Komfort und Räume</button>
+          <button className="btn small" onClick={() => setSel({ kind: 'arena' })}>Besitz und Neubau</button>
+        </div>
+        {v.builds.length > 0 && (
+          <div className="vn-builds small">
+            <b>Baustellen</b>
+            {v.builds.map((b) => <span key={b.key}>{b.label} – fertig {formatDate(b.ready)} ({b.funding === 'cash' ? 'Eigenmittel' : 'Kredit'})</span>)}
+          </div>
+        )}
+      </section>
+
+      {sel?.kind === 'slot' ? <SlotPanel world={world} club={club} sel={sel} />
+        : sel?.kind === 'rooms' ? <RoomsPanel world={world} club={club} />
+        : sel?.kind === 'arena' ? <ArenaPanel world={world} club={club} />
+        : <section className="card" data-tour="vn-detail"><p className="muted small">Klick auf einen Block, ein freies Feld (+) oder eine Raum-Ecke: Dort siehst du, was sich bauen lässt, was es kostet und wie lange es dauert. Gebaut wird auch während der Saison – betroffene Plätze sind dann gesperrt. Bezahlt wird aus Eigenmitteln oder per Kredit; Raten und Unterhalt plant der Vorstand im Etat ein.</p></section>}
+    </div>
+  );
+}
