@@ -5,7 +5,7 @@
  * Ton locker, keine Engine-Zahlen.
  */
 import type { Club, World } from '@ehm/schema';
-import { injuryStatus, payrollOf, youthOf, levelOfClub, compOf, regularTable, OFFSEASON_PHASES } from '@ehm/core';
+import { injuryStatus, payrollOf, youthPlayers, levelOfClub, compOf, regularTable, OFFSEASON_PHASES } from '@ehm/core';
 import { offseasonPhase } from '@ehm/data';
 
 export interface FirstHint {
@@ -57,10 +57,10 @@ export const FIRST_HINTS: FirstHint[] = [
     when: (_w, c) => c.sponsors.offers.length > 0,
   },
   {
-    id: 'youth', title: 'Talente warten',
-    text: 'Aus deinem Nachwuchs stehen Talente bereit. Gib ihnen einen Fördervertrag oder lass sie ziehen. Eigengewächse sind günstig und machen die Fans treuer.',
-    page: 'roster.youth',
-    when: (w, c) => youthOf(w, c.id).length > 0,
+    id: 'youth', title: 'Kaderplanung Nachwuchs',
+    text: 'Der Nachwuchsleiter stellt den neuen Jahrgang vor und hat die Kader von U17 und U20 vorgeschlagen. Schau drüber und ändere, was du anders willst – Eigengewächse sind günstig und machen die Fans treuer.',
+    page: 'youth.talents',
+    when: (w, c) => youthPlayers(w, c.id, 'cand').length > 0,
   },
   {
     id: 'overspend', title: 'Gehaltsrahmen überzogen',

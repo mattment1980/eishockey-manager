@@ -23,3 +23,12 @@
 }
 @media (max-width: 420px) { .slot .avatar { display: none; } }
 .pos-C { background: #2a4b8d; } .pos-LW, .pos-RW { background: #315f7a; } .pos-LD, .pos-RD { background: #3d4f2e; } .pos-G { background: #6b3e1f; }
+
+/* Nachwuchs (S-01): Kaderplanung, Schalter, Umschalter Reihen/Taktik */
+table.youth-plan td { vertical-align: middle; }
+table.youth-plan tr.muted td { opacity: 0.55; }
+table.youth-plan .tag.small { margin-left: 6px; font-size: 0.65rem; }
+.switch { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 0.85rem; }
+.switch input { accent-color: var(--ice); width: 18px; height: 18px; }
+.lineup-switch { margin-bottom: 4px; }
+table.youth-plan th:nth-child(2), table.youth-plan td:nth-child(2) { text-align: left; }

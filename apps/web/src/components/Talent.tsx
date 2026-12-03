@@ -1,6 +1,6 @@
 import type { PlayerView } from '@ehm/core';
 
-function Stars({ value }: { value: number }) {
+export function Stars({ value }: { value: number }) {
   return (
     <span className="stars" aria-hidden>
       {[1, 2, 3, 4, 5].map((i) => <i key={i} className={value >= i ? 'full' : value >= i - 0.5 ? 'half' : ''} />)}

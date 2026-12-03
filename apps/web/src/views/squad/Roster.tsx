@@ -10,7 +10,6 @@ import { Scouting } from './Scouting.tsx';
 import { Market } from './Market.tsx';
 import { Planner } from './Planner.tsx';
 import { Locker } from './Locker.tsx';
-import { Youth } from './Youth.tsx';
 import { DevArrow } from '../../components/DevArrow.tsx';
 import { DevTempo } from '../../components/DevTempo.tsx';
 import { Avatar } from '../../components/Avatar.tsx';
@@ -20,7 +19,7 @@ import { AvgGrade, avgOf } from '../../components/Grade.tsx';
 
 const ROSTER_BANNER = {
   roster: ['ui/tab-kader', 'Kader'], locker: ['ui/tab-kader', 'Kabine'], planner: ['summer/kaderplanung', 'Kaderplaner'],
-  market: ['ui/tab-markt', 'Transfermarkt'], scouting: ['ui/tab-scouting', 'Scouting'], youth: ['summer/talenteabend', 'Nachwuchs'],
+  market: ['ui/tab-markt', 'Transfermarkt'], scouting: ['ui/tab-scouting', 'Scouting'],
 } as const;
 
 const GROUPS: { title: string; pos: Player['position'][] }[] = [
@@ -32,9 +31,8 @@ const GROUPS: { title: string; pos: Player['position'][] }[] = [
 type Sort = 'overall' | 'current' | 'age' | 'salary' | 'off' | 'def' | 'points' | 'dev' | 'grade';
 
 export function Roster() {
-  const [mode, setMode] = useSubPage<'roster' | 'locker' | 'planner' | 'market' | 'scouting' | 'youth'>('roster', 'roster');
+  const [mode, setMode] = useSubPage<'roster' | 'locker' | 'planner' | 'market' | 'scouting'>('roster', 'roster');
   const { world, club } = useStore();
-  const openYouth = club ? youthOf(world, club.id).length : 0;
   const [img, title] = ROSTER_BANNER[mode];
   return (
     <div className="stack">
@@ -45,14 +43,12 @@ export function Roster() {
         <button className={mode === 'planner' ? 'on' : ''} onClick={() => setMode('planner')}>Planer</button>
         <button className={mode === 'market' ? 'on' : ''} onClick={() => setMode('market')}>Markt</button>
         <button className={mode === 'scouting' ? 'on' : ''} onClick={() => setMode('scouting')}>Scouting</button>
-        <button className={mode === 'youth' ? 'on' : ''} onClick={() => setMode('youth')}>Nachwuchs{openYouth ? <span className="badge-dot" data-tip={`${openYouth} Talente warten auf eine Entscheidung`}>{openYouth}</span> : null}</button>
       </div>
       {mode === 'roster' && <RosterList />}
       {mode === 'locker' && <Locker />}
       {mode === 'planner' && <Planner />}
       {mode === 'market' && <Market />}
       {mode === 'scouting' && <Scouting />}
-      {mode === 'youth' && <Youth />}
     </div>
   );
 }

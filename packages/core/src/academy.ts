@@ -292,3 +292,27 @@ export function expireTempUps(world: World, date: string): World {
 
 /** Temporär hochgezogen? (zählt nicht für Kader- und Ausländerregeln) */
 export const isTempUp = (p: Player) => !!p.youth?.upUntil;
+
+// ── Kaderplanung und Anzeige ───────────────────────────────────────────────
+
+/** Kaderplanung: Spieler übernehmen (true) oder nicht (false) */
+export const setYouthKeep = (world: World, clubId: string, playerId: string, keep: boolean): World =>
+  ({ ...world, players: world.players.map((p) => (p.id === playerId && p.youth && p.youthClub === clubId ? { ...p, youth: { ...p.youth, keep } } : p)) });
+
+/**
+ * Sterne-Einschätzung des eigenen Nachwuchsleiters: gute Jugendscouts schätzen genau, schwache liegen bis zu
+ * ±1 Stern daneben (fest je Spieler und Saison, damit die Anzeige nicht springt).
+ */
+export function youthStars(world: World, club: Club, p: Player): number {
+  const real = Math.max(0.5, Math.min(5, Math.round(((p.hidden.potential - 70) / 12) * 2) / 2));
+  const err = (1 - talentIndex(world, club) / 20) * 2 * (hashKey(`${p.id}:${world.season}`) - 0.5) * 2;
+  return Math.max(0.5, Math.min(5, Math.round((real + err) * 2) / 2));
+}
+const hashKey = (s: string) => {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0) / 4294967296;
+};
+
+/** Team in der kommenden Saison nach Jugendalter (für die Kaderplanung): U17, U20 oder Profis */
+export const nextYouthTeam = (p: Player, season: number): YouthTeam | 'pro' => { const a = youthAge(p, season); return a <= 16 ? 'u17' : a <= 19 ? 'u20' : 'pro'; };

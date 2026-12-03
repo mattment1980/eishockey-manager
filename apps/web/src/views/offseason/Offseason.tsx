@@ -4,7 +4,6 @@ import { offseasonPhase } from '@ehm/data';
 import { useStore } from '../../store.tsx';
 import { Crest } from '../../components/Crest.tsx';
 import { FamiliaritySummary } from '../lineup/Tactics.tsx';
-import { YouthDecisions } from '../squad/Youth.tsx';
 import { TestDayShow } from '../../components/testday/TestDayShow.tsx';
 import { PhaseReportCard } from '../../components/PhaseReportCard.tsx';
 import { useEffect, useState } from 'react';
@@ -16,7 +15,19 @@ import { MediaDay } from './MediaDay.tsx';
 import { CampEvents } from './CampEvents.tsx';
 import { SummerPlans } from './SummerPlans.tsx';
 import { Combine } from './Combine.tsx';
-import { TalentEvening } from './TalentEvening.tsx';
+import { Planning as YouthPlanning } from '../youth/YouthView.tsx';
+
+/** Sommertraining: Kaderplanung Nachwuchs (S-01) – kompakt, Details im Reiter Nachwuchs › Talente */
+function YouthPlanningCard() {
+  return (
+    <section data-tour="so-talent" className="card talent-evening">
+      <Scene img="summer/talenteabend" className="card-scene" />
+      <h3>Kaderplanung Nachwuchs</h3>
+      <p className="muted small">Im Vereinsheim stellt der Nachwuchsleiter den neuen Jahrgang vor und schlägt die Kader von U17 und U20 für die kommende Saison vor. Umgesetzt wird beim Saisonwechsel.</p>
+      <YouthPlanning compact />
+    </section>
+  );
+}
 import { Magazine } from './Magazine.tsx';
 import { StaffTalks, CaptainChoice } from './StaffTalks.tsx';
 import { ImportChoice } from './ImportChoice.tsx';
@@ -211,7 +222,7 @@ export function Offseason() {
         </section>
       )}
       {showTests && <TestDayShow onClose={() => setShowTests(false)} />}
-      {ph.id === 'summer' ? <TalentEvening /> : <YouthDecisions compact />}
+      {ph.id === 'summer' && <YouthPlanningCard />}
       {ph.newSeason && <FamiliaritySummary />}
 
       {world.market.news.length > 0 && (

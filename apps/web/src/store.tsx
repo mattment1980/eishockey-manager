@@ -1,18 +1,19 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { World, Club, Player, Terms } from '@ehm/schema';
 import { submitOffer, signYouth, offerTermination, type OfferResponse } from '@ehm/core';
-import { exportWorldJson, importWorldJson, feedbackJson, type FeedbackInfo } from '@ehm/data';
+import { exportWorldJson, importWorldJson, feedbackJson, ensureHumanYouth, type FeedbackInfo } from '@ehm/data';
 import type { Action, SaveGame } from './store/types.ts';
 import { load, persist, fresh, withCompetition, withScouting, humanClubId, hasStoredTemplate, storeTemplate, readTemplate } from './store/persistence.ts';
 import { teamActions, type TeamActions } from './store/teamActions.ts';
 import { businessActions, type BusinessActions } from './store/businessActions.ts';
 import { summerActions, type SummerActions } from './store/summerActions.ts';
+import { youthActions, type YouthActions } from './store/youthActions.ts';
 
 /**
  * Spielstand (React-Kontext). Jede Eingabe des Managers läuft als Aktion über `act` (siehe store/types.ts);
  * die Aktionen sind nach Bereichen in store/*Actions.ts gruppiert.
  */
-interface Store extends TeamActions, BusinessActions, SummerActions {
+interface Store extends TeamActions, BusinessActions, SummerActions, YouthActions {
   world: World;
   club: Club | null;
   players: Player[];
@@ -126,7 +127,7 @@ function StoreInner({ initial, children }: { initial: SaveGame; children: ReactN
         setSave((s) => ({
           ...s,
           clubId: id,
-          world: withScouting({ ...s.world, clubs: s.world.clubs.map((c) => (c.id === id ? { ...c, controller: { type: 'human' as const } } : c)) }, id),
+          world: ensureHumanYouth(withScouting({ ...s.world, clubs: s.world.clubs.map((c) => (c.id === id ? { ...c, controller: { type: 'human' as const } } : c)) }, id), id),
         })),
       simulate,
       newGame: () => setSave(fresh()),
@@ -153,6 +154,7 @@ function StoreInner({ initial, children }: { initial: SaveGame; children: ReactN
       ...teamActions(act),
       ...businessActions(act),
       ...summerActions(act),
+      ...youthActions(act),
       replaceWorld: (w) => setSave((s) => ({ ...s, world: w })),
       hasTemplate,
       saveTemplate: async () => {

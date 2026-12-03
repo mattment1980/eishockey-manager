@@ -74,6 +74,8 @@ export const ACADEMY = {
   TIER_DEV: { 1: 1.08, 2: 1.0, 3: 0.93 } as Record<number, number>,
   /** Eiszeit: nur Haupthalle (mit Profis geteilt) bzw. 2/3 Flächen */
   RINK_DEV: { 1: 0.95, 2: 1.0, 3: 1.03 } as Record<number, number>,
+  /** Höchster Zuwachs eines Jugendspielers je Jahr (intern, 18 = 1,8 Anzeige) – Sprünge und Sommerform treffen Ausnahmetalente mit großer Lücke sonst zu stark */
+  MAX_GAIN_YEAR: 18,
   /** Spielzeit im Jugendteam nach Rang im Kader (Stamm / Ergänzung / Tribüne) */
   PLAYTIME: [1.05, 0.95, 0.8],
 

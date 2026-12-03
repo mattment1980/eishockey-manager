@@ -6,12 +6,10 @@ const LEVELS: InvestLevel[] = ['low', 'normal', 'high'];
 
 /** Investitionen in Nachwuchs und Marketing (Stufe wählen; Kosten laufen monatlich) */
 export function InvestmentsCard() {
-  const { club, setInvestment } = useStore();
+  const { club, world, setInvestment } = useStore();
   if (!club) return null;
   const inv = club.investments;
   const areas = [
-    { key: 'youth' as const, label: 'Nachwuchs', cost: (l: InvestLevel) => youthPerSeason({ ...club, investments: { ...inv, youth: l } }),
-      effect: (l: InvestLevel) => `Talente ${INVEST.YOUTH_QUALITY[l] > 0 ? 'besser' : INVEST.YOUTH_QUALITY[l] < 0 ? 'schwächer' : 'wie bisher'}${INVEST.YOUTH_SIZE[l] ? `, ${INVEST.YOUTH_SIZE[l] > 0 ? 'ein Talent mehr' : 'ein Talent weniger'} je Jahrgang` : ''}` },
     { key: 'marketing' as const, label: 'Marketing & Fanbetreuung', cost: (l: InvestLevel) => marketingPerSeason({ ...club, investments: { ...inv, marketing: l } }),
       effect: (l: InvestLevel) => (INVEST.MARKETING_LOYALTY[l] > 0 ? 'Fans werden treuer (Zuschauer, Ansehen bei Sponsoren)' : INVEST.MARKETING_LOYALTY[l] < 0 ? 'Fans verlieren etwas an Bindung' : 'Fanbindung wie bisher') },
   ];
@@ -27,7 +25,8 @@ export function InvestmentsCard() {
           <p className="muted small">{a.effect(inv[a.key])}</p>
         </div>
       ))}
-      <p className="muted small">Die Kosten laufen monatlich und stehen in der Saisonkalkulation. Nachwuchs wirkt beim nächsten Jahrgang, Marketing beim Saisonwechsel.</p>
+      <div className="row-between small"><span>Nachwuchs (Akademie, Reiter Nachwuchs)</span><b>{euro(Math.round(youthPerSeason(club, world.season) / 1000) * 1000)} / Saison</b></div>
+      <p className="muted small">Die Kosten laufen monatlich und stehen in der Saisonkalkulation. Marketing wirkt beim Saisonwechsel.</p>
     </section>
   );
 }

@@ -1,0 +1,324 @@
+import { useState } from 'react';
+import type { Player, YouthTeam } from '@ehm/schema';
+import {
+  academyIndices, indexLabel, academyCost, youthPlayers, youthLeagueOf, sortRows, youthStars, nextYouthTeam, youthCoaches, youthScouts,
+  helpersNeeded, nextBuild, buildReady, loanPerYear, overall, ageOn, ovrChange, upCount, ACADEMY, HOUSING_LABEL, EQUIPMENT_LABEL, CENTER_LABEL,
+  RINK_LABEL, TEAM_LABEL, poolPerYear, toDisplay, toDisplay1, formatDate, talentReport, type BuildKind,
+} from '@ehm/core';
+import type { Tab } from '../../App.tsx';
+import { useStore } from '../../store.tsx';
+import { useSubPage } from '../../guide.tsx';
+import { PlayerName, ClubName } from '../../ui.tsx';
+import { PageBanner } from '../../components/Scene.tsx';
+import { Stars } from '../../components/Talent.tsx';
+import { RatingBadge } from '../../components/Badges.tsx';
+import { DevArrow } from '../../components/DevArrow.tsx';
+import { Avatar } from '../../components/Avatar.tsx';
+import { euro } from '../../labels.ts';
+
+type Sub = 'overview' | 'teams' | 'roster' | 'academy' | 'talents';
+const BANNER: Record<Sub, [string, string]> = {
+  overview: ['summer/talenteabend', 'Nachwuchs'], teams: ['ui/tab-liga', 'Teams und Ligen'], roster: ['ui/tab-kader', 'Kader U17 / U20'],
+  academy: ['ui/tab-training', 'Akademie'], talents: ['summer/talenteabend', 'Kaderplanung Nachwuchs'],
+};
+const fmt1 = (v: number) => v.toFixed(1).replace('.', ',');
+const k = (v: number) => euro(Math.round(v / 1000) * 1000);
+
+/** Reiter „Nachwuchs“ (S-01): Übersicht, Teams und Ligen, Kader U17/U20, Akademie, Kaderplanung */
+export function YouthView({ go }: { go: (t: Tab) => void }) {
+  const [sub, setSub] = useSubPage<Sub>('youth', 'overview');
+  const { world, club } = useStore();
+  if (!club) return null;
+  const planning = youthPlayers(world, club.id, 'cand').length > 0;
+  const [img, title] = BANNER[sub];
+  return (
+    <div className="stack">
+      <PageBanner img={img} title={title} sub={club.name} help={`youth.${sub}`} />
+      <div className="tabs">
+        {([['overview', 'Übersicht'], ['teams', 'Teams'], ['roster', 'Kader'], ['academy', 'Akademie'], ['talents', 'Talente']] as [Sub, string][]).map(([id, l]) => (
+          <button key={id} className={sub === id ? 'on' : ''} onClick={() => setSub(id)}>{l}{id === 'talents' && planning ? <span className="badge-dot" data-tip="Kaderplanung im Sommer offen">!</span> : null}</button>
+        ))}
+      </div>
+      {sub === 'overview' && <Overview go={go} setSub={setSub} />}
+      {sub === 'teams' && <Teams />}
+      {sub === 'roster' && <YouthRoster />}
+      {sub === 'academy' && <Academy go={go} />}
+      {sub === 'talents' && <Planning />}
+    </div>
+  );
+}
+
+function Meter({ label, value, tip }: { label: string; value: number; tip: string }) {
+  return (
+    <div className="kpi" data-tip={tip}>
+      <span>{label}</span>
+      <strong>{indexLabel(value)}</strong>
+      <div className="meter"><div style={{ width: `${(value / 20) * 100}%` }} /></div>
+    </div>
+  );
+}
+
+function Overview({ go, setSub }: { go: (t: Tab) => void; setSub: (s: Sub) => void }) {
+  const { world, club } = useStore();
+  if (!club) return null;
+  const i = academyIndices(world, club);
+  const coaches = youthCoaches(world, club.id);
+  const need = helpersNeeded(club);
+  const warn: string[] = [];
+  if (!coaches[0]) warn.push('Kein Nachwuchstrainer für die U20 – die Entwicklung leidet deutlich.');
+  if (!coaches[1]) warn.push('Kein Nachwuchstrainer für die U17.');
+  if (!coaches[2]) warn.push('Kein Nachwuchstrainer für die Basis (U9–U15).');
+  if (club.academy.helpers < need) warn.push(`Zu wenige Übungsleiter: ${club.academy.helpers} für ${need} Teams.`);
+  if (!youthScouts(world, club.id).length) warn.push('Kein Jugendscout – Talente werden schlechter erkannt und seltener entdeckt.');
+  const news = world.market.news.filter((n) => n.mine && (n.topic === 'youth' || n.topic === 'youth.big')).slice(0, 6);
+  return (
+    <>
+      <section className="kpis" data-tour="yo-kpis">
+        <Meter label="Zulauf" value={i.inflow} tip="Wie viele Jugendliche kommen: Eisflächen (Anzahl Teams), Stadtgröße, Wohnraum, Ruf" />
+        <Meter label="Talent" value={i.talent} tip="Wie viel Potenzial sie mitbringen: Jugendscouts, Ruf, Internat" />
+        <Meter label="Entwicklung" value={i.dev} tip="Wie gut sie wachsen: Nachwuchstrainer, Übungsleiter, Leistungszentrum, Ausrüstung, Nachwuchsliga, Eiszeit" />
+        <Meter label="Ruf der Akademie" value={i.reputation} tip="Wächst langsam mit den drei Größen – zieht Talente an" />
+      </section>
+      {warn.length > 0 && (
+        <section className="card" data-tour="yo-warn">
+          <h3>Baustellen</h3>
+          <ul className="plain small">{warn.map((t) => <li key={t}>{t}</li>)}</ul>
+          <div className="st-row"><button className="btn small" onClick={() => go('staff')}>Zum Staff</button><button className="btn small ghost" onClick={() => setSub('academy')}>Zur Akademie</button></div>
+        </section>
+      )}
+      <section className="card" data-tour="yo-teams">
+        <h3>Teams</h3>
+        {(['u20', 'u17'] as YouthTeam[]).map((t) => {
+          const lg = youthLeagueOf(world, club.id, t);
+          const rows = lg ? sortRows(lg.rows) : [];
+          const place = rows.findIndex((r) => r.clubId === club.id) + 1;
+          return (
+            <div key={t} className="row-between small">
+              <b>{TEAM_LABEL[t]}</b>
+              <span>{youthPlayers(world, club.id, t).length} Spieler · {lg ? `Stufe ${lg.tier}${lg.group ? ` ${lg.group}` : ''}, Platz ${place}/${rows.length}` : 'keine Liga'}</span>
+            </div>
+          );
+        })}
+        <div className="row-between small"><b>Basis U9–U15</b><span>{club.academy.rinks * ACADEMY.BASIS_AGE_GROUPS} Teams · ≈ {Math.round(poolPerYear(club))} Kinder je Jahrgang</span></div>
+      </section>
+      <section className="card">
+        <h3>Meldungen</h3>
+        {news.length ? <ul className="plain small">{news.map((n) => <li key={n.date + n.text}><span className="muted">{formatDate(n.date)}</span> {n.text}</li>)}</ul> : <p className="muted small">Noch keine Meldungen aus dem Nachwuchs.</p>}
+      </section>
+    </>
+  );
+}
+
+function Teams() {
+  const { world, club, clubById } = useStore();
+  const [team, setTeam] = useState<YouthTeam>('u20');
+  if (!club) return null;
+  const cn = (id: string) => { const c = clubById.get(id); return c ? <ClubName c={c} /> : id; };
+  const lg = youthLeagueOf(world, club.id, team);
+  return (
+    <>
+      <div className="segmented small-seg">{(['u20', 'u17'] as YouthTeam[]).map((t) => <button key={t} className={team === t ? 'on' : ''} onClick={() => setTeam(t)}>{TEAM_LABEL[t]}</button>)}</div>
+      {!lg ? <p className="muted">Keine Nachwuchsliga in dieser Saison.</p> : (
+        <>
+          <section className="card flush" data-tour="yo-table">
+            <h3 className="card-title">{TEAM_LABEL[team]} · Nachwuchsliga Stufe {lg.tier}{lg.group ? ` ${lg.group}` : ''} <span className="muted small">Spieltag {lg.played}/{lg.rounds}</span></h3>
+            <table className="stats">
+              <thead><tr><th>#</th><th>Team</th><th>Sp</th><th>S</th><th>N</th><th>Tore</th><th>Pkt</th></tr></thead>
+              <tbody>
+                {sortRows(lg.rows).map((r, i) => (
+                  <tr key={r.clubId} className={r.clubId === club.id ? 'me' : ''}>
+                    <td>{i + 1}</td><td>{cn(r.clubId)}</td><td>{r.gp}</td><td>{r.w}</td><td>{r.l}</td><td>{r.gf}:{r.ga}</td><td><b>{r.pts}</b></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="muted small pad">Stufe 1 und 2: die letzten zwei steigen ab, aus Stufe 2 steigen zwei auf; Stufe 3 (Nord/Süd): der Erste steigt auf. Die Liga zählt für die Entwicklung.</p>
+          </section>
+          {lg.recent.length > 0 && (
+            <section className="card">
+              <h3>Letzte Spiele</h3>
+              <ul className="plain small">{[...lg.recent].reverse().slice(0, 6).map((g) => <li key={g.date + g.opp}><span className="muted">{formatDate(g.date)}</span> {g.home ? 'gegen' : 'bei'} {cn(g.opp)} <b className={g.gf > g.ga ? 'win' : 'loss'}>{g.gf}:{g.ga}</b></li>)}</ul>
+            </section>
+          )}
+        </>
+      )}
+    </>
+  );
+}
+
+function YouthRoster() {
+  const { world, club, tempUp, sendDown, extendUp } = useStore();
+  const [team, setTeam] = useState<YouthTeam>('u20');
+  if (!club) return null;
+  const list = youthPlayers(world, club.id, team).sort((a, b) => overall(b) - overall(a));
+  const ups = upCount(world, club.id);
+  return (
+    <>
+      <div className="row-between">
+        <div className="segmented small-seg">{(['u20', 'u17'] as YouthTeam[]).map((t) => <button key={t} className={team === t ? 'on' : ''} onClick={() => setTeam(t)}>{TEAM_LABEL[t]} ({youthPlayers(world, club.id, t).length})</button>)}</div>
+        <span className="tag" data-tip={`Temporär hochgezogen (ab 17, höchstens ${ACADEMY.UP_MAX}, je ${ACADEMY.UP_DAYS} Tage, zählen nicht für Kader- und Ausländerregeln)`}>bei den Profis {ups}/{ACADEMY.UP_MAX}</span>
+      </div>
+      <section className="card flush" data-tour="yo-roster">
+        <ul className="roster">
+          {list.map((p) => {
+            const age = ageOn(p.birthDate, world.date);
+            return (
+              <li key={p.id} className="static">
+                <Avatar p={p} clubId={club.id} />
+                <span className={`pos pos-${p.position}`}>{p.position}</span>
+                <div className="roster-main">
+                  <strong><PlayerName p={p} /> <span className="talent" data-tip="Einschätzung des Nachwuchsleiters (je besser die Jugendscouts, desto genauer)"><Stars value={youthStars(world, club, p)} /></span></strong>
+                  <small className="muted">{age} J · {p.youth!.gp} Sp, {p.youth!.g} T, {p.youth!.a} V{p.youth!.upUntil ? ` · bei den Profis bis ${formatDate(p.youth!.upUntil)}` : ''}</small>
+                </div>
+                <DevArrow delta={ovrChange(p)} />
+                <RatingBadge p={p} />
+                <span className="row-gap">
+                  {p.youth!.upUntil ? (
+                    <>
+                      <button className="btn small" onClick={() => extendUp(p.id)} data-tip={`Weitere ${ACADEMY.UP_DAYS} Tage bei den Profis`}>verlängern</button>
+                      <button className="btn small ghost" onClick={() => sendDown(p.id)}>zurück</button>
+                    </>
+                  ) : age >= 17 ? (
+                    <button className="btn small" disabled={ups >= ACADEMY.UP_MAX} onClick={() => tempUp(p.id)} data-tip="Für einen Monat zu den Profis (Training und Spiele)">hochziehen</button>
+                  ) : null}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+        {!list.length && <p className="muted pad">Keine Spieler in diesem Team.</p>}
+      </section>
+      <p className="muted small">Einen Fördervertrag bei den Profis gibt es in der Kaderplanung im Sommer (Reiter Talente) für alle, die aus der U20 herauswachsen.</p>
+    </>
+  );
+}
+
+function Academy({ go }: { go: (t: Tab) => void }) {
+  const { world, club, orderBuild, setHousing, setEquipment, setHelpers } = useStore();
+  if (!club) return null;
+  const ac = club.academy;
+  const cost = academyCost(club, world.season);
+  const need = helpersNeeded(club);
+  const coaches = youthCoaches(world, club.id);
+  const scouts = youthScouts(world, club.id);
+  const BUILD: { kind: BuildKind; title: string; now: string; effect: string }[] = [
+    { kind: 'rink', title: 'Eisflächen', now: RINK_LABEL[ac.rinks], effect: 'Je Fläche ein weiteres Basis-Team pro Altersklasse (größerer Pool), mehr Eiszeit für alle' },
+    { kind: 'housing', title: 'Internat', now: HOUSING_LABEL[ac.housing], effect: 'Spieler und Talente von außerhalb, weniger Abbrecher' },
+    { kind: 'center', title: 'Leistungszentrum', now: CENTER_LABEL[ac.center], effect: 'Bessere Entwicklung (Kraftraum, Videoanalyse, Medizin), Ruf' },
+  ];
+  return (
+    <>
+      <section className="card" data-tour="yo-build">
+        <h3>Bauten</h3>
+        {BUILD.map((b) => {
+          const next = nextBuild(club, b.kind);
+          const running = ac.builds.find((x) => x.kind === b.kind);
+          return (
+            <div key={b.kind} className="inv-row">
+              <div className="row-between"><b>{b.title}</b><span className="small">{b.now}</span></div>
+              <p className="muted small">{b.effect}</p>
+              {running ? <p className="small">Im Bau – fertig am {formatDate(running.ready)}.</p>
+                : next ? (
+                  <div className="row-between small">
+                    <span>{next.label}: {k(next.cost)} · Rate {k(loanPerYear(next.cost))}/Jahr über {ACADEMY.LOAN_YEARS} Jahre · fertig {formatDate(buildReady(world.date))}</span>
+                    <button className="btn small" disabled={club.finances.frozen} onClick={() => orderBuild(b.kind)}>Bauen</button>
+                  </div>
+                ) : <p className="muted small">Voll ausgebaut.</p>}
+            </div>
+          );
+        })}
+      </section>
+      <section className="card" data-tour="yo-ops">
+        <h3>Betrieb</h3>
+        <div className="inv-row">
+          <div className="row-between"><b>Wohnraum</b><span className="small">{k(ACADEMY.HOUSING_COST[ac.housing])} / Saison</span></div>
+          <div className="tabs">
+            {(['none', 'families'] as const).map((h) => <button key={h} className={ac.housing === h ? 'on' : ''} onClick={() => setHousing(h)}>{HOUSING_LABEL[h]}</button>)}
+            {(ac.housing === 'smallBoarding' || ac.housing === 'largeBoarding') && <button className="on">{HOUSING_LABEL[ac.housing]}</button>}
+          </div>
+        </div>
+        <div className="inv-row">
+          <div className="row-between"><b>Ausrüstung</b><span className="small">{k(ACADEMY.EQUIPMENT_COST[ac.equipment])} / Saison</span></div>
+          <div className="tabs">{(['basic', 'good', 'top'] as const).map((e) => <button key={e} className={ac.equipment === e ? 'on' : ''} onClick={() => setEquipment(e)}>{EQUIPMENT_LABEL[e]}</button>)}</div>
+        </div>
+        <div className="inv-row">
+          <div className="row-between"><b>Übungsleiter</b><span className="small">{ac.helpers} von {need} benötigt · {k(ac.helpers * ACADEMY.HELPER_COST)} / Saison</span></div>
+          <input type="range" min={0} max={Math.max(20, need + 4)} value={ac.helpers} onChange={(e) => setHelpers(Number(e.target.value))} aria-label="Übungsleiter" />
+          <p className="muted small">{ac.helpers < need ? 'Unterbesetzt: Entwicklung schwächer, mehr Abbrecher.' : ac.helpers > need ? 'Mehr als nötig: kleiner Bonus für die Entwicklung.' : 'Jedes Team hat seinen Übungsleiter.'}</p>
+        </div>
+      </section>
+      <section className="card" data-tour="yo-staff">
+        <h3>Trainer und Scouts</h3>
+        {(['U20', 'U17', 'Basis'] as const).map((t, i) => (
+          <div key={t} className="row-between small"><span>Nachwuchstrainer {t}</span><b>{coaches[i] ? `${coaches[i]!.firstName} ${coaches[i]!.lastName} · Entwicklung ${toDisplay(coaches[i]!.ratings.development)}` : <span className="loss">fehlt</span>}</b></div>
+        ))}
+        <div className="row-between small"><span>Jugendscouts</span><b>{scouts.length ? scouts.map((s) => `${s.lastName} (${toDisplay(s.ratings.scouting)})`).join(', ') : <span className="loss">keiner</span>}</b></div>
+        <p className="muted small">Eingestellt wird im Staff-Reiter: Nachwuchstrainer (bis zu {ACADEMY.COACHES}, der beste übernimmt die U20) und Scouts mit Einsatzgebiet „Jugend“.</p>
+        <button className="btn small" onClick={() => go('staff')}>Zum Staff</button>
+      </section>
+      <section className="card" data-tour="yo-cost">
+        <h3>Kosten je Saison <span className="muted small">{k(cost.total)}</span></h3>
+        {([['Basis-Teams', cost.basis], ['U17 und U20 (Spielbetrieb)', cost.teams], ['Übungsleiter', cost.helpers], ['Weitere Eisflächen (Unterhalt)', cost.rinks], ['Wohnraum', cost.housing], ['Leistungszentrum', cost.center], ['Ausrüstung', cost.equipment], ['Raten für Bauten', cost.loans]] as [string, number][]).filter(([, v]) => v > 0).map(([l, v]) => (
+          <div key={l} className="row-between small"><span>{l}</span><b>{k(v)}</b></div>
+        ))}
+        <p className="muted small">Gehälter der Nachwuchstrainer und Jugendscouts laufen über den Staff. Alle Kosten stehen in Finanzen unter „Nachwuchs“.</p>
+      </section>
+    </>
+  );
+}
+
+/** Kaderplanung im Sommer: alle Spieler je Team der kommenden Saison mit Schalter „übernehmen“ (vorbelegt) */
+export function Planning({ compact }: { compact?: boolean }) {
+  const { world, club, setYouthKeep, youthRecommend } = useStore();
+  if (!club) return null;
+  const season = world.season + 1;
+  const all = youthPlayers(world, club.id).filter((p) => !p.youth!.upUntil);
+  const open = all.some((p) => p.youth!.team === 'cand');
+  if (!open) {
+    return compact ? null : <p className="muted">Die Kaderplanung für den Nachwuchs findet im Sommer statt (Sommerpause, Phase „Sommertraining“): Dann stellt der Nachwuchsleiter den neuen Jahrgang vor und schlägt die Kader für die kommende Saison vor.</p>;
+  }
+  const groups: { id: YouthTeam | 'pro'; title: string; hint: string }[] = [
+    { id: 'u17', title: `U17 ${season}/${String(season + 1).slice(2)}`, hint: `Neue aus dem Jahrgang ${season - 15} und wer in der U17 bleibt` },
+    { id: 'u20', title: `U20 ${season}/${String(season + 1).slice(2)}`, hint: 'Aufrücker aus der U17 und wer in der U20 bleibt' },
+    { id: 'pro', title: 'Aus der U20 heraus', hint: 'Fördervertrag bei den Profis oder Abschied (vereinslos)' },
+  ];
+  return (
+    <div className="stack" data-tour="yo-plan">
+      {!compact && <p className="muted small">Der Nachwuchsleiter hat seine Empfehlung vorbelegt – ändere nur, wo du anders entscheiden willst. Umgesetzt wird beim Saisonwechsel. Wer nicht übernommen wird, verlässt den Verein (ab 17 vereinslos).</p>}
+      <div className="row-between"><span /><button className="btn small ghost" onClick={youthRecommend}>Empfehlung wiederherstellen</button></div>
+      {groups.map((g) => {
+        const list = all.filter((p) => nextYouthTeam(p, season) === g.id).sort((a, b) => youthStars(world, club, b) - youthStars(world, club, a) || overall(b) - overall(a));
+        if (!list.length) return null;
+        const kept = list.filter((p) => p.youth!.keep !== false);
+        const pos = (pred: (p: Player) => boolean) => kept.filter(pred).length;
+        const over = g.id !== 'pro' && kept.length > ACADEMY.ROSTER;
+        return (
+          <section key={g.id} className="card flush">
+            <h3 className="card-title">{g.title} <span className={`small ${over ? 'loss' : 'muted'}`}>{kept.length}{g.id !== 'pro' ? `/${ACADEMY.ROSTER}` : ''} · T {pos((p) => p.position === 'G')} · V {pos((p) => p.position === 'LD' || p.position === 'RD')} · S {pos((p) => p.position !== 'G' && p.position !== 'LD' && p.position !== 'RD')}</span></h3>
+            <p className="muted small pad">{g.hint}{over ? ' – zu viele: die schwächsten gehen beim Saisonwechsel.' : ''}</p>
+            <table className="stats youth-plan">
+              <thead><tr><th>Pos</th><th>Spieler</th><th>Alter</th><th>Stärke</th><th>Talent</th><th>Saison</th><th>{g.id === 'pro' ? 'Fördervertrag' : 'übernehmen'}</th></tr></thead>
+              <tbody>
+                {list.map((p) => {
+                  const keep = p.youth!.keep !== false;
+                  const rep = p.youth!.team === 'cand' ? talentReport(world, club.id, p) : null;
+                  return (
+                    <tr key={p.id} className={keep ? '' : 'muted'}>
+                      <td><span className={`pos pos-${p.position}`}>{p.position}</span></td>
+                      <td data-tip={rep?.quote}><PlayerName p={p} />{p.youth!.team === 'cand' ? <span className="tag small">neu</span> : null}</td>
+                      <td>{season - Number(p.birthDate.slice(0, 4))}</td>
+                      <td>{fmt1(toDisplay1(overall(p)))}</td>
+                      <td><Stars value={youthStars(world, club, p)} /></td>
+                      <td className="muted small">{p.youth!.team === 'cand' ? 'U15' : `${p.youth!.gp} Sp · ${p.youth!.g + p.youth!.a} Pkt`}</td>
+                      <td><label className="switch"><input type="checkbox" checked={keep} onChange={(e) => setYouthKeep(p.id, e.target.checked)} /> {keep ? 'ja' : 'nein'}</label></td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </section>
+        );
+      })}
+    </div>
+  );
+}

@@ -1,4 +1,5 @@
 import { youthDevFactors } from './academy.ts';
+import { ACADEMY } from './config/youth.ts';
 import { compOf, fixturesOfClub, levelOfClub } from './leagues.ts';
 import type { World, Player, SkaterAttribute, GoalieAttribute, News, TestDay } from '@ehm/schema';
 import { SKATER_ATTRIBUTES, GOALIE_ATTRIBUTES } from '@ehm/schema';
@@ -191,6 +192,8 @@ export function developPlayer(world: World, p: Player, date: string, share: numb
   // Entwicklungssprung im Sommer
   const jump = declineShare > 0 && gap > 12 && ageG <= 23 && hash01(`${tag}:${p.id}:sprung`) < DEV.JUMP_CHANCE * f.talent;
   if (jump) growth += gap * 0.25;
+  // Jugendspieler (S-01): Zuwachs je Jahr begrenzt
+  if (p.youth && !p.contract) growth = Math.min(growth, ACADEMY.MAX_GAIN_YEAR * share);
   // Liga: Grenze (darüber kaum Wachstum) und schnellere Entwicklung starker Spieler oben;
   // im Sommer zählt schon der neue Verein (Vertrag ab der nächsten Saison)
   const devClub = declineShare > 0 ? p.nextContract?.clubId ?? p.contract?.clubId : p.contract?.clubId;

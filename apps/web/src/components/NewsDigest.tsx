@@ -15,7 +15,7 @@ import { PendingEventCard } from '../views/club/Events.tsx';
 import { digestHold, groupOff, setGroupOff } from '../digest.ts';
 import { EiszeitPopup } from './Eiszeit.tsx';
 
-type Tab = 'overview' | 'roster' | 'lineup' | 'tactics' | 'training' | 'match' | 'league' | 'staff';
+import type { Tab } from '../App.tsx';
 
 /** Darstellung je Gruppe: Bild und Sprung in den passenden Reiter */
 const LOOK: Record<NewsGroup, { img: string; tab: Tab; go: string }> = {
@@ -26,7 +26,7 @@ const LOOK: Record<NewsGroup, { img: string; tab: Tab; go: string }> = {
   sponsors: { img: 'ui/tab-sponsoren', tab: 'overview', go: 'Zum Verein › Sponsoren' },
   staff: { img: 'ui/tab-staff', tab: 'staff', go: 'Zum Staff' },
   summer: { img: 'summer/saisonfinale', tab: 'match', go: 'Zur Sommerpause' },
-  youth: { img: 'summer/talenteabend', tab: 'roster', go: 'Zum Nachwuchs' },
+  youth: { img: 'summer/talenteabend', tab: 'youth', go: 'Zum Nachwuchs' },
   other: { img: 'ui/leer-nachrichten', tab: 'match', go: 'Zur Woche' },
 };
 const ORDER: NewsGroup[] = ['injuries', 'events', 'market', 'finance', 'sponsors', 'staff', 'summer', 'youth', 'other'];

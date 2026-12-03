@@ -10,6 +10,7 @@ import { TrainingView } from './views/training/Training.tsx';
 import { Matchday } from './views/matchday/Matchday.tsx';
 import { League } from './views/league/League.tsx';
 import { StaffView } from './views/staff/StaffView.tsx';
+import { YouthView } from './views/youth/YouthView.tsx';
 import { UiProvider } from './ui.tsx';
 import { Workshop } from './views/workshop/Workshop.tsx';
 import { Scene } from './components/Scene.tsx';
@@ -24,15 +25,16 @@ import { pageGuide } from './tutorial/pages.ts';
 import { NewsDigest } from './components/NewsDigest.tsx';
 import { loadUiFlag, saveUiFlag } from './store/persistence.ts';
 
-export type Tab = 'overview' | 'roster' | 'lineup' | 'tactics' | 'training' | 'staff' | 'match' | 'league';
+export type Tab = 'overview' | 'roster' | 'youth' | 'lineup' | 'tactics' | 'training' | 'staff' | 'match' | 'league';
 /** Hauptmenü bei jedem Start; Vereinswahl für ein neues Spiel; Editor als eigener Bildschirm */
 type Screen = 'menu' | 'game' | 'editor' | 'lab';
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'overview', label: 'Verein', icon: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z' },
   { id: 'roster', label: 'Kader', icon: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14.5c2 .6 3.2 2.5 3.5 5.5' },
+  { id: 'youth', label: 'Nachwuchs', icon: 'M12 7a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM7 23v-6l-2-1 2-6h10l2 6-2 1v6M12 10v13' },
+  // Reihen und Taktik als ein Reiter (Entscheidung Matthias 03.12.2026); die Taktik bleibt intern ein eigener Tab (Touren, Links)
   { id: 'lineup', label: 'Reihen', icon: 'M4 6h16M4 12h16M4 18h16' },
-  { id: 'tactics', label: 'Taktik', icon: 'M4 4h16v16H4zM7 7l3 3m0-3l-3 3M15 16.5a1.5 1.5 0 1 0 0-.01M9.5 15c2.5-4 5-5.5 7.5-6.5M15 7.5l2 1.5-1 2' },
   { id: 'training', label: 'Training', icon: 'M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12' },
   { id: 'staff', label: 'Staff', icon: 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1M17 4l1.5 1.5L21 3' },
   { id: 'match', label: 'Woche', icon: 'M4 9c0-1.7 3.6-3 8-3s8 1.3 8 3v5c0 1.7-3.6 3-8 3s-8-1.3-8-3zM4 9c0 1.7 3.6 3 8 3s8-1.3 8-3' },
@@ -98,8 +100,16 @@ export function App() {
       <main className="content">
         {tab === 'overview' && <Overview go={setTab} />}
         {tab === 'roster' && <Roster />}
-        {tab === 'lineup' && <Lineup />}
-        {tab === 'tactics' && <TacticsView />}
+        {tab === 'youth' && <YouthView go={setTab} />}
+        {(tab === 'lineup' || tab === 'tactics') && (
+          <div className="stack">
+            <div className="segmented small-seg lineup-switch" data-tour="lineup-switch">
+              <button className={tab === 'lineup' ? 'on' : ''} onClick={() => setTab('lineup')}>Reihen</button>
+              <button className={tab === 'tactics' ? 'on' : ''} onClick={() => setTab('tactics')}>Taktik</button>
+            </div>
+            {tab === 'lineup' ? <Lineup /> : <TacticsView />}
+          </div>
+        )}
         {tab === 'training' && <TrainingView />}
         {tab === 'match' && <Matchday onLeague={() => setTab('league')} onLineup={() => setTab('lineup')} />}
         {tab === 'league' && <League />}
@@ -111,7 +121,7 @@ export function App() {
           <span>Menü</span>
         </button>
         {TABS.map((t) => (
-          <button key={t.id} data-tour={`tab-${t.id}`} className={tab === t.id ? 'active' : ''} onClick={() => { if (t.id !== tab) sound.play('click'); setTab(t.id); }}>
+          <button key={t.id} data-tour={`tab-${t.id}`} className={tab === t.id || (t.id === 'lineup' && tab === 'tactics') ? 'active' : ''} onClick={() => { if (t.id !== tab) sound.play('click'); setTab(t.id); }}>
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true" strokeLinecap="round" strokeLinejoin="round">
               <path d={t.icon} />
             </svg>

@@ -46,7 +46,7 @@ export const PAGE_GUIDES: PageGuide[] = [
       { target: 'page-banner', title: 'Finanzen', text: 'Hier behältst du das Geld im Blick: was reinkommt, was rausgeht und wo dein Konto am Saisonende landet. Der Vorstand misst dich daran.' },
       { target: 'fin-kpis', title: 'Die vier Kennzahlen', text: 'Kontostand heute, die Hochrechnung bis Saisonende, das Ergebnis bisher und dein Etat. Wichtig ist vor allem die Hochrechnung: Steht da ein Minus, solltest du gegensteuern.' },
       { target: 'season-calc', title: 'Saisonkalkulation', text: 'Am Saisonanfang legst du fest, womit du rechnest – Zuschauer, Playoffs, Prämien, Reserve. Das Spiel rechnet daraus jede Position durch. Einmal festgeschrieben, siehst du die ganze Saison Plan, Ist und Hochrechnung nebeneinander.' },
-      { target: 'investments', title: 'Investitionen', text: 'Nachwuchs und Marketing kannst du in drei Stufen fördern. Mehr Nachwuchs bringt bessere Talente beim nächsten Jahrgang, mehr Marketing treuere Fans. Beides kostet laufend Geld – lohnt sich eher langfristig.' },
+      { target: 'investments', title: 'Investitionen', text: 'Marketing kannst du in drei Stufen fördern – mehr Marketing macht die Fans treuer, kostet aber laufend Geld. Die Jugend steuerst du im Reiter Nachwuchs über die Akademie.' },
       { target: 'fin-liquidity', title: 'Liquidität', text: 'Der Verlauf deines Kontos über die Saison, gestrichelt die Prognose. So siehst du früh, ob es in einem Monat eng wird – etwa im Sommer, wenn keine Heimspiele Geld bringen.' },
       { target: 'fin-payroll', title: 'Gehaltsetat', text: 'Gehälter, Nebenleistungen und Staff gegen deinen Gehaltsrahmen. Überziehst du ihn, verliert der Vorstand jeden Monat Vertrauen – und wer aufsteigen will, darf ihn höchstens um 5 % überziehen und muss die Saison im Plus beenden (Aufstiegslizenz).' },
       { target: 'fin-ledger', title: 'Einnahmen und Ausgaben', text: 'Jede Position einzeln: Tickets, Sponsoren, Medien, Gehälter, Reisen und so weiter. Gut, um herauszufinden, wo das Geld wirklich hingeht.' },
@@ -137,12 +137,45 @@ export const PAGE_GUIDES: PageGuide[] = [
       { target: 'sc-list', title: 'Wissensstand', text: 'Die Punkte zeigen, wie gut du einen Spieler kennst. Wenig Wissen heißt: Stärke und Talent sind nur grob geschätzt. Erst bei vollem Wissen siehst du die echten Werte.' },
     ],
   },
+  // ——— Nachwuchs (S-01) ———
   {
-    id: 'roster.youth', tab: 'roster', sub: 'youth', group: 'Kader', title: 'Nachwuchs',
+    id: 'youth.overview', tab: 'youth', sub: 'overview', group: 'Nachwuchs', title: 'Nachwuchs: Übersicht',
     steps: [
-      { target: 'page-banner', title: 'Nachwuchs', text: 'Deine Talente aus dem eigenen Nachwuchs. Eigengewächse sind günstig, machen die Fans treuer – und manchmal wird aus einem 17-Jährigen ein Star.' },
-      { target: 'yo-class', title: 'Nachwuchsjahrgang', text: 'Die Talente des aktuellen Jahrgangs. Mit einem Fördervertrag holst du sie in den Kader, mit „Freigeben“ lässt du sie gehen. Wie gut die Jahrgänge sind, hängt auch von deiner Investition in den Nachwuchs ab.' },
-      { target: 'yo-young', title: 'Junge Spieler im Kader', text: 'Deine Spieler bis 21. Sie entwickeln sich am schnellsten – vor allem mit Eiszeit, einem guten Trainer und Einzeltraining.' },
+      { target: 'page-banner', title: 'Deine Akademie', text: 'Hier wächst deine Zukunft heran: U17 und U20 mit echten Spielern, darunter die Basis-Teams. Jugendarbeit ist ein langer Weg – wer dranbleibt, bekommt günstige Eigengewächse, treue Fans und ab und zu ein Ausnahmetalent.' },
+      { target: 'yo-kpis', title: 'Die drei Größen', text: 'Zulauf (wie viele kommen), Talent (wie viel Potenzial sie mitbringen) und Entwicklung (wie gut sie wachsen). Dazu der Ruf, der langsam mitwächst und neue Talente anzieht.' },
+      { target: 'yo-warn', title: 'Baustellen', text: 'Fehlt ein Trainer, ein Jugendscout oder sind zu wenige Übungsleiter da, steht es hier – mit dem Weg dorthin.' },
+      { target: 'yo-teams', title: 'Teams', text: 'Wo U17 und U20 in ihren Nachwuchsligen stehen und wie groß die Basis ist.' },
+    ],
+  },
+  {
+    id: 'youth.teams', tab: 'youth', sub: 'teams', group: 'Nachwuchs', title: 'Nachwuchs: Teams und Ligen',
+    steps: [
+      { target: 'page-banner', title: 'Nachwuchsligen', text: 'U17 und U20 spielen in drei Stufen mit Auf- und Abstieg. Je höher die Liga, desto besser entwickeln sich deine Talente.' },
+      { target: 'yo-table', title: 'Tabelle', text: 'Gespielt wird wöchentlich parallel zu den Profis. Meister und Absteiger erfährst du am Saisonende.' },
+    ],
+  },
+  {
+    id: 'youth.roster', tab: 'youth', sub: 'roster', group: 'Nachwuchs', title: 'Nachwuchs: Kader U17/U20',
+    steps: [
+      { target: 'page-banner', title: 'Deine Jugendspieler', text: 'Je Team bis zu 23 Spieler. Die Sterne sind die Einschätzung deines Nachwuchsleiters – mit guten Jugendscouts liegt er seltener daneben.' },
+      { target: 'yo-roster', title: 'Hochziehen', text: 'Ab 17 kannst du Spieler für einen Monat zu den Profis holen – bei Personalnot oder damit sie Profiluft schnuppern. Sie zählen nicht für Kader- und Ausländerregeln, höchstens drei gleichzeitig.' },
+    ],
+  },
+  {
+    id: 'youth.academy', tab: 'youth', sub: 'academy', group: 'Nachwuchs', title: 'Nachwuchs: Akademie',
+    steps: [
+      { target: 'page-banner', title: 'Akademie', text: 'Hier stellst du die Hebel ein. Alles kostet laufend Geld und wirkt über Jahre.' },
+      { target: 'yo-build', title: 'Bauten', text: 'Weitere Eisflächen bringen mehr Basis-Teams und damit mehr Auswahl, ein Internat holt Talente von außerhalb, das Leistungszentrum hilft der Entwicklung. Gebaut wird bis zum nächsten Saisonstart, bezahlt über eine Rate.' },
+      { target: 'yo-ops', title: 'Betrieb', text: 'Wohnraum, Ausrüstung und Übungsleiter. Für jedes Team sollte ein Übungsleiter da sein, sonst leidet die Entwicklung und mehr Jugendliche hören auf.' },
+      { target: 'yo-staff', title: 'Trainer und Scouts', text: 'Nachwuchstrainer und Jugendscouts stellst du im Staff ein. Der Beste übernimmt die U20.' },
+      { target: 'yo-cost', title: 'Kosten', text: 'Was die Jugend im Jahr kostet. Alles steht auch in den Finanzen unter „Nachwuchs“.' },
+    ],
+  },
+  {
+    id: 'youth.talents', tab: 'youth', sub: 'talents', group: 'Nachwuchs', title: 'Nachwuchs: Kaderplanung',
+    steps: [
+      { target: 'page-banner', title: 'Kaderplanung', text: 'Im Sommer stellt der Nachwuchsleiter den neuen Jahrgang vor und schlägt die Kader für die kommende Saison vor.' },
+      { target: 'yo-plan', title: 'Übernehmen oder nicht', text: 'Alles ist mit seiner Empfehlung vorbelegt – du änderst nur, wo du anders entscheiden willst. Wer aus der U20 herauswächst, bekommt einen Fördervertrag bei den Profis oder geht.' },
     ],
   },
   // ——— Reihen ———
