@@ -1,6 +1,6 @@
 # Backlog – einzige Liste offener Punkte
 
-Stand: 02.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdokumenten bzw. im Claude-Projekt.
+Stand: 03.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdokumenten bzw. im Claude-Projekt.
 
 ## Regeln (Entscheidung Matthias 30.11.2026)
 
@@ -23,6 +23,7 @@ _leer – L-02 online 03.12.2026; nächste Triage, dann S-01 → S-02._
 - **W-16** Weniger Sponsorentermine (Wunsch Matthias 02.12.2026): 16–20 Pflichttermine pro Saison sind spielerisch eher nervig – deutlich weniger Termine, dafür je Termin mehr Gewicht (Wert beim Verhandeln, Abzug bei Fehlen), Sponsoreinnahmen gesamt etwa gleich halten · S–M · `core/sponsors/`, `config/sponsors.ts`, Termine `content/events/termine.ts`, `docs/sponsoring.md`
 - **L-03** (Freigabe Feature-Pause Matthias 02.12.2026) Three Stars mit Wirkung: Moral +1 für den 1. Stern, Sterne-Wertung je Saison im Profil und bei den Ehrungen · S · Projekt `live-spiel.md` §5 (ändert Verhalten → `check:full --save`)
 - **G-07** Stadtbilder für die 26 Oberliga-Städte (bis dahin Typ-Bilder) · S · Bilder liefert Matthias
+- **G-08** Keine doppelten Gesichter im selben Kader (aufgefallen bei Porträts 400, 03.12.2026): beim Erzeugen der Welt und neuer Spieler ein im Kader schon vergebenes Gesicht neu ziehen · S · `core/faces.ts`, `data/generator.ts`
 
 **Aus Matthias' eigenem Test (2 Saisons, 30.11.2026)**
 
