@@ -17,7 +17,7 @@ import { FormStrip } from '../../components/FormStrip.tsx';
 import { portraitUrl } from '../../portraits.ts';
 import { PageBanner } from '../../components/Scene.tsx';
 import { useSubPage } from '../../guide.tsx';
-import { arenaImage, cityImage } from '../../images.ts';
+import { arenaPhoto, cityImage } from '../../images.ts';
 
 export function Overview({ go }: { go: (t: Tab) => void }) {
   const [mode, setMode] = useSubPage<'club' | 'finances' | 'stadium' | 'venue' | 'sponsors' | 'location'>('overview', 'club');
@@ -29,8 +29,8 @@ export function Overview({ go }: { go: (t: Tab) => void }) {
     : mode === 'club' ? <PageBanner img="ui/tab-verein" title={club.name} sub="Übersicht" help={help} />
     : mode === 'location' ? <PageBanner img={cityImage(club.city, cls)} title={club.city} sub={`${CITY_CLASS_TEXT[cls]}${leagueOfClub(world, club.id).region ? ` · ${club.region === 'north' ? 'Norden' : 'Süden'}` : ''}`} help={help} />
     : mode === 'finances' ? <PageBanner img="ui/tab-verein" title="Finanzen" sub={club.name} help={help} />
-    : mode === 'stadium' ? <PageBanner img={arenaImage(club.arena.capacity)} title={club.arena.name} sub={`Stadion · ${club.arena.capacity.toLocaleString('de-DE')} Plätze`} help={help} />
-    : mode === 'venue' ? <PageBanner img={club.venue.builds.length ? 'stadium/baustelle' : arenaImage(club.arena.capacity)} title={club.arena.name} sub="Halle & Ausbau" help={help} />
+    : mode === 'stadium' ? <PageBanner img={arenaPhoto(club.arena.capacity, club.venue.comfort, club.venue.facilities.vip)} title={club.arena.name} sub={`Stadion · ${club.arena.capacity.toLocaleString('de-DE')} Plätze`} help={help} />
+    : mode === 'venue' ? <PageBanner img={club.venue.builds.length ? 'stadium/baustelle' : arenaPhoto(club.arena.capacity, club.venue.comfort, club.venue.facilities.vip)} title={club.arena.name} sub="Halle & Ausbau" help={help} />
     : <PageBanner img="ui/tab-sponsoren" title="Sponsoren" sub={club.name} help={help} />;
   return (
     <div className="stack">

@@ -114,6 +114,6 @@ Ganz am Ende: **G-02** Sponsoren auf Bande und Eis · M (Logos und Vorlagen lieg
 - Entwickler-Labor im Hauptmenü vor der Freigabe für Testspieler ausblenden (`views/menu/MainMenu.tsx`, Matthias 02.12.2026)
 
 - **Bilder Nachwuchs erzeugen** (ChatGPT, Matthias 03.12.2026 – gerade Nutzungslimit): Pakete 24–27 nach Projekt `bilder-nachwuchs.md` (Seitenköpfe, Bauten, Teams, Meldungen); dazu **Paket 28** (Nachwuchs-Events, Feed, Magazin-Rubrik) – Prompt steht im selben Projektdokument
-- **Bilder Halle & Stadion erzeugen** (Wunsch Matthias 03.12.2026): Pakete 29–31 nach Projekt `bilder-stadion.md` (Reiter Halle, Besitz/Baustellen, Räume und Komfort je Stufe, Feed-Fotos, Meldungen, Magazin-Rubrik „Rund ums Stadion“)
+- **Bilder Halle & Stadion erzeugen** (Wunsch Matthias 03.12.2026): Pakete 29–31 nach Projekt `bilder-stadion.md` (Reiter Halle, Besitz/Baustellen, Räume und Komfort je Stufe, Feed-Fotos, Meldungen, Magazin-Rubrik „Rund ums Stadion“); dazu **Paket 32 Fotoansicht der Halle** (5 Größen × 5 Komfortstufen = 25 Fotos, Projekt `bilder-stadion-fotos.md`; Einbau vorbereitet: `arenaPhoto` in `web/src/images.ts`, fehlende Fotos → bisheriges Hallenbild)
 - Sounds Paket 2 erzeugen (`sound-liste.md`)
 - Einplanung E-01 und E-02
