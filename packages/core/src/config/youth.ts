@@ -98,6 +98,11 @@ export const ACADEMY = {
   COACHES: 3,
   /** KI: Jugendkosten-Ziel = Anteil am Etat × Vereinstyp (wie bisher COSTS.YOUTH_*); Ausbau bei Kosten unter UP, Abbau über DOWN */
   AI_UP: 0.85, AI_DOWN: 1.3,
+  /**
+   * S-02b (Matthias 03.12.2026): KI steckt Überschuss in die Akademie – liegt der Kontostand über AI_SURPLUS_FROM × Etat, steigt ihr Kostenziel
+   * um AI_SURPLUS_PER × (Anteil darüber), höchstens × AI_SURPLUS_MAX. Spanne FROM 0,1–0,3, MAX 1–2,5
+   */
+  AI_SURPLUS_FROM: 0.15, AI_SURPLUS_PER: 3, AI_SURPLUS_MAX: 2,
 } as const;
 
 /**

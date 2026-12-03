@@ -78,5 +78,7 @@ export const ClubVenueSchema = z.object({
   loans: z.array(VenueLoanSchema).default([]),
   /** Betreiberhalle (S-02b): Mietaufschlag je Saison aus Ausbauten des Betreibers (dauerhaft) */
   operatorRent: z.number().int().nonnegative().default(0),
+  /** Lizenzauflagen (S-02b): Frist – bis zum Ende dieser Saison müssen die Mindeststufen der Liga erreicht sein (null = wird beim Laden gesetzt) */
+  licenceUntil: z.number().int().nullable().default(null),
 });
 export type ClubVenue = z.infer<typeof ClubVenueSchema>;

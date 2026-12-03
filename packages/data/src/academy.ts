@@ -371,7 +371,9 @@ function youthTrait(world: World, club: Club, p: Player, team: YouthTeam, rng: R
 /** KI: Ausbau, wenn Geld da ist und die Kosten unter dem bisherigen Jugendbudget liegen; Abbau bei Geldnot; neue Teamstärken */
 function aiAcademy(world: World, club: Club, season: number, rng: Rng): World {
   let c = club;
-  const target = youthTarget(c);
+  // Überschuss in die Akademie (S-02b): Kostenziel steigt mit dem Kontostand über der Reserve
+  const over = c.finances.balance / Math.max(1, c.finances.budget) - A.AI_SURPLUS_FROM;
+  const target = youthTarget(c) * Math.min(A.AI_SURPLUS_MAX, 1 + Math.max(0, over) * A.AI_SURPLUS_PER);
   const cost = academyCost(c, season).total;
   if (c.finances.balance < -0.05 * c.finances.budget || cost > target * A.AI_DOWN) {
     // Abbau ohne Bauten: Ausrüstung, Übungsleiter, Gastfamilien – S-02b (Langzeit-Test 03.12.2026): nach einem Abstieg blieb die Akademie

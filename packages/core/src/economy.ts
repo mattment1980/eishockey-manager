@@ -1,4 +1,4 @@
-import { compOf, fixturesOfClub, leagueOfClub } from './leagues.ts';
+import { compOf, fixturesOfClub, leagueOfClub, levelOfClub } from './leagues.ts';
 import { logeIncome } from './venue/loges.ts';
 import { pressMedia } from './venue/effects.ts';
 import type { World, Club, Fixture, News } from '@ehm/schema';
@@ -24,6 +24,10 @@ import { expectedTravel, mediaOwnIncome, salesPerExtraGame } from './business/co
 import { aiBusinessChoice } from './business/ai.ts';
 import { securityAfterGame, adminMishap } from './business/incidents.ts';
 import { COSTS } from './config/economy.ts';
+import { venueShortfalls, licenceGrace } from './venue/requirements.ts';
+import { FACILITY_LABEL } from './venue/layout.ts';
+import { ROOMS } from './config/venue.ts';
+import { seasonLabel } from './history.ts';
 import { updateClub } from './update.ts';
 
 /**
@@ -139,6 +143,14 @@ export function beginSeasonFinances(world: World): World {
       inv = { youth: lvl, marketing: c.business?.office.marketing ?? lvl };
     }
     const salaryBudget = frameFor({ ...c, investments: inv });
+    // Lizenzauflagen der Halle (S-02b): Hinweis an den Manager zu Saisonbeginn
+    const short = isHuman(c) ? venueShortfalls(c, levelOfClub(world, c.id)) : [];
+    if (short.length) {
+      const lv = levelOfClub(world, c.id);
+      const list = short.map((s) => `${s.key === 'comfort' ? 'Komfort' : FACILITY_LABEL[s.key]} Stufe ${s.need} (jetzt ${s.have})`).join(', ');
+      const grace = licenceGrace(c, world.season);
+      news.push({ date: world.date, kind: 'info', mine: true, topic: 'finance.licence', text: `Lizenzauflagen der Liga für die Halle: ${list}. ${grace ? `Frist bis Saisonende ${seasonLabel(c.venue.licenceUntil ?? world.season)} – danach ${fmtK(ROOMS.LICENCE_FINE[lv] ?? 0)} Strafe je fehlender Auflage und Saison.` : `Die Frist ist abgelaufen: ${fmtK((ROOMS.LICENCE_FINE[lv] ?? 0) * short.length)} Strafe je Saison, bis alles erfüllt ist.`} Ausbau unter Verein › Halle.` });
+    }
     // Abschlussbilanz der abgelaufenen Saison sichern, bevor das Monatsbuch geleert wird (W-09)
     const history = closingBalance(c, isHuman(c));
     return {
@@ -256,6 +268,10 @@ export function closeMonth(world: World, month: string, place: (clubId: string) 
     if (fm.rent) x = book(x, month, 'arena', -fm.rent);
     const own = mediaOwnIncome(world, c) / 12;
     if (own) x = book(x, month, 'mediaOwn', own);
+    // Ligaumlage (S-02b): Anteil an den Einnahmen dieses Monats
+    const levyRate = COSTS.LEAGUE_LEVY[levelOfClub(world, c.id)] ?? 0;
+    const monthIncome = Object.entries(x.finances.ledger.find((m) => m.month === month)?.items ?? {}).filter(([k, v]) => v > 0 && INCOME.includes(k as LedgerCategory) && k !== 'subsidy').reduce((t, [, v]) => t + v, 0);
+    if (levyRate && monthIncome > 0) x = book(x, month, 'levy', -monthIncome * levyRate);
     const mishap = adminMishap(world, x, month);
     x = mishap.club;
     if (mishap.news) news.push(mishap.news);

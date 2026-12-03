@@ -44,14 +44,20 @@ export const COSTS = {
   /**
    * KI-Vereine zahlen mindestens den Nachwuchs-Richtwert (Anteil am Etat × Typ × Investitionsstufe) wie vor S-02b.
    * S-02b wollte ihn abschaffen; Langzeit-Test 03.12.2026 (3 Welten × 10 Saisons): ohne ihn fließt das Geld in Gehälter, Personalanteil Liga 1
-   * 66 % statt 59 %, Sanierungsfälle 6,0 statt 4,0 je Sommer. Vorerst an, bis Matthias entscheidet (Alternative: Überschuss in die Akademie)
+   * 66 % statt 59 %, Sanierungsfälle 6,0 statt 4,0 je Sommer. Matthias 03.12.2026: aus – stattdessen Ligaumlage, Lizenzauflagen und
+   * Überschuss in die Akademie (ACADEMY.AI_SURPLUS_*). true nur noch zum Vergleich im Labor
    */
-  AI_YOUTH_FLOOR: true,
+  AI_YOUTH_FLOOR: false,
   YOUTH_PROFILE: { tradition: 1.05, corporate: 0.95, patron: 0.85, development: 1.4, promoted: 0.75 } as Record<'tradition' | 'corporate' | 'patron' | 'development' | 'promoted', number>,
   /**
    * Spieltagsbetrieb je Heimspiel (Eis, Energie, Sanitäter, Einlass): Grundbetrag + je Zuschauer; Derby/Playoffs × HIGH_RISK.
    * S-02b (03.12.2026): 2,5 → 1,5 je Zuschauer – Security ist jetzt eigener Posten (config/business.ts SECURITY.PER_FAN 1,0)
    */
+  /**
+   * Ligaumlage (S-02b, Matthias 03.12.2026): Anteil der Einnahmen an Liga und Verband je Ligaebene – Hebel gegen zu viel Geld auf dem Konto,
+   * trifft Liga 1 am stärksten und wächst mit dem Erfolg. Spanne 0–0,04
+   */
+  LEAGUE_LEVY: { 1: 0.02, 2: 0.01, 3: 0.005 } as Record<number, number>,
   GAMEDAY_BASE: 1_000, GAMEDAY_PER_FAN: 1.5, HIGH_RISK: 1.25,
   /** Ticketing-Gebühren des Online-Anbieters auf Ticketeinnahmen. S-02b (Matthias 03.12.2026): 0,035 → 0,02. Spanne 0,015–0,04 */
   TICKET_FEE: 0.02,

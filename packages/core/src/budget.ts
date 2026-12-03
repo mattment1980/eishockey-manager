@@ -4,7 +4,7 @@
  */
 import { logeIncome } from './venue/loges.ts';
 import type { Club, SeasonPlan, World } from '@ehm/schema';
-import { fixturesOfClub, leagueOfClub } from './leagues.ts';
+import { fixturesOfClub, leagueOfClub, levelOfClub } from './leagues.ts';
 import { monthKey, monthsBetween } from './calendar.ts';
 import { payrollOf, creditLine, E, INCOME, EXPENSE, type LedgerCategory } from './economy.ts';
 import { venueRental } from './venue/money.ts';
@@ -16,7 +16,7 @@ import { hasPatron } from './backers.ts';
 import { expectedHomeGame } from './stadium/index.ts';
 import { ST } from './stadium/constants.ts';
 import { posGroup } from './positions.ts';
-import { CALC } from './config/economy.ts';
+import { CALC, COSTS } from './config/economy.ts';
 import { updateClub } from './update.ts';
 
 export type PlanAssumptions = Pick<SeasonPlan, 'attendance' | 'playoffs' | 'bonus' | 'reserve'>;
@@ -116,6 +116,8 @@ export function seasonCalc(world: World, clubId: string, a: PlanAssumptions, mod
     rental: venueRental(club) * share,
     loges: logeIncome(world, club).total * share,
   };
+  // Ligaumlage (S-02b): Anteil an den geplanten Einnahmen (ohne Zuschüsse)
+  lines.levy = -INCOME.filter((k) => k !== 'subsidy').reduce((t, k) => t + Math.max(0, lines[k] ?? 0), 0) * (COSTS.LEAGUE_LEVY[levelOfClub(world, clubId)] ?? 0);
   for (const k of Object.keys(lines) as LedgerCategory[]) lines[k] = Math.round(lines[k]! / 1000) * 1000;
   const reserve = mode === 'season' ? -Math.round((club.finances.budget * CALC.RESERVE[a.reserve]) / 10_000) * 10_000 : 0;
   const income = INCOME.reduce((t, k) => t + (lines[k] ?? 0), 0);

@@ -9,7 +9,7 @@ import {
   venueOptions, orderVenueBuild, venueUpkeep, loanRates, venueRental, annuity, closedShare, buildAt, blockLabel, totalSeats,
   SIDES, TIERS, VENUE, SIDE_LABEL, KIND_LABEL, FACILITY_LABEL, FACILITY_HINT, LEVEL_LABEL, COMFORT_LABEL, COMFORT_HINT, OWNERSHIP_LABEL, OWNERSHIP_HINT,
   logeIncome, awayMin, levelOfClub,
-  formatDate, fmtK, fmtNum, type VenueOption, type Funding, OPERATOR,
+  formatDate, fmtK, fmtNum, type VenueOption, type Funding, OPERATOR, venueShortfalls, licenceGrace, ROOMS, seasonLabel,
 } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { Scene } from '../../components/Scene.tsx';
@@ -242,7 +242,13 @@ export function VenueView() {
     const away = have < need ? { bad: true, text: `Stufe ${have} – Pflicht ${need}`, tip: 'Unter dem Standard der Liga: Strafe je Saison und keine Aufstiegslizenz. In Komfort und Räume ausbauen.' }
       : up !== null && have < up ? { bad: false, text: `erfüllt · Aufstieg: Stufe ${up}`, tip: `Für die Lizenz der höheren Liga braucht ihr Stufe ${up} (fertig oder bis zum Saisonstart gebaut).` }
       : { bad: false, text: have === need ? 'erfüllt (Heimvorteil)' : 'erfüllt', tip: have === need ? 'Genau auf dem Pflichtstandard: Gäste fühlen sich nicht zu wohl – ein kleiner Heimvorteil.' : 'Über dem Pflichtstandard: komfortabel für die Gäste.' };
-    return { upkeep: venueUpkeep(club), rates: loanRates(club.venue, world.season), rental: venueRental(club), loges: logeIncome(world, club), away };
+    // Lizenzauflagen der Liga (S-02b)
+    const short = venueShortfalls(club, lv);
+    const grace = licenceGrace(club, world.season);
+    const lic = !short.length ? { bad: false, text: 'erfüllt', tip: 'Alle Mindeststufen der Liga für Räume und Komfort sind erfüllt.' }
+      : { bad: !grace, text: grace ? `${short.length} offen · Frist Saisonende ${seasonLabel(club.venue.licenceUntil ?? world.season)}` : `${short.length} offen · Strafe ${fmtK(short.length * (ROOMS.LICENCE_FINE[lv] ?? 0))}/Saison`,
+        tip: `Fehlt: ${short.map((s) => `${s.key === 'comfort' ? 'Komfort' : FACILITY_LABEL[s.key]} Stufe ${s.need} (jetzt ${s.have})`).join(', ')}. ${grace ? 'Nach einem Aufstieg habt ihr bis zum Ende der ersten Saison Zeit.' : 'Die Strafe läuft, bis alles gebaut ist.'} In einer Betreiberhalle zieht der Betreiber bei Auflagen mit.` };
+    return { upkeep: venueUpkeep(club), rates: loanRates(club.venue, world.season), rental: venueRental(club), loges: logeIncome(world, club), away, lic };
   }, [club, world]);
   if (!club || !money) return null;
   const v = club.venue;
@@ -262,6 +268,7 @@ export function VenueView() {
         {money.rental > 0 && <div className="kpi" data-tip="Konzerte und Messen in der eigenen Halle"><span>Vermietung / Saison</span><strong className="up">{fmtK(money.rental)}</strong></div>}
         {money.loges.loges > 0 && <div className="kpi" data-tip={`Logen werden für die ganze Saison an Firmen vermietet – je ${fmtK(money.loges.perLoge)}. Wie viele weggehen, hängt am Ansehen bei Sponsoren und an der Treue der Business-Fans.`}><span>Logen vermietet</span><strong>{money.loges.rented} von {money.loges.loges} · {fmtK(money.loges.total)}</strong></div>}
         {money.away && <div className="kpi" data-tip={money.away.tip}><span>Gästekabine (Lizenz)</span><strong className={money.away.bad ? 'down' : ''}>{money.away.text}</strong></div>}
+        <div className="kpi" data-tip={money.lic.tip}><span>Lizenzauflagen</span><strong className={money.lic.bad ? 'down' : ''}>{money.lic.text}</strong></div>
       </section>
 
       <section className="card" data-tour="vn-map">

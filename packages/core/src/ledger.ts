@@ -10,7 +10,7 @@ export type LedgerCategory =
   | 'tickets' | 'catering' | 'merch' | 'sponsors' | 'media' | 'playoffs' | 'subsidy'
   | 'salaries' | 'perks' | 'bonus' | 'staff' | 'social' | 'youth' | 'arena' | 'gameday' | 'matchday' | 'fees' | 'travel' | 'equipment' | 'medical'
   | 'license' | 'office' | 'marketing' | 'admin' | 'interest' | 'venue' | 'build' | 'rental' | 'loges'
-  | 'sales' | 'fancare' | 'security' | 'mediaTeam' | 'fines' | 'mediaOwn';
+  | 'sales' | 'fancare' | 'security' | 'mediaTeam' | 'fines' | 'mediaOwn' | 'levy';
 
 export const CATEGORY_LABEL: Record<LedgerCategory, string> = {
   tickets: 'Ticketing', catering: 'Catering', merch: 'Fanshop & Merchandising', subsidy: 'Zuschüsse der Gesellschafter', sponsors: 'Sponsoring', media: 'Medien', playoffs: 'Playoff-Ticketing',
@@ -19,10 +19,10 @@ export const CATEGORY_LABEL: Record<LedgerCategory, string> = {
   office: 'Geschäftsstelle: Verwaltung', marketing: 'Geschäftsstelle: Marketing', admin: 'Sonstiges (Ereignisse)', interest: 'Zinsen (Konto im Minus)',
   venue: 'Halle: Unterhalt der Anlagen', build: 'Halle: Bauten (Eigenmittel, Kreditraten)', rental: 'Hallenvermietung (Fremdveranstaltungen)', loges: 'Logen (Saisonmiete)',
   sales: 'Geschäftsstelle: Vertrieb & Ticketing', fancare: 'Geschäftsstelle: Fanbetreuung', security: 'Sicherheitsdienst', mediaTeam: 'Medienteam',
-  fines: 'Strafen (Verband, Behörden)', mediaOwn: 'Eigene Medien (Medienteam)',
+  fines: 'Strafen (Verband, Behörden)', mediaOwn: 'Eigene Medien (Medienteam)', levy: 'Ligaumlage (Anteil am Umsatz)',
 };
 export const INCOME: LedgerCategory[] = ['tickets', 'playoffs', 'catering', 'merch', 'sponsors', 'media', 'subsidy', 'loges', 'rental', 'mediaOwn'];
-export const EXPENSE: LedgerCategory[] = ['salaries', 'perks', 'bonus', 'staff', 'social', 'youth', 'arena', 'gameday', 'matchday', 'fees', 'travel', 'equipment', 'medical', 'license', 'sales', 'marketing', 'fancare', 'office', 'mediaTeam', 'security', 'venue', 'build', 'fines', 'admin', 'interest'];
+export const EXPENSE: LedgerCategory[] = ['salaries', 'perks', 'bonus', 'staff', 'social', 'youth', 'arena', 'gameday', 'matchday', 'fees', 'travel', 'equipment', 'medical', 'license', 'levy', 'sales', 'marketing', 'fancare', 'office', 'mediaTeam', 'security', 'venue', 'build', 'fines', 'admin', 'interest'];
 
 /** Erklärung je Kostenposten (Anzeige: wovon er abhängt) */
 export const CATEGORY_HINT: Partial<Record<LedgerCategory, string>> = {
@@ -40,11 +40,12 @@ export const CATEGORY_HINT: Partial<Record<LedgerCategory, string>> = {
   mediaTeam: 'Stufe des Medienteams × Liga',
   mediaOwn: 'eigene Kanäle des Medienteams: Fanbasis × Liga',
   fines: 'Verbandsstrafen nach Vorfällen, Pannen der Verwaltung',
+  levy: 'Anteil der Einnahmen an Liga und Verband – je höher die Liga, desto mehr',
   fees: 'Anteil an den Ticketeinnahmen',
   travel: 'je Auswärtsspiel: echte Entfernung, Reise-Leitlinie (Übernachtung, Flug)',
   equipment: 'je Kaderspieler × Stufe der Ausrüstung; ein Ausrüster-Sponsor übernimmt einen Teil',
   medical: 'je verletztem Spieler und Monat; ein guter Physio spart',
-  license: 'Liga-Lizenz und Schiedsrichter je Heimspiel – nach Liga',
+  license: 'Liga-Lizenz und Schiedsrichter je Heimspiel – nach Liga; dazu Strafen, wenn die Halle die Lizenzauflagen nicht erfüllt',
   office: 'Liga, Verträge (Spieler und Staff) und Umsatz × Stufe der Abteilung',
   marketing: 'Stadtgröße × Liga × Stufe der Abteilung',
 };

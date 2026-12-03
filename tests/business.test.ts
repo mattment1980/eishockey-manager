@@ -5,7 +5,7 @@ import {
   salesPerSeason, marketingCost, fanCarePerSeason, adminPerSeason, mediaTeamCost, mediaOwnIncome, securityCost, tripOf, airKm,
   seasonTicketOffer, salesSeason, businessImage, fanMoodShift, priceAnger, changePrices, pricesOf, incidentChance, securityAfterGame,
   homeGameForecast, venueOptions, orderVenueBuild, finishVenueBuilds, aiBusinessChoice, setBusiness, equipmentInjury, bizOf, isHuman,
-  OPERATOR, fixturesOfClub, expectedShopSeason, compOf,
+  OPERATOR, fixturesOfClub, expectedShopSeason, compOf, venueShortfalls, licenceFine, fixedMonth, levelOfClub, ROOMS, CONFIG,
 } from '@ehm/core';
 import { migrateWorld } from '@ehm/data';
 import { world as base } from './helpers.ts';
@@ -190,5 +190,28 @@ describe('Betrieb: KI, Eingaben, Spielstand', () => {
     const me = w.clubs.find(isHuman)!;
     const items = new Set(me.finances.ledger.flatMap((m) => Object.keys(m.items)));
     for (const k of ['sales', 'fancare', 'security', 'office', 'marketing']) expect(items.has(k), k).toBe(true);
+  });
+});
+
+describe('Betrieb: Lizenzauflagen und Ligaumlage', () => {
+  it('fehlende Mindeststufe: in der Frist keine Strafe, danach je Auflage', () => {
+    const w = clone();
+    const c0 = playing(w)[0];
+    const lv = levelOfClub(w, c0.id);
+    const c = { ...c0, venue: { ...c0.venue, facilities: { ...c0.venue.facilities, medical: 0 }, licenceUntil: w.season } };
+    const short = venueShortfalls(c, 1);
+    expect(short.some((x) => x.key === 'medical')).toBe(true);
+    expect(licenceFine(c, 1, w.season)).toBe(0);
+    expect(licenceFine(c, 1, w.season + 1)).toBe(short.length * ROOMS.LICENCE_FINE[1]);
+    // im Monatsbuch als Lizenzposten
+    const late = { ...c, venue: { ...c.venue, licenceUntil: w.season - 1 } };
+    const fine = (ROOMS.LICENCE_FINE[lv] ?? 0) * venueShortfalls(late, lv).length;
+    expect(fixedMonth(w, late).license - fixedMonth(w, c).license).toBeCloseTo(fine / 12, 0);
+  });
+  it('Ligaumlage: Liga 1 zahlt den höchsten Anteil, gebucht im Monatsbuch', () => {
+    expect(CONFIG.COSTS.LEAGUE_LEVY[1]).toBeGreaterThan(CONFIG.COSTS.LEAGUE_LEVY[2]);
+    const w = human60();
+    const me = w.clubs.find(isHuman)!;
+    expect(me.finances.ledger.some((m) => (m.items.levy ?? 0) < 0)).toBe(true);
   });
 });

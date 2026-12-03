@@ -76,5 +76,5 @@ export * from './shortage.ts';
 export * from './magazine/index.ts';
 export { MAGAZINE_CFG } from './config/magazine.ts';
 export { ACADEMY, YOUTH_LEAGUE, BASIS, YOUTH_FOCUS, YOUTH_TRAITS, POACH } from './config/youth.ts';
-export { VENUE } from './config/venue.ts';
+export { VENUE, ROOMS } from './config/venue.ts';
 export { MAGAZINE_PARTS, COND_FIELDS } from './content/magazine/index.ts';

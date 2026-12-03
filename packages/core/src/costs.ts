@@ -17,6 +17,7 @@ import { updateClub } from './update.ts';
 import { academyCost, youthTarget } from './academy.ts';
 import { loanRates, venueUpkeep } from './venue/money.ts';
 import { EQUIPMENT } from './config/business.ts';
+import { licenceFine } from './venue/requirements.ts';
 import { adminEfficiency, bizOf, keeperAmp, outfitterCover } from './business/effects.ts';
 import { adminPerSeason, fanCarePerSeason, marketingCost, mediaTeamCost, salesPerSeason, securityCost, tripOf, averageTrip } from './business/costs.ts';
 
@@ -86,12 +87,15 @@ export function medicalMonth(world: World, club: Club): number {
 export const expectedMedical = () => 1.2 * COSTS.MEDICAL_PER_INJURED * 12 * (1 - 0.5 * COSTS.PHYSIO_SAVE);
 
 /** Feste Monatskosten (ohne Gehälter/Sozialabgaben und Spielkosten): Nachwuchs, Ausrüstung, Lizenz, Geschäftsstelle, Marketing */
-export function fixedMonth(world: World, club: Club): { youth: number; equipment: number; license: number; office: number; marketing: number; sales: number; fancare: number; mediaTeam: number; rent: number; venue: number; build: number } {
+export function fixedMonth(world: World, club: Club): { levy: number; youth: number; equipment: number; license: number; office: number; marketing: number; sales: number; fancare: number; mediaTeam: number; rent: number; venue: number; build: number } {
   return {
     youth: youthPerSeason(club, world.season) / 12,
     equipment: equipmentPerSeason(world, club) / 12,
     // Gästekabine unter der Mindeststufe der Liga (S-02a): Geldstrafe je Saison
-    license: (licensePerSeason(world, club.id) + (awayBelowMin(club, levelOfClub(world, club.id)) ? ROOMS.AWAY_FINE[levelOfClub(world, club.id)] ?? 0 : 0)) / 12,
+    // Lizenzauflagen der Halle (S-02b): Strafe nach Ablauf der Frist
+    license: (licensePerSeason(world, club.id) + (awayBelowMin(club, levelOfClub(world, club.id)) ? ROOMS.AWAY_FINE[levelOfClub(world, club.id)] ?? 0 : 0) + licenceFine(club, levelOfClub(world, club.id), world.season)) / 12,
+    // Ligaumlage (S-02b): Anteil am Umsatz an Liga und Verband – geplant am Etat (= erwartete Einnahmen), gebucht am tatsächlichen Umsatz
+    levy: (club.finances.budget * (COSTS.LEAGUE_LEVY[levelOfClub(world, club.id)] ?? 0)) / 12,
     office: officePerSeason(world, club) / 12,
     marketing: marketingPerSeason(world, club) / 12,
     // Geschäftsstelle (S-02b): Vertrieb, Fanbetreuung; Medienteam; Mietaufschlag des Betreibers für dessen Ausbauten

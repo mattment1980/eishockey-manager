@@ -135,7 +135,7 @@ export function startVenue(club: Club, level: number): ClubVenue {
   const vip = V.START_VIP.filter((x) => seats.business >= x).length;
   // Kioske mindestens Stufe 1 (sonst fiele die Oberliga zwangsweise auf Basis-Catering zurück)
   const facilities = Object.fromEntries(FACILITIES.map((f) => [f, f === 'vip' ? vip : f === 'kiosks' ? Math.max(1, lv) : lv])) as ClubVenue['facilities'];
-  return { ownership, blocks: layoutBlocks(seats.standing, seats.seated), businessSeats: seats.business, comfort: V.START_COMFORT[ownership], facilities, builds: [], loans: [], operatorRent: 0 };
+  return { ownership, blocks: layoutBlocks(seats.standing, seats.seated), businessSeats: seats.business, comfort: V.START_COMFORT[ownership], facilities, builds: [], loans: [], operatorRent: 0, licenceUntil: null };
 }
 
 // ── Offene Plätze ──────────────────────────────────────────────────────────
@@ -201,6 +201,8 @@ export function ensureVenue(world: World): World {
         return syncArena({ ...c, venue: { ...c.venue, blocks: layoutBlocks(seats.standing, seats.seated), businessSeats: seats.business } });
       }
     }
+    // Lizenzauflagen (S-02b): Frist bis zum Ende der laufenden Saison (neue Welten, alte Spielstände)
+    if (c.venue.licenceUntil == null) { changed = true; return { ...c, venue: { ...c.venue, licenceUntil: world.season } }; }
     return c;
   });
   return changed ? { ...world, clubs } : world;

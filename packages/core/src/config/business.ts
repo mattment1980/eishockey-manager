@@ -131,7 +131,8 @@ export const EQUIPMENT = {
 
 /** Betreiberhalle (S-02b): Ausbau beim Betreiber beantragen; Miete steigt dauerhaft um RENT_SHARE × Bausumme je Saison */
 export const OPERATOR = {
-  RENT_SHARE: 0.085,
+  /** 0,085 → 0,11 (03.12.2026: mehr Mittelabfluss in Liga 1, wo die Betreiberhallen stehen) */
+  RENT_SHARE: 0.11,
   /** Betreiber sagt zu ab dieser mittleren Auslastung der letzten Heimspiele (Tribünen) bzw. immer bei Komfort/Logen ab Business-Auslastung */
   FILL: 0.88, BUSINESS_FILL: 0.9, MIN_GAMES: 5,
   /** Dauer-Ausverkauf: Anteil ausverkaufter Heimspiele, ab dem der Betreiber im Sommer von selbst einen Block baut */

@@ -6,7 +6,8 @@ import type { Club, HomeGameReport, Stand, World } from '@ehm/schema';
 import { AI_VENUE as A, VENUE as V } from '../config/venue.ts';
 import { Rng } from '../rng.ts';
 import { levelOfClub } from '../leagues.ts';
-import { venueOptions, orderVenueBuild, annuity, operatorAnswer, type VenueOption, type Funding } from './build.ts';
+import { venueOptions, orderVenueBuild, annuity, operatorAnswer, aiUpgradeFacility, aiUpgradeComfort, type VenueOption, type Funding } from './build.ts';
+import { venueShortfalls } from './requirements.ts';
 import { loanRates, venueRental } from './money.ts';
 import { OPERATOR } from '../config/business.ts';
 import { arenaPerGame } from '../costs.ts';
@@ -122,6 +123,13 @@ export function operatorSummer(world: World): World {
 /** Sommer: alle KI-Vereine prüfen ihre Halle und geben bis zu MAX_ORDERS Bauten in Auftrag */
 export function aiVenueSummer(world: World): World {
   let w = operatorSummer(world);
+  // Lizenzauflagen (S-02b): KI erfüllt fehlende Mindeststufen ihrer Liga jeden Sommer (per Kredit bzw. über den Betreiber)
+  for (const c of world.clubs) {
+    if (c.controller.type !== 'ai' || !c.matchplan) continue;
+    for (const s of venueShortfalls(c, levelOfClub(world, c.id))) {
+      w = s.key === 'comfort' ? aiUpgradeComfort(w, c.id, s.need) : aiUpgradeFacility(w, c.id, s.key, s.need);
+    }
+  }
   for (const c0 of world.clubs) {
     if (c0.controller.type !== 'ai' || !c0.matchplan) continue;
     const rng = new Rng(`${world.seed}:halle:${world.season}:${c0.id}`);

@@ -19,6 +19,8 @@ import {
   isLong, blockLabel, newBlockSeats, buildAt, syncArena, pinCity, newArenaBlocks, totalSeats,
 } from './layout.ts';
 import { loanRates } from './money.ts';
+import { venueShortfalls } from './requirements.ts';
+import { levelOfClub } from '../leagues.ts';
 
 export type VenueGroup = 'stand' | 'comfort' | 'facility' | 'arena';
 export type Funding = 'cash' | 'loan' | 'operator';
@@ -143,7 +145,9 @@ export function venueOptions(club: Club): VenueOption[] {
  * Betreiberhalle (S-02b): Sagt der Betreiber zu? Tribünen bei hoher Auslastung, Komfort, Logen und VIP bei voller Business-Ebene
  * oder hoher Auslastung. null = Zusage, sonst Grund der Absage.
  */
-export function operatorAnswer(club: Club, o: VenueOption): string | null {
+export function operatorAnswer(club: Club, o: VenueOption, level?: number): string | null {
+  // Lizenzauflage der Liga: der Betreiber muss mitziehen
+  if (level !== undefined && venueShortfalls(club, level).some((s) => o.key === (s.key === 'comfort' ? 'comfort' : `facility:${s.key}`))) return null;
   const games = club.stadium.games.filter((g) => !g.playoffs).slice(-13);
   if (games.length < OPERATOR.MIN_GAMES) return 'Der Betreiber will erst ein paar Heimspiele sehen';
   const cap = Math.max(1, club.arena.capacity);
@@ -163,7 +167,7 @@ export function orderVenueBuild(world: World, clubId: string, key: string, fundi
   if (o.operatorOnly && funding !== 'operator') return { world, error: 'Das entscheidet der Betreiber der Halle – beim Betreiber beantragen' };
   if (funding === 'operator') {
     if (club.venue.ownership !== 'operator' || !o.operatorOnly) return { world, error: 'Nur in einer Betreiberhalle' };
-    const no = force ? null : operatorAnswer(club, o);
+    const no = force ? null : operatorAnswer(club, o, levelOfClub(world, clubId));
     if (no) return { world, error: no };
     const ready = addDays(world.date, o.weeks * 7);
     let w = updateClub(world, clubId, (c) => syncArena({ ...c, venue: { ...c.venue, builds: [...c.venue.builds, { key, label: o.label, to: o.to, start: world.date, ready, cost: o.total, funding }] } }));
@@ -256,5 +260,22 @@ export function aiUpgradeFacility(world: World, clubId: string, f: Facility, to:
     const loans = [...c.venue.loans, { label, perYear: annuity(cost, V.LOAN.YEARS.small), fromSeason: world.season, untilSeason: world.season + V.LOAN.YEARS.small - 1 }];
     const extra = f === 'vip' ? V.VIP_SEATS.slice(c.venue.facilities[f], to).reduce((t, x) => t + x, 0) : 0;
     return syncArena({ ...c, venue: { ...c.venue, facilities: { ...c.venue.facilities, [f]: to }, businessSeats: c.venue.businessSeats + extra, loans } });
+  });
+}
+
+/**
+ * KI-Vereine (S-02b): Komfort sofort auf Stufe `to` (Lizenzauflage). Betreiberhalle: der Betreiber baut, die Miete steigt; sonst Kredit
+ * (städtische Halle mit Anteil der Stadt).
+ */
+export function aiUpgradeComfort(world: World, clubId: string, to: number): World {
+  return updateClub(world, clubId, (c) => {
+    if (!c.venue.blocks.length || c.venue.comfort >= to) return c;
+    const cap = totalSeats(c.venue);
+    const total = comfortCost(to, cap) - comfortCost(c.venue.comfort, cap);
+    const label = `Komfort Stufe ${to} (Lizenzauflage)`;
+    if (c.venue.ownership === 'operator') return { ...c, venue: { ...c.venue, comfort: to, operatorRent: (c.venue.operatorRent ?? 0) + Math.round(total * OPERATOR.RENT_SHARE) } };
+    const cost = total * (c.venue.ownership === 'city' ? 1 - V.CITY_SHARE : 1);
+    const loans = [...c.venue.loans, { label, perYear: annuity(cost, V.LOAN.YEARS.small), fromSeason: world.season, untilSeason: world.season + V.LOAN.YEARS.small - 1 }];
+    return { ...c, venue: { ...c.venue, comfort: to, loans } };
   });
 }
