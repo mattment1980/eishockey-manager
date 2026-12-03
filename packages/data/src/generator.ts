@@ -505,9 +505,11 @@ export function ensureStaff(world: World): World {
   // Zeugwart (S-02b): ein fester Teil der KI-Vereine hat einen; der Mensch entscheidet selbst
   const wantsKeeper = (c: World['clubs'][number]) => c.controller.type === 'ai' && !!c.matchplan && !has(c.id, 'equipmentManager') && hash01(`${world.seed}:zeugwart:${c.id}`) < AI_BUSINESS.KEEPER_SHARE;
   const keeperClubs = world.clubs.filter(wantsKeeper);
+  const wantsGm = (c: World['clubs'][number]) => c.controller.type === 'ai' && !!c.matchplan && !has(c.id, 'manager') && hash01(`${world.seed}:gf:${c.id}`) < AI_BUSINESS.GM_SHARE;
+  const gmClubs = world.clubs.filter(wantsGm);
   const free = (role: StaffRole) => world.staff.filter((x) => !x.contract && x.role === role).length;
   const poolMissing = MARKET_ROLES.some((r) => free(r) < POOL_PER_ROLE);
-  if (!missingClubs.length && !poolMissing && !spmClubs.length && !keeperClubs.length) return world;
+  if (!missingClubs.length && !poolMissing && !spmClubs.length && !keeperClubs.length && !gmClubs.length) return world;
   const gen = new WorldGenerator({ seed: world.seed + world.staff.length * 31 + world.season, season: world.season, idPrefix: `x${world.staff.length.toString(36)}-`, takenNames: namesInUse(world) });
   const budgets = world.clubs.map((c) => c.finances.budget);
   const lo = Math.min(...budgets), hi = Math.max(...budgets);
@@ -518,6 +520,7 @@ export function ensureStaff(world: World): World {
     for (const r of MEDICAL_ROLES) if (!has(c.id, r)) added.push(gen.staffMember(r, c.id, q, world.season + 1));
   }
   for (const c of spmClubs) added.push(gen.staffMember('sponsorManager', c.id, staffQualityFor(c.finances.budget), world.season + 1));
+  for (const c of gmClubs) added.push(gen.staffMember('manager', c.id, staffQualityFor(c.finances.budget), world.season + 1));
   for (const c of keeperClubs) added.push(gen.staffMember('equipmentManager', c.id, staffQualityFor(c.finances.budget), world.season + 1));
   for (const r of MARKET_ROLES) {
     const n = POOL_PER_ROLE - free(r);

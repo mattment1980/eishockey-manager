@@ -113,9 +113,7 @@ export function beginSeasonFinances(world: World): World {
     let c = beginSeasonStadium(c0);
     // Betrieb (S-02b): KI-Vereine wählen ihre Stufen nach Vereinstyp und Kasse, bevor Einnahmen und Kosten geplant werden
     if (c.controller.type === 'ai') {
-      const p0 = payrollOf(world, c.id);
-      const state = c.finances.balance < 0 || c.finances.carry > 0 ? 'minus' : (p0.players + p0.staff) / Math.max(1, c.finances.salaryBudget || 1) < INVEST.AI_HIGH_BELOW && c.finances.ledger.length ? 'surplus' : 'normal';
-      c = { ...c, business: aiBusinessChoice(c, state) };
+      c = { ...c, business: aiBusinessChoice(c, c.finances.balance < 0 || c.finances.carry > 0 ? 'minus' : 'normal') };
     }
     const rank = ranked.get(c.leagueId)!.indexOf(c.id) + 1;
     const goal = (rank <= 2 ? 'title' : rank <= 4 ? 'semifinal' : rank <= 6 ? 'quarterfinal' : rank <= 10 ? 'prePlayoffs' : 'survival') as Club['seasonGoal'];
@@ -136,6 +134,8 @@ export function beginSeasonFinances(world: World): World {
       const p = payrollOf(world, c.id);
       const use = (p.players + p.staff) / Math.max(1, frameFor({ ...c, investments: { youth: 'normal', marketing: 'normal' } }));
       const lvl = c.finances.balance < 0 || c.finances.carry > 0 ? 'low' : use < INVEST.AI_HIGH_BELOW ? 'high' : 'normal';
+      // Überschuss (wie bisher: Gehälter nutzen den Rahmen nicht) → Vertrieb, Marketing, Fanbetreuung eine Stufe höher (S-02b)
+      if (lvl === 'high') c = { ...c, business: aiBusinessChoice(c, 'surplus') };
       inv = { youth: lvl, marketing: c.business?.office.marketing ?? lvl };
     }
     const salaryBudget = frameFor({ ...c, investments: inv });

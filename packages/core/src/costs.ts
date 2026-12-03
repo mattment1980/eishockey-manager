@@ -25,8 +25,8 @@ export const socialOf = (payroll: number) => payroll * COSTS.SOCIAL;
 
 /**
  * Nachwuchs je Saison (S-01): Kosten der Akademie (Teams, Übungsleiter, Unterhalt, Wohnraum, Leistungszentrum, Ausrüstung, Raten).
- * S-02b (Entscheidung Matthias 03.12.2026): auch KI-Vereine zahlen nur ihre Akademie – deren Ausbau entscheiden sie nach Vereinstyp
- * (data/academy.ts); der frühere Mindestbetrag (Anteil am Etat) entfällt.
+ * KI-Vereine bauen ihre Akademie nach Vereinstyp aus (data/academy.ts); solange `COSTS.AI_YOUTH_FLOOR` an ist, zahlen sie mindestens den
+ * früheren Richtwert (Anteil am Etat × Typ × Stufe), sonst nur die Akademie.
  */
 export const youthPerSeason = (club: Club, season?: number) => {
   const academy = academyCost(club, season ?? 0).total;

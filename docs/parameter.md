@@ -81,6 +81,8 @@ Kataloge und Weltdaten bleiben bei ihrer Logik bzw. in `packages/data` (Inhalte 
 |---|---|
 | `pnpm check:params [bereich …] [--save]` | reine Parameteränderung |
 | `pnpm check:full [--umbau] [--save]` | Funktionen und Umbauten |
+| `npx tsx scripts/geldfluss.ts [saisons] [datei]` · `… vergleich a.json b.json` | **schneller Geldfluss-Vergleich** (≈ 5 Min.): zwei Stände (z. B. `main` im Worktree gegen Zweig) mit gleichem Startwert über 4 Saisons, je Liga und Vereinstyp: Konto, „tief im Minus“, Fanbasis, größte Unterschiede je Posten; Varianten über `GELDFLUSS_PARAMS` |
+| Langzeit kurz: `langzeit-check.ts basis <seed> 10` × 3 Welten (≈ 11 Min.) | Sanierungsfälle/Insolvenzen zeigen sich ab Saison 4–6; Vergleich mit einer Basis, die auf 10 Saisons gekürzt ist |
 | `pnpm kennzahlen [--save]` | nur Kennzahlen (Basis `scripts/kennzahlen-basis.json`, Zielbereiche im Skript) |
 | `pnpm fingerprint` | Hash des Spielverhaltens (Basis `scripts/fingerprint-basis.txt`) |
 | `pnpm sim calibrate 10` | Engine-Kalibrierung über 10 Saisons (`docs/kalibrierung.md`) |

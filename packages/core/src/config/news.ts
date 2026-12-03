@@ -44,7 +44,7 @@ export const NEWS_TOPIC: Record<NewsTopic, { group: NewsGroup; popup: boolean; l
   'stadium.incident': { group: 'finance', popup: false, label: 'Catering-Störung beim Heimspiel' },
   'stadium.build': { group: 'finance', popup: true, label: 'Ausbau der Halle fertig, Betreiber baut aus (S-02a/b)' },
   'office.mishap': { group: 'finance', popup: true, label: 'Panne der Verwaltung mit Strafe (S-02b)' },
-  'security.incident': { group: 'finance', popup: false, label: 'Vorfall beim Heimspiel (Pyro, Rangelei) mit Verbandsstrafe (S-02b)' },
+  'security.incident': { group: 'finance', popup: true, label: 'Vorfall beim Heimspiel (Pyro, Rangelei) mit Verbandsstrafe (S-02b)' },
   'security.sanction': { group: 'finance', popup: true, label: 'Verbandsurteil: Teilsperre oder Geisterspiel (S-02b)' },
   'sponsor.exit': { group: 'sponsors', popup: true, label: 'Sponsor kündigt oder ist insolvent' },
   'sponsor.deal': { group: 'sponsors', popup: false, label: 'Unterschrift, Verhandlung abgebrochen' },

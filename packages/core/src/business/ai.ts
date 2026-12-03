@@ -34,7 +34,8 @@ export function aiBusinessChoice(club: Club, state: MoneyState): ClubBusiness {
     const keep = (l: BizLevel): BizLevel => (l === 'low' ? 'normal' : l);
     return {
       ...next, office: { sales: keep(next.office.sales), marketing: 'low', fans: keep(next.office.fans), admin: keep(next.office.admin) }, media: 'none',
-      shops: { city: 'none', online: 'basic' }, security: keep(next.security), travel: 'low', equipment: 'standard',
+      // Reisen und Ausrüstung nicht kürzen: schwächt die Mannschaft und damit wieder die Einnahmen (Langzeit-Test 03.12.2026)
+      shops: { city: 'none', online: 'basic' }, security: keep(next.security), travel: keep(next.travel), equipment: next.equipment === 'top' ? 'good' : next.equipment,
     };
   }
   if (state === 'surplus') {

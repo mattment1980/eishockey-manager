@@ -144,13 +144,15 @@ export const AI_BUSINESS = {
     tradition: { sales: 'normal', marketing: 'normal', fans: 'high', admin: 'normal', media: 'small', city: 'small', online: 'basic', security: 'normal', travel: 'normal', equipment: 'good' },
     corporate: { sales: 'high', marketing: 'high', fans: 'normal', admin: 'high', media: 'pro', city: 'small', online: 'pro', security: 'high', travel: 'high', equipment: 'top' },
     patron: { sales: 'normal', marketing: 'normal', fans: 'normal', admin: 'normal', media: 'small', city: 'none', online: 'basic', security: 'normal', travel: 'high', equipment: 'good' },
-    development: { sales: 'normal', marketing: 'low', fans: 'normal', admin: 'normal', media: 'small', city: 'none', online: 'basic', security: 'normal', travel: 'low', equipment: 'standard' },
-    promoted: { sales: 'normal', marketing: 'normal', fans: 'normal', admin: 'normal', media: 'none', city: 'none', online: 'basic', security: 'normal', travel: 'low', equipment: 'standard' },
+    development: { sales: 'normal', marketing: 'normal', fans: 'normal', admin: 'normal', media: 'small', city: 'none', online: 'basic', security: 'normal', travel: 'normal', equipment: 'good' },
+    promoted: { sales: 'normal', marketing: 'normal', fans: 'normal', admin: 'normal', media: 'none', city: 'none', online: 'basic', security: 'normal', travel: 'normal', equipment: 'good' },
   } as Record<string, Record<string, string>>,
   /** Store in der Innenstadt erst ab dieser Fanbasis, Flagship ab FLAGSHIP_FANS (und Einwohnerklasse A/B) */
   CITY_FANS: 55, FLAGSHIP_FANS: 75,
   /** Zeugwart: Anteil der KI-Vereine mit Zeugwart */
   KEEPER_SHARE: 0.75,
+  /** Geschäftsführer: Anteil der KI-Vereine mit GF (ohne GF wirken die Abteilungen schwächer, GM_AMP.NONE) */
+  GM_SHARE: 0.85,
 };
 
 /** Ticketing-Gebühr des Online-Anbieters (S-02b: 3,5 % → 2 %, Entscheidung Matthias) siehe COSTS.TICKET_FEE */

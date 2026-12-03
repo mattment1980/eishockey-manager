@@ -374,8 +374,10 @@ function aiAcademy(world: World, club: Club, season: number, rng: Rng): World {
   const target = youthTarget(c);
   const cost = academyCost(c, season).total;
   if (c.finances.balance < -0.05 * c.finances.budget || cost > target * A.AI_DOWN) {
-    // Abbau ohne Bauten: Ausrüstung, Übungsleiter, Gastfamilien
-    if (c.academy.equipment === 'top') c = withAc(c, { equipment: 'good' });
+    // Abbau ohne Bauten: Ausrüstung, Übungsleiter, Gastfamilien – S-02b (Langzeit-Test 03.12.2026): nach einem Abstieg blieb die Akademie
+    // der höheren Liga stehen und fraß bis zur Hälfte des Etats; jetzt wird der Betrieb im selben Sommer bis zum Kostenziel zurückgefahren
+    if (cost > target * A.AI_DOWN) c = trimToTarget(c, season);
+    else if (c.academy.equipment === 'top') c = withAc(c, { equipment: 'good' });
     else if (c.academy.helpers > helpersNeeded(c) - 2) c = withAc(c, { helpers: Math.max(0, c.academy.helpers - 2) });
     else if (c.academy.equipment === 'good') c = withAc(c, { equipment: 'basic' });
   } else if (c.finances.balance > 0 && cost < target * A.AI_UP) {
