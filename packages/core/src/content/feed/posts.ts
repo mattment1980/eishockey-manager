@@ -528,6 +528,8 @@ export const POSTS: PostDef[] = [
 export const IMAGE_POOLS: { from?: FeedSender[]; on?: FeedOccasion[]; good?: boolean; pool: string[] }[] = [
   // Halle (S-02a): eigene Bilder liefert Matthias (Projekt `bilder-stadion.md`, Paket 29) – bis dahin ohne Bild
   { on: ['stadium'], pool: [] },
+  // Eigener Verein (S-02b, Medienteam): eigene Bilder liefert Matthias (Projekt `bilder-betrieb.md`, Paket 33) – bis dahin ohne Bild
+  { from: ['club'], pool: [] },
   { from: ['fan', 'ultra'], on: ['result'], good: true, pool: ['fans-jubel', 'fans-selfie-sieg', 'fans-anstossen', 'fans-schal-hoch', 'fans-heimweg-sieg'] },
   { from: ['fan', 'ultra'], on: ['result'], good: false, pool: ['fans-frust', 'fans-leere-raenge', 'fans-regen-parkplatz', 'fans-protest-banner'] },
   { from: ['fan', 'ultra'], on: ['preview'], pool: ['vorfreude-halle-abend', 'vorfreude-trikot-anziehen', 'vorfreude-tickets', 'vorfreude-kneipe', 'fans-auswaertsfahrt'] },

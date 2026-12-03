@@ -6,6 +6,8 @@ import {
 } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { euro } from '../../labels.ts';
+import { Scene } from '../../components/Scene.tsx';
+import { officeImage } from '../../images.ts';
 
 const LV: BizLevel[] = ['low', 'normal', 'high'];
 const r1k = (v: number) => Math.round(v / 1000) * 1000;
@@ -71,6 +73,7 @@ export function OfficeCard() {
   };
   return (
     <section className="card" data-tour="loc-office">
+      <Scene img={officeImage('geschaeftsstelle')} className="card-scene" />
       <h3>Geschäftsstelle</h3>
       <p className="muted small">
         {gm ? `Geschäftsführer ${gm.staff.firstName} ${gm.staff.lastName} (Vermarktung ${gm.skill}) ${amp >= 1.15 ? 'holt aus allen Abteilungen spürbar mehr heraus' : amp >= 0.95 ? 'führt die Abteilungen solide' : 'holt aus den Abteilungen wenig heraus'}.`
@@ -95,6 +98,7 @@ export function MediaShopCard() {
     expectedShopSeason(world, { ...withBiz(club, { shops: { ...b.shops, ...patch } }), stadium: { ...club.stadium, shop: arena ?? club.stadium.shop } });
   return (
     <section className="card" data-tour="loc-media">
+      <Scene img={officeImage('medienteam')} className="card-scene" />
       <h3>Medienteam und Fanshop</h3>
       <p className="muted small">Fanshop gesamt: etwa {euro(r1k(shopWith({})))} Gewinn je Saison.</p>
       <Choice label="Medienteam" tip="Kosten nach Stufe und Liga; eigene Einnahmen nach Fanbasis" value={b.media} options={['none', 'small', 'pro'] as const} labels={MEDIA_LABEL}
@@ -128,6 +132,7 @@ export function TeamOpsCard() {
     .sort((a, b2) => b2.t.km - a.t.km).slice(0, 4);
   return (
     <section className="card" data-tour="loc-teamops">
+      <Scene img={officeImage(b.travel === 'low' ? 'reisen-bus' : b.travel === 'high' ? 'reisen-flug' : 'reisen-hotel')} className="card-scene" />
       <h3>Reisen und Ausrüstung</h3>
       <Choice label="Reise-Leitlinie" tip="Kosten nach der echten Entfernung aller Auswärtsspiele" value={b.travel} options={LV} labels={TRAVEL_LABEL}
         cost={(l) => expectedTravel(world, withBiz(club, { travel: l }))}
@@ -166,6 +171,7 @@ export function SecurityCard({ world, club, fans }: { world: World; club: Club; 
   const recent = b.incidents.slice(-4).reverse();
   return (
     <section className="card" data-tour="st-security">
+      <Scene img={officeImage(b.sanction === 'ghost' ? 'geisterspiel' : 'sicherheit')} className="card-scene" />
       <h3>Sicherheitsdienst</h3>
       {b.sanction && <p className="warn small"><b>Verbandsurteil:</b> {b.sanction === 'ghost' ? 'Das nächste Heimspiel findet ohne Zuschauer statt.' : 'Beim nächsten Heimspiel bleibt ein Teil der Stehplätze gesperrt.'}</p>}
       <Choice label="Ordner und Security" tip="Kosten je Heimspiel nach Zuschauern; Derbys und Playoffs brauchen mehr" value={b.security} options={LV} labels={BIZ_LEVEL_LABEL}

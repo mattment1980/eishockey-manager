@@ -145,7 +145,7 @@ export const AI_BUSINESS = {
     corporate: { sales: 'high', marketing: 'high', fans: 'normal', admin: 'high', media: 'pro', city: 'small', online: 'pro', security: 'high', travel: 'high', equipment: 'top' },
     patron: { sales: 'normal', marketing: 'normal', fans: 'normal', admin: 'normal', media: 'small', city: 'none', online: 'basic', security: 'normal', travel: 'high', equipment: 'good' },
     development: { sales: 'normal', marketing: 'low', fans: 'normal', admin: 'normal', media: 'small', city: 'none', online: 'basic', security: 'normal', travel: 'low', equipment: 'standard' },
-    promoted: { sales: 'normal', marketing: 'normal', fans: 'normal', admin: 'low', media: 'none', city: 'none', online: 'basic', security: 'low', travel: 'low', equipment: 'standard' },
+    promoted: { sales: 'normal', marketing: 'normal', fans: 'normal', admin: 'normal', media: 'none', city: 'none', online: 'basic', security: 'normal', travel: 'low', equipment: 'standard' },
   } as Record<string, Record<string, string>>,
   /** Store in der Innenstadt erst ab dieser Fanbasis, Flagship ab FLAGSHIP_FANS (und Einwohnerklasse A/B) */
   CITY_FANS: 55, FLAGSHIP_FANS: 75,

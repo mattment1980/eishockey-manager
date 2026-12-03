@@ -41,6 +41,8 @@ export const COSTS = {
   SOCIAL: 0.25,
   /** Nachwuchs je Saison: Anteil am Etat × Vereinstyp (30.11.2026, vorher 6.500 € je Fanbasis-Punkt – traf kleine Vereine mit 16 % des Aufwands). Spanne 0,04–0,1 */
   YOUTH_SHARE: 0.07,
+  /** S-02b: KI-Vereine zahlen mindestens den Nachwuchs-Richtwert (Anteil am Etat × Typ × Investitionsstufe) wie vor S-02b – true nur zum Vergleich im Labor */
+  AI_YOUTH_FLOOR: false,
   YOUTH_PROFILE: { tradition: 1.05, corporate: 0.95, patron: 0.85, development: 1.4, promoted: 0.75 } as Record<'tradition' | 'corporate' | 'patron' | 'development' | 'promoted', number>,
   /**
    * Spieltagsbetrieb je Heimspiel (Eis, Energie, Sanitäter, Einlass): Grundbetrag + je Zuschauer; Derby/Playoffs × HIGH_RISK.

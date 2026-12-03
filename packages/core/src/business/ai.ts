@@ -29,7 +29,13 @@ export function aiBusinessChoice(club: Club, state: MoneyState): ClubBusiness {
   const cc = cityClassOf(club);
   if (club.fanBase < A.CITY_FANS) next = { ...next, shops: { ...next.shops, city: 'none' } };
   if (state === 'minus') {
-    return { ...next, office: { sales: 'low', marketing: 'low', fans: 'low', admin: 'normal' }, media: 'none', shops: { city: 'none', online: 'basic' }, travel: 'low', equipment: 'standard' };
+    // Sparen nur, wo es keine Einnahmen kostet (Langzeit-Test 03.12.2026: Sparen an Vertrieb und Fanbetreuung führte in eine Abwärtsspirale);
+    // Marketing sparsam wie bisher die Investitionsstufe, Sicherheit und Verwaltung nicht unter normal (Strafen)
+    const keep = (l: BizLevel): BizLevel => (l === 'low' ? 'normal' : l);
+    return {
+      ...next, office: { sales: keep(next.office.sales), marketing: 'low', fans: keep(next.office.fans), admin: keep(next.office.admin) }, media: 'none',
+      shops: { city: 'none', online: 'basic' }, security: keep(next.security), travel: 'low', equipment: 'standard',
+    };
   }
   if (state === 'surplus') {
     next = { ...next, office: { ...next.office, sales: UP[next.office.sales], marketing: UP[next.office.marketing], fans: UP[next.office.fans] } };
