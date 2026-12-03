@@ -177,3 +177,7 @@ Mit Zufall: mehrere Ergebnisse untereinander, das erste passende gilt – z. B. 
 2. Bei neuen Events zusätzlich `npx tsx scripts/event-check.ts <id> --sim` – Wirkung und Häufigkeit.
 3. Neue Meldungen an den Manager bekommen eine Art (`topic`) aus dem Katalog `NEWS_TOPIC` (`core/config/news.ts`) – sie entscheidet, ob die Meldung im Info-Fenster „Neues aus dem Verein“ erscheint. Neue Art: Matthias fragen (Fenster ja/nein). Ausgänge von Terminen und Ereignissen laufen automatisch als Art `event` (Fenster ja).
 4. Eine Zeile im `CHANGELOG.md`.
+
+## Nachwuchs-Events (S-01b, 03.12.2026)
+
+Zufallsereignisse können einen eigenen **Jugendspieler** betreffen: in der Spieler-Auswahl `youth: true` (U17/U20, nicht hochgezogen), Filter `ageAtLeast`, `starsAtLeast`. Bedingungen: `youthAtLeast` (eigener Kader – nur Manager-Vereine; Standard 10), `housing` (Wohnraum der Akademie), `rinksAtMost`. Wirkungen: `academyRep` (Ruf der Akademie, Punkte 1–20), `potential` (Potenzial des Betroffenen, intern), `leaveYouth` (er hört auf), `helpers` (Übungsleiter). Kategorie wie bei den anderen (`team`, `economy`, `fans`); Häufigkeit klein halten (Gewicht 0,5, Pause ≥ 26 Wochen). Meilensteine ohne Entscheidung (Nachwuchs-Meister, hochgezogen, Zu-/Abgang) schreibt `noteYouth` ins Vereinsleben; Feed-Posts greifen sie über `event: ['jugendMeister', …]` auf.

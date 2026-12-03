@@ -14,6 +14,7 @@ import type { ActionDef, ActionCtx } from '../../stadium/actions.ts';
 import type { CampEvent } from '../../camp.ts';
 import type { TalkCtx, TalkTopic, TalkResult } from '../../exitTalks.ts';
 import { rolePromiseFor } from '../../positions.ts';
+import { realStars } from '../../youthPoach.ts';
 import type { Cond, PlayerFilter, Pick, OutcomeSpec, TextSpec, TerminSpec, RandomSpec, GameCond, ActionSpec, CampEventSpec, CampPick, TalkFactor, Num, TalkCond, TalkTopicSpec } from './format.ts';
 import { HOOKS, ACTION_HOOKS } from './hooks.ts';
 
@@ -40,6 +41,9 @@ export function check(c: Cond, ctx: EventCtx): boolean {
   if (c.subjectTrait && !(ctx.subject && c.subjectTrait.some((t) => hasTrait(ctx.subject!, t)))) return false;
   if (c.subjectPosition && !(ctx.subject && c.subjectPosition.includes(ctx.subject.position))) return false;
   if (c.hasCaptain !== undefined && !!captainOf(ctx) !== c.hasCaptain) return false;
+  if (c.youthAtLeast !== undefined && !(ownYouth(ctx).length >= c.youthAtLeast)) return false;
+  if (c.housing && !c.housing.includes(ctx.club.academy.housing)) return false;
+  if (c.rinksAtMost !== undefined && !(ctx.club.academy.rinks <= c.rinksAtMost)) return false;
   if (c.any && !c.any.some((x) => check(x, ctx))) return false;
   if (c.not && check(c.not, ctx)) return false;
   // wearBelow wird in outcome() mit dem Abnutzungswert des Events geprüft
@@ -60,12 +64,18 @@ function matches(f: PlayerFilter, p: Player, ctx: EventCtx): boolean {
     if (!(!dressed.has(p.id) || plan?.forwardLines[3]?.includes(p.id))) return false;
   }
   if (f.olderThan !== undefined && !(p.birthDate < `${Number(ctx.date.slice(0, 4)) - f.olderThan}`)) return false;
+  if (f.ageAtLeast !== undefined && !(ageOn(p.birthDate, ctx.date) >= f.ageAtLeast)) return false;
+  if (f.starsAtLeast !== undefined && !(realStars(p) >= f.starsAtLeast)) return false;
   return true;
 }
 
+/** Eigener Nachwuchs U17/U20 (nicht hochgezogen) */
+const ownYouth = (ctx: EventCtx) => ctx.world.players.filter((p) => p.youthClub === ctx.club.id && p.youth && p.youth.team !== 'cand' && !p.youth.upUntil && !p.contract);
+
 export function pick(s: Pick, ctx: EventCtx, first?: Player): Player | undefined {
   if (s.preferGiven && ctx.subject) return ctx.subject;
-  let base = s.notFirst ? ctx.roster.filter((p) => p.id !== first?.id) : ctx.roster;
+  const all = s.youth ? ownYouth(ctx) : ctx.roster;
+  let base = s.notFirst ? all.filter((p) => p.id !== first?.id) : all;
   let pool = s.traitList ? s.traitList.flatMap((t) => base.filter((p) => hasTrait(p, t)))
     : s.anyOf ? base.filter((p) => s.anyOf!.some((f) => matches(f, p, ctx))) : base;
   if (!pool.length && s.orRoster) pool = base;

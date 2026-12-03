@@ -26,8 +26,11 @@
 
 /* Nachwuchs (S-01): Kaderplanung, Schalter, Umschalter Reihen/Taktik */
 table.youth-plan td { vertical-align: middle; }
+table.youth-plan .pos { display: inline-block; }
 table.youth-plan tr.muted td { opacity: 0.55; }
 table.youth-plan .tag.small { margin-left: 6px; font-size: 0.65rem; }
+.poach-offer { display: flex; flex-direction: column; gap: 8px; padding: 6px 4px; }
+.poach-offer .segmented { display: inline-flex; margin-left: 6px; }
 .switch { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 0.85rem; }
 .switch input { accent-color: var(--ice); width: 18px; height: 18px; }
 .lineup-switch { margin-bottom: 4px; }

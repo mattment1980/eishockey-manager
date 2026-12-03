@@ -1,5 +1,6 @@
 import { finishBuilds, expireTempUps } from './academy.ts';
 import { playYouthRounds, finishYouthSeason } from './youthLeague.ts';
+import { youthPoachTick } from './youthPoach.ts';
 import type { World, Club, Player, Competition, Fixture, StatLine, Matchplan, News } from '@ehm/schema';
 import { addNews, myNews } from './news.ts';
 import { isHuman, humanClubIds } from './managers.ts';
@@ -276,6 +277,8 @@ function beforeKickoff(world: World, date: string): World {
   w = healInjuries(w, date);
   // Jugend (S-01): fertige Bauten, Ende temporärer Hochzieh-Phasen, Spieltage der Nachwuchsligen
   w = playYouthRounds(expireTempUps(finishBuilds(w, date), date), date);
+  // Abwerbung (S-01b): Versprechen, fällige Anfragen, Winterfenster
+  w = youthPoachTick(w, date);
   // Events: Termine der Woche, Zufallsereignis (offene Entscheidung übernimmt der Co-Trainer)
   w = runWeekEvents(w, date);
   w = resolveOpenEvents(w);

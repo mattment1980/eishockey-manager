@@ -1,5 +1,5 @@
 import type { World } from '@ehm/schema';
-import { humanComp } from '@ehm/core';
+import { humanComp, resetTried, decideDueApproaches } from '@ehm/core';
 import type { PhaseReport } from '@ehm/schema';
 import { OffseasonSchema } from '@ehm/schema';
 import {
@@ -126,6 +126,8 @@ export function advanceOffseason(world: World): World {
   }
   if (ph.id === 'kickoff') {
     const prev = w;
+    // offene Abwerbe-Anfragen entscheidet der Nachwuchsleiter, Abwerbe-Versuche der neuen Saison zurücksetzen
+    w = resetTried(decideDueApproaches(w, target, true));
     w = healInjuries(releaseRemainingYouth(applyYouthPlans(w, oldSeason + 1, target), target), target);
     // Sponsoren: offene Flächen unterschreibt der Vorstand bzw. der Geschäftsführer
     w = sponsorKickoff(w);

@@ -10,6 +10,7 @@
  * Ergebnisse (`outcomes`) werden von oben nach unten geprüft – das erste, dessen `if` zutrifft (und dessen `subject`
  * jemanden findet), gilt. Der letzte Eintrag hat meist kein `if` (= sonst).
  *
+ * Nachwuchs (S-01b): `youth: true` in der Spieler-Auswahl, Bedingungen youthAtLeast/housing/rinksAtMost, Wirkungen academyRep/potential/leaveYouth/helpers.
  * Platzhalter in Texten: {subject} {subject2} = betroffene Spieler (Vor- und Nachname), {subjectFirst} = Vorname, {captain} = Kapitän,
  * {losingStreak} = Niederlagen in Folge; Spieltagsaktionen zusätzlich {stehSitz} {business} (Zuschauer), {stimmung}, {freikarten}, {spende}.
  * Beträge in €, Moral/Fitness/Form/Stimmung in Punkten (0–100), `pct` = Anteil (0,05 = 5 %).
@@ -52,6 +53,12 @@ export interface Cond {
   subjectPosition?: string[];
   /** Verein hat einen Kapitän */
   hasCaptain?: boolean;
+  /** Nachwuchs (S-01b): mindestens so viele eigene Spieler in U17/U20 (nur Manager-Vereine haben Kader) */
+  youthAtLeast?: number;
+  /** Wohnraum der Akademie ist einer von (none, families, smallBoarding, largeBoarding) */
+  housing?: string[];
+  /** höchstens so viele Eisflächen */
+  rinksAtMost?: number;
   any?: Cond[];
   not?: Cond;
 }
@@ -71,6 +78,10 @@ export interface PlayerFilter {
   benchOrFourthLine?: true;
   /** älter als so viele Jahre (Jahrgang) */
   olderThan?: number;
+  /** Nachwuchs: mindestens so alt (Jahre am Datum) */
+  ageAtLeast?: number;
+  /** Nachwuchs: Talent mindestens so viele Sterne (echte Einschätzung 0,5–5) */
+  starsAtLeast?: number;
 }
 
 /** Auswahl eines betroffenen Spielers. Findet sich niemand, passt das Event bzw. Ergebnis gerade nicht. */
@@ -81,6 +92,8 @@ export interface Pick {
   traitList?: TraitId[];
   /** keine Kandidaten → ganzer Kader */
   orRoster?: true;
+  /** aus dem eigenen Nachwuchs (U17/U20, nicht hochgezogen) statt aus dem Profikader */
+  youth?: true;
   /** ohne den bereits gewählten ersten Betroffenen */
   notFirst?: true;
   /** schon beim Planen gewählten Spieler nehmen, falls vorhanden */

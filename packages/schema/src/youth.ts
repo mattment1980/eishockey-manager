@@ -69,6 +69,12 @@ export const ClubAcademySchema = z.object({
   breadth: YouthBreadthSchema.default('mixed'),
   /** Saison, für die zuletzt der Jahrgang gezogen wurde (nichts doppelt) */
   intake: z.number().int().nullable().default(null),
+  /** Abwerbung gegen den Manager (S-01b): offene Anfrage eines anderen Vereins für ein Talent */
+  approach: z.object({ playerId: z.string(), fromClubId: z.string(), date: z.string(), fee: z.number().int() }).nullable().default(null),
+  /** zuletzt gewürfeltes Anfragefenster (z. B. „2026-W“ Winter, „2027-S“ Sommer) */
+  approachWindow: z.string().nullable().default(null),
+  /** Abwerbung durch den Manager: in dieser Saison schon angesprochene Talente (je Spieler ein Versuch je Saison) */
+  tried: z.array(z.string()).default([]),
 });
 export type ClubAcademy = z.infer<typeof ClubAcademySchema>;
 
@@ -84,6 +90,12 @@ export const PlayerYouthSchema = z.object({
   gp: z.number().int().default(0),
   g: z.number().int().default(0),
   a: z.number().int().default(0),
+  /** Fördergeld bezahlt: vor Anfragen geschützt bis zu diesem Datum */
+  boundUntil: z.string().nullable().default(null),
+  /** Perspektive versprochen (Abwerbung): bis `until` einmal hochziehen, sonst geht er zu `clubId` */
+  promise: z.object({ since: z.string(), until: z.string(), clubId: z.string() }).nullable().default(null),
+  /** zuletzt temporär hochgezogen am */
+  upAt: z.string().nullable().default(null),
 });
 export type PlayerYouth = z.infer<typeof PlayerYouthSchema>;
 

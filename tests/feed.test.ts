@@ -8,7 +8,7 @@ import * as core from '@ehm/core';
 import type { FeedSender } from '@ehm/schema';
 import { human60 } from './fixtures.ts';
 
-const { FEED_POSTS, FEED_IMAGE_POOLS, TERMINE_SPEC, ZUFALL_SPEC, ACTIONS, runFeed, isHuman } = core;
+const { FEED_POSTS, FEED_IMAGE_POOLS, TERMINE_SPEC, ZUFALL_SPEC, ACTIONS, runFeed, isHuman, YOUTH_NOTE_IDS } = core;
 const { SOCIAL } = core.CONFIG;
 const FILES = readFileSync(new URL('../apps/web/src/images.ts', import.meta.url), 'utf8');
 const KEYS = ['verein', 'kurz', 'stadt', 'gegner', 'gegnerKurz', 'gegnerStadt', 'ergebnis', 'ergebnisGegner', 'spieler', 'spielerVorname', 'spielerNachname',
@@ -34,7 +34,7 @@ describe('Feed-Katalog', () => {
   });
 
   it('Ereignis-Kennungen in den Bedingungen gibt es', () => {
-    const known = new Set([...TERMINE_SPEC.map((e) => e.id), ...ZUFALL_SPEC.map((e) => e.id), ...ACTIONS.map((a) => a.id)]);
+    const known = new Set<string>([...TERMINE_SPEC.map((e) => e.id), ...ZUFALL_SPEC.map((e) => e.id), ...ACTIONS.map((a) => a.id), ...YOUTH_NOTE_IDS]);
     const bad = FEED_POSTS.flatMap((p) => (p.if?.event ?? []).filter((id) => !known.has(id)).map((id) => `${p.id}: ${id}`));
     expect(bad).toEqual([]);
   });

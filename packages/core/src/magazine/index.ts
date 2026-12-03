@@ -3,6 +3,8 @@
  * Erscheint am Monatsende (September bis April) und als Playoff-/Abschlussausgabe; gespeichert als Schnappschuss
  * am Verein (club.magazine). Rein darstellend – keine Wirkung auf Werte. Konzept: Projekt magazin-eiszeit.md.
  */
+import { youthRubric } from './youthRubric.ts';
+export { youthRubric };
 import type { World, Club, Player, Staff, MagazineIssue, MagazineStar, MagazineRank, ClubMagazine, TraitId } from '@ehm/schema';
 import { ClubMagazineSchema } from '@ehm/schema';
 import { MAGAZINE_CFG as M } from '../config/magazine.ts';
@@ -156,11 +158,16 @@ export function buildIssue(world: World, clubId: string, mag: ClubMagazine, win:
   const interview = buildInterview(world, club, facts, team, no, w, common, base);
   if (interview) { ids.add(interview.personId); ids.add(interview.clubId); }
 
+  // Nachwuchs (S-01b): gelegentlich
+  const youth = youthRubric(world, clubId, no, win.from, win.to, mag.issues.slice(-4).map((x) => x.youth?.playerId ?? '').filter(Boolean));
+  if (youth?.playerId) ids.add(youth.playerId);
+
   const coverClub = top.team ?? null;
   const issue: MagazineIssue = {
     no, season: facts.comp.year, month: win.month, kind: win.kind, date: win.to, leagueId: facts.leagueId, league: league.name,
     cover: COVER[top.kind] ?? (monthNo === 12 || monthNo === 1 ? 'winter' : 'zweikampf'), coverClub,
     headline, sub, lead: { title: leadTitle, paras }, column, team, teamIntro, ranking, interview,
+    youth,
     ids: [...ids].filter(Boolean), seen: false, read: false,
   };
   return { issue, used: w.picked, snap: facts.totals };

@@ -57,7 +57,15 @@ export type Effect =
   /** Rollen-Versprechen im Vertrag des Betroffenen (wird monatlich geprüft wie Vertragsversprechen) */
   | { kind: 'promise' }
   /** Betroffener setzt die nächsten Spiele aus */
-  | { kind: 'suspend'; games: number };
+  | { kind: 'suspend'; games: number }
+  /** Nachwuchs (S-01b): Ruf der Akademie (Punkte 1–20) */
+  | { kind: 'academyRep'; amount: number }
+  /** Nachwuchs: Potenzial des Betroffenen (intern 1–200) */
+  | { kind: 'potential'; target: Target; amount: number }
+  /** Nachwuchs: Betroffener hört auf (verlässt die Akademie) */
+  | { kind: 'leaveYouth' }
+  /** Nachwuchs: Übungsleiter (Anzahl) */
+  | { kind: 'helpers'; amount: number };
 
 export interface Outcome {
   text: string;
@@ -207,6 +215,7 @@ export function applyEffects(world: World, clubId: string, effects: Effect[], ct
   const changed = new Map<string, Player>();
   const get = (p: Player) => changed.get(p.id) ?? w.players.find((x) => x.id === p.id)!;
   let club = w.clubs.find((c) => c.id === clubId)!;
+  const gone = new Set<string>();
   for (const e of effects) {
     switch (e.kind) {
       case 'morale':
@@ -278,12 +287,25 @@ export function applyEffects(world: World, clubId: string, effects: Effect[], ct
       case 'suspend':
         if (ctx.subject) { const p = get(ctx.subject); changed.set(p.id, { ...p, suspended: Math.max(p.suspended, e.games) }); }
         break;
+      case 'academyRep':
+        club = { ...club, academy: { ...club.academy, reputation: r1(clamp(club.academy.reputation + e.amount, 1, 20)) } };
+        break;
+      case 'helpers':
+        club = { ...club, academy: { ...club.academy, helpers: Math.round(clamp(club.academy.helpers + e.amount, 0, 20)) } };
+        break;
+      case 'potential':
+        for (const p0 of targets(e.target, ctx)) { const p = get(p0); changed.set(p.id, { ...p, hidden: { ...p.hidden, potential: Math.round(clamp(p.hidden.potential + e.amount, 40, 200)) } }); }
+        break;
+      case 'leaveYouth':
+        if (ctx.subject?.youth) gone.add(ctx.subject.id);
+        break;
       case 'money':
         // Geld wird nach den übrigen Wirkungen gebucht
         break;
     }
   }
   w = { ...w, clubs: w.clubs.map((c) => (c.id === clubId ? club : c)), players: changed.size ? w.players.map((p) => changed.get(p.id) ?? p) : w.players };
+  if (gone.size) w = { ...w, players: w.players.filter((p) => !gone.has(p.id)) };
   for (const e of effects) if (e.kind === 'money' && e.amount) w = bookExpense(w, clubId, e.cat, -e.amount);
   return w;
 }
@@ -350,7 +372,8 @@ export function pendingCtx(world: World, clubId: string): { def: RandomDef; ctx:
   const def = pend && randomDef(pend.defId);
   if (!club || !pend || !def) return null;
   const subjects = pend.subjects.map((id) => world.players.find((p) => p.id === id));
-  if (subjects.some((p) => !p || p.contract?.clubId !== clubId)) return null;
+  // Profis des Vereins oder eigener Nachwuchs (Nachwuchs-Events, S-01b)
+  if (subjects.some((p) => !p || (p.contract?.clubId !== clubId && !(p.youth && p.youthClub === clubId)))) return null;
   return { def, ctx: eventCtx(world, clubId, pend.date, { subject: subjects[0], subject2: subjects[1] }) };
 }
 

@@ -262,4 +262,163 @@ export const ZUFALL_SPEC: RandomSpec[] = [
     ],
     fallback: 'freuen',
   },
+  // ---------- Nachwuchs (S-01b Teil 2; nur mit eigenem U17/U20-Kader, also bei Manager-Vereinen) ----------
+  {
+    id: 'jugendEltern', category: 'team', weight: 0.5, cooldown: 26, when: { youthAtLeast: 10 },
+    subjects: [{ youth: true, by: { random: 'jugendEltern' } }],
+    title: 'Eltern wollen mehr Eiszeit',
+    text: 'Die Eltern von {subject} stehen beim Nachwuchsleiter im Büro: Ihr Sohn spiele viel zu wenig, andere würden bevorzugt.',
+    options: [
+      { id: 'gespraech', label: 'Gespräch mit den Eltern', hint: 'erklären, wie Eiszeit verteilt wird – meist hilft das', outcomes: [
+        { if: { roll: 'jugendElternGespraech', below: 0.7 }, text: 'Das Gespräch hilft: Die Eltern verstehen den Plan, {subjectFirst} legt sich im Training noch mehr ins Zeug.', tone: 'good', effects: [{ kind: 'morale', target: 'subject', amount: 4 }] },
+        { text: 'Die Eltern gehen unzufrieden – {subjectFirst} wirkt im Training verunsichert.', tone: 'mixed', effects: [{ kind: 'morale', target: 'subject', amount: -3 }] },
+      ] },
+      { id: 'eiszeit', label: 'Mehr Eiszeit zusagen', hint: 'der Junge freut sich – dass Eltern mitreden, spricht sich herum', outcomes: [
+        { text: '{subjectFirst} bekommt mehr Eiszeit und blüht auf. In der Elternschaft wird über Bevorzugung getuschelt.', tone: 'mixed', effects: [{ kind: 'morale', target: 'subject', amount: 8 }, { kind: 'academyRep', amount: -0.2 }] },
+      ] },
+      { id: 'hart', label: 'Sportliche Entscheidung bleibt', hint: 'klare Linie – die Familie könnte ihn abmelden', outcomes: [
+        { if: { roll: 'jugendElternHart', below: 0.25 }, text: 'Die Familie zieht Konsequenzen: {subject} wechselt den Sport und hört bei uns auf.', tone: 'bad', effects: [{ kind: 'leaveYouth' }] },
+        { text: 'Die Linie steht. {subjectFirst} ist enttäuscht, bleibt aber dabei.', tone: 'mixed', effects: [{ kind: 'morale', target: 'subject', amount: -6 }, { kind: 'academyRep', amount: 0.1 }] },
+      ] },
+    ],
+    fallback: 'gespraech',
+  },
+  {
+    id: 'jugendSchule', category: 'team', weight: 0.5, cooldown: 26, when: { youthAtLeast: 10, months: [1, 2, 3, 4, 10, 11] },
+    subjects: [{ youth: true, anyOf: [{ ageAtLeast: 17 }], by: { random: 'jugendSchule' } }],
+    title: 'Abitur oder Training?',
+    text: '{subject} steckt mitten in den Prüfungen. Die Schule fordert, dass er Trainingseinheiten auslässt – er selbst will beides.',
+    options: [
+      { id: 'schule', label: 'Schule geht vor', hint: 'der Abschluss ist sicher, im Training fehlt er', outcomes: [
+        { text: '{subjectFirst} lernt, statt zu trainieren. Die Familie ist dankbar, sportlich verliert er ein paar Wochen.', tone: 'mixed', effects: [{ kind: 'potential', target: 'subject', amount: -2 }, { kind: 'morale', target: 'subject', amount: 3 }] },
+      ] },
+      { id: 'training', label: 'Training geht vor', hint: 'sportlich ein Gewinn – Ärger mit Schule und Eltern möglich', outcomes: [
+        { if: { roll: 'jugendSchuleTraining', below: 0.35 }, text: 'Die Noten rutschen ab, zu Hause gibt es Streit. {subjectFirst} ist im Training mit dem Kopf woanders.', tone: 'bad', effects: [{ kind: 'morale', target: 'subject', amount: -6 }] },
+        { text: '{subjectFirst} zieht beides durch und macht im Training einen Sprung.', tone: 'good', effects: [{ kind: 'potential', target: 'subject', amount: 2 }] },
+      ] },
+      { id: 'nachhilfe', label: 'Nachhilfe bezahlen', hint: 'kostet etwas, dafür klappt beides', outcomes: [
+        { text: 'Mit Nachhilfe schafft {subjectFirst} die Prüfungen und verpasst kaum Training.', tone: 'good', effects: [{ kind: 'money', amount: -3000, cat: 'youth' }, { kind: 'morale', target: 'subject', amount: 3 }] },
+      ] },
+    ],
+    fallback: 'nachhilfe',
+  },
+  {
+    id: 'jugendSichtung', category: 'team', weight: 0.5, cooldown: 30, when: { youthAtLeast: 10 },
+    title: 'Offener Sichtungstag',
+    text: 'Der Nachwuchsleiter möchte einen offenen Sichtungstag für Kinder aus der Region veranstalten. Wie groß soll er werden?',
+    options: [
+      { id: 'gross', label: 'Groß aufziehen', hint: 'mit Profis zum Anfassen – teuer, aber es spricht sich herum', outcomes: [
+        { text: 'Hunderte Kinder auf dem Eis, Profis verteilen Autogramme. Die Akademie ist Stadtgespräch.', tone: 'good', effects: [{ kind: 'money', amount: -8000, cat: 'youth' }, { kind: 'academyRep', amount: 0.6 }, { kind: 'fanBase', amount: 0.3 }] },
+      ] },
+      { id: 'klein', label: 'Kleiner Rahmen', hint: 'günstig, solide Wirkung', outcomes: [
+        { text: 'Ein gelungener Nachmittag – ein paar Talente bleiben hängen.', tone: 'good', effects: [{ kind: 'money', amount: -2000, cat: 'youth' }, { kind: 'academyRep', amount: 0.2 }] },
+      ] },
+      { id: 'absagen', label: 'Diesmal nicht', hint: 'kostet nichts', outcomes: [
+        { text: 'Der Sichtungstag fällt aus. Der Nachwuchsleiter nimmt es sportlich.', tone: 'neutral', effects: [] },
+      ] },
+    ],
+    fallback: 'klein',
+  },
+  {
+    id: 'jugendTurnier', category: 'fans', weight: 0.5, cooldown: 40, when: { youthAtLeast: 10, months: [11, 12, 1, 2, 3] },
+    title: 'Jugendturnier ausrichten?',
+    text: 'Der Landesverband sucht einen Ausrichter für ein großes Jugendturnier. Zwölf Teams, ein ganzes Wochenende in unserer Halle.',
+    options: [
+      { id: 'ausrichten', label: 'Ausrichten', hint: 'teuer, aber Werbung für Verein und Akademie', outcomes: [
+        { text: 'Ein volles Haus, strahlende Kinder, lobende Worte vom Verband. Die Akademie gewinnt an Ansehen.', tone: 'good', effects: [{ kind: 'money', amount: -15000, cat: 'youth' }, { kind: 'academyRep', amount: 0.8 }, { kind: 'fans', amount: 2 }, { kind: 'sponsors', amount: 1 }] },
+      ] },
+      { id: 'sponsor', label: 'Nur mit Sponsor', hint: 'ein Partner soll die Kosten tragen – klappt nicht immer', outcomes: [
+        { if: { roll: 'jugendTurnierSponsor', below: 0.5 }, text: 'Ein regionaler Partner übernimmt die Kosten – das Turnier wird ein Erfolg.', tone: 'good', effects: [{ kind: 'money', amount: -3000, cat: 'youth' }, { kind: 'academyRep', amount: 0.5 }, { kind: 'sponsors', amount: 2 }] },
+        { text: 'Der Sponsor springt kurzfristig ab – der Verein zahlt fast alles selbst.', tone: 'mixed', effects: [{ kind: 'money', amount: -12000, cat: 'youth' }, { kind: 'academyRep', amount: 0.6 }] },
+      ] },
+      { id: 'nein', label: 'Absagen', hint: 'kein Aufwand', outcomes: [
+        { text: 'Ein anderer Verein richtet das Turnier aus.', tone: 'neutral', effects: [] },
+      ] },
+    ],
+    fallback: 'nein',
+  },
+  {
+    id: 'jugendSponsor', category: 'economy', weight: 0.5, cooldown: 40, when: { youthAtLeast: 10 },
+    title: 'Ein Förderer für den Nachwuchs',
+    text: 'Ein Unternehmen aus der Stadt will den Nachwuchs fördern – mit Geld für die Akademie und dem eigenen Logo auf den Jugendtrikots.',
+    options: [
+      { id: 'annehmen', label: 'Annehmen', hint: 'sicheres Geld für die Jugend', outcomes: [
+        { text: 'Handschlag – das Logo prangt ab sofort auf den Trikots der U17 und U20.', tone: 'good', effects: [{ kind: 'money', amount: 15000, cat: 'sponsors' }, { kind: 'sponsors', amount: 1 }] },
+      ] },
+      { id: 'verhandeln', label: 'Mehr herausholen', hint: 'mehr Geld möglich – oder der Förderer zieht zurück', outcomes: [
+        { if: { roll: 'jugendSponsorVerhandeln', below: 0.5 }, text: 'Hart verhandelt: Der Förderer legt noch etwas drauf.', tone: 'good', effects: [{ kind: 'money', amount: 25000, cat: 'sponsors' }] },
+        { text: 'Zu hoch gepokert – der Förderer sucht sich einen anderen Verein.', tone: 'bad', effects: [{ kind: 'sponsors', amount: -1 }] },
+      ] },
+      { id: 'ablehnen', label: 'Ablehnen', hint: 'Jugendtrikots bleiben werbefrei', outcomes: [
+        { text: 'Die Jugendtrikots bleiben ohne Werbung – die Fans finden das sympathisch.', tone: 'neutral', effects: [{ kind: 'fans', amount: 1 }] },
+      ] },
+    ],
+    fallback: 'annehmen',
+  },
+  {
+    id: 'jugendHeimweh', category: 'team', weight: 0.5, cooldown: 26, when: { youthAtLeast: 10, housing: ['smallBoarding', 'largeBoarding'] },
+    subjects: [{ youth: true, by: { random: 'jugendHeimweh' } }],
+    title: 'Heimweh im Internat',
+    text: '{subject} wohnt im Internat und vermisst seine Familie. Die Betreuer merken, dass er sich zurückzieht.',
+    options: [
+      { id: 'heimfahrt', label: 'Heimfahrten bezahlen', hint: 'ein Wochenende im Monat zu Hause', outcomes: [
+        { text: 'Die Wochenenden zu Hause tun ihm gut – {subjectFirst} lacht wieder.', tone: 'good', effects: [{ kind: 'money', amount: -2000, cat: 'youth' }, { kind: 'morale', target: 'subject', amount: 6 }] },
+      ] },
+      { id: 'pate', label: 'Einen Profi als Paten', hint: 'ein erfahrener Spieler kümmert sich um ihn', outcomes: [
+        { text: 'Ein Profi nimmt {subjectFirst} unter seine Fittiche – er lernt dabei mehr als gedacht.', tone: 'good', effects: [{ kind: 'morale', target: 'subject', amount: 4 }, { kind: 'potential', target: 'subject', amount: 1 }] },
+      ] },
+      { id: 'durchhalten', label: 'Da muss er durch', hint: 'kostet nichts – er könnte aufgeben', outcomes: [
+        { if: { roll: 'jugendHeimwehDurch', below: 0.3 }, text: '{subject} packt seine Sachen und geht zurück nach Hause.', tone: 'bad', effects: [{ kind: 'leaveYouth' }] },
+        { text: '{subjectFirst} beißt sich durch, ist aber noch nicht wieder der Alte.', tone: 'mixed', effects: [{ kind: 'morale', target: 'subject', amount: -4 }] },
+      ] },
+    ],
+    fallback: 'heimfahrt',
+  },
+  {
+    id: 'jugendEis', category: 'team', weight: 0.5, cooldown: 30, when: { youthAtLeast: 10, rinksAtMost: 1, months: [10, 11, 12, 1, 2] },
+    title: 'Eiszeiten werden knapp',
+    text: 'Die einzige Eisfläche ist dicht belegt. Der Nachwuchsleiter klagt: Die Jugend bekommt zu wenig Trainingszeit.',
+    options: [
+      { id: 'profis', label: 'Profis geben Zeit ab', hint: 'gut für die Jugend, die Profis murren', outcomes: [
+        { text: 'Die Profis trainieren kürzer, die Jugend bekommt mehr Eis. In der Kabine wird gemurrt.', tone: 'mixed', effects: [{ kind: 'morale', target: 'team', amount: -1.5 }, { kind: 'academyRep', amount: 0.3 }] },
+      ] },
+      { id: 'frueh', label: 'Jugend trainiert um sechs Uhr', hint: 'kostet nichts, Eltern und Kinder stöhnen', outcomes: [
+        { text: 'Training im Morgengrauen – die Eltern sind wenig begeistert.', tone: 'mixed', effects: [{ kind: 'academyRep', amount: -0.3 }] },
+      ] },
+      { id: 'mieten', label: 'Eis in der Nachbarstadt mieten', hint: 'kostet, löst das Problem', outcomes: [
+        { text: 'Zwei Abende pro Woche fährt die Jugend in die Nachbarhalle. Problem gelöst.', tone: 'good', effects: [{ kind: 'money', amount: -6000, cat: 'youth' }] },
+      ] },
+    ],
+    fallback: 'frueh',
+  },
+  {
+    id: 'jugendPresse', category: 'fans', weight: 0.5, cooldown: 30, when: { youthAtLeast: 10 },
+    subjects: [{ youth: true, anyOf: [{ starsAtLeast: 4 }], by: 'best' }],
+    title: 'Porträt in der Lokalzeitung',
+    text: 'Die Lokalzeitung will eine große Geschichte über {subject} bringen: „Das nächste Riesentalent der Stadt?“',
+    options: [
+      { id: 'ja', label: 'Zusagen', hint: 'gut für die Fans – manchem Talent steigt es zu Kopf', outcomes: [
+        { if: { roll: 'jugendPresseKopf', below: 0.25 }, text: 'Die Geschichte kommt groß raus – und {subjectFirst} hebt ein wenig ab. Im Training fehlt der Biss.', tone: 'mixed', effects: [{ kind: 'fans', amount: 1.5 }, { kind: 'potential', target: 'subject', amount: -1 }] },
+        { text: 'Die Geschichte kommt groß raus, die Fans freuen sich auf ihr Eigengewächs. {subjectFirst} ist stolz.', tone: 'good', effects: [{ kind: 'fans', amount: 1.5 }, { kind: 'morale', target: 'subject', amount: 5 }] },
+      ] },
+      { id: 'nein', label: 'Lieber abschirmen', hint: 'Ruhe für die Entwicklung', outcomes: [
+        { text: 'Der Verein schirmt {subjectFirst} ab – er soll sich in Ruhe entwickeln.', tone: 'neutral', effects: [{ kind: 'morale', target: 'subject', amount: -1 }] },
+      ] },
+    ],
+    fallback: 'ja',
+  },
+  {
+    id: 'jugendExProfi', category: 'team', weight: 0.5, cooldown: 40, when: { youthAtLeast: 10 },
+    title: 'Ehemaliger Profi will helfen',
+    text: 'Ein früherer Spieler des Vereins ist zurück in der Stadt und bietet an, ehrenamtlich als Übungsleiter im Nachwuchs mitzuhelfen.',
+    options: [
+      { id: 'ja', label: 'Gern', hint: 'ein Übungsleiter mehr, die Kinder lieben ihn', outcomes: [
+        { text: 'Der Ex-Profi steht ab sofort zweimal pro Woche auf dem Eis – die Kinder sind begeistert.', tone: 'good', effects: [{ kind: 'helpers', amount: 1 }, { kind: 'academyRep', amount: 0.3 }] },
+      ] },
+      { id: 'nein', label: 'Danke, wir sind gut aufgestellt', hint: 'kein Aufwand', outcomes: [
+        { text: 'Er nimmt es gelassen und kommt weiter als Zuschauer zu den Spielen.', tone: 'neutral', effects: [] },
+      ] },
+    ],
+    fallback: 'ja',
+  },
 ];

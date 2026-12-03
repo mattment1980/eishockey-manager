@@ -86,7 +86,7 @@ export function EiszeitIssue({ issue: i }: { issue: MagazineIssue }) {
   const clubs = clubById;
   const pages = useRef<HTMLDivElement>(null);
   const [page, setPage] = useState(0);
-  const N = 5;
+  const N = i.youth ? 6 : 5;
   const onScroll = () => { const el = pages.current; if (el) setPage(Math.round(el.scrollLeft / Math.max(1, el.clientWidth))); };
   const goPage = (n: number) => { const el = pages.current; if (el) el.scrollTo({ left: n * el.clientWidth, behavior: 'smooth' }); };
   const col = i.column;
@@ -153,6 +153,18 @@ export function EiszeitIssue({ issue: i }: { issue: MagazineIssue }) {
             </>
           ) : <p className="muted small">In dieser Ausgabe kein Interview.</p>}
         </Rubrik>
+
+        {i.youth && (
+          <Rubrik title={`Nachwuchs · ${i.youth.title}`} img="rubrik-nachwuchs" className="ez-youth">
+            {i.youth.playerId && world.players.some((p) => p.id === i.youth!.playerId) && (
+              <div className="ez-author">
+                <img className="ez-face big" src={portraitUrl(world.players.find((p) => p.id === i.youth!.playerId)!, world.date)} alt="" loading="lazy" />
+                <div><b><PlayerNameId id={i.youth.playerId} full /></b><div className="muted small">Talent des Monats</div></div>
+              </div>
+            )}
+            {i.youth.paras.map((p, k) => <p key={k} className={k === 0 ? 'ez-first' : ''}>{p}</p>)}
+          </Rubrik>
+        )}
       </div>
       <p className="muted small mag-foot">{MAGAZINE.name} ist ein erfundenes Fachmagazin. Noten: Schulnoten 1–6 aus den Spielen des Monats.</p>
     </article>
