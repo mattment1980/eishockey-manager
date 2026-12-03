@@ -13,13 +13,20 @@ import { injuryStatus } from './injuries.ts';
 import { dealOf } from './sponsors/offers.ts';
 import { toDisplay } from './ratings.ts';
 import { updateClub } from './update.ts';
-import { academyCost } from './academy.ts';
+import { academyCost, youthTarget } from './academy.ts';
 
 /** Sozialabgaben & Versicherung auf eine Gehaltssumme */
 export const socialOf = (payroll: number) => payroll * COSTS.SOCIAL;
 
-/** Nachwuchs je Saison (S-01): Kosten der Akademie (Teams, Übungsleiter, Unterhalt, Wohnraum, Leistungszentrum, Ausrüstung, Raten) */
-export const youthPerSeason = (club: Club, season?: number) => academyCost(club, season ?? 0).total;
+/**
+ * Nachwuchs je Saison (S-01): Kosten der Akademie (Teams, Übungsleiter, Unterhalt, Wohnraum, Leistungszentrum, Ausrüstung, Raten).
+ * KI-Vereine geben mindestens den bisherigen Betrag aus (Anteil am Etat × Vereinstyp × Investitionsstufe) – so bleiben
+ * ihre Geldflüsse wie vor S-01 (Grobprüfung); der Rest steckt in Personal, das nicht einzeln geführt wird.
+ */
+export const youthPerSeason = (club: Club, season?: number) => {
+  const academy = academyCost(club, season ?? 0).total;
+  return club.controller.type === 'human' ? academy : Math.max(academy, youthTarget(club) * INVEST.COST[club.investments?.youth ?? 'normal']);
+};
 
 /** Spieltagsbetrieb eines Heimspiels (Ordner, Security, Sanitäter, Eis, Energie) */
 export const gamedayCost = (spectators: number, highRisk: boolean) => (COSTS.GAMEDAY_BASE + spectators * COSTS.GAMEDAY_PER_FAN) * (highRisk ? COSTS.HIGH_RISK : 1);
