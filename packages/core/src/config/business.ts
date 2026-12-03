@@ -139,6 +139,14 @@ export const OPERATOR = {
   AUTO_SOLDOUT: 0.5,
 };
 
+/**
+ * Abfluss während der Saison (S-02b): KI gibt eine Hochrechnung über Plan im Winter aus. Prüfmonate, Reserve (KEEP × Etat bleibt),
+ * Schwelle (ab FROM × Etat über der Reserve), Anteil für den Gehaltsrahmen (Rest als Eigenmittel in die Halle). Spanne FROM 0,01–0,05
+ */
+// Geldfluss-Test 03.12.2026: schon ab 3 % über Plan kippen Liga 2/3 ins Minus (Winter-Verträge laufen über mehrere Jahre, Bauten ziehen Unterhalt nach) –
+// deshalb aus (MONTHS leer); zum Vergleich im Labor einschaltbar, z. B. {"SURPLUS_SPEND.MONTHS":[12,2]}
+export const SURPLUS_SPEND = { MONTHS: [] as number[], KEEP: 0.03, FROM: 0.03, SALARY_SHARE: 0 };
+
 /** KI-Entscheidungen zu Saisonbeginn: Grundstufen je Vereinstyp; Überschuss → eine Stufe höher in den ersten Abteilungen, Minus → sparsam */
 export const AI_BUSINESS = {
   PROFILE: {

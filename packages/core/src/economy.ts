@@ -84,7 +84,9 @@ export function expectedIncome(world: World, club: Club, goal: Club['seasonGoal'
   const media = Math.round(E.MEDIA_PER_CLUB * lf * pressMedia(club));
   const games = homeGames(world, club.id);
   const exp = expectedHomeGame(world, club);
-  const matchday = games * (exp.tickets + exp.catering) + expectedShopSeason(world, club);
+  // Planung näher an die Wirklichkeit (S-02b): Ticket-/Catering-Erwartung je Liga angehoben
+  const pt = CALC.PLAN_TICKETS[levelOfClub(world, club.id)] ?? 1;
+  const matchday = games * (exp.tickets + exp.catering) * pt + expectedShopSeason(world, club);
   const po = goal ? CALC.PLAYOFFS_BY_GOAL[goal] : 'none';
   // Playoff-Heimspiele netto (W-07): Tickets und Catering × Playoff-Faktor, abzüglich Halle, Spieltag (Hochrisiko) und Gebühren
   const poGames = CALC.PLAYOFFS[po] + (po === 'none' && leagueOfClub(world, club.id).format.playdowns ? CALC.PLAYDOWNS : 0);

@@ -44,10 +44,10 @@ export const COSTS = {
   /**
    * KI-Vereine zahlen mindestens den Nachwuchs-Richtwert (Anteil am Etat × Typ × Investitionsstufe) wie vor S-02b.
    * S-02b wollte ihn abschaffen; Langzeit-Test 03.12.2026 (3 Welten × 10 Saisons): ohne ihn fließt das Geld in Gehälter, Personalanteil Liga 1
-   * 66 % statt 59 %, Sanierungsfälle 6,0 statt 4,0 je Sommer. Matthias 03.12.2026: aus – stattdessen Ligaumlage, Lizenzauflagen und
-   * Überschuss in die Akademie (ACADEMY.AI_SURPLUS_*). true nur noch zum Vergleich im Labor
+   * 66 % statt 59 %, Sanierungsfälle 6,0 statt 4,0 je Sommer. Mit Ligaumlage, Lizenzauflagen und Überschuss in die Akademie (3 × 10, 04.12.2026):
+   * an 4,3 Sanierungsfälle / 2,3 Insolvenzen, aus 5,7 / 2,7, Personalanteil Liga 1 58 % statt 65 % → vorerst an, Entscheidung Matthias offen
    */
-  AI_YOUTH_FLOOR: false,
+  AI_YOUTH_FLOOR: true,
   YOUTH_PROFILE: { tradition: 1.05, corporate: 0.95, patron: 0.85, development: 1.4, promoted: 0.75 } as Record<'tradition' | 'corporate' | 'patron' | 'development' | 'promoted', number>,
   /**
    * Spieltagsbetrieb je Heimspiel (Eis, Energie, Sanitäter, Einlass): Grundbetrag + je Zuschauer; Derby/Playoffs × HIGH_RISK.
@@ -195,6 +195,12 @@ export const CALC = {
   BONUS: { veryLow: 0.5, low: 0.75, normal: 1, high: 1.3, veryHigh: 1.6 },
   /** Transferreserve als Anteil am Etat */
   RESERVE: { none: 0, small: 0.025, medium: 0.05, large: 0.1, veryLarge: 0.15 },
+  /**
+   * Etatplanung näher an die Wirklichkeit (S-02b, Matthias 03.12.2026): Ticket- und Catering-Einnahmen lagen jedes Jahr über dem Plan
+   * (Liga 1 ≈ +10 %, Liga 2/3 ≈ +5 %) – Faktor auf die Erwartung in der Etatplanung (nicht in der Anzeige der Saisonkalkulation).
+   * Geldfluss-Test: in Liga 2/3 führte schon +3 % zu mehr Vereinen tief im Minus → nur Liga 1. Spanne 1–1,15
+   */
+  PLAN_TICKETS: { 1: 1.1, 2: 1, 3: 1 } as Record<number, number>,
   /** Erwartete Sponsorenboni und Angebote für freie Flächen während der Saison (Anteil am Grundbetrag; gemessen 15–40 %). Spanne 0–0,25 */
   SPONSOR_EXTRA: 0.15,
   /** Vorschlag der Playoff-Annahme nach Saisonziel des Vorstands */
@@ -262,7 +268,7 @@ export const BUDGET_PLAN = {
   ADMIN_SHARE: 0.12,
   /** Gehaltsrahmen (Spieler, Nebenleistungen, Staff) = Etat − Verwaltung − Halle − Reisen, aber höchstens dieser Anteil am Etat */
   SALARY_MAX_SHARE: 0.72,
-  /** Freie Sponsorenflächen zu Saisonbeginn: erwarteter Anteil des Marktwerts, der noch hereinkommt */
+  /** Freie Sponsorenflächen zu Saisonbeginn: erwarteter Anteil des Marktwerts, der noch hereinkommt. S-02b geprüft: 0,7 erhöht die Fälle tief im Minus in Liga 2/3 – bleibt 0,5 */
   FREE_SLOT_EXPECT: 0.5,
   /**
    * Überschuss in den Folge-Etat (W-07, Entscheidung Matthias 30.11.2026) – Gegenstück zur Etatkürzung nach einem Minus:
