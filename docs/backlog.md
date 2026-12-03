@@ -49,7 +49,14 @@ Fahrplan Matthias 03.12.2026 (Rücksprungpunkt davor: `release/v1.02`). Schritte
 3. **W-15** Ruhe im Verein · L · nach S-02, weil die Ruhe an Wirtschaftsentscheidungen hängt (z. B. wenig Öffentlichkeitsarbeit → Unruhe); Teil (1) „alle Ein-/Ausgabequellen steuerbar“ ist in S-02 aufgegangen (Matthias 03.12.2026)
 4. **S-22** Simulierte ausländische Ligen · L · Details siehe Eintrag unten (Fach 6 → hierher verschoben)
 5. **Zeit-Paket:** **T-20** Tagesschritt (Variante B) + **Sommerpause in Wochen statt Phasen** (Phasen werden Termine in bestimmten Wochen, gleiche Uhr ohne Spiele; Matthias: Phasen sind ein Bruch im Spiel) + **S-03** Transfermarkt in der Sommerpause · L
-6. **Große Balancing-Runde** · L · vorher Zielwerte um Jugend, Stadion, Ruhe im Verein und Auslandsmarkt ergänzen; Mängelliste aus Fach 3
+6. **Große Balancing-Runde** · L · vorher Zielwerte um Jugend, Stadion, Ruhe im Verein und Auslandsmarkt ergänzen; Mängelliste aus Fach 3. Aus dem Langzeit-Test Stadion (03.12.2026, 3 Welten × 15 Saisons, Matthias: für die Balancing-Runde festhalten):
+   - **Nachfrage-Drift:** Fanbasis/Nachfrage wachsen über die Jahre zu stark – ohne Ausbau in Saison 15 zwei Drittel der Heimspiele ausverkauft, Auslastung 93–95 % (Ziel 82/78/72 %); auch mit Ausbau darüber. Ursache suchen (Fanbasis-Zuwachs bei voller Halle, Marketing, Komfort), Ziel: Auslastung bleibt langfristig im Zielband
+   - **Liga 1 ohne Wachstum:** Betreiberhallen dürfen keine Tribünen bauen → Liga 1 bleibt bei Ø 8.200 Plätzen trotz 42 % ausverkauft. Lösung in S-02b (Betreiber baut aus, Miete steigt) oder Regel lockern
+   - **Ergebnis zu hoch mit Ausbau:** Liga 1/2 3,7/3,2 % vom Umsatz (Ziel 0–3) – Mehreinnahmen aus Plätzen und Räumen in die Etatplanung bzw. Ausgaben lenken
+   - **Unterhalt steigt** auf 2,4/3,8/3,6 % des Etats (Liga 1/2/3) – prüfen, ob gewollt (`VENUE.UPKEEP_SHARE`), Personalanteil Liga 2/3 liegt ohnehin unter dem Ziel
+   - **KI-Bauverhalten:** viele Räume, keine Logen, keine Übernahme, kein Neubau – Bedingungen (`AI_VENUE`) und Höchststufen je Liga justieren
+   - **Langer Zeitraum:** Sanierungsfälle Ø ≈ 6 je Sommer und 1–2 Insolvenzen je Welt über 15 Saisons (Ziel ≤ 3 bzw. ≤ 1), unabhängig vom Stadion – Langzeit-Tests künftig über 15 Saisons fahren
+   - Daten und Diagramme: Dashboard „Langzeit-Test Stadion“ (Claude-Artefakt), Auswertung `npx tsx scripts/stadion-report.ts`
 7. Danach kleinere Sachen, Bugs, Kosmetik, Feinjustierung Balancing
 
 Details der verschobenen Einträge:
