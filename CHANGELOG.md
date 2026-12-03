@@ -4,7 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
-- 03.12.2026 Doku: Backlog neu gegliedert (Übersichtstabelle, Fach 1 geleert, Fach 3 als Kennzahlentabelle + Themen B-1…B-5, Doppelungen aus Fach 4 entfernt, neue Kennungen S-27 Personalnot mit U20, T-21 Reiter neu ordnen); Übergabe nachgezogen.
+- 03.12.2026 Doku: Backlog neu gegliedert (Übersichtstabelle, Fach 1 geleert, Fach 3 als Kennzahlentabelle + Themen B-1…B-5, Doppelungen aus Fach 4 entfernt, neue Kennungen S-27 Personalnot mit U20, T-21 Reiter neu ordnen); Übergabe nachgezogen. Neu in Fach 2: S-28 eigener Nachwuchs vollständig gescoutet.
 
 - 03.12.2026 **S-02b Betrieb & Geschäftsstelle** (online 03.12.2026, Zweig `s02b-betrieb`, Rücksprungpunkt `release/v1.04`; Entscheidungen Matthias 03.12.2026 Schritt für Schritt, Konzept Projekt `betrieb-geschaeftsstelle.md`, Regeln `docs/betrieb.md`; `SCHEMA_VERSION` 25, alte Marketing-Stufe wird zur Abteilung Marketing):
   - **Geschäftsstelle** (`Club.business`, `core/business/`, Stellschrauben `config/business.ts`): vier Abteilungen in drei Stufen mit eigenem Kostentreiber – Vertrieb & Ticketing (Plätze × Heimspiele; Dauer-/Einzel-/Business-Karten), Marketing (Stadtgröße × Liga; Treue, Fanbasis, Image, Fanshop), Fanbetreuung (Fanbasis × Liga; Grundstimmung, Preisärger, Vorfall-Risiko), Verwaltung (Liga + Verträge + Umsatz; Pannen mit Strafe, Einkauf). Geschäftsführer verstärkt alle positiven Wirkungen, Presseraum verstärkt Marketing und Medienteam. Ersetzt `OFFICE_*`/`MARKETING_SHARE`.
