@@ -15,7 +15,7 @@ Stand: 03.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 
 ## 1 · Jetzt (höchstens 3, mit „fertig, wenn …“)
 
-**S-01a** Jugendarbeit Kern (Fach 4, Schritt 1; Projekt `jugendarbeit.md`) – fertig, wenn die drei Größen über ihre Hebel wirken, U17/U20 mit Ligen laufen, Hochziehen funktioniert und `pnpm sim seasons 10` Ligastärke und Alter stabil zeigt.
+**S-01b** Jugendarbeit Tiefe (Fach 4, Schritt 1; Projekt `jugendarbeit.md`; S-01a online 03.12.2026) – Design mit Matthias klären, dann bauen.
 
 ## 2 · Offene ToDos / Issues
 

@@ -4,7 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
-- 03.12.2026 **S-01a Jugendarbeit – Kern** (Zweig `feature/s01a-jugend`, Konzept Projekt `jugendarbeit.md`, `SCHEMA_VERSION` 23):
+- 03.12.2026 **S-01a Jugendarbeit – Kern** (online 03.12.2026, Zweig `feature/s01a-jugend`, Konzept Projekt `jugendarbeit.md`, `SCHEMA_VERSION` 23):
   - **Akademie je Verein** (`Club.academy`, `core/academy.ts`, Stellschrauben `config/youth.ts`): Eisflächen 1–3, Wohnraum, Leistungszentrum 0–3, Ausrüstung, Übungsleiter, Ruf; drei Indizes Zulauf / Talent / Entwicklung; Kosten als Posten „Nachwuchs“ (ersetzt die Investitionsstufe Nachwuchs); Bauten fertig zum nächsten 1. September, Rate über 10 Jahre. KI-Vereine: gedachte Nachwuchstrainer/-scouts nach Etat, geben mindestens den bisherigen Nachwuchsbetrag aus (Geldflüsse unverändert).
   - **U17/U20 mit echten Spielern nur beim Manager** (`Player.youth`, je 23), KI als Teamstärke; **Nachwuchsligen** mit drei Stufen (Stufe 3 Nord/Süd), wöchentlich, Auf-/Abstieg (`core/youthLeague.ts`, `World.youth`). Entwicklung der Jugendspieler über Jugend-Spielzeit und Akademie-Faktor (`youthDevFactors`), Zuwachs je Jahr begrenzt (`ACADEMY.MAX_GAIN_YEAR`).
   - **Sommer:** Jahrgang (`data/academy.ts` `youthYear`): Abbrecher, Kandidaten aus dem Pool, vorbelegte Kaderplanung; Umsetzung zum Saisonwechsel (`applyYouthPlans`): U20-Abgänger mit Fördervertrag bleiben als Eigengewächs vermerkt. KI-Übernahmen wie bisher, Größe/Qualität aus der Akademie, **ohne Ligabonus**.
