@@ -74,7 +74,7 @@ Fahrplan Matthias 03.12.2026. Schritte 1–3 je mit **Grobprüfung** (`check:ful
 
 1. **W-15** Ruhe im Verein · L
 2. **S-22** Simulierte ausländische Ligen · L
-3. **Zeit-Paket** · L — **T-20** Tagesschritt (Variante B) + **Sommerpause in Wochen statt Phasen** (Phasen werden Termine in bestimmten Wochen; Matthias: Phasen sind ein Bruch im Spiel) + **S-03** Transfermarkt in der Sommerpause (passt zu S-26)
+3. **Zeit-Paket** · L — **T-20** Tagesschritt (Variante B) + **Sommerpause in Tagen statt Phasen** (Phasen werden Termine, gleiche Uhr ohne Spiele; Matthias: Phasen sind ein Bruch im Spiel) + **S-03** Sommer-Transfermarkt (Berater-Anrufe, Deadline Day) mit **S-26** und **S-23**. Konzept Schritt 1 (Inhalte) entschieden 04.12.2026: Projekt `sommerpause-neu.md`; offen Schritt 2 Timing, Schritt 3 Tagesschritte/Multiplayer. Konzeptarbeit vorgezogen (Matthias 04.12.2026), Bau weiter nach W-15/S-22
 4. **Große Balancing-Runde** · L — Mängelliste = Fach 3
 5. Danach kleinere Sachen, Bugs, Kosmetik, Feinjustierung Balancing
 6. Ganz am Ende: **G-02** Sponsoren auf Bande und Eis · M (Logos und Vorlagen liegen bereit) · **G-03** Sound-Paket 2 · S (Projekt `sound-liste.md`)
