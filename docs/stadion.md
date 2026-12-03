@@ -125,4 +125,25 @@ Konzept und Entscheidungen: Projekt `stadionausbau.md`. Code `core/venue/` (`lay
 - **Laufende Kosten:** Unterhalt der Anlagen = 6 % des Werts (Räume, VIP, Komfort, Logen) je Saison (`venue`), Kreditraten (`build`); beide sind Teil der erwarteten Kosten → Gehaltsrahmen sinkt entsprechend.
 - **Wirkung jetzt:** Plätze und Aufteilung (Zuschauer, Tickets, Catering, Miete), Komfort (Nachfragefaktor „Komfort der Halle“, Marktwert „Stadionerlebnis“), VIP (Business-Plätze). Räume: noch keine Wirkung.
 - **Fertigstellung** täglich im Spieltagsablauf und in jeder Phase der Sommerpause (`finishVenueBuilds`), Meldung `stadium.build` (Info-Fenster).
-- **KI:** baut noch nicht aus (S-02b).
+- **KI:** baut noch nicht aus (S-02b); einzige Ausnahme: Beim Aufstieg rüstet sie die Gästekabine auf die Pflichtstufe nach (`aiUpgradeFacility`, Kredit).
+
+### Wirkungen der Räume (Matthias 03.12.2026, `ROOMS` in `config/venue.ts`, `venue/effects.ts`)
+
+Grundprinzip: Räume verstärken den Nutzen des Staffs gegenüber „unbesetzt“ (Stufe 0–3: ×0,8 / 1 / 1,2 / 1,4), absolut gemessen.
+
+| Raum | Wirkung | Code |
+|---|---|---|
+| Medizin | Physio (Ausfall), Arzt (Rückfall, Prognose) verstärkt; Medizinkosten ×1,1 / 1 / 0,9 / 0,8 | `injuries.ts` `medicalFactors`, `costs.ts` `medicalMonth` |
+| Kraftraum | Athletiktrainer (Verletzungsrisiko) verstärkt; Athletik-Attribute wachsen in der Saison × (1 + 0,1 × Wert/20 × Verstärker) | `medicalFactors`, `development.ts` |
+| Heimkabine | Moral pendelt Richtung 60 + (−3 / 0 / 1,5 / 3); Angebot wie −3 / 0 / +2,5 / +5 % Gehalt | `chemistry.ts`, `market/valuation.ts` |
+| Gästekabine | Mindeststufe Liga 1/2/3: 2/1/0; darunter Strafe 60/25/10 T€ je Saison (Buchung Lizenz) und keine Aufstiegslizenz (fertig oder bis 1.9. im Bau zählt); über der Mindeststufe Heimvorteil −0,002 | `licence.ts`, `costs.ts`, `stadium/demand.ts` |
+| Presse | Medieneinnahmen ×0,95 / 1 / 1,05 / 1,1; Image ×0,99 / 1 / 1,01 / 1,02 | `economy.ts`, `marketValue.ts` |
+| Kioske | Wartezeiten ab 80 / 90 / 95 % / keine; Angebot Basis / +Standard / +Premium; Pacht ×0,9 / 1 / 1,1 / 1,2; Start mindestens Stufe 1 | `stadium/catering.ts` |
+| VIP | Business-Plätze; Business-Catering ×0,9 / 1 / 1,1 / 1,2; Ziel der Sponsorenstimmung 50 + (−3 / 0 / 3 / 6); Business-Spieltag + (−1 / 0 / 1,5 / 3) | `catering.ts`, `events.ts`, `stadium/settle.ts` |
+| Logen | Saisonmiete an Firmen: 45/30/20 T€ je Loge × Ansehen (0,7–1,3), vermietet 30–100 % nach Ansehen und Treue der Business-Fans; keine Plätze im Ticketing | `venue/loges.ts` |
+| Komfort | Nachfrage −5 / 0 / +5 / +10 %; Image 0,97–1,06; üblicher Preis +4 % je Stufe über 1 | `stadium/demand.ts`, `prices.ts`, `marketValue.ts` |
+
+### Rückmeldungen (rein darstellend)
+
+- **Feed** (`feed.ts`, Anlass `stadium`, Signale `venue/signals.ts`): nach jedem Heimspiel mit Signal zu 70 % ein Post, bei schlechtem Signal zu 35 % ein zweiter; Absender je Thema (`SOCIAL.STADIUM_FROM`). Themen: Schlangen, keine Schlangen, ausverkauft/abgewiesen, leer, Komfort niedrig/hoch, Baustelle, fertig, Kabine schlecht/gut, Räume top, Gästekabine (Gegner), VIP gut/zu voll.
+- **Magazin** (`magazine/stadiumRubric.ts`): Rubrik „Rund ums Stadion“, wenn im Zeitraum mindestens die Hälfte der Heimspiele ausverkauft mit Abgewiesenen war (mit knappstem Bereich), die Halle im Schnitt unter 60 % voll war, Schlangen an den Kiosken herrschten, ein Bau läuft oder fertig wurde, oder die Gästekabine unter dem Pflichtstandard liegt.

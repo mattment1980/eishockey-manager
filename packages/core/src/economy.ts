@@ -1,4 +1,6 @@
 import { compOf, fixturesOfClub, leagueOfClub } from './leagues.ts';
+import { logeIncome } from './venue/loges.ts';
+import { pressMedia } from './venue/effects.ts';
 import type { World, Club, Fixture, News } from '@ehm/schema';
 import { monthKey, monthsBetween, nextMonth } from './calendar.ts';
 import { teamStrength } from './lineup.ts';
@@ -71,7 +73,8 @@ export function expectedIncome(world: World, club: Club, goal: Club['seasonGoal'
   const free = Object.entries(SLOT).filter(([slot]) => !taken.has(slot as never)).reduce((t, [, x]) => t + x.share, 0);
   // neue Welt ohne Verträge: Flächen werden gleich zu Saisonbeginn vergeben (ensureSponsors) – voller Marktwert
   const sponsors = (deals.length ? sponsorAnnual(club, world.season) : 0) * (1 + CALC.SPONSOR_EXTRA) + mv * free * (deals.length ? BUDGET_PLAN.FREE_SLOT_EXPECT : 1);
-  const media = Math.round(E.MEDIA_PER_CLUB * lf);
+  // Presseraum (S-02a): eigener Anteil zum festen Ligavertrag
+  const media = Math.round(E.MEDIA_PER_CLUB * lf * pressMedia(club));
   const games = homeGames(world, club.id);
   const exp = expectedHomeGame(world, club);
   const matchday = games * (exp.tickets + exp.catering) + expectedShopSeason(club);
@@ -83,7 +86,7 @@ export function expectedIncome(world: World, club: Club, goal: Club['seasonGoal'
   // Mäzen-Verein: fester Zuschuss (Teil des Etats; gleicht einen kleinen Standort aus)
   const backer = patronGrant(world, club);
   // eigene Halle (S-02a): Fremdveranstaltungen
-  const rental = venueRental(club);
+  const rental = venueRental(club) + logeIncome(world, club).total;
   return { sponsors, media, matchday, playoffs, backer, rental, total: sponsors + media + matchday + playoffs + backer + rental };
 }
 
@@ -234,6 +237,8 @@ export function closeMonth(world: World, month: string, place: (clubId: string) 
     if (fm.build) x = book(x, month, 'build', -fm.build);
     const rent = venueRental(c) / 12;
     if (rent) x = book(x, month, 'rental', rent);
+    const loge = logeIncome(world, c).total / 12;
+    if (loge) x = book(x, month, 'loges', loge);
     const med = medicalMonth(world, c);
     if (med) x = book(x, month, 'medical', -med);
     // Vorstand
@@ -327,7 +332,7 @@ export function liquidityForecast(world: World, clubId: string): ForecastMonth[]
   const shopM = expectedShopSeason(club) / 12;
   const fm = fixedMonth(world, club);
   const monthly = {
-    inc: (sponsorAnnual(club, world.season) + club.finances.mediaIncome + (hasPatron(club) ? club.backer.grant : 0) + venueRental(club)) / 12 + shopM,
+    inc: (sponsorAnnual(club, world.season) + club.finances.mediaIncome + (hasPatron(club) ? club.backer.grant : 0) + venueRental(club) + logeIncome(world, club).total) / 12 + shopM,
     exp: (pay.players + pay.perks + pay.staff + socialOf(pay.players + pay.staff) + expectedMedical()) / 12 + fm.youth + fm.equipment + fm.license + fm.office + fm.marketing + fm.venue + fm.build,
   };
   const startMonth = out.length && out[out.length - 1].month >= current ? nextMonth(out[out.length - 1].month) : current;

@@ -42,6 +42,15 @@ export const SOCIAL = {
   LIKES_BY: { fan: 1, ultra: 1.2, player: 2.2, sponsor: 0.6, oppFan: 0.7, oppClub: 1.5 } as Record<FeedSender, number>,
   /** Streuung des Tons um die Lage (± Stufen) */
   TONE_NOISE: 0.9,
+  /** Halle (S-02a): Wahrscheinlichkeit eines Stadion-Posts je Heimspiel mit Signal, zweiter Post bei schlechtem Signal */
+  STADIUM_CHANCE: 0.7,
+  STADIUM_SECOND: 0.35,
+  /** Absender je Thema der Halle (venue/signals.ts) */
+  STADIUM_FROM: {
+    queue: ['fan', 'fan', 'ultra'], noQueue: ['fan'], soldOut: ['fan', 'fan', 'ultra'], empty: ['fan', 'ultra'], comfortLow: ['fan'], comfortHigh: ['fan'],
+    building: ['fan'], built: ['fan', 'fan', 'sponsor'], lockerBad: ['player'], lockerGood: ['player'], roomsTop: ['player'], awayLocker: ['oppFan', 'oppClub'],
+    vipGood: ['sponsor'], vipBad: ['sponsor'],
+  } as Record<string, FeedSender[]>,
   /** Absender-Mischung je Anlass (Gewichte; ohne passenden Post fällt die Wahl auf „fan“) */
   MIX: {
     result: { fan: 5, ultra: 1, player: 1.5, sponsor: 0.6, oppFan: 1.5, oppClub: 0.6 },

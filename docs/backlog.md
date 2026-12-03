@@ -15,7 +15,7 @@ Stand: 03.12.2026 (S-02a) · Erledigtes steht im `CHANGELOG.md`, Konzepte in den
 
 ## 1 · Jetzt (höchstens 3, mit „fertig, wenn …“)
 
-**S-02a** Halle & Ausbau (Fach 4, Schritt 2; Projekt `stadionausbau.md`) – gebaut auf Zweig `s02a-halle`, wartet auf „Deploy“. Fertig, wenn online und die **Wirkungen der Räume** (Kioske, Presse, Heim-/Gästekabine, Medizin, Kraftraum; Stärke von Komfort und VIP) mit Matthias festgelegt sind (offene Fragen im Projektdokument).
+**S-02a** Halle & Ausbau (Fach 4, Schritt 2; Projekt `stadionausbau.md`) – gebaut auf Zweig `s02a-halle` inkl. Wirkungen der Räume (Entscheidungen 03.12.2026) und Rückmeldungen in Feed und Magazin, wartet auf „Deploy“. Fertig, wenn online.
 
 **S-01b** Jugendarbeit Tiefe (Fach 4, Schritt 1; Projekt `jugendarbeit.md`; S-01a online 03.12.2026) – Design entschieden (Projekt Entscheidungen 14–17). Teil 1 (Basis U9–U15 + Ligen, Philosophie, Charakterzüge, Eigengewächs-Treue) online 03.12.2026; Teil 2 (Abwerbung beide Richtungen + Ausbildungsentschädigung, Top-Talente, 9 Events, Feed, Magazin-Rubrik) online 03.12.2026; offen: Bilder Pakete 24–28 einbauen, sobald geliefert.
 
@@ -35,6 +35,7 @@ Stand: 03.12.2026 (S-02a) · Erledigtes steht im `CHANGELOG.md`, Konzepte in den
 ## 3 · Balancing-Issues (Prio 2, nach den Offenen ToDos)
 
 - Langzeit-Test: `npx tsx scripts/langzeit-check.ts basis|strategie <seed> [saisons]`, Auswertung `scripts/langzeit-report.ts`; Berichte als Dashboards „Langzeit-Test Stufe 1/2“ (Claude-Artefakte, 01.12.2026)
+- **S-02a Wirkungen (03.12.2026):** Langzeit (1 Welt × 5 Saisons) Liga 1 Ergebnis 4,2 % vom Umsatz (vorher 2,5 %; Ziel 0–3) – Mehreinnahmen aus Presse/Komfort/VIP der gut ausgestatteten Liga-1-Hallen werden noch nicht voll ausgegeben; Kennzahlen Saison 1: Liga 1 Ø Stärke −0,15, Heimsiege −0,9 Punkte. In der großen Balancing-Runde prüfen
 - **S-02a Grobprüfung (03.12.2026):** Unterhalt der Anlagen (`VENUE.UPKEEP_SHARE` 0,06 ≈ 1,5 % des Etats) senkt die Ø Spielerstärke in Liga 2 um 0,20 (ohne Unterhalt ±0), Liga 1/3 unverändert – gewollter Geldabfluss, Stärke in der großen Balancing-Runde prüfen (ggf. Start-Ausstattung Liga 2 oder Satz senken)
 - **S-01a Grobprüfung (03.12.2026):** Liga 3 Ø Spielerstärke −0,18 und Saisonergebnis −19 T€ (KI-Übernahmen ohne Ligabonus, Mindestkosten der Akademie über dem bisherigen Nachwuchsbetrag kleiner Vereine) – in der großen Balancing-Runde prüfen
 
@@ -43,7 +44,7 @@ Stand: 03.12.2026 (S-02a) · Erledigtes steht im `CHANGELOG.md`, Konzepte in den
 Fahrplan Matthias 03.12.2026 (Rücksprungpunkt davor: `release/v1.02`). Schritte 1–4 je mit **Grobprüfung** (`check:full`, Labor `schnell`, kurzer Langzeit-Lauf: nur „nichts kippt“ – keine Insolvenzwelle, Ligastärke stabil, Zuschauer plausibel); Abweichungen nicht sofort drehen, sondern in Fach 3 notieren.
 
 1. **S-01** Jugendarbeit (mit **W-05** Nachwuchs) · L · Konzept entschieden 03.12.2026: Projekt `jugendarbeit.md`. Zwei Lieferungen: **S-01a Kern** (Zulauf/Talent/Entwicklung mit Hebeln Wohnraum, Jugendscouts, Nachwuchstrainer, Eiszeit/zweite Eisfläche, Leistungszentrum, Ausrüstung; U17/U20 mit echten Spielern nur bei Manager-Vereinen, leichte Ligen mit Auf-/Abstieg, Hochziehen temporär (max. 3, außerhalb der Kaderregeln) oder per Vertrag, Abbrecher, Meldungen, Oberfläche „Nachwuchs“) → **S-01b Tiefe** (Basis U9–U15, Ausbildungsphilosophie, Charakterzüge, Abwerbung beide Richtungen + Ausbildungsentschädigung, Events, Feed, Magazin). Prüfen: `pnpm sim seasons 10` (Ligastärke, Alter stabil), `perf-check`
-2. **S-02** Stadion und gesamte Wirtschaft · L · Konzept Projekt `stadionausbau.md` (Matthias 03.12.2026: jede Einnahme/Ausgabe an eine Entscheidung knüpfen). **S-02a** Halle & Ausbau – siehe Fach 1. **S-02b** Betrieb & Geschäftsstelle: Abteilungen in Stufen (Vertrieb/Ticketing, Marketing/Medien, Fanbetreuung, Verwaltung) statt `OFFICE_SHARE`/`MARKETING_SHARE`, Sicherheitsdienst (Spieltagsbetrieb), Reisen (Bus/Übernachtung/Flug), eigenes Medienteam, Wirkungen der Räume, KI baut aus (z. B. bei Dauer-Ausverkauf), übrige „Prozent vom Etat“-Posten abbauen (Nachwuchs-Mindestbetrag KI, Verwaltung). Prüfen: `npx tsx scripts/econ-check.ts 4 2026`, `pnpm sim seasons 10`
+2. **S-02** Stadion und gesamte Wirtschaft · L · Konzept Projekt `stadionausbau.md` (Matthias 03.12.2026: jede Einnahme/Ausgabe an eine Entscheidung knüpfen). **S-02a** Halle & Ausbau – siehe Fach 1. **S-02b** Betrieb & Geschäftsstelle: Abteilungen in Stufen (Vertrieb/Ticketing, Marketing/Medien, Fanbetreuung, Verwaltung) statt `OFFICE_SHARE`/`MARKETING_SHARE`, Sicherheitsdienst (Spieltagsbetrieb), Reisen (Bus/Übernachtung/Flug), eigenes Medienteam (Presseraum verstärkt die Medienabteilung), KI baut aus (z. B. bei Dauer-Ausverkauf), übrige „Prozent vom Etat“-Posten abbauen (Nachwuchs-Mindestbetrag KI, Verwaltung). Prüfen: `npx tsx scripts/econ-check.ts 4 2026`, `pnpm sim seasons 10`
 3. **W-15** Ruhe im Verein · L · nach S-02, weil die Ruhe an Wirtschaftsentscheidungen hängt (z. B. wenig Öffentlichkeitsarbeit → Unruhe); Teil (1) „alle Ein-/Ausgabequellen steuerbar“ ist in S-02 aufgegangen (Matthias 03.12.2026)
 4. **S-22** Simulierte ausländische Ligen · L · Details siehe Eintrag unten (Fach 6 → hierher verschoben)
 5. **Zeit-Paket:** **T-20** Tagesschritt (Variante B) + **Sommerpause in Wochen statt Phasen** (Phasen werden Termine in bestimmten Wochen, gleiche Uhr ohne Spiele; Matthias: Phasen sind ein Bruch im Spiel) + **S-03** Transfermarkt in der Sommerpause · L
@@ -58,6 +59,8 @@ Details der verschobenen Einträge:
 Ganz am Ende: **G-02** Sponsoren auf Bande und Eis · M (Logos und Vorlagen liegen bereit) · **G-03** Sound-Paket 2 · S (Dateien liefert Matthias, Liste im Projekt `sound-liste.md`)
 
 ## 5 · Ideen – bald (gewollt, Einplanung offen)
+
+- **S-25** Mali relativ zur Liga verschärfen (Idee Matthias 03.12.2026): Liegt ein Raum weit unter dem Ligaschnitt (z. B. Kabine, Kioske, Komfort), wird der Malus größer – zusätzlich zur absoluten Messung · S–M · `venue/effects.ts`; sinnvoll zusammen mit KI-Ausbau (S-02b), sonst gibt es keinen Ligaschnitt, der sich bewegt
 
 - **S-23** Leistung wirkt auf die Entwicklung (Wunsch Matthias 03.12.2026): am Saisonende auf Basis des Notenschnitts auf-/abwerten („hat seine Leistung nicht gebracht“ / „hat sein Limit verschoben“, Potenzial) · M · nach L-02; erst im Labor messen (Balancing)
 - **S-24** Spielertypen (Idee Matthias 03.12.2026): jedem Spieler aus seinen Attributen einen Typ zuweisen, damit der Manager passende Spieler schneller findet – z. B. Stürmer mit hohem Positionsspiel und Defensivwerten = „Defensivstürmer“, starker Schuss bei sonst normalen Werten = „Sniper“, dazu etwa Spielmacher, Powerforward, Offensivverteidiger, Abwehrturm, Allrounder; Torhüter nach Stil. Anzeige im Profil und in den Kaderlisten, Filter in Markt/Scouting · M · Vorher klären: Typen-Katalog und Schwellen (als Daten, `config/`), höchstens ein Haupttyp je Spieler, rein darstellend
@@ -111,5 +114,6 @@ Ganz am Ende: **G-02** Sponsoren auf Bande und Eis · M (Logos und Vorlagen lieg
 - Entwickler-Labor im Hauptmenü vor der Freigabe für Testspieler ausblenden (`views/menu/MainMenu.tsx`, Matthias 02.12.2026)
 
 - **Bilder Nachwuchs erzeugen** (ChatGPT, Matthias 03.12.2026 – gerade Nutzungslimit): Pakete 24–27 nach Projekt `bilder-nachwuchs.md` (Seitenköpfe, Bauten, Teams, Meldungen); dazu **Paket 28** (Nachwuchs-Events, Feed, Magazin-Rubrik) – Prompt steht im selben Projektdokument
+- **Bilder Halle & Stadion erzeugen** (Wunsch Matthias 03.12.2026): Pakete 29–31 nach Projekt `bilder-stadion.md` (Reiter Halle, Besitz/Baustellen, Räume und Komfort je Stufe, Feed-Fotos, Meldungen, Magazin-Rubrik „Rund ums Stadion“)
 - Sounds Paket 2 erzeugen (`sound-liste.md`)
 - Einplanung E-01 und E-02

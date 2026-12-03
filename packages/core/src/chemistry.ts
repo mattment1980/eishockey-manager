@@ -1,4 +1,5 @@
 import type { World, Player, Club, TraitId, Fixture } from '@ehm/schema';
+import { lockerMorale } from './venue/effects.ts';
 import type { MatchResult } from './engine/types.ts';
 import { toDisplay } from './ratings.ts';
 import { CHEM_START, CHEM, MORALE } from './config/chemistry.ts';
@@ -189,7 +190,7 @@ export function updateAfterGames(world: World, games: { fixture: Fixture; result
         if (fanatic && hasTrait(p, 'freigeist')) d -= 1;
         if (d < 0) d *= softener;
         const m = p.condition.morale + d;
-        morale.set(p.id, Math.max(5, Math.min(100, m + (60 - m) * drift)));
+        morale.set(p.id, Math.max(5, Math.min(100, m + (60 + lockerMorale(club) - m) * drift)));
       }
       // Chemie: gemeinsame Einheiten wachsen
       for (const unit of [...plan.forwardLines, ...plan.defensePairs]) {

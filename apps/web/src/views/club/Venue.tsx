@@ -7,7 +7,8 @@ import type { Club, Facility, VenueBlock, VenueSide, VenueTier, World } from '@e
 import { FACILITIES } from '@ehm/schema';
 import {
   venueOptions, orderVenueBuild, venueUpkeep, loanRates, venueRental, annuity, closedShare, buildAt, blockLabel, totalSeats,
-  SIDES, TIERS, VENUE, SIDE_LABEL, KIND_LABEL, FACILITY_LABEL, FACILITY_HINT, LEVEL_LABEL, COMFORT_LABEL, OWNERSHIP_LABEL, OWNERSHIP_HINT,
+  SIDES, TIERS, VENUE, SIDE_LABEL, KIND_LABEL, FACILITY_LABEL, FACILITY_HINT, LEVEL_LABEL, COMFORT_LABEL, COMFORT_HINT, OWNERSHIP_LABEL, OWNERSHIP_HINT,
+  logeIncome, awayMin, levelOfClub,
   formatDate, fmtK, fmtNum, type VenueOption, type Funding,
 } from '@ehm/core';
 import { useStore } from '../../store.tsx';
@@ -186,13 +187,13 @@ function RoomsPanel({ world, club }: { world: World; club: Club }) {
   const of = (key: string) => opts.find((o) => o.key === key);
   const running = (key: string) => v.builds.find((b) => b.key === key);
   const rows: { key: string; title: string; level: number; hint: string; now: string }[] = [
-    { key: 'comfort', title: 'Komfort der Halle', level: v.comfort, hint: 'Mehr Komfort lockt Zuschauer und hebt das Ansehen bei Sponsoren (Stadionerlebnis).', now: COMFORT_LABEL[v.comfort] },
+    { key: 'comfort', title: 'Komfort der Halle', level: v.comfort, hint: COMFORT_HINT, now: COMFORT_LABEL[v.comfort] },
     ...FACILITIES.map((f: Facility) => ({ key: `facility:${f}`, title: FACILITY_LABEL[f], level: v.facilities[f], hint: FACILITY_HINT[f], now: LEVEL_LABEL[v.facilities[f]] })),
   ];
   return (
     <section className="card" data-tour="vn-rooms">
       <h3>Komfort und Räume</h3>
-      <p className="muted small">Jede Stufe kostet einmalig den Bau und danach laufend Unterhalt. Was die Räume bewirken, legen wir noch fest – bisher wirken Komfort und VIP-Bereich.</p>
+      <p className="muted small">Jede Stufe kostet einmalig den Bau und danach laufend Unterhalt. Mannschaftsräume wirken über dein Personal: Ein Top-Raum ohne guten Physio oder Athletiktrainer bringt wenig.</p>
       {rows.map((r) => {
         const o = of(r.key), run = running(r.key);
         return (
@@ -224,7 +225,15 @@ function ArenaPanel({ world, club }: { world: World; club: Club }) {
 export function VenueView() {
   const { world, club } = useStore();
   const [sel, setSel] = useState<Sel>(null);
-  const money = useMemo(() => (club ? { upkeep: venueUpkeep(club), rates: loanRates(club.venue, world.season), rental: venueRental(club) } : null), [club, world.season]);
+  const money = useMemo(() => {
+    if (!club) return null;
+    const lv = levelOfClub(world, club.id);
+    const have = club.venue.facilities.awayLocker, need = awayMin(lv), up = lv > 1 ? awayMin(lv - 1) : null;
+    const away = have < need ? { bad: true, text: `Stufe ${have} – Pflicht ${need}`, tip: 'Unter dem Standard der Liga: Strafe je Saison und keine Aufstiegslizenz. In Komfort und Räume ausbauen.' }
+      : up !== null && have < up ? { bad: false, text: `erfüllt · Aufstieg: Stufe ${up}`, tip: `Für die Lizenz der höheren Liga braucht ihr Stufe ${up} (fertig oder bis zum Saisonstart gebaut).` }
+      : { bad: false, text: have === need ? 'erfüllt (Heimvorteil)' : 'erfüllt', tip: have === need ? 'Genau auf dem Pflichtstandard: Gäste fühlen sich nicht zu wohl – ein kleiner Heimvorteil.' : 'Über dem Pflichtstandard: komfortabel für die Gäste.' };
+    return { upkeep: venueUpkeep(club), rates: loanRates(club.venue, world.season), rental: venueRental(club), loges: logeIncome(world, club), away };
+  }, [club, world]);
   if (!club || !money) return null;
   const v = club.venue;
   const seats = club.arena.seats ?? { standing: 0, seated: 0, business: 0 };
@@ -241,6 +250,8 @@ export function VenueView() {
         <div className="kpi" data-tip={`Anlagen ${fmtK(money.upkeep.facilities)}${money.upkeep.building ? ` · Gebäude ${fmtK(money.upkeep.building)}` : ''}`}><span>Unterhalt / Saison</span><strong>{fmtK(money.upkeep.total)}</strong></div>
         <div className="kpi" data-tip={v.loans.length ? v.loans.map((l) => `${l.label}: ${fmtK(l.perYear)} bis ${l.untilSeason}/${String(l.untilSeason + 1).slice(2)}`).join(' · ') : 'Keine Kredite'}><span>Kreditraten / Saison</span><strong>{fmtK(money.rates)}</strong></div>
         {money.rental > 0 && <div className="kpi" data-tip="Konzerte und Messen in der eigenen Halle"><span>Vermietung / Saison</span><strong className="up">{fmtK(money.rental)}</strong></div>}
+        {money.loges.loges > 0 && <div className="kpi" data-tip={`Logen werden für die ganze Saison an Firmen vermietet – je ${fmtK(money.loges.perLoge)}. Wie viele weggehen, hängt am Ansehen bei Sponsoren und an der Treue der Business-Fans.`}><span>Logen vermietet</span><strong>{money.loges.rented} von {money.loges.loges} · {fmtK(money.loges.total)}</strong></div>}
+        {money.away && <div className="kpi" data-tip={money.away.tip}><span>Gästekabine (Lizenz)</span><strong className={money.away.bad ? 'down' : ''}>{money.away.text}</strong></div>}
       </section>
 
       <section className="card" data-tour="vn-map">

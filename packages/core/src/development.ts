@@ -1,4 +1,6 @@
 import { youthDevFactors } from './academy.ts';
+import { athleticsGain, ATHLETIC_ATTRS } from './venue/effects.ts';
+import { staffLevel } from './staff.ts';
 import { ACADEMY } from './config/youth.ts';
 import { compOf, fixturesOfClub, levelOfClub } from './leagues.ts';
 import type { World, Player, SkaterAttribute, GoalieAttribute, News, TestDay } from '@ehm/schema';
@@ -199,6 +201,9 @@ export function developPlayer(world: World, p: Player, date: string, share: numb
   const devClub = declineShare > 0 ? p.nextContract?.clubId ?? p.contract?.clubId : p.contract?.clubId;
   growth = leagueGrowth(world, devClub, ovr, growth);
   const noise = (k: string) => 0.6 + hash01(`${tag}:${p.id}:${k}`) * 0.8; // 0,6 … 1,4
+  // S-02a: Athletiktrainer × Kraftraum steigern in der Saison den Zuwachs der Athletik-Attribute
+  const devOwner = declineShare === 0 && p.contract ? world.clubs.find((c) => c.id === p.contract!.clubId) : undefined;
+  const ath = devOwner ? athleticsGain(devOwner, staffLevel(world, devOwner.id, 'athleticsCoach')) : 1;
   const next = { skater: { ...p.skater } as AttrMap, goalie: p.goalie ? ({ ...p.goalie } as AttrMap) : undefined };
 
   for (const g of attrsOf(p)) {
@@ -208,7 +213,7 @@ export function developPlayer(world: World, p: Player, date: string, share: numb
     const mean = weights.reduce((a, b) => a + b, 0) / Math.max(1, weights.filter((w) => w > 0).length || 1);
     g.keys.forEach((k, i) => {
       const cls = g.cls[k];
-      let delta = mean > 0 ? growth * (weights[i] / mean) * noise(k) : 0;
+      let delta = mean > 0 ? growth * (weights[i] / mean) * noise(k) * (ATHLETIC_ATTRS.has(k) ? ath : 1) : 0;
       delta -= declineByAge(ageG, cls) * declineShare * (1.15 - p.hidden.professionalism / 400) * noise(`${k}:abbau`) * (2 - Math.min(1.6, summerForm)) * (plan?.decline ?? 1);
       // Frust: unzufriedene Spieler (z. B. Stars ohne Eiszeit) verlieren in der Saison an Stärke
       if (declineShare === 0 && p.condition.morale < DEV.FRUST_BELOW) delta -= DEV.FRUST_RATE * ((DEV.FRUST_BELOW - p.condition.morale) / DEV.FRUST_BELOW) / DEV.SEASON_MONTHS;

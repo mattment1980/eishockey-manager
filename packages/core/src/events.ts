@@ -1,4 +1,5 @@
 import type { World, Club, Player, TraitId, EventLog, Fixture } from '@ehm/schema';
+import { vipMood } from './venue/effects.ts';
 import { fixturesOfClub } from './leagues.ts';
 import type { MatchResult } from './engine/types.ts';
 import type { LedgerCategory } from './economy.ts';
@@ -479,7 +480,8 @@ export function updateMoods(world: World, games: { fixture: Fixture; result: Mat
       if (d === undefined && !gos.has(c.id)) return c;
       // langsames Zurückpendeln zur Mitte
       const fans = clamp(c.mood.fans + (d ?? 0) + (50 - c.mood.fans) * EVT.FANS_REVERT, 0, 100);
-      const sponsors = clamp(c.mood.sponsors + (fans - c.mood.sponsors) * 0.03 + (50 - c.mood.sponsors) * 0.01, 0, 100);
+      // VIP-Bereich (S-02a): Treffpunkt der Sponsoren – die Stimmung pendelt sich je Stufe höher ein
+      const sponsors = clamp(c.mood.sponsors + (fans - c.mood.sponsors) * 0.03 + (50 + vipMood(c) - c.mood.sponsors) * 0.01, 0, 100);
       const att = c.events.attendance && homeIds.has(c.id) ? (c.events.attendance.games > 1 ? { ...c.events.attendance, games: c.events.attendance.games - 1 } : null) : c.events.attendance;
       return { ...c, mood: { fans: r1(fans), sponsors: r1(sponsors) }, events: { ...c.events, attendance: att, gameOfSeason: gos.has(c.id) ? null : c.events.gameOfSeason } };
     }),

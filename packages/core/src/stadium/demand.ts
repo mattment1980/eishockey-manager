@@ -1,5 +1,6 @@
 /** Stadion: Nachfrage, Prognose je Heimspiel, Heimvorteil */
-import { compOf, fixturesOfClub } from '../leagues.ts';
+import { awayEdge } from '../venue/effects.ts';
+import { compOf, fixturesOfClub, levelOfClub } from '../leagues.ts';
 import { hash01, daysBetween } from '../calendar.ts';
 import { C } from '../engine/constants.ts';
 import { overall, toDisplay } from '../ratings.ts';
@@ -174,7 +175,8 @@ export function homeGameForecast(world: World, fixture: Fixture, opts: { place?:
       + (derby ? X.ATMOS.DERBY : 0) + (playoffs ? X.ATMOS.PLAYOFF + X.ATMOS.PLAYOFF_ROUND * (ser?.roundNo ?? 1) : 0) + Math.min(X.ATMOS.AWAY_MAX, (awayN / Math.max(1, total)) * X.ATMOS.AWAY) + (action?.atmosphere ?? 0) * k,
     0, 100,
   );
-  const homeEdge = homeEdgeOf(Math.min(1, fill), atmosphere);
+  // Gästekabine (S-02a): über der Mindeststufe der Liga etwas weniger Heimvorteil
+  const homeEdge = homeEdgeOf(Math.min(1, fill), atmosphere) + awayEdge(home, levelOfClub(world, home.id));
   const tickets = STANDS.reduce((t, s) => t + Math.max(0, attendance[s] - freeBy[s] - held[s]) * prices[s], 0);
   return {
     fixtureId: fixture.id, derby, playoffs, top, base, factors, seats, prices, demand, attendance, away: awayN, free, turnedAway, total, fill,

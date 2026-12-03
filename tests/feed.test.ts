@@ -12,7 +12,7 @@ const { FEED_POSTS, FEED_IMAGE_POOLS, TERMINE_SPEC, ZUFALL_SPEC, ACTIONS, runFee
 const { SOCIAL } = core.CONFIG;
 const FILES = readFileSync(new URL('../apps/web/src/images.ts', import.meta.url), 'utf8');
 const KEYS = ['verein', 'kurz', 'stadt', 'gegner', 'gegnerKurz', 'gegnerStadt', 'ergebnis', 'ergebnisGegner', 'spieler', 'spielerVorname', 'spielerNachname',
-  'tore', 'punkte', 'paraden', 'fangquote', 'strafen', 'platz', 'punkteTabelle', 'serie', 'zuschauer', 'trainer', 'kapitaen', 'sponsor', 'ausfall', 'termin', 'runde', 'serienstand', 'tag'];
+  'tore', 'punkte', 'paraden', 'fangquote', 'strafen', 'platz', 'punkteTabelle', 'serie', 'zuschauer', 'trainer', 'kapitaen', 'sponsor', 'ausfall', 'termin', 'runde', 'serienstand', 'tag', 'halle'];
 const SUBJECT_KEYS = ['spieler', 'spielerVorname', 'spielerNachname', 'tore', 'punkte', 'paraden', 'fangquote', 'strafen'];
 
 describe('Feed-Katalog', () => {

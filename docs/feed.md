@@ -10,6 +10,7 @@ Rein darstellend: der Feed ändert keine Werte. Konzept und Bilderliste mit Prom
 - Absender je Anlass nach `SOCIAL.MIX`; ohne passenden Post fällt die Wahl auf einen Fan-Post.
 - Ton: Stimmungswert aus Ergebnis (Derby/Playoffs verstärkt), Serien, Fanstimmung und Tabellenplatz, ± Streuung; Gegner sehen das Spiel spiegelverkehrt. Posts im gewünschten Ton werden bevorzugt, Nachbartöne möglich.
 - Ein Post wird nur gewählt, wenn alle Bedingungen zutreffen und alle Platzhalter belegt sind. Kürzlich genutzte Posts (`NO_REPEAT`) pausieren.
+- **Halle (S-02a):** nach Heimspielen Anlass `stadium` mit Thema aus `venue/signals.ts` (Bedingung `if.stadium`), Absender je Thema `SOCIAL.STADIUM_FROM`, schlechte Signale häufiger; Platzhalter `{halle}`. Bilder folgen (Paket 31, Projekt `bilder-stadion.md`).
 - Zufall nur über `Rng` mit Startwert aus Verein + Datum → gleicher Stand, gleicher Feed.
 
 ## Inhalte

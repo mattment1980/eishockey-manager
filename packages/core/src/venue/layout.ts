@@ -26,16 +26,19 @@ export const FACILITY_LABEL: Record<Facility, string> = {
   vip: 'VIP-Bereich', kiosks: 'Gastronomie (Kioske)', press: 'Presseraum', homeLocker: 'Heimkabine', awayLocker: 'Gästekabine', medical: 'Medizinische Einrichtungen', gym: 'Kraft- und Fitnessraum',
 };
 /** Was jeder Raum später bewirken soll (Wirkungen legt Matthias nach S-02a fest; bis dahin nur Kosten) */
+/** Was jeder Raum bewirkt (Entscheidungen Matthias 03.12.2026; Texte ohne Engine-Zahlen) */
 export const FACILITY_HINT: Record<Facility, string> = {
-  vip: 'Mehr Business-Plätze je Stufe (wirkt schon jetzt).',
-  kiosks: 'Wirkung wird noch festgelegt (z. B. Wartezeiten und Catering-Umsatz bei voller Halle).',
-  press: 'Wirkung wird noch festgelegt (z. B. Medien und Ansehen).',
-  homeLocker: 'Wirkung wird noch festgelegt (z. B. Moral und Regeneration).',
-  awayLocker: 'Wirkung wird noch festgelegt (z. B. Heimvorteil).',
-  medical: 'Wirkung wird noch festgelegt (z. B. Heilung und Medizinkosten).',
-  gym: 'Wirkung wird noch festgelegt (z. B. Training und Fitness).',
+  vip: 'Mehr Business-Plätze, Business-Gäste geben mehr aus, Sponsoren fühlen sich wohler, Business-Spieltage wirken stärker.',
+  kiosks: 'Weniger Schlangen bei voller Halle (mehr Catering-Umsatz), besseres Catering-Angebot möglich, Pächter zahlen mehr.',
+  press: 'Mehr Medieneinnahmen und etwas mehr Ansehen bei Sponsoren.',
+  homeLocker: 'Profibedingungen: bessere Laune im Team, und Spieler kommen lieber zu euch.',
+  awayLocker: 'Lizenzauflage der Liga. Genau auf dem Pflichtstandard ein kleiner Heimvorteil – darunter Strafe und keine Aufstiegslizenz.',
+  medical: 'Verstärkt Physio und Arzt: kürzere Ausfälle, weniger Rückfälle, geringere Behandlungskosten.',
+  gym: 'Verstärkt den Athletiktrainer: weniger Verletzungen und bessere Fortschritte bei Eislaufen, Kraft und Ausdauer.',
 };
 export const LEVEL_LABEL = ['Grundausstattung', 'ausgebaut', 'gut', 'top'];
+/** Komfort: zieht Zuschauer an, Fans zahlen etwas mehr, mehr Ansehen bei Sponsoren */
+export const COMFORT_HINT = 'Mehr Komfort lockt Zuschauer, die Fans akzeptieren etwas höhere Preise, und das Ansehen bei Sponsoren steigt.';
 export const COMFORT_LABEL = ['einfach', 'Videowürfel & Beschallung', 'Komfortsitze & breite Umläufe', 'Premium: LED, Klima, Lichtanlage'];
 
 export const isLong = (side: VenueSide) => side === 'N' || side === 'S';
@@ -130,7 +133,8 @@ export function startVenue(club: Club, level: number): ClubVenue {
   const ownership: Ownership = club.arena.capacity >= V.OPERATOR_FROM ? 'operator' : 'city';
   const lv = byLevel(V.START_FACILITY, level);
   const vip = V.START_VIP.filter((x) => seats.business >= x).length;
-  const facilities = Object.fromEntries(FACILITIES.map((f) => [f, f === 'vip' ? vip : lv])) as ClubVenue['facilities'];
+  // Kioske mindestens Stufe 1 (sonst fiele die Oberliga zwangsweise auf Basis-Catering zurück)
+  const facilities = Object.fromEntries(FACILITIES.map((f) => [f, f === 'vip' ? vip : f === 'kiosks' ? Math.max(1, lv) : lv])) as ClubVenue['facilities'];
   return { ownership, blocks: layoutBlocks(seats.standing, seats.seated), businessSeats: seats.business, comfort: V.START_COMFORT[ownership], facilities, builds: [], loans: [] };
 }
 
@@ -148,20 +152,19 @@ export function closedShare(venue: ClubVenue, b: VenueBlock): number {
   return share;
 }
 
-/** Plätze je Bereich, die gerade nutzbar sind */
+/** Plätze je Bereich, die gerade nutzbar sind (Logen nicht – Saisonmiete, `venue/loges.ts`) */
 export function openSeats(venue: ClubVenue): StandValues {
   const out = { standing: 0, seated: 0, business: venue.businessSeats };
   for (const b of venue.blocks) {
     const open = Math.round(b.seats * (1 - closedShare(venue, b)));
     out[b.kind] += open;
-    out.business += b.loges * V.LOGE_SEATS;
   }
   return out;
 }
 
-/** Plätze der Halle ohne Sperren (Endausbau der fertigen Blöcke) */
+/** Plätze der Halle ohne Sperren (Endausbau der fertigen Blöcke; Logen zählen nicht – sie werden für die Saison vermietet) */
 export function totalSeats(venue: ClubVenue): number {
-  return venue.blocks.reduce((t, b) => t + b.seats + b.loges * V.LOGE_SEATS, 0) + venue.businessSeats;
+  return venue.blocks.reduce((t, b) => t + b.seats, 0) + venue.businessSeats;
 }
 
 /** `arena` aus den Blöcken ableiten (Kapazität, Plätze je Bereich, Durchschnittspreis) */

@@ -1,4 +1,5 @@
 import type { World, Player, Injury, InjuryKind, Matchplan, Fixture, News, NewsTopic, Club, Position } from '@ehm/schema';
+import { amplified, roomAmp } from './venue/effects.ts';
 import { compOf, rulesOf } from './leagues.ts';
 import type { MatchResult } from './engine/types.ts';
 import { addDays, daysBetween, hash01, formatDate } from './calendar.ts';
@@ -60,14 +61,17 @@ export function medicalStaff(world: World, clubId: string): { doctor: number; ph
 /** Faktoren der medizinischen Abteilung (für Berechnung und Anzeige) */
 export function medicalFactors(world: World, clubId: string): { risk: number; duration: number; relapse: number; accuracy: number } {
   const m = medicalStaff(world, clubId);
+  // S-02a: Räume verstärken den Nutzen des Staffs gegenüber „unbesetzt“ – Medizin → Physio und Arzt, Kraftraum → Athletiktrainer
+  const club = world.clubs.find((c) => c.id === clubId);
+  const med = roomAmp(club, 'medical'), gym = roomAmp(club, 'gym');
   return {
     // Athletiktrainer: 10 = neutral, 20 = −25 %, unbesetzt = +30 %
-    risk: m.athletics ? 1.25 - m.athletics * 0.025 : 1.3,
+    risk: amplified(1.3, m.athletics ? 1.25 - m.athletics * 0.025 : 1.3, gym),
     // Physiotherapeut: 10 = neutral, 20 = −20 %, unbesetzt = +25 %
-    duration: m.physio ? 1.2 - m.physio * 0.02 : 1.25,
+    duration: amplified(1.25, m.physio ? 1.2 - m.physio * 0.02 : 1.25, med),
     // Arzt: Rückfallrisiko und Genauigkeit der Prognose (halbe Spannweite als Anteil der Ausfallzeit)
-    relapse: m.doctor ? 1.3 - m.doctor * 0.03 : 1.4,
-    accuracy: m.doctor ? 0.45 - m.doctor * 0.018 : 0.5,
+    relapse: amplified(1.4, m.doctor ? 1.3 - m.doctor * 0.03 : 1.4, med),
+    accuracy: Math.max(0.05, amplified(0.5, m.doctor ? 0.45 - m.doctor * 0.018 : 0.5, med)),
   };
 }
 

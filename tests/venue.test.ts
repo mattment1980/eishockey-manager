@@ -116,3 +116,60 @@ describe('Halle: Ausbau', () => {
     expect(CONFIG.VENUE.UPKEEP_SHARE).toBeGreaterThanOrEqual(0);
   });
 });
+
+describe('Halle: Wirkungen der Räume (Matthias 03.12.2026)', () => {
+  const withRooms = (w: World, id: string, patch: Partial<World['clubs'][number]['venue']['facilities']>, extra: Partial<World['clubs'][number]['venue']> = {}): World =>
+    ({ ...w, clubs: w.clubs.map((c) => (c.id === id ? { ...c, venue: { ...c.venue, ...extra, facilities: { ...c.venue.facilities, ...patch } } } : c)) });
+  it('Medizin und Kraftraum verstärken den Staff (Stufe 3 besser als 0)', async () => {
+    const { medicalFactors } = await import('@ehm/core');
+    const c = first(base);
+    const low = medicalFactors(withRooms(clone(), c.id, { medical: 0, gym: 0 }), c.id);
+    const top = medicalFactors(withRooms(clone(), c.id, { medical: 3, gym: 3 }), c.id);
+    expect(top.duration).toBeLessThan(low.duration);
+    expect(top.risk).toBeLessThan(low.risk);
+    expect(top.relapse).toBeLessThan(low.relapse);
+  });
+  it('Kioske: Angebot braucht Hardware', async () => {
+    const { cateringLevelOf, kioskAllows } = await import('@ehm/core');
+    const c = first(base);
+    const w = withRooms(clone(), c.id, { kiosks: 0 });
+    const x = { ...w.clubs.find((y) => y.id === c.id)!, stadium: { ...c.stadium, catering: { ...c.stadium.catering, level: 'premium' as const } } };
+    expect(kioskAllows(x, 'premium')).toBe(false);
+    expect(cateringLevelOf(x)).toBe('basic');
+  });
+  it('Gästekabine: unter der Mindeststufe der höheren Liga keine Lizenz, KI rüstet nach', async () => {
+    const { licenceCheck, aiUpgradeFacility, awayMin, levelOfClub } = await import('@ehm/core');
+    const w = clone();
+    const c = first(w);
+    const lv = levelOfClub(w, c.id);
+    const need = awayMin(Math.max(1, lv - 1));
+    const low = withRooms(w, c.id, { awayLocker: 0 });
+    if (need > 0) expect(licenceCheck(low, c.id).away).toBe(false);
+    const up = aiUpgradeFacility(low, c.id, 'awayLocker', need);
+    expect(licenceCheck(up, c.id).away).toBe(true);
+    expect(up.clubs.find((x) => x.id === c.id)!.venue.loans.length).toBeGreaterThan(0);
+  });
+  it('Logen: Saisonmiete statt Plätze', async () => {
+    const { logeIncome } = await import('@ehm/core');
+    const c = first(base);
+    const blocks = c.venue.blocks.map((b, i) => (i === 0 && b.tier === 'lower' ? { ...b, loges: VENUE.LOGES_PER_BLOCK } : b));
+    const w = { ...clone(), clubs: clone().clubs.map((x) => (x.id === c.id ? { ...x, venue: { ...x.venue, blocks } } : x)) };
+    const x = w.clubs.find((y) => y.id === c.id)!;
+    const li = logeIncome(w, x);
+    expect(li.loges).toBe(VENUE.LOGES_PER_BLOCK);
+    expect(li.total).toBeGreaterThan(0);
+    expect(openSeats(x.venue)).toEqual(openSeats(c.venue));
+  });
+  it('Rückmeldungen: Signale nach einem Heimspiel und Magazin-Rubrik', async () => {
+    const { stadiumSignals, stadiumRubric } = await import('@ehm/core');
+    const c = first(base);
+    const game = { fixtureId: 'x', date: base.date, opponent: 'y', playoffs: false, derby: false, attendance: { standing: c.arena.seats!.standing, seated: c.arena.seats!.seated, business: c.arena.seats!.business }, demand: { standing: c.arena.seats!.standing * 1.3, seated: c.arena.seats!.seated, business: c.arena.seats!.business }, away: 0, turnedAway: 900, free: 0, atmosphere: 80, homeEdge: 0.04, tickets: 1, catering: 1, costs: 0, actionId: null };
+    const topics = stadiumSignals(base, c, game, false).map((s) => s.topic);
+    expect(topics).toContain('soldOut');
+    expect(topics).toContain('queue');
+    const w = { ...clone(), clubs: clone().clubs.map((x) => (x.id === c.id ? { ...x, stadium: { ...x.stadium, games: [game, { ...game, fixtureId: 'z' }] } } : x)) };
+    const r = stadiumRubric(w, c.id, 1, '2000-01-01', '2999-01-01');
+    expect(r?.title).toBeTruthy();
+    expect(r!.paras.join(' ')).toMatch(/Stehplätzen/);
+  });
+});

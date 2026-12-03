@@ -5,6 +5,8 @@
  * Dieselben Formeln nutzen Monatsbuch (economy.ts), Etatplanung, Saisonkalkulation (budget.ts) und Liquiditätsprognose.
  * Stellschrauben: config/economy.ts COSTS.
  */
+import { medicalCostFactor, awayBelowMin } from './venue/effects.ts';
+import { ROOMS } from './config/venue.ts';
 import type { Club, World } from '@ehm/schema';
 import { COSTS, E, INVEST } from './config/economy.ts';
 import { levelOfClub } from './leagues.ts';
@@ -65,7 +67,7 @@ export function medicalMonth(world: World, club: Club): number {
   const injured = world.players.filter((p) => p.contract?.clubId === club.id && injuryStatus(p, world.date) === 'injured').length;
   const physio = world.staff.find((s) => s.contract?.clubId === club.id && s.role === 'physio');
   const skill = physio ? toDisplay(physio.ratings.medical) : 0;
-  return injured * COSTS.MEDICAL_PER_INJURED * (1 - (skill / 20) * COSTS.PHYSIO_SAVE);
+  return injured * COSTS.MEDICAL_PER_INJURED * (1 - (skill / 20) * COSTS.PHYSIO_SAVE) * medicalCostFactor(club);
 }
 
 /** Erwartete Medizinkosten je Saison (≈ 1,2 Verletzte im Schnitt) */
@@ -76,7 +78,8 @@ export function fixedMonth(world: World, club: Club): { youth: number; equipment
   return {
     youth: youthPerSeason(club, world.season) / 12,
     equipment: equipmentPerSeason(world, club) / 12,
-    license: licensePerSeason(world, club.id) / 12,
+    // Gästekabine unter der Mindeststufe der Liga (S-02a): Geldstrafe je Saison
+    license: (licensePerSeason(world, club.id) + (awayBelowMin(club, levelOfClub(world, club.id)) ? ROOMS.AWAY_FINE[levelOfClub(world, club.id)] ?? 0 : 0)) / 12,
     office: officePerSeason(club) / 12,
     marketing: marketingPerSeason(club) / 12,
     // Halle (S-02a): Unterhalt der Anlagen bzw. der eigenen Halle, Kreditraten für Bauten

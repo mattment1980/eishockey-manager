@@ -32,8 +32,10 @@ export const VENUE = {
   COMFORT_COST: [250_000, 600_000, 1_200_000] as Lv,
   COMFORT_PER_SEAT: [30, 60, 100] as Lv,
   /** Komfort wirkt auf die Nachfrage (alle Bereiche, additiv) und den Marktwert-Faktor „Stadionerlebnis“ (Stufe 0–3). Stufe 1 = neutral */
-  COMFORT_DEMAND: [-0.03, 0, 0.03, 0.06],
+  COMFORT_DEMAND: [-0.05, 0, 0.05, 0.1],
   COMFORT_IMAGE: [0.97, 1, 1.03, 1.06],
+  /** Komfort: Preisakzeptanz – üblicher Preis (Nachfrage-Referenz) je Stufe über 1 höher. Spanne 0–0,08 */
+  COMFORT_PRICE: 0.04,
   /** Bausumme je Stufe (1, 2, 3) der Räume; Stufe 0 = Grundausstattung ohne Unterhalt */
   FACILITY_COST: {
     vip: [350_000, 600_000, 1_000_000],
@@ -77,3 +79,44 @@ export const VENUE = {
   /** VIP-Stufe aus den Business-Plätzen der bisherigen Halle (ab … Plätzen Stufe 1, 2, 3) */
   START_VIP: [150, 450, 900] as Lv,
 };
+
+/**
+ * Wirkungen der Räume (Entscheidungen Matthias 03.12.2026, Projekt `stadionausbau.md` „Wirkungen der Räume“).
+ * Grundprinzip: Räume verstärken den Nutzen des Staffs gegenüber „Stelle unbesetzt“ (AMP je Stufe 0–3), absolut gemessen.
+ * Prüfen: pnpm check:params venue (+ npx tsx scripts/econ-check.ts 4 2026); Medizin/Kraftraum zusätzlich pnpm check:params injuries.
+ */
+export const ROOMS = {
+  /** Verstärker des Staff-Nutzens je Stufe 0–3 (Medizin → Physio und Arzt, Kraftraum → Athletiktrainer). Spanne 0,6–1,8 */
+  AMP: [0.8, 1, 1.2, 1.4],
+  /** Medizin: Faktor auf die Medizinkosten je Verletztem, Stufe 0–3 */
+  MED_COST: [1.1, 1, 0.9, 0.8],
+  /** Kraftraum: Athletiktrainer steigert den Zuwachs bei Schlittschuh, Beweglichkeit, Kraft, Ausdauer in der Saison um
+   *  TRAIN_GAIN × (Wert/20) × Verstärker (Wert 20, Stufe 1 = +10 %). Spanne 0–0,2 */
+  TRAIN_GAIN: 0.1,
+  /** Heimkabine: Moral pendelt sich um so viele Punkte höher/niedriger ein (Stufe 0–3; Mitte bisher 60) */
+  LOCKER_MORALE: [-3, 0, 1.5, 3],
+  /** Heimkabine: Angebot wirkt für Spieler wie so viel mehr/weniger Gehalt (Anteil, Stufe 0–3) */
+  LOCKER_MARKET: [-0.03, 0, 0.025, 0.05],
+  /** Gästekabine: Mindeststufe je Ligaebene (Lizenzauflage); darunter Geldstrafe je Saison und keine Aufstiegslizenz */
+  AWAY_MIN: { 1: 2, 2: 1, 3: 0 } as Record<number, number>,
+  AWAY_FINE: { 1: 60_000, 2: 25_000, 3: 10_000 } as Record<number, number>,
+  /** Gästekabine genau auf der Mindeststufe = kleiner Heimvorteil (Gäste müder); jede Stufe darüber kostet ihn (Abzug vom Heimvorteil der Engine, Ø ≈ 0,040) */
+  AWAY_EDGE: 0.002,
+  /** Presseraum: Faktor auf die Medieneinnahmen und auf den Marktwert-Faktor Image (Stufe 0–3) */
+  PRESS_MEDIA: [0.95, 1, 1.05, 1.1],
+  PRESS_IMAGE: [0.99, 1, 1.01, 1.02],
+  /** Kioske: Wartezeiten ab dieser Auslastung (Stufe 0–3; über 1 = keine); Catering-Angebot je Stufe erlaubt; Pacht-Faktor */
+  KIOSK_WAIT: [0.8, 0.9, 0.95, 1.01],
+  KIOSK_LEVEL: [['basic'], ['basic', 'standard'], ['basic', 'standard', 'premium'], ['basic', 'standard', 'premium']] as string[][],
+  KIOSK_LEASE: [0.9, 1, 1.1, 1.2],
+  /** VIP-Bereich: Business-Catering je Kopf, Ziel der Sponsorenstimmung (Punkte über/unter 50), Zusatz beim Business-Spieltag (Stufe 0–3) */
+  VIP_SPEND: [0.9, 1, 1.1, 1.2],
+  VIP_MOOD: [-3, 0, 3, 6],
+  VIP_ACTION: [-1, 0, 1.5, 3],
+  /** Logen: Saisonmiete je Loge nach Ligaebene × Ansehen (Marktwert ÷ Ligabasis, begrenzt); vermieteter Anteil */
+  LOGE_RENT: { 1: 45_000, 2: 30_000, 3: 20_000 } as Record<number, number>,
+  LOGE_MV: [0.7, 1.3] as [number, number],
+  /** vermietet = BASE + MV × (Ansehen − 1) + (Treue Business-Fans − 50) / LOYALTY, begrenzt auf RANGE */
+  LOGE_BASE: 0.6, LOGE_MV_SHARE: 0.4, LOGE_LOYALTY: 150, LOGE_RANGE: [0.3, 1] as [number, number],
+};
+

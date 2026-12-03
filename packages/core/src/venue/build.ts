@@ -88,8 +88,8 @@ export function venueOptions(club: Club): VenueOption[] {
         });
         if (tier === 'lower' && isLong(side)) {
           opt({
-            key: `loges:${side}:${slot}`, label: `${blockLabel(pos)}: Logenreihe (${V.LOGES_PER_BLOCK} Logen, ${V.LOGES_PER_BLOCK * V.LOGE_SEATS} Business-Plätze)`, group: 'stand',
-            total: V.LOGES_PER_BLOCK * V.LOGE_COST, weeks: V.WEEKS.loges, years: V.LOAN.YEARS.small, seats: V.LOGES_PER_BLOCK * V.LOGE_SEATS, to: 0,
+            key: `loges:${side}:${slot}`, label: `${blockLabel(pos)}: Logenreihe (${V.LOGES_PER_BLOCK} Logen à ${V.LOGE_SEATS} Plätze, Saisonmiete an Firmen)`, group: 'stand',
+            total: V.LOGES_PER_BLOCK * V.LOGE_COST, weeks: V.WEEKS.loges, years: V.LOAN.YEARS.small, seats: 0, to: 0,
             blocked: standLock ?? busy ?? (b.loges > 0 ? 'Logen schon vorhanden' : null),
           });
         }
@@ -206,3 +206,20 @@ export function finishVenueBuilds(world: World, date: string): World {
 export const fundingText = (cost: number, funding: Funding, years: number) =>
   funding === 'cash' ? `${fmtK(cost)} aus Eigenmitteln` : `Kredit ${fmtK(cost)}, ${fmtK(annuity(cost, years))} je Saison über ${years} Jahre`;
 
+
+/**
+ * KI-Vereine (S-02a): Raum sofort auf Stufe `to` bringen, bezahlt per Kredit (Lizenzauflagen, z. B. Gästekabine nach dem Aufstieg).
+ * Ohne Bauzeit und ohne Grenze des Vorstands – die KI plant noch nicht selbst (S-02b).
+ */
+export function aiUpgradeFacility(world: World, clubId: string, f: Facility, to: number): World {
+  return updateClub(world, clubId, (c) => {
+    if (!c.venue.blocks.length || c.venue.facilities[f] >= to) return c;
+    const share = c.venue.ownership === 'city' ? 1 - V.CITY_SHARE : 1;
+    let cost = 0;
+    for (let lv = c.venue.facilities[f] + 1; lv <= to; lv++) cost += V.FACILITY_COST[f][lv - 1] * share;
+    const label = `${FACILITY_LABEL[f]}: Stufe ${to} (Lizenzauflage)`;
+    const loans = [...c.venue.loans, { label, perYear: annuity(cost, V.LOAN.YEARS.small), fromSeason: world.season, untilSeason: world.season + V.LOAN.YEARS.small - 1 }];
+    const extra = f === 'vip' ? V.VIP_SEATS.slice(c.venue.facilities[f], to).reduce((t, x) => t + x, 0) : 0;
+    return syncArena({ ...c, venue: { ...c.venue, facilities: { ...c.venue.facilities, [f]: to }, businessSeats: c.venue.businessSeats + extra, loans } });
+  });
+}

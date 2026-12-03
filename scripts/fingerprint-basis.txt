@@ -1,7 +1,7 @@
-Einzelspiel  51a39818d2950fe7
-Saison       a9a26e80df0bb2cf
-Sommerpause  499de2ac77271a70
-Folgesaison  be289407c3c3c7ae
-Manager Saison  077016624d82f317
-Manager Sommer  7a5bac92f80e7f35
-Manager Folge   afccd60b7bb68d04
+Einzelspiel  381f2cac57748823
+Saison       0fde6162ae64eb44
+Sommerpause  d71a6801a4945bfe
+Folgesaison  220a90fa7563dba8
+Manager Saison  b11f1a741d4c3deb
+Manager Sommer  b69add48b24be70c
+Manager Folge   28e2182a6889c9c9

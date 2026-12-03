@@ -12,6 +12,7 @@ import { compOf, fixturesOfClub, homeNation } from './leagues.ts';
 import { regularTableOf } from './standings.ts';
 import { ageOn } from './ratings.ts';
 import { SOCIAL } from './config/social.ts';
+import { stadiumSignals } from './venue/signals.ts';
 import { POSTS, IMAGE_POOLS } from './content/feed/posts.ts';
 import { FIRST_NAMES, HOCKEY, FREE, FAN_PATTERNS, ULTRA_PATTERNS, ULTRA_NAMES, FAN_AVATARS } from './content/feed/handles.ts';
 import type { FeedCond, FeedOccasion, FeedSubject, PostDef } from './content/feed/format.ts';
@@ -51,6 +52,8 @@ export interface FeedLage {
   event?: { id: string; title: string; good: boolean };
   injuryDays?: number;
   attendance?: number;
+  /** Anlass stadium (S-02a): Thema der Halle */
+  stadium?: { topic: string; good: boolean };
   /** Ton-Verschiebung je Anlass (Verletzung −, Zugang + …) */
   shift: number;
 }
@@ -196,6 +199,7 @@ export function feedCondOk(c: FeedCond | undefined, l: FeedLage, s: Subj | undef
   if (c.transfer && l.transfer !== c.transfer) return false;
   if (c.event && (!l.event || !c.event.includes(l.event.id))) return false;
   if (c.eventGood !== undefined && (!l.event || l.event.good !== c.eventGood)) return false;
+  if (c.stadium && (!l.stadium || !c.stadium.includes(l.stadium.topic))) return false;
   const needsSubj = c.goalsAtLeast !== undefined || c.pointsAtLeast !== undefined || c.penaltiesAtLeast !== undefined || c.savePctAtLeast !== undefined
     || c.savePctBelow !== undefined || c.subjectTrait || c.subjectPos || c.subjectImport !== undefined || c.subjectYoung || c.subjectVeteran;
   if (!needsSubj) return true;
@@ -243,7 +247,7 @@ function varsOf(world: World, l: FeedLage, s: Subj | undefined): Record<string, 
   const pct = s && s.shots ? `${((s.saves / s.shots) * 100).toFixed(1).replace('.', ',')} %` : undefined;
   const streak = Math.max(l.winStreak, l.loseStreak);
   return {
-    verein: c.name, kurz: c.shortName, stadt: c.city,
+    verein: c.name, kurz: c.shortName, stadt: c.city, halle: c.arena.name,
     gegner: o?.name, gegnerKurz: o?.shortName, gegnerStadt: o?.city,
     ergebnis: l.won !== undefined ? `${l.gf}:${l.ga}${decided}` : undefined,
     ergebnisGegner: l.won !== undefined ? `${l.ga}:${l.gf}${decided}` : undefined,
@@ -334,7 +338,7 @@ export function makePost(world: World, l: FeedLage, from: FeedSender, on: FeedOc
   if (!a) return null;
   const good = toneIndex(o.def.tone) >= 0;
   const pool = o.def.image ?? IMAGE_POOLS.find((p) => (!p.from || p.from.includes(from)) && (!p.on || p.on.includes(on)) && (p.good === undefined || p.good === good))?.pool;
-  const image = pool && rng.chance(o.def.image ? SOCIAL.IMAGE_SHARE * 1.5 : SOCIAL.IMAGE_SHARE) ? `feed/${rng.pick(pool)}` : undefined;
+  const image = pool?.length && rng.chance(o.def.image ? SOCIAL.IMAGE_SHARE * 1.5 : SOCIAL.IMAGE_SHARE) ? `feed/${rng.pick(pool)}` : undefined;
   const base = SOCIAL.LIKES_BASE + SOCIAL.LIKES_SQ * ((from === 'oppFan' || from === 'oppClub') && l.opp ? l.opp.fanBase : l.club.fanBase) ** 2;
   const likes = Math.round(base * rng.float(0.3, 1.6) * SOCIAL.LIKES_BY[from] * (Math.abs(toneIndex(o.def.tone)) === 2 ? 1.3 : 1));
   recent.add(o.def.id);
@@ -406,6 +410,28 @@ export function runFeed(world: World, clubId: string, date: string, played: Fixt
     if (days < SOCIAL.INJURY_DAYS) continue;
     const l: FeedLage = { ...base, injuryDays: days, shift: -0.5, subjects: { news: { p, goals: 0, points: 0, pens: 0, saves: 0, shots: 0 } } };
     add(l, 'injury', SOCIAL.PER_INJURY + (B >= SOCIAL.BIG_CLUB ? 1 : 0), () => inj.date);
+  }
+  // Halle (S-02a): nach Heimspielen Rückmeldungen, wenn etwas passt oder nicht passt (schlechte Signale häufiger)
+  const builtNews = world.market.news.some((n) => n.mine && n.topic === 'stadium.build' && n.date > last && n.date <= date);
+  for (const f of played.filter((x) => x.result && x.home === clubId)) {
+    const game = club.stadium.games.find((g) => g.fixtureId === f.id);
+    if (!game) continue;
+    const signals = stadiumSignals(world, club, game, builtNews);
+    if (!signals.length) continue;
+    const bad = signals.some((s) => !s.good);
+    const n = (rng.chance(SOCIAL.STADIUM_CHANCE) ? 1 : 0) + (bad && rng.chance(SOCIAL.STADIUM_SECOND) ? 1 : 0);
+    const used = new Set<string>();
+    for (let i = 0; i < n; i++) {
+      const pool = signals.filter((s) => !used.has(s.topic));
+      if (!pool.length) break;
+      const s = rng.weighted(pool, pool.map((x) => x.weight));
+      used.add(s.topic);
+      const l: FeedLage = { ...gameLage(world, club, f, date), stadium: { topic: s.topic, good: s.good }, shift: s.good ? 1 : -1.5, subjects: {} };
+      const senders = SOCIAL.STADIUM_FROM[s.topic] ?? ['fan'];
+      const from = rng.pick(senders.filter((x) => (x === 'sponsor' ? club.sponsors.deals.length > 0 : true)));
+      const post = from ? makePost(world, l, from, 'stadium', rng, recent, f.date) ?? makePost(world, l, 'fan', 'stadium', rng, recent, f.date) : null;
+      if (post) out.push(post);
+    }
   }
   // Termine, Spieltagsaktionen, Zufallsereignisse
   for (const e of club.events.log.filter((x) => x.date > last && x.date <= date)) {

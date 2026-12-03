@@ -1,4 +1,5 @@
 /** Stadion: Catering (Eigenbetrieb/Pächter) und Fanshop */
+import { cateringLevelOf, kioskLease, kioskWait, vipSpend } from '../venue/effects.ts';
 import { compOf } from '../leagues.ts';
 import { hash01 } from '../calendar.ts';
 import { businessManager } from '../sponsors/index.ts';
@@ -13,13 +14,17 @@ import { cateringMode } from './prices.ts';
 /** Catering eines Heimspiels: Einnahme und Kosten je nach Betriebsmodell */
 export function cateringOf(world: World, club: Club, fc: GameForecast, won: boolean | null, action: ActionDef | null): { income: number; costs: number; revenue: number; incident: number } {
   const cat = club.stadium.catering;
-  const lv = ST.LEVEL[cat.level], pr = ST.PRICING[cat.pricing];
-  const wait = fc.fill > 0.9 ? 1 - (fc.fill - 0.9) * 1.5 * (cat.level === 'premium' ? 0.5 : 1) : 1;
+  // Kioske (S-02a): Angebot nur so gut, wie die Hardware es hergibt; Wartezeiten ab der Schwelle der Kiosk-Stufe
+  const level = cateringLevelOf(club);
+  const lv = ST.LEVEL[level], pr = ST.PRICING[cat.pricing];
+  const from = kioskWait(club);
+  const wait = fc.fill > from ? 1 - (fc.fill - from) * 1.5 * (level === 'premium' ? 0.5 : 1) : 1;
   const mood = (won ? 1.06 : 1) * (fc.derby ? 1.08 : 1) * (fc.playoffs ? 1.08 : 1) * (action?.spend ?? 1);
-  const biz = 0.85 + club.mood.sponsors / 333;
+  // VIP-Bereich (S-02a): Hospitality – Business-Gäste geben je Stufe mehr aus
+  const biz = (0.85 + club.mood.sponsors / 333) * vipSpend(club);
   const revenue = STANDS.reduce((t, s) => t + fc.attendance[s] * ST.SPEND[s] * lv.spend * pr.spend * wait * mood * (s === 'business' ? biz : 1), 0);
   const cap = club.arena.capacity;
-  if (cateringMode(club) === 'lease') return { income: Math.round(cap * ST.LEASE_PER_SEAT * lv.lease + revenue * ST.LEASE_SHARE), costs: 0, revenue: Math.round(revenue), incident: 0 };
+  if (cateringMode(club) === 'lease') return { income: Math.round(cap * ST.LEASE_PER_SEAT * lv.lease * kioskLease(club) + revenue * ST.LEASE_SHARE), costs: 0, revenue: Math.round(revenue), incident: 0 };
   const gm = businessManager(world, club.id);
   const eff = gm ? 1 - (gm.skill - 10) * 0.006 : 1.03;
   const incident = hash01(`catering:${fc.fixtureId}:${world.season}`) < ST.INCIDENT ? Math.round(3000 + hash01(`catering-hoehe:${fc.fixtureId}`) * 6000) : 0;

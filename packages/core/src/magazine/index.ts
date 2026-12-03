@@ -4,7 +4,8 @@
  * am Verein (club.magazine). Rein darstellend – keine Wirkung auf Werte. Konzept: Projekt magazin-eiszeit.md.
  */
 import { youthRubric } from './youthRubric.ts';
-export { youthRubric };
+import { stadiumRubric } from './stadiumRubric.ts';
+export { youthRubric, stadiumRubric };
 import type { World, Club, Player, Staff, MagazineIssue, MagazineStar, MagazineRank, ClubMagazine, TraitId } from '@ehm/schema';
 import { ClubMagazineSchema } from '@ehm/schema';
 import { MAGAZINE_CFG as M } from '../config/magazine.ts';
@@ -162,12 +163,15 @@ export function buildIssue(world: World, clubId: string, mag: ClubMagazine, win:
   const youth = youthRubric(world, clubId, no, win.from, win.to, mag.issues.slice(-4).map((x) => x.youth?.playerId ?? '').filter(Boolean));
   if (youth?.playerId) ids.add(youth.playerId);
 
+  // Rund ums Stadion (S-02a): wenn in der Halle etwas auffällt
+  const stadium = stadiumRubric(world, clubId, no, win.from, win.to);
+
   const coverClub = top.team ?? null;
   const issue: MagazineIssue = {
     no, season: facts.comp.year, month: win.month, kind: win.kind, date: win.to, leagueId: facts.leagueId, league: league.name,
     cover: COVER[top.kind] ?? (monthNo === 12 || monthNo === 1 ? 'winter' : 'zweikampf'), coverClub,
     headline, sub, lead: { title: leadTitle, paras }, column, team, teamIntro, ranking, interview,
-    youth,
+    youth, stadium,
     ids: [...ids].filter(Boolean), seen: false, read: false,
   };
   return { issue, used: w.picked, snap: facts.totals };
