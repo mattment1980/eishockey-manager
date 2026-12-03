@@ -12,7 +12,7 @@ Dieses Dokument bleibt kurz: nur Stand, nächste Schritte und Wegweiser. Verlauf
 
 ## Nächste Schritte
 
-Nur Fach 1 „Jetzt“ in `docs/backlog.md` (dort die einzige Liste mit Regeln); Verlauf im `CHANGELOG.md`. Fach 1 ist leer – nächste Lieferung nach Triage mit Matthias: Paket „Kleinigkeiten“ (Fach 2) ist voll. Fahrplan (Fach 4): W-15 Ruhe im Verein → S-22 Ausländische Ligen → Zeit-Paket (T-20, Sommerpause in Wochen, S-03) → große Balancing-Runde (Mängelliste Fach 3). Offen aus S-01/S-02: nur Bilder (Fach 8).
+Nur Fach 1 „Jetzt“ in `docs/backlog.md` (dort die einzige Liste mit Regeln); Verlauf im `CHANGELOG.md`. Fach 1 ist leer – nächste Lieferung nach Triage mit Matthias: Paket „Kleinigkeiten“ (Fach 2) ist voll. Fahrplan (Fach 4): Zeit-Paket (T-20 Tagesschritt, Sommerpause in Tagen, S-03; Konzept Projekt `sommerpause-neu.md`) → W-15 Ruhe im Verein → S-22 Ausländische Ligen → große Balancing-Runde (Mängelliste Fach 3). Offen aus S-01/S-02: nur Bilder (Fach 8).
 
 ## Wegweiser
 

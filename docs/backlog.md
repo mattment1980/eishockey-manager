@@ -7,7 +7,7 @@ Stand: 03.12.2026, nach S-02b · Erledigtes steht im `CHANGELOG.md`, Konzepte in
 | 1 Jetzt | in Arbeit (höchstens 3) | leer – nächste Lieferung nach Triage |
 | 2 Offene ToDos/Issues | Prio 1 | Paket „Kleinigkeiten“ voll (7 Punkte) |
 | 3 Balancing-Issues | Prio 2, Mängelliste für die große Balancing-Runde | 6 Themen, 1 Entscheidung offen |
-| 4 Als Nächstes | beschlossen, Reihenfolge fest | W-15 → S-22 → Zeit-Paket → Balancing-Runde |
+| 4 Als Nächstes | beschlossen, Reihenfolge fest | Zeit-Paket → W-15 → S-22 → Balancing-Runde |
 | 5 Ideen – bald | gewollt, Einplanung offen | |
 | 6 Ideen – später | | |
 | 7 Beobachten | | |
@@ -70,11 +70,11 @@ Mängelliste für die große Balancing-Runde (Fach 4, Schritt 4). Abweichungen a
 
 ## 4 · Als Nächstes (Reihenfolge fest)
 
-Fahrplan Matthias 03.12.2026. Schritte 1–3 je mit **Grobprüfung** (`check:full`, Labor `schnell`, kurzer Langzeit-Lauf: nichts kippt – keine Insolvenzwelle, Ligastärke stabil, Zuschauer plausibel); Abweichungen in Fach 3 notieren.
+Fahrplan Matthias 03.12.2026, Zeit-Paket vorgezogen 04.12.2026. Schritte 1–3 je mit **Grobprüfung** (`check:full`, Labor `schnell`, kurzer Langzeit-Lauf: nichts kippt – keine Insolvenzwelle, Ligastärke stabil, Zuschauer plausibel); Abweichungen in Fach 3 notieren.
 
-1. **W-15** Ruhe im Verein · L
-2. **S-22** Simulierte ausländische Ligen · L
-3. **Zeit-Paket** · L — **T-20** Tagesschritt (Variante B) + **Sommerpause in Tagen statt Phasen** (Phasen werden Termine, gleiche Uhr ohne Spiele; Matthias: Phasen sind ein Bruch im Spiel) + **S-03** Sommer-Transfermarkt (Berater-Anrufe, Deadline Day) mit **S-26** und **S-23**. Konzept Schritt 1 (Inhalte) entschieden 04.12.2026: Projekt `sommerpause-neu.md`; offen Schritt 2 Timing, Schritt 3 Tagesschritte/Multiplayer. Konzeptarbeit vorgezogen (Matthias 04.12.2026); offen, ob der Bau vor W-15/S-22 kommt
+1. **Zeit-Paket** · L — **T-20** Tagesschritt (Variante B) + **Sommerpause in Tagen statt Phasen** (Phasen werden Termine, gleiche Uhr ohne Spiele; Matthias: Phasen sind ein Bruch im Spiel) + **S-03** Sommer-Transfermarkt (Berater-Anrufe, Deadline Day) mit **S-26** und **S-23**. Konzept Schritt 1 (Inhalte) entschieden 04.12.2026: Projekt `sommerpause-neu.md`; offen Schritt 2 Timing, Schritt 3 Tagesschritte/Multiplayer. Vorgezogen vor W-15/S-22 (Matthias 04.12.2026)
+2. **W-15** Ruhe im Verein · L
+3. **S-22** Simulierte ausländische Ligen · L
 4. **Große Balancing-Runde** · L — Mängelliste = Fach 3
 5. Danach kleinere Sachen, Bugs, Kosmetik, Feinjustierung Balancing
 6. Ganz am Ende: **G-02** Sponsoren auf Bande und Eis · M (Logos und Vorlagen liegen bereit) · **G-03** Sound-Paket 2 · S (Projekt `sound-liste.md`)
