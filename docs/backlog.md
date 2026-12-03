@@ -15,7 +15,7 @@ Stand: 03.12.2026 (S-02a) · Erledigtes steht im `CHANGELOG.md`, Konzepte in den
 
 ## 1 · Jetzt (höchstens 3, mit „fertig, wenn …“)
 
-**S-02b** Betrieb & Geschäftsstelle (Fach 4, Schritt 2) – gebaut 03.12.2026 auf Zweig `s02b-betrieb` (`docs/betrieb.md`, Konzept Projekt `betrieb-geschaeftsstelle.md`); fertig, wenn Matthias „Deploy“ sagt (Insolvenz-Treiber behoben, siehe Fach 3). Offen danach: Bilder Pakete 33–34 (Fach 8). S-02a online 03.12.2026 (Bilder Pakete 29–32 in Fach 8).
+**S-02b** Betrieb & Geschäftsstelle – online 03.12.2026 (Rücksprungpunkt `release/v1.04`); offen nur Bilder Pakete 33–34 (Fach 8), Wirtschaftsbefunde in Fach 4 Schritt 6.
 
 **S-01b** Jugendarbeit Tiefe (Fach 4, Schritt 1; Projekt `jugendarbeit.md`; S-01a online 03.12.2026) – Design entschieden (Projekt Entscheidungen 14–17). Teil 1 (Basis U9–U15 + Ligen, Philosophie, Charakterzüge, Eigengewächs-Treue) online 03.12.2026; Teil 2 (Abwerbung beide Richtungen + Ausbildungsentschädigung, Top-Talente, 9 Events, Feed, Magazin-Rubrik) online 03.12.2026; offen: Bilder Pakete 24–28 einbauen, sobald geliefert.
 
