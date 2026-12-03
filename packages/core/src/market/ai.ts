@@ -16,6 +16,7 @@ import { scarcityUpdate } from './scarcity.ts';
 import { payrollFor } from '../restructuring.ts';
 import { freeAgentsLeave } from './abroad.ts';
 import { aiCostCuts, aiRosterTrim } from './release.ts';
+import { aiSurplusSpend } from '../business/surplus.ts';
 
 /** Spieler mit offenen Angeboten entscheiden sich (bei Frist oder klar bestem Angebot). */
 function decide(world: World): World {
@@ -223,7 +224,7 @@ function checkPromises(world: World): World {
 /** Markt-Fortschritt bis zum neuen Datum (aufgerufen nach jedem Spieltag). */
 export function marketTick(world: World, prevDate: string): World {
   let w = scarcityUpdate(world);
-  if (monthKey(prevDate) !== monthKey(w.date)) w = aiCostCuts(checkPromises(w));
+  if (monthKey(prevDate) !== monthKey(w.date)) w = aiSurplusSpend(aiCostCuts(checkPromises(w)));
   if (daysBetween(w.market.lastAiRun, w.date) >= 7) w = aiRound(freeAgentsLeave(w));
   w = aiRosterTrim(decide(w));
   return w;

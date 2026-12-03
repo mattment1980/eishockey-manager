@@ -44,7 +44,8 @@ export const VenueBuildSchema = z.object({
   ready: z.string(),
   /** Bausumme gesamt (Vereinsanteil) */
   cost: z.number().int().nonnegative(),
-  funding: z.enum(['cash', 'loan']),
+  /** Eigenmittel, Kredit oder Betreiber der Halle (S-02b: Betreiber baut und zahlt, Miete steigt dauerhaft) */
+  funding: z.enum(['cash', 'loan', 'operator']),
 });
 export type VenueBuild = z.infer<typeof VenueBuildSchema>;
 
@@ -75,5 +76,9 @@ export const ClubVenueSchema = z.object({
   }).default({}),
   builds: z.array(VenueBuildSchema).default([]),
   loans: z.array(VenueLoanSchema).default([]),
+  /** Betreiberhalle (S-02b): Mietaufschlag je Saison aus Ausbauten des Betreibers (dauerhaft) */
+  operatorRent: z.number().int().nonnegative().default(0),
+  /** Lizenzauflagen (S-02b): Frist – bis zum Ende dieser Saison müssen die Mindeststufen der Liga erreicht sein (null = wird beim Laden gesetzt) */
+  licenceUntil: z.number().int().nullable().default(null),
 });
 export type ClubVenue = z.infer<typeof ClubVenueSchema>;

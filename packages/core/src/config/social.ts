@@ -39,7 +39,7 @@ export const SOCIAL = {
   LIKES_SQ: 0.03,
   COMMENTS: [0.05, 0.25] as [number, number],
   /** Likes-Faktor je Absender */
-  LIKES_BY: { fan: 1, ultra: 1.2, player: 2.2, sponsor: 0.6, oppFan: 0.7, oppClub: 1.5 } as Record<FeedSender, number>,
+  LIKES_BY: { fan: 1, ultra: 1.2, player: 2.2, sponsor: 0.6, oppFan: 0.7, oppClub: 1.5, club: 1.8 } as Record<FeedSender, number>,
   /** Streuung des Tons um die Lage (± Stufen) */
   TONE_NOISE: 0.9,
   /** Halle (S-02a): Wahrscheinlichkeit eines Stadion-Posts je Heimspiel mit Signal, zweiter Post bei schlechtem Signal */
@@ -53,12 +53,12 @@ export const SOCIAL = {
   } as Record<string, FeedSender[]>,
   /** Absender-Mischung je Anlass (Gewichte; ohne passenden Post fällt die Wahl auf „fan“) */
   MIX: {
-    result: { fan: 5, ultra: 1, player: 1.5, sponsor: 0.6, oppFan: 1.5, oppClub: 0.6 },
-    preview: { fan: 4, ultra: 1.5, player: 1, sponsor: 0.3, oppFan: 1.5, oppClub: 0.5 },
-    daily: { fan: 5, ultra: 1, player: 2, sponsor: 1, oppFan: 0, oppClub: 0 },
-    table: { fan: 5, ultra: 1, player: 0.5, sponsor: 0, oppFan: 0.5, oppClub: 0 },
-    transfer: { fan: 4, ultra: 0.5, player: 1.5, sponsor: 0, oppFan: 0, oppClub: 0 },
-    injury: { fan: 3, ultra: 0.5, player: 1, sponsor: 0, oppFan: 0.3, oppClub: 0 },
-    event: { fan: 3, ultra: 1, player: 1, sponsor: 1, oppFan: 0, oppClub: 0 },
+    result: { fan: 5, ultra: 1, player: 1.5, sponsor: 0.6, oppFan: 1.5, oppClub: 0.6, club: 0 },
+    preview: { fan: 4, ultra: 1.5, player: 1, sponsor: 0.3, oppFan: 1.5, oppClub: 0.5, club: 0 },
+    daily: { fan: 5, ultra: 1, player: 2, sponsor: 1, oppFan: 0, oppClub: 0, club: 0 },
+    table: { fan: 5, ultra: 1, player: 0.5, sponsor: 0, oppFan: 0.5, oppClub: 0, club: 0 },
+    transfer: { fan: 4, ultra: 0.5, player: 1.5, sponsor: 0, oppFan: 0, oppClub: 0, club: 0 },
+    injury: { fan: 3, ultra: 0.5, player: 1, sponsor: 0, oppFan: 0.3, oppClub: 0, club: 0 },
+    event: { fan: 3, ultra: 1, player: 1, sponsor: 1, oppFan: 0, oppClub: 0, club: 0 },
   } as Record<string, Record<FeedSender, number>>,
 };

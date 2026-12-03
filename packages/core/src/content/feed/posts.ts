@@ -487,16 +487,49 @@ const STADIUM_OPP = [
   ]),
 ];
 
+// ---------------------------------------------------------------- Eigener Verein (Medienteam, S-02b): offizieller Account, meist positiv
+const OWN_CLUB = [
+  ...group('club-res', 'club', 'result', [
+    [E, 'SIEG! {ergebnis} gegen {gegner}! Danke an {zuschauer} Fans in der {halle}! 🏒', { if: { won: true, home: true } }],
+    [E, 'Auswärtssieg in {gegnerStadt}! {ergebnis} – danke an alle, die mitgefahren sind! 🚌', { if: { won: true, home: false } }],
+    [E, 'DERBYSIEG! {ergebnis} gegen {gegner}! Das ist {stadt}! 🔥', { if: { won: true, derby: true } }],
+    [P, 'Drei Punkte! {ergebnis} gegen {gegner}. Spielbericht und Stimmen jetzt auf unserer Seite.', { if: { won: true } }],
+    [P, 'Spieler des Abends: {spieler} mit {punkte} Punkten! 👏', { subject: 'star', if: { won: true, pointsAtLeast: 2 } }],
+    [P, 'Zu null! {spieler} hält den Kasten sauber. 🧤', { subject: 'goalie', if: { won: true, shutout: true } }],
+    [E, 'Playoff-Sieg! {ergebnis} – Serienstand {serienstand}. Weiter so! 🏆', { if: { won: true, playoffs: true } }],
+    [N, 'Endstand: {ergebnis} gegen {gegner}. Kopf hoch – am {tag} geht es weiter.', { if: { won: false } }],
+    [N, 'Heute hat es nicht gereicht. {ergebnis}. Danke für eure Unterstützung – wir kommen zurück.', { if: { won: false } }],
+    [P, 'Punkt nach Verlängerung geholt. {ergebnis}. Wir bleiben dran!', { if: { won: false, overtime: true } }],
+    [N, 'Spielbericht {verein} gegen {gegner} ist online. Die Highlights gibt es heute Abend.'],
+  ]),
+  ...group('club-day', 'club', 'daily', [
+    [P, 'Trainingseinblicke: Die Jungs geben Gas für das nächste Spiel. 🎥'],
+    [P, 'Neues Video: Ein Tag mit {kapitaen} – vom Frühstück bis aufs Eis.'],
+    [P, 'Autogrammstunde im Fanshop! Kommt vorbei, die Jungs freuen sich auf euch.'],
+    [P, 'Hinter den Kulissen: So wird die {halle} vor einem Heimspiel vorbereitet.'],
+    [P, 'Danke an unseren Partner {sponsor} für die Unterstützung! 🤝'],
+    [N, 'Tickets für das nächste Heimspiel gibt es online und an der Abendkasse.'],
+    [E, 'Platz {platz}! Danke für euren Support – gemeinsam geht da noch mehr! 💪', { if: { top: true } }],
+    [P, 'Unser Nachwuchs war am Wochenende stark unterwegs – die Zukunft kann kommen. 🏒'],
+    [P, 'Trikot der Woche: jetzt im Fanshop und online! 🛍️'],
+    [N, 'Interview mit Trainer {trainer} vor dem nächsten Spiel – jetzt auf unseren Kanälen.'],
+    [P, 'Besuch im Kinderkrankenhaus: Die Mannschaft hat heute Geschenke verteilt. ❤️'],
+    [P, 'Fanfragen an {kapitaen}: Ihr fragt, er antwortet. Neue Folge ist online!'],
+  ]),
+];
+
 export const POSTS: PostDef[] = [
   ...FAN_RESULT, ...FAN_PREVIEW, ...FAN_DAILY, ...FAN_TABLE, ...FAN_TRANSFER, ...FAN_INJURY, ...FAN_EVENT,
   ...ULTRA, ...PLAYER, ...SPONSOR, ...OPP_FAN, ...OPP_CLUB, ...MORE,
-  ...STADIUM_FAN, ...STADIUM_ULTRA, ...STADIUM_PLAYER, ...STADIUM_SPONSOR, ...STADIUM_OPP,
+  ...STADIUM_FAN, ...STADIUM_ULTRA, ...STADIUM_PLAYER, ...STADIUM_SPONSOR, ...STADIUM_OPP, ...OWN_CLUB,
 ];
 
 /** Standard-Bild-Pools (Dateien unter images/feed/, Paket 19), wenn ein Post keinen eigenen Pool hat */
 export const IMAGE_POOLS: { from?: FeedSender[]; on?: FeedOccasion[]; good?: boolean; pool: string[] }[] = [
   // Halle (S-02a): eigene Bilder liefert Matthias (Projekt `bilder-stadion.md`, Paket 29) – bis dahin ohne Bild
   { on: ['stadium'], pool: [] },
+  // Eigener Verein (S-02b, Medienteam): eigene Bilder liefert Matthias (Projekt `bilder-betrieb.md`, Paket 33) – bis dahin ohne Bild
+  { from: ['club'], pool: [] },
   { from: ['fan', 'ultra'], on: ['result'], good: true, pool: ['fans-jubel', 'fans-selfie-sieg', 'fans-anstossen', 'fans-schal-hoch', 'fans-heimweg-sieg'] },
   { from: ['fan', 'ultra'], on: ['result'], good: false, pool: ['fans-frust', 'fans-leere-raenge', 'fans-regen-parkplatz', 'fans-protest-banner'] },
   { from: ['fan', 'ultra'], on: ['preview'], pool: ['vorfreude-halle-abend', 'vorfreude-trikot-anziehen', 'vorfreude-tickets', 'vorfreude-kneipe', 'fans-auswaertsfahrt'] },

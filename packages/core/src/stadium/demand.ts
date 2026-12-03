@@ -17,6 +17,8 @@ import { fanCushion, fanLoyalty } from '../fans.ts';
 import { baseDemand } from './catchment.ts';
 import { pricesOf, refPrices, seatsOf } from './prices.ts';
 import { comfortDemand } from '../venue/money.ts';
+import { bizOf, salesBusiness, salesSingle, securityFamily } from '../business/effects.ts';
+import { SECURITY } from '../config/business.ts';
 
 export interface Factor { key: string; label: string; pct: number }
 
@@ -124,6 +126,9 @@ export function homeGameForecast(world: World, fixture: Fixture, opts: { place?:
   const comfort = comfortDemand(home);
   if (comfort) add('comfort', 'Komfort der Halle', comfort);
   if (home.events.attendance) add('event', 'Vereinsleben (Events)', home.events.attendance.pct / X.EVENT_SCALE);
+  // Betrieb (S-02b): Vertrieb & Ticketing (Einzelkarten), Sicherheitsdienst (Familien)
+  const sales = salesSingle(world, home);
+  if (sales) add('sales', 'Vertrieb & Ticketing', sales);
   // Aktion
   const action = opts.action !== undefined ? (opts.action ? actionDef(opts.action) ?? null : null) : actionFor(world, home, fixture);
   const k = action ? actionWear(home, action.id) : 1;
@@ -131,7 +136,10 @@ export function homeGameForecast(world: World, fixture: Fixture, opts: { place?:
 
   const base = baseDemand(world, home);
   const mult = Math.max(X.MIN_MULT, 1 + factors.reduce((t, f) => t + f.pct, 0));
-  const seats = seatsOf(home);
+  const seats0 = seatsOf(home);
+  // Verbandsurteil (S-02b): Teilsperre der Stehplätze bzw. Geisterspiel beim nächsten Heimspiel
+  const sanction = bizOf(home).sanction;
+  const seats = sanction === 'ghost' ? { standing: 0, seated: 0, business: 0 } : sanction === 'block' ? { ...seats0, standing: Math.round(seats0.standing * (1 - SECURITY.BLOCK_SHARE)) } : seats0;
   const cap = home.arena.capacity;
   const list = pricesOf(home);
   const ref = refPrices(home);
@@ -139,7 +147,7 @@ export function homeGameForecast(world: World, fixture: Fixture, opts: { place?:
   const sur = 1 + (playoffs ? home.stadium.playoffSurcharge : top ? home.stadium.topSurcharge : 0);
   const accept = 1 + (playoffs ? ST.ACCEPT_PLAYOFF : top ? ST.ACCEPT_TOP : 0);
   const prices = map((s) => list[s] * sur * (action?.priceFactor?.[s] ?? 1));
-  const standMood = { standing: ((home.mood.fans - 50) / 50) * X.STAND_MOOD.standing, seated: 0, business: ((home.mood.sponsors - 50) / 50) * X.STAND_MOOD.business };
+  const standMood = { standing: ((home.mood.fans - 50) / 50) * X.STAND_MOOD.standing, seated: securityFamily(home), business: ((home.mood.sponsors - 50) / 50) * X.STAND_MOOD.business + salesBusiness(world, home) };
   const demand = map((s) => {
     const priceF = clamp(Math.pow((ref[s] * accept) / Math.max(X.MIN_PRICE, prices[s]), ST.ELASTICITY[s] * (1 + ((50 - loyalty) / 50) * FANS.PRICE)), X.PRICE_FACTOR[0], X.PRICE_FACTOR[1]);
     const act = (action?.demand?.[s] ?? 0) * k * (action?.weekdayOnly && (wd === 0 || wd >= 5) ? X.WEEKDAY_ONLY_WEEKEND : 1);

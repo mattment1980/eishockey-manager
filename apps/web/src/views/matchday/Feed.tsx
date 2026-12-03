@@ -8,7 +8,7 @@ import { SponsorLogo } from '../../components/SponsorLogo.tsx';
 import { Scene } from '../../components/Scene.tsx';
 import { sceneImage } from '../../images.ts';
 
-const FROM: Record<FeedPost['from'], string> = { fan: 'Fan', ultra: 'Fanclub', player: 'Spieler', sponsor: 'Sponsor', oppFan: 'Gegner-Fan', oppClub: 'Gegner' };
+const FROM: Record<FeedPost['from'], string> = { fan: 'Fan', ultra: 'Fanclub', player: 'Spieler', sponsor: 'Sponsor', oppFan: 'Gegner-Fan', oppClub: 'Gegner', club: 'Verein' };
 const WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 const k = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1).replace('.', ',')} Tsd.` : String(n));
 

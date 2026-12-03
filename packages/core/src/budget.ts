@@ -4,17 +4,19 @@
  */
 import { logeIncome } from './venue/loges.ts';
 import type { Club, SeasonPlan, World } from '@ehm/schema';
-import { fixturesOfClub, leagueOfClub } from './leagues.ts';
+import { fixturesOfClub, leagueOfClub, levelOfClub } from './leagues.ts';
 import { monthKey, monthsBetween } from './calendar.ts';
 import { payrollOf, creditLine, E, INCOME, EXPENSE, type LedgerCategory } from './economy.ts';
 import { venueRental } from './venue/money.ts';
-import { arenaPerGame, expectedMedical, fixedMonth, gamedayCost, refereePerGame, socialOf, ticketFee, travelPerGame } from './costs.ts';
+import { arenaPerGame, expectedMedical, fixedMonth, gamedayCost, refereePerGame, securityCost, socialOf, ticketFee, travelPerGame } from './costs.ts';
+import { mediaOwnIncome, outletsMonth, salesPerExtraGame } from './business/costs.ts';
+import { marketingShop } from './business/effects.ts';
 import { sponsorAnnual } from './sponsors/index.ts';
 import { hasPatron } from './backers.ts';
 import { expectedHomeGame } from './stadium/index.ts';
 import { ST } from './stadium/constants.ts';
 import { posGroup } from './positions.ts';
-import { CALC } from './config/economy.ts';
+import { CALC, COSTS } from './config/economy.ts';
 import { updateClub } from './update.ts';
 
 export type PlanAssumptions = Pick<SeasonPlan, 'attendance' | 'playoffs' | 'bonus' | 'reserve'>;
@@ -61,8 +63,13 @@ export function seasonCalc(world: World, clubId: string, a: PlanAssumptions, mod
   const pay = payrollOf(world, clubId);
   // Fanshop nach Saisonverlauf der Monate (wie shopMonth, ohne Tabellen- und Stimmungseinfluss)
   const sh = ST.SHOP[club.stadium.shop];
-  const shopRev = months.reduce((t, m) => t + club.fanBase * ST.SHOP_PER_POINT * sh.rev * (ST.SHOP_MONTH[m.slice(5)] ?? 1), 0);
-  const shopCost = shopRev * ST.SHOP_COST + sh.fixed * months.length;
+  // S-02b: Marketing wirkt auf den Umsatz; Läden in der Stadt und online
+  const mk = marketingShop(world, club);
+  const shopBase = months.reduce((t, m) => t + club.fanBase * ST.SHOP_PER_POINT * (1 + mk) * (ST.SHOP_MONTH[m.slice(5)] ?? 1), 0);
+  const outlets = outletsMonth(club, shopBase, mk);
+  const outletFixed = outletsMonth(club, 0, mk).costs;
+  const shopRev = shopBase * sh.rev + outlets.revenue;
+  const shopCost = shopBase * sh.rev * ST.SHOP_COST + sh.fixed * months.length + (outlets.costs - outletFixed) + outletFixed * months.length;
   // Prämien: erwartete Scorerpunkte der restlichen Spiele, Playoff-Prämie ab Viertelfinale
   const games = homes + aways;
   const quarter = a.playoffs === 'quarterfinal' || a.playoffs === 'semifinal' || a.playoffs === 'final';
@@ -88,21 +95,29 @@ export function seasonCalc(world: World, clubId: string, a: PlanAssumptions, mod
     bonus: -bonus,
     social: -socialOf(pay.players + pay.staff) * share,
     youth: -fm.youth * months.length,
-    arena: -(homes + poHome) * arenaPerGame(world, club),
-    gameday: -(homes * gamedayCost(g.fans * att, false) + poHome * gamedayCost(g.fans * att, true)),
+    arena: -((homes + poHome) * arenaPerGame(world, club) + fm.rent * months.length),
+    gameday: -(homes * gamedayCost(g.fans * att, false, club) + poHome * gamedayCost(g.fans * att, true, club)),
+    security: -(homes * securityCost(club, g.fans * att, false) + poHome * securityCost(club, g.fans * att, true)),
     matchday: -((homes + poHome * CALC.PLAYOFF_GAME) * g.cateringCosts * att + shopCost),
     fees: -ticketFee((homes + poHome * CALC.PLAYOFF_GAME) * g.tickets * att),
-    travel: -(aways + poHome) * travelPerGame(world, clubId),
+    // Reisen (S-02b): echte Entfernung je Auswärtsspiel im Spielplan, Playoffs mit dem Mittel der Liga
+    travel: -(fx.filter((f) => f.away === clubId).reduce((t, f) => t + travelPerGame(world, clubId, f.home), 0) + poHome * travelPerGame(world, clubId)),
     equipment: -fm.equipment * months.length,
     medical: -expectedMedical() * share,
     license: -(fm.license * months.length + (homes + poHome) * refereePerGame(world, clubId)),
     office: -fm.office * months.length,
     marketing: -fm.marketing * months.length,
+    sales: -(fm.sales * months.length + poHome * salesPerExtraGame(club)),
+    fancare: -fm.fancare * months.length,
+    mediaTeam: -fm.mediaTeam * months.length,
+    mediaOwn: mediaOwnIncome(world, club) * share,
     venue: -fm.venue * months.length,
     build: -fm.build * months.length,
     rental: venueRental(club) * share,
     loges: logeIncome(world, club).total * share,
   };
+  // Ligaumlage (S-02b): Anteil an den geplanten Einnahmen (ohne Zuschüsse)
+  lines.levy = -INCOME.filter((k) => k !== 'subsidy').reduce((t, k) => t + Math.max(0, lines[k] ?? 0), 0) * (COSTS.LEAGUE_LEVY[levelOfClub(world, clubId)] ?? 0);
   for (const k of Object.keys(lines) as LedgerCategory[]) lines[k] = Math.round(lines[k]! / 1000) * 1000;
   const reserve = mode === 'season' ? -Math.round((club.finances.budget * CALC.RESERVE[a.reserve]) / 10_000) * 10_000 : 0;
   const income = INCOME.reduce((t, k) => t + (lines[k] ?? 0), 0);

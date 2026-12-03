@@ -102,6 +102,16 @@ export function arenaPhoto(capacity: number, comfort = 1, vip = 0, view: 'innen'
   return IMAGES.has(key) ? key : view === 'aussen' ? 'stadium/besitz-stadt' : arenaImage(capacity);
 }
 
+// ---------- Betrieb & Geschäftsstelle (S-02b, Paket 33) ----------
+
+/** Ersatzbilder, bis Matthias Paket 33 liefert (Projekt `bilder-betrieb.md`) */
+const OFFICE_FALLBACK: Record<string, string> = {
+  geschaeftsstelle: 'ui/tab-verein', medienteam: 'media/interview-zone', 'reisen-bus': 'feed/spieler-bus-nacht', 'reisen-hotel': 'feed/spieler-bus-nacht',
+  'reisen-flug': 'feed/spieler-bus-nacht', sicherheit: 'events/zufall-pyro', geisterspiel: 'feed/alltag-leere-halle',
+};
+/** Bild eines Bereichs der Geschäftsstelle bzw. des Betriebs (office/<key>), sonst Ersatzbild */
+export const officeImage = (key: string) => (IMAGES.has(`office/${key}`) ? `office/${key}` : OFFICE_FALLBACK[key] ?? null);
+
 // ---------- Sponsoren (Pakete 14–17) ----------
 
 const LOGO_BASE = `${import.meta.env.BASE_URL}images/sponsors/`;

@@ -3,10 +3,16 @@ import { useStore } from '../../store.tsx';
 import { PROFILE_LABEL } from '../../labels.ts';
 import { MarketValueCard } from './Sponsors.tsx';
 import { BackerCard } from './Backers.tsx';
+import { OfficeCard, MediaShopCard, TeamOpsCard } from './Office.tsx';
+import { useState } from 'react';
 
-/** Reiter „Standort“ (Wirtschaft D3): Stadt, Ansehen bei Sponsoren, Fansegmente mit Loyalität, Geldgeber */
+/**
+ * Reiter „Standort“ (Wirtschaft D3): Stadt, Ansehen bei Sponsoren, Fansegmente mit Loyalität, Geldgeber.
+ * S-02b (Matthias 03.12.2026): dazu die Geschäftsstelle (Abteilungen, Medienteam, Fanshops) und der Mannschaftsbetrieb (Reisen, Ausrüstung).
+ */
 export function LocationView() {
   const { world, club } = useStore();
+  const [part, setPart] = useState<'office' | 'ops' | 'city'>('office');
   if (!club) return null;
   const fans = fansOf(club);
   const L = fanLoyalty(club);
@@ -20,6 +26,15 @@ export function LocationView() {
         <div className="kpi" data-tip="Fanbasis (Größe, langfristig) und Treue aller Fans (gewichtet)"><span>Fanbasis</span><strong>{Math.round(club.fanBase)} · {loyaltyLabel(L)}</strong></div>
       </section>
 
+      <div className="segmented" data-tour="loc-parts">
+        <button className={part === 'office' ? 'on' : ''} onClick={() => setPart('office')}>Geschäftsstelle</button>
+        <button className={part === 'ops' ? 'on' : ''} onClick={() => setPart('ops')}>Reisen & Ausrüstung</button>
+        <button className={part === 'city' ? 'on' : ''} onClick={() => setPart('city')}>Ansehen & Fans</button>
+      </div>
+
+      {part === 'office' && <><OfficeCard /><MediaShopCard /></>}
+      {part === 'ops' && <TeamOpsCard />}
+      {part === 'city' && <>
       <MarketValueCard />
 
       <section className="card fan-segments" data-tour="fan-segments">
@@ -38,6 +53,7 @@ export function LocationView() {
       </section>
 
       <BackerCard />
+      </>}
     </div>
   );
 }

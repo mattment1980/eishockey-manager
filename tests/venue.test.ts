@@ -69,9 +69,11 @@ describe('Halle: Ausbau', () => {
       const lower = c.venue.blocks.some((b) => b.side === side && b.tier === 'lower' && b.slot === Number(slot));
       if (!lower) expect(o.blocked).toBeTruthy();
     }
+    // Betreiberhalle (S-02b): selbst bauen nur Mannschaftsräume; Tribünen, Komfort, Logen und VIP beim Betreiber beantragen
     const op = { ...c, venue: { ...c.venue, ownership: 'operator' as const } };
-    const open = venueOptions(op).filter((o) => !o.blocked && o.group !== 'arena').map((o) => o.key);
+    const open = venueOptions(op).filter((o) => !o.blocked && o.group !== 'arena' && !o.operatorOnly).map((o) => o.key);
     expect(open.every((k) => VENUE.OPERATOR_ROOMS.some((f) => k === `facility:${f}`))).toBe(true);
+    expect(venueOptions(op).some((o) => o.operatorOnly && o.key.startsWith('block:'))).toBe(true);
   });
   it('Eigenmittel nur mit Geld auf dem Konto; Kredit nur bis zur Grenze des Vorstands', () => {
     const w = clone();

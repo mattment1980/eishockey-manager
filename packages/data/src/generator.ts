@@ -4,8 +4,8 @@ import {
   type World, type Player, type Position, type Staff, type Club, type Trait, type TraitId,
   type SkaterAttribute, type GoalieAttribute, type StaffRole, type Manager, type League,
 } from '@ehm/schema';
-import { askingSalary, ROLE_MAIN, STAFF_QUALITY, staffQualityFor, SALARY, salaryOn, strengthPayFactor, SPONSOR_WORK, beginSeasonFinances, hash01, payFactorOf, Rng, clamp, autoMatchplan, beginSeason, seedChemistry, seedFamiliarity, seedDevRef, staffSalary, ensureSponsors, ensureStadium, perkCost, startFanBase, cityClassOf, CATCHMENT, ST, newFace } from '@ehm/core';
-import { DEFAULT_TACTICS, EMPTY_MARKET, makeContract, TrainingSchema, ClubBackerSchema, ClubAcademySchema, ClubEventsSchema, ClubSponsorsSchema, ClubStadiumSchema, ClubVenueSchema, ClubMagazineSchema, type Tactics } from '@ehm/schema';
+import { askingSalary, ROLE_MAIN, STAFF_QUALITY, staffQualityFor, SALARY, salaryOn, strengthPayFactor, SPONSOR_WORK, AI_BUSINESS, beginSeasonFinances, hash01, payFactorOf, Rng, clamp, autoMatchplan, beginSeason, seedChemistry, seedFamiliarity, seedDevRef, staffSalary, ensureSponsors, ensureStadium, perkCost, startFanBase, cityClassOf, CATCHMENT, ST, newFace } from '@ehm/core';
+import { DEFAULT_TACTICS, EMPTY_MARKET, makeContract, TrainingSchema, ClubBackerSchema, ClubAcademySchema, ClubEventsSchema, ClubSponsorsSchema, ClubStadiumSchema, ClubVenueSchema, ClubBusinessSchema, ClubMagazineSchema, type Tactics } from '@ehm/schema';
 import { NAMES, IMPORT_ORIGINS } from './names.ts';
 import { COUNTRY_DE, CLUBS_DEL2_MODEL, BUDGET_BY_PROFILE, type ClubTemplate } from './del2.ts';
 import { ALL_LEAGUES, CLUBS_L1, CLUBS_L3N, CLUBS_L3S, LEAGUE_1, LEAGUE_2, LEAGUE_3N, LEAGUE_3S, LEVEL_IMPORTS, LEVEL_QUALITY, REGION_L2 } from './leagueSystem.ts';
@@ -193,6 +193,7 @@ export class WorldGenerator {
       sponsors: ClubSponsorsSchema.parse({}),
       stadium: ClubStadiumSchema.parse({}),
       venue: ClubVenueSchema.parse({}),
+      business: ClubBusinessSchema.parse({}),
       feed: { posts: [], roster: [], last: null },
       magazine: ClubMagazineSchema.parse({}),
       rivals: [],
@@ -376,7 +377,7 @@ export class WorldGenerator {
     const traits: Trait[] = !medicalRole && this.rng.chance(0.5) ? [{ id: this.rng.pick(STAFF_TRAITS), strength: Math.round(this.rng.float(55, 95)) }] : [];
     const coach = role === 'headCoach' || role === 'assistantCoach';
     const ratings = {
-      tactics: rt(coach), motivation: rt(coach || role === 'athleticsCoach'), discipline: rt(coach),
+      tactics: rt(coach), motivation: rt(coach || role === 'athleticsCoach'), discipline: rt(coach || role === 'equipmentManager'),
       development: rt(coach || role === 'goalieCoach' || role === 'youthCoach' || role === 'athleticsCoach'),
       scouting: rt(role === 'scout'), medical: rt(medicalRole), business: rt(role === 'manager' || role === 'sponsorManager'),
     };
@@ -485,7 +486,7 @@ function shiftPlayer(p: Player, d: number): Player {
 
 export const MEDICAL_ROLES: StaffRole[] = ['doctor', 'physio', 'athleticsCoach'];
 /** Rollen, die es auf dem Staff-Markt gibt */
-export const MARKET_ROLES: StaffRole[] = ['headCoach', 'assistantCoach', 'goalieCoach', 'youthCoach', 'scout', 'doctor', 'physio', 'athleticsCoach', 'manager', 'sponsorManager'];
+export const MARKET_ROLES: StaffRole[] = ['headCoach', 'assistantCoach', 'goalieCoach', 'youthCoach', 'scout', 'doctor', 'physio', 'athleticsCoach', 'manager', 'sponsorManager', 'equipmentManager'];
 /** freie Staff-Leute je Rolle auf dem Markt */
 const POOL_PER_ROLE = 4;
 
@@ -501,9 +502,14 @@ export function ensureStaff(world: World): World {
   // Sponsorenmanager (D3): ein fester Teil der KI-Vereine hat einen (deterministisch je Verein); der Mensch entscheidet selbst
   const wantsSpm = (c: World['clubs'][number]) => c.controller.type === 'ai' && !!c.matchplan && !has(c.id, 'sponsorManager') && hash01(`${world.seed}:spm:${c.id}`) < SPONSOR_WORK.AI_SHARE;
   const spmClubs = world.clubs.filter(wantsSpm);
+  // Zeugwart (S-02b): ein fester Teil der KI-Vereine hat einen; der Mensch entscheidet selbst
+  const wantsKeeper = (c: World['clubs'][number]) => c.controller.type === 'ai' && !!c.matchplan && !has(c.id, 'equipmentManager') && hash01(`${world.seed}:zeugwart:${c.id}`) < AI_BUSINESS.KEEPER_SHARE;
+  const keeperClubs = world.clubs.filter(wantsKeeper);
+  const wantsGm = (c: World['clubs'][number]) => c.controller.type === 'ai' && !!c.matchplan && !has(c.id, 'manager') && hash01(`${world.seed}:gf:${c.id}`) < AI_BUSINESS.GM_SHARE;
+  const gmClubs = world.clubs.filter(wantsGm);
   const free = (role: StaffRole) => world.staff.filter((x) => !x.contract && x.role === role).length;
   const poolMissing = MARKET_ROLES.some((r) => free(r) < POOL_PER_ROLE);
-  if (!missingClubs.length && !poolMissing && !spmClubs.length) return world;
+  if (!missingClubs.length && !poolMissing && !spmClubs.length && !keeperClubs.length && !gmClubs.length) return world;
   const gen = new WorldGenerator({ seed: world.seed + world.staff.length * 31 + world.season, season: world.season, idPrefix: `x${world.staff.length.toString(36)}-`, takenNames: namesInUse(world) });
   const budgets = world.clubs.map((c) => c.finances.budget);
   const lo = Math.min(...budgets), hi = Math.max(...budgets);
@@ -514,6 +520,8 @@ export function ensureStaff(world: World): World {
     for (const r of MEDICAL_ROLES) if (!has(c.id, r)) added.push(gen.staffMember(r, c.id, q, world.season + 1));
   }
   for (const c of spmClubs) added.push(gen.staffMember('sponsorManager', c.id, staffQualityFor(c.finances.budget), world.season + 1));
+  for (const c of gmClubs) added.push(gen.staffMember('manager', c.id, staffQualityFor(c.finances.budget), world.season + 1));
+  for (const c of keeperClubs) added.push(gen.staffMember('equipmentManager', c.id, staffQualityFor(c.finances.budget), world.season + 1));
   for (const r of MARKET_ROLES) {
     const n = POOL_PER_ROLE - free(r);
     for (let i = 0; i < n; i++) added.push(gen.staffMember(r, null, 60 + i * 22, world.season));

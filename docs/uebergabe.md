@@ -1,6 +1,6 @@
 # Übergabe – Einstieg für jede Sitzung
 
-Stand: 03.12.2026 · **V1.1 Phase 1, Lieferung 2, Bedienungspakete, „Woche & Feed“, L-02, 400 Porträts, S-01 und S-02a online** · `SCHEMA_VERSION` 24 · Rücksprungpunkte: `release/v1.03` (vor S-02a, 03.12.2026), `release/v1.02` (vor S-01, 03.12.2026), `release/v1.01`, `release/v0.99`
+Stand: 03.12.2026 · **V1.1 Phase 1, Lieferung 2, Bedienungspakete, „Woche & Feed“, L-02, 400 Porträts, S-01 und S-02a online** · `SCHEMA_VERSION` 25 · Rücksprungpunkte: `release/v1.04` (vor S-02b, 03.12.2026), `release/v1.03` (vor S-02a), `release/v1.02` (vor S-01, 03.12.2026), `release/v1.01`, `release/v0.99`
 
 Dieses Dokument bleibt kurz: nur Stand, nächste Schritte und Wegweiser. Verlauf und Details stehen in den unten verlinkten Dateien – nur lesen, wenn die Aufgabe sie braucht.
 
@@ -12,7 +12,7 @@ Dieses Dokument bleibt kurz: nur Stand, nächste Schritte und Wegweiser. Verlauf
 
 ## Nächste Schritte
 
-Nur Fach 1 „Jetzt“ in `docs/backlog.md` (dort die einzige Liste mit Regeln). Stand 01.12.2026: Feature-Pause; Bedienungspakete 1–3 online (Details `CHANGELOG.md`). Info-Fenster (E-03/E-05) und S-16 Personalnot online; Balancing M-01–M-03 online; **Balancing 2** (M-05, S-17, W-10, W-11, S-18, X-09, Langzeit-Test) online 01.12.2026. W-12/W-13, T-12 Tutorial komplett Paket „Bedienung 4“ (T-13–T-17) und S-20 Auto-Aufstellung online. T-18 + S-21 online. W-14 (Zuschauer, Playoffs, Hallenmiete) online. M-06 Aufsteiger online. Aufräumpaket X-14 + X-11 online. X-12 Parameter-Labor online (Hauptmenü › Entwickler-Labor). Feature-Pause aufgehoben; Paket **„Woche & Feed“** (T-19 neue Seite „Woche“, Termine per Klick auf den Tag, L-07 Social-Media-Feed `docs/feed.md`) online 02.12.2026. **L-02** Spielernoten + Magazin „Eiszeit“ online 03.12.2026 (`docs/eiszeit.md`); Porträts auf 400 Gesichter erweitert, Gesicht fest am Spieler (`core/faces.ts`). **S-01a Jugendarbeit (Kern)** online 03.12.2026 (Reiter Nachwuchs, Akademie `core/academy.ts`, Nachwuchsligen `core/youthLeague.ts`, Jahrgang/Kaderplanung `data/academy.ts`; Konzept Projekt `jugendarbeit.md`); **S-01b Teil 1** (Basis U9–U15 mit Ligen, Ausbildungsphilosophie, Charakterzüge, Eigengewächs-Treue) online 03.12.2026; **S-01b Teil 2** (Abwerbung beide Richtungen mit Ausbildungsentschädigung `core/youthPoach.ts`, Top-Talente der KI, 9 Nachwuchs-Events, Feed, Magazin-Rubrik) online 03.12.2026 – S-01 fertig bis auf die Bilder (Pakete 24–28, Matthias). **S-02a Halle & Ausbau** online 03.12.2026 (Reiter Verein › Halle mit Draufsicht, Blöcke/Logen/VIP/Komfort/Räume, Besitzmodell, Wirkungen der Räume, KI-Ausbau, Stadion-Posts und Magazin-Rubrik; `core/venue/`, `docs/stadion.md`; Bilder Pakete 29–32 von Matthias). Als Nächstes **S-02b** Betrieb & Geschäftsstelle (Schritt-für-Schritt-Entscheidung mit Matthias vor dem Bau; Geschäftsstelle im Reiter Standort). Fahrplan ab 03.12.2026 (Backlog Fach 4): S-01 → S-02 → W-15 → S-22 → Zeit-Paket (T-20, Sommerpause in Wochen, S-03) → große Balancing-Runde.
+Nur Fach 1 „Jetzt“ in `docs/backlog.md` (dort die einzige Liste mit Regeln); Verlauf im `CHANGELOG.md`. Zuletzt online: S-01 Jugendarbeit (`core/academy.ts`, Bilder Pakete 24–28 offen) und S-02a Halle & Ausbau (`core/venue/`, `docs/stadion.md`, Bilder 29–32 offen). **S-02b Betrieb & Geschäftsstelle** online 03.12.2026 (`core/business/`, `docs/betrieb.md`, Bilder 33–34 offen; Wirtschaftsbefunde in der großen Balancing-Runde). Fahrplan (Backlog Fach 4): S-02 → W-15 → S-22 → Zeit-Paket (T-20, Sommerpause in Wochen, S-03) → große Balancing-Runde.
 
 ## Wegweiser
 
@@ -25,7 +25,7 @@ Nur Fach 1 „Jetzt“ in `docs/backlog.md` (dort die einzige Liste mit Regeln).
 | Pakete, Ablauf eines Spieltags | `docs/aufbau.md` |
 | wissen, was wann gebaut wurde | `CHANGELOG.md` |
 | Event, Spieltagsaktion, Trainingslager-Ereignis oder Exit-Gespräch ändern/anlegen | `docs/events-anleitung.md` (mit Prompt-Vorlagen) |
-| Fachdetails | `docs/eiszeit.md` (Noten, Magazin), `docs/wirtschaft.md`, `ligensystem.md`, `training.md`, `verletzungen.md`, `events.md`, `sponsoring.md`, `stadion.md`, `sommerpause.md`, `live-spiel.md`, `kalibrierung.md`, `arbeitsplan-v1.md` |
+| Fachdetails | `docs/eiszeit.md` (Noten, Magazin), `docs/wirtschaft.md`, `ligensystem.md`, `training.md`, `verletzungen.md`, `events.md`, `sponsoring.md`, `stadion.md`, `betrieb.md`, `sommerpause.md`, `live-spiel.md`, `kalibrierung.md`, `arbeitsplan-v1.md` |
 | Konzepte, Bilder-/Soundlisten mit Prompts | Claude-Projekt „DEL Eishockey Manager“ |
 
 ## Arbeitsweise

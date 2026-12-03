@@ -130,6 +130,16 @@ export function migrateWorld(raw: unknown): unknown {
     // S-02a Halle & Ausbau: Blöcke, Räume und Besitzmodell legt ensureStadium → ensureVenue aus der bisherigen Halle an
     w.schemaVersion = 24;
   }
+  if (w.schemaVersion === 24) {
+    // S-02b Betrieb & Geschäftsstelle: Standardwerte; die bisherige Marketing-Stufe wird zur Stufe der Abteilung Marketing
+    if (Array.isArray(w.clubs)) {
+      w.clubs = (w.clubs as Record<string, unknown>[]).map((c) => {
+        const mk = (c.investments as { marketing?: string } | undefined)?.marketing;
+        return c.business || !mk ? c : { ...c, business: { office: { marketing: mk } } };
+      });
+    }
+    w.schemaVersion = 25;
+  }
   void SCHEMA_VERSION;
   return w;
 }

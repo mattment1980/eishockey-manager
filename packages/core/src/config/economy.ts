@@ -16,6 +16,7 @@ export const E = {
    */
   ARENA_SIZE_REF: 6_000,
   ARENA_SIZE_EXP: 0.45,
+  /** Reisen: nur noch Rückfallwert ohne Verein; seit S-02b echte Entfernung je Paarung (config/business.ts TRAVEL) */
   TRAVEL_PER_GAME: 5_500,
   /** Erwarteter Zusatzerlös (Playoffs, Zuschauerschwankung), um den die Sponsoren niedriger geplant werden */
   EXPECTED_PLAYOFF_SHARE: 150_000,
@@ -40,24 +41,34 @@ export const COSTS = {
   SOCIAL: 0.25,
   /** Nachwuchs je Saison: Anteil am Etat × Vereinstyp (30.11.2026, vorher 6.500 € je Fanbasis-Punkt – traf kleine Vereine mit 16 % des Aufwands). Spanne 0,04–0,1 */
   YOUTH_SHARE: 0.07,
+  /**
+   * KI-Vereine zahlen mindestens den Nachwuchs-Richtwert (Anteil am Etat × Typ × Investitionsstufe) wie vor S-02b.
+   * S-02b wollte ihn abschaffen; Langzeit-Test 03.12.2026 (3 Welten × 10 Saisons): ohne ihn fließt das Geld in Gehälter, Personalanteil Liga 1
+   * 66 % statt 59 %, Sanierungsfälle 6,0 statt 4,0 je Sommer. Mit Ligaumlage, Lizenzauflagen und Überschuss in die Akademie (3 × 10, 04.12.2026):
+   * an 4,3 Sanierungsfälle / 2,3 Insolvenzen, aus 5,7 / 2,7, Personalanteil Liga 1 58 % statt 65 % → vorerst an, Entscheidung Matthias offen
+   */
+  AI_YOUTH_FLOOR: true,
   YOUTH_PROFILE: { tradition: 1.05, corporate: 0.95, patron: 0.85, development: 1.4, promoted: 0.75 } as Record<'tradition' | 'corporate' | 'patron' | 'development' | 'promoted', number>,
-  /** Spieltagsbetrieb je Heimspiel (Ordner, Security, Sanitäter, Eis, Energie): Grundbetrag + je Zuschauer; Derby/Playoffs × HIGH_RISK */
-  GAMEDAY_BASE: 1_000, GAMEDAY_PER_FAN: 2.5, HIGH_RISK: 1.25,
-  /** Ticketing-Gebühren (Vorverkaufssystem) auf Ticketeinnahmen. Real ≈ 0,03–0,04 */
-  TICKET_FEE: 0.035,
-  /** Reisen: Faktor auf E.TRAVEL_PER_GAME nach Entfernung der Liga (1 bundesweit … 3 regional) */
-  DISTANCE: { 1: 1.4, 2: 1.0, 3: 0.6 } as Record<number, number>,
-  /** Ausrüstung je Kaderspieler und Saison: Grundbetrag + Anteil des Gehalts (Profis verbrauchen mehr Material als Halbprofis); Ausrüster-Sponsor übernimmt OUTFITTER_COVER */
-  EQUIP_PER_PLAYER: 2_500, EQUIP_SALARY_SHARE: 0.025, OUTFITTER_COVER: 0.35,
+  /**
+   * Spieltagsbetrieb je Heimspiel (Eis, Energie, Sanitäter, Einlass): Grundbetrag + je Zuschauer; Derby/Playoffs × HIGH_RISK.
+   * S-02b (03.12.2026): 2,5 → 1,5 je Zuschauer – Security ist jetzt eigener Posten (config/business.ts SECURITY.PER_FAN 1,0)
+   */
+  /**
+   * Ligaumlage (S-02b, Matthias 03.12.2026): Anteil der Einnahmen an Liga und Verband je Ligaebene – Hebel gegen zu viel Geld auf dem Konto,
+   * trifft Liga 1 am stärksten und wächst mit dem Erfolg. Spanne 0–0,04
+   */
+  LEAGUE_LEVY: { 1: 0.02, 2: 0.01, 3: 0.005 } as Record<number, number>,
+  GAMEDAY_BASE: 1_000, GAMEDAY_PER_FAN: 1.5, HIGH_RISK: 1.25,
+  /** Ticketing-Gebühren des Online-Anbieters auf Ticketeinnahmen. S-02b (Matthias 03.12.2026): 0,035 → 0,02. Spanne 0,015–0,04 */
+  TICKET_FEE: 0.02,
+  /** Ausrüstung je Kaderspieler und Saison: Grundbetrag + Anteil des Gehalts (Profis verbrauchen mehr Material als Halbprofis); Stufe und Ausrüster-Anteil in config/business.ts EQUIPMENT */
+  EQUIP_PER_PLAYER: 2_500, EQUIP_SALARY_SHARE: 0.025,
   /** Medizin & Reha je verletztem Spieler und Monat; guter Physio spart bis zu PHYSIO_SAVE (Wert 20) */
   MEDICAL_PER_INJURED: 2_500, PHYSIO_SAVE: 0.3,
   /** Lizenz und Verband je Saison und Schiedsrichter je Heimspiel – nach Ligaebene (einzige echte Liga-Abgabe) */
   LICENSE: { 1: 300_000, 2: 80_000, 3: 30_000 } as Record<number, number>,
   REFEREE: { 1: 6_000, 2: 2_800, 3: 1_200 } as Record<number, number>,
-  /** Geschäftsstelle (Büro, Buchführung, EDV): Grundbetrag + Anteil am Etat (mehr Umsatz = mehr Arbeit) */
-  OFFICE_BASE: 40_000, OFFICE_SHARE: 0.025,
-  /** Marketing & Werbung: Anteil am Etat (später wählbare Stufe) */
-  MARKETING_SHARE: 0.02,
+  /* Geschäftsstelle und Marketing: seit S-02b vier Abteilungen mit eigenen Kostentreibern (config/business.ts) */
 };
 
 /**
@@ -184,6 +195,12 @@ export const CALC = {
   BONUS: { veryLow: 0.5, low: 0.75, normal: 1, high: 1.3, veryHigh: 1.6 },
   /** Transferreserve als Anteil am Etat */
   RESERVE: { none: 0, small: 0.025, medium: 0.05, large: 0.1, veryLarge: 0.15 },
+  /**
+   * Etatplanung näher an die Wirklichkeit (S-02b, Matthias 03.12.2026): Ticket- und Catering-Einnahmen lagen jedes Jahr über dem Plan
+   * (Liga 1 ≈ +10 %, Liga 2/3 ≈ +5 %) – Faktor auf die Erwartung in der Etatplanung (nicht in der Anzeige der Saisonkalkulation).
+   * Geldfluss-Test: in Liga 2/3 führte schon +3 % zu mehr Vereinen tief im Minus → nur Liga 1. Spanne 1–1,15
+   */
+  PLAN_TICKETS: { 1: 1.1, 2: 1, 3: 1 } as Record<number, number>,
   /** Erwartete Sponsorenboni und Angebote für freie Flächen während der Saison (Anteil am Grundbetrag; gemessen 15–40 %). Spanne 0–0,25 */
   SPONSOR_EXTRA: 0.15,
   /** Vorschlag der Playoff-Annahme nach Saisonziel des Vorstands */
@@ -251,7 +268,7 @@ export const BUDGET_PLAN = {
   ADMIN_SHARE: 0.12,
   /** Gehaltsrahmen (Spieler, Nebenleistungen, Staff) = Etat − Verwaltung − Halle − Reisen, aber höchstens dieser Anteil am Etat */
   SALARY_MAX_SHARE: 0.72,
-  /** Freie Sponsorenflächen zu Saisonbeginn: erwarteter Anteil des Marktwerts, der noch hereinkommt */
+  /** Freie Sponsorenflächen zu Saisonbeginn: erwarteter Anteil des Marktwerts, der noch hereinkommt. S-02b geprüft: 0,7 erhöht die Fälle tief im Minus in Liga 2/3 – bleibt 0,5 */
   FREE_SLOT_EXPECT: 0.5,
   /**
    * Überschuss in den Folge-Etat (W-07, Entscheidung Matthias 30.11.2026) – Gegenstück zur Etatkürzung nach einem Minus:

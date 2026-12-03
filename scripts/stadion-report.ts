@@ -21,7 +21,7 @@ const r2 = (x: number) => Math.round(x * 100) / 100;
 const seasons = Math.max(...runs.map((r) => r.data.length));
 const rows: unknown[] = [];
 const orders: Record<string, Record<string, number>> = {};
-const money: Record<string, { cash: number; loan: number; n: number }> = {};
+const money: Record<string, { cash: number; loan: number; operator: number; n: number }> = {};
 for (let i = 0; i < seasons; i++) {
   for (const lv of [1, 2, 3]) {
     const cs = runs.flatMap((r) => (r.data[i]?.clubs ?? []).filter((c) => c.lv === lv && c.venue));
@@ -44,8 +44,8 @@ for (let i = 0; i < seasons; i++) {
     const k = kindOf(o.key);
     orders[k] ??= {};
     orders[k][`L${o.lv}`] = (orders[k][`L${o.lv}`] ?? 0) + 1;
-    money[k] ??= { cash: 0, loan: 0, n: 0 };
-    money[k][o.funding as 'cash' | 'loan'] += o.cost; money[k].n++;
+    money[k] ??= { cash: 0, loan: 0, operator: 0, n: 0 };
+    money[k][o.funding as 'cash' | 'loan' | 'operator'] += o.cost; money[k].n++;
   }
 }
 // Ausreißer: größte Hallen am Ende, Neubauten

@@ -195,6 +195,8 @@ export function seasonTransition(input: World): World {
   w = {
     ...w,
     clubs: w.clubs.map((c) => (lg.league.get(c.id) !== c.leagueId ? { ...c, leagueId: lg.league.get(c.id) ?? c.leagueId, rivals: [],
+      // Lizenzauflagen der Halle (S-02b): nach einem Aufstieg Zeit bis zum Ende der ersten Saison in der neuen Liga
+      venue: levelOf(lg.league.get(c.id) ?? c.leagueId) < levelOf(c.leagueId) ? { ...c.venue, licenceUntil: next } : c.venue,
       // Etat folgt dem Niveau der neuen Liga
       finances: { ...c.finances, budget: Math.round((c.finances.budget * stepFactor(c.leagueId, lg.league.get(c.id))) / 10_000) * 10_000 }, matchplan: toRegional.has(c.id) ? null : c.matchplan, controller: toRegional.has(c.id) ? { type: 'ai' as const } : c.controller,
       // Ligaklausel: laufende Sponsorenverträge folgen dem Niveau der neuen Liga (sonst fehlt Aufsteigern fast der ganze Etat)

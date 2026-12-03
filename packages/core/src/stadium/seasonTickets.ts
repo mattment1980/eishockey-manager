@@ -8,6 +8,7 @@ import { baseDemand } from './catchment.ts';
 import { ST, map } from './constants.ts';
 import { FANS } from '../config/stadium.ts';
 import { fansOf } from '../fans.ts';
+import { salesSeason } from '../business/effects.ts';
 import { pricesOf, refPrices, seatsOf } from './prices.ts';
 
 const regularHomeGames = (world: World, clubId: string) => fixturesOfClub(world, clubId).filter((f) => f.home === clubId && f.stage === 'regular').length || 26;
@@ -20,10 +21,12 @@ export function seasonTicketOffer(world: World, club: Club, discount: number, ca
   const pf = clamp(1 + (discount - 0.2) * 1.5, 0.6, 1.4);
   const amb = (1 + club.ambition * 0.06) * (1 + ((fansOf(club).core.loyalty - 50) / 50) * FANS.SEASON_TICKETS);
   const camp = ST.ST_CAMPAIGN[campaign];
+  // Vertrieb & Ticketing (S-02b)
+  const sales = 1 + salesSeason(world, club);
   const games = regularHomeGames(world, club.id);
   const holders = map((s) => {
     const att = Math.min(seats[s], base * (seats[s] / club.arena.capacity) * clamp(Math.pow(ref[s] / p[s], ST.ELASTICITY[s]), 0.3, 1.8));
-    return Math.round(Math.min(seats[s] * ST.ST_MAX, att * ST.ST_RATE[s] * mood * pf * amb * camp.factor[s]));
+    return Math.round(Math.min(seats[s] * ST.ST_MAX, att * ST.ST_RATE[s] * mood * pf * amb * camp.factor[s] * sales));
   });
   const price = map((s) => Math.round(p[s] * games * (1 - discount)));
   return { holders, price, revenue: STANDS.reduce((t, s) => t + holders[s] * price[s], 0), cost: camp.cost };

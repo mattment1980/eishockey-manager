@@ -99,6 +99,13 @@ export const ROOMS = {
   LOCKER_MARKET: [-0.03, 0, 0.025, 0.05],
   /** Gästekabine: Mindeststufe je Ligaebene (Lizenzauflage); darunter Geldstrafe je Saison und keine Aufstiegslizenz */
   AWAY_MIN: { 1: 2, 2: 1, 3: 0 } as Record<number, number>,
+  /**
+   * Lizenzauflagen je Liga (S-02b, Matthias 03.12.2026; Hebel gegen zu viel Geld auf dem Konto, trifft Liga 1 am stärksten): Mindeststufe je Raum und
+   * Komfort. Gilt für alle Vereine; nach Aufstieg bis zum Ende der ersten Saison in der neuen Liga Zeit, danach Strafe je fehlender Auflage und Saison.
+   */
+  LICENCE_ROOMS: { 1: { medical: 2, gym: 2, press: 2, homeLocker: 2 }, 2: { medical: 1, gym: 1, press: 1, homeLocker: 1 } } as Record<number, Partial<Record<Facility, number>>>,
+  LICENCE_COMFORT: { 1: 2, 2: 1 } as Record<number, number>,
+  LICENCE_FINE: { 1: 150_000, 2: 40_000, 3: 10_000 } as Record<number, number>,
   AWAY_FINE: { 1: 60_000, 2: 25_000, 3: 10_000 } as Record<number, number>,
   /** Gästekabine genau auf der Mindeststufe = kleiner Heimvorteil (Gäste müder); jede Stufe darüber kostet ihn (Abzug vom Heimvorteil der Engine, Ø ≈ 0,040) */
   AWAY_EDGE: 0.002,
@@ -134,6 +141,8 @@ export const AI_VENUE = {
   SOLDOUT_SHARE: 0.5, QUEUE_SHARE: 0.5,
   /** Höchstens so viele neue Bauaufträge je Sommer */
   MAX_ORDERS: 2,
+  /** Übernahme der städtischen Halle (S-02b): wenn Kreditrate + Unterhalt − Vermietung unter BUY_MARGIN × bisheriger Miete liegen. Spanne 0,7–1 */
+  BUY_MARGIN: 0.85,
   /** Eigenmittel nur, wenn danach noch RESERVE × Etat auf dem Konto bleibt; sonst Kredit, solange alle Raten unter LOAN_SHARE × Etat */
   RESERVE: 0.12, LOAN_SHARE: 0.04,
   /** Räume nur bei „Geld übrig“: Kontostand über SPARE × Etat; Reihenfolge und Höchststufe je Ligaebene */

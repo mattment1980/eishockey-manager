@@ -1,4 +1,7 @@
 /** Stadion: Planung, Geschäftsführer, KI, Saisonwechsel */
+import { marketingShop, marketingFanbase, bizOf } from '../business/effects.ts';
+import { outletsMonth } from '../business/costs.ts';
+import { SHOPS } from '../config/business.ts';
 import { finalPlaceOf } from '../leagues.ts';
 import { hash01 } from '../calendar.ts';
 import { isHuman } from '../managers.ts';
@@ -10,7 +13,6 @@ import type { Club, ClubStadium, StandValues, World } from '@ehm/schema';
 import { cateringOf } from './catering.ts';
 import { baseDemand, cityClassOf } from './catchment.ts';
 import { CATCHMENT } from '../config/stadium.ts';
-import { INVEST } from '../config/economy.ts';
 import { ST, map, r1, sumOf } from './constants.ts';
 import type { GameForecast } from './demand.ts';
 import { ensureVenue } from '../venue/layout.ts';
@@ -31,11 +33,15 @@ export function expectedHomeGame(world: World, club: Club): { fans: number; tick
   return { fans: total, tickets, catering: cat.income - cateringCosts, cateringIncome: cat.income, cateringCosts };
 }
 
-/** Erwarteter Fanshop-Gewinn einer Saison */
-export const expectedShopSeason = (club: Club) => {
+/** Erwarteter Fanshop-Gewinn einer Saison: Shop in der Halle plus Läden in der Stadt und online (S-02b), Marketing wirkt auf den Umsatz */
+export const expectedShopSeason = (world: World, club: Club) => {
   const sh = ST.SHOP[club.stadium.shop];
-  const rev = club.fanBase * ST.SHOP_PER_POINT * sh.rev * Object.values(ST.SHOP_MONTH).reduce((a, b) => a + b, 0);
-  return rev * (1 - ST.SHOP_COST) - sh.fixed * 12;
+  const mk = marketingShop(world, club);
+  const base = club.fanBase * ST.SHOP_PER_POINT * (1 + mk) * Object.values(ST.SHOP_MONTH).reduce((a, b) => a + b, 0);
+  const out = outletsMonth(club, base, mk);
+  // Miete/Fixkosten der Läden fallen zwölfmal an (outletsMonth rechnet einen Monat)
+  const fixed = outletsMonth(club, 0, mk).costs;
+  return base * sh.rev * (1 - ST.SHOP_COST) - sh.fixed * 12 + out.revenue - out.costs - fixed * 11;
 };
 
 /** Zielpreise nach Leitlinie, angepasst an die letzten Heimspiele (ausverkauft → teurer, leer → günstiger) */
@@ -95,7 +101,9 @@ export function fanBaseChange(world: World, club: Club): { delta: number; reason
     ['überfüllte Halle', fill > 0.97 && want > 1.15 ? -0.3 : 0],
     // W-14 (Matthias 02.12.2026): Konkurrenz in großen Städten, treue kleine Orte; Marketing wirkt auf die Fanbasis
     ['Konkurrenz in der Stadt', CATCHMENT.DRIFT[cityClassOf(club)]],
-    ['Marketing', INVEST.MARKETING_FANBASE[club.investments?.marketing ?? 'normal']],
+    ['Marketing', marketingFanbase(world, club)],
+    // Store in der Innenstadt (S-02b): Präsenz unter der Woche
+    ['Fanshop in der Innenstadt', SHOPS.CITY_FANBASE[bizOf(club).shops.city]],
   ];
   // leichte Rückkehr zur Mitte, damit die Liga stabil bleibt
   const drift = (50 - club.fanBase) * 0.04;

@@ -1,4 +1,6 @@
 /** Stadion: Catering (Eigenbetrieb/Pächter) und Fanshop */
+import { marketingShop } from '../business/effects.ts';
+import { outletsMonth } from '../business/costs.ts';
 import { cateringLevelOf, kioskLease, kioskWait, vipSpend } from '../venue/effects.ts';
 import { compOf } from '../leagues.ts';
 import { hash01 } from '../calendar.ts';
@@ -41,8 +43,12 @@ export function shopMonth(world: World, club: Club, month: string): { revenue: n
   const inPlayoffs = !!comp?.series.some((s) => s.stage === 'playoffs' && !s.winner && (s.high === club.id || s.low === club.id));
   const season = (ST.SHOP_MONTH[month.slice(5)] ?? 1) * (inPlayoffs ? 1.25 : 1);
   const gm = businessManager(world, club.id);
-  const revenue = club.fanBase * ST.SHOP_PER_POINT * sh.rev * success * season * (gm ? 1 + (gm.skill - 10) * 0.01 : 1);
-  return { revenue: Math.round(revenue), costs: Math.round(revenue * ST.SHOP_COST + sh.fixed) };
+  // S-02b: Marketing wirkt auf den Umsatz; Läden in der Stadt und online mit eigenem Anteil (Grundumsatz = Hallen-Shop „normal“)
+  const mk = marketingShop(world, club);
+  const base = club.fanBase * ST.SHOP_PER_POINT * success * season * (gm ? 1 + (gm.skill - 10) * 0.01 : 1) * (1 + mk);
+  const revenue = base * sh.rev;
+  const out = outletsMonth(club, base, mk);
+  return { revenue: Math.round(revenue) + out.revenue, costs: Math.round(revenue * ST.SHOP_COST + sh.fixed) + out.costs };
 }
 
 export const cateringSwitchNow = (world: World, club: Club) => !!world.offseason || club.stadium.games.length === 0;
