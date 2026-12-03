@@ -3,12 +3,12 @@
  * Jahrgang (Kandidaten, Abbrecher, Empfehlungen) im Sommer, Umsetzung der Kaderplanung zum Saisonwechsel,
  * KI-Vereine (Teamstärken, Ausbau, Übernahmen). Regeln in `core/academy.ts`, Ligen `core/youthLeague.ts`.
  */
-import type { Club, News, Player, Position, TeamStrength, World, YouthTeam } from '@ehm/schema';
+import type { Club, News, Player, Position, TeamStrength, TraitId, World, YouthTeam } from '@ehm/schema';
 import { HousingSchema } from '@ehm/schema';
 import {
   Rng, ACADEMY as A, YOUTH, isHuman, academyCost, youthTarget, poolPerYear, talentIndex, exceptionalChance, teamDevFactor, academyIndices,
   youthPlayers, youthAge, dropoutChance, updateReputation, buildYouthLeagues, seedTiers, signYouth, aiYouthDecisions, overall, addNews,
-  helpersNeeded, staffQualityFor, levelOfClub, talentStars, rulesOf, rosterCount, nextBuild, orderBuild, TEAM_LABEL, finishBuilds, expireTempUps,
+  helpersNeeded, staffQualityFor, coachOf, YOUTH_TRAITS, levelOfClub, YOUTH_FOCUS as FOCUS, focusBlend, u15Bonus, basisYear, initBasis, ensureBasisLeagues, talentStars, rulesOf, rosterCount, nextBuild, orderBuild, TEAM_LABEL, finishBuilds, expireTempUps,
 } from '@ehm/core';
 import { WorldGenerator, namesInUse, makeStaffMember } from './generator.ts';
 
@@ -18,22 +18,25 @@ const POS_WEIGHTS = [2.5, 2, 2, 1.6, 1.6, 0.6];
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
 /** Potenzial eines neuen Kandidaten (Anker für alle gleich, Talent-Index verschiebt, Ausnahmetalent mit eigener Chance) */
-export function drawPotential(rng: Rng, talent: number): number {
-  if (rng.next() < exceptionalChance(talent)) return A.EXCEPT_FROM + rng.float(0, A.EXCEPT_SPAN);
+export function drawPotential(rng: Rng, talent: number, exceptFactor = 1): number {
+  if (rng.next() < exceptionalChance(talent) * exceptFactor) return A.EXCEPT_FROM + rng.float(0, A.EXCEPT_SPAN);
   return clamp(A.POT_MEAN + (talent - 10) * A.POT_PER_INDEX + rng.normal(0, A.POT_SD), 60, A.EXCEPT_FROM + A.EXCEPT_SPAN);
 }
 
 /** Jugendspieler erzeugen: Jugendalter `age` in Saison `season`, Stärke aus Basis-Entwicklung und Potenzial */
 function makeYouth(gen: WorldGenerator, rng: Rng, club: Club, world: World, season: number, age: number, team: 'cand' | 'u17' | 'u20'): Player {
   const talent = talentIndex(world, club);
-  const pot = drawPotential(rng, talent);
-  const pos = rng.weighted(POSITIONS, POS_WEIGHTS);
-  const basisDev = teamDevFactor(world, club, 'basis');
-  // Stärke mit 15; ältere Jahrgänge haben schon Entwicklung hinter sich (≈ ein Drittel der Lücke je Jahr)
-  let q = A.START_Q + (pot - A.POT_MEAN) * A.START_POT_SHARE + (basisDev - 1) * A.START_DEV + rng.normal(0, A.START_SD);
+  // Ausbildungsphilosophie (S-01b): Positionen, Torhüter-Schmiede, Breite/Spitze – Wechsel wirkt über zwei Jahre
+  const pw = focusBlend(club, season, FOCUS.POS);
+  const pos = rng.weighted(POSITIONS, POS_WEIGHTS.map((w, i) => w * (pw.now[i] * pw.share + pw.prev[i] * (1 - pw.share))));
+  const goalieShare = (club.academy.focus === 'goalies' ? pw.share : 0) + (club.academy.focusPrev === 'goalies' ? 1 - pw.share : 0);
+  let pot = drawPotential(rng, talent, FOCUS.BREADTH[club.academy.breadth].except);
+  if (pos === 'G') pot += FOCUS.GOALIE_POT * goalieShare;
+  // Stärke mit 15 aus der eigenen U15 (S-01b) und dem Potenzial; ältere Jahrgänge haben schon Entwicklung hinter sich
+  let q = A.START_Q + (pot - A.POT_MEAN) * A.START_POT_SHARE + u15Bonus(club) + rng.normal(0, A.START_SD);
   for (let y = 15; y < age; y++) q += (pot - q) * 0.17 * teamDevFactor(world, club, y < 17 ? 'u17' : 'u20');
   q = Math.min(q, pot - 4);
-  const p = gen.generatePlayer({ position: pos, quality: q, age, nationality: 'DE', clubId: null, role: 'prospect' });
+  const p = shapeByFocus(club, season, gen.generatePlayer({ position: pos, quality: q, age, nationality: 'DE', clubId: null, role: 'prospect' }), goalieShare);
   const m = rng.int(1, 12), d = rng.int(1, 28);
   return {
     ...p,
@@ -42,6 +45,22 @@ function makeYouth(gen: WorldGenerator, rng: Rng, club: Club, world: World, seas
     youthClub: club.id,
     youth: { team, keep: null, upUntil: null, gp: 0, g: 0, a: 0 },
   };
+}
+
+/** Attribute nach dem Schwerpunkt der Akademie verschieben (Mischung aus altem und neuem Schwerpunkt) */
+function shapeByFocus(club: Club, season: number, p: Player, goalieShare: number): Player {
+  const { now, prev, share } = focusBlend(club, season, FOCUS.ATTR);
+  const skater = { ...p.skater } as Record<string, number>;
+  if (p.position !== 'G') {
+    for (const k of new Set([...Object.keys(now), ...Object.keys(prev)])) {
+      const d = (now[k] ?? 0) * share + (prev[k] ?? 0) * (1 - share);
+      if (k in skater) skater[k] = clamp(Math.round(skater[k] + d), 1, 200);
+    }
+  }
+  const goalie = p.goalie && goalieShare > 0
+    ? Object.fromEntries(Object.entries(p.goalie).map(([k, v]) => [k, clamp(Math.round(v + FOCUS.GOALIE_ATTR * goalieShare), 1, 200)])) as Player['goalie']
+    : p.goalie;
+  return { ...p, skater: skater as Player['skater'], goalie };
 }
 
 const genFor = (world: World, tag: string) =>
@@ -143,6 +162,13 @@ export function ensureAcademy(world: World): World {
     w = { ...w, clubs: w.clubs.map((c) => (c.matchplan ? trimToTarget(c, w.season) : c)) };
     w = buildYouthLeagues(w, w.season);
   }
+  // S-01b: Basis-Teams und ihre Ligen nachrüsten (neue Welt und Spielstände aus S-01a)
+  if (w.clubs.some((c) => c.matchplan && !c.academy.basis.u9)) {
+    const rng = new Rng(`${w.seed}:basis:${w.season}`);
+    const cur = w;
+    w = { ...w, clubs: w.clubs.map((c) => (c.matchplan && !c.academy.basis.u9 ? withAc(c, { basis: initBasis(cur, c, cur.season, rng.fork(c.id)) }) : c)) };
+  }
+  w = ensureBasisLeagues(w);
   for (const c of w.clubs) if (isHuman(c) && c.matchplan) w = ensureHumanYouth(w, c.id);
   return w;
 }
@@ -170,7 +196,9 @@ export function youthYear(world: World, season: number): World {
     } else {
       w = aiAcademy(w, club, season, rng.fork(club.id));
     }
-    w = { ...w, clubs: w.clubs.map((c) => (c.id === club.id ? withAc(c, { intake: season }) : c)) };
+    // Basis rückt auf (nach dem Jahrgang: die Kandidaten kommen aus der bisherigen U15)
+    const cur = w;
+    w = { ...w, clubs: w.clubs.map((c) => (c.id === club.id ? withAc(basisYear(cur, c, season, rng.fork(`basis:${c.id}`)), { intake: season }) : c)) };
   }
   // KI: Übernahmen in den Profikader (wie der bisherige Jahrgang, Größe und Qualität aus der Akademie)
   w = aiIntake(w, season);
@@ -230,6 +258,7 @@ export function applyYouthPlans(world: World, season: number, date: string): Wor
     if (!all.length) continue;
     const remove = new Set<string>();
     const update = new Map<string, Player>();
+    const traitRng = new Rng(`${w.seed}:jugendzug:${season}:${club.id}`);
     const toPro: string[] = [];
     const released: Player[] = [];
     for (const p of all) {
@@ -239,7 +268,9 @@ export function applyYouthPlans(world: World, season: number, date: string): Wor
       if (age >= 20) { if (keep) toPro.push(p.id); else released.push(p); continue; }
       const team: YouthTeam = age <= 16 ? 'u17' : 'u20';
       if (!keep) { if (p.youth!.team === 'cand' || age < 17) remove.add(p.id); else released.push(p); continue; }
-      update.set(p.id, { ...p, youth: { ...p.youth!, team, keep: null, gp: 0, g: 0, a: 0 } });
+      const moved = { ...p, youth: { ...p.youth!, team, keep: null, gp: 0, g: 0, a: 0 } };
+      // Charakterzug beim Wechsel U17 → U20 (S-01b)
+      update.set(p.id, p.youth!.team === 'u17' && team === 'u20' ? youthTrait(w, club, moved, 'u17', traitRng) : moved);
     }
     // Kadergrenze je Team: Überzählige (schwächste Perspektive) gehen
     for (const team of ['u17', 'u20'] as const) {
@@ -249,6 +280,8 @@ export function applyYouthPlans(world: World, season: number, date: string): Wor
     const rel = new Set(released.map((p) => p.id));
     w = { ...w, players: w.players.filter((p) => !remove.has(p.id)).map((p) => update.get(p.id) ?? (rel.has(p.id) ? { ...p, youth: null, youthClub: null } : p)) };
     for (const id of toPro) {
+      // Charakterzug beim Wechsel zu den Profis (S-01b)
+      w = { ...w, players: w.players.map((p) => (p.id === id ? youthTrait(w, club, p, 'u20', traitRng) : p)) };
       const p0 = w.players.find((p) => p.id === id)!;
       const tmp = { ...w, players: w.players.map((p) => (p.id === id ? { ...p, youth: null } : p)) };
       const r = signYouth(tmp, id);
@@ -260,6 +293,29 @@ export function applyYouthPlans(world: World, season: number, date: string): Wor
     if (released.length) news.push({ date, kind: 'info', mine: true, topic: 'youth', text: `Nicht übernommen und vereinslos: ${released.map((p) => `${p.firstName} ${p.lastName}`).join(', ')}.` });
   }
   return addNews(w, news);
+}
+
+/**
+ * Charakterzug in der Jugend (S-01b): beim Übergang mit Chance YOUTH_TRAITS.CHANCE ein neuer Zug (höchstens MAX_TRAITS).
+ * Motivierende Nachwuchstrainer bringen eher Leader und Teamplayer, disziplinierte weniger Hitzköpfe; das Internat macht professioneller.
+ */
+function youthTrait(world: World, club: Club, p: Player, team: YouthTeam, rng: Rng): Player {
+  const ac = club.academy;
+  const pro = ac.housing === 'smallBoarding' || ac.housing === 'largeBoarding' ? YOUTH_TRAITS.PRO_BOARDING : ac.housing === 'families' ? YOUTH_TRAITS.PRO_FAMILIES : 0;
+  let out: Player = pro ? { ...p, hidden: { ...p.hidden, professionalism: clamp(p.hidden.professionalism + pro, 1, 200) } } : p;
+  if (out.traits.length >= YOUTH_TRAITS.MAX_TRAITS || rng.next() >= YOUTH_TRAITS.CHANCE) return out;
+  const coach = coachOf(world, club.id, team);
+  const mot = coach ? coach.ratings.motivation / 200 : 0.4, disc = coach ? coach.ratings.discipline / 200 : 0.4;
+  const boarding = pro >= YOUTH_TRAITS.PRO_BOARDING ? 1 : 0;
+  const options: [TraitId, number][] = [
+    ['leader', 0.5 + mot], ['teamplayer', 0.6 + mot], ['kaempfer', 0.6 + mot * 0.5], ['stillerArbeiter', 0.6 + disc * 0.5],
+    ['perfektionist', 0.3 + boarding * 0.5 + disc * 0.3], ['freigeist', 0.4], ['kabinenclown', 0.4],
+    ['hitzkopf', Math.max(0.05, 0.6 - disc)], ['egoist', Math.max(0.05, 0.4 - mot * 0.5)],
+  ];
+  const free = options.filter(([id]) => !out.traits.some((t) => t.id === id));
+  const id = rng.weighted(free.map(([x]) => x), free.map(([, w]) => w));
+  out = { ...out, traits: [...out.traits, { id, strength: Math.round(rng.float(50, 85)) }] };
+  return out;
 }
 
 // ── KI ─────────────────────────────────────────────────────────────────────
@@ -308,8 +364,8 @@ function aiIntake(world: World, year: number): World {
     const dev = (teamDevFactor(world, club, 'u17') + teamDevFactor(world, club, 'u20')) / 2;
     for (let k = 0; k < size; k++) {
       const pos = rng.weighted<Position>(POSITIONS, POS_WEIGHTS);
-      const pot = drawPotential(rng, i.talent);
-      const q = Math.min(pot - 5, 72 + (dev - 1) * 20 + (pot - A.POT_MEAN) * 0.15 + rng.normal(0, 6));
+      const pot = drawPotential(rng, i.talent, FOCUS.BREADTH[club.academy.breadth].except);
+      const q = Math.min(pot - 5, 72 + (dev - 1) * 20 + u15Bonus(club) * 0.5 + (pot - A.POT_MEAN) * 0.15 + rng.normal(0, 6));
       const p = gen.generatePlayer({ position: pos, quality: q, age: 17, nationality: 'DE', clubId: null, role: 'prospect' });
       players.push({ ...p, hidden: { ...p.hidden, potential: Math.round(Math.max(pot, overall(p) + 5)) }, youthClub: club.id });
     }

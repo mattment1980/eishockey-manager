@@ -6,7 +6,7 @@ import { ageOn, overall, toDisplay } from '../ratings.ts';
 import { aboveLeagueCap } from '../development.ts';
 import type { Club, Contract, Perks, Player, Terms, World } from '@ehm/schema';
 import { PERK_COST, group, isImportDE, roleIdx } from './labels.ts';
-import { CAP_WISH, SALARY, ROLE_SHARE, ROLE_SLOTS, UTILITY, SCARCITY } from '../config/market.ts';
+import { CAP_WISH, SALARY, ROLE_SHARE, ROLE_SLOTS, UTILITY, SCARCITY, HOMEGROWN_DISCOUNT } from '../config/market.ts';
 
 /** Gehaltsvorstellung (Jahresgehalt) */
 /**
@@ -229,6 +229,11 @@ export function credibilityOf(world: World, clubId: string): number {
 
 export { CAP_WISH, SALARY };
 
+/** Rabatt eines Eigengewächses bei der Verlängerung beim Ausbildungsverein (0 = keiner), solange er nicht über der Ligagrenze steht */
+export function homegrownDiscount(world: World, p: Player, clubId: string): number {
+  return p.youthClub === clubId && p.contract?.clubId === clubId && !aboveLeagueCap(world, p, clubId) ? HOMEGROWN_DISCOUNT : 0;
+}
+
 /** Nutzenwert eines Angebots aus Sicht des Spielers (0 ≈ fair, > 0 attraktiv). */
 export function offerUtility(world: World, p: Player, clubId: string, terms: Terms, forSeason: number): number {
   const pr = preferences(world, p);
@@ -279,7 +284,9 @@ export function offerUtility(world: World, p: Player, clubId: string, terms: Ter
     ? 0.12 + (p.condition.morale - 55) / 250 - p.contract.promises.filter((x) => x.status === 'broken').length * 0.1
     : 0;
   const noise = (hash01(`passt:${p.id}:${clubId}`) - 0.5) * UTILITY.NOISE;
-  return pr.money * money + pr.role * role + pr.sport * sport * 0.5 + pr.security * security + clauses + promises + attract + prestige + refuseDown + capWish + loyalty + noise;
+  // Eigengewächs: akzeptiert beim Ausbildungsverein ein um HOMEGROWN_DISCOUNT niedrigeres Gehalt
+  const homegrown = pr.money * homegrownDiscount(world, p, clubId);
+  return homegrown + pr.money * money + pr.role * role + pr.sport * sport * 0.5 + pr.security * security + clauses + promises + attract + prestige + refuseDown + capWish + loyalty + noise;
 }
 
 /** Mindestnutzen, ab dem der Spieler unterschreibt – sinkt, wenn die Frist verstrichen ist. */

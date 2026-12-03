@@ -10,6 +10,17 @@ export const EquipmentLevelSchema = z.enum(['basic', 'good', 'top']);
 export type EquipmentLevel = z.infer<typeof EquipmentLevelSchema>;
 export const YouthTeamSchema = z.enum(['u17', 'u20']);
 export type YouthTeam = z.infer<typeof YouthTeamSchema>;
+/** Basis-Altersklassen (S-01b): nur Teamstärken, nur das erste Team spielt sichtbar in einer Liga */
+export const BasisTeamSchema = z.enum(['u9', 'u11', 'u13', 'u15']);
+export type BasisTeam = z.infer<typeof BasisTeamSchema>;
+/** Alle Teams mit Nachwuchsliga */
+export const LeagueTeamSchema = z.enum(['u9', 'u11', 'u13', 'u15', 'u17', 'u20']);
+export type LeagueTeam = z.infer<typeof LeagueTeamSchema>;
+/** Ausbildungsphilosophie (S-01b): Schwerpunkt und Breite/Spitze */
+export const YouthFocusSchema = z.enum(['balanced', 'offense', 'defense', 'goalies', 'athletics']);
+export type YouthFocus = z.infer<typeof YouthFocusSchema>;
+export const YouthBreadthSchema = z.enum(['wide', 'mixed', 'top']);
+export type YouthBreadth = z.infer<typeof YouthBreadthSchema>;
 
 /** Bauauftrag: fertig zum Datum `ready` (nächster Saisonstart) */
 export const AcademyBuildSchema = z.object({
@@ -48,6 +59,14 @@ export const ClubAcademySchema = z.object({
   tiers: z.object({ u17: z.number().int().min(1).max(3).default(3), u20: z.number().int().min(1).max(3).default(3) }).default({}),
   /** Teamstärken ohne Spieler (nur KI-Vereine; Manager-Vereine rechnen aus dem Kader) */
   strength: z.object({ u17: TeamStrengthSchema.nullable().default(null), u20: TeamStrengthSchema.nullable().default(null) }).default({}),
+  /** Basis-Teams (erstes Team je Altersklasse; weitere Teams nur intern über den Pool) */
+  basis: z.object({ u9: TeamStrengthSchema.nullable().default(null), u11: TeamStrengthSchema.nullable().default(null), u13: TeamStrengthSchema.nullable().default(null), u15: TeamStrengthSchema.nullable().default(null) }).default({}),
+  /** Ausbildungsphilosophie; ein Wechsel wirkt über zwei Jahre (alter Schwerpunkt bis zur vollen Umstellung) */
+  focus: YouthFocusSchema.default('balanced'),
+  focusPrev: YouthFocusSchema.default('balanced'),
+  /** Saison, in der der Schwerpunkt gewechselt wurde */
+  focusSince: z.number().int().nullable().default(null),
+  breadth: YouthBreadthSchema.default('mixed'),
   /** Saison, für die zuletzt der Jahrgang gezogen wurde (nichts doppelt) */
   intake: z.number().int().nullable().default(null),
 });
@@ -73,7 +92,7 @@ export type YouthRow = z.infer<typeof YouthRowSchema>;
 
 /** Eine Nachwuchsliga (Team, Stufe, Staffel) mit Tabelle; Spiele werden nur als Spieltagszähler geführt */
 export const YouthLeagueSchema = z.object({
-  team: YouthTeamSchema,
+  team: LeagueTeamSchema,
   tier: z.number().int(),
   /** Staffel (leer = eingleisig) */
   group: z.string().default(''),
@@ -90,6 +109,6 @@ export const YouthLeaguesSchema = z.object({
   season: z.number().int(),
   leagues: z.array(YouthLeagueSchema),
   /** Meister früherer Saisons (Anzeige, neueste zuletzt) */
-  champions: z.array(z.object({ season: z.number().int(), team: YouthTeamSchema, tier: z.number().int(), group: z.string(), clubId: z.string() })).default([]),
+  champions: z.array(z.object({ season: z.number().int(), team: LeagueTeamSchema, tier: z.number().int(), group: z.string(), clubId: z.string() })).default([]),
 });
 export type YouthLeagues = z.infer<typeof YouthLeaguesSchema>;

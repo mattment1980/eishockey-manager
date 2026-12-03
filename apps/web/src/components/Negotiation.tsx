@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { Player, Terms, Perks, PromiseType, Contract } from '@ehm/schema';
 import {
-  marketSalary, expectedRole, offerUtility, perkCost, availability, marketInfo, formatDate, ageOn,
+  marketSalary, homegrownDiscount, expectedRole, offerUtility, perkCost, availability, marketInfo, formatDate, ageOn,
   PERK_COST, PERK_LABEL, ROLE_LABEL, PROMISE_LABEL, type OfferResponse, leagueOutlook, leaguesOfLevel, levelOfClub, relegationDanger,
 } from '@ehm/core';
 import { useStore } from '../store.tsx';
@@ -16,7 +16,7 @@ function defaultTerms(world: ReturnType<typeof useStore>['world'], p: Player, cl
   const imp = !p.nationalities.includes('DE');
   const age = ageOn(p.birthDate, world.date);
   return {
-    salary: Math.round(marketSalary(world, p) / 1000) * 1000,
+    salary: Math.round((marketSalary(world, p) * (1 - homegrownDiscount(world, p, clubId))) / 1000) * 1000,
     years: age >= 31 ? 1 : 2,
     role: expectedRole(world, p),
     perks: imp ? { housing: 1, car: 1, flights: 1, family: 0, extras: 0 } : { housing: 0, car: 0, flights: 0, family: 0, extras: 0 },
@@ -66,6 +66,7 @@ export function Negotiation({ player, onClose }: { player: Player; onClose: () =
   return (
     <Sheet onClose={onClose} label="Vertragsangebot">
         <div className="muted small">{own ? 'Vertragsverlängerung' : 'Vertragsangebot'} · gültig ab {av.ok ? `${av.forSeason}/${String(av.forSeason + 1).slice(2)}${av.immediate ? ' (sofort)' : ''}` : '–'}</div>
+        {homegrownDiscount(world, player, club.id) > 0 && <div className="small win" data-tip="Eigengewächse bleiben gern beim Ausbildungsverein und kommen beim Gehalt entgegen – solange sie hier noch nicht an die Grenze der Liga stoßen">Eigengewächs – hält zum Verein und kommt beim Gehalt entgegen</div>}
         <h2>{player.firstName} {player.lastName}</h2>
         {!av.ok ? (
           <p className="alert">{player.lastName} {av.reason}.</p>
