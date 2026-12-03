@@ -33,7 +33,7 @@ Stand: 03.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 ## 3 · Balancing-Issues (Prio 2, nach den Offenen ToDos)
 
 - Langzeit-Test: `npx tsx scripts/langzeit-check.ts basis|strategie <seed> [saisons]`, Auswertung `scripts/langzeit-report.ts`; Berichte als Dashboards „Langzeit-Test Stufe 1/2“ (Claude-Artefakte, 01.12.2026)
-- **S-01a Grobprüfung (03.12.2026):** Liga 3 Ø Spielerstärke −0,18 und Saisonergebnis −19 T€ (KI-Übernahmen ohne Ligabonus, Mindestkosten der Akademie über dem bisherigen Nachwuchsbetrag kleiner Vereine); Zahl der Vereinslosen steigt über 10 Saisons (140 → 190) – in der großen Balancing-Runde prüfen
+- **S-01a Grobprüfung (03.12.2026):** Liga 3 Ø Spielerstärke −0,18 und Saisonergebnis −19 T€ (KI-Übernahmen ohne Ligabonus, Mindestkosten der Akademie über dem bisherigen Nachwuchsbetrag kleiner Vereine) – in der großen Balancing-Runde prüfen
 
 ## 4 · Als Nächstes (beschlossen, Reihenfolge fest)
 
