@@ -47,6 +47,8 @@ export const ACADEMY = {
   TEAM_FILL: [1, 0.85, 0.65],
   /** Spieler von außerhalb je Jahrgang nach Wohnraum */
   HOUSING_EXTRA: { none: 0, families: 1, smallBoarding: 3, largeBoarding: 6 } as Record<Housing, number>,
+  /** Internatsplätze, die man abgeworbenen Talenten versprechen kann (Wunsch Matthias 03.12.2026); frei, sobald der Spieler den Nachwuchs verlässt */
+  BOARDING_PLACES: { none: 0, families: 0, smallBoarding: 6, largeBoarding: 15 } as Record<Housing, number>,
   /** Ruf wirkt auf den Füllgrad: Faktor REP_FILL_BASE + Ruf/20 × REP_FILL_SPAN */
   REP_FILL_BASE: 0.85, REP_FILL_SPAN: 0.3,
   /** Abbrecher je Jahr (Grundwert) × Wohnraum; Spanne ≈ 4–20 % */
@@ -194,14 +196,14 @@ export const POACH = {
   WINTER_MONTH: 12,
 
   // ── Durch den Manager ─────────────────────────────────────────────────────
-  /** Top-Talente je KI-Verein in Ligen mit Manager-Verein (echte Spieler, 15–19 Jahre) */
+  /** Top-Talente je KI-Verein mit Spielbetrieb (alle Ligen, sobald es einen Manager gibt; echte Spieler, 15–19 Jahre) */
   TOP_PER_CLUB: 2,
   /** aus so vielen gezogenen Kandidaten wird der beste genommen (Top-Talent) */
   TOP_DRAW: 6,
-  /** Zusage: Wert des Angebots gegen die jetzige Perspektive (Logistik); je Ligastufe besser / je Ruf-Punkt */
-  ACCEPT_BASE: -0.6, ACCEPT_PER_LEVEL: 0.7, ACCEPT_PER_REP: 0.08, ACCEPT_TIER: 0.25,
+  /** Zusage: Wert des Angebots gegen die jetzige Perspektive (Logistik); je Ligastufe besser / je Ruf-Punkt der Akademie (ein Wechsel zu einer schwächeren Akademie ist unwahrscheinlich) */
+  ACCEPT_BASE: -1.5, ACCEPT_PER_LEVEL: 0.4, ACCEPT_PER_REP: 0.15, ACCEPT_TIER: 0.2,
   /** Wert der Zusätze: Perspektive (Hochzieh-Versprechen), Internatsplatz (nur mit Internat), Fördergeld je 10.000 € */
-  OFFER_PROMISE: 0.6, OFFER_HOUSING: 0.5, OFFER_PER_10K: 0.35,
+  OFFER_PROMISE: 0.5, OFFER_HOUSING: 0.5, OFFER_PER_10K: 0.3,
   /** Abgeworbene dürfen den Kader bis zum Saisonwechsel um so viele überschreiten (dann gilt wieder ACADEMY.ROSTER) */
   ROSTER_EXTRA: 3,
   /** Steilheit der Zusage-Kurve */

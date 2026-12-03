@@ -3,7 +3,7 @@ import type { BasisTeam, LeagueTeam, Player, YouthBreadth, YouthFocus, YouthTeam
 import {
   academyIndices, indexLabel, academyCost, youthPlayers, youthLeagueOf, sortRows, youthStars, nextYouthTeam, youthCoaches, youthScouts,
   helpersNeeded, nextBuild, buildReady, loanPerYear, overall, ageOn, ovrChange, upCount, ACADEMY, HOUSING_LABEL, EQUIPMENT_LABEL, CENTER_LABEL,
-  RINK_LABEL, TEAM_LABEL, poolPerYear, basisStrength, youthLeagueName, BASIS, FOCUS_LABEL, BREADTH_LABEL, focusShare, toDisplay, toDisplay1, formatDate, talentReport, type BuildKind,
+  RINK_LABEL, TEAM_LABEL, poolPerYear, boardingPlaces, basisStrength, youthLeagueName, BASIS, FOCUS_LABEL, BREADTH_LABEL, focusShare, toDisplay, toDisplay1, formatDate, talentReport, type BuildKind,
 } from '@ehm/core';
 import type { Tab } from '../../App.tsx';
 import { useStore } from '../../store.tsx';
@@ -198,7 +198,7 @@ function YouthRoster() {
                 <span className={`pos pos-${p.position}`}>{p.position}</span>
                 <div className="roster-main">
                   <strong><PlayerName p={p} /> <span className="talent" data-tip="Einschätzung des Nachwuchsleiters (je besser die Jugendscouts, desto genauer)"><Stars value={youthStars(world, club, p)} /></span></strong>
-                  <small className="muted">{age} J · {p.youth!.gp} Sp, {p.youth!.g} T, {p.youth!.a} V{p.youth!.upUntil ? ` · bei den Profis bis ${formatDate(p.youth!.upUntil)}` : ''}{p.youth!.promise ? ` · Perspektive versprochen bis ${formatDate(p.youth!.promise.until)}` : ''}{p.youth!.boundUntil && p.youth!.boundUntil > world.date ? ' · gebunden' : ''}</small>
+                  <small className="muted">{age} J · {p.youth!.gp} Sp, {p.youth!.g} T, {p.youth!.a} V{p.youth!.upUntil ? ` · bei den Profis bis ${formatDate(p.youth!.upUntil)}` : ''}{p.youth!.promise ? ` · Perspektive versprochen bis ${formatDate(p.youth!.promise.until)}` : ''}{p.youth!.boundUntil && p.youth!.boundUntil > world.date ? ' · gebunden' : ''}{p.youth!.boarding ? ' · Internat' : ''}</small>
                 </div>
                 <DevArrow delta={ovrChange(p)} />
                 <RatingBadge p={p} />
@@ -231,6 +231,7 @@ function Academy({ go }: { go: (t: Tab) => void }) {
   const need = helpersNeeded(club);
   const coaches = youthCoaches(world, club.id);
   const scouts = youthScouts(world, club.id);
+  const boarding = boardingPlaces(world, club);
   const BUILD: { kind: BuildKind; title: string; now: string; effect: string }[] = [
     { kind: 'rink', title: 'Eisflächen', now: RINK_LABEL[ac.rinks], effect: 'Je Fläche ein weiteres Basis-Team pro Altersklasse (größerer Pool), mehr Eiszeit für alle' },
     { kind: 'housing', title: 'Internat', now: HOUSING_LABEL[ac.housing], effect: 'Spieler und Talente von außerhalb, weniger Abbrecher' },
@@ -266,6 +267,7 @@ function Academy({ go }: { go: (t: Tab) => void }) {
             {(['none', 'families'] as const).map((h) => <button key={h} className={ac.housing === h ? 'on' : ''} onClick={() => setHousing(h)}>{HOUSING_LABEL[h]}</button>)}
             {(ac.housing === 'smallBoarding' || ac.housing === 'largeBoarding') && <button className="on">{HOUSING_LABEL[ac.housing]}</button>}
           </div>
+          {boarding.total > 0 && <p className="small" data-tour="yo-boarding">Internatsplätze für abgeworbene Talente: <b>{boarding.used} von {boarding.total}</b> belegt <span className="muted">– ein Platz wird frei, sobald der Spieler den Nachwuchs verlässt.</span></p>}
         </div>
         <div className="inv-row">
           <div className="row-between"><b>Ausrüstung</b><span className="small">{k(ACADEMY.EQUIPMENT_COST[ac.equipment])} / Saison</span></div>

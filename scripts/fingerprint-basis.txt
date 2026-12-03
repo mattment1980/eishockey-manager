@@ -3,5 +3,5 @@ Saison       6166847c1b229979
 Sommerpause  b53f8dba81d45a09
 Folgesaison  b5328b61be27d927
 Manager Saison  fa87246566367078
-Manager Sommer  7277630475049ae3
-Manager Folge   dd57b0f55ec69381
+Manager Sommer  aa9b60ed808ff7df
+Manager Folge   676edb2ec3bf0cac
