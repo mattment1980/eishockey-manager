@@ -43,7 +43,7 @@ function makeYouth(gen: WorldGenerator, rng: Rng, club: Club, world: World, seas
     birthDate: `${season - age}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`,
     hidden: { ...p.hidden, potential: Math.round(Math.max(pot, overall(p) + 4)) },
     youthClub: club.id,
-    youth: { team, keep: null, upUntil: null, gp: 0, g: 0, a: 0, boundUntil: null, promise: null, upAt: null },
+    youth: { team, keep: null, upUntil: null, gp: 0, g: 0, a: 0, boundUntil: null, promise: null, upAt: null, boarding: false },
   };
 }
 
@@ -93,22 +93,19 @@ export function ensureHumanYouth(world: World, clubId: string): World {
 
 // ── Top-Talente der KI-Vereine (S-01b Teil 2) ──────────────────────────────
 
-/** Ligastufen mit einem Manager-Verein: nur dort führen KI-Vereine echte Top-Talente (Abwerbung) */
-const humanLevels = (world: World) => new Set(world.clubs.filter((c) => isHuman(c) && c.matchplan).map((c) => levelOfClub(world, c.id)));
 
 /**
- * KI-Vereine in Ligen mit Manager-Verein: je Verein POACH.TOP_PER_CLUB echte Top-Talente (15–19 Jahre) als Jugendspieler,
+ * KI-Vereine aller Ligen (sobald es einen Manager-Verein gibt): je Verein POACH.TOP_PER_CLUB echte Top-Talente (15–19 Jahre) als Jugendspieler,
  * jeweils der Beste aus POACH.TOP_DRAW gezogenen Kandidaten der eigenen Akademie. Sie gehören zum kleinen Jahrgang des Vereins
  * (Teamstärken der KI unverändert) und werden mit 20 übernommen oder freigegeben – der Markt wird nicht geflutet.
  * Erster Aufbau mit Altern 15–19, danach rückt jährlich ein 15-Jähriger nach.
  */
 export function ensureTopTalents(world: World, season: number): World {
-  const levels = humanLevels(world);
-  if (!levels.size) return world;
+  if (!world.clubs.some((c) => isHuman(c) && c.matchplan)) return world;
   let w = world;
   const fresh: Player[] = [];
   for (const club of world.clubs) {
-    if (!club.matchplan || isHuman(club) || !levels.has(levelOfClub(world, club.id))) continue;
+    if (!club.matchplan || isHuman(club)) continue;
     const have = youthPlayers(world, club.id).filter((p) => p.youth!.team !== 'cand').length;
     if (have >= POACH.TOP_PER_CLUB) continue;
     const rng = new Rng(`${world.seed}:toptalent:${club.id}:${season}`);

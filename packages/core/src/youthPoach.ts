@@ -63,7 +63,7 @@ function moveYouth(world: World, p0: Player, toId: string, fee: number, date: st
     ...w,
     players: w.players.map((x) => (x.id === p.id ? {
       ...x, contract: null, youthClub: toId,
-      youth: { ...x.youth!, team: teamFor(x, w.season), keep: null, upUntil: null, promise: null, boundUntil: null, gp: 0, g: 0, a: 0, ...extra },
+      youth: { ...x.youth!, team: teamFor(x, w.season), keep: null, upUntil: null, promise: null, boundUntil: null, boarding: false, gp: 0, g: 0, a: 0, ...extra },
     } : x)),
   };
   if (fee) w = bookExpense(bookExpense(w, fromId, 'youth', -fee), toId, 'youth', fee);
@@ -188,16 +188,19 @@ export interface PoachOffer {
   money: number;
 }
 
-/** Top-Talente der KI-Vereine in der eigenen Liga (echte Spieler), beste zuerst */
-export function topTalents(world: World, clubId: string): Player[] {
-  const lv = levelOfClub(world, clubId);
-  const ids = new Set(world.clubs.filter((c) => c.matchplan && !isHuman(c) && c.id !== clubId && levelOfClub(world, c.id) === lv).map((c) => c.id));
+/** Top-Talente der KI-Vereine (echte Spieler) einer Ligastufe (Standard: alle), beste zuerst */
+export function topTalents(world: World, clubId: string, level?: number): Player[] {
+  const ids = new Set(world.clubs.filter((c) => c.matchplan && !isHuman(c) && c.id !== clubId && (level === undefined || levelOfClub(world, c.id) === level)).map((c) => c.id));
   return world.players.filter((p) => p.youth && p.youth.team !== 'cand' && p.youthClub && ids.has(p.youthClub) && !p.contract)
     .sort((a, b) => b.hidden.potential - a.hidden.potential);
 }
 
-/** Internatsplatz anbietbar? */
-export const canOfferHousing = (club: Club) => club.academy.housing === 'smallBoarding' || club.academy.housing === 'largeBoarding';
+/** Internatsplätze: belegt (Spieler mit Platz im eigenen Nachwuchs) und vorhanden */
+export function boardingPlaces(world: World, club: Club): { used: number; total: number } {
+  return { used: youthPlayers(world, club.id).filter((p) => p.youth!.boarding).length, total: A.BOARDING_PLACES[club.academy.housing] };
+}
+/** Internatsplatz anbietbar? (Internat vorhanden und ein Platz frei) */
+export const canOfferHousing = (world: World, club: Club) => { const b = boardingPlaces(world, club); return b.used < b.total; };
 
 /** Zusage-Chance eines Talents für ein Angebot (Perspektive bei dir gegen die jetzige plus Zusätze) */
 export function poachChance(world: World, clubId: string, p: Player, offer: PoachOffer): number {
@@ -209,7 +212,7 @@ export function poachChance(world: World, clubId: string, p: Player, offer: Poac
     + POACH.ACCEPT_PER_REP * (me.academy.reputation - from.academy.reputation)
     + POACH.ACCEPT_TIER * (from.academy.tiers[team] - me.academy.tiers[team])
     + (offer.promise ? POACH.OFFER_PROMISE : 0)
-    + (offer.housing && canOfferHousing(me) ? POACH.OFFER_HOUSING : 0)
+    + (offer.housing && canOfferHousing(world, me) ? POACH.OFFER_HOUSING : 0)
     + (POACH.OFFER_PER_10K * Math.max(0, offer.money)) / 10_000;
   return 1 / (1 + Math.exp(-POACH.ACCEPT_SLOPE * x));
 }
@@ -224,13 +227,14 @@ export function poachTalent(world: World, clubId: string, playerId: string, offe
   if (me.academy.tried.includes(p.id)) return { world, error: 'Diese Saison schon angesprochen' };
   const team = teamFor(p, world.season);
   if (youthPlayers(world, clubId, team).length >= A.ROSTER + POACH.ROSTER_EXTRA) return { world, error: `${TEAM_LABEL[team]} ist voll (${A.ROSTER + POACH.ROSTER_EXTRA} Spieler bis zum Saisonwechsel)` };
+  if (offer.housing && !canOfferHousing(world, me)) return { world, error: 'Kein Internatsplatz frei' };
   const chance = poachChance(world, clubId, p, offer);
   let w = updateClub(world, clubId, (c) => ({ ...c, academy: { ...c.academy, tried: [...c.academy.tried, p.id] } }));
   const accepted = hash01(`${w.seed}:abwerben:${w.season}:${p.id}`) < chance;
   if (!accepted) return { world: addNews(w, myNews(w.date, `${nameOf(p)} bleibt bei ${from.name} – dein Angebot hat ihn nicht überzeugt.`, 'youth')), accepted };
   const fee = trainingFee(p, w.season), money = Math.max(0, Math.round(offer.money));
   const promise = offer.promise ? { since: w.date, until: addDays(w.date, 300), clubId: from.id } : null;
-  w = moveYouth(w, p, clubId, fee, w.date, { promise, boundUntil: addDays(w.date, 365) });
+  w = moveYouth(w, p, clubId, fee, w.date, { promise, boundUntil: addDays(w.date, 365), boarding: offer.housing });
   if (money) w = bookExpense(w, clubId, 'youth', money);
   w = noteYouth(w, clubId, w.date, 'jugendZugang', 'Neues Talent', `${nameOf(p)} kommt von ${from.name} in den Nachwuchs.`, 'good');
   return { world: addNews(w, myNews(w.date, `Neu im Nachwuchs: ${nameOf(p)} kommt von ${from.name} in deine ${TEAM_LABEL[team]}. Ausbildungsentschädigung ${fmtNum(fee)} €${money ? `, Fördergeld ${fmtNum(money)} €` : ''}.`, 'youth.big')), accepted };

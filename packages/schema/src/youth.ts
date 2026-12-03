@@ -96,6 +96,8 @@ export const PlayerYouthSchema = z.object({
   promise: z.object({ since: z.string(), until: z.string(), clubId: z.string() }).nullable().default(null),
   /** zuletzt temporär hochgezogen am */
   upAt: z.string().nullable().default(null),
+  /** belegt einen Internatsplatz (beim Abwerben versprochen); frei, sobald er den Nachwuchs verlässt */
+  boarding: z.boolean().default(false),
 });
 export type PlayerYouth = z.infer<typeof PlayerYouthSchema>;
 

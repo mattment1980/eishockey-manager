@@ -7,6 +7,7 @@ import {
   ACADEMY, helperFactor, setHelpers, devFactors, youthOf, levelOfClub,
   BASIS, basisStrength, setFocus, focusShare, homegrownDiscount, HOMEGROWN_DISCOUNT, aboveLeagueCap, marketSalary, offerUtility, standardTerms,
   resolvePending, pendingCtx, youthRubric, noteYouth,
+  boardingPlaces, ACADEMY as AC,
   POACH, rollApproaches, resolveApproach, pendingApproach, checkPromises, poachTalent, poachChance, topTalents, trainingFee, realStars, addDays,
 } from '@ehm/core';
 import { generateWorld, ensureAcademy, youthYear, applyYouthPlans, exportWorldJson, importWorldJson } from '@ehm/data';
@@ -308,5 +309,29 @@ describe('Abwerbung (S-01b Teil 2)', () => {
     const r = youthRubric(w, me, 1, '2000-01-01', w0.date)!;
     expect(r.paras.some((p) => p.includes('Max Muster'))).toBe(true);
     expect(r.paras.join(' ')).not.toMatch(/\{\w+\}/);
+  });
+
+  it('Internatsplätze: begrenzt (klein 6), belegt beim Abwerben mit Platz, frei sobald er den Nachwuchs verlässt', () => {
+    const { w: w0, me } = fresh(75);
+    let w: World = { ...w0, clubs: w0.clubs.map((c) => (c.id === me ? { ...c, academy: { ...c.academy, housing: 'smallBoarding' as const } } : c)) };
+    const club = () => w.clubs.find((c) => c.id === me)!;
+    expect(boardingPlaces(w, club())).toEqual({ used: 0, total: AC.BOARDING_PLACES.smallBoarding });
+    const rich = { promise: false, housing: true, money: 1_000_000 };
+    const tops = topTalents(w, me);
+    let n = 0;
+    for (const p of tops) {
+      const r = poachTalent(w, me, p.id, rich);
+      if (r.error) { expect(r.error).toMatch(/Internatsplatz|voll/); break; }
+      w = r.world; n++;
+    }
+    expect(boardingPlaces(w, club()).used).toBe(Math.min(n, AC.BOARDING_PLACES.smallBoarding));
+    if (n >= AC.BOARDING_PLACES.smallBoarding) {
+      const next = topTalents(w, me)[0];
+      expect(poachTalent(w, me, next.id, rich).error).toBe('Kein Internatsplatz frei');
+    }
+    // einer wird Profi (verlässt den Nachwuchs) → Platz frei
+    const b = w.players.find((p) => p.youth?.boarding && p.youthClub === me)!;
+    w = { ...w, players: w.players.map((p) => (p.id === b.id ? { ...p, youth: null } : p)) };
+    expect(boardingPlaces(w, club()).used).toBe(Math.min(n, AC.BOARDING_PLACES.smallBoarding) - 1);
   });
 });
