@@ -133,3 +133,6 @@
 .vn-opt + .vn-opt { border-top: 1px solid var(--line); }
 .vn-room-row { padding: 8px 0; border-top: 1px solid var(--line); }
 .vn-room-row .vn-opt { border: 0; padding: 4px 0 0; }
+
+.vn-photo { width: 100%; aspect-ratio: 16 / 9; margin-top: 6px; background-size: cover; background-position: center; }
+.vn-view { margin: 0; }

@@ -12,6 +12,8 @@ import {
   formatDate, fmtK, fmtNum, type VenueOption, type Funding,
 } from '@ehm/core';
 import { useStore } from '../../store.tsx';
+import { Scene } from '../../components/Scene.tsx';
+import { arenaPhoto } from '../../images.ts';
 
 type Sel = { kind: 'slot'; side: VenueSide; tier: VenueTier; slot: number } | { kind: 'rooms' } | { kind: 'arena' } | null;
 
@@ -225,6 +227,7 @@ function ArenaPanel({ world, club }: { world: World; club: Club }) {
 export function VenueView() {
   const { world, club } = useStore();
   const [sel, setSel] = useState<Sel>(null);
+  const [view, setView] = useState<'plan' | 'innen' | 'aussen'>('plan');
   const money = useMemo(() => {
     if (!club) return null;
     const lv = levelOfClub(world, club.id);
@@ -257,9 +260,12 @@ export function VenueView() {
       <section className="card" data-tour="vn-map">
         <div className="row-between">
           <h3>{club.arena.name}</h3>
-          <span className="muted small">Block anklicken zum Ausbauen</span>
+          <div className="tabs vn-view">
+            {(['plan', 'innen', 'aussen'] as const).map((x) => <button key={x} className={view === x ? 'on' : ''} onClick={() => setView(x)}>{x === 'plan' ? 'Plan' : x === 'innen' ? 'Innen' : 'Außen'}</button>)}
+          </div>
         </div>
-        <StadiumMap club={club} sel={sel} onSelect={setSel} />
+        {view === 'plan' ? <StadiumMap club={club} sel={sel} onSelect={setSel} />
+          : <Scene img={arenaPhoto(club.arena.capacity, v.comfort, v.facilities.vip, view)} className="vn-photo" />}
         <div className="vn-legend small">
           <span><i style={{ background: COLOR.standing }} />Stehplätze</span>
           <span><i style={{ background: COLOR.seated }} />Sitzplätze</span>

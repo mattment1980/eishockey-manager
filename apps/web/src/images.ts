@@ -91,14 +91,15 @@ export function cityImage(city: string, cls: string): string {
 export const arenaImage = (capacity: number) => `stadium/halle-${capacity < 4000 ? 'klein' : capacity < 8000 ? 'mittel' : 'gross'}`;
 
 /**
- * Fotoansicht der Halle (Paket 32, Wunsch Matthias 03.12.2026): 5 Größen × 5 Komfortstufen. Komfort 0–3 wie im Spiel,
+ * Fotoansicht der Halle innen und außen (Paket 32, Wunsch Matthias 03.12.2026): 5 Größen × 5 Komfortstufen, Farbfotos. Komfort 0–3 wie im Spiel,
  * Stufe 4 = Spitzenarena (Komfort 3 und VIP-Bereich 3). Fehlt das Foto noch, das bisherige Hallenbild nach Größe.
  */
-export function arenaPhoto(capacity: number, comfort = 1, vip = 0): string {
+export function arenaPhoto(capacity: number, comfort = 1, vip = 0, view: 'innen' | 'aussen' = 'innen'): string {
   const size = capacity < 3000 ? 'xs' : capacity < 5000 ? 's' : capacity < 8000 ? 'm' : capacity < 12000 ? 'l' : 'xl';
   const k = comfort >= 3 && vip >= 3 ? 4 : Math.max(0, Math.min(3, comfort));
-  const key = `stadium/arena-${size}-${k}`;
-  return IMAGES.has(key) ? key : arenaImage(capacity);
+  // Farbfotos ohne Einfärbung (Matthias 03.12.2026): in FILES ohne „*“ eintragen
+  const key = `stadium/arena-${view === 'aussen' ? 'aussen-' : ''}${size}-${k}`;
+  return IMAGES.has(key) ? key : view === 'aussen' ? 'stadium/besitz-stadt' : arenaImage(capacity);
 }
 
 // ---------- Sponsoren (Pakete 14–17) ----------
