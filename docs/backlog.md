@@ -107,5 +107,6 @@ Ganz am Ende: **G-02** Sponsoren auf Bande und Eis · M (Logos und Vorlagen lieg
 
 - Entwickler-Labor im Hauptmenü vor der Freigabe für Testspieler ausblenden (`views/menu/MainMenu.tsx`, Matthias 02.12.2026)
 
+- **Bilder Nachwuchs erzeugen** (ChatGPT, Matthias 03.12.2026 – gerade Nutzungslimit): Pakete 24–27 nach Projekt `bilder-nachwuchs.md` (Seitenköpfe, Bauten, Teams, Meldungen); dazu **Paket 28** Nachwuchs-Bilder für Feed, Events und Magazin – Prompt ergänze ich im selben Projektdokument, sobald die Events von S-01b Teil 2 stehen
 - Sounds Paket 2 erzeugen (`sound-liste.md`)
 - Einplanung E-01 und E-02
