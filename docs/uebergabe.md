@@ -1,6 +1,6 @@
 # Übergabe – Einstieg für jede Sitzung
 
-Stand: 03.12.2026 · **V1.1 Phase 1, Lieferung 2, Bedienungspakete, „Woche & Feed“, L-02, 400 Porträts, S-01 und S-02a online** · `SCHEMA_VERSION` 25 · Rücksprungpunkte: `release/v1.04` (vor S-02b, 03.12.2026), `release/v1.03` (vor S-02a), `release/v1.02` (vor S-01, 03.12.2026), `release/v1.01`, `release/v0.99`
+Stand: 03.12.2026 · **online bis einschließlich S-02b Betrieb & Geschäftsstelle** (davor S-02a, S-01, 400 Porträts, L-02, „Woche & Feed“ u. a.) · `SCHEMA_VERSION` 25 · Rücksprungpunkte: `release/v1.04` (vor S-02b, 03.12.2026), `release/v1.03` (vor S-02a), `release/v1.02` (vor S-01, 03.12.2026), `release/v1.01`, `release/v0.99`
 
 Dieses Dokument bleibt kurz: nur Stand, nächste Schritte und Wegweiser. Verlauf und Details stehen in den unten verlinkten Dateien – nur lesen, wenn die Aufgabe sie braucht.
 
@@ -12,7 +12,7 @@ Dieses Dokument bleibt kurz: nur Stand, nächste Schritte und Wegweiser. Verlauf
 
 ## Nächste Schritte
 
-Nur Fach 1 „Jetzt“ in `docs/backlog.md` (dort die einzige Liste mit Regeln); Verlauf im `CHANGELOG.md`. Zuletzt online: S-01 Jugendarbeit (`core/academy.ts`, Bilder Pakete 24–28 offen) und S-02a Halle & Ausbau (`core/venue/`, `docs/stadion.md`, Bilder 29–32 offen). **S-02b Betrieb & Geschäftsstelle** online 03.12.2026 (`core/business/`, `docs/betrieb.md`, Bilder 33–34 offen; Wirtschaftsbefunde in der großen Balancing-Runde). Fahrplan (Backlog Fach 4): S-02 → W-15 → S-22 → Zeit-Paket (T-20, Sommerpause in Wochen, S-03) → große Balancing-Runde.
+Nur Fach 1 „Jetzt“ in `docs/backlog.md` (dort die einzige Liste mit Regeln); Verlauf im `CHANGELOG.md`. Fach 1 ist leer – nächste Lieferung nach Triage mit Matthias: Paket „Kleinigkeiten“ (Fach 2) ist voll. Fahrplan (Fach 4): W-15 Ruhe im Verein → S-22 Ausländische Ligen → Zeit-Paket (T-20, Sommerpause in Wochen, S-03) → große Balancing-Runde (Mängelliste Fach 3). Offen aus S-01/S-02: nur Bilder (Fach 8).
 
 ## Wegweiser
 
@@ -20,7 +20,7 @@ Nur Fach 1 „Jetzt“ in `docs/backlog.md` (dort die einzige Liste mit Regeln);
 |---|---|
 | Arbeitsregeln, Aufbau des Codes | `CLAUDE.md` |
 | eine Zahl / einen Balancing-Wert ändern | `docs/parameter.md` → `packages/core/src/config/`, prüfen mit `pnpm check:params <bereich>` |
-| wissen, was offen ist (acht Fächer, Kennungen wie W-07) | `docs/backlog.md` |
+| wissen, was offen ist (acht Fächer, Kennungen wie W-15) | `docs/backlog.md` |
 | Grundsatzentscheidungen von Matthias | `docs/entscheidungen.md` |
 | Pakete, Ablauf eines Spieltags | `docs/aufbau.md` |
 | wissen, was wann gebaut wurde | `CHANGELOG.md` |

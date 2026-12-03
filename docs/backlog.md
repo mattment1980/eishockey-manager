@@ -1,137 +1,160 @@
 # Backlog – einzige Liste offener Punkte
 
-Stand: 03.12.2026 (S-02a) · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdokumenten bzw. im Claude-Projekt.
+Stand: 03.12.2026, nach S-02b · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdokumenten bzw. im Claude-Projekt.
 
-## Regeln (Entscheidung Matthias 30.11.2026)
+| Fach | Inhalt | Stand |
+|---|---|---|
+| 1 Jetzt | in Arbeit (höchstens 3) | leer – nächste Lieferung nach Triage |
+| 2 Offene ToDos/Issues | Prio 1 | Paket „Kleinigkeiten“ voll (6 Punkte) |
+| 3 Balancing-Issues | Prio 2, Mängelliste für die große Balancing-Runde | 6 Themen, 1 Entscheidung offen |
+| 4 Als Nächstes | beschlossen, Reihenfolge fest | W-15 → S-22 → Zeit-Paket → Balancing-Runde |
+| 5 Ideen – bald | gewollt, Einplanung offen | |
+| 6 Ideen – später | | |
+| 7 Beobachten | | |
+| 8 Wartet auf Matthias | Bilder, Sounds, Entscheidungen | |
 
-- **Eine Liste:** nur diese Datei. Konzeptdokumente enthalten nur Konzept und Entscheidungen; „Offen“-Abschnitte wandern hierher. `docs/uebergabe.md` verweist nur auf Fach 1. Erledigtes → `CHANGELOG.md` (hier streichen).
-- **Feature-Pause (Matthias 01.12.2026) – aufgehoben 02.12.2026.** Paket „Woche & Feed“ online 02.12.2026; L-02 online 03.12.2026; danach S-01 → S-02.
-- **Nur Entwicklung des Spiels:** Tests mit Testspielern (Auswahl, Termin, Ablauf) plant Matthias separat – nicht Teil dieser Liste.
-- **Eintrag = eine Zeile:** `Kennung · Titel · Größe (S/M/L) · Verweis`. Kennungen bleiben fest, auch wenn ein Punkt das Fach wechselt; neue Kennung = nächste freie Nummer im Bereich.
-- **Bereiche:** W Wirtschaft · L Live-Spiel · E Events · S Spiel/Kader/Markt · M Spielsimulation (Engine, Fitness, Form) · G Grafik/Sound · T Tutorial/UX · X Technik/Doku
-- **Fächer und Priorität:** 1 Jetzt → 2 Offene ToDos/Issues (Prio 1) → 3 Balancing-Issues (Prio 2) → 4 Als Nächstes → 5 Ideen bald → 6 Ideen später → 7 Beobachten → 8 Wartet auf Matthias. Balancing-Issue = Spiel funktioniert, wirkt aber unrealistisch; Vorgehen: erst messen (Kennzahl + Zielwert), dann Stellschraube drehen. Balancing und Issues gelten als Verbesserung am Bestehenden (auch während der Feature-Pause).
-- **Ablauf:** Ende jeder Sitzung → neue Punkte einsortieren. Start jeder Lieferung → kurze Triage mit Matthias: was rückt von 5 nach 4, von 4 nach 1, was fliegt raus.
-- **Parallel arbeiten:** Nur eine Sitzung baut an Spiellogik. Reine Inhaltslieferungen (Bilder, Sounds) dürfen parallel auf eigenem Zweig ab `main` laufen, wenn sie nur eigene Dateien plus Zuordnung (`images.ts`/`sound.ts`) und eine Zeile im `CHANGELOG.md` berühren; Backlog und Übergabe pflegt dann die Haupt-Sitzung.
+## Regeln (Matthias 30.11.2026)
 
-## 1 · Jetzt (höchstens 3, mit „fertig, wenn …“)
+- **Eine Liste:** nur diese Datei. Konzeptdokumente enthalten nur Konzept und Entscheidungen. `docs/uebergabe.md` verweist nur auf Fach 1. Erledigtes kommt ins `CHANGELOG.md` und wird hier gestrichen.
+- **Nur Entwicklung des Spiels:** Tests mit Testspielern plant Matthias separat.
+- **Eintrag:** `Kennung · Titel · Größe (S/M/L) · Verweis`, Details höchstens ein bis zwei Sätze. Kennungen bleiben fest, auch wenn ein Punkt das Fach wechselt. Neue Kennung = nächste freie Nummer im Bereich (zuletzt vergeben: E-05, G-08, L-09, M-08, S-27, T-21, W-16, X-14).
+- **Bereiche:** W Wirtschaft · L Live-Spiel · E Events · S Spiel/Kader/Markt · M Spielsimulation · G Grafik/Sound · T Tutorial/UX · X Technik/Doku
+- **Priorität:** Fach 1 → 2 → 3 → 4. Balancing-Issue = Spiel funktioniert, wirkt aber unrealistisch: erst messen (Kennzahl + Zielwert), dann Stellschraube drehen.
+- **Ablauf:** Am Sitzungsende neue Punkte einsortieren. Zu Beginn jeder Lieferung kurze Triage mit Matthias (was rückt von 5 nach 4, von 4 nach 1, was fliegt raus).
+- **Paket „Kleinigkeiten“:** kleine Punkte (S, höchstens S–M) in Fach 2 sammeln; ab 5–6 Themen in einem Rutsch (ein Zweig, ein Deploy).
+- **Parallel arbeiten:** Nur eine Sitzung baut an Spiellogik. Reine Inhaltslieferungen (Bilder, Sounds) dürfen parallel auf eigenem Zweig ab `main` laufen, wenn sie nur eigene Dateien, die Zuordnung (`images.ts`/`sound.ts`) und eine Zeile im `CHANGELOG.md` berühren. Backlog und Übergabe pflegt dann die Haupt-Sitzung.
 
-**S-02b** Betrieb & Geschäftsstelle – online 03.12.2026 (Rücksprungpunkt `release/v1.04`); offen nur Bilder Pakete 33–34 (Fach 8), Wirtschaftsbefunde in Fach 4 Schritt 6.
+## 1 · Jetzt
 
-**S-01b** Jugendarbeit Tiefe (Fach 4, Schritt 1; Projekt `jugendarbeit.md`; S-01a online 03.12.2026) – Design entschieden (Projekt Entscheidungen 14–17). Teil 1 (Basis U9–U15 + Ligen, Philosophie, Charakterzüge, Eigengewächs-Treue) online 03.12.2026; Teil 2 (Abwerbung beide Richtungen + Ausbildungsentschädigung, Top-Talente, 9 Events, Feed, Magazin-Rubrik) online 03.12.2026; offen: Bilder Pakete 24–28 einbauen, sobald geliefert.
+*Leer.* Zuletzt online (03.12.2026): S-01 Jugendarbeit (a + b), S-02a Halle & Ausbau, S-02b Betrieb & Geschäftsstelle (Rücksprungpunkt `release/v1.04`). Offen sind dort nur noch Bilder (Fach 8).
 
 ## 2 · Offene ToDos / Issues
 
-**Paket „Kleinigkeiten“** (Matthias 02.12.2026): kleine Punkte (Größe S, höchstens S–M) hier sammeln; sobald 5–6 Themen drin sind, in einem Rutsch erledigen (ein Zweig, ein Deploy).
-- **W-16** Weniger Sponsorentermine (Wunsch Matthias 02.12.2026): 16–20 Pflichttermine pro Saison sind spielerisch eher nervig – deutlich weniger Termine, dafür je Termin mehr Gewicht (Wert beim Verhandeln, Abzug bei Fehlen), Sponsoreinnahmen gesamt etwa gleich halten · S–M · `core/sponsors/`, `config/sponsors.ts`, Termine `content/events/termine.ts`, `docs/sponsoring.md`
-- **L-03** (Freigabe Feature-Pause Matthias 02.12.2026) Three Stars mit Wirkung: Moral +1 für den 1. Stern, Sterne-Wertung je Saison im Profil und bei den Ehrungen · S · Projekt `live-spiel.md` §5 (ändert Verhalten → `check:full --save`)
-- **G-07** Stadtbilder für die 26 Oberliga-Städte (bis dahin Typ-Bilder) · S · Bilder liefert Matthias
-- **G-08** Keine doppelten Gesichter im selben Kader (aufgefallen bei Porträts 400, 03.12.2026): beim Erzeugen der Welt und neuer Spieler ein im Kader schon vergebenes Gesicht neu ziehen · S · `core/faces.ts`, `data/generator.ts`
+**Paket „Kleinigkeiten“** (6 Punkte, bereit für einen Rutsch):
 
-**Aus Matthias' eigenem Test (2 Saisons, 30.11.2026)**
+- **W-16** Weniger Sponsorentermine · S–M · `core/sponsors/`, `config/sponsors.ts`, `content/events/termine.ts`, `docs/sponsoring.md` — 16–20 Pflichttermine je Saison nerven; deutlich weniger Termine mit mehr Gewicht je Termin (Wert beim Verhandeln, Abzug bei Fehlen), Sponsoreinnahmen gesamt etwa gleich.
+- **L-03** Three Stars mit Wirkung · S · Projekt `live-spiel.md` §5 — Moral +1 für den 1. Stern, Sterne-Wertung je Saison im Profil und bei den Ehrungen. Ändert Verhalten → `check:full --save`.
+- **G-08** Keine doppelten Gesichter im selben Kader · S · `core/faces.ts`, `data/generator.ts` — beim Erzeugen der Welt und neuer Spieler ein im Kader schon vergebenes Gesicht neu ziehen.
+- **S-27** Personalnot mit echten U20-Spielern · S–M · `shortage.ts` (S-16) — bei zu dünnem Kader statt anonymer Platzhalter die besten passenden U20-Spieler nachziehen (wie Hochziehen, ohne Kader-/Ausländerregeln). Klären: KI-Vereine haben nur Teamstärken – Platzhalter behalten oder Spieler aus der Teamstärke erzeugen.
+- **T-21** Reiter im Verein neu ordnen · S — „Stadion“ → **„Zuschauer“** (Preise, Dauerkarten, Catering, Aktionen, Sicherheit, Heimspiele), „Halle“ → **„Ausbau“**, „Standort“ → **„Geschäftsstelle“** (Abteilungen, Medienteam, Fanshops, Reisen & Ausrüstung). Umzüge: Ansehen bei Sponsoren → Sponsoren, Fansegmente → Zuschauer, Geldgeber → Finanzen. Tutorial und Handbuch mitziehen.
+- **G-07** Stadtbilder für die 26 Oberliga-Städte (bis dahin Typ-Bilder) · S — *wartet auf Bilder von Matthias*, sonst ohne G-07 liefern.
 
-**Aus Matthias' Test (01.12.2026)**
+## 3 · Balancing-Issues
 
+Mängelliste für die große Balancing-Runde (Fach 4, Schritt 4). Abweichungen aus Grobprüfungen werden hier notiert, nicht sofort gedreht.
 
-- **Personalnot mit echten U20-Spielern** (Wunsch Matthias 03.12.2026): Seit S-01 hat der Manager-Verein echte U17/U20-Kader – bei zu dünnem Kader (Auto-Aufstellung, S-16 `shortage.ts`) statt anonymer Nachwuchs-Platzhalter die besten passenden U20-Spieler nachziehen (wie „Hochziehen“, ohne Kader-/Ausländerregeln). Klären: KI-Vereine haben nur Teamstärken, keine echten Jugendspieler – dort Platzhalter behalten oder aus der Teamstärke einen Spieler erzeugen · S–M
-- **Reiter im Verein neu ordnen** (Wunsch Matthias 03.12.2026, nach S-02b): „Stadion“ umbenennen (Vorschlag **„Zuschauer“**: Preise, Dauerkarten, Catering, Aktionen, Sicherheit, Heimspiele), „Halle“ umbenennen (Vorschlag **„Ausbau“**), „Standort“ wird **„Geschäftsstelle“** (Abteilungen, Medienteam, Fanshops, Reisen & Ausrüstung); was nicht passt, umziehen: Ansehen bei Sponsoren → Sponsoren, Fansegmente → Zuschauer, Geldgeber → Finanzen. Tutorial-Seiten und Handbuch mitziehen · S
+**Werkzeuge:** `scripts/geldfluss.ts` (zwei Stände, gleicher Startwert, 4 Saisons ≈ 5 Min.) · Langzeit `npx tsx scripts/langzeit-check.ts basis|strategie <seed> [saisons]` (3 Welten × 10 Saisons ≈ 11 Min.), Auswertung `langzeit-report.ts`, `betrieb-report.ts`, `stadion-report.ts` · Dashboards „Langzeit-Test Stufe 1/2“ und „Langzeit-Test Stadion“ (Claude-Artefakte)
 
-## 3 · Balancing-Issues (Prio 2, nach den Offenen ToDos)
+**Aktueller Stand Wirtschaft** (nach S-02b-Maßnahmenpaket, 3 Welten × 10 Saisons):
 
-- Langzeit-Test: `npx tsx scripts/langzeit-check.ts basis|strategie <seed> [saisons]`, Auswertung `scripts/langzeit-report.ts`; Berichte als Dashboards „Langzeit-Test Stufe 1/2“ (Claude-Artefakte, 01.12.2026)
-- **Überschüsse Liga 1–3 (03./04.12.2026, Maßnahmenpaket + A/B, Matthias):** gebaut auf `s02b-betrieb`: Ligaumlage 2/1/0,5 %, Lizenzauflagen je Liga mit Frist, Betreibermiete 11 %, KI-Überschuss in die Akademie, **A** Ticket-/Catering-Planung Liga 1 × 1,1 (`CALC.PLAN_TICKETS`), **B** Abfluss im Winter (`business/surplus.ts`, aus: kippt Liga 2/3 ins Minus). Erkenntnis: geplante neue Kosten senken nur den Gehaltsrahmen, wirksam ist nur die Planung. Stand 3 × 10: Ergebnis vom Umsatz 3,4/5,2/3,7 % (vorher 5,9/4,4/3,5), Personalanteil Liga 1 58 %, Sanierungsfälle 4,3 (S-02a 3,7), Insolvenzen 2,3 je Welt (S-02a 1,0). Offen: Liga 2/3 sammeln über die Jahre Geld (in 4 Saisons noch ≈ 0–2 %, nach 10 ≈ 4–5 % – wächst mit der Zeit), Insolvenzen etwas über S-02a (Läufe streuen stark: gleiche Einstellung 1,3–3,0), Nachwuchs-Mindestbetrag vorerst an
-- **S-02b Langzeit (03.12.2026, nach Behebung, 3 Welten × 10 Saisons):** Sanierungsfälle 4,0 je Sommer (S-02a 3,7), Insolvenzen 1,3 je Welt (1,0) – Treiber behoben (KI-Sparspirale, KI-Marketing/GF, Akademie-Falle nach Abstieg), dazu `COSTS.AI_YOUTH_FLOOR` vorerst an. **Entscheidung Matthias offen:** Nachwuchs-Mindestbetrag der KI behalten oder Überschuss in den Ausbau der Akademie lenken (ohne beides fließt das Geld in Gehälter, Sanierungsfälle 6,0). Weiter offen: Ergebnis vom Umsatz Liga 1/2 5,9/4,4 % (Ziel 0–3), Ausbildungs-/Aufsteigervereine in Liga 3 ≈ 20 % der Saisons tief im Minus (S-02a ≈ 9 %), Liga 1 Auslastung 86,2 % (Ziel bis 86), KI übernimmt/baut nie eine Halle (rechnet sich mit heutigen Werten nicht). Werkzeuge: `scripts/geldfluss.ts`, `betrieb-report.ts`
-- **Langzeit Stadion (03.12.2026, 3 Welten × 15 Saisons, Dashboard „Langzeit-Test Stadion“):** (1) **Nachfrage driftet nach oben** – ohne Ausbau sind in Saison 15 66–68 % der Heimspiele ausverkauft (Start 6–14 %), Auslastung 93–95 % statt Ziel 82/78/72; mit KI-Ausbau 27–42 %, Auslastung 82–91 % → Fanbasis-/Nachfrage-Drift prüfen. (2) **Liga 1 kann kaum wachsen:** Betreiberhallen (ab 8.000 Plätzen) dürfen keine Tribünen bauen → Ø Plätze Liga 1 bleibt ≈ 8.200 trotz 42 % ausverkauft; Vorschlag für S-02b: Betreiber baut selbst aus und erhöht die Miete. (3) KI baut nie Logen, übernimmt keine Halle, baut nie neu (Bedingungen zu streng). (4) Mit Ausbau Ergebnis Liga 1/2 3,7/3,2 % vom Umsatz (Ziel 0–3; ohne 2,9/1,3). (5) Unterhalt steigt bis Saison 15 auf 2,4/3,8/3,6 % des Etats (Liga 1/2/3). (6) Sanierungsfälle Ø 5,8–6,2 je Sommer und Insolvenzen 1,1–1,8 je Welt liegen über 15 Saisons in beiden Varianten über dem Ziel – unabhängig vom Stadion, erst ab Saison 10+ sichtbar
-- **S-02a Wirkungen (03.12.2026):** Langzeit (1 Welt × 5 Saisons) Liga 1 Ergebnis 4,2 % vom Umsatz (vorher 2,5 %; Ziel 0–3) – Mehreinnahmen aus Presse/Komfort/VIP der gut ausgestatteten Liga-1-Hallen werden noch nicht voll ausgegeben; Kennzahlen Saison 1: Liga 1 Ø Stärke −0,15, Heimsiege −0,9 Punkte. In der großen Balancing-Runde prüfen
-- **S-02a Grobprüfung (03.12.2026):** Unterhalt der Anlagen (`VENUE.UPKEEP_SHARE` 0,06 ≈ 1,5 % des Etats) senkt die Ø Spielerstärke in Liga 2 um 0,20 (ohne Unterhalt ±0), Liga 1/3 unverändert – gewollter Geldabfluss, Stärke in der großen Balancing-Runde prüfen (ggf. Start-Ausstattung Liga 2 oder Satz senken)
-- **S-01a Grobprüfung (03.12.2026):** Liga 3 Ø Spielerstärke −0,18 und Saisonergebnis −19 T€ (KI-Übernahmen ohne Ligabonus, Mindestkosten der Akademie über dem bisherigen Nachwuchsbetrag kleiner Vereine) – in der großen Balancing-Runde prüfen
+| Kennzahl | Liga 1 / 2 / 3 | Ziel | Vorher |
+|---|---|---|---|
+| Ergebnis vom Umsatz | 3,4 / 5,2 / 3,7 % | 0–3 % | 5,9 / 4,4 / 3,5 % (S-02b vor Paket) |
+| Personalanteil | 58 % / – / – | 55–65 % | 59 % |
+| Sanierungsfälle je Sommer | 4,3 | ≤ 3 | S-02a 3,7 |
+| Insolvenzen je Welt | 2,3 (Läufe streuen 1,3–3,0) | ≤ 1 | S-02a 1,0 |
+| Auslastung Liga 1 | 86,2 % | bis 86 % | |
 
-## 4 · Als Nächstes (beschlossen, Reihenfolge fest)
+**B-1 Überschüsse wachsen über die Jahre** — Liga 2/3 nach 4 Saisons ≈ 0–2 %, nach 10 Saisons ≈ 4–5 % vom Umsatz. Mit Stadionausbau Liga 1/2 3,7/3,2 % (S-02a-Wirkungen allein: Liga 1 4,2 %) – Mehreinnahmen aus Plätzen, Presse, Komfort, VIP werden nicht voll ausgegeben. Erkenntnis aus dem Maßnahmenpaket: geplante neue Kosten senken nur den Gehaltsrahmen, wirksam ist nur die Planung (`CALC.PLAN_TICKETS`). Abfluss im Winter (`business/surplus.ts`) gebaut, aber aus – kippt Liga 2/3 ins Minus.
 
-Fahrplan Matthias 03.12.2026 (Rücksprungpunkt davor: `release/v1.02`). Schritte 1–4 je mit **Grobprüfung** (`check:full`, Labor `schnell`, kurzer Langzeit-Lauf: nur „nichts kippt“ – keine Insolvenzwelle, Ligastärke stabil, Zuschauer plausibel); Abweichungen nicht sofort drehen, sondern in Fach 3 notieren.
+**B-2 Sanierungsfälle und Insolvenzen zu hoch** — siehe Tabelle; über 15 Saisons Ø ≈ 6 Sanierungsfälle je Sommer und 1–2 Insolvenzen je Welt, unabhängig vom Stadion, erst ab Saison 10+ sichtbar → Langzeit-Tests künftig über 15 Saisons. Ausbildungs-/Aufsteigervereine in Liga 3 in ≈ 20 % der Saisons tief im Minus (S-02a ≈ 9 %).
 
-1. **S-01** Jugendarbeit (mit **W-05** Nachwuchs) · L · Konzept entschieden 03.12.2026: Projekt `jugendarbeit.md`. Zwei Lieferungen: **S-01a Kern** (Zulauf/Talent/Entwicklung mit Hebeln Wohnraum, Jugendscouts, Nachwuchstrainer, Eiszeit/zweite Eisfläche, Leistungszentrum, Ausrüstung; U17/U20 mit echten Spielern nur bei Manager-Vereinen, leichte Ligen mit Auf-/Abstieg, Hochziehen temporär (max. 3, außerhalb der Kaderregeln) oder per Vertrag, Abbrecher, Meldungen, Oberfläche „Nachwuchs“) → **S-01b Tiefe** (Basis U9–U15, Ausbildungsphilosophie, Charakterzüge, Abwerbung beide Richtungen + Ausbildungsentschädigung, Events, Feed, Magazin). Prüfen: `pnpm sim seasons 10` (Ligastärke, Alter stabil), `perf-check`
-2. **S-02** Stadion und gesamte Wirtschaft · L · Konzept Projekt `stadionausbau.md` (Matthias 03.12.2026: jede Einnahme/Ausgabe an eine Entscheidung knüpfen). **S-02a** Halle & Ausbau – siehe Fach 1. **S-02b** Betrieb & Geschäftsstelle (Oberfläche: Matthias 03.12.2026 – Reiter Verein › Standort umbauen und die Geschäftsstelle dort unterbringen, nicht im Stadion, das ist sonst zu voll): Abteilungen in Stufen (Vertrieb/Ticketing, Marketing/Medien, Fanbetreuung, Verwaltung) statt `OFFICE_SHARE`/`MARKETING_SHARE`, Sicherheitsdienst (Spieltagsbetrieb), Reisen (Bus/Übernachtung/Flug), eigenes Medienteam (Presseraum verstärkt die Medienabteilung), S-25 (Mali relativ zur Liga; KI-Ausbau ist seit 03.12.2026 in S-02a); **Fanshop als Verkaufsstellen** (Halle, Innenstadt, Online statt nur Größe); übrige „Prozent vom Etat“-Posten abbauen (Nachwuchs-Mindestbetrag KI, Verwaltung, Ausrüstung). Prüfen: `npx tsx scripts/econ-check.ts 4 2026`, `pnpm sim seasons 10`
-3. **W-15** Ruhe im Verein · L · nach S-02, weil die Ruhe an Wirtschaftsentscheidungen hängt (z. B. wenig Öffentlichkeitsarbeit → Unruhe); Teil (1) „alle Ein-/Ausgabequellen steuerbar“ ist in S-02 aufgegangen (Matthias 03.12.2026)
-4. **S-22** Simulierte ausländische Ligen · L · Details siehe Eintrag unten (Fach 6 → hierher verschoben)
-5. **Zeit-Paket:** **T-20** Tagesschritt (Variante B) + **Sommerpause in Wochen statt Phasen** (Phasen werden Termine in bestimmten Wochen, gleiche Uhr ohne Spiele; Matthias: Phasen sind ein Bruch im Spiel) + **S-03** Transfermarkt in der Sommerpause · L
-6. **Große Balancing-Runde** · L · vorher Zielwerte um Jugend, Stadion, Ruhe im Verein und Auslandsmarkt ergänzen; Mängelliste aus Fach 3. Aus dem Langzeit-Test Stadion (03.12.2026, 3 Welten × 15 Saisons, Matthias: für die Balancing-Runde festhalten):
-   - **Nachfrage-Drift:** Fanbasis/Nachfrage wachsen über die Jahre zu stark – ohne Ausbau in Saison 15 zwei Drittel der Heimspiele ausverkauft, Auslastung 93–95 % (Ziel 82/78/72 %); auch mit Ausbau darüber. Ursache suchen (Fanbasis-Zuwachs bei voller Halle, Marketing, Komfort), Ziel: Auslastung bleibt langfristig im Zielband
-   - **Liga 1 ohne Wachstum:** Betreiberhallen dürfen keine Tribünen bauen → Liga 1 bleibt bei Ø 8.200 Plätzen trotz 42 % ausverkauft. Lösung in S-02b (Betreiber baut aus, Miete steigt) oder Regel lockern
-   - **Ergebnis zu hoch mit Ausbau:** Liga 1/2 3,7/3,2 % vom Umsatz (Ziel 0–3) – Mehreinnahmen aus Plätzen und Räumen in die Etatplanung bzw. Ausgaben lenken
-   - **Unterhalt steigt** auf 2,4/3,8/3,6 % des Etats (Liga 1/2/3) – prüfen, ob gewollt (`VENUE.UPKEEP_SHARE`), Personalanteil Liga 2/3 liegt ohnehin unter dem Ziel
-   - **KI-Bauverhalten:** viele Räume, keine Logen, keine Übernahme, kein Neubau – Bedingungen (`AI_VENUE`) und Höchststufen je Liga justieren
-   - **Langer Zeitraum:** Sanierungsfälle Ø ≈ 6 je Sommer und 1–2 Insolvenzen je Welt über 15 Saisons (Ziel ≤ 3 bzw. ≤ 1), unabhängig vom Stadion – Langzeit-Tests künftig über 15 Saisons fahren
-   - **Schnelle Simulationsinstrumente zuerst bauen** (Matthias 03.12.2026): statt immer 10–15 ganzer Saisons Werkzeuge, die nur einen Aspekt prüfen und in Minuten laufen – z. B. Wirtschaft ohne Spielengine (Ergebnisse aus Stärke gewürfelt), Geldfluss-Vergleich zweier Stände (`scripts/geldfluss.ts` als Anfang), Plan-gegen-Ist je Posten, Fanbasis-/Nachfrage-Drift, Sanierungs-/Insolvenzrisiko je Vereinstyp; Ziel: Varianten in < 5 Min. vergleichen, Langzeit-Läufe nur zur Bestätigung
-   - **Offene Wirtschaftsbefunde aus S-02b:** Überschuss Liga 2/3 wächst über die Jahre (nach 10 Saisons ≈ 4–5 % vom Umsatz), Insolvenzen 2,3 je Welt (S-02a 1,0; Läufe streuen 1,3–3,0), Nachwuchs-Mindestbetrag der KI (`COSTS.AI_YOUTH_FLOOR`) behalten oder ersetzen – Details Fach 3
-   - **Strategie-Vergleich Infrastruktur (Wunsch Matthias 03.12.2026):** mehrere Langzeit-Läufe über 15 Saisons mit **gleichem Verein und gleichem Zufallsschlüssel**, nur die Strategie des Vereins unterscheidet sich: (a) „gar nichts“ – jeder Euro in Spieler, alles andere so niedrig wie erlaubt (nur Pflicht/Lizenz), (b) alle Upgrades ohne Platzausbau (Räume, Komfort, Abteilungen stark), (c) voller Ausbau inkl. Plätze, soweit bei normalem Spielbetrieb möglich. Vergleich: Cashflow je Saison, Kaderstärke, Kaderalter, Saisonergebnisse (Platzierungen) in Saison 10–15. Umsetzung als neuer Strategie-Modus im Labor (`lab/run.ts`, `langzeit-check.ts strategie`)
-   - Daten und Diagramme: Dashboard „Langzeit-Test Stadion“ (Claude-Artefakt), Auswertung `npx tsx scripts/stadion-report.ts`
-7. Danach kleinere Sachen, Bugs, Kosmetik, Feinjustierung Balancing
+**B-3 Nachfrage-Drift** — Fanbasis/Nachfrage wachsen zu stark: ohne Ausbau in Saison 15 66–68 % der Heimspiele ausverkauft (Start 6–14 %), Auslastung 93–95 % (Ziel 82/78/72 %); mit KI-Ausbau 27–42 % ausverkauft, Auslastung 82–91 %. Ursache suchen (Fanbasis-Zuwachs bei voller Halle, Marketing, Komfort).
 
-Details der verschobenen Einträge:
-- **W-15** Wirtschaft mit Stellhebeln und „Ruhe im Verein“ (Idee Matthias 02.12.2026, große Sache, zusammen mit S-02) · L · (1) **Alle Ein- und Ausgabequellen beeinflussbar**: für jede Quelle (Tickets, Catering, Fanshop, Sponsoren, Medien, Geschäftsstelle, Marketing, Pressearbeit, Nachwuchs, Medizin, Reisen, Halle …) eine Entscheidung mit Wirkung, Logiken dafür erst gemeinsam ausdenken. (2) Damit Sparen spürbar wird (z. B. unterfinanzierte Geschäftsstelle, schlechte Pressearbeit): neuer Wert **„Ruhe im Verein“ 1–100** (100 = totale Ruhe). Viel Ruhe: Spieler schätzen das, bessere Moral, Spieler kommen gern (Markt). Viel Unruhe: Moral sinkt, mehr Disziplinlosigkeiten (Strafen, Events), Spieler wollen nicht kommen, negative Events häufiger, Fanbasis baut schneller ab usw. Vorher klären: Treiber (Finanzen, Ergebnisse, Vorstand, Mäzen, Presse, Trainerwechsel, Kabinenzoff), Wirkungsstärke, Anzeige ohne Engine-Zahlen, Verhältnis zu Fanstimmung/Vorstandsvertrauen; KI-Vereine gleich behandeln
-- **S-22** Simulierte ausländische Ligen (Idee Matthias 02.12.2026) · L · Vereinfachte Simulation ausländischer Ligen (nur Ergebnisse und Spielerwerte, keine volle Engine), in denen die Ausländer tatsächlich unter Vertrag stehen. Folge für den Transfermarkt: kaum noch Vereinslose – Spieler kommen per Wechsel (Ablöse/Ausstiegsklausel, Vertragsende) aus diesen Ligen, nicht aus einem großen Pool vereinsloser Spieler; soll die Wirtschaft entlasten (weniger Billig-Angebote, ersetzt S-17 „Vereinslose wechseln ins Ausland“ und den Pool-Puffer `FREE_AGENTS.POOL_BUFFER`). Dieselbe vereinfachte Simulation später ggf. für Nachwuchsligen nutzen – Reihenfolge (erst Jugend oder erst Ausland) offen. Vorher klären: welche Länder/Ligen, wie viele Vereine, Stärke je Liga, Ablösesummen, Wechsel deutscher Spieler ins Ausland. Passt zu S-03 (Transfermarkt in der Sommerpause), W-10 (Wirtschaft) und S-01 (Jugendarbeit)
-- **T-20** Zeitablauf in Tagesschritten (Idee Matthias 03.12.2026, noch in Überlegung): Knopf „Weiter bis zum nächsten Spiel/Ereignis“, Tag für Tag, Wochenstreifen füllt sich Kästchen für Kästchen, Halt mitten in der Woche bei Entscheidungen. Stufen: A nur Anzeige (S) · **B echter Tagesschritt, Training bleibt wochenweise (M–L, Empfehlung)** – `beforeKickoff` (`core/matchday.ts`) in Tagesschritt zerlegen: Heilung am Tag, Termine am Tag (`TerminPlanSchema.day`), Zufallsereignis mit festem Wochentag, Monatsabschluss am Monatsende; Langzeit-Test, `perf-check`; bereitet Multiplayer-Zeitplan vor · C alles täglich inkl. Training/Frische/Markt (L, Balancing-Runde). Vorher klären: Haltepunkte (nur Spiel + Entscheidung oder auch Angebote/Verletzungen/Rückkehrer), sichtbares Ticken oder Durchlauf · M–L
+**B-4 Stadion und KI-Bauverhalten** — Liga 1 wächst nur über Betreiber-Ausbau (seit S-02b möglich; vorher Ø 8.200 Plätze trotz 42 % ausverkauft – nachmessen). KI übernimmt nie eine Halle und baut nie neu (rechnet sich mit heutigen Werten nicht, Bedingungen `AI_VENUE` zu streng). Unterhalt steigt bis Saison 15 auf 2,4/3,8/3,6 % des Etats – prüfen, ob gewollt (`VENUE.UPKEEP_SHARE`).
 
-Ganz am Ende: **G-02** Sponsoren auf Bande und Eis · M (Logos und Vorlagen liegen bereit) · **G-03** Sound-Paket 2 · S (Dateien liefert Matthias, Liste im Projekt `sound-liste.md`)
+**B-5 Spielerstärke nach S-01/S-02** — Liga 2 Ø Stärke −0,20 durch Unterhalt (≈ 1,5 % des Etats; ggf. Start-Ausstattung Liga 2 oder Satz senken). Liga 3 Ø Stärke −0,18 und Saisonergebnis −19 T€ (KI-Übernahmen ohne Ligabonus, Akademie-Mindestkosten über altem Nachwuchsbetrag kleiner Vereine). Liga 1 (S-02a) Ø Stärke −0,15, Heimsiege −0,9 Punkte.
+
+**Entscheidung offen (Matthias):** Nachwuchs-Mindestbetrag der KI (`COSTS.AI_YOUTH_FLOOR`, vorerst an) behalten oder Überschuss in den Ausbau der Akademie lenken? Ohne beides fließt das Geld in Gehälter (Personalanteil Liga 1 66 %, Sanierungsfälle 6,0).
+
+## 4 · Als Nächstes (Reihenfolge fest)
+
+Fahrplan Matthias 03.12.2026. Schritte 1–3 je mit **Grobprüfung** (`check:full`, Labor `schnell`, kurzer Langzeit-Lauf: nichts kippt – keine Insolvenzwelle, Ligastärke stabil, Zuschauer plausibel); Abweichungen in Fach 3 notieren.
+
+1. **W-15** Ruhe im Verein · L
+2. **S-22** Simulierte ausländische Ligen · L
+3. **Zeit-Paket** · L — **T-20** Tagesschritt (Variante B) + **Sommerpause in Wochen statt Phasen** (Phasen werden Termine in bestimmten Wochen; Matthias: Phasen sind ein Bruch im Spiel) + **S-03** Transfermarkt in der Sommerpause (passt zu S-26)
+4. **Große Balancing-Runde** · L — Mängelliste = Fach 3
+5. Danach kleinere Sachen, Bugs, Kosmetik, Feinjustierung Balancing
+6. Ganz am Ende: **G-02** Sponsoren auf Bande und Eis · M (Logos und Vorlagen liegen bereit) · **G-03** Sound-Paket 2 · S (Projekt `sound-liste.md`)
+
+**W-15 Ruhe im Verein** (Idee Matthias 02.12.2026): neuer Wert 1–100 (100 = totale Ruhe), damit Sparen spürbar wird. Viel Ruhe: bessere Moral, Spieler kommen gern. Unruhe: Moral sinkt, mehr Disziplinlosigkeiten und negative Events, Spieler wollen nicht kommen, Fanbasis baut schneller ab. Kommt nach S-02, weil die Ruhe an Wirtschaftsentscheidungen hängt (z. B. wenig Öffentlichkeitsarbeit → Unruhe); „alle Ein-/Ausgabequellen steuerbar“ ist in S-02 aufgegangen. *Vorher klären:* Treiber (Finanzen, Ergebnisse, Vorstand, Mäzen, Presse, Trainerwechsel, Kabinenzoff), Wirkungsstärke, Anzeige ohne Engine-Zahlen, Verhältnis zu Fanstimmung und Vorstandsvertrauen, KI-Vereine gleich behandeln.
+
+**S-22 Ausländische Ligen** (Idee Matthias 02.12.2026): vereinfachte Simulation (nur Ergebnisse und Spielerwerte), in der die Ausländer unter Vertrag stehen → kaum noch Vereinslose, Spieler kommen per Wechsel (Ablöse, Ausstiegsklausel, Vertragsende); entlastet die Wirtschaft, ersetzt S-17 und `FREE_AGENTS.POOL_BUFFER`. Später ggf. auch für Nachwuchsligen. *Vorher klären:* Länder/Ligen, Vereinszahl, Stärke je Liga, Ablösesummen, Wechsel deutscher Spieler ins Ausland.
+
+**T-20 Tagesschritt** (Idee Matthias 03.12.2026): Knopf „Weiter bis zum nächsten Spiel/Ereignis“, Wochenstreifen füllt sich Tag für Tag, Halt mitten in der Woche bei Entscheidungen. Variante B: `beforeKickoff` (`core/matchday.ts`) in Tagesschritte zerlegen – Heilung, Termine (`TerminPlanSchema.day`), Zufallsereignis mit festem Wochentag, Monatsabschluss am Monatsende; Training bleibt wochenweise; bereitet den Multiplayer-Zeitplan vor. (A nur Anzeige · S; C alles täglich · L.) *Vorher klären:* Haltepunkte, sichtbares Ticken oder Durchlauf.
+
+**Große Balancing-Runde – Aufgaben:**
+- Zielwerte um Jugend, Stadion, Ruhe im Verein und Auslandsmarkt ergänzen
+- **Schnelle Simulationsinstrumente zuerst** (Matthias 03.12.2026): Werkzeuge, die nur einen Aspekt prüfen und in Minuten laufen – Wirtschaft ohne Spielengine (Ergebnisse aus Stärke gewürfelt), Geldfluss-Vergleich (`geldfluss.ts` als Anfang), Plan gegen Ist je Posten, Fanbasis-/Nachfrage-Drift, Sanierungs-/Insolvenzrisiko je Vereinstyp. Ziel: Varianten in < 5 Min. vergleichen, Langzeit-Läufe nur zur Bestätigung
+- **Strategie-Vergleich Infrastruktur** (Matthias 03.12.2026): gleicher Verein, gleicher Zufallsschlüssel, 15 Saisons, nur die Strategie unterscheidet sich – (a) nur Pflicht/Lizenz, jeder Euro in Spieler, (b) alle Upgrades ohne Platzausbau, (c) voller Ausbau inkl. Plätze. Vergleich in Saison 10–15: Cashflow, Kaderstärke, Kaderalter, Platzierungen. Als Strategie-Modus im Labor (`lab/run.ts`, `langzeit-check.ts strategie`); S-18 dabei miterledigen
 
 ## 5 · Ideen – bald (gewollt, Einplanung offen)
 
-- **S-26** „Geheimtipp“ von ausländischen Spielerberatern (Idee Matthias 03.12.2026, für den Umbau der Sommerpause-Transfers, passt zu S-03/S-22): ein paar Mal je Sommer Anrufe von Beratern mit einem „Hidden Gem“ und Video. Selbst scouten geht nicht – nur die Einschätzung der eigenen Scouts, je nach Scout-Qualität mehr oder weniger treffsicher. Der Spieler ist Schnäppchen oder Flop. Angebot: **Probetraining/Try-out** (teurer; Risiko: ist er wirklich gut, geht er danach zu einem anderen Verein in Europa) oder **voller Vertrag** (Risiko Flop). Geringe, aber echte Chance auf einen echten Glücksgriff · M · Vorher klären: Häufigkeit, Verteilung Schnäppchen/Flop, Kosten Probetraining, Wechselchance nach gutem Probetraining, Meldungsart/Fenster
-- **S-25** Mali relativ zur Liga verschärfen (Idee Matthias 03.12.2026): Liegt ein Raum weit unter dem Ligaschnitt (z. B. Kabine, Kioske, Komfort), wird der Malus größer – zusätzlich zur absoluten Messung · S–M · `venue/effects.ts`; sinnvoll zusammen mit KI-Ausbau (S-02b), sonst gibt es keinen Ligaschnitt, der sich bewegt
-
-- **S-23** Leistung wirkt auf die Entwicklung (Wunsch Matthias 03.12.2026): am Saisonende auf Basis des Notenschnitts auf-/abwerten („hat seine Leistung nicht gebracht“ / „hat sein Limit verschoben“, Potenzial) · M · nach L-02; erst im Labor messen (Balancing)
-- **S-24** Spielertypen (Idee Matthias 03.12.2026): jedem Spieler aus seinen Attributen einen Typ zuweisen, damit der Manager passende Spieler schneller findet – z. B. Stürmer mit hohem Positionsspiel und Defensivwerten = „Defensivstürmer“, starker Schuss bei sonst normalen Werten = „Sniper“, dazu etwa Spielmacher, Powerforward, Offensivverteidiger, Abwehrturm, Allrounder; Torhüter nach Stil. Anzeige im Profil und in den Kaderlisten, Filter in Markt/Scouting · M · Vorher klären: Typen-Katalog und Schwellen (als Daten, `config/`), höchstens ein Haupttyp je Spieler, rein darstellend
-- **X-12b** Entwickler-Labor ausbauen (nach Bedarf): weitere Stellschrauben in den Katalog, Ergebnisse speichern und Szenarien vergleichen, Strategie-Läufe (Stufe 2) im Browser · M · gehört zu **X-07**
-- **X-13** Grundlage Admin-Editor (Review 3): Inhaltsformat der Events (`content/events/format.ts`) zusätzlich als Zod-Schema (Prüfung zur Laufzeit), Inhaltspakete als JSON einbinden; **Verletzungsarten als Katalog** statt Aufzählung im Schema (`INJURY_KINDS` + Tabelle `INJURY` in `injuries.ts`, Migration) · M–L · sinnvoll vor L-07 (Posts gleich im Editor-Format) und S-21; Editor-Oberfläche danach 2–3 Sitzungen (X-07)
-- Bei **L-04** `LiveMatch` (353 Zeilen) zerlegen – Review 3 (`Matchday` mit T-19 zerlegt)
-
-- **T-10** Seitenleisten am Desktop: links/rechts dauerhaft Tabelle der eigenen Liga und die nächsten Spiele (Matthias 01.12.2026: „mehr immersive, als für die Tabelle immer wo hin klicken“) · M · Vorher klären: welche Seite was, kompakte Tabelle (Platz, Team, Spiele, Punkte; eigener Verein hervorgehoben), wie viele nächste Spiele, ab welcher Breite (Handy/Tablet ohne Leisten), einklappbar? Mit **T-09** zusammen denken: Aufstellung braucht Breite → dort Leisten ggf. eingeklappt. Bildschirmfotos aller Reiter · zurückgestellt (Matthias 02.12.2026: erst Woche-Seite nach Entwurf, dann neu bewerten)
-- **E-01** Mäzen-Events: seltene Wünsche des Mäzens (Lieblingsspieler in Reihe 1, Trainer entlassen, Spieler holen/halten, Mindestplatz bis Stichtag, Auftritt bei seiner Firma); nicht erfüllt → Mäzen-Stimmung sinkt (`club.backer.mood`). Als Events nach `events-anleitung.md`, Häufigkeit in `config/` · M
-- **E-02** Zusätzliche Spieler-Events, auch interaktiv, mit Wirkung auf Form und Moral: mehr Eiszeit/Reihe 1, Heimweh (Import), Familienereignis, Kabinenzoff, Partynacht in der Zeitung, Interview, Formkrise, vorzeitiges Vertragsgespräch, Jubiläum, Kapitän spricht für die Mannschaft – über bestehende Werte · M
-- **L-04** Zuschauer und Stimmung im Live-Ticker · M
-- **W-06** Sponsoren mit Bedingungen · M
+*Markt und Kader*
+- **S-26** „Geheimtipp“ ausländischer Spielerberater · M — ein paar Anrufe je Sommer mit „Hidden Gem“ und Video; Einschätzung nur über eigene Scouts (treffsicher nach Qualität); Schnäppchen oder Flop; Probetraining (teurer, Risiko: guter Spieler geht danach woanders hin) oder voller Vertrag (Risiko Flop). Passt zu S-03/S-22. *Klären:* Häufigkeit, Verteilung, Kosten, Wechselchance, Meldungsart
+- **S-23** Leistung wirkt auf die Entwicklung · M — am Saisonende nach Notenschnitt auf-/abwerten (Potenzial); erst im Labor messen
+- **S-24** Spielertypen · M — Typ aus Attributen (Defensivstürmer, Sniper, Spielmacher, Powerforward, Offensivverteidiger, Abwehrturm, Allrounder; Torhüter nach Stil), höchstens ein Haupttyp, rein darstellend; Profil, Kaderlisten, Filter in Markt/Scouting; Katalog und Schwellen in `config/`
+- **S-25** Mali relativ zur Liga verschärfen · S–M · `venue/effects.ts` — liegt ein Raum weit unter dem Ligaschnitt, wird der Malus größer (zusätzlich zur absoluten Messung)
 - **S-04** Vertragsgespräche mit Staff ausbauen, Ersatzlizenz bei Langzeitverletzung · M
-- **G-04** Grafik: Wappen-Upload/Platzhalter (10 Wappen in `images/crests/`), Trikot-Vorlagen, Reserve-Sponsoren aus Paket 12, Porträts in Markt-/Scouting-/Staff-Listen, Sommerpause-Seiten, Datenwerkstatt · M
+
+*Events und Live-Spiel*
+- **E-01** Mäzen-Events · M — seltene Wünsche (Lieblingsspieler in Reihe 1, Trainer entlassen, Spieler holen/halten, Mindestplatz, Firmenauftritt); nicht erfüllt → `club.backer.mood` sinkt; als Events nach `events-anleitung.md`
+- **E-02** Zusätzliche Spieler-Events, auch interaktiv · M — Eiszeit/Reihe 1, Heimweh, Familie, Kabinenzoff, Partynacht, Interview, Formkrise, vorzeitiges Vertragsgespräch, Jubiläum, Kapitän spricht; über bestehende Werte
+- **L-04** Zuschauer und Stimmung im Live-Ticker · M — dabei `LiveMatch` (353 Zeilen) zerlegen
+- **W-06** Sponsoren mit Bedingungen · M
+
+*Oberfläche und Grafik*
+- **T-10** Seitenleisten am Desktop (Tabelle der eigenen Liga, nächste Spiele) · M — zurückgestellt (Matthias 02.12.2026: erst Woche-Seite neu bewerten); mit T-09 zusammen denken. *Klären:* Inhalte je Seite, ab welcher Breite, einklappbar
+- **G-04** Grafik · M — Wappen-Upload/Platzhalter (10 Wappen in `images/crests/`), Trikot-Vorlagen, Reserve-Sponsoren aus Paket 12, Porträts in Markt-/Scouting-/Staff-Listen, Sommerpause-Seiten, Datenwerkstatt
+
+*Technik*
+- **X-13** Grundlage Admin-Editor · M–L — Event-Format (`content/events/format.ts`) als Zod-Schema, Inhaltspakete als JSON, Verletzungsarten als Katalog (`INJURY_KINDS` + Tabelle in `injuries.ts`, Migration); vor L-07 und S-21, Editor-Oberfläche danach (X-07)
+- **X-12b** Entwickler-Labor ausbauen (nach Bedarf) · M — weitere Stellschrauben, Ergebnisse speichern/vergleichen, Strategie-Läufe im Browser; gehört zu X-07
 
 ## 6 · Ideen – später
 
-- **L-09** Noten-Liste in Statistiken mit Positionsfilter (Stürmer/Verteidiger/Torhüter): Stürmer mit vielen Punkten dominieren die Saisonschnitte · S
-- **L-08** Magazin „Eiszeit“ erweitern: Gerüchteküche, Lazarett, Zuschauer-Ecke, Blick in die anderen Ligen, Leserbriefe, Interviews mit Auswahl, Wirkung auf Fanstimmung · M · Projekt `magazin-eiszeit.md`
-- **S-19** Vertragsauflösung gegen Abfindung (50 % der Restkosten) auch für den Manager (Idee Matthias 01.12.2026; KI nutzt sie seit Balancing 2) · M · geparkt (Matthias 01.12.2026)
-- **L-05** Verletzung mitten im Spiel mit Ticker und Szene (Engine-Änderung, verändert Ergebnisse)
-- **S-05** Rivalitäten in der Datenwerkstatt
-- **S-07** Testspiele gegen Gäste oder Turniere
+- **L-09** Noten-Liste in Statistiken mit Positionsfilter · S
+- **L-08** Magazin „Eiszeit“ erweitern (Gerüchteküche, Lazarett, Zuschauer-Ecke, andere Ligen, Leserbriefe, Interviews mit Auswahl) · M · Projekt `magazin-eiszeit.md`
+- **L-05** Verletzung mitten im Spiel mit Ticker und Szene (Engine-Änderung)
+- **S-19** Vertragsauflösung gegen Abfindung auch für den Manager · M · geparkt (Matthias 01.12.2026)
+- **S-05** Rivalitäten in der Datenwerkstatt · **S-07** Testspiele/Turniere · **S-08** Mehrere Spielstände · **S-09** Manager-Karriere mit Vereinswechsel · **S-10** Entwicklung der Charakterzüge
 - **G-05** Sponsoren auf Ärmel und Helm, Texturen
 - **E-04** Pressekonferenz (`mediaDay.ts`) und Sommerpläne (`summerPlans.ts`) als Daten
-- **S-08** Mehrere Spielstände
-- **S-09** Manager-Karriere mit Vereinswechsel (auch nach Entlassung)
-- **S-10** Entwicklung der Charakterzüge über die Karriere
-- **X-05** Multiplayer (Server, Accounts, private Ligen) · Zeitablauf (Matthias 03.12.2026): Server schaltet nach festem Takt weiter, offene Entscheidungen übernimmt nach der Frist der Co-Trainer; **Bereit-Knopf** – haben alle Manager ihre Eingaben gemacht, geht es vor der Frist weiter
+- **X-05** Multiplayer (Server, Accounts, private Ligen) — Server schaltet nach festem Takt weiter, nach der Frist entscheidet der Co-Trainer; Bereit-Knopf: haben alle Manager eingegeben, geht es früher weiter
 - **X-06** App-Version: erst PWA, dann Tauri (Leitplanken in `CLAUDE.md`)
-- **X-07** V2: Entwickler-Editor für Parameter und Inhalte (außerhalb des Spiels, nur für Entwickler)
-- **X-08** Mehrsprachigkeit (dann UI-Texte zentralisieren)
+- **X-07** V2: Entwickler-Editor für Parameter und Inhalte (außerhalb des Spiels)
+- **X-08** Mehrsprachigkeit
 
 ## 7 · Beobachten
 
-- **M-08** (neu 03.12.2026, aus L-02) Torhüterstärke wirkt in der Engine über xG hinaus nur schwach: Noten der Torhüter hängen kaum an ihrer Stärke (Zusammenhang ≈ 0,3–0,45, Ø Note Viertel schwach → stark 3,5 → 3,3), bei Feldspielern deutlich (3,8 → 2,8). Erst messen (Fangquote nach Torhüterstärke bei gleichem xG), dann ggf. Engine · S · `scripts/noten-check.ts`
-- **M-07** (beobachten, Matthias 02.12.2026) Kantersiege: Spielstandseffekt ab 4 Toren eingebaut (02.12.2026), 10+ Tore jetzt 8,5–9,3 % (Ziel ≤ 8) – beobachten; falls nötig Torhüter-Tagesform oder Leistungsspanne der Oberliga prüfen. Liga 1 hat weiter ≈ 7 % mehr Schussversuche, Bezug Kaderdurchschnitt für Disziplin/Ausdauer/Abpraller brachte nichts · S · Labor, `docs/kalibrierung.md`
-- **X-04** (opportunistisch, Matthias 02.12.2026: nur mit erledigen, wenn wir den Wert ohnehin anfassen; zuletzt `MISS_ACC`, `BLOWOUT_*`) Feste Zahlen aus Engine (`engine/shots.ts`, `phases.ts`, `modifiers.ts`), Entwicklung (`development.ts`), Spielerpräferenzen (`market/valuation.ts`), Training (`training.ts`), Weltgenerator (`data/generator.ts`) nach `config/` – nur, wenn dort gedreht werden soll · M
-- **S-18** (geparkt, Matthias 02.12.2026: beim nächsten Strategie-Lauf mit erledigen, betrifft nur das Prüfskript, nicht das Spiel) Strategien nach Balancing 2: All-in steigt in Liga 2 dreimal auf (Kontrolle 1) – das Skript erhöht den Gehaltsrahmen selbst, die 5 %-Regel greift dort nicht; Endkonto −3,4 Mio. € gegenüber unverändert · S · Messung anpassen (Ausgaben über dem Rahmen statt höherer Rahmen)
-- **M-06** (beobachten) Aufsteiger hält Liga 1 73 %, Liga 2 69 % (Langzeit-Test 02.12.2026). **Ziel angepasst nach echter Bilanz** (Matthias 02.12.2026): Liga 1 60–80 %, Liga 2 70–90 % – DEL seit 2021: 2 von 3 Aufsteigern im 1. Jahr gehalten (Bietigheim, Frankfurt; Dresden abgestiegen), DEL2 seit 2017 ≈ 85–90 % (nur Deggendorf 2019 direkt wieder runter). Liga 2 liegt knapp darunter – beobachten
-- **W-14** (beobachten) Langzeit-Test 02.12.2026 (5 Welten × 10 Saisons, vorher → jetzt): Ergebnis vom Umsatz Liga 1/2/3 0,6/3,6/3,2 → 1,9/1,4/1,4 % (alle im Ziel), Personalanteil Liga 1 64 → 60 %, Sanierungsfälle Ø 2,8 → 3,0 (max 8 → 9), Insolvenzen gleich (0,4 je Welt), Vereine im Minus Liga 3 20 → 24 % (Grenze 25). Auffällig: verschiedene Meister Liga 1 in 10 Saisons 5,2 → 4,2 (Großstädte stärker?) und Aufsteiger hält Liga 1 76 → 84 % (M-06). Erste Saison Liga 1: Etat −5 %, Ergebnis +4,7 %
-- **W-10** (beobachten, Matthias 01.12.2026) Wirtschaft, Stand Langzeit-Test nach W-12/W-13 (5 Welten × 10 Saisons): Sanierungsfälle Ø 3,1 je Sommer (max. 9, Ziel ≤ 3; vor Balancing 2: 5,4); Ergebnis Liga 1/2/3 +0,4/+3,1/+3,6 % vom Umsatz (Ziel 0–3); Personalanteil Liga 1/2/3 64/56/48 % (Ziel 55–65, Oberliga zu niedrig); Vereine im Minus 12/10/19 %; Insolvenzen 0,2 je Welt. Frühere Einzelbeobachtungen (Oberliga-Ergebnis nach W-07 +3,5 bis +5 %, Ausreißer-Saisons um +6 %, Sanierungsfälle 0–6) gehen hierin auf; Hebel u. a. `BUDGET_PLAN.PLAYOFF_CAUTION` (0,8 brachte bis 11 Sanierungsfälle), `RESERVE_*`
-- **W-08** Oberliga-Stärke: startet seit W-12 bei ≈ 8,1–8,5 und steigt über 10 Saisons auf Ø 8,8 (Stärke-Drift Liga 2/3 +0,8/+0,9, Ziel ±0,5); Ziel 8,5–9 im Mittel erreicht – beobachten, ob der Anstieg nach 10 Saisons weitergeht (`docs/ligensystem.md`)
+*Engine*
+- **M-08** Torhüterstärke wirkt über xG hinaus nur schwach (Noten-Zusammenhang ≈ 0,3–0,45; Feldspieler deutlich stärker) · S — erst messen (Fangquote nach Stärke bei gleichem xG), dann ggf. Engine · `scripts/noten-check.ts`
+- **M-07** Kantersiege 10+ Tore 8,5–9,3 % (Ziel ≤ 8) · S — falls nötig Torhüter-Tagesform oder Leistungsspanne der Oberliga; Liga 1 hat ≈ 7 % mehr Schussversuche · `docs/kalibrierung.md`
+- Kalibrierung: klarer Favorit 70 %, Überzahlquote 16,4 % knapp unter Richtwert, Verlängerung 22 % (im Ziel)
+
+*Liga und Wirtschaft*
+- **M-06** Aufsteiger hält Liga 1 73 %, Liga 2 69 % — Ziel nach echter Bilanz Liga 1 60–80 %, Liga 2 70–90 %; Liga 2 knapp darunter
+- **W-08** Oberliga-Stärke startet bei ≈ 8,1–8,5, steigt über 10 Saisons auf Ø 8,8 (Ziel 8,5–9, Drift ±0,5) — weiter steigend? (`docs/ligensystem.md`)
+- **W-14 / W-10** Ältere Wirtschaftsstände (02.12.2026) durch Fach 3 abgelöst; offen nur: verschiedene Meister Liga 1 in 10 Saisons 5,2 → 4,2 (Großstädte stärker?), Personalanteil Oberliga zu niedrig (48 %); Hebel `BUDGET_PLAN.PLAYOFF_CAUTION`, `RESERVE_*`
 - Knappheitsmarkt: Spitzen-Torhüter fast immer +60 %, ausländische Stürmer/Verteidiger meist −15 %
-- Fansegmente: Stärke der Wirkung (Nachfrage ±6 %, Dauerkarten ±25 %); Mäzen-Ausstieg
-- Kalibrierung (`docs/kalibrierung.md`): klarer Favorit 70 %, Überzahlquote 16,4 % knapp unter dem Richtwert; in echten Saisons Verlängerung 22 % (im Ziel)
-- Falkenstein: in der Testwelt (Startwert 5) auffällig wenige Verletzte, Ursache ungeklärt
+- Fansegmente: Wirkungsstärke (Nachfrage ±6 %, Dauerkarten ±25 %); Mäzen-Ausstieg
+- Falkenstein (Testwelt, Startwert 5): auffällig wenige Verletzte, Ursache ungeklärt
+
+*Technik*
+- **X-04** (nur nebenbei, wenn der Wert ohnehin angefasst wird) Feste Zahlen aus Engine, Entwicklung, Spielerpräferenzen, Training, Weltgenerator nach `config/` · M
+- **S-18** (beim nächsten Strategie-Lauf) Prüfskript: All-in erhöht den Gehaltsrahmen selbst, 5 %-Regel greift nicht – Messung anpassen · S
 
 ## 8 · Wartet auf Matthias
 
-- Entwickler-Labor im Hauptmenü vor der Freigabe für Testspieler ausblenden (`views/menu/MainMenu.tsx`, Matthias 02.12.2026)
-
-- **Bilder Nachwuchs erzeugen** (ChatGPT, Matthias 03.12.2026 – gerade Nutzungslimit): Pakete 24–27 nach Projekt `bilder-nachwuchs.md` (Seitenköpfe, Bauten, Teams, Meldungen); dazu **Paket 28** (Nachwuchs-Events, Feed, Magazin-Rubrik) – Prompt steht im selben Projektdokument
-- **Bilder Betrieb & Geschäftsstelle erzeugen** (S-02b, 03.12.2026): Paket 33 (Verein › Standort/Stadion: Geschäftsstelle, Medienteam, Reisen Bus/Hotel/Flug, Sicherheitsdienst, Geisterspiel – 7 Bilder K) und Paket 34 (Feed-Fotos des eigenen Vereins, 8 Bilder Q) nach Projekt `bilder-betrieb.md`; Einbau vorbereitet (`officeImage` in `web/src/images.ts` mit Ersatzbildern, Feed-Pool `{ from: ['club'] }` in `content/feed/posts.ts`)
-- **Bilder Halle & Stadion erzeugen** (Wunsch Matthias 03.12.2026): Pakete 29–31 nach Projekt `bilder-stadion.md` (Reiter Halle, Besitz/Baustellen, Räume und Komfort je Stufe, Feed-Fotos, Meldungen, Magazin-Rubrik „Rund ums Stadion“); dazu **Paket 32 Fotoansichten der Halle innen und außen** (je 5 Größen × 5 Komfortstufen = 50 Farbfotos ohne Einfärbung, Projekt `bilder-stadion-fotos.md`; Einbau vorbereitet: `arenaPhoto` in `web/src/images.ts`, in FILES ohne „*“ eintragen; fehlende Fotos → bisheriges Hallenbild)
-- Sounds Paket 2 erzeugen (`sound-liste.md`)
+*Entscheidungen*
+- Nachwuchs-Mindestbetrag der KI (Fach 3)
 - Einplanung E-01 und E-02
+- Entwickler-Labor im Hauptmenü vor der Freigabe für Testspieler ausblenden (`views/menu/MainMenu.tsx`)
+
+*Bilder und Sounds* (Einbau jeweils vorbereitet, bis dahin Ersatzbilder)
+- **Nachwuchs** Pakete 24–28 (Seitenköpfe, Bauten, Teams, Meldungen, Events/Feed/Magazin) — Projekt `bilder-nachwuchs.md`
+- **Halle & Stadion** Pakete 29–31 — Projekt `bilder-stadion.md`; **Paket 32** Fotoansichten innen/außen (5 Größen × 5 Komfortstufen = 50 Farbfotos) — Projekt `bilder-stadion-fotos.md`, `arenaPhoto` in `web/src/images.ts`
+- **Betrieb & Geschäftsstelle** Paket 33 (7 Bilder K) und 34 (Feed-Fotos, 8 Bilder Q) — Projekt `bilder-betrieb.md`, `officeImage` und Feed-Pool `{ from: ['club'] }`
+- **Oberliga-Städte** für G-07
+- **Sounds Paket 2** — Projekt `sound-liste.md`
