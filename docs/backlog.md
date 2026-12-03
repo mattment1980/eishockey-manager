@@ -19,7 +19,7 @@ Stand: 02.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 - jeder Spieler nach jedem Spiel eine Note 1,0–6,0 (halbe Schritte) aus einfachen und Advanced Stats bekommt (Corsi-/xG-Anteil auf dem Eis, Torhüter: gehaltene Tore über Erwartung), gespeichert für alle Spiele der eigenen Liga, sichtbar im Spielbericht, Ø Note in Statistik, Spielerprofil und Kader; Verteilung per Prüfskript kalibriert;
 - am Monatsende (Sep–Apr + Playoff-Ausgabe) „Eiszeit – <Liga> · Ausgabe n“ als eigenes Fenster erscheint (Archiv unter Statistiken) mit Kopf/Titelbild, Leitartikel (2–3 Absätze), Kolumne des Lokalkolumnisten (Ton nach den letzten 4 Wochen), Team des Monats (1 G, 2 D, 3 F nach Noten mit Monatswerten), Power-Ranking (NHL.com-Aufbau, Sätze mit Augenzwinkern) und Interview (Antworten nach Charakterzug);
 - Texte als Bausteine (≈ 900) in `core/content/magazine/` mit Katalog-Test und Wiederholungs-Prüfung; Bilder Pakete 21–23 eingebaut; Bildschirmfotos PC/Handy abgenommen.
-- Stand 03.12.2026: gebaut auf Zweig `l-02-noten-magazin`, `check:full` grün; offen: Bilder Pakete 21–23 (liefert Matthias vor dem Deploy), Abnahme Bildschirmfotos, Deploy.
+- Stand 03.12.2026: gebaut auf Zweig `l-02-noten-magazin`, `check:full` grün; Bilder Pakete 21–23 eingebaut; offen: Abnahme Bildschirmfotos, Deploy.
 
 ## 2 · Offene ToDos / Issues
 

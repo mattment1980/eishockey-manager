@@ -437,7 +437,7 @@ table.stats.plans th:first-child, table.stats.plans td:first-child { width: 3rem
 
 /* Magazin „Eiszeit“ – Monatsausgabe (L-02) */
 .ez { margin: -4px -2px 0; }
-.ez-cover { min-height: 340px; display: flex; flex-direction: column; justify-content: space-between; background-position: center 30%; }
+.ez-cover { min-height: 380px; display: flex; flex-direction: column; justify-content: space-between; background-position: center 68% !important; }
 .ez-cover::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(4, 6, 12, 0.7) 0%, rgba(4, 6, 12, 0.05) 35%, rgba(4, 6, 12, 0.15) 55%, rgba(4, 6, 12, 0.92) 100%); pointer-events: none; }
 .ez-cover > * { z-index: 1; }
 .ez-mast { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; padding: 14px 18px 8px; border-bottom: 3px solid var(--goal); }
@@ -486,7 +486,7 @@ table.stats.plans th:first-child, table.stats.plans td:first-child { width: 3rem
 .ez-new { position: absolute; right: 6px; bottom: 6px; }
 .ez-shelf-head { font-family: Georgia, serif; font-weight: 700; line-height: 1.2; }
 @media (max-width: 760px) {
-  .ez-cover { min-height: 300px; }
+  .ez-cover { min-height: 420px; background-position: center 62% !important; }
   .ez-mast .mag-name { font-size: 2.2rem; }
   .ez-headline { font-size: 1.7rem; }
   .ez-dots { display: flex; justify-content: center; gap: 8px; padding: 8px 0 0; }
@@ -502,3 +502,7 @@ table.stats.plans th:first-child, table.stats.plans td:first-child { width: 3rem
 .sheet.wide:has(> .ez) { max-width: min(1120px, 96vw); width: min(1120px, 96vw); }
 .ez .mag-ranking li { grid-template-columns: 2rem minmax(0, 1fr) auto 2.6rem; }
 .ez .mag-str { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ez-archive-head { height: 110px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 12px 18px; border-bottom: 3px solid var(--goal); }
+.ez-archive-head .mag-name { font-size: 2.4rem; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7); }
+.ez-archive-claim { color: #e6eef9; font-size: 0.85rem; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8); }
+.ez-author-img { background-size: cover; }

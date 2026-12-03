@@ -202,6 +202,10 @@ export function EiszeitArchive() {
   const past = [...(mag?.archive ?? [])].reverse();
   return (
     <div className="stack" data-tour="eiszeit-archive">
+      <Scene img="magazine/kopf-eis" className="ez-archive-head" color={club?.colors.primary}>
+        <span className="mag-name">{MAGAZINE.name}</span>
+        <span className="ez-archive-claim">{issues.length ? `${issues[0].league} · ${issues.length} ${issues.length === 1 ? 'Ausgabe' : 'Ausgaben'} in dieser Saison` : 'Das Hockey-Magazin'}</span>
+      </Scene>
       {!issues.length && <p className="muted pad">Noch keine Ausgabe in dieser Saison – „Eiszeit“ erscheint am Ende jedes Monats (September bis April) und nach den Playoffs. Die Saisonvorschau (Ausgabe 0) gibt es in der Sommerpause.</p>}
       <div className="ez-shelf">
         {issues.map((i) => (

@@ -18,6 +18,11 @@ events/zufall-sonderzahlung events/zufall-energiekosten events/zufall-fanclub-ju
 match/vorbericht* match/bully* match/torjubel* match/sieg* match/niederlage* match/playoffs* match/three-stars match/penalty*
 match/verlaengerung* match/derby* match/meister match/abstieg* match/testspiel*
 media/pressekonferenz* media/zeitung-hintergrund media/eiszeit-cover media/interview-zone*
+magazine/cover-jubel* magazine/cover-krise magazine/cover-derby* magazine/cover-torhueter magazine/cover-playoffs* magazine/cover-serie
+magazine/cover-trainer magazine/cover-abstieg magazine/cover-ueberraschung* magazine/cover-zweikampf magazine/cover-zuschauer* magazine/cover-winter
+magazine/rubrik-leitartikel magazine/rubrik-kolumne magazine/rubrik-team-des-monats* magazine/rubrik-power-ranking magazine/rubrik-interview magazine/rubrik-tabelle magazine/kopf-eis*
+columnists/kolumnist-01 columnists/kolumnist-02 columnists/kolumnist-03 columnists/kolumnist-04 columnists/kolumnist-05 columnists/kolumnist-06 columnists/kolumnist-07 columnists/kolumnist-08
+columnists/kolumnist-09 columnists/kolumnist-10 columnists/kolumnist-11 columnists/kolumnist-12 columnists/kolumnist-13 columnists/kolumnist-14 columnists/kolumnist-15 columnists/kolumnist-16
 stadium/halle-klein* stadium/halle-mittel* stadium/halle-gross* stadium/block-steh* stadium/block-sitz* stadium/block-vip
 stadium/catering stadium/fanshop* stadium/baustelle
 stadium/aktion-familientag stadium/aktion-kindertag stadium/aktion-business-spieltag
