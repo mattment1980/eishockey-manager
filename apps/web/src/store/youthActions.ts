@@ -1,5 +1,5 @@
-import type { EquipmentLevel, Housing } from '@ehm/schema';
-import { orderBuild, setHousing, setEquipment, setHelpers, tempUp, sendDown, extendUp, setYouthKeep, type BuildKind } from '@ehm/core';
+import type { EquipmentLevel, Housing, YouthBreadth, YouthFocus } from '@ehm/schema';
+import { orderBuild, setHousing, setEquipment, setHelpers, tempUp, sendDown, extendUp, setYouthKeep, setFocus, setBreadth, type BuildKind } from '@ehm/core';
 import { recommend } from '@ehm/data';
 import type { Act } from './types.ts';
 
@@ -14,6 +14,9 @@ export interface YouthActions {
   sendDown: (playerId: string) => void;
   extendUp: (playerId: string) => void;
   setYouthKeep: (playerId: string, keep: boolean) => void;
+  /** Ausbildungsphilosophie (S-01b) */
+  setFocus: (f: YouthFocus) => void;
+  setBreadth: (b: YouthBreadth) => void;
   /** Kaderplanung auf die Empfehlung des Nachwuchsleiters zurücksetzen */
   youthRecommend: () => void;
 }
@@ -27,5 +30,7 @@ export const youthActions = (act: Act): YouthActions => ({
   sendDown: (playerId) => act((w) => sendDown(w, playerId)),
   extendUp: (playerId) => act((w) => extendUp(w, playerId)),
   setYouthKeep: (playerId, keep) => act((w, clubId) => (clubId ? setYouthKeep(w, clubId, playerId, keep) : w)),
+  setFocus: (f) => act((w, clubId) => (clubId ? setFocus(w, clubId, f) : w)),
+  setBreadth: (b) => act((w, clubId) => (clubId ? setBreadth(w, clubId, b) : w)),
   youthRecommend: () => act((w, clubId) => (clubId ? recommend(w, clubId, w.season + 1) : w)),
 });

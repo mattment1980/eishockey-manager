@@ -98,6 +98,66 @@ export const ACADEMY = {
   AI_UP: 0.85, AI_DOWN: 1.3,
 } as const;
 
+/**
+ * Basis-Teams U9–U15 (S-01b): Stärke des ersten Teams je Altersklasse (intern wie Spielerstärke, Mittel der Stammspieler).
+ * Jedes Jahr rückt jede Altersklasse eine Stufe auf und wächst; die U9 kommt neu aus Zulauf und Talent.
+ * Die U15 bestimmt die Startstärke der Kandidaten für die U17 (U15_TO_START je Punkt über START).
+ */
+export const BASIS = {
+  /** Mittlere Stärke je Altersklasse (Anker für alle Vereine gleich) */
+  START: { u9: 26, u11: 34, u13: 42, u15: 50 } as Record<'u9' | 'u11' | 'u13' | 'u15', number>,
+  /** Neue U9: je Punkt Talent- bzw. Zulauf-Index über 10, Streuung */
+  NEW_TALENT: 0.35, NEW_INFLOW: 0.2, NEW_SD: 2.5,
+  /** Zuwachs beim Aufrücken (eine Altersklasse = zwei Jahre) × Entwicklungsfaktor der Basis, Streuung */
+  GROWTH: 8, GROWTH_SD: 1.5,
+  /** Stärke der U15 über dem Anker wirkt auf die Startstärke der Kandidaten (Anteil je Punkt) */
+  U15_TO_START: 0.6,
+  /** Meistertitel einer Nachwuchsliga: Schub für den Ruf der Akademie */
+  TITLE_REP: 0.4,
+  /** Regionale Ligen U9–U13: Zielgröße je Staffel */
+  REGIONAL_SIZE: 8,
+  /** Deutsche Nachwuchsliga U15: Anzahl Ligen (jedes Jahr nach Stärke neu eingeteilt) */
+  U15_LEAGUES: 4,
+};
+
+/**
+ * Ausbildungsphilosophie (S-01b): Verschiebung der Attribute neuer Spieler (intern) und der Basis-Stärken,
+ * Positionsgewichte; Breite/Spitze wirken auf Poolgröße und Ausnahmetalente. Ein Wechsel wirkt über FOCUS_YEARS.
+ */
+export const YOUTH_FOCUS = {
+  FOCUS_YEARS: 2,
+  ATTR: {
+    balanced: {},
+    offense: { shotPower: 6, shotAccuracy: 6, puckHandling: 6, passing: 5, hockeyIQ: 3, defPositioning: -4, stickChecking: -3, bodyChecking: -3, shotBlocking: -4 },
+    defense: { defPositioning: 6, stickChecking: 5, bodyChecking: 5, shotBlocking: 6, anticipation: 3, shotPower: -3, shotAccuracy: -4, puckHandling: -3 },
+    goalies: {},
+    athletics: { skating: 6, agility: 5, strength: 6, stamina: 6, puckHandling: -3, passing: -3, hockeyIQ: -2 },
+  } as Record<'balanced' | 'offense' | 'defense' | 'goalies' | 'athletics', Record<string, number>>,
+  /** Positionsgewichte (C, LW, RW, LD, RD, G) als Faktor auf die Grundgewichte */
+  POS: {
+    balanced: [1, 1, 1, 1, 1, 1], offense: [1.15, 1.15, 1.15, 0.9, 0.9, 1], defense: [0.9, 0.9, 0.9, 1.3, 1.3, 1],
+    goalies: [1, 1, 1, 1, 1, 2], athletics: [1, 1, 1, 1, 1, 1],
+  } as Record<'balanced' | 'offense' | 'defense' | 'goalies' | 'athletics', number[]>,
+  /** Torhüter-Schmiede: Potenzial und Torwartwerte neuer Torhüter (intern) */
+  GOALIE_POT: 5, GOALIE_ATTR: 5,
+  /** Basis-Stärken je Schwerpunkt (Offensive, Defensive, Torhüter) */
+  BASIS: {
+    balanced: [0, 0, 0], offense: [2, -1, 0], defense: [-1, 2, 0], goalies: [0, 0, 3], athletics: [1, 1, 0],
+  } as Record<'balanced' | 'offense' | 'defense' | 'goalies' | 'athletics', number[]>,
+  /** Breite/Spitze: Faktor auf die Poolgröße und die Chance auf ein Ausnahmetalent */
+  BREADTH: { wide: { pool: 1.2, except: 0.7 }, mixed: { pool: 1, except: 1 }, top: { pool: 0.85, except: 1.4 } } as Record<'wide' | 'mixed' | 'top', { pool: number; except: number }>,
+};
+
+/**
+ * Charakterzüge in der Jugend (S-01b): beim Übergang U17 → U20 und U20 → Profis.
+ * Chance je Übergang, Gewichte aus den Nachwuchstrainern (Motivation, Disziplin) und dem Wohnraum.
+ */
+export const YOUTH_TRAITS = {
+  CHANCE: 0.3, MAX_TRAITS: 2,
+  /** Internat: Professionalität (versteckt, intern) je Übergang */
+  PRO_BOARDING: 6, PRO_FAMILIES: 2,
+};
+
 /** Nachwuchsligen U17/U20: Größe je Stufe (Stufe 3 zweigleisig nach Region), Auf-/Abstieg, Wertung */
 export const YOUTH_LEAGUE = {
   SIZES: [12, 16] as number[],

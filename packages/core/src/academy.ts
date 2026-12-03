@@ -4,9 +4,10 @@
  * Spieltag und Oberfläche genutzt. Spieler erzeugt `data/academy.ts`; Nachwuchsligen `youthLeague.ts`.
  * Konzept: Projekt `jugendarbeit.md`, Stellschrauben `config/youth.ts`.
  */
-import type { Club, EquipmentLevel, Housing, Player, Staff, World, YouthTeam } from '@ehm/schema';
+import type { BasisTeam, LeagueTeam, Club, ClubAcademy, EquipmentLevel, Housing, Player, Staff, TeamStrength, World, YouthBreadth, YouthFocus, YouthTeam } from '@ehm/schema';
+import { Rng } from './rng.ts';
 import { HousingSchema } from '@ehm/schema';
-import { ACADEMY as A } from './config/youth.ts';
+import { ACADEMY as A, BASIS, YOUTH_FOCUS as FOCUS } from './config/youth.ts';
 import { COSTS } from './config/economy.ts';
 import { addDays, daysBetween } from './calendar.ts';
 import { toDisplay, ageOn, overall } from './ratings.ts';
@@ -21,7 +22,7 @@ export const HOUSING_LABEL: Record<Housing, string> = { none: 'kein Wohnraum', f
 export const EQUIPMENT_LABEL: Record<EquipmentLevel, string> = { basic: 'einfach', good: 'gut', top: 'top' };
 export const CENTER_LABEL = ['kein Leistungszentrum', 'Leistungszentrum Stufe 1', 'Leistungszentrum Stufe 2', 'Leistungszentrum Stufe 3'];
 export const RINK_LABEL: Record<number, string> = { 1: 'nur Haupthalle', 2: 'zweite Eisfläche', 3: 'dritte Eisfläche' };
-export const TEAM_LABEL: Record<YouthTeam, string> = { u17: 'U17', u20: 'U20' };
+export const TEAM_LABEL: Record<LeagueTeam, string> = { u9: 'U9', u11: 'U11', u13: 'U13', u15: 'U15', u17: 'U17', u20: 'U20' };
 
 /** Jugendalter in einer Saison (Jahrgangsprinzip): Saison-Startjahr minus Geburtsjahr */
 export const youthAge = (p: Pick<Player, 'birthDate'>, season: number) => season - Number(p.birthDate.slice(0, 4));
@@ -51,7 +52,7 @@ export function poolPerYear(club: Club): number {
   const fill = A.FILL[cityClassOf(club)] * (A.REP_FILL_BASE + (ac.reputation / 20) * A.REP_FILL_SPAN);
   let n = 0;
   for (let k = 0; k < ac.rinks; k++) n += A.PER_TEAM_YEAR * fill * (A.TEAM_FILL[k] ?? 0.5);
-  return n + A.HOUSING_EXTRA[ac.housing];
+  return (n + A.HOUSING_EXTRA[ac.housing]) * FOCUS.BREADTH[ac.breadth].pool;
 }
 
 /** Zulauf-Index 1–20 aus der Poolgröße (≈ 7 → 3, ≈ 35 → 20) */
@@ -316,3 +317,78 @@ const hashKey = (s: string) => {
 
 /** Team in der kommenden Saison nach Jugendalter (für die Kaderplanung): U17, U20 oder Profis */
 export const nextYouthTeam = (p: Player, season: number): YouthTeam | 'pro' => { const a = youthAge(p, season); return a <= 16 ? 'u17' : a <= 19 ? 'u20' : 'pro'; };
+
+// ── Ausbildungsphilosophie (S-01b) ─────────────────────────────────────────
+
+export const FOCUS_LABEL: Record<YouthFocus, string> = { balanced: 'Ausgewogen', offense: 'Offensive', defense: 'Defensive', goalies: 'Torhüter-Schmiede', athletics: 'Athletik' };
+export const BREADTH_LABEL: Record<YouthBreadth, string> = { wide: 'Breite', mixed: 'Mitte', top: 'Spitze' };
+
+/** Anteil des neuen Schwerpunkts für den Jahrgang der Saison `season` (Wechsel wirkt über FOCUS_YEARS) */
+export function focusShare(club: Club, season: number): number {
+  const since = club.academy.focusSince;
+  if (since == null || club.academy.focus === club.academy.focusPrev) return 1;
+  return Math.max(0, Math.min(1, (season - since) / FOCUS.FOCUS_YEARS));
+}
+
+/** Gewichtete Mischung aus altem und neuem Schwerpunkt */
+export function focusBlend<T extends Record<string, number> | number[]>(club: Club, season: number, table: Record<YouthFocus, T>): { now: T; prev: T; share: number } {
+  return { now: table[club.academy.focus], prev: table[club.academy.focusPrev], share: focusShare(club, season) };
+}
+
+/** Schwerpunkt wechseln (Eingabe): der bisherige wirkt noch, bis die Umstellung durch ist */
+export function setFocus(world: World, clubId: string, focus: YouthFocus): World {
+  return updateClub(world, clubId, (c) => {
+    if (c.academy.focus === focus) return c;
+    // mitten in einer Umstellung: der überwiegende Schwerpunkt gilt als bisheriger
+    const prev = focusShare(c, world.season + 1) >= 0.5 ? c.academy.focus : c.academy.focusPrev;
+    return { ...c, academy: { ...c.academy, focusPrev: prev === focus ? c.academy.focus : prev, focus, focusSince: world.season } };
+  });
+}
+export const setBreadth = (world: World, clubId: string, breadth: YouthBreadth): World =>
+  updateClub(world, clubId, (c) => ({ ...c, academy: { ...c.academy, breadth } }));
+
+// ── Basis-Teams U9–U15 (S-01b) ─────────────────────────────────────────────
+
+export const BASIS_TEAMS: BasisTeam[] = ['u9', 'u11', 'u13', 'u15'];
+
+/** Stärke des ersten Basis-Teams (fehlt = Anker) */
+export const basisStrength = (club: Club, team: BasisTeam): TeamStrength =>
+  club.academy.basis[team] ?? { off: BASIS.START[team], def: BASIS.START[team], g: BASIS.START[team] };
+
+/** Neue U9 aus Zulauf, Talent und Schwerpunkt */
+function newU9(world: World, club: Club, season: number, rng: Rng): TeamStrength {
+  const i = academyIndices(world, club);
+  const base = BASIS.START.u9 + (i.talent - 10) * BASIS.NEW_TALENT + (i.inflow - 10) * BASIS.NEW_INFLOW;
+  const { now, prev, share } = focusBlend(club, season, FOCUS.BASIS);
+  const f = (k: number) => now[k] * share + prev[k] * (1 - share);
+  return { off: base + f(0) + rng.normal(0, BASIS.NEW_SD), def: base + f(1) + rng.normal(0, BASIS.NEW_SD), g: base + f(2) + rng.normal(0, BASIS.NEW_SD) };
+}
+
+/** Jahreswechsel der Basis: jede Altersklasse rückt auf und wächst mit der Basis-Entwicklung, die U9 kommt neu */
+export function basisYear(world: World, club: Club, season: number, rng: Rng): Club {
+  const dev = teamDevFactor(world, club, 'basis');
+  const grow = (s: TeamStrength): TeamStrength => {
+    const g = () => BASIS.GROWTH * dev + rng.normal(0, BASIS.GROWTH_SD);
+    return { off: s.off + g(), def: s.def + g(), g: s.g + g() };
+  };
+  const b = club.academy.basis;
+  const has = !!b.u9;
+  const basis = has
+    ? { u15: grow(basisStrength(club, 'u13')), u13: grow(basisStrength(club, 'u11')), u11: grow(basisStrength(club, 'u9')), u9: newU9(world, club, season, rng) }
+    : initBasis(world, club, season, rng);
+  return { ...club, academy: { ...club.academy, basis } };
+}
+
+/** Erster Aufbau: alle Altersklassen aus den Indizes (wie eine eingeschwungene Akademie) */
+export function initBasis(world: World, club: Club, season: number, rng: Rng): ClubAcademy['basis'] {
+  const u9 = newU9(world, club, season, rng);
+  const dev = teamDevFactor(world, club, 'basis');
+  const shift = (s: TeamStrength, steps: number): TeamStrength => ({ off: s.off + steps * (BASIS.GROWTH * dev), def: s.def + steps * (BASIS.GROWTH * dev), g: s.g + steps * (BASIS.GROWTH * dev) });
+  return { u9, u11: shift(newU9(world, club, season, rng), 1), u13: shift(newU9(world, club, season, rng), 2), u15: shift(newU9(world, club, season, rng), 3) };
+}
+
+/** Bonus auf die Startstärke der Kandidaten aus der U15 (intern) */
+export const u15Bonus = (club: Club) => {
+  const s = basisStrength(club, 'u15');
+  return ((s.off * 0.45 + s.def * 0.35 + s.g * 0.2) - BASIS.START.u15) * BASIS.U15_TO_START;
+};

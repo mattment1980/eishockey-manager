@@ -4,14 +4,15 @@
  * Stärke: KI-Vereine aus `club.academy.strength`, Manager-Vereine aus dem echten Kader.
  * Stellschrauben `config/youth.ts` (YOUTH_LEAGUE), Konzept Projekt `jugendarbeit.md`.
  */
-import type { Club, News, Player, TeamStrength, World, YouthLeague, YouthRow, YouthTeam } from '@ehm/schema';
-import { YOUTH_LEAGUE as L } from './config/youth.ts';
+import type { Club, LeagueTeam, News, Player, TeamStrength, World, YouthLeague, YouthRow, YouthTeam } from '@ehm/schema';
+import { YOUTH_LEAGUE as L, BASIS } from './config/youth.ts';
+import { hash01 } from './calendar.ts';
 import { Rng } from './rng.ts';
 import { addDays } from './calendar.ts';
 import { overall } from './ratings.ts';
 import { isHuman } from './managers.ts';
 import { addNews } from './news.ts';
-import { youthPlayers, TEAM_LABEL } from './academy.ts';
+import { youthPlayers, TEAM_LABEL, basisStrength, BASIS_TEAMS } from './academy.ts';
 
 const TEAMS: YouthTeam[] = ['u17', 'u20'];
 const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
@@ -26,7 +27,8 @@ export function rosterStrength(players: Player[]): TeamStrength {
   return { off: pick((p) => p.position !== 'G' && p.position !== 'LD' && p.position !== 'RD', 12), def: pick((p) => p.position === 'LD' || p.position === 'RD', 6), g: pick((p) => p.position === 'G', 1) };
 }
 
-export function youthTeamStrength(world: World, club: Club, team: YouthTeam): TeamStrength {
+export function youthTeamStrength(world: World, club: Club, team: LeagueTeam): TeamStrength {
+  if (team !== 'u17' && team !== 'u20') return basisStrength(club, team);
   if (isHuman(club)) return rosterStrength(youthPlayers(world, club.id, team).filter((p) => !p.youth?.upUntil));
   return club.academy.strength[team] ?? { off: 60, def: 60, g: 60 };
 }
@@ -46,8 +48,51 @@ export function buildYouthLeagues(world: World, season: number): World {
       }
     }
   }
+  leagues.push(...basisLeagues(world));
   const champions = world.youth?.champions ?? [];
   return { ...world, youth: { season, leagues, champions } };
+}
+
+/** Name einer Nachwuchsliga für die Anzeige */
+export function youthLeagueName(lg: YouthLeague): string {
+  if (lg.team === 'u15') return `${lg.tier}. Deutsche Nachwuchsliga U15`;
+  if (lg.team === 'u17' || lg.team === 'u20') return `Nachwuchsliga ${TEAM_LABEL[lg.team]} · Stufe ${lg.tier}${lg.group ? ` ${lg.group}` : ''}`;
+  return `${TEAM_LABEL[lg.team]} · Region ${lg.group}`;
+}
+
+/**
+ * Basis-Ligen (S-01b, Entscheidungen 14/17): nur das erste Team je Altersklasse.
+ * U9–U13 regional (Staffeln à etwa 8 je Region, feste Einteilung je Verein), U15 deutschlandweit in vier Ligen nach Stärke.
+ */
+function basisLeagues(world: World): YouthLeague[] {
+  const clubs = world.clubs.filter((c) => c.matchplan);
+  const make = (team: LeagueTeam, tier: number, group: string, list: Club[]): YouthLeague =>
+    ({ team, tier, group, rows: list.map((c) => ({ clubId: c.id, gp: 0, w: 0, l: 0, gf: 0, ga: 0, pts: 0 })), played: 0, rounds: 2 * (list.length - 1) + (list.length % 2), recent: [] });
+  const out: YouthLeague[] = [];
+  for (const team of ['u9', 'u11', 'u13'] as const) {
+    for (const [region, label] of [['north', 'Nord'], ['south', 'Süd']] as const) {
+      const list = clubs.filter((c) => (c.region === 'north') === (region === 'north')).sort((a, b) => hash01(`region:${a.id}`) - hash01(`region:${b.id}`));
+      const n = Math.max(1, Math.round(list.length / BASIS.REGIONAL_SIZE));
+      for (let g = 0; g < n; g++) {
+        const part = list.filter((_, i) => i % n === g);
+        if (part.length >= 2) out.push(make(team, 0, `${label} ${g + 1}`, part));
+      }
+    }
+  }
+  const ranked = [...clubs].sort((a, b) => strengthValue(basisStrength(b, 'u15')) - strengthValue(basisStrength(a, 'u15')));
+  const k = BASIS.U15_LEAGUES;
+  for (let t = 0; t < k; t++) {
+    const part = ranked.slice(Math.round((t * ranked.length) / k), Math.round(((t + 1) * ranked.length) / k));
+    if (part.length >= 2) out.push(make('u15', t + 1, '', part));
+  }
+  return out;
+}
+
+/** Basis-Ligen nachrüsten (Spielstände aus S-01a): fehlen sie in der laufenden Saison, werden sie ergänzt */
+export function ensureBasisLeagues(world: World): World {
+  const y = world.youth;
+  if (!y || y.leagues.some((l) => l.team === 'u15')) return world;
+  return { ...world, youth: { ...y, leagues: [...y.leagues, ...basisLeagues(world)] } };
 }
 
 /** Stufen beim ersten Aufbau nach Stärke verteilen (Stufe 1 und 2 feste Größe, Rest Stufe 3) */
@@ -101,7 +146,7 @@ export function playYouthRounds(world: World, date: string): World {
   if (!y || y.season !== world.season || !y.leagues.some((l) => l.played < l.rounds && youthRoundDate(world, l.played) <= date)) return world;
   const clubById = new Map(world.clubs.map((c) => [c.id, c]));
   const str = new Map<string, number>();
-  const sv = (clubId: string, team: YouthTeam) => {
+  const sv = (clubId: string, team: LeagueTeam) => {
     const k = `${team}:${clubId}`;
     if (!str.has(k)) str.set(k, strengthValue(youthTeamStrength(world, clubById.get(clubId)!, team)));
     return str.get(k)!;
@@ -128,7 +173,7 @@ export function playYouthRounds(world: World, date: string): World {
         for (const [cid, opp, home, gf, gaa] of [[h, a, true, gh, ga], [a, h, false, ga, gh]] as const) {
           if (!isHuman(clubById.get(cid))) continue;
           recent.push({ date: when, opp, home, gf, ga: gaa });
-          scored.push({ clubId: cid, team: lg.team, goals: gf });
+          if (lg.team === 'u17' || lg.team === 'u20') scored.push({ clubId: cid, team: lg.team, goals: gf });
         }
       }
       played++;
@@ -176,19 +221,22 @@ export function finishYouthSeason(world: World, date: string): World {
   const champions = [...yy.champions];
   const news: News[] = [];
   const human = (id: string) => isHuman(w.clubs.find((c) => c.id === id));
-  const label = (lg: YouthLeague) => `${TEAM_LABEL[lg.team]} · Nachwuchsliga Stufe ${lg.tier}${lg.group ? ` ${lg.group}` : ''}`;
+  const label = (lg: YouthLeague) => youthLeagueName(lg);
+  const rep = new Map<string, number>();
   for (const lg of yy.leagues) {
     const table = sortRows(lg.rows);
     champions.push({ season: yy.season, team: lg.team, tier: lg.tier, group: lg.group, clubId: table[0].clubId });
+    rep.set(table[0].clubId, (rep.get(table[0].clubId) ?? 0) + BASIS.TITLE_REP);
     if (human(table[0].clubId)) news.push({ date, kind: 'info', mine: true, topic: 'youth.big', text: `Meister! Die ${label(lg)} geht an euch.` });
+    if (lg.team !== 'u17' && lg.team !== 'u20') continue;
     const up = lg.tier > 1 ? table.slice(0, lg.tier === 3 ? 1 : L.MOVES) : [];
     const down = lg.tier < 3 ? table.slice(-L.MOVES) : [];
     for (const r of up) { tiers.get(r.clubId)![lg.team] = lg.tier - 1; if (human(r.clubId)) news.push({ date, kind: 'info', mine: true, topic: 'youth', text: `Aufstieg: Eure ${TEAM_LABEL[lg.team]} spielt nächste Saison in Stufe ${lg.tier - 1}.` }); }
     for (const r of down) { tiers.get(r.clubId)![lg.team] = lg.tier + 1; if (human(r.clubId)) news.push({ date, kind: 'info', mine: true, topic: 'youth.big', text: `Abstieg: Eure ${TEAM_LABEL[lg.team]} muss in Stufe ${lg.tier + 1}.` }); }
   }
-  w = { ...w, clubs: w.clubs.map((c) => (tiers.has(c.id) ? { ...c, academy: { ...c.academy, tiers: tiers.get(c.id)! } } : c)), youth: { ...yy, champions: champions.slice(-120) } };
+  w = { ...w, clubs: w.clubs.map((c) => (tiers.has(c.id) ? { ...c, academy: { ...c.academy, tiers: tiers.get(c.id)!, reputation: Math.min(20, c.academy.reputation + (rep.get(c.id) ?? 0)) } } : c)), youth: { ...yy, champions: champions.slice(-300) } };
   return addNews(w, news);
 }
 
 /** Liga und Tabelle eines Vereins und Teams */
-export const youthLeagueOf = (world: World, clubId: string, team: YouthTeam) => world.youth?.leagues.find((l) => l.team === team && l.rows.some((r) => r.clubId === clubId)) ?? null;
+export const youthLeagueOf = (world: World, clubId: string, team: LeagueTeam) => world.youth?.leagues.find((l) => l.team === team && l.rows.some((r) => r.clubId === clubId)) ?? null;

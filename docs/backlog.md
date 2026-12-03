@@ -15,7 +15,7 @@ Stand: 03.12.2026 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdok
 
 ## 1 · Jetzt (höchstens 3, mit „fertig, wenn …“)
 
-**S-01b** Jugendarbeit Tiefe (Fach 4, Schritt 1; Projekt `jugendarbeit.md`; S-01a online 03.12.2026) – Design mit Matthias klären, dann bauen.
+**S-01b** Jugendarbeit Tiefe (Fach 4, Schritt 1; Projekt `jugendarbeit.md`; S-01a online 03.12.2026) – Design entschieden (Projekt Entscheidungen 14–17). Teil 1 (Basis U9–U15 + Ligen, Philosophie, Charakterzüge, Eigengewächs-Treue) gebaut 03.12.2026; offen: Abwerbung beide Richtungen + Ausbildungsentschädigung, Events, Feed, Magazin-Rubrik, Bilder Pakete 24–27.
 
 ## 2 · Offene ToDos / Issues
 

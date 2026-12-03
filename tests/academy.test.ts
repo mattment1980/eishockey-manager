@@ -5,6 +5,7 @@ import {
   academyCost, youthTarget, orderBuild, finishBuilds, nextBuild, poolPerYear, academyIndices, youthPlayers, youthLeagueOf,
   playYouthRounds, youthRoundDate, finishYouthSeason, tempUp, expireTempUps, rosterCount, availability, upCount, ageOn,
   ACADEMY, helperFactor, setHelpers, devFactors, youthOf, levelOfClub,
+  BASIS, basisStrength, setFocus, focusShare, homegrownDiscount, HOMEGROWN_DISCOUNT, aboveLeagueCap, marketSalary, offerUtility, standardTerms,
 } from '@ehm/core';
 import { generateWorld, ensureAcademy, youthYear, applyYouthPlans, exportWorldJson, importWorldJson } from '@ehm/data';
 
@@ -75,6 +76,7 @@ describe('Nachwuchsligen', () => {
     expect(lg.played).toBe(5);
     expect(lg.rows.reduce((t, r) => t + r.gp, 0)).toBeGreaterThan(0);
     expect(youthPlayers(x, me, 'u20').some((p) => p.youth!.g > 0)).toBe(true);
+    for (const t of ['u9', 'u11', 'u13', 'u15'] as const) expect(youthLeagueOf(x, me, t)!.played).toBeGreaterThan(0);
     x = finishYouthSeason(x, `${w.season + 1}-04-30`);
     expect(x.youth!.champions.length).toBe(x.youth!.leagues.length);
     expect(youthLeagueOf(x, me, 'u20')!.played).toBe(lg.rounds);
@@ -120,5 +122,63 @@ describe('Kaderplanung und Hochziehen', () => {
     expect(r.ok).toBe(true);
     if (r.ok) expect(youthPlayers(r.world, me).length).toBe(youthPlayers(w, me).length);
     expect(levelOfClub(w, me)).toBeGreaterThan(0);
+  });
+
+  it('Basis: U9–U13 regional, U15 in vier Ligen nach Stärke; jedes Jahr rückt die Basis auf', () => {
+    const { w, me } = fresh(41);
+    const lgs = w.youth!.leagues;
+    const u15 = lgs.filter((l) => l.team === 'u15').sort((a, b) => a.tier - b.tier);
+    expect(u15.length).toBe(BASIS.U15_LEAGUES);
+    const clubs = w.clubs.filter((c) => c.matchplan);
+    expect(u15.reduce((n, l) => n + l.rows.length, 0)).toBe(clubs.length);
+    const str = (id: string) => { const s = basisStrength(clubs.find((c) => c.id === id)!, 'u15'); return s.off + s.def + s.g; };
+    const avg = (l: (typeof u15)[number]) => l.rows.reduce((n, r) => n + str(r.clubId), 0) / l.rows.length;
+    expect(avg(u15[0])).toBeGreaterThan(avg(u15[u15.length - 1]));
+    for (const t of ['u9', 'u11', 'u13'] as const) {
+      const ids = lgs.filter((l) => l.team === t).flatMap((l) => l.rows.map((r) => r.clubId));
+      expect(new Set(ids).size).toBe(ids.length);
+      expect(ids.length).toBe(clubs.length);
+    }
+    const before = basisStrength(w.clubs.find((c) => c.id === me)!, 'u13');
+    const w2 = youthYear(w, w.season + 1);
+    const after = basisStrength(w2.clubs.find((c) => c.id === me)!, 'u15');
+    expect(after.off + after.def + after.g).toBeGreaterThan(before.off + before.def + before.g - 3);
+  });
+
+  it('Philosophie: Wechsel wirkt über zwei Jahre, Offensiv-Schwerpunkt bringt mehr Stürmer', () => {
+    const { w, me } = fresh(43);
+    const w2 = setFocus(w, me, 'offense');
+    const c = w2.clubs.find((x) => x.id === me)!;
+    expect(focusShare(c, w.season)).toBe(0);
+    expect(focusShare(c, w.season + 1)).toBeGreaterThan(0);
+    expect(focusShare(c, w.season + 1)).toBeLessThan(1);
+    expect(focusShare(c, w.season + 2)).toBe(1);
+    // Vergleich zweier Akademien nach voller Umstellung
+    const set = (f: 'offense' | 'defense') => { const x = setFocus(w, me, f); return { ...x, clubs: x.clubs.map((k) => (k.id === me ? { ...k, academy: { ...k.academy, focusSince: w.season - 5 } } : k)) }; };
+    const count = (x: World) => { const y = youthYear(x, w.season + 1); return youthPlayers(y, me, 'cand').filter((p) => p.position === 'C' || p.position === 'LW' || p.position === 'RW').length; };
+    let off = 0, def = 0;
+    for (let i = 0; i < 4; i++) { const ws = { ...w, seed: w.seed + i } as World; off += count({ ...set('offense'), seed: ws.seed }); def += count({ ...set('defense'), seed: ws.seed }); }
+    expect(off).toBeGreaterThan(def);
+  });
+
+  it('Eigengewächs: unter der Ligagrenze günstiger bei der Verlängerung, sonst nicht', () => {
+    const { w, me } = fresh(45);
+    // jüngster Profi des Vereins wird zum Eigengewächs erklärt
+    const pro = w.players.filter((p) => p.contract?.clubId === me && !p.youth && !aboveLeagueCap(w, p, me)).sort((a, b) => b.birthDate.localeCompare(a.birthDate))[0];
+    const own = pro && { ...pro, youthClub: me };
+    expect(own).toBeDefined();
+    expect(homegrownDiscount(w, own!, me)).toBe(HOMEGROWN_DISCOUNT);
+    expect(HOMEGROWN_DISCOUNT).toBeGreaterThanOrEqual(0.15);
+    expect(HOMEGROWN_DISCOUNT).toBeLessThanOrEqual(0.2);
+    // fremder Verein bekommt keinen Rabatt, Spieler eines anderen Ausbildungsvereins auch nicht
+    expect(homegrownDiscount(w, own!, w.clubs[1].id)).toBe(0);
+    expect(homegrownDiscount(w, { ...own!, youthClub: w.clubs[1].id }, me)).toBe(0);
+    // gleiches Angebot unter Marktgehalt ist für das Eigengewächs attraktiver
+    const club = w.clubs.find((c) => c.id === me)!;
+    const terms = { ...standardTerms(w, { ...own!, youthClub: null }, club, 1), salary: Math.round(marketSalary(w, own!) * (1 - HOMEGROWN_DISCOUNT)) };
+    expect(standardTerms(w, own!, club, 1).salary).toBeLessThan(standardTerms(w, { ...own!, youthClub: null }, club, 1).salary);
+    const a = offerUtility(w, own!, me, terms, w.season + 1);
+    const b = offerUtility(w, { ...own!, youthClub: w.clubs[1].id }, me, terms, w.season + 1);
+    expect(a).toBeGreaterThan(b);
   });
 });

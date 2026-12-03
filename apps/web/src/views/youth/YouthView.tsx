@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import type { Player, YouthTeam } from '@ehm/schema';
+import type { BasisTeam, LeagueTeam, Player, YouthBreadth, YouthFocus, YouthTeam } from '@ehm/schema';
 import {
   academyIndices, indexLabel, academyCost, youthPlayers, youthLeagueOf, sortRows, youthStars, nextYouthTeam, youthCoaches, youthScouts,
   helpersNeeded, nextBuild, buildReady, loanPerYear, overall, ageOn, ovrChange, upCount, ACADEMY, HOUSING_LABEL, EQUIPMENT_LABEL, CENTER_LABEL,
-  RINK_LABEL, TEAM_LABEL, poolPerYear, toDisplay, toDisplay1, formatDate, talentReport, type BuildKind,
+  RINK_LABEL, TEAM_LABEL, poolPerYear, basisStrength, youthLeagueName, BASIS, FOCUS_LABEL, BREADTH_LABEL, focusShare, toDisplay, toDisplay1, formatDate, talentReport, type BuildKind,
 } from '@ehm/core';
 import type { Tab } from '../../App.tsx';
 import { useStore } from '../../store.tsx';
@@ -99,7 +99,12 @@ function Overview({ go, setSub }: { go: (t: Tab) => void; setSub: (s: Sub) => vo
             </div>
           );
         })}
-        <div className="row-between small"><b>Basis U9–U15</b><span>{club.academy.rinks * ACADEMY.BASIS_AGE_GROUPS} Teams · ≈ {Math.round(poolPerYear(club))} Kinder je Jahrgang</span></div>
+        {(['u15', 'u13', 'u11', 'u9'] as BasisTeam[]).map((t) => {
+          const lg = youthLeagueOf(world, club.id, t);
+          const rows = lg ? sortRows(lg.rows) : [];
+          return <div key={t} className="row-between small"><b>{TEAM_LABEL[t]}</b><span>{lg ? `${youthLeagueName(lg)}, Platz ${rows.findIndex((r) => r.clubId === club.id) + 1}/${rows.length}` : 'keine Liga'}</span></div>;
+        })}
+        <div className="row-between small muted"><span>Basis gesamt</span><span>{club.academy.rinks * ACADEMY.BASIS_AGE_GROUPS} Teams · ≈ {Math.round(poolPerYear(club))} Kinder je Jahrgang</span></div>
       </section>
       <section className="card">
         <h3>Meldungen</h3>
@@ -111,17 +116,23 @@ function Overview({ go, setSub }: { go: (t: Tab) => void; setSub: (s: Sub) => vo
 
 function Teams() {
   const { world, club, clubById } = useStore();
-  const [team, setTeam] = useState<YouthTeam>('u20');
+  const [team, setTeam] = useState<LeagueTeam>('u20');
   if (!club) return null;
   const cn = (id: string) => { const c = clubById.get(id); return c ? <ClubName c={c} /> : id; };
   const lg = youthLeagueOf(world, club.id, team);
+  const basis = team !== 'u17' && team !== 'u20';
+  const titles = (world.youth?.champions ?? []).filter((c) => c.clubId === club.id && c.team === team).length;
+  const rule = team === 'u15' ? 'Jedes Jahr werden alle U15-Teams nach Stärke neu auf die vier Deutschen Nachwuchsligen verteilt.'
+    : basis ? 'Regionale Liga ohne Auf- und Abstieg. Gezeigt wird nur das erste Team; weitere Teams laufen intern mit.'
+    : 'Stufe 1 und 2: die letzten zwei steigen ab, aus Stufe 2 steigen zwei auf; Stufe 3 (Nord/Süd): der Erste steigt auf. Die Liga zählt für die Entwicklung.';
   return (
     <>
-      <div className="segmented small-seg">{(['u20', 'u17'] as YouthTeam[]).map((t) => <button key={t} className={team === t ? 'on' : ''} onClick={() => setTeam(t)}>{TEAM_LABEL[t]}</button>)}</div>
+      <div className="segmented small-seg">{(['u20', 'u17', 'u15', 'u13', 'u11', 'u9'] as LeagueTeam[]).map((t) => <button key={t} className={team === t ? 'on' : ''} onClick={() => setTeam(t)}>{TEAM_LABEL[t]}</button>)}</div>
+      {basis && <BasisCard team={team} titles={titles} />}
       {!lg ? <p className="muted">Keine Nachwuchsliga in dieser Saison.</p> : (
         <>
           <section className="card flush" data-tour="yo-table">
-            <h3 className="card-title">{TEAM_LABEL[team]} · Nachwuchsliga Stufe {lg.tier}{lg.group ? ` ${lg.group}` : ''} <span className="muted small">Spieltag {lg.played}/{lg.rounds}</span></h3>
+            <h3 className="card-title">{youthLeagueName(lg)} <span className="muted small">Spieltag {lg.played}/{lg.rounds}</span></h3>
             <table className="stats">
               <thead><tr><th>#</th><th>Team</th><th>Sp</th><th>S</th><th>N</th><th>Tore</th><th>Pkt</th></tr></thead>
               <tbody>
@@ -132,7 +143,7 @@ function Teams() {
                 ))}
               </tbody>
             </table>
-            <p className="muted small pad">Stufe 1 und 2: die letzten zwei steigen ab, aus Stufe 2 steigen zwei auf; Stufe 3 (Nord/Süd): der Erste steigt auf. Die Liga zählt für die Entwicklung.</p>
+            <p className="muted small pad">{rule}{!basis && titles ? ` · ${titles}× Meister` : ''}</p>
           </section>
           {lg.recent.length > 0 && (
             <section className="card">
@@ -143,6 +154,23 @@ function Teams() {
         </>
       )}
     </>
+  );
+}
+
+/** Basis-Team (S-01b): Stärkebalken des ersten Teams, Anzahl Teams, Titel */
+function BasisCard({ team, titles }: { team: BasisTeam; titles: number }) {
+  const { club } = useStore();
+  if (!club) return null;
+  const s = basisStrength(club, team);
+  const bar = (label: string, v: number) => (
+    <div className="row-between small"><span>{label}</span><div className="meter" style={{ width: '60%' }}><div style={{ width: `${Math.max(5, Math.min(100, ((v - BASIS.START[team] + 12) / 24) * 100))}%` }} /></div></div>
+  );
+  return (
+    <section className="card" data-tour="yo-basis">
+      <h3>{TEAM_LABEL[team]} <span className="muted small">{club.academy.rinks} {club.academy.rinks === 1 ? 'Team' : 'Teams'}{titles ? ` · ${titles}× Meister` : ''}</span></h3>
+      {bar('Offensive', s.off)}{bar('Defensive', s.def)}{bar('Torhüter', s.g)}
+      <p className="muted small">{team === 'u15' ? 'Die U15 entscheidet, wie stark der nächste Jahrgang für die U17 wird.' : 'Die Balken zeigen die Stärke im Vergleich zum Durchschnitt aller Vereine.'}</p>
+    </section>
   );
 }
 
@@ -194,7 +222,7 @@ function YouthRoster() {
 }
 
 function Academy({ go }: { go: (t: Tab) => void }) {
-  const { world, club, orderBuild, setHousing, setEquipment, setHelpers } = useStore();
+  const { world, club, orderBuild, setHousing, setEquipment, setHelpers, setFocus, setBreadth } = useStore();
   if (!club) return null;
   const ac = club.academy;
   const cost = academyCost(club, world.season);
@@ -245,6 +273,19 @@ function Academy({ go }: { go: (t: Tab) => void }) {
           <div className="row-between"><b>Übungsleiter</b><span className="small">{ac.helpers} von {need} benötigt · {k(ac.helpers * ACADEMY.HELPER_COST)} / Saison</span></div>
           <input type="range" min={0} max={Math.max(20, need + 4)} value={ac.helpers} onChange={(e) => setHelpers(Number(e.target.value))} aria-label="Übungsleiter" />
           <p className="muted small">{ac.helpers < need ? 'Unterbesetzt: Entwicklung schwächer, mehr Abbrecher.' : ac.helpers > need ? 'Mehr als nötig: kleiner Bonus für die Entwicklung.' : 'Jedes Team hat seinen Übungsleiter.'}</p>
+        </div>
+      </section>
+      <section className="card" data-tour="yo-focus">
+        <h3>Ausbildungsphilosophie</h3>
+        <div className="inv-row">
+          <div className="row-between"><b>Schwerpunkt</b>{ac.focus !== ac.focusPrev && focusShare(club, world.season + 1) < 1 ? <span className="small muted">Umstellung von {FOCUS_LABEL[ac.focusPrev]} läuft</span> : null}</div>
+          <div className="tabs">{(['balanced', 'offense', 'defense', 'goalies', 'athletics'] as YouthFocus[]).map((f) => <button key={f} className={ac.focus === f ? 'on' : ''} onClick={() => setFocus(f)}>{FOCUS_LABEL[f]}</button>)}</div>
+          <p className="muted small">Verschiebt, welche Stärken neue Spieler mitbringen (Torhüter-Schmiede: mehr und bessere Torhüter). Ein Wechsel wirkt erst über zwei Jahrgänge.</p>
+        </div>
+        <div className="inv-row">
+          <div className="row-between"><b>Breite oder Spitze</b></div>
+          <div className="tabs">{(['wide', 'mixed', 'top'] as YouthBreadth[]).map((b) => <button key={b} className={ac.breadth === b ? 'on' : ''} onClick={() => setBreadth(b)}>{BREADTH_LABEL[b]}</button>)}</div>
+          <p className="muted small">{ac.breadth === 'wide' ? 'Mehr Kandidaten je Jahrgang, Ausnahmetalente seltener.' : ac.breadth === 'top' ? 'Weniger Kandidaten, dafür häufiger ein Ausnahmetalent.' : 'Ausgewogen zwischen Menge und Spitze.'}</p>
         </div>
       </section>
       <section className="card" data-tour="yo-staff">

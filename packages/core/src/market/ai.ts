@@ -8,7 +8,7 @@ import { NO_PERKS } from '@ehm/schema';
 import type { Club, News, Offer, Player, Terms, World } from '@ehm/schema';
 import { PROMISE_LABEL, contractCost, group, isImportDE } from './labels.ts';
 import { availability, checkLimits, decisionDateFor, marketPlayers, marketNews, sign, submitOffer, tendency } from './offers.ts';
-import { credibilityOf, expectedRole, expectedSalary, marketSalary, offerUtility, reservation, strengthPayFactor } from './valuation.ts';
+import { credibilityOf, expectedRole, expectedSalary, marketSalary, offerUtility, homegrownDiscount, reservation, strengthPayFactor } from './valuation.ts';
 import { TARGET, SALARY } from '../config/market.ts';
 import { AI_MONEY } from '../config/economy.ts';
 import { seasonOutlook } from '../budget.ts';
@@ -71,7 +71,8 @@ export function standardTerms(world: World, p: Player, club: Club, factor: numbe
   const imp = isImportDE(p);
   return {
     // Angebot nach Marktpreis (Stärke × Preis-Index), nicht nach Liga (Entscheidung Matthias 30.11.2026)
-    salary: Math.round((marketSalary(world, p) * factor) / 500) * 500,
+    // Eigengewächse bleiben beim Ausbildungsverein günstiger (HOMEGROWN_DISCOUNT)
+    salary: Math.round((marketSalary(world, p) * factor * (1 - homegrownDiscount(world, p, club.id))) / 500) * 500,
     years: age >= 31 ? 1 : age <= 23 ? 2 : hash01(`jahre:${p.id}:${club.id}`) < 0.5 ? 1 : 2,
     role: expectedRole(world, p),
     perks: imp ? { housing: 1, car: 1, flights: 1, family: 0, extras: 0 } : { ...NO_PERKS, car: hash01(`auto:${p.id}`) < 0.4 ? 1 : 0 },

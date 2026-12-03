@@ -11,6 +11,11 @@ export const TARGET = { F: 14, D: 9, G: 2 } as const;
 
 /** Abzug für Angebote aus einer Liga, deren Entwicklungsgrenze der Spieler schon erreicht hat */
 export const CAP_WISH = 0.3;
+/**
+ * Loyalität von Eigengewächsen (Wunsch Matthias 03.12.2026): Wer beim Ausbildungsverein verlängert und dort noch nicht an der
+ * Entwicklungsgrenze der Liga steht, bleibt um diesen Anteil günstiger als ein fremder Spieler gleicher Stärke. Spanne 0,1–0,25
+ */
+export const HOMEGROWN_DISCOUNT = 0.17;
 
 export const PERK_COST: Record<keyof Perks, number[]> = {
   housing: [0, 9_000, 15_000, 24_000],
