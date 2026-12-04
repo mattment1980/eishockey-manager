@@ -1,3 +1,4 @@
+// Rechenkern-Anbindung der Oberfläche (Z-1: Tagesschritt über simNext/simOneDay)
 import { simulateMatch, playDay, playDays, nextFixtureOf, type MatchInput, type MatchResult, humanComp, compOf, advanceToNextEvent, advanceDay } from '@ehm/core';
 import type { World } from '@ehm/schema';
 import type { WorkerRequest, WorkerResponse } from './sim.worker.ts';
