@@ -12,6 +12,7 @@ export * from './match/curve.ts';
 export * from './match/kpis.ts';
 export * from './match/quick.ts';
 export * from './strategy.ts';
+export * from './plan.ts';
 import { LAB } from '@ehm/data';
 
 /** Zielwerte – eine Quelle für alle Auswertungen (liegt bis Lieferung 6 in `data/lab/analyse.ts`) */

@@ -4,6 +4,15 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 04.12.2026 **Simulationsumgebung, Lieferung 5: Vereins-Rechner und Strategien mit Regeln** (online 04.12.2026, Zweig `sim-rechner`, Rücksprungpunkt `release/v1.18`; reines Werkzeug, Spiel unverändert):
+  - **`pnpm simlab verein plan`** (`packages/sim/src/plan.ts`): Plan gegen Ist je Liga und Buchungsart – Saisonkalkulation zum Saisonstart gegen die Abschlussbilanz, je Verein und Saison in Tsd. €, Intervall über Welten, Anteil der Vereine mit Verlust, Nutzung des Gehaltsrahmens.
+  - **`pnpm simlab verein lauf`**: ein Verein über viele Jahre bei vorgegebenem Tabellenplatz (feste Siegquote, `forcedPlayer`); Verlauf und Trend von Fanbasis, Auslastung, Ertrag, Etat, Jahresüberschuss, Kontostand – zeigt, ob und wo sich ein Gleichgewicht einstellt.
+  - **`pnpm simlab verein tornado`**: jede Stellschraube einer Katalog-Gruppe an beide Enden ihrer Prüfspanne, Wirkung auf die Zielkennzahlen gepaart je Welt, sortiert nach Spanne.
+  - **Strategien Stufe 2:** Regeln „wenn …, dann …“ (`regeln` im JSON der Strategie; Kennzahlen `konto`, `ueberschuss`, `auslastung`, `fans`, `liga`, `saison`), geprüft nach jeder Saison vor der Sommerpause.
+  - Welt-Läufer mit Haken für Saisonstart, vor der Sommerpause und nach der Sommerpause (`LabOptions`); gemeinsamer Zwischenspeicher je Lauf (`cachedPool`).
+  - **Beobachtung** (Stichprobe, eine Welt, zwei Saisons): Die Zielkennzahl „Jahresüberschuss“ des Welt-Laufs liest das Monatsbuch nach dem letzten Spiel und liegt 1–2 Prozentpunkte über der Abschlussbilanz (Sommerbuchungen fehlen) → Backlog B-7. Probelauf Plan gegen Ist (2 Welten, zu wenig für Schlüsse): Playoff-Einnahmen unter Plan, Hallenbauten kaum geplant.
+  - **Prüfung:** neu `tests/verein.test.ts` (8 Tests); `pnpm check:full --umbau` grün, Fingerabdruck gleich der Basis.
+
 - 04.12.2026 **Simulationsumgebung, Lieferung 4: gewürfelte Ergebnisse und Vereinsstrategien** (online 04.12.2026, Zweig `sim-strategie`, Rücksprungpunkt `release/v1.17`; Spielverhalten unverändert, kein neues Spielstand-Format):
   - **Gewürfelte Spielergebnisse:** `finishDay`/`advanceDay`/`playDay` nehmen eine Spielfunktion (`DayOptions.play`); `quickResult` (`packages/sim/src/match/quick.ts`) würfelt Sieger und Ergebnis aus der Würfeltabelle und liefert eine grobe Spielerstatistik (Kennzeichen `synthetic`, keine Spielernoten). Welt-Lauf mit `pnpm simlab … --spiele wuerfel`: eine Saison rund doppelt so schnell (17 s statt 32 s je Kern). Abgleich mit Engine-Saisons (je 2 Welten): Tore, Heimsiege, Verlängerungen, Verletzungen, Fitness und Jahresüberschuss im Streubereich.
   - **Vereinsstrategien:** neues optionales Feld `club.controller.policy` (`AiPolicySchema`: `youth`, `venue`, `office`, `staff`, `salary`); die Entscheidungsstellen der KI fragen `policyOf` (`core/policy.ts`). Im normalen Spiel hat kein Verein eine Strategie.

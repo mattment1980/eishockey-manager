@@ -1,7 +1,7 @@
 /** Gemeinsame Teile der Simulationsumgebung für die Befehle (Node): Code-Stand, Worker-Bündel, Verteilen auf Worker */
 import { execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { join } from 'node:path';
 import { Worker } from 'node:worker_threads';
@@ -75,6 +75,30 @@ export function loadCalibration(): Record<string, unknown> {
   const cal = JSON.parse(readFileSync(file, 'utf8')) as { engineStand: string; levels: Record<string, unknown> };
   if (cal.engineStand !== engineStand()) console.log('Hinweis: Die Würfeltabelle passt nicht mehr zum Stand der Engine (`pnpm simlab eichen`, rund 2–5 Minuten).');
   return cal.levels;
+}
+
+/**
+ * Läufe mit Zwischenspeicher je Code-Stand: Ein abgebrochener oder erweiterter Auftrag rechnet nur das Fehlende.
+ * Der Schlüssel entsteht aus dem Job selbst (ohne die Würfeltabelle, die als Prüfsumme eingeht).
+ */
+export async function cachedPool<J extends { cal?: unknown }, R>(kind: string, jobs: J[], kerne: number, frisch: boolean, label: (j: J) => string): Promise<R[]> {
+  const stand = codeStand();
+  const bundle = await workerBundle(stand);
+  const dir = join(CACHE, `${kind}-${stand}`);
+  mkdirSync(dir, { recursive: true });
+  const sha = (x: unknown) => createHash('sha1').update(JSON.stringify(x)).digest('hex');
+  const calSum = jobs[0]?.cal ? sha(jobs[0].cal) : '';
+  let done = 0;
+  const t0 = Date.now();
+  return pool(jobs, kerne, async (j): Promise<R> => {
+    const file = join(dir, sha([{ ...j, cal: undefined }, j.cal ? calSum : '']).slice(0, 16) + '.json');
+    let res: R | null = null;
+    if (!frisch && existsSync(file)) { try { res = JSON.parse(readFileSync(file, 'utf8')) as R; } catch { /* neu rechnen */ } }
+    if (!res) { res = await runWorker<R>(bundle, j); writeFileSync(file, JSON.stringify(res)); }
+    done++;
+    process.stderr.write(`  ${done}/${jobs.length} · ${label(j)} (${Math.round((Date.now() - t0) / 1000)} s)\n`);
+    return res;
+  });
 }
 
 export const fmt = (v: number, d = 2) => (Number.isFinite(v) ? v.toFixed(d).replace('.', ',') : '–');

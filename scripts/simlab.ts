@@ -6,6 +6,7 @@
  *   pnpm simlab --liste                           fertige Varianten und Zielwerte anzeigen
  *   pnpm simlab spiel … | pnpm simlab eichen      Spiel-Labor und Würfeltabelle (siehe `scripts/simlab-spiel.ts`)
  *   pnpm simlab strategie …                       Vereinsstrategien im Vergleich (siehe `scripts/simlab-strategie.ts`)
+ *   pnpm simlab verein plan|lauf|tornado …        Vereins-Rechner (siehe `scripts/simlab-verein.ts`)
  *
  * Optionen: --welten 8 · --saisons 15 · --kerne <n> · --modus basis|strategie · --ziel result,goals (Zielkennzahlen)
  *           --spiele engine|wuerfel (Standard engine; wuerfel = Ergebnisse aus der Würfeltabelle, rund doppelt so schnell, nur für Wirtschaftsfragen)
@@ -25,6 +26,7 @@ import { CACHE, ROOT, codeStand as stand, commitLabel, defaultWorkers, fmt, load
 // Spiel-Labor und Würfeltabelle haben einen eigenen Befehlsteil
 if (process.argv[2] === 'spiel' || process.argv[2] === 'eichen') { await import('./simlab-spiel.ts'); process.exit(0); }
 if (process.argv[2] === 'strategie') { await import('./simlab-strategie.ts'); process.exit(0); }
+if (process.argv[2] === 'verein') { await import('./simlab-verein.ts'); process.exit(0); }
 
 const args = process.argv.slice(2);
 const opt = (k: string) => { const i = args.indexOf(k); if (i < 0) return undefined; const v = args[i + 1]; args.splice(i, 2); return v; };
