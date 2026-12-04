@@ -72,7 +72,7 @@ Mängelliste für die große Balancing-Runde (Fach 4, Schritt 4). Abweichungen a
 
 Fahrplan Matthias 03.12.2026, Zeit-Paket vorgezogen 04.12.2026. Schritte 1–3 je mit **Grobprüfung** (`check:full`, Labor `schnell`, kurzer Langzeit-Lauf: nichts kippt – keine Insolvenzwelle, Ligastärke stabil, Zuschauer plausibel); Abweichungen in Fach 3 notieren.
 
-1. **Zeit-Paket** · L — **T-20** Tagesschritt (Variante B) + **Sommerpause in Tagen statt Phasen** (Phasen werden Termine, gleiche Uhr ohne Spiele; Matthias: Phasen sind ein Bruch im Spiel) + **S-03** Sommer-Transfermarkt (Berater-Anrufe, Deadline Day, neue Staff-Rolle Sportdirektor mit Suchaufträgen) mit **S-26** und **S-23**. Konzept Schritt 1 (Inhalte) und 2 (Timing) entschieden 04.12.2026: Projekt `sommerpause-neu.md`; offen Schritt 3 Tagesschritte/Multiplayer. Vorgezogen vor W-15/S-22 (Matthias 04.12.2026)
+1. **Zeit-Paket** · L — **T-20** Tagesschritt (Variante B) + **Sommerpause in Tagen statt Phasen** (Phasen werden Termine, gleiche Uhr ohne Spiele; Matthias: Phasen sind ein Bruch im Spiel) + **S-03** Sommer-Transfermarkt (Berater-Anrufe, Deadline Day, neue Staff-Rolle Sportdirektor mit Suchaufträgen) mit **S-26** und **S-23**. Konzept vollständig entschieden 04.12.2026 (Inhalte, Timing, Tagesschritte/Multiplayer): Projekt `sommerpause-neu.md`, Grundsätze in `docs/entscheidungen.md`; als Nächstes Lieferungen schneiden. Vorgezogen vor W-15/S-22 (Matthias 04.12.2026)
 2. **W-15** Ruhe im Verein · L
 3. **S-22** Simulierte ausländische Ligen · L
 4. **Große Balancing-Runde** · L — Mängelliste = Fach 3
