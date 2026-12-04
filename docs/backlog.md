@@ -1,6 +1,6 @@
 # Backlog – einzige Liste offener Punkte
 
-Stand: 04.12.2026, nach Z-3 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdokumenten bzw. im Claude-Projekt.
+Stand: 04.12.2026, nach Z-6 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdokumenten bzw. im Claude-Projekt.
 
 | Fach | Inhalt | Stand |
 |---|---|---|
