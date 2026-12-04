@@ -1,6 +1,6 @@
 # Übergabe – Einstieg für jede Sitzung
 
-Stand: 04.12.2026 · **online bis einschließlich Z-4 Sportdirektor + Suchaufträge** (04.12.2026; Verlauf im `CHANGELOG.md`) · `SCHEMA_VERSION` 28 (Z-4) · Rücksprungpunkte: `release/v1.10` (vor Z-4), `release/v1.09` (vor Z-3), `release/v1.08` (vor Z-2b), `release/v1.07` (vor Z-2), `release/v1.05` (vor Z-1), ältere im `CHANGELOG.md`
+Stand: 04.12.2026 · **online bis einschließlich Z-6 Sommerpause im normalen Kalender** (04.12.2026; Verlauf im `CHANGELOG.md`) · `SCHEMA_VERSION` 29 (Z-6) · Rücksprungpunkte: `release/v1.11` (vor Z-6), `release/v1.10` (vor Z-4), `release/v1.09` (vor Z-3), `release/v1.08` (vor Z-2b), `release/v1.07` (vor Z-2), `release/v1.05` (vor Z-1), ältere im `CHANGELOG.md`
 
 Dieses Dokument bleibt kurz: nur Stand, nächste Schritte und Wegweiser. Verlauf und Details stehen in den unten verlinkten Dateien – nur lesen, wenn die Aufgabe sie braucht.
 
@@ -12,7 +12,7 @@ Dieses Dokument bleibt kurz: nur Stand, nächste Schritte und Wegweiser. Verlauf
 
 ## Nächste Schritte
 
-Nur Fach 1 „Jetzt“ in `docs/backlog.md` (dort die einzige Liste mit Regeln); Verlauf im `CHANGELOG.md`. Z-1 Tageskern (`advanceDay` in `core/matchday.ts`, Fristen `core/decisions.ts`), Z-2 Sommerpause in Tagen (`offseasonDay`, Meilensteine in `data/offseason.ts`), Z-2b Sommer je Verein (`Club.summer`, `core/summerState.ts`) online; Z-3 online (Saisonbewertung bei den Exit-Gesprächen mit Notenschnitt, Leistungstest + Combine am 01.08., Sommer-Motivation, Nachwuchs-Frist 10.08.; `docs/sommerpause.md`), Z-4 online (Sportdirektor, Suchaufträge `core/director.ts`, KI-Unschärfe); Z-6 Sommerpause im normalen Kalender fertig auf Zweig `z6-sommer-kalender` (Termine mit Fenstern, Echo in Feed/Meldungen; Schema v29; `docs/sommerpause.md`), wartet auf Test und Deploy; danach Z-5 (Backlog Fach 1). Während der Entwicklung keine Migrationen (siehe `CLAUDE.md`). Fahrplan (Fach 4): Zeit-Paket (T-20 Tagesschritt, Sommerpause in Tagen, S-03; Konzept Projekt `sommerpause-neu.md`) → W-15 Ruhe im Verein → S-22 Ausländische Ligen → große Balancing-Runde (Mängelliste Fach 3). Offen aus S-01/S-02: nur Bilder (Fach 8).
+Nur Fach 1 „Jetzt“ in `docs/backlog.md` (dort die einzige Liste mit Regeln); Verlauf im `CHANGELOG.md`. Z-1 Tageskern (`advanceDay` in `core/matchday.ts`, Fristen `core/decisions.ts`), Z-2 Sommerpause in Tagen (`offseasonDay`, Meilensteine in `data/offseason.ts`), Z-2b Sommer je Verein (`Club.summer`, `core/summerState.ts`) online; Z-3 online (Saisonbewertung bei den Exit-Gesprächen mit Notenschnitt, Leistungstest + Combine am 01.08., Sommer-Motivation, Nachwuchs-Frist 10.08.; `docs/sommerpause.md`), Z-4 online (Sportdirektor, Suchaufträge `core/director.ts`, KI-Unschärfe); Z-6 online (Sommer im Kalender, Termine mit Fenstern, Echo in Feed/Meldungen; `docs/sommerpause.md`); als Nächstes Z-5 (Backlog Fach 1). Während der Entwicklung keine Migrationen (siehe `CLAUDE.md`). Fahrplan (Fach 4): Zeit-Paket (T-20 Tagesschritt, Sommerpause in Tagen, S-03; Konzept Projekt `sommerpause-neu.md`) → W-15 Ruhe im Verein → S-22 Ausländische Ligen → große Balancing-Runde (Mängelliste Fach 3). Offen aus S-01/S-02: nur Bilder (Fach 8).
 
 ## Wegweiser
 

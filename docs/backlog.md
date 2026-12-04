@@ -4,7 +4,7 @@ Stand: 04.12.2026, nach Z-3 · Erledigtes steht im `CHANGELOG.md`, Konzepte in d
 
 | Fach | Inhalt | Stand |
 |---|---|---|
-| 1 Jetzt | in Arbeit (höchstens 3) | Z-6 fertig auf Zweig `z6-sommer-kalender` (Test Matthias, dann Deploy), danach Z-5 |
+| 1 Jetzt | in Arbeit (höchstens 3) | Z-6 online (Durchlauf Matthias), als Nächstes Z-5 |
 | 2 Offene ToDos/Issues | Prio 1 | Paket „Kleinigkeiten“ voll (10 Punkte) |
 | 3 Balancing-Issues | Prio 2, Mängelliste für die große Balancing-Runde | 6 Themen, 1 Entscheidung offen |
 | 4 Als Nächstes | beschlossen, Reihenfolge fest | Zeit-Paket → W-15 → S-22 → Balancing-Runde |
@@ -36,7 +36,7 @@ Stand: 04.12.2026, nach Z-3 · Erledigtes steht im `CHANGELOG.md`, Konzepte in d
 
 **Z-4** Sportdirektor + Suchaufträge, KI-Unschärfe, Scouting im Sommer – online 04.12.2026 (Rücksprungpunkt `release/v1.10`).
 
-**Z-6** Sommerpause im normalen Kalender – fertig auf Zweig `z6-sommer-kalender` (04.12.2026), wartet auf den Durchlauf von Matthias und „Deploy“ (Rücksprungpunkt dann `release/v1.11`): Termine mit Datum und eigenen Fenstern (Exit-Gespräche mit Aufdecken, Sommerpläne, Rückkehr mit Kommentar Athletiktrainer → Combine → Aufwertung, Talenteabend, übrige Termine im Rahmen `TerminFrame`), Echo in Feed und Meldungen. Wirkungshinweise bei Pressekonferenz, Trikot und Camp-Ereignissen entfernt (Matthias 04.12.2026).
+**Z-6** Sommerpause im normalen Kalender – online 04.12.2026 (Rücksprungpunkt `release/v1.11`), Durchlauf von Matthias steht aus: Termine mit Datum und eigenen Fenstern (Exit-Gespräche mit Aufdecken, Sommerpläne, Rückkehr mit Kommentar Athletiktrainer → Combine → Aufwertung, Talenteabend, übrige Termine im Rahmen `TerminFrame`), Echo in Feed und Meldungen. Wirkungshinweise bei Pressekonferenz, Trikot und Camp-Ereignissen entfernt (Matthias 04.12.2026).
 
 **Als Nächstes Z-5** Deadline Day, Baustellen, Berater-Anrufe (S-03/S-26).
 
@@ -91,7 +91,7 @@ Mängelliste für die große Balancing-Runde (Fach 4, Schritt 4). Abweichungen a
 
 Fahrplan Matthias 03.12.2026, Zeit-Paket vorgezogen 04.12.2026. Schritte 1–3 je mit **Grobprüfung** (`check:full`, Labor `schnell`, kurzer Langzeit-Lauf: nichts kippt – keine Insolvenzwelle, Ligastärke stabil, Zuschauer plausibel); Abweichungen in Fach 3 notieren.
 
-1. **Zeit-Paket** · L — **T-20** Tagesschritt (Variante B) + **Sommerpause in Tagen statt Phasen** (Phasen werden Termine, gleiche Uhr ohne Spiele; Matthias: Phasen sind ein Bruch im Spiel) + **S-03** Sommer-Transfermarkt (Berater-Anrufe, Deadline Day, neue Staff-Rolle Sportdirektor mit Suchaufträgen) mit **S-26** und **S-23**. Konzept vollständig entschieden 04.12.2026 (Inhalte, Timing, Tagesschritte/Multiplayer): Projekt `sommerpause-neu.md`, Grundsätze in `docs/entscheidungen.md`; Lieferungen: Z-1, Z-2, Z-2b, Z-3, Z-4 online; offen Z-6 (Sommerpause im normalen Kalender), dann Z-5 (Deadline Day, Baustellen, Berater-Anrufe S-03/S-26). Vorgezogen vor W-15/S-22 (Matthias 04.12.2026)
+1. **Zeit-Paket** · L — **T-20** Tagesschritt (Variante B) + **Sommerpause in Tagen statt Phasen** (Phasen werden Termine, gleiche Uhr ohne Spiele; Matthias: Phasen sind ein Bruch im Spiel) + **S-03** Sommer-Transfermarkt (Berater-Anrufe, Deadline Day, neue Staff-Rolle Sportdirektor mit Suchaufträgen) mit **S-26** und **S-23**. Konzept vollständig entschieden 04.12.2026 (Inhalte, Timing, Tagesschritte/Multiplayer): Projekt `sommerpause-neu.md`, Grundsätze in `docs/entscheidungen.md`; Lieferungen: Z-1, Z-2, Z-2b, Z-3, Z-4 online; Z-6 online; offen Z-5 (Deadline Day, Baustellen, Berater-Anrufe S-03/S-26). Vorgezogen vor W-15/S-22 (Matthias 04.12.2026)
 2. **W-15** Ruhe im Verein · L
 3. **S-22** Simulierte ausländische Ligen · L
 4. **Große Balancing-Runde** · L — Mängelliste = Fach 3
