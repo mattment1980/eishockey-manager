@@ -12,7 +12,7 @@ import { COSTS } from './config/economy.ts';
 import { addDays, daysBetween } from './calendar.ts';
 import { toDisplay, ageOn, overall } from './ratings.ts';
 import { cityClassOf } from './stadium/catchment.ts';
-import { updateClub } from './update.ts';
+import { updateClub, clubOf } from './update.ts';
 import { isHuman } from './managers.ts';
 import { STAFF_QUALITY } from './config/market.ts';
 
@@ -81,7 +81,7 @@ export const virtualStaff = (club: Club) => clamp((STAFF_QUALITY.BASE + STAFF_QU
 
 /** Faktor Nachwuchstrainer eines Teams */
 export function coachFactor(world: World, clubId: string, team: YouthTeam | 'basis'): number {
-  const club = world.clubs.find((x) => x.id === clubId);
+  const club = clubOf(world, clubId);
   if (club && !isHuman(club)) return A.COACH_BASE + (virtualStaff(club) / 20) * A.COACH_SPAN;
   const c = coachOf(world, clubId, team);
   return c ? A.COACH_BASE + (toDisplay(c.ratings.development) / 20) * A.COACH_SPAN : A.COACH_NONE;
@@ -147,7 +147,7 @@ export function updateReputation(world: World): World {
 /** Entwicklungsfaktoren eines Jugendspielers (ersetzt Spielzeit und Trainer der Profis in devFactors) */
 export function youthDevFactors(world: World, p: Player): { playtime: number; coach: number } | null {
   if (!p.youth || !p.youthClub || p.youth.team === 'cand' || p.contract) return null;
-  const club = world.clubs.find((c) => c.id === p.youthClub);
+  const club = clubOf(world, p.youthClub);
   if (!club) return null;
   const team = p.youth.team;
   const mates = youthPlayers(world, club.id, team).filter((x) => x.position === p.position || (x.position !== 'G' && p.position !== 'G'));
@@ -209,7 +209,7 @@ export function buildReady(date: string): string {
 
 /** Bau in Auftrag geben (Eingabe): Rate ab der Saison der Fertigstellung, LOAN_YEARS Jahre */
 export function orderBuild(world: World, clubId: string, kind: BuildKind): { world: World; error?: string } {
-  const club = world.clubs.find((c) => c.id === clubId);
+  const club = clubOf(world, clubId);
   if (!club) return { world, error: 'Verein fehlt' };
   const next = nextBuild(club, kind);
   if (!next) return { world, error: 'Kein weiterer Ausbau möglich' };
@@ -266,7 +266,7 @@ export const setEquipment = (world: World, clubId: string, equipment: EquipmentL
 export const YOUTH_NOTE_IDS = ['jugendMeister', 'jugendZugang', 'jugendAbgang', 'jugendHoch'] as const;
 export type YouthNoteId = (typeof YOUTH_NOTE_IDS)[number];
 export function noteYouth(world: World, clubId: string, date: string, defId: YouthNoteId, title: string, text: string, tone: 'good' | 'bad' | 'mixed' | 'neutral'): World {
-  const club = world.clubs.find((c) => c.id === clubId);
+  const club = clubOf(world, clubId);
   if (!club || !isHuman(club)) return world;
   return updateClub(world, clubId, (c) => ({ ...c, events: { ...c.events, log: [{ date, defId, title, text, tone }, ...c.events.log].slice(0, 40) } }));
 }

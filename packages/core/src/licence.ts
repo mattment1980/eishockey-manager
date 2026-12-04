@@ -3,6 +3,7 @@
  * und seinen Gehaltsrahmen höchstens um LICENCE.MAX_OVERRUN überzogen hat. Geprüft, sobald ein Wettbewerb entschieden ist;
  * das Ergebnis steht am Wettbewerb (`promoted`, `licenceDenied`) und gilt bis zum Saisonwechsel.
  */
+import { clubOf } from './update.ts';
 import type { Competition, News, World } from '@ehm/schema';
 import { LICENCE } from './config/season.ts';
 import { seasonCalc, defaultAssumptions } from './budget.ts';
@@ -21,7 +22,7 @@ export interface LicenceCheck { ok: boolean; balance: number; payRatio: number; 
  * (Gehälter, Nebenleistungen, Staff ÷ Gehaltsrahmen – wie beim Vorstandsvertrauen).
  */
 export function licenceCheck(world: World, clubId: string): LicenceCheck {
-  const club = world.clubs.find((c) => c.id === clubId)!;
+  const club = clubOf(world, clubId)!;
   const rest = seasonCalc(world, clubId, { ...defaultAssumptions(club), playoffs: 'none' }, 'rest');
   const balance = club.finances.balance + rest.result;
   const pay = payrollOf(world, clubId);
@@ -55,18 +56,18 @@ export function reviewLicences(world: World, leagueIds: string[] = world.competi
     const comp = w.competitions.find((c) => c.leagueId === id);
     if (!comp?.finished || !comp.champion || comp.promoted !== null) continue;
     const level = leagueById(w, comp.leagueId)?.level ?? 0;
-    const champ = w.clubs.find((c) => c.id === comp.champion);
+    const champ = clubOf(w, comp.champion);
     if (level <= 1 || !champ || !leagueFor(w, level - 1, champ.region)?.playable) continue;
     const denied: string[] = [];
     let promoted: string | null = null;
     for (const cid of promotionOrder(comp)) {
       let chk = licenceCheck(w, cid);
-      let club = w.clubs.find((c) => c.id === cid)!;
+      let club = clubOf(w, cid)!;
       // KI-Vereine rüsten die Gästekabine nach, wenn nur sie fehlt (S-02a)
       if (!chk.away && !isHuman(club)) {
         w = aiUpgradeFacility(w, cid, 'awayLocker', chk.awayNeed);
         chk = licenceCheck(w, cid);
-        club = w.clubs.find((c) => c.id === cid)!;
+        club = clubOf(w, cid)!;
       }
       if (chk.ok) { promoted = cid; break; }
       denied.push(cid);
@@ -76,7 +77,7 @@ export function reviewLicences(world: World, leagueIds: string[] = world.competi
         : { date: w.date, kind: 'info', mine: false, topic: 'other', text: `${club.name} erhält keine Lizenz für die höhere Liga (${why}).` });
     }
     if (promoted && promoted !== comp.champion) {
-      const club = w.clubs.find((c) => c.id === promoted)!;
+      const club = clubOf(w, promoted)!;
       news.push(isHuman(club)
         ? myNews(w.date, `Aufstieg als Nachrücker: ${club.name} übernimmt den Platz in der höheren Liga, weil ${denied.length === 1 ? 'der Meister keine Lizenz erhält' : 'die Vereine davor keine Lizenz erhalten'}.`, 'finance.licence')
         : { date: w.date, kind: 'info', mine: false, topic: 'other', text: `${club.name} steigt als Nachrücker auf.` });

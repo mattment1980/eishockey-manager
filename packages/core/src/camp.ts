@@ -10,7 +10,7 @@ import { ageOn, overall } from './ratings.ts';
 import { addNews } from './news.ts';
 import { CAMP_SPEC } from './content/events/camp.ts';
 import { compileCampEvent } from './content/events/compile.ts';
-import { updateClub } from './update.ts';
+import { updateClub, clubOf, rosterOf } from './update.ts';
 
 /**
  * Trainingslager (Sommerpause): Der Manager bucht beim Trainingsauftakt ein Camp und die Dauer.
@@ -95,7 +95,7 @@ export interface CampEvent { id: string; title: string; image?: string; text: (c
 export const CAMP_EVENTS: CampEvent[] = CAMP_SPEC.map(compileCampEvent);
 
 const campCtx = (world: World, clubId: string, ev: CampEvent, subject: string | null) => {
-  const roster = world.players.filter((p) => p.contract?.clubId === clubId);
+  const roster = rosterOf(world, clubId);
   const s = subject ? roster.find((p) => p.id === subject) : undefined;
   const [, s2] = ev.pick(roster, world);
   return eventCtx(world, clubId, world.date, { subject: s, subject2: ev.id === 'streit' ? s2 : undefined, roll: (k) => hash01(`camp:${world.season}:${clubId}:${ev.id}:${k}`) });
@@ -107,7 +107,7 @@ export function startCamp(world: World, clubId: string): World {
   const camp = summerOf(world, clubId).camp;
   const def = campDef(camp.choice);
   const k = campStrength(camp.days);
-  const club = world.clubs.find((c) => c.id === clubId)!;
+  const club = clubOf(world, clubId)!;
   let w = world;
   // Chemie der aktuellen Reihen, Taktik, Fitness, Moral
   const chemistry = { ...w.chemistry };
@@ -136,7 +136,7 @@ export function startCamp(world: World, clubId: string): World {
   if (cost) w = bookExpense(w, clubId, 'travel', cost);
   // zwei Ereignisse ziehen
   const order = [...CAMP_EVENTS].sort((a, b) => hash01(`campev:${w.season}:${clubId}:${a.id}`) - hash01(`campev:${w.season}:${clubId}:${b.id}`)).slice(0, 2);
-  const roster = w.players.filter((p) => p.contract?.clubId === clubId);
+  const roster = rosterOf(w, clubId);
   const events = order.map((ev) => ({ id: ev.id, subject: ev.pick(roster, w)[0]?.id ?? null, result: null }));
   return upd(w, clubId, (c) => ({ ...c, choice: def.id, events }));
 }

@@ -4,6 +4,7 @@
  * Stärke: KI-Vereine aus `club.academy.strength`, Manager-Vereine aus dem echten Kader.
  * Stellschrauben `config/youth.ts` (YOUTH_LEAGUE), Konzept Projekt `jugendarbeit.md`.
  */
+import { clubOf } from './update.ts';
 import type { Club, LeagueTeam, News, Player, TeamStrength, World, YouthLeague, YouthRow, YouthTeam } from '@ehm/schema';
 import { YOUTH_LEAGUE as L, BASIS } from './config/youth.ts';
 import { hash01 } from './calendar.ts';
@@ -220,7 +221,7 @@ export function finishYouthSeason(world: World, date: string): World {
   const tiers = new Map(w.clubs.map((c) => [c.id, { ...c.academy.tiers }]));
   const champions = [...yy.champions];
   const news: News[] = [];
-  const human = (id: string) => isHuman(w.clubs.find((c) => c.id === id));
+  const human = (id: string) => isHuman(clubOf(w, id));
   const label = (lg: YouthLeague) => youthLeagueName(lg);
   const rep = new Map<string, number>();
   const notes: { clubId: string; text: string }[] = [];

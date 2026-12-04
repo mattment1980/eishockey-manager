@@ -1,4 +1,4 @@
-import { policyOf } from '@ehm/core';
+import { policyOf, rosterOf } from '@ehm/core';
 import { ensureAcademy } from './academy.ts';
 import {
   SCHEMA_VERSION, SKATER_ATTRIBUTES, GOALIE_ATTRIBUTES,
@@ -464,7 +464,7 @@ export function fitClubsToMoney(world: World, only?: Set<string>): World {
     });
     const staffCost = staff.filter((s) => s.contract?.clubId === c.id).reduce((t, s) => t + s.contract!.salary, 0);
     const target = Math.max(0, (c.finances.salaryBudget - staffCost) * SALARY.FIT_SHARE);
-    const roster = world.players.filter((p) => p.contract?.clubId === c.id);
+    const roster = rosterOf(world, c.id);
     // Nebenleistungen zählen zum Gehaltsrahmen (W-12, 01.12.2026)
     const perks = roster.reduce((t, p) => t + (p.contract ? perkCost(p.contract.perks) : 0), 0);
     const cost = (d: number) => perks + roster.reduce((t, p) => { const x = shiftPlayer(p, d); return t + salaryOn(world.date, x, strengthPayFactor(pays, x)); }, 0);

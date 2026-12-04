@@ -8,6 +8,7 @@
  * Bisher: Zufallsereignisse (Frist = nächstes eigenes Spiel). Neue Arten (Berater-Anrufe, Sportdirektor, Baustellen …)
  * kommen hier dazu.
  */
+import { clubOf } from './update.ts';
 import type { World } from '@ehm/schema';
 import { pendingCtx } from './events.ts';
 import { fixturesOfClub } from './leagues.ts';
@@ -37,7 +38,7 @@ export function openDecisions(world: World, clubId: string): OpenDecision[] {
   const out: OpenDecision[] = [];
   const pend = pendingCtx(world, clubId);
   if (pend) {
-    const club = world.clubs.find((c) => c.id === clubId)!;
+    const club = clubOf(world, clubId)!;
     out.push({
       kind: 'event',
       title: pend.def.title(pend.ctx),

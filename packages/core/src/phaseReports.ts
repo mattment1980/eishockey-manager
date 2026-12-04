@@ -1,3 +1,4 @@
+import { clubOf, rosterOf } from './update.ts';
 import type { World, Player, PhaseReport, TestDay } from '@ehm/schema';
 import { summerOf } from './summerState.ts';
 import { rulesOf } from './leagues.ts';
@@ -24,7 +25,7 @@ const d1 = (v: number) => (v / 10).toFixed(1).replace('.', ',');
 const ids = (ps: Player[]) => ps.map((p) => p.id);
 const euroK = (v: number) => fmtK(v);
 
-const club = (w: World, id: string) => w.clubs.find((c) => c.id === id)!;
+const club = (w: World, id: string) => clubOf(w, id)!;
 /** Sponsorenzeile: belegte Werbeflächen und Grundbeträge einer Saison */
 function sponsorLine(w: World, clubId: string, season: number, prevSum?: number): Line {
   const c = club(w, clubId);
@@ -46,7 +47,7 @@ const nextSeasonRoster = (w: World, clubId: string) =>
 
 /** Vertragsgespräche: Stand der eigenen auslaufenden Verträge */
 export function talksReport(w: World, clubId: string): PhaseReport {
-  const own = w.players.filter((p) => p.contract?.clubId === clubId);
+  const own = rosterOf(w, clubId);
   const expiring = own.filter((p) => p.contract!.untilSeason <= w.season);
   const extended = expiring.filter((p) => p.nextContract?.clubId === clubId);
   const leaving = expiring.filter((p) => p.nextContract && p.nextContract.clubId !== clubId);
@@ -126,7 +127,7 @@ export function summerReport(w: World, clubId: string, td: TestDay | undefined):
 export function kickoffReport(prev: World, w: World, clubId: string): PhaseReport {
   const rules = rulesOf(w, clubId);
   const c = club(w, clubId);
-  const roster = w.players.filter((p) => p.contract?.clubId === clubId);
+  const roster = rosterOf(w, clubId);
   const now = new Set(w.players.map((p) => p.id));
   const mine = new Set(roster.map((p) => p.id));
   const prevRoster = prev.players.filter((p) => p.contract?.clubId === clubId && !(p.nextContract && p.nextContract.clubId !== clubId));

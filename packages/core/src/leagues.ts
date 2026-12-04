@@ -3,6 +3,7 @@
  * zweigleisige Stufen (Oberliga Nord/Süd) als ein Wettbewerb mit Staffeln. Hilfen, um für einen Verein
  * Liga, Wettbewerb und Regeln zu finden – überall statt fester „einer Liga“ verwenden.
  */
+import { clubOf } from './update.ts';
 import type { Club, Competition, Fixture, League, World } from '@ehm/schema';
 import { summerOf, setSummer } from './summerState.ts';
 import { humanClub } from './managers.ts';
@@ -13,7 +14,7 @@ export const leagueById = (world: World, leagueId: string): League | undefined =
 
 /** Liga eines Vereins */
 export function leagueOfClub(world: World, clubId: string): League {
-  const c = world.clubs.find((x) => x.id === clubId);
+  const c = clubOf(world, clubId);
   const l = c ? leagueById(world, c.leagueId) : undefined;
   return l ?? world.leagues[0];
 }
@@ -36,7 +37,7 @@ export const groupsOf = (comp: Competition): string[] => (comp.groups.length ? c
 
 /** Wettbewerb, in dem ein Verein spielt */
 export function compOf(world: World, clubId: string): Competition | null {
-  const c = world.clubs.find((x) => x.id === clubId);
+  const c = clubOf(world, clubId);
   if (!c) return null;
   return world.competitions.find((comp) => groupsOf(comp).includes(c.leagueId)) ?? null;
 }
@@ -107,7 +108,7 @@ export const seasonRunning = (world: World) => world.competitions.some((c) => !c
 export function finalPlaceOf(world: World, clubId: string): number | null {
   const comp = compOf(world, clubId);
   if (!comp?.finalStandings) return null;
-  const c = world.clubs.find((x) => x.id === clubId)!;
+  const c = clubOf(world, clubId)!;
   const list = comp.groupStandings?.[c.leagueId] ?? comp.finalStandings;
   const i = list.indexOf(clubId);
   return i >= 0 ? i + 1 : null;
@@ -147,12 +148,12 @@ export function leagueMoves(world: World): LeagueMove[] {
     // Aufstiegslizenz (S-18): geprüfter Aufsteiger, sonst der Meister; '' = niemand erhält eine Lizenz
     const up = comp.promoted === null ? comp.champion : comp.promoted || null;
     if (up && level > 1) {
-      const c = world.clubs.find((x) => x.id === up);
+      const c = clubOf(world, up);
       const to = c && leagueFor(world, level - 1, c.region);
       if (c && to && to.playable) moves.push({ clubId: up, from: c.leagueId, to: to.id, kind: 'up' });
     }
     for (const id of comp.down.length ? comp.down : comp.relegated ? [comp.relegated] : []) {
-      const c = world.clubs.find((x) => x.id === id);
+      const c = clubOf(world, id);
       const to = c && leagueFor(world, level + 1, c.region);
       if (c && to) moves.push({ clubId: id, from: c.leagueId, to: to.id, kind: 'down' });
     }
@@ -161,7 +162,7 @@ export function leagueMoves(world: World): LeagueMove[] {
   for (const comp of world.competitions) {
     if (!comp.finished || comp.promoted !== '') continue;
     const level = leagueById(world, comp.leagueId)?.level ?? 0;
-    const champ = world.clubs.find((x) => x.id === comp.champion);
+    const champ = clubOf(world, comp.champion);
     const above = champ && leagueFor(world, level - 1, champ.region);
     const i = above ? moves.findIndex((m) => m.kind === 'down' && m.from === above.id) : -1;
     if (i >= 0) moves.splice(i, 1);

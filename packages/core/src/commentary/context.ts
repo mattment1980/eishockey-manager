@@ -2,6 +2,7 @@
  * Hintergrundwissen des Kommentators zu einem Spiel: Vereine, Tabelle, Form, Spieler mit Saisonzahlen.
  * Alles wird vor dem Anpfiff aus der Welt gelesen; der Kommentar selbst braucht danach nur noch das Spielergebnis.
  */
+import { clubOf } from '../update.ts';
 import { compOf, finalPlaceOf } from '../leagues.ts';
 import type { Club, Fixture, Player, World } from '@ehm/schema';
 import { regularTable, lastResults } from '../standings.ts';
@@ -54,7 +55,7 @@ const nick = (c: Club) => (c.nickname ? `die ${c.nickname}` : c.name);
 /** Kontext für ein Pflichtspiel (Liga oder Serie) */
 export function commentaryContext(world: World, fixture: Fixture): CommentaryContext {
   const comp = compOf(world, fixture.home)!;
-  const clubs = [fixture.home, fixture.away].map((id) => world.clubs.find((c) => c.id === id)!) as [Club, Club];
+  const clubs = [fixture.home, fixture.away].map((id) => clubOf(world, id)!) as [Club, Club];
   const table = fixture.stage === 'regular' ? regularTable(world, clubs[0].leagueId) : [];
   const played = table.some((r) => r.gp > 0);
   const place = (id: string) => (played ? table.findIndex((r) => r.clubId === id) + 1 || null : comp.finalStandings ? finalPlaceOf(world, id) : null);

@@ -29,7 +29,7 @@ import { venueShortfalls, licenceGrace } from './venue/requirements.ts';
 import { FACILITY_LABEL } from './venue/layout.ts';
 import { ROOMS } from './config/venue.ts';
 import { seasonLabel } from './history.ts';
-import { updateClub } from './update.ts';
+import { updateClub, clubOf } from './update.ts';
 
 /**
  * Wirtschaft (Basis): Ticketing, Catering, Fanshop, Sponsoren, Medien, Gehälter, Halle, Reisen, Verwaltung.
@@ -357,7 +357,7 @@ export interface ForecastMonth { month: string; income: number; expense: number;
 
 /** Liquiditätsprognose bis Juli des Folgejahres (Ist-Werte + Plan). */
 export function liquidityForecast(world: World, clubId: string): ForecastMonth[] {
-  const club = world.clubs.find((c) => c.id === clubId)!;
+  const club = clubOf(world, clubId)!;
   const end = `${world.season + 1}-08`;
   const fx = fixturesOfClub(world, clubId);
   const current = monthKey(world.date);

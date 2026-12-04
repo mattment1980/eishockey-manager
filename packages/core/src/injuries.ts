@@ -12,7 +12,7 @@ import { clamp } from './rng.ts';
 import { addNews, myNews } from './news.ts';
 import { humanClub } from './managers.ts';
 import { INJ } from './config/injuries.ts';
-import { updateClub } from './update.ts';
+import { updateClub, clubOf, rosterOf } from './update.ts';
 
 /**
  * Verletzungen und medizinische Abteilung (Meilenstein 9, Konzept „verletzungen-und-medizin“):
@@ -63,7 +63,7 @@ export function medicalStaff(world: World, clubId: string): { doctor: number; ph
 export function medicalFactors(world: World, clubId: string): { risk: number; duration: number; relapse: number; accuracy: number } {
   const m = medicalStaff(world, clubId);
   // S-02a: Räume verstärken den Nutzen des Staffs gegenüber „unbesetzt“ – Medizin → Physio und Arzt, Kraftraum → Athletiktrainer
-  const club = world.clubs.find((c) => c.id === clubId);
+  const club = clubOf(world, clubId);
   const med = roomAmp(club, 'medical'), gym = roomAmp(club, 'gym');
   return {
     // Athletiktrainer: 10 = neutral, 20 = −25 %, unbesetzt = +30 %
@@ -328,7 +328,7 @@ export interface LineupIssue { playerId: string; reason: 'verletzt' | 'gesperrt'
  * oder nicht mehr im Kader sind. Datum = vorbereiteter Spieltag, sonst heute.
  */
 export function lineupIssues(world: World, clubId: string, date = world.prepared ?? world.date): LineupIssue[] {
-  const club = world.clubs.find((c) => c.id === clubId);
+  const club = clubOf(world, clubId);
   if (!club?.matchplan) return [];
   const byId = new Map(world.players.map((p) => [p.id, p]));
   const plan = club.matchplan;
@@ -348,9 +348,9 @@ export function lineupIssues(world: World, clubId: string, date = world.prepared
  * wie bei der KI. Sie sperren den Spieltag nicht (sonst hinge der Manager fest, „KI stellt auf“ kann nichts tun).
  */
 export function lineupStuck(world: World, clubId: string, date = world.prepared ?? world.date): string[] {
-  const club = world.clubs.find((c) => c.id === clubId);
+  const club = clubOf(world, clubId);
   if (!club?.matchplan) return [];
-  const roster = world.players.filter((p) => p.contract?.clubId === clubId);
+  const roster = rosterOf(world, clubId);
   const { plan } = coverPlan(club.matchplan, roster, date);
   const byId = new Map(roster.map((p) => [p.id, p]));
   return [...new Set([...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies])].filter((id) => { const p = byId.get(id); return !!p && !isAvailable(p, date); });
@@ -358,9 +358,9 @@ export function lineupStuck(world: World, clubId: string, date = world.prepared 
 
 /** „KI stellt auf“: Ausfälle in der Aufstellung des Vereins durch die besten freien Spieler ersetzen (Rest bleibt wie gespeichert) */
 export function coverLineup(world: World, clubId: string, date = world.prepared ?? world.date): World {
-  const club = world.clubs.find((c) => c.id === clubId);
+  const club = clubOf(world, clubId);
   if (!club?.matchplan) return world;
-  const roster = world.players.filter((p) => p.contract?.clubId === clubId);
+  const roster = rosterOf(world, clubId);
   const { plan, swaps } = coverPlan(club.matchplan, roster, date);
   if (!swaps.length) return world;
   const byId = new Map(roster.map((p) => [p.id, p]));

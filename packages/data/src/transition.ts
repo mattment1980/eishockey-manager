@@ -2,8 +2,7 @@ import type { World, Player, News, Position } from '@ehm/schema';
 import { makeContract, EMPTY_MARKET } from '@ehm/schema';
 import {
   Rng, overall, toDisplay, ageOn, beginSeason, seedChemistry, refreshLineup, standardTerms, contractCost, TARGET,
-  dedupeRosterFaces, PROMOTION, regionOf, restructureFailures, DEBT, AI_MONEY, FREE_AGENTS, releasePlayer, releaseFee, scarcityUpdate, fansChange, MARKET_VALUE, marketPriceUpdate, addNews, myNews, marketSalary, archiveSeason, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium,
-} from '@ehm/core';
+  dedupeRosterFaces, PROMOTION, regionOf, restructureFailures, DEBT, AI_MONEY, FREE_AGENTS, releasePlayer, releaseFee, scarcityUpdate, fansChange, MARKET_VALUE, marketPriceUpdate, addNews, myNews, marketSalary, archiveSeason, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium, clubOf, rosterOf } from '@ehm/core';
 import type { Club, League } from '@ehm/schema';
 import { NEWCOMER_CITIES, NEWCOMER_COLORS, NEWCOMER_NICKS, REAL_COMBOS, STRONG_IMPORTS, FRESH_LEVELS } from './leagueSystem.ts';
 import { namesInUse, WorldGenerator, ensureStaff, fitClubsToMoney } from './generator.ts';
@@ -234,7 +233,7 @@ export function seasonTransition(input: World): World {
   for (const club of w.clubs) {
     if (!playableLeague.has(club.leagueId)) continue;
     const rules = rulesOfLeague(w, club.leagueId);
-    const roster = () => w.players.filter((p) => p.contract?.clubId === club.id);
+    const roster = () => rosterOf(w, club.id);
     const isHuman = human.has(club.id);
     const target = isHuman ? { F: 12, D: 6, G: 2 } : TARGET;
     for (const g of ['G', 'D', 'F'] as const) {
@@ -271,7 +270,7 @@ export function seasonTransition(input: World): World {
     if (!isHuman) w = summerUpgrades(w, club, rules, rng);
     w = refreshLineup(w, club.id);
     if (isHuman) {
-      const plan = w.clubs.find((c) => c.id === club.id)!.matchplan;
+      const plan = clubOf(w, club.id)!.matchplan;
       const ids = new Set(roster().map((p) => p.id));
       if (plan && ![...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies].every((id) => ids.has(id))) {
         w = forceLineup(w, club.id);
@@ -328,7 +327,7 @@ export function leagueAssignment(world: World, forced: string[] = []): { league:
   // Zwangsabstieg (Sanierungsziel verfehlt): eine Stufe unter der bisherigen Liga, ein sportlicher Aufstieg verfällt
   const levelOfId = (id: string | undefined) => world.leagues.find((l) => l.id === id)?.level ?? 99;
   for (const id of forced) {
-    const c = world.clubs.find((x) => x.id === id);
+    const c = clubOf(world, id);
     if (!c) continue;
     const to = leagueFor(world, levelOfId(c.leagueId) + 1, c.region);
     if (!to) continue;
@@ -404,7 +403,7 @@ function summerUpgrades(world: World, club: Club, rules: ReturnType<typeof rules
   const frame = club.finances.salaryBudget;
   const cap = Math.min(AI_MONEY.ROSTER_CAP, rules.maxRoster);
   for (let k = 0; k < AI_MONEY.UPGRADES_MAX; k++) {
-    const roster = w.players.filter((p) => p.contract?.clubId === club.id);
+    const roster = rosterOf(w, club.id);
     const paid = roster.reduce((t, p) => t + contractCost(p.contract!), 0) + w.staff.filter((s) => s.contract?.clubId === club.id).reduce((t, s) => t + (s.contract?.salary ?? 0), 0);
     const room = frame - paid;
     if (room < frame * AI_MONEY.UPGRADE_FROM_ROOM) break;
@@ -436,5 +435,5 @@ function forceLineup(world: World, clubId: string): World {
   // menschlicher Verein: Aufstellung neu bauen (refreshLineup lässt gültige Pläne unangetastet)
   const tmp = updateClub(world, clubId, (c) => ({ ...c, controller: { type: 'ai' as const } }));
   const rebuilt = refreshLineup(tmp, clubId);
-  return updateClub(rebuilt, clubId, (c) => ({ ...c, controller: world.clubs.find((x) => x.id === clubId)!.controller }));
+  return updateClub(rebuilt, clubId, (c) => ({ ...c, controller: clubOf(world, clubId)!.controller }));
 }

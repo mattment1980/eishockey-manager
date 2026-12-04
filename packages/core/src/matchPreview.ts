@@ -2,6 +2,7 @@
  * Vorbericht vor einem Pflichtspiel: Tabelle, Form, direkter Vergleich, Ausfälle, Schlüsselduell, Einschätzung.
  * Reine Funktion aus der Welt vor dem Anpfiff (Anzeige im Live-Spiel); Schwellen in config/season.ts (PREVIEW).
  */
+import { clubOf, rosterOf } from './update.ts';
 import type { Club, Fixture, Player, World } from '@ehm/schema';
 import { compOf } from './leagues.ts';
 import { stageName } from './competition.ts';
@@ -47,7 +48,7 @@ function team(world: World, fixture: Fixture, c: Club, byId: Map<string, Player>
   const played = table.some((r) => r.gp > 0);
   const plan = c.matchplan;
   const bucket = fixture.stage === 'regular' ? comp.stats.regular : comp.stats.post;
-  const squad = world.players.filter((p) => p.contract?.clubId === c.id);
+  const squad = rosterOf(world, c.id);
   const absent: MatchPreviewAbsence[] = squad
     .filter((p) => p.suspended > 0 || injuryStatus(p, fixture.date) === 'injured')
     .map((p) => ({ playerId: p.id, reason: p.suspended > 0 ? 'gesperrt' as const : 'verletzt' as const }));
@@ -90,7 +91,7 @@ function headlineOf(clubs: [Club, Club], t: [MatchPreviewTeam, MatchPreviewTeam]
 
 /** Vorbericht zu einem Pflichtspiel (vor dem Anpfiff aufrufen) */
 export function matchPreview(world: World, fixture: Fixture): MatchPreview {
-  const clubs = [fixture.home, fixture.away].map((id) => world.clubs.find((c) => c.id === id)!) as [Club, Club];
+  const clubs = [fixture.home, fixture.away].map((id) => clubOf(world, id)!) as [Club, Club];
   const byId = new Map(world.players.map((p) => [p.id, p]));
   const teams = clubs.map((c) => team(world, fixture, c, byId)) as [MatchPreviewTeam, MatchPreviewTeam];
   const comp = compOf(world, fixture.home)!;

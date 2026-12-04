@@ -3,7 +3,7 @@
  * durch (Betrieb, Akademie, Personal, Gehaltsrahmen), damit sie schon in der ersten Saison wirkt. Ab dem ersten Sommer greifen
  * die Entscheidungsstellen der KI selbst (`policyOf` in `core/policy.ts`).
  */
-import { aiBusinessChoice, expectedOtherCosts, CONFIG, MIN_STAFF_ROLES, policyOf, updateClub } from '@ehm/core';
+import { aiBusinessChoice, expectedOtherCosts, CONFIG, MIN_STAFF_ROLES, policyOf, updateClub, clubOf } from '@ehm/core';
 import type { AiPolicy, Club, World } from '@ehm/schema';
 import { trimAcademyToMin } from '../academy.ts';
 
@@ -11,7 +11,7 @@ export function applyPolicies(world: World, policies: Record<string, AiPolicy>):
   let w = world;
   for (const [clubId, policy] of Object.entries(policies)) {
     if (!w.clubs.some((c) => c.id === clubId && c.controller.type === 'ai')) continue;
-    const before = w.clubs.find((c) => c.id === clubId)!;
+    const before = clubOf(w, clubId)!;
     const otherBefore = expectedOtherCosts(w, before);
     w = updateClub(w, clubId, (c0) => {
       let c: Club = { ...c0, controller: { ...c0.controller, policy } };
@@ -22,7 +22,7 @@ export function applyPolicies(world: World, policies: Record<string, AiPolicy>):
     // Personal: Zusatzstellen fallen weg (ohne Abfindung – die Strategie gilt von Anfang an)
     if (policy.staff === 'min') w = { ...w, staff: w.staff.map((s) => (s.contract?.clubId === clubId && !MIN_STAFF_ROLES.includes(s.role) ? { ...s, contract: null } : s)) };
     // Gehaltsrahmen: was die übrigen Kosten jetzt weniger erwarten lassen, wird frei für Gehälter (wie in der Saisonplanung)
-    const saved = otherBefore - expectedOtherCosts(w, w.clubs.find((c) => c.id === clubId)!);
+    const saved = otherBefore - expectedOtherCosts(w, clubOf(w, clubId)!);
     if (saved !== 0 || policy.salary !== undefined) {
       w = updateClub(w, clubId, (c) => ({ ...c, finances: { ...c.finances, salaryBudget: Math.round((c.finances.salaryBudget + saved / (1 + CONFIG.COSTS.SOCIAL)) * (policy.salary ?? 1)) } }));
     }

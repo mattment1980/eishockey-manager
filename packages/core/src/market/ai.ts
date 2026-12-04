@@ -1,4 +1,5 @@
 /** Markt: Zeitablauf – Entscheidungen, KI-Markt, Versprechen */
+import { clubOf } from '../update.ts';
 import { compOf, rulesOf, payFactorOf, levelOfClub } from '../leagues.ts';
 import { placeOf } from '../stadium/demand.ts';
 import { addDays, daysBetween, hash01, monthKey, formatDate } from '../calendar.ts';
@@ -58,7 +59,7 @@ export function relegationDanger(world: World, clubId: string): boolean {
   if (!comp || !world.leagues.some((l) => l.level > levelOfClub(world, clubId))) return false;
   if (world.date < `${world.season + 1}-${String(SALARY.DANGER_FROM_MONTH).padStart(2, '0')}-01`) return false;
   const place = placeOf(world, clubId);
-  const n = world.clubs.filter((c) => c.leagueId === world.clubs.find((x) => x.id === clubId)!.leagueId).length;
+  const n = world.clubs.filter((c) => c.leagueId === clubOf(world, clubId)!.leagueId).length;
   return place !== null && place > n - SALARY.DANGER_PLACES;
 }
 
@@ -128,7 +129,7 @@ function aiRound(world: World): World {
       const terms = { ...o.terms, salary: o.terms.salary + raise };
       const market = { ...w.market, offers: w.market.offers.map((x) => (x.id === o.id ? { ...x, terms, raises: x.raises + 1, date: w.date } : x)) };
       w = { ...w, market };
-      const humanOffer = w.market.offers.find((x) => x.playerId === p.id && x.status === 'open' && isHuman(w.clubs.find((c) => c.id === x.clubId)));
+      const humanOffer = w.market.offers.find((x) => x.playerId === p.id && x.status === 'open' && isHuman(clubOf(w, x.clubId)));
       if (humanOffer) {
         // Fenster nur, wenn das Angebot des Managers danach nicht mehr klar vorne liegt (Matthias 01.12.2026)
         const code = tendency(w, p, humanOffer.clubId).code;
@@ -182,7 +183,7 @@ function aiRound(world: World): World {
           budget -= cost;
           added++;
           if (missing > 0) missing--; else upgrades--;
-          const humanOwns = p.contract && isHuman(w.clubs.find((c) => c.id === p.contract!.clubId));
+          const humanOwns = p.contract && isHuman(clubOf(w, p.contract!.clubId));
           if (humanOwns && res.response.kind === 'interested') {
             w = { ...w, market: marketNews(w.market, { date: w.date, text: `${club.name} bietet für euren Spieler ${p.firstName} ${p.lastName}.`, kind: 'offer', mine: true, topic: 'market.bid' }) };
           }

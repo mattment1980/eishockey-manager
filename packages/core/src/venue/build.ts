@@ -8,7 +8,7 @@ import { FACILITIES } from '@ehm/schema';
 import { VENUE as V } from '../config/venue.ts';
 import { OPERATOR } from '../config/business.ts';
 import { addDays } from '../calendar.ts';
-import { updateClub } from '../update.ts';
+import { updateClub, clubOf } from '../update.ts';
 import { book } from '../ledger.ts';
 import { monthKey } from '../calendar.ts';
 import { isHuman } from '../managers.ts';
@@ -160,7 +160,7 @@ export function operatorAnswer(club: Club, o: VenueOption, level?: number): stri
 
 /** Bau in Auftrag geben (Eingabe des Managers). Eigenmittel: sofort vom Konto; Kredit: Rate je Saison ab sofort; Betreiber: baut und zahlt (Miete steigt) */
 export function orderVenueBuild(world: World, clubId: string, key: string, funding: Funding, force = false): { world: World; error?: string } {
-  const club = world.clubs.find((c) => c.id === clubId);
+  const club = clubOf(world, clubId);
   if (!club) return { world, error: 'Verein fehlt' };
   const o = venueOptions(club).find((x) => x.key === key);
   if (!o) return { world, error: 'Ausbau nicht möglich' };

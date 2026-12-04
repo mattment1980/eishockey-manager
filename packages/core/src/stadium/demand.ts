@@ -1,4 +1,5 @@
 /** Stadion: Nachfrage, Prognose je Heimspiel, Heimvorteil */
+import { clubOf, rosterOf } from '../update.ts';
 import { awayEdge } from '../venue/effects.ts';
 import { compOf, fixturesOfClub, levelOfClub } from '../leagues.ts';
 import { hash01, daysBetween } from '../calendar.ts';
@@ -49,7 +50,7 @@ export interface GameForecast {
 export function placeOf(world: World, clubId: string): number | null {
   const comp = compOf(world, clubId);
   if (!comp || comp.day < X.TABLE_FROM_DAY || comp.finalStandings) return null;
-  const lid = world.clubs.find((c) => c.id === clubId)!.leagueId;
+  const lid = clubOf(world, clubId)!.leagueId;
   const i = regularTable(world, lid).findIndex((r) => r.clubId === clubId);
   return i >= 0 ? i + 1 : null;
 }
@@ -85,8 +86,8 @@ const isFirstHome = (world: World, club: Club, fixture: Fixture) =>
  */
 export function homeGameForecast(world: World, fixture: Fixture, opts: { place?: number | null; action?: string | null; gameDay?: boolean } = {}): GameForecast {
   const comp = compOf(world, fixture.home)!;
-  const home = world.clubs.find((c) => c.id === fixture.home)!;
-  const away = world.clubs.find((c) => c.id === fixture.away)!;
+  const home = clubOf(world, fixture.home)!;
+  const away = clubOf(world, fixture.away)!;
   const n = world.clubs.filter((c) => c.leagueId === home.leagueId).length || 14;
   const place = opts.place !== undefined ? opts.place : placeOf(world, home.id);
   const oppPlace = placeOf(world, away.id);
@@ -119,7 +120,7 @@ export function homeGameForecast(world: World, fixture: Fixture, opts: { place?:
   add('mood', 'Fanstimmung', ((home.mood.fans - 50) / 50) * D.FAN_MOOD);
   const loyalty = fanLoyalty(home);
   add('loyalty', 'Treue der Fans', ((loyalty - 50) / 50) * FANS.DEMAND);
-  const roster = world.players.filter((p) => p.contract?.clubId === home.id);
+  const roster = rosterOf(world, home.id);
   const star = roster.length ? Math.max(...roster.map((p) => toDisplay(overall(p)))) : X.STAR_DEFAULT;
   const homegrown = roster.filter((p) => p.youthClub === home.id).length;
   add('idols', 'Stars und Eigengewächse', clamp((star - D.STAR_FROM) * D.STAR_PER_POINT, D.STAR_MIN, D.STAR_MAX) + Math.min(D.HOMEGROWN_MAX, homegrown * D.HOMEGROWN_EACH));
@@ -196,7 +197,7 @@ export function homeGameForecast(world: World, fixture: Fixture, opts: { place?:
 export interface AttendanceOutlook { expected: number; low: number; high: number; presale: number; capacity: number }
 
 export function attendanceOutlook(world: World, fixture: Fixture, fc: GameForecast = homeGameForecast(world, fixture)): AttendanceOutlook {
-  const home = world.clubs.find((c) => c.id === fixture.home)!;
+  const home = clubOf(world, fixture.home)!;
   const cap = home.arena.capacity;
   const r100 = (x: number) => Math.round(x / 100) * 100;
   const held = sumOf(heldSeats(world, home, fixture));

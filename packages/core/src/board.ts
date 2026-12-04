@@ -1,3 +1,4 @@
+import { clubOf } from './update.ts';
 import { compOf, finalPlaceOf, leagueOfClub } from './leagues.ts';
 import type { World, Club, PhaseReport } from '@ehm/schema';
 import { payrollOf, baseFill, GOAL_LABEL } from './economy.ts';
@@ -52,7 +53,7 @@ function achieved(world: World, clubId: string): { level: number; text: string }
 const euroK = (v: number) => fmtK(v, true);
 
 export function seasonReview(world: World, clubId: string): SeasonReview {
-  const club = world.clubs.find((c) => c.id === clubId)!;
+  const club = clubOf(world, clubId)!;
   const comp = compOf(world, clubId)!;
   const byId = new Map(world.players.map((p) => [p.id, p]));
   const lines: PhaseReport['lines'] = [];

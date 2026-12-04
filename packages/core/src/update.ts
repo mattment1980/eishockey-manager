@@ -36,6 +36,32 @@ export function playerIndex(world: Pick<World, 'players'>): Map<string, Player> 
   return m;
 }
 
+const clubIndexCache = new WeakMap<Club[], Map<string, Club>>();
+/** Verein nach Kennung (wie `world.clubs.find((c) => c.id === id)`, aber ohne die Liste jedes Mal zu durchsuchen) */
+export function clubOf(world: Pick<World, 'clubs'>, id: string | null | undefined): Club | undefined {
+  if (!id) return undefined;
+  let m = clubIndexCache.get(world.clubs);
+  if (!m) { m = new Map(); for (const c of world.clubs) if (!m.has(c.id)) m.set(c.id, c); clubIndexCache.set(world.clubs, m); }
+  return m.get(id);
+}
+
+const rosterCache = new WeakMap<Player[], Map<string, Player[]>>();
+/**
+ * Kader eines Vereins: Spieler mit laufendem Vertrag, in der Reihenfolge von `world.players`
+ * (wie `world.players.filter((p) => p.contract?.clubId === clubId)`, aber die ganze Liste wird nur einmal je Stand durchsucht).
+ * Jeder Aufruf liefert eine eigene Kopie – sortieren und verändern ist erlaubt.
+ */
+export function rosterOf(world: Pick<World, 'players'>, clubId: string | null | undefined): Player[] {
+  if (!clubId) return [];
+  let m = rosterCache.get(world.players);
+  if (!m) {
+    m = new Map();
+    for (const p of world.players) { const id = p.contract?.clubId; if (!id) continue; const l = m.get(id); if (l) l.push(p); else m.set(id, [p]); }
+    rosterCache.set(world.players, m);
+  }
+  return m.get(clubId)?.slice() ?? [];
+}
+
 const staffIndexCache = new WeakMap<Staff[], Map<string, Staff[]>>();
 const NO_STAFF: Staff[] = [];
 /** Staff eines Vereins unter Vertrag, in der Reihenfolge von `world.staff` */

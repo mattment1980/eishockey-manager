@@ -1,5 +1,5 @@
 import type { World } from '@ehm/schema';
-import { humanComp, resetTried, decideDueApproaches, finishVenueBuilds, aiVenueSummer, marketDay, addDays, onOrAfter, summerOf, setSummer, summerClubs, inCamp, campDaysInWeek, campWindow, campAutoBook, closeMonthsBetween, mondayOf, SUMMER, developSummerStep, rollApproaches, expireTempUps, isHuman, scoutingRound, openReports, applyVacationMorale, BOARD, summerEcho, siteDay, haltCount, agentDay } from '@ehm/core';
+import { humanComp, resetTried, decideDueApproaches, finishVenueBuilds, aiVenueSummer, marketDay, addDays, onOrAfter, summerOf, setSummer, summerClubs, inCamp, campDaysInWeek, campWindow, campAutoBook, closeMonthsBetween, mondayOf, SUMMER, developSummerStep, rollApproaches, expireTempUps, isHuman, scoutingRound, openReports, applyVacationMorale, BOARD, summerEcho, siteDay, haltCount, agentDay, clubOf } from '@ehm/core';
 import type { PhaseReport } from '@ehm/schema';
 import { OffseasonSchema } from '@ehm/schema';
 import {
@@ -317,7 +317,7 @@ function runMilestone(world: World): World {
           if (!w.fired) w = openBoardMeeting(w, human.id);
           if (summerOf(w, human.id).board.ultimatum) notes.push('Der Vorstand stellt ein Ultimatum: Das Saisonziel der neuen Saison muss erreicht werden.');
         }
-        const conf = w.clubs.find((c) => c.id === human.id)!.boardConfidence;
+        const conf = clubOf(w, human.id)!.boardConfidence;
         if (r) reports.review = { ...r.report, notes: [...r.report.notes.map((n) => n.startsWith('Vertrauen des Vorstands') ? n.replace(/→ \d+ %/, `→ ${conf} %`) : n), ...notes] };
       }
       return done(w, undefined, () => reports.review ?? null);

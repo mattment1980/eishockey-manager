@@ -1,4 +1,5 @@
 /** Stadion: Abrechnung eines Heimspiels */
+import { clubOf } from '../update.ts';
 import { vipAction } from '../venue/effects.ts';
 import { applyEffects, eventCtx, logEvent } from '../events.ts';
 import { isHuman } from '../managers.ts';
@@ -15,7 +16,7 @@ import { refPrices } from './prices.ts';
 
 /** Heimspiel auswerten: Bericht, Stimmung, Spieltagsaktion (Wirkungen, Log, Sponsorentermin). Buchung macht `bookFixture`. */
 export function settleHomeGame(world: World, fixture: Fixture, fc: GameForecast): { world: World; report: HomeGameReport; catering: ReturnType<typeof cateringOf>; actionCost: number } {
-  const club = world.clubs.find((c) => c.id === fixture.home)!;
+  const club = clubOf(world, fixture.home)!;
   const res = fixture.result;
   const won = res ? res.score[0] > res.score[1] : null;
   const action = fc.actionId ? actionDef(fc.actionId) ?? null : null;

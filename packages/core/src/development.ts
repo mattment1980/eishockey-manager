@@ -1,3 +1,4 @@
+import { clubOf } from './update.ts';
 import { youthDevFactors } from './academy.ts';
 import { summerOf } from './summerState.ts';
 import { athleticsGain, ATHLETIC_ATTRS } from './venue/effects.ts';
@@ -150,7 +151,7 @@ export function devFactors(world: World, p: Player, date: string, withTraining =
   const yf = youthDevFactors(world, p);
   const playtime = yf ? yf.playtime : playtimeFactor(world, p);
   const coach = yf ? yf.coach : coachPro;
-  const training = withTraining && clubId ? trainingDev(world.clubs.find((c) => c.id === clubId), p).factor : 1;
+  const training = withTraining && clubId ? trainingDev(clubOf(world, clubId), p).factor : 1;
   const ovr = overall(p);
   const level = devLevel(world, clubId);
   const boost = level !== null ? DEV.LEVEL_BOOST[level] : undefined;
@@ -182,7 +183,7 @@ const roundBy = (v: number, key: string) => {
 export function developPlayer(world: World, p: Player, date: string, share: number, tag: string): Player {
   const f = devFactors(world, p, date, true);
   // Trainingsschwerpunkte verschieben, welche Attribute wachsen
-  const owner = p.contract ? world.clubs.find((c) => c.id === p.contract!.clubId) : undefined;
+  const owner = p.contract ? clubOf(world, p.contract!.clubId) : undefined;
   const tw = owner ? trainingDev(owner, p).weights : {};
   const ageG = p.position === 'G' ? f.age - DEV.GOALIE_AGE_SHIFT : f.age;
   const ovr = overall(p);
@@ -299,7 +300,7 @@ export function developSummerPart(world: World, p: Player, date: string, part: S
   const plan = part === 'athletic' ? planOf(world, p) : null;
   const drive = part === 'athletic' ? summerDrive(world, p) : 1;
   // Z-6: Trainingsplan im Urlaub (je Spieler, Manager-Vereine) statt „Entspannen“
-  const vac = part === 'athletic' && plan && !isRestPlan(plan) && p.contract && isHuman(world.clubs.find((c) => c.id === p.contract!.clubId)) ? BOARD.PLANS_DEV : 1;
+  const vac = part === 'athletic' && plan && !isRestPlan(plan) && p.contract && isHuman(clubOf(world, p.contract!.clubId)) ? BOARD.PLANS_DEV : 1;
   const sform = part === 'athletic' ? summerFormOf(`${tag}:${p.id}`) : 1;
   const form = sform * drive * vac;
   const growthMod = sc ? Math.max(DEV.GRADE_GROWTH_MIN, Math.min(DEV.GRADE_GROWTH_MAX, 1 + DEV.GRADE_GROWTH * sc.score)) : form * (plan?.growth ?? 1);
@@ -356,7 +357,7 @@ export function developSummerPart(world: World, p: Player, date: string, part: S
   if (f.capped) reasons.push('grenze');
   if (gap <= 3 && after >= ovr) reasons.push('limit');
   if (decl >= 4) reasons.push('alter');
-  if (plan && isRestPlan(plan) && isHuman(world.clubs.find((c) => c.id === p.contract?.clubId))) reasons.push('entspannt');
+  if (plan && isRestPlan(plan) && isHuman(clubOf(world, p.contract?.clubId))) reasons.push('entspannt');
   else if (plan && plan.id !== 'balanced') reasons.push(`plan:${plan.id}`);
   if (part === 'athletic') {
     const talk = !!world.clubs.find((c) => c.summer?.talks[p.id]);

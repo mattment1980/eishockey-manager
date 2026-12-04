@@ -4,7 +4,7 @@
  */
 import { useState } from 'react';
 import type { Player } from '@ehm/schema';
-import { pendingApproach, topTalents, poachChance, trainingFee, canOfferHousing, boardingPlaces, levelOfClub, leagueOfClub, youthStars, ageOn, TEAM_LABEL, formatDate, addDays, POACH, type PoachOffer } from '@ehm/core';
+import { pendingApproach, topTalents, poachChance, trainingFee, canOfferHousing, boardingPlaces, levelOfClub, leagueOfClub, youthStars, ageOn, TEAM_LABEL, formatDate, addDays, POACH, type PoachOffer, clubOf } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { PlayerName, ClubName } from '../../ui.tsx';
 import { Scene } from '../../components/Scene.tsx';
@@ -83,7 +83,7 @@ export function TopTalents() {
           <thead><tr><th>Pos</th><th>Spieler</th><th>Verein</th><th>Alter</th><th>Talent</th><th>Entschädigung</th><th /></tr></thead>
           <tbody>
             {list.map((p) => {
-              const from = world.clubs.find((c) => c.id === p.youthClub)!;
+              const from = clubOf(world, p.youthClub)!;
               const tried = club.academy.tried.includes(p.id);
               return (
                 <Row key={p.id} p={p} fromName={<ClubName c={from} />} fee={trainingFee(p, world.season)} tried={tried} open={open === p.id} toggle={() => setOpen(open === p.id ? null : p.id)} />

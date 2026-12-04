@@ -5,7 +5,7 @@ import type { MatchResult } from './engine/types.ts';
 import { toDisplay } from './ratings.ts';
 import { CHEM_START, CHEM, MORALE } from './config/chemistry.ts';
 import { CAPTAIN_PICK } from './config/chemistry.ts';
-import { playerIndex, staffOfClub, updateClub } from './update.ts';
+import { playerIndex, staffOfClub, updateClub, clubOf, rosterOf } from './update.ts';
 
 /**
  * Chemie & Moral (Light):
@@ -71,12 +71,12 @@ export function captainOf(world: World, club: Club): Player | null {
 
 export { CAPTAIN_PICK };
 export function chooseCaptain(world: World, clubId: string, playerId: string | null): World {
-  const club = world.clubs.find((c) => c.id === clubId);
+  const club = clubOf(world, clubId);
   if (!club?.matchplan) return world;
   const before = captainOf(world, club);
   const plan = { ...club.matchplan, captain: playerId };
   let w: World = updateClub(world, clubId, (c) => ({ ...c, matchplan: plan }));
-  const after = captainOf(w, w.clubs.find((c) => c.id === clubId)!);
+  const after = captainOf(w, clubOf(w, clubId)!);
   if (before && after && before.id !== after.id) {
     w = {
       ...w,
@@ -96,8 +96,8 @@ function staffOf(world: World, clubId: string) {
 
 /** Teamklima 0–100 */
 export function teamClimate(world: World, clubId: string): number {
-  const club = world.clubs.find((c) => c.id === clubId)!;
-  const roster = world.players.filter((p) => p.contract?.clubId === clubId);
+  const club = clubOf(world, clubId)!;
+  const roster = rosterOf(world, clubId);
   if (!roster.length) return 60;
   const captain = captainOf(world, club);
   let sum = 0, tot = 0;
@@ -118,9 +118,9 @@ export interface ClimateIssue { level: 'warn' | 'bad'; text: string }
 
 /** Hinweise für die Kabinen-Ansicht */
 export function climateIssues(world: World, clubId: string): ClimateIssue[] {
-  const club = world.clubs.find((c) => c.id === clubId)!;
+  const club = clubOf(world, clubId)!;
   const plan = club.matchplan;
-  const roster = world.players.filter((p) => p.contract?.clubId === clubId);
+  const roster = rosterOf(world, clubId);
   const byId = new Map(world.players.map((p) => [p.id, p]));
   const out: ClimateIssue[] = [];
   const staff = staffOf(world, clubId);
@@ -153,7 +153,7 @@ export function updateAfterGames(world: World, games: { fixture: Fixture; result
   for (const { fixture, result } of games) {
     for (const side of [0, 1] as const) {
       const clubId = side === 0 ? fixture.home : fixture.away;
-      const club = world.clubs.find((c) => c.id === clubId);
+      const club = clubOf(world, clubId);
       if (!club?.matchplan) continue;
       playing.add(clubId);
       const plan = club.matchplan;
@@ -163,7 +163,7 @@ export function updateAfterGames(world: World, games: { fixture: Fixture; result
       const softener = staff.some((s) => s.traits.some((t) => t.id === 'spielerversteher')) ? 0.7 : 1;
       const fanatic = staff.some((s) => s.traits.some((t) => t.id === 'disziplinfanatiker'));
       const won = result.score[side] > result.score[1 - side];
-      const roster = world.players.filter((p) => p.contract?.clubId === clubId);
+      const roster = rosterOf(world, clubId);
       const clown = roster.some((p) => hasTrait(p, 'kabinenclown'));
       const stats = new Map(result.playerStats.filter((s) => s.team === side).map((s) => [s.playerId, s]));
       const dressed = new Set([...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies]);
@@ -207,11 +207,11 @@ export function updateAfterGames(world: World, games: { fixture: Fixture; result
     }
   }
   // Chemie verblasst, wenn Spieler nicht mehr zusammen spielen
-  const clubOf = new Map(world.players.map((p) => [p.id, p.contract?.clubId]));
+  const clubIdOf = new Map(world.players.map((p) => [p.id, p.contract?.clubId]));
   for (const k of Object.keys(chem)) {
     if (together.has(k)) continue;
     const [a, b] = k.split('|');
-    const ca = clubOf.get(a), cb = clubOf.get(b);
+    const ca = clubIdOf.get(a), cb = clubIdOf.get(b);
     if (!ca || ca !== cb) { delete chem[k]; continue; }
     if (!playing.has(ca)) continue;
     chem[k] -= CHEM.DECAY;

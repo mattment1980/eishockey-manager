@@ -2,6 +2,7 @@
  * Magazin „Eiszeit“ (L-02): Zahlen eines Zeitraums (Monat bzw. seit der letzten Ausgabe) aus Spielergebnissen,
  * Tabelle und Saisonstatistik. Nur öffentliche Werte – keine verdeckten Spielerwerte.
  */
+import { clubOf } from '../update.ts';
 import type { World, Competition, Fixture, Player, StatLine, Club } from '@ehm/schema';
 import { standings, type StandingRow } from '../season.ts';
 import { compOf } from '../leagues.ts';
@@ -95,7 +96,7 @@ function tableAt(world: World, comp: Competition, ids: string[], leagueId: strin
  */
 export function monthFacts(world: World, clubId: string, from: string, to: string, snap: Record<string, Tot>, expect: Record<string, number>): Facts | null {
   const comp = compOf(world, clubId);
-  const club = world.clubs.find((c) => c.id === clubId);
+  const club = clubOf(world, clubId);
   if (!comp || !club) return null;
   const leagueId = club.leagueId;
   const ids = world.clubs.filter((c) => c.leagueId === leagueId).map((c) => c.id);
@@ -167,7 +168,7 @@ export function nextGames(world: World, club: Club, after: string, count = 3): {
     .sort((a, b) => a.date.localeCompare(b.date)).slice(0, count)
     .map((f) => {
       const oppId = f.home === club.id ? f.away : f.home;
-      return { opp: world.clubs.find((c) => c.id === oppId)!, home: f.home === club.id, derby: club.rivals.includes(oppId), date: f.date };
+      return { opp: clubOf(world, oppId)!, home: f.home === club.id, derby: club.rivals.includes(oppId), date: f.date };
     }).filter((x) => x.opp);
 }
 

@@ -1,3 +1,4 @@
+import { clubOf } from './update.ts';
 import type { World, Fixture, TestGame } from '@ehm/schema';
 import { humanComp } from './leagues.ts';
 import { simulateMatch } from './engine/match.ts';
@@ -68,8 +69,8 @@ export const removeTest = (world: World, clubId: string, id: string): World => s
 /** Der Co-Trainer plant 4 Spiele: zwei leichtere, ein gleich starker, ein starker Gegner, abwechselnd Heim/Auswärts */
 export function coachPlanTests(world: World, clubId: string): World {
   const byId = new Map(world.players.map((p) => [p.id, p]));
-  const me = world.clubs.find((c) => c.id === clubId)!;
-  const str = (id: string) => { const c = world.clubs.find((x) => x.id === id)!; return c.matchplan ? teamStrength(c.matchplan, byId) : 0; };
+  const me = clubOf(world, clubId)!;
+  const str = (id: string) => { const c = clubOf(world, id)!; return c.matchplan ? teamStrength(c.matchplan, byId) : 0; };
   const others = world.clubs.filter((c) => c.id !== clubId && c.leagueId === me.leagueId && c.matchplan).map((c) => c.id).sort((a, b) => str(a) - str(b));
   if (!others.length) return world;
   const used = new Set(tests(world, clubId).map((t) => t.opponent));
@@ -112,10 +113,10 @@ export function playTest(world: World, clubId: string, testId: string, pre?: Mat
   w = gameInjuries(w, games, t.date);
   const mySide = t.home ? 0 : 1;
   const won = result.score[mySide] > result.score[1 - mySide];
-  const club = w.clubs.find((c) => c.id === clubId)!;
+  const club = clubOf(w, clubId)!;
   const attendance = t.home ? Math.round(club.arena.capacity * (TEST.FILL + (club.mood.fans - 50) / 400 + (hash01(`test:${fixture.id}`) - 0.5) * 0.1)) : 0;
   if (attendance) w = bookExpense(w, clubId, 'tickets', -Math.round(attendance * averagePrice(club) * TEST.PRICE));
-  const opp = w.clubs.find((c) => c.id === t.opponent)!;
+  const opp = clubOf(w, t.opponent)!;
   const score = `${result.score[mySide]}:${result.score[1 - mySide]}${result.decidedIn === 'OT' ? ' n.V.' : result.decidedIn === 'SO' ? ' n.P.' : ''}`;
   w = {
     ...w,

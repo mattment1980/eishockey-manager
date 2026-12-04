@@ -2,6 +2,7 @@
  * Echo der Sommer-Termine (Z-6): Am Tag eines Termins kommentieren Fans, Spieler, Sponsoren und der Verein ihn im Feed,
  * dazu eine kurze Meldung. Rein darstellend. Welche Termine heute sind, entscheidet der Ablauf (data/offseason.ts).
  */
+import { clubOf } from './update.ts';
 import type { World } from '@ehm/schema';
 import { runFeed, type FeedTermin } from './feed.ts';
 import { addNews, myNews } from './news.ts';
@@ -14,7 +15,7 @@ import { TERMIN_NEWS } from './content/feed/termine.ts';
 /** Feed und Meldungen eines Manager-Vereins für einen Sommertag (`termine` = Termine an diesem Tag) */
 export function summerEcho(world: World, clubId: string, date: string, termine: FeedTermin[]): World {
   let w = runFeed(world, clubId, date, [], { termine });
-  const club = w.clubs.find((c) => c.id === clubId);
+  const club = clubOf(w, clubId);
   if (!club || !termine.length) return w;
   const comp = compOf(w, clubId);
   const table = comp ? regularTableOf(w, comp, club.leagueId) : [];

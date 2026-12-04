@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Player, Position, World } from '@ehm/schema';
-import { ageOn, injuryStatus, leaguesByLevel, leagueShort, type PlayerView, type AttrView } from '@ehm/core';
+import { ageOn, injuryStatus, leaguesByLevel, leagueShort, type PlayerView, type AttrView, clubOf } from '@ehm/core';
 import { NATION_LABEL, SKATER_LABEL, GOALIE_LABEL, euro } from '../labels.ts';
 
 /**
@@ -101,7 +101,7 @@ export function matchesBasic(world: World, p: Player, f: PlayerFilter, countryCo
   if (f.nations.length && !p.nationalities.some((n) => f.nations.includes(n))) return false;
   if (f.shoots !== 'all' && p.shoots !== f.shoots) return false;
   if (f.leagues?.length) {
-    const lid = p.contract ? world.clubs.find((c) => c.id === p.contract!.clubId)?.leagueId ?? '' : 'free';
+    const lid = p.contract ? clubOf(world, p.contract!.clubId)?.leagueId ?? '' : 'free';
     if (!f.leagues.includes(lid)) return false;
   }
   if (f.contract === 'free' && p.contract) return false;

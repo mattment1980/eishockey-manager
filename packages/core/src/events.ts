@@ -15,7 +15,7 @@ import { isHuman } from './managers.ts';
 import { rolePromiseFor } from './positions.ts';
 import { openSponsorTermine } from './sponsors/index.ts';
 import { EVT } from './config/events.ts';
-import { mergeTable, updateClub } from './update.ts';
+import { mergeTable, updateClub, clubOf, rosterOf } from './update.ts';
 
 /**
  * Events (Meilenstein 10): planbare Termine und Zufallsereignisse mit Entscheidung.
@@ -175,8 +175,8 @@ function losingStreak(world: World, clubId: string): number {
 }
 
 export function eventCtx(world: World, clubId: string, date: string, extra: Partial<EventCtx> = {}): EventCtx {
-  const club = world.clubs.find((c) => c.id === clubId)!;
-  const roster = world.players.filter((p) => p.contract?.clubId === clubId);
+  const club = clubOf(world, clubId)!;
+  const roster = rosterOf(world, clubId);
   const start = mondayOf(date);
   const end = addDays(start, 7);
   const homeGames = fixturesOfClub(world, clubId).filter((f) => f.home === clubId && f.date >= start && f.date < end).length;
@@ -216,7 +216,7 @@ export function applyEffects(world: World, clubId: string, effects: Effect[], ct
   let w = world;
   const changed = new Map<string, Player>();
   const get = (p: Player) => changed.get(p.id) ?? w.players.find((x) => x.id === p.id)!;
-  let club = w.clubs.find((c) => c.id === clubId)!;
+  let club = clubOf(w, clubId)!;
   const gone = new Set<string>();
   for (const e of effects) {
     switch (e.kind) {
@@ -315,7 +315,7 @@ export function applyEffects(world: World, clubId: string, effects: Effect[], ct
 export function logEvent(world: World, clubId: string, entry: EventLog, doneId: string): World {
   const w = updateClub(world, clubId, (c) => ({ ...c, events: { ...c.events, log: [entry, ...c.events.log].slice(0, 40), done: [...c.events.done, { id: doneId, date: entry.date }].slice(-60) } }));
   // Nachrichten nur für den Verein des Managers; KI-Vereine führen ihr Vereinsleben still
-  return isHuman(w.clubs.find((c) => c.id === clubId)!) ? addNews(w, myNews(entry.date, `${entry.title}: ${entry.text}`, 'event')) : w;
+  return isHuman(clubOf(w, clubId)!) ? addNews(w, myNews(entry.date, `${entry.title}: ${entry.text}`, 'event')) : w;
 }
 
 // ---------- Ablauf ----------
@@ -324,7 +324,7 @@ export function logEvent(world: World, clubId: string, entry: EventLog, doneId: 
 /** Termine der Woche auswerten (geplant vom Manager) */
 function runTermine(world: World, clubId: string, date: string): World {
   let w = world;
-  const plan = w.clubs.find((c) => c.id === clubId)!.events.plan;
+  const plan = clubOf(w, clubId)!.events.plan;
   // Termine laufen an ihrem Tag (Z-1); ohne Tag (alte Spielstände, KI) am ersten Tag der Woche
   const due = plan.filter((e) => (e.day ? e.day <= date : true));
   if (!due.length) return w;
@@ -345,7 +345,7 @@ function runTermine(world: World, clubId: string, date: string): World {
 
 /** Zufallsereignis würfeln (höchstens eines offen; Abstand 12–24 Tage) */
 function rollRandom(world: World, clubId: string, date: string): World {
-  const club = world.clubs.find((c) => c.id === clubId)!;
+  const club = clubOf(world, clubId)!;
   if (club.events.pending) return world;
   const last = [...club.events.done].reverse().find((d) => randomDef(d.id));
   const gap = last ? daysBetween(last.date, date) : EVT.MAX_GAP;
@@ -372,7 +372,7 @@ function rollRandom(world: World, clubId: string, date: string): World {
 
 /** Kontext für ein offenes Zufallsereignis */
 export function pendingCtx(world: World, clubId: string): { def: RandomDef; ctx: EventCtx } | null {
-  const club = world.clubs.find((c) => c.id === clubId);
+  const club = clubOf(world, clubId);
   const pend = club?.events.pending;
   const def = pend && randomDef(pend.defId);
   if (!club || !pend || !def) return null;
@@ -403,7 +403,7 @@ export function runWeekEvents(world: World, date: string): World {
   const start = mondayOf(date);
   let w = world;
   for (const club0 of world.clubs) {
-    const club = w.clubs.find((c) => c.id === club0.id)!;
+    const club = clubOf(w, club0.id)!;
     // Vereine ohne Spielbetrieb (Regionalliga) haben kein Vereinsleben im Spiel
     if (!club.matchplan) continue;
     if (club.events.week && club.events.week >= start) {
@@ -415,7 +415,7 @@ export function runWeekEvents(world: World, date: string): World {
     if (club.events.pending) w = resolvePending(w, club.id);
     w = runTermine(w, club.id, date);
     w = rollRandom(w, club.id, date);
-    if (!isHuman(club) && w.clubs.find((c) => c.id === club.id)!.events.pending) w = resolvePending(w, club.id, aiAnswer(w, club.id));
+    if (!isHuman(club) && clubOf(w, club.id)!.events.pending) w = resolvePending(w, club.id, aiAnswer(w, club.id));
     w = updateClub(w, club.id, (c) => ({ ...c, events: { ...c.events, week: start } }));
   }
   return w;
@@ -478,7 +478,7 @@ export function updateMoods(world: World, games: { fixture: Fixture; result: Mat
     delta.set(fixture.away, (delta.get(fixture.away) ?? 0) + (a > h ? (ot ? 0.9 : 1.8) * big : ot ? -0.3 : -1 * big));
     homeIds.add(fixture.home);
     for (const id of [fixture.home, fixture.away]) {
-      const c = world.clubs.find((x) => x.id === id);
+      const c = clubOf(world, id);
       if (c?.events.gameOfSeason === fixture.id) gos.add(id);
     }
   }
@@ -498,7 +498,7 @@ export function updateMoods(world: World, games: { fixture: Fixture; result: Mat
   };
   // „Spiel der Saison“: Delle danach
   for (const id of gos) {
-    const ids = new Set(w.players.filter((p) => p.contract?.clubId === id).map((p) => p.id));
+    const ids = new Set(rosterOf(w, id).map((p) => p.id));
     w = { ...w, players: w.players.map((p) => (ids.has(p.id) ? { ...p, condition: { ...p.condition, morale: r1(clamp(p.condition.morale + EVT.GOS_MORALE_AFTER, 0, 100)), fitness: r1(clamp(p.condition.fitness + EVT.GOS_FITNESS_AFTER, 40, 100)) } } : p)) };
   }
   return w;

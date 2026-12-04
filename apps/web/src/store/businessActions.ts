@@ -1,6 +1,6 @@
 import type { StandValues } from '@ehm/schema';
-import { askBacker, type BackerAction, setSeasonPlan, type PlanAssumptions, acceptOffer, rejectOffer, negotiateOffer, setCateringMode, setSponsorPolicy, setTicketPrices, setStadiumOptions, setMatchdayAction, setActionSponsor, type StadiumPatch, orderVenueBuild, type Funding, setBusiness, type BusinessPatch } from '@ehm/core';
-import type { Act } from './types.ts';
+import type { BackerAction, PlanAssumptions, StadiumPatch, Funding, BusinessPatch } from '@ehm/core';
+import { commander, type Act } from './types.ts';
 
 /** Eingaben rund um Sponsoren und Stadion */
 export interface BusinessActions {
@@ -27,18 +27,21 @@ export interface BusinessActions {
   /** Investitionsstufe Nachwuchs/Marketing */
 }
 
-export const businessActions = (act: Act): BusinessActions => ({
-  orderVenueBuild: (key, funding) => act((w, clubId) => (clubId ? orderVenueBuild(w, clubId, key, funding).world : w)),
-  setSeasonPlan: (a, fix) => act((w, clubId) => (clubId ? setSeasonPlan(w, clubId, a, fix) : w)),
-  askBacker: (action) => act((w, clubId) => (clubId ? askBacker(w, clubId, action).world : w)),
-  setBusiness: (patch) => act((w, clubId) => setBusiness(w, clubId, patch)),
-  acceptSponsor: (offerId) => act((w, clubId) => (clubId ? acceptOffer(w, clubId, offerId) : w)),
-  rejectSponsor: (offerId) => act((w, clubId) => (clubId ? rejectOffer(w, clubId, offerId) : w)),
-  negotiateSponsor: (offerId, ask) => act((w, clubId) => (clubId ? negotiateOffer(w, clubId, offerId, ask).world : w)),
-  setSponsorPolicy: (patch) => act((w, clubId) => setSponsorPolicy(w, clubId, patch)),
-  setTicketPrices: (prices) => act((w, clubId) => setTicketPrices(w, clubId, prices)),
-  setStadium: (patch) => act((w, clubId) => setStadiumOptions(w, clubId, patch)),
-  setCateringMode: (mode) => act((w, clubId) => (clubId ? setCateringMode(w, clubId, mode) : w)),
-  setMatchdayAction: (fixtureId, actionId) => act((w, clubId) => setMatchdayAction(w, clubId, fixtureId, actionId)),
-  setActionSponsor: (fixtureId, dealId) => act((w, clubId) => setActionSponsor(w, clubId, fixtureId, dealId)),
-});
+export const businessActions = (act: Act): BusinessActions => {
+  const cmd = commander(act);
+  return {
+    orderVenueBuild: cmd('orderVenueBuild'),
+    setSeasonPlan: cmd('setSeasonPlan'),
+    askBacker: cmd('askBacker'),
+    setBusiness: cmd('setBusiness'),
+    acceptSponsor: cmd('acceptOffer'),
+    rejectSponsor: cmd('rejectOffer'),
+    negotiateSponsor: cmd('negotiateOffer'),
+    setSponsorPolicy: cmd('setSponsorPolicy'),
+    setTicketPrices: cmd('setTicketPrices'),
+    setStadium: cmd('setStadiumOptions'),
+    setCateringMode: cmd('setCateringMode'),
+    setMatchdayAction: cmd('setMatchdayAction'),
+    setActionSponsor: cmd('setActionSponsor'),
+  };
+};

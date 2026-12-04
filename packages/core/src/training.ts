@@ -3,7 +3,7 @@ import type { World, Club, Player, Fixture, Training, TrainingUnit, TrainingFocu
 import { overall, toDisplay, ageOn } from './ratings.ts';
 import { addDays, daysBetween, hash01 } from './calendar.ts';
 import { pairKey, CHEM_START } from './chemistry.ts';
-import { mergeTable } from './update.ts';
+import { mergeTable, clubOf, rosterOf } from './update.ts';
 import { trainingInjuries, healInjuries, coverInjuries } from './injuries.ts';
 import { runWeekEvents } from './events.ts';
 import { familiarityKeys, familiarityValue, learningRate, trainFamiliarity, teamFamiliarity } from './familiarity.ts';
@@ -72,7 +72,6 @@ const DEV_SHARE: Record<TrainingFocus, [number, number]> = {
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
 
-const rosterOf = (world: World, clubId: string) => world.players.filter((p) => p.contract?.clubId === clubId);
 
 export { gamesInWeek, mondayOf, gameDatesInWeek, weekDays, trainingDays, terminCostsUnit, unitsDropped } from './week.ts';
 import { gamesInWeek, mondayOf } from './week.ts';
@@ -340,7 +339,7 @@ export interface WeekStatus {
 /** Stand des Wochenablaufs für einen Verein: Woche starten → Spieltage der Woche → nächste Woche */
 export function weekStatus(world: World, clubId: string): WeekStatus | null {
   const date = nextMatchDate(world);
-  const club = world.clubs.find((c) => c.id === clubId);
+  const club = clubOf(world, clubId);
   if (!date || !club) return null;
   const start = mondayOf(date);
   const end = addDays(start, 7);

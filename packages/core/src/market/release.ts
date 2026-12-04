@@ -3,6 +3,7 @@
  * Zeigt die Hochrechnung deutlich ins Minus, löst ein KI-Verein während der Saison Verträge auf.
  * Abfindung = AI_MONEY.RELEASE_FEE × Restkosten des Vertrags; der Spieler ist danach vereinslos.
  */
+import { clubOf, rosterOf } from '../update.ts';
 import type { Club, Player, World } from '@ehm/schema';
 import { AI_MONEY } from '../config/economy.ts';
 import { TARGET } from '../config/market.ts';
@@ -45,11 +46,11 @@ export function aiCostCuts(world: World): World {
   let w = world;
   for (const club0 of world.clubs) {
     if (club0.controller.type !== 'ai' || !club0.matchplan) continue;
-    let club: Club = w.clubs.find((c) => c.id === club0.id)!;
+    let club: Club = clubOf(w, club0.id)!;
     for (let k = 0; k < AI_MONEY.CUT_MAX; k++) {
       const outlook = seasonOutlook(w, club);
       if (outlook >= -club.finances.budget * AI_MONEY.CUT_FROM) break;
-      const roster = w.players.filter((p) => p.contract?.clubId === club.id);
+      const roster = rosterOf(w, club.id);
       const count = (g: 'F' | 'D' | 'G') => roster.filter((p) => group(p.position) === g).length;
       const pf = payFactorOf(w, club.id);
       // schlechtestes Preis-Leistungs-Verhältnis zuerst; nur wer über der Mindestbesetzung liegt und Ersparnis bringt
@@ -62,7 +63,7 @@ export function aiCostCuts(world: World): World {
       const fee = releaseFee(w, pick.p);
       w = releasePlayer(w, club.id, pick.p.id);
       w = { ...w, market: marketNews(w.market, { date: w.date, kind: 'info', mine: false, topic: 'market.league', text: `${club.name} löst aus Kostengründen den Vertrag mit ${pick.p.firstName} ${pick.p.lastName} auf (Abfindung ${fmtK(fee)}).` }) };
-      club = w.clubs.find((c) => c.id === club.id)!;
+      club = clubOf(w, club.id)!;
     }
   }
   return w;

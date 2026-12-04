@@ -1,3 +1,4 @@
+import { clubOf, rosterOf } from './update.ts';
 import { equipmentMorale, travelMorale } from './business/effects.ts';
 import { tripOf } from './business/costs.ts';
 import { finishBuilds, expireTempUps } from './academy.ts';
@@ -66,8 +67,8 @@ export function planFor(world: World, club: Club, fixture: Fixture): Matchplan {
 
 /** Personalnot eines Vereins für ein Spiel (S-16): Aufstellung nach „KI stellt auf“, dann drei Sturmreihen / Nachwuchs */
 export function shortageFor(world: World, clubId: string, fixture: Fixture) {
-  const c = world.clubs.find((x) => x.id === clubId)!;
-  const roster = world.players.filter((p) => p.contract?.clubId === c.id);
+  const c = clubOf(world, clubId)!;
+  const roster = rosterOf(world, c.id);
   const plan = coverPlan(planFor(world, c, fixture), roster, fixture.date).plan;
   return applyShortage(plan, roster, c, fixture, world.players.find((p) => p.position !== 'G'), shortageYouth(world, c, fixture.date));
 }
@@ -82,10 +83,10 @@ export function matchInputFor(world: World, fixture: Fixture, homeEdge?: number)
   const comp = compOf(world, fixture.home)!;
   const fmt = leagueOf(world, comp).format;
   const team = (id: string): TeamInput => {
-    const c = world.clubs.find((x) => x.id === id)!;
+    const c = clubOf(world, id)!;
     let plan = planFor(world, c, fixture);
     if (c.controller.type === 'ai' && !(plan.rules ?? []).length) plan = { ...plan, rules: defaultRules() };
-    const roster = world.players.filter((p) => p.contract?.clubId === c.id);
+    const roster = rosterOf(world, c.id);
     // Verletzte ersetzen, angeschlagene Spieler mit Abzug
     plan = coverPlan(plan, roster, fixture.date).plan;
     // Personalnot (S-16): drei Sturmreihen, dann Nachwuchs-Platzhalter (nur für dieses Spiel)
@@ -94,7 +95,7 @@ export function matchInputFor(world: World, fixture: Fixture, homeEdge?: number)
     // „Spiel der Saison“: Formschub für alle
     const gos = isGameOfSeason(c, fixture.id);
     // Betrieb (S-02b): lange Busfahrt am Spieltag kostet Frische (Auswärtsteam), Reise-Leitlinie und Ausrüstung wirken klein auf die Moral
-    const trip = id === fixture.away ? tripOf(world, c, world.clubs.find((x) => x.id === fixture.home)) : null;
+    const trip = id === fixture.away ? tripOf(world, c, clubOf(world, fixture.home)) : null;
     const morale = equipmentMorale(world, c) + (trip ? travelMorale(c) : 0);
     const tired = trip?.fatigue ?? 0;
     const players = [...roster, ...short.temps].map((p) => matchReady(p, fixture.date)).map((p) => (gos ? { ...p, condition: { ...p.condition, form: Math.min(100, p.condition.form + EVT.GOS_FORM) } } : p))
@@ -133,7 +134,7 @@ const emptyLine = (clubId: string): StatLine => ({ clubId, gp: 0, g: 0, a: 0, pi
 function shortageNews(world: World, f: Fixture, input: MatchInput): News[] {
   const out: News[] = [];
   for (const t of [input.home, input.away]) {
-    const club = world.clubs.find((c) => c.id === t.clubId);
+    const club = clubOf(world, t.clubId);
     if (!club || !isHuman(club)) continue;
     const temps = t.players.filter((p) => isTemp(p.id) || (p.youthClub === club.id && !p.contract));
     const three = t.plan.forwardShares[3] === 0 && (club.matchplan?.forwardShares[3] ?? 0) > 0;

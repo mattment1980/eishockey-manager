@@ -4,7 +4,7 @@ import { daysBetween, hash01 } from './calendar.ts';
 import { overall, toDisplay, talentStars } from './ratings.ts';
 import type { MatchResult } from './engine/types.ts';
 import { S, DIRECTOR } from './config/scouting.ts';
-import { staffOfClub } from './update.ts';
+import { staffOfClub, clubOf } from './update.ts';
 
 /**
  * Scouting: Kenntnis je Spieler aus Sicht eines Vereins (0–400 Punkte → Stufe 1–4).
@@ -46,12 +46,12 @@ export function directorBoost(world: World, clubId: string): number {
 }
 
 export function initScouting(world: World, clubId: string): World {
-  const club = world.clubs.find((c) => c.id === clubId)!;
+  const club = clubOf(world, clubId)!;
   const knowledge: Record<string, number> = {};
   for (const p of world.players) {
     const cid = p.contract?.clubId;
     if (cid === clubId) knowledge[p.id] = S.OWN;
-    else if (cid && world.clubs.find((c) => c.id === cid)?.leagueId === club.leagueId) knowledge[p.id] = S.LEAGUE_START;
+    else if (cid && clubOf(world, cid)?.leagueId === club.leagueId) knowledge[p.id] = S.LEAGUE_START;
     else knowledge[p.id] = regionOf(p) === 'DE' ? S.DOMESTIC_FREE : S.FOREIGN_FREE;
   }
   const state: ScoutingState = { knowledge, watch: [], leagues: [], bank: {}, lastUpdate: world.date, searches: [], queue: {}, reports: [] };

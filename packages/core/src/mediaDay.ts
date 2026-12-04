@@ -5,7 +5,7 @@ import { overall } from './ratings.ts';
 import { creditSponsorTermin } from './sponsors/index.ts';
 import { hash01 } from './calendar.ts';
 import { GOAL_TEXT } from './boardMeeting.ts';
-import { updateClub } from './update.ts';
+import { updateClub, clubOf, rosterOf } from './update.ts';
 
 /**
  * Medientag (Sommerpause, Phase Saisonwechsel & Trainingsauftakt): Pressekonferenz mit drei Fragen,
@@ -76,8 +76,8 @@ export const JERSEYS: JerseyDesign[] = [
 ];
 
 function pressCtx(world: World, clubId: string): PressCtx {
-  const club = world.clubs.find((c) => c.id === clubId)!;
-  const star = world.players.filter((p) => p.contract?.clubId === clubId).sort((a, b) => overall(b) - overall(a))[0] ?? null;
+  const club = clubOf(world, clubId)!;
+  const star = rosterOf(world, clubId).sort((a, b) => overall(b) - overall(a))[0] ?? null;
   const rival = club.rivals[0] ? world.clubs.find((c) => c.id === club.rivals[0]) ?? null : null;
   return { world, club, star, rival, roll: (k) => hash01(`presse:${world.season}:${clubId}:${k}`) };
 }
@@ -105,7 +105,7 @@ export function answerPress(world: World, clubId: string, qId: string, answerId:
 export function presentJersey(world: World, clubId: string, designId: string): World {
   if (!world.offseason || summerOf(world, clubId).media.jersey) return world;
   const d = JERSEYS.find((x) => x.id === designId) ?? JERSEYS[0];
-  const club = world.clubs.find((c) => c.id === clubId)!;
+  const club = clubOf(world, clubId)!;
   const roll = hash01(`trikot:${world.season}:${clubId}`);
   const flop = d.id === 'modern' && roll < 0.35;
   const factor = flop ? 0.7 : d.sale * (0.85 + roll * 0.3) * (d.profileBonus === club.profile ? 1.2 : 1);

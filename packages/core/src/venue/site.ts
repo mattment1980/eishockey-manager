@@ -7,7 +7,7 @@
 import type { Club, VenueBuild, World } from '@ehm/schema';
 import { SITE } from '../config/venue.ts';
 import { addDays, daysBetween, hash01, monthKey } from '../calendar.ts';
-import { updateClub } from '../update.ts';
+import { updateClub, clubOf } from '../update.ts';
 import { book } from '../ledger.ts';
 import { isHuman } from '../managers.ts';
 import { addNews, myNews } from '../news.ts';
@@ -37,7 +37,7 @@ export function siteProgress(b: VenueBuild, date: string): number {
 
 /** Offenes Baustellen-Ereignis mit Bau (oder null) */
 export function sitePending(world: World, clubId: string): { def: SiteEventDef; build: VenueBuild; due: string; date: string } | null {
-  const c = world.clubs.find((x) => x.id === clubId);
+  const c = clubOf(world, clubId);
   const p = c && siteOf(c).pending;
   if (!c || !p) return null;
   const def = SITE_EVENTS.find((d) => d.id === p.defId);
@@ -73,7 +73,7 @@ export function resolveSite(world: World, clubId: string, optionId?: string): Wo
     return { ...x, venue: { ...x.venue, site: { ...site, pending: null, log } } };
   });
   if (r.effects.length) w = applyEffects(w, clubId, r.effects, eventCtx(w, clubId, date));
-  if (isHuman(w.clubs.find((c) => c.id === clubId)!)) {
+  if (isHuman(clubOf(w, clubId)!)) {
     const extra = [r.delayDays > 0 ? `${Math.round(r.delayDays / 7) || 1} Wochen Verzug` : r.delayDays < 0 ? `${Math.round(-r.delayDays / 7) || 1} Wochen früher fertig` : '', cost > 0 ? (build.funding === 'operator' ? 'Mehrkosten trägt der Betreiber' : `Mehrkosten ${fmtK(cost)}`) : ''].filter(Boolean).join(', ');
     w = addNews(w, myNews(date, `Baustelle „${build.label}“: ${opt.label}. ${r.text}${extra ? ` (${extra})` : ''}`, 'stadium.build'));
   }
@@ -89,13 +89,13 @@ export function siteDay(world: World, date: string): World {
     // Frist abgelaufen → Standardantwort (KI-Vereine antworten sofort)
     const p = siteOf(c0).pending;
     if (p && (p.due <= date || !human)) w = resolveSite({ ...w, date }, c0.id);
-    let c = w.clubs.find((x) => x.id === c0.id)!;
+    let c = clubOf(w, c0.id)!;
     // Spatenstich (nur Manager-Vereine: Fenster und Feed)
     if (human) {
       for (const b of c.venue.builds) {
         if (hasGroundbreaking(b) && groundbreakingDate(b) <= date && b.ready > date) c = addSiteNotice(c, b, 'spatenstich', date);
       }
-      if (c !== w.clubs.find((x) => x.id === c0.id)) w = updateClub(w, c.id, () => c);
+      if (c !== clubOf(w, c0.id)) w = updateClub(w, c.id, () => c);
     }
     // neues Ereignis: im Mittel eines je EVENT_EVERY_DAYS Bautage, nicht am Anfang/Ende, mit Abstand
     if (!human || siteOf(c).pending) continue;
@@ -123,6 +123,6 @@ export function markSiteNotice(world: World, clubId: string, key: string): World
 
 /** Ungesehene Meilensteine (Fenster) */
 export const openSiteNotices = (world: World, clubId: string) => {
-  const c = world.clubs.find((x) => x.id === clubId);
+  const c = clubOf(world, clubId);
   return c ? siteOf(c).notices.filter((n) => !n.seen) : [];
 };

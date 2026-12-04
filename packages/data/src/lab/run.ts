@@ -5,7 +5,7 @@
  */
 import { advanceOffseason, offseasonPhase } from '../offseason.ts';
 import { generateWorld } from '../generator.ts';
-import { playDay, totalSeats, loanRates, venueUpkeep, OFFSEASON_PHASES, levelOfClub, teamStrength, toDisplay1, overall, ageOn, payrollOf, compOfLeague, regularTableOf } from '@ehm/core';
+import { playDay, totalSeats, loanRates, venueUpkeep, OFFSEASON_PHASES, levelOfClub, teamStrength, toDisplay1, overall, ageOn, payrollOf, compOfLeague, regularTableOf, clubOf } from '@ehm/core';
 import type { World } from '@ehm/schema';
 import type { MatchPlayer } from '@ehm/core';
 import { enforcePolicies } from './policy.ts';
@@ -56,7 +56,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
       for (const [fid, res] of Object.entries(r.results)) {
         const f = before.competitions.flatMap((c) => c.fixtures).find((x) => x.id === fid)!;
         const lv = levelOfClub(before, f.home);
-        const st = [f.home, f.away].map((id) => { const c = before.clubs.find((x) => x.id === id)!; return c.matchplan ? toDisplay1(teamStrength(c.matchplan, byId)) : 0; });
+        const st = [f.home, f.away].map((id) => { const c = clubOf(before, id)!; return c.matchplan ? toDisplay1(teamStrength(c.matchplan, byId)) : 0; });
         const [a, b] = res.score;
         const g = L[lv];
         const gks = res.playerStats.filter((x) => x.shotsAgainst > 0);
@@ -71,7 +71,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
         g.pairs.push([Math.round((st[0] - st[1]) * 100) / 100, a > b ? 1 : 0]);
         if (f.stage === 'regular') g.reg.push([f.home, f.away, a > b ? 1 : 0, res.decidedIn !== 'REG' ? 1 : 0]);
         for (const id of [f.home, f.away]) {
-          const c = before.clubs.find((x) => x.id === id)!;
+          const c = clubOf(before, id)!;
           for (const pid of [...c.matchplan!.forwardLines.flat(), ...c.matchplan!.defensePairs.flat()]) { const p = byId.get(pid); if (p) g.fit.push(p.condition.fitness); }
         }
       }

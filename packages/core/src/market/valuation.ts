@@ -1,4 +1,5 @@
 /** Markt: Bewertung des Spielers (Gehalt, Rolle, Wünsche, Nutzen eines Angebots) */
+import { clubOf } from '../update.ts';
 import { lockerMarket } from '../venue/effects.ts';
 import { daysBetween, hash01 } from '../calendar.ts';
 import { teamStrength } from '../lineup.ts';
@@ -276,7 +277,7 @@ export function offerUtility(world: World, p: Player, clubId: string, terms: Ter
     if (relevant) promises += (pt === 'playoffs' ? 0.04 + 0.06 * pr.sport : 0.07) * cred;
   }
 
-  const club = world.clubs.find((c) => c.id === clubId)!;
+  const club = clubOf(world, clubId)!;
   const attract = ((club.fanBase - 50) / 100) * 0.2;
   // Liga-Prestige: Spieler wollen so hoch spielen, wie ihre Stärke es hergibt (stärker bei ehrgeizigen/jungen Spielern)
   const level = leagueOfClub(world, clubId).level;

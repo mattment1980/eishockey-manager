@@ -2,6 +2,7 @@
  * Betrieb (S-02b): Vorfälle bei Heimspielen (Sicherheitsdienst, Fanbetreuung) und Pannen der Verwaltung.
  * Deterministisch über `hash01` (gleiches Spiel → gleicher Ausgang). Strafen werden als „Strafen“ gebucht.
  */
+import { clubOf } from '../update.ts';
 import type { Club, Fixture, News, World } from '@ehm/schema';
 import { SECURITY, ADMIN } from '../config/business.ts';
 import { hash01, daysBetween } from '../calendar.ts';
@@ -27,7 +28,7 @@ const SEVERE = ['Schlägerei zwischen Heim- und Gästefans', 'Platzsturm nach Sp
 
 /** Nach einem Heimspiel: Sanktion verbraucht, möglicher Vorfall mit Strafe, Sponsorenstimmung und ggf. neuer Sanktion */
 export function securityAfterGame(world: World, fixture: Fixture, fc: { derby: boolean; playoffs: boolean; away: number; total: number }): World {
-  const club = world.clubs.find((c) => c.id === fixture.home);
+  const club = clubOf(world, fixture.home);
   if (!club) return world;
   const b = bizOf(club);
   const ghost = b.sanction === 'ghost';

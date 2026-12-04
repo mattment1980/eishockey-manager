@@ -10,7 +10,7 @@ import { seasonOutlook } from '../budget.ts';
 import { aiVenueWishes } from '../venue/ai.ts';
 import { orderVenueBuild } from '../venue/build.ts';
 import { Rng } from '../rng.ts';
-import { updateClub } from '../update.ts';
+import { updateClub, clubOf } from '../update.ts';
 
 export function aiSurplusSpend(world: World): World {
   const m = Number(world.date.slice(5, 7));
@@ -28,7 +28,7 @@ export function aiSurplusSpend(world: World): World {
     let rest = excess - raise;
     if (policyOf(c0).venue === 'none') continue;
     const rng = new Rng(`${world.seed}:winterbau:${world.date}:${c0.id}`);
-    for (const o of aiVenueWishes(w, w.clubs.find((c) => c.id === c0.id)!, rng)) {
+    for (const o of aiVenueWishes(w, clubOf(w, c0.id)!, rng)) {
       if (o.operatorOnly || o.cost > rest) continue;
       const r = orderVenueBuild(w, c0.id, o.key, 'cash');
       if (r.error) continue;

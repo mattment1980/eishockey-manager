@@ -17,14 +17,13 @@ import { levelOfClub } from './leagues.ts';
 import { isHuman } from './managers.ts';
 import { bookExpense } from './ledger.ts';
 import { addNews, myNews } from './news.ts';
-import { updateClub } from './update.ts';
+import { updateClub, clubOf } from './update.ts';
 import { addDays, daysBetween, hash01 } from './calendar.ts';
 import { fmtNum } from './format.ts';
 import { clamp } from './rng.ts';
 import { ageOn } from './ratings.ts';
 
 const nameOf = (p: Player) => `${p.firstName} ${p.lastName}`;
-const clubOf = (world: World, id: string | null | undefined) => world.clubs.find((c) => c.id === id);
 
 /** Echte Sterne aus dem Potenzial (ohne Unschärfe des Nachwuchsleiters) */
 export const realStars = (p: Player) => Math.max(0.5, Math.min(5, Math.round(((p.hidden.potential - 70) / 12) * 2) / 2));

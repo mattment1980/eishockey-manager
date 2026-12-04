@@ -1,13 +1,6 @@
 import type { Position } from '@ehm/schema';
-import {
-  releaseYouth, answerTalk, answerReview, markDevReportSeen, markTerminSeen, coachTalks, scheduleTest, removeTest, coachPlanTests, playTest, type MatchResult,
-  countFanVote, honorFarewell, runAuction, choosePackage, negotiateBoard, answerPress, presentJersey,
-  setSeasonTicketTerms, sellSeasonTickets, bookCamp, answerCampEvent, lastChance, ST,
-  setPlan, setGroupPlan, coachPlans, resetPlansToCoach, startRetrain, cancelRetrain, type PlanGroup,
-  extendStaff, setStaffLeave, chooseCaptain, toggleImportRelease,
-  summerOf, setSummer, readAwayPost,
-} from '@ehm/core';
-import type { Act } from './types.ts';
+import { type MatchResult, ST, type PlanGroup } from '@ehm/core';
+import { commander, type Act } from './types.ts';
 
 /** Eingaben in der Sommerpause (und Nachwuchs, Umschulung, Entlassung) */
 export interface SummerActions {
@@ -61,39 +54,42 @@ export interface SummerActions {
   readAwayPost: () => void;
 }
 
-export const summerActions = (act: Act): SummerActions => ({
-  releaseYouth: (playerId) => act((w) => releaseYouth(w, playerId)),
-  markTestDaySeen: () => act((w, id) => markDevReportSeen(w, id, 'athletic')),
-  markReviewSeen: () => act((w, id) => markDevReportSeen(w, id, 'review')),
-  markTerminSeen: (key) => act((w, id) => markTerminSeen(w, id, key)),
-  answerTalk: (playerId, answerId) => act((w) => answerTalk(w, playerId, answerId)),
-  answerReview: (playerId, answerId) => act((w) => answerReview(w, playerId, answerId)),
-  coachTalks: () => act((w) => coachTalks(w)),
-  scheduleTest: (date, opponent, home) => act((w, id) => (id ? scheduleTest(w, id, date, opponent, home) : w)),
-  removeTest: (id) => act((w, c) => (c ? removeTest(w, c, id) : w)),
-  coachPlanTests: () => act((w, clubId) => (clubId ? coachPlanTests(w, clubId) : w)),
-  playTest: (id, result) => act((w, clubId) => (clubId ? playTest(w, clubId, id, result) : w)),
-  countFanVote: () => act((w, id) => (id ? countFanVote(w, id) : w)),
-  honorFarewell: (playerId) => act((w, id) => (id ? honorFarewell(w, id, playerId) : w)),
-  runAuction: (ids, purpose) => act((w, id) => (id ? runAuction(w, id, ids, purpose) : w)),
-  choosePackage: (pkg) => act((w, id) => (id ? choosePackage(w, id, pkg) : w)),
-  negotiateBoard: () => act((w, id) => (id ? negotiateBoard(w, id) : w)),
-  answerPress: (q, a) => act((w, id) => (id ? answerPress(w, id, q, a) : w)),
-  presentJersey: (d) => act((w, id) => (id ? presentJersey(w, id, d) : w)),
-  setSeasonTicketTerms: (d, c) => act((w, id) => (id ? setSeasonTicketTerms(w, id, d, c) : w)),
-  sellSeasonTickets: () => act((w, id) => (id ? sellSeasonTickets(w, id) : w)),
-  bookCamp: (c, start, days) => act((w, id) => (id ? bookCamp(w, id, c, start, days) : w)),
-  answerCampEvent: (e, a) => act((w, id) => (id ? answerCampEvent(w, id, e, a) : w)),
-  lastChance: () => act((w) => lastChance(w)),
-  setPlan: (p, plan) => act((w) => setPlan(w, p, plan)),
-  setGroupPlan: (g, plan) => act((w, id) => (id ? setGroupPlan(w, id, g, plan) : w)),
-  coachPlans: () => act((w, id) => (id ? coachPlans(w, id) : w)),
-  resetPlans: () => act((w, id) => (id ? resetPlansToCoach(w, id) : w)),
-  startRetrain: (p, to) => act((w) => startRetrain(w, p, to).world),
-  cancelRetrain: (p) => act((w) => cancelRetrain(w, p)),
-  extendStaff: (s, years) => act((w) => extendStaff(w, s, years)),
-  setStaffLeave: (s, leave) => act((w) => setStaffLeave(w, s, leave)),
-  chooseCaptain: (p) => act((w, id) => (id ? chooseCaptain(w, id, p) : w)),
-  toggleImportRelease: (p) => act((w, id) => (id ? toggleImportRelease(w, id, p) : w)),
-  readAwayPost: () => act((w, id) => readAwayPost(w, id)),
-});
+export const summerActions = (act: Act): SummerActions => {
+  const cmd = commander(act);
+  return {
+    releaseYouth: cmd('releaseYouth'),
+    markTestDaySeen: () => cmd('markDevReportSeen')('athletic'),
+    markReviewSeen: () => cmd('markDevReportSeen')('review'),
+    markTerminSeen: cmd('markTerminSeen'),
+    answerTalk: cmd('answerTalk'),
+    answerReview: cmd('answerReview'),
+    coachTalks: cmd('coachTalks'),
+    scheduleTest: cmd('scheduleTest'),
+    removeTest: cmd('removeTest'),
+    coachPlanTests: cmd('coachPlanTests'),
+    playTest: cmd('playTest'),
+    countFanVote: cmd('countFanVote'),
+    honorFarewell: cmd('honorFarewell'),
+    runAuction: cmd('runAuction'),
+    choosePackage: cmd('choosePackage'),
+    negotiateBoard: cmd('negotiateBoard'),
+    answerPress: cmd('answerPress'),
+    presentJersey: cmd('presentJersey'),
+    setSeasonTicketTerms: cmd('setSeasonTicketTerms'),
+    sellSeasonTickets: cmd('sellSeasonTickets'),
+    bookCamp: cmd('bookCamp'),
+    answerCampEvent: cmd('answerCampEvent'),
+    lastChance: cmd('lastChance'),
+    setPlan: cmd('setPlan'),
+    setGroupPlan: cmd('setGroupPlan'),
+    coachPlans: cmd('coachPlans'),
+    resetPlans: cmd('resetPlansToCoach'),
+    startRetrain: cmd('startRetrain'),
+    cancelRetrain: cmd('cancelRetrain'),
+    extendStaff: cmd('extendStaff'),
+    setStaffLeave: cmd('setStaffLeave'),
+    chooseCaptain: cmd('chooseCaptain'),
+    toggleImportRelease: cmd('toggleImportRelease'),
+    readAwayPost: cmd('readAwayPost'),
+  };
+};
