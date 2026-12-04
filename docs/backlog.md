@@ -4,7 +4,7 @@ Stand: 03.12.2026, nach S-02b · Erledigtes steht im `CHANGELOG.md`, Konzepte in
 
 | Fach | Inhalt | Stand |
 |---|---|---|
-| 1 Jetzt | in Arbeit (höchstens 3) | Z-1 Tageskern wartet auf Freigabe |
+| 1 Jetzt | in Arbeit (höchstens 3) | Z-1 online, als Nächstes Z-2 |
 | 2 Offene ToDos/Issues | Prio 1 | Paket „Kleinigkeiten“ voll (7 Punkte) |
 | 3 Balancing-Issues | Prio 2, Mängelliste für die große Balancing-Runde | 6 Themen, 1 Entscheidung offen |
 | 4 Als Nächstes | beschlossen, Reihenfolge fest | Zeit-Paket → W-15 → S-22 → Balancing-Runde |
@@ -26,7 +26,7 @@ Stand: 03.12.2026, nach S-02b · Erledigtes steht im `CHANGELOG.md`, Konzepte in
 
 ## 1 · Jetzt
 
-**Z-1** Tageskern (T-20) – gebaut auf Zweig `z1-tageskern`, wartet auf Deploy-Freigabe; fertig, wenn online. Danach Z-2 Sommer-Kalender.
+**Z-1** Tageskern (T-20) – online 04.12.2026 (Rücksprungpunkt `release/v1.05`). Als Nächstes **Z-2** Sommer-Kalender.
 
 *Davor:* Zuletzt online (03.12.2026): S-01 Jugendarbeit (a + b), S-02a Halle & Ausbau, S-02b Betrieb & Geschäftsstelle (Rücksprungpunkt `release/v1.04`). Offen sind dort nur noch Bilder (Fach 8).
 
