@@ -51,7 +51,7 @@ export interface FeedLage {
   fans: number;
   subjects: Partial<Record<FeedSubject, Subj>>;
   transfer?: 'in' | 'out';
-  event?: { id: string; title: string; good: boolean };
+  event?: { id: string; title: string; good: boolean; strict?: boolean };
   injuryDays?: number;
   attendance?: number;
   /** Anlass stadium (S-02a): Thema der Halle */
@@ -327,6 +327,8 @@ export function makePost(world: World, l: FeedLage, from: FeedSender, on: FeedOc
   const opts: { def: PostDef; s: Subj | undefined; text: string; w: number }[] = [];
   for (const def of POSTS) {
     if (def.from !== from || def.on !== on || recent.has(def.id)) continue;
+    // Sommer-Termine (Z-6): nur Posts, die genau diesen Termin nennen
+    if (l.event?.strict && !def.if?.event?.includes(l.event.id)) continue;
     const s = subjectOf(def, l, roster, rng);
     if (s === null) continue;
     if (!feedCondOk(def.if, l, s, world)) continue;
@@ -359,8 +361,14 @@ function senderFor(on: FeedOccasion, l: FeedLage, rng: Rng): FeedSender {
   return rng.weighted(list, list.map((s) => mix[s]));
 }
 
-/** Feed eines Manager-Vereins für den Zeitraum seit dem letzten Lauf bis `date` fortschreiben; `played` = heutige Spiele */
-export function runFeed(world: World, clubId: string, date: string, played: Fixture[]): World {
+/** Sommer-Termin (Z-6) für den Feed: Kennung (`termin.<id>` in den Posts) und Titel */
+export interface FeedTermin { id: string; title: string; date?: string }
+
+/**
+ * Feed eines Manager-Vereins für den Zeitraum seit dem letzten Lauf bis `date` fortschreiben; `played` = heutige Spiele.
+ * Sommerpause (`summer`): kein Alltag und keine Tabelle, dafür Posts zu den Terminen des Tages.
+ */
+export function runFeed(world: World, clubId: string, date: string, played: Fixture[], summer?: { termine: FeedTermin[] }): World {
   const club = world.clubs.find((c) => c.id === clubId);
   if (!club || !compOf(world, clubId)) return world;
   const rng = new Rng(`feed:${clubId}:${date}`);
@@ -379,7 +387,7 @@ export function runFeed(world: World, clubId: string, date: string, played: Fixt
   };
   const base = baseLage(world, club, date);
   // Alltag und Tabelle über den Zeitraum verteilt
-  const daily = count(rng, B * SOCIAL.DAILY_SHARE * span / 7);
+  const daily = summer ? 0 : count(rng, B * SOCIAL.DAILY_SHARE * span / 7);
   for (let i = 0; i < daily; i++) add(base, rng.chance(0.25) ? 'table' : 'daily', 1, dayIn);
   // Spiele des Tages: Vorbericht am Vortag, Ergebnis am Spieltag
   for (const f of played.filter((x) => x.result && (x.home === clubId || x.away === clubId))) {
@@ -398,7 +406,7 @@ export function runFeed(world: World, clubId: string, date: string, played: Fixt
       const post = makePost(world, gameLage(world, club, f, date), 'club', 'result', rng, recent, f.date);
       if (post) out.push(post);
     }
-    for (let i = 0; i < count(rng, clubPost * 2 * span / 7); i++) {
+    for (let i = 0; i < (summer ? 0 : count(rng, clubPost * 2 * span / 7)); i++) {
       const post = makePost(world, base, 'club', 'daily', rng, recent, dayIn());
       if (post) out.push(post);
     }
@@ -449,6 +457,18 @@ export function runFeed(world: World, clubId: string, date: string, played: Fixt
       if (post) out.push(post);
     }
   }
+  // Sommer-Termine (Z-6): Reaktionen am Tag des Termins; Saisonbilanz-Termine je nach Abschneiden
+  for (const t of summer?.termine ?? []) {
+    const id = `termin.${t.id}`;
+    const good = SOCIAL.SUMMER_JUDGED.includes(t.id) ? base.place <= Math.ceil(base.teams / 2) : true;
+    const l: FeedLage = { ...base, event: { id, title: t.title, good, strict: true }, shift: good ? 0.5 : -0.5 };
+    const day = t.date ?? date;
+    add(l, 'event', count(rng, SOCIAL.SUMMER_POSTS * (B >= SOCIAL.BIG_CLUB ? 1.4 : 1)), () => day);
+    if (clubPost > 0 && rng.chance(Math.min(1, clubPost * 1.5))) {
+      const post = makePost(world, l, 'club', 'event', rng, recent, day);
+      if (post) out.push(post);
+    }
+  }
   // Termine, Spieltagsaktionen, Zufallsereignisse
   for (const e of club.events.log.filter((x) => x.date > last && x.date <= date)) {
     if (!rng.chance(SOCIAL.EVENT_CHANCE)) continue;
@@ -457,7 +477,7 @@ export function runFeed(world: World, clubId: string, date: string, played: Fixt
     add(l, 'event', 1, () => e.date);
   }
   out.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
-  const posts = [...out, ...club.feed.posts].slice(0, SOCIAL.MAX_POSTS);
+  const posts = [...out, ...club.feed.posts].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)).slice(0, SOCIAL.MAX_POSTS);
   return { ...world, clubs: world.clubs.map((c) => (c.id === clubId ? { ...c, feed: { posts, roster: ids, last: date } } : c)) };
 }
 

@@ -21,6 +21,7 @@ import { Tour } from './components/Tour.tsx';
 import { HelpSheet } from './components/HelpSheet.tsx';
 import { GuideProvider, useGuide } from './guide.tsx';
 import { onNavigate } from './nav.ts';
+import { TerminHost } from './components/summer/TerminHost.tsx';
 import { FirstHints } from './components/FirstHints.tsx';
 import { pageGuide } from './tutorial/pages.ts';
 import { NewsDigest } from './components/NewsDigest.tsx';
@@ -80,6 +81,7 @@ export function App() {
       {tour === null && !world.fired && <FirstHints />}
       {help && <HelpSheet screen={TABS.find((t) => t.id === tab)?.label ?? tab} onClose={() => setHelp(false)} onTour={() => { setHelp(false); setTour(0); }} />}
       {saveError && <div className="alert save-alert">{saveError}</div>}
+      {tour === null && !world.fired && <TerminUnlessGuide />}
       {tour === null && !world.fired && <DigestUnlessGuide go={setTab} />}
       {world.fired && world.fired.clubId === club.id && (
         <div className="fired-backdrop" role="dialog" aria-label="Entlassung">
@@ -155,6 +157,12 @@ function NavHost({ go }: { go: (t: Tab) => void }) {
   const g = useGuide();
   useEffect(() => onNavigate(({ tab, sub }) => { go(tab as Tab); if (sub) g?.setSub(tab as Tab, sub); }), [g, go]);
   return null;
+}
+
+/** Sommer-Termine (Z-6) als Fenster – nicht während einer Seiten-Tour */
+function TerminUnlessGuide() {
+  const g = useGuide();
+  return g?.page ? null : <TerminHost />;
 }
 
 /** Fenster „Neues aus dem Verein“ wartet, solange eine Seiten-Tour läuft */

@@ -1,6 +1,7 @@
 import type { World, Player } from '@ehm/schema';
 import { rulesOf } from './leagues.ts';
 import { hash01 } from './calendar.ts';
+import { DEV } from './config/development.ts';
 import { ageOn, overall, toDisplay, talentStars } from './ratings.ts';
 import { retrainOptions } from './summerPlans.ts';
 import { groupOf } from './positions.ts';
@@ -39,7 +40,9 @@ export const disciplineFor = (d: Discipline, p: Player): Discipline => (d.key ==
 
 /** Messwerte eines Spielers (deterministisch aus Attributen und Startwert) */
 export function combineResult(p: Player, season: number): CombineEntry {
-  const r = (k: string) => hash01(`combine:${season}:${p.id}:${k}`) - 0.5; // −0,5 … 0,5
+  // Streuung −0,5 … 0,5: überwiegend fest je Spieler (Veranlagung), nur ein kleiner Teil wechselt je Jahr –
+  // so spiegelt die Veränderung zum Vorjahr vor allem die Entwicklung im Sommer (Z-6)
+  const r = (k: string) => DEV.COMBINE_STABLE * (hash01(`combine:${p.id}:${k}`) - 0.5) + (1 - DEV.COMBINE_STABLE) * (hash01(`combine:${season}:${p.id}:${k}`) - 0.5);
   const s = p.skater;
   const g = p.goalie;
   const speed = p.position === 'G' && g ? g.agility : (s.skating * 0.65 + s.agility * 0.35);

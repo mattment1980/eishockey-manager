@@ -34,6 +34,7 @@ export * from './injuries.ts';
 export * from './events.ts';
 export * from './eventCatalog.ts';
 export * from './feed.ts';
+export * from './summerEcho.ts';
 export * from './sponsors/index.ts';
 export * from './stadium/index.ts';
 export * from './venue/index.ts';

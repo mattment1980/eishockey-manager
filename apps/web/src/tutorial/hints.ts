@@ -22,8 +22,8 @@ const mine = (w: World, c: Club) => w.players.filter((p) => p.contract?.clubId =
 export const FIRST_HINTS: FirstHint[] = [
   {
     id: 'offseason', title: 'Willkommen in der Sommerpause',
-    text: 'Jetzt wird der Kader für die neue Saison gebaut. Die Sommerpause läuft in Phasen – jede hat ihre Aufgaben auf der Karte. Das „?“ oben rechts auf der Karte erklärt dir die aktuelle Phase.',
-    page: (w) => { const ph = offseasonPhase(w); return ph === null ? undefined : `match.${OFFSEASON_PHASES[ph].id}`; },
+    text: 'Jetzt wird der Kader für die neue Saison gebaut. Der Sommer läuft im normalen Kalender weiter: Jeder Termin – Vorstandssitzung, Exit-Gespräche, Leistungstest, Talenteabend … – öffnet an seinem Tag ein Fenster. „Weiter“ springt bis zum nächsten Termin.',
+    page: (w) => (offseasonPhase(w) === null ? undefined : 'match.summer'),
     when: (_w, _c, ph) => ph !== null,
   },
   {

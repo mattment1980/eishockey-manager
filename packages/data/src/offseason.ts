@@ -1,5 +1,5 @@
 import type { World } from '@ehm/schema';
-import { humanComp, resetTried, decideDueApproaches, finishVenueBuilds, aiVenueSummer, marketDay, addDays, onOrAfter, summerOf, setSummer, summerClubs, inCamp, campDaysInWeek, campWindow, campAutoBook, closeMonthsBetween, mondayOf, SUMMER, developSummerStep, rollApproaches, expireTempUps, isHuman, scoutingRound, openReports } from '@ehm/core';
+import { humanComp, resetTried, decideDueApproaches, finishVenueBuilds, aiVenueSummer, marketDay, addDays, onOrAfter, summerOf, setSummer, summerClubs, inCamp, campDaysInWeek, campWindow, campAutoBook, closeMonthsBetween, mondayOf, SUMMER, developSummerStep, rollApproaches, expireTempUps, isHuman, scoutingRound, openReports, applyVacationMorale, BOARD, summerEcho } from '@ehm/core';
 import type { PhaseReport } from '@ehm/schema';
 import { OffseasonSchema } from '@ehm/schema';
 import {
@@ -62,6 +62,70 @@ export function milestoneDate(world: World, idx: number): string | null {
   return phaseDate(oldSeason, idx);
 }
 
+// ---------------------------------------------------------------- Sommer-Termine (Z-6)
+//
+// Jeder Termin liegt an seinem Tag im normalen Wochenkalender und öffnet dort ein Fenster (Oberfläche: `TerminHost`).
+// Inhalte der Welt laufen an den Meilensteinen (Vorstandssitzung, Exit-Gespräche, Abflug, 01.08., 12.08., 26.08.);
+// Termine ohne eigenen Inhalt sind Fenster für Entscheidungen mit Frist (Standard übernimmt der nächste Meilenstein).
+
+export interface SummerTermin {
+  id: 'finale' | 'gala' | 'board' | 'talks' | 'plans' | 'staff' | 'departure' | 'return' | 'youth' | 'camp' | 'press' | 'jersey' | 'tickets' | 'magazine';
+  date: string;
+  title: string;
+  /** Frist (danach entscheiden Co-Trainer/Vorstand), null = keine */
+  due: string | null;
+  /** Schlüssel für „gesehen“ */
+  key: string;
+}
+
+/** erster Werktag (Mo–Fr) ab einem Datum */
+const workday = (iso: string) => { const d = new Date(`${iso}T12:00:00Z`).getUTCDay(); return d === 6 ? addDays(iso, 2) : d === 0 ? addDays(iso, 1) : iso; };
+
+/** Alle Sommer-Termine des Vereins in der laufenden Sommerpause (vor dem 01.08. mit den Ankern der alten Saison) */
+export function summerTermine(world: World, clubId: string): SummerTermin[] {
+  const cur = offseasonPhase(world);
+  if (cur === null) return [];
+  const newSeason = OFFSEASON_PHASES[cur].newSeason;
+  const year = newSeason ? world.season : world.season + 1;
+  const out: Omit<SummerTermin, 'key'>[] = [];
+  if (!newSeason) {
+    const L = lastPlayed(world);
+    const t0 = lastPlayed(world, clubId);
+    const gala = onOrAfter(addDays(L, 1), 6);
+    const board = milestoneDate(world, OFFSEASON_PHASES.findIndex((p) => p.id === 'review'))!;
+    const talks = milestoneDate(world, OFFSEASON_PHASES.findIndex((p) => p.id === 'talks'))!;
+    const departure = milestoneDate(world, OFFSEASON_PHASES.findIndex((p) => p.id === 'summer'))!;
+    let finale = onOrAfter(addDays(t0, 3), 6);
+    if (finale >= board) finale = addDays(board, -1);
+    out.push(
+      { id: 'finale', date: finale, title: 'Saisonabschlussfeier', due: board },
+      { id: 'gala', date: gala, title: 'Ligagala', due: null },
+      { id: 'board', date: board, title: 'Vorstandssitzung', due: talks },
+      { id: 'talks', date: talks, title: 'Saison-Exit-Gespräche', due: departure },
+      { id: 'plans', date: addDays(talks, 1), title: 'Sommerpläne', due: departure },
+      { id: 'staff', date: addDays(talks, 2), title: 'Staff-Verträge und Kapitän', due: departure },
+      { id: 'departure', date: departure, title: 'Abflug in den Urlaub', due: null },
+    );
+  }
+  const press = workday(`${year}-08-05`);
+  out.push(
+    { id: 'return', date: `${year}-08-01`, title: 'Rückkehr: Leistungstest und Combine', due: null },
+    { id: 'youth', date: `${year}-08-02`, title: 'Talenteabend: Kader U17/U20', due: `${year}-${SUMMER.YOUTH_DEADLINE}` },
+    { id: 'camp', date: `${year}-08-03`, title: 'Trainingslager und Testspiele planen', due: `${year}-08-11` },
+    { id: 'press', date: press, title: 'Pressekonferenz zum Saisonstart', due: `${year}-08-11` },
+    { id: 'jersey', date: workday(addDays(press, 1)), title: 'Trikotvorstellung', due: `${year}-08-11` },
+    { id: 'tickets', date: `${year}-08-07` > workday(addDays(press, 1)) ? `${year}-08-07` : addDays(workday(addDays(press, 1)), 1), title: 'Dauerkarten', due: `${year}-08-11` },
+    { id: 'magazine', date: `${year}-08-26`, title: 'Saisonvorschau im Magazin „Eiszeit“', due: null },
+  );
+  return out.map((t) => ({ ...t, key: `${t.date}:${t.id}` }));
+}
+
+/** Fällige, noch nicht gesehene Termine (Datum erreicht) – die Oberfläche öffnet sie der Reihe nach */
+export function dueTermine(world: World, clubId: string): SummerTermin[] {
+  const seen = new Set(summerOf(world, clubId).seen);
+  return summerTermine(world, clubId).filter((t) => t.date <= world.date && !seen.has(t.key));
+}
+
 /** Übergang in den Wochenablauf der neuen Saison: Tag nach dem Camp-/Testspielfenster, spätestens Vortag des 1. Spieltags */
 export function seasonStartDate(world: World, oldSeason: number): string {
   const end = addDays(campWindow(oldSeason + 1).to, 1);
@@ -81,6 +145,27 @@ export function galaDate(world: World): string | null {
  * Meilenstein, läuft dessen Inhalt (bisherige Phasenlogik). Testspiele des Managers, die vor dem neuen Tag lagen, werden gespielt.
  */
 export function offseasonDay(world: World): World {
+  const w = offseasonDayCore(world);
+  if (w.date === world.date) return w;
+  return echoDay(w, w.date);
+}
+
+/** Z-6: Feed und Meldungen der Manager-Vereine – an Termin-Tagen zum Termin, montags Zu-/Abgänge und Verletzungen */
+function echoDay(world: World, date: string): World {
+  let w = world;
+  for (const c of world.clubs) {
+    if (!isHuman(c)) continue;
+    // alle noch nicht kommentierten Termine bis heute (die Saisonabschlussfeier kann vor Beginn der Sommerpause liegen)
+    const done = new Set(summerOf(w, c.id).echoed ?? []);
+    const due = summerTermine(w, c.id).filter((t) => t.date <= date && !done.has(t.key));
+    if (!due.length && mondayOf(date) !== date) continue;
+    w = summerEcho(w, c.id, date, due.map((t) => ({ id: t.id, title: t.title, date: t.date })));
+    if (due.length) w = setSummer(w, c.id, (s) => ({ ...s, echoed: [...(s.echoed ?? []), ...due.map((t) => t.key)].slice(-40) }));
+  }
+  return w;
+}
+
+function offseasonDayCore(world: World): World {
   const cur = offseasonPhase(world);
   if (cur === null) return world;
   const target = milestoneDate(world, cur + 1);
@@ -145,6 +230,8 @@ export function advanceSummerToNext(world: World, clubId: string): World {
     if (i > 0 && OFFSEASON_PHASES[cur].newSeason && next === youthDeadline(w)) break;
     w = offseasonDay(w);
     if (offseasonPhase(w) !== cur) break;
+    // Z-6: an einem Sommer-Termin anhalten (dort öffnet sein Fenster)
+    if (summerTermine(w, clubId).some((t) => t.date === w.date && !summerOf(w, clubId).seen.includes(t.key))) break;
   }
   // Urlaubspost: Sprung über rund zwei Wochen → Zusammenfassung der Meldungen seit dem Abflug
   if (daysBetween(world.date, w.date) >= SUMMER.AWAY_DAYS && w.clubs.some((c) => c.id === clubId && c.summer)) {
@@ -286,6 +373,8 @@ function runMilestone(world: World): World {
     // Neue Saison: öffentliche Ziele zurücksetzen; Vorstandssitzung umsetzen (Gehaltsrahmen, Ziel, Zuschuss, Urlaubsmoral)
     w = { ...w, clubs: w.clubs.map((c) => (c.ambition ? { ...c, ambition: 0 } : c)) };
     if (human) w = applyBoardMeeting(w, summerOf(world, human.id).board, human.id);
+    // Z-6: Stimmung nach dem Urlaub je Spieler (Entspannen oder Trainingsplan)
+    if (human) w = applyVacationMorale(w, human.id, BOARD.REST_MORALE, BOARD.PLANS_MORALE);
     w = trainingCamp(w, 0.3, `${w.season}:auftakt`);
     // Combine zum Trainingsauftakt: Leistungsdaten des eigenen Kaders
     if (human) w = runCombine(w, human.id);

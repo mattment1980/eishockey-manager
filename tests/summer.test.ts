@@ -435,3 +435,26 @@ describe('Z-3: Entwicklung in zwei Schritten', () => {
     expect(youthPlayers(w, me, 'cand').length).toBe(0);
   });
 });
+
+describe('Z-6: Sommer-Termine im Kalender', () => {
+  it('Termine liegen an ihren Tagen in Reihenfolge; „Weiter“ hält an jedem Termin; gesehen wird gemerkt', async () => {
+    const { summerTermine, dueTermine } = await import('@ehm/data');
+    const { markTerminSeen } = await import('@ehm/core');
+    let w = toPhase(base, 'review');
+    const t = summerTermine(w, me);
+    expect(t.map((x) => x.id)).toEqual(['finale', 'gala', 'board', 'talks', 'plans', 'staff', 'departure', 'return', 'youth', 'camp', 'press', 'jersey', 'tickets', 'magazine']);
+    for (let i = 1; i < t.length; i++) if (t[i].id !== 'gala') expect(t[i].date >= t[i - 1].date).toBe(true);
+    // Wochenenden: Pressekonferenz an einem Werktag
+    const press = t.find((x) => x.id === 'press')!;
+    expect([1, 2, 3, 4, 5]).toContain(new Date(`${press.date}T12:00:00Z`).getUTCDay());
+    // Termine abarbeiten: Weiter hält genau an den Termin-Tagen
+    for (const id of ['talks', 'plans', 'staff', 'departure']) {
+      for (const d of dueTermine(w, me)) w = markTerminSeen(w, me, d.key);
+      w = advanceSummerToNext(w, me);
+      expect(summerTermine(w, me).find((x) => x.id === id)!.date).toBe(w.date);
+    }
+    expect(dueTermine(w, me).map((x) => x.id)).toEqual(['departure']);
+    w = markTerminSeen(w, me, dueTermine(w, me)[0].key);
+    expect(dueTermine(w, me).length).toBe(0);
+  });
+});

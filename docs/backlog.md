@@ -4,7 +4,7 @@ Stand: 04.12.2026, nach Z-3 · Erledigtes steht im `CHANGELOG.md`, Konzepte in d
 
 | Fach | Inhalt | Stand |
 |---|---|---|
-| 1 Jetzt | in Arbeit (höchstens 3) | Z-4 online, als Nächstes Z-6 (vor Z-5) |
+| 1 Jetzt | in Arbeit (höchstens 3) | Z-6 fertig auf Zweig `z6-sommer-kalender` (Test Matthias, dann Deploy), danach Z-5 |
 | 2 Offene ToDos/Issues | Prio 1 | Paket „Kleinigkeiten“ voll (10 Punkte) |
 | 3 Balancing-Issues | Prio 2, Mängelliste für die große Balancing-Runde | 6 Themen, 1 Entscheidung offen |
 | 4 Als Nächstes | beschlossen, Reihenfolge fest | Zeit-Paket → W-15 → S-22 → Balancing-Runde |
@@ -36,7 +36,9 @@ Stand: 04.12.2026, nach Z-3 · Erledigtes steht im `CHANGELOG.md`, Konzepte in d
 
 **Z-4** Sportdirektor + Suchaufträge, KI-Unschärfe, Scouting im Sommer – online 04.12.2026 (Rücksprungpunkt `release/v1.10`).
 
-**Als Nächstes Z-6** (vor Z-5, Matthias 04.12.2026: Z-5 baut darauf auf) Sommerpause im normalen Kalender (Test Matthias 04.12.2026, gemeinsam überarbeiten): Wochenleiste läuft im Sommer normal weiter statt alles in einer Woche zu verdichten; Saisonbewertung und Exit-Gespräch integriert in **einem** Fenster; Leistungstest + Combine als Fenster mit Aufdecken Spieler für Spieler (Messwert, Steigerung zum Vorjahr → daraus die Aufwertung); Saisonwechsel/Leistungstest-Termine auf mehrere Tage verteilt mit Eingaben in Fenstern (Pressekonferenz, Trikot, Dauerkarten …); Kadereinteilung U17/U20 als Fenster.
+**Z-6** Sommerpause im normalen Kalender – fertig auf Zweig `z6-sommer-kalender` (04.12.2026), wartet auf den Durchlauf von Matthias und „Deploy“ (Rücksprungpunkt dann `release/v1.11`): Termine mit Datum und eigenen Fenstern (Exit-Gespräche mit Aufdecken, Sommerpläne, Rückkehr mit Kommentar Athletiktrainer → Combine → Aufwertung, Talenteabend, übrige Termine im Rahmen `TerminFrame`), Echo in Feed und Meldungen. Wirkungshinweise bei Pressekonferenz, Trikot und Camp-Ereignissen entfernt (Matthias 04.12.2026).
+
+**Als Nächstes Z-5** Deadline Day, Baustellen, Berater-Anrufe (S-03/S-26).
 
 *Beobachten (Balancing-Runde):* Z-4 Kennzahlen Liga 1 Saisonergebnis Ø 753 → 500 T€ (eine Welt; Labor nur −0,2 Prozentpunkte).
 
@@ -171,6 +173,7 @@ Fahrplan Matthias 03.12.2026, Zeit-Paket vorgezogen 04.12.2026. Schritte 1–3 j
 - Entwickler-Labor im Hauptmenü vor der Freigabe für Testspieler ausblenden (`views/menu/MainMenu.tsx`)
 
 *Bilder und Sounds* (Einbau jeweils vorbereitet, bis dahin Ersatzbilder)
+- **Sommer-Termine Pakete 35–36** Kopfbilder der Termin-Fenster und Feed-Fotos zu den Sommer-Terminen — Projekt `bilder-sommer-termine.md` (Feed-Schlüssel `feed/sommer-*` sind schon eingetragen, Kopfbilder werden bei Lieferung zugeordnet)
 - **Halle & Stadion Paket 32** Fotoansichten innen/außen (5 Größen × 5 Komfortstufen = 50 Farbfotos) — Projekt `bilder-stadion-fotos.md`, `arenaPhoto` in `web/src/images.ts` (Pakete 24–31, 33–34 eingebaut 04.12.2026)
 - **Oberliga-Städte** für G-07
 - **Sounds Paket 2** — Projekt `sound-liste.md`

@@ -38,6 +38,8 @@ feed/vorfreude-halle-abend feed/vorfreude-trikot-anziehen* feed/vorfreude-ticket
 feed/spieler-bus-nacht feed/spieler-sieg-kabine* feed/spieler-autogramm* feed/spieler-schlaeger feed/sponsor-lounge feed/sponsor-handschlag feed/sponsor-bierglas feed/sponsor-werbedreh feed/gegner-kurve* feed/gegner-jubel*
 feed/alltag-eismaschine feed/alltag-leere-halle feed/alltag-bratwurst feed/alltag-pucks feed/alltag-schnee-halle feed/alltag-fanshop* feed/anlass-unterschrift feed/anlass-trikot-rueckseite* feed/anlass-kruecken feed/anlass-playoffbart
 feed/avatar-puck feed/avatar-schal* feed/avatar-schlaeger feed/avatar-maske feed/avatar-pokal feed/avatar-bierkrug feed/avatar-brezel feed/avatar-hund feed/avatar-baer feed/avatar-wolf feed/avatar-fuchs feed/avatar-eule feed/avatar-berge feed/avatar-stern
+feed/sommer-feier-vereinsheim* feed/sommer-feier-abschied* feed/sommer-gala-buehne feed/sommer-koffer-flughafen feed/sommer-urlaub-strand feed/sommer-laufband feed/sommer-erstes-eis* feed/sommer-talente* feed/sommer-trainingslager-bus
+feed/sommer-pk-mikrofone feed/sommer-trikot-neu* feed/sommer-trikot-shooting* feed/sommer-dauerkarte feed/sommer-magazin
 feed/avatar-herz feed/avatar-kaffee feed/avatar-trikot* feed/avatar-tor feed/avatar-sponsor feed/avatar-presse
 city/typ-grossstadt city/typ-kleinstadt city/typ-mittelstadt
 city/augsburg city/bad-nauheim city/bielefeld city/bietigheim-bissingen city/bonn city/crimmitschau city/duisburg city/erfurt city/garmisch-partenkirchen city/halle

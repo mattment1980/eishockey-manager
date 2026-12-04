@@ -18,7 +18,7 @@ type Step = { k: 'intro' } | { k: 'list'; instant: boolean } | { k: 'summary' } 
 const reduced = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /** Zahl, die nach einer kurzen „Messung“ vom alten auf den neuen Wert zählt (≈ 2 s wie früher je Spieler) */
-function Reveal({ from, to, onDone }: { from: number; to: number; onDone: () => void }) {
+export function Reveal({ from, to, onDone }: { from: number; to: number; onDone: () => void }) {
   const [v, setV] = useState(from);
   const [measuring, setMeasuring] = useState(!reduced());
   useEffect(() => {

@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { PAGE_GUIDES } from '../apps/web/src/tutorial/pages.ts';
 import { TOUR } from '../apps/web/src/tutorial/tour.ts';
 import { FIRST_HINTS } from '../apps/web/src/tutorial/hints.ts';
-import { OFFSEASON_PHASES, injuryStatus } from '@ehm/core';
+import { injuryStatus } from '@ehm/core';
 import { offseasonPhase } from '@ehm/data';
 import { human60, humanSeason } from './fixtures.ts';
 
@@ -47,9 +47,9 @@ describe('Tutorial', () => {
     expect(texts).not.toMatch(/\d+ ?% (Leistung|Stärke|stärker|schwächer|besser|schlechter)/);
   });
 
-  it('Sommerpause: jede Phase hat eine Seiten-Tour; Hinweise zeigen auf vorhandene Touren', () => {
+  it('Sommerpause (Z-6: eine Wochenansicht) hat eine Seiten-Tour; Hinweise zeigen auf vorhandene Touren', () => {
     const ids = new Set(PAGE_GUIDES.map((g) => g.id));
-    for (const ph of OFFSEASON_PHASES) expect(ids.has(`match.${ph.id}`)).toBe(true);
+    expect(ids.has('match.summer')).toBe(true);
     const hintIds = FIRST_HINTS.map((h) => h.id);
     expect(new Set(hintIds).size).toBe(hintIds.length);
     for (const h of FIRST_HINTS) if (typeof h.page === 'string') expect(ids.has(h.page)).toBe(true);

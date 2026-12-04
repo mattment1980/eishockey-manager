@@ -1,9 +1,9 @@
 import type { Position } from '@ehm/schema';
 import {
-  releaseYouth, answerTalk, answerReview, markDevReportSeen, coachTalks, scheduleTest, removeTest, coachPlanTests, playTest, type MatchResult,
+  releaseYouth, answerTalk, answerReview, markDevReportSeen, markTerminSeen, coachTalks, scheduleTest, removeTest, coachPlanTests, playTest, type MatchResult,
   countFanVote, honorFarewell, runAuction, choosePackage, negotiateBoard, setVacation, answerPress, presentJersey,
   setSeasonTicketTerms, sellSeasonTickets, bookCamp, answerCampEvent, lastChance, ST,
-  setPlan, setGroupPlan, coachPlans, startRetrain, cancelRetrain, coachYouth, type PlanGroup,
+  setPlan, setGroupPlan, coachPlans, resetPlansToCoach, startRetrain, cancelRetrain, coachYouth, type PlanGroup,
   extendStaff, setStaffLeave, chooseCaptain, toggleImportRelease,
   summerOf, setSummer, readAwayPost,
 } from '@ehm/core';
@@ -19,6 +19,8 @@ export interface SummerActions {
   markTestDaySeen: () => void;
   /** Saisonbewertung (Z-3) als gesehen markieren */
   markReviewSeen: () => void;
+  /** Fenster eines Sommer-Termins gesehen (Z-6) */
+  markTerminSeen: (key: string) => void;
   /** Exit-Gespräche (Rückblick und Anliegen) und Testspiele */
   answerTalk: (playerId: string, answerId: string) => void;
   answerReview: (playerId: string, answerId: string) => void;
@@ -48,6 +50,8 @@ export interface SummerActions {
   setPlan: (playerId: string, planId: string) => void;
   setGroupPlan: (group: PlanGroup, planId: string) => void;
   coachPlans: () => void;
+  /** Alle Sommerpläne auf den Vorschlag des Co-Trainers zurücksetzen */
+  resetPlans: () => void;
   startRetrain: (playerId: string, to: Position) => void;
   cancelRetrain: (playerId: string) => void;
   coachYouth: () => void;
@@ -66,6 +70,7 @@ export const summerActions = (act: Act): SummerActions => ({
   releaseYouth: (playerId) => act((w) => releaseYouth(w, playerId)),
   markTestDaySeen: () => act((w, id) => markDevReportSeen(w, id, 'athletic')),
   markReviewSeen: () => act((w, id) => markDevReportSeen(w, id, 'review')),
+  markTerminSeen: (key) => act((w, id) => markTerminSeen(w, id, key)),
   answerTalk: (playerId, answerId) => act((w) => answerTalk(w, playerId, answerId)),
   answerReview: (playerId, answerId) => act((w) => answerReview(w, playerId, answerId)),
   coachTalks: () => act((w) => coachTalks(w)),
@@ -89,6 +94,7 @@ export const summerActions = (act: Act): SummerActions => ({
   setPlan: (p, plan) => act((w) => setPlan(w, p, plan)),
   setGroupPlan: (g, plan) => act((w, id) => (id ? setGroupPlan(w, id, g, plan) : w)),
   coachPlans: () => act((w, id) => (id ? coachPlans(w, id) : w)),
+  resetPlans: () => act((w, id) => (id ? resetPlansToCoach(w, id) : w)),
   startRetrain: (p, to) => act((w) => startRetrain(w, p, to).world),
   cancelRetrain: (p) => act((w) => cancelRetrain(w, p)),
   coachYouth: () => act((w, id) => (id ? coachYouth(w, id) : w)),

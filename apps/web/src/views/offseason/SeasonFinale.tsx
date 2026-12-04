@@ -10,6 +10,16 @@ const ICON: Record<string, string> = { mvp: '★', scorer: '🏒', goals: '🎯'
 
 /** Saisonfinale: Ligaehrungen, All-Star-Team, Vereinsehrungen, Jahrbuch, Abschiede, Trikotversteigerung */
 export function SeasonFinale() {
+  return <><LeagueAwards /><ClubFinale /></>;
+}
+
+/** Saisonabschlussfeier des Vereins (Z-6, eigener Termin): Vereinsehrungen, Jahrbuch, Abschiede, Trikotversteigerung */
+export function ClubFinale() {
+  return <><ClubAwards /><Yearbook /><Farewells /><Auction /></>;
+}
+
+/** Ligagala (Z-6, eigener Termin): Ligaehrungen und All-Star-Team */
+export function LeagueAwards() {
   const { world, club, clubById } = useStore();
   const awards = useMemo(() => seasonAwards(world), [world]);
   const stars = useMemo(() => allStarTeam(world), [world]);
@@ -47,15 +57,11 @@ export function SeasonFinale() {
         </div>
         <p className="muted small">Ausgezeichnete Spieler gehen mit mehr Moral in den Sommer.</p>
       </section>
-      <ClubAwards />
-      <Yearbook />
-      <Farewells />
-      <Auction />
     </>
   );
 }
 
-function ClubAwards() {
+export function ClubAwards() {
   const { world, club, countFanVote } = useStore();
   if (!club) return null;
   const nominees = fanVoteNominees(world, club.id);
@@ -89,7 +95,7 @@ function ClubAwards() {
   );
 }
 
-function Yearbook() {
+export function Yearbook() {
   const { world, club } = useStore();
   if (!club) return null;
   const yb = yearbook(world, club.id);
@@ -120,7 +126,7 @@ function Yearbook() {
   );
 }
 
-function Farewells() {
+export function Farewells() {
   const { world, club, clubById, honorFarewell } = useStore();
   if (!club) return null;
   const list = departures(world, club.id);
@@ -144,7 +150,7 @@ function Farewells() {
   );
 }
 
-function Auction() {
+export function Auction() {
   const { world, club, runAuction } = useStore();
   const cand = club ? auctionCandidates(world, club.id) : [];
   const [sel, setSel] = useState<string[]>(() => cand.slice(0, 3).map((p) => p.id));

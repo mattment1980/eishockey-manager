@@ -36,7 +36,7 @@ export function Header({ tab, go, onMenu, onHelp }: { tab: Tab; go: (t: Tab) => 
 
   if (!club) return null;
   const offseason = !!world.offseason || comp.finished;
-  const sub = offseason ? `Sommerpause · ${OFFSEASON_PHASES[world.offseason?.phase ?? 0].name}` : stageLabel(comp, club.id);
+  const sub = offseason ? 'Sommerpause' : stageLabel(comp, club.id);
   const table = regularTable(world);
   const place = table.findIndex((r) => r.clubId === club.id) + 1;
   const next = offseason ? null : nextFixtureOf(comp, club.id);

@@ -31,6 +31,7 @@ export interface SummerPlan {
 }
 
 export const PLANS: SummerPlan[] = [
+  { id: 'urlaub', name: 'Entspannen', text: 'Kein Programm: abschalten, Kopf frei bekommen – frischer zum Saisonstart, aber weniger Zuwachs beim Leistungstest.', attrs: [], growth: 1, decline: 1 },
   { id: 'balanced', name: 'Ausgewogen', text: 'Normales Sommerprogramm ohne Schwerpunkt.', attrs: [], growth: 1, decline: 1 },
   { id: 'kraft', name: 'Kraft', text: 'Kraftraum: Muskeln für Zweikämpfe und Checks.', attrs: ['strength'], growth: 1, decline: 1 },
   { id: 'speed', name: 'Schnelligkeit', text: 'Sprints und Antritt: Eislaufen und Wendigkeit.', attrs: ['skating', 'agility'], growth: 1, decline: 1 },
@@ -52,10 +53,13 @@ export const PLAN_GROUPS: { id: PlanGroup; name: string }[] = [
 /** Pläne, die für einen Spieler in Frage kommen */
 export const plansFor = (p: Player | PlanGroup): SummerPlan[] => {
   const g = typeof p === 'string' ? p : groupOf(p);
-  return PLANS.filter((x) => x.id === 'balanced' || x.id === 'erholung' || (g === 'G' ? x.goalie : !x.goalie));
+  return PLANS.filter((x) => x.id === 'urlaub' || x.id === 'balanced' || x.id === 'erholung' || (g === 'G' ? x.goalie : !x.goalie));
 };
 
 export const planById = (id: string | undefined): SummerPlan => PLANS.find((x) => x.id === id) ?? PLANS[0];
+
+/** Entspannen statt Trainingsplan (Z-6, je Spieler; ersetzt die Urlaubswahl der Vorstandssitzung) */
+export const isRestPlan = (plan: SummerPlan) => plan.id === 'urlaub';
 
 /** Gewählter Plan eines Spielers (fehlt = ausgewogen) */
 export function planOf(world: World, p: Player): SummerPlan {
@@ -79,7 +83,7 @@ export function setPlan(world: World, playerId: string, planId: string): World {
   const clubId = world.players.find((p) => p.id === playerId)?.contract?.clubId;
   if (!clubId) return world;
   const plans = plansOf(world, clubId);
-  if (planId === 'balanced') delete plans[playerId]; else plans[playerId] = planId;
+  plans[playerId] = planId;
   return setPlans(world, clubId, plans);
 }
 
@@ -88,16 +92,28 @@ export function setGroupPlan(world: World, clubId: string, group: PlanGroup, pla
   const plans = plansOf(world, clubId);
   for (const p of world.players) {
     if (p.contract?.clubId !== clubId || groupOf(p) !== group) continue;
-    if (planId === 'balanced') delete plans[p.id]; else plans[p.id] = planId;
+    plans[p.id] = planId;
   }
   return setPlans(world, clubId, plans);
 }
 
-/** Vorschlag des Co-Trainers: Ältere regenerieren, sonst die schwächste Gruppe der eigenen Rolle stärken */
+/**
+ * Vorschlag des Co-Trainers (Z-6): Verletzte und sehr alte Spieler entspannen, Ältere regenerieren, sonst den schwächsten
+ * Athletik-Schwerpunkt trainieren.
+ */
 export function suggestPlan(world: World, p: Player): SummerPlan {
   const age = ageOn(p.birthDate, world.date);
   const g = groupOf(p);
-  if (age >= (g === 'G' ? 34 : 32)) return planById('erholung');
+  const hurt = !!p.injury && world.date < p.injury.out;
+  if (hurt || age >= (g === 'G' ? 36 : 34)) return planById('urlaub');
+  return suggestTraining(world, p);
+}
+
+/** Vorschlag mit Trainingsplan (ohne „Entspannen“): Ältere regenerieren, sonst der schwächste Athletik-Schwerpunkt */
+export function suggestTraining(world: World, p: Player): SummerPlan {
+  const age = ageOn(p.birthDate, world.date);
+  const g = groupOf(p);
+  if (age >= (g === 'G' ? 33 : 31)) return planById('erholung');
   const cands = plansFor(p).filter((x) => x.attrs.length);
   const vals = (x: SummerPlan) => {
     const src = (x.goalie ? p.goalie : p.skater) as Record<string, number> | undefined;
@@ -107,13 +123,31 @@ export function suggestPlan(world: World, p: Player): SummerPlan {
   return [...cands].sort((a, b) => vals(a) - vals(b))[0] ?? PLANS[0];
 }
 
+/** Co-Trainer setzt für alle Spieler seinen Vorschlag (auch bereits gewählte) */
+export function resetPlansToCoach(world: World, clubId: string): World {
+  const plans: Record<string, string> = {};
+  for (const p of world.players) if (p.contract?.clubId === clubId) {
+    plans[p.id] = suggestPlan(world, p).id;
+  }
+  return setPlans(world, clubId, plans);
+}
+
+/** Saisonwechsel: Stimmung nach dem Urlaub je Spieler – Entspannen hebt sie, ein Trainingsplan kostet etwas (Z-6) */
+export function applyVacationMorale(world: World, clubId: string, rest: number, plans: number): World {
+  return {
+    ...world,
+    players: world.players.map((p) => {
+      if (p.contract?.clubId !== clubId || !summerOf(world, clubId).plans[p.id]) return p; // ohne Plan (z. B. Neuzugang): neutral
+      const dm = isRestPlan(planOf(world, p)) ? rest : plans;
+      return dm ? { ...p, condition: { ...p.condition, morale: Math.round(Math.max(5, Math.min(100, p.condition.morale + dm)) * 10) / 10 } } : p;
+    }),
+  };
+}
+
 /** Co-Trainer setzt für alle Spieler ohne Plan seinen Vorschlag */
 export function coachPlans(world: World, clubId: string): World {
   const plans = plansOf(world, clubId);
-  for (const p of world.players) if (p.contract?.clubId === clubId && !plans[p.id]) {
-    const s = suggestPlan(world, p);
-    if (s.id !== 'balanced') plans[p.id] = s.id;
-  }
+  for (const p of world.players) if (p.contract?.clubId === clubId && !plans[p.id]) plans[p.id] = suggestPlan(world, p).id;
   return setPlans(world, clubId, plans);
 }
 

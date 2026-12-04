@@ -51,6 +51,10 @@ export const SOCIAL = {
     building: ['fan'], built: ['fan', 'fan', 'sponsor'], lockerBad: ['player'], lockerGood: ['player'], roomsTop: ['player'], awayLocker: ['oppFan', 'oppClub'],
     vipGood: ['sponsor'], vipBad: ['sponsor'],
   } as Record<string, FeedSender[]>,
+  /** Sommer-Termine (Z-6): Posts je Termin (Erwartungswert; große Vereine ×1,4). Spanne 1–4 */
+  SUMMER_POSTS: 2.4,
+  /** Sommer-Termine, deren Ton vom Abschneiden abhängt (obere Tabellenhälfte = gut) */
+  SUMMER_JUDGED: ['finale', 'board'] as string[],
   /** Absender-Mischung je Anlass (Gewichte; ohne passenden Post fällt die Wahl auf „fan“) */
   MIX: {
     result: { fan: 5, ultra: 1, player: 1.5, sponsor: 0.6, oppFan: 1.5, oppClub: 0.6, club: 0 },

@@ -13,7 +13,7 @@ export const BOARD = {
   ULTIMATUM_BELOW: 35,
   /** Vertrauen, ab dem der Vorstand mehr Geld freigibt */
   AMBITION_FROM: 45,
-  /** Urlaub: Moral und Sommerfaktor */
+  /** Urlaub je Spieler (Z-6, Sommerpläne): Moral beim Saisonwechsel für „Entspannen“ bzw. Trainingsplan, Faktor des Trainingsplans auf den Leistungstest */
   REST_MORALE: 2,
   PLANS_MORALE: -1.5,
   PLANS_DEV: 1.03,

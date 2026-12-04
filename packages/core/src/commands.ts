@@ -111,3 +111,7 @@ export const markDevReportSeen = (w: World, clubId: ClubId, kind: 'review' | 'at
   if (!rep || rep.seen) return w;
   return setSummer(w, clubId, (x) => (kind === 'review' ? { ...x, review: { ...rep, seen: true } } : { ...x, testDay: { ...rep, seen: true } }));
 };
+
+/** Fenster eines Sommer-Termins gesehen (Z-6; Schlüssel „Datum:Termin“) */
+export const markTerminSeen = (w: World, clubId: ClubId, key: string): World =>
+  clubId && !summerOf(w, clubId).seen.includes(key) ? setSummer(w, clubId, (x) => ({ ...x, seen: [...x.seen, key].slice(-80) })) : w;

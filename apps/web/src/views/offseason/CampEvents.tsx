@@ -24,7 +24,7 @@ export function CampEvents() {
               <blockquote className="talk-quote">{v.ev.text(v.ctx)}</blockquote>
               {!e.result ? (
                 <div className="talk-answers">
-                  {v.ev.answers.map((a) => <button key={a.id} className="talk-answer" onClick={() => answerCampEvent(e.id, a.id)}><b>{a.label}</b><span className="muted small">{a.hint}</span></button>)}
+                  {v.ev.answers.map((a) => <button key={a.id} className="talk-answer" onClick={() => answerCampEvent(e.id, a.id)}><b>{a.label}</b></button>)}
                 </div>
               ) : (
                 <div className={`talk-outcome tone-${e.result.tone}`}>

@@ -76,6 +76,8 @@ export const DEV = {
   CAP_STALL: 0.1,
   /** Starke Spieler entwickeln sich in höheren Ligen schneller: ab Gesamtstärke `from` Faktor `factor` */
   LEVEL_BOOST: { 1: { from: 115, factor: 1.15 }, 2: { from: 110, factor: 1.05 } } as Record<number, { from: number; factor: number }>,
+  /** Combine (Z-6): Anteil der festen Streuung je Spieler. Wirkung: höher = Veränderung zum Vorjahr folgt enger der Entwicklung im Sommer. Spanne 0 (jedes Jahr neu gewürfelt) … 1 (nur Attribute) */
+  COMBINE_STABLE: 0.8,
 } as const;
 
 export const YOUTH = {
