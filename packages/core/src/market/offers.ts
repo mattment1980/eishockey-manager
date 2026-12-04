@@ -1,4 +1,5 @@
 /** Markt: Verfügbarkeit, Angebote, Verhandlungsstand, Unterschrift */
+import { playerIndex } from '../update.ts';
 import { compOf, rulesOf, rulesOfFor } from '../leagues.ts';
 import { addDays, formatDate, hash01 } from '../calendar.ts';
 import { seasonLabel } from '../history.ts';
@@ -59,13 +60,7 @@ export function rosterCount(world: World, clubId: string, forSeason: number, pre
   )).length;
 }
 
-/** Spieler nach Kennung (Zwischenspeicher je Spielerliste – die Liste wird nie an Ort und Stelle geändert) */
-const indexCache = new WeakMap<Player[], Map<string, Player>>();
-export function playerIndex(world: World): Map<string, Player> {
-  let m = indexCache.get(world.players);
-  if (!m) { m = new Map(world.players.map((p) => [p.id, p])); indexCache.set(world.players, m); }
-  return m;
-}
+export { playerIndex };
 
 /**
  * Kadergröße und Ausländerzahl aller Vereine für eine Saison in einem Durchgang (gleiche Zählung wie `rosterCount`,

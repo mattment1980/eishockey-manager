@@ -2,6 +2,7 @@ import type { World, Staff, StaffRole, News } from '@ehm/schema';
 import { summerOf, setSummer } from './summerState.ts';
 import { makeContract } from '@ehm/schema';
 import { toDisplay } from './ratings.ts';
+import { staffOfClub } from './update.ts';
 import { bookExpense } from './ledger.ts';
 import { addNews, myNews } from './news.ts';
 import { fmtNum } from './format.ts';
@@ -63,7 +64,7 @@ export function staffQualityFor(budget: number): number {
 /** Wert (1–20) des besten Mitglieds einer Rolle im Verein; 0 = Stelle unbesetzt */
 export function staffLevel(world: World, clubId: string, role: StaffRole): number {
   let best = 0;
-  for (const s of world.staff) if (s.contract?.clubId === clubId && s.role === role) best = Math.max(best, toDisplay(s.ratings[ROLE_MAIN[role]]));
+  for (const s of staffOfClub(world, clubId)) if (s.role === role) best = Math.max(best, toDisplay(s.ratings[ROLE_MAIN[role]]));
   return best;
 }
 

@@ -3,6 +3,7 @@ import type { World, Club, Player, Fixture, Training, TrainingUnit, TrainingFocu
 import { overall, toDisplay, ageOn } from './ratings.ts';
 import { addDays, daysBetween, hash01 } from './calendar.ts';
 import { pairKey, CHEM_START } from './chemistry.ts';
+import { mergeTable } from './update.ts';
 import { trainingInjuries, healInjuries, coverInjuries } from './injuries.ts';
 import { runWeekEvents } from './events.ts';
 import { familiarityKeys, familiarityValue, learningRate, trainFamiliarity, teamFamiliarity } from './familiarity.ts';
@@ -175,7 +176,7 @@ export function weekEffect(p: Player, units: TrainingUnit[], games: number, indi
  * Eine Trainingswoche für einen Verein auswerten.
  * `boost` > 1 im Trainingslager (mehr Einheiten am Tag).
  */
-function trainClubWeek(world: World, club: Club, start: string, boost: number, chemistry: Record<string, number>): { club: Club; players: Map<string, Player> } {
+function trainClubWeek(world: World, club: Club, start: string, boost: number, chemistry: { get: (key: string) => number | undefined; set: (key: string, value: number) => void }): { club: Club; players: Map<string, Player> } {
   const { units, byCoach } = weekPlan(world, club, start);
   const games = gamesInWeek(world, club.id, start);
   const individual = individualFor(world, club, start);
@@ -211,8 +212,8 @@ function trainClubWeek(world: World, club: Club, start: string, boost: number, c
       for (const unit of [...plan.forwardLines, ...plan.defensePairs]) {
         for (let i = 0; i < unit.length; i++) for (let j = i + 1; j < unit.length; j++) {
           const key = pairKey(unit[i], unit[j]);
-          const c0 = chemistry[key] ?? CHEM_START;
-          chemistry[key] = r1(Math.min(100, c0 + Math.max(0, 88 - c0) * TRAIN.CHEM * kl * boost));
+          const c0 = chemistry.get(key) ?? CHEM_START;
+          chemistry.set(key, r1(Math.min(100, c0 + Math.max(0, 88 - c0) * TRAIN.CHEM * kl * boost)));
         }
       }
     }
@@ -231,18 +232,19 @@ function trainClubWeek(world: World, club: Club, start: string, boost: number, c
 /** Eine Woche für alle Vereine einer Liga mit Matchplan */
 export function trainWeek(world: World, start: string, boost: number | ((clubId: string) => number) = 1): World {
   const boostOf = (id: string) => (typeof boost === 'function' ? boost(id) : boost);
-  // eine Kopie der Chemie für alle Vereine (bei vielen Ligen ist die Tabelle groß)
-  const chemistry = { ...world.chemistry };
+  // Änderungen der Chemie für alle Vereine sammeln und am Ende einmal einarbeiten (die Tabelle ist groß)
+  const delta = new Map<string, number>();
+  const table = { get: (key: string) => delta.get(key) ?? world.chemistry[key], set: (key: string, value: number) => { delta.set(key, value); } };
   const changed = new Map<string, Player>();
   const loads = new Map<string, number>();
   const clubs = world.clubs.map((c) => {
     if (!c.matchplan || c.training.week?.start === start) return c;
-    const r = trainClubWeek(world, c, start, boostOf(c.id), chemistry);
+    const r = trainClubWeek(world, c, start, boostOf(c.id), table);
     for (const [id, p] of r.players) changed.set(id, p);
     loads.set(c.id, r.club.training.week!.load);
     return r.club;
   });
-  const w = { ...world, clubs, chemistry, players: changed.size ? world.players.map((p) => changed.get(p.id) ?? p) : world.players };
+  const w = { ...world, clubs, chemistry: mergeTable(world.chemistry, delta), players: changed.size ? world.players.map((p) => changed.get(p.id) ?? p) : world.players };
   // Überlastung: harte Wochen erhöhen das Verletzungsrisiko
   return loads.size ? trainingInjuries(w, start, loads, typeof boost === 'function' ? 1 : boost) : w;
 }
