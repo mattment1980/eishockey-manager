@@ -4,6 +4,12 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 04.12.2026 **Aufräumen, Schritt 3 (X-17c, Architektur-Review 4)** (Zweig `aufraeumen-3`, **nicht online**; reiner Umbau, Spielverhalten unverändert):
+  - **`seasonTransition` in elf benannte Schritte zerlegt** (`data/transition.ts`): Wechsel eröffnen (Archiv, Auf-/Abstieg) → Verträge → neue Vereinslose → Fans → Welt der neuen Saison → Ligen setzen → Ausländerlimit → Kader auffüllen → Scouting → Sommer-Ausgleich → Saison beginnen. Die Hauptfunktion ist jetzt zwölf Zeilen lang und liest sich als Ablauf; gemeinsamer Stand (`Transition`: Zufall, Meldungen, Ligazuordnung) wird durchgereicht. Vorher 21 KB und 167 Verzweigungen in einer Funktion, jetzt größter Schritt `fillRosters`.
+  - **Prüfung:** `pnpm check:full --umbau` grün (312 Tests), Fingerabdruck gleich der Basis; zusätzlich zwei Welten über vier Saisons (mit Auf-/Abstieg und Sanierungsfällen) vor und nach dem Umbau gerechnet – Ergebnisse Bit für Bit gleich.
+  - **Fund beim Zerlegen** (nicht behoben, Backlog S-30): Die Meldung „Neu dabei: … steigt aus der Regionalliga auf“ wird erzeugt, nachdem die Meldungen des Wechsels schon in die neue Welt kopiert sind – sie geht verloren.
+  - **Prüfskripte:** noch nichts gelöscht; Vorschlag liegt bei Matthias (siehe Backlog X-17c).
+
 - 04.12.2026 **Aufräumen, Schritt 2 (X-17b, Architektur-Review 4)** (online 04.12.2026, Zweig `aufraeumen-2`, Rücksprungpunkt `release/v1.21`; reiner Umbau, Spielverhalten unverändert):
   - **Alle Eingaben an einer Stelle:** `packages/data/src/commandList.ts` mit `COMMANDS` (85 Eingaben), `runCommand(world, clubId, name, …)` und einheitlichem Ergebnis `{ world, error?, reply }`. Die Regeln bleiben in ihren Teilsystemen; die Liste gibt ihnen eine Form.
   - **Vereinsprüfung** für die 13 Eingaben, die bisher keinen Verein bekamen (`releaseYouth`, `signYouth`, `tempUp`, `sendDown`, `extendUp`, `setPlan`, `startRetrain`, `cancelRetrain`, `answerTalk`, `answerReview`, `releaseStaff`, `extendStaff`, `setStaffLeave`): fremde Spieler, fremder Staff und fremde Gespräche werden abgelehnt, die Welt bleibt unverändert.
