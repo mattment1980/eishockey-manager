@@ -1,6 +1,6 @@
 # Übergabe – Einstieg für jede Sitzung
 
-Stand: 04.12.2026 · **online bis einschließlich Paket „Kleinigkeiten“** (04.12.2026; Verlauf im `CHANGELOG.md`) · `SCHEMA_VERSION` 30 (Z-5) · Rücksprungpunkte: `release/v1.13` (vor Kleinigkeiten), `release/v1.12` (vor Z-5), `release/v1.11` (vor Z-6), `release/v1.10` (vor Z-4), `release/v1.09` (vor Z-3), `release/v1.08` (vor Z-2b), `release/v1.07` (vor Z-2), `release/v1.05` (vor Z-1), ältere im `CHANGELOG.md`
+Stand: 04.12.2026 · **online bis einschließlich Simulationsumgebung Lieferung 1** (04.12.2026, reines Werkzeug, Spiel unverändert; Verlauf im `CHANGELOG.md`) · `SCHEMA_VERSION` 30 (Z-5) · Rücksprungpunkte: `release/v1.14` (vor Simulationsumgebung), `release/v1.13` (vor Kleinigkeiten), `release/v1.12` (vor Z-5), `release/v1.11` (vor Z-6), `release/v1.10` (vor Z-4), `release/v1.09` (vor Z-3), `release/v1.08` (vor Z-2b), `release/v1.07` (vor Z-2), `release/v1.05` (vor Z-1), ältere im `CHANGELOG.md`
 
 Dieses Dokument bleibt kurz: nur Stand, nächste Schritte und Wegweiser. Verlauf und Details stehen in den unten verlinkten Dateien – nur lesen, wenn die Aufgabe sie braucht.
 

@@ -4,7 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
-- 04.12.2026 **Simulationsumgebung, Lieferung 1 von 6** (Zweig `sim-neu`, **nicht online**; Konzept und Prüfbericht im Projekt `simulationsumgebung-v2.md`, `-nachtrag.md`, `-review.md`; Entscheidungen Matthias 04.12.2026; kein neues Spielstand-Format, Spielverhalten unverändert):
+- 04.12.2026 **Simulationsumgebung, Lieferung 1 von 6** (online 04.12.2026, Zweig `sim-neu`, Rücksprungpunkt `release/v1.14`; Konzept und Prüfbericht im Projekt `simulationsumgebung-v2.md`, `-nachtrag.md`, `-review.md`; Entscheidungen Matthias 04.12.2026; kein neues Spielstand-Format, Spielverhalten unverändert):
   - **Neuer Befehl `pnpm simlab`** (`scripts/simlab.ts`, neues Paket `packages/sim`, `docs/simlab.md`): Welten × Saisons parallel in Workern (Standard 8 × 15), Worker als esbuild-Bündel, eine Variante je Worker, Stellschrauben vor dem Erzeugen der Welt gesetzt; Basis je Code-Stand zwischengespeichert; Bericht und Rohdaten mit Commit und Config-Prüfsumme in `sim-ergebnisse/`. Ergebnis unabhängig von der Zahl der Worker.
   - **Statistik über Welten** (`packages/sim/src/stats.ts`): gepaarter Vergleich je Startwert mit t-Intervall, 95 % für die Zielkennzahlen des Laufs, 99 % für alle übrigen; Urteile „echt und relevant / echt, aber klein / nicht unterscheidbar“ mit Angabe, welcher Unterschied sichtbar gewesen wäre.
   - **Stellschrauben streng überschreiben** (`data/lab/params.ts`): Tippfehler im letzten Pfadteil und falsche Form (Typ, Listenlänge, Schlüssel) werden abgelehnt; Objekte und Listen werden an Ort und Stelle geändert. Gilt auch für das alte Labor.
