@@ -525,3 +525,23 @@ table.stats.plans th:first-child, table.stats.plans td:first-child { width: 3rem
 .dr-who { display: grid; }
 @media (max-width: 640px) { .dr-row { grid-template-columns: auto 1fr auto; } .dr-sal, .dr-row .talent { display: none; } }
 .tag.wk-search { cursor: pointer; border: 1px solid var(--ice); color: var(--ice); background: transparent; }
+
+/* Z-6: Fenster Saison-Exit-Gespräche (Aufdecken + zwei Fragen je Spieler) */
+.xw-sheet { max-height: 92vh; overflow-y: auto; }
+.xw { display: flex; flex-direction: column; gap: 12px; }
+.xw-progress { padding-right: 44px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.xw-who { display: flex; gap: 12px; align-items: center; }
+.xw-who h2 { margin: 0; }
+.xw-aaw { padding: 10px 12px; background: rgba(255, 255, 255, 0.03); border-left: 3px solid var(--line); display: grid; gap: 8px; }
+.xw-aaw.up { border-left-color: var(--good); } .xw-aaw.down { border-left-color: var(--goal); } .xw-aaw.flat { border-left-color: var(--ice); }
+.xw-aaw .td-chips { justify-content: flex-start; }
+.xw-aaw .td-quote { margin: 0; }
+.xw-aaw-head { display: flex; justify-content: space-between; align-items: baseline; }
+.xw-num { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.xw-q { display: grid; gap: 8px; }
+.xw-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.xw-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); }
+.xw-dots { display: flex; flex-wrap: wrap; gap: 4px; }
+.xw-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); cursor: pointer; }
+.xw-dots i.on { outline: 2px solid var(--ice); outline-offset: 1px; }
+.xw-dots i.done { background: var(--muted); } .xw-dots i.done.tone-good { background: var(--good); } .xw-dots i.done.tone-bad { background: var(--goal); } .xw-dots i.done.tone-mixed { background: var(--warn); }

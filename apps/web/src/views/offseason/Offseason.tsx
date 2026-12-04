@@ -8,7 +8,7 @@ import { FamiliaritySummary } from '../lineup/Tactics.tsx';
 import { TestDayShow } from '../../components/testday/TestDayShow.tsx';
 import { PhaseReportCard } from '../../components/PhaseReportCard.tsx';
 import { useEffect, useState } from 'react';
-import { ExitTalks } from './ExitTalks.tsx';
+import { ExitWindow } from '../../components/summer/ExitWindow.tsx';
 import { TestGames, LiveTestMatch, testWindowEnd, type LiveTest } from './TestGames.tsx';
 import { SeasonFinale } from './SeasonFinale.tsx';
 import { BoardMeeting } from './BoardMeeting.tsx';
@@ -108,9 +108,8 @@ export function Offseason() {
     tasks.push({ label: 'Ereignisse im Trainingslager', done: ev.every((e) => !!e.result), note: `${ev.filter((e) => e.result).length} von ${ev.length}` });
   }
   if (ph.id === 'talks') {
-    if (review && !review.seen) tasks.push({ label: 'Saisonbewertung ansehen', done: false, action: { label: 'Ansehen', run: () => setShowTests('review') } });
     const open = talks.filter((t) => !talkDone(t)).length;
-    tasks.push({ label: 'Saison-Exit-Gespräche führen', done: open === 0, note: `${talks.length - open} von ${talks.length}`, action: open ? { label: 'Co-Trainer führt sie', run: coachTalks } : undefined });
+    tasks.push({ label: 'Saison-Exit-Gespräche führen', done: open === 0, note: `${talks.length - open} von ${talks.length}`, action: open ? { label: 'Gespräche führen', run: () => setShowTests('review') } : undefined });
     const expiring = world.players.filter((p) => p.contract?.clubId === club.id && p.contract.untilSeason <= world.season && !p.nextContract).length;
     const planned = players.filter((p) => off?.plans?.[p.id]).length;
     tasks.push({ label: 'Sommerpläne festlegen', done: planned > 0, note: `${planned} von ${players.length} mit Schwerpunkt`, action: planned ? undefined : { label: 'Co-Trainer schlägt vor', run: coachPlans } });
@@ -222,7 +221,6 @@ export function Offseason() {
       {ph.id === 'review' && <BoardMeeting />}
       {(ph.id === 'talks' || ph.id === 'summer' || ph.id === 'review') && <Restructuring />}
       {ph.id === 'talks' && <ImportChoice />}
-      {ph.id === 'talks' && <ExitTalks />}
       {ph.id === 'talks' && <CaptainChoice />}
       {ph.id === 'talks' && <StaffTalks />}
       {ph.id === 'talks' && <SummerPlans />}
@@ -239,14 +237,14 @@ export function Offseason() {
       {shown === 'talks' && reports.transfer && <PhaseReportCard title="Bilanz der Kaderplanung: Zu- und Abgänge" report={reports.transfer} />}
 
 
-      {reviewNow && review && (
-        <section className={`card td-teaser ${review.seen ? '' : 'fresh'}`} data-tour="so-review-teaser">
+      {ph.id === 'talks' && talks.length > 0 && (
+        <section className={`card td-teaser ${talks.some((t) => !talkDone(t)) ? 'fresh' : ''}`} data-tour="so-review-teaser">
           <div className="row-between">
             <div>
-              <h3>Saisonbewertung {!review.seen && <span className="badge-dot">neu</span>}</h3>
-              <p className="muted small">Wie haben sich deine Spieler in der Saison entwickelt? Das Trainerteam stellt die Bewertung Spieler für Spieler vor – Grundlage der Exit-Gespräche.</p>
+              <h3>Saison-Exit-Gespräche <span className="muted small">{talks.filter((t) => talkDone(t)).length} von {talks.length} geführt</span></h3>
+              <p className="muted small">Spieler für Spieler: Wie hat ihn das Trainerteam nach der Saison bewertet – und was sagst du ihm dazu?</p>
             </div>
-            <button className={`btn ${review.seen ? '' : 'primary'}`} onClick={() => setShowTests('review')}>{review.seen ? 'Noch einmal ansehen' : 'Bewertung ansehen'}</button>
+            <button className={`btn ${talks.some((t) => !talkDone(t)) ? 'primary' : ''}`} onClick={() => setShowTests('review')}>{talks.some((t) => !talkDone(t)) ? 'Gespräche führen' : 'Noch einmal ansehen'}</button>
           </div>
         </section>
       )}
@@ -261,7 +259,8 @@ export function Offseason() {
           </div>
         </section>
       )}
-      {showTests && <TestDayShow kind={showTests} onClose={() => setShowTests(null)} />}
+      {showTests === 'review' && <ExitWindow onClose={() => setShowTests(null)} />}
+      {showTests === 'athletic' && <TestDayShow kind="athletic" onClose={() => setShowTests(null)} />}
       {ph.id === 'kickoff' && world.date < deadline && <YouthPlanningCard deadline={deadline} />}
       {ph.newSeason && <FamiliaritySummary />}
 
