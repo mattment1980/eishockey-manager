@@ -175,7 +175,5 @@ Fahrplan Matthias 03.12.2026, Zeit-Paket vorgezogen 04.12.2026. Schritte 1–3 j
 
 *Bilder und Sounds* (Einbau jeweils vorbereitet, bis dahin Ersatzbilder)
 - **Baustelle & Berater Paket 37** Spatenstich, Ereignisse, Anruf/Video/Tryout, Feed-Fotos — Projekt `bilder-baustelle-berater.md` (bis dahin vorhandene Hallen-/Medienbilder)
-- **Sommer-Termine Pakete 35–36** Kopfbilder der Termin-Fenster und Feed-Fotos zu den Sommer-Terminen — Projekt `bilder-sommer-termine.md` (Feed-Schlüssel `feed/sommer-*` sind schon eingetragen, Kopfbilder werden bei Lieferung zugeordnet)
-- **Halle & Stadion Paket 32** Fotoansichten innen/außen (5 Größen × 5 Komfortstufen = 50 Farbfotos) — Projekt `bilder-stadion-fotos.md`, `arenaPhoto` in `web/src/images.ts` (Pakete 24–31, 33–34 eingebaut 04.12.2026)
 - **Oberliga-Städte** für G-07
 - **Sounds Paket 2** — Projekt `sound-liste.md`

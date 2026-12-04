@@ -617,3 +617,6 @@ table.stats.plans th:first-child, table.stats.plans td:first-child { width: 3rem
 .ag-card h2 { margin: 0; }
 .ag-player { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 12px; background: var(--panel-2); }
 .ag-scout { display: grid; justify-items: end; gap: 2px; }
+/* Kopfband der großen Sommer-Fenster (Pakete 35) */
+.xw-banner { height: 110px; margin: -26px -22px 14px; background-size: cover; background-position: center 45%; position: relative; }
+.xw-banner::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, var(--panel) 100%); }

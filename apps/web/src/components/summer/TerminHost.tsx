@@ -26,8 +26,8 @@ const EVENT = 'ehm-termin';
 export const openTermin = (key: string) => window.dispatchEvent(new CustomEvent<string>(EVENT, { detail: key }));
 
 const SCENE: Partial<Record<SummerTermin['id'], string>> = {
-  finale: 'summer/saisonfinale', gala: 'summer/ehrung', board: 'summer/vorstandssitzung', staff: 'summer/kaderplanung', departure: 'summer/urlaub',
-  youth: 'summer/talenteabend', camp: 'summer/camp-zuhause', press: 'media/pressekonferenz', jersey: 'summer/trikotvorstellung', tickets: 'summer/dauerkarten', magazine: 'summer/saisonstart',
+  finale: 'summer/abschlussfeier', gala: 'summer/ligagala', board: 'summer/vorstandssitzung', staff: 'summer/staff-gespraech', departure: 'summer/abflug',
+  youth: 'summer/talenteabend', camp: 'summer/vorbereitung-planung', press: 'media/pressekonferenz', jersey: 'summer/trikotvorstellung', tickets: 'summer/dauerkarten', magazine: 'summer/saisonvorschau',
 };
 
 const KICKER: Record<SummerTermin['id'], string> = {

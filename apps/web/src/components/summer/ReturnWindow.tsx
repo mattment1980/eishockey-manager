@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { TestDay } from '@ehm/schema';
 import { summerOf, ageOn, planById, combineRows, combineDelta, combineLeaders, DISCIPLINES, disciplineFor, type CombineRow, type Discipline } from '@ehm/core';
 import { useStore } from '../../store.tsx';
+import { Scene } from '../Scene.tsx';
 import { Avatar } from '../Avatar.tsx';
 import { PlayerName } from '../../ui.tsx';
 import { Reveal } from '../testday/TestDayShow.tsx';
@@ -161,6 +162,7 @@ export function ReturnWindow({ onClose }: { onClose: () => void }) {
     <div className="td-backdrop" role="dialog" aria-label="Leistungstest und Combine">
       <div className="td-sheet wide xw-sheet">
         <button className="sheet-x" onClick={close} aria-label="Schließen" data-tip="Schließen – die Ergebnisse stehen im Kader und im Spielerprofil">✕</button>
+        <Scene img="summer/leistungstest" className="xw-banner" />
         {body}
         {!atEnd && (
           <div className="xw-bar">
