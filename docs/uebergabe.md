@@ -1,6 +1,6 @@
 # Übergabe – Einstieg für jede Sitzung
 
-Stand: 04.12.2026 · **online bis einschließlich Aufräumen Schritt 3 (X-17c)**, davor Simulationsumgebung Lieferung 6 (Spielverhalten jeweils unverändert) · `SCHEMA_VERSION` 30 · Rücksprungpunkte: `release/v1.22` (vor Aufräumen 3), `release/v1.21`, `release/v1.20`; ältere je Eintrag im `CHANGELOG.md`
+Stand: 04.12.2026 · **online bis einschließlich Aufräumen Schritt 4 (Prüfskripte)**, davor Simulationsumgebung Lieferung 6 · `SCHEMA_VERSION` 30 · Rücksprungpunkte: `release/v1.23` (vor Aufräumen 4), `release/v1.22` (vor Aufräumen 3), `release/v1.21`; ältere je Eintrag im `CHANGELOG.md`
 
 Nur Stand, nächste Schritte und Wegweiser; alles Weitere in den verlinkten Dateien.
 

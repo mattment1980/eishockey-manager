@@ -61,6 +61,8 @@ export const T: Target[] = [
   { key: 'fit', label: 'Fitness vor dem Spiel (Ø)', unit: '%', lo: 88, hi: 92, group: 'Fitness und Verletzungen' },
   { key: 'fitP10', label: 'Fitness: jeder Zehnte unter', unit: '%', lo: 80, hi: 85, group: 'Fitness und Verletzungen' },
   { key: 'inj', label: 'Verletzungen pro Team und Saison', unit: '', lo: 12, hi: 30, group: 'Fitness und Verletzungen', note: 'Richtwert, nicht abgestimmt' },
+  // Ziele je Liga (W-14, Entscheidung Matthias 02.12.2026): ≈ 82 / 78 / 72 %
+  { key: 'fill', label: 'Auslastung der Heimspiele', unit: '%', lo: 68, hi: 86, group: 'Zuschauer', byLv: { 1: [78, 86], 2: [74, 82], 3: [68, 76] }, mde: 2 },
   // Hauptkennzahl der Wirtschaft (Matthias 04.12.2026): schwarze Null, im Mittel etwa 2 % vom Umsatz
   { key: 'result', label: 'Jahresüberschuss in % vom Umsatz', unit: '%', lo: 1, hi: 3, group: 'Finanzen', mde: 0.5 },
   { key: 'personnel', label: 'Personalkosten-Anteil (Gehälter, Prämien, Staff, Sozialabgaben)', unit: '%', lo: 55, hi: 65, group: 'Finanzen' },
@@ -114,6 +116,8 @@ export function stufe1(basis: Run[]): { ziele: Row[]; verlauf: Row[]; sommer: Ro
     {
       const cl = basis.flatMap((r) => r.data.flatMap((s) => s.clubs.filter((c) => c.lv === lv)));
       set('loss', lv, cl.length ? (100 * cl.filter((c) => c.result < 0).length) / cl.length : NaN);
+      const fills = cl.map((c) => (c as { fill?: number | null }).fill).filter((x): x is number => typeof x === 'number');
+      set('fill', lv, fills.length ? 100 * mean(fills) : NaN);
     }
     // Aufsteiger: in Saison s eine Liga höher als in s-1, hält die Klasse, wenn levelAfter der Saison s gleich bleibt
     let promoted = 0, stayed = 0;

@@ -106,7 +106,7 @@ Der frühere große Sommerschritt (15.07.) ist geteilt und an zwei Ereignisse ge
 - Zu Hause (kostenlos), Höhentraining Alpen (22 T€/Woche, Fitness, Ausdauer, Verletzungsrisiko), Turnier Skandinavien (16 T€, Taktik), Teambuilding (11 T€, Chemie und Moral); Seit Z-2b frei in Tagen: erster Tag ab 08.08., 1–14 Tage, Ende spätestens 05.09., bis zum Start umbuchbar (`campBlocked`, `bookCamp`). Kosten je Tag = Wochenpreis / 7 (über 7 Tage −10 %), Wirkung `campStrength` = 0,5 + 0,5 × Tage/7; im Camp zählt jeder Camp-Tag der Woche das Training anderthalbfach. Ohne Buchung eine Woche zu Hause im nächsten freien Zeitraum (`campAutoBook`). Wirkt für den eigenen Verein zusätzlich zum allgemeinen Trainingslager.
 - Zwei Camp-Ereignisse am ersten Camp-Tag (Zimmerbelegung, Rookie-Taufe, Streit zweier Führungsspieler, zu schwer aus dem Urlaub, freier Tag) mit Antwortkarten; offene beantwortet der Co-Trainer zum Saisonstart.
 
-**Balance:** Ticketerlöse mit Dauerkarten etwa −2–3 %, Geld kommt im August; Ø Ergebnis je Verein 280–450 T€, Auslastung ≈ 79 %, Heimvorteil Ø 0,040 (`npx tsx scripts/econ-check.ts 4 2026`).
+**Balance:** Ticketerlöse mit Dauerkarten etwa −2–3 %, Geld kommt im August; Ø Ergebnis je Verein 280–450 T€, Auslastung ≈ 79 %, Heimvorteil Ø 0,040 (früheres Skript `econ-check` (heute `pnpm simlab`)).
 
 ## Noch offen in Sommer 1
 - Staff-Verträge in der Kaderplanung (Staff-Verträge laufen weiter automatisch)

@@ -60,7 +60,7 @@ Stand: 29.11.2026 · Branch `ligensystem` (Rücksprungpunkt V0.99: Branch `relea
 - `packages/data/src/leagueSystem.ts`: Ligen, Vereinsvorlagen, Stärke/Ausländer je Stufe, Neulinge.
 - `World.competitions` (statt `competition`), ein Wettbewerb je Stufe; Staffeln über `groups`/`groupStandings`; Absteiger in `down`.
 - Speicher: IndexedDB (`store/persistence.ts`), alte localStorage-Kopie bleibt für V0.99 erhalten.
-- Prüfung: `npx tsx scripts/league-check.ts 3`, `pnpm sim seasons 4`, `npx tsx scripts/econ-check.ts 2 2026`.
+- Prüfung: früheres Skript `league-check` (heute `pnpm simlab`), `pnpm sim seasons 4`, früheres Skript `econ-check` (heute `pnpm simlab`).
 
 ## Messwerte (29.11.2026, nach Anpassung Geld je Liga)
 
@@ -94,7 +94,7 @@ Ziel: Abstand HBL – Oberliga bleibt über die Jahre etwa auf dem Startwert (Te
 2. **Wechselwunsch** (`CAP_WISH` in `market/valuation.ts`): Über der Grenze bewertet ein Spieler jedes Angebot aus einer Liga mit Grenze deutlich schlechter (−0,3 bis −0,4, keine Treue zum eigenen Verein) – er wartet auf eine höhere Liga. Exit-Gespräch „Ich will höher spielen“ (`higher` in `exitTalks.ts`): mitziehen, 20 % mehr Gehalt oder freigeben.
 3. **Starke Ausländer** (`STRONG_IMPORTS` in `data/leagueSystem.ts`): beim Saisonwechsel je freie Ausländerlizenz der HBL 1,5 Spieler (+8, höchstens 40) mit Stärke ≈ 13,6, für die HBL2 0,5 je Lizenz (+2) mit ≈ 11,2. Sie zählen zur Gesamtmenge der neuen Vereinslosen (`FRESH_LEVELS`), der Markt wird insgesamt nicht größer.
 
-**Messung** (`npx tsx scripts/league-check.ts 6 2026`, Teamstärke Ø):
+**Messung** (früheres Skript `league-check` (heute `pnpm simlab`), Teamstärke Ø):
 
 | | Start | vorher nach 6 Saisons | jetzt nach 6 Saisons |
 |---|---|---|---|
@@ -104,6 +104,6 @@ Ziel: Abstand HBL – Oberliga bleibt über die Jahre etwa auf dem Startwert (Te
 | OL Süd | 9,0 | 9,0 | 9,6 |
 | Abstand HBL – Oberliga | 4,45 | ≈ 3,05 | ≈ 3,4 |
 
-Wirtschaft (`econ-check 3`): HBL-Gehälter 62–65 % des Etats, Konto Ø 5,8 Mio nach zwei Saisons.
+Wirtschaft (früheres Skript `econ-check` (heute `pnpm simlab`)): HBL-Gehälter 62–65 % des Etats, Konto Ø 5,8 Mio nach zwei Saisons.
 
 **Offen:** Die HBL hält ihr Niveau jetzt besser, die Oberliga steigt aber weiter um ≈ 0,5. Ursache laut Auswertung: Die starken Spieler der Oberliga kommen kaum aus der eigenen Entwicklung (die Grenze greift), sondern von oben – Veteranen aus HBL/HBL2, die mit dem Alter absteigen, Absteiger-Kader und Vereinslose. Mögliche nächste Hebel (mit Matthias klären): Oberliga-Etats für teure Veteranen knapper, Veteranen bevorzugen Karriereende statt Oberliga, Kader der Absteiger stärker ausdünnen.

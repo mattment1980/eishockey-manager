@@ -1,7 +1,7 @@
 /**
  * Stellschrauben: Wirtschaft (Grundwerte).
  * Genutzt in: economy.ts.
- * Prüfen nach Änderung: pnpm check:params economy (zusätzlich: npx tsx scripts/econ-check.ts 4 2026).
+ * Prüfen nach Änderung: pnpm check:params economy (zusätzlich: pnpm simlab --welten 3 --saisons 4 --spiele wuerfel).
  * Reine Parameteränderung → eine Zeile im CHANGELOG.md (alter → neuer Wert, Anlass, Kennzahl).
  */
 
@@ -110,7 +110,7 @@ export const PLAN = {
  * Stufen: 1 Konto < 0 → Zinsen + Vertrauen · 2 unter Kreditlinie → Transfersperre · 3 Saisonende < 0 → Fehlbetrag mindert den Etat
  * der neuen Saison · 4 Saisonbilanz unter RESTRUCTURE_FROM → Sanierungsauflage (restructuring.ts): Gehälter bis zum Saisonwechsel
  * unter das Ziel senken (kostenlose Vertragsauflösungen), sonst Zwangsabstieg bzw. in der untersten Profiliga Insolvenz (Entscheidung Matthias 30.11.2026).
- * Prüfen: pnpm check:params economy (zusätzlich npx tsx scripts/econ-check.ts 4 2026).
+ * Prüfen: pnpm check:params economy (zusätzlich pnpm simlab --welten 3 --saisons 4 --spiele wuerfel).
  */
 export const DEBT = {
   /** Überziehungszinsen pro Jahr (monatlich anteilig auf den negativen Kontostand). Spanne 0,04–0,15 */
@@ -188,7 +188,7 @@ export const CALC = {
   PLAYDOWNS: 2.5,
   /**
    * Ein Heimspiel nach der Hauptrunde bringt so viel Ticket- und Catering-Umsatz wie dieser Faktor × ein normales Heimspiel
-   * (gemessen 1,64–1,85 mit `scripts/playoff-check.ts`, W-07 30.11.2026; vorher geplant: nur Tickets × 1,15, ohne Catering und Zusatzkosten). Spanne 1,3–2
+   * (gemessen 1,64–1,85 mit dem früheren Skript `playoff-check`; heute `pnpm simlab verein plan`, W-07 30.11.2026; vorher geplant: nur Tickets × 1,15, ohne Catering und Zusatzkosten). Spanne 1,3–2
    */
   PLAYOFF_GAME: 1.4,
   /** Prämien-Annahme: Faktor auf die erwarteten Punkteprämien */
@@ -212,7 +212,7 @@ export const CALC = {
 /**
  * Marktwert eines Vereins (marketValue.ts) = Ligabasis × Standort × Vereinstyp × Fanbasis × Erfolg × Image.
  * Grundlage aller Sponsorenangebote (≈ Sponsoring-Potenzial pro Saison) – Entscheidung Matthias 30.11.2026: Einnahmen bestimmen den Etat.
- * Prüfen: npx tsx scripts/wirtschaft-check.ts 6 2026.
+ * Prüfen: pnpm simlab --welten 3 --saisons 4 --spiele wuerfel und pnpm simlab verein plan.
  */
 export const MARKET_VALUE = {
   /** Sponsoring-Potenzial eines durchschnittlichen Vereins je Ligaebene (€/Saison) */

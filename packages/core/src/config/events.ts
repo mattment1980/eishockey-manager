@@ -1,7 +1,7 @@
 /**
  * Stellschrauben: Events (Termine, Zufallsereignisse, Stimmung).
  * Genutzt in: events.ts.
- * Prüfen nach Änderung: pnpm check:params events (zusätzlich: npx tsx scripts/econ-check.ts 4 2026).
+ * Prüfen nach Änderung: pnpm check:params events (zusätzlich: pnpm simlab --welten 3 --saisons 4 --spiele wuerfel).
  * Reine Parameteränderung → eine Zeile im CHANGELOG.md (alter → neuer Wert, Anlass, Kennzahl).
  */
 

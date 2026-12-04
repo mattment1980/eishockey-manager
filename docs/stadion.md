@@ -88,7 +88,7 @@ Wiederholungen in den letzten 4 Heimspielen schwächen die Wirkung (×0,6 je Wie
 
 Beim Saisonwechsel höchstens ±3 Punkte: Zuschauerzuspruch (Nachfrage gegen 80 % der Halle), Endplatzierung, Fanstimmung, Familien-/Nachwuchsaktionen, Erlebnis (Stimmung), leichte Rückkehr zur Mitte. Überfüllte Hallen mit vielen Abgewiesenen kosten etwas (Argument für 12b Stadionausbau).
 
-## Balance (`npx tsx scripts/econ-check.ts 4 2026`)
+## Balance (früheres Skript `econ-check` (heute `pnpm simlab`))
 
 | | vorher | M12a |
 |---|---|---|

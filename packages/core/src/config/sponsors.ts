@@ -1,7 +1,7 @@
 /**
  * Stellschrauben: Sponsoring.
  * Genutzt in: sponsors/catalog.ts.
- * Prüfen nach Änderung: pnpm check:params sponsors (zusätzlich: npx tsx scripts/econ-check.ts 4 2026).
+ * Prüfen nach Änderung: pnpm check:params sponsors (zusätzlich: pnpm simlab --welten 3 --saisons 4 --spiele wuerfel).
  * Reine Parameteränderung → eine Zeile im CHANGELOG.md (alter → neuer Wert, Anlass, Kennzahl).
  */
 

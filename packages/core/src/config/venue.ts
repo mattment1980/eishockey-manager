@@ -1,7 +1,7 @@
 /**
  * Stellschrauben: Halle & Ausbau (S-02a, Entscheidung Matthias 03.12.2026, Projekt `stadionausbau.md`).
  * Genutzt in: venue/*.ts, costs.ts, stadium/demand.ts, marketValue.ts.
- * Prüfen nach Änderung: pnpm check:params venue (zusätzlich: npx tsx scripts/econ-check.ts 4 2026).
+ * Prüfen nach Änderung: pnpm check:params venue (zusätzlich: pnpm simlab --welten 3 --saisons 4 --spiele wuerfel).
  * Reine Parameteränderung → eine Zeile im CHANGELOG.md (alter → neuer Wert, Anlass, Kennzahl).
  *
  * Geld aus dem Kreislauf nehmen (Wunsch Matthias): UPKEEP_SHARE (Unterhalt der Anlagen), OWN_UPKEEP_PER_SEAT, LOAN.RATE,
@@ -83,7 +83,7 @@ export const VENUE = {
 /**
  * Wirkungen der Räume (Entscheidungen Matthias 03.12.2026, Projekt `stadionausbau.md` „Wirkungen der Räume“).
  * Grundprinzip: Räume verstärken den Nutzen des Staffs gegenüber „Stelle unbesetzt“ (AMP je Stufe 0–3), absolut gemessen.
- * Prüfen: pnpm check:params venue (+ npx tsx scripts/econ-check.ts 4 2026); Medizin/Kraftraum zusätzlich pnpm check:params injuries.
+ * Prüfen: pnpm check:params venue (+ pnpm simlab --welten 3 --saisons 4 --spiele wuerfel); Medizin/Kraftraum zusätzlich pnpm check:params injuries.
  */
 export const ROOMS = {
   /** Verstärker des Staff-Nutzens je Stufe 0–3 (Medizin → Physio und Arzt, Kraftraum → Athletiktrainer). Spanne 0,6–1,8 */

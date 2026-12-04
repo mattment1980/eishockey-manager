@@ -1,7 +1,7 @@
 /**
  * Jugendarbeit (S-01, Konzept Projekt `jugendarbeit.md`, Zahlen Vorschlag 03.12.2026 – Grobprüfung, großes Balancing später).
  * Genutzt in: academy.ts (Indizes, Kosten, Bau), youthLeague.ts (Nachwuchsligen), data/academy.ts (Jahrgang, Kader, KI).
- * Prüfen: `pnpm sim seasons 10` (Ligastärke und Alter stabil), `npx tsx scripts/econ-check.ts 4 2026` (Kosten neutral).
+ * Prüfen: `pnpm sim seasons 10` (Ligastärke und Alter stabil), `pnpm simlab --welten 3 --saisons 4 --spiele wuerfel` (Kosten neutral).
  */
 import type { CityClass, EquipmentLevel, Housing } from '@ehm/schema';
 
