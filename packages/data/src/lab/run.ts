@@ -12,7 +12,15 @@ import { enforcePolicies } from './policy.ts';
 import type { Run as LabRun } from './analyse.ts';
 
 /** Zusätze der Simulationsumgebung: gewürfelte Spielergebnisse (`play`) und Eingriff in die Startwelt (`setup`, z. B. Vereinsstrategien) */
-export interface LabOptions { play?: MatchPlayer; setup?: (w: World) => World }
+export interface LabOptions {
+  play?: MatchPlayer; setup?: (w: World) => World;
+  /** Saisonstart (Kader, Etat und Spielplan stehen) – z. B. Planwerte festhalten */
+  onSeasonStart?: (w: World, season: number) => void;
+  /** nach dem letzten Spiel, vor der Sommerpause – z. B. Regeln einer Strategie auswerten */
+  beforeSummer?: (w: World, season: number) => World;
+  /** nach der Sommerpause: Abschlussbilanz der Saison steht in `finances.history` */
+  onSeasonClosed?: (w: World, season: number) => void;
+}
 
 export function simulateLab(mode: 'basis' | 'strategie', seed: number, seasons: number, onSeason?: (run: LabRun, done: number, seconds: number) => void, opts: LabOptions = {}): LabRun {
   type Strat = 'spar' | 'allin' | 'jugend' | 'kontrolle';
@@ -61,6 +69,7 @@ export function simulateLab(mode: 'basis' | 'strategie', seed: number, seasons: 
 
   for (let s = 0; s < seasons; s++) {
     const seasonNo = w.season;
+    opts.onSeasonStart?.(w, seasonNo);
     type L = Record<string, number> & { pairs?: [number, number][] };
     const L: Record<number, { games: number; goals: number; ge10: number; ot: number; one: number; big: number; home: number; pulled: number; ga6: number; inj: number; fit: number[]; pairs: [number, number][]; reg: [string, string, number, number][] }> = {};
     for (const lv of levels) L[lv] = { games: 0, goals: 0, ge10: 0, ot: 0, one: 0, big: 0, home: 0, pulled: 0, ga6: 0, inj: 0, fit: [], pairs: [], reg: [] };
@@ -153,7 +162,7 @@ export function simulateLab(mode: 'basis' | 'strategie', seed: number, seasons: 
           opRent: vv?.operatorRent ?? 0,
           items: Object.fromEntries(['sales', 'marketing', 'fancare', 'office', 'mediaTeam', 'mediaOwn', 'security', 'gameday', 'travel', 'equipment', 'fines', 'merch', 'youth', 'fees', 'arena'].map((k) => [k, Math.round(items[k] ?? 0)])),
         } : null;
-        clubsOut.push({ biz, venue, id: c.id, lv, rank: row + 1, of: rows.length, ppg: rr ? rr.pts / Math.max(1, rr.gp) : 0, balance: c.finances.balance, result: ci - ce, income: ci, strength: clubStrength[c.id] ?? null, budget: c.finances.budget, youth: c.investments.youth, fans: c.fanBase, frame: c.finances.salaryBudget, payroll: pr.players + pr.staff, strat: strat.get(c.id) ?? null, champion: champs.includes(c.id), restructuring: !!c.finances.restructuring });
+        clubsOut.push({ biz, venue, id: c.id, lv, rank: row + 1, of: rows.length, ppg: rr ? rr.pts / Math.max(1, rr.gp) : 0, balance: c.finances.balance, result: ci - ce, income: ci, strength: clubStrength[c.id] ?? null, budget: c.finances.budget, youth: c.investments.youth, fill: venue?.fill ?? null, fans: c.fanBase, frame: c.finances.salaryBudget, payroll: pr.players + pr.staff, strat: strat.get(c.id) ?? null, champion: champs.includes(c.id), restructuring: !!c.finances.restructuring });
       }
       const g = L[lv];
       const fs = g.fit.sort((x, y) => x - y);
@@ -185,6 +194,7 @@ export function simulateLab(mode: 'basis' | 'strategie', seed: number, seasons: 
     const snap = new Map(w.players.map((p) => [p.id, { club: p.contract?.clubId, lv: p.contract ? levelOfClub(w, p.contract.clubId) : 0, str: toDisplay1(overall(p)), age: ageOn(p.birthDate, `${w.season + 1}-08-01`) }]));
     const newsBefore = new Set(w.market.news.map((n) => n.date + n.text));
     let restr = 0;
+    if (opts.beforeSummer) w = opts.beforeSummer(w, seasonNo);
     const venueOrders: { id: string; lv: number; key: string; cost: number; funding: string; ready: string }[] = [];
     {
       while (offseasonPhase(w) !== null) {
@@ -196,6 +206,7 @@ export function simulateLab(mode: 'basis' | 'strategie', seed: number, seasons: 
         }
       }
     }
+    opts.onSeasonClosed?.(w, seasonNo);
     const priceIndex = { ...w.market.priceIndex };
     const events = w.market.news.filter((n) => !newsBefore.has(n.date + n.text) && (n.text.startsWith('Zwangsabstieg') || n.text.startsWith('Insolvenz'))).map((n) => n.text.split(' hat')[0]);
     const moves: unknown[] = [];

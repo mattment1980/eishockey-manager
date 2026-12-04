@@ -2,7 +2,7 @@
 
 Werkzeug für das Balancing: Welten über viele Saisons parallel rechnen, eine Variante von Stellschrauben gegen die Basis vergleichen. Konzept und Begründung im Claude-Projekt: `simulationsumgebung-v2.md`, `simulationsumgebung-v2-nachtrag.md`, Prüfbericht `simulationsumgebung-review.md`.
 
-**Stand: Lieferungen 1 bis 4 von 6** (04.12.2026). Fertig sind der Läufer mit Stellschrauben-Mechanik, Zielwerten und Statistik (1), der Tempo-Umbau des Tagesablaufs zum größeren Teil (2), das Spiel-Labor mit Würfeltabelle (3) sowie gewürfelte Spielergebnisse im Welt-Lauf und Vereinsstrategien (4). Es folgen: 5 Vereins-Rechner (Plan gegen Ist), 6 HTML-Dashboard und Entfernen des alten Labors. Bis Lieferung 6 bleibt das alte Labor (`scripts/labor.ts`, Entwickler-Labor im Browser) nutzbar.
+**Stand: Lieferungen 1 bis 5 von 6** (04.12.2026). Fertig sind der Läufer mit Stellschrauben-Mechanik, Zielwerten und Statistik (1), der Tempo-Umbau des Tagesablaufs zum größeren Teil (2), das Spiel-Labor mit Würfeltabelle (3), gewürfelte Spielergebnisse und Vereinsstrategien (4) sowie der Vereins-Rechner mit Plan gegen Ist, Mehrjahreslauf und Tornado und Strategien mit Regeln (5). Es folgt: 6 HTML-Dashboard und Entfernen des alten Labors. Bis dahin bleibt das alte Labor (`scripts/labor.ts`, Entwickler-Labor im Browser) nutzbar.
 
 ## Aufruf
 
@@ -128,6 +128,58 @@ Der Bericht zeigt je Lage und Startliga den Verlauf in drei Abschnitten (Saison 
 
 Technik: Die Strategie steht als Daten am Verein (`club.controller.policy`, Schema `AiPolicySchema`, optionales Feld, kein neues Spielstand-Format). Die Entscheidungsstellen der KI fragen `policyOf` (`core/policy.ts`): Saisonplanung (`economy.ts`), Betrieb (`business/ai.ts`), Halle (`venue/ai.ts`, `business/surplus.ts`), Nachwuchskosten (`costs.ts`), Akademie (`data/academy.ts`), Personal (`data/generator.ts`). `LAB.applyPolicies` setzt die Strategie in der Startwelt sofort um. Im normalen Spiel hat kein Verein eine Strategie.
 
+### Strategien mit Regeln (Stufe 2)
+
+Eine Strategie kann Regeln der Form „wenn …, dann …“ tragen. Geprüft wird nach jeder Saison vor der Sommerpause; alle zutreffenden Regeln ändern in ihrer Reihenfolge die Grundeinstellung für den Sommer und die nächste Saison. Im Jahr darauf wird neu geprüft.
+
+```
+pnpm simlab strategie kontrolle '{"name":"vorsichtig","regeln":[{"wenn":"konto < 0.05","dann":{"office":"min","venue":"none"}},{"wenn":"konto > 0.3","dann":{"salary":1.1}}]}' --basis kontrolle
+```
+
+| Kennzahl in `wenn` | Bedeutung |
+|---|---|
+| `konto` | Kontostand als Anteil am Etat (0.05 = 5 %) |
+| `ueberschuss` | Ergebnis der laufenden Saison als Anteil am Ertrag |
+| `auslastung` | mittlere Auslastung der Heimspiele (0–1) |
+| `fans` | Fanbasis (1–100) |
+| `liga` | Ligaebene (1–3) |
+| `saison` | laufende Nummer der Saison im Lauf |
+
+Vergleiche: `<`, `<=`, `>`, `>=`, `=`. In `dann` stehen Felder der Strategie; `null` gibt ein Feld wieder der KI. Regeln können nur schalten, was eine Strategie festlegen kann – Ticketpreise gehören noch nicht dazu (Backlog).
+
+## Vereins-Rechner (`pnpm simlab verein`)
+
+Drei Werkzeuge für die Wirtschaft eines Vereins. Alle rechnen im echten Tagesablauf mit gewürfelten Ergebnissen.
+
+### Plan gegen Ist (`pnpm simlab verein plan`)
+
+Die oberste Ebene der Wirtschaftskennzahlen: Wo weicht die Saison von der Planung ab?
+
+- **Plan** = Saisonkalkulation zum Saisonstart (`seasonCalc` mit den Standardannahmen des Vereins – dieselbe Rechnung, die der Manager sieht).
+- **Ist** = Abschlussbilanz der Saison (`finances.history`, alle zwölf Monate einschließlich Sommer).
+- Jahresüberschuss Ist = Jahresüberschuss Plan + Summe der Abweichungen je Buchungsart. Ausgabe je Liga: Ertrag, Kosten, Ergebnis, dann die Buchungsarten nach Größe der Abweichung, je Verein und Saison in Tsd. €, mit Intervall über die Welten und Anteil am Ertrag. Dazu: Anteil der Vereine mit Verlust und wie weit der Gehaltsrahmen zum Saisonstart genutzt ist.
+- Optionen: `--welten 4 --saisons 6 --ab 2` (die Startsaison einer neuen Welt ist untypisch und zählt in der Voreinstellung nicht).
+
+### Mehrjahreslauf bei festem Tabellenplatz (`pnpm simlab verein lauf`)
+
+Wohin laufen Fanbasis, Auslastung, Ertrag, Etat und Kontostand, wenn ein Verein Jahr für Jahr auf demselben Platz landet? Der Verein gewinnt einen festen Anteil seiner Spiele, unabhängig vom Kader (Platz 1 = 72 %, Platz 14 = 28 %, dazwischen gleichmäßig). Alles andere läuft wie im Spiel, auch Auf- und Abstieg.
+
+- `--platz 2,7,13` · `--lage mittel` · `--strategie kontrolle` · `--welten 4 --saisons 15`
+- Ausgabe je Lage und Startliga: Verlauf je Saison, Mittel in drei Abschnitten und der **Trend je Saison im letzten Drittel**. Ein Trend nahe null heißt: Gleichgewicht erreicht.
+- Abweichung vom ursprünglichen Plan: Der Kader wird nicht eingefroren, sondern von der KI weitergeführt; nur die Ergebnisse sind vorgegeben. So bleiben Kosten und Etat stimmig.
+
+### Tornado (`pnpm simlab verein tornado`)
+
+Welche Stellschraube bewegt eine Zielkennzahl am meisten? Jede Stellschraube einer Gruppe aus `data/lab/catalog.ts` läuft einzeln am unteren und am oberen Ende ihrer Prüfspanne gegen die Basis (gepaart je Welt), sortiert nach der Spanne zwischen beiden Enden.
+
+- `--gruppe Wirtschaft` (Gruppen: Spiel, Fitness & Verletzungen, Entwicklung, Zuschauer, Wirtschaft, Auf- und Abstieg, Markt) · `--ziel result` (Zielkennzahlen wie bei `pnpm simlab --liste`) · `--welten 2 --saisons 4`
+- Der Tornado sichtet. Auffällige Stellschrauben danach mit `pnpm simlab '<variante>' --welten 8` bestätigen.
+- Die Gruppe „Spiel“ wirkt nur mit `--spiele engine`.
+
+### Beobachtung zur Kennzahl Jahresüberschuss
+
+Die Zielkennzahl „Jahresüberschuss in % vom Umsatz“ des Welt-Laufs (`result` in `lab/run.ts`) liest das Monatsbuch nach dem letzten Spiel. Was im Sommer noch gebucht wird (Abfindungen, Bauten, Ereignisse), fehlt darin. In einer Stichprobe (eine Welt, zwei Saisons) lag die Abschlussbilanz 1 bis 2 Prozentpunkte unter dieser Kennzahl. „Plan gegen Ist“ rechnet mit der Abschlussbilanz. Ob die Zielkennzahl umgestellt wird, entscheidet die Balancing-Runde (Backlog B-7).
+
 ## Regeln
 
 - **Ein Worker rechnet genau eine Variante.** Die Stellschrauben werden gesetzt, bevor die Welt erzeugt wird, und nie zurückgenommen (`packages/sim/src/overrides.ts`). Der Weltgenerator hängt selbst an Stellschrauben; eine Welt aus der Basis darf deshalb nie für eine Variante weiterverwendet werden.
@@ -165,6 +217,8 @@ Eine Quelle für alle Auswertungen: `T` in `packages/data/src/lab/analyse.ts` (i
 | `packages/sim/src/strategy.ts` | fertige Strategien, Auswahl der Vereine, Lauf und Auswertung |
 | `packages/data/src/lab/policy.ts` | Strategie in der Startwelt umsetzen |
 | `scripts/simlab-strategie.ts` | Befehl `strategie` |
+| `packages/sim/src/plan.ts` | Plan gegen Ist: Sammeln je Verein und Saison, Auswertung je Liga |
+| `scripts/simlab-verein.ts` | Befehle `verein plan`, `verein lauf`, `verein tornado` |
 | `scripts/simlab-lib.ts` | gemeinsame Teile: Code-Stand, Worker-Bündel (esbuild), Verteilen |
 | `packages/data/src/lab/run.ts` | Kennzahlen je Saison sammeln (noch aus dem alten Labor) |
 

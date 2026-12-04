@@ -107,7 +107,7 @@ describe('Vereinsstrategien', () => {
   it('Auswertung: gepaart je Welt, „vorn ab Saison“ und Abschnitte', () => {
     expect(phases(15).map((p) => [p.from, p.to])).toEqual([[0, 3], [3, 10], [10, 15]]);
     expect(phases(2).length).toBe(1);
-    const pt = (place: number, balance: number): Point => ({ level: 1, out: false, place, ppg: 1.5, strength: 12, margin: 2, balance, income: 1000, frame: 500, fans: 50 });
+    const pt = (place: number, balance: number): Point => ({ level: 1, out: false, place, ppg: 1.5, strength: 12, margin: 2, balance, income: 1000, frame: 500, fans: 50, fill: 80, budget: 2000 });
     const res = (name: string, seed: number, places: number[]): StrategyResult => ({ configHash: 'x', seconds: 1, name, seed, wealth: 'mittel', clubs: [{ id: 'a', name: 'A', level: 1, series: places.map((p, i) => pt(p, 100 + i * (name === 'b' ? 10 : 0) + seed)) }] });
     const results = [1, 2, 3].flatMap((seed) => [res('a', seed, [5, 5, 5, 5, 5, 5]), res('b', seed, [7, 6, 5, 4, 3, 2 + seed / 10])]);
     const [t] = compareStrategies(results, 'a', 6);

@@ -15,9 +15,9 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { checkOverrides, compareStrategies, phases, SERIES, STRATEGIES, type Overrides, type SeriesKey, type StrategyJob, type StrategyResult, type Wealth } from '@ehm/sim';
+import { checkOverrides, compareStrategies, parseRule, phases, RULE_METRICS, SERIES, STRATEGIES, type Overrides, type Rule, type SeriesKey, type StrategyJob, type StrategyResult, type Wealth } from '@ehm/sim';
 import { AiPolicySchema } from '@ehm/schema';
-import { CACHE, ROOT, codeStand as stand, commitLabel, defaultWorkers, fmt, loadCalibration, pool, runWorker, sign, workerBundle } from './simlab-lib.ts';
+import { ROOT, cachedPool, codeStand as stand, commitLabel, defaultWorkers, fmt, loadCalibration, sign } from './simlab-lib.ts';
 
 const args = process.argv.slice(3);
 const opt = (k: string) => { const i = args.indexOf(k); if (i < 0) return undefined; const v = args[i + 1]; args.splice(i, 2); return v; };
@@ -27,6 +27,9 @@ if (flag('--liste')) {
   console.log('Fertige Strategien:');
   for (const [k, v] of Object.entries(STRATEGIES)) console.log(`  ${k.padEnd(24)} ${v.text}\n  ${''.padEnd(24)} ${JSON.stringify(v.policy)}`);
   console.log('\nEigene Strategie als JSON: {"name":"…", "youth":"min", "venue":"none", "office":"min", "staff":"min", "salary":0.9} – was fehlt, entscheidet die KI.');
+  console.log('Mit Regeln (nach jeder Saison geprüft): {"name":"vorsichtig","regeln":[{"wenn":"konto < 0.05","dann":{"office":"min","venue":"none"}},{"wenn":"konto > 0.3","dann":{"salary":1.1}}]}');
+  console.log('Kennzahlen für Regeln:');
+  for (const [k, v] of Object.entries(RULE_METRICS)) console.log(`  ${k.padEnd(12)} ${v}`);
   process.exit(0);
 }
 
@@ -45,10 +48,11 @@ for (const l of lagen) if (!['arm', 'mittel', 'reich'].includes(l)) throw new Er
 if (spiele !== 'engine' && spiele !== 'wuerfel') throw new Error('--spiele engine oder wuerfel');
 
 const parse = (x: string) => {
-  if (STRATEGIES[x]) return { name: x, policy: STRATEGIES[x].policy };
-  const raw = JSON.parse(existsSync(x) ? readFileSync(x, 'utf8') : x) as { name?: string };
-  const { name: n, ...rest } = raw;
-  return { name: n ?? 'eigen-' + createHash('sha1').update(JSON.stringify(rest)).digest('hex').slice(0, 6), policy: AiPolicySchema.strict().parse(rest) };
+  if (STRATEGIES[x]) return { name: x, policy: STRATEGIES[x].policy, rules: STRATEGIES[x].rules };
+  const raw = JSON.parse(existsSync(x) ? readFileSync(x, 'utf8') : x) as { name?: string; regeln?: Rule[] };
+  const { name: n, regeln, ...rest } = raw;
+  for (const r of regeln ?? []) { parseRule(r.wenn); AiPolicySchema.partial().strict().parse(Object.fromEntries(Object.entries(r.dann).filter(([, v]) => v !== null))); }
+  return { name: n ?? 'eigen-' + createHash('sha1').update(JSON.stringify(raw)).digest('hex').slice(0, 6), policy: AiPolicySchema.strict().parse(rest), rules: regeln };
 };
 const list = (args.length ? args : Object.keys(STRATEGIES)).map(parse);
 if (!list.some((s) => s.name === basis)) list.unshift(parse(basis));
@@ -58,24 +62,10 @@ const cal = spiele === 'wuerfel' ? loadCalibration() : null;
 const seeds = Array.from({ length: welten }, (_, i) => start + i);
 const commit = commitLabel();
 const codeStand = stand();
-const bundle = await workerBundle(codeStand);
-const dir = join(CACHE, `strategie-${codeStand}`);
-mkdirSync(dir, { recursive: true });
-
-const jobs: StrategyJob[] = lagen.flatMap((wealth) => seeds.flatMap((seed) => list.map((s) => ({ kind: 'strategie' as const, seed, seasons: saisons, name: s.name, policy: s.policy, wealth, cal: cal as StrategyJob['cal'], params }))));
-const fileOf = (j: StrategyJob) => join(dir, createHash('sha1').update(JSON.stringify([j.seed, j.seasons, j.policy, j.wealth, j.params, spiele, cal ? createHash('sha1').update(JSON.stringify(cal)).digest('hex') : ''])).digest('hex').slice(0, 16) + '.json');
-let fertig = 0;
+const jobs: StrategyJob[] = lagen.flatMap((wealth) => seeds.flatMap((seed) => list.map((s) => ({ kind: 'strategie' as const, seed, seasons: saisons, name: s.name, policy: s.policy, ...(s.rules?.length ? { rules: s.rules } : {}), wealth, cal: cal as StrategyJob['cal'], params }))));
 const t0 = Date.now();
 console.log(`Strategie-Lauf · ${list.length} Strategien × ${welten} Welten × ${lagen.length} Lage(n) × ${saisons} Saisons = ${jobs.length} Läufe · ${kerne} Worker · Spiele: ${spiele} · Code ${commit}`);
-const results = await pool(jobs, kerne, async (j): Promise<StrategyResult> => {
-  const file = fileOf(j);
-  let res: StrategyResult | null = null;
-  if (!frisch && existsSync(file)) { try { res = { ...(JSON.parse(readFileSync(file, 'utf8')) as StrategyResult), name: j.name }; } catch { /* neu rechnen */ } }
-  if (!res) { res = await runWorker<StrategyResult>(bundle, j); writeFileSync(file, JSON.stringify(res)); }
-  fertig++;
-  process.stderr.write(`  ${fertig}/${jobs.length} · ${j.name} · Welt ${j.seed} · ${j.wealth} (${Math.round((Date.now() - t0) / 1000)} s)\n`);
-  return res;
-});
+const results = (await cachedPool<StrategyJob, StrategyResult>('strategie', jobs, kerne, frisch, (j) => `${j.name} · Welt ${j.seed} · ${j.wealth}`)).map((r, i) => ({ ...r, name: jobs[i].name }));
 const sekunden = Math.round((Date.now() - t0) / 1000);
 
 const tables = compareStrategies(results, basis, saisons);
@@ -88,7 +78,7 @@ const md: string[] = [
   `- Code: ${commit}, Stand ${codeStand}, Rechenzeit ${sekunden} s auf ${kerne} Workern`,
   `- Bezugsstrategie: \`${basis}\`. Unterschiede sind gepaart je Welt (derselbe Verein, dieselbe Welt); in Klammern das 95-%-Intervall. **Fett** = Unterschied nachweisbar.`,
   '- Platz in der Pyramide: 1 = Erster der Liga 1; Ligen 2 und 3 zählen dahinter weiter. Kleiner ist besser.', '',
-  '## Strategien', '', ...list.map((s) => `- \`${s.name}\`: ${STRATEGIES[s.name]?.text ?? 'eigene Strategie'} \`${JSON.stringify(s.policy)}\``), '',
+  '## Strategien', '', ...list.map((s) => `- \`${s.name}\`: ${STRATEGIES[s.name]?.text ?? 'eigene Strategie'} \`${JSON.stringify(s.policy)}\`${s.rules?.length ? ' Regeln: `' + JSON.stringify(s.rules) + '`' : ''}`), '',
 ];
 for (const t of tables) {
   md.push(`## ${LAGE[t.wealth]}, Start in Liga ${t.level}`, '', `Vereine: ${t.clubs.join(', ')}`, '');

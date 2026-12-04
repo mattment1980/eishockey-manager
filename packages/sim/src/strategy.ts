@@ -3,14 +3,59 @@
  * Der Vergleich ist damit gepaart je Welt. Je Lauf bekommt ein Verein je Ligaebene die Strategie (die Ligen hängen nur über
  * Markt und Auf-/Abstieg zusammen). Erster Auftrag: Prüfung „nur Gehälter“ (Projekt `simulationsumgebung-v2-nachtrag.md`).
  */
-import { levelOfClub } from '@ehm/core';
+import { Rng, levelOfClub, updateClub, type MatchPlayer } from '@ehm/core';
 import { LAB } from '@ehm/data';
 import type { AiPolicy, World } from '@ehm/schema';
 import { applyOverrides, configHash, type Overrides } from './overrides.ts';
-import { quickPlayer, type Calibration } from './match/quick.ts';
+import { quickPlayer, quickResult, type Calibration } from './match/quick.ts';
 import { interval, mean, paired, type Paired } from './stats.ts';
 
-export interface Strategy { text: string; policy: AiPolicy }
+/**
+ * Regel einer Strategie (Stufe 2): „wenn …, dann …“. Geprüft wird nach jeder Saison vor der Sommerpause; alle zutreffenden Regeln
+ * ändern in ihrer Reihenfolge die Grundeinstellung für die nächste Saison (nicht dauerhaft – jede Saison wird neu geprüft).
+ * `wenn`: Kennzahl, Vergleich, Zahl – z. B. "konto < 0.05". `dann`: Felder der Strategie; `null` gibt ein Feld wieder der KI.
+ */
+export interface Rule { wenn: string; dann: { [K in keyof AiPolicy]?: AiPolicy[K] | null } }
+export interface Strategy { text: string; policy: AiPolicy; rules?: Rule[] }
+
+/** Kennzahlen für Regeln (Stand nach dem letzten Spiel der Saison) */
+export const RULE_METRICS = {
+  konto: 'Kontostand als Anteil am Etat (0.05 = 5 %)',
+  ueberschuss: 'Ergebnis der laufenden Saison als Anteil am Ertrag',
+  auslastung: 'mittlere Auslastung der Heimspiele (0–1)',
+  fans: 'Fanbasis (1–100)',
+  liga: 'Ligaebene (1–3)',
+  saison: 'laufende Nummer der Saison im Lauf (1, 2, …)',
+} as const;
+export type RuleMetric = keyof typeof RULE_METRICS;
+
+const RULE = /^\s*([a-zäöü]+)\s*(<=|>=|<|>|=)\s*(-?\d+(?:[.,]\d+)?)\s*$/i;
+export function parseRule(text: string): { metric: RuleMetric; op: string; value: number } {
+  const m = RULE.exec(text);
+  if (!m || !(m[1] in RULE_METRICS)) throw new Error(`Regel nicht lesbar: „${text}“ – erwartet z. B. "konto < 0.05" (Kennzahlen: ${Object.keys(RULE_METRICS).join(', ')})`);
+  return { metric: m[1] as RuleMetric, op: m[2], value: Number(m[3].replace(',', '.')) };
+}
+const holds = (v: number, op: string, x: number) => (op === '<' ? v < x : op === '>' ? v > x : op === '<=' ? v <= x : op === '>=' ? v >= x : v === x);
+
+export function ruleMetrics(world: World, clubId: string, seasonIndex: number): Record<RuleMetric, number> {
+  const c = world.clubs.find((x) => x.id === clubId)!;
+  let inc = 0, res = 0;
+  for (const m of c.finances.ledger) for (const v of Object.values(m.items)) { res += v; if (v > 0) inc += v; }
+  const gm = c.stadium.games, cap = Math.max(1, c.arena.capacity);
+  const fill = gm.length ? gm.reduce((t, x) => t + x.attendance.standing + x.attendance.seated + x.attendance.business, 0) / gm.length / cap : 0;
+  return { konto: c.finances.balance / Math.max(1, c.finances.budget), ueberschuss: inc ? res / inc : 0, auslastung: fill, fans: c.fanBase, liga: levelOfClub(world, clubId), saison: seasonIndex };
+}
+
+/** Grundeinstellung plus alle zutreffenden Regeln */
+export function policyWithRules(base: AiPolicy, rules: Rule[], metrics: Record<RuleMetric, number>): AiPolicy {
+  const p: Record<string, unknown> = { ...base };
+  for (const r of rules) {
+    const c = parseRule(r.wenn);
+    if (!holds(metrics[c.metric], c.op, c.value)) continue;
+    for (const [k, v] of Object.entries(r.dann)) { if (v === null) delete p[k]; else p[k] = v; }
+  }
+  return p as AiPolicy;
+}
 
 const MIN: Required<Pick<AiPolicy, 'youth' | 'venue' | 'office' | 'staff'>> = { youth: 'min', venue: 'none', office: 'min', staff: 'min' };
 const without = (k: keyof typeof MIN): AiPolicy => { const p: AiPolicy = { ...MIN }; delete p[k]; return p; };
@@ -47,11 +92,40 @@ export const SERIES = {
   income: { label: 'Ertrag (Tsd.)', digits: 0, better: 1 },
   frame: { label: 'Gehaltsrahmen (Tsd.)', digits: 0, better: 1 },
   fans: { label: 'Fanbasis', digits: 1, better: 1 },
+  fill: { label: 'Auslastung %', digits: 1, better: 1 },
+  budget: { label: 'Etat (Tsd.)', digits: 0, better: 1 },
 } as const;
 export type SeriesKey = keyof typeof SERIES;
 export type Point = Record<SeriesKey, number> & { level: number; out: boolean };
 
-export interface StrategyJob { kind: 'strategie'; seed: number; seasons: number; name: string; policy: AiPolicy; wealth: Wealth; cal: Calibration | null; params: Overrides }
+export interface StrategyJob {
+  kind: 'strategie'; seed: number; seasons: number; name: string; policy: AiPolicy; wealth: Wealth; cal: Calibration | null; params: Overrides;
+  /** Stufe 2: Regeln, die die Strategie nach jeder Saison anpassen */
+  rules?: Rule[];
+  /**
+   * Vorgegebener sportlicher Erfolg (Vereins-Rechner, Mehrjahreslauf): Der Verein gewinnt im Mittel diesen Anteil seiner Spiele,
+   * unabhängig vom Kader (nur mit gewürfelten Ergebnissen). So lässt sich ablesen, wohin Fanbasis, Konto und Etat bei festem Tabellenplatz laufen.
+   */
+  winShare?: number;
+}
+
+/** Siegquote für einen Tabellenplatz: Erster 72 %, Letzter 28 %, dazwischen gleichmäßig */
+export const winShareOfPlace = (place: number, teams = 14) => 0.72 - 0.44 * (Math.min(teams, Math.max(1, place)) - 1) / Math.max(1, teams - 1);
+
+/** Spielfunktion mit vorgegebener Siegquote für die gewählten Vereine; alle anderen Spiele wie `quickPlayer` */
+export function forcedPlayer(cal: Calibration, clubIds: Set<string>, winShare: number): MatchPlayer {
+  const normal = quickPlayer(cal);
+  return (input, ctx) => {
+    const home = clubIds.has(ctx.fixture.home), away = clubIds.has(ctx.fixture.away);
+    if (home === away) return normal(input, ctx);
+    const res = quickResult(input, levelOfClub(ctx.world, ctx.fixture.home), cal);
+    const want = new Rng(`platz:${input.seed}`).next() < winShare;
+    const won = (res.score[0] > res.score[1]) === home;
+    if (want === won) return res;
+    // Ergebnis spiegeln (die Spielerstatistik bleibt, wie sie ist – für Kasse, Fans und Tabelle zählen Sieger und Ergebnis)
+    return { ...res, score: [res.score[1], res.score[0]], periodScores: res.periodScores.map((p) => [p[1], p[0]] as [number, number]) };
+  };
+}
 export interface StrategyResult { configHash: string; seconds: number; name: string; seed: number; wealth: Wealth; clubs: { id: string; name: string; level: number; series: Point[] }[] }
 
 export function runStrategyJob(job: StrategyJob, onSeason?: (done: number, seconds: number) => void): StrategyResult {
@@ -59,11 +133,32 @@ export function runStrategyJob(job: StrategyJob, onSeason?: (done: number, secon
   applyOverrides(job.params);
   const hash = configHash();
   let picked: ReturnType<typeof pickClubs> = [];
+  if (job.winShare !== undefined && !job.cal) throw new Error('Vorgegebener Tabellenplatz geht nur mit gewürfelten Ergebnissen (--spiele wuerfel)');
+  for (const r of job.rules ?? []) parseRule(r.wenn);
+  let forced: MatchPlayer | null = null, seasonIndex = 0;
+  const base = job.cal ? quickPlayer(job.cal) : null;
+  const engine = !job.cal;
+  const player: MatchPlayer = (input, ctx) => (forced ?? base!)(input, ctx);
   const run = LAB.simulateLab('basis', job.seed, job.seasons, (_r, done, seconds) => onSeason?.(done, seconds), {
-    play: job.cal ? quickPlayer(job.cal) : undefined,
-    setup: (w) => { picked = pickClubs(w, job.wealth); return LAB.applyPolicies(w, Object.fromEntries(picked.map((c) => [c.id, job.policy]))); },
+    play: engine ? undefined : player,
+    setup: (w) => {
+      picked = pickClubs(w, job.wealth);
+      if (job.winShare !== undefined) forced = forcedPlayer(job.cal!, new Set(picked.map((c) => c.id)), job.winShare);
+      return LAB.applyPolicies(w, Object.fromEntries(picked.map((c) => [c.id, job.policy])));
+    },
+    // Stufe 2: Regeln nach jeder Saison prüfen, Strategie für den Sommer und die nächste Saison setzen
+    beforeSummer: !job.rules?.length ? undefined : (w) => {
+      seasonIndex++;
+      let x = w;
+      for (const c of picked) {
+        if (!x.clubs.some((k) => k.id === c.id && k.controller.type === 'ai')) continue;
+        const policy = policyWithRules(job.policy, job.rules!, ruleMetrics(x, c.id, seasonIndex));
+        x = updateClub(x, c.id, (k) => ({ ...k, controller: { ...k.controller, policy } }));
+      }
+      return x;
+    },
   });
-  type ClubRow = { id: string; lv: number; rank: number; ppg: number; balance: number; result: number; income: number; strength: number | null; fans: number; frame: number };
+  type ClubRow = { id: string; lv: number; rank: number; ppg: number; balance: number; result: number; income: number; strength: number | null; fans: number; frame: number; fill: number | null; budget: number };
   type Season = { leagues: { lv: number; teams: number }[]; clubs: ClubRow[] };
   const data = (run as unknown as { data: Season[] }).data;
   const clubs = picked.map((c) => ({
@@ -72,11 +167,11 @@ export function runStrategyJob(job: StrategyJob, onSeason?: (done: number, secon
       const all = s.leagues.reduce((t, l) => t + l.teams, 0);
       const row = s.clubs.find((x) => x.id === c.id);
       // nicht mehr in den drei Ligen (Zwangsabstieg in die Regionalliga): letzter Platz, übrige Werte fehlen
-      if (!row) return { level: 4, out: true, place: all + 1, ppg: NaN, strength: NaN, margin: NaN, balance: NaN, income: NaN, frame: NaN, fans: NaN };
+      if (!row) return { level: 4, out: true, place: all + 1, ppg: NaN, strength: NaN, margin: NaN, balance: NaN, income: NaN, frame: NaN, fans: NaN, fill: NaN, budget: NaN };
       const above = s.leagues.filter((l) => l.lv < row.lv).reduce((t, l) => t + l.teams, 0);
       return {
         level: row.lv, out: false, place: above + row.rank, ppg: row.ppg, strength: row.strength ?? NaN, margin: row.income > 0 ? (100 * row.result) / row.income : NaN,
-        balance: row.balance / 1000, income: row.income / 1000, frame: row.frame / 1000, fans: row.fans,
+        balance: row.balance / 1000, income: row.income / 1000, frame: row.frame / 1000, fans: row.fans, fill: row.fill === null ? NaN : 100 * row.fill, budget: row.budget / 1000,
       };
     }),
   }));
