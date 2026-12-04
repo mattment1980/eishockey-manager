@@ -1,5 +1,5 @@
 import type { World } from '@ehm/schema';
-import { humanComp, resetTried, decideDueApproaches, finishVenueBuilds, aiVenueSummer } from '@ehm/core';
+import { humanComp, resetTried, decideDueApproaches, finishVenueBuilds, aiVenueSummer, marketDay, addDays, onOrAfter } from '@ehm/core';
 import type { PhaseReport } from '@ehm/schema';
 import { OffseasonSchema } from '@ehm/schema';
 import {
@@ -20,8 +20,104 @@ export function offseasonPhase(world: World): number | null {
   return world.competitions.length && world.competitions.every((c) => c.finished) ? 0 : null;
 }
 
-/** Zur nächsten Phase der Sommerpause; nach der letzten beginnt die Saison. */
+// ---------------------------------------------------------------- Sommerpause in Tagen (Z-2)
+//
+// Die Phasen bleiben als Meilensteine (Inhalte unverändert), aber die Zeit läuft Tag für Tag (Markt, Heilung, Baustellen).
+// Termine nach drei Ankern (Konzept `sommerpause-neu.md`): eigenes letztes Spiel (T0), letztes Finale aller Ligen (L),
+// feste Daten ab dem Sommer. Saisonbilanz = Dienstag nach der Ligagala (Samstag nach L), Kaderplanung = T0 + 14 Tage
+// (frühestens am Tag nach der Saisonbilanz), danach die bisherigen festen Daten.
+
+/** Letztes gespieltes Datum aller Ligen bzw. eines Vereins in der zu Ende gehenden Saison */
+function lastPlayed(world: World, clubId?: string): string {
+  let last = '';
+  for (const c of world.competitions) for (const f of c.fixtures) {
+    if (!f.result || (clubId && f.home !== clubId && f.away !== clubId)) continue;
+    if (f.date > last) last = f.date;
+  }
+  return last || world.date;
+}
+
+/** Datum eines Meilensteins (Phase `idx`) der laufenden Sommerpause; nach der letzten Phase: erster Spieltag */
+export function milestoneDate(world: World, idx: number): string | null {
+  const cur = offseasonPhase(world);
+  if (cur === null) return null;
+  const oldSeason = OFFSEASON_PHASES[cur].newSeason ? world.season - 1 : world.season;
+  // Saisonstart: direkt nach der Vorbereitung; die Tage bis zum ersten Spieltag laufen im Wochenablauf (Training, Monate, Termine)
+  if (idx >= OFFSEASON_PHASES.length) return phaseDate(oldSeason, OFFSEASON_PHASES.length - 1);
+  const id = OFFSEASON_PHASES[idx].id;
+  if (id === 'end') return null;
+  if ((id === 'review' || id === 'talks') && !OFFSEASON_PHASES[cur].newSeason) {
+    const L = lastPlayed(world);
+    const gala = onOrAfter(addDays(L, 1), 6);
+    const review = addDays(gala, 3);
+    if (id === 'review') return review;
+    const human = humanClub(world);
+    const t0 = human ? lastPlayed(world, human.id) : L;
+    const talks = addDays(t0, 14);
+    return talks > review ? talks : addDays(review, 1);
+  }
+  return phaseDate(oldSeason, idx);
+}
+
+/** Tag der Ligagala (Samstag nach dem letzten Finale) – nur Anzeige */
+export function galaDate(world: World): string | null {
+  const cur = offseasonPhase(world);
+  if (cur === null || OFFSEASON_PHASES[cur].newSeason) return null;
+  return onOrAfter(addDays(lastPlayed(world), 1), 6);
+}
+
+/**
+ * Ein Tag der Sommerpause: Markt (täglich, KI-Runde montags), Heilung, Baustellen; erreicht das Datum den nächsten
+ * Meilenstein, läuft dessen Inhalt (bisherige Phasenlogik). Testspiele des Managers, die vor dem neuen Tag lagen, werden gespielt.
+ */
+export function offseasonDay(world: World): World {
+  const cur = offseasonPhase(world);
+  if (cur === null) return world;
+  const target = milestoneDate(world, cur + 1);
+  const next = addDays(world.date, 1);
+  if (!target || target <= world.date) return runMilestone(world);
+  let w: World = world.offseason ? world : { ...world, offseason: OffseasonSchema.parse({ phase: cur }) };
+  w = { ...w, date: next };
+  w = marketDay(w, world.date);
+  w = healInjuries(w, next);
+  w = finishVenueBuilds(w, next);
+  const human = humanClub(w);
+  if (human && OFFSEASON_PHASES[cur].newSeason) w = playDueTests(w, human.id, next);
+  return next >= target ? runMilestone(w) : w;
+}
+
+/** Zur nächsten Phase der Sommerpause (Tag für Tag bis zum Meilenstein); nach der letzten beginnt die Saison. */
 export function advanceOffseason(world: World): World {
+  const cur = offseasonPhase(world);
+  if (cur === null) return world;
+  let w = world;
+  for (let i = 0; i < 200; i++) {
+    w = offseasonDay(w);
+    if (offseasonPhase(w) !== cur) break;
+  }
+  return w;
+}
+
+/**
+ * „Weiter bis zum nächsten Ereignis“ in der Sommerpause (Einzelspieler): Tage laufen bis zum nächsten Meilenstein
+ * (dessen Inhalt läuft mit) oder bis zum Vortag eines eigenen Testspiels (dann live oder sofort spielbar).
+ */
+export function advanceSummerToNext(world: World, clubId: string): World {
+  const cur = offseasonPhase(world);
+  if (cur === null) return world;
+  let w = world;
+  for (let i = 0; i < 200; i++) {
+    const next = addDays(w.date, 1);
+    if (i > 0 && (w.offseason?.tests ?? []).some((t) => !t.result && t.date === next)) break;
+    w = offseasonDay(w);
+    if (offseasonPhase(w) !== cur) break;
+  }
+  void clubId;
+  return w;
+}
+
+/** Inhalt eines Meilensteins (bisherige Phasenlogik); Datum und Markt bis zum Meilenstein laufen vorher Tag für Tag */
+function runMilestone(world: World): World {
   const cur = offseasonPhase(world);
   if (cur === null) return world;
   const next = cur + 1;
@@ -36,7 +132,7 @@ export function advanceOffseason(world: World): World {
     return { ...w, offseason: null };
   }
   const ph = OFFSEASON_PHASES[next];
-  const target = phaseDate(oldSeason, next)!;
+  const target = milestoneDate(world, next) ?? phaseDate(oldSeason, next)!;
   const human = humanClub(world);
   const reports: Record<string, PhaseReport> = { ...(world.offseason?.reports ?? {}) };
   /** Bericht der neuen Phase für den Verein des Managers ablegen */
