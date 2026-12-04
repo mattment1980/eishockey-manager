@@ -2,7 +2,7 @@
 import { spawn } from 'node:child_process';
 
 const run = (kind: string) => new Promise<void>((resolve, reject) => {
-  const p = spawn('npx', ['tsx', 'scripts/test-fixtures.ts', kind], { stdio: 'inherit' });
+  const p = spawn('npx', ['tsx', 'scripts/test-fixtures.ts', kind], { stdio: 'inherit', shell: process.platform === 'win32' }); // Windows findet npx nur über die Shell
   p.on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`Testwelt ${kind} fehlgeschlagen (${code})`))));
 });
 
