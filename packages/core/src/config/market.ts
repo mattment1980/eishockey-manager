@@ -1,7 +1,7 @@
 /**
  * Stellschrauben: Markt, Verträge, Gehälter, Staff.
  * Genutzt in: market/ai.ts, market/labels.ts, market/valuation.ts, staff.ts.
- * Prüfen nach Änderung: pnpm check:params market (zusätzlich: pnpm sim seasons 10 und npx tsx scripts/econ-check.ts 4 2026).
+ * Prüfen nach Änderung: pnpm check:params market (zusätzlich: pnpm sim seasons 10 und pnpm simlab --welten 3 --saisons 4 --spiele wuerfel).
  * Reine Parameteränderung → eine Zeile im CHANGELOG.md (alter → neuer Wert, Anlass, Kennzahl).
  */
 import type { Perks, StaffRole } from '@ehm/schema';
@@ -43,7 +43,7 @@ export const STAFF_TERM_DISCOUNT = 0.03;
 
 /**
  * Gehaltsforderung (Jahresgehalt in €, vor dem Gehaltsfaktor der Liga). Stärke intern 1–200 (Anzeige ÷ 10).
- * Import = Ausländer: höheres Grundniveau. Prüfen: econ-check (Gehaltsrahmen), seasons.
+ * Import = Ausländer: höheres Grundniveau. Prüfen: pnpm simlab (Gehaltsrahmen ausgeschöpft), pnpm sim seasons.
  */
 export const SALARY = {
   /** Import: Gehalt bei Stärke 95 (Anzeige 9,5) und Zuschlag je Stärkepunkt darüber */
@@ -134,7 +134,7 @@ export const MARKET_PRICE = {
  * Zellen = Stärkeband × Positionsgruppe × Deutsch/Import. Angebot = vereinslose und auslaufende Spieler der Zelle,
  * Nachfrage = Vereine, die einen Spieler des Bandes bezahlen können und dort noch Bedarf haben.
  * Einmal je Transferfenster (Start der Kaderplanung, Saisonwechsel); sichtbar nur über Nachrichten.
- * Prüfen: pnpm check:params market und npx tsx scripts/wirtschaft-check.ts 6 2026.
+ * Prüfen: pnpm check:params market und pnpm simlab --welten 3 --saisons 4 --spiele wuerfel und pnpm simlab verein plan.
  */
 export const SCARCITY = {
   /** Untergrenzen der Bänder (Anzeige-Stärke): top = 12,5–14, elite = ab 14 */
@@ -155,7 +155,7 @@ export const SCARCITY = {
  * Vereinslose (S-17/W-11, Matthias 01.12.2026): Markt außerhalb der Blase.
  * Vereinslose wechseln mit einer kleinen Chance je Woche ins Ausland oder in andere Ligen und verschwinden aus der Welt
  * (market/abroad.ts). Ohne das stauten sich starke Ausländer über Jahre (≈ 200 mit Stärke ≥ 11 nach 5 Saisons).
- * Prüfen: npx tsx scripts/fa-check.ts 2026 5 und npx tsx scripts/balance-check.ts 2026 3 markt
+ * Prüfen: npx tsx scripts/fa-check.ts 2026 5
  */
 export const FREE_AGENTS = {
   /** Grundchance je Woche. Spanne 0,01–0,05 (0,02 ≈ 50 % Verbleib nach einem halben Jahr) */

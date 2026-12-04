@@ -68,7 +68,7 @@ Reihenfolge so, dass Punkte mit Wirkung auf Ergebnisse am Ende stehen.
 6. Termine (und Training) für die nächste Woche vorplanen
 7. Zuschauerstatistik in Liga › Teams (Heim/Auswärts, gesamt/Schnitt, Auslastung)
 8. Speichern aufräumen: Vorlage über `store/persistence.ts` (Vorarbeit für Paket 5)
-9. **Zuschauer erst am Spieltag** (Vorverkauf + Erwartung vorab, Tagesschwankung, Stimmung erst nach dem Spiel) – verändert Ergebnisse → danach `pnpm sim calibrate 10` und `npx tsx scripts/econ-check.ts 4 2026`
+9. **Zuschauer erst am Spieltag** (Vorverkauf + Erwartung vorab, Tagesschwankung, Stimmung erst nach dem Spiel) – verändert Ergebnisse → danach `pnpm sim calibrate 10` und früheres Skript `econ-check` (heute `pnpm simlab`)
 
 ## 5 · Mehrere Ligen
 

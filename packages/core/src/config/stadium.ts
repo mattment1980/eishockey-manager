@@ -1,7 +1,7 @@
 /**
  * Stellschrauben: Stadionbetrieb und Zuschauer.
  * Genutzt in: stadium/constants.ts.
- * Prüfen nach Änderung: pnpm check:params stadium (zusätzlich: npx tsx scripts/econ-check.ts 4 2026 (Auslastung ≈ 75–80 %, Heimvorteil Ø ≈ 0,04)).
+ * Prüfen nach Änderung: pnpm check:params stadium (zusätzlich: pnpm simlab --welten 3 --saisons 4 --spiele wuerfel (Auslastung ≈ 75–80 %, Heimvorteil Ø ≈ 0,04)).
  * Reine Parameteränderung → eine Zeile im CHANGELOG.md (alter → neuer Wert, Anlass, Kennzahl).
  */
 import type { ClubProfile, ClubStadium, StandValues } from '@ehm/schema';
@@ -83,7 +83,7 @@ export const ST = {
 
 /**
  * Nachfragefaktoren je Heimspiel (stadium/demand.ts): Anteile, die auf die Grundnachfrage aufgeschlagen werden
- * (0,18 = +18 %). Prüfen: econ-check (Auslastung ≈ 75–80 %).
+ * (0,18 = +18 %). Prüfen: pnpm simlab (Zielkennzahl Auslastung).
  */
 export const DEMAND = {
   /** Tabellenplatz: Spitze bis +½ dieses Werts, Ende bis −½ */

@@ -3,7 +3,7 @@
  * Jede Ausgabe hängt an einer Entscheidung und skaliert mit einem echten Kostentreiber; „normal“ ist so geeicht,
  * dass die Summe ungefähr der bisherigen Pauschale (Geschäftsstelle + Marketing, Spieltag, Reisen, Ausrüstung) entspricht.
  * Genutzt in: core/business/*, costs.ts, economy.ts, budget.ts, stadium/*.
- * Prüfen nach Änderung: pnpm check:params business (zusätzlich npx tsx scripts/econ-check.ts 4 2026).
+ * Prüfen nach Änderung: pnpm check:params business (zusätzlich pnpm simlab --welten 3 --saisons 4 --spiele wuerfel).
  * Reine Parameteränderung → eine Zeile im CHANGELOG.md (alter → neuer Wert, Anlass, Kennzahl).
  */
 

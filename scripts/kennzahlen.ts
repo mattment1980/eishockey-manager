@@ -17,7 +17,7 @@ w = playDays(w, 1000);
 
 const rows: Row[] = [];
 const add = (key: string, label: string, value: number, digits = 1, range?: [number, number]) => rows.push({ key, label, value, digits, range });
-// Zielbereiche für Tore, Heimsiege und Verlängerung kommen aus der einen Quelle (`T` in `data/lab/analyse.ts`)
+// Zielbereiche für Tore, Heimsiege, Verlängerung und Auslastung kommen aus der einen Quelle (`T` in `data/lab/analyse.ts`)
 const half = ([lo, hi]: [number, number]): [number, number] => [lo / 2, hi / 2];
 const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
 
@@ -36,9 +36,7 @@ for (const lv of [1, 2, 3]) {
   const clubs = w.clubs.filter((c) => c.matchplan && levelOfClub(w, c.id) === lv);
   if (!clubs.length) continue;
   const fill = avg(clubs.map((c) => avg(c.finances.attendance) / c.arena.capacity)) * 100;
-  // Ziele je Liga (W-14, Entscheidung Matthias 02.12.2026): ≈ 82 / 78 / 72 %
-  const FILL: Record<number, [number, number]> = { 1: [78, 86], 2: [74, 82], 3: [68, 76] };
-  add(`fill${lv}`, `Liga ${lv}: Auslastung %`, fill, 1, FILL[lv]);
+  add(`fill${lv}`, `Liga ${lv}: Auslastung %`, fill, 1, LAB.targetRange('fill', lv));
   const reps = clubs.flatMap((c) => c.stadium.games);
   add(`edge${lv}`, `Liga ${lv}: Heimvorteil Ø`, avg(reps.map((g) => g.homeEdge)), 3, [0.035, 0.045]);
   add(`result${lv}`, `Liga ${lv}: Saisonergebnis Ø (T€)`, avg(clubs.map((c) => c.finances.ledger.reduce((t, m) => t + Object.values(m.items).reduce((a, b) => a + b, 0), 0))) / 1000, 0);

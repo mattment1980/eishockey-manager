@@ -55,7 +55,7 @@ Neu: `POS_FIT_SIDE` 0,97 (LW ↔ RW, LD ↔ RD), `POS_FIT_C_TO_W` 0,96, `POS_FIT
 
 ## Balancing M-02 (01.12.2026)
 
-Torhüterwechsel nach Gegentoren, Tagesform 0,08 / Torhüterform 0,10, Torwahrscheinlichkeit × 0,96, `HOME_CROWD` 0,02. `pnpm sim calibrate 10`: Tore 2,94, Schüsse 29,5, Corsi 57,4, Fangquote 90,4 %, Überzahlquote 17,8 %, Heimsiege 54,3 %, Verlängerung 16,0 %, Ein-Tor-Spiele 14,5 %, Corsi > 2:1 18,7 % – die letzten drei weiter verzerrt, weil die Kalibrierung über alle Ligen paart (X-09). Maßgeblich für das Balancing ist jetzt `scripts/balance-check.ts` (echte Saisons je Liga): Liga 1 Tore/Spiel 5,7–6,2, Verlängerung 19–22 %, Ein-Tor-Spiele (inkl. OT) 38–40 %, Streuung 1,1–1,2.
+Torhüterwechsel nach Gegentoren, Tagesform 0,08 / Torhüterform 0,10, Torwahrscheinlichkeit × 0,96, `HOME_CROWD` 0,02. `pnpm sim calibrate 10`: Tore 2,94, Schüsse 29,5, Corsi 57,4, Fangquote 90,4 %, Überzahlquote 17,8 %, Heimsiege 54,3 %, Verlängerung 16,0 %, Ein-Tor-Spiele 14,5 %, Corsi > 2:1 18,7 % – die letzten drei weiter verzerrt, weil die Kalibrierung über alle Ligen paart (X-09). Maßgeblich für das Balancing ist jetzt früheres Skript `balance-check` (heute `pnpm simlab`) (echte Saisons je Liga): Liga 1 Tore/Spiel 5,7–6,2, Verlängerung 19–22 %, Ein-Tor-Spiele (inkl. OT) 38–40 %, Streuung 1,1–1,2.
 
 ## Balancing 2 / M-05 und X-09 (01.12.2026)
 

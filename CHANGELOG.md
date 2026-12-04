@@ -4,6 +4,12 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 04.12.2026 **Aufräumen, Schritt 4 (X-17c): Prüfskripte ausgemistet** (Zweig `aufraeumen-4`, **nicht online**; nur Werkzeuge und Doku, Spiel unverändert):
+  - **Gelöscht** (Entscheidung Matthias): `scripts/wirtschaft-check.ts`, `playoff-check.ts`, `league-check.ts`, `geldfluss.ts`, `balance-check.ts`, `econ-check.ts` – was sie zeigten, liefert `pnpm simlab` mit Intervall und Dashboard (Welt-Lauf, `verein plan`, `spiel`).
+  - **Neue Zielkennzahl „Auslastung der Heimspiele“** in `T` (Liga 1/2/3: 78–86 / 74–82 / 68–76 %, W-14); `scripts/kennzahlen.ts` liest den Bereich von dort.
+  - Prüfhinweise in den Config-Dateien, `scripts/check.ts` und der Doku auf `pnpm simlab` umgestellt; Messangaben in Fachdokumenten nennen das frühere Skript.
+  - Nicht ersetzt: Vergleich zweier Code-Stände nach Vereinstyp (`geldfluss`), Markt-Modus von `balance-check` (ab welchem Gehaltsfaktor ein starker Spieler eine Liga tiefer geht).
+
 - 04.12.2026 **Aufräumen, Schritt 3 (X-17c, Architektur-Review 4)** (online 04.12.2026, Zweig `aufraeumen-3`, Rücksprungpunkt `release/v1.22`; reiner Umbau, Spielverhalten unverändert):
   - **`seasonTransition` in elf benannte Schritte zerlegt** (`data/transition.ts`): Wechsel eröffnen (Archiv, Auf-/Abstieg) → Verträge → neue Vereinslose → Fans → Welt der neuen Saison → Ligen setzen → Ausländerlimit → Kader auffüllen → Scouting → Sommer-Ausgleich → Saison beginnen. Die Hauptfunktion ist jetzt zwölf Zeilen lang und liest sich als Ablauf; gemeinsamer Stand (`Transition`: Zufall, Meldungen, Ligazuordnung) wird durchgereicht. Vorher 294 Zeilen in einer Funktion, jetzt ist der längste Schritt `settleContracts` mit 64 Zeilen.
   - **Prüfung:** `pnpm check:full --umbau` grün (312 Tests), Fingerabdruck gleich der Basis; zusätzlich zwei Welten über vier Saisons (mit Auf-/Abstieg und Sanierungsfällen) vor und nach dem Umbau gerechnet – Ergebnisse Bit für Bit gleich.

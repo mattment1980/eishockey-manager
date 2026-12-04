@@ -201,6 +201,11 @@ Die Zielkennzahl „Jahresüberschuss in % vom Umsatz“ des Welt-Laufs (`result
 | `scripts/labor-serie.ts` (zwei Vereine n-mal, Stufen eines Parameters) | `pnpm simlab spiel liga1\|spiegel1 '<variante>'` |
 | Entwickler-Labor im Hauptmenü | entfällt; Dashboard im Ergebnisordner |
 | `betrieb-report.ts`, `stadion-report.ts` mit `/tmp/langzeit` | dieselben Skripte mit `sim-ergebnisse/<name>/laeufe` |
+| `econ-check` (Auslastung, Gehaltsrahmen je Liga) | Welt-Lauf: Zielkennzahlen „Auslastung der Heimspiele“ und „Gehaltsrahmen ausgeschöpft“ je Liga |
+| `wirtschaft-check`, `playoff-check` (Ergebnis, Sanierungsfälle, Wert der Play-offs) | Welt-Lauf (Ergebnis, Verlustvereine, Sanierung) und `pnpm simlab verein plan` (Plan gegen Ist nach Tabellenplatz) |
+| `league-check` (Stärke und Entwicklung je Liga) | Welt-Lauf: Stärke-Drift, Stärke je Liga, Aufsteiger halten die Klasse |
+| `balance-check` (Tore, Verlängerung, Favoritensiege) | `pnpm simlab spiel liga1` und `pnpm kennzahlen` |
+| `geldfluss` (Vergleich zweier Code-Stände nach Vereinstyp) | nicht ersetzt; Varianten vergleicht der Welt-Lauf, Code-Stände nur über zwei Läufe mit `--name` |
 
 ## Regeln
 

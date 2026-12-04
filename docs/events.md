@@ -104,7 +104,7 @@ Beide Werte laufen von 0 bis 100, normal ist 50.
 - **Zufallsereignisse:** gleicher Rhythmus wie beim Manager; die KI entscheidet sofort – zur Hälfte die Standardantwort (`EVT.AI_FALLBACK`), sonst eine andere.
 - **Spieltagsaktionen:** Lichtshow zum Saisonauftakt, Fan-Tag im Derby, Business-Spieltag bei offenen Pflichtterminen jedes 8. Heimspiel (`aiAction`, `ST.AI_PROMO_EVERY`).
 - Ergebnisse stehen im Vereinsleben der KI-Vereine, erscheinen aber nicht in den Nachrichten des Managers.
-- **Ausgleich:** Die Fanstimmung pendelt stärker zur Mitte zurück (`EVT.FANS_REVERT` 0,05 statt 0,02 je Spiel). Wirtschaftsprüfung (`scripts/econ-check.ts 4 2026`): Auslastung 79,8–80,9 % (vorher 78,4–79,3 %), Heimvorteil Ø 0,041 (vorher 0,040), Saisonergebnis Ø 490–560 T€ statt 285–350 T€ – vor allem, weil KI-Vereine jetzt Sponsoren-Pflichttermine erfüllen (Sponsoreneinnahmen +10 bis +15 %). Langzeit-Balance (`pnpm sim seasons 10`) unverändert.
+- **Ausgleich:** Die Fanstimmung pendelt stärker zur Mitte zurück (`EVT.FANS_REVERT` 0,05 statt 0,02 je Spiel). Wirtschaftsprüfung (früheres Skript `econ-check` (heute `pnpm simlab`)): Auslastung 79,8–80,9 % (vorher 78,4–79,3 %), Heimvorteil Ø 0,041 (vorher 0,040), Saisonergebnis Ø 490–560 T€ statt 285–350 T€ – vor allem, weil KI-Vereine jetzt Sponsoren-Pflichttermine erfüllen (Sponsoreneinnahmen +10 bis +15 %). Langzeit-Balance (`pnpm sim seasons 10`) unverändert.
 
 ## Offen / Ideen für später
 
