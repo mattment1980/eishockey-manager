@@ -17,7 +17,7 @@ Stand: 04.12.2026, nach Z-5 · Erledigtes steht im `CHANGELOG.md`, Konzepte in d
 
 - **Eine Liste:** nur diese Datei. Konzeptdokumente enthalten nur Konzept und Entscheidungen. `docs/uebergabe.md` verweist nur auf Fach 1. Erledigtes kommt ins `CHANGELOG.md` und wird hier gestrichen.
 - **Nur Entwicklung des Spiels:** Tests mit Testspielern plant Matthias separat.
-- **Eintrag:** `Kennung · Titel · Größe (S/M/L) · Verweis`, Details höchstens ein bis zwei Sätze. Kennungen bleiben fest, auch wenn ein Punkt das Fach wechselt. Neue Kennung = nächste freie Nummer im Bereich (zuletzt vergeben: E-05, G-10, L-09, M-08, S-29, T-22, W-16, X-17).
+- **Eintrag:** `Kennung · Titel · Größe (S/M/L) · Verweis`, Details höchstens ein bis zwei Sätze. Kennungen bleiben fest, auch wenn ein Punkt das Fach wechselt. Neue Kennung = nächste freie Nummer im Bereich (zuletzt vergeben: E-05, G-10, L-09, M-08, S-30, T-22, W-16, X-17).
 - **Bereiche:** W Wirtschaft · L Live-Spiel · E Events · S Spiel/Kader/Markt · M Spielsimulation · G Grafik/Sound · T Tutorial/UX · X Technik/Doku
 - **Priorität:** Fach 1 → 2 → 3 → 4. Balancing-Issue = Spiel funktioniert, wirkt aber unrealistisch: erst messen (Kennzahl + Zielwert), dann Stellschraube drehen.
 - **Ablauf:** Am Sitzungsende neue Punkte einsortieren. Zu Beginn jeder Lieferung kurze Triage mit Matthias (was rückt von 5 nach 4, von 4 nach 1, was fliegt raus).
@@ -43,7 +43,10 @@ Stand: 04.12.2026, nach Z-5 · Erledigtes steht im `CHANGELOG.md`, Konzepte in d
 **X-17 Aufräum-Block** (Architektur-Review 4, Projekt `architektur-review-4.md`; Entscheidung Matthias 04.12.2026: vor W-15 und S-22; reine Umbauten, Fingerabdruck bleibt gleich):
 - **X-17a** Tote Teile, Zielwerte an eine Stelle, `policyOf` überall, Doku kürzen · S — online 04.12.2026 (Rücksprungpunkt `release/v1.20`)
 - **X-17b** Eingaben an einer Stelle (`data/commandList.ts`, `runCommand`) mit Vereinsprüfung; Nachschlage-Helfer `clubOf`/`rosterOf` · M–L — online 04.12.2026 (Rücksprungpunkt `release/v1.21`). Rest: `prepareMatchday`, `coachTalks`, `lastChance` bestimmen den Verein noch selbst (für mehrere Manager umstellen); Fehlermeldungen der Eingaben in der Oberfläche anzeigen (heute still verworfen)
-- **X-17c** `seasonTransition` (`data/transition.ts`) in benannte Schritte zerlegen; Prüfskripte ausmisten (je Skript: ersetzt durch `pnpm simlab` oder eigene Aufgabe – Liste an Matthias vor dem Löschen) · M
+- **X-17c** `seasonTransition` in elf benannte Schritte zerlegt · M — online 04.12.2026 (Rücksprungpunkt `release/v1.22`). **Prüfskripte ausmisten – Vorschlag, wartet auf Entscheidung Matthias:**
+  - *Löschen, weil `pnpm simlab` dasselbe mit Intervall und Dashboard liefert:* `wirtschaft-check` (→ Welt-Lauf, `verein plan`), `playoff-check` (→ `verein plan`, Zeile Playoff-Ticketing), `league-check` (→ Welt-Lauf: Stärke, Meister; Rechenzeit → `perf-check`), `geldfluss` (→ `verein plan`), `balance-check` (→ `simlab spiel`, Welt-Lauf)
+  - *Löschen nach einer kleinen Ergänzung:* `econ-check` – vorher „Auslastung je Liga“ als Zielkennzahl in `T` aufnehmen (steht heute nur in `kennzahlen.ts`); 16 Verweise in Config-Kommentaren und Doku umstellen
+  - *Behalten (eigene Aufgabe):* `check`, `kennzahlen`, `fingerprint`, `perf-check`, `test-fixtures`, `event-check`, `commentary-check`, `magazin-check`, `noten-check`, `lineup-check`, `fa-check` (Vereinslose: wer bleibt liegen), `betrieb-report`, `stadion-report` (lesen die Rohdaten eines Welt-Laufs), `pnpm sim` (`calibrate` hat Engine-Kennzahlen, die es sonst nirgends gibt)
 - Mit dem jeweiligen Paket, nicht im Block: `LiveMatch`, `Matchday`, `narrator.read` zerlegen; Programm in Teilen laden (App-Version); `'DE'` → `homeNation` als erster Schritt von S-22; Feld `investments.marketing` beim nächsten Formatwechsel streichen
 
 *Beobachten (Balancing-Runde):* Z-4 Kennzahlen Liga 1 Saisonergebnis Ø 753 → 500 T€ (eine Welt; Labor nur −0,2 Prozentpunkte).
@@ -54,6 +57,7 @@ Stand: 04.12.2026, nach Z-5 · Erledigtes steht im `CHANGELOG.md`, Konzepte in d
 
 **Paket „Kleinigkeiten“** (neu sammeln; erstes Paket fertig 04.12.2026, siehe CHANGELOG):
 
+- **S-30** Saisonwechsel: Meldung „Neu dabei: … steigt aus der Regionalliga auf“ geht verloren (wird erzeugt, nachdem die Meldungen in die neue Welt kopiert sind; `applyLeagueMoves` in `data/transition.ts`) · S
 - **X-15** `exitTalks.ts` hält eine eigene Kopie der erwarteten Eiszeiten (`EXPECTED_TOI`, gleiche Werte wie `MORALE.EXPECTED_TOI`) – auf die Stellschraube umstellen · S (Fund aus der Prüfung der Simulationsumgebung)
 - **X-16** Simulationsumgebung, Reste nach Lieferung 6: Prüfung „nur Gehälter“ rechnen und Schwellen festlegen; Strategie-Hebel Ticketpreise und Kaderpolitik; Knoten unterhalb der Buchungsarten im Vereins-Rechner (Nachfrage, Dauerkarten); `data/lab` nach `packages/sim` umziehen; Rest des Tempo-Umbaus (KI-Markt) nur bei Bedarf · M · `docs/simlab.md`
 - **G-07** Stadtbilder für die 26 Oberliga-Städte (bis dahin Typ-Bilder) · S — *wartet auf Bilder von Matthias*, sonst ohne G-07 liefern.

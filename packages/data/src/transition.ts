@@ -21,6 +21,24 @@ const isImport = (p: Player) => !p.nationalities.includes('DE');
  * Die Spielerentwicklung selbst passiert vorher im Sommerschritt (Sommerpause, Phase „Sommertraining“).
  */
 export function seasonTransition(input: World): World {
+  // Die Reihenfolge der Schritte ist Teil des Spielverhaltens (gemeinsamer Zufall `t.rng`, Meldungen in `t.news`) – nicht umstellen.
+  const t = openTransition(input);
+  const players = addFreeAgents(t, settleContracts(t));
+  const fans = fanChanges(t);
+  let w = newSeasonWorld(t, players);
+  w = applyLeagueMoves(t, w);
+  w = enforceImportLimits(t, w);
+  w = fillRosters(t, w);
+  w = refreshScouting(w);
+  w = summerReset(t, w, fans);
+  return startNewSeason(t, w);
+}
+
+/** Gemeinsamer Stand aller Schritte des Saisonwechsels */
+type Transition = ReturnType<typeof openTransition>;
+
+/** Schritt 1: Saison archivieren, Auf- und Abstieg samt Zwangsabstiegen bestimmen und melden */
+function openTransition(input: World) {
   // Abgeschlossene Saison archivieren (Tabelle, Teamstatistik, Spielerkarrieren)
   const world = archiveSeason(input);
   const old = world.season;
@@ -62,8 +80,13 @@ export function seasonTransition(input: World): World {
     say(m.kind === 'up' ? `Aufstieg: ${name} spielt künftig in der ${to}.` : `Abstieg: ${name} muss in die ${to}.`, human.has(m.clubId));
   }
   const toRegional = new Set(lg.moves.filter((m) => !world.leagues.find((l) => l.id === m.to)?.playable).map((m) => m.clubId));
+  return { world, old, next, rng, gen, human, clubName, news, date, say, place, failed, lg, bankrupt, stepFactor, levelOf, oldLevel, newLevel, toRegional };
+}
 
-  let players: Player[] = [];
+/** Schritt 2: Verträge der Spieler – Versprechen, Klauseln, auslaufende und neue Verträge, Karriereenden */
+function settleContracts(t: Transition): Player[] {
+  const { world, old, next, rng, human, clubName, say, place, oldLevel, newLevel, toRegional } = t;
+  const players: Player[] = [];
   for (const p0 of world.players) {
     let p = p0;
     let contract = p.contract;
@@ -124,7 +147,13 @@ export function seasonTransition(input: World): World {
     }
     players.push({ ...p, contract, nextContract });
   }
+  return players;
+}
 
+/** Schritt 3: neue Vereinslose (Rückkehrer, Ausländer); der Markt läuft nicht über */
+function addFreeAgents(t: Transition, settled: Player[]): Player[] {
+  const { world, next, rng, gen, lg } = t;
+  let players = settled;
   // Neue Vereinslose (Rückkehrer, Ausland, Nachwuchs anderer Ligen) – Menge und Niveau nach Anzahl der Ligen
   const positions: Position[] = ['C', 'LW', 'RW', 'LD', 'RD', 'G'];
   const fresh: Player[] = [];
@@ -174,7 +203,12 @@ export function seasonTransition(input: World): World {
     const drop = new Set(free.slice(cap).map((p) => p.id));
     players = players.filter((p) => !drop.has(p.id));
   }
+  return players;
+}
 
+/** Schritt 4: Fanbasis und Fansegmente (Stand vor dem Wechsel), mit Meldungen an den Manager */
+function fanChanges(t: Transition) {
+  const { world, human, say, lg } = t;
   // Fanbasis: volle Hallen, Erfolg, Stimmung und Familienaktionen lassen sie wachsen (Stand vor dem Wechsel)
   const fanBase = new Map(world.clubs.map((c) => [c.id, fanBaseChange(world, c)]));
   for (const c of world.clubs) {
@@ -188,8 +222,20 @@ export function seasonTransition(input: World): World {
     const fc = fansNext.get(c.id)!;
     if (human.has(c.id) && fc.notes.length) say(`Fans: ${fc.notes.join(', ')}.`, true);
   }
-  let w: World = { ...world, season: next, date: `${next}-08-01`, players, market: { ...structuredClone(EMPTY_MARKET), news: [...news, ...world.market.news].slice(0, 120), credibility: world.market.credibility, priceIndex: world.market.priceIndex, scarcity: world.market.scarcity, scarcityWindow: world.market.scarcityWindow } };
+  return { fanBase, fansNext };
+}
 
+/** Schritt 5: Welt der neuen Saison – Datum, Spieler, leerer Markt mit den Meldungen des Wechsels */
+function newSeasonWorld(t: Transition, players: Player[]): World {
+  const { world, next, news, date } = t;
+  const w: World = { ...world, season: next, date: `${next}-08-01`, players, market: { ...structuredClone(EMPTY_MARKET), news: [...news, ...world.market.news].slice(0, 120), credibility: world.market.credibility, priceIndex: world.market.priceIndex, scarcity: world.market.scarcity, scarcityWindow: world.market.scarcityWindow } };
+  return w;
+}
+
+/** Schritt 6: Ligen setzen (Etat, Sponsoren, Lizenzfrist), Folgen für den Manager, neue Vereine aus der Regionalliga */
+function applyLeagueMoves(t: Transition, w0: World): World {
+  const { next, rng, gen, human, clubName, say, failed, lg, bankrupt, stepFactor, levelOf, toRegional } = t;
+  let w = w0;
   // Ligen setzen, Regionalliga-Absteiger ohne Personal, neue Vereine aus der Regionalliga
   w = {
     ...w,
@@ -215,6 +261,13 @@ export function seasonTransition(input: World): World {
     say(`Neu dabei: ${made.club.name} steigt aus der Regionalliga in die ${n.league.name} auf.`, false);
   }
   if (lg.newcomers.length || lg.moves.length) w = ensureStadium(w);
+  return w;
+}
+
+/** Schritt 7: Ausländer über dem Limit der neuen Liga verlieren ihre Lizenz */
+function enforceImportLimits(t: Transition, w0: World): World {
+  const { human, date } = t;
+  let w = w0;
   // Ausländer über dem Limit der neuen Liga: KI gibt die schwächsten frei (der Manager wählt vorher in der Kaderplanung)
   for (const club of w.clubs) {
     const lim = rulesOfLeague(w, club.leagueId).importSlotsRoster;
@@ -227,7 +280,13 @@ export function seasonTransition(input: World): World {
     if (human.has(club.id)) for (const p of imps.slice(lim)) w.market.news.unshift({ date, text: `${p.firstName} ${p.lastName} verliert seine Ausländerlizenz (neue Liga: ${lim} Lizenzen) und ist vereinslos.`, kind: 'info', mine: true, topic: 'summer' });
     w = { ...w, players: w.players.map((p) => (out.has(p.id) ? { ...p, contract: null } : p)) };
   }
+  return w;
+}
 
+/** Schritt 8: Kader auffüllen (Markt oder Nachwuchs), Restgeld der KI einsetzen, Aufstellungen erneuern */
+function fillRosters(t: Transition, w0: World): World {
+  const { next, rng, gen, human, date } = t;
+  let w = w0;
   // Kader auffüllen (nur Vereine mit Spielbetrieb)
   const playableLeague = new Set(w.leagues.filter((l) => l.playable).map((l) => l.id));
   for (const club of w.clubs) {
@@ -278,7 +337,12 @@ export function seasonTransition(input: World): World {
       }
     }
   }
+  return w;
+}
 
+/** Schritt 9: Scouting – neue Spieler erfassen, Beobachtungslisten bereinigen */
+function refreshScouting(w0: World): World {
+  let w = w0;
   // Scouting: neue Spieler erfassen
   const scouting = { ...w.scouting };
   for (const [clubId, st] of Object.entries(scouting)) {
@@ -290,7 +354,14 @@ export function seasonTransition(input: World): World {
     scouting[clubId] = { ...st, knowledge, watch: st.watch.filter((id) => w.players.some((p) => p.id === id)) };
   }
   w = { ...w, scouting };
+  return w;
+}
 
+/** Schritt 10: Sommer-Ausgleich – Moral, Chemie, Staff-Verträge, Fanbasis und Stimmung */
+function summerReset(t: Transition, w0: World, fans: ReturnType<typeof fanChanges>): World {
+  const { next, failed } = t;
+  const { fanBase, fansNext } = fans;
+  let w = w0;
   // Sommerpause: Moral pendelt sich ein, neue Reihen bekommen Vorbereitungs-Chemie
   w = { ...w, players: w.players.map((p) => ({ ...p, condition: { ...p.condition, morale: Math.round((p.condition.morale + 60) / 2) } })) };
   const seedRng = new Rng(w.seed + next * 7);
@@ -301,6 +372,12 @@ export function seasonTransition(input: World): World {
   w = { ...w, clubs: w.clubs.map((c) => ({ ...c, fanBase: Math.round(Math.max(1, Math.min(100, c.fanBase + (fanBase.get(c.id)?.delta ?? 0))) * 10) / 10, fans: fansNext.get(c.id)?.fans ?? c.fans,
     // Ruf bei Sponsoren nach Zwangsabstieg/Insolvenz
     sponsors: failed.includes(c.id) ? { ...c.sponsors, stainUntil: next + MARKET_VALUE.STAIN_SEASONS - 1 } : c.sponsors, mood: { fans: Math.round(50 + (c.mood.fans - 50) * 0.6), sponsors: Math.round(50 + (c.mood.sponsors - 50) * 0.6) }, events: { ...c.events, attendance: null, gameOfSeason: null, pending: null, plan: [] } })) };
+  return w;
+}
+
+/** Schritt 11: Saison beginnen – Spielplan und Finanzen, neue Vereine einpassen, Marktpreise, Knappheit, Gesichter */
+function startNewSeason(t: Transition, w: World): World {
+  const { world, next, human } = t;
   // Neue Vereine aus der Regionalliga: Startverträge in ihren Gehaltsrahmen einpassen (wie beim Weltaufbau)
   const newClubs = new Set(w.clubs.filter((c) => !world.clubs.some((x) => x.id === c.id)).map((c) => c.id));
   const started = beginSeason(w, w.seed + next);
