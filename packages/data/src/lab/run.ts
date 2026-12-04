@@ -22,6 +22,35 @@ export interface LabOptions {
   onSeasonClosed?: (w: World, season: number) => void;
 }
 
+type ClubBooks = { id: string; lv: number; result: number; income: number; pers: number };
+type LeagueBooks = { lv: number; income: number; expense: number; personnel: number };
+
+/** Ertrag, Kosten und Personalkosten aus Buchungen (Posten → Betrag, Ertrag positiv) */
+const PERSONNEL = ['salaries', 'perks', 'staff', 'bonus', 'social'];
+function sumItems(list: Record<string, number>[]): { ci: number; ce: number; cp: number } {
+  let ci = 0, ce = 0, cp = 0;
+  for (const items of list) for (const [k, v] of Object.entries(items)) {
+    if (v > 0) ci += v; else { ce -= v; if (PERSONNEL.includes(k)) cp -= v; }
+  }
+  return { ci, ce, cp };
+}
+
+/**
+ * B-7 (Matthias 04.12.2026): Jahresüberschuss, Ertrag und Personalkosten aus der Abschlussbilanz (`finances.history`, alle zwölf
+ * Monate einschließlich Sommer: Abfindungen, Bauten, Ereignisse) statt aus dem Monatsbuch nach dem letzten Spiel.
+ * Vereine ohne Abschlussbilanz (Insolvenz, aus den drei Ligen gefallen) behalten den Stand nach dem letzten Spiel.
+ */
+function closeBooks(w: World, season: number, clubs: ClubBooks[], leagues: LeagueBooks[]): void {
+  for (const c of clubs) {
+    const h = clubOf(w, c.id)?.finances.history.find((x) => x.season === season);
+    if (!h) continue;
+    const { ci, ce, cp } = sumItems([h.items]);
+    const lg = leagues.find((l) => l.lv === c.lv);
+    if (lg) { lg.income += ci - c.income; lg.expense += ce - (c.income - c.result); lg.personnel += cp - c.pers; }
+    c.result = ci - ce; c.income = ci; c.pers = cp;
+  }
+}
+
 export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabRun, done: number, seconds: number) => void, opts: LabOptions = {}): LabRun {
   let w: World = generateWorld(seed);
   if (opts.setup) w = opts.setup(w);
@@ -87,8 +116,8 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
     }
 
     // Saisonende: Tabellen, Meister, Finanzen
-    const leagues: unknown[] = [];
-    const clubsOut: unknown[] = [];
+    const leagues: (LeagueBooks & Record<string, unknown>)[] = [];
+    const clubsOut: (ClubBooks & Record<string, unknown>)[] = [];
     for (const lv of levels) {
       const g0 = L[lv];
       const cs = clubsOf(w, lv);
@@ -98,11 +127,8 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
       const champs = [...new Set(leagueIds.map((lid) => compOfLeague(w, lid)?.champion).filter(Boolean) as string[])];
       let inc = 0, exp = 0, pers = 0, neg = 0, bal = 0, pay = 0, sal = 0;
       for (const c of cs) {
-        let ci = 0, ce = 0;
-        for (const m of c.finances.ledger) for (const [k, v] of Object.entries(m.items)) {
-          if (v > 0) ci += v; else { ce -= v; if (['salaries', 'perks', 'staff', 'bonus', 'social'].includes(k)) pers -= v; }
-        }
-        inc += ci; exp += ce;
+        const { ci, ce, cp } = sumItems(c.finances.ledger.map((m) => m.items));
+        inc += ci; exp += ce; pers += cp;
         bal += c.finances.balance;
         if (c.finances.balance < 0) neg++;
         const pr = payrollOf(w, c.id); pay += pr.players + pr.staff; sal += c.finances.salaryBudget;
@@ -128,7 +154,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
           opRent: vv?.operatorRent ?? 0,
           items: Object.fromEntries(['sales', 'marketing', 'fancare', 'office', 'mediaTeam', 'mediaOwn', 'security', 'gameday', 'travel', 'equipment', 'fines', 'merch', 'youth', 'fees', 'arena'].map((k) => [k, Math.round(items[k] ?? 0)])),
         } : null;
-        clubsOut.push({ biz, venue, id: c.id, lv, rank: row + 1, of: rows.length, ppg: rr ? rr.pts / Math.max(1, rr.gp) : 0, balance: c.finances.balance, result: ci - ce, income: ci, strength: clubStrength[c.id] ?? null, budget: c.finances.budget, youth: c.investments.youth, fill: venue?.fill ?? null, fans: c.fanBase, frame: c.finances.salaryBudget, payroll: pr.players + pr.staff, strat: null, champion: champs.includes(c.id), restructuring: !!c.finances.restructuring });
+        clubsOut.push({ biz, venue, id: c.id, lv, rank: row + 1, of: rows.length, ppg: rr ? rr.pts / Math.max(1, rr.gp) : 0, balance: c.finances.balance, result: ci - ce, income: ci, strength: clubStrength[c.id] ?? null, budget: c.finances.budget, youth: c.investments.youth, fill: venue?.fill ?? null, fans: c.fanBase, frame: c.finances.salaryBudget, payroll: pr.players + pr.staff, strat: null, champion: champs.includes(c.id), restructuring: !!c.finances.restructuring, pers: cp });
       }
       const g = L[lv];
       const fs = g.fit.sort((x, y) => x - y);
@@ -173,6 +199,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
       }
     }
     opts.onSeasonClosed?.(w, seasonNo);
+    closeBooks(w, seasonNo, clubsOut, leagues);
     const priceIndex = { ...w.market.priceIndex };
     const events = w.market.news.filter((n) => !newsBefore.has(n.date + n.text) && (n.text.startsWith('Zwangsabstieg') || n.text.startsWith('Insolvenz'))).map((n) => n.text.split(' hat')[0]);
     const moves: unknown[] = [];
