@@ -4,6 +4,12 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 05.12.2026 **Große Balancing-Runde** (Zweig `balancing-runde`, noch nicht online; Plan im Projekt `balancing-plan.md`):
+  - **Werkzeuge:** Testumgebung läuft auch unter Windows (Testwelten über die Shell, Pfade mit `fileURLToPath`); Läufe auf Matthias' Laptop mit 8 Workern.
+  - **Messung:** Jahresüberschuss aus der Abschlussbilanz (B-7). Insolvenzen je Liga (Liga 1/2 höchstens 1, Liga 3 höchstens 3 je Welt und 10 Saisons) plus Trendkennzahl „kein Anstieg über die Jahre“; Fitness nur noch Information (Matthias 04.12.2026).
+  - **Ausgangsmessung** (8 Welten × 15 Saisons, Engine): Jahresüberschuss 2,5 / 1,7 / 1,0 %; Auslastung 94 / 89 / 84 % (rot); Sanierungsfälle 7,9 je Sommer; Insolvenzen 4,5 je Welt in 10 Saisons, fast alle Liga 3, Anstieg von ≈ 1,8 (Saison 1–5) auf ≈ 7,8 (Saison 11–15); Personalanteil Liga 2/3 49 / 44 %.
+  - **B-6 Spielberechnung** (Spiel-Labor, je Liga 8.000 Spiele; Freigabe Matthias 05.12.2026): `C.SCORE_EFFECT_LEAD` 0,2 → 0,35, `C.MISS_BASE` 0,31 → 0,33, `C.BLOWOUT_LEAD`/`TRAIL` 0,3/0,15 → 0,5/0,3, `C.DAY_FORM_SD` 0,08 → 0,11 (mehr Überraschungen). Tore L1/L2/L3 6,14/5,98/6,11 → 5,85/5,71/5,80; Ein-Tor-Spiele L1 39,0 → 40–42 %; 3+ Tore Unterschied 40,9/38,4/39,7 → 38,8/35,9/37,2 %; 10+ Tore 10,6/9,0/10,4 → 8,4/7,0/7,7 % (Liga 1 noch über 7). Würfeltabelle neu geeicht.
+
 - 04.12.2026 **Aufräumen, Schritt 4 (X-17c): Prüfskripte ausgemistet** (online 04.12.2026, Zweig `aufraeumen-4`, Rücksprungpunkt `release/v1.23`; nur Werkzeuge und Doku, Spiel unverändert):
   - **Gelöscht** (Entscheidung Matthias): `scripts/wirtschaft-check.ts`, `playoff-check.ts`, `league-check.ts`, `geldfluss.ts`, `balance-check.ts`, `econ-check.ts` – was sie zeigten, liefert `pnpm simlab` mit Intervall und Dashboard (Welt-Lauf, `verein plan`, `spiel`).
   - **Neue Zielkennzahl „Auslastung der Heimspiele“** in `T` (Liga 1/2/3: 78–86 / 74–82 / 68–76 %, W-14); `scripts/kennzahlen.ts` liest den Bereich von dort.
