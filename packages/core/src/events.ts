@@ -15,7 +15,7 @@ import { isHuman } from './managers.ts';
 import { rolePromiseFor } from './positions.ts';
 import { openSponsorTermine } from './sponsors/index.ts';
 import { EVT } from './config/events.ts';
-import { updateClub } from './update.ts';
+import { mergeTable, updateClub } from './update.ts';
 
 /**
  * Events (Meilenstein 10): planbare Termine und Zufallsereignisse mit Entscheidung.
@@ -235,12 +235,12 @@ export function applyEffects(world: World, clubId: string, effects: Effect[], ct
       case 'chemistry': {
         const plan = club.matchplan;
         if (!plan) break;
-        const chem = { ...w.chemistry };
+        const delta = new Map<string, number>();
         for (const u of [...plan.forwardLines, ...plan.defensePairs]) for (let i = 0; i < u.length; i++) for (let j = i + 1; j < u.length; j++) {
           const k = pairKey(u[i], u[j]);
-          chem[k] = r1(clamp((chem[k] ?? CHEM_START) + e.amount, 0, 100));
+          delta.set(k, r1(clamp((delta.get(k) ?? w.chemistry[k] ?? CHEM_START) + e.amount, 0, 100)));
         }
-        w = { ...w, chemistry: chem };
+        w = { ...w, chemistry: mergeTable(w.chemistry, delta) };
         break;
       }
       case 'pairChemistry':

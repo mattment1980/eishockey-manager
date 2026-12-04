@@ -61,8 +61,23 @@ export function setComp(world: World, comp: Competition): World {
 export const allFixtures = (world: World): Fixture[] => world.competitions.flatMap((c) => c.fixtures);
 
 /** Spiele eines Vereins in seinem Wettbewerb */
-export const fixturesOfClub = (world: World, clubId: string): Fixture[] =>
-  (compOf(world, clubId)?.fixtures ?? []).filter((f) => f.home === clubId || f.away === clubId);
+const clubFixturesCache = new WeakMap<Fixture[], Map<string, Fixture[]>>();
+const NO_FIXTURES: Fixture[] = [];
+/**
+ * Zwischenspeicher je Spielliste (die Liste eines Wettbewerbs wird nie an Ort und Stelle geändert).
+ * Das Ergebnis ist geteilt – nur lesen (filtern, suchen), nicht sortieren oder ändern.
+ */
+export const fixturesOfClub = (world: World, clubId: string): Fixture[] => {
+  const fixtures = compOf(world, clubId)?.fixtures;
+  if (!fixtures) return NO_FIXTURES;
+  let m = clubFixturesCache.get(fixtures);
+  if (!m) {
+    m = new Map();
+    for (const f of fixtures) for (const id of f.home === f.away ? [f.home] : [f.home, f.away]) { const l = m.get(id); if (l) l.push(f); else m.set(id, [f]); }
+    clubFixturesCache.set(fixtures, m);
+  }
+  return m.get(clubId) ?? NO_FIXTURES;
+};
 
 /** Vereine einer Liga (Staffel) */
 export const clubsOfLeague = (world: World, leagueId: string): Club[] => world.clubs.filter((c) => c.leagueId === leagueId);
