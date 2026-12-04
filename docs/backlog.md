@@ -5,7 +5,7 @@ Stand: 03.12.2026, nach S-02b · Erledigtes steht im `CHANGELOG.md`, Konzepte in
 | Fach | Inhalt | Stand |
 |---|---|---|
 | 1 Jetzt | in Arbeit (höchstens 3) | Z-1 online, als Nächstes Z-2 |
-| 2 Offene ToDos/Issues | Prio 1 | Paket „Kleinigkeiten“ voll (9 Punkte) |
+| 2 Offene ToDos/Issues | Prio 1 | Paket „Kleinigkeiten“ voll (10 Punkte) |
 | 3 Balancing-Issues | Prio 2, Mängelliste für die große Balancing-Runde | 6 Themen, 1 Entscheidung offen |
 | 4 Als Nächstes | beschlossen, Reihenfolge fest | Zeit-Paket → W-15 → S-22 → Balancing-Runde |
 | 5 Ideen – bald | gewollt, Einplanung offen | |
