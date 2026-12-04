@@ -5,7 +5,7 @@ Stand: 03.12.2026, nach S-02b · Erledigtes steht im `CHANGELOG.md`, Konzepte in
 | Fach | Inhalt | Stand |
 |---|---|---|
 | 1 Jetzt | in Arbeit (höchstens 3) | Z-1 online, als Nächstes Z-2 |
-| 2 Offene ToDos/Issues | Prio 1 | Paket „Kleinigkeiten“ voll (7 Punkte) |
+| 2 Offene ToDos/Issues | Prio 1 | Paket „Kleinigkeiten“ voll (8 Punkte) |
 | 3 Balancing-Issues | Prio 2, Mängelliste für die große Balancing-Runde | 6 Themen, 1 Entscheidung offen |
 | 4 Als Nächstes | beschlossen, Reihenfolge fest | Zeit-Paket → W-15 → S-22 → Balancing-Runde |
 | 5 Ideen – bald | gewollt, Einplanung offen | |
@@ -17,7 +17,7 @@ Stand: 03.12.2026, nach S-02b · Erledigtes steht im `CHANGELOG.md`, Konzepte in
 
 - **Eine Liste:** nur diese Datei. Konzeptdokumente enthalten nur Konzept und Entscheidungen. `docs/uebergabe.md` verweist nur auf Fach 1. Erledigtes kommt ins `CHANGELOG.md` und wird hier gestrichen.
 - **Nur Entwicklung des Spiels:** Tests mit Testspielern plant Matthias separat.
-- **Eintrag:** `Kennung · Titel · Größe (S/M/L) · Verweis`, Details höchstens ein bis zwei Sätze. Kennungen bleiben fest, auch wenn ein Punkt das Fach wechselt. Neue Kennung = nächste freie Nummer im Bereich (zuletzt vergeben: E-05, G-08, L-09, M-08, S-28, T-21, W-16, X-14).
+- **Eintrag:** `Kennung · Titel · Größe (S/M/L) · Verweis`, Details höchstens ein bis zwei Sätze. Kennungen bleiben fest, auch wenn ein Punkt das Fach wechselt. Neue Kennung = nächste freie Nummer im Bereich (zuletzt vergeben: E-05, G-09, L-09, M-08, S-28, T-21, W-16, X-14).
 - **Bereiche:** W Wirtschaft · L Live-Spiel · E Events · S Spiel/Kader/Markt · M Spielsimulation · G Grafik/Sound · T Tutorial/UX · X Technik/Doku
 - **Priorität:** Fach 1 → 2 → 3 → 4. Balancing-Issue = Spiel funktioniert, wirkt aber unrealistisch: erst messen (Kennzahl + Zielwert), dann Stellschraube drehen.
 - **Ablauf:** Am Sitzungsende neue Punkte einsortieren. Zu Beginn jeder Lieferung kurze Triage mit Matthias (was rückt von 5 nach 4, von 4 nach 1, was fliegt raus).
@@ -32,7 +32,7 @@ Stand: 03.12.2026, nach S-02b · Erledigtes steht im `CHANGELOG.md`, Konzepte in
 
 ## 2 · Offene ToDos / Issues
 
-**Paket „Kleinigkeiten“** (7 Punkte, bereit für einen Rutsch):
+**Paket „Kleinigkeiten“** (8 Punkte, bereit für einen Rutsch):
 
 - **W-16** Weniger Sponsorentermine · S–M · `core/sponsors/`, `config/sponsors.ts`, `content/events/termine.ts`, `docs/sponsoring.md` — 16–20 Pflichttermine je Saison nerven; deutlich weniger Termine mit mehr Gewicht je Termin (Wert beim Verhandeln, Abzug bei Fehlen), Sponsoreinnahmen gesamt etwa gleich.
 - **L-03** Three Stars mit Wirkung · S · Projekt `live-spiel.md` §5 — Moral +1 für den 1. Stern, Sterne-Wertung je Saison im Profil und bei den Ehrungen. Ändert Verhalten → `check:full --save`.
@@ -40,6 +40,7 @@ Stand: 03.12.2026, nach S-02b · Erledigtes steht im `CHANGELOG.md`, Konzepte in
 - **S-27** Personalnot mit echten U20-Spielern · S–M · `shortage.ts` (S-16) — bei zu dünnem Kader statt anonymer Platzhalter die besten passenden U20-Spieler nachziehen (wie Hochziehen, ohne Kader-/Ausländerregeln). Klären: KI-Vereine haben nur Teamstärken – Platzhalter behalten oder Spieler aus der Teamstärke erzeugen.
 - **S-28** Eigener Nachwuchs vollständig gescoutet (Wunsch Matthias 03.12.2026) · S · `core/scouting.ts` (`playerView`, `initScouting`, `updateScouting`) — U17/U20-Spieler des eigenen Vereins wie eigene Profis zeigen (Stufe 4, Werte genau). Ursache: Jugendspieler haben keinen Vertrag (`contract` null, Verein in `youthClub`), deshalb greift die Regel „eigener Verein = 400 Punkte“ nicht. *Klären:* gilt das auch für Kandidaten aus dem Pool im Sommer (`team: 'cand'`) und für temporär hochgezogene Spieler?
 - **T-21** Reiter im Verein neu ordnen · S — „Stadion“ → **„Zuschauer“** (Preise, Dauerkarten, Catering, Aktionen, Sicherheit, Heimspiele), „Halle“ → **„Ausbau“**, „Standort“ → **„Geschäftsstelle“** (Abteilungen, Medienteam, Fanshops, Reisen & Ausrüstung). Umzüge: Ansehen bei Sponsoren → Sponsoren, Fansegmente → Zuschauer, Geldgeber → Finanzen. Tutorial und Handbuch mitziehen.
+- **G-09** Kosmetik: „Simuliere …“ beim Weiterschalten der Tage · S · `components/Header.tsx` (`sim-badge`), ggf. `views/matchday/Matchday.tsx` — der Schriftzug erscheint unter den Knöpfen und lässt den Rest der Seite springen. Wunsch Matthias 04.12.2026: am liebsten ganz weglassen, sonst neben die Knöpfe (ohne Layoutsprung).
 - **G-07** Stadtbilder für die 26 Oberliga-Städte (bis dahin Typ-Bilder) · S — *wartet auf Bilder von Matthias*, sonst ohne G-07 liefern.
 
 ## 3 · Balancing-Issues
