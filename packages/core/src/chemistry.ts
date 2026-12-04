@@ -5,7 +5,7 @@ import type { MatchResult } from './engine/types.ts';
 import { toDisplay } from './ratings.ts';
 import { CHEM_START, CHEM, MORALE } from './config/chemistry.ts';
 import { CAPTAIN_PICK } from './config/chemistry.ts';
-import { updateClub } from './update.ts';
+import { playerIndex, staffOfClub, updateClub } from './update.ts';
 
 /**
  * Chemie & Moral (Light):
@@ -91,7 +91,7 @@ export function chooseCaptain(world: World, clubId: string, playerId: string | n
 }
 
 function staffOf(world: World, clubId: string) {
-  return world.staff.filter((s) => s.contract?.clubId === clubId);
+  return staffOfClub(world, clubId);
 }
 
 /** Teamklima 0–100 */
@@ -147,6 +147,7 @@ export function climateIssues(world: World, clubId: string): ClimateIssue[] {
 export function updateAfterGames(world: World, games: { fixture: Fixture; result: MatchResult }[]): World {
   const morale = new Map<string, number>();
   const chem = { ...world.chemistry };
+  const byId = playerIndex(world);
   const together = new Set<string>();
   const playing = new Set<string>();
   for (const { fixture, result } of games) {
@@ -197,7 +198,7 @@ export function updateAfterGames(world: World, games: { fixture: Fixture; result
         for (let i = 0; i < unit.length; i++) for (let j = i + 1; j < unit.length; j++) {
           const k = pairKey(unit[i], unit[j]);
           together.add(k);
-          const p1 = world.players.find((x) => x.id === unit[i]), p2 = world.players.find((x) => x.id === unit[j]);
+          const p1 = byId.get(unit[i]), p2 = byId.get(unit[j]);
           const bonus = p1 && p2 ? (hasTrait(p1, 'teamplayer') + hasTrait(p2, 'teamplayer')) * CHEM.TEAMPLAYER_BONUS : 0;
           const c0 = chem[k] ?? CHEM_START;
           chem[k] = Math.min(100, c0 + Math.max(0, CHEM.TARGET - c0) * CHEM.GROWTH + bonus);

@@ -1,4 +1,5 @@
 /** Markt: Verfügbarkeit, Angebote, Verhandlungsstand, Unterschrift */
+import { playerIndex } from '../update.ts';
 import { compOf, rulesOf, rulesOfFor } from '../leagues.ts';
 import { addDays, formatDate, hash01 } from '../calendar.ts';
 import { seasonLabel } from '../history.ts';
@@ -20,11 +21,11 @@ export type Availability =
 
 export function availability(world: World, p: Player, clubId: string): Availability {
   const season = world.season;
-  const comp = compOf(world, clubId);
   if (p.youth) return { ok: false, reason: 'Jugendspieler – nicht auf dem Markt' };
   if (p.nextContract) return { ok: false, reason: `hat bereits für ${p.nextContract.fromSeason ?? season + 1}/${String((p.nextContract.fromSeason ?? season + 1) + 1).slice(2)} unterschrieben` };
   if (world.market.blocked.includes(`${p.id}:${clubId}`)) return { ok: false, reason: 'hat die Gespräche mit euch abgebrochen' };
   if (!p.contract) {
+    const comp = compOf(world, clubId);
     const immediate = !!comp && !comp.finished && world.date <= comp.transferDeadline;
     return { ok: true, forSeason: immediate ? season : season + 1, immediate };
   }
@@ -59,19 +60,47 @@ export function rosterCount(world: World, clubId: string, forSeason: number, pre
   )).length;
 }
 
+export { playerIndex };
+
+/**
+ * Kadergröße und Ausländerzahl aller Vereine für eine Saison in einem Durchgang (gleiche Zählung wie `rosterCount`,
+ * Zwischenspeicher je Spielerliste): Die Marktrunde fragt diese Zahlen für jedes offene Angebot ab.
+ */
+const countCache = new WeakMap<Player[], Map<string, Map<string, [number, number]>>>();
+function rosterCounts(world: World, clubId: string, forSeason: number): [number, number] {
+  let bySeason = countCache.get(world.players);
+  if (!bySeason) { bySeason = new Map(); countCache.set(world.players, bySeason); }
+  const key = `${world.season}:${forSeason}`;
+  let m = bySeason.get(key);
+  if (!m) {
+    m = new Map();
+    const add = (id: string, imp: boolean) => { const c = m!.get(id) ?? [0, 0]; c[0]++; if (imp) c[1]++; m!.set(id, c); };
+    for (const p of world.players) {
+      if (p.youth?.upUntil) continue;
+      const imp = isImportDE(p);
+      if (forSeason === world.season) { if (p.contract) add(p.contract.clubId, imp); continue; }
+      const cur = p.contract && p.contract.untilSeason >= forSeason ? p.contract.clubId : null;
+      if (cur) add(cur, imp);
+      if (p.nextContract && p.nextContract.clubId !== cur) add(p.nextContract.clubId, imp);
+    }
+    bySeason.set(key, m);
+  }
+  return m.get(clubId) ?? [0, 0];
+}
+
 export function checkLimits(world: World, p: Player, clubId: string, forSeason: number): string | null {
   const rules = rulesOfFor(world, clubId, forSeason);
   const alreadyMine = forSeason === world.season ? p.contract?.clubId === clubId : false;
-  if (!alreadyMine && rosterCount(world, clubId, forSeason) >= rules.maxRoster) return 'Kader voll';
+  if (!alreadyMine && rosterCounts(world, clubId, forSeason)[0] >= rules.maxRoster) return 'Kader voll';
   // Transfersperre (Konto unter der Kreditlinie): nur eigene Spieler verlängern
   if (!alreadyMine && p.contract?.clubId !== clubId && world.clubs.find((c) => c.id === clubId)?.finances.frozen) return 'Transfersperre – das Konto liegt unter der Kreditlinie';
-  if (isImportDE(p) && !alreadyMine && !(p.contract?.clubId === clubId) && rosterCount(world, clubId, forSeason, isImportDE) >= rules.importSlotsRoster) return 'keine Ausländerlizenz frei';
+  if (isImportDE(p) && !alreadyMine && !(p.contract?.clubId === clubId) && rosterCounts(world, clubId, forSeason)[1] >= rules.importSlotsRoster) return 'keine Ausländerlizenz frei';
   return null;
 }
 
 /** Angebot abgeben (oder ersetzen) und sofortige Reaktion des Spielers erhalten. */
 export function submitOffer(world: World, playerId: string, clubId: string, terms: Terms): { world: World; response: OfferResponse } {
-  const p = world.players.find((x) => x.id === playerId)!;
+  const p = playerIndex(world).get(playerId)!;
   const av = availability(world, p, clubId);
   if (!av.ok) return { world, response: { kind: 'blocked', text: `${p.lastName} ${av.reason}.` } };
   const limit = checkLimits(world, p, clubId, av.forSeason);
@@ -186,7 +215,7 @@ export function decisionDateFor(world: World, p: Player): string {
 
 /** Vertrag schließen */
 export function sign(world: World, offer: Offer): World {
-  const p = world.players.find((x) => x.id === offer.playerId)!;
+  const p = playerIndex(world).get(offer.playerId)!;
   const t = offer.terms;
   const contract = makeContract({
     clubId: offer.clubId, salary: t.salary, untilSeason: offer.forSeason + t.years - 1, role: t.role,

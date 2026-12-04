@@ -4,6 +4,7 @@ import { daysBetween, hash01 } from './calendar.ts';
 import { overall, toDisplay, talentStars } from './ratings.ts';
 import type { MatchResult } from './engine/types.ts';
 import { S, DIRECTOR } from './config/scouting.ts';
+import { staffOfClub } from './update.ts';
 
 /**
  * Scouting: Kenntnis je Spieler aus Sicht eines Vereins (0–400 Punkte → Stufe 1–4).
@@ -35,7 +36,7 @@ export function scoutsOf(world: World, clubId: string): Staff[] {
 
 /** Sportdirektor eines Vereins (Z-4), null = keiner */
 export function directorOf(world: World, clubId: string | null | undefined): Staff | null {
-  return clubId ? world.staff.find((s) => s.role === 'sportsDirector' && s.contract?.clubId === clubId) ?? null : null;
+  return clubId ? staffOfClub(world, clubId).find((s) => s.role === 'sportsDirector') ?? null : null;
 }
 
 /** Schub des Sportdirektors auf die Scouting-Punkte (0 = keiner) */

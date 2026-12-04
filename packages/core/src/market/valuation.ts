@@ -101,7 +101,10 @@ export function expectedRole(world: World, p: Player): Contract['role'] {
   const g = group(p.position);
   const peers = peersOf(world, g);
   const q = overall(p);
-  const pct = peers.filter((v) => v > q).length / Math.max(1, peers.length);
+  // Liste ist absteigend sortiert: Zahl der Stärkeren per Halbierung statt Durchzählen
+  let lo = 0, hi = peers.length;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (peers[mid] > q) lo = mid + 1; else hi = mid; }
+  const pct = lo / Math.max(1, peers.length);
   const age = ageOn(p.birthDate, world.date);
   if (age <= ROLE_SHARE.PROSPECT_AGE && pct > ROLE_SHARE.PROSPECT) return 'prospect';
   return pct < ROLE_SHARE.STAR ? 'star' : pct < ROLE_SHARE.TOP ? 'top' : pct < ROLE_SHARE.REGULAR ? 'regular' : 'depth';
@@ -158,20 +161,28 @@ function clubSportScore(world: World, clubId: string): number {
   return (ranked.length - 1 - rank) / Math.max(1, ranked.length - 1) - 0.5;
 }
 
-/** Stärken je Verein, Saison und Positionsgruppe (Cache je Spielerliste) */
-const rosterCache = new WeakMap<Player[], Map<string, { id: string; ov: number }[]>>();
+/** Stärken je Verein, Saison und Positionsgruppe (Cache je Spielerliste; alle Vereine einer Saison in einem Durchgang) */
+const rosterCache = new WeakMap<Player[], Map<string, Map<string, { id: string; ov: number }[]>>>();
+const NO_ROSTER: { id: string; ov: number }[] = [];
 function rosterOverall(world: World, clubId: string, forSeason: number, g: string): { id: string; ov: number }[] {
-  let m = rosterCache.get(world.players);
-  if (!m) { m = new Map(); rosterCache.set(world.players, m); }
-  const key = `${clubId}:${forSeason}:${g}`;
-  let r = m.get(key);
-  if (!r) {
-    r = world.players
-      .filter((x) => group(x.position) === g && ((x.contract?.clubId === clubId && (forSeason === world.season || x.contract.untilSeason >= forSeason)) || x.nextContract?.clubId === clubId))
-      .map((x) => ({ id: x.id, ov: overall(x) }));
-    m.set(key, r);
+  let bySeason = rosterCache.get(world.players);
+  if (!bySeason) { bySeason = new Map(); rosterCache.set(world.players, bySeason); }
+  const sKey = `${world.season}:${forSeason}`;
+  let m = bySeason.get(sKey);
+  if (!m) {
+    m = new Map();
+    const add = (id: string, pg: string, x: Player, ov: number) => { const k = `${id}:${pg}`; const l = m!.get(k); if (l) l.push({ id: x.id, ov }); else m!.set(k, [{ id: x.id, ov }]); };
+    for (const x of world.players) {
+      const cur = x.contract && (forSeason === world.season || x.contract.untilSeason >= forSeason) ? x.contract.clubId : null;
+      const next = x.nextContract && x.nextContract.clubId !== cur ? x.nextContract.clubId : null;
+      if (!cur && !next) continue;
+      const pg = group(x.position), ov = overall(x);
+      if (cur) add(cur, pg, x, ov);
+      if (next) add(next, pg, x, ov);
+    }
+    bySeason.set(sKey, m);
   }
-  return r;
+  return m.get(`${clubId}:${g}`) ?? NO_ROSTER;
 }
 
 /** Rolle, die der Spieler im Verein tatsächlich bekäme (Rang in seiner Positionsgruppe) */

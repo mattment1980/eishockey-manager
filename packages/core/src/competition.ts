@@ -107,7 +107,9 @@ export function prepareComp(world: World, comp0: Competition): Competition {
   const next0 = comp0.day + 1;
   if (comp0.finished || comp0.fixtures.some((f) => f.day === next0)) return comp0;
   if (comp0.fixtures.some((f) => f.stage === 'regular' && !f.result)) return comp0;
-  const comp: Competition = structuredClone(comp0);
+  // Flache Kopie reicht: unten werden nur Felder des Wettbewerbs neu gesetzt und an diese drei Listen angehängt;
+  // Spiele und Serien selbst bleiben unverändert (eine tiefe Kopie aller Spielberichte kostete in den Playoffs spürbar Zeit)
+  const comp: Competition = { ...comp0, fixtures: [...comp0.fixtures], series: [...comp0.series], down: [...comp0.down] };
   const league = world.leagues.find((l) => l.id === comp.leagueId)!;
   const fmt = league.format;
   const next = comp.day + 1;

@@ -74,6 +74,11 @@ export const defenseRating = (p: Player) =>
 export const toDisplay = (v: number): number => Math.max(1, Math.min(20, Math.round(v / 10)));
 
 export function ageOn(birthDate: string, date: string): number {
+  // Üblicher Fall „JJJJ-MM-TT“: direkt aus dem Text rechnen (wird sehr oft aufgerufen; außerdem unabhängig von der Zeitzone)
+  if (birthDate.length === 10 && date.length === 10 && birthDate.charCodeAt(4) === 45 && birthDate.charCodeAt(7) === 45 && date.charCodeAt(4) === 45 && date.charCodeAt(7) === 45) {
+    const age = +date.slice(0, 4) - +birthDate.slice(0, 4);
+    if (Number.isInteger(age)) return date.slice(5) < birthDate.slice(5) ? age - 1 : age;
+  }
   const b = new Date(birthDate), d = new Date(date);
   let age = d.getFullYear() - b.getFullYear();
   if (d.getMonth() < b.getMonth() || (d.getMonth() === b.getMonth() && d.getDate() < b.getDate())) age--;
