@@ -1,6 +1,6 @@
 # Übergabe – Einstieg für jede Sitzung
 
-Stand: 04.12.2026 · **online bis einschließlich Aufräumen Schritt 2 (X-17b)**, davor Simulationsumgebung Lieferung 6 (Spielverhalten jeweils unverändert) · `SCHEMA_VERSION` 30 · Rücksprungpunkte: `release/v1.21` (vor Aufräumen 2), `release/v1.20`, `release/v1.19`; ältere je Eintrag im `CHANGELOG.md`
+Stand: 04.12.2026 · **online bis einschließlich Aufräumen Schritt 3 (X-17c)**, davor Simulationsumgebung Lieferung 6 (Spielverhalten jeweils unverändert) · `SCHEMA_VERSION` 30 · Rücksprungpunkte: `release/v1.22` (vor Aufräumen 3), `release/v1.21`, `release/v1.20`; ältere je Eintrag im `CHANGELOG.md`
 
 Nur Stand, nächste Schritte und Wegweiser; alles Weitere in den verlinkten Dateien.
 
@@ -14,7 +14,7 @@ Nur Stand, nächste Schritte und Wegweiser; alles Weitere in den verlinkten Date
 
 Nur Fach 1 „Jetzt“ in `docs/backlog.md` (dort die einzige Liste mit Regeln).
 
-- **Jetzt:** X-17 Aufräum-Block (Architektur-Review 4; reine Umbauten) → W-15 Ruhe im Verein → S-22 Ausländische Ligen → große Balancing-Runde (Mängelliste Fach 3, Werkzeug `pnpm simlab`).
+- **Jetzt:** X-17 Aufräum-Block ist bis auf die Prüfskripte erledigt (Vorschlag im Backlog, wartet auf Matthias) → W-15 Ruhe im Verein → S-22 Ausländische Ligen → große Balancing-Runde (Mängelliste Fach 3, Werkzeug `pnpm simlab`).
 - **Online seit Anfang Dezember:** Zeit-Paket Z-1 bis Z-6, Paket „Kleinigkeiten“, Simulationsumgebung (Details im `CHANGELOG.md`).
 - Während der Entwicklung keine Migrationen (siehe `CLAUDE.md`). Offen aus S-01/S-02: nur Bilder (Fach 8).
 
