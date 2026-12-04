@@ -48,7 +48,6 @@ export const GOAL_LABEL = {
   title: 'Finale erreichen', semifinal: 'Halbfinale erreichen', quarterfinal: 'Direkt ins Viertelfinale',
   prePlayoffs: 'Pre-Playoffs erreichen', survival: 'Klassenerhalt',
 } as const;
-const { GOAL_PLACE } = PLAN;
 
 export function payrollOf(world: World, clubId: string): { players: number; perks: number; staff: number } {
   let players = 0, staff = 0, perks = 0;
@@ -288,7 +287,7 @@ export function closeMonth(world: World, month: string, place: (clubId: string) 
     // Vorstand
     let conf = x.boardConfidence;
     const p = place(c.id);
-    if (p && c.seasonGoal) conf += Math.max(-PLAN.TRUST_PLACE_MAX, Math.min(PLAN.TRUST_PLACE_MAX, (GOAL_PLACE[c.seasonGoal] - p) * PLAN.TRUST_PER_PLACE));
+    if (p && c.seasonGoal) conf += Math.max(-PLAN.TRUST_PLACE_MAX, Math.min(PLAN.TRUST_PLACE_MAX, (PLAN.GOAL_PLACE[c.seasonGoal] - p) * PLAN.TRUST_PER_PLACE));
     const ratio = (pay.players + pay.perks + pay.staff) / Math.max(1, c.finances.salaryBudget);
     if (ratio > 1.0) conf -= Math.min(PLAN.TRUST_OVERSPEND_MAX, (ratio - 1) * PLAN.TRUST_OVERSPEND);
     // Schulden: Zinsen, Vertrauen, Transfersperre unter der Kreditlinie (DEBT)
@@ -321,7 +320,7 @@ export function closeMonthsBetween(world: World, fromIso: string, toIso: string,
     // Stadion: Preise der KI und des Geschäftsführers
     w = stadiumMonth(w);
     // Sponsoren: Zufriedenheit, Ausstiege, Angebote für freie Flächen
-    w = sponsorMonth(w, m, place, (c) => (c.seasonGoal ? GOAL_PLACE[c.seasonGoal] : null));
+    w = sponsorMonth(w, m, place, (c) => (c.seasonGoal ? PLAN.GOAL_PLACE[c.seasonGoal] : null));
   }
   return w;
 }

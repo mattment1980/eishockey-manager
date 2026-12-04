@@ -11,7 +11,8 @@
     "fingerprint": "tsx scripts/fingerprint.ts",
     "check:params": "tsx scripts/check.ts params",
     "check:full": "tsx scripts/check.ts full",
-    "kennzahlen": "tsx scripts/kennzahlen.ts"
+    "kennzahlen": "tsx scripts/kennzahlen.ts",
+    "simlab": "tsx scripts/simlab.ts"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
@@ -20,7 +21,9 @@
     "vitest": "^2.1.0",
     "@ehm/core": "workspace:*",
     "@ehm/data": "workspace:*",
-    "@ehm/schema": "workspace:*"
+    "@ehm/schema": "workspace:*",
+    "@ehm/sim": "workspace:*",
+    "esbuild": "^0.21.5"
   },
   "packageManager": "pnpm@10.28.0"
 }
