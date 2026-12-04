@@ -4,7 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
-- 04.12.2026 **Simulationsumgebung, Lieferung 6: Dashboard, altes Labor entfernt** (Zweig `sim-dashboard`, **nicht online**; Spielverhalten unverändert):
+- 04.12.2026 **Simulationsumgebung, Lieferung 6: Dashboard, altes Labor entfernt** (online 04.12.2026, Zweig `sim-dashboard`, Rücksprungpunkt `release/v1.19`; Spielverhalten unverändert):
   - **Dashboard:** Jeder Lauf schreibt `sim-ergebnisse/<name>/dashboard.html` (`scripts/simlab-html.ts`): Wert gegen Zielbereich, Abweichungen vom Plan, Verläufe je Saison, Tornado – als SVG in einer Datei ohne fremde Quellen, hell und dunkel, Werte beim Überfahren; darunter alle Tabellen. Übersicht aller Läufe in `sim-ergebnisse/index.html`.
   - **Welt-Lauf** schreibt zusätzlich `ziele.csv`, `verlauf.csv`, `sommer.csv` (Tabellen des früheren Langzeit-Tests) und die Rohdaten je Welt (`laeufe/`, Eingabe für `betrieb-report.ts` und `stadion-report.ts`).
   - **Entfernt:** `scripts/labor.ts`, `labor-varianten.ts`, `labor-serie.ts`, `langzeit-check.ts`, `langzeit-report.ts`, `langzeit-lib.ts`; Entwickler-Labor im Hauptmenü (`views/lab/`, `web/src/lab/`, Menüeintrag, CSS); Spielserie (`data/lab/series.ts`); Modus `strategie` des Welt-Läufers. Die drei alten Strategien gibt es als Daten: `sparfuchs`, `all-in`, `nachwuchs-hoch` (`pnpm simlab strategie`; neu `youth: "high"`). Zuordnung alt → neu in `docs/simlab.md`.
