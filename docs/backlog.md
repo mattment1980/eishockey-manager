@@ -4,7 +4,7 @@ Stand: 04.12.2026, nach Z-3 · Erledigtes steht im `CHANGELOG.md`, Konzepte in d
 
 | Fach | Inhalt | Stand |
 |---|---|---|
-| 1 Jetzt | in Arbeit (höchstens 3) | Z-3 fertig, wartet auf Deploy |
+| 1 Jetzt | in Arbeit (höchstens 3) | Z-3 online, als Nächstes Z-4 |
 | 2 Offene ToDos/Issues | Prio 1 | Paket „Kleinigkeiten“ voll (10 Punkte) |
 | 3 Balancing-Issues | Prio 2, Mängelliste für die große Balancing-Runde | 6 Themen, 1 Entscheidung offen |
 | 4 Als Nächstes | beschlossen, Reihenfolge fest | Zeit-Paket → W-15 → S-22 → Balancing-Runde |
@@ -32,7 +32,7 @@ Stand: 04.12.2026, nach Z-3 · Erledigtes steht im `CHANGELOG.md`, Konzepte in d
 
 **Z-2b** Sommer je Verein, Trainingslager in Tagen, Testspiele bis 05.09., Urlaubspost – online 04.12.2026 (Rücksprungpunkt `release/v1.08`).
 
-**Z-3** Entwicklung in zwei Schritten (Saisonbewertung bei den Exit-Gesprächen mit Notenschnitt S-23, Leistungstest am 01.08. mit Combine, Sommer-Motivation aus dem Gespräch, Nachwuchs 01.08./Frist 10.08.) – fertig auf Zweig `z3-entwicklung`, wartet auf „Deploy“ (Rücksprungpunkt dann `release/v1.09`).
+**Z-3** Entwicklung in zwei Schritten (Saisonbewertung bei den Exit-Gesprächen mit Notenschnitt S-23, Leistungstest am 01.08. mit Combine, Sommer-Motivation aus dem Gespräch, Nachwuchs 01.08./Frist 10.08.) – online 04.12.2026 (Rücksprungpunkt `release/v1.09`). Als Nächstes Z-4 Sportdirektor + Suchaufträge.
 
 *Davor:* Zuletzt online (03.12.2026): S-01 Jugendarbeit (a + b), S-02a Halle & Ausbau, S-02b Betrieb & Geschäftsstelle (Rücksprungpunkt `release/v1.04`). Offen sind dort nur noch Bilder (Fach 8).
 
