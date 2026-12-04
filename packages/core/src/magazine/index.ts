@@ -16,7 +16,7 @@ import { seasonPreview } from '../preview.ts';
 import { captainOf } from '../chemistry.ts';
 import { injuryStatus } from '../injuries.ts';
 import { overall } from '../ratings.ts';
-import { updateClub } from '../update.ts';
+import { updateClub, clubOf, rosterOf } from '../update.ts';
 import { fmtNum } from '../format.ts';
 import { MAGAZINE_BLOCKS, COLUMNISTS, COLUMN_NAMES, PORTRAITS } from '../content/magazine/index.ts';
 import { monthFacts, nextGames, gradesBetween, expectedPpg, streaksOf, clubGames, pointsFor, type Facts, type TeamMonth, type PlayerMonth } from './facts.ts';
@@ -59,7 +59,7 @@ export function finishMagazines(world: World): World {
 }
 
 function prepared(world: World, clubId: string): { mag: ClubMagazine; season: number } | null {
-  const club = world.clubs.find((c) => c.id === clubId);
+  const club = clubOf(world, clubId);
   const comp = compOf(world, clubId);
   if (!club || !comp) return null;
   let mag = magazineOf(club);
@@ -87,7 +87,7 @@ function publishPending(world: World, clubId: string, before: string, _final: bo
     mag = issue ? withIssue(mag, issue.issue, issue.used, issue.snap) : mag;
     mag = { ...mag, lastMonth: m };
   }
-  if (mag !== magazineOf(world.clubs.find((c) => c.id === clubId)!)) w = updateClub(w, clubId, (c) => ({ ...c, magazine: mag }));
+  if (mag !== magazineOf(clubOf(world, clubId)!)) w = updateClub(w, clubId, (c) => ({ ...c, magazine: mag }));
   return w;
 }
 
@@ -115,7 +115,7 @@ interface Window { from: string; to: string; month: string; kind: MagazineIssue[
 
 /** Ausgabe für einen Zeitraum bauen (ohne zu speichern) – auch für Prüfskript und Tests */
 export function buildIssue(world: World, clubId: string, mag: ClubMagazine, win: Window): { issue: MagazineIssue; used: string[]; snap: ClubMagazine['snap'] } | null {
-  const club = world.clubs.find((c) => c.id === clubId)!;
+  const club = clubOf(world, clubId)!;
   const facts = monthFacts(world, clubId, win.from, win.to, mag.snap, mag.expect);
   if (!facts || (!facts.games.length && win.kind === 'month')) return null;
   const no = mag.issues.length + 1;
@@ -467,7 +467,7 @@ function buildInterview(world: World, club: Club, f: Facts, team: MagazineStar[]
   const kinds = ['coach', 'captain', 'star', 'oppCoach'] as const;
   const final = base.playoffs === true;
   const players = new Map(world.players.map((p) => [p.id, p]));
-  const roster = world.players.filter((p) => p.contract?.clubId === club.id);
+  const roster = rosterOf(world, club.id);
   const t = f.teams.get(club.id)!;
   const next = nextGames(world, club, f.to, 2);
   const injured = roster.filter((p) => injuryStatus(p, f.to) === 'injured').sort((a, b) => overall(b) - overall(a))[0];
@@ -481,11 +481,11 @@ function buildInterview(world: World, club: Club, f: Facts, team: MagazineStar[]
       const own = team.find((x) => x.clubId === club.id && x.pos !== 'G') ?? team.find((x) => x.clubId === club.id);
       const pick = own ?? team[0];
       person = pick ? players.get(pick.id) : undefined;
-      pClub = pick ? world.clubs.find((c) => c.id === pick.clubId) ?? club : club;
+      pClub = pick ? clubOf(world, pick.clubId) ?? club : club;
       role = 'Team des Monats';
     } else {
       const oppId = next[0]?.opp.id ?? (f.table[0]?.clubId !== club.id ? f.table[0]?.clubId : f.table[1]?.clubId);
-      const opp = oppId ? world.clubs.find((c) => c.id === oppId) : undefined;
+      const opp = oppId ? clubOf(world, oppId) : undefined;
       if (opp) { person = coachOf(opp.id); pClub = opp; role = `Cheftrainer ${opp.city}`; isCoach = true; }
     }
     if (!person) continue;

@@ -1,4 +1,5 @@
 import type { World } from '@ehm/schema';
+import { runCommand, type CommandArgs, type CommandName } from '@ehm/data';
 
 /**
  * Eine Änderung des Managers an der Welt. Alle Eingaben laufen als Aktion über `act`:
@@ -12,3 +13,9 @@ export interface SaveGame {
   world: World;
   clubId: string | null;
 }
+
+/**
+ * Eingabe aus der Liste aller Eingaben (`data/commandList.ts`) als Aktion: `cmd('setTicketPrices')` ergibt eine Funktion mit den
+ * Angaben dieser Eingabe. Der Store ruft Eingaben nur so auf, nie die Funktion aus `core` direkt (Test `tests/eingaben.test.ts`).
+ */
+export const commander = (act: Act) => <K extends CommandName>(name: K) => (...args: CommandArgs<K>): void => act((w, clubId) => runCommand(w, clubId, name, ...args).world);

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { World } from '@ehm/schema';
-import { overall, toDisplay1, refreshLineup, seedDevRef } from '@ehm/core';
+import { overall, toDisplay1, refreshLineup, seedDevRef, clubOf } from '@ehm/core';
 import {
   parseCsv, autoMap, guessKind, PLAYER_FIELDS, CLUB_FIELDS, previewPlayers, previewClubs, applyPlayers, applyClubs,
   importWorldJson, rebuildWorld, type CsvTable, type Mapping, type CsvField,
@@ -157,7 +157,7 @@ export function ImportWizard({ mode: wsMode }: { mode: WorkshopMode }) {
                     <thead><tr><th>Zeile</th><th>Name</th><th>Pos</th><th>Verein</th><th>Stärke</th><th></th></tr></thead>
                     <tbody>{(preview as ReturnType<typeof previewPlayers>).items.slice(0, 12).map((x) => (
                       <tr key={x.row}><td>{x.row}</td><td>{x.player.firstName} {x.player.lastName}</td><td>{x.player.position}</td>
-                        <td>{x.player.contract ? world.clubs.find((c) => c.id === x.player.contract!.clubId)?.shortName : 'vereinslos'}</td>
+                        <td>{x.player.contract ? clubOf(world, x.player.contract!.clubId)?.shortName : 'vereinslos'}</td>
                         <td>{fmt1(toDisplay1(overall(x.player)))}{x.existing && Math.round(overall(x.player)) !== Math.round(overall(x.existing)) ? ` (vorher ${fmt1(toDisplay1(overall(x.existing)))})` : ''}</td>
                         <td>{x.existing ? 'ändern' : 'neu'}</td></tr>
                     ))}</tbody>

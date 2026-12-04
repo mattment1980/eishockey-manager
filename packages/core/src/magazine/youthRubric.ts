@@ -3,6 +3,7 @@
  * (Meister, hochgezogen, Zu- oder Abgang) oder in jeder zweiten Ausgabe mit einem „Talent des Monats“.
  * Nur Manager-Vereine (nur sie haben echte U17/U20-Kader).
  */
+import { clubOf } from '../update.ts';
 import type { MagazineIssue, Player, World } from '@ehm/schema';
 import { youthPlayers, TEAM_LABEL } from '../academy.ts';
 import { youthLeagueOf, sortRows, youthLeagueName } from '../youthLeague.ts';
@@ -28,7 +29,7 @@ const pick = <T,>(list: T[], key: string) => list[Math.floor(hash01(key) * list.
 
 /** `recent` = Talente der letzten Rubriken (nicht gleich wieder) */
 export function youthRubric(world: World, clubId: string, no: number, from: string, to: string, recent: string[] = []): MagazineIssue['youth'] {
-  const club = world.clubs.find((c) => c.id === clubId);
+  const club = clubOf(world, clubId);
   if (!club) return null;
   const notes = club.events.log.filter((e) => e.date > from && e.date <= to && NOTE[e.defId]).slice(0, 3).reverse();
   const players = youthPlayers(world, clubId).filter((p) => p.youth!.team !== 'cand' && p.youth!.gp > 0 && !recent.includes(p.id));

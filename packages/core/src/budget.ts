@@ -17,7 +17,7 @@ import { expectedHomeGame } from './stadium/index.ts';
 import { ST } from './stadium/constants.ts';
 import { posGroup } from './positions.ts';
 import { CALC, COSTS } from './config/economy.ts';
-import { updateClub } from './update.ts';
+import { updateClub, clubOf } from './update.ts';
 
 export type PlanAssumptions = Pick<SeasonPlan, 'attendance' | 'playoffs' | 'bonus' | 'reserve'>;
 export const DEFAULT_ASSUMPTIONS: PlanAssumptions = { attendance: 'realistic', playoffs: 'none', bonus: 'normal', reserve: 'none' };
@@ -49,7 +49,7 @@ export interface CalcResult {
  * Heimspiele aus dem Spielplan, Playoff-Heimspiele aus der Annahme, Monatswerte anteilig.
  */
 export function seasonCalc(world: World, clubId: string, a: PlanAssumptions, mode: 'season' | 'rest' = 'season'): CalcResult {
-  const club = world.clubs.find((c) => c.id === clubId)!;
+  const club = clubOf(world, clubId)!;
   const fx = fixturesOfClub(world, clubId).filter((f) => f.stage === 'regular' && (mode === 'season' || !f.result));
   const homes = fx.filter((f) => f.home === clubId).length;
   const aways = fx.filter((f) => f.away === clubId).length;
@@ -127,7 +127,7 @@ export function seasonCalc(world: World, clubId: string, a: PlanAssumptions, mod
 
 /** Annahmen ändern oder festschreiben (Eingabe des Managers, `fix` speichert die Planwerte) */
 export function setSeasonPlan(world: World, clubId: string, a: PlanAssumptions, fix: boolean): World {
-  const club = world.clubs.find((c) => c.id === clubId);
+  const club = clubOf(world, clubId);
   if (!club || club.finances.plan?.fixedOn) return world;
   const calc = fix ? seasonCalc(world, clubId, a) : null;
   const plan: SeasonPlan = {
@@ -157,7 +157,7 @@ export interface BudgetOverview {
 
 /** Plan, Ist und Hochrechnung je Kategorie (Anzeige Finanzen › Kalkulation, KI-Vorsicht) */
 export function budgetOverview(world: World, clubId: string): BudgetOverview {
-  const club = world.clubs.find((c) => c.id === clubId)!;
+  const club = clubOf(world, clubId)!;
   const p = club.finances.plan?.season === world.season ? club.finances.plan : null;
   const a: PlanAssumptions = p ? { attendance: p.attendance, playoffs: p.playoffs, bonus: p.bonus, reserve: p.reserve } : defaultAssumptions(club);
   const fixed = !!p?.fixedOn;

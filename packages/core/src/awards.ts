@@ -8,7 +8,7 @@ import { teamStrength } from './lineup.ts';
 import { ovrChange } from './development.ts';
 import { applyEffects, eventCtx } from './events.ts';
 import { isDefenseman } from './positions.ts';
-import { updatePlayer } from './update.ts';
+import { updatePlayer, clubOf, rosterOf } from './update.ts';
 
 /**
  * Saisonfinale (Sommerpause, Phase Saisonende): Ligaehrungen, All-Star-Team, Vereinsehrungen (Fanwahl,
@@ -94,7 +94,7 @@ export function allStarTeam(world: World, comp: Competition | null = humanComp(w
 
 /** Beliebtheit bei den Fans (Fanwahl, Trikotversteigerung) */
 export function popularity(world: World, p: Player): number {
-  const club = world.clubs.find((c) => c.id === p.contract?.clubId);
+  const club = clubOf(world, p.contract?.clubId);
   const comp = p.contract ? compOf(world, p.contract.clubId) : null;
   const r = comp?.stats.regular[p.id], q = comp?.stats.post[p.id];
   const points = (r ? pts(r) : 0) + (q ? pts(q) : 0);
@@ -104,7 +104,7 @@ export function popularity(world: World, p: Player): number {
 
 /** Fanwahl „Spieler der Saison“: drei Nominierte mit Stimmenanteil */
 export function fanVoteNominees(world: World, clubId: string): { playerId: string; share: number }[] {
-  const own = world.players.filter((p) => p.contract?.clubId === clubId);
+  const own = rosterOf(world, clubId);
   const top = own.map((p) => ({ p, v: popularity(world, p) * (0.8 + hash01(`fanwahl:${world.season}:${p.id}`) * 0.4) })).sort((a, b) => b.v - a.v).slice(0, 3);
   const sum = top.reduce((t, x) => t + Math.max(1, x.v), 0);
   return top.map((x) => ({ playerId: x.p.id, share: Math.round((Math.max(1, x.v) / sum) * 100) }));
@@ -121,10 +121,10 @@ export function seasonStars(comp: { stats: { regular: Record<string, { s1?: numb
 
 /** Vereinsehrungen: Entdeckung der Saison, Spiel der Saison */
 export function clubHonors(world: World, clubId: string): ClubHonors {
-  const own = world.players.filter((p) => p.contract?.clubId === clubId);
+  const own = rosterOf(world, clubId);
   const disc = own.map((p) => ({ p, gain: ovrChange(p) ?? 0 })).sort((a, b) => b.gain - a.gain)[0];
   const comp = compOf(world, clubId)!;
-  const club = world.clubs.find((c) => c.id === clubId)!;
+  const club = clubOf(world, clubId)!;
   const mine = comp.fixtures.filter((f) => f.result && (f.home === clubId || f.away === clubId));
   const margin = (f: Fixture) => { const r = f.result!; return f.home === clubId ? r.score[0] - r.score[1] : r.score[1] - r.score[0]; };
   const weight = (f: Fixture) => margin(f) + (f.stage === 'playoffs' ? 2 : 0) + (club.rivals.includes(f.home === clubId ? f.away : f.home) ? 1.5 : 0);
@@ -142,7 +142,7 @@ export function clubHonors(world: World, clubId: string): ClubHonors {
 export function placeHistory(world: World, clubId: string): number[] {
   const comp = compOf(world, clubId);
   if (!comp) return [];
-  const league = world.clubs.find((c) => c.id === clubId)!.leagueId;
+  const league = clubOf(world, clubId)!.leagueId;
   const ids = world.clubs.filter((c) => c.leagueId === league).map((c) => c.id);
   const pts = new Map(ids.map((id) => [id, 0])), gd = new Map(ids.map((id) => [id, 0]));
   const days = Math.max(0, ...comp.fixtures.filter((f) => f.stage === 'regular').map((f) => f.day));
@@ -166,7 +166,7 @@ export interface YearbookFact { label: string; value: string }
 /** Jahrbuch: Zahlen und Momente der Saison für den eigenen Verein */
 export function yearbook(world: World, clubId: string): { places: number[]; facts: YearbookFact[] } {
   const comp = compOf(world, clubId)!;
-  const club = world.clubs.find((c) => c.id === clubId)!;
+  const club = clubOf(world, clubId)!;
   const mine = comp.fixtures.filter((f) => f.result && (f.home === clubId || f.away === clubId)).sort((a, b) => a.day - b.day);
   const my = (f: Fixture) => (f.home === clubId ? f.result!.score[0] : f.result!.score[1]);
   const their = (f: Fixture) => (f.home === clubId ? f.result!.score[1] : f.result!.score[0]);
@@ -180,7 +180,7 @@ export function yearbook(world: World, clubId: string): { places: number[]; fact
   const total = (g: (typeof att)[number]) => g.attendance.standing + g.attendance.seated + g.attendance.business;
   const record = [...att].sort((a, b) => total(b) - total(a))[0];
   const result = club.finances.ledger.reduce((s, m) => s + Object.values(m.items).reduce((x, y) => x + y, 0), 0);
-  const name = (id: string) => world.clubs.find((c) => c.id === id)?.name ?? id;
+  const name = (id: string) => clubOf(world, id)?.name ?? id;
   const facts: YearbookFact[] = [
     { label: 'Bilanz', value: `${mine.filter(won).length} Siege, ${mine.length - mine.filter(won).length} Niederlagen, ${mine.reduce((t, f) => t + my(f), 0)}:${mine.reduce((t, f) => t + their(f), 0)} Tore` },
     { label: 'Heimbilanz Hauptrunde', value: `${home.filter(won).length} von ${home.length} gewonnen` },
@@ -235,12 +235,12 @@ export function honorFarewell(world: World, clubId: string, playerId: string): W
 
 /** Kandidaten für die Trikotversteigerung (beliebteste Spieler) */
 export const auctionCandidates = (world: World, clubId: string) =>
-  world.players.filter((p) => p.contract?.clubId === clubId).sort((a, b) => popularity(world, b) - popularity(world, a)).slice(0, 8);
+  rosterOf(world, clubId).sort((a, b) => popularity(world, b) - popularity(world, a)).slice(0, 8);
 
 /** Trikotversteigerung: Erlös je Spieler; Vereinskasse oder guter Zweck */
 export function runAuction(world: World, clubId: string, playerIds: string[], purpose: 'club' | 'charity'): World {
   if (!world.offseason || summerOf(world, clubId).show.auction || !playerIds.length) return world;
-  const club = world.clubs.find((c) => c.id === clubId)!;
+  const club = clubOf(world, clubId)!;
   const results = playerIds.slice(0, 5).map((id) => {
     const p = world.players.find((x) => x.id === id)!;
     const base = 800 + popularity(world, p) * 70 + club.fanBase * 30;

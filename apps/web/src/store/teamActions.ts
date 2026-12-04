@@ -1,6 +1,5 @@
 import type { Matchplan, Search, TerminPlan, Training } from '@ehm/schema';
-import { withdrawOffer, hireStaff, releaseStaff, resolvePending, toggleScoutLeague, prepareMatchday, coverLineup, setMatchplan, setTraining, setInjuryPlay, toggleWatch, setScoutRegion, setTermine, markMagazine, addSearch, updateSearch, removeSearch, moveSearch, markReportsSeen, resolveSite, markSiteNotice, markTryoutSeen } from '@ehm/core';
-import type { Act } from './types.ts';
+import { commander, type Act } from './types.ts';
 
 /** Eingaben rund um Mannschaft und Woche: Aufstellung, Training, Lazarett, Staff, Scouting, Termine, Markt */
 export interface TeamActions {
@@ -41,27 +40,30 @@ export interface TeamActions {
   markTryoutSeen: (callId: string) => void;
 }
 
-export const teamActions = (act: Act): TeamActions => ({
-  prepareMatchday: () => act((w) => prepareMatchday(w)),
-  coverLineup: () => act((w, clubId) => (clubId ? coverLineup(w, clubId) : w)),
-  markMagazine: (no, what) => act((w, clubId) => markMagazine(w, clubId, no, what)),
-  setMatchplan: (plan) => act((w, clubId) => setMatchplan(w, clubId, plan)),
-  setTraining: (patch) => act((w, clubId) => setTraining(w, clubId, patch)),
-  setInjuryPlay: (playerId, play) => act((w, clubId) => setInjuryPlay(w, clubId, playerId, play)),
-  hireStaff: (staffId, seasons) => act((w, clubId) => (clubId ? hireStaff(w, clubId, staffId, seasons).world : w)),
-  releaseStaff: (staffId) => act((w) => releaseStaff(w, staffId)),
-  withdraw: (playerId) => act((w, clubId) => (clubId ? withdrawOffer(w, playerId, clubId) : w)),
-  toggleWatch: (playerId) => act((w, clubId) => toggleWatch(w, clubId, playerId)),
-  toggleScoutLeague: (leagueId) => act((w, clubId) => (clubId ? toggleScoutLeague(w, clubId, leagueId) : w)),
-  setScoutRegion: (scoutId, region) => act((w, clubId) => setScoutRegion(w, clubId, scoutId, region)),
-  setTermine: (plan) => act((w, clubId) => setTermine(w, clubId, plan)),
-  decideEvent: (optionId) => act((w, clubId) => (clubId ? resolvePending(w, clubId, optionId) : w)),
-  addSearch: (input) => act((w, clubId) => (clubId ? addSearch(w, clubId, input).world : w)),
-  updateSearch: (id, patch) => act((w, clubId) => (clubId ? updateSearch(w, clubId, id, patch) : w)),
-  removeSearch: (id) => act((w, clubId) => (clubId ? removeSearch(w, clubId, id) : w)),
-  moveSearch: (id, dir) => act((w, clubId) => (clubId ? moveSearch(w, clubId, id, dir) : w)),
-  markReportsSeen: () => act((w, clubId) => (clubId ? markReportsSeen(w, clubId) : w)),
-  decideSite: (optionId) => act((w, clubId) => (clubId ? resolveSite(w, clubId, optionId) : w)),
-  markSiteNotice: (key) => act((w, clubId) => (clubId ? markSiteNotice(w, clubId, key) : w)),
-  markTryoutSeen: (callId) => act((w, clubId) => (clubId ? markTryoutSeen(w, clubId, callId) : w)),
-});
+export const teamActions = (act: Act): TeamActions => {
+  const cmd = commander(act);
+  return {
+    prepareMatchday: cmd('prepareMatchday'),
+    coverLineup: cmd('coverLineup'),
+    markMagazine: cmd('markMagazine'),
+    setMatchplan: cmd('setMatchplan'),
+    setTraining: cmd('setTraining'),
+    setInjuryPlay: cmd('setInjuryPlay'),
+    hireStaff: cmd('hireStaff'),
+    releaseStaff: cmd('releaseStaff'),
+    withdraw: cmd('withdrawOffer'),
+    toggleWatch: cmd('toggleWatch'),
+    toggleScoutLeague: cmd('toggleScoutLeague'),
+    setScoutRegion: cmd('setScoutRegion'),
+    setTermine: cmd('setTermine'),
+    decideEvent: cmd('resolvePending'),
+    addSearch: cmd('addSearch'),
+    updateSearch: cmd('updateSearch'),
+    removeSearch: cmd('removeSearch'),
+    moveSearch: cmd('moveSearch'),
+    markReportsSeen: cmd('markReportsSeen'),
+    decideSite: cmd('resolveSite'),
+    markSiteNotice: cmd('markSiteNotice'),
+    markTryoutSeen: cmd('markTryoutSeen'),
+  };
+};

@@ -1,3 +1,4 @@
+import { clubOf } from './update.ts';
 import type { World, Player, Club, ExitTalk, PromiseType, TestDay } from '@ehm/schema';
 import { setSummer, summerClubOfTalk, summerOf } from './summerState.ts';
 import { compOf, humanComp } from './leagues.ts';
@@ -124,7 +125,7 @@ function ctxOf(world: World, club: Club, p: Player): TalkCtx {
 
 /** Anliegen des Spielers aus seiner Saison */
 export function talkTopic(world: World, p: Player): string {
-  const club = world.clubs.find((c) => c.id === p.contract?.clubId)!;
+  const club = clubOf(world, p.contract?.clubId)!;
   const c = ctxOf(world, club, p);
   const role = p.contract!.role;
   if (p.contract!.untilSeason <= world.season && !p.nextContract) return 'future';
@@ -167,7 +168,7 @@ export function talkView(world: World, playerId: string): { topic: TalkTopic; ct
   const p = world.players.find((x) => x.id === playerId);
   const topic = t ? topicDef(t.topic) : undefined;
   if (!t || !p || !topic || !p.contract) return null;
-  const club = world.clubs.find((c) => c.id === p.contract!.clubId)!;
+  const club = clubOf(world, p.contract!.clubId)!;
   const ctx = ctxOf(world, club, p);
   return { topic, ctx, answers: topic.answers.filter((a) => !a.hidden?.(ctx)) };
 }
@@ -178,7 +179,7 @@ export function reviewView(world: World, playerId: string): { topic: TalkTopic; 
   const p = world.players.find((x) => x.id === playerId);
   const topic = reviewTopicDef(t?.review);
   if (!t || !p || !topic || !p.contract) return null;
-  const club = world.clubs.find((c) => c.id === p.contract!.clubId)!;
+  const club = clubOf(world, p.contract!.clubId)!;
   const ctx = ctxOf(world, club, p);
   return { topic, ctx, answers: topic.answers.filter((a) => !a.hidden?.(ctx)) };
 }

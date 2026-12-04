@@ -2,6 +2,7 @@
  * G-08: Gesicht eines neuen Spielers im Kader eindeutig machen (Blattdatei: nur Gesichter und Schema-Typen).
  * Wer neu dazukommt, bekommt ein anderes Gesicht, wenn ein Mitspieler es schon trägt; die bisherigen Spieler behalten ihres.
  */
+import { rosterOf } from './update.ts';
 import type { Player, World } from '@ehm/schema';
 import { faceOf, freeFace, dedupeFaces } from './faces.ts';
 
@@ -15,7 +16,7 @@ export function fitFace(world: World, clubId: string, p: Player): Player {
 export function dedupeRosterFaces(world: World): World {
   const changed = new Map<string, Player>();
   for (const c of world.clubs) {
-    const roster = world.players.filter((p) => p.contract?.clubId === c.id).sort((a, b) => (a.contract!.fromSeason ?? 0) - (b.contract!.fromSeason ?? 0) || (a.id < b.id ? -1 : 1));
+    const roster = rosterOf(world, c.id).sort((a, b) => (a.contract!.fromSeason ?? 0) - (b.contract!.fromSeason ?? 0) || (a.id < b.id ? -1 : 1));
     for (const p of dedupeFaces(roster)) if (p.face !== roster.find((x) => x.id === p.id)!.face) changed.set(p.id, p);
   }
   return changed.size ? { ...world, players: world.players.map((p) => changed.get(p.id) ?? p) } : world;

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Club, ClubProfile, ClubRegion, CityClass } from '@ehm/schema';
-import { leaguesByLevel, cityClassOf, locationFactor } from '@ehm/core';
+import { leaguesByLevel, cityClassOf, locationFactor, clubOf } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { Crest } from '../../components/Crest.tsx';
 import { PROFILE_LABEL, euro } from '../../labels.ts';
@@ -13,7 +13,7 @@ const PROFILES: ClubProfile[] = ['tradition', 'corporate', 'patron', 'developmen
 export function ClubEditor({ mode }: { mode: WorkshopMode }) {
   const { world, editWorld } = useStore();
   const [selId, setSelId] = useState(world.clubs[0]?.id);
-  const club = world.clubs.find((c) => c.id === selId);
+  const club = clubOf(world, selId);
   const [draft, setDraft] = useState<Club | null>(club ? structuredClone(club) : null);
   const [msg, setMsg] = useState<string | null>(null);
   const select = (c: Club) => { setSelId(c.id); setDraft(structuredClone(c)); setMsg(null); };

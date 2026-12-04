@@ -1,7 +1,6 @@
 import type { EquipmentLevel, Housing, YouthBreadth, YouthFocus } from '@ehm/schema';
-import { orderBuild, setHousing, setEquipment, setHelpers, tempUp, sendDown, extendUp, setYouthKeep, setFocus, setBreadth, resolveApproach, poachTalent, type BuildKind, type ApproachChoice, type PoachOffer } from '@ehm/core';
-import { recommend } from '@ehm/data';
-import type { Act } from './types.ts';
+import type { BuildKind, ApproachChoice, PoachOffer } from '@ehm/core';
+import { commander, type Act } from './types.ts';
 
 /** Eingaben der Jugendarbeit (S-01): Akademie, Kaderplanung, Hochziehen */
 export interface YouthActions {
@@ -24,18 +23,21 @@ export interface YouthActions {
   poachTalent: (playerId: string, offer: PoachOffer) => void;
 }
 
-export const youthActions = (act: Act): YouthActions => ({
-  orderBuild: (kind) => act((w, clubId) => (clubId ? orderBuild(w, clubId, kind).world : w)),
-  setHousing: (h) => act((w, clubId) => (clubId ? setHousing(w, clubId, h) : w)),
-  setEquipment: (e) => act((w, clubId) => (clubId ? setEquipment(w, clubId, e) : w)),
-  setHelpers: (n) => act((w, clubId) => (clubId ? setHelpers(w, clubId, n) : w)),
-  tempUp: (playerId) => act((w) => tempUp(w, playerId).world),
-  sendDown: (playerId) => act((w) => sendDown(w, playerId)),
-  extendUp: (playerId) => act((w) => extendUp(w, playerId)),
-  setYouthKeep: (playerId, keep) => act((w, clubId) => (clubId ? setYouthKeep(w, clubId, playerId, keep) : w)),
-  setFocus: (f) => act((w, clubId) => (clubId ? setFocus(w, clubId, f) : w)),
-  setBreadth: (b) => act((w, clubId) => (clubId ? setBreadth(w, clubId, b) : w)),
-  youthRecommend: () => act((w, clubId) => (clubId ? recommend(w, clubId, w.season + 1) : w)),
-  resolveApproach: (choice) => act((w, clubId) => (clubId ? resolveApproach(w, clubId, choice) : w)),
-  poachTalent: (playerId, offer) => act((w, clubId) => (clubId ? poachTalent(w, clubId, playerId, offer).world : w)),
-});
+export const youthActions = (act: Act): YouthActions => {
+  const cmd = commander(act);
+  return {
+    orderBuild: cmd('orderBuild'),
+    setHousing: cmd('setHousing'),
+    setEquipment: cmd('setEquipment'),
+    setHelpers: cmd('setHelpers'),
+    tempUp: cmd('tempUp'),
+    sendDown: cmd('sendDown'),
+    extendUp: cmd('extendUp'),
+    setYouthKeep: cmd('setYouthKeep'),
+    setFocus: cmd('setFocus'),
+    setBreadth: cmd('setBreadth'),
+    youthRecommend: cmd('recommend'),
+    resolveApproach: cmd('resolveApproach'),
+    poachTalent: cmd('poachTalent'),
+  };
+};

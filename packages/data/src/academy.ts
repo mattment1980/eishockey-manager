@@ -3,7 +3,7 @@
  * Jahrgang (Kandidaten, Abbrecher, Empfehlungen) im Sommer, Umsetzung der Kaderplanung zum Saisonwechsel,
  * KI-Vereine (Teamstärken, Ausbau, Übernahmen). Regeln in `core/academy.ts`, Ligen `core/youthLeague.ts`.
  */
-import { policyOf } from '@ehm/core';
+import { policyOf, clubOf } from '@ehm/core';
 import type { Club, News, Player, Position, TeamStrength, TraitId, World, YouthTeam } from '@ehm/schema';
 import { HousingSchema } from '@ehm/schema';
 import {
@@ -69,7 +69,7 @@ const genFor = (world: World, tag: string) =>
 
 /** U17- und U20-Kader eines Manager-Vereins anlegen (neues Spiel, alter Spielstand) */
 export function ensureHumanYouth(world: World, clubId: string): World {
-  const club = world.clubs.find((c) => c.id === clubId);
+  const club = clubOf(world, clubId);
   if (!club) return world;
   if (youthPlayers(world, clubId).length) return ensureTopTalents(world, world.season);
   const rng = new Rng(`${world.seed}:jugendkader:${clubId}:${world.season}`);
@@ -127,7 +127,7 @@ function ageTopTalents(world: World, season: number): World {
     ...world,
     players: world.players.map((p) => {
       if (!p.youth || !p.youthClub || p.contract || p.youth.team === 'cand') return p;
-      const club = world.clubs.find((c) => c.id === p.youthClub);
+      const club = clubOf(world, p.youthClub);
       if (!club || isHuman(club)) return p;
       const age = youthAge(p, season);
       if (age >= 20) return { ...p, youth: null };
@@ -241,7 +241,7 @@ export function youthYear(world: World, season: number): World {
   const news: News[] = [];
   const rng = new Rng(`${w.seed}:jahrgang:${season}`);
   for (const club0 of w.clubs) {
-    const club = w.clubs.find((c) => c.id === club0.id)!;
+    const club = clubOf(w, club0.id)!;
     if (!club.matchplan || club.academy.intake === season) continue;
     if (isHuman(club)) {
       w = humanYear(w, club, season, rng.fork(club.id), news, date);
@@ -399,14 +399,14 @@ function aiAcademy(world: World, club: Club, season: number, rng: Rng): World {
       const build = next.academy.rinks > c.academy.rinks ? 'rink' : next.academy.center > c.academy.center ? 'center' : HOUSING.indexOf(next.academy.housing) >= 2 && next.academy.housing !== c.academy.housing ? 'housing' : null;
       if (build && nextBuild(c, build)) {
         const r = orderBuild({ ...world, clubs: world.clubs.map((x) => (x.id === c.id ? c : x)) }, c.id, build);
-        if (!r.error) c = r.world.clubs.find((x) => x.id === c.id)!;
+        if (!r.error) c = clubOf(r.world, c.id)!;
         if (build === 'rink') c = withAc(c, { helpers: c.academy.helpers + A.BASIS_AGE_GROUPS });
       } else if (!build) c = next;
       break;
     }
   }
   const w = { ...world, clubs: world.clubs.map((x) => (x.id === c.id ? c : x)) };
-  const fresh = w.clubs.find((x) => x.id === c.id)!;
+  const fresh = clubOf(w, c.id)!;
   return { ...w, clubs: w.clubs.map((x) => (x.id === c.id ? withAc(x, { strength: { u17: aiStrength(w, fresh, 'u17', rng), u20: aiStrength(w, fresh, 'u20', rng) } }) : x)) };
 }
 

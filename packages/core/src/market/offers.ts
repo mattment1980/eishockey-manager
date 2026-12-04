@@ -1,5 +1,5 @@
 /** Markt: Verfügbarkeit, Angebote, Verhandlungsstand, Unterschrift */
-import { playerIndex } from '../update.ts';
+import { playerIndex, clubOf, rosterOf } from '../update.ts';
 import { compOf, rulesOf, rulesOfFor } from '../leagues.ts';
 import { addDays, formatDate, hash01 } from '../calendar.ts';
 import { seasonLabel } from '../history.ts';
@@ -93,7 +93,7 @@ export function checkLimits(world: World, p: Player, clubId: string, forSeason: 
   const alreadyMine = forSeason === world.season ? p.contract?.clubId === clubId : false;
   if (!alreadyMine && rosterCounts(world, clubId, forSeason)[0] >= rules.maxRoster) return 'Kader voll';
   // Transfersperre (Konto unter der Kreditlinie): nur eigene Spieler verlängern
-  if (!alreadyMine && p.contract?.clubId !== clubId && world.clubs.find((c) => c.id === clubId)?.finances.frozen) return 'Transfersperre – das Konto liegt unter der Kreditlinie';
+  if (!alreadyMine && p.contract?.clubId !== clubId && clubOf(world, clubId)?.finances.frozen) return 'Transfersperre – das Konto liegt unter der Kreditlinie';
   if (isImportDE(p) && !alreadyMine && !(p.contract?.clubId === clubId) && rosterCounts(world, clubId, forSeason)[1] >= rules.importSlotsRoster) return 'keine Ausländerlizenz frei';
   return null;
 }
@@ -234,7 +234,7 @@ export function sign(world: World, offer: Offer): World {
     // Kopie: die Welt davor darf sich nicht ändern (Sprunglänge, Multiplayer)
     decideBy: Object.fromEntries(Object.entries(world.market.decideBy).filter(([k]) => k !== p.id)),
   };
-  const club = world.clubs.find((c) => c.id === offer.clubId)!;
+  const club = clubOf(world, offer.clubId)!;
   const human = [...humanClubIds(world)];
   const mine = human.includes(offer.clubId) || (!!fromClub && human.includes(fromClub)) || world.market.offers.some((o) => o.playerId === p.id && human.includes(o.clubId) && o.status === 'open');
   const extension = fromClub === offer.clubId;
@@ -260,8 +260,8 @@ export function sign(world: World, offer: Offer): World {
 
 /** Aufstellung eines KI-Vereins nach Kaderänderung neu bauen; beim Menschen nur Abgänge ersetzen, wenn sie ungültig ist. */
 export function refreshLineup(world: World, clubId: string): World {
-  const club = world.clubs.find((c) => c.id === clubId)!;
-  const roster = world.players.filter((p) => p.contract?.clubId === clubId);
+  const club = clubOf(world, clubId)!;
+  const roster = rosterOf(world, clubId);
   const ids = new Set(roster.map((p) => p.id));
   const plan = club.matchplan;
   const valid = plan && [...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies, ...plan.powerPlay.flatMap((u) => [...u.forwards, ...u.defense]), ...plan.penaltyKill.flatMap((u) => [...u.forwards, ...u.defense])].every((id) => ids.has(id));

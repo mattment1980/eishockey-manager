@@ -15,7 +15,7 @@ import { ageOn } from './ratings.ts';
 import { hash01 } from './calendar.ts';
 import { clamp } from './rng.ts';
 import { fmtK } from './format.ts';
-import { updateClub } from './update.ts';
+import { updateClub, clubOf } from './update.ts';
 
 /** Vertrag, der in der Saison `season` für diesen Verein gilt (laufend oder bereits unterschrieben) */
 function contractFor(p: Player, clubId: string, season: number) {
@@ -54,7 +54,7 @@ export function openRestructuring(world: World, newSeason: number): World {
 export interface RestructureStatus { season: number; target: number; payroll: number; gap: number; ok: boolean; asked: string[] }
 
 export function restructureStatus(world: World, clubId: string): RestructureStatus | null {
-  const r = world.clubs.find((c) => c.id === clubId)?.finances.restructuring;
+  const r = clubOf(world, clubId)?.finances.restructuring;
   if (!r) return null;
   const payroll = payrollFor(world, clubId, r.season);
   return { ...r, payroll, gap: Math.max(0, payroll - r.target), ok: payroll <= r.target };
@@ -62,7 +62,7 @@ export function restructureStatus(world: World, clubId: string): RestructureStat
 
 /** Spieler, denen eine Auflösung angeboten werden kann (Vertrag gilt auch in der neuen Saison) */
 export function terminationCandidates(world: World, clubId: string): Player[] {
-  const r = world.clubs.find((c) => c.id === clubId)?.finances.restructuring;
+  const r = clubOf(world, clubId)?.finances.restructuring;
   if (!r) return [];
   return world.players.filter((p) => p.contract?.clubId === clubId && p.contract.untilSeason >= r.season && !r.asked.includes(p.id));
 }
@@ -81,7 +81,7 @@ export function terminationChance(world: World, p: Player): number {
  * Zusage: Vertrag endet sofort, der Spieler ist vereinslos. Ergebnis deterministisch je Spieler und Saison.
  */
 export function offerTermination(world: World, clubId: string, playerId: string): { world: World; accepted: boolean; text: string } {
-  const club = world.clubs.find((c) => c.id === clubId);
+  const club = clubOf(world, clubId);
   const p = world.players.find((x) => x.id === playerId);
   const r = club?.finances.restructuring;
   if (!club || !p || !r || p.contract?.clubId !== clubId || r.asked.includes(playerId)) return { world, accepted: false, text: 'Nicht möglich.' };

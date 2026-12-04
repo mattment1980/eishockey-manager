@@ -5,7 +5,7 @@
  * Ton locker, keine Engine-Zahlen.
  */
 import type { Club, World } from '@ehm/schema';
-import { injuryStatus, payrollOf, youthPlayers, levelOfClub, compOf, regularTable, OFFSEASON_PHASES } from '@ehm/core';
+import { injuryStatus, payrollOf, youthPlayers, levelOfClub, compOf, regularTable, OFFSEASON_PHASES, rosterOf } from '@ehm/core';
 import { offseasonPhase } from '@ehm/data';
 
 export interface FirstHint {
@@ -17,7 +17,7 @@ export interface FirstHint {
   when: (w: World, c: Club, offseasonPhase: number | null) => boolean;
 }
 
-const mine = (w: World, c: Club) => w.players.filter((p) => p.contract?.clubId === c.id);
+const mine = (w: World, c: Club) => rosterOf(w, c.id);
 
 export const FIRST_HINTS: FirstHint[] = [
   {

@@ -14,7 +14,7 @@ import { levelOfClub } from './leagues.ts';
 import { injuryStatus } from './injuries.ts';
 import { dealOf } from './sponsors/offers.ts';
 import { toDisplay } from './ratings.ts';
-import { updateClub } from './update.ts';
+import { updateClub, clubOf, rosterOf } from './update.ts';
 import { academyCost, youthTarget } from './academy.ts';
 import { loanRates, venueUpkeep } from './venue/money.ts';
 import { EQUIPMENT } from './config/business.ts';
@@ -47,9 +47,9 @@ export const ticketFee = (tickets: number) => tickets * COSTS.TICKET_FEE;
 
 /** Reisekosten einer Auswärtsfahrt (S-02b: echte Entfernung, Leitlinie); ohne Gastgeber: Mittel der Liga (Planung der Playoffs) */
 export function travelPerGame(world: World, clubId: string, homeId?: string): number {
-  const club = world.clubs.find((c) => c.id === clubId);
+  const club = clubOf(world, clubId);
   if (!club) return E.TRAVEL_PER_GAME;
-  return homeId ? tripOf(world, club, world.clubs.find((c) => c.id === homeId)).cost : averageTrip(world, club);
+  return homeId ? tripOf(world, club, clubOf(world, homeId)).cost : averageTrip(world, club);
 }
 
 /** Schiedsrichter je Heimspiel bzw. Lizenz/Verband je Saison nach Ligaebene */
@@ -63,7 +63,7 @@ export const licensePerSeason = (world: World, clubId: string) => COSTS.LICENSE[
 
 /** Ausrüstung je Saison (Kadergröße; Ausrüster-Sponsor übernimmt einen Teil) */
 export function equipmentPerSeason(world: World, club: Club): number {
-  const roster = world.players.filter((p) => p.contract?.clubId === club.id);
+  const roster = rosterOf(world, club.id);
   const n = roster.length || 26;
   const pay = roster.reduce((t, p) => t + (p.contract?.salary ?? 0), 0);
   // S-02b: Stufe der Ausrüstung, Einkauf über die Verwaltung, Zeugwart spart Material; Ausrüster-Sponsor übernimmt je Stufe einen Anteil

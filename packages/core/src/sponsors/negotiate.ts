@@ -6,7 +6,7 @@ import { clamp } from '../rng.ts';
 import type { Club, NewsTopic, SponsorDeal, SponsorOffer, World } from '@ehm/schema';
 import { SLOT, SPON, SPON_LOYALTY, SPONSOR_WORK, TYPE, k1 } from './catalog.ts';
 import { businessManager, offerValue, sponsorManager } from './offers.ts';
-import { updateClub } from '../update.ts';
+import { updateClub, clubOf } from '../update.ts';
 
 export const sponsorNews = (world: World, text: string, topic: NewsTopic = 'sponsor.deal'): World => addNews(world, myNews(world.date, text, topic));
 export const setClub = (world: World, clubId: string, f: (c: Club) => Club): World => (updateClub(world, clubId, (c) => f(c)));
@@ -16,7 +16,7 @@ const startSeason = (world: World) => (world.offseason ? world.season + 1 : worl
 
 /** Angebot annehmen: Vertrag ab jetzt bzw. ab der kommenden Saison */
 export function acceptOffer(world: World, clubId: string, offerId: string): World {
-  const club = world.clubs.find((c) => c.id === clubId)!;
+  const club = clubOf(world, clubId)!;
   const o = club.sponsors.offers.find((x) => x.id === offerId);
   if (!o) return world;
   const from = startSeason(world);
@@ -47,7 +47,7 @@ export function rejectOffer(world: World, clubId: string, offerId: string): Worl
  * auf halbem Weg – oder steigt aus, je gieriger die Forderung und je ungeduldiger der Partner. Nach der 3. Runde ist Schluss.
  */
 export function negotiateOffer(world: World, clubId: string, offerId: string, ask: { base: number; termine: number }): { world: World; result: 'accepted' | 'counter' | 'final' | 'walked' } {
-  const club = world.clubs.find((c) => c.id === clubId)!;
+  const club = clubOf(world, clubId)!;
   const o = club.sponsors.offers.find((x) => x.id === offerId);
   if (!o || o.round >= SPON.MAX_ROUNDS) return { world, result: 'final' };
   const gm = businessManager(world, clubId);
@@ -80,12 +80,12 @@ export function negotiateOffer(world: World, clubId: string, offerId: string, as
 /** Geschäftsführer bzw. KI entscheidet: bestes Angebot je Fläche nach Leitlinie, mit Verhandlungsgeschick */
 export function autoDecide(world: World, clubId: string, by: 'gm' | 'ai' | 'board'): World {
   let w = world;
-  const club = w.clubs.find((c) => c.id === clubId)!;
+  const club = clubOf(w, clubId)!;
   const strategy = by === 'ai' ? 'balanced' : by === 'board' ? 'safe' : club.sponsors.strategy;
   const gm = businessManager(w, clubId);
   const slots = [...new Set(club.sponsors.offers.map((o) => o.slot))];
   for (const slot of slots) {
-    const c = w.clubs.find((x) => x.id === clubId)!;
+    const c = clubOf(w, clubId)!;
     const best = c.sponsors.offers.filter((o) => o.slot === slot).sort((a, b) => offerValue(b, strategy) - offerValue(a, strategy))[0];
     if (!best) continue;
     // Verhandlungsgeschick: ein Teil des Spielraums bis zur Schmerzgrenze

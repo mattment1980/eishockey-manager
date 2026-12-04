@@ -3,6 +3,7 @@
  * etwas auffällt – Nachfrage größer als das Angebot („platzt aus allen Nähten“, je Bereich), leere Ränge, Schlangen an den
  * Kiosken, Baustellen und fertige Bauten, Lizenzauflage Gästekabine. Rein darstellend, ohne Engine-Zahlen.
  */
+import { clubOf } from '../update.ts';
 import type { HomeGameReport, MagazineIssue, Stand, World } from '@ehm/schema';
 import { STANDS } from '@ehm/schema';
 import { hash01, formatDate } from '../calendar.ts';
@@ -36,7 +37,7 @@ const AWAY_UP = 'Blick nach oben: Für die Lizenz der höheren Liga bräuchte {v
 const total = (g: HomeGameReport) => g.attendance.standing + g.attendance.seated + g.attendance.business;
 
 export function stadiumRubric(world: World, clubId: string, no: number, from: string, to: string): MagazineIssue['stadium'] {
-  const club = world.clubs.find((c) => c.id === clubId);
+  const club = clubOf(world, clubId);
   if (!club?.venue?.blocks.length) return null;
   const key = `${world.seed}|${clubId}|${no}|stadion`;
   const games = club.stadium.games.filter((g) => g.date > from && g.date <= to);

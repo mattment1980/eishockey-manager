@@ -1,0 +1,113 @@
+/**
+ * **Alle Eingaben eines Managers an einer Stelle** (X-17b, Architektur-Review 4).
+ *
+ * Jede Eingabe hat dieselbe Form: `(world, clubId, …Angaben)`, aufgerufen über `runCommand(world, clubId, name, …Angaben)`
+ * mit dem Ergebnis `{ world, error?, reply }`. Die Oberfläche (Store) ruft nur noch `runCommand` auf – keine Eingabe-Funktion
+ * direkt (Test `tests/eingaben.test.ts`). Damit ist eine Eingabe ein Name plus Angaben: übertragbar, protokollierbar,
+ * und die Grundlage für mehrere Manager.
+ *
+ * Die Regeln selbst bleiben beim jeweiligen Teilsystem in `core` (hier steht keine Spiellogik). Diese Liste ergänzt nur:
+ *  - die einheitliche Form (auch für Funktionen, die bisher keinen Verein bekamen),
+ *  - die Prüfung, dass Spieler, Staff oder Gespräch zum handelnden Verein gehören (`own…`),
+ *  - eine einheitliche Fehlermeldung.
+ *
+ * Neue Eingabe: Funktion im Teilsystem schreiben (kleine in `core/commands.ts`), hier eintragen, im Store mit `cmd('name')` anbinden.
+ * Liegt in `data`, weil einzelne Eingaben Spieler erzeugen (`recommend`).
+ */
+import {
+  acceptOffer, addSearch, answerAgent, answerCampEvent, answerPress, answerReview, answerTalk, askBacker, bookCamp, cancelRetrain, chooseCaptain, choosePackage,
+  coachPlans, coachPlanTests, coachTalks, countFanVote, coverLineup, extendStaff, extendUp, hireStaff, honorFarewell, lastChance, markDevReportSeen, markMagazine,
+  markReportsSeen, markSiteNotice, markTerminSeen, markTryoutSeen, moveSearch, negotiateBoard, negotiateOffer, offerTermination, orderBuild, orderVenueBuild, playTest,
+  poachTalent, prepareMatchday, presentJersey, readAwayPost, rejectOffer, releaseStaff, releaseYouth, removeSearch, removeTest, resetPlansToCoach, resolveApproach,
+  resolvePending, resolveSite, runAuction, scheduleTest, sellSeasonTickets, sendDown, setActionSponsor, setBreadth, setBusiness, setCateringMode, setEquipment, setFocus,
+  setGroupPlan, setHelpers, setHousing, setInjuryPlay, setMatchdayAction, setMatchplan, setPlan, setScoutRegion, setSeasonPlan, setSeasonTicketTerms, setSponsorPolicy,
+  setStadiumOptions, setStaffLeave, setTermine, setTicketPrices, setTraining, setYouthKeep, signYouth, startRetrain, submitOffer, tempUp, toggleImportRelease,
+  toggleScoutLeague, toggleWatch, updateSearch, withdrawOffer, clubOf } from '@ehm/core';
+import type { World } from '@ehm/schema';
+import { recommend } from './academy.ts';
+
+type Out = World | { world: World; error?: string };
+
+export const NOT_YOURS = 'Gehört nicht zum eigenen Verein.';
+const refuse = (world: World): { world: World; error: string } => ({ world, error: NOT_YOURS });
+
+/** Spieler gehört zum Verein: laufender oder künftiger Vertrag, oder Talent aus dem eigenen Nachwuchs */
+export function ownsPlayer(world: World, clubId: string, playerId: string): boolean {
+  const p = world.players.find((x) => x.id === playerId);
+  return !!p && (p.contract?.clubId === clubId || p.nextContract?.clubId === clubId || p.youthClub === clubId);
+}
+/** Staff steht beim Verein unter Vertrag */
+export const ownsStaff = (world: World, clubId: string, staffId: string): boolean => world.staff.some((s) => s.id === staffId && s.contract?.clubId === clubId);
+/** Für den Spieler ist beim Verein ein Exit-Gespräch angesetzt */
+const ownsTalk = (world: World, clubId: string, playerId: string): boolean => !!clubOf(world, clubId)?.summer?.talks[playerId];
+
+/** Eingabe zu einem eigenen Spieler / eigenen Staff / eigenen Gespräch – sonst abgelehnt, die Welt bleibt unverändert */
+const ownPlayer = <A extends unknown[], R extends Out>(fn: (w: World, id: string, ...a: A) => R) => (w: World, clubId: string, id: string, ...a: A) => (ownsPlayer(w, clubId, id) ? fn(w, id, ...a) : refuse(w));
+const ownStaff = <A extends unknown[], R extends Out>(fn: (w: World, id: string, ...a: A) => R) => (w: World, clubId: string, id: string, ...a: A) => (ownsStaff(w, clubId, id) ? fn(w, id, ...a) : refuse(w));
+const ownTalk = <A extends unknown[], R extends Out>(fn: (w: World, id: string, ...a: A) => R) => (w: World, clubId: string, id: string, ...a: A) => (ownsTalk(w, clubId, id) ? fn(w, id, ...a) : refuse(w));
+/** Eingabe, deren Regel den Verein selbst bestimmt (ein Manager je Welt – Altlast für mehrere Manager, Backlog X-17) */
+const worldOnly = (fn: (w: World) => World) => Object.assign((w: World, _clubId: string) => fn(w), { noClub: true });
+
+export const COMMANDS = {
+  // ── Mannschaft und Woche
+  prepareMatchday: worldOnly(prepareMatchday),
+  coverLineup, markMagazine, setMatchplan, setTraining, setInjuryPlay,
+  hireStaff,
+  releaseStaff: ownStaff(releaseStaff),
+  withdrawOffer: (w: World, clubId: string, playerId: string) => withdrawOffer(w, playerId, clubId),
+  submitOffer: (w: World, clubId: string, playerId: string, terms: Parameters<typeof submitOffer>[3]) => submitOffer(w, playerId, clubId, terms),
+  offerTermination,
+  toggleWatch, toggleScoutLeague, setScoutRegion, setTermine,
+  resolvePending, addSearch, updateSearch, removeSearch, moveSearch, markReportsSeen,
+  resolveSite, markSiteNotice, markTryoutSeen, answerAgent,
+  // ── Geschäft
+  orderVenueBuild, setSeasonPlan, askBacker, setBusiness, acceptOffer, rejectOffer, negotiateOffer, setSponsorPolicy, setTicketPrices, setStadiumOptions,
+  setCateringMode, setMatchdayAction, setActionSponsor,
+  // ── Sommer
+  releaseYouth: ownPlayer(releaseYouth),
+  signYouth: ownPlayer((w: World, playerId: string) => signYouth(w, playerId)),
+  markDevReportSeen, markTerminSeen,
+  answerTalk: ownTalk((w: World, playerId: string, answerId: string) => answerTalk(w, playerId, answerId)),
+  answerReview: ownTalk((w: World, playerId: string, answerId: string) => answerReview(w, playerId, answerId)),
+  coachTalks: worldOnly(coachTalks),
+  scheduleTest, removeTest, coachPlanTests, playTest, countFanVote, honorFarewell, runAuction, choosePackage, negotiateBoard, answerPress, presentJersey,
+  setSeasonTicketTerms, sellSeasonTickets, bookCamp, answerCampEvent,
+  lastChance: worldOnly(lastChance),
+  setPlan: ownPlayer(setPlan),
+  setGroupPlan, coachPlans, resetPlansToCoach,
+  startRetrain: ownPlayer(startRetrain),
+  cancelRetrain: ownPlayer(cancelRetrain),
+  extendStaff: ownStaff(extendStaff),
+  setStaffLeave: ownStaff(setStaffLeave),
+  chooseCaptain, toggleImportRelease, readAwayPost,
+  // ── Nachwuchs
+  orderBuild, setHousing, setEquipment, setHelpers,
+  tempUp: ownPlayer(tempUp),
+  sendDown: ownPlayer(sendDown),
+  extendUp: ownPlayer(extendUp),
+  setYouthKeep, setFocus, setBreadth,
+  recommend: (w: World, clubId: string) => recommend(w, clubId, w.season + 1),
+  resolveApproach, poachTalent,
+} satisfies Record<string, (w: World, clubId: string, ...a: never[]) => unknown>;
+
+export type CommandName = keyof typeof COMMANDS;
+export type CommandArgs<K extends CommandName> = (typeof COMMANDS)[K] extends (w: World, clubId: string, ...a: infer A) => unknown ? A : never;
+export interface CommandResult<K extends CommandName = CommandName> {
+  world: World;
+  /** gesetzt, wenn die Eingabe abgelehnt wurde (die Welt ist dann unverändert, soweit die Regel nichts anderes sagt) */
+  error?: string;
+  /** Antwort der Regel für die Anzeige (z. B. Reaktion auf ein Vertragsangebot); bei einfachen Eingaben die neue Welt */
+  reply: ReturnType<(typeof COMMANDS)[K]> | null;
+}
+export const COMMAND_NAMES = Object.keys(COMMANDS) as CommandName[];
+
+/** Eine Eingabe ausführen. Ohne Verein (Spiel noch nicht begonnen) passiert nichts – außer bei Eingaben, deren Regel den Verein selbst bestimmt. */
+export function runCommand<K extends CommandName>(world: World, clubId: string | null, name: K, ...args: CommandArgs<K>): CommandResult<K> {
+  const fn = COMMANDS[name] as unknown as ((w: World, clubId: string, ...a: unknown[]) => Out) & { noClub?: boolean };
+  if (!clubId && !fn.noClub) return { world, error: 'Kein Verein gewählt.', reply: null };
+  const out = fn(world, clubId ?? '', ...args);
+  const reply = out as ReturnType<(typeof COMMANDS)[K]>;
+  if (out && typeof out === 'object' && 'clubs' in out) return { world: out as World, reply };
+  const r = out as { world?: World; error?: string };
+  return { world: r?.world ?? world, ...(r?.error ? { error: r.error } : {}), reply };
+}

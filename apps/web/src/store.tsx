@@ -1,10 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { World, Club, Player, Terms } from '@ehm/schema';
-import { submitOffer, signYouth, offerTermination, answerAgent, type OfferResponse } from '@ehm/core';
-import { exportWorldJson, importWorldJson, feedbackJson, ensureHumanYouth, OUTDATED_SAVE, type FeedbackInfo } from '@ehm/data';
-import type { Action, SaveGame } from './store/types.ts';
+import type { OfferResponse } from '@ehm/core';
+import { exportWorldJson, importWorldJson, feedbackJson, ensureHumanYouth, runCommand, OUTDATED_SAVE, type FeedbackInfo } from '@ehm/data';
+import { commander, type Action, type SaveGame } from './store/types.ts';
 import { load, persist, fresh, withCompetition, withScouting, humanClubId, hasStoredTemplate, storeTemplate, readTemplate, loadDaySpeed, outdatedOnLoad } from './store/persistence.ts';
-import { addDays, daysBetween } from '@ehm/core';
+import { addDays, daysBetween, clubOf, rosterOf } from '@ehm/core';
 import { teamActions, type TeamActions } from './store/teamActions.ts';
 import { businessActions, type BusinessActions } from './store/businessActions.ts';
 import { summerActions, type SummerActions } from './store/summerActions.ts';
@@ -129,9 +129,10 @@ function StoreInner({ initial, children }: { initial: SaveGame; children: ReactN
   }, []);
 
   const store = useMemo<Store>(() => {
+    const cmd = commander(act);
     const byId = new Map(save.world.players.map((p) => [p.id, p]));
     const clubById = new Map(save.world.clubs.map((c) => [c.id, c]));
-    const club = save.world.clubs.find((c) => c.id === save.clubId) ?? null;
+    const club = clubOf(save.world, save.clubId) ?? null;
     return {
       world: save.world,
       club,
@@ -142,7 +143,7 @@ function StoreInner({ initial, children }: { initial: SaveGame; children: ReactN
       saveError,
       loadNotice,
       dismissLoadNotice: () => setLoadNotice(null),
-      players: club ? save.world.players.filter((p) => p.contract?.clubId === club.id) : [],
+      players: club ? rosterOf(save.world, club.id) : [],
       chooseClub: (id) =>
         setSave((s) => ({
           ...s,
@@ -154,27 +155,27 @@ function StoreInner({ initial, children }: { initial: SaveGame; children: ReactN
       makeOffer: (playerId, terms) => {
         if (!save.clubId) return { kind: 'invalid', text: 'Kein Verein gewählt.' };
         // Antwort für die Anzeige aus dem aktuellen Stand; die Aktion selbst läuft über die Warteschlange
-        const r = submitOffer(save.world, playerId, save.clubId, terms);
-        act((w, clubId) => (clubId ? submitOffer(w, playerId, clubId, terms).world : w));
+        const r = runCommand(save.world, save.clubId, 'submitOffer', playerId, terms).reply!;
+        cmd('submitOffer')(playerId, terms);
         return r.response;
       },
       offerTermination: (playerId) => {
         if (!save.clubId) return 'Kein Verein gewählt.';
-        const r = offerTermination(save.world, save.clubId, playerId);
-        act((w, clubId) => (clubId ? offerTermination(w, clubId, playerId).world : w));
+        const r = runCommand(save.world, save.clubId, 'offerTermination', playerId).reply!;
+        cmd('offerTermination')(playerId);
         return r.text;
       },
       signYouth: (playerId) => {
-        const r = signYouth(save.world, playerId);
+        const r = runCommand(save.world, save.clubId, 'signYouth', playerId);
         if (r.error) return r.error;
-        act((w) => signYouth(w, playerId).world);
+        cmd('signYouth')(playerId);
         return null;
       },
       answerAgent: (callId, choice) => {
         if (!save.clubId) return 'Kein Verein gewählt.';
-        const r = answerAgent(save.world, save.clubId, callId, choice);
+        const r = runCommand(save.world, save.clubId, 'answerAgent', callId, choice);
         if (r.error) return r.error;
-        act((w, clubId) => (clubId ? answerAgent(w, clubId, callId, choice).world : w));
+        cmd('answerAgent')(callId, choice);
         return null;
       },
       editWorld: (fn) => act((w) => fn(w)),

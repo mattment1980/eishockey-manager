@@ -17,7 +17,7 @@ import { leagueOfClub } from './leagues.ts';
 import { isHuman } from './managers.ts';
 import { addNews, myNews } from './news.ts';
 import { clamp } from './rng.ts';
-import { updateClub } from './update.ts';
+import { updateClub, clubOf } from './update.ts';
 
 export type BackerAction = 'patron' | 'corporate' | 'donation';
 
@@ -93,7 +93,7 @@ export function donationAmount(world: World, club: Club): number {
 
 /** Geldgeber ansprechen. Ergebnis: neue Welt und Text (null = nicht möglich) */
 export function askBacker(world: World, clubId: string, action: BackerAction): { world: World; ok: boolean; text: string | null } {
-  const club = world.clubs.find((c) => c.id === clubId);
+  const club = clubOf(world, clubId);
   const opt = club && backerOptions(world, club).find((o) => o.action === action);
   if (!club || !opt?.available) return { world, ok: false, text: null };
   const month = monthKey(world.date);

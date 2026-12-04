@@ -6,7 +6,7 @@ import { bookExpense } from './economy.ts';
 import { humanClub } from './managers.ts';
 import { compOf, nextLeagueOf } from './leagues.ts';
 import { BOARD } from './config/board.ts';
-import { updateClub } from './update.ts';
+import { updateClub, clubOf } from './update.ts';
 
 /**
  * Vorstandssitzung (Sommerpause, Phase Saisonbilanz).
@@ -37,13 +37,13 @@ const upd = (world: World, clubId: string, f: (b: ClubSummer['board']) => ClubSu
 
 /** Pakete, die der Vorstand anbietet */
 export function boardPackages(world: World, clubId: string): BoardPackage[] {
-  const club = world.clubs.find((c) => c.id === clubId)!;
+  const club = clubOf(world, clubId)!;
   return PACKAGES.filter((p) => p.id !== 'attack' || club.boardConfidence >= BOARD.AMBITION_FROM);
 }
 
 /** Nach der Bewertung: Ultimatum prüfen und stellen */
 export function openBoardMeeting(world: World, clubId: string): World {
-  const club = world.clubs.find((c) => c.id === clubId)!;
+  const club = clubOf(world, clubId)!;
   const ultimatum = club.boardConfidence < BOARD.ULTIMATUM_BELOW;
   let w = upd(world, clubId, (b) => ({ ...b, ultimatum }));
   if (ultimatum) w = updateClub(w, clubId, (c) => ({ ...c, ultimatum: { season: world.season + 1 } }));
@@ -53,7 +53,7 @@ export function openBoardMeeting(world: World, clubId: string): World {
 export function choosePackage(world: World, clubId: string, pkgId: string): World {
   const pkg = boardPackages(world, clubId).find((p) => p.id === pkgId);
   if (!pkg || !world.offseason || summerOf(world, clubId).board.negotiated !== 'no') return world;
-  const club = world.clubs.find((c) => c.id === clubId)!;
+  const club = clubOf(world, clubId)!;
   return upd(world, clubId, (b) => ({ ...b, pkg: pkg.id, salaryFactor: pkg.salaryFactor, goalShift: pkg.goalShift, grant: Math.round((club.finances.salaryBudget * pkg.grantShare) / 10_000) * 10_000, outcome: null }));
 }
 
@@ -61,7 +61,7 @@ export function choosePackage(world: World, clubId: string, pkgId: string): Worl
 export function negotiateBoard(world: World, clubId: string): World {
   const b = world.offseason ? summerOf(world, clubId).board : undefined;
   if (!b?.pkg || b.negotiated !== 'no') return world;
-  const club = world.clubs.find((c) => c.id === clubId)!;
+  const club = clubOf(world, clubId)!;
   const gm = businessManager(world, clubId);
   const chance = Math.min(0.85, 0.15 + club.boardConfidence / 150 + (gm ? (gm.skill - 10) * 0.02 : 0) - (b.ultimatum ? 0.15 : 0));
   const won = hash01(`vorstand:${world.season}:${clubId}`) < chance;
@@ -107,7 +107,7 @@ export function applyBoardMeeting(world: World, board: ClubSummer['board'] | und
 
 /** Ultimatum auswerten (Saisonbilanz): verfehlt → Entlassung, erfüllt → aufgehoben */
 export function checkUltimatum(world: World, clubId: string, sportGrade: number): { world: World; note: string | null } {
-  const club = world.clubs.find((c) => c.id === clubId)!;
+  const club = clubOf(world, clubId)!;
   if (!club.ultimatum || club.ultimatum.season !== (compOf(world, clubId)?.year ?? world.season)) return { world, note: null };
   const cleared = updateClub(world, clubId, (c) => ({ ...c, ultimatum: null }));
   if (sportGrade < 0) {
@@ -127,7 +127,7 @@ export function checkDropOut(world: World, clubId: string): World {
   const comp = compOf(world, clubId);
   if (!comp?.down.includes(clubId)) return world;
   if (nextLeagueOf(world, clubId).playable) return world;
-  const club = world.clubs.find((c) => c.id === clubId)!;
+  const club = clubOf(world, clubId)!;
   return { ...world, fired: { clubId, season: world.season, final: true, text: `${club.name} steigt in die Regionalliga ab. Der Profi-Spielbetrieb endet – und damit auch deine Zeit als Manager.` } };
 }
 

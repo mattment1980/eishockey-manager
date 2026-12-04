@@ -2,8 +2,7 @@ import type { BizLevel, Club, ClubBusiness, World } from '@ehm/schema';
 import {
   salesPerSeason, marketingCost, fanCarePerSeason, adminPerSeason, mediaTeamCost, mediaOwnIncome, expectedShopSeason, expectedTravel, tripOf,
   equipmentPerSeason, securityCost, businessManager, bizOf, gmAmp, keeperAmp, fixturesOfClub, formatDate,
-  BIZ_LEVEL_LABEL, TRAVEL_LABEL, MEDIA_LABEL, CITY_SHOP_LABEL, ONLINE_SHOP_LABEL, KIT_LABEL, DEPT_LABEL, ST, STAFF_ROLE_LABEL, type BusinessPatch,
-} from '@ehm/core';
+  BIZ_LEVEL_LABEL, TRAVEL_LABEL, MEDIA_LABEL, CITY_SHOP_LABEL, ONLINE_SHOP_LABEL, KIT_LABEL, DEPT_LABEL, ST, STAFF_ROLE_LABEL, type BusinessPatch, clubOf } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { euro } from '../../labels.ts';
 import { Scene } from '../../components/Scene.tsx';
@@ -128,7 +127,7 @@ export function TeamOpsCard() {
   const b = bizOf(club);
   const keeper = world.staff.find((s) => s.contract?.clubId === club.id && s.role === 'equipmentManager');
   const trips = fixturesOfClub(world, club.id).filter((f) => f.away === club.id && !f.result)
-    .map((f) => ({ f, home: world.clubs.find((c) => c.id === f.home)!, t: tripOf(world, club, world.clubs.find((c) => c.id === f.home)) }))
+    .map((f) => ({ f, home: clubOf(world, f.home)!, t: tripOf(world, club, clubOf(world, f.home)) }))
     .sort((a, b2) => b2.t.km - a.t.km).slice(0, 4);
   return (
     <section className="card" data-tour="loc-teamops">

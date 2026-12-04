@@ -9,7 +9,7 @@
 import type { AgentCall, Club, Player, World } from '@ehm/schema';
 import { AGENTS } from './config/agents.ts';
 import { addDays, daysBetween, hash01, monthKey } from './calendar.ts';
-import { updateClub } from './update.ts';
+import { updateClub, clubOf } from './update.ts';
 import { book } from './ledger.ts';
 import { isHuman } from './managers.ts';
 import { addNews, myNews } from './news.ts';
@@ -36,7 +36,7 @@ const patch = (world: World, clubId: string, id: string, x: Partial<AgentCall>) 
 
 /** Durchschnittliche Stärke (intern) der Vertragsspieler in der Liga des Vereins */
 export function leagueMean(world: World, clubId: string): number {
-  const club = world.clubs.find((c) => c.id === clubId)!;
+  const club = clubOf(world, clubId)!;
   const ids = new Set(world.clubs.filter((c) => c.leagueId === club.leagueId).map((c) => c.id));
   const list = world.players.filter((p) => p.contract && ids.has(p.contract.clubId)).map(overall);
   return list.length ? list.reduce((a, b) => a + b, 0) / list.length : 90;
@@ -44,17 +44,17 @@ export function leagueMean(world: World, clubId: string): number {
 
 /** Offene Anrufe (Frist läuft) */
 export const openAgentCalls = (world: World, clubId: string) => {
-  const c = world.clubs.find((x) => x.id === clubId);
+  const c = clubOf(world, clubId);
   return c ? callsOf(c).filter((a) => a.status === 'open') : [];
 };
 /** Beendete Tryouts, deren Fenster noch nicht gesehen ist */
 export const tryoutsEnding = (world: World, clubId: string) => {
-  const c = world.clubs.find((x) => x.id === clubId);
+  const c = clubOf(world, clubId);
   return c ? callsOf(c).filter((a) => a.status === 'ended' && !a.seen) : [];
 };
 /** Laufende Tryouts */
 export const activeTryouts = (world: World, clubId: string) => {
-  const c = world.clubs.find((x) => x.id === clubId);
+  const c = clubOf(world, clubId);
   return c ? callsOf(c).filter((a) => a.status === 'tryout') : [];
 };
 
@@ -92,7 +92,7 @@ export const tryoutFee = (a: Pick<AgentCall, 'ask'>) => Math.round((a.ask * AGEN
  * (Anruf erledigt), `decline` = absagen. Beim beendeten Tryout: `sign` mit der Forderung, sonst gehen lassen.
  */
 export function answerAgent(world: World, clubId: string, callId: string, choice: 'sign' | 'tryout' | 'talks' | 'decline'): { world: World; error?: string } {
-  const club = world.clubs.find((c) => c.id === clubId);
+  const club = clubOf(world, clubId);
   const a = club && callsOf(club).find((x) => x.id === callId);
   if (!club || !a) return { world, error: 'Anruf nicht gefunden' };
   const p = world.players.find((x) => x.id === a.playerId);
@@ -134,7 +134,7 @@ function freeCandidate(world: World, clubId: string, date: string): Player | nul
   const need: Record<string, number> = { G: 3, D: 8, F: 13 };
   const have: Record<string, number> = { G: 0, D: 0, F: 0 };
   for (const g of ['G', 'D', 'F']) have[g] = rosterCount(world, clubId, forSeason, (p) => group(p) === g);
-  const known = new Set(world.clubs.find((c) => c.id === clubId)!.agents?.calls.map((a) => a.playerId) ?? []);
+  const known = new Set(clubOf(world, clubId)!.agents?.calls.map((a) => a.playerId) ?? []);
   const pool = world.players.filter((p) => !p.contract && !p.nextContract && !p.youth && !p.tryout && p.nationalities.includes(nation) && !known.has(p.id) && overall(p) >= mean + AGENTS.FREE_MIN_REL);
   if (!pool.length) return null;
   const score = (p: Player) => overall(p) + (have[group(p)] < need[group(p)] ? 15 : 0) + hash01(`frei:${p.id}:${date}`) * 10;
@@ -193,7 +193,7 @@ export function agentDay(world: World, date: string): World {
     const comp = compOf(w, id);
     const inSeason = !w.offseason && !!comp && !comp.finished;
     if (inSeason && date > comp!.transferDeadline) continue;
-    const c = w.clubs.find((x) => x.id === id)!;
+    const c = clubOf(w, id)!;
     const lastFree = callsOf(c).filter((a) => a.kind === 'free').map((a) => a.date).sort().pop();
     if (lastFree && daysBetween(lastFree, date) < AGENTS.FREE_GAP) continue;
     if (openAgentCalls(w, id).length) continue;

@@ -3,6 +3,7 @@
  * Rein darstellend – ändert nur `club.feed`, keine Werte. Läuft nach jedem Spieltag für Manager-Vereine (matchday.ts).
  * Inhalte: content/feed/ (Posts, Handles), Stellschrauben: config/social.ts.
  */
+import { clubOf, rosterOf } from './update.ts';
 import type { World, Club, Fixture, Player, FeedPost, FeedSender, FeedTone } from '@ehm/schema';
 import { FEED_TONES } from '@ehm/schema';
 import { Rng, clamp } from './rng.ts';
@@ -67,7 +68,6 @@ const ascii = (s: string) => s.replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace
 const count = (rng: Rng, x: number) => Math.floor(x) + (rng.chance(x - Math.floor(x)) ? 1 : 0);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * clamp(t, 0, 1);
 const fullName = (p: { firstName: string; lastName: string }) => `${p.firstName} ${p.lastName}`;
-const rosterOf = (w: World, clubId: string) => w.players.filter((p) => p.contract?.clubId === clubId);
 
 /** Grundmenge Posts je Woche nach Fanbasis */
 export const feedWeekBase = (club: Club) => lerp(SOCIAL.WEEK_MIN, SOCIAL.WEEK_MAX, club.fanBase / 100);
@@ -369,7 +369,7 @@ export interface FeedTermin { id: string; title: string; date?: string }
  * Sommerpause (`summer`): kein Alltag und keine Tabelle, dafür Posts zu den Terminen des Tages.
  */
 export function runFeed(world: World, clubId: string, date: string, played: Fixture[], summer?: { termine: FeedTermin[] }): World {
-  const club = world.clubs.find((c) => c.id === clubId);
+  const club = clubOf(world, clubId);
   if (!club || !compOf(world, clubId)) return world;
   const rng = new Rng(`feed:${clubId}:${date}`);
   const last = club.feed.last && club.feed.last < date ? club.feed.last : addDays(date, -7);
