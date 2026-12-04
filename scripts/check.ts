@@ -105,6 +105,13 @@ if (mode === 'params') {
   }
   if (save) { writeFileSync(FP_BASE, fp + '\n'); console.log('  Neue Fingerabdruck-Basis gespeichert (scripts/fingerprint-basis.txt).'); }
   console.log('\nBei Engine-Änderungen zusätzlich: pnpm sim calibrate 10 (Ergebnis in docs/kalibrierung.md).');
+  // Würfeltabelle der Simulationsumgebung: gehört zum Stand der Engine (docs/simlab.md)
+  try {
+    const cal = JSON.parse(readFileSync(new URL('../packages/sim/calibration.json', import.meta.url), 'utf8')) as { engineStand: string };
+    const { engineStand } = await import('./simlab-lib.ts');
+    if (cal.engineStand !== engineStand()) console.log('Hinweis: Die Würfeltabelle (packages/sim/calibration.json) passt nicht mehr zur Engine – vor Wirtschaftsläufen mit gewürfelten Ergebnissen `pnpm simlab eichen` (rund 2–5 Minuten).');
+    else console.log('Würfeltabelle der Simulationsumgebung passt zum Stand der Engine.');
+  } catch { console.log('Hinweis: keine Würfeltabelle gefunden (pnpm simlab eichen).'); }
 } else {
   console.log('Aufruf: pnpm check:params [bereich …] [--save]  |  pnpm check:full [--umbau] [--save]');
   console.log(`Bereiche: ${Object.keys(AREAS).join(', ')}`);

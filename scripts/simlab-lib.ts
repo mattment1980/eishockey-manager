@@ -1,0 +1,76 @@
+/** Gemeinsame Teile der Simulationsumgebung für die Befehle (Node): Code-Stand, Worker-Bündel, Verteilen auf Worker */
+import { execSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
+import { join } from 'node:path';
+import { Worker } from 'node:worker_threads';
+import { build } from 'esbuild';
+
+export const ROOT = new URL('..', import.meta.url).pathname;
+export const CACHE = join(ROOT, 'node_modules', '.cache', 'simlab');
+
+function hashFiles(dirsOrFiles: string[]): string {
+  const h = createHash('sha1');
+  const walk = (p: string) => {
+    if (statSync(p).isDirectory()) { for (const f of readdirSync(p).sort()) walk(join(p, f)); return; }
+    if (p.endsWith('.ts')) h.update(readFileSync(p));
+  };
+  for (const p of dirsOrFiles) walk(join(ROOT, p));
+  return h.digest('hex').slice(0, 10);
+}
+
+/** Code-Stand: Prüfsumme über alle Quelltexte der Pakete (Basis neu rechnen, sobald sich etwas ändert) */
+export const codeStand = () => hashFiles(['packages/core/src', 'packages/data/src', 'packages/schema/src', 'packages/sim/src']);
+
+/** Stand der Engine: alles, was ein einzelnes Spiel bestimmt (für die Würfeltabelle) */
+export const engineStand = () => hashFiles(['packages/core/src/engine', 'packages/core/src/ratings.ts', 'packages/core/src/lineup.ts', 'packages/core/src/config/engine.ts']);
+
+export function commitLabel(): string {
+  try {
+    const head = execSync('git rev-parse --short HEAD', { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+    return head + (execSync('git status --porcelain', { cwd: ROOT }).toString().trim() ? '+geändert' : '');
+  } catch { return 'unbekannt'; }
+}
+
+/** Standard: höchstens 8 Worker – auf einem Rechner mit 8 Kernen / 16 Threads bringen mehr kaum etwas */
+export const defaultWorkers = () => Math.min(8, availableParallelism());
+
+/** Worker einmal je Code-Stand bündeln (esbuild; schneller als tsx und ohne Lader im Worker) */
+export async function workerBundle(stand: string): Promise<string> {
+  mkdirSync(CACHE, { recursive: true });
+  const bundle = join(CACHE, `worker-${stand}.mjs`);
+  if (!existsSync(bundle)) await build({ entryPoints: [join(ROOT, 'packages/sim/src/worker.ts')], bundle: true, platform: 'node', format: 'esm', outfile: bundle, logLevel: 'warning' });
+  return bundle;
+}
+
+/** Einen Job in einem eigenen Worker rechnen (eine Variante je Worker) */
+export function runWorker<R>(bundle: string, job: unknown, onProgress?: (done: number, seconds: number) => void): Promise<R> {
+  return new Promise((res, rej) => {
+    const w = new Worker(bundle, { workerData: job });
+    w.on('message', (m: { type: string; done?: number; seconds?: number; res?: R }) => {
+      if (m.type === 'progress') onProgress?.(m.done!, m.seconds!);
+      else if (m.type === 'done') res(m.res!);
+    });
+    w.on('error', rej);
+    w.on('exit', (code) => { if (code !== 0) rej(new Error(`Worker beendet mit Code ${code}`)); });
+  });
+}
+
+/** Aufgaben auf `n` Worker verteilen; Ergebnisse in der Reihenfolge der Aufgaben (unabhängig von der Zahl der Worker) */
+export async function pool<T, R>(tasks: T[], n: number, run: (t: T) => Promise<R>): Promise<R[]> {
+  const out: R[] = new Array(tasks.length);
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(n, tasks.length) }, async () => { while (next < tasks.length) { const i = next++; out[i] = await run(tasks[i]); } }));
+  return out;
+}
+
+export const fmt = (v: number, d = 2) => (Number.isFinite(v) ? v.toFixed(d).replace('.', ',') : '–');
+export const sign = (v: number, d = 2) => (Number.isFinite(v) ? (v > 0 ? '+' : '') + fmt(v, d) : '–');
+
+/** Variante aus Name, Datei oder JSON */
+export function parseVariant(x: string, presets: Record<string, { params: Record<string, unknown> }>): { key: string; params: Record<string, unknown> } {
+  if (presets[x]) return { key: x, params: presets[x].params };
+  if (existsSync(x)) return { key: x.replace(/^.*\//, '').replace(/\.json$/, ''), params: JSON.parse(readFileSync(x, 'utf8')) };
+  return { key: 'eigen-' + createHash('sha1').update(x).digest('hex').slice(0, 6), params: JSON.parse(x) };
+}

@@ -2,7 +2,7 @@
 
 Werkzeug für das Balancing: Welten über viele Saisons parallel rechnen, eine Variante von Stellschrauben gegen die Basis vergleichen. Konzept und Begründung im Claude-Projekt: `simulationsumgebung-v2.md`, `simulationsumgebung-v2-nachtrag.md`, Prüfbericht `simulationsumgebung-review.md`.
 
-**Stand: Lieferung 1 von 6** (04.12.2026). Fertig sind Läufer, Stellschrauben-Mechanik, Zielwerte und Statistik. Lieferung 2 (Tempo des Tagesablaufs) ist zum Teil fertig: ohne Engine rund 12 s statt 21 s je Saison, Ziel 10 s; offen ist der KI-Markt (rund 6 s). Es folgen: Rest von 2, 3 Spiel-Labor und Würfeltabelle, 4 gewürfelte Ergebnisse und Strategien, 5 Vereins-Rechner (Plan gegen Ist), 6 HTML-Dashboard und Entfernen des alten Labors. Bis Lieferung 6 bleibt das alte Labor (`scripts/labor.ts`, Entwickler-Labor im Browser) nutzbar.
+**Stand: Lieferungen 1 bis 3 von 6** (04.12.2026). Fertig sind der Läufer mit Stellschrauben-Mechanik, Zielwerten und Statistik (1), der Tempo-Umbau des Tagesablaufs zum größeren Teil (2: ohne Engine rund 12 s statt 21 s je Saison) und das Spiel-Labor mit Würfeltabelle (3). Es folgen: 4 gewürfelte Ergebnisse im Welt-Lauf und Strategien, 5 Vereins-Rechner (Plan gegen Ist), 6 HTML-Dashboard und Entfernen des alten Labors. Bis Lieferung 6 bleibt das alte Labor (`scripts/labor.ts`, Entwickler-Labor im Browser) nutzbar.
 
 ## Aufruf
 
@@ -26,6 +26,52 @@ pnpm simlab --liste                           fertige Varianten und Schlüssel d
 Ausgabe: Konsole (Zielkennzahlen, alles außerhalb des Ziels, bei Varianten nur relevante Unterschiede und Ampelwechsel), dazu `sim-ergebnisse/<name>/bericht.md` (alle Zeilen) und `ergebnis.json` (Rohdaten mit Commit, Code-Stand und Config-Prüfsumme). Der Ordner wird nicht eingecheckt.
 
 Rechenzeit: eine Welt braucht je Saison etwa 30 s (mit Engine; vor dem Tempo-Umbau der Lieferung 2 etwa 40 s). 8 Welten × 15 Saisons laufen auf 8 Kernen in rund 8–10 Minuten. Die Basis wird je Code-Stand in `node_modules/.cache/simlab/` gespeichert und nur neu gerechnet, wenn sich Quelltext ändert.
+
+## Spiel-Labor (`pnpm simlab spiel`)
+
+Rechnet nur die Engine, ohne Saisonbetrieb. Die Mannschaften kommen aus erzeugten Welten.
+
+```
+pnpm simlab spiel liga1                                  alle Paarungen der Liga 1 gegen die Zielwerte
+pnpm simlab spiel liga1 '{"C.SCORE_EFFECT_LEAD":0.35}'   Stellschraube gegen die Basis, gepaart je Spiel
+pnpm simlab spiel liga1 '{"$team":{"fitness":85}}'       alle Mannschaften müde
+pnpm simlab spiel spiegel2 '{"$team":{"tactics":{"tempo":"slow"}}}'   Taktik: Mannschaft A gegen ihr Spiegelbild
+```
+
+| Szenario | Was es zeigt |
+|---|---|
+| `liga1`, `liga2`, `liga3` | Alle Heim/Gast-Paarungen innerhalb der Staffeln einer Ligaebene. Zeigt, was die Liga als Ganzes liefert: Tore, Verlängerungen, klare Siege, Wirkung der Stärke. Jede Mannschaft beginnt wie im Saisonbetrieb jedes vierte Spiel mit dem Ersatztorhüter. |
+| `spiegel1`, `spiegel2`, `spiegel3` | Eine Mannschaft (Standard: die mittlere nach Stärke, `--pick 0` = die stärkste) gegen ihr Spiegelbild, Heimrecht abwechselnd. Isoliert die Wirkung einer Änderung an Mannschaft A oder an einer Stellschraube. Zielkennzahl „Siege Mannschaft A“. |
+
+| Option | Standard | Bedeutung |
+|---|---|---|
+| `--n` | 4000 | Spiele je Stand (Basis und jede Variante) |
+| `--genau` | aus | Spiele nachlegen, bis die erste Zielkennzahl auf ± diesen Wert genau ist (höchstens `--max`, Standard 40.000) |
+| `--tag` | 0 | Mannschaften nach so vielen Spieltagen statt vom Saisonstart (Müdigkeit, Verletzte, Form, Eingespieltheit wie in der Saison) |
+| `--welten` | 4 | aus so vielen Welten stammen die Mannschaften |
+| `--ziel` | `goals,big` bzw. `winA` | Zielkennzahlen (Liste mit `pnpm simlab spiel`) |
+
+Im JSON einer Variante steht `$team` für Änderungen an Mannschaft A (Spiegel) bzw. an allen Mannschaften (Liga): `tactics`, `fitness`, `form`, `morale`, `skaters` und `goalies` (Faktor auf die Attribute), `backupGoalie`. Alle anderen Schlüssel sind Stellschrauben.
+
+Wie viele Spiele? Die Siegquote streut je Spiel um 50 Punkte. Für ±2 Punkte braucht es rund 2.400 Spiele, für ±1 Punkt rund 9.600. Stellschrauben, die nur Wahrscheinlichkeiten verschieben, laufen mit der Basis fast gleich (Spalte „Gleichlauf“ nahe 1) und brauchen viel weniger; Änderungen, die den Spielablauf verschieben, laufen auseinander (Gleichlauf 0,3–0,6). Rechenzeit: rund 10 ms je Spiel und Kern.
+
+Stolpersteine, die das Labor abfängt:
+
+- Die Engine führt die Spielerstatistik beider Mannschaften in einer Tabelle nach Kennung. Das Spiegelbild bekommt deshalb eigene Kennungen (`mirrorTeam`).
+- Heimvorteil ist mehr als `homeEdge` (Matchups, Bully, Charakterzug „heimstark“). Deshalb wechselt im Spiegel das Heimrecht; im Liga-Szenario spielt jede Paarung in beiden Richtungen.
+- Die KI stellt in der Hauptrunde jedes vierte Spiel den Ersatztorhüter auf (`planFor`). Wer Mannschaften direkt aus `matchInputFor` nimmt, bekommt je nach Stand des Spielplans lauter Ersatztorhüter (gemessen: +0,45 Tore je Spiel). Im Labor steht die Nummer 1 im Tor, die Rotation bildet das Liga-Szenario selbst nach.
+
+## Würfeltabelle (`pnpm simlab eichen`)
+
+Grundlage für gewürfelte Spielergebnisse im Welt-Lauf (Lieferung 4). Gespeichert in `packages/sim/calibration.json`, je Ligaebene:
+
+- **Kurve:** Heimsieg-Chance = 1 / (1 + exp(−(a + b·d + c·e))) mit d = Stärkeunterschied der Aufstellungen in Anzeigepunkten (Heim minus Gast, `teamStrength`) und e = Heimvorteil (`homeEdge`). Gemessen aus je 12.000 Liga-Spielen mit vier Stufen Heimvorteil, Mannschaften nach 39 Spieltagen.
+- **Ergebnistabelle:** je Chancen-Bereich und Sieger die gemessene Häufigkeit von (Tore Sieger, Tore Verlierer, Art der Entscheidung). Keine Poisson-Annahme – die Engine liefert mehr Verlängerungen und mehr klare Siege als unabhängige Poisson-Tore, und daran hängt die Fanstimmung.
+- **Würfeln:** `drawResult(tabelle, d, e, u1, u2)` in `packages/sim/src/match/curve.ts`.
+
+Stand 04.12.2026: Steigung 0,55–0,60 je Stärkepunkt in allen drei Ligen; bei gleicher Stärke und üblichem Heimvorteil gewinnt die Heimmannschaft 55–57 %.
+
+Die Tabelle gehört zum Stand der Engine (`engineStand` in der Datei: Prüfsumme über `core/src/engine`, `ratings.ts`, `lineup.ts`, `config/engine.ts`). `pnpm check:full` meldet, wenn sie nicht mehr passt; dann `pnpm simlab eichen` (rund 2–5 Minuten). Der Hinweis bricht die Prüfung nicht ab, weil die Tabelle das Spiel selbst nicht berührt.
 
 ## Regeln
 
@@ -53,7 +99,14 @@ Eine Quelle für alle Auswertungen: `T` in `packages/data/src/lab/analyse.ts` (i
 | `packages/sim/src/worker.ts` | Node-Worker (`worker_threads`) |
 | `packages/sim/src/stats.ts` | Mittel, Intervalle, gepaarter Vergleich |
 | `packages/sim/src/compare.ts` | Zielzeilen je Welt, Vergleich Basis ↔ Variante, Reihenfolge der Ausgabe |
-| `scripts/simlab.ts` | Befehl: Worker bündeln (esbuild), verteilen, Bericht schreiben |
+| `packages/sim/src/match/teams.ts` | Mannschaften aus erzeugten Welten, Spiegelbild, Änderungen an einer Mannschaft |
+| `packages/sim/src/match/play.ts` | Szenarien Liga und Spiegel, ein Datensatz je Spiel |
+| `packages/sim/src/match/kpis.ts` | Kennzahlen je Spiel mit Intervall, Vergleich gepaart je Spiel, nötige Spielzahl |
+| `packages/sim/src/match/curve.ts` | Würfelkurve, Ergebnistabelle, `drawResult` |
+| `packages/sim/calibration.json` | gespeicherte Würfeltabelle |
+| `scripts/simlab.ts` | Befehl für Welt-Läufe: verteilen, Bericht schreiben |
+| `scripts/simlab-spiel.ts` | Befehle `spiel` und `eichen` |
+| `scripts/simlab-lib.ts` | gemeinsame Teile: Code-Stand, Worker-Bündel (esbuild), Verteilen |
 | `packages/data/src/lab/run.ts` | Kennzahlen je Saison sammeln (noch aus dem alten Labor) |
 
 Der Kern von `packages/sim` kommt ohne Node-APIs aus, damit ein Start im Browser später möglich bleibt. Das Spiel und `apps/web` hängen nicht von `packages/sim` ab.

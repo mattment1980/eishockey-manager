@@ -90,6 +90,8 @@ Kataloge und Weltdaten bleiben bei ihrer Logik bzw. in `packages/data` (Inhalte 
 | `pnpm sim calibrate 10` | Engine-Kalibrierung über 10 Saisons (`docs/kalibrierung.md`) |
 | `pnpm sim seasons 10` | Langzeit-Balance (Ligastärke, Alter) |
 | `pnpm simlab [<variante…>] [--welten 8] [--saisons 15] [--ziel result,…]` | **Simulationsumgebung** (neu, ersetzt schrittweise das Labor): Welten parallel, Variante gegen Basis gepaart je Startwert, Urteil mit Intervall; `docs/simlab.md` |
+| `pnpm simlab spiel <liga1…3|spiegel1…3> [<variante…>] [--n 4000] [--genau 1] [--tag 0]` | **Spiel-Labor:** nur die Engine, Kennzahlen je Spiel mit Intervall gegen die Zielwerte, Variante gepaart je Spiel; `$team` ändert Taktik, Fitness, Form, Moral, Stärke; `docs/simlab.md` |
+| `pnpm simlab eichen` | Würfeltabelle `packages/sim/calibration.json` neu messen (nach Engine-Änderungen; `check:full` meldet, wenn sie veraltet ist) |
 | `npx tsx scripts/labor.ts <variante…> [--profil schnell\|mittel\|voll]` | Parameter-Labor (X-12): Varianten (Name aus `scripts/labor-varianten.ts`, JSON-Datei oder JSON wie `'{"PROMOTION.PHASE":[0.3,0.7]}'`) gegen die Basis im Langzeit-Test; schnell 2 × 3 Saisons ≈ 3–5 Min, mittel 3 × 6, voll 5 × 10; Basis und Varianten werden je Code-Stand zwischengespeichert; `--liste` zeigt fertige Varianten. Dasselbe mit Oberfläche: Hauptmenü › Entwickler-Labor (Katalog `packages/data/src/lab/catalog.ts`) |
 | `npx tsx scripts/labor-serie.ts <heim> <gast> [spiele] [szenario-json …] \| --stufen <pfad> <von> <bis> <n>` | Spielserie: zwei Vereine (Kürzel der Startwelt 2026) n-mal je Szenario, Sensitivität eines Parameters in Stufen; im Browser: Entwickler-Labor › Spielserie |
 | `npx tsx scripts/econ-check.ts 4 2026` | Wirtschaft ausführlich je Liga |
