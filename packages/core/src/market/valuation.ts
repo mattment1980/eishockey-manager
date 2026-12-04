@@ -101,7 +101,10 @@ export function expectedRole(world: World, p: Player): Contract['role'] {
   const g = group(p.position);
   const peers = peersOf(world, g);
   const q = overall(p);
-  const pct = peers.filter((v) => v > q).length / Math.max(1, peers.length);
+  // Liste ist absteigend sortiert: Zahl der Stärkeren per Halbierung statt Durchzählen
+  let lo = 0, hi = peers.length;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (peers[mid] > q) lo = mid + 1; else hi = mid; }
+  const pct = lo / Math.max(1, peers.length);
   const age = ageOn(p.birthDate, world.date);
   if (age <= ROLE_SHARE.PROSPECT_AGE && pct > ROLE_SHARE.PROSPECT) return 'prospect';
   return pct < ROLE_SHARE.STAR ? 'star' : pct < ROLE_SHARE.TOP ? 'top' : pct < ROLE_SHARE.REGULAR ? 'regular' : 'depth';

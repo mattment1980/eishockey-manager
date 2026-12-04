@@ -7,7 +7,7 @@ import { ageOn, overall, toDisplay } from '../ratings.ts';
 import { NO_PERKS } from '@ehm/schema';
 import type { Club, News, Offer, Player, Terms, World } from '@ehm/schema';
 import { PROMISE_LABEL, contractCost, group, isImportDE } from './labels.ts';
-import { availability, checkLimits, decisionDateFor, marketPlayers, marketNews, sign, submitOffer, tendency } from './offers.ts';
+import { availability, checkLimits, decisionDateFor, marketPlayers, marketNews, playerIndex, sign, submitOffer, tendency } from './offers.ts';
 import { credibilityOf, expectedRole, expectedSalary, marketSalary, offerUtility, homegrownDiscount, reservation, strengthPayFactor } from './valuation.ts';
 import { aiPerceived } from '../scouting.ts';
 import { TARGET, SALARY } from '../config/market.ts';
@@ -25,9 +25,9 @@ import { mondayOf } from '../week.ts';
 function decide(world: World): World {
   let w = world;
   const byPlayer = new Map<string, Offer[]>();
-  for (const o of w.market.offers) if (o.status === 'open') byPlayer.set(o.playerId, [...(byPlayer.get(o.playerId) ?? []), o]);
+  for (const o of w.market.offers) if (o.status === 'open') { const l = byPlayer.get(o.playerId); if (l) l.push(o); else byPlayer.set(o.playerId, [o]); }
   for (const [pid, offers] of byPlayer) {
-    const p = w.players.find((x) => x.id === pid);
+    const p = playerIndex(w).get(pid);
     if (!p || p.nextContract) continue;
     const valid = offers.filter((o) => !checkLimits(w, p, o.clubId, o.forSeason) && availability(w, p, o.clubId).ok);
     if (!valid.length) continue;
@@ -120,7 +120,7 @@ function aiRound(world: World): World {
 
     // Nachbessern, wenn ein anderer Verein vorne liegt
     for (const o of myOpen) {
-      const p = w.players.find((x) => x.id === o.playerId)!;
+      const p = playerIndex(w).get(o.playerId)!;
       if (o.raises >= 2 || tendency(w, p, club.id).code !== 'behind') continue;
       const raise = Math.round((o.terms.salary * 0.07) / 500) * 500;
       if (raise > budget) continue;
@@ -152,9 +152,12 @@ function aiRound(world: World): World {
       let upgrades = missing <= 0 && space > 0 && room >= AI_MONEY.UPGRADE_FROM_ROOM && !cautious ? Math.min(space, AI_MONEY.UPGRADES_MAX, 1 + Math.floor((room - AI_MONEY.UPGRADE_FROM_ROOM) / AI_MONEY.UPGRADE_STEP)) : 0;
       if (missing <= 0 && !upgrades) continue;
       pool ??= marketPlayers(w, club.id);
+      // eigene offene Angebote und Gehaltsfaktor einmal je Gruppe statt je Kandidat nachschlagen
+      const mine = new Set(w.market.offers.filter((o) => o.clubId === club.id && o.status === 'open').map((o) => o.playerId));
+      const pay = payFactorOf(w, club.id);
       const imports = roster.filter(isImportDE).length + myOpen.filter((o) => isImportDE(byId.get(o.playerId)!)).length;
       const candidates = pool
-        .filter((p) => group(p.position) === g && !w.market.offers.some((o) => o.playerId === p.id && o.clubId === club.id && o.status === 'open'))
+        .filter((p) => group(p.position) === g && !mine.has(p.id))
         .filter((p) => (forSeason === season ? !p.contract : true))
         // Z-5: Spieler im Tryout bei einem Manager-Verein fallen der Liga nur gelegentlich auf (je Woche)
         .filter((p) => !p.tryout || hash01(`tryout-ki:${p.id}:${mondayOf(w.date)}`) < AGENTS.TRYOUT_AI_NOTICE)
@@ -162,7 +165,7 @@ function aiRound(world: World): World {
         // Z-4: fremde Spieler sieht die KI unscharf (Sportdirektor verkleinert den Fehler) – Fehlkäufe sind möglich
         .map((p) => ({ p, seen: aiPerceived(w, club.id, p) }))
         .filter(({ p, seen }) => missing > 0 || seen >= weakest + AI_MONEY.UPGRADE_MARGIN)
-        .map(({ p, seen }) => ({ p, own: p.contract?.clubId === club.id, value: seen - marketSalary(w, p) / (4000 * payFactorOf(w, club.id) * (1 + AI_MONEY.ROOM_VALUE * room)) + (p.contract?.clubId === club.id ? 6 : 0) + (hash01(`ki:${club.id}:${p.id}`) - 0.5) * 6 }))
+        .map(({ p, seen }) => ({ p, own: p.contract?.clubId === club.id, value: seen - marketSalary(w, p) / (4000 * pay * (1 + AI_MONEY.ROOM_VALUE * room)) + (p.contract?.clubId === club.id ? 6 : 0) + (hash01(`ki:${club.id}:${p.id}`) - 0.5) * 6 }))
         .sort((a, b) => b.value - a.value);
       // Begrenzte Zahl Versuche je Lücke (sonst prüft jeder Verein den ganzen Markt)
       let tries = Math.max(missing, upgrades) * 3 + 3;

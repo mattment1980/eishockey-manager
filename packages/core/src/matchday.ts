@@ -78,7 +78,7 @@ export function shortageYouth(world: World, club: Club, date: string): Player[] 
   return world.players.filter((p) => p.youthClub === club.id && !p.contract && p.youth?.team === 'u20' && isAvailable(p, date)).sort((a, b) => overall(b) - overall(a));
 }
 
-export function matchInputFor(world: World, fixture: Fixture): MatchInput {
+export function matchInputFor(world: World, fixture: Fixture, homeEdge?: number): MatchInput {
   const comp = compOf(world, fixture.home)!;
   const fmt = leagueOf(world, comp).format;
   const team = (id: string): TeamInput => {
@@ -122,7 +122,8 @@ export function matchInputFor(world: World, fixture: Fixture): MatchInput {
     format: fmt,
     keepEvents: false,
     // Heimvorteil aus Menge und Stimmung der Zuschauer
-    homeEdge: homeGameForecast(world, fixture, { gameDay: true }).homeEdge,
+    // der Tagesablauf rechnet die Zuschauerprognose ohnehin und reicht den Heimvorteil durch (sonst doppelt gerechnet)
+    homeEdge: homeEdge ?? homeGameForecast(world, fixture, { gameDay: true }).homeEdge,
   };
 }
 
@@ -294,8 +295,8 @@ export function finishDay(world: World, preplayed: Record<string, MatchResult> =
       const comp = comps.get(x.c.leagueId)!;
       for (const f0 of x.games) {
         const f = comp.fixtures.find((y) => y.id === f0.id)!;
-        const input = matchInputFor(w, f);
-        const res = preplayed[f.id] ?? simulateMatch({ ...input, homeEdge: forecasts.get(f.id)!.homeEdge });
+        const input = matchInputFor(w, f, forecasts.get(f.id)!.homeEdge);
+        const res = preplayed[f.id] ?? simulateMatch(input);
         results[f.id] = res;
         const temps = [...input.home.players, ...input.away.players].filter((p) => isTemp(p.id));
         record(comp, f, res, byId, temps, input, gradesKept.has(x.c.leagueId));
