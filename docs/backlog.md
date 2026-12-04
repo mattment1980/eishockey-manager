@@ -36,7 +36,7 @@ Stand: 04.12.2026, nach Z-3 · Erledigtes steht im `CHANGELOG.md`, Konzepte in d
 
 **Z-4** Sportdirektor + Suchaufträge, KI-Unschärfe, Scouting im Sommer – online 04.12.2026 (Rücksprungpunkt `release/v1.10`).
 
-**Z-6** Sommerpause im normalen Kalender – fertig auf Zweig `z6-sommer-kalender` (04.12.2026), wartet auf den Durchlauf von Matthias und „Deploy“ (Rücksprungpunkt dann `release/v1.11`): Termine mit Datum und eigenen Fenstern (Exit-Gespräche mit Aufdecken, Sommerpläne, Rückkehr mit Kommentar Athletiktrainer → Combine → Aufwertung, Talenteabend, übrige Termine im Rahmen `TerminFrame`), Echo in Feed und Meldungen. Offen zur Klärung: Die Pressekonferenz zeigt bei den Antworten noch Wirkungshinweise (z. B. „Fans ↑“) – bei den Exit-Gesprächen sind sie auf Wunsch entfallen; angleichen?
+**Z-6** Sommerpause im normalen Kalender – fertig auf Zweig `z6-sommer-kalender` (04.12.2026), wartet auf den Durchlauf von Matthias und „Deploy“ (Rücksprungpunkt dann `release/v1.11`): Termine mit Datum und eigenen Fenstern (Exit-Gespräche mit Aufdecken, Sommerpläne, Rückkehr mit Kommentar Athletiktrainer → Combine → Aufwertung, Talenteabend, übrige Termine im Rahmen `TerminFrame`), Echo in Feed und Meldungen. Wirkungshinweise bei Pressekonferenz, Trikot und Camp-Ereignissen entfernt (Matthias 04.12.2026).
 
 **Als Nächstes Z-5** Deadline Day, Baustellen, Berater-Anrufe (S-03/S-26).
 

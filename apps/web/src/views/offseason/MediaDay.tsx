@@ -38,7 +38,7 @@ export function PressConference() {
               {!r ? (
                 <div className="talk-answers">
                   {q.answers.map((a) => (
-                    <button key={a.id} className="talk-answer" onClick={() => answerPress(q.id, a.id)}><b>{a.label}</b><span className="muted small">{a.hint}</span></button>
+                    <button key={a.id} className="talk-answer" onClick={() => answerPress(q.id, a.id)}><b>{a.label}</b></button>
                   ))}
                 </div>
               ) : (
@@ -67,7 +67,7 @@ export function Jersey() {
         <>
           <p className="muted small">Das neue Trikot wird gemeinsam mit dem Hauptsponsor vorgestellt (zählt als Pflichttermin). Welches Design geht in Serie?</p>
           <div className="pkg-grid">
-            {JERSEYS.map((d) => <button key={d.id} className="pkg" onClick={() => presentJersey(d.id)}><b>{d.label}</b><span className="small">{d.hint}</span></button>)}
+            {JERSEYS.map((d) => <button key={d.id} className="pkg" onClick={() => presentJersey(d.id)}><b>{d.label}</b></button>)}
           </div>
         </>
       )}
@@ -90,7 +90,7 @@ export function SeasonTickets() {
         <h3>Dauerkarten</h3>
         {sold && <span className="tag up">{total(st.holders!).toLocaleString('de-DE')} verkauft · {euro(st.revenue)}</span>}
       </div>
-      <p className="muted small">Dauerkarten gelten für alle Heimspiele, auch in den Playoffs. Das Geld kommt sofort, die Inhaber kommen auch zu schwachen Spielen – Einzelkarten verkaufst du nur noch für die übrigen Plätze. Mehr Rabatt und eine Kampagne verkaufen mehr, Fanstimmung und Kampfansage helfen. Verkauft wird spätestens zum Trainingslager.</p>
+      <p className="muted small">Dauerkarten gelten für alle Heimspiele, auch in den Playoffs. Das Geld kommt sofort, die Inhaber kommen auch zu schwachen Spielen – Einzelkarten verkaufst du nur noch für die übrigen Plätze. Mehr Rabatt und eine Kampagne verkaufen mehr. Verkauft wird spätestens zum Trainingslager.</p>
       {!sold && (
         <>
           <div className="st-row small">
