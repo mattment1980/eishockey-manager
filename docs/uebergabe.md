@@ -14,7 +14,7 @@ Nur Stand, nächste Schritte und Wegweiser; alles Weitere in den verlinkten Date
 
 Nur Fach 1 „Jetzt“ in `docs/backlog.md` (dort die einzige Liste mit Regeln).
 
-- **Jetzt:** X-17 Aufräum-Block ist bis auf die Prüfskripte erledigt (Vorschlag im Backlog, wartet auf Matthias) → W-15 Ruhe im Verein → S-22 Ausländische Ligen → große Balancing-Runde (Mängelliste Fach 3, Werkzeug `pnpm simlab`).
+- **Jetzt:** X-17 Aufräum-Block ist erledigt → W-15 Ruhe im Verein → S-22 Ausländische Ligen → große Balancing-Runde (Mängelliste Fach 3, Werkzeug `pnpm simlab`).
 - **Online seit Anfang Dezember:** Zeit-Paket Z-1 bis Z-6, Paket „Kleinigkeiten“, Simulationsumgebung (Details im `CHANGELOG.md`).
 - Während der Entwicklung keine Migrationen (siehe `CLAUDE.md`). Offen aus S-01/S-02: nur Bilder (Fach 8).
 

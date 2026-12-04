@@ -1,13 +1,13 @@
 # Backlog – einzige Liste offener Punkte
 
-Stand: 04.12.2026, nach Z-5 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdokumenten bzw. im Claude-Projekt.
+Stand: 04.12.2026, nach X-17 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdokumenten bzw. im Claude-Projekt.
 
 | Fach | Inhalt | Stand |
 |---|---|---|
-| 1 Jetzt | in Arbeit (höchstens 3) | Paket „Kleinigkeiten“ online; als Nächstes W-15 Ruhe im Verein (vorher klären) |
+| 1 Jetzt | in Arbeit (höchstens 3) | Aufräum-Block X-17 online; als Nächstes W-15 Ruhe im Verein (vorher klären) |
 | 2 Offene ToDos/Issues | Prio 1 | Paket „Kleinigkeiten“ online; offen G-07 (Bilder) |
 | 3 Balancing-Issues | Prio 2, Mängelliste für die große Balancing-Runde | 7 Themen, 1 Entscheidung offen |
-| 4 Als Nächstes | beschlossen, Reihenfolge fest | Zeit-Paket → W-15 → S-22 → Balancing-Runde |
+| 4 Als Nächstes | beschlossen, Reihenfolge fest | W-15 → S-22 → Balancing-Runde |
 | 5 Ideen – bald | gewollt, Einplanung offen | |
 | 6 Ideen – später | | |
 | 7 Beobachten | | |
@@ -63,7 +63,7 @@ Stand: 04.12.2026, nach Z-5 · Erledigtes steht im `CHANGELOG.md`, Konzepte in d
 
 Mängelliste für die große Balancing-Runde (Fach 4, Schritt 4). Abweichungen aus Grobprüfungen werden hier notiert, nicht sofort gedreht.
 
-**Werkzeuge:** `scripts/geldfluss.ts` (zwei Stände, gleicher Startwert, 4 Saisons ≈ 5 Min.) · Langzeit `pnpm simlab --welten 3 --saisons 10` (Dashboard und Tabellen in `sim-ergebnisse/<name>/`), Auswertung `betrieb-report.ts`, `stadion-report.ts` mit `sim-ergebnisse/<name>/laeufe` · Dashboards „Langzeit-Test Stufe 1/2“ und „Langzeit-Test Stadion“ (Claude-Artefakte)
+**Werkzeuge:** `pnpm simlab` (`docs/simlab.md`): sichten `--welten 3 --saisons 6 --spiele wuerfel`, bestätigen `--welten 8 --saisons 15` (Dashboard und Tabellen in `sim-ergebnisse/<name>/`), Auswertung `betrieb-report.ts`, `stadion-report.ts` mit `sim-ergebnisse/<name>/laeufe` · Dashboards „Langzeit-Test Stufe 1/2“ und „Langzeit-Test Stadion“ (Claude-Artefakte)
 
 **Aktueller Stand Wirtschaft** (nach S-02b-Maßnahmenpaket, 3 Welten × 10 Saisons):
 
@@ -112,8 +112,8 @@ Fahrplan Matthias 03.12.2026, Zeit-Paket vorgezogen 04.12.2026. Schritte 1–3 j
 
 **Große Balancing-Runde – Aufgaben:**
 - Zielwerte um Jugend, Stadion, Ruhe im Verein und Auslandsmarkt ergänzen
-- **Schnelle Simulationsinstrumente zuerst** (Matthias 03.12.2026): Werkzeuge, die nur einen Aspekt prüfen und in Minuten laufen – Wirtschaft ohne Spielengine (Ergebnisse aus Stärke gewürfelt), Geldfluss-Vergleich (`geldfluss.ts` als Anfang), Plan gegen Ist je Posten, Fanbasis-/Nachfrage-Drift, Sanierungs-/Insolvenzrisiko je Vereinstyp. Ziel: Varianten in < 5 Min. vergleichen, Langzeit-Läufe nur zur Bestätigung
-- **Strategie-Vergleich Infrastruktur** (Matthias 03.12.2026): gleicher Verein, gleicher Zufallsschlüssel, 15 Saisons, nur die Strategie unterscheidet sich – (a) nur Pflicht/Lizenz, jeder Euro in Spieler, (b) alle Upgrades ohne Platzausbau, (c) voller Ausbau inkl. Plätze. Vergleich in Saison 10–15: Cashflow, Kaderstärke, Kaderalter, Platzierungen. Als Strategie-Modus im Labor (`lab/run.ts`, `langzeit-check.ts strategie`); S-18 dabei miterledigen
+- **Schnelle Simulationsinstrumente zuerst** (Matthias 03.12.2026): Werkzeuge, die nur einen Aspekt prüfen und in Minuten laufen – Wirtschaft ohne Spielengine (Ergebnisse aus Stärke gewürfelt), Geldfluss-Vergleich, Plan gegen Ist je Posten, Fanbasis-/Nachfrage-Drift, Sanierungs-/Insolvenzrisiko je Vereinstyp. Ziel: Varianten in < 5 Min. vergleichen, Langzeit-Läufe nur zur Bestätigung. **Gebaut: `pnpm simlab`** (04.12.2026)
+- **Strategie-Vergleich Infrastruktur** (Matthias 03.12.2026): gleicher Verein, gleicher Zufallsschlüssel, 15 Saisons, nur die Strategie unterscheidet sich – (a) nur Pflicht/Lizenz, jeder Euro in Spieler, (b) alle Upgrades ohne Platzausbau, (c) voller Ausbau inkl. Plätze. Vergleich in Saison 10–15: Cashflow, Kaderstärke, Kaderalter, Platzierungen. Werkzeug: `pnpm simlab strategie`; S-18 dabei miterledigen
 
 ## 5 · Ideen – bald (gewollt, Einplanung offen)
 
