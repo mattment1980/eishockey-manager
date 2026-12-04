@@ -1,5 +1,5 @@
 import type { Player } from '@ehm/schema';
-import { expiringStaff, staffDemand, STAFF_ROLE_LABEL, ROLE_MAIN, toDisplay, ageOn, captainOf, hasTrait, overall, CAPTAIN_PICK } from '@ehm/core';
+import { expiringStaff, staffDemand, STAFF_ROLE_LABEL, ROLE_MAIN, toDisplay, ageOn, captainOf, hasTrait, overall, CAPTAIN_PICK, summerOf } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { PlayerName } from '../../ui.tsx';
 import { euro } from '../../labels.ts';
@@ -9,7 +9,7 @@ export function StaffTalks() {
   const { world, club, extendStaff, setStaffLeave } = useStore();
   if (!club) return null;
   const list = expiringStaff(world, club.id);
-  const leave = new Set(world.offseason?.staffLeave ?? []);
+  const leave = new Set(summerOf(world, club?.id).staffLeave ?? []);
   return (
     <section data-tour="so-staff" className="card">
       <h3>Staff-Verträge <span className="muted small">{list.length ? `${list.length} ${list.length === 1 ? 'läuft' : 'laufen'} aus` : 'alle verlängert'}</span></h3>
@@ -63,7 +63,7 @@ export function CaptainChoice() {
   const cands = players.filter(stays).sort((a, b) => b.skater.leadership + (hasTrait(b, 'leader') ? 40 : 0) - (a.skater.leadership + (hasTrait(a, 'leader') ? 40 : 0)) || overall(b) - overall(a));
   const current = captainOf(world, club);
   const chosen = club.matchplan?.captain ?? '';
-  const done = !!world.offseason?.captainSet;
+  const done = !!summerOf(world, club?.id).captainSet;
   const leaves = current && !stays(current);
   return (
     <section className="card">

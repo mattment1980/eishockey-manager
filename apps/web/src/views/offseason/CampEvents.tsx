@@ -1,4 +1,4 @@
-import { campDef, campEventView } from '@ehm/core';
+import { campDef, campEventView, summerOf } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { Scene } from '../../components/Scene.tsx';
 import { campImage } from '../../images.ts';
@@ -6,13 +6,13 @@ import { campImage } from '../../images.ts';
 /** Trainingslager: Camp und Ereignisse mit Antwortkarten */
 export function CampEvents() {
   const { world, club, answerCampEvent } = useStore();
-  const camp = world.offseason?.camp;
-  if (!club || !camp) return null;
+  const camp = summerOf(world, club?.id).camp;
+  if (!club || !camp.events.length) return null;
   const def = campDef(camp.choice);
   return (
     <section data-tour="so-camp" className="card">
       <Scene img={campImage(camp.choice)} className="card-scene" />
-      <h3>Im Trainingslager: {def.label} <span className="muted small">{camp.weeks} {camp.weeks === 1 ? 'Woche' : 'Wochen'}</span></h3>
+      <h3>Im Trainingslager: {def.label} <span className="muted small">{camp.days} {camp.days === 1 ? 'Tag' : 'Tage'}</span></h3>
       <p className="muted small">{def.text}</p>
       <div className="press">
         {camp.events.map((e) => {

@@ -4,9 +4,9 @@ import type { World } from '@ehm/schema';
 import { WorldSchema } from '@ehm/schema';
 import {
   playDays, OFFSEASON_PHASES, talkView, answerTalk, coachTalks, TOPICS, topicDef, developSummer, overall,
-  coachPlanTests, scheduleTest, testSlots, testBlocked, playTest, TEST,
+  coachPlanTests, scheduleTest, testSlots, testBlocked, playTest, TEST, summerOf, setSummer,
 } from '@ehm/core';
-import { generateWorld, advanceOffseason, offseasonPhase, exportWorldJson, importWorldJson } from '@ehm/data';
+import { generateWorld, advanceOffseason, advanceSummerToNext, offseasonPhase, exportWorldJson, importWorldJson } from '@ehm/data';
 import { humanSeason } from './fixtures.ts';
 
 const human = (w: World, id: string): World => ({ ...w, clubs: w.clubs.map((c) => (c.id === id ? { ...c, controller: { type: 'human' as const } } : c)) });
@@ -20,7 +20,7 @@ describe('Sommerpause: Exit-Gespräche', () => {
   it('Phasen ohne Transfermarkt; in der Kaderplanung hat jeder bleibende Spieler ein Gespräch', () => {
     expect(OFFSEASON_PHASES.map((p) => p.id)).toEqual(['end', 'review', 'talks', 'summer', 'kickoff', 'camp', 'preseason']);
     const w = toPhase(base, 'talks');
-    const talks = Object.values(w.offseason!.talks);
+    const talks = Object.values(summerOf(w, me).talks);
     expect(talks.length).toBeGreaterThan(15);
     for (const t of talks) {
       const p = w.players.find((x) => x.id === t.playerId)!;
@@ -34,15 +34,15 @@ describe('Sommerpause: Exit-Gespräche', () => {
 
   it('Antworten wirken: Gehalt, Versprechen, Auflösung, Sommerfaktor, Startmoral', () => {
     let w = toPhase(base, 'talks');
-    const ids = Object.keys(w.offseason!.talks);
+    const ids = Object.keys(summerOf(w, me).talks);
     // Thema erzwingen, um jede Antwort sicher zu prüfen
-    const force = (x: World, id: string, topic: string): World => ({ ...x, offseason: { ...x.offseason!, talks: { ...x.offseason!.talks, [id]: { ...x.offseason!.talks[id], topic } } } });
+    const force = (x: World, id: string, topic: string): World => setSummer(x, me, (s) => ({ ...s, talks: { ...s.talks, [id]: { ...s.talks[id], topic } } }));
     const longer = ids.find((id) => w.players.find((p) => p.id === id)!.contract!.untilSeason > w.season)!;
     const sal = w.players.find((p) => p.id === longer)!.contract!.salary;
     let x = answerTalk(force(w, longer, 'raise'), longer, 'raise');
     expect(x.players.find((p) => p.id === longer)!.contract!.salary).toBeGreaterThan(sal);
-    expect(x.offseason!.talks[longer].answer).toBe('raise');
-    expect(x.offseason!.talks[longer].outcome).toBeTruthy();
+    expect(summerOf(x, me).talks[longer].answer).toBe('raise');
+    expect(summerOf(x, me).talks[longer].outcome).toBeTruthy();
     // zweite Antwort auf dasselbe Gespräch wird ignoriert
     expect(answerTalk(x, longer, 'bonus')).toBe(x);
     x = answerTalk(force(w, longer, 'icetime'), longer, 'promise');
@@ -51,18 +51,18 @@ describe('Sommerpause: Exit-Gespräche', () => {
     expect(x.players.find((p) => p.id === longer)!.contract!.untilSeason).toBe(w.season);
     // Co-Trainer führt den Rest mit der Standardantwort
     w = coachTalks(w);
-    expect(Object.values(w.offseason!.talks).every((t) => t.answer && t.byCoach)).toBe(true);
+    expect(Object.values(summerOf(w, me).talks).every((t) => t.answer && t.byCoach)).toBe(true);
     for (const topic of TOPICS) expect(topic.answers.some((a) => a.id === topic.fallback)).toBe(true);
   });
 
   it('Sommerfaktor verstärkt die Entwicklung, Startmoral greift beim Saisonwechsel', () => {
     let w = toPhase(base, 'talks');
     // mehrere junge Spieler: einzelne können an einer Obergrenze hängen, in der Summe muss der Faktor wirken
-    const youngs = w.players.filter((p) => w.offseason!.talks[p.id] && p.hidden.potential - overall(p) > 3).sort((a, b) => (b.hidden.potential - overall(b)) - (a.hidden.potential - overall(a))).slice(0, 5);
+    const youngs = w.players.filter((p) => summerOf(w, me).talks[p.id] && p.hidden.potential - overall(p) > 3).sort((a, b) => (b.hidden.potential - overall(b)) - (a.hidden.potential - overall(a))).slice(0, 5);
     const young = youngs[0];
     expect(young).toBeDefined();
-    const setAll = (dev: number): World => ({ ...w, offseason: { ...w.offseason!, talks: { ...w.offseason!.talks, ...Object.fromEntries(youngs.map((y) => [y.id, { ...w.offseason!.talks[y.id], answer: 'x', dev, startMorale: 0 }])) } } });
-    const set = (dev: number, startMorale: number): World => ({ ...w, offseason: { ...w.offseason!, talks: { ...w.offseason!.talks, [young.id]: { ...w.offseason!.talks[young.id], answer: 'x', dev, startMorale } } } });
+    const setAll = (dev: number): World => setSummer(w, me, (s) => ({ ...s, talks: { ...s.talks, ...Object.fromEntries(youngs.map((y) => [y.id, { ...s.talks[y.id], answer: 'x', dev, startMorale: 0 }])) } }));
+    const set = (dev: number, startMorale: number): World => setSummer(w, me, (s) => ({ ...s, talks: { ...s.talks, [young.id]: { ...s.talks[young.id], answer: 'x', dev, startMorale } } }));
     const grow = (x: World) => { const after = developSummer(x, x.season + 1).world; return youngs.reduce((s, y) => s + overall(after.players.find((p) => p.id === y.id)!) - overall(y), 0); };
     expect(grow(setAll(1.15))).toBeGreaterThan(grow(setAll(1)));
     // Startmoral
@@ -79,17 +79,17 @@ describe('Sommerpause: Testspiele', () => {
     const slots = testSlots(w);
     expect(slots.length).toBeGreaterThan(6);
     w = coachPlanTests(w, me);
-    expect(w.offseason!.tests.length).toBe(TEST.MIN);
-    expect(new Set(w.offseason!.tests.map((t) => t.opponent)).size).toBe(TEST.MIN);
-    // höchstens 6, ein Tag Pause
-    const t0 = w.offseason!.tests[0];
-    expect(testBlocked(w, t0.date)).toBeTruthy();
-    for (const d of slots) w = scheduleTest(w, d, t0.opponent, true);
-    expect(w.offseason!.tests.length).toBe(TEST.MAX);
+    expect(summerOf(w, me).tests.length).toBe(TEST.MIN);
+    expect(new Set(summerOf(w, me).tests.map((t) => t.opponent)).size).toBe(TEST.MIN);
+    // höchstens TEST.MAX, ein Tag Pause
+    const t0 = summerOf(w, me).tests[0];
+    expect(testBlocked(w, me, t0.date)).toBeTruthy();
+    for (const d of slots) w = scheduleTest(w, me, d, t0.opponent, true);
+    expect(summerOf(w, me).tests.length).toBe(TEST.MAX);
     const stats = JSON.stringify(comp(w)!.stats);
     const ledger = JSON.stringify(w.clubs.find((c) => c.id === me)!.finances.ledger);
     w = playTest(w, me, t0.id);
-    expect(w.offseason!.tests.find((t) => t.id === t0.id)!.result).toBeTruthy();
+    expect(summerOf(w, me).tests.find((t) => t.id === t0.id)!.result).toBeTruthy();
     expect(JSON.stringify(comp(w)!.stats)).toBe(stats);
     if (t0.home) expect(JSON.stringify(w.clubs.find((c) => c.id === me)!.finances.ledger)).not.toBe(ledger);
     expect(w.market.news.some((n) => n.text.startsWith('Testspiel'))).toBe(true);
@@ -100,15 +100,12 @@ describe('Sommerpause: Testspiele', () => {
     expect(comp(w)!.day).toBe(0);
   });
 
-  it('alter Spielstand (v16) mitten in der Sommerpause lädt mit verschobener Phase', () => {
-    const w = toPhase(base, 'kickoff');
-    const raw = JSON.parse(exportWorldJson(w));
-    raw.schemaVersion = 16;
-    raw.offseason.phase = 5; // früher: Saisonwechsel = Phase 5 (mit Transfermarkt)
-    delete raw.offseason.talks; delete raw.offseason.tests;
+  it('veralteter Spielstand wird nicht geladen (Entwicklung: keine Migration)', () => {
+    const raw = JSON.parse(exportWorldJson(base));
+    raw.schemaVersion = 25;
     const res = importWorldJson(JSON.stringify(raw));
-    expect(res.ok).toBe(true);
-    if (res.ok) { expect(res.world.offseason!.phase).toBe(4); expect(res.world.offseason!.tests).toEqual([]); }
+    expect(res.ok).toBe(false);
+    if (!res.ok) expect(res.errors[0]).toBe('Veralteter Spielstand, bitte neues Spiel starten');
   });
 });
 
@@ -124,14 +121,14 @@ describe('Sommer 2: Saisonfinale, Vorstand, Medientag, Trainingslager', async ()
     expect(yb.places.length).toBeGreaterThan(40);
     expect(yb.places.every((p) => p >= 1 && p <= 14)).toBe(true);
     let w = core.countFanVote(base, me);
-    expect(w.offseason!.show.fanVote).toBe(core.fanVoteNominees(base, me)[0].playerId);
+    expect(summerOf(w, me).show.fanVote).toBe(core.fanVoteNominees(base, me)[0].playerId);
     const merch = sum(w, 'merch');
     w = core.runAuction(w, me, core.auctionCandidates(w, me).slice(0, 3).map((p) => p.id), 'club');
-    expect(w.offseason!.show.auction!.results.length).toBe(3);
+    expect(summerOf(w, me).show.auction!.results.length).toBe(3);
     expect(sum(w, 'merch')).toBeGreaterThan(merch);
     expect(core.runAuction(w, me, ['x'], 'club')).toBe(w);
     for (const d of core.departures(w, me).slice(0, 4)) w = core.honorFarewell(w, me, d.p.id);
-    expect(w.offseason!.show.farewells.length).toBeLessThanOrEqual(3);
+    expect(summerOf(w, me).show.farewells.length).toBeLessThanOrEqual(3);
     const after = toPhase(w, 'kickoff');
     expect(after.archive.at(-1)!.awards.length).toBeGreaterThanOrEqual(12);
   });
@@ -142,11 +139,11 @@ describe('Sommer 2: Saisonfinale, Vorstand, Medientag, Trainingslager', async ()
     expect(core.boardPackages(conf(w, 30), me).map((p) => p.id)).not.toContain('attack');
     expect(core.boardPackages(conf(w, 70), me).map((p) => p.id)).toContain('attack');
     w = core.openBoardMeeting(conf(w, 20), me);
-    expect(w.offseason!.board.ultimatum).toBe(true);
+    expect(summerOf(w, me).board.ultimatum).toBe(true);
     expect(w.clubs.find((c) => c.id === me)!.ultimatum).toEqual({ season: w.season + 1 });
     w = conf(w, 80);
     w = core.choosePackage(w, me, 'attack');
-    w = core.setVacation(w, 'plans');
+    w = core.setVacation(w, me, 'plans');
     const k = toPhase(w, 'kickoff');
     const plain = toPhase(core.choosePackage(conf(toPhase(base, 'review'), 80), me, 'steady'), 'kickoff');
     const goal = (x: World) => core.GOALS.indexOf(x.clubs.find((c) => c.id === me)!.seasonGoal as (typeof core.GOALS)[number]);
@@ -174,7 +171,7 @@ describe('Sommer 2: Saisonfinale, Vorstand, Medientag, Trainingslager', async ()
     const merch = sum(w, 'merch');
     w = core.presentJersey(w, me, 'classic');
     expect(sum(w, 'merch')).toBeGreaterThan(merch);
-    expect(w.offseason!.media.jersey).toBeTruthy();
+    expect(summerOf(w, me).media.jersey).toBeTruthy();
     const tickets = sum(w, 'tickets');
     w = core.setSeasonTicketTerms(w, me, 0.3, 'early');
     w = core.sellSeasonTickets(w, me);
@@ -189,21 +186,53 @@ describe('Sommer 2: Saisonfinale, Vorstand, Medientag, Trainingslager', async ()
 
   it('Trainingslager: Buchung, Kosten, zwei Ereignisse mit Antworten', () => {
     let w = toPhase(base, 'kickoff');
-    w = core.bookCamp(w, 'alps', 2);
+    const win = core.campWindow(w.season);
+    // Fenster: frühestens 08.08., Ende spätestens 05.09., 1–14 Tage
+    expect(core.campBlocked(w, me, core.addDays(win.from, -1), 7)).toBeTruthy();
+    expect(core.campBlocked(w, me, core.addDays(win.to, -3), 7)).toBeTruthy();
+    w = core.bookCamp(w, me, 'alps', win.from, 14);
+    expect(summerOf(w, me).camp).toMatchObject({ choice: 'alps', start: win.from, days: 14 });
+    // keine Testspiele im Camp
+    expect(testBlocked(w, me, core.addDays(win.from, 3))).toBe('die Mannschaft ist im Trainingslager');
     const travel = sum(w, 'travel');
     w = advanceOffseason(w);
     expect(OFFSEASON_PHASES[offseasonPhase(w)!].id).toBe('camp');
     expect(sum(w, 'travel')).toBeLessThan(travel - 30000);
-    expect(w.offseason!.camp.events.length).toBe(2);
-    const e = w.offseason!.camp.events[0];
+    expect(core.inCamp(w, me, w.date)).toBe(true);
+    expect(summerOf(w, me).camp.events.length).toBe(2);
+    const e = summerOf(w, me).camp.events[0];
     const v = core.campEventView(w, me, e.id)!;
     w = core.answerCampEvent(w, me, e.id, v.ev.answers[0].id);
-    expect(w.offseason!.camp.events[0].result?.outcome).toBeTruthy();
+    expect(summerOf(w, me).camp.events[0].result?.outcome).toBeTruthy();
     // Medientag wurde beim Übergang von der Pressestelle abgeschlossen, Dauerkarten für alle Vereine verkauft
-    expect(w.offseason!.media.jersey).toBeTruthy();
+    expect(summerOf(w, me).media.jersey).toBeTruthy();
     expect(w.clubs.every((c) => c.stadium.seasonTickets.season === w.season && c.stadium.seasonTickets.holders)).toBe(true);
     while (offseasonPhase(w) !== null) w = advanceOffseason(w);
     expect(WorldSchema.safeParse(w).success).toBe(true);
+    // Saisonstart nach dem Fenster (06.09.) bzw. am Vortag des ersten Spieltags
+    expect(w.date <= core.addDays(win.to, 1)).toBe(true);
+  });
+
+  it('ohne Buchung: eine Woche zu Hause; Testspiel blockiert Camp-Zeitraum', () => {
+    let w = toPhase(base, 'kickoff');
+    const win = core.campWindow(w.season);
+    const d = testSlots(w).find((x) => x > core.addDays(win.from, 1))!;
+    w = scheduleTest(w, me, d, w.clubs.find((c) => c.id !== me && c.leagueId === w.clubs.find((x) => x.id === me)!.leagueId)!.id, true);
+    expect(core.campBlocked(w, me, core.addDays(d, -1), 3)).toBe('in diesem Zeitraum ist ein Testspiel angesetzt');
+    w = toPhase(w, 'camp');
+    const c = summerOf(w, me).camp;
+    expect(c.choice).toBe('home');
+    expect(c.start).toBeTruthy();
+    expect(summerOf(w, me).tests.every((t) => !core.inCamp(w, me, t.date))).toBe(true);
+  });
+
+  it('Testspiel-Termine enden am 05.09.; Urlaubspost nach langem Sprung', () => {
+    const k = toPhase(base, 'kickoff');
+    expect(testSlots(k).at(-1)! <= core.campWindow(k.season).to).toBe(true);
+    const s = toPhase(base, 'summer');
+    const after = advanceSummerToNext(s, me);
+    expect(summerOf(after, me).away).toBe(s.date);
+    expect(summerOf(core.readAwayPost(after, me), me).away).toBeUndefined();
   });
 });
 
@@ -297,7 +326,7 @@ describe('Kaderplanung: Staff-Verträge, Kapitänswahl, Sponsorenzeile (Lücken 
     expect(w.staff.find((s) => s.id === b.id)!.contract).toBeNull();
     expect(w.staff.find((s) => s.id === c.id)!.contract!.salary).toBe(cDemand);
     expect(w.staff.find((s) => s.id === a.id)!.contract!.clubId).toBe(me);
-    expect(w.offseason!.reports.kickoff.lines.some((l) => l.label === 'Sponsoren')).toBe(true);
+    expect(summerOf(w, me).reports.kickoff.lines.some((l) => l.label === 'Sponsoren')).toBe(true);
   });
 
   it('Kapitänswahl: Moral für neuen und abgesetzten Kapitän, Wahl übersteht den Saisonwechsel', async () => {
@@ -308,7 +337,7 @@ describe('Kaderplanung: Staff-Verträge, Kapitänswahl, Sponsorenzeile (Lücken 
     const pick = w.players.find((p) => p.contract?.clubId === me && p.position !== 'G' && p.id !== old.id && p.contract.untilSeason > w.season)!;
     const before = new Map(w.players.map((p) => [p.id, p.condition.morale]));
     w = core.chooseCaptain(w, me, pick.id);
-    expect(w.offseason!.captainSet).toBe(true);
+    expect(summerOf(w, me).captainSet).toBe(true);
     expect(w.players.find((p) => p.id === pick.id)!.condition.morale).toBeGreaterThan(before.get(pick.id)!);
     expect(w.players.find((p) => p.id === old.id)!.condition.morale).toBeLessThan(before.get(old.id)! + 0.01);
     while (offseasonPhase(w) !== null) w = advanceOffseason(w);

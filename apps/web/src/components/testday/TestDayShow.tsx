@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { TestDay } from '@ehm/schema';
-import { ageOn, talentStars, playerView, youthOf, YOUTH } from '@ehm/core';
+import { ageOn, talentStars, playerView, youthOf, YOUTH, summerOf } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { Talent } from '../Talent.tsx';
 import { OverallBadge } from '../Badges.tsx';
@@ -121,7 +121,7 @@ function TestList({ lines, season, coachName, instant, onSummary }: { lines: Lin
  */
 export function TestDayShow({ onClose }: { onClose: () => void }) {
   const { world, club, byId, markTestDaySeen, signYouth, releaseYouth } = useStore();
-  const td = world.offseason?.testDay;
+  const td = summerOf(world, club?.id).testDay;
   const [step, setStep] = useState<Step>({ k: 'intro' });
   const [msg, setMsg] = useState<string | null>(null);
   const lines = useMemo(() => (td?.lines ?? []).filter((l) => byId.has(l.playerId)).sort((a, b) => a.after - a.before - (b.after - b.before)), [td, byId]);

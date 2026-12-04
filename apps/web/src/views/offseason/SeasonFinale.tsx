@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { seasonAwards, allStarTeam, fanVoteNominees, clubHonors, yearbook, departures, auctionCandidates, toDisplay1, overall, compOf } from '@ehm/core';
+import { seasonAwards, allStarTeam, fanVoteNominees, clubHonors, yearbook, departures, auctionCandidates, toDisplay1, overall, compOf, summerOf } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { PlayerNameId, ClubName } from '../../ui.tsx';
 import { Crest } from '../../components/Crest.tsx';
@@ -59,7 +59,7 @@ function ClubAwards() {
   const { world, club, countFanVote } = useStore();
   if (!club) return null;
   const nominees = fanVoteNominees(world, club.id);
-  const voted = world.offseason?.show.fanVote;
+  const voted = summerOf(world, club?.id).show.fanVote;
   const h = clubHonors(world, club.id);
   return (
     <section className="card">
@@ -125,7 +125,7 @@ function Farewells() {
   if (!club) return null;
   const list = departures(world, club.id);
   if (!list.length) return null;
-  const done = world.offseason?.show.farewells ?? [];
+  const done = summerOf(world, club?.id).show.farewells ?? [];
   return (
     <section className="card">
       <Scene img="summer/abschied" className="card-scene" />
@@ -150,7 +150,7 @@ function Auction() {
   const [sel, setSel] = useState<string[]>(() => cand.slice(0, 3).map((p) => p.id));
   const [purpose, setPurpose] = useState<'club' | 'charity'>('club');
   if (!club) return null;
-  const res = world.offseason?.show.auction;
+  const res = summerOf(world, club?.id).show.auction;
   const toggle = (id: string) => setSel(sel.includes(id) ? sel.filter((x) => x !== id) : sel.length < 5 ? [...sel, id] : sel);
   return (
     <section className="card">

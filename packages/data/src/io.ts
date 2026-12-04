@@ -4,7 +4,18 @@ import { LEAGUE_2, REGION_L2 } from './leagueSystem.ts';
 import { WorldSchema, SCHEMA_VERSION, type World } from '@ehm/schema';
 import { defaultRules, seedChemistry, seedFamiliarity, seedDevRef, Rng, ensureSponsors, ensureStadium } from '@ehm/core';
 
-/** Ältere Spielstände auf das aktuelle Format heben. */
+/**
+ * Während der Entwicklung keine Migrationen (Matthias 04.12.2026): Spielstände und Vorlagen mit anderer Formatversion
+ * werden nicht geladen. Bis zur Freigabe für Tester; danach wieder Migration (`migrateWorld`).
+ */
+export const OUTDATED_SAVE = 'Veralteter Spielstand, bitte neues Spiel starten';
+
+/** Spielstand bzw. Vorlage hat eine andere Formatversion */
+export function isOutdated(raw: unknown): boolean {
+  return !!raw && typeof raw === 'object' && (raw as { schemaVersion?: unknown }).schemaVersion !== SCHEMA_VERSION;
+}
+
+/** Ältere Spielstände auf das aktuelle Format heben (ruht während der Entwicklung, siehe OUTDATED_SAVE). */
 export function migrateWorld(raw: unknown): unknown {
   if (!raw || typeof raw !== 'object') return raw;
   const w = { ...(raw as Record<string, unknown>) };
@@ -195,6 +206,7 @@ export function importWorldJson(json: string): ImportResult {
   }
   // Feedback-Datei der Tester (Beschreibung + Spielstand): den enthaltenen Spielstand laden
   if (raw && typeof raw === 'object' && (raw as { format?: unknown }).format === FEEDBACK_FORMAT) raw = (raw as { world?: unknown }).world;
+  if (isOutdated(raw)) return { ok: false, errors: [OUTDATED_SAVE] };
   const parsed = WorldSchema.safeParse(migrateWorld(raw));
   if (!parsed.success) {
     return {

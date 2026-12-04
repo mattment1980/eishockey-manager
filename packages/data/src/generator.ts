@@ -199,6 +199,7 @@ export class WorldGenerator {
       rivals: [],
       ultimatum: null,
       ambition: 0,
+      summer: null,
     };
     const slots = league.rules?.importSlotsGame ?? COUNTRY_DE.rules.importSlotsGame;
     club.matchplan = autoMatchplan(roster, { countryCode: COUNTRY_DE.code, importSlotsGame: slots, tactics: this.rng.pick(TACTIC_STYLES)() });

@@ -1,5 +1,5 @@
 import type { World } from '@ehm/schema';
-import { humanComp, resetTried, decideDueApproaches, finishVenueBuilds, aiVenueSummer, marketDay, addDays, onOrAfter } from '@ehm/core';
+import { humanComp, resetTried, decideDueApproaches, finishVenueBuilds, aiVenueSummer, marketDay, addDays, onOrAfter, summerOf, setSummer, summerClubs, inCamp, campDaysInWeek, campWindow, campAutoBook, closeMonthsBetween, mondayOf, SUMMER } from '@ehm/core';
 import type { PhaseReport } from '@ehm/schema';
 import { OffseasonSchema } from '@ehm/schema';
 import {
@@ -42,8 +42,9 @@ export function milestoneDate(world: World, idx: number): string | null {
   const cur = offseasonPhase(world);
   if (cur === null) return null;
   const oldSeason = OFFSEASON_PHASES[cur].newSeason ? world.season - 1 : world.season;
-  // Saisonstart: direkt nach der Vorbereitung; die Tage bis zum ersten Spieltag laufen im Wochenablauf (Training, Monate, Termine)
-  if (idx >= OFFSEASON_PHASES.length) return phaseDate(oldSeason, OFFSEASON_PHASES.length - 1);
+  // Saisonstart: nach dem Fenster für Trainingslager und Testspiele (06.09., spätestens Vortag des ersten Spieltags);
+  // die Tage bis zum ersten Spieltag laufen im Wochenablauf (Training, Monate, Termine)
+  if (idx >= OFFSEASON_PHASES.length) return seasonStartDate(world, oldSeason);
   const id = OFFSEASON_PHASES[idx].id;
   if (id === 'end') return null;
   if ((id === 'review' || id === 'talks') && !OFFSEASON_PHASES[cur].newSeason) {
@@ -57,6 +58,13 @@ export function milestoneDate(world: World, idx: number): string | null {
     return talks > review ? talks : addDays(review, 1);
   }
   return phaseDate(oldSeason, idx);
+}
+
+/** Übergang in den Wochenablauf der neuen Saison: Tag nach dem Camp-/Testspielfenster, spätestens Vortag des 1. Spieltags */
+export function seasonStartDate(world: World, oldSeason: number): string {
+  const end = addDays(campWindow(oldSeason + 1).to, 1);
+  const first = humanComp(world)?.fixtures.find((f) => f.day === 1)?.date;
+  return first && addDays(first, -1) < end ? addDays(first, -1) : end;
 }
 
 /** Tag der Ligagala (Samstag nach dem letzten Finale) – nur Anzeige */
@@ -81,8 +89,13 @@ export function offseasonDay(world: World): World {
   w = marketDay(w, world.date);
   w = healInjuries(w, next);
   w = finishVenueBuilds(w, next);
-  const human = humanClub(w);
-  if (human && OFFSEASON_PHASES[cur].newSeason) w = playDueTests(w, human.id, next);
+  if (OFFSEASON_PHASES[cur].newSeason) {
+    // neue Saison (ab 01.08.): Monatsabschluss, Training einmal je Woche (Camp-Tage zählen anderthalbfach), Trainingslager
+    w = closeMonthsBetween(w, world.date, next, () => null);
+    for (const c of w.clubs) if (c.summer && c.summer.camp.start === next && !c.summer.camp.events.length) w = startCamp(w, c.id);
+    w = runTrainingWithCamp(w, next);
+    for (const c of w.clubs) if (c.summer) w = playDueTests(w, c.id, next);
+  }
   return next >= target ? runMilestone(w) : w;
 }
 
@@ -98,6 +111,12 @@ export function advanceOffseason(world: World): World {
   return w;
 }
 
+/** Training der Woche (am ersten Tag der Woche, idempotent); Manager-Vereine mit Trainingslager: Faktor nach Camp-Tagen */
+function runTrainingWithCamp(world: World, date: string): World {
+  const monday = mondayOf(date);
+  return runTraining(world, date, (id) => 1 + (0.5 * campDaysInWeek(world, id, monday)) / 7);
+}
+
 /**
  * „Weiter bis zum nächsten Ereignis“ in der Sommerpause (Einzelspieler): Tage laufen bis zum nächsten Meilenstein
  * (dessen Inhalt läuft mit) oder bis zum Vortag eines eigenen Testspiels (dann live oder sofort spielbar).
@@ -108,11 +127,17 @@ export function advanceSummerToNext(world: World, clubId: string): World {
   let w = world;
   for (let i = 0; i < 200; i++) {
     const next = addDays(w.date, 1);
-    if (i > 0 && (w.offseason?.tests ?? []).some((t) => !t.result && t.date === next)) break;
+    if (i > 0 && summerOf(w, clubId).tests.some((t) => !t.result && t.date === next && !inCamp(w, clubId, t.date))) break;
+    // Trainingslager beginnt morgen: anhalten (Ereignisse)
+    if (i > 0 && summerOf(w, clubId).camp.start === next && !summerOf(w, clubId).camp.events.length) break;
     w = offseasonDay(w);
     if (offseasonPhase(w) !== cur) break;
   }
-  void clubId;
+  // Urlaubspost: Sprung über rund zwei Wochen → Zusammenfassung der Meldungen seit dem Abflug
+  if (daysBetween(world.date, w.date) >= SUMMER.AWAY_DAYS && w.clubs.some((c) => c.id === clubId && c.summer)) {
+    const from = summerOf(w, clubId).away ?? world.date;
+    w = setSummer(w, clubId, (s) => ({ ...s, away: from }));
+  }
   return w;
 }
 
@@ -125,24 +150,27 @@ function runMilestone(world: World): World {
   const oldSeason = OFFSEASON_PHASES[cur].newSeason ? world.season - 1 : world.season;
   let w = world;
   if (next >= OFFSEASON_PHASES.length) {
-    // Saisonstart: letzte Testspiele vor dem ersten Spieltag
+    // Saisonstart: Trainingslager (falls noch nicht begonnen) abschließen, offene Camp-Ereignisse entscheidet der Co-Trainer,
+    // letzte Testspiele vor dem ersten Spieltag
     const first = humanComp(w)?.fixtures.find((f) => f.day === 1)?.date ?? '9999-12-31';
-    const humanId = humanClub(w)?.id;
-    if (humanId) w = playDueTests(w, humanId, first);
+    for (const c of summerClubs(w)) {
+      if (c.summer!.camp.choice && !c.summer!.camp.events.length) w = startCamp(w, c.id);
+      w = playDueTests(campDefaults(w, c.id), c.id, first);
+    }
     return { ...w, offseason: null };
   }
   const ph = OFFSEASON_PHASES[next];
   const target = milestoneDate(world, next) ?? phaseDate(oldSeason, next)!;
   const human = humanClub(world);
-  const reports: Record<string, PhaseReport> = { ...(world.offseason?.reports ?? {}) };
-  /** Bericht der neuen Phase für den Verein des Managers ablegen */
-  const done = (out: World, testDay = world.offseason?.testDay, make?: (hid: string) => PhaseReport | null): World => {
+  const reports: Record<string, PhaseReport> = { ...summerOf(world, human?.id).reports };
+  /** Bericht der neuen Phase für den Verein des Managers ablegen (Z-2b: am Verein) */
+  const done = (out: World, testDay = summerOf(world, human?.id).testDay, make?: (hid: string) => PhaseReport | null): World => {
     const r = human && make ? make(human.id) : null;
     if (r) reports[ph.id] = r;
     const prev = out.offseason ?? world.offseason ?? OffseasonSchema.parse({ phase: next });
-    const { testDay: _old, ...rest } = prev;
-    void _old;
-    return { ...out, offseason: { ...rest, phase: next, reports, ...(testDay ? { testDay } : {}) } };
+    let o: World = { ...out, offseason: { ...prev, phase: next } };
+    if (human) o = setSummer(o, human.id, (x) => ({ ...x, reports, testDay }));
+    return o;
   };
   if (!ph.newSeason) {
     w = healInjuries(marketAdvance(w, Math.max(0, daysBetween(w.date, target))), target);
@@ -181,7 +209,7 @@ function runMilestone(world: World): World {
           if (u.note) notes.push(u.note);
           if (!w.fired) w = checkDropOut(w, human.id);
           if (!w.fired) w = openBoardMeeting(w, human.id);
-          if (w.offseason?.board?.ultimatum) notes.push('Der Vorstand stellt ein Ultimatum: Das Saisonziel der neuen Saison muss erreicht werden.');
+          if (summerOf(w, human.id).board.ultimatum) notes.push('Der Vorstand stellt ein Ultimatum: Das Saisonziel der neuen Saison muss erreicht werden.');
         }
         const conf = w.clubs.find((c) => c.id === human.id)!.boardConfidence;
         if (r) reports.review = { ...r.report, notes: [...r.report.notes.map((n) => n.startsWith('Vertrauen des Vorstands') ? n.replace(/→ \d+ %/, `→ ${conf} %`) : n), ...notes] };
@@ -200,7 +228,7 @@ function runMilestone(world: World): World {
       const out = w;
       return done(out, undefined, (hid) => talksReport(out, hid));
     }
-    let testDay = world.offseason?.testDay;
+    let testDay = summerOf(world, human?.id).testDay;
     if (ph.id === 'summer') {
       // Offene Exit-Gespräche führt der Co-Trainer; Bilanz der Kaderplanung (Zu- und Abgänge)
       w = coachTalks(w);
@@ -234,11 +262,11 @@ function runMilestone(world: World): World {
     w = clearTrainingLog(resetDevRef(seasonTransition(w)));
     // Nachwuchsligen der neuen Saison (Stufen nach Auf-/Abstieg)
     w = buildYouthLeagues(w, w.season);
-    // Exit-Gespräche: Moral zum Saisonstart (der Saisonwechsel setzt den Sommer-Zustand zurück, daher die Gespräche von vorher)
-    w = { ...applyTalkMorale({ ...w, offseason: world.offseason }), offseason: w.offseason };
+    // Exit-Gespräche: Moral zum Saisonstart (der Sommer-Zustand liegt am Verein und bleibt erhalten)
+    w = { ...applyTalkMorale(w), offseason: w.offseason ?? world.offseason };
     // Neue Saison: öffentliche Ziele zurücksetzen; Vorstandssitzung umsetzen (Gehaltsrahmen, Ziel, Zuschuss, Urlaubsmoral)
     w = { ...w, clubs: w.clubs.map((c) => (c.ambition ? { ...c, ambition: 0 } : c)) };
-    if (human) w = applyBoardMeeting(w, world.offseason?.board, human.id);
+    if (human) w = applyBoardMeeting(w, summerOf(world, human.id).board, human.id);
     w = trainingCamp(w, 0.3, `${w.season}:auftakt`);
     // Combine zum Trainingsauftakt: Leistungsdaten des eigenen Kaders
     if (human) w = runCombine(w, human.id);
@@ -251,16 +279,19 @@ function runMilestone(world: World): World {
   // Testspiele vor dem Beginn der neuen Phase
   if (human) w = playDueTests(w, human.id, target);
   if (ph.id === 'camp') {
-    // Medientag abschließen, Dauerkarten verkaufen (alle Vereine), eigenes Trainingslager beginnt
+    // Medientag abschließen, Dauerkarten verkaufen (alle Vereine); das Trainingslager selbst beginnt an seinem gebuchten Tag
     if (human) w = mediaDefaults(w, human.id);
     w = sellSeasonTickets(w);
-    if (human) w = startCamp(w, human.id);
+    // ohne Buchung: Trainingslager zu Hause (nächster freier Zeitraum)
+    if (human) w = campAutoBook(w, human.id);
+    // KI-Vereine: Trainingslager-Pauschale wie bisher
+    w = trainingCamp(w, 1, `${w.season}:${ph.id}`);
   }
-  if (ph.id === 'preseason' && human) w = campDefaults(w, human.id);
+  if (ph.id === 'preseason') {
+    w = trainingCamp(w, 0.6, `${w.season}:${ph.id}`);
+  }
   w = healInjuries(marketAdvance(w, Math.max(0, daysBetween(w.date, target))), target);
-  w = trainingCamp(w, ph.id === 'camp' ? 1 : 0.6, `${w.season}:${ph.id}`);
-  // Trainingswochen der abgelaufenen Phase; die Wochen im Trainingslager zählen anderthalbfach
-  w = recoverFitness(runTraining(w, target, ph.id === 'preseason' ? 1.5 : 1), 2);
+  w = recoverFitness(w, 2);
   const out = w;
   return done(out, undefined, (hid) => trainingReport(prev, out, hid, ph.id === 'preseason'));
 }

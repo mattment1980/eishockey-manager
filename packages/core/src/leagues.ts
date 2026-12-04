@@ -4,6 +4,7 @@
  * Liga, Wettbewerb und Regeln zu finden – überall statt fester „einer Liga“ verwenden.
  */
 import type { Club, Competition, Fixture, League, World } from '@ehm/schema';
+import { summerOf, setSummer } from './summerState.ts';
 import { humanClub } from './managers.ts';
 
 export interface Rules { maxRoster: number; importSlotsRoster: number; importSlotsGame: number; gameRoster: number }
@@ -177,11 +178,11 @@ export function importSurplus(world: World, clubId: string): { limit: number; im
 }
 
 /** Manager wählt die Ausländer, die beim Ligawechsel gehen (umschalten) */
-export function toggleImportRelease(world: World, playerId: string): World {
+export function toggleImportRelease(world: World, clubId: string, playerId: string): World {
   if (!world.offseason) return world;
-  const cur = world.offseason.importRelease;
+  const cur = summerOf(world, clubId).importRelease;
   const importRelease = cur.includes(playerId) ? cur.filter((x) => x !== playerId) : [...cur, playerId];
-  return { ...world, offseason: { ...world.offseason, importRelease } };
+  return setSummer(world, clubId, (s) => ({ ...s, importRelease }));
 }
 
 /** Liga des Manager-Vereins (sonst die erste Liga der Welt) */

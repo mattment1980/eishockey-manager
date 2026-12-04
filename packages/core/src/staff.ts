@@ -1,4 +1,5 @@
 import type { World, Staff, StaffRole, News } from '@ehm/schema';
+import { summerOf, setSummer } from './summerState.ts';
 import { makeContract } from '@ehm/schema';
 import { toDisplay } from './ratings.ts';
 import { bookExpense } from './ledger.ts';
@@ -120,18 +121,19 @@ export function extendStaff(world: World, staffId: string, years: number): World
   if (!s?.contract || s.contract.untilSeason > world.season) return world;
   const y = Math.min(3, Math.max(1, Math.round(years)));
   const salary = staffDemand(s, y, world.market.priceIndex);
-  const off = world.offseason ? { ...world.offseason, staffLeave: world.offseason.staffLeave.filter((id) => id !== staffId) } : world.offseason;
+  const base = world.offseason ? setSummer(world, s.contract.clubId, (x) => ({ ...x, staffLeave: x.staffLeave.filter((id) => id !== staffId) })) : world;
   return addNews(
-    { ...world, offseason: off, staff: world.staff.map((x) => (x.id === staffId ? { ...x, contract: { ...s.contract!, untilSeason: world.season + y, salary } } : x)) },
+    { ...base, staff: world.staff.map((x) => (x.id === staffId ? { ...x, contract: { ...s.contract!, untilSeason: world.season + y, salary } } : x)) },
     myNews(world.date, `${STAFF_ROLE_LABEL[s.role]} ${s.firstName} ${s.lastName} verlängert bis ${world.season + y + 1} (${fmtNum(salary)} € pro Jahr).`, 'staff'),
   );
 }
 
 /** Auslaufenden Vertrag nicht verlängern (oder die Entscheidung zurücknehmen) */
 export function setStaffLeave(world: World, staffId: string, leave: boolean): World {
-  if (!world.offseason) return world;
-  const list = world.offseason.staffLeave.filter((id) => id !== staffId);
-  return { ...world, offseason: { ...world.offseason, staffLeave: leave ? [...list, staffId] : list } };
+  const clubId = world.staff.find((x) => x.id === staffId)?.contract?.clubId;
+  if (!world.offseason || !clubId) return world;
+  const list = summerOf(world, clubId).staffLeave.filter((id) => id !== staffId);
+  return setSummer(world, clubId, (x) => ({ ...x, staffLeave: leave ? [...list, staffId] : list }));
 }
 
 /**
@@ -140,7 +142,7 @@ export function setStaffLeave(world: World, staffId: string, leave: boolean): Wo
  * - KI-Vereine: laufen wie bisher ein Jahr weiter.
  */
 export function extendStaffContracts(world: World, nextSeason: number): World {
-  const leave = new Set(world.offseason?.staffLeave ?? []);
+  const leave = new Set(world.clubs.flatMap((c) => c.summer?.staffLeave ?? []));
   const humanIds = new Set(world.clubs.filter((c) => c.controller.type === 'human').map((c) => c.id));
   let w = world;
   const notes: string[] = [];

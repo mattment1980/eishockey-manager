@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { talkView, topicDef, toDisplay1, overall } from '@ehm/core';
+import { talkView, topicDef, toDisplay1, overall, summerOf } from '@ehm/core';
 import type { ExitTalk } from '@ehm/schema';
 import { useStore } from '../../store.tsx';
 import { PlayerName } from '../../ui.tsx';
@@ -22,8 +22,8 @@ function Effects({ t }: { t: ExitTalk }) {
 
 /** Saison-Exit-Gespräche: Liste der Spieler, aktuelles Gespräch mit Antwortkarten, Ergebnis als Meldung */
 export function ExitTalks() {
-  const { world, byId, answerTalk, coachTalks } = useStore();
-  const talks = world.offseason?.talks ?? {};
+  const { world, club, byId, answerTalk, coachTalks } = useStore();
+  const talks = summerOf(world, club?.id).talks ?? {};
   const list = useMemo(() => Object.values(talks).sort((a, b) => (byId.get(b.playerId) ? overall(byId.get(b.playerId)!) : 0) - (byId.get(a.playerId) ? overall(byId.get(a.playerId)!) : 0)), [talks, byId]);
   const firstOpen = list.find((t) => !t.answer)?.playerId ?? null;
   const [sel, setSel] = useState<string | null>(null);

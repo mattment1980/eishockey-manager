@@ -1,4 +1,5 @@
 import type { World, Player, Club, ExitTalk, PromiseType } from '@ehm/schema';
+import { setSummer, summerClubOfTalk } from './summerState.ts';
 import { compOf, humanComp } from './leagues.ts';
 import { hash01 } from './calendar.ts';
 import { hasTrait } from './chemistry.ts';
@@ -136,12 +137,15 @@ export function openExitTalks(world: World, clubId: string): World {
     .sort((a, b) => overall(b) - overall(a));
   const talks: Record<string, ExitTalk> = {};
   for (const p of players) talks[p.id] = { playerId: p.id, topic: talkTopic(world, p), answer: null, outcome: null, tone: 'neutral', dev: 1, startMorale: 0, byCoach: false };
-  return { ...world, offseason: world.offseason ? { ...world.offseason, talks } : world.offseason };
+  return world.offseason ? setSummer(world, clubId, (s) => ({ ...s, talks })) : world;
 }
+
+/** Alle Exit-Gespräche (Z-2b: je Verein abgelegt; Spieler-ID → Gespräch) */
+const allTalks = (world: World): Record<string, ExitTalk> => Object.assign({}, ...world.clubs.filter((c) => c.summer).map((c) => c.summer!.talks));
 
 /** Kontext + Antworten eines offenen Gesprächs (für die Anzeige) */
 export function talkView(world: World, playerId: string): { topic: TalkTopic; ctx: TalkCtx; answers: TalkAnswer[] } | null {
-  const t = world.offseason?.talks[playerId];
+  const t = allTalks(world)[playerId];
   const p = world.players.find((x) => x.id === playerId);
   const topic = t ? topicDef(t.topic) : undefined;
   if (!t || !p || !topic || !p.contract) return null;
@@ -153,7 +157,7 @@ export function talkView(world: World, playerId: string): { topic: TalkTopic; ct
 /** Antwort geben: Ergebnis auswürfeln und sofortige Wirkungen anwenden */
 export function answerTalk(world: World, playerId: string, answerId: string, byCoach = false): World {
   const v = talkView(world, playerId);
-  const t = world.offseason?.talks[playerId];
+  const t = allTalks(world)[playerId];
   if (!v || !t || t.answer) return world;
   const ans = v.answers.find((a) => a.id === answerId) ?? v.answers.find((a) => a.id === v.topic.fallback) ?? v.answers[0];
   const res = ans.resolve(v.ctx);
@@ -176,13 +180,14 @@ export function answerTalk(world: World, playerId: string, answerId: string, byC
     if (e.kind === 'release') w = bookExpense(w, clubId, 'salaries', Math.round(v.ctx.p.contract!.salary * 0.25));
   }
   const talk: ExitTalk = { ...t, answer: ans.id, outcome: res.text, tone: res.tone, dev: res.dev ?? 1, startMorale: Math.round((res.startMorale ?? 0) * 10) / 10, byCoach };
-  return { ...w, offseason: { ...w.offseason!, talks: { ...w.offseason!.talks, [playerId]: talk } } };
+  const owner = summerClubOfTalk(w, playerId) ?? clubId;
+  return setSummer(w, owner, (s) => ({ ...s, talks: { ...s.talks, [playerId]: talk } }));
 }
 
 /** Offene Gespräche führt der Co-Trainer (Standardantwort je Thema) */
 export function coachTalks(world: World): World {
   let w = world;
-  for (const t of Object.values(world.offseason?.talks ?? {})) {
+  for (const t of Object.values(allTalks(world))) {
     if (t.answer) continue;
     const topic = topicDef(t.topic);
     if (topic) w = answerTalk(w, t.playerId, topic.fallback, true);
@@ -192,7 +197,7 @@ export function coachTalks(world: World): World {
 
 /** Saisonstart: Moral aus den Gesprächen anwenden */
 export function applyTalkMorale(world: World): World {
-  const talks = world.offseason?.talks ?? {};
+  const talks = allTalks(world);
   if (!Object.keys(talks).length) return world;
   return {
     ...world,
@@ -204,10 +209,10 @@ export function applyTalkMorale(world: World): World {
 }
 
 /** Faktor des Gesprächs auf den Sommerschritt */
-export const talkDev = (world: World, playerId: string) => world.offseason?.talks?.[playerId]?.dev ?? 1;
+export const talkDev = (world: World, playerId: string) => allTalks(world)[playerId]?.dev ?? 1;
 
 export const talkCounts = (world: World) => {
-  const all = Object.values(world.offseason?.talks ?? {});
+  const all = Object.values(allTalks(world));
   return { total: all.length, open: all.filter((t) => !t.answer).length };
 };
 

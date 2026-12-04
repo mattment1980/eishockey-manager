@@ -10,6 +10,7 @@ import { changePrices } from './stadium/prices.ts';
 import { stadiumMonth } from './stadium/planning.ts';
 import { autoDecide } from './sponsors/negotiate.ts';
 import { businessManager } from './sponsors/people.ts';
+import { summerOf, setSummer } from './summerState.ts';
 
 type ClubId = string | null | undefined;
 
@@ -94,4 +95,10 @@ export function setBusiness(w: World, clubId: ClubId, patch: BusinessPatch): Wor
       business: { ...b, ...patch, office, shops: { ...b.shops, ...patch.shops } },
     };
   });
+}
+
+/** Urlaubspost gelesen (Sommerpause): Sammelstart zurücksetzen */
+export function readAwayPost(w: World, clubId: ClubId): World {
+  if (!clubId || !summerOf(w, clubId).away) return w;
+  return setSummer(w, clubId, (s) => ({ ...s, away: undefined }));
 }

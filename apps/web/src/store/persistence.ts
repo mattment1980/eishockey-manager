@@ -1,7 +1,7 @@
 import type { World } from '@ehm/schema';
 import { WorldSchema } from '@ehm/schema';
 import { beginSeason, initScouting, humanClub } from '@ehm/core';
-import { generateWorld, migrateWorld, ensureChemistry } from '@ehm/data';
+import { generateWorld, migrateWorld, ensureChemistry, isOutdated } from '@ehm/data';
 import type { SaveGame } from './types.ts';
 import type { MatchResult, CommentaryContext, MatchPreview } from '@ehm/core';
 
@@ -69,7 +69,11 @@ export function withScouting(world: World, clubId: string | null): World {
 /** Verein des Managers aus der Welt (für importierte Spielstände) */
 export const humanClubId = (world: World) => humanClub(world)?.id ?? null;
 
+/** Beim Start gefunden, aber nicht geladen: Spielstand mit anderer Formatversion (Entwicklung: keine Migration) */
+export let outdatedOnLoad = false;
+
 function revive(data: { world: unknown; clubId?: string | null }): SaveGame | null {
+  if (isOutdated(data.world)) { outdatedOnLoad = true; return null; }
   const parsed = WorldSchema.safeParse(migrateWorld(data.world));
   if (!parsed.success) return null;
   const clubId = data.clubId ?? null;

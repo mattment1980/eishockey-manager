@@ -7,7 +7,7 @@
  */
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { News } from '@ehm/schema';
-import { NEWS_GROUP, NEWS_TOPIC, pendingCtx, pendingApproach, formatDate, type NewsGroup } from '@ehm/core';
+import { NEWS_GROUP, NEWS_TOPIC, pendingCtx, pendingApproach, formatDate, summerOf, type NewsGroup } from '@ehm/core';
 import { useStore } from '../store.tsx';
 import { Sheet } from './Sheet.tsx';
 import { Scene } from './Scene.tsx';
@@ -37,7 +37,7 @@ const keyOf = (n: News) => `${n.date}|${n.text}`;
 const popupWorthy = (n: News) => n.mine && NEWS_TOPIC[n.topic]?.popup && !groupOff(NEWS_TOPIC[n.topic].group);
 
 export function NewsDigest({ go }: { go: (t: Tab) => void }) {
-  const { world, club, simulating } = useStore();
+  const { world, club, simulating, readAwayPost } = useStore();
   const held = useSyncExternalStore(digestHold.subscribe, digestHold.get);
   const [items, setItems] = useState<News[]>([]);
   const seen = useRef<{ clubId: string; date: string; keys: Set<string> } | null>(null);
@@ -66,12 +66,18 @@ export function NewsDigest({ go }: { go: (t: Tab) => void }) {
 
   if (held || simulating) return null;
 
-  if (items.length) {
-    const groups = ORDER.map((g) => [g, items.filter((n) => NEWS_TOPIC[n.topic].group === g)] as const).filter(([, l]) => l.length);
-    const close = () => setItems([]);
+  // Urlaubspost (Sommerpause, Sprung über rund zwei Wochen): alle eigenen Meldungen seit dem Abflug in einem Fenster
+  const away = club ? summerOf(world, club.id).away : undefined;
+  const post = away ? world.market.news.filter((n) => n.mine && n.date >= away && !groupOff(NEWS_TOPIC[n.topic].group)) : [];
+  if (away || items.length) {
+    const list0 = away ? post : items;
+    const groups = ORDER.map((g) => [g, list0.filter((n) => NEWS_TOPIC[n.topic].group === g)] as const).filter(([, l]) => l.length);
+    const close = () => { setItems([]); if (away) readAwayPost(); };
+    const title = away ? 'Urlaubspost' : 'Neues aus dem Verein';
     return (
-      <Sheet onClose={close} label="Neues aus dem Verein" wide>
-        <h2 className="digest-title">Neues aus dem Verein</h2>
+      <Sheet onClose={close} label={title} wide>
+        <h2 className="digest-title">{title}</h2>
+        {away && <p className="muted small">Was zwischen dem {formatDate(away)} und dem {formatDate(world.date)} passiert ist{post.length ? '' : ': nichts Besonderes – ruhige Tage'}.</p>}
         <div className="digest">
           {groups.map(([g, list]) => (
             <section key={g} className="digest-group">

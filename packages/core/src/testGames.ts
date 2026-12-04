@@ -15,6 +15,8 @@ import { averagePrice } from './stadium/index.ts';
 import { addNews } from './news.ts';
 import { fmtNum } from './format.ts';
 import { TEST } from './config/season.ts';
+import { summerOf, setSummer } from './summerState.ts';
+import { inCamp, campWindow } from './camp.ts';
 
 /**
  * Testspiele in der Vorbereitung (Sommerpause ab dem Saisonwechsel).
@@ -26,38 +28,42 @@ import { TEST } from './config/season.ts';
 
 export { TEST };
 
-/** Mögliche Termine: Freitage und Sonntage ab dem 7. August bis 3 Tage vor dem ersten Spieltag */
+/** Mögliche Termine: Freitage und Sonntage ab dem 7. August bis zum Ende des Testspielfensters (05.09., spätestens 3 Tage vor dem ersten Spieltag) */
 export function testSlots(world: World): string[] {
   const comp = humanComp(world);
   if (!comp) return [];
   const first = comp.fixtures.find((f) => f.day === 1)?.date ?? `${world.season}-09-15`;
   const out: string[] = [];
-  for (let d = `${world.season}-08-07`; d <= addDays(first, -3); d = addDays(d, 1)) {
+  const end = [addDays(first, -3), campWindow(world.season).to].sort()[0];
+  for (let d = `${world.season}-08-07`; d <= end; d = addDays(d, 1)) {
     const wd = new Date(`${d}T12:00:00Z`).getUTCDay();
     if (wd === 5 || wd === 0) out.push(d);
   }
   return out;
 }
 
-const tests = (world: World) => world.offseason?.tests ?? [];
-const setTests = (world: World, list: TestGame[]): World => (world.offseason ? { ...world, offseason: { ...world.offseason, tests: [...list].sort((a, b) => (a.date < b.date ? -1 : 1)) } } : world);
+/** Testspiele eines Vereins (Z-2b: am Verein, bleiben bis zum Saisonstart) */
+export const testsOf = (world: World, clubId: string) => summerOf(world, clubId).tests;
+const tests = testsOf;
+const setTests = (world: World, clubId: string, list: TestGame[]): World => setSummer(world, clubId, (s) => ({ ...s, tests: [...list].sort((a, b) => (a.date < b.date ? -1 : 1)) }));
 
 /** Grund, warum ein Testspiel nicht angesetzt werden kann (null = möglich) */
-export function testBlocked(world: World, date: string): string | null {
-  const list = tests(world);
+export function testBlocked(world: World, clubId: string, date: string): string | null {
+  const list = tests(world, clubId);
   if (list.length >= TEST.MAX) return `höchstens ${TEST.MAX} Testspiele`;
   if (list.some((t) => t.date === date)) return 'an diesem Tag ist schon ein Spiel';
   if (list.some((t) => Math.abs((Date.parse(t.date) - Date.parse(date)) / 86400000) < 2)) return 'mindestens ein Tag Pause zwischen zwei Spielen';
   if (date < world.date) return 'liegt in der Vergangenheit';
+  if (inCamp(world, clubId, date)) return 'die Mannschaft ist im Trainingslager';
   return null;
 }
 
-export function scheduleTest(world: World, date: string, opponent: string, home: boolean): World {
-  if (testBlocked(world, date)) return world;
-  return setTests(world, [...tests(world), { id: `t${date.replace(/-/g, '')}`, date, opponent, home, result: null, attendance: 0 }]);
+export function scheduleTest(world: World, clubId: string, date: string, opponent: string, home: boolean): World {
+  if (testBlocked(world, clubId, date)) return world;
+  return setTests(world, clubId, [...tests(world, clubId), { id: `t${date.replace(/-/g, '')}`, date, opponent, home, result: null, attendance: 0 }]);
 }
 
-export const removeTest = (world: World, id: string): World => setTests(world, tests(world).filter((t) => t.id !== id || !!t.result));
+export const removeTest = (world: World, clubId: string, id: string): World => setTests(world, clubId, tests(world, clubId).filter((t) => t.id !== id || !!t.result));
 
 /** Der Co-Trainer plant 4 Spiele: zwei leichtere, ein gleich starker, ein starker Gegner, abwechselnd Heim/Auswärts */
 export function coachPlanTests(world: World, clubId: string): World {
@@ -66,18 +72,18 @@ export function coachPlanTests(world: World, clubId: string): World {
   const str = (id: string) => { const c = world.clubs.find((x) => x.id === id)!; return c.matchplan ? teamStrength(c.matchplan, byId) : 0; };
   const others = world.clubs.filter((c) => c.id !== clubId && c.leagueId === me.leagueId && c.matchplan).map((c) => c.id).sort((a, b) => str(a) - str(b));
   if (!others.length) return world;
-  const used = new Set(tests(world).map((t) => t.opponent));
+  const used = new Set(tests(world, clubId).map((t) => t.opponent));
   const pickFrom = (ids: string[]) => ids.find((id) => !used.has(id)) ?? ids[0];
   const n = others.length;
   const wish = [pickFrom(others.slice(0, Math.ceil(n / 3))), pickFrom(others.slice(Math.floor(n / 3), Math.ceil((2 * n) / 3))), pickFrom(others.slice(0, Math.ceil(n / 2)).reverse()), pickFrom([...others].reverse())];
   let w = world;
   let k = 0;
   for (const date of testSlots(world)) {
-    if (tests(w).length >= TEST.MIN || k >= wish.length) break;
-    if (testBlocked(w, date)) continue;
+    if (tests(w, clubId).length >= TEST.MIN || k >= wish.length) break;
+    if (testBlocked(w, clubId, date)) continue;
     const opp = wish[k];
     used.add(opp);
-    w = scheduleTest(w, date, opp, tests(w).length % 2 === 0);
+    w = scheduleTest(w, clubId, date, opp, tests(w, clubId).length % 2 === 0);
     k++;
   }
   return w;
@@ -95,7 +101,7 @@ export function testInput(world: World, clubId: string, t: TestGame) {
 
 /** Testspiel austragen (optional mit dem Ergebnis aus dem Live-Spiel) */
 export function playTest(world: World, clubId: string, testId: string, pre?: MatchResult): World {
-  const t = tests(world).find((x) => x.id === testId);
+  const t = tests(world, clubId).find((x) => x.id === testId);
   if (!t || t.result) return world;
   const fixture = testFixture(world, clubId, t);
   const result = pre ?? simulateMatch({ ...testInput(world, clubId, t), keepEvents: false });
@@ -116,13 +122,13 @@ export function playTest(world: World, clubId: string, testId: string, pre?: Mat
     clubs: w.clubs.map((c) => (c.id === clubId ? { ...c, mood: { ...c.mood, fans: Math.round(Math.max(0, Math.min(100, c.mood.fans + (won ? 1 : -0.5))) * 10) / 10 } } : c)),
   };
   w = addNews(w, { date: t.date, kind: 'info', mine: true, topic: 'summer', text: `Testspiel ${t.home ? 'gegen' : 'bei'} ${opp.name}: ${score}${attendance ? ` (${fmtNum(attendance)} Zuschauer)` : ''}`.replace(/\.?$/, '.') });
-  return setTests(w, tests(w).map((x) => (x.id === testId ? { ...x, result: { score: [result.score[mySide], result.score[1 - mySide]] as [number, number], decidedIn: result.decidedIn }, attendance } : x)));
+  return setTests(w, clubId, tests(w, clubId).map((x) => (x.id === testId ? { ...x, result: { score: [result.score[mySide], result.score[1 - mySide]] as [number, number], decidedIn: result.decidedIn }, attendance } : x)));
 }
 
 /** Alle ungespielten Testspiele vor einem Datum simulieren (Ablauf der Sommerpause) */
 export function playDueTests(world: World, clubId: string, before: string): World {
   let w = world;
-  for (const t of tests(world)) if (!t.result && t.date < before) w = playTest(w, clubId, t.id);
+  for (const t of tests(world, clubId)) if (!t.result && t.date < before) w = playTest(w, clubId, t.id);
   return w;
 }
 

@@ -1,4 +1,4 @@
-import { boardPackages, GOALS, GOAL_TEXT, BOARD } from '@ehm/core';
+import { boardPackages, GOALS, GOAL_TEXT, BOARD, summerOf } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { euro } from '../../labels.ts';
 import { Scene } from '../../components/Scene.tsx';
@@ -6,7 +6,7 @@ import { Scene } from '../../components/Scene.tsx';
 /** Vorstandssitzung: Pakete Gehaltsrahmen gegen Ziel, Nachverhandeln, Ultimatum, Urlaub */
 export function BoardMeeting() {
   const { world, club, choosePackage, negotiateBoard, setVacation } = useStore();
-  const b = world.offseason?.board;
+  const b = summerOf(world, club?.id).board;
   if (!club || !b) return null;
   const pkgs = boardPackages(world, club.id);
   const base = club.seasonGoal ?? 'survival';

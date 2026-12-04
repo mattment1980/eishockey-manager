@@ -229,25 +229,26 @@ function trainClubWeek(world: World, club: Club, start: string, boost: number, c
 }
 
 /** Eine Woche für alle Vereine einer Liga mit Matchplan */
-export function trainWeek(world: World, start: string, boost = 1): World {
+export function trainWeek(world: World, start: string, boost: number | ((clubId: string) => number) = 1): World {
+  const boostOf = (id: string) => (typeof boost === 'function' ? boost(id) : boost);
   // eine Kopie der Chemie für alle Vereine (bei vielen Ligen ist die Tabelle groß)
   const chemistry = { ...world.chemistry };
   const changed = new Map<string, Player>();
   const loads = new Map<string, number>();
   const clubs = world.clubs.map((c) => {
     if (!c.matchplan || c.training.week?.start === start) return c;
-    const r = trainClubWeek(world, c, start, boost, chemistry);
+    const r = trainClubWeek(world, c, start, boostOf(c.id), chemistry);
     for (const [id, p] of r.players) changed.set(id, p);
     loads.set(c.id, r.club.training.week!.load);
     return r.club;
   });
   const w = { ...world, clubs, chemistry, players: changed.size ? world.players.map((p) => changed.get(p.id) ?? p) : world.players };
   // Überlastung: harte Wochen erhöhen das Verletzungsrisiko
-  return loads.size ? trainingInjuries(w, start, loads, boost) : w;
+  return loads.size ? trainingInjuries(w, start, loads, typeof boost === 'function' ? 1 : boost) : w;
 }
 
 /** Alle Trainingswochen bis einschließlich der Woche von `upto` (höchstens 4 nachholen) */
-export function runTraining(world: World, upto: string, boost = 1): World {
+export function runTraining(world: World, upto: string, boost: number | ((clubId: string) => number) = 1): World {
   const target = mondayOf(upto);
   const last = world.clubs.reduce<string | null>((m, c) => (c.training.week && (!m || c.training.week.start > m) ? c.training.week.start : m), null);
   let start = last && last < target ? addDays(last, 7) : target;

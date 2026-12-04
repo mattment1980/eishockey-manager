@@ -22,7 +22,7 @@ function ask(text: string): boolean {
  * Spiel fortsetzen · Neues Spiel · Spiel laden · Mehrspieler (später) · Editor · Einstellungen.
  */
 export function MainMenu({ onContinue, onNewGame, onEditor, onLab, onTour }: { onContinue: () => void; onNewGame: () => void; onEditor: () => void; onLab: () => void; onTour: () => void }) {
-  const { world, club, newGame } = useStore();
+  const { world, club, newGame, loadNotice, dismissLoadNotice } = useStore();
   const [panel, setPanel] = useState<Panel>(null);
   const [help, setHelp] = useState(false);
   const open = (p: Panel) => { sound.play('click'); setPanel(p); };
@@ -37,6 +37,7 @@ export function MainMenu({ onContinue, onNewGame, onEditor, onLab, onTour }: { o
     <div className="main-menu" style={{ '--menu-bg': `url(${bg})` } as CSSProperties}>
       <div className="mm-inner">
         <img className="mm-logo" src={logo} alt="Pro Hockey Manager" />
+        {loadNotice && <div className="alert mm-notice" role="status">{loadNotice} <button className="btn ghost small" onClick={dismissLoadNotice}>OK</button></div>}
         {panel === null ? (
           <nav className="mm-list" aria-label="Hauptmenü">
             {club && <ContinueButton onClick={onContinue} />}

@@ -37,6 +37,7 @@ import { prepareNextDay, needed } from './competition.ts';
 import { addDays } from './calendar.ts';
 import { mondayOf } from './week.ts';
 import { openDecisions } from './decisions.ts';
+import { EMPTY_SUMMER } from './summerState.ts';
 
 /**
  * Ablauf eines Spieltags (`playDay`): Monate abschließen → Spiele simulieren → Statistik und Einnahmen →
@@ -418,6 +419,8 @@ function finishSeason(world: World): World {
   const seasonEnd = `${w.competitions[0].year + 1}-08-01`;
   w = developMonths(w, w.date, seasonEnd);
   w = closeMonthsBetween(w, w.date, seasonEnd, () => null);
+  // Sommer-Zustand je Verein (Z-2b): Manager-Vereine beginnen mit leerem Sommer, alle übrigen ohne
+  w = { ...w, clubs: w.clubs.map((c) => ({ ...c, summer: c.controller.type === 'human' ? EMPTY_SUMMER : null })) };
   return { ...w, offseason: OffseasonSchema.parse({ phase: 0 }) };
 }
 

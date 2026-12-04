@@ -9,6 +9,7 @@ import { ClubStadiumSchema, StandValuesSchema } from './stadium.ts';
 import { ClubVenueSchema } from './venue.ts';
 import { ClubBusinessSchema } from './business.ts';
 import { TrainingSchema } from './training.ts';
+import { ClubSummerSchema } from './offseason.ts';
 import { ClubFeedSchema } from './feed.ts';
 import { ClubMagazineSchema } from './magazine.ts';
 
@@ -154,6 +155,8 @@ export const ClubSchema = z.object({
   ultimatum: z.object({ season: z.number().int() }).nullable().default(null),
   /** öffentlich ausgegebenes Ziel (Pressekonferenz): −1 tiefgestapelt, 0 Ziel des Vorstands, +1 Kampfansage */
   ambition: z.number().int().default(0),
+  /** Sommerpause des Vereins (Z-2b): Entscheidungen und Ergebnisse des Managers, null außerhalb */
+  summer: ClubSummerSchema.nullable().default(null),
 });
 export type Club = z.infer<typeof ClubSchema>;
 

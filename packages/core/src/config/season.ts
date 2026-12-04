@@ -8,7 +8,8 @@ import { C } from './engine.ts';
 
 export const TEST = {
   MIN: 4,
-  MAX: 6,
+  /** höchstens so viele Testspiele (Z-2b: 5, Matthias) */
+  MAX: 5,
   /** Heimvorteil in Testspielen (halbe Halle, wenig Stimmung) */
   HOME_EDGE: C.HOME * 0.7,
   /** Auslastung bei Testspielen und Anteil des Ticketpreises */
@@ -72,4 +73,10 @@ export const LICENCE = {
   MIN_BALANCE: 0,
   /** erlaubte Überschreitung des Gehaltsrahmens (Vorstand mahnt ab 5 %). Spanne 0–0,1 */
   MAX_OVERRUN: 0.05,
+};
+
+/** Sommerpause (Z-2b) */
+export const SUMMER = {
+  /** Urlaubspost: ab so vielen Tagen am Stück gibt es statt einzelner Fenster eine Zusammenfassung aller Meldungen (Spanne 7–21) */
+  AWAY_DAYS: 14,
 };

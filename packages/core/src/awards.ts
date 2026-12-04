@@ -1,4 +1,5 @@
-import type { World, Player, StatLine, Fixture, Competition } from '@ehm/schema';
+import type { World, Player, StatLine, Fixture, Competition, ClubSummer } from '@ehm/schema';
+import { summerOf, setSummer } from './summerState.ts';
 import { compOf, finalPlaceOf, humanComp } from './leagues.ts';
 import { hash01 } from './calendar.ts';
 import { ageOn, overall } from './ratings.ts';
@@ -202,25 +203,25 @@ export function applyAwardsMorale(world: World): World {
   return { ...world, players: world.players.map((p) => (winners.has(p.id) ? { ...p, condition: { ...p.condition, morale: Math.min(100, p.condition.morale + 4) } } : p)) };
 }
 
-const updShow = (world: World, f: (s: NonNullable<World['offseason']>['show']) => NonNullable<World['offseason']>['show']): World =>
-  world.offseason ? { ...world, offseason: { ...world.offseason, show: f(world.offseason.show) } } : world;
+const updShow = (world: World, clubId: string, f: (s: ClubSummer['show']) => ClubSummer['show']): World =>
+  world.offseason ? setSummer(world, clubId, (x) => ({ ...x, show: f(x.show) })) : world;
 
 /** Fanwahl auszählen: Sieger bekommt Moral, die Fans freuen sich */
 export function countFanVote(world: World, clubId: string): World {
-  if (!world.offseason || world.offseason.show.fanVote) return world;
+  if (!world.offseason || summerOf(world, clubId).show.fanVote) return world;
   const win = fanVoteNominees(world, clubId)[0];
   if (!win) return world;
   const w = updatePlayer(world, win.playerId, (p) => ({ ...p, condition: { ...p.condition, morale: Math.min(100, p.condition.morale + 5) } }));
-  return updShow(applyEffects(w, clubId, [{ kind: 'fans', amount: 1 }], eventCtx(w, clubId, w.date)), (s) => ({ ...s, fanVote: win.playerId }));
+  return updShow(applyEffects(w, clubId, [{ kind: 'fans', amount: 1 }], eventCtx(w, clubId, w.date)), clubId, (s) => ({ ...s, fanVote: win.playerId }));
 }
 
 /** Verabschiedung mit Ehrenrunde (höchstens 3): Fans und Kabine danken es */
 export function honorFarewell(world: World, clubId: string, playerId: string): World {
-  const show = world.offseason?.show;
+  const show = world.offseason ? summerOf(world, clubId).show : null;
   if (!show || show.farewells.includes(playerId) || show.farewells.length >= 3) return world;
   const legend = departures(world, clubId).find((d) => d.p.id === playerId)?.legend;
   const w = applyEffects(world, clubId, [{ kind: 'fans', amount: legend ? 2.5 : 1 }, { kind: 'morale', target: 'team', amount: legend ? 1 : 0.3 }], eventCtx(world, clubId, world.date));
-  return updShow(w, (s) => ({ ...s, farewells: [...s.farewells, playerId] }));
+  return updShow(w, clubId, (s) => ({ ...s, farewells: [...s.farewells, playerId] }));
 }
 
 /** Kandidaten für die Trikotversteigerung (beliebteste Spieler) */
@@ -229,7 +230,7 @@ export const auctionCandidates = (world: World, clubId: string) =>
 
 /** Trikotversteigerung: Erlös je Spieler; Vereinskasse oder guter Zweck */
 export function runAuction(world: World, clubId: string, playerIds: string[], purpose: 'club' | 'charity'): World {
-  if (!world.offseason || world.offseason.show.auction || !playerIds.length) return world;
+  if (!world.offseason || summerOf(world, clubId).show.auction || !playerIds.length) return world;
   const club = world.clubs.find((c) => c.id === clubId)!;
   const results = playerIds.slice(0, 5).map((id) => {
     const p = world.players.find((x) => x.id === id)!;
@@ -242,5 +243,5 @@ export function runAuction(world: World, clubId: string, playerIds: string[], pu
     ? [{ kind: 'money' as const, amount: sum, cat: 'merch' as const }]
     : [{ kind: 'fans' as const, amount: 3 }, { kind: 'sponsors' as const, amount: 4 }, { kind: 'board' as const, amount: 2 }, { kind: 'fanBase' as const, amount: 0.3 }];
   const w = applyEffects(world, clubId, effects, eventCtx(world, clubId, world.date));
-  return updShow(w, (s) => ({ ...s, auction: { purpose, results } }));
+  return updShow(w, clubId, (s) => ({ ...s, auction: { purpose, results } }));
 }

@@ -1,4 +1,4 @@
-import { importSurplus, overall, toDisplay } from '@ehm/core';
+import { importSurplus, overall, toDisplay, summerOf } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { PlayerName } from '../../ui.tsx';
 import { NATION_LABEL } from '../../labels.ts';
@@ -12,7 +12,7 @@ export function ImportChoice() {
   if (!club || !world.offseason) return null;
   const sx = importSurplus(world, club.id);
   if (sx.surplus <= 0) return null;
-  const chosen = world.offseason.importRelease.filter((id) => sx.imports.includes(id));
+  const chosen = summerOf(world, club?.id).importRelease.filter((id) => sx.imports.includes(id));
   const list = sx.imports.map((id) => byId.get(id)!).filter(Boolean).sort((a, b) => overall(b) - overall(a));
   return (
     <section data-tour="so-imports" className="card">

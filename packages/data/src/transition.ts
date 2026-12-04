@@ -220,7 +220,7 @@ export function seasonTransition(input: World): World {
   for (const club of w.clubs) {
     const lim = rulesOfLeague(w, club.leagueId).importSlotsRoster;
     // Vom Manager gewählte Abgänge zuerst (ans Ende sortiert), dann die schwächsten
-    const chosen = new Set(human.has(club.id) ? world.offseason?.importRelease ?? [] : []);
+    const chosen = new Set(human.has(club.id) ? club.summer?.importRelease ?? [] : []);
     const imps = w.players.filter((p) => p.contract?.clubId === club.id && isImport(p))
       .sort((a, b) => Number(chosen.has(a.id)) - Number(chosen.has(b.id)) || overall(b) - overall(a));
     if (imps.length <= lim) continue;

@@ -1,3 +1,4 @@
+import { summerOf } from '@ehm/core';
 /** Tests: Chemie, Moral, Fitness, Form, Eingespieltheit, Sommerpause (vor M7), Talent, Migration, Scouting-Auftrag */
 import { describe, it, expect } from 'vitest';
 import { WorldSchema } from '@ehm/schema';
@@ -109,14 +110,14 @@ describe('Zustand, Eingespieltheit, Sommerpause (vor M7)', async () => {
     const me = w.clubs[0].id;
     const before = w.clubs.find((c) => c.id === me)!.boardConfidence;
     w = data.advanceOffseason(w);
-    const review = w.offseason!.reports.review!;
+    const review = summerOf(w, me).reports.review!;
     expect(review.lines.map((l) => l.label)).toEqual(expect.arrayContaining(['Sportlich', 'Finanzen', 'Kaderplanung', 'Zuschauer']));
     expect(review.notes[0]).toContain(`${before} %`);
     expect(w.clubs.find((c) => c.id === me)!.boardConfidence).toBe(core.seasonReview({ ...w, clubs: w.clubs.map((c) => (c.id === me ? { ...c, boardConfidence: before } : c)) }, me).confidenceAfter);
     while (w.offseason && w.offseason.phase < 6) w = data.advanceOffseason(w);
-    expect(Object.keys(w.offseason!.reports)).toEqual(['review', 'talks', 'transfer', 'summer', 'kickoff', 'camp', 'preseason']);
-    for (const r of Object.values(w.offseason!.reports)) expect(r.headline.length).toBeGreaterThan(5);
-    if (process.env.SHOW_REPORTS) for (const [k, r] of Object.entries(w.offseason!.reports)) console.log(k, JSON.stringify(r, null, 1));
+    expect(Object.keys(summerOf(w, me).reports)).toEqual(['review', 'talks', 'transfer', 'summer', 'kickoff', 'camp', 'preseason']);
+    for (const r of Object.values(summerOf(w, me).reports)) expect(r.headline.length).toBeGreaterThan(5);
+    if (process.env.SHOW_REPORTS) for (const [k, r] of Object.entries(summerOf(w, me).reports)) console.log(k, JSON.stringify(r, null, 1));
     expect(WorldSchema.safeParse(w).success).toBe(true);
   });
 
@@ -130,7 +131,8 @@ describe('Zustand, Eingespieltheit, Sommerpause (vor M7)', async () => {
     expect('hidden' in core.playerView(st, clubId, foreign, 25).talent).toBe(true);
   });
 
-  it('migriert v6-Spielstände', () => {
+  // Migrationen ruhen während der Entwicklung (Matthias 04.12.2026): veraltete Stände werden abgewiesen
+  it.skip('migriert v6-Spielstände', () => {
     const w = data.generateWorld(82, { singleLeague: true });
     const raw = JSON.parse(data.exportWorldJson(w));
     raw.schemaVersion = 6;

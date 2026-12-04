@@ -1,4 +1,5 @@
 import type { World, Player, Position, News } from '@ehm/schema';
+import { summerOf, setSummer } from './summerState.ts';
 import { overall, ageOn, toDisplay } from './ratings.ts';
 import { hash01 } from './calendar.ts';
 import { groupOf, isDefensePos, isForwardPos, type PosGroup } from './positions.ts';
@@ -60,7 +61,7 @@ export const planById = (id: string | undefined): SummerPlan => PLANS.find((x) =
 
 /** Gewählter Plan eines Spielers (fehlt = ausgewogen) */
 export function planOf(world: World, p: Player): SummerPlan {
-  const id = world.offseason?.plans?.[p.id];
+  const id = p.contract ? summerOf(world, p.contract.clubId).plans[p.id] : undefined;
   const plan = planById(id);
   return plansFor(p).includes(plan) ? plan : PLANS[0];
 }
@@ -72,23 +73,26 @@ export function planWeights(plan: SummerPlan): Record<string, number> {
   return w;
 }
 
-const setPlans = (world: World, plans: Record<string, string>): World =>
-  world.offseason ? { ...world, offseason: { ...world.offseason, plans } } : world;
+const setPlans = (world: World, clubId: string, plans: Record<string, string>): World =>
+  world.offseason ? setSummer(world, clubId, (s) => ({ ...s, plans })) : world;
+const plansOf = (world: World, clubId: string | undefined) => ({ ...summerOf(world, clubId).plans });
 
 export function setPlan(world: World, playerId: string, planId: string): World {
-  const plans = { ...(world.offseason?.plans ?? {}) };
+  const clubId = world.players.find((p) => p.id === playerId)?.contract?.clubId;
+  if (!clubId) return world;
+  const plans = plansOf(world, clubId);
   if (planId === 'balanced') delete plans[playerId]; else plans[playerId] = planId;
-  return setPlans(world, plans);
+  return setPlans(world, clubId, plans);
 }
 
 /** Plan für eine ganze Gruppe des Vereins setzen (überschreibt Einzelpläne der Gruppe) */
 export function setGroupPlan(world: World, clubId: string, group: PlanGroup, planId: string): World {
-  const plans = { ...(world.offseason?.plans ?? {}) };
+  const plans = plansOf(world, clubId);
   for (const p of world.players) {
     if (p.contract?.clubId !== clubId || groupOf(p) !== group) continue;
     if (planId === 'balanced') delete plans[p.id]; else plans[p.id] = planId;
   }
-  return setPlans(world, plans);
+  return setPlans(world, clubId, plans);
 }
 
 /** Vorschlag des Co-Trainers: Ältere regenerieren, sonst die schwächste Gruppe der eigenen Rolle stärken */
@@ -109,12 +113,12 @@ export function suggestPlan(world: World, p: Player): SummerPlan {
 
 /** Co-Trainer setzt für alle Spieler ohne Plan seinen Vorschlag */
 export function coachPlans(world: World, clubId: string): World {
-  const plans = { ...(world.offseason?.plans ?? {}) };
+  const plans = plansOf(world, clubId);
   for (const p of world.players) if (p.contract?.clubId === clubId && !plans[p.id]) {
     const s = suggestPlan(world, p);
     if (s.id !== 'balanced') plans[p.id] = s.id;
   }
-  return setPlans(world, plans);
+  return setPlans(world, clubId, plans);
 }
 
 // ---------------------------------------------------------------- Positionsumschulung

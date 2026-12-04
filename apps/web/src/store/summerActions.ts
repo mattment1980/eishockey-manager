@@ -5,6 +5,7 @@ import {
   setSeasonTicketTerms, sellSeasonTickets, bookCamp, answerCampEvent, lastChance, ST,
   setPlan, setGroupPlan, coachPlans, startRetrain, cancelRetrain, coachYouth, type PlanGroup,
   extendStaff, setStaffLeave, chooseCaptain, toggleImportRelease,
+  summerOf, setSummer, readAwayPost,
 } from '@ehm/core';
 import { advanceOffseason } from '@ehm/data';
 import type { Act } from './types.ts';
@@ -35,7 +36,8 @@ export interface SummerActions {
   presentJersey: (designId: string) => void;
   setSeasonTicketTerms: (discount: number, campaign: keyof typeof ST.ST_CAMPAIGN) => void;
   sellSeasonTickets: () => void;
-  bookCamp: (id: string, weeks: number) => void;
+  /** Trainingslager buchen: Camp, Starttag (ISO), Dauer in Tagen (1–14) */
+  bookCamp: (id: string, start: string, days: number) => void;
   answerCampEvent: (id: string, answerId: string) => void;
   /** nach der Entlassung weiterspielen (letzte Chance) */
   lastChance: () => void;
@@ -52,16 +54,18 @@ export interface SummerActions {
   chooseCaptain: (playerId: string | null) => void;
   /** Ligawechsel mit weniger Ausländerlizenzen: Ausländer abgeben (umschalten) */
   toggleImportRelease: (playerId: string) => void;
+  /** Urlaubspost gelesen */
+  readAwayPost: () => void;
 }
 
 export const summerActions = (act: Act): SummerActions => ({
   advanceOffseason: () => act((w) => advanceOffseason(w)),
   releaseYouth: (playerId) => act((w) => releaseYouth(w, playerId)),
-  markTestDaySeen: () => act((w) => (w.offseason?.testDay ? { ...w, offseason: { ...w.offseason, testDay: { ...w.offseason.testDay, seen: true } } } : w)),
+  markTestDaySeen: () => act((w, id) => { const td = id ? summerOf(w, id).testDay : null; return id && td ? setSummer(w, id, (s) => ({ ...s, testDay: { ...td, seen: true } })) : w; }),
   answerTalk: (playerId, answerId) => act((w) => answerTalk(w, playerId, answerId)),
   coachTalks: () => act((w) => coachTalks(w)),
-  scheduleTest: (date, opponent, home) => act((w) => scheduleTest(w, date, opponent, home)),
-  removeTest: (id) => act((w) => removeTest(w, id)),
+  scheduleTest: (date, opponent, home) => act((w, id) => (id ? scheduleTest(w, id, date, opponent, home) : w)),
+  removeTest: (id) => act((w, c) => (c ? removeTest(w, c, id) : w)),
   coachPlanTests: () => act((w, clubId) => (clubId ? coachPlanTests(w, clubId) : w)),
   playTest: (id, result) => act((w, clubId) => (clubId ? playTest(w, clubId, id, result) : w)),
   countFanVote: () => act((w, id) => (id ? countFanVote(w, id) : w)),
@@ -69,12 +73,12 @@ export const summerActions = (act: Act): SummerActions => ({
   runAuction: (ids, purpose) => act((w, id) => (id ? runAuction(w, id, ids, purpose) : w)),
   choosePackage: (pkg) => act((w, id) => (id ? choosePackage(w, id, pkg) : w)),
   negotiateBoard: () => act((w, id) => (id ? negotiateBoard(w, id) : w)),
-  setVacation: (v) => act((w) => setVacation(w, v)),
+  setVacation: (v) => act((w, id) => (id ? setVacation(w, id, v) : w)),
   answerPress: (q, a) => act((w, id) => (id ? answerPress(w, id, q, a) : w)),
   presentJersey: (d) => act((w, id) => (id ? presentJersey(w, id, d) : w)),
   setSeasonTicketTerms: (d, c) => act((w, id) => (id ? setSeasonTicketTerms(w, id, d, c) : w)),
   sellSeasonTickets: () => act((w, id) => (id ? sellSeasonTickets(w, id) : w)),
-  bookCamp: (c, weeks) => act((w) => bookCamp(w, c, weeks)),
+  bookCamp: (c, start, days) => act((w, id) => (id ? bookCamp(w, id, c, start, days) : w)),
   answerCampEvent: (e, a) => act((w, id) => (id ? answerCampEvent(w, id, e, a) : w)),
   lastChance: () => act((w) => lastChance(w)),
   setPlan: (p, plan) => act((w) => setPlan(w, p, plan)),
@@ -86,5 +90,6 @@ export const summerActions = (act: Act): SummerActions => ({
   extendStaff: (s, years) => act((w) => extendStaff(w, s, years)),
   setStaffLeave: (s, leave) => act((w) => setStaffLeave(w, s, leave)),
   chooseCaptain: (p) => act((w, id) => (id ? chooseCaptain(w, id, p) : w)),
-  toggleImportRelease: (p) => act((w) => toggleImportRelease(w, p)),
+  toggleImportRelease: (p) => act((w, id) => (id ? toggleImportRelease(w, id, p) : w)),
+  readAwayPost: () => act((w, id) => readAwayPost(w, id)),
 });

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Club, TestGame } from '@ehm/schema';
-import { testSlots, testBlocked, testInput, teamStrength, formatDate, TEST, OFFSEASON_PHASES, phaseDate, friendlyContext, friendlyPreview, type MatchPreview, type MatchResult, type Side, humanComp, humanLeague } from '@ehm/core';
-import { offseasonPhase } from '@ehm/data';
+import { testSlots, testBlocked, testInput, teamStrength, formatDate, TEST, addDays, friendlyContext, friendlyPreview, type MatchPreview, type MatchResult, type Side, humanComp, humanLeague, summerOf } from '@ehm/core';
+import { offseasonPhase, milestoneDate } from '@ehm/data';
 import { useStore } from '../../store.tsx';
 import { ClubName } from '../../ui.tsx';
 import { LiveMatch } from '../../components/LiveMatch.tsx';
@@ -15,9 +15,7 @@ const shortDate = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateStri
 /** Ende des aktuellen Abschnitts: Spiele davor sind jetzt spielbar */
 export function testWindowEnd(world: ReturnType<typeof useStore>['world']): string {
   const phase = offseasonPhase(world) ?? 0;
-  const ph = OFFSEASON_PHASES[phase];
-  const oldSeason = ph.newSeason ? world.season - 1 : world.season;
-  return phaseDate(oldSeason, phase + 1) ?? humanComp(world)?.fixtures.find((f) => f.day === 1)?.date ?? '9999-12-31';
+  return milestoneDate(world, phase + 1) ?? humanComp(world)?.fixtures.find((f) => f.day === 1)?.date ?? '9999-12-31';
 }
 
 export interface LiveTest { t: TestGame; result: MatchResult; sides: [Club, Club]; preview: MatchPreview }
@@ -48,9 +46,9 @@ export function LiveTestMatch({ live, onClose }: { live: LiveTest; onClose: () =
 /** Testspiele planen und austragen (live oder sofort) */
 export function TestGames({ onLive }: { onLive: (l: LiveTest) => void }) {
   const { world, club, byId, clubById, scheduleTest, removeTest, coachPlanTests, playTest } = useStore();
-  const tests = world.offseason?.tests ?? [];
+  const tests = summerOf(world, club?.id).tests ?? [];
   const slots = testSlots(world);
-  const free = slots.filter((d) => !testBlocked(world, d));
+  const free = club ? slots.filter((d) => !testBlocked(world, club.id, d)) : [];
   const [date, setDate] = useState('');
   const [opp, setOpp] = useState('');
   const [home, setHome] = useState(true);
@@ -66,7 +64,7 @@ export function TestGames({ onLive }: { onLive: (l: LiveTest) => void }) {
   if (!club?.matchplan) return null;
   const str = (c: Club) => teamStrength(c.matchplan!, byId);
   const mine = str(club);
-  const until = testWindowEnd(world);
+  const tomorrow = addDays(world.date, 1);
   const pickDate = date && free.includes(date) ? date : free[0] ?? '';
   const pickOpp = opp || others[0]?.id || '';
 
@@ -93,12 +91,12 @@ export function TestGames({ onLive }: { onLive: (l: LiveTest) => void }) {
         <h3>Testspiele <span className="muted small">{tests.length} von {TEST.MIN}–{TEST.MAX} geplant{played.length ? ` · ${wins} von ${played.length} gewonnen` : ''}</span></h3>
         {tests.length < TEST.MIN && <button className="btn ghost small" onClick={coachPlanTests} data-tip="Der Co-Trainer setzt Spiele bis zur Mindestzahl an: leichtere, gleich starke und ein starker Gegner">Co-Trainer plant</button>}
       </div>
-      <p className="muted small">Testspiele zählen nicht für die Statistik, aber sie spielen Reihen und Systeme ein (Chemie, Eingespieltheit), kosten Kraft und bergen ein kleines Verletzungsrisiko. Heimspiele bringen etwas Eintritt. Spiele bis {formatDate(until)} kannst du jetzt austragen – offene spielt der Co-Trainer beim Weiterklicken.</p>
+      <p className="muted small">Testspiele zählen nicht für die Statistik, aber sie spielen Reihen und Systeme ein (Chemie, Eingespieltheit), kosten Kraft und bergen ein kleines Verletzungsrisiko. Heimspiele bringen etwas Eintritt. Termine bis {formatDate(slots[slots.length - 1] ?? world.date)}, höchstens {TEST.MAX}, nicht während des Trainingslagers. Am Vortag hält die Zeit an: live oder sofort spielen – sonst spielt der Co-Trainer.</p>
       {tests.length > 0 && (
         <ul className="test-list">
           {tests.map((t) => {
             const o = clubById.get(t.opponent)!;
-            const due = t.date < until;
+            const due = t.date <= tomorrow;
             const diff = str(o) - mine;
             return (
               <li key={t.id} className={t.result ? (t.result.score[0] > t.result.score[1] ? 'w' : 'l') : due ? 'due' : ''}>

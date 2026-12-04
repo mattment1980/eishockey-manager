@@ -50,7 +50,12 @@ export const MediaDaySchema = z.object({
 
 export const CampSchema = z.object({
   choice: z.string().nullable().default(null),
+  /** alt (Wochen); seit Z-2b zählen Start und Tage */
   weeks: z.number().int().default(1),
+  /** erster Tag im Trainingslager (frei ab 08.08.) */
+  start: z.string().nullable().default(null),
+  /** Dauer in Tagen (1–14) */
+  days: z.number().int().min(1).max(14).default(7),
   /** Ereignisse im Camp */
   events: z.array(z.object({ id: z.string(), subject: z.string().nullable().default(null), result: ChoiceResultSchema.nullable().default(null) })).default([]),
 });
@@ -103,15 +108,15 @@ export const TestDaySchema = z.object({
 });
 export type TestDay = z.infer<typeof TestDaySchema>;
 
-/** Zustand der Sommerpause */
-export const OffseasonSchema = z.object({
-  phase: z.number().int().min(0),
+/** Sommerpause eines Vereins (Z-2b, Zustand je Verein statt auf der Welt): Entscheidungen und Ergebnisse des Managers */
+export const ClubSummerSchema = z.object({
+  /** Tag der Leistungstests (Anzeige) */
   testDay: TestDaySchema.optional(),
   /** Kurzberichte je Phase (Schlüssel = Phasen-ID, z. B. „review“) */
   reports: z.record(PhaseReportSchema).default({}),
-  /** Saison-Exit-Gespräche des Managers (Spieler-ID → Gespräch) */
+  /** Saison-Exit-Gespräche (Spieler-ID → Gespräch) */
   talks: z.record(ExitTalkSchema).default({}),
-  /** Testspiele des Managers */
+  /** Testspiele (bleiben bis zum Saisonstart, auch nach dem Ende der Sommerpause) */
   tests: z.array(TestGameSchema).default([]),
   /** Saisonfinale: Fanwahl, Trikotversteigerung, Verabschiedungen */
   show: SummerShowSchema.default({}),
@@ -119,16 +124,24 @@ export const OffseasonSchema = z.object({
   board: BoardMeetingSchema.default({}),
   /** Medientag: Pressekonferenz, Trikotvorstellung */
   media: MediaDaySchema.default({}),
-  /** Trainingslager: Wahl, Dauer, Ereignisse */
+  /** Trainingslager: Wahl, Start, Tage, Ereignisse */
   camp: CampSchema.default({}),
   /** Sommerpläne: Spieler-ID → Schwerpunkt (fehlt = ausgewogen) */
   plans: z.record(z.string()).default({}),
-  /** Staff-Vertragsgespräche: Staff-IDs, deren auslaufende Verträge der Manager nicht verlängert */
+  /** Staff-Vertragsgespräche: Staff-IDs, deren auslaufende Verträge nicht verlängert werden */
   staffLeave: z.array(z.string()).default([]),
-  /** Kapitänswahl für die neue Saison ist erfolgt (Kaderplanung) */
+  /** Kapitänswahl für die neue Saison ist erfolgt */
   captainSet: z.boolean().default(false),
-  /** Neue Liga mit weniger Ausländerlizenzen: Spieler-IDs, die der Manager abgibt (Kaderplanung) */
+  /** Neue Liga mit weniger Ausländerlizenzen: Spieler-IDs, die abgegeben werden */
   importRelease: z.array(z.string()).default([]),
+  /** Urlaubspost: Datum, ab dem die Zusammenfassung gesammelt wird (beim Sprung über ≈ 2 Wochen) */
+  away: z.string().optional(),
+});
+export type ClubSummer = z.infer<typeof ClubSummerSchema>;
+
+/** Zustand der Sommerpause (ligaweit); was ein Manager entscheidet, liegt je Verein in `Club.summer` */
+export const OffseasonSchema = z.object({
+  phase: z.number().int().min(0),
   /** Kader aller Vereine bei Saisonende (für Zu- und Abgänge in der Saisonvorschau) */
   rosters: z.record(z.array(z.string())).default({}),
 });

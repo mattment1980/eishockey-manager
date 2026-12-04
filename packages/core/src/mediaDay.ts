@@ -1,4 +1,5 @@
-import type { World, Player, Club } from '@ehm/schema';
+import type { World, Player, Club, ClubSummer } from '@ehm/schema';
+import { summerOf, setSummer } from './summerState.ts';
 import { applyEffects, eventCtx, type Effect } from './events.ts';
 import { overall } from './ratings.ts';
 import { creditSponsorTermin } from './sponsors/index.ts';
@@ -86,23 +87,23 @@ export function pressQuestions(world: World, clubId: string): { q: PressQuestion
   return PRESS.filter((q) => !q.hidden?.(ctx)).map((q) => ({ q, ctx }));
 }
 
-const updMedia = (world: World, f: (m: NonNullable<World['offseason']>['media']) => NonNullable<World['offseason']>['media']): World =>
-  world.offseason ? { ...world, offseason: { ...world.offseason, media: f(world.offseason.media) } } : world;
+const updMedia = (world: World, clubId: string, f: (m: ClubSummer['media']) => ClubSummer['media']): World =>
+  world.offseason ? setSummer(world, clubId, (s) => ({ ...s, media: f(s.media) })) : world;
 
 export function answerPress(world: World, clubId: string, qId: string, answerId: string): World {
-  if (!world.offseason || world.offseason.media.press[qId]) return world;
+  if (!world.offseason || summerOf(world, clubId).media.press[qId]) return world;
   const item = pressQuestions(world, clubId).find((x) => x.q.id === qId);
   if (!item) return world;
   const ans = item.q.answers.find((a) => a.id === answerId) ?? item.q.answers.find((a) => a.id === item.q.fallback)!;
   const res = ans.resolve(item.ctx);
   let w = applyEffects(world, clubId, res.effects, eventCtx(world, clubId, world.date, { subject: item.ctx.star ?? undefined }));
   if (res.ambition !== undefined) w = updateClub(w, clubId, (c) => ({ ...c, ambition: res.ambition! }));
-  return updMedia(w, (m) => ({ ...m, press: { ...m.press, [qId]: { answer: ans.id, outcome: res.text, tone: res.tone } } }));
+  return updMedia(w, clubId, (m) => ({ ...m, press: { ...m.press, [qId]: { answer: ans.id, outcome: res.text, tone: res.tone } } }));
 }
 
 /** Trikotvorstellung: Verkauf zum Saisonstart, Fans, Pflichttermin des Hauptsponsors */
 export function presentJersey(world: World, clubId: string, designId: string): World {
-  if (!world.offseason || world.offseason.media.jersey) return world;
+  if (!world.offseason || summerOf(world, clubId).media.jersey) return world;
   const d = JERSEYS.find((x) => x.id === designId) ?? JERSEYS[0];
   const club = world.clubs.find((c) => c.id === clubId)!;
   const roll = hash01(`trikot:${world.season}:${clubId}`);
@@ -115,13 +116,13 @@ export function presentJersey(world: World, clubId: string, designId: string): W
   const text = flop
     ? `Das neue Trikot polarisiert – in den Foren hagelt es Kritik, im Fanshop bleiben Kisten liegen (${Math.round(sale / 1000)} T€).`
     : `Großer Auftritt mit dem Hauptsponsor – das neue Trikot verkauft sich in der ersten Woche für ${Math.round(sale / 1000)} T€.`;
-  return updMedia(w, (m) => ({ ...m, jersey: { answer: d.id, outcome: text, tone: flop ? 'bad' : 'good' } }));
+  return updMedia(w, clubId, (m) => ({ ...m, jersey: { answer: d.id, outcome: text, tone: flop ? 'bad' : 'good' } }));
 }
 
 /** Offene Fragen und Trikot übernimmt die Pressestelle (Standardantworten) */
 export function mediaDefaults(world: World, clubId: string): World {
   let w = world;
-  for (const { q } of pressQuestions(w, clubId)) if (!w.offseason?.media.press[q.id]) w = answerPress(w, clubId, q.id, q.fallback);
-  if (!w.offseason?.media.jersey) w = presentJersey(w, clubId, 'classic');
+  for (const { q } of pressQuestions(w, clubId)) if (!summerOf(w, clubId).media.press[q.id]) w = answerPress(w, clubId, q.id, q.fallback);
+  if (!summerOf(w, clubId).media.jersey) w = presentJersey(w, clubId, 'classic');
   return w;
 }

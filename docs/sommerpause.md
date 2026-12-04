@@ -7,7 +7,9 @@ Stand: 28.11.2026 · Konzept und Entscheidungen im Claude-Projekt (`claude/somme
 2. **Sommer 2 – Show** ✅ Awards + Jahrbuch + Abschiede + Trikotversteigerung, Vorstandssitzung (Gehaltsrahmen gegen Ziel, Ultimatum, Urlaub), Medientag (Pressekonferenz, Dauerkarten, Trikotvorstellung), Trainingslager mit Camp-Wahl
 3. **Sommer 3 – Feinschliff** ✅ Combine zum Trainingsauftakt, Sommerpläne, Talenteabend, Positionsumschulung, Saisonvorschau als Sonderheft des Magazins „Eiszeit“ (Fantasiename statt „Eishockey News“ – keine realen Marken)
 
-## Phasen (seit Schema v17)
+## Phasen (seit Schema v17; seit Z-2 Meilensteine im Tagesablauf, seit Z-2b Zustand je Verein)
+Seit Z-2b (Schema v26) liegt alles, was ein Manager im Sommer entscheidet, am Verein (`Club.summer`, `core/summerState.ts`); `World.offseason` hält nur Phase und Kader-Schnappschuss. Die Sommerpause endet am 06.09. (spätestens Vortag des 1. Spieltags, `seasonStartDate`), danach Wochenablauf bis zum ersten Spiel. Sprung über ≥ 14 Tage (`SUMMER.AWAY_DAYS`) → Fenster „Urlaubspost“ mit allen eigenen Meldungen seit dem Abflug.
+
 Saisonende → Saisonbilanz (01.05.) → **Kaderplanung** (25.05.) → Sommertraining (15.07.) → Saisonwechsel & Trainingsauftakt (01.08.) → Trainingslager (12.08.) → Vorbereitungsspiele (26.08.) → Saisonstart.
 Die eigene Phase „Transfermarkt“ ist entfallen (Entscheidung Matthias); der Markt läuft im Hintergrund bis zum Saisonstart. Die Bilanz der Zu- und Abgänge liegt als Bericht `transfer` bei der Kaderplanung. Alte Spielstände (v16) rücken ab Phase 3 um eins nach vorn.
 
@@ -25,8 +27,8 @@ Die eigene Phase „Transfermarkt“ ist entfallen (Entscheidung Matthias); der 
 - Neues Thema oder neue Antwort = neuer Eintrag in `TOPICS`.
 
 ## Testspiele (`core/testGames.ts`)
-- Termine: Freitage und Sonntage ab 7. August bis 3 Tage vor dem ersten Spieltag; 4–6 Spiele, mindestens ein Tag Pause; Gegner aus der Liga, Heim oder Auswärts. „Co-Trainer plant“ setzt 4 an (zwei leichtere, ein gleich starker, ein starker Gegner).
-- Live (ganzer Bildschirm wie ein Ligaspiel) oder sofort, sobald das Datum im aktuellen Abschnitt liegt; offene Spiele simuliert der Ablauf beim Weiterklicken bzw. vor dem Saisonstart.
+- Termine: Freitage und Sonntage ab 7. August bis 05.09. (spätestens 3 Tage vor dem ersten Spieltag), nicht im Trainingslager; 4–5 Spiele, mindestens ein Tag Pause; Gegner aus der Liga, Heim oder Auswärts. „Co-Trainer plant“ setzt 4 an (zwei leichtere, ein gleich starker, ein starker Gegner).
+- Gespielt an ihrem Tag; „Weiter“ hält am Vortag an: live (ganzer Bildschirm wie ein Ligaspiel) oder sofort, sonst spielt der Co-Trainer.
 - Wirkung wie ein echtes Spiel ohne Statistik: Chemie und Moral (`updateAfterGames`), Fitness/Form, Taktik-Eingespieltheit, Verletzungsrisiko; Heimspiel: 35 % Auslastung zum halben Preis; Fanstimmung +1 bei Sieg, −0,5 bei Niederlage; Heimvorteil 70 % des Standards.
 - Der pauschale Zuwachs aus Trainingslager und Vorbereitung bleibt für alle Vereine; Testspiele kommen für den Manager dazu.
 
@@ -53,8 +55,8 @@ Die eigene Phase „Transfermarkt“ ist entfallen (Entscheidung Matthias); der 
 - Trainingslager buchen (siehe unten).
 
 **Trainingslager** (`core/camp.ts`)
-- Zu Hause (kostenlos), Höhentraining Alpen (22 T€/Woche, Fitness, Ausdauer, Verletzungsrisiko), Turnier Skandinavien (16 T€, Taktik), Teambuilding (11 T€, Chemie und Moral); 1 oder 2 Wochen (×1,5 Wirkung, ×1,8 Kosten). Wirkt für den eigenen Verein zusätzlich zum allgemeinen Trainingslager.
-- Zwei Camp-Ereignisse (Zimmerbelegung, Rookie-Taufe, Streit zweier Führungsspieler, zu schwer aus dem Urlaub, freier Tag) mit Antwortkarten; offene beantwortet der Co-Trainer.
+- Zu Hause (kostenlos), Höhentraining Alpen (22 T€/Woche, Fitness, Ausdauer, Verletzungsrisiko), Turnier Skandinavien (16 T€, Taktik), Teambuilding (11 T€, Chemie und Moral); Seit Z-2b frei in Tagen: erster Tag ab 08.08., 1–14 Tage, Ende spätestens 05.09., bis zum Start umbuchbar (`campBlocked`, `bookCamp`). Kosten je Tag = Wochenpreis / 7 (über 7 Tage −10 %), Wirkung `campStrength` = 0,5 + 0,5 × Tage/7; im Camp zählt jeder Camp-Tag der Woche das Training anderthalbfach. Ohne Buchung eine Woche zu Hause im nächsten freien Zeitraum (`campAutoBook`). Wirkt für den eigenen Verein zusätzlich zum allgemeinen Trainingslager.
+- Zwei Camp-Ereignisse am ersten Camp-Tag (Zimmerbelegung, Rookie-Taufe, Streit zweier Führungsspieler, zu schwer aus dem Urlaub, freier Tag) mit Antwortkarten; offene beantwortet der Co-Trainer zum Saisonstart.
 
 **Balance:** Ticketerlöse mit Dauerkarten etwa −2–3 %, Geld kommt im August; Ø Ergebnis je Verein 280–450 T€, Auslastung ≈ 79 %, Heimvorteil Ø 0,040 (`npx tsx scripts/econ-check.ts 4 2026`).
 

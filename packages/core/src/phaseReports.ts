@@ -1,4 +1,5 @@
 import type { World, Player, PhaseReport, TestDay } from '@ehm/schema';
+import { summerOf } from './summerState.ts';
 import { rulesOf } from './leagues.ts';
 import { overall, ageOn } from './ratings.ts';
 import { payrollOf, GOAL_LABEL } from './economy.ts';
@@ -58,7 +59,7 @@ export function talksReport(w: World, clubId: string): PhaseReport {
     { label: 'Neuzugänge fix', value: String(arriving.length), tone: arriving.length ? 'good' : 'neutral', players: ids(arriving) },
     sponsorLine(w, clubId, w.season + 1),
   ];
-  const staffOpen = expiringStaff(w, clubId).filter((s) => !w.offseason?.staffLeave.includes(s.id)).length;
+  const staffOpen = expiringStaff(w, clubId).filter((s) => !summerOf(w, clubId).staffLeave.includes(s.id)).length;
   if (staffOpen) lines.push({ label: 'Staff-Verträge offen', value: String(staffOpen), tone: 'mixed', note: 'ohne Entscheidung verlängert der Vorstand um ein Jahr zur Forderung' });
   const size = nextSeasonRoster(w, clubId).length;
   const tone: Tone = open.length > 6 || leaving.length > 4 ? 'bad' : open.length > 2 ? 'mixed' : 'good';

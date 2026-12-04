@@ -1,21 +1,20 @@
 import { useState } from 'react';
 import type { Stand } from '@ehm/schema';
 import { STANDS } from '@ehm/schema';
-import { pressQuestions, JERSEYS, seasonTicketOffer, ST, STAND_LABEL, CAMPS, campCost, campDef } from '@ehm/core';
+import { pressQuestions, JERSEYS, seasonTicketOffer, ST, STAND_LABEL, CAMPS, campCost, campDef, campBlocked, campWindow, addDays, formatDate, summerOf } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { euro } from '../../labels.ts';
 import { Scene } from '../../components/Scene.tsx';
 import { campImage } from '../../images.ts';
 import { JerseyPreview } from '../../components/SponsorLogo.tsx';
 
-/** Medientag: Pressekonferenz, Trikotvorstellung, Dauerkarten und Buchung des Trainingslagers */
+/** Medientag: Pressekonferenz, Trikotvorstellung, Dauerkarten */
 export function MediaDay() {
   return (
     <>
       <PressConference />
       <Jersey />
       <SeasonTickets />
-      <CampBooking />
     </>
   );
 }
@@ -24,7 +23,7 @@ function PressConference() {
   const { world, club, answerPress } = useStore();
   if (!club) return null;
   const qs = pressQuestions(world, club.id);
-  const press = world.offseason?.media.press ?? {};
+  const press = summerOf(world, club?.id).media.press ?? {};
   return (
     <section data-tour="so-media" className="card">
       <Scene img="media/pressekonferenz" className="card-scene" />
@@ -58,7 +57,7 @@ function PressConference() {
 
 function Jersey() {
   const { world, club, presentJersey } = useStore();
-  const j = world.offseason?.media.jersey;
+  const j = summerOf(world, club?.id).media.jersey;
   return (
     <section className="card">
       <Scene img="summer/trikotvorstellung" className="card-scene" />
@@ -127,30 +126,53 @@ function SeasonTickets() {
   );
 }
 
-function CampBooking() {
-  const { world, bookCamp } = useStore();
-  const camp = world.offseason?.camp;
-  if (!camp) return null;
-  const choice = camp.choice;
+/** Trainingslager buchen: Ort, erster Tag (ab 08.08.) und Dauer (1–14 Tage, Ende spätestens 05.09.); bis zum Start änderbar */
+export function CampBooking() {
+  const { world, club, bookCamp } = useStore();
+  const camp = summerOf(world, club?.id).camp;
+  const win = campWindow(world.season);
+  const first = world.date >= win.from ? addDays(world.date, 1) : win.from;
+  const starts: string[] = [];
+  for (let d = first; d <= win.to; d = addDays(d, 1)) starts.push(d);
+  const [id, setId] = useState(camp.choice ?? 'home');
+  const [start, setStart] = useState(camp.start && camp.start >= first ? camp.start : first);
+  const [days, setDays] = useState(camp.days || 7);
+  if (!club || camp.events.length || !starts.length) return null;
+  const pick = starts.includes(start) ? start : first;
+  const blocked = campBlocked(world, club.id, pick, days);
+  const end = addDays(pick, days - 1);
+  const booked = camp.choice && camp.start;
+  const same = booked && camp.choice === id && camp.start === pick && camp.days === days;
   return (
     <section className="card">
-      <div className="row-between">
-        <h3>Trainingslager buchen</h3>
-        <div className="segmented small-seg">
-          {[1, 2].map((w) => <button key={w} className={camp.weeks === w ? 'on' : ''} onClick={() => bookCamp(choice ?? 'home', w)}>{w} {w === 1 ? 'Woche' : 'Wochen'}</button>)}
-        </div>
-      </div>
+      <h3>Trainingslager buchen</h3>
+      {booked
+        ? <p className="small">Gebucht: <b>{campDef(camp.choice).label}</b>, {formatDate(camp.start!, true)} bis {formatDate(addDays(camp.start!, camp.days - 1), true)} ({camp.days} {camp.days === 1 ? 'Tag' : 'Tage'}). Bis zum ersten Tag noch änderbar.</p>
+        : <p className="muted small">Frei planbar vom {formatDate(win.from)} bis {formatDate(win.to)}, 1 bis 14 Tage. Im Camp gibt es keine Testspiele, dafür wirkt das Training stärker. Ohne Buchung trainiert die Mannschaft eine Woche zu Hause ({campDef(null).label}).</p>}
       <div className="pkg-grid">
         {CAMPS.map((c) => (
-          <button key={c.id} className={`pkg ${choice === c.id ? 'on' : ''}`} onClick={() => bookCamp(c.id, camp.weeks)}>
+          <button key={c.id} className={`pkg ${id === c.id ? 'on' : ''}`} onClick={() => setId(c.id)}>
             <Scene img={campImage(c.id)} className="pkg-img" />
             <b>{c.label}</b>
             <span className="small">{c.text}</span>
-            <span className="small muted">{campCost(c.id, camp.weeks) ? euro(campCost(c.id, camp.weeks)) : 'keine Kosten'}</span>
+            <span className="small muted">{campCost(c.id, days) ? euro(campCost(c.id, days)) : 'keine Kosten'}</span>
           </button>
         ))}
       </div>
-      {!choice && <p className="muted small">Ohne Buchung trainiert die Mannschaft zu Hause ({campDef(null).label}).</p>}
+      <div className="row camp-plan">
+        <label>Erster Tag{' '}
+          <select value={pick} onChange={(e) => setStart(e.target.value)}>
+            {starts.map((d) => <option key={d} value={d}>{formatDate(d, true)}</option>)}
+          </select>
+        </label>
+        <label>Dauer{' '}
+          <input type="range" min={1} max={14} value={days} onChange={(e) => setDays(Number(e.target.value))} />{' '}
+          <b>{days} {days === 1 ? 'Tag' : 'Tage'}</b>
+        </label>
+        <span className="small muted">bis {formatDate(end, true)}</span>
+        <button className="primary" disabled={!!blocked || !!same} onClick={() => bookCamp(id, pick, days)}>{booked ? 'Umbuchen' : 'Buchen'}</button>
+      </div>
+      {blocked && <p className="small warn">Nicht möglich: {blocked}.</p>}
     </section>
   );
 }

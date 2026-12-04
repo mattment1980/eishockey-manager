@@ -1,4 +1,4 @@
-import { restructureStatus, OFFSEASON_PHASES, phaseDate, regularTable, formatDate, youthOf, TEST, pressQuestions, expiringStaff, compOf, importSurplus, addDays } from '@ehm/core';
+import { restructureStatus, OFFSEASON_PHASES, phaseDate, regularTable, formatDate, youthOf, TEST, pressQuestions, expiringStaff, compOf, importSurplus, addDays, summerOf } from '@ehm/core';
 import { PageHelp } from '../../guide.tsx';
 import { offseasonPhase, milestoneDate, galaDate } from '@ehm/data';
 import { simSummerNext, simSummerDay } from '../../worker.ts';
@@ -12,7 +12,7 @@ import { ExitTalks } from './ExitTalks.tsx';
 import { TestGames, LiveTestMatch, testWindowEnd, type LiveTest } from './TestGames.tsx';
 import { SeasonFinale } from './SeasonFinale.tsx';
 import { BoardMeeting } from './BoardMeeting.tsx';
-import { MediaDay } from './MediaDay.tsx';
+import { MediaDay, CampBooking } from './MediaDay.tsx';
 import { CampEvents } from './CampEvents.tsx';
 import { SummerPlans } from './SummerPlans.tsx';
 import { Combine } from './Combine.tsx';
@@ -44,9 +44,9 @@ interface Task { label: string; done: boolean; note?: string; action?: { label: 
 export function Offseason() {
   const { world, club, clubById, players, simulate, simulating, ticker, coachTalks, coachPlanTests, playTest, countFanVote, coachPlans, coachYouth } = useStore();
   const phase = offseasonPhase(world) ?? 0;
-  const testDay = world.offseason?.testDay;
+  const testDay = summerOf(world, club?.id).testDay;
   const [showTests, setShowTests] = useState(false);
-  const reports = world.offseason?.reports ?? {};
+  const reports = summerOf(world, club?.id).reports ?? {};
   // angezeigter Bericht: standardmäßig der der aktuellen Phase, ältere per Klick auf den Kalender
   const [viewing, setViewing] = useState<string | null>(null);
   const [confirm, setConfirm] = useState(false);
@@ -67,13 +67,13 @@ export function Offseason() {
   const shown = viewing ?? (reports[ph.id] ? ph.id : null);
   const shownPhase = OFFSEASON_PHASES.find((p) => p.id === shown);
   const firstGame = ph.newSeason ? comp.fixtures.find((f) => f.day === 1)?.date : null;
-  const tests = world.offseason?.tests ?? [];
-  const talks = Object.values(world.offseason?.talks ?? {});
+  const tests = summerOf(world, club?.id).tests ?? [];
+  const talks = Object.values(summerOf(world, club?.id).talks ?? {});
   const until = testWindowEnd(world);
 
   // Aufgaben der aktuellen Phase
   const tasks: Task[] = [];
-  const off = world.offseason;
+  const off = summerOf(world, club.id);
   if (ph.id === 'end') {
     tasks.push({ label: 'Fanwahl „Spieler der Saison“ auszählen', done: !!off?.show.fanVote, action: off?.show.fanVote ? undefined : { label: 'Auszählen', run: countFanVote } });
     tasks.push({ label: 'Trikotversteigerung (freiwillig)', done: true, note: off?.show.auction ? 'erledigt' : 'unten im Saisonfinale' });
@@ -89,10 +89,10 @@ export function Offseason() {
     tasks.push({ label: 'Pressekonferenz', done: answered >= qs, note: `${answered} von ${qs} Fragen` });
     tasks.push({ label: 'Trikotvorstellung', done: !!off?.media.jersey });
     tasks.push({ label: 'Dauerkarten: Rabatt und Kampagne', done: club.stadium.seasonTickets.season === world.season && !!club.stadium.seasonTickets.holders, note: 'Verkauf spätestens zum Trainingslager' });
-    tasks.push({ label: 'Trainingslager buchen', done: !!off?.camp.choice, note: off?.camp.choice ? 'gebucht' : 'sonst zu Hause' });
+    tasks.push({ label: 'Trainingslager buchen (08.08.–05.09.)', done: !!off.camp.start, note: off.camp.start ? `ab ${formatDate(off.camp.start)}, ${off.camp.days} Tage` : 'sonst eine Woche zu Hause' });
   }
-  if (ph.id === 'camp') {
-    const ev = off?.camp.events ?? [];
+  if (off.camp.events.length) {
+    const ev = off.camp.events;
     tasks.push({ label: 'Ereignisse im Trainingslager', done: ev.every((e) => !!e.result), note: `${ev.filter((e) => e.result).length} von ${ev.length}` });
   }
   if (ph.id === 'talks') {
@@ -127,7 +127,7 @@ export function Offseason() {
   }
   const openTasks = tasks.filter((t) => !t.done);
   // Erreicht der Schritt den nächsten Meilenstein, übernehmen offene Aufgaben Co-Trainer und Vorstand – vorher nachfragen
-  const testBefore = (world.offseason?.tests ?? []).some((t) => !t.result && t.date > nextDay && (!target || t.date < target));
+  const testBefore = (summerOf(world, club?.id).tests ?? []).some((t) => !t.result && t.date > nextDay && (!target || t.date < target));
   const go = (oneDay: boolean) => {
     const reaches = !target || (oneDay ? nextDay >= target : !testBefore);
     if (reaches && openTasks.length && !confirm) { setConfirm(true); return; }
@@ -214,7 +214,8 @@ export function Offseason() {
       {ph.id === 'preseason' && <Magazine />}
       {ph.id === 'kickoff' && <Combine />}
       {ph.id === 'kickoff' && <MediaDay />}
-      {ph.id === 'camp' && <CampEvents />}
+      {ph.newSeason && <CampBooking />}
+      {ph.newSeason && <CampEvents />}
       {ph.newSeason && <TestGames onLive={setLive} />}
 
       {shown && shownPhase && reports[shown] && (

@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import type { Club, Fixture } from '@ehm/schema';
-import { withTempPlayers, nextFixtureOf, matchInputFor, commentaryContext, openSponsorTermine, stageLabel, stageName, isImport, formatDate, addDays, pendingCtx, type MatchResult, type Side, type CommentaryContext, compOf, rulesOf, leagueOfClub, finalPlaceOf, matchPreview, type MatchPreview, prepareMatchday, lineupQuestion, lineupStuck, mondayOf, fixturesOfClub, homeGameForecast, seasonRunning } from '@ehm/core';
+import { withTempPlayers, nextFixtureOf, matchInputFor, commentaryContext, openSponsorTermine, stageLabel, stageName, isImport, formatDate, addDays, pendingCtx, type MatchResult, type Side, type CommentaryContext, compOf, rulesOf, leagueOfClub, finalPlaceOf, matchPreview, type MatchPreview, prepareMatchday, lineupQuestion, lineupStuck, mondayOf, fixturesOfClub, homeGameForecast, seasonRunning, summerOf } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { LiveMatch } from '../../components/LiveMatch.tsx';
 import { simMatch, simDay, simDays, simNext, simOneDay } from '../../worker.ts';
@@ -39,7 +39,7 @@ export function Matchday({ onLeague, onLineup }: { onLeague: () => void; onLineu
       if (!alive || !p) return;
       if (p.fixtureId === nextId) setPaused(p);
       // längst gebucht oder veraltet (gesicherte Testspiele der Sommerpause bleiben liegen, die verwaltet TestGames)
-      else { setPaused(null); if (!(world.offseason?.tests ?? []).some((t) => t.id === p.fixtureId)) void clearPendingLive(); }
+      else { setPaused(null); if (!(summerOf(world, club?.id).tests ?? []).some((t) => t.id === p.fixtureId)) void clearPendingLive(); }
     });
     return () => { alive = false; };
   }, [nextId]);

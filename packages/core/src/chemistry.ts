@@ -1,4 +1,5 @@
 import type { World, Player, Club, TraitId, Fixture } from '@ehm/schema';
+import { setSummer } from './summerState.ts';
 import { lockerMorale } from './venue/effects.ts';
 import type { MatchResult } from './engine/types.ts';
 import { toDisplay } from './ratings.ts';
@@ -85,7 +86,7 @@ export function chooseCaptain(world: World, clubId: string, playerId: string | n
       }),
     };
   }
-  if (w.offseason) w = { ...w, offseason: { ...w.offseason, captainSet: true } };
+  if (w.offseason) w = setSummer(w, clubId, (s) => ({ ...s, captainSet: true }));
   return w;
 }
 

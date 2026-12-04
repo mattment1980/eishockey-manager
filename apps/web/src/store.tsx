@@ -1,9 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { World, Club, Player, Terms } from '@ehm/schema';
 import { submitOffer, signYouth, offerTermination, type OfferResponse } from '@ehm/core';
-import { exportWorldJson, importWorldJson, feedbackJson, ensureHumanYouth, type FeedbackInfo } from '@ehm/data';
+import { exportWorldJson, importWorldJson, feedbackJson, ensureHumanYouth, OUTDATED_SAVE, type FeedbackInfo } from '@ehm/data';
 import type { Action, SaveGame } from './store/types.ts';
-import { load, persist, fresh, withCompetition, withScouting, humanClubId, hasStoredTemplate, storeTemplate, readTemplate, loadDaySpeed } from './store/persistence.ts';
+import { load, persist, fresh, withCompetition, withScouting, humanClubId, hasStoredTemplate, storeTemplate, readTemplate, loadDaySpeed, outdatedOnLoad } from './store/persistence.ts';
 import { addDays, daysBetween } from '@ehm/core';
 import { teamActions, type TeamActions } from './store/teamActions.ts';
 import { businessActions, type BusinessActions } from './store/businessActions.ts';
@@ -28,6 +28,9 @@ interface Store extends TeamActions, BusinessActions, SummerActions, YouthAction
   skipTicker: () => void;
   /** Letzter Fehler beim Speichern im Browser (null = alles gespeichert) */
   saveError: string | null;
+  /** Hinweis beim Start (z. B. veralteter Spielstand verworfen); null = keiner */
+  loadNotice: string | null;
+  dismissLoadNotice: () => void;
   chooseClub: (id: string) => void;
   /** Spieltage simulieren: `run` rechnet auf einer Kopie; Eingaben währenddessen werden danach erneut angewendet */
   simulate: (run: (w: World) => Promise<World>) => Promise<void>;
@@ -74,6 +77,7 @@ function StoreInner({ initial, children }: { initial: SaveGame; children: ReactN
   const skip = useRef(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [hasTemplate, setHasTemplate] = useState(false);
+  const [loadNotice, setLoadNotice] = useState<string | null>(outdatedOnLoad ? OUTDATED_SAVE : null);
   useEffect(() => { void hasStoredTemplate().then(setHasTemplate); }, []);
   /** Aktionen, die während einer laufenden Simulation ausgeführt wurden */
   const pending = useRef<Action[] | null>(null);
@@ -136,6 +140,8 @@ function StoreInner({ initial, children }: { initial: SaveGame; children: ReactN
       ticker,
       skipTicker: () => { skip.current = true; },
       saveError,
+      loadNotice,
+      dismissLoadNotice: () => setLoadNotice(null),
       players: club ? save.world.players.filter((p) => p.contract?.clubId === club.id) : [],
       chooseClub: (id) =>
         setSave((s) => ({
@@ -180,7 +186,7 @@ function StoreInner({ initial, children }: { initial: SaveGame; children: ReactN
         const raw = await readTemplate();
         if (!raw) return 'Keine Vorlage gespeichert.';
         const res = importWorldJson(raw);
-        if (!res.ok) return `Vorlage fehlerhaft: ${res.errors.slice(0, 2).join('; ')}`;
+        if (!res.ok) return res.errors[0] === OUTDATED_SAVE ? 'Veraltete Vorlage (Kader & Teams), bitte neu anlegen' : `Vorlage fehlerhaft: ${res.errors.slice(0, 2).join('; ')}`;
         setSave({ world: res.world, clubId: null });
         return null;
       },
@@ -194,7 +200,7 @@ function StoreInner({ initial, children }: { initial: SaveGame; children: ReactN
         return [];
       },
     };
-  }, [save, simulating, ticker, saveError, hasTemplate, act, simulate]);
+  }, [save, simulating, ticker, saveError, loadNotice, hasTemplate, act, simulate]);
 
   return <Ctx.Provider value={store}>{children}</Ctx.Provider>;
 }

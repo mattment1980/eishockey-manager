@@ -1,7 +1,7 @@
 import type { Player, Position } from '@ehm/schema';
 import {
   PLAN_GROUPS, plansFor, planOf, suggestPlan, groupOf, ageOn, overall, toDisplay, retrainOptions, retrainPace, overallAt, retrainMonthsLeft,
-  type PlanGroup,
+  type PlanGroup, summerOf,
 } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { PlayerName } from '../../ui.tsx';
@@ -13,9 +13,9 @@ const POS_ORDER: Record<string, number> = { G: 0, LD: 1, RD: 2, C: 3, LW: 4, RW:
 export function SummerPlans() {
   const { world, club, players, setPlan, setGroupPlan, coachPlans } = useStore();
   if (!club) return null;
-  const vacation = world.offseason?.board.vacation;
+  const vacation = summerOf(world, club?.id).board.vacation;
   const roster = [...players].sort((a, b) => POS_ORDER[a.position] - POS_ORDER[b.position] || overall(b) - overall(a));
-  const plans = world.offseason?.plans ?? {};
+  const plans = summerOf(world, club?.id).plans ?? {};
   const groupPlan = (g: PlanGroup) => {
     const ids = roster.filter((p) => groupOf(p) === g).map((p) => plans[p.id] ?? 'balanced');
     return ids.length && ids.every((x) => x === ids[0]) ? ids[0] : '';

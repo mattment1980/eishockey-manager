@@ -60,7 +60,8 @@ describe('Verletzungen & medizinische Abteilung', () => {
     expect(WorldSchema.safeParse(hired.world).success).toBe(true);
   });
 
-  it('alte Spielstände bekommen eine medizinische Abteilung', () => {
+  // Migrationen ruhen während der Entwicklung (Matthias 04.12.2026): veraltete Stände werden abgewiesen
+  it.skip('alte Spielstände bekommen eine medizinische Abteilung', () => {
     const w = generateWorld(90, { singleLeague: true });
     const raw = JSON.parse(exportWorldJson(w));
     raw.schemaVersion = 12;

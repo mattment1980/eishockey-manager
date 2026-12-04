@@ -1,4 +1,5 @@
-import type { World, Club } from '@ehm/schema';
+import type { World, Club, ClubSummer } from '@ehm/schema';
+import { summerOf, setSummer } from './summerState.ts';
 import { hash01 } from './calendar.ts';
 import { businessManager } from './sponsors/index.ts';
 import { bookExpense } from './economy.ts';
@@ -31,8 +32,8 @@ export const PACKAGES: BoardPackage[] = [
 ];
 
 const human = humanClub;
-const upd = (world: World, f: (b: NonNullable<World['offseason']>['board']) => NonNullable<World['offseason']>['board']): World =>
-  world.offseason ? { ...world, offseason: { ...world.offseason, board: f(world.offseason.board) } } : world;
+const upd = (world: World, clubId: string, f: (b: ClubSummer['board']) => ClubSummer['board']): World =>
+  world.offseason ? setSummer(world, clubId, (s) => ({ ...s, board: f(s.board) })) : world;
 
 /** Pakete, die der Vorstand anbietet */
 export function boardPackages(world: World, clubId: string): BoardPackage[] {
@@ -44,21 +45,21 @@ export function boardPackages(world: World, clubId: string): BoardPackage[] {
 export function openBoardMeeting(world: World, clubId: string): World {
   const club = world.clubs.find((c) => c.id === clubId)!;
   const ultimatum = club.boardConfidence < BOARD.ULTIMATUM_BELOW;
-  let w = upd(world, (b) => ({ ...b, ultimatum }));
+  let w = upd(world, clubId, (b) => ({ ...b, ultimatum }));
   if (ultimatum) w = updateClub(w, clubId, (c) => ({ ...c, ultimatum: { season: world.season + 1 } }));
   return w;
 }
 
 export function choosePackage(world: World, clubId: string, pkgId: string): World {
   const pkg = boardPackages(world, clubId).find((p) => p.id === pkgId);
-  if (!pkg || world.offseason?.board.negotiated !== 'no') return world;
+  if (!pkg || !world.offseason || summerOf(world, clubId).board.negotiated !== 'no') return world;
   const club = world.clubs.find((c) => c.id === clubId)!;
-  return upd(world, (b) => ({ ...b, pkg: pkg.id, salaryFactor: pkg.salaryFactor, goalShift: pkg.goalShift, grant: Math.round((club.finances.salaryBudget * pkg.grantShare) / 10_000) * 10_000, outcome: null }));
+  return upd(world, clubId, (b) => ({ ...b, pkg: pkg.id, salaryFactor: pkg.salaryFactor, goalShift: pkg.goalShift, grant: Math.round((club.finances.salaryBudget * pkg.grantShare) / 10_000) * 10_000, outcome: null }));
 }
 
 /** Einmal nachverhandeln: 5 % mehr Gehaltsrahmen (mit Zuschuss) – oder Vertrauen verlieren */
 export function negotiateBoard(world: World, clubId: string): World {
-  const b = world.offseason?.board;
+  const b = world.offseason ? summerOf(world, clubId).board : undefined;
   if (!b?.pkg || b.negotiated !== 'no') return world;
   const club = world.clubs.find((c) => c.id === clubId)!;
   const gm = businessManager(world, clubId);
@@ -66,30 +67,30 @@ export function negotiateBoard(world: World, clubId: string): World {
   const won = hash01(`vorstand:${world.season}:${clubId}`) < chance;
   if (won) {
     const extra = Math.round((club.finances.salaryBudget * 0.05) / 10_000) * 10_000;
-    return upd(world, (x) => ({ ...x, negotiated: 'won', salaryFactor: Math.round((x.salaryFactor + 0.05) * 100) / 100, grant: x.grant + extra, outcome: `Der Vorstand lenkt ein: 5 % mehr Gehaltsrahmen, die Gesellschafter legen ${Math.round(extra / 1000)} T€ dazu.` }));
+    return upd(world, clubId, (x) => ({ ...x, negotiated: 'won', salaryFactor: Math.round((x.salaryFactor + 0.05) * 100) / 100, grant: x.grant + extra, outcome: `Der Vorstand lenkt ein: 5 % mehr Gehaltsrahmen, die Gesellschafter legen ${Math.round(extra / 1000)} T€ dazu.` }));
   }
   const w = updateClub(world, clubId, (c) => ({ ...c, boardConfidence: Math.max(0, c.boardConfidence - 4) }));
-  return upd(w, (x) => ({ ...x, negotiated: 'lost', outcome: 'Der Vorstand bleibt hart – und notiert sich, dass du mehr wolltest (Vertrauen −4).' }));
+  return upd(w, clubId, (x) => ({ ...x, negotiated: 'lost', outcome: 'Der Vorstand bleibt hart – und notiert sich, dass du mehr wolltest (Vertrauen −4).' }));
 }
 
-export const setVacation = (world: World, v: 'rest' | 'plans'): World => upd(world, (b) => ({ ...b, vacation: v }));
+export const setVacation = (world: World, clubId: string, v: 'rest' | 'plans'): World => upd(world, clubId, (b) => ({ ...b, vacation: v }));
 
 /** Offene Entscheidungen übernimmt der Vorstand (Kontinuität, Ruhe) */
 export function boardDefaults(world: World): World {
   const h = human(world);
-  const b = world.offseason?.board;
-  if (!h || !b) return world;
+  if (!h || !world.offseason) return world;
+  const b = summerOf(world, h.id).board;
   let w = world;
   if (!b.pkg) w = choosePackage(w, h.id, 'steady');
-  if (!w.offseason!.board.vacation) w = setVacation(w, 'rest');
+  if (!summerOf(w, h.id).board.vacation) w = setVacation(w, h.id, 'rest');
   return w;
 }
 
 /** Faktor der Sommerpläne auf den Sommer-Entwicklungsschritt */
-export const vacationDev = (world: World) => (world.offseason?.board.vacation === 'plans' ? BOARD.PLANS_DEV : 1);
+export const vacationDev = (world: World, clubId: string | null) => (summerOf(world, clubId).board.vacation === 'plans' ? BOARD.PLANS_DEV : 1);
 
 /** Saisonwechsel: Gehaltsrahmen, Ziel, Zuschuss, Urlaubsmoral (mit dem Sommer-Zustand von vorher) */
-export function applyBoardMeeting(world: World, board: NonNullable<World['offseason']>['board'] | undefined, clubId: string): World {
+export function applyBoardMeeting(world: World, board: ClubSummer['board'] | undefined, clubId: string): World {
   if (!board?.pkg) return world;
   let w: World = {
     ...world,
