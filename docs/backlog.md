@@ -17,7 +17,7 @@ Stand: 03.12.2026, nach S-02b · Erledigtes steht im `CHANGELOG.md`, Konzepte in
 
 - **Eine Liste:** nur diese Datei. Konzeptdokumente enthalten nur Konzept und Entscheidungen. `docs/uebergabe.md` verweist nur auf Fach 1. Erledigtes kommt ins `CHANGELOG.md` und wird hier gestrichen.
 - **Nur Entwicklung des Spiels:** Tests mit Testspielern plant Matthias separat.
-- **Eintrag:** `Kennung · Titel · Größe (S/M/L) · Verweis`, Details höchstens ein bis zwei Sätze. Kennungen bleiben fest, auch wenn ein Punkt das Fach wechselt. Neue Kennung = nächste freie Nummer im Bereich (zuletzt vergeben: E-05, G-09, L-09, M-08, S-28, T-22, W-16, X-14).
+- **Eintrag:** `Kennung · Titel · Größe (S/M/L) · Verweis`, Details höchstens ein bis zwei Sätze. Kennungen bleiben fest, auch wenn ein Punkt das Fach wechselt. Neue Kennung = nächste freie Nummer im Bereich (zuletzt vergeben: E-05, G-10, L-09, M-08, S-28, T-22, W-16, X-14).
 - **Bereiche:** W Wirtschaft · L Live-Spiel · E Events · S Spiel/Kader/Markt · M Spielsimulation · G Grafik/Sound · T Tutorial/UX · X Technik/Doku
 - **Priorität:** Fach 1 → 2 → 3 → 4. Balancing-Issue = Spiel funktioniert, wirkt aber unrealistisch: erst messen (Kennzahl + Zielwert), dann Stellschraube drehen.
 - **Ablauf:** Am Sitzungsende neue Punkte einsortieren. Zu Beginn jeder Lieferung kurze Triage mit Matthias (was rückt von 5 nach 4, von 4 nach 1, was fliegt raus).
@@ -32,7 +32,7 @@ Stand: 03.12.2026, nach S-02b · Erledigtes steht im `CHANGELOG.md`, Konzepte in
 
 ## 2 · Offene ToDos / Issues
 
-**Paket „Kleinigkeiten“** (9 Punkte, bereit für einen Rutsch):
+**Paket „Kleinigkeiten“** (10 Punkte, bereit für einen Rutsch):
 
 - **W-16** Weniger Sponsorentermine · S–M · `core/sponsors/`, `config/sponsors.ts`, `content/events/termine.ts`, `docs/sponsoring.md` — 16–20 Pflichttermine je Saison nerven; deutlich weniger Termine mit mehr Gewicht je Termin (Wert beim Verhandeln, Abzug bei Fehlen), Sponsoreinnahmen gesamt etwa gleich.
 - **L-03** Three Stars mit Wirkung · S · Projekt `live-spiel.md` §5 — Moral +1 für den 1. Stern, Sterne-Wertung je Saison im Profil und bei den Ehrungen. Ändert Verhalten → `check:full --save`.
@@ -42,6 +42,7 @@ Stand: 03.12.2026, nach S-02b · Erledigtes steht im `CHANGELOG.md`, Konzepte in
 - **T-21** Reiter im Verein neu ordnen · S — „Stadion“ → **„Zuschauer“** (Preise, Dauerkarten, Catering, Aktionen, Sicherheit, Heimspiele), „Halle“ → **„Ausbau“**, „Standort“ → **„Geschäftsstelle“** (Abteilungen, Medienteam, Fanshops, Reisen & Ausrüstung). Umzüge: Ansehen bei Sponsoren → Sponsoren, Fansegmente → Zuschauer, Geldgeber → Finanzen. Tutorial und Handbuch mitziehen.
 - **G-09** Kosmetik: „Simuliere …“ beim Weiterschalten der Tage · S · `components/Header.tsx` (`sim-badge`), ggf. `views/matchday/Matchday.tsx` — der Schriftzug erscheint unter den Knöpfen und lässt den Rest der Seite springen. Wunsch Matthias 04.12.2026: am liebsten ganz weglassen, sonst neben die Knöpfe (ohne Layoutsprung).
 - **T-22** Kosmetik: Nachwuchs-Untermenü „Teams“ → **„Tabellen“** · S · `views/youth/YouthView.tsx` (Reiterliste, Überschrift), `tutorial/pages.ts` (`yo-teams`), Handbuch — Wunsch Matthias 04.12.2026; zeigt die Stände von U17/U20 in ihren Ligen, „Teams“ ist neben „Kader“ missverständlich.
+- **G-10** Vorschaubilder zu klein (Wunsch Matthias 04.12.2026) · S · `views/youth/YouthView.tsx` (Akademie: `.thumb` 64 × 40 px), gleiches Muster in `views/club/Venue.tsx` (Komfort und Räume) — Bilder deutlich größer zeigen, z. B. als eigenes Bild je Zeile (≈ 160–200 px breit) oder Karte mit Bild oben; am Handy darunter statt daneben.
 - **G-07** Stadtbilder für die 26 Oberliga-Städte (bis dahin Typ-Bilder) · S — *wartet auf Bilder von Matthias*, sonst ohne G-07 liefern.
 
 ## 3 · Balancing-Issues
