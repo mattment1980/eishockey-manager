@@ -4,7 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
-- 04.12.2026 **Bilder Pakete 24–31, 33–34** (Zweig `bilder-24-34`, Lieferung Matthias 04.12.2026; 124 Bilder, Manifest ergänzt; rein darstellend):
+- 04.12.2026 **Bilder Pakete 24–31, 33–34** (online 04.12.2026, Zweig `bilder-24-34`, Rücksprungpunkt `release/v1.06`; Lieferung Matthias 04.12.2026; 124 Bilder, Manifest ergänzt; rein darstellend):
   - **Nachwuchs (24–28):** Seitenköpfe der fünf Nachwuchs-Seiten, Akademie mit Vorschaubild je Stufe (Eisflächen, Internat, Leistungszentrum, Ausrüstung, Übungsleiter, Baustelle Trainingshalle), Bildstreifen je Altersklasse unter Teams, Kaderplanung, Abwerbung; 9 Nachwuchs-Events mit Bild (`image` in `zufall.ts`; Sichtungstag/Jugendturnier als Kopie unter `events/`), Feed-Fotos zu Jugend-Posts, Magazin-Rubrik „Nachwuchs“.
   - **Halle (29–31):** Seitenkopf Halle (`stadium/tab-halle`, bei Baustelle das passende Baustellenbild nach Art des Baus), Besitz/Neubau, Logen, Vorschaubild je Raum und Komfortstufe in „Komfort und Räume“; Feed-Posts zur Halle mit Bild je Thema (`STD_IMG` in `content/feed/posts.ts`), Magazin-Rubrik „Rund ums Stadion“.
   - **Betrieb (33–34):** Geschäftsstelle, Medienteam, Reisen, Sicherheit, Geisterspiel (ersetzen die Ersatzbilder in `officeImage`); Feed-Posts des eigenen Vereins mit eigenen Bildern.

@@ -1,6 +1,6 @@
 # Übergabe – Einstieg für jede Sitzung
 
-Stand: 03.12.2026 · **online bis einschließlich Z-1 Tageskern** (04.12.2026; davor S-02b, S-02a, S-01, 400 Porträts, L-02, „Woche & Feed“ u. a.) · `SCHEMA_VERSION` 25 · Rücksprungpunkte: `release/v1.05` (vor Z-1, 04.12.2026), `release/v1.04` (vor S-02b, 03.12.2026), `release/v1.03` (vor S-02a), `release/v1.02` (vor S-01, 03.12.2026), `release/v1.01`, `release/v0.99`
+Stand: 03.12.2026 · **online bis einschließlich Z-1 Tageskern und Bilder 24–31/33–34** (04.12.2026; davor S-02b, S-02a, S-01, 400 Porträts, L-02, „Woche & Feed“ u. a.) · `SCHEMA_VERSION` 25 · Rücksprungpunkte: `release/v1.06` (vor Bildern 24–34, 04.12.2026), `release/v1.05` (vor Z-1, 04.12.2026), `release/v1.04` (vor S-02b, 03.12.2026), `release/v1.03` (vor S-02a), `release/v1.02` (vor S-01, 03.12.2026), `release/v1.01`, `release/v0.99`
 
 Dieses Dokument bleibt kurz: nur Stand, nächste Schritte und Wegweiser. Verlauf und Details stehen in den unten verlinkten Dateien – nur lesen, wenn die Aufgabe sie braucht.
 
