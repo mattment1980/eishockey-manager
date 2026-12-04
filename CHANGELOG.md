@@ -4,7 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
-- 04.12.2026 **Simulationsumgebung, Lieferung 2 (Teil 1): Tempo des Tagesablaufs** (Zweig `sim-tempo`, **nicht online**; reiner Umbau, Spielverhalten unverändert, kein neues Spielstand-Format):
+- 04.12.2026 **Simulationsumgebung, Lieferung 2 (Teil 1): Tempo des Tagesablaufs** (online 04.12.2026, Zweig `sim-tempo`, Rücksprungpunkt `release/v1.15`; reiner Umbau, Spielverhalten unverändert, kein neues Spielstand-Format):
   - **Wirkung** (eine Saison aller Ligen ohne Manager, gebündelt, Cloud-Rechner mit 2 Kernen): 38 s → rund 29 s; Tagesablauf ohne Engine rund 21 s → rund 12 s. Ziel „höchstens 10 s ohne Engine“ noch nicht erreicht – der Rest steckt im KI-Markt (rund 6 s), verteilt auf viele kleine Stellen.
   - **Markt:** eigene offene Angebote als Menge statt Suche je Kandidat; Kadergröße und Ausländerzahl aller Vereine in einem Durchgang (`rosterCounts` in `market/offers.ts`); Kaderstärken je Saison in einem Durchgang (`rosterOverall`); Zahl der stärkeren Spieler per Halbierung (`expectedRole`); Liga nur noch nachschlagen, wenn der Spieler vereinslos ist (`availability`).
   - **Nachschlagetabellen** in `update.ts`: `playerIndex` (Spieler nach Kennung), `staffOfClub` (Staff je Verein), dazu `fixturesOfClub` in `leagues.ts` mit Zwischenspeicher je Spielliste – jeweils an der Liste selbst gemerkt, weil Listen nie an Ort und Stelle geändert werden. Das Ergebnis von `fixturesOfClub` ist geteilt: nur lesen.
