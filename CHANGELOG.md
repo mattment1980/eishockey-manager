@@ -4,7 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
-- 04.12.2026 **Paket „Kleinigkeiten“** (Zweig `kleinigkeiten-1`, noch nicht online; Rücksprungpunkt beim Deploy `release/v1.13`; Entscheidungen Matthias 04.12.2026; kein neues Spielstand-Format):
+- 04.12.2026 **Paket „Kleinigkeiten“** (online 04.12.2026, Zweig `kleinigkeiten-1`, Rücksprungpunkt `release/v1.13`; Entscheidungen Matthias 04.12.2026; kein neues Spielstand-Format):
   - **W-16 Weniger Sponsorentermine:** alle Flächen zusammen 3–6 Pflichttermine je Saison (vorher 5–16): Hauptsponsor 1–2, Hallenname 1–2, Business-Club 1, Eisfläche 0–1, übrige keine (`sponsors/catalog.ts`); dafür `SPON.TERMIN_VALUE` 0,07 → 0,175 und `MISSED_TERMIN` 12 → 30.
   - **L-03 Three Stars mit Wirkung:** 1. Stern Moral +1 (`THREE_STARS.MORALE_FIRST`, alle Vereine); Zählung je Saison (`StatLine.s1/s2/s3`) in der Karriere-Statistik (Spalte „Sterne“) und bei den Vereinsehrungen („Three Stars der Saison“, Wertung 3/2/1).
   - **G-08 Keine doppelten Gesichter im Kader:** beim Weltaufbau, bei jeder Verpflichtung, beim Fördervertrag und zum Saisonwechsel bekommt ein Neuer ein freies Gesicht (`faces.ts` `freeFace`/`dedupeFaces`, `faceFit.ts`).

@@ -4,8 +4,8 @@ Stand: 04.12.2026, nach Z-5 · Erledigtes steht im `CHANGELOG.md`, Konzepte in d
 
 | Fach | Inhalt | Stand |
 |---|---|---|
-| 1 Jetzt | in Arbeit (höchstens 3) | Paket „Kleinigkeiten“ fertig auf Zweig `kleinigkeiten-1` (Deploy auf Zuruf), danach W-15 |
-| 2 Offene ToDos/Issues | Prio 1 | Paket „Kleinigkeiten“ 1 fertig auf Zweig; offen G-07 (Bilder) |
+| 1 Jetzt | in Arbeit (höchstens 3) | Paket „Kleinigkeiten“ online; als Nächstes W-15 Ruhe im Verein (vorher klären) |
+| 2 Offene ToDos/Issues | Prio 1 | Paket „Kleinigkeiten“ online; offen G-07 (Bilder) |
 | 3 Balancing-Issues | Prio 2, Mängelliste für die große Balancing-Runde | 6 Themen, 1 Entscheidung offen |
 | 4 Als Nächstes | beschlossen, Reihenfolge fest | Zeit-Paket → W-15 → S-22 → Balancing-Runde |
 | 5 Ideen – bald | gewollt, Einplanung offen | |
