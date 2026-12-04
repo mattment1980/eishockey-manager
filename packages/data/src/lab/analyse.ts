@@ -4,7 +4,7 @@
  */
 export type Lg = { lv: number; games: number; goals: number; ge10: number; ot: number; one: number; big?: number; home: number; pulled: number; ga6: number; injuries: number; teams: number; fitAvg: number; fitP10: number; pairs: [number, number][]; favN?: number; favW?: number; favOt?: number; favOtW?: number; ppgTop: number; ppgBottom: number; strengthAvg: number; strengthTop: number; strengthBottom: number; champions: string[]; income: number; expense: number; personnel: number; balanceAvg: number; neg: number; budgetUse: number };
 export type Cl = { id: string; lv: number; rank: number; of: number; ppg: number; balance: number; result: number; income: number; strength: number | null; budget: number; youth: string; strat: string | null; champion: boolean; restructuring: boolean };
-export type Season = { season: number; leagues: Lg[]; clubs: Cl[]; priceIndex: Record<string, number>; restructuring: number; events: string[]; moves: [number, number, number, number][]; faStart: { ge11: number; ge9: number }; levelAfter: Record<string, number> };
+export type Season = { season: number; leagues: Lg[]; clubs: Cl[]; priceIndex: Record<string, number>; restructuring: number; events: string[]; /** Ligaebene je Insolvenz des Sommers (0 = nicht zuzuordnen) */ insolvLv?: number[]; moves: [number, number, number, number][]; faStart: { ge11: number; ge9: number }; levelAfter: Record<string, number> };
 export type Run = { mode: string; seed: number; seasons: number; strategies: Record<string, string>; names: Record<string, string>; data: Season[] };
 
 export const csv = (rows: (string | number | null)[][]) => rows.map((r) => r.map((v) => (v === null ? '' : typeof v === 'number' ? (Number.isInteger(v) ? String(v) : v.toFixed(3)) : `"${String(v).replace(/"/g, '""')}"`)).join(',')).join('\n') + '\n';
@@ -29,7 +29,7 @@ export function curve(pairs: [number, number][]) {
  * Quellen der Spielwerte: echte DEL und DEL2, Hauptrunden 2022/23–2024/25 (2.247 Spiele, Abgleich 04.12.2026,
  * Projekt `simulationsumgebung-v2-nachtrag.md`). Liga 3: bis zum Abgleich mit der Oberliga die bisherigen Werte.
  */
-export type Target = { key: string; label: string; unit: string; lo: number; hi: number; group: string; byLv?: Record<number, [number, number]>; note?: string; mde?: number };
+export type Target = { key: string; label: string; unit: string; lo: number; hi: number; group: string; byLv?: Record<number, [number, number]>; note?: string; mde?: number; /** nur zur Information, ohne Ampel */ info?: boolean };
 export const T: Target[] = [
   // DEL echt 5,78 (5,67–5,93), DEL2 echt 5,88 (5,82–5,99)
   { key: 'goals', label: 'Tore pro Spiel', unit: '', lo: 5.6, hi: 6.4, group: 'Spiel', byLv: { 1: [5.6, 6.0], 2: [5.7, 6.1], 3: [5.8, 6.8] }, mde: 0.1 },
@@ -58,8 +58,9 @@ export const T: Target[] = [
   { key: 'promoSurvive', label: 'Aufsteiger hält die Klasse', unit: '%', lo: 60, hi: 90, group: 'Auf- und Abstieg', byLv: { 1: [60, 80], 2: [70, 90] } },
   { key: 'strDrift', label: 'Stärke-Drift über die Saisons (letzte minus erste)', unit: 'Pkt', lo: -0.5, hi: 0.5, group: 'Liga-Gefüge' },
   { key: 'strAvg', label: 'Durchschnittsstärke der Liga', unit: 'Pkt', lo: -99, hi: 99, group: 'Liga-Gefüge' },
-  { key: 'fit', label: 'Fitness vor dem Spiel (Ø)', unit: '%', lo: 88, hi: 92, group: 'Fitness und Verletzungen' },
-  { key: 'fitP10', label: 'Fitness: jeder Zehnte unter', unit: '%', lo: 80, hi: 85, group: 'Fitness und Verletzungen' },
+  // Matthias 04.12.2026: Fitness 83–85 statt 88–92 ist kein Problem → nur Information, Richtwerte bleiben stehen
+  { key: 'fit', label: 'Fitness vor dem Spiel (Ø)', unit: '%', lo: 88, hi: 92, group: 'Fitness und Verletzungen', info: true },
+  { key: 'fitP10', label: 'Fitness: jeder Zehnte unter', unit: '%', lo: 80, hi: 85, group: 'Fitness und Verletzungen', info: true },
   { key: 'inj', label: 'Verletzungen pro Team und Saison', unit: '', lo: 12, hi: 30, group: 'Fitness und Verletzungen', note: 'Richtwert, nicht abgestimmt' },
   // Ziele je Liga (W-14, Entscheidung Matthias 02.12.2026): ≈ 82 / 78 / 72 %
   { key: 'fill', label: 'Auslastung der Heimspiele', unit: '%', lo: 68, hi: 86, group: 'Zuschauer', byLv: { 1: [78, 86], 2: [74, 82], 3: [68, 76] }, mde: 2 },
@@ -80,6 +81,9 @@ export function targetRange(key: string, level?: number): [number, number] {
 }
 
 export type Row = (string | number | null)[];
+/** Höchstzahl Insolvenzen je Welt und 10 Saisons nach Ligaebene (Matthias 04.12.2026) */
+export const INSOLVENCY_MAX: Record<number, number> = { 1: 1, 2: 1, 3: 3 };
+const fmt1 = (x: number) => x.toFixed(1).replace('.', ',');
 /** Stufe 1 (nur KI): Zielzeilen (bereich, kennzahl, einheit, liga, wert, ziel, ampel, hinweis), Verlauf, Sommer */
 export function stufe1(basis: Run[]): { ziele: Row[]; verlauf: Row[]; sommer: Row[] } {
   const val: Record<string, Record<number, number>> = {};
@@ -137,13 +141,13 @@ export function stufe1(basis: Run[]): { ziele: Row[]; verlauf: Row[]; sommer: Ro
   }
   const ampel = (t: Target, lv: number, v: number) => {
     if (Number.isNaN(v)) return 'keine Daten';
-    if (t.key === 'strAvg') return 'Info';
+    if (t.key === 'strAvg' || t.info) return 'Info';
     const [lo, hi] = t.byLv?.[lv] ?? [t.lo, t.hi];
     if (v >= lo && v <= hi) return 'grün';
     const span = Math.max(0.5, (hi - lo) * 0.25, Math.abs(hi) * 0.05);
     return v >= lo - span && v <= hi + span ? 'gelb' : 'rot';
   };
-  const zielText = (t: Target, lv: number) => { if (t.key === 'strAvg') return 'Info'; const [lo, hi] = t.byLv?.[lv] ?? [t.lo, t.hi]; return hi >= 999 ? `mind. ${lo}` : lo <= 0 && t.key !== 'strDrift' && t.key !== 'result' ? `höchstens ${hi}` : `${lo} bis ${hi}`; };
+  const zielText = (t: Target, lv: number) => { if (t.key === 'strAvg') return 'Info'; if (t.info) return `Info (Richtwert ${t.lo} bis ${t.hi})`; const [lo, hi] = t.byLv?.[lv] ?? [t.lo, t.hi]; return hi >= 999 ? `mind. ${lo}` : lo <= 0 && t.key !== 'strDrift' && t.key !== 'result' ? `höchstens ${hi}` : `${lo} bis ${hi}`; };
   const ziele: (string | number | null)[][] = [['bereich', 'kennzahl', 'einheit', 'liga', 'wert', 'ziel', 'ampel', 'hinweis']];
   for (const t of T) for (const lv of LV) {
     if (t.key === 'promoSurvive' && lv === 3) continue;
@@ -153,19 +157,32 @@ export function stufe1(basis: Run[]): { ziele: Row[]; verlauf: Row[]; sommer: Ro
   // Sommer und Markt (je Welt, nach jeder Saison)
   const sommer: (string | number | null)[][] = [['welt', 'saison', 'sanierungsfaelle', 'insolvenzen', 'zwangsabstiege', 'marktpreis_l1', 'marktpreis_l2', 'marktpreis_l3', 'vereinslose_ab_11', 'vereinslose_ab_9', 'wechsel_nach_unten_stark_jung', 'wechsel_gesamt']];
   const insolv: number[] = [];
+  const insolvLv: Record<number, number[]> = { 0: [], 1: [], 2: [], 3: [] };
+  const insolvTrend: number[] = [];
   for (const r of basis) {
     let n = 0;
+    const perLv: Record<number, number> = { 0: 0, 1: 0, 2: 0, 3: 0 };
+    const third = Math.max(1, Math.floor(r.data.length / 3));
+    let first = 0, last = 0;
     r.data.forEach((s, i) => {
       const ins = s.events.filter((e) => e.startsWith('Insolvenz')).length; n += ins;
+      for (const lv of s.insolvLv ?? []) perLv[lv in perLv ? lv : 0]++;
+      if (i < third) first += ins;
+      if (i >= r.data.length - third) last += ins;
       sommer.push([r.seed, i + 1, s.restructuring, ins, s.events.filter((e) => e.startsWith('Zwangsabstieg')).length, s.priceIndex['1'] ?? null, s.priceIndex['2'] ?? null, s.priceIndex['3'] ?? null, s.faStart.ge11, s.faStart.ge9, s.moves.filter(([f, t, st, age]) => t > f && st >= 12.5 && age < 30).length, s.moves.length]);
     });
     insolv.push(n);
+    for (const lv of [0, 1, 2, 3]) insolvLv[lv].push((perLv[lv] * 10) / Math.max(1, r.data.length));
+    insolvTrend.push(((last - first) * 10) / third);
   }
   const allS = basis.flatMap((r) => r.data);
   const insolvPer10 = (mean(insolv) * 10) / Math.max(1, basis[0]?.data.length ?? 10);
   const extra = [
     ['Finanzen', 'Sanierungsfälle pro Sommer (Ø / max.)', '', 'alle Ligen', mean(allS.map((s) => s.restructuring)), 'höchstens 3', Math.max(...allS.map((s) => s.restructuring)) <= 3 ? 'grün' : mean(allS.map((s) => s.restructuring)) <= 3 ? 'gelb' : 'rot', `max. ${Math.max(...allS.map((s) => s.restructuring))}`],
-    ['Finanzen', 'Insolvenzen pro Welt (je 10 Saisons)', '', 'alle Ligen', insolvPer10, 'höchstens 1', insolvPer10 <= 1 ? 'grün' : insolvPer10 <= 2 ? 'gelb' : 'rot', `je Welt: ${insolv.join(', ')}`],
+    // Matthias 04.12.2026: in Liga 3 sind 2–3 Insolvenzen in 10 Jahren normal, Liga 1/2 höchstens 1; dazu kein erkennbarer Anstieg über die Jahre
+    ...[1, 2, 3].map((lv) => { const v = mean(insolvLv[lv]), hi = INSOLVENCY_MAX[lv]; return ['Finanzen', 'Insolvenzen pro Welt (je 10 Saisons)', '', `Liga ${lv}`, v, `höchstens ${hi}`, v <= hi ? 'grün' : v <= hi + 1 ? 'gelb' : 'rot', lv === 3 && insolvLv[0].some((x) => x > 0) ? `ohne Zuordnung: ${fmt1(mean(insolvLv[0]))}` : '']; }),
+    ['Finanzen', 'Insolvenzen pro Welt (je 10 Saisons)', '', 'alle Ligen', insolvPer10, 'Info', 'Info', `je Welt: ${insolv.join(', ')}`],
+    ['Finanzen', 'Anstieg der Insolvenzen (letztes minus erstes Drittel, je 10 Saisons)', '', 'alle Ligen', mean(insolvTrend), 'höchstens 1', mean(insolvTrend) <= 1 ? 'grün' : mean(insolvTrend) <= 2 ? 'gelb' : 'rot', 'kein erkennbarer Trend: nahe 0'],
     ...[1, 2, 3].map((lv) => { const xs = allS.map((s) => s.priceIndex[String(lv)]).filter((x) => x !== undefined); const last = basis.map((r) => r.data.at(-1)!.priceIndex[String(lv)]).filter((x) => x !== undefined); const v = mean(last); return ['Markt', 'Marktpreis-Index am Ende', '', `Liga ${lv}`, v, '0,9 bis 1,1', v >= 0.9 && v <= 1.1 ? 'grün' : v >= 0.85 && v <= 1.15 ? 'gelb' : 'rot', `Spanne ${Math.min(...xs).toFixed(2)}–${Math.max(...xs).toFixed(2)}`]; }),
     ['Markt', 'Wechsel nach unten (Stärke ≥ 12,5, unter 30) pro Sommer', '', 'alle Ligen', mean(allS.map((s) => s.moves.filter(([f, t, st, age]) => t > f && st >= 12.5 && age < 30).length)), 'höchstens 1', 'Info', ''],
     ['Spieler', 'Vereinslose ab Stärke 11 zum Saisonstart', '', 'alle Ligen', mean(allS.map((s) => s.faStart.ge11)), 'Info', 'Info', ''],

@@ -186,6 +186,8 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
     const snap = new Map(w.players.map((p) => [p.id, { club: p.contract?.clubId, lv: p.contract ? levelOfClub(w, p.contract.clubId) : 0, str: toDisplay1(overall(p)), age: ageOn(p.birthDate, `${w.season + 1}-08-01`) }]));
     const newsBefore = new Set(w.market.news.map((n) => n.date + n.text));
     let restr = 0;
+    // Ligaebene je Verein vor dem Sommer, um Insolvenzen (Meldung mit Vereinsnamen) einer Liga zuzuordnen
+    const levelByName = new Map(w.clubs.filter((c) => c.matchplan).map((c) => [c.name, levelOfClub(w, c.id)]));
     if (opts.beforeSummer) w = opts.beforeSummer(w, seasonNo);
     const venueOrders: { id: string; lv: number; key: string; cost: number; funding: string; ready: string }[] = [];
     {
@@ -202,6 +204,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
     closeBooks(w, seasonNo, clubsOut, leagues);
     const priceIndex = { ...w.market.priceIndex };
     const events = w.market.news.filter((n) => !newsBefore.has(n.date + n.text) && (n.text.startsWith('Zwangsabstieg') || n.text.startsWith('Insolvenz'))).map((n) => n.text.split(' hat')[0]);
+    const insolvLv = events.filter((e) => e.startsWith('Insolvenz')).map((e) => levelByName.get(e.replace(/^Insolvenz:\s*/, '')) ?? 0);
     const moves: unknown[] = [];
     for (const p of w.players) {
       const o = snap.get(p.id);
@@ -209,7 +212,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
       moves.push([o.lv, levelOfClub(w, p.contract.clubId), o.str, o.age]);
     }
     const levelAfter = Object.fromEntries(w.clubs.filter((c) => c.matchplan).map((c) => [c.id, levelOfClub(w, c.id)]));
-    out.data.push({ season: seasonNo, leagues, clubs: clubsOut, venueOrders, priceIndex, restructuring: restr, events, moves, faStart, levelAfter });
+    out.data.push({ season: seasonNo, leagues, clubs: clubsOut, venueOrders, priceIndex, restructuring: restr, events, insolvLv, moves, faStart, levelAfter });
     onSeason?.(out as unknown as LabRun, s + 1, Math.round((Date.now() - t0) / 1000));
   }
   return out as unknown as LabRun;

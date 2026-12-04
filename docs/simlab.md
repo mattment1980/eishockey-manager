@@ -187,9 +187,13 @@ Welche Stellschraube bewegt eine Zielkennzahl am meisten? Jede Stellschraube ein
 - Der Tornado sichtet. Auffällige Stellschrauben danach mit `pnpm simlab '<variante>' --welten 8` bestätigen.
 - Die Gruppe „Spiel“ wirkt nur mit `--spiele engine`.
 
-### Beobachtung zur Kennzahl Jahresüberschuss
+### Kennzahl Jahresüberschuss
 
-Die Zielkennzahl „Jahresüberschuss in % vom Umsatz“ des Welt-Laufs (`result` in `lab/run.ts`) liest das Monatsbuch nach dem letzten Spiel. Was im Sommer noch gebucht wird (Abfindungen, Bauten, Ereignisse), fehlt darin. In einer Stichprobe (eine Welt, zwei Saisons) lag die Abschlussbilanz 1 bis 2 Prozentpunkte unter dieser Kennzahl. „Plan gegen Ist“ rechnet mit der Abschlussbilanz. Ob die Zielkennzahl umgestellt wird, entscheidet die Balancing-Runde (Backlog B-7).
+Seit 04.12.2026 (B-7) rechnet der Welt-Lauf Ertrag, Kosten, Personalkosten und Ergebnis nach der Sommerpause aus der Abschlussbilanz (`finances.history`, alle zwölf Monate einschließlich Abfindungen, Bauten, Ereignisse des Sommers) – wie „Plan gegen Ist“. Vereine ohne Abschlussbilanz (Insolvenz) behalten den Stand nach dem letzten Spiel.
+
+### Unter Windows
+
+Läuft mit portablem Node (Matthias' Laptop, Ryzen 7 4800H, 8 Worker). Ohne git zeigt der Bericht den Commit als „unbekannt“ → Läufe mit `--name <block>-<commit>` benennen. Eine Saison je Welt braucht dort mit Engine rund 65 s (8 Welten × 15 Saisons ≈ 19 Min.). Varianten als Datei übergeben (`../varianten/x.json`, Schrägstriche), JSON auf der Kommandozeile scheitert an der Windows-Shell.
 
 ## Vom alten Labor zur Simulationsumgebung
 
@@ -221,7 +225,9 @@ Die Zielkennzahl „Jahresüberschuss in % vom Umsatz“ des Welt-Laufs (`result
 
 Eine Quelle für alle Auswertungen: `T` in `packages/data/src/lab/analyse.ts` (in `packages/sim` als `TARGETS`; zieht mit Lieferung 6 ganz dorthin). Stand 04.12.2026:
 
-- **Wirtschaft** (Entscheidungen Matthias 04.12.2026): Hauptkennzahl ist der Jahresüberschuss, Ziel im Mittel etwa 2 % vom Umsatz (Bereich 1–3 %). Bis zur Hälfte der Vereine einer Liga darf in einer Saison Verlust machen (`loss`), solange es nicht existenzbedrohlich ist; dafür stehen Sanierungsfälle (höchstens 3 je Sommer), Insolvenzen (höchstens 1 je Welt in 10 Saisons) und Kontostand im Minus (`neg`).
+- **Wirtschaft** (Entscheidungen Matthias 04.12.2026): Hauptkennzahl ist der Jahresüberschuss, Ziel im Mittel etwa 2 % vom Umsatz (Bereich 1–3 %). Bis zur Hälfte der Vereine einer Liga darf in einer Saison Verlust machen (`loss`), solange es nicht existenzbedrohlich ist; dafür stehen Sanierungsfälle (höchstens 3 je Sommer), Insolvenzen und Kontostand im Minus (`neg`). Insolvenzen je Welt in 10 Saisons (Matthias 04.12.2026, `INSOLVENCY_MAX`): Liga 1 und 2 höchstens 1, Liga 3 höchstens 3; dazu kein erkennbarer Anstieg über die Jahre (letztes minus erstes Drittel höchstens 1). Zugeordnet wird über den Vereinsnamen der Meldung vor dem Sommer (`insolvLv`).
+- **Jahresüberschuss** kommt seit 04.12.2026 aus der Abschlussbilanz (`finances.history`, B-7), wie in „Plan gegen Ist“.
+- **Fitness** vor dem Spiel ist nur noch Information (Matthias 04.12.2026: 83–85 statt 88–92 ist kein Problem).
 - **Spiel** (Abgleich mit der echten DEL und DEL2, Hauptrunden 2022/23–2024/25, 2.247 Spiele): Tore je Spiel Liga 1 5,6–6,0 und Liga 2 5,7–6,1; Heimsiege 54–60 %; Verlängerung 20–25 %; neu Ein-Tor-Spiele 41–47 % (`one`) und Spiele mit drei oder mehr Toren Unterschied 33–39 % (`big`). Liga 3 behält bis zum Abgleich mit der Oberliga die bisherigen Werte.
 
 ## Aufbau
