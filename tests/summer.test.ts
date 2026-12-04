@@ -425,7 +425,9 @@ describe('Z-3: Entwicklung in zwei Schritten', () => {
     let w = toPhase(base, 'kickoff');
     const td = summerOf(w, me).testDay!;
     expect(td.kind).toBe('athletic');
-    expect(td.lines.length).toBeGreaterThan(15);
+    expect(td.lines.length).toBeGreaterThan(10);
+    // wer ohne neuen Vertrag geht, ist beim Leistungstest nicht mehr dabei
+    for (const l of td.lines) expect(w.players.find((p) => p.id === l.playerId)?.contract?.clubId).toBe(me);
     expect(td.lines.some((l) => l.reasons.some((r) => r.startsWith('plan:')))).toBe(true);
     expect(youthPlayers(w, me, 'cand').length).toBeGreaterThan(0);
     w = toPhase(w, 'camp');
