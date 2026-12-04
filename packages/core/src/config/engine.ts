@@ -10,8 +10,9 @@ export const C = {
   K: 0.06,
   /** Wirkung Schütze vs. Torhüter auf die Torwahrscheinlichkeit. Spanne 0,05–0,2; M-05: 0,15 → 0,06 */
   K_SHOT: 0.06,
-  /** Tagesform je Team (Standardabweichung, Logit) */
-  DAY_FORM_SD: 0.08,
+  /** Tagesform je Team (Standardabweichung, Logit). Balancing B-6 (05.12.2026, Wunsch Matthias: mehr Überraschungen) 0,08 → 0,11:
+   *  Siegchance bei +1 Stärke L1 63,6 → 62,9 %; 0,14 hebt die Kantersiege wieder (L3 8,3 %). Spanne 0–0,2 */
+  DAY_FORM_SD: 0.11,
   /** Anteil der Tagesform, der auf Puckbesitz-Duelle wirkt (Rest wirkt auf den Abschluss) */
   DAY_FORM_POSSESSION: 0.35,
   /** Tagesform des Torhüters (Standardabweichung, Logit) */
@@ -37,11 +38,13 @@ export const C = {
 
   /** Spielstandseffekt: Zuschlag/Abschlag auf die Schussrate im 3. Drittel */
   SCORE_EFFECT_TRAIL: 0.3,
-  SCORE_EFFECT_LEAD: 0.2,
+  /** B-6 (05.12.2026) 0,2 → 0,35: Ein-Tor-Spiele L1 39,0 → 41,8 %, 3+ Tore Unterschied 40,9 → 38,8 % (Spiel-Labor, 8.000 Spiele) */
+  SCORE_EFFECT_LEAD: 0.35,
   /** Kantersieg (M-07): ab 4 Toren Vorsprung (2. und 3. Drittel) Abschlag auf die Schussrate des Führenden bzw. des Zurückliegenden.
    *  0 = keine Wirkung. Spanne 0–0,6; M-07 (02.12.2026) 0 → 0,3 / 0,15: 10+ Tore L1/L3 10,3 → 8,5 / 9,3 %, Tore/Spiel alle Ligen im Ziel */
-  BLOWOUT_LEAD: 0.3,
-  BLOWOUT_TRAIL: 0.15,
+  /** B-6 (05.12.2026) 0,3 / 0,15 → 0,5 / 0,3: zusammen mit MISS_BASE 10+ Tore L2/L3 −0,7 / −0,4 Punkte */
+  BLOWOUT_LEAD: 0.5,
+  BLOWOUT_TRAIL: 0.3,
   /** Bezug für Disziplin (Strafen), Ausdauer (Ermüdung) und Abpraller-Kontrolle des Torhüters: 0 = fester Wert 100
    *  (starke Ligen: weniger Strafen, weniger Ermüdung), 1 = Durchschnitt beider Kader im Spiel (ligaunabhängig). Spanne 0–1 */
   DISCIPLINE_REL: 0,
@@ -84,8 +87,10 @@ export const C = {
   Q_RUSH_BONUS: 0.04,
   Q_TURNOVER_BONUS: 0.05,
   BLOCK: { slot: 0.12, circle: 0.24, point: 0.38, rebound: 0.05 },
-  /** Grundquote Fehlschüsse; 0,30 → 0,31 (Balancing Tore 02.12.2026, mit MISS_REL) */
-  MISS_BASE: 0.31,
+  /** Grundquote Fehlschüsse; 0,30 → 0,31 (Balancing Tore 02.12.2026, mit MISS_REL); B-6 (05.12.2026) 0,31 → 0,33:
+   *  Paket mit SCORE_EFFECT_LEAD, BLOWOUT_*, DAY_FORM_SD: Tore L1/L2/L3 6,14/5,98/6,11 → 5,85/5,71/5,80, 10+ Tore 10,6/9,0/10,4 → 8,4/7,0/7,7 %.
+   *  0,34 drückt Liga 2 unter das Torziel (5,7) */
+  MISS_BASE: 0.33,
   /** Wirkung der Schussgenauigkeit auf Fehlschüsse (je 50 Punkte über dem Bezug weniger Fehlschüsse). Spanne 0,05–0,2;
    *  0,14 → 0,10 (02.12.2026: mit Bezug Gegnerabwehr sonst zu viele Kantersiege und zu viel Stärkewirkung) */
   MISS_ACC: 0.1,
