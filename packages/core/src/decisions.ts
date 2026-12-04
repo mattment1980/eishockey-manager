@@ -11,9 +11,10 @@
 import type { World } from '@ehm/schema';
 import { pendingCtx } from './events.ts';
 import { fixturesOfClub } from './leagues.ts';
+import { openReports } from './director.ts';
 
 export interface OpenDecision {
-  kind: 'event';
+  kind: 'event' | 'director';
   title: string;
   /** geöffnet am */
   opened: string;
@@ -42,6 +43,11 @@ export function openDecisions(world: World, clubId: string): OpenDecision[] {
       due: nextOwnGameDate(world, clubId),
       fallback: pend.def.options.find((o) => o.id === pend.def.fallback)?.label ?? '',
     });
+  }
+  // Z-4: Meldungen des Sportdirektors (keine Frist – der Treffer bleibt beim Suchauftrag stehen)
+  const rep = openReports(world, clubId);
+  if (rep.length) {
+    out.push({ kind: 'director', title: `Meldung des Sportdirektors (${rep.length})`, opened: rep[0].date, due: null, fallback: 'später ansehen' });
   }
   return out;
 }

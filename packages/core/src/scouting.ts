@@ -3,7 +3,7 @@ import { SKATER_ATTRIBUTES, GOALIE_ATTRIBUTES } from '@ehm/schema';
 import { daysBetween, hash01 } from './calendar.ts';
 import { overall, toDisplay, talentStars } from './ratings.ts';
 import type { MatchResult } from './engine/types.ts';
-import { S } from './config/scouting.ts';
+import { S, DIRECTOR } from './config/scouting.ts';
 
 /**
  * Scouting: Kenntnis je Spieler aus Sicht eines Vereins (0–400 Punkte → Stufe 1–4).
@@ -33,6 +33,17 @@ export function scoutsOf(world: World, clubId: string): Staff[] {
   return world.staff.filter((s) => s.role === 'scout' && s.contract?.clubId === clubId);
 }
 
+/** Sportdirektor eines Vereins (Z-4), null = keiner */
+export function directorOf(world: World, clubId: string | null | undefined): Staff | null {
+  return clubId ? world.staff.find((s) => s.role === 'sportsDirector' && s.contract?.clubId === clubId) ?? null : null;
+}
+
+/** Schub des Sportdirektors auf die Scouting-Punkte (0 = keiner) */
+export function directorBoost(world: World, clubId: string): number {
+  const d = directorOf(world, clubId);
+  return d ? DIRECTOR.BOOST_MIN + (DIRECTOR.BOOST_MAX - DIRECTOR.BOOST_MIN) * Math.min(1, d.ratings.scouting / 200) : 0;
+}
+
 export function initScouting(world: World, clubId: string): World {
   const club = world.clubs.find((c) => c.id === clubId)!;
   const knowledge: Record<string, number> = {};
@@ -42,7 +53,7 @@ export function initScouting(world: World, clubId: string): World {
     else if (cid && world.clubs.find((c) => c.id === cid)?.leagueId === club.leagueId) knowledge[p.id] = S.LEAGUE_START;
     else knowledge[p.id] = regionOf(p) === 'DE' ? S.DOMESTIC_FREE : S.FOREIGN_FREE;
   }
-  const state: ScoutingState = { knowledge, watch: [], leagues: [], bank: {}, lastUpdate: world.date };
+  const state: ScoutingState = { knowledge, watch: [], leagues: [], bank: {}, lastUpdate: world.date, searches: [], queue: {}, reports: [] };
   return { ...world, scouting: { ...world.scouting, [clubId]: state } };
 }
 
@@ -50,7 +61,7 @@ export function initScouting(world: World, clubId: string): World {
 export function updateScouting(world: World, newDate: string, results: { home: string; away: string; result: MatchResult }[]): World {
   const scouting = { ...world.scouting };
   for (const [clubId, st0] of Object.entries(world.scouting)) {
-    const st: ScoutingState = { knowledge: { ...st0.knowledge }, watch: [...st0.watch], leagues: [...(st0.leagues ?? [])], bank: { ...st0.bank }, lastUpdate: newDate };
+    const st: ScoutingState = { ...st0, knowledge: { ...st0.knowledge }, watch: [...st0.watch], leagues: [...(st0.leagues ?? [])], bank: { ...st0.bank }, lastUpdate: newDate };
     const add = (id: string, pts: number) => { st.knowledge[id] = Math.min(400, (st.knowledge[id] ?? 0) + pts); };
     // eigene Spieler immer vollständig bekannt
     for (const p of world.players) if (p.contract?.clubId === clubId) st.knowledge[p.id] = S.OWN;
@@ -65,22 +76,27 @@ export function updateScouting(world: World, newDate: string, results: { home: s
     // Liga-Scouting: Spieler der gewählten Ligen (spielen hier, also unabhängig von Herkunft und Einsatzregion)
     const leagueOf = new Map(world.clubs.map((c) => [c.id, c.leagueId]));
     const inLeague = (p: Player) => !!p.contract && st.leagues.includes(leagueOf.get(p.contract.clubId) ?? '');
+    // Sportdirektor (Z-4): Schub für alle Scouts, seine Kandidaten werden direkt nach der Beobachtungsliste besucht
+    const boost = 1 + directorBoost(world, clubId);
+    const queued = new Set(Object.values(st.queue ?? {}).flat());
     for (const scout of scoutsOf(world, clubId)) {
       if (scout.region === 'Jugend') continue; // Jugendscouts arbeiten für die Akademie (S-01)
       const region = (scout.region ?? 'DE') as Region;
-      let bank = (st.bank[scout.id] ?? 0) + (days / 7) * (S.WEEKLY_BASE + S.WEEKLY_PER_RATING * scout.ratings.scouting);
+      let bank = (st.bank[scout.id] ?? 0) + (days / 7) * (S.WEEKLY_BASE + S.WEEKLY_PER_RATING * scout.ratings.scouting) * boost;
       const pool = world.players.filter((p) => p.contract?.clubId !== clubId && regionOf(p) === region && (st.knowledge[p.id] ?? 0) < 400);
       const watched = pool.filter((p) => st.watch.includes(p.id));
+      const fromDirector = queued.size ? world.players.filter((p) => queued.has(p.id) && !st.watch.includes(p.id) && p.contract?.clubId !== clubId && (st.knowledge[p.id] ?? 0) < 400) : [];
       const leaguePlayers = st.leagues.length
-        ? world.players.filter((p) => inLeague(p) && p.contract!.clubId !== clubId && !st.watch.includes(p.id) && (st.knowledge[p.id] ?? 0) < 400)
+        ? world.players.filter((p) => inLeague(p) && p.contract!.clubId !== clubId && !st.watch.includes(p.id) && !queued.has(p.id) && (st.knowledge[p.id] ?? 0) < 400)
           .sort((a, b) => (st.knowledge[a.id] ?? 0) - (st.knowledge[b.id] ?? 0) || overall(b) - overall(a))
         : [];
-      const rest = pool.filter((p) => !st.watch.includes(p.id) && !inLeague(p)).sort((a, b) => (st.knowledge[a.id] ?? 0) - (st.knowledge[b.id] ?? 0) || overall(b) - overall(a));
+      const rest = pool.filter((p) => !st.watch.includes(p.id) && !queued.has(p.id) && !inLeague(p)).sort((a, b) => (st.knowledge[a.id] ?? 0) - (st.knowledge[b.id] ?? 0) || overall(b) - overall(a));
       // Beobachtete Spieler außerhalb der Region: Scouts reisen hin (weniger ergiebig), aber vor der Routine-Arbeit
       const away = world.players.filter((p) => st.watch.includes(p.id) && p.contract?.clubId !== clubId && regionOf(p) !== region && (st.knowledge[p.id] ?? 0) < 400);
       const visits: [Player, number][] = [
         ...watched.map((p): [Player, number] => [p, 1]),
         ...away.map((p): [Player, number] => [p, S.AWAY_FACTOR]),
+        ...fromDirector.map((p): [Player, number] => [p, regionOf(p) === region ? 1 : S.AWAY_FACTOR]),
         ...leaguePlayers.map((p): [Player, number] => [p, 1]),
         ...rest.map((p): [Player, number] => [p, 1]),
       ];
@@ -128,10 +144,17 @@ export interface PlayerView {
 
 /** Systematischer Schätzfehler eines Vereins bei einem Spieler (interne Punkte), abhängig von der Scout-Qualität. */
 function estimateError(world: World, viewerId: string, player: Player, key: string): number {
-  const best = Math.max(60, ...scoutsOf(world, viewerId).map((s) => s.ratings.scouting));
+  const best = Math.max(60, ...scoutsOf(world, viewerId).map((s) => s.ratings.scouting), directorOf(world, viewerId)?.ratings.scouting ?? 0);
   const sigma = 14 * (1 - best / 220);
   const u = hash01(`${viewerId}:${player.id}:${key}`) + hash01(`${player.id}:${key}:${viewerId}`) + hash01(`${key}:${viewerId}:${player.id}`) - 1.5;
   return u * 2 * sigma;
+}
+
+/** Schätzung eines Werts (intern) aus Sicht eines Vereins: genau bei Stufe 4 bzw. eigenen Spielern, sonst mit Schätzfehler */
+export function estimateOf(world: World, viewerId: string, player: Player, key: string, value: number): number {
+  const points = world.scouting[viewerId]?.knowledge[player.id] ?? 0;
+  if (player.contract?.clubId === viewerId || levelOf(points) >= 4) return value;
+  return value + estimateError(world, viewerId, player, key);
 }
 
 function viewValue(world: World, viewerId: string, player: Player, key: string, value: number, level: number): AttrView {
@@ -187,4 +210,19 @@ export function formatView(v: AttrView): string {
   if ('range' in v) return `${v.range[0]}–${v.range[1]}`;
   if ('category' in v) return v.category;
   return '?';
+}
+
+/**
+ * Wahrgenommene Stärke eines fremden Spielers aus Sicht eines KI-Vereins (Z-4, Matthias 04.12.2026):
+ * echte Stärke × (1 + Fehler), Fehler bis ±DIRECTOR.AI_BLUR (je Verein, Spieler und Saison fest, um 0 gehäuft);
+ * ein Sportdirektor verkleinert ihn nach seinem Können. Eigene Spieler kennt der Verein genau.
+ */
+export function aiPerceived(world: World, clubId: string, p: Player): number {
+  const ov = overall(p);
+  if (p.contract?.clubId === clubId) return ov;
+  const d = directorOf(world, clubId);
+  const blur = DIRECTOR.AI_BLUR * (1 - (d ? DIRECTOR.AI_BLUR_CUT * Math.min(1, d.ratings.scouting / 200) : 0));
+  const k = `${world.seed}:ki-blick:${world.season}:${clubId}:${p.id}`;
+  const u = (hash01(`${k}:a`) + hash01(`${k}:b`) + hash01(`${k}:c`)) / 1.5 - 1; // −1 … 1, um 0 gehäuft
+  return ov * (1 + u * blur);
 }

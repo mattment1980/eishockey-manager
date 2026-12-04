@@ -1,3 +1,4 @@
+import { SearchChip } from '../../components/SearchChip.tsx';
 import { useEffect, useState, type CSSProperties } from 'react';
 import type { Club, Fixture } from '@ehm/schema';
 import { withTempPlayers, nextFixtureOf, matchInputFor, commentaryContext, openSponsorTermine, stageLabel, stageName, isImport, formatDate, addDays, pendingCtx, type MatchResult, type Side, type CommentaryContext, compOf, rulesOf, leagueOfClub, finalPlaceOf, matchPreview, type MatchPreview, prepareMatchday, lineupQuestion, lineupStuck, mondayOf, fixturesOfClub, homeGameForecast, seasonRunning, summerOf } from '@ehm/core';
@@ -182,6 +183,7 @@ export function Matchday({ onLeague, onLineup }: { onLeague: () => void; onLineu
           <div className="wk-tags">
             {mood && <span className="tag wk-mood">{mood}</span>}
             <span className={`tag wk-today${ticker ? ' ticking' : ''}`} data-tip="Heutiges Datum – „Weiter“ lässt die Tage laufen">heute {formatDate(today)}</span>
+            <SearchChip />
             {openTermine > 0 && <span className="tag cockpit-sponsor" data-tip="Pflichttermine aus den Sponsorenverträgen: Termin „Werbedreh“ oder Spieltagsaktion „Business-Spieltag“ – offene Termine kosten Zufriedenheit">Sponsoren: {openTermine} Pflichttermin{openTermine > 1 ? 'e' : ''} offen</span>}
           </div>
           <PageHelp id="match" />

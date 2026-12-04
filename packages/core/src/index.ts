@@ -40,6 +40,7 @@ export * from './venue/index.ts';
 export * from './business/index.ts';
 export * from './exitTalks.ts';
 export * from './seasonScore.ts';
+export * from './director.ts';
 export * from './testGames.ts';
 export * from './awards.ts';
 export * from './boardMeeting.ts';

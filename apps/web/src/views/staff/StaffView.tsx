@@ -35,6 +35,7 @@ const RELEVANT: Record<StaffRole, (keyof Staff['ratings'])[]> = {
   goalieCoach: ['development'],
   youthCoach: ['development'],
   scout: ['scouting'],
+  sportsDirector: ['scouting'],
   manager: [],
   sponsorManager: ['business'],
   doctor: ['medical'],

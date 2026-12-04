@@ -1,6 +1,24 @@
 /** Datenmodell: Scouting und Markt */
 import { z } from 'zod';
-import { BonusSchema, ClausesSchema, PerksSchema, PlayerRoleSchema, PromiseTypeSchema } from './basics.ts';
+import { BonusSchema, ClausesSchema, PerksSchema, PlayerRoleSchema, PositionSchema, PromiseTypeSchema } from './basics.ts';
+
+/**
+ * Suchauftrag an den Sportdirektor (Z-4): Position(en), Herkunft, Höchstalter, Mindeststärke, bis zu zwei Mindestwerte
+ * (Anzeigeskala 1–20), Höchstgehalt (0 = egal), Laufzeit und Rolle als Angebot. Gilt in Saison und Sommer.
+ */
+export const SearchSchema = z.object({
+  id: z.string(),
+  positions: z.array(PositionSchema).default([]),
+  origin: z.enum(['all', 'domestic', 'import']).default('all'),
+  ageMax: z.number().int().default(40),
+  overallMin: z.number().default(0),
+  attrs: z.array(z.object({ key: z.string(), min: z.number() })).max(2).default([]),
+  maxSalary: z.number().int().nonnegative().default(0),
+  years: z.number().int().min(1).max(3).default(2),
+  role: PlayerRoleSchema.default('regular'),
+  active: z.boolean().default(true),
+});
+export type Search = z.infer<typeof SearchSchema>;
 
 export const ScoutingStateSchema = z.object({
   /** Kenntnispunkte je Spieler (0–400 → Stufe 1–4) */
@@ -13,6 +31,12 @@ export const ScoutingStateSchema = z.object({
   bank: z.record(z.number()),
   /** letztes Datum der Aktualisierung */
   lastUpdate: z.string(),
+  /** Z-4: Suchaufträge an den Sportdirektor (Reihenfolge = Priorität) */
+  searches: z.array(SearchSchema).default([]),
+  /** Z-4: Spieler, die der Sportdirektor je Suchauftrag an die Scouts gegeben hat (Suchauftrag-ID → Spieler-IDs) */
+  queue: z.record(z.array(z.string())).default({}),
+  /** Z-4: Meldungen des Sportdirektors (fertig gescoutete Treffer); `seen` = vom Manager gesehen */
+  reports: z.array(z.object({ playerId: z.string(), searchId: z.string(), date: z.string(), seen: z.boolean().default(false) })).default([]),
 });
 export type ScoutingState = z.infer<typeof ScoutingStateSchema>;
 
@@ -51,7 +75,7 @@ export const NEWS_TOPICS = [
   'injury', 'injury.back', 'lineup.cover', 'event',
   'market.bid', 'market.decision', 'market.promise', 'market.raise.threat', 'market.raise', 'market.pending', 'market.scarcity', 'market.league',
   'finance.crisis', 'finance.restructuring', 'finance.licence', 'backer.exit', 'backer.reply', 'stadium.incident', 'stadium.build', 'office.mishap', 'security.incident', 'security.sanction',
-  'sponsor.exit', 'sponsor.deal', 'staff', 'summer', 'youth', 'youth.big', 'other',
+  'sponsor.exit', 'sponsor.deal', 'staff', 'director', 'summer', 'youth', 'youth.big', 'other',
 ] as const;
 export const NewsTopicSchema = z.enum(NEWS_TOPICS);
 export type NewsTopic = z.infer<typeof NewsTopicSchema>;

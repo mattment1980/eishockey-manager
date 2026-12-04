@@ -49,6 +49,7 @@ export const NEWS_TOPIC: Record<NewsTopic, { group: NewsGroup; popup: boolean; l
   'sponsor.exit': { group: 'sponsors', popup: true, label: 'Sponsor kündigt oder ist insolvent' },
   'sponsor.deal': { group: 'sponsors', popup: false, label: 'Unterschrift, Verhandlung abgebrochen' },
   'staff': { group: 'staff', popup: false, label: 'Staff: Unterschrift, Verlängerung, Entlassung, Abgang' },
+  'director': { group: 'market', popup: false, label: 'Sportdirektor: Treffer eines Suchauftrags (eigenes Fenster „Meldung des Sportdirektors“, hält „Weiter“ an)' },
   'summer': { group: 'summer', popup: false, label: 'Sommerpause: Entwicklung, Nachwuchs, Lizenzen, Etat (eigene Seiten)' },
   'youth': { group: 'youth', popup: false, label: 'Nachwuchs: Abbrecher, Ergebnisse, Bauten, Hochziehen' },
   'youth.big': { group: 'youth', popup: true, label: 'Nachwuchs: Meister, Abstieg, Abwerbung (Entscheidung Matthias 03.12.2026)' },

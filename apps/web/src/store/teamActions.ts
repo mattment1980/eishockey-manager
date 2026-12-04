@@ -1,5 +1,5 @@
-import type { Matchplan, TerminPlan, Training } from '@ehm/schema';
-import { withdrawOffer, startWeek, hireStaff, releaseStaff, resolvePending, toggleScoutLeague, prepareMatchday, coverLineup, setMatchplan, setTraining, setInjuryPlay, toggleWatch, setScoutRegion, setTermine, markMagazine } from '@ehm/core';
+import type { Matchplan, Search, TerminPlan, Training } from '@ehm/schema';
+import { withdrawOffer, startWeek, hireStaff, releaseStaff, resolvePending, toggleScoutLeague, prepareMatchday, coverLineup, setMatchplan, setTraining, setInjuryPlay, toggleWatch, setScoutRegion, setTermine, markMagazine, addSearch, updateSearch, removeSearch, moveSearch, markReportsSeen } from '@ehm/core';
 import type { Act } from './types.ts';
 
 /** Eingaben rund um Mannschaft und Woche: Aufstellung, Training, Lazarett, Staff, Scouting, Termine, Markt */
@@ -29,6 +29,13 @@ export interface TeamActions {
   coverLineup: () => void;
   /** Magazin „Eiszeit“: Ausgabe als gezeigt bzw. gelesen markieren */
   markMagazine: (no: number, what: 'seen' | 'read') => void;
+  /** Z-4: Suchaufträge an den Sportdirektor (Voraussetzungen prüft die Oberfläche vorher: Sportdirektor, Höchstzahl) */
+  addSearch: (input: Partial<Search>) => void;
+  updateSearch: (id: string, patch: Partial<Search>) => void;
+  removeSearch: (id: string) => void;
+  moveSearch: (id: string, dir: -1 | 1) => void;
+  /** Meldungen des Sportdirektors gesehen */
+  markReportsSeen: () => void;
 }
 
 export const teamActions = (act: Act): TeamActions => ({
@@ -47,4 +54,9 @@ export const teamActions = (act: Act): TeamActions => ({
   setTermine: (plan) => act((w, clubId) => setTermine(w, clubId, plan)),
   decideEvent: (optionId) => act((w, clubId) => (clubId ? resolvePending(w, clubId, optionId) : w)),
   startWeek: () => act((w) => startWeek(w)),
+  addSearch: (input) => act((w, clubId) => (clubId ? addSearch(w, clubId, input).world : w)),
+  updateSearch: (id, patch) => act((w, clubId) => (clubId ? updateSearch(w, clubId, id, patch) : w)),
+  removeSearch: (id) => act((w, clubId) => (clubId ? removeSearch(w, clubId, id) : w)),
+  moveSearch: (id, dir) => act((w, clubId) => (clubId ? moveSearch(w, clubId, id, dir) : w)),
+  markReportsSeen: () => act((w, clubId) => (clubId ? markReportsSeen(w, clubId) : w)),
 });

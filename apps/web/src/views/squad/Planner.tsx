@@ -7,6 +7,7 @@ import { PlayerName, ClubName, useUi } from '../../ui.tsx';
 import { RatingBadge } from '../../components/Badges.tsx';
 import { euro } from '../../labels.ts';
 import { groupOf } from '@ehm/core';
+import { Searches } from './Searches.tsx';
 
 const group = groupOf;
 const GROUP_LABEL = { F: 'Sturm', D: 'Verteidigung', G: 'Tor' } as const;
@@ -59,6 +60,8 @@ export function Planner() {
         <div className="meter big"><div className={cost + staff > club.finances.salaryBudget ? 'over' : ''} style={{ width: `${Math.min(100, ((cost + staff) / club.finances.salaryBudget) * 100)}%` }} /></div>
         <p className="muted small">{negotiationsOpen ? 'Verhandlungsphase läuft – andere Vereine bieten auch für deine Spieler mit auslaufendem Vertrag.' : `Verhandlungen über Vorverträge starten am 1. November. Offene Angebote: ${open.length}.`}</p>
       </section>
+
+      <Searches />
 
       <section data-tour="pl-expiring" className="card flush">
         <h3 className="card-title">Vertrag läuft aus ({expiring.length})</h3>

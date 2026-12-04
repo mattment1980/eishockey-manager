@@ -20,6 +20,7 @@ import { Lab } from './views/lab/Lab.tsx';
 import { Tour } from './components/Tour.tsx';
 import { HelpSheet } from './components/HelpSheet.tsx';
 import { GuideProvider, useGuide } from './guide.tsx';
+import { onNavigate } from './nav.ts';
 import { FirstHints } from './components/FirstHints.tsx';
 import { pageGuide } from './tutorial/pages.ts';
 import { NewsDigest } from './components/NewsDigest.tsx';
@@ -75,6 +76,7 @@ export function App() {
       <Header tab={tab} go={setTab} onMenu={toMenu} onHelp={() => { sound.play('click'); setHelp(true); }} />
       {tour !== null && <Tour step={tour} setStep={setTour} go={setTab} onClose={endTour} />}
       <PageTourHost go={setTab} />
+      <NavHost go={setTab} />
       {tour === null && !world.fired && <FirstHints />}
       {help && <HelpSheet screen={TABS.find((t) => t.id === tab)?.label ?? tab} onClose={() => setHelp(false)} onTour={() => { setHelp(false); setTour(0); }} />}
       {saveError && <div className="alert save-alert">{saveError}</div>}
@@ -146,6 +148,13 @@ function PageTourHost({ go }: { go: (t: Tab) => void }) {
   }, [guide?.id]);
   if (!g?.page || !guide) return null;
   return <Tour key={guide.id} steps={guide.steps} label={guide.title} step={g.page.step} setStep={g.setPageStep} go={go} onClose={g.endPage} />;
+}
+
+/** Sprünge aus Ansichten ohne `go` (nav.ts): Reiter und Unterseite setzen */
+function NavHost({ go }: { go: (t: Tab) => void }) {
+  const g = useGuide();
+  useEffect(() => onNavigate(({ tab, sub }) => { go(tab as Tab); if (sub) g?.setSub(tab as Tab, sub); }), [g, go]);
+  return null;
 }
 
 /** Fenster „Neues aus dem Verein“ wartet, solange eine Seiten-Tour läuft */

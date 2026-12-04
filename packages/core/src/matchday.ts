@@ -16,7 +16,7 @@ import { threeStars } from './threeStars.ts';
 import type { MatchInput, MatchResult, TeamInput } from './engine/types.ts';
 import { bookFixture, closeMonthsBetween, evaluateSeason } from './economy.ts';
 import { homeGameForecast, type GameForecast } from './stadium/index.ts';
-import { updateScouting } from './scouting.ts';
+import { scoutingRound } from './director.ts';
 import { marketDay } from './market/index.ts';
 import { reviewLicences } from './licence.ts';
 import { coachingCapacity, defaultRules } from './coaching.ts';
@@ -301,7 +301,7 @@ export function finishDay(world: World, preplayed: Record<string, MatchResult> =
     w = { ...w, date };
   }
   // Scouting: Spiele gegen den Verein sofort, die Scouts rechnen ihre Tage montags und an Spieltagen ab
-  if (played.length || mondayOf(date) === date) w = updateScouting(w, date, played.map((f) => ({ home: f.home, away: f.away, result: results[f.id] })));
+  if (played.length || mondayOf(date) === date) w = scoutingRound(w, date, played.map((f) => ({ home: f.home, away: f.away, result: results[f.id] })));
   // Markt (Entscheidungen täglich, KI-Runde montags, Monatsprüfungen beim Monatswechsel)
   w = marketDay(w, prev);
   // nächster Spieltag der Wettbewerbe (Serien, Playoff-Spiele)

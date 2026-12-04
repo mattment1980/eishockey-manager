@@ -9,6 +9,7 @@ import type { Club, News, Offer, Player, Terms, World } from '@ehm/schema';
 import { PROMISE_LABEL, contractCost, group, isImportDE } from './labels.ts';
 import { availability, checkLimits, decisionDateFor, marketPlayers, marketNews, sign, submitOffer, tendency } from './offers.ts';
 import { credibilityOf, expectedRole, expectedSalary, marketSalary, offerUtility, homegrownDiscount, reservation, strengthPayFactor } from './valuation.ts';
+import { aiPerceived } from '../scouting.ts';
 import { TARGET, SALARY } from '../config/market.ts';
 import { AI_MONEY } from '../config/economy.ts';
 import { seasonOutlook } from '../budget.ts';
@@ -155,8 +156,10 @@ function aiRound(world: World): World {
         .filter((p) => group(p.position) === g && !w.market.offers.some((o) => o.playerId === p.id && o.clubId === club.id && o.status === 'open'))
         .filter((p) => (forSeason === season ? !p.contract : true))
         .filter((p) => !isImportDE(p) || imports < rules.importSlotsRoster)
-        .filter((p) => missing > 0 || overall(p) >= weakest + AI_MONEY.UPGRADE_MARGIN)
-        .map((p) => ({ p, own: p.contract?.clubId === club.id, value: overall(p) - marketSalary(w, p) / (4000 * payFactorOf(w, club.id) * (1 + AI_MONEY.ROOM_VALUE * room)) + (p.contract?.clubId === club.id ? 6 : 0) + (hash01(`ki:${club.id}:${p.id}`) - 0.5) * 6 }))
+        // Z-4: fremde Spieler sieht die KI unscharf (Sportdirektor verkleinert den Fehler) – Fehlkäufe sind möglich
+        .map((p) => ({ p, seen: aiPerceived(w, club.id, p) }))
+        .filter(({ p, seen }) => missing > 0 || seen >= weakest + AI_MONEY.UPGRADE_MARGIN)
+        .map(({ p, seen }) => ({ p, own: p.contract?.clubId === club.id, value: seen - marketSalary(w, p) / (4000 * payFactorOf(w, club.id) * (1 + AI_MONEY.ROOM_VALUE * room)) + (p.contract?.clubId === club.id ? 6 : 0) + (hash01(`ki:${club.id}:${p.id}`) - 0.5) * 6 }))
         .sort((a, b) => b.value - a.value);
       // Begrenzte Zahl Versuche je Lücke (sonst prüft jeder Verein den ganzen Markt)
       let tries = Math.max(missing, upgrades) * 3 + 3;

@@ -136,6 +136,7 @@ export const PAGE_GUIDES: PageGuide[] = [
     steps: [
       { target: 'page-banner', title: 'Kaderplaner', text: 'Der Blick auf die nächste Saison: Wer bleibt, wer geht, wer kommt, und was das kostet.' },
       { target: 'pl-summary', title: 'Kader nächste Saison', text: 'So viele Spieler hast du für die nächste Saison sicher, wie viele Ausländerlizenzen belegt sind und welche Kosten schon gebunden sind.' },
+      { target: 'searches', title: 'Suchaufträge', text: 'Mit einem Sportdirektor (Staff › Markt) gibst du Suchaufträge auf: Position, Herkunft, Höchstalter, Mindeststärke, bis zu zwei Mindestwerte, Höchstgehalt. Er sucht jede Woche, schickt die Scouts los und meldet sich, sobald ein Treffer gut gescoutet ist – auch im Sommer. Im Markt kannst du die aktuelle Filterung als Suchauftrag speichern.' },
       { target: 'pl-expiring', title: 'Vertrag läuft aus', text: 'Hier entscheidest du, wen du verlängern willst. Ab November kann jeder Verein um deine Spieler mit auslaufendem Vertrag werben – rechtzeitig handeln lohnt sich.' },
       { target: 'pl-new', title: 'Neuzugänge und Abgänge', text: 'Wer schon für die nächste Saison unterschrieben hat und wer dich verlässt.' },
       { target: 'pl-contracted', title: 'Unter Vertrag', text: 'Alle mit laufendem Vertrag. Achte auf lange, teure Verträge älterer Spieler – die werden schnell zur Last.' },

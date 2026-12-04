@@ -7,7 +7,7 @@
  */
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { News } from '@ehm/schema';
-import { NEWS_GROUP, NEWS_TOPIC, pendingCtx, pendingApproach, formatDate, summerOf, type NewsGroup } from '@ehm/core';
+import { NEWS_GROUP, NEWS_TOPIC, pendingCtx, pendingApproach, formatDate, summerOf, openReports, uncoveredNeeds, OFFSEASON_PHASES, type NewsGroup } from '@ehm/core';
 import { useStore } from '../store.tsx';
 import { Sheet } from './Sheet.tsx';
 import { Scene } from './Scene.tsx';
@@ -16,6 +16,7 @@ import { PendingEventCard } from '../views/club/Events.tsx';
 import { digestHold, groupOff, setGroupOff } from '../digest.ts';
 import { EiszeitPopup } from './Eiszeit.tsx';
 import { ApproachCard } from '../views/youth/Poach.tsx';
+import { DirectorReportCard } from './DirectorReport.tsx';
 
 import type { Tab } from '../App.tsx';
 
@@ -63,6 +64,10 @@ export function NewsDigest({ go }: { go: (t: Tab) => void }) {
   const appr = club ? pendingApproach(world, club.id) : null;
   const apprKey = appr ? `${appr.player.id}|${appr.date}` : null;
   const [laterAppr, setLaterAppr] = useState<string | null>(null);
+  // Meldung des Sportdirektors (Z-4)
+  const reps = club ? openReports(world, club.id) : [];
+  const repKey = reps.length ? reps.map((r) => r.playerId).join(',') : null;
+  const [laterRep, setLaterRep] = useState<string | null>(null);
 
   if (held || simulating) return null;
 
@@ -74,10 +79,12 @@ export function NewsDigest({ go }: { go: (t: Tab) => void }) {
     const groups = ORDER.map((g) => [g, list0.filter((n) => NEWS_TOPIC[n.topic].group === g)] as const).filter(([, l]) => l.length);
     const close = () => { setItems([]); if (away) readAwayPost(); };
     const title = away ? 'Urlaubspost' : 'Neues aus dem Verein';
+    const needs = away && club && world.offseason ? uncoveredNeeds(world, club.id, OFFSEASON_PHASES[world.offseason.phase]?.newSeason ? world.season : world.season + 1) : [];
     return (
       <Sheet onClose={close} label={title} wide>
         <h2 className="digest-title">{title}</h2>
         {away && <p className="muted small">Was zwischen dem {formatDate(away)} und dem {formatDate(world.date)} passiert ist{post.length ? '' : ': nichts Besonderes – ruhige Tage'}.</p>}
+        {away && needs.length > 0 && <p className="alert small">Offene Stellen für die neue Saison ohne Suchauftrag: {needs.map((n) => `${n.label} (${n.missing})`).join(', ')} – Suchaufträge unter Kader › Planer.</p>}
         <div className="digest">
           {groups.map(([g, list]) => (
             <section key={g} className="digest-group">
@@ -118,6 +125,17 @@ export function NewsDigest({ go }: { go: (t: Tab) => void }) {
         <ApproachCard />
         <div className="st-row">
           <button className="btn ghost" onClick={() => setLaterAppr(apprKey)} data-tip="Die Anfrage bleibt im Reiter Nachwuchs › Übersicht – nach zwei Wochen entscheidet der Nachwuchsleiter.">Später entscheiden</button>
+        </div>
+      </Sheet>
+    );
+  }
+  // Z-4: Meldung des Sportdirektors (eigenes Fenster, bis „Gesehen“ oder „Später“)
+  if (repKey && repKey !== laterRep) {
+    return (
+      <Sheet onClose={() => setLaterRep(repKey)} label="Meldung des Sportdirektors" wide>
+        <DirectorReportCard onDone={() => setLaterRep(repKey)} />
+        <div className="st-row">
+          <button className="btn ghost" onClick={() => setLaterRep(repKey)} data-tip="Die Treffer stehen weiter bei den Suchaufträgen (Kader › Planer).">Später</button>
         </div>
       </Sheet>
     );

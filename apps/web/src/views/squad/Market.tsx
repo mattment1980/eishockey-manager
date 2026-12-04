@@ -9,6 +9,18 @@ import { PlayerName, useUi } from '../../ui.tsx';
 import { NATION_LABEL } from '../../labels.ts';
 import { useStoredFilter, activeCount, matchesBasic, matchesView, talentEstimate, nationCounts, QuickFilters, FilterPanel, SortSelect } from '../../components/PlayerFilters.tsx';
 import { Scene } from '../../components/Scene.tsx';
+import { directorOf, DIRECTOR } from '@ehm/core';
+import type { Search } from '@ehm/schema';
+import type { PlayerFilter } from '../../components/PlayerFilters.tsx';
+
+/** Aktuelle Filterung als Suchauftrag (Z-4) */
+function searchFromFilter(f: PlayerFilter): Partial<Search> {
+  return {
+    positions: f.positions, origin: f.origin, ageMax: f.ageMax, overallMin: f.overallMin,
+    attrs: f.attrs.filter((a) => a.min).slice(0, 2).map((a) => ({ key: a.key.startsWith('g.') ? a.key.slice(2) : a.key, min: a.min })),
+    maxSalary: f.maxSalary,
+  };
+}
 
 /** Auswahl im Ligenbaum */
 type Node =
@@ -18,7 +30,8 @@ type Node =
 const sameNode = (a: Node, b: Node) => JSON.stringify(a) === JSON.stringify(b);
 
 export function Market() {
-  const { world, club, clubById, toggleScoutLeague } = useStore();
+  const { world, club, clubById, toggleScoutLeague, addSearch } = useStore();
+  const [saved, setSaved] = useState<string | null>(null);
   const [node, setNode] = useState<Node>({ k: 'available' });
   // Ligenbaum: aufgeklappte Ligen (Start: die eigene)
   const [openLeagues, setOpenLeagues] = useState<Set<string>>(() => new Set(club ? [club.leagueId] : []));
@@ -153,6 +166,17 @@ export function Market() {
         <button className="btn" onClick={() => setShowFilters((x) => !x)}>Filter{activeFilters ? ` (${activeFilters})` : ''} {showFilters ? '▲' : '▼'}</button>
         <SortSelect f={f} setF={setF} />
       </div>
+      {club && directorOf(world, club.id) && activeFilters > 0 && (
+        <div className="row-gap small">
+          <button className="btn ghost small" data-tour="market-search"
+            disabled={(world.scouting[club.id]?.searches.length ?? 0) >= DIRECTOR.MAX_SEARCHES}
+            data-tip="Der Sportdirektor sucht dauerhaft nach Spielern zu diesem Filter (Position, Herkunft, Höchstalter, Mindeststärke, bis zu zwei Mindestwerte, Höchstgehalt) und meldet fertig gescoutete Treffer."
+            onClick={() => { addSearch(searchFromFilter(f)); setSaved('Als Suchauftrag gespeichert (Kader › Planer).'); }}>
+            Als Suchauftrag speichern
+          </button>
+          {saved && <span className="muted">{saved}</span>}
+        </div>
+      )}
       {showFilters && <FilterPanel f={f} setF={setF} nations={nations} world={world} />}
       <p className="muted small">{list.length} Spieler gefunden</p>
       <section className="card flush" data-tour="market-list">

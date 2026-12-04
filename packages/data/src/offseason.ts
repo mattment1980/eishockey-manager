@@ -1,5 +1,5 @@
 import type { World } from '@ehm/schema';
-import { humanComp, resetTried, decideDueApproaches, finishVenueBuilds, aiVenueSummer, marketDay, addDays, onOrAfter, summerOf, setSummer, summerClubs, inCamp, campDaysInWeek, campWindow, campAutoBook, closeMonthsBetween, mondayOf, SUMMER, developSummerStep, rollApproaches, expireTempUps, isHuman } from '@ehm/core';
+import { humanComp, resetTried, decideDueApproaches, finishVenueBuilds, aiVenueSummer, marketDay, addDays, onOrAfter, summerOf, setSummer, summerClubs, inCamp, campDaysInWeek, campWindow, campAutoBook, closeMonthsBetween, mondayOf, SUMMER, developSummerStep, rollApproaches, expireTempUps, isHuman, scoutingRound, openReports } from '@ehm/core';
 import type { PhaseReport } from '@ehm/schema';
 import { OffseasonSchema } from '@ehm/schema';
 import {
@@ -91,6 +91,8 @@ export function offseasonDay(world: World): World {
   w = marketDay(w, world.date);
   w = healInjuries(w, next);
   w = finishVenueBuilds(w, next);
+  // Z-4: Scouts und Sportdirektor arbeiten auch im Sommer (wöchentlich montags)
+  if (mondayOf(next) === next) w = scoutingRound(w, next, []);
   if (OFFSEASON_PHASES[cur].newSeason) {
     // neue Saison (ab 01.08.): Monatsabschluss, Training einmal je Woche (Camp-Tage zählen anderthalbfach), Trainingslager
     w = closeMonthsBetween(w, world.date, next, () => null);
@@ -137,6 +139,8 @@ export function advanceSummerToNext(world: World, clubId: string): World {
     if (i > 0 && summerOf(w, clubId).tests.some((t) => !t.result && t.date === next && !inCamp(w, clubId, t.date))) break;
     // Trainingslager beginnt morgen: anhalten (Ereignisse)
     if (i > 0 && summerOf(w, clubId).camp.start === next && !summerOf(w, clubId).camp.events.length) break;
+    // Meldung des Sportdirektors (Z-4): am Tag der Meldung anhalten
+    if (i > 0 && openReports(w, clubId).length > openReports(world, clubId).length) break;
     // Frist der Kadereinteilung Nachwuchs: am Vortag anhalten
     if (i > 0 && OFFSEASON_PHASES[cur].newSeason && next === youthDeadline(w)) break;
     w = offseasonDay(w);

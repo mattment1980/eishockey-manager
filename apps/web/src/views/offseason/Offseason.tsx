@@ -1,4 +1,4 @@
-import { talkDone, restructureStatus, OFFSEASON_PHASES, phaseDate, regularTable, formatDate, youthOf, TEST, pressQuestions, expiringStaff, compOf, importSurplus, addDays, summerOf } from '@ehm/core';
+import { talkDone, uncoveredNeeds, directorOf, daysBetween, SUMMER, restructureStatus, OFFSEASON_PHASES, phaseDate, regularTable, formatDate, youthOf, TEST, pressQuestions, expiringStaff, compOf, importSurplus, addDays, summerOf } from '@ehm/core';
 import { PageHelp } from '../../guide.tsx';
 import { offseasonPhase, milestoneDate, galaDate, youthDeadline } from '@ehm/data';
 import { simSummerNext, simSummerDay } from '../../worker.ts';
@@ -16,6 +16,7 @@ import { MediaDay, CampBooking } from './MediaDay.tsx';
 import { CampEvents } from './CampEvents.tsx';
 import { SummerPlans } from './SummerPlans.tsx';
 import { Combine } from './Combine.tsx';
+import { SearchChip } from '../../components/SearchChip.tsx';
 import { Planning as YouthPlanning } from '../youth/YouthView.tsx';
 
 /** Saisonwechsel: Kaderplanung Nachwuchs (S-01, Z-3: Jahrgang am 01.08., Frist 10.08.) – kompakt, Details im Reiter Nachwuchs › Talente */
@@ -134,6 +135,8 @@ export function Offseason() {
     tasks.push({ label: 'Reihen und Taktik für die Saison einstellen', done: true, note: 'spielen sich im Trainingslager und in den Testspielen ein' });
   }
   const openTasks = tasks.filter((t) => !t.done);
+  // Z-4: Hinweis vor langen Sprüngen – offene Kaderstellen ohne Suchauftrag
+  const needs = uncoveredNeeds(world, club.id, ph.newSeason ? world.season : world.season + 1);
   // Erreicht der Schritt den nächsten Meilenstein, übernehmen offene Aufgaben Co-Trainer und Vorstand – vorher nachfragen
   const testBefore = (summerOf(world, club?.id).tests ?? []).some((t) => !t.result && t.date > nextDay && (!target || t.date < target));
   const go = (oneDay: boolean) => {
@@ -156,11 +159,15 @@ export function Offseason() {
           <span className="muted small">heute {formatDate(ticker ?? world.date)}{next && target ? ` · als Nächstes: ${next.name} am ${formatDate(target)}` : ''}{phase === 0 && galaDate(world) ? ` · Ligagala ${formatDate(galaDate(world)!)}` : ''}{firstGame ? ` · erster Spieltag ${formatDate(firstGame)}` : ''}</span>
         </div>
         <div className="cockpit-actions">
+          <SearchChip />
           {openTasks.length > 0 && <span className="tag down" data-tip={openTasks.map((t) => t.label).join(' · ')}>{openTasks.length} {openTasks.length === 1 ? 'Aufgabe' : 'Aufgaben'} offen</span>}
           <button className="btn primary" onClick={onNext} disabled={simulating} data-tip="Die Tage laufen (Markt, Heilung, Baustellen) bis zum nächsten Termin der Sommerpause oder bis zu deinem nächsten Testspiel.">{confirm ? 'Trotzdem weiter' : simulating ? 'Tage laufen …' : nextLabel}</button>
           {next && <button className="btn" onClick={() => go(true)} disabled={simulating} data-tip="Genau einen Tag weiter">1 Tag</button>}
         </div>
       </div>
+      {needs.length > 0 && (!target || daysBetween(world.date, target) >= SUMMER.AWAY_DAYS) && (
+        <p className="alert small" data-tour="so-needs">Offene Stellen für die neue Saison ohne Suchauftrag: {needs.map((n) => `${n.label} (${n.missing})`).join(', ')}. {directorOf(world, club.id) ? 'Der Sportdirektor sucht nur mit Auftrag (Kader › Planer).' : 'Ohne Sportdirektor sucht niemand für dich (Staff › Markt).'}</p>
+      )}
       {confirm && <p className="alert small">Noch offen: {openTasks.map((t) => t.label).join(', ')}. Wenn du weitergehst, übernehmen Co-Trainer, Vorstand und Pressestelle mit Standardentscheidungen.</p>}
 
       <div className="summer-cal" data-tour="so-calendar">

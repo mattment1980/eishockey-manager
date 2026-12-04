@@ -4,7 +4,7 @@ import {
   type World, type Player, type Position, type Staff, type Club, type Trait, type TraitId,
   type SkaterAttribute, type GoalieAttribute, type StaffRole, type Manager, type League,
 } from '@ehm/schema';
-import { askingSalary, ROLE_MAIN, STAFF_QUALITY, staffQualityFor, SALARY, salaryOn, strengthPayFactor, SPONSOR_WORK, AI_BUSINESS, beginSeasonFinances, hash01, payFactorOf, Rng, clamp, autoMatchplan, beginSeason, seedChemistry, seedFamiliarity, seedDevRef, staffSalary, ensureSponsors, ensureStadium, perkCost, startFanBase, cityClassOf, CATCHMENT, ST, newFace } from '@ehm/core';
+import { askingSalary, ROLE_MAIN, STAFF_QUALITY, staffQualityFor, SALARY, salaryOn, strengthPayFactor, SPONSOR_WORK, AI_BUSINESS, beginSeasonFinances, hash01, payFactorOf, Rng, clamp, autoMatchplan, beginSeason, seedChemistry, seedFamiliarity, seedDevRef, staffSalary, ensureSponsors, ensureStadium, perkCost, startFanBase, cityClassOf, CATCHMENT, ST, newFace, DIRECTOR, levelOfClub } from '@ehm/core';
 import { DEFAULT_TACTICS, EMPTY_MARKET, makeContract, TrainingSchema, ClubBackerSchema, ClubAcademySchema, ClubEventsSchema, ClubSponsorsSchema, ClubStadiumSchema, ClubVenueSchema, ClubBusinessSchema, ClubMagazineSchema, type Tactics } from '@ehm/schema';
 import { NAMES, IMPORT_ORIGINS } from './names.ts';
 import { COUNTRY_DE, CLUBS_DEL2_MODEL, BUDGET_BY_PROFILE, type ClubTemplate } from './del2.ts';
@@ -380,7 +380,7 @@ export class WorldGenerator {
     const ratings = {
       tactics: rt(coach), motivation: rt(coach || role === 'athleticsCoach'), discipline: rt(coach || role === 'equipmentManager'),
       development: rt(coach || role === 'goalieCoach' || role === 'youthCoach' || role === 'athleticsCoach'),
-      scouting: rt(role === 'scout'), medical: rt(medicalRole), business: rt(role === 'manager' || role === 'sponsorManager'),
+      scouting: rt(role === 'scout' || role === 'sportsDirector'), medical: rt(medicalRole), business: rt(role === 'manager' || role === 'sponsorManager'),
     };
     return {
       id: this.id('s'),
@@ -487,7 +487,7 @@ function shiftPlayer(p: Player, d: number): Player {
 
 export const MEDICAL_ROLES: StaffRole[] = ['doctor', 'physio', 'athleticsCoach'];
 /** Rollen, die es auf dem Staff-Markt gibt */
-export const MARKET_ROLES: StaffRole[] = ['headCoach', 'assistantCoach', 'goalieCoach', 'youthCoach', 'scout', 'doctor', 'physio', 'athleticsCoach', 'manager', 'sponsorManager', 'equipmentManager'];
+export const MARKET_ROLES: StaffRole[] = ['headCoach', 'assistantCoach', 'goalieCoach', 'youthCoach', 'scout', 'doctor', 'physio', 'athleticsCoach', 'manager', 'sponsorManager', 'equipmentManager', 'sportsDirector'];
 /** freie Staff-Leute je Rolle auf dem Markt */
 const POOL_PER_ROLE = 4;
 
@@ -508,9 +508,12 @@ export function ensureStaff(world: World): World {
   const keeperClubs = world.clubs.filter(wantsKeeper);
   const wantsGm = (c: World['clubs'][number]) => c.controller.type === 'ai' && !!c.matchplan && !has(c.id, 'manager') && hash01(`${world.seed}:gf:${c.id}`) < AI_BUSINESS.GM_SHARE;
   const gmClubs = world.clubs.filter(wantsGm);
+  // Sportdirektor (Z-4): Anteil der KI-Vereine je Liga-Stufe (1. Liga alle); der Mensch entscheidet selbst
+  const wantsSd = (c: World['clubs'][number]) => c.controller.type === 'ai' && !!c.matchplan && !has(c.id, 'sportsDirector') && hash01(`${world.seed}:sd:${c.id}`) < (DIRECTOR.AI_SHARE[levelOfClub(world, c.id)] ?? 0);
+  const sdClubs = world.clubs.filter(wantsSd);
   const free = (role: StaffRole) => world.staff.filter((x) => !x.contract && x.role === role).length;
   const poolMissing = MARKET_ROLES.some((r) => free(r) < POOL_PER_ROLE);
-  if (!missingClubs.length && !poolMissing && !spmClubs.length && !keeperClubs.length && !gmClubs.length) return world;
+  if (!missingClubs.length && !poolMissing && !spmClubs.length && !keeperClubs.length && !gmClubs.length && !sdClubs.length) return world;
   const gen = new WorldGenerator({ seed: world.seed + world.staff.length * 31 + world.season, season: world.season, idPrefix: `x${world.staff.length.toString(36)}-`, takenNames: namesInUse(world) });
   const budgets = world.clubs.map((c) => c.finances.budget);
   const lo = Math.min(...budgets), hi = Math.max(...budgets);
@@ -523,6 +526,7 @@ export function ensureStaff(world: World): World {
   for (const c of spmClubs) added.push(gen.staffMember('sponsorManager', c.id, staffQualityFor(c.finances.budget), world.season + 1));
   for (const c of gmClubs) added.push(gen.staffMember('manager', c.id, staffQualityFor(c.finances.budget), world.season + 1));
   for (const c of keeperClubs) added.push(gen.staffMember('equipmentManager', c.id, staffQualityFor(c.finances.budget), world.season + 1));
+  for (const c of sdClubs) added.push(gen.staffMember('sportsDirector', c.id, staffQualityFor(c.finances.budget), world.season + 1));
   for (const r of MARKET_ROLES) {
     const n = POOL_PER_ROLE - free(r);
     for (let i = 0; i < n; i++) added.push(gen.staffMember(r, null, 60 + i * 22, world.season));

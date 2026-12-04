@@ -512,3 +512,16 @@ table.stats.plans th:first-child, table.stats.plans td:first-child { width: 3rem
 .ez-archive-head .mag-name { font-size: 2.4rem; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7); }
 .ez-archive-claim { color: #e6eef9; font-size: 0.85rem; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8); }
 .ez-author-img { background-size: cover; }
+
+/* Z-4: Suchaufträge (Kader › Planer), Meldung des Sportdirektors, Chip in der Wochenleiste */
+.searches .search-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.searches .search-list > li { padding: 8px 10px; background: rgba(255, 255, 255, 0.03); border-left: 3px solid var(--ice); display: grid; gap: 4px; }
+.searches .search-list > li.paused { opacity: 0.55; border-left-color: var(--line); }
+.search-form { display: grid; gap: 8px; padding: 10px; margin: 8px 0; border: 1px solid var(--line); background: var(--panel); }
+.search-form .sf-row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.search-form .input.num { width: 5.5em; }
+.director-report .dr-list { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 6px; }
+.dr-row { display: grid; grid-template-columns: auto 1fr auto auto auto auto; gap: 10px; align-items: center; padding: 6px 8px; background: rgba(255, 255, 255, 0.03); }
+.dr-who { display: grid; }
+@media (max-width: 640px) { .dr-row { grid-template-columns: auto 1fr auto; } .dr-sal, .dr-row .talent { display: none; } }
+.tag.wk-search { cursor: pointer; border: 1px solid var(--ice); color: var(--ice); background: transparent; }
