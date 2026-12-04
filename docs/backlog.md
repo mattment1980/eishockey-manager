@@ -42,7 +42,7 @@ Stand: 04.12.2026, nach Z-5 · Erledigtes steht im `CHANGELOG.md`, Konzepte in d
 
 **X-17 Aufräum-Block** (Architektur-Review 4, Projekt `architektur-review-4.md`; Entscheidung Matthias 04.12.2026: vor W-15 und S-22; reine Umbauten, Fingerabdruck bleibt gleich):
 - **X-17a** Tote Teile, Zielwerte an eine Stelle, `policyOf` überall, Doku kürzen · S — online 04.12.2026 (Rücksprungpunkt `release/v1.20`)
-- **X-17b** Eingaben an einer Stelle (`data/commandList.ts`, `runCommand`) mit Vereinsprüfung; Nachschlage-Helfer `clubOf`/`rosterOf` · M–L — gebaut 04.12.2026, Zweig `aufraeumen-2`, wartet auf „Deploy“. Rest: `prepareMatchday`, `coachTalks`, `lastChance` bestimmen den Verein noch selbst (für mehrere Manager umstellen); Fehlermeldungen der Eingaben in der Oberfläche anzeigen (heute still verworfen)
+- **X-17b** Eingaben an einer Stelle (`data/commandList.ts`, `runCommand`) mit Vereinsprüfung; Nachschlage-Helfer `clubOf`/`rosterOf` · M–L — online 04.12.2026 (Rücksprungpunkt `release/v1.21`). Rest: `prepareMatchday`, `coachTalks`, `lastChance` bestimmen den Verein noch selbst (für mehrere Manager umstellen); Fehlermeldungen der Eingaben in der Oberfläche anzeigen (heute still verworfen)
 - **X-17c** `seasonTransition` (`data/transition.ts`) in benannte Schritte zerlegen; Prüfskripte ausmisten (je Skript: ersetzt durch `pnpm simlab` oder eigene Aufgabe – Liste an Matthias vor dem Löschen) · M
 - Mit dem jeweiligen Paket, nicht im Block: `LiveMatch`, `Matchday`, `narrator.read` zerlegen; Programm in Teilen laden (App-Version); `'DE'` → `homeNation` als erster Schritt von S-22; Feld `investments.marketing` beim nächsten Formatwechsel streichen
 

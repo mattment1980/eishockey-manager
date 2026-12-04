@@ -4,7 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
-- 04.12.2026 **Aufräumen, Schritt 2 (X-17b, Architektur-Review 4)** (Zweig `aufraeumen-2`, **nicht online**; reiner Umbau, Spielverhalten unverändert):
+- 04.12.2026 **Aufräumen, Schritt 2 (X-17b, Architektur-Review 4)** (online 04.12.2026, Zweig `aufraeumen-2`, Rücksprungpunkt `release/v1.21`; reiner Umbau, Spielverhalten unverändert):
   - **Alle Eingaben an einer Stelle:** `packages/data/src/commandList.ts` mit `COMMANDS` (85 Eingaben), `runCommand(world, clubId, name, …)` und einheitlichem Ergebnis `{ world, error?, reply }`. Die Regeln bleiben in ihren Teilsystemen; die Liste gibt ihnen eine Form.
   - **Vereinsprüfung** für die 13 Eingaben, die bisher keinen Verein bekamen (`releaseYouth`, `signYouth`, `tempUp`, `sendDown`, `extendUp`, `setPlan`, `startRetrain`, `cancelRetrain`, `answerTalk`, `answerReview`, `releaseStaff`, `extendStaff`, `setStaffLeave`): fremde Spieler, fremder Staff und fremde Gespräche werden abgelehnt, die Welt bleibt unverändert.
   - **Store:** alle Aktionen laufen über `cmd('name')` (`store/types.ts`); die vier Aktionsdateien enthalten nur noch die Zuordnung, keine Aufrufe von `core` mehr. Namen und Aufrufe in der Oberfläche unverändert.
