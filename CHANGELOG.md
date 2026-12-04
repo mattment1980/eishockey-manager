@@ -4,7 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
-- 04.12.2026 **Simulationsumgebung, Lieferung 5: Vereins-Rechner und Strategien mit Regeln** (Zweig `sim-rechner`, **nicht online**; reines Werkzeug, Spiel unverändert):
+- 04.12.2026 **Simulationsumgebung, Lieferung 5: Vereins-Rechner und Strategien mit Regeln** (online 04.12.2026, Zweig `sim-rechner`, Rücksprungpunkt `release/v1.18`; reines Werkzeug, Spiel unverändert):
   - **`pnpm simlab verein plan`** (`packages/sim/src/plan.ts`): Plan gegen Ist je Liga und Buchungsart – Saisonkalkulation zum Saisonstart gegen die Abschlussbilanz, je Verein und Saison in Tsd. €, Intervall über Welten, Anteil der Vereine mit Verlust, Nutzung des Gehaltsrahmens.
   - **`pnpm simlab verein lauf`**: ein Verein über viele Jahre bei vorgegebenem Tabellenplatz (feste Siegquote, `forcedPlayer`); Verlauf und Trend von Fanbasis, Auslastung, Ertrag, Etat, Jahresüberschuss, Kontostand – zeigt, ob und wo sich ein Gleichgewicht einstellt.
   - **`pnpm simlab verein tornado`**: jede Stellschraube einer Katalog-Gruppe an beide Enden ihrer Prüfspanne, Wirkung auf die Zielkennzahlen gepaart je Welt, sortiert nach Spanne.
