@@ -11,7 +11,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
   - **Sommerpläne nur noch athletisch:** Kraft, Schnelligkeit, Ausdauer, Beweglichkeit, Regeneration; Torhüter Reflexe, Beweglichkeit.
   - **Nachwuchs am 01.08., Kadereinteilung U17/U20 bis 10.08.** (`SUMMER.YOUTH_DEADLINE`, „Weiter“ hält am Vortag; `signYouth` mit Startsaison); Sommerfenster der Abwerbung öffnet beim Abflug in den Urlaub.
   - **Labor (schnell, 2 Welten × 3 Saisons):** Z-3 gegen `main` 38 → 38 Kennzahlen im Ziel, Stärke-Drift Liga 1/2/3 −0,36/−0,04/−0,04 → −0,39/−0,07/−0,03; Varianten `REVIEW_WEIGHT` 0,85/1,2 und S-23 aus nur Rauschen → `REVIEW_WEIGHT` bleibt 1. Neue Labor-Stellschrauben `DEV.REVIEW_WEIGHT`, `DEV.GRADE_*`, `DEV.DRIVE_PER_MORALE`.
-  - **Prüfung:** PRUEFUNG
+  - **Prüfung:** `pnpm check:full --save`: 243 Tests grün (3 übersprungen: Migration); Kennzahlen gleich bis auf Ø Spielerstärke Liga 1/2/3 +0,06/+0,03/+0,04 (S-23-Zusatzzuwachs), Liga 1 Auslastung 86,5 % knapp über Ziel wie vorher; Fingerabdruck und Kennzahlen neu gespeichert. Oberfläche per Bildschirmfotos geprüft (Saisonbewertung, Exit-Gespräch, Leistungstest).
 
 - 04.12.2026 **Z-2b Sommer je Verein** (online 04.12.2026, Zweig `z2b-sommer-verein`, Rücksprungpunkt `release/v1.08`; **neues Spielstand-Format v26, ohne Migration**):
   - **Sommer-Zustand am Verein** (`Club.summer`, Schema `ClubSummerSchema`, Helfer `core/summerState.ts`: `summerOf`, `setSummer`): Exit-Gespräche, Vorstand, Medientag, Camp, Testspiele, Sommerpläne, Staff-Gespräche, Kapitänswahl, Ausländer-Abgabe, Berichte. `World.offseason` hält nur noch Phase und Kader-Schnappschuss (Leitplanke Multiplayer). Eingaben mit `clubId` (`scheduleTest`, `removeTest`, `setVacation`, `bookCamp`, `toggleImportRelease`).
