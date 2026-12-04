@@ -8,7 +8,7 @@ import { Scene } from '../Scene.tsx';
 import { PhaseReportCard } from '../PhaseReportCard.tsx';
 import { ExitWindow } from './ExitWindow.tsx';
 import { PlanWindow } from './PlanWindow.tsx';
-import { TestDayShow } from '../testday/TestDayShow.tsx';
+import { ReturnWindow } from './ReturnWindow.tsx';
 import { ClubFinale, LeagueAwards } from '../../views/offseason/SeasonFinale.tsx';
 import { SeasonSummary, YouthPlanningCard } from '../../views/offseason/Offseason.tsx';
 import { BoardMeeting } from '../../views/offseason/BoardMeeting.tsx';
@@ -35,7 +35,7 @@ function TerminWindow({ t, onClose }: { t: SummerTermin; onClose: () => void }) 
   const reports = summerOf(world, club?.id).reports ?? {};
   if (t.id === 'talks') return <ExitWindow onClose={onClose} />;
   if (t.id === 'plans') return <PlanWindow onClose={onClose} />;
-  if (t.id === 'return') return <TestDayShow kind="athletic" onClose={onClose} />;
+  if (t.id === 'return') return <ReturnWindow onClose={onClose} />;
   const head = (sub?: string): ReactNode => (
     <>
       {SCENE[t.id] && <Scene img={SCENE[t.id]!} className="card-scene" />}

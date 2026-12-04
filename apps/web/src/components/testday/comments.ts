@@ -153,6 +153,74 @@ export function youthComment(p: Player, starsMid: number | null, seed: string): 
   ], seed), p, extra);
 }
 
+const F = {
+  diva: [
+    '{vorname} ist beleidigt in den Urlaub gefahren – und mit ein paar Kilo zu viel zurückgekommen. Das sieht man in jeder Station.',
+    'Ehrlich gesagt: {name} hat den Sommer verbummelt. Die Waage hat mehr gezeigt, als mir lieb ist.',
+    '{name} wirkte schon beim Einchecken lustlos. So schlecht vorbereitet habe ich ihn noch nicht erlebt.',
+  ],
+  lazy: [
+    '{name} ist mit ein paar Kilo zu viel aus dem Urlaub gekommen. Das kostet ihn in den Tests Prozente.',
+    'Bei {vorname} hat man gesehen, dass der Sommer eher Urlaub als Vorbereitung war. Die Spritzigkeit fehlt.',
+    '{name} hat sich den Sommer über zu wenig bewegt. Die Ausdauer ist nicht da, wo sie sein müsste.',
+  ],
+  restDown: [
+    '{vorname} hat sich im Sommer richtig erholt – vielleicht ein bisschen zu richtig. Ein paar Kilo mehr, die Grundlage fehlt.',
+    'Man merkt, dass {name} ohne Plan in den Urlaub ist. Erholt ja, aber körperlich ist er einen Schritt zurück.',
+  ],
+  restOld: [
+    'Bei {name} war Erholung die richtige Entscheidung. Er kommt frisch zurück, auch wenn die Werte langsam nachlassen.',
+    '{vorname} hat den Sommer genutzt, um den Körper zu schonen. In seinem Alter ist das nicht verkehrt.',
+  ],
+  restOk: [
+    '{name} kommt erholt und frisch zurück. Die Akkus sind voll, die Werte stimmen.',
+    '{vorname} hat abgeschaltet und ist trotzdem in ordentlicher Verfassung. Daraus lässt sich im Camp etwas machen.',
+  ],
+  planGreat: [
+    '{name} hat seinen Plan ({plan}) durchgezogen wie ein Uhrwerk. Das zeigen auch die Messwerte.',
+    'Bei {vorname} sieht man jede Trainingseinheit aus dem Sommer. Topfit, genau so stelle ich mir das vor.',
+    '{name} kam als Erster zum Test und war in Topform. Der Sommerplan hat voll eingeschlagen.',
+  ],
+  planOk: [
+    '{name} hat sich an den Plan ({plan}) gehalten. Solide, ohne große Ausreißer.',
+    '{vorname} hat seine Hausaufgaben gemacht. Kein Feuerwerk, aber eine gute Basis.',
+  ],
+  planOld: [
+    '{name} hat im Sommer ordentlich gearbeitet, aber gegen das Alter kommt auch der beste Plan nicht ganz an.',
+    'Den Willen kann man {vorname} nicht absprechen. Der Körper macht trotzdem nicht mehr alles mit.',
+  ],
+  planDown: [
+    '{name} hatte einen Plan ({plan}), aber umgesetzt hat er ihn offenbar nur halb. Die Werte sind schwächer als im Vorjahr.',
+    'Bei {vorname} passt das Ergebnis nicht zum Plan. Da hat im Sommer etwas gefehlt.',
+  ],
+  motivated: [
+    '{name} war nach dem Gespräch im Frühjahr wie ausgewechselt. So viel Biss habe ich im Sommer selten gesehen.',
+    '{vorname} brennt. Man merkt, dass er etwas beweisen will – die Werte sind entsprechend.',
+  ],
+  newbie: [
+    '{name} ist zum ersten Mal bei uns im Test. Ein guter erster Eindruck, wir kennen ihn jetzt genauer.',
+    'Erster Leistungstest für {vorname} bei uns. Jetzt wissen wir, wo wir mit ihm stehen.',
+  ],
+} as const;
+
+/** Kommentar des Athletiktrainers vor den Messwerten (Z-6): erzählt, wie der Spieler den Sommer verbracht hat */
+export function fitnessComment(p: Player, l: Line, age: number, seed: string, planName = ''): string {
+  const d = (Math.round(l.after) - Math.round(l.before)) / 10; // wie angezeigt (eine Nachkommastelle)
+  const r = new Set(l.reasons);
+  const rest = r.has('entspannt');
+  const old = age >= (p.position === 'G' ? 33 : 31) || (r.has('alter') && d < 0.2);
+  let pool: readonly string[];
+  if (r.has('diva') && d < 0.2) pool = F.diva;
+  else if ((r.has('unmotiviert') || r.has('form-')) && d < 0.2) pool = F.lazy;
+  else if (r.has('neu')) pool = F.newbie;
+  else if (rest) pool = d <= (old ? -0.1 : -0.2) ? (old ? F.restOld : F.restDown) : F.restOk;
+  else if (d >= 0.3 && r.has('motiviert')) pool = F.motivated;
+  else if (d >= 0.3 || (r.has('form+') && d >= 0.1)) pool = F.planGreat;
+  else if (d <= (old ? -0.1 : -0.2)) pool = old ? F.planOld : F.planDown;
+  else pool = F.planOk;
+  return fill(pick([...pool], seed), p, { plan: planName || 'Sommerplan' });
+}
+
 /** Gründe der Entwicklung (Z-3) als kurze Schilder; `plan:<id>` = Sommerplan */
 const REASON: Record<string, { label: string; tone: 'top' | 'low' | ''; tip: string }> = {
   'noten+': { label: 'starke Noten', tone: 'top', tip: 'Notenschnitt deutlich über dem Ligaschnitt' },
@@ -169,7 +237,7 @@ const REASON: Record<string, { label: string; tone: 'top' | 'low' | ''; tip: str
   unmotiviert: { label: 'lustlos', tone: 'low', tip: 'Das Exit-Gespräch hat ihn eher gebremst' },
   diva: { label: 'Diva verbummelt', tone: 'low', tip: 'Beleidigt in den Urlaub – entsprechend der Sommer' },
   neu: { label: 'Neuzugang', tone: '', tip: 'Kam im Sommer, ohne Exit-Gespräch' },
-  urlaub: { label: 'Urlaub mit Plan', tone: 'top', tip: 'Individuelle Pläne für den Urlaub (Vorstandssitzung)' },
+  entspannt: { label: 'Urlaub ohne Plan', tone: '', tip: 'Hat im Sommer entspannt statt trainiert' },
   'form+': { label: 'Sommer genutzt', tone: 'top', tip: 'Hat den Sommer besonders gut genutzt' },
   'form-': { label: 'Sommer verschenkt', tone: 'low', tip: 'Hat den Sommer schlecht genutzt' },
 };

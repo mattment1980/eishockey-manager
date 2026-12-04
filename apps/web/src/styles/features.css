@@ -562,3 +562,14 @@ table.stats.plans th:first-child, table.stats.plans td:first-child { width: 3rem
 .sw-list li.seen b { color: var(--muted); }
 .termin-window .card-scene { margin: -4px 0 8px; }
 .sw-list li.sw-empty { display: block; background: none; padding: 0; }
+/* Z-6: Fenster Rückkehr (Combine-Stationen) */
+.rw-stations { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.rw-station { display: grid; gap: 2px; padding: 8px 10px; background: rgba(255, 255, 255, 0.03); border-top: 3px solid var(--line); opacity: 0.45; transition: opacity 0.2s ease; }
+.rw-station.on { opacity: 1; }
+.rw-station.on.up { border-top-color: var(--good); } .rw-station.on.up .small { color: var(--good); }
+.rw-station.on.down { border-top-color: var(--goal); } .rw-station.on.down .small { color: #fca5a5; }
+.rw-station b { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.rw-leaders { display: grid; gap: 4px; margin: 10px 0; }
+@media (max-width: 560px) { .rw-stations { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.rw-comment { margin: 4px 0 10px; animation: rw-in 0.35s ease both; }
+@keyframes rw-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
