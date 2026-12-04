@@ -4,7 +4,7 @@ Stand: 04.12.2026, nach Z-3 · Erledigtes steht im `CHANGELOG.md`, Konzepte in d
 
 | Fach | Inhalt | Stand |
 |---|---|---|
-| 1 Jetzt | in Arbeit (höchstens 3) | Z-4 fertig (wartet auf Deploy), danach Sommerpause-Überarbeitung Z-6 |
+| 1 Jetzt | in Arbeit (höchstens 3) | Z-4 online, als Nächstes Z-6 (vor Z-5) |
 | 2 Offene ToDos/Issues | Prio 1 | Paket „Kleinigkeiten“ voll (10 Punkte) |
 | 3 Balancing-Issues | Prio 2, Mängelliste für die große Balancing-Runde | 6 Themen, 1 Entscheidung offen |
 | 4 Als Nächstes | beschlossen, Reihenfolge fest | Zeit-Paket → W-15 → S-22 → Balancing-Runde |
@@ -34,9 +34,9 @@ Stand: 04.12.2026, nach Z-3 · Erledigtes steht im `CHANGELOG.md`, Konzepte in d
 
 **Z-3** Entwicklung in zwei Schritten (Saisonbewertung bei den Exit-Gesprächen mit Notenschnitt S-23, Leistungstest am 01.08. mit Combine, Sommer-Motivation aus dem Gespräch, Nachwuchs 01.08./Frist 10.08.) – online 04.12.2026 (Rücksprungpunkt `release/v1.09`).
 
-**Z-4** Sportdirektor + Suchaufträge, KI-Unschärfe, Scouting im Sommer – fertig auf Zweig `z4-sportdirektor`, wartet auf „Deploy“ (Rücksprungpunkt dann `release/v1.10`).
+**Z-4** Sportdirektor + Suchaufträge, KI-Unschärfe, Scouting im Sommer – online 04.12.2026 (Rücksprungpunkt `release/v1.10`).
 
-**Als Nächstes Z-6** Sommerpause im normalen Kalender (Test Matthias 04.12.2026, gemeinsam überarbeiten): Wochenleiste läuft im Sommer normal weiter statt alles in einer Woche zu verdichten; Saisonbewertung und Exit-Gespräch integriert in **einem** Fenster; Leistungstest + Combine als Fenster mit Aufdecken Spieler für Spieler (Messwert, Steigerung zum Vorjahr → daraus die Aufwertung); Saisonwechsel/Leistungstest-Termine auf mehrere Tage verteilt mit Eingaben in Fenstern (Pressekonferenz, Trikot, Dauerkarten …); Kadereinteilung U17/U20 als Fenster.
+**Als Nächstes Z-6** (vor Z-5, Matthias 04.12.2026: Z-5 baut darauf auf) Sommerpause im normalen Kalender (Test Matthias 04.12.2026, gemeinsam überarbeiten): Wochenleiste läuft im Sommer normal weiter statt alles in einer Woche zu verdichten; Saisonbewertung und Exit-Gespräch integriert in **einem** Fenster; Leistungstest + Combine als Fenster mit Aufdecken Spieler für Spieler (Messwert, Steigerung zum Vorjahr → daraus die Aufwertung); Saisonwechsel/Leistungstest-Termine auf mehrere Tage verteilt mit Eingaben in Fenstern (Pressekonferenz, Trikot, Dauerkarten …); Kadereinteilung U17/U20 als Fenster.
 
 *Beobachten (Balancing-Runde):* Z-4 Kennzahlen Liga 1 Saisonergebnis Ø 753 → 500 T€ (eine Welt; Labor nur −0,2 Prozentpunkte).
 
@@ -89,7 +89,7 @@ Mängelliste für die große Balancing-Runde (Fach 4, Schritt 4). Abweichungen a
 
 Fahrplan Matthias 03.12.2026, Zeit-Paket vorgezogen 04.12.2026. Schritte 1–3 je mit **Grobprüfung** (`check:full`, Labor `schnell`, kurzer Langzeit-Lauf: nichts kippt – keine Insolvenzwelle, Ligastärke stabil, Zuschauer plausibel); Abweichungen in Fach 3 notieren.
 
-1. **Zeit-Paket** · L — **T-20** Tagesschritt (Variante B) + **Sommerpause in Tagen statt Phasen** (Phasen werden Termine, gleiche Uhr ohne Spiele; Matthias: Phasen sind ein Bruch im Spiel) + **S-03** Sommer-Transfermarkt (Berater-Anrufe, Deadline Day, neue Staff-Rolle Sportdirektor mit Suchaufträgen) mit **S-26** und **S-23**. Konzept vollständig entschieden 04.12.2026 (Inhalte, Timing, Tagesschritte/Multiplayer): Projekt `sommerpause-neu.md`, Grundsätze in `docs/entscheidungen.md`; als Nächstes Lieferungen schneiden. Vorgezogen vor W-15/S-22 (Matthias 04.12.2026)
+1. **Zeit-Paket** · L — **T-20** Tagesschritt (Variante B) + **Sommerpause in Tagen statt Phasen** (Phasen werden Termine, gleiche Uhr ohne Spiele; Matthias: Phasen sind ein Bruch im Spiel) + **S-03** Sommer-Transfermarkt (Berater-Anrufe, Deadline Day, neue Staff-Rolle Sportdirektor mit Suchaufträgen) mit **S-26** und **S-23**. Konzept vollständig entschieden 04.12.2026 (Inhalte, Timing, Tagesschritte/Multiplayer): Projekt `sommerpause-neu.md`, Grundsätze in `docs/entscheidungen.md`; Lieferungen: Z-1, Z-2, Z-2b, Z-3, Z-4 online; offen Z-6 (Sommerpause im normalen Kalender), dann Z-5 (Deadline Day, Baustellen, Berater-Anrufe S-03/S-26). Vorgezogen vor W-15/S-22 (Matthias 04.12.2026)
 2. **W-15** Ruhe im Verein · L
 3. **S-22** Simulierte ausländische Ligen · L
 4. **Große Balancing-Runde** · L — Mängelliste = Fach 3

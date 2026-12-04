@@ -4,7 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
-- 04.12.2026 **Z-4 Sportdirektor und Suchaufträge** (Zweig `z4-sportdirektor`; Konzept Projekt `sommerpause-neu.md`, Entscheidungen Matthias 04.12.2026; **neues Spielstand-Format v28, ohne Migration**):
+- 04.12.2026 **Z-4 Sportdirektor und Suchaufträge** (online 04.12.2026, Zweig `z4-sportdirektor`, Rücksprungpunkt `release/v1.10`; Konzept Projekt `sommerpause-neu.md`, Entscheidungen Matthias 04.12.2026; **neues Spielstand-Format v28, ohne Migration**):
   - **Neue Staff-Rolle Sportdirektor** (`sportsDirector`, höchstens 1, Grundgehalt 80 T€, Staff-Markt; KI: 1. Liga alle, 2. Liga ≈ Hälfte, Oberliga ≈ Fünftel). Ohne Sportdirektor keine Suchaufträge.
   - **Suchaufträge** (`core/director.ts`, `ScoutingState.searches/queue/reports`): Kader › Planer (anlegen, ändern, Priorität, pausieren, löschen) oder im Markt „Als Suchauftrag speichern“; höchstens 5. Montags (Saison und Sommer) sucht der Sportdirektor unter Vereinslosen und auslaufenden Verträgen – Stärke/Mindestwerte nach Einschätzung der Scouts – und gibt je Auftrag bis zu 3 Kandidaten an die Scouts; Schub +15–50 % für alle Scouts. Ab Stufe 3 **Meldung** (Art `director`, eigenes Fenster mit „Verhandeln“, „Weiter“ hält an, keine Frist).
   - **Scouts arbeiten auch im Sommer** (montags).
