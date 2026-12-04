@@ -54,6 +54,8 @@ export const LAB_PARAMS: LabParam[] = [
   P('Auf- und Abstieg', 'PROMOTION.PHASE.1', 'Aufsteiger: Einnahmen 2. Jahr', 0, 1, 0.05, 'Anteil im zweiten Jahr'),
   P('Auf- und Abstieg', 'STRONG_IMPORTS.1.perSlot', 'Starke Ausländer Liga 1 je Lizenz', 0, 2, 0.1, 'Frische starke Ausländer zum Saisonwechsel je freier Lizenz in Liga 1'),
   P('Auf- und Abstieg', 'STRONG_IMPORTS.1.extra', 'Starke Ausländer Liga 1 extra', 0, 10, 1, 'Zusätzliche starke Ausländer für Liga 1'),
+  P('Markt', 'DIRECTOR.AI_BLUR', 'KI: Unschärfe beim Bewerten fremder Spieler', 0, 0.3, 0.01, 'Z-4: Wie stark sich KI-Vereine bei fremden Spielern verschätzen (Anteil der Stärke) – mehr = mehr Fehlkäufe'),
+  P('Markt', 'DIRECTOR.AI_BLUR_CUT', 'KI: Sportdirektor verkleinert die Unschärfe', 0, 1, 0.05, 'Z-4: Anteil der Unschärfe, den ein Spitzen-Sportdirektor wegnimmt'),
   P('Markt', 'MARKET_PRICE.REVERT', 'Rückkehr der Marktpreise', 0, 0.6, 0.05, 'Wie stark der Preis-Index je Sommer zum Grundniveau zurückgeht'),
   P('Markt', 'FREE_AGENTS.LEAVE_WEEK', 'Vereinslose wechseln ins Ausland', 0, 0.06, 0.005, 'Wochenchance, dass ein Vereinsloser den Markt verlässt'),
   P('Markt', 'SCARCITY.MAX', 'Knappheitsaufschlag höchstens', 0, 1, 0.05, 'Höchster Preisaufschlag für knappe Spielertypen'),
