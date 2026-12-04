@@ -19,7 +19,7 @@ export function PlayerProfile({ id, onClose }: { id: string; onClose: () => void
   const av = availability(world, p, club.id);
   const info = av.ok ? marketInfo(world, p, club.id) : null;
   const other = p.contract ? clubById.get(p.contract.clubId) : undefined;
-  const clubName = other ? <ClubName c={other} full /> : 'vereinslos';
+  const clubName = other ? <ClubName c={other} full /> : p.tryout ? `vereinslos (Tryout bis ${p.tryout.until.slice(8, 10)}.${p.tryout.until.slice(5, 7)}.)` : 'vereinslos';
   if (nego) return <Negotiation player={p} onClose={() => setNego(false)} />;
   // Offenes Angebot: immer zeigen, bis wann sich der Spieler entscheidet (S-13)
   const myOffer = world.market.offers.find((o) => o.playerId === p.id && o.clubId === club.id && o.status === 'open');

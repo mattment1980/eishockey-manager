@@ -1,3 +1,4 @@
+import { SiteStrip } from '../../components/SiteStrip.tsx';
 import type { Fixture, Club, TrainingUnit } from '@ehm/schema';
 import { useState, type CSSProperties } from 'react';
 import {
@@ -85,6 +86,7 @@ export function WeekStrip({ st, next, plan, ahead, today }: { st: WeekStatus; ne
 
   return (
     <>
+      <SiteStrip />
       <div className={`week-strip${plan ? ' planning' : ''}${ahead ? ' ahead' : ''}`} data-tour="week-termine">
         {days.map((d, i) => {
           const f = gameDay.get(d);

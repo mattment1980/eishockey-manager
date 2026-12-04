@@ -91,6 +91,8 @@ export const PlayerSchema = z.object({
   youth: PlayerYouthSchema.nullable().default(null),
   /** Statistik der abgeschlossenen Saisons (neueste zuletzt) */
   career: z.array(CareerSeasonSchema).default([]),
+  /** Z-5: Tryout bei einem Verein (vereinslos, trainiert dort mit; andere Vereine können ihn verpflichten) */
+  tryout: z.object({ clubId: z.string(), until: z.string() }).nullable().default(null),
   /** aktuelle Verletzung (null = gesund) */
   injury: InjurySchema.nullable().default(null),
   /** Verletzungshistorie (neueste zuletzt, höchstens 20) */

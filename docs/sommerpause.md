@@ -35,7 +35,13 @@ Die Sommerpause läuft in der Wochenansicht (`views/matchday/SummerWeek.tsx`) wi
 - **Echo (Feed und Meldungen):** Am Tag des Termins kommentieren Fans, Ultras, Spieler, Sponsoren und das Medienteam ihn (`core/summerEcho.ts` → `runFeed` mit Sommer-Modus: kein Alltag/Tabelle; Posts `termin.<id>` am Ende von `content/feed/posts.ts`, Bilder Paket 36), dazu eine Meldung (Art `summer`, Texte `content/feed/termine.ts`). Saisonabschlussfeier und Vorstandssitzung je nach Tabellenhälfte gut/schlecht. Montags im Sommer Posts zu Zu-/Abgängen und Verletzungen. Bereits kommentierte Termine: `Club.summer.echoed`.
 - **Combine:** Die Streuung der Messwerte ist zu 80 % fest je Spieler (`DEV.COMBINE_STABLE`), damit die Veränderung zum Vorjahr vor allem die Entwicklung im Sommer zeigt.
 
-## Entwicklung in zwei Schritten (Z-3, Matthias 04.12.2026)
+## Berater-Anrufe (Z-5, Matthias 04.12.2026; `core/agents.ts`, Erzeugung `data/agents.ts`, Stellschrauben `config/agents.ts`)
+
+- **Geheimtipp aus dem Ausland** (nur im Sommer, 2–4 je Sommer zwischen Exit-Gesprächen und 31.07.): neu erzeugter ausländischer Spieler; echte Qualität 15 % Schnäppchen (für die Liga ein echter Knaller), 70 % solide, 15 % Flop. Der Berater preist alle gleich an: Forderung = Marktgehalt × 0,75 / 1,15 / 1,7. Fenster mit Anpreisung, „Video“ (stärkste echte Werte) und Einschätzung der eigenen Scouts (Stufe 1–2 nach Qualität der Scouts). Wahl: **Vertrag** zur Forderung, **Tryout-Vertrag** (2 Monate, Preis = Forderung × 2 Monate × 2,5; die Kenntnis wächst bis zum Ende auf „genau“) oder absagen. Im Tryout bleibt er vereinslos: Vereine der Ligen bemerken ihn gelegentlich (6 % je Woche) und bieten normal, das Ausland schlägt je Woche mit 4 / 1,5 / 0,5 % zu. Ende des Tryouts → Fenster: zur Forderung verpflichten, neu verhandeln oder gehen lassen.
+- **Deutscher Vereinsloser** (immer mal wieder: montags 22 %, mindestens 3 Wochen Abstand; Saison bis zur Wechselfrist, Sommer immer): passend zu dünn besetzten Positionen, nicht zu schwach für die Liga; „Verhandeln“ öffnet die normale Verhandlung.
+- Jeder Anruf ist eine Entscheidung mit Frist (3 Tage, `openDecisions` Art `agent`), „Weiter“ hält am Tag des Anrufs. Keine Ablösen.
+
+ (Z-3, Matthias 04.12.2026)
 
 Der frühere große Sommerschritt (15.07.) ist geteilt und an zwei Ereignisse geknüpft (`core/development.ts`: `developSummerPart`, `developSummerStep`; Stellschrauben `config/development.ts`). Die monatlichen Schritte in der Saison bleiben unverändert.
 

@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react';
 import type { Player } from '@ehm/schema';
 import { PLAN_GROUPS, plansFor, planOf, isRestPlan, suggestTraining, ageOn, summerOf, talkDrive } from '@ehm/core';
 import { useStore } from '../../store.tsx';
+import { Scene } from '../Scene.tsx';
 import { Avatar } from '../Avatar.tsx';
 import { fmt1 } from '../../format.ts';
 
@@ -30,6 +31,7 @@ export function PlanWindow({ onClose }: { onClose: () => void }) {
     <div className="td-backdrop" role="dialog" aria-label="Sommerpläne">
       <div className="td-sheet wide xw-sheet pw-sheet">
         <button className="sheet-x" onClick={onClose} aria-label="Schließen">✕</button>
+        <Scene img="summer/sommerplan" className="xw-banner" />
         <div className="td-kicker">Vor dem Abflug in den Urlaub</div>
         <h2>Sommerpläne</h2>
         <p className="small">Wer soll im Sommer einfach abschalten, wer bekommt einen Trainingsplan mit? Entspannte Spieler kommen frischer zurück, wer trainiert, legt beim Leistungstest am 01.08. mehr zu. Der Co-Trainer hat alles vorbereitet.</p>

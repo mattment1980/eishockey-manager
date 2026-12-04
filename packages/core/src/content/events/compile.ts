@@ -15,7 +15,7 @@ import type { CampEvent } from '../../camp.ts';
 import type { TalkCtx, TalkTopic, TalkResult } from '../../exitTalks.ts';
 import { rolePromiseFor } from '../../positions.ts';
 import { realStars } from '../../youthPoach.ts';
-import type { Cond, PlayerFilter, Pick, OutcomeSpec, TextSpec, TerminSpec, RandomSpec, GameCond, ActionSpec, CampEventSpec, CampPick, TalkFactor, Num, TalkCond, TalkTopicSpec } from './format.ts';
+import type { Cond, PlayerFilter, Pick, OutcomeSpec, TextSpec, TerminSpec, RandomSpec, GameCond, ActionSpec, CampEventSpec, CampPick, TalkFactor, Num, TalkCond, TalkTopicSpec, SiteEventSpec } from './format.ts';
 import { HOOKS, ACTION_HOOKS } from './hooks.ts';
 
 export const playerName = (p?: Player) => (p ? `${p.firstName} ${p.lastName}` : 'ein Spieler');
@@ -269,6 +269,43 @@ export function compileTalk(s: TalkTopicSpec): TalkTopic {
         if (o.drive !== undefined) r.drive = num(o.drive, c);
         if (o.effects) r.effects = o.effects.map((e) => (e.kind === 'promise' ? { kind: 'promise', type: rolePromiseFor(c.p) } : e));
         return r;
+      },
+    })),
+  };
+}
+
+// ---------------------------------------------------------------- Baustellen-Ereignisse (Z-5)
+
+/** Ergebnis eines Baustellen-Ereignisses: Verzug in Tagen (negativ = früher fertig), Mehrkosten als Anteil der Bausumme */
+export interface SiteOutcome { text: string; tone: Outcome['tone']; delayDays: number; costShare: number; effects: Effect[] }
+export interface SiteEventDef {
+  id: string;
+  weight: number;
+  image?: string;
+  minWeeks: number;
+  title: string;
+  text: (label: string) => string;
+  options: { id: string; label: string; resolve: (ctx: EventCtx, label: string) => SiteOutcome }[];
+  fallback: string;
+}
+
+export function compileSite(s: SiteEventSpec): SiteEventDef {
+  const range = (v: number | [number, number] | undefined, key: string, ctx: EventCtx) =>
+    v === undefined ? 0 : typeof v === 'number' ? v : v[0] + (v[1] - v[0]) * ctx.roll(key);
+  const bau = (t: string, label: string) => t.replace(/\{bau\}/g, label);
+  return {
+    id: s.id, weight: s.weight, image: s.image, minWeeks: s.minWeeks ?? 0, title: s.title, fallback: s.fallback,
+    text: (label) => bau(s.text, label),
+    options: s.options.map((o) => ({
+      id: o.id, label: o.label,
+      resolve: (ctx, label) => {
+        const r = o.outcomes.find((x) => !x.if || check(x.if, ctx)) ?? o.outcomes[o.outcomes.length - 1];
+        return {
+          text: bau(r.text, label), tone: r.tone,
+          delayDays: Math.round(range(r.delayWeeks, `${s.id}:delay`, ctx) * 7),
+          costShare: range(r.costShare, `${s.id}:cost`, ctx),
+          effects: (r.effects ?? []) as Effect[],
+        };
       },
     })),
   };

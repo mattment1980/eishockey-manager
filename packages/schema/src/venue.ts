@@ -46,6 +46,9 @@ export const VenueBuildSchema = z.object({
   cost: z.number().int().nonnegative(),
   /** Eigenmittel, Kredit oder Betreiber der Halle (S-02b: Betreiber baut und zahlt, Miete steigt dauerhaft) */
   funding: z.enum(['cash', 'loan', 'operator']),
+  /** Z-5: Verzug in Tagen (bereits in `ready` enthalten) und Zahl der Baustellen-Ereignisse */
+  delayDays: z.number().int().default(0),
+  events: z.number().int().default(0),
 });
 export type VenueBuild = z.infer<typeof VenueBuildSchema>;
 
@@ -57,6 +60,22 @@ export const VenueLoanSchema = z.object({
   untilSeason: z.number().int(),
 });
 export type VenueLoan = z.infer<typeof VenueLoanSchema>;
+
+/** Z-5: Baustelle – offenes Ereignis mit Wahl, Verlauf, Meilensteine (Spatenstich, Eröffnung) für das Fenster */
+export const SiteEventSchema = z.object({ defId: z.string(), buildKey: z.string(), date: z.string(), due: z.string() });
+export const SiteNoticeSchema = z.object({
+  key: z.string(),
+  kind: z.enum(['spatenstich', 'eroeffnung']),
+  label: z.string(),
+  date: z.string(),
+  seen: z.boolean().default(false),
+});
+export const ClubSiteSchema = z.object({
+  pending: SiteEventSchema.nullable().default(null),
+  log: z.array(z.object({ date: z.string(), defId: z.string(), title: z.string(), text: z.string(), tone: z.enum(['good', 'bad', 'mixed', 'neutral']), label: z.string() })).default([]),
+  notices: z.array(SiteNoticeSchema).default([]),
+});
+export type ClubSite = z.infer<typeof ClubSiteSchema>;
 
 export const ClubVenueSchema = z.object({
   ownership: OwnershipSchema.default('city'),
@@ -80,5 +99,7 @@ export const ClubVenueSchema = z.object({
   operatorRent: z.number().int().nonnegative().default(0),
   /** Lizenzauflagen (S-02b): Frist – bis zum Ende dieser Saison müssen die Mindeststufen der Liga erreicht sein (null = wird beim Laden gesetzt) */
   licenceUntil: z.number().int().nullable().default(null),
+  /** Z-5: Baustelle (Ereignisse, Meilensteine) */
+  site: ClubSiteSchema.default({}),
 });
 export type ClubVenue = z.infer<typeof ClubVenueSchema>;

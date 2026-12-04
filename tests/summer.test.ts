@@ -230,7 +230,11 @@ describe('Sommer 2: Saisonfinale, Vorstand, Medientag, Trainingslager', async ()
     const k = toPhase(base, 'kickoff');
     expect(testSlots(k).at(-1)! <= core.campWindow(k.season).to).toBe(true);
     const s = toPhase(base, 'summer');
+    // ohne Berater-Anrufe (die halten den Sprung an, Z-5)
+    const keep = { ...core.AGENTS };
+    Object.assign(core.AGENTS, { GEM_PER_SUMMER: [0, 0], FREE_CHANCE: 0 });
     const after = advanceSummerToNext(s, me);
+    Object.assign(core.AGENTS, keep);
     expect(summerOf(after, me).away).toBe(s.date);
     expect(summerOf(core.readAwayPost(after, me), me).away).toBeUndefined();
   });

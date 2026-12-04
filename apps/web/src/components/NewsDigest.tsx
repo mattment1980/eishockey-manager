@@ -9,6 +9,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { News } from '@ehm/schema';
 import { NEWS_GROUP, NEWS_TOPIC, pendingCtx, pendingApproach, formatDate, summerOf, openReports, uncoveredNeeds, OFFSEASON_PHASES, type NewsGroup } from '@ehm/core';
 import { useStore } from '../store.tsx';
+import { useZ5Window } from './Z5Windows.tsx';
 import { Sheet } from './Sheet.tsx';
 import { Scene } from './Scene.tsx';
 import { newsImage } from '../images.ts';
@@ -68,6 +69,9 @@ export function NewsDigest({ go }: { go: (t: Tab) => void }) {
   const reps = club ? openReports(world, club.id) : [];
   const repKey = reps.length ? reps.map((r) => r.playerId).join(',') : null;
   const [laterRep, setLaterRep] = useState<string | null>(null);
+
+  // Z-5: Baustelle, Berater-Anrufe, Tryout-Ende, Meilensteine
+  const z5 = useZ5Window();
 
   if (held || simulating) return null;
 
@@ -137,6 +141,7 @@ export function NewsDigest({ go }: { go: (t: Tab) => void }) {
       </Sheet>
     );
   }
+  if (z5) return z5;
   // Magazin „Eiszeit“: neue Ausgabe nach den Meldungen und Entscheidungen
   return <EiszeitPopup />;
 }

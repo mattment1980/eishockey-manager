@@ -2,6 +2,8 @@ import { equipmentMorale, travelMorale } from './business/effects.ts';
 import { tripOf } from './business/costs.ts';
 import { finishBuilds, expireTempUps } from './academy.ts';
 import { finishVenueBuilds } from './venue/build.ts';
+import { siteDay } from './venue/site.ts';
+import { agentDay } from './agents.ts';
 import { playYouthRounds, finishYouthSeason } from './youthLeague.ts';
 import { youthPoachTick } from './youthPoach.ts';
 import type { World, Club, Player, Competition, Fixture, StatLine, Matchplan, News } from '@ehm/schema';
@@ -36,7 +38,7 @@ import { applyShortage, isTemp } from './shortage.ts';
 import { prepareNextDay, needed } from './competition.ts';
 import { addDays } from './calendar.ts';
 import { mondayOf } from './week.ts';
-import { openDecisions } from './decisions.ts';
+import { haltCount } from './decisions.ts';
 import { EMPTY_SUMMER } from './summerState.ts';
 
 /**
@@ -231,6 +233,10 @@ export function prepareDay(world: World): World {
   w = playYouthRounds(expireTempUps(finishBuilds(w, date), date), date);
   // Halle (S-02a): fertige Baustellen
   w = finishVenueBuilds(w, date);
+  // Z-5: Baustellen (Spatenstich, Ereignisse mit Frist)
+  w = siteDay(w, date);
+  // Z-5: Berater-Anrufe (Fristen, Tryouts, Vereinslose)
+  w = agentDay(w, date);
   // Abwerbung (S-01b): Versprechen, fällige Anfragen, Winterfenster
   w = youthPoachTick(w, date);
   // Events: Zufallsereignis der Woche (am ersten Tag der Woche), Termine an ihrem Tag
@@ -384,10 +390,10 @@ export function advanceToNextEvent(world: World, clubId: string, onDay?: (w: Wor
       onDay?.(w);
       break;
     }
-    const before = !!openDecisions(w, clubId).length;
+    const before = haltCount(w, clubId);
     w = advanceDay(w).world;
     onDay?.(w);
-    if (!before && openDecisions(w, clubId).length) break;
+    if (haltCount(w, clubId) > before) break;
   }
   return w;
 }

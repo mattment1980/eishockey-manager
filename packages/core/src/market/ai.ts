@@ -16,6 +16,7 @@ import { seasonOutlook } from '../budget.ts';
 import { scarcityUpdate } from './scarcity.ts';
 import { payrollFor } from '../restructuring.ts';
 import { freeAgentsLeave } from './abroad.ts';
+import { AGENTS } from '../config/agents.ts';
 import { aiCostCuts, aiRosterTrim } from './release.ts';
 import { aiSurplusSpend } from '../business/surplus.ts';
 import { mondayOf } from '../week.ts';
@@ -155,6 +156,8 @@ function aiRound(world: World): World {
       const candidates = pool
         .filter((p) => group(p.position) === g && !w.market.offers.some((o) => o.playerId === p.id && o.clubId === club.id && o.status === 'open'))
         .filter((p) => (forSeason === season ? !p.contract : true))
+        // Z-5: Spieler im Tryout bei einem Manager-Verein fallen der Liga nur gelegentlich auf (je Woche)
+        .filter((p) => !p.tryout || hash01(`tryout-ki:${p.id}:${mondayOf(w.date)}`) < AGENTS.TRYOUT_AI_NOTICE)
         .filter((p) => !isImportDE(p) || imports < rules.importSlotsRoster)
         // Z-4: fremde Spieler sieht die KI unscharf (Sportdirektor verkleinert den Fehler) – Fehlkäufe sind möglich
         .map((p) => ({ p, seen: aiPerceived(w, club.id, p) }))

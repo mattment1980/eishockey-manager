@@ -1,5 +1,5 @@
 import type { Matchplan, Search, TerminPlan, Training } from '@ehm/schema';
-import { withdrawOffer, startWeek, hireStaff, releaseStaff, resolvePending, toggleScoutLeague, prepareMatchday, coverLineup, setMatchplan, setTraining, setInjuryPlay, toggleWatch, setScoutRegion, setTermine, markMagazine, addSearch, updateSearch, removeSearch, moveSearch, markReportsSeen } from '@ehm/core';
+import { withdrawOffer, startWeek, hireStaff, releaseStaff, resolvePending, toggleScoutLeague, prepareMatchday, coverLineup, setMatchplan, setTraining, setInjuryPlay, toggleWatch, setScoutRegion, setTermine, markMagazine, addSearch, updateSearch, removeSearch, moveSearch, markReportsSeen, resolveSite, markSiteNotice, markTryoutSeen } from '@ehm/core';
 import type { Act } from './types.ts';
 
 /** Eingaben rund um Mannschaft und Woche: Aufstellung, Training, Lazarett, Staff, Scouting, Termine, Markt */
@@ -36,6 +36,10 @@ export interface TeamActions {
   moveSearch: (id: string, dir: -1 | 1) => void;
   /** Meldungen des Sportdirektors gesehen */
   markReportsSeen: () => void;
+  /** Z-5: Baustellen-Ereignis beantworten (ohne Wahl: Standard), Meilenstein-Fenster und Tryout-Ende gesehen */
+  decideSite: (optionId?: string) => void;
+  markSiteNotice: (key: string) => void;
+  markTryoutSeen: (callId: string) => void;
 }
 
 export const teamActions = (act: Act): TeamActions => ({
@@ -59,4 +63,7 @@ export const teamActions = (act: Act): TeamActions => ({
   removeSearch: (id) => act((w, clubId) => (clubId ? removeSearch(w, clubId, id) : w)),
   moveSearch: (id, dir) => act((w, clubId) => (clubId ? moveSearch(w, clubId, id, dir) : w)),
   markReportsSeen: () => act((w, clubId) => (clubId ? markReportsSeen(w, clubId) : w)),
+  decideSite: (optionId) => act((w, clubId) => (clubId ? resolveSite(w, clubId, optionId) : w)),
+  markSiteNotice: (key) => act((w, clubId) => (clubId ? markSiteNotice(w, clubId, key) : w)),
+  markTryoutSeen: (callId) => act((w, clubId) => (clubId ? markTryoutSeen(w, clubId, callId) : w)),
 });
