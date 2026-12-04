@@ -70,6 +70,13 @@ export const T: Target[] = [
   { key: 'neg', label: 'Vereine mit Kontostand im Minus (Anteil)', unit: '%', lo: 0, hi: 25, group: 'Finanzen', note: 'Richtwert, nicht abgestimmt' },
 ];
 
+/** Zielbereich einer Kennzahl (optional je Ligaebene) – die eine Quelle auch für `scripts/kennzahlen.ts` und `pnpm sim calibrate` */
+export function targetRange(key: string, level?: number): [number, number] {
+  const t = T.find((x) => x.key === key);
+  if (!t) throw new Error(`Zielwert ${key} gibt es nicht`);
+  return (level !== undefined && t.byLv?.[level]) || [t.lo, t.hi];
+}
+
 export type Row = (string | number | null)[];
 /** Stufe 1 (nur KI): Zielzeilen (bereich, kennzahl, einheit, liga, wert, ziel, ampel, hinweis), Verlauf, Sommer */
 export function stufe1(basis: Run[]): { ziele: Row[]; verlauf: Row[]; sommer: Row[] } {

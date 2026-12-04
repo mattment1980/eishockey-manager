@@ -1,7 +1,7 @@
 import type { World } from '@ehm/schema';
 import { WorldSchema } from '@ehm/schema';
 import { beginSeason, initScouting, humanClub } from '@ehm/core';
-import { generateWorld, migrateWorld, ensureChemistry, isOutdated } from '@ehm/data';
+import { generateWorld, ensureChemistry, isOutdated } from '@ehm/data';
 import type { SaveGame } from './types.ts';
 import type { MatchResult, CommentaryContext, MatchPreview } from '@ehm/core';
 
@@ -74,7 +74,7 @@ export let outdatedOnLoad = false;
 
 function revive(data: { world: unknown; clubId?: string | null }): SaveGame | null {
   if (isOutdated(data.world)) { outdatedOnLoad = true; return null; }
-  const parsed = WorldSchema.safeParse(migrateWorld(data.world));
+  const parsed = WorldSchema.safeParse(data.world);
   if (!parsed.success) return null;
   const clubId = data.clubId ?? null;
   return { world: withScouting(withCompetition(ensureChemistry(parsed.data)), clubId), clubId };

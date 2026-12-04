@@ -3,6 +3,7 @@
  * Jahrgang (Kandidaten, Abbrecher, Empfehlungen) im Sommer, Umsetzung der Kaderplanung zum Saisonwechsel,
  * KI-Vereine (Teamstärken, Ausbau, Übernahmen). Regeln in `core/academy.ts`, Ligen `core/youthLeague.ts`.
  */
+import { policyOf } from '@ehm/core';
 import type { Club, News, Player, Position, TeamStrength, TraitId, World, YouthTeam } from '@ehm/schema';
 import { HousingSchema } from '@ehm/schema';
 import {
@@ -380,7 +381,7 @@ function aiAcademy(world: World, club: Club, season: number, rng: Rng): World {
   const over = c.finances.balance / Math.max(1, c.finances.budget) - A.AI_SURPLUS_FROM;
   const target = youthTarget(c) * Math.min(A.AI_SURPLUS_MAX, 1 + Math.max(0, over) * A.AI_SURPLUS_PER);
   const cost = academyCost(c, season).total;
-  if (c.controller.policy?.youth === 'min') {
+  if (policyOf(c).youth === 'min') {
     // Strategie „Nachwuchs auf dem Minimum“ (Simulationsumgebung): Betrieb auf das Nötigste, kein Ausbau
     c = trimAcademyToMin(c);
   } else if (c.finances.balance < -0.05 * c.finances.budget || cost > target * A.AI_DOWN) {

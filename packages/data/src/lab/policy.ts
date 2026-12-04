@@ -3,7 +3,7 @@
  * durch (Betrieb, Akademie, Personal, Gehaltsrahmen), damit sie schon in der ersten Saison wirkt. Ab dem ersten Sommer greifen
  * die Entscheidungsstellen der KI selbst (`policyOf` in `core/policy.ts`).
  */
-import { aiBusinessChoice, expectedOtherCosts, CONFIG, MIN_STAFF_ROLES, updateClub } from '@ehm/core';
+import { aiBusinessChoice, expectedOtherCosts, CONFIG, MIN_STAFF_ROLES, policyOf, updateClub } from '@ehm/core';
 import type { AiPolicy, Club, World } from '@ehm/schema';
 import { trimAcademyToMin } from '../academy.ts';
 
@@ -32,7 +32,7 @@ export function applyPolicies(world: World, policies: Record<string, AiPolicy>):
 
 /** Nach jedem Schritt der Sommerpause: Zusatzstellen, die ein Verein mit `staff: 'min'` doch bekommen hat, wieder streichen */
 export function enforcePolicies(world: World): World {
-  const lean = new Set(world.clubs.filter((c) => c.controller.policy?.staff === 'min').map((c) => c.id));
+  const lean = new Set(world.clubs.filter((c) => policyOf(c).staff === 'min').map((c) => c.id));
   if (!lean.size || !world.staff.some((s) => s.contract && lean.has(s.contract.clubId) && !MIN_STAFF_ROLES.includes(s.role))) return world;
   return { ...world, staff: world.staff.map((s) => (s.contract && lean.has(s.contract.clubId) && !MIN_STAFF_ROLES.includes(s.role) ? { ...s, contract: null } : s)) };
 }

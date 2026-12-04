@@ -25,7 +25,6 @@ interface Store extends TeamActions, BusinessActions, SummerActions, YouthAction
   /** Tages-Animation (Z-1): angezeigtes Datum, solange die Tage weiterlaufen (null = keine Animation) */
   ticker: string | null;
   /** Tages-Animation überspringen */
-  skipTicker: () => void;
   /** Letzter Fehler beim Speichern im Browser (null = alles gespeichert) */
   saveError: string | null;
   /** Hinweis beim Start (z. B. veralteter Spielstand verworfen); null = keiner */
@@ -140,7 +139,6 @@ function StoreInner({ initial, children }: { initial: SaveGame; children: ReactN
       clubById,
       simulating,
       ticker,
-      skipTicker: () => { skip.current = true; },
       saveError,
       loadNotice,
       dismissLoadNotice: () => setLoadNotice(null),

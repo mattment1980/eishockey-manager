@@ -7,7 +7,6 @@ import {
   homeGameForecast, venueOptions, orderVenueBuild, finishVenueBuilds, aiBusinessChoice, setBusiness, equipmentInjury, bizOf, isHuman,
   OPERATOR, fixturesOfClub, expectedShopSeason, compOf, venueShortfalls, licenceFine, fixedMonth, levelOfClub, ROOMS, CONFIG,
 } from '@ehm/core';
-import { migrateWorld } from '@ehm/data';
 import { world as base } from './helpers.ts';
 import { aiSeason, human60 } from './fixtures.ts';
 
@@ -172,18 +171,6 @@ describe('Betrieb: KI, Eingaben, Spielstand', () => {
     expect(x.business.travel).toBe('low');
     expect(x.investments.marketing).toBe('high');
     expect(out.clubs.filter((y) => y.id !== c.id)).toEqual(w.clubs.filter((y) => y.id !== c.id));
-  });
-  it('alter Spielstand: Marketing-Stufe wandert in die Abteilung', () => {
-    const raw = clone() as unknown as Record<string, unknown>;
-    raw.schemaVersion = 24;
-    raw.clubs = (raw.clubs as Record<string, unknown>[]).map((c, i) => {
-      const { business: _b, ...rest } = c as Record<string, unknown>;
-      void _b;
-      return i === 0 ? { ...rest, investments: { youth: 'normal', marketing: 'high' } } : rest;
-    });
-    const m = migrateWorld(raw) as { schemaVersion: number; clubs: { business?: { office: { marketing: string } } }[] };
-    expect(m.schemaVersion).toBe(25);
-    expect(m.clubs[0].business?.office.marketing).toBe('high');
   });
   it('gespielte Saison: neue Posten stehen im Monatsbuch', () => {
     const w = human60();

@@ -5,6 +5,7 @@
  * Dieselben Formeln nutzen Monatsbuch (economy.ts), Etatplanung, Saisonkalkulation (budget.ts) und Liquiditätsprognose.
  * Stellschrauben: config/economy.ts COSTS.
  */
+import { policyOf } from './policy.ts';
 import { medicalCostFactor, awayBelowMin } from './venue/effects.ts';
 import { ROOMS } from './config/venue.ts';
 import type { Club, World } from '@ehm/schema';
@@ -32,7 +33,7 @@ export const socialOf = (payroll: number) => payroll * COSTS.SOCIAL;
 export const youthPerSeason = (club: Club, season?: number) => {
   const academy = academyCost(club, season ?? 0).total;
   // Strategie „Nachwuchs auf dem Minimum“ (Simulationsumgebung): kein Mindestbetrag, nur die Akademie
-  return COSTS.AI_YOUTH_FLOOR && club.controller.type !== 'human' && club.controller.policy?.youth !== 'min' ? Math.max(academy, youthGuide(club)) : academy;
+  return COSTS.AI_YOUTH_FLOOR && club.controller.type !== 'human' && policyOf(club).youth !== 'min' ? Math.max(academy, youthGuide(club)) : academy;
 };
 /** Früherer Richtwert der KI-Nachwuchskosten (Anteil am Etat × Vereinstyp × Stufe) – nur noch Planungsgröße der KI-Akademie */
 export const youthGuide = (club: Club) => youthTarget(club) * INVEST.COST[club.investments?.youth ?? 'normal'];
@@ -112,13 +113,6 @@ export function fixedMonth(world: World, club: Club): { levy: number; youth: num
 
 export type InvestLevel = 'low' | 'normal' | 'high';
 export const INVEST_LABEL: Record<InvestLevel, string> = { low: 'sparsam', normal: 'normal', high: 'kräftig' };
-
-/** Investitionsstufe setzen (Eingabe des Managers; wirkt ab sofort auf die Kosten, Nachwuchs beim nächsten Jahrgang). Marketing = Abteilung der Geschäftsstelle (S-02b) */
-export function setInvestment(world: World, clubId: string, area: 'youth' | 'marketing', level: InvestLevel): World {
-  return updateClub(world, clubId, (c) => (area === 'marketing'
-    ? { ...c, investments: { ...c.investments, marketing: level }, business: { ...bizOf(c), office: { ...bizOf(c).office, marketing: level } } }
-    : { ...c, investments: { ...c.investments, [area]: level } }));
-}
 
 /** Summe der festen Monatskosten (fixedMonth) */
 export const fixedMonthTotal = (f: ReturnType<typeof fixedMonth>) => Object.values(f).reduce((t, v) => t + v, 0);
