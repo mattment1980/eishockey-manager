@@ -1,3 +1,4 @@
+import { policyOf } from './policy.ts';
 import { compOf, fixturesOfClub, leagueOfClub, levelOfClub } from './leagues.ts';
 import { logeIncome } from './venue/loges.ts';
 import { pressMedia } from './venue/effects.ts';
@@ -139,11 +140,13 @@ export function beginSeasonFinances(world: World): World {
       const p = payrollOf(world, c.id);
       const use = (p.players + p.staff) / Math.max(1, frameFor({ ...c, investments: { youth: 'normal', marketing: 'normal' } }));
       const lvl = c.finances.balance < 0 || c.finances.carry > 0 ? 'low' : use < INVEST.AI_HIGH_BELOW ? 'high' : 'normal';
+      const pol = policyOf(c);
       // Überschuss (wie bisher: Gehälter nutzen den Rahmen nicht) → Vertrieb, Marketing, Fanbetreuung eine Stufe höher (S-02b)
       if (lvl === 'high') c = { ...c, business: aiBusinessChoice(c, 'surplus') };
-      inv = { youth: lvl, marketing: c.business?.office.marketing ?? lvl };
+      inv = { youth: pol.youth === 'min' ? 'low' : lvl, marketing: c.business?.office.marketing ?? lvl };
     }
-    const salaryBudget = frameFor({ ...c, investments: inv });
+    // Strategie (Simulationsumgebung): Faktor auf den Gehaltsrahmen
+    const salaryBudget = frameFor({ ...c, investments: inv }) * (policyOf(c).salary ?? 1);
     // Lizenzauflagen der Halle (S-02b): Hinweis an den Manager zu Saisonbeginn
     const short = isHuman(c) ? venueShortfalls(c, levelOfClub(world, c.id)) : [];
     if (short.length) {

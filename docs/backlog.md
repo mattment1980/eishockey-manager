@@ -49,7 +49,7 @@ Stand: 04.12.2026, nach Z-5 · Erledigtes steht im `CHANGELOG.md`, Konzepte in d
 **Paket „Kleinigkeiten“** (neu sammeln; erstes Paket fertig 04.12.2026, siehe CHANGELOG):
 
 - **X-15** `exitTalks.ts` hält eine eigene Kopie der erwarteten Eiszeiten (`EXPECTED_TOI`, gleiche Werte wie `MORALE.EXPECTED_TOI`) – auf die Stellschraube umstellen · S (Fund aus der Prüfung der Simulationsumgebung)
-- **X-16** Simulationsumgebung Lieferungen 4–6 (gewürfelte Ergebnisse + Strategien mit Prüfung „nur Gehälter“, Vereins-Rechner, Dashboard + altes Labor entfernen); Rest von Lieferung 2 (KI-Markt, rund 2 s bis zum Ziel) nur bei Bedarf · L · `docs/simlab.md`
+- **X-16** Simulationsumgebung Lieferungen 5–6 (Vereins-Rechner Plan gegen Ist, Dashboard + altes Labor entfernen); offen aus Lieferung 4: Prüfung „nur Gehälter“ rechnen und Schwellen festlegen (`pnpm simlab strategie --lage arm,mittel,reich`); Rest von Lieferung 2 (KI-Markt, rund 2 s bis zum Ziel) nur bei Bedarf · L · `docs/simlab.md`
 - **G-07** Stadtbilder für die 26 Oberliga-Städte (bis dahin Typ-Bilder) · S — *wartet auf Bilder von Matthias*, sonst ohne G-07 liefern.
 
 ## 3 · Balancing-Issues

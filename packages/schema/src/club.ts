@@ -56,9 +56,28 @@ export const ClubBackerSchema = z.object({
 });
 export type ClubBacker = z.infer<typeof ClubBackerSchema>;
 
+/**
+ * Strategie eines KI-Vereins (Simulationsumgebung, `docs/simlab.md`): legt einzelne Entscheidungen fest; was fehlt, entscheidet die KI wie üblich.
+ * Im normalen Spiel hat kein Verein eine Strategie.
+ */
+export const AiPolicySchema = z.object({
+  /** Nachwuchs: `min` = Akademie auf das Nötigste, kein Ausbau, Stufe „sparsam“ */
+  youth: z.enum(['min']).optional(),
+  /** Halle: `none` = keine Bauwünsche (Lizenzauflagen der Liga werden weiter erfüllt) */
+  venue: z.enum(['none']).optional(),
+  /** Geschäftsstelle: `min` = Vertrieb, Marketing, Fanbetreuung, Verwaltung sparsam, kein Medienteam, keine Läden */
+  office: z.enum(['min']).optional(),
+  /** Personal: `min` = nur Cheftrainer und medizinische Abteilung */
+  staff: z.enum(['min']).optional(),
+  /** Faktor auf den Gehaltsrahmen der Saisonplanung (1 = wie geplant) */
+  salary: z.number().min(0.3).max(2).optional(),
+});
+export type AiPolicy = z.infer<typeof AiPolicySchema>;
+
 export const ControllerSchema = z.object({
   type: z.enum(['human', 'ai']),
   managerId: z.string().optional(),
+  policy: AiPolicySchema.optional(),
 });
 
 export const ClubSchema = z.object({

@@ -31,7 +31,8 @@ export const socialOf = (payroll: number) => payroll * COSTS.SOCIAL;
  */
 export const youthPerSeason = (club: Club, season?: number) => {
   const academy = academyCost(club, season ?? 0).total;
-  return COSTS.AI_YOUTH_FLOOR && club.controller.type !== 'human' ? Math.max(academy, youthGuide(club)) : academy;
+  // Strategie „Nachwuchs auf dem Minimum“ (Simulationsumgebung): kein Mindestbetrag, nur die Akademie
+  return COSTS.AI_YOUTH_FLOOR && club.controller.type !== 'human' && club.controller.policy?.youth !== 'min' ? Math.max(academy, youthGuide(club)) : academy;
 };
 /** Früherer Richtwert der KI-Nachwuchskosten (Anteil am Etat × Vereinstyp × Stufe) – nur noch Planungsgröße der KI-Akademie */
 export const youthGuide = (club: Club) => youthTarget(club) * INVEST.COST[club.investments?.youth ?? 'normal'];

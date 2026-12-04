@@ -3,10 +3,12 @@ import { parentPort, workerData } from 'node:worker_threads';
 import { runJob, runMatchJob, runTeamsJob, type Job } from './job.ts';
 import type { MatchJob, TeamsJob } from './match/play.ts';
 import type { Overrides } from './overrides.ts';
+import { runStrategyJob, type StrategyJob } from './strategy.ts';
 
-const job = workerData as Job | ((MatchJob | TeamsJob) & { params: Overrides });
+const job = workerData as Job | StrategyJob | ((MatchJob | TeamsJob) & { params: Overrides });
 if (job.kind === 'spiel') parentPort!.postMessage({ type: 'done', res: runMatchJob(job) });
 else if (job.kind === 'teams') parentPort!.postMessage({ type: 'done', res: runTeamsJob(job) });
+else if (job.kind === 'strategie') parentPort!.postMessage({ type: 'done', res: runStrategyJob(job, (done, seconds) => parentPort!.postMessage({ type: 'progress', done, seconds })) });
 else {
   const res = runJob(job, (done, seconds) => parentPort!.postMessage({ type: 'progress', done, seconds }));
   parentPort!.postMessage({ type: 'done', res });

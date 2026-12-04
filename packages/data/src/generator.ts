@@ -504,15 +504,17 @@ export function ensureStaff(world: World): World {
   // Menschlicher Verein: nur auffüllen, wenn die Abteilung ganz fehlt (alte Spielstände) – bewusst freie Stellen bleiben frei
   const missingClubs = world.clubs.filter((c) => (c.controller.type === 'human' ? MEDICAL_ROLES.every((r) => !has(c.id, r)) : MEDICAL_ROLES.some((r) => !has(c.id, r))));
   // Sponsorenmanager (D3): ein fester Teil der KI-Vereine hat einen (deterministisch je Verein); der Mensch entscheidet selbst
-  const wantsSpm = (c: World['clubs'][number]) => c.controller.type === 'ai' && !!c.matchplan && !has(c.id, 'sponsorManager') && hash01(`${world.seed}:spm:${c.id}`) < SPONSOR_WORK.AI_SHARE;
+  // Strategie „Personal auf dem Minimum“ (Simulationsumgebung): keine Zusatzstellen
+  const lean = (c: World['clubs'][number]) => c.controller.policy?.staff === 'min';
+  const wantsSpm = (c: World['clubs'][number]) => !lean(c) && c.controller.type === 'ai' && !!c.matchplan && !has(c.id, 'sponsorManager') && hash01(`${world.seed}:spm:${c.id}`) < SPONSOR_WORK.AI_SHARE;
   const spmClubs = world.clubs.filter(wantsSpm);
   // Zeugwart (S-02b): ein fester Teil der KI-Vereine hat einen; der Mensch entscheidet selbst
-  const wantsKeeper = (c: World['clubs'][number]) => c.controller.type === 'ai' && !!c.matchplan && !has(c.id, 'equipmentManager') && hash01(`${world.seed}:zeugwart:${c.id}`) < AI_BUSINESS.KEEPER_SHARE;
+  const wantsKeeper = (c: World['clubs'][number]) => !lean(c) && c.controller.type === 'ai' && !!c.matchplan && !has(c.id, 'equipmentManager') && hash01(`${world.seed}:zeugwart:${c.id}`) < AI_BUSINESS.KEEPER_SHARE;
   const keeperClubs = world.clubs.filter(wantsKeeper);
-  const wantsGm = (c: World['clubs'][number]) => c.controller.type === 'ai' && !!c.matchplan && !has(c.id, 'manager') && hash01(`${world.seed}:gf:${c.id}`) < AI_BUSINESS.GM_SHARE;
+  const wantsGm = (c: World['clubs'][number]) => !lean(c) && c.controller.type === 'ai' && !!c.matchplan && !has(c.id, 'manager') && hash01(`${world.seed}:gf:${c.id}`) < AI_BUSINESS.GM_SHARE;
   const gmClubs = world.clubs.filter(wantsGm);
   // Sportdirektor (Z-4): Anteil der KI-Vereine je Liga-Stufe (1. Liga alle); der Mensch entscheidet selbst
-  const wantsSd = (c: World['clubs'][number]) => c.controller.type === 'ai' && !!c.matchplan && !has(c.id, 'sportsDirector') && hash01(`${world.seed}:sd:${c.id}`) < (DIRECTOR.AI_SHARE[levelOfClub(world, c.id)] ?? 0);
+  const wantsSd = (c: World['clubs'][number]) => !lean(c) && c.controller.type === 'ai' && !!c.matchplan && !has(c.id, 'sportsDirector') && hash01(`${world.seed}:sd:${c.id}`) < (DIRECTOR.AI_SHARE[levelOfClub(world, c.id)] ?? 0);
   const sdClubs = world.clubs.filter(wantsSd);
   const free = (role: StaffRole) => world.staff.filter((x) => !x.contract && x.role === role).length;
   const poolMissing = MARKET_ROLES.some((r) => free(r) < POOL_PER_ROLE);

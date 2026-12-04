@@ -5,8 +5,10 @@
  *   pnpm simlab <variante> [<variante> …]         Varianten gegen die Basis
  *   pnpm simlab --liste                           fertige Varianten und Zielwerte anzeigen
  *   pnpm simlab spiel … | pnpm simlab eichen      Spiel-Labor und Würfeltabelle (siehe `scripts/simlab-spiel.ts`)
+ *   pnpm simlab strategie …                       Vereinsstrategien im Vergleich (siehe `scripts/simlab-strategie.ts`)
  *
  * Optionen: --welten 8 · --saisons 15 · --kerne <n> · --modus basis|strategie · --ziel result,goals (Zielkennzahlen)
+ *           --spiele engine|wuerfel (Standard engine; wuerfel = Ergebnisse aus der Würfeltabelle, rund doppelt so schnell, nur für Wirtschaftsfragen)
  *           --name <ordner> · --frisch (Zwischenspeicher der Basis nicht nutzen) · --start 2026 (erster Startwert)
  * <variante> = Name aus `data/lab/presets.ts`, Pfad zu einer JSON-Datei oder JSON direkt, z. B. '{"PROMOTION.PHASE":[0.3,0.7]}'.
  *
@@ -18,10 +20,11 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { LAB } from '@ehm/data';
 import { checkOverrides, compare, lines, order, TARGETS, type Compared, type Job, type JobResult, type Line, type Overrides } from '@ehm/sim';
-import { CACHE, ROOT, codeStand as stand, commitLabel, defaultWorkers, fmt, parseVariant, pool as runPool, runWorker, sign, workerBundle } from './simlab-lib.ts';
+import { CACHE, ROOT, codeStand as stand, commitLabel, defaultWorkers, fmt, loadCalibration, parseVariant, pool as runPool, runWorker, sign, workerBundle } from './simlab-lib.ts';
 
 // Spiel-Labor und Würfeltabelle haben einen eigenen Befehlsteil
 if (process.argv[2] === 'spiel' || process.argv[2] === 'eichen') { await import('./simlab-spiel.ts'); process.exit(0); }
+if (process.argv[2] === 'strategie') { await import('./simlab-strategie.ts'); process.exit(0); }
 
 const args = process.argv.slice(2);
 const opt = (k: string) => { const i = args.indexOf(k); if (i < 0) return undefined; const v = args[i + 1]; args.splice(i, 2); return v; };
@@ -43,6 +46,9 @@ const kerne = Math.max(1, Number(opt('--kerne') ?? defaultWorkers()));
 const primary = (opt('--ziel') ?? 'result').split(',').map((x) => x.trim()).filter(Boolean);
 const name = opt('--name') ?? new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
 const frisch = flag('--frisch');
+const spiele = opt('--spiele') ?? 'engine';
+if (spiele !== 'engine' && spiele !== 'wuerfel') throw new Error('--spiele engine oder wuerfel');
+const cal = spiele === 'wuerfel' ? (loadCalibration() as Job['cal']) : null;
 for (const k of primary) if (!TARGETS.some((t) => t.key === k)) throw new Error(`Unbekannte Zielkennzahl ${k} (siehe --liste)`);
 if (!(welten >= 1) || !(saisons >= 1)) throw new Error('--welten und --saisons müssen mindestens 1 sein');
 const seeds = Array.from({ length: welten }, (_, i) => start + i);
@@ -65,13 +71,14 @@ function runTask(t: Task): Promise<JobResult> {
     .then((res) => { if (t.file) writeFileSync(t.file, JSON.stringify(res)); return res; });
 }
 
-const baseDir = join(CACHE, `basis-${codeStand}-${mode}-${saisons}`);
+const baseDir = join(CACHE, `basis-${codeStand}-${mode}-${saisons}${cal ? '-wuerfel' : ''}`);
 mkdirSync(baseDir, { recursive: true });
 const tasks: Task[] = [
-  ...seeds.map((seed) => ({ label: 'Basis', job: { mode, seed, seasons: saisons, params: {} }, file: join(baseDir, `welt-${seed}.json`) })),
-  ...varianten.flatMap((v) => seeds.map((seed) => ({ label: v.key, job: { mode, seed, seasons: saisons, params: v.params }, file: null }))),
+  ...seeds.map((seed) => ({ label: 'Basis', job: { mode, seed, seasons: saisons, params: {}, cal }, file: join(baseDir, `welt-${seed}.json`) })),
+  ...varianten.flatMap((v) => seeds.map((seed) => ({ label: v.key, job: { mode, seed, seasons: saisons, params: v.params, cal }, file: null }))),
 ];
 const t0 = Date.now();
+if (cal) console.log('Spielergebnisse gewürfelt: Die Kennzahlen der Spiele (Tore, Verlängerungen …) zeigen die Würfeltabelle, nicht die Engine.');
 console.log(`Simulationsumgebung · ${welten} Welten × ${saisons} Saisons · ${1 + varianten.length} Stand/Stände · ${kerne} Worker · Code ${commit} (${codeStand})`);
 const results = await runPool(tasks, kerne, runTask);
 const sekunden = Math.round((Date.now() - t0) / 1000);

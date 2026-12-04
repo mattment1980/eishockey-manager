@@ -204,4 +204,6 @@ export interface MatchResult {
   emptyNetGoals: [number, number];
   /** Ablauf für die Eisfläche, nur mit `keepEvents` */
   replay?: MatchReplay;
+  /** gewürfeltes Ergebnis ohne Engine (Simulationsumgebung): Statistik nur grob, keine Spielernoten */
+  synthetic?: boolean;
 }

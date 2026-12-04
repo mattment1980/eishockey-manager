@@ -6,6 +6,7 @@ import type { BizLevel, Club, ClubBusiness, World } from '@ehm/schema';
 import { AI_BUSINESS as A } from '../config/business.ts';
 import { cityClassOf } from '../stadium/catchment.ts';
 import { bizOf } from './effects.ts';
+import { policyOf } from '../policy.ts';
 
 const UP: Record<BizLevel, BizLevel> = { low: 'normal', normal: 'high', high: 'high' };
 
@@ -13,6 +14,13 @@ export type MoneyState = 'minus' | 'normal' | 'surplus';
 
 /** Betrieb, den die KI für die neue Saison wählt */
 export function aiBusinessChoice(club: Club, state: MoneyState): ClubBusiness {
+  const next = aiChoice(club, state);
+  // Strategie „Geschäftsstelle auf dem Minimum“ (Simulationsumgebung): Reisen, Ausrüstung und Sicherheit bleiben, wie die KI sie wählt
+  if (policyOf(club).office !== 'min') return next;
+  return { ...next, office: { sales: 'low', marketing: 'low', fans: 'low', admin: 'low' }, media: 'none', shops: { city: 'none', online: 'none' } };
+}
+
+function aiChoice(club: Club, state: MoneyState): ClubBusiness {
   const p = A.PROFILE[club.profile] ?? A.PROFILE.patron;
   const b = bizOf(club);
   const L = (k: string) => p[k] as BizLevel;
