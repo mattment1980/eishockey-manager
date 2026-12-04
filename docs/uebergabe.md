@@ -1,6 +1,6 @@
 # Übergabe – Einstieg für jede Sitzung
 
-Stand: 04.12.2026 · **online bis einschließlich Simulationsumgebung Lieferung 6** (`pnpm simlab`, Dashboard je Lauf; Spielverhalten unverändert) · `SCHEMA_VERSION` 30 · Rücksprungpunkte: `release/v1.19` (vor Dashboard), `release/v1.18`, `release/v1.17`; ältere je Eintrag im `CHANGELOG.md`
+Stand: 04.12.2026 · **online bis einschließlich Aufräumen Schritt 1 (X-17a)**, davor Simulationsumgebung Lieferung 6 (Spielverhalten jeweils unverändert) · `SCHEMA_VERSION` 30 · Rücksprungpunkte: `release/v1.20` (vor Aufräumen 1), `release/v1.19`, `release/v1.18`; ältere je Eintrag im `CHANGELOG.md`
 
 Nur Stand, nächste Schritte und Wegweiser; alles Weitere in den verlinkten Dateien.
 

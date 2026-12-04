@@ -4,7 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
-- 04.12.2026 **Aufräumen, Schritt 1 (X-17a, Architektur-Review 4)** (Zweig `aufraeumen-1`, **nicht online**; reiner Umbau, Spielverhalten unverändert):
+- 04.12.2026 **Aufräumen, Schritt 1 (X-17a, Architektur-Review 4)** (online 04.12.2026, Zweig `aufraeumen-1`, Rücksprungpunkt `release/v1.20`; reiner Umbau, Spielverhalten unverändert):
   - **Entfernt:** Umrechnungskette alter Spielstände (`migrateWorld`, Formate 1–25, 140 Zeilen – lief seit „keine Migrationen“ nie mehr) samt Test; sechs Store-Aktionen ohne Knopf (`advanceOffseason`, `coachYouth`, `setInvestment`, `setVacation`, `skipTicker`, `startWeek`); im Kern `setInvestment` und `coachYouth` (keine weiteren Nutzer). `setVacation` und `startWeek` bleiben im Kern (Tests bzw. Tagesablauf).
   - **Zielwerte an einer Stelle:** `scripts/kennzahlen.ts` und `pnpm sim calibrate` lesen Tore, Heimsiege und Verlängerung aus `T` (`LAB.targetRange`). Dadurch ändern sich dort drei Zielbereiche: Tore je Team 2,7–3,2 → 2,8–3,2, Heimsiege 51–58 % bzw. 52–56 % → 54–60 %, Verlängerung 18–25 % → 20–25 %. Folge: `pnpm kennzahlen` meldet die Verlängerungen der Testwelt (19,3 %) jetzt als knapp außerhalb – dasselbe Bild wie in `pnpm simlab`.
   - **`policyOf` überall:** die Strategie eines Vereins wird nur noch über `policyOf` gelesen (vorher fünf Stellen direkt).

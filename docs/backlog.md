@@ -41,7 +41,7 @@ Stand: 04.12.2026, nach Z-5 · Erledigtes steht im `CHANGELOG.md`, Konzepte in d
 **Z-5** Baustellen und Berater-Anrufe (S-03/S-26) – online 04.12.2026 (Rücksprungpunkt `release/v1.12`), mit Bildern 32/35/36; Deadline Day herausgelöst als S-29 (Fach 5).
 
 **X-17 Aufräum-Block** (Architektur-Review 4, Projekt `architektur-review-4.md`; Entscheidung Matthias 04.12.2026: vor W-15 und S-22; reine Umbauten, Fingerabdruck bleibt gleich):
-- **X-17a** Tote Teile, Zielwerte an eine Stelle, `policyOf` überall, Doku kürzen · S — gebaut 04.12.2026, Zweig `aufraeumen-1`, wartet auf „Deploy“
+- **X-17a** Tote Teile, Zielwerte an eine Stelle, `policyOf` überall, Doku kürzen · S — online 04.12.2026 (Rücksprungpunkt `release/v1.20`)
 - **X-17b** Eingaben vereinheitlichen: eine Form `(world, clubId, …) → { world, error? }` mit Prüfung, dass Spieler oder Staff zum Verein gehört; eine Datei, die alle Eingaben sammelt; Test, dass der Store nur diese aufruft. Dazu Nachschlage-Helfer `clubOf`/`rosterOf` mit Zwischenspeicher (rund 180 Stellen in `core`) · M–L
 - **X-17c** `seasonTransition` (`data/transition.ts`) in benannte Schritte zerlegen; Prüfskripte ausmisten (je Skript: ersetzt durch `pnpm simlab` oder eigene Aufgabe – Liste an Matthias vor dem Löschen) · M
 - Mit dem jeweiligen Paket, nicht im Block: `LiveMatch`, `Matchday`, `narrator.read` zerlegen; Programm in Teilen laden (App-Version); `'DE'` → `homeNation` als erster Schritt von S-22; Feld `investments.marketing` beim nächsten Formatwechsel streichen
