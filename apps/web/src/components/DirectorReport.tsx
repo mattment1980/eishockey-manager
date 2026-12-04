@@ -45,7 +45,7 @@ export function ReportRow({ p, search, onNegotiate }: { p: Player; search?: Sear
 }
 
 /** Fenster „Meldung des Sportdirektors“: fertig gescoutete Treffer der Suchaufträge */
-export function DirectorReportCard({ onDone }: { onDone: () => void }) {
+export function DirectorReportCard({ onDone, onLater }: { onDone: () => void; onLater?: () => void }) {
   const { world, club, byId, markReportsSeen } = useStore();
   const [nego, setNego] = useState<Player | null>(null);
   if (!club) return null;
@@ -63,6 +63,7 @@ export function DirectorReportCard({ onDone }: { onDone: () => void }) {
       <p className="muted small">Die Treffer bleiben bei den Suchaufträgen (Kader › Planer) stehen. Die Einschätzung stammt von deinen Scouts – sie kann danebenliegen.</p>
       <div className="st-row">
         <button className="btn primary" onClick={() => { markReportsSeen(); onDone(); }}>Gesehen</button>
+        {onLater && <button className="btn ghost" onClick={onLater} data-tip="Die Treffer stehen weiter bei den Suchaufträgen (Kader › Planer).">Später</button>}
       </div>
     </div>
   );

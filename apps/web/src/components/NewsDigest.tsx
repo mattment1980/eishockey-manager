@@ -133,10 +133,7 @@ export function NewsDigest({ go }: { go: (t: Tab) => void }) {
   if (repKey && repKey !== laterRep) {
     return (
       <Sheet onClose={() => setLaterRep(repKey)} label="Meldung des Sportdirektors" wide>
-        <DirectorReportCard onDone={() => setLaterRep(repKey)} />
-        <div className="st-row">
-          <button className="btn ghost" onClick={() => setLaterRep(repKey)} data-tip="Die Treffer stehen weiter bei den Suchaufträgen (Kader › Planer).">Später</button>
-        </div>
+        <DirectorReportCard onDone={() => setLaterRep(repKey)} onLater={() => setLaterRep(repKey)} />
       </Sheet>
     );
   }
