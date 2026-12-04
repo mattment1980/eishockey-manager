@@ -4,13 +4,13 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
-- 04.12.2026 **Z-2b Sommer je Verein** (Zweig `z2b-sommer-verein`; **neues Spielstand-Format v26, ohne Migration**):
+- 04.12.2026 **Z-2b Sommer je Verein** (online 04.12.2026, Zweig `z2b-sommer-verein`, Rücksprungpunkt `release/v1.08`; **neues Spielstand-Format v26, ohne Migration**):
   - **Sommer-Zustand am Verein** (`Club.summer`, Schema `ClubSummerSchema`, Helfer `core/summerState.ts`: `summerOf`, `setSummer`): Exit-Gespräche, Vorstand, Medientag, Camp, Testspiele, Sommerpläne, Staff-Gespräche, Kapitänswahl, Ausländer-Abgabe, Berichte. `World.offseason` hält nur noch Phase und Kader-Schnappschuss (Leitplanke Multiplayer). Eingaben mit `clubId` (`scheduleTest`, `removeTest`, `setVacation`, `bookCamp`, `toggleImportRelease`).
   - **Veralteter Spielstand:** Spielstände/Dateien/Vorlagen mit anderer Formatversion werden nicht geladen – Hinweis „Veralteter Spielstand, bitte neues Spiel starten“ im Hauptmenü bzw. beim Laden (`OUTDATED_SAVE`, `isOutdated` in `data/io.ts`). Drei Migrations-Tests ruhen (`it.skip`).
   - **Trainingslager frei in Tagen:** Ort, erster Tag (ab 08.08.) und Dauer 1–14 Tage, Ende spätestens 05.09.; bis zum ersten Tag umbuchbar (`campBlocked`, `bookCamp`). Kosten und Wirkung nach Tagen (`campCost`, `campStrength`), Training im Camp anderthalbfach je Camp-Tag der Woche, Ereignisse am ersten Camp-Tag (dort hält „Weiter“ an). Ohne Buchung: eine Woche zu Hause im nächsten freien Zeitraum (`campAutoBook`). Keine Testspiele im Camp.
   - **Testspiele bis 05.09., höchstens 5** (`TEST.MAX` 6 → 5, Wunsch Matthias): Die Sommerpause läuft jetzt bis 06.09. (spätestens Vortag des 1. Spieltags, `seasonStartDate`), Testspiele werden an ihrem Tag gespielt; am Vortag hält die Zeit an (live/sofort).
   - **Urlaubspost:** Sprung über ≥ 14 Tage (`SUMMER.AWAY_DAYS`) → statt „Neues aus dem Verein“ ein Fenster „Urlaubspost“ mit allen eigenen Meldungen seit dem Abflug (`summer.away`, `readAwayPost`).
-  - **Prüfung:** 239 Tests grün (3 übersprungen: Migration), `check:full`.
+  - **Prüfung:** 239 Tests grün (3 übersprungen: Migration); Kennzahlen unverändert (Liga 1 Auslastung 86,5 % knapp über Ziel wie vorher); Fingerabdruck und Kennzahlen beim Merge neu gespeichert.
 
 - 04.12.2026 **Z-2 Sommerpause in Tagen** (online 04.12.2026, Zweig `z2-sommer-tage`, Rücksprungpunkt `release/v1.07`; Konzept Projekt `sommerpause-neu.md`; kein neues Spielstand-Format):
   - **Die Sommerpause läuft Tag für Tag** (`data/offseason.ts`: `offseasonDay`, `advanceSummerToNext`, `milestoneDate`): täglich Markt (`marketDay`, KI-Runde montags), Heilung, Baustellen, fällige Testspiele; die bisherigen Phasen sind **Meilensteine** mit unveränderten Inhalten. `advanceOffseason` läuft jetzt selbst Tag für Tag bis zum nächsten Meilenstein (gleiches Ergebnis wie Einzeltage, Test in `tests/day.test.ts`).

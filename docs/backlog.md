@@ -4,7 +4,7 @@ Stand: 03.12.2026, nach S-02b · Erledigtes steht im `CHANGELOG.md`, Konzepte in
 
 | Fach | Inhalt | Stand |
 |---|---|---|
-| 1 Jetzt | in Arbeit (höchstens 3) | Z-2b fertig (Zweig), als Nächstes Z-3 |
+| 1 Jetzt | in Arbeit (höchstens 3) | Z-2b online, als Nächstes Z-3 |
 | 2 Offene ToDos/Issues | Prio 1 | Paket „Kleinigkeiten“ voll (10 Punkte) |
 | 3 Balancing-Issues | Prio 2, Mängelliste für die große Balancing-Runde | 6 Themen, 1 Entscheidung offen |
 | 4 Als Nächstes | beschlossen, Reihenfolge fest | Zeit-Paket → W-15 → S-22 → Balancing-Runde |
@@ -30,7 +30,7 @@ Stand: 03.12.2026, nach S-02b · Erledigtes steht im `CHANGELOG.md`, Konzepte in
 
 **Z-2** Sommerpause in Tagen – online 04.12.2026 (Rücksprungpunkt `release/v1.07`).
 
-**Z-2b** Sommer je Verein, Trainingslager in Tagen, Testspiele bis 05.09., Urlaubspost – fertig auf Zweig `z2b-sommer-verein`, wartet auf „Deploy“.
+**Z-2b** Sommer je Verein, Trainingslager in Tagen, Testspiele bis 05.09., Urlaubspost – online 04.12.2026 (Rücksprungpunkt `release/v1.08`).
 
 **Als Nächstes Z-3** Entwicklung teilen und an Ereignisse knüpfen (Wunsch Matthias 04.12.2026): Auf-/Abwertungen nach der Saison bei den **Saisonabschluss-/Exit-Gesprächen** zeigen und begründen, Auf-/Abwertungen nach dem Sommer beim **Combine** – beide Termine werden dadurch zu echten Ereignissen. Dazu Leistungstest 01.08., Nachwuchs-Kandidaten mit Frist 10.08. (Konzept Projekt `sommerpause-neu.md`).
 

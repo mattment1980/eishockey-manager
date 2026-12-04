@@ -12,7 +12,7 @@ Dieses Dokument bleibt kurz: nur Stand, nächste Schritte und Wegweiser. Verlauf
 
 ## Nächste Schritte
 
-Nur Fach 1 „Jetzt“ in `docs/backlog.md` (dort die einzige Liste mit Regeln); Verlauf im `CHANGELOG.md`. Z-1 Tageskern online (Zeit läuft Tag für Tag, `advanceDay` in `core/matchday.ts`, Fristen `core/decisions.ts`); Z-2 Sommerpause in Tagen online (`offseasonDay`, Meilensteine nach Ankern in `data/offseason.ts`); als Nächstes Z-2b. Während der Entwicklung keine Migrationen (siehe `CLAUDE.md`). Fahrplan (Fach 4): Zeit-Paket (T-20 Tagesschritt, Sommerpause in Tagen, S-03; Konzept Projekt `sommerpause-neu.md`) → W-15 Ruhe im Verein → S-22 Ausländische Ligen → große Balancing-Runde (Mängelliste Fach 3). Offen aus S-01/S-02: nur Bilder (Fach 8).
+Nur Fach 1 „Jetzt“ in `docs/backlog.md` (dort die einzige Liste mit Regeln); Verlauf im `CHANGELOG.md`. Z-1 Tageskern online (Zeit läuft Tag für Tag, `advanceDay` in `core/matchday.ts`, Fristen `core/decisions.ts`); Z-2 Sommerpause in Tagen online (`offseasonDay`, Meilensteine nach Ankern in `data/offseason.ts`); Z-2b online (Sommer je Verein `Club.summer`/`core/summerState.ts`, Camp in Tagen, Testspiele bis 05.09., Urlaubspost); als Nächstes Z-3 (Entwicklung an Exit-Gespräche und Combine knüpfen). Während der Entwicklung keine Migrationen (siehe `CLAUDE.md`). Fahrplan (Fach 4): Zeit-Paket (T-20 Tagesschritt, Sommerpause in Tagen, S-03; Konzept Projekt `sommerpause-neu.md`) → W-15 Ruhe im Verein → S-22 Ausländische Ligen → große Balancing-Runde (Mängelliste Fach 3). Offen aus S-01/S-02: nur Bilder (Fach 8).
 
 ## Wegweiser
 
