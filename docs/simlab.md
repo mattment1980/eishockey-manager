@@ -2,7 +2,7 @@
 
 Werkzeug für das Balancing: Welten über viele Saisons parallel rechnen, eine Variante von Stellschrauben gegen die Basis vergleichen. Konzept und Begründung im Claude-Projekt: `simulationsumgebung-v2.md`, `simulationsumgebung-v2-nachtrag.md`, Prüfbericht `simulationsumgebung-review.md`.
 
-**Stand: Lieferung 1 von 6** (04.12.2026). Fertig sind Läufer, Stellschrauben-Mechanik, Zielwerte und Statistik. Es folgen: 2 Tempo des Tagesablaufs (KI-Markt), 3 Spiel-Labor und Würfeltabelle, 4 gewürfelte Ergebnisse und Strategien, 5 Vereins-Rechner (Plan gegen Ist), 6 HTML-Dashboard und Entfernen des alten Labors. Bis Lieferung 6 bleibt das alte Labor (`scripts/labor.ts`, Entwickler-Labor im Browser) nutzbar.
+**Stand: Lieferung 1 von 6** (04.12.2026). Fertig sind Läufer, Stellschrauben-Mechanik, Zielwerte und Statistik. Lieferung 2 (Tempo des Tagesablaufs) ist zum Teil fertig: ohne Engine rund 12 s statt 21 s je Saison, Ziel 10 s; offen ist der KI-Markt (rund 6 s). Es folgen: Rest von 2, 3 Spiel-Labor und Würfeltabelle, 4 gewürfelte Ergebnisse und Strategien, 5 Vereins-Rechner (Plan gegen Ist), 6 HTML-Dashboard und Entfernen des alten Labors. Bis Lieferung 6 bleibt das alte Labor (`scripts/labor.ts`, Entwickler-Labor im Browser) nutzbar.
 
 ## Aufruf
 
@@ -25,7 +25,7 @@ pnpm simlab --liste                           fertige Varianten und Schlüssel d
 
 Ausgabe: Konsole (Zielkennzahlen, alles außerhalb des Ziels, bei Varianten nur relevante Unterschiede und Ampelwechsel), dazu `sim-ergebnisse/<name>/bericht.md` (alle Zeilen) und `ergebnis.json` (Rohdaten mit Commit, Code-Stand und Config-Prüfsumme). Der Ordner wird nicht eingecheckt.
 
-Rechenzeit: eine Welt braucht je Saison etwa 40 s (mit Engine). 8 Welten × 15 Saisons laufen auf 8 Kernen in rund 10–13 Minuten. Die Basis wird je Code-Stand in `node_modules/.cache/simlab/` gespeichert und nur neu gerechnet, wenn sich Quelltext ändert.
+Rechenzeit: eine Welt braucht je Saison etwa 30 s (mit Engine; vor dem Tempo-Umbau der Lieferung 2 etwa 40 s). 8 Welten × 15 Saisons laufen auf 8 Kernen in rund 8–10 Minuten. Die Basis wird je Code-Stand in `node_modules/.cache/simlab/` gespeichert und nur neu gerechnet, wenn sich Quelltext ändert.
 
 ## Regeln
 
