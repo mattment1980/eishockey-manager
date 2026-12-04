@@ -4,12 +4,12 @@ import { useStore } from '../store.tsx';
 import { useUi } from '../uiContext.ts';
 
 /** Farbstufe einer Note (1 = überragend … 6 = völlig daneben) */
-const tone = (note: number) => (note <= 1.75 ? 'g1' : note <= 2.75 ? 'g2' : note <= 3.75 ? 'g3' : note <= 4.75 ? 'g4' : 'g5');
+export const gradeTone = (note: number) => (note <= 1.75 ? 'g1' : note <= 2.75 ? 'g2' : note <= 3.75 ? 'g3' : note <= 4.75 ? 'g4' : 'g5');
 
 /** Einzelnote eines Spiels (Note ×2 gespeichert), Schild im TV-Look */
 export function GradeChip({ g2, mark }: { g2: number | undefined; mark?: 'best' | 'worst' }) {
   if (g2 === undefined) return <span className="grade none" data-tip="ohne Bewertung (zu wenig Eiszeit)">o. B.</span>;
-  return <span className={`grade ${tone(g2 / 2)}${mark ? ` ${mark}` : ''}`}>{fmtGrade(g2)}</span>;
+  return <span className={`grade ${gradeTone(g2 / 2)}${mark ? ` ${mark}` : ''}`}>{fmtGrade(g2)}</span>;
 }
 
 /** Notenschnitt aus Statistikzeilen; „–“ unter der Mindestzahl benoteter Spiele */
@@ -18,7 +18,7 @@ export function AvgGrade({ lines, min = GRADES.MIN_GAMES_AVG, chip }: { lines: (
   const n = lines.reduce((s, l) => s + (l?.gn ?? 0), 0);
   if (n < min) return <span className="muted" data-tip={n ? `erst ${n} benotete Spiele (Schnitt ab ${min})` : 'noch keine Note'}>–</span>;
   const v = avgGrade(sum, n)!;
-  return chip ? <span className={`grade avg ${tone(v)}`} data-tip={`Notenschnitt aus ${n} Spielen`}>{fmtAvg(v)}</span> : <span data-tip={`aus ${n} Spielen`}>{fmtAvg(v)}</span>;
+  return chip ? <span className={`grade avg ${gradeTone(v)}`} data-tip={`Notenschnitt aus ${n} Spielen`}>{fmtAvg(v)}</span> : <span data-tip={`aus ${n} Spielen`}>{fmtAvg(v)}</span>;
 }
 
 /** Notenschnitt als Zahl zum Sortieren (null = zu wenige Spiele) */

@@ -102,3 +102,12 @@ export function readAwayPost(w: World, clubId: ClubId): World {
   if (!clubId || !summerOf(w, clubId).away) return w;
   return setSummer(w, clubId, (s) => ({ ...s, away: undefined }));
 }
+
+/** Entwicklungsbericht (Saisonbewertung bzw. Tag der Leistungstests) als gesehen markieren (Z-3) */
+export const markDevReportSeen = (w: World, clubId: ClubId, kind: 'review' | 'athletic'): World => {
+  if (!clubId) return w;
+  const s = summerOf(w, clubId);
+  const rep = kind === 'review' ? s.review : s.testDay;
+  if (!rep || rep.seen) return w;
+  return setSummer(w, clubId, (x) => (kind === 'review' ? { ...x, review: { ...rep, seen: true } } : { ...x, testDay: { ...rep, seen: true } }));
+};

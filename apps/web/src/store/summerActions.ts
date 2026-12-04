@@ -1,6 +1,6 @@
 import type { Position } from '@ehm/schema';
 import {
-  releaseYouth, answerTalk, coachTalks, scheduleTest, removeTest, coachPlanTests, playTest, type MatchResult,
+  releaseYouth, answerTalk, answerReview, markDevReportSeen, coachTalks, scheduleTest, removeTest, coachPlanTests, playTest, type MatchResult,
   countFanVote, honorFarewell, runAuction, choosePackage, negotiateBoard, setVacation, answerPress, presentJersey,
   setSeasonTicketTerms, sellSeasonTickets, bookCamp, answerCampEvent, lastChance, ST,
   setPlan, setGroupPlan, coachPlans, startRetrain, cancelRetrain, coachYouth, type PlanGroup,
@@ -17,8 +17,11 @@ export interface SummerActions {
   releaseYouth: (playerId: string) => void;
   /** Tag der Leistungstests als gesehen markieren */
   markTestDaySeen: () => void;
-  /** Exit-Gespräche und Testspiele */
+  /** Saisonbewertung (Z-3) als gesehen markieren */
+  markReviewSeen: () => void;
+  /** Exit-Gespräche (Rückblick und Anliegen) und Testspiele */
   answerTalk: (playerId: string, answerId: string) => void;
+  answerReview: (playerId: string, answerId: string) => void;
   coachTalks: () => void;
   scheduleTest: (date: string, opponent: string, home: boolean) => void;
   removeTest: (id: string) => void;
@@ -61,8 +64,10 @@ export interface SummerActions {
 export const summerActions = (act: Act): SummerActions => ({
   advanceOffseason: () => act((w) => advanceOffseason(w)),
   releaseYouth: (playerId) => act((w) => releaseYouth(w, playerId)),
-  markTestDaySeen: () => act((w, id) => { const td = id ? summerOf(w, id).testDay : null; return id && td ? setSummer(w, id, (s) => ({ ...s, testDay: { ...td, seen: true } })) : w; }),
+  markTestDaySeen: () => act((w, id) => markDevReportSeen(w, id, 'athletic')),
+  markReviewSeen: () => act((w, id) => markDevReportSeen(w, id, 'review')),
   answerTalk: (playerId, answerId) => act((w) => answerTalk(w, playerId, answerId)),
+  answerReview: (playerId, answerId) => act((w) => answerReview(w, playerId, answerId)),
   coachTalks: () => act((w) => coachTalks(w)),
   scheduleTest: (date, opponent, home) => act((w, id) => (id ? scheduleTest(w, id, date, opponent, home) : w)),
   removeTest: (id) => act((w, c) => (c ? removeTest(w, c, id) : w)),

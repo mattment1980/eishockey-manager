@@ -152,3 +152,62 @@ export function youthComment(p: Player, starsMid: number | null, seed: string): 
     'Ehrlich: Für die Profis wird es bei {vorname} schwer. Im Bereich {s1} ist er ordentlich, der Rest ist Durchschnitt.',
   ], seed), p, extra);
 }
+
+/** Gründe der Entwicklung (Z-3) als kurze Schilder; `plan:<id>` = Sommerplan */
+const REASON: Record<string, { label: string; tone: 'top' | 'low' | ''; tip: string }> = {
+  'noten+': { label: 'starke Noten', tone: 'top', tip: 'Notenschnitt deutlich über dem Ligaschnitt' },
+  'noten-': { label: 'schwache Noten', tone: 'low', tip: 'Notenschnitt deutlich unter dem Ligaschnitt' },
+  'eiszeit+': { label: 'viel Eiszeit', tone: 'top', tip: 'Wer spielt, entwickelt sich' },
+  'eiszeit-': { label: 'wenig Eiszeit', tone: 'low', tip: 'Auf der Tribüne lernt man wenig' },
+  trainer: { label: 'gute Trainer', tone: 'top', tip: 'Das Trainerteam bringt die Spieler weiter' },
+  mentor: { label: 'Mentor im Team', tone: 'top', tip: 'Ein erfahrener Mentor hilft den Jungen' },
+  grenze: { label: 'Liga zu klein', tone: 'low', tip: 'Für seine Liga zu gut – hier kommt er kaum weiter' },
+  limit: { label: 'am Limit', tone: '', tip: 'Viel mehr ist bei seinen Anlagen nicht drin' },
+  alter: { label: 'Alter', tone: 'low', tip: 'Der Abbau mit dem Alter' },
+  sprung: { label: 'Entwicklungssprung', tone: 'top', tip: 'Der Knoten ist geplatzt' },
+  motiviert: { label: 'hochmotiviert', tone: 'top', tip: 'Nach dem Exit-Gespräch voll im Saft' },
+  unmotiviert: { label: 'lustlos', tone: 'low', tip: 'Das Exit-Gespräch hat ihn eher gebremst' },
+  diva: { label: 'Diva verbummelt', tone: 'low', tip: 'Beleidigt in den Urlaub – entsprechend der Sommer' },
+  neu: { label: 'Neuzugang', tone: '', tip: 'Kam im Sommer, ohne Exit-Gespräch' },
+  urlaub: { label: 'Urlaub mit Plan', tone: 'top', tip: 'Individuelle Pläne für den Urlaub (Vorstandssitzung)' },
+  'form+': { label: 'Sommer genutzt', tone: 'top', tip: 'Hat den Sommer besonders gut genutzt' },
+  'form-': { label: 'Sommer verschenkt', tone: 'low', tip: 'Hat den Sommer schlecht genutzt' },
+};
+
+/** Schild zu einem Grund (null = unbekannt) */
+export function reasonChip(r: string, planName?: (id: string) => string): { label: string; tone: string; tip: string } | null {
+  if (r.startsWith('plan:')) return { label: `Plan: ${planName ? planName(r.slice(5)) : r.slice(5)}`, tone: '', tip: 'Schwerpunkt im Sommerplan' };
+  return REASON[r] ?? null;
+}
+
+/** Kommentar des Trainers zur Saisonbewertung (Eishockey-Werte nach der Saison) */
+export function reviewComment(p: Player, l: Line, age: number, seed: string): string {
+  const d = (l.after - l.before) / 10;
+  const best = Object.entries(l.attrs).sort((a, b) => b[1] - a[1])[0];
+  const worst = Object.entries(l.attrs).sort((a, b) => a[1] - b[1])[0];
+  const extra = { best: best && best[1] > 0 ? attrLabel(best[0]) : 'Spiel', worst: worst && worst[1] < 0 ? attrLabel(worst[0]) : 'Spielverständnis' };
+  const r = new Set(l.reasons);
+  const pool: string[] = [];
+  if (l.verdict === 'limit') pool.push(
+    'Was für eine Saison von {name}. Er hat sich über jedes Spiel weiterentwickelt – vor allem bei {best}.',
+    '{vorname} hat diese Saison sein Limit verschoben. Die Noten sprechen für sich.',
+    'Bei {name} hat man jede Woche gesehen, wie er wächst. So eine Saison bringt einen Spieler weiter.',
+  );
+  else if (l.verdict === 'flop') pool.push(
+    '{name} hat seine Leistung nicht gebracht. Das sieht man auch an den Werten, gerade bei {worst}.',
+    'Eine verlorene Saison für {vorname}. Wer nicht liefert, entwickelt sich nicht.',
+    'Bei {name} ging diese Saison wenig zusammen. Das muss im Sommer im Kopf anfangen.',
+  );
+  else if (d >= 0.4) pool.push(
+    '{name} hat in der Saison richtig zugelegt, besonders bei {best}.',
+    'Gute Saison von {vorname} – man merkt, dass er dazugelernt hat.',
+  );
+  else if (d >= 0.1) pool.push('{name} hat sich in der Saison Schritt für Schritt verbessert.', 'Kleine Fortschritte bei {vorname}, vor allem bei {best}.');
+  else if (d > -0.1) pool.push(...(age >= 29 ? ['{name} hält sein Niveau – in seinem Alter ist das eine Leistung.'] : ['Bei {name} hat sich in der Saison wenig getan.', '{vorname} ist auf der Stelle getreten.']));
+  else if (age >= 30 || r.has('alter')) pool.push('Man merkt {name} das Alter an, auch bei {worst}.', '{vorname} hat etwas nachgelassen – das kommt mit den Jahren.');
+  else pool.push('{name} hat in der Saison nachgelassen, vor allem bei {worst}.', 'Das war ein Rückschritt von {vorname}. Darüber müssen wir reden.');
+  let text = fill(pick(pool, seed), p, extra);
+  if (r.has('eiszeit-') && l.verdict !== 'flop') text += ' Mit mehr Eiszeit wäre mehr drin gewesen.';
+  else if (r.has('grenze')) text += ' In dieser Liga kommt er aber kaum noch weiter.';
+  return text;
+}

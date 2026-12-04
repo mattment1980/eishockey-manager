@@ -28,9 +28,9 @@ export function SummerPlans() {
         <button className="btn ghost small" onClick={coachPlans} data-tip="Spieler ohne Plan bekommen den Vorschlag des Co-Trainers">Co-Trainer schlägt vor</button>
       </div>
       <p className="muted small">
-        Was soll jeder Spieler im Sommer trainieren? Der Schwerpunkt entscheidet, welche Werte im großen Sommerschritt wachsen – die Gesamtentwicklung bleibt etwa gleich.
-        „Regeneration“ bremst den Abbau älterer Spieler. {vacation === 'plans' ? 'Mit den Sommerplänen aus der Vorstandssitzung gibt es zusätzlich +3 % Entwicklung.' : 'Tipp: Mit „Sommerpläne“ statt „Abschalten“ im Urlaub gäbe es +3 % Entwicklung (dafür etwas weniger Moral).'}
-        {' '}Offene Spieler übernimmt der Co-Trainer zum Sommertraining.
+        Was soll jeder Spieler im Sommer trainieren? Der Schwerpunkt entscheidet, welche Athletik-Werte bis zum Leistungstest am 01.08. wachsen – die Entwicklung insgesamt bleibt etwa gleich.
+        Technik und Spielverständnis entstehen in der Saison (Saisonbewertung). „Regeneration“ bremst den Abbau älterer Spieler. {vacation === 'plans' ? 'Mit den Sommerplänen aus der Vorstandssitzung gibt es zusätzlich +3 % Entwicklung.' : 'Tipp: Mit „Sommerpläne“ statt „Abschalten“ im Urlaub gäbe es +3 % Entwicklung (dafür etwas weniger Moral).'}
+        {' '}Offene Spieler übernimmt der Co-Trainer, wenn die Mannschaft in den Urlaub fliegt.
       </p>
       <div className="plan-groups">
         {PLAN_GROUPS.map((g) => (
