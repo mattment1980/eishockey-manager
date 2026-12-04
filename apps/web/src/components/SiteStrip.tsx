@@ -4,7 +4,7 @@ import { navigate } from '../nav.ts';
 
 /**
  * Z-5: Baustellen-Band unter der Wochenleiste (Saison und Sommer): Absperrband mit kleinem Kran, Fortschritt und Fertigstellung;
- * bei Verzug orange blinkend. Klick → Verein › Halle.
+ * bei Verzug orange blinkend. Klick → Verein › Ausbau.
  */
 export function SiteStrip() {
   const { world, club } = useStore();

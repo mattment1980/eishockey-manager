@@ -150,10 +150,13 @@ function estimateError(world: World, viewerId: string, player: Player, key: stri
   return u * 2 * sigma;
 }
 
+/** Eigener Spieler (Vertrag) oder eigener Nachwuchs (U17/U20, Kandidaten, temporär hochgezogen – S-28): genau bekannt */
+export const knownOwn = (player: Player, viewerId: string) => player.contract?.clubId === viewerId || player.youthClub === viewerId;
+
 /** Schätzung eines Werts (intern) aus Sicht eines Vereins: genau bei Stufe 4 bzw. eigenen Spielern, sonst mit Schätzfehler */
 export function estimateOf(world: World, viewerId: string, player: Player, key: string, value: number): number {
   const points = world.scouting[viewerId]?.knowledge[player.id] ?? 0;
-  if (player.contract?.clubId === viewerId || levelOf(points) >= 4) return value;
+  if (knownOwn(player, viewerId) || levelOf(points) >= 4) return value;
   return value + estimateError(world, viewerId, player, key);
 }
 
@@ -169,8 +172,9 @@ const POTENTIAL_TEXT = (gap: number, age: number) =>
   age >= 28 ? 'ausentwickelt' : gap >= 30 ? 'großes Potenzial' : gap >= 15 ? 'Potenzial nach oben' : gap >= 6 ? 'etwas Luft nach oben' : 'nah an seinem Limit';
 
 export function playerView(world: World, viewerId: string, player: Player, age: number): PlayerView {
-  const points = world.scouting[viewerId]?.knowledge[player.id] ?? (player.contract?.clubId === viewerId ? 400 : 0);
-  const level = player.contract?.clubId === viewerId ? 4 : levelOf(points);
+  const own = knownOwn(player, viewerId);
+  const points = own ? 400 : world.scouting[viewerId]?.knowledge[player.id] ?? 0;
+  const level = own ? 4 : levelOf(points);
   const attrs: Record<string, AttrView> = {};
   let strengths: string[] = [];
   if (player.position === 'G' && player.goalie) {

@@ -38,9 +38,9 @@ export function CareerStats({ player }: { player: Player }) {
           <table className="stats career-table">
             <thead>
               {goalie ? (
-                <tr><th>Saison</th><th>Verein</th><th data-tip="Spiele">Sp</th><th data-tip="Siege">S</th><th data-tip="Gegentore im Schnitt je 60 Minuten">GT/60</th><th data-tip="Fangquote">Fq</th><th data-tip="Zu-null-Spiele">Shutout</th><th data-tip="Notenschnitt (Schulnoten 1–6)">Ø Note</th></tr>
+                <tr><th>Saison</th><th>Verein</th><th data-tip="Spiele">Sp</th><th data-tip="Siege">S</th><th data-tip="Gegentore im Schnitt je 60 Minuten">GT/60</th><th data-tip="Fangquote">Fq</th><th data-tip="Zu-null-Spiele">Shutout</th><th data-tip="Notenschnitt (Schulnoten 1–6)">Ø Note</th><th data-tip="Three Stars: wie oft 1., 2. und 3. Stern">Sterne</th></tr>
               ) : (
-                <tr><th>Saison</th><th>Verein</th><th data-tip="Spiele">Sp</th><th data-tip="Tore">T</th><th data-tip="Vorlagen">V</th><th data-tip="Punkte">P</th><th data-tip="Plus/Minus">+/−</th><th data-tip="Strafminuten">SM</th><th data-tip="Schüsse aufs Tor">Sch</th><th data-tip="Notenschnitt (Schulnoten 1–6)">Ø Note</th></tr>
+                <tr><th>Saison</th><th>Verein</th><th data-tip="Spiele">Sp</th><th data-tip="Tore">T</th><th data-tip="Vorlagen">V</th><th data-tip="Punkte">P</th><th data-tip="Plus/Minus">+/−</th><th data-tip="Strafminuten">SM</th><th data-tip="Schüsse aufs Tor">Sch</th><th data-tip="Notenschnitt (Schulnoten 1–6)">Ø Note</th><th data-tip="Three Stars: wie oft 1., 2. und 3. Stern">Sterne</th></tr>
               )}
             </thead>
             <tbody>
@@ -53,6 +53,9 @@ export function CareerStats({ player }: { player: Player }) {
     </div>
   );
 }
+
+/** Three Stars (L-03): „2 · 1 · 0“ (1., 2., 3. Stern) */
+const starCell = (l: { s1?: number; s2?: number; s3?: number }) => ((l.s1 ?? 0) + (l.s2 ?? 0) + (l.s3 ?? 0) ? `${l.s1 ?? 0} · ${l.s2 ?? 0} · ${l.s3 ?? 0}` : '–');
 
 function StatRow({ row, goalie }: { row: Row; goalie: boolean }) {
   const { clubById, world } = useStore();
@@ -72,6 +75,7 @@ function StatRow({ row, goalie }: { row: Row; goalie: boolean }) {
           <td>{l.sa > 0 ? f3(1 - l.ga / l.sa) : '–'}</td>
           <td>{l.so}</td>
           <td><AvgGrade lines={[l]} min={1} /></td>
+          <td className="small">{starCell(l)}</td>
         </>
       ) : (
         <>
@@ -82,6 +86,7 @@ function StatRow({ row, goalie }: { row: Row; goalie: boolean }) {
           <td>{l.pim}</td>
           <td>{l.sog}</td>
           <td><AvgGrade lines={[l]} min={1} /></td>
+          <td className="small">{starCell(l)}</td>
         </>
       )}
     </tr>
@@ -89,5 +94,5 @@ function StatRow({ row, goalie }: { row: Row; goalie: boolean }) {
 }
 
 function sum(a: StatLine, b: StatLine): StatLine {
-  return { ...a, gp: a.gp + b.gp, g: a.g + b.g, a: a.a + b.a, pim: a.pim + b.pim, pm: a.pm + b.pm, sog: a.sog + b.sog, toi: a.toi + b.toi, gs: a.gs + b.gs, sa: a.sa + b.sa, ga: a.ga + b.ga, w: a.w + b.w, so: a.so + b.so, gr: (a.gr ?? 0) + (b.gr ?? 0), gn: (a.gn ?? 0) + (b.gn ?? 0) };
+  return { ...a, gp: a.gp + b.gp, g: a.g + b.g, a: a.a + b.a, pim: a.pim + b.pim, pm: a.pm + b.pm, sog: a.sog + b.sog, toi: a.toi + b.toi, gs: a.gs + b.gs, sa: a.sa + b.sa, ga: a.ga + b.ga, w: a.w + b.w, so: a.so + b.so, gr: (a.gr ?? 0) + (b.gr ?? 0), gn: (a.gn ?? 0) + (b.gn ?? 0), s1: (a.s1 ?? 0) + (b.s1 ?? 0), s2: (a.s2 ?? 0) + (b.s2 ?? 0), s3: (a.s3 ?? 0) + (b.s3 ?? 0) };
 }

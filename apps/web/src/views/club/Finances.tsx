@@ -198,7 +198,7 @@ function SeasonCalc({ ov }: { ov: ReturnType<typeof budgetOverview> }) {
               </label>
             ))}
           </div>
-          <p className="small muted">Ticketpreise stellst du unter Verein › Stadion ein – sie fließen direkt in die Kalkulation ein.</p>
+          <p className="small muted">Ticketpreise stellst du unter Verein › Zuschauer ein – sie fließen direkt in die Kalkulation ein.</p>
         </>
       )}
       <div className="kpis calc-kpis">

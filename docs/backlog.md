@@ -4,8 +4,8 @@ Stand: 04.12.2026, nach Z-5 · Erledigtes steht im `CHANGELOG.md`, Konzepte in d
 
 | Fach | Inhalt | Stand |
 |---|---|---|
-| 1 Jetzt | in Arbeit (höchstens 3) | Zeit-Paket abgeschlossen (Z-5 online); als Nächstes Triage: Kleinigkeiten oder W-15 |
-| 2 Offene ToDos/Issues | Prio 1 | Paket „Kleinigkeiten“ voll (10 Punkte) |
+| 1 Jetzt | in Arbeit (höchstens 3) | Paket „Kleinigkeiten“ fertig auf Zweig `kleinigkeiten-1` (Deploy auf Zuruf), danach W-15 |
+| 2 Offene ToDos/Issues | Prio 1 | Paket „Kleinigkeiten“ 1 fertig auf Zweig; offen G-07 (Bilder) |
 | 3 Balancing-Issues | Prio 2, Mängelliste für die große Balancing-Runde | 6 Themen, 1 Entscheidung offen |
 | 4 Als Nächstes | beschlossen, Reihenfolge fest | Zeit-Paket → W-15 → S-22 → Balancing-Runde |
 | 5 Ideen – bald | gewollt, Einplanung offen | |
@@ -46,17 +46,8 @@ Stand: 04.12.2026, nach Z-5 · Erledigtes steht im `CHANGELOG.md`, Konzepte in d
 
 ## 2 · Offene ToDos / Issues
 
-**Paket „Kleinigkeiten“** (10 Punkte, bereit für einen Rutsch):
+**Paket „Kleinigkeiten“** (neu sammeln; erstes Paket fertig 04.12.2026, siehe CHANGELOG):
 
-- **W-16** Weniger Sponsorentermine · S–M · `core/sponsors/`, `config/sponsors.ts`, `content/events/termine.ts`, `docs/sponsoring.md` — 16–20 Pflichttermine je Saison nerven; deutlich weniger Termine mit mehr Gewicht je Termin (Wert beim Verhandeln, Abzug bei Fehlen), Sponsoreinnahmen gesamt etwa gleich.
-- **L-03** Three Stars mit Wirkung · S · Projekt `live-spiel.md` §5 — Moral +1 für den 1. Stern, Sterne-Wertung je Saison im Profil und bei den Ehrungen. Ändert Verhalten → `check:full --save`.
-- **G-08** Keine doppelten Gesichter im selben Kader · S · `core/faces.ts`, `data/generator.ts` — beim Erzeugen der Welt und neuer Spieler ein im Kader schon vergebenes Gesicht neu ziehen.
-- **S-27** Personalnot mit echten U20-Spielern · S–M · `shortage.ts` (S-16) — bei zu dünnem Kader statt anonymer Platzhalter die besten passenden U20-Spieler nachziehen (wie Hochziehen, ohne Kader-/Ausländerregeln). Klären: KI-Vereine haben nur Teamstärken – Platzhalter behalten oder Spieler aus der Teamstärke erzeugen.
-- **S-28** Eigener Nachwuchs vollständig gescoutet (Wunsch Matthias 03.12.2026) · S · `core/scouting.ts` (`playerView`, `initScouting`, `updateScouting`) — U17/U20-Spieler des eigenen Vereins wie eigene Profis zeigen (Stufe 4, Werte genau). Ursache: Jugendspieler haben keinen Vertrag (`contract` null, Verein in `youthClub`), deshalb greift die Regel „eigener Verein = 400 Punkte“ nicht. *Klären:* gilt das auch für Kandidaten aus dem Pool im Sommer (`team: 'cand'`) und für temporär hochgezogene Spieler?
-- **T-21** Reiter im Verein neu ordnen · S — „Stadion“ → **„Zuschauer“** (Preise, Dauerkarten, Catering, Aktionen, Sicherheit, Heimspiele), „Halle“ → **„Ausbau“**, „Standort“ → **„Geschäftsstelle“** (Abteilungen, Medienteam, Fanshops, Reisen & Ausrüstung). Umzüge: Ansehen bei Sponsoren → Sponsoren, Fansegmente → Zuschauer, Geldgeber → Finanzen. Tutorial und Handbuch mitziehen.
-- **G-09** Kosmetik: „Simuliere …“ beim Weiterschalten der Tage · S · `components/Header.tsx` (`sim-badge`), ggf. `views/matchday/Matchday.tsx` — der Schriftzug erscheint unter den Knöpfen und lässt den Rest der Seite springen. Wunsch Matthias 04.12.2026: am liebsten ganz weglassen, sonst neben die Knöpfe (ohne Layoutsprung).
-- **T-22** Kosmetik: Nachwuchs-Untermenü „Teams“ → **„Tabellen“** · S · `views/youth/YouthView.tsx` (Reiterliste, Überschrift), `tutorial/pages.ts` (`yo-teams`), Handbuch — Wunsch Matthias 04.12.2026; zeigt die Stände von U17/U20 in ihren Ligen, „Teams“ ist neben „Kader“ missverständlich.
-- **G-10** Vorschaubilder zu klein (Wunsch Matthias 04.12.2026) · S · `views/youth/YouthView.tsx` (Akademie: `.thumb` 64 × 40 px), gleiches Muster in `views/club/Venue.tsx` (Komfort und Räume) — Bilder deutlich größer zeigen, z. B. als eigenes Bild je Zeile (≈ 160–200 px breit) oder Karte mit Bild oben; am Handy darunter statt daneben.
 - **G-07** Stadtbilder für die 26 Oberliga-Städte (bis dahin Typ-Bilder) · S — *wartet auf Bilder von Matthias*, sonst ohne G-07 liefern.
 
 ## 3 · Balancing-Issues

@@ -183,7 +183,7 @@ export function SecurityCard({ world, club, fans }: { world: World; club: Club; 
           {recent.map((i) => <li key={i.fixtureId} className="row-between"><span>{formatDate(i.date)} · {i.severe ? 'schwerer Vorfall' : 'Vorfall'}</span><span className="muted">Strafe {euro(i.fine)}</span></li>)}
         </ul>
       )}
-      <p className="muted small">Gute Fanbetreuung (Verein › Standort) senkt das Risiko zusätzlich.</p>
+      <p className="muted small">Gute Fanbetreuung (Verein › Geschäftsstelle) senkt das Risiko zusätzlich.</p>
     </section>
   );
 }

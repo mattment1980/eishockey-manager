@@ -94,3 +94,29 @@ export function newFace(id: string, nationality: string | undefined): number {
 export function faceOf(p: { id: string; nationalities: readonly string[]; face?: number }): number {
   return p.face ?? pick(p.id, p.nationalities[0], LEGACY_FACES, 'face');
 }
+
+/**
+ * G-08: Gesicht, das im Kader noch frei ist (`taken` = Gesichter der Mitspieler). Zieht mit neuen Schlüsseln nach,
+ * bis eines frei ist; findet sich keins, bleibt das erste.
+ */
+export function freeFace(id: string, nationality: string | undefined, taken: ReadonlySet<number>): number {
+  const first = newFace(id, nationality);
+  if (!taken.has(first)) return first;
+  for (let i = 1; i <= 40; i++) {
+    const f = pick(`${id}:${i}`, nationality, FACES, 'face2');
+    if (!taken.has(f)) return f;
+  }
+  return first;
+}
+
+/** G-08: doppelte Gesichter in einer Spielerliste (ein Kader) auflösen – der Erste behält sein Gesicht */
+export function dedupeFaces<P extends { id: string; nationalities: readonly string[]; face?: number }>(list: P[]): P[] {
+  const taken = new Set<number>();
+  return list.map((p) => {
+    const f = faceOf(p);
+    if (!taken.has(f)) { taken.add(f); return p; }
+    const g = freeFace(p.id, p.nationalities[0], taken);
+    taken.add(g);
+    return { ...p, face: g };
+  });
+}

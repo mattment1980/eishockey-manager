@@ -1,3 +1,5 @@
+import { FanSegmentsCard } from './Location.tsx';
+import { SeasonTickets } from '../offseason/MediaDay.tsx';
 import { useMemo, useState } from 'react';
 import type { Club, Fixture, Stand, StandValues, World } from '@ehm/schema';
 import { STANDS } from '@ehm/schema';
@@ -36,7 +38,7 @@ function homeFixtures(world: World, club: Club): Fixture[] {
   return (compOf(world, club.id)?.fixtures ?? []).filter((f) => f.home === club.id && !f.result).sort((a, b) => a.day - b.day);
 }
 
-/** Verein › Stadion: Eintrittspreise, Catering, Fanshop, Spieltagsaktionen, Heimspiel-Berichte */
+/** Verein › Zuschauer: Eintrittspreise, Catering, Fanshop, Spieltagsaktionen, Heimspiel-Berichte */
 export function StadiumView() {
   const { world, club } = useStore();
   if (!club) return null;
@@ -61,10 +63,12 @@ export function StadiumView() {
 
       {next[0] && <NextGame club={club} fixture={next[0]} />}
       <Prices key={JSON.stringify(pricesOf(club))} club={club} />
+      {(world.offseason || (club.stadium.seasonTickets.season === world.season && club.stadium.seasonTickets.holders)) && <SeasonTickets />}
       <Catering club={club} />
       <SecurityCard world={world} club={club} fans={games.length ? Math.round(avg) : Math.round(club.arena.capacity * 0.8)} />
       <Actions club={club} fixtures={next.slice(0, 10)} />
       <Reports club={club} />
+      <FanSegmentsCard />
     </div>
   );
 }
@@ -205,7 +209,7 @@ function Catering({ club }: { club: Club }) {
         <div className="segmented small-seg">
           {(Object.keys(ST.LEVEL) as (keyof typeof ST.LEVEL)[]).map((k) => {
             const ok = kioskAllows(club, k);
-            return <button key={k} className={cat.level === k ? 'on' : ''} disabled={!ok} data-tip={ok ? undefined : 'Dafür reichen die Kioske nicht – unter Verein › Halle ausbauen'} onClick={() => setStadium({ catering: { level: k } })}>{ST.LEVEL[k].label}</button>;
+            return <button key={k} className={cat.level === k ? 'on' : ''} disabled={!ok} data-tip={ok ? undefined : 'Dafür reichen die Kioske nicht – unter Verein › Ausbau ausbauen'} onClick={() => setStadium({ catering: { level: k } })}>{ST.LEVEL[k].label}</button>;
           })}
         </div>
       </div>
@@ -215,7 +219,7 @@ function Catering({ club }: { club: Club }) {
           {(Object.keys(ST.PRICING) as (keyof typeof ST.PRICING)[]).map((k) => <button key={k} className={cat.pricing === k ? 'on' : ''} onClick={() => setStadium({ catering: { pricing: k } })}>{ST.PRICING[k].label}</button>)}
         </div>
       </div>
-      <p className="muted small">Fanshop (Halle, Innenstadt, online): Verein › Standort › Geschäftsstelle.</p>
+      <p className="muted small">Fanshop (Halle, Innenstadt, online): Verein › Geschäftsstelle.</p>
       <div className="row-between small"><span>Catering {mode === 'own' ? 'Umsatz' : 'Pacht'} (Saison)</span><b>{euro(sum('catering'))}</b></div>
       <div className="row-between small"><span>Spieltagskosten (Catering, Aktionen)</span><b>{euro(costs ? -costs : 0)}</b></div>
       <div className="row-between small"><span>Fanshop Umsatz</span><b>{euro(sum('merch'))}</b></div>

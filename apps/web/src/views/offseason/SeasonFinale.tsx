@@ -89,6 +89,8 @@ export function ClubAwards() {
           {h.discovery ? <p><b><PlayerNameId id={h.discovery.playerId} /></b> <span className="tag up">+{(h.discovery.gain / 10).toFixed(1).replace('.', ',')} Stärke</span></p> : <p className="muted small">–</p>}
           <div className="muted small">Spiel der Saison</div>
           <p>{h.gameOfSeason ? h.gameOfSeason.text : '–'}</p>
+          <div className="muted small">Three Stars der Saison</div>
+          {h.stars ? <p><b><PlayerNameId id={h.stars.playerId} /></b> <span className="small muted">{h.stars.s1}× 1. Stern · {h.stars.s2}× 2. · {h.stars.s3}× 3.</span></p> : <p className="muted small">–</p>}
         </div>
       </div>
     </section>

@@ -1,8 +1,9 @@
 /**
  * Personalnot (S-16): zu wenige einsatzfähige Spieler für ein Spiel.
  * 1. Drei Sturmreihen statt vier – die gesunden Spieler der 4. Reihe füllen die Lücken (4. Reihe bekommt keine Eiszeit).
- * 2. Reicht das nicht, füllt der Nachwuchs: Platzhalter je Spiel (Stärke nach Nachwuchs-Investition), nie im Kader,
- *    ohne Saisonstatistik, Sterne, Verletzungen. Gilt für KI und Manager gleich.
+ * 2. Reicht das nicht, füllt der Nachwuchs: Manager-Vereine nehmen die besten passenden U20-Spieler des eigenen Nachwuchses (S-27,
+ *    echte Spieler mit Statistik, ohne Kader- und Ausländerregeln); danach – und bei KI-Vereinen immer – Platzhalter je Spiel
+ *    (Stärke nach Nachwuchs-Investition), nie im Kader, ohne Saisonstatistik, Sterne, Verletzungen.
  */
 import type { Club, Fixture, Matchplan, Player, Position } from '@ehm/schema';
 import { GOALIE_ATTRIBUTES, SKATER_ATTRIBUTES } from '@ehm/schema';
@@ -58,7 +59,7 @@ function makeTemp(template: Player, club: Club, fixture: Fixture, k: number, pos
  * Aufstellung für ein Spiel bei Personalnot. `plan` ist bereits durch `coverPlan` gelaufen (freie Spieler eingesetzt);
  * `pool` = alle Spieler mit Vertrag (für Vorlagen). Ohne Ausfall bleibt alles unverändert.
  */
-export function applyShortage(plan: Matchplan, roster: Player[], club: Club, fixture: Fixture, template?: Player): Shortage {
+export function applyShortage(plan: Matchplan, roster: Player[], club: Club, fixture: Fixture, template?: Player, youth: Player[] = []): Shortage {
   const byId = new Map(roster.map((p) => [p.id, p]));
   const ok = (id: string) => { const p = byId.get(id); return !!p && isAvailable(p, fixture.date); };
   const next: Matchplan = structuredClone(plan);
@@ -84,7 +85,12 @@ export function applyShortage(plan: Matchplan, roster: Player[], club: Club, fix
   const base = template ?? roster[0];
   const gTemplate = roster.find((p) => p.position === 'G') ?? template ?? base;
   const birthYear = Number(fixture.date.slice(0, 4)) - 18;
+  const group = (p: Position) => (p === 'G' ? 'G' : p === 'LD' || p === 'RD' ? 'D' : 'F');
+  const usedYouth = new Set<string>();
   const temp = (pos: Position) => {
+    // S-27: zuerst echte U20-Spieler des eigenen Nachwuchses (bester passender)
+    const y = youth.find((p) => !usedYouth.has(p.id) && group(p.position) === group(pos));
+    if (y) { usedYouth.add(y.id); temps.push(y); return y.id; }
     const t = makeTemp(pos === 'G' ? gTemplate : base, club, fixture, temps.length, pos, birthYear);
     temps.push(t);
     return t.id;

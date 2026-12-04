@@ -1,3 +1,4 @@
+import { fitFace } from './faceFit.ts';
 import type { World, Player, News } from '@ehm/schema';
 import { rulesOf } from './leagues.ts';
 import { makeContract } from '@ehm/schema';
@@ -34,7 +35,8 @@ export function signYouth(world: World, playerId: string, fromSeason = world.sea
   const rules = rulesOf(world, clubId);
   if (rosterCount(world, clubId, fromSeason) >= rules.maxRoster) return { world, error: `Kader für die nächste Saison ist voll (${rules.maxRoster} Spieler).` };
   const contract = makeContract({ clubId, salary: YOUTH.SALARY, untilSeason: fromSeason + YOUTH.YEARS - 1, role: 'prospect', fromSeason });
-  return { world: { ...world, players: world.players.map((x) => (x.id === playerId ? { ...x, contract, youthClub: null } : x)) } };
+  const pf = fitFace(world, clubId, p);
+  return { world: { ...world, players: world.players.map((x) => (x.id === playerId ? { ...pf, contract, youthClub: null } : x)) } };
 }
 
 /** Talent freigeben: wird vereinslos */

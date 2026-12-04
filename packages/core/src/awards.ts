@@ -110,7 +110,14 @@ export function fanVoteNominees(world: World, clubId: string): { playerId: strin
   return top.map((x) => ({ playerId: x.p.id, share: Math.round((Math.max(1, x.v) / sum) * 100) }));
 }
 
-export interface ClubHonors { discovery: { playerId: string; gain: number } | null; gameOfSeason: { fixture: Fixture; text: string } | null }
+export interface ClubHonors { discovery: { playerId: string; gain: number } | null; gameOfSeason: { fixture: Fixture; text: string } | null; stars: { playerId: string; s1: number; s2: number; s3: number } | null }
+
+/** Three Stars (L-03): Sterne eines Spielers in einer Saison (Hauptrunde + Playoffs), Wertung 3/2/1 Punkte */
+export function seasonStars(comp: { stats: { regular: Record<string, { s1?: number; s2?: number; s3?: number }>; post: Record<string, { s1?: number; s2?: number; s3?: number }> } }, playerId: string) {
+  const a = comp.stats.regular[playerId], b = comp.stats.post[playerId];
+  const s1 = (a?.s1 ?? 0) + (b?.s1 ?? 0), s2 = (a?.s2 ?? 0) + (b?.s2 ?? 0), s3 = (a?.s3 ?? 0) + (b?.s3 ?? 0);
+  return { s1, s2, s3, points: 3 * s1 + 2 * s2 + s3 };
+}
 
 /** Vereinsehrungen: Entdeckung der Saison, Spiel der Saison */
 export function clubHonors(world: World, clubId: string): ClubHonors {
@@ -123,7 +130,9 @@ export function clubHonors(world: World, clubId: string): ClubHonors {
   const weight = (f: Fixture) => margin(f) + (f.stage === 'playoffs' ? 2 : 0) + (club.rivals.includes(f.home === clubId ? f.away : f.home) ? 1.5 : 0);
   const best = mine.filter((f) => margin(f) > 0).sort((a, b) => weight(b) - weight(a))[0];
   const opp = best ? world.clubs.find((c) => c.id === (best.home === clubId ? best.away : best.home)) : undefined;
+  const star = own.map((p) => ({ p, ...seasonStars(comp, p.id) })).sort((a, b) => b.points - a.points)[0];
   return {
+    stars: star && star.points > 0 ? { playerId: star.p.id, s1: star.s1, s2: star.s2, s3: star.s3 } : null,
     discovery: disc && disc.gain > 0 ? { playerId: disc.p.id, gain: disc.gain } : null,
     gameOfSeason: best && opp ? { fixture: best, text: `${best.home === clubId ? 'gegen' : 'bei'} ${opp.name} ${best.home === clubId ? best.result!.score[0] : best.result!.score[1]}:${best.home === clubId ? best.result!.score[1] : best.result!.score[0]}${best.stage === 'playoffs' ? ' (Playoffs)' : ''}${club.rivals.includes(opp.id) ? ' – Derbysieg' : ''}` } : null,
   };

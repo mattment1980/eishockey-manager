@@ -34,7 +34,7 @@ export const TOUR: TourStep[] = [
     tab: 'overview',
     target: 'tab-overview',
     title: 'Verein',
-    text: 'Hier stehen die Saisonziele des Vorstands, Finanzen, Stadion, Sponsoren und dein Standort. Mach unter „Finanzen“ deine Saisonkalkulation – wer am Saisonende im Minus steht, bekommt den Etat gekürzt, tief im Minus droht der Zwangsabstieg. Unter „Standort“ siehst du, wie Sponsoren deinen Verein sehen und wie treu deine Fans sind.',
+    text: 'Hier stehen die Saisonziele des Vorstands, Finanzen, Zuschauer, Ausbau, Sponsoren und deine Geschäftsstelle. Mach unter „Finanzen“ deine Saisonkalkulation – wer am Saisonende im Minus steht, bekommt den Etat gekürzt, tief im Minus droht der Zwangsabstieg. Unter „Sponsoren“ siehst du, wie Sponsoren deinen Verein sehen, unter „Zuschauer“, wie treu deine Fans sind.',
   },
   {
     id: 'roster',
@@ -140,11 +140,11 @@ export const HELP: HelpSection[] = [
     title: 'Geld, Sponsoren und Fans',
     items: [
       { q: 'Woher kommt mein Etat?', a: 'Aus den erwarteten Einnahmen der Saison: Sponsoren, Zuschauer, Catering und Fanshop, Medien, Playoff-Heimspiele nach Saisonziel – beim Mäzen-Verein auch sein Zuschuss. Der Vorstand plant knapp über null. Mehr Etat gibt es also nur über mehr Einnahmen.' },
-      { q: 'Was bedeutet „Ansehen bei Sponsoren“?', a: 'Unter Verein › Sponsoren und › Standort: wie interessant dein Verein für Partner ist – von „Sehr hoch – die Sponsoren stehen Schlange“ bis „Sehr niedrig – ihr müsst Klinken putzen gehen“. Es hängt an Standort (Stadtgröße), Vereinstyp (Tradition zählt), Fanbasis und Treue der Fans, Erfolg der letzten drei Saisons und deiner Sponsorenarbeit. Danach richten sich alle Angebote.' },
+      { q: 'Was bedeutet „Ansehen bei Sponsoren“?', a: 'Unter Verein › Sponsoren: wie interessant dein Verein für Partner ist – von „Sehr hoch – die Sponsoren stehen Schlange“ bis „Sehr niedrig – ihr müsst Klinken putzen gehen“. Es hängt an Standort (Stadtgröße), Vereinstyp (Tradition zählt), Fanbasis und Treue der Fans, Erfolg der letzten drei Saisons und deiner Sponsorenarbeit. Danach richten sich alle Angebote.' },
       { q: 'Was bringt ein Sponsorenmanager?', a: 'Eine eigene Stelle im Staff (Staff-Markt). Je besser er vernetzt ist (Wert „Vermarktung“), desto höher dein Ansehen bei Sponsoren und desto mehr Spielraum hast du in Verhandlungen; sehr gute bringen im Sommer zusätzliche Angebote. Ohne ihn bremst die Sponsorenarbeit dein Ansehen. Er kostet ein Gehalt – rechne nach.' },
       { q: 'Warum sind manche Sponsoren treuer?', a: 'Treue wächst über die Jahre aus der Zufriedenheit – Mittelständler bauen sie schnell auf, Konzerne kaum. Treue Partner zahlen bei der Verlängerung mehr, verzeihen Durststrecken eher und bleiben sogar nach einem Abstieg. Halte Pflichttermine ein, dann wächst sie.' },
       { q: 'Was ist der Unterschied zwischen Fanstimmung und Treue?', a: 'Die Stimmung schwankt kurzfristig mit Ergebnissen, Preisen und Ereignissen. Die Treue (drei Gruppen: treue Fans, Gelegenheit & Familien, Business) ändert sich nur einmal je Saison: Eigengewächse, gute Stimmung über die Saison, Erlebnis in der Halle und Erfolg lassen sie wachsen, ein Abstieg kostet viel. Treue Fans kaufen mehr Dauerkarten, sind weniger preisempfindlich und kommen auch in schwachen Phasen.' },
-      { q: 'Wer hilft in der Not?', a: 'Das hängt am Vereinstyp (Verein › Finanzen und › Standort): Den Mäzen kannst du einmal je Saison um Geld bitten – das kostet seine Laune, unter 20 steigt er aus. Ein Konzern-Verein kann einen Zuschuss beantragen (kostet Vorstandsvertrauen). Ein Traditionsverein kann bei Konto im Minus seine Fans zu Spenden aufrufen. Ausbildungsvereine und Aufsteiger haben einen geduldigen Vorstand.' },
+      { q: 'Wer hilft in der Not?', a: 'Das hängt am Vereinstyp (Verein › Finanzen): Den Mäzen kannst du einmal je Saison um Geld bitten – das kostet seine Laune, unter 20 steigt er aus. Ein Konzern-Verein kann einen Zuschuss beantragen (kostet Vorstandsvertrauen). Ein Traditionsverein kann bei Konto im Minus seine Fans zu Spenden aufrufen. Ausbildungsvereine und Aufsteiger haben einen geduldigen Vorstand.' },
       { q: 'Was passiert nach einem Zwangsabstieg mit den Sponsoren?', a: 'Der Ruf leidet: Zwei Saisons lang fallen neue Angebote deutlich schwächer aus.' },
     ],
   },

@@ -29,7 +29,7 @@ export const CATEGORY_HINT: Partial<Record<LedgerCategory, string>> = {
   social: 'Anteil auf alle Gehälter von Spielern und Staff – teure Kader kosten mehr als ihr Gehalt',
   youth: 'Größe des Nachwuchsbereichs: Fanbasis und Vereinstyp',
   arena: 'Plätze der Halle je Heimspiel (städtische Halle oder Betreiber; eigene Halle: keine Miete)',
-  venue: 'Wert der Räume, des Komforts und der Logen; eigene Halle zusätzlich je Platz (Verein › Halle)',
+  venue: 'Wert der Räume, des Komforts und der Logen; eigene Halle zusätzlich je Platz (Verein › Ausbau)',
   build: 'Bauten aus Eigenmitteln (sofort) und Kreditraten (je Saison)',
   rental: 'nur eigene Halle: Konzerte und Messen, je Platz und Komfort',
   loges: 'Logen an Firmen vermietet – Miete nach Liga und Ansehen, Anzahl nach Ansehen und Treue der Business-Fans',
