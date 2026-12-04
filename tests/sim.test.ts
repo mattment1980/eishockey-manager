@@ -1,6 +1,7 @@
 /** Tests: Simulationsumgebung, Lieferung 1 – strenges Überschreiben von Stellschrauben, Statistik über Welten, Zielwerte */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
 import { CONFIG } from '@ehm/core';
 
@@ -57,7 +58,7 @@ describe('Stellschrauben überschreiben (streng)', () => {
   });
 
   it('core kopiert keine Config-Werte auf Modulebene (sonst wirkt ein Override dort nicht)', () => {
-    const root = new URL('../packages/core/src/', import.meta.url).pathname;
+    const root = fileURLToPath(new URL('../packages/core/src/', import.meta.url));
     const names = Object.keys(CONFIG);
     const hits: string[] = [];
     const walk = (d: string) => {

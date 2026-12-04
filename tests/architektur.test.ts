@@ -2,10 +2,11 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { setInjuryPlay, setScoutRegion, setMatchplan } from '@ehm/core';
 import { human60 } from './fixtures.ts';
 
-const ROOT = new URL('../packages/core/src/', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('../packages/core/src/', import.meta.url));
 const files = (d: string): string[] => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? files(join(d, f)) : f.endsWith('.ts') ? [join(d, f)] : []));
 
 describe('Aufbau von core', () => {
