@@ -261,6 +261,12 @@ button.trait { cursor: pointer; font-family: inherit; }
 .td-caret { color: var(--muted); }
 .td-rowbody { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 2px 12px 12px; animation: td-in 0.25s ease-out; }
 .td-rowbody .td-chips { justify-content: flex-start; }
+/* Z-3: Combine-Werte im Leistungstest, Saisonbewertung in den Exit-Gesprächen */
+.td-combine { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.td-cm { white-space: nowrap; }
+.talk-review { display: grid; gap: 6px; padding: 8px 10px; margin: 6px 0 10px; background: rgba(255, 255, 255, 0.03); border-left: 3px solid var(--ice); }
+.talk-review .td-chips { justify-content: flex-start; }
+.talk-review .td-quote { margin: 0; }
 .td-rowbody .td-quote { width: 100%; box-sizing: border-box; background: var(--panel); }
 .td-listbtns { margin-top: 6px; }
 @media (max-width: 560px) {

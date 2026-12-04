@@ -1,6 +1,6 @@
 # Sommerpause als Highlight
 
-Stand: 28.11.2026 · Konzept und Entscheidungen im Claude-Projekt (`claude/sommerpause.md`)
+Stand: 04.12.2026 (Z-3) · Konzept und Entscheidungen im Claude-Projekt (`claude/sommerpause.md`, `claude/sommerpause-neu.md`)
 
 ## Fahrplan
 1. **Sommer 1 – Kern** ✅ Sommerkalender + Aufgabenliste, Saison-Exit-Gespräche (Kaderplanung), echte Testspiele
@@ -10,7 +10,7 @@ Stand: 28.11.2026 · Konzept und Entscheidungen im Claude-Projekt (`claude/somme
 ## Phasen (seit Schema v17; seit Z-2 Meilensteine im Tagesablauf, seit Z-2b Zustand je Verein)
 Seit Z-2b (Schema v26) liegt alles, was ein Manager im Sommer entscheidet, am Verein (`Club.summer`, `core/summerState.ts`); `World.offseason` hält nur Phase und Kader-Schnappschuss. Die Sommerpause endet am 06.09. (spätestens Vortag des 1. Spieltags, `seasonStartDate`), danach Wochenablauf bis zum ersten Spiel. Sprung über ≥ 14 Tage (`SUMMER.AWAY_DAYS`) → Fenster „Urlaubspost“ mit allen eigenen Meldungen seit dem Abflug.
 
-Saisonende → Saisonbilanz (01.05.) → **Kaderplanung** (25.05.) → Sommertraining (15.07.) → Saisonwechsel & Trainingsauftakt (01.08.) → Trainingslager (12.08.) → Vorbereitungsspiele (26.08.) → Saisonstart.
+Saisonende → Saisonbilanz (Dienstag nach der Ligagala) → **Exit-Gespräche** mit Saisonbewertung (eigenes letztes Spiel + 14 Tage) → Sommerpause (Abflug in den Urlaub = Exit-Gespräche + 7 Tage, `SUMMER.TALK_DAYS`) → Saisonwechsel & Leistungstest (01.08.) → Trainingslager (12.08.) → Vorbereitungsspiele (26.08.) → Saisonstart. Seit Z-3 heißen die Phasen „Exit-Gespräche“ (früher Kaderplanung) und „Sommerpause“ (früher Sommertraining am 15.07.).
 Die eigene Phase „Transfermarkt“ ist entfallen (Entscheidung Matthias); der Markt läuft im Hintergrund bis zum Saisonstart. Die Bilanz der Zu- und Abgänge liegt als Bericht `transfer` bei der Kaderplanung. Alte Spielstände (v16) rücken ab Phase 3 um eins nach vorn.
 
 ## Oberfläche (Reiter Spieltag während der Sommerpause)
@@ -18,12 +18,28 @@ Die eigene Phase „Transfermarkt“ ist entfallen (Entscheidung Matthias); der 
 - Sommerkalender: Phasen als Kacheln mit Datum, Status, Gesprächszähler und Testspielen samt Ergebnis; Klick zeigt frühere Berichte.
 - Aufgabenliste je Phase mit „Co-Trainer …“-Knopf.
 
+## Entwicklung in zwei Schritten (Z-3, Matthias 04.12.2026)
+
+Der frühere große Sommerschritt (15.07.) ist geteilt und an zwei Ereignisse geknüpft (`core/development.ts`: `developSummerPart`, `developSummerStep`; Stellschrauben `config/development.ts`). Die monatlichen Schritte in der Saison bleiben unverändert.
+
+| Schritt | Wann | Werte | Was wirkt | Aufgedeckt |
+|---|---|---|---|---|
+| **Saisonbewertung** | Tag der Exit-Gespräche (alle Vereine) | Technik (Scheibenführung, Passen, Schuss, Bullys), Defensive (Stellungsspiel, Stockcheck, Körperspiel, Blocken), Mentales (Spielverständnis, Antizipation, Ruhe, Einsatz, Führung, Disziplin); Torhüter Stellungsspiel, flache Schüsse, Fanghand, Stockhand, Abpraller, Scheibenspiel, Konzentration, Ruhe | Talent, Eiszeit, Trainer, Mentor, Professionalität, Liga; **Notenschnitt (S-23)**; Abbau von Technik/Mentalem mit dem Alter | Fenster „Saisonbewertung“ + Leiste in jedem Exit-Gespräch |
+| **Leistungstest** | 01.08. vor dem Saisonwechsel (alle Vereine) | Eislaufen, Beweglichkeit, Kraft, Ausdauer; Torhüter Reflexe, Beweglichkeit | Sommerplan, **Sommer-Motivation** aus dem Exit-Gespräch, Urlaub (Vorstandssitzung), Sommerform (Zufall), Altersabbau | Fenster „Tag der Leistungstests“ mit Combine, danach Nachwuchsjahrgang |
+
+- **Gesamtentwicklung je Jahr bleibt gleich:** Beide Schritte rechnen den Zuwachs wie früher der gemeinsame Sommerschritt (Anteil `1 − SEASON_SHARE` des Jahres) und nehmen sich ihre Attribute. `DEV.REVIEW_WEIGHT` gewichtet die Saisonbewertung gegenüber der natürlichen Verteilung; der Leistungstest gleicht je Spieler über die Gesamtstärke aus (`ATHLETIC_K_MIN/MAX`). Entwicklungssprünge werden einmal je Sommer ausgewürfelt und wirken in beiden Schritten.
+- **Notenschnitt (S-23):** Leistungswert = (Ligaschnitt − eigener Schnitt) / `GRADE_SPREAD`, höchstens ±2, ab 15 benoteten Spielen; Ligen ohne Noten (ohne Manager-Verein): Leistung gegenüber der Rolle aus der Statistik (`seasonScore` in `core/seasonScore.ts`). Wirkung nur auf diesen Schritt: Zuwachs × (1 + `GRADE_GROWTH` × Wert), Zusatzzuwachs `GRADE_BONUS` × Wert bei guter Saison (auch nahe am Potenzial), Abbau × (1 − `GRADE_DECLINE` × Wert). **Das Potenzial bleibt, wo es ist** (Matthias 04.12.2026): Über das Potenzial wächst niemand; ein Spieler mit sehr gutem Schnitt wird aber nicht abgewertet, außer im hohen Alter. Anzeige ab Wert ±1,25: „Limit verschoben“ (bzw. „Starke Saison“, wenn er am Potenzial steht) und „Leistung nicht gebracht“.
+- **Sommer-Motivation** (`summerDrive`): Antwort-Faktoren beider Gesprächsteile × (1 + `DRIVE_PER_MORALE` × Moral aus dem Gespräch); schlechte Stimmung verstärkt bei Divas (× (1 + `DRIVE_DIVA` × Ausprägung)), gedämpft durch Professionalität; Spanne 0,6–1,35. Wirkt im Leistungstest wie die Sommerform (mehr Zuwachs, weniger Abbau bzw. umgekehrt). KI-Vereine und Neuzugänge ohne Gespräch: 1.
+- **Gründe** stehen je Spieler im Bericht (`TestDay.lines[].reasons`: `noten±`, `eiszeit±`, `trainer`, `mentor`, `grenze`, `limit`, `alter`, `sprung`, `plan:<id>`, `motiviert`, `unmotiviert`, `diva`, `neu`, `urlaub`, `form±`) und werden als Schilder und im Kommentar des Trainers gezeigt (`components/testday/comments.ts`).
+- Berichte am Verein: `Club.summer.review` (Saisonbewertung) und `Club.summer.testDay` (Leistungstest), beide `TestDaySchema` mit `kind`.
+
 ## Saison-Exit-Gespräche (`core/exitTalks.ts`)
-- Beim Eintritt in die Kaderplanung bekommt jeder Spieler des Managers, der bleibt oder dessen Vertrag offen ist, ein Gespräch. Spieler, die schon woanders unterschrieben haben, nicht.
+- Am Tag der Exit-Gespräche bekommt jeder Spieler des Managers, der bleibt oder dessen Vertrag offen ist, ein Gespräch. Spieler, die schon woanders unterschrieben haben, nicht.
+- **Zwei Teile (Z-3):** zuerst der **Rückblick** auf die Saisonbewertung (Themen `RUECKBLICK_SPEC` in `content/events/gespraeche.ts`: `r_up` aufgewertet, `r_flat` kaum verändert, `r_down` abgewertet, `r_old` abgewertet ab 31; Auswahl `reviewTopic`), z. B. „Super entwickelt – weiter so!“, „Gut – aber da geht noch mehr“, „Kopf hoch …“, „Das war zu wenig“; dann das **Anliegen** (bisherige Themen). Platzhalter `{dev}` (Veränderung) und `{grade}` (Notenschnitt), Bedingungen `verdict`, `hasGrade`.
 - Thema aus der Saison: Vertrag läuft aus (`future`), ab 33 (`veteran`), Moral < 35 (`unhappy`), zu wenig Eiszeit/Einsätze für die Rolle (`icetime`), Leistung ≥ 1,5 × Erwartung und unterbezahlt (`raise`), < 0,65 × Erwartung (`slump`), bis 22 (`talent`), sonst `happy`.
 - 2–4 Antworten je Thema; Ergebnis teils zufällig (Professionalität, Diva, Leader, Mentor, Teamplayer) und als Meldung zurück.
-- Wirkung: Faktor auf den Sommer-Entwicklungsschritt (`dev`, 0,95–1,18, multipliziert mit der Sommerform in `developPlayer`), Moral zum Saisonstart (`startMorale`, beim Saisonwechsel angewendet), dazu je nach Antwort Gehalt +15 %, Punkteprämie +500 €, Versprechen (Top-6/Top-4/Stammtorhüter) im Vertrag, Vertragsauflösung zum Saisonwechsel (Abfindung 25 % eines Jahresgehalts) oder Kosten (Sommerprogramm 5–6 T€).
-- Offene Gespräche führt der Co-Trainer beim Übergang ins Sommertraining (Standardantwort `fallback`).
+- Wirkung: Sommer-Motivation (`drive` × `reviewDrive`, mit der Moral verrechnet, siehe oben), Moral zum Saisonstart (`startMorale` + `reviewMorale`, beim Saisonwechsel angewendet), dazu je nach Antwort Gehalt +15 %, Punkteprämie +500 €, Versprechen (Top-6/Top-4/Stammtorhüter) im Vertrag, Vertragsauflösung zum Saisonwechsel (Abfindung 25 % eines Jahresgehalts) oder Kosten (Sommerprogramm 5–6 T€). In der Oberfläche nur Worte („motiviert für den Sommer“, „wenig Lust auf den Sommer“), keine Prozentwerte.
+- Frist: Abflug in den Urlaub (`SUMMER.TALK_DAYS` = 7 Tage nach den Gesprächen); offene Gespräche (beide Teile) führt dann der Co-Trainer (Standardantwort `fallback`), Spieler ohne Sommerplan bekommen den Vorschlag des Co-Trainers.
 - Neues Thema oder neue Antwort = neuer Eintrag in `TOPICS`.
 
 ## Testspiele (`core/testGames.ts`)
@@ -68,20 +84,20 @@ Die eigene Phase „Transfermarkt“ ist entfallen (Entscheidung Matthias); der 
 ## Sommer 3 – Feinschliff (Schema v19)
 
 **Kaderplanung → Sommerpläne** (`core/summerPlans.ts`, `OffseasonSchema.plans`)
-- Schwerpunkt je Gruppe (Stürmer, Verteidiger, Torhüter) oder je Spieler: Ausgewogen, Kraft, Schnelligkeit, Technik, Defensivarbeit, Spielverständnis, Ausdauer, Regeneration; Torhüter: Reflexe, Torwarttechnik, Konzentration.
-- Wirkung im großen Sommerschritt (`developPlayer`): Schwerpunkt-Attribute wiegen 2,4-fach bei der Verteilung des Wachstums (normiert – die Gesamtentwicklung bleibt etwa gleich, Attribute außerhalb der Positionsgewichtung zählen aber weniger für die Gesamtstärke). Regeneration: Wachstum ×0,8, Abbau ×0,6.
-- Co-Trainer-Vorschlag: ab 32 (Torhüter 34) Regeneration, sonst die schwächste passende Attributgruppe. Spieler ohne Plan bekommen ihn automatisch beim Übergang ins Sommertraining. Der Urlaub „Sommerpläne“ aus der Vorstandssitzung gibt weiterhin +3 % Entwicklung obendrauf.
+- Seit Z-3 nur noch athletisch: Ausgewogen, Kraft, Schnelligkeit, Ausdauer, Beweglichkeit, Regeneration; Torhüter: Reflexe, Beweglichkeit. Technik, Defensivarbeit, Spielverständnis, Torwarttechnik und Konzentration sind entfallen (entstehen in der Saison, Saisonbewertung).
+- Wirkung im Leistungstest am 01.08.: Schwerpunkt-Attribute wiegen 2,4-fach bei der Verteilung des Zuwachses innerhalb der Athletik (normiert – der Zuwachs bleibt gleich). Regeneration: Wachstum ×0,8, Abbau ×0,6.
+- Co-Trainer-Vorschlag: ab 32 (Torhüter 34) Regeneration, sonst der schwächste Athletik-Schwerpunkt. Spieler ohne Plan bekommen ihn automatisch beim Abflug in den Urlaub. Der Urlaub „Sommerpläne“ aus der Vorstandssitzung gibt weiterhin +3 % obendrauf (im Leistungstest).
 
 **Positionsumschulung** (`core/summerPlans.ts`, `Player.retrain`)
 - Erlaubt: LW ↔ RW und LD ↔ RD (Seitenwechsel, ≈ 3 Monate), Flügel ↔ Center (≈ 6–7 Monate), LW ↔ LD und RW ↔ RD (≈ 10–12 Monate). Tempo nach Spielverständnis und Alter (≤ 23 schneller, ≥ 30 langsamer).
 - Fortschritt monatlich in der Saison, im Sommerschritt drei Monate auf einmal. Bei 100 % wechselt die Position, dazu ein Schub für die neue Rolle (Center: Bullys +12, Passspiel +3; Abwehr: Stellungsspiel/Blocken +8, Stockarbeit +4; Sturm: Schussgenauigkeit +6, Scheibenführung +4). Nachricht im Ticker.
 - Starten/abbrechen in der Kaderplanung (Tabelle der Sommerpläne) und jederzeit im Spielerprofil. Seit der Aufräumrunde 2 kostet eine fremde Position Leistung (siehe `docs/kalibrierung.md`, `positionFit`); eine laufende Umschulung auf genau diese Position verringert den Abzug anteilig zum Fortschritt.
 
-**Sommertraining → Talenteabend** (`core/combine.ts`)
+**Saisonwechsel & Leistungstest → Nachwuchsjahrgang** (`core/combine.ts`, `data/academy.ts`; seit Z-3 am 01.08., Kadereinteilung U17/U20 mit Frist 10.08. (`SUMMER.YOUTH_DEADLINE`, `youthDeadline`), „Weiter“ hält am Vortag; das Sommerfenster der Abwerbung öffnet schon beim Abflug in den Urlaub)
 - Der Nachwuchsleiter stellt jeden Talent vor: Sterne und Stärke als Spanne (kleine Unschärfe), Perspektive, drei Stärken, zwei Baustellen, Trainingsfleiß, Bedarf auf der Position (Kadertiefe, junge Spieler), wie viele Spieler der Gruppe er schon übertrifft, Umschulungs-Optionen, Zitat und Empfehlung.
 - „Co-Trainer entscheidet“: Empfohlene bekommen einen Fördervertrag (wenn Platz), ohne Empfehlung bleibt der Beste bei hohem Bedarf, der Rest wird freigegeben.
 
-**Saisonwechsel & Trainingsauftakt → Combine** (`core/combine.ts`, `Player.combine`)
+**Saisonwechsel & Leistungstest → Combine** (`core/combine.ts`, `Player.combine`; seit Z-3 zusammen mit dem Tag der Leistungstests aufgedeckt: je Spieler Messwerte mit ▲/▼ zum Vorjahr neben der athletischen Auf-/Abwertung)
 - Vier Stationen aus den Attributen plus Tagesform: 30-m-Sprint (Eislaufen, Wendigkeit), Bankdrücken 80 kg (Kraft), Pendellauf (Ausdauer, Einsatz), Schusshärte km/h (Schusskraft) bzw. Reaktionszeit ms bei Torhütern (Reflexe, Konzentration).
 - Bestwerte je Station, Sommer-Aufsteiger (größter Sprung zum Vorjahr), Tabelle sortierbar mit ▲/▼ zum Vorjahr; die letzten drei Jahre stehen am Spieler (Spielerprofil).
 

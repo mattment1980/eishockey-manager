@@ -188,7 +188,11 @@ export function reviewComment(p: Player, l: Line, age: number, seed: string): st
   const extra = { best: best && best[1] > 0 ? attrLabel(best[0]) : 'Spiel', worst: worst && worst[1] < 0 ? attrLabel(worst[0]) : 'Spielverständnis' };
   const r = new Set(l.reasons);
   const pool: string[] = [];
-  if (l.verdict === 'limit') pool.push(
+  if (l.verdict === 'limit' && d <= 0) pool.push(
+    'Starke Saison von {name}. Viel mehr ist bei seinen Anlagen kaum drin – aber das Niveau hält er.',
+    '{vorname} hat das Maximum aus sich herausgeholt. So eine Saison wünsche ich mir von jedem.',
+  );
+  else if (l.verdict === 'limit') pool.push(
     'Was für eine Saison von {name}. Er hat sich über jedes Spiel weiterentwickelt – vor allem bei {best}.',
     '{vorname} hat diese Saison sein Limit verschoben. Die Noten sprechen für sich.',
     'Bei {name} hat man jede Woche gesehen, wie er wächst. So eine Saison bringt einen Spieler weiter.',

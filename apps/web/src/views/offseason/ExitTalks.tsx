@@ -13,6 +13,9 @@ const sgn = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : '±'}${Math.abs(Math
 const fmt1 = (v: number) => v.toFixed(1).replace('.', ',');
 type RevLine = TestDay['lines'][number];
 
+/** Urteil der Saisonbewertung: „Limit verschoben“ nur, wenn er auch zugelegt hat (am Potenzial: „Starke Saison“) */
+export const verdictLabel = (l: RevLine) => (l.verdict === 'flop' ? 'Leistung nicht gebracht' : l.after > l.before ? 'Limit verschoben' : 'Starke Saison');
+
 /** Wirkung eines geführten Gesprächs als kurze Chips (ohne Zahlen der Spielberechnung) */
 function Effects({ t, drive }: { t: ExitTalk; drive: number }) {
   const m = t.startMorale + t.reviewMorale;
@@ -46,7 +49,7 @@ export function ReviewStrip({ line, coach }: { line: RevLine; coach?: string }) 
       </div>
       <div className="td-chips">
         {line.grade !== null && <span className={`grade avg ${gradeTone(line.grade)}`} data-tip={`Notenschnitt aus ${line.games} Spielen`}>{line.grade.toFixed(2).replace('.', ',')}</span>}
-        {line.verdict === 'limit' && <span className="tag up" data-tip="Deutlich besser als der Ligaschnitt – das zahlt sich bei der Entwicklung aus">Limit verschoben</span>}
+        {line.verdict === 'limit' && <span className="tag up" data-tip="Deutlich besser als der Ligaschnitt – das zahlt sich bei der Entwicklung aus">{verdictLabel(line)}</span>}
         {line.verdict === 'flop' && <span className="tag down" data-tip="Deutlich schlechter als der Ligaschnitt – das bremst die Entwicklung">Leistung nicht gebracht</span>}
         {ups.map(([k, v]) => <span key={k} className="chip top">{attrLabel(k)} +{fmt1(v / 10)}</span>)}
         {downs.map(([k, v]) => <span key={k} className="chip low">{attrLabel(k)} −{fmt1(-v / 10)}</span>)}

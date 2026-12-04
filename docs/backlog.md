@@ -1,10 +1,10 @@
 # Backlog – einzige Liste offener Punkte
 
-Stand: 03.12.2026, nach S-02b · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdokumenten bzw. im Claude-Projekt.
+Stand: 04.12.2026, nach Z-3 · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdokumenten bzw. im Claude-Projekt.
 
 | Fach | Inhalt | Stand |
 |---|---|---|
-| 1 Jetzt | in Arbeit (höchstens 3) | Z-2b online, als Nächstes Z-3 |
+| 1 Jetzt | in Arbeit (höchstens 3) | Z-3 fertig, wartet auf Deploy |
 | 2 Offene ToDos/Issues | Prio 1 | Paket „Kleinigkeiten“ voll (10 Punkte) |
 | 3 Balancing-Issues | Prio 2, Mängelliste für die große Balancing-Runde | 6 Themen, 1 Entscheidung offen |
 | 4 Als Nächstes | beschlossen, Reihenfolge fest | Zeit-Paket → W-15 → S-22 → Balancing-Runde |
@@ -32,7 +32,7 @@ Stand: 03.12.2026, nach S-02b · Erledigtes steht im `CHANGELOG.md`, Konzepte in
 
 **Z-2b** Sommer je Verein, Trainingslager in Tagen, Testspiele bis 05.09., Urlaubspost – online 04.12.2026 (Rücksprungpunkt `release/v1.08`).
 
-**Als Nächstes Z-3** Entwicklung teilen und an Ereignisse knüpfen (Wunsch Matthias 04.12.2026): Auf-/Abwertungen nach der Saison bei den **Saisonabschluss-/Exit-Gesprächen** zeigen und begründen, Auf-/Abwertungen nach dem Sommer beim **Combine** – beide Termine werden dadurch zu echten Ereignissen. Dazu Leistungstest 01.08., Nachwuchs-Kandidaten mit Frist 10.08. (Konzept Projekt `sommerpause-neu.md`).
+**Z-3** Entwicklung in zwei Schritten (Saisonbewertung bei den Exit-Gesprächen mit Notenschnitt S-23, Leistungstest am 01.08. mit Combine, Sommer-Motivation aus dem Gespräch, Nachwuchs 01.08./Frist 10.08.) – fertig auf Zweig `z3-entwicklung`, wartet auf „Deploy“ (Rücksprungpunkt dann `release/v1.09`).
 
 *Davor:* Zuletzt online (03.12.2026): S-01 Jugendarbeit (a + b), S-02a Halle & Ausbau, S-02b Betrieb & Geschäftsstelle (Rücksprungpunkt `release/v1.04`). Offen sind dort nur noch Bilder (Fach 8).
 
@@ -105,7 +105,6 @@ Fahrplan Matthias 03.12.2026, Zeit-Paket vorgezogen 04.12.2026. Schritte 1–3 j
 
 *Markt und Kader*
 - **S-26** „Geheimtipp“ ausländischer Spielerberater · M — ein paar Anrufe je Sommer mit „Hidden Gem“ und Video; Einschätzung nur über eigene Scouts (treffsicher nach Qualität); Schnäppchen oder Flop; Probetraining (teurer, Risiko: guter Spieler geht danach woanders hin) oder voller Vertrag (Risiko Flop). Passt zu S-03/S-22. *Klären:* Häufigkeit, Verteilung, Kosten, Wechselchance, Meldungsart
-- **S-23** Leistung wirkt auf die Entwicklung · M — am Saisonende nach Notenschnitt auf-/abwerten (Potenzial); erst im Labor messen
 - **S-24** Spielertypen · M — Typ aus Attributen (Defensivstürmer, Sniper, Spielmacher, Powerforward, Offensivverteidiger, Abwehrturm, Allrounder; Torhüter nach Stil), höchstens ein Haupttyp, rein darstellend; Profil, Kaderlisten, Filter in Markt/Scouting; Katalog und Schwellen in `config/`
 - **S-25** Mali relativ zur Liga verschärfen · S–M · `venue/effects.ts` — liegt ein Raum weit unter dem Ligaschnitt, wird der Malus größer (zusätzlich zur absoluten Messung)
 - **S-04** Vertragsgespräche mit Staff ausbauen, Ersatzlizenz bei Langzeitverletzung · M

@@ -456,8 +456,10 @@ export function buildTestDay(before: World, after: World, report: Map<string, De
   const prev = new Map(before.players.map((p) => [p.id, p]));
   const lines: TestDay['lines'] = [];
   for (const p of after.players) {
-    // Spieler, die bleiben oder kommen (Abgänge mit Vorvertrag anderswo nicht)
-    const stays = p.contract?.clubId === clubId && !(p.nextContract && p.nextContract.clubId !== clubId);
+    // Spieler, die bleiben oder kommen (Abgänge mit Vorvertrag anderswo nicht; beim Leistungstest vor dem Saisonwechsel
+    // auch nicht, wer ohne neuen Vertrag geht)
+    const expires = kind === 'athletic' && !!p.contract && p.contract.untilSeason <= after.season && p.nextContract?.clubId !== clubId;
+    const stays = p.contract?.clubId === clubId && !expires && !(p.nextContract && p.nextContract.clubId !== clubId);
     if (!stays && p.nextContract?.clubId !== clubId) continue;
     const r = report.get(p.id);
     const o = prev.get(p.id);

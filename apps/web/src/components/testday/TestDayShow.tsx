@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { TestDay } from '@ehm/schema';
-import { ageOn, talentStars, playerView, youthOf, YOUTH, summerOf, planById, combineRows, combineDelta, DISCIPLINES, disciplineFor } from '@ehm/core';
+import { seasonLabel, ageOn, talentStars, playerView, youthOf, YOUTH, summerOf, planById, combineRows, combineDelta, DISCIPLINES, disciplineFor } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { Talent } from '../Talent.tsx';
 import { OverallBadge } from '../Badges.tsx';
@@ -101,7 +101,7 @@ function TestList({ kind, lines, season, coachName, instant, onSummary }: { kind
                   {l.jump && <div className="td-banner">Entwicklungssprung!</div>}
                   <div className="td-chips">
                     {l.grade !== null && <span className={`grade avg ${gradeTone(l.grade)}`} data-tip={`Notenschnitt aus ${l.games} Spielen`}>{l.grade.toFixed(2).replace('.', ',')}</span>}
-                    {l.verdict === 'limit' && <span className="tag up">Limit verschoben</span>}
+                    {l.verdict === 'limit' && <span className="tag up">{l.after > l.before ? 'Limit verschoben' : 'Starke Saison'}</span>}
                     {l.verdict === 'flop' && <span className="tag down">Leistung nicht gebracht</span>}
                     {ups.map(([k, v]) => <span key={k} className="chip top">{attrLabel(k)} +{fmt1(v / 10)}</span>)}
                     {downs.map(([k, v]) => <span key={k} className="chip low">{attrLabel(k)} −{fmt1(-v / 10)}</span>)}
@@ -161,7 +161,7 @@ export function TestDayShow({ onClose, kind = 'athletic' }: { onClose: () => voi
   if (!td || !club) return null;
   const coach = world.staff.find((s) => s.contract?.clubId === club.id && s.role === 'assistantCoach') ?? world.staff.find((s) => s.contract?.clubId === club.id && s.role === 'headCoach');
   const coachName = coach ? `${coach.firstName} ${coach.lastName}` : 'Das Trainerteam';
-  const season = world.offseason ? world.date.slice(0, 4) : '';
+  const season = !world.offseason ? '' : kind === 'review' ? seasonLabel(world.season) : world.date.slice(0, 4);
   const finish = () => { if (kind === 'review') markReviewSeen(); else markTestDaySeen(); onClose(); };
   const go = (s: Step) => { setMsg(null); setStep(s); };
   const afterPlayers: Step = { k: 'summary' };

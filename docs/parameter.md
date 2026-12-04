@@ -16,7 +16,7 @@ Volle Prüfung für Funktionen und Umbauten: `pnpm check:full` (≈ 2 Min. auf 2
 | Datei (`config/…`) | Inhalt | Schlüssel | `check:params` |
 |---|---|---|---|
 | `engine.ts` | Torhüterwechsel durch den Trainer nach Gegentoren (`AUTO_PULL_*`, M-02). Match-Engine: Duelle, Schüsse, Schussqualität, Strafen, Wechsel, Ermüdung, Penaltyschießen, Taktik-Effekte, Heimvorteil, Tagesform, Wirkung von Form/Moral/Fitness/Chemie, Taktik-Eingespieltheit, Positions-Malus; Auto-Aufstellung des Co-Trainers (S-20: Vorsprung für fremde Position, Gewicht von Fitness/Form) | `C.*` (z. B. `K`, `Q_SLOT`, `MISS_BASE`/`MISS_ACC`/`MISS_REL` (Fehlschüsse, Bezug Gegnerabwehr), `BLOWOUT_LEAD`/`BLOWOUT_TRAIL` (Kantersieg), `DISCIPLINE_REL`/`STAMINA_REL`/`REBOUND_REL`, `PENALTY_PER_DUEL`, `HOME_BASE`, `FORM_EFFECT`, `FAMILIARITY_EFFECT`, `POS_FIT_*`), `LINEUP.OFF_POSITION_MARGIN`, `LINEUP.CONDITION_WEIGHT` | `engine` (+ `pnpm sim calibrate 10`) |
-| `development.ts` | Entwicklung, Alterung, Talent, Sprünge, Grenze je Liga; Nachwuchsjahrgang | `DEV.*`, `YOUTH` | `development` |
+| `development.ts` | Entwicklung, Alterung, Talent, Sprünge, Grenze je Liga; Nachwuchsjahrgang; Z-3: zwei Sommerschritte (Gewicht `REVIEW_WEIGHT`, Ausgleich `ATHLETIC_K_*`), Notenschnitt S-23 (`GRADE_*`, `PERF_SCORE`, `VERDICT`), Sommer-Motivation aus dem Exit-Gespräch (`DRIVE_*`) | `DEV.*`, `YOUTH` | `development` (Labor: `DEV.REVIEW_WEIGHT`, `DEV.GRADE_*`, `DEV.DRIVE_PER_MORALE`) |
 | `condition.ts` | Fitness und Form | `COND.*` | `condition` |
 | `training.ts` | Training (Belastung, Tempo, Einzeltraining), Taktik-Eingespieltheit Start/Untergrenze | `TRAIN.*`, `FAM_DEFAULT`, `FAM_NEUTRAL`, `FAM_FLOOR` | `training` |
 | `chemistry.ts` | Reihenchemie (Start, Wachstum, Verblassen), Moral nach Spielen (erwartete Eiszeit, Rückkehr zur Mitte), Kapitänswahl | `CHEM_START`, `CHEM`, `MORALE`, `CAPTAIN_PICK` | `chemistry` |
@@ -36,7 +36,7 @@ Volle Prüfung für Funktionen und Umbauten: `pnpm check:full` (≈ 2 Min. auf 2
 | `board.ts` | Saisonbilanz (Gewichte der Noten), Vorstandssitzung (Ultimatum, Urlaub, Ambition) | `BOARD_WEIGHTS`, `BOARD` | `board` |
 | `grades.ts` | Spielernoten (L-02, rein darstellend): Gewichte je Position, Kurve je Position, Mindest-Eiszeit, Mannschaftsfaktor, Schnitt ab n Spielen | `GRADES` | `grades` (+ `npx tsx scripts/noten-check.ts 2`) |
 | `magazine.ts` | Magazin „Eiszeit“ (L-02, rein darstellend): Monate, Sperre der Bausteine, Team des Monats, Ton der Kolumne, Power-Ranking, Gewicht der Geschichten | `MAGAZINE_CFG` (Inhalte `core/src/content/magazine/`) | `grades` (+ `npx tsx scripts/magazin-check.ts`) |
-| `season.ts` | Testspiele, Höchstzahl Nachrichten, Three Stars (Punkte je Aktion), Vorbericht (Favoritenschwelle, Spitzenspiel) | `TEST`, `NEWS_MAX`, `STARS`, `PREVIEW`, `SHORTAGE` (Stärke der Nachwuchs-Platzhalter bei Personalnot), `LICENCE` (Aufstiegslizenz: Kontostand, Überziehung des Gehaltsrahmens, S-18) | `season` |
+| `season.ts` | Testspiele, Höchstzahl Nachrichten, Three Stars (Punkte je Aktion), Vorbericht (Favoritenschwelle, Spitzenspiel) | `TEST`, `NEWS_MAX`, `STARS`, `PREVIEW`, `SHORTAGE` (Stärke der Nachwuchs-Platzhalter bei Personalnot), `LICENCE` (Aufstiegslizenz: Kontostand, Überziehung des Gehaltsrahmens, S-18), `SUMMER` (Urlaubspost `AWAY_DAYS`; Z-3: Frist Exit-Gespräche `TALK_DAYS`, Frist Nachwuchs `YOUTH_DEADLINE`) | `season` |
 
 ## Weitere Stellschrauben außerhalb von `config/`
 
