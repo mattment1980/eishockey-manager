@@ -2,7 +2,7 @@
  * Auswertung des Langzeit-Tests (X-12): Zielwerte, Ampel, Kennzahlen je Liga – ohne Dateizugriff.
  * Genutzt von `scripts/langzeit-report.ts`, `scripts/labor.ts` und dem Entwickler-Labor im Browser.
  */
-export type Lg = { lv: number; games: number; goals: number; ge10: number; ot: number; one: number; home: number; pulled: number; ga6: number; injuries: number; teams: number; fitAvg: number; fitP10: number; pairs: [number, number][]; favN?: number; favW?: number; favOt?: number; favOtW?: number; ppgTop: number; ppgBottom: number; strengthAvg: number; strengthTop: number; strengthBottom: number; champions: string[]; income: number; expense: number; personnel: number; balanceAvg: number; neg: number; budgetUse: number };
+export type Lg = { lv: number; games: number; goals: number; ge10: number; ot: number; one: number; big?: number; home: number; pulled: number; ga6: number; injuries: number; teams: number; fitAvg: number; fitP10: number; pairs: [number, number][]; favN?: number; favW?: number; favOt?: number; favOtW?: number; ppgTop: number; ppgBottom: number; strengthAvg: number; strengthTop: number; strengthBottom: number; champions: string[]; income: number; expense: number; personnel: number; balanceAvg: number; neg: number; budgetUse: number };
 export type Cl = { id: string; lv: number; rank: number; of: number; ppg: number; balance: number; result: number; income: number; strength: number | null; budget: number; youth: string; strat: string | null; champion: boolean; restructuring: boolean };
 export type Season = { season: number; leagues: Lg[]; clubs: Cl[]; priceIndex: Record<string, number>; restructuring: number; events: string[]; moves: [number, number, number, number][]; faStart: { ge11: number; ge9: number }; levelAfter: Record<string, number> };
 export type Run = { mode: string; seed: number; seasons: number; strategies: Record<string, string>; names: Record<string, string>; data: Season[] };
@@ -23,12 +23,26 @@ export function curve(pairs: [number, number][]) {
   return { p1: at(1), p3: at(3), home: 100 / (1 + Math.exp(-h)) };
 }
 
-export type Target = { key: string; label: string; unit: string; lo: number; hi: number; group: string; byLv?: Record<number, [number, number]>; note?: string };
+/**
+ * Zielwerte – die eine Stelle für alle Auswertungen (altes Labor, Langzeit-Bericht und die neue Simulationsumgebung `packages/sim`).
+ * `mde` = kleinster Unterschied, ab dem gehandelt wird (in der Einheit der Kennzahl); fehlt er, gilt ein Fünftel der Zielspanne.
+ * Quellen der Spielwerte: echte DEL und DEL2, Hauptrunden 2022/23–2024/25 (2.247 Spiele, Abgleich 04.12.2026,
+ * Projekt `simulationsumgebung-v2-nachtrag.md`). Liga 3: bis zum Abgleich mit der Oberliga die bisherigen Werte.
+ */
+export type Target = { key: string; label: string; unit: string; lo: number; hi: number; group: string; byLv?: Record<number, [number, number]>; note?: string; mde?: number };
 export const T: Target[] = [
-  { key: 'goals', label: 'Tore pro Spiel', unit: '', lo: 5.6, hi: 6.4, group: 'Spiel', byLv: { 1: [5.6, 6.0], 2: [5.9, 6.4], 3: [5.8, 6.8] } },
-  { key: 'ge10', label: 'Spiele mit 10+ Toren', unit: '%', lo: 0, hi: 8, group: 'Spiel' },
-  { key: 'ot', label: 'Spiele mit Verlängerung', unit: '%', lo: 18, hi: 25, group: 'Spiel' },
-  { key: 'home', label: 'Heimsiege', unit: '%', lo: 52, hi: 56, group: 'Spiel' },
+  // DEL echt 5,78 (5,67–5,93), DEL2 echt 5,88 (5,82–5,99)
+  { key: 'goals', label: 'Tore pro Spiel', unit: '', lo: 5.6, hi: 6.4, group: 'Spiel', byLv: { 1: [5.6, 6.0], 2: [5.7, 6.1], 3: [5.8, 6.8] }, mde: 0.1 },
+  // DEL echt 5,2 %, DEL2 echt 7,1 %
+  { key: 'ge10', label: 'Spiele mit 10+ Toren', unit: '%', lo: 0, hi: 8, group: 'Spiel', byLv: { 1: [0, 7] }, mde: 1 },
+  // DEL echt 22,1 %, DEL2 echt 22,5 %
+  { key: 'ot', label: 'Spiele mit Verlängerung', unit: '%', lo: 20, hi: 25, group: 'Spiel', byLv: { 3: [18, 25] }, mde: 1.5 },
+  // DEL echt 57,5 %, DEL2 echt 57,0 % (Saisons 53–61 %)
+  { key: 'home', label: 'Heimsiege', unit: '%', lo: 54, hi: 60, group: 'Spiel', byLv: { 1: [55, 60], 3: [52, 56] }, mde: 1.5 },
+  // DEL echt 44,0 %, DEL2 echt 43,7 % (einschließlich Verlängerung/Penaltyschießen)
+  { key: 'one', label: 'Spiele mit einem Tor Unterschied', unit: '%', lo: 41, hi: 47, group: 'Spiel', mde: 2 },
+  // DEL echt 35,7 %, DEL2 echt 36,1 %
+  { key: 'big', label: 'Spiele mit 3+ Toren Unterschied', unit: '%', lo: 33, hi: 39, group: 'Spiel', mde: 2 },
   { key: 'ga6', label: 'Torhüter mit 6+ Gegentoren', unit: '%', lo: 4, hi: 10, group: 'Spiel' },
   { key: 'pulled', label: 'Torhüterwechsel', unit: '%', lo: 8, hi: 15, group: 'Spiel' },
   { key: 'p1', label: 'Siegchance bei +1 Stärkepunkt', unit: '%', lo: 60, hi: 63, group: 'Ausgeglichenheit' },
@@ -47,10 +61,13 @@ export const T: Target[] = [
   { key: 'fit', label: 'Fitness vor dem Spiel (Ø)', unit: '%', lo: 88, hi: 92, group: 'Fitness und Verletzungen' },
   { key: 'fitP10', label: 'Fitness: jeder Zehnte unter', unit: '%', lo: 80, hi: 85, group: 'Fitness und Verletzungen' },
   { key: 'inj', label: 'Verletzungen pro Team und Saison', unit: '', lo: 12, hi: 30, group: 'Fitness und Verletzungen', note: 'Richtwert, nicht abgestimmt' },
-  { key: 'result', label: 'Ergebnis in % vom Umsatz', unit: '%', lo: 0, hi: 3, group: 'Finanzen' },
+  // Hauptkennzahl der Wirtschaft (Matthias 04.12.2026): schwarze Null, im Mittel etwa 2 % vom Umsatz
+  { key: 'result', label: 'Jahresüberschuss in % vom Umsatz', unit: '%', lo: 1, hi: 3, group: 'Finanzen', mde: 0.5 },
   { key: 'personnel', label: 'Personalkosten-Anteil (Gehälter, Prämien, Staff, Sozialabgaben)', unit: '%', lo: 55, hi: 65, group: 'Finanzen' },
   { key: 'budgetUse', label: 'Gehaltsrahmen ausgeschöpft', unit: '%', lo: 90, hi: 100, group: 'Finanzen' },
-  { key: 'neg', label: 'Vereine im Minus (Anteil)', unit: '%', lo: 0, hi: 25, group: 'Finanzen', note: 'Richtwert, nicht abgestimmt' },
+  // Matthias 04.12.2026: 6–7 von 14 Vereinen dürfen im Minus sein, solange es nicht existenzbedrohlich ist
+  { key: 'loss', label: 'Vereine mit Verlust in der Saison (Anteil)', unit: '%', lo: 0, hi: 50, group: 'Finanzen', mde: 5 },
+  { key: 'neg', label: 'Vereine mit Kontostand im Minus (Anteil)', unit: '%', lo: 0, hi: 25, group: 'Finanzen', note: 'Richtwert, nicht abgestimmt' },
 ];
 
 export type Row = (string | number | null)[];
@@ -67,6 +84,8 @@ export function stufe1(basis: Run[]): { ziele: Row[]; verlauf: Row[]; sommer: Ro
     set('ge10', lv, (100 * sum((l) => l.ge10)) / g);
     set('ot', lv, (100 * sum((l) => l.ot)) / g);
     set('home', lv, (100 * sum((l) => l.home)) / g);
+    set('one', lv, (100 * sum((l) => l.one)) / g);
+    set('big', lv, (100 * sum((l) => l.big ?? 0)) / g);
     set('ga6', lv, (100 * sum((l) => l.ga6)) / g);
     set('pulled', lv, (100 * sum((l) => l.pulled)) / g);
     const c = curve(ls.flatMap((l) => l.pairs));
@@ -85,6 +104,10 @@ export function stufe1(basis: Run[]): { ziele: Row[]; verlauf: Row[]; sommer: Ro
     set('personnel', lv, (100 * sum((l) => l.personnel)) / sum((l) => l.expense));
     set('budgetUse', lv, 100 * mean(ls.map((l) => l.budgetUse)));
     set('neg', lv, (100 * sum((l) => l.neg)) / sum((l) => l.teams));
+    {
+      const cl = basis.flatMap((r) => r.data.flatMap((s) => s.clubs.filter((c) => c.lv === lv)));
+      set('loss', lv, cl.length ? (100 * cl.filter((c) => c.result < 0).length) / cl.length : NaN);
+    }
     // Aufsteiger: in Saison s eine Liga höher als in s-1, hält die Klasse, wenn levelAfter der Saison s gleich bleibt
     let promoted = 0, stayed = 0;
     for (const r of basis) for (let i = 1; i < r.data.length; i++) {

@@ -55,8 +55,8 @@ export function simulateLab(mode: 'basis' | 'strategie', seed: number, seasons: 
   for (let s = 0; s < seasons; s++) {
     const seasonNo = w.season;
     type L = Record<string, number> & { pairs?: [number, number][] };
-    const L: Record<number, { games: number; goals: number; ge10: number; ot: number; one: number; home: number; pulled: number; ga6: number; inj: number; fit: number[]; pairs: [number, number][]; reg: [string, string, number, number][] }> = {};
-    for (const lv of levels) L[lv] = { games: 0, goals: 0, ge10: 0, ot: 0, one: 0, home: 0, pulled: 0, ga6: 0, inj: 0, fit: [], pairs: [], reg: [] };
+    const L: Record<number, { games: number; goals: number; ge10: number; ot: number; one: number; big: number; home: number; pulled: number; ga6: number; inj: number; fit: number[]; pairs: [number, number][]; reg: [string, string, number, number][] }> = {};
+    for (const lv of levels) L[lv] = { games: 0, goals: 0, ge10: 0, ot: 0, one: 0, big: 0, home: 0, pulled: 0, ga6: 0, inj: 0, fit: [], pairs: [], reg: [] };
     // Stärke zum Saisonstart
     const byId0 = new Map(w.players.map((p) => [p.id, p]));
     const strength0: Record<number, number[]> = {};
@@ -82,6 +82,7 @@ export function simulateLab(mode: 'basis' | 'strategie', seed: number, seasons: 
         if (a + b >= 10) g.ge10++;
         if (res.decidedIn !== 'REG') g.ot++;
         if (Math.abs(a - b) === 1) g.one++;
+        if (Math.abs(a - b) >= 3) g.big++;
         if (a > b) g.home++;
         if (gks.length > 2) g.pulled++;
         if (Math.max(0, ...gks.map((x) => x.goalsAgainst)) >= 6) g.ga6++;
@@ -165,7 +166,7 @@ export function simulateLab(mode: 'basis' | 'strategie', seed: number, seasons: 
         }
       }
       leagues.push({
-        lv, games: g.games, goals: g.goals, ge10: g.ge10, ot: g.ot, one: g.one, home: g.home, pulled: g.pulled, ga6: g.ga6, injuries: g.inj, teams: cs.length,
+        lv, games: g.games, goals: g.goals, ge10: g.ge10, ot: g.ot, one: g.one, big: g.big, home: g.home, pulled: g.pulled, ga6: g.ga6, injuries: g.inj, teams: cs.length,
         fitAvg: fs.reduce((t, x) => t + x, 0) / Math.max(1, fs.length), fitP10: fs[Math.floor(fs.length * 0.1)] ?? 0, pairs: g.pairs,
         ppgTop: Math.max(...ppg), ppgBottom: Math.min(...ppg),
         strengthAvg: strength0[lv].reduce((t, x) => t + x, 0) / strength0[lv].length, strengthTop: Math.max(...strength0[lv]), strengthBottom: Math.min(...strength0[lv]),

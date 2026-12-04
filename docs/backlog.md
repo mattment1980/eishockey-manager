@@ -6,7 +6,7 @@ Stand: 04.12.2026, nach Z-5 · Erledigtes steht im `CHANGELOG.md`, Konzepte in d
 |---|---|---|
 | 1 Jetzt | in Arbeit (höchstens 3) | Paket „Kleinigkeiten“ online; als Nächstes W-15 Ruhe im Verein (vorher klären) |
 | 2 Offene ToDos/Issues | Prio 1 | Paket „Kleinigkeiten“ online; offen G-07 (Bilder) |
-| 3 Balancing-Issues | Prio 2, Mängelliste für die große Balancing-Runde | 6 Themen, 1 Entscheidung offen |
+| 3 Balancing-Issues | Prio 2, Mängelliste für die große Balancing-Runde | 7 Themen, 1 Entscheidung offen |
 | 4 Als Nächstes | beschlossen, Reihenfolge fest | Zeit-Paket → W-15 → S-22 → Balancing-Runde |
 | 5 Ideen – bald | gewollt, Einplanung offen | |
 | 6 Ideen – später | | |
@@ -48,6 +48,8 @@ Stand: 04.12.2026, nach Z-5 · Erledigtes steht im `CHANGELOG.md`, Konzepte in d
 
 **Paket „Kleinigkeiten“** (neu sammeln; erstes Paket fertig 04.12.2026, siehe CHANGELOG):
 
+- **X-15** `exitTalks.ts` hält eine eigene Kopie der erwarteten Eiszeiten (`EXPECTED_TOI`, gleiche Werte wie `MORALE.EXPECTED_TOI`) – auf die Stellschraube umstellen · S (Fund aus der Prüfung der Simulationsumgebung)
+- **X-16** Simulationsumgebung Lieferungen 2–6 (Tempo KI-Markt, Spiel-Labor, gewürfelte Ergebnisse + Strategien, Vereins-Rechner, Dashboard + altes Labor entfernen) · L · `docs/simlab.md`, Zweig `sim-neu`
 - **G-07** Stadtbilder für die 26 Oberliga-Städte (bis dahin Typ-Bilder) · S — *wartet auf Bilder von Matthias*, sonst ohne G-07 liefern.
 
 ## 3 · Balancing-Issues
@@ -75,6 +77,10 @@ Mängelliste für die große Balancing-Runde (Fach 4, Schritt 4). Abweichungen a
 **B-4 Stadion und KI-Bauverhalten** — Liga 1 wächst nur über Betreiber-Ausbau (seit S-02b möglich; vorher Ø 8.200 Plätze trotz 42 % ausverkauft – nachmessen). KI übernimmt nie eine Halle und baut nie neu (rechnet sich mit heutigen Werten nicht, Bedingungen `AI_VENUE` zu streng). Unterhalt steigt bis Saison 15 auf 2,4/3,8/3,6 % des Etats – prüfen, ob gewollt (`VENUE.UPKEEP_SHARE`).
 
 **B-5 Spielerstärke nach S-01/S-02** — Liga 2 Ø Stärke −0,20 durch Unterhalt (≈ 1,5 % des Etats; ggf. Start-Ausstattung Liga 2 oder Satz senken). Liga 3 Ø Stärke −0,18 und Saisonergebnis −19 T€ (KI-Übernahmen ohne Ligabonus, Akademie-Mindestkosten über altem Nachwuchsbetrag kleiner Vereine). Liga 1 (S-02a) Ø Stärke −0,15, Heimsiege −0,9 Punkte.
+
+**B-6 Liga 1 zu torreich und zu einseitig** — Abgleich mit der echten DEL (2022/23–2024/25, 1.147 Spiele) gegen zwei Engine-Saisons (728 Spiele, Stand `362e3f4`): Tore je Spiel 6,55 statt 5,78; Spiele mit 3+ Toren Unterschied 47,9 % statt 35,7 %; Ein-Tor-Spiele 34,3 % statt 44,0 %; Verlängerung 16,3 % statt 22,1 %; 10+ Tore 12,4 % statt 5,2 %. Heimsiege passen. Liga 2 liegt nah an der echten DEL2 (klare Siege 40,7 % statt 36,1 %), Liga 3 dazwischen (Oberliga-Abgleich offen). Kandidaten: Torniveau je Liga, Wirkung der Stärke (`C.K`, `C.K_SHOT`, ein Stärkepunkt brachte 64–65 % statt 60–63 %), Stärkespreizung im Generator, `C.BLOWOUT_*`; gegen Top 4/Bottom 4 gegenprüfen. Erster Auftrag für das Spiel-Labor (Simulationsumgebung, Lieferung 3). Zielwerte `one` und `big` in `lab/analyse.ts`.
+
+**Stand Jahresüberschuss gegen neues Ziel** — Ziel seit 04.12.2026 im Mittel ≈ 2 % (1–3 %); Stand oben 3,4 / 5,2 / 3,7 % liegt in allen Ligen darüber (B-1).
 
 **Entscheidung offen (Matthias):** Nachwuchs-Mindestbetrag der KI (`COSTS.AI_YOUTH_FLOOR`, vorerst an) behalten oder Überschuss in den Ausbau der Akademie lenken? Ohne beides fließt das Geld in Gehälter (Personalanteil Liga 1 66 %, Sanierungsfälle 6,0).
 

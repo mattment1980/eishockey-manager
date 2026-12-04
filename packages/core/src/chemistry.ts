@@ -142,7 +142,6 @@ export function climateIssues(world: World, clubId: string): ClimateIssue[] {
   return out;
 }
 
-const { EXPECTED_TOI } = MORALE;
 
 /** Moral und Chemie nach den Spielen eines Spieltags aktualisieren */
 export function updateAfterGames(world: World, games: { fixture: Fixture; result: MatchResult }[]): World {
@@ -181,7 +180,7 @@ export function updateAfterGames(world: World, games: { fixture: Fixture; result
         } else if (dressed.has(p.id) && st) {
           const minutes = st.toi / 60;
           // Weniger Eiszeit als die Rolle verspricht: je fehlender Minute mehr Frust (Stars in tiefen Reihen)
-          const short = EXPECTED_TOI[role] - MORALE.TOI_GRACE - minutes;
+          const short = MORALE.EXPECTED_TOI[role] - MORALE.TOI_GRACE - minutes;
           if (short > 0) d -= Math.min(MORALE.TOI_MAX, short * MORALE.TOI_PER_MIN) * diva * team;
           if (st.goals + st.assists >= 2) d += 1.5;
           if (hasTrait(p, 'perfektionist') && st.plusMinus <= -2) d -= 1;
