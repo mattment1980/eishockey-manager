@@ -525,10 +525,81 @@ const OWN_CLUB = [
   ]),
 ];
 
+// ---------------------------------------------------------------- Sommer-Termine (Z-6): Anlass event, Kennung termin.<id>
+const T = (...ids: string[]) => ids.map((x) => `termin.${x}`);
+/** Bilder je Termin (Paket 36, images/feed/sommer-*); ohne Eintrag kein Bild – die allgemeinen Pools passen im Sommer nicht */
+const SOM_IMG: Record<string, string[]> = {
+  'termin.finale': ['sommer-feier-vereinsheim', 'sommer-feier-abschied'], 'termin.gala': ['sommer-gala-buehne'],
+  'termin.departure': ['sommer-koffer-flughafen', 'sommer-urlaub-strand'], 'termin.return': ['sommer-laufband', 'sommer-erstes-eis'],
+  'termin.youth': ['sommer-talente'], 'termin.camp': ['sommer-trainingslager-bus'], 'termin.press': ['sommer-pk-mikrofone'],
+  'termin.jersey': ['sommer-trikot-neu', 'sommer-trikot-shooting'], 'termin.tickets': ['sommer-dauerkarte'], 'termin.magazine': ['sommer-magazin'],
+};
+const som = (defs: PostDef[]): PostDef[] => defs.map((d) => ({ ...d, image: d.image ?? SOM_IMG[d.if?.event?.[0] ?? ''] ?? [] }));
+const TERMIN_FAN = som(group('fan-som', 'fan', 'event', [
+  [E, 'Was für eine Saisonabschlussfeier! Mannschaft zum Anfassen, Stimmung wie im Playoff. Danke für diese Saison! 💙', { if: { event: T('finale'), eventGood: true } }],
+  [P, 'Schöner Abend bei der Saisonabschlussfeier. Jetzt erst mal Pause – und dann greifen wir wieder an.', { if: { event: T('finale') } }],
+  [C, 'Saisonabschlussfeier… viel zu feiern gab es ja nicht. Hoffentlich lernt man daraus.', { if: { event: T('finale'), eventGood: false } }],
+  [N, 'Bei der Feier haben sich ein paar Jungs verabschiedet. Wird ein anderes Team nächste Saison.', { if: { event: T('finale') } }],
+  [P, 'Ligagala heute. Egal wer was gewinnt – {verein} war diese Saison eine Reise wert.', { if: { event: T('gala') } }],
+  [N, 'Die Ligagala im Stream geschaut. Ein paar Entscheidungen kann ich nicht nachvollziehen 🤷', { if: { event: T('gala') } }],
+  [P, 'Vorstandssitzung bei {verein}. Hört sich an, als hätte man einen Plan für nächstes Jahr.', { if: { event: T('board'), eventGood: true } }],
+  [C, 'Heute tagt der Vorstand. Ich hoffe, da wird mal Klartext geredet.', { if: { event: T('board'), eventGood: false } }],
+  [N, 'Jetzt laufen die Abschlussgespräche. Wer bleibt, wer geht? Die spannendste Zeit des Jahres.', { if: { event: T('talks') } }],
+  [N, 'Kapitänsfrage für die neue Saison? Für mich gibt es nur eine Antwort.', { if: { event: T('staff') } }],
+  [N, 'Die Jungs sind im Urlaub. Und ich? Schaue mir alte Highlights an. 🙈', { if: { event: T('departure') } }],
+  [P, 'Schönen Urlaub, Jungs! Erholt euch – ab August wird wieder gearbeitet.', { if: { event: T('departure') } }],
+  [E, 'Die Jungs sind zurück! Endlich wieder Eis in {stadt}! 🏒', { if: { event: T('return') } }],
+  [P, 'Leistungstest heute. Hab gehört, ein paar sind topfit aus dem Urlaub gekommen.', { if: { event: T('return') } }],
+  [N, 'Leistungstest bei {verein}. Mal sehen, wer im Sommer die Hausaufgaben gemacht hat.', { if: { event: T('return') } }],
+  [P, 'Talenteabend im Vereinsheim. Da waren ein paar richtig gute Jungs dabei!', { if: { event: T('youth') } }],
+  [N, 'Der neue Nachwuchsjahrgang ist vorgestellt. Hoffentlich bekommt mal einer eine echte Chance.', { if: { event: T('youth') } }],
+  [P, 'Trainingslager steht. Hoffentlich schweißt das die Truppe zusammen.', { if: { event: T('camp') } }],
+  [N, 'Testspiele sind raus. Wer fährt mit?', { if: { event: T('camp') } }],
+  [P, 'Pressekonferenz geschaut. {trainer} klingt hungrig. Gefällt mir.', { if: { event: T('press') } }],
+  [N, 'PK zum Saisonstart. Die üblichen Sätze, aber man merkt: Da ist Ehrgeiz.', { if: { event: T('press') } }],
+  [E, 'DAS NEUE TRIKOT 😍 Ich bestelle sofort zwei.', { if: { event: T('jersey') } }],
+  [P, 'Neues Trikot ist schick. Der Kragen hätte nicht sein müssen, aber gut.', { if: { event: T('jersey') } }],
+  [C, 'Das neue Trikot… sagen wir: Geschmäcker sind verschieden.', { if: { event: T('jersey') } }],
+  [P, 'Dauerkarte verlängert ✅ Mein Platz bleibt mein Platz.', { if: { event: T('tickets') } }],
+  [N, 'Dauerkarten sind wieder zu haben. Preise schaue ich mir lieber nicht so genau an.', { if: { event: T('tickets') } }],
+  [P, 'Die neue Eiszeit ist da! Erst mal schauen, was die über {verein} schreiben.', { if: { event: T('magazine') } }],
+  [N, 'Eiszeit-Vorschau gelesen. Die unterschätzen uns mal wieder. Gut so.', { if: { event: T('magazine') } }],
+]));
+const TERMIN_ULTRA = som(group('ultra-som', 'ultra', 'event', [
+  [E, 'Danke für eine Saison voller Leidenschaft! Wir sehen uns im September – lauter als je zuvor!', { if: { event: T('finale'), eventGood: true } }],
+  [C, 'Diese Saison war nicht unser Anspruch. Wir erwarten im Sommer klare Entscheidungen.', { if: { event: T('finale', 'board'), eventGood: false } }],
+  [P, 'Die Mannschaft ist zurück. Wir auch. Auf eine heiße Saison, {kurz}!', { if: { event: T('return') } }],
+  [E, 'Neues Trikot, alte Liebe. Wir tragen es mit Stolz durch jede Halle!', { if: { event: T('jersey') } }],
+  [N, 'Dauerkarte ist Pflicht. Kurve bleibt voll.', { if: { event: T('tickets') } }],
+]));
+const TERMIN_PLAYER = som(group('player-som', 'player', 'event', [
+  [P, 'Danke an die besten Fans der Liga für diese Saison. Bis bald! 🙏', { subject: 'any', if: { event: T('finale') } }],
+  [P, 'Ab in den Urlaub ☀️ Aber der Trainingsplan ist im Koffer.', { subject: 'any', if: { event: T('departure') } }],
+  [N, 'Leistungstest ✔️ Die Beine brennen. Jetzt geht es richtig los.', { subject: 'any', if: { event: T('return') } }],
+  [P, 'Wieder auf dem Eis. Das hat gefehlt. 🏒', { subject: 'any', if: { event: T('return') } }],
+  [P, 'Trikotshooting erledigt. Das neue Jersey sitzt 🔥', { subject: 'any', if: { event: T('jersey') } }],
+]));
+const TERMIN_SPONSOR = som(group('sponsor-som', 'sponsor', 'event', [
+  [P, 'Wir sagen Danke für eine tolle Saison mit {verein} – und freuen uns auf die nächste!', { if: { event: T('finale') } }],
+  [P, 'Stolz, auf dem neuen Trikot von {verein} zu sein. Auf eine erfolgreiche Saison!', { if: { event: T('jersey') } }],
+  [N, 'Gut erholt in die Vorbereitung: Wir wünschen {verein} eine starke Saison.', { if: { event: T('press') } }],
+]));
+const TERMIN_CLUB = som(group('club-som', 'club', 'event', [
+  [E, 'Danke für diese Saison! Ihr wart unglaublich. Bis bald in der {halle}! 💙', { if: { event: T('finale'), eventGood: true } }],
+  [N, 'Danke an alle, die heute bei der Saisonabschlussfeier dabei waren. Wir arbeiten an der nächsten Saison.', { if: { event: T('finale') } }],
+  [P, 'Unsere Jungs sind zurück! Heute: Leistungstest und Combine. Fotos folgen 📸', { if: { event: T('return') } }],
+  [P, 'Herzlich willkommen, ihr Talente! Heute Abend wurde unser neuer Nachwuchsjahrgang vorgestellt.', { if: { event: T('youth') } }],
+  [P, 'Die Vorbereitung steht: Trainingslager und Testspiele – alle Termine auf unserer Seite.', { if: { event: T('camp') } }],
+  [P, 'Pressekonferenz zum Saisonstart – heute mit {trainer}. Die ganze PK gibt es im Stream.', { if: { event: T('press') } }],
+  [E, 'Das ist es: unser neues Trikot! Ab sofort im Fanshop erhältlich 🔥', { if: { event: T('jersey') } }],
+  [P, 'Dauerkarten für die neue Saison sind ab sofort erhältlich. Sichert euch euren Platz!', { if: { event: T('tickets') } }],
+]));
+
 export const POSTS: PostDef[] = [
   ...FAN_RESULT, ...FAN_PREVIEW, ...FAN_DAILY, ...FAN_TABLE, ...FAN_TRANSFER, ...FAN_INJURY, ...FAN_EVENT,
   ...ULTRA, ...PLAYER, ...SPONSOR, ...OPP_FAN, ...OPP_CLUB, ...MORE,
   ...STADIUM_FAN, ...STADIUM_ULTRA, ...STADIUM_PLAYER, ...STADIUM_SPONSOR, ...STADIUM_OPP, ...OWN_CLUB,
+  ...TERMIN_FAN, ...TERMIN_ULTRA, ...TERMIN_PLAYER, ...TERMIN_SPONSOR, ...TERMIN_CLUB,
 ];
 
 /** Standard-Bild-Pools (Dateien unter images/feed/, Paket 19), wenn ein Post keinen eigenen Pool hat */

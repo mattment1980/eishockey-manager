@@ -12,6 +12,7 @@ Rein darstellend: der Feed ändert keine Werte. Konzept und Bilderliste mit Prom
 - Ein Post wird nur gewählt, wenn alle Bedingungen zutreffen und alle Platzhalter belegt sind. Kürzlich genutzte Posts (`NO_REPEAT`) pausieren.
 - **Eigener Verein (S-02b, Medienteam):** Absender `club` (offizieller Account, meist positiv) postet zu Spielen (`result`, Chance `MEDIA_TEAM.POST` je Stufe: keins 0 / klein 25 % / professionell 55 %) und unter der Woche (`daily`); Posts in Gruppen `club-res`, `club-day`; nicht in `SOCIAL.MIX` (Gewicht 0), Bilder folgen (Paket 34, Projekt `bilder-betrieb.md`).
 - **Halle (S-02a):** nach Heimspielen Anlass `stadium` mit Thema aus `venue/signals.ts` (Bedingung `if.stadium`), Absender je Thema `SOCIAL.STADIUM_FROM`, schlechte Signale häufiger; Platzhalter `{halle}`. Bilder folgen (Paket 31, Projekt `bilder-stadion.md`).
+- **Sommerpause (Z-6):** `summerEcho` (`core/summerEcho.ts`) ruft `runFeed` an Termin-Tagen und montags im Sommer-Modus auf: kein Alltag/Tabelle, je Termin `SOCIAL.SUMMER_POSTS` Posts mit Kennung `termin.<id>` (nur Posts, die genau diesen Termin nennen), dazu ggf. ein Post des Medienteams; Bilder `feed/sommer-*` (Paket 36).
 - Zufall nur über `Rng` mit Startwert aus Verein + Datum → gleicher Stand, gleicher Feed.
 
 ## Inhalte

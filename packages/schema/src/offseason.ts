@@ -149,6 +149,8 @@ export const ClubSummerSchema = z.object({
   camp: CampSchema.default({}),
   /** Z-6: Sommer-Termine, deren Fenster der Manager gesehen hat (Schlüssel „Datum:Termin“) */
   seen: z.array(z.string()).default([]),
+  /** Z-6: Termine, die Feed und Meldungen schon kommentiert haben (Schlüssel wie `seen`) */
+  echoed: z.array(z.string()).default([]),
   /** Sommerpläne: Spieler-ID → Schwerpunkt (fehlt = ausgewogen) */
   plans: z.record(z.string()).default({}),
   /** Staff-Vertragsgespräche: Staff-IDs, deren auslaufende Verträge nicht verlängert werden */

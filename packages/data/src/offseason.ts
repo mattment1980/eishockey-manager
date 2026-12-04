@@ -1,5 +1,5 @@
 import type { World } from '@ehm/schema';
-import { humanComp, resetTried, decideDueApproaches, finishVenueBuilds, aiVenueSummer, marketDay, addDays, onOrAfter, summerOf, setSummer, summerClubs, inCamp, campDaysInWeek, campWindow, campAutoBook, closeMonthsBetween, mondayOf, SUMMER, developSummerStep, rollApproaches, expireTempUps, isHuman, scoutingRound, openReports, applyVacationMorale, BOARD } from '@ehm/core';
+import { humanComp, resetTried, decideDueApproaches, finishVenueBuilds, aiVenueSummer, marketDay, addDays, onOrAfter, summerOf, setSummer, summerClubs, inCamp, campDaysInWeek, campWindow, campAutoBook, closeMonthsBetween, mondayOf, SUMMER, developSummerStep, rollApproaches, expireTempUps, isHuman, scoutingRound, openReports, applyVacationMorale, BOARD, summerEcho } from '@ehm/core';
 import type { PhaseReport } from '@ehm/schema';
 import { OffseasonSchema } from '@ehm/schema';
 import {
@@ -145,6 +145,27 @@ export function galaDate(world: World): string | null {
  * Meilenstein, läuft dessen Inhalt (bisherige Phasenlogik). Testspiele des Managers, die vor dem neuen Tag lagen, werden gespielt.
  */
 export function offseasonDay(world: World): World {
+  const w = offseasonDayCore(world);
+  if (w.date === world.date) return w;
+  return echoDay(w, w.date);
+}
+
+/** Z-6: Feed und Meldungen der Manager-Vereine – an Termin-Tagen zum Termin, montags Zu-/Abgänge und Verletzungen */
+function echoDay(world: World, date: string): World {
+  let w = world;
+  for (const c of world.clubs) {
+    if (!isHuman(c)) continue;
+    // alle noch nicht kommentierten Termine bis heute (die Saisonabschlussfeier kann vor Beginn der Sommerpause liegen)
+    const done = new Set(summerOf(w, c.id).echoed ?? []);
+    const due = summerTermine(w, c.id).filter((t) => t.date <= date && !done.has(t.key));
+    if (!due.length && mondayOf(date) !== date) continue;
+    w = summerEcho(w, c.id, date, due.map((t) => ({ id: t.id, title: t.title, date: t.date })));
+    if (due.length) w = setSummer(w, c.id, (s) => ({ ...s, echoed: [...(s.echoed ?? []), ...due.map((t) => t.key)].slice(-40) }));
+  }
+  return w;
+}
+
+function offseasonDayCore(world: World): World {
   const cur = offseasonPhase(world);
   if (cur === null) return world;
   const target = milestoneDate(world, cur + 1);

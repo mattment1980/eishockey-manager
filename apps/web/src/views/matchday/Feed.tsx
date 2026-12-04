@@ -65,7 +65,7 @@ function FeedImage({ img, tint }: { img: string; tint?: string }) {
   return <Scene img={img} className="feed-img" color={tint ? clubById.get(tint)?.colors.primary : undefined} />;
 }
 
-function Post({ post, today }: { post: FeedPost; today: string }) {
+export function Post({ post, today }: { post: FeedPost; today: string }) {
   return (
     <li className={`feed-post from-${post.from} tone-${post.tone}`}>
       <FeedAvatar post={post} />

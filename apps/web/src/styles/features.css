@@ -573,3 +573,29 @@ table.stats.plans th:first-child, table.stats.plans td:first-child { width: 3rem
 @media (max-width: 560px) { .rw-stations { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .rw-comment { margin: 4px 0 10px; animation: rw-in 0.35s ease both; }
 @keyframes rw-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+/* Z-6: Rahmen der Termin-Fenster (TerminFrame) */
+.tf-sheet { max-width: 900px; max-height: 94vh; overflow-y: auto; padding: 0 0 18px; }
+.tf-head { position: relative; min-height: 150px; display: flex; align-items: flex-end; }
+.tf-scene { position: absolute; inset: 0; background-size: cover; background-position: center 40%; }
+.tf-scene::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 18, 34, 0.15) 0%, rgba(10, 18, 34, 0.55) 55%, var(--panel) 100%); }
+.tf-title { position: relative; padding: 18px 22px 10px; }
+.tf-title h2 { margin: 4px 0 0; }
+.tf-steps { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 22px 12px; border-bottom: 1px solid var(--line); }
+.tf-steps button { background: var(--panel-2); border: 0; color: var(--muted); padding: 6px 18px; font: inherit; font-size: 0.82rem; cursor: pointer; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+.tf-steps button b { color: var(--ice); margin-right: 4px; }
+.tf-steps button.on { color: var(--text); background: rgba(56, 189, 248, 0.22); }
+.tf-steps button.done { color: var(--text); }
+.tf-body { padding: 16px 22px 4px; animation: rw-in 0.25s ease both; }
+/* eingebettete Karten verlieren Rahmen, eigenes Kopfbild und Überschrift (die stehen im Rahmen) */
+.tf-body > .card { background: transparent; border: 0; box-shadow: none; padding: 0; margin: 0 0 14px; }
+.tf-body > .card > .card-scene { display: none; }
+.tf-body > .card > h3:first-of-type { display: none; }
+.tf-echo { margin: 6px 22px 0; padding-top: 12px; border-top: 1px solid var(--line); }
+.tf-echo h4 { margin: 0 0 8px; }
+.tf-news { margin: 0 0 8px; }
+.tf-feed { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.tf-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 22px 0; flex-wrap: wrap; }
+.tf-talent { display: grid; gap: 12px; }
+.tf-report { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 18px; }
+.tf-report .muted { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; }
+@media (max-width: 640px) { .tf-feed { grid-template-columns: 1fr; } }

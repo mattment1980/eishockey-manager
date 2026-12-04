@@ -61,7 +61,7 @@ export function LeagueAwards() {
   );
 }
 
-function ClubAwards() {
+export function ClubAwards() {
   const { world, club, countFanVote } = useStore();
   if (!club) return null;
   const nominees = fanVoteNominees(world, club.id);
@@ -95,7 +95,7 @@ function ClubAwards() {
   );
 }
 
-function Yearbook() {
+export function Yearbook() {
   const { world, club } = useStore();
   if (!club) return null;
   const yb = yearbook(world, club.id);
@@ -126,7 +126,7 @@ function Yearbook() {
   );
 }
 
-function Farewells() {
+export function Farewells() {
   const { world, club, clubById, honorFarewell } = useStore();
   if (!club) return null;
   const list = departures(world, club.id);
@@ -150,7 +150,7 @@ function Farewells() {
   );
 }
 
-function Auction() {
+export function Auction() {
   const { world, club, runAuction } = useStore();
   const cand = club ? auctionCandidates(world, club.id) : [];
   const [sel, setSel] = useState<string[]>(() => cand.slice(0, 3).map((p) => p.id));

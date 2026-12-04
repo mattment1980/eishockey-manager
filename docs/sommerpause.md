@@ -1,6 +1,6 @@
 # Sommerpause als Highlight
 
-Stand: 04.12.2026 (Z-3) · Konzept und Entscheidungen im Claude-Projekt (`claude/sommerpause.md`, `claude/sommerpause-neu.md`)
+Stand: 04.12.2026 (Z-6) · Konzept und Entscheidungen im Claude-Projekt (`claude/sommerpause.md`, `claude/sommerpause-neu.md`)
 
 ## Fahrplan
 1. **Sommer 1 – Kern** ✅ Sommerkalender + Aufgabenliste, Saison-Exit-Gespräche (Kaderplanung), echte Testspiele
@@ -13,10 +13,27 @@ Seit Z-2b (Schema v26) liegt alles, was ein Manager im Sommer entscheidet, am Ve
 Saisonende → Saisonbilanz (Dienstag nach der Ligagala) → **Exit-Gespräche** mit Saisonbewertung (eigenes letztes Spiel + 14 Tage) → Sommerpause (Abflug in den Urlaub = Exit-Gespräche + 7 Tage, `SUMMER.TALK_DAYS`) → Saisonwechsel & Leistungstest (01.08.) → Trainingslager (12.08.) → Vorbereitungsspiele (26.08.) → Saisonstart. Seit Z-3 heißen die Phasen „Exit-Gespräche“ (früher Kaderplanung) und „Sommerpause“ (früher Sommertraining am 15.07.).
 Die eigene Phase „Transfermarkt“ ist entfallen (Entscheidung Matthias); der Markt läuft im Hintergrund bis zum Saisonstart. Die Bilanz der Zu- und Abgänge liegt als Bericht `transfer` bei der Kaderplanung. Alte Spielstände (v16) rücken ab Phase 3 um eins nach vorn.
 
-## Oberfläche (Reiter Spieltag während der Sommerpause)
-- Kopfleiste wie im Wochencockpit: Phase, Datum, erster Spieltag, offene Aufgaben, „Weiter“. Offene Aufgaben → Hinweis und „Trotzdem weiter“ (Co-Trainer übernimmt).
-- Sommerkalender: Phasen als Kacheln mit Datum, Status, Gesprächszähler und Testspielen samt Ergebnis; Klick zeigt frühere Berichte.
-- Aufgabenliste je Phase mit „Co-Trainer …“-Knopf.
+## Sommer im normalen Kalender (Z-6, Matthias 04.12.2026)
+Die Sommerpause läuft in der Wochenansicht (`views/matchday/SummerWeek.tsx`) wie die Saison: Wochenstreifen mit Terminen, Fristen, Testspielen und Camp-Tagen, „Weiter: <nächster Termin>“ und „1 Tag“. Die frühere Sommerpause-Seite entfällt. Intern bleiben die Meilensteine (`OFFSEASON_PHASES`); die Oberfläche kennt nur **Termine** (`summerTermine` in `data/offseason.ts`, „gesehen“ in `Club.summer.seen`, Schema v29).
+
+| Termin | Datum | Fenster |
+|---|---|---|
+| Saisonabschlussfeier | Samstag nach dem eigenen letzten Spiel (+3 Tage), vor der Vorstandssitzung | Schritte Rückblick · Vereinsehrungen · Abschiede · Trikotversteigerung |
+| Ligagala | Samstag nach dem letzten Finale | Ligaehrungen |
+| Vorstandssitzung | Dienstag nach der Gala | Bewertung · Pakete · ggf. Sanierungsfall |
+| Saison-Exit-Gespräche | eigenes letztes Spiel + 14 Tage | `ExitWindow`: Spieler für Spieler Aufwertung aufdecken, dann Rückblick- und Anliegen-Frage (keine Wirkungstexte) |
+| Sommerpläne | Tag danach | `PlanWindow`: je Spieler „Entspannen“ oder Trainingsplan mit Schwerpunkt, vom Co-Trainer vorbefüllt |
+| Staff-Verträge und Kapitän | 2 Tage nach den Gesprächen | ggf. Ausländerlizenzen · Staff-Verträge · Kapitän |
+| Abflug in den Urlaub | Gespräche + 7 Tage | Bilanz Zu- und Abgänge |
+| Rückkehr: Leistungstest und Combine | 01.08. | `ReturnWindow`: je Spieler Kommentar des Athletiktrainers (nach Sommer: Plan/Entspannen, Motivation, Diva, Alter, Ergebnis) → vier Combine-Stationen mit Veränderung zum Vorjahr → athletische Aufwertung; Bilanz und Bestwerte |
+| Talenteabend: Kader U17/U20 | 02.08., Frist 10.08. | Kandidaten einzeln mit Einschätzung des Nachwuchsleiters · Kaderplanung |
+| Trainingslager und Testspiele | 03.08., Frist 11.08. | Camp buchen |
+| Pressekonferenz, Trikotvorstellung, Dauerkarten | ab 05.08. (Werktage), Frist 11.08. | je ein Fenster |
+| Saisonvorschau „Eiszeit“ | 26.08. | Magazin |
+
+- Fenster: `components/summer/TerminHost.tsx` (öffnet fällige Termine der Reihe nach, im Wochenstreifen erneut aufrufbar), Rahmen `TerminFrame.tsx` (Kopfbild, Schritte, „Weiter“, Frist), am Ende das **Echo**.
+- **Echo (Feed und Meldungen):** Am Tag des Termins kommentieren Fans, Ultras, Spieler, Sponsoren und das Medienteam ihn (`core/summerEcho.ts` → `runFeed` mit Sommer-Modus: kein Alltag/Tabelle; Posts `termin.<id>` am Ende von `content/feed/posts.ts`, Bilder Paket 36), dazu eine Meldung (Art `summer`, Texte `content/feed/termine.ts`). Saisonabschlussfeier und Vorstandssitzung je nach Tabellenhälfte gut/schlecht. Montags im Sommer Posts zu Zu-/Abgängen und Verletzungen. Bereits kommentierte Termine: `Club.summer.echoed`.
+- **Combine:** Die Streuung der Messwerte ist zu 80 % fest je Spieler (`DEV.COMBINE_STABLE`), damit die Veränderung zum Vorjahr vor allem die Entwicklung im Sommer zeigt.
 
 ## Entwicklung in zwei Schritten (Z-3, Matthias 04.12.2026)
 

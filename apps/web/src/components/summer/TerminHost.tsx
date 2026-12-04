@@ -1,16 +1,18 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { summerOf } from '@ehm/core';
+import { useEffect, useState } from 'react';
+import { summerOf, restructureStatus, importSurplus, departures, formatDate } from '@ehm/core';
 import { dueTermine, summerTermine, type SummerTermin } from '@ehm/data';
 import { useStore } from '../../store.tsx';
 import { digestHold } from '../../digest.ts';
 import { Sheet } from '../Sheet.tsx';
-import { Scene } from '../Scene.tsx';
 import { PhaseReportCard } from '../PhaseReportCard.tsx';
 import { ExitWindow } from './ExitWindow.tsx';
 import { PlanWindow } from './PlanWindow.tsx';
 import { ReturnWindow } from './ReturnWindow.tsx';
-import { ClubFinale, LeagueAwards } from '../../views/offseason/SeasonFinale.tsx';
-import { SeasonSummary, YouthPlanningCard } from '../../views/offseason/Offseason.tsx';
+import { LeagueAwards, ClubAwards, Yearbook, Farewells, Auction } from '../../views/offseason/SeasonFinale.tsx';
+import { SeasonSummary } from '../../views/offseason/Offseason.tsx';
+import { Planning as YouthPlanning } from '../../views/youth/YouthView.tsx';
+import { TerminFrame, type TerminStep } from './TerminFrame.tsx';
+import { TalentStep } from './TalentStep.tsx';
 import { BoardMeeting } from '../../views/offseason/BoardMeeting.tsx';
 import { Restructuring } from '../../views/offseason/Restructuring.tsx';
 import { ImportChoice } from '../../views/offseason/ImportChoice.tsx';
@@ -18,7 +20,6 @@ import { StaffTalks, CaptainChoice } from '../../views/offseason/StaffTalks.tsx'
 import { CampBooking, PressConference, Jersey, SeasonTickets } from '../../views/offseason/MediaDay.tsx';
 import { CampEvents } from '../../views/offseason/CampEvents.tsx';
 import { Magazine } from '../../views/offseason/Magazine.tsx';
-import { Combine } from '../../views/offseason/Combine.tsx';
 
 const EVENT = 'ehm-termin';
 /** Fenster eines Sommer-Termins öffnen (Klick im Wochenstreifen) */
@@ -26,43 +27,57 @@ export const openTermin = (key: string) => window.dispatchEvent(new CustomEvent<
 
 const SCENE: Partial<Record<SummerTermin['id'], string>> = {
   finale: 'summer/saisonfinale', gala: 'summer/ehrung', board: 'summer/vorstandssitzung', staff: 'summer/kaderplanung', departure: 'summer/urlaub',
-  youth: 'summer/talenteabend', camp: 'summer/camp-zuhause', press: 'summer/trainingsauftakt', jersey: 'summer/trikotvorstellung', tickets: 'summer/dauerkarten', magazine: 'summer/saisonstart',
+  youth: 'summer/talenteabend', camp: 'summer/camp-zuhause', press: 'media/pressekonferenz', jersey: 'summer/trikotvorstellung', tickets: 'summer/dauerkarten', magazine: 'summer/saisonstart',
 };
 
-/** Ein Termin als Fenster (Sheet); große Fenster (Gespräche, Pläne, Leistungstest) bringen ihre eigene Bühne mit */
+const KICKER: Record<SummerTermin['id'], string> = {
+  finale: 'Saisonausklang', gala: 'Saisonausklang', board: 'Saisonausklang', talks: 'Kaderplanung', plans: 'Kaderplanung', staff: 'Kaderplanung',
+  departure: 'Sommerpause', return: 'Vorbereitung', youth: 'Vorbereitung', camp: 'Vorbereitung', press: 'Vorbereitung', jersey: 'Vorbereitung', tickets: 'Vorbereitung', magazine: 'Vorbereitung',
+};
+
+/** Ein Termin als Fenster: große Fenster (Gespräche, Pläne, Leistungstest) bringen ihre eigene Bühne mit, die übrigen laufen im Rahmen `TerminFrame` */
 function TerminWindow({ t, onClose }: { t: SummerTermin; onClose: () => void }) {
   const { world, club } = useStore();
-  const reports = summerOf(world, club?.id).reports ?? {};
+  if (!club) return null;
   if (t.id === 'talks') return <ExitWindow onClose={onClose} />;
   if (t.id === 'plans') return <PlanWindow onClose={onClose} />;
   if (t.id === 'return') return <ReturnWindow onClose={onClose} />;
-  const head = (sub?: string): ReactNode => (
-    <>
-      {SCENE[t.id] && <Scene img={SCENE[t.id]!} className="card-scene" />}
-      <div className="td-kicker">{sub ?? 'Termin'}</div>
-      <h2>{t.title}</h2>
-    </>
-  );
-  let body: ReactNode = null;
-  switch (t.id) {
-    case 'finale': body = <>{head('Saisonausklang')}<SeasonSummary /><ClubFinale /></>; break;
-    case 'gala': body = <>{head('Saisonausklang')}<p className="small">Die Liga ehrt die Besten der Saison. Die Auszeichnungen stehen auch im Saisonarchiv.</p><LeagueAwards /></>; break;
-    case 'board': body = <>{head('Saisonausklang')}{reports.review && <PhaseReportCard title="Der Vorstand bewertet die Saison" report={reports.review} />}<BoardMeeting /><Restructuring /></>; break;
-    case 'staff': body = <>{head('Kaderplanung')}<ImportChoice /><StaffTalks /><CaptainChoice /><Restructuring /></>; break;
-    case 'departure': body = <>{head('Sommerpause')}<p className="small">Die Mannschaft fliegt in den Urlaub. Bis zum 01.08. wird nicht trainiert – der Markt läuft weiter, die Scouts arbeiten.</p>{reports.transfer && <PhaseReportCard title="Bilanz der Kaderplanung: Zu- und Abgänge" report={reports.transfer} />}</>; break;
-    case 'youth': body = <>{head('Vorbereitung')}<YouthPlanningCard deadline={t.due!} /></>; break;
-    case 'camp': body = <>{head('Vorbereitung')}<p className="small">Bis zu 14 Tage Trainingslager ab dem 08.08. und bis zu fünf Testspiele bis zum 05.09. Testspiele planst und spielst du in der Wochenansicht.</p><CampBooking /><Combine /></>; break;
-    case 'press': body = <>{head('Vorbereitung')}<PressConference /></>; break;
-    case 'jersey': body = <>{head('Vorbereitung')}<Jersey /></>; break;
-    case 'tickets': body = <>{head('Vorbereitung')}<SeasonTickets /></>; break;
-    case 'magazine': body = <>{head('Vorbereitung')}<Magazine /></>; break;
-  }
-  return (
-    <Sheet onClose={onClose} label={t.title} wide>
-      <div className="termin-window">{body}</div>
-      <div className="st-row"><button className="btn primary" onClick={onClose}>Fertig</button></div>
-    </Sheet>
-  );
+  const reports = summerOf(world, club.id).reports ?? {};
+  const restructuring = restructureStatus(world, club.id) ? [{ label: 'Sanierungsfall', node: <Restructuring /> }] : [];
+  const steps: (TerminStep | false)[] = (() => {
+    switch (t.id) {
+      case 'finale': return [
+        { label: 'Rückblick', node: <><SeasonSummary /><Yearbook /></> },
+        { label: 'Vereinsehrungen', node: <ClubAwards /> },
+        departures(world, club.id).length > 0 && { label: 'Abschiede', node: <Farewells /> },
+        { label: 'Trikotversteigerung', node: <Auction /> },
+      ];
+      case 'gala': return [{ label: 'Ligaehrungen', node: <LeagueAwards /> }];
+      case 'board': return [
+        !!reports.review && { label: 'Bewertung', node: <PhaseReportCard title="Der Vorstand bewertet die Saison" report={reports.review} /> },
+        { label: 'Pakete für die neue Saison', node: <BoardMeeting /> },
+        ...restructuring,
+      ];
+      case 'staff': return [
+        importSurplus(world, club.id).surplus > 0 && { label: 'Ausländerlizenzen', node: <ImportChoice /> },
+        { label: 'Staff-Verträge', node: <StaffTalks /> },
+        { label: 'Kapitän', node: <CaptainChoice /> },
+        ...restructuring,
+      ];
+      case 'departure': return [{ label: 'Abflug', node: <><p>Die Mannschaft fliegt in den Urlaub. Bis zum 01.08. wird nicht trainiert – der Markt läuft weiter, die Scouts arbeiten.</p>{reports.transfer && <PhaseReportCard title="Bilanz der Kaderplanung: Zu- und Abgänge" report={reports.transfer} />}</> }];
+      case 'youth': return [
+        { label: 'Der neue Jahrgang', node: <TalentStep /> },
+        { label: 'Kader U17/U20', node: <><p className="small muted">Der Nachwuchsleiter schlägt die Kader für die neue Saison vor. Umgesetzt wird am {formatDate(t.due!)}.</p><YouthPlanning compact /></> },
+      ];
+      case 'camp': return [{ label: 'Trainingslager', node: <><p className="small">Bis zu 14 Tage Trainingslager ab dem 08.08. und bis zu fünf Testspiele bis zum 05.09. Testspiele planst und spielst du in der Wochenansicht.</p><CampBooking /></> }];
+      case 'press': return [{ label: 'Pressekonferenz', node: <PressConference /> }];
+      case 'jersey': return [{ label: 'Trikot', node: <Jersey /> }];
+      case 'tickets': return [{ label: 'Dauerkarten', node: <SeasonTickets /> }];
+      case 'magazine': return [{ label: 'Eiszeit', node: <Magazine /> }];
+      default: return [];
+    }
+  })();
+  return <TerminFrame t={t} kicker={KICKER[t.id]} scene={SCENE[t.id]} steps={steps.filter((x): x is TerminStep => !!x)} onClose={onClose} />;
 }
 
 /**
