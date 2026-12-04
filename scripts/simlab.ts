@@ -4,6 +4,7 @@
  *   pnpm simlab                                   nur die Basis rechnen und gegen die Zielwerte zeigen
  *   pnpm simlab <variante> [<variante> …]         Varianten gegen die Basis
  *   pnpm simlab --liste                           fertige Varianten und Zielwerte anzeigen
+ *   pnpm simlab spiel … | pnpm simlab eichen      Spiel-Labor und Würfeltabelle (siehe `scripts/simlab-spiel.ts`)
  *
  * Optionen: --welten 8 · --saisons 15 · --kerne <n> · --modus basis|strategie · --ziel result,goals (Zielkennzahlen)
  *           --name <ordner> · --frisch (Zwischenspeicher der Basis nicht nutzen) · --start 2026 (erster Startwert)
@@ -13,17 +14,15 @@
  * Worker, der die Stellschrauben vor dem Erzeugen der Welt setzt. Das Ergebnis hängt nicht von der Zahl der Kerne ab.
  * Die Basis wird je Code-Stand zwischengespeichert. Ausgabe: Konsole und `sim-ergebnisse/<name>/` (ergebnis.json, bericht.md).
  */
-import { execSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { availableParallelism } from 'node:os';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { Worker } from 'node:worker_threads';
-import { build } from 'esbuild';
 import { LAB } from '@ehm/data';
 import { checkOverrides, compare, lines, order, TARGETS, type Compared, type Job, type JobResult, type Line, type Overrides } from '@ehm/sim';
+import { CACHE, ROOT, codeStand as stand, commitLabel, defaultWorkers, fmt, parseVariant, pool as runPool, runWorker, sign, workerBundle } from './simlab-lib.ts';
 
-const ROOT = new URL('..', import.meta.url).pathname;
+// Spiel-Labor und Würfeltabelle haben einen eigenen Befehlsteil
+if (process.argv[2] === 'spiel' || process.argv[2] === 'eichen') { await import('./simlab-spiel.ts'); process.exit(0); }
+
 const args = process.argv.slice(2);
 const opt = (k: string) => { const i = args.indexOf(k); if (i < 0) return undefined; const v = args[i + 1]; args.splice(i, 2); return v; };
 const flag = (k: string) => { const i = args.indexOf(k); if (i < 0) return false; args.splice(i, 1); return true; };
@@ -40,8 +39,7 @@ const welten = Number(opt('--welten') ?? 8);
 const saisons = Number(opt('--saisons') ?? 15);
 const start = Number(opt('--start') ?? 2026);
 const mode = (opt('--modus') ?? 'basis') as Job['mode'];
-// Standard: höchstens 8 Worker – auf einem Rechner mit 8 Kernen / 16 Threads bringen mehr kaum etwas
-const kerne = Math.max(1, Number(opt('--kerne') ?? Math.min(8, availableParallelism())));
+const kerne = Math.max(1, Number(opt('--kerne') ?? defaultWorkers()));
 const primary = (opt('--ziel') ?? 'result').split(',').map((x) => x.trim()).filter(Boolean);
 const name = opt('--name') ?? new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
 const frisch = flag('--frisch');
@@ -49,55 +47,22 @@ for (const k of primary) if (!TARGETS.some((t) => t.key === k)) throw new Error(
 if (!(welten >= 1) || !(saisons >= 1)) throw new Error('--welten und --saisons müssen mindestens 1 sein');
 const seeds = Array.from({ length: welten }, (_, i) => start + i);
 
-/** Variante aus Name, Datei oder JSON */
-function variante(x: string): { key: string; params: Overrides } {
-  if (LAB.VARIANTEN[x]) return { key: x, params: LAB.VARIANTEN[x].params };
-  if (existsSync(x)) return { key: x.replace(/^.*\//, '').replace(/\.json$/, ''), params: JSON.parse(readFileSync(x, 'utf8')) };
-  const params = JSON.parse(x);
-  return { key: 'eigen-' + createHash('sha1').update(x).digest('hex').slice(0, 6), params };
-}
+const variante = (x: string): { key: string; params: Overrides } => parseVariant(x, LAB.VARIANTEN);
 const varianten = args.map(variante);
 // Tippfehler und falsche Formen melden, bevor irgendein Worker startet
 for (const v of varianten) checkOverrides(v.params);
 
-/** Code-Stand: Prüfsumme über alle Quelltexte der Pakete (Basis neu rechnen, sobald sich etwas ändert) */
-function stand(): string {
-  const h = createHash('sha1');
-  const walk = (d: string) => { for (const f of readdirSync(d).sort()) { const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else if (p.endsWith('.ts')) h.update(readFileSync(p)); } };
-  for (const pkg of ['core', 'data', 'schema', 'sim']) walk(join(ROOT, 'packages', pkg, 'src'));
-  return h.digest('hex').slice(0, 10);
-}
-const commit = (() => { try { return execSync('git rev-parse --short HEAD', { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim() + (execSync('git status --porcelain', { cwd: ROOT }).toString().trim() ? '+geändert' : ''); } catch { return 'unbekannt'; } })();
+const commit = commitLabel();
 const codeStand = stand();
-const CACHE = join(ROOT, 'node_modules', '.cache', 'simlab');
-mkdirSync(CACHE, { recursive: true });
-
-// Worker einmal bündeln
-const bundle = join(CACHE, `worker-${codeStand}.mjs`);
-if (!existsSync(bundle)) {
-  await build({ entryPoints: [join(ROOT, 'packages/sim/src/worker.ts')], bundle: true, platform: 'node', format: 'esm', outfile: bundle, logLevel: 'warning' });
-}
+const bundle = await workerBundle(codeStand);
 
 type Task = { label: string; job: Job; file: string | null };
 function runTask(t: Task): Promise<JobResult> {
   if (t.file && !frisch && existsSync(t.file)) {
     try { return Promise.resolve(JSON.parse(readFileSync(t.file, 'utf8')) as JobResult); } catch { /* neu rechnen */ }
   }
-  return new Promise((res, rej) => {
-    const w = new Worker(bundle, { workerData: t.job });
-    w.on('message', (m: { type: string; done?: number; seconds?: number; res?: JobResult }) => {
-      if (m.type === 'progress') process.stderr.write(`  ${t.label} · Welt ${t.job.seed}: Saison ${m.done}/${t.job.seasons} (${m.seconds} s)\n`);
-      else if (m.type === 'done') { if (t.file) writeFileSync(t.file, JSON.stringify(m.res)); res(m.res!); }
-    });
-    w.on('error', rej);
-    w.on('exit', (code) => { if (code !== 0) rej(new Error(`Lauf ${t.label} Welt ${t.job.seed} beendet mit Code ${code}`)); });
-  });
-}
-async function pool(tasks: Task[]): Promise<JobResult[]> {
-  const out: JobResult[] = new Array(tasks.length);
-  let next = 0;
-  await Promise.all(Array.from({ length: Math.min(kerne, tasks.length) }, async () => { while (next < tasks.length) { const i = next++; out[i] = await runTask(tasks[i]); } }));
-  return out;
+  return runWorker<JobResult>(bundle, t.job, (done, seconds) => process.stderr.write(`  ${t.label} · Welt ${t.job.seed}: Saison ${done}/${t.job.seasons} (${seconds} s)\n`))
+    .then((res) => { if (t.file) writeFileSync(t.file, JSON.stringify(res)); return res; });
 }
 
 const baseDir = join(CACHE, `basis-${codeStand}-${mode}-${saisons}`);
@@ -108,13 +73,10 @@ const tasks: Task[] = [
 ];
 const t0 = Date.now();
 console.log(`Simulationsumgebung · ${welten} Welten × ${saisons} Saisons · ${1 + varianten.length} Stand/Stände · ${kerne} Worker · Code ${commit} (${codeStand})`);
-const results = await pool(tasks);
+const results = await runPool(tasks, kerne, runTask);
 const sekunden = Math.round((Date.now() - t0) / 1000);
 
 const base = results.slice(0, welten);
-const fmt = (v: number, d = 2) => (Number.isFinite(v) ? v.toFixed(d).replace('.', ',') : '–');
-const sign = (v: number, d = 2) => (Number.isFinite(v) ? (v > 0 ? '+' : '') + fmt(v, d) : '–');
-
 const outDir = join(ROOT, 'sim-ergebnisse', name);
 mkdirSync(outDir, { recursive: true });
 const md: string[] = [`# Simulationslauf ${name}`, '', `- Welten: ${welten} (Startwerte ${seeds[0]}–${seeds.at(-1)}), Saisons: ${saisons}, Modus: ${mode}`, `- Code: ${commit}, Stand ${codeStand}, Config-Prüfsumme der Basis ${base[0].configHash}`, `- Rechenzeit: ${sekunden} s mit ${kerne} Workern`, `- Zielkennzahlen: ${primary.join(', ')}`, ''];
