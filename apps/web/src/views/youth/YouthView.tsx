@@ -9,7 +9,8 @@ import type { Tab } from '../../App.tsx';
 import { useStore } from '../../store.tsx';
 import { useSubPage } from '../../guide.tsx';
 import { PlayerName, ClubName } from '../../ui.tsx';
-import { PageBanner } from '../../components/Scene.tsx';
+import { PageBanner, Scene } from '../../components/Scene.tsx';
+import { academyImage } from '../../images.ts';
 import { Stars } from '../../components/Talent.tsx';
 import { RatingBadge } from '../../components/Badges.tsx';
 import { DevArrow } from '../../components/DevArrow.tsx';
@@ -19,8 +20,8 @@ import { ApproachCard, TopTalents } from './Poach.tsx';
 
 type Sub = 'overview' | 'teams' | 'roster' | 'academy' | 'talents';
 const BANNER: Record<Sub, [string, string]> = {
-  overview: ['summer/talenteabend', 'Nachwuchs'], teams: ['ui/tab-liga', 'Teams und Ligen'], roster: ['ui/tab-kader', 'Kader U17 / U20'],
-  academy: ['ui/tab-training', 'Akademie'], talents: ['summer/talenteabend', 'Talente'],
+  overview: ['youth/tab-uebersicht', 'Nachwuchs'], teams: ['youth/tab-teams', 'Teams und Ligen'], roster: ['youth/tab-kader', 'Kader U17 / U20'],
+  academy: ['youth/tab-akademie', 'Akademie'], talents: ['youth/tab-talente', 'Talente'],
 };
 const fmt1 = (v: number) => v.toFixed(1).replace('.', ',');
 const k = (v: number) => euro(Math.round(v / 1000) * 1000);
@@ -130,6 +131,7 @@ function Teams() {
   return (
     <>
       <div className="segmented small-seg">{(['u20', 'u17', 'u15', 'u13', 'u11', 'u9'] as LeagueTeam[]).map((t) => <button key={t} className={team === t ? 'on' : ''} onClick={() => setTeam(t)}>{TEAM_LABEL[t]}</button>)}</div>
+      <Scene img={`youth/team-${team}`} className="yo-team-img" color={club.colors.primary} />
       {basis && <BasisCard team={team} titles={titles} />}
       {!lg ? <p className="muted">Keine Nachwuchsliga in dieser Saison.</p> : (
         <>
@@ -246,7 +248,7 @@ function Academy({ go }: { go: (t: Tab) => void }) {
           const running = ac.builds.find((x) => x.kind === b.kind);
           return (
             <div key={b.kind} className="inv-row">
-              <div className="row-between"><b>{b.title}</b><span className="small">{b.now}</span></div>
+              <div className="row-between"><span className="yo-thumb-title"><Scene img={running && b.kind === 'rink' ? 'youth/baustelle-trainingshalle' : academyImage(b.kind, b.kind === 'rink' ? ac.rinks : b.kind === 'housing' ? ac.housing : ac.center)} className="thumb" color={club.colors.primary} /><b>{b.title}</b></span><span className="small">{b.now}</span></div>
               <p className="muted small">{b.effect}</p>
               {running ? <p className="small">Im Bau – fertig am {formatDate(running.ready)}.</p>
                 : next ? (
@@ -262,7 +264,7 @@ function Academy({ go }: { go: (t: Tab) => void }) {
       <section className="card" data-tour="yo-ops">
         <h3>Betrieb</h3>
         <div className="inv-row">
-          <div className="row-between"><b>Wohnraum</b><span className="small">{k(ACADEMY.HOUSING_COST[ac.housing])} / Saison</span></div>
+          <div className="row-between"><span className="yo-thumb-title"><Scene img={academyImage('housing', ac.housing)} className="thumb" color={club.colors.primary} /><b>Wohnraum</b></span><span className="small">{k(ACADEMY.HOUSING_COST[ac.housing])} / Saison</span></div>
           <div className="tabs">
             {(['none', 'families'] as const).map((h) => <button key={h} className={ac.housing === h ? 'on' : ''} onClick={() => setHousing(h)}>{HOUSING_LABEL[h]}</button>)}
             {(ac.housing === 'smallBoarding' || ac.housing === 'largeBoarding') && <button className="on">{HOUSING_LABEL[ac.housing]}</button>}
@@ -270,11 +272,11 @@ function Academy({ go }: { go: (t: Tab) => void }) {
           {boarding.total > 0 && <p className="small" data-tour="yo-boarding">Internatsplätze für abgeworbene Talente: <b>{boarding.used} von {boarding.total}</b> belegt <span className="muted">– ein Platz wird frei, sobald der Spieler den Nachwuchs verlässt.</span></p>}
         </div>
         <div className="inv-row">
-          <div className="row-between"><b>Ausrüstung</b><span className="small">{k(ACADEMY.EQUIPMENT_COST[ac.equipment])} / Saison</span></div>
+          <div className="row-between"><span className="yo-thumb-title"><Scene img={academyImage('equipment', ac.equipment)} className="thumb" color={club.colors.primary} /><b>Ausrüstung</b></span><span className="small">{k(ACADEMY.EQUIPMENT_COST[ac.equipment])} / Saison</span></div>
           <div className="tabs">{(['basic', 'good', 'top'] as const).map((e) => <button key={e} className={ac.equipment === e ? 'on' : ''} onClick={() => setEquipment(e)}>{EQUIPMENT_LABEL[e]}</button>)}</div>
         </div>
         <div className="inv-row">
-          <div className="row-between"><b>Übungsleiter</b><span className="small">{ac.helpers} von {need} benötigt · {k(ac.helpers * ACADEMY.HELPER_COST)} / Saison</span></div>
+          <div className="row-between"><span className="yo-thumb-title"><Scene img={academyImage('helpers', 0)} className="thumb" color={club.colors.primary} /><b>Übungsleiter</b></span><span className="small">{ac.helpers} von {need} benötigt · {k(ac.helpers * ACADEMY.HELPER_COST)} / Saison</span></div>
           <input type="range" min={0} max={Math.max(20, need + 4)} value={ac.helpers} onChange={(e) => setHelpers(Number(e.target.value))} aria-label="Übungsleiter" />
           <p className="muted small">{ac.helpers < need ? 'Unterbesetzt: Entwicklung schwächer, mehr Abbrecher.' : ac.helpers > need ? 'Mehr als nötig: kleiner Bonus für die Entwicklung.' : 'Jedes Team hat seinen Übungsleiter.'}</p>
         </div>
@@ -329,6 +331,7 @@ export function Planning({ compact }: { compact?: boolean }) {
   ];
   return (
     <div className="stack" data-tour="yo-plan">
+      {!compact && <Scene img="youth/kaderplanung" className="yo-team-img" />}
       {!compact && <p className="muted small">Der Nachwuchsleiter hat seine Empfehlung vorbelegt – ändere nur, wo du anders entscheiden willst. Umgesetzt wird beim Saisonwechsel. Wer nicht übernommen wird, verlässt den Verein (ab 17 vereinslos).</p>}
       <div className="row-between"><span /><button className="btn small ghost" onClick={youthRecommend}>Empfehlung wiederherstellen</button></div>
       {groups.map((g) => {

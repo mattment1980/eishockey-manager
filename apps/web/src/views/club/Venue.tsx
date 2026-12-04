@@ -13,7 +13,7 @@ import {
 } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { Scene } from '../../components/Scene.tsx';
-import { arenaPhoto } from '../../images.ts';
+import { arenaPhoto, roomImage, ownershipImage, buildImage } from '../../images.ts';
 
 type Sel = { kind: 'slot'; side: VenueSide; tier: VenueTier; slot: number } | { kind: 'rooms' } | { kind: 'arena' } | null;
 
@@ -173,6 +173,7 @@ function SlotPanel({ world, club, sel }: { world: World; club: Club; sel: Extrac
   const closed = b ? closedShare(v, b) : 0;
   return (
     <section className="card" data-tour="vn-detail">
+      {(b?.loges || running) ? <Scene img={running ? buildImage(running.key) : 'stadium/logen'} className="card-scene" color={club.colors.primary} /> : null}
       <div className="row-between">
         <h3>{blockLabel(sel)}</h3>
         <span className="muted small">{SIDE_LABEL[sel.side]}</span>
@@ -207,7 +208,7 @@ function RoomsPanel({ world, club }: { world: World; club: Club }) {
         const o = of(r.key), run = running(r.key);
         return (
           <div key={r.key} className="vn-room-row">
-            <div className="row-between"><b>{r.title}</b><span className="small">Stufe {r.level} · {r.now}</span></div>
+            <div className="row-between"><span className="yo-thumb-title"><Scene img={roomImage(r.key.replace('facility:', ''), r.level)} className="thumb" color={club.colors.primary} /><b>{r.title}</b></span><span className="small">Stufe {r.level} · {r.now}</span></div>
             <p className="muted small">{r.hint}</p>
             {run ? <p className="small">Im Bau: {run.label} – fertig am <b>{formatDate(run.ready)}</b>.</p>
               : o ? <OptionRow world={world} club={club} o={o} /> : <p className="muted small">Voll ausgebaut.</p>}
@@ -223,6 +224,7 @@ function ArenaPanel({ world, club }: { world: World; club: Club }) {
   const opts = venueOptions(club).filter((o) => o.group === 'arena');
   return (
     <section className="card" data-tour="vn-arena">
+      <Scene img={v.builds.some((b) => b.key.startsWith('newArena')) ? 'stadium/neubau' : ownershipImage(v.ownership)} className="card-scene" />
       <h3>Besitz und Neubau</h3>
       <p className="small"><b>{OWNERSHIP_LABEL[v.ownership]}</b> – {OWNERSHIP_HINT[v.ownership]}</p>
       {opts.map((o) => <OptionRow key={o.key} world={world} club={club} o={o} />)}

@@ -43,6 +43,26 @@ city/typ-grossstadt city/typ-kleinstadt city/typ-mittelstadt
 city/augsburg city/bad-nauheim city/bielefeld city/bietigheim-bissingen city/bonn city/crimmitschau city/duisburg city/erfurt city/garmisch-partenkirchen city/halle
 city/hamburg city/hannover city/heilbronn city/kassel city/kaufbeuren city/kiel city/krefeld city/landshut city/leverkusen city/lindau
 city/ludwigshafen city/nuernberg city/regensburg city/rosenheim city/rostock city/stuttgart city/tuebingen city/weisswasser
+youth/tab-uebersicht* youth/tab-teams* youth/tab-kader* youth/tab-akademie youth/tab-talente
+youth/eis-1 youth/eis-2 youth/eis-3 youth/wohnen-keins youth/wohnen-gastfamilie youth/wohnen-internat-klein youth/wohnen-internat-gross
+youth/lz-0 youth/lz-1 youth/lz-2 youth/lz-3 youth/ausruestung-einfach* youth/ausruestung-gut* youth/ausruestung-top* youth/baustelle-trainingshalle youth/uebungsleiter
+youth/team-u7* youth/team-u9* youth/team-u11* youth/team-u13* youth/team-u15* youth/team-u17* youth/team-u20*
+youth/kommt-dazu youth/verlaesst-uns* youth/abbrecher youth/meister* youth/aufstieg* youth/abstieg* youth/hochgezogen* youth/foerdervertrag
+youth/abwerbung youth/kaderplanung youth/sichtungstag youth/halle-eroeffnet youth/jugendturnier* youth/talent-des-monats*
+events/zufall-jugend-eltern events/zufall-jugend-schule events/zufall-jugend-heimweh events/zufall-jugend-eiszeit events/zufall-jugend-presse
+events/zufall-jugend-exprofi events/zufall-jugend-foerderer events/zufall-jugend-sichtung events/zufall-jugend-turnier*
+magazine/rubrik-nachwuchs magazine/rubrik-stadion feed/jugend-meister* feed/jugend-training* feed/jugend-talent*
+stadium/tab-halle* stadium/besitz-stadt stadium/besitz-betreiber stadium/besitz-eigen stadium/baustelle-tribuene stadium/baustelle-oberrang
+stadium/baustelle-innen stadium/neubau stadium/uebernahme stadium/logen*
+stadium/komfort-0 stadium/komfort-1 stadium/komfort-2 stadium/komfort-3 stadium/vip-0 stadium/vip-1 stadium/vip-2 stadium/vip-3
+stadium/kioske-0 stadium/kioske-1 stadium/kioske-2 stadium/kioske-3 stadium/presse-0 stadium/presse-1 stadium/presse-2 stadium/presse-3
+stadium/heimkabine-0* stadium/heimkabine-1* stadium/heimkabine-2* stadium/heimkabine-3* stadium/gaestekabine-0 stadium/gaestekabine-1 stadium/gaestekabine-2 stadium/gaestekabine-3
+stadium/medizin-0 stadium/medizin-1 stadium/medizin-2 stadium/medizin-3 stadium/kraftraum-0 stadium/kraftraum-1 stadium/kraftraum-2 stadium/kraftraum-3
+stadium/ausbau-fertig* stadium/liga-mahnung
+feed/std-schlange* feed/std-keine-schlange* feed/std-ausverkauft* feed/std-leer* feed/std-holzbank feed/std-videowuerfel feed/std-baustelle
+feed/std-neu* feed/std-kabine-alt* feed/std-kabine-neu* feed/std-vip-abend
+office/geschaeftsstelle* office/medienteam* office/reisen-bus* office/reisen-hotel* office/reisen-flug* office/sicherheit office/geisterspiel
+feed/verein-einlaufen* feed/verein-sieg* feed/verein-training* feed/verein-autogramm* feed/verein-kinderklinik* feed/verein-trikot* feed/verein-kulissen* feed/verein-kabine*
 `.trim().split(/\s+/);
 
 export interface SceneImage { src: string; tint: boolean }
@@ -100,6 +120,60 @@ export function arenaPhoto(capacity: number, comfort = 1, vip = 0, view: 'innen'
   // Farbfotos ohne Einfärbung (Matthias 03.12.2026): in FILES ohne „*“ eintragen
   const key = `stadium/arena-${view === 'aussen' ? 'aussen-' : ''}${size}-${k}`;
   return IMAGES.has(key) ? key : view === 'aussen' ? 'stadium/besitz-stadt' : arenaImage(capacity);
+}
+
+// ---------- Halle & Ausbau (S-02a, Pakete 29–30) ----------
+
+const ROOM_IMG: Record<string, string> = { vip: 'vip', kiosks: 'kioske', press: 'presse', homeLocker: 'heimkabine', awayLocker: 'gaestekabine', medical: 'medizin', gym: 'kraftraum' };
+/** Bild eines Raums bzw. des Komforts je Stufe (0–3): `comfort` oder ein Raum aus FACILITIES */
+export const roomImage = (key: string, level: number) => `stadium/${key === 'comfort' ? 'komfort' : ROOM_IMG[key] ?? 'komfort'}-${Math.max(0, Math.min(3, level))}`;
+/** Besitzmodell der Halle */
+export const ownershipImage = (o: string) => `stadium/besitz-${o === 'operator' ? 'betreiber' : o === 'own' ? 'eigen' : 'stadt'}`;
+/** Baustelle nach Bauauftrag (Schlüssel aus core/venue/build.ts) */
+export function buildImage(key: string): string {
+  if (key.startsWith('newArena')) return 'stadium/neubau';
+  if (key.startsWith('block:') && key.includes(':upper:')) return 'stadium/baustelle-oberrang';
+  if (key.startsWith('block:') || key.startsWith('convert:') || key.startsWith('loges:')) return 'stadium/baustelle-tribuene';
+  return 'stadium/baustelle-innen';
+}
+/** Seitenkopf Verein › Halle: Baustelle, sonst Foto innen (Paket 32) bzw. Hallenbild aus Paket 29 */
+export function venueBanner(capacity: number, comfort: number, vip: number, buildKeys: string[]): string {
+  if (buildKeys.length) return buildImage(buildKeys[0]);
+  const photo = arenaPhoto(capacity, comfort, vip);
+  return photo.startsWith('stadium/arena-') ? photo : 'stadium/tab-halle';
+}
+
+// ---------- Nachwuchs (S-01, Pakete 24–28) ----------
+
+const HOUSING_IMG: Record<string, string> = { none: 'wohnen-keins', families: 'wohnen-gastfamilie', smallBoarding: 'wohnen-internat-klein', largeBoarding: 'wohnen-internat-gross' };
+const EQUIP_IMG: Record<string, string> = { basic: 'ausruestung-einfach', good: 'ausruestung-gut', top: 'ausruestung-top' };
+/** Bild einer Akademie-Einrichtung nach Stufe */
+export function academyImage(kind: 'rink' | 'housing' | 'center' | 'equipment' | 'helpers', value: string | number): string {
+  if (kind === 'rink') return `youth/eis-${Math.max(1, Math.min(3, Number(value)))}`;
+  if (kind === 'housing') return `youth/${HOUSING_IMG[String(value)] ?? 'wohnen-keins'}`;
+  if (kind === 'center') return `youth/lz-${Math.max(0, Math.min(3, Number(value)))}`;
+  if (kind === 'equipment') return `youth/${EQUIP_IMG[String(value)] ?? 'ausruestung-gut'}`;
+  return 'youth/uebungsleiter';
+}
+
+/** Bild für Meldungen im Info-Fenster: passend zum Inhalt (Nachwuchs, Halle, Sicherheit), sonst das Bild der Gruppe */
+export function newsImage(topic: string, text: string): string | null {
+  if (topic === 'stadium.build') return 'stadium/ausbau-fertig';
+  if (topic === 'security.sanction') return officeImage('geisterspiel');
+  if (topic === 'security.incident') return officeImage('sicherheit');
+  if (/Lizenz|Auflage|Gästekabine/.test(text)) return 'stadium/liga-mahnung';
+  if (topic === 'youth' || topic === 'youth.big') {
+    if (/Meister/.test(text)) return 'youth/meister';
+    if (/steigt ab|Abstieg/.test(text)) return 'youth/abstieg';
+    if (/steigt auf|Aufstieg/.test(text)) return 'youth/aufstieg';
+    if (/hochgezogen|bei den Profis/.test(text)) return 'youth/hochgezogen';
+    if (/Förder/.test(text)) return 'youth/foerdervertrag';
+    if (/hört auf|Abbrecher|aufgehört/.test(text)) return 'youth/abbrecher';
+    if (/abgeworben|wechselt|verlässt/.test(text)) return 'youth/verlaesst-uns';
+    if (/fertig|eröffnet/.test(text)) return 'youth/halle-eroeffnet';
+    return 'youth/kommt-dazu';
+  }
+  return null;
 }
 
 // ---------- Betrieb & Geschäftsstelle (S-02b, Paket 33) ----------

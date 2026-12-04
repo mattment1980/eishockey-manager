@@ -264,7 +264,7 @@ export const ZUFALL_SPEC: RandomSpec[] = [
   },
   // ---------- Nachwuchs (S-01b Teil 2; nur mit eigenem U17/U20-Kader, also bei Manager-Vereinen) ----------
   {
-    id: 'jugendEltern', category: 'team', weight: 0.5, cooldown: 26, when: { youthAtLeast: 10 },
+    id: 'jugendEltern', image: 'zufall-jugend-eltern', category: 'team', weight: 0.5, cooldown: 26, when: { youthAtLeast: 10 },
     subjects: [{ youth: true, by: { random: 'jugendEltern' } }],
     title: 'Eltern wollen mehr Eiszeit',
     text: 'Die Eltern von {subject} stehen beim Nachwuchsleiter im Büro: Ihr Sohn spiele viel zu wenig, andere würden bevorzugt.',
@@ -284,7 +284,7 @@ export const ZUFALL_SPEC: RandomSpec[] = [
     fallback: 'gespraech',
   },
   {
-    id: 'jugendSchule', category: 'team', weight: 0.5, cooldown: 26, when: { youthAtLeast: 10, months: [1, 2, 3, 4, 10, 11] },
+    id: 'jugendSchule', image: 'zufall-jugend-schule', category: 'team', weight: 0.5, cooldown: 26, when: { youthAtLeast: 10, months: [1, 2, 3, 4, 10, 11] },
     subjects: [{ youth: true, anyOf: [{ ageAtLeast: 17 }], by: { random: 'jugendSchule' } }],
     title: 'Abitur oder Training?',
     text: '{subject} steckt mitten in den Prüfungen. Die Schule fordert, dass er Trainingseinheiten auslässt – er selbst will beides.',
@@ -303,7 +303,7 @@ export const ZUFALL_SPEC: RandomSpec[] = [
     fallback: 'nachhilfe',
   },
   {
-    id: 'jugendSichtung', category: 'team', weight: 0.5, cooldown: 30, when: { youthAtLeast: 10 },
+    id: 'jugendSichtung', image: 'zufall-jugend-sichtung', category: 'team', weight: 0.5, cooldown: 30, when: { youthAtLeast: 10 },
     title: 'Offener Sichtungstag',
     text: 'Der Nachwuchsleiter möchte einen offenen Sichtungstag für Kinder aus der Region veranstalten. Wie groß soll er werden?',
     options: [
@@ -320,7 +320,7 @@ export const ZUFALL_SPEC: RandomSpec[] = [
     fallback: 'klein',
   },
   {
-    id: 'jugendTurnier', category: 'fans', weight: 0.5, cooldown: 40, when: { youthAtLeast: 10, months: [11, 12, 1, 2, 3] },
+    id: 'jugendTurnier', image: 'zufall-jugend-turnier', category: 'fans', weight: 0.5, cooldown: 40, when: { youthAtLeast: 10, months: [11, 12, 1, 2, 3] },
     title: 'Jugendturnier ausrichten?',
     text: 'Der Landesverband sucht einen Ausrichter für ein großes Jugendturnier. Zwölf Teams, ein ganzes Wochenende in unserer Halle.',
     options: [
@@ -338,7 +338,7 @@ export const ZUFALL_SPEC: RandomSpec[] = [
     fallback: 'nein',
   },
   {
-    id: 'jugendSponsor', category: 'economy', weight: 0.5, cooldown: 40, when: { youthAtLeast: 10 },
+    id: 'jugendSponsor', image: 'zufall-jugend-foerderer', category: 'economy', weight: 0.5, cooldown: 40, when: { youthAtLeast: 10 },
     title: 'Ein Förderer für den Nachwuchs',
     text: 'Ein Unternehmen aus der Stadt will den Nachwuchs fördern – mit Geld für die Akademie und dem eigenen Logo auf den Jugendtrikots.',
     options: [
@@ -356,7 +356,7 @@ export const ZUFALL_SPEC: RandomSpec[] = [
     fallback: 'annehmen',
   },
   {
-    id: 'jugendHeimweh', category: 'team', weight: 0.5, cooldown: 26, when: { youthAtLeast: 10, housing: ['smallBoarding', 'largeBoarding'] },
+    id: 'jugendHeimweh', image: 'zufall-jugend-heimweh', category: 'team', weight: 0.5, cooldown: 26, when: { youthAtLeast: 10, housing: ['smallBoarding', 'largeBoarding'] },
     subjects: [{ youth: true, by: { random: 'jugendHeimweh' } }],
     title: 'Heimweh im Internat',
     text: '{subject} wohnt im Internat und vermisst seine Familie. Die Betreuer merken, dass er sich zurückzieht.',
@@ -375,7 +375,7 @@ export const ZUFALL_SPEC: RandomSpec[] = [
     fallback: 'heimfahrt',
   },
   {
-    id: 'jugendEis', category: 'team', weight: 0.5, cooldown: 30, when: { youthAtLeast: 10, rinksAtMost: 1, months: [10, 11, 12, 1, 2] },
+    id: 'jugendEis', image: 'zufall-jugend-eiszeit', category: 'team', weight: 0.5, cooldown: 30, when: { youthAtLeast: 10, rinksAtMost: 1, months: [10, 11, 12, 1, 2] },
     title: 'Eiszeiten werden knapp',
     text: 'Die einzige Eisfläche ist dicht belegt. Der Nachwuchsleiter klagt: Die Jugend bekommt zu wenig Trainingszeit.',
     options: [
@@ -392,7 +392,7 @@ export const ZUFALL_SPEC: RandomSpec[] = [
     fallback: 'frueh',
   },
   {
-    id: 'jugendPresse', category: 'fans', weight: 0.5, cooldown: 30, when: { youthAtLeast: 10 },
+    id: 'jugendPresse', image: 'zufall-jugend-presse', category: 'fans', weight: 0.5, cooldown: 30, when: { youthAtLeast: 10 },
     subjects: [{ youth: true, anyOf: [{ starsAtLeast: 4 }], by: 'best' }],
     title: 'Porträt in der Lokalzeitung',
     text: 'Die Lokalzeitung will eine große Geschichte über {subject} bringen: „Das nächste Riesentalent der Stadt?“',
@@ -408,7 +408,7 @@ export const ZUFALL_SPEC: RandomSpec[] = [
     fallback: 'ja',
   },
   {
-    id: 'jugendExProfi', category: 'team', weight: 0.5, cooldown: 40, when: { youthAtLeast: 10 },
+    id: 'jugendExProfi', image: 'zufall-jugend-exprofi', category: 'team', weight: 0.5, cooldown: 40, when: { youthAtLeast: 10 },
     title: 'Ehemaliger Profi will helfen',
     text: 'Ein früherer Spieler des Vereins ist zurück in der Stadt und bietet an, ehrenamtlich als Übungsleiter im Nachwuchs mitzuhelfen.',
     options: [

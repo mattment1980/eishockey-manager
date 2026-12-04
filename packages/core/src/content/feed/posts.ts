@@ -170,16 +170,16 @@ const FAN_EVENT = group('fan-evt', 'fan', 'event', [
   [N, '„{termin}“ – hat jemand mehr mitbekommen?'],
   [P, '„{termin}“ – solche Sachen machen diesen Verein aus.', { if: { eventGood: true } }],
   // Nachwuchs (S-01b Teil 2)
-  [E, 'Unsere Jugend ist Meister! 🏆 {termin} – die Zukunft sieht gut aus.', { if: { event: ['jugendMeister'] } }],
-  [P, 'Glückwunsch an den Nachwuchs! Ich war bei fast jedem Heimspiel der Jungs – verdient!', { if: { event: ['jugendMeister'] } }],
+  [E, 'Unsere Jugend ist Meister! 🏆 {termin} – die Zukunft sieht gut aus.', { if: { event: ['jugendMeister'] }, image: ['jugend-meister'] }],
+  [P, 'Glückwunsch an den Nachwuchs! Ich war bei fast jedem Heimspiel der Jungs – verdient!', { if: { event: ['jugendMeister'] }, image: ['jugend-meister'] }],
   [E, 'Ein Eigengewächs bei den Profis! Genau so muss das laufen. 💙', { if: { event: ['jugendHoch'] } }],
   [P, 'Endlich bekommt mal einer aus der eigenen Jugend eine Chance. Weiter so!', { if: { event: ['jugendHoch'] } }],
-  [P, 'Neues Talent im Nachwuchs. Hab gehört, der Junge kann richtig was.', { if: { event: ['jugendZugang'] } }],
+  [P, 'Neues Talent im Nachwuchs. Hab gehört, der Junge kann richtig was.', { if: { event: ['jugendZugang'] }, image: ['jugend-talent'] }],
   [C, 'Schon wieder schnappt uns ein Großer ein Talent weg. Wie sollen wir so je oben ankommen?', { if: { event: ['jugendAbgang'] } }],
   [N, 'Talent weg, Ausbildungsentschädigung da. So ist das Geschäft wohl.', { if: { event: ['jugendAbgang'] } }],
-  [E, 'Was für ein Turnier in unserer Halle! Die Kleinen haben alles gegeben 🏒', { if: { event: ['jugendTurnier'], eventGood: true } }],
-  [P, 'Mein Neffe war beim Sichtungstag. Er will jetzt nur noch Eishockey spielen 😄', { if: { event: ['jugendSichtung'], eventGood: true } }],
-  [P, 'Schöner Artikel über unser Nachwuchstalent heute. Den Namen merk ich mir!', { if: { event: ['jugendPresse'] } }],
+  [E, 'Was für ein Turnier in unserer Halle! Die Kleinen haben alles gegeben 🏒', { if: { event: ['jugendTurnier'], eventGood: true }, image: ['jugend-training'] }],
+  [P, 'Mein Neffe war beim Sichtungstag. Er will jetzt nur noch Eishockey spielen 😄', { if: { event: ['jugendSichtung'], eventGood: true }, image: ['jugend-training'] }],
+  [P, 'Schöner Artikel über unser Nachwuchstalent heute. Den Namen merk ich mir!', { if: { event: ['jugendPresse'] }, image: ['jugend-talent'] }],
   [P, 'Ein Ex-Profi als Übungsleiter für die Kids – stark vom Verein!', { if: { event: ['jugendExProfi'], eventGood: true } }],
 ]);
 
@@ -432,7 +432,14 @@ const MORE = [
 /** Alle Posts */
 
 // ---------------------------------------------------------------- Halle (S-02a): Rückmeldungen nach Heimspielen, Thema über `if.stadium`
-const st = (t: string) => ({ if: { stadium: [t] } });
+/** Bild je Thema (Paket 31, Lieferung Matthias 04.12.2026) */
+const STD_IMG: Record<string, string[]> = {
+  queue: ['std-schlange'], noQueue: ['std-keine-schlange'], soldOut: ['std-ausverkauft'], empty: ['std-leer'],
+  comfortLow: ['std-holzbank'], comfortHigh: ['std-videowuerfel'], building: ['std-baustelle'], built: ['std-neu'],
+  lockerBad: ['std-kabine-alt'], lockerGood: ['std-kabine-neu'], roomsTop: ['spieler-kraftraum', 'spieler-eisbad'],
+  vipGood: ['std-vip-abend'], vipBad: ['sponsor-lounge'], awayLocker: ['std-kabine-alt'],
+};
+const st = (t: string) => ({ if: { stadium: [t] }, ...(STD_IMG[t] ? { image: STD_IMG[t] } : {}) });
 const STADIUM_FAN = group('fan-std', 'fan', 'stadium', [
   [A, '45 Minuten für eine Bratwurst. Das zweite Drittel hab ich in der Schlange verbracht. Danke, {halle}. 🌭', st('queue')],
   [C, 'Volle Halle, schön und gut – aber die Kioske sind völlig überfordert. Da muss {verein} nachbessern.', st('queue')],
@@ -503,18 +510,18 @@ const OWN_CLUB = [
     [N, 'Spielbericht {verein} gegen {gegner} ist online. Die Highlights gibt es heute Abend.'],
   ]),
   ...group('club-day', 'club', 'daily', [
-    [P, 'Trainingseinblicke: Die Jungs geben Gas für das nächste Spiel. 🎥'],
-    [P, 'Neues Video: Ein Tag mit {kapitaen} – vom Frühstück bis aufs Eis.'],
-    [P, 'Autogrammstunde im Fanshop! Kommt vorbei, die Jungs freuen sich auf euch.'],
-    [P, 'Hinter den Kulissen: So wird die {halle} vor einem Heimspiel vorbereitet.'],
-    [P, 'Danke an unseren Partner {sponsor} für die Unterstützung! 🤝'],
-    [N, 'Tickets für das nächste Heimspiel gibt es online und an der Abendkasse.'],
-    [E, 'Platz {platz}! Danke für euren Support – gemeinsam geht da noch mehr! 💪', { if: { top: true } }],
-    [P, 'Unser Nachwuchs war am Wochenende stark unterwegs – die Zukunft kann kommen. 🏒'],
-    [P, 'Trikot der Woche: jetzt im Fanshop und online! 🛍️'],
+    [P, 'Trainingseinblicke: Die Jungs geben Gas für das nächste Spiel. 🎥', { image: ['verein-training'] }],
+    [P, 'Neues Video: Ein Tag mit {kapitaen} – vom Frühstück bis aufs Eis.', { image: ['verein-training', 'verein-kabine'] }],
+    [P, 'Autogrammstunde im Fanshop! Kommt vorbei, die Jungs freuen sich auf euch.', { image: ['verein-autogramm'] }],
+    [P, 'Hinter den Kulissen: So wird die {halle} vor einem Heimspiel vorbereitet.', { image: ['verein-kulissen'] }],
+    [P, 'Danke an unseren Partner {sponsor} für die Unterstützung! 🤝', { image: ['sponsor-handschlag'] }],
+    [N, 'Tickets für das nächste Heimspiel gibt es online und an der Abendkasse.', { image: ['verein-einlaufen'] }],
+    [E, 'Platz {platz}! Danke für euren Support – gemeinsam geht da noch mehr! 💪', { if: { top: true }, image: ['verein-sieg'] }],
+    [P, 'Unser Nachwuchs war am Wochenende stark unterwegs – die Zukunft kann kommen. 🏒', { image: ['jugend-training'] }],
+    [P, 'Trikot der Woche: jetzt im Fanshop und online! 🛍️', { image: ['verein-trikot'] }],
     [N, 'Interview mit Trainer {trainer} vor dem nächsten Spiel – jetzt auf unseren Kanälen.'],
-    [P, 'Besuch im Kinderkrankenhaus: Die Mannschaft hat heute Geschenke verteilt. ❤️'],
-    [P, 'Fanfragen an {kapitaen}: Ihr fragt, er antwortet. Neue Folge ist online!'],
+    [P, 'Besuch im Kinderkrankenhaus: Die Mannschaft hat heute Geschenke verteilt. ❤️', { image: ['verein-kinderklinik'] }],
+    [P, 'Fanfragen an {kapitaen}: Ihr fragt, er antwortet. Neue Folge ist online!', { image: ['verein-kabine'] }],
   ]),
 ];
 
@@ -526,10 +533,11 @@ export const POSTS: PostDef[] = [
 
 /** Standard-Bild-Pools (Dateien unter images/feed/, Paket 19), wenn ein Post keinen eigenen Pool hat */
 export const IMAGE_POOLS: { from?: FeedSender[]; on?: FeedOccasion[]; good?: boolean; pool: string[] }[] = [
-  // Halle (S-02a): eigene Bilder liefert Matthias (Projekt `bilder-stadion.md`, Paket 29) – bis dahin ohne Bild
+  // Halle (S-02a): Bilder stehen je Thema am Post (Paket 31)
   { on: ['stadium'], pool: [] },
-  // Eigener Verein (S-02b, Medienteam): eigene Bilder liefert Matthias (Projekt `bilder-betrieb.md`, Paket 33) – bis dahin ohne Bild
-  { from: ['club'], pool: [] },
+  // Eigener Verein (S-02b, Medienteam, Paket 34): Siege, sonst Einlaufen/Kabine; Alltags-Posts haben eigene Bilder
+  { from: ['club'], on: ['result'], good: true, pool: ['verein-sieg', 'verein-einlaufen'] },
+  { from: ['club'], pool: ['verein-einlaufen', 'verein-kabine'] },
   { from: ['fan', 'ultra'], on: ['result'], good: true, pool: ['fans-jubel', 'fans-selfie-sieg', 'fans-anstossen', 'fans-schal-hoch', 'fans-heimweg-sieg'] },
   { from: ['fan', 'ultra'], on: ['result'], good: false, pool: ['fans-frust', 'fans-leere-raenge', 'fans-regen-parkplatz', 'fans-protest-banner'] },
   { from: ['fan', 'ultra'], on: ['preview'], pool: ['vorfreude-halle-abend', 'vorfreude-trikot-anziehen', 'vorfreude-tickets', 'vorfreude-kneipe', 'fans-auswaertsfahrt'] },
