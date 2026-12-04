@@ -1,0 +1,61 @@
+/** Tagesschritt (Z-1/T-20): Die Sprunglänge darf das Ergebnis nie verändern. */
+import { describe, it, expect } from 'vitest';
+import type { World } from '@ehm/schema';
+import { advanceDay, advanceDays, playDay, prepareMatchday, addDays, mondayOf, humanClub } from '@ehm/core';
+import { human60 } from './fixtures.ts';
+
+/** Speichern und Laden zwischen zwei Klicks nachstellen */
+const roundtrip = (w: World): World => JSON.parse(JSON.stringify(w));
+
+describe('Tagesschritt', () => {
+  it('30 Tage am Stück = 30 einzelne Tage (mit Speichern dazwischen)', () => {
+    const start = human60();
+    const jump = advanceDays(start, 30);
+    let single = start;
+    for (let i = 0; i < 30; i++) single = roundtrip(advanceDay(single).world);
+    expect(single.date).toBe(jump.date);
+    expect(JSON.stringify(single) === JSON.stringify(jump)).toBe(true);
+  });
+
+  it('Die Welt davor bleibt unverändert (keine versteckten Änderungen am Eingang)', () => {
+    const start = human60();
+    const before = JSON.stringify(start);
+    advanceDays(start, 45);
+    expect(JSON.stringify(start) === before).toBe(true);
+  });
+
+  it('Vorbereiten bis zum Anpfiff (Aufstellungs-Rückfrage) ändert den Spieltag nicht', () => {
+    const start = human60();
+    const direct = playDay(start).world;
+    const viaPrepare = playDay(roundtrip(prepareMatchday(start))).world;
+    expect(JSON.stringify(viaPrepare) === JSON.stringify(direct)).toBe(true);
+  });
+
+  it('Datum läuft Tag für Tag, Training einmal je Woche am ersten Tag', () => {
+    let w = human60();
+    const club = humanClub(w)!;
+    const d0 = w.date;
+    w = advanceDay(w).world;
+    expect(w.date).toBe(addDays(d0, 1));
+    // spätestens nach 7 Tagen ist die laufende Woche trainiert
+    w = advanceDays(w, 7);
+    const week = w.clubs.find((c) => c.id === club.id)!.training.week;
+    expect(week?.start).toBe(mondayOf(w.date));
+  });
+
+  it('Termin mit Tag läuft erst an seinem Tag', () => {
+    let w = human60();
+    const club = humanClub(w)!;
+    // nächster Montag, Termin am Donnerstag dieser Woche
+    while (mondayOf(addDays(w.date, 1)) !== addDays(w.date, 1)) w = advanceDay(w).world;
+    const monday = addDays(w.date, 1);
+    const thursday = addDays(monday, 3);
+    w = { ...w, clubs: w.clubs.map((c) => (c.id === club.id ? { ...c, events: { ...c.events, plan: [{ id: 'teamabend', day: thursday }] } } : c)) };
+    const done = (x: World) => x.clubs.find((c) => c.id === club.id)!.events.done.some((d) => d.id === 'teamabend' && d.date === thursday);
+    w = advanceDays(w, 3); // Mo–Mi
+    expect(done(w)).toBe(false);
+    expect(w.clubs.find((c) => c.id === club.id)!.events.plan.length).toBe(1);
+    w = advanceDay(w).world; // Do
+    expect(done(w)).toBe(true);
+  });
+});

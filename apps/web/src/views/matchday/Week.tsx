@@ -71,7 +71,7 @@ function dayItems(club: Club, start: string, gameDates: string[], planning: bool
  * Wochenstreifen Mo–So: Training, Termine, Spiele (Heimspiel mit Spieltagsaktion).
  * `plan` = in dieser Woche dürfen Termine geplant werden (Klick auf einen spielfreien Tag).
  */
-export function WeekStrip({ st, next, plan, ahead }: { st: WeekStatus; next: Fixture | null; plan: boolean; ahead?: boolean }) {
+export function WeekStrip({ st, next, plan, ahead, today }: { st: WeekStatus; next: Fixture | null; plan: boolean; ahead?: boolean; today?: string }) {
   const { world, club, clubById, setMatchdayAction, setActionSponsor } = useStore();
   const [pick, setPick] = useState<string | null>(null);
   if (!club) return null;
@@ -88,14 +88,16 @@ export function WeekStrip({ st, next, plan, ahead }: { st: WeekStatus; next: Fix
       <div className={`week-strip${plan ? ' planning' : ''}${ahead ? ' ahead' : ''}`} data-tour="week-termine">
         {days.map((d, i) => {
           const f = gameDay.get(d);
-          const past = !ahead && (d < world.date || (f && !!f.result));
+          const now = today ?? world.date;
+          const past = !ahead && (d < now || (f && !!f.result));
+          const isToday = !ahead && d === now;
           if (f) {
             const home = f.home === club.id;
             const opp = clubById.get(home ? f.away : f.home)!;
             const isNext = next?.id === f.id;
             const chosen = club.stadium.actions[f.id] ?? '';
             return (
-              <div key={d} className={`wday game${isNext ? ' next' : ''}${f.result ? (won(f, club.id) ? ' w' : ' l') : ''}`} style={{ '--club': club.colors.primary } as CSSProperties}>
+              <div key={d} className={`wday game${isNext ? ' next' : ''}${isToday ? ' today' : ''}${f.result ? (won(f, club.id) ? ' w' : ' l') : ''}`} style={{ '--club': club.colors.primary } as CSSProperties}>
                 <div className="wday-head"><b>{DAY[i]}</b><span>{dm(d)}</span></div>
                 <div className="wday-opp">{home ? 'gegen' : 'bei'} <ClubName c={opp} crest={16} /></div>
                 {f.result ? <div className="wday-res">{score(f, club.id)}</div> : isNext ? <div className="small accent">als Nächstes</div> : <div className="small muted">{home ? 'Heimspiel' : 'Auswärts'}</div>}
@@ -114,10 +116,10 @@ export function WeekStrip({ st, next, plan, ahead }: { st: WeekStatus; next: Fix
             );
           }
           const its = items.get(d) ?? [];
-          const canAdd = plan && !full && d >= world.date;
+          const canAdd = plan && !full && d > (today ?? world.date);
           const offDay = !train.has(d);
           return (
-            <div key={d} className={`wday${past ? ' past' : ''}${canAdd ? ' can-add' : ''}${offDay ? ' off' : ''}`}
+            <div key={d} className={`wday${past ? ' past' : ''}${isToday ? ' today' : ''}${canAdd ? ' can-add' : ''}${offDay ? ' off' : ''}`}
               onClick={canAdd ? () => setPick(d) : undefined} role={canAdd ? 'button' : undefined} tabIndex={canAdd ? 0 : undefined}
               onKeyDown={canAdd ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setPick(d); } } : undefined}
               data-tip={canAdd ? (offDay ? 'Termin planen – trainingsfreier Tag, es fällt kein Training weg' : 'Termin planen – ersetzt die Trainingseinheit an diesem Tag') : undefined}>

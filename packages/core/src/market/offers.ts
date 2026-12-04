@@ -199,8 +199,9 @@ export function sign(world: World, offer: Offer): World {
   let market: Market = {
     ...world.market,
     offers: world.market.offers.map((o) => (o.playerId !== p.id || o.status !== 'open' ? o : o.id === offer.id ? { ...o, status: 'accepted' as const } : { ...o, status: 'rejected' as const })),
+    // Kopie: die Welt davor darf sich nicht ändern (Sprunglänge, Multiplayer)
+    decideBy: Object.fromEntries(Object.entries(world.market.decideBy).filter(([k]) => k !== p.id)),
   };
-  delete market.decideBy[p.id];
   const club = world.clubs.find((c) => c.id === offer.clubId)!;
   const human = [...humanClubIds(world)];
   const mine = human.includes(offer.clubId) || (!!fromClub && human.includes(fromClub)) || world.market.offers.some((o) => o.playerId === p.id && human.includes(o.clubId) && o.status === 'open');

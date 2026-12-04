@@ -3,6 +3,7 @@ import { regularTable, seasonLabel, stageLabel, OFFSEASON_PHASES, formatDate, co
 import { useStore } from '../../store.tsx';
 import { Crest } from '../../components/Crest.tsx';
 import { SoundCard } from '../../components/SoundCard.tsx';
+import { DaySpeedCard } from '../../components/DaySpeedCard.tsx';
 import { NewsSettingsCard } from '../../components/NewsDigest.tsx';
 import { download } from '../../download.ts';
 import { sound } from '../../sound.ts';
@@ -43,7 +44,7 @@ export function MainMenu({ onContinue, onNewGame, onEditor, onLab, onTour }: { o
             <MenuItem label="Spiel laden" sub="Sicherung aus einer Datei" onClick={() => open('load')} />
             <MenuItem label="Mehrspieler" sub="Private Ligen mit Freunden" onClick={() => open('multi')} soon />
             <MenuItem label="Editor" sub={club ? 'Namen und Farben anpassen' : 'Vereine, Kader und Daten bearbeiten oder laden'} onClick={onEditor} />
-            <MenuItem label="Einstellungen" sub="Ton und Musik" onClick={() => open('settings')} />
+            <MenuItem label="Einstellungen" sub="Ton, Musik, Zeitablauf" onClick={() => open('settings')} />
             <MenuItem label="Hilfe & Feedback" sub="Nachlesen, Tour, Fehler melden" onClick={() => { sound.play('click'); setHelp(true); }} />
             {/* Entwicklerwerkzeug (X-12): vor der Freigabe für Testspieler wieder ausblenden (Matthias 02.12.2026) */}
             <MenuItem label="Entwickler-Labor" sub="Stellschrauben testen und Szenarien rechnen" onClick={() => { sound.play('click'); onLab(); }} />
@@ -59,7 +60,7 @@ export function MainMenu({ onContinue, onNewGame, onEditor, onLab, onTour }: { o
                 <p className="muted small">Kommt nach Version 1.0. Das Einzelspiel funktioniert weiter komplett ohne Internet.</p>
               </section>
             )}
-            {panel === 'settings' && <><SoundCard /><NewsSettingsCard /></>}
+            {panel === 'settings' && <><SoundCard /><DaySpeedCard /><NewsSettingsCard /></>}
           </div>
         )}
         {help && <HelpSheet screen="Hauptmenü" onClose={() => setHelp(false)} onTour={() => { setHelp(false); if (club) onTour(); }} />}

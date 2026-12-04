@@ -170,6 +170,24 @@ export function saveUiFlag(name: string, value: boolean): void {
   } catch { /* entbehrlich */ }
 }
 
+// ------------------------------------------------------------------ Tempo des Zeitablaufs (Z-1)
+
+export type DaySpeed = 'off' | 'normal' | 'fast';
+export const DAY_SPEED_KEY = 'ehm.day.v1';
+
+/** Tempo der Tages-Animation; „Bewegung reduzieren“ des Systems schaltet sie ab */
+export function loadDaySpeed(): DaySpeed {
+  try {
+    if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) return 'off';
+    const v = localStorage.getItem(DAY_SPEED_KEY);
+    return v === 'off' || v === 'fast' ? v : 'normal';
+  } catch { return 'normal'; }
+}
+
+export function saveDaySpeed(v: DaySpeed): void {
+  try { localStorage.setItem(DAY_SPEED_KEY, v); } catch { /* entbehrlich */ }
+}
+
 // ------------------------------------------------------------------ Laufendes Live-Spiel (Testreife, V1.1)
 
 export const LIVE_KEY = 'ehm.live.v1';

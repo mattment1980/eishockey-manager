@@ -4,7 +4,7 @@ Stand: 03.12.2026, nach S-02b · Erledigtes steht im `CHANGELOG.md`, Konzepte in
 
 | Fach | Inhalt | Stand |
 |---|---|---|
-| 1 Jetzt | in Arbeit (höchstens 3) | leer – nächste Lieferung nach Triage |
+| 1 Jetzt | in Arbeit (höchstens 3) | Z-1 Tageskern wartet auf Freigabe |
 | 2 Offene ToDos/Issues | Prio 1 | Paket „Kleinigkeiten“ voll (7 Punkte) |
 | 3 Balancing-Issues | Prio 2, Mängelliste für die große Balancing-Runde | 6 Themen, 1 Entscheidung offen |
 | 4 Als Nächstes | beschlossen, Reihenfolge fest | Zeit-Paket → W-15 → S-22 → Balancing-Runde |
@@ -26,7 +26,9 @@ Stand: 03.12.2026, nach S-02b · Erledigtes steht im `CHANGELOG.md`, Konzepte in
 
 ## 1 · Jetzt
 
-*Leer.* Zuletzt online (03.12.2026): S-01 Jugendarbeit (a + b), S-02a Halle & Ausbau, S-02b Betrieb & Geschäftsstelle (Rücksprungpunkt `release/v1.04`). Offen sind dort nur noch Bilder (Fach 8).
+**Z-1** Tageskern (T-20) – gebaut auf Zweig `z1-tageskern`, wartet auf Deploy-Freigabe; fertig, wenn online. Danach Z-2 Sommer-Kalender.
+
+*Davor:* Zuletzt online (03.12.2026): S-01 Jugendarbeit (a + b), S-02a Halle & Ausbau, S-02b Betrieb & Geschäftsstelle (Rücksprungpunkt `release/v1.04`). Offen sind dort nur noch Bilder (Fach 8).
 
 ## 2 · Offene ToDos / Issues
 
@@ -137,6 +139,7 @@ Fahrplan Matthias 03.12.2026, Zeit-Paket vorgezogen 04.12.2026. Schritte 1–3 j
 *Liga und Wirtschaft*
 - **M-06** Aufsteiger hält Liga 1 73 %, Liga 2 69 % — Ziel nach echter Bilanz Liga 1 60–80 %, Liga 2 70–90 %; Liga 2 knapp darunter
 - **W-08** Oberliga-Stärke startet bei ≈ 8,1–8,5, steigt über 10 Saisons auf Ø 8,8 (Ziel 8,5–9, Drift ±0,5) — weiter steigend? (`docs/ligensystem.md`)
+- **Z-1** (beobachten, 04.12.2026) Verletzungen je Team +1,8 nach Tagesschritt (jede Vorbereitungswoche wird trainiert) – in der Balancing-Runde prüfen, ggf. Trainingsbelastung in der Vorbereitung
 - **W-14 / W-10** Ältere Wirtschaftsstände (02.12.2026) durch Fach 3 abgelöst; offen nur: verschiedene Meister Liga 1 in 10 Saisons 5,2 → 4,2 (Großstädte stärker?), Personalanteil Oberliga zu niedrig (48 %); Hebel `BUDGET_PLAN.PLAYOFF_CAUTION`, `RESERVE_*`
 - Knappheitsmarkt: Spitzen-Torhüter fast immer +60 %, ausländische Stürmer/Verteidiger meist −15 %
 - Fansegmente: Wirkungsstärke (Nachfrage ±6 %, Dauerkarten ±25 %); Mäzen-Ausstieg

@@ -3,7 +3,8 @@ import type { World, Club, Player, Terms } from '@ehm/schema';
 import { submitOffer, signYouth, offerTermination, type OfferResponse } from '@ehm/core';
 import { exportWorldJson, importWorldJson, feedbackJson, ensureHumanYouth, type FeedbackInfo } from '@ehm/data';
 import type { Action, SaveGame } from './store/types.ts';
-import { load, persist, fresh, withCompetition, withScouting, humanClubId, hasStoredTemplate, storeTemplate, readTemplate } from './store/persistence.ts';
+import { load, persist, fresh, withCompetition, withScouting, humanClubId, hasStoredTemplate, storeTemplate, readTemplate, loadDaySpeed } from './store/persistence.ts';
+import { addDays, daysBetween } from '@ehm/core';
 import { teamActions, type TeamActions } from './store/teamActions.ts';
 import { businessActions, type BusinessActions } from './store/businessActions.ts';
 import { summerActions, type SummerActions } from './store/summerActions.ts';
@@ -21,6 +22,10 @@ interface Store extends TeamActions, BusinessActions, SummerActions, YouthAction
   clubById: Map<string, Club>;
   /** Läuft gerade eine Simulation? */
   simulating: boolean;
+  /** Tages-Animation (Z-1): angezeigtes Datum, solange die Tage weiterlaufen (null = keine Animation) */
+  ticker: string | null;
+  /** Tages-Animation überspringen */
+  skipTicker: () => void;
   /** Letzter Fehler beim Speichern im Browser (null = alles gespeichert) */
   saveError: string | null;
   chooseClub: (id: string) => void;
@@ -65,6 +70,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 function StoreInner({ initial, children }: { initial: SaveGame; children: ReactNode }) {
   const [save, setSave] = useState<SaveGame>(initial);
   const [simulating, setSimulating] = useState(false);
+  const [ticker, setTicker] = useState<string | null>(null);
+  const skip = useRef(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [hasTemplate, setHasTemplate] = useState(false);
   useEffect(() => { void hasStoredTemplate().then(setHasTemplate); }, []);
@@ -98,7 +105,10 @@ function StoreInner({ initial, children }: { initial: SaveGame; children: ReactN
     pending.current = [];
     setSimulating(true);
     try {
+      const from = saveRef.current.world.date;
       const result = await run(saveRef.current.world);
+      // Tages-Animation: Markierung springt Tag für Tag weiter, erst danach erscheint die neue Welt
+      await animateDays(from, result.date, setTicker, skip);
       const actions = pending.current ?? [];
       setSave((s) => ({ ...s, world: actions.reduce((w, a) => a(w, s.clubId), result) }));
     } catch (err) {
@@ -107,6 +117,8 @@ function StoreInner({ initial, children }: { initial: SaveGame; children: ReactN
       setSaveError(`Die Simulation ist auf einen Fehler gestoßen und wurde abgebrochen (${err instanceof Error ? err.message : String(err)}). Der Spielstand ist unverändert – bitte eine Sicherung herunterladen und melden.`);
     } finally {
       pending.current = null;
+      setTicker(null);
+      skip.current = false;
       setSimulating(false);
     }
   }, []);
@@ -121,6 +133,8 @@ function StoreInner({ initial, children }: { initial: SaveGame; children: ReactN
       byId,
       clubById,
       simulating,
+      ticker,
+      skipTicker: () => { skip.current = true; },
       saveError,
       players: club ? save.world.players.filter((p) => p.contract?.clubId === club.id) : [],
       chooseClub: (id) =>
@@ -180,9 +194,36 @@ function StoreInner({ initial, children }: { initial: SaveGame; children: ReactN
         return [];
       },
     };
-  }, [save, simulating, saveError, hasTemplate, act, simulate]);
+  }, [save, simulating, ticker, saveError, hasTemplate, act, simulate]);
 
   return <Ctx.Provider value={store}>{children}</Ctx.Provider>;
+}
+
+/**
+ * Tages-Animation (Z-1, reine Darstellung): von `from` bis `to` Tag für Tag (≈ 200 ms, schnell ≈ 90 ms);
+ * lange Sprünge laufen in größeren Schritten, damit sie höchstens ≈ 3 s (schnell 1,5 s) dauern.
+ * Klick oder Taste überspringt.
+ */
+async function animateDays(from: string, to: string, set: (d: string | null) => void, skip: { current: boolean }): Promise<void> {
+  const speed = loadDaySpeed();
+  const n = daysBetween(from, to);
+  if (speed === 'off' || n <= 0 || !from || !to) return;
+  const ms = speed === 'fast' ? 90 : 200;
+  const cap = speed === 'fast' ? 1500 : 3000;
+  const step = Math.max(1, Math.ceil((n * ms) / cap));
+  const stop = () => { skip.current = true; };
+  window.addEventListener('pointerdown', stop, true);
+  window.addEventListener('keydown', stop, true);
+  try {
+    for (let i = step; i < n + step; i += step) {
+      if (skip.current) break;
+      set(addDays(from, Math.min(i, n)));
+      await new Promise((r) => setTimeout(r, ms));
+    }
+  } finally {
+    window.removeEventListener('pointerdown', stop, true);
+    window.removeEventListener('keydown', stop, true);
+  }
 }
 
 export function useStore(): Store {

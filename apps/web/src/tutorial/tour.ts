@@ -83,7 +83,7 @@ export const TOUR: TourStep[] = [
     tab: 'match',
     target: 'tab-match',
     title: 'Die Woche',
-    text: 'Hier läuft die Zeit. Erst planst du die Woche und klickst „Zum nächsten Spiel“ – dann laufen die Trainingstage durch und das Spiel steht an. Taucht eine Entscheidung auf (Termin, Zwischenfall), musst du sie zuerst treffen – oder du lässt den Co-Trainer entscheiden.',
+    text: 'Hier läuft die Zeit – Tag für Tag. Plane die Woche (Termine per Klick auf einen Tag) und klicke „Weiter bis zum nächsten Ereignis“: Die Tage laufen durch, bis dein Spiel ansteht oder eine Entscheidung wartet. Taucht eine Entscheidung auf (Termin, Zwischenfall), triffst du sie – oder du lässt den Co-Trainer entscheiden; spätestens am nächsten Spieltag tut er es von selbst.',
   },
   {
     id: 'play',

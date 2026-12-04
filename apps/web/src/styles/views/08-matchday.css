@@ -26,6 +26,10 @@
 .wday .tag { margin-left: 0; align-self: flex-start; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wday .tag.termin { background: color-mix(in srgb, #a78bfa 24%, transparent); color: #ddd6fe; }
 .wday.past { opacity: 0.55; }
+/* Tagesschritt (Z-1): heutiger Tag leicht eingefärbt, die Markierung wandert beim Weiterklicken mit */
+.wday.today { opacity: 1; background: color-mix(in srgb, var(--accent, #3ee6f2) 14%, var(--panel)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent, #3ee6f2) 55%, transparent); transition: background 0.15s ease, box-shadow 0.15s ease; }
+.wday.game.today { background: color-mix(in srgb, var(--accent, #3ee6f2) 14%, #0b1324); }
+.wk-today.ticking { background: color-mix(in srgb, var(--accent, #3ee6f2) 30%, transparent); }
 .wday.game { border-color: var(--club); background: #0b1324; }
 .wday.game .wday-head { background: var(--club); color: #fff; }
 .wday-opp { font-family: var(--cond); font-weight: 700; font-size: 1.1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
