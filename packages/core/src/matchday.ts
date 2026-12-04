@@ -23,14 +23,14 @@ import { marketDay } from './market/index.ts';
 import { reviewLicences } from './licence.ts';
 import { coachingCapacity, defaultRules } from './coaching.ts';
 import { updateAfterGames, unitChemistry, teamClimate, captainOf } from './chemistry.ts';
-import { toDisplay } from './ratings.ts';
+import { toDisplay, overall } from './ratings.ts';
 import { recoverFitness, updateCondition } from './condition.ts';
 import { updateFamiliarity } from './familiarity.ts';
 import { developMonths } from './development.ts';
 import { runTraining } from './training.ts';
 import { runWeekEvents, planAiTermine, resolvePending, updateMoods, isGameOfSeason, EVT } from './events.ts';
 
-import { healInjuries, coverInjuries, coverLineup, coverPlan, gameInjuries, matchReady, serveSuspensions, lineupIssues, lineupStuck } from './injuries.ts';
+import { healInjuries, coverInjuries, coverLineup, coverPlan, gameInjuries, matchReady, serveSuspensions, lineupIssues, lineupStuck, isAvailable } from './injuries.ts';
 import { leagueOf, regularTable } from './standings.ts';
 import { compOf, fixturesOfClub, seasonRunning } from './leagues.ts';
 import { sanitizePlan } from './lineup.ts';
@@ -39,6 +39,7 @@ import { prepareNextDay, needed } from './competition.ts';
 import { addDays } from './calendar.ts';
 import { mondayOf } from './week.ts';
 import { haltCount } from './decisions.ts';
+import { THREE_STARS } from './config/season.ts';
 import { EMPTY_SUMMER } from './summerState.ts';
 
 /**
@@ -68,7 +69,13 @@ export function shortageFor(world: World, clubId: string, fixture: Fixture) {
   const c = world.clubs.find((x) => x.id === clubId)!;
   const roster = world.players.filter((p) => p.contract?.clubId === c.id);
   const plan = coverPlan(planFor(world, c, fixture), roster, fixture.date).plan;
-  return applyShortage(plan, roster, c, fixture, world.players.find((p) => p.position !== 'G'));
+  return applyShortage(plan, roster, c, fixture, world.players.find((p) => p.position !== 'G'), shortageYouth(world, c, fixture.date));
+}
+
+/** S-27: einsatzfähige U20-Spieler eines Manager-Vereins für die Personalnot, beste zuerst (KI-Vereine: keine, dort Platzhalter) */
+export function shortageYouth(world: World, club: Club, date: string): Player[] {
+  if (!isHuman(club)) return [];
+  return world.players.filter((p) => p.youthClub === club.id && !p.contract && p.youth?.team === 'u20' && isAvailable(p, date)).sort((a, b) => overall(b) - overall(a));
 }
 
 export function matchInputFor(world: World, fixture: Fixture): MatchInput {
@@ -82,7 +89,7 @@ export function matchInputFor(world: World, fixture: Fixture): MatchInput {
     // Verletzte ersetzen, angeschlagene Spieler mit Abzug
     plan = coverPlan(plan, roster, fixture.date).plan;
     // Personalnot (S-16): drei Sturmreihen, dann Nachwuchs-Platzhalter (nur für dieses Spiel)
-    const short = applyShortage(plan, roster, c, fixture, world.players.find((p) => p.position !== 'G'));
+    const short = applyShortage(plan, roster, c, fixture, world.players.find((p) => p.position !== 'G'), shortageYouth(world, c, fixture.date));
     plan = short.plan;
     // „Spiel der Saison“: Formschub für alle
     const gos = isGameOfSeason(c, fixture.id);
@@ -127,7 +134,7 @@ function shortageNews(world: World, f: Fixture, input: MatchInput): News[] {
   for (const t of [input.home, input.away]) {
     const club = world.clubs.find((c) => c.id === t.clubId);
     if (!club || !isHuman(club)) continue;
-    const temps = t.players.filter((p) => isTemp(p.id));
+    const temps = t.players.filter((p) => isTemp(p.id) || (p.youthClub === club.id && !p.contract));
     const three = t.plan.forwardShares[3] === 0 && (club.matchplan?.forwardShares[3] ?? 0) > 0;
     if (!temps.length && !three) continue;
     const opp = world.clubs.find((c) => c.id === (t.clubId === f.home ? f.away : f.home))?.shortName ?? '';
@@ -185,6 +192,13 @@ function record(comp: Competition, fixture: Fixture, res: MatchResult, byId: Map
       if (won && s.goalsAgainst === 0) line.so++;
     }
   }
+  // Three Stars (L-03): Zählung je Saison (Statistik)
+  (fixture.result.stars ?? []).forEach((st, i) => {
+    const line = bucket[st.p];
+    if (!line) return;
+    const k = (['s1', 's2', 's3'] as const)[i];
+    bucket[st.p] = { ...line, [k]: (line[k] ?? 0) + 1 };
+  });
   if (fixture.seriesId) {
     const ser = comp.series.find((x) => x.id === fixture.seriesId)!;
     const winner = res.score[0] > res.score[1] ? fixture.home : fixture.away;
@@ -291,6 +305,9 @@ export function finishDay(world: World, preplayed: Record<string, MatchResult> =
     }
     w = { ...w, competitions: w.competitions.map((c) => comps.get(c.leagueId) ?? c), date };
     if (shortNews.length) w = addNews(w, shortNews);
+    // Three Stars (L-03): der 1. Stern freut sich (Moral)
+    const firstStars = new Set(Object.keys(results).map((id) => [...comps.values()].flatMap((c) => c.fixtures).find((f) => f.id === id)?.result?.stars?.[0]?.p).filter((x): x is string => !!x));
+    if (firstStars.size) w = { ...w, players: w.players.map((p) => (firstStars.has(p.id) ? { ...p, condition: { ...p.condition, morale: Math.min(100, p.condition.morale + THREE_STARS.MORALE_FIRST) } } : p)) };
     played = [...comps.values()].flatMap((c) => c.fixtures.filter((f) => results[f.id]));
     // Einnahmen/Ausgaben der Spiele, Spieltagsaktionen
     for (const f of played) w = bookFixture(w, f, forecasts.get(f.id)!);

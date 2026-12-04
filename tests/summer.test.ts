@@ -381,8 +381,9 @@ describe('Z-3: Entwicklung in zwei Schritten', () => {
     const cands = base.players.filter((p) => p.contract?.clubId === me && p.position !== 'G' && ageOn(p.birthDate, base.date) <= 29).slice(0, 8);
     const withGrade = (g: number) => {
       const regular = { ...c.stats.regular };
-      for (const p of cands) regular[p.id] = { ...(regular[p.id] ?? { gp: 40 } as never), gp: 40, gn: 40, gr: Math.round(g * 2 * 40) };
-      return setComp(base, { ...c, stats: { ...c.stats, regular } });
+      const post = { ...c.stats.post };
+      for (const p of cands) { regular[p.id] = { ...(regular[p.id] ?? { gp: 40 } as never), gp: 40, gn: 40, gr: Math.round(g * 2 * 40) }; delete post[p.id]; }
+      return setComp(base, { ...c, stats: { ...c.stats, regular, post } });
     };
     const good = withGrade(1.5), bad = withGrade(4.6);
     let sumGood = 0, sumBad = 0;

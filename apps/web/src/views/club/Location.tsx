@@ -1,20 +1,17 @@
 import { cityClassOf, fansOf, fanLoyalty, loyaltyLabel, FAN_SEGMENTS, FAN_SEGMENT_LABEL, FAN_SEGMENT_TEXT, leagueOfClub } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { PROFILE_LABEL } from '../../labels.ts';
-import { MarketValueCard } from './Sponsors.tsx';
-import { BackerCard } from './Backers.tsx';
 import { OfficeCard, MediaShopCard, TeamOpsCard } from './Office.tsx';
 import { useState } from 'react';
 
 /**
- * Reiter „Standort“ (Wirtschaft D3): Stadt, Ansehen bei Sponsoren, Fansegmente mit Loyalität, Geldgeber.
- * S-02b (Matthias 03.12.2026): dazu die Geschäftsstelle (Abteilungen, Medienteam, Fanshops) und der Mannschaftsbetrieb (Reisen, Ausrüstung).
+ * Reiter „Geschäftsstelle“ (T-21, früher „Standort“): Stadt und Fanbasis als Kennzahlen, Abteilungen, Medienteam, Fanshops,
+ * Reisen und Ausrüstung. Ansehen bei Sponsoren steht unter Sponsoren, Geldgeber unter Finanzen, Fansegmente unter Zuschauer.
  */
 export function LocationView() {
   const { world, club } = useStore();
-  const [part, setPart] = useState<'office' | 'ops' | 'city'>('office');
+  const [part, setPart] = useState<'office' | 'ops'>('office');
   if (!club) return null;
-  const fans = fansOf(club);
   const L = fanLoyalty(club);
   const cls = cityClassOf(club);
   return (
@@ -27,17 +24,24 @@ export function LocationView() {
       </section>
 
       <div className="segmented" data-tour="loc-parts">
-        <button className={part === 'office' ? 'on' : ''} onClick={() => setPart('office')}>Geschäftsstelle</button>
+        <button className={part === 'office' ? 'on' : ''} onClick={() => setPart('office')}>Abteilungen, Medien, Fanshop</button>
         <button className={part === 'ops' ? 'on' : ''} onClick={() => setPart('ops')}>Reisen & Ausrüstung</button>
-        <button className={part === 'city' ? 'on' : ''} onClick={() => setPart('city')}>Ansehen & Fans</button>
       </div>
 
       {part === 'office' && <><OfficeCard /><MediaShopCard /></>}
       {part === 'ops' && <TeamOpsCard />}
-      {part === 'city' && <>
-      <MarketValueCard />
 
-      <section className="card fan-segments" data-tour="fan-segments">
+    </div>
+  );
+}
+
+/** Fansegmente mit Treue (T-21: im Reiter Zuschauer) */
+export function FanSegmentsCard() {
+  const { club } = useStore();
+  if (!club) return null;
+  const fans = fansOf(club);
+  return (
+    <section className="card fan-segments" data-tour="fan-segments">
         <h3>Fans</h3>
         <p className="muted small">Treue wächst und schrumpft langsam über die Jahre (Saisonwechsel) – getrennt von der Fanstimmung, die nach Ergebnissen, Preisen und Ereignissen schwankt.</p>
         <ul className="plain">
@@ -50,10 +54,6 @@ export function LocationView() {
           ))}
         </ul>
         <p className="muted small">Treue Fans: mehr Dauerkarten, weniger Preisempfindlichkeit, Zuschauer bleiben auch in schwachen Phasen. Wachsen lässt sie: Eigengewächse, gute Stimmung über die Saison, Erlebnis in der Halle, Familienaktionen, Erfolg. Ein Abstieg kostet viel Treue.</p>
-      </section>
-
-      <BackerCard />
-      </>}
-    </div>
+    </section>
   );
 }

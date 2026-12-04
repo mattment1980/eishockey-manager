@@ -13,13 +13,13 @@ Stand: 27.11.2026 · Code: `packages/core/src/sponsors.ts`, Ansicht `apps/web/sr
 
 | Fläche | Bereich | Anteil am Sponsoring | Pflichttermine |
 |---|---|---|---|
-| Hauptsponsor | Trikotbrust | 27 % | 2–4 |
-| Business-Club | Sponsorenpool & Logen | 17,5 % | 1–2 |
-| Bande | Bandenpool | 15 % | 0–1 |
-| Hallenname | Namensrecht der Halle | 12 % | 1–3 |
-| Eisfläche | Mittelkreis & Bullypunkte | 9 % | 1–2 |
-| Trikotärmel, Helm, Hose | Trikot | je ca. 5 % | 0–1 |
-| Ausrüster | Ausrüstung & Teamkleidung | 5 % | 0–1 |
+| Hauptsponsor | Trikotbrust | 27 % | 1–2 |
+| Business-Club | Sponsorenpool & Logen | 17,5 % | 1 |
+| Bande | Bandenpool | 15 % | – |
+| Hallenname | Namensrecht der Halle | 12 % | 1–2 |
+| Eisfläche | Mittelkreis & Bullypunkte | 9 % | 0–1 |
+| Trikotärmel, Helm, Hose | Trikot | je ca. 5 % | – |
+| Ausrüster | Ausrüstung & Teamkleidung | 5 % | – |
 
 Die Summe der Anteile entspricht dem bisherigen Planwert `finances.sponsorIncome` des Vereins. Der Business-Club schwankt zusätzlich mit der Sponsorenstimmung (×0,8 bis ×1,2).
 
@@ -45,7 +45,7 @@ Ein Vertrag besteht aus:
 - Laufzeit
 - gegebenenfalls Abstiegsklausel
 
-**Pflichttermine** erledigt man über die Spieltagsaktion „Business-Spieltag“ (seit M12a, Verein › Stadion) und den Termin „Werbedreh“ beim Wochenstart. Gutgeschrieben wird dem Partner mit dem größten Rückstand. Jeder nicht erledigte Termin kostet am Saisonende 12 Punkte Zufriedenheit.
+**Pflichttermine** erledigt man über die Spieltagsaktion „Business-Spieltag“ (seit M12a, Verein › Stadion) und den Termin „Werbedreh“ beim Wochenstart. Gutgeschrieben wird dem Partner mit dem größten Rückstand. Jeder nicht erledigte Termin kostet am Saisonende 30 Punkte Zufriedenheit. Seit W-16 (04.12.2026) verlangen alle Partner zusammen nur 3–6 Termine je Saison (vorher bis 16); jeder Termin ist beim Verhandeln 17,5 % des Grundbetrags wert (vorher 7 %).
 
 **Zufriedenheit** (0–100, Start 60–65) bewegt sich monatlich in Richtung eines Zielwerts. Dieser setzt sich zusammen aus der Sponsorenstimmung und dem Typ-Wunsch. Unter 15 steigt der Partner aus.
 

@@ -1,5 +1,5 @@
 import type { Fixture } from '@ehm/schema';
-import { lineupQuestion, shortageFor, SHORTAGE } from '@ehm/core';
+import { lineupQuestion, shortageFor, SHORTAGE, isTemp } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { PlayerName } from '../../ui.tsx';
 import { Sheet } from '../../components/Sheet.tsx';
@@ -41,11 +41,14 @@ export function Alerts({ issues, askClosed, setAskClosed, stuck, next, paused, r
       {stuck.length > 0 && issues.length === 0 && next && (() => {
         const sh = shortageFor(world, club.id, next);
         const [lo, hi] = SHORTAGE.TEMP_STRENGTH[club.investments?.youth ?? 'normal'];
+        const real = sh.temps.filter((p) => !isTemp(p.id));
+        const fake = sh.temps.filter((p) => isTemp(p.id));
         return (
-          <div className="alert" data-tip="Die Platzhalter gibt es nur für dieses Spiel – sie stehen nie im Kader. Ihre Stärke hängt von der Nachwuchs-Investition ab (Verein › Finanzen).">
+          <div className="alert" data-tip="Zuerst helfen U20-Spieler aus dem eigenen Nachwuchs aus. Reicht das nicht, gibt es Platzhalter nur für dieses Spiel – sie stehen nie im Kader.">
             Personalnot – kein gesunder Ersatz für {stuck.map((id, i) => <span key={id}>{i ? ', ' : ''}{byId.get(id) ? <PlayerName p={byId.get(id)!} /> : 'einen Spieler'}</span>)}.
             {sh.threeLines && ' Wir spielen mit drei Sturmreihen.'}
-            {sh.temps.length > 0 && ` ${sh.temps.length === 1 ? 'Ein Nachwuchsspieler hilft' : `${sh.temps.length} Nachwuchsspieler helfen`} aus (${sh.temps.map((p) => p.position).join(', ')}; Stärke ${lo}–${hi}).`}
+            {real.length > 0 && <> Aus der U20 helfen aus: {real.map((p, i) => <span key={p.id}>{i ? ', ' : ''}<PlayerName p={p} /> ({p.position})</span>)}.</>}
+            {fake.length > 0 && ` ${fake.length === 1 ? 'Ein Nachwuchsspieler hilft' : `${fake.length} Nachwuchsspieler helfen`} aus (${fake.map((p) => p.position).join(', ')}; Stärke ${lo}–${hi}).`}
             {' '}Verstärkung gibt es im Kader › Markt.
           </div>
         );

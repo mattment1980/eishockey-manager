@@ -84,3 +84,6 @@ export const SUMMER = {
   /** Z-3: Frist der Kadereinteilung U17/U20 nach dem Saisonwechsel am 01.08. (MM-TT) */
   YOUTH_DEADLINE: '08-10',
 };
+
+/** L-03 Three Stars: Moral-Plus für den 1. Stern eines Spiels (Punkte 0–100). Spanne 0–3 */
+export const THREE_STARS = { MORALE_FIRST: 1 };

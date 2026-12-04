@@ -1,5 +1,5 @@
 /**
- * Verein › Halle (S-02a): Draufsicht der Halle mit Blöcken (Unter-/Oberrang), Logen, VIP und Räumen; Ausbau mit Bauzeit
+ * Verein › Ausbau (S-02a): Draufsicht der Halle mit Blöcken (Unter-/Oberrang), Logen, VIP und Räumen; Ausbau mit Bauzeit
  * und Finanzierung (Eigenmittel oder Kredit); Besitzmodell, Übernahme, Neubau. Regeln in `core/venue/`.
  */
 import { useMemo, useState } from 'react';
@@ -207,8 +207,9 @@ function RoomsPanel({ world, club }: { world: World; club: Club }) {
       {rows.map((r) => {
         const o = of(r.key), run = running(r.key);
         return (
-          <div key={r.key} className="vn-room-row">
-            <div className="row-between"><span className="yo-thumb-title"><Scene img={roomImage(r.key.replace('facility:', ''), r.level)} className="thumb" color={club.colors.primary} /><b>{r.title}</b></span><span className="small">Stufe {r.level} · {r.now}</span></div>
+          <div key={r.key} className="vn-room-row with-img">
+            <Scene img={roomImage(r.key.replace('facility:', ''), r.level)} className="thumb row-img" color={club.colors.primary} />
+          <div className="row-between"><span className="yo-thumb-title"><b>{r.title}</b></span><span className="small">Stufe {r.level} · {r.now}</span></div>
             <p className="muted small">{r.hint}</p>
             {run ? <p className="small">Im Bau: {run.label} – fertig am <b>{formatDate(run.ready)}</b>.</p>
               : o ? <OptionRow world={world} club={club} o={o} /> : <p className="muted small">Voll ausgebaut.</p>}
@@ -232,7 +233,7 @@ function ArenaPanel({ world, club }: { world: World; club: Club }) {
   );
 }
 
-/** Verein › Halle */
+/** Verein › Ausbau */
 export function VenueView() {
   const { world, club } = useStore();
   const [sel, setSel] = useState<Sel>(null);

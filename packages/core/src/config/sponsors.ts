@@ -6,10 +6,10 @@
  */
 
 export const SPON = {
-  /** Wert eines Pflichttermins (Anteil am Grundbetrag) beim Verhandeln */
-  TERMIN_VALUE: 0.07,
-  /** Zufriedenheit: Abzug je fehlendem Pflichttermin am Saisonende */
-  MISSED_TERMIN: 12,
+  /** Wert eines Pflichttermins (Anteil am Grundbetrag) beim Verhandeln. W-16: 0,07 → 0,175 (weniger Termine, jeder zählt mehr). Spanne 0,05–0,3 */
+  TERMIN_VALUE: 0.175,
+  /** Zufriedenheit: Abzug je fehlendem Pflichttermin am Saisonende. W-16: 12 → 30. Spanne 10–40 */
+  MISSED_TERMIN: 30,
   /** Ausstieg bei Zufriedenheit unter */
   QUIT_BELOW: 15,
   /** Insolvenzrisiko eines Start-ups pro Monat */

@@ -105,7 +105,7 @@ export function WeekStrip({ st, next, plan, ahead, today }: { st: WeekStatus; ne
                 {f.result ? <div className="wday-res">{score(f, club.id)}</div> : isNext ? <div className="small accent">als Nächstes</div> : <div className="small muted">{home ? 'Heimspiel' : 'Auswärts'}</div>}
                 {home && !f.result && (
                   <select className="wday-action" value={chosen} onChange={(e) => setMatchdayAction(f.id, e.target.value || null)} aria-label="Spieltagsaktion"
-                    data-tip={chosen ? `${actionDef(chosen)?.pros} – Nachteil: ${actionDef(chosen)?.cons}` : 'Spieltagsaktion für dieses Heimspiel (Details unter Verein › Stadion)'}>
+                    data-tip={chosen ? `${actionDef(chosen)?.pros} – Nachteil: ${actionDef(chosen)?.cons}` : 'Spieltagsaktion für dieses Heimspiel (Details unter Verein › Zuschauer)'}>
                     <option value="">Aktion: keine</option>
                     {ACTIONS.map((a) => { const why = actionBlocked(world, club, f, a); return <option key={a.id} value={a.id} disabled={!!why}>{a.label}{why ? ` – ${why}` : ''}</option>; })}
                   </select>

@@ -12,6 +12,7 @@ import type { Market, News, Offer, Player, Terms, World } from '@ehm/schema';
 import { isImportDE } from './labels.ts';
 import { expectedSalary, offerUtility, preferences, strengthRanking, marketSalary } from './valuation.ts';
 import { updateClub } from '../update.ts';
+import { fitFace } from '../faceFit.ts';
 
 export type Availability =
   | { ok: true; forSeason: number; immediate: boolean }
@@ -195,7 +196,9 @@ export function sign(world: World, offer: Offer): World {
   });
   const immediate = offer.forSeason === world.season;
   const fromClub = p.contract?.clubId;
-  const players = world.players.map((x) => (x.id !== p.id ? x : immediate ? { ...x, contract, nextContract: null } : { ...x, nextContract: contract }));
+  // G-08: kein doppeltes Gesicht im neuen Kader
+  const pf = fitFace(world, offer.clubId, p);
+  const players = world.players.map((x) => (x.id !== p.id ? x : immediate ? { ...pf, contract, nextContract: null } : { ...pf, nextContract: contract }));
   let market: Market = {
     ...world.market,
     offers: world.market.offers.map((o) => (o.playerId !== p.id || o.status !== 'open' ? o : o.id === offer.id ? { ...o, status: 'accepted' as const } : { ...o, status: 'rejected' as const })),

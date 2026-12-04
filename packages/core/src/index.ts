@@ -86,3 +86,4 @@ export { ACADEMY, YOUTH_LEAGUE, BASIS, YOUTH_FOCUS, YOUTH_TRAITS, POACH } from '
 export { VENUE, ROOMS } from './config/venue.ts';
 export { MAGAZINE_PARTS, COND_FIELDS } from './content/magazine/index.ts';
 export * from './agents.ts';
+export * from './faceFit.ts';

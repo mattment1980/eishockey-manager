@@ -95,7 +95,6 @@ export function Header({ tab, go, onMenu, onHelp }: { tab: Tab; go: (t: Tab) => 
           <div className="bc-opt"><span>Nächstes Spiel</span><b>{opp ? `${next!.home === club.id ? 'vs.' : '@'} ${opp.shortName} · ${weekday(next!.date)}` : '–'}</b></div>
           <div className="bc-date"><span>{weekday(world.date)}</span><b>{shortDate(world.date)}<em>{world.date.slice(0, 4)}</em></b></div>
         </div>
-        {simulating && <span className="sim-badge" data-tip="Spieltage werden im Hintergrund berechnet. Du kannst weiter Aufstellung, Markt und Scouting bedienen – deine Eingaben bleiben erhalten.">Simuliere …</span>}
         <button className="bc-help" aria-label="Hilfe" onClick={onHelp} data-tour="help" data-tip="Hilfe, Tour und Feedback">?</button>
         {tab !== 'match' && (
           <button className="bc-go" aria-label="Weiter" onClick={() => go('match')} data-tip={offseason ? 'Zur Sommerpause' : `Zur Woche${next ? ` (${formatDate(next.date)})` : ''}`}>

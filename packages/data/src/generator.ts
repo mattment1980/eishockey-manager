@@ -4,7 +4,7 @@ import {
   type World, type Player, type Position, type Staff, type Club, type Trait, type TraitId,
   type SkaterAttribute, type GoalieAttribute, type StaffRole, type Manager, type League,
 } from '@ehm/schema';
-import { askingSalary, ROLE_MAIN, STAFF_QUALITY, staffQualityFor, SALARY, salaryOn, strengthPayFactor, SPONSOR_WORK, AI_BUSINESS, beginSeasonFinances, hash01, payFactorOf, Rng, clamp, autoMatchplan, beginSeason, seedChemistry, seedFamiliarity, seedDevRef, staffSalary, ensureSponsors, ensureStadium, perkCost, startFanBase, cityClassOf, CATCHMENT, ST, newFace, DIRECTOR, levelOfClub } from '@ehm/core';
+import { askingSalary, ROLE_MAIN, STAFF_QUALITY, staffQualityFor, SALARY, salaryOn, strengthPayFactor, SPONSOR_WORK, AI_BUSINESS, beginSeasonFinances, hash01, payFactorOf, Rng, clamp, autoMatchplan, beginSeason, seedChemistry, seedFamiliarity, seedDevRef, staffSalary, ensureSponsors, ensureStadium, perkCost, startFanBase, cityClassOf, CATCHMENT, ST, newFace, dedupeFaces, DIRECTOR, levelOfClub } from '@ehm/core';
 import { DEFAULT_TACTICS, EMPTY_MARKET, makeContract, TrainingSchema, ClubBackerSchema, ClubAcademySchema, ClubEventsSchema, ClubSponsorsSchema, ClubStadiumSchema, ClubVenueSchema, ClubBusinessSchema, ClubMagazineSchema, type Tactics } from '@ehm/schema';
 import { NAMES, IMPORT_ORIGINS } from './names.ts';
 import { COUNTRY_DE, CLUBS_DEL2_MODEL, BUDGET_BY_PROFILE, type ClubTemplate } from './del2.ts';
@@ -151,7 +151,8 @@ export class WorldGenerator {
       (x.contract ? { ...x, contract: { ...x.contract, salary: Math.round((x.contract.salary * pay) / round) * round } } : x);
     // Startgehälter nach Stärke (dieselbe Formel wie die Forderung am Markt, Entscheidung Matthias 30.11.2026)
     const pays = this.opts.singleLeague ? [pay] : ALL_LEAGUES.filter((l) => l.playable).map((l) => l.payFactor ?? 1);
-    const roster = this.generateRoster(clubId, base, imports).map((p) => {
+    // G-08: keine doppelten Gesichter im selben Kader
+    const roster = dedupeFaces(this.generateRoster(clubId, base, imports)).map((p) => {
       const q = p.contract ? { ...p, contract: { ...p.contract, salary: Math.round((salaryOn(this.date, p, strengthPayFactor(pays, p)) * (1 + (hash01(`${p.id}:startgehalt`) * 2 - 1) * SALARY.START_SPREAD)) / 500) * 500 } } : p;
       this.rng.chance(0.6); // Zufallsfolge unverändert halten
       // Ligavertrag (Entscheidung Matthias 30.11.2026): Liga-1-Spieler über Zweitliga-Niveau gelten nur in Liga 1

@@ -153,7 +153,7 @@ export function buildImage(key: string): string {
   if (key.startsWith('block:') || key.startsWith('convert:') || key.startsWith('loges:')) return 'stadium/baustelle-tribuene';
   return 'stadium/baustelle-innen';
 }
-/** Seitenkopf Verein › Halle: Baustelle, sonst Foto innen (Paket 32) bzw. Hallenbild aus Paket 29 */
+/** Seitenkopf Verein › Ausbau: Baustelle, sonst Foto innen (Paket 32) bzw. Hallenbild aus Paket 29 */
 export function venueBanner(capacity: number, comfort: number, vip: number, buildKeys: string[]): string {
   if (buildKeys.length) return buildImage(buildKeys[0]);
   const photo = arenaPhoto(capacity, comfort, vip);

@@ -54,22 +54,23 @@ export const PAGE_GUIDES: PageGuide[] = [
   },
   // ——— Verein (weitere) ———
   {
-    id: 'overview.stadium', tab: 'overview', sub: 'stadium', group: 'Verein', title: 'Stadion',
+    id: 'overview.stadium', tab: 'overview', sub: 'stadium', group: 'Verein', title: 'Zuschauer',
     steps: [
-      { target: 'page-banner', title: 'Stadion', text: 'Alles rund um deine Heimspiele: Preise, Catering, Aktionen am Spieltag und wie voll die Halle ist.' },
+      { target: 'page-banner', title: 'Zuschauer', text: 'Alles rund um deine Heimspiele: Preise, Dauerkarten, Catering, Sicherheit, Aktionen am Spieltag, wie voll die Halle ist und wie treu deine Fans sind.' },
       { target: 'st-kpis', title: 'Kennzahlen', text: 'Zuschauerschnitt, ausverkaufte Spiele, mittlerer Ticketpreis, Stimmung und wie sehr dich deine Fans tragen. Eine volle Halle mit guter Stimmung hilft auch auf dem Eis.' },
       { target: 'st-next', title: 'Nächstes Heimspiel', text: 'Wie viele Zuschauer erwartet werden. Gegner, Tabellenplatz, Derby, Wochentag und Stimmung spielen mit – die genaue Zahl gibt es erst am Spieltag.' },
       { target: 'st-prices', title: 'Eintrittspreise', text: 'Deine Ticketpreise, dazu Aufschläge für Playoffs und Topspiele. Zu teuer kostet Zuschauer und Stimmung, zu billig verschenkt Geld. Ein maßvoller Aufschlag in den Playoffs wird gern bezahlt.' },
-      { target: 'st-catering', title: 'Catering', text: 'Selbst betreiben bringt mehr bei voller Halle, verpachten ist sicherer. Je nach Zuschauerzahl lohnt sich das eine oder das andere. Den Fanshop findest du unter Standort.' },
+      { target: 'st-catering', title: 'Catering', text: 'Selbst betreiben bringt mehr bei voller Halle, verpachten ist sicherer. Je nach Zuschauerzahl lohnt sich das eine oder das andere. Den Fanshop findest du unter Geschäftsstelle.' },
       { target: 'st-security', title: 'Sicherheitsdienst', text: 'Wenig Ordner sparen Geld, aber Pyro und Rangeleien werden häufiger – das kostet Strafen, verärgert Sponsoren und kann zu einer Teilsperre oder einem Geisterspiel führen. Viel Security lockt Familien.' },
       { target: 'st-actions', title: 'Spieltagsaktionen', text: 'Familientag, Business-Spieltag, Fan-Tag mit Choreo, Retro-Spiel und mehr: Sie locken Zuschauer, heben die Stimmung oder erfüllen Pflichttermine deiner Sponsoren.' },
       { target: 'st-games', title: 'Heimspiele der Saison', text: 'Alle Heimspiele mit Zuschauern und Einnahmen – gut, um zu sehen, welche Preise und Aktionen funktioniert haben.' },
+      { target: 'fan-segments', title: 'Fangruppen', text: 'Treue Fans, Gelegenheitsbesucher und Familien, Business-Kunden: Jede Gruppe reagiert anders auf Preise und Erfolg. Die Treue wächst einmal pro Saison – mit Eigengewächsen, guter Stimmung, einem schönen Hallenerlebnis und Erfolg. Ein Abstieg kostet viel.' },
     ],
   },
   {
-    id: 'overview.venue', tab: 'overview', sub: 'venue', group: 'Verein', title: 'Halle & Ausbau',
+    id: 'overview.venue', tab: 'overview', sub: 'venue', group: 'Verein', title: 'Ausbau',
     steps: [
-      { target: 'page-banner', title: 'Halle & Ausbau', text: 'Deine Halle von oben: Blöcke, Logen, VIP-Bereich und Räume. Hier baust du aus – Block für Block, auch während der Saison.' },
+      { target: 'page-banner', title: 'Ausbau', text: 'Deine Halle von oben: Blöcke, Logen, VIP-Bereich und Räume. Hier baust du aus – Block für Block, auch während der Saison.' },
       { target: 'vn-kpis', title: 'Kennzahlen', text: 'Wem die Halle gehört, wie viele Plätze nutzbar sind, wie bequem sie ist und was sie laufend kostet: Unterhalt der Anlagen und Kreditraten für Bauten.' },
       { target: 'vn-map', title: 'Draufsicht', text: 'Orange sind Stehplätze, blau Sitzplätze, gold die Logen. Ein Plus zeigt einen freien Platz für einen neuen Block; der Oberrang geht nur über einem Unterrang. Schraffiert heißt Baustelle – dort sind Plätze gesperrt.' },
       { target: 'vn-detail', title: 'Ausbauen', text: 'Klick auf einen Block oder eine Ecke zeigt, was sich bauen lässt: neuer Block, Umbau Steh/Sitz, Logen, Komfort, Räume. Bezahlen kannst du aus Eigenmitteln oder per Kredit – große Bauten dauern länger.' },
@@ -88,14 +89,13 @@ export const PAGE_GUIDES: PageGuide[] = [
     ],
   },
   {
-    id: 'overview.location', tab: 'overview', sub: 'location', group: 'Verein', title: 'Standort',
+    id: 'overview.location', tab: 'overview', sub: 'location', group: 'Verein', title: 'Geschäftsstelle',
     steps: [
-      { target: 'page-banner', title: 'Standort', text: 'Deine Stadt, deine Fans und deine Geschäftsstelle. Hier entscheidest du, wie viel Geld in Vertrieb, Marketing, Fanbetreuung, Verwaltung, Reisen und Ausrüstung fließt.' },
+      { target: 'page-banner', title: 'Geschäftsstelle', text: 'Deine Geschäftsstelle: Hier entscheidest du, wie viel Geld in Vertrieb, Marketing, Fanbetreuung, Verwaltung, Medienteam, Fanshops, Reisen und Ausrüstung fließt.' },
       { target: 'loc-kpis', title: 'Stadt und Fanbasis', text: 'Die Größe der Stadt, deine Fanbasis und wie treu die Fans im Schnitt sind. Größere Städte locken mehr Sponsoren.' },
-      { target: 'loc-parts', title: 'Drei Bereiche', text: 'Geschäftsstelle (Abteilungen, Medienteam, Fanshops), Reisen & Ausrüstung der Mannschaft und dein Ansehen bei Sponsoren und Fans. Jede Ausgabe hängt an einer Entscheidung – sparen geht, hat aber Folgen.' },
+      { target: 'loc-parts', title: 'Zwei Bereiche', text: 'Abteilungen, Medienteam und Fanshops – und Reisen & Ausrüstung der Mannschaft. Jede Ausgabe hängt an einer Entscheidung – sparen geht, hat aber Folgen. Ansehen bei Sponsoren steht unter Sponsoren, Geldgeber unter Finanzen, die Fangruppen unter Zuschauer.' },
       { target: 'loc-office', title: 'Geschäftsstelle', text: 'Vier Abteilungen in drei Stufen: Vertrieb bringt Dauer- und Firmenkarten, Marketing Treue und Fanbasis, Fanbetreuung gute Stimmung und weniger Ärger, Verwaltung verhindert teure Pannen. Ein guter Geschäftsführer holt aus allen mehr heraus.' },
       { target: 'loc-media', title: 'Medienteam und Fanshop', text: 'Ein eigenes Medienteam bringt Einnahmen, Ansehen und Beiträge im Feed. Den Fanshop gibt es in der Halle, in der Innenstadt und online – ein großer Laden lohnt sich nur mit vielen Fans.' },
-      { target: 'fan-segments', title: 'Fangruppen', text: 'Treue Fans, Gelegenheitsbesucher und Familien, Business-Kunden: Jede Gruppe reagiert anders auf Preise und Erfolg. Die Treue wächst einmal pro Saison – mit Eigengewächsen, guter Stimmung, einem schönen Hallenerlebnis und Erfolg. Ein Abstieg kostet viel.' },
     ],
   },
   // ——— Kader ———
@@ -158,11 +158,11 @@ export const PAGE_GUIDES: PageGuide[] = [
       { target: 'page-banner', title: 'Deine Akademie', text: 'Hier wächst deine Zukunft heran: U17 und U20 mit echten Spielern, darunter die Basis-Teams. Jugendarbeit ist ein langer Weg – wer dranbleibt, bekommt günstige Eigengewächse, treue Fans und ab und zu ein Ausnahmetalent.' },
       { target: 'yo-kpis', title: 'Die drei Größen', text: 'Zulauf (wie viele kommen), Talent (wie viel Potenzial sie mitbringen) und Entwicklung (wie gut sie wachsen). Dazu der Ruf, der langsam mitwächst und neue Talente anzieht.' },
       { target: 'yo-warn', title: 'Baustellen', text: 'Fehlt ein Trainer, ein Jugendscout oder sind zu wenige Übungsleiter da, steht es hier – mit dem Weg dorthin.' },
-      { target: 'yo-teams', title: 'Teams', text: 'Wo U17 und U20 in ihren Nachwuchsligen stehen und wie groß die Basis ist.' },
+      { target: 'yo-teams', title: 'Tabellen', text: 'Wo U17 und U20 in ihren Nachwuchsligen stehen und wie groß die Basis ist.' },
     ],
   },
   {
-    id: 'youth.teams', tab: 'youth', sub: 'teams', group: 'Nachwuchs', title: 'Nachwuchs: Teams und Ligen',
+    id: 'youth.teams', tab: 'youth', sub: 'teams', group: 'Nachwuchs', title: 'Nachwuchs: Tabellen',
     steps: [
       { target: 'page-banner', title: 'Nachwuchsligen', text: 'U17 und U20 spielen in drei Stufen mit Auf- und Abstieg. Je höher die Liga, desto besser entwickeln sich deine Talente.' },
       { target: 'yo-table', title: 'Tabelle', text: 'Gespielt wird wöchentlich parallel zu den Profis. Meister und Absteiger erfährst du am Saisonende.' },

@@ -27,10 +27,10 @@ export function Overview({ go }: { go: (t: Tab) => void }) {
   const cls = club ? cityClassOf(club) : 'C';
   const banner = !club ? null
     : mode === 'club' ? <PageBanner img="ui/tab-verein" title={club.name} sub="Übersicht" help={help} />
-    : mode === 'location' ? <PageBanner img={cityImage(club.city, cls)} title={club.city} sub={`${CITY_CLASS_TEXT[cls]}${leagueOfClub(world, club.id).region ? ` · ${club.region === 'north' ? 'Norden' : 'Süden'}` : ''}`} help={help} />
+    : mode === 'location' ? <PageBanner img={cityImage(club.city, cls)} title={club.city} sub={`Geschäftsstelle · ${CITY_CLASS_TEXT[cls]}${leagueOfClub(world, club.id).region ? ` · ${club.region === 'north' ? 'Norden' : 'Süden'}` : ''}`} help={help} />
     : mode === 'finances' ? <PageBanner img="ui/tab-verein" title="Finanzen" sub={club.name} help={help} />
-    : mode === 'stadium' ? <PageBanner img={arenaPhoto(club.arena.capacity, club.venue.comfort, club.venue.facilities.vip)} title={club.arena.name} sub={`Stadion · ${club.arena.capacity.toLocaleString('de-DE')} Plätze`} help={help} />
-    : mode === 'venue' ? <PageBanner img={venueBanner(club.arena.capacity, club.venue.comfort, club.venue.facilities.vip, club.venue.builds.map((b) => b.key))} title={club.arena.name} sub="Halle & Ausbau" help={help} />
+    : mode === 'stadium' ? <PageBanner img={arenaPhoto(club.arena.capacity, club.venue.comfort, club.venue.facilities.vip)} title={club.arena.name} sub={`Zuschauer · ${club.arena.capacity.toLocaleString('de-DE')} Plätze`} help={help} />
+    : mode === 'venue' ? <PageBanner img={venueBanner(club.arena.capacity, club.venue.comfort, club.venue.facilities.vip, club.venue.builds.map((b) => b.key))} title={club.arena.name} sub="Ausbau" help={help} />
     : <PageBanner img="ui/tab-sponsoren" title="Sponsoren" sub={club.name} help={help} />;
   return (
     <div className="stack">
@@ -38,10 +38,10 @@ export function Overview({ go }: { go: (t: Tab) => void }) {
       <div className="tabs">
         <button className={mode === 'club' ? 'on' : ''} onClick={() => setMode('club')}>Übersicht</button>
         <button className={mode === 'finances' ? 'on' : ''} onClick={() => setMode('finances')}>Finanzen</button>
-        <button className={mode === 'stadium' ? 'on' : ''} onClick={() => setMode('stadium')}>Stadion</button>
-        <button className={mode === 'venue' ? 'on' : ''} onClick={() => setMode('venue')} data-tour="tab-venue">Halle{club && club.venue.builds.length ? ` (${club.venue.builds.length})` : ''}</button>
+        <button className={mode === 'stadium' ? 'on' : ''} onClick={() => setMode('stadium')}>Zuschauer</button>
+        <button className={mode === 'venue' ? 'on' : ''} onClick={() => setMode('venue')} data-tour="tab-venue">Ausbau{club && club.venue.builds.length ? ` (${club.venue.builds.length})` : ''}</button>
         <button className={mode === 'sponsors' ? 'on' : ''} onClick={() => setMode('sponsors')}>Sponsoren{club && club.sponsors.offers.length ? ` (${club.sponsors.offers.length})` : ''}</button>
-        <button className={mode === 'location' ? 'on' : ''} onClick={() => setMode('location')} data-tour="tab-location">Standort</button>
+        <button className={mode === 'location' ? 'on' : ''} onClick={() => setMode('location')} data-tour="tab-location">Geschäftsstelle</button>
       </div>
       {mode === 'club' ? <ClubOverview go={go} /> : mode === 'finances' ? <Finances /> : mode === 'stadium' ? <StadiumView /> : mode === 'venue' ? <VenueView /> : mode === 'location' ? <LocationView /> : <SponsorsView />}
     </div>

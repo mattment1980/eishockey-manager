@@ -3,16 +3,17 @@ import { hash01 } from '../calendar.ts';
 import type { Club, SponsorBonus, SponsorSlot, SponsorType } from '@ehm/schema';
 import { SPON, SPON_LOYALTY, SPONSOR_WORK } from '../config/sponsors.ts';
 
+/** W-16 (Matthias 04.12.2026): zusammen 3–6 Pflichttermine je Saison (vorher 5–16), dafür zählt jeder Termin mehr (`SPON.TERMIN_VALUE`, `MISSED_TERMIN`) */
 export const SLOT: Record<SponsorSlot, { label: string; area: string; share: number; termine: [number, number]; types: Partial<Record<SponsorType, number>> }> = {
-  main: { label: 'Hauptsponsor', area: 'Trikotbrust', share: 0.27, termine: [2, 4], types: { konzern: 3, mittelstand: 2, bank: 2, brauerei: 1, autohaus: 1, startup: 1 } },
-  sleeve: { label: 'Trikotärmel', area: 'Trikot', share: 0.05, termine: [0, 1], types: { mittelstand: 3, autohaus: 2, startup: 2, bank: 1 } },
-  pants: { label: 'Hose', area: 'Trikot', share: 0.045, termine: [0, 1], types: { mittelstand: 3, brauerei: 1, autohaus: 1, startup: 1 } },
-  helmet: { label: 'Helm', area: 'Trikot', share: 0.05, termine: [0, 1], types: { mittelstand: 2, konzern: 1, startup: 2, bank: 1 } },
-  ice: { label: 'Eisfläche', area: 'Mittelkreis & Bullypunkte', share: 0.09, termine: [1, 2], types: { konzern: 2, bank: 2, brauerei: 2, mittelstand: 1 } },
-  boards: { label: 'Bande', area: 'Bandenpool', share: 0.15, termine: [0, 1], types: { mittelstand: 4, brauerei: 1, autohaus: 1 } },
-  naming: { label: 'Hallenname', area: 'Namensrecht der Halle', share: 0.12, termine: [1, 3], types: { konzern: 3, bank: 2, brauerei: 1, mittelstand: 1 } },
-  outfitter: { label: 'Ausrüster', area: 'Ausrüstung & Teamkleidung', share: 0.05, termine: [0, 1], types: { mittelstand: 2, startup: 1, konzern: 1 } },
-  business: { label: 'Business-Club', area: 'Sponsorenpool & Logen', share: 0.175, termine: [1, 2], types: { mittelstand: 5, bank: 1 } },
+  main: { label: 'Hauptsponsor', area: 'Trikotbrust', share: 0.27, termine: [1, 2], types: { konzern: 3, mittelstand: 2, bank: 2, brauerei: 1, autohaus: 1, startup: 1 } },
+  sleeve: { label: 'Trikotärmel', area: 'Trikot', share: 0.05, termine: [0, 0], types: { mittelstand: 3, autohaus: 2, startup: 2, bank: 1 } },
+  pants: { label: 'Hose', area: 'Trikot', share: 0.045, termine: [0, 0], types: { mittelstand: 3, brauerei: 1, autohaus: 1, startup: 1 } },
+  helmet: { label: 'Helm', area: 'Trikot', share: 0.05, termine: [0, 0], types: { mittelstand: 2, konzern: 1, startup: 2, bank: 1 } },
+  ice: { label: 'Eisfläche', area: 'Mittelkreis & Bullypunkte', share: 0.09, termine: [0, 1], types: { konzern: 2, bank: 2, brauerei: 2, mittelstand: 1 } },
+  boards: { label: 'Bande', area: 'Bandenpool', share: 0.15, termine: [0, 0], types: { mittelstand: 4, brauerei: 1, autohaus: 1 } },
+  naming: { label: 'Hallenname', area: 'Namensrecht der Halle', share: 0.12, termine: [1, 2], types: { konzern: 3, bank: 2, brauerei: 1, mittelstand: 1 } },
+  outfitter: { label: 'Ausrüster', area: 'Ausrüstung & Teamkleidung', share: 0.05, termine: [0, 0], types: { mittelstand: 2, startup: 1, konzern: 1 } },
+  business: { label: 'Business-Club', area: 'Sponsorenpool & Logen', share: 0.175, termine: [1, 1], types: { mittelstand: 5, bank: 1 } },
 };
 export const SLOT_ORDER: SponsorSlot[] = ['main', 'naming', 'business', 'boards', 'ice', 'sleeve', 'helmet', 'pants', 'outfitter'];
 
