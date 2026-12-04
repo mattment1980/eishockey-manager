@@ -1,4 +1,4 @@
-import { simulateMatch, playDay, playDays, nextFixtureOf, type MatchInput, type MatchResult, humanComp, compOf } from '@ehm/core';
+import { simulateMatch, playDay, playDays, nextFixtureOf, type MatchInput, type MatchResult, humanComp, compOf, advanceToNextEvent, advanceDay } from '@ehm/core';
 import type { World } from '@ehm/schema';
 import type { WorkerRequest, WorkerResponse } from './sim.worker.ts';
 
@@ -9,6 +9,9 @@ function run(req: WorkerRequest): Promise<WorkerResponse> {
     const compute = () => {
       if (req.type === 'match') return resolve({ type: 'match', result: simulateMatch(req.input) });
       if (req.type === 'day') return resolve({ type: 'world', world: playDay(req.world, req.preplayed).world });
+      if (req.type === 'next') return resolve({ type: 'world', world: advanceToNextEvent(req.world, req.clubId) });
+      if (req.type === 'oneDay') return resolve({ type: 'world', world: advanceDay(req.world).world });
+      if (req.type !== 'days') return;
       resolve({
         type: 'world',
         world: playDays(req.world, req.count, (w) => (!!req.untilRegularEnd && !!humanComp(w)?.finalStandings) || (!!req.untilOwnGameOf && !!compOf(w, req.untilOwnGameOf) && !!nextFixtureOf(compOf(w, req.untilOwnGameOf)!, req.untilOwnGameOf)), { askLineupOf: req.askLineupOf, coverLineupOf: req.coverLineupOf }),
@@ -41,5 +44,17 @@ export async function simDay(world: World, preplayed: Record<string, MatchResult
 
 export async function simDays(world: World, count: number, opts: { untilOwnGameOf?: string; untilRegularEnd?: boolean; askLineupOf?: string; coverLineupOf?: string } = {}): Promise<World> {
   const r = await run({ type: 'days', world, count, ...opts });
+  return (r as Extract<WorkerResponse, { type: 'world' }>).world;
+}
+
+/** „Weiter bis zum nächsten Ereignis“ (Z-1): Tage laufen bis zum eigenen Spiel, einer neuen Entscheidung oder dem Saisonende */
+export async function simNext(world: World, clubId: string): Promise<World> {
+  const r = await run({ type: 'next', world, clubId });
+  return (r as Extract<WorkerResponse, { type: 'world' }>).world;
+}
+
+/** Genau einen Tag weiter */
+export async function simOneDay(world: World): Promise<World> {
+  const r = await run({ type: 'oneDay', world });
   return (r as Extract<WorkerResponse, { type: 'world' }>).world;
 }

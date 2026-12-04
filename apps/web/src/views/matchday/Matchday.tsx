@@ -1,9 +1,9 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import type { Club, Fixture } from '@ehm/schema';
-import { withTempPlayers, nextFixtureOf, matchInputFor, commentaryContext, openSponsorTermine, weekStatus, stageLabel, stageName, isImport, formatDate, addDays, pendingCtx, type MatchResult, type Side, type CommentaryContext, compOf, rulesOf, leagueOfClub, finalPlaceOf, matchPreview, type MatchPreview, prepareMatchday, lineupQuestion, lineupStuck, mondayOf, fixturesOfClub, homeGameForecast } from '@ehm/core';
+import { withTempPlayers, nextFixtureOf, matchInputFor, commentaryContext, openSponsorTermine, stageLabel, stageName, isImport, formatDate, addDays, pendingCtx, type MatchResult, type Side, type CommentaryContext, compOf, rulesOf, leagueOfClub, finalPlaceOf, matchPreview, type MatchPreview, prepareMatchday, lineupQuestion, lineupStuck, mondayOf, fixturesOfClub, homeGameForecast, seasonRunning } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { LiveMatch } from '../../components/LiveMatch.tsx';
-import { simMatch, simDay, simDays } from '../../worker.ts';
+import { simMatch, simDay, simDays, simNext, simOneDay } from '../../worker.ts';
 import { Offseason } from '../offseason/Offseason.tsx';
 import { offseasonPhase } from '@ehm/data';
 import { dm, WeekStrip, WeekInfo, NextGameTile, LeagueTable } from './Week.tsx';
@@ -16,11 +16,9 @@ import { digestHold } from '../../digest.ts';
 import { savePendingLive, loadPendingLive, clearPendingLive, type PendingLive } from '../../store/persistence.ts';
 
 export function Matchday({ onLeague, onLineup }: { onLeague: () => void; onLineup: () => void }) {
-  const { world, club, byId, clubById, simulate, simulating, startWeek, decideEvent, prepareMatchday: prepareStore } = useStore();
+  const { world, club, byId, clubById, simulate, simulating, ticker, decideEvent, prepareMatchday: prepareStore } = useStore();
   /** Rückfrage zur Aufstellung für diesen vorbereiteten Spieltag geschlossen (Hinweis bleibt in der Leiste) */
   const [askClosed, setAskClosed] = useState<string | null>(null);
-  /** Abgeschlossene Woche bestätigt (Montag) – erst danach zeigt die Seite die nächste Woche (T-06) */
-  const [ackWeek, setAckWeek] = useState<string | null>(null);
   const [more, setMore] = useState(false);
   /** Streifen zeigt die kommende Woche zum Vorplanen */
   const [ahead, setAhead] = useState(false);
@@ -127,8 +125,13 @@ export function Matchday({ onLeague, onLineup }: { onLeague: () => void; onLineu
   // --- Sommerpause (Saisonende bis Saisonstart)
   if (offseasonPhase(world) !== null) return <Offseason />;
 
-  // Wochenablauf: erst „Zum nächsten Spiel“ (Training bis zum Spieltag), dann die Spieltage der Woche
-  const week = weekStatus(world, club.id);
+  // Tagesschritt (Z-1): Der Streifen zeigt die Woche des nächsten Tages (während der Animation die des angezeigten Tages)
+  const today = ticker ?? world.date;
+  const nextDay = addDays(world.date, 1);
+  const curStart = mondayOf(ticker ?? nextDay);
+  const curGames = fixturesOfClub(world, club.id).filter((f) => f.date >= curStart && f.date < addDays(curStart, 7));
+  const started = (club.training.week?.start ?? '') >= curStart;
+  const shown = { start: curStart, fixtures: curGames, started, needsStart: !started && curGames.some((f) => !f.result) };
   // Nur ein gültiges Ereignis blockiert (ein veraltetes ohne Karte darf die Woche nicht festhalten)
   const pend = pendingCtx(world, club.id);
   const pending = !!pend;
@@ -141,12 +144,9 @@ export function Matchday({ onLeague, onLineup }: { onLeague: () => void; onLineu
     void el.offsetWidth; // Animation neu starten
     el.classList.add('flash');
   };
-  // T-06: Nach dem letzten eigenen Spiel bleibt die Woche stehen, bis „Nächste Woche starten“ geklickt wird
-  const curStart = mondayOf(world.date);
-  const curGames = fixturesOfClub(world, club.id).filter((f) => f.date >= curStart && f.date < addDays(curStart, 7));
-  const weekDone = !!week && week.start > curStart && curGames.length > 0 && curGames.every((f) => f.result) && ackWeek !== curStart && !pending;
-  const shown = weekDone ? { start: curStart, fixtures: curGames, started: true, needsStart: false } : week;
-  const needsStart = !!week?.needsStart;
+  // Spieltag „bereit“: Tagesbeginn des eigenen Spieltags ist gelaufen (Aufstellung prüfen, dann Live oder Sofort)
+  const gameReady = !!next && next.date === nextDay && world.prepared === next.date;
+  const running = seasonRunning(world);
   const regularRunning = !comp.finalStandings;
   const mySeries = comp.series.filter((s) => s.high === club.id || s.low === club.id);
   const inActiveSeries = mySeries.some((s) => !s.winner);
@@ -156,20 +156,20 @@ export function Matchday({ onLeague, onLineup }: { onLeague: () => void; onLineu
   const survived = eliminated && mySeries.some((s) => s.stage === 'playdowns') && !comp.down.includes(club.id);
   const locked = !!busy || simulating;
   const status = !next ? (comp.down.includes(club.id) ? 'Abgestiegen' : survived ? 'Klassenerhalt geschafft' : eliminated ? 'Saison beendet – die übrigen Serien laufen noch' : waitingForQuarter ? `Platz ${place}: direkt im ${comp.groups.length > 1 ? 'Achtelfinale' : 'Viertelfinale'} – ihr wartet auf die Pre-Playoffs` : 'An diesem Spieltag spielfrei') : null;
-  const week0 = shown ? dm(shown.start) : '';
-  const week1 = shown ? `${dm(addDays(shown.start, 6))}${addDays(shown.start, 6).slice(0, 4)}` : '';
+  const week0 = dm(shown.start);
+  const week1 = `${dm(addDays(shown.start, 6))}${addDays(shown.start, 6).slice(0, 4)}`;
   const opp = next ? (next.home === club.id ? next.away : next.home) : null;
   const openTermine = openSponsorTermine(club, world.season);
   const mood = next && next.stage !== 'regular' ? stageName(next.stage) : opp && club.rivals.includes(opp) ? 'Derby-Woche' : null;
-  // Termine planen: vor dem Start die anstehende Woche; läuft die Woche, wahlweise schon die nächste (Vorplanen)
-  const canAhead = !!week && week.started && !weekDone;
+  // Termine planen: vor dem Wochenbeginn die anstehende Woche; läuft die Woche, wahlweise schon die nächste (Vorplanen)
+  const canAhead = started;
   const aheadWeek = canAhead ? (() => {
-    const start = addDays(week.start, 7);
+    const start = addDays(curStart, 7);
     const fixtures = fixturesOfClub(world, club.id).filter((f) => f.date >= start && f.date < addDays(start, 7));
     return { start, fixtures, started: false, needsStart: true };
   })() : null;
   const stripWeek = ahead && aheadWeek ? aheadWeek : shown;
-  const planning = !!stripWeek && ((ahead && !!aheadWeek) || (!!week && needsStart && !weekDone));
+  const planning = !ticker && ((ahead && !!aheadWeek) || !started);
 
   return (
     <div className={`stack cockpit wk${drawer ? ` open-${drawer}` : ''}`}>
@@ -177,11 +177,11 @@ export function Matchday({ onLeague, onLineup }: { onLeague: () => void; onLineu
         <div className="wk-date" data-tour="page-banner" style={{ '--club': club.colors.primary } as CSSProperties}>
           <div data-tour="week-bar">
             <span className="muted small">{stageLabel(comp, club.id)}</span>
-            <b>{week ? `Woche ${week0} – ${week1}` : 'Woche'}</b>
+            <b>{`Woche ${week0} – ${week1}`}</b>
           </div>
           <div className="wk-tags">
             {mood && <span className="tag wk-mood">{mood}</span>}
-            {week && comp.day === 0 && world.date < week.start && <span className="tag" data-tip="Bis zum ersten Spieltag läuft die Zeit (Training, Monatsabrechnung, Markt) beim ersten Spiel automatisch ab.">Saisonstart · heute {formatDate(world.date)}</span>}
+            <span className={`tag wk-today${ticker ? ' ticking' : ''}`} data-tip="Heutiges Datum – „Weiter“ lässt die Tage laufen">heute {formatDate(today)}</span>
             {openTermine > 0 && <span className="tag cockpit-sponsor" data-tip="Pflichttermine aus den Sponsorenverträgen: Termin „Werbedreh“ oder Spieltagsaktion „Business-Spieltag“ – offene Termine kosten Zufriedenheit">Sponsoren: {openTermine} Pflichttermin{openTermine > 1 ? 'e' : ''} offen</span>}
           </div>
           <PageHelp id="match" />
@@ -196,18 +196,18 @@ export function Matchday({ onLeague, onLineup }: { onLeague: () => void; onLineu
                 Co-Trainer entscheidet
               </button>
             </>
-          ) : weekDone ? (
-            <button className="btn primary" onClick={() => { setAckWeek(curStart); setAhead(false); }} disabled={locked} data-tip="Die Woche ist gespielt – weiter zur Planung der nächsten Woche">Nächste Woche starten</button>
-          ) : needsStart ? (
-            <button className="btn primary" onClick={() => { startWeek(); setAhead(false); }} disabled={locked} data-tip="Spielt die Trainingstage (und Termine) bis zum nächsten Spiel durch – danach kommt die Aufstellung, dann das Spiel.">Zum nächsten Spiel</button>
-          ) : next ? (
+          ) : gameReady && next ? (
             <>
               <button className="btn primary" onClick={playLive} disabled={locked || !lineupOk}>{busy === 'live' ? 'Lade …' : `Live: ${next.home === club.id ? 'gegen' : 'bei'} ${clubById.get(next.home === club.id ? next.away : next.home)!.shortName}`}</button>
               <button className="btn" onClick={() => (paused?.fixtureId === next.id ? bookPaused(paused) : kickoff() && run('day', () => simulate((w) => simDay(w))))} disabled={locked || !lineupOk}>{busy === 'day' ? 'Simuliere …' : 'Sofort'}</button>
             </>
-          ) : (
-            <button className="btn primary" onClick={() => kickoff() && run('day', () => simulate((w) => simDay(w)))} disabled={locked || !!issues.length}>{busy === 'day' ? 'Simuliere …' : 'Spieltag simulieren'}</button>
-          )}
+          ) : running ? (
+            <>
+              <button className="btn primary" onClick={() => { setAhead(false); run('next', () => simulate((w) => simNext(w, club.id))); }} disabled={locked || !!paused}
+                data-tip="Die Tage laufen bis zum nächsten eigenen Spiel oder bis eine Entscheidung ansteht (Training, Termine, Markt laufen mit).">{busy === 'next' ? 'Tage laufen …' : 'Weiter bis zum nächsten Ereignis'}</button>
+              <button className="btn" onClick={() => { setAhead(false); run('1d', () => simulate((w) => simOneDay(w))); }} disabled={locked || !!paused} data-tip="Genau einen Tag weiter">1 Tag</button>
+            </>
+          ) : null}
           <div className="cockpit-more">
             <button className="btn" onClick={() => setMore(!more)} aria-expanded={more} disabled={locked || !!paused} data-tip={paused ? 'Erst das unterbrochene Live-Spiel abschließen' : undefined}>Schnell weiter ▾</button>
             {more && (
@@ -230,16 +230,16 @@ export function Matchday({ onLeague, onLineup }: { onLeague: () => void; onLineu
       {status && <p className="cockpit-status small">{status}</p>}
       <div id="entscheidung"><PendingEventCard /></div>
 
-      {stripWeek && (
+      {(
         <div className="wk-strip">
           {canAhead && (
             <div className="segmented small-seg wk-weeksel">
               <button className={!ahead ? 'on' : ''} onClick={() => setAhead(false)}>Diese Woche</button>
-              <button className={ahead ? 'on' : ''} onClick={() => setAhead(true)} data-tip="Training und Termine der kommenden Woche schon jetzt planen – gilt bei „Zum nächsten Spiel“">Nächste Woche planen</button>
+              <button className={ahead ? 'on' : ''} onClick={() => setAhead(true)} data-tip="Training und Termine der kommenden Woche schon jetzt planen – gilt ab Montag">Nächste Woche planen</button>
             </div>
           )}
-          <WeekStrip st={stripWeek} next={weekDone ? null : next} plan={planning} ahead={ahead && !!aheadWeek} />
-          {shown && !ahead && <WeekInfo st={shown} />}
+          <WeekStrip st={stripWeek} next={next} plan={planning} ahead={ahead && !!aheadWeek} today={today} />
+          {!ahead && <WeekInfo st={shown} />}
         </div>
       )}
 

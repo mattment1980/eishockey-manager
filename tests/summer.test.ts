@@ -57,11 +57,14 @@ describe('Sommerpause: Exit-Gespräche', () => {
 
   it('Sommerfaktor verstärkt die Entwicklung, Startmoral greift beim Saisonwechsel', () => {
     let w = toPhase(base, 'talks');
-    const young = w.players.filter((p) => w.offseason!.talks[p.id] && p.hidden.potential - overall(p) > 3).sort((a, b) => (b.hidden.potential - overall(b)) - (a.hidden.potential - overall(a)))[0];
+    // mehrere junge Spieler: einzelne können an einer Obergrenze hängen, in der Summe muss der Faktor wirken
+    const youngs = w.players.filter((p) => w.offseason!.talks[p.id] && p.hidden.potential - overall(p) > 3).sort((a, b) => (b.hidden.potential - overall(b)) - (a.hidden.potential - overall(a))).slice(0, 5);
+    const young = youngs[0];
     expect(young).toBeDefined();
+    const setAll = (dev: number): World => ({ ...w, offseason: { ...w.offseason!, talks: { ...w.offseason!.talks, ...Object.fromEntries(youngs.map((y) => [y.id, { ...w.offseason!.talks[y.id], answer: 'x', dev, startMorale: 0 }])) } } });
     const set = (dev: number, startMorale: number): World => ({ ...w, offseason: { ...w.offseason!, talks: { ...w.offseason!.talks, [young.id]: { ...w.offseason!.talks[young.id], answer: 'x', dev, startMorale } } } });
-    const grow = (x: World) => overall(developSummer(x, x.season + 1).world.players.find((p) => p.id === young.id)!) - overall(young);
-    expect(grow(set(1.15, 0))).toBeGreaterThan(grow(set(1, 0)));
+    const grow = (x: World) => { const after = developSummer(x, x.season + 1).world; return youngs.reduce((s, y) => s + overall(after.players.find((p) => p.id === y.id)!) - overall(y), 0); };
+    expect(grow(setAll(1.15))).toBeGreaterThan(grow(setAll(1)));
     // Startmoral
     const a = toPhase(set(1, 10), 'kickoff'), b = toPhase(set(1, 0), 'kickoff');
     const ma = a.players.find((p) => p.id === young.id)!.condition.morale, mb = b.players.find((p) => p.id === young.id)!.condition.morale;

@@ -17,6 +17,7 @@ import { payrollFor } from '../restructuring.ts';
 import { freeAgentsLeave } from './abroad.ts';
 import { aiCostCuts, aiRosterTrim } from './release.ts';
 import { aiSurplusSpend } from '../business/surplus.ts';
+import { mondayOf } from '../week.ts';
 
 /** Spieler mit offenen Angeboten entscheiden sich (bei Frist oder klar bestem Angebot). */
 function decide(world: World): World {
@@ -228,6 +229,17 @@ export function marketTick(world: World, prevDate: string): World {
   if (daysBetween(w.market.lastAiRun, w.date) >= 7) w = aiRound(freeAgentsLeave(w));
   w = aiRosterTrim(decide(w));
   return w;
+}
+
+/**
+ * Markt-Tag (Z-1, Tagesschritt): Entscheidungen der Spieler täglich, KI-Runde und Abgänge ins Ausland montags,
+ * Versprechen, Sparrunden und Überschuss beim Monatswechsel. Hängt nur am Datum – die Sprunglänge ändert nichts.
+ */
+export function marketDay(world: World, prevDate: string): World {
+  let w = scarcityUpdate(world);
+  if (monthKey(prevDate) !== monthKey(w.date)) w = aiSurplusSpend(aiCostCuts(checkPromises(w)));
+  if (mondayOf(w.date) === w.date && w.market.lastAiRun !== w.date) w = aiRound(freeAgentsLeave(w));
+  return aiRosterTrim(decide(w));
 }
 
 /** Vereinslose mit offenem Angebot: sofort entscheiden lassen (z. B. im Sommer ohne Spieltage). */

@@ -325,7 +325,10 @@ export function logEvent(world: World, clubId: string, entry: EventLog, doneId: 
 function runTermine(world: World, clubId: string, date: string): World {
   let w = world;
   const plan = w.clubs.find((c) => c.id === clubId)!.events.plan;
-  for (const entry of plan) {
+  // Termine laufen an ihrem Tag (Z-1); ohne Tag (alte Spielstände, KI) am ersten Tag der Woche
+  const due = plan.filter((e) => (e.day ? e.day <= date : true));
+  if (!due.length) return w;
+  for (const entry of due) {
     const def = terminDef(entry.id);
     if (!def) continue;
     const ctx = eventCtx(w, clubId, date, { option: entry.option, subject: entry.subject ? w.players.find((p) => p.id === entry.subject) : undefined });
@@ -337,7 +340,7 @@ function runTermine(world: World, clubId: string, date: string): World {
     w = logEvent(w, clubId, { date: on, defId: def.id, title: def.label, text: out.text, tone: out.tone }, def.id);
     if (def.sponsorTermin) w = creditSponsorTermin(w, clubId, entry.sponsor);
   }
-  return updateClub(w, clubId, (c) => ({ ...c, events: { ...c.events, plan: [] } }));
+  return updateClub(w, clubId, (c) => ({ ...c, events: { ...c.events, plan: c.events.plan.filter((e) => !due.includes(e)) } }));
 }
 
 /** Zufallsereignis würfeln (höchstens eines offen; Abstand 12–24 Tage) */
@@ -402,7 +405,12 @@ export function runWeekEvents(world: World, date: string): World {
   for (const club0 of world.clubs) {
     const club = w.clubs.find((c) => c.id === club0.id)!;
     // Vereine ohne Spielbetrieb (Regionalliga) haben kein Vereinsleben im Spiel
-    if (!club.matchplan || (club.events.week && club.events.week >= start)) continue;
+    if (!club.matchplan) continue;
+    if (club.events.week && club.events.week >= start) {
+      // Woche läuft schon: nur Termine, die heute fällig sind (Z-1)
+      if (club.events.plan.length) w = runTermine(w, club.id, date);
+      continue;
+    }
     // offenes Ereignis aus der Vorwoche: Co-Trainer entscheidet
     if (club.events.pending) w = resolvePending(w, club.id);
     w = runTermine(w, club.id, date);

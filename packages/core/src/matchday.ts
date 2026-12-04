@@ -17,25 +17,26 @@ import type { MatchInput, MatchResult, TeamInput } from './engine/types.ts';
 import { bookFixture, closeMonthsBetween, evaluateSeason } from './economy.ts';
 import { homeGameForecast, type GameForecast } from './stadium/index.ts';
 import { updateScouting } from './scouting.ts';
-import { marketTick } from './market/index.ts';
+import { marketDay } from './market/index.ts';
 import { reviewLicences } from './licence.ts';
 import { coachingCapacity, defaultRules } from './coaching.ts';
 import { updateAfterGames, unitChemistry, teamClimate, captainOf } from './chemistry.ts';
 import { toDisplay } from './ratings.ts';
-import { recoverFitness, updateCondition, restDays } from './condition.ts';
+import { recoverFitness, updateCondition } from './condition.ts';
 import { updateFamiliarity } from './familiarity.ts';
 import { developMonths } from './development.ts';
 import { runTraining } from './training.ts';
 import { runWeekEvents, planAiTermine, resolvePending, updateMoods, isGameOfSeason, EVT } from './events.ts';
 
-/** Offene Zufallsereignisse: Der Co-Trainer entscheidet, wenn der Spieltag beginnt */
-const resolveOpenEvents = (w: World): World => w.clubs.reduce((acc, c) => (c.events.pending ? resolvePending(acc, c.id) : acc), w);
 import { healInjuries, coverInjuries, coverLineup, coverPlan, gameInjuries, matchReady, serveSuspensions, lineupIssues, lineupStuck } from './injuries.ts';
 import { leagueOf, regularTable } from './standings.ts';
 import { compOf, fixturesOfClub, seasonRunning } from './leagues.ts';
 import { sanitizePlan } from './lineup.ts';
 import { applyShortage, isTemp } from './shortage.ts';
 import { prepareNextDay, needed } from './competition.ts';
+import { addDays } from './calendar.ts';
+import { mondayOf } from './week.ts';
+import { openDecisions } from './decisions.ts';
 
 /**
  * Ablauf eines Spieltags (`playDay`): Monate abschließen → Spiele simulieren → Statistik und Einnahmen →
@@ -190,95 +191,37 @@ function record(comp: Competition, fixture: Fixture, res: MatchResult, byId: Map
   }
 }
 
-/**
- * Nächsten Spieltag spielen. Bereits (z. B. live) gespielte Partien können übergeben werden.
- * Gibt die neue Welt und alle Ergebnisse des Spieltags zurück.
- */
-export function playDay(world: World, preplayed: Record<string, MatchResult> = {}): { world: World; results: Record<string, MatchResult> } {
-  let w = prepareNextDay(world);
-  // nächster Spieltermin über alle Wettbewerbe; alle Wettbewerbe mit Spielen an diesem Tag spielen
-  const nextOf = (c: Competition) => c.fixtures.filter((x) => x.day === c.day + 1 && !x.result);
-  const cand = w.competitions.filter((c) => !c.finished).map((c) => ({ c, games: nextOf(c) })).filter((x) => x.games.length);
-  if (!cand.length) return { world: finishSeason(w), results: {} };
-  const date = cand.map((x) => x.games[0].date).sort()[0];
-  const playing = cand.filter((x) => x.games[0].date === date);
-  // flache Kopien: nur die Spiele des Tages, Serien und Statistikzeilen werden neu angelegt (Wettbewerbe sind groß)
-  const comps = new Map(playing.map((x) => {
-    const ids = new Set(x.games.map((g) => g.id));
-    const c: Competition = {
-      ...x.c,
-      fixtures: x.c.fixtures.map((f) => (ids.has(f.id) ? { ...f } : f)),
-      series: x.c.series.map((s) => ({ ...s })),
-      stats: { regular: { ...x.c.stats.regular }, post: { ...x.c.stats.post } },
-    };
-    return [x.c.leagueId, c];
-  }));
-  const byId = new Map(w.players.map((p) => [p.id, p]));
-  const results: Record<string, MatchResult> = {};
-  const todays = playing.flatMap((x) => x.games);
-  // Ligen mit Manager-Verein: Einzelnoten je Spiel speichern (L-02)
-  const gradesKept = new Set([...humanClubIds(w)].map((id) => compOf(w, id)?.leagueId).filter((x): x is string => !!x));
-  // Bis zum Anpfiff (Monate, Training, Heilung, Ereignisse) – läuft nur einmal, auch wenn der Spieltag schon vorbereitet wurde
-  if (w.prepared !== date) w = beforeKickoff(w, date);
-  // Ausfälle in den Aufstellungen ersetzen – nach den Ereignissen der Woche (S-11); beim Menschen nur noch als Rückfall,
-  // die Oberfläche fragt vorher (lineupIssues/coverLineup)
-  w = coverInjuries(w, date);
-  // Zuschauer vor dem Anpfiff (Nachfrage, Stimmung, Heimvorteil); Abrechnung nach dem Spiel
-  const shortNews: News[] = [];
-  const forecasts = new Map<string, GameForecast>(todays.map((f) => [f.id, homeGameForecast(w, f, { gameDay: true })]));
-  for (const x of playing) {
-    const comp = comps.get(x.c.leagueId)!;
-    for (const f0 of x.games) {
-      const f = comp.fixtures.find((y) => y.id === f0.id)!;
-      const input = matchInputFor(w, f);
-      const res = preplayed[f.id] ?? simulateMatch({ ...input, homeEdge: forecasts.get(f.id)!.homeEdge });
-      results[f.id] = res;
-      const temps = [...input.home.players, ...input.away.players].filter((p) => isTemp(p.id));
-      record(comp, f, res, byId, temps, input, gradesKept.has(x.c.leagueId));
-      shortNews.push(...shortageNews(w, f, input));
-    }
-    comp.day += 1;
-  }
-  w = { ...w, competitions: w.competitions.map((c) => comps.get(c.leagueId) ?? c), date };
-  if (shortNews.length) w = addNews(w, shortNews);
-  const played = [...comps.values()].flatMap((c) => c.fixtures.filter((f) => results[f.id]));
-  // Einnahmen/Ausgaben der Spiele, Spieltagsaktionen
-  for (const f of played) w = bookFixture(w, f, forecasts.get(f.id)!);
-  // Moral und Chemie
-  const games = played.map((f) => ({ fixture: f, result: results[f.id] }));
-  w = updateAfterGames(w, games);
-  // Fitness, Form und Taktik-Eingespieltheit
-  w = updateCondition(w, games);
-  w = gameInjuries(w, games, date);
-  w = serveSuspensions(w, played);
-  w = updateMoods(w, games);
-  w = updateFamiliarity(w, played);
-  // Scouting
-  w = updateScouting(w, date, played.map((f) => ({ home: f.home, away: f.away, result: results[f.id] })));
-  // Markt (Entscheidungen, KI-Angebote, Versprechen)
-  w = marketTick(w, world.date);
-  w = prepareNextDay(w);
-  // Erholung bis zum nächsten Spieltag: Die Fitness zeigt damit immer den Stand zum nächsten Anpfiff
-  const nextDate = nextMatchDay(w);
-  if (nextDate) w = recoverFitness(w, restDays(date, nextDate));
-  // Aufstiegslizenz prüfen, sobald ein Wettbewerb entschieden ist (S-18)
-  w = reviewLicences(w);
-  // Social-Media-Feed der Manager-Vereine (rein darstellend)
-  w = runFeeds(w, date, played);
-  if (!seasonRunning(w)) w = finishSeason(w);
-  return { world: w, results };
+// ---------------------------------------------------------------- Tagesablauf (Z-1/T-20)
+//
+// Der Tag ist die kleinste Einheit: `advanceDay` = `prepareDay` (Tagesbeginn: Monate, Training, Heilung, Termine …)
+// + `finishDay` (Spiele des Tages, Markt, Erholung). `world.date` ist der zuletzt abgeschlossene Tag,
+// `world.prepared` der Tag, dessen Tagesbeginn schon gelaufen ist (z. B. für die Aufstellungs-Rückfrage vor dem Anpfiff).
+// Grundsatz: Die Sprunglänge ändert nichts – 30 Tage am Stück ergeben exakt dasselbe wie 30 einzelne Schritte
+// (Zufall hängt am Datum bzw. an Spiel-IDs, nie an der Zahl der Aufrufe; Test `tests/day.test.ts`).
+
+/** Spielstände vor Z-1: Der Spieltag war schon „vorbereitet“ (Training, Termine, Monate bis zum Anpfiff gelaufen) –
+ *  dann springt das Datum ohne erneute Tagesläufe bis zum Vortag, damit nichts doppelt gerechnet wird. */
+function normalizeLegacy(world: World): World {
+  const next = addDays(world.date, 1);
+  if (world.prepared && world.prepared > next) return { ...world, date: addDays(world.prepared, -1) };
+  return world;
 }
 
-/** Alles bis zum Anpfiff eines Spieltags: Monatsabschlüsse, Entwicklung, Termine und Training, Heilung, Ereignisse der Woche */
-function beforeKickoff(world: World, date: string): World {
-  let w = world;
-  // Monatsabschlüsse bis zum Spieltag
+/** Spiele, die an diesem Tag fällig sind (nächster Spieltag je Wettbewerb mit diesem oder früherem Datum) */
+function gamesOn(world: World, date: string): Competition[] {
+  return world.competitions.filter((c) => !c.finished && c.fixtures.some((f) => f.day === c.day + 1 && !f.result && f.date <= date));
+}
+
+/** Tagesbeginn für den nächsten Tag (ohne Wirkung, wenn er schon gelaufen ist) */
+export function prepareDay(world: World): World {
+  let w = normalizeLegacy(prepareNextDay(world));
+  const date = addDays(w.date, 1);
+  if (w.prepared === date) return w;
+  // Monatsabschlüsse, Magazin, Entwicklung beim Monatswechsel
   w = closeMonthsBetween(w, w.date, date, placeLookup(w));
-  // Magazin „Eiszeit“: Monatsausgaben der Manager-Vereine (rein darstellend)
   w = runMagazines(w, date);
-  // Entwicklung der Spieler für abgeschlossene Saisonmonate
   w = developMonths(w, w.date, date);
-  // KI-Vereine planen ihre Termine der Woche (ersetzen Trainingseinheiten), dann Training der laufenden Woche(n)
+  // Woche: KI plant Termine, Training (einmal je Woche, am ersten Tag der Woche)
   w = planAiTermine(w, date);
   w = runTraining(w, date);
   // Genesene zurück
@@ -289,22 +232,163 @@ function beforeKickoff(world: World, date: string): World {
   w = finishVenueBuilds(w, date);
   // Abwerbung (S-01b): Versprechen, fällige Anfragen, Winterfenster
   w = youthPoachTick(w, date);
-  // Events: Termine der Woche, Zufallsereignis (offene Entscheidung übernimmt der Co-Trainer)
+  // Events: Zufallsereignis der Woche (am ersten Tag der Woche), Termine an ihrem Tag
   w = runWeekEvents(w, date);
-  w = resolveOpenEvents(w);
+  // Frist offener Entscheidungen ist das nächste eigene Spiel: an diesem Tag entscheidet der Co-Trainer
+  const playing = new Set(gamesOn(w, date).flatMap((c) => c.fixtures.filter((f) => f.day === c.day + 1 && !f.result).flatMap((f) => [f.home, f.away])));
+  for (const c of w.clubs) if (c.events.pending && playing.has(c.id)) w = resolvePending(w, c.id);
   return { ...w, prepared: date };
 }
 
+/** Tagesende: Spiele des vorbereiteten Tages (bereits live gespielte Partien können übergeben werden), Markt, Erholung */
+export function finishDay(world: World, preplayed: Record<string, MatchResult> = {}): { world: World; results: Record<string, MatchResult> } {
+  let w = prepareDay(world);
+  const prev = w.date;
+  const date = w.prepared!;
+  const playing = gamesOn(w, date).map((c) => ({ c, games: c.fixtures.filter((x) => x.day === c.day + 1 && !x.result) }));
+  const results: Record<string, MatchResult> = {};
+  let played: Fixture[] = [];
+  if (playing.length) {
+    // flache Kopien: nur die Spiele des Tages, Serien und Statistikzeilen werden neu angelegt (Wettbewerbe sind groß)
+    const comps = new Map(playing.map((x) => {
+      const ids = new Set(x.games.map((g) => g.id));
+      const c: Competition = {
+        ...x.c,
+        fixtures: x.c.fixtures.map((f) => (ids.has(f.id) ? { ...f } : f)),
+        series: x.c.series.map((s) => ({ ...s })),
+        stats: { regular: { ...x.c.stats.regular }, post: { ...x.c.stats.post } },
+      };
+      return [x.c.leagueId, c];
+    }));
+    const byId = new Map(w.players.map((p) => [p.id, p]));
+    const todays = playing.flatMap((x) => x.games);
+    // Ligen mit Manager-Verein: Einzelnoten je Spiel speichern (L-02)
+    const gradesKept = new Set([...humanClubIds(w)].map((id) => compOf(w, id)?.leagueId).filter((x): x is string => !!x));
+    // Ausfälle in den Aufstellungen ersetzen (S-11); beim Menschen nur noch als Rückfall, die Oberfläche fragt vorher
+    w = coverInjuries(w, date);
+    // Zuschauer vor dem Anpfiff (Nachfrage, Stimmung, Heimvorteil); Abrechnung nach dem Spiel
+    const shortNews: News[] = [];
+    const forecasts = new Map<string, GameForecast>(todays.map((f) => [f.id, homeGameForecast(w, f, { gameDay: true })]));
+    for (const x of playing) {
+      const comp = comps.get(x.c.leagueId)!;
+      for (const f0 of x.games) {
+        const f = comp.fixtures.find((y) => y.id === f0.id)!;
+        const input = matchInputFor(w, f);
+        const res = preplayed[f.id] ?? simulateMatch({ ...input, homeEdge: forecasts.get(f.id)!.homeEdge });
+        results[f.id] = res;
+        const temps = [...input.home.players, ...input.away.players].filter((p) => isTemp(p.id));
+        record(comp, f, res, byId, temps, input, gradesKept.has(x.c.leagueId));
+        shortNews.push(...shortageNews(w, f, input));
+      }
+      comp.day += 1;
+    }
+    w = { ...w, competitions: w.competitions.map((c) => comps.get(c.leagueId) ?? c), date };
+    if (shortNews.length) w = addNews(w, shortNews);
+    played = [...comps.values()].flatMap((c) => c.fixtures.filter((f) => results[f.id]));
+    // Einnahmen/Ausgaben der Spiele, Spieltagsaktionen
+    for (const f of played) w = bookFixture(w, f, forecasts.get(f.id)!);
+    // Moral und Chemie
+    const games = played.map((f) => ({ fixture: f, result: results[f.id] }));
+    w = updateAfterGames(w, games);
+    // Fitness, Form und Taktik-Eingespieltheit
+    w = updateCondition(w, games);
+    w = gameInjuries(w, games, date);
+    w = serveSuspensions(w, played);
+    w = updateMoods(w, games);
+    w = updateFamiliarity(w, played);
+  } else {
+    w = { ...w, date };
+  }
+  // Scouting: Spiele gegen den Verein sofort, die Scouts rechnen ihre Tage montags und an Spieltagen ab
+  if (played.length || mondayOf(date) === date) w = updateScouting(w, date, played.map((f) => ({ home: f.home, away: f.away, result: results[f.id] })));
+  // Markt (Entscheidungen täglich, KI-Runde montags, Monatsprüfungen beim Monatswechsel)
+  w = marketDay(w, prev);
+  // nächster Spieltag der Wettbewerbe (Serien, Playoff-Spiele)
+  w = prepareNextDay(w);
+  // Erholung über Nacht: Die Fitness erholt sich Tag für Tag
+  w = recoverFitness(w, 1);
+  if (played.length) {
+    // Aufstiegslizenz prüfen, sobald ein Wettbewerb entschieden ist (S-18)
+    w = reviewLicences(w);
+    // Social-Media-Feed der Manager-Vereine (rein darstellend)
+    w = runFeeds(w, date, played);
+  }
+  if (!seasonRunning(w)) w = finishSeason(w);
+  return { world: w, results };
+}
+
+/** Einen Tag weiter (Tagesbeginn + Tagesende). Während der Sommerpause ohne Wirkung (Sommer-Ablauf: `data/offseason.ts`). */
+export function advanceDay(world: World, preplayed: Record<string, MatchResult> = {}): { world: World; results: Record<string, MatchResult> } {
+  if (world.offseason || !seasonRunning(world)) return { world: finishSeason(world), results: {} };
+  return finishDay(world, preplayed);
+}
+
+/** Mehrere Tage am Stück, höchstens `days`; `stopAt` wird nach jedem Tag geprüft. */
+export function advanceDays(world: World, days: number, stopAt?: (w: World) => boolean, onDay?: (w: World) => void): World {
+  let w = world;
+  for (let i = 0; i < days; i++) {
+    if (w.offseason || !seasonRunning(w)) break;
+    w = advanceDay(w).world;
+    onDay?.(w);
+    if (stopAt?.(w)) break;
+  }
+  return w;
+}
+
 /**
- * Nächsten Spieltag bis zum Anpfiff vorbereiten (S-11/S-12): Training, Heilung und Ereignisse der Woche laufen,
- * KI-Vereine ersetzen Ausfälle; die Aufstellung des Managers bleibt unangetastet (Prüfung mit lineupIssues).
- * Ohne Wirkung, wenn der Spieltag schon vorbereitet ist; playDay setzt danach ohne Doppelung fort.
+ * Nächsten Spieltag spielen: Tage ohne Spiele laufen durch, dann der nächste Tag mit Spielen (irgendeiner Liga).
+ * Bereits (z. B. live) gespielte Partien können übergeben werden. Gibt die neue Welt und alle Ergebnisse des Spieltags zurück.
+ */
+export function playDay(world: World, preplayed: Record<string, MatchResult> = {}): { world: World; results: Record<string, MatchResult> } {
+  let w = world;
+  for (let i = 0; i < 400; i++) {
+    if (w.offseason || !seasonRunning(w)) return { world: finishSeason(w), results: {} };
+    const r = advanceDay(w, preplayed);
+    w = r.world;
+    if (Object.keys(r.results).length) return r;
+  }
+  return { world: w, results: {} };
+}
+
+/**
+ * Nächsten Spieltag bis zum Anpfiff vorbereiten (S-11/S-12): Tage ohne Spiele laufen durch, dann der Tagesbeginn
+ * des Spieltags (Training, Heilung, Termine); KI-Vereine ersetzen Ausfälle, die Aufstellung des Managers bleibt
+ * unangetastet (Prüfung mit lineupIssues). Ohne Wirkung, wenn der Spieltag schon vorbereitet ist.
  */
 export function prepareMatchday(world: World): World {
-  const w = prepareNextDay(world);
-  const date = nextMatchDay(w);
-  if (!date || w.prepared === date) return w;
-  return coverInjuries(beforeKickoff(w, date), date, { human: false });
+  let w = normalizeLegacy(prepareNextDay(world));
+  const target = nextMatchDay(w);
+  if (!target) return w;
+  for (let i = 0; i < 400 && addDays(w.date, 1) < target; i++) {
+    if (w.offseason || !seasonRunning(w)) return w;
+    w = advanceDay(w).world;
+  }
+  if (w.prepared === target) return w;
+  return coverInjuries(prepareDay(w), target, { human: false });
+}
+
+/**
+ * „Weiter bis zum nächsten Ereignis“ (Einzelspieler): Tage laufen, bis für den Verein etwas ansteht –
+ * das eigene Spiel (Halt vor dem Anpfiff, Tagesbeginn gelaufen: Aufstellung, Live oder Sofort),
+ * eine neue offene Entscheidung (Haltepunkt) oder das Saisonende. `onDay` meldet jeden Tag (Animation).
+ */
+export function advanceToNextEvent(world: World, clubId: string, onDay?: (w: World) => void): World {
+  let w = world;
+  for (let i = 0; i < 400; i++) {
+    if (w.offseason || !seasonRunning(w)) break;
+    const next = addDays(normalizeLegacy(w).date, 1);
+    const own = fixturesOfClub(w, clubId).some((f) => !f.result && f.date === next);
+    if (own) {
+      w = prepareMatchday(w);
+      onDay?.(w);
+      break;
+    }
+    const before = !!openDecisions(w, clubId).length;
+    w = advanceDay(w).world;
+    onDay?.(w);
+    if (!before && openDecisions(w, clubId).length) break;
+  }
+  return w;
 }
 
 /**

@@ -1,10 +1,12 @@
 import type { World } from '@ehm/schema';
-import { simulateMatch, playDay, playDays, nextFixtureOf, type MatchInput, type MatchResult, humanComp, compOf } from '@ehm/core';
+import { simulateMatch, playDay, playDays, nextFixtureOf, type MatchInput, type MatchResult, humanComp, compOf, advanceToNextEvent, advanceDay } from '@ehm/core';
 
 export type WorkerRequest =
   | { type: 'match'; input: MatchInput }
   | { type: 'day'; world: World; preplayed: Record<string, MatchResult> }
-  | { type: 'days'; world: World; count: number; untilOwnGameOf?: string; untilRegularEnd?: boolean; askLineupOf?: string; coverLineupOf?: string };
+  | { type: 'days'; world: World; count: number; untilOwnGameOf?: string; untilRegularEnd?: boolean; askLineupOf?: string; coverLineupOf?: string }
+  | { type: 'next'; world: World; clubId: string }
+  | { type: 'oneDay'; world: World };
 
 export type WorkerResponse =
   | { type: 'match'; result: MatchResult }
@@ -24,6 +26,8 @@ self.onmessage = (e: MessageEvent<WorkerRequest>) => {
 function handle(req: WorkerRequest, post: (r: WorkerResponse) => void) {
   if (req.type === 'match') post({ type: 'match', result: simulateMatch(req.input) });
   if (req.type === 'day') post({ type: 'world', world: playDay(req.world, req.preplayed).world });
+  if (req.type === 'next') post({ type: 'world', world: advanceToNextEvent(req.world, req.clubId) });
+  if (req.type === 'oneDay') post({ type: 'world', world: advanceDay(req.world).world });
   if (req.type === 'days') {
     const world = playDays(req.world, req.count, (w) => {
       const c = humanComp(w);
