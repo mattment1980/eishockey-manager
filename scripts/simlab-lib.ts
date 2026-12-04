@@ -65,6 +65,18 @@ export async function pool<T, R>(tasks: T[], n: number, run: (t: T) => Promise<R
   return out;
 }
 
+/**
+ * Würfeltabelle laden (`pnpm simlab eichen`). Passt sie nicht mehr zum Stand der Engine, gibt es einen Hinweis – gerechnet wird trotzdem,
+ * denn für Wirtschaftsfragen reicht eine Tabelle, die die Engine ungefähr trifft.
+ */
+export function loadCalibration(): Record<string, unknown> {
+  const file = join(ROOT, 'packages/sim/calibration.json');
+  if (!existsSync(file)) throw new Error('Keine Würfeltabelle gefunden – zuerst `pnpm simlab eichen` (oder mit --spiele engine rechnen).');
+  const cal = JSON.parse(readFileSync(file, 'utf8')) as { engineStand: string; levels: Record<string, unknown> };
+  if (cal.engineStand !== engineStand()) console.log('Hinweis: Die Würfeltabelle passt nicht mehr zum Stand der Engine (`pnpm simlab eichen`, rund 2–5 Minuten).');
+  return cal.levels;
+}
+
 export const fmt = (v: number, d = 2) => (Number.isFinite(v) ? v.toFixed(d).replace('.', ',') : '–');
 export const sign = (v: number, d = 2) => (Number.isFinite(v) ? (v > 0 ? '+' : '') + fmt(v, d) : '–');
 

@@ -161,7 +161,7 @@ export function reportOf(res: MatchResult, byId: Map<string, Player>): Pick<NonN
 
 function record(comp: Competition, fixture: Fixture, res: MatchResult, byId: Map<string, Player>, temps: Player[] = [], input?: MatchInput, keepGrades = false) {
   // Spielernoten (L-02, rein darstellend): Saisonschnitt für alle, Einzelnoten nur in Ligen mit Manager-Verein
-  const grades = input ? gradeMatch(res, [input.home.plan, input.away.plan], (id) => byId.get(id)?.position) : {};
+  const grades = input && !res.synthetic ? gradeMatch(res, [input.home.plan, input.away.plan], (id) => byId.get(id)?.position) : {};
   const withTemps = temps.length ? new Map([...byId, ...temps.map((p) => [p.id, p] as const)]) : byId;
   const teamLine = (t: MatchResult['teamStats'][number]) => ({
     att: t.shotAttempts, pim: t.pim, pp: t.powerPlays, ppg: t.powerPlayGoals, shg: t.shortHandedGoals,
@@ -263,7 +263,11 @@ export function prepareDay(world: World): World {
 }
 
 /** Tagesende: Spiele des vorbereiteten Tages (bereits live gespielte Partien können übergeben werden), Markt, Erholung */
-export function finishDay(world: World, preplayed: Record<string, MatchResult> = {}): { world: World; results: Record<string, MatchResult> } {
+/** Austauschbare Spielfunktion (Simulationsumgebung): statt der Engine z. B. ein gewürfeltes Ergebnis (`quickResult` in `packages/sim`) */
+export type MatchPlayer = (input: MatchInput, ctx: { world: World; fixture: Fixture }) => MatchResult;
+export interface DayOptions { play?: MatchPlayer }
+
+export function finishDay(world: World, preplayed: Record<string, MatchResult> = {}, opts: DayOptions = {}): { world: World; results: Record<string, MatchResult> } {
   let w = prepareDay(world);
   const prev = w.date;
   const date = w.prepared!;
@@ -296,7 +300,7 @@ export function finishDay(world: World, preplayed: Record<string, MatchResult> =
       for (const f0 of x.games) {
         const f = comp.fixtures.find((y) => y.id === f0.id)!;
         const input = matchInputFor(w, f, forecasts.get(f.id)!.homeEdge);
-        const res = preplayed[f.id] ?? simulateMatch(input);
+        const res = preplayed[f.id] ?? (opts.play ? opts.play(input, { world: w, fixture: f }) : simulateMatch(input));
         results[f.id] = res;
         const temps = [...input.home.players, ...input.away.players].filter((p) => isTemp(p.id));
         record(comp, f, res, byId, temps, input, gradesKept.has(x.c.leagueId));
@@ -343,9 +347,9 @@ export function finishDay(world: World, preplayed: Record<string, MatchResult> =
 }
 
 /** Einen Tag weiter (Tagesbeginn + Tagesende). Während der Sommerpause ohne Wirkung (Sommer-Ablauf: `data/offseason.ts`). */
-export function advanceDay(world: World, preplayed: Record<string, MatchResult> = {}): { world: World; results: Record<string, MatchResult> } {
+export function advanceDay(world: World, preplayed: Record<string, MatchResult> = {}, opts: DayOptions = {}): { world: World; results: Record<string, MatchResult> } {
   if (world.offseason || !seasonRunning(world)) return { world: finishSeason(world), results: {} };
-  return finishDay(world, preplayed);
+  return finishDay(world, preplayed, opts);
 }
 
 /** Mehrere Tage am Stück, höchstens `days`; `stopAt` wird nach jedem Tag geprüft. */
@@ -364,11 +368,11 @@ export function advanceDays(world: World, days: number, stopAt?: (w: World) => b
  * Nächsten Spieltag spielen: Tage ohne Spiele laufen durch, dann der nächste Tag mit Spielen (irgendeiner Liga).
  * Bereits (z. B. live) gespielte Partien können übergeben werden. Gibt die neue Welt und alle Ergebnisse des Spieltags zurück.
  */
-export function playDay(world: World, preplayed: Record<string, MatchResult> = {}): { world: World; results: Record<string, MatchResult> } {
+export function playDay(world: World, preplayed: Record<string, MatchResult> = {}, opts: DayOptions = {}): { world: World; results: Record<string, MatchResult> } {
   let w = world;
   for (let i = 0; i < 400; i++) {
     if (w.offseason || !seasonRunning(w)) return { world: finishSeason(w), results: {} };
-    const r = advanceDay(w, preplayed);
+    const r = advanceDay(w, preplayed, opts);
     w = r.world;
     if (Object.keys(r.results).length) return r;
   }

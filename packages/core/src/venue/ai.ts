@@ -131,7 +131,8 @@ export function aiVenueSummer(world: World): World {
     }
   }
   for (const c0 of world.clubs) {
-    if (c0.controller.type !== 'ai' || !c0.matchplan) continue;
+    // Strategie „kein Ausbau“ (Simulationsumgebung): keine Bauwünsche
+    if (c0.controller.type !== 'ai' || !c0.matchplan || c0.controller.policy?.venue === 'none') continue;
     const rng = new Rng(`${world.seed}:halle:${world.season}:${c0.id}`);
     let n = 0;
     for (const o of aiVenueWishes(w, c0, rng)) {

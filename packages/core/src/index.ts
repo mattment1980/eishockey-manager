@@ -4,6 +4,8 @@ export * from './lineup.ts';
 export * from './season.ts';
 export * from './engine/types.ts';
 export { simulateMatch } from './engine/match.ts';
+export { emptyTeamStats } from './engine/state.ts';
+export * from './policy.ts';
 export { C as ENGINE_CONSTANTS } from './engine/constants.ts';
 export * from './competition.ts';
 export * from './calendar.ts';

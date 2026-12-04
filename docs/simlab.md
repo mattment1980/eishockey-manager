@@ -2,7 +2,7 @@
 
 Werkzeug für das Balancing: Welten über viele Saisons parallel rechnen, eine Variante von Stellschrauben gegen die Basis vergleichen. Konzept und Begründung im Claude-Projekt: `simulationsumgebung-v2.md`, `simulationsumgebung-v2-nachtrag.md`, Prüfbericht `simulationsumgebung-review.md`.
 
-**Stand: Lieferungen 1 bis 3 von 6** (04.12.2026). Fertig sind der Läufer mit Stellschrauben-Mechanik, Zielwerten und Statistik (1), der Tempo-Umbau des Tagesablaufs zum größeren Teil (2: ohne Engine rund 12 s statt 21 s je Saison) und das Spiel-Labor mit Würfeltabelle (3). Es folgen: 4 gewürfelte Ergebnisse im Welt-Lauf und Strategien, 5 Vereins-Rechner (Plan gegen Ist), 6 HTML-Dashboard und Entfernen des alten Labors. Bis Lieferung 6 bleibt das alte Labor (`scripts/labor.ts`, Entwickler-Labor im Browser) nutzbar.
+**Stand: Lieferungen 1 bis 4 von 6** (04.12.2026). Fertig sind der Läufer mit Stellschrauben-Mechanik, Zielwerten und Statistik (1), der Tempo-Umbau des Tagesablaufs zum größeren Teil (2), das Spiel-Labor mit Würfeltabelle (3) sowie gewürfelte Spielergebnisse im Welt-Lauf und Vereinsstrategien (4). Es folgen: 5 Vereins-Rechner (Plan gegen Ist), 6 HTML-Dashboard und Entfernen des alten Labors. Bis Lieferung 6 bleibt das alte Labor (`scripts/labor.ts`, Entwickler-Labor im Browser) nutzbar.
 
 ## Aufruf
 
@@ -73,6 +73,61 @@ Stand 04.12.2026: Steigung 0,55–0,60 je Stärkepunkt in allen drei Ligen; bei 
 
 Die Tabelle gehört zum Stand der Engine (`engineStand` in der Datei: Prüfsumme über `core/src/engine`, `ratings.ts`, `lineup.ts`, `config/engine.ts`). `pnpm check:full` meldet, wenn sie nicht mehr passt; dann `pnpm simlab eichen` (rund 2–5 Minuten). Der Hinweis bricht die Prüfung nicht ab, weil die Tabelle das Spiel selbst nicht berührt.
 
+## Gewürfelte Spielergebnisse (`--spiele wuerfel`)
+
+Für Wirtschaftsfragen muss nicht jedes Spiel durch die Engine. Mit `--spiele wuerfel` nimmt der Welt-Lauf Sieger und Ergebnis aus der Würfeltabelle; eine Saison aller Ligen rechnet damit rund doppelt so schnell (gemessen 17 s statt 32 s je Kern).
+
+- **Was bleibt wie im Spiel:** der ganze Tagesablauf (Zuschauer, Kasse, Markt, Training, Verletzungen, Müdigkeit, Moral, Fanstimmung). Die Stärke der Aufstellung des Tages bestimmt die Siegchance; fehlen Verletzte, sinkt sie.
+- **Was nur grob ist:** die Spielerstatistik (Tore und Vorlagen nach Eiszeit, Eiszeit nach den Anteilen der Reihen, Schüsse pauschal). Spielernoten gibt es nicht.
+- **Was fehlt:** Taktik, Tagesform, Chemie und Strafen wirken nicht auf das Ergebnis. Wer das untersucht, rechnet mit der Engine.
+- **Abgleich** (je zwei Welten, eine Saison): Tore, Heimsiege, Verlängerungen, Punkte der Besten und Schlechtesten, Verletzungen, Fitness und Jahresüberschuss liegen gewürfelt im Streubereich der Engine-Saisons.
+- Die Kennzahlen der Spiele (Tore, Verlängerungen …) zeigen in so einem Lauf die Würfeltabelle, nicht die Engine.
+
+Technik: `finishDay`, `advanceDay` und `playDay` in `core/matchday.ts` nehmen eine Spielfunktion (`DayOptions.play`); `quickResult` in `packages/sim/src/match/quick.ts` liefert ein Ergebnis mit dem Kennzeichen `synthetic`. Ohne Spielfunktion rechnet die Engine wie bisher.
+
+## Vereinsstrategien (`pnpm simlab strategie`)
+
+Prüft, ob sich Entscheidungen eines Vereins langfristig lohnen. Derselbe Verein rechnet in derselben Welt je einmal mit jeder Strategie; verglichen wird gepaart je Welt gegen eine Bezugsstrategie.
+
+```
+pnpm simlab strategie                       alle fertigen Strategien gegen nur-gehaelter (Prüfung „nur Gehälter“)
+pnpm simlab strategie --lage arm,mittel,reich --welten 8 --saisons 15
+pnpm simlab strategie kontrolle '{"name":"sparfuchs","office":"min","salary":0.9}' --basis kontrolle
+pnpm simlab strategie --liste
+```
+
+| Strategie | Bedeutung |
+|---|---|
+| `nur-gehaelter` | Nachwuchs, Halle, Geschäftsstelle und Personal auf dem Minimum; was das spart, erhöht den Gehaltsrahmen |
+| `plus-nachwuchs`, `plus-stadion`, `plus-geschaeftsstelle`, `plus-personal` | wie `nur-gehaelter`, aber eine Investition wie die KI |
+| `kontrolle` | alles wie die KI |
+
+Eine eigene Strategie ist ein JSON mit `name` und beliebigen dieser Felder; was fehlt, entscheidet die KI:
+
+| Feld | Wert | Wirkung |
+|---|---|---|
+| `youth` | `"min"` | Akademie auf das Nötigste (einfache Ausrüstung, kein Wohnraum, kein Leistungszentrum, keine Übungsleiter), kein Ausbau, Stufe „sparsam“, kein Mindestbetrag der KI |
+| `venue` | `"none"` | keine Bauwünsche im Sommer und im Winter; Lizenzauflagen der Liga werden weiter erfüllt |
+| `office` | `"min"` | Vertrieb, Marketing, Fanbetreuung, Verwaltung sparsam, kein Medienteam, keine Läden; Reisen, Ausrüstung und Sicherheit wählt die KI |
+| `staff` | `"min"` | nur Cheftrainer, Arzt, Physiotherapeut, Athletiktrainer |
+| `salary` | Zahl 0,3–2 | Faktor auf den Gehaltsrahmen der Saisonplanung |
+
+| Option | Standard | Bedeutung |
+|---|---|---|
+| `--basis` | `nur-gehaelter` | Bezugsstrategie |
+| `--lage` | `mittel` | welcher Verein je Ligaebene: `arm` (unteres Fünftel nach Etat), `mittel`, `reich` (oberes Fünftel); mehrere mit Komma |
+| `--welten`, `--saisons` | 8, 15 | Umfang |
+| `--spiele` | `wuerfel` | `engine` rechnet jedes Spiel mit der Engine |
+| `--param` | – | Stellschrauben als JSON für alle Läufe |
+
+Ein Lauf je Strategie, Welt und Lage; darin bekommt ein Verein je Ligaebene die Strategie (die Ligen hängen nur über Markt und Auf-/Abstieg zusammen). Sechs Strategien × acht Welten × 15 Saisons sind 720 Saisons, auf acht Kernen etwa eine halbe Stunde. Fertige Läufe liegen je Code-Stand im Zwischenspeicher: Ein abgebrochener oder um eine Strategie erweiterter Lauf rechnet nur das Fehlende.
+
+Der Bericht zeigt je Lage und Startliga den Verlauf in drei Abschnitten (Saison 1–3, Mitte, letztes Drittel) für Platz in der Pyramide (1 = Erster der Liga 1), Kaderstärke, Jahresüberschuss, Kontostand, Ertrag und Fanbasis, jeweils mit Unterschied zur Bezugsstrategie und 95-%-Intervall, dazu die Saison, ab der eine Strategie bis zum Schluss vorn liegt.
+
+**Prüfung „nur Gehälter“ gilt als bestanden, wenn** `nur-gehaelter` in den ersten Saisons sportlich vorn liegt, jede einzelne Investition spätestens nach etwa 8–10 Saisons aufholt und `kontrolle` am Ende klar vorn liegt. Die Schwellen legt Matthias fest, sobald die ersten Verläufe vorliegen.
+
+Technik: Die Strategie steht als Daten am Verein (`club.controller.policy`, Schema `AiPolicySchema`, optionales Feld, kein neues Spielstand-Format). Die Entscheidungsstellen der KI fragen `policyOf` (`core/policy.ts`): Saisonplanung (`economy.ts`), Betrieb (`business/ai.ts`), Halle (`venue/ai.ts`, `business/surplus.ts`), Nachwuchskosten (`costs.ts`), Akademie (`data/academy.ts`), Personal (`data/generator.ts`). `LAB.applyPolicies` setzt die Strategie in der Startwelt sofort um. Im normalen Spiel hat kein Verein eine Strategie.
+
 ## Regeln
 
 - **Ein Worker rechnet genau eine Variante.** Die Stellschrauben werden gesetzt, bevor die Welt erzeugt wird, und nie zurückgenommen (`packages/sim/src/overrides.ts`). Der Weltgenerator hängt selbst an Stellschrauben; eine Welt aus der Basis darf deshalb nie für eine Variante weiterverwendet werden.
@@ -106,6 +161,10 @@ Eine Quelle für alle Auswertungen: `T` in `packages/data/src/lab/analyse.ts` (i
 | `packages/sim/calibration.json` | gespeicherte Würfeltabelle |
 | `scripts/simlab.ts` | Befehl für Welt-Läufe: verteilen, Bericht schreiben |
 | `scripts/simlab-spiel.ts` | Befehle `spiel` und `eichen` |
+| `packages/sim/src/match/quick.ts` | gewürfeltes Spielergebnis mit grober Statistik (`quickResult`, `quickPlayer`) |
+| `packages/sim/src/strategy.ts` | fertige Strategien, Auswahl der Vereine, Lauf und Auswertung |
+| `packages/data/src/lab/policy.ts` | Strategie in der Startwelt umsetzen |
+| `scripts/simlab-strategie.ts` | Befehl `strategie` |
 | `scripts/simlab-lib.ts` | gemeinsame Teile: Code-Stand, Worker-Bündel (esbuild), Verteilen |
 | `packages/data/src/lab/run.ts` | Kennzahlen je Saison sammeln (noch aus dem alten Labor) |
 

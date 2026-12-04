@@ -190,6 +190,11 @@ function trimToTarget(club: Club, season: number): Club {
   return c;
 }
 
+/** Akademie auf das Nötigste: einfache Ausrüstung, kein Wohnraum, kein Leistungszentrum, keine Übungsleiter (Eisflächen und laufende Raten bleiben) */
+export function trimAcademyToMin(club: Club): Club {
+  return withAc(club, { equipment: 'basic', housing: 'none', center: 0, helpers: 0 });
+}
+
 /** Erstmaliger Aufbau (neue Welt, alter Spielstand): Ausstattung, Ruf, KI-Stärken, Stufen, Ligen; danach Kader der Manager-Vereine */
 export function ensureAcademy(world: World): World {
   let w = world;
@@ -375,7 +380,10 @@ function aiAcademy(world: World, club: Club, season: number, rng: Rng): World {
   const over = c.finances.balance / Math.max(1, c.finances.budget) - A.AI_SURPLUS_FROM;
   const target = youthTarget(c) * Math.min(A.AI_SURPLUS_MAX, 1 + Math.max(0, over) * A.AI_SURPLUS_PER);
   const cost = academyCost(c, season).total;
-  if (c.finances.balance < -0.05 * c.finances.budget || cost > target * A.AI_DOWN) {
+  if (c.controller.policy?.youth === 'min') {
+    // Strategie „Nachwuchs auf dem Minimum“ (Simulationsumgebung): Betrieb auf das Nötigste, kein Ausbau
+    c = trimAcademyToMin(c);
+  } else if (c.finances.balance < -0.05 * c.finances.budget || cost > target * A.AI_DOWN) {
     // Abbau ohne Bauten: Ausrüstung, Übungsleiter, Gastfamilien – S-02b (Langzeit-Test 03.12.2026): nach einem Abstieg blieb die Akademie
     // der höheren Liga stehen und fraß bis zur Hälfte des Etats; jetzt wird der Betrieb im selben Sommer bis zum Kostenziel zurückgefahren
     if (cost > target * A.AI_DOWN) c = trimToTarget(c, season);

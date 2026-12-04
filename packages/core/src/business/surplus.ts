@@ -25,6 +25,7 @@ export function aiSurplusSpend(world: World): World {
     if (raise > 0) w = updateClub(w, c0.id, (c) => ({ ...c, finances: { ...c.finances, salaryBudget: c.finances.salaryBudget + raise } }));
     // 2. Rest als Eigenmittel in die Halle
     let rest = excess - raise;
+    if (c0.controller.policy?.venue === 'none') continue;
     const rng = new Rng(`${world.seed}:winterbau:${world.date}:${c0.id}`);
     for (const o of aiVenueWishes(w, w.clubs.find((c) => c.id === c0.id)!, rng)) {
       if (o.operatorOnly || o.cost > rest) continue;

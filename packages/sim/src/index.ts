@@ -10,6 +10,8 @@ export * from './match/teams.ts';
 export * from './match/play.ts';
 export * from './match/curve.ts';
 export * from './match/kpis.ts';
+export * from './match/quick.ts';
+export * from './strategy.ts';
 import { LAB } from '@ehm/data';
 
 /** Zielwerte – eine Quelle für alle Auswertungen (liegt bis Lieferung 6 in `data/lab/analyse.ts`) */
