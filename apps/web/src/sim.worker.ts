@@ -1,4 +1,5 @@
 import type { World } from '@ehm/schema';
+import { advanceSummerToNext, offseasonDay } from '@ehm/data';
 import { simulateMatch, playDay, playDays, nextFixtureOf, type MatchInput, type MatchResult, humanComp, compOf, advanceToNextEvent, advanceDay } from '@ehm/core';
 
 export type WorkerRequest =
@@ -6,7 +7,9 @@ export type WorkerRequest =
   | { type: 'day'; world: World; preplayed: Record<string, MatchResult> }
   | { type: 'days'; world: World; count: number; untilOwnGameOf?: string; untilRegularEnd?: boolean; askLineupOf?: string; coverLineupOf?: string }
   | { type: 'next'; world: World; clubId: string }
-  | { type: 'oneDay'; world: World };
+  | { type: 'oneDay'; world: World }
+  | { type: 'summerNext'; world: World; clubId: string }
+  | { type: 'summerDay'; world: World };
 
 export type WorkerResponse =
   | { type: 'match'; result: MatchResult }
@@ -28,6 +31,8 @@ function handle(req: WorkerRequest, post: (r: WorkerResponse) => void) {
   if (req.type === 'day') post({ type: 'world', world: playDay(req.world, req.preplayed).world });
   if (req.type === 'next') post({ type: 'world', world: advanceToNextEvent(req.world, req.clubId) });
   if (req.type === 'oneDay') post({ type: 'world', world: advanceDay(req.world).world });
+  if (req.type === 'summerNext') post({ type: 'world', world: advanceSummerToNext(req.world, req.clubId) });
+  if (req.type === 'summerDay') post({ type: 'world', world: offseasonDay(req.world) });
   if (req.type === 'days') {
     const world = playDays(req.world, req.count, (w) => {
       const c = humanComp(w);

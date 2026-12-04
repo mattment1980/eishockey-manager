@@ -2,7 +2,9 @@
 import { describe, it, expect } from 'vitest';
 import type { World } from '@ehm/schema';
 import { advanceDay, advanceDays, playDay, prepareMatchday, addDays, mondayOf, humanClub } from '@ehm/core';
-import { human60 } from './fixtures.ts';
+import { human60, humanSeason } from './fixtures.ts';
+import { offseasonDay, advanceOffseason, offseasonPhase, milestoneDate } from '@ehm/data';
+import { OFFSEASON_PHASES } from '@ehm/core';
 
 /** Speichern und Laden zwischen zwei Klicks nachstellen */
 const roundtrip = (w: World): World => JSON.parse(JSON.stringify(w));
@@ -57,5 +59,22 @@ describe('Tagesschritt', () => {
     expect(w.clubs.find((c) => c.id === club.id)!.events.plan.length).toBe(1);
     w = advanceDay(w).world; // Do
     expect(done(w)).toBe(true);
+  });
+
+  it('Sommerpause (Z-2): Tag für Tag = Phase am Stück, Termine nach Ankern', () => {
+    const start = humanSeason();
+    expect(offseasonPhase(start)).toBe(0);
+    // Saisonbilanz: Dienstag nach der Ligagala (Samstag nach dem letzten Finale)
+    const review = milestoneDate(start, 1)!;
+    expect(new Date(`${review}T12:00:00Z`).getUTCDay()).toBe(2);
+    expect(review > start.date).toBe(true);
+    // Kaderplanung frühestens am Tag nach der Saisonbilanz
+    expect(milestoneDate(start, 2)! > review).toBe(true);
+    const phase = advanceOffseason(start);
+    let days = start;
+    for (let i = 0; i < 200 && offseasonPhase(days) === 0; i++) days = roundtrip(offseasonDay(days));
+    expect(OFFSEASON_PHASES[offseasonPhase(phase)!].id).toBe('review');
+    expect(days.date).toBe(review);
+    expect(JSON.stringify(days) === JSON.stringify(phase)).toBe(true);
   });
 });

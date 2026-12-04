@@ -1,6 +1,7 @@
-import { restructureStatus, OFFSEASON_PHASES, phaseDate, regularTable, formatDate, youthOf, TEST, pressQuestions, expiringStaff, compOf, importSurplus } from '@ehm/core';
+import { restructureStatus, OFFSEASON_PHASES, phaseDate, regularTable, formatDate, youthOf, TEST, pressQuestions, expiringStaff, compOf, importSurplus, addDays } from '@ehm/core';
 import { PageHelp } from '../../guide.tsx';
-import { offseasonPhase } from '@ehm/data';
+import { offseasonPhase, milestoneDate, galaDate } from '@ehm/data';
+import { simSummerNext, simSummerDay } from '../../worker.ts';
 import { useStore } from '../../store.tsx';
 import { Crest } from '../../components/Crest.tsx';
 import { FamiliaritySummary } from '../lineup/Tactics.tsx';
@@ -41,7 +42,7 @@ interface Task { label: string; done: boolean; note?: string; action?: { label: 
 
 /** Sommerpause als eigener Spielmodus: Kopfleiste, Sommerkalender, Aufgaben je Phase, Inhalte der Phase */
 export function Offseason() {
-  const { world, club, clubById, players, advanceOffseason, coachTalks, coachPlanTests, playTest, countFanVote, coachPlans, coachYouth } = useStore();
+  const { world, club, clubById, players, simulate, simulating, ticker, coachTalks, coachPlanTests, playTest, countFanVote, coachPlans, coachYouth } = useStore();
   const phase = offseasonPhase(world) ?? 0;
   const testDay = world.offseason?.testDay;
   const [showTests, setShowTests] = useState(false);
@@ -59,7 +60,10 @@ export function Offseason() {
   const ph = OFFSEASON_PHASES[phase];
   const next = OFFSEASON_PHASES[phase + 1];
   const oldSeason = ph.newSeason ? world.season - 1 : world.season;
-  const nextLabel = next ? `Weiter: ${next.name}` : 'Saison starten';
+  // Sommerpause in Tagen (Z-2): nächster Meilenstein mit Datum
+  const target = milestoneDate(world, phase + 1);
+  const nextDay = addDays(world.date, 1);
+  const nextLabel = next ? 'Weiter bis zum nächsten Ereignis' : 'Saison starten';
   const shown = viewing ?? (reports[ph.id] ? ph.id : null);
   const shownPhase = OFFSEASON_PHASES.find((p) => p.id === shown);
   const firstGame = ph.newSeason ? comp.fixtures.find((f) => f.day === 1)?.date : null;
@@ -122,10 +126,18 @@ export function Offseason() {
     tasks.push({ label: 'Reihen und Taktik für die Saison einstellen', done: true, note: 'spielen sich im Trainingslager und in den Testspielen ein' });
   }
   const openTasks = tasks.filter((t) => !t.done);
-  const onNext = () => { if (openTasks.length && !confirm) { setConfirm(true); return; } setConfirm(false); advanceOffseason(); };
+  // Erreicht der Schritt den nächsten Meilenstein, übernehmen offene Aufgaben Co-Trainer und Vorstand – vorher nachfragen
+  const testBefore = (world.offseason?.tests ?? []).some((t) => !t.result && t.date > nextDay && (!target || t.date < target));
+  const go = (oneDay: boolean) => {
+    const reaches = !target || (oneDay ? nextDay >= target : !testBefore);
+    if (reaches && openTasks.length && !confirm) { setConfirm(true); return; }
+    setConfirm(false);
+    void simulate((w) => (oneDay ? simSummerDay(w) : simSummerNext(w, club.id)));
+  };
+  const onNext = () => go(false);
 
   // Sommerkalender: Phasen als Kacheln mit Datum, Testspielen und Status
-  const start = (i: number) => phaseDate(oldSeason, i);
+  const start = (i: number) => (i > phase ? milestoneDate(world, i) : i === phase && ph.date ? (phase > 0 ? milestoneDate(world, i) ?? phaseDate(oldSeason, i) : null) : phaseDate(oldSeason, i));
   const endOf = (i: number) => (i + 1 < OFFSEASON_PHASES.length ? phaseDate(oldSeason, i + 1) : comp.fixtures.find((f) => f.day === 1)?.date ?? null);
 
   return (
@@ -133,11 +145,12 @@ export function Offseason() {
       <div className="cockpit-bar" data-tour="so-bar">
         <div className="cockpit-title">
           <b>Sommerpause · {ph.name}</b>
-          <span className="muted small">Phase {phase + 1} von {OFFSEASON_PHASES.length} · {formatDate(world.date)}{firstGame ? ` · erster Spieltag ${formatDate(firstGame)}` : ''}</span>
+          <span className="muted small">heute {formatDate(ticker ?? world.date)}{next && target ? ` · als Nächstes: ${next.name} am ${formatDate(target)}` : ''}{phase === 0 && galaDate(world) ? ` · Ligagala ${formatDate(galaDate(world)!)}` : ''}{firstGame ? ` · erster Spieltag ${formatDate(firstGame)}` : ''}</span>
         </div>
         <div className="cockpit-actions">
           {openTasks.length > 0 && <span className="tag down" data-tip={openTasks.map((t) => t.label).join(' · ')}>{openTasks.length} {openTasks.length === 1 ? 'Aufgabe' : 'Aufgaben'} offen</span>}
-          <button className="btn primary" onClick={onNext}>{confirm ? 'Trotzdem weiter' : nextLabel}</button>
+          <button className="btn primary" onClick={onNext} disabled={simulating} data-tip="Die Tage laufen (Markt, Heilung, Baustellen) bis zum nächsten Termin der Sommerpause oder bis zu deinem nächsten Testspiel.">{confirm ? 'Trotzdem weiter' : simulating ? 'Tage laufen …' : nextLabel}</button>
+          {next && <button className="btn" onClick={() => go(true)} disabled={simulating} data-tip="Genau einen Tag weiter">1 Tag</button>}
         </div>
       </div>
       {confirm && <p className="alert small">Noch offen: {openTasks.map((t) => t.label).join(', ')}. Wenn du weitergehst, übernehmen Co-Trainer, Vorstand und Pressestelle mit Standardentscheidungen.</p>}
@@ -172,7 +185,7 @@ export function Offseason() {
       <section className="card phase-banner" data-tour="phase-banner">
         <Scene img={phaseImage(ph.id, off?.camp.choice)} className="card-scene tall" />
         <PageHelp id={`match.${ph.id}`} />
-        <div className="muted small">Phase {phase + 1} · {ph.date ? `ab ${formatDate(phaseDate(oldSeason, phase)!)}` : 'jetzt'}</div>
+        <div className="muted small">{phase === 0 ? 'Saisonende' : `seit ${formatDate(start(phase) ?? world.date)}`}</div>
         <h2>{ph.name}</h2>
         <p className="small">{ph.text}</p>
         {tasks.length > 0 && (
