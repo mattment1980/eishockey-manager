@@ -10,8 +10,46 @@ export const DEV = {
   FRUST_BELOW: 35, FRUST_RATE: 8,
   /** Anteil der Lücke zum Potenzial, der pro Jahr geschlossen wird (vor allen Faktoren) */
   YEAR_RATE: 0.19,
-  /** Anteil des Jahres, der auf die 8 Saisonmonate entfällt (Rest im Sommer) */
+  /** Anteil des Jahres, der auf die 8 Saisonmonate entfällt (Rest in den zwei Sommerschritten) */
   SEASON_SHARE: 0.3,
+  /**
+   * Z-3 – Entwicklung in zwei Schritten: Saisonbewertung (Exit-Gespräche, Eishockey-Werte) und Leistungstest am 01.08. (Athletik).
+   * REVIEW_WEIGHT: Gewicht der Saisonbewertung gegenüber der natürlichen Verteilung nach Attributen (1 = wie früher im
+   * gemeinsamen Sommerschritt). Der Leistungstest gleicht je Spieler aus, damit die Gesamtentwicklung je Jahr gleich bleibt.
+   * Spanne 0,8–1,3 (über 1: die Saison zählt mehr, der Sommer weniger).
+   */
+  REVIEW_WEIGHT: 1,
+  /** Grenzen des Ausgleichsfaktors im Leistungstest (Athletik), damit einzelne Werte nicht explodieren */
+  ATHLETIC_K_MIN: 0, ATHLETIC_K_MAX: 2.5,
+  /**
+   * S-23 – Leistung wirkt auf die Saisonbewertung (Entscheidung Matthias 04.12.2026: das Potenzial bleibt, wo es ist).
+   * Leistungswert = (Notenschnitt der Liga − eigener Schnitt) / GRADE_SPREAD (positiv = besser), höchstens ±GRADE_SCORE_MAX,
+   * nur ab GRADE_MIN_GAMES benoteten Spielen. Ohne Noten (Ligen ohne Manager-Verein): Leistung gegenüber der Rolle aus der
+   * Statistik ((Leistung − 1) × PERF_SCORE).
+   */
+  GRADE_MIN_GAMES: 15,
+  /** Notenabstand, der einem Leistungswert von 1 entspricht (Spanne 0,3–0,6) */
+  GRADE_SPREAD: 0.4,
+  GRADE_SCORE_MAX: 2,
+  PERF_SCORE: 1,
+  /** Wachstum der Saisonbewertung × (1 + GRADE_GROWTH × Leistungswert), begrenzt auf [GROWTH_MIN, GROWTH_MAX] */
+  GRADE_GROWTH: 0.25, GRADE_GROWTH_MIN: 0.5, GRADE_GROWTH_MAX: 1.5,
+  /** Zusätzlicher Zuwachs bei guter Leistung (interne Punkte je Leistungswert, auch nahe am Potenzial – darüber nie) */
+  GRADE_BONUS: 1.5,
+  /** Abbau der Eishockey-Werte × (1 − GRADE_DECLINE × Leistungswert), begrenzt – gute Saison schützt vor Abwertung (außer bei hohem Alter) */
+  GRADE_DECLINE: 0.35, GRADE_DECLINE_MIN: 0.3, GRADE_DECLINE_MAX: 1.5,
+  /** Ab diesem Leistungswert „Limit verschoben“ bzw. ab −Wert „Leistung nicht gebracht“ (Anzeige) */
+  VERDICT: 1.25,
+  /**
+   * Sommer-Motivation aus dem Exit-Gespräch (Matthias 04.12.2026): Moral aus Rückblick + Anliegen bestimmt, wie intensiv der
+   * Spieler im Sommer trainiert. Faktor = Antwort-Faktoren × (1 + DRIVE_PER_MORALE × Moral), negativ verstärkt durch Diva
+   * (× (1 + DRIVE_DIVA × Ausprägung)) und gedämpft durch Professionalität (× (DRIVE_PRO_BASE − DRIVE_PRO × Professionalität)).
+   * Wirkt im Leistungstest wie die Sommerform (Wachstum und – umgekehrt – Abbau).
+   */
+  DRIVE_PER_MORALE: 0.012,
+  DRIVE_DIVA: 1.5,
+  DRIVE_PRO_BASE: 1.4, DRIVE_PRO: 0.8,
+  DRIVE_MIN: 0.6, DRIVE_MAX: 1.35,
   /** Streuung der „Sommerform“ (log-normal, Mittelwert 1): wie gut ein Spieler den Sommer genutzt hat */
   SUMMER_FORM_SD: 0.55,
   SEASON_MONTHS: 8,

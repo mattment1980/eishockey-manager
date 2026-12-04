@@ -7,9 +7,10 @@ import { addNews } from './news.ts';
 import { humanClubIds } from './managers.ts';
 
 /**
- * Sommerpläne (Sommerpause, Phase „Kaderplanung“): Jeder Spieler bekommt für den Sommer einen Schwerpunkt –
- * für eine ganze Gruppe (Stürmer, Verteidiger, Torhüter) oder einzeln. Der Schwerpunkt verschiebt im großen
- * Sommerschritt, *welche* Attribute wachsen (Gewichte, normiert – die Gesamtentwicklung bleibt etwa gleich).
+ * Sommerpläne (Sommerpause, Exit-Gespräche): Jeder Spieler bekommt für den Sommer einen athletischen Schwerpunkt –
+ * für eine ganze Gruppe (Stürmer, Verteidiger, Torhüter) oder einzeln. Seit Z-3 wirken die Pläne nur noch im Leistungstest
+ * am 01.08. (Athletik) und verschieben dort, *welche* Athletik-Werte wachsen (normiert – der Zuwachs bleibt gleich).
+ * Technik und Spielverständnis entwickeln sich in der Saison und werden bei der Saisonbewertung abgerechnet.
  * „Regeneration“ wächst etwas weniger, dämpft dafür den Abbau älterer Spieler.
  *
  * Positionsumschulung: Ein Spieler lernt über Monate eine neue Position. Der Fortschritt steigt jeden
@@ -31,16 +32,13 @@ export interface SummerPlan {
 
 export const PLANS: SummerPlan[] = [
   { id: 'balanced', name: 'Ausgewogen', text: 'Normales Sommerprogramm ohne Schwerpunkt.', attrs: [], growth: 1, decline: 1 },
-  { id: 'kraft', name: 'Kraft', text: 'Kraftraum: Zweikämpfe, Checks, Schusshärte.', attrs: ['strength', 'bodyChecking', 'shotPower'], growth: 1, decline: 1 },
-  { id: 'speed', name: 'Schnelligkeit', text: 'Sprints und Koordination: Eislaufen und Wendigkeit.', attrs: ['skating', 'agility'], growth: 1, decline: 1 },
-  { id: 'technik', name: 'Technik', text: 'Skills-Coach: Scheibe, Pass, Abschluss, Bullys.', attrs: ['puckHandling', 'passing', 'shotAccuracy', 'faceoffs'], growth: 1, decline: 1 },
-  { id: 'defense', name: 'Defensivarbeit', text: 'Stellungsspiel, Stockarbeit und Schüsse blocken.', attrs: ['defPositioning', 'stickChecking', 'shotBlocking'], growth: 1, decline: 1 },
-  { id: 'kopf', name: 'Spielverständnis', text: 'Videostudium und Mentaltraining: Übersicht, Antizipation, Ruhe.', attrs: ['hockeyIQ', 'anticipation', 'composure'], growth: 1, decline: 1 },
-  { id: 'ausdauer', name: 'Ausdauer', text: 'Grundlagenausdauer und Einsatzbereitschaft.', attrs: ['stamina', 'workRate'], growth: 1, decline: 1 },
+  { id: 'kraft', name: 'Kraft', text: 'Kraftraum: Muskeln für Zweikämpfe und Checks.', attrs: ['strength'], growth: 1, decline: 1 },
+  { id: 'speed', name: 'Schnelligkeit', text: 'Sprints und Antritt: Eislaufen und Wendigkeit.', attrs: ['skating', 'agility'], growth: 1, decline: 1 },
+  { id: 'ausdauer', name: 'Ausdauer', text: 'Grundlagenausdauer für lange Wechsel und das dritte Drittel.', attrs: ['stamina'], growth: 1, decline: 1 },
+  { id: 'beweglich', name: 'Beweglichkeit', text: 'Koordination, Mobilität und Gleichgewicht.', attrs: ['agility'], growth: 1, decline: 1 },
   { id: 'erholung', name: 'Regeneration', text: 'Körper schonen: weniger Zuwachs, aber deutlich weniger Abbau – für ältere Spieler.', attrs: [], growth: 0.8, decline: 0.6 },
-  { id: 'g_reflex', name: 'Reflexe', text: 'Torwarttrainer: Reflexe, Fanghand, Stockhand, Beweglichkeit.', attrs: ['reflexes', 'glove', 'blocker', 'agility'], goalie: true, growth: 1, decline: 1 },
-  { id: 'g_technik', name: 'Torwarttechnik', text: 'Stellungsspiel, flache Schüsse, Abpraller, Scheibenspiel.', attrs: ['positioning', 'lowShots', 'reboundControl', 'puckPlaying'], goalie: true, growth: 1, decline: 1 },
-  { id: 'g_kopf', name: 'Konzentration', text: 'Mentaltraining für Torhüter: Konzentration und Ruhe.', attrs: ['concentration', 'composure'], goalie: true, growth: 1, decline: 1 },
+  { id: 'g_reflex', name: 'Reflexe', text: 'Torwarttrainer: Reaktion und schnelle Hände.', attrs: ['reflexes'], goalie: true, growth: 1, decline: 1 },
+  { id: 'g_beweglich', name: 'Beweglichkeit', text: 'Spagat, Butterfly, Seitwärtsbewegung.', attrs: ['agility'], goalie: true, growth: 1, decline: 1 },
 ];
 
 /** Gewicht der Schwerpunkt-Attribute (vor der Normierung) */
@@ -106,9 +104,7 @@ export function suggestPlan(world: World, p: Player): SummerPlan {
     if (!src) return 999;
     return x.attrs.reduce((a, k) => a + (src[k] ?? 100), 0) / x.attrs.length;
   };
-  // Nur Pläne, die zur Rolle passen: Verteidiger keine Technik-Offensive, Stürmer keine reine Defensivarbeit
-  const fits = cands.filter((x) => (g === 'D' ? x.id !== 'technik' : g === 'F' ? x.id !== 'defense' : true));
-  return [...fits].sort((a, b) => vals(a) - vals(b))[0] ?? PLANS[0];
+  return [...cands].sort((a, b) => vals(a) - vals(b))[0] ?? PLANS[0];
 }
 
 /** Co-Trainer setzt für alle Spieler ohne Plan seinen Vorschlag */

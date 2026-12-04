@@ -70,12 +70,19 @@ export const ExitTalkSchema = z.object({
   /** Ergebnis als Meldung */
   outcome: z.string().nullable().default(null),
   tone: z.enum(['good', 'mixed', 'bad', 'neutral']).default('neutral'),
-  /** Faktor auf den Sommer-Entwicklungsschritt (1 = neutral) */
-  dev: z.number().default(1),
-  /** Moral-Veränderung zum Saisonstart */
+  /** Sommer-Motivation aus dem Anliegen (Faktor, 1 = neutral) – wirkt auf den Leistungstest am 01.08. */
+  drive: z.number().default(1),
+  /** Moral-Veränderung zum Saisonstart (Anliegen) */
   startMorale: z.number().default(0),
   /** Antwort hat der Co-Trainer gegeben */
   byCoach: z.boolean().default(false),
+  /** Z-3: Rückblick auf die Saisonbewertung – Thema (z. B. „r_up“), Antwort, Ergebnis, Ton, Moral und Sommer-Motivation */
+  review: z.string().nullable().default(null),
+  reviewAnswer: z.string().nullable().default(null),
+  reviewOutcome: z.string().nullable().default(null),
+  reviewTone: z.enum(['good', 'mixed', 'bad', 'neutral']).default('neutral'),
+  reviewMorale: z.number().default(0),
+  reviewDrive: z.number().default(1),
 });
 export type ExitTalk = z.infer<typeof ExitTalkSchema>;
 
@@ -91,9 +98,14 @@ export const TestGameSchema = z.object({
 });
 export type TestGame = z.infer<typeof TestGameSchema>;
 
-/** Tag der Leistungstests: Ergebnis des Sommerschritts für den Verein des Managers */
+/**
+ * Entwicklungsbericht für den Verein des Managers (Z-3, zwei Schritte): Saisonbewertung (Eishockey-Werte, aufgedeckt mit den
+ * Exit-Gesprächen) bzw. Tag der Leistungstests am 01.08. (Athletik, aufgedeckt mit dem Combine).
+ */
 export const TestDaySchema = z.object({
   clubId: z.string(),
+  /** 'review' = Saisonbewertung, 'athletic' = Leistungstest am 01.08. */
+  kind: z.enum(['review', 'athletic']).default('athletic'),
   /** schon angesehen? */
   seen: z.boolean(),
   lines: z.array(z.object({
@@ -104,14 +116,23 @@ export const TestDaySchema = z.object({
     jump: z.boolean(),
     /** Veränderung je Attribut (intern), Torhüterwerte mit Präfix „g.“ */
     attrs: z.record(z.number()),
+    /** Saisonbewertung: Notenschnitt (null = zu wenige Noten) und Zahl der benoteten Spiele */
+    grade: z.number().nullable().default(null),
+    games: z.number().int().default(0),
+    /** Saisonbewertung: Leistung deutlich über bzw. unter dem Ligaschnitt */
+    verdict: z.enum(['limit', 'flop']).nullable().default(null),
+    /** Gründe als Kürzel (Anzeige: Kommentar des Trainers), z. B. „noten+“, „eiszeit-“, „alter“, „plan:kraft“, „motiviert“ */
+    reasons: z.array(z.string()).default([]),
   })),
 });
 export type TestDay = z.infer<typeof TestDaySchema>;
 
 /** Sommerpause eines Vereins (Z-2b, Zustand je Verein statt auf der Welt): Entscheidungen und Ergebnisse des Managers */
 export const ClubSummerSchema = z.object({
-  /** Tag der Leistungstests (Anzeige) */
+  /** Tag der Leistungstests am 01.08. (Athletik, Anzeige mit dem Combine) */
   testDay: TestDaySchema.optional(),
+  /** Saisonbewertung (Eishockey-Werte, Anzeige mit den Exit-Gesprächen) – Z-3 */
+  review: TestDaySchema.optional(),
   /** Kurzberichte je Phase (Schlüssel = Phasen-ID, z. B. „review“) */
   reports: z.record(PhaseReportSchema).default({}),
   /** Saison-Exit-Gespräche (Spieler-ID → Gespräch) */

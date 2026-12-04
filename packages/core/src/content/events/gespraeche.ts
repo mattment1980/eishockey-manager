@@ -55,7 +55,7 @@ export const GESPRAECHE_SPEC: TalkTopicSpec[] = [
     fallback: 'leader',
     answers: [
       { id: 'leader', label: 'Du bist unser Leitwolf', hint: 'Moral +, etwas weniger Abbau im Sommer', outcomes: [
-        { text: '{name} richtet sich auf – „dann gebe ich im Sommer nochmal alles“.', tone: 'good', startMorale: 5, dev: 1.06 },
+        { text: '{name} richtet sich auf – „dann gebe ich im Sommer nochmal alles“.', tone: 'good', startMorale: 5, drive: 1.06 },
       ] },
       { id: 'mentor', label: 'Kümmere dich um die Jungen', hint: 'gut für Mentoren und Teamplayer, Divas fühlen sich abgeschoben', outcomes: [
         { if: { trait: 'diva' }, text: '{name} fühlt sich aufs Abstellgleis geschoben.', tone: 'bad', startMorale: -5 },
@@ -63,7 +63,7 @@ export const GESPRAECHE_SPEC: TalkTopicSpec[] = [
       ] },
       { id: 'smaller', label: 'Deine Rolle wird kleiner', hint: 'ehrlich – trifft ihn je nach Charakter', outcomes: [
         { if: { proAbove: 0.7 }, text: '{name} nimmt es professionell: „Ich helfe, wo ich kann.“', tone: 'neutral', startMorale: -2 },
-        { text: '{name} ist enttäuscht – das hatte er sich anders vorgestellt.', tone: 'bad', startMorale: { base: -6, times: 'diva' }, dev: 0.95 },
+        { text: '{name} ist enttäuscht – das hatte er sich anders vorgestellt.', tone: 'bad', startMorale: { base: -6, times: 'diva' }, drive: 0.95 },
       ] },
     ],
   },
@@ -79,8 +79,8 @@ export const GESPRAECHE_SPEC: TalkTopicSpec[] = [
         { text: '{name} nimmt dich beim Wort: {promise}.', tone: 'good', startMorale: 8, effects: [{ kind: 'promise' }] },
       ] },
       { id: 'earn', label: 'Zeig es im Sommer – dann spielst du mehr', hint: 'Sommerentwicklung ↑ bei Profis, sonst Frust', outcomes: [
-        { if: { roll: 'earn', below: { base: 0.3, plus: [{ k: 0.6, of: 'pro' }] } }, text: '{name} nimmt die Herausforderung an und hängt sich in den Sommer rein.', tone: 'good', startMorale: 2, dev: 1.12 },
-        { text: '{name} hört nur „schon wieder warten“.', tone: 'mixed', startMorale: { base: -3, times: 'diva' }, dev: 1.02 },
+        { if: { roll: 'earn', below: { base: 0.3, plus: [{ k: 0.6, of: 'pro' }] } }, text: '{name} nimmt die Herausforderung an und hängt sich in den Sommer rein.', tone: 'good', startMorale: 2, drive: 1.12 },
+        { text: '{name} hört nur „schon wieder warten“.', tone: 'mixed', startMorale: { base: -3, times: 'diva' }, drive: 1.02 },
       ] },
       { id: 'role', label: 'Deine Rolle bleibt, wie sie ist', hint: 'klar, aber Moral –', outcomes: [
         { if: { roll: 'role', below: 0.35 }, text: '{name} verlässt wortlos den Raum. Sein Berater meldet sich.', tone: 'bad', startMorale: { base: -5, times: 'diva' } },
@@ -101,7 +101,7 @@ export const GESPRAECHE_SPEC: TalkTopicSpec[] = [
         { text: '{name} ist einverstanden – „dann treffe ich eben noch öfter“.', tone: 'good', startMorale: 4, effects: [{ kind: 'bonus', perPoint: 500 }] },
       ] },
       { id: 'proveit', label: 'Bestätige die Saison erst', hint: 'spart Geld; Profis nutzen den Ansporn', outcomes: [
-        { if: { roll: 'prove', below: { plus: [{ k: 1, of: 'pro' }] } }, text: '{name} will es euch beweisen.', tone: 'mixed', startMorale: -2, dev: 1.06 },
+        { if: { roll: 'prove', below: { plus: [{ k: 1, of: 'pro' }] } }, text: '{name} will es euch beweisen.', tone: 'mixed', startMorale: -2, drive: 1.06 },
         { text: '{name} fühlt sich nicht wertgeschätzt.', tone: 'bad', startMorale: { base: -5, times: 'diva' } },
       ] },
     ],
@@ -115,14 +115,14 @@ export const GESPRAECHE_SPEC: TalkTopicSpec[] = [
     fallback: 'back',
     answers: [
       { id: 'demand', label: 'Klare Ansage: Der Sommer entscheidet', hint: 'Profis legen zu, andere machen zu', outcomes: [
-        { if: { roll: 'demand', below: { base: 0.35, plus: [{ k: 0.5, of: 'pro' }] } }, text: 'Die Ansage sitzt: {name} trainiert im Sommer wie besessen.', tone: 'good', startMorale: -1, dev: 1.15 },
-        { text: '{name} fühlt sich unter Druck gesetzt – das hilft nicht.', tone: 'bad', startMorale: -5, dev: 0.95 },
+        { if: { roll: 'demand', below: { base: 0.35, plus: [{ k: 0.5, of: 'pro' }] } }, text: 'Die Ansage sitzt: {name} trainiert im Sommer wie besessen.', tone: 'good', startMorale: -1, drive: 1.15 },
+        { text: '{name} fühlt sich unter Druck gesetzt – das hilft nicht.', tone: 'bad', startMorale: -5, drive: 0.95 },
       ] },
       { id: 'back', label: 'Wir stehen hinter dir', hint: 'Moral +', outcomes: [
         { text: '{name} ist erleichtert und geht mit gutem Gefühl in den Urlaub.', tone: 'good', startMorale: 5 },
       ] },
       { id: 'plan', label: 'Individueller Sommerplan mit dem Athletiktrainer', hint: 'kostet 6 T€, Sommerentwicklung ↑', outcomes: [
-        { text: '{name} bekommt einen eigenen Plan – mit Video-Check alle zwei Wochen.', tone: 'good', startMorale: 1, dev: { base: 1.08, plus: [{ k: 0.06, of: { roll: 'plan' } }] }, effects: [{ kind: 'money', amount: 6000 }] },
+        { text: '{name} bekommt einen eigenen Plan – mit Video-Check alle zwei Wochen.', tone: 'good', startMorale: 1, drive: { base: 1.08, plus: [{ k: 0.06, of: { roll: 'plan' } }] }, effects: [{ kind: 'money', amount: 6000 }] },
       ] },
     ],
   },
@@ -137,7 +137,7 @@ export const GESPRAECHE_SPEC: TalkTopicSpec[] = [
       ] },
       { id: 'tough', label: 'Reiß dich zusammen', hint: 'wirkt bei Leitwölfen und Profis, Divas explodieren', outcomes: [
         { if: { trait: 'diva' }, text: '{name} knallt die Tür. Das wird ein langer Sommer.', tone: 'bad', startMorale: -8 },
-        { if: { any: [{ trait: 'leader' }, { proAbove: 0.7 }] }, text: '{name} nickt – „du hast recht“.', tone: 'good', startMorale: 3, dev: 1.04 },
+        { if: { any: [{ trait: 'leader' }, { proAbove: 0.7 }] }, text: '{name} nickt – „du hast recht“.', tone: 'good', startMorale: 3, drive: 1.04 },
         { text: '{name} zieht sich zurück.', tone: 'mixed', startMorale: -3 },
       ] },
       RELEASE,
@@ -149,10 +149,10 @@ export const GESPRAECHE_SPEC: TalkTopicSpec[] = [
     fallback: 'responsibility',
     answers: [
       { id: 'responsibility', label: 'Wir planen fest mit dir – mehr Verantwortung', hint: 'Moral +, etwas mehr Entwicklung', outcomes: [
-        { text: '{name} ist motiviert bis in die Haarspitzen.', tone: 'good', startMorale: 6, dev: 1.06 },
+        { text: '{name} ist motiviert bis in die Haarspitzen.', tone: 'good', startMorale: 6, drive: 1.06 },
       ] },
       { id: 'program', label: 'Extra-Sommerprogramm für dich', hint: 'kostet 5 T€, Sommerentwicklung ↑↑, hart', outcomes: [
-        { text: '{name} bekommt Einzeltraining im Sommer – anstrengend, aber es lohnt sich.', tone: 'good', startMorale: -1, dev: { base: 1.1, plus: [{ k: 0.08, of: { roll: 'program' } }] }, effects: [{ kind: 'money', amount: 5000 }] },
+        { text: '{name} bekommt Einzeltraining im Sommer – anstrengend, aber es lohnt sich.', tone: 'good', startMorale: -1, drive: { base: 1.1, plus: [{ k: 0.08, of: { roll: 'program' } }] }, effects: [{ kind: 'money', amount: 5000 }] },
       ] },
       { id: 'patience', label: 'Geduld – deine Zeit kommt', hint: 'neutral', outcomes: [
         { text: '{name} hatte sich mehr erhofft.', tone: 'mixed', startMorale: -2 },
@@ -172,11 +172,103 @@ export const GESPRAECHE_SPEC: TalkTopicSpec[] = [
         { text: '{name} geht gut gelaunt in den Urlaub.', tone: 'good', startMorale: 4 },
       ] },
       { id: 'more', label: 'Ich erwarte noch mehr von dir', hint: 'Profis legen zu, Divas sind beleidigt', outcomes: [
-        { if: { roll: 'more', below: { plus: [{ k: 1, of: 'pro' }] } }, text: '{name} nimmt den Ansporn mit in den Sommer.', tone: 'good', startMorale: 0, dev: 1.06 },
+        { if: { roll: 'more', below: { plus: [{ k: 1, of: 'pro' }] } }, text: '{name} nimmt den Ansporn mit in den Sommer.', tone: 'good', startMorale: 0, drive: 1.06 },
         { text: '{name} versteht nicht, was er falsch gemacht hat.', tone: 'mixed', startMorale: { base: -3, times: 'diva' } },
       ] },
       { id: 'short', label: 'Schönen Urlaub!', hint: 'kurz und freundlich', outcomes: [
         { text: 'Kurzer Handschlag, {name} ist weg.', tone: 'neutral', startMorale: 1 },
+      ] },
+    ],
+  },
+];
+
+/**
+ * Rückblick auf die Saisonbewertung (Z-3): erster Teil jedes Exit-Gesprächs. Das Trainerteam hat die Eishockey-Werte nach der
+ * Saison bewertet (Auf- oder Abwertung, Notenschnitt); der Spieler spricht es an. Welches Thema kommt, regelt `reviewTopic`
+ * in exitTalks.ts: r_up (aufgewertet), r_flat (kaum verändert), r_down (abgewertet), r_old (abgewertet, ab 31 Jahren).
+ * Die Antwort wirkt auf Moral und Sommer-Motivation (`drive`) – zusammen mit dem Anliegen entscheidet das, wie intensiv der
+ * Spieler im Sommer trainiert (Leistungstest am 01.08.). Divas verstärken schlechte Stimmung, Profis dämpfen sie.
+ */
+export const RUECKBLICK_SPEC: TalkTopicSpec[] = [
+  {
+    id: 'r_up', title: 'Starke Entwicklung',
+    say: [
+      { if: { verdict: 'limit', hasGrade: true }, text: '„{grade} im Schnitt – das war meine beste Saison. Und die Trainer sagen: {dev}.“' },
+      { text: '„Die Trainer sagen, ich habe mich um {dev} verbessert. Wie sehen Sie das?“' },
+    ],
+    fallback: 'praise',
+    answers: [
+      { id: 'praise', label: 'Super entwickelt – weiter so!', hint: 'Moral +, Schwung für den Sommer – Divas heben leicht ab', outcomes: [
+        { if: { trait: 'diva' }, text: '{name} fühlt sich bestätigt – vielleicht etwas zu sehr.', tone: 'mixed', startMorale: 4, drive: 0.97 },
+        { text: '{name} strahlt: „Dann ziehe ich im Sommer genauso durch.“', tone: 'good', startMorale: 4, drive: 1.03 },
+      ] },
+      { id: 'more', label: 'Gut – aber da geht noch mehr', hint: 'Ansporn: Ehrgeizige legen zu, Empfindliche sind enttäuscht', outcomes: [
+        { if: { any: [{ trait: 'perfektionist' }, { proAbove: 0.65 }] }, text: 'Genau das wollte {name} hören. Im Sommer legt er noch eine Schippe drauf.', tone: 'good', startMorale: 1, drive: 1.08 },
+        { if: { roll: 'r_more', below: 0.5 }, text: '{name} nickt etwas zerknirscht – ein Lob hätte er sich schon gewünscht.', tone: 'mixed', startMorale: -2, drive: 1.03 },
+        { text: '{name} ist enttäuscht: „Was muss ich denn noch tun?“', tone: 'bad', startMorale: { base: -4, times: 'diva' } },
+      ] },
+      { id: 'facts', label: 'Sachlich: Die Zahlen sprechen für sich', hint: 'neutral', outcomes: [
+        { text: '{name} nimmt die Rückmeldung mit.', tone: 'neutral', startMorale: 1 },
+      ] },
+    ],
+  },
+  {
+    id: 'r_flat', title: 'Auf der Stelle getreten',
+    say: [
+      { if: { verdict: 'limit', hasGrade: true }, text: '„{grade} im Schnitt – und trotzdem tut sich bei meinen Werten kaum was ({dev}). Bin ich am Ende meiner Möglichkeiten?“' },
+      { if: { verdict: 'flop', hasGrade: true }, text: '„{grade} im Schnitt, ich weiß. Viel weitergekommen bin ich nicht ({dev}).“' },
+      { text: '„Viel hat sich bei mir nicht getan, oder? Die Trainer sagen {dev}.“' },
+    ],
+    fallback: 'steady',
+    answers: [
+      { id: 'steady', label: 'Solide Saison – im Sommer legen wir zu', hint: 'Moral +, etwas Schwung', outcomes: [
+        { text: '{name} nickt zufrieden und nimmt sich den Sommer vor.', tone: 'good', startMorale: 2, drive: 1.02 },
+      ] },
+      { id: 'push', label: 'Das war zu wenig Fortschritt', hint: 'Druck: Profis beißen sich rein, Divas schalten ab', outcomes: [
+        { if: { roll: 'r_push', below: { base: 0.25, plus: [{ k: 0.6, of: 'pro' }] } }, text: '{name} schluckt – und kündigt einen harten Sommer an.', tone: 'good', startMorale: -1, drive: 1.08 },
+        { text: '{name} fühlt sich ungerecht behandelt.', tone: 'bad', startMorale: { base: -4, times: 'diva' }, drive: 0.97 },
+      ] },
+      { id: 'role', label: 'Du bist wichtig für uns, so wie du bist', hint: 'Moral +, Teamplayer freuen sich – kein Ansporn', outcomes: [
+        { text: '{name} freut sich über das Vertrauen.', tone: 'good', startMorale: { base: 2, plus: [{ k: 2, of: { trait: 'teamplayer' } }] } },
+      ] },
+    ],
+  },
+  {
+    id: 'r_down', title: 'Rückschritt',
+    say: [
+      { if: { verdict: 'flop', hasGrade: true }, text: '„{grade} im Schnitt … ich weiß, das war nichts. Und die Trainer sagen {dev}.“' },
+      { if: { verdict: 'limit', hasGrade: true }, text: '„{grade} im Schnitt – und trotzdem sagen die Trainer {dev}? Das verstehe ich nicht.“' },
+      { text: '„Die Trainer sagen, ich habe nachgelassen ({dev}). Ich verstehe das nicht ganz.“' },
+    ],
+    fallback: 'support',
+    answers: [
+      { id: 'support', label: 'Kopf hoch – im Sommer greifen wir gemeinsam an', hint: 'Moral +, Rückhalt für den Sommer', outcomes: [
+        { text: '{name} atmet durch: „Danke. Ich komme stärker zurück.“', tone: 'good', startMorale: 3, drive: 1.04 },
+      ] },
+      { id: 'tough', label: 'Das war zu wenig', hint: 'harte Ansage: Profis und Kämpfer reagieren, Divas brechen ein', outcomes: [
+        { if: { roll: 'r_tough', below: { base: 0.3, plus: [{ k: 0.6, of: 'pro' }, { k: 0.3, of: { trait: 'kaempfer' } }] } }, text: 'Die Ansage sitzt: {name} will es im Sommer allen zeigen.', tone: 'good', startMorale: -2, drive: 1.1 },
+        { text: '{name} macht dicht. Das wird ein langer Sommer.', tone: 'bad', startMorale: { base: -6, times: 'diva' }, drive: 0.95 },
+      ] },
+      { id: 'ask', label: 'Erzähl – was war los?', hint: 'verständnisvoll, kleiner Moralgewinn', outcomes: [
+        { text: '{name} redet sich einiges von der Seele. Das hat gutgetan.', tone: 'neutral', startMorale: 1, drive: 1.02 },
+      ] },
+    ],
+  },
+  {
+    id: 'r_old', title: 'Das Alter',
+    say: '„Ich merke es selbst – {age} Jahre gehen nicht spurlos vorbei. Die Trainer sagen {dev}.“',
+    fallback: 'respect',
+    answers: [
+      { id: 'respect', label: 'Das holt jeden ein – wir planen fest mit dir', hint: 'Moral +', outcomes: [
+        { text: '{name} ist erleichtert: „Dann gebe ich alles, was noch geht.“', tone: 'good', startMorale: 4, drive: 1.02 },
+      ] },
+      { id: 'fitness', label: 'Im Sommer zählt jetzt jede Einheit im Kraftraum', hint: 'Profis ziehen mit, Divas fühlen sich abgeschrieben', outcomes: [
+        { if: { proAbove: 0.6 }, text: '{name} nickt: „Ich weiß. Ich bin der Erste im Kraftraum.“', tone: 'good', startMorale: 0, drive: 1.08 },
+        { if: { trait: 'diva' }, text: '{name} fühlt sich abgeschrieben.', tone: 'bad', startMorale: { base: -5, times: 'diva' }, drive: 0.95 },
+        { text: '{name} verzieht das Gesicht, verspricht aber, sich reinzuhängen.', tone: 'mixed', startMorale: -1, drive: 1.04 },
+      ] },
+      { id: 'rest', label: 'Gönn dir einen ruhigen Sommer', hint: 'Moral +, aber weniger Trainingseifer', outcomes: [
+        { text: '{name} freut sich über die Pause.', tone: 'good', startMorale: 3, drive: 0.96 },
       ] },
     ],
   },

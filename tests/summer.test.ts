@@ -4,7 +4,7 @@ import type { World } from '@ehm/schema';
 import { WorldSchema } from '@ehm/schema';
 import {
   playDays, OFFSEASON_PHASES, talkView, answerTalk, coachTalks, TOPICS, topicDef, developSummer, overall,
-  coachPlanTests, scheduleTest, testSlots, testBlocked, playTest, TEST, summerOf, setSummer,
+  coachPlanTests, scheduleTest, testSlots, testBlocked, playTest, TEST, summerOf, setSummer, ageOn,
 } from '@ehm/core';
 import { generateWorld, advanceOffseason, advanceSummerToNext, offseasonPhase, exportWorldJson, importWorldJson } from '@ehm/data';
 import { humanSeason } from './fixtures.ts';
@@ -61,8 +61,8 @@ describe('Sommerpause: Exit-Gespräche', () => {
     const youngs = w.players.filter((p) => summerOf(w, me).talks[p.id] && p.hidden.potential - overall(p) > 3).sort((a, b) => (b.hidden.potential - overall(b)) - (a.hidden.potential - overall(a))).slice(0, 5);
     const young = youngs[0];
     expect(young).toBeDefined();
-    const setAll = (dev: number): World => setSummer(w, me, (s) => ({ ...s, talks: { ...s.talks, ...Object.fromEntries(youngs.map((y) => [y.id, { ...s.talks[y.id], answer: 'x', dev, startMorale: 0 }])) } }));
-    const set = (dev: number, startMorale: number): World => setSummer(w, me, (s) => ({ ...s, talks: { ...s.talks, [young.id]: { ...s.talks[young.id], answer: 'x', dev, startMorale } } }));
+    const setAll = (dev: number): World => setSummer(w, me, (s) => ({ ...s, talks: { ...s.talks, ...Object.fromEntries(youngs.map((y) => [y.id, { ...s.talks[y.id], answer: 'x', drive: dev, startMorale: 0 }])) } }));
+    const set = (dev: number, startMorale: number): World => setSummer(w, me, (s) => ({ ...s, talks: { ...s.talks, [young.id]: { ...s.talks[young.id], answer: 'x', drive: dev, startMorale } } }));
     const grow = (x: World) => { const after = developSummer(x, x.season + 1).world; return youngs.reduce((s, y) => s + overall(after.players.find((p) => p.id === y.id)!) - overall(y), 0); };
     expect(grow(setAll(1.15))).toBeGreaterThan(grow(setAll(1)));
     // Startmoral
@@ -279,12 +279,14 @@ describe('Sommerpause: Sommer 3', () => {
   it('Combine zum Auftakt, Talenteabend, Saisonvorschau', async () => {
     const { combineRows, combineLeaders, talentReport, youthPlayers, seasonPreview } = await import('@ehm/core');
     let w = toPhase(base, 'summer');
+    // Z-3: der Nachwuchsjahrgang kommt erst am 01.08.
+    expect(youthPlayers(w, me, 'cand').length).toBe(0);
+    w = toPhase(w, 'kickoff');
     const youth = youthPlayers(w, me, 'cand');
     expect(youth.length).toBeGreaterThan(0);
     const rep = talentReport(w, me, youth[0]);
     expect(rep.strengths.length).toBe(3);
     expect(rep.quote.length).toBeGreaterThan(10);
-    w = toPhase(w, 'kickoff');
     const rows = combineRows(w, me);
     expect(rows.length).toBeGreaterThan(15);
     for (const r of rows) {
@@ -342,5 +344,92 @@ describe('Kaderplanung: Staff-Verträge, Kapitänswahl, Sponsorenzeile (Lücken 
     expect(w.players.find((p) => p.id === old.id)!.condition.morale).toBeLessThan(before.get(old.id)! + 0.01);
     while (offseasonPhase(w) !== null) w = advanceOffseason(w);
     expect(w.clubs.find((c) => c.id === me)!.matchplan!.captain).toBe(pick.id);
+  });
+});
+
+describe('Z-3: Entwicklung in zwei Schritten', () => {
+  it('Saisonbewertung bewegt nur Eishockey-Werte, Leistungstest nur Athletik', async () => {
+    const { developSummerStep, PLANS } = await import('@ehm/core');
+    const phys = new Set(['skating', 'agility', 'strength', 'stamina']);
+    const rev = developSummerStep(base, base.season + 1, 'review', `${base.season + 1}-05-25`).world;
+    const ath = developSummerStep(base, base.season + 1, 'athletic', `${base.season + 1}-08-01`).world;
+    let techMoved = 0, physMoved = 0;
+    for (const p of base.players) {
+      const r = rev.players.find((x) => x.id === p.id)!, a = ath.players.find((x) => x.id === p.id)!;
+      for (const k of Object.keys(p.skater) as (keyof typeof p.skater)[]) {
+        if (phys.has(k)) { expect(r.skater[k]).toBe(p.skater[k]); if (a.skater[k] !== p.skater[k]) physMoved++; }
+        else { expect(a.skater[k]).toBe(p.skater[k]); if (r.skater[k] !== p.skater[k]) techMoved++; }
+      }
+      if (p.goalie) {
+        expect(r.goalie!.reflexes).toBe(p.goalie.reflexes);
+        expect(a.goalie!.positioning).toBe(p.goalie.positioning);
+      }
+    }
+    expect(techMoved).toBeGreaterThan(100);
+    expect(physMoved).toBeGreaterThan(100);
+    // Sommerpläne nur noch athletisch
+    for (const pl of PLANS) for (const k of pl.attrs) expect(['skating', 'agility', 'strength', 'stamina', 'reflexes']).toContain(k);
+  });
+
+  it('Notenschnitt wirkt auf die Saisonbewertung (S-23): gute Saison wird nicht abgewertet', async () => {
+    const { developSummerPart, compOf, setComp } = await import('@ehm/core');
+    const c = compOf(base, me)!;
+    const cands = base.players.filter((p) => p.contract?.clubId === me && p.position !== 'G' && ageOn(p.birthDate, base.date) <= 29).slice(0, 8);
+    const withGrade = (g: number) => {
+      const regular = { ...c.stats.regular };
+      for (const p of cands) regular[p.id] = { ...(regular[p.id] ?? { gp: 40 } as never), gp: 40, gn: 40, gr: Math.round(g * 2 * 40) };
+      return setComp(base, { ...c, stats: { ...c.stats, regular } });
+    };
+    const good = withGrade(1.5), bad = withGrade(4.6);
+    let sumGood = 0, sumBad = 0;
+    for (const p of cands) {
+      const g = developSummerPart(good, p, `${base.season + 1}-05-25`, 'review', base.season + 1).line;
+      const b = developSummerPart(bad, p, `${base.season + 1}-05-25`, 'review', base.season + 1).line;
+      expect(g.after).toBeGreaterThanOrEqual(g.before);
+      expect(g.verdict).toBe('limit');
+      expect(b.verdict).toBe('flop');
+      sumGood += g.after - g.before; sumBad += b.after - b.before;
+    }
+    expect(sumGood).toBeGreaterThan(sumBad);
+  });
+
+  it('Exit-Gespräch: Rückblick + Anliegen, Moral bestimmt die Sommer-Motivation (Diva verstärkt)', async () => {
+    const { reviewView, answerReview, summerDrive, talkDone } = await import('@ehm/core');
+    let w = toPhase(base, 'talks');
+    expect(summerOf(w, me).review?.kind).toBe('review');
+    expect(summerOf(w, me).review!.lines.length).toBeGreaterThan(15);
+    const talks = Object.values(summerOf(w, me).talks);
+    expect(talks.every((t) => t.review)).toBe(true);
+    const t0 = talks[0];
+    const v = reviewView(w, t0.playerId)!;
+    expect(v.answers.length).toBeGreaterThanOrEqual(2);
+    expect(v.topic.say(v.ctx)).not.toMatch(/\{\w+\}/);
+    w = answerReview(w, t0.playerId, v.answers[0].id);
+    expect(summerOf(w, me).talks[t0.playerId].reviewAnswer).toBe(v.answers[0].id);
+    expect(talkDone(summerOf(w, me).talks[t0.playerId])).toBe(false);
+    // Motivation: schlechte Stimmung, Diva vs. Profi
+    const p = w.players.find((x) => x.id === t0.playerId)!;
+    const sad = setSummer(w, me, (s) => ({ ...s, talks: { ...s.talks, [p.id]: { ...s.talks[p.id], answer: 'x', reviewAnswer: 'y', startMorale: -6, reviewMorale: -4 } } }));
+    const asDiva = { ...sad, players: sad.players.map((x) => (x.id === p.id ? { ...x, traits: [{ id: 'diva' as const, strength: 90 }], hidden: { ...x.hidden, professionalism: 40 } } : x)) };
+    const asPro = { ...sad, players: sad.players.map((x) => (x.id === p.id ? { ...x, traits: [], hidden: { ...x.hidden, professionalism: 190 } } : x)) };
+    const dDiva = summerDrive(asDiva, asDiva.players.find((x) => x.id === p.id)!), dPro = summerDrive(asPro, asPro.players.find((x) => x.id === p.id)!);
+    expect(dPro).toBeLessThan(1);
+    expect(dDiva).toBeLessThan(dPro - 0.1);
+    // Co-Trainer führt beide Teile
+    w = coachTalks(w);
+    expect(Object.values(summerOf(w, me).talks).every((t) => talkDone(t))).toBe(true);
+  });
+
+  it('Leistungstest am 01.08. mit Gründen; Nachwuchs-Kadereinteilung bis 10.08.', async () => {
+    const { youthPlayers } = await import('@ehm/core');
+    let w = toPhase(base, 'kickoff');
+    const td = summerOf(w, me).testDay!;
+    expect(td.kind).toBe('athletic');
+    expect(td.lines.length).toBeGreaterThan(15);
+    expect(td.lines.some((l) => l.reasons.some((r) => r.startsWith('plan:')))).toBe(true);
+    expect(youthPlayers(w, me, 'cand').length).toBeGreaterThan(0);
+    w = toPhase(w, 'camp');
+    expect(w.date >= `${w.season}-08-10`).toBe(true);
+    expect(youthPlayers(w, me, 'cand').length).toBe(0);
   });
 });

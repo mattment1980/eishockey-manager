@@ -1,9 +1,9 @@
 import type { World } from '@ehm/schema';
-import { humanComp, resetTried, decideDueApproaches, finishVenueBuilds, aiVenueSummer, marketDay, addDays, onOrAfter, summerOf, setSummer, summerClubs, inCamp, campDaysInWeek, campWindow, campAutoBook, closeMonthsBetween, mondayOf, SUMMER } from '@ehm/core';
+import { humanComp, resetTried, decideDueApproaches, finishVenueBuilds, aiVenueSummer, marketDay, addDays, onOrAfter, summerOf, setSummer, summerClubs, inCamp, campDaysInWeek, campWindow, campAutoBook, closeMonthsBetween, mondayOf, SUMMER, developSummerStep, rollApproaches, expireTempUps, isHuman } from '@ehm/core';
 import type { PhaseReport } from '@ehm/schema';
 import { OffseasonSchema } from '@ehm/schema';
 import {
-  OFFSEASON_PHASES, phaseDate, marketAdvance, daysBetween, trainingCamp, vacation, developSummer, buildTestDay, releaseRemainingYouth, resetDevRef,
+  OFFSEASON_PHASES, phaseDate, marketAdvance, daysBetween, trainingCamp, vacation, buildTestDay, releaseRemainingYouth, resetDevRef,
   applySeasonReviews, runTraining, healInjuries, sponsorSummer, sponsorKickoff, clearTrainingLog, recoverFitness, talksReport, transferReport, summerReport, kickoffReport, trainingReport,
   openExitTalks, coachTalks, applyTalkMorale, playDueTests,
   applyAwardsMorale, countFanVote, openBoardMeeting, boardDefaults, applyBoardMeeting, checkUltimatum, checkDropOut, mediaDefaults, sellSeasonTickets, startCamp, campDefaults,
@@ -24,8 +24,9 @@ export function offseasonPhase(world: World): number | null {
 //
 // Die Phasen bleiben als Meilensteine (Inhalte unverändert), aber die Zeit läuft Tag für Tag (Markt, Heilung, Baustellen).
 // Termine nach drei Ankern (Konzept `sommerpause-neu.md`): eigenes letztes Spiel (T0), letztes Finale aller Ligen (L),
-// feste Daten ab dem Sommer. Saisonbilanz = Dienstag nach der Ligagala (Samstag nach L), Kaderplanung = T0 + 14 Tage
-// (frühestens am Tag nach der Saisonbilanz), danach die bisherigen festen Daten.
+// feste Daten ab dem Sommer. Saisonbilanz = Dienstag nach der Ligagala (Samstag nach L), Exit-Gespräche = T0 + 14 Tage
+// (frühestens am Tag nach der Saisonbilanz) mit der Saisonbewertung (Z-3), Sommerpause = Abflug in den Urlaub
+// (Exit-Gespräche + SUMMER.TALK_DAYS, Frist für Gespräche und Sommerpläne), danach die festen Daten ab 01.08.
 
 /** Letztes gespieltes Datum aller Ligen bzw. eines Vereins in der zu Ende gehenden Saison */
 function lastPlayed(world: World, clubId?: string): string {
@@ -47,15 +48,16 @@ export function milestoneDate(world: World, idx: number): string | null {
   if (idx >= OFFSEASON_PHASES.length) return seasonStartDate(world, oldSeason);
   const id = OFFSEASON_PHASES[idx].id;
   if (id === 'end') return null;
-  if ((id === 'review' || id === 'talks') && !OFFSEASON_PHASES[cur].newSeason) {
+  if ((id === 'review' || id === 'talks' || id === 'summer') && !OFFSEASON_PHASES[cur].newSeason) {
     const L = lastPlayed(world);
     const gala = onOrAfter(addDays(L, 1), 6);
     const review = addDays(gala, 3);
     if (id === 'review') return review;
     const human = humanClub(world);
     const t0 = human ? lastPlayed(world, human.id) : L;
-    const talks = addDays(t0, 14);
-    return talks > review ? talks : addDays(review, 1);
+    const t = addDays(t0, 14);
+    const talks = t > review ? t : addDays(review, 1);
+    return id === 'talks' ? talks : addDays(talks, SUMMER.TALK_DAYS);
   }
   return phaseDate(oldSeason, idx);
 }
@@ -95,9 +97,14 @@ export function offseasonDay(world: World): World {
     for (const c of w.clubs) if (c.summer && c.summer.camp.start === next && !c.summer.camp.events.length) w = startCamp(w, c.id);
     w = runTrainingWithCamp(w, next);
     for (const c of w.clubs) if (c.summer) w = playDueTests(w, c.id, next);
+    // Z-3: Frist der Kadereinteilung U17/U20 (Manager-Vereine) – nach dem Saisonwechsel
+    if (next === youthDeadline(w)) w = applyYouthPlans(w, w.season, next);
   }
   return next >= target ? runMilestone(w) : w;
 }
+
+/** Frist der Kadereinteilung U17/U20 in der laufenden (neuen) Saison */
+export const youthDeadline = (world: World) => `${world.season}-${SUMMER.YOUTH_DEADLINE}`;
 
 /** Zur nächsten Phase der Sommerpause (Tag für Tag bis zum Meilenstein); nach der letzten beginnt die Saison. */
 export function advanceOffseason(world: World): World {
@@ -130,6 +137,8 @@ export function advanceSummerToNext(world: World, clubId: string): World {
     if (i > 0 && summerOf(w, clubId).tests.some((t) => !t.result && t.date === next && !inCamp(w, clubId, t.date))) break;
     // Trainingslager beginnt morgen: anhalten (Ereignisse)
     if (i > 0 && summerOf(w, clubId).camp.start === next && !summerOf(w, clubId).camp.events.length) break;
+    // Frist der Kadereinteilung Nachwuchs: am Vortag anhalten
+    if (i > 0 && OFFSEASON_PHASES[cur].newSeason && next === youthDeadline(w)) break;
     w = offseasonDay(w);
     if (offseasonPhase(w) !== cur) break;
   }
@@ -219,6 +228,11 @@ function runMilestone(world: World): World {
     if (ph.id === 'talks') {
       // Vorstandssitzung: offene Entscheidungen trifft der Vorstand (Kontinuität, Ruhe)
       w = boardDefaults(w);
+      // Z-3: Saisonbewertung (Eishockey-Werte, Notenschnitt) für alle Vereine – aufgedeckt mit den Exit-Gesprächen
+      const before = w;
+      const rev = developSummerStep(w, oldSeason + 1, 'review', target);
+      w = rev.world;
+      for (const c of w.clubs) if (isHuman(c)) w = setSummer(w, c.id, (x) => ({ ...x, review: buildTestDay(before, w, rev.report, c.id, 'review') }));
       // Sponsoren: Angebote für auslaufende und freie Flächen
       w = sponsorSummer(w);
       // Saison-Exit-Gespräche für den Verein des Managers
@@ -230,33 +244,34 @@ function runMilestone(world: World): World {
     }
     let testDay = summerOf(world, human?.id).testDay;
     if (ph.id === 'summer') {
-      // Offene Exit-Gespräche führt der Co-Trainer; Bilanz der Kaderplanung (Zu- und Abgänge)
+      // Abflug in den Urlaub (Frist): offene Exit-Gespräche führt der Co-Trainer; Bilanz der Kaderplanung (Zu- und Abgänge)
       w = coachTalks(w);
       // Sommerpläne: Wer keinen Plan hat, bekommt den Vorschlag des Co-Trainers
       if (human) w = coachPlans(w, human.id);
       if (human) reports.transfer = transferReport(w, human.id);
-      // Großer Entwicklungsschritt: Wachstum der Jungen, Abbau der Älteren.
-      // Für den Manager als „Tag der Leistungstests“ aufbereitet (keine Einzelmeldungen vorab – nichts verraten).
-      const prev = w;
-      const { world: dev, report } = developSummer(w, oldSeason + 1);
-      w = dev;
-      if (human) {
-        testDay = buildTestDay(prev, w, report, human.id);
-        w = { ...w, market: { ...w.market, news: [{ date: target, kind: 'info' as const, mine: true, topic: 'summer' as const, text: 'Tag der Leistungstests: Die Ergebnisse des Sommertrainings liegen vor (Spieltag › Sommerpause).' }, ...w.market.news].slice(0, 120) } };
-      }
-      // Nachwuchsjahrgang für alle Vereine
-      w = youthIntake(w, oldSeason + 1);
-      // zweite Runde Vertragsauflösungen der KI (nach Entwicklung und Nachwuchs)
+      // Sommerfenster der Abwerbung (S-01b): Vereine fragen bei Top-Talenten der Manager an
+      w = rollApproaches(w, target, `${oldSeason + 1}-S`);
+      // zweite Runde Vertragsauflösungen der KI
       w = aiRestructure(w);
     }
     const out = w;
-    return done(out, testDay, (hid) => summerReport(out, hid, testDay?.clubId === hid ? testDay : undefined));
+    return done(out, testDay, (hid) => summerReport(out, hid, undefined));
   }
   if (ph.id === 'kickoff') {
     const prev = w;
     // offene Abwerbe-Anfragen entscheidet der Nachwuchsleiter, Abwerbe-Versuche der neuen Saison zurücksetzen
     w = resetTried(decideDueApproaches(w, target, true));
-    w = healInjuries(releaseRemainingYouth(applyYouthPlans(w, oldSeason + 1, target), target), target);
+    // Z-3: Tag der Leistungstests – zweiter Teil der Entwicklung (Athletik: Sommerplan, Motivation aus dem Exit-Gespräch,
+    // Urlaub, Sommerform, Altersabbau); für den Manager mit dem Combine aufgedeckt (keine Einzelmeldungen vorab)
+    const devPrev = w;
+    const ath = developSummerStep(w, oldSeason + 1, 'athletic', target);
+    w = ath.world;
+    const testDay = human ? buildTestDay(devPrev, w, ath.report, human.id, 'athletic') : undefined;
+    if (human) w = { ...w, market: { ...w.market, news: [{ date: target, kind: 'info' as const, mine: true, topic: 'summer' as const, text: 'Tag der Leistungstests: Combine und Ergebnisse des Sommertrainings liegen vor (Spieltag › Sommerpause).' }, ...w.market.news].slice(0, 120) } };
+    // Nachwuchsjahrgang für alle Vereine (Kadereinteilung der Manager bis 10.08.)
+    w = youthIntake(w, oldSeason + 1);
+    // temporär Hochgezogene kommen zum Saisonwechsel zurück; nicht übernommene Talente der KI werden vereinslos
+    w = healInjuries(releaseRemainingYouth(expireTempUps(w, '9999-12-31'), target), target);
     // Sponsoren: offene Flächen unterschreibt der Vorstand bzw. der Geschäftsführer
     w = sponsorKickoff(w);
     w = clearTrainingLog(resetDevRef(seasonTransition(w)));
@@ -273,7 +288,11 @@ function runMilestone(world: World): World {
     // Trainingsauftakt: erste Trainingswoche nach dem Wochenplan
     w = recoverFitness(runTraining(w, target), 2);
     const out = w;
-    return done(out, undefined, (hid) => kickoffReport(prev, out, hid));
+    return done(out, testDay, (hid) => {
+      const k = kickoffReport(prev, out, hid);
+      const s = summerReport(out, hid, testDay);
+      return { ...k, lines: [...s.lines, ...k.lines] };
+    });
   }
   const prev = w;
   // Testspiele vor dem Beginn der neuen Phase

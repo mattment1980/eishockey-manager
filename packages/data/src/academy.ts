@@ -8,7 +8,7 @@ import { HousingSchema } from '@ehm/schema';
 import {
   Rng, ACADEMY as A, YOUTH, isHuman, academyCost, youthTarget, poolPerYear, talentIndex, exceptionalChance, teamDevFactor, academyIndices,
   youthPlayers, youthAge, dropoutChance, updateReputation, buildYouthLeagues, seedTiers, signYouth, aiYouthDecisions, overall, addNews,
-  helpersNeeded, staffQualityFor, POACH, rollApproaches, coachOf, YOUTH_TRAITS, levelOfClub, YOUTH_FOCUS as FOCUS, focusBlend, u15Bonus, basisYear, initBasis, ensureBasisLeagues, talentStars, rulesOf, rosterCount, nextBuild, orderBuild, TEAM_LABEL, finishBuilds, expireTempUps,
+  helpersNeeded, staffQualityFor, POACH, coachOf, YOUTH_TRAITS, levelOfClub, YOUTH_FOCUS as FOCUS, focusBlend, u15Bonus, basisYear, initBasis, ensureBasisLeagues, talentStars, rulesOf, rosterCount, nextBuild, orderBuild, TEAM_LABEL, finishBuilds, expireTempUps,
 } from '@ehm/core';
 import { WorldGenerator, namesInUse, makeStaffMember } from './generator.ts';
 
@@ -229,8 +229,9 @@ const promise = (p: Player) => talentStars(p.hidden.potential) * 10 + overall(p)
  * Manager – Abbrecher, Kandidaten aus dem Pool, vorbelegte Kaderplanung.
  */
 export function youthYear(world: World, season: number): World {
-  let w = updateReputation(finishBuilds(world, `${season}-07-15`));
-  const date = `${season}-07-15`;
+  // Z-3: Jahrgang am 01.08. (Tag der Leistungstests), Kadereinteilung mit Frist bis 10.08.
+  let w = updateReputation(finishBuilds(world, `${season}-08-01`));
+  const date = `${season}-08-01`;
   const news: News[] = [];
   const rng = new Rng(`${w.seed}:jahrgang:${season}`);
   for (const club0 of w.clubs) {
@@ -248,9 +249,8 @@ export function youthYear(world: World, season: number): World {
   // KI: Top-Talente altern (mit 20 in den Übernahme-Jahrgang), Übernahmen in den Profikader, neue Top-Talente
   w = aiIntake(ageTopTalents(w, season), season);
   w = ensureTopTalents(w, season);
-  // Sommerfenster der Abwerbung (S-01b): Vereine fragen bei Top-Talenten der Manager an
-  w = rollApproaches(addNews(w, news), date, `${season}-S`);
-  return w;
+  // Das Sommerfenster der Abwerbung (S-01b) öffnet seit Z-3 schon beim Abflug in den Urlaub (`data/offseason.ts`)
+  return addNews(w, news);
 }
 
 function humanYear(world: World, club: Club, season: number, rng: Rng, news: News[], date: string): World {
@@ -296,7 +296,7 @@ export function recommend(world: World, clubId: string, season: number): World {
   return { ...world, players: world.players.map((p) => (keep.has(p.id) && p.youth ? { ...p, youth: { ...p.youth, keep: keep.get(p.id)! } } : p)) };
 }
 
-/** Kaderplanung umsetzen (Saisonwechsel): Kandidaten → U17, U17 → U20, U20-Abgänger → Fördervertrag oder vereinslos */
+/** Kaderplanung umsetzen (Frist 10.08., nach dem Saisonwechsel): Kandidaten → U17, U17 → U20, U20-Abgänger → Fördervertrag oder vereinslos */
 export function applyYouthPlans(world: World, season: number, date: string): World {
   // temporär Hochgezogene kommen zum Saisonwechsel zurück (ihr Vertrag läuft mit der Saison aus)
   let w = expireTempUps(world, '9999-12-31');
@@ -332,7 +332,7 @@ export function applyYouthPlans(world: World, season: number, date: string): Wor
       w = { ...w, players: w.players.map((p) => (p.id === id ? youthTrait(w, club, p, 'u20', traitRng) : p)) };
       const p0 = w.players.find((p) => p.id === id)!;
       const tmp = { ...w, players: w.players.map((p) => (p.id === id ? { ...p, youth: null } : p)) };
-      const r = signYouth(tmp, id);
+      const r = signYouth(tmp, id, season);
       if (r.error) { w = { ...w, players: w.players.map((p) => (p.id === id ? { ...p, youth: null, youthClub: null } : p)) }; released.push(p0); continue; }
       // Eigengewächs bleibt als Ausbildungsverein vermerkt
       w = { ...r.world, players: r.world.players.map((p) => (p.id === id ? { ...p, youthClub: club.id } : p)) };

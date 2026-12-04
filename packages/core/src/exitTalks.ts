@@ -1,25 +1,27 @@
-import type { World, Player, Club, ExitTalk, PromiseType } from '@ehm/schema';
-import { setSummer, summerClubOfTalk } from './summerState.ts';
+import type { World, Player, Club, ExitTalk, PromiseType, TestDay } from '@ehm/schema';
+import { setSummer, summerClubOfTalk, summerOf } from './summerState.ts';
 import { compOf, humanComp } from './leagues.ts';
 import { hash01 } from './calendar.ts';
 import { hasTrait } from './chemistry.ts';
 import { ageOn, overall } from './ratings.ts';
-import { aboveLeagueCap } from './development.ts';
+import { aboveLeagueCap, summerDrive } from './development.ts';
+import { rolePerf } from './seasonScore.ts';
 import { leagueOfClub } from './leagues.ts';
 import { expectedSalary, marketSalary } from './market/index.ts';
 import { bookExpense } from './economy.ts';
 import { regularDays } from './competition.ts';
-import { isDefenseman } from './positions.ts';
-import { GESPRAECHE_SPEC } from './content/events/gespraeche.ts';
+import { GESPRAECHE_SPEC, RUECKBLICK_SPEC } from './content/events/gespraeche.ts';
 import { compileTalk } from './content/events/compile.ts';
 
 /**
  * Saison-Exit-Gespräche (Sommerpause, Phase Kaderplanung).
  *
- * Jeder Spieler des Managers bringt seine Bilanz und ein Anliegen mit (Thema). Der Manager wählt eine von
- * 2–4 Antworten; das Ergebnis ist teils zufällig (Charakter, Professionalität) und kommt als Meldung zurück.
- * Wirkung: Faktor auf den Sommer-Entwicklungsschritt (`dev`), Moral zum Saisonstart (`startMorale`) und
- * – je nach Antwort – Gehalt, Prämie, Versprechen, Vertragsauflösung oder Kosten.
+ * Z-3: Jedes Gespräch hat zwei Teile. Zuerst der **Rückblick** auf die Saisonbewertung (Auf-/Abwertung der Eishockey-Werte,
+ * Notenschnitt; Themen in `RUECKBLICK_SPEC`), dann das **Anliegen** des Spielers (Bilanz, Thema). Der Manager wählt je Teil eine
+ * von 2–4 Antworten; das Ergebnis ist teils zufällig (Charakter, Professionalität) und kommt als Meldung zurück.
+ * Wirkung: Moral zum Saisonstart (`startMorale` + `reviewMorale`), Sommer-Motivation (`drive` × `reviewDrive`, verstärkt durch die
+ * Moral, siehe `summerDrive` in development.ts – wirkt im Leistungstest am 01.08.) und – je nach Antwort – Gehalt, Prämie,
+ * Versprechen, Vertragsauflösung oder Kosten.
  * Offene Gespräche führt der Co-Trainer (Standardantwort je Thema).
  * Neues Thema oder neue Antwort = neuer Eintrag in content/events/gespraeche.ts.
  */
@@ -48,6 +50,8 @@ export interface TalkCtx {
   pro: number;
   roll: (key: string) => number;
   trait: (id: Parameters<typeof hasTrait>[1]) => number;
+  /** Saisonbewertung des Spielers (Z-3), null = keine */
+  rev: TestDay['lines'][number] | null;
 }
 
 export type TalkEffect =
@@ -57,7 +61,7 @@ export type TalkEffect =
   | { kind: 'release' }
   | { kind: 'money'; amount: number };
 
-export interface TalkResult { text: string; tone: ExitTalk['tone']; dev?: number; startMorale?: number; effects?: TalkEffect[] }
+export interface TalkResult { text: string; tone: ExitTalk['tone']; drive?: number; startMorale?: number; effects?: TalkEffect[] }
 
 export interface TalkAnswer {
   id: string;
@@ -79,11 +83,21 @@ export interface TalkTopic {
 }
 
 const EXPECTED_TOI: Record<string, number> = { star: 17, top: 15, regular: 12, depth: 8, prospect: 6 };
-const EXPECTED_PPG: Record<string, number> = { star: 0.85, top: 0.6, regular: 0.35, depth: 0.15, prospect: 0.15 };
 /** Themen und Antworten als reine Daten in content/events/gespraeche.ts (Format: content/events/format.ts, TalkTopicSpec) */
 export const TOPICS: TalkTopic[] = GESPRAECHE_SPEC.map(compileTalk);
+/** Rückblick auf die Saisonbewertung (Z-3) */
+export const REVIEW_TOPICS: TalkTopic[] = RUECKBLICK_SPEC.map(compileTalk);
 
 export const topicDef = (id: string) => TOPICS.find((t) => t.id === id);
+export const reviewTopicDef = (id: string | null | undefined) => REVIEW_TOPICS.find((t) => t.id === id);
+
+/** Thema des Rückblicks aus der Saisonbewertung: aufgewertet, kaum verändert, abgewertet (ab 31 Jahren: das Alter) */
+export function reviewTopic(line: TestDay['lines'][number] | undefined, age: number): string {
+  const d = line ? line.after - line.before : 0;
+  if (d >= 3) return 'r_up';
+  if (d <= -3) return age >= 31 ? 'r_old' : 'r_down';
+  return 'r_flat';
+}
 
 /** Saisonbilanz eines Spielers (Hauptrunde + Nachsaison) */
 export function talkStats(world: World, p: Player): TalkStats {
@@ -96,11 +110,7 @@ export function talkStats(world: World, p: Player): TalkStats {
   const teamGames = comp ? Math.max(1, regularDays(comp)) : 52;
   const sa = (r?.sa ?? 0) + (po?.sa ?? 0), ga = (r?.ga ?? 0) + (po?.ga ?? 0);
   const svp = sa > 0 ? (sa - ga) / sa : null;
-  const role = p.contract?.role ?? 'regular';
-  const perf = p.position === 'G'
-    ? (svp !== null && (r?.gs ?? 0) >= 8 ? 1 + (svp - 0.9) * 25 : 1)
-    : gp >= 15 ? (points / gp) / (EXPECTED_PPG[role] * (isDefenseman(p) ? 0.6 : 1)) : 1;
-  return { gp, points, goals, toi, share: (r?.gp ?? 0) / teamGames, svp, perf };
+  return { gp, points, goals, toi, share: (r?.gp ?? 0) / teamGames, svp, perf: rolePerf(world, p) };
 }
 
 function ctxOf(world: World, club: Club, p: Player): TalkCtx {
@@ -108,6 +118,7 @@ function ctxOf(world: World, club: Club, p: Player): TalkCtx {
     world, club, p, s: talkStats(world, p), age: ageOn(p.birthDate, world.date), pro: p.hidden.professionalism / 200,
     roll: (key) => hash01(`exit:${world.season}:${p.id}:${key}`),
     trait: (id) => hasTrait(p, id),
+    rev: summerOf(world, club.id).review?.lines.find((l) => l.playerId === p.id) ?? null,
   };
 }
 
@@ -136,7 +147,14 @@ export function openExitTalks(world: World, clubId: string): World {
     .filter((p) => p.contract?.clubId === clubId && !(p.nextContract && p.nextContract.clubId !== clubId))
     .sort((a, b) => overall(b) - overall(a));
   const talks: Record<string, ExitTalk> = {};
-  for (const p of players) talks[p.id] = { playerId: p.id, topic: talkTopic(world, p), answer: null, outcome: null, tone: 'neutral', dev: 1, startMorale: 0, byCoach: false };
+  const rev = summerOf(world, clubId).review;
+  for (const p of players) {
+    const line = rev?.lines.find((l) => l.playerId === p.id);
+    talks[p.id] = {
+      playerId: p.id, topic: talkTopic(world, p), answer: null, outcome: null, tone: 'neutral', drive: 1, startMorale: 0, byCoach: false,
+      review: line ? reviewTopic(line, ageOn(p.birthDate, world.date)) : null, reviewAnswer: null, reviewOutcome: null, reviewTone: 'neutral', reviewMorale: 0, reviewDrive: 1,
+    };
+  }
   return world.offseason ? setSummer(world, clubId, (s) => ({ ...s, talks })) : world;
 }
 
@@ -154,7 +172,33 @@ export function talkView(world: World, playerId: string): { topic: TalkTopic; ct
   return { topic, ctx, answers: topic.answers.filter((a) => !a.hidden?.(ctx)) };
 }
 
-/** Antwort geben: Ergebnis auswürfeln und sofortige Wirkungen anwenden */
+/** Kontext + Antworten des Rückblicks (Z-3) eines offenen Gesprächs */
+export function reviewView(world: World, playerId: string): { topic: TalkTopic; ctx: TalkCtx; answers: TalkAnswer[] } | null {
+  const t = allTalks(world)[playerId];
+  const p = world.players.find((x) => x.id === playerId);
+  const topic = reviewTopicDef(t?.review);
+  if (!t || !p || !topic || !p.contract) return null;
+  const club = world.clubs.find((c) => c.id === p.contract!.clubId)!;
+  const ctx = ctxOf(world, club, p);
+  return { topic, ctx, answers: topic.answers.filter((a) => !a.hidden?.(ctx)) };
+}
+
+/** Gespräch vollständig geführt (Rückblick und Anliegen) */
+export const talkDone = (t: ExitTalk) => !!t.answer && (!t.review || !!t.reviewAnswer);
+
+/** Rückblick beantworten (Z-3): Moral und Sommer-Motivation */
+export function answerReview(world: World, playerId: string, answerId: string, byCoach = false): World {
+  const v = reviewView(world, playerId);
+  const t = allTalks(world)[playerId];
+  if (!v || !t || t.reviewAnswer) return world;
+  const ans = v.answers.find((a) => a.id === answerId) ?? v.answers.find((a) => a.id === v.topic.fallback) ?? v.answers[0];
+  const res = ans.resolve(v.ctx);
+  const talk: ExitTalk = { ...t, reviewAnswer: ans.id, reviewOutcome: res.text, reviewTone: res.tone, reviewDrive: res.drive ?? 1, reviewMorale: Math.round((res.startMorale ?? 0) * 10) / 10, byCoach: t.byCoach || byCoach };
+  const owner = summerClubOfTalk(world, playerId) ?? v.ctx.club.id;
+  return setSummer(world, owner, (s) => ({ ...s, talks: { ...s.talks, [playerId]: talk } }));
+}
+
+/** Antwort auf das Anliegen geben: Ergebnis auswürfeln und sofortige Wirkungen anwenden */
 export function answerTalk(world: World, playerId: string, answerId: string, byCoach = false): World {
   const v = talkView(world, playerId);
   const t = allTalks(world)[playerId];
@@ -179,7 +223,7 @@ export function answerTalk(world: World, playerId: string, answerId: string, byC
     };
     if (e.kind === 'release') w = bookExpense(w, clubId, 'salaries', Math.round(v.ctx.p.contract!.salary * 0.25));
   }
-  const talk: ExitTalk = { ...t, answer: ans.id, outcome: res.text, tone: res.tone, dev: res.dev ?? 1, startMorale: Math.round((res.startMorale ?? 0) * 10) / 10, byCoach };
+  const talk: ExitTalk = { ...t, answer: ans.id, outcome: res.text, tone: res.tone, drive: res.drive ?? 1, startMorale: Math.round((res.startMorale ?? 0) * 10) / 10, byCoach: t.byCoach || byCoach };
   const owner = summerClubOfTalk(w, playerId) ?? clubId;
   return setSummer(w, owner, (s) => ({ ...s, talks: { ...s.talks, [playerId]: talk } }));
 }
@@ -188,9 +232,10 @@ export function answerTalk(world: World, playerId: string, answerId: string, byC
 export function coachTalks(world: World): World {
   let w = world;
   for (const t of Object.values(allTalks(world))) {
-    if (t.answer) continue;
+    const rt = reviewTopicDef(t.review);
+    if (rt && !t.reviewAnswer) w = answerReview(w, t.playerId, rt.fallback, true);
     const topic = topicDef(t.topic);
-    if (topic) w = answerTalk(w, t.playerId, topic.fallback, true);
+    if (topic && !t.answer) w = answerTalk(w, t.playerId, topic.fallback, true);
   }
   return w;
 }
@@ -203,16 +248,20 @@ export function applyTalkMorale(world: World): World {
     ...world,
     players: world.players.map((p) => {
       const t = talks[p.id];
-      return t?.startMorale ? { ...p, condition: { ...p.condition, morale: Math.round(Math.max(5, Math.min(100, p.condition.morale + t.startMorale)) * 10) / 10 } } : p;
+      const m = t ? t.startMorale + t.reviewMorale : 0;
+      return m ? { ...p, condition: { ...p.condition, morale: Math.round(Math.max(5, Math.min(100, p.condition.morale + m)) * 10) / 10 } } : p;
     }),
   };
 }
 
-/** Faktor des Gesprächs auf den Sommerschritt */
-export const talkDev = (world: World, playerId: string) => allTalks(world)[playerId]?.dev ?? 1;
+/** Sommer-Motivation aus dem Gespräch (1 = neutral) – wirkt im Leistungstest am 01.08. */
+export const talkDrive = (world: World, playerId: string) => {
+  const p = world.players.find((x) => x.id === playerId);
+  return p ? summerDrive(world, p) : 1;
+};
 
 export const talkCounts = (world: World) => {
   const all = Object.values(allTalks(world));
-  return { total: all.length, open: all.filter((t) => !t.answer).length };
+  return { total: all.length, open: all.filter((t) => !talkDone(t)).length };
 };
 

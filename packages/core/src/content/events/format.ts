@@ -248,17 +248,22 @@ export interface TalkCond {
   hasSvp?: true;
   /** Vertrag endet mit dieser Saison (oder fehlt) */
   contractEnds?: true;
+  /** Saisonbewertung (Z-3): Urteil „Limit verschoben“ bzw. „Leistung nicht gebracht“ */
+  verdict?: 'limit' | 'flop';
+  /** Saisonbewertung mit Notenschnitt */
+  hasGrade?: true;
   any?: TalkCond[];
   not?: TalkCond;
 }
 
-/** Ergebnis einer Antwort: Text, Ton, Moral zum Saisonstart, Faktor auf die Sommerentwicklung, weitere Wirkungen */
+/** Ergebnis einer Antwort: Text, Ton, Moral zum Saisonstart, Sommer-Motivation, weitere Wirkungen */
 export interface TalkOutcomeSpec {
   if?: TalkCond;
   text: string;
   tone: Tone;
   startMorale?: Num;
-  dev?: Num;
+  /** Sommer-Motivation (Faktor, 1 = neutral): wie intensiv der Spieler im Sommer trainiert – wirkt im Leistungstest am 01.08. */
+  drive?: Num;
   /** raise (Gehalt +pct), bonus (Punkteprämie), promise (Rollen-Versprechen passend zur Position), release (Vertrag endet), money (Kosten) */
   effects?: ({ kind: 'raise'; pct: number } | { kind: 'bonus'; perPoint: number } | { kind: 'promise' } | { kind: 'release' } | { kind: 'money'; amount: number })[];
 }
@@ -267,7 +272,8 @@ export interface TalkAnswerSpec { id: string; label: string; hint: string; hidde
 
 /**
  * Gesprächsthema. Platzhalter: {name} (Vorname), {age}, {gp} Spiele, {points}, {toi} Minuten je Spiel, {svp} Fangquote in %,
- * {league} Liga des Vereins, {promise} versprochene Rolle (passend zur Position).
+ * {league} Liga des Vereins, {promise} versprochene Rolle (passend zur Position),
+ * {dev} Veränderung der Gesamtstärke in der Saisonbewertung („+0,6“), {grade} Notenschnitt („2,45“).
  * Welches Thema ein Spieler bekommt, regelt `talkTopic` in exitTalks.ts.
  */
 export interface TalkTopicSpec {

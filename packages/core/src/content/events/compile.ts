@@ -236,6 +236,8 @@ function checkTalk(t: TalkCond, c: TalkCtx): boolean {
   if (t.gpAtLeast !== undefined && !(c.s.gp >= t.gpAtLeast)) return false;
   if (t.hasSvp && !c.s.svp) return false;
   if (t.contractEnds && !(!c.p.contract || c.p.contract.untilSeason <= c.world.season)) return false;
+  if (t.verdict && c.rev?.verdict !== t.verdict) return false;
+  if (t.hasGrade && (c.rev?.grade ?? null) === null) return false;
   if (t.any && !t.any.some((x) => checkTalk(x, c))) return false;
   if (t.not && checkTalk(t.not, c)) return false;
   return true;
@@ -246,6 +248,8 @@ function fillTalk(text: string, c: TalkCtx): string {
     name: () => c.p.firstName, age: () => String(c.age), gp: () => String(c.s.gp), points: () => String(c.s.points),
     toi: () => fmt1(c.s.toi), svp: () => fmt1((c.s.svp ?? 0) * 100), league: () => leagueOfClub(c.world, c.club.id).name,
     promise: () => PROMISE_TEXT[rolePromiseFor(c.p)],
+    dev: () => { const d = c.rev ? (c.rev.after - c.rev.before) / 10 : 0; return `${d > 0.04 ? '+' : d < -0.04 ? '−' : '±'}${fmt1(Math.abs(d))}`; },
+    grade: () => (c.rev?.grade != null ? c.rev.grade.toFixed(2).replace('.', ',') : '–'),
   };
   return text.replace(/\{(\w+)\}/g, (m, k: string) => (vals[k] ? vals[k]() : m));
 }
@@ -262,7 +266,7 @@ export function compileTalk(s: TalkTopicSpec): TalkTopic {
         if (!o) throw new Error(`Gespräch ${s.id}/${a.id}: kein passendes Ergebnis`);
         const r: TalkResult = { text: fillTalk(o.text, c), tone: o.tone };
         if (o.startMorale !== undefined) r.startMorale = num(o.startMorale, c);
-        if (o.dev !== undefined) r.dev = num(o.dev, c);
+        if (o.drive !== undefined) r.drive = num(o.drive, c);
         if (o.effects) r.effects = o.effects.map((e) => (e.kind === 'promise' ? { kind: 'promise', type: rolePromiseFor(c.p) } : e));
         return r;
       },

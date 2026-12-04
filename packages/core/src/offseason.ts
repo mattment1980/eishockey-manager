@@ -5,7 +5,7 @@ import { hash01 } from './calendar.ts';
 
 /**
  * Sommerpause in Phasen: vom Saisonende bis zum ersten Spieltag.
- * Phase 0–3 gehören noch zur alten Saison (Markt läuft weiter), in Phase 4 greift der Saisonwechsel,
+ * Phase 0–3 gehören noch zur alten Saison (Markt läuft weiter), in Phase 4 greift der Saisonwechsel (mit Leistungstest, Z-3),
  * danach folgen Trainingslager und Vorbereitung mit Testspielen (`testGames.ts`).
  * Seit Schema v17 gibt es keine eigene Phase „Transfermarkt“ mehr; in der Kaderplanung laufen die Exit-Gespräche (`exitTalks.ts`).
  */
@@ -23,9 +23,9 @@ export interface OffseasonPhase {
 export const OFFSEASON_PHASES: OffseasonPhase[] = [
   { id: 'end', name: 'Saisonende', date: null, newSeason: false, text: 'Die Saison ist entschieden. Bilanz ziehen, Meister feiern – und den Blick nach vorn richten.' },
   { id: 'review', name: 'Saisonbilanz', date: '05-01', newSeason: false, text: 'Der Vorstand bewertet die Saison. Die Spieler gehen in den Urlaub und erholen sich.' },
-  { id: 'talks', name: 'Kaderplanung', date: '05-25', newSeason: false, text: 'Saison-Exit-Gespräche mit jedem Spieler, letzte Verlängerungen und Vorverträge. Der Markt läuft weiter bis zum Saisonstart.' },
-  { id: 'summer', name: 'Sommertraining', date: '07-15', newSeason: false, text: 'Individuelles Training. Letzte Chance, den Kader vor dem Saisonwechsel zu ergänzen.' },
-  { id: 'kickoff', name: 'Saisonwechsel & Trainingsauftakt', date: '08-01', newSeason: true, text: 'Neue Verträge treten in Kraft, Neuzugänge stoßen dazu. Die Mannschaft trifft sich zum ersten Eistraining.' },
+  { id: 'talks', name: 'Exit-Gespräche', date: '05-25', newSeason: false, text: 'Das Trainerteam hat die Saison bewertet. In den Exit-Gesprächen erfährt jeder Spieler, wie er sich entwickelt hat – und bekommt seinen Sommerplan. Letzte Verlängerungen und Vorverträge; der Markt läuft weiter bis zum Saisonstart.' },
+  { id: 'summer', name: 'Sommerpause', date: null, newSeason: false, text: 'Die Mannschaft ist im Urlaub und trainiert nach ihren Sommerplänen – wie fleißig, hängt auch von den Exit-Gesprächen ab. Letzte Chance, den Kader vor dem Saisonwechsel zu ergänzen.' },
+  { id: 'kickoff', name: 'Saisonwechsel & Leistungstest', date: '08-01', newSeason: true, text: 'Neue Verträge treten in Kraft, Neuzugänge stoßen dazu. Tag der Leistungstests mit Combine: Wer hat im Sommer gearbeitet? Dazu der neue Nachwuchsjahrgang (Kadereinteilung bis 10.08.).' },
   { id: 'camp', name: 'Trainingslager', date: '08-12', newSeason: true, text: 'Intensive Einheiten nach deinem Wochenplan (Reiter Training) – im Trainingslager wirkt jede Woche anderthalbfach. Reihen spielen sich ein, das Team lernt das System.' },
   { id: 'preseason', name: 'Vorbereitungsspiele', date: '08-26', newSeason: true, text: 'Letzte Testspiele und Feinschliff. Reihen und Systeme sitzen besser – bald geht es los.' },
 ];

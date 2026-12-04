@@ -79,4 +79,8 @@ export const LICENCE = {
 export const SUMMER = {
   /** Urlaubspost: ab so vielen Tagen am Stück gibt es statt einzelner Fenster eine Zusammenfassung aller Meldungen (Spanne 7–21) */
   AWAY_DAYS: 14,
+  /** Z-3: Frist für Exit-Gespräche und Sommerpläne – so viele Tage nach den Gesprächen fliegt die Mannschaft in den Urlaub (Spanne 3–14) */
+  TALK_DAYS: 7,
+  /** Z-3: Frist der Kadereinteilung U17/U20 nach dem Saisonwechsel am 01.08. (MM-TT) */
+  YOUTH_DEADLINE: '08-10',
 };
