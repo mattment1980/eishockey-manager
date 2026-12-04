@@ -545,3 +545,8 @@ table.stats.plans th:first-child, table.stats.plans td:first-child { width: 3rem
 .xw-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); cursor: pointer; }
 .xw-dots i.on { outline: 2px solid var(--ice); outline-offset: 1px; }
 .xw-dots i.done { background: var(--muted); } .xw-dots i.done.tone-good { background: var(--good); } .xw-dots i.done.tone-bad { background: var(--goal); } .xw-dots i.done.tone-mixed { background: var(--warn); }
+/* Z-6: Fenster Sommerpläne */
+.pw-groups { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 10px 0; }
+.pw-table th:nth-child(2), .pw-table td:nth-child(2) { text-align: left; }
+.pw-table tr.pw-rest td { opacity: 0.85; }
+.pw-foot { margin-top: 12px; }

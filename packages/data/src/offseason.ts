@@ -1,5 +1,5 @@
 import type { World } from '@ehm/schema';
-import { humanComp, resetTried, decideDueApproaches, finishVenueBuilds, aiVenueSummer, marketDay, addDays, onOrAfter, summerOf, setSummer, summerClubs, inCamp, campDaysInWeek, campWindow, campAutoBook, closeMonthsBetween, mondayOf, SUMMER, developSummerStep, rollApproaches, expireTempUps, isHuman, scoutingRound, openReports } from '@ehm/core';
+import { humanComp, resetTried, decideDueApproaches, finishVenueBuilds, aiVenueSummer, marketDay, addDays, onOrAfter, summerOf, setSummer, summerClubs, inCamp, campDaysInWeek, campWindow, campAutoBook, closeMonthsBetween, mondayOf, SUMMER, developSummerStep, rollApproaches, expireTempUps, isHuman, scoutingRound, openReports, applyVacationMorale, BOARD } from '@ehm/core';
 import type { PhaseReport } from '@ehm/schema';
 import { OffseasonSchema } from '@ehm/schema';
 import {
@@ -286,6 +286,8 @@ function runMilestone(world: World): World {
     // Neue Saison: öffentliche Ziele zurücksetzen; Vorstandssitzung umsetzen (Gehaltsrahmen, Ziel, Zuschuss, Urlaubsmoral)
     w = { ...w, clubs: w.clubs.map((c) => (c.ambition ? { ...c, ambition: 0 } : c)) };
     if (human) w = applyBoardMeeting(w, summerOf(world, human.id).board, human.id);
+    // Z-6: Stimmung nach dem Urlaub je Spieler (Entspannen oder Trainingsplan)
+    if (human) w = applyVacationMorale(w, human.id, BOARD.REST_MORALE, BOARD.PLANS_MORALE);
     w = trainingCamp(w, 0.3, `${w.season}:auftakt`);
     // Combine zum Trainingsauftakt: Leistungsdaten des eigenen Kaders
     if (human) w = runCombine(w, human.id);

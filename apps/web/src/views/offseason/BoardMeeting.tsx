@@ -5,7 +5,7 @@ import { Scene } from '../../components/Scene.tsx';
 
 /** Vorstandssitzung: Pakete Gehaltsrahmen gegen Ziel, Nachverhandeln, Ultimatum, Urlaub */
 export function BoardMeeting() {
-  const { world, club, choosePackage, negotiateBoard, setVacation } = useStore();
+  const { world, club, choosePackage, negotiateBoard } = useStore();
   const b = summerOf(world, club?.id).board;
   if (!club || !b) return null;
   const pkgs = boardPackages(world, club.id);
@@ -40,20 +40,7 @@ export function BoardMeeting() {
       )}
       {b.outcome && <p className={`talk-outcome tone-${b.negotiated === 'won' ? 'good' : 'bad'}`}>{b.outcome}</p>}
 
-      <h3>Urlaub</h3>
-      <div className="pkg-grid two">
-        <button className={`pkg ${b.vacation === 'rest' ? 'on' : ''}`} onClick={() => setVacation('rest')}>
-          <Scene img="summer/urlaub" className="pkg-img" />
-          <b>Abschalten lassen</b>
-          <span className="small">Die Spieler bekommen echten Urlaub – Moral +{BOARD.REST_MORALE} zum Saisonstart.</span>
-        </button>
-        <button className={`pkg ${b.vacation === 'plans' ? 'on' : ''}`} onClick={() => setVacation('plans')}>
-          <Scene img="summer/sommertraining" className="pkg-img" />
-          <b>Sommerpläne mitgeben</b>
-          <span className="small">Individuelle Pläne für den Urlaub – Sommerentwicklung +{Math.round((BOARD.PLANS_DEV - 1) * 100)} %, Moral {BOARD.PLANS_MORALE.toString().replace('.', ',')}.</span>
-        </button>
-      </div>
-      <p className="muted small">Offene Entscheidungen trifft der Vorstand beim Weiterklicken (Kontinuität, Urlaub).</p>
+      <p className="muted small">Offene Entscheidungen trifft der Vorstand beim Weiterklicken (Kontinuität).</p>
     </section>
   );
 }

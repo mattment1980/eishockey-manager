@@ -86,10 +86,9 @@ export function boardDefaults(world: World): World {
   return w;
 }
 
-/** Faktor der Sommerpläne auf den Sommer-Entwicklungsschritt */
-export const vacationDev = (world: World, clubId: string | null) => (summerOf(world, clubId).board.vacation === 'plans' ? BOARD.PLANS_DEV : 1);
 
-/** Saisonwechsel: Gehaltsrahmen, Ziel, Zuschuss, Urlaubsmoral (mit dem Sommer-Zustand von vorher) */
+
+/** Saisonwechsel: Gehaltsrahmen, Ziel, Zuschuss (mit dem Sommer-Zustand von vorher) */
 export function applyBoardMeeting(world: World, board: ClubSummer['board'] | undefined, clubId: string): World {
   if (!board?.pkg) return world;
   let w: World = {
@@ -102,8 +101,7 @@ export function applyBoardMeeting(world: World, board: ClubSummer['board'] | und
     }),
   };
   if (board.grant) w = bookExpense(w, clubId, 'subsidy', -board.grant);
-  const dm = board.vacation === 'plans' ? BOARD.PLANS_MORALE : board.vacation === 'rest' ? BOARD.REST_MORALE : 0;
-  if (dm) w = { ...w, players: w.players.map((p) => (p.contract?.clubId === clubId ? { ...p, condition: { ...p.condition, morale: Math.round(Math.max(5, Math.min(100, p.condition.morale + dm)) * 10) / 10 } } : p)) };
+  // Urlaubsmoral seit Z-6 je Spieler über die Sommerpläne (`applyVacationMorale`), nicht mehr hier
   return w;
 }
 

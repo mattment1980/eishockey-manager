@@ -10,7 +10,7 @@ import { overall, toDisplay, ageOn, talentStars } from './ratings.ts';
 import { hash01, monthsBetween, monthKey } from './calendar.ts';
 import { hasTrait } from './chemistry.ts';
 import { trainingDev, clearTrainingLog } from './training.ts';
-import { planOf, planWeights, advanceRetrain } from './summerPlans.ts';
+import { planOf, planWeights, advanceRetrain, isRestPlan } from './summerPlans.ts';
 import { isHuman } from './managers.ts';
 import { DEV } from './config/development.ts';
 import { BOARD } from './config/board.ts';
@@ -298,7 +298,8 @@ export function developSummerPart(world: World, p: Player, date: string, part: S
   const sc = part === 'review' ? seasonScore(world, p) : null;
   const plan = part === 'athletic' ? planOf(world, p) : null;
   const drive = part === 'athletic' ? summerDrive(world, p) : 1;
-  const vac = part === 'athletic' && p.contract && isHuman(world.clubs.find((c) => c.id === p.contract!.clubId)) && summerOf(world, p.contract.clubId).board.vacation === 'plans' ? BOARD.PLANS_DEV : 1;
+  // Z-6: Trainingsplan im Urlaub (je Spieler, Manager-Vereine) statt „Entspannen“
+  const vac = part === 'athletic' && plan && !isRestPlan(plan) && p.contract && isHuman(world.clubs.find((c) => c.id === p.contract!.clubId)) ? BOARD.PLANS_DEV : 1;
   const sform = part === 'athletic' ? summerFormOf(`${tag}:${p.id}`) : 1;
   const form = sform * drive * vac;
   const growthMod = sc ? Math.max(DEV.GRADE_GROWTH_MIN, Math.min(DEV.GRADE_GROWTH_MAX, 1 + DEV.GRADE_GROWTH * sc.score)) : form * (plan?.growth ?? 1);
@@ -355,13 +356,13 @@ export function developSummerPart(world: World, p: Player, date: string, part: S
   if (f.capped) reasons.push('grenze');
   if (gap <= 3 && after >= ovr) reasons.push('limit');
   if (decl >= 4) reasons.push('alter');
-  if (plan && plan.id !== 'balanced') reasons.push(`plan:${plan.id}`);
+  if (plan && isRestPlan(plan) && isHuman(world.clubs.find((c) => c.id === p.contract?.clubId))) reasons.push('entspannt');
+  else if (plan && plan.id !== 'balanced') reasons.push(`plan:${plan.id}`);
   if (part === 'athletic') {
     const talk = !!world.clubs.find((c) => c.summer?.talks[p.id]);
     if (drive >= 1.06) reasons.push('motiviert');
     if (drive <= 0.94) reasons.push(hasTrait(p, 'diva') ? 'diva' : 'unmotiviert');
     if (!talk && isHuman(world.clubs.find((c) => c.id === (p.nextContract?.clubId ?? p.contract?.clubId)))) reasons.push('neu');
-    if (vac > 1) reasons.push('urlaub');
     if (sform >= 1.4) reasons.push('form+');
     if (sform <= 0.65) reasons.push('form-');
   }

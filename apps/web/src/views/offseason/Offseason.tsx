@@ -14,7 +14,7 @@ import { SeasonFinale } from './SeasonFinale.tsx';
 import { BoardMeeting } from './BoardMeeting.tsx';
 import { MediaDay, CampBooking } from './MediaDay.tsx';
 import { CampEvents } from './CampEvents.tsx';
-import { SummerPlans } from './SummerPlans.tsx';
+import { PlanWindow } from '../../components/summer/PlanWindow.tsx';
 import { Combine } from './Combine.tsx';
 import { SearchChip } from '../../components/SearchChip.tsx';
 import { Planning as YouthPlanning } from '../youth/YouthView.tsx';
@@ -48,6 +48,7 @@ export function Offseason() {
   const testDay = summerOf(world, club?.id).testDay;
   const review = summerOf(world, club?.id).review;
   const [showTests, setShowTests] = useState<'review' | 'athletic' | null>(null);
+  const [showPlans, setShowPlans] = useState(false);
   const reports = summerOf(world, club?.id).reports ?? {};
   // angezeigter Bericht: standardmäßig der der aktuellen Phase, ältere per Klick auf den Kalender
   const [viewing, setViewing] = useState<string | null>(null);
@@ -86,7 +87,6 @@ export function Offseason() {
   }
   if (ph.id === 'review') {
     tasks.push({ label: 'Paket des Vorstands wählen', done: !!off?.board.pkg, note: off?.board.pkg ? 'gewählt' : 'sonst Kontinuität' });
-    tasks.push({ label: 'Urlaub festlegen', done: !!off?.board.vacation, note: off?.board.vacation ? (off.board.vacation === 'rest' ? 'abschalten' : 'Sommerpläne') : 'sonst abschalten' });
   }
   const deadline = youthDeadline(world);
   if (ph.id === 'kickoff') {
@@ -112,7 +112,7 @@ export function Offseason() {
     tasks.push({ label: 'Saison-Exit-Gespräche führen', done: open === 0, note: `${talks.length - open} von ${talks.length}`, action: open ? { label: 'Gespräche führen', run: () => setShowTests('review') } : undefined });
     const expiring = world.players.filter((p) => p.contract?.clubId === club.id && p.contract.untilSeason <= world.season && !p.nextContract).length;
     const planned = players.filter((p) => off?.plans?.[p.id]).length;
-    tasks.push({ label: 'Sommerpläne festlegen', done: planned > 0, note: `${planned} von ${players.length} mit Schwerpunkt`, action: planned ? undefined : { label: 'Co-Trainer schlägt vor', run: coachPlans } });
+    tasks.push({ label: 'Sommerpläne festlegen', done: planned > 0, note: `${planned} von ${players.length} mit Schwerpunkt`, action: { label: 'Festlegen', run: () => setShowPlans(true) } });
     tasks.push({ label: 'Auslaufende Verträge klären (Kader › Planer)', done: expiring === 0, note: expiring ? `${expiring} offen` : 'alle geklärt' });
     const staffOpen = expiringStaff(world, club.id).filter((s) => !off?.staffLeave.includes(s.id)).length;
     tasks.push({ label: 'Staff-Verträge verlängern oder auslaufen lassen', done: staffOpen === 0, note: staffOpen ? `${staffOpen} offen – sonst verlängert der Vorstand um ein Jahr` : 'geklärt' });
@@ -223,7 +223,17 @@ export function Offseason() {
       {ph.id === 'talks' && <ImportChoice />}
       {ph.id === 'talks' && <CaptainChoice />}
       {ph.id === 'talks' && <StaffTalks />}
-      {ph.id === 'talks' && <SummerPlans />}
+      {ph.id === 'talks' && (
+        <section className="card td-teaser" data-tour="so-plans">
+          <div className="row-between">
+            <div>
+              <h3>Sommerpläne</h3>
+              <p className="muted small">Entspannen oder Trainingsplan – für jeden Spieler, vom Co-Trainer vorbereitet.</p>
+            </div>
+            <button className="btn" onClick={() => setShowPlans(true)}>Sommerpläne festlegen</button>
+          </div>
+        </section>
+      )}
       {ph.id === 'preseason' && <Magazine />}
       {ph.id === 'kickoff' && <Combine />}
       {ph.id === 'kickoff' && <MediaDay />}
@@ -259,7 +269,8 @@ export function Offseason() {
           </div>
         </section>
       )}
-      {showTests === 'review' && <ExitWindow onClose={() => setShowTests(null)} />}
+      {showTests === 'review' && <ExitWindow onClose={() => { setShowTests(null); if (talks.every((t) => talkDone(t))) setShowPlans(true); }} />}
+      {showPlans && <PlanWindow onClose={() => setShowPlans(false)} />}
       {showTests === 'athletic' && <TestDayShow kind="athletic" onClose={() => setShowTests(null)} />}
       {ph.id === 'kickoff' && world.date < deadline && <YouthPlanningCard deadline={deadline} />}
       {ph.newSeason && <FamiliaritySummary />}
