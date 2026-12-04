@@ -5,7 +5,7 @@ import { withTempPlayers, nextFixtureOf, matchInputFor, commentaryContext, openS
 import { useStore } from '../../store.tsx';
 import { LiveMatch } from '../../components/LiveMatch.tsx';
 import { simMatch, simDay, simDays, simNext, simOneDay } from '../../worker.ts';
-import { Offseason } from '../offseason/Offseason.tsx';
+import { SummerWeek } from './SummerWeek.tsx';
 import { offseasonPhase } from '@ehm/data';
 import { dm, WeekStrip, WeekInfo, NextGameTile, LeagueTable } from './Week.tsx';
 import { FeedPanel } from './Feed.tsx';
@@ -124,7 +124,7 @@ export function Matchday({ onLeague, onLineup }: { onLeague: () => void; onLineu
   }
 
   // --- Sommerpause (Saisonende bis Saisonstart)
-  if (offseasonPhase(world) !== null) return <Offseason />;
+  if (offseasonPhase(world) !== null) return <SummerWeek />;
 
   // Tagesschritt (Z-1): Der Streifen zeigt die Woche des nächsten Tages (während der Animation die des angezeigten Tages)
   const today = ticker ?? world.date;

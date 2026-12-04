@@ -34,7 +34,7 @@ function HelpPage({ onTour, onClose }: { onTour: () => void; onClose: () => void
   const ph = offseasonPhase(world);
   const phaseId = ph === null ? null : OFFSEASON_PHASES[ph].id;
   // Sommerpausen-Seiten nur in ihrer Phase, die Woche nur während der Saison
-  const available = (p: PageGuide) => (p.offseason ? p.sub === phaseId : p.tab === 'match' ? phaseId === null : true);
+  const available = (p: PageGuide) => (p.offseason ? phaseId !== null : p.tab === 'match' ? phaseId === null : true);
   const [q, setQ] = useState('');
   const needle = q.trim().toLowerCase();
   const hit = (...xs: string[]) => !needle || xs.some((x) => x.toLowerCase().includes(needle));
@@ -63,7 +63,7 @@ function HelpPage({ onTour, onClose }: { onTour: () => void; onClose: () => void
                 {p.steps.map((s) => <p key={s.title} className="small"><b>{s.title}:</b> {s.text}</p>)}
                 {available(p)
                   ? <button className="btn small" onClick={() => show(p.id)}>Auf der Seite zeigen</button>
-                  : <p className="muted small">{p.offseason ? 'Zu sehen, wenn diese Phase der Sommerpause läuft.' : 'Zu sehen während der Saison.'}</p>}
+                  : <p className="muted small">{p.offseason ? 'Zu sehen in der Sommerpause.' : 'Zu sehen während der Saison.'}</p>}
               </details>
             ))}
           </section>

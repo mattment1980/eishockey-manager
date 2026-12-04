@@ -550,3 +550,15 @@ table.stats.plans th:first-child, table.stats.plans td:first-child { width: 3rem
 .pw-table th:nth-child(2), .pw-table td:nth-child(2) { text-align: left; }
 .pw-table tr.pw-rest td { opacity: 0.85; }
 .pw-foot { margin-top: 12px; }
+/* Z-6: Sommerwoche im normalen Kalender */
+.sw-strip .sw-termin { cursor: pointer; border: none; text-align: left; white-space: normal; }
+.sw-strip .sw-termin.seen { opacity: 0.7; }
+.sw-strip .sw-termin.future { cursor: default; opacity: 0.85; }
+.sw-due { color: var(--warn); }
+.sw-camp { color: var(--ice); }
+.wday.sw-campday { border-color: color-mix(in srgb, var(--ice) 45%, var(--line)); }
+.sw-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
+.sw-list li { display: grid; grid-template-columns: 6.5em 1fr auto auto; gap: 10px; align-items: center; padding: 6px 8px; background: rgba(255, 255, 255, 0.03); }
+.sw-list li.seen b { color: var(--muted); }
+.termin-window .card-scene { margin: -4px 0 8px; }
+.sw-list li.sw-empty { display: block; background: none; padding: 0; }

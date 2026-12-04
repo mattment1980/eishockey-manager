@@ -1,6 +1,6 @@
 import type { Position } from '@ehm/schema';
 import {
-  releaseYouth, answerTalk, answerReview, markDevReportSeen, coachTalks, scheduleTest, removeTest, coachPlanTests, playTest, type MatchResult,
+  releaseYouth, answerTalk, answerReview, markDevReportSeen, markTerminSeen, coachTalks, scheduleTest, removeTest, coachPlanTests, playTest, type MatchResult,
   countFanVote, honorFarewell, runAuction, choosePackage, negotiateBoard, setVacation, answerPress, presentJersey,
   setSeasonTicketTerms, sellSeasonTickets, bookCamp, answerCampEvent, lastChance, ST,
   setPlan, setGroupPlan, coachPlans, resetPlansToCoach, startRetrain, cancelRetrain, coachYouth, type PlanGroup,
@@ -19,6 +19,8 @@ export interface SummerActions {
   markTestDaySeen: () => void;
   /** Saisonbewertung (Z-3) als gesehen markieren */
   markReviewSeen: () => void;
+  /** Fenster eines Sommer-Termins gesehen (Z-6) */
+  markTerminSeen: (key: string) => void;
   /** Exit-Gespräche (Rückblick und Anliegen) und Testspiele */
   answerTalk: (playerId: string, answerId: string) => void;
   answerReview: (playerId: string, answerId: string) => void;
@@ -68,6 +70,7 @@ export const summerActions = (act: Act): SummerActions => ({
   releaseYouth: (playerId) => act((w) => releaseYouth(w, playerId)),
   markTestDaySeen: () => act((w, id) => markDevReportSeen(w, id, 'athletic')),
   markReviewSeen: () => act((w, id) => markDevReportSeen(w, id, 'review')),
+  markTerminSeen: (key) => act((w, id) => markTerminSeen(w, id, key)),
   answerTalk: (playerId, answerId) => act((w) => answerTalk(w, playerId, answerId)),
   answerReview: (playerId, answerId) => act((w) => answerReview(w, playerId, answerId)),
   coachTalks: () => act((w) => coachTalks(w)),

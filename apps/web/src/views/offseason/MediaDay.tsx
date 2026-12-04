@@ -19,7 +19,7 @@ export function MediaDay() {
   );
 }
 
-function PressConference() {
+export function PressConference() {
   const { world, club, answerPress } = useStore();
   if (!club) return null;
   const qs = pressQuestions(world, club.id);
@@ -55,7 +55,7 @@ function PressConference() {
   );
 }
 
-function Jersey() {
+export function Jersey() {
   const { world, club, presentJersey } = useStore();
   const j = summerOf(world, club?.id).media.jersey;
   return (
@@ -75,7 +75,7 @@ function Jersey() {
   );
 }
 
-function SeasonTickets() {
+export function SeasonTickets() {
   const { world, club, setSeasonTicketTerms, sellSeasonTickets } = useStore();
   const [show, setShow] = useState(false);
   if (!club) return null;

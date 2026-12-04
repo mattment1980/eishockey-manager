@@ -10,6 +10,16 @@ const ICON: Record<string, string> = { mvp: '★', scorer: '🏒', goals: '🎯'
 
 /** Saisonfinale: Ligaehrungen, All-Star-Team, Vereinsehrungen, Jahrbuch, Abschiede, Trikotversteigerung */
 export function SeasonFinale() {
+  return <><LeagueAwards /><ClubFinale /></>;
+}
+
+/** Saisonabschlussfeier des Vereins (Z-6, eigener Termin): Vereinsehrungen, Jahrbuch, Abschiede, Trikotversteigerung */
+export function ClubFinale() {
+  return <><ClubAwards /><Yearbook /><Farewells /><Auction /></>;
+}
+
+/** Ligagala (Z-6, eigener Termin): Ligaehrungen und All-Star-Team */
+export function LeagueAwards() {
   const { world, club, clubById } = useStore();
   const awards = useMemo(() => seasonAwards(world), [world]);
   const stars = useMemo(() => allStarTeam(world), [world]);
@@ -47,10 +57,6 @@ export function SeasonFinale() {
         </div>
         <p className="muted small">Ausgezeichnete Spieler gehen mit mehr Moral in den Sommer.</p>
       </section>
-      <ClubAwards />
-      <Yearbook />
-      <Farewells />
-      <Auction />
     </>
   );
 }
