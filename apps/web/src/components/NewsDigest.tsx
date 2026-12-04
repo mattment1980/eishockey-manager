@@ -11,6 +11,7 @@ import { NEWS_GROUP, NEWS_TOPIC, pendingCtx, pendingApproach, formatDate, type N
 import { useStore } from '../store.tsx';
 import { Sheet } from './Sheet.tsx';
 import { Scene } from './Scene.tsx';
+import { newsImage } from '../images.ts';
 import { PendingEventCard } from '../views/club/Events.tsx';
 import { digestHold, groupOff, setGroupOff } from '../digest.ts';
 import { EiszeitPopup } from './Eiszeit.tsx';
@@ -27,7 +28,7 @@ const LOOK: Record<NewsGroup, { img: string; tab: Tab; go: string }> = {
   sponsors: { img: 'ui/tab-sponsoren', tab: 'overview', go: 'Zum Verein › Sponsoren' },
   staff: { img: 'ui/tab-staff', tab: 'staff', go: 'Zum Staff' },
   summer: { img: 'summer/saisonfinale', tab: 'match', go: 'Zur Sommerpause' },
-  youth: { img: 'summer/talenteabend', tab: 'youth', go: 'Zum Nachwuchs' },
+  youth: { img: 'youth/tab-uebersicht', tab: 'youth', go: 'Zum Nachwuchs' },
   other: { img: 'ui/leer-nachrichten', tab: 'match', go: 'Zur Woche' },
 };
 const ORDER: NewsGroup[] = ['injuries', 'events', 'market', 'finance', 'sponsors', 'staff', 'summer', 'youth', 'other'];
@@ -74,7 +75,7 @@ export function NewsDigest({ go }: { go: (t: Tab) => void }) {
         <div className="digest">
           {groups.map(([g, list]) => (
             <section key={g} className="digest-group">
-              <Scene img={LOOK[g].img} className="digest-scene"><span className="digest-label">{NEWS_GROUP[g].label}</span></Scene>
+              <Scene img={list.map((n) => newsImage(n.topic, n.text)).find(Boolean) ?? LOOK[g].img} className="digest-scene" color={club?.colors.primary}><span className="digest-label">{NEWS_GROUP[g].label}</span></Scene>
               <ul className="digest-list">
                 {list.map((n) => <li key={keyOf(n)}><small className="muted" data-tip={formatDate(n.date)}>{`${+n.date.slice(8, 10)}.${+n.date.slice(5, 7)}.`}</small><span>{n.text}</span></li>)}
               </ul>

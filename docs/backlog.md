@@ -157,8 +157,6 @@ Fahrplan Matthias 03.12.2026, Zeit-Paket vorgezogen 04.12.2026. Schritte 1–3 j
 - Entwickler-Labor im Hauptmenü vor der Freigabe für Testspieler ausblenden (`views/menu/MainMenu.tsx`)
 
 *Bilder und Sounds* (Einbau jeweils vorbereitet, bis dahin Ersatzbilder)
-- **Nachwuchs** Pakete 24–28 (Seitenköpfe, Bauten, Teams, Meldungen, Events/Feed/Magazin) — Projekt `bilder-nachwuchs.md`
-- **Halle & Stadion** Pakete 29–31 — Projekt `bilder-stadion.md`; **Paket 32** Fotoansichten innen/außen (5 Größen × 5 Komfortstufen = 50 Farbfotos) — Projekt `bilder-stadion-fotos.md`, `arenaPhoto` in `web/src/images.ts`
-- **Betrieb & Geschäftsstelle** Paket 33 (7 Bilder K) und 34 (Feed-Fotos, 8 Bilder Q) — Projekt `bilder-betrieb.md`, `officeImage` und Feed-Pool `{ from: ['club'] }`
+- **Halle & Stadion Paket 32** Fotoansichten innen/außen (5 Größen × 5 Komfortstufen = 50 Farbfotos) — Projekt `bilder-stadion-fotos.md`, `arenaPhoto` in `web/src/images.ts` (Pakete 24–31, 33–34 eingebaut 04.12.2026)
 - **Oberliga-Städte** für G-07
 - **Sounds Paket 2** — Projekt `sound-liste.md`

@@ -4,6 +4,13 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 04.12.2026 **Bilder Pakete 24–31, 33–34** (Zweig `bilder-24-34`, Lieferung Matthias 04.12.2026; 124 Bilder, Manifest ergänzt; rein darstellend):
+  - **Nachwuchs (24–28):** Seitenköpfe der fünf Nachwuchs-Seiten, Akademie mit Vorschaubild je Stufe (Eisflächen, Internat, Leistungszentrum, Ausrüstung, Übungsleiter, Baustelle Trainingshalle), Bildstreifen je Altersklasse unter Teams, Kaderplanung, Abwerbung; 9 Nachwuchs-Events mit Bild (`image` in `zufall.ts`; Sichtungstag/Jugendturnier als Kopie unter `events/`), Feed-Fotos zu Jugend-Posts, Magazin-Rubrik „Nachwuchs“.
+  - **Halle (29–31):** Seitenkopf Halle (`stadium/tab-halle`, bei Baustelle das passende Baustellenbild nach Art des Baus), Besitz/Neubau, Logen, Vorschaubild je Raum und Komfortstufe in „Komfort und Räume“; Feed-Posts zur Halle mit Bild je Thema (`STD_IMG` in `content/feed/posts.ts`), Magazin-Rubrik „Rund ums Stadion“.
+  - **Betrieb (33–34):** Geschäftsstelle, Medienteam, Reisen, Sicherheit, Geisterspiel (ersetzen die Ersatzbilder in `officeImage`); Feed-Posts des eigenen Vereins mit eigenen Bildern.
+  - **Info-Fenster:** Bild passend zur Meldung (`newsImage`: Ausbau fertig, Lizenz/Mahnung, Sicherheit, Nachwuchs-Meister/Abstieg/Aufstieg/Hochgezogen …).
+  - Fingerabdruck: nur „Manager“-Werte neu (Feed-Bilder), KI-Welt unverändert. Offen: Paket 32 (Hallenfotos innen/außen), Oberliga-Städte (G-07), Sounds Paket 2.
+
 - 04.12.2026 **Z-1 Tageskern (T-20)** (online 04.12.2026, Zweig `z1-tageskern`, Rücksprungpunkt `release/v1.05`; Konzept Projekt `sommerpause-neu.md`, Grundsätze `docs/entscheidungen.md`; kein neues Spielstand-Format):
   - **Der Tag ist die kleinste Einheit** (`core/matchday.ts`): `prepareDay` (Tagesbeginn: Monatsabschluss, Magazin, Entwicklung beim Monatswechsel, Training einmal je Woche am ersten Tag, Heilung, Jugend, Baustellen, Abwerbung, Zufallsereignis der Woche, Termine **an ihrem Tag**) + `finishDay` (Spiele des Tages, Markt, Scouting, Erholung über Nacht). `advanceDay`, `advanceDays`, `advanceToNextEvent`; `playDay`/`playDays`/`prepareMatchday` laufen jetzt Tag für Tag (gleiche Schnittstelle). Alte Spielstände mit „vorbereitetem“ Spieltag springen ohne Doppelrechnung zum Vortag.
   - **Feste Zeitpunkte:** Markt-Entscheidungen täglich, KI-Runde und Abgänge ins Ausland **montags** (`marketDay` statt „7 Tage seit dem letzten Lauf“), Monatsprüfungen beim Monatswechsel; Scouting montags und an Spieltagen; Fitness erholt sich Tag für Tag (zeigt jetzt den heutigen Stand statt den zum nächsten Anpfiff).

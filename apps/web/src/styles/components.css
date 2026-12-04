@@ -160,6 +160,10 @@ tr.me td.good, tr.me td.bad { background: color-mix(in srgb, var(--ice) 12%, tra
 .mag-cover-img { width: 108px; aspect-ratio: 3 / 4; flex: none; margin-left: auto; border-radius: 0; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45); }
 /* kleines Vorschaubild in Listen (Vereinsleben, Termine, Spieltagsaktionen) */
 .thumb { width: 64px; height: 40px; flex: none; border-radius: 0; }
+/* Bilder 24–34: Vorschaubild vor dem Titel einer Zeile (Akademie, Räume), Bildstreifen über Teams/Kaderplanung */
+.yo-thumb-title { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.yo-team-img { height: 150px; }
+@media (max-width: 560px) { .yo-team-img { height: 110px; } }
 /* leerer Zustand mit kleiner Illustration */
 .empty-state { display: flex; align-items: center; gap: 14px; }
 .empty-state .scene { width: 96px; height: 54px; flex: none; border-radius: 0; }
