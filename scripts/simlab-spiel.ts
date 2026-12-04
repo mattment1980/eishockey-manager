@@ -14,6 +14,7 @@
  * bzw. an allen Mannschaften im Liga-Szenario (tactics, fitness, skaters, goalies, backupGoalie); alle anderen Schlüssel sind Stellschrauben.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { chart, writeReport } from './simlab-html.ts';
 import { join } from 'node:path';
 import { LAB } from '@ehm/data';
 import { calibrateLevel, checkOverrides, compareMatches, gamesNeeded, matchKpis, MATCH_KPIS, strengthCurve, type KpiCompare, type KpiRow, type LabLeague, type LevelCalibration, type MatchJob, type MatchJobResult, type Overrides, type Rec, type TeamMods, type TeamsJob } from '@ehm/sim';
@@ -129,6 +130,7 @@ for (const r of rows) console.log(show(r));
 
 const outDir = join(ROOT, 'sim-ergebnisse', name);
 mkdirSync(outDir, { recursive: true });
+const withTarget = rows.filter((r) => r.ziel !== '–');
 const md: string[] = [`# Spiel-Labor ${name0} (${name})`, '', `- Spiele je Stand: ${base.recs.length}, Welten: ${welten} (ab Startwert ${start}), Mannschaften ${tag ? `nach ${tag} Spieltagen` : 'vom Saisonstart'}`, `- Code: ${commit}, Stand ${stand}, Config-Prüfsumme der Basis ${base.configHash}`, `- Zielkennzahlen: ${primary.join(', ')}`, '', '## Basis', '', '| Kennzahl | Wert | 95-%-Intervall | Ziel | Ampel |', '|---|---|---|---|---|',
   ...rows.map((r) => `| ${primary.includes(r.key) ? '**' + r.label + '**' : r.label} | ${fmt(r.value, r.digits)}${r.unit ? ' ' + r.unit : ''} | ${Number.isFinite(r.lo) ? `${fmt(r.lo, r.digits)} bis ${fmt(r.hi, r.digits)}` : '–'} | ${r.ziel} | ${r.ampel} |`), ''];
 
@@ -153,6 +155,7 @@ for (const v of varianten) {
   }
   md.push('');
 }
-writeFileSync(join(outDir, 'bericht.md'), md.join('\n') + '\n');
+if (withTarget.length) md.splice(md.findIndex((l) => l.startsWith('|')), 0, chart({ type: 'targets', title: 'Kennzahlen mit Zielbereich', rows: withTarget.map((r) => ({ label: r.label + (r.unit ? ` (${r.unit})` : ''), value: r.value, lo: r.lo, hi: r.hi, ziel: r.ziel, ampel: r.ampel, digits: r.digits })), note: 'Intervall: 95 % über die Spiele. Jede Zeile hat ihre eigene Skala.' }), '');
+const html = writeReport(name, 'Spiel-Labor', md, { commit, summary: `${name0}, ${base.recs.length} Spiele je Stand${varianten.length ? ` · ${varianten.map((v) => v.key).join(', ')}` : ''}` });
 writeFileSync(join(outDir, 'ergebnis.json'), JSON.stringify({ name, szenario: name0, commit, codeStand: stand, welten, start, spiele: base.recs.length, primary, basis: { configHash: base.configHash, kpis: rows, spiele: base.recs }, varianten: results }));
-console.log(`\n${Math.round((Date.now() - t0) / 1000)} s · Bericht: sim-ergebnisse/${name}/bericht.md`);
+console.log(`\n${Math.round((Date.now() - t0) / 1000)} s · Dashboard: ${html} · Bericht: sim-ergebnisse/${name}/bericht.md`);

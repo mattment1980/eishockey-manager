@@ -84,18 +84,16 @@ Kataloge und Weltdaten bleiben bei ihrer Logik bzw. in `packages/data` (Inhalte 
 | `pnpm check:params [bereich …] [--save]` | reine Parameteränderung |
 | `pnpm check:full [--umbau] [--save]` | Funktionen und Umbauten |
 | `npx tsx scripts/geldfluss.ts [saisons] [datei]` · `… vergleich a.json b.json` | **schneller Geldfluss-Vergleich** (≈ 5 Min.): zwei Stände (z. B. `main` im Worktree gegen Zweig) mit gleichem Startwert über 4 Saisons, je Liga und Vereinstyp: Konto, „tief im Minus“, Fanbasis, größte Unterschiede je Posten; Varianten über `GELDFLUSS_PARAMS` |
-| Langzeit kurz: `langzeit-check.ts basis <seed> 10` × 3 Welten (≈ 11 Min.) | Sanierungsfälle/Insolvenzen zeigen sich ab Saison 4–6; Vergleich mit einer Basis, die auf 10 Saisons gekürzt ist |
+| Langzeit kurz: `pnpm simlab --welten 3 --saisons 10 --spiele wuerfel` | Sanierungsfälle/Insolvenzen zeigen sich ab Saison 4–6; mit einer Variante dahinter gepaart gegen die Basis |
 | `pnpm kennzahlen [--save]` | nur Kennzahlen (Basis `scripts/kennzahlen-basis.json`, Zielbereiche im Skript) |
 | `pnpm fingerprint` | Hash des Spielverhaltens (Basis `scripts/fingerprint-basis.txt`) |
 | `pnpm sim calibrate 10` | Engine-Kalibrierung über 10 Saisons (`docs/kalibrierung.md`) |
 | `pnpm sim seasons 10` | Langzeit-Balance (Ligastärke, Alter) |
-| `pnpm simlab [<variante…>] [--welten 8] [--saisons 15] [--ziel result,…]` | **Simulationsumgebung** (neu, ersetzt schrittweise das Labor): Welten parallel, Variante gegen Basis gepaart je Startwert, Urteil mit Intervall; `docs/simlab.md` |
+| `pnpm simlab [<variante…>] [--welten 8] [--saisons 15] [--ziel result,…]` | **Simulationsumgebung** (ersetzt das frühere Labor; jeder Lauf schreibt `sim-ergebnisse/<name>/dashboard.html`): Welten parallel, Variante gegen Basis gepaart je Startwert, Urteil mit Intervall; `docs/simlab.md` |
 | `pnpm simlab spiel <liga1…3|spiegel1…3> [<variante…>] [--n 4000] [--genau 1] [--tag 0]` | **Spiel-Labor:** nur die Engine, Kennzahlen je Spiel mit Intervall gegen die Zielwerte, Variante gepaart je Spiel; `$team` ändert Taktik, Fitness, Form, Moral, Stärke; `docs/simlab.md` |
 | `pnpm simlab eichen` | Würfeltabelle `packages/sim/calibration.json` neu messen (nach Engine-Änderungen; `check:full` meldet, wenn sie veraltet ist) |
 | `pnpm simlab strategie [<strategie…>] [--lage arm,mittel,reich] [--welten 8] [--saisons 15]` | **Vereinsstrategien** gepaart je Welt gegen `nur-gehaelter` (Prüfung, ob sich Investitionen lohnen); eigene Strategie als JSON; Spiele gewürfelt (`--spiele engine` für die Engine) |
 | `pnpm simlab verein plan` · `verein lauf [--platz 2,7,13]` · `verein tornado [--gruppe Wirtschaft] [--ziel result]` | **Vereins-Rechner:** Plan gegen Ist je Buchungsart; ein Verein über viele Jahre bei festem Tabellenplatz (Gleichgewicht der Fanbasis); Wirkung jeder Stellschraube einer Gruppe auf die Zielkennzahl |
-| `npx tsx scripts/labor.ts <variante…> [--profil schnell\|mittel\|voll]` | Parameter-Labor (X-12): Varianten (Name aus `scripts/labor-varianten.ts`, JSON-Datei oder JSON wie `'{"PROMOTION.PHASE":[0.3,0.7]}'`) gegen die Basis im Langzeit-Test; schnell 2 × 3 Saisons ≈ 3–5 Min, mittel 3 × 6, voll 5 × 10; Basis und Varianten werden je Code-Stand zwischengespeichert; `--liste` zeigt fertige Varianten. Dasselbe mit Oberfläche: Hauptmenü › Entwickler-Labor (Katalog `packages/data/src/lab/catalog.ts`) |
-| `npx tsx scripts/labor-serie.ts <heim> <gast> [spiele] [szenario-json …] \| --stufen <pfad> <von> <bis> <n>` | Spielserie: zwei Vereine (Kürzel der Startwelt 2026) n-mal je Szenario, Sensitivität eines Parameters in Stufen; im Browser: Entwickler-Labor › Spielserie |
 | `npx tsx scripts/econ-check.ts 4 2026` | Wirtschaft ausführlich je Liga |
 | `npx tsx scripts/league-check.ts 2` | Ligensystem: Stärke, Meister, Absteiger |
 | `npx tsx scripts/commentary-check.ts 10` | Kommentar lesen, Wiederholungen |

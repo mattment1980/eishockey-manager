@@ -402,45 +402,6 @@ table.stats.plans th:first-child, table.stats.plans td:first-child { width: 3rem
 .first-hint-body p { margin: 0 0 8px; }
 .first-hint-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 
-/* Entwickler-Labor (X-12) */
-.lab { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; padding-bottom: 40px; }
-.lab-head { display: flex; gap: 16px; align-items: flex-start; }
-.lab-head h2 { margin: 0; }
-.lab-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
-.lab-bar label { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: var(--muted); }
-.lab-bar select { max-width: 420px; }
-.lab-count { margin-left: auto; }
-.lab-groups { display: flex; flex-direction: column; gap: 8px; }
-.lab-group { padding: 0; }
-.lab-group-head { all: unset; box-sizing: border-box; width: 100%; display: flex; gap: 10px; align-items: center; padding: 12px 14px; cursor: pointer; font-weight: 700; }
-.lab-group-head > :last-child { margin-left: auto; }
-.lab-param { padding: 10px 14px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
-.lab-param.changed { background: color-mix(in srgb, var(--ice) 8%, transparent); border-left: 3px solid var(--ice); }
-.lab-param-top { display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap; }
-.lab-val { display: flex; gap: 6px; align-items: center; }
-.lab-val input { width: 120px; }
-.lab-param input[type=range] { width: 100%; }
-.lab-param code { font-size: 0.72rem; opacity: 0.7; }
-.lab-json { background: var(--panel-2); padding: 10px; white-space: pre-wrap; font-size: 0.8rem; max-height: 220px; overflow: auto; }
-.lab-progress { position: relative; height: 22px; background: var(--panel-2); margin-top: 8px; }
-.lab-progress > div { height: 100%; background: var(--ice); transition: width 0.4s; }
-.lab-progress > span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 0.75rem; font-weight: 700; }
-.lab-table td, .lab-table th { white-space: nowrap; }
-.lab-table tr.lab-switch td { background: color-mix(in srgb, var(--ice) 7%, transparent); }
-.lab-tabs { display: flex; gap: 8px; }
-.lab-tabs button { all: unset; cursor: pointer; flex: 1; padding: 10px 14px; background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; font-weight: 800; }
-.lab-tabs button small { font-weight: 400; color: var(--muted); font-size: 0.75rem; }
-.lab-tabs button.active { border-color: var(--ice); box-shadow: inset 0 -3px 0 var(--ice); }
-.lab-series-bar { padding: 0; border: 0; background: none; }
-.lab-check { flex-direction: row !important; align-items: center; gap: 6px !important; }
-.lab-scen { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-.lab-scen li { display: flex; justify-content: space-between; gap: 8px; align-items: center; padding: 6px 8px; background: var(--panel-2); }
-.lab-scen code { font-size: 0.72rem; opacity: 0.75; word-break: break-all; }
-.lab-sweep { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
-.lab-sweep input { width: 90px; }
-.lab-bar-cell { display: inline-block; width: 70px; height: 8px; background: var(--panel-2); vertical-align: middle; }
-.lab-bar-cell > span { display: block; height: 100%; background: var(--ice); }
-
 /* Magazin „Eiszeit“ – Monatsausgabe (L-02) */
 .ez { margin: -4px -2px 0; }
 .ez-cover { min-height: 380px; display: flex; flex-direction: column; justify-content: space-between; background-position: center 68% !important; }

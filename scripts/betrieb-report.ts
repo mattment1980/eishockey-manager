@@ -1,12 +1,13 @@
 /**
  * Auswertung Betrieb & Geschäftsstelle im Langzeit-Test (S-02b): Was wählen die KI-Vereine, was kosten die Posten, wie oft kracht es?
- *   npx tsx scripts/betrieb-report.ts [eingabe=/tmp/langzeit] [ausgabe=/tmp/langzeit/betrieb.json]
- * Liest die Rohdaten von `langzeit-check.ts basis` (alle Welten im Ordner) und schreibt je Saison und Liga:
+ *   npx tsx scripts/betrieb-report.ts <eingabe=sim-ergebnisse/<name>/laeufe> [ausgabe=<eingabe>/betrieb.json]
+ * Liest die Rohdaten eines Welt-Laufs der Simulationsumgebung (`pnpm simlab --name <name>` schreibt sie nach `sim-ergebnisse/<name>/laeufe/`) und schreibt je Saison und Liga:
  * Anteile der Stufen, Posten in % des Etats, Vorfälle und schwere Vorfälle je Verein, Mietaufschlag der Betreiber.
  */
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 
-const dir = process.argv[2] ?? '/tmp/langzeit';
+const dir = process.argv[2];
+if (!dir) { console.log('Aufruf: npx tsx scripts/betrieb-report.ts sim-ergebnisse/<name>/laeufe'); process.exit(1); }
 const outFile = process.argv[3] ?? `${dir}/betrieb.json`;
 type B = { office: Record<string, string>; media: string; shops: { city: string; online: string }; security: string; travel: string; equipment: string; incidents: number; severe: number; opRent: number; items: Record<string, number> };
 type C = { id: string; lv: number; biz?: B | null; budget: number; restructuring?: boolean };

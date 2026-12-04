@@ -61,8 +61,8 @@ export type ClubBacker = z.infer<typeof ClubBackerSchema>;
  * Im normalen Spiel hat kein Verein eine Strategie.
  */
 export const AiPolicySchema = z.object({
-  /** Nachwuchs: `min` = Akademie auf das Nötigste, kein Ausbau, Stufe „sparsam“ */
-  youth: z.enum(['min']).optional(),
+  /** Nachwuchs: `min` = Akademie auf das Nötigste, kein Ausbau, Stufe „sparsam“; `high` = Investitionsstufe immer „kräftig“ */
+  youth: z.enum(['min', 'high']).optional(),
   /** Halle: `none` = keine Bauwünsche (Lizenzauflagen der Liga werden weiter erfüllt) */
   venue: z.enum(['none']).optional(),
   /** Geschäftsstelle: `min` = Vertrieb, Marketing, Fanbetreuung, Verwaltung sparsam, kein Medienteam, keine Läden */

@@ -137,3 +137,36 @@ describe('Zielwerte', () => {
     expect(TARGETS.find((t) => t.key === 'loss')!.hi).toBe(50);
   });
 });
+
+describe('Dashboard (HTML-Bericht)', () => {
+  it('liest Zielbereiche aus dem Zieltext', async () => {
+    const { parseZiel } = await import('../scripts/simlab-html.ts');
+    expect(parseZiel('1 bis 3')).toEqual([1, 3]);
+    expect(parseZiel('5.6 bis 6')).toEqual([5.6, 6]);
+    expect(parseZiel('höchstens 8')).toEqual([0, 8]);
+    expect(parseZiel('mind. 4')).toEqual([4, Infinity]);
+    expect(parseZiel('–')).toBeNull();
+  });
+
+  it('wandelt Bericht und Diagrammzeilen in HTML ohne fremde Quellen', async () => {
+    const { chart, mdToHtml } = await import('../scripts/simlab-html.ts');
+    const html = mdToHtml([
+      '# Titel <b>', '', '- Punkt mit `code` und **fett**', '',
+      chart({ type: 'lines', title: 'Verlauf', x: ['1', '2', '3'], series: [{ name: 'a', values: [1, 2, null] }, { name: 'b', values: [3, 2, 1] }] }),
+      chart({ type: 'bars', title: 'Abweichung', unit: '%', rows: [{ label: 'x', value: -1.5, lo: -2, hi: -1 }, { label: 'y', value: 2 }] }),
+      chart({ type: 'spans', title: 'Tornado', rows: [{ label: 'p', a: -1, b: 2, aLabel: '0', bLabel: '1' }] }),
+      chart({ type: 'targets', title: 'Ziele', rows: [{ label: 'Tore · Liga 1', value: 6.1, lo: 5.9, hi: 6.3, ziel: '5.6 bis 6', ampel: 'gelb' }] }),
+      '| Kennzahl | Wert | Ampel |', '|---|---|---|', '| **Tore** | 6,1 | gelb |', '| Heim | 57,0 % | grün |',
+    ]);
+    expect(html).toContain('<h1>Titel &lt;b&gt;</h1>');
+    expect(html).toContain('<code>code</code>');
+    expect(html.match(/<svg /g)?.length).toBe(4);
+    expect(html.match(/<figure class="viz">/g)?.length).toBe(4);
+    expect(html).toContain('class="st st-warn"');
+    expect(html).toContain('class="st st-ok"');
+    expect(html).toContain('<td class="n">6,1</td>');
+    expect(html).toContain('class="legend"'); // zwei Reihen → Legende
+    expect(html).not.toMatch(/https?:\/\//); // keine fremden Quellen
+    expect(html).not.toContain('<!--chart');
+  });
+});

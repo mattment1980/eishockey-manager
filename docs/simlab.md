@@ -2,7 +2,17 @@
 
 Werkzeug für das Balancing: Welten über viele Saisons parallel rechnen, eine Variante von Stellschrauben gegen die Basis vergleichen. Konzept und Begründung im Claude-Projekt: `simulationsumgebung-v2.md`, `simulationsumgebung-v2-nachtrag.md`, Prüfbericht `simulationsumgebung-review.md`.
 
-**Stand: Lieferungen 1 bis 5 von 6** (04.12.2026). Fertig sind der Läufer mit Stellschrauben-Mechanik, Zielwerten und Statistik (1), der Tempo-Umbau des Tagesablaufs zum größeren Teil (2), das Spiel-Labor mit Würfeltabelle (3), gewürfelte Spielergebnisse und Vereinsstrategien (4) sowie der Vereins-Rechner mit Plan gegen Ist, Mehrjahreslauf und Tornado und Strategien mit Regeln (5). Es folgt: 6 HTML-Dashboard und Entfernen des alten Labors. Bis dahin bleibt das alte Labor (`scripts/labor.ts`, Entwickler-Labor im Browser) nutzbar.
+**Stand: alle sechs Lieferungen fertig** (04.12.2026): Läufer mit Stellschrauben-Mechanik, Zielwerten und Statistik (1), Tempo-Umbau des Tagesablaufs zum größeren Teil (2), Spiel-Labor mit Würfeltabelle (3), gewürfelte Spielergebnisse und Vereinsstrategien (4), Vereins-Rechner und Strategien mit Regeln (5), HTML-Dashboard (6). Das frühere Parameter-Labor (`scripts/labor.ts`, `langzeit-check.ts`, Entwickler-Labor im Hauptmenü) ist entfernt; was es konnte, steht im Abschnitt „Vom alten Labor zur Simulationsumgebung“.
+
+## Dashboard
+
+Jeder Lauf schreibt nach `sim-ergebnisse/<name>/`:
+
+- `dashboard.html` – der Bericht zum Ansehen im Browser: Diagramme (Wert gegen Zielbereich, Abweichungen, Verläufe je Saison, Tornado) und darunter alle Tabellen. Eine Datei ohne fremde Quellen, hell und dunkel, mit Werten beim Überfahren.
+- `bericht.md` – derselbe Bericht als Text, `ergebnis.json` – alle Zahlen und Rohdaten.
+- Welt-Läufe zusätzlich `ziele.csv`, `verlauf.csv`, `sommer.csv` (die Tabellen des früheren Langzeit-Tests) und `laeufe/basis-<startwert>.json` (Eingabe für `scripts/betrieb-report.ts` und `scripts/stadion-report.ts`).
+
+`sim-ergebnisse/index.html` listet alle Läufe, neueste zuerst. Der Ordner steht in `.gitignore`.
 
 ## Aufruf
 
@@ -19,7 +29,7 @@ pnpm simlab --liste                           fertige Varianten und Schlüssel d
 | `--saisons` | 15 | Saisons je Welt, jeweils mit Sommerpause |
 | `--kerne` | höchstens 8 | Worker gleichzeitig |
 | `--ziel` | `result` | Zielkennzahlen des Laufs, mit Komma getrennt (Schlüssel aus `--liste`) |
-| `--modus` | `basis` | `strategie` = je Liga vier Vereine mit fester Strategie |
+| `--spiele` | `engine` | `wuerfel` = Ergebnisse aus der Würfeltabelle (rund doppelt so schnell, für Wirtschaftsfragen) |
 | `--name` | Datum und Uhrzeit | Ordner unter `sim-ergebnisse/` |
 | `--frisch` | aus | Zwischenspeicher der Basis nicht nutzen |
 
@@ -101,12 +111,13 @@ pnpm simlab strategie --liste
 | `nur-gehaelter` | Nachwuchs, Halle, Geschäftsstelle und Personal auf dem Minimum; was das spart, erhöht den Gehaltsrahmen |
 | `plus-nachwuchs`, `plus-stadion`, `plus-geschaeftsstelle`, `plus-personal` | wie `nur-gehaelter`, aber eine Investition wie die KI |
 | `kontrolle` | alles wie die KI |
+| `sparfuchs`, `all-in`, `nachwuchs-hoch` | die Strategien des früheren Langzeit-Tests: Gehaltsrahmen × 0,7, × 1,3, Nachwuchs immer auf der höchsten Stufe |
 
 Eine eigene Strategie ist ein JSON mit `name` und beliebigen dieser Felder; was fehlt, entscheidet die KI:
 
 | Feld | Wert | Wirkung |
 |---|---|---|
-| `youth` | `"min"` | Akademie auf das Nötigste (einfache Ausrüstung, kein Wohnraum, kein Leistungszentrum, keine Übungsleiter), kein Ausbau, Stufe „sparsam“, kein Mindestbetrag der KI |
+| `youth` | `"min"` oder `"high"` | `high`: Investitionsstufe Nachwuchs immer „kräftig“. `min`: Akademie auf das Nötigste (einfache Ausrüstung, kein Wohnraum, kein Leistungszentrum, keine Übungsleiter), kein Ausbau, Stufe „sparsam“, kein Mindestbetrag der KI |
 | `venue` | `"none"` | keine Bauwünsche im Sommer und im Winter; Lizenzauflagen der Liga werden weiter erfüllt |
 | `office` | `"min"` | Vertrieb, Marketing, Fanbetreuung, Verwaltung sparsam, kein Medienteam, keine Läden; Reisen, Ausrüstung und Sicherheit wählt die KI |
 | `staff` | `"min"` | nur Cheftrainer, Arzt, Physiotherapeut, Athletiktrainer |
@@ -180,6 +191,17 @@ Welche Stellschraube bewegt eine Zielkennzahl am meisten? Jede Stellschraube ein
 
 Die Zielkennzahl „Jahresüberschuss in % vom Umsatz“ des Welt-Laufs (`result` in `lab/run.ts`) liest das Monatsbuch nach dem letzten Spiel. Was im Sommer noch gebucht wird (Abfindungen, Bauten, Ereignisse), fehlt darin. In einer Stichprobe (eine Welt, zwei Saisons) lag die Abschlussbilanz 1 bis 2 Prozentpunkte unter dieser Kennzahl. „Plan gegen Ist“ rechnet mit der Abschlussbilanz. Ob die Zielkennzahl umgestellt wird, entscheidet die Balancing-Runde (Backlog B-7).
 
+## Vom alten Labor zur Simulationsumgebung
+
+| Früher | Jetzt |
+|---|---|
+| `npx tsx scripts/labor.ts <variante> --profil schnell\|mittel\|voll` | `pnpm simlab <variante> --welten 3 --saisons 6` (sichten) bzw. `--welten 8 --saisons 15` (bestätigen) |
+| `scripts/langzeit-check.ts basis` + `langzeit-report.ts` (ziele.csv, verlauf.csv, sommer.csv) | `pnpm simlab --name <name>` – die drei Tabellen liegen im Ergebnisordner |
+| `langzeit-check.ts strategie` (Sparfuchs, All-in, Nachwuchs, Kontrolle) | `pnpm simlab strategie sparfuchs all-in nachwuchs-hoch kontrolle --basis kontrolle` (derselbe Verein je Strategie statt vier Vereine je Liga) |
+| `scripts/labor-serie.ts` (zwei Vereine n-mal, Stufen eines Parameters) | `pnpm simlab spiel liga1\|spiegel1 '<variante>'` |
+| Entwickler-Labor im Hauptmenü | entfällt; Dashboard im Ergebnisordner |
+| `betrieb-report.ts`, `stadion-report.ts` mit `/tmp/langzeit` | dieselben Skripte mit `sim-ergebnisse/<name>/laeufe` |
+
 ## Regeln
 
 - **Ein Worker rechnet genau eine Variante.** Die Stellschrauben werden gesetzt, bevor die Welt erzeugt wird, und nie zurückgenommen (`packages/sim/src/overrides.ts`). Der Weltgenerator hängt selbst an Stellschrauben; eine Welt aus der Basis darf deshalb nie für eine Variante weiterverwendet werden.
@@ -220,6 +242,7 @@ Eine Quelle für alle Auswertungen: `T` in `packages/data/src/lab/analyse.ts` (i
 | `packages/sim/src/plan.ts` | Plan gegen Ist: Sammeln je Verein und Saison, Auswertung je Liga |
 | `scripts/simlab-verein.ts` | Befehle `verein plan`, `verein lauf`, `verein tornado` |
 | `scripts/simlab-lib.ts` | gemeinsame Teile: Code-Stand, Worker-Bündel (esbuild), Verteilen |
-| `packages/data/src/lab/run.ts` | Kennzahlen je Saison sammeln (noch aus dem alten Labor) |
+| `packages/data/src/lab/` | Welt-Lauf mit Kennzahlen je Saison (`run.ts`), Zielwerte und Auswertung (`analyse.ts`, `compare.ts`), Katalog der Stellschrauben (`catalog.ts`), Überschreiben (`params.ts`), fertige Varianten (`presets.ts`), Strategie in der Startwelt (`policy.ts`). Liegt in `data`, weil der Lauf Generator und Sommerpause braucht. |
+| `scripts/simlab-html.ts` | Dashboard: Bericht und Diagrammzeilen → `dashboard.html`, Übersicht `index.html` |
 
 Der Kern von `packages/sim` kommt ohne Node-APIs aus, damit ein Start im Browser später möglich bleibt. Das Spiel und `apps/web` hängen nicht von `packages/sim` ab.

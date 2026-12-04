@@ -68,6 +68,10 @@ export const STRATEGIES: Record<string, Strategy> = {
   'plus-geschaeftsstelle': { text: 'wie nur-gehaelter, aber Geschäftsstelle wie die KI', policy: without('office') },
   'plus-personal': { text: 'wie nur-gehaelter, aber Personal wie die KI', policy: without('staff') },
   kontrolle: { text: 'alles wie die KI', policy: {} },
+  // die drei Strategien des früheren Langzeit-Tests (Stufe 2)
+  sparfuchs: { text: 'Gehaltsrahmen × 0,7, sonst wie die KI', policy: { salary: 0.7 } },
+  'all-in': { text: 'Gehaltsrahmen × 1,3, sonst wie die KI', policy: { salary: 1.3 } },
+  'nachwuchs-hoch': { text: 'Nachwuchs immer auf der höchsten Investitionsstufe, sonst wie die KI', policy: { youth: 'high' } },
 };
 
 export type Wealth = 'arm' | 'mittel' | 'reich';
@@ -139,7 +143,7 @@ export function runStrategyJob(job: StrategyJob, onSeason?: (done: number, secon
   const base = job.cal ? quickPlayer(job.cal) : null;
   const engine = !job.cal;
   const player: MatchPlayer = (input, ctx) => (forced ?? base!)(input, ctx);
-  const run = LAB.simulateLab('basis', job.seed, job.seasons, (_r, done, seconds) => onSeason?.(done, seconds), {
+  const run = LAB.simulateLab(job.seed, job.seasons, (_r, done, seconds) => onSeason?.(done, seconds), {
     play: engine ? undefined : player,
     setup: (w) => {
       picked = pickClubs(w, job.wealth);

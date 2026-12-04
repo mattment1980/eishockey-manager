@@ -8,7 +8,7 @@
  *   pnpm simlab strategie …                       Vereinsstrategien im Vergleich (siehe `scripts/simlab-strategie.ts`)
  *   pnpm simlab verein plan|lauf|tornado …        Vereins-Rechner (siehe `scripts/simlab-verein.ts`)
  *
- * Optionen: --welten 8 · --saisons 15 · --kerne <n> · --modus basis|strategie · --ziel result,goals (Zielkennzahlen)
+ * Optionen: --welten 8 · --saisons 15 · --kerne <n> · --ziel result,goals (Zielkennzahlen)
  *           --spiele engine|wuerfel (Standard engine; wuerfel = Ergebnisse aus der Würfeltabelle, rund doppelt so schnell, nur für Wirtschaftsfragen)
  *           --name <ordner> · --frisch (Zwischenspeicher der Basis nicht nutzen) · --start 2026 (erster Startwert)
  * <variante> = Name aus `data/lab/presets.ts`, Pfad zu einer JSON-Datei oder JSON direkt, z. B. '{"PROMOTION.PHASE":[0.3,0.7]}'.
@@ -21,6 +21,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { LAB } from '@ehm/data';
 import { checkOverrides, compare, lines, order, TARGETS, type Compared, type Job, type JobResult, type Line, type Overrides } from '@ehm/sim';
+import { chart, writeReport } from './simlab-html.ts';
 import { CACHE, ROOT, codeStand as stand, commitLabel, defaultWorkers, fmt, loadCalibration, parseVariant, pool as runPool, runWorker, sign, workerBundle } from './simlab-lib.ts';
 
 // Spiel-Labor und Würfeltabelle haben einen eigenen Befehlsteil
@@ -43,7 +44,6 @@ if (flag('--liste')) {
 const welten = Number(opt('--welten') ?? 8);
 const saisons = Number(opt('--saisons') ?? 15);
 const start = Number(opt('--start') ?? 2026);
-const mode = (opt('--modus') ?? 'basis') as Job['mode'];
 const kerne = Math.max(1, Number(opt('--kerne') ?? defaultWorkers()));
 const primary = (opt('--ziel') ?? 'result').split(',').map((x) => x.trim()).filter(Boolean);
 const name = opt('--name') ?? new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
@@ -73,11 +73,11 @@ function runTask(t: Task): Promise<JobResult> {
     .then((res) => { if (t.file) writeFileSync(t.file, JSON.stringify(res)); return res; });
 }
 
-const baseDir = join(CACHE, `basis-${codeStand}-${mode}-${saisons}${cal ? '-wuerfel' : ''}`);
+const baseDir = join(CACHE, `basis-${codeStand}-${saisons}${cal ? '-wuerfel' : ''}`);
 mkdirSync(baseDir, { recursive: true });
 const tasks: Task[] = [
-  ...seeds.map((seed) => ({ label: 'Basis', job: { mode, seed, seasons: saisons, params: {}, cal }, file: join(baseDir, `welt-${seed}.json`) })),
-  ...varianten.flatMap((v) => seeds.map((seed) => ({ label: v.key, job: { mode, seed, seasons: saisons, params: v.params, cal }, file: null }))),
+  ...seeds.map((seed) => ({ label: 'Basis', job: { seed, seasons: saisons, params: {}, cal }, file: join(baseDir, `welt-${seed}.json`) })),
+  ...varianten.flatMap((v) => seeds.map((seed) => ({ label: v.key, job: { seed, seasons: saisons, params: v.params, cal }, file: null }))),
 ];
 const t0 = Date.now();
 if (cal) console.log('Spielergebnisse gewürfelt: Die Kennzahlen der Spiele (Tore, Verlängerungen …) zeigen die Würfeltabelle, nicht die Engine.');
@@ -88,13 +88,16 @@ const sekunden = Math.round((Date.now() - t0) / 1000);
 const base = results.slice(0, welten);
 const outDir = join(ROOT, 'sim-ergebnisse', name);
 mkdirSync(outDir, { recursive: true });
-const md: string[] = [`# Simulationslauf ${name}`, '', `- Welten: ${welten} (Startwerte ${seeds[0]}–${seeds.at(-1)}), Saisons: ${saisons}, Modus: ${mode}`, `- Code: ${commit}, Stand ${codeStand}, Config-Prüfsumme der Basis ${base[0].configHash}`, `- Rechenzeit: ${sekunden} s mit ${kerne} Workern`, `- Zielkennzahlen: ${primary.join(', ')}`, ''];
+const md: string[] = [`# Simulationslauf ${name}`, '', `- Welten: ${welten} (Startwerte ${seeds[0]}–${seeds.at(-1)}), Saisons: ${saisons}`, `- Code: ${commit}, Stand ${codeStand}, Config-Prüfsumme der Basis ${base[0].configHash}`, `- Rechenzeit: ${sekunden} s mit ${kerne} Workern`, `- Zielkennzahlen: ${primary.join(', ')}`, ''];
 
 // Basis gegen Zielwerte
 const baseLines = order(lines(base.map((r) => r.run)).map((line) => ({ line, primary: primary.includes(line.target) })));
 const head = '| Kennzahl | Liga | Wert | 95-%-Intervall über Welten | Ziel | Ampel |\n|---|---|---|---|---|---|';
 const row = (l: Line, p: boolean) => `| ${p ? '**' + l.label + '**' : l.label} | ${l.liga} | ${fmt(l.value)} | ${Number.isFinite(l.lo) ? `${fmt(l.lo)} bis ${fmt(l.hi)}` : '–'} | ${l.ziel} | ${l.ampel} |`;
-md.push('## Basis gegen Zielwerte', '', head, ...baseLines.map((x) => row(x.line, x.primary)), '');
+const shownBase = baseLines.filter((x) => x.primary || (x.line.ampel !== 'grün' && x.line.ampel !== 'Info' && x.line.ampel !== 'keine Daten')).slice(0, 30);
+md.push('## Basis gegen Zielwerte', '');
+if (shownBase.length) md.push(chart({ type: 'targets', title: 'Zielkennzahlen und alles außerhalb des Ziels', rows: shownBase.map(({ line: l }) => ({ label: `${l.label} · ${l.liga}`, value: l.value, lo: l.lo, hi: l.hi, ziel: l.ziel, ampel: l.ampel })), note: 'Jede Zeile hat ihre eigene Skala. Alle Kennzahlen stehen in der Tabelle darunter.' }), '');
+md.push(head, ...baseLines.map((x) => row(x.line, x.primary)), '');
 console.log(`\nBasis (${sekunden} s gesamt) – Zielkennzahlen und alles außerhalb des Ziels:`);
 for (const { line: l, primary: p } of baseLines) {
   if (!p && (l.ampel === 'grün' || l.ampel === 'Info' || l.ampel === 'keine Daten')) continue;
@@ -119,10 +122,17 @@ varianten.forEach((v, vi) => {
 });
 if (welten < 8) console.log(`\nHinweis: Mit ${welten} Welt(en) sind die Intervalle sehr breit. Für Entscheidungen mindestens 8 Welten rechnen.`);
 
-writeFileSync(join(outDir, 'bericht.md'), md.join('\n') + '\n');
+const html = writeReport(name, 'Welt-Lauf', md, { commit, summary: `${welten} Welten × ${saisons} Saisons${cal ? ', gewürfelt' : ''}${varianten.length ? ` · ${varianten.map((v) => v.key).join(', ')}` : ''}` });
+// Tabellen wie im früheren Langzeit-Test und Rohdaten je Welt (für `betrieb-report.ts`, `stadion-report.ts`)
+const s1 = LAB.stufe1(base.map((r) => r.run));
+writeFileSync(join(outDir, 'ziele.csv'), LAB.csv(s1.ziele));
+writeFileSync(join(outDir, 'verlauf.csv'), LAB.csv(s1.verlauf));
+writeFileSync(join(outDir, 'sommer.csv'), LAB.csv(s1.sommer));
+mkdirSync(join(outDir, 'laeufe'), { recursive: true });
+for (const r of base) writeFileSync(join(outDir, 'laeufe', `basis-${r.job.seed}.json`), JSON.stringify(r.run));
 writeFileSync(join(outDir, 'ergebnis.json'), JSON.stringify({
-  name, commit, codeStand, mode, seeds, saisons, kerne, sekunden, primary,
+  name, commit, codeStand, seeds, saisons, kerne, sekunden, primary,
   basis: { configHash: base[0].configHash, zeilen: baseLines.map((x) => x.line), laeufe: base.map((r) => r.run) },
   varianten: vergleiche.map((v, vi) => ({ key: v.key, params: v.params, configHash: v.configHash, zeilen: v.rows, laeufe: results.slice(welten * (vi + 1), welten * (vi + 2)).map((r) => r.run) })),
 }));
-console.log(`\nBericht: sim-ergebnisse/${name}/bericht.md · Rohdaten: sim-ergebnisse/${name}/ergebnis.json`);
+console.log(`\nDashboard: ${html} · Bericht: sim-ergebnisse/${name}/bericht.md · Tabellen: ziele.csv, verlauf.csv, sommer.csv · Rohdaten: ergebnis.json, laeufe/`);

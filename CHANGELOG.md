@@ -4,6 +4,13 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 04.12.2026 **Simulationsumgebung, Lieferung 6: Dashboard, altes Labor entfernt** (online 04.12.2026, Zweig `sim-dashboard`, Rücksprungpunkt `release/v1.19`; Spielverhalten unverändert):
+  - **Dashboard:** Jeder Lauf schreibt `sim-ergebnisse/<name>/dashboard.html` (`scripts/simlab-html.ts`): Wert gegen Zielbereich, Abweichungen vom Plan, Verläufe je Saison, Tornado – als SVG in einer Datei ohne fremde Quellen, hell und dunkel, Werte beim Überfahren; darunter alle Tabellen. Übersicht aller Läufe in `sim-ergebnisse/index.html`.
+  - **Welt-Lauf** schreibt zusätzlich `ziele.csv`, `verlauf.csv`, `sommer.csv` (Tabellen des früheren Langzeit-Tests) und die Rohdaten je Welt (`laeufe/`, Eingabe für `betrieb-report.ts` und `stadion-report.ts`).
+  - **Entfernt:** `scripts/labor.ts`, `labor-varianten.ts`, `labor-serie.ts`, `langzeit-check.ts`, `langzeit-report.ts`, `langzeit-lib.ts`; Entwickler-Labor im Hauptmenü (`views/lab/`, `web/src/lab/`, Menüeintrag, CSS); Spielserie (`data/lab/series.ts`); Modus `strategie` des Welt-Läufers. Die drei alten Strategien gibt es als Daten: `sparfuchs`, `all-in`, `nachwuchs-hoch` (`pnpm simlab strategie`; neu `youth: "high"`). Zuordnung alt → neu in `docs/simlab.md`.
+  - `tests/labor.test.ts` heißt jetzt `tests/stellschrauben.test.ts` (Katalog, Überschreiben, Varianten).
+  - **Prüfung:** `pnpm check:full --umbau` grün, Fingerabdruck gleich der Basis; Web-Build läuft; Dashboards aller sechs Berichtsarten im Browser angesehen.
+
 - 04.12.2026 **Simulationsumgebung, Lieferung 5: Vereins-Rechner und Strategien mit Regeln** (online 04.12.2026, Zweig `sim-rechner`, Rücksprungpunkt `release/v1.18`; reines Werkzeug, Spiel unverändert):
   - **`pnpm simlab verein plan`** (`packages/sim/src/plan.ts`): Plan gegen Ist je Liga und Buchungsart – Saisonkalkulation zum Saisonstart gegen die Abschlussbilanz, je Verein und Saison in Tsd. €, Intervall über Welten, Anteil der Vereine mit Verlust, Nutzung des Gehaltsrahmens.
   - **`pnpm simlab verein lauf`**: ein Verein über viele Jahre bei vorgegebenem Tabellenplatz (feste Siegquote, `forcedPlayer`); Verlauf und Trend von Fanbasis, Auslastung, Ertrag, Etat, Jahresüberschuss, Kontostand – zeigt, ob und wo sich ein Gleichgewicht einstellt.

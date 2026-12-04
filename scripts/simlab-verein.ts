@@ -17,6 +17,7 @@ import {
   checkOverrides, compareStrategies, lines, paired, phases, planTables, SERIES, STRATEGIES, TARGETS, winShareOfPlace,
   type Job, type JobResult, type Overrides, type PlanJob, type PlanResult, type SeriesKey, type StrategyJob, type StrategyResult, type Wealth,
 } from '@ehm/sim';
+import { chart, writeReport } from './simlab-html.ts';
 import { ROOT, cachedPool, codeStand, commitLabel, defaultWorkers, fmt, loadCalibration, sign } from './simlab-lib.ts';
 
 const cmd = process.argv[3];
@@ -39,11 +40,11 @@ const outDir = join(ROOT, 'sim-ergebnisse', name);
 const seedsOf = (n: number) => Array.from({ length: n }, (_, i) => start + i);
 const t0 = Date.now();
 const md: string[] = [];
-const finish = (data: unknown) => {
+const finish = (data: unknown, summary: string) => {
   mkdirSync(outDir, { recursive: true });
-  writeFileSync(join(outDir, 'bericht.md'), md.join('\n') + '\n');
+  const html = writeReport(name, cmd === 'plan' ? 'Plan gegen Ist' : cmd === 'lauf' ? 'Mehrjahreslauf' : 'Tornado', md, { commit, summary });
   writeFileSync(join(outDir, 'ergebnis.json'), JSON.stringify(data));
-  console.log(`\nBericht: sim-ergebnisse/${name}/bericht.md · Rohdaten: sim-ergebnisse/${name}/ergebnis.json (${Math.round((Date.now() - t0) / 1000)} s)`);
+  console.log(`\nDashboard: ${html} · Bericht: sim-ergebnisse/${name}/bericht.md · Rohdaten: sim-ergebnisse/${name}/ergebnis.json (${Math.round((Date.now() - t0) / 1000)} s)`);
 };
 const head = (title: string, welten: number, saisons: number, extra: string[] = []) => md.push(`# ${title}`, '', `- ${welten} Welten (Startwerte ${start}–${start + welten - 1}), ${saisons} Saisons, Spiele: ${spiele === 'wuerfel' ? 'gewürfelt' : 'Engine'}${Object.keys(params).length ? ', Stellschrauben `' + JSON.stringify(params) + '`' : ''}`, `- Code: ${commit}, Stand ${codeStand()}`, ...extra, '');
 
@@ -62,6 +63,7 @@ if (cmd === 'plan') {
   ]);
   for (const t of tables) {
     md.push(`## Liga ${t.level}`, '', `${t.clubSeasons} Vereins-Saisons aus ${t.worlds} Welten. Jahresüberschuss: Plan ${fmt(t.marginPlan, 1)} % vom Ertrag, Ist ${fmt(t.marginActual, 1)} %. Vereine mit Verlust: ${fmt(t.lossShare, 0)} %. Gehaltsrahmen zum Saisonstart zu ${fmt(t.frameUse, 0)} % genutzt (frei: ${fmt(t.frameFree, 0)} Tsd.).`, '',
+      chart({ type: 'bars', title: `Liga ${t.level}: Abweichung vom Plan je Buchungsart`, unit: '% vom Ertrag; über null verbessert das Ergebnis', rows: t.rows.filter((r) => r.kind !== 'summe' && Number.isFinite(r.share)).sort((a, b) => Math.abs(b.share) - Math.abs(a.share)).slice(0, 14).map((r) => ({ label: r.label, value: r.share })), note: 'Die 14 größten Abweichungen. Intervalle und alle Posten in der Tabelle.' }), '',
       '| Posten | Plan | Ist | Abweichung | Intervall | Abweichung in % vom Ertrag |', '|---|---|---|---|---|---|');
     console.log(`\nLiga ${t.level}: Jahresüberschuss Plan ${fmt(t.marginPlan, 1)} % → Ist ${fmt(t.marginActual, 1)} % · Vereine mit Verlust ${fmt(t.lossShare, 0)} % · Gehaltsrahmen genutzt ${fmt(t.frameUse, 0)} %`);
     let kind = '';
@@ -77,7 +79,7 @@ if (cmd === 'plan') {
   }
   console.log('\nEinzelposten nur, wenn nachweisbar und mindestens 0,5 % vom Ertrag; alle Posten im Bericht.');
   if (welten < 4) console.log(`Hinweis: Mit ${welten} Welt(en) sind die Intervalle sehr breit.`);
-  finish({ name, commit, codeStand: codeStand(), welten, saisons, ab, spiele, params, tabellen: tables, laeufe: results });
+  finish({ name, commit, codeStand: codeStand(), welten, saisons, ab, spiele, params, tabellen: tables, laeufe: results }, `${welten} Welten × ${saisons} Saisons, gewertet ab Saison ${ab}`);
 }
 
 // ───────────────────────────────────────────────────────────── Mehrjahreslauf bei festem Tabellenplatz
@@ -111,6 +113,8 @@ if (cmd === 'lauf') {
   for (const t of tables) {
     md.push(`## ${LAGE[t.wealth]}, Start in Liga ${t.level}`, '', `Vereine: ${t.clubs.join(', ')}`, '');
     console.log(`\n${LAGE[t.wealth]}, Start in Liga ${t.level}`);
+    const xs = Array.from({ length: saisons }, (_, i) => String(i + 1));
+    for (const k of ['fans', 'balance'] as SeriesKey[]) md.push(chart({ type: 'lines', title: `${SERIES[k].label} je Saison`, x: xs, series: t.rows.map((r) => ({ name: r.name, values: series(t.wealth, t.level, r.name, k).map((v) => (Number.isFinite(v) ? v : null)) })), note: 'Mittel über die Welten.' }), '');
     for (const k of shown) {
       const S = SERIES[k];
       md.push(`**${S.label}**`, '', `| Vorgabe | ${ph.map((p) => p.label).join(' | ')} | Trend je Saison am Ende | Verlauf je Saison |`, `|---|${ph.map(() => '---').join('|')}|---|---|`);
@@ -127,7 +131,7 @@ if (cmd === 'lauf') {
     md.push(`Ligaebene am Ende (Mittel der Welten): ${lv.join(', ')}`, '');
   }
   if (welten < 4) console.log(`\nHinweis: Mit ${welten} Welt(en) sind die Verläufe unruhig.`);
-  finish({ name, commit, codeStand: codeStand(), welten, saisons, plaetze, lagen, strategie: strat, params, tabellen: tables, laeufe: results });
+  finish({ name, commit, codeStand: codeStand(), welten, saisons, plaetze, lagen, strategie: strat, params, tabellen: tables, laeufe: results }, `Plätze ${plaetze.join(', ')} × ${welten} Welten × ${saisons} Saisons, Lage ${lagen.join(', ')}`);
 }
 
 // ───────────────────────────────────────────────────────────── Tornado
@@ -143,7 +147,7 @@ if (cmd === 'tornado') {
   type V = { key: string; label: string; end: 'tief' | 'hoch' | 'basis'; value: number; params: Overrides };
   const vs: V[] = [{ key: '', label: 'Basis', end: 'basis', value: NaN, params }, ...ps.flatMap((p) => (['tief', 'hoch'] as const).map((end) => ({ key: p.path, label: p.label, end, value: end === 'tief' ? p.min : p.max, params: { ...params, [p.path]: end === 'tief' ? p.min : p.max } })))];
   for (const v of vs) checkOverrides(v.params);
-  const jobs = vs.flatMap((v) => seeds.map((seed): Job => ({ mode: 'basis', seed, seasons: saisons, params: v.params, cal: cal as Job['cal'] })));
+  const jobs = vs.flatMap((v) => seeds.map((seed): Job => ({ seed, seasons: saisons, params: v.params, cal: cal as Job['cal'] })));
   console.log(`Vereins-Rechner · Tornado „${gruppe}“ · ${ps.length} Stellschrauben × 2 Enden + Basis = ${vs.length} Stände × ${welten} Welten × ${saisons} Saisons = ${jobs.length} Läufe · ${kerne} Worker · Code ${commit}`);
   const res = await cachedPool<Job, JobResult>('welt', jobs, kerne, frisch, (j) => `Welt ${j.seed} ${JSON.stringify(j.params)}`);
   const runsOf = (i: number) => res.slice(i * welten, (i + 1) * welten).map((r) => r.run);
@@ -159,7 +163,7 @@ if (cmd === 'tornado') {
       const lo = side(0), hi = side(1);
       return { p, lo, hi, span: Math.abs((hi?.cmp.diff ?? 0) - (lo?.cmp.diff ?? 0)) };
     }).sort((x, y) => y.span - x.span);
-    md.push(`## ${b.label} · ${b.liga}`, '', `Basis ${fmt(b.value)} (Ziel ${b.ziel})`, '', '| Stellschraube | Pfad | unteres Ende | Wirkung | oberes Ende | Wirkung | Spanne |', '|---|---|---|---|---|---|---|');
+    md.push(`## ${b.label} · ${b.liga}`, '', `Basis ${fmt(b.value)} (Ziel ${b.ziel})`, '', chart({ type: 'spans', title: `Wirkung auf „${b.label}“ · ${b.liga}`, unit: 'Unterschied zur Basis: unteres / oberes Ende der Prüfspanne', rows: rows.filter((r) => r.lo && r.hi).map((r) => ({ label: r.p.label, a: r.lo!.cmp.diff, b: r.hi!.cmp.diff, aLabel: String(r.p.min), bLabel: String(r.p.max) })) }), '', '| Stellschraube | Pfad | unteres Ende | Wirkung | oberes Ende | Wirkung | Spanne |', '|---|---|---|---|---|---|---|');
     console.log(`\n${b.label} · ${b.liga}: Basis ${fmt(b.value)} (Ziel ${b.ziel})`);
     const cell = (s: (typeof rows)[number]['lo']) => { if (!s) return '–'; const real = Number.isFinite(s.cmp.lo) && (s.cmp.lo > 0 || s.cmp.hi < 0); const d = `${sign(s.cmp.diff)} (${Number.isFinite(s.cmp.lo) ? `${sign(s.cmp.lo)} bis ${sign(s.cmp.hi)}` : 'zu wenige Welten'})`; return real ? `**${d}**` : d; };
     rows.forEach((r, i) => {
@@ -170,5 +174,5 @@ if (cmd === 'tornado') {
     out.push({ key: b.key, label: b.label, liga: b.liga, basis: b.value, zeilen: rows.map((r) => ({ path: r.p.path, label: r.p.label, min: r.p.min, max: r.p.max, tief: r.lo, hoch: r.hi, spanne: r.span })) });
   }
   if (welten < 4) console.log(`\nHinweis: Mit ${welten} Welt(en) zeigt der Tornado nur grobe Wirkungen. Auffällige Stellschrauben mit \`pnpm simlab '<variante>' --welten 8\` bestätigen.`);
-  finish({ name, commit, codeStand: codeStand(), welten, saisons, gruppe, ziele, spiele, params, kennzahlen: out });
+  finish({ name, commit, codeStand: codeStand(), welten, saisons, gruppe, ziele, spiele, params, kennzahlen: out }, `Gruppe ${gruppe}, ${welten} Welten × ${saisons} Saisons, Ziel ${ziele.join(', ')}`);
 }

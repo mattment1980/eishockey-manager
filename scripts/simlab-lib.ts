@@ -101,7 +101,7 @@ export async function cachedPool<J extends { cal?: unknown }, R>(kind: string, j
   });
 }
 
-export const fmt = (v: number, d = 2) => (Number.isFinite(v) ? v.toFixed(d).replace('.', ',') : '–');
+export const fmt = (v: number, d = 2) => (Number.isFinite(v) ? (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d).replace('.', ',') : '–');
 export const sign = (v: number, d = 2) => (Number.isFinite(v) ? (v > 0 ? '+' : '') + fmt(v, d) : '–');
 
 /** Variante aus Name, Datei oder JSON */

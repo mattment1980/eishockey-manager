@@ -1,7 +1,7 @@
 /**
  * Langzeit-Lauf einer Welt (Testschema Matthias 01.12.2026, X-12): spielt `seasons` Saisons samt Sommerpause und sammelt
- * Kennzahlen je Liga und Saison. Ohne Dateizugriff – genutzt von `scripts/langzeit-check.ts` und dem Entwickler-Labor im Browser.
- * Modus `strategie`: je Liga 4 Vereine aus dem Mittelfeld mit Strategie (spar, allin, jugend, kontrolle).
+ * Kennzahlen je Liga und Saison. Ohne Dateizugriff – genutzt von der Simulationsumgebung (`packages/sim`, `pnpm simlab`).
+ * Vereinsstrategien kommen über `opts.setup` (`policy.ts`, `packages/sim/src/strategy.ts`).
  */
 import { advanceOffseason, offseasonPhase } from '../offseason.ts';
 import { generateWorld } from '../generator.ts';
@@ -22,50 +22,16 @@ export interface LabOptions {
   onSeasonClosed?: (w: World, season: number) => void;
 }
 
-export function simulateLab(mode: 'basis' | 'strategie', seed: number, seasons: number, onSeason?: (run: LabRun, done: number, seconds: number) => void, opts: LabOptions = {}): LabRun {
-  type Strat = 'spar' | 'allin' | 'jugend' | 'kontrolle';
-  const FACTOR: Record<Strat, number> = { spar: 0.7, allin: 1.3, jugend: 1, kontrolle: 1 };
-
+export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabRun, done: number, seconds: number) => void, opts: LabOptions = {}): LabRun {
   let w: World = generateWorld(seed);
   if (opts.setup) w = opts.setup(w);
   const dayOpts = opts.play ? { play: opts.play } : undefined;
   const levels = [1, 2, 3];
   const clubsOf = (x: World, lv: number) => x.clubs.filter((c) => c.matchplan && levelOfClub(x, c.id) === lv);
 
-  // Stufe 2: Strategie-Vereine wählen (je Liga die 4 Vereine um den Median des Etats), Reihenfolge je Startwert gedreht
-  const strat = new Map<string, Strat>();
-  if (mode === 'strategie') {
-    const order: Strat[] = ['spar', 'allin', 'jugend', 'kontrolle'];
-    const rot = seed % 4;
-    for (const lv of levels) {
-      const cs = clubsOf(w, lv).sort((a, b) => a.finances.budget - b.finances.budget);
-      const mid = Math.floor(cs.length / 2) - 2;
-      cs.slice(mid, mid + 4).forEach((c, i) => strat.set(c.id, order[(i + rot) % 4]));
-    }
-  }
-  const lastSet = new Map<string, number>();
-  function applyStrategies(x: World): World {
-    if (!strat.size) return x;
-    return { ...x, clubs: x.clubs.map((c) => {
-      const s = strat.get(c.id);
-      if (!s) return c;
-      let out = c;
-      if (s === 'jugend' && c.investments.youth !== 'high') out = { ...out, investments: { ...out.investments, youth: 'high' } };
-      const sb = c.finances.salaryBudget;
-      if (FACTOR[s] !== 1 && sb !== lastSet.get(c.id)) {
-        // neuer Gehaltsrahmen (Planung des Vereins) → Strategie anwenden
-        const v = Math.round(sb * FACTOR[s]);
-        lastSet.set(c.id, v);
-        out = { ...out, finances: { ...out.finances, salaryBudget: v } };
-      }
-      return out;
-    }) };
-  }
-
-  const out = { mode, seed, seasons, strategies: Object.fromEntries(strat), names: {} as Record<string, string>, data: [] as unknown[] };
+  const out = { mode: 'basis', seed, seasons, strategies: {}, names: {} as Record<string, string>, data: [] as unknown[] };
   for (const c of w.clubs) out.names[c.id] = c.name;
   const t0 = Date.now();
-  w = applyStrategies(w);
 
   for (let s = 0; s < seasons; s++) {
     const seasonNo = w.season;
@@ -117,7 +83,7 @@ export function simulateLab(mode: 'basis' | 'strategie', seed: number, seasons: 
         const lv = levelAtStart.get(p.contract.clubId);
         if (lv) L[lv].inj++;
       }
-      w = applyStrategies(r.world);
+      w = r.world;
     }
 
     // Saisonende: Tabellen, Meister, Finanzen
@@ -162,7 +128,7 @@ export function simulateLab(mode: 'basis' | 'strategie', seed: number, seasons: 
           opRent: vv?.operatorRent ?? 0,
           items: Object.fromEntries(['sales', 'marketing', 'fancare', 'office', 'mediaTeam', 'mediaOwn', 'security', 'gameday', 'travel', 'equipment', 'fines', 'merch', 'youth', 'fees', 'arena'].map((k) => [k, Math.round(items[k] ?? 0)])),
         } : null;
-        clubsOut.push({ biz, venue, id: c.id, lv, rank: row + 1, of: rows.length, ppg: rr ? rr.pts / Math.max(1, rr.gp) : 0, balance: c.finances.balance, result: ci - ce, income: ci, strength: clubStrength[c.id] ?? null, budget: c.finances.budget, youth: c.investments.youth, fill: venue?.fill ?? null, fans: c.fanBase, frame: c.finances.salaryBudget, payroll: pr.players + pr.staff, strat: strat.get(c.id) ?? null, champion: champs.includes(c.id), restructuring: !!c.finances.restructuring });
+        clubsOut.push({ biz, venue, id: c.id, lv, rank: row + 1, of: rows.length, ppg: rr ? rr.pts / Math.max(1, rr.gp) : 0, balance: c.finances.balance, result: ci - ce, income: ci, strength: clubStrength[c.id] ?? null, budget: c.finances.budget, youth: c.investments.youth, fill: venue?.fill ?? null, fans: c.fanBase, frame: c.finances.salaryBudget, payroll: pr.players + pr.staff, strat: null, champion: champs.includes(c.id), restructuring: !!c.finances.restructuring });
       }
       const g = L[lv];
       const fs = g.fit.sort((x, y) => x - y);
@@ -198,7 +164,7 @@ export function simulateLab(mode: 'basis' | 'strategie', seed: number, seasons: 
     const venueOrders: { id: string; lv: number; key: string; cost: number; funding: string; ready: string }[] = [];
     {
       while (offseasonPhase(w) !== null) {
-        w = enforcePolicies(applyStrategies(advanceOffseason(w)));
+        w = enforcePolicies(advanceOffseason(w));
         restr = Math.max(restr, w.clubs.filter((c) => c.finances.restructuring).length);
         // Halle (S-02a): Bauaufträge der KI direkt nach der Saisonbilanz festhalten (kleine Bauten sind bis zum Saisonstart schon fertig)
         if (w.offseason && OFFSEASON_PHASES[w.offseason.phase]?.id === 'review') {
