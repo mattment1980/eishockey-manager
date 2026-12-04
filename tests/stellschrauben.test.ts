@@ -1,8 +1,8 @@
-/** Tests: Parameter-Labor (X-12) – Katalog, Überschreiben und Zurücksetzen, fertige Varianten */
+/** Tests: Stellschrauben-Katalog der Simulationsumgebung – Katalog, Überschreiben und Zurücksetzen, fertige Varianten */
 import { describe, it, expect } from 'vitest';
 import { LAB } from '@ehm/data';
 
-describe('Parameter-Labor', () => {
+describe('Stellschrauben-Katalog', () => {
   it('jeder Katalogeintrag zeigt auf eine Zahl innerhalb seiner Spanne', () => {
     for (const p of LAB.LAB_PARAMS) {
       const v = LAB.readParam(p.path);
@@ -33,20 +33,5 @@ describe('Parameter-Labor', () => {
       undo();
       expect(k).toBeTruthy();
     }
-  });
-});
-
-describe('Spielserie', () => {
-  it('ist wiederholbar, setzt Werte zurück und liefert stimmige Kennzahlen', () => {
-    const cs = LAB.labClubs(2026);
-    const o = { worldSeed: 2026, home: cs[0].id, away: cs[1].id, games: 6, params: { 'C.K': 0.12 } };
-    const k = LAB.readParam('C.K');
-    const a = LAB.matchSeries(o), b = LAB.matchSeries(o);
-    expect(a).toEqual(b);
-    expect(LAB.readParam('C.K')).toBe(k);
-    expect(a.homeWins + a.awayWins).toBe(6);
-    const m = LAB.seriesSummary(a);
-    expect(m.homeWinLo).toBeLessThanOrEqual(m.homeWinPct);
-    expect(m.homeWinHi).toBeGreaterThanOrEqual(m.homeWinPct);
   });
 });

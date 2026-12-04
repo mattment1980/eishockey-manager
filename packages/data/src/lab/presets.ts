@@ -76,10 +76,3 @@ export const VARIANTEN: Record<string, Variante> = {
     params: { 'C.Q_SLOT': 0.1128, 'C.Q_CIRCLE': 0.05236, 'C.Q_POINT': 0.02444, 'C.Q_REBOUND': 0.2162 },
   },
 };
-
-/** Laufzeit-Profile: Welten × Saisons (Laufzeit grob bei 2 Kernen; mehr Kerne = schneller), Basis wird zwischengespeichert */
-export const PROFILE: Record<string, { welten: number; saisons: number; text: string }> = {
-  schnell: { welten: 2, saisons: 3, text: '2 Welten × 3 Saisons, ≈ 3–4 Min je Variante – erster Eindruck, viel Zufall' },
-  mittel: { welten: 3, saisons: 6, text: '3 Welten × 6 Saisons, ≈ 10–12 Min je Variante – Richtung erkennbar' },
-  voll: { welten: 5, saisons: 10, text: '5 Welten × 10 Saisons, ≈ 25–30 Min je Variante – Bestätigung vor dem Deploy' },
-};

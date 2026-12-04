@@ -143,7 +143,7 @@ export function beginSeasonFinances(world: World): World {
       const pol = policyOf(c);
       // Überschuss (wie bisher: Gehälter nutzen den Rahmen nicht) → Vertrieb, Marketing, Fanbetreuung eine Stufe höher (S-02b)
       if (lvl === 'high') c = { ...c, business: aiBusinessChoice(c, 'surplus') };
-      inv = { youth: pol.youth === 'min' ? 'low' : lvl, marketing: c.business?.office.marketing ?? lvl };
+      inv = { youth: pol.youth === 'min' ? 'low' : pol.youth === 'high' ? 'high' : lvl, marketing: c.business?.office.marketing ?? lvl };
     }
     // Strategie (Simulationsumgebung): Faktor auf den Gehaltsrahmen
     const salaryBudget = frameFor({ ...c, investments: inv }) * (policyOf(c).salary ?? 1);

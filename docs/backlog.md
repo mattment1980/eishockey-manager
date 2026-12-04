@@ -49,14 +49,14 @@ Stand: 04.12.2026, nach Z-5 · Erledigtes steht im `CHANGELOG.md`, Konzepte in d
 **Paket „Kleinigkeiten“** (neu sammeln; erstes Paket fertig 04.12.2026, siehe CHANGELOG):
 
 - **X-15** `exitTalks.ts` hält eine eigene Kopie der erwarteten Eiszeiten (`EXPECTED_TOI`, gleiche Werte wie `MORALE.EXPECTED_TOI`) – auf die Stellschraube umstellen · S (Fund aus der Prüfung der Simulationsumgebung)
-- **X-16** Simulationsumgebung Lieferung 6 (HTML-Dashboard, altes Labor entfernen); offen aus 4 und 5: Prüfung „nur Gehälter“ rechnen und Schwellen festlegen, Strategie-Hebel Ticketpreise und Kaderpolitik, Knoten unterhalb der Buchungsarten im Vereins-Rechner (Nachfrage, Dauerkarten); Rest von Lieferung 2 (KI-Markt) nur bei Bedarf · L · `docs/simlab.md`
+- **X-16** Simulationsumgebung, Reste nach Lieferung 6: Prüfung „nur Gehälter“ rechnen und Schwellen festlegen; Strategie-Hebel Ticketpreise und Kaderpolitik; Knoten unterhalb der Buchungsarten im Vereins-Rechner (Nachfrage, Dauerkarten); `data/lab` nach `packages/sim` umziehen; Rest des Tempo-Umbaus (KI-Markt) nur bei Bedarf · M · `docs/simlab.md`
 - **G-07** Stadtbilder für die 26 Oberliga-Städte (bis dahin Typ-Bilder) · S — *wartet auf Bilder von Matthias*, sonst ohne G-07 liefern.
 
 ## 3 · Balancing-Issues
 
 Mängelliste für die große Balancing-Runde (Fach 4, Schritt 4). Abweichungen aus Grobprüfungen werden hier notiert, nicht sofort gedreht.
 
-**Werkzeuge:** `scripts/geldfluss.ts` (zwei Stände, gleicher Startwert, 4 Saisons ≈ 5 Min.) · Langzeit `npx tsx scripts/langzeit-check.ts basis|strategie <seed> [saisons]` (3 Welten × 10 Saisons ≈ 11 Min.), Auswertung `langzeit-report.ts`, `betrieb-report.ts`, `stadion-report.ts` · Dashboards „Langzeit-Test Stufe 1/2“ und „Langzeit-Test Stadion“ (Claude-Artefakte)
+**Werkzeuge:** `scripts/geldfluss.ts` (zwei Stände, gleicher Startwert, 4 Saisons ≈ 5 Min.) · Langzeit `pnpm simlab --welten 3 --saisons 10` (Dashboard und Tabellen in `sim-ergebnisse/<name>/`), Auswertung `betrieb-report.ts`, `stadion-report.ts` mit `sim-ergebnisse/<name>/laeufe` · Dashboards „Langzeit-Test Stufe 1/2“ und „Langzeit-Test Stadion“ (Claude-Artefakte)
 
 **Aktueller Stand Wirtschaft** (nach S-02b-Maßnahmenpaket, 3 Welten × 10 Saisons):
 
@@ -87,7 +87,7 @@ Mängelliste für die große Balancing-Runde (Fach 4, Schritt 4). Abweichungen a
 
 ## 4 · Als Nächstes (Reihenfolge fest)
 
-Fahrplan Matthias 03.12.2026, Zeit-Paket vorgezogen 04.12.2026. Schritte 1–3 je mit **Grobprüfung** (`check:full`, Labor `schnell`, kurzer Langzeit-Lauf: nichts kippt – keine Insolvenzwelle, Ligastärke stabil, Zuschauer plausibel); Abweichungen in Fach 3 notieren.
+Fahrplan Matthias 03.12.2026, Zeit-Paket vorgezogen 04.12.2026. Schritte 1–3 je mit **Grobprüfung** (`check:full`, `pnpm simlab --welten 3 --saisons 6`: nichts kippt – keine Insolvenzwelle, Ligastärke stabil, Zuschauer plausibel); Abweichungen in Fach 3 notieren.
 
 1. **Zeit-Paket** · L — **T-20** Tagesschritt (Variante B) + **Sommerpause in Tagen statt Phasen** (Phasen werden Termine, gleiche Uhr ohne Spiele; Matthias: Phasen sind ein Bruch im Spiel) + **S-03** Sommer-Transfermarkt (Berater-Anrufe, Deadline Day, neue Staff-Rolle Sportdirektor mit Suchaufträgen) mit **S-26** und **S-23**. Konzept vollständig entschieden 04.12.2026 (Inhalte, Timing, Tagesschritte/Multiplayer): Projekt `sommerpause-neu.md`, Grundsätze in `docs/entscheidungen.md`; Lieferungen: Z-1, Z-2, Z-2b, Z-3, Z-4 online; Z-6 und Z-5 online – Zeit-Paket abgeschlossen (Deadline Day → S-29). Vorgezogen vor W-15/S-22 (Matthias 04.12.2026)
 2. **W-15** Ruhe im Verein · L
@@ -128,7 +128,6 @@ Fahrplan Matthias 03.12.2026, Zeit-Paket vorgezogen 04.12.2026. Schritte 1–3 j
 
 *Technik*
 - **X-13** Grundlage Admin-Editor · M–L — Event-Format (`content/events/format.ts`) als Zod-Schema, Inhaltspakete als JSON, Verletzungsarten als Katalog (`INJURY_KINDS` + Tabelle in `injuries.ts`, Migration); vor L-07 und S-21, Editor-Oberfläche danach (X-07)
-- **X-12b** Entwickler-Labor ausbauen (nach Bedarf) · M — weitere Stellschrauben, Ergebnisse speichern/vergleichen, Strategie-Läufe im Browser; gehört zu X-07
 
 ## 6 · Ideen – später
 
@@ -169,7 +168,6 @@ Fahrplan Matthias 03.12.2026, Zeit-Paket vorgezogen 04.12.2026. Schritte 1–3 j
 *Entscheidungen*
 - Nachwuchs-Mindestbetrag der KI (Fach 3)
 - Einplanung E-01 und E-02
-- Entwickler-Labor im Hauptmenü vor der Freigabe für Testspieler ausblenden (`views/menu/MainMenu.tsx`)
 
 *Bilder und Sounds* (Einbau jeweils vorbereitet, bis dahin Ersatzbilder)
 - **Baustelle & Berater Paket 37** Spatenstich, Ereignisse, Anruf/Video/Tryout, Feed-Fotos — Projekt `bilder-baustelle-berater.md` (bis dahin vorhandene Hallen-/Medienbilder)

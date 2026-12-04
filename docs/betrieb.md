@@ -70,4 +70,4 @@ Ausgaben `sales`, `fancare`, `security`, `mediaTeam`, `fines` (Strafen); Einnahm
 
 ## Prüfen
 
-`pnpm check:params business` (Tests `business`, `stadium`, `budget`, `feed`), zusätzlich `npx tsx scripts/econ-check.ts 4 2026`; Langzeit `scripts/langzeit-check.ts` (erfasst je Verein und Saison `biz`: Stufen, Posten, Vorfälle, Mietaufschlag).
+`pnpm check:params business` (Tests `business`, `stadium`, `budget`, `feed`), zusätzlich `npx tsx scripts/econ-check.ts 4 2026`; Langzeit `pnpm simlab` (erfasst je Verein und Saison `biz`, Auswertung `scripts/betrieb-report.ts sim-ergebnisse/<name>/laeufe`: Stufen, Posten, Vorfälle, Mietaufschlag).

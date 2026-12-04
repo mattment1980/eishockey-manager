@@ -17,6 +17,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { checkOverrides, compareStrategies, parseRule, phases, RULE_METRICS, SERIES, STRATEGIES, type Overrides, type Rule, type SeriesKey, type StrategyJob, type StrategyResult, type Wealth } from '@ehm/sim';
 import { AiPolicySchema } from '@ehm/schema';
+import { chart, writeReport } from './simlab-html.ts';
 import { ROOT, cachedPool, codeStand as stand, commitLabel, defaultWorkers, fmt, loadCalibration, sign } from './simlab-lib.ts';
 
 const args = process.argv.slice(3);
@@ -82,6 +83,12 @@ const md: string[] = [
 ];
 for (const t of tables) {
   md.push(`## ${LAGE[t.wealth]}, Start in Liga ${t.level}`, '', `Vereine: ${t.clubs.join(', ')}`, '');
+  const xs = Array.from({ length: saisons }, (_, i) => String(i + 1));
+  const others = t.rows.filter((r) => r.name !== basis);
+  if (others.length && saisons > 1) {
+    md.push(chart({ type: 'lines', title: `Platz in der Pyramide gegen ${basis} je Saison`, unit: 'Plätze; unter null = besser', x: xs, series: others.map((r) => ({ name: r.name, values: r.perSeason.place.map((v) => (Number.isFinite(v) ? v : null)) })), note: 'Mittel über die Welten, gepaart je Welt. Einzelne Saisons streuen stark – die Abschnitte in den Tabellen tragen die Aussage.' }), '');
+    md.push(chart({ type: 'lines', title: `Kontostand gegen ${basis} je Saison`, unit: 'Tsd. €; über null = besser', x: xs, series: others.map((r) => ({ name: r.name, values: r.perSeason.balance.map((v) => (Number.isFinite(v) ? v : null)) })) }), '');
+  }
   console.log(`\n${LAGE[t.wealth]}, Start in Liga ${t.level}`);
   for (const k of shown) {
     const S = SERIES[k];
@@ -112,6 +119,6 @@ if (welten < 8) { const h = `Hinweis: Mit ${welten} Welt(en) sind die Intervalle
 
 const outDir = join(ROOT, 'sim-ergebnisse', name);
 mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, 'bericht.md'), md.join('\n') + '\n');
+const html = writeReport(name, 'Strategien', md, { commit, summary: `${list.length} Strategien × ${welten} Welten × ${saisons} Saisons, Lage ${lagen.join(', ')}` });
 writeFileSync(join(outDir, 'ergebnis.json'), JSON.stringify({ name, commit, codeStand, seeds, saisons, lagen, spiele, basis, strategien: list, params, sekunden, tabellen: tables, laeufe: results }));
-console.log(`\nBericht: sim-ergebnisse/${name}/bericht.md · Rohdaten: sim-ergebnisse/${name}/ergebnis.json (${sekunden} s)`);
+console.log(`\nDashboard: ${html} · Bericht: sim-ergebnisse/${name}/bericht.md · Rohdaten: sim-ergebnisse/${name}/ergebnis.json (${sekunden} s)`);

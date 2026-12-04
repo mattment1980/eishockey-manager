@@ -40,7 +40,7 @@ export function runPlanJob(job: PlanJob, onSeason?: (done: number, seconds: numb
     }
     open = [];
   };
-  LAB.simulateLab('basis', job.seed, job.seasons, (_r, done, seconds) => onSeason?.(done, seconds), { play: job.cal ? quickPlayer(job.cal) : undefined, onSeasonStart: start, onSeasonClosed: closed });
+  LAB.simulateLab(job.seed, job.seasons, (_r, done, seconds) => onSeason?.(done, seconds), { play: job.cal ? quickPlayer(job.cal) : undefined, onSeasonStart: start, onSeasonClosed: closed });
   return { configHash: hash, seconds: Math.round((Date.now() - t0) / 100) / 10, seed: job.seed, clubs };
 }
 

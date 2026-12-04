@@ -1,6 +1,6 @@
 /**
- * Vergleich Basis ↔ Variante im Parameter-Labor (X-12): je Zielzeile Werte, Ampel, Unterschied, Streuung zwischen den Welten
- * und Einschätzung („klar“ ab 3 Welten, „Tendenz“ bei 2 Welten, sonst „eher Zufall“). Genutzt von `scripts/labor.ts` und dem Browser-Labor.
+ * Vergleich Basis ↔ Variante im Parameter-Labor (X-12): Zielzeilen je Satz von Läufen (Wert gesamt und je Welt) und Zielspanne aus dem Zieltext.
+ * Vergleich und Urteil rechnet `packages/sim/src/compare.ts`.
  */
 import { mean, stufe1, type Row, type Run } from './analyse.ts';
 
@@ -23,25 +23,4 @@ export function spanne(ziel: string, wert: number): number {
   if (z.length >= 2 && z[1] > z[0]) return z[1] - z[0];
   if (z.length === 1 && z[0] > 0) return z[0] * 0.5;
   return Math.max(0.01, Math.abs(wert) * 0.1);
-}
-
-export interface Vergleich { key: string; label: string; liga: string; ziel: string; basis: number; ampelBasis: string; variante: number; ampelVariante: string; diff: number; streuung: number; urteil: string; gewicht: number; wechsel: boolean; wichtig: boolean }
-
-/** Alle Zielzeilen vergleichen; `wichtig` = Ampelwechsel oder nennenswerter, nicht zufälliger Unterschied (≥ 20 % der Zielspanne) */
-export function vergleiche(basis: Run[], variante: Run[]): { zeilen: Vergleich[]; gruenBasis: number; gruenVariante: number } {
-  const base = auswerten(basis), res = auswerten(variante);
-  const zeilen: Vergleich[] = [];
-  for (const [key, b] of base) {
-    const x = res.get(key); if (!x) continue;
-    const d = x.value - b.value;
-    const se = Math.sqrt(((sd(b.worlds) || 0) ** 2 + (sd(x.worlds) || 0) ** 2) / Math.max(1, Math.min(b.worlds.length, x.worlds.length)));
-    const deutlich = Number.isFinite(d) && se > 0 ? Math.abs(d) > 2 * se : Number.isFinite(d) && d !== 0;
-    const wechsel = b.ampel !== x.ampel && !['Info', 'keine Daten'].includes(b.ampel) && !['Info', 'keine Daten'].includes(x.ampel);
-    const n = Math.min(b.worlds.length, x.worlds.length);
-    const urteil = !Number.isFinite(d) ? 'keine Daten' : d === 0 ? 'gleich' : deutlich ? (n >= 3 ? 'klar' : 'Tendenz') : 'eher Zufall';
-    const gewicht = Number.isFinite(d) ? Math.abs(d) / spanne(b.ziel, b.value) : 0;
-    zeilen.push({ key, label: b.label, liga: b.liga, ziel: b.ziel, basis: b.value, ampelBasis: b.ampel, variante: x.value, ampelVariante: x.ampel, diff: d, streuung: se, urteil, gewicht, wechsel, wichtig: wechsel || (urteil !== 'eher Zufall' && urteil !== 'gleich' && urteil !== 'keine Daten' && gewicht >= 0.2) });
-  }
-  const gruen = (m: Map<string, Res>) => [...m.values()].filter((r) => r.ampel === 'grün').length;
-  return { zeilen, gruenBasis: gruen(base), gruenVariante: gruen(res) };
 }

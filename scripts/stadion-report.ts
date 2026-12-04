@@ -1,12 +1,13 @@
 /**
  * Auswertung der Halle im Langzeit-Test (S-02a): Was machen die KI-Vereine mit ihren Stadien?
- *   npx tsx scripts/stadion-report.ts [eingabe=/tmp/langzeit] [ausgabe=/tmp/langzeit/stadion.json]
- * Liest die Rohdaten von `langzeit-check.ts basis` (alle Welten im Ordner) und schreibt je Saison und Liga:
+ *   npx tsx scripts/stadion-report.ts <eingabe=sim-ergebnisse/<name>/laeufe> [ausgabe=<eingabe>/stadion.json]
+ * Liest die Rohdaten eines Welt-Laufs der Simulationsumgebung (`pnpm simlab --name <name>` schreibt sie nach `sim-ergebnisse/<name>/laeufe/`) und schreibt je Saison und Liga:
  * Plätze, Auslastung, Ausverkauft-Anteil, Komfort, Räume, Logen, eigene Hallen, Raten, Bauaufträge nach Art, Ergebnis.
  */
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 
-const dir = process.argv[2] ?? '/tmp/langzeit';
+const dir = process.argv[2];
+if (!dir) { console.log('Aufruf: npx tsx scripts/stadion-report.ts sim-ergebnisse/<name>/laeufe'); process.exit(1); }
 const outFile = process.argv[3] ?? `${dir}/stadion.json`;
 type V = { own: string; seats: number; cap: number; comfort: number; fac: Record<string, number>; loges: number; rates: number; upkeep: number; building: number; fill: number; soldOut: number; turned: number };
 type C = { id: string; lv: number; venue: V | null; budget: number; result: number; income: number; balance: number; strength: number | null };
