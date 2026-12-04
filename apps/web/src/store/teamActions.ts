@@ -1,5 +1,5 @@
 import type { Matchplan, Search, TerminPlan, Training } from '@ehm/schema';
-import { withdrawOffer, startWeek, hireStaff, releaseStaff, resolvePending, toggleScoutLeague, prepareMatchday, coverLineup, setMatchplan, setTraining, setInjuryPlay, toggleWatch, setScoutRegion, setTermine, markMagazine, addSearch, updateSearch, removeSearch, moveSearch, markReportsSeen, resolveSite, markSiteNotice, markTryoutSeen } from '@ehm/core';
+import { withdrawOffer, hireStaff, releaseStaff, resolvePending, toggleScoutLeague, prepareMatchday, coverLineup, setMatchplan, setTraining, setInjuryPlay, toggleWatch, setScoutRegion, setTermine, markMagazine, addSearch, updateSearch, removeSearch, moveSearch, markReportsSeen, resolveSite, markSiteNotice, markTryoutSeen } from '@ehm/core';
 import type { Act } from './types.ts';
 
 /** Eingaben rund um Mannschaft und Woche: Aufstellung, Training, Lazarett, Staff, Scouting, Termine, Markt */
@@ -22,7 +22,6 @@ export interface TeamActions {
   /** Antwort auf das offene Zufallsereignis; ohne Antwort entscheidet der Co-Trainer */
   decideEvent: (optionId?: string) => void;
   /** Wochenablauf: Training der anstehenden Woche ausführen */
-  startWeek: () => void;
   /** Nächsten Spieltag bis zum Anpfiff vorbereiten (Training, Heilung, Ereignisse) – danach Aufstellung prüfen (S-12) */
   prepareMatchday: () => void;
   /** „KI stellt auf“: Ausfälle in der eigenen Aufstellung ersetzen, Rest bleibt */
@@ -57,7 +56,6 @@ export const teamActions = (act: Act): TeamActions => ({
   setScoutRegion: (scoutId, region) => act((w, clubId) => setScoutRegion(w, clubId, scoutId, region)),
   setTermine: (plan) => act((w, clubId) => setTermine(w, clubId, plan)),
   decideEvent: (optionId) => act((w, clubId) => (clubId ? resolvePending(w, clubId, optionId) : w)),
-  startWeek: () => act((w) => startWeek(w)),
   addSearch: (input) => act((w, clubId) => (clubId ? addSearch(w, clubId, input).world : w)),
   updateSearch: (id, patch) => act((w, clubId) => (clubId ? updateSearch(w, clubId, id, patch) : w)),
   removeSearch: (id) => act((w, clubId) => (clubId ? removeSearch(w, clubId, id) : w)),

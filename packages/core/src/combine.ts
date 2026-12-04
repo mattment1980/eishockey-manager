@@ -196,18 +196,3 @@ export const retrainHint = (p: Player) => retrainOptions(p).map((o) => o.to).joi
 
 /** Platz im Kader für die nächste Saison */
 export const freeRosterSpots = (world: World, clubId: string) => rulesOf(world, clubId).maxRoster - rosterCount(world, clubId, world.season + 1);
-
-/** Co-Trainer entscheidet den Jahrgang: Empfohlene bekommen (wenn Platz ist) einen Fördervertrag, der Rest wird freigegeben */
-export function coachYouth(world: World, clubId: string): World {
-  let w = world;
-  const reports = youthOf(w, clubId).map((p) => talentReport(w, clubId, p)).sort((a, b) => b.stars - a.stars);
-  // Ohne Empfehlung behält der Co-Trainer wenigstens den Besten, wenn auf seiner Position Bedarf ist
-  const keepBest = !reports.some((r) => r.recommend) && reports[0] && reports[0].stars >= 2 && reports[0].need === 'hoch' ? reports[0].player.id : null;
-  for (const r of reports) {
-    if (r.recommend || r.player.id === keepBest) {
-      const res = signYouth(w, r.player.id);
-      w = res.error ? releaseYouth(w, r.player.id) : res.world;
-    } else w = releaseYouth(w, r.player.id);
-  }
-  return w;
-}

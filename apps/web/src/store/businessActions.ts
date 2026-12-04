@@ -1,5 +1,5 @@
 import type { StandValues } from '@ehm/schema';
-import { setInvestment, type InvestLevel, askBacker, type BackerAction, setSeasonPlan, type PlanAssumptions, acceptOffer, rejectOffer, negotiateOffer, setCateringMode, setSponsorPolicy, setTicketPrices, setStadiumOptions, setMatchdayAction, setActionSponsor, type StadiumPatch, orderVenueBuild, type Funding, setBusiness, type BusinessPatch } from '@ehm/core';
+import { askBacker, type BackerAction, setSeasonPlan, type PlanAssumptions, acceptOffer, rejectOffer, negotiateOffer, setCateringMode, setSponsorPolicy, setTicketPrices, setStadiumOptions, setMatchdayAction, setActionSponsor, type StadiumPatch, orderVenueBuild, type Funding, setBusiness, type BusinessPatch } from '@ehm/core';
 import type { Act } from './types.ts';
 
 /** Eingaben rund um Sponsoren und Stadion */
@@ -25,7 +25,6 @@ export interface BusinessActions {
   /** Betrieb & Geschäftsstelle (S-02b): Abteilungen, Medienteam, Läden, Sicherheitsdienst, Reisen, Ausrüstung */
   setBusiness: (patch: BusinessPatch) => void;
   /** Investitionsstufe Nachwuchs/Marketing */
-  setInvestment: (area: 'youth' | 'marketing', level: InvestLevel) => void;
 }
 
 export const businessActions = (act: Act): BusinessActions => ({
@@ -33,7 +32,6 @@ export const businessActions = (act: Act): BusinessActions => ({
   setSeasonPlan: (a, fix) => act((w, clubId) => (clubId ? setSeasonPlan(w, clubId, a, fix) : w)),
   askBacker: (action) => act((w, clubId) => (clubId ? askBacker(w, clubId, action).world : w)),
   setBusiness: (patch) => act((w, clubId) => setBusiness(w, clubId, patch)),
-  setInvestment: (area, level) => act((w, clubId) => (clubId ? setInvestment(w, clubId, area, level) : w)),
   acceptSponsor: (offerId) => act((w, clubId) => (clubId ? acceptOffer(w, clubId, offerId) : w)),
   rejectSponsor: (offerId) => act((w, clubId) => (clubId ? rejectOffer(w, clubId, offerId) : w)),
   negotiateSponsor: (offerId, ask) => act((w, clubId) => (clubId ? negotiateOffer(w, clubId, offerId, ask).world : w)),

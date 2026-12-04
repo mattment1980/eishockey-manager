@@ -2,6 +2,7 @@
  * KI-Ausbau der Halle (S-02a, Regeln abgenickt von Matthias 03.12.2026): einmal je Sommer bei der Saisonbilanz.
  * Nutzt dieselben Bauangebote und Prüfungen wie der Manager (`venueOptions`, `orderVenueBuild`). Stellschrauben `AI_VENUE`.
  */
+import { policyOf } from '../policy.ts';
 import type { Club, HomeGameReport, Stand, World } from '@ehm/schema';
 import { AI_VENUE as A, VENUE as V } from '../config/venue.ts';
 import { Rng } from '../rng.ts';
@@ -132,7 +133,7 @@ export function aiVenueSummer(world: World): World {
   }
   for (const c0 of world.clubs) {
     // Strategie „kein Ausbau“ (Simulationsumgebung): keine Bauwünsche
-    if (c0.controller.type !== 'ai' || !c0.matchplan || c0.controller.policy?.venue === 'none') continue;
+    if (c0.controller.type !== 'ai' || !c0.matchplan || policyOf(c0).venue === 'none') continue;
     const rng = new Rng(`${world.seed}:halle:${world.season}:${c0.id}`);
     let n = 0;
     for (const o of aiVenueWishes(w, c0, rng)) {

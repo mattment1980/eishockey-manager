@@ -17,7 +17,7 @@ Stand: 04.12.2026, nach Z-5 · Erledigtes steht im `CHANGELOG.md`, Konzepte in d
 
 - **Eine Liste:** nur diese Datei. Konzeptdokumente enthalten nur Konzept und Entscheidungen. `docs/uebergabe.md` verweist nur auf Fach 1. Erledigtes kommt ins `CHANGELOG.md` und wird hier gestrichen.
 - **Nur Entwicklung des Spiels:** Tests mit Testspielern plant Matthias separat.
-- **Eintrag:** `Kennung · Titel · Größe (S/M/L) · Verweis`, Details höchstens ein bis zwei Sätze. Kennungen bleiben fest, auch wenn ein Punkt das Fach wechselt. Neue Kennung = nächste freie Nummer im Bereich (zuletzt vergeben: E-05, G-10, L-09, M-08, S-29, T-22, W-16, X-14).
+- **Eintrag:** `Kennung · Titel · Größe (S/M/L) · Verweis`, Details höchstens ein bis zwei Sätze. Kennungen bleiben fest, auch wenn ein Punkt das Fach wechselt. Neue Kennung = nächste freie Nummer im Bereich (zuletzt vergeben: E-05, G-10, L-09, M-08, S-29, T-22, W-16, X-17).
 - **Bereiche:** W Wirtschaft · L Live-Spiel · E Events · S Spiel/Kader/Markt · M Spielsimulation · G Grafik/Sound · T Tutorial/UX · X Technik/Doku
 - **Priorität:** Fach 1 → 2 → 3 → 4. Balancing-Issue = Spiel funktioniert, wirkt aber unrealistisch: erst messen (Kennzahl + Zielwert), dann Stellschraube drehen.
 - **Ablauf:** Am Sitzungsende neue Punkte einsortieren. Zu Beginn jeder Lieferung kurze Triage mit Matthias (was rückt von 5 nach 4, von 4 nach 1, was fliegt raus).
@@ -39,6 +39,12 @@ Stand: 04.12.2026, nach Z-5 · Erledigtes steht im `CHANGELOG.md`, Konzepte in d
 **Z-6** Sommerpause im normalen Kalender – online 04.12.2026 (Rücksprungpunkt `release/v1.11`; Durchlauf von Matthias als Playtesting in der Balancing-Runde): Termine mit Datum und eigenen Fenstern (Exit-Gespräche mit Aufdecken, Sommerpläne, Rückkehr mit Kommentar Athletiktrainer → Combine → Aufwertung, Talenteabend, übrige Termine im Rahmen `TerminFrame`), Echo in Feed und Meldungen. Wirkungshinweise bei Pressekonferenz, Trikot und Camp-Ereignissen entfernt (Matthias 04.12.2026).
 
 **Z-5** Baustellen und Berater-Anrufe (S-03/S-26) – online 04.12.2026 (Rücksprungpunkt `release/v1.12`), mit Bildern 32/35/36; Deadline Day herausgelöst als S-29 (Fach 5).
+
+**X-17 Aufräum-Block** (Architektur-Review 4, Projekt `architektur-review-4.md`; Entscheidung Matthias 04.12.2026: vor W-15 und S-22; reine Umbauten, Fingerabdruck bleibt gleich):
+- **X-17a** Tote Teile, Zielwerte an eine Stelle, `policyOf` überall, Doku kürzen · S — gebaut 04.12.2026, Zweig `aufraeumen-1`, wartet auf „Deploy“
+- **X-17b** Eingaben vereinheitlichen: eine Form `(world, clubId, …) → { world, error? }` mit Prüfung, dass Spieler oder Staff zum Verein gehört; eine Datei, die alle Eingaben sammelt; Test, dass der Store nur diese aufruft. Dazu Nachschlage-Helfer `clubOf`/`rosterOf` mit Zwischenspeicher (rund 180 Stellen in `core`) · M–L
+- **X-17c** `seasonTransition` (`data/transition.ts`) in benannte Schritte zerlegen; Prüfskripte ausmisten (je Skript: ersetzt durch `pnpm simlab` oder eigene Aufgabe – Liste an Matthias vor dem Löschen) · M
+- Mit dem jeweiligen Paket, nicht im Block: `LiveMatch`, `Matchday`, `narrator.read` zerlegen; Programm in Teilen laden (App-Version); `'DE'` → `homeNation` als erster Schritt von S-22; Feld `investments.marketing` beim nächsten Formatwechsel streichen
 
 *Beobachten (Balancing-Runde):* Z-4 Kennzahlen Liga 1 Saisonergebnis Ø 753 → 500 T€ (eine Welt; Labor nur −0,2 Prozentpunkte).
 
@@ -90,10 +96,11 @@ Mängelliste für die große Balancing-Runde (Fach 4, Schritt 4). Abweichungen a
 Fahrplan Matthias 03.12.2026, Zeit-Paket vorgezogen 04.12.2026. Schritte 1–3 je mit **Grobprüfung** (`check:full`, `pnpm simlab --welten 3 --saisons 6`: nichts kippt – keine Insolvenzwelle, Ligastärke stabil, Zuschauer plausibel); Abweichungen in Fach 3 notieren.
 
 1. **Zeit-Paket** · L — **T-20** Tagesschritt (Variante B) + **Sommerpause in Tagen statt Phasen** (Phasen werden Termine, gleiche Uhr ohne Spiele; Matthias: Phasen sind ein Bruch im Spiel) + **S-03** Sommer-Transfermarkt (Berater-Anrufe, Deadline Day, neue Staff-Rolle Sportdirektor mit Suchaufträgen) mit **S-26** und **S-23**. Konzept vollständig entschieden 04.12.2026 (Inhalte, Timing, Tagesschritte/Multiplayer): Projekt `sommerpause-neu.md`, Grundsätze in `docs/entscheidungen.md`; Lieferungen: Z-1, Z-2, Z-2b, Z-3, Z-4 online; Z-6 und Z-5 online – Zeit-Paket abgeschlossen (Deadline Day → S-29). Vorgezogen vor W-15/S-22 (Matthias 04.12.2026)
-2. **W-15** Ruhe im Verein · L
-3. **S-22** Simulierte ausländische Ligen · L
-4. **Große Balancing-Runde** · L — Mängelliste = Fach 3; dazu **Playtesting** durch Matthias (u. a. kompletter Sommer nach Z-6, Rückmeldungen hier einsortieren)
-5. Danach kleinere Sachen, Bugs, Kosmetik, Feinjustierung Balancing
+2. **X-17** Aufräum-Block (Fach 1) · M–L
+3. **W-15** Ruhe im Verein · L
+4. **S-22** Simulierte ausländische Ligen · L
+5. **Große Balancing-Runde** · L — Mängelliste = Fach 3; dazu **Playtesting** durch Matthias (u. a. kompletter Sommer nach Z-6, Rückmeldungen hier einsortieren)
+6. Danach kleinere Sachen, Bugs, Kosmetik, Feinjustierung Balancing
 6. Ganz am Ende: **G-02** Sponsoren auf Bande und Eis · M (Logos und Vorlagen liegen bereit) · **G-03** Sound-Paket 2 · S (Projekt `sound-liste.md`)
 
 **W-15 Ruhe im Verein** (Idee Matthias 02.12.2026): neuer Wert 1–100 (100 = totale Ruhe), damit Sparen spürbar wird. Viel Ruhe: bessere Moral, Spieler kommen gern. Unruhe: Moral sinkt, mehr Disziplinlosigkeiten und negative Events, Spieler wollen nicht kommen, Fanbasis baut schneller ab. Kommt nach S-02, weil die Ruhe an Wirtschaftsentscheidungen hängt (z. B. wenig Öffentlichkeitsarbeit → Unruhe); „alle Ein-/Ausgabequellen steuerbar“ ist in S-02 aufgegangen. *Vorher klären:* Treiber (Finanzen, Ergebnisse, Vorstand, Mäzen, Presse, Trainerwechsel, Kabinenzoff), Wirkungsstärke, Anzeige ohne Engine-Zahlen, Verhältnis zu Fanstimmung und Vorstandsvertrauen, KI-Vereine gleich behandeln.

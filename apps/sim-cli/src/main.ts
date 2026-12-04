@@ -5,7 +5,7 @@ import {
   type MatchResult, type TeamInput,
   compOfLeague, levelOfClub,
 } from '@ehm/core';
-import { generateWorld, exportWorldJson, advanceOffseason, offseasonPhase } from '@ehm/data';
+import { generateWorld, exportWorldJson, advanceOffseason, offseasonPhase, LAB } from '@ehm/data';
 
 const [cmd = 'help', ...args] = process.argv.slice(2);
 const num = (i: number, d: number) => (args[i] !== undefined ? Number(args[i]) : d);
@@ -158,7 +158,9 @@ function cmdCalibrate() {
   console.log(`\nKalibrierung: ${n} Spiele (${seasons} Saisons à 52 Spieltage) in ${(ms / 1000).toFixed(1)} s (${fmt(ms / n, 2)} ms/Spiel)\n`);
   console.log(`${pad('Kennzahl (je Team und Spiel)', 36)} ${lpad('Engine', 10)}   Richtwert`);
   const line = (label: string, val: string, target: string) => console.log(`${pad(label, 36)} ${lpad(val, 10)}   ${target}`);
-  line('Tore', fmt(agg.goals / tg), '2,8 – 3,3');
+  // Tore, Verlängerung und Heimsiege: Zielbereiche aus der einen Quelle (`T` in `data/lab/analyse.ts`)
+  const ziel = (key: string, f = 1, unit = '') => { const [lo, hi] = LAB.targetRange(key); return `${fmt(lo * f, f === 1 ? 0 : 1)} – ${fmt(hi * f, f === 1 ? 0 : 1)}${unit}`; };
+  line('Tore', fmt(agg.goals / tg), ziel('goals', 0.5));
   line('Schüsse aufs Tor', fmt(agg.sog / tg, 1), '27 – 32');
   line('Schussversuche (Corsi)', fmt(agg.att / tg, 1), '50 – 60');
   line('davon geblockt', fmt(agg.blocked / tg, 1), '12 – 16');
@@ -174,9 +176,9 @@ function cmdCalibrate() {
   line('kontrollierte Eintritte erfolgreich', pct(agg.ecs / agg.ec), '(beobachten)');
   line('Dump-ins zurückerobert', pct(agg.dumpsRec / agg.dumps), '25 – 40 %');
   console.log('');
-  line('Spiele mit Verlängerung', pct(agg.ot / n), '20 – 25 %');
+  line('Spiele mit Verlängerung', pct(agg.ot / n), ziel('ot', 1, ' %'));
   line('davon Penaltyschießen', pct(agg.so / Math.max(1, agg.ot)), '40 – 55 %');
-  line('Heimsiege', pct(agg.homeWins / n), '52 – 56 %');
+  line('Heimsiege', pct(agg.homeWins / n), ziel('home', 1, ' %'));
   line('Ein-Tor-Spiele (reguläre Zeit)', pct(agg.oneGoal / n), '20 – 26 %');
   line('Spiele mit Corsi > 2:1', pct(agg.lopsided / n), '< 5 %');
   console.log('\nSiegquote des Favoriten (Stärkeunterschied in Anzeigepunkten)');

@@ -5,7 +5,7 @@
  * Teil von `pnpm check:params` und `pnpm check:full`.
  */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { generateWorld, advanceOffseason, offseasonPhase } from '@ehm/data';
+import { generateWorld, advanceOffseason, offseasonPhase, LAB } from '@ehm/data';
 import { playDays, levelOfClub, payrollOf, overall, toDisplay, ageOn } from '@ehm/core';
 
 const BASIS = new URL('./kennzahlen-basis.json', import.meta.url);
@@ -17,14 +17,16 @@ w = playDays(w, 1000);
 
 const rows: Row[] = [];
 const add = (key: string, label: string, value: number, digits = 1, range?: [number, number]) => rows.push({ key, label, value, digits, range });
+// Zielbereiche für Tore, Heimsiege und Verlängerung kommen aus der einen Quelle (`T` in `data/lab/analyse.ts`)
+const half = ([lo, hi]: [number, number]): [number, number] => [lo / 2, hi / 2];
 const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
 
 // Spiel (alle Ligen, alle Spiele der Saison)
 const games = w.competitions.flatMap((c) => c.fixtures).filter((f) => f.result);
-add('goals', 'Tore je Team und Spiel', avg(games.map((f) => (f.result!.score[0] + f.result!.score[1] - (f.result!.decidedIn === 'SO' ? 1 : 0)) / 2)), 2, [2.7, 3.2]);
+add('goals', 'Tore je Team und Spiel', avg(games.map((f) => (f.result!.score[0] + f.result!.score[1] - (f.result!.decidedIn === 'SO' ? 1 : 0)) / 2)), 2, half(LAB.targetRange('goals')));
 add('shots', 'Schüsse je Team und Spiel', avg(games.map((f) => (f.result!.shots[0] + f.result!.shots[1]) / 2)), 1, [27, 33]);
-add('home', 'Heimsiege %', (games.filter((f) => f.result!.score[0] > f.result!.score[1]).length / games.length) * 100, 1, [51, 58]);
-add('ot', 'Verlängerung %', (games.filter((f) => f.result!.decidedIn !== 'REG').length / games.length) * 100, 1, [18, 25]);
+add('home', 'Heimsiege %', (games.filter((f) => f.result!.score[0] > f.result!.score[1]).length / games.length) * 100, 1, LAB.targetRange('home'));
+add('ot', 'Verlängerung %', (games.filter((f) => f.result!.decidedIn !== 'REG').length / games.length) * 100, 1, LAB.targetRange('ot'));
 const lines = games.flatMap((f) => f.result!.team ?? []);
 const pp = lines.reduce((t, l) => t + l.pp, 0);
 if (pp) add('pp', 'Überzahlquote %', (lines.reduce((t, l) => t + l.ppg, 0) / pp) * 100, 1, [15, 21]);
