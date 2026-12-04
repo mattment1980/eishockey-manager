@@ -185,7 +185,7 @@ export function Market() {
           {list.slice(0, 120).map(({ p, v, m }) => {
             const ok = available.has(p.id);
             const c = p.contract ? clubById.get(p.contract.clubId) : undefined;
-            const status = !p.contract ? 'vereinslos' : p.contract.untilSeason <= world.season ? `${c?.shortName} · läuft aus` : `${c?.shortName} · bis ${p.contract.untilSeason + 1}`;
+            const status = !p.contract ? (p.tryout ? `vereinslos · Tryout bei ${clubById.get(p.tryout.clubId)?.shortName ?? '?'}` : 'vereinslos') : p.contract.untilSeason <= world.season ? `${c?.shortName} · läuft aus` : `${c?.shortName} · bis ${p.contract.untilSeason + 1}`;
             const why = ok ? '' : availability(world, p, clubId);
             return (
             <li key={p.id} onClick={() => openPlayer(p.id)} className={ok ? '' : 'locked'}>

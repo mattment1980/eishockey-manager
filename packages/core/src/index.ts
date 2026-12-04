@@ -72,6 +72,8 @@ export * from './costs.ts';
 export { NEWS_TOPIC, NEWS_GROUP, type NewsGroup } from './config/news.ts';
 export { SHORTAGE, SUMMER } from './config/season.ts';
 export { FREE_AGENTS, HOMEGROWN_DISCOUNT } from './config/market.ts';
+export { AGENTS } from './config/agents.ts';
+export { SITE } from './config/venue.ts';
 export { CATCHMENT } from './config/stadium.ts';
 export { GRADES } from './config/grades.ts';
 /** Alle Stellschrauben als Namensraum (Parameter-Labor, X-12) */
@@ -83,3 +85,4 @@ export { MAGAZINE_CFG } from './config/magazine.ts';
 export { ACADEMY, YOUTH_LEAGUE, BASIS, YOUTH_FOCUS, YOUTH_TRAITS, POACH } from './config/youth.ts';
 export { VENUE, ROOMS } from './config/venue.ts';
 export { MAGAZINE_PARTS, COND_FIELDS } from './content/magazine/index.ts';
+export * from './agents.ts';

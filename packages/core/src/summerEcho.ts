@@ -31,4 +31,4 @@ export function summerEcho(world: World, clubId: string, date: string, termine: 
 }
 
 /** Kennungen der Sommer-Termine im Feed (`termin.<id>`), für die Prüfung der Posts */
-export const SUMMER_FEED_EVENTS = Object.keys(TERMIN_NEWS).map((id) => `termin.${id}`);
+export const SUMMER_FEED_EVENTS = [...Object.keys(TERMIN_NEWS).map((id) => `termin.${id}`), 'bau.spatenstich', 'bau.eroeffnung'];

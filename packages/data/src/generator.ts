@@ -200,6 +200,7 @@ export class WorldGenerator {
       ultimatum: null,
       ambition: 0,
       summer: null,
+      agents: { calls: [] },
     };
     const slots = league.rules?.importSlotsGame ?? COUNTRY_DE.rules.importSlotsGame;
     club.matchplan = autoMatchplan(roster, { countryCode: COUNTRY_DE.code, importSlotsGame: slots, tactics: this.rng.pick(TACTIC_STYLES)() });
@@ -365,6 +366,7 @@ export class WorldGenerator {
       retrain: null,
       combine: [],
       suspended: 0,
+      tryout: null,
     };
   }
 

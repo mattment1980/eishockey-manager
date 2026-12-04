@@ -147,3 +147,11 @@ Grundprinzip: Räume verstärken den Nutzen des Staffs gegenüber „unbesetzt�
 
 - **Feed** (`feed.ts`, Anlass `stadium`, Signale `venue/signals.ts`): nach jedem Heimspiel mit Signal zu 70 % ein Post, bei schlechtem Signal zu 35 % ein zweiter; Absender je Thema (`SOCIAL.STADIUM_FROM`). Themen: Schlangen, keine Schlangen, ausverkauft/abgewiesen, leer, Komfort niedrig/hoch, Baustelle, fertig, Kabine schlecht/gut, Räume top, Gästekabine (Gegner), VIP gut/zu voll.
 - **Magazin** (`magazine/stadiumRubric.ts`): Rubrik „Rund ums Stadion“, wenn im Zeitraum mindestens die Hälfte der Heimspiele ausverkauft mit Abgewiesenen war (mit knappstem Bereich), die Halle im Schnitt unter 60 % voll war, Schlangen an den Kiosken herrschten, ein Bau läuft oder fertig wurde, oder die Gästekabine unter dem Pflichtstandard liegt.
+
+## Baustelle (Z-5, 04.12.2026)
+
+Gilt für Bauten mit Bauzeit (Manager-Vereine; die KI baut ohne Bauzeit). Logik `core/venue/site.ts`, Meilensteine `venue/siteNotice.ts`, Inhalte `content/events/baustelle.ts`, Stellschrauben `SITE` in `config/venue.ts`.
+
+- **Baustellen-Band** unter der Wochenleiste (Saison und Sommer, `components/SiteStrip.tsx`): Absperrband mit Kran, Fortschritt in %, Fertigstellung; bei Verzug orange blinkend; Klick → Verein › Halle.
+- **Meilensteine** (Matthias 04.12.2026): Tribünen und Neubau bekommen einen **Spatenstich** (`SITE.SPATENSTICH_AFTER` + Zufall, also 2–3 Wochen nach der Bestellung, nie am Tag des Klicks), **alle** Bauten eine **Eröffnung** am Tag der Fertigstellung. Je ein Fenster, Eintrag im Vereinsleben (`bau.spatenstich`, `bau.eroeffnung`) und Feed-Posts; „Weiter“ hält an.
+- **Ereignisse mit Wahl:** im Mittel eines je 10 Bauwochen (nicht in den ersten/letzten 10 Tagen, mindestens 3 Wochen Abstand): Lieferengpass, schlechtes Wetter, Fund im Boden, Beschwerde der Anwohner, Baustelle liegt vorn. Wirkung: Verzug 1–4 Wochen oder Mehrkosten 5–15 % der Bausumme (Betreiberhalle: Betreiber zahlt, Miete steigt um 8 % der Mehrkosten), teils Fans/Vorstand/Sponsoren. Frist 5 Tage, dann Standardantwort des Geschäftsführers. Verzug verschiebt `ready` (Feld `delayDays`).

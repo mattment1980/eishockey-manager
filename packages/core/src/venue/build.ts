@@ -21,6 +21,7 @@ import {
 import { loanRates } from './money.ts';
 import { venueShortfalls } from './requirements.ts';
 import { levelOfClub } from '../leagues.ts';
+import { addSiteNotice } from './siteNotice.ts';
 
 export type VenueGroup = 'stand' | 'comfort' | 'facility' | 'arena';
 export type Funding = 'cash' | 'loan' | 'operator';
@@ -170,7 +171,7 @@ export function orderVenueBuild(world: World, clubId: string, key: string, fundi
     const no = force ? null : operatorAnswer(club, o, levelOfClub(world, clubId));
     if (no) return { world, error: no };
     const ready = addDays(world.date, o.weeks * 7);
-    let w = updateClub(world, clubId, (c) => syncArena({ ...c, venue: { ...c.venue, builds: [...c.venue.builds, { key, label: o.label, to: o.to, start: world.date, ready, cost: o.total, funding }] } }));
+    let w = updateClub(world, clubId, (c) => syncArena({ ...c, venue: { ...c.venue, builds: [...c.venue.builds, { key, label: o.label, to: o.to, start: world.date, ready, cost: o.total, funding, delayDays: 0, events: 0 }] } }));
     if (o.weeks === 0) w = finishVenueBuilds(w, world.date);
     return { world: w };
   }
@@ -182,7 +183,7 @@ export function orderVenueBuild(world: World, clubId: string, key: string, fundi
     return { world, error: `Der Vorstand lehnt ab: Kreditraten über ${Math.round(limit * 100)} % des Etats` };
   const ready = addDays(world.date, o.weeks * 7);
   let w = updateClub(world, clubId, (c) => {
-    let x: Club = { ...c, venue: { ...c.venue, builds: [...c.venue.builds, { key, label: o.label, to: o.to, start: world.date, ready, cost: o.cost, funding }] } };
+    let x: Club = { ...c, venue: { ...c.venue, builds: [...c.venue.builds, { key, label: o.label, to: o.to, start: world.date, ready, cost: o.cost, funding, delayDays: 0, events: 0 }] } };
     if (funding === 'cash') x = book(x, monthKey(world.date), 'build', -o.cost);
     else x = { ...x, venue: { ...x.venue, loans: [...x.venue.loans, { label: o.label, perYear: rate, fromSeason: world.season, untilSeason: world.season + o.years - 1 }] } };
     return syncArena(x);
@@ -234,6 +235,8 @@ export function finishVenueBuilds(world: World, date: string): World {
     const opRent = done.filter((b) => b.funding === 'operator').reduce((t, b) => t + Math.round(b.cost * OPERATOR.RENT_SHARE), 0);
     if (opRent) c = { ...c, venue: { ...c.venue, operatorRent: (c.venue.operatorRent ?? 0) + opRent } };
     c = syncArena(c);
+    // Z-5: Eröffnung als Meilenstein (Fenster, Vereinsleben, Feed)
+    if (isHuman(c)) for (const b of done) c = addSiteNotice(c, b, 'eroeffnung', date);
     clubs.push(c);
     if (isHuman(c)) for (const b of done) news.push(myNews(date, `Halle: ${b.label} – fertig. ${c.arena.name} hat jetzt ${c.arena.capacity.toLocaleString('de-DE')} Plätze.`, 'stadium.build'));
   }

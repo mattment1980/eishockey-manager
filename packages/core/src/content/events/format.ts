@@ -285,3 +285,30 @@ export interface TalkTopicSpec {
   /** Antwort des Co-Trainers */
   fallback: string;
 }
+
+/**
+ * Baustellen-Ereignis (Z-5, Datei baustelle.ts): tritt an einer laufenden Baustelle des Vereins auf, Wahl mit Frist.
+ * Platzhalter: {bau} = Bezeichnung des Baus. Zusätzlich zu den Wirkungen: `delayWeeks` = Verzug in Wochen (Zahl oder [von, bis]),
+ * `costShare` = Mehrkosten als Anteil der Bausumme (Zahl oder [von, bis]; Betreiberhalle: Betreiber zahlt, Miete steigt etwas).
+ * Negative `delayWeeks` = der Bau wird früher fertig.
+ */
+export interface SiteOutcomeSpec {
+  if?: Cond;
+  text: string;
+  tone: Tone;
+  delayWeeks?: number | [number, number];
+  costShare?: number | [number, number];
+  effects?: EffectSpec[];
+}
+export interface SiteEventSpec {
+  id: string;
+  weight: number;
+  image?: string;
+  title: string;
+  text: string;
+  options: { id: string; label: string; outcomes: SiteOutcomeSpec[] }[];
+  /** Antwort des Geschäftsführers ohne Entscheidung */
+  fallback: string;
+  /** nur Bauten mit mindestens so vielen Wochen Bauzeit */
+  minWeeks?: number;
+}

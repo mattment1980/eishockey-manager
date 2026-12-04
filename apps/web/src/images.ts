@@ -39,7 +39,7 @@ feed/spieler-bus-nacht feed/spieler-sieg-kabine* feed/spieler-autogramm* feed/sp
 feed/alltag-eismaschine feed/alltag-leere-halle feed/alltag-bratwurst feed/alltag-pucks feed/alltag-schnee-halle feed/alltag-fanshop* feed/anlass-unterschrift feed/anlass-trikot-rueckseite* feed/anlass-kruecken feed/anlass-playoffbart
 feed/avatar-puck feed/avatar-schal* feed/avatar-schlaeger feed/avatar-maske feed/avatar-pokal feed/avatar-bierkrug feed/avatar-brezel feed/avatar-hund feed/avatar-baer feed/avatar-wolf feed/avatar-fuchs feed/avatar-eule feed/avatar-berge feed/avatar-stern
 feed/sommer-feier-vereinsheim* feed/sommer-feier-abschied* feed/sommer-gala-buehne feed/sommer-koffer-flughafen feed/sommer-urlaub-strand feed/sommer-laufband feed/sommer-erstes-eis* feed/sommer-talente* feed/sommer-trainingslager-bus
-feed/sommer-pk-mikrofone feed/sommer-trikot-neu* feed/sommer-trikot-shooting* feed/sommer-dauerkarte feed/sommer-magazin
+feed/sommer-pk-mikrofone feed/sommer-trikot-neu* feed/sommer-trikot-shooting* feed/sommer-dauerkarte feed/sommer-magazin feed/bau-spatenstich feed/bau-eroeffnung
 feed/avatar-herz feed/avatar-kaffee feed/avatar-trikot* feed/avatar-tor feed/avatar-sponsor feed/avatar-presse
 city/typ-grossstadt city/typ-kleinstadt city/typ-mittelstadt
 city/augsburg city/bad-nauheim city/bielefeld city/bietigheim-bissingen city/bonn city/crimmitschau city/duisburg city/erfurt city/garmisch-partenkirchen city/halle
@@ -88,7 +88,19 @@ export const eventImage = (id: string) => `events/${eventDef(id)?.image ?? id}`;
 export const actionImage = (id: string) => `stadium/${actionDef(id)?.image ?? `aktion-${id}`}`;
 
 /** Eintrag im Vereinsleben: Termin, Zufallsereignis oder Spieltagsaktion */
-export const logImage = (defId: string) => (eventDef(defId) ? eventImage(defId) : actionImage(defId));
+export const logImage = (defId: string) => (defId.startsWith('bau.') ? siteImage(defId.slice(4)) : eventDef(defId) ? eventImage(defId) : actionImage(defId));
+
+/** Z-5 Baustelle: Meilenstein (spatenstich/eroeffnung) oder Ereignis (Bild am Eintrag in baustelle.ts); Paket 37, bis dahin vorhandene Hallenbilder */
+const SITE_FALLBACK: Record<string, string> = { spatenstich: 'stadium/baustelle-tribuene', eroeffnung: 'stadium/ausbau-fertig' };
+export const siteImage = (idOrImage: string) => {
+  const key = idOrImage === 'spatenstich' || idOrImage === 'eroeffnung' ? `stadium/${idOrImage}` : `events/${idOrImage}`;
+  return IMAGES.has(key) ? key : SITE_FALLBACK[idOrImage] ?? 'stadium/baustelle';
+};
+/** Z-5 Berater-Anrufe: Anruf, Video, Tryout (Paket 37), bis dahin vorhandene Bilder */
+export const agentImage = (what: 'anruf' | 'video' | 'tryout') => {
+  const key = `events/berater-${what}`;
+  return IMAGES.has(key) ? key : what === 'tryout' ? 'feed/spieler-kraftraum' : 'media/interview-zone';
+};
 
 /** Trainingslager (core/camp.ts CAMPS) */
 const CAMP_IMG: Record<string, string> = { home: 'camp-zuhause', alps: 'camp-alpen', nordic: 'camp-skandinavien', team: 'camp-teambuilding' };

@@ -112,3 +112,28 @@ export const MarketSchema = z.object({
 });
 export type Market = z.infer<typeof MarketSchema>;
 export const EMPTY_MARKET: Market = { offers: [], decideBy: {}, patience: {}, blocked: [], news: [], lastAiRun: '1900-01-01', credibility: {}, priceIndex: {}, scarcity: {}, scarcityWindow: '' };
+
+/**
+ * Z-5: Berater-Anruf. `gem` = ausländischer Geheimtipp (nur im Sommer; Tryout oder Vertrag), `free` = deutscher Vereinsloser.
+ * `tier` (echte Qualität, nur intern): Schnäppchen, solide, Flop. Status: offen, abgesagt/abgelaufen, verpflichtet, im Tryout,
+ * im Tryout abgeworben, Tryout beendet.
+ */
+export const AgentCallSchema = z.object({
+  id: z.string(),
+  kind: z.enum(['gem', 'free']),
+  playerId: z.string(),
+  agent: z.string(),
+  date: z.string(),
+  due: z.string(),
+  tier: z.enum(['gem', 'solid', 'flop']).nullable().default(null),
+  /** Forderung je Saison und Laufzeit des Beraters */
+  ask: z.number().int().nonnegative(),
+  years: z.number().int().min(1).max(3).default(1),
+  status: z.enum(['open', 'declined', 'expired', 'signed', 'tryout', 'snapped', 'ended']),
+  tryoutUntil: z.string().nullable().default(null),
+  fee: z.number().int().nonnegative().default(0),
+  /** Tryout-Ende gesehen (Fenster) */
+  seen: z.boolean().default(false),
+});
+export type AgentCall = z.infer<typeof AgentCallSchema>;
+export const ClubAgentsSchema = z.object({ calls: z.array(AgentCallSchema).default([]) });

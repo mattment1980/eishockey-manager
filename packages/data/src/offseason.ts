@@ -1,5 +1,5 @@
 import type { World } from '@ehm/schema';
-import { humanComp, resetTried, decideDueApproaches, finishVenueBuilds, aiVenueSummer, marketDay, addDays, onOrAfter, summerOf, setSummer, summerClubs, inCamp, campDaysInWeek, campWindow, campAutoBook, closeMonthsBetween, mondayOf, SUMMER, developSummerStep, rollApproaches, expireTempUps, isHuman, scoutingRound, openReports, applyVacationMorale, BOARD, summerEcho } from '@ehm/core';
+import { humanComp, resetTried, decideDueApproaches, finishVenueBuilds, aiVenueSummer, marketDay, addDays, onOrAfter, summerOf, setSummer, summerClubs, inCamp, campDaysInWeek, campWindow, campAutoBook, closeMonthsBetween, mondayOf, SUMMER, developSummerStep, rollApproaches, expireTempUps, isHuman, scoutingRound, openReports, applyVacationMorale, BOARD, summerEcho, siteDay, haltCount, agentDay } from '@ehm/core';
 import type { PhaseReport } from '@ehm/schema';
 import { OffseasonSchema } from '@ehm/schema';
 import {
@@ -12,6 +12,7 @@ import {
 import { seasonTransition } from './transition.ts';
 import { youthIntake } from './youth.ts';
 import { applyYouthPlans } from './academy.ts';
+import { gemDay } from './agents.ts';
 import { humanClub, openRestructuring, aiRestructure } from '@ehm/core';
 
 /** Aktuelle Phase der Sommerpause (null = Saison läuft) */
@@ -176,6 +177,10 @@ function offseasonDayCore(world: World): World {
   w = marketDay(w, world.date);
   w = healInjuries(w, next);
   w = finishVenueBuilds(w, next);
+  w = siteDay(w, next);
+  // Z-5: Berater-Anrufe (Fristen, Tryouts, Vereinslose) und Geheimtipps im Sommer
+  w = agentDay(w, next);
+  w = gemDay(w, next, (id) => summerTermine(w, id).find((t) => t.id === 'talks')?.date);
   // Z-4: Scouts und Sportdirektor arbeiten auch im Sommer (wöchentlich montags)
   if (mondayOf(next) === next) w = scoutingRound(w, next, []);
   if (OFFSEASON_PHASES[cur].newSeason) {
@@ -225,7 +230,8 @@ export function advanceSummerToNext(world: World, clubId: string): World {
     // Trainingslager beginnt morgen: anhalten (Ereignisse)
     if (i > 0 && summerOf(w, clubId).camp.start === next && !summerOf(w, clubId).camp.events.length) break;
     // Meldung des Sportdirektors (Z-4): am Tag der Meldung anhalten
-    if (i > 0 && openReports(w, clubId).length > openReports(world, clubId).length) break;
+    // Z-4/Z-5: neue offene Entscheidung (Sportdirektor, Baustelle, Berater) → anhalten
+    if (i > 0 && haltCount(w, clubId) > haltCount(world, clubId)) break;
     // Frist der Kadereinteilung Nachwuchs: am Vortag anhalten
     if (i > 0 && OFFSEASON_PHASES[cur].newSeason && next === youthDeadline(w)) break;
     w = offseasonDay(w);

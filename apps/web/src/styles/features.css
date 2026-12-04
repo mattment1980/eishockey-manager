@@ -599,3 +599,21 @@ table.stats.plans th:first-child, table.stats.plans td:first-child { width: 3rem
 .tf-report { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 18px; }
 .tf-report .muted { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; }
 @media (max-width: 640px) { .tf-feed { grid-template-columns: 1fr; } }
+/* Z-5: Baustellen-Band (SiteStrip) */
+.site-strips { display: grid; gap: 4px; margin: 6px 0 10px; }
+.site-strip { position: relative; display: grid; grid-template-columns: 22px minmax(0, 1fr) auto auto; align-items: center; gap: 8px; padding: 5px 10px 5px 8px; background: var(--panel); border: 1px solid var(--line); color: var(--text); font: inherit; font-size: 0.8rem; text-align: left; cursor: pointer; overflow: hidden; }
+.site-tape { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: rgba(250, 204, 21, 0.15); }
+.site-fill { display: block; height: 100%; background: repeating-linear-gradient(-45deg, #facc15 0 8px, #111827 8px 16px); }
+.site-crane { width: 20px; height: 20px; color: #facc15; }
+.site-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.site-pct { font-family: var(--cond); font-weight: 800; color: #facc15; }
+.site-ready { font-size: 0.74rem; }
+.site-strip.late { border-color: #f97316; animation: site-blink 1.6s ease-in-out infinite; }
+.site-strip.late .site-crane, .site-strip.late .site-pct { color: #f97316; }
+@keyframes site-blink { 50% { box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.35) inset; } }
+@media (prefers-reduced-motion: reduce) { .site-strip.late { animation: none; } }
+/* Z-5: Fenster Baustelle / Berater */
+.ag-card { display: grid; gap: 10px; }
+.ag-card h2 { margin: 0; }
+.ag-player { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 12px; background: var(--panel-2); }
+.ag-scout { display: grid; justify-items: end; gap: 2px; }

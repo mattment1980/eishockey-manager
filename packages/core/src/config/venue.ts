@@ -154,3 +154,19 @@ export const AI_VENUE = {
   /** Neubau: Halle fast immer ausverkauft (Anteil), kein freier Steckplatz, Konto über NEW_BALANCE × Etat, Chance je Sommer */
   NEW_SOLDOUT: 0.8, NEW_BALANCE: 0.25, NEW_CHANCE: 0.15,
 };
+
+/** Z-5: Baustelle – Meilensteine, Ereignisse mit Wahl, Verzug (nur Bauten mit Bauzeit, also Manager-Vereine) */
+export const SITE = {
+  /** Spatenstich nur bei Tribünen und Neubau (Schlüssel-Anfang), alle übrigen Bauten nur Eröffnung (Matthias 04.12.2026) */
+  SPATENSTICH_KEYS: ['block', 'newArena'] as string[],
+  /** Spatenstich so viele Tage nach der Bestellung (+ bis zu `SPATENSTICH_SPREAD` Tage Zufall), nie am Tag des Klicks. Spanne 7–28 */
+  SPATENSTICH_AFTER: 14, SPATENSTICH_SPREAD: 7,
+  /** Ereignis: im Mittel eines je so viele Bautage (Matthias: 1 je 10 Wochen). Spanne 40–140 */
+  EVENT_EVERY_DAYS: 70,
+  /** Kein Ereignis in den ersten bzw. letzten so vielen Tagen eines Baus und mindestens so viele Tage zwischen zwei Ereignissen */
+  EVENT_MARGIN: 10, EVENT_GAP: 21,
+  /** Frist für die Antwort (Tage), danach entscheidet der Geschäftsführer (Standardantwort) */
+  DUE_DAYS: 5,
+  /** Betreiberhalle: Mehrkosten trägt der Betreiber, erhöht dafür die Miete um diesen Anteil der Mehrkosten (wie `OPERATOR.RENT_SHARE`) */
+  OPERATOR_COST_RENT: 0.08,
+};

@@ -4,7 +4,7 @@ Stand: 04.12.2026, nach Z-6 · Erledigtes steht im `CHANGELOG.md`, Konzepte in d
 
 | Fach | Inhalt | Stand |
 |---|---|---|
-| 1 Jetzt | in Arbeit (höchstens 3) | Z-5 Baustellen + Berater-Anrufe (ohne Deadline Day) |
+| 1 Jetzt | in Arbeit (höchstens 3) | Z-5 fertig auf Zweig (Deploy auf Zuruf) |
 | 2 Offene ToDos/Issues | Prio 1 | Paket „Kleinigkeiten“ voll (10 Punkte) |
 | 3 Balancing-Issues | Prio 2, Mängelliste für die große Balancing-Runde | 6 Themen, 1 Entscheidung offen |
 | 4 Als Nächstes | beschlossen, Reihenfolge fest | Zeit-Paket → W-15 → S-22 → Balancing-Runde |
@@ -38,7 +38,7 @@ Stand: 04.12.2026, nach Z-6 · Erledigtes steht im `CHANGELOG.md`, Konzepte in d
 
 **Z-6** Sommerpause im normalen Kalender – online 04.12.2026 (Rücksprungpunkt `release/v1.11`; Durchlauf von Matthias als Playtesting in der Balancing-Runde): Termine mit Datum und eigenen Fenstern (Exit-Gespräche mit Aufdecken, Sommerpläne, Rückkehr mit Kommentar Athletiktrainer → Combine → Aufwertung, Talenteabend, übrige Termine im Rahmen `TerminFrame`), Echo in Feed und Meldungen. Wirkungshinweise bei Pressekonferenz, Trikot und Camp-Ereignissen entfernt (Matthias 04.12.2026).
 
-**Z-5** Baustellen und Berater-Anrufe (S-03/S-26) – in Arbeit; Deadline Day herausgelöst als S-29 (Fach 5, Matthias 04.12.2026).
+**Z-5** Baustellen und Berater-Anrufe (S-03/S-26) – fertig auf Zweig `z5-baustellen-berater` (04.12.2026), Deploy auf Zuruf (Rücksprungpunkt dann `release/v1.12`); Deadline Day herausgelöst als S-29 (Fach 5).
 
 *Beobachten (Balancing-Runde):* Z-4 Kennzahlen Liga 1 Saisonergebnis Ø 753 → 500 T€ (eine Welt; Labor nur −0,2 Prozentpunkte).
 
@@ -174,6 +174,7 @@ Fahrplan Matthias 03.12.2026, Zeit-Paket vorgezogen 04.12.2026. Schritte 1–3 j
 - Entwickler-Labor im Hauptmenü vor der Freigabe für Testspieler ausblenden (`views/menu/MainMenu.tsx`)
 
 *Bilder und Sounds* (Einbau jeweils vorbereitet, bis dahin Ersatzbilder)
+- **Baustelle & Berater Paket 37** Spatenstich, Ereignisse, Anruf/Video/Tryout, Feed-Fotos — Projekt `bilder-baustelle-berater.md` (bis dahin vorhandene Hallen-/Medienbilder)
 - **Sommer-Termine Pakete 35–36** Kopfbilder der Termin-Fenster und Feed-Fotos zu den Sommer-Terminen — Projekt `bilder-sommer-termine.md` (Feed-Schlüssel `feed/sommer-*` sind schon eingetragen, Kopfbilder werden bei Lieferung zugeordnet)
 - **Halle & Stadion Paket 32** Fotoansichten innen/außen (5 Größen × 5 Komfortstufen = 50 Farbfotos) — Projekt `bilder-stadion-fotos.md`, `arenaPhoto` in `web/src/images.ts` (Pakete 24–31, 33–34 eingebaut 04.12.2026)
 - **Oberliga-Städte** für G-07

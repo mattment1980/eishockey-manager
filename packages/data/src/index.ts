@@ -10,3 +10,4 @@ export * from './academy.ts';
 export * from './csv.ts';
 export * from './rebuild.ts';
 export * as LAB from './lab/index.ts';
+export * from './agents.ts';

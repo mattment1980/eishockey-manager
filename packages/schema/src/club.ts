@@ -7,6 +7,7 @@ import { MatchplanSchema } from './matchplan.ts';
 import { ClubSponsorsSchema } from './sponsors.ts';
 import { ClubStadiumSchema, StandValuesSchema } from './stadium.ts';
 import { ClubVenueSchema } from './venue.ts';
+import { ClubAgentsSchema } from './market.ts';
 import { ClubBusinessSchema } from './business.ts';
 import { TrainingSchema } from './training.ts';
 import { ClubSummerSchema } from './offseason.ts';
@@ -157,6 +158,8 @@ export const ClubSchema = z.object({
   ambition: z.number().int().default(0),
   /** Sommerpause des Vereins (Z-2b): Entscheidungen und Ergebnisse des Managers, null außerhalb */
   summer: ClubSummerSchema.nullable().default(null),
+  /** Z-5: Berater-Anrufe (Geheimtipps, Vereinslose, Tryouts) */
+  agents: ClubAgentsSchema.default({}),
 });
 export type Club = z.infer<typeof ClubSchema>;
 

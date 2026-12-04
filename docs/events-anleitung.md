@@ -89,6 +89,20 @@ Neues Trainingslager-Ereignis
 - Standardantwort:  …
 ```
 
+### Neues Baustellen-Ereignis (Z-5)
+
+```
+Neues Baustellen-Ereignis
+- Titel:            Kran umgekippt?
+- Situation:        „Bei Sturm ist an der Baustelle von „{bau}“ ein Kran umgekippt.“ ({bau} = Bezeichnung des Baus)
+- Antworten (2–3) mit Wirkung: Verzug in Wochen (z. B. 1–3; negativ = früher fertig), Mehrkosten als Anteil der Bausumme (z. B. 5–15 %),
+  dazu wie bei Zufallsereignissen Fans, Vorstand, Sponsoren, Geld; ggf. mit Zufall
+- Standardantwort des Geschäftsführers: …
+- nur bei Bauten ab … Wochen (optional)
+```
+
+Datei `baustelle.ts`, **neue immer ans Ende**. Antworten ohne Wirkungshinweis (wie bei den Exit-Gesprächen). Im Mittel ein Ereignis je 10 Bauwochen (`SITE.EVENT_EVERY_DAYS`).
+
 ### Exit-Gespräch ändern oder neues Thema
 
 > „Exit-Gespräch **Ich will mehr verdienen**, Antwort *Gehaltserhöhung*: 10 % statt 15 %.“
@@ -131,6 +145,7 @@ Alles aus dem Vokabular unten geht als reiner Eintrag. Braucht ein Event eine **
 | `aktionen.ts` | Spieltagsaktionen (Reihenfolge = Anzeige) |
 | `camp.ts` | Trainingslager-Ereignisse |
 | `gespraeche.ts` | Themen und Antworten der Exit-Gespräche |
+| `baustelle.ts` | Baustellen-Ereignisse (Z-5): Wahl mit Verzug/Mehrkosten – **neue ans Ende** |
 | `format.ts` | das Vokabular mit Erklärung (Kurzanleitung oben in der Datei) |
 | `hooks.ts` | Sonderfälle mit eigener Formel: Mannschaftsbesprechung, Sondertrikot, Retro-Spiel |
 | `compile.ts` | übersetzt die Einträge (hier steht die Logik, nicht in den Einträgen) |

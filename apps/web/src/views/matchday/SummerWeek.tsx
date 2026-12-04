@@ -1,3 +1,4 @@
+import { SiteStrip } from '../../components/SiteStrip.tsx';
 import { useState } from 'react';
 import { addDays, mondayOf, weekDays, formatDate, summerOf, inCamp, uncoveredNeeds, directorOf, daysBetween, SUMMER, OFFSEASON_PHASES } from '@ehm/core';
 import { offseasonPhase, summerTermine, milestoneDate, youthDeadline, type SummerTermin } from '@ehm/data';
@@ -73,6 +74,7 @@ export function SummerWeek() {
         <p className="alert small" data-tour="so-needs">Offene Stellen für die neue Saison ohne Suchauftrag: {needs.map((n) => `${n.label} (${n.missing})`).join(', ')}. {directorOf(world, club.id) ? 'Der Sportdirektor sucht nur mit Auftrag (Kader › Planer).' : 'Ohne Sportdirektor sucht niemand für dich (Staff › Markt).'}</p>
       )}
 
+      <SiteStrip />
       <div className="week-strip sw-strip" data-tour="so-calendar">
         {days.map((d, i) => {
           const items = termine.filter((t) => t.date === d);

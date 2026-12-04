@@ -595,11 +595,31 @@ const TERMIN_CLUB = som(group('club-som', 'club', 'event', [
   [P, 'Dauerkarten für die neue Saison sind ab sofort erhältlich. Sichert euch euren Platz!', { if: { event: T('tickets') } }],
 ]));
 
+// ---------------------------------------------------------------- Baustelle (Z-5): Anlass event, Kennung bau.<art>
+const BAU = (...ids: string[]) => ids.map((x) => `bau.${x}`);
+const BAU_POSTS: PostDef[] = [
+  ...group('fan-bau', 'fan', 'event', [
+    [E, 'Spatenstich! Endlich wird gebaut. Ich will den Kran jeden Tag sehen 🏗️', { if: { event: BAU('spatenstich') }, image: ['bau-spatenstich'] }],
+    [P, 'Bagger an der Halle. Bin gespannt, wie das am Ende aussieht.', { if: { event: BAU('spatenstich') }, image: ['bau-spatenstich'] }],
+    [N, 'Baustelle an der Halle… hoffentlich wird das rechtzeitig fertig.', { if: { event: BAU('spatenstich') } }],
+    [E, 'Eröffnet! Sieht richtig stark aus. Das hat sich gelohnt 💙', { if: { event: BAU('eroeffnung') }, image: ['bau-eroeffnung'] }],
+    [P, 'Der Ausbau ist fertig. Beim nächsten Heimspiel schaue ich mir das genau an.', { if: { event: BAU('eroeffnung') }, image: ['bau-eroeffnung'] }],
+  ]),
+  ...group('sponsor-bau', 'sponsor', 'event', [
+    [P, 'Wir waren beim Spatenstich dabei – {verein} investiert in die Zukunft. Stark!', { if: { event: BAU('spatenstich') }, image: ['bau-spatenstich'] }],
+    [P, 'Glückwunsch zur Eröffnung, {verein}! Wir freuen uns auf viele Abende in der {halle}.', { if: { event: BAU('eroeffnung') } }],
+  ]),
+  ...group('club-bau', 'club', 'event', [
+    [P, 'Heute war Spatenstich! Der Ausbau der {halle} hat begonnen. Fotos in der Galerie 📸', { if: { event: BAU('spatenstich') }, image: ['bau-spatenstich'] }],
+    [E, 'Band durchschnitten: Der Ausbau ist fertig! Wir sehen uns in der {halle} 🔥', { if: { event: BAU('eroeffnung') }, image: ['bau-eroeffnung'] }],
+  ]),
+];
+
 export const POSTS: PostDef[] = [
   ...FAN_RESULT, ...FAN_PREVIEW, ...FAN_DAILY, ...FAN_TABLE, ...FAN_TRANSFER, ...FAN_INJURY, ...FAN_EVENT,
   ...ULTRA, ...PLAYER, ...SPONSOR, ...OPP_FAN, ...OPP_CLUB, ...MORE,
   ...STADIUM_FAN, ...STADIUM_ULTRA, ...STADIUM_PLAYER, ...STADIUM_SPONSOR, ...STADIUM_OPP, ...OWN_CLUB,
-  ...TERMIN_FAN, ...TERMIN_ULTRA, ...TERMIN_PLAYER, ...TERMIN_SPONSOR, ...TERMIN_CLUB,
+  ...TERMIN_FAN, ...TERMIN_ULTRA, ...TERMIN_PLAYER, ...TERMIN_SPONSOR, ...TERMIN_CLUB, ...BAU_POSTS,
 ];
 
 /** Standard-Bild-Pools (Dateien unter images/feed/, Paket 19), wenn ein Post keinen eigenen Pool hat */

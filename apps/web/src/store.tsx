@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { World, Club, Player, Terms } from '@ehm/schema';
-import { submitOffer, signYouth, offerTermination, type OfferResponse } from '@ehm/core';
+import { submitOffer, signYouth, offerTermination, answerAgent, type OfferResponse } from '@ehm/core';
 import { exportWorldJson, importWorldJson, feedbackJson, ensureHumanYouth, OUTDATED_SAVE, type FeedbackInfo } from '@ehm/data';
 import type { Action, SaveGame } from './store/types.ts';
 import { load, persist, fresh, withCompetition, withScouting, humanClubId, hasStoredTemplate, storeTemplate, readTemplate, loadDaySpeed, outdatedOnLoad } from './store/persistence.ts';
@@ -38,6 +38,8 @@ interface Store extends TeamActions, BusinessActions, SummerActions, YouthAction
   makeOffer: (playerId: string, terms: Terms) => OfferResponse;
   /** Nachwuchstalent: Fördervertrag geben (Fehlertext, wenn nicht möglich) */
   signYouth: (playerId: string) => string | null;
+  /** Z-5: Berater-Anruf beantworten; Fehlertext oder null */
+  answerAgent: (callId: string, choice: 'sign' | 'tryout' | 'talks' | 'decline') => string | null;
   /** Sanierungsfall: kostenlose Vertragsauflösung anbieten (Antworttext) */
   offerTermination: (playerId: string) => string;
   /** Datenwerkstatt: Welt ändern (als Aktion, auch während einer Simulation sicher) */
@@ -168,6 +170,13 @@ function StoreInner({ initial, children }: { initial: SaveGame; children: ReactN
         const r = signYouth(save.world, playerId);
         if (r.error) return r.error;
         act((w) => signYouth(w, playerId).world);
+        return null;
+      },
+      answerAgent: (callId, choice) => {
+        if (!save.clubId) return 'Kein Verein gewählt.';
+        const r = answerAgent(save.world, save.clubId, callId, choice);
+        if (r.error) return r.error;
+        act((w, clubId) => (clubId ? answerAgent(w, clubId, callId, choice).world : w));
         return null;
       },
       editWorld: (fn) => act((w) => fn(w)),

@@ -12,9 +12,11 @@ import type { World } from '@ehm/schema';
 import { pendingCtx } from './events.ts';
 import { fixturesOfClub } from './leagues.ts';
 import { openReports } from './director.ts';
+import { sitePending, openSiteNotices } from './venue/site.ts';
+import { openAgentCalls, tryoutsEnding } from './agents.ts';
 
 export interface OpenDecision {
-  kind: 'event' | 'director';
+  kind: 'event' | 'director' | 'site' | 'agent' | 'tryout';
   title: string;
   /** geöffnet am */
   opened: string;
@@ -49,5 +51,17 @@ export function openDecisions(world: World, clubId: string): OpenDecision[] {
   if (rep.length) {
     out.push({ kind: 'director', title: `Meldung des Sportdirektors (${rep.length})`, opened: rep[0].date, due: null, fallback: 'später ansehen' });
   }
+  // Z-5: Baustellen-Ereignis (Frist, dann Geschäftsführer)
+  const site = sitePending(world, clubId);
+  if (site) out.push({ kind: 'site', title: site.def.title, opened: site.date, due: site.due, fallback: site.def.options.find((o) => o.id === site.def.fallback)?.label ?? '' });
+  // Z-5: Berater-Anrufe (Angebot gilt wenige Tage) und Ende eines Tryouts
+  for (const a of openAgentCalls(world, clubId)) out.push({ kind: 'agent', title: a.kind === 'gem' ? 'Anruf eines Spielerberaters (Geheimtipp)' : 'Anruf eines Spielerberaters', opened: a.date, due: a.due, fallback: 'absagen' });
+  for (const a of tryoutsEnding(world, clubId)) out.push({ kind: 'tryout', title: 'Tryout endet', opened: a.tryoutUntil!, due: null, fallback: 'Spieler gehen lassen' });
   return out;
 }
+
+/**
+ * Haltepunkte für „Weiter bis zum nächsten Ereignis“: offene Entscheidungen plus Meilenstein-Fenster der Baustelle (Z-5).
+ * Steigt die Zahl während eines Sprungs, hält er an diesem Tag an.
+ */
+export const haltCount = (world: World, clubId: string) => openDecisions(world, clubId).length + openSiteNotices(world, clubId).length;
