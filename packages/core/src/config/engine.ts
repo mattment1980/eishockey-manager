@@ -9,7 +9,8 @@ export const C = {
    *  Spanne 0,05–0,2; M-05 (01.12.2026) 0,15 → 0,06: +1 Stärkepunkt 70 → ≈ 61 % Siege (Ziel 60–63 %), +3 Punkte 93 → ≈ 80 %. */
   K: 0.06,
   /** Wirkung Schütze vs. Torhüter auf die Torwahrscheinlichkeit. Spanne 0,05–0,2; M-05: 0,15 → 0,06 */
-  /** Block 1c: Torformel getrennt nach Schütze und Torhüter (Logit je 20 Punkte über 100; vorher gemeinsam K_SHOT 0,06 auf Schütze − Torhüter).
+  /** Block 1c: Torformel getrennt – K_SHOOTER auf Schütze − Torhüter (vorher K_SHOT 0,06), K_GOALIE auf Torhüter − Schnitt beider Torhüter
+   *  des Spiels (ligaunabhängig: in schwächeren Ligen sind beide Seiten schwächer).
    *  Schärfere Phasen-Duelle (K_DUEL) heben die Stärkewirkung – ausgeglichen über den Schützen, der Torhüter bleibt wichtig (O-08) */
   K_SHOOTER: 0.03,
   K_GOALIE: 0.06,
