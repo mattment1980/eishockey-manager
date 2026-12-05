@@ -181,7 +181,7 @@ export const C = {
   MASTERY_FULL: 65,
   MASTERY_BONUS: 80,
   MASTERY_TOP: 0.1,
-  MASTERY_PEN: 0.35,
+  MASTERY_PEN: 0.12,
   /** Perfekt eingespielte Abwehrsysteme (forecheck, gap, defensiveZone) machen weniger Fehler: Logit zugunsten der Abwehr in Aufbau-,
    *  Einstiegs- und Angriffsdrittel-Duellen, linear von MASTERY_BONUS (0) bis 100 (voll). Wunsch Matthias 05.12.2026 (Außenseiter mit perfekter Trap). Spanne 0–0,5 */
   MASTERY_EDGE: 0.07,
@@ -263,6 +263,22 @@ export const C = {
   },
   /** netFront: Kraftduell Stürmer gegen Verteidiger vor dem Tor (± Anteil Schussqualität) und Strafen-Gewicht des Angreifers je Aktion */
   NF_Q: 0.12,
+
+  // Abwehrarbeit (K-06, Matthias 05.12.2026): starke Defensivspieler verhindern Chancen und machen sie schlechter.
+  /** Schärfe der Abwehr-Duelle im Angriffsdrittel (Logit je 20 Punkte Abwehr gegen Angreifer, Gruppen OZ_W/DZ_W) */
+  K_DEF: 0.4,
+  /** Weniger Abschlüsse: Faktor auf die Schussrate 1 − DEF_SHOT × Vorteil (Vorteil −1…+1). Spanne 0–1 */
+  DEF_SHOT: 0.6,
+  /** Schlechtere Positionen: Anteil Slot-Schüsse × exp(−DEF_SLOT × Vorteil). Spanne 0–1 */
+  DEF_SLOT: 0.4,
+  /** Bedrängnis beim Schuss: Abwehr auf dem Eis (Verteidiger doppelt) gegen den Schützen, Faktor 1 − DEF_PRESS × Vorteil auf die Qualität */
+  DEF_PRESS: 0.2,
+  W_PRESS: { defPositioning: 0.4, stickChecking: 0.35, strength: 0.25 },
+  W_ESCAPE: { puckHandling: 0.4, agility: 0.35, strength: 0.25 },
+  /** Blocken: Faktor 1 + DEF_BLOCK × (Blockfähigkeit − Schnitt beider Mannschaften) / 100 (ligaunabhängig; vorher 0,7 + 0,6 × Fähigkeit/200) */
+  DEF_BLOCK: 0.8,
+  /** Passqualität: Spanne des Faktors 1 ± DEF_PASS (vorher 0,8–1,2) und Duellschärfe K_DUEL statt K */
+  DEF_PASS: 0.3,
   NF_PENALTY: 0.3,
 } as const;
 

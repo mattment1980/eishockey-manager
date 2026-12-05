@@ -41,6 +41,8 @@ export function shot(this: MatchSim, a: Side, q: Quality | 'reboundQ'): Next {
     if (q === 'rush' || q === 'turnover') slot += 0.15;
     if (tb.defensiveZone === 'man') slot += 0.04;
     slot *= C.FORECHECK_SLOT_AGAINST[tb.forecheck];
+    // Abwehrarbeit: eine starke Abwehr drängt die Schüsse nach außen
+    if (C.DEF_SLOT) slot *= Math.exp(-C.DEF_SLOT * (2 * sigmoid(C.K_DEF * ((this.group(b, this.all(ob), C.DZ_W[tb.defensiveZone]) - this.group(a, this.all(oa), C.OZ_W[ta.offensiveZone])) / 20)) - 1));
     if (this.adv(a) > 0) {
       const pp = tmA.plan.specialTeams?.ppFormation ?? 'umbrella';
       const pk = tmB.plan.specialTeams?.pkFormation ?? 'box';
@@ -75,13 +77,19 @@ export function shot(this: MatchSim, a: Side, q: Quality | 'reboundQ'): Next {
   const passers = cand.filter((id) => id !== shooter);
   const passer = passers.length ? passers.reduce((best, id) => (tmA.byId.get(id)!.skater.passing > tmA.byId.get(best)!.skater.passing ? id : best), passers[0]) : shooter;
   if (!rebound) {
-    const pq = sigmoid(C.K * ((weightedSkater(tmA.byId.get(passer)!, { passing: 0.6, hockeyIQ: 0.4 }) * this.mult(a, passer) - this.group(b, this.all(ob), W.dzone)) / 20));
-    qs *= 0.8 + 0.4 * pq;
+    const pq = sigmoid(C.K_DUEL * ((weightedSkater(tmA.byId.get(passer)!, { passing: 0.6, hockeyIQ: 0.4 }) * this.mult(a, passer) - this.group(b, this.all(ob), W.dzone)) / 20));
+    qs *= 1 - C.DEF_PASS + 2 * C.DEF_PASS * pq;
+    // Bedrängnis: Abwehr auf dem Eis (Verteidiger doppelt gewichtet) gegen den Schützen
+    if (C.DEF_PRESS) {
+      const press = this.group(b, [...ob.D, ...ob.D, ...ob.F], C.W_PRESS);
+      const esc = weightedSkater(sp, C.W_ESCAPE) * this.mult(a, shooter);
+      qs *= 1 - C.DEF_PRESS * (2 * sigmoid(C.K_DEF * ((press - esc) / 20)) - 1);
+    }
   }
 
   // Block / Fehlschuss
   const blockSkill = this.group(b, this.all(ob), { shotBlocking: 0.6, defPositioning: 0.4 });
-  const pBlock = clamp(C.BLOCK[loc] * (0.7 + 0.6 * (blockSkill / 200)) * (tb.defensiveZone === 'swarm' ? 0.85 : 1), 0, 0.6);
+  const pBlock = clamp(C.BLOCK[loc] * (1 + C.DEF_BLOCK * ((blockSkill - (blockSkill + this.group(a, this.all(oa), { shotBlocking: 0.6, defPositioning: 0.4 })) / 2) / 100)) * (tb.defensiveZone === 'swarm' ? 0.85 : 1), 0, 0.6);
   const acc = sp.skater.shotAccuracy * this.mult(a, shooter);
   // Bezug der Schussgenauigkeit: fest 100 (MISS_REL 0) oder die Abwehr des Gegners (MISS_REL 1) – siehe config/engine.ts
   const missRef = 100 + C.MISS_REL * (blockSkill - 100);
