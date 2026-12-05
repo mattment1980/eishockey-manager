@@ -1,6 +1,6 @@
 # Hinweise für Claude
 
-**Einstieg:** zuerst `docs/uebergabe.md` (kurz: Stand, nächste Schritte, Wegweiser). Weitere Doku nur lesen, wenn die Aufgabe sie braucht. Für Zahlen/Balancing direkt `docs/parameter.md`.
+**Einstieg:** zuerst `docs/arbeitsstand.md` (wer arbeitet gerade woran – vor jedem Arbeitsschritt eintragen, danach austragen), dann `docs/uebergabe.md` (kurz: Stand, nächste Schritte, Wegweiser). Weitere Doku nur lesen, wenn die Aufgabe sie braucht. Für Zahlen/Balancing direkt `docs/parameter.md`.
 
 ## Regeln
 
@@ -18,8 +18,21 @@
 ## Doku pflegen
 
 - **Reine Parameteränderung:** eine Zeile im `CHANGELOG.md` (alter → neuer Wert, Anlass, wichtigste Kennzahl) und ggf. Kommentar am Wert. `docs/uebergabe.md` nicht anfassen; Fachdokument nur, wenn eine Kennzahl ihren Zielbereich verlässt.
-- **Neue Funktion/Umbau:** kurzer Abschnitt oben im `CHANGELOG.md`; Fachdokument (`docs/*.md`) bei neuen Regeln; `docs/uebergabe.md` nur, wenn sich Stand oder nächste Schritte ändern (bleibt ≤ 3 KB); offene Punkte nach `docs/backlog.md`; neue Grundsatzentscheidungen nach `docs/entscheidungen.md`; neue Stellschrauben in `docs/parameter.md`.
+- **Neue Funktion/Umbau:** kurzer Abschnitt oben im `CHANGELOG.md`; Fachdokument (`docs/*.md`) bei neuen Regeln; `docs/uebergabe.md` nur, wenn sich Stand oder nächste Schritte ändern (bleibt ≤ 3 KB); offene Punkte nach `docs/backlog.csv` (siehe „Backlog und Release-Management“); neue Grundsatzentscheidungen nach `docs/entscheidungen.md`; neue Stellschrauben in `docs/parameter.md`.
 - Im Claude-Projekt nur die Kurzfassung `uebergabe-stand.md` aktuell halten; maßgeblich ist das Repo.
+
+## Backlog und Release-Management (Matthias 05.12.2026)
+
+- **Eine Quelle:** `docs/backlog.csv` (eine Zeile je Eintrag). `docs/backlog.md` ist nur die daraus erzeugte Übersicht – nie von Hand ändern, nach jeder CSV-Änderung `node docs/backlog.mjs` laufen lassen (prüft und schreibt neu; `--pruefen` nur prüfen). Fragen wie „was steht an?“ aus der CSV bzw. Übersicht beantworten. Details alter Kennungen (W-15, B-6 …): Spalte `alt`, Texte in `docs/backlog-alt.md`.
+- **Kennungen nach Typ:** R Release · P Paket · K Konzept · I Idee · B Bug · A Anpassung · O Beobachtung (Balancing) · T Test/Kalibrierung; nächste freie Nummer steht oben in der Übersicht. Kennungen bleiben fest. Thema über die Spalte `bereich`.
+- **Hierarchie** (`gehoert_zu`): I/B/A/O → K, T oder P; K → P; T und P → R. Ein Paket bündelt mehrere Konzepte bzw. Punkte und wandert geschlossen weiter.
+- **Wege:** Idee → Konzept → Paket (Next / Nach R1) → Now → Erledigt. Bug/Anpassung → (Test) → Konzept → Paket; Größe S direkt ins Sammelpaket „Kleinigkeiten“. Beobachtung → Test → Kalibrierung; reine Parameteränderung geht direkt in die Umsetzung, ein Konzept nur bei Änderungen an Engine oder Oberfläche.
+- **Übergänge:** Idee → Konzept nur, wenn Matthias „will ich“ sagt. Konzept → Next erst, wenn alle Entscheidungen getroffen und die Größe geschätzt ist. Now → Erledigt erst nach bestandener Prüfung, Deploy und CHANGELOG-Eintrag (mit Paket-Kennung).
+- **Pflichtfelder** für offene Einträge: Status (neu / in Bearbeitung / Phase erledigt / erledigt / verworfen), Prio (A = für R1 nötig, B = für R1 schön, C = später; „?“ = Vorschlag, Matthias bestätigt), nächster Schritt, verantwortlich. Blockaden in `blockiert_durch` (Kennung oder „Matthias“).
+- **Höchstens ein Paket in „Now“.** Erledigt bleiben höchstens die letzten 5 Pakete in der CSV, ältere streichen (stehen im CHANGELOG).
+- Nur Entwicklung des Spiels; Tests mit Testspielern plant Matthias separat. Am Sitzungsende neue Punkte in die CSV; vor jedem Paket kurze Triage mit Matthias.
+- **Arbeitsstand** `docs/arbeitsstand.md`: zu Beginn eines Arbeitsschritts eintragen und sofort nach `main`, am Ende austragen; höchstens eine Zeile „Spiellogik“; Einträge älter als 24 h nicht überschreiben, sondern Matthias fragen.
+- Backlog, Arbeitsstand und Doku (`docs/**`, `*.md`) darf Claude ohne Deploy-Befehl nach `main` bringen; Code geht nur nach Matthias' „Deploy“ online.
 
 ## Aufbau (Wegweiser)
 

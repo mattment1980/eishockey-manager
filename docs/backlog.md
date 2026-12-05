@@ -1,166 +1,161 @@
-# Backlog – einzige Liste offener Punkte
+# Backlog – Übersicht
 
-Stand: 05.12.2026, Zeit-Paket und X-17 abgeschlossen · Erledigtes steht im `CHANGELOG.md`, Konzepte in den Fachdokumenten bzw. im Claude-Projekt.
+> **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-05). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-| Fach | Inhalt | Stand |
-|---|---|---|
-| 1 Jetzt | in Arbeit (höchstens 3) | leer; als Nächstes W-15 Ruhe im Verein (vorher klären) |
-| 2 Offene ToDos/Issues | Prio 1 | Paket „Kleinigkeiten“ online; offen G-07 (Bilder) |
-| 3 Balancing-Issues | Prio 2, Mängelliste für die große Balancing-Runde | 7 Themen, 1 Entscheidung offen |
-| 4 Als Nächstes | beschlossen, Reihenfolge fest | W-15 → S-22 → Balancing-Runde |
-| 5 Ideen – bald | gewollt, Einplanung offen | |
-| 6 Ideen – später | | |
-| 7 Beobachten | | |
-| 8 Wartet auf Matthias | Bilder, Sounds, Entscheidungen | |
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-06, K-07, I-28, B-02, A-11, O-21, T-08.
 
-## Regeln (Matthias 30.11.2026)
+## Releases
 
-- **Eine Liste:** nur diese Datei. Konzeptdokumente enthalten nur Konzept und Entscheidungen. `docs/uebergabe.md` verweist nur auf Fach 1. Erledigtes kommt ins `CHANGELOG.md` und wird hier gestrichen.
-- **Nur Entwicklung des Spiels:** Tests mit Testspielern plant Matthias separat.
-- **Eintrag:** `Kennung · Titel · Größe (S/M/L) · Verweis`, Details höchstens ein bis zwei Sätze. Kennungen bleiben fest, auch wenn ein Punkt das Fach wechselt. Neue Kennung = nächste freie Nummer im Bereich (zuletzt vergeben: E-05, G-10, L-11, M-08, S-30, T-22, W-16, X-17).
-- **Bereiche:** W Wirtschaft · L Live-Spiel · E Events · S Spiel/Kader/Markt · M Spielsimulation · G Grafik/Sound · T Tutorial/UX · X Technik/Doku
-- **Priorität:** Fach 1 → 2 → 3 → 4. Balancing-Issue = Spiel funktioniert, wirkt aber unrealistisch: erst messen (Kennzahl + Zielwert), dann Stellschraube drehen.
-- **Ablauf:** Am Sitzungsende neue Punkte einsortieren. Zu Beginn jeder Lieferung kurze Triage mit Matthias (was rückt von 5 nach 4, von 4 nach 1, was fliegt raus).
-- **Paket „Kleinigkeiten“:** kleine Punkte (S, höchstens S–M) in Fach 2 sammeln; ab 5–6 Themen in einem Rutsch (ein Zweig, ein Deploy).
-- **Parallel arbeiten:** Nur eine Sitzung baut an Spiellogik. Reine Inhaltslieferungen (Bilder, Sounds) dürfen parallel auf eigenem Zweig ab `main` laufen, wenn sie nur eigene Dateien, die Zuordnung (`images.ts`/`sound.ts`) und eine Zeile im `CHANGELOG.md` berühren. Backlog und Übergabe pflegt dann die Haupt-Sitzung.
+- **R-1** Tester-Version: Einzelspieler komplett, ausbalanciert, Spielstände wieder migriert · A ▶ — Balancing-Runde abschließen, dann Umfang R1 festlegen *(Matthias)*
+- **R-2** App / Offline-Version (PWA, dann Tauri) · C — nach R1 planen *(Matthias)*
+- **R-3** Multiplayer (Server, Accounts, private Ligen) · C — nach R2 planen *(Matthias)*
 
-## 1 · Jetzt
+## Aktivitäten (Pakete)
 
-*Leer.* Zeit-Paket (Z-1 bis Z-6) und Aufräum-Block X-17 sind abgeschlossen (siehe `CHANGELOG.md`, letzter Rücksprungpunkt `release/v1.23`). Als Nächstes: **W-15** Ruhe im Verein (vorher klären, Fach 4).
+### Now
 
-## 2 · Offene ToDos / Issues
+*– leer –*
 
-**Paket „Kleinigkeiten“** (neu sammeln; erstes Paket fertig 04.12.2026, siehe CHANGELOG):
+### Next
 
-- **S-30** Saisonwechsel: Meldung „Neu dabei: … steigt aus der Regionalliga auf“ geht verloren (wird erzeugt, nachdem die Meldungen in die neue Welt kopiert sind; `applyLeagueMoves` in `data/transition.ts`) · S
-- **X-15** `exitTalks.ts` hält eine eigene Kopie der erwarteten Eiszeiten (`EXPECTED_TOI`, gleiche Werte wie `MORALE.EXPECTED_TOI`) – auf die Stellschraube umstellen · S (Fund aus der Prüfung der Simulationsumgebung)
-- **X-16** Simulationsumgebung, Reste nach Lieferung 6: Prüfung „nur Gehälter“ rechnen und Schwellen festlegen; Strategie-Hebel Ticketpreise und Kaderpolitik; Knoten unterhalb der Buchungsarten im Vereins-Rechner (Nachfrage, Dauerkarten); `data/lab` nach `packages/sim` umziehen; Rest des Tempo-Umbaus (KI-Markt) nur bei Bedarf · M · `docs/simlab.md`
-- **X-17** Rest aus dem Aufräum-Block: Fehlermeldungen der Eingaben (`runCommand`) in der Oberfläche anzeigen, heute still verworfen · S
-- **G-07** Stadtbilder für die 26 Oberliga-Städte (bis dahin Typ-Bilder) · S — *wartet auf Bilder von Matthias*, sonst ohne G-07 liefern.
+- **P-05** Kleinigkeiten 2 (Sammelpaket, ab 5–6 Themen ein Zweig, ein Deploy) · M · A — weiter sammeln; nach T-01 Triage mit Matthias *(Claude)*
+  - **B-01** Saisonwechsel: Meldung „Neu dabei: … steigt aus der Regionalliga auf“ geht verloren · S · A — in P-05 beheben (applyLeagueMoves in data/transition.ts) *(Claude)*
+  - **A-01** exitTalks.ts hält eigene Kopie der erwarteten Eiszeiten – auf MORALE.EXPECTED_TOI umstellen · S · A — in P-05 *(Claude)*
+  - **A-02** Fehlermeldungen der Eingaben (runCommand) in der Oberfläche anzeigen statt still verwerfen · S · A — in P-05 *(Claude)*
+  - **A-03** Stadtbilder für die 26 Oberliga-Städte (bis dahin Typ-Bilder) · S · B ⏸ Matthias — Einbau, sobald Bilder da (sonst P-05 ohne A-03) *(Claude)*
 
-## 3 · Balancing-Issues
+### Nach R1
 
-Mängelliste für die große Balancing-Runde (Fach 4, Schritt 4). Abweichungen aus Grobprüfungen werden hier notiert, nicht sofort gedreht.
+*– leer –*
 
-**Werkzeuge:** `pnpm simlab` (`docs/simlab.md`): sichten `--welten 3 --saisons 6 --spiele wuerfel`, bestätigen `--welten 8 --saisons 15` (Dashboard und Tabellen in `sim-ergebnisse/<name>/`), Auswertung `betrieb-report.ts`, `stadion-report.ts` mit `sim-ergebnisse/<name>/laeufe` · Dashboards „Langzeit-Test Stufe 1/2“ und „Langzeit-Test Stadion“ (Claude-Artefakte)
+## Tests & Kalibrierung
 
-**Aktueller Stand Wirtschaft** (nach S-02b-Maßnahmenpaket, 3 Welten × 10 Saisons):
+Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht direkt in die Umsetzung; Konzept nur bei Änderungen an Engine oder Oberfläche.
 
-| Kennzahl | Liga 1 / 2 / 3 | Ziel | Vorher |
-|---|---|---|---|
-| Ergebnis vom Umsatz | 3,4 / 5,2 / 3,7 % | 0–3 % | 5,9 / 4,4 / 3,5 % (S-02b vor Paket) |
-| Personalanteil | 58 % / – / – | 55–65 % | 59 % |
-| Sanierungsfälle je Sommer | 4,3 | ≤ 3 | S-02a 3,7 |
-| Insolvenzen je Welt | 2,3 (Läufe streuen 1,3–3,0) | ≤ 1 | S-02a 1,0 |
-| Auslastung Liga 1 | 86,2 % | bis 86 % | |
+- **T-01** Balancing Block 0–1c: Kennzahl Jahresüberschuss, Spielberechnung (Tore, Kantersiege, Torhüter, Liga 2/3), Taktik-Paarungen · L · A ▶ — Block 1c Messrunde 3 auswerten (Kreuztabelle Stil × Stil, Typ × Stil; Stärkewirkung bei schärferen Duellen ausgleichen), dann Beherrschung/Lernen, KI-Stilwahl *(Claude (Kalibrierung))*
+  - **O-06** Liga 1 zu torreich und zu einseitig (6,13 Tore statt 5,78; 10+ Tore 10,6 %) · A ✓ — umgesetzt auf balancing-runde (SCORE_EFFECT_LEAD 0,35, MISS_BASE 0,33, BLOWOUT 0,5/0,3, DAY_FORM_SD 0,11); bestätigt 8×15: Tore 5,64/5,81/5,77, Ein-Tor-Spiele 42 %; mit Block 1c erneut prüfen *(Claude (Kalibrierung))*
+  - **O-07** Kennzahl Jahresüberschuss ohne Sommerbuchungen (1–2 Prozentpunkte zu hoch) · A ✓ — umgesetzt auf balancing-runde (Abschlussbilanz); Jahresüberschuss 2,3/1,7/0,9 % – geht mit T-01 online *(Claude (Kalibrierung))*
+  - **O-08** Torhüterstärke wirkt über xG hinaus nur schwach · S · A — Fangquote nach Stärke bei gleichem xG messen *(Claude (Kalibrierung))*
+  - **O-09** Kantersiege 10+ Tore 8,5–9,3 % (Ziel ≤ 8) · S · A ✓ — bestätigt 8×15: 10+ Tore 6,7/7,6/7,7 % (im Ziel); mit Block 1c erneut prüfen *(Claude (Kalibrierung))*
+  - **O-19** Fähigkeiten wirken kaum: +10 % Tempo, Wendigkeit, Puckführung, Passen, Körperspiel ±1 Punkt Siegchance (nur Schussgenauigkeit +2,4) · A ▶ — mit K-06 (Duellschärfe K_DUEL) beheben, Stärkewirkung ausgleichen *(Claude (Kalibrierung))*
+  - **O-20** Taktiken sind feste Zu-/Abschläge (netFront +6, dump −4 Punkte), unabhängig von Spielertyp und Gegner; Stil-Rangfolge statt Stein-Papier-Schere · A ▶ — mit K-06 (Paarungen) beheben; Kreuztabelle als Messung *(Claude (Kalibrierung))*
+  - **O-10** Kalibrierung: klarer Favorit 70 %, Überzahlquote 16,4 % knapp unter Richtwert · B — bei eichen mitprüfen *(Claude (Kalibrierung))*
 
-**B-1 Überschüsse wachsen über die Jahre** — Liga 2/3 nach 4 Saisons ≈ 0–2 %, nach 10 Saisons ≈ 4–5 % vom Umsatz. Mit Stadionausbau Liga 1/2 3,7/3,2 % (S-02a-Wirkungen allein: Liga 1 4,2 %) – Mehreinnahmen aus Plätzen, Presse, Komfort, VIP werden nicht voll ausgegeben. Erkenntnis aus dem Maßnahmenpaket: geplante neue Kosten senken nur den Gehaltsrahmen, wirksam ist nur die Planung (`CALC.PLAN_TICKETS`). Abfluss im Winter (`business/surplus.ts`) gebaut, aber aus – kippt Liga 2/3 ins Minus.
+- **T-02** Balancing Block 2: Fitness und Verletzungen · M · A ⏸ T-01 — nach T-01 starten *(Claude (Kalibrierung))*
+  - **O-14** Verletzungen je Team +1,8 seit Tagesschritt (Vorbereitungswochen trainiert) · A — ggf. Trainingsbelastung in der Vorbereitung senken *(Claude (Kalibrierung))*
+  - **O-18** Testwelt Falkenstein: auffällig wenige Verletzte, Ursache ungeklärt · C — in T-02 kurz prüfen *(Claude (Kalibrierung))*
 
-**B-2 Sanierungsfälle und Insolvenzen zu hoch** — siehe Tabelle; über 15 Saisons Ø ≈ 6 Sanierungsfälle je Sommer und 1–2 Insolvenzen je Welt, unabhängig vom Stadion, erst ab Saison 10+ sichtbar → Langzeit-Tests künftig über 15 Saisons. Ausbildungs-/Aufsteigervereine in Liga 3 in ≈ 20 % der Saisons tief im Minus (S-02a ≈ 9 %).
+- **T-03** Balancing Block 3: Wirtschaft (Nachfrage, Überschüsse, Pleiten, Halle, Aufsteiger, Oberliga) · L · A ⏸ T-02 — nach T-02 starten *(Claude (Kalibrierung))*
+  - **O-01** Überschüsse wachsen über die Jahre (Liga 2/3 nach 10 Saisons 4–5 % statt ≈ 2 %) · A — in T-03 messen *(Claude (Kalibrierung))*
+  - **O-02** Sanierungsfälle und Insolvenzen zu hoch (7,9 je Sommer; Insolvenzen fast nur Liga 3, 4,6 je 10 Saisons, steigend von ≈ 1,8 auf ≈ 7,8) · A — in T-03 messen (Ziel neu: Liga 3 ≤ 3, Liga 1/2 ≤ 1 je 10 Saisons, kein Anstieg – Matthias 04.12.2026) *(Claude (Kalibrierung))*
+  - **O-03** Nachfrage-Drift: Fanbasis wächst zu stark, Auslastung 93–95 % statt 82/78/72 % · A — Ursache suchen (Fanbasis bei voller Halle, Marketing, Komfort) *(Claude (Kalibrierung))*
+  - **O-04** Stadion und KI-Bauverhalten: KI übernimmt nie eine Halle, baut nie neu; Unterhalt steigt · A — AI_VENUE und VENUE.UPKEEP_SHARE prüfen *(Claude (Kalibrierung))*
+  - **O-05** Spielerstärke sinkt nach S-01/S-02 (Liga 1/2/3 −0,15/−0,20/−0,18) · A — Start-Ausstattung bzw. Unterhaltssatz prüfen *(Claude (Kalibrierung))*
+  - **O-11** Aufsteiger hält Liga 2 nur 69 % (Ziel 70–90 %), Liga 1 73 % im Ziel · A — in T-03 (Block 3d) *(Claude (Kalibrierung))*
+  - **O-12** Oberliga-Stärke steigt über 10 Saisons auf Ø 8,8 (Ziel 8,5–9, Drift ±0,5) · B — in T-03 (Block 3d) weiter beobachten *(Claude (Kalibrierung))*
+  - **O-13** Liga 1 Saisonergebnis Ø 753 → 500 T€ nach Zeit-Paket · B — in T-03 nachmessen *(Claude (Kalibrierung))*
+  - **O-15** Meistervielfalt Liga 1 sinkt (5,2 → 4,2 in 10 Saisons), Personalanteil Oberliga zu niedrig (48 %) · B — Hebel BUDGET_PLAN.PLAYOFF_CAUTION, RESERVE_* *(Claude (Kalibrierung))*
+  - **O-16** Knappheitsmarkt: Spitzen-Torhüter fast immer +60 %, ausländische Feldspieler meist −15 % · B — in T-03 mitprüfen *(Claude (Kalibrierung))*
+  - **O-17** Fansegmente: Wirkungsstärke (Nachfrage ±6 %, Dauerkarten ±25 %), Mäzen-Ausstieg · B — in T-03 mitprüfen *(Claude (Kalibrierung))*
 
-**B-3 Nachfrage-Drift** — Fanbasis/Nachfrage wachsen zu stark: ohne Ausbau in Saison 15 66–68 % der Heimspiele ausverkauft (Start 6–14 %), Auslastung 93–95 % (Ziel 82/78/72 %); mit KI-Ausbau 27–42 % ausverkauft, Auslastung 82–91 %. Ursache suchen (Fanbasis-Zuwachs bei voller Halle, Marketing, Komfort). Neue Zielkennzahl „Auslastung der Heimspiele“ (X-17c) bestätigt: 2 Welten × 3 Saisons, Liga 1 87 → 92 %, Liga 2 83 → 88 %, Liga 3 78 → 81 % (Saison 1 im Ziel).
+- **T-04** Balancing Block 4: Investitionen, Strategie-Vergleich arm/mittel/reich · M · A ⏸ T-03 — Lauf über Nacht; danach Entscheidung Nachwuchs-Mindestbetrag der KI (COSTS.AI_YOUTH_FLOOR, bis dahin an) *(Claude (Kalibrierung))*
+  - **A-06** Simulationsumgebung, Reste: Prüfung „nur Gehälter“, Strategie-Hebel Ticketpreise/Kaderpolitik, Knoten im Vereins-Rechner, data/lab nach packages/sim · M · A — in T-04 (Block 4) *(Claude (Kalibrierung))*
+  - **A-07** Prüfskript Strategie: All-in erhöht Gehaltsrahmen selbst, 5 %-Regel greift nicht · S · A — beim nächsten Strategie-Lauf anpassen *(Claude (Kalibrierung))*
 
-**B-4 Stadion und KI-Bauverhalten** — Liga 1 wächst nur über Betreiber-Ausbau (seit S-02b möglich; vorher Ø 8.200 Plätze trotz 42 % ausverkauft – nachmessen). KI übernimmt nie eine Halle und baut nie neu (rechnet sich mit heutigen Werten nicht, Bedingungen `AI_VENUE` zu streng). Unterhalt steigt bis Saison 15 auf 2,4/3,8/3,6 % des Etats – prüfen, ob gewollt (`VENUE.UPKEEP_SHARE`).
+- **T-05** Balancing Block 5: Playtesting Saison + Sommer · M · A ⏸ T-04 — Matthias spielt; Eindrücke als O-Einträge *(Matthias)*
 
-**B-5 Spielerstärke nach S-01/S-02** — Liga 2 Ø Stärke −0,20 durch Unterhalt (≈ 1,5 % des Etats; ggf. Start-Ausstattung Liga 2 oder Satz senken). Liga 3 Ø Stärke −0,18 und Saisonergebnis −19 T€ (KI-Übernahmen ohne Ligabonus, Akademie-Mindestkosten über altem Nachwuchsbetrag kleiner Vereine). Liga 1 (S-02a) Ø Stärke −0,15, Heimsiege −0,9 Punkte.
+- **T-06** Balancing Block 6: Gesamtlauf aller Zielwerte (8 × 15), Deploy · M · A ⏸ T-05 — nach T-05 *(Claude (Kalibrierung))*
 
-**B-6 Liga 1 zu torreich und zu einseitig** — Abgleich mit der echten DEL (2022/23–2024/25, 1.147 Spiele). **Genauere Messung im Spiel-Labor** (`pnpm simlab spiel liga1`, 6.000 Spiele, 04.12.2026): Tore je Spiel 6,13 statt 5,78; Spiele mit 3+ Toren Unterschied 40,9 % statt 35,7 %; Ein-Tor-Spiele 39,1 % statt 44,0 %; 10+ Tore 10,6 % statt 5,2 %; Verlängerung 21 % und Stärkewirkung (+1 Punkt 62,5 %) im Ziel. Erster Kandidat: `C.SCORE_EFFECT_LEAD` 0,2 → 0,35 (Tore 6,02, Ein-Tor-Spiele 41,5 %, klare Siege 38,9 %, Favoriten unverändert); `C.K`/`C.K_SHOT` und `C.BLOWOUT_*` wirken auf diese Kennzahlen kaum. Offen: 10+ Tore bleiben bei rund 10 %; Liga 2 und 3 mit derselben Schraube gegenprüfen. Erste Schätzung aus zwei ganzen Saisons (728 Spiele, zu ungenau): 6,55 Tore, 47,9 % klare Siege, 34,3 % Ein-Tor-Spiele, 16,3 % Verlängerung. Heimsiege passen. Liga 2 liegt nah an der echten DEL2 (klare Siege 40,7 % statt 36,1 %), Liga 3 dazwischen (Oberliga-Abgleich offen). Kandidaten: Torniveau je Liga, Wirkung der Stärke (`C.K`, `C.K_SHOT`, ein Stärkepunkt brachte 64–65 % statt 60–63 %), Stärkespreizung im Generator, `C.BLOWOUT_*`; gegen Top 4/Bottom 4 gegenprüfen. Erster Auftrag für das Spiel-Labor (Simulationsumgebung, Lieferung 3). Zielwerte `one` und `big` in `lab/analyse.ts`.
-**B-7 Zielkennzahl Jahresüberschuss ohne Sommerbuchungen** — `result` im Welt-Lauf (`lab/run.ts`) liest das Monatsbuch nach dem letzten Spiel; Abfindungen, Bauten und Ereignisse des Sommers fehlen. Stichprobe (eine Welt, zwei Saisons): Abschlussbilanz 1–2 Prozentpunkte niedriger. In der Balancing-Runde entscheiden: Kennzahl auf die Abschlussbilanz (`finances.history`) umstellen und Zielbereich 1–3 % dagegen prüfen. `pnpm simlab verein plan` rechnet schon mit der Abschlussbilanz.
+- **T-07** Zielwerte ergänzen: Jugend, Stadion, Ruhe im Verein, Auslandsmarkt · S · A — Zielwerte für Jugend und Stadion vor T-06; Ruhe/Ausland mit K-01/K-02 *(Claude)*
 
-**Stand Jahresüberschuss gegen neues Ziel** — Ziel seit 04.12.2026 im Mittel ≈ 2 % (1–3 %); Stand oben 3,4 / 5,2 / 3,7 % liegt in allen Ligen darüber (B-1).
+## Konzepte
 
-**Entscheidung offen (Matthias):** Nachwuchs-Mindestbetrag der KI (`COSTS.AI_YOUTH_FLOOR`, vorerst an) behalten oder Überschuss in den Ausbau der Akademie lenken? Ohne beides fließt das Geld in Gehälter (Personalanteil Liga 1 66 %, Sanierungsfälle 6,0).
+### Prio A
 
-## 4 · Als Nächstes (Reihenfolge fest)
+- **K-01** Ruhe im Verein (Wert 1–100: Moral, Disziplin, Markt, Fanbasis) · L · A ⏸ T-03 — klären: Treiber, Wirkungsstärke, Anzeige, Verhältnis zu Fanstimmung/Vorstand, KI gleich behandeln *(Matthias)*
+- **K-02** Simulierte ausländische Ligen (Ausländer unter Vertrag, Wechsel per Ablöse/Klausel) · L · A — klären: Länder/Ligen, Vereinszahl, Stärke, Ablösen, Wechsel deutscher Spieler ins Ausland *(Matthias)*
+  - **A-10** 'DE'-Literale auf homeNation umstellen · S · B — erster Schritt von K-02 *(Claude)*
+- **K-03** Taktik-Oberfläche: Taktik-Training, Gegnertaktik im Live-Spiel, Wechsel in Pausen, Beherrschung als Stufe · M–L · A ⏸ T-01 — nach T-01 Block 1c Konzept abschließen (erst unter der Haube, dann Oberfläche als ein Paket) *(Matthias)*
+  - **I-01** Spielertypen aus Attributen (Sniper, Spielmacher, Abwehrturm …), rein darstellend · M · A — mit K-03 konzipieren *(Matthias)*
+  - **I-02** Tagesform sichtbar machen (Vorbericht, Ticker, Kommentar ohne Zahlen) · S–M · A — mit K-03 konzipieren *(Matthias)*
+- **K-06** Taktik-Paarungen unter der Haube (Block 1c): Duellschärfe, Stein-Papier-Schere je Phase, Beherrschung je Einstellung, Taktik-Lernen mit Kapazität (je Gruppe 2 über 65 %), KI-Stilwahl nach Kader · L · A ▶ — mit Matthias abgestimmt 05.12.2026 (Konzept); Umsetzung auf balancing-runde, Messrunden in T-01 *(Claude)*
 
-Fahrplan Matthias 03.12.2026, Zeit-Paket vorgezogen 04.12.2026. Schritte 1–3 je mit **Grobprüfung** (`check:full`, `pnpm simlab --welten 3 --saisons 6`: nichts kippt – keine Insolvenzwelle, Ligastärke stabil, Zuschauer plausibel); Abweichungen in Fach 3 notieren.
+### Prio B
 
-1. ~~**Zeit-Paket** · L~~ — abgeschlossen 04.12.2026 · **T-20** Tagesschritt (Variante B) + **Sommerpause in Tagen statt Phasen** (Phasen werden Termine, gleiche Uhr ohne Spiele; Matthias: Phasen sind ein Bruch im Spiel) + **S-03** Sommer-Transfermarkt (Berater-Anrufe, Deadline Day, neue Staff-Rolle Sportdirektor mit Suchaufträgen) mit **S-26** und **S-23**. Konzept vollständig entschieden 04.12.2026 (Inhalte, Timing, Tagesschritte/Multiplayer): Projekt `sommerpause-neu.md`, Grundsätze in `docs/entscheidungen.md`; Lieferungen: Z-1, Z-2, Z-2b, Z-3, Z-4 online; Z-6 und Z-5 online – Zeit-Paket abgeschlossen (Deadline Day → S-29). Vorgezogen vor W-15/S-22 (Matthias 04.12.2026)
-2. ~~**X-17** Aufräum-Block · M–L~~ — abgeschlossen 04.12.2026
-3. **W-15** Ruhe im Verein · L
-4. **S-22** Simulierte ausländische Ligen · L
-5. **Große Balancing-Runde** · L — Mängelliste = Fach 3; dazu **Playtesting** durch Matthias (u. a. kompletter Sommer nach Z-6, Rückmeldungen hier einsortieren)
-6. Danach kleinere Sachen, Bugs, Kosmetik, Feinjustierung Balancing
-7. Ganz am Ende: **G-02** Sponsoren auf Bande und Eis · M (Logos und Vorlagen liegen bereit) · **G-03** Sound-Paket 2 · S (Projekt `sound-liste.md`)
+- **K-04** Deadline Day (31.08.): eigener Bildschirm, Transfer-Ticker, Last-Minute-Anrufe, Panikmeter · M–L · B — Konzept steht (sommerpause-neu.md); Paket nach R1-Kern einplanen *(Matthias)*
+- **K-05** Sponsoren auf Bande und Eis (Logos und Vorlagen liegen bereit) · M · B — Paket vor R1 einplanen (Logos liegen bereit) *(Matthias)*
 
-**W-15 Ruhe im Verein** (Idee Matthias 02.12.2026): neuer Wert 1–100 (100 = totale Ruhe), damit Sparen spürbar wird. Viel Ruhe: bessere Moral, Spieler kommen gern. Unruhe: Moral sinkt, mehr Disziplinlosigkeiten und negative Events, Spieler wollen nicht kommen, Fanbasis baut schneller ab. Kommt nach S-02, weil die Ruhe an Wirtschaftsentscheidungen hängt (z. B. wenig Öffentlichkeitsarbeit → Unruhe); „alle Ein-/Ausgabequellen steuerbar“ ist in S-02 aufgegangen. *Vorher klären:* Treiber (Finanzen, Ergebnisse, Vorstand, Mäzen, Presse, Trainerwechsel, Kabinenzoff), Wirkungsstärke, Anzeige ohne Engine-Zahlen, Verhältnis zu Fanstimmung und Vorstandsvertrauen, KI-Vereine gleich behandeln.
+## Ideen (noch keinem Konzept zugeordnet)
 
-**S-22 Ausländische Ligen** (Idee Matthias 02.12.2026): vereinfachte Simulation (nur Ergebnisse und Spielerwerte), in der die Ausländer unter Vertrag stehen → kaum noch Vereinslose, Spieler kommen per Wechsel (Ablöse, Ausstiegsklausel, Vertragsende); entlastet die Wirtschaft, ersetzt S-17 und `FREE_AGENTS.POOL_BUFFER`. Später ggf. auch für Nachwuchsligen. *Vorher klären:* Länder/Ligen, Vereinszahl, Stärke je Liga, Ablösesummen, Wechsel deutscher Spieler ins Ausland.
+### Prio B
 
-**T-20 Tagesschritt** (Idee Matthias 03.12.2026): Knopf „Weiter bis zum nächsten Spiel/Ereignis“, Wochenstreifen füllt sich Tag für Tag, Halt mitten in der Woche bei Entscheidungen. Variante B: `beforeKickoff` (`core/matchday.ts`) in Tagesschritte zerlegen – Heilung, Termine (`TerminPlanSchema.day`), Zufallsereignis mit festem Wochentag, Monatsabschluss am Monatsende; Training bleibt wochenweise; bereitet den Multiplayer-Zeitplan vor. (A nur Anzeige · S; C alles täglich · L.) *Vorher klären:* Haltepunkte, sichtbares Ticken oder Durchlauf.
+| Kennung | Titel | Prio | Größe | Status | Nächster Schritt | Wer | Blockiert | alt |
+|---|---|---|---|---|---|---|---|---|
+| I-03 | Geheimtipp ausländischer Spielerberater (Hidden Gem, Probetraining oder Vertrag) | B? | M | neu | Triage; passt zu K-02 (klären: Häufigkeit, Kosten, Wechselchance) | Matthias |  | S-26 |
+| I-04 | Mali relativ zur Liga verschärfen (Raum weit unter Ligaschnitt) | B? | S–M | neu | Triage | Matthias |  | S-25 |
+| I-05 | Vertragsgespräche mit Staff ausbauen, Ersatzlizenz bei Langzeitverletzung | B? | M | neu | Triage | Matthias |  | S-04 |
+| I-06 | Mäzen-Events (seltene Wünsche, Laune des Mäzens) | B? | M | neu | Einplanung entscheiden | Matthias | Matthias | E-01 |
+| I-07 | Zusätzliche Spieler-Events, auch interaktiv (Heimweh, Kabinenzoff, Formkrise …) | B? | M | neu | Einplanung entscheiden | Matthias | Matthias | E-02 |
+| I-08 | Zuschauer und Stimmung im Live-Ticker (dabei LiveMatch zerlegen) | B? | M | neu | Triage | Matthias |  | L-04 |
+| I-09 | Sponsoren mit Bedingungen | B? | M | neu | Triage | Matthias |  | W-06 |
+| I-10 | Seitenleisten am Desktop (Tabelle, nächste Spiele) | B? | M | neu | zurückgestellt; erst Woche-Seite neu bewerten (klären: Inhalte, Breite, einklappbar) | Matthias |  | T-10 |
+| I-11 | Grafik: Wappen-Upload, Trikot-Vorlagen, Porträts in Listen, Sommerpause-Seiten, Datenwerkstatt | B? | M | neu | Triage | Matthias |  | G-04 |
+| I-12 | Grundlage Admin-Editor (Events als Zod-Schema, Inhalte als JSON, Verletzungsarten als Katalog) | B? | M–L | neu | Triage; Editor-Oberfläche danach (I-23) | Matthias |  | X-13 |
 
-**Große Balancing-Runde – Aufgaben:**
-- Zielwerte um Jugend, Stadion, Ruhe im Verein und Auslandsmarkt ergänzen
-- **Schnelle Simulationsinstrumente zuerst** (Matthias 03.12.2026): Werkzeuge, die nur einen Aspekt prüfen und in Minuten laufen – Wirtschaft ohne Spielengine (Ergebnisse aus Stärke gewürfelt), Geldfluss-Vergleich, Plan gegen Ist je Posten, Fanbasis-/Nachfrage-Drift, Sanierungs-/Insolvenzrisiko je Vereinstyp. Ziel: Varianten in < 5 Min. vergleichen, Langzeit-Läufe nur zur Bestätigung. **Gebaut: `pnpm simlab`** (04.12.2026)
-- **Strategie-Vergleich Infrastruktur** (Matthias 03.12.2026): gleicher Verein, gleicher Zufallsschlüssel, 15 Saisons, nur die Strategie unterscheidet sich – (a) nur Pflicht/Lizenz, jeder Euro in Spieler, (b) alle Upgrades ohne Platzausbau, (c) voller Ausbau inkl. Plätze. Vergleich in Saison 10–15: Cashflow, Kaderstärke, Kaderalter, Platzierungen. Werkzeug: `pnpm simlab strategie`; S-18 dabei miterledigen
+### Prio C
 
-## 5 · Ideen – bald (gewollt, Einplanung offen)
+| Kennung | Titel | Prio | Größe | Status | Nächster Schritt | Wer | Blockiert | alt |
+|---|---|---|---|---|---|---|---|---|
+| I-13 | Noten-Liste in Statistiken mit Positionsfilter | C | S | neu | Triage | Matthias |  | L-09 |
+| I-14 | Magazin „Eiszeit“ erweitern (Gerüchteküche, Lazarett, Leserbriefe, Interviews …) | C | M | neu | Triage | Matthias |  | L-08 |
+| I-15 | Verletzung mitten im Spiel mit Ticker und Szene (Engine-Änderung) | C | M | neu | Triage | Matthias |  | L-05 |
+| I-16 | Vertragsauflösung gegen Abfindung auch für den Manager | C | M | neu | geparkt (Matthias 01.12.2026) | Matthias |  | S-19 |
+| I-17 | Rivalitäten in der Datenwerkstatt | C |  | neu | Triage | Matthias |  | S-05 |
+| I-18 | Testspiele und Turniere ausbauen | C |  | neu | Triage (Testspiel-Planer im Sommer gibt es schon) | Matthias |  | S-07 |
+| I-19 | Mehrere Spielstände | C |  | neu | Triage | Matthias |  | S-08 |
+| I-20 | Manager-Karriere mit Vereinswechsel | C |  | neu | Triage | Matthias |  | S-09 |
+| I-21 | Entwicklung der Charakterzüge | C |  | neu | Triage | Matthias |  | S-10 |
+| I-22 | Sponsoren auf Ärmel und Helm, Texturen | C |  | neu | nach K-05 | Matthias |  | G-05 |
+| I-23 | Entwickler-Editor für Parameter und Inhalte (außerhalb des Spiels) | C | L | neu | nach I-12; Ziel R-2 | Matthias |  | X-07 |
+| I-24 | Pressekonferenz und Sommerpläne als Daten | C |  | neu | Triage | Matthias |  | E-04 |
+| I-25 | Multiplayer: fester Takt, Co-Trainer nach Frist, Bereit-Knopf | C | L | neu | Ziel R-3; Vorarbeit: prepareMatchday, coachTalks, lastChance auf clubId umstellen | Matthias |  | X-05 |
+| I-26 | App-Version: erst PWA, dann Tauri | C | L | neu | Ziel R-2 | Matthias |  | X-06 |
+| I-27 | Mehrsprachigkeit | C | L | neu | Triage | Matthias |  | X-08 |
 
-*Markt und Kader*
-- **S-29** Deadline Day (31.08.) · M–L · Projekt `sommerpause-neu.md` (Abschnitt „Deadline Day“) — eigener Bildschirm im Stundentakt mit Transfer-Ticker, 3–5 Last-Minute-Anrufen, Panikmeter, Gewinner/Verlierer im Feed; danach gehen Vereinslose meist ins Ausland. Aus Z-5 herausgelöst (Matthias 04.12.2026)
-- **S-26** „Geheimtipp“ ausländischer Spielerberater · M — ein paar Anrufe je Sommer mit „Hidden Gem“ und Video; Einschätzung nur über eigene Scouts (treffsicher nach Qualität); Schnäppchen oder Flop; Probetraining (teurer, Risiko: guter Spieler geht danach woanders hin) oder voller Vertrag (Risiko Flop). Passt zu S-03/S-22. *Klären:* Häufigkeit, Verteilung, Kosten, Wechselchance, Meldungsart
-- **S-24** Spielertypen · M — Typ aus Attributen (Defensivstürmer, Sniper, Spielmacher, Powerforward, Offensivverteidiger, Abwehrturm, Allrounder; Torhüter nach Stil), höchstens ein Haupttyp, rein darstellend; Profil, Kaderlisten, Filter in Markt/Scouting; Katalog und Schwellen in `config/`
-- **S-25** Mali relativ zur Liga verschärfen · S–M · `venue/effects.ts` — liegt ein Raum weit unter dem Ligaschnitt, wird der Malus größer (zusätzlich zur absoluten Messung)
-- **S-04** Vertragsgespräche mit Staff ausbauen, Ersatzlizenz bei Langzeitverletzung · M
+## Bugs & Anpassungen (noch keinem Paket zugeordnet)
 
-*Events und Live-Spiel*
-- **E-01** Mäzen-Events · M — seltene Wünsche (Lieblingsspieler in Reihe 1, Trainer entlassen, Spieler holen/halten, Mindestplatz, Firmenauftritt); nicht erfüllt → `club.backer.mood` sinkt; als Events nach `events-anleitung.md`
-- **E-02** Zusätzliche Spieler-Events, auch interaktiv · M — Eiszeit/Reihe 1, Heimweh, Familie, Kabinenzoff, Partynacht, Interview, Formkrise, vorzeitiges Vertragsgespräch, Jubiläum, Kapitän spricht; über bestehende Werte
-- **L-04** Zuschauer und Stimmung im Live-Ticker · M — dabei `LiveMatch` (353 Zeilen) zerlegen
-- **L-10** Tagesform sichtbar machen · S–M — Tagesform von Mannschaft und Torhüter (`C.DAY_FORM_SD`, `C.GOALIE_FORM_SD`) ohne Zahlen zeigen: Vorbericht, Live-Ticker, Kommentar („wirkt heute spritzig“, „Torhüter erwischt einen Sahnetag“). Optional Form teils aus Erholung, Moral, Heimspiel statt reinem Zufall. Idee Matthias 05.12.2026, Anlass: Tagesform wird in der Balancing-Runde erhöht
-- **L-11** Taktik-Oberfläche (nach Block 1c der Balancing-Runde) · M–L — Taktik-Training je Gruppe (Einstieg, Angriff, Defensive) auf der Trainingsseite; im Live-Spiel Gegnertaktik erkennen, Hinweis in Worten, Wechsel in Drittelpause/Auszeit (sofort) oder dazwischen (ab Unterbrechung, mit Anlauf); Regel-Bedingung „Gegner spielt X“; Beherrschung als Stufe ohne Prozente; Tutorial/Handbuch. Konzept im Projekt `taktik-konzept.md`, Entscheidung Matthias 05.12.2026: erst alles unter der Haube, dann die Oberfläche als ein Paket
-- **W-06** Sponsoren mit Bedingungen · M
+| Kennung | Titel | Prio | Größe | Status | Nächster Schritt | Wer | Blockiert | alt |
+|---|---|---|---|---|---|---|---|---|
+| A-04 | Bilder Paket 37 Baustelle & Berater (Spatenstich, Anruf/Video/Tryout, Feed-Fotos) | B | S | neu | Bilder erzeugen; Einbau vorbereitet | Matthias | Matthias |  |
+| A-05 | Sound-Paket 2 | B | S | neu | Sounds erzeugen; Einbau vorbereitet | Matthias | Matthias | G-03 |
+| A-08 | Feste Zahlen aus Engine, Entwicklung, Spielerpräferenzen, Training, Weltgenerator nach config/ | C | M | neu | nur nebenbei, wenn der Wert ohnehin angefasst wird | Claude |  | X-04 |
+| A-09 | Zerlegen von LiveMatch, Matchday, narrator.read; Programm in Teilen laden; Feld investments.marketing streichen | C | M | neu | jeweils mit dem passenden Paket | Claude |  | X-17 |
 
-*Oberfläche und Grafik*
-- **T-10** Seitenleisten am Desktop (Tabelle der eigenen Liga, nächste Spiele) · M — zurückgestellt (Matthias 02.12.2026: erst Woche-Seite neu bewerten); mit T-09 zusammen denken. *Klären:* Inhalte je Seite, ab welcher Breite, einklappbar
-- **G-04** Grafik · M — Wappen-Upload/Platzhalter (10 Wappen in `images/crests/`), Trikot-Vorlagen, Reserve-Sponsoren aus Paket 12, Porträts in Markt-/Scouting-/Staff-Listen, Sommerpause-Seiten, Datenwerkstatt
+## Beobachtungen ohne Test
 
-*Technik*
-- **X-13** Grundlage Admin-Editor · M–L — Event-Format (`content/events/format.ts`) als Zod-Schema, Inhaltspakete als JSON, Verletzungsarten als Katalog (`INJURY_KINDS` + Tabelle in `injuries.ts`, Migration); vor L-07 und S-21, Editor-Oberfläche danach (X-07)
+*– keine –*
 
-## 6 · Ideen – später
+## Wartet auf Matthias
 
-- **L-09** Noten-Liste in Statistiken mit Positionsfilter · S
-- **L-08** Magazin „Eiszeit“ erweitern (Gerüchteküche, Lazarett, Zuschauer-Ecke, andere Ligen, Leserbriefe, Interviews mit Auswahl) · M · Projekt `magazin-eiszeit.md`
-- **L-05** Verletzung mitten im Spiel mit Ticker und Szene (Engine-Änderung)
-- **S-19** Vertragsauflösung gegen Abfindung auch für den Manager · M · geparkt (Matthias 01.12.2026)
-- **S-05** Rivalitäten in der Datenwerkstatt · **S-07** Testspiele/Turniere · **S-08** Mehrere Spielstände · **S-09** Manager-Karriere mit Vereinswechsel · **S-10** Entwicklung der Charakterzüge
-- **G-05** Sponsoren auf Ärmel und Helm, Texturen
-- **E-04** Pressekonferenz (`mediaDay.ts`) und Sommerpläne (`summerPlans.ts`) als Daten
-- **X-05** Multiplayer (Server, Accounts, private Ligen) — Server schaltet nach festem Takt weiter, nach der Frist entscheidet der Co-Trainer; Bereit-Knopf: haben alle Manager eingegeben, geht es früher weiter. Vorarbeit aus X-17: `prepareMatchday`, `coachTalks`, `lastChance` bestimmen den Verein noch selbst – für mehrere Manager umstellen
-- **X-06** App-Version: erst PWA, dann Tauri (Leitplanken in `CLAUDE.md`)
-- **X-07** V2: Entwickler-Editor für Parameter und Inhalte (außerhalb des Spiels)
-- **X-08** Mehrsprachigkeit
+| Kennung | Titel | Prio | Größe | Status | Nächster Schritt | Wer | Blockiert | alt |
+|---|---|---|---|---|---|---|---|---|
+| A-03 | Stadtbilder für die 26 Oberliga-Städte (bis dahin Typ-Bilder) | B | S | neu | Einbau, sobald Bilder da (sonst P-05 ohne A-03) | Claude | Matthias | G-07 |
+| A-04 | Bilder Paket 37 Baustelle & Berater (Spatenstich, Anruf/Video/Tryout, Feed-Fotos) | B | S | neu | Bilder erzeugen; Einbau vorbereitet | Matthias | Matthias |  |
+| A-05 | Sound-Paket 2 | B | S | neu | Sounds erzeugen; Einbau vorbereitet | Matthias | Matthias | G-03 |
+| I-03 | Geheimtipp ausländischer Spielerberater (Hidden Gem, Probetraining oder Vertrag) | B? | M | neu | Triage; passt zu K-02 (klären: Häufigkeit, Kosten, Wechselchance) | Matthias |  | S-26 |
+| I-04 | Mali relativ zur Liga verschärfen (Raum weit unter Ligaschnitt) | B? | S–M | neu | Triage | Matthias |  | S-25 |
+| I-05 | Vertragsgespräche mit Staff ausbauen, Ersatzlizenz bei Langzeitverletzung | B? | M | neu | Triage | Matthias |  | S-04 |
+| I-06 | Mäzen-Events (seltene Wünsche, Laune des Mäzens) | B? | M | neu | Einplanung entscheiden | Matthias | Matthias | E-01 |
+| I-07 | Zusätzliche Spieler-Events, auch interaktiv (Heimweh, Kabinenzoff, Formkrise …) | B? | M | neu | Einplanung entscheiden | Matthias | Matthias | E-02 |
+| I-08 | Zuschauer und Stimmung im Live-Ticker (dabei LiveMatch zerlegen) | B? | M | neu | Triage | Matthias |  | L-04 |
+| I-09 | Sponsoren mit Bedingungen | B? | M | neu | Triage | Matthias |  | W-06 |
+| I-10 | Seitenleisten am Desktop (Tabelle, nächste Spiele) | B? | M | neu | zurückgestellt; erst Woche-Seite neu bewerten (klären: Inhalte, Breite, einklappbar) | Matthias |  | T-10 |
+| I-11 | Grafik: Wappen-Upload, Trikot-Vorlagen, Porträts in Listen, Sommerpause-Seiten, Datenwerkstatt | B? | M | neu | Triage | Matthias |  | G-04 |
+| I-12 | Grundlage Admin-Editor (Events als Zod-Schema, Inhalte als JSON, Verletzungsarten als Katalog) | B? | M–L | neu | Triage; Editor-Oberfläche danach (I-23) | Matthias |  | X-13 |
 
-## 7 · Beobachten
+## Erledigt (letzte Pakete, Details im CHANGELOG)
 
-*Engine*
-- **M-08** Torhüterstärke wirkt über xG hinaus nur schwach (Noten-Zusammenhang ≈ 0,3–0,45; Feldspieler deutlich stärker) · S — erst messen (Fangquote nach Stärke bei gleichem xG), dann ggf. Engine · `scripts/noten-check.ts`
-- **M-07** Kantersiege 10+ Tore 8,5–9,3 % (Ziel ≤ 8) · S — falls nötig Torhüter-Tagesform oder Leistungsspanne der Oberliga; Liga 1 hat ≈ 7 % mehr Schussversuche · `docs/kalibrierung.md`
-- Kalibrierung: klarer Favorit 70 %, Überzahlquote 16,4 % knapp unter Richtwert, Verlängerung 22 % (im Ziel)
-
-*Liga und Wirtschaft*
-- **M-06** Aufsteiger hält Liga 1 73 %, Liga 2 69 % — Ziel nach echter Bilanz Liga 1 60–80 %, Liga 2 70–90 %; Liga 2 knapp darunter
-- **W-08** Oberliga-Stärke startet bei ≈ 8,1–8,5, steigt über 10 Saisons auf Ø 8,8 (Ziel 8,5–9, Drift ±0,5) — weiter steigend? (`docs/ligensystem.md`)
-- **Z-4** (beobachten) Liga 1 Saisonergebnis Ø 753 → 500 T€ (eine Welt; Labor nur −0,2 Prozentpunkte) – in der Balancing-Runde prüfen
-- **Z-1** (beobachten, 04.12.2026) Verletzungen je Team +1,8 nach Tagesschritt (jede Vorbereitungswoche wird trainiert) – in der Balancing-Runde prüfen, ggf. Trainingsbelastung in der Vorbereitung
-- **W-14 / W-10** Ältere Wirtschaftsstände (02.12.2026) durch Fach 3 abgelöst; offen nur: verschiedene Meister Liga 1 in 10 Saisons 5,2 → 4,2 (Großstädte stärker?), Personalanteil Oberliga zu niedrig (48 %); Hebel `BUDGET_PLAN.PLAYOFF_CAUTION`, `RESERVE_*`
-- Knappheitsmarkt: Spitzen-Torhüter fast immer +60 %, ausländische Stürmer/Verteidiger meist −15 %
-- Fansegmente: Wirkungsstärke (Nachfrage ±6 %, Dauerkarten ±25 %); Mäzen-Ausstieg
-- Falkenstein (Testwelt, Startwert 5): auffällig wenige Verletzte, Ursache ungeklärt
-
-*Technik*
-- **X-04** (nur nebenbei, wenn der Wert ohnehin angefasst wird) Feste Zahlen aus Engine, Entwicklung, Spielerpräferenzen, Training, Weltgenerator nach `config/` · M
-- **X-17** (mit dem jeweiligen Paket) `LiveMatch`, `Matchday`, `narrator.read` zerlegen; Programm in Teilen laden (X-06); `'DE'` → `homeNation` als erster Schritt von S-22; Feld `investments.marketing` beim nächsten Formatwechsel streichen
-- **S-18** (beim nächsten Strategie-Lauf) Prüfskript: All-in erhöht den Gehaltsrahmen selbst, 5 %-Regel greift nicht – Messung anpassen · S
-
-## 8 · Wartet auf Matthias
-
-*Entscheidungen*
-- Nachwuchs-Mindestbetrag der KI (Fach 3)
-- Einplanung E-01 und E-02
-
-*Bilder und Sounds* (Einbau jeweils vorbereitet, bis dahin Ersatzbilder)
-- **Baustelle & Berater Paket 37** Spatenstich, Ereignisse, Anruf/Video/Tryout, Feed-Fotos — Projekt `bilder-baustelle-berater.md` (bis dahin vorhandene Hallen-/Medienbilder)
-- **Oberliga-Städte** für G-07
-- **Sounds Paket 2** — Projekt `sound-liste.md`
+- **P-01** Zeit-Paket: Tagesschritt, Sommerpause in Tagen, Sommer-Transfermarkt (Z-1 bis Z-6) (2026-12-04)
+- **P-02** Aufräum-Block nach Architektur-Review 4 (2026-12-04)
+- **P-03** Simulationsumgebung (pnpm simlab), Lieferungen 1–6 (2026-12-04)
+- **P-04** Kleinigkeiten 1 (2026-12-04)
