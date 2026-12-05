@@ -73,6 +73,8 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 ### Prio A
 
 - **K-01** Ruhe im Verein (Wert 1–100: Moral, Disziplin, Markt, Fanbasis) · L · A ⏸ T-03 — klären: Treiber, Wirkungsstärke, Anzeige, Verhältnis zu Fanstimmung/Vorstand, KI gleich behandeln *(Matthias)*
+  - **I-06** Mäzen-Events (seltene Wünsche, Laune des Mäzens) · M · A — mit K-01 konzipieren (Mäzen als Treiber für Ruhe/Unruhe) *(Matthias)*
+  - **I-07** Spieler-Beziehungen und Events: versteckte Werte für Konflikte oder Harmonie mit Trainer, Vorstand, Fans, Mitspielern; daraus Zufallsereignisse und planbare Aktivitäten (Heimweh, Kabinenzoff, Formkrise …) · L · A — mit K-01 konzipieren; auf vorhandenen versteckten Werten (Professionalität, Anpassung) und Charakterzügen (Hitzkopf, Diva, Leader …) aufbauen *(Matthias)*
 - **K-02** Simulierte ausländische Ligen (Ausländer unter Vertrag, Wechsel per Ablöse/Klausel) · L · A — klären: Länder/Ligen, Vereinszahl, Stärke, Ablösen, Wechsel deutscher Spieler ins Ausland *(Matthias)*
   - **A-10** 'DE'-Literale auf homeNation umstellen · S · B — erster Schritt von K-02 *(Claude)*
 - **K-03** Taktik-Oberfläche: Taktik-Training, Gegnertaktik im Live-Spiel, Wechsel in Pausen, Beherrschung als Stufe · M–L · A ⏸ T-01 — nach T-01 Block 1c Konzept abschließen (erst unter der Haube, dann Oberfläche als ein Paket) *(Matthias)*
@@ -91,21 +93,18 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 
 | Kennung | Titel | Prio | Größe | Status | Nächster Schritt | Wer | Blockiert | alt |
 |---|---|---|---|---|---|---|---|---|
-| I-03 | Geheimtipp ausländischer Spielerberater (Hidden Gem, Probetraining oder Vertrag) | B? | M | neu | Triage; passt zu K-02 (klären: Häufigkeit, Kosten, Wechselchance) | Matthias |  | S-26 |
-| I-04 | Mali relativ zur Liga verschärfen (Raum weit unter Ligaschnitt) | B? | S–M | neu | Triage | Matthias |  | S-25 |
-| I-05 | Vertragsgespräche mit Staff ausbauen, Ersatzlizenz bei Langzeitverletzung | B? | M | neu | Triage | Matthias |  | S-04 |
-| I-06 | Mäzen-Events (seltene Wünsche, Laune des Mäzens) | B? | M | neu | Einplanung entscheiden | Matthias | Matthias | E-01 |
-| I-07 | Zusätzliche Spieler-Events, auch interaktiv (Heimweh, Kabinenzoff, Formkrise …) | B? | M | neu | Einplanung entscheiden | Matthias | Matthias | E-02 |
-| I-08 | Zuschauer und Stimmung im Live-Ticker (dabei LiveMatch zerlegen) | B? | M | neu | Triage | Matthias |  | L-04 |
-| I-09 | Sponsoren mit Bedingungen | B? | M | neu | Triage | Matthias |  | W-06 |
-| I-10 | Seitenleisten am Desktop (Tabelle, nächste Spiele) | B? | M | neu | zurückgestellt; erst Woche-Seite neu bewerten (klären: Inhalte, Breite, einklappbar) | Matthias |  | T-10 |
-| I-11 | Grafik: Wappen-Upload, Trikot-Vorlagen, Porträts in Listen, Sommerpause-Seiten, Datenwerkstatt | B? | M | neu | Triage | Matthias |  | G-04 |
-| I-12 | Grundlage Admin-Editor (Events als Zod-Schema, Inhalte als JSON, Verletzungsarten als Katalog) | B? | M–L | neu | Triage; Editor-Oberfläche danach (I-23) | Matthias |  | X-13 |
+| I-04 | Mali relativ zur Liga verschärfen (Raum weit unter Ligaschnitt) | B | S–M | neu | bei Paketplanung nach T-03 einordnen | Matthias |  | S-25 |
+| I-05 | Vertragsgespräche mit Staff ausbauen, Ersatzlizenz bei Langzeitverletzung | B | M | neu | bei Paketplanung nach T-03 einordnen | Matthias |  | S-04 |
+| I-08 | Zuschauer und Stimmung im Live-Ticker (dabei LiveMatch zerlegen) | B | M | neu | bei Paketplanung nach T-03 einordnen | Matthias |  | L-04 |
+| I-09 | Sponsoren mit Bedingungen | B | M | neu | bei Paketplanung nach T-03 einordnen | Matthias |  | W-06 |
+| I-11 | Grafik: Wappen-Upload, Trikot-Vorlagen, Porträts in Listen, Sommerpause-Seiten, Datenwerkstatt | B | M | neu | bei Paketplanung nach T-03 einordnen | Matthias |  | G-04 |
 
 ### Prio C
 
 | Kennung | Titel | Prio | Größe | Status | Nächster Schritt | Wer | Blockiert | alt |
 |---|---|---|---|---|---|---|---|---|
+| I-10 | Seitenleisten am Desktop (Tabelle, nächste Spiele) | C | M | neu | zurückgestellt; erst Woche-Seite neu bewerten (klären: Inhalte, Breite, einklappbar) | Matthias |  | T-10 |
+| I-12 | Grundlage Admin-Editor (Events als Zod-Schema, Inhalte als JSON, Verletzungsarten als Katalog) | C | M–L | neu | Triage; Editor-Oberfläche danach (I-23) | Matthias |  | X-13 |
 | I-13 | Noten-Liste in Statistiken mit Positionsfilter | C | S | neu | Triage | Matthias |  | L-09 |
 | I-14 | Magazin „Eiszeit“ erweitern (Gerüchteküche, Lazarett, Leserbriefe, Interviews …) | C | M | neu | Triage | Matthias |  | L-08 |
 | I-15 | Verletzung mitten im Spiel mit Ticker und Szene (Engine-Änderung) | C | M | neu | Triage | Matthias |  | L-05 |
@@ -142,16 +141,6 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 | A-03 | Stadtbilder für die 26 Oberliga-Städte (bis dahin Typ-Bilder) | B | S | neu | Einbau, sobald Bilder da (sonst P-05 ohne A-03) | Claude | Matthias | G-07 |
 | A-04 | Bilder Paket 37 Baustelle & Berater (Spatenstich, Anruf/Video/Tryout, Feed-Fotos) | B | S | neu | Bilder erzeugen; Einbau vorbereitet | Matthias | Matthias |  |
 | A-05 | Sound-Paket 2 | B | S | neu | Sounds erzeugen; Einbau vorbereitet | Matthias | Matthias | G-03 |
-| I-03 | Geheimtipp ausländischer Spielerberater (Hidden Gem, Probetraining oder Vertrag) | B? | M | neu | Triage; passt zu K-02 (klären: Häufigkeit, Kosten, Wechselchance) | Matthias |  | S-26 |
-| I-04 | Mali relativ zur Liga verschärfen (Raum weit unter Ligaschnitt) | B? | S–M | neu | Triage | Matthias |  | S-25 |
-| I-05 | Vertragsgespräche mit Staff ausbauen, Ersatzlizenz bei Langzeitverletzung | B? | M | neu | Triage | Matthias |  | S-04 |
-| I-06 | Mäzen-Events (seltene Wünsche, Laune des Mäzens) | B? | M | neu | Einplanung entscheiden | Matthias | Matthias | E-01 |
-| I-07 | Zusätzliche Spieler-Events, auch interaktiv (Heimweh, Kabinenzoff, Formkrise …) | B? | M | neu | Einplanung entscheiden | Matthias | Matthias | E-02 |
-| I-08 | Zuschauer und Stimmung im Live-Ticker (dabei LiveMatch zerlegen) | B? | M | neu | Triage | Matthias |  | L-04 |
-| I-09 | Sponsoren mit Bedingungen | B? | M | neu | Triage | Matthias |  | W-06 |
-| I-10 | Seitenleisten am Desktop (Tabelle, nächste Spiele) | B? | M | neu | zurückgestellt; erst Woche-Seite neu bewerten (klären: Inhalte, Breite, einklappbar) | Matthias |  | T-10 |
-| I-11 | Grafik: Wappen-Upload, Trikot-Vorlagen, Porträts in Listen, Sommerpause-Seiten, Datenwerkstatt | B? | M | neu | Triage | Matthias |  | G-04 |
-| I-12 | Grundlage Admin-Editor (Events als Zod-Schema, Inhalte als JSON, Verletzungsarten als Katalog) | B? | M–L | neu | Triage; Editor-Oberfläche danach (I-23) | Matthias |  | X-13 |
 
 ## Erledigt (letzte Pakete, Details im CHANGELOG)
 

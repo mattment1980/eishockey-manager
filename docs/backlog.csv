@@ -39,16 +39,16 @@ K-04,"Deadline Day (31.08.): eigener Bildschirm, Transfer-Ticker, Last-Minute-An
 K-05,Sponsoren auf Bande und Eis (Logos und Vorlagen liegen bereit),,neu,B,M,,Paket vor R1 einplanen (Logos liegen bereit),Matthias,,Grafik/Sound,,G-02,2026-12-05
 I-01,"Spielertypen aus Attributen (Sniper, Spielmacher, Abwehrturm …), rein darstellend",,neu,A,M,K-03,mit K-03 konzipieren,Matthias,,Spiel/Kader/Markt,,S-24,2026-12-05
 I-02,"Tagesform sichtbar machen (Vorbericht, Ticker, Kommentar ohne Zahlen)",,neu,A,S–M,K-03,mit K-03 konzipieren,Matthias,,Live-Spiel,,L-10,2026-12-05
-I-03,"Geheimtipp ausländischer Spielerberater (Hidden Gem, Probetraining oder Vertrag)",,neu,B?,M,,"Triage; passt zu K-02 (klären: Häufigkeit, Kosten, Wechselchance)",Matthias,,Spiel/Kader/Markt,,S-26,2026-12-05
-I-04,Mali relativ zur Liga verschärfen (Raum weit unter Ligaschnitt),,neu,B?,S–M,,Triage,Matthias,,Wirtschaft,venue/effects.ts,S-25,2026-12-05
-I-05,"Vertragsgespräche mit Staff ausbauen, Ersatzlizenz bei Langzeitverletzung",,neu,B?,M,,Triage,Matthias,,Spiel/Kader/Markt,,S-04,2026-12-05
-I-06,"Mäzen-Events (seltene Wünsche, Laune des Mäzens)",,neu,B?,M,,Einplanung entscheiden,Matthias,Matthias,Events,docs/events-anleitung.md,E-01,2026-12-05
-I-07,"Zusätzliche Spieler-Events, auch interaktiv (Heimweh, Kabinenzoff, Formkrise …)",,neu,B?,M,,Einplanung entscheiden,Matthias,Matthias,Events,docs/events-anleitung.md,E-02,2026-12-05
-I-08,Zuschauer und Stimmung im Live-Ticker (dabei LiveMatch zerlegen),,neu,B?,M,,Triage,Matthias,,Live-Spiel,,L-04,2026-12-05
-I-09,Sponsoren mit Bedingungen,,neu,B?,M,,Triage,Matthias,,Wirtschaft,,W-06,2026-12-05
-I-10,"Seitenleisten am Desktop (Tabelle, nächste Spiele)",,neu,B?,M,,"zurückgestellt; erst Woche-Seite neu bewerten (klären: Inhalte, Breite, einklappbar)",Matthias,,Tutorial/UX,,T-10,2026-12-05
-I-11,"Grafik: Wappen-Upload, Trikot-Vorlagen, Porträts in Listen, Sommerpause-Seiten, Datenwerkstatt",,neu,B?,M,,Triage,Matthias,,Grafik/Sound,,G-04,2026-12-05
-I-12,"Grundlage Admin-Editor (Events als Zod-Schema, Inhalte als JSON, Verletzungsarten als Katalog)",,neu,B?,M–L,,Triage; Editor-Oberfläche danach (I-23),Matthias,,Technik/Doku,,X-13,2026-12-05
+I-03,"Geheimtipp ausländischer Spielerberater (Hidden Gem, Probetraining oder Vertrag)",,erledigt,B,M,P-01,–,Matthias,,Spiel/Kader/Markt,CHANGELOG.md (Z-5 Berater-Anrufe); core/agents.ts,S-26,2026-12-05
+I-04,Mali relativ zur Liga verschärfen (Raum weit unter Ligaschnitt),,neu,B,S–M,,bei Paketplanung nach T-03 einordnen,Matthias,,Wirtschaft,venue/effects.ts,S-25,2026-12-05
+I-05,"Vertragsgespräche mit Staff ausbauen, Ersatzlizenz bei Langzeitverletzung",,neu,B,M,,bei Paketplanung nach T-03 einordnen,Matthias,,Spiel/Kader/Markt,,S-04,2026-12-05
+I-06,"Mäzen-Events (seltene Wünsche, Laune des Mäzens)",,neu,A,M,K-01,mit K-01 konzipieren (Mäzen als Treiber für Ruhe/Unruhe),Matthias,,Events,docs/events-anleitung.md,E-01,2026-12-05
+I-07,"Spieler-Beziehungen und Events: versteckte Werte für Konflikte oder Harmonie mit Trainer, Vorstand, Fans, Mitspielern; daraus Zufallsereignisse und planbare Aktivitäten (Heimweh, Kabinenzoff, Formkrise …)",,neu,A,L,K-01,"mit K-01 konzipieren; auf vorhandenen versteckten Werten (Professionalität, Anpassung) und Charakterzügen (Hitzkopf, Diva, Leader …) aufbauen",Matthias,,Events,"schema/basics.ts (HiddenAttributes, TRAIT_IDS); docs/events-anleitung.md",E-02,2026-12-05
+I-08,Zuschauer und Stimmung im Live-Ticker (dabei LiveMatch zerlegen),,neu,B,M,,bei Paketplanung nach T-03 einordnen,Matthias,,Live-Spiel,,L-04,2026-12-05
+I-09,Sponsoren mit Bedingungen,,neu,B,M,,bei Paketplanung nach T-03 einordnen,Matthias,,Wirtschaft,,W-06,2026-12-05
+I-10,"Seitenleisten am Desktop (Tabelle, nächste Spiele)",,neu,C,M,,"zurückgestellt; erst Woche-Seite neu bewerten (klären: Inhalte, Breite, einklappbar)",Matthias,,Tutorial/UX,,T-10,2026-12-05
+I-11,"Grafik: Wappen-Upload, Trikot-Vorlagen, Porträts in Listen, Sommerpause-Seiten, Datenwerkstatt",,neu,B,M,,bei Paketplanung nach T-03 einordnen,Matthias,,Grafik/Sound,,G-04,2026-12-05
+I-12,"Grundlage Admin-Editor (Events als Zod-Schema, Inhalte als JSON, Verletzungsarten als Katalog)",,neu,C,M–L,,Triage; Editor-Oberfläche danach (I-23),Matthias,,Technik/Doku,,X-13,2026-12-05
 I-13,Noten-Liste in Statistiken mit Positionsfilter,,neu,C,S,,Triage,Matthias,,Live-Spiel,,L-09,2026-12-05
 I-14,"Magazin „Eiszeit“ erweitern (Gerüchteküche, Lazarett, Leserbriefe, Interviews …)",,neu,C,M,,Triage,Matthias,,Live-Spiel,Projekt magazin-eiszeit.md,L-08,2026-12-05
 I-15,Verletzung mitten im Spiel mit Ticker und Szene (Engine-Änderung),,neu,C,M,,Triage,Matthias,,Live-Spiel,,L-05,2026-12-05
