@@ -1,0 +1,6 @@
+A greift an (Zeile) gegen Abwehrform von B (Spalte); B greift mit Kreisen an, A deckt Raum
+                zone     man   swarm
+point           49.1    47.2    58.8
+cycle           49.4    40.3    45.3
+slot            46.6    53.4    38.8
+netFront        53.5    44.0    44.3

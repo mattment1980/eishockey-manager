@@ -1,0 +1,4 @@
+ohne Profil (Bezug) 38.1
+Abwehr-Profil zone   passend  44.6   man:  41.4  swarm:  42.7
+Abwehr-Profil man    passend  42.6   zone:  39.2  swarm:  41.7
+Abwehr-Profil swarm  passend  45.0   zone:  43.4  man:  42.9

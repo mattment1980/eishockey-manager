@@ -73,13 +73,24 @@ def pick_role(rng, A, unit, role):
     return best
 
 COVER = {'LW':4,'RW':3,'C':1,'LD':2,'RD':0}
+# Abwehrform: welche Fähigkeiten die Deckung braucht (zur Hälfte zusätzlich zu den Szenen-Werten)
+DZ_W = {'zone':{'defPositioning':.5,'stickChecking':.3,'anticipation':.2},
+        'man':{'skating':.4,'strength':.3,'bodyChecking':.3},
+        'swarm':{'shotBlocking':.4,'anticipation':.3,'defPositioning':.3}}
+# Paarung Szene gegen Abwehrform (+ = Vorteil Abwehr, in Standardabweichungen): Stein-Papier-Schere
+DZ_SC = {'zone': {'ecke':0,'kreisen':0,'linie':0,'slotpass':.1,'quer':0,'torraum':-.1},
+         'man':  {'ecke':.1,'kreisen':.3,'linie':0,'slotpass':0,'quer':-.3,'torraum':.1},
+         'swarm':{'ecke':0,'kreisen':0,'linie':-.4,'slotpass':.15,'quer':.1,'torraum':.15}}
 def possession(rng, A, ua, D, ud, start=0):
     thr, mix = TACTIC[A.oz]; thr = P.get('THR_'+A.oz, thr) * P['THR']
     pts, dwins, mism = start, 0, 0
     names, weights = zip(*mix.items())
     for _ in range(P['MAX_SCENES']):
         if pts >= thr: return shot(rng, A, ua, D, ud, pts - thr)
-        role, wa, wd, val, risk = SCENES[rng.choices(names, weights)[0]]
+        sc = rng.choices(names, weights)[0]
+        role, wa, wd, val, risk = SCENES[sc]
+        wd = {k: wd.get(k,0)*.5 + DZ_W[D.dz].get(k,0)*.5 for k in set(wd)|set(DZ_W[D.dz])}
+        risk += DZ_SC[D.dz][sc] * (0.5 + 0.5*(D.md-50)/50)
         actor = pick_role(rng, A, ua, role)
         opp = ud[COVER[actor['pos']]]
         if rng.random() < P['MISM_RATE'] * (0.5 if D.dz == 'man' else 1):
@@ -100,7 +111,7 @@ def possession(rng, A, ua, D, ud, start=0):
 def shot(rng, A, ua, D, ud, over):
     shooter = rng.choices(ua, [(w(p, SHOT_W[A.oz])/150)**P['SHOOT_EXP'] * (0.5 if p['pos'] in ('LD','RD') and A.oz != 'point' else 1) for p in ua])[0]
     blocker = max(ud, key=lambda p: p['shotBlocking'] + rng.gauss(0, 15))
-    if rng.random() < P['BLOCK'] * (1 + (blocker['shotBlocking'] - shooter['shotAccuracy'])/200): return 'block'
+    if rng.random() < P['BLOCK'] * (1.25 if D.dz == 'swarm' else 1) * (1 + (w(blocker, {'shotBlocking':1}) - w(shooter, {'shotAccuracy':1}))/200): return 'block'
     if rng.random() < P['MISS'] * (1 - (shooter['shotAccuracy'] - 140)/200): return 'miss'
     g = D.g
     gv = w(g, {'positioning':.35,'reflexes':.35,'glove':.1,'blocker':.1,'lowShots':.1})
@@ -181,8 +192,8 @@ ATTR = ['skating','agility','puckHandling','passing','shotPower','shotAccuracy',
 TYPES_F = {'spielmacher':['passing','hockeyIQ','anticipation'], 'vollstrecker':['shotAccuracy','shotPower','composure'],
            'kraft':['strength','bodyChecking','workRate'], 'techniker':['puckHandling','agility','skating'],
            'zweiwege':['defPositioning','stickChecking','workRate']}
-TYPES_D = {'abwehr':['defPositioning','stickChecking','shotBlocking'], 'offensiv':['passing','shotPower','skating'],
-           'kraftD':['strength','bodyChecking','shotBlocking']}
+TYPES_D = {'abwehr':['defPositioning','stickChecking','anticipation'], 'offensiv':['passing','shotPower','skating'],
+           'kraftD':['strength','bodyChecking','skating'], 'blockD':['shotBlocking','defPositioning','anticipation']}
 
 def typ_of(p, types):
     import statistics as st
@@ -281,7 +292,7 @@ if __name__ == '__main__' and sys.argv[1] == 'money':
         other = {'slot':'netFront','cycle':'point','netFront':'slot','point':'cycle'}[t]
         print(f'Profil {t:9} passend {moneyball(t,t):5}   unpassend ({other}) {moneyball(t,other):5}')
 
-if __name__ == '__main__' and sys.argv[1] not in ('profil','money','bilanz'):
+if __name__ == '__main__' and sys.argv[1] not in ('profil','money','bilanz','matrix','moneyd'):
     if len(sys.argv) > 2: P.update(json.loads(sys.argv[2]))
     what = sys.argv[1] if len(sys.argv) > 1 else 'liga'
     if what == 'liga':
@@ -310,3 +321,49 @@ def taktik_bilanz(n=4000, level=1):
 if __name__ == '__main__' and sys.argv[1] == 'bilanz':
     if len(sys.argv) > 2: P.update(json.loads(sys.argv[2]))
     print(taktik_bilanz())
+
+
+# ---------- Abwehr: Matrix Angriff gegen Abwehrform, Moneyball für Verteidiger ----------
+def matrix(n=3000, level=1):
+    rng = random.Random(13); teams = [t for t in D if t['level'] == level]
+    print('A greift an (Zeile) gegen Abwehrform von B (Spalte); B greift mit Kreisen an, A deckt Raum')
+    print('            ' + ''.join(f'{d:>8}' for d in DZ_W))
+    for oz in TACTIC:
+        row = []
+        for dz in DZ_W:
+            tot = 0
+            for k in range(n):
+                raw = teams[k % len(teams)]; A = Team(copy.deepcopy(raw)); B = Team(copy.deepcopy(raw))
+                A.oz, A.dz, B.oz, B.dz = oz, 'zone', 'cycle', dz
+                tot += winp(game(rng, A, B)[0])
+            row.append(round(100*tot/n,1))
+        print(f'{oz:12}' + ''.join(f'{x:8}' for x in row))
+
+DFIT = {'zone':'abwehr', 'man':'kraftD', 'swarm':'blockD'}
+def money_d(dzFit, dzPlay, gap=10, n=4000, level=1, S=20):
+    """A: −gap, Verteidiger profiliert für dzFit, deckt mit dzPlay; Stürmer Allrounder. B: Allrounder, Raumdeckung."""
+    rng = random.Random(17); teams = [t for t in D if t['level'] == level]; tot = 0
+    for k in range(n):
+        raw = teams[(k // 4) % len(teams)]; A = Team(copy.deepcopy(raw)); B = Team(copy.deepcopy(raw))
+        for l in A.lines + A.pairs:
+            for p in l:
+                flatten(p)
+                for a in ATTR: p[a] -= gap
+        for l in A.pairs:
+            for p in l: profile(p, TYPES_D, S, DFIT[dzFit])
+        for l in A.lines:   # Stürmer: Zwei-Wege-Spieler helfen in der Abwehr
+            for p in l: profile(p, TYPES_F, S, 'zweiwege')
+        for l in B.lines + B.pairs:
+            for p in l: flatten(p)
+        A.dz, B.dz = dzPlay, 'zone'; A.oz = 'cycle'; B.oz = list(TACTIC)[k % 4]; A.md = B.md = 75
+        tot += winp(game(rng, A, B)[0])
+    return round(100*tot/n, 1)
+
+if __name__ == '__main__' and sys.argv[1] in ('matrix', 'moneyd'):
+    if len(sys.argv) > 2: P.update(json.loads(sys.argv[2]))
+    if sys.argv[1] == 'matrix': matrix()
+    else:
+        print('ohne Profil (Bezug)', money_d('zone','zone',S=0))
+        for dz in DFIT:
+            other = {'zone':'man','man':'swarm','swarm':'zone'}[dz]
+            print(f'Abwehr-Profil {dz:6} passend {money_d(dz,dz):5}   ' + '  '.join(f'{o}: {money_d(dz,o):5}' for o in DFIT if o != dz))
