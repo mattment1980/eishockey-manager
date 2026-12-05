@@ -100,6 +100,8 @@ export interface TeamMods {
   attrsOn?: 'forwards' | 'defense';
   /** zusätzlich: Faktor je Attribut nur für Verteidiger (z. B. Abwehrtürme neben einem Stürmer-Profil) */
   attrsD?: Partial<Record<SkaterAttribute, number>>;
+  /** K-07 Spezialist: ein einzelner Spieler (Reihenplatz) mit Faktor je Attribut, z. B. { pos: 'LW', line: 0, attrs: { skating: 1.2 } } */
+  one?: { pos: 'LW' | 'C' | 'RW' | 'LD' | 'RD'; line?: number; attrs: Partial<Record<SkaterAttribute, number>> };
   /** Beherrschung (Eingespieltheit) aller Einstellungen des Plans nach den Änderungen, 0–100 */
   familiarity?: number;
 }
@@ -122,8 +124,16 @@ export function modTeam(t: TeamInput, mods: TeamMods | undefined): TeamInput {
   return { ...out, familiarity: Object.fromEntries(familiarityKeys(out.plan.tactics, out.plan).map((k) => [k, mods.familiarity!])) };
 }
 
+function oneId(t: TeamInput, one: NonNullable<TeamMods['one']>): string | undefined {
+  const line = one.line ?? 0;
+  if (one.pos === 'LD' || one.pos === 'RD') return t.plan.defensePairs[line]?.[one.pos === 'LD' ? 0 : 1];
+  return t.plan.forwardLines[line]?.[one.pos === 'LW' ? 0 : one.pos === 'C' ? 1 : 2];
+}
+
 function modTeamCore(t: TeamInput, mods: TeamMods): TeamInput {
   const scale = <T extends Record<string, number>>(o: T, f: number): T => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v * f])) as T;
+  const star = mods.one ? oneId(t, mods.one) : undefined;
+  const boost = <T extends Record<string, number>>(o: T): T => ({ ...o, ...Object.fromEntries(Object.entries(mods.one!.attrs).map(([k, f]) => [k, Math.min(200, (o[k] ?? 0) * (f ?? 1))])) }) as T;
   return {
     ...t,
     plan: {
@@ -134,7 +144,7 @@ function modTeamCore(t: TeamInput, mods: TeamMods): TeamInput {
     players: t.players.map((p) => ({
       ...p,
       condition: { ...p.condition, ...(mods.fitness !== undefined ? { fitness: mods.fitness } : {}), ...(mods.form !== undefined ? { form: mods.form } : {}), ...(mods.morale !== undefined ? { morale: mods.morale } : {}) },
-      skater: profile(mods.skaters ? scale(p.skater, mods.skaters) : p.skater, p.position, mods),
+      skater: ((sk) => (star === p.id ? boost(sk) : sk))(profile(mods.skaters ? scale(p.skater, mods.skaters) : p.skater, p.position, mods)),
       goalie: mods.goalies && p.goalie ? scale(p.goalie, mods.goalies) : p.goalie,
     })),
   };
