@@ -183,18 +183,18 @@ export const C = {
   // Aufbau (breakout) gegen Forechecking-System und -Intensität des Gegners (Logit, + hilft dem Aufbauenden)
   BO_BASE: { short: 0, d2d: 0, boards: 0.3, stretch: -0.25, carry: 0 },
   BO_VS_FC: {
-    short: { '1-2-2': 0, '2-1-2': -0.3, leftWingLock: 0.1, '1-3-1': 0.1 },
-    d2d: { '1-2-2': 0, '2-1-2': 0.35, leftWingLock: -0.3, '1-3-1': -0.35 },
-    boards: { '1-2-2': 0, '2-1-2': 0.2, leftWingLock: -0.25, '1-3-1': -0.3 },
-    stretch: { '1-2-2': 0, '2-1-2': 0.25, leftWingLock: -0.2, '1-3-1': -0.3 },
-    carry: { '1-2-2': 0, '2-1-2': -0.1, leftWingLock: -0.3, '1-3-1': -0.35 },
+    short: { '1-2-2': 0, '2-1-2': -0.15, leftWingLock: 0.05, '1-3-1': 0.05 },
+    d2d: { '1-2-2': 0, '2-1-2': 0.2, leftWingLock: -0.2, '1-3-1': -0.25 },
+    boards: { '1-2-2': 0, '2-1-2': 0.1, leftWingLock: -0.15, '1-3-1': -0.2 },
+    stretch: { '1-2-2': 0, '2-1-2': 0.15, leftWingLock: -0.15, '1-3-1': -0.2 },
+    carry: { '1-2-2': 0, '2-1-2': -0.05, leftWingLock: -0.2, '1-3-1': -0.25 },
   },
   BO_VS_INT: {
-    short: { passive: 0.2, normal: 0, aggressive: -0.3 },
-    d2d: { passive: 0, normal: 0, aggressive: 0.1 },
-    boards: { passive: -0.1, normal: 0, aggressive: 0.3 },
-    stretch: { passive: -0.3, normal: 0, aggressive: 0.3 },
-    carry: { passive: 0.3, normal: 0, aggressive: -0.2 },
+    short: { passive: 0.1, normal: 0, aggressive: -0.15 },
+    d2d: { passive: 0, normal: 0, aggressive: 0.05 },
+    boards: { passive: -0.05, normal: 0, aggressive: 0.15 },
+    stretch: { passive: -0.15, normal: 0, aggressive: 0.15 },
+    carry: { passive: 0.15, normal: 0, aggressive: -0.1 },
   },
   /** Fähigkeiten, die den jeweiligen Aufbau tragen (boards: Flügel, sonst Verteidiger + Center) */
   BO_W: {
@@ -209,15 +209,15 @@ export const C = {
 
   // Einstieg ins Angriffsdrittel
   /** Trap (Neutralzonen-Falle) gegen kontrollierte Einstiege: Logit zugunsten der Abwehr; die Stürmer der Trap helfen mit */
-  ENTRY_TRAP: { '1-2-2': 0, '2-1-2': -0.1, leftWingLock: 0.4, '1-3-1': 0.5 },
+  ENTRY_TRAP: { '1-2-2': 0, '2-1-2': -0.1, leftWingLock: 0.5, '1-3-1': 0.6 },
   ENTRY_GAP: { tight: 0.3, medium: 0, loose: -0.3 },
   /** Fähigkeiten der Abwehr gegen kontrollierte Einstiege (Trap: Verteidiger + Stürmer) */
   W_TRAP: { defPositioning: 0.3, anticipation: 0.3, agility: 0.2, skating: 0.2 },
   /** Konterchance des Gegners nach misslungenem kontrolliertem Einstieg (vorher 0,2) */
-  ENTRY_FAIL_RUSH: 0.3,
+  ENTRY_FAIL_RUSH: 0.4,
   /** Dump & Chase gegen Trap bzw. engen Abstand (Logit zugunsten des Angreifers): Scheibe landet hinter der Abwehr */
-  DUMP_VS_FC: { '1-2-2': 0, '2-1-2': 0, leftWingLock: 0.35, '1-3-1': 0.4 },
-  DUMP_VS_GAP: { tight: 0.3, medium: 0, loose: -0.25 },
+  DUMP_VS_FC: { '1-2-2': 0, '2-1-2': 0, leftWingLock: 0.15, '1-3-1': 0.2 },
+  DUMP_VS_GAP: { tight: 0.15, medium: 0, loose: -0.15 },
   W_DUMP_F: { skating: 0.3, strength: 0.25, workRate: 0.25, bodyChecking: 0.2 },
   W_DUMP_D: { skating: 0.35, strength: 0.3, hockeyIQ: 0.2, agility: 0.15 },
   /** Schussrate in der ersten Aktion nach zurückerobertem Dump (vorher 0,6) */
@@ -227,17 +227,17 @@ export const C = {
   OZ_RATE: { cycle: 0.9, point: 1.2, slot: 1.0, netFront: 1.0 },
   /** Logit auf Scheibenverluste des Angreifers (+ = mehr Verluste) */
   OZ_TURN: {
-    cycle: { zone: 0.05, man: -0.25, swarm: 0.3 },
-    point: { zone: 0.1, man: 0.1, swarm: 0 },
-    slot: { zone: 0, man: 0.15, swarm: 0.35 },
-    netFront: { zone: -0.05, man: 0.25, swarm: 0.2 },
+    cycle: { zone: 0.05, man: -0.15, swarm: 0.15 },
+    point: { zone: 0.05, man: 0.05, swarm: 0 },
+    slot: { zone: 0.05, man: 0.1, swarm: 0.2 },
+    netFront: { zone: 0, man: 0.15, swarm: 0.1 },
   },
   /** Faktor auf die Schussqualität */
   OZ_Q: {
-    cycle: { zone: 1, man: 1.08, swarm: 0.92 },
-    point: { zone: 0.9, man: 1, swarm: 1.15 },
-    slot: { zone: 1.1, man: 1, swarm: 0.88 },
-    netFront: { zone: 1.08, man: 0.9, swarm: 0.95 },
+    cycle: { zone: 1, man: 1.05, swarm: 0.95 },
+    point: { zone: 0.94, man: 1, swarm: 1.08 },
+    slot: { zone: 1.04, man: 1, swarm: 0.92 },
+    netFront: { zone: 1.03, man: 0.92, swarm: 0.97 },
   },
   /** Fähigkeiten des Angreifers je Spielweise (netFront: nur Stürmer) und der Abwehr je Form */
   OZ_W: {
@@ -252,7 +252,7 @@ export const C = {
     swarm: { defPositioning: 0.4, shotBlocking: 0.3, anticipation: 0.3 },
   },
   /** netFront: Kraftduell Stürmer gegen Verteidiger vor dem Tor (± Anteil Schussqualität) und Strafen-Gewicht des Angreifers je Aktion */
-  NF_Q: 0.15,
+  NF_Q: 0.12,
   NF_PENALTY: 0.3,
 } as const;
 
