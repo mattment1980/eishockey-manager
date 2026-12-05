@@ -59,6 +59,11 @@ export function shot(this: MatchSim, a: Side, q: Quality | 'reboundQ'): Next {
   if (q === 'turnover') qs += C.Q_TURNOVER_BONUS;
   qs *= 1 + C.ADV_QUALITY * Math.max(0, this.adv(a));
   if (this.ot3v3) qs *= C.OT_OPEN_ICE;
+  // Schusskraft: Schüsse von der blauen Linie (gegen den Schnitt beider Mannschaften auf dem Eis)
+  if (loc === 'point' && C.POINT_POWER) {
+    const avg = (this.group(a, cand, { shotPower: 1 }) + this.group(b, this.all(ob), { shotPower: 1 })) / 2;
+    qs *= 1 + C.POINT_POWER * ((sp.skater.shotPower * this.mult(a, shooter) - avg) / 100);
+  }
   // Block 1c: Paarung Angriffsdrittel gegen Abwehrform (Faktor auf die Qualität), netFront: Kraftduell vor dem Tor
   if (!rebound) {
     const f = C.OZ_Q[ta.offensiveZone][tb.defensiveZone] - 1;

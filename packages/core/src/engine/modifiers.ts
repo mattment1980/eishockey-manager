@@ -1,6 +1,6 @@
 /** Bewertungen: Leistungsfaktor je Spieler, Charakter-Effekte, Duelle, Zufallshilfen (Methoden der Spiel-Simulation, siehe match.ts) */
 import type { Player, SkaterAttribute } from '@ehm/schema';
-import { sigmoid } from '../rng.ts';
+import { sigmoid, clamp } from '../rng.ts';
 import { weightedSkater, formMoraleMod, capMod } from '../ratings.ts';
 import { C } from './constants.ts';
 import type { Side } from './types.ts';
@@ -64,7 +64,13 @@ export function scoreEffect(this: MatchSim, a: Side): number {
   const diff = this.score[a] - this.score[1 - a];
   if (diff === 0) return 1;
   // Kantersieg (M-07): ab 4 Toren Vorsprung nimmt der Führende Tempo raus, der Rückstand resigniert
-  if (Math.abs(diff) > 3) return diff > 0 ? 1 - C.BLOWOUT_LEAD : 1 - C.BLOWOUT_TRAIL;
+  if (Math.abs(diff) > 3) {
+    if (diff > 0) return 1 - C.BLOWOUT_LEAD;
+    // Führungsspieler halten die Mannschaft zusammen: weniger Resignation, je mehr Führung auf dem Eis (gegen den Schnitt beider Teams)
+    const b = (1 - a) as Side;
+    const lead = this.group(a, this.all(this.onIce(a)), { leadership: 1 }) - (this.group(a, this.all(this.onIce(a)), { leadership: 1 }) + this.group(b, this.all(this.onIce(b)), { leadership: 1 })) / 2;
+    return 1 - C.BLOWOUT_TRAIL * clamp(1 - C.LEAD_RESIST * (lead / 20), 0, 1.5);
+  }
   const late = this.period === 3 ? 1 : 0.5;
   return diff < 0 ? 1 + C.SCORE_EFFECT_TRAIL * late : 1 - C.SCORE_EFFECT_LEAD * late;
 }

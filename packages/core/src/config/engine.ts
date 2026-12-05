@@ -174,7 +174,7 @@ export const C = {
   // --- Block 1c (05.12.2026): Taktik muss zum Kader passen – Paarungen statt Zuschläge (Konzept im Projekt `taktik-konzept.md`) ---
   /** Schärfe der Phasen-Duelle (Aufbau, Einstieg, Zweikampf, Angriffsdrittel): Logit je 20 Punkte Unterschied der beteiligten
    *  Fähigkeiten. Vorher galt `K` (0,06) – Tempo, Technik, Kraft wirkten kaum. Spanne 0,06–0,4 */
-  K_DUEL: 0.09,
+  K_DUEL: 0.07,
   /** Beherrschung je Einstellung (0–100): unter MASTERY_FULL wirkt die eigene Wahl nur anteilig (bei MASTERY_LOW halb) und kostet
    *  zusätzlich MASTERY_PEN Logit in der Phase (linear von MASTERY_FULL bis 35); ab MASTERY_BONUS bis 100 bis zu +MASTERY_TOP Wirkung */
   MASTERY_LOW: 50,
@@ -206,11 +206,11 @@ export const C = {
   },
   /** Fähigkeiten, die den jeweiligen Aufbau tragen (boards: Flügel, sonst Verteidiger + Center) */
   BO_W: {
-    short: { passing: 0.4, hockeyIQ: 0.3, skating: 0.15, puckHandling: 0.15 },
-    d2d: { passing: 0.45, agility: 0.35, hockeyIQ: 0.2 },
-    boards: { strength: 0.4, workRate: 0.35, puckHandling: 0.25 },
-    stretch: { passing: 0.6, hockeyIQ: 0.4 },
-    carry: { skating: 0.45, puckHandling: 0.4, agility: 0.15 },
+    short: { passing: 0.6, hockeyIQ: 0.4 },
+    d2d: { passing: 0.5, agility: 0.5 },
+    boards: { strength: 0.6, workRate: 0.4 },
+    stretch: { passing: 0.7, hockeyIQ: 0.3 },
+    carry: { skating: 0.5, puckHandling: 0.5 },
   },
   /** Steilpass: Konter gelingt eher, wenn die Stürmer schneller sind als die gegnerischen Verteidiger (Faktor 0–2 auf die Konterchance) */
   STRETCH_SPEED: 1,
@@ -222,14 +222,18 @@ export const C = {
   ENTRY_CTRL_COST: 0.15,
   ENTRY_GAP: { tight: 0.3, medium: 0, loose: -0.3 },
   /** Fähigkeiten der Abwehr gegen kontrollierte Einstiege (Trap: Verteidiger + Stürmer) */
-  W_TRAP: { defPositioning: 0.3, anticipation: 0.3, agility: 0.2, skating: 0.2 },
+  W_TRAP: { anticipation: 0.5, agility: 0.5 },
+  /** Fähigkeiten im Einstieg ohne Trap: Stürmer mit Scheibe gegen Verteidiger; Forechecking gegen den Aufbau (Block 1c: auf 2–3 entscheidende Fähigkeiten zugespitzt) */
+  W_CARRY: { skating: 0.5, puckHandling: 0.5 },
+  W_GAP: { defPositioning: 0.5, skating: 0.3, stickChecking: 0.2 },
+  W_FORECHECK: { workRate: 0.45, skating: 0.35, bodyChecking: 0.2 },
   /** Konterchance des Gegners nach misslungenem kontrolliertem Einstieg (vorher 0,2) */
   ENTRY_FAIL_RUSH: 0.5,
   /** Dump & Chase gegen Trap bzw. engen Abstand (Logit zugunsten des Angreifers): Scheibe landet hinter der Abwehr */
   DUMP_VS_FC: { '1-2-2': 0, '2-1-2': 0, leftWingLock: 0.1, '1-3-1': 0.1 },
   DUMP_VS_GAP: { tight: 0.05, medium: 0, loose: -0.15 },
-  W_DUMP_F: { skating: 0.3, strength: 0.25, workRate: 0.25, bodyChecking: 0.2 },
-  W_DUMP_D: { skating: 0.35, strength: 0.3, hockeyIQ: 0.2, agility: 0.15 },
+  W_DUMP_F: { skating: 0.5, strength: 0.5 },
+  W_DUMP_D: { skating: 0.5, strength: 0.5 },
   /** Schussrate in der ersten Aktion nach zurückerobertem Dump (vorher 0,6) */
   DUMP_FIRST_SHOT: 0.75,
 
@@ -251,30 +255,35 @@ export const C = {
   },
   /** Fähigkeiten des Angreifers je Spielweise (netFront: nur Stürmer) und der Abwehr je Form */
   OZ_W: {
-    cycle: { strength: 0.3, puckHandling: 0.3, stamina: 0.2, workRate: 0.2 },
-    point: { passing: 0.4, hockeyIQ: 0.3, puckHandling: 0.3 },
-    slot: { passing: 0.4, puckHandling: 0.35, agility: 0.25 },
-    netFront: { strength: 0.45, bodyChecking: 0.3, workRate: 0.25 },
+    cycle: { strength: 0.5, puckHandling: 0.5 },
+    point: { passing: 0.5, hockeyIQ: 0.5 },
+    slot: { passing: 0.5, agility: 0.5 },
+    netFront: { strength: 0.6, bodyChecking: 0.4 },
   },
   DZ_W: {
-    zone: { defPositioning: 0.4, stickChecking: 0.3, anticipation: 0.3 },
-    man: { strength: 0.35, skating: 0.25, stickChecking: 0.2, defPositioning: 0.2 },
-    swarm: { defPositioning: 0.4, shotBlocking: 0.3, anticipation: 0.3 },
+    zone: { defPositioning: 0.6, stickChecking: 0.4 },
+    man: { strength: 0.5, skating: 0.5 },
+    swarm: { defPositioning: 0.5, shotBlocking: 0.5 },
   },
   /** netFront: Kraftduell Stürmer gegen Verteidiger vor dem Tor (± Anteil Schussqualität) und Strafen-Gewicht des Angreifers je Aktion */
   NF_Q: 0.12,
 
   // Abwehrarbeit (K-06, Matthias 05.12.2026): starke Defensivspieler verhindern Chancen und machen sie schlechter.
   /** Schärfe der Abwehr-Duelle im Angriffsdrittel (Logit je 20 Punkte Abwehr gegen Angreifer, Gruppen OZ_W/DZ_W) */
-  K_DEF: 0.3,
+  K_DEF: 0.25,
   /** Weniger Abschlüsse: Faktor auf die Schussrate 1 − DEF_SHOT × Vorteil (Vorteil −1…+1). Spanne 0–1 */
-  DEF_SHOT: 0.4,
+  DEF_SHOT: 0.3,
   /** Schlechtere Positionen: Anteil Slot-Schüsse × exp(−DEF_SLOT × Vorteil). Spanne 0–1 */
   DEF_SLOT: 0.4,
   /** Bedrängnis beim Schuss: Abwehr auf dem Eis (Verteidiger doppelt) gegen den Schützen, Faktor 1 − DEF_PRESS × Vorteil auf die Qualität */
   DEF_PRESS: 0.15,
   W_PRESS: { defPositioning: 0.4, stickChecking: 0.35, strength: 0.25 },
-  W_ESCAPE: { puckHandling: 0.4, agility: 0.35, strength: 0.25 },
+  W_ESCAPE: { puckHandling: 0.4, agility: 0.35, composure: 0.25 },
+  /** Schusskraft: Schüsse von der blauen Linie werden mit mehr Wucht gefährlicher (Qualität × 1 + POINT_POWER × (Schusskraft − Schnitt des Spiels) / 100) */
+  POINT_POWER: 0.6,
+  /** Führung: Führungsspieler auf dem Eis verhindern, dass eine klar zurückliegende Mannschaft aufgibt (Anteil von BLOWOUT_TRAIL, der je 20 Punkte
+   *  Führung über dem Schnitt des Spiels wegfällt) */
+  LEAD_RESIST: 0.5,
   /** Blocken: Faktor 1 + DEF_BLOCK × (Blockfähigkeit − Schnitt beider Mannschaften) / 100 (ligaunabhängig; vorher 0,7 + 0,6 × Fähigkeit/200) */
   DEF_BLOCK: 0.8,
   /** Passqualität: Spanne des Faktors 1 ± DEF_PASS (vorher 0,8–1,2) und Duellschärfe K_DUEL statt K */

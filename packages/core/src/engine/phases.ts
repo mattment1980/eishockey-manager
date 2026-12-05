@@ -47,7 +47,7 @@ export function breakout(this: MatchSim, a: Side): Next {
   // Block 1c: Wer den Aufbau trägt, hängt von der Spielweise ab (Bande: Flügel; sonst Verteidiger + Center)
   const carriers = ta.breakout === 'boards' ? (oa.F.length ? oa.F : oa.D) : [...oa.D, ...oa.F.slice(0, 1)];
   const att = this.group(a, carriers, C.BO_W[ta.breakout]);
-  const def = this.group(b, ob.F, W.forecheck);
+  const def = this.group(b, ob.F, C.W_FORECHECK);
   const aggressive = tb.forecheck === '2-1-2' || tb.forecheckIntensity === 'aggressive';
   let mod = 0;
   mod -= C.FORECHECK_BREAKOUT[tb.forecheck];
@@ -103,10 +103,10 @@ export function neutral(this: MatchSim, a: Side, rush: boolean): Next {
   if (rush) return { k: 'offense', team: a, q: 'rush', n: 0 };
   const oa = this.onIce(a), ob = this.onIce(b);
   const ta = this.teams[a].tactics, tb = this.teams[b].tactics;
-  const carry = this.group(a, oa.F, W.carry);
+  const carry = this.group(a, oa.F, C.W_CARRY);
   // Block 1c: Trap (1-3-1, Left Wing Lock) stellt die neutrale Zone mit Verteidigern und Stürmern zu – wendige, kluge Spieler zählen
   const trap = C.ENTRY_TRAP[tb.forecheck] > 0;
-  const gap = trap ? this.group(b, [...ob.D, ...ob.F], C.W_TRAP) : this.group(b, ob.D, W.gap);
+  const gap = trap ? this.group(b, [...ob.D, ...ob.F], C.W_TRAP) : this.group(b, ob.D, C.W_GAP);
   const gapMod = this.matchup(C.ENTRY_GAP[tb.gap], b, 'gap', 'entry') + this.matchup(C.ENTRY_TRAP[tb.forecheck], b, 'forecheck', 'entry')
     + this.masteryPen(a, 'entry') - this.masteryPen(b, 'forecheck') + (ta.entry === 'controlled' ? C.ENTRY_CTRL_COST : 0) + (this.masteryEdge(b, 'gap') + this.masteryEdge(b, 'forecheck')) / 2;
   const relative = sigmoid(C.K_DUEL * ((carry - gap) / 20) - gapMod);
