@@ -165,6 +165,95 @@ export const C = {
   POS_FIT_C_TO_W: 0.96,
   POS_FIT_W_TO_C: 0.92,
   POS_FIT_CROSS: 0.85,
+
+  // --- Block 1c (05.12.2026): Taktik muss zum Kader passen – Paarungen statt Zuschläge (Konzept im Projekt `taktik-konzept.md`) ---
+  /** Schärfe der Phasen-Duelle (Aufbau, Einstieg, Zweikampf, Angriffsdrittel): Logit je 20 Punkte Unterschied der beteiligten
+   *  Fähigkeiten. Vorher galt `K` (0,06) – Tempo, Technik, Kraft wirkten kaum. Spanne 0,06–0,4 */
+  K_DUEL: 0.06,
+  /** Beherrschung je Einstellung (0–100): unter MASTERY_FULL wirkt die eigene Wahl nur anteilig (bei MASTERY_LOW halb) und kostet
+   *  zusätzlich MASTERY_PEN Logit in der Phase (linear von MASTERY_FULL bis 35); ab MASTERY_BONUS bis 100 bis zu +MASTERY_TOP Wirkung */
+  MASTERY_LOW: 50,
+  MASTERY_FULL: 65,
+  MASTERY_BONUS: 80,
+  MASTERY_TOP: 0.1,
+  MASTERY_PEN: 0.35,
+  /** Beherrschung, wenn die Spieleingabe keine Eingespieltheit mitbringt (Testspiele ohne Verein) */
+  MASTERY_NO_DATA: 75,
+
+  // Aufbau (breakout) gegen Forechecking-System und -Intensität des Gegners (Logit, + hilft dem Aufbauenden)
+  BO_BASE: { short: 0, d2d: 0, boards: 0.3, stretch: -0.25, carry: 0 },
+  BO_VS_FC: {
+    short: { '1-2-2': 0, '2-1-2': -0.3, leftWingLock: 0.1, '1-3-1': 0.1 },
+    d2d: { '1-2-2': 0, '2-1-2': 0.35, leftWingLock: -0.3, '1-3-1': -0.35 },
+    boards: { '1-2-2': 0, '2-1-2': 0.2, leftWingLock: -0.25, '1-3-1': -0.3 },
+    stretch: { '1-2-2': 0, '2-1-2': 0.25, leftWingLock: -0.2, '1-3-1': -0.3 },
+    carry: { '1-2-2': 0, '2-1-2': -0.1, leftWingLock: -0.3, '1-3-1': -0.35 },
+  },
+  BO_VS_INT: {
+    short: { passive: 0.2, normal: 0, aggressive: -0.3 },
+    d2d: { passive: 0, normal: 0, aggressive: 0.1 },
+    boards: { passive: -0.1, normal: 0, aggressive: 0.3 },
+    stretch: { passive: -0.3, normal: 0, aggressive: 0.3 },
+    carry: { passive: 0.3, normal: 0, aggressive: -0.2 },
+  },
+  /** Fähigkeiten, die den jeweiligen Aufbau tragen (boards: Flügel, sonst Verteidiger + Center) */
+  BO_W: {
+    short: { passing: 0.4, hockeyIQ: 0.3, skating: 0.15, puckHandling: 0.15 },
+    d2d: { passing: 0.45, agility: 0.35, hockeyIQ: 0.2 },
+    boards: { strength: 0.4, workRate: 0.35, puckHandling: 0.25 },
+    stretch: { passing: 0.6, hockeyIQ: 0.4 },
+    carry: { skating: 0.45, puckHandling: 0.4, agility: 0.15 },
+  },
+  /** Steilpass: Konter gelingt eher, wenn die Stürmer schneller sind als die gegnerischen Verteidiger (Faktor 0–2 auf die Konterchance) */
+  STRETCH_SPEED: 1,
+
+  // Einstieg ins Angriffsdrittel
+  /** Trap (Neutralzonen-Falle) gegen kontrollierte Einstiege: Logit zugunsten der Abwehr; die Stürmer der Trap helfen mit */
+  ENTRY_TRAP: { '1-2-2': 0, '2-1-2': -0.1, leftWingLock: 0.4, '1-3-1': 0.5 },
+  ENTRY_GAP: { tight: 0.3, medium: 0, loose: -0.3 },
+  /** Fähigkeiten der Abwehr gegen kontrollierte Einstiege (Trap: Verteidiger + Stürmer) */
+  W_TRAP: { defPositioning: 0.3, anticipation: 0.3, agility: 0.2, skating: 0.2 },
+  /** Konterchance des Gegners nach misslungenem kontrolliertem Einstieg (vorher 0,2) */
+  ENTRY_FAIL_RUSH: 0.3,
+  /** Dump & Chase gegen Trap bzw. engen Abstand (Logit zugunsten des Angreifers): Scheibe landet hinter der Abwehr */
+  DUMP_VS_FC: { '1-2-2': 0, '2-1-2': 0, leftWingLock: 0.35, '1-3-1': 0.4 },
+  DUMP_VS_GAP: { tight: 0.3, medium: 0, loose: -0.25 },
+  W_DUMP_F: { skating: 0.3, strength: 0.25, workRate: 0.25, bodyChecking: 0.2 },
+  W_DUMP_D: { skating: 0.35, strength: 0.3, hockeyIQ: 0.2, agility: 0.15 },
+  /** Schussrate in der ersten Aktion nach zurückerobertem Dump (vorher 0,6) */
+  DUMP_FIRST_SHOT: 0.75,
+
+  // Angriffsdrittel (offensiveZone) gegen Abwehrform (defensiveZone)
+  OZ_RATE: { cycle: 0.9, point: 1.2, slot: 1.0, netFront: 1.0 },
+  /** Logit auf Scheibenverluste des Angreifers (+ = mehr Verluste) */
+  OZ_TURN: {
+    cycle: { zone: 0.05, man: -0.25, swarm: 0.3 },
+    point: { zone: 0.1, man: 0.1, swarm: 0 },
+    slot: { zone: 0, man: 0.15, swarm: 0.35 },
+    netFront: { zone: -0.05, man: 0.25, swarm: 0.2 },
+  },
+  /** Faktor auf die Schussqualität */
+  OZ_Q: {
+    cycle: { zone: 1, man: 1.08, swarm: 0.92 },
+    point: { zone: 0.9, man: 1, swarm: 1.15 },
+    slot: { zone: 1.1, man: 1, swarm: 0.88 },
+    netFront: { zone: 1.08, man: 0.9, swarm: 0.95 },
+  },
+  /** Fähigkeiten des Angreifers je Spielweise (netFront: nur Stürmer) und der Abwehr je Form */
+  OZ_W: {
+    cycle: { strength: 0.3, puckHandling: 0.3, stamina: 0.2, workRate: 0.2 },
+    point: { passing: 0.4, hockeyIQ: 0.3, puckHandling: 0.3 },
+    slot: { passing: 0.4, puckHandling: 0.35, agility: 0.25 },
+    netFront: { strength: 0.45, bodyChecking: 0.3, workRate: 0.25 },
+  },
+  DZ_W: {
+    zone: { defPositioning: 0.4, stickChecking: 0.3, anticipation: 0.3 },
+    man: { strength: 0.35, skating: 0.25, stickChecking: 0.2, defPositioning: 0.2 },
+    swarm: { defPositioning: 0.4, shotBlocking: 0.3, anticipation: 0.3 },
+  },
+  /** netFront: Kraftduell Stürmer gegen Verteidiger vor dem Tor (± Anteil Schussqualität) und Strafen-Gewicht des Angreifers je Aktion */
+  NF_Q: 0.15,
+  NF_PENALTY: 0.3,
 } as const;
 
 /** Automatische Aufstellung durch den Co-Trainer (S-20, `autoMatchplan` und Ausfall-Ersatz in `lineup.ts`) */

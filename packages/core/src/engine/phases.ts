@@ -44,15 +44,19 @@ export function breakout(this: MatchSim, a: Side): Next {
   if (!this.advance(this.dt(C.T_BREAKOUT))) return { k: 'end' };
   const oa = this.onIce(a), ob = this.onIce(b);
   const ta = this.teams[a].tactics, tb = this.teams[b].tactics;
-  const carriers = [...oa.D, ...oa.F.slice(0, 1)];
-  let att = this.group(a, carriers, W.breakout);
-  if (ta.breakout === 'carry') att = att * 0.6 + this.group(a, oa.D, W.carry) * 0.4;
+  // Block 1c: Wer den Aufbau trägt, hängt von der Spielweise ab (Bande: Flügel; sonst Verteidiger + Center)
+  const carriers = ta.breakout === 'boards' ? (oa.F.length ? oa.F : oa.D) : [...oa.D, ...oa.F.slice(0, 1)];
+  const att = this.group(a, carriers, C.BO_W[ta.breakout]);
   const def = this.group(b, ob.F, W.forecheck);
   const aggressive = tb.forecheck === '2-1-2' || tb.forecheckIntensity === 'aggressive';
   let mod = 0;
   mod -= C.FORECHECK_BREAKOUT[tb.forecheck];
   mod -= C.INTENSITY_BREAKOUT[tb.forecheckIntensity];
-  mod += ({ short: 0, d2d: aggressive ? 0.2 : 0, boards: 0.3, stretch: -0.25, carry: 0 } as const)[ta.breakout];
+  mod += C.BO_BASE[ta.breakout];
+  // Paarung Aufbau gegen Forechecking (System über die Beherrschung skaliert; Intensität ist frei und wirkt sofort)
+  mod += this.matchup(C.BO_VS_FC[ta.breakout][tb.forecheck], a, 'breakout', 'forecheck');
+  mod += C.BO_VS_INT[ta.breakout][tb.forecheckIntensity] * (C.BO_VS_INT[ta.breakout][tb.forecheckIntensity] > 0 ? this.masteryScale(a, 'breakout') : 1);
+  mod += this.masteryPen(b, 'forecheck') - this.masteryPen(a, 'breakout');
   mod += C.ADV_BREAKOUT * this.adv(a);
   this.ts[a].breakouts++;
   this.penaltyCheck(b, ob, 0.8);
@@ -66,7 +70,9 @@ export function breakout(this: MatchSim, a: Side): Next {
     this.ts[a].breakoutsClean++;
     this.emit('breakout', a, {}, 'clean');
     if (this.teams[b].goaliePulled && this.rng.chance(C.EMPTY_NET_ATTEMPT)) return this.emptyNetShot(a);
-    const rushChance = ((ta.breakout === 'stretch' ? C.STRETCH_RUSH : C.BASE_RUSH) + (aggressive ? C.AGGRESSIVE_RUSH_AGAINST : 0)) * (tb.forecheckIntensity === 'passive' ? C.PASSIVE_RUSH_AGAINST : 1);
+    let rushChance = ((ta.breakout === 'stretch' ? C.STRETCH_RUSH : C.BASE_RUSH) + (aggressive ? C.AGGRESSIVE_RUSH_AGAINST : 0)) * (tb.forecheckIntensity === 'passive' ? C.PASSIVE_RUSH_AGAINST : 1);
+    // Steilpass: schnelle Stürmer gegen langsame Verteidiger
+    if (ta.breakout === 'stretch' && C.STRETCH_SPEED) rushChance *= 1 + C.STRETCH_SPEED * (2 * sigmoid(C.K_DUEL * ((this.group(a, oa.F, { skating: 1 }) - this.group(b, ob.D, { skating: 1 })) / 20)) - 1);
     if (this.rng.chance(rushChance)) {
       this.emit('entry', a, {}, 'rush');
       return { k: 'offense', team: a, q: 'rush', n: 0 };
@@ -98,11 +104,12 @@ export function neutral(this: MatchSim, a: Side, rush: boolean): Next {
   const oa = this.onIce(a), ob = this.onIce(b);
   const ta = this.teams[a].tactics, tb = this.teams[b].tactics;
   const carry = this.group(a, oa.F, W.carry);
-  let gap = this.group(b, ob.D, W.gap);
-  let gapMod = ({ tight: 0.3, medium: 0, loose: -0.3 } as const)[tb.gap];
-  if (tb.forecheck === '1-3-1') gapMod += 0.25;
-  if (tb.forecheck === 'leftWingLock') gapMod += 0.15;
-  const relative = sigmoid(C.K * ((carry - gap) / 20) - gapMod);
+  // Block 1c: Trap (1-3-1, Left Wing Lock) stellt die neutrale Zone mit Verteidigern und Stürmern zu – wendige, kluge Spieler zählen
+  const trap = C.ENTRY_TRAP[tb.forecheck] > 0;
+  const gap = trap ? this.group(b, [...ob.D, ...ob.F], C.W_TRAP) : this.group(b, ob.D, W.gap);
+  const gapMod = this.matchup(C.ENTRY_GAP[tb.gap], b, 'gap', 'entry') + this.matchup(C.ENTRY_TRAP[tb.forecheck], b, 'forecheck', 'entry')
+    + this.masteryPen(a, 'entry') - this.masteryPen(b, 'forecheck');
+  const relative = sigmoid(C.K_DUEL * ((carry - gap) / 20) - gapMod);
   const pControlled = ta.entry === 'controlled' ? 0.8 : ta.entry === 'dump' ? 0.2 : 0.3 + 0.5 * relative;
   if (this.rng.chance(pControlled)) {
     this.ts[a].entriesControlled++;
@@ -120,7 +127,7 @@ export function neutral(this: MatchSim, a: Side, rush: boolean): Next {
       this.ps.get(giver)!.giveaways++; this.ts[a].giveaways++;
       this.ps.get(taker)!.takeaways++; this.ts[b].takeaways++;
       this.emit('entry', a, { giver, taker }, 'turnover');
-      return { k: 'neutral', team: b, rush: this.rng.chance(0.2) };
+      return { k: 'neutral', team: b, rush: this.rng.chance(C.ENTRY_FAIL_RUSH) };
     }
     if (r < 0.8) {
       this.emit('entry', a, {}, 'offside');
@@ -129,9 +136,11 @@ export function neutral(this: MatchSim, a: Side, rush: boolean): Next {
   }
   // Dump & Chase
   this.ts[a].dumpIns++;
-  const battleA = this.group(a, oa.F, W.battle);
-  const retrieveB = this.group(b, ob.D, { ...W.battle, hockeyIQ: 0.2, skating: 0.2 });
-  const aggr = ta.forecheckIntensity === 'aggressive' ? 0.2 : ta.forecheckIntensity === 'passive' ? -0.2 : 0;
+  const battleA = this.group(a, oa.F, C.W_DUMP_F);
+  const retrieveB = this.group(b, ob.D, C.W_DUMP_D);
+  // Block 1c: Scheibe hinter die Trap bzw. den eng stehenden Verteidiger
+  const aggr = (ta.forecheckIntensity === 'aggressive' ? 0.2 : ta.forecheckIntensity === 'passive' ? -0.2 : 0)
+    + (ta.entry === 'dump' ? this.matchup(C.DUMP_VS_FC[tb.forecheck] + C.DUMP_VS_GAP[tb.gap], a, 'entry', 'gap') - this.masteryPen(a, 'entry') : 0);
   this.penaltyCheck(a, oa, 0.6);
   if (this.lastPenaltyNow) return this.afterPenalty();
   const phys = C.PHYS_BATTLE[ta.physicality] - C.PHYS_BATTLE[tb.physicality];
@@ -169,15 +178,21 @@ export function offense(this: MatchSim, a: Side, q: Quality, n: number): Next {
   this.penaltyCheck(b, ob, 1);
   if (this.lastPenaltyNow) return this.afterPenalty();
 
-  const cycle = this.group(a, this.all(oa), W.cycle);
-  const dz = this.group(b, this.all(ob), W.dzone);
-  const dzMod = ({ zone: 0, man: 0.1, swarm: 0.2 } as const)[tb.defensiveZone];
+  // Block 1c: Spielweise im Angriffsdrittel gegen Abwehrform – Fähigkeiten je Spielweise bzw. Form
+  const oz = ta.offensiveZone, dzf = tb.defensiveZone;
+  const cycle = this.group(a, oz === 'netFront' && oa.F.length ? oa.F : this.all(oa), C.OZ_W[oz]);
+  const dz = this.group(b, this.all(ob), C.DZ_W[dzf]);
+  const dzMod = -this.matchup(-C.OZ_TURN[oz][dzf], a, 'offensiveZone', 'defensiveZone') + this.masteryPen(a, 'offensiveZone') - this.masteryPen(b, 'defensiveZone');
+  if (oz === 'netFront' && C.NF_PENALTY) {
+    this.penaltyCheck(a, oa, C.NF_PENALTY);
+    if (this.lastPenaltyNow) return this.afterPenalty();
+  }
   const tempo = C.TEMPO_SHOT[ta.tempo];
-  const ozMult = ({ cycle: 0.95, point: 1.25, slot: 1.0, netFront: 1.05 } as const)[ta.offensiveZone];
+  const ozMult = C.OZ_RATE[oz];
   const adv = this.adv(a);
   const open = this.ot3v3 ? C.OT_OPEN_ICE : 1;
   const scoreFx = this.scoreEffect(a);
-  const pShotBase = C.SHOT_PER_ACTION * tempo * ozMult * (q === 'dump' && n === 0 ? 0.6 : 1) * (1 + C.ADV_SHOT_RATE * adv) * open * scoreFx;
+  const pShotBase = C.SHOT_PER_ACTION * tempo * ozMult * (q === 'dump' && n === 0 ? C.DUMP_FIRST_SHOT : 1) * (1 + C.ADV_SHOT_RATE * adv) * open * scoreFx;
   let stShot = 1, stTurn = 0;
   if (adv > 0) {
     const pp = this.teams[a].plan.specialTeams?.ppFormation ?? 'umbrella';
@@ -188,7 +203,7 @@ export function offense(this: MatchSim, a: Side, q: Quality, n: number): Next {
     if (pk === 'aggressive') stTurn += 0.3;
     if (pk === 'box') stShot *= 0.95;
   }
-  const pTurn = sigmoid(C.K * ((dz - cycle) / 20) + logit(C.TURNOVER_BASE) + dzMod + stTurn + (ta.offensiveZone === 'slot' ? 0.15 : 0) + C.TEMPO_TURNOVER[ta.tempo] - (a === 0 ? this.home : -this.home) - C.DAY_FORM_POSSESSION * (this.dayForm[a] - this.dayForm[b]) - C.ADV_TURNOVER * adv);
+  const pTurn = sigmoid(C.K_DUEL * ((dz - cycle) / 20) + logit(C.TURNOVER_BASE) + dzMod + stTurn + C.TEMPO_TURNOVER[ta.tempo] - (a === 0 ? this.home : -this.home) - C.DAY_FORM_POSSESSION * (this.dayForm[a] - this.dayForm[b]) - C.ADV_TURNOVER * adv);
   const pShot = pShotBase * stShot;
   const r = this.rng.next();
   if (r < C.STOPPAGE_PER_ACTION) return { k: 'faceoff', defTeam: b };

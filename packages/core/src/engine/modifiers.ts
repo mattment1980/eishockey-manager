@@ -4,7 +4,9 @@ import { sigmoid } from '../rng.ts';
 import { weightedSkater, formMoraleMod, capMod } from '../ratings.ts';
 import { C } from './constants.ts';
 import type { Side } from './types.ts';
-import type { OnIce } from './state.ts';
+import { sideInput, type OnIce } from './state.ts';
+import { FAM_DEFAULT } from '../config/training.ts';
+import type { Tactics } from '@ehm/schema';
 import type { MatchSim } from './match.ts';
 
 export function mult(this: MatchSim, side: Side, id: string): number {
@@ -80,7 +82,36 @@ export function all(this: MatchSim, o: OnIce): string[] {
 export function duel(this: MatchSim, attSide: Side, att: number, def: number, base: number, mod = 0): number {
   const home = attSide === 0 ? this.home : -this.home;
   const form = C.DAY_FORM_POSSESSION * (this.dayForm[attSide] - this.dayForm[1 - attSide]);
-  return sigmoid(C.K * ((att - def) / 20) + base + mod + home + form);
+  return sigmoid(C.K_DUEL * ((att - def) / 20) + base + mod + home + form);
+}
+
+/** Beherrschung (0–100) der aktuell gespielten Einstellung `key` einer Seite (Eingespieltheit „key:wert“) */
+export function mastery(this: MatchSim, side: Side, key: keyof Tactics): number {
+  const rec = sideInput(this.input, side).familiarity;
+  if (!rec) return C.MASTERY_NO_DATA;
+  return rec[`${key}:${this.teams[side].tactics[key]}`] ?? FAM_DEFAULT;
+}
+
+/** Anteil, mit dem eine taktische Wahl wirkt: unter MASTERY_LOW halb, bis MASTERY_FULL voll, darüber bis +MASTERY_TOP */
+export function masteryScale(this: MatchSim, side: Side, key: keyof Tactics): number {
+  const m = this.mastery(side, key);
+  if (m >= C.MASTERY_BONUS) return 1 + C.MASTERY_TOP * Math.min(1, (m - C.MASTERY_BONUS) / (100 - C.MASTERY_BONUS));
+  if (m >= C.MASTERY_FULL) return 1;
+  if (m <= C.MASTERY_LOW) return 0.5;
+  return 0.5 + 0.5 * ((m - C.MASTERY_LOW) / (C.MASTERY_FULL - C.MASTERY_LOW));
+}
+
+/** Logit-Abzug in einer Phase, wenn eine Einstellung kaum beherrscht wird (0 ab MASTERY_FULL, MASTERY_PEN bei 35) */
+export function masteryPen(this: MatchSim, side: Side, key: keyof Tactics): number {
+  const m = this.mastery(side, key);
+  return m >= C.MASTERY_FULL ? 0 : C.MASTERY_PEN * Math.min(1.5, (C.MASTERY_FULL - m) / (C.MASTERY_FULL - 35));
+}
+
+/** Paarungswert `v` (+ = gut für die Seite `forSide`): positive Anteile skaliert mit deren Beherrschung von `keyFor`,
+ *  negative mit der Beherrschung des Gegners von `keyAgainst` */
+export function matchup(this: MatchSim, v: number, forSide: Side, keyFor: keyof Tactics, keyAgainst: keyof Tactics): number {
+  if (v === 0) return 0;
+  return v > 0 ? v * this.masteryScale(forSide, keyFor) : v * this.masteryScale((1 - forSide) as Side, keyAgainst);
 }
 
 export function pickWeighted(this: MatchSim, side: Side, ids: string[], fn: (p: Player) => number): string {

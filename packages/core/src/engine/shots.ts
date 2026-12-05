@@ -57,8 +57,15 @@ export function shot(this: MatchSim, a: Side, q: Quality | 'reboundQ'): Next {
   if (q === 'turnover') qs += C.Q_TURNOVER_BONUS;
   qs *= 1 + C.ADV_QUALITY * Math.max(0, this.adv(a));
   if (this.ot3v3) qs *= C.OT_OPEN_ICE;
-  if (loc === 'point' && ta.offensiveZone === 'netFront') qs += 0.012;
-  if (loc === 'point' && tb.defensiveZone === 'swarm') qs += 0.01;
+  // Block 1c: Paarung Angriffsdrittel gegen Abwehrform (Faktor auf die Qualität), netFront: Kraftduell vor dem Tor
+  if (!rebound) {
+    const f = C.OZ_Q[ta.offensiveZone][tb.defensiveZone] - 1;
+    qs *= 1 + this.matchup(f, a, 'offensiveZone', 'defensiveZone');
+    if (ta.offensiveZone === 'netFront' && C.NF_Q && oa.F.length && ob.D.length) {
+      const edge = 2 * sigmoid(C.K_DUEL * ((this.group(a, oa.F, { strength: 0.6, bodyChecking: 0.4 }) - this.group(b, ob.D, { strength: 0.6, defPositioning: 0.4 })) / 20)) - 1;
+      qs *= 1 + C.NF_Q * edge;
+    }
+  }
   if (this.adv(a) > 0) {
     if ((tmA.plan.specialTeams?.ppFormation ?? 'umbrella') === 'spread') qs *= 1.1;
     if ((tmB.plan.specialTeams?.pkFormation ?? 'box') === 'box') qs *= 0.93;
