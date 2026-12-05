@@ -1,4 +1,4 @@
-import { policyOf, rosterOf } from '@ehm/core';
+import { policyOf, rosterOf, refreshAiStyles, styleTactics } from '@ehm/core';
 import { ensureAcademy } from './academy.ts';
 import {
   SCHEMA_VERSION, SKATER_ATTRIBUTES, GOALIE_ATTRIBUTES,
@@ -6,7 +6,7 @@ import {
   type SkaterAttribute, type GoalieAttribute, type StaffRole, type Manager, type League,
 } from '@ehm/schema';
 import { askingSalary, ROLE_MAIN, STAFF_QUALITY, staffQualityFor, SALARY, salaryOn, strengthPayFactor, SPONSOR_WORK, AI_BUSINESS, beginSeasonFinances, hash01, payFactorOf, Rng, clamp, autoMatchplan, beginSeason, seedChemistry, seedFamiliarity, seedDevRef, staffSalary, ensureSponsors, ensureStadium, perkCost, startFanBase, cityClassOf, CATCHMENT, ST, newFace, dedupeFaces, DIRECTOR, levelOfClub } from '@ehm/core';
-import { DEFAULT_TACTICS, EMPTY_MARKET, makeContract, TrainingSchema, ClubBackerSchema, ClubAcademySchema, ClubEventsSchema, ClubSponsorsSchema, ClubStadiumSchema, ClubVenueSchema, ClubBusinessSchema, ClubMagazineSchema, type Tactics } from '@ehm/schema';
+import { EMPTY_MARKET, makeContract, TrainingSchema, ClubBackerSchema, ClubAcademySchema, ClubEventsSchema, ClubSponsorsSchema, ClubStadiumSchema, ClubVenueSchema, ClubBusinessSchema, ClubMagazineSchema } from '@ehm/schema';
 import { NAMES, IMPORT_ORIGINS } from './names.ts';
 import { COUNTRY_DE, CLUBS_DEL2_MODEL, BUDGET_BY_PROFILE, type ClubTemplate } from './del2.ts';
 import { ALL_LEAGUES, CLUBS_L1, CLUBS_L3N, CLUBS_L3S, LEAGUE_1, LEAGUE_2, LEAGUE_3N, LEAGUE_3S, LEVEL_IMPORTS, LEVEL_QUALITY, REGION_L2 } from './leagueSystem.ts';
@@ -46,15 +46,6 @@ const STAFF_TRAITS: TraitId[] = ['disziplinfanatiker', 'spielerversteher', 'moti
 
 const r200 = (v: number) => clamp(Math.round(v), 1, 200);
 
-/** Spielstile der KI-Trainer, damit sich die Gegner unterschiedlich anfühlen. */
-const TACTIC_STYLES: (() => Tactics)[] = [
-  () => ({ ...DEFAULT_TACTICS }),
-  () => ({ ...DEFAULT_TACTICS, forecheck: '2-1-2', forecheckIntensity: 'aggressive', tempo: 'high', entry: 'controlled' }),
-  () => ({ ...DEFAULT_TACTICS, forecheck: '1-3-1', forecheckIntensity: 'passive', gap: 'loose', tempo: 'slow', breakout: 'boards' }),
-  () => ({ ...DEFAULT_TACTICS, physicality: 'hard', entry: 'dump', offensiveZone: 'netFront', forecheckIntensity: 'aggressive' }),
-  () => ({ ...DEFAULT_TACTICS, forecheck: 'leftWingLock', offensiveZone: 'point', defensiveZone: 'swarm' }),
-  () => ({ ...DEFAULT_TACTICS, breakout: 'stretch', offensiveZone: 'slot', gap: 'tight', tempo: 'high' }),
-];
 
 /** Faktor für die Stärkeunterschiede zwischen den Vereinen (1 = Vorlagenwerte) */
 export const LEAGUE_SPREAD = 0.6;
@@ -137,7 +128,7 @@ export class WorldGenerator {
     prepared: null,
       youth: null,
     };
-    return beginSeason(ensureStadium(seedDevRef(seedFamiliarity(seedChemistry(base, () => this.rng.next())))), this.opts.seed);
+    return beginSeason(ensureStadium(seedDevRef(seedFamiliarity(seedChemistry(refreshAiStyles(base, (ids) => this.rng.pick(ids)), () => this.rng.next())))), this.opts.seed);
   }
 
   /** Verein mit Kader, Staff und Manager erzeugen (Stärke und Etat nach Ligastufe) */
@@ -205,7 +196,7 @@ export class WorldGenerator {
       agents: { calls: [] },
     };
     const slots = league.rules?.importSlotsGame ?? COUNTRY_DE.rules.importSlotsGame;
-    club.matchplan = autoMatchplan(roster, { countryCode: COUNTRY_DE.code, importSlotsGame: slots, tactics: this.rng.pick(TACTIC_STYLES)() });
+    club.matchplan = autoMatchplan(roster, { countryCode: COUNTRY_DE.code, importSlotsGame: slots, tactics: styleTactics('standard') }); // K-06: Stil nach Kader wählt refreshAiStyles, wenn alle Kader stehen
     return club;
   }
 

@@ -1,7 +1,7 @@
 import type { World, Player, News, Position } from '@ehm/schema';
 import { makeContract, EMPTY_MARKET } from '@ehm/schema';
 import {
-  Rng, overall, toDisplay, ageOn, beginSeason, seedChemistry, refreshLineup, standardTerms, contractCost, TARGET,
+  Rng, overall, toDisplay, ageOn, beginSeason, refreshAiStyles, seedChemistry, refreshLineup, standardTerms, contractCost, TARGET,
   dedupeRosterFaces, PROMOTION, regionOf, restructureFailures, DEBT, AI_MONEY, FREE_AGENTS, releasePlayer, releaseFee, scarcityUpdate, fansChange, MARKET_VALUE, marketPriceUpdate, addNews, myNews, marketSalary, archiveSeason, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium, clubOf, rosterOf } from '@ehm/core';
 import type { Club, League } from '@ehm/schema';
 import { NEWCOMER_CITIES, NEWCOMER_COLORS, NEWCOMER_NICKS, REAL_COMBOS, STRONG_IMPORTS, FRESH_LEVELS } from './leagueSystem.ts';
@@ -380,7 +380,8 @@ function startNewSeason(t: Transition, w: World): World {
   const { world, next, human } = t;
   // Neue Vereine aus der Regionalliga: Startverträge in ihren Gehaltsrahmen einpassen (wie beim Weltaufbau)
   const newClubs = new Set(w.clubs.filter((c) => !world.clubs.some((x) => x.id === c.id)).map((c) => c.id));
-  const started = beginSeason(w, w.seed + next);
+  // K-06: KI-Vereine prüfen ihren Spielstil am neuen Kader
+  const started = beginSeason(refreshAiStyles(w), w.seed + next);
   const fitted = newClubs.size ? fitClubsToMoney(started, newClubs) : started;
   // Marktpreise je Leistungsklasse: Angebot und Nachfrage (freies Geld der Ligen)
   const mp = marketPriceUpdate(fitted);

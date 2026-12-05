@@ -11,7 +11,7 @@ export const C = {
   /** Wirkung Schütze vs. Torhüter auf die Torwahrscheinlichkeit. Spanne 0,05–0,2; M-05: 0,15 → 0,06 */
   /** Block 1c: Torformel getrennt nach Schütze und Torhüter (Logit je 20 Punkte über 100; vorher gemeinsam K_SHOT 0,06 auf Schütze − Torhüter).
    *  Schärfere Phasen-Duelle (K_DUEL) heben die Stärkewirkung – ausgeglichen über den Schützen, der Torhüter bleibt wichtig (O-08) */
-  K_SHOOTER: 0.06,
+  K_SHOOTER: 0.03,
   K_GOALIE: 0.06,
   /** Tagesform je Team (Standardabweichung, Logit). Balancing B-6 (05.12.2026, Wunsch Matthias: mehr Überraschungen) 0,08 → 0,11:
    *  Siegchance bei +1 Stärke L1 63,6 → 62,9 %; 0,14 hebt die Kantersiege wieder (L3 8,3 %). Spanne 0–0,2 */
@@ -172,7 +172,7 @@ export const C = {
   // --- Block 1c (05.12.2026): Taktik muss zum Kader passen – Paarungen statt Zuschläge (Konzept im Projekt `taktik-konzept.md`) ---
   /** Schärfe der Phasen-Duelle (Aufbau, Einstieg, Zweikampf, Angriffsdrittel): Logit je 20 Punkte Unterschied der beteiligten
    *  Fähigkeiten. Vorher galt `K` (0,06) – Tempo, Technik, Kraft wirkten kaum. Spanne 0,06–0,4 */
-  K_DUEL: 0.06,
+  K_DUEL: 0.12,
   /** Beherrschung je Einstellung (0–100): unter MASTERY_FULL wirkt die eigene Wahl nur anteilig (bei MASTERY_LOW halb) und kostet
    *  zusätzlich MASTERY_PEN Logit in der Phase (linear von MASTERY_FULL bis 35); ab MASTERY_BONUS bis 100 bis zu +MASTERY_TOP Wirkung */
   MASTERY_LOW: 50,
@@ -182,21 +182,21 @@ export const C = {
   MASTERY_PEN: 0.35,
   /** Perfekt eingespielte Abwehrsysteme (forecheck, gap, defensiveZone) machen weniger Fehler: Logit zugunsten der Abwehr in Aufbau-,
    *  Einstiegs- und Angriffsdrittel-Duellen, linear von MASTERY_BONUS (0) bis 100 (voll). Wunsch Matthias 05.12.2026 (Außenseiter mit perfekter Trap). Spanne 0–0,5 */
-  MASTERY_EDGE: 0.1,
+  MASTERY_EDGE: 0.07,
   /** Beherrschung, wenn die Spieleingabe keine Eingespieltheit mitbringt (Testspiele ohne Verein) */
   MASTERY_NO_DATA: 75,
 
   // Aufbau (breakout) gegen Forechecking-System und -Intensität des Gegners (Logit, + hilft dem Aufbauenden)
-  BO_BASE: { short: 0, d2d: 0, boards: 0.3, stretch: -0.25, carry: 0 },
+  BO_BASE: { short: 0, d2d: 0, boards: 0.3, stretch: -0.15, carry: 0 },
   BO_VS_FC: {
-    short: { '1-2-2': 0, '2-1-2': -0.15, leftWingLock: 0.05, '1-3-1': 0.05 },
+    short: { '1-2-2': 0, '2-1-2': -0.1, leftWingLock: 0.05, '1-3-1': 0.05 },
     d2d: { '1-2-2': 0, '2-1-2': 0.2, leftWingLock: -0.2, '1-3-1': -0.25 },
     boards: { '1-2-2': 0, '2-1-2': 0.1, leftWingLock: -0.15, '1-3-1': -0.2 },
     stretch: { '1-2-2': 0, '2-1-2': 0.15, leftWingLock: -0.15, '1-3-1': -0.2 },
     carry: { '1-2-2': 0, '2-1-2': -0.05, leftWingLock: -0.2, '1-3-1': -0.25 },
   },
   BO_VS_INT: {
-    short: { passive: 0.1, normal: 0, aggressive: -0.15 },
+    short: { passive: 0.1, normal: 0, aggressive: -0.1 },
     d2d: { passive: 0, normal: 0, aggressive: 0.05 },
     boards: { passive: -0.05, normal: 0, aggressive: 0.15 },
     stretch: { passive: -0.15, normal: 0, aggressive: 0.15 },
@@ -243,7 +243,7 @@ export const C = {
   /** Faktor auf die Schussqualität */
   OZ_Q: {
     cycle: { zone: 1, man: 1.05, swarm: 0.95 },
-    point: { zone: 0.97, man: 1, swarm: 1.1 },
+    point: { zone: 1, man: 1.03, swarm: 1.1 },
     slot: { zone: 1.02, man: 1, swarm: 0.95 },
     netFront: { zone: 1.03, man: 0.92, swarm: 0.97 },
   },

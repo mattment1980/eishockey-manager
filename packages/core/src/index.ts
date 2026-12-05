@@ -79,6 +79,8 @@ export { SITE } from './config/venue.ts';
 export { CATCHMENT } from './config/stadium.ts';
 export { GRADES } from './config/grades.ts';
 export { TACTIC_LEARN } from './config/training.ts';
+export { AI_STYLE } from './config/aiStyle.ts';
+export * from './aiStyle.ts';
 /** Alle Stellschrauben als Namensraum (Parameter-Labor, X-12) */
 export * as CONFIG from './config/index.ts';
 export { PROMOTION } from './config/economy.ts';
