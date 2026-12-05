@@ -33,3 +33,19 @@ export const FAM_DEFAULT = 35;
 export const FAM_NEUTRAL = 60;
 
 export const FAM_FLOOR = 30;
+
+/** Taktik-Lernen mit Kapazität (K-06, Matthias 05.12.2026): je Gruppe sollen mit normalem Trainerteam 2 Einstellungen über 65 % bleiben,
+ *  eine dritte nur mit starkem Taktiktrainer und viel Taktiktraining. Lerntempo von „neu“ (35) auf 65: 4 Wochen mit gutem Trainer und
+ *  intensivem Training, 8–10 Wochen mit schwachem Trainer und wenig Taktik */
+export const TACTIC_LEARN = {
+  /** Lerntempo je Spiel bzw. Einheit: BASE + PER_TACTICS × Taktik-Fähigkeit des Cheftrainers (Anzeige 1–20) + FOX bei „Taktikfuchs“.
+   *  Vorher 0,015 + 0,001 × Taktik + 0,008 (neue Systeme brauchten 8–10 Wochen auch mit gutem Trainer) */
+  BASE: 0.012,
+  PER_TACTICS: 0.0025,
+  FOX: 0.008,
+  /** Lern-Gruppen mit begrenzter Trainingszeit; Einstellungen anderer Schlüssel (Tempo, Härte, Intensität) sind frei */
+  GROUPS: { entry: 'einstieg', breakout: 'einstieg', offensiveZone: 'angriff', defensiveZone: 'defensive', forecheck: 'defensive', gap: 'defensive' } as Record<string, string>,
+  /** Ab dieser Beherrschung verblasst eine Einstellung je Woche um DECAY_HIGH Punkte (auch wenn geübt – Spiel und Training gleichen aus) */
+  HIGH: 65,
+  DECAY_HIGH: 0.4,
+};

@@ -2,7 +2,7 @@ import type { World, Club, Matchplan, Fixture, Tactics } from '@ehm/schema';
 import { toDisplay } from './ratings.ts';
 import { FAM_DEFAULT } from './config/training.ts';
 import { FAM_NEUTRAL } from './config/training.ts';
-import { FAM_FLOOR } from './config/training.ts';
+import { FAM_FLOOR, TACTIC_LEARN } from './config/training.ts';
 
 /**
  * Taktik-Eingespieltheit eines Teams: Wie gut beherrscht die Mannschaft die gewählten
@@ -43,7 +43,37 @@ export function learningRate(world: World, clubId: string): number {
   const head = staff.find((s) => s.role === 'headCoach');
   const tactics = head ? toDisplay(head.ratings.tactics) : 8;
   const fox = staff.some((s) => s.traits.some((t) => t.id === 'taktikfuchs' && t.strength >= 50));
-  return 0.015 + tactics * 0.001 + (fox ? 0.008 : 0);
+  return TACTIC_LEARN.BASE + tactics * TACTIC_LEARN.PER_TACTICS + (fox ? TACTIC_LEARN.FOX : 0);
+}
+
+/**
+ * Taktik-Training einer Woche (K-06): geübt werden die Einstellungen der Spieltagstaktik und die zusätzlichen Übungen (`drills`).
+ * Je Einstellung (z. B. Einstieg, Abwehrform) teilt sich die Trainingszeit auf alle geübten Werte auf (Kapazität: je 2 über 65); freie Einstellungen (Tempo, Härte, Intensität)
+ * und Special Teams lernen wie bisher. Danach verblasst alles über TACTIC_LEARN.HIGH etwas – so bleiben je Gruppe nur wenige Systeme hoch.
+ */
+export function drillFamiliarity(club: Club, plan: Matchplan, drills: string[], rate: number): Record<string, number> {
+  const rec = { ...club.familiarity };
+  const keys = new Set([...familiarityKeys(plan.tactics, plan).filter((k) => !k.startsWith('pp:') && !k.startsWith('pk:')), ...drills]);
+  // je Einstellung (z. B. Einstieg) teilen sich die geübten Werte die Zeit: zwei Einstiegsvarianten lernen je halb so schnell
+  const perDim = new Map<string, number>();
+  for (const k of keys) { const d = k.split(':')[0]; if (TACTIC_LEARN.GROUPS[d]) perDim.set(d, (perDim.get(d) ?? 0) + 1); }
+  for (const k of keys) {
+    const d = k.split(':')[0];
+    const share = TACTIC_LEARN.GROUPS[d] ? 1 / (perDim.get(d) ?? 1) : 1;
+    const v = familiarityValue(rec, k);
+    rec[k] = Math.round(Math.min(100, v + (100 - v) * rate * share) * 10) / 10;
+  }
+  return rec;
+}
+
+/** Wöchentliches Verblassen hoher Beherrschung (Kapazität je Gruppe) */
+export function decayFamiliarity(rec: Record<string, number> | undefined): Record<string, number> {
+  const out = { ...rec };
+  for (const [k, v] of Object.entries(out)) {
+    if (!TACTIC_LEARN.GROUPS[k.split(':')[0]] || v <= TACTIC_LEARN.HIGH) continue;
+    out[k] = Math.round(Math.max(TACTIC_LEARN.HIGH, v - TACTIC_LEARN.DECAY_HIGH) * 10) / 10;
+  }
+  return out;
 }
 
 /** Eingespieltheit nach einem Spiel (gespielt = genutzte Systeme wachsen, der Rest verblasst leicht) */

@@ -39,5 +39,8 @@ export const TrainingSchema = z.object({
   log: z.record(z.number()).default({}),
   /** Anzahl Wochen im Log */
   weeks: z.number().default(0),
+  /** Taktik-Übungen (K-06): zusätzlich zur Spieltagstaktik geübte Einstellungen („entry:dump“, „defensiveZone:swarm“ …);
+   *  je Lern-Gruppe (Einstieg, Angriff, Defensive) teilt sich die Taktik-Trainingszeit auf alle geübten Einstellungen auf */
+  drills: z.array(z.string()).max(9).default([]),
 });
 export type Training = z.infer<typeof TrainingSchema>;

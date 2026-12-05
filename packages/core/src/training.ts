@@ -6,7 +6,7 @@ import { pairKey, CHEM_START } from './chemistry.ts';
 import { mergeTable, clubOf, rosterOf } from './update.ts';
 import { trainingInjuries, healInjuries, coverInjuries } from './injuries.ts';
 import { runWeekEvents } from './events.ts';
-import { familiarityKeys, familiarityValue, learningRate, trainFamiliarity, teamFamiliarity } from './familiarity.ts';
+import { decayFamiliarity, drillFamiliarity, familiarityKeys, familiarityValue, learningRate, teamFamiliarity } from './familiarity.ts';
 import { isDefenseman } from './positions.ts';
 import { gameDatesInWeek, unitsDropped } from './week.ts';
 import { clamp } from './rng.ts';
@@ -199,7 +199,8 @@ function trainClubWeek(world: World, club: Club, start: string, boost: number, c
     const rate = learningRate(world, club.id) * TRAIN.FAM * boost;
     const k = (f: TrainingFocus) => units.filter((u) => u.focus === f).reduce((s, u) => s + INTENSITY[u.intensity].fam, 0);
     const kt = k('tactics'), ks = k('specialTeams'), kl = k('lines');
-    if (kt > 0) familiarity = trainFamiliarity(world, { ...club, familiarity }, plan, rate * kt, 0);
+    if (kt > 0) familiarity = drillFamiliarity({ ...club, familiarity }, plan, club.training.drills ?? [], rate * kt);
+    familiarity = decayFamiliarity(familiarity);
     if (ks > 0) {
       familiarity = { ...familiarity };
       for (const key of familiarityKeys(plan.tactics, plan).filter((x) => x.startsWith('pp:') || x.startsWith('pk:'))) {
