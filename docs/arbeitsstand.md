@@ -8,4 +8,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
-| Kalibrierung (Opus) | Spiellogik | T-01 | Engine Block 1c: Taktik-Paarungen | `balancing-runde` | 05.12.2026 07:24 |
+| Kalibrierung (Opus) | Spiellogik | T-01 / K-07 | Engine Block 1c: Einzelduelle (Konzept, dann Bau) | `balancing-runde` | 05.12.2026 14:45 |
