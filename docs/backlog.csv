@@ -57,7 +57,7 @@ I-17,Rivalitäten in der Datenwerkstatt,,neu,C,,,Triage,Matthias,,Spiel/Kader/Ma
 I-18,Testspiele und Turniere ausbauen,,neu,C,,,Triage (Testspiel-Planer im Sommer gibt es schon),Matthias,,Spiel/Kader/Markt,,S-07,2026-12-05
 I-19,Mehrere Spielstände,,neu,C,,,Triage,Matthias,,Spiel/Kader/Markt,,S-08,2026-12-05
 I-20,Manager-Karriere mit Vereinswechsel,,neu,C,,,Triage,Matthias,,Spiel/Kader/Markt,,S-09,2026-12-05
-I-21,Entwicklung der Charakterzüge,,neu,C,,,Triage,Matthias,,Spiel/Kader/Markt,,S-10,2026-12-05
+I-21,Entwicklung der Charakterzüge (Züge verändern sich durch Konflikte oder Harmonie),,neu,A,,K-01,mit K-01 und I-07 konzipieren,Matthias,,Spiel/Kader/Markt,,S-10,2026-12-05
 I-22,"Sponsoren auf Ärmel und Helm, Texturen",,neu,C,,,nach K-05,Matthias,,Grafik/Sound,,G-05,2026-12-05
 I-23,Entwickler-Editor für Parameter und Inhalte (außerhalb des Spiels),,neu,C,L,,nach I-12; Ziel R-2,Matthias,,Technik/Doku,,X-07,2026-12-05
 I-24,Pressekonferenz und Sommerpläne als Daten,,neu,C,,,Triage,Matthias,,Events,"mediaDay.ts, summerPlans.ts",E-04,2026-12-05
