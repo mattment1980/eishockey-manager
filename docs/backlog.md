@@ -17,7 +17,7 @@ Stand: 05.12.2026, Zeit-Paket und X-17 abgeschlossen · Erledigtes steht im `CHA
 
 - **Eine Liste:** nur diese Datei. Konzeptdokumente enthalten nur Konzept und Entscheidungen. `docs/uebergabe.md` verweist nur auf Fach 1. Erledigtes kommt ins `CHANGELOG.md` und wird hier gestrichen.
 - **Nur Entwicklung des Spiels:** Tests mit Testspielern plant Matthias separat.
-- **Eintrag:** `Kennung · Titel · Größe (S/M/L) · Verweis`, Details höchstens ein bis zwei Sätze. Kennungen bleiben fest, auch wenn ein Punkt das Fach wechselt. Neue Kennung = nächste freie Nummer im Bereich (zuletzt vergeben: E-05, G-10, L-10, M-08, S-30, T-22, W-16, X-17).
+- **Eintrag:** `Kennung · Titel · Größe (S/M/L) · Verweis`, Details höchstens ein bis zwei Sätze. Kennungen bleiben fest, auch wenn ein Punkt das Fach wechselt. Neue Kennung = nächste freie Nummer im Bereich (zuletzt vergeben: E-05, G-10, L-11, M-08, S-30, T-22, W-16, X-17).
 - **Bereiche:** W Wirtschaft · L Live-Spiel · E Events · S Spiel/Kader/Markt · M Spielsimulation · G Grafik/Sound · T Tutorial/UX · X Technik/Doku
 - **Priorität:** Fach 1 → 2 → 3 → 4. Balancing-Issue = Spiel funktioniert, wirkt aber unrealistisch: erst messen (Kennzahl + Zielwert), dann Stellschraube drehen.
 - **Ablauf:** Am Sitzungsende neue Punkte einsortieren. Zu Beginn jeder Lieferung kurze Triage mit Matthias (was rückt von 5 nach 4, von 4 nach 1, was fliegt raus).
@@ -108,6 +108,7 @@ Fahrplan Matthias 03.12.2026, Zeit-Paket vorgezogen 04.12.2026. Schritte 1–3 j
 - **E-02** Zusätzliche Spieler-Events, auch interaktiv · M — Eiszeit/Reihe 1, Heimweh, Familie, Kabinenzoff, Partynacht, Interview, Formkrise, vorzeitiges Vertragsgespräch, Jubiläum, Kapitän spricht; über bestehende Werte
 - **L-04** Zuschauer und Stimmung im Live-Ticker · M — dabei `LiveMatch` (353 Zeilen) zerlegen
 - **L-10** Tagesform sichtbar machen · S–M — Tagesform von Mannschaft und Torhüter (`C.DAY_FORM_SD`, `C.GOALIE_FORM_SD`) ohne Zahlen zeigen: Vorbericht, Live-Ticker, Kommentar („wirkt heute spritzig“, „Torhüter erwischt einen Sahnetag“). Optional Form teils aus Erholung, Moral, Heimspiel statt reinem Zufall. Idee Matthias 05.12.2026, Anlass: Tagesform wird in der Balancing-Runde erhöht
+- **L-11** Taktik-Oberfläche (nach Block 1c der Balancing-Runde) · M–L — Taktik-Training je Gruppe (Einstieg, Angriff, Defensive) auf der Trainingsseite; im Live-Spiel Gegnertaktik erkennen, Hinweis in Worten, Wechsel in Drittelpause/Auszeit (sofort) oder dazwischen (ab Unterbrechung, mit Anlauf); Regel-Bedingung „Gegner spielt X“; Beherrschung als Stufe ohne Prozente; Tutorial/Handbuch. Konzept im Projekt `taktik-konzept.md`, Entscheidung Matthias 05.12.2026: erst alles unter der Haube, dann die Oberfläche als ein Paket
 - **W-06** Sponsoren mit Bedingungen · M
 
 *Oberfläche und Grafik*
