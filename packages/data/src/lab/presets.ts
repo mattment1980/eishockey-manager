@@ -32,12 +32,12 @@ export const VARIANTEN: Record<string, Variante> = {
     params: { 'STRONG_IMPORTS.1.perSlot': 1, 'STRONG_IMPORTS.1.extra': 4 },
   },
   'staerke-schwach': {
-    text: 'Stärke wirkt schwächer auf Zweikämpfe und Schüsse (C.K / C.K_SHOT 0,06 → 0,05) – Favoriten gewinnen seltener',
-    params: { 'C.K': 0.05, 'C.K_SHOT': 0.05 },
+    text: 'Stärke wirkt schwächer auf Zweikämpfe und Schüsse (C.K / C.K_SHOOTER / C.K_GOALIE 0,06 → 0,05) – Favoriten gewinnen seltener',
+    params: { 'C.K': 0.05, 'C.K_SHOOTER': 0.05, 'C.K_GOALIE': 0.05 },
   },
   'staerke-deutlich-schwach': {
-    text: 'Stärke wirkt deutlich schwächer (C.K / C.K_SHOT 0,06 → 0,045)',
-    params: { 'C.K': 0.045, 'C.K_SHOT': 0.045 },
+    text: 'Stärke wirkt deutlich schwächer (C.K / C.K_SHOOTER / C.K_GOALIE 0,06 → 0,045)',
+    params: { 'C.K': 0.045, 'C.K_SHOOTER': 0.045, 'C.K_GOALIE': 0.045 },
   },
   'tagesform-mehr': {
     text: 'Mehr Tagesform-Zufall bei Team und Torhüter (0,08 / 0,10 → 0,12 / 0,14)',

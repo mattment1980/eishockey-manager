@@ -131,7 +131,7 @@ export function shot(this: MatchSim, a: Side, q: Quality | 'reboundQ'): Next {
   const gr = weightedGoalie(gp, W.goalie) * fitnessFactor(gp.condition.fitness) * goalieFormFactor(gp.condition.form);
   const shootR = weightedSkater(sp, W.shooting) * this.mult(a, shooter);
   const homeAdj = a === 0 ? this.home : -this.home;
-  const pGoal = sigmoid(logit(qs) + C.K_SHOT * ((shootR - gr) / 20) + homeAdj + this.dayForm[a] - this.goalieForm[b]);
+  const pGoal = sigmoid(logit(qs) + C.K_SHOOTER * ((shootR - 100) / 20) - C.K_GOALIE * ((gr - 100) / 20) + homeAdj + this.dayForm[a] - this.goalieForm[b]);
   st.shotsOnGoal++;
   this.ts[a].shotsOnGoal++;
   this.ts[a].shotsByPeriod[this.period - 1]++;

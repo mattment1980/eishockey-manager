@@ -10,7 +10,9 @@ export const LAB_GROUPS = ['Spiel', 'Fitness & Verletzungen', 'Entwicklung', 'Zu
 
 export const LAB_PARAMS: LabParam[] = [
   P('Spiel', 'C.K', 'Wirkung der Stärke auf Spielzüge', 0.02, 0.15, 0.01, 'Wie stark ein Stärkeunterschied Spielzüge entscheidet (mehr = Favoriten gewinnen öfter)'),
-  P('Spiel', 'C.K_SHOT', 'Wirkung der Stärke auf Torschüsse', 0.02, 0.15, 0.01, 'Wie stark Schütze gegen Torhüter entscheidet'),
+  P('Spiel', 'C.K_SHOOTER', 'Wirkung des Schützen auf die Torchance', 0, 0.15, 0.01, 'Wie stark der Schütze bei einem Schuss aufs Tor entscheidet'),
+  P('Spiel', 'C.K_GOALIE', 'Wirkung des Torhüters auf die Torchance', 0.02, 0.15, 0.01, 'Wie stark der Torhüter bei einem Schuss aufs Tor entscheidet'),
+  P('Spiel', 'C.K_DUEL', 'Schärfe der Zweikämpfe in den Spielphasen', 0.06, 0.4, 0.02, 'Wie stark Tempo, Technik, Kraft in Aufbau, Einstieg, Zweikampf und Angriffsdrittel entscheiden'),
   P('Spiel', 'C.DAY_FORM_SD', 'Tagesform (Streuung)', 0, 0.2, 0.01, 'Zufällige Tagesform je Team und Spiel – mehr = mehr Überraschungen'),
   P('Spiel', 'C.GOALIE_FORM_SD', 'Torhüter-Tagesform', 0, 0.25, 0.01, 'Streuung der Torhüterleistung je Spiel'),
   P('Spiel', 'C.SHOT_PER_ACTION', 'Schüsse je Angriffsaktion', 0.2, 0.45, 0.01, 'Mehr = mehr Schüsse und Tore'),

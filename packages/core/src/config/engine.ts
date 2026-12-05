@@ -9,7 +9,10 @@ export const C = {
    *  Spanne 0,05–0,2; M-05 (01.12.2026) 0,15 → 0,06: +1 Stärkepunkt 70 → ≈ 61 % Siege (Ziel 60–63 %), +3 Punkte 93 → ≈ 80 %. */
   K: 0.06,
   /** Wirkung Schütze vs. Torhüter auf die Torwahrscheinlichkeit. Spanne 0,05–0,2; M-05: 0,15 → 0,06 */
-  K_SHOT: 0.06,
+  /** Block 1c: Torformel getrennt nach Schütze und Torhüter (Logit je 20 Punkte über 100; vorher gemeinsam K_SHOT 0,06 auf Schütze − Torhüter).
+   *  Schärfere Phasen-Duelle (K_DUEL) heben die Stärkewirkung – ausgeglichen über den Schützen, der Torhüter bleibt wichtig (O-08) */
+  K_SHOOTER: 0.06,
+  K_GOALIE: 0.06,
   /** Tagesform je Team (Standardabweichung, Logit). Balancing B-6 (05.12.2026, Wunsch Matthias: mehr Überraschungen) 0,08 → 0,11:
    *  Siegchance bei +1 Stärke L1 63,6 → 62,9 %; 0,14 hebt die Kantersiege wieder (L3 8,3 %). Spanne 0–0,2 */
   DAY_FORM_SD: 0.11,
@@ -219,7 +222,7 @@ export const C = {
   ENTRY_FAIL_RUSH: 0.5,
   /** Dump & Chase gegen Trap bzw. engen Abstand (Logit zugunsten des Angreifers): Scheibe landet hinter der Abwehr */
   DUMP_VS_FC: { '1-2-2': 0, '2-1-2': 0, leftWingLock: 0.1, '1-3-1': 0.1 },
-  DUMP_VS_GAP: { tight: 0.15, medium: 0, loose: -0.15 },
+  DUMP_VS_GAP: { tight: 0.05, medium: 0, loose: -0.15 },
   W_DUMP_F: { skating: 0.3, strength: 0.25, workRate: 0.25, bodyChecking: 0.2 },
   W_DUMP_D: { skating: 0.35, strength: 0.3, hockeyIQ: 0.2, agility: 0.15 },
   /** Schussrate in der ersten Aktion nach zurückerobertem Dump (vorher 0,6) */
@@ -238,7 +241,7 @@ export const C = {
   OZ_Q: {
     cycle: { zone: 1, man: 1.05, swarm: 0.95 },
     point: { zone: 0.97, man: 1, swarm: 1.1 },
-    slot: { zone: 1.04, man: 1, swarm: 0.92 },
+    slot: { zone: 1.02, man: 1, swarm: 0.92 },
     netFront: { zone: 1.03, man: 0.92, swarm: 0.97 },
   },
   /** Fähigkeiten des Angreifers je Spielweise (netFront: nur Stürmer) und der Abwehr je Form */
