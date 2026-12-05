@@ -11,10 +11,10 @@ P.update(dict(
     TEMPO={'slow':1.2,'normal':1.0,'high':0.85}, TEMPO_RISK={'slow':-0.05,'normal':0,'high':0.07},
     FREEZE=0.3,
     BO_TURN_PTS=3, BO_DEEP_PTS=7, RUSH_PTS=6, ENTRY_PTS=2, ENTRY_BIG_PTS=4, DUMP_PTS=0,
-    TRAP={'1-2-2':0,'2-1-2':-0.1,'leftWingLock':0.4,'1-3-1':0.5}, TRAP_DUMP=-0.2,
+    TRAP={'1-2-2':0,'2-1-2':-0.1,'leftWingLock':0.35,'1-3-1':0.4}, TRAP_DUMP=-0.2,
     FC_INT={'passive':-0.3,'normal':0,'aggressive':0.3},
     GAP={'tight':0.2,'medium':0,'loose':-0.2},
-    GPUCK=0.4,
+    GPUCK=0.4, FORM_SD=0.12, GFORM_SD=0.12, QUIET=240, CONC=2.0, NERVE=2.0, K_GG=0.5,
 ))
 
 # Aufbau: Träger (Rolle) und seine Werte je Aufbau-Taktik
@@ -46,7 +46,9 @@ def duel(rng, a, d, mod=0.0): return P['K']*(a-d)/20 + rng.gauss(0, 1) - mod
 class Game:
     def __init__(self, rng, A, B):
         self.rng, self.T = rng, (A, B)
-        self.clock = 0.0; self.g = [0,0]; self.s = [0,0]
+        self.form = [rng.gauss(0, P['FORM_SD']) for _ in range(2)]; self.gform = [rng.gauss(0, P['GFORM_SD']) for _ in range(2)]
+        A.form, B.form, A.gform, B.gform = self.form[0], self.form[1], self.gform[0], self.gform[1]
+        self.clock = 0.0; self.g = [0,0]; self.s = [0,0]; self.last = None; self.lastShot = [0.0, 0.0]
     def tick(self, side, secs):
         self.clock += secs * P['TSCALE'] * P['TEMPO'][self.T[side].tac['tempo']]
     def units(self): return self.T[0].unit(self.rng), self.T[1].unit(self.rng)
@@ -83,7 +85,7 @@ class Game:
         if kind == 'W': checker = ub[3 if carrier['pos']=='LW' else 4]; wd = W_BOARDS_D   # Flügel gegen den Verteidiger an der Bande
         else: checker = max(ub[:3], key=lambda p: w(p, W_FC)); wd = W_FC                   # Forechecker
         mod = BO_FC[A.tac['breakout']][B.tac['forecheck']] + P['FC_INT'][B.tac['forecheckIntensity']] + P['TEMPO_RISK'][A.tac['tempo']]
-        r = duel(self.rng, w(carrier, wa), w(checker, wd), mod)
+        r = duel(self.rng, w(carrier, wa), w(checker, wd), mod) + A.form - B.form
         if r >= P['T_BIG'] and (A.tac['breakout'] == 'stretch' or B.tac['forecheckIntensity'] == 'aggressive'):
             return ('oz', a, P['RUSH_PTS'])                     # Konter: Forecheck überspielt
         if r >= 0: return ('neutral', a, 0)
@@ -104,7 +106,7 @@ class Game:
             entry = 'controlled' if w(carrier, W_CARRY) - w(stopper, wd) - 20*trap > -5 else 'dump'
         if entry == 'controlled':
             mod = trap + P['GAP'][B.tac['gap']] + P['TEMPO_RISK'][A.tac['tempo']]
-            r = duel(self.rng, w(carrier, W_CARRY), w(stopper, wd), mod)
+            r = duel(self.rng, w(carrier, W_CARRY), w(stopper, wd), mod) + A.form - B.form
             if r >= P['T_BIG']: return ('oz', a, P['RUSH_PTS'] if B.tac['gap'] == 'tight' else P['ENTRY_BIG_PTS'])
             if r >= 0: return ('oz', a, P['ENTRY_PTS'])
             if r >= P['T_LOSE']: return self.dump(a, ua, ub, 0.2)   # nicht durchgekommen → Scheibe rein
@@ -118,32 +120,35 @@ class Game:
         ret = ub[3 if chaser['pos'] == 'RW' else 4] if chaser['pos'] != 'C' else max(ub[3:], key=lambda p: w(p, W_RETRIEVE))
         gp = P['GPUCK'] * (B.g['puckPlaying'] - 130) / 40      # Torhüter stoppt Einwürfe
         mod += gp - P['FC_INT'][A.tac['forecheckIntensity']] * 0.5 + self.phys(b) - self.phys(a)
-        r = duel(self.rng, w(chaser, W_CHASE), w(ret, W_RETRIEVE), mod)
+        r = duel(self.rng, w(chaser, W_CHASE), w(ret, W_RETRIEVE), mod) + A.form - B.form
         return ('oz', a, P['DUMP_PTS']) if r >= 0 else ('breakout', b, 0)
 
     def oz(self, a, pts):
         b = 1 - a; A, B = self.T[a], self.T[b]
         ua, ub = (self.units() if a == 0 else self.units()[::-1])
-        res, scenes = possession(self.rng, A, ua, B, ub, pts)
+        ctx = dict(rebound=(pts == P['KEEP_PTS'] and self.last == 'save'), quiet=self.clock - self.lastShot[b], late=self.clock > P['CLOCK'] - 600, close=abs(self.g[0]-self.g[1]) <= 1)
+        res, scenes = possession(self.rng, A, ua, B, ub, pts, ctx)
+        self.last = res
+        if res in ('goal','save','block','miss'): self.lastShot[b] = self.clock
         for sc in scenes: self.tick(a, P['T_SCENE'][sc])
         if res in ('goal','save'): self.s[a] += 1
         if res == 'goal': self.g[a] += 1; return ('faceoff', None, 0)
         if res == 'save':
             x = self.rng.random()
-            if x < P['REBOUND']: return ('oz', a, P['KEEP_PTS'])
+            if x < P['REBOUND'] * (1 - (B.g['reboundControl'] - 135) / 100): return ('oz', a, P['KEEP_PTS'])
             if x < P['REBOUND'] + P['FREEZE']: return ('faceoff', b, 0)
             return ('breakout', b, 0)
         if res in ('block','miss'): return ('oz', a, 3) if self.rng.random() < P['KEEP'] else ('breakout', b, 0)
         if res == 'counter': return ('oz', b, P['COUNTER_PTS'])
         return ('breakout', b, 0)
 
-def possession(rng, A, ua, D_, ud, start=0):
+def possession(rng, A, ua, D_, ud, start=0, ctx=None):
     """wie oz2.possession, gibt zusätzlich die gespielten Szenen zurück (für die Spieluhr)"""
     thr, mix = TACTIC[A.oz]; thr = P.get('THR_'+A.oz, thr) * P['THR']
     pts, dwins, mism, scenes = start, 0, 0, []
     names, weights = zip(*mix.items())
     for _ in range(P['MAX_SCENES']):
-        if pts >= thr: return oz2.shot(rng, A, ua, D_, ud, pts - thr), scenes
+        if pts >= thr: return shot(rng, A, ua, D_, ud, pts - thr, scenes, ctx), scenes
         sc = rng.choices(names, weights)[0]; scenes.append(sc)
         role, wa, wd, val, risk = SCENES[sc]
         wd = {k: wd.get(k,0)*.5 + DZ_W[D_.dz].get(k,0)*.5 for k in set(wd)|set(DZ_W[D_.dz])}
@@ -154,7 +159,7 @@ def possession(rng, A, ua, D_, ud, start=0):
             ma = w(actor, {'hockeyIQ':.5,'passing':.5}) + (A.mo-75); md = w(opp, {'hockeyIQ':.5,'anticipation':.5}) + (D_.md-75)
             if rng.random() < min(P['MISM_CAP'], 1/(1+math.exp(-P['K']*(ma-md)/20)) * 0.5):
                 opp = min(ud, key=lambda p: w(p, wd)); mism = P['MISM_PTS']
-        r = P['K']*(w(actor, wa) - w(opp, wd))/20 + rng.gauss(0, 1) - risk
+        r = P['K']*(w(actor, wa) - w(opp, wd))/20 + rng.gauss(0, 1) - risk + A.form - D_.form
         if r >= 0: pts += val * (P['BIG_MULT'] if r >= P['T_BIG'] else 1) + mism; mism = 0
         else:
             dwins += 1; mism = 0
@@ -163,6 +168,29 @@ def possession(rng, A, ua, D_, ud, start=0):
             pts = max(0, pts - P['LOSE_PTS'])
     return 'lost', scenes
 
+SHOT_W = oz2.SHOT_W
+def shot(rng, A, ua, D_, ud, over, scenes, ctx):
+    """Schuss: Block, daneben, Torhüter-Duell je Situation (alle Torhüter-Werte)."""
+    shooter = rng.choices(ua, [(w(p, SHOT_W[A.oz])/150)**P['SHOOT_EXP'] * (0.5 if p['pos'] in ('LD','RD') and A.oz != 'point' else 1) for p in ua])[0]
+    blocker = max(ud, key=lambda p: p['shotBlocking'] + rng.gauss(0, 15))
+    if rng.random() < P['BLOCK'] * (1.25 if D_.dz == 'swarm' else 1) * (1 + (w(blocker, {'shotBlocking':1}) - w(shooter, {'shotAccuracy':1}))/200): return 'block'
+    if rng.random() < P['MISS'] * (1 - (shooter['shotAccuracy'] - 140)/200): return 'miss'
+    g = D_.g; last = scenes[-1] if scenes else None
+    low = rng.random() < (0.6 if A.oz in ('point','netFront') else 0.4)
+    side = 'glove' if rng.random() < 0.5 + (0.1 if shooter.get('hand') == D_.catches else -0.1) else 'blocker'
+    hand = 'lowShots' if low else side
+    if ctx and ctx['rebound']:            gw = {'reflexes':.5,'agility':.3, hand:.2}                     # Nachschuss
+    elif last in ('quer','slotpass'):     gw = {'agility':.35,'reflexes':.35, hand:.3}                   # nach Querpass quer rutschen
+    elif last == 'torraum':               gw = {'positioning':.4,'composure':.3,'lowShots':.3}           # Sichtbehinderung, Abfälscher
+    else:                                 gw = {'positioning':.4,'reflexes':.3, hand:.3}                 # normaler Schuss
+    gv = w(g, gw)
+    if ctx and ctx['quiet'] > P['QUIET']: gv -= P['CONC'] * (160 - g['concentration']) / 20             # lange nichts zu tun → Aussetzer
+    if ctx and ctx['late'] and ctx['close']: gv += P['NERVE'] * (g['composure'] - 135) / 20              # enges Spielende
+    sv = w(shooter, SHOT_W[A.oz])
+    ga = w(A.g, gw); gref = (gv + ga) / 2                                                                 # Torhüter gegen den Torhüter des Gegners
+    pg = (P['SHOT_BASE'] + P['SHOT_DANGER']*over) * math.exp(P['K_G']*(sv-gv)/20 + P['K_GG']*(gref-gv)/20 - D_.gform)
+    return 'goal' if rng.random() < min(0.6, pg) else 'save'
+
 # Team um Taktik-Felder ergänzen
 _init2 = Team.__init__
 def _init3(self, raw, *a):
@@ -170,6 +198,7 @@ def _init3(self, raw, *a):
     self.tac = dict(raw['tactics'])
     fam = raw.get('familiarity', {})
     self.mfc = fam.get('forecheck:'+self.tac['forecheck'], 65)
+    self.catches = 'L'
 Team.__init__ = _init3
 
 def game(rng, A, B): return Game(rng, A, B).run()
@@ -238,3 +267,18 @@ if __name__ == '__main__':
     elif what == 'neutral':
         for fc in ['1-2-2','2-1-2','leftWingLock','1-3-1']:
             print(f'B Forecheck {fc:12}', ' '.join(f'{e}:{vs(dict(STD, entry=e), dict(STD, forecheck=fc), n=3000)}' for e in ['controlled','dump','auto']))
+
+GATTR = ['reflexes','positioning','lowShots','glove','blocker','reboundControl','puckPlaying','agility','concentration','composure']
+def gboost(attrs, f=1.1):
+    def m(T):
+        for a in attrs: T.g[a] *= f
+    return m
+def gmirror(mod, n=4000, level=1, seed=9):
+    rng = random.Random(seed); teams = [t for t in D if t['level'] == level]; tot = 0
+    for k in range(n):
+        raw = teams[k % len(teams)]; A = Team(copy.deepcopy(raw)); B = Team(raw)
+        mod(A); tot += winp(game(rng, A, B)[0])
+    return round(100*tot/n - 50, 1)
+if __name__ == '__main__' and sys.argv[1] == 'torhueter':
+    print('Torhüter alle Werte +10 %', gmirror(gboost(GATTR)))
+    for a in GATTR: print(f'{a:16} +10 %', gmirror(gboost([a]), n=3000))

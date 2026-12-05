@@ -1,0 +1,3 @@
+Liga 1 {'tore': 5.62, 'schuesse': 25.9, 'einTor': 38.5, 'dreiPlus': 40.5, 'zehnPlus': 9.4, 'p1': 69.6, 'p3': 92.3}
+Liga 2 {'tore': 5.51, 'schuesse': 25.4, 'einTor': 42.6, 'dreiPlus': 34.9, 'zehnPlus': 7.8, 'p1': 70.1, 'p3': 92.8}
+Liga 3 {'tore': 5.94, 'schuesse': 26.1, 'einTor': 41.8, 'dreiPlus': 37.5, 'zehnPlus': 11.0, 'p1': 67.8, 'p3': 90.3}

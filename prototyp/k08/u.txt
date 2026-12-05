@@ -1,6 +1,6 @@
-Bezug: 1 Punkt schwächer, Standard gegen Standard 31.9
-Zerstörer gegen offensiven Favoriten 1 (slot, controlled) 56.0
-Zerstörer gegen offensiven Favoriten 2 (point, controlled) 33.4
-Zerstörer gegen offensiven Favoriten 3 (cycle, auto) 42.3
-Zerstörer gegen Grind-Favoriten 30.8
-Zerstörer ohne Beherrschung (55) gegen Favorit 1 43.4
+Bezug: 1 Punkt schwächer, Standard gegen Standard 31.2
+Zerstörer gegen offensiven Favoriten 1 (slot, controlled) 53.9
+Zerstörer gegen offensiven Favoriten 2 (point, controlled) 35.6
+Zerstörer gegen offensiven Favoriten 3 (cycle, auto) 41.3
+Zerstörer gegen Grind-Favoriten 31.5
+Zerstörer ohne Beherrschung (55) gegen Favorit 1 42.2

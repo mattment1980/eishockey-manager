@@ -1,0 +1,11 @@
+Torhüter alle Werte +10 % 17.5
+reflexes         +10 % 4.5
+positioning      +10 % 3.3
+lowShots         +10 % 2.9
+glove            +10 % -0.4
+blocker          +10 % -1.0
+reboundControl   +10 % 0.6
+puckPlaying      +10 % 0.6
+agility          +10 % 1.0
+concentration    +10 % 0.0
+composure        +10 % 1.2

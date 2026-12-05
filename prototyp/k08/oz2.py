@@ -80,7 +80,7 @@ DZ_W = {'zone':{'defPositioning':.5,'stickChecking':.3,'anticipation':.2},
 # Paarung Szene gegen Abwehrform (+ = Vorteil Abwehr, in Standardabweichungen): Stein-Papier-Schere
 DZ_SC = {'zone': {'ecke':0,'kreisen':0,'linie':0,'slotpass':.1,'quer':0,'torraum':-.1},
          'man':  {'ecke':.1,'kreisen':.3,'linie':0,'slotpass':0,'quer':-.3,'torraum':.1},
-         'swarm':{'ecke':0,'kreisen':0,'linie':-.25,'slotpass':.08,'quer':.05,'torraum':.12}}
+         'swarm':{'ecke':0,'kreisen':0,'linie':-.15,'slotpass':.08,'quer':.05,'torraum':.12}}
 def possession(rng, A, ua, D, ud, start=0):
     thr, mix = TACTIC[A.oz]; thr = P.get('THR_'+A.oz, thr) * P['THR']
     pts, dwins, mism = start, 0, 0
