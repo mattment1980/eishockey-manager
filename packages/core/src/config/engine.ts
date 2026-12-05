@@ -227,6 +227,12 @@ export const C = {
   W_CARRY: { skating: 0.5, puckHandling: 0.5 },
   W_GAP: { defPositioning: 0.5, skating: 0.3, stickChecking: 0.2 },
   W_FORECHECK: { workRate: 0.45, skating: 0.35, bodyChecking: 0.2 },
+  /** Verteidiger, der einen Aufbau über die Bande stoppt (K-07) */
+  W_BOARDS_D: { strength: 0.6, bodyChecking: 0.4 },
+  /** Wer Pässe abfängt (Passweg-Verteidiger) und wer den Passempfänger deckt (K-07) */
+  W_LANE: { anticipation: 0.5, stickChecking: 0.5 },
+  W_RECEIVE: { agility: 0.5, puckHandling: 0.5 },
+  W_COVER: { defPositioning: 0.6, skating: 0.4 },
   /** Konterchance des Gegners nach misslungenem kontrolliertem Einstieg (vorher 0,2) */
   ENTRY_FAIL_RUSH: 0.5,
   /** Dump & Chase gegen Trap bzw. engen Abstand (Logit zugunsten des Angreifers): Scheibe landet hinter der Abwehr */
@@ -281,6 +287,11 @@ export const C = {
   W_ESCAPE: { puckHandling: 0.4, agility: 0.35, composure: 0.25 },
   /** Schusskraft: Schüsse von der blauen Linie werden mit mehr Wucht gefährlicher (Qualität × 1 + POINT_POWER × (Schusskraft − Schnitt des Spiels) / 100) */
   POINT_POWER: 0.6,
+  // K-07 Einzelduelle (05.12.2026): der Spieler, der die Situation trägt, gegen seinen zuständigen Gegenspieler
+  /** Anteil der Mitspieler am Duellwert (Rest: der Spieler selbst). 0 = reines Einzelduell, 1 = alter Gruppen-Durchschnitt. Spanne 0–0,5 */
+  SUPPORT: 0.25,
+  /** Auswahl des Puckträgers nach Schlüsselfähigkeiten: Gewicht ∝ (Wert/100)^PICK_EXP. 0 = Zufall, höher = fast immer der Beste. Spanne 0–6 */
+  PICK_EXP: 3,
   /** Führung: Führungsspieler auf dem Eis verhindern, dass eine klar zurückliegende Mannschaft aufgibt (Anteil von BLOWOUT_TRAIL, der je 20 Punkte
    *  Führung über dem Schnitt des Spiels wegfällt) */
   LEAD_RESIST: 0.5,

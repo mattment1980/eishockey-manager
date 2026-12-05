@@ -140,6 +140,46 @@ export function matchup(this: MatchSim, v: number, forSide: Side, keyFor: keyof 
   return v > 0 ? v * this.masteryScale(forSide, keyFor) : v * this.masteryScale((1 - forSide) as Side, keyAgainst);
 }
 
+// --- K-07 Einzelduelle: wer trägt die Situation, wer verteidigt sie ---
+
+/** Wert eines einzelnen Spielers für ein Duell (Fähigkeitsmischung × Form, Fitness, Moral …) */
+export function single(this: MatchSim, side: Side, id: string, w: Partial<Record<SkaterAttribute, number>>): number {
+  return weightedSkater(this.teams[side].byId.get(id)!, w) * this.mult(side, id);
+}
+
+/** Einzelduell-Wert: Spieler selbst plus kleiner Zuschlag der Mitspieler (C.SUPPORT), damit Reihen-Qualität nicht verschwindet */
+export function oneOnOne(this: MatchSim, side: Side, id: string, mates: string[], w: Partial<Record<SkaterAttribute, number>>): number {
+  const own = this.single(side, id, w);
+  const rest = mates.filter((m) => m !== id);
+  return rest.length ? (1 - C.SUPPORT) * own + C.SUPPORT * this.group(side, rest, w) : own;
+}
+
+/** Wer trägt die Situation: gewichtet nach den Schlüsselfähigkeiten (Exponent C.PICK_EXP – Gute öfter, aber nicht immer) */
+export function carrier(this: MatchSim, side: Side, ids: string[], w: Partial<Record<SkaterAttribute, number>>): string {
+  if (ids.length === 1) return ids[0];
+  return this.pickWeighted(side, ids, (p) => 100 * Math.pow(weightedSkater(p, w) / 100, C.PICK_EXP));
+}
+
+/**
+ * Zuständiger Gegenspieler (Zuordnung nach Reihenplatz: Stürmer 0 LW, 1 C, 2 RW; Verteidiger 0 LD, 1 RD).
+ * `zone`: Flügel gegen den Verteidiger auf seiner Seite, Center gegen Center; `man`: Flügel gegen Flügel (gespiegelt), Center gegen Center;
+ * Verteidiger mit Scheibe gegen den Flügel auf seiner Seite (Point-Deckung bzw. Forechecker).
+ */
+export function coverOf(this: MatchSim, att: Side, id: string, mode: 'zone' | 'man'): string {
+  const oa = this.onIce(att), ob = this.onIce((1 - att) as Side);
+  const fi = oa.F.indexOf(id);
+  const pickF = (i: number) => ob.F.length ? ob.F[Math.min(i, ob.F.length - 1)] : ob.D[0];
+  const pickD = (i: number) => ob.D.length ? ob.D[Math.min(i, ob.D.length - 1)] : ob.F[0];
+  if (fi >= 0) {
+    const wing = oa.F.length >= 3 ? (fi === 0 ? 'L' : fi === 2 ? 'R' : 'C') : (fi === 0 ? 'L' : 'R');
+    if (wing === 'C') return ob.F.length >= 3 ? ob.F[1] : pickD(0);
+    if (mode === 'man') return pickF(wing === 'L' ? 2 : 0);
+    return pickD(wing === 'L' ? 1 : 0);
+  }
+  const di = oa.D.indexOf(id);
+  return pickF(di === 0 ? 2 : 0);
+}
+
 export function pickWeighted(this: MatchSim, side: Side, ids: string[], fn: (p: Player) => number): string {
   const tm = this.teams[side];
   return this.rng.weighted(ids, ids.map((id) => Math.max(1, fn(tm.byId.get(id)!))));

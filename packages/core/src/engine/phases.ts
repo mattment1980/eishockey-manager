@@ -46,8 +46,11 @@ export function breakout(this: MatchSim, a: Side): Next {
   const ta = this.teams[a].tactics, tb = this.teams[b].tactics;
   // Block 1c: Wer den Aufbau trägt, hängt von der Spielweise ab (Bande: Flügel; sonst Verteidiger + Center)
   const carriers = ta.breakout === 'boards' ? (oa.F.length ? oa.F : oa.D) : [...oa.D, ...oa.F.slice(0, 1)];
-  const att = this.group(a, carriers, C.BO_W[ta.breakout]);
-  const def = this.group(b, ob.F, C.W_FORECHECK);
+  // K-07: der Spieler mit der Scheibe gegen seinen Forechecker (Bande: Flügel gegen den Verteidiger auf seiner Seite)
+  const holder = this.carrier(a, carriers, C.BO_W[ta.breakout]);
+  const checker = this.coverOf(a, holder, 'zone');
+  const att = this.oneOnOne(a, holder, carriers, C.BO_W[ta.breakout]);
+  const def = ta.breakout === 'boards' ? this.oneOnOne(b, checker, ob.D, C.W_BOARDS_D) : this.oneOnOne(b, checker, ob.F, C.W_FORECHECK);
   const aggressive = tb.forecheck === '2-1-2' || tb.forecheckIntensity === 'aggressive';
   let mod = 0;
   mod -= C.FORECHECK_BREAKOUT[tb.forecheck];
@@ -86,8 +89,8 @@ export function breakout(this: MatchSim, a: Side): Next {
     return { k: 'loose' };
   }
   if (r < split.chip + split.turnover) {
-    const giver = this.rng.pick(carriers);
-    const taker = this.pickWeighted(b, ob.F, (pl) => pl.skater.stickChecking + pl.skater.workRate);
+    const giver = holder;
+    const taker = checker;
     this.ps.get(giver)!.giveaways++; this.ts[a].giveaways++;
     this.ps.get(taker)!.takeaways++; this.ts[b].takeaways++;
     this.emit('breakout', a, { giver, taker }, 'turnover');
@@ -103,10 +106,12 @@ export function neutral(this: MatchSim, a: Side, rush: boolean): Next {
   if (rush) return { k: 'offense', team: a, q: 'rush', n: 0 };
   const oa = this.onIce(a), ob = this.onIce(b);
   const ta = this.teams[a].tactics, tb = this.teams[b].tactics;
-  const carry = this.group(a, oa.F, C.W_CARRY);
-  // Block 1c: Trap (1-3-1, Left Wing Lock) stellt die neutrale Zone mit Verteidigern und Stürmern zu – wendige, kluge Spieler zählen
+  // K-07: Stürmer mit der Scheibe gegen seinen Verteidiger; bei der Trap stellt der mittlere Stürmer (1-3-1) bzw. der Lock-Flügel zu
+  const puck = this.carrier(a, oa.F.length ? oa.F : oa.D, C.W_CARRY);
+  const carry = this.oneOnOne(a, puck, oa.F, C.W_CARRY);
   const trap = C.ENTRY_TRAP[tb.forecheck] > 0;
-  const gap = trap ? this.group(b, [...ob.D, ...ob.F], C.W_TRAP) : this.group(b, ob.D, C.W_GAP);
+  const stopper = trap && ob.F.length >= 3 ? ob.F[tb.forecheck === 'leftWingLock' ? 0 : 1] : this.coverOf(a, puck, 'zone');
+  const gap = trap ? this.oneOnOne(b, stopper, [...ob.D, ...ob.F], C.W_TRAP) : this.oneOnOne(b, stopper, ob.D, C.W_GAP);
   const gapMod = this.matchup(C.ENTRY_GAP[tb.gap], b, 'gap', 'entry') + this.matchup(C.ENTRY_TRAP[tb.forecheck], b, 'forecheck', 'entry')
     + this.masteryPen(a, 'entry') - this.masteryPen(b, 'forecheck') + (ta.entry === 'controlled' ? C.ENTRY_CTRL_COST : 0) + (this.masteryEdge(b, 'gap') + this.masteryEdge(b, 'forecheck')) / 2;
   const relative = sigmoid(C.K_DUEL * ((carry - gap) / 20) - gapMod);
@@ -122,8 +127,8 @@ export function neutral(this: MatchSim, a: Side, rush: boolean): Next {
     }
     const r = this.rng.next();
     if (r < 0.55) {
-      const taker = this.pickWeighted(b, ob.D, (pl) => pl.skater.stickChecking + pl.skater.anticipation);
-      const giver = this.rng.pick(oa.F);
+      const taker = stopper;
+      const giver = puck;
       this.ps.get(giver)!.giveaways++; this.ts[a].giveaways++;
       this.ps.get(taker)!.takeaways++; this.ts[b].takeaways++;
       this.emit('entry', a, { giver, taker }, 'turnover');
@@ -136,8 +141,10 @@ export function neutral(this: MatchSim, a: Side, rush: boolean): Next {
   }
   // Dump & Chase
   this.ts[a].dumpIns++;
-  const battleA = this.group(a, oa.F, C.W_DUMP_F);
-  const retrieveB = this.group(b, ob.D, C.W_DUMP_D);
+  // K-07: nachsetzender Stürmer gegen den zurücklaufenden Verteidiger auf seiner Seite
+  const chaser = this.carrier(a, oa.F.length ? oa.F : oa.D, C.W_DUMP_F);
+  const battleA = this.oneOnOne(a, chaser, oa.F, C.W_DUMP_F);
+  const retrieveB = this.oneOnOne(b, this.coverOf(a, chaser, 'zone'), ob.D, C.W_DUMP_D);
   // Block 1c: Scheibe hinter die Trap bzw. den eng stehenden Verteidiger
   const aggr = (ta.forecheckIntensity === 'aggressive' ? 0.2 : ta.forecheckIntensity === 'passive' ? -0.2 : 0)
     + (ta.entry === 'dump' ? this.matchup(C.DUMP_VS_FC[tb.forecheck] + C.DUMP_VS_GAP[tb.gap], a, 'entry', 'gap') - this.masteryPen(a, 'entry') : 0);
@@ -180,8 +187,13 @@ export function offense(this: MatchSim, a: Side, q: Quality, n: number): Next {
 
   // Block 1c: Spielweise im Angriffsdrittel gegen Abwehrform – Fähigkeiten je Spielweise bzw. Form
   const oz = ta.offensiveZone, dzf = tb.defensiveZone;
-  const cycle = this.group(a, oz === 'netFront' && oa.F.length ? oa.F : this.all(oa), C.OZ_W[oz]);
-  const dz = this.group(b, this.all(ob), C.DZ_W[dzf]);
+  // K-07: der Spieler, der die Spielweise trägt, gegen seinen Deckungsspieler (Manndeckung: fester Gegenspieler; Swarm: zu zweit im Slot)
+  const ozIds = oz === 'netFront' && oa.F.length ? oa.F : this.all(oa);
+  const actor = this.carrier(a, ozIds, C.OZ_W[oz]);
+  const marker = this.coverOf(a, actor, dzf === 'man' ? 'man' : 'zone');
+  const cycle = this.oneOnOne(a, actor, ozIds, C.OZ_W[oz]);
+  let dz = this.oneOnOne(b, marker, this.all(ob), C.DZ_W[dzf]);
+  if (dzf === 'swarm' && ob.F.length >= 2 && ob.F[1] !== marker) dz = (dz + this.oneOnOne(b, ob.F[1], this.all(ob), C.DZ_W[dzf])) / 2;
   const dzMod = -this.matchup(-C.OZ_TURN[oz][dzf], a, 'offensiveZone', 'defensiveZone') + this.masteryPen(a, 'offensiveZone') - this.masteryPen(b, 'defensiveZone') + this.masteryEdge(b, 'defensiveZone');
   if (oz === 'netFront' && C.NF_PENALTY) {
     this.penaltyCheck(a, oa, C.NF_PENALTY);

@@ -69,7 +69,9 @@ export function shot(this: MatchSim, a: Side, q: Quality | 'reboundQ'): Next {
     const f = C.OZ_Q[ta.offensiveZone][tb.defensiveZone] - 1;
     qs *= 1 + this.matchup(f, a, 'offensiveZone', 'defensiveZone');
     if (ta.offensiveZone === 'netFront' && C.NF_Q && oa.F.length && ob.D.length) {
-      const edge = 2 * sigmoid(C.K_DUEL * ((this.group(a, oa.F, { strength: 0.6, bodyChecking: 0.4 }) - this.group(b, ob.D, { strength: 0.6, defPositioning: 0.4 })) / 20)) - 1;
+      // K-07: Stürmer vor dem Tor gegen den Verteidiger, der ihn deckt
+      const front = this.carrier(a, oa.F, { strength: 0.6, bodyChecking: 0.4 });
+      const edge = 2 * sigmoid(C.K_DUEL * ((this.oneOnOne(a, front, oa.F, { strength: 0.6, bodyChecking: 0.4 }) - this.oneOnOne(b, this.coverOf(a, front, 'zone'), ob.D, { strength: 0.6, defPositioning: 0.4 })) / 20)) - 1;
       qs *= 1 + C.NF_Q * edge;
     }
   }
@@ -82,19 +84,28 @@ export function shot(this: MatchSim, a: Side, q: Quality | 'reboundQ'): Next {
   const passers = cand.filter((id) => id !== shooter);
   const passer = passers.length ? passers.reduce((best, id) => (tmA.byId.get(id)!.skater.passing > tmA.byId.get(best)!.skater.passing ? id : best), passers[0]) : shooter;
   if (!rebound) {
-    const pq = sigmoid(C.K_DUEL * ((weightedSkater(tmA.byId.get(passer)!, { passing: 0.6, hockeyIQ: 0.4 }) * this.mult(a, passer) - this.group(b, this.all(ob), W.dzone)) / 20));
+    // K-07: Passgeber gegen den Passweg-Verteidiger, Passempfänger (Schütze) gegen seinen Deckungsspieler – je gegen den Schnitt beider Seiten
+    const lane = this.carrier(b, this.all(ob), C.W_LANE);
+    const cover = this.coverOf(a, shooter, tb.defensiveZone === 'man' ? 'man' : 'zone');
+    const passEdge = this.single(a, passer, { passing: 0.6, hockeyIQ: 0.4 }) - this.single(b, lane, C.W_LANE) - (this.group(a, cand, { passing: 0.6, hockeyIQ: 0.4 }) - this.group(b, this.all(ob), C.W_LANE));
+    const recvEdge = this.single(a, shooter, C.W_RECEIVE) - this.single(b, cover, C.W_COVER) - (this.group(a, cand, C.W_RECEIVE) - this.group(b, this.all(ob), C.W_COVER));
+    const pq = sigmoid(C.K_DUEL * (((this.group(a, cand, { passing: 0.6, hockeyIQ: 0.4 }) - this.group(b, this.all(ob), W.dzone)) + (passEdge + recvEdge) / 2) / 20));
     qs *= 1 - C.DEF_PASS + 2 * C.DEF_PASS * pq;
     // Bedrängnis: Abwehr auf dem Eis (Verteidiger doppelt gewichtet) gegen den Schützen
     if (C.DEF_PRESS) {
       // zentriert: Bedrängnis von b gegen die von a, Ausweichen des Schützen gegen den Schnitt seiner Mitspieler auf dem Eis
-      const press = this.group(b, [...ob.D, ...ob.D, ...ob.F], C.W_PRESS), pressA = this.group(a, [...oa.D, ...oa.D, ...oa.F], C.W_PRESS);
+      // K-07: der nächste Verteidiger (Deckung des Schützen) bedrängt, die übrigen helfen mit
+      const near = this.coverOf(a, shooter, tb.defensiveZone === 'man' ? 'man' : 'zone');
+      const press = this.oneOnOne(b, near, [...ob.D, ...ob.D, ...ob.F], C.W_PRESS), pressA = this.group(a, [...oa.D, ...oa.D, ...oa.F], C.W_PRESS);
       const esc = weightedSkater(sp, C.W_ESCAPE) * this.mult(a, shooter), escA = this.group(a, cand, C.W_ESCAPE);
       qs *= 1 - C.DEF_PRESS * (2 * sigmoid(C.K_DEF * (((press - pressA) / 2 - (esc - escA)) / 20)) - 1);
     }
   }
 
   // Block / Fehlschuss
-  const blockSkill = this.group(b, this.all(ob), { shotBlocking: 0.6, defPositioning: 0.4 });
+  // K-07: der Spieler in der Schusslinie blockt (Verteidiger öfter)
+  const blocker = this.pickWeighted(b, this.all(ob), (pl) => pl.skater.shotBlocking * (isDefenseman(pl) ? 1.5 : 1));
+  const blockSkill = this.oneOnOne(b, blocker, this.all(ob), { shotBlocking: 0.6, defPositioning: 0.4 });
   const pBlock = clamp(C.BLOCK[loc] * (1 + C.DEF_BLOCK * ((blockSkill - (blockSkill + this.group(a, this.all(oa), { shotBlocking: 0.6, defPositioning: 0.4 })) / 2) / 100)) * (tb.defensiveZone === 'swarm' ? 0.85 : 1), 0, 0.6);
   const acc = sp.skater.shotAccuracy * this.mult(a, shooter);
   // Bezug der Schussgenauigkeit: fest 100 (MISS_REL 0) oder die Abwehr des Gegners (MISS_REL 1) – siehe config/engine.ts
@@ -110,7 +121,6 @@ export function shot(this: MatchSim, a: Side, q: Quality | 'reboundQ'): Next {
   this.unitShotAttempt(a, xg);
   const blocked = this.rng.chance(pBlock);
   if (blocked) {
-    const blocker = this.pickWeighted(b, this.all(ob), (pl) => pl.skater.shotBlocking * (isDefenseman(pl) ? 1.5 : 1));
     st.shotsBlockedAgainst++;
     this.ps.get(blocker)!.blocks++;
     this.ts[a].shotsBlocked++;
@@ -170,7 +180,9 @@ export function shot(this: MatchSim, a: Side, q: Quality | 'reboundQ'): Next {
   const rRef = 100 + C.REBOUND_REL * (this.matchAvg('reboundControl') - 100);
   const pReb = clamp(C.REBOUND_BASE - 0.08 * ((rc - rRef) / 50), 0.06, 0.34);
   if (!rebound && this.rng.chance(pReb)) {
-    const pA = this.duel(a, this.group(a, oa.F, W.battle), this.group(b, ob.D, W.battle), -0.3, C.PHYS_BATTLE[ta.physicality] - C.PHYS_BATTLE[tb.physicality]);
+    // K-07: Stürmer am Abpraller gegen den Verteidiger vor dem Tor
+    const crasher = this.carrier(a, oa.F.length ? oa.F : oa.D, W.battle);
+    const pA = this.duel(a, this.oneOnOne(a, crasher, oa.F, W.battle), this.oneOnOne(b, this.coverOf(a, crasher, 'zone'), ob.D.length ? ob.D : ob.F, W.battle), -0.3, C.PHYS_BATTLE[ta.physicality] - C.PHYS_BATTLE[tb.physicality]);
     if (this.rng.chance(pA)) {
       if (!this.advance(1)) return { k: 'end' };
       return this.shot(a, 'reboundQ');

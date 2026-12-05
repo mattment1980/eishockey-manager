@@ -86,6 +86,8 @@ export function matchInputFor(world: World, fixture: Fixture, homeEdge?: number)
     const c = clubOf(world, id)!;
     let plan = planFor(world, c, fixture);
     if (c.controller.type === 'ai' && !(plan.rules ?? []).length) plan = { ...plan, rules: defaultRules() };
+    // K-07 (Matthias 05.12.2026): KI mit Heimrecht (letzter Wechsel) stellt ihr bestes Verteidigerpaar gegen die gegnerische Topreihe
+    if (c.controller.type === 'ai' && id === fixture.home && !(plan.matchups ?? []).length) plan = { ...plan, matchups: [{ unit: 'pair', mine: 0, vs: 0 }] };
     const roster = rosterOf(world, c.id);
     // Verletzte ersetzen, angeschlagene Spieler mit Abzug
     plan = coverPlan(plan, roster, fixture.date).plan;
