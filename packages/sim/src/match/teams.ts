@@ -4,7 +4,7 @@
  * gebaut, so wie ihn der Spieltag bauen würde: am Saisonstart (volle Fitness, keine Verletzten) oder nach `day` gespielten
  * Spieltagen (Müdigkeit, Verletzte und Ersatzleute, Form, Moral, Zu- und Abgänge wie mitten in der Saison).
  */
-import { compOf, homeGameForecast, isForwardPos, levelOfClub, matchInputFor, playDays, teamStrength, toDisplay1, type TeamInput } from '@ehm/core';
+import { compOf, familiarityKeys, homeGameForecast, isForwardPos, levelOfClub, matchInputFor, playDays, teamStrength, toDisplay1, type TeamInput } from '@ehm/core';
 import { generateWorld } from '@ehm/data';
 import type { LeagueFormat, Matchplan, SkaterAttribute, Tactics, World } from '@ehm/schema';
 
@@ -98,6 +98,8 @@ export interface TeamMods {
   attrs?: Partial<Record<SkaterAttribute, number>>;
   /** `attrs` nur auf Stürmer bzw. nur auf Verteidiger anwenden (Standard: alle Feldspieler) */
   attrsOn?: 'forwards' | 'defense';
+  /** Beherrschung (Eingespieltheit) aller Einstellungen des Plans nach den Änderungen, 0–100 */
+  familiarity?: number;
 }
 
 /** Spielertyp: einzelne Attribute skalieren (auf 1–200 begrenzt), wahlweise nur Stürmer oder Verteidiger */
@@ -112,6 +114,12 @@ function profile<T extends Record<string, number>>(sk: T, pos: string, mods: Tea
 
 export function modTeam(t: TeamInput, mods: TeamMods | undefined): TeamInput {
   if (!mods || !Object.keys(mods).length) return t;
+  const out = modTeamCore(t, mods);
+  if (mods.familiarity === undefined) return out;
+  return { ...out, familiarity: Object.fromEntries(familiarityKeys(out.plan.tactics, out.plan).map((k) => [k, mods.familiarity!])) };
+}
+
+function modTeamCore(t: TeamInput, mods: TeamMods): TeamInput {
   const scale = <T extends Record<string, number>>(o: T, f: number): T => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v * f])) as T;
   return {
     ...t,

@@ -36,6 +36,8 @@ export interface MatchJob {
   edges?: number[];
   /** Änderungen an Mannschaft A (Spiegel) bzw. an allen Mannschaften (Liga); Spiegel: welcher Verein (Rang nach Stärke, 0 = stärkster; Standard: Mitte) */
   team?: TeamMods; pick?: number;
+  /** Spiegel: Änderungen an der Gegenseite B (Taktik, Spielertyp, Beherrschung) – für Kreuztabellen Typ + Taktik gegen Typ + Taktik */
+  opp?: TeamMods;
   /** Liga: Torhüter-Rotation wie im Saisonbetrieb (Standard an) */
   rotate?: boolean;
   /** fertig gebaute Mannschaften (aus einem `teams`-Job); fehlt es, werden sie am Saisonstart gebaut */
@@ -77,7 +79,7 @@ export function playMatches(job: MatchJob): Rec[] {
   }
   const pick = order[Math.min(order.length - 1, Math.max(0, job.pick ?? Math.floor(order.length / 2)))];
   const t = lg.teams[pick];
-  const A = modTeam(t.input, job.team), B = mirrorTeam(t.input);
+  const A = modTeam(t.input, job.team), B = modTeam(mirrorTeam(t.input), job.opp);
   for (let g = job.from; g < job.from + job.count; g++) {
     const aHome = g % 2 === 0;
     const edge = job.edges?.length ? job.edges[g % job.edges.length] : t.homeEdge;

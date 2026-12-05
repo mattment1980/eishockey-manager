@@ -99,9 +99,9 @@ let n = num('--n', 4000);
 
 const varianten = args.map((x) => {
   const v = parseVariant(x, LAB.VARIANTEN);
-  const { $team, ...params } = v.params as Overrides & { $team?: TeamMods };
+  const { $team, $opp, ...params } = v.params as Overrides & { $team?: TeamMods; $opp?: TeamMods };
   checkOverrides(params);
-  return { key: v.key, params, team: $team };
+  return { key: v.key, params, team: $team, opp: $opp };
 });
 
 const t0 = Date.now();
@@ -134,14 +134,14 @@ const withTarget = rows.filter((r) => r.ziel !== '–');
 const md: string[] = [`# Spiel-Labor ${name0} (${name})`, '', `- Spiele je Stand: ${base.recs.length}, Welten: ${welten} (ab Startwert ${start}), Mannschaften ${tag ? `nach ${tag} Spieltagen` : 'vom Saisonstart'}`, `- Code: ${commit}, Stand ${stand}, Config-Prüfsumme der Basis ${base.configHash}`, `- Zielkennzahlen: ${primary.join(', ')}`, '', '## Basis', '', '| Kennzahl | Wert | 95-%-Intervall | Ziel | Ampel |', '|---|---|---|---|---|',
   ...rows.map((r) => `| ${primary.includes(r.key) ? '**' + r.label + '**' : r.label} | ${fmt(r.value, r.digits)}${r.unit ? ' ' + r.unit : ''} | ${Number.isFinite(r.lo) ? `${fmt(r.lo, r.digits)} bis ${fmt(r.hi, r.digits)}` : '–'} | ${r.ziel} | ${r.ampel} |`), ''];
 
-const results: { key: string; params: Overrides; team?: TeamMods; configHash: string; kpis: KpiRow[]; vergleich: KpiCompare[] }[] = [];
+const results: { key: string; params: Overrides; team?: TeamMods; opp?: TeamMods; configHash: string; kpis: KpiRow[]; vergleich: KpiCompare[] }[] = [];
 for (const v of varianten) {
-  const r = await play({ ...baseJob, team: v.team }, v.params, 0, per());
+  const r = await play({ ...baseJob, team: v.team, opp: v.opp }, v.params, 0, per());
   const cmp = compareMatches(base.recs, r.recs, scenario, primary);
   const kp = matchKpis(r.recs, scenario, level);
-  results.push({ key: v.key, params: v.params, team: v.team, configHash: r.configHash, kpis: kp, vergleich: cmp });
-  console.log(`\nVariante ${v.key}  ${JSON.stringify({ ...v.params, ...(v.team ? { $team: v.team } : {}) })}`);
-  md.push(`## Variante ${v.key}`, '', '`' + JSON.stringify({ ...v.params, ...(v.team ? { $team: v.team } : {}) }) + '`', '', '| Kennzahl | Basis | Variante | Unterschied | Intervall | sichtbar ab | Gleichlauf | Urteil | Ampel |', '|---|---|---|---|---|---|---|---|---|');
+  results.push({ key: v.key, params: v.params, team: v.team, opp: v.opp, configHash: r.configHash, kpis: kp, vergleich: cmp });
+  console.log(`\nVariante ${v.key}  ${JSON.stringify({ ...v.params, ...(v.team ? { $team: v.team } : {}), ...(v.opp ? { $opp: v.opp } : {}) })}`);
+  md.push(`## Variante ${v.key}`, '', '`' + JSON.stringify({ ...v.params, ...(v.team ? { $team: v.team } : {}), ...(v.opp ? { $opp: v.opp } : {}) }) + '`', '', '| Kennzahl | Basis | Variante | Unterschied | Intervall | sichtbar ab | Gleichlauf | Urteil | Ampel |', '|---|---|---|---|---|---|---|---|---|');
   for (const c of [...cmp].sort((a, b) => Number(b.primary) - Number(a.primary))) {
     const ampel = kp.find((x) => x.key === c.key)?.ampel ?? '';
     md.push(`| ${c.primary ? '**' + c.label + '**' : c.label} | ${fmt(c.base, c.digits)} | ${fmt(c.variant, c.digits)} | ${sign(c.diff, c.digits)} | ${Number.isFinite(c.lo) ? `${sign(c.lo, c.digits)} bis ${sign(c.hi, c.digits)}` : '–'} | ${fmt(c.detectable, c.digits)} | ${fmt(c.corr)} | ${c.verdict} | ${ampel} |`);
