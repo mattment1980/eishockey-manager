@@ -114,6 +114,19 @@ export function masteryEdge(this: MatchSim, side: Side, key: 'forecheck' | 'gap'
   return m <= C.MASTERY_BONUS ? 0 : C.MASTERY_EDGE * Math.min(1, (m - C.MASTERY_BONUS) / (100 - C.MASTERY_BONUS));
 }
 
+/**
+ * Vorteil der Abwehr von b gegen den Angriff von a im Angriffsdrittel (−1…+1), zentriert auf das Spiel:
+ * (Abwehr b − Schnitt der Abwehren) − (Angriff a − Schnitt der Angriffe). Gleich starke Mannschaften → 0.
+ */
+export function defEdge(this: MatchSim, a: Side, dzB: number, cycA: number): number {
+  const b = (1 - a) as Side;
+  const oa = this.onIce(a), ob = this.onIce(b);
+  const dzA = this.group(a, this.all(oa), C.DZ_W[this.teams[a].tactics.defensiveZone]);
+  const cycB = this.group(b, this.all(ob), C.OZ_W[this.teams[b].tactics.offensiveZone]);
+  const d = (dzB - (dzA + dzB) / 2) - (cycA - (cycA + cycB) / 2);
+  return 2 * sigmoid(C.K_DEF * (d / 20)) - 1;
+}
+
 /** Paarungswert `v` (+ = gut für die Seite `forSide`): positive Anteile skaliert mit deren Beherrschung von `keyFor`,
  *  negative mit der Beherrschung des Gegners von `keyAgainst` */
 export function matchup(this: MatchSim, v: number, forSide: Side, keyFor: keyof Tactics, keyAgainst: keyof Tactics): number {

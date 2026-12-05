@@ -204,8 +204,8 @@ export function offense(this: MatchSim, a: Side, q: Quality, n: number): Next {
     if (pk === 'box') stShot *= 0.95;
   }
   const pTurn = sigmoid(C.K_DUEL * ((dz - cycle) / 20) + logit(C.TURNOVER_BASE) + dzMod + stTurn + C.TEMPO_TURNOVER[ta.tempo] - (a === 0 ? this.home : -this.home) - C.DAY_FORM_POSSESSION * (this.dayForm[a] - this.dayForm[b]) - C.ADV_TURNOVER * adv);
-  // Abwehrarbeit: eine starke Abwehr lässt weniger Abschlüsse zu
-  const defEdge = 2 * sigmoid(C.K_DEF * ((dz - cycle) / 20)) - 1;
+  // Abwehrarbeit: eine starke Abwehr lässt weniger Abschlüsse zu – gemessen gegen den Schnitt beider Mannschaften (gleich stark = neutral)
+  const defEdge = this.defEdge(a, dz, cycle);
   const pShot = pShotBase * stShot * (1 - C.DEF_SHOT * defEdge);
   const r = this.rng.next();
   if (r < C.STOPPAGE_PER_ACTION) return { k: 'faceoff', defTeam: b };

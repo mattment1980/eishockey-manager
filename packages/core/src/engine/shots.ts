@@ -42,7 +42,7 @@ export function shot(this: MatchSim, a: Side, q: Quality | 'reboundQ'): Next {
     if (tb.defensiveZone === 'man') slot += 0.04;
     slot *= C.FORECHECK_SLOT_AGAINST[tb.forecheck];
     // Abwehrarbeit: eine starke Abwehr drängt die Schüsse nach außen
-    if (C.DEF_SLOT) slot *= Math.exp(-C.DEF_SLOT * (2 * sigmoid(C.K_DEF * ((this.group(b, this.all(ob), C.DZ_W[tb.defensiveZone]) - this.group(a, this.all(oa), C.OZ_W[ta.offensiveZone])) / 20)) - 1));
+    if (C.DEF_SLOT) slot *= Math.exp(-C.DEF_SLOT * this.defEdge(a, this.group(b, this.all(ob), C.DZ_W[tb.defensiveZone]), this.group(a, this.all(oa), C.OZ_W[ta.offensiveZone])));
     if (this.adv(a) > 0) {
       const pp = tmA.plan.specialTeams?.ppFormation ?? 'umbrella';
       const pk = tmB.plan.specialTeams?.pkFormation ?? 'box';
@@ -81,9 +81,10 @@ export function shot(this: MatchSim, a: Side, q: Quality | 'reboundQ'): Next {
     qs *= 1 - C.DEF_PASS + 2 * C.DEF_PASS * pq;
     // Bedrängnis: Abwehr auf dem Eis (Verteidiger doppelt gewichtet) gegen den Schützen
     if (C.DEF_PRESS) {
-      const press = this.group(b, [...ob.D, ...ob.D, ...ob.F], C.W_PRESS);
-      const esc = weightedSkater(sp, C.W_ESCAPE) * this.mult(a, shooter);
-      qs *= 1 - C.DEF_PRESS * (2 * sigmoid(C.K_DEF * ((press - esc) / 20)) - 1);
+      // zentriert: Bedrängnis von b gegen die von a, Ausweichen des Schützen gegen den Schnitt seiner Mitspieler auf dem Eis
+      const press = this.group(b, [...ob.D, ...ob.D, ...ob.F], C.W_PRESS), pressA = this.group(a, [...oa.D, ...oa.D, ...oa.F], C.W_PRESS);
+      const esc = weightedSkater(sp, C.W_ESCAPE) * this.mult(a, shooter), escA = this.group(a, cand, C.W_ESCAPE);
+      qs *= 1 - C.DEF_PRESS * (2 * sigmoid(C.K_DEF * (((press - pressA) / 2 - (esc - escA)) / 20)) - 1);
     }
   }
 

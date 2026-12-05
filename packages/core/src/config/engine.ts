@@ -266,13 +266,13 @@ export const C = {
 
   // Abwehrarbeit (K-06, Matthias 05.12.2026): starke Defensivspieler verhindern Chancen und machen sie schlechter.
   /** Schärfe der Abwehr-Duelle im Angriffsdrittel (Logit je 20 Punkte Abwehr gegen Angreifer, Gruppen OZ_W/DZ_W) */
-  K_DEF: 0.4,
+  K_DEF: 0.3,
   /** Weniger Abschlüsse: Faktor auf die Schussrate 1 − DEF_SHOT × Vorteil (Vorteil −1…+1). Spanne 0–1 */
-  DEF_SHOT: 0.6,
+  DEF_SHOT: 0.5,
   /** Schlechtere Positionen: Anteil Slot-Schüsse × exp(−DEF_SLOT × Vorteil). Spanne 0–1 */
   DEF_SLOT: 0.4,
   /** Bedrängnis beim Schuss: Abwehr auf dem Eis (Verteidiger doppelt) gegen den Schützen, Faktor 1 − DEF_PRESS × Vorteil auf die Qualität */
-  DEF_PRESS: 0.2,
+  DEF_PRESS: 0.15,
   W_PRESS: { defPositioning: 0.4, stickChecking: 0.35, strength: 0.25 },
   W_ESCAPE: { puckHandling: 0.4, agility: 0.35, strength: 0.25 },
   /** Blocken: Faktor 1 + DEF_BLOCK × (Blockfähigkeit − Schnitt beider Mannschaften) / 100 (ligaunabhängig; vorher 0,7 + 0,6 × Fähigkeit/200) */
