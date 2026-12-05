@@ -61,17 +61,22 @@ export function drillFamiliarity(club: Club, plan: Matchplan, drills: string[], 
     const d = k.split(':')[0];
     const share = TACTIC_LEARN.GROUPS[d] ? 1 / (perDim.get(d) ?? 1) : 1;
     const v = familiarityValue(rec, k);
-    rec[k] = Math.round(Math.min(100, v + (100 - v) * rate * share) * 10) / 10;
+    rec[k] = Math.min(100, v + (100 - v) * rate * share); // gerundet erst in decayFamiliarity (sonst bleibt der Wert an der Rundung hängen)
   }
   return rec;
 }
 
-/** Wöchentliches Verblassen hoher Beherrschung (Kapazität je Gruppe) */
+/** Wöchentliches Verblassen hoher Beherrschung (Kapazität je Gruppe); rundet danach alle Werte auf eine Nachkommastelle */
 export function decayFamiliarity(rec: Record<string, number> | undefined): Record<string, number> {
   const out = { ...rec };
+  // Je Einstellung kann sich die Mannschaft nur wenige Varianten auf hohem Niveau merken: je mehr Varianten über HIGH, desto schneller verblassen sie
+  const nHigh = new Map<string, number>();
+  for (const [k, v] of Object.entries(out)) { const d = k.split(':')[0]; if (TACTIC_LEARN.GROUPS[d] && v > TACTIC_LEARN.HIGH) nHigh.set(d, (nHigh.get(d) ?? 0) + 1); }
   for (const [k, v] of Object.entries(out)) {
-    if (!TACTIC_LEARN.GROUPS[k.split(':')[0]] || v <= TACTIC_LEARN.HIGH) continue;
-    out[k] = Math.round(Math.max(TACTIC_LEARN.HIGH, v - TACTIC_LEARN.DECAY_HIGH) * 10) / 10;
+    const d = k.split(':')[0];
+    const high = TACTIC_LEARN.GROUPS[d] && v > TACTIC_LEARN.HIGH;
+    const decay = TACTIC_LEARN.DECAY_HIGH * Math.max(0, (nHigh.get(d) ?? 0) - 1);
+    out[k] = Math.round((high ? v - decay : v) * 10) / 10;
   }
   return out;
 }
@@ -88,8 +93,10 @@ export function trainFamiliarity(world: World, club: Club, plan: Matchplan, rate
   }
   for (const k of used) { const v = familiarityValue(rec, k); rec[k] = Math.min(100, v + (100 - v) * rate); }
   for (const k of side) if (!used.has(k)) { const v = familiarityValue(rec, k); rec[k] = Math.min(100, v + (100 - v) * rate * 0.5); }
+  // geübte Einstellungen (K-06) verblassen nicht zwischen den Spielen – ihr Verblassen regelt das Wochentraining
+  const drilled = new Set(club.training?.drills ?? []);
   for (const k of Object.keys(rec)) {
-    if (used.has(k) || side.has(k)) continue;
+    if (used.has(k) || side.has(k) || drilled.has(k)) continue;
     rec[k] = Math.max(FAM_FLOOR, rec[k] - decay);
   }
   for (const k of Object.keys(rec)) rec[k] = Math.round(rec[k] * 10) / 10;

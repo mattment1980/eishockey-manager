@@ -45,7 +45,8 @@ export const TACTIC_LEARN = {
   FOX: 0.008,
   /** Lern-Gruppen mit begrenzter Trainingszeit; Einstellungen anderer Schlüssel (Tempo, Härte, Intensität) sind frei */
   GROUPS: { entry: 'einstieg', breakout: 'einstieg', offensiveZone: 'angriff', defensiveZone: 'defensive', forecheck: 'defensive', gap: 'defensive' } as Record<string, string>,
-  /** Ab dieser Beherrschung verblasst eine Einstellung je Woche um DECAY_HIGH Punkte (auch wenn geübt – Spiel und Training gleichen aus) */
+  /** Über HIGH verblasst jede Variante einer Einstellung je Woche um DECAY_HIGH × (Anzahl Varianten über HIGH − 1):
+   *  eine hohe Variante hält sich, zwei verblassen leicht (Training gleicht aus), ab drei deutlich (nur mit starkem Trainer zu halten) */
   HIGH: 65,
-  DECAY_HIGH: 0.4,
+  DECAY_HIGH: 0.35,
 };

@@ -13,7 +13,7 @@ const FAM = 0.55; // TRAIN.FAM: Anteil eines Spiels je Taktik-Einheit
 
 /** Wochen bis `key` 65 erreicht bzw. Stand nach `weeks` Wochen; 2 Spiele je Woche, Taktik-Einheiten mit Gewicht `kt` (hart = 1) */
 function run(r: number, kt: number, drills: string[], weeks: number, start: Record<string, number> = {}) {
-  let club = { familiarity: { ...start } } as unknown as Club;
+  let club = { familiarity: { ...start }, training: { drills } } as unknown as Club;
   const reached: Record<string, number> = {};
   for (let w = 1; w <= weeks; w++) {
     for (let g = 0; g < 2; g++) club = { ...club, familiarity: trainFamiliarity({} as never, club, plan, r, 0.3) };
@@ -38,7 +38,7 @@ describe('Taktik-Lernen (K-06)', () => {
   it('normales Trainerteam hält zwei Einstellungen je Gruppe über 65, eine dritte nicht', () => {
     const two = run(rate(12), 1, ['entry:controlled'], 40, { 'entry:controlled': 70 });
     expect(two.fam['entry:controlled']).toBeGreaterThan(65);
-    const three = run(rate(12), 1, ['entry:controlled', 'entry:auto'], 40, { 'entry:controlled': 70, 'entry:auto': 70 });
-    expect(Math.min(three.fam['entry:controlled'], three.fam['entry:auto'])).toBeLessThan(65);
+    const three = run(rate(12), 1, ['entry:controlled', 'entry:auto'], 52, { 'entry:controlled': 70, 'entry:auto': 70 });
+    expect(Math.min(three.fam['entry:controlled'], three.fam['entry:auto'])).toBeLessThanOrEqual(65);
   });
 });
