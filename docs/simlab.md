@@ -61,7 +61,7 @@ pnpm simlab spiel spiegel2 '{"$team":{"tactics":{"tempo":"slow"}}}'   Taktik: Ma
 | `--welten` | 4 | aus so vielen Welten stammen die Mannschaften |
 | `--ziel` | `goals,big` bzw. `winA` | Zielkennzahlen (Liste mit `pnpm simlab spiel`) |
 
-Im JSON einer Variante steht `$team` für Änderungen an Mannschaft A (Spiegel) bzw. an allen Mannschaften (Liga): `tactics`, `fitness`, `form`, `morale`, `skaters` und `goalies` (Faktor auf die Attribute), `backupGoalie`. Alle anderen Schlüssel sind Stellschrauben.
+Im JSON einer Variante steht `$team` für Änderungen an Mannschaft A (Spiegel) bzw. an allen Mannschaften (Liga): `tactics`, `fitness`, `form`, `morale`, `skaters` und `goalies` (Faktor auf die Attribute), `backupGoalie`. Spielertypen: `attrs` (Faktor je Feldspieler-Attribut, z. B. `{"skating":1.12,"strength":0.88}`) mit `attrsOn` `forwards` oder `defense` (Standard: alle Feldspieler). Alle anderen Schlüssel sind Stellschrauben.
 
 Wie viele Spiele? Die Siegquote streut je Spiel um 50 Punkte. Für ±2 Punkte braucht es rund 2.400 Spiele, für ±1 Punkt rund 9.600. Stellschrauben, die nur Wahrscheinlichkeiten verschieben, laufen mit der Basis fast gleich (Spalte „Gleichlauf“ nahe 1) und brauchen viel weniger; Änderungen, die den Spielablauf verschieben, laufen auseinander (Gleichlauf 0,3–0,6). Rechenzeit: rund 10 ms je Spiel und Kern.
 

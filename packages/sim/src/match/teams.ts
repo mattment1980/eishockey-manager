@@ -4,9 +4,9 @@
  * gebaut, so wie ihn der Spieltag bauen würde: am Saisonstart (volle Fitness, keine Verletzten) oder nach `day` gespielten
  * Spieltagen (Müdigkeit, Verletzte und Ersatzleute, Form, Moral, Zu- und Abgänge wie mitten in der Saison).
  */
-import { compOf, homeGameForecast, levelOfClub, matchInputFor, playDays, teamStrength, toDisplay1, type TeamInput } from '@ehm/core';
+import { compOf, homeGameForecast, isForwardPos, levelOfClub, matchInputFor, playDays, teamStrength, toDisplay1, type TeamInput } from '@ehm/core';
 import { generateWorld } from '@ehm/data';
-import type { LeagueFormat, Matchplan, Tactics, World } from '@ehm/schema';
+import type { LeagueFormat, Matchplan, SkaterAttribute, Tactics, World } from '@ehm/schema';
 
 export interface LabTeam {
   clubId: string; name: string; leagueId: string;
@@ -94,6 +94,20 @@ export interface TeamMods {
   goalies?: number;
   /** Ersatztorhüter beginnt (im Saisonbetrieb stellt die KI ihn jedes vierte Spiel auf) */
   backupGoalie?: boolean;
+  /** Spielertyp (Block 1b, Matthias 05.12.2026): Faktor je Feldspieler-Attribut, z. B. { skating: 1.12, strength: 0.88 } */
+  attrs?: Partial<Record<SkaterAttribute, number>>;
+  /** `attrs` nur auf Stürmer bzw. nur auf Verteidiger anwenden (Standard: alle Feldspieler) */
+  attrsOn?: 'forwards' | 'defense';
+}
+
+/** Spielertyp: einzelne Attribute skalieren (auf 1–200 begrenzt), wahlweise nur Stürmer oder Verteidiger */
+function profile<T extends Record<string, number>>(sk: T, pos: string, mods: TeamMods): T {
+  if (!mods.attrs || pos === 'G') return sk;
+  const fwd = isForwardPos(pos as Parameters<typeof isForwardPos>[0]);
+  if ((mods.attrsOn === 'forwards' && !fwd) || (mods.attrsOn === 'defense' && fwd)) return sk;
+  const out: Record<string, number> = { ...sk };
+  for (const [k, f] of Object.entries(mods.attrs)) if (typeof out[k] === 'number' && typeof f === 'number') out[k] = Math.min(200, Math.max(1, out[k] * f));
+  return out as T;
 }
 
 export function modTeam(t: TeamInput, mods: TeamMods | undefined): TeamInput {
@@ -109,7 +123,7 @@ export function modTeam(t: TeamInput, mods: TeamMods | undefined): TeamInput {
     players: t.players.map((p) => ({
       ...p,
       condition: { ...p.condition, ...(mods.fitness !== undefined ? { fitness: mods.fitness } : {}), ...(mods.form !== undefined ? { form: mods.form } : {}), ...(mods.morale !== undefined ? { morale: mods.morale } : {}) },
-      skater: mods.skaters ? scale(p.skater, mods.skaters) : p.skater,
+      skater: profile(mods.skaters ? scale(p.skater, mods.skaters) : p.skater, p.position, mods),
       goalie: mods.goalies && p.goalie ? scale(p.goalie, mods.goalies) : p.goalie,
     })),
   };
