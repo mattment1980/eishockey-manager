@@ -41,9 +41,10 @@ export const C = {
   OT_OPEN_ICE: 1.3,
 
   /** Spielstandseffekt: Zuschlag/Abschlag auf die Schussrate im 3. Drittel */
-  SCORE_EFFECT_TRAIL: 0.3,
+  /** K-06 (05.12.2026) 0,3 → 0,4 mit SCORE_EFFECT_LEAD 0,55: Ein-Tor-Spiele L1/L2/L3 36/39/36 → 39/41/38 %, 3+ Tore Unterschied 44/42/46 → 40/38/42 % */
+  SCORE_EFFECT_TRAIL: 0.4,
   /** B-6 (05.12.2026) 0,2 → 0,35: Ein-Tor-Spiele L1 39,0 → 41,8 %, 3+ Tore Unterschied 40,9 → 38,8 % (Spiel-Labor, 8.000 Spiele) */
-  SCORE_EFFECT_LEAD: 0.35,
+  SCORE_EFFECT_LEAD: 0.55,
   /** Kantersieg (M-07): ab 4 Toren Vorsprung (2. und 3. Drittel) Abschlag auf die Schussrate des Führenden bzw. des Zurückliegenden.
    *  0 = keine Wirkung. Spanne 0–0,6; M-07 (02.12.2026) 0 → 0,3 / 0,15: 10+ Tore L1/L3 10,3 → 8,5 / 9,3 %, Tore/Spiel alle Ligen im Ziel */
   /** B-6 (05.12.2026) 0,3 / 0,15 → 0,5 / 0,3: zusammen mit MISS_BASE 10+ Tore L2/L3 −0,7 / −0,4 Punkte */
@@ -93,8 +94,8 @@ export const C = {
   BLOCK: { slot: 0.12, circle: 0.24, point: 0.38, rebound: 0.05 },
   /** Grundquote Fehlschüsse; 0,30 → 0,31 (Balancing Tore 02.12.2026, mit MISS_REL); B-6 (05.12.2026) 0,31 → 0,33:
    *  Paket mit SCORE_EFFECT_LEAD, BLOWOUT_*, DAY_FORM_SD: Tore L1/L2/L3 6,14/5,98/6,11 → 5,85/5,71/5,80, 10+ Tore 10,6/9,0/10,4 → 8,4/7,0/7,7 %.
-   *  0,34 drückt Liga 2 unter das Torziel (5,7) */
-  MISS_BASE: 0.33,
+   *  0,34 drückt Liga 2 unter das Torziel (5,7). K-06 (05.12.2026) 0,33 → 0,32 nach dem Taktik-Umbau: Tore L1/L2/L3 5,59/5,74/6,36 */
+  MISS_BASE: 0.32,
   /** Wirkung der Schussgenauigkeit auf Fehlschüsse (je 50 Punkte über dem Bezug weniger Fehlschüsse). Spanne 0,05–0,2;
    *  0,14 → 0,10 (02.12.2026: mit Bezug Gegnerabwehr sonst zu viele Kantersiege und zu viel Stärkewirkung) */
   MISS_ACC: 0.1,
