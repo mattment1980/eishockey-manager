@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-05). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-06, K-07, I-28, B-02, A-11, O-21, T-08.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-06, K-07, I-30, B-02, A-11, O-21, T-08.
 
 ## Releases
 
@@ -32,7 +32,7 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
 
 Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht direkt in die Umsetzung; Konzept nur bei Änderungen an Engine oder Oberfläche.
 
-- **T-01** Balancing Block 0–1c: Kennzahl Jahresüberschuss, Spielberechnung (Tore, Kantersiege, Torhüter, Liga 2/3), Taktik-Paarungen · L · A ▶ — Block 1c Messrunde 3 auswerten (Kreuztabelle Stil × Stil, Typ × Stil; Stärkewirkung bei schärferen Duellen ausgleichen), dann Beherrschung/Lernen, KI-Stilwahl *(Claude (Kalibrierung))*
+- **T-01** Balancing Block 0–1c: Kennzahl Jahresüberschuss, Spielberechnung (Tore, Kantersiege, Torhüter, Liga 2/3), Taktik-Paarungen · L · A ▶ — Block 1c Runde 6 steht (Stein-Papier-Schere, Außenseiter mit Zerstörer-Taktik 46–58 %, Taktik-Lernen mit Kapazität); offen: Arbeiter/Blaue Linie zu schwach, Grind gegen Trap 64 %, Ein-Tor-Spiele 36,5 %, KI-Stilwahl nach Kader, Wechsel im Spiel (Engine), dann Welt-Lauf 8×15 und Eichen *(Claude (Kalibrierung))*
   - **O-06** Liga 1 zu torreich und zu einseitig (6,13 Tore statt 5,78; 10+ Tore 10,6 %) · A ✓ — umgesetzt auf balancing-runde (SCORE_EFFECT_LEAD 0,35, MISS_BASE 0,33, BLOWOUT 0,5/0,3, DAY_FORM_SD 0,11); bestätigt 8×15: Tore 5,64/5,81/5,77, Ein-Tor-Spiele 42 %; mit Block 1c erneut prüfen *(Claude (Kalibrierung))*
   - **O-07** Kennzahl Jahresüberschuss ohne Sommerbuchungen (1–2 Prozentpunkte zu hoch) · A ✓ — umgesetzt auf balancing-runde (Abschlussbilanz); Jahresüberschuss 2,3/1,7/0,9 % – geht mit T-01 online *(Claude (Kalibrierung))*
   - **O-08** Torhüterstärke wirkt über xG hinaus nur schwach · S · A — Fangquote nach Stärke bei gleichem xG messen *(Claude (Kalibrierung))*
@@ -72,13 +72,18 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 
 ### Prio A
 
-- **K-01** Ruhe im Verein (Wert 1–100: Moral, Disziplin, Markt, Fanbasis) · L · A ⏸ T-03 — klären: Treiber, Wirkungsstärke, Anzeige, Verhältnis zu Fanstimmung/Vorstand, KI gleich behandeln *(Matthias)*
+- **K-01** Ruhe im Verein (Wert 1–100: Moral, Disziplin, Markt, Fanbasis) · L · A ⏸ T-03 — klären: Treiber, Wirkungsstärke, Anzeige, Verhältnis zu Fanstimmung/Vorstand, KI gleich behandeln; beim Konzept in mehrere Pakete aufteilen (OK Matthias) *(Matthias)*
+  - **I-06** Mäzen-Events (seltene Wünsche, Laune des Mäzens) · M · A — mit K-01 konzipieren (Mäzen als Treiber für Ruhe/Unruhe) *(Matthias)*
+  - **I-07** Spieler-Beziehungen und Events: versteckte Werte für Konflikte oder Harmonie mit Trainer, Vorstand, Fans, Mitspielern; daraus Zufallsereignisse und planbare Aktivitäten (Heimweh, Kabinenzoff, Formkrise …) · L · A — mit K-01 konzipieren; auf vorhandenen versteckten Werten (Professionalität, Anpassung) und Charakterzügen (Hitzkopf, Diva, Leader …) aufbauen *(Matthias)*
+  - **I-21** Entwicklung der Charakterzüge (Züge verändern sich durch Konflikte oder Harmonie) · A — mit K-01 und I-07 konzipieren *(Matthias)*
+  - **I-28** Umfeld des Vereins (nervös / entspannt …) als Einflussfaktor auf die Ruhe im Verein: hängt am Vereinstyp plus Zufall; ein hektisches Umfeld kann das Klima im Verein übersteigen (Vorbild: ruhiger Standort vs. Unruhe-Standort) · M · A — als Idee festgehalten; mit K-01 konzipieren *(Matthias)*
+  - **I-29** Vertragsentscheidung der Spieler: Strahlkraft des Vereins (Erfolg, Stärke, Komfort, Anlagen, Stadion, Stadt, Finanzen) gegen Unruhe abwägen („toller Verein, aber Haifischbecken“) – ruhige kleine Vereine bekommen bessere Spieler günstiger · M · A — als Idee festgehalten; mit K-01 konzipieren – baut auf offerUtility auf (Sport, Fanbasis, Liga-Prestige, Glaubwürdigkeit sind schon drin, Unruhe fehlt) *(Matthias)*
 - **K-02** Simulierte ausländische Ligen (Ausländer unter Vertrag, Wechsel per Ablöse/Klausel) · L · A — klären: Länder/Ligen, Vereinszahl, Stärke, Ablösen, Wechsel deutscher Spieler ins Ausland *(Matthias)*
   - **A-10** 'DE'-Literale auf homeNation umstellen · S · B — erster Schritt von K-02 *(Claude)*
 - **K-03** Taktik-Oberfläche: Taktik-Training, Gegnertaktik im Live-Spiel, Wechsel in Pausen, Beherrschung als Stufe · M–L · A ⏸ T-01 — nach T-01 Block 1c Konzept abschließen (erst unter der Haube, dann Oberfläche als ein Paket) *(Matthias)*
   - **I-01** Spielertypen aus Attributen (Sniper, Spielmacher, Abwehrturm …), rein darstellend · M · A — mit K-03 konzipieren *(Matthias)*
   - **I-02** Tagesform sichtbar machen (Vorbericht, Ticker, Kommentar ohne Zahlen) · S–M · A — mit K-03 konzipieren *(Matthias)*
-- **K-06** Taktik-Paarungen unter der Haube (Block 1c): Duellschärfe, Stein-Papier-Schere je Phase, Beherrschung je Einstellung, Taktik-Lernen mit Kapazität (je Gruppe 2 über 65 %), KI-Stilwahl nach Kader · L · A ▶ — mit Matthias abgestimmt 05.12.2026 (Konzept); Umsetzung auf balancing-runde, Messrunden in T-01 *(Claude)*
+- **K-06** Taktik-Paarungen unter der Haube (Block 1c): Duellschärfe, Stein-Papier-Schere je Phase, Beherrschung je Einstellung, Taktik-Lernen mit Kapazität (je Gruppe 2 über 65 %), KI-Stilwahl nach Kader · L · A ▶ — umgesetzt auf balancing-runde: Paarungen Aufbau/Einstieg/Angriffsdrittel, Beherrschung je Einstellung inkl. Bonus perfekte Abwehr, Torformel Schütze/Torhüter getrennt, Taktik-Lernen (Übungen, Kapazität je Einstellung); offen: KI-Stilwahl, Wechsel im Spiel *(Claude)*
 
 ### Prio B
 
@@ -91,21 +96,18 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 
 | Kennung | Titel | Prio | Größe | Status | Nächster Schritt | Wer | Blockiert | alt |
 |---|---|---|---|---|---|---|---|---|
-| I-03 | Geheimtipp ausländischer Spielerberater (Hidden Gem, Probetraining oder Vertrag) | B? | M | neu | Triage; passt zu K-02 (klären: Häufigkeit, Kosten, Wechselchance) | Matthias |  | S-26 |
-| I-04 | Mali relativ zur Liga verschärfen (Raum weit unter Ligaschnitt) | B? | S–M | neu | Triage | Matthias |  | S-25 |
-| I-05 | Vertragsgespräche mit Staff ausbauen, Ersatzlizenz bei Langzeitverletzung | B? | M | neu | Triage | Matthias |  | S-04 |
-| I-06 | Mäzen-Events (seltene Wünsche, Laune des Mäzens) | B? | M | neu | Einplanung entscheiden | Matthias | Matthias | E-01 |
-| I-07 | Zusätzliche Spieler-Events, auch interaktiv (Heimweh, Kabinenzoff, Formkrise …) | B? | M | neu | Einplanung entscheiden | Matthias | Matthias | E-02 |
-| I-08 | Zuschauer und Stimmung im Live-Ticker (dabei LiveMatch zerlegen) | B? | M | neu | Triage | Matthias |  | L-04 |
-| I-09 | Sponsoren mit Bedingungen | B? | M | neu | Triage | Matthias |  | W-06 |
-| I-10 | Seitenleisten am Desktop (Tabelle, nächste Spiele) | B? | M | neu | zurückgestellt; erst Woche-Seite neu bewerten (klären: Inhalte, Breite, einklappbar) | Matthias |  | T-10 |
-| I-11 | Grafik: Wappen-Upload, Trikot-Vorlagen, Porträts in Listen, Sommerpause-Seiten, Datenwerkstatt | B? | M | neu | Triage | Matthias |  | G-04 |
-| I-12 | Grundlage Admin-Editor (Events als Zod-Schema, Inhalte als JSON, Verletzungsarten als Katalog) | B? | M–L | neu | Triage; Editor-Oberfläche danach (I-23) | Matthias |  | X-13 |
+| I-04 | Mali relativ zur Liga verschärfen (Raum weit unter Ligaschnitt) | B | S–M | neu | bei Paketplanung nach T-03 einordnen | Matthias |  | S-25 |
+| I-05 | Vertragsgespräche mit Staff ausbauen, Ersatzlizenz bei Langzeitverletzung | B | M | neu | bei Paketplanung nach T-03 einordnen | Matthias |  | S-04 |
+| I-08 | Zuschauer und Stimmung im Live-Ticker (dabei LiveMatch zerlegen) | B | M | neu | bei Paketplanung nach T-03 einordnen | Matthias |  | L-04 |
+| I-09 | Sponsoren mit Bedingungen | B | M | neu | bei Paketplanung nach T-03 einordnen | Matthias |  | W-06 |
+| I-11 | Grafik: Wappen-Upload, Trikot-Vorlagen, Porträts in Listen, Sommerpause-Seiten, Datenwerkstatt | B | M | neu | bei Paketplanung nach T-03 einordnen | Matthias |  | G-04 |
 
 ### Prio C
 
 | Kennung | Titel | Prio | Größe | Status | Nächster Schritt | Wer | Blockiert | alt |
 |---|---|---|---|---|---|---|---|---|
+| I-10 | Seitenleisten am Desktop (Tabelle, nächste Spiele) | C | M | neu | zurückgestellt; erst Woche-Seite neu bewerten (klären: Inhalte, Breite, einklappbar) | Matthias |  | T-10 |
+| I-12 | Grundlage Admin-Editor (Events als Zod-Schema, Inhalte als JSON, Verletzungsarten als Katalog) | C | M–L | neu | Triage; Editor-Oberfläche danach (I-23) | Matthias |  | X-13 |
 | I-13 | Noten-Liste in Statistiken mit Positionsfilter | C | S | neu | Triage | Matthias |  | L-09 |
 | I-14 | Magazin „Eiszeit“ erweitern (Gerüchteküche, Lazarett, Leserbriefe, Interviews …) | C | M | neu | Triage | Matthias |  | L-08 |
 | I-15 | Verletzung mitten im Spiel mit Ticker und Szene (Engine-Änderung) | C | M | neu | Triage | Matthias |  | L-05 |
@@ -114,7 +116,6 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 | I-18 | Testspiele und Turniere ausbauen | C |  | neu | Triage (Testspiel-Planer im Sommer gibt es schon) | Matthias |  | S-07 |
 | I-19 | Mehrere Spielstände | C |  | neu | Triage | Matthias |  | S-08 |
 | I-20 | Manager-Karriere mit Vereinswechsel | C |  | neu | Triage | Matthias |  | S-09 |
-| I-21 | Entwicklung der Charakterzüge | C |  | neu | Triage | Matthias |  | S-10 |
 | I-22 | Sponsoren auf Ärmel und Helm, Texturen | C |  | neu | nach K-05 | Matthias |  | G-05 |
 | I-23 | Entwickler-Editor für Parameter und Inhalte (außerhalb des Spiels) | C | L | neu | nach I-12; Ziel R-2 | Matthias |  | X-07 |
 | I-24 | Pressekonferenz und Sommerpläne als Daten | C |  | neu | Triage | Matthias |  | E-04 |
@@ -142,16 +143,6 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 | A-03 | Stadtbilder für die 26 Oberliga-Städte (bis dahin Typ-Bilder) | B | S | neu | Einbau, sobald Bilder da (sonst P-05 ohne A-03) | Claude | Matthias | G-07 |
 | A-04 | Bilder Paket 37 Baustelle & Berater (Spatenstich, Anruf/Video/Tryout, Feed-Fotos) | B | S | neu | Bilder erzeugen; Einbau vorbereitet | Matthias | Matthias |  |
 | A-05 | Sound-Paket 2 | B | S | neu | Sounds erzeugen; Einbau vorbereitet | Matthias | Matthias | G-03 |
-| I-03 | Geheimtipp ausländischer Spielerberater (Hidden Gem, Probetraining oder Vertrag) | B? | M | neu | Triage; passt zu K-02 (klären: Häufigkeit, Kosten, Wechselchance) | Matthias |  | S-26 |
-| I-04 | Mali relativ zur Liga verschärfen (Raum weit unter Ligaschnitt) | B? | S–M | neu | Triage | Matthias |  | S-25 |
-| I-05 | Vertragsgespräche mit Staff ausbauen, Ersatzlizenz bei Langzeitverletzung | B? | M | neu | Triage | Matthias |  | S-04 |
-| I-06 | Mäzen-Events (seltene Wünsche, Laune des Mäzens) | B? | M | neu | Einplanung entscheiden | Matthias | Matthias | E-01 |
-| I-07 | Zusätzliche Spieler-Events, auch interaktiv (Heimweh, Kabinenzoff, Formkrise …) | B? | M | neu | Einplanung entscheiden | Matthias | Matthias | E-02 |
-| I-08 | Zuschauer und Stimmung im Live-Ticker (dabei LiveMatch zerlegen) | B? | M | neu | Triage | Matthias |  | L-04 |
-| I-09 | Sponsoren mit Bedingungen | B? | M | neu | Triage | Matthias |  | W-06 |
-| I-10 | Seitenleisten am Desktop (Tabelle, nächste Spiele) | B? | M | neu | zurückgestellt; erst Woche-Seite neu bewerten (klären: Inhalte, Breite, einklappbar) | Matthias |  | T-10 |
-| I-11 | Grafik: Wappen-Upload, Trikot-Vorlagen, Porträts in Listen, Sommerpause-Seiten, Datenwerkstatt | B? | M | neu | Triage | Matthias |  | G-04 |
-| I-12 | Grundlage Admin-Editor (Events als Zod-Schema, Inhalte als JSON, Verletzungsarten als Katalog) | B? | M–L | neu | Triage; Editor-Oberfläche danach (I-23) | Matthias |  | X-13 |
 
 ## Erledigt (letzte Pakete, Details im CHANGELOG)
 
