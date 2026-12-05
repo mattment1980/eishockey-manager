@@ -33,7 +33,9 @@ describe('S-27 Personalnot mit echten U20-Spielern', () => {
   it('Manager-Verein: erst U20, KI: Platzhalter', () => {
     const w: World = human60();
     const me = core.humanClub(w)!;
-    const f = core.compOf(w, me.id)!.fixtures.find((x) => !x.result && (x.home === me.id || x.away === me.id))!;
+    // offenes Spiel des Vereins; ist die Saison für ihn schon vorbei (früh aus den Playoffs), das letzte Spiel
+    const mine = core.compOf(w, me.id)!.fixtures.filter((x) => x.home === me.id || x.away === me.id);
+    const f = mine.find((x) => !x.result) ?? mine[mine.length - 1];
     const roster = w.players.filter((p) => p.contract?.clubId === me.id);
     // alle Stürmer der ersten Reihe verletzt
     const hurt = new Set(me.matchplan!.forwardLines.flat().slice(0, 6));
