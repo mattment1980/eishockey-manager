@@ -108,7 +108,7 @@ export function neutral(this: MatchSim, a: Side, rush: boolean): Next {
   const trap = C.ENTRY_TRAP[tb.forecheck] > 0;
   const gap = trap ? this.group(b, [...ob.D, ...ob.F], C.W_TRAP) : this.group(b, ob.D, W.gap);
   const gapMod = this.matchup(C.ENTRY_GAP[tb.gap], b, 'gap', 'entry') + this.matchup(C.ENTRY_TRAP[tb.forecheck], b, 'forecheck', 'entry')
-    + this.masteryPen(a, 'entry') - this.masteryPen(b, 'forecheck');
+    + this.masteryPen(a, 'entry') - this.masteryPen(b, 'forecheck') + (ta.entry === 'controlled' ? C.ENTRY_CTRL_COST : 0);
   const relative = sigmoid(C.K_DUEL * ((carry - gap) / 20) - gapMod);
   const pControlled = ta.entry === 'controlled' ? 0.8 : ta.entry === 'dump' ? 0.2 : 0.3 + 0.5 * relative;
   if (this.rng.chance(pControlled)) {

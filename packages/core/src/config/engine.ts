@@ -209,14 +209,16 @@ export const C = {
 
   // Einstieg ins Angriffsdrittel
   /** Trap (Neutralzonen-Falle) gegen kontrollierte Einstiege: Logit zugunsten der Abwehr; die Stürmer der Trap helfen mit */
-  ENTRY_TRAP: { '1-2-2': 0, '2-1-2': -0.1, leftWingLock: 0.5, '1-3-1': 0.6 },
+  ENTRY_TRAP: { '1-2-2': 0, '2-1-2': -0.1, leftWingLock: 0.65, '1-3-1': 0.8 },
+  /** Kontrolliert erzwingen (entry: controlled) kostet gegen jede Abwehr etwas (Logit zugunsten der Abwehr) – „auto“ wählt situativ */
+  ENTRY_CTRL_COST: 0.15,
   ENTRY_GAP: { tight: 0.3, medium: 0, loose: -0.3 },
   /** Fähigkeiten der Abwehr gegen kontrollierte Einstiege (Trap: Verteidiger + Stürmer) */
   W_TRAP: { defPositioning: 0.3, anticipation: 0.3, agility: 0.2, skating: 0.2 },
   /** Konterchance des Gegners nach misslungenem kontrolliertem Einstieg (vorher 0,2) */
-  ENTRY_FAIL_RUSH: 0.4,
+  ENTRY_FAIL_RUSH: 0.5,
   /** Dump & Chase gegen Trap bzw. engen Abstand (Logit zugunsten des Angreifers): Scheibe landet hinter der Abwehr */
-  DUMP_VS_FC: { '1-2-2': 0, '2-1-2': 0, leftWingLock: 0.15, '1-3-1': 0.2 },
+  DUMP_VS_FC: { '1-2-2': 0, '2-1-2': 0, leftWingLock: 0.1, '1-3-1': 0.1 },
   DUMP_VS_GAP: { tight: 0.15, medium: 0, loose: -0.15 },
   W_DUMP_F: { skating: 0.3, strength: 0.25, workRate: 0.25, bodyChecking: 0.2 },
   W_DUMP_D: { skating: 0.35, strength: 0.3, hockeyIQ: 0.2, agility: 0.15 },
@@ -224,7 +226,7 @@ export const C = {
   DUMP_FIRST_SHOT: 0.75,
 
   // Angriffsdrittel (offensiveZone) gegen Abwehrform (defensiveZone)
-  OZ_RATE: { cycle: 0.9, point: 1.2, slot: 1.0, netFront: 1.0 },
+  OZ_RATE: { cycle: 0.9, point: 1.25, slot: 1.0, netFront: 1.0 },
   /** Logit auf Scheibenverluste des Angreifers (+ = mehr Verluste) */
   OZ_TURN: {
     cycle: { zone: 0.05, man: -0.15, swarm: 0.15 },
@@ -235,7 +237,7 @@ export const C = {
   /** Faktor auf die Schussqualität */
   OZ_Q: {
     cycle: { zone: 1, man: 1.05, swarm: 0.95 },
-    point: { zone: 0.94, man: 1, swarm: 1.08 },
+    point: { zone: 0.97, man: 1, swarm: 1.1 },
     slot: { zone: 1.04, man: 1, swarm: 0.92 },
     netFront: { zone: 1.03, man: 0.92, swarm: 0.97 },
   },
