@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-05). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-06, K-07, I-30, B-02, A-11, O-21, T-08.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-06, K-07, I-30, B-02, A-11, O-23, T-08.
 
 ## Releases
 
@@ -39,7 +39,9 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
   - **O-09** Kantersiege 10+ Tore 8,5–9,3 % (Ziel ≤ 8) · S · A ✓ — bestätigt 8×15: 10+ Tore 6,7/7,6/7,7 % (im Ziel); mit Block 1c erneut prüfen *(Claude (Kalibrierung))*
   - **O-19** Fähigkeiten wirken kaum: +10 % Tempo, Wendigkeit, Puckführung, Passen, Körperspiel ±1 Punkt Siegchance (nur Schussgenauigkeit +2,4) · A ▶ — mit K-06 (Duellschärfe K_DUEL) beheben, Stärkewirkung ausgleichen *(Claude (Kalibrierung))*
   - **O-20** Taktiken sind feste Zu-/Abschläge (netFront +6, dump −4 Punkte), unabhängig von Spielertyp und Gegner; Stil-Rangfolge statt Stein-Papier-Schere · A ▶ — mit K-06 (Paarungen) beheben; Kreuztabelle als Messung *(Claude (Kalibrierung))*
+  - **O-21** Defensive Fähigkeiten (Stellungsspiel, Stockcheck, Blocken, Antizipation) wirken im Standardspiel kaum (±1 Punkt je +10 %): Abwehr verhindert weder Chancen noch mindert sie deren Qualität · A ▶ — mit K-06 Abwehrarbeit (weniger Abschlüsse, Schüsse nach außen, Bedrängnis, Blocken, Passqualität) beheben und messen – Wunsch Matthias 05.12.2026: vor dem großen Lauf *(Claude (Kalibrierung))*
   - **O-10** Kalibrierung: klarer Favorit 70 %, Überzahlquote 16,4 % knapp unter Richtwert · B — bei eichen mitprüfen *(Claude (Kalibrierung))*
+  - **O-22** Liga 3: zu viele Kantersiege (10+ Tore ≈ 12 % statt ≤ 8 %), unempfindlich gegen Spielstandseffekt, Duellschärfe und Kantersieg-Bremse · B — nach dem Bestätigungslauf untersuchen (vermutlich Stärkespreizung der Oberliga-Kader); Matthias: klare Kluft in der Oberliga ist in Ordnung *(Claude (Kalibrierung))*
 
 - **T-02** Balancing Block 2: Fitness und Verletzungen · M · A ⏸ T-01 — nach T-01 starten *(Claude (Kalibrierung))*
   - **O-14** Verletzungen je Team +1,8 seit Tagesschritt (Vorbereitungswochen trainiert) · A — ggf. Trainingsbelastung in der Vorbereitung senken *(Claude (Kalibrierung))*
