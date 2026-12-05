@@ -9,4 +9,3 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
 | Kalibrierung (Opus) | Spiellogik | T-01 | Engine Block 1c: Taktik-Paarungen | `balancing-runde` | 05.12.2026 07:24 |
-| Backlog-Umbau (Claude) | Doku | – | Backlog auf `backlog.csv` umstellen | `main` | 05.12.2026 08:00 |
