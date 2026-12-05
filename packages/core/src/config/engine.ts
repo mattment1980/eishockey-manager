@@ -180,6 +180,9 @@ export const C = {
   MASTERY_BONUS: 80,
   MASTERY_TOP: 0.1,
   MASTERY_PEN: 0.35,
+  /** Perfekt eingespielte Abwehrsysteme (forecheck, gap, defensiveZone) machen weniger Fehler: Logit zugunsten der Abwehr in Aufbau-,
+   *  Einstiegs- und Angriffsdrittel-Duellen, linear von MASTERY_BONUS (0) bis 100 (voll). Wunsch Matthias 05.12.2026 (Außenseiter mit perfekter Trap). Spanne 0–0,5 */
+  MASTERY_EDGE: 0,
   /** Beherrschung, wenn die Spieleingabe keine Eingespieltheit mitbringt (Testspiele ohne Verein) */
   MASTERY_NO_DATA: 75,
 

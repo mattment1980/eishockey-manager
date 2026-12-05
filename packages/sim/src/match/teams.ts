@@ -98,17 +98,20 @@ export interface TeamMods {
   attrs?: Partial<Record<SkaterAttribute, number>>;
   /** `attrs` nur auf Stürmer bzw. nur auf Verteidiger anwenden (Standard: alle Feldspieler) */
   attrsOn?: 'forwards' | 'defense';
+  /** zusätzlich: Faktor je Attribut nur für Verteidiger (z. B. Abwehrtürme neben einem Stürmer-Profil) */
+  attrsD?: Partial<Record<SkaterAttribute, number>>;
   /** Beherrschung (Eingespieltheit) aller Einstellungen des Plans nach den Änderungen, 0–100 */
   familiarity?: number;
 }
 
 /** Spielertyp: einzelne Attribute skalieren (auf 1–200 begrenzt), wahlweise nur Stürmer oder Verteidiger */
 function profile<T extends Record<string, number>>(sk: T, pos: string, mods: TeamMods): T {
-  if (!mods.attrs || pos === 'G') return sk;
+  if ((!mods.attrs && !mods.attrsD) || pos === 'G') return sk;
   const fwd = isForwardPos(pos as Parameters<typeof isForwardPos>[0]);
-  if ((mods.attrsOn === 'forwards' && !fwd) || (mods.attrsOn === 'defense' && fwd)) return sk;
   const out: Record<string, number> = { ...sk };
-  for (const [k, f] of Object.entries(mods.attrs)) if (typeof out[k] === 'number' && typeof f === 'number') out[k] = Math.min(200, Math.max(1, out[k] * f));
+  const apply = (a: Partial<Record<string, number>>) => { for (const [k, f] of Object.entries(a)) if (typeof out[k] === 'number' && typeof f === 'number') out[k] = Math.min(200, Math.max(1, out[k] * f)); };
+  if (mods.attrs && !((mods.attrsOn === 'forwards' && !fwd) || (mods.attrsOn === 'defense' && fwd))) apply(mods.attrs);
+  if (mods.attrsD && !fwd) apply(mods.attrsD);
   return out as T;
 }
 

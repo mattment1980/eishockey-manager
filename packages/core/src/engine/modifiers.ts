@@ -107,6 +107,13 @@ export function masteryPen(this: MatchSim, side: Side, key: keyof Tactics): numb
   return m >= C.MASTERY_FULL ? 0 : C.MASTERY_PEN * Math.min(1.5, (C.MASTERY_FULL - m) / (C.MASTERY_FULL - 35));
 }
 
+/** Zuschlag für ein perfekt eingespieltes Abwehrsystem (0 unter MASTERY_BONUS, MASTERY_EDGE bei 100) */
+export function masteryEdge(this: MatchSim, side: Side, key: 'forecheck' | 'gap' | 'defensiveZone'): number {
+  if (!C.MASTERY_EDGE) return 0;
+  const m = this.mastery(side, key);
+  return m <= C.MASTERY_BONUS ? 0 : C.MASTERY_EDGE * Math.min(1, (m - C.MASTERY_BONUS) / (100 - C.MASTERY_BONUS));
+}
+
 /** Paarungswert `v` (+ = gut für die Seite `forSide`): positive Anteile skaliert mit deren Beherrschung von `keyFor`,
  *  negative mit der Beherrschung des Gegners von `keyAgainst` */
 export function matchup(this: MatchSim, v: number, forSide: Side, keyFor: keyof Tactics, keyAgainst: keyof Tactics): number {

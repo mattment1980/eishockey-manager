@@ -56,7 +56,7 @@ export function breakout(this: MatchSim, a: Side): Next {
   // Paarung Aufbau gegen Forechecking (System über die Beherrschung skaliert; Intensität ist frei und wirkt sofort)
   mod += this.matchup(C.BO_VS_FC[ta.breakout][tb.forecheck], a, 'breakout', 'forecheck');
   mod += C.BO_VS_INT[ta.breakout][tb.forecheckIntensity] * (C.BO_VS_INT[ta.breakout][tb.forecheckIntensity] > 0 ? this.masteryScale(a, 'breakout') : 1);
-  mod += this.masteryPen(b, 'forecheck') - this.masteryPen(a, 'breakout');
+  mod += this.masteryPen(b, 'forecheck') - this.masteryPen(a, 'breakout') - this.masteryEdge(b, 'forecheck');
   mod += C.ADV_BREAKOUT * this.adv(a);
   this.ts[a].breakouts++;
   this.penaltyCheck(b, ob, 0.8);
@@ -108,7 +108,7 @@ export function neutral(this: MatchSim, a: Side, rush: boolean): Next {
   const trap = C.ENTRY_TRAP[tb.forecheck] > 0;
   const gap = trap ? this.group(b, [...ob.D, ...ob.F], C.W_TRAP) : this.group(b, ob.D, W.gap);
   const gapMod = this.matchup(C.ENTRY_GAP[tb.gap], b, 'gap', 'entry') + this.matchup(C.ENTRY_TRAP[tb.forecheck], b, 'forecheck', 'entry')
-    + this.masteryPen(a, 'entry') - this.masteryPen(b, 'forecheck') + (ta.entry === 'controlled' ? C.ENTRY_CTRL_COST : 0);
+    + this.masteryPen(a, 'entry') - this.masteryPen(b, 'forecheck') + (ta.entry === 'controlled' ? C.ENTRY_CTRL_COST : 0) + (this.masteryEdge(b, 'gap') + this.masteryEdge(b, 'forecheck')) / 2;
   const relative = sigmoid(C.K_DUEL * ((carry - gap) / 20) - gapMod);
   const pControlled = ta.entry === 'controlled' ? 0.8 : ta.entry === 'dump' ? 0.2 : 0.3 + 0.5 * relative;
   if (this.rng.chance(pControlled)) {
@@ -182,7 +182,7 @@ export function offense(this: MatchSim, a: Side, q: Quality, n: number): Next {
   const oz = ta.offensiveZone, dzf = tb.defensiveZone;
   const cycle = this.group(a, oz === 'netFront' && oa.F.length ? oa.F : this.all(oa), C.OZ_W[oz]);
   const dz = this.group(b, this.all(ob), C.DZ_W[dzf]);
-  const dzMod = -this.matchup(-C.OZ_TURN[oz][dzf], a, 'offensiveZone', 'defensiveZone') + this.masteryPen(a, 'offensiveZone') - this.masteryPen(b, 'defensiveZone');
+  const dzMod = -this.matchup(-C.OZ_TURN[oz][dzf], a, 'offensiveZone', 'defensiveZone') + this.masteryPen(a, 'offensiveZone') - this.masteryPen(b, 'defensiveZone') + this.masteryEdge(b, 'defensiveZone');
   if (oz === 'netFront' && C.NF_PENALTY) {
     this.penaltyCheck(a, oa, C.NF_PENALTY);
     if (this.lastPenaltyNow) return this.afterPenalty();
