@@ -182,7 +182,7 @@ export const C = {
   MASTERY_PEN: 0.35,
   /** Perfekt eingespielte Abwehrsysteme (forecheck, gap, defensiveZone) machen weniger Fehler: Logit zugunsten der Abwehr in Aufbau-,
    *  Einstiegs- und Angriffsdrittel-Duellen, linear von MASTERY_BONUS (0) bis 100 (voll). Wunsch Matthias 05.12.2026 (Außenseiter mit perfekter Trap). Spanne 0–0,5 */
-  MASTERY_EDGE: 0,
+  MASTERY_EDGE: 0.1,
   /** Beherrschung, wenn die Spieleingabe keine Eingespieltheit mitbringt (Testspiele ohne Verein) */
   MASTERY_NO_DATA: 75,
 
@@ -215,7 +215,7 @@ export const C = {
 
   // Einstieg ins Angriffsdrittel
   /** Trap (Neutralzonen-Falle) gegen kontrollierte Einstiege: Logit zugunsten der Abwehr; die Stürmer der Trap helfen mit */
-  ENTRY_TRAP: { '1-2-2': 0, '2-1-2': -0.1, leftWingLock: 0.65, '1-3-1': 0.8 },
+  ENTRY_TRAP: { '1-2-2': 0, '2-1-2': -0.1, leftWingLock: 0.55, '1-3-1': 0.7 },
   /** Kontrolliert erzwingen (entry: controlled) kostet gegen jede Abwehr etwas (Logit zugunsten der Abwehr) – „auto“ wählt situativ */
   ENTRY_CTRL_COST: 0.15,
   ENTRY_GAP: { tight: 0.3, medium: 0, loose: -0.3 },
@@ -237,14 +237,14 @@ export const C = {
   OZ_TURN: {
     cycle: { zone: 0.05, man: -0.15, swarm: 0.15 },
     point: { zone: 0.05, man: 0.05, swarm: 0 },
-    slot: { zone: 0.05, man: 0.1, swarm: 0.2 },
+    slot: { zone: 0.05, man: 0.1, swarm: 0.12 },
     netFront: { zone: 0, man: 0.15, swarm: 0.1 },
   },
   /** Faktor auf die Schussqualität */
   OZ_Q: {
     cycle: { zone: 1, man: 1.05, swarm: 0.95 },
     point: { zone: 0.97, man: 1, swarm: 1.1 },
-    slot: { zone: 1.02, man: 1, swarm: 0.92 },
+    slot: { zone: 1.02, man: 1, swarm: 0.95 },
     netFront: { zone: 1.03, man: 0.92, swarm: 0.97 },
   },
   /** Fähigkeiten des Angreifers je Spielweise (netFront: nur Stürmer) und der Abwehr je Form */
