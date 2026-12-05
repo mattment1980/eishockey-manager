@@ -1,0 +1,6 @@
+EDGE0.25
+ohne Profil, −1 Punkt (Bezug) 38.7
+Profil slot      passend  51.9   unpassend (netFront)  47.6
+Profil cycle     passend  41.7   unpassend (point)  39.9
+Profil netFront  passend  48.1   unpassend (slot)  40.9
+Profil point     passend  42.8   unpassend (cycle)  41.0

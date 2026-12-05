@@ -1,0 +1,1 @@
+{'point': 50.4, 'cycle': 50.0, 'slot': 52.4, 'netFront': 53.0}

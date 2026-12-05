@@ -1,0 +1,4 @@
+{'point': 48.6, 'cycle': 50.0, 'slot': 49.2, 'netFront': 51.5}
+Liga 1 {'tore': 5.7, 'schuesse': 25.8, 'einTor': 42.2, 'dreiPlus': 34.4, 'zehnPlus': 6.7, 'p1': 66.1, 'p3': 88.2}
+Liga 2 {'tore': 5.46, 'schuesse': 24.6, 'einTor': 46.2, 'dreiPlus': 31.6, 'zehnPlus': 5.3, 'p1': 63.7, 'p3': 84.4}
+Liga 3 {'tore': 5.34, 'schuesse': 23.6, 'einTor': 45.4, 'dreiPlus': 31.8, 'zehnPlus': 4.7, 'p1': 63.6, 'p3': 84.3}

@@ -1,0 +1,5 @@
+ohne Profil, −1 Punkt (Bezug) 38.2
+Profil slot      passend  47.4   unpassend (netFront)  41.2
+Profil cycle     passend  45.1   unpassend (point)  38.8
+Profil netFront  passend  50.5   unpassend (slot)  37.8
+Profil point     passend  46.8   unpassend (cycle)  41.4

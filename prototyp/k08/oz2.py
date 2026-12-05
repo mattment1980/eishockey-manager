@@ -6,31 +6,34 @@ import random, math, sys, json, copy, os
 D = json.load(open(os.path.join(os.path.dirname(__file__), 'kader.json')))
 
 P = dict(
-    K=0.5,            # Duellschärfe: 20 Punkte Unterschied im Duellwert = K Standardabweichungen des Zufalls
+    K=0.08,            # Duellschärfe: 20 Punkte Unterschied im Duellwert = K Standardabweichungen des Zufalls
     T_BIG=1.0, T_LOSE=-0.9, T_CLEAR=-1.7,
     BIG_MULT=1.5, LOSE_PTS=3, MAX_DEF_WINS=3, MAX_SCENES=12,
     MISM_RATE=0.25, MISM_CAP=0.4, MISM_PTS=3,
     MISFIT=0.15,
-    THR=0.7, POSS=70, KEEP=0.55, KEEP_PTS=5, REBOUND=0.12, COUNTER_PTS=6,
-    SHOT_BASE=0.05, SHOT_DANGER=0.022, K_G=0.4,
+    THR=0.7, POSS=90, KEEP=0.55, KEEP_PTS=5, REBOUND=0.12, COUNTER_PTS=6,
+    SHOT_BASE=0.065, SHOT_DANGER=0.022, K_G=0.1,
     BLOCK=0.22, MISS=0.28,
-    ROLE_TOP=0.7, SHOOT_EXP=3,     # Anteil der Szenen, die der Rollenspieler der Reihe trägt (Rest: andere passende Spieler)
+    ROLE_TOP=0.9, SHOOT_EXP=3, EDGE=0.5,   # EDGE: Aufschlag auf den Teil eines Werts über dem eigenen Schnitt     # Anteil der Szenen, die der Rollenspieler der Reihe trägt (Rest: andere passende Spieler)
 )
 
 SCENES = {
-    'ecke':    ('kraft',      {'strength':.5,'workRate':.3,'puckHandling':.2}, {'strength':.4,'bodyChecking':.4,'defPositioning':.2}, 2, 0.0),
-    'kreisen': ('techniker',  {'puckHandling':.5,'agility':.3,'composure':.2}, {'defPositioning':.5,'stickChecking':.3,'skating':.2}, 3, 0.0),
-    'linie':   ('verteidiger',{'passing':.5,'shotPower':.3,'hockeyIQ':.2},     {'anticipation':.5,'stickChecking':.3,'skating':.2}, 2, 0.0),
+    'ecke':    ('kraft',      {'strength':.5,'bodyChecking':.25,'workRate':.25}, {'strength':.4,'bodyChecking':.4,'defPositioning':.2}, 2, 0.0),
+    'kreisen': ('techniker',  {'puckHandling':.5,'agility':.3,'skating':.2}, {'defPositioning':.5,'stickChecking':.3,'skating':.2}, 3, 0.0),
+    'linie':   ('verteidiger',{'passing':.5,'shotPower':.3,'skating':.2},     {'anticipation':.5,'stickChecking':.3,'skating':.2}, 2, 0.0),
     'slotpass':('spielmacher',{'passing':.5,'hockeyIQ':.3,'agility':.2},      {'anticipation':.4,'stickChecking':.3,'defPositioning':.3}, 5, 0.2),
-    'quer':    ('spielmacher',{'passing':.5,'hockeyIQ':.5},                    {'anticipation':.5,'stickChecking':.3,'defPositioning':.2}, 8, 0.5),
+    'quer':    ('spielmacher',{'passing':.5,'hockeyIQ':.5},                    {'anticipation':.5,'stickChecking':.3,'defPositioning':.2}, 7, 0.5),
     'torraum': ('kraft',      {'strength':.6,'bodyChecking':.2,'workRate':.2}, {'strength':.5,'defPositioning':.3,'bodyChecking':.2}, 3, 0.0),
 }
 TACTIC = {
     'point':   (9.5, {'linie':.6,'kreisen':.1,'ecke':.1,'slotpass':.1,'quer':.05,'torraum':.05}),
     'cycle':   (10,  {'ecke':.4,'kreisen':.4,'linie':.05,'slotpass':.1,'quer':.03,'torraum':.02}),
-    'slot':    (12,  {'slotpass':.4,'quer':.3,'kreisen':.1,'linie':.05,'ecke':.1,'torraum':.05}),
-    'netFront':(9.5, {'ecke':.3,'torraum':.45,'linie':.1,'kreisen':.05,'slotpass':.07,'quer':.03}),
+    'slot':    (12.5,  {'slotpass':.4,'quer':.3,'kreisen':.1,'linie':.05,'ecke':.1,'torraum':.05}),
+    'netFront':(10, {'ecke':.3,'torraum':.45,'linie':.1,'kreisen':.05,'slotpass':.07,'quer':.03}),
 }
+# Abschluss je Angriffstaktik: Slot = Genauigkeit, blaue Linie = Schusskraft, vors Tor = Abfälschen/Nachsetzen (Kraft), Kreisen = gemischt
+SHOT_W = {'slot':{'shotAccuracy':.6,'composure':.2,'agility':.2}, 'point':{'shotPower':.6,'shotAccuracy':.4},
+          'netFront':{'strength':.4,'shotAccuracy':.3,'puckHandling':.3}, 'cycle':{'shotAccuracy':.4,'shotPower':.3,'puckHandling':.3}}
 ROLE_W = {'spielmacher':{'passing':.5,'hockeyIQ':.5}, 'kraft':{'strength':.6,'bodyChecking':.4},
           'techniker':{'puckHandling':.5,'agility':.5}, 'verteidiger':{'passing':.5,'shotPower':.5},
           'schuetze':{'shotAccuracy':.6,'shotPower':.4}}
@@ -95,13 +98,13 @@ def possession(rng, A, ua, D, ud, start=0):
     return 'lost'
 
 def shot(rng, A, ua, D, ud, over):
-    shooter = rng.choices(ua, [(w(p, ROLE_W['schuetze'])/150)**P['SHOOT_EXP'] * (0.5 if p['pos'] in ('LD','RD') and A.oz != 'point' else 1) for p in ua])[0]
+    shooter = rng.choices(ua, [(w(p, SHOT_W[A.oz])/150)**P['SHOOT_EXP'] * (0.5 if p['pos'] in ('LD','RD') and A.oz != 'point' else 1) for p in ua])[0]
     blocker = max(ud, key=lambda p: p['shotBlocking'] + rng.gauss(0, 15))
     if rng.random() < P['BLOCK'] * (1 + (blocker['shotBlocking'] - shooter['shotAccuracy'])/200): return 'block'
     if rng.random() < P['MISS'] * (1 - (shooter['shotAccuracy'] - 140)/200): return 'miss'
     g = D.g
     gv = w(g, {'positioning':.35,'reflexes':.35,'glove':.1,'blocker':.1,'lowShots':.1})
-    sv = w(shooter, {'shotAccuracy':.6,'shotPower':.4})
+    sv = w(shooter, SHOT_W[A.oz])
     pg = (P['SHOT_BASE'] + P['SHOT_DANGER']*over) * math.exp(P['K_G']*(sv-gv)/20)
     return 'goal' if rng.random() < min(0.6, pg) else 'save'
 
@@ -240,12 +243,12 @@ if __name__ == '__main__' and sys.argv[1] == 'profil':
 
 # ---------- Moneyball: günstige Profil-Mannschaft gegen teure Allrounder ----------
 FIT = {  # Typen je Taktik: Stürmer LW, C, RW; Verteidiger LD, RD
-    'slot':     (['vollstrecker','spielmacher','techniker'], ['offensiv','abwehr']),
-    'cycle':    (['kraft','spielmacher','techniker'],        ['abwehr','kraftD']),
-    'netFront': (['kraft','spielmacher','kraft'],            ['kraftD','abwehr']),
-    'point':    (['techniker','spielmacher','vollstrecker'], ['offensiv','offensiv']),
+    'slot':     (['vollstrecker','spielmacher','vollstrecker'], ['offensiv','abwehr']),
+    'cycle':    (['kraft','techniker','kraft'],                 ['abwehr','kraftD']),
+    'netFront': (['kraft','zweiwege','kraft'],                  ['kraftD','abwehr']),
+    'point':    (['techniker','spielmacher','techniker'],       ['offensiv','offensiv']),
 }
-def moneyball(tA, tPlay, gap=10, n=6000, level=1, S=20, tB='cycle'):
+def moneyball(tA, tPlay, gap=10, n=4000, level=1, S=20, tB='cycle'):
     """A: alle Werte −gap, profiliert für Taktik tA, spielt Taktik tPlay. B: Allrounder, Taktik tB."""
     rng = random.Random(11)
     teams = [t for t in D if t['level'] == level]
@@ -275,7 +278,7 @@ if __name__ == '__main__' and sys.argv[1] == 'money':
     if len(sys.argv) > 2: P.update(json.loads(sys.argv[2]))
     print('ohne Profil, −1 Punkt (Bezug)', moneyball('slot','cycle', S=0))
     for t in FIT:
-        other = {'slot':'point','cycle':'slot','netFront':'slot','point':'netFront'}[t]
+        other = {'slot':'netFront','cycle':'point','netFront':'slot','point':'cycle'}[t]
         print(f'Profil {t:9} passend {moneyball(t,t):5}   unpassend ({other}) {moneyball(t,other):5}')
 
 if __name__ == '__main__' and sys.argv[1] not in ('profil','money','bilanz'):
