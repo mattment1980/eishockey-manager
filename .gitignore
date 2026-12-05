@@ -5,3 +5,4 @@ out/
 .DS_Store
 tests/.fixtures/
 sim-ergebnisse/
+prototyp/k08/kader.json
