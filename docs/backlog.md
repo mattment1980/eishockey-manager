@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-05). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-06, K-06, I-28, B-02, A-11, O-19, T-08.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-06, K-07, I-28, B-02, A-11, O-21, T-08.
 
 ## Releases
 
@@ -32,11 +32,13 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
 
 Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht direkt in die Umsetzung; Konzept nur bei Änderungen an Engine oder Oberfläche.
 
-- **T-01** Balancing Block 0–1c: Kennzahl Jahresüberschuss, Spielberechnung (Tore, Kantersiege, Torhüter, Liga 2/3), Taktik-Paarungen · L · A ▶ — Messrunde 2 Block 1c auswerten, Ergebnis an Matthias *(Claude (Kalibrierung))*
-  - **O-06** Liga 1 zu torreich und zu einseitig (6,13 Tore statt 5,78; 10+ Tore 10,6 %) · A ▶ — Kandidat C.SCORE_EFFECT_LEAD 0,2 → 0,35; Liga 2/3 gegenprüfen *(Claude (Kalibrierung))*
-  - **O-07** Kennzahl Jahresüberschuss ohne Sommerbuchungen (1–2 Prozentpunkte zu hoch) · A ▶ — auf Abschlussbilanz (finances.history) umstellen (OK Matthias) *(Claude (Kalibrierung))*
+- **T-01** Balancing Block 0–1c: Kennzahl Jahresüberschuss, Spielberechnung (Tore, Kantersiege, Torhüter, Liga 2/3), Taktik-Paarungen · L · A ▶ — Block 1c Messrunde 3 auswerten (Kreuztabelle Stil × Stil, Typ × Stil; Stärkewirkung bei schärferen Duellen ausgleichen), dann Beherrschung/Lernen, KI-Stilwahl *(Claude (Kalibrierung))*
+  - **O-06** Liga 1 zu torreich und zu einseitig (6,13 Tore statt 5,78; 10+ Tore 10,6 %) · A ✓ — umgesetzt auf balancing-runde (SCORE_EFFECT_LEAD 0,35, MISS_BASE 0,33, BLOWOUT 0,5/0,3, DAY_FORM_SD 0,11); bestätigt 8×15: Tore 5,64/5,81/5,77, Ein-Tor-Spiele 42 %; mit Block 1c erneut prüfen *(Claude (Kalibrierung))*
+  - **O-07** Kennzahl Jahresüberschuss ohne Sommerbuchungen (1–2 Prozentpunkte zu hoch) · A ✓ — umgesetzt auf balancing-runde (Abschlussbilanz); Jahresüberschuss 2,3/1,7/0,9 % – geht mit T-01 online *(Claude (Kalibrierung))*
   - **O-08** Torhüterstärke wirkt über xG hinaus nur schwach · S · A — Fangquote nach Stärke bei gleichem xG messen *(Claude (Kalibrierung))*
-  - **O-09** Kantersiege 10+ Tore 8,5–9,3 % (Ziel ≤ 8) · S · A — zusammen mit O-06 *(Claude (Kalibrierung))*
+  - **O-09** Kantersiege 10+ Tore 8,5–9,3 % (Ziel ≤ 8) · S · A ✓ — bestätigt 8×15: 10+ Tore 6,7/7,6/7,7 % (im Ziel); mit Block 1c erneut prüfen *(Claude (Kalibrierung))*
+  - **O-19** Fähigkeiten wirken kaum: +10 % Tempo, Wendigkeit, Puckführung, Passen, Körperspiel ±1 Punkt Siegchance (nur Schussgenauigkeit +2,4) · A ▶ — mit K-06 (Duellschärfe K_DUEL) beheben, Stärkewirkung ausgleichen *(Claude (Kalibrierung))*
+  - **O-20** Taktiken sind feste Zu-/Abschläge (netFront +6, dump −4 Punkte), unabhängig von Spielertyp und Gegner; Stil-Rangfolge statt Stein-Papier-Schere · A ▶ — mit K-06 (Paarungen) beheben; Kreuztabelle als Messung *(Claude (Kalibrierung))*
   - **O-10** Kalibrierung: klarer Favorit 70 %, Überzahlquote 16,4 % knapp unter Richtwert · B — bei eichen mitprüfen *(Claude (Kalibrierung))*
 
 - **T-02** Balancing Block 2: Fitness und Verletzungen · M · A ⏸ T-01 — nach T-01 starten *(Claude (Kalibrierung))*
@@ -45,7 +47,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 
 - **T-03** Balancing Block 3: Wirtschaft (Nachfrage, Überschüsse, Pleiten, Halle, Aufsteiger, Oberliga) · L · A ⏸ T-02 — nach T-02 starten *(Claude (Kalibrierung))*
   - **O-01** Überschüsse wachsen über die Jahre (Liga 2/3 nach 10 Saisons 4–5 % statt ≈ 2 %) · A — in T-03 messen *(Claude (Kalibrierung))*
-  - **O-02** Sanierungsfälle und Insolvenzen zu hoch (4,3 je Sommer, 2,3 je Welt) · A — in T-03 messen, Läufe über 15 Saisons *(Claude (Kalibrierung))*
+  - **O-02** Sanierungsfälle und Insolvenzen zu hoch (7,9 je Sommer; Insolvenzen fast nur Liga 3, 4,6 je 10 Saisons, steigend von ≈ 1,8 auf ≈ 7,8) · A — in T-03 messen (Ziel neu: Liga 3 ≤ 3, Liga 1/2 ≤ 1 je 10 Saisons, kein Anstieg – Matthias 04.12.2026) *(Claude (Kalibrierung))*
   - **O-03** Nachfrage-Drift: Fanbasis wächst zu stark, Auslastung 93–95 % statt 82/78/72 % · A — Ursache suchen (Fanbasis bei voller Halle, Marketing, Komfort) *(Claude (Kalibrierung))*
   - **O-04** Stadion und KI-Bauverhalten: KI übernimmt nie eine Halle, baut nie neu; Unterhalt steigt · A — AI_VENUE und VENUE.UPKEEP_SHARE prüfen *(Claude (Kalibrierung))*
   - **O-05** Spielerstärke sinkt nach S-01/S-02 (Liga 1/2/3 −0,15/−0,20/−0,18) · A — Start-Ausstattung bzw. Unterhaltssatz prüfen *(Claude (Kalibrierung))*
@@ -76,6 +78,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 - **K-03** Taktik-Oberfläche: Taktik-Training, Gegnertaktik im Live-Spiel, Wechsel in Pausen, Beherrschung als Stufe · M–L · A ⏸ T-01 — nach T-01 Block 1c Konzept abschließen (erst unter der Haube, dann Oberfläche als ein Paket) *(Matthias)*
   - **I-01** Spielertypen aus Attributen (Sniper, Spielmacher, Abwehrturm …), rein darstellend · M · A — mit K-03 konzipieren *(Matthias)*
   - **I-02** Tagesform sichtbar machen (Vorbericht, Ticker, Kommentar ohne Zahlen) · S–M · A — mit K-03 konzipieren *(Matthias)*
+- **K-06** Taktik-Paarungen unter der Haube (Block 1c): Duellschärfe, Stein-Papier-Schere je Phase, Beherrschung je Einstellung, Taktik-Lernen mit Kapazität (je Gruppe 2 über 65 %), KI-Stilwahl nach Kader · L · A ▶ — mit Matthias abgestimmt 05.12.2026 (Konzept); Umsetzung auf balancing-runde, Messrunden in T-01 *(Claude)*
 
 ### Prio B
 
