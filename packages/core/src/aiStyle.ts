@@ -9,7 +9,7 @@ import { isForwardPos } from './positions.ts';
 import { overall } from './ratings.ts';
 import { rosterOf, updateClub } from './update.ts';
 import { isHuman } from './managers.ts';
-import { leagueOfClub } from './leagues.ts';
+import { leagueOfClub, levelOfClub } from './leagues.ts';
 
 export type { AiStyleId };
 const STYLE_IDS = Object.keys(AI_STYLE.STYLES) as AiStyleId[];
@@ -55,17 +55,18 @@ export function chooseStyle(fit: Record<AiStyleId, number>, opts: { current?: Ai
   return best;
 }
 
-/** Schnitt der rohen Passung je Stil über alle Vereine mit Aufstellung (Bezug, damit die Stile gleich oft passen) */
-export function styleNorms(world: World): Record<AiStyleId, number> {
-  const sum = {} as Record<AiStyleId, number>;
-  let n = 0;
+/** Schnitt der rohen Passung je Stil über alle Vereine einer Ligaebene (Bezug, damit in jeder Liga alle Stile vorkommen) */
+export function styleNorms(world: World): Map<number, Record<AiStyleId, number>> {
+  const sum = new Map<number, Record<AiStyleId, number>>(), n = new Map<number, number>();
   for (const c of world.clubs) {
     if (!c.matchplan) continue;
+    const lv = levelOfClub(world, c.id);
     const f = styleFit(rosterOf(world, c.id));
-    for (const id of STYLE_IDS) sum[id] = (sum[id] ?? 0) + f[id];
-    n++;
+    const s = sum.get(lv) ?? ({} as Record<AiStyleId, number>);
+    for (const id of STYLE_IDS) s[id] = (s[id] ?? 0) + f[id];
+    sum.set(lv, s); n.set(lv, (n.get(lv) ?? 0) + 1);
   }
-  for (const id of STYLE_IDS) sum[id] = id === 'standard' ? 0 : (sum[id] ?? 0) / Math.max(1, n);
+  for (const [lv, s] of sum) for (const id of STYLE_IDS) s[id] = id === 'standard' ? 0 : s[id] / (n.get(lv) ?? 1);
   return sum;
 }
 
@@ -94,7 +95,7 @@ export function refreshAiStyles(world: World, pick?: (ids: AiStyleId[]) => AiSty
     const avg = arr.reduce((s, x) => s + x, 0) / Math.max(1, arr.length);
     const underdog = (str.get(c.id) ?? avg) < avg - AI_STYLE.UNDERDOG_GAP * 10;
     const current = pick ? null : styleOf(c.matchplan.tactics);
-    const id = chooseStyle(styleFit(rosterOf(world, c.id), underdog, norm), { current, pick });
+    const id = chooseStyle(styleFit(rosterOf(world, c.id), underdog, norm.get(levelOfClub(world, c.id))), { current, pick });
     if (id === current) continue;
     w = updateClub(w, c.id, (x) => ({ ...x, matchplan: x.matchplan ? { ...x.matchplan, tactics: styleTactics(id) } : x.matchplan }));
   }
