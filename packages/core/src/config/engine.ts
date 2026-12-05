@@ -174,14 +174,14 @@ export const C = {
   // --- Block 1c (05.12.2026): Taktik muss zum Kader passen – Paarungen statt Zuschläge (Konzept im Projekt `taktik-konzept.md`) ---
   /** Schärfe der Phasen-Duelle (Aufbau, Einstieg, Zweikampf, Angriffsdrittel): Logit je 20 Punkte Unterschied der beteiligten
    *  Fähigkeiten. Vorher galt `K` (0,06) – Tempo, Technik, Kraft wirkten kaum. Spanne 0,06–0,4 */
-  K_DUEL: 0.12,
+  K_DUEL: 0.09,
   /** Beherrschung je Einstellung (0–100): unter MASTERY_FULL wirkt die eigene Wahl nur anteilig (bei MASTERY_LOW halb) und kostet
    *  zusätzlich MASTERY_PEN Logit in der Phase (linear von MASTERY_FULL bis 35); ab MASTERY_BONUS bis 100 bis zu +MASTERY_TOP Wirkung */
   MASTERY_LOW: 50,
   MASTERY_FULL: 65,
   MASTERY_BONUS: 80,
   MASTERY_TOP: 0.1,
-  MASTERY_PEN: 0.12,
+  MASTERY_PEN: 0.08,
   /** Perfekt eingespielte Abwehrsysteme (forecheck, gap, defensiveZone) machen weniger Fehler: Logit zugunsten der Abwehr in Aufbau-,
    *  Einstiegs- und Angriffsdrittel-Duellen, linear von MASTERY_BONUS (0) bis 100 (voll). Wunsch Matthias 05.12.2026 (Außenseiter mit perfekter Trap). Spanne 0–0,5 */
   MASTERY_EDGE: 0.07,
@@ -268,7 +268,7 @@ export const C = {
   /** Schärfe der Abwehr-Duelle im Angriffsdrittel (Logit je 20 Punkte Abwehr gegen Angreifer, Gruppen OZ_W/DZ_W) */
   K_DEF: 0.3,
   /** Weniger Abschlüsse: Faktor auf die Schussrate 1 − DEF_SHOT × Vorteil (Vorteil −1…+1). Spanne 0–1 */
-  DEF_SHOT: 0.5,
+  DEF_SHOT: 0.4,
   /** Schlechtere Positionen: Anteil Slot-Schüsse × exp(−DEF_SLOT × Vorteil). Spanne 0–1 */
   DEF_SLOT: 0.4,
   /** Bedrängnis beim Schuss: Abwehr auf dem Eis (Verteidiger doppelt) gegen den Schützen, Faktor 1 − DEF_PRESS × Vorteil auf die Qualität */
