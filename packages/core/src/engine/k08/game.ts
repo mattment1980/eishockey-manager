@@ -13,40 +13,14 @@ import type { MatchInput, PlayerGameStats, Side } from '../types.ts';
 import { TK, w, wg, type SK } from './team.ts';
 import { possession, shot } from './play.ts';
 import { Recorder } from './record.ts';
+import { afterGoalAgainst, coaching, initRules, ruleTime } from './rules.ts';
+import { ausgang, clutch, maxBy, rd, type Box, type Ctx } from './util.ts';
+export type { Ctx } from './util.ts';
 
 export type StateKind = 'faceoff' | 'loose' | 'breakout' | 'neutral' | 'oz';
 /** Nächster Spielzustand: Art, Seite (Bully: verteidigendes Team, null = Mittelkreis), Startpunkte, Art des Eintritts */
 export interface St { k: StateKind; s: Side | null; p: number; q?: 'controlled' | 'dump' | 'rush' | 'turnover' }
 const st = (k: StateKind, s: Side | null, p = 0, q?: St['q']): St => ({ k, s, p, q });
-
-/** Kontext eines Angriffs (für Schuss und Statistik) */
-export interface Ctx {
-  a: Side; b: Side;
-  rebound: boolean; quiet: number; late: boolean; close: boolean;
-  helpers: string[];
-  shooter?: string; taker?: string; mmGrund?: string;
-  noStats?: boolean;
-}
-
-/** Strafe auf der Bank: Restzeit, große Strafe, Spieler */
-interface Box { rem: number; major: boolean; pid: string }
-
-export function ausgang(r: number): string {
-  return r >= K08.T_BIG ? 'klar_gewonnen' : r >= 0 ? 'gewonnen' : r >= K08.T_CLEAR ? 'verloren' : 'klar_verloren';
-}
-const MM_GRUPPEN: Record<string, [string, string]> = { tempo: ['skating', 'agility'], kraft: ['strength', 'bodyChecking'], technik: ['puckHandling', 'passing'], uebersicht: ['hockeyIQ', 'anticipation'] };
-/** Worin der Angreifer dem Gegenspieler am deutlichsten überlegen ist (Kommentar nennt den Unterschied) */
-export function mmGrund(a: SK, d: SK): string {
-  let best = 'tempo', bv = -Infinity;
-  for (const g in MM_GRUPPEN) {
-    const v = MM_GRUPPEN[g].reduce((s, x) => s + a.v[x] - d.v[x], 0);
-    if (v > bv) { bv = v; best = g; }
-  }
-  return best;
-}
-function clutch(p: SK): number {
-  return (p.traits.has('bigGame') ? 10 : 0) + (p.traits.has('leader') ? 6 : 0) - (p.traits.has('nervenbuendel') ? 10 : 0);
-}
 
 export class Game {
   rng: Rng;
@@ -101,7 +75,14 @@ export class Game {
         });
       }
     }
+    for (const tm of this.T) tm.rules = initRules(tm);
     this.rec = new Recorder(this, input.keepEvents ?? true);
+  }
+
+  shotsOnGoal(side: Side): number {
+    let n = 0;
+    for (const p of this.ps.values()) if (p.team === side) n += p.shotsOnGoal;
+    return n;
   }
 
   // ------------------------------------------------------------------ Zeit, Zahlen
@@ -111,6 +92,7 @@ export class Game {
     const dt = secs * K08.TSCALE * K08.TEMPO[this.T[side].tac.tempo];
     const per0 = Math.floor(this.clock / 1200);
     this.rec.account(dt);
+    ruleTime(this, dt);
     this.clock += dt;
     const m = Math.abs(this.mom);
     const tau = m < 50 ? K08.MOM_TAU_LOW : m < 80 ? K08.MOM_TAU_MID : K08.MOM_TAU_HIGH;
@@ -231,14 +213,14 @@ export class Game {
       const tm = T[i], opp = T[1 - i];
       if (!K08.SHIFTS || this.clock >= tm.shiftEndF) {
         let li = this.rng.weighted([0, 1, 2, 3], tm.fs);
-        const mu = (tm.input.plan.matchups ?? []).find((m) => m.unit === 'line' && m.vs === opp.curF && tm.fs[m.mine] > 0);
+        const mu = tm.rules.matchupsOn ? (tm.input.plan.matchups ?? []).find((m) => m.unit === 'line' && m.vs === opp.curF && tm.fs[m.mine] > 0) : undefined;
         if (mu && this.rng.next() < (i === 0 ? K08.MU_HOME : K08.MU_AWAY)) li = mu.mine;
         tm.curF = li;
         tm.shiftEndF = this.clock + K08.SHIFT_F * (0.8 + 0.4 * this.rng.next());
       }
       if (!K08.SHIFTS || this.clock >= tm.shiftEndD) {
         let di = this.rng.weighted([0, 1, 2], tm.ds);
-        const mu = (tm.input.plan.matchups ?? []).find((m) => m.unit === 'pair' && m.vs === opp.curF && m.mine < 3);
+        const mu = tm.rules.matchupsOn ? (tm.input.plan.matchups ?? []).find((m) => m.unit === 'pair' && m.vs === opp.curF && m.mine < 3) : undefined;
         if (mu && this.rng.next() < (i === 0 ? K08.MU_HOME : K08.MU_AWAY)) di = mu.mine;
         tm.curD = di;
         tm.shiftEndD = this.clock + K08.SHIFT_D * (0.8 + 0.4 * this.rng.next());
@@ -296,11 +278,12 @@ export class Game {
     let state: St = st('faceoff', null);
     const g0 = this.g[0] + this.g[1];
     while (this.clock < end && !(sudden && this.g[0] + this.g[1] > g0)) {
+      coaching(this, state.k === 'faceoff', state.k === 'oz' || state.k === 'neutral' ? state.s : null);
       for (const i of [0, 1] as Side[]) {
-        // Torhüter ziehen bei Rückstand gegen Spielende
+        // Torhüter ziehen bei Rückstand gegen Spielende (oder per Coaching-Regel)
         const d = this.g[1 - i] - this.g[i], rest = end - this.clock;
         const was = this.pulled[i];
-        this.pulled[i] = !sudden && ((d === 1 && rest < K08.PULL1) || (d >= 2 && d <= 3 && rest < K08.PULL2));
+        this.pulled[i] = (!sudden && ((d === 1 && rest < K08.PULL1) || (d >= 2 && d <= 3 && rest < K08.PULL2))) || this.T[i].rules.pull;
         if (this.pulled[i] !== was) this.rec.goaliePull(i, this.pulled[i], d);
       }
       for (const i of [0, 1] as Side[]) {
@@ -315,6 +298,11 @@ export class Game {
         let moral = K08.MORALE_K * mor * situ;
         if (Ti.strength < To.strength && mor > 0) moral += K08.MOR_UD * mor * Math.min(1, (To.strength - Ti.strength) / 1.5);
         const lead = d > 0 ? K08.LEAD_K * Math.min(3, Ti.leaders) : 0;
+        if (lead && !Ti.leaderAnnounced) {
+          Ti.leaderAnnounced = true;
+          const who = Ti.input.captainId && Ti.all.some((p) => p.id === Ti.input.captainId) ? Ti.input.captainId : Ti.all.find((p) => p.traits.has('leader'))?.id;
+          if (who) this.rec.tick('coach', `${this.rec.name(i, who)} treibt seine Mannschaft an – Leader-Bonus für ${Ti.shortName} aktiv.`, i);
+        }
         this.coachReact(i, d);
         this.maybeTimeout(i);
         Ti.push = K08.PUSH * Math.min(3, Math.max(0, d)) - K08.RELAX * Math.min(3, Math.max(0, -d - 1)) + pp - fat + home + moral + lead + Ti.motivated + this.momBonus(i);
@@ -595,6 +583,7 @@ export class Game {
       if (this.rng.next() < (k === 0 ? K08.AST1 : K08.AST2)) { this.stat(h, 'assists'); ast.push(h); }
     });
     this.rec.goal(side, scorer, ast, adv > 0 ? 'PP' : adv < 0 ? 'SH' : 'EV', en);
+    afterGoalAgainst(this, (1 - side) as Side, en);
   }
 
   // ------------------------------------------------------------------ Verlängerung 3 gegen 3
@@ -685,9 +674,3 @@ export class Game {
   }
 }
 
-export function maxBy<T>(xs: T[], f: (x: T) => number): T {
-  let best = xs[0], bv = f(best);
-  for (let i = 1; i < xs.length; i++) { const v = f(xs[i]); if (v > bv) { bv = v; best = xs[i]; } }
-  return best;
-}
-export const rd = (x: number) => Math.round(x * 100) / 100;

@@ -4,10 +4,11 @@
  */
 import type { Player, Tactics } from '@ehm/schema';
 import type { Rng } from '../../rng.ts';
-import { fitnessFactor, toDisplay1 } from '../../ratings.ts';
+import { fitnessFactor, positionFit, toDisplay1 } from '../../ratings.ts';
 import { teamStrength } from '../../lineup.ts';
 import { K08, K08_ATTR, K08_ROLE_W } from '../../config/k08.ts';
 import type { Side, TeamInput } from '../types.ts';
+import type { RuleTeam } from './rules.ts';
 
 export type Pos = 'LW' | 'C' | 'RW' | 'LD' | 'RD';
 /** Feldspieler im Spiel: Werte `v` (0–200), Schnitt der 15 Spielwerte `m` (für EDGE) */
@@ -55,6 +56,8 @@ export class TK {
   stamina: number;
   byId: Map<string, Player>;
   catches = 'L';
+  rules!: RuleTeam;
+  leaderAnnounced = false;
 
   constructor(readonly side: Side, readonly input: TeamInput) {
     const plan = input.plan;
@@ -68,8 +71,8 @@ export class TK {
       const p = by.get(id);
       if (!p) throw new Error(`Spieler ${id} nicht im Kader von ${input.name}`);
       const v: Record<string, number> = { ...p.skater };
-      // Form je Spieler und Fitness: Zu-/Abschlag auf die 15 Spielwerte
-      const f = (1 + K08.FORM_K * ((p.condition?.form ?? 50) - 50) / 50) * fitnessFactor(p.condition?.fitness ?? 100);
+      // Form je Spieler, Fitness und fremde Position: Zu-/Abschlag auf die 15 Spielwerte
+      const f = (1 + K08.FORM_K * ((p.condition?.form ?? 50) - 50) / 50) * fitnessFactor(p.condition?.fitness ?? 100) * positionFit(p, pos);
       for (const a of K08_ATTR) v[a] *= f;
       let m = 0;
       for (const a of K08_ATTR) m += v[a];

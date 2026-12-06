@@ -5,7 +5,7 @@ import {
   type World, type Player, type Position, type Staff, type Club, type Trait, type TraitId,
   type SkaterAttribute, type GoalieAttribute, type StaffRole, type Manager, type League,
 } from '@ehm/schema';
-import { askingSalary, ROLE_MAIN, STAFF_QUALITY, staffQualityFor, SALARY, salaryOn, strengthPayFactor, SPONSOR_WORK, AI_BUSINESS, beginSeasonFinances, hash01, payFactorOf, Rng, clamp, autoMatchplan, beginSeason, seedChemistry, seedFamiliarity, seedDevRef, staffSalary, ensureSponsors, ensureStadium, perkCost, startFanBase, cityClassOf, CATCHMENT, ST, newFace, dedupeFaces, DIRECTOR, levelOfClub } from '@ehm/core';
+import { askingSalary, ROLE_MAIN, STAFF_QUALITY, staffQualityFor, SALARY, salaryOn, strengthPayFactor, SPONSOR_WORK, AI_BUSINESS, beginSeasonFinances, hash01, payFactorOf, Rng, clamp, autoMatchplan, beginSeason, seedChemistry, seedFamiliarity, seedDevRef, staffSalary, ensureSponsors, ensureStadium, perkCost, startFanBase, cityClassOf, CATCHMENT, ST, newFace, dedupeFaces, DIRECTOR, levelOfClub, profileSkater, profileGoalie } from '@ehm/core';
 import { DEFAULT_TACTICS, EMPTY_MARKET, makeContract, TrainingSchema, ClubBackerSchema, ClubAcademySchema, ClubEventsSchema, ClubSponsorsSchema, ClubStadiumSchema, ClubVenueSchema, ClubBusinessSchema, ClubMagazineSchema, type Tactics } from '@ehm/schema';
 import { NAMES, IMPORT_ORIGINS } from './names.ts';
 import { COUNTRY_DE, CLUBS_DEL2_MODEL, BUDGET_BY_PROFILE, type ClubTemplate } from './del2.ts';
@@ -331,6 +331,12 @@ export class WorldGenerator {
     ) * 500;
 
     const id = this.id('p');
+    // Spielertyp (K-08): drei Stärken, Schnitt bleibt gleich; eigener Zufall je Spieler, damit der übrige Ablauf gleich bleibt
+    const typRng = new Rng(`${this.opts.seed}:${this.season}:${id}:typ`);
+    let skaterFinal = skater as Player['skater'];
+    let goalieFinal = goalie as Player['goalie'];
+    if (group === 'G' && goalieFinal) goalieFinal = profileGoalie(goalieFinal, typRng).goalie;
+    else if (group !== 'G') skaterFinal = profileSkater(skaterFinal, o.position, typRng).skater;
     return {
       id,
       firstName,
@@ -340,8 +346,8 @@ export class WorldGenerator {
       position: o.position,
       face: newFace(id, nationalities[0]),
       shoots: rng.chance(0.6) ? 'L' : 'R',
-      skater: skater as Player['skater'],
-      goalie: goalie as Player['goalie'],
+      skater: skaterFinal,
+      goalie: goalieFinal,
       hidden: {
         potential: r200(potential),
         consistency: r200(rng.normal(100, 25)),

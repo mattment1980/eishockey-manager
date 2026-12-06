@@ -7,6 +7,7 @@ import type {
 } from '../types.ts';
 import { emptyTeamStats, emptyUnit } from '../state.ts';
 import type { Ctx, Game, St } from './game.ts';
+import { ruleReports, ruleShot } from './rules.ts';
 
 type TKey = 'breakouts' | 'breakoutsClean' | 'entriesControlled' | 'entriesControlledSuccess' | 'dumpIns' | 'dumpInsRecovered';
 const PEN_DE: Record<number, string> = { 2: '2 Minuten', 4: '2+2 Minuten', 5: '5 Minuten' };
@@ -169,7 +170,7 @@ export class Recorder {
       nachschuss: ctx.rebound, szene: s.szene,
     });
     const onGoal = s.ergebnis === 'tor' || s.ergebnis === 'gehalten';
-    if (onGoal) this.ts[a].shotsByPeriod[this.ts[a].shotsByPeriod.length - 1]++;
+    if (onGoal) { this.ts[a].shotsByPeriod[this.ts[a].shotsByPeriod.length - 1]++; ruleShot(g, a, s.ergebnis === 'tor'); }
     if (s.ergebnis === 'gehalten' && s.xg >= 0.18 && s.goalie) this.tick('save', `Starke Parade von ${this.name(b, s.goalie)} gegen ${this.name(a, s.shooter)}!`, b);
     if (this.es()) {
       const A = g.T[a], B = g.T[b], la = this.ls[a], lb = this.ls[b];
@@ -266,7 +267,7 @@ export class Recorder {
       ticker: this.ticker,
       events: this.events,
       shootout: g.shootoutRes,
-      rules: [],
+      rules: ruleReports(g),
       lineMatrix: this.matrix,
       emptyNetGoals: g.emptyNet,
       ...(this.keep ? { replay: this.replay, scenes: this.scenes, momentum: this.momentum } : {}),
