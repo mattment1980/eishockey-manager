@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-06). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-06, K-09, I-32, B-02, A-13, O-23, T-08.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-06, K-09, I-33, B-02, A-13, O-23, T-08.
 
 ## Releases
 
@@ -89,6 +89,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 - **K-06** Taktik-Paarungen unter der Haube (Block 1c): Duellschärfe, Stein-Papier-Schere je Phase, Beherrschung je Einstellung, Taktik-Lernen mit Kapazität (je Gruppe 2 über 65 %), KI-Stilwahl nach Kader · L · A ▶ — umgesetzt auf balancing-runde: Paarungen Aufbau/Einstieg/Angriffsdrittel, Beherrschung je Einstellung inkl. Bonus perfekte Abwehr, Torformel Schütze/Torhüter getrennt, Taktik-Lernen (Übungen, Kapazität je Einstellung); offen: KI-Stilwahl, Wechsel im Spiel *(Claude)*
 - **K-08** Spielsimulation neu: alles aus Einzelduellen (Rollen, Mismatches, freie Scheibe, Offensivpunkte mit Schwelle statt fester Schussrate) · L · A ▶ — Grundgerüst mit Matthias abstimmen (6 offene Fragen), dann Prototyp Angriffsdrittel als kleine Simulation; offene Frage A-12: Anzeige und Auswertungen an die neuen Engine-Ereignisse anbinden *(Claude)*
   - **A-12** Offene Frage K-08: Alles, was Spielereignisse liest, an die neue Engine anbinden – Live-Ticker und Eisfläche, Kommentar, Spielernoten, Three Stars, Statistiken (Schüsse, xG, +/-), Feed und Magazin · M · A ▶ — Konzept mit Matthias: Schritte 1–3 erledigt (Projekt a12-anbindung.md, Musterspiel a12-musterspiel.md); als Nächstes Zeitlupe/Eisfläche, dann Kommentar-Liste (Frage-Antwort); Szenenprotokoll nur live, ein MatchResult (Matthias 06.12.2026) *(Claude (Kalibrierung))*
+  - **I-32** Rückennummern: Feld am Spieler (eindeutig je Verein, Wunschnummer beim Wechsel), Anzeige auf den Punkten der Eisfläche und im Kader · S–M · B? — mit dem Einbau von K-08 (Zeitlupe) umsetzen *(Matthias)*
 
 ### Prio B
 
@@ -150,6 +151,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 | A-05 | Sound-Paket 2 | B | S | neu | Sounds erzeugen; Einbau vorbereitet | Matthias | Matthias | G-03 |
 | I-30 | Große Strafen im Spiel: 5-Minuten-Strafen, Spieldauer-Disziplinarstrafen (5 + Spieldauer), Sperren für Folgespiele; zusammen mit Verletzungen im Spiel | B? |  | neu | bei Gelegenheit mit Verletzungen im Spiel als Konzept angehen (nach K-08) | Matthias |  |  |
 | I-31 | Momentum im Live-Erlebnis inszenieren: Überlegenheitsanzeige zeigt das Engine-Momentum (Zonen 50/80), Ticker/Kommentar/Sound bei Momentum-Phasen und Auszeiten | B? |  | neu | nach Einbau K-08 mit dem Live-Spiel (K-03) gestalten | Matthias |  |  |
+| I-32 | Rückennummern: Feld am Spieler (eindeutig je Verein, Wunschnummer beim Wechsel), Anzeige auf den Punkten der Eisfläche und im Kader | B? | S–M | neu | mit dem Einbau von K-08 (Zeitlupe) umsetzen | Matthias |  |  |
 
 ## Erledigt (letzte Pakete, Details im CHANGELOG)
 
