@@ -342,11 +342,11 @@ export const BIG_CHANCE_XG = 0.1;
 export interface Chance { t: number; ev: MatchEvent }
 
 /** Große Chancen des Spiels; Szenen, die sich überschneiden würden, werden zusammengelegt */
-export function bigChances(tl: Timeline): Chance[] {
+export function bigChances(tl: Timeline, minXg = BIG_CHANCE_XG): Chance[] {
   const out: Chance[] = [];
   for (const e of tl.shots) {
     if (e.result === 'blocked') continue;
-    if ((e.xg ?? 0) < BIG_CHANCE_XG && e.location !== 'rebound') continue;
+    if ((e.xg ?? 0) < minXg && (e.location !== 'rebound' || minXg !== BIG_CHANCE_XG)) continue;
     const prev = out[out.length - 1];
     if (prev && e.t - prev.t < 4) continue;
     out.push({ t: e.t, ev: e });

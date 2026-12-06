@@ -3,6 +3,7 @@
  */
 export * from './engine.ts';
 export * from './k08.ts';
+export * from './commentary.ts';
 export * from './development.ts';
 export * from './condition.ts';
 export * from './training.ts';

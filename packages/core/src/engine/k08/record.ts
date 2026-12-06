@@ -80,35 +80,37 @@ export class Recorder {
     this.periodScores.push([0, 0]);
     for (const s of this.ts) s.shotsByPeriod.push(0);
     const label = p <= 3 ? `${p}. Drittel` : this.g.playoff ? `${p - 3}. Verlängerung` : 'Verlängerung';
-    this.tick('period', `${label} beginnt.`);
-    this.push('periodStart', 0, {});
+    this.tick('period', `${label} beginnt.`, undefined, t);
+    this.push('periodStart', 0, {}, undefined, undefined, undefined, t);
     if (p === 4 && !this.g.playoff) this.proto('ot3v3', 0, {});
   }
-  periodEnd(p: number) {
-    this.push('periodEnd', 0, {});
+  periodEnd(p: number, at?: number) {
+    this.push('periodEnd', 0, {}, undefined, undefined, undefined, at);
     const g = this.g;
     const label = p <= 3 ? `${p}. Drittel` : g.playoff ? `${p - 3}. Verlängerung` : 'Verlängerung';
     const sh = this.ts.map((s) => s.shotsByPeriod[s.shotsByPeriod.length - 1] ?? 0);
-    this.tick('period', `Ende ${label}: ${g.T[0].shortName} ${g.g[0]}:${g.g[1]} ${g.T[1].shortName} (Schüsse ${sh[0]}:${sh[1]})`);
+    this.tick('period', `Ende ${label}: ${g.T[0].shortName} ${g.g[0]}:${g.g[1]} ${g.T[1].shortName} (Schüsse ${sh[0]}:${sh[1]})`, undefined, at);
   }
-  /** Drittelpause während des Ablaufs (Uhr überschreitet 20:00 bzw. 40:00) */
-  periodBreak(done: number) { this.periodEnd(done); this.periodStart(done + 1); }
+  /** Drittelpause während des Ablaufs (Uhr überschreitet 20:00 bzw. 40:00) – Ereignisse auf die Sirene gelegt */
+  periodBreak(done: number) { this.periodEnd(done, done * 1200); this.periodStart(done + 1); }
 
   // ------------------------------------------------------------------ Ereignisse
 
-  private push(type: EventType, team: Side, players: Record<string, string>, result?: string, xg?: number, location?: ShotLocation) {
+  private push(type: EventType, team: Side, players: Record<string, string>, result?: string, xg?: number, location?: ShotLocation, at?: number) {
     if (!this.keep && type !== 'goal' && type !== 'penalty') return;
     const g = this.g, es = this.es();
+    const t = at ?? g.clock;
     this.events.push({
-      t: Math.round(g.clock), period: this.period, clock: Math.round(this.clockIn(g.clock)), type, team,
+      t: Math.round(t), period: this.period, clock: Math.round(this.clockIn(t)), type, team,
       strength: g.inOt && !g.playoff ? '3v3' : `${g.skaters(team)}v${g.skaters((1 - team) as Side)}`, result, players, xg, location,
       line: es ? g.T[team].curF : null, pair: es ? g.T[team].curD : null,
       oppLine: es ? g.T[1 - team].curF : null, oppPair: es ? g.T[1 - team].curD : null,
     });
   }
   event(type: EventType, team: Side, players: Record<string, string>, result?: string) { this.push(type, team, players, result); }
-  tick(type: TickerLine['type'], text: string, team?: Side) {
-    this.ticker.push({ t: Math.round(this.g.clock), period: this.period, clock: this.fmt(this.g.clock), type, team, text });
+  tick(type: TickerLine['type'], text: string, team?: Side, at?: number) {
+    const t = at ?? this.g.clock;
+    this.ticker.push({ t: Math.round(t), period: this.period, clock: this.fmt(t), type, team, text });
   }
   /** Szenenprotokoll (A-12): jede Szene mit eigener Zeit */
   proto(kind: string, side: Side, f: Record<string, unknown>) {

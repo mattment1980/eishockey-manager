@@ -7,9 +7,41 @@
  * - `say(key, e)` liefert einzelne Sätze für die Szenen auf der Eisfläche.
  * Die Engine bleibt unberührt; alles ist reine Darstellung.
  */
-import type { MatchEvent, MatchResult, Side, TickerLine } from '../engine/types.ts';
+import type { MatchEvent, MatchResult, SceneEntry, Side, TickerLine } from '../engine/types.ts';
 import { Commentator, ordinal, type Vars } from './say.ts';
 import type { CommentaryContext } from './context.ts';
+import { Rng } from '../rng.ts';
+import { COMMENTARY } from '../config/commentary.ts';
+
+/** Ein Satz der Zeitlupe mit den beteiligten Spielern (für die Bewegung auf der Eisfläche) */
+export interface SlowBeat {
+  kind: 'gewinn' | 'szene' | 'pass' | 'schuss' | 'nachschuss' | 'ausgang' | 'zusatz' | 'foul' | 'pfiff' | 'box';
+  text: string;
+  side: Side;
+  actor?: string;
+  opp?: string;
+  /** Szene im Angriffsdrittel (ecke, kreisen, linie, slotpass, quer, torraum) bzw. Schuss-Ergebnis */
+  scene?: string;
+}
+
+/** Strafart → Schlüssel tk.penalty.<art> */
+const PEN_KEY: Record<string, string> = {
+  Halten: 'halten', Haken: 'haken', Behinderung: 'behinderung', Beinstellen: 'beinstellen', Stockschlag: 'stockschlag',
+  'Hoher Stock': 'hoherStock', 'Hoher Stock (2+2)': 'hoherStock22', Crosscheck: 'crosscheck', Ellbogencheck: 'ellbogencheck',
+  'Check von hinten': 'checkVonHinten', 'Check gegen die Bande': 'bandencheck', 'Check gegen die Bande (5 Min)': 'bandencheck5',
+  'Check gegen Kopf und Nacken (5 Min)': 'kopfcheck5', Torhüterbehinderung: 'torhueterbehinderung',
+};
+/** Strafart → Gruppe der kurzen Foul-Szene (zl.foul.<gruppe>) */
+const PEN_GROUP: Record<string, string> = {
+  Halten: 'halten', Haken: 'halten', Behinderung: 'behinderung', Beinstellen: 'behinderung', Stockschlag: 'stock', 'Hoher Stock': 'stock',
+  'Hoher Stock (2+2)': 'stock', Crosscheck: 'stock', Ellbogencheck: 'check', 'Check von hinten': 'check', 'Check gegen die Bande': 'check',
+  'Check gegen die Bande (5 Min)': 'schwer', 'Check gegen Kopf und Nacken (5 Min)': 'schwer', Torhüterbehinderung: 'torhueter',
+};
+const TRAIT_LINES = ['bigGame', 'kaempfer', 'nervenbuendel', 'schoenwetter', 'heimstark', 'leader', 'hitzkopf'];
+/** Zahl als Wort mit Endung („dritte“) */
+const nsWord = (n: number) => ordinal(n);
+const sPeriod = (t: number) => (t < 3600 ? Math.min(3, Math.floor(t / 1200) + 1) : 4);
+const sClock = (t: number) => (t < 3600 ? t - (sPeriod(t) - 1) * 1200 : t - 3600);
 
 interface Moment { tags: Set<string>; vars: Vars }
 
@@ -35,9 +67,49 @@ export class Narrator {
   private lines: TickerLine[] = [];
   private named = new Set<string>();
 
+  /** Szenenprotokoll (K-08): Index des Schuss- bzw. Strafeintrags je Ereignis */
+  private scenes: SceneEntry[];
+  private sceneIdx = new Map<MatchEvent, number>();
+  private traitSaid = new Set<string>();
+
   constructor(private result: MatchResult, private ctx: CommentaryContext) {
     this.cm = new Commentator(ctx.seed);
+    this.scenes = result.scenes ?? [];
+    this.indexScenes();
     this.read();
+    if (this.scenes.length) { this.readScenes(); this.lines.sort((x, y) => x.t - y.t); }
+  }
+
+  /** Ereignisse der Engine (Schüsse, Tore, Strafen) ihren Einträgen im Szenenprotokoll zuordnen */
+  private indexScenes() {
+    const sc = this.scenes;
+    if (!sc.length) return;
+    const shotIdx = sc.map((x, i) => (x.kind === 'schuss' ? i : -1)).filter((i) => i >= 0);
+    const penIdx = sc.map((x, i) => (x.kind === 'penalty' ? i : -1)).filter((i) => i >= 0);
+    let k = 0, q = 0;
+    for (const e of this.result.events) {
+      if (e.type === 'shot' || e.type === 'goal') {
+        const who = e.players?.shooter ?? e.players?.scorer;
+        for (let j = k; j < shotIdx.length && sc[shotIdx[j]].t <= e.t + 1; j++) {
+          const x = sc[shotIdx[j]];
+          if (x.side === e.team && x.shooter === who && Math.abs(x.t - e.t) <= 1 && (e.type === 'goal') === (x.ergebnis === 'tor')) { this.sceneIdx.set(e, shotIdx[j]); k = j + 1; break; }
+        }
+      } else if (e.type === 'penalty') {
+        for (let j = q; j < penIdx.length && sc[penIdx[j]].t <= e.t + 1; j++) {
+          const x = sc[penIdx[j]];
+          if (x.player === e.players?.player && Math.abs(x.t - e.t) <= 1) { this.sceneIdx.set(e, penIdx[j]); q = j + 1; break; }
+        }
+      }
+    }
+  }
+
+  /** Spiel der Engine K-08 mit Szenenprotokoll (Zeitlupe möglich) */
+  get hasScenes(): boolean { return this.scenes.length > 0; }
+
+  /** Eintrag des Szenenprotokolls zu einem Ereignis (Schuss, Tor, Strafe) */
+  sceneOf(e: MatchEvent): SceneEntry | undefined {
+    const i = this.sceneIdx.get(e);
+    return i === undefined ? undefined : this.scenes[i];
   }
 
   // ------------------------------------------------------------------ Grundlagen
@@ -188,6 +260,18 @@ export class Narrator {
         };
         // knapp vor dem Drittelende einsortieren, damit die Zeile in der Drittelpause schon steht
         this.push(e.t - 0.005, e.period, PERIOD, 'period', this.cm.say('tk.periodEnd', s, v));
+        if (this.scenes.length && this.cm.chance(COMMENTARY.PERIOD_SUMMARY_CHANCE)) {
+          const st = new Set(s);
+          if (Math.abs(pShots[0] - pShots[1]) <= 2) st.add('shotsEven');
+          const perGoals = this.result.events.filter((x) => x.type === 'goal' && x.period === e.period);
+          if (perGoals.some((x) => x.result === 'PP') && lead !== null && perGoals.filter((x) => x.team === lead).length >= 1 && Math.abs(score[0] - score[1]) === 1) st.add('ppDecides');
+          const busy = dom !== null ? (pShots[dom] >= 14 ? other(dom) : null) : null;
+          const gStar = busy !== null ? lastGoalie[busy] : null;
+          if (gStar) st.add('goalieStar');
+          const lose = lead === null ? (dom === null ? null : other(dom)) : other(lead);
+          const vv = { ...v, D: dom === null ? ctx.teams[lead ?? 0].city : ctx.teams[dom].city, G: this.name(gStar ?? undefined), B: lose === null ? '' : ctx.teams[lose].city };
+          this.push(e.t - 0.004, e.period, PERIOD, 'period', this.cm.say('tk.periodSummary', st, vv));
+        }
         lastLineT = e.t;
         continue;
       }
@@ -323,8 +407,22 @@ export class Narrator {
         if (ctx.players[off]?.captain) tags.add('captain');
         const inf = e.result ?? 'Foul';
         const vars: Vars = { X: this.name(off), XF: this.intro(off), INF: inf, INFG: INF_GEN[inf] ?? inf, PT: ctx.teams[b].city, PN: ctx.teams[b].nick, SC: `${score[0]}:${score[1]}` };
+        const ps = this.sceneOf(e);
+        if (ps) {
+          vars.GF = this.name(ps.fouled as string | undefined);
+          if (ps.minutes === 5) tags.add('fuenf');
+          if (ps.minutes === 4) tags.add('doppel');
+          if (ps.angreifer) tags.add('unnoetig');
+        }
         this.moments.set(e, { tags, vars });
-        this.push(e.t, e.period, e.clock, 'penalty', this.say('tk.penalty', e), a);
+        const pk = ps && PEN_KEY[ps.kind_ as string];
+        const line = (pk && ps?.fouled ? this.cm.try(`tk.penalty.${pk}`, tags, { ...this.teamVars(a), ...vars }) : null) ?? this.say('tk.penalty', e);
+        this.push(e.t, e.period, e.clock, 'penalty', line, a);
+        if (ps && !ppOpen && this.cm.chance(COMMENTARY.PP_START_CHANCE)) {
+          const pt = new Set(this.baseTags(b)); this.timeTags(pt, e); this.scoreTags(pt, score, b);
+          if (ps.minutes === 5) pt.add('fuenf'); if (ps.minutes === 4) pt.add('doppel');
+          this.push(e.t + 0.2, e.period, e.clock, 'info', this.cm.say('tk.ppStart', pt, { ...this.teamVars(b), PT: ctx.teams[b].city, PN: ctx.teams[b].nick }), b);
+        }
         lastLineT = e.t;
         if (!ppOpen) ppOpen = { team: b, from: e.t, shots: 0, goal: false };
         continue;
@@ -356,6 +454,178 @@ export class Narrator {
     this.coachAndShootout();
     this.final(trailedBy);
     this.lines.sort((x, y) => x.t - y.t);
+  }
+
+  // ------------------------------------------------------------------ Zeitlupe und Ticker aus dem Szenenprotokoll (K-08)
+
+  /**
+   * Zeitlupe zu einem Schuss, Tor oder einer Strafe: vom letzten Scheibengewinn bis zum Abschluss, ein Satz je Eintrag.
+   * `null`, wenn das Spiel kein Szenenprotokoll hat (bisherige Engine) oder der Eintrag fehlt.
+   */
+  slowMo(e: MatchEvent): SlowBeat[] | null {
+    const i = this.sceneIdx.get(e);
+    if (i === undefined) return null;
+    const x = this.scenes[i];
+    return x.kind === 'penalty' ? this.slowPenalty(e, x) : this.slowShot(e, i);
+  }
+
+  private slowShot(e: MatchEvent, i: number): SlowBeat[] {
+    const sc = this.scenes, shot = sc[i], a = shot.side, b = other(a);
+    const m = this.moments.get(e);
+    const base = new Set(m?.tags ?? this.baseTags(a));
+    const vars: Vars = { ...this.teamVars(a), ...(m?.vars ?? {}) };
+    const nm = (id: unknown) => this.name(id as string | undefined);
+    // Kette rückwärts bis zum Scheibengewinn
+    const chain: SceneEntry[] = [];
+    let start: SceneEntry | null = null;
+    const shots: number[] = [i];
+    for (let j = i - 1; j >= 0 && shot.t - sc[j].t <= 40; j--) {
+      const s = sc[j];
+      const won = s.ausgang === 'gewonnen' || s.ausgang === 'klar_gewonnen';
+      if (s.kind === 'schuss') {
+        if (s.side === a && sc[shots[0]].nachschuss) { shots.unshift(j); continue; }
+        break;
+      }
+      if (['goal', 'penalty', 'icing', 'abseits', 'unterbrechung', 'festgehalten', 'periodStart'].includes(s.kind)) break;
+      if (s.kind === 'konter' && s.side === a) { start = s; break; }
+      if (s.kind === 'bully' && s.side === a) { start = s; break; }
+      if (s.kind === 'frei' && s.side === a) { start = s; break; }
+      if (s.kind === 'einwurf' && s.side === a && won) { start = s; break; }
+      if (s.kind === 'aufbau' && s.side === b && !won) { start = s; break; }
+      if (s.kind === 'einstieg' && s.side === a && s.falle && won) { start = s; break; }
+      if ((s.kind === 'aufbau' || s.kind === 'einstieg') && s.side === a) break;
+      if ((s.kind === 'bully' || s.kind === 'frei' || s.kind === 'einwurf') && s.side !== a) break;
+      if (s.kind === 'szene' && s.side === a) chain.unshift(s);
+    }
+    const out: SlowBeat[] = [];
+    const tags = new Set(base);
+    if (start?.kind === 'konter') tags.add('konter');
+    if (start?.kind === 'einstieg') tags.add('falle');
+    const say = (key: string, extra: Vars = {}, t: Set<string> = tags) => this.cm.say(key, t, { ...vars, ...extra });
+    if (start) {
+      if (start.kind === 'konter') out.push({ kind: 'gewinn', side: a, actor: start.starter as string, text: say(`zl.konter.${start.art}`, { ST: nm(start.starter) }) });
+      else if (start.kind === 'aufbau') out.push({ kind: 'gewinn', side: a, actor: start.opp as string, opp: start.actor as string, text: say('zl.gewinn.aufbau', { AK: nm(start.opp), GS: nm(start.actor) }) });
+      else {
+        const key = start.kind === 'einstieg' ? 'falle' : start.kind;
+        out.push({ kind: 'gewinn', side: a, actor: start.actor as string, opp: start.opp as string, text: say(`zl.gewinn.${key}`, { AK: nm(start.actor), GS: nm(start.opp) }) });
+      }
+    }
+    const shown = chain.slice(-COMMENTARY.SLOWMO_SCENES);
+    shown.forEach((s, k) => {
+      const t = new Set(tags);
+      if (chain.length - shown.length + k >= 2) t.add('kette3');
+      const key = s.mismatch && s.grund ? `zl.unterschied.${s.grund}` : `zl.szene.${s.scene}.${s.ausgang}`;
+      const text = this.cm.try(key, t, { ...vars, AK: nm(s.actor), GS: nm(s.opp) }) ?? this.cm.say(`zl.szene.${s.scene}.${s.ausgang}`, t, { ...vars, AK: nm(s.actor), GS: nm(s.opp) });
+      if (text) out.push({ kind: 'szene', side: a, actor: s.actor as string, opp: s.opp as string, scene: s.scene as string, text });
+    });
+    let blocks = 0;
+    shots.forEach((si, n) => {
+      const x = sc[si];
+      const t = new Set(tags);
+      if (x.hoehe) t.add(x.hoehe as string);
+      if (x.seite) t.add(x.seite as string);
+      if (x.nachschuss) t.add('nachschuss');
+      const sz = x.szene as string | null;
+      if (sz) t.add(sz === 'slotpass' ? 'slot' : sz);
+      // Ausschmückung mit festem Zufall je Schuss (keine Wirkung aufs Spiel)
+      const r = new Rng(`zl:${this.ctx.seed}:${x.t}:${x.shooter}`);
+      if (r.next() < 0.3) t.add('hart'); else if (r.next() < 0.4) t.add('platziert');
+      const torraumWon = chain.some((c) => c.scene === 'torraum' && (c.ausgang === 'gewonnen' || c.ausgang === 'klar_gewonnen'));
+      let tip = false;
+      if (sz === 'linie' && torraumWon && r.next() < COMMENTARY.DEFLECT_CHANCE_POINT) t.add('abgefaelscht');
+      if (sz === 'torraum' && x.passer && r.next() < COMMENTARY.DEFLECT_CHANCE_TIP) { t.add('abgefaelscht'); t.add('tip'); tip = true; }
+      const v: Vars = { S: nm(x.shooter), P: nm(x.passer), G: nm(x.goalie), BL: nm(x.blocker) };
+      if (x.nachschuss && n > 0) out.push({ kind: 'nachschuss', side: a, actor: x.shooter as string, text: say('zl.nachschuss', v, t) });
+      else if (x.passer && !tip) out.push({ kind: 'pass', side: a, actor: x.passer as string, opp: x.shooter as string, text: this.cm.say('sc.pass', t, { ...vars, ...v }) });
+      const art = tip ? 'tip' : sz === 'linie' ? (r.next() < 0.8 ? 'schlagschuss' : 'handgelenk') : (sz === 'quer' || sz === 'slotpass') && r.next() < 0.6 ? 'direkt' : 'handgelenk';
+      out.push({ kind: 'schuss', side: a, actor: x.shooter as string, scene: sz ?? undefined, text: say(`zl.schuss.${art}`, v, t) });
+      if (x.ergebnis === 'geblockt' && ++blocks >= 2) t.add('blocked2');
+      if ((x.xg as number ?? 0) >= COMMENTARY.SLOWMO_XG) t.add('hugeChance');
+      const key = x.ergebnis === 'tor' ? (x.patzer ? 'zl.patzer' : 'zl.tor') : x.ergebnis === 'gehalten' ? 'zl.parade' : x.ergebnis === 'vorbei' ? 'zl.vorbei' : 'zl.geblockt';
+      out.push({ kind: 'ausgang', side: x.ergebnis === 'gehalten' || x.ergebnis === 'geblockt' ? b : a, actor: (x.ergebnis === 'geblockt' ? x.blocker : x.ergebnis === 'gehalten' ? x.goalie : x.shooter) as string, scene: x.ergebnis as string, text: say(key, v, t) });
+    });
+    // Eigenschaft des Torschützen (selten, höchstens einmal je Spieler)
+    if (shot.ergebnis === 'tor') {
+      const id = shot.shooter as string;
+      const tr = (this.ctx.players[id]?.traits ?? []).find((x) => TRAIT_LINES.includes(x));
+      if (tr && !this.traitSaid.has(id) && new Rng(`zle:${this.ctx.seed}:${shot.t}`).next() < COMMENTARY.TRAIT_LINE) {
+        const text = this.cm.try(`zl.eigenschaft.${tr}`, tags, { ...vars, AK: nm(id) });
+        if (text) { this.traitSaid.add(id); out.push({ kind: 'zusatz', side: a, actor: id, text }); }
+      }
+    }
+    return out.filter((x) => x.text);
+  }
+
+  private slowPenalty(e: MatchEvent, x: SceneEntry): SlowBeat[] {
+    const a = e.team;
+    const m = this.moments.get(e);
+    const tags = new Set(m?.tags ?? this.baseTags(a));
+    const vars: Vars = { ...this.teamVars(a), ...(m?.vars ?? {}), GF: this.name(x.fouled as string | undefined) };
+    const grp = PEN_GROUP[x.kind_ as string] ?? 'halten';
+    const out: SlowBeat[] = [];
+    if (x.fouled) out.push({ kind: 'foul', side: a, actor: x.player as string, opp: x.fouled as string, text: this.cm.say(`zl.foul.${grp}`, tags, vars) });
+    const pf = x.minutes === 5 ? 'zl.pfiff.fuenf' : x.minutes === 4 ? 'zl.pfiff.doppel' : 'sc.whistle';
+    out.push({ kind: 'pfiff', side: a, actor: x.player as string, text: this.cm.say(pf, tags, vars) || this.cm.say('sc.whistle', tags, vars) });
+    out.push({ kind: 'box', side: a, actor: x.player as string, text: this.cm.say('sc.box', tags, vars) });
+    return out.filter((y) => y.text);
+  }
+
+  /** Ticker-Zeilen, die nur das Szenenprotokoll kennt: Trainer, Auszeit, Torhüter raus, Momentum, harte Checks, Bully am Ende, 3 gegen 3 */
+  private readScenes() {
+    const ctx = this.ctx;
+    const score: [number, number] = [0, 0];
+    let mom = 0, lastMom = -999, hits = 0, fo = 0;
+    const hitBy = new Map<string, number>();
+    const at = (x: SceneEntry, tags: Set<string>) => { this.timeTags(tags, { period: sPeriod(x.t), clock: sClock(x.t) }); return tags; };
+    for (const x of this.scenes) {
+      const a = x.side, b = other(a);
+      const tv = { ...this.teamVars(a), TR: ctx.teams[a].coach ?? '' };
+      const t = Math.round(x.t * 100) / 100, per = sPeriod(x.t), clk = sClock(x.t);
+      if (x.kind === 'goal') { score[a]++; continue; }
+      if (x.kind === 'umstellung' || x.kind === 'auszeit') {
+        const tags = at(x, this.baseTags(a)); this.scoreTags(tags, score, a);
+        const an = String(x.anlass ?? '');
+        tags.add(an.startsWith('drittelpause') ? 'drittelpause' : an);
+        const key = x.kind === 'auszeit' ? 'tk.timeout' : `tk.coach.${x.art}`;
+        this.push(t, per, clk, 'coach', this.cm.say(key, tags, tv), a);
+        continue;
+      }
+      if (x.kind === 'torhueter_raus' || x.kind === 'torhueter_zurueck') {
+        const tags = at(x, this.baseTags(a)); this.scoreTags(tags, score, a);
+        const gk = this.result.replay?.ice.find((ic) => ic.t <= x.t + 1 && ic.goalies[a])?.goalies[a] ?? undefined;
+        const v = { ...tv, G: this.name(gk ?? undefined), REST: mmss(Math.max(0, 1200 - clk)) };
+        this.push(t, per, clk, 'coach', this.cm.say(x.kind === 'torhueter_raus' ? 'tk.pull' : 'tk.goalieBack', tags, v), a);
+        continue;
+      }
+      if (x.kind === 'momentum' && mom < COMMENTARY.MOMENTUM_LINES && x.t - lastMom > COMMENTARY.MOMENTUM_GAP && per <= 3) {
+        const tags = at(x, this.baseTags(a)); this.scoreTags(tags, score, a);
+        tags.add(a === 0 ? 'heimdruck' : 'gastdruck');
+        const line = this.cm.try(`tk.momentum.${x.zone}`, tags, tv);
+        if (line) { this.push(t, per, clk, 'info', line, a); mom++; lastMom = x.t; }
+        continue;
+      }
+      if (x.kind === 'check' && x.hart) {
+        const n = (hitBy.get(x.actor as string) ?? 0) + 1; hitBy.set(x.actor as string, n);
+        if (hits < COMMENTARY.HARD_HIT_LINES && this.cm.chance(COMMENTARY.HARD_HIT_CHANCE)) {
+          const tags = at(x, this.baseTags(a)); if (n >= 2) tags.add('serie');
+          this.push(t, per, clk, 'info', this.cm.say('tk.hardHit', tags, { ...tv, HT: this.name(x.actor as string), NS: nsWord(n) }), a);
+          hits++;
+        }
+        continue;
+      }
+      if (x.kind === 'bully' && x.zone === 'angriff' && per === 3 && clk >= 1020 && Math.abs(score[0] - score[1]) <= 1 && fo < 2) {
+        const tags = at(x, this.baseTags(a)); this.scoreTags(tags, score, a);
+        const ice = this.result.replay?.ice.filter((ic) => ic.t <= x.t + 0.5).pop();
+        if (ice && ice.goalies[a] === null) tags.add('extraAttacker');
+        this.push(t, per, clk, 'info', this.cm.say('tk.faceoffLate', tags, { ...tv, AK: this.name(x.actor as string), GS: this.name(x.opp as string), REST: mmss(1200 - clk) }), a);
+        fo++;
+        continue;
+      }
+      if (x.kind === 'ot3v3') {
+        const tags = this.baseTags(0); tags.add('ot');
+        this.push(t + 1, 4, 1, 'info', this.cm.say('tk.ot3v3', tags, { ...this.teamVars(0), REST: '5:00' }));
+      }
+    }
   }
 
   // ------------------------------------------------------------------ einzelne Zeilen
@@ -403,7 +673,9 @@ export class Narrator {
   /** Coaching-Zeilen der Engine übernehmen, Penaltyschießen neu kommentieren */
   private coachAndShootout() {
     const r = this.result;
-    for (const t of r.ticker) if (t.type === 'coach') this.lines.push(t);
+    // Coaching-Zeilen der Engine; mit Szenenprotokoll kommen Auszeit, Umstellung und Torhüter raus aus dem Kommentar
+    const own = new Set(this.scenes.filter((x) => ['auszeit', 'umstellung', 'torhueter_raus', 'torhueter_zurueck'].includes(x.kind)).map((x) => `${Math.round(x.t)}:${x.side}`));
+    for (const t of r.ticker) if (t.type === 'coach' && !own.has(`${t.t}:${t.team}`)) this.lines.push(t);
     const so = r.ticker.filter((t) => t.type === 'shootout');
     if (!so.length || !r.shootout) return;
     const clock = (t: TickerLine) => { const [m, s] = t.clock.split(':').map(Number); return m * 60 + s; };
