@@ -15,9 +15,9 @@ export const COMMENTARY = {
   /** Ticker: höchstens so viele Momentum-Zeilen je Spiel und Mindestabstand (Spielsekunden) */
   MOMENTUM_LINES: 4, MOMENTUM_GAP: 300,
   /** Ticker: harte Checks (Zeilen je Spiel, Chance je hartem Check) */
-  HARD_HIT_LINES: 3, HARD_HIT_CHANCE: 0.25,
+  HARD_HIT_LINES: 2, HARD_HIT_CHANCE: 0.2,
   /** Ticker: Zeile „Powerplay für …“ nach einer Strafe (Chance) */
-  PP_START_CHANCE: 0.5,
+  PP_START_CHANCE: 0.25,
   /** Ticker: Drittelfazit nach der Drittel-Endzeile (Chance) */
   PERIOD_SUMMARY_CHANCE: 0.6,
 };

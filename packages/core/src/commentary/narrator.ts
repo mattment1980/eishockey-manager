@@ -380,13 +380,15 @@ export class Narrator {
         this.moments.set(e, { tags, vars });
         // Ticker: Paraden bei großen Chancen, vergebene Hochkaräter, Druckphasen
         const xg = e.xg ?? 0;
-        if (e.result === 'saved' && (xg >= 0.12 || e.location === 'rebound') && e.t - lastLineT > 6) {
+        // K-08 (Szenenprotokoll): Paraden erst ab der Zeitlupen-Schwelle, Druckphasen kommen aus dem Momentum
+        const saveXg = this.scenes.length ? COMMENTARY.SLOWMO_XG : 0.12;
+        if (e.result === 'saved' && (xg >= saveXg || (e.location === 'rebound' && xg >= saveXg / 2)) && e.t - lastLineT > 6) {
           this.push(e.t, e.period, e.clock, 'save', this.say('tk.save', e), b);
           lastLineT = e.t;
         } else if (e.result === 'missed' && xg >= 0.2 && e.t - lastLineT > 6) {
           this.push(e.t, e.period, e.clock, 'chance', this.say('tk.miss', e), a);
           lastLineT = e.t;
-        } else if (run.n >= 6 && !run.said && pressureSaid < 4 && e.t - lastPressure > 240 && e.t - lastLineT > 15) {
+        } else if (!this.scenes.length && run.n >= 6 && !run.said && pressureSaid < 4 && e.t - lastPressure > 240 && e.t - lastLineT > 15) {
           run.said = true; pressureSaid++; lastPressure = e.t;
           this.push(e.t, e.period, e.clock, 'info', this.say('tk.pressure', e, { RUN: run.n }), a);
           lastLineT = e.t;
@@ -495,7 +497,8 @@ export class Narrator {
       if (s.kind === 'einstieg' && s.side === a && s.falle && won) { start = s; break; }
       if ((s.kind === 'aufbau' || s.kind === 'einstieg') && s.side === a) break;
       if ((s.kind === 'bully' || s.kind === 'frei' || s.kind === 'einwurf') && s.side !== a) break;
-      if (s.kind === 'szene' && s.side === a) chain.unshift(s);
+      // in der Kette nur Szenen, die den Angriff weitergebracht haben (verlorene ohne Scheibenverlust bleiben weg)
+      if (s.kind === 'szene' && s.side === a && (won || s.mismatch)) chain.unshift(s);
     }
     const out: SlowBeat[] = [];
     const tags = new Set(base);
