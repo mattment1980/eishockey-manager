@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-06). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-06, K-09, I-33, B-02, A-15, O-23, T-08.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-06, K-09, I-33, B-03, A-16, O-23, T-08.
 
 ## Releases
 
@@ -22,8 +22,10 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
   - **B-01** Saisonwechsel: Meldung „Neu dabei: … steigt aus der Regionalliga auf“ geht verloren · S · A — in P-05 beheben (applyLeagueMoves in data/transition.ts) *(Claude)*
   - **A-01** exitTalks.ts hält eigene Kopie der erwarteten Eiszeiten – auf MORALE.EXPECTED_TOI umstellen · S · A — in P-05 *(Claude)*
   - **A-02** Fehlermeldungen der Eingaben (runCommand) in der Oberfläche anzeigen statt still verwerfen · S · A — in P-05 *(Claude)*
+  - **B-02** Regionen der 2. Liga: REGION_L2 nutzt noch alte Kürzel (OST, FAL …), daher gelten alle Vereine der 2. Liga als Süd – Kassel, Krefeld, Rostock, Erfurt und Halle steigen in die Oberliga Süd ab · S · A? — Schlüssel in REGION_L2 auf die aktuellen Kürzel aus CLUBS_DEL2_MODEL umstellen (Nord: KAS, KRE, ROK, ERF, HAL; übrige Süd), Test auf vollständige Zuordnung *(Claude)*
   - **A-03** Stadtbilder für die 26 Oberliga-Städte (bis dahin Typ-Bilder) · S · B ⏸ Matthias — Einbau, sobald Bilder da (sonst P-05 ohne A-03) *(Claude)*
   - **A-13** Kosmetik Trikotvorstellung: je Design (klassisch, modern, retro) 15 Trikotbilder; bei der Wahl in der Sommerpause zeigt jede Option ein Bild, je Saison und Verein fest ausgewählt · S · B? ⏸ Matthias — Einbau, sobald Bilder da: Dateien jerseys/<classic\|modern\|retro>-01 bis -15 (Graustufen, Typ E, in images.ts mit *), Auswahl per hash01(Saison, Verein, Design) – Optionen in MediaDay.tsx als Bildknöpfe, gewähltes Bild ersetzt trikot-brust-leer in der Vorschau; reine Oberfläche, keine Spiellogik *(Claude)*
+  - **A-15** Kosmetik Vereinslogos: eigene Logos für die 54 festen Vereine statt des gebauten Wappens; gebautes Wappen bleibt für Aufsteiger aus der Regionalliga und geänderte Namen/Farben · S · B? ⏸ Matthias — Einbau, sobald Bilder da: Dateien crests/<stadt>-<spitzname>.webp (512 px, transparent, nicht einfärben), Crest.tsx zeigt das Bild nur, wenn Stadt, Spitzname und Farben der Vorlage entsprechen; Verkleinerungen 16–24 px prüfen; Platzhalter wappen-01 bis -10 danach entfernen *(Claude)*
 
 ### Nach R1
 
@@ -152,6 +154,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 | A-03 | Stadtbilder für die 26 Oberliga-Städte (bis dahin Typ-Bilder) | B | S | neu | Einbau, sobald Bilder da (sonst P-05 ohne A-03) | Claude | Matthias | G-07 |
 | A-05 | Sound-Paket 2 | B | S | neu | Sounds erzeugen; Einbau vorbereitet | Matthias | Matthias | G-03 |
 | A-13 | Kosmetik Trikotvorstellung: je Design (klassisch, modern, retro) 15 Trikotbilder; bei der Wahl in der Sommerpause zeigt jede Option ein Bild, je Saison und Verein fest ausgewählt | B? | S | neu | Einbau, sobald Bilder da: Dateien jerseys/<classic\|modern\|retro>-01 bis -15 (Graustufen, Typ E, in images.ts mit *), Auswahl per hash01(Saison, Verein, Design) – Optionen in MediaDay.tsx als Bildknöpfe, gewähltes Bild ersetzt trikot-brust-leer in der Vorschau; reine Oberfläche, keine Spiellogik | Claude | Matthias |  |
+| A-15 | Kosmetik Vereinslogos: eigene Logos für die 54 festen Vereine statt des gebauten Wappens; gebautes Wappen bleibt für Aufsteiger aus der Regionalliga und geänderte Namen/Farben | B? | S | neu | Einbau, sobald Bilder da: Dateien crests/<stadt>-<spitzname>.webp (512 px, transparent, nicht einfärben), Crest.tsx zeigt das Bild nur, wenn Stadt, Spitzname und Farben der Vorlage entsprechen; Verkleinerungen 16–24 px prüfen; Platzhalter wappen-01 bis -10 danach entfernen | Claude | Matthias |  |
 | I-30 | Große Strafen im Spiel: 5-Minuten-Strafen, Spieldauer-Disziplinarstrafen (5 + Spieldauer), Sperren für Folgespiele; zusammen mit Verletzungen im Spiel | B? |  | neu | bei Gelegenheit mit Verletzungen im Spiel als Konzept angehen (nach K-08) | Matthias |  |  |
 | I-31 | Momentum im Live-Erlebnis inszenieren: Überlegenheitsanzeige zeigt das Engine-Momentum (Zonen 50/80), Ticker/Kommentar/Sound bei Momentum-Phasen und Auszeiten | B? |  | neu | nach Einbau K-08 mit dem Live-Spiel (K-03) gestalten | Matthias |  |  |
 | I-32 | Rückennummern: Feld am Spieler (eindeutig je Verein, Wunschnummer beim Wechsel), Anzeige auf den Punkten der Eisfläche und im Kader | B? | S–M | neu | mit dem Einbau von K-08 (Zeitlupe) umsetzen | Matthias |  |  |
