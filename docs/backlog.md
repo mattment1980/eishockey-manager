@@ -134,7 +134,6 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 
 | Kennung | Titel | Prio | Größe | Status | Nächster Schritt | Wer | Blockiert | alt |
 |---|---|---|---|---|---|---|---|---|
-| A-04 | Bilder Paket 37 Baustelle & Berater (Spatenstich, Anruf/Video/Tryout, Feed-Fotos) | B | S | Phase erledigt | Bilder geliefert und eingebaut (Zweig bilder-paket-37); Deploy durch Matthias, danach erledigt | Matthias |  |  |
 | A-05 | Sound-Paket 2 | B | S | neu | Sounds erzeugen; Einbau vorbereitet | Matthias | Matthias | G-03 |
 | A-08 | Feste Zahlen aus Engine, Entwicklung, Spielerpräferenzen, Training, Weltgenerator nach config/ | C | M | neu | nur nebenbei, wenn der Wert ohnehin angefasst wird | Claude |  | X-04 |
 | A-09 | Zerlegen von LiveMatch, Matchday, narrator.read; Programm in Teilen laden; Feld investments.marketing streichen | C | M | neu | jeweils mit dem passenden Paket | Claude |  | X-17 |

@@ -4,7 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
-- 06.12.2026 **Bilder Paket 37 eingebaut (A-04)** (Zweig `bilder-paket-37`, noch nicht online; nur Bilder, Spiellogik unverändert):
+- 06.12.2026 **Bilder Paket 37 eingebaut (A-04)** (online 06.12.2026, Zweig `bilder-paket-37`, Rücksprungpunkt `release/v1.24`; nur Bilder, Spiellogik unverändert):
   - 12 Bilder von Matthias: Spatenstich und Eröffnung (`stadium/`, eingefärbt), fünf Baustellen-Ereignisse (`events/bau-*`), Berater-Anrufe Anruf/Video/Tryout (`events/berater-*`, Tryout eingefärbt), zwei Feed-Fotos (`feed/bau-*`, jetzt eingefärbt). Die vorbereiteten Schlüssel in `images.ts` greifen, die Ersatzbilder bleiben nur als Rückfall. Manifest-Zeilen in `docs/bilder-manifest.csv`.
   - Prüfung: alle 445 Schlüssel in `FILES` haben eine Datei; `tests/feed.test.ts`, `tests/eventKatalog.test.ts` grün; Web-Build läuft.
 
