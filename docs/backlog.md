@@ -1,8 +1,8 @@
 # Backlog – Übersicht
 
-> **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-05). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
+> **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-06). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-06, K-09, I-30, B-02, A-13, O-23, T-08.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-06, K-09, I-31, B-02, A-13, O-23, T-08.
 
 ## Releases
 
@@ -106,6 +106,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 | I-08 | Zuschauer und Stimmung im Live-Ticker (dabei LiveMatch zerlegen) | B | M | neu | bei Paketplanung nach T-03 einordnen | Matthias |  | L-04 |
 | I-09 | Sponsoren mit Bedingungen | B | M | neu | bei Paketplanung nach T-03 einordnen | Matthias |  | W-06 |
 | I-11 | Grafik: Wappen-Upload, Trikot-Vorlagen, Porträts in Listen, Sommerpause-Seiten, Datenwerkstatt | B | M | neu | bei Paketplanung nach T-03 einordnen | Matthias |  | G-04 |
+| I-30 | Große Strafen im Spiel: 5-Minuten-Strafen, Spieldauer-Disziplinarstrafen (5 + Spieldauer), Sperren für Folgespiele; zusammen mit Verletzungen im Spiel | B? |  | neu | bei Gelegenheit mit Verletzungen im Spiel als Konzept angehen (nach K-08) | Matthias |  |  |
 
 ### Prio C
 
@@ -148,6 +149,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 | A-03 | Stadtbilder für die 26 Oberliga-Städte (bis dahin Typ-Bilder) | B | S | neu | Einbau, sobald Bilder da (sonst P-05 ohne A-03) | Claude | Matthias | G-07 |
 | A-04 | Bilder Paket 37 Baustelle & Berater (Spatenstich, Anruf/Video/Tryout, Feed-Fotos) | B | S | neu | Bilder erzeugen; Einbau vorbereitet | Matthias | Matthias |  |
 | A-05 | Sound-Paket 2 | B | S | neu | Sounds erzeugen; Einbau vorbereitet | Matthias | Matthias | G-03 |
+| I-30 | Große Strafen im Spiel: 5-Minuten-Strafen, Spieldauer-Disziplinarstrafen (5 + Spieldauer), Sperren für Folgespiele; zusammen mit Verletzungen im Spiel | B? |  | neu | bei Gelegenheit mit Verletzungen im Spiel als Konzept angehen (nach K-08) | Matthias |  |  |
 
 ## Erledigt (letzte Pakete, Details im CHANGELOG)
 
