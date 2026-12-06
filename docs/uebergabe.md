@@ -1,6 +1,6 @@
 # Übergabe – Einstieg für jede Sitzung
 
-Stand: 04.12.2026 · **online bis einschließlich Aufräumen Schritt 4 (Prüfskripte)**, davor Simulationsumgebung Lieferung 6 · `SCHEMA_VERSION` 30 · Rücksprungpunkte: `release/v1.23` (vor Aufräumen 4), `release/v1.22` (vor Aufräumen 3), `release/v1.21`; ältere je Eintrag im `CHANGELOG.md`
+Stand: 07.12.2026 · online bis Trikots/Logos (06.12.) · `SCHEMA_VERSION` 30 · Rücksprungpunkte je Eintrag im `CHANGELOG.md`
 
 Nur Stand, nächste Schritte und Wegweiser; alles Weitere in den verlinkten Dateien.
 
@@ -14,8 +14,7 @@ Nur Stand, nächste Schritte und Wegweiser; alles Weitere in den verlinkten Date
 
 Maßgeblich ist `docs/backlog.csv` (Übersicht `docs/backlog.md`, Regeln in `CLAUDE.md`); wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-- **Jetzt:** kein Paket aktiv; Balancing-Runde T-01–07 (Zweig `balancing-runde`), danach K-01, K-02.
-- **Online seit Anfang Dezember:** Zeit-Paket Z-1 bis Z-6, Paket „Kleinigkeiten“, Simulationsumgebung (Details im `CHANGELOG.md`).
+- **Jetzt:** neue Spiel-Engine K-08 fertig auf Zweig `k08-engine` (Engine, Zeitlupe/Kommentar A-12, Druckmeter I-31, Rückennummern I-32, Spielertypen, Eichung) – wartet auf Prüfung und „Deploy“ durch Matthias (`docs/engine-k08.md`, CHANGELOG 07.12.). Danach T-01 mit neuer Engine (O-23: Liga 1 zu viele klare Spiele).
 - Während der Entwicklung keine Migrationen (siehe `CLAUDE.md`). Offen aus S-01/S-02: nur Bilder (A-03, A-04).
 
 ## Wegweiser
