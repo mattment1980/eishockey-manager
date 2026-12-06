@@ -2,6 +2,7 @@
  * Alle Stellschrauben des Spiels, je Bereich eine Datei. Übersicht mit Prüfbefehlen: docs/parameter.md.
  */
 export * from './engine.ts';
+export * from './k08.ts';
 export * from './development.ts';
 export * from './condition.ts';
 export * from './training.ts';

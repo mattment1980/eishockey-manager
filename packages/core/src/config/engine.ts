@@ -5,6 +5,9 @@
  * Logit-Einheiten: +0,4 verschiebt z. B. 50 % → ca. 60 %.
  */
 export const C = {
+  /** Welche Engine spielt: 'k08' = Zweikampf-Engine K-08 (Stellschrauben config/k08.ts), 'classic' = bisherige Engine.
+   *  Umstellung K-08 (Matthias 06.12.2026: m10 als Standard). */
+  ENGINE: 'k08' as 'k08' | 'classic',
   /** Wirkung eines Unterschieds von 20 internen Punkten (= 2 Anzeigepunkte) in Logit (Zweikämpfe).
    *  Spanne 0,05–0,2; M-05 (01.12.2026) 0,15 → 0,06: +1 Stärkepunkt 70 → ≈ 61 % Siege (Ziel 60–63 %), +3 Punkte 93 → ≈ 80 %. */
   K: 0.06,

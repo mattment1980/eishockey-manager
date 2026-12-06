@@ -20,8 +20,10 @@ import * as phases from './phases.ts';
 import * as shots from './shots.ts';
 import * as penalties from './penalties.ts';
 import * as shootout from './shootout.ts';
+import { simulateK08 } from './k08/index.ts';
 
 export function simulateMatch(input: MatchInput): MatchResult {
+  if (C.ENGINE === 'k08') return simulateK08(input);
   return new MatchSim(input).run();
 }
 

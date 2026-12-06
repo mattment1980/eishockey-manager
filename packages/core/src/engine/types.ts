@@ -11,7 +11,7 @@ export interface TeamInput {
   plan: Matchplan;
   players: Player[];
   /** Fähigkeiten des Trainerteams (Regelplätze, Reaktion, Matchups) */
-  coach?: { slots: number; fastReaction: boolean; matchupSkill: number; penaltyFactor?: number };
+  coach?: { slots: number; fastReaction: boolean; matchupSkill: number; penaltyFactor?: number; traits?: string[] };
   /** Chemie der Sturmreihen und Verteidigerpaare (0–100) */
   chemistry?: { lines: number[]; pairs: number[] };
   /** Teamklima (0–100) */
@@ -19,6 +19,8 @@ export interface TeamInput {
   captainId?: string;
   /** Taktik-Eingespieltheit (Schlüssel "taktik:wert", 0–100) */
   familiarity?: Record<string, number>;
+  /** Stärke in Anzeigepunkten (K-08: Moral gegen Stärkere); fehlt sie, rechnet die Engine sie aus dem Matchplan */
+  strength?: number;
 }
 
 export interface MatchInput {
@@ -189,6 +191,9 @@ export interface ReplayIce {
 
 export interface MatchReplay { steps: ReplayStep[]; ice: ReplayIce[] }
 
+/** Szenenprotokoll der Engine K-08 (A-12): ein Eintrag je Szene mit eigener Spielsekunde; Felder je Art siehe docs/engine-k08.md */
+export interface SceneEntry { t: number; kind: string; side: Side; [field: string]: unknown }
+
 export interface MatchResult {
   score: [number, number];
   decidedIn: 'REG' | 'OT' | 'SO';
@@ -204,6 +209,10 @@ export interface MatchResult {
   emptyNetGoals: [number, number];
   /** Ablauf für die Eisfläche, nur mit `keepEvents` */
   replay?: MatchReplay;
+  /** Szenenprotokoll (nur K-08 mit `keepEvents`): Grundlage für Zeitlupe und Kommentar */
+  scenes?: SceneEntry[];
+  /** Momentum je Spielminute (−100 … +100 aus Sicht Heim; nur K-08 mit `keepEvents`) */
+  momentum?: number[];
   /** gewürfeltes Ergebnis ohne Engine (Simulationsumgebung): Statistik nur grob, keine Spielernoten */
   synthetic?: boolean;
 }

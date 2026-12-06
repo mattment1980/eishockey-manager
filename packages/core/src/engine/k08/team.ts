@@ -1,0 +1,140 @@
+/**
+ * K-08: Mannschaft für ein Spiel – Spieler mit Werten (Form und Fitness eingerechnet), Reihen, Taktik, Special Teams.
+ * Übernommen aus dem Prototyp (`oz2.Team`, `oz3._init3`).
+ */
+import type { Player, Tactics } from '@ehm/schema';
+import type { Rng } from '../../rng.ts';
+import { fitnessFactor, toDisplay1 } from '../../ratings.ts';
+import { teamStrength } from '../../lineup.ts';
+import { K08, K08_ATTR, K08_ROLE_W } from '../../config/k08.ts';
+import type { Side, TeamInput } from '../types.ts';
+
+export type Pos = 'LW' | 'C' | 'RW' | 'LD' | 'RD';
+/** Feldspieler im Spiel: Werte `v` (0–200), Schnitt der 15 Spielwerte `m` (für EDGE) */
+export interface SK { id: string; pos: Pos; hand: string; v: Record<string, number>; m: number; traits: Set<string>; formv: number; moralev: number }
+export type GV = Record<string, number>;
+
+/** Gewichteter Wert; Feldspieler: Teil über dem eigenen Schnitt zählt mehr (EDGE) */
+export function w(p: SK, ws: Record<string, number>): number {
+  const e = K08.EDGE;
+  let s = 0, t = 0;
+  for (const k in ws) {
+    const x = p.v[k];
+    s += (e ? x + e * Math.max(0, x - p.m) : x) * ws[k];
+    t += ws[k];
+  }
+  return s / t;
+}
+/** Gewichteter Torhüterwert */
+export function wg(g: GV, ws: Record<string, number>): number {
+  let s = 0, t = 0;
+  for (const k in ws) { s += g[k] * ws[k]; t += ws[k]; }
+  return s / t;
+}
+
+export class TK {
+  name: string; shortName: string;
+  lines: SK[][]; pairs: SK[][];
+  all: SK[];
+  g: GV; goalieId: string; backupId: string;
+  fs: number[]; ds: number[];
+  oz: string; dz: string;
+  mo: number; md: number; mfc: number;
+  strength: number;
+  tac: Tactics;
+  push = 0; form = 0; gform = 0;
+  morale: number; leaders: number;
+  ctraits: Set<string>;
+  chem: { lines: number[]; pairs: number[] };
+  curF = 0; curD = 0; shiftEndF = -1; shiftEndD = -1;
+  adjusted: string | null = null; motivated = 0; shutdown = false; foxPer = 0;
+  special: { ppFormation: string; pkFormation: string };
+  ppu: SK[][] | null; pku: SK[][] | null;
+  lineOz: string[]; lineDz: string[];
+  checking: number; dpair: number;
+  stamina: number;
+  byId: Map<string, Player>;
+  catches = 'L';
+
+  constructor(readonly side: Side, readonly input: TeamInput) {
+    const plan = input.plan;
+    this.name = input.name; this.shortName = input.shortName;
+    const by = new Map(input.players.map((p) => [p.id, p]));
+    this.byId = by;
+    const made = new Map<string, SK>();
+    const mk = (id: string, pos: Pos): SK => {
+      const have = made.get(id);
+      if (have) return have;
+      const p = by.get(id);
+      if (!p) throw new Error(`Spieler ${id} nicht im Kader von ${input.name}`);
+      const v: Record<string, number> = { ...p.skater };
+      // Form je Spieler und Fitness: Zu-/Abschlag auf die 15 Spielwerte
+      const f = (1 + K08.FORM_K * ((p.condition?.form ?? 50) - 50) / 50) * fitnessFactor(p.condition?.fitness ?? 100);
+      for (const a of K08_ATTR) v[a] *= f;
+      let m = 0;
+      for (const a of K08_ATTR) m += v[a];
+      const sk: SK = {
+        id, pos, hand: p.shoots, v, m: m / K08_ATTR.length,
+        traits: new Set(p.traits.filter((t) => t.strength >= 50).map((t) => t.id)),
+        formv: p.condition?.form ?? 50, moralev: p.condition?.morale ?? 50,
+      };
+      made.set(id, sk);
+      return sk;
+    };
+    this.lines = plan.forwardLines.map((l) => l.map((id, k) => mk(id, (['LW', 'C', 'RW'] as const)[k])));
+    this.pairs = plan.defensePairs.map((l) => l.map((id, k) => mk(id, (['LD', 'RD'] as const)[k])));
+    this.all = [...this.lines.flat(), ...this.pairs.flat()];
+    this.goalieId = plan.goalies[0]; this.backupId = plan.goalies[1];
+    const gp = by.get(this.goalieId);
+    if (!gp?.goalie) throw new Error(`Torhüter ${this.goalieId} fehlt im Kader von ${input.name}`);
+    this.g = { ...gp.goalie };
+    this.fs = [...plan.forwardShares]; this.ds = [...plan.defenseShares];
+    this.tac = { ...plan.tactics };
+    this.oz = this.tac.offensiveZone; this.dz = this.tac.defensiveZone;
+    const fam = input.familiarity ?? {};
+    this.mo = fam['offensiveZone:' + this.oz] ?? 65;
+    this.md = fam['defensiveZone:' + this.dz] ?? 65;
+    this.mfc = fam['forecheck:' + this.tac.forecheck] ?? 65;
+    this.strength = input.strength ?? toDisplay1(teamStrength(plan, by));
+    this.morale = this.all.reduce((s, p) => s + p.moralev, 0) / this.all.length;
+    this.leaders = this.all.filter((p) => p.traits.has('leader')).length + (input.captainId ? 1 : 0);
+    this.ctraits = new Set(input.coach?.traits ?? []);
+    this.chem = input.chemistry ?? { lines: [50, 50, 50, 50], pairs: [50, 50, 50] };
+    if (this.ctraits.has('taktikfuchs')) { this.mo += K08.FOX_MASTERY; this.md += K08.FOX_MASTERY; this.mfc += K08.FOX_MASTERY; }
+    this.special = { ...plan.specialTeams };
+    this.ppu = plan.powerPlay?.length ? plan.powerPlay.map((u) => [mk(u.forwards[0], 'LW'), mk(u.forwards[1], 'C'), mk(u.forwards[2], 'RW'), mk(u.defense[0], 'LD'), mk(u.defense[1], 'RD')]) : null;
+    // Unterzahl: 2 Stürmer + 2 Verteidiger; der erste Stürmer füllt den Platz rechts (wie im Prototyp)
+    this.pku = plan.penaltyKill?.length ? plan.penaltyKill.map((u) => [mk(u.forwards[0], 'LW'), mk(u.forwards[1], 'C'), mk(u.forwards[0], 'RW'), mk(u.defense[0], 'LD'), mk(u.defense[1], 'RD')]) : null;
+    const defv = (l: SK[]) => l.reduce((s, p) => s + w(p, { defPositioning: 0.4, stickChecking: 0.3, workRate: 0.3 }) - w(p, { shotAccuracy: 0.5, passing: 0.5 }), 0);
+    this.checking = [1, 2, 3].reduce((b, i) => (defv(this.lines[i]) > defv(this.lines[b]) ? i : b), 1);
+    this.dpair = this.pairs.reduce((b, l, i) => (this.pairVal(l) > this.pairVal(this.pairs[b]) ? i : b), 0);
+    // Taktik je Reihe (Matchplan), sonst Mannschaftstaktik
+    const lt = plan.lineTactics;
+    this.lineOz = [0, 1, 2, 3].map((i) => lt?.[i]?.offensiveZone ?? this.oz);
+    this.lineDz = [0, 1, 2, 3].map((i) => lt?.[i]?.defensiveZone ?? this.dz);
+    this.stamina = this.all.reduce((s, p) => s + p.v.stamina, 0) / this.all.length;
+  }
+
+  private pairVal(l: SK[]) { return l.reduce((s, p) => s + w(p, { defPositioning: 0.5, stickChecking: 0.5 }), 0); }
+
+  unit(rng: Rng): SK[] {
+    return [...rng.weighted(this.lines, this.fs), ...rng.weighted(this.pairs, this.ds)];
+  }
+  ppUnit(rng: Rng): SK[] { return this.ppu ? rng.weighted(this.ppu, [0.6, 0.4]) : this.unit(rng); }
+  pkUnit(rng: Rng): SK[] { return this.pku ? rng.weighted(this.pku, [0.55, 0.45]) : this.unit(rng); }
+}
+
+/** Rolle in der Einheit: meist der beste Rollenspieler, sonst ein anderer passender (Fehlbesetzung bei schwacher Eingespieltheit) */
+export function pickRole(rng: Rng, A: TK, unit: SK[], role: string): SK {
+  const pool = role === 'verteidiger' ? unit.slice(3) : unit.slice(0, 3);
+  const rw = K08_ROLE_W[role];
+  let best = pool[0];
+  for (const p of pool) if (w(p, rw) > w(best, rw)) best = p;
+  const iq = unit.reduce((s, p) => s + p.v.hockeyIQ, 0) / unit.length;
+  const misfit = K08.MISFIT * (1 - (A.mo - 50) / 100) * (1 - (iq - 120) / 200);
+  if (rng.next() < Math.max(0.02, misfit) || rng.next() > K08.ROLE_TOP) {
+    const others = pool.filter((p) => p !== best);
+    return rng.pick(others.length ? others : pool);
+  }
+  return best;
+}

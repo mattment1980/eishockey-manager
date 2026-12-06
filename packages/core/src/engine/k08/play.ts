@@ -1,0 +1,177 @@
+/**
+ * K-08: Angriff im Drittel (Szenen mit Offensivpunkten) und Schuss (Block, vorbei, Torhüter-Duell).
+ * Übernommen aus dem Prototyp (`oz3.possession`, `oz3.shot`).
+ */
+import {
+  K08, K08_COVER, K08_DZ_SC, K08_DZ_W, K08_PK_SC, K08_PP_TAC, K08_SCENES, K08_SHOT_W, K08_TACTIC,
+} from '../../config/k08.ts';
+import type { Side } from '../types.ts';
+import { ausgang, mmGrund, rd, type Ctx, type Game } from './game.ts';
+import { pickRole, w, wg, type SK, type TK } from './team.ts';
+
+const PASS_SCENES = new Set(['slotpass', 'quer', 'linie']);
+
+/** Eigenschaften im Duell (Punkte auf der 0–200-Skala) */
+function traitBonus(p: SK, sc: string, T: TK, game: Game, side: Side): number {
+  const t = p.traits;
+  if (!t.size) return 0;
+  let b = 0;
+  if (t.has('kaempfer') && (sc === 'ecke' || sc === 'torraum')) b += K08.TB_KAEMPFER;
+  const d = game.g[1 - side] - game.g[side];
+  const late = game.clock > K08.CLOCK - 1200, close = Math.abs(game.g[0] - game.g[1]) <= 1;
+  if (t.has('schoenwetter') && d > 0) b -= K08.TB_SCHOEN;
+  if ((late && close) || game.playoff) {
+    const nerv = K08.TB_NERV * (T.ctraits.has('alterHaudegen') ? 0.5 : 1);
+    if (t.has('bigGame')) b += K08.TB_BIG;
+    if (t.has('nervenbuendel')) b -= nerv;
+  }
+  if (t.has('heimstark') && side === 0) b += K08.TB_HEIM;
+  return b;
+}
+
+/** Ein Angriff im Drittel: Szenen bis zum Schuss oder zum Scheibenverlust */
+export function possession(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], start: number, ctx: Ctx): { res: string; scenes: string[] } {
+  const rng = game.rng;
+  let [thr, mix] = K08_TACTIC[A.oz];
+  thr = ((K08 as Record<string, unknown>)['THR_' + A.oz] as number | undefined ?? thr) * K08.THR;
+  const pp = game.adv(ctx.a) > 0;
+  if (pp) { [thr, mix] = K08_PP_TAC[A.special.ppFormation]; thr *= K08.THR; }
+  let pts = start, dwins = 0, mism = 0;
+  const scenes: string[] = [];
+  const names = Object.keys(mix), weights = names.map((n) => mix[n]);
+  for (let i = 0; i < K08.MAX_SCENES; i++) {
+    if (pts >= thr) return { res: shot(game, A, ua, D, ud, pts - thr, scenes, ctx), scenes };
+    const sc = rng.weighted(names, weights);
+    scenes.push(sc);
+    if (K08.SCENE_CLOCK) game.tick(ctx.a, K08.T_SCENE[sc]); // jede Szene mit eigener Zeit
+    const [role, wa, wd0, val, risk0] = K08_SCENES[sc];
+    let risk = risk0;
+    const dzw = K08_DZ_W[D.dz];
+    const wd: Record<string, number> = {};
+    for (const k of new Set([...Object.keys(wd0), ...Object.keys(dzw)])) wd[k] = (wd0[k] ?? 0) * 0.5 + (dzw[k] ?? 0) * 0.5;
+    if (D.shutdown) risk += K08.CHECK_BONUS;
+    if (pp) risk += K08_PK_SC[D.special.pkFormation][sc] * K08.ST_MASTERY;
+    else risk += (K08_DZ_SC[D.dz][sc] + K08.DZ_ADJ[D.dz]) * Math.max(0, Math.min(1.2, (D.md - 40) / 40)) + K08.TEMPO_RISK[A.tac.tempo] * (sc === 'slotpass' || sc === 'quer' ? 1 : 0);
+    const actor = pickRole(rng, A, ua, role);
+    let opp = ud[K08_COVER[actor.pos]];
+    if (rng.next() < K08.MISM_RATE * (D.dz === 'man' ? 0.5 : 1)) {
+      const ma = w(actor, { hockeyIQ: 0.5, passing: 0.5 }) + (A.mo - 75);
+      const md = w(opp, { hockeyIQ: 0.5, anticipation: 0.5 }) + (D.md - 75);
+      if (rng.next() < Math.min(K08.MISM_CAP, 1 / (1 + Math.exp(-K08.K * (ma - md) / 20)) * 0.5)) {
+        opp = ud.reduce((x, p) => (w(p, wd) < w(x, wd) ? p : x));
+        mism = K08.MISM_PTS;
+        ctx.mmGrund = mmGrund(actor, opp);
+      }
+    }
+    const tb = traitBonus(actor, sc, A, game, ctx.a) - traitBonus(opp, sc, D, game, ctx.b);
+    const chem = K08.CHEM_K * (PASS_SCENES.has(sc) ? (A.chem.lines[A.curF] - 50) / 50 : 0)
+      - K08.CHEM_K * (sc === 'slotpass' || sc === 'quer' ? (D.chem.pairs[Math.min(D.curD, D.chem.pairs.length - 1)] - 50) / 50 : 0);
+    let r = K08.K * (w(actor, wa) - w(opp, wd) + tb) / 20 + rng.normal(0, 1) - risk + A.form + A.push - D.form - D.push + chem;
+    // eigene Aufgaben: Checks an Bande/vor dem Tor, Stockarbeit und Spielverständnis bei Pässen, Härte der Abwehr
+    if (sc === 'ecke' || sc === 'torraum') r -= K08.CHK_K * (opp.v.bodyChecking - 140) / 100 + K08.PHYS_DUEL * ({ fair: -1, normal: 0, hard: 1 } as const)[D.tac.physicality];
+    if (PASS_SCENES.has(sc)) r += K08.IQ_K * (actor.v.hockeyIQ - 140) / 100 - K08.STK_K * (opp.v.stickChecking - 140) / 100;
+    game.rec.scene(ctx.a, sc, actor.id, opp.id, rd(r), ausgang(r), mism > 0, mism > 0 ? ctx.mmGrund : undefined, i);
+    if (r < K08.T_CLEAR) {
+      ctx.taker = opp.id;
+      game.stat(actor.id, 'giveaways'); game.stat(opp.id, 'takeaways'); // nur klare Scheibenverluste
+      game.rec.event('turnover', ctx.a, { giver: actor.id, taker: opp.id });
+    }
+    if ((sc === 'ecke' || sc === 'torraum') && r < 0 && rng.next() < 0.3) {
+      game.stat(opp.id, 'hits'); game.rec.hit(ctx.b, opp.id, actor.id, sc, r < K08.T_CLEAR);
+    }
+    if ((sc === 'ecke' || sc === 'torraum') && r >= 0 && rng.next() < 0.12) {
+      game.stat(actor.id, 'hits'); game.rec.hit(ctx.a, actor.id, opp.id, sc, r >= K08.T_BIG);
+    }
+    if (r >= K08.T_BIG) game.momentum(ctx.a, K08.MOM_DUEL_BIG);
+    else if (r < K08.T_CLEAR) game.momentum(ctx.b, K08.MOM_DEF_BIG);
+    else if (r < K08.T_LOSE) game.momentum(ctx.b, K08.MOM_DEF);
+    if (r >= 0) {
+      ctx.helpers.push(actor.id);
+      const pw = ({ ecke: 1.0, torraum: 1.2, kreisen: 0.8, quer: 0.6 } as Record<string, number>)[sc];
+      if (pw !== undefined && game.penCheck(ctx.b, opp, pw, sc, false, actor)) return { res: 'penalty', scenes };
+      pts += val * (r >= K08.T_BIG ? K08.BIG_MULT : 1) + mism; mism = 0;
+    } else {
+      dwins++; mism = 0;
+      // Angreifer verliert den Zweikampf vor dem Tor oder in der Ecke → Strafe gegen den Angreifer möglich
+      const aw = ({ torraum: 1.4, ecke: 0.6 } as Record<string, number>)[sc];
+      if (aw !== undefined && game.penCheck(ctx.a, actor, aw, sc + '_att', true, opp)) return { res: 'penalty_att', scenes };
+      if (r < K08.T_CLEAR) return { res: 'counter', scenes };
+      if (r < K08.T_LOSE || dwins >= K08.MAX_DEF_WINS) return { res: 'lost', scenes };
+      pts = Math.max(0, pts - K08.LOSE_PTS);
+    }
+  }
+  return { res: 'lost', scenes };
+}
+
+/** Schuss: Block, daneben, Torhüter-Duell je Situation (alle Torhüter-Werte) */
+export function shot(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], over: number, scenes: string[], ctx: Ctx): string {
+  const rng = game.rng;
+  const last = scenes.length ? scenes[scenes.length - 1] : null;
+  const passer = ctx.helpers.length && last && PASS_SCENES.has(last) ? ctx.helpers[ctx.helpers.length - 1] : null;
+  const sw = ctx.rebound ? { strength: 0.4, workRate: 0.3, shotAccuracy: 0.3 } : K08_SHOT_W[A.oz];
+  const shooter = rng.weighted(ua, ua.map((p) => (w(p, sw) / 150) ** K08.SHOOT_EXP3 * (p.id === passer ? K08.PASSER_SHOOT : 1)
+    * ((p.pos === 'LD' || p.pos === 'RD') && A.oz !== 'point' ? 0.5 : 1) * (p.traits.has('egoist') ? K08.EGO : 1)));
+  ctx.shooter = shooter.id;
+  const blocker = rng.weighted(ud, ud.map((p) => (p.v.shotBlocking / 150) ** 3 * (p.pos === 'LD' || p.pos === 'RD' ? 1.5 : 1)));
+  const blk = K08.BLOCK * (D.dz === 'swarm' ? K08.BLOCK_SWARM : 1) * (A.oz === 'point' ? K08.BLOCK_POINT : 1);
+  const isD = shooter.pos === 'LD' || shooter.pos === 'RD';
+  const loc = ctx.rebound ? 'rebound' : last === 'linie' || isD ? 'point' : last === 'slotpass' || last === 'quer' || last === 'torraum' ? 'slot' : 'circle';
+  const rec = game.rec;
+  if (rng.next() < blk * (1 + (w(blocker, { shotBlocking: 0.7, anticipation: 0.3 }) - w(shooter, { shotAccuracy: 1 })) / 150)
+    * Math.max(0.3, 1 - K08.AG_BLOCK * (shooter.v.agility - 140) / 100) * Math.max(0.3, 1 + K08.BLK_K * (blocker.v.shotBlocking - 140) / 100)) {
+    game.momentum(ctx.b, K08.MOM_BLOCK);
+    game.stat(blocker.id, 'blocks'); game.stat(shooter.id, 'shotAttempts'); game.stat(shooter.id, 'shotsBlockedAgainst');
+    rec.shot(ctx, { shooter: shooter.id, passer, blocker: blocker.id, ergebnis: 'geblockt', szene: last, loc, xg: 0 });
+    return 'block';
+  }
+  game.stat(shooter.id, 'shotAttempts');
+  if (rng.next() < K08.MISS * (1 - (shooter.v.shotAccuracy - 140) / 200)) {
+    game.stat(shooter.id, 'shotsMissed');
+    rec.shot(ctx, { shooter: shooter.id, passer, ergebnis: 'vorbei', szene: last, loc, xg: 0 });
+    return 'miss';
+  }
+  const g = D.g;
+  const low = rng.next() < (A.oz === 'point' || A.oz === 'netFront' ? 0.6 : 0.4);
+  // Schützen zielen auf die schwächere Seite – je besser Spielverständnis und Genauigkeit, desto gezielter
+  const aim = K08.AIM * (1 + (w(shooter, { hockeyIQ: 0.5, shotAccuracy: 0.5 }) - 140) / 100);
+  const pgSide = 0.5 + (shooter.hand === D.catches ? 0.08 : -0.08) + aim * (g.blocker - g.glove) / 40;
+  const side = rng.next() < Math.min(0.8, Math.max(0.2, pgSide)) ? 'glove' : 'blocker';
+  const hand = low ? 'lowShots' : side;
+  let gw: Record<string, number>;
+  if (ctx.rebound) gw = { reflexes: 0.5, agility: 0.3, [hand]: 0.2 };
+  else if (last === 'quer' || last === 'slotpass') gw = { agility: 0.35, reflexes: 0.35, [hand]: 0.3 };
+  else if (last === 'torraum') gw = { positioning: 0.4, composure: 0.3, lowShots: 0.3 };
+  else gw = { positioning: 0.4, reflexes: 0.3, [hand]: 0.3 };
+  let gv = wg(g, gw);
+  // Aussetzer: wahrscheinlicher bei schwacher Konzentration und nach langer Ruhe
+  const lapse = K08.LAPSE * Math.max(0, (165 - g.concentration) / 50) * (1 + Math.min(2, ctx.quiet / K08.QUIET));
+  const lapsed = rng.next() < lapse;
+  if (lapsed) gv -= K08.LAPSE_PTS;
+  if (ctx.late && ctx.close) gv += K08.NERVE * (g.composure - 135) / 20;
+  const sv = w(shooter, K08_SHOT_W[A.oz]);
+  const ga = wg(A.g, gw), gref = (gv + ga) / 2;
+  const ad = game.adv(ctx.a);
+  const ppq = 1 + (K08.PP_Q - 1) * Math.max(0, ad) * (ad === 2 ? K08.PP_2X : 1);
+  let pg = ppq * (K08.SHOT_BASE + K08.SHOT_DANGER * over) * Math.exp(K08.K_G * (sv - gv) / 20 + K08.K_GG * (gref - gv) / 20 - D.gform);
+  if (isD && !ctx.rebound) pg *= K08.D_SHOT_Q;
+  if (last === 'linie' || (isD && !ctx.rebound)) pg *= Math.max(0.3, 1 + K08.SP_K * (shooter.v.shotPower - 140) / 100);
+  pg *= Math.max(0.3, 1 + K08.COMP_K * (shooter.v.composure - 140) / 100);
+  if (ctx.rebound) pg *= K08.RB_XG;
+  const xg = Math.min(0.6, pg);
+  const goal = rng.next() < xg;
+  game.stat(shooter.id, 'shotsOnGoal'); game.stat(shooter.id, 'xg', xg);
+  const gid = D.goalieId;
+  if (!game.pulled[ctx.b]) {
+    game.stat(gid, goal ? 'goalsAgainst' : 'saves'); game.stat(gid, 'shotsAgainst');
+  }
+  rec.shot(ctx, {
+    shooter: shooter.id, passer, goalie: gid, ergebnis: goal ? 'tor' : 'gehalten', xg: Math.round(xg * 1000) / 1000,
+    hoehe: low ? 'flach' : 'hoch', seite: low ? null : side === 'glove' ? 'fanghand' : 'stockhand', szene: last, loc,
+    ueberzahl: ad, aussetzer: lapsed, patzer: goal && pg < K08.PATZER_XG, eng: ctx.late && ctx.close, over: rd(over),
+  });
+  if (!goal) {
+    game.momentum(ctx.a, K08.MOM_SHOT + (over >= 4 ? K08.MOM_CHANCE : 0));
+    if (over >= 4) game.momentum(ctx.b, K08.MOM_SAVE); // Parade bei Großchance
+  }
+  return goal ? 'goal' : 'save';
+}

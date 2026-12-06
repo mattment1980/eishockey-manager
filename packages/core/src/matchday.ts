@@ -108,7 +108,7 @@ export function matchInputFor(world: World, fixture: Fixture, homeEdge?: number)
     const penaltyFactor = (head ? 1.08 - (toDisplay(head.ratings.discipline) - 5) * 0.016 : 1) * (staff.some((s) => s.traits.some((t) => t.id === 'disziplinfanatiker')) ? 0.88 : 1);
     return {
       clubId: c.id, name: c.name, shortName: c.shortName, plan, players,
-      coach: { ...coachingCapacity(world, c.id), penaltyFactor },
+      coach: { ...coachingCapacity(world, c.id), penaltyFactor, traits: head ? head.traits.filter((t) => t.strength >= 50).map((t) => t.id) : [] },
       chemistry: { lines: plan.forwardLines.map((l) => unitChemistry(world, l, byId)), pairs: plan.defensePairs.map((l) => unitChemistry(world, l, byId)) },
       climate: teamClimate(world, c.id),
       captainId: captainOf(world, c)?.id,
