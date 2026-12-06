@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-06). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-06, K-09, I-33, B-03, A-16, O-23, T-08.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-06, K-09, I-34, B-03, A-17, O-24, T-08.
 
 ## Releases
 
@@ -33,7 +33,7 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
 
 Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht direkt in die Umsetzung; Konzept nur bei Änderungen an Engine oder Oberfläche.
 
-- **T-01** Balancing Block 0–1c: Kennzahl Jahresüberschuss, Spielberechnung (Tore, Kantersiege, Torhüter, Liga 2/3), Taktik-Paarungen · L · A ▶ ⏸ K-08 — pausiert bis K-08 (Neuentwurf Spielsimulation); danach Kalibrierung, Eichen, Bestätigung 8×15; zum Abschluss A-11: Übersicht Haupteinflussfaktoren und Rechenweg der Engine (Wunsch Matthias 06.12.2026) *(Claude (Kalibrierung))*
+- **T-01** Balancing Block 0–1c: Kennzahl Jahresüberschuss, Spielberechnung (Tore, Kantersiege, Torhüter, Liga 2/3), Taktik-Paarungen · L · A ▶ — K-08 gebaut und im Spiel geeicht (docs/engine-k08.md); nach dem Deploy: Kalibrierung Wirtschaft/Saison mit neuer Engine (simlab eichen, Bestätigung 8×15), dann A-11 *(Claude (Kalibrierung))*
   - **O-06** Liga 1 zu torreich und zu einseitig (6,13 Tore statt 5,78; 10+ Tore 10,6 %) · A ✓ — umgesetzt auf balancing-runde (SCORE_EFFECT_LEAD 0,35, MISS_BASE 0,33, BLOWOUT 0,5/0,3, DAY_FORM_SD 0,11); bestätigt 8×15: Tore 5,64/5,81/5,77, Ein-Tor-Spiele 42 %; mit Block 1c erneut prüfen *(Claude (Kalibrierung))*
   - **O-07** Kennzahl Jahresüberschuss ohne Sommerbuchungen (1–2 Prozentpunkte zu hoch) · A ✓ — umgesetzt auf balancing-runde (Abschlussbilanz); Jahresüberschuss 2,3/1,7/0,9 % – geht mit T-01 online *(Claude (Kalibrierung))*
   - **O-08** Torhüterstärke wirkt über xG hinaus nur schwach · S · A — Fangquote nach Stärke bei gleichem xG messen *(Claude (Kalibrierung))*
@@ -42,6 +42,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
   - **O-19** Fähigkeiten wirken kaum: +10 % Tempo, Wendigkeit, Puckführung, Passen, Körperspiel ±1 Punkt Siegchance (nur Schussgenauigkeit +2,4) · A ▶ — mit K-06 (Duellschärfe K_DUEL) beheben, Stärkewirkung ausgleichen *(Claude (Kalibrierung))*
   - **O-20** Taktiken sind feste Zu-/Abschläge (netFront +6, dump −4 Punkte), unabhängig von Spielertyp und Gegner; Stil-Rangfolge statt Stein-Papier-Schere · A ▶ — mit K-06 (Paarungen) beheben; Kreuztabelle als Messung *(Claude (Kalibrierung))*
   - **O-21** Defensive Fähigkeiten (Stellungsspiel, Stockcheck, Blocken, Antizipation) wirken im Standardspiel kaum (±1 Punkt je +10 %): Abwehr verhindert weder Chancen noch mindert sie deren Qualität · A ▶ — mit K-06 Abwehrarbeit (weniger Abschlüsse, Schüsse nach außen, Bedrängnis, Blocken, Passqualität) beheben und messen – Wunsch Matthias 05.12.2026: vor dem großen Lauf *(Claude (Kalibrierung))*
+  - **O-23** Liga 1 mit K-08: mehr klare Spiele und weniger Verlängerungen als im Prototyp (Ein-Tor 38 statt 42 %, 3+ 43 statt 38 %, OT 17 statt 20 %); Liga 2/3 im Ziel · S · A — Ursache messen: Kaderstreuung Liga 1 (Weltgenerator/Etat) und Taktikwahl der KI (viel hohes Tempo, kaum Dump); dann Generator oder KI anpassen, nicht die Engine *(Claude (Kalibrierung))*
   - **O-10** Kalibrierung: klarer Favorit 70 %, Überzahlquote 16,4 % knapp unter Richtwert · B — bei eichen mitprüfen *(Claude (Kalibrierung))*
   - **O-22** Liga 3: zu viele Kantersiege (10+ Tore ≈ 12 % statt ≤ 8 %), unempfindlich gegen Spielstandseffekt, Duellschärfe und Kantersieg-Bremse · B — nach dem Bestätigungslauf untersuchen (vermutlich Stärkespreizung der Oberliga-Kader); Matthias: klare Kluft in der Oberliga ist in Ordnung *(Claude (Kalibrierung))*
 
@@ -88,12 +89,14 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
   - **I-01** Spielertypen aus Attributen (Sniper, Spielmacher, Abwehrturm …), rein darstellend · M · A — mit K-03 konzipieren *(Matthias)*
   - **I-02** Tagesform sichtbar machen (Vorbericht, Ticker, Kommentar ohne Zahlen) · S–M · A — mit K-03 konzipieren *(Matthias)*
 - **K-06** Taktik-Paarungen unter der Haube (Block 1c): Duellschärfe, Stein-Papier-Schere je Phase, Beherrschung je Einstellung, Taktik-Lernen mit Kapazität (je Gruppe 2 über 65 %), KI-Stilwahl nach Kader · L · A ▶ — umgesetzt auf balancing-runde: Paarungen Aufbau/Einstieg/Angriffsdrittel, Beherrschung je Einstellung inkl. Bonus perfekte Abwehr, Torformel Schütze/Torhüter getrennt, Taktik-Lernen (Übungen, Kapazität je Einstellung); offen: KI-Stilwahl, Wechsel im Spiel *(Claude)*
-- **K-08** Spielsimulation neu: alles aus Einzelduellen (Rollen, Mismatches, freie Scheibe, Offensivpunkte mit Schwelle statt fester Schussrate) · L · A ▶ — Feineinstellung des Prototyps (Projekt k08-uebergabe-feineinstellung.md) inkl. A-14, dann Doku/HTML-Präsentation, dann Bau in TypeScript inkl. A-12 (Konzept fertig), I-31 und I-32; Deploy der neuen Engine erst, wenn A-12 umgesetzt ist *(Claude)*
-  - **A-12** Offene Frage K-08: Alles, was Spielereignisse liest, an die neue Engine anbinden – Live-Ticker und Eisfläche, Kommentar, Spielernoten, Three Stars, Statistiken (Schüsse, xG, +/-), Feed und Magazin · L · A ✓ — Konzept fertig (Projekt a12-anbindung.md, alle Entscheidungen 06.12.2026): Bau mit K-08 Schritt 3 in der Reihenfolge Engine-Ausgabe → Ableitung → Absicherung → Zeitlupe → Kommentar → Druckmeter → I-32; Prototyp-Befunde 1–3, 5 an die Feineinstellung *(Claude)*
-  - **A-14** Prototyp K-08 für A-12 vorbereiten: jede Szene mit eigener Zeit, Vorlagen nur aus der sichtbaren Kette (Scorer neu prüfen), Gefoulter bei Strafen mitschreiben, Tor in der Verlängerung und Penaltyschießen als Ereignis · S · A — in der laufenden Feineinstellung mit erledigen; K-08-Feineinstellung erst abschließen, wenn A-14 erledigt ist *(Claude (Feineinstellung))*
-  - **I-31** Momentum im Live-Erlebnis inszenieren: Überlegenheitsanzeige zeigt das Engine-Momentum (Zonen 50/80), Ticker/Kommentar/Sound bei Momentum-Phasen und Auszeiten · S–M · A — mit dem Bau von K-08 umsetzen: vorhandenes Momentum-Meter (Druckmeter) aus der Vorversion auf das Engine-Momentum umstellen, dazu Ticker/Kommentar/Sound bei Momentum-Phasen und Auszeiten *(Claude)*
-  - **I-32** Rückennummern: Feld am Spieler (eindeutig je Verein, Wunschnummer beim Wechsel), Anzeige auf den Punkten der Eisfläche und im Kader · S–M · A — mit dem Einbau von K-08 (Zeitlupe) umsetzen *(Claude)*
+- **K-08** Spielsimulation neu: alles aus Einzelduellen (Rollen, Mismatches, freie Scheibe, Offensivpunkte mit Schwelle statt fester Schussrate) · L · A ▶ — Bau in TypeScript fertig auf Zweig k08-engine (Engine m10, Schalter C.ENGINE, Coaching-Regeln, Spielertypen im Generator, A-12, I-31, I-32, Eichung TSCALE/OFFSIDE); Matthias prüft im Spiel und gibt Deploy frei – vorher release/v1.25 sichern *(Matthias)*
+  - **A-12** Offene Frage K-08: Alles, was Spielereignisse liest, an die neue Engine anbinden – Live-Ticker und Eisfläche, Kommentar, Spielernoten, Three Stars, Statistiken (Schüsse, xG, +/-), Feed und Magazin · L · A ✓ — umgesetzt auf k08-engine (Szenenprotokoll, Ableitung events/replay/Statistik, Vertragstest, Zeitlupe, Kommentar aus kommentar-neu.md); erledigt mit dem Deploy von K-08 *(Claude)*
+  - **A-14** Prototyp K-08 für A-12 vorbereiten: jede Szene mit eigener Zeit, Vorlagen nur aus der sichtbaren Kette (Scorer neu prüfen), Gefoulter bei Strafen mitschreiben, Tor in der Verlängerung und Penaltyschießen als Ereignis · S · A ✔ — – *(Claude (Feineinstellung))*
+  - **I-31** Momentum im Live-Erlebnis inszenieren: Überlegenheitsanzeige zeigt das Engine-Momentum (Zonen 50/80), Ticker/Kommentar/Sound bei Momentum-Phasen und Auszeiten · S–M · A ✓ — Druckmeter aus Engine-Momentum, Ticker bei Momentum/Auszeit umgesetzt (k08-engine); offen: Sound bei Momentum-Phasen; erledigt mit dem Deploy *(Claude)*
+  - **I-32** Rückennummern: Feld am Spieler (eindeutig je Verein, Wunschnummer beim Wechsel), Anzeige auf den Punkten der Eisfläche und im Kader · S–M · A ✓ — umgesetzt (k08-engine): Player.number, Vergabe im Generator und täglich, Anzeige Eisfläche/Kader; offen: Wunschnummer im Vertragsgespräch wählbar; erledigt mit dem Deploy *(Claude)*
   - **B-02** Regionen der 2. Liga: REGION_L2 nutzt noch alte Kürzel (OST, FAL …), daher gelten alle Vereine der 2. Liga als Süd – Kassel, Krefeld, Rostock, Erfurt und Halle steigen in die Oberliga Süd ab · S · A? — mit der Überarbeitung der Kader für K-08 beheben: Schlüssel in REGION_L2 auf die aktuellen Kürzel aus CLUBS_DEL2_MODEL umstellen (Nord: KAS, KRE, ROK, ERF, HAL; übrige Süd), Test auf vollständige Zuordnung *(Claude)*
+  - **A-16** Oberfläche für Taktik je Sturmreihe (Matchplan.lineTactics: Angriffs- und Abwehrform je Reihe) und Anzeige des Spielertyps im Kader/Profil · M · B? ⏸ Matthias — Entwurf mit Matthias (Aufstellung: Auswahl je Reihe, nur beherrschte Taktiken); Engine liest das Feld schon *(Claude)*
+  - **I-33** Sound bei Momentum-Phasen und Auszeiten im Live-Spiel (Rest von I-31) · S · C? — Sounds auswählen (Projekt sound-liste.md), dann in web/sound.ts anbinden *(Matthias)*
 
 ### Prio B
 
@@ -151,8 +154,10 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 
 | Kennung | Titel | Prio | Größe | Status | Nächster Schritt | Wer | Blockiert | alt |
 |---|---|---|---|---|---|---|---|---|
+| A-16 | Oberfläche für Taktik je Sturmreihe (Matchplan.lineTactics: Angriffs- und Abwehrform je Reihe) und Anzeige des Spielertyps im Kader/Profil | B? | M | neu | Entwurf mit Matthias (Aufstellung: Auswahl je Reihe, nur beherrschte Taktiken); Engine liest das Feld schon | Claude | Matthias |  |
 | A-03 | Stadtbilder für die 26 Oberliga-Städte (bis dahin Typ-Bilder) | C | S | neu | zurückgestellt (Matthias 06.12.2026), aus P-05 genommen; Einbau, sobald Bilder da | Claude | Matthias | G-07 |
 | A-05 | Sound-Paket 2 | C | S | neu | Sounds erzeugen (zurückgestellt; Liste und Prompts erst auf Zuruf); Einbau über sound.ts | Matthias | Matthias | G-03 |
+| I-33 | Sound bei Momentum-Phasen und Auszeiten im Live-Spiel (Rest von I-31) | C? | S | neu | Sounds auswählen (Projekt sound-liste.md), dann in web/sound.ts anbinden | Matthias |  |  |
 
 ## Erledigt (letzte Pakete, Details im CHANGELOG)
 
