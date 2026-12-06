@@ -89,11 +89,12 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
   - **I-01** Spielertypen aus Attributen (Sniper, Spielmacher, Abwehrturm …), rein darstellend · M · A — mit K-03 konzipieren *(Matthias)*
   - **I-02** Tagesform sichtbar machen (Vorbericht, Ticker, Kommentar ohne Zahlen) · S–M · A — mit K-03 konzipieren *(Matthias)*
 - **K-06** Taktik-Paarungen unter der Haube (Block 1c): Duellschärfe, Stein-Papier-Schere je Phase, Beherrschung je Einstellung, Taktik-Lernen mit Kapazität (je Gruppe 2 über 65 %), KI-Stilwahl nach Kader · L · A ▶ — umgesetzt auf balancing-runde: Paarungen Aufbau/Einstieg/Angriffsdrittel, Beherrschung je Einstellung inkl. Bonus perfekte Abwehr, Torformel Schütze/Torhüter getrennt, Taktik-Lernen (Übungen, Kapazität je Einstellung); offen: KI-Stilwahl, Wechsel im Spiel *(Claude)*
-- **K-08** Spielsimulation neu: alles aus Einzelduellen (Rollen, Mismatches, freie Scheibe, Offensivpunkte mit Schwelle statt fester Schussrate) · L · A ▶ — Feineinstellung des Prototyps (Projekt k08-uebergabe-feineinstellung.md) inkl. A-14, dann Doku/HTML-Präsentation, dann Bau in TypeScript inkl. A-12 (Konzept fertig) und I-32; Deploy der neuen Engine erst, wenn A-12 umgesetzt ist *(Claude)*
+- **K-08** Spielsimulation neu: alles aus Einzelduellen (Rollen, Mismatches, freie Scheibe, Offensivpunkte mit Schwelle statt fester Schussrate) · L · A ▶ — Feineinstellung des Prototyps (Projekt k08-uebergabe-feineinstellung.md) inkl. A-14, dann Doku/HTML-Präsentation, dann Bau in TypeScript inkl. A-12 (Konzept fertig), I-31 und I-32; Deploy der neuen Engine erst, wenn A-12 umgesetzt ist *(Claude)*
   - **A-12** Offene Frage K-08: Alles, was Spielereignisse liest, an die neue Engine anbinden – Live-Ticker und Eisfläche, Kommentar, Spielernoten, Three Stars, Statistiken (Schüsse, xG, +/-), Feed und Magazin · L · A ✓ — Konzept fertig (Projekt a12-anbindung.md, alle Entscheidungen 06.12.2026): Bau mit K-08 Schritt 3 in der Reihenfolge Engine-Ausgabe → Ableitung → Absicherung → Zeitlupe → Kommentar → Druckmeter → I-32; Prototyp-Befunde 1–3, 5 an die Feineinstellung *(Claude)*
   - **A-14** Prototyp K-08 für A-12 vorbereiten: jede Szene mit eigener Zeit, Vorlagen nur aus der sichtbaren Kette (Scorer neu prüfen), Gefoulter bei Strafen mitschreiben, Tor in der Verlängerung und Penaltyschießen als Ereignis · S · A — in der laufenden Feineinstellung mit erledigen; K-08-Feineinstellung erst abschließen, wenn A-14 erledigt ist *(Claude (Feineinstellung))*
+  - **I-31** Momentum im Live-Erlebnis inszenieren: Überlegenheitsanzeige zeigt das Engine-Momentum (Zonen 50/80), Ticker/Kommentar/Sound bei Momentum-Phasen und Auszeiten · S–M · A — mit dem Bau von K-08 umsetzen: vorhandenes Momentum-Meter (Druckmeter) aus der Vorversion auf das Engine-Momentum umstellen, dazu Ticker/Kommentar/Sound bei Momentum-Phasen und Auszeiten *(Claude)*
+  - **I-32** Rückennummern: Feld am Spieler (eindeutig je Verein, Wunschnummer beim Wechsel), Anzeige auf den Punkten der Eisfläche und im Kader · S–M · A — mit dem Einbau von K-08 (Zeitlupe) umsetzen *(Claude)*
   - **B-02** Regionen der 2. Liga: REGION_L2 nutzt noch alte Kürzel (OST, FAL …), daher gelten alle Vereine der 2. Liga als Süd – Kassel, Krefeld, Rostock, Erfurt und Halle steigen in die Oberliga Süd ab · S · A? — mit der Überarbeitung der Kader für K-08 beheben: Schlüssel in REGION_L2 auf die aktuellen Kürzel aus CLUBS_DEL2_MODEL umstellen (Nord: KAS, KRE, ROK, ERF, HAL; übrige Süd), Test auf vollständige Zuordnung *(Claude)*
-  - **I-32** Rückennummern: Feld am Spieler (eindeutig je Verein, Wunschnummer beim Wechsel), Anzeige auf den Punkten der Eisfläche und im Kader · S–M · B? — mit dem Einbau von K-08 (Zeitlupe) umsetzen *(Matthias)*
 
 ### Prio B
 
@@ -111,8 +112,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 | I-08 | Zuschauer und Stimmung im Live-Ticker (dabei LiveMatch zerlegen) | B | M | neu | bei Paketplanung nach T-03 einordnen | Matthias |  | L-04 |
 | I-09 | Sponsoren mit Bedingungen | B | M | neu | bei Paketplanung nach T-03 einordnen | Matthias |  | W-06 |
 | I-11 | Grafik: Wappen-Upload, Trikot-Vorlagen, Porträts in Listen, Sommerpause-Seiten, Datenwerkstatt | B | M | neu | bei Paketplanung nach T-03 einordnen | Matthias |  | G-04 |
-| I-30 | Große Strafen im Spiel: 5-Minuten-Strafen, Spieldauer-Disziplinarstrafen (5 + Spieldauer), Sperren für Folgespiele; zusammen mit Verletzungen im Spiel | B? |  | neu | bei Gelegenheit mit Verletzungen im Spiel als Konzept angehen (nach K-08) | Matthias |  |  |
-| I-31 | Momentum im Live-Erlebnis inszenieren: Überlegenheitsanzeige zeigt das Engine-Momentum (Zonen 50/80), Ticker/Kommentar/Sound bei Momentum-Phasen und Auszeiten | B? |  | neu | nach Einbau K-08 mit dem Live-Spiel (K-03) gestalten | Matthias |  |  |
+| I-30 | Große Strafen im Spiel: 5-Minuten-Strafen, Spieldauer-Disziplinarstrafen (5 + Spieldauer), Sperren für Folgespiele; zusammen mit Verletzungen im Spiel | B |  | neu | bei Gelegenheit mit Verletzungen im Spiel als Konzept angehen (nach K-08) | Matthias |  |  |
 
 ### Prio C
 
@@ -153,9 +153,6 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 |---|---|---|---|---|---|---|---|---|
 | A-03 | Stadtbilder für die 26 Oberliga-Städte (bis dahin Typ-Bilder) | B | S | neu | Einbau, sobald Bilder da (sonst P-05 ohne A-03) | Claude | Matthias | G-07 |
 | A-05 | Sound-Paket 2 | B | S | neu | Sounds erzeugen; Einbau vorbereitet | Matthias | Matthias | G-03 |
-| I-30 | Große Strafen im Spiel: 5-Minuten-Strafen, Spieldauer-Disziplinarstrafen (5 + Spieldauer), Sperren für Folgespiele; zusammen mit Verletzungen im Spiel | B? |  | neu | bei Gelegenheit mit Verletzungen im Spiel als Konzept angehen (nach K-08) | Matthias |  |  |
-| I-31 | Momentum im Live-Erlebnis inszenieren: Überlegenheitsanzeige zeigt das Engine-Momentum (Zonen 50/80), Ticker/Kommentar/Sound bei Momentum-Phasen und Auszeiten | B? |  | neu | nach Einbau K-08 mit dem Live-Spiel (K-03) gestalten | Matthias |  |  |
-| I-32 | Rückennummern: Feld am Spieler (eindeutig je Verein, Wunschnummer beim Wechsel), Anzeige auf den Punkten der Eisfläche und im Kader | B? | S–M | neu | mit dem Einbau von K-08 (Zeitlupe) umsetzen | Matthias |  |  |
 
 ## Erledigt (letzte Pakete, Details im CHANGELOG)
 
