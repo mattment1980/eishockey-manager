@@ -9,3 +9,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
 | Feineinstellung K-08 (Opus, Cloud + Laptop) | Spiellogik | K-08 | Feineinstellung des Prototyps nach Liste (`k08-uebergabe-feineinstellung.md`), mittlere Prüfläufe auf dem Laptop | `k08-prototyp` | 06.12.2026 16:30 |
+| Grafik Trikots + Logos (Cloud) | Grafik | A-13, A-15 | Trikotbilder und Vereinslogos einbauen (nur Oberfläche, keine Spiellogik) | `grafik-trikots-logos` | 06.12.2026 18:25 |
