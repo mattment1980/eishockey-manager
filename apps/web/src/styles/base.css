@@ -121,7 +121,7 @@ ul.plain li:last-child { border-bottom: 0; }
   .bc-bar { flex-wrap: wrap; }
   .bc-club { flex: 1 1 0; padding: 7px 28px 7px 10px; clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%); }
   .bc-crest { width: 40px; height: 40px; }
-  .bc-crest svg { width: 34px; height: 34px; }
+  .bc-crest .crest { width: 34px; height: 34px; }
   .bc-club-text strong { font-size: 1.4rem; }
   .bc-club-text span { font-size: 0.64rem; }
   .bc-go { height: 40px; margin: 0 8px 0 2px; padding: 0 16px; font-size: 1.05rem; --slant: 8px; }

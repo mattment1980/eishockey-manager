@@ -27,7 +27,7 @@
 @media (max-width: 560px) {
   .sb-team { flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px 22px 10px 10px; font-size: 1.3rem; }
   .sb-team.away { flex-direction: column; align-items: flex-end; padding: 10px 10px 10px 22px; }
-  .sb-crest { width: 42px; height: 42px; } .sb-crest svg { width: 36px; height: 36px; }
+  .sb-crest { width: 42px; height: 42px; } .sb-crest .crest { width: 36px; height: 36px; }
 }
 .sb-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 8px 10px; }
 .sb-score { display: flex; gap: 4px; }

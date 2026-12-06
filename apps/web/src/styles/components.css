@@ -16,6 +16,7 @@
 .sheet-talent { margin-top: 4px; display: flex; gap: 6px; align-items: center; }
 
 /* Namen */
+img.crest { flex: none; object-fit: contain; vertical-align: middle; }
 .pname { cursor: pointer; font-weight: 600; border-radius: 0; display: inline-flex; align-items: center; gap: 6px; }
 .pname:hover { color: var(--ice); text-decoration: underline; text-underline-offset: 2px; }
 .pname:focus-visible, .cname:focus-visible { outline: 2px solid var(--ice); }

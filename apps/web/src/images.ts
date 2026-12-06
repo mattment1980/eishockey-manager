@@ -4,7 +4,12 @@
  * Bilder vom Typ E sind Graustufen und werden mit der Vereinsfarbe eingefärbt (wie das Kurvenbild).
  * Fehlt ein Bild, zeigt `Scene` einen Platzhalter – neue Bilder hier eintragen.
  */
-import { terminDef, randomDef, actionDef } from '@ehm/core';
+import { terminDef, randomDef, actionDef, hash01 } from '@ehm/core';
+import { CLUBS_L1, CLUBS_DEL2_MODEL, CLUBS_L3N, CLUBS_L3S } from '@ehm/data';
+import type { Club } from '@ehm/schema';
+
+/** Trikotbilder je Design (A-13) */
+const JERSEY_VARIANTS = 15;
 const FILES = `
 ui/start-keyvisual ui/tab-verein* ui/tab-kader* ui/tab-reihen* ui/tab-taktik* ui/tab-training* ui/tab-staff* ui/tab-spieltag* ui/tab-liga*
 ui/tab-markt* ui/tab-scouting* ui/tab-medizin ui/tab-sponsoren ui/tab-stadion* ui/tab-datenwerkstatt
@@ -70,7 +75,10 @@ feed/std-schlange* feed/std-keine-schlange* feed/std-ausverkauft* feed/std-leer*
 feed/std-neu* feed/std-kabine-alt* feed/std-kabine-neu* feed/std-vip-abend
 office/geschaeftsstelle* office/medienteam* office/reisen-bus* office/reisen-hotel* office/reisen-flug* office/sicherheit office/geisterspiel
 feed/verein-einlaufen* feed/verein-sieg* feed/verein-training* feed/verein-autogramm* feed/verein-kinderklinik* feed/verein-trikot* feed/verein-kulissen* feed/verein-kabine*
-`.trim().split(/\s+/);
+`.trim().split(/\s+/).concat(
+  // A-13 Trikotvorstellung (Pakete 38–40): je Design 15 Trikots, Graustufen → Vereinsfarbe
+  ['classic', 'modern', 'retro'].flatMap((d) => Array.from({ length: JERSEY_VARIANTS }, (_, i) => `jerseys/${d}-${String(i + 1).padStart(2, '0')}*`)),
+);
 
 export interface SceneImage { src: string; tint: boolean }
 
@@ -237,4 +245,33 @@ export function sponsorLogo(type: string, name: string): SponsorLogoImage | null
     case 'startup': { const s0 = STARTS.find((x) => name.startsWith(x)); return s0 ? mark(`startup-${slug(s0)}`) : null; }
     default: return null;
   }
+}
+
+// ---------- Trikots und Vereinslogos (A-13, A-15; Pakete 38–44) ----------
+
+/**
+ * Trikot zu einem Design der Trikotvorstellung (`JERSEYS` in core/mediaDay.ts): je Saison und Verein fest eines von 15 Bildern.
+ * Ohne Design (noch keine Wahl) das leere Trikot.
+ */
+export function jerseyImage(design: string | null | undefined, clubId: string, season: number): string {
+  if (!design) return 'jerseys/trikot-brust-leer';
+  const n = 1 + Math.floor(hash01(`trikot-bild:${season}:${clubId}:${design}`) * JERSEY_VARIANTS);
+  const key = `jerseys/${design}-${String(n).padStart(2, '0')}`;
+  return IMAGES.has(key) ? key : 'jerseys/trikot-brust-leer';
+}
+
+/**
+ * Vereinslogo (Pakete 41–44, Projekt `bilder-vereinslogos.md`): nur für die 54 festen Vereine und nur, solange Stadt,
+ * Spitzname und beide Farben der Vorlage entsprechen – sonst zeichnet `Crest` das gebaute Wappen (Aufsteiger aus der
+ * Regionalliga, in der Datenwerkstatt geänderte Vereine). Datei: crests/<stadt>-<spitzname>.webp
+ */
+const CREST_TEMPLATES = new Map(
+  [...CLUBS_L1, ...CLUBS_DEL2_MODEL, ...CLUBS_L3N, ...CLUBS_L3S].map((t) => [`${t.city}|${t.nickname}`, t.colors.map((c) => c.toLowerCase())]),
+);
+export const crestSlug = (city: string, nickname: string) => `${citySlug(city)}-${citySlug(nickname)}`;
+export function crestImage(club: Partial<Pick<Club, 'city' | 'nickname' | 'colors'>>): string | null {
+  if (!club.city || !club.nickname || !club.colors) return null;
+  const colors = CREST_TEMPLATES.get(`${club.city}|${club.nickname}`);
+  if (!colors || colors[0] !== club.colors.primary.toLowerCase() || colors[1] !== club.colors.secondary.toLowerCase()) return null;
+  return `${import.meta.env.BASE_URL}images/crests/${crestSlug(club.city, club.nickname)}.webp`;
 }

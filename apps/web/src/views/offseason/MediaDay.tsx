@@ -5,7 +5,7 @@ import { pressQuestions, JERSEYS, seasonTicketOffer, ST, STAND_LABEL, CAMPS, cam
 import { useStore } from '../../store.tsx';
 import { euro } from '../../labels.ts';
 import { Scene } from '../../components/Scene.tsx';
-import { campImage } from '../../images.ts';
+import { campImage, jerseyImage } from '../../images.ts';
 import { JerseyPreview } from '../../components/SponsorLogo.tsx';
 
 /** Medientag: Pressekonferenz, Trikotvorstellung, Dauerkarten */
@@ -67,7 +67,12 @@ export function Jersey() {
         <>
           <p className="muted small">Das neue Trikot wird gemeinsam mit dem Hauptsponsor vorgestellt (zählt als Pflichttermin). Welches Design geht in Serie?</p>
           <div className="pkg-grid">
-            {JERSEYS.map((d) => <button key={d.id} className="pkg" onClick={() => presentJersey(d.id)}><b>{d.label}</b></button>)}
+            {JERSEYS.map((d) => (
+              <button key={d.id} className="pkg jersey-opt" onClick={() => presentJersey(d.id)}>
+                {club && <Scene img={jerseyImage(d.id, club.id, world.season)} className="jersey-thumb" color={club.colors.primary} />}
+                <b>{d.label}</b>
+              </button>
+            ))}
           </div>
         </>
       )}

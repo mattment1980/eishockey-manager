@@ -99,6 +99,12 @@
   .sp-show-boards { min-height: 150px; }
 }
 .jersey-preview { float: right; width: 220px; margin: 0 0 8px 12px; }
+/* A-13: Trikotbilder der Pakete 38–40 zeigen das Trikot kleiner als das leere Trikot – hineinzoomen, Sponsor auf die Brust */
+.sp-show-jersey.design { background-size: auto 150%; background-position: center 48%; }
+.sp-show-jersey.design .sp-on-chest { top: 41%; }
+.sp-show-jersey.design .sp-on-chest .sp-logo img { max-height: 30px; }
+.jersey-opt { display: flex; flex-direction: column; gap: 6px; align-items: stretch; text-align: center; }
+.scene.jersey-thumb { min-height: 150px; background-size: auto 160%; background-position: center 50%; }
 .jersey-preview .sp-show-jersey { min-height: 230px; }
 @media (max-width: 560px) { .jersey-preview { float: none; width: auto; margin: 0 0 8px; } }
 

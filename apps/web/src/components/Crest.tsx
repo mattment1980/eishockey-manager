@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import type { Club } from '@ehm/schema';
+import { crestImage } from '../images.ts';
 
 function hash(s: string): number {
   let h = 2166136261;
@@ -7,8 +8,18 @@ function hash(s: string): number {
   return h >>> 0;
 }
 
+/**
+ * Vereinswappen: eigenes Logo der festen Vereine (A-15, `crestImage`), sonst prozedural aus Farben, Form und Kürzel
+ * (Aufsteiger aus der Regionalliga, geänderte Vereine).
+ */
+export function Crest({ club, size = 40 }: { club: Pick<Club, 'id' | 'shortName' | 'colors'> & Partial<Pick<Club, 'city' | 'nickname' | 'name'>>; size?: number }) {
+  const src = crestImage(club);
+  if (src) return <img className="crest" src={src} width={size} height={size} alt={`Wappen ${club.shortName}`} loading="lazy" decoding="async" draggable={false} />;
+  return <BuiltCrest club={club} size={size} />;
+}
+
 /** Prozedural erzeugtes Vereinswappen aus Farben, Form und Kürzel. */
-export function Crest({ club, size = 40 }: { club: Pick<Club, 'id' | 'shortName' | 'colors'>; size?: number }) {
+function BuiltCrest({ club, size }: { club: Pick<Club, 'id' | 'shortName' | 'colors'>; size: number }) {
   const h = hash(club.id);
   const shape = h % 3;
   const pattern = (h >> 3) % 4;
@@ -22,7 +33,7 @@ export function Crest({ club, size = 40 }: { club: Pick<Club, 'id' | 'shortName'
         ? 'M50 4 L90 27 L90 73 L50 96 L10 73 L10 27 Z'
         : 'M50 4 A46 46 0 1 1 49.9 4 Z';
   return (
-    <svg width={size} height={size} viewBox="0 0 100 100" aria-label={`Wappen ${club.shortName}`} role="img">
+    <svg className="crest" width={size} height={size} viewBox="0 0 100 100" aria-label={`Wappen ${club.shortName}`} role="img">
       <defs>
         <clipPath id={clipId}>
           <path d={outline} />

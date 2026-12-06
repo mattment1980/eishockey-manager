@@ -72,7 +72,7 @@
 @media (max-width: 560px) {
   .mu-team { flex-direction: column; align-items: flex-start; gap: 6px; padding-right: 30px; }
   .mu-team.away { flex-direction: column; align-items: flex-end; padding-left: 30px; }
-  .mu-crest { width: 46px; height: 46px; } .mu-crest svg { width: 40px; height: 40px; }
+  .mu-crest { width: 46px; height: 46px; } .mu-crest .crest { width: 40px; height: 40px; }
   .mu-name .cname { font-size: 1.25rem; } .mu-teams { grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr); } .mu-vs { font-size: 1.4rem; }
 }
 .room-meters { display: flex; flex-direction: column; gap: 10px; }
@@ -146,7 +146,7 @@
 /* Paarung in der Mittelspalte kompakt: Wappen über dem Namen */
 .wk-mid .mu-team { flex-direction: column; align-items: flex-start; gap: 6px; padding-right: 30px; }
 .wk-mid .mu-team.away { flex-direction: column; align-items: flex-end; padding-left: 30px; }
-.wk-mid .mu-crest { width: 46px; height: 46px; } .wk-mid .mu-crest svg { width: 40px; height: 40px; }
+.wk-mid .mu-crest { width: 46px; height: 46px; } .wk-mid .mu-crest .crest { width: 40px; height: 40px; }
 .wk-mid .mu-name .cname { font-size: 1.35rem; } .wk-mid .mu-teams { grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr); } .wk-mid .mu-vs { font-size: 1.5rem; }
 .wk-side { min-width: 0; }
 .wk-right > .card { height: 100%; }

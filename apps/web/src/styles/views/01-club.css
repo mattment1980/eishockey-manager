@@ -75,7 +75,7 @@
 .ov-star-name { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px 10px; min-width: 0; }
 .ov-star-name .pname { font-family: var(--cond); font-weight: 800; font-size: 1.3rem; line-height: 1; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ov-star-name small { font-size: 0.75rem; color: var(--muted); }
-@media (max-width: 560px) { .ov-mood { padding: 14px 16px 16px; } .ov-star-photo { height: 112px; } .ov-star-photo img { height: 106px; } .ov-star-name .pname { font-size: 1.05rem; } .ov-hero-text h2 { font-size: 2.1rem; } .ov-crest { width: 76px; height: 76px; } .ov-crest svg { width: 64px; height: 64px; } .ov-hero-club { padding: 16px 40px 16px 14px; gap: 12px; } }
+@media (max-width: 560px) { .ov-mood { padding: 14px 16px 16px; } .ov-star-photo { height: 112px; } .ov-star-photo img { height: 106px; } .ov-star-name .pname { font-size: 1.05rem; } .ov-hero-text h2 { font-size: 2.1rem; } .ov-crest { width: 76px; height: 76px; } .ov-crest .crest { width: 64px; height: 64px; } .ov-hero-club { padding: 16px 40px 16px 14px; gap: 12px; } }
 .ov-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .ov-next { padding: 0; overflow: hidden; }
 .ov-next-head { padding: 8px 14px; background: #04060c; font-family: var(--cond); font-weight: 700; font-size: 0.95rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ice); }

@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import type { Club, SponsorSlot } from '@ehm/schema';
 import { dealOf } from '@ehm/core';
-import { sponsorLogo } from '../images.ts';
+import { sponsorLogo, jerseyImage } from '../images.ts';
 import { Scene } from './Scene.tsx';
 
 /**
@@ -25,10 +25,14 @@ const slotLogo = (club: Club, season: number, slot: SponsorSlot, size: number, s
   return x ? <SponsorLogo type={x.type} name={x.name} size={size} light stacked={stacked} /> : <span className="sp-free">frei</span>;
 };
 
-/** Trikot in Vereinsfarbe mit dem Hauptsponsor auf der Brust */
+/**
+ * Trikot in Vereinsfarbe mit dem Hauptsponsor auf der Brust. Design = Wahl der Trikotvorstellung (A-13, gilt bis Saisonende);
+ * ohne Wahl das leere Trikot.
+ */
 export function JerseyPreview({ club, season, label = 'Trikot' }: { club: Club; season: number; label?: string }) {
+  const design = club.summer?.media.jersey?.answer ?? null;
   return (
-    <Scene img="jerseys/trikot-brust-leer" className="sp-show-jersey" color={club.colors.primary}>
+    <Scene img={jerseyImage(design, club.id, season)} className={`sp-show-jersey${design ? ' design' : ''}`} color={club.colors.primary}>
       <div className="sp-on-chest">{slotLogo(club, season, 'main', 44)}</div>
       {label && <span className="sp-show-label">{label}</span>}
     </Scene>
