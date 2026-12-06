@@ -4,6 +4,10 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 06.12.2026 **Bilder Paket 37 eingebaut (A-04)** (Zweig `bilder-paket-37`, noch nicht online; nur Bilder, Spiellogik unverändert):
+  - 12 Bilder von Matthias: Spatenstich und Eröffnung (`stadium/`, eingefärbt), fünf Baustellen-Ereignisse (`events/bau-*`), Berater-Anrufe Anruf/Video/Tryout (`events/berater-*`, Tryout eingefärbt), zwei Feed-Fotos (`feed/bau-*`, jetzt eingefärbt). Die vorbereiteten Schlüssel in `images.ts` greifen, die Ersatzbilder bleiben nur als Rückfall. Manifest-Zeilen in `docs/bilder-manifest.csv`.
+  - Prüfung: alle 445 Schlüssel in `FILES` haben eine Datei; `tests/feed.test.ts`, `tests/eventKatalog.test.ts` grün; Web-Build läuft.
+
 - 04.12.2026 **Aufräumen, Schritt 4 (X-17c): Prüfskripte ausgemistet** (online 04.12.2026, Zweig `aufraeumen-4`, Rücksprungpunkt `release/v1.23`; nur Werkzeuge und Doku, Spiel unverändert):
   - **Gelöscht** (Entscheidung Matthias): `scripts/wirtschaft-check.ts`, `playoff-check.ts`, `league-check.ts`, `geldfluss.ts`, `balance-check.ts`, `econ-check.ts` – was sie zeigten, liefert `pnpm simlab` mit Intervall und Dashboard (Welt-Lauf, `verein plan`, `spiel`).
   - **Neue Zielkennzahl „Auslastung der Heimspiele“** in `T` (Liga 1/2/3: 78–86 / 74–82 / 68–76 %, W-14); `scripts/kennzahlen.ts` liest den Bereich von dort.
