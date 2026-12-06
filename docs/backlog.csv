@@ -69,7 +69,7 @@ A-01,exitTalks.ts hält eigene Kopie der erwarteten Eiszeiten – auf MORALE.EXP
 A-02,Fehlermeldungen der Eingaben (runCommand) in der Oberfläche anzeigen statt still verwerfen,,neu,A,S,P-05,in P-05,Claude,,Tutorial/UX,data/src/commandList.ts,X-17,2026-12-05
 A-03,Stadtbilder für die 26 Oberliga-Städte (bis dahin Typ-Bilder),,neu,B,S,P-05,"Einbau, sobald Bilder da (sonst P-05 ohne A-03)",Claude,Matthias,Grafik/Sound,,G-07,2026-12-05
 A-04,"Bilder Paket 37 Baustelle & Berater (Spatenstich, Anruf/Video/Tryout, Feed-Fotos)",,erledigt,B,S,,–,Claude,,Grafik/Sound,Projekt bilder-baustelle-berater.md,,2026-12-06
-A-05,Sound-Paket 2,,neu,B,S,,Sounds erzeugen; Einbau vorbereitet,Matthias,Matthias,Grafik/Sound,Projekt sound-liste.md,G-03,2026-12-05
+A-05,Sound-Paket 2,,neu,C,S,,Sounds erzeugen (zurückgestellt; Liste und Prompts erst auf Zuruf); Einbau über sound.ts,Matthias,Matthias,Grafik/Sound,Projekt sound-liste.md,G-03,2026-12-05
 A-06,"Simulationsumgebung, Reste: Prüfung „nur Gehälter“, Strategie-Hebel Ticketpreise/Kaderpolitik, Knoten im Vereins-Rechner, data/lab nach packages/sim",,neu,A,M,T-04,in T-04 (Block 4),Claude (Kalibrierung),,Technik/Doku,docs/simlab.md,X-16,2026-12-05
 A-07,"Prüfskript Strategie: All-in erhöht Gehaltsrahmen selbst, 5 %-Regel greift nicht",,neu,A,S,T-04,beim nächsten Strategie-Lauf anpassen,Claude (Kalibrierung),,Technik/Doku,,S-18,2026-12-05
 A-08,"Feste Zahlen aus Engine, Entwicklung, Spielerpräferenzen, Training, Weltgenerator nach config/",,neu,C,M,,"nur nebenbei, wenn der Wert ohnehin angefasst wird",Claude,,Technik/Doku,docs/parameter.md,X-04,2026-12-05
