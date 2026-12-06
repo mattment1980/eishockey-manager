@@ -9,3 +9,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
 | Kalibrierung (Opus) | Spiellogik | K-08 | Spielsimulation neu: Entwurf mit Matthias, dann Prototyp | `balancing-runde` | 05.12.2026 16:55 |
+| Konzept A-12 (Opus, Cloud) | Konzept/Doku | A-12 | Anbindung neue Engine: Bestandsaufnahme, Szenenprotokoll, Musterspiele (kein Code im Spiel) | – | 06.12.2026 16:05 |
