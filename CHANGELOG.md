@@ -4,7 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
-- 06.12.2026 **Trikots und Vereinslogos eingebaut (A-13, A-15)** (Zweig `grafik-trikots-logos`; nur Oberfläche und Bilder, Spiellogik unverändert):
+- 06.12.2026 **Trikots und Vereinslogos eingebaut (A-13, A-15)** (online 06.12.2026, Zweig `grafik-trikots-logos`, Rücksprungpunkt `release/v1.25`; nur Oberfläche und Bilder, Spiellogik unverändert):
   - **Trikotvorstellung (A-13, Pakete 38–40):** 45 Trikotbilder (je Design klassisch/modern/retro 15, Graustufen → Vereinsfarbe). Die drei Optionen sind jetzt Bildknöpfe; welches der 15 Bilder ein Design zeigt, steht je Saison und Verein fest (`jerseyImage` in `images.ts`). Das gewählte Trikot erscheint in der Trikotvorschau (Sommerpause und Sponsoren-Seite) bis Saisonende, vorher das leere Trikot. Ausschnitt und Sponsorfeld an die kleinere Trikotgröße der neuen Bilder angepasst.
   - **Vereinslogos (A-15, Pakete 41–44):** 54 Logos für alle festen Vereine (`images/crests/<stadt>-<spitzname>.webp`, transparent). `Crest` zeigt das Logo, solange Stadt, Spitzname und beide Farben der Vorlage entsprechen (`crestImage`); sonst wie bisher das gebaute Wappen (Aufsteiger aus der Regionalliga, in der Datenwerkstatt geänderte Vereine). CSS-Regeln für Wappengrößen greifen jetzt über die Klasse `.crest` statt `svg`. Die zehn Platzhalter-Wappen aus Paket 12 sind entfernt (wurden nirgends genutzt).
   - Manifest-Zeilen in `docs/bilder-manifest.csv`; Prompts im Projekt (`bilder-trikots.md`, `bilder-vereinslogos.md`).
