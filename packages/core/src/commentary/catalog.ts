@@ -1,3 +1,4 @@
+import { CATALOG_K08, CATALOG_K08_ADD } from './catalogK08.ts';
 /**
  * Kommentar-Katalog für das Live-Spiel (AP 1, 29.11.2026).
  *
@@ -157,9 +158,9 @@ export const CATALOG: Record<string, Line[]> = {
     { t: 'Drei Tore am Stück – {T} hat das Spiel gedreht.', if: ['unanswered3', 'goAhead'], w: 5 },
     { t: 'Ganz allein durchgesetzt.', if: ['solo'], w: 1 },
     { t: 'Platziert ins Kreuzeck – keine Chance für den Torhüter.', if: ['circle'], w: 1, once: true },
-    { t: 'Abgefälscht? Egal – zählt!', if: ['point'], w: 3 },
-    { t: 'Der Schuss von der blauen Linie wird noch abgefälscht – unhaltbar.', if: ['point'], w: 3 },
-    { t: 'Entscheidend abgefälscht vor dem Tor – der Torhüter war schon unterwegs.', if: ['point'], w: 3 },
+    { t: 'Abgefälscht? Egal – zählt!', if: ['abgefaelscht'], w: 3 },
+    { t: 'Der Schuss von der blauen Linie wird noch abgefälscht – unhaltbar.', if: ['abgefaelscht', 'point'], w: 3 },
+    { t: 'Entscheidend abgefälscht vor dem Tor – der Torhüter war schon unterwegs.', if: ['abgefaelscht'], w: 3 },
     { t: 'Der Torhüter sah den Schuss erst, als er drin war – viel Verkehr vor dem Tor.', if: ['point'], w: 3 },
     { t: 'Durch Freund und Feind hindurch ins Tor.', if: ['point'], w: 2 },
     { t: 'Ein Hammer von der Linie – zu scharf, um zu reagieren.', if: ['point'], w: 2 },
@@ -432,8 +433,8 @@ export const CATALOG: Record<string, Line[]> = {
     { t: 'HATTRICK! {S} – {SC}!', if: ['hattrick'], w: 8 },
     { t: 'Der Nachschuss sitzt! {S} – {SC}!', if: ['rebound'], w: 2 },
     { t: 'Was für ein Hammer! {S} – {SC}!', if: ['point'], w: 2 },
-    { t: 'Abgefälscht – und drin! {S} – {SC}!', if: ['point'], w: 3 },
-    { t: 'Noch abgefälscht! Keine Chance für den Torhüter – {S} zum {SC}!', if: ['point'], w: 3 },
+    { t: 'Abgefälscht – und drin! {S} – {SC}!', if: ['abgefaelscht'], w: 3 },
+    { t: 'Noch abgefälscht! Keine Chance für den Torhüter – {S} zum {SC}!', if: ['abgefaelscht'], w: 3 },
     { t: 'Durch die Beine aller hindurch – {S} zum {SC}!', if: ['point'], w: 2 },
   ],
   'sc.saved': [
@@ -484,3 +485,6 @@ export const CATALOG: Record<string, Line[]> = {
     { t: 'Das Powerplay ist dahin – vier gegen vier.', if: ['inPP'] },
   ],
 };
+
+// Kommentar K-08 (Zeitlupe, neuer Ticker): neue Schlüssel und Ergänzungen anhängen
+for (const src of [CATALOG_K08, CATALOG_K08_ADD]) for (const [k, v] of Object.entries(src)) CATALOG[k] = [...(CATALOG[k] ?? []), ...v];
