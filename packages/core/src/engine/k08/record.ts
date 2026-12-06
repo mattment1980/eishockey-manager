@@ -65,7 +65,7 @@ export class Recorder {
     }
     if (es) this.matrix.toi[g.T[0].curF][g.T[1].curF] += dt;
     if (g.zoneSide !== null) this.ts[g.zoneSide].ozoneTime += dt;
-    while (g.clock + dt >= this.nextMom && this.nextMom <= 3600) { this.momentum.push(Math.round(g.mom)); this.nextMom += 60; }
+    while (g.clock + dt >= this.nextMom && this.nextMom <= 3900) { this.momentum.push(Math.round(g.mom)); this.nextMom += 30; }
   }
   accountOt(dt: number) {
     const g = this.g;

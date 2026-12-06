@@ -5,7 +5,7 @@ import {
   type World, type Player, type Position, type Staff, type Club, type Trait, type TraitId,
   type SkaterAttribute, type GoalieAttribute, type StaffRole, type Manager, type League,
 } from '@ehm/schema';
-import { askingSalary, ROLE_MAIN, STAFF_QUALITY, staffQualityFor, SALARY, salaryOn, strengthPayFactor, SPONSOR_WORK, AI_BUSINESS, beginSeasonFinances, hash01, payFactorOf, Rng, clamp, autoMatchplan, beginSeason, seedChemistry, seedFamiliarity, seedDevRef, staffSalary, ensureSponsors, ensureStadium, perkCost, startFanBase, cityClassOf, CATCHMENT, ST, newFace, dedupeFaces, DIRECTOR, levelOfClub, profileSkater, profileGoalie } from '@ehm/core';
+import { askingSalary, ROLE_MAIN, STAFF_QUALITY, staffQualityFor, SALARY, salaryOn, strengthPayFactor, SPONSOR_WORK, AI_BUSINESS, beginSeasonFinances, hash01, payFactorOf, Rng, clamp, autoMatchplan, beginSeason, seedChemistry, seedFamiliarity, seedDevRef, staffSalary, ensureSponsors, ensureStadium, perkCost, startFanBase, cityClassOf, CATCHMENT, ST, newFace, dedupeFaces, DIRECTOR, levelOfClub, profileSkater, profileGoalie, ensureJerseyNumbers } from '@ehm/core';
 import { DEFAULT_TACTICS, EMPTY_MARKET, makeContract, TrainingSchema, ClubBackerSchema, ClubAcademySchema, ClubEventsSchema, ClubSponsorsSchema, ClubStadiumSchema, ClubVenueSchema, ClubBusinessSchema, ClubMagazineSchema, type Tactics } from '@ehm/schema';
 import { NAMES, IMPORT_ORIGINS } from './names.ts';
 import { COUNTRY_DE, CLUBS_DEL2_MODEL, BUDGET_BY_PROFILE, type ClubTemplate } from './del2.ts';
@@ -442,7 +442,7 @@ export function generateWorld(seed: number, opts: Omit<GenerateOptions, 'seed'> 
   // mit leeren Flächen und ohne Sponsorenarbeit, und die erste Saison endet deutlich im Plus
   // W-12 (01.12.2026): zweimal anpassen – die Neuplanung nach dem ersten Durchgang senkt den Rahmen um 6–13 %
   const once = fitClubsToMoney(beginSeasonFinances(ensureSponsors(ensureAcademy(ensureStaff(new WorldGenerator({ seed, ...opts }).generate())))));
-  return fitClubsToMoney(once);
+  return ensureJerseyNumbers(fitClubsToMoney(once));
 }
 
 /**

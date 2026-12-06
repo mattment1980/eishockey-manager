@@ -169,6 +169,7 @@ export function LiveRink({ result, now, sides, colors, byId, run, caption }: Pro
             {d.goalie
               ? <rect x="-3.3" y="-3.3" width="6.6" height="6.6" fill={colors[d.side]} stroke="#0b1220" strokeWidth="0.8" />
               : <circle r="3.2" fill={colors[d.side]} stroke="#0b1220" strokeWidth="0.7" />}
+            {byId.get(id)?.number !== undefined && <text className="lr-num" textAnchor="middle" y="1.15" style={{ fill: inkOn(colors[d.side]) }}>{byId.get(id)!.number}</text>}
           </g>
         ))}
         <circle cx={puck.current[0]} cy={puck.current[1]} r={scene ? 1.15 : 1.6} fill="#0b1220" stroke="#fff" strokeWidth="0.4" />

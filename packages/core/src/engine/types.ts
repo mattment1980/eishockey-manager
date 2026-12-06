@@ -211,7 +211,7 @@ export interface MatchResult {
   replay?: MatchReplay;
   /** Szenenprotokoll (nur K-08 mit `keepEvents`): Grundlage für Zeitlupe und Kommentar */
   scenes?: SceneEntry[];
-  /** Momentum je Spielminute (−100 … +100 aus Sicht Heim; nur K-08 mit `keepEvents`) */
+  /** Momentum je halbe Spielminute (−100 … +100 aus Sicht Heim; nur K-08 mit `keepEvents`) */
   momentum?: number[];
   /** gewürfeltes Ergebnis ohne Engine (Simulationsumgebung): Statistik nur grob, keine Spielernoten */
   synthetic?: boolean;

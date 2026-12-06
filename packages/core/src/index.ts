@@ -91,3 +91,4 @@ export * from './agents.ts';
 export * from './faceFit.ts';
 export * from './playerTypes.ts';
 export { K08 } from './config/k08.ts';
+export { ensureJerseyNumbers, jerseyWish } from './jersey.ts';

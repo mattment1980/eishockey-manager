@@ -39,6 +39,7 @@ import { applyShortage, isTemp } from './shortage.ts';
 import { prepareNextDay, needed } from './competition.ts';
 import { addDays } from './calendar.ts';
 import { mondayOf } from './week.ts';
+import { ensureJerseyNumbers } from './jersey.ts';
 import { haltCount } from './decisions.ts';
 import { THREE_STARS } from './config/season.ts';
 import { EMPTY_SUMMER } from './summerState.ts';
@@ -349,6 +350,7 @@ export function finishDay(world: World, preplayed: Record<string, MatchResult> =
 
 /** Einen Tag weiter (Tagesbeginn + Tagesende). Während der Sommerpause ohne Wirkung (Sommer-Ablauf: `data/offseason.ts`). */
 export function advanceDay(world: World, preplayed: Record<string, MatchResult> = {}, opts: DayOptions = {}): { world: World; results: Record<string, MatchResult> } {
+  world = ensureJerseyNumbers(world); // Neuzugänge bekommen ihre Rückennummer (I-32)
   if (world.offseason || !seasonRunning(world)) return { world: finishSeason(world), results: {} };
   return finishDay(world, preplayed, opts);
 }

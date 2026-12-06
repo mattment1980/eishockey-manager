@@ -132,6 +132,7 @@ td.good { color: var(--good); font-weight: 700; } td.bad { color: #fca5a5; font-
 .lr-box { fill: #1e293b; stroke: #64748b; stroke-width: 0.5; }
 .lr-bench { fill: #1e293b; stroke-width: 0.8; }
 .lr-ring { fill: none; stroke: var(--ice, #3ee6f2); stroke-width: 0.9; }
+.lr-num { font-family: var(--cond, sans-serif); font-weight: 800; font-size: 3.1px; pointer-events: none; }
 .lr-name { font-family: var(--cond, sans-serif); font-weight: 700; font-size: 4.2px; fill: #0b1220; paint-order: stroke; stroke: #fff; stroke-width: 1.1px; }
 .lr-goal-big { font-family: var(--cond, sans-serif); font-weight: 800; font-size: 9px; fill: #fff; letter-spacing: 0.5px; }
 .lr-goal-small { font-family: var(--cond, sans-serif); font-weight: 600; font-size: 5px; fill: #fff; }
