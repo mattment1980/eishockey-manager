@@ -8,4 +8,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
-| Feineinstellung K-08 (Opus, Cloud + Laptop) | Spiellogik | K-08 | Feineinstellung des Prototyps nach Liste (`k08-uebergabe-feineinstellung.md`), mittlere Prüfläufe auf dem Laptop | `k08-prototyp` | 06.12.2026 16:30 |
+| Bau K-08-Engine (Opus, Cloud, über Nacht) | Spiellogik | K-08 | Neue Engine (m10) in TS neben der alten, Schalter, Stats/Ereignisse, A-12, I-32, Generator, Eichung – kein Deploy ohne Matthias | `k08-engine` | 06.12.2026 23:40 |
