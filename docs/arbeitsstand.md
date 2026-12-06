@@ -8,5 +8,5 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
-| Übergabe K-08 (frei für neuen Chat) | Spiellogik | K-08 | Prototyp fertig gebaut, langer Lauf ausgewertet; als Nächstes Feineinstellung (Projekt `k08-uebergabe-feineinstellung.md`) | `k08-prototyp` | 06.12.2026 16:30 |
+| Feineinstellung K-08 (Opus, Cloud + Laptop) | Spiellogik | K-08 | Feineinstellung des Prototyps nach Liste (`k08-uebergabe-feineinstellung.md`), mittlere Prüfläufe auf dem Laptop | `k08-prototyp` | 06.12.2026 16:30 |
 | Konzept A-12 (Opus, Cloud) | Konzept/Doku | A-12 | Anbindung neue Engine: Bestandsaufnahme, Szenenprotokoll, Musterspiele (kein Code im Spiel) | – | 06.12.2026 16:05 |
