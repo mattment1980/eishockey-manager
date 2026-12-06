@@ -65,7 +65,8 @@ export const K08 = {
   AST1: 1.0, AST2: 1.0, AST_FILL: 0.8, AST_VIS: true,
 
   // ---------------------------------------------------------------- Spieluhr (Sekunden je Szene, ×TSCALE ×Tempo)
-  CLOCK: 3600, TSCALE: 0.8,
+  /** TSCALE: Zeit je Spielzug ×TSCALE (0,7–1,1). Eichung im Spiel 07.12.2026: 0,8 → 0,9 (Welten mit Spielertypen, mehr hohes Tempo als im Prototyp): Tore L1/L2/L3 6,3/5,9/5,9, Bullys 58–62 */
+  CLOCK: 3600, TSCALE: 0.9,
   T_FACEOFF: 3, T_BREAKOUT: 7, T_NEUTRAL: 5, T_LOOSE: 4,
   T_SCENE: { ecke: 5, kreisen: 4, linie: 2.5, slotpass: 1.5, quer: 1.5, torraum: 4 } as Record<string, number>,
   /** Jede Szene läuft mit eigener Zeit auf der Uhr (A-14) */
@@ -84,8 +85,9 @@ export const K08 = {
   GAP: { tight: 0.2, medium: 0, loose: -0.2 } as Record<string, number>,
   /** Torhüter-Puckspiel stoppt Einwürfe (0,4–1) und hilft im Aufbau (0–0,3) */
   GPUCK: 0.8, GPP_BO: 0.15,
-  /** Unterbrechungen: Icing (Anteil der Befreiungen), Abseits (Einstiege), Scheibe raus (Angriffe). → ~55 Bullys je Spiel */
-  ICING: 0.18, OFFSIDE: 0.09, PUCK_STOP: 0.06, SK_ICING: 0.25,
+  /** Unterbrechungen: Icing (Anteil der Befreiungen), Abseits (Einstiege), Scheibe raus (Angriffe). → ~55 Bullys je Spiel.
+   *  Eichung 07.12.2026: OFFSIDE 0,09 → 0,06 (mehr kontrollierte Einstiege in den heutigen Welten): Bullys L1/L3 54/57 */
+  ICING: 0.18, OFFSIDE: 0.06, PUCK_STOP: 0.06, SK_ICING: 0.25,
   /** Konter: Eislaufen des schnellsten Angreifers gegen den Zurückarbeitenden; Einsatz beim Zurückarbeiten / in Zweikämpfen */
   SK_RUSH: 0.5, WR_BACK: 0.5, WR_DUEL: 0.1,
   /** Bully: Gewicht des Bullywerts zusätzlich zu W_FO (0–0,3); Heimvorteil beim Bully */
