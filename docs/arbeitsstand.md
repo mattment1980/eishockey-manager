@@ -9,4 +9,3 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
 | Feineinstellung K-08 (Opus, Cloud + Laptop) | Spiellogik | K-08 | Feineinstellung des Prototyps nach Liste (`k08-uebergabe-feineinstellung.md`), mittlere Prüfläufe auf dem Laptop | `k08-prototyp` | 06.12.2026 16:30 |
-| Kommentar-Texte A-12 (Opus, Cloud) | Doku | K-08 / A-12 e | Abgefälschte Schüsse in `docs/kommentar-neu.md` ergänzen (Auslöser im Erzähler dokumentieren), kein Spielcode | `main` | 06.12.2026 20:35 |

@@ -22,6 +22,7 @@ Die Blöcke unten lassen sich beim Bau 1:1 in `CATALOG` übernehmen.
   - sonst Handgelenk
   
   `hart` oder `platziert` wird ebenso gewürfelt. Beides hat keine Wirkung aufs Spiel.
+- **Abgefälschte Schüsse** leitet der Erzähler selbst ab (Entscheidung Matthias 06.12.2026, Weg 1). Die Engine liefert dafür nichts und wird nicht geändert. Regel und Einbau stehen im Abschnitt „F2. Abgefälschte Schüsse“.
 - Die **Strafen-Szene** läuft so: `zl.foul.<gruppe>`, dann Pfiff (`sc.whistle` bzw. `zl.pfiff.fuenf` / `zl.pfiff.doppel`), dann `sc.box`. Die Tickerzeile kommt aus `tk.penalty.<art>`. Ohne passenden Satz fällt der Erzähler auf das heutige `tk.penalty` zurück.
 - Heutige Schlüssel bleiben (`tk.goal`, `tk.goalAdd`, `tk.assist`, `tk.ppKilled`, `tk.late`, `tk.soAttempt` …). Neu dazu kommen nur Ergänzungen am Ende dieser Datei.
 - Im Text steht nie das Wort „Mismatch“. Es gibt keine Prozent- oder Engine-Zahlen. Eigenschaftssätze stehen höchstens einmal je Spieler und Spiel (`once` plus Sperre je Spieler im Erzähler).
@@ -42,7 +43,7 @@ Weiter verwendet werden {T}, {N}, {O}, {ON}, {H}, {S}, {SF}, {G}, {P}, {A}, {SC}
 
 ## Neue Kennzeichen
 
-- **Schuss:** `hoch`, `flach`, `fanghand`, `stockhand` (aus der Engine); `hart`, `platziert` (Ausschmückung); `nachschuss`; `blocked2` (zweiter geblockter Schuss in derselben Zeitlupe)
+- **Schuss:** `hoch`, `flach`, `fanghand`, `stockhand` (aus der Engine); `hart`, `platziert` (Ausschmückung); `nachschuss`; `blocked2`; `abgefaelscht` (Schuss wurde abgefälscht, Erzähler würfelt, s. F2); `tip` (der Schütze selbst fälscht den Schuss des Passgebers ab, setzt immer auch `abgefaelscht`) (zweiter geblockter Schuss in derselben Zeitlupe)
 - **Szene:** `kette3` (dritte oder spätere Szene der Kette), `falle` (Gegner spielt Falle), `konter`
 - **Lage:** `hugeChance` gilt ab xG 0,18 (heute anders berechnet)
 - **Strafe:** `fuenf`, `doppel`; `unnoetig` (Strafe in der Angriffszone)
@@ -56,10 +57,10 @@ Heutige Kennzeichen gelten weiter (pp, sh, 3v3, late, lastMinute, derby, home, a
 
 | Bereich | Schlüssel | Sätze |
 |---|---|---|
-| Zeitlupe (`zl.*`, inkl. Strafen-Szene) | 60 | 563 |
+| Zeitlupe (`zl.*`, inkl. Strafen-Szene und Abfälscher) | 61 | 592 |
 | Laufender Ticker (`tk.*`, inkl. Strafart-Zeilen) | 34 | 210 |
-| Ergänzungen zu heutigen Schlüsseln | 3 | 20 |
-| **Gesamt** | **97** | **793** |
+| Ergänzungen zu heutigen Schlüsseln | 4 | 22 |
+| **Gesamt** | **99** | **824** |
 
 ---
 
@@ -562,7 +563,6 @@ Diese Sätze ersetzen den normalen Szenensatz, wenn `mismatch: true` ist. Sie si
     '{S} am langen Pfosten – direkt …',
     { t: 'Querpass, One-Timer {S} – das Tor ist offen …', if: ['quer'], w: 3 },
     { t: '{S} hält einfach den Schläger hin …', if: ['torraum'], w: 3 },
-    { t: '{S} fälscht ab …', if: ['torraum'], w: 3 },
     { t: '{S} mit dem Hammer vom Bullykreis, direkt …', if: ['hart'], w: 2 },
   ],
 ```
@@ -600,7 +600,6 @@ Dramatisch. Die Lage (Ausgleich, Führung …) kommt über die heutigen Kennzeic
     { t: 'Ein Strich! Der Schlagschuss von {S} schlägt ein – {SC}!', if: ['hart'], w: 3 },
     { t: 'Was für ein Hammer! {G} sieht die Scheibe erst im Netz – {S}, {SC}!', if: ['hart'], w: 3 },
     { t: 'Perfekt platziert, genau in die Lücke – {S} zum {SC}!', if: ['platziert'], w: 3 },
-    { t: 'Abgefälscht – und drin! {S} – {SC}!', if: ['torraum'], w: 3 },
     { t: 'Den hält er einfach rein! {S} vor dem Tor – {SC}!', if: ['torraum'], w: 3 },
     { t: 'Der Bauerntrick klappt! {S} umkurvt das Tor und stopft ein – {SC}!', if: ['ecke'], w: 2 },
     { t: 'Der One-Timer sitzt! {G} kam nicht mehr rüber – {S}, {SC}!', if: ['quer'], w: 3 },
@@ -726,6 +725,77 @@ Dramatisch. Die Lage (Ausgleich, Führung …) kommt über die heutigen Kennzeic
     'Ein Tor der Kategorie „ärgerlich“ für {G}. {S} zum {SC}.',
     { t: 'Ausgerechnet jetzt! {G} patzt, {S} trifft zum {SC}.', if: ['late'], w: 3 },
   ],
+```
+
+## F2. Abgefälschte Schüsse (Auslöser im Erzähler)
+
+**Entscheidung (Matthias 06.12.2026):** Weg 1 – reine Darstellung im Erzähler, keine Änderung an Engine oder Kalibrierung. Torschütze, xG und Statistik bleiben genau so, wie die Engine sie liefert.
+
+**Auslöser – beim Bau von A-12 Teil e im Erzähler (`commentary/narrator.ts`) einbauen:**
+
+1. Zwei Fälle prüft der Erzähler nur in einer Zeitlupe, beim Eintrag `schuss`:
+   - **Fall „abgefälscht“:** `schuss.szene` ist `linie`, und in derselben Kette (seit dem Scheibengewinn) hat dieselbe Seite eine Szene `torraum` gewonnen (`gewonnen` oder `klar_gewonnen`). Das heißt: Jemand stand vor dem Tor, als von der Linie geschossen wurde. Wer abfälscht, wird **nicht genannt**. Die Sätze sagen nur „noch abgefälscht“, damit sie nicht dem Torschützen der Engine widersprechen.
+   - **Fall „Tip“:** `schuss.szene` ist `torraum` und `schuss.passer` ist gesetzt. Der Schütze {S} hält den Schläger in den Schuss des Passgebers {P}. Hier passt der Name, denn wer abfälscht, ist auch der Torschütze.
+2. Trifft ein Fall zu, würfelt der Erzähler mit dem Zufall des Spiels (`Rng` mit Startwert, also bei Wiederholung gleich). Die Wahrscheinlichkeiten stehen als Stellschrauben in einer neuen Datei `config/commentary.ts` (mit Kommentar, Spanne 0–1, Eintrag in `docs/parameter.md`):
+   - `DEFLECT_CHANCE_POINT` = 0,35 (Fall „abgefälscht“)
+   - `DEFLECT_CHANCE_TIP` = 0,30 (Fall „Tip“)
+3. Bei Treffer setzt der Erzähler für diesen Schuss die Kennzeichen:
+   - Fall „abgefälscht“: `abgefaelscht`
+   - Fall „Tip“: `abgefaelscht` + `tip`
+4. Danach wählt er die Sätze:
+   - Fall „Tip“: Schuss-Satz aus `zl.schuss.tip` statt `zl.schuss.<art>`
+   - Fall „abgefälscht“: normaler Schuss-Satz (meist Schlagschuss)
+   - Bei beiden Fällen bevorzugen `zl.tor` / `zl.parade` / `zl.vorbei` und `tk.goalAdd` die Sätze mit `if: ['abgefaelscht']` (hohes Gewicht).
+5. Nicht betroffen: der Ticker-Balken („Tor durch XY, Assistenten …“), die Statistik und das gespeicherte Spielprotokoll.
+6. Die alten Sätze im heutigen Katalog mit Kennzeichen `point` („Abgefälscht? Egal – zählt!“, „Noch abgefälscht! …“ in `tk.goalAdd` und `sc.goal`) beim Umbau auf `if: ['abgefaelscht']` umstellen. Ohne Auslöser behaupten sie sonst einen Abfälscher, den es nicht gab.
+7. Test (`tests/commentary`): Gleicher Startwert ergibt gleiche Abfälscher. Ohne gewonnene Torraum-Szene bzw. ohne Passgeber kommt nie ein Abfälscher-Satz.
+
+**Texte:**
+
+```ts
+  'zl.schuss.tip': [
+    '{P} zieht von der Linie ab – {S} hält vor dem Tor den Schläger rein …',
+    'Schuss {P}, und {S} steht genau in der Bahn …',
+    '{P} schießt flach, {S} fälscht im Slot ab …',
+    '{S} lenkt den Schuss von {P} vor dem Tor ab …',
+    '{P} mit dem Schuss, {S} mit der Kelle dazwischen …',
+    'Tip-in-Versuch: {S} fälscht den Schuss von {P} ab …',
+    '{P} von der blauen Linie, {S} dreht den Schläger rein …',
+    '{S} steht dem Torhüter auf den Füßen und fälscht den Schuss von {P} ab …',
+    '{P} hält drauf – {S} gibt der Scheibe noch eine neue Richtung …',
+  ],
+
+  // an 'zl.tor' anhängen
+    { t: 'Abgefälscht – und drin! {S} – {SC}!', if: ['abgefaelscht'], w: 5 },
+    { t: 'Unhaltbar abgefälscht! {G} war schon unterwegs – {S} zum {SC}!', if: ['abgefaelscht'], w: 5 },
+    { t: 'Die Scheibe ändert die Richtung – und schlägt ein! {S}, {SC}!', if: ['abgefaelscht'], w: 5 },
+    { t: 'Noch abgefälscht! {G} ist völlig verladen – {S} zum {SC}!', if: ['abgefaelscht'], w: 5 },
+    { t: 'Da hatte noch einer den Schläger dran – TOR! {S}, {SC}!', if: ['abgefaelscht'], not: ['tip'], w: 5 },
+    { t: 'Abgefälscht ins Netz – da ist jeder Torhüter machtlos! {S}, {SC}!', if: ['abgefaelscht'], w: 4 },
+    { t: 'Der Schuss wird noch abgefälscht und kullert über die Linie – {S}, {SC}!', if: ['abgefaelscht'], w: 4 },
+    { t: 'Der Tip-in sitzt! {S} lenkt ab, {G} ohne Chance – {SC}!', if: ['tip'], w: 6 },
+    { t: 'Feine Kelle von {S}! Abgefälscht zum {SC}!', if: ['tip'], w: 6 },
+    { t: 'Schuss {P}, Kelle {S} – TOR! {SC}!', if: ['tip'], w: 6 },
+    { t: '{S} hält einfach den Schläger rein – und die Halle explodiert! {SC}!', if: ['tip', 'home'], w: 4 },
+
+  // an 'zl.parade' anhängen
+    { t: 'Abgefälscht, aber {G} reagiert blitzschnell!', if: ['abgefaelscht'], w: 5 },
+    { t: 'Die Scheibe ändert die Richtung – {G} ist trotzdem da! Unglaublich!', if: ['abgefaelscht'], w: 5 },
+    { t: '{G} war schon in der falschen Ecke – und reißt noch den Schoner rüber!', if: ['abgefaelscht'], w: 5 },
+    { t: 'Abgefälscht, {G} bekommt noch irgendwie die Schulter dran!', if: ['abgefaelscht'], w: 4 },
+    { t: 'Weltklasse-Reflex! {G} hält den abgefälschten Schuss.', if: ['abgefaelscht'], w: 4 },
+    { t: '{G} sieht die Scheibe erst im letzten Moment – und hält!', if: ['abgefaelscht'], w: 4 },
+
+  // an 'zl.vorbei' anhängen
+    { t: 'Abgefälscht – knapp am Pfosten vorbei!', if: ['abgefaelscht'], w: 5 },
+    { t: 'Die Scheibe wird noch abgefälscht und fliegt über das Tor.', if: ['abgefaelscht'], w: 4 },
+    { t: 'Abgefälscht, aber an den Außenpfosten.', if: ['abgefaelscht'], w: 4 },
+    { t: '{S} bekommt den Schläger dran – die Scheibe trudelt am Tor vorbei.', if: ['tip'], w: 5 },
+    { t: 'Die Richtungsänderung bringt nichts – vorbei.', if: ['abgefaelscht'], w: 3 },
+
+  // an 'tk.goalAdd' anhängen
+    { t: 'Entscheidend abgefälscht – da war für {G} nichts zu machen.', if: ['abgefaelscht'], w: 4 },
+    { t: 'Ein Tor mit etwas Glück – aber es zählt genauso.', if: ['abgefaelscht'], not: ['tip'], w: 3 },
 ```
 
 ## G. Zeitlupe – Eigenschaften im Moment (Zusatzsatz, selten)
