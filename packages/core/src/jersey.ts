@@ -41,21 +41,22 @@ export function ensureJerseyNumbers(world: World): World {
     if (!l) byClub.set(c, (l = []));
     l.push(p);
   }
-  const changed = new Map<string, number>();
-  for (const list of byClub.values()) {
+  const changed = new Map<string, [number, string]>();
+  for (const [club, list] of byClub) {
     const taken = new Set<number>();
     const need: Player[] = [];
-    // wer seine Nummer schon hat, behält sie (bei Gleichstand der Spieler mit mehr Spielen im Verein – hier: der zuerst gelistete)
-    for (const p of list) {
-      if (p.number && !taken.has(p.number)) taken.add(p.number);
+    // wer die Nummer schon für diesen Verein trägt, behält sie; Neuzugänge behalten ihre alte Nummer, wenn sie frei ist
+    const order = [...list].sort((a, b) => Number(b.numberClub === club) - Number(a.numberClub === club));
+    for (const p of order) {
+      if (p.number && !taken.has(p.number)) { taken.add(p.number); if (p.numberClub !== club) changed.set(p.id, [p.number, club]); }
       else need.push(p);
     }
     for (const p of need) {
       const n = freeNumber(p, taken);
       taken.add(n);
-      if (n !== p.number) changed.set(p.id, n);
+      changed.set(p.id, [n, club]);
     }
   }
   if (!changed.size) return world;
-  return { ...world, players: world.players.map((p) => (changed.has(p.id) ? { ...p, number: changed.get(p.id)! } : p)) };
+  return { ...world, players: world.players.map((p) => { const c = changed.get(p.id); return c ? { ...p, number: c[0], numberClub: c[1] } : p; }) };
 }
