@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-06). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-06, K-09, I-33, B-02, A-14, O-23, T-08.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-06, K-09, I-33, B-02, A-15, O-23, T-08.
 
 ## Releases
 
@@ -88,8 +88,9 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
   - **I-01** Spielertypen aus Attributen (Sniper, Spielmacher, Abwehrturm …), rein darstellend · M · A — mit K-03 konzipieren *(Matthias)*
   - **I-02** Tagesform sichtbar machen (Vorbericht, Ticker, Kommentar ohne Zahlen) · S–M · A — mit K-03 konzipieren *(Matthias)*
 - **K-06** Taktik-Paarungen unter der Haube (Block 1c): Duellschärfe, Stein-Papier-Schere je Phase, Beherrschung je Einstellung, Taktik-Lernen mit Kapazität (je Gruppe 2 über 65 %), KI-Stilwahl nach Kader · L · A ▶ — umgesetzt auf balancing-runde: Paarungen Aufbau/Einstieg/Angriffsdrittel, Beherrschung je Einstellung inkl. Bonus perfekte Abwehr, Torformel Schütze/Torhüter getrennt, Taktik-Lernen (Übungen, Kapazität je Einstellung); offen: KI-Stilwahl, Wechsel im Spiel *(Claude)*
-- **K-08** Spielsimulation neu: alles aus Einzelduellen (Rollen, Mismatches, freie Scheibe, Offensivpunkte mit Schwelle statt fester Schussrate) · L · A ▶ — Feineinstellung des Prototyps (Projekt k08-uebergabe-feineinstellung.md), dann Doku/HTML-Präsentation, dann Bau in TypeScript inkl. A-12 (Konzept fertig) und I-32 *(Claude)*
+- **K-08** Spielsimulation neu: alles aus Einzelduellen (Rollen, Mismatches, freie Scheibe, Offensivpunkte mit Schwelle statt fester Schussrate) · L · A ▶ — Feineinstellung des Prototyps (Projekt k08-uebergabe-feineinstellung.md) inkl. A-14, dann Doku/HTML-Präsentation, dann Bau in TypeScript inkl. A-12 (Konzept fertig) und I-32; Deploy der neuen Engine erst, wenn A-12 umgesetzt ist *(Claude)*
   - **A-12** Offene Frage K-08: Alles, was Spielereignisse liest, an die neue Engine anbinden – Live-Ticker und Eisfläche, Kommentar, Spielernoten, Three Stars, Statistiken (Schüsse, xG, +/-), Feed und Magazin · L · A ✓ — Konzept fertig (Projekt a12-anbindung.md, alle Entscheidungen 06.12.2026): Bau mit K-08 Schritt 3 in der Reihenfolge Engine-Ausgabe → Ableitung → Absicherung → Zeitlupe → Kommentar → Druckmeter → I-32; Prototyp-Befunde 1–3, 5 an die Feineinstellung *(Claude)*
+  - **A-14** Prototyp K-08 für A-12 vorbereiten: jede Szene mit eigener Zeit, Vorlagen nur aus der sichtbaren Kette (Scorer neu prüfen), Gefoulter bei Strafen mitschreiben, Tor in der Verlängerung und Penaltyschießen als Ereignis · S · A — in der laufenden Feineinstellung mit erledigen; K-08-Feineinstellung erst abschließen, wenn A-14 erledigt ist *(Claude (Feineinstellung))*
   - **I-32** Rückennummern: Feld am Spieler (eindeutig je Verein, Wunschnummer beim Wechsel), Anzeige auf den Punkten der Eisfläche und im Kader · S–M · B? — mit dem Einbau von K-08 (Zeitlupe) umsetzen *(Matthias)*
 
 ### Prio B
