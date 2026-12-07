@@ -4,10 +4,12 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { Worker } from 'node:worker_threads';
 import { build } from 'esbuild';
 
-export const ROOT = new URL('..', import.meta.url).pathname;
+// fileURLToPath statt .pathname: unter Windows sonst „/C:/…“ und damit „C:\C:\…“
+export const ROOT = fileURLToPath(new URL('..', import.meta.url));
 export const CACHE = join(ROOT, 'node_modules', '.cache', 'simlab');
 
 function hashFiles(dirsOrFiles: string[]): string {
