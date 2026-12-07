@@ -4,6 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 07.12.2026 **Labor: Jahresüberschuss aus der Abschlussbilanz (O-07, T-01)**: `data/lab/run.ts` misst Einnahmen, Ausgaben, Personalkosten und Vereinsergebnis nach der Sommerpause aus `finances.history` (alle zwölf Monate, mit Juni/Juli) statt aus dem Monatsbuch bis Saisonende; Vereine ohne Abschlussbilanz (Abmeldung in die Regionalliga) behalten den Stand bei Saisonende. Wirkung eine Saison (Welt 2031): Liga 1/2/3 3,9 → 2,2 / 6,5 → 3,3 / 11,2 → 9,7 %. Nur Messung, keine Wirkung aufs Spiel. Backlog: O-06, O-19, O-20, O-21 und K-06 als durch K-08 überholt geschlossen.
 - 07.12.2026 **Würfeltabelle der Simulationsumgebung auf K-08 geeicht (T-01)**: `pnpm simlab eichen` (4 Welten, 12.000 Spiele je Liga); Heimsieg bei +1 Stärkepunkt Liga 1/2/3 66,5 / 66,2 / 65,2 %; Gewicht des Stärkeunterschieds L1 0,70 → 0,69, Gewicht des Heimvorteils L1 4,54 → 4,07, L3 2,41 → 4,45. Nur `packages/sim/calibration.json`, keine Wirkung aufs Spiel.
 - 07.12.2026 **Kleinigkeiten 2 (P-05: B-01, B-02, A-01, A-02)** (online 07.12.2026, Zweig `p05-kleinigkeiten`, Rücksprungpunkt `release/v1.27`):
   - **B-02:** Regionen der 2. Liga auf die aktuellen Kürzel umgestellt (`REGION_L2`): Nord Kassel, Krefeld, Erfurt, Rostock, Weißwasser, Halle, Bad Nauheim, Crimmitschau; Süd Ludwigshafen, Rosenheim, Heilbronn, Lindau, Kaufbeuren, Bietigheim. Vorher galten alle als Süd und stiegen in die Oberliga Süd ab.
