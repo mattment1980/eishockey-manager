@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-07). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-08, K-11, I-35, B-03, A-26, O-26, T-08.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-09, K-11, I-35, B-03, A-26, O-26, T-08.
 
 ## Releases
 
@@ -14,7 +14,8 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
 
 ### Now
 
-*– leer –*
+- **P-08** Gehaltsmarkt (K-09): Marktpreise je Segment, Außenoption und Abgang, KI und Manager am Markt; danach Nachverhandlung und Oberfläche · L · A ▶ — Schritte 1–3 auf p08-gehaltsmarkt, dann Langlauf 3 × 20 und Zwischenbericht *(Claude)*
+  - **K-09** Gehaltsmarkt: Gehälter aus Angebot und Nachfrage je Segment (Stärke 0,5 × Position × Herkunft × Alter), monatlich; Auslandspreis und Bodenwert als Außenoption; Nachverhandlung bei stark gestiegenem Markt; danach Nachschub/Abgang steuern · L · A ▶ — Schritte 1–3 bauen (Freigabe 07.12.2026) *(Claude)*
 
 ### Next
 
@@ -87,7 +88,6 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
   - **I-02** Tagesform sichtbar machen (Vorbericht, Ticker, Kommentar ohne Zahlen) · S–M · A — mit K-03 konzipieren *(Matthias)*
   - **A-16** Oberfläche für Taktik je Sturmreihe (Matchplan.lineTactics: Angriffs- und Abwehrform je Reihe) und Anzeige des Spielertyps im Kader/Profil · M · B? ⏸ Matthias — Entwurf mit Matthias (Aufstellung: Auswahl je Reihe, nur beherrschte Taktiken); Engine liest das Feld schon *(Claude)*
   - **A-17** K-08 Rest: KI-Trainer wählt Taktik je Sturmreihe nach Spielertypen (Prototyp LINE_TAC auto) und Training mit Über-/Unterzahl-Lerngruppen · M · B? — nach dem Deploy von K-08 mit A-16 (Oberfläche Taktik je Reihe) planen; Engine liest lineTactics schon *(Claude)*
-- **K-09** Gehaltsmarkt: Gehälter aus Angebot und Nachfrage je Segment (Stärke 0,5 × Position × Herkunft × Alter), monatlich; Auslandspreis und Bodenwert als Außenoption; Nachverhandlung bei stark gestiegenem Markt; danach Nachschub/Abgang steuern · L · A ▶ ⏸ Matthias — Umsetzungsplan mit Matthias abstimmen, dann Freigabe *(Claude)*
 
 ### Prio B
 
@@ -148,7 +148,6 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 
 | Kennung | Titel | Prio | Größe | Status | Nächster Schritt | Wer | Blockiert | alt |
 |---|---|---|---|---|---|---|---|---|
-| K-09 | Gehaltsmarkt: Gehälter aus Angebot und Nachfrage je Segment (Stärke 0,5 × Position × Herkunft × Alter), monatlich; Auslandspreis und Bodenwert als Außenoption; Nachverhandlung bei stark gestiegenem Markt; danach Nachschub/Abgang steuern | A | L | in Bearbeitung | Umsetzungsplan mit Matthias abstimmen, dann Freigabe | Claude | Matthias |  |
 | A-16 | Oberfläche für Taktik je Sturmreihe (Matchplan.lineTactics: Angriffs- und Abwehrform je Reihe) und Anzeige des Spielertyps im Kader/Profil | B? | M | neu | Entwurf mit Matthias (Aufstellung: Auswahl je Reihe, nur beherrschte Taktiken); Engine liest das Feld schon | Claude | Matthias |  |
 | I-34 | Exit-Gespräche: Saisonstatistik des Spielers im Gespräch (Punkte, +/-, Corsi, Notenschnitt …) und Selbsteinschätzung des Spielers (Diva sieht sich besser, Talent mit mittelmäßiger Saison erwartet mehr von sich); je besser die Antwort die Selbsteinschätzung trifft, desto mehr Motivation, sonst Demotivation | B? | M | neu | Triage mit Matthias; dann Konzept (Selbsteinschätzung aus Leistung, Potenzial und Charakterzügen; Wirkung auf Moral; Anzeige der Statistik) | Matthias |  |  |
 | A-03 | Stadtbilder für die 26 Oberliga-Städte (bis dahin Typ-Bilder) | C | S | neu | zurückgestellt (Matthias 06.12.2026), aus P-05 genommen; Einbau, sobald Bilder da | Claude | Matthias | G-07 |
