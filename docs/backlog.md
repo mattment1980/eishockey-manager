@@ -14,14 +14,7 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
 
 ### Now
 
-- **P-06** Wirtschaft auf realen Daten: Etat nur noch Planungsgrundlage, Hilfsgrößen ersetzt (Grundprinzipien Wirtschaft 07.12.2026) · L · A ▶ — umgesetzt und geprüft; Deploy auf Matthias' Wort, dann Sichtungslauf Wirtschaft (separat anstoßen) *(Claude)*
-  - **A-18** Finanzen › GuV: jede Position aufklappbar (+ davor), darunter die Details der Berechnung (z. B. Zuschauer je Spiel × Preis, einzelne Sponsoren, Gehälter je Gruppe) · M · A ✓ — umgesetzt auf p06-wirtschaft-real; mit P-06 deployen *(Claude)*
-  - **A-19** Umsatz der Vorsaison als Maßstab statt Etat: Kreditlinie, KI-Hallenbau (Reserve, Kredit, Neubau), KI-Schwellen (Notbremse, Winter-Überschuss, Marktvorsicht), Kreditgrenze beim Ausbau · S–M · A ✓ — umgesetzt auf p06-wirtschaft-real; mit P-06 deployen *(Claude)*
-  - **A-20** Sanierungsfall nur bei negativem Kontostand und negativer Hochrechnung mit realen Gehältern; Vorstandsnote Finanzen gegen den Plan (eingehalten = gut, übertroffen = sehr gut) · S–M · A ✓ — umgesetzt auf p06-wirtschaft-real; mit P-06 deployen *(Claude)*
-  - **A-21** Mäzen mit eigenem Vermögen (Millionär … Milliardär, im Verein sichtbar): Grundzuschuss aus Vermögen und Stimmung; Bitte mit freiem Betrag, Schwelle und Jahresobergrenze; Konzernzuschuss am Umsatz · S–M · A ✓ — umgesetzt auf p06-wirtschaft-real; mit P-06 deployen *(Claude)*
-  - **A-22** Ligaabgabe in feste Liga-Lizenzgebühr; Verwaltungskosten ohne Etat-Anteil (feste Größen, Geschäftsstelle, Stadion) · S–M · A ✓ — umgesetzt auf p06-wirtschaft-real; mit P-06 deployen *(Claude)*
-  - **A-23** Jugend: Ziel- und Mindestbetrag am Umsatz, unter Mindestbetrag keine neuen Talente; Staff-Qualität nach Gehaltsrahmen statt Etat; gedachter KI-Nachwuchstrainer nach den tatsächlichen Akademiekosten statt nach Etat (Variante b) · S–M · A ✓ — umgesetzt auf p06-wirtschaft-real; mit P-06 deployen *(Claude)*
-  - **A-24** Sponsorverträge mit verhandelbarer Ligaklausel (Anpassung ans Liganiveau / gilt nur für die Liga / keine); pauschale Etat-Umrechnung beim Ligawechsel entfällt · S–M · A ✓ — umgesetzt auf p06-wirtschaft-real; mit P-06 deployen *(Claude)*
+*– leer –*
 
 ### Next
 
@@ -166,3 +159,4 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 - **P-03** Simulationsumgebung (pnpm simlab), Lieferungen 1–6 (2026-12-04)
 - **P-04** Kleinigkeiten 1 (2026-12-04)
 - **P-05** Kleinigkeiten 2 (Sammelpaket, ab 5–6 Themen ein Zweig, ein Deploy) (2026-12-07)
+- **P-06** Wirtschaft auf realen Daten: Etat nur noch Planungsgrundlage, Hilfsgrößen ersetzt (Grundprinzipien Wirtschaft 07.12.2026) (2026-12-07)
