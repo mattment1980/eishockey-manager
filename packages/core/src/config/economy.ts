@@ -206,8 +206,9 @@ export const CALC = {
    * P-08 (Matthias 07.12.2026): Wahrscheinlichkeit, das Saisonziel nach der Hauptrunde tatsächlich zu erreichen – die Planung der Playoff-
    * Heimspiele (Etat und Hochrechnung der KI) rechnet nur diesen Anteil ein. Diagnose: Liga 3 plante 287 T€ Playoff-Einnahmen und erzielte 157 T€,
    * Vereine im unteren Drittel planten 195 T€ und erzielten 49 T€. Spanne je Ziel 0,3–1
+   * P-08 (07.12.2026) aus der Diagnose 4×12 geeicht: Ist ÷ Plan je Ziel (Titel 0,66, Halbfinale 0,76, Viertelfinale 0,66, Pre-Playoffs ≈ 1) – Plan = erwartete Heimspiele nach Kaderrang
    */
-  PLAYOFF_REACH: { title: 0.95, semifinal: 0.9, quarterfinal: 0.8, prePlayoffs: 0.45, survival: 1 } as Record<string, number>,
+  PLAYOFF_REACH: { title: 0.63, semifinal: 0.68, quarterfinal: 0.53, prePlayoffs: 0.45, survival: 1 } as Record<string, number>,
   /**
    * Ein Heimspiel nach der Hauptrunde bringt so viel Ticket- und Catering-Umsatz wie dieser Faktor × ein normales Heimspiel
    * (gemessen 1,64–1,85 mit dem früheren Skript `playoff-check`; heute `pnpm simlab verein plan`, W-07 30.11.2026; vorher geplant: nur Tickets × 1,15, ohne Catering und Zusatzkosten). Spanne 1,3–2
@@ -293,8 +294,17 @@ export const BACKER = {
 
 /** Etat aus erwarteten Einnahmen (economy.ts beginSeasonFinances) */
 export const BUDGET_PLAN = {
-  /** Zielergebnis als Anteil der erwarteten Einnahmen (Etat = Einnahmen × (1 − Ziel)). Spanne 0–0,05; W-10 (01.12.2026) 0,01 → 0; P-08 (Matthias 07.12.2026) 0 → 0,02 – Grundsatz „schwarze Null, im Mittel 2 %“, kleine Vereine lagen bei Plan 0 % im Ist bei −3 % */
-  TARGET: 0.02,
+  /**
+   * Zielergebnis als Anteil der erwarteten Einnahmen (Etat = Einnahmen × (1 − Ziel)) nach Polster (P-08, Matthias 07.12.2026):
+   * Kontostand unter RESERVE_FROM → RESERVE_TARGET, unter GOOD_FROM → TARGET, darüber 0 (gutes Polster, schwarze Null).
+   * Spanne TARGET 0–0,05, GOOD_FROM 0,1–0,4; W-10 0,01 → 0; P-08 0 → 0,02 nur noch bei mittlerem Polster
+   */
+  TARGET: 0.02, GOOD_FROM: 0.2,
+  /**
+   * Obergrenze des Polsters (P-08, Matthias 07.12.2026): Kontostand über CUSHION_MAX × erwartete Einnahmen fließt im Sommer ganz in den Etat
+   * (Gehaltsrahmen; Bauten über den Winter-Überschuss), zwischen SURPLUS_RESERVE und CUSHION_MAX wie bisher SURPLUS_SHARE. Spanne 0,15–0,5
+   */
+  CUSHION_MAX: 0.25,
   /** Verwaltung & Betrieb mindestens dieser Anteil am Etat (sonst: Etat − Gehälter − Halle − Reisen). Spanne 0,08–0,18 */
   ADMIN_SHARE: 0.12,
   /** Gehaltsrahmen (Spieler, Nebenleistungen, Staff) = Etat − Verwaltung − Halle − Reisen, aber höchstens dieser Anteil am Etat */
@@ -306,7 +316,7 @@ export const BUDGET_PLAN = {
    * vom Kontostand über SURPLUS_RESERVE × erwartete Einnahmen fließt SURPLUS_SHARE in den Etat der neuen Saison.
    * Gilt ab der zweiten Saison für alle Vereine. Spanne SHARE 0–1, RESERVE 0–0,2
    */
-  SURPLUS_SHARE: 0.5, SURPLUS_RESERVE: 0.1,
+  SURPLUS_SHARE: 0.5, SURPLUS_RESERVE: 0.05,
   /**
    * Vorsicht bei Playoff-Einnahmen (W-07): Der Etat rechnet nur diesen Anteil der erwarteten Playoff-Einnahmen ein – wer früh ausscheidet,
    * rutscht nicht gleich ins Minus; was mehr hereinkommt, fließt über SURPLUS_* im Folgejahr in den Etat. Spanne 0,4–1

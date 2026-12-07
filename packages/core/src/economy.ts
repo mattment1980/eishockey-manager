@@ -127,11 +127,14 @@ export function beginSeasonFinances(world: World): World {
     const inc = expectedIncome(world, c, goal);
     // Überschuss der Vorjahre (W-07): Teil des Kontostands über der Reserve fließt in den Etat (nicht beim Weltaufbau – dann ist das Buch noch leer)
     const surplus = c.finances.ledger.length && c.finances.carry <= 0
-      ? Math.round((Math.max(0, c.finances.balance - inc.total * BUDGET_PLAN.SURPLUS_RESERVE) * BUDGET_PLAN.SURPLUS_SHARE) / 10_000) * 10_000 : 0;
-    if (surplus > 0 && isHuman(c)) news.push({ date: world.date, kind: 'info', mine: true, topic: 'summer', text: `Etat der neuen Saison: Der Vorstand gibt ${fmtK(surplus)} aus dem Überschuss der Vorjahre frei (${Math.round(BUDGET_PLAN.SURPLUS_SHARE * 100)} % des Kontostands über der Reserve).` });
+      ? Math.round((Math.max(0, Math.min(c.finances.balance, inc.total * BUDGET_PLAN.CUSHION_MAX) - inc.total * BUDGET_PLAN.SURPLUS_RESERVE) * BUDGET_PLAN.SURPLUS_SHARE
+        // P-08: Polster über der Obergrenze fließt ganz in den Etat
+        + Math.max(0, c.finances.balance - inc.total * BUDGET_PLAN.CUSHION_MAX)) / 10_000) * 10_000 : 0;
+    if (surplus > 0 && isHuman(c)) news.push({ date: world.date, kind: 'info', mine: true, topic: 'summer', text: `Etat der neuen Saison: Der Vorstand gibt ${fmtK(surplus)} aus dem Überschuss der Vorjahre frei (${Math.round(BUDGET_PLAN.SURPLUS_SHARE * 100)} % des Kontostands über der Reserve, alles über ${Math.round(BUDGET_PLAN.CUSHION_MAX * 100)} % des Umsatzes ganz).` });
     // Sanierung: Fehlbetrag der Vorsaison (carry > 0) wird vom Etat abgezogen
     // Dünnes Polster (W-10): vorsichtiger planen
-    const target = c.finances.balance < inc.total * BUDGET_PLAN.RESERVE_FROM ? BUDGET_PLAN.RESERVE_TARGET : BUDGET_PLAN.TARGET;
+    // P-08: Zielergebnis nach Polster – dünn 5 %, mittel 2 %, gut 0
+    const target = c.finances.balance < inc.total * BUDGET_PLAN.RESERVE_FROM ? BUDGET_PLAN.RESERVE_TARGET : c.finances.balance < inc.total * BUDGET_PLAN.GOOD_FROM ? BUDGET_PLAN.TARGET : 0;
     const budget = Math.round((inc.total * (1 - target) + surplus - Math.max(0, c.finances.carry)) / 10_000) * 10_000;
     // Gehaltsrahmen (Spieler und Staff, brutto) = Etat − alle übrigen erwarteten Kosten, geteilt durch 1 + Sozialabgaben
     const frameFor = (x: Club) => Math.max(0, (budget - expectedOtherCosts(world, { ...x, finances: { ...x.finances, budget } })) / (1 + COSTS.SOCIAL));

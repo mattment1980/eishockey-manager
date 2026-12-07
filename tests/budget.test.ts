@@ -171,11 +171,17 @@ describe('Überschuss in den Folge-Etat (W-07)', () => {
     const w = aiSeason();
     const c = w.clubs.find((x) => x.matchplan && x.finances.ledger.length)!;
     const at = (balance: number, ledger = c.finances.ledger) => beginSeasonFinances({ ...w, clubs: w.clubs.map((x) => (x.id === c.id ? { ...x, finances: { ...x.finances, balance, carry: 0, ledger } } : x)) }).clubs.find((x) => x.id === c.id)!.finances.budget;
-    // beide Stände über Reserve und Puffergrenze (W-10)
+    // beide Stände über der Obergrenze des Polsters (P-08): das Mehr fließt ganz in den Etat
     const base = at(5_000_000);
     const rich = at(8_000_000);
-    expect(rich - base).toBeGreaterThan(3_000_000 * BUDGET_PLAN.SURPLUS_SHARE * 0.8);
-    expect(rich - base).toBeLessThanOrEqual(3_000_000 * BUDGET_PLAN.SURPLUS_SHARE + 10_000);
+    expect(rich - base).toBeGreaterThan(3_000_000 * 0.95);
+    expect(rich - base).toBeLessThanOrEqual(3_000_000 + 10_000);
+    // zwischen Reserve und Obergrenze: nur der Anteil SURPLUS_SHARE
+    const inc = expectedIncome(w, c).total;
+    // (beide im mittleren Polster, gleiches Zielergebnis)
+    const lo = at(Math.round(inc * 0.12)), hi = at(Math.round(inc * 0.18));
+    expect(hi - lo).toBeGreaterThan(inc * 0.06 * BUDGET_PLAN.SURPLUS_SHARE * 0.7);
+    expect(hi - lo).toBeLessThan(inc * 0.06 * BUDGET_PLAN.SURPLUS_SHARE * 1.3 + 20_000);
     expect(at(8_000_000, [])).toBe(at(5_000_000, []));
   });
 

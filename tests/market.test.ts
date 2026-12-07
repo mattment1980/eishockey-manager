@@ -123,11 +123,14 @@ describe('Gehaltsmarkt (P-08)', () => {
   it('Monat: viele Angebote bei wenig Angebot heben den Preis höchstens 5 %; ohne Aktivität bleibt er; Nachbarn geglättet', () => {
     const w0 = human60();
     const k = segKey(10, fam), up = segKey(10.5, fam), far = segKey(13, fam);
-    const w = { ...w0, market: { ...w0.market, salaryStats: { [k]: { offers: 20, deals: 2, ratio: 2.4 } } } };
+    // Preisleiter dieser Familie streng steigend (sonst deckelt die Stufe darüber die Glättung)
+    const ladder = Object.fromEntries(BANDS.map((b, i) => [segKey(b, fam), Math.round(40_000 * 1.12 ** i)]));
+    const prices = { ...w0.market.salaryPrices, ...ladder };
+    const w = { ...w0, market: { ...w0.market, salaryPrices: prices, salaryStats: { [k]: { offers: 20, deals: 2, ratio: 2.4 } } } };
     const next = nextPrices(w);
-    expect(next[k] / w0.market.salaryPrices[k]).toBeCloseTo(1 + SALARY_MARKET.STEP_MAX, 2);
-    expect(next[up]).toBeGreaterThan(w0.market.salaryPrices[up]);
-    expect(next[far]).toBe(w0.market.salaryPrices[far]);
+    expect(next[k] / prices[k]).toBeCloseTo(1 + SALARY_MARKET.STEP_MAX, 2);
+    expect(next[up]).toBeGreaterThan(prices[up]);
+    expect(next[far]).toBe(prices[far]);
   });
   it('Vereinslose ohne Angebot senken die Forderung monatlich bis zum Bodenwert und gehen dann ins Ausland; mit Angebot nicht', () => {
     let w = generateWorld(2031);
