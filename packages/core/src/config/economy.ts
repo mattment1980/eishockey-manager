@@ -124,8 +124,11 @@ export const DEBT = {
   TRUST_BELOW_LINE: 4,
   /** Kreditlinie als Anteil am Umsatz der Vorsaison (P-06) je Vereinstyp; darunter Transfersperre. Spanne 0,03–0,2 */
   CREDIT_LINE: { corporate: 0.06, patron: 0.12, tradition: 0.1, development: 0.08, promoted: 0.08 } as Record<'corporate' | 'patron' | 'tradition' | 'development' | 'promoted', number>,
-  /** Anteil des Fehlbetrags am Saisonende, um den der Etat der neuen Saison sinkt (Sanierung). Spanne 0,5–1 */
-  CARRY_SHARE: 1,
+  /**
+   * Tilgungsrate: Anteil der Schulden (Kontostand im Minus), um den der Etat der neuen Saison sinkt. P-08 (Matthias 07.12.2026): Tilgung in Raten
+   * über etwa drei Saisons statt des ganzen Fehlbetrags auf einmal (der Rahmen fiel sonst unter die laufenden Verträge). Vorher 1. Spanne 0,25–1
+   */
+  CARRY_SHARE: 0.34,
   /** Etat sinkt höchstens um diesen Anteil am Umsatz der Vorsaison (P-06) */
   CARRY_MAX: 0.25,
   /** Sanierungsziel: Gehälter der neuen Saison um (Minus in % des Umsatzes der Vorsaison × Faktor) unter den Gehaltsrahmen, mindestens/höchstens */
@@ -199,6 +202,12 @@ export const CALC = {
   PLAYOFFS: { none: 0, prePlayoffs: 3.5, quarterfinal: 5, semifinal: 7.5, final: 10 },
   /** zusätzlich bei „keine Playoffs“, wenn die Liga Playdowns spielt (nur dort gibt es für die Schwächsten Heimspiele nach der Hauptrunde) */
   PLAYDOWNS: 2.5,
+  /**
+   * P-08 (Matthias 07.12.2026): Wahrscheinlichkeit, das Saisonziel nach der Hauptrunde tatsächlich zu erreichen – die Planung der Playoff-
+   * Heimspiele (Etat und Hochrechnung der KI) rechnet nur diesen Anteil ein. Diagnose: Liga 3 plante 287 T€ Playoff-Einnahmen und erzielte 157 T€,
+   * Vereine im unteren Drittel planten 195 T€ und erzielten 49 T€. Spanne je Ziel 0,3–1
+   */
+  PLAYOFF_REACH: { title: 0.95, semifinal: 0.9, quarterfinal: 0.8, prePlayoffs: 0.45, survival: 1 } as Record<string, number>,
   /**
    * Ein Heimspiel nach der Hauptrunde bringt so viel Ticket- und Catering-Umsatz wie dieser Faktor × ein normales Heimspiel
    * (gemessen 1,64–1,85 mit dem früheren Skript `playoff-check`; heute `pnpm simlab verein plan`, W-07 30.11.2026; vorher geplant: nur Tickets × 1,15, ohne Catering und Zusatzkosten). Spanne 1,3–2

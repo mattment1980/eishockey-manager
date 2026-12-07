@@ -89,7 +89,7 @@ export function expectedIncome(world: World, club: Club, goal: Club['seasonGoal'
   const matchday = games * (exp.tickets + exp.catering) * pt + expectedShopSeason(world, club);
   const po = goal ? CALC.PLAYOFFS_BY_GOAL[goal] : 'none';
   // Playoff-Heimspiele netto (W-07): Tickets und Catering × Playoff-Faktor, abzüglich Halle, Spieltag (Hochrisiko) und Gebühren
-  const poGames = CALC.PLAYOFFS[po] + (po === 'none' && leagueOfClub(world, club.id).format.playdowns ? CALC.PLAYDOWNS : 0);
+  const poGames = CALC.PLAYOFFS[po] * (goal ? CALC.PLAYOFF_REACH[goal] ?? 1 : 1) + (po === 'none' && leagueOfClub(world, club.id).format.playdowns ? CALC.PLAYDOWNS : 0);
   const poTickets = exp.tickets * CALC.PLAYOFF_GAME;
   const playoffs = BUDGET_PLAN.PLAYOFF_CAUTION * poGames * Math.max(0, poTickets + exp.catering * CALC.PLAYOFF_GAME - homeGameCosts(world, club, exp.fans, poTickets, true) + refereePerGame(world, club.id) - salesPerExtraGame(club));
   // Mäzen-Verein: fester Zuschuss aus dem Vermögen des Mäzens (P-06)
@@ -207,6 +207,17 @@ function closingBalance(c: Club, withMonths: boolean): Club['finances']['history
  * bestehenden Verträge (Spieler, Nebenleistungen, Staff; `payroll` aus restructuring.payrollFor) samt Sozialabgaben − übrige erwartete Kosten.
  * Unter null = auch mit der neuen Saison keine Erholung.
  */
+/**
+ * Sanierungsziel aus der Planung der neuen Saison (P-08, Matthias 07.12.2026 – wie eine Lizenzprüfung): Die Gehälter der neuen Saison
+ * müssen so weit sinken, dass die erwarteten Einnahmen alle übrigen Kosten und die Tilgungsrate der Schulden (DEBT.CARRY_SHARE) decken.
+ * Ziel = (erwartete Einnahmen − übrige Kosten − Rate) ÷ (1 + Sozialabgaben). Liegt das unter den Kosten eines Kaders, ist der Verein
+ * tatsächlich nicht tragfähig.
+ */
+export function restructureTargetPlanned(world: World, club: Club): number {
+  const rate = Math.max(0, -club.finances.balance) * DEBT.CARRY_SHARE;
+  return (expectedIncome(world, club).total - expectedOtherCosts(world, club) - rate) / (1 + COSTS.SOCIAL);
+}
+
 export function nextSeasonOutlook(world: World, club: Club, payroll: number): number {
   return club.finances.balance + expectedIncome(world, club).total - payroll * (1 + COSTS.SOCIAL) - expectedOtherCosts(world, club);
 }
@@ -419,7 +430,7 @@ export function seasonEndDebt(world: World, season: number): World {
     const f = { ...c.finances, carry: 0, restructuring: null, plan: null };
     if (bal < 0) {
       f.carry = Math.round(Math.min(-bal * DEBT.CARRY_SHARE, revenueOf(c) * DEBT.CARRY_MAX) / 10_000) * 10_000;
-      if (human) news.push({ date: world.date, kind: 'info', mine: true, topic: 'summer', text: `Saisonabschluss im Minus (${fmtK(bal, true)}): Der Vorstand kürzt den Etat der neuen Saison um ${fmtK(f.carry)}.` });
+      if (human) news.push({ date: world.date, kind: 'info', mine: true, topic: 'summer', text: `Saisonabschluss im Minus (${fmtK(bal, true)}): Der Vorstand kürzt den Etat der neuen Saison um ${fmtK(f.carry)} (Tilgungsrate der Schulden).` });
     }
     return { ...c, finances: f };
   });

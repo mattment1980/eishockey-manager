@@ -33,7 +33,10 @@ export function payrollFor(world: World, clubId: string, season: number): number
   return sum;
 }
 
-/** Sanierungsziel: Gehaltsrahmen minus Kürzung je nach Tiefe des Minus (gemessen am Umsatz der Vorsaison, P-06) */
+/**
+ * Sanierungsziel ohne Planung (Rückfall, z. B. Tests): Gehaltsrahmen minus Kürzung je nach Tiefe des Minus. Im Spiel setzt der Ablauf
+ * der Sommerpause seit P-08 das Ziel aus der Planung der neuen Saison (data/offseason.ts, `restructureTargetPlanned`).
+ */
 export function restructureTarget(club: Club): number {
   const depth = -club.finances.balance / revenueOf(club);
   const cut = clamp(depth * DEBT.CUT_PER_DEBT, DEBT.CUT_MIN, DEBT.CUT_MAX);
@@ -45,11 +48,11 @@ export function restructureTarget(club: Club): number {
  * auch mit der Planung der neuen Saison – erwartete Einnahmen gegen die realen Gehälter der bestehenden Verträge – nicht herauskommt.
  * `isCase` liefert der Ablauf der Sommerpause (data/offseason.ts, nextSeasonOutlook); ohne Angabe genügt das Minus.
  */
-export function openRestructuring(world: World, newSeason: number, isCase: (c: Club) => boolean = (c) => c.finances.balance < 0): World {
+export function openRestructuring(world: World, newSeason: number, isCase: (c: Club) => boolean = (c) => c.finances.balance < 0, targetOf: (c: Club) => number = restructureTarget): World {
   const news: News[] = [];
   const clubs = world.clubs.map((c) => {
     if (!c.matchplan || c.finances.balance >= 0 || !isCase(c)) return c;
-    const target = restructureTarget(c);
+    const target = Math.max(0, Math.round(targetOf(c) / 10_000) * 10_000);
     if (isHuman(c)) news.push({ date: world.date, kind: 'info', mine: true, topic: 'finance.restructuring', text: `Sanierungsfall: ${c.name} steht mit ${fmtK(c.finances.balance, true)} im Minus, und mit den bestehenden Verträgen kommt der Verein auch in der neuen Saison nicht heraus. Bis zum Saisonwechsel müssen die Gehälter der neuen Saison unter ${fmtK(target)} sinken – sonst droht der Zwangsabstieg. Spielern kannst du in der Kaderplanung eine kostenlose Vertragsauflösung anbieten.` });
     return { ...c, finances: { ...c.finances, restructuring: { season: newSeason, target, asked: [] } } };
   });

@@ -1,6 +1,6 @@
 /** Saisonkalkulation und Folgen von Schulden (V1.1) */
 import { describe, it, expect } from 'vitest';
-import { seasonCalc, setSeasonPlan, budgetOverview, closeMonth, seasonEndDebt, creditLine, checkLimits, humanClub, DEFAULT_ASSUMPTIONS, monthKey, openRestructuring, restructureStatus, terminationCandidates, offerTermination, restructureFailures, fansOf, fanLoyalty, fansChange, loyaltyAfterSeason, renewalFactor, sponsorRelegation, sponsorWork, hireStaff, marketValue, expectedIncome, askBacker, beginSeasonFinances } from '@ehm/core';
+import { seasonCalc, setSeasonPlan, budgetOverview, closeMonth, seasonEndDebt, creditLine, checkLimits, humanClub, DEFAULT_ASSUMPTIONS, monthKey, openRestructuring, restructureStatus, terminationCandidates, offerTermination, restructureFailures, fansOf, fanLoyalty, fansChange, loyaltyAfterSeason, renewalFactor, sponsorRelegation, sponsorWork, hireStaff, marketValue, expectedIncome, askBacker, beginSeasonFinances , DEBT } from '@ehm/core';
 import { BUDGET_PLAN } from '../packages/core/src/config/economy.ts';
 import { leagueAssignment, generateWorld } from '@ehm/data';
 import type { World } from '@ehm/schema';
@@ -51,11 +51,12 @@ describe('Schulden', () => {
     expect(checkLimits(w, free, me.id, w.season)).toMatch(/Transfersperre/);
   });
 
-  it('Saisonende im Minus kürzt den Etat, ein Überschuss wird reinvestiert', () => {
+  it('Saisonende im Minus kürzt den Etat um die Tilgungsrate, ein Überschuss wird reinvestiert', () => {
     const w = human60();
     const me = humanClub(w)!;
     const x = seasonEndDebt(setBalance(w, me.id, -100_000), w.season + 1);
-    expect(x.clubs.find((k) => k.id === me.id)!.finances.carry).toBe(100_000);
+    // P-08: Tilgung in Raten – Etatkürzung um die Rate (CARRY_SHARE) der Schulden, nicht den ganzen Fehlbetrag
+    expect(x.clubs.find((k) => k.id === me.id)!.finances.carry).toBe(Math.round((100_000 * DEBT.CARRY_SHARE) / 10_000) * 10_000);
   });
 
   it('Sanierungsfall: Auflage, kostenlose Auflösung, Ziel verfehlt = Zwangsabstieg', () => {

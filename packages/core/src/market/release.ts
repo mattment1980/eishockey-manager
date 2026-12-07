@@ -10,6 +10,7 @@ import { AI_MONEY } from '../config/economy.ts';
 import { TARGET } from '../config/market.ts';
 import { bookExpense } from '../ledger.ts';
 import { seasonOutlook } from '../budget.ts';
+import { payrollOf } from '../economy.ts';
 import { payFactorOf } from '../leagues.ts';
 import { overall } from '../ratings.ts';
 import { fmtK } from '../format.ts';
@@ -43,10 +44,12 @@ export function releasePlayer(world: World, clubId: string, playerId: string): W
 /** Monatlich während der Saison: KI-Vereine mit Hochrechnung unter −CUT_FROM × Umsatz (P-06) lösen Verträge auf. */
 export function aiCostCuts(world: World): World {
   const [, m] = world.date.split('-').map(Number);
-  if (m >= 3 && m <= 8) return world; // nur September bis Februar
+  // September bis Februar; P-08: ganzjährig, wenn die Gehälter über dem Gehaltsrahmen liegen (sonst lässt sich das Personal nicht anpassen)
+  const season = m >= 9 || m <= 2;
   let w = world;
   for (const club0 of world.clubs) {
     if (club0.controller.type !== 'ai' || !club0.matchplan) continue;
+    if (!season) { const pr = payrollOf(w, club0.id); if (pr.players + pr.perks + pr.staff <= club0.finances.salaryBudget) continue; }
     let club: Club = clubOf(w, club0.id)!;
     for (let k = 0; k < AI_MONEY.CUT_MAX; k++) {
       const outlook = seasonOutlook(w, club);

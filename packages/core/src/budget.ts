@@ -59,7 +59,9 @@ export function seasonCalc(world: World, clubId: string, a: PlanAssumptions, mod
   const aways = fx.filter((f) => f.away === clubId).length;
   const playedPostHome = fixturesOfClub(world, clubId).filter((f) => f.stage !== 'regular' && f.result && f.home === clubId).length;
   const playdowns = a.playoffs === 'none' && leagueOfClub(world, clubId).format.playdowns ? CALC.PLAYDOWNS : 0;
-  const poHome = Math.max(0, CALC.PLAYOFFS[a.playoffs] + playdowns - (mode === 'rest' ? playedPostHome : 0));
+  // P-08: KI-Vereine rechnen nur mit der Chance, ihr Saisonziel zu erreichen (CALC.PLAYOFF_REACH); der Manager wählt seine Annahme selbst
+  const reach = club.controller.type === 'ai' && club.seasonGoal ? CALC.PLAYOFF_REACH[club.seasonGoal] ?? 1 : 1;
+  const poHome = Math.max(0, CALC.PLAYOFFS[a.playoffs] * reach + playdowns - (mode === 'rest' ? playedPostHome : 0));
   const months = monthsBetween(mode === 'season' ? `${world.season}-08` : monthKey(world.date), seasonEnd(world));
   const share = months.length / 12;
   const att = CALC.ATTENDANCE[a.attendance];
