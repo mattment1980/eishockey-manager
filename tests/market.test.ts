@@ -2,7 +2,7 @@ import { comp } from './helpers.ts';
 /** Tests: Markt, Verträge, Saisonwechsel */
 import { describe, it, expect } from 'vitest';
 import { generateWorld, seasonTransition } from '@ehm/data';
-import { playDays, submitOffer, expectedSalary, expectedRole, availability, playDay as playOne, scarcityTable, scarcityWindowOf, scarcityUpdate, scarcityBand, scarcityHeadline, marketSalary, SCARCITY, leaveChance, freeAgentsLeave, FREE_AGENTS, aiRosterTrim, TARGET as KADER_ZIEL, releaseFee, releasePlayer, monthsLeft, aiCostCuts, contractCost, AI_MONEY, posGroup } from '@ehm/core';
+import { playDays, submitOffer, expectedSalary, expectedRole, availability, playDay as playOne, marketSalary, marketPrice, salaryMarketMonth, nextPrices, priceAt, segKey, segmentOf, BANDS, FAMILIES, SALARY_MARKET, recordDeal, recordOffer, standardTerms, ageOn, aiRosterTrim, TARGET as KADER_ZIEL, releaseFee, releasePlayer, monthsLeft, aiCostCuts, contractCost, AI_MONEY, posGroup } from '@ehm/core';
 import { NO_PERKS } from '@ehm/schema';
 import { aiSeason, humanSeason, human60 } from './fixtures.ts';
 
@@ -106,29 +106,63 @@ describe('Sponsoring', () => {
   });
 });
 
-describe('Knappheitsmarkt', () => {
-  it('Faktoren begrenzt, Zuschlag wirkt nur in der Spitze, einmal je Fenster, Nachricht für den Manager', () => {
+describe('Gehaltsmarkt (P-08)', () => {
+  const fam = 'F:i:b';
+  it('Startpreise: stärkere nie billiger; Ausländer unten billiger, oben teurer als Deutsche (Auslandspreis)', () => {
+    const w = human60();
+    const P = w.market.salaryPrices;
+    expect(Object.keys(P).length).toBeGreaterThan(300);
+    for (const f of FAMILIES) {
+      const ps = BANDS.map((b) => P[segKey(b, f)]);
+      for (let i = 1; i < ps.length; i++) expect(ps[i], f).toBeGreaterThanOrEqual(ps[i - 1]);
+    }
+    const a = w.market.abroadAnchor!;
+    expect(priceAt(P, a.q - 3, 'F:a:b')!).toBeLessThan(priceAt(P, a.q - 3, fam)!);
+    expect(priceAt(P, a.q + 1, 'F:a:b')!).toBeGreaterThan(priceAt(P, a.q + 1, fam)!);
+  });
+  it('Monat: viele Angebote bei wenig Angebot heben den Preis höchstens 5 %; ohne Aktivität bleibt er; Nachbarn geglättet', () => {
     const w0 = human60();
-    const win = scarcityWindowOf(w0);
-    const table = scarcityTable(w0, win.forSeason);
-    expect(Object.keys(table)).toHaveLength(12);
-    for (const v of Object.values(table)) { expect(v.factor).toBeGreaterThanOrEqual(SCARCITY.MIN); expect(v.factor).toBeLessThanOrEqual(SCARCITY.MAX); }
-    // Zelle künstlich leer gefegt: Spitzen-Verteidiger (Deutsche) +50 %
-    const w1 = { ...w0, market: { ...w0.market, scarcity: { 'top:D:de': 0.5 }, scarcityWindow: win.id } };
-    const wNone = { ...w0, market: { ...w0.market, scarcity: {} } };
-    const star = w0.players.find((p) => scarcityBand(p) === 'top' && p.position.endsWith('D') && p.nationalities.includes('DE'))!;
-    const plain = w0.players.find((p) => scarcityBand(p) === null)!;
-    expect(marketSalary(w1, star)).toBeGreaterThan(marketSalary(wNone, star) * 1.45);
-    expect(marketSalary(w1, plain)).toBe(marketSalary(wNone, plain));
-    // gleiches Fenster → keine Neuberechnung; neues Fenster → Neuberechnung mit Nachricht zu deutlichen Ausschlägen
-    expect(scarcityUpdate(w1)).toBe(w1);
-    const w2 = scarcityUpdate({ ...w0, market: { ...w0.market, scarcityWindow: '' } });
-    expect(w2.market.scarcityWindow).toBe(win.id);
-    const strong = Object.values(w2.market.scarcity).filter((f) => f >= SCARCITY.NEWS_FROM || f <= SCARCITY.NEWS_DROP_FROM).length;
-    const old = new Set(w0.market.news);
-    const news = w2.market.news.filter((n) => !old.has(n)).length; // Liste ist gedeckelt → neue Einträge zählen, nicht die Länge
-    expect(news).toBe(Math.min(SCARCITY.NEWS_MAX, strong));
-    expect(scarcityHeadline('top:D:de', 0.5)).toContain('Deutscher Markt für Verteidiger leer gefegt');
+    const k = segKey(10, fam), up = segKey(10.5, fam), far = segKey(13, fam);
+    const w = { ...w0, market: { ...w0.market, salaryStats: { [k]: { offers: 20, deals: 2, ratio: 2.4 } } } };
+    const next = nextPrices(w);
+    expect(next[k] / w0.market.salaryPrices[k]).toBeCloseTo(1 + SALARY_MARKET.STEP_MAX, 2);
+    expect(next[up]).toBeGreaterThan(w0.market.salaryPrices[up]);
+    expect(next[far]).toBe(w0.market.salaryPrices[far]);
+  });
+  it('Vereinslose ohne Angebot senken die Forderung monatlich bis zum Bodenwert und gehen dann ins Ausland; mit Angebot nicht', () => {
+    let w = generateWorld(2031);
+    w = { ...w, clubs: w.clubs.map((c, i) => (i === 0 ? { ...c, controller: { type: 'human' as const } } : c)) };
+    const free = w.players.filter((p) => !p.contract && !p.nextContract && !p.youth && !p.tryout && ageOn(p.birthDate, w.date) >= 22);
+    expect(free.length).toBeGreaterThan(5);
+    const me = w.clubs.find((c) => c.controller.type === 'human')!.id;
+    const keep = free[0];
+    w = { ...w, scouting: { ...w.scouting, [me]: { ...(w.scouting[me] ?? { knowledge: {}, watch: [] }), watch: free.slice(1, 4).map((p) => p.id) } }, market: { ...w.market, offers: [{ id: 'o-test', playerId: keep.id, clubId: me, status: 'open', terms: {} as never, date: w.date, forSeason: w.season, raises: 0 } as never] } };
+    const p1 = free[1];
+    const full = marketSalary(w, p1);
+    let x = w;
+    const months = ['2026-11', '2026-12', '2027-01', '2027-02', '2027-03', '2027-04', '2027-05'];
+    x = salaryMarketMonth({ ...x, date: `${months[0]}-01` });
+    expect(x.market.asking[p1.id]).toBeCloseTo(1 - SALARY_MARKET.ASK_DROP, 3);
+    expect(marketSalary(x, p1)).toBeLessThan(full);
+    for (const m of months.slice(1)) x = salaryMarketMonth({ ...x, date: `${m}-01` });
+    const ids = new Set(x.players.map((p) => p.id));
+    expect(ids.has(keep.id)).toBe(true);
+    expect(ids.has(p1.id)).toBe(false);
+    expect(w.players.filter((p) => p.contract).every((p) => ids.has(p.id))).toBe(true);
+    expect(x.scouting[me].watch.every((id) => ids.has(id))).toBe(true);
+    expect(x.market.news.some((n) => n.mine && /Beobachtungsliste/.test(n.text))).toBe(true);
+  });
+  it('Angebote und Abschlüsse werden im Segment mitgeschrieben; die KI bietet den Marktpreis', () => {
+    const w = human60();
+    const p = w.players.find((x) => !x.contract && !x.nextContract && !x.youth)!;
+    const club = w.clubs.find((c) => c.matchplan && c.controller.type === 'ai')!;
+    const t = standardTerms(w, p, club, 1);
+    expect(Math.abs(t.salary - marketSalary(w, p))).toBeLessThanOrEqual(500);
+    const m = recordDeal(w, recordOffer(w, w.market, p), p, t.salary);
+    const st = m.salaryStats[segmentOf(w, p)];
+    expect(st.offers).toBe(1);
+    expect(st.deals).toBe(1);
+    expect(st.ratio).toBeCloseTo(t.salary / marketPrice(w, p), 2);
   });
 });
 
@@ -150,27 +184,6 @@ describe('Meldung zur Entscheidung (S-14)', () => {
 });
 
 describe('Vereinslose und Notbremse (S-17, W-10)', () => {
-  it('Vereinslose wechseln ins Ausland – nicht mit offenem Angebot, Vertrag oder Einsatz in der Saison', () => {
-    let w = human60();
-    const free = w.players.filter((p) => !p.contract && !p.nextContract);
-    expect(free.length).toBeGreaterThan(5);
-    for (const p of w.players.filter((x) => x.contract)) expect(leaveChance(w, p)).toBe(0);
-    expect(Math.max(...free.map((p) => leaveChance(w, p)))).toBeLessThanOrEqual(FREE_AGENTS.MAX_WEEK);
-    // Beobachtungsliste des Managers: Meldung und Eintrag fällt weg
-    const me = w.clubs.find((c) => c.controller.type === 'human')!.id;
-    const keep = free[0];
-    const watched = free.slice(1).map((p) => p.id);
-    w = { ...w, scouting: { ...w.scouting, [me]: { ...w.scouting[me], watch: watched } }, market: { ...w.market, offers: [{ id: 'o-test', playerId: keep.id, clubId: me, status: 'open', terms: w.market.offers[0]?.terms ?? ({} as never), date: w.date, forSeason: w.season, raises: 0 } as never] } };
-    let x = w;
-    for (let i = 0; i < 60; i++) x = freeAgentsLeave({ ...x, date: `${2027 + Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, '0')}-0${(i % 7) + 1}` });
-    const ids = new Set(x.players.map((p) => p.id));
-    expect(ids.has(keep.id)).toBe(true);
-    expect(free.filter((p) => !ids.has(p.id)).length).toBeGreaterThan(0);
-    expect(w.players.filter((p) => p.contract).every((p) => ids.has(p.id))).toBe(true);
-    expect(x.scouting[me].watch.every((id) => ids.has(id))).toBe(true);
-    expect(x.market.news.some((n) => n.mine && /Beobachtungsliste/.test(n.text))).toBe(true);
-  });
-
   it('Vertragsauflösung: Abfindung = Anteil der Restkosten; Notbremse hält die Mindestbesetzung', () => {
     const w = human60();
     const club = w.clubs.find((c) => c.controller.type === 'ai' && c.matchplan)!;

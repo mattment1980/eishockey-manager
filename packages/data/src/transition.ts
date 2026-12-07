@@ -2,7 +2,7 @@ import type { World, Player, News, Position } from '@ehm/schema';
 import { makeContract, EMPTY_MARKET } from '@ehm/schema';
 import {
   Rng, overall, toDisplay, ageOn, beginSeason, seedChemistry, refreshLineup, standardTerms, contractCost, TARGET,
-  dedupeRosterFaces, PROMOTION, regionOf, restructureFailures, DEBT, AI_MONEY, FREE_AGENTS, releasePlayer, releaseFee, scarcityUpdate, fansChange, MARKET_VALUE, marketPriceUpdate, addNews, myNews, marketSalary, archiveSeason, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium, clubOf, rosterOf } from '@ehm/core';
+  dedupeRosterFaces, PROMOTION, regionOf, restructureFailures, DEBT, AI_MONEY, FREE_AGENTS, releasePlayer, releaseFee, fansChange, MARKET_VALUE, recordDeal, marketSalary, archiveSeason, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium, clubOf, rosterOf } from '@ehm/core';
 import type { Club, League } from '@ehm/schema';
 import { NEWCOMER_CITIES, NEWCOMER_COLORS, NEWCOMER_NICKS, REAL_COMBOS, STRONG_IMPORTS, FRESH_LEVELS } from './leagueSystem.ts';
 import { namesInUse, WorldGenerator, ensureStaff, fitClubsToMoney } from './generator.ts';
@@ -198,15 +198,8 @@ function addFreeAgents(t: Transition, settled: Player[]): Player[] {
     fresh.push(gen.generatePlayer({ position: pos, quality: rng.normal(imp ? 98 : 88, 8) + lvl, age: rng.int(19, 32), nationality: nat, clubId: null }));
   }
   players = [...players, ...fresh];
-  // Markt nicht überlaufen lassen: schwächste Vereinslose wechseln in tiefere Ligen
-  // Wert für den Markt: junge Spieler zählen mit ihrem Potenzial
-  const marketValue = (p: Player) => overall(p) + (ageOn(p.birthDate, `${next}-08-01`) <= 21 ? Math.max(0, p.hidden.potential - overall(p)) * 0.6 : 0);
-  const free = players.filter((p) => !p.contract && !p.nextContract && !p.youth).sort((a, b) => marketValue(b) - marketValue(a));
-  const cap = multi ? Math.max(220, openSlots + FREE_AGENTS.POOL_BUFFER) : 90;
-  if (free.length > cap) {
-    const drop = new Set(free.slice(cap).map((p) => p.id));
-    players = players.filter((p) => !drop.has(p.id));
-  }
+  // P-08: kein Aussortieren der Schwächsten mehr – Vereinslose ohne Angebot senken ihre Forderung und gehen am Bodenwert ins Ausland
+  // (Gehaltsmarkt, market/pricing.ts); die Menge des Nachschubs richtet sich weiter nach den Vereinslosen (freshCount)
   return players;
 }
 
@@ -232,7 +225,7 @@ function fanChanges(t: Transition) {
 /** Schritt 5: Welt der neuen Saison – Datum, Spieler, leerer Markt mit den Meldungen des Wechsels */
 function newSeasonWorld(t: Transition, players: Player[]): World {
   const { world, next, news, date } = t;
-  const w: World = { ...world, season: next, date: `${next}-08-01`, players, market: { ...structuredClone(EMPTY_MARKET), news: [...news, ...world.market.news].slice(0, 120), credibility: world.market.credibility, priceIndex: world.market.priceIndex, scarcity: world.market.scarcity, scarcityWindow: world.market.scarcityWindow } };
+  const w: World = { ...world, season: next, date: `${next}-08-01`, players, market: { ...structuredClone(EMPTY_MARKET), news: [...news, ...world.market.news].slice(0, 120), credibility: world.market.credibility, priceIndex: world.market.priceIndex, scarcity: world.market.scarcity, scarcityWindow: world.market.scarcityWindow, salaryPrices: world.market.salaryPrices, salaryStats: world.market.salaryStats, priceMonth: world.market.priceMonth, asking: world.market.asking, abroadAnchor: world.market.abroadAnchor } };
   return w;
 }
 
@@ -332,6 +325,7 @@ function fillRosters(t: Transition, w0: World): World {
           const terms = standardTerms(w, pick, club, 1);
           const contract = makeContract({ clubId: club.id, salary: terms.salary, untilSeason: next + terms.years - 1, role: terms.role, perks: terms.perks, clauses: terms.clauses, fromSeason: next });
           w = updatePlayer(w, pick.id, (p) => ({ ...p, contract }));
+          w = { ...w, market: recordDeal(w, w.market, pick, terms.salary) };
           void contractCost;
         }
         missing--;
@@ -394,14 +388,10 @@ function startNewSeason(t: Transition, w: World): World {
   const newClubs = new Set(w.clubs.filter((c) => !world.clubs.some((x) => x.id === c.id)).map((c) => c.id));
   const started = beginSeason(w, w.seed + next);
   const fitted = newClubs.size ? fitClubsToMoney(started, newClubs) : started;
-  // Marktpreise je Leistungsklasse: Angebot und Nachfrage (freies Geld der Ligen)
-  const mp = marketPriceUpdate(fitted);
-  // Knappheitsmarkt: neues Fenster (laufende Saison) – Nachrichten zu deutlichen Ausschlägen
+  // P-08: Gehälter entstehen monatlich auf dem Gehaltsmarkt (market/pricing.ts) – kein Preis-Index je Liga, kein Knappheitsfenster mehr
   // G-08: keine doppelten Gesichter im selben Kader (Neue passen sich an)
-  let out: World = dedupeRosterFaces(scarcityUpdate({ ...mp.world, offseason: null }));
-  const moves = Object.entries(mp.change).filter(([, v]) => Math.abs(v) >= 0.02);
-  if (moves.length && human.size) out = addNews(out, myNews(out.date, `Gehaltsmarkt: ${moves.map(([lv, v]) => `Spieler auf ${lv === '1' ? 'Erstliga' : lv === '2' ? 'Zweitliga' : 'Oberliga'}-Niveau ${v > 0 ? 'teurer' : 'günstiger'} (${v > 0 ? '+' : '−'}${Math.round(Math.abs(v) * 100)} %)`).join(', ')}.`, 'summer'));
-  return out;
+  void human;
+  return dedupeRosterFaces({ ...fitted, offseason: null });
 }
 
 /**

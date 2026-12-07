@@ -12,3 +12,6 @@ export * from './prices.ts';
 export * from './scarcity.ts';
 export * from './abroad.ts';
 export * from './release.ts';
+export * from './segments.ts';
+export * from './stats.ts';
+export * from './pricing.ts';

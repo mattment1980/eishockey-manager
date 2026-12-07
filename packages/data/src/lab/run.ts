@@ -162,8 +162,12 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
         if (!comp) continue;
         for (const [id, st] of Object.entries(comp.stats.regular)) if (pos.get(id) === 'G' && cs.some((c) => c.id === st.clubId)) { gSa += st.sa; gGa += st.ga; }
       }
+      // P-08 Gehaltsmarkt: Ø Gehalt bei vergleichbarer Stärke (Anzeige 8,5–9,5) je Liga, Weltschnitt der Stärke
+      const mid = w.players.filter((p) => p.contract && cs.some((c) => c.id === p.contract!.clubId) && Math.abs(toDisplay1(overall(p)) - 9) <= 0.5);
+      const sal9 = mid.length ? mid.reduce((t, p) => t + p.contract!.salary, 0) / mid.length : null;
+      const worldStr = w.players.reduce((t, p) => t + toDisplay1(overall(p)), 0) / Math.max(1, w.players.length);
       leagues.push({
-        gSa, gGa,
+        gSa, gGa, sal9, worldStr,
         lv, games: g.games, goals: g.goals, ge10: g.ge10, ot: g.ot, one: g.one, big: g.big, home: g.home, pulled: g.pulled, ga6: g.ga6, injuries: g.inj, teams: cs.length,
         fitAvg: fs.reduce((t, x) => t + x, 0) / Math.max(1, fs.length), fitP10: fs[Math.floor(fs.length * 0.1)] ?? 0, pairs: g.pairs,
         ppgTop: Math.max(...ppg), ppgBottom: Math.min(...ppg),

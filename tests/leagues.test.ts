@@ -166,12 +166,13 @@ describe('Ligensystem', () => {
     expect(core.clauseValue(base, p, club.id, t({ league: 1 }))).toBeLessThan(0);
   });
 
-  it('Gehälter, Etats und Sponsoren hängen von der Liga ab', () => {
+  it('Etats und Sponsoren hängen von der Liga ab, die Gehaltsforderung nicht (ein Markt)', () => {
     const p = base.players.find((x) => !x.contract && x.position !== 'G')!;
     const c = (lid: string) => base.clubs.find((x) => x.leagueId === lid)!.id;
     const s1 = core.expectedSalary(base, p, c('de-1')), s2 = core.expectedSalary(base, p, c('de-2')), s3 = core.expectedSalary(base, p, c('de-3s'));
-    expect(s1).toBeGreaterThan(s2);
-    expect(s2).toBeGreaterThan(s3);
+    // P-08: ein Gehaltsmarkt über alle Ligen – die Forderung hängt nicht vom bietenden Verein ab
+    expect(s1).toBe(s2);
+    expect(s2).toBe(s3);
     const avg = (lv: number, f: (x: World['clubs'][number]) => number) => {
       const cs = played.clubs.filter((x) => x.matchplan && levelOf(played, x.id) === lv);
       return cs.reduce((t, x) => t + f(x), 0) / cs.length;

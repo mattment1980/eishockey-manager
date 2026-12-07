@@ -1,0 +1,128 @@
+/**
+ * Gehaltsmarkt (P-08, Konzept Matthias 07.12.2026): monatliche Preisbildung je Segment, Forderung der Vereinslosen und Abgang.
+ *  - Preis je Segment bewegt sich mit dem Druck aus Angeboten gegen verfügbare Spieler und zieht zu den Abschlüssen –
+ *    höchstens STEP_MAX je Monat, nur mit Aktivität (sonst bleibt er); Segmente ohne Aktivität folgen geglättet ihren Nachbarn.
+ *  - Stärkere Spieler sind in einer Familie nie billiger als schwächere.
+ *  - Vereinslose ohne Angebot senken ihre Forderung monatlich bis zum Bodenwert und gehen dann ins Ausland bzw. in tiefere Ligen.
+ *  - Startpreise aus der Tabelle (SALARY), Auslandspreis der Ausländer mit Schnittpunkt bei den obersten 15 % der 1. Liga.
+ * Stellschrauben: config/market.ts SALARY_MARKET.
+ */
+import type { Player, World } from '@ehm/schema';
+import { SALARY_MARKET as SM } from '../config/market.ts';
+
+export { SM as SALARY_MARKET };
+import { ageOn, overall, toDisplay } from '../ratings.ts';
+import { levelOfClub } from '../leagues.ts';
+import { humanClubIds } from '../managers.ts';
+import { monthKey } from '../calendar.ts';
+import { abroadPrice, BANDS, FAMILIES, priceAt, segKey, segmentOf } from './segments.ts';
+import { marketPrice, tablePrice } from './valuation.ts';
+import { isImportDE } from './labels.ts';
+import { marketNews } from './offers.ts';
+import { scarcityWindowOf } from './scarcity.ts';
+
+/**
+ * Erste Preisbildung (Weltaufbau): Inländer-Segmente aus den tatsächlichen Verträgen (Median ab START_MIN Spielern, sonst Tabelle
+ * × mittleres Verhältnis Vertrag/Tabelle), stärkere nie billiger; Auslandspreis mit Schnittpunkt bei den obersten 15 % der
+ * 1. Liga; Ausländer-Segmente zum Auslandspreis.
+ */
+export function initSalaryPrices(world: World): World {
+  const half = SM.BAND / 2;
+  const contracted = world.players.filter((p) => p.contract && !p.youth);
+  // Verhältnis tatsächlicher Verträge zur Tabelle (Startwelt ist in die Gehaltsrahmen eingepasst)
+  const young = (p: Player) => ageOn(p.birthDate, world.date) <= SM.YOUNG_MAX ? 1 + SM.POTENTIAL_PREMIUM * Math.max(0, (p.hidden.potential - overall(p)) / 10) : 1;
+  const ratios = contracted.filter((p) => !isImportDE(p)).map((p) => p.contract!.salary / young(p) / Math.max(1, tablePrice(world, toDisplay(overall(p)), false, ageOn(p.birthDate, world.date)))).sort((a, b) => a - b);
+  const k = ratios.length ? ratios[Math.floor(ratios.length / 2)] : 1;
+  const seen: Record<string, number[]> = {};
+  for (const p of contracted) if (!isImportDE(p)) (seen[segmentOf(world, p)] ??= []).push(p.contract!.salary / young(p));
+  const prices: Record<string, number> = {};
+  for (const fam of FAMILIES.filter((f) => f.split(':')[1] === 'i')) {
+    const ag = fam.split(':')[2] as 'j' | 'b' | 'a';
+    const keys = BANDS.map((b) => segKey(b, fam));
+    BANDS.forEach((b, i) => {
+      const obs = (seen[keys[i]] ?? []).sort((x, y) => x - y);
+      prices[keys[i]] = obs.length >= SM.START_MIN ? obs[Math.floor(obs.length / 2)] : tablePrice(world, b + half, false, SM.START_AGE[ag]) * k;
+    });
+    for (let i = keys.length - 2; i >= 0; i--) prices[keys[i]] = Math.min(prices[keys[i]], prices[keys[i + 1]]);
+    for (const key of keys) prices[key] = Math.round(prices[key]);
+  }
+  const l1 = contracted.filter((p) => levelOfClub(world, p.contract!.clubId) === 1).map((p) => toDisplay(overall(p))).sort((a, b) => a - b);
+  const q = l1.length ? l1[Math.min(l1.length - 1, Math.floor(l1.length * (1 - SM.ABROAD_TOP_SHARE)))] : 12;
+  const salary = priceAt(prices, q, 'F:i:b') ?? tablePrice(world, q, false, SM.START_AGE.b) * k;
+  const w0: World = { ...world, market: { ...world.market, abroadAnchor: { q: Math.round(q * 100) / 100, salary: Math.round(salary) } } };
+  for (const fam of FAMILIES.filter((f) => f.split(':')[1] === 'a')) for (const b of BANDS) prices[segKey(b, fam)] = Math.round(Math.max(1, abroadPrice(w0, b + half)));
+  return { ...w0, market: { ...w0.market, salaryPrices: prices, salaryStats: {}, priceMonth: monthKey(world.date) } };
+}
+
+/** Steht der Spieler im laufenden Fenster dem Markt zur Verfügung? (wie beim Knappheitsmarkt) */
+const onMarket = (p: Player, forSeason: number) => !p.youth && !p.nextContract && (!p.contract || p.contract.untilSeason < forSeason);
+
+/** Neue Preise aus Angebot, Nachfrage und Abschlüssen des abgelaufenen Monats (rein) */
+export function nextPrices(world: World): Record<string, number> {
+  const prices = { ...world.market.salaryPrices };
+  const stats = world.market.salaryStats ?? {};
+  const { forSeason } = scarcityWindowOf(world);
+  const supply: Record<string, number> = {};
+  for (const p of world.players) if (onMarket(p, forSeason)) { const k = segmentOf(world, p); supply[k] = (supply[k] ?? 0) + 1; }
+  const change: Record<string, number> = {};
+  for (const k of Object.keys(prices)) {
+    const st = stats[k];
+    const act = st ? st.offers + st.deals : 0;
+    if (!act) continue;
+    const s = supply[k] ?? 0;
+    const pressure = SM.SENS * (st.offers - s) / (st.offers + s + 1);
+    const pull = st.deals ? SM.DEAL_PULL * (st.ratio / st.deals - 1) : 0;
+    change[k] = Math.max(-SM.STEP_MAX, Math.min(SM.STEP_MAX, (pressure + pull) * Math.min(1, act / SM.ACTIVITY_FULL)));
+  }
+  for (const fam of FAMILIES) {
+    // Glättung: Segmente ohne Aktivität folgen ihren Nachbarn
+    const keys = BANDS.map((b) => segKey(b, fam));
+    const step = keys.map((k, i) => {
+      if (change[k] !== undefined) return change[k];
+      const near = [keys[i - 1], keys[i + 1]].filter((x) => x && change[x] !== undefined).map((x) => change[x]);
+      return near.length ? SM.SMOOTH * near.reduce((t, x) => t + x, 0) / near.length : 0;
+    });
+    keys.forEach((k, i) => { prices[k] = prices[k] * (1 + step[i]); });
+    // Stärkere nie billiger als Schwächere: von oben nach unten begrenzen
+    for (let i = keys.length - 2; i >= 0; i--) prices[keys[i]] = Math.min(prices[keys[i]], prices[keys[i + 1]]);
+    for (const k of keys) prices[k] = Math.round(prices[k]);
+  }
+  return prices;
+}
+
+/**
+ * Monatsabschluss des Gehaltsmarkts: Preise bilden (beim ersten Mal aus der Tabelle), Forderungen der Vereinslosen senken,
+ * wer am Bodenwert ohne Angebot bleibt, verlässt die Welt (Ausland bzw. tiefere Ligen). Zähler des Monats zurücksetzen.
+ */
+export function salaryMarketMonth(world: World): World {
+  const month = monthKey(world.date);
+  if (world.market.priceMonth === month) return world;
+  let w = Object.keys(world.market.salaryPrices ?? {}).length ? world : initSalaryPrices(world);
+  if (w !== world) return { ...w, market: { ...w.market, salaryStats: {}, priceMonth: month } };
+  const salaryPrices = nextPrices(w);
+  w = { ...w, market: { ...w.market, salaryPrices } };
+  // Forderung der Vereinslosen ohne offenes Angebot
+  const withOffer = new Set(w.market.offers.filter((o) => o.status === 'open').map((o) => o.playerId));
+  const asking: Record<string, number> = {};
+  const gone = new Set<string>();
+  for (const p of w.players) {
+    if (p.contract || p.nextContract || p.youth || p.tryout) continue;
+    const cur = w.market.asking?.[p.id] ?? 1;
+    if (withOffer.has(p.id)) { if (cur < 1) asking[p.id] = cur; continue; }
+    const ref = marketPrice(w, p);
+    const floor = Math.min(1, Math.max(SM.FLOOR, isImportDE(p) ? abroadPrice(w, toDisplay(overall(p))) / Math.max(1, ref) : 0));
+    if (cur <= floor + 1e-9 && ageOn(p.birthDate, w.date) >= SM.LEAVE_FROM_AGE) { gone.add(p.id); continue; }
+    asking[p.id] = Math.round(Math.max(floor, cur - SM.ASK_DROP) * 1000) / 1000;
+  }
+  let market = { ...w.market, asking, salaryStats: {}, priceMonth: month };
+  if (gone.size) {
+    for (const clubId of humanClubIds(w)) for (const id of w.scouting[clubId]?.watch ?? []) {
+      if (!gone.has(id)) continue;
+      const p = w.players.find((x) => x.id === id)!;
+      market = marketNews(market, { date: w.date, kind: 'info', mine: true, topic: 'market.league', text: `${p.firstName} ${p.lastName} (Beobachtungsliste) hat keinen Verein gefunden und wechselt ins Ausland.` });
+    }
+    const scouting = Object.fromEntries(Object.entries(w.scouting).map(([id, st]) => [id, st.watch.some((x) => gone.has(x)) ? { ...st, watch: st.watch.filter((x) => !gone.has(x)) } : st]));
+    return { ...w, players: w.players.filter((p) => !gone.has(p.id)), market, scouting };
+  }
+  return { ...w, market };
+}

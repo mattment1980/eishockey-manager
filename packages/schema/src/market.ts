@@ -109,9 +109,22 @@ export const MarketSchema = z.object({
   scarcity: z.record(z.number()).default({}),
   /** Fenster, für das der Knappheitsmarkt zuletzt berechnet wurde ("2026-planung", "2027-saison") */
   scarcityWindow: z.string().default(''),
+  /**
+   * Gehaltsmarkt (P-08, Matthias 07.12.2026): Marktpreis je Segment „stärke:gruppe:i|a:j|b|a“ (Stärke-Untergrenze in 0,5er Schritten,
+   * Positionsgruppe, Inland/Ausland, Alter jung/beste Jahre/alt) als Jahresgehalt; leer = noch nicht gebildet (Startwerte aus der Tabelle)
+   */
+  salaryPrices: z.record(z.number()).default({}),
+  /** Laufender Monat je Segment: Angebote, Abschlüsse und Summe der Abschlüsse im Verhältnis zum Marktpreis */
+  salaryStats: z.record(z.object({ offers: z.number(), deals: z.number(), ratio: z.number() })).default({}),
+  /** Monat, in dem die Preise zuletzt gebildet wurden (JJJJ-MM) */
+  priceMonth: z.string().default(''),
+  /** Forderung Vereinsloser ohne Angebot als Anteil am Marktpreis (fehlt = 1), sinkt monatlich bis zum Bodenwert */
+  asking: z.record(z.number()).default({}),
+  /** Auslandspreis der Ausländer: Schnittpunkt mit dem deutschen Marktpreis (Anzeige-Stärke, Jahresgehalt), beim ersten Preisbilden fest */
+  abroadAnchor: z.object({ q: z.number(), salary: z.number() }).nullable().default(null),
 });
 export type Market = z.infer<typeof MarketSchema>;
-export const EMPTY_MARKET: Market = { offers: [], decideBy: {}, patience: {}, blocked: [], news: [], lastAiRun: '1900-01-01', credibility: {}, priceIndex: {}, scarcity: {}, scarcityWindow: '' };
+export const EMPTY_MARKET: Market = { offers: [], decideBy: {}, patience: {}, blocked: [], news: [], lastAiRun: '1900-01-01', credibility: {}, priceIndex: {}, scarcity: {}, scarcityWindow: '', salaryPrices: {}, salaryStats: {}, priceMonth: '', asking: {}, abroadAnchor: null };
 
 /**
  * Z-5: Berater-Anruf. `gem` = ausländischer Geheimtipp (nur im Sommer; Tryout oder Vertrag), `free` = deutscher Vereinsloser.

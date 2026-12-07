@@ -11,6 +11,7 @@ import { overall, toDisplay } from '../ratings.ts';
 import { makeContract } from '@ehm/schema';
 import type { Market, News, Offer, Player, Terms, World } from '@ehm/schema';
 import { isImportDE } from './labels.ts';
+import { recordDeal, recordOffer } from './stats.ts';
 import { expectedSalary, offerUtility, preferences, strengthRanking, marketSalary } from './valuation.ts';
 import { updateClub } from '../update.ts';
 import { fitFace } from '../faceFit.ts';
@@ -142,7 +143,8 @@ export function submitOffer(world: World, playerId: string, clubId: string, term
   const prev = world.market.offers.filter((o) => o.playerId === p.id && o.clubId === clubId).length;
   const offer: Offer = { id: `o${world.market.offers.length + 1}-${p.id}-${clubId}`, playerId: p.id, clubId, terms, forSeason: av.forSeason, date: world.date, status: 'open', raises: prev };
   market.offers.push(offer);
-  let w: World = { ...world, market };
+  // P-08: gültiges Angebot zählt als Nachfrage im Segment des Spielers
+  let w: World = { ...world, market: recordOffer(world, market, p) };
 
   // Vereinslose entscheiden bei klar gutem Angebot sofort
   if (av.immediate && u >= 0.15 && u >= bestOtherUtility(w, p, clubId) + 0.1) {
@@ -229,7 +231,8 @@ export function sign(world: World, offer: Offer): World {
   const pf = fitFace(world, offer.clubId, p);
   const players = world.players.map((x) => (x.id !== p.id ? x : immediate ? { ...pf, contract, nextContract: null } : { ...pf, nextContract: contract }));
   let market: Market = {
-    ...world.market,
+    // P-08: Abschluss im Verhältnis zum Marktpreis mitschreiben, Forderung des Vereinslosen zurücksetzen
+    ...recordDeal(world, world.market, p, t.salary),
     offers: world.market.offers.map((o) => (o.playerId !== p.id || o.status !== 'open' ? o : o.id === offer.id ? { ...o, status: 'accepted' as const } : { ...o, status: 'rejected' as const })),
     // Kopie: die Welt davor darf sich nicht ändern (Sprunglänge, Multiplayer)
     decideBy: Object.fromEntries(Object.entries(world.market.decideBy).filter(([k]) => k !== p.id)),

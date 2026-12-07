@@ -153,6 +153,44 @@ export const SCARCITY = {
 };
 
 /**
+ * Gehaltsmarkt (P-08, Konzept und Festlegungen Matthias 07.12.2026, docs/entscheidungen.md): Gehälter entstehen auf einem Markt
+ * aus Angebot und Nachfrage je Segment (Stärke in 0,5er Schritten × Positionsgruppe × Inland/Ausland × Alter), monatlich gebildet.
+ * Die Tabelle SALARY liefert nur die Startpreise. Prüfen: pnpm check:params market und Langlauf (pnpm simlab, inflation-check).
+ */
+export const SALARY_MARKET = {
+  /** Breite eines Stärkebandes (Anzeige) und Grenzen der Segmente */
+  BAND: 0.5, MIN: 3, MAX: 18,
+  /** Altersgruppen: jung bis YOUNG_MAX, beste Jahre bis PRIME_MAX, danach alt */
+  YOUNG_MAX: 23, PRIME_MAX: 30,
+  /** Repräsentatives Alter je Gruppe für die Startpreise aus der Tabelle */
+  START_AGE: { j: 22, b: 27, a: 33 } as Record<'j' | 'b' | 'a', number>,
+  /** Höchste Preisänderung je Segment und Monat (Festlegung 5 %) */
+  STEP_MAX: 0.05,
+  /** Druck aus Angeboten gegen verfügbare Spieler: SENS × (Angebote − Angebot) / (Angebote + Angebot + 1). Spanne 0,1–0,8 */
+  SENS: 0.3,
+  /** Zug zu den Abschlüssen: DEAL_PULL × (Ø Abschluss / Marktpreis − 1). Spanne 0,2–1 */
+  DEAL_PULL: 0.6,
+  /** Volle Wirkung ab so vielen Angeboten und Abschlüssen im Monat; ohne Aktivität bleibt der Preis (Festlegung). Spanne 2–10 */
+  ACTIVITY_FULL: 4,
+  /** Segmente ohne Aktivität übernehmen diesen Anteil der mittleren Änderung ihrer Nachbarn (Glättung). Spanne 0–1 */
+  SMOOTH: 0.5,
+  /** Zuschlag junger Spieler je Anzeigepunkt Potenzial über der Stärke. Spanne 0–0,1 */
+  POTENTIAL_PREMIUM: 0.06,
+  /**
+   * Auslandspreis der Ausländer (Außenoption, als Ersatz für einen Auslandsmarkt ausdrücklich erlaubt): schneidet den deutschen
+   * Marktpreis bei der Stärke, über der die obersten TOP_SHARE der Spieler der 1. Liga liegen (Testwert 15 %), und fällt bzw. steigt
+   * je Anzeigepunkt um den Faktor exp(SLOPE) – steiler als der deutsche Preis, damit schwache Ausländer billiger sind. Spanne SLOPE 0,4–0,9
+   */
+  ABROAD_TOP_SHARE: 0.15, ABROAD_SLOPE: 0.6,
+  /** Startpreis eines Segments aus den Verträgen der Startwelt erst ab so vielen Spielern (sonst Tabelle). Spanne 2–8 */
+  START_MIN: 4,
+  /** Vereinslose ohne Angebot: Forderung sinkt je Monat um ASK_DROP bis zum Bodenwert FLOOR × Marktpreis (Festlegung 5 % / 20 %) */
+  ASK_DROP: 0.05, FLOOR: 0.8,
+  /** Erst ab diesem Alter verlassen Vereinslose am Bodenwert die Welt (Jüngere suchen weiter in der Nähe). Spanne 18–22 */
+  LEAVE_FROM_AGE: 19,
+};
+
+/**
  * Vereinslose (S-17/W-11, Matthias 01.12.2026): Markt außerhalb der Blase.
  * Vereinslose wechseln mit einer kleinen Chance je Woche ins Ausland oder in andere Ligen und verschwinden aus der Welt
  * (market/abroad.ts). Ohne das stauten sich starke Ausländer über Jahre (≈ 200 mit Stärke ≥ 11 nach 5 Saisons).

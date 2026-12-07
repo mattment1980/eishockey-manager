@@ -15,9 +15,8 @@ import { aiPerceived } from '../scouting.ts';
 import { TARGET, SALARY } from '../config/market.ts';
 import { AI_MONEY } from '../config/economy.ts';
 import { seasonOutlook } from '../budget.ts';
-import { scarcityUpdate } from './scarcity.ts';
+import { salaryMarketMonth } from './pricing.ts';
 import { payrollFor } from '../restructuring.ts';
-import { freeAgentsLeave } from './abroad.ts';
 import { AGENTS } from '../config/agents.ts';
 import { aiCostCuts, aiRosterTrim } from './release.ts';
 import { aiSurplusSpend } from '../business/surplus.ts';
@@ -70,7 +69,6 @@ export function needsLeagueClause(world: World, p: Player, clubId: string): bool
   if (levelOfClub(world, clubId) !== 1) return false;
   return strengthPayFactor(world.leagues.filter((l) => l.playable).map((l) => l.payFactor ?? 1), p) >= SALARY.LEAGUE_CLAUSE_FROM;
 }
-const PROFILE_FACTOR = { corporate: 1.1, patron: 1.05, tradition: 1.0, development: 0.95, promoted: 0.9 } as const;
 
 export function standardTerms(world: World, p: Player, club: Club, factor: number): Terms {
   const age = ageOn(p.birthDate, world.date);
@@ -116,9 +114,9 @@ function aiRound(world: World): World {
     // Sanierungsfall: für die neue Saison nur bis zum Sanierungsziel verpflichten
     const rs = club.finances.restructuring;
     if (rs && rs.season === forSeason) budget = Math.min(budget, rs.target - payrollFor(w, club.id, forSeason));
-    // Wer viel Gehaltsrahmen frei hat, bietet mehr (reiche Vereine holen sich die Besten)
     const room = club.finances.salaryBudget > 0 ? Math.min(0.5, Math.max(0, budget / club.finances.salaryBudget)) : 0;
-    const factor = PROFILE_FACTOR[club.profile] * (1 + 0.6 * room);
+    // P-08: die KI bietet den Marktpreis; mehr zahlt sie nur im Wettbewerb (Nachbessern, wenn ein anderer Verein vorne liegt)
+    const factor = 1;
 
     // Nachbessern, wenn ein anderer Verein vorne liegt
     for (const o of myOpen) {
@@ -173,7 +171,7 @@ function aiRound(world: World): World {
       let tries = Math.max(missing, upgrades) * 3 + 3;
       for (const { p } of candidates) {
         if ((missing <= 0 && upgrades <= 0) || tries-- <= 0) break;
-        const terms = standardTerms(w, p, club, factor * (0.95 + hash01(`bieten:${club.id}:${p.id}`) * 0.12));
+        const terms = standardTerms(w, p, club, factor * (0.97 + hash01(`bieten:${club.id}:${p.id}`) * 0.06));
         const cost = contractCost(terms);
         if (cost > budget && budget < 40_000) continue;
         if (cost > budget * (1 + overbid)) continue;
@@ -235,9 +233,10 @@ function checkPromises(world: World): World {
 
 /** Markt-Fortschritt bis zum neuen Datum (aufgerufen nach jedem Spieltag). */
 export function marketTick(world: World, prevDate: string): World {
-  let w = scarcityUpdate(world);
-  if (monthKey(prevDate) !== monthKey(w.date)) w = aiSurplusSpend(aiCostCuts(checkPromises(w)));
-  if (daysBetween(w.market.lastAiRun, w.date) >= 7) w = aiRound(freeAgentsLeave(w));
+  let w = world;
+  // P-08: Gehaltsmarkt monatlich (Preise, Forderungen, Abgang ins Ausland) statt Knappheitsfenster und wöchentlichem Zufallsabgang
+  if (monthKey(prevDate) !== monthKey(w.date)) w = aiSurplusSpend(aiCostCuts(checkPromises(salaryMarketMonth(w))));
+  if (daysBetween(w.market.lastAiRun, w.date) >= 7) w = aiRound(w);
   w = aiRosterTrim(decide(w));
   return w;
 }
@@ -247,9 +246,9 @@ export function marketTick(world: World, prevDate: string): World {
  * Versprechen, Sparrunden und Überschuss beim Monatswechsel. Hängt nur am Datum – die Sprunglänge ändert nichts.
  */
 export function marketDay(world: World, prevDate: string): World {
-  let w = scarcityUpdate(world);
-  if (monthKey(prevDate) !== monthKey(w.date)) w = aiSurplusSpend(aiCostCuts(checkPromises(w)));
-  if (mondayOf(w.date) === w.date && w.market.lastAiRun !== w.date) w = aiRound(freeAgentsLeave(w));
+  let w = world;
+  if (monthKey(prevDate) !== monthKey(w.date)) w = aiSurplusSpend(aiCostCuts(checkPromises(salaryMarketMonth(w))));
+  if (mondayOf(w.date) === w.date && w.market.lastAiRun !== w.date) w = aiRound(w);
   return aiRosterTrim(decide(w));
 }
 
