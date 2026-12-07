@@ -8,3 +8,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
+| P-06 Wirtschaft auf realen Daten (Opus, Cloud) | Spiellogik | P-06 | Etat nur Planungsgrundlage, Hilfsgrößen ersetzen (A-19 … A-24) | `p06-wirtschaft-real` | 07.12.2026 12:30 |
