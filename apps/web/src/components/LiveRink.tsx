@@ -46,6 +46,8 @@ function zoneTint(hex: string): string {
 }
 
 const K_PLAYER = 3.2; // Nachführung in der Szene (pro echter Sekunde)
+/** Höchsttempo eines Spielers in der Szene (Einheiten je echter Sekunde bei Tempo Normal) – keine springenden Spieler */
+const V_SCENE = 42;
 const K_PUCK = 6;
 const ease = (p: number) => (p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2);
 
@@ -80,7 +82,7 @@ export function LiveRink({ result, now, sides, colors, byId, run, caption }: Pro
     let last = performance.now();
     let raf = 0;
     const loop = (ts: number) => {
-      const dt = Math.min(0.1, (ts - last) / 1000);
+      const dt = Math.max(0, Math.min(0.1, (ts - last) / 1000));
       last = ts;
       const f = frameAt(tl, nowRef.current);
       frame.current = f;
@@ -98,12 +100,20 @@ export function LiveRink({ result, now, sides, colors, byId, run, caption }: Pro
           seen.add(a.id);
           let d = dots.current.get(a.id);
           if (!d || d.gone) { d = { x: tgt[0], y: tgt[1], side: a.side, goalie: a.goalie, op: 0 }; dots.current.set(a.id, d); }
-          d.x += (tgt[0] - d.x) * kp;
-          d.y += (tgt[1] - d.y) * kp;
+          // nachführen, aber nie schneller als ein Eishockeyspieler läuft
+          const dx = (tgt[0] - d.x) * kp, dy = (tgt[1] - d.y) * kp;
+          const step = Math.hypot(dx, dy), cap = V_SCENE * dt / Math.max(0.25, r.factor);
+          const k = step > cap && step > 0 ? Math.max(0, cap) / step : 1;
+          d.x += dx * k;
+          d.y += dy * k;
           d.op = Math.min(1, d.op + dt * 2.5);
         }
         const p = ease(Math.min(1, b.p * 1.25));
-        const target: Pt = [B.puck[0][0] + (B.puck[1][0] - B.puck[0][0]) * p, B.puck[0][1] + (B.puck[1][1] - B.puck[0][1]) * p];
+        const cd = B.carrier ? dots.current.get(B.carrier) : undefined;
+        // Scheibe beim Führenden (am Schläger, leicht vor ihm), sonst unterwegs zwischen Start und Ziel
+        const target: Pt = cd && !cd.gone && b.p > 0.35
+          ? [cd.x + (r.scene.side === 0 ? 1.6 : -1.6), cd.y + 0.8]
+          : [B.puck[0][0] + (B.puck[1][0] - B.puck[0][0]) * p, B.puck[0][1] + (B.puck[1][1] - B.puck[0][1]) * p];
         if (fresh) puck.current = target;
         else { const k = 1 - Math.exp(-dt * K_PUCK * 2); puck.current = [puck.current[0] + (target[0] - puck.current[0]) * k, puck.current[1] + (target[1] - puck.current[1]) * k]; }
       } else {
@@ -185,9 +195,14 @@ export function LiveRink({ result, now, sides, colors, byId, run, caption }: Pro
       {scene && b ? (
         <ol className="lr-commentary" style={{ '--club': colors[scene.side] } as CSSProperties}>
           {/* nur die letzten Sätze; der aktuelle steht unten und ist immer zu sehen (auch am Handy) */}
-          {scene.beats.slice(0, b.i + 1).map((x, i) => (i < b.i - 2 ? null : (
-            <li key={i} className={i === b.i ? `now${x.flash ? ' goal' : ''}` : ''}>{x.text}</li>
-          )))}
+          {(() => {
+            // Sätze ohne Fortsetzungs-Takte; der aktuelle Satz ist der letzte bis zum laufenden Takt
+            const lines = scene.beats.slice(0, b.i + 1).map((x, i) => ({ x, i })).filter(({ x }) => !x.sub && x.text);
+            const flash = scene.beats.slice(0, b.i + 1).some((x) => x.flash) && scene.beats[b.i].flash !== undefined;
+            return lines.slice(-3).map(({ x, i }, k, arr) => (
+              <li key={i} className={k === arr.length - 1 ? `now${flash || x.flash ? ' goal' : ''}` : ''}>{x.text}</li>
+            ));
+          })()}
         </ol>
       ) : (
         <figcaption className="lr-caption">

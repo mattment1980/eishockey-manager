@@ -20,8 +20,10 @@ export interface SlowBeat {
   side: Side;
   actor?: string;
   opp?: string;
-  /** Szene im Angriffsdrittel (ecke, kreisen, linie, slotpass, quer, torraum) bzw. Schuss-Ergebnis */
+  /** Szene im Angriffsdrittel (ecke, kreisen, linie, slotpass, quer, torraum), Art des Scheibengewinns (bully.<zone>, frei, einwurf, aufbau, falle, konter) bzw. Schuss-Ergebnis */
   scene?: string;
+  /** Ausgang der Szene (klar_gewonnen, gewonnen …) */
+  outcome?: string;
 }
 
 /** Strafart → Schlüssel tk.penalty.<art> */
@@ -506,11 +508,13 @@ export class Narrator {
     if (start?.kind === 'einstieg') tags.add('falle');
     const say = (key: string, extra: Vars = {}, t: Set<string> = tags) => this.cm.say(key, t, { ...vars, ...extra });
     if (start) {
-      if (start.kind === 'konter') out.push({ kind: 'gewinn', side: a, actor: start.starter as string, text: say(`zl.konter.${start.art}`, { ST: nm(start.starter) }) });
-      else if (start.kind === 'aufbau') out.push({ kind: 'gewinn', side: a, actor: start.opp as string, opp: start.actor as string, text: say('zl.gewinn.aufbau', { AK: nm(start.opp), GS: nm(start.actor) }) });
+      if (start.kind === 'konter') out.push({ kind: 'gewinn', side: a, scene: 'konter', actor: start.starter as string, text: say(`zl.konter.${start.art}`, { ST: nm(start.starter) }) });
+      else if (start.kind === 'aufbau') out.push({ kind: 'gewinn', side: a, scene: 'aufbau', actor: start.opp as string, opp: start.actor as string, text: say('zl.gewinn.aufbau', { AK: nm(start.opp), GS: nm(start.actor) }) });
       else {
         const key = start.kind === 'einstieg' ? 'falle' : start.kind;
-        out.push({ kind: 'gewinn', side: a, actor: start.actor as string, opp: start.opp as string, text: say(`zl.gewinn.${key}`, { AK: nm(start.actor), GS: nm(start.opp) }) });
+        // Bully: Zone mitgeben (Mittelkreis, Abwehr- oder Angriffsdrittel) – für die Bewegung auf der Eisfläche
+        const where = start.kind === 'bully' ? `bully.${start.zone ?? 'mitte'}` : key;
+        out.push({ kind: 'gewinn', side: a, scene: where, actor: start.actor as string, opp: start.opp as string, text: say(`zl.gewinn.${key}`, { AK: nm(start.actor), GS: nm(start.opp) }) });
       }
     }
     const shown = chain.slice(-COMMENTARY.SLOWMO_SCENES);
@@ -519,7 +523,7 @@ export class Narrator {
       if (chain.length - shown.length + k >= 2) t.add('kette3');
       const key = s.mismatch && s.grund ? `zl.unterschied.${s.grund}` : `zl.szene.${s.scene}.${s.ausgang}`;
       const text = this.cm.try(key, t, { ...vars, AK: nm(s.actor), GS: nm(s.opp) }) ?? this.cm.say(`zl.szene.${s.scene}.${s.ausgang}`, t, { ...vars, AK: nm(s.actor), GS: nm(s.opp) });
-      if (text) out.push({ kind: 'szene', side: a, actor: s.actor as string, opp: s.opp as string, scene: s.scene as string, text });
+      if (text) out.push({ kind: 'szene', side: a, actor: s.actor as string, opp: s.opp as string, scene: s.scene as string, outcome: s.ausgang as string, text });
     });
     let blocks = 0;
     shots.forEach((si, n) => {
@@ -539,9 +543,9 @@ export class Narrator {
       if (sz === 'torraum' && x.passer && r.next() < COMMENTARY.DEFLECT_CHANCE_TIP) { t.add('abgefaelscht'); t.add('tip'); tip = true; }
       const v: Vars = { S: nm(x.shooter), P: nm(x.passer), G: nm(x.goalie), BL: nm(x.blocker) };
       if (x.nachschuss && n > 0) out.push({ kind: 'nachschuss', side: a, actor: x.shooter as string, text: say('zl.nachschuss', v, t) });
-      else if (x.passer && !tip) out.push({ kind: 'pass', side: a, actor: x.passer as string, opp: x.shooter as string, text: this.cm.say('sc.pass', t, { ...vars, ...v }) });
+      else if (x.passer && x.passer !== x.shooter && !tip) out.push({ kind: 'pass', side: a, actor: x.passer as string, opp: x.shooter as string, text: this.cm.say('sc.pass', t, { ...vars, ...v }) });
       const art = tip ? 'tip' : sz === 'linie' ? (r.next() < 0.8 ? 'schlagschuss' : 'handgelenk') : (sz === 'quer' || sz === 'slotpass') && r.next() < 0.6 ? 'direkt' : 'handgelenk';
-      out.push({ kind: 'schuss', side: a, actor: x.shooter as string, scene: sz ?? undefined, text: say(`zl.schuss.${art}`, v, t) });
+      out.push({ kind: 'schuss', side: a, actor: x.shooter as string, opp: (x.blocker ?? x.goalie) as string | undefined, scene: sz ?? undefined, outcome: art, text: say(`zl.schuss.${art}`, v, t) });
       if (x.ergebnis === 'geblockt' && ++blocks >= 2) t.add('blocked2');
       if ((x.xg as number ?? 0) >= COMMENTARY.SLOWMO_XG) t.add('hugeChance');
       const key = x.ergebnis === 'tor' ? (x.patzer ? 'zl.patzer' : 'zl.tor') : x.ergebnis === 'gehalten' ? 'zl.parade' : x.ergebnis === 'vorbei' ? 'zl.vorbei' : 'zl.geblockt';
