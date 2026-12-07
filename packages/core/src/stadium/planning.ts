@@ -84,7 +84,7 @@ export function beginSeasonStadium(club: Club): Club {
 }
 
 /** Darf das Catering-Modell sofort gewechselt werden? (vor dem ersten Heimspiel der Saison oder in der Sommerpause) */
-export function fanBaseChange(world: World, club: Club): { delta: number; reasons: string[] } {
+export function fanBaseChange(world: World, club: Club): { delta: number; reasons: string[]; parts?: [string, number][]; drift?: number } {
   const games = club.stadium.games.filter((g) => !g.playoffs);
   const reasons: string[] = [];
   if (!games.length) return { delta: 0, reasons };
@@ -110,7 +110,7 @@ export function fanBaseChange(world: World, club: Club): { delta: number; reason
   let delta = parts.reduce((t, [, v]) => t + v, 0) + drift;
   delta = r1(clamp(delta, -ST.FANBASE_MAX, ST.FANBASE_MAX));
   for (const [label, v] of parts) if (Math.abs(v) >= 0.3) reasons.push(`${label} ${v > 0 ? '+' : ''}${v.toFixed(1).replace('.', ',')}`);
-  return { delta, reasons };
+  return { delta, reasons, parts, drift };
 }
 
 /** Alte Spielstände und neue Welten: Platzaufteilung, Durchschnittspreis, Rivalen */
