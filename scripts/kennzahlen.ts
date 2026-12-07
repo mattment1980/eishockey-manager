@@ -40,7 +40,9 @@ for (const lv of [1, 2, 3]) {
   const reps = clubs.flatMap((c) => c.stadium.games);
   add(`edge${lv}`, `Liga ${lv}: Heimvorteil Ø`, avg(reps.map((g) => g.homeEdge)), 3, [0.035, 0.045]);
   add(`result${lv}`, `Liga ${lv}: Saisonergebnis Ø (T€)`, avg(clubs.map((c) => c.finances.ledger.reduce((t, m) => t + Object.values(m.items).reduce((a, b) => a + b, 0), 0))) / 1000, 0);
-  add(`pay${lv}`, `Liga ${lv}: Gehälter in % des Etats`, avg(clubs.map((c) => { const p = payrollOf(w, c.id); return (p.players + p.perks + p.staff) / c.finances.budget; })) * 100, 0);
+  // P-06 (Matthias 07.12.2026): am Umsatz der Saison (Einnahmen ohne Zuschüsse) statt am Etat (Planungsgröße)
+  const revenue = (c: (typeof clubs)[number]) => c.finances.ledger.reduce((t, m) => t + Object.entries(m.items).reduce((a, [k, v]) => a + (v > 0 && k !== 'subsidy' ? v : 0), 0), 0);
+  add(`payU${lv}`, `Liga ${lv}: Gehälter in % des Umsatzes`, avg(clubs.map((c) => { const p = payrollOf(w, c.id); return (p.players + p.perks + p.staff) / Math.max(1, revenue(c)); })) * 100, 0);
 }
 const playing = w.clubs.filter((c) => c.matchplan);
 const injuries = w.players.reduce((t, p) => t + p.injuries.filter((i) => i.date.startsWith(String(w.season)) || i.date.startsWith(String(w.season + 1))).length, 0);

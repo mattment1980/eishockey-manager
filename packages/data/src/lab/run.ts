@@ -5,7 +5,7 @@
  */
 import { advanceOffseason, offseasonPhase } from '../offseason.ts';
 import { generateWorld } from '../generator.ts';
-import { playDay, totalSeats, loanRates, venueUpkeep, OFFSEASON_PHASES, levelOfClub, teamStrength, toDisplay1, overall, ageOn, payrollOf, compOfLeague, regularTableOf, clubOf } from '@ehm/core';
+import { playDay, youthBelowMinimum, revenueOf, patronWealth, totalSeats, loanRates, venueUpkeep, OFFSEASON_PHASES, levelOfClub, teamStrength, toDisplay1, overall, ageOn, payrollOf, compOfLeague, regularTableOf, clubOf } from '@ehm/core';
 import type { World } from '@ehm/schema';
 import type { MatchPlayer } from '@ehm/core';
 import { enforcePolicies } from './policy.ts';
@@ -46,6 +46,8 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
     for (const lv of levels) strength0[lv] = clubsOf(w, lv).map((c) => { const v = toDisplay1(teamStrength(c.matchplan!, byId0)); clubStrength[c.id] = v; return v; });
     const faStart = { ge11: 0, ge9: 0 };
     for (const p of w.players) if (!p.contract && !p.youth) { const st = toDisplay1(overall(p)); if (st >= 11) faStart.ge11++; if (st >= 9) faStart.ge9++; }
+    const frozenIds = new Set<string>();
+    const patronGone0 = new Set(w.clubs.filter((c) => c.backer?.gone).map((c) => c.id));
     const levelAtStart = new Map(w.clubs.map((c) => [c.id, c.matchplan ? levelOfClub(w, c.id) : 0]));
 
     for (let i = 0; i < 400; i++) {
@@ -84,6 +86,8 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
         if (lv) L[lv].inj++;
       }
       w = r.world;
+      // P-06: Transfersperre (Konto unter der Kreditlinie) – Stichprobe am Monatsersten
+      if (w.date.endsWith('-01')) for (const c of w.clubs) if (c.matchplan && c.finances.frozen) frozenIds.add(c.id);
     }
 
     // Saisonende: Tabellen, Meister, Finanzen
@@ -128,7 +132,10 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
           opRent: vv?.operatorRent ?? 0,
           items: Object.fromEntries(['sales', 'marketing', 'fancare', 'office', 'mediaTeam', 'mediaOwn', 'security', 'gameday', 'travel', 'equipment', 'fines', 'merch', 'youth', 'fees', 'arena'].map((k) => [k, Math.round(items[k] ?? 0)])),
         } : null;
-        clubsOut.push({ biz, venue, id: c.id, lv, rank: row + 1, of: rows.length, ppg: rr ? rr.pts / Math.max(1, rr.gp) : 0, balance: c.finances.balance, result: ci - ce, income: ci, strength: clubStrength[c.id] ?? null, budget: c.finances.budget, youth: c.investments.youth, fill: venue?.fill ?? null, fans: c.fanBase, frame: c.finances.salaryBudget, payroll: pr.players + pr.staff, strat: null, champion: champs.includes(c.id), restructuring: !!c.finances.restructuring });
+        clubsOut.push({ biz, venue, id: c.id, lv, rank: row + 1, of: rows.length, ppg: rr ? rr.pts / Math.max(1, rr.gp) : 0, balance: c.finances.balance, result: ci - ce, income: ci, strength: clubStrength[c.id] ?? null, budget: c.finances.budget, youth: c.investments.youth, fill: venue?.fill ?? null, fans: c.fanBase, frame: c.finances.salaryBudget, payroll: pr.players + pr.staff, strat: null, champion: champs.includes(c.id), restructuring: !!c.finances.restructuring,
+          // P-06: Transfersperre in der Saison, Jugend unter dem Mindestbetrag (keine neuen Talente), Mäzen
+          frozen: frozenIds.has(c.id), youthLow: c.finances.balance < 0 || youthBelowMinimum(c, w.season), revenue: revenueOf(c),
+          patron: c.profile === 'patron' ? { wealth: patronWealth(c), grant: c.backer.grant, asks: (c.backer.asks ?? []).filter((a) => a.date >= `${seasonNo}-08-01`).length, gone: !!c.backer.gone && !patronGone0.has(c.id) } : null });
       }
       const g = L[lv];
       const fs = g.fit.sort((x, y) => x - y);

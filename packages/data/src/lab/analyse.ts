@@ -175,6 +175,34 @@ export function stufe1(basis: Run[]): { ziele: Row[]; verlauf: Row[]; sommer: Ro
     ['Markt', 'Wechsel nach unten (Stärke ≥ 12,5, unter 30) pro Sommer', '', 'alle Ligen', mean(allS.map((s) => s.moves.filter(([f, t, st, age]) => t > f && st >= 12.5 && age < 30).length)), 'höchstens 1', 'Info', ''],
     ['Spieler', 'Vereinslose ab Stärke 11 zum Saisonstart', '', 'alle Ligen', mean(allS.map((s) => s.faStart.ge11)), 'Info', 'Info', ''],
   ];
+  // P-06 (Matthias 07.12.2026): Beobachtungen der Wirtschaft auf realen Daten – Ziele als Vorschlag, noch nicht abgestimmt
+  {
+    type C = { lv: number; balance: number; income: number; revenue?: number; frozen?: boolean; youthLow?: boolean; patron?: { gone: boolean; asks: number; grant: number } | null };
+    const per10 = (n: number[]) => (mean(n) * 10) / Math.max(1, basis[0]?.data.length ?? 10);
+    const forced = basis.map((r) => r.data.reduce((t, s) => t + s.events.filter((e) => e.startsWith('Zwangsabstieg')).length, 0));
+    const gone = basis.map((r) => r.data.reduce((t, s) => t + (s.clubs as C[]).filter((c) => c.patron?.gone).length, 0));
+    const fz = per10(forced), gz = per10(gone);
+    extra.push(
+      ['Finanzen', 'Zwangsabstiege pro Welt (je 10 Saisons)', '', 'alle Ligen', fz, 'höchstens 1', fz <= 1 ? 'grün' : fz <= 2 ? 'gelb' : 'rot', `je Welt: ${forced.join(', ')}`],
+      ['Finanzen', 'Mäzen steigt aus, pro Welt (je 10 Saisons)', '', 'alle Ligen', gz, 'höchstens 1', gz <= 1 ? 'grün' : gz <= 2 ? 'gelb' : 'rot', 'Vorschlag P-06'],
+    );
+    for (const lv of LV) {
+      const cl = basis.flatMap((r) => r.data.slice(1).flatMap((s) => (s.clubs as C[]).filter((c) => c.lv === lv)));
+      if (!cl.length) continue;
+      const share = (f: (c: C) => boolean | undefined) => (100 * cl.filter((c) => f(c)).length) / cl.length;
+      const ratio = cl.map((c) => (100 * c.balance) / Math.max(1, c.revenue ?? c.income)).sort((a, b) => a - b);
+      const med = ratio[Math.floor(ratio.length / 2)], p10 = ratio[Math.floor(ratio.length * 0.1)];
+      const fr = share((c) => c.frozen), yl = share((c) => c.youthLow);
+      const pat = cl.filter((c) => c.patron);
+      const amp = (v: number, lo: number, hi: number) => (v >= lo && v <= hi ? 'grün' : v >= lo - (hi - lo) * 0.5 && v <= hi + (hi - lo) * 0.5 ? 'gelb' : 'rot');
+      extra.push(
+        ['Finanzen', 'Vereine mit Transfersperre in der Saison (Anteil, ab Saison 2)', '%', `Liga ${lv}`, fr, 'höchstens 10', fr <= 10 ? 'grün' : fr <= 15 ? 'gelb' : 'rot', 'Vorschlag P-06'],
+        ['Finanzen', 'Vereine ohne neue Talente (Konto im Minus oder Jugend unter Mindestbetrag)', '%', `Liga ${lv}`, yl, 'höchstens 10', yl <= 10 ? 'grün' : yl <= 15 ? 'gelb' : 'rot', 'Richtwert P-06'],
+        ['Finanzen', 'Kontostand Saisonende in % vom Umsatz (Median)', '%', `Liga ${lv}`, med, '5 bis 20', amp(med, 5, 20), `unteres Zehntel ${p10?.toFixed(1)} %`],
+        ['Finanzen', 'Mäzen: Bitten je Mäzen-Verein und Saison', '', `Liga ${lv}`, pat.length ? mean(pat.map((c) => c.patron!.asks)) : NaN, 'Info', 'Info', pat.length ? `Ø Zuschuss ${Math.round(mean(pat.map((c) => c.patron!.grant)) / 1000)} T€` : ''],
+      );
+    }
+  }
   for (const e of extra) ziele.push(e as (string | number | null)[]);
 
   return { ziele, verlauf, sommer };
