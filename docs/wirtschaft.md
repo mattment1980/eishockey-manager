@@ -2,6 +2,17 @@
 
 Stand: 30.11.2026 · **Deployment 3 von 3 – alle online** (Wirtschafts-Block vor dem Test abgeschlossen) (Arbeitsplan im Claude-Projekt `arbeitsplan-wirtschaft.md`, Konzept `wirtschaft-marktwert.md`) · Stadion und Zuschauer: `stadion.md`, Sponsoren: `sponsoring.md`
 
+## Wirtschaft auf realen Daten (P-06, Matthias 07.12.2026) – gilt vor älteren Abschnitten
+
+- **Grundsatz:** Der Etat ist nur Planungsgrundlage (darf auf 0 geplant werden); Entscheidungen und Schwellen hängen an realen Daten. Maßstab ist der **Umsatz** `revenueOf(club)` – Einnahmen der letzten Abschlussbilanz ohne Zuschüsse, ohne Vorsaison die geplanten Einnahmen. Keine Hilfsgrößen ohne Rücksprache (`docs/entscheidungen.md`).
+- **Kreditlinie** = Umsatz × `DEBT.CREDIT_LINE` (Typ); Etatkürzung höchstens `CARRY_MAX` × Umsatz; Kreditgrenze beim Hallenbau, KI-Hallenbau, Notbremse, Winter-Überschuss und Marktvorsicht ebenfalls am Umsatz.
+- **Sanierungsfall:** Kontostand am Saisonende < 0 **und** Aussicht auf die neue Saison mit den bestehenden Verträgen < 0 (`nextSeasonOutlook`: Kontostand + erwartete Einnahmen − Gehälter × (1 + Sozialabgaben) − übrige Kosten). Tiefe = Minus ÷ Umsatz.
+- **Vorstand, Finanznote:** (Ergebnis − Planergebnis) ÷ Einnahmen; Plan eingehalten = gut, übertroffen = sehr gut (`BOARD.FINANCE`).
+- **Mäzen:** Vermögen je Verein fest (Millionär / Multimillionär / Milliardär, `BACKER.WEALTH`), sichtbar unter Geldgeber. Zuschuss = GRANT × Etatfaktor der Liga × (0,75 + Stimmung/200). Bitte mit freiem Betrag, einmal im Monat; Schwelle = CAP × Liga × `PATRON_FREE` × (0,5 + Stimmung/100); darunter Stimmung −(3 + 9 × Anteil an der Schwelle), darüber oder über dem Jahresbudget (CAP × Liga, rollierend 12 Monate) Stimmung −15 und kein Geld.
+- **Abgaben:** keine Ligaumlage mehr – feste Liga-Lizenzgebühr `COSTS.LICENSE`; Verwaltung ohne Etat-Anteil (`ADMIN.LEAGUE` + Verträge + Umsatz × Stufe).
+- **Jugend:** Kostenziel = Umsatz × `YOUTH_SHARE` × Typ; Mindestbetrag `YOUTH_MIN` × Ziel. Darunter oder bei Konto im Minus keine neuen Talente. Gedachter KI-Nachwuchstrainer nach den Akademiekosten (`ACADEMY.VIRTUAL_REF`), Staff beim Weltaufbau nach Gehaltsrahmen (`STAFF_QUALITY.FRAME_REF`).
+- **Sponsoren:** Ligaklausel je Vertrag (`adjust` / `leagueOnly` / `none`, `sponsoring.md`); beim Ligawechsel keine Etat-Umrechnung mehr.
+
 ## Entscheidungen Matthias (30.11.2026)
 
 1. Vereine sollen **nur knapp im Plus** sein (Ziel 0 bis +2 % der Einnahmen), nicht +1 Mio. € pro Saison.
@@ -65,10 +76,10 @@ Angebot = **Marktwert** × Anteil der Fläche × Stimmung der Partner (Sponsoren
 
 | Vereinstyp | Geldgeber | Regel |
 |---|---|---|
-| Mäzen | fester Zuschuss | 11 % des **Durchschnittsetats der Liga** × (0,75 + Mäzen-Stimmung/200) – gleicht so einen kleinen Standort aus; ist Teil der erwarteten Einnahmen (Etat), monatlich gebucht („Zuschüsse“) |
-| Mäzen | um Geld bitten | einmal je Saison, 7 % des Etats; Chance 35 % ± Stimmung, +15 % bei Konto im Minus; Ja kostet 12, Nein 6 Stimmung |
+| Mäzen | fester Zuschuss | Vermögensstufe × Etatfaktor der Liga × (0,75 + Mäzen-Stimmung/200) (P-06, Ø wie früher 11 % des Ligaschnitts); Teil der erwarteten Einnahmen, monatlich gebucht („Zuschüsse“) |
+| Mäzen | um Geld bitten | P-06: freier Betrag, einmal im Monat; bis zur Schwelle sicher, darüber nichts (siehe oben) |
 | Mäzen | Stimmung | je Saison nach Vorstandsvertrauen ±10, Rückkehr Richtung 60; **unter 20 steigt er aus** (Zuschuss entfällt dauerhaft) |
-| Konzern | Konzernzuschuss | einmal je Saison 8 % des Etats, Chance 80 % (weniger bei geringem Vertrauen), kostet 8 Vertrauen (Nein: 3) |
+| Konzern | Konzernzuschuss | einmal je Saison 8 % des Umsatzes der Vorsaison, Chance 80 % (weniger bei geringem Vertrauen), kostet 8 Vertrauen (Nein: 3) |
 | Tradition | Spendenaufruf | nur bei Konto im Minus, einmal je Saison: Fanbasis × 1.800 € × Loyalität der treuen Fans / 50 × Etatfaktor der Liga; Fanstimmung −3 |
 | Ausbildung, Aufsteiger | toleranter Vorstand | Vertrauensverlust durch Schulden halbiert |
 
@@ -100,9 +111,9 @@ Stadtbild (eigenes Bild `city/<stadt>` oder nach Größe `city/typ-grossstadt|mi
 | Stufe | Auslöser | Folge |
 |---|---|---|
 | 1 | Konto im Minus (Monatsabschluss) | Zinsen 8 %/Jahr monatlich (`interest`), −2 % Vorstandsvertrauen je Monat |
-| 2 | Konto unter der **Kreditlinie** (Anteil am Etat je Vereinstyp: Konzern 6 %, Ausbildung/Aufsteiger 8 %, Tradition 10 %, Mäzen 12 %) | **Transfersperre** für neue Spieler (nur Verlängerungen), −4 % Vertrauen je Monat; Nachricht bei Beginn und Ende |
+| 2 | Konto unter der **Kreditlinie** (Anteil am Umsatz der Vorsaison je Vereinstyp: Konzern 6 %, Ausbildung/Aufsteiger 8 %, Tradition 10 %, Mäzen 12 %) | **Transfersperre** für neue Spieler (nur Verlängerungen), −4 % Vertrauen je Monat; Nachricht bei Beginn und Ende |
 | 3 | Saisonende im Minus | Ausgaben der neuen Saison um den Fehlbetrag gekürzt (höchstens 25 % des Etats); Finanznote der Saisonbilanz höchstens „schwach“ |
-| 4 | Saisonbilanz (Anfang Mai) unter −15 % des Etats | **Sanierungsfall** (siehe unten); Finanznote „mangelhaft“ |
+| 4 | Saisonende im Minus und Aussicht auf die neue Saison mit bestehenden Verträgen ebenfalls im Minus (P-06) | **Sanierungsfall** (siehe unten); Finanznote „mangelhaft“ |
 
 ### Sanierungsfall (`core/restructuring.ts`)
 

@@ -28,7 +28,8 @@ describe('Markt und Verträge', () => {
   });
   it('zu niedriges Angebot führt zu Forderung und irgendwann zum Abbruch', () => {
     const { w, me } = base();
-    const fa = w.players.find((p) => !p.contract)!;
+    // ein Vereinsloser mit spürbarer Gehaltsvorstellung (bei Mindestgehältern zählt Geld kaum)
+    const fa = w.players.filter((p) => !p.contract).sort((a, b) => expectedSalary(w, b) - expectedSalary(w, a) || a.id.localeCompare(b.id))[0];
     let world = w;
     const kinds: string[] = [];
     for (let i = 0; i < 4; i++) {

@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-07). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-06, K-09, I-35, B-03, A-19, O-25, T-08.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-07, K-09, I-35, B-03, A-25, O-26, T-08.
 
 ## Releases
 
@@ -14,7 +14,14 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
 
 ### Now
 
-*– leer –*
+- **P-06** Wirtschaft auf realen Daten: Etat nur noch Planungsgrundlage, Hilfsgrößen ersetzt (Grundprinzipien Wirtschaft 07.12.2026) · L · A ▶ — umgesetzt und geprüft; Deploy auf Matthias' Wort, dann Sichtungslauf Wirtschaft (separat anstoßen) *(Claude)*
+  - **A-18** Finanzen › GuV: jede Position aufklappbar (+ davor), darunter die Details der Berechnung (z. B. Zuschauer je Spiel × Preis, einzelne Sponsoren, Gehälter je Gruppe) · M · A ✓ — umgesetzt auf p06-wirtschaft-real; mit P-06 deployen *(Claude)*
+  - **A-19** Umsatz der Vorsaison als Maßstab statt Etat: Kreditlinie, KI-Hallenbau (Reserve, Kredit, Neubau), KI-Schwellen (Notbremse, Winter-Überschuss, Marktvorsicht), Kreditgrenze beim Ausbau · S–M · A ✓ — umgesetzt auf p06-wirtschaft-real; mit P-06 deployen *(Claude)*
+  - **A-20** Sanierungsfall nur bei negativem Kontostand und negativer Hochrechnung mit realen Gehältern; Vorstandsnote Finanzen gegen den Plan (eingehalten = gut, übertroffen = sehr gut) · S–M · A ✓ — umgesetzt auf p06-wirtschaft-real; mit P-06 deployen *(Claude)*
+  - **A-21** Mäzen mit eigenem Vermögen (Millionär … Milliardär, im Verein sichtbar): Grundzuschuss aus Vermögen und Stimmung; Bitte mit freiem Betrag, Schwelle und Jahresobergrenze; Konzernzuschuss am Umsatz · S–M · A ✓ — umgesetzt auf p06-wirtschaft-real; mit P-06 deployen *(Claude)*
+  - **A-22** Ligaabgabe in feste Liga-Lizenzgebühr; Verwaltungskosten ohne Etat-Anteil (feste Größen, Geschäftsstelle, Stadion) · S–M · A ✓ — umgesetzt auf p06-wirtschaft-real; mit P-06 deployen *(Claude)*
+  - **A-23** Jugend: Ziel- und Mindestbetrag am Umsatz, unter Mindestbetrag keine neuen Talente; Staff-Qualität nach Gehaltsrahmen statt Etat; gedachter KI-Nachwuchstrainer nach den tatsächlichen Akademiekosten statt nach Etat (Variante b) · S–M · A ✓ — umgesetzt auf p06-wirtschaft-real; mit P-06 deployen *(Claude)*
+  - **A-24** Sponsorverträge mit verhandelbarer Ligaklausel (Anpassung ans Liganiveau / gilt nur für die Liga / keine); pauschale Etat-Umrechnung beim Ligawechsel entfällt · S–M · A ✓ — umgesetzt auf p06-wirtschaft-real; mit P-06 deployen *(Claude)*
 
 ### Next
 
@@ -41,6 +48,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
   - **O-10** Kalibrierung: klarer Favorit 70 %, Überzahlquote 16,4 % knapp unter Richtwert · B — Zielwert eingefroren (Matthias 07.12.2026): +1 Stärkepunkt 64–66 %, +3: 85–88 %; Messung 66,6/65,9/65,6 % – im Spiel beobachten, Duellschärfe nicht senken *(Claude (Kalibrierung))*
   - **O-22** Liga 3: zu viele Kantersiege (10+ Tore ≈ 12 % statt ≤ 8 %), unempfindlich gegen Spielstandseffekt, Duellschärfe und Kantersieg-Bremse · B — nach dem Bestätigungslauf untersuchen (vermutlich Stärkespreizung der Oberliga-Kader); Matthias: klare Kluft in der Oberliga ist in Ordnung *(Claude (Kalibrierung))*
   - **O-24** K-08 Statistik: Schussversuche (≈ 70 je Team) und Schüsse vorbei (≈ 26) deutlich höher als in echten Ligen; Tore, Schüsse aufs Tor und Blocks im Ziel · S · B ✔ — – (Zählung ab xG 0,075: 55 Versuche/30 Schüsse je Team wie NHL-Schnitt; Matthias 07.12.2026: so lassen) *(Claude (Kalibrierung))*
+  - **O-25** Aufsteiger halten die Klasse: mit K-08 und P-06 beobachten; ggf. statt der Stufen 35/70 % niedrigere Sponsorenangebote mangels Ligahistorie · S · B — im Sichtungslauf Wirtschaft messen (promoSurvive) *(Claude (Kalibrierung))*
 
 - **T-02** Balancing Block 2: Fitness und Verletzungen · M · A ⏸ T-01 — nach T-01 starten; vorher (nach Einbau K-08) Balancing-Plan für T-02 bis T-06 auf die neue Engine umschreiben und Matthias vorlegen: Würfel-Ergebnisse neu eichen, Ausgangsmessung Verletzungen/Ermüdung neu, Zielwerte und Läufe je Block (OK Matthias 06.12.2026) *(Claude (Kalibrierung))*
   - **O-14** Verletzungen je Team +1,8 seit Tagesschritt (Vorbereitungswochen trainiert) · A — ggf. Trainingsbelastung in der Vorbereitung senken *(Claude (Kalibrierung))*
@@ -132,7 +140,6 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 
 | Kennung | Titel | Prio | Größe | Status | Nächster Schritt | Wer | Blockiert | alt |
 |---|---|---|---|---|---|---|---|---|
-| A-18 | Finanzen › GuV: jede Position aufklappbar (+ davor), darunter die Details der Berechnung (z. B. Zuschauer je Spiel × Preis, einzelne Sponsoren, Gehälter je Gruppe) | B? | M | neu | Triage mit Matthias; welche Details je Position, dann ins nächste Sammelpaket | Claude |  |  |
 | A-03 | Stadtbilder für die 26 Oberliga-Städte (bis dahin Typ-Bilder) | C | S | neu | zurückgestellt (Matthias 06.12.2026), aus P-05 genommen; Einbau, sobald Bilder da | Claude | Matthias | G-07 |
 | A-05 | Sound-Paket 2 | C | S | neu | Sounds erzeugen (zurückgestellt; Liste und Prompts erst auf Zuruf); Einbau über sound.ts | Matthias | Matthias | G-03 |
 | A-08 | Feste Zahlen aus Engine, Entwicklung, Spielerpräferenzen, Training, Weltgenerator nach config/ | C | M | neu | nur nebenbei, wenn der Wert ohnehin angefasst wird | Claude |  | X-04 |

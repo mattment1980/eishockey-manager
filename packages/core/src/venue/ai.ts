@@ -2,6 +2,7 @@
  * KI-Ausbau der Halle (S-02a, Regeln abgenickt von Matthias 03.12.2026): einmal je Sommer bei der Saisonbilanz.
  * Nutzt dieselben Bauangebote und Prüfungen wie der Manager (`venueOptions`, `orderVenueBuild`). Stellschrauben `AI_VENUE`.
  */
+import { revenueOf } from '../ledger.ts';
 import { clubOf } from '../update.ts';
 import { policyOf } from '../policy.ts';
 import type { Club, HomeGameReport, Stand, World } from '@ehm/schema';
@@ -26,8 +27,10 @@ function fundingFor(world: World, club: Club, o: VenueOption): Funding | null {
   if (o.operatorOnly) return operatorAnswer(club, o) ? null : 'operator';
   const f = club.finances;
   if (f.balance < 0 || f.carry > 0 || f.frozen || f.restructuring) return null;
-  if (f.balance - o.cost >= f.budget * A.RESERVE) return 'cash';
-  const limit = (o.group === 'arena' ? V.LOAN_MAX_ARENA : A.LOAN_SHARE) * f.budget;
+  // Maßstab Umsatz (P-06), nicht der Etat
+  const rev = revenueOf(club);
+  if (f.balance - o.cost >= rev * A.RESERVE) return 'cash';
+  const limit = (o.group === 'arena' ? V.LOAN_MAX_ARENA : A.LOAN_SHARE) * rev;
   return loanRates(club.venue, world.season) + annuity(o.cost, o.years) <= limit ? 'loan' : null;
 }
 
@@ -53,7 +56,7 @@ export function aiVenueWishes(world: World, club: Club, rng: Rng): VenueOption[]
         .sort((a, b) => (a.key.includes(':lower:') ? 0 : 1) - (b.key.includes(':lower:') ? 0 : 1) || a.cost - b.cost);
       if (blocks[0]) wishes.push(blocks[0]);
       // Neubau, wenn kein Platz mehr ist und die Halle fast immer voll
-      else if (soldOut >= A.NEW_SOLDOUT && club.finances.balance > club.finances.budget * A.NEW_BALANCE && rng.chance(A.NEW_CHANCE)) {
+      else if (soldOut >= A.NEW_SOLDOUT && club.finances.balance > revenueOf(club) * A.NEW_BALANCE && rng.chance(A.NEW_CHANCE)) {
         const next = opts.filter((o) => o.key.startsWith('newArena:') && o.seats > 0).sort((a, b) => a.seats - b.seats)[0];
         if (next) wishes.push(next);
       }
@@ -81,7 +84,7 @@ export function aiVenueWishes(world: World, club: Club, rng: Rng): VenueOption[]
     if (k) wishes.push(k);
   }
   // 3. Geld übrig: Räume in fester Reihenfolge bis zur Höchststufe der Liga
-  if (club.finances.balance > club.finances.budget * A.SPARE) {
+  if (club.finances.balance > revenueOf(club) * A.SPARE) {
     const capLv = A.ROOM_CAP[level] ?? 1;
     for (const r of A.ROOM_ORDER) {
       const key = r === 'comfort' ? 'comfort' : `facility:${r}`;

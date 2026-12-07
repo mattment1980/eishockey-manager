@@ -6,6 +6,7 @@
  */
 import type { Club, News, Player, World } from '@ehm/schema';
 import { DEBT } from './config/economy.ts';
+import { revenueOf } from './ledger.ts';
 import { contractCost } from './market/labels.ts';
 import { marketSalary } from './market/valuation.ts';
 import { refreshLineup } from './market/offers.ts';
@@ -32,20 +33,24 @@ export function payrollFor(world: World, clubId: string, season: number): number
   return sum;
 }
 
-/** Sanierungsziel: Gehaltsrahmen minus Kürzung je nach Tiefe des Minus */
+/** Sanierungsziel: Gehaltsrahmen minus Kürzung je nach Tiefe des Minus (gemessen am Umsatz der Vorsaison, P-06) */
 export function restructureTarget(club: Club): number {
-  const depth = -club.finances.balance / Math.max(1, club.finances.budget);
+  const depth = -club.finances.balance / revenueOf(club);
   const cut = clamp(depth * DEBT.CUT_PER_DEBT, DEBT.CUT_MIN, DEBT.CUT_MAX);
   return Math.round((club.finances.salaryBudget * (1 - cut)) / 10_000) * 10_000;
 }
 
-/** Saisonbilanz: Sanierungsauflage für alle Vereine tief im Minus (Saison = neue Saison) */
-export function openRestructuring(world: World, newSeason: number): World {
+/**
+ * Saisonbilanz: Sanierungsauflage (Saison = neue Saison). P-06 (Matthias 07.12.2026): Sanierungsfall ist, wer im Minus steht und
+ * auch mit der Planung der neuen Saison – erwartete Einnahmen gegen die realen Gehälter der bestehenden Verträge – nicht herauskommt.
+ * `isCase` liefert der Ablauf der Sommerpause (data/offseason.ts, nextSeasonOutlook); ohne Angabe genügt das Minus.
+ */
+export function openRestructuring(world: World, newSeason: number, isCase: (c: Club) => boolean = (c) => c.finances.balance < 0): World {
   const news: News[] = [];
   const clubs = world.clubs.map((c) => {
-    if (!c.matchplan || c.finances.balance >= -c.finances.budget * DEBT.RESTRUCTURE_FROM) return c;
+    if (!c.matchplan || c.finances.balance >= 0 || !isCase(c)) return c;
     const target = restructureTarget(c);
-    if (isHuman(c)) news.push({ date: world.date, kind: 'info', mine: true, topic: 'finance.restructuring', text: `Sanierungsfall: ${c.name} steht mit ${fmtK(c.finances.balance, true)} tief im Minus. Bis zum Saisonwechsel müssen die Gehälter der neuen Saison unter ${fmtK(target)} sinken – sonst droht der Zwangsabstieg. Spielern kannst du in der Kaderplanung eine kostenlose Vertragsauflösung anbieten.` });
+    if (isHuman(c)) news.push({ date: world.date, kind: 'info', mine: true, topic: 'finance.restructuring', text: `Sanierungsfall: ${c.name} steht mit ${fmtK(c.finances.balance, true)} im Minus, und mit den bestehenden Verträgen kommt der Verein auch in der neuen Saison nicht heraus. Bis zum Saisonwechsel müssen die Gehälter der neuen Saison unter ${fmtK(target)} sinken – sonst droht der Zwangsabstieg. Spielern kannst du in der Kaderplanung eine kostenlose Vertragsauflösung anbieten.` });
     return { ...c, finances: { ...c.finances, restructuring: { season: newSeason, target, asked: [] } } };
   });
   return addNews({ ...world, clubs }, news);

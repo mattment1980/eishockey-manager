@@ -42,17 +42,18 @@ describe('Personalnot (S-16)', () => {
   it('viele Ausfälle und kein Torhüter: Nachwuchs füllt, Stärke im Bereich der Investition, nie im Kader und ohne Statistik', () => {
     const w = thin(base, clubId, 6, 0);
     const t = matchInputFor(w, fixture).home;
-    const temps = t.players.filter((p) => isTemp(p.id));
+    // Helfer = echte U20-Spieler des eigenen Nachwuchses (S-27, zuerst) oder Platzhalter
+    const temps = t.players.filter((p) => isTemp(p.id) || (p.youthClub === clubId && !p.contract));
     expect(temps.length).toBe(15 - 6 + 2);
     const [lo, hi] = SHORTAGE.TEMP_STRENGTH[w.clubs.find((c) => c.id === clubId)!.investments?.youth ?? 'normal'];
-    for (const p of temps) { const s = toDisplay(overall(p)); expect(s).toBeGreaterThanOrEqual(lo - 0.5); expect(s).toBeLessThanOrEqual(hi + 0.5); }
-    expect(isTemp(t.plan.goalies[0])).toBe(true);
+    for (const p of temps.filter((x) => isTemp(x.id))) { const s = toDisplay(overall(p)); expect(s).toBeGreaterThanOrEqual(lo - 0.5); expect(s).toBeLessThanOrEqual(hi + 0.5); }
+    expect(temps.some((p) => p.id === t.plan.goalies[0])).toBe(true);
     const after = playDay(w).world;
     expect(after.players.some((p) => isTemp(p.id))).toBe(false);
     const comp = after.competitions.find((c) => c.fixtures.some((f) => f.id === fixture.id))!;
     expect(Object.keys(comp.stats.regular).some(isTemp)).toBe(false);
     const r = comp.fixtures.find((f) => f.id === fixture.id)!.result!;
-    expect(r.nw?.length).toBe(temps.length);
+    expect(r.nw?.length ?? 0).toBe(temps.filter((p) => isTemp(p.id)).length);
     expect(r.stars?.some((s) => isTemp(s.p))).toBe(false);
   });
 

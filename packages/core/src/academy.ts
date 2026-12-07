@@ -4,6 +4,7 @@
  * Spieltag und Oberfläche genutzt. Spieler erzeugt `data/academy.ts`; Nachwuchsligen `youthLeague.ts`.
  * Konzept: Projekt `jugendarbeit.md`, Stellschrauben `config/youth.ts`.
  */
+import { revenueOf } from './ledger.ts';
 import type { BasisTeam, LeagueTeam, Club, ClubAcademy, EquipmentLevel, Housing, Player, Staff, TeamStrength, World, YouthBreadth, YouthFocus, YouthTeam } from '@ehm/schema';
 import { Rng } from './rng.ts';
 import { HousingSchema } from '@ehm/schema';
@@ -63,7 +64,7 @@ export const inflowIndex = (club: Club) => clamp(1 + ((poolPerYear(club) - 4) / 
 export function talentIndex(world: World, club: Club): number {
   const scouts = youthScouts(world, club.id);
   const ai = !isHuman(club);
-  const best = ai ? virtualStaff(club) : scouts[0] ? toDisplay(scouts[0].ratings.scouting) : 0;
+  const best = ai ? virtualStaff(world, club) : scouts[0] ? toDisplay(scouts[0].ratings.scouting) : 0;
   const extra = ai ? 0 : Math.max(0, scouts.length - 1) * A.SCOUT_EXTRA;
   return clamp(A.TALENT_BASE + best * A.SCOUT_WEIGHT + extra + club.academy.reputation * A.REP_WEIGHT + A.TALENT_HOUSING[club.academy.housing], 1, 20);
 }
@@ -75,14 +76,16 @@ export const exceptionalChance = (talent: number) => A.EXCEPT_MIN + ((talent - 1
 
 /**
  * KI-Vereine führen keine einzelnen Nachwuchstrainer und Jugendscouts (kein Mehraufwand im Staff-Gehalt):
- * stattdessen ein gedachter Trainer/Scout in der Qualität, die sich der Verein leisten kann (wie beim Weltaufbau).
+ * stattdessen ein gedachter Trainer/Scout. P-06 (Matthias 07.12.2026, Variante b): seine Qualität folgt dem, was der Verein
+ * tatsächlich für die Akademie ausgibt (A.VIRTUAL_REF € ≈ Grundqualität, je Verdopplung wie beim Staff), nicht mehr dem Etat.
  */
-export const virtualStaff = (club: Club) => clamp((STAFF_QUALITY.BASE + STAFF_QUALITY.PER_DOUBLING * Math.log2(Math.max(0.3, club.finances.budget / 1e6))) / 10, 4, 15);
+export const virtualStaff = (world: World, club: Club) =>
+  clamp((STAFF_QUALITY.BASE + STAFF_QUALITY.PER_DOUBLING * Math.log2(Math.max(0.3, academyCost(club, world.season).total / A.VIRTUAL_REF))) / 10, 4, 15);
 
 /** Faktor Nachwuchstrainer eines Teams */
 export function coachFactor(world: World, clubId: string, team: YouthTeam | 'basis'): number {
   const club = clubOf(world, clubId);
-  if (club && !isHuman(club)) return A.COACH_BASE + (virtualStaff(club) / 20) * A.COACH_SPAN;
+  if (club && !isHuman(club)) return A.COACH_BASE + (virtualStaff(world, club) / 20) * A.COACH_SPAN;
   const c = coachOf(world, clubId, team);
   return c ? A.COACH_BASE + (toDisplay(c.ratings.development) / 20) * A.COACH_SPAN : A.COACH_NONE;
 }
@@ -176,8 +179,15 @@ export function academyCost(club: Club, season: number): AcademyCost {
   return { basis, teams, helpers, rinks, housing, center, equipment, loans, total: basis + teams + helpers + rinks + housing + center + equipment + loans };
 }
 
-/** Bisheriges Kostenziel der Jugend (Anteil am Etat × Vereinstyp) – Maßstab für die KI und die Startausstattung */
-export const youthTarget = (club: Club) => club.finances.budget * COSTS.YOUTH_SHARE * COSTS.YOUTH_PROFILE[club.profile];
+/** Kostenziel der Jugend (Anteil am Umsatz der Vorsaison × Vereinstyp, P-06) – Maßstab für die KI und die Startausstattung */
+export const youthTarget = (club: Club) => revenueOf(club) * COSTS.YOUTH_SHARE * COSTS.YOUTH_PROFILE[club.profile];
+
+/**
+ * Mindestbetrag der Jugendarbeit (P-06, Matthias 07.12.2026): YOUTH_MIN × Kostenziel. Wer im Sommer weniger für die Akademie
+ * ausgibt (bei der KI: Konto im Minus), bekommt in diesem Jahr keine neuen Talente.
+ */
+export const youthMinimum = (club: Club) => youthTarget(club) * COSTS.YOUTH_MIN;
+export const youthBelowMinimum = (club: Club, season: number) => academyCost(club, season).total < youthMinimum(club);
 
 // ── Bauten ─────────────────────────────────────────────────────────────────
 

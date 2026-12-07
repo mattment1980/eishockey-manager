@@ -240,16 +240,24 @@ function newSeasonWorld(t: Transition, players: Player[]): World {
 function applyLeagueMoves(t: Transition, w0: World): World {
   const { next, rng, gen, human, clubName, say, failed, lg, bankrupt, stepFactor, levelOf, toRegional } = t;
   let w = w0;
+  // Ligaklausel „nur diese Liga“ (P-06): Hinweis an den Manager, welche Verträge mit dem Ligawechsel enden
+  for (const c of w.clubs) {
+    if (!human.has(c.id) || lg.league.get(c.id) === c.leagueId || toRegional.has(c.id)) continue;
+    const ending = c.sponsors.deals.filter((d) => d.leagueClause === 'leagueOnly').map((d) => d.name);
+    if (ending.length) say(`Ligawechsel: Die Verträge mit ${ending.join(', ')} galten nur für die bisherige Liga und enden jetzt.`, true);
+  }
   // Ligen setzen, Regionalliga-Absteiger ohne Personal, neue Vereine aus der Regionalliga
   w = {
     ...w,
     clubs: w.clubs.map((c) => (lg.league.get(c.id) !== c.leagueId ? { ...c, leagueId: lg.league.get(c.id) ?? c.leagueId, rivals: [],
       // Lizenzauflagen der Halle (S-02b): nach einem Aufstieg Zeit bis zum Ende der ersten Saison in der neuen Liga
       venue: levelOf(lg.league.get(c.id) ?? c.leagueId) < levelOf(c.leagueId) ? { ...c.venue, licenceUntil: next } : c.venue,
-      // Etat folgt dem Niveau der neuen Liga
-      finances: { ...c.finances, budget: Math.round((c.finances.budget * stepFactor(c.leagueId, lg.league.get(c.id))) / 10_000) * 10_000 }, matchplan: toRegional.has(c.id) ? null : c.matchplan, controller: toRegional.has(c.id) ? { type: 'ai' as const } : c.controller,
-      // Ligaklausel: laufende Sponsorenverträge folgen dem Niveau der neuen Liga (sonst fehlt Aufsteigern fast der ganze Etat)
-      sponsors: toRegional.has(c.id) ? { ...c.sponsors, deals: [], offers: [] } : { ...c.sponsors, deals: c.sponsors.deals.map((d) => ({ ...d, base: Math.round((d.base * stepFactor(c.leagueId, lg.league.get(c.id))) / 1000) * 1000 })), offers: [] } } : c)),
+      // Etat: keine pauschale Umrechnung mehr (P-06) – die Saisonplanung zum Saisonstart rechnet ihn aus den Einnahmen der neuen Liga
+      matchplan: toRegional.has(c.id) ? null : c.matchplan, controller: toRegional.has(c.id) ? { type: 'ai' as const } : c.controller,
+      // Ligaklausel je Vertrag (P-06): Anpassung ans Liganiveau, Ende mit dem Ligawechsel oder fester Betrag
+      sponsors: toRegional.has(c.id) ? { ...c.sponsors, deals: [], offers: [] } : { ...c.sponsors, deals: c.sponsors.deals
+        .filter((d) => d.leagueClause !== 'leagueOnly')
+        .map((d) => (d.leagueClause === 'adjust' ? { ...d, base: Math.round((d.base * stepFactor(c.leagueId, lg.league.get(c.id))) / 1000) * 1000 } : d)), offers: [] } } : c)),
     staff: w.staff.map((s) => (s.contract && toRegional.has(s.contract.clubId) ? { ...s, contract: null } : s)),
   };
   // Folgen für den Manager: Zwangsabstieg kostet Vertrauen, Insolvenz beendet das Spiel

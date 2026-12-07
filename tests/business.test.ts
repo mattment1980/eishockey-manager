@@ -195,10 +195,12 @@ describe('Betrieb: Lizenzauflagen und Ligaumlage', () => {
     const fine = (ROOMS.LICENCE_FINE[lv] ?? 0) * venueShortfalls(late, lv).length;
     expect(fixedMonth(w, late).license - fixedMonth(w, c).license).toBeCloseTo(fine / 12, 0);
   });
-  it('Ligaumlage: Liga 1 zahlt den höchsten Anteil, gebucht im Monatsbuch', () => {
-    expect(CONFIG.COSTS.LEAGUE_LEVY[1]).toBeGreaterThan(CONFIG.COSTS.LEAGUE_LEVY[2]);
+  it('Liga-Lizenzgebühr (P-06): feste Beträge je Liga, keine Ligaumlage am Umsatz mehr', () => {
+    expect(CONFIG.COSTS.LICENSE[1]).toBeGreaterThan(CONFIG.COSTS.LICENSE[2]);
+    expect(CONFIG.COSTS.LICENSE[2]).toBeGreaterThan(CONFIG.COSTS.LICENSE[3]);
     const w = human60();
     const me = w.clubs.find(isHuman)!;
-    expect(me.finances.ledger.some((m) => (m.items.levy ?? 0) < 0)).toBe(true);
+    expect(me.finances.ledger.some((m) => ((m.items as Record<string, number>).levy ?? 0) < 0)).toBe(false);
+    expect(me.finances.ledger.some((m) => (m.items.license ?? 0) < 0)).toBe(true);
   });
 });

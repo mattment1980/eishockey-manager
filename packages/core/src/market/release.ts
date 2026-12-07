@@ -3,6 +3,7 @@
  * Zeigt die Hochrechnung deutlich ins Minus, löst ein KI-Verein während der Saison Verträge auf.
  * Abfindung = AI_MONEY.RELEASE_FEE × Restkosten des Vertrags; der Spieler ist danach vereinslos.
  */
+import { revenueOf } from '../ledger.ts';
 import { clubOf, rosterOf } from '../update.ts';
 import type { Club, Player, World } from '@ehm/schema';
 import { AI_MONEY } from '../config/economy.ts';
@@ -39,7 +40,7 @@ export function releasePlayer(world: World, clubId: string, playerId: string): W
   return refreshLineup(w, clubId);
 }
 
-/** Monatlich während der Saison: KI-Vereine mit Hochrechnung unter −CUT_FROM × Etat lösen Verträge auf. */
+/** Monatlich während der Saison: KI-Vereine mit Hochrechnung unter −CUT_FROM × Umsatz (P-06) lösen Verträge auf. */
 export function aiCostCuts(world: World): World {
   const [, m] = world.date.split('-').map(Number);
   if (m >= 3 && m <= 8) return world; // nur September bis Februar
@@ -49,7 +50,7 @@ export function aiCostCuts(world: World): World {
     let club: Club = clubOf(w, club0.id)!;
     for (let k = 0; k < AI_MONEY.CUT_MAX; k++) {
       const outlook = seasonOutlook(w, club);
-      if (outlook >= -club.finances.budget * AI_MONEY.CUT_FROM) break;
+      if (outlook >= -revenueOf(club) * AI_MONEY.CUT_FROM) break;
       const roster = rosterOf(w, club.id);
       const count = (g: 'F' | 'D' | 'G') => roster.filter((p) => group(p.position) === g).length;
       const pf = payFactorOf(w, club.id);

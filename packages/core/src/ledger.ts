@@ -6,11 +6,26 @@ import type { Club, World } from '@ehm/schema';
 import { monthKey } from './calendar.ts';
 import { updateClub } from './update.ts';
 
+/**
+ * Umsatz eines Vereins (P-06, Grundsatz „Entscheidungen auf realen Daten“): Einnahmen der letzten Abschlussbilanz ohne Zuschüsse.
+ * Ohne Vorsaison (neue Welt) die geplanten Einnahmen der laufenden Saison. Maßstab für Kreditlinie, Schuldentiefe,
+ * Hallenbau, Mäzen und KI-Schwellen – der Etat ist dafür nicht mehr zuständig.
+ */
+export function revenueOf(club: Club): number {
+  const h = club.finances.history?.at(-1);
+  if (h) {
+    // Umsatz = selbst erwirtschaftete Einnahmen; Zuschüsse (Mäzen, Konzern, Spenden) zählen nicht dazu
+    const r = Object.entries(h.items).reduce((t, [k, v]) => t + (v > 0 && k !== 'subsidy' ? v : 0), 0);
+    if (r > 0) return r;
+  }
+  return Math.max(1, club.finances.incomePlan ?? 0);
+}
+
 export type LedgerCategory =
   | 'tickets' | 'catering' | 'merch' | 'sponsors' | 'media' | 'playoffs' | 'subsidy'
   | 'salaries' | 'perks' | 'bonus' | 'staff' | 'social' | 'youth' | 'arena' | 'gameday' | 'matchday' | 'fees' | 'travel' | 'equipment' | 'medical'
   | 'license' | 'office' | 'marketing' | 'admin' | 'interest' | 'venue' | 'build' | 'rental' | 'loges'
-  | 'sales' | 'fancare' | 'security' | 'mediaTeam' | 'fines' | 'mediaOwn' | 'levy';
+  | 'sales' | 'fancare' | 'security' | 'mediaTeam' | 'fines' | 'mediaOwn';
 
 export const CATEGORY_LABEL: Record<LedgerCategory, string> = {
   tickets: 'Ticketing', catering: 'Catering', merch: 'Fanshop & Merchandising', subsidy: 'Zuschüsse der Gesellschafter', sponsors: 'Sponsoring', media: 'Medien', playoffs: 'Playoff-Ticketing',
@@ -19,13 +34,27 @@ export const CATEGORY_LABEL: Record<LedgerCategory, string> = {
   office: 'Geschäftsstelle: Verwaltung', marketing: 'Geschäftsstelle: Marketing', admin: 'Sonstiges (Ereignisse)', interest: 'Zinsen (Konto im Minus)',
   venue: 'Halle: Unterhalt der Anlagen', build: 'Halle: Bauten (Eigenmittel, Kreditraten)', rental: 'Hallenvermietung (Fremdveranstaltungen)', loges: 'Logen (Saisonmiete)',
   sales: 'Geschäftsstelle: Vertrieb & Ticketing', fancare: 'Geschäftsstelle: Fanbetreuung', security: 'Sicherheitsdienst', mediaTeam: 'Medienteam',
-  fines: 'Strafen (Verband, Behörden)', mediaOwn: 'Eigene Medien (Medienteam)', levy: 'Ligaumlage (Anteil am Umsatz)',
+  fines: 'Strafen (Verband, Behörden)', mediaOwn: 'Eigene Medien (Medienteam)',
 };
 export const INCOME: LedgerCategory[] = ['tickets', 'playoffs', 'catering', 'merch', 'sponsors', 'media', 'subsidy', 'loges', 'rental', 'mediaOwn'];
-export const EXPENSE: LedgerCategory[] = ['salaries', 'perks', 'bonus', 'staff', 'social', 'youth', 'arena', 'gameday', 'matchday', 'fees', 'travel', 'equipment', 'medical', 'license', 'levy', 'sales', 'marketing', 'fancare', 'office', 'mediaTeam', 'security', 'venue', 'build', 'fines', 'admin', 'interest'];
+export const EXPENSE: LedgerCategory[] = ['salaries', 'perks', 'bonus', 'staff', 'social', 'youth', 'arena', 'gameday', 'matchday', 'fees', 'travel', 'equipment', 'medical', 'license', 'sales', 'marketing', 'fancare', 'office', 'mediaTeam', 'security', 'venue', 'build', 'fines', 'admin', 'interest'];
 
-/** Erklärung je Kostenposten (Anzeige: wovon er abhängt) */
+/** Erklärung je Posten (Anzeige: wovon er abhängt; A-18 auch für Einnahmen) */
 export const CATEGORY_HINT: Partial<Record<LedgerCategory, string>> = {
+  tickets: 'Zuschauer × Preise je Heimspiel (Steh-, Sitzplätze, Dauerkarten anteilig); Auslastung folgt Erfolg, Fanbasis und Preisen',
+  playoffs: 'Heimspiele in den Playoffs – Zuschauer × Preise, meist volle Halle',
+  catering: 'je Zuschauer und Heimspiel, nach Preisstufe und Komfort der Halle',
+  merch: 'Fanbasis und Erfolg, dazu Aktionen im Fanshop',
+  sponsors: 'laufende Sponsorverträge, monatlich verbucht (Verein › Sponsoren)',
+  media: 'TV-Geld der Liga, nach Liga und Tabellenplatz, monatlich verbucht',
+  subsidy: 'Zuschüsse von Mäzen, Konzern oder Spendern – zählen nicht zum Umsatz',
+  salaries: 'Grundgehälter aller Spieler unter Vertrag, monatlich',
+  perks: 'Wohnung, Auto und weitere Zusagen aus den Spielerverträgen',
+  bonus: 'Prämien für Siege, Punkte, Tore und Saisonziele laut Verträgen',
+  staff: 'Gehälter von Trainern, Scouts, Physio und weiteren Angestellten',
+  matchday: 'Aktionen am Spieltag und Wareneinsatz für Catering und Fanshop',
+  admin: 'Ausgaben aus Ereignissen (Zufallsereignisse, Termine, Entscheidungen)',
+  interest: 'Zinsen, solange das Konto im Minus ist',
   social: 'Anteil auf alle Gehälter von Spielern und Staff – teure Kader kosten mehr als ihr Gehalt',
   youth: 'Größe des Nachwuchsbereichs: Fanbasis und Vereinstyp',
   arena: 'Plätze der Halle je Heimspiel (städtische Halle oder Betreiber; eigene Halle: keine Miete)',
@@ -40,7 +69,6 @@ export const CATEGORY_HINT: Partial<Record<LedgerCategory, string>> = {
   mediaTeam: 'Stufe des Medienteams × Liga',
   mediaOwn: 'eigene Kanäle des Medienteams: Fanbasis × Liga',
   fines: 'Verbandsstrafen nach Vorfällen, Pannen der Verwaltung',
-  levy: 'Anteil der Einnahmen an Liga und Verband – je höher die Liga, desto mehr',
   fees: 'Anteil an den Ticketeinnahmen',
   travel: 'je Auswärtsspiel: echte Entfernung, Reise-Leitlinie (Übernachtung, Flug)',
   equipment: 'je Kaderspieler × Stufe der Ausrüstung; ein Ausrüster-Sponsor übernimmt einen Teil',

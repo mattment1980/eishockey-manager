@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { budgetOverview, seasonCalc, ASSUMPTION_LABEL, DEBT, type PlanAssumptions, liquidityForecast, payrollOf, CATEGORY_LABEL, CATEGORY_HINT, INCOME, EXPENSE, formatMonth, formatDate, type LedgerCategory, compOf, seasonLabel } from '@ehm/core';
+import { Fragment, useMemo, useState } from 'react';
+import { budgetOverview, seasonCalc, ASSUMPTION_LABEL, DEBT, type PlanAssumptions, liquidityForecast, payrollOf, CATEGORY_LABEL, CATEGORY_HINT, INCOME, EXPENSE, formatMonth, formatDate, type LedgerCategory, type BudgetRow, compOf, seasonLabel } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { euro } from '../../labels.ts';
 import { BackerCard } from './Backers.tsx';
@@ -67,17 +67,58 @@ export function Finances() {
 
       <section className="card flush" data-tour="fin-ledger">
         <h3 className="card-title">Einnahmen & Ausgaben (Saison)</h3>
-        <table className="stats">
-          <tbody>
-            {INCOME.map((k) => <tr key={k}><td>{CATEGORY_LABEL[k]}</td><td className="win">{euro(totals.get(k) ?? 0)}</td></tr>)}
-            <tr className="sum"><td><b>Einnahmen</b></td><td><b>{euro(inc)}</b></td></tr>
-            {EXPENSE.map((k) => <tr key={k}><td>{CATEGORY_LABEL[k]}</td><td className="loss">{euro(totals.get(k) ?? 0)}</td></tr>)}
-            <tr className="sum"><td><b>Ausgaben</b></td><td><b>{euro(exp)}</b></td></tr>
-          </tbody>
-        </table>
+        <LedgerTable months={f.ledger} value={(k) => totals.get(k) ?? 0} rows={overview?.rows} />
         <p className="muted small pad">Sponsoring {euro(f.sponsorIncome)} und Medien {euro(f.mediaIncome)} pro Saison, monatlich verbucht.</p>
       </section>
     </div>
+  );
+}
+
+type Month = { month: string; items: Record<string, number> };
+
+/**
+ * GuV mit aufklappbaren Posten (A-18): „+“ vor jedem Posten zeigt, wie er sich zusammensetzt –
+ * Monatsbuchungen, Plan und Hochrechnung (laufende Saison) und eine kurze Erklärung, wovon er abhängt.
+ */
+function LedgerTable({ months, value, rows, result }: { months: Month[]; value: (k: LedgerCategory) => number; rows?: BudgetRow[]; result?: boolean }) {
+  const [open, setOpen] = useState<Set<LedgerCategory>>(new Set());
+  const toggle = (k: LedgerCategory) => setOpen((s) => { const n = new Set(s); if (n.has(k)) n.delete(k); else n.add(k); return n; });
+  const inc = INCOME.reduce((s, k) => s + value(k), 0);
+  const exp = EXPENSE.reduce((s, k) => s + value(k), 0);
+  const line = (k: LedgerCategory, cls: string) => {
+    const on = open.has(k);
+    const booked = months.filter((m) => m.items[k]);
+    const row = rows?.find((r) => r.cat === k);
+    return [
+      <tr key={k} className={`gl-row${on ? ' open' : ''}`} onClick={() => toggle(k)}>
+        <td><button className="gl-toggle" aria-expanded={on} aria-label={on ? 'Zuklappen' : 'Aufklappen'}>{on ? '−' : '+'}</button>{CATEGORY_LABEL[k]}</td>
+        <td className={`num ${cls}`}>{euro(value(k))}</td>
+      </tr>,
+      on && (
+        <tr key={`${k}-d`} className="gl-detail">
+          <td colSpan={2}>
+            {CATEGORY_HINT[k] && <p className="muted small">{CATEGORY_HINT[k]}</p>}
+            <dl className="gl-calc small">
+              {booked.length === 0 && <><dt>Buchungen</dt><dd className="muted">bisher keine</dd></>}
+              {booked.map((m) => <Fragment key={m.month}><dt>{formatMonth(m.month)}</dt><dd>{euro(m.items[k])}</dd></Fragment>)}
+              {booked.length > 1 && <><dt>Summe ({booked.length} Monate)</dt><dd><b>{euro(value(k))}</b></dd></>}
+              {row && <><dt>Plan (Saisonkalkulation)</dt><dd>{euro(row.plan)}</dd><dt>Hochrechnung Saisonende</dt><dd>{euro(row.projection)}</dd></>}
+            </dl>
+          </td>
+        </tr>
+      ),
+    ];
+  };
+  return (
+    <table className="stats gl">
+      <tbody>
+        {INCOME.map((k) => line(k, 'win'))}
+        <tr className="sum"><td><b>Einnahmen</b></td><td className="num"><b>{euro(inc)}</b></td></tr>
+        {EXPENSE.map((k) => line(k, 'loss'))}
+        <tr className="sum"><td><b>Ausgaben</b></td><td className="num"><b>{euro(exp)}</b></td></tr>
+        {result && <tr className="sum"><td><b>Ergebnis</b></td><td className="num"><b className={inc + exp < 0 ? 'loss' : 'win'}>{euro(inc + exp)}</b></td></tr>}
+      </tbody>
+    </table>
   );
 }
 
@@ -97,15 +138,7 @@ function PastSeason({ h }: { h: NonNullable<ReturnType<typeof useStore>['club']>
       </section>
       <section className="card flush">
         <h3 className="card-title">Abschlussbilanz {seasonLabel(h.season)}</h3>
-        <table className="stats">
-          <tbody>
-            {INCOME.map((k) => <tr key={k}><td>{CATEGORY_LABEL[k]}</td><td className="win">{euro(v(k))}</td></tr>)}
-            <tr className="sum"><td><b>Einnahmen</b></td><td><b>{euro(inc)}</b></td></tr>
-            {EXPENSE.map((k) => <tr key={k}><td>{CATEGORY_LABEL[k]}</td><td className="loss">{euro(v(k))}</td></tr>)}
-            <tr className="sum"><td><b>Ausgaben</b></td><td><b>{euro(exp)}</b></td></tr>
-            <tr className="sum"><td><b>Ergebnis</b></td><td><b className={inc + exp < 0 ? 'loss' : 'win'}>{euro(inc + exp)}</b></td></tr>
-          </tbody>
-        </table>
+        <LedgerTable months={months} value={v} result />
       </section>
       {months.length > 0 && (
         <section className="card flush">
@@ -227,7 +260,7 @@ function SeasonCalc({ ov }: { ov: ReturnType<typeof budgetOverview> }) {
           <li><b>Konto im Minus:</b> {Math.round(DEBT.INTEREST_YEAR * 100)} % Zinsen pro Jahr (monatlich) und jeden Monat −{DEBT.TRUST_NEGATIVE} % Vorstandsvertrauen.</li>
           <li><b>Unter der Kreditlinie</b> (−{euro(ov.creditLine)}): Transfersperre für neue Spieler, −{DEBT.TRUST_BELOW_LINE} % Vertrauen pro Monat.</li>
           <li><b>Saisonende im Minus:</b> Der Fehlbetrag wird vom Etat der nächsten Saison abgezogen, die Finanznote der Saisonbilanz ist höchstens „schwach“.</li>
-          <li><b>Saisonbilanz (Mai) unter −{euro(Math.round(club.finances.budget * DEBT.RESTRUCTURE_FROM))}:</b> Sanierungsfall. Die Gehälter der neuen Saison müssen bis zum Saisonwechsel deutlich sinken (kostenlose Vertragsauflösungen in der Kaderplanung). Gelingt das nicht: Zwangsabstieg, in der untersten Profiliga Insolvenz (Game Over).</li>
+          <li><b>Saisonbilanz (Mai) im Minus und keine Erholung in Sicht</b> (die neue Saison bringt mit den bestehenden Verträgen kein Plus): Sanierungsfall. Die Gehälter der neuen Saison müssen bis zum Saisonwechsel deutlich sinken (kostenlose Vertragsauflösungen in der Kaderplanung). Gelingt das nicht: Zwangsabstieg, in der untersten Profiliga Insolvenz (Game Over).</li>
         </ol>
       </details>
     </section>

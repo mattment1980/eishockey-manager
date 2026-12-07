@@ -36,7 +36,8 @@ export const ROLE_LIMIT: Record<StaffRole, number> = {
  * Etat 1,8 Mio ≈ 70 · 4 Mio ≈ 91 · 14 Mio ≈ 124 · 25 Mio ≈ 139.
  */
 /** Staff nach Etat (Weltaufbau) und Gehalt nach Können. BASE 50 und SALARY_POWER 2,5 (30.11.2026, vorher 55/1,8): kleine Vereine haben Teilzeit-/Halbprofi-Staff, der deutlich billiger ist – Staff kostete in der Oberliga ein Drittel des Gehaltsrahmens */
-export const STAFF_QUALITY = { BASE: 50, PER_DOUBLING: 18, MIN: 40, MAX: 150, SPREAD: 10, SALARY_POWER: 2.5 };
+/** Staff-Qualität nach Gehaltsrahmen (P-06; Rahmen ≈ 45 % des früheren Etats, daher 450.000 = früher 1 Mio. Etat): BASE bei FRAME_REF €, je Verdopplung PER_DOUBLING; Streuung SPREAD; Gehaltskurve SALARY_POWER */
+export const STAFF_QUALITY = { BASE: 50, PER_DOUBLING: 18, MIN: 40, MAX: 150, SPREAD: 10, SALARY_POWER: 2.5, FRAME_REF: 450_000 };
 
 /** Rabatt je zusätzlichem Vertragsjahr (Sicherheit ist dem Staff etwas wert) */
 export const STAFF_TERM_DISCOUNT = 0.03;

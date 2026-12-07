@@ -1,4 +1,4 @@
-import type { World, Staff, StaffRole, News } from '@ehm/schema';
+import type { Club, World, Staff, StaffRole, News } from '@ehm/schema';
 import { summerOf, setSummer } from './summerState.ts';
 import { makeContract } from '@ehm/schema';
 import { toDisplay } from './ratings.ts';
@@ -55,10 +55,16 @@ export function staffPriceIndex(q: number, idx?: Record<string, number>): number
   return i1;
 }
 
-/** Staff-Qualität (intern), die sich ein Verein mit diesem Etat leisten kann (Weltaufbau) */
-export function staffQualityFor(budget: number): number {
+/**
+ * Staff-Qualität (intern), die sich ein Verein leisten kann (Weltaufbau, nachbesetzte Stellen). P-06: nach dem Gehaltsrahmen
+ * (dem Teil der Planung, aus dem Gehälter bezahlt werden), nicht mehr nach dem Etat; das Gehalt folgt dann der Qualität (askingSalary).
+ * Ohne Gehaltsrahmen (vor der ersten Saisonplanung) Grundqualität.
+ */
+export function staffQualityFor(club: Club): number {
   const Q = STAFF_QUALITY;
-  return Math.max(Q.MIN, Math.min(Q.MAX, Q.BASE + Q.PER_DOUBLING * Math.log2(Math.max(0.2, budget / 1e6))));
+  const frame = club.finances.salaryBudget;
+  if (!frame) return Q.BASE;
+  return Math.max(Q.MIN, Math.min(Q.MAX, Q.BASE + Q.PER_DOUBLING * Math.log2(Math.max(0.2, frame / Q.FRAME_REF))));
 }
 
 /** Wert (1–20) des besten Mitglieds einer Rolle im Verein; 0 = Stelle unbesetzt */

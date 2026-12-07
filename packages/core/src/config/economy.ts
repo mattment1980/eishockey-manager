@@ -39,10 +39,12 @@ export const PROMOTION = {
 export const COSTS = {
   /** Sozialabgaben & Versicherung (Berufsgenossenschaft, Unfall, Invalidität) auf Gehälter Spieler und Staff. Real DEL2 ≈ 0,32. Spanne 0,15–0,35 */
   SOCIAL: 0.25,
-  /** Nachwuchs je Saison: Anteil am Etat × Vereinstyp (30.11.2026, vorher 6.500 € je Fanbasis-Punkt – traf kleine Vereine mit 16 % des Aufwands). Spanne 0,04–0,1 */
+  /** Nachwuchs je Saison: Anteil am Umsatz der Vorsaison (P-06, vorher am Etat) × Vereinstyp (30.11.2026, vorher 6.500 € je Fanbasis-Punkt – traf kleine Vereine mit 16 % des Aufwands). Spanne 0,04–0,1 */
   YOUTH_SHARE: 0.07,
+  /** Mindestbetrag der Jugendarbeit als Anteil am Kostenziel (P-06): darunter keine neuen Talente im Sommer. Spanne 0,4–0,8 */
+  YOUTH_MIN: 0.6,
   /**
-   * KI-Vereine zahlen mindestens den Nachwuchs-Richtwert (Anteil am Etat × Typ × Investitionsstufe) wie vor S-02b.
+   * KI-Vereine zahlen mindestens den Nachwuchs-Richtwert (Anteil am Umsatz × Typ × Investitionsstufe) wie vor S-02b – außer bei Konto im Minus (P-06).
    * S-02b wollte ihn abschaffen; Langzeit-Test 03.12.2026 (3 Welten × 10 Saisons): ohne ihn fließt das Geld in Gehälter, Personalanteil Liga 1
    * 66 % statt 59 %, Sanierungsfälle 6,0 statt 4,0 je Sommer. Mit Ligaumlage, Lizenzauflagen und Überschuss in die Akademie (3 × 10, 04.12.2026):
    * an 4,3 Sanierungsfälle / 2,3 Insolvenzen, aus 5,7 / 2,7, Personalanteil Liga 1 58 % statt 65 % → vorerst an, Entscheidung Matthias offen
@@ -53,11 +55,6 @@ export const COSTS = {
    * Spieltagsbetrieb je Heimspiel (Eis, Energie, Sanitäter, Einlass): Grundbetrag + je Zuschauer; Derby/Playoffs × HIGH_RISK.
    * S-02b (03.12.2026): 2,5 → 1,5 je Zuschauer – Security ist jetzt eigener Posten (config/business.ts SECURITY.PER_FAN 1,0)
    */
-  /**
-   * Ligaumlage (S-02b, Matthias 03.12.2026): Anteil der Einnahmen an Liga und Verband je Ligaebene – Hebel gegen zu viel Geld auf dem Konto,
-   * trifft Liga 1 am stärksten und wächst mit dem Erfolg. Spanne 0–0,04
-   */
-  LEAGUE_LEVY: { 1: 0.02, 2: 0.01, 3: 0.005 } as Record<number, number>,
   GAMEDAY_BASE: 1_000, GAMEDAY_PER_FAN: 1.5, HIGH_RISK: 1.25,
   /** Ticketing-Gebühren des Online-Anbieters auf Ticketeinnahmen. S-02b (Matthias 03.12.2026): 0,035 → 0,02. Spanne 0,015–0,04 */
   TICKET_FEE: 0.02,
@@ -65,8 +62,12 @@ export const COSTS = {
   EQUIP_PER_PLAYER: 2_500, EQUIP_SALARY_SHARE: 0.025,
   /** Medizin & Reha je verletztem Spieler und Monat; guter Physio spart bis zu PHYSIO_SAVE (Wert 20) */
   MEDICAL_PER_INJURED: 2_500, PHYSIO_SAVE: 0.3,
-  /** Lizenz und Verband je Saison und Schiedsrichter je Heimspiel – nach Ligaebene (einzige echte Liga-Abgabe) */
-  LICENSE: { 1: 300_000, 2: 80_000, 3: 30_000 } as Record<number, number>,
+  /**
+   * Liga-Lizenzgebühr (Lizenz, Verband, Liga) je Saison – feste Beträge je Ligaebene; Schiedsrichter je Heimspiel.
+   * P-06 (Matthias 07.12.2026): die frühere Ligaumlage (2 / 1 / 0,5 % der Einnahmen) ist hier als fester Betrag enthalten
+   * (Ø-Einnahmen je Liga bei Weltstart × Satz: +250.000 / +40.000 / +10.000). Spanne je Liga ×0,5–1,5
+   */
+  LICENSE: { 1: 550_000, 2: 120_000, 3: 40_000 } as Record<number, number>,
   REFEREE: { 1: 6_000, 2: 2_800, 3: 1_200 } as Record<number, number>,
   /* Geschäftsstelle und Marketing: seit S-02b vier Abteilungen mit eigenen Kostentreibern (config/business.ts) */
 };
@@ -108,7 +109,8 @@ export const PLAN = {
 /**
  * Schulden und ihre Folgen (budget.ts, economy.ts, market/offers.ts) – Wunsch Matthias 30.11.2026: „muss weh tun“.
  * Stufen: 1 Konto < 0 → Zinsen + Vertrauen · 2 unter Kreditlinie → Transfersperre · 3 Saisonende < 0 → Fehlbetrag mindert den Etat
- * der neuen Saison · 4 Saisonbilanz unter RESTRUCTURE_FROM → Sanierungsauflage (restructuring.ts): Gehälter bis zum Saisonwechsel
+ * der neuen Saison · 4 Saisonbilanz im Minus und Ausblick auf die neue Saison mit den bestehenden Verträgen ebenfalls im Minus
+ * (P-06, nextSeasonOutlook) → Sanierungsauflage (restructuring.ts): Gehälter bis zum Saisonwechsel
  * unter das Ziel senken (kostenlose Vertragsauflösungen), sonst Zwangsabstieg bzw. in der untersten Profiliga Insolvenz (Entscheidung Matthias 30.11.2026).
  * Prüfen: pnpm check:params economy (zusätzlich pnpm simlab --welten 3 --saisons 4 --spiele wuerfel).
  */
@@ -118,15 +120,13 @@ export const DEBT = {
   /** Vertrauen je Monat mit negativem Konto bzw. unter der Kreditlinie */
   TRUST_NEGATIVE: 2,
   TRUST_BELOW_LINE: 4,
-  /** Kreditlinie als Anteil am Etat je Vereinstyp; darunter Transfersperre. Spanne 0,03–0,2 */
+  /** Kreditlinie als Anteil am Umsatz der Vorsaison (P-06) je Vereinstyp; darunter Transfersperre. Spanne 0,03–0,2 */
   CREDIT_LINE: { corporate: 0.06, patron: 0.12, tradition: 0.1, development: 0.08, promoted: 0.08 } as Record<'corporate' | 'patron' | 'tradition' | 'development' | 'promoted', number>,
   /** Anteil des Fehlbetrags am Saisonende, um den der Etat der neuen Saison sinkt (Sanierung). Spanne 0,5–1 */
   CARRY_SHARE: 1,
-  /** Etat sinkt höchstens um diesen Anteil */
+  /** Etat sinkt höchstens um diesen Anteil am Umsatz der Vorsaison (P-06) */
   CARRY_MAX: 0.25,
-  /** Sanierungsauflage ab Kontostand unter diesem Anteil am Etat (Saisonbilanz Anfang Mai). Spanne 0,1–0,3 */
-  RESTRUCTURE_FROM: 0.15,
-  /** Sanierungsziel: Gehälter der neuen Saison um (Minus in % des Etats × Faktor) unter den Gehaltsrahmen, mindestens/höchstens */
+  /** Sanierungsziel: Gehälter der neuen Saison um (Minus in % des Umsatzes der Vorsaison × Faktor) unter den Gehaltsrahmen, mindestens/höchstens */
   CUT_PER_DEBT: 1, CUT_MIN: 0.1, CUT_MAX: 0.35,
   /** Bereitschaft zur kostenlosen Auflösung: Grundwert + Faktor × (Marktgehalt / aktuelles Gehalt − 1); Alter ab 31 −, Spanne 0,05–0,95 */
   ACCEPT_BASE: 0.45, ACCEPT_MARKET: 0.8, ACCEPT_AGE: 0.08,
@@ -142,7 +142,7 @@ export const DEBT = {
 export const AI_MONEY = {
   /** Hochgerechnetes Saisonende unter 0: Gehaltsspielraum um den Fehlbetrag × Faktor kürzen */
   SHORTFALL_FACTOR: 1.5,
-  /** Kein Aufrüsten (Upgrade-Transfers), wenn die Hochrechnung unter diesem Anteil am Etat liegt */
+  /** Kein Aufrüsten (Upgrade-Transfers), wenn die Hochrechnung unter diesem Anteil am Umsatz liegt (P-06) */
   UPGRADE_MIN_OUTLOOK: 0.02,
   /** Ein einzelner Vertrag darf höchstens diesen Anteil am Gehaltsrahmen kosten. Spanne 0,08–0,2 */
   MAX_CONTRACT_SHARE: 0.12,
@@ -159,7 +159,7 @@ export const AI_MONEY = {
   /** Aufrüsten nur bis zu dieser Kadergröße (Liga-Höchstgrenze maxRoster gilt zusätzlich). Spanne 25–28 */
   ROSTER_CAP: 27,
   /**
-   * Notbremse während der Saison (W-10, 01.12.2026, Idee Matthias): Hochrechnung des Kontostands unter −CUT_FROM × Etat →
+   * Notbremse während der Saison (W-10, 01.12.2026, Idee Matthias): Hochrechnung des Kontostands unter −CUT_FROM × Umsatz (P-06) →
    * KI löst je Monat bis zu CUT_MAX Verträge auf (schlechtestes Preis-Leistungs-Verhältnis zuerst). Abfindung = RELEASE_FEE × Restkosten.
    * Mindestbesetzung CUT_KEEP bleibt. Nur September bis Februar. Spanne CUT_FROM 0,02–0,1, RELEASE_FEE 0,3–0,8
    */
@@ -246,13 +246,22 @@ export const MARKET_VALUE = {
  * Mäzen „spürbar“ (Entscheidung Matthias): fester Zuschuss 10–15 %, Bitte einmal je Saison, Ausstieg unter Stimmung 20.
  */
 export const BACKER = {
-  /** Mäzen: jährlicher Zuschuss = Durchschnittsetat der Liga × GRANT × (0,75 + Stimmung/200), Stimmung 0–100 (Start 60) */
-  PATRON_GRANT: 0.11,
-  /** Mäzen um Geld bitten: Betrag, Grundchance, Stimmungskosten bei Ja / Nein */
-  PATRON_ASK: 0.07, PATRON_ASK_CHANCE: 0.35, PATRON_ASK_COST: 12, PATRON_ASK_REFUSE: 6,
+  /**
+   * Mäzen mit eigenem Vermögen (P-06, Matthias 07.12.2026): Stufe je Verein fest (Anteil der Vereine je Stufe), daraus in € je Einheit
+   * Etatfaktor der Liga (Liga 1 = 2,6, Liga 2 = 1, Liga 3 = 0,45): fester Zuschuss je Saison (GRANT × (0,75 + Stimmung/200)) und
+   * Obergrenze aller Bitten in zwölf Monaten (CAP). Bis FREE × Obergrenze × (0,5 + Stimmung/100) je Bitte gibt er ohne großen Ärger.
+   * Ø Zuschuss wie zuvor (11 % des Ligaschnitts). Spanne GRANT ×0,5–2, CAP ×0,5–2
+   */
+  WEALTH: {
+    millionaire: { label: 'Millionär', share: 0.4, GRANT: 300_000, CAP: 180_000 },
+    multimillionaire: { label: 'Multimillionär', share: 0.4, GRANT: 500_000, CAP: 350_000 },
+    billionaire: { label: 'Milliardär', share: 0.2, GRANT: 900_000, CAP: 800_000 },
+  },
+  /** Bitte an den Mäzen: Anteil der Obergrenze ohne großen Ärger; Stimmungskosten innerhalb (Grund + je Anteil an der Schwelle), Ablehnung darüber */
+  PATRON_FREE: 0.5, PATRON_ASK_BASE: 3, PATRON_ASK_COST: 9, PATRON_ASK_REFUSE: 15,
   /** Mäzen-Stimmung: je Saison nach Ziel (±), Rückkehr zur Mitte, Ausstieg darunter */
   PATRON_MOOD_GOAL: 10, PATRON_MOOD_DRIFT: 0.2, PATRON_QUIT_BELOW: 20, PATRON_START: 60,
-  /** Konzernzuschuss: Betrag, Chance (sinkt mit geringem Vertrauen), Vertrauenskosten */
+  /** Konzernzuschuss: Betrag als Anteil am Umsatz der Vorsaison (P-06), Chance (sinkt mit geringem Vertrauen), Vertrauenskosten */
   CORP_GRANT: 0.08, CORP_CHANCE: 0.8, CORP_TRUST_COST: 8,
   /** Spendenaufruf (Traditionsverein, nur im Minus): € je Fanbasis-Punkt × Loyalität der treuen Fans / 50 × Etatfaktor der Liga */
   DONATION_PER_FAN: 1800, DONATION_MOOD: -3,

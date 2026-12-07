@@ -1,8 +1,10 @@
 /**
  * Geldgeber je Vereinstyp (Wirtschaft D3, Entscheidung Matthias 30.11.2026; Mäzen „spürbar“):
- * - Mäzen-Verein: fester Zuschuss je Saison (Teil der erwarteten Einnahmen, also des Etats), Mäzen-Stimmung,
- *   „Mäzen um Geld bitten“ einmal je Saison (Ja kostet Stimmung, Nein auch etwas); unter Stimmung 20 steigt er aus.
- * - Konzern-Verein: Konzernzuschuss einmal je Saison (kostet Vorstandsvertrauen).
+ * - Mäzen-Verein (P-06, Matthias 07.12.2026): Der Mäzen hat ein eigenes Vermögen (Millionär, Multimillionär, Milliardär). Daraus folgen
+ *   sein fester Zuschuss je Saison (geplant in den Einnahmen) und die Obergrenze aller Bitten in zwölf Monaten. Bitten mit freiem Betrag,
+ *   höchstens einmal im Monat: bis zu einer Schwelle zahlt er (kostet etwas Stimmung, je mehr, desto mehr), darüber oder über der
+ *   Obergrenze wird er sauer und gibt nichts. Unter Stimmung 20 steigt er aus.
+ * - Konzern-Verein: Konzernzuschuss einmal je Saison, Betrag am Umsatz der Vorsaison (kostet Vorstandsvertrauen).
  * - Traditionsverein: Spendenaufruf einmal je Saison, nur bei Konto im Minus (Betrag nach Fanbasis und Treue der Kernfans).
  * - Ausbildungsverein, Aufsteiger: toleranter Vorstand (Schulden kosten weniger Vertrauen, economy.ts).
  * Eingaben als core-Funktionen `(world, clubId) => …`; die KI nutzt sie bei Konto im Minus selbst (`aiBackerMonth`).
@@ -18,6 +20,8 @@ import { isHuman } from './managers.ts';
 import { addNews, myNews } from './news.ts';
 import { clamp } from './rng.ts';
 import { updateClub, clubOf } from './update.ts';
+import { revenueOf } from './ledger.ts';
+import { addDays } from './calendar.ts';
 
 export type BackerAction = 'patron' | 'corporate' | 'donation';
 
@@ -35,15 +39,34 @@ function bookSubsidy(club: Club, month: string, amount: number): Club {
 /** Hat der Verein (noch) einen Mäzen? */
 export const hasPatron = (club: Club) => club.profile === 'patron' && !club.backer.gone;
 
-/**
- * Fester Mäzen-Zuschuss je Saison: Anteil am **Durchschnittsetat der Liga** (nicht am eigenen) – so gleicht der Mäzen
- * einen kleinen Standort aus (Entscheidung Matthias) –, je nach Mäzen-Stimmung 0,75–1,25-fach.
- */
+export type Wealth = keyof typeof BACKER.WEALTH;
+
+/** Vermögen des Mäzens: je Verein fest (aus der Vereinskennung), Verteilung nach BACKER.WEALTH[*].share */
+export function patronWealth(club: Club): Wealth {
+  const r = hash01(`mäzen-vermögen:${club.id}`);
+  let acc = 0;
+  for (const [k, v] of Object.entries(BACKER.WEALTH) as [Wealth, (typeof BACKER.WEALTH)[Wealth]][]) { acc += v.share; if (r < acc) return k; }
+  return 'multimillionaire';
+}
+export const patronWealthLabel = (club: Club) => BACKER.WEALTH[patronWealth(club)].label;
+
+/** Etatfaktor der Liga als Größenordnung des Engagements (ein Milliardär gibt in Liga 1 mehr als in der Oberliga) */
+const scale = (world: World, club: Club) => leagueOfClub(world, club.id).budgetFactor;
+
+/** Fester Mäzen-Zuschuss je Saison: aus seinem Vermögen und der Liga, je nach Stimmung 0,75–1,25-fach */
 export function patronGrant(world: World, club: Club): number {
   if (!hasPatron(club)) return 0;
-  const peers = world.clubs.filter((c) => c.leagueId === club.leagueId && c.matchplan);
-  const avg = peers.length ? peers.reduce((t, c) => t + c.finances.budget, 0) / peers.length : club.finances.budget;
-  return k10(avg * BACKER.PATRON_GRANT * (0.75 + club.backer.mood / 200));
+  return k10(BACKER.WEALTH[patronWealth(club)].GRANT * scale(world, club) * (0.75 + club.backer.mood / 200));
+}
+
+/** Obergrenze aller Bitten in zwölf Monaten, bereits erhaltene Summe und die Schwelle je Bitte ohne großen Ärger */
+export function patronLimits(world: World, club: Club): { cap: number; received: number; left: number; free: number } {
+  const cap = k10(BACKER.WEALTH[patronWealth(club)].CAP * scale(world, club));
+  const since = addDays(world.date, -365);
+  const received = (club.backer.asks ?? []).filter((a) => a.date > since).reduce((t, a) => t + a.amount, 0);
+  const left = Math.max(0, cap - received);
+  const free = Math.min(left, k10(cap * BACKER.PATRON_FREE * (0.5 + club.backer.mood / 100)));
+  return { cap, received, left, free };
 }
 
 /** Qualitative Mäzen-Stimmung */
@@ -56,20 +79,21 @@ export interface BackerOption { action: BackerAction; label: string; text: strin
 /** Was der Verein seinen Geldgebern gegenüber tun kann (Anzeige und Prüfung) */
 export function backerOptions(world: World, club: Club): BackerOption[] {
   const b = club.backer;
-  const budget = club.finances.budget;
   const out: BackerOption[] = [];
   if (club.profile === 'patron') {
-    const used = b.asked === world.season;
+    const month = world.date.slice(0, 7);
+    const used = (b.asks ?? []).some((a) => a.date.slice(0, 7) === month);
+    const lim = patronLimits(world, club);
     out.push({
-      action: 'patron', label: 'Mäzen um Geld bitten', amount: k10(budget * BACKER.PATRON_ASK),
-      text: 'Einmal je Saison. Sagt er Ja, kostet das Stimmung – sagt er Nein, auch ein wenig. Fällt seine Stimmung unter 20, steigt er aus.',
-      available: !b.gone && !used, reason: b.gone ? 'Der Mäzen ist ausgestiegen.' : used ? 'In dieser Saison schon gefragt.' : null,
+      action: 'patron', label: 'Mäzen um Geld bitten', amount: lim.free,
+      text: `Betrag frei wählbar, höchstens einmal im Monat. Bis etwa ${fmtK(lim.free)} gibt er ohne großen Ärger – je mehr, desto mehr kostet es Stimmung. Wer mehr will oder über sein Jahresbudget geht (${fmtK(lim.received)} von ${fmtK(lim.cap)} in zwölf Monaten erhalten), macht ihn sauer: Dann gibt er nichts. Fällt seine Stimmung unter ${BACKER.PATRON_QUIT_BELOW}, steigt er aus.`,
+      available: !b.gone && !used && lim.left > 0, reason: b.gone ? 'Der Mäzen ist ausgestiegen.' : used ? 'In diesem Monat schon gefragt.' : lim.left <= 0 ? 'Sein Jahresbudget ist ausgeschöpft.' : null,
     });
   }
   if (club.profile === 'corporate') {
     const used = b.corp === world.season;
     out.push({
-      action: 'corporate', label: 'Konzernzuschuss beantragen', amount: k10(budget * BACKER.CORP_GRANT),
+      action: 'corporate', label: 'Konzernzuschuss beantragen', amount: k10(revenueOf(club) * BACKER.CORP_GRANT),
       text: `Einmal je Saison. Der Konzern zahlt meist – der Vorstand sieht es nicht gern (Vertrauen −${BACKER.CORP_TRUST_COST}).`,
       available: !used, reason: used ? 'In dieser Saison schon beantragt.' : null,
     });
@@ -92,7 +116,7 @@ export function donationAmount(world: World, club: Club): number {
 }
 
 /** Geldgeber ansprechen. Ergebnis: neue Welt und Text (null = nicht möglich) */
-export function askBacker(world: World, clubId: string, action: BackerAction): { world: World; ok: boolean; text: string | null } {
+export function askBacker(world: World, clubId: string, action: BackerAction, amount?: number): { world: World; ok: boolean; text: string | null } {
   const club = clubOf(world, clubId);
   const opt = club && backerOptions(world, club).find((o) => o.action === action);
   if (!club || !opt?.available) return { world, ok: false, text: null };
@@ -102,15 +126,18 @@ export function askBacker(world: World, clubId: string, action: BackerAction): {
   let ok = false;
   let text: string;
   if (action === 'patron') {
-    const chance = clamp(BACKER.PATRON_ASK_CHANCE + (club.backer.mood - 50) / 100 + (club.finances.balance < 0 ? 0.15 : -0.1), 0.05, 0.9);
-    ok = roll < chance;
-    const mood = club.backer.mood - (ok ? BACKER.PATRON_ASK_COST : BACKER.PATRON_ASK_REFUSE);
+    const lim = patronLimits(world, club);
+    const want = k10(Math.max(10_000, amount ?? opt.amount));
+    ok = want <= lim.free && want <= lim.left;
+    const mood = club.backer.mood - (ok ? BACKER.PATRON_ASK_BASE + BACKER.PATRON_ASK_COST * (want / Math.max(1, lim.free)) : BACKER.PATRON_ASK_REFUSE);
     const gone = mood < BACKER.PATRON_QUIT_BELOW;
     w = setClub(w, clubId, (c) => {
-      const x = { ...c, backer: { ...c.backer, asked: world.season, mood: Math.max(0, mood), gone, grant: gone ? 0 : c.backer.grant } };
-      return ok ? bookSubsidy(x, month, opt.amount) : x;
+      const x = { ...c, backer: { ...c.backer, asked: world.season, asks: [...(c.backer.asks ?? []), { date: world.date, amount: ok ? want : 0 }], mood: Math.max(0, Math.round(mood)), gone, grant: gone ? 0 : c.backer.grant } };
+      return ok ? bookSubsidy(x, month, want) : x;
     });
-    text = ok ? `Der Mäzen hilft aus: ${fmtK(opt.amount)} gehen aufs Konto. Begeistert ist er nicht.` : 'Der Mäzen lehnt ab – „Ihr müsst mit dem auskommen, was da ist.“';
+    text = ok
+      ? `Der Mäzen hilft aus: ${fmtK(want)} gehen aufs Konto.${want > lim.free * 0.6 ? ' Begeistert ist er nicht.' : ''}`
+      : want > lim.left ? `Der Mäzen wird sauer: ${fmtK(want)} – das sprengt, was er in einem Jahr geben will. „Ihr müsst mit dem auskommen, was da ist.“` : `Der Mäzen wird sauer: ${fmtK(want)} sind ihm zu viel auf einmal. Er gibt nichts.`;
     if (gone) text += ' Er hat genug: Der Mäzen zieht sich zurück – sein fester Zuschuss fällt weg.';
   } else if (action === 'corporate') {
     ok = roll < BACKER.CORP_CHANCE * clamp(club.boardConfidence / 60, 0.3, 1);
@@ -133,7 +160,8 @@ export function aiBackerMonth(world: World): World {
   let w = world;
   for (const c of world.clubs) {
     if (c.controller.type !== 'ai' || !c.matchplan || c.finances.balance >= 0) continue;
-    for (const o of backerOptions(w, c)) if (o.available) w = askBacker(w, c.id, o.action).world;
+    // Mäzen: nur das Nötige, höchstens bis zu seiner Schwelle
+    for (const o of backerOptions(w, c)) if (o.available) w = askBacker(w, c.id, o.action, o.action === 'patron' ? Math.min(o.amount, Math.round(-c.finances.balance / 10_000) * 10_000 + 10_000) : undefined).world;
   }
   return w;
 }

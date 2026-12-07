@@ -129,6 +129,20 @@ describe('Ligensystem', () => {
     expect(b2?.contract?.clubId === down && b2.contract.clauses.league === 1).toBe(false);
   });
 
+  it('Ligaklausel der Sponsoren (P-06): nur diese Liga endet, Anpassung folgt dem Liganiveau, ohne Klausel bleibt', () => {
+    const down = core.compOfLeague(played, 'de-1')!.down[0];
+    const c0 = played.clubs.find((c) => c.id === down)!;
+    const deals = c0.sponsors.deals.slice(0, 3).map((d, i) => ({ ...d, untilSeason: played.season + 3, relegationExit: false, leagueClause: (['leagueOnly', 'adjust', 'none'] as const)[i] }));
+    expect(deals.length).toBe(3);
+    const w0: World = { ...played, clubs: played.clubs.map((c) => (c.id === down ? { ...c, sponsors: { ...c.sponsors, deals } } : c)) };
+    let w = w0;
+    while (offseasonPhase(w) !== null) w = advanceOffseason(w);
+    const after = w.clubs.find((c) => c.id === down)!.sponsors.deals;
+    expect(after.some((d) => d.id === deals[0].id)).toBe(false);
+    expect(after.find((d) => d.id === deals[1].id)!.base).toBeLessThan(deals[1].base);
+    expect(after.find((d) => d.id === deals[2].id)!.base).toBe(deals[2].base);
+  });
+
   it('Abstieg aus der Oberliga beendet das Spiel (ohne letzte Chance)', () => {
     const ol = core.compOfLeague(played, 'de-3n')!;
     const me = ol.down[0];

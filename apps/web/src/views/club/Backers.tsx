@@ -1,10 +1,12 @@
-import { backerOptions, hasPatron, patronMoodLabel, BACKER } from '@ehm/core';
+import { useState } from 'react';
+import { backerOptions, hasPatron, patronMoodLabel, patronWealthLabel, BACKER } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { euro } from '../../labels.ts';
 
 /** Geldgeber je Vereinstyp: Mäzen, Konzern, Spendenaufruf, toleranter Vorstand */
 export function BackerCard() {
   const { world, club, askBacker } = useStore();
+  const [ask, setAsk] = useState<number | null>(null);
   if (!club) return null;
   const opts = backerOptions(world, club);
   const b = club.backer;
@@ -15,7 +17,7 @@ export function BackerCard() {
       {club.profile === 'patron' && (
         <p className="small">
           {hasPatron(club)
-            ? <>Der Mäzen ist <b>{patronMoodLabel(b.mood)}</b> und gibt in dieser Saison <b>{euro(b.grant)}</b> dazu (steckt schon im Etat). Seine Laune folgt dem Vertrauen des Vorstands; fällt sie unter {BACKER.PATRON_QUIT_BELOW}, steigt er aus.</>
+            ? <>Der Mäzen – ein <b>{patronWealthLabel(club)}</b> – ist <b>{patronMoodLabel(b.mood)}</b> und gibt in dieser Saison <b>{euro(b.grant)}</b> dazu (steckt schon im Etat). Seine Laune folgt dem Vertrauen des Vorstands; fällt sie unter {BACKER.PATRON_QUIT_BELOW}, steigt er aus.</>
             : <>Der Mäzen hat sich zurückgezogen – es gibt keinen festen Zuschuss mehr.</>}
         </p>
       )}
@@ -26,9 +28,17 @@ export function BackerCard() {
         <div key={o.action} className="backer-opt">
           <div className="row-between">
             <b>{o.label}</b>
-            <button className="btn" disabled={!o.available} onClick={() => askBacker(o.action)} data-tip={o.reason ?? o.text}>
-              {o.action === 'donation' ? `ca. ${euro(o.amount)}` : euro(o.amount)}
-            </button>
+            {o.action === 'patron' ? (
+              <span className="backer-ask">
+                <input type="number" min={10} step={10} value={Math.round((ask ?? o.amount) / 1000)} disabled={!o.available}
+                  onChange={(e) => setAsk(Math.max(10, Number(e.target.value) || 0) * 1000)} aria-label="Betrag in Tausend Euro" data-tip="Betrag in Tausend Euro" /> T€
+                <button className="btn" disabled={!o.available} onClick={() => { askBacker(o.action, ask ?? o.amount); setAsk(null); }} data-tip={o.reason ?? o.text}>Bitten</button>
+              </span>
+            ) : (
+              <button className="btn" disabled={!o.available} onClick={() => askBacker(o.action)} data-tip={o.reason ?? o.text}>
+                {o.action === 'donation' ? `ca. ${euro(o.amount)}` : euro(o.amount)}
+              </button>
+            )}
           </div>
           <p className="muted small">{o.reason ? `${o.reason} ` : ''}{o.text}</p>
         </div>

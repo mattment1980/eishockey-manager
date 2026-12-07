@@ -28,14 +28,15 @@ export const socialOf = (payroll: number) => payroll * COSTS.SOCIAL;
 /**
  * Nachwuchs je Saison (S-01): Kosten der Akademie (Teams, Übungsleiter, Unterhalt, Wohnraum, Leistungszentrum, Ausrüstung, Raten).
  * KI-Vereine bauen ihre Akademie nach Vereinstyp aus (data/academy.ts); solange `COSTS.AI_YOUTH_FLOOR` an ist, zahlen sie mindestens den
- * früheren Richtwert (Anteil am Etat × Typ × Stufe), sonst nur die Akademie.
+ * Richtwert (Anteil am Umsatz × Typ × Stufe), sonst nur die Akademie. Bei Konto im Minus entfällt der Mindestbetrag (P-06: keine Jugendarbeit,
+ * dafür keine neuen Talente).
  */
 export const youthPerSeason = (club: Club, season?: number) => {
   const academy = academyCost(club, season ?? 0).total;
   // Strategie „Nachwuchs auf dem Minimum“ (Simulationsumgebung): kein Mindestbetrag, nur die Akademie
-  return COSTS.AI_YOUTH_FLOOR && club.controller.type !== 'human' && policyOf(club).youth !== 'min' ? Math.max(academy, youthGuide(club)) : academy;
+  return COSTS.AI_YOUTH_FLOOR && club.controller.type !== 'human' && policyOf(club).youth !== 'min' && club.finances.balance >= 0 ? Math.max(academy, youthGuide(club)) : academy;
 };
-/** Früherer Richtwert der KI-Nachwuchskosten (Anteil am Etat × Vereinstyp × Stufe) – nur noch Planungsgröße der KI-Akademie */
+/** Richtwert der KI-Nachwuchskosten (Anteil am Umsatz × Vereinstyp × Stufe) – Planungsgröße der KI-Akademie */
 export const youthGuide = (club: Club) => youthTarget(club) * INVEST.COST[club.investments?.youth ?? 'normal'];
 
 /** Spieltagsbetrieb eines Heimspiels (Eis, Energie, Sanitäter, Einlass); Security getrennt (S-02b: `securityCost`). Einkauf über die Verwaltung */
@@ -89,15 +90,14 @@ export function medicalMonth(world: World, club: Club): number {
 export const expectedMedical = () => 1.2 * COSTS.MEDICAL_PER_INJURED * 12 * (1 - 0.5 * COSTS.PHYSIO_SAVE);
 
 /** Feste Monatskosten (ohne Gehälter/Sozialabgaben und Spielkosten): Nachwuchs, Ausrüstung, Lizenz, Geschäftsstelle, Marketing */
-export function fixedMonth(world: World, club: Club): { levy: number; youth: number; equipment: number; license: number; office: number; marketing: number; sales: number; fancare: number; mediaTeam: number; rent: number; venue: number; build: number } {
+export function fixedMonth(world: World, club: Club): { youth: number; equipment: number; license: number; office: number; marketing: number; sales: number; fancare: number; mediaTeam: number; rent: number; venue: number; build: number } {
   return {
     youth: youthPerSeason(club, world.season) / 12,
     equipment: equipmentPerSeason(world, club) / 12,
     // Gästekabine unter der Mindeststufe der Liga (S-02a): Geldstrafe je Saison
     // Lizenzauflagen der Halle (S-02b): Strafe nach Ablauf der Frist
     license: (licensePerSeason(world, club.id) + (awayBelowMin(club, levelOfClub(world, club.id)) ? ROOMS.AWAY_FINE[levelOfClub(world, club.id)] ?? 0 : 0) + licenceFine(club, levelOfClub(world, club.id), world.season)) / 12,
-    // Ligaumlage (S-02b): Anteil am Umsatz an Liga und Verband – geplant am Etat (= erwartete Einnahmen), gebucht am tatsächlichen Umsatz
-    levy: (club.finances.budget * (COSTS.LEAGUE_LEVY[levelOfClub(world, club.id)] ?? 0)) / 12,
+    // Ligaumlage entfällt (P-06): als fester Betrag in der Liga-Lizenzgebühr
     office: officePerSeason(world, club) / 12,
     marketing: marketingPerSeason(world, club) / 12,
     // Geschäftsstelle (S-02b): Vertrieb, Fanbetreuung; Medienteam; Mietaufschlag des Betreibers für dessen Ausbauten

@@ -3,7 +3,7 @@ import { addDays, hash01 } from '../calendar.ts';
 import { toDisplay } from '../ratings.ts';
 import { clamp } from '../rng.ts';
 import type { Club, SponsorBonus, SponsorOffer, SponsorSlot, SponsorType, World } from '@ehm/schema';
-import { SLOT, TYPE, k1, uniqueName } from './catalog.ts';
+import { SLOT, SPON, TYPE, k1, uniqueName } from './catalog.ts';
 import { SPONSOR_WORK } from '../config/sponsors.ts';
 import { MARKET_VALUE } from '../config/economy.ts';
 import { marketValue } from '../marketValue.ts';
@@ -72,6 +72,7 @@ export function makeOffer(world: World, club: Club, slot: SponsorSlot, key: stri
     slot, type: t, name: uniqueName(t, club, key), base, bonuses, termine,
     years: slot === 'naming' ? 2 + Math.floor(hash01(`${key}:jahre`) * 2) : 1 + Math.floor(hash01(`${key}:jahre`) * 3),
     relegationExit: t === 'konzern' || t === 'startup',
+    leagueClause: SPON.CLAUSE_BY_TYPE[t] ?? 'none',
     limit: k1(base * (fl + hash01(`${key}:grenze`) * (fh - fl))),
     round: 0,
     until: addDays(world.date, 45),

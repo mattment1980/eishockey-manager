@@ -175,7 +175,7 @@ export class WorldGenerator {
       profile: tpl.profile,
       arena: { name: `Eisarena ${tpl.city}`, capacity: tpl.capacity },
       location: { cityClass: tpl.cityClass ?? null, factor: null },
-      finances: { budget, balance: Math.round(budget * this.rng.float(0.08, 0.22)), ticketPrice: 20, sponsorIncome: 0, mediaIncome: 0, salaryBudget: 0, ledger: [], history: [], attendance: [], plan: null, frozen: false, carry: 0, restructuring: null },
+      finances: { budget, balance: Math.round(budget * this.rng.float(0.08, 0.22)), ticketPrice: 20, sponsorIncome: 0, mediaIncome: 0, salaryBudget: 0, incomePlan: 0, ledger: [], history: [], attendance: [], plan: null, frozen: false, carry: 0, restructuring: null },
       seasonGoal: null,
       // W-14: Fanbasis aus Stadtgröße (Einzugsgebiet), Hallengröße und Liga – so, dass die Halle zu Beginn passend gefüllt ist
       fanBase: clamp(Math.round(startFanBase(tpl.capacity, tpl.cityClass ?? cityClassOf({ location: { cityClass: null, factor: null }, arena: { capacity: tpl.capacity } } as never), league.level, ST.PLAN_UPLIFT) + this.rng.normal(0, CATCHMENT.START_SD)), 10, 100),
@@ -458,7 +458,7 @@ export function fitClubsToMoney(world: World, only?: Set<string>): World {
   for (const c of world.clubs) {
     if (!c.matchplan || !c.finances.salaryBudget || (only && !only.has(c.id))) continue;
     // Staff: Qualität, die sich der Verein leisten kann; Gehalt nach Können
-    const q = staffQualityFor(c.finances.budget);
+    const q = staffQualityFor(c);
     staff = staff.map((s) => {
       if (s.contract?.clubId !== c.id) return s;
       const main = ROLE_MAIN[s.role];
@@ -527,18 +527,16 @@ export function ensureStaff(world: World): World {
   const poolMissing = MARKET_ROLES.some((r) => free(r) < POOL_PER_ROLE);
   if (!missingClubs.length && !poolMissing && !spmClubs.length && !keeperClubs.length && !gmClubs.length && !sdClubs.length) return world;
   const gen = new WorldGenerator({ seed: world.seed + world.staff.length * 31 + world.season, season: world.season, idPrefix: `x${world.staff.length.toString(36)}-`, takenNames: namesInUse(world) });
-  const budgets = world.clubs.map((c) => c.finances.budget);
-  const lo = Math.min(...budgets), hi = Math.max(...budgets);
   const added: Staff[] = [];
-  // Qualität nach Etat (was sich der Verein leisten kann), Gehalt nach Können (staffMember)
+  // Qualität nach Gehaltsrahmen (was sich der Verein leisten kann, P-06), Gehalt nach Können (staffMember)
   for (const c of missingClubs) {
-    const q = staffQualityFor(c.finances.budget);
+    const q = staffQualityFor(c);
     for (const r of MEDICAL_ROLES) if (!has(c.id, r)) added.push(gen.staffMember(r, c.id, q, world.season + 1));
   }
-  for (const c of spmClubs) added.push(gen.staffMember('sponsorManager', c.id, staffQualityFor(c.finances.budget), world.season + 1));
-  for (const c of gmClubs) added.push(gen.staffMember('manager', c.id, staffQualityFor(c.finances.budget), world.season + 1));
-  for (const c of keeperClubs) added.push(gen.staffMember('equipmentManager', c.id, staffQualityFor(c.finances.budget), world.season + 1));
-  for (const c of sdClubs) added.push(gen.staffMember('sportsDirector', c.id, staffQualityFor(c.finances.budget), world.season + 1));
+  for (const c of spmClubs) added.push(gen.staffMember('sponsorManager', c.id, staffQualityFor(c), world.season + 1));
+  for (const c of gmClubs) added.push(gen.staffMember('manager', c.id, staffQualityFor(c), world.season + 1));
+  for (const c of keeperClubs) added.push(gen.staffMember('equipmentManager', c.id, staffQualityFor(c), world.season + 1));
+  for (const c of sdClubs) added.push(gen.staffMember('sportsDirector', c.id, staffQualityFor(c), world.season + 1));
   for (const r of MARKET_ROLES) {
     const n = POOL_PER_ROLE - free(r);
     for (let i = 0; i < n; i++) added.push(gen.staffMember(r, null, 60 + i * 22, world.season));
