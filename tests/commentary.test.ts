@@ -42,7 +42,7 @@ describe('Kommentar', () => {
   it('hat genug Varianten je Schlüssel', () => {
     for (const [key, lines] of Object.entries(CATALOG)) {
       const generic = lines.filter((l) => typeof l === 'string' || !l.if?.length).length;
-      expect(generic, key).toBeGreaterThanOrEqual(key === 'tk.goalAdd' || key === 'tk.late' || key.startsWith('tk.so') || key === 'tk.periodStart' || key === 'tk.periodEnd' || key === 'sc.box' ? 0 : 3);
+      expect(generic, key).toBeGreaterThanOrEqual(key === 'tk.goalAdd' || key === 'tk.late' || key.startsWith('tk.so') || key === 'tk.periodStart' || key === 'tk.periodEnd' || key === 'sc.box' || key.startsWith('zl.eigenschaft.') ? 0 : 3);
     }
   });
 });

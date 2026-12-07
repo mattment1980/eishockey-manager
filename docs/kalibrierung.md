@@ -1,5 +1,45 @@
 # Kalibrierung Match-Engine
 
+## Engine K-08 (07.12.2026, Zweig `k08-engine`)
+
+`pnpm sim calibrate 10` mit der neuen Engine (Stand m10, Eichung `TSCALE` 0,9, `OFFSIDE` 0,06). Die Richtwerte stammen von der alten Engine; maßgeblich für K-08 sind die Ligakennzahlen in `docs/engine-k08.md`. Abweichungen: Schussversuche und „vorbei“ deutlich höher (K-08 zählt jeden Abschluss, `MISS` 0,37), Einwürfe zurückerobert anders gezählt (gewonnenes Duell), Verlängerungen und Ein-Tor-Spiele zu niedrig, klarer Favorit zu stark (O-23).
+
+```
+Kalibrierung: 20280 Spiele (10 Saisons à 52 Spieltage) in 85.8 s (4,23 ms/Spiel)
+
+Kennzahl (je Team und Spiel)             Engine   Richtwert
+Tore                                       2,89   2,8 – 3,2
+Schüsse aufs Tor                           30,1   27 – 32
+Schussversuche (Corsi)                     70,6   50 – 60
+davon geblockt                             14,0   12 – 16
+davon vorbei                               26,5   10 – 14
+Fangquote (ohne leeres Tor)              90,8 %   90,5 – 91,5 %
+xG                                         2,82   ≈ Tore
+Tore ins leere Tor (je Spiel)              0,30   0,3 – 0,5
+Überzahlspiele                             3,23   3,0 – 4,0
+Überzahlquote                            17,3 %   17 – 22 %
+Strafminuten                                6,8   6 – 9
+Checks                                     17,3   15 – 25
+Breakout sauber                          42,1 %   (beobachten)
+kontrollierte Eintritte erfolgreich      45,5 %   (beobachten)
+Dump-ins zurückerobert                   79,8 %   25 – 40 %
+
+Spiele mit Verlängerung                  16,9 %   20 – 25 %
+davon Penaltyschießen                    58,0 %   40 – 55 %
+Heimsiege                                54,1 %   54 – 60 %
+Ein-Tor-Spiele (reguläre Zeit)           19,4 %   20 – 26 %
+Spiele mit Corsi > 2:1                   36,2 %   < 5 %
+
+Siegquote des Favoriten (Stärkeunterschied in Anzeigepunkten)
+ausgeglichen (< 0,3)                     51,8 %   (3560 Spiele)
+leichter Favorit (0,3–0,8)               57,1 %   (5680 Spiele)
+Favorit (0,8–1,5)                        66,7 %   (5600 Spiele)
+klarer Favorit (> 1,5)                   83,6 %   (5440 Spiele)
+Ziel klarer Favorit                               ca. 65 – 70 %
+```
+
+## Bisherige Engine (classic)
+
 Stand: 27.11.2026 (geprüft mit M12a: Heimvorteil aus Zuschauern; die CLI-Kalibrierung nutzt den Standardwert `HOME` 0,04 – Werte unverändert. Im Spielbetrieb liegt der Heimvorteil je Spiel bei 0,025–0,052, Schnitt 0,040, Heimsiege 57,6 % gegenüber 57,5 % vorher über 8 Testsaisons; siehe `docs/stadion.md`. Zuvor: Runde vor M7 mit dynamischer Fitness und Form, Taktik-Eingespieltheit) – erzeugt mit `pnpm sim calibrate 10` (Welt-Seed 2026). Richtwerte sind Orientierungsgrößen für europäisches Profi-Eishockey, keine offiziellen Ligastatistiken.
 
 ```

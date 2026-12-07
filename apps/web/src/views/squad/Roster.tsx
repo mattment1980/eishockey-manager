@@ -135,7 +135,7 @@ function RosterList() {
                     <Avatar p={p} />
                     <span className={`pos pos-${p.position}`}>{p.position}</span>
                     <div className="roster-main">
-                      <strong><PlayerName p={p} /> <Talent view={{ stars: talentStars(p.hidden.potential) }} compact /></strong>
+                      <strong>{p.number !== undefined && <span className="jersey" data-tip="Rückennummer">{p.number}</span>}<PlayerName p={p} /> <Talent view={{ stars: talentStars(p.hidden.potential) }} compact /></strong>
                       <small className="muted">
                         {ageOn(p.birthDate, world.date)} J · {p.nationalities.join('/')}
                         {!p.nationalities.includes('DE') && <span className="tag" data-tip="Importspieler: belegt eine Ausländerlizenz">Import</span>}

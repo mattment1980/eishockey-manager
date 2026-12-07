@@ -39,6 +39,7 @@ import { applyShortage, isTemp } from './shortage.ts';
 import { prepareNextDay, needed } from './competition.ts';
 import { addDays } from './calendar.ts';
 import { mondayOf } from './week.ts';
+import { ensureJerseyNumbers } from './jersey.ts';
 import { haltCount } from './decisions.ts';
 import { THREE_STARS } from './config/season.ts';
 import { EMPTY_SUMMER } from './summerState.ts';
@@ -108,7 +109,7 @@ export function matchInputFor(world: World, fixture: Fixture, homeEdge?: number)
     const penaltyFactor = (head ? 1.08 - (toDisplay(head.ratings.discipline) - 5) * 0.016 : 1) * (staff.some((s) => s.traits.some((t) => t.id === 'disziplinfanatiker')) ? 0.88 : 1);
     return {
       clubId: c.id, name: c.name, shortName: c.shortName, plan, players,
-      coach: { ...coachingCapacity(world, c.id), penaltyFactor },
+      coach: { ...coachingCapacity(world, c.id), penaltyFactor, traits: head ? head.traits.filter((t) => t.strength >= 50).map((t) => t.id) : [] },
       chemistry: { lines: plan.forwardLines.map((l) => unitChemistry(world, l, byId)), pairs: plan.defensePairs.map((l) => unitChemistry(world, l, byId)) },
       climate: teamClimate(world, c.id),
       captainId: captainOf(world, c)?.id,
@@ -349,6 +350,7 @@ export function finishDay(world: World, preplayed: Record<string, MatchResult> =
 
 /** Einen Tag weiter (Tagesbeginn + Tagesende). Während der Sommerpause ohne Wirkung (Sommer-Ablauf: `data/offseason.ts`). */
 export function advanceDay(world: World, preplayed: Record<string, MatchResult> = {}, opts: DayOptions = {}): { world: World; results: Record<string, MatchResult> } {
+  world = ensureJerseyNumbers(world); // Neuzugänge bekommen ihre Rückennummer (I-32)
   if (world.offseason || !seasonRunning(world)) return { world: finishSeason(world), results: {} };
   return finishDay(world, preplayed, opts);
 }

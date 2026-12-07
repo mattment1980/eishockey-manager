@@ -101,6 +101,8 @@ export const MatchplanSchema = z.object({
   matchups: z.array(MatchupSchema).default([]),
   /** Coaching-Regeln in Prioritätsreihenfolge (oben = wichtiger) */
   rules: z.array(CoachingRuleSchema).default([]),
+  /** Taktik je Sturmreihe (K-08): Angriffs- und Abwehrform; fehlt ein Eintrag, gilt die Mannschaftstaktik */
+  lineTactics: z.array(z.object({ offensiveZone: TacticsSchema.shape.offensiveZone.optional(), defensiveZone: TacticsSchema.shape.defensiveZone.optional() }).nullable()).length(4).optional(),
   /** Kapitän (null = automatisch der Spieler mit der meisten Führungsstärke) */
   captain: z.string().nullable().default(null),
 });

@@ -78,6 +78,10 @@ export const PlayerSchema = z.object({
   nationalities: z.array(z.string().length(2)).min(1), // ISO-Ländercodes
   position: PositionSchema,
   shoots: z.enum(['L', 'R']),
+  /** Rückennummer (I-32): eindeutig je Verein, 1–98; fehlt bei vereinslosen Spielern und alten Spielständen (wird beim nächsten Tag vergeben) */
+  number: z.number().int().min(1).max(98).optional(),
+  /** Verein, für den die Rückennummer vergeben wurde (bei Doppelung nach einem Wechsel behält sie der bisherige Träger) */
+  numberClub: z.string().optional(),
   /** Porträt (Nummer des Gesichts, fest ab Erzeugung); fehlt bei Spielern aus Spielständen vor der Erweiterung auf 400 Gesichter */
   face: z.number().int().positive().optional(),
   skater: SkaterAttributesSchema,

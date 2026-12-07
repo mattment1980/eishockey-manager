@@ -8,7 +8,7 @@
  * Was die Engine nicht kennt (Passgeber bei Chancen ohne Tor, Gefoulter), wird hier mit festem Pseudo-Zufall
  * aus den Spielern auf dem Eis bestimmt – ohne Wirkung auf das Spiel.
  */
-import type { MatchEvent, Side, Narrator } from '@ehm/core';
+import type { MatchEvent, Side, Narrator, SlowBeat } from '@ehm/core';
 import type { Club, Player } from '@ehm/schema';
 import { bigChances, playFrame, shotSpot, rnd, hashStr, W, BOX, CREASE, GOAL_X, type Pt, type Timeline } from './rinkShow.ts';
 
@@ -49,7 +49,8 @@ export type SceneMode = 'all' | 'goals';
 export function buildScenes(tl: Timeline, byId: Map<string, Player>, sides: [Club, Club], nar: Narrator): Scene[] {
   const name: Name = (id) => byId.get(id)?.lastName ?? '';
   const scenes: Scene[] = [];
-  const chanceTimes = new Set(bigChances(tl).map((c) => c.t));
+  // Engine K-08 (Szenenprotokoll): Zeitlupe ab xG 0,18 wie im Kommentar vereinbart, sonst wie bisher
+  const chanceTimes = new Set(bigChances(tl, nar.hasScenes ? SLOW_XG : undefined).map((c) => c.t));
   const candidates = [
     ...tl.shots.filter((e) => e.type === 'goal' || chanceTimes.has(e.t)),
     ...tl.events.filter((e) => e.type === 'penalty'),
@@ -97,10 +98,69 @@ function scoreAfter(tl: Timeline, e: MatchEvent): string {
   return `${sc[0]}:${sc[1]}`;
 }
 
+const SLOW_XG = 0.18;
+/** Ort einer Szene im Angriffsdrittel (Vorlage: Angriff nach rechts) */
+const SCENE_SPOT: Record<string, Pt> = { ecke: [187, 9], kreisen: [165, 20], linie: [128, 16], slotpass: [166, 42], quer: [168, 62], torraum: [181, 44] };
+
+/** Zeitlupe aus dem Szenenprotokoll (K-08): jeder Satz ein Takt, die Spieler bewegen sich zu den Orten der Szenen */
+function slowScene(tl: Timeline, e: MatchEvent, slow: SlowBeat[], sides: [Club, Club], nar: Narrator, bigChance: boolean): Scene | null {
+  const a = e.team, b = (1 - a) as Side;
+  const S = e.players?.shooter ?? e.players?.scorer;
+  if (!S) return null;
+  const { targets, actors } = baseOf(tl, e.t);
+  const ensure = (id: string | undefined, side: Side, at: Pt) => {
+    if (!id || targets.has(id)) return;
+    targets.set(id, at); actors.push({ id, side });
+  };
+  ensure(S, a, W(a, [150, 42.5]));
+  const spot = shotSpot(e);
+  const gx = GOAL_X[a];
+  const seed = e.t * 7 + hashStr(S);
+  const net: Pt = [gx + (a === 0 ? 1.5 : -1.5), 40 + rnd(seed, 4) * 5];
+  const goalieAt = CREASE[b];
+  const end: Pt = e.type === 'goal' ? net : e.result === 'saved' ? [goalieAt[0] + (a === 0 ? -1.5 : 1.5), goalieAt[1] + (spot[1] - goalieAt[1]) * 0.1] : [gx + (a === 0 ? 5 : -5), rnd(seed, 5) < 0.5 ? 33 : 52];
+  const beats: Beat[] = [];
+  let cur = new Map(targets);
+  let puck: Pt = cur.get(slow[0]?.actor ?? S) ?? spot;
+  for (const sb of slow) {
+    const t = new Map(cur);
+    let from = puck, to = puck, carrier: string | null = null, ms = MS.pass, flash: 'goal' | undefined;
+    if (sb.kind === 'gewinn' || sb.kind === 'szene') {
+      ensure(sb.actor, a, W(a, [150, 42.5]));
+      const where = sb.scene ? W(a, SCENE_SPOT[sb.scene] ?? [160, 42.5]) : toward(t.get(sb.actor!) ?? spot, W(a, [150, 42.5]), 0.4);
+      if (sb.actor) t.set(sb.actor, where);
+      if (sb.opp && t.has(sb.opp)) t.set(sb.opp, toward(t.get(sb.opp)!, where, 0.6));
+      to = where; carrier = sb.actor ?? null; ms = sb.kind === 'gewinn' ? MS.intro : MS.pass;
+    } else if (sb.kind === 'pass') {
+      if (sb.opp) t.set(sb.opp, spot);
+      to = spot; ms = MS.pass;
+    } else if (sb.kind === 'schuss' || sb.kind === 'nachschuss') {
+      t.set(S, spot);
+      if (sb.kind === 'nachschuss') from = CREASE[b];
+      else from = spot;
+      to = sb.kind === 'nachschuss' ? spot : end; ms = MS.shot;
+    } else if (sb.kind === 'ausgang') {
+      from = end; to = end; ms = sb.scene === 'tor' ? MS.goal : MS.result;
+      if (sb.scene === 'tor') { flash = 'goal'; for (const x of actors) if (x.side === a && !x.goalie && x.id !== S) t.set(x.id, toward(t.get(x.id)!, spot, 0.7)); }
+    } else { ms = MS.result; }
+    beats.push({ text: sb.text, ms, targets: t, puck: [from, to], carrier, flash });
+    cur = t; puck = to;
+  }
+  const T = sides[a].shortName;
+  return {
+    t: e.t, kind: e.type === 'goal' ? 'goal' : 'chance', side: a,
+    title: e.type === 'goal' && !bigChance ? `ANGRIFF · ${T}` : `GROSSE CHANCE · ${T}`,
+    actors, beats,
+    goal: e.type === 'goal' ? { scorer: nar.lastName(S), score: scoreAfter(tl, e) } : undefined,
+  };
+}
+
 function shotScene(tl: Timeline, e: MatchEvent, byId: Map<string, Player>, sides: [Club, Club], name: Name, nar: Narrator, bigChance: boolean): Scene | null {
   const a = e.team, b = (1 - a) as Side;
   const S = e.players?.shooter ?? e.players?.scorer;
   if (!S) return null;
+  const slow = nar.slowMo(e);
+  if (slow?.length) return slowScene(tl, e, slow, sides, nar, bigChance);
   const { targets, actors } = baseOf(tl, e.t);
   if (!targets.has(S)) {
     // Torschütze gerade erst aufs Eis gekommen (Wechsel): bei Toren trotzdem zeigen, sonst keine Szene
@@ -171,7 +231,10 @@ function penaltyScene(tl: Timeline, e: MatchEvent, sides: [Club, Club], nar: Nar
   const victims = actors.filter((x) => x.side === o && !x.goalie).map((x) => x.id);
   if (!victims.length) return null;
   const seed = e.t * 13 + hashStr(O);
-  const V = victims[Math.floor(rnd(seed, 6) * victims.length)];
+  // K-08 kennt den Gefoulten; sonst fester Pseudo-Zufall aus den Spielern auf dem Eis
+  const slow = nar.slowMo(e);
+  const fouled = slow?.find((x) => x.kind === 'foul')?.opp;
+  const V = fouled && targets.has(fouled) ? fouled : victims[Math.floor(rnd(seed, 6) * victims.length)];
   const say = (key: string) => nar.say(key, e, { V: nar.lastName(V) });
   const vp = targets.get(V)!;
   const t1 = new Map(targets);
@@ -181,7 +244,11 @@ function penaltyScene(tl: Timeline, e: MatchEvent, sides: [Club, Club], nar: Nar
   t3.set(O, BOX[s]);
   return {
     t: e.t, kind: 'penalty', side: s, title: `STRAFE · ${sides[s].shortName}`, actors,
-    beats: [
+    beats: slow?.length === 3 ? [
+      { text: slow[0].text, ms: MS.foul, targets: t1, puck: [vp, vp], carrier: V },
+      { text: slow[1].text, ms: MS.whistle, targets: t2, puck: [vp, vp], carrier: null },
+      { text: slow[2].text, ms: MS.box, targets: t3, puck: [vp, vp], carrier: null },
+    ] : [
       { text: say('sc.foul'), ms: MS.foul, targets: t1, puck: [vp, vp], carrier: V },
       { text: say('sc.whistle'), ms: MS.whistle, targets: t2, puck: [vp, vp], carrier: null },
       { text: say('sc.box'), ms: MS.box, targets: t3, puck: [vp, vp], carrier: null },

@@ -35,3 +35,6 @@ table.youth-plan .tag.small { margin-left: 6px; font-size: 0.65rem; }
 .switch input { accent-color: var(--ice); width: 18px; height: 18px; }
 .lineup-switch { margin-bottom: 4px; }
 table.youth-plan th:nth-child(2), table.youth-plan td:nth-child(2) { text-align: left; }
+
+/* Rückennummer (I-32) vor dem Namen in der Kaderliste */
+.roster-main .jersey { display: inline-block; min-width: 1.7em; margin-right: 0.35em; font-family: var(--cond, sans-serif); font-weight: 800; color: var(--muted, #64748b); }

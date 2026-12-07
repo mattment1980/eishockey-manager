@@ -21,6 +21,8 @@ export interface CommentaryPlayer {
   gp: number;
   goals: number;
   points: number;
+  /** aktive Eigenschaften (Ausprägung ab 50) – für Sätze in der Zeitlupe */
+  traits?: string[];
 }
 
 export interface CommentaryTeam {
@@ -34,6 +36,8 @@ export interface CommentaryTeam {
   place: number | null;
   /** Siege in Folge (negativ = Niederlagen in Folge) */
   streak: number;
+  /** Nachname des Cheftrainers ({TR}) */
+  coach?: string;
 }
 
 export type CommentaryStage = 'regular' | 'prePlayoffs' | 'playoffs' | 'playdowns' | 'friendly';
@@ -50,6 +54,7 @@ export interface CommentaryContext {
   tableSize: number;
 }
 
+const coachName = (world: World, clubId: string) => world.staff.find((s) => s.contract?.clubId === clubId && s.role === 'headCoach')?.lastName ?? '';
 const nick = (c: Club) => (c.nickname ? `die ${c.nickname}` : c.name);
 
 /** Kontext für ein Pflichtspiel (Liga oder Serie) */
@@ -81,6 +86,7 @@ export function commentaryContext(world: World, fixture: Fixture): CommentaryCon
         first: p.firstName, last: p.lastName, pos: p.position, age: ageOn(p.birthDate, fixture.date),
         captain: p.id === cap, homegrown: p.youthClub === c.id,
         gp: s?.gp ?? 0, goals: s?.g ?? 0, points: (s?.g ?? 0) + (s?.a ?? 0),
+        traits: p.traits.filter((t) => t.strength >= 50).map((t) => t.id),
       };
     }
   });
@@ -91,7 +97,7 @@ export function commentaryContext(world: World, fixture: Fixture): CommentaryCon
   } : undefined;
   return {
     seed: `${fixture.id}:${comp.year}`,
-    teams: clubs.map((c) => ({ name: c.name, short: c.shortName, city: c.city, nick: nick(c), arena: c.arena.name, place: place(c.id), streak: streak(c.id) })) as [CommentaryTeam, CommentaryTeam],
+    teams: clubs.map((c) => ({ name: c.name, short: c.shortName, city: c.city, nick: nick(c), arena: c.arena.name, place: place(c.id), streak: streak(c.id), coach: coachName(world, c.id) })) as [CommentaryTeam, CommentaryTeam],
     players,
     derby: clubs[0].rivals.includes(clubs[1].id) || clubs[1].rivals.includes(clubs[0].id),
     stage: fixture.stage,
@@ -107,12 +113,12 @@ export function friendlyContext(world: World, sides: [Club, Club], id: string, d
     const cap = captainOf(world, c)?.id;
     for (const p of world.players) {
       if (p.contract?.clubId !== c.id) continue;
-      players[p.id] = { first: p.firstName, last: p.lastName, pos: p.position, age: ageOn(p.birthDate, date), captain: p.id === cap, homegrown: p.youthClub === c.id, gp: 0, goals: 0, points: 0 };
+      players[p.id] = { first: p.firstName, last: p.lastName, pos: p.position, age: ageOn(p.birthDate, date), captain: p.id === cap, homegrown: p.youthClub === c.id, gp: 0, goals: 0, points: 0, traits: p.traits.filter((t) => t.strength >= 50).map((t) => t.id) };
     }
   }
   return {
     seed: `test:${id}`,
-    teams: sides.map((c) => ({ name: c.name, short: c.shortName, city: c.city, nick: nick(c), arena: c.arena.name, place: null, streak: 0 })) as [CommentaryTeam, CommentaryTeam],
+    teams: sides.map((c) => ({ name: c.name, short: c.shortName, city: c.city, nick: nick(c), arena: c.arena.name, place: null, streak: 0, coach: coachName(world, c.id) })) as [CommentaryTeam, CommentaryTeam],
     players,
     derby: sides[0].rivals.includes(sides[1].id),
     stage: 'friendly',

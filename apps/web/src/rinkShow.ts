@@ -100,6 +100,8 @@ export interface Timeline {
   penalties: { id: string; side: Side; from: number; to: number }[];
   shots: MatchEvent[];
   goals: MatchEvent[];
+  /** Engine-Momentum je 30 Sekunden (K-08, −100 … +100 aus Sicht Heim) – speist das Druckmeter (I-31) */
+  momentum?: number[];
 }
 
 export function buildTimeline(result: MatchResult): Timeline | null {
@@ -120,6 +122,7 @@ export function buildTimeline(result: MatchResult): Timeline | null {
     penalties,
     shots: events.filter((e) => e.type === 'shot' || e.type === 'goal'),
     goals: events.filter((e) => e.type === 'goal'),
+    momentum: result.momentum,
   };
 }
 
@@ -342,11 +345,11 @@ export const BIG_CHANCE_XG = 0.1;
 export interface Chance { t: number; ev: MatchEvent }
 
 /** Große Chancen des Spiels; Szenen, die sich überschneiden würden, werden zusammengelegt */
-export function bigChances(tl: Timeline): Chance[] {
+export function bigChances(tl: Timeline, minXg = BIG_CHANCE_XG): Chance[] {
   const out: Chance[] = [];
   for (const e of tl.shots) {
     if (e.result === 'blocked') continue;
-    if ((e.xg ?? 0) < BIG_CHANCE_XG && e.location !== 'rebound') continue;
+    if ((e.xg ?? 0) < minXg && (e.location !== 'rebound' || minXg !== BIG_CHANCE_XG)) continue;
     const prev = out[out.length - 1];
     if (prev && e.t - prev.t < 4) continue;
     out.push({ t: e.t, ev: e });
@@ -389,6 +392,12 @@ export const PRESSURE_BIN = 30;
  * Differenz Heim − Gast, gleitend geglättet. Positiv = Heim drückt, negativ = Gäste drücken. Wertebereich etwa −1 … 1.
  */
 export function pressureSeries(tl: Timeline): number[] {
+  if (tl.momentum?.length) {
+    // K-08: Momentum der Engine (Abtastung je 30 Sekunden = PRESSURE_BIN), auf −1 … +1
+    const end = Math.max(tl.steps[tl.steps.length - 1]?.t ?? 0, tl.events[tl.events.length - 1]?.t ?? 0);
+    const n = Math.ceil(end / PRESSURE_BIN) + 1;
+    return Array.from({ length: n }, (_, i) => (tl.momentum![Math.min(i, tl.momentum!.length - 1)] ?? 0) / 100);
+  }
   const end = Math.max(tl.steps[tl.steps.length - 1]?.t ?? 0, tl.events[tl.events.length - 1]?.t ?? 0);
   const n = Math.ceil(end / PRESSURE_BIN) + 1;
   const raw: [number, number][] = Array.from({ length: n }, () => [0, 0]);

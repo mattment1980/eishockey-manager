@@ -69,7 +69,8 @@ export function playMatches(job: MatchJob): Rec[] {
     for (let g = job.from; g < job.from + job.count; g++) {
       const [i, j] = pairs[g % pairs.length];
       const h = lg.teams[i], a = lg.teams[j];
-      const edge = job.edges?.length ? job.edges[g % job.edges.length] : h.homeEdge;
+      // Heimvorteil unabhängig vom Ersatztorhüter-Wechsel (g % 4) wählen – sonst fällt „hoher Heimvorteil“ immer mit dem Ersatztorhüter des Heimteams zusammen
+      const edge = job.edges?.length ? job.edges[Math.floor(g / 4) % job.edges.length] : h.homeEdge;
       const input: MatchInput = { ...base, home: rotate && g % 4 === 3 ? backups[i] : inputs[i], away: rotate && g % 4 === 1 ? backups[j] : inputs[j], seed: `labor:${job.level}:${job.worldSeed}:${g}`, homeEdge: edge };
       out.push(record(simulateMatch(input), Math.round((h.strength - a.strength) * 100) / 100, edge, rank.get(i)!, rank.get(j)!, -1));
     }

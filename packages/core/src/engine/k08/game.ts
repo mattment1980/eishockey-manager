@@ -1,0 +1,676 @@
+/**
+ * K-08: Spielablauf mit Spieluhr – Bully, Aufbau, neutrale Zone, freie Scheibe, Angriffsdrittel, Schuss,
+ * Strafen, Momentum, Verlängerung 3 gegen 3, Penaltyschießen. Übernommen aus dem Prototyp `prototyp/k08/oz3.py` (Stand m10).
+ * Zufall nur über `Rng`. Die Statistik (Spieler, Mannschaft, Reihen) und das Szenenprotokoll entstehen nebenbei
+ * und wirken nicht auf den Ablauf.
+ */
+import { Rng } from '../../rng.ts';
+import { C } from '../../config/engine.ts';
+import {
+  K08, K08_BO, K08_BO_FC, K08_COVER, K08_FOX_COUNTER, K08_HARD_PENS, K08_PEN_KINDS, K08_W,
+} from '../../config/k08.ts';
+import type { MatchInput, PlayerGameStats, Side } from '../types.ts';
+import { TK, w, wg, type SK } from './team.ts';
+import { possession, shot } from './play.ts';
+import { Recorder } from './record.ts';
+import { afterGoalAgainst, coaching, initRules, ruleTime } from './rules.ts';
+import { ausgang, clutch, maxBy, rd, type Box, type Ctx } from './util.ts';
+export type { Ctx } from './util.ts';
+
+export type StateKind = 'faceoff' | 'loose' | 'breakout' | 'neutral' | 'oz';
+/** Nächster Spielzustand: Art, Seite (Bully: verteidigendes Team, null = Mittelkreis), Startpunkte, Art des Eintritts */
+export interface St { k: StateKind; s: Side | null; p: number; q?: 'controlled' | 'dump' | 'rush' | 'turnover' }
+const st = (k: StateKind, s: Side | null, p = 0, q?: St['q']): St => ({ k, s, p, q });
+
+export class Game {
+  rng: Rng;
+  T: [TK, TK];
+  clock = 0;
+  g: [number, number] = [0, 0];
+  s: [number, number] = [0, 0];
+  last: string | null = null;
+  lastShot: [number, number] = [0, 0];
+  box: [Box[], Box[]] = [[], []];
+  touch: [string[], string[]] = [[], []];
+  mom = 0;
+  delayed = 0;
+  goalTimes: [number[], number[]] = [[], []];
+  lastGoal: [number, number] = [-999, -999];
+  onice: [string[], string[]] = [[], []];
+  timeout: [boolean, boolean] = [false, false];
+  pulled: [boolean, boolean] = [false, false];
+  pens: [number, number] = [0, 0];
+  ppg: [number, number] = [0, 0];
+  ppo: [number, number] = [0, 0];
+  shg: [number, number] = [0, 0];
+  emptyNet: [number, number] = [0, 0];
+  kind: 'REG' | 'OT' | 'SO' = 'REG';
+  playoff: boolean;
+  reb = false;
+  rbOver = K08.RB_OVER;
+  momZ: [number, Side | null, number] = [0, null, -999];
+  /** Seite im Angriffsdrittel (für die Zeit im Angriffsdrittel) */
+  zoneSide: Side | null = null;
+  inOt = false;
+  ps = new Map<string, PlayerGameStats>();
+  rec: Recorder;
+  shootoutRes?: { attempts: { team: Side; shooterId: string; goalieId: string; scored: boolean }[]; score: [number, number] };
+
+  constructor(readonly input: MatchInput) {
+    this.rng = new Rng(input.seed);
+    this.T = [new TK(0, input.home), new TK(1, input.away)];
+    this.playoff = input.phase === 'playoff';
+    for (const tm of this.T) {
+      tm.form = this.rng.normal(0, K08.FORM_SD);
+    }
+    for (const tm of this.T) tm.gform = this.rng.normal(0, K08.GFORM_SD);
+    for (const tm of this.T) {
+      const ids = [...tm.all.map((p) => p.id), ...tm.input.plan.goalies];
+      for (const id of ids) {
+        if (this.ps.has(id)) continue;
+        this.ps.set(id, {
+          playerId: id, team: tm.side, goals: 0, assists: 0, shotsOnGoal: 0, shotAttempts: 0, shotsMissed: 0,
+          shotsBlockedAgainst: 0, blocks: 0, hits: 0, giveaways: 0, takeaways: 0, faceoffsWon: 0, faceoffsLost: 0,
+          pim: 0, plusMinus: 0, toi: 0, ppToi: 0, shToi: 0, xg: 0, shotsAgainst: 0, goalsAgainst: 0, saves: 0,
+        });
+      }
+    }
+    for (const tm of this.T) tm.rules = initRules(tm);
+    this.rec = new Recorder(this, input.keepEvents ?? true);
+  }
+
+  shotsOnGoal(side: Side): number {
+    let n = 0;
+    for (const p of this.ps.values()) if (p.team === side) n += p.shotsOnGoal;
+    return n;
+  }
+
+  // ------------------------------------------------------------------ Zeit, Zahlen
+
+  /** Spieluhr weiterdrehen (Zeit dieser Szene); Momentum klingt ab, Strafen laufen */
+  tick(side: Side, secs: number) {
+    const dt = secs * K08.TSCALE * K08.TEMPO[this.T[side].tac.tempo];
+    const per0 = Math.floor(this.clock / 1200);
+    this.rec.account(dt);
+    ruleTime(this, dt);
+    this.clock += dt;
+    const m = Math.abs(this.mom);
+    const tau = m < 50 ? K08.MOM_TAU_LOW : m < 80 ? K08.MOM_TAU_MID : K08.MOM_TAU_HIGH;
+    this.mom *= Math.exp(-dt / tau);
+    if (Math.floor(this.clock / 1200) > per0) {
+      this.mom *= K08.MOM_BREAK; // Drittelpause
+      if (!this.inOt && per0 < 2) this.rec.periodBreak(per0 + 1);
+    }
+    for (const sd of [0, 1] as Side[]) {
+      // nur die ersten zwei Strafen laufen, weitere warten
+      for (const e of this.box[sd].slice(0, 2)) e.rem -= dt;
+      const before = this.box[sd].length;
+      const done = this.box[sd].filter((e) => e.rem <= 0);
+      this.box[sd] = this.box[sd].filter((e) => e.rem > 0);
+      for (const e of done) this.rec.penaltyEnd(sd, e.pid);
+      if (before && !this.box[sd].length) this.momentum(sd, K08.MOM_KILL); // Unterzahl überstanden
+    }
+  }
+  skaters(side: Side): number { return 5 - Math.min(2, this.box[side].length); }
+  adv(side: Side): number { return this.skaters(side) - this.skaters((1 - side) as Side); }
+
+  stat(pid: string, key: keyof PlayerGameStats, v = 1) {
+    const d = this.ps.get(pid);
+    if (d) (d[key] as number) += v;
+  }
+
+  momentum(side: Side, amount: number) {
+    if (amount > 0 && this.adv(side) > 0) amount *= K08.MOM_PP;
+    this.mom = Math.max(-100, Math.min(100, this.mom + (side === 0 ? amount : -amount)));
+    this.momWatch();
+  }
+  momBonus(side: Side): number {
+    const m = side === 0 ? this.mom : -this.mom;
+    return m >= 80 ? K08.MOM_BIG : m >= 50 ? K08.MOM_SMALL : 0;
+  }
+  /** Momentum-Wechsel in die Zonen 50/80 (für Ticker/Kommentar), mit 30 s Sperrzeit */
+  momWatch() {
+    if (!this.rec.keep) return;
+    const m = Math.abs(this.mom);
+    const z = m >= 80 ? 80 : m >= 50 ? 50 : 0;
+    const sd: Side = this.mom > 0 ? 0 : 1;
+    const [lz, ls, lt] = this.momZ;
+    const cur: Side | null = z ? sd : null;
+    if ((z !== lz || cur !== ls) && (z > lz || z === 0) && this.clock - lt > 30) {
+      if (z) this.rec.proto('momentum', sd, { zone: z, wert: Math.round(this.mom) });
+      this.momZ = [z, cur, this.clock];
+    }
+  }
+
+  // ------------------------------------------------------------------ Trainer
+
+  coachReact(i: Side, d: number) {
+    const T = this.T[i];
+    const per = this.clock / 1200;
+    if (!K08.COACH_REACT) return;
+    const want = d >= 1 && per >= (T.ctraits.has('taktikfuchs') ? 1 : 2);
+    if (want && !T.adjusted) {
+      T.adjusted = T.tac.forecheckIntensity; T.tac = { ...T.tac, forecheckIntensity: 'aggressive' };
+      this.rec.coach(i, 'forecheck_aggressiv', 'rueckstand');
+    } else if (!want && T.adjusted) {
+      T.tac = { ...T.tac, forecheckIntensity: T.adjusted as typeof T.tac.forecheckIntensity }; T.adjusted = null;
+      this.rec.coach(i, 'forecheck_zurueck', 'ausgleich_oder_fuehrung');
+    }
+    if (T.ctraits.has('motivator') && d >= 2 && !T.motivated) T.motivated = K08.MOTIV;
+    if (T.ctraits.has('taktikfuchs') && Math.floor(per) > T.foxPer) {
+      T.foxPer = Math.floor(per);
+      const opp = this.T[1 - i];
+      T.lineDz = T.lineDz.map((dz, k) => K08_FOX_COUNTER[opp.lineOz[k]] ?? dz);
+      this.rec.coach(i, 'abwehrform', 'drittelpause_taktikfuchs', { neu: [...T.lineDz] });
+    }
+  }
+  maybeTimeout(side: Side) {
+    const m = side === 0 ? this.mom : -this.mom;
+    const ga = this.goalTimes[1 - side];
+    const quick = ga.length >= 2 && this.clock - ga[ga.length - 2] < K08.TO_WINDOW;
+    if (!this.timeout[side] && m <= -K08.TO_AT && quick) {
+      this.timeout[side] = true;
+      this.rec.coach(side, 'auszeit', 'zwei_schnelle_gegentore', { momentum: Math.round(m) });
+      this.mom *= K08.TO_RESET;
+    }
+  }
+
+  // ------------------------------------------------------------------ Strafen
+
+  penalty(side: Side, secs: number, major: boolean, pid: string) {
+    this.box[side].push({ rem: secs, major, pid });
+    this.pens[side]++; this.ppo[1 - side]++;
+    this.momentum((1 - side) as Side, K08.MOM_PEN);
+  }
+  /** Strafe für p (Seite side) nach einem verlorenen Zweikampf: Disziplin, Härte der Taktik. kind = Situation */
+  penCheck(side: Side, p: SK, base: number, kind: string, attacking = false, victim?: SK): boolean {
+    const T = this.T[side];
+    const disc = Math.max(0.3, 1 + (140 - p.v.discipline) / 60) * (p.traits.has('hitzkopf') ? K08.HOTHEAD : 1)
+      * (T.ctraits.has('disziplinfanatiker') ? K08.DISZ_COACH : 1);
+    const tac = T.tac.physicality;
+    const hard = ({ fair: 0.7, normal: 1.0, hard: 1.4 } as const)[tac];
+    const sh = (this.box[side].length ? K08.PEN_SH : 1) * (side === 1 ? K08.PEN_AWAY : 1);
+    if (this.box[side].length >= 3 || this.rng.next() >= base * K08.PEN * disc * hard * sh) return false;
+    const kinds = K08_PEN_KINDS[kind];
+    const names = Object.keys(kinds);
+    let art = this.rng.weighted(names, names.map((n) => kinds[n] * (tac === 'hard' && K08_HARD_PENS.has(n) ? 1.6 : 1)));
+    let secs = 120, major = false;
+    if (art === 'Hoher Stock' && this.rng.next() < K08.P_2P2) { secs = 240; art = 'Hoher Stock (2+2)'; }
+    else if (art === 'Check gegen die Bande' && this.rng.next() < K08.P_MAJOR_BOARD) { secs = 300; major = true; art = 'Check gegen die Bande (5 Min)'; }
+    else if (art === 'Check gegen Kopf und Nacken') { secs = 300; major = true; art = 'Check gegen Kopf und Nacken (5 Min)'; }
+    this.penalty(side, secs, major, p.id);
+    this.stat(p.id, 'pim', secs / 60);
+    this.rec.penalty(side, p.id, art, secs / 60, victim?.id, attacking, kind);
+    return true;
+  }
+
+  // ------------------------------------------------------------------ Reihen
+
+  /** Reihen auf dem Eis: Wechsel nach Schichtlänge, Auswahl nach Eiszeitanteilen und Matchups des Matchplans */
+  units(): [SK[], SK[]] {
+    const T = this.T;
+    for (const i of [0, 1] as Side[]) {
+      const tm = T[i], opp = T[1 - i];
+      if (!K08.SHIFTS || this.clock >= tm.shiftEndF) {
+        let li = this.rng.weighted([0, 1, 2, 3], tm.fs);
+        const mu = tm.rules.matchupsOn ? (tm.input.plan.matchups ?? []).find((m) => m.unit === 'line' && m.vs === opp.curF && tm.fs[m.mine] > 0) : undefined;
+        if (mu && this.rng.next() < (i === 0 ? K08.MU_HOME : K08.MU_AWAY)) li = mu.mine;
+        tm.curF = li;
+        tm.shiftEndF = this.clock + K08.SHIFT_F * (0.8 + 0.4 * this.rng.next());
+      }
+      if (!K08.SHIFTS || this.clock >= tm.shiftEndD) {
+        let di = this.rng.weighted([0, 1, 2], tm.ds);
+        const mu = tm.rules.matchupsOn ? (tm.input.plan.matchups ?? []).find((m) => m.unit === 'pair' && m.vs === opp.curF && m.mine < 3) : undefined;
+        if (mu && this.rng.next() < (i === 0 ? K08.MU_HOME : K08.MU_AWAY)) di = mu.mine;
+        tm.curD = di;
+        tm.shiftEndD = this.clock + K08.SHIFT_D * (0.8 + 0.4 * this.rng.next());
+      }
+      tm.shutdown = false;
+      tm.oz = tm.lineOz[tm.curF]; tm.dz = tm.lineDz[tm.curF];
+    }
+    const out: [SK[], SK[]] = [[...T[0].lines[T[0].curF], ...T[0].pairs[T[0].curD]], [...T[1].lines[T[1].curF], ...T[1].pairs[T[1].curD]]];
+    this.setIce(out[0], out[1]);
+    return out;
+  }
+  setIce(a: SK[], b: SK[]) {
+    const ids = (u: SK[]) => [...new Set(u.map((p) => p.id))];
+    this.onice = [ids(a), ids(b)];
+    this.rec.ice();
+  }
+  /** Einheiten aus Sicht des Angreifers a */
+  unitsFor(a: Side): [SK[], SK[]] {
+    const u = this.units();
+    return a === 0 ? u : [u[1], u[0]];
+  }
+  phys(side: Side): number { return ({ fair: -0.05, normal: 0, hard: 0.1 } as const)[this.T[side].tac.physicality]; }
+  duel(a: number, d: number, mod = 0): number { return K08.K * (a - d) / 20 + this.rng.normal(0, 1) - mod; }
+
+  // ------------------------------------------------------------------ Ablauf
+
+  run() {
+    this.kind = 'REG';
+    this.rec.periodStart(1);
+    this.play(K08.CLOCK);
+    this.rec.periodEnd(3);
+    if (this.g[0] === this.g[1]) {
+      this.inOt = true;
+      if (this.playoff) {
+        // Playoffs: 20-Minuten-Drittel 5 gegen 5, bis das erste Tor fällt
+        this.kind = 'OT';
+        let end = Math.max(K08.CLOCK, this.clock);
+        let per = 4;
+        while (this.g[0] === this.g[1] && per < 16) {
+          this.rec.periodStart(per, this.clock);
+          end += 1200; this.play(end, true);
+          this.rec.periodEnd(per);
+          per++;
+        }
+      } else {
+        this.rec.periodStart(4, this.clock);
+        this.overtime3();
+        this.rec.periodEnd(4);
+        if (this.g[0] === this.g[1]) this.shootout();
+      }
+    }
+  }
+
+  play(end: number, sudden = false) {
+    let state: St = st('faceoff', null);
+    const g0 = this.g[0] + this.g[1];
+    while (this.clock < end && !(sudden && this.g[0] + this.g[1] > g0)) {
+      coaching(this, state.k === 'faceoff', state.k === 'oz' || state.k === 'neutral' ? state.s : null);
+      for (const i of [0, 1] as Side[]) {
+        // Torhüter ziehen bei Rückstand gegen Spielende (oder per Coaching-Regel)
+        const d = this.g[1 - i] - this.g[i], rest = end - this.clock;
+        const was = this.pulled[i];
+        this.pulled[i] = (!sudden && ((d === 1 && rest < K08.PULL1) || (d >= 2 && d <= 3 && rest < K08.PULL2))) || this.T[i].rules.pull;
+        if (this.pulled[i] !== was) this.rec.goaliePull(i, this.pulled[i], d);
+      }
+      for (const i of [0, 1] as Side[]) {
+        const d = this.g[1 - i] - this.g[i];
+        const ad = this.adv(i) + (this.pulled[i] ? 1 : 0) - (this.pulled[1 - i] ? 1 : 0);
+        const pp = K08.PP_ADV * ad * (Math.abs(ad) === 2 ? K08.PP_2X : 1);
+        const fat = K08.FATIGUE * (this.clock / K08.CLOCK) * (1 - (this.T[i].stamina - 135) / 60);
+        const home = i === 0 ? K08.HOME_K * (this.input.homeEdge ?? C.HOME) : 0;
+        const Ti = this.T[i], To = this.T[1 - i];
+        const mor = (Ti.morale - 50) / 50;
+        const situ = (d > 0 ? 1 : 0) + (ad < 0 ? 1 : 0) + (Ti.strength < To.strength ? 1 : 0);
+        let moral = K08.MORALE_K * mor * situ;
+        if (Ti.strength < To.strength && mor > 0) moral += K08.MOR_UD * mor * Math.min(1, (To.strength - Ti.strength) / 1.5);
+        const lead = d > 0 ? K08.LEAD_K * Math.min(3, Ti.leaders) : 0;
+        if (lead && !Ti.leaderAnnounced) {
+          Ti.leaderAnnounced = true;
+          const who = Ti.input.captainId && Ti.all.some((p) => p.id === Ti.input.captainId) ? Ti.input.captainId : Ti.all.find((p) => p.traits.has('leader'))?.id;
+          if (who) this.rec.tick('coach', `${this.rec.name(i, who)} treibt seine Mannschaft an – Leader-Bonus für ${Ti.shortName} aktiv.`, i);
+        }
+        this.coachReact(i, d);
+        this.maybeTimeout(i);
+        Ti.push = K08.PUSH * Math.min(3, Math.max(0, d)) - K08.RELAX * Math.min(3, Math.max(0, -d - 1)) + pp - fat + home + moral + lead + Ti.motivated + this.momBonus(i);
+      }
+      this.rec.step(state);
+      state = this.stepState(state);
+    }
+  }
+  stepState(s: St): St {
+    switch (s.k) {
+      case 'faceoff': return this.faceoff(s.s);
+      case 'loose': return this.loose();
+      case 'breakout': return this.breakout(s.s as Side);
+      case 'neutral': return this.neutral(s.s as Side);
+      case 'oz': return this.oz(s.s as Side, s.p);
+    }
+  }
+
+  faceoff(zoneOf: Side | null): St {
+    this.tick(0, K08.T_FACEOFF);
+    const u = this.units();
+    const c = [u[0][1], u[1][1]];
+    const r = this.duel(w(c[0], K08_W.FO), w(c[1], K08_W.FO), -K08.HOME_FO) + K08.FO_K * (c[0].v.faceoffs - c[1].v.faceoffs) / 20;
+    const win: Side = r >= 0 ? 0 : 1;
+    if (K08.AST_VIS) { this.touch[win] = [c[win].id]; this.touch[1 - win] = []; }
+    this.rec.faceoff(win, c[win].id, c[1 - win].id, zoneOf);
+    this.stat(c[win].id, 'faceoffsWon'); this.stat(c[1 - win].id, 'faceoffsLost');
+    if (zoneOf === null) return st('neutral', win);
+    return win === zoneOf ? st('breakout', win) : st('oz', win, 2, 'controlled');
+  }
+
+  loose(): St {
+    this.tick(0, K08.T_LOOSE);
+    const u = this.units();
+    const a = this.rng.pick(u[0].slice(0, 3)), b = this.rng.pick(u[1].slice(0, 3));
+    const kb = (p: SK) => (p.traits.has('kaempfer') ? K08.TB_KAEMPFER : 0);
+    const r = K08.WR_DUEL * (a.v.workRate - b.v.workRate) / 20 + this.duel(w(a, K08_W.LOOSE) + kb(a), w(b, K08_W.LOOSE) + kb(b), this.phys(1) - this.phys(0));
+    const lo: Side = r >= 0 ? 1 : 0;
+    const winner = lo ? a : b, loser = lo ? b : a;
+    if (K08.AST_VIS) { this.touch[(1 - lo) as Side] = [winner.id]; this.touch[lo] = []; }
+    this.rec.proto('frei', (1 - lo) as Side, { actor: winner.id, opp: loser.id });
+    if (this.penCheck(lo, loser, 0.25, 'frei', false, winner)) return st('faceoff', null);
+    return st('neutral', r >= 0 ? 0 : 1);
+  }
+
+  /** Konter: schnellster Angreifer gegen den Spieler, der zurückarbeitet – verschiebt die Startpunkte */
+  rush(att: Side, base: number): number {
+    if (!(K08.SK_RUSH || K08.WR_BACK)) return base;
+    const [ua, ub] = this.unitsFor(att);
+    const fast = ua.slice(0, 3).reduce((x, p) => (p.v.skating > x.v.skating ? p : x));
+    const back = ub.reduce((x, p) => (p.v.skating + p.v.workRate > x.v.skating + x.v.workRate ? p : x));
+    const d = K08.SK_RUSH * (fast.v.skating - back.v.skating) / 10 - K08.WR_BACK * (back.v.workRate - 140) / 10;
+    return Math.max(0, base + Math.max(-3, Math.min(4, d)));
+  }
+
+  breakout(a: Side): St {
+    const b = (1 - a) as Side, A = this.T[a], B = this.T[b];
+    this.tick(a, K08.T_BREAKOUT);
+    const [ua, ub] = this.unitsFor(a);
+    const [kind, wa] = K08_BO[A.tac.breakout];
+    const carrier = kind === 'D' ? maxBy(ua.slice(3), (p) => w(p, wa)) : maxBy([ua[0], ua[2]], (p) => w(p, wa));
+    let checker: SK, wd: Record<string, number>;
+    if (kind === 'W') { checker = ub[carrier.pos === 'LW' ? 3 : 4]; wd = K08_W.BOARDS_D; }
+    else { checker = maxBy(ub.slice(0, 3), (p) => w(p, K08_W.FC)); wd = K08_W.FC; }
+    const mod = K08_BO_FC[A.tac.breakout][B.tac.forecheck] + K08.FC_INT[B.tac.forecheckIntensity] + K08.TEMPO_RISK[A.tac.tempo];
+    const r = this.duel(w(carrier, wa), w(checker, wd), mod) + A.form + A.push - B.form - B.push
+      - (wd === K08_W.FC ? K08.WR_DUEL * (checker.v.workRate - 140) / 20 : 0) + K08.GPP_BO * (A.g.puckPlaying - 130) / 40;
+    this.rec.tstat(a, 'breakouts'); if (r >= 0) this.rec.tstat(a, 'breakoutsClean');
+    this.rec.proto('aufbau', a, { art: A.tac.breakout, actor: carrier.id, opp: checker.id, r: rd(r), ausgang: ausgang(r) });
+    if (r >= 0 && this.penCheck(b, checker, 0.5, 'forecheck', false, carrier)) return st('faceoff', b);
+    if (r >= K08.T_BIG && (A.tac.breakout === 'stretch' || B.tac.forecheckIntensity === 'aggressive')) {
+      if (K08.AST_VIS) { this.touch[a] = [carrier.id]; this.touch[b] = []; }
+      this.rec.event('breakout', a, {}, 'clean');
+      this.rec.proto('konter', a, { starter: carrier.id, art: 'aufbau_ueberspielt' });
+      return st('oz', a, this.rush(a, K08.RUSH_PTS), 'rush');
+    }
+    if (r >= 0 && this.pulled[b]) {
+      // Scheibe aus der eigenen Zone – Schuss aufs leere Tor
+      if (this.rng.next() < K08.EN_BO) {
+        const sc = maxBy(ua.slice(0, 3), (p) => w(p, K08_W.OT));
+        this.score(a, sc.id, [carrier.id], this.onice[a], true);
+        return st('faceoff', null);
+      }
+    }
+    if (r >= 0) { this.touch[a] = [carrier.id]; this.touch[b] = []; this.rec.event('breakout', a, {}, 'clean'); return st('neutral', a); }
+    if (K08.AST_VIS && r < K08.T_LOSE) { this.touch[b] = [checker.id]; this.touch[a] = []; }
+    if (r >= K08.T_LOSE && K08.ICING && this.rng.next() < K08.ICING) {
+      // Scheibe über alle Linien → Icing, außer der Angreifer gewinnt das Rennen
+      const race = maxBy(ub.slice(0, 3), (p) => p.v.skating), dman = maxBy(ua.slice(3), (p) => p.v.skating);
+      const gp = K08.GPUCK * (A.g.puckPlaying - 130) / 40;
+      if (this.rng.next() < K08.SK_ICING + 0.01 * (race.v.skating - dman.v.skating) - 0.1 * gp) {
+        if (K08.AST_VIS) { this.touch[b] = [race.id]; this.touch[a] = []; }
+        this.rec.event('breakout', a, { giver: dman.id, taker: race.id }, 'turnover');
+        return st('oz', b, 2, 'turnover');
+      }
+      this.rec.event('breakout', a, { player: dman.id }, 'icing');
+      this.rec.proto('icing', a, { actor: dman.id });
+      return st('faceoff', a);
+    }
+    if (r >= K08.T_LOSE) { this.rec.event('breakout', a, {}, 'chip'); return st('loose', null); }
+    this.rec.event('breakout', a, { giver: carrier.id, taker: checker.id }, 'turnover');
+    this.stat(carrier.id, 'giveaways'); this.stat(checker.id, 'takeaways');
+    if (r >= K08.T_CLEAR) return st('oz', b, K08.BO_TURN_PTS, 'turnover');
+    return st('oz', b, K08.BO_DEEP_PTS, 'turnover');
+  }
+
+  neutral(a: Side): St {
+    const b = (1 - a) as Side, A = this.T[a], B = this.T[b];
+    this.tick(a, K08.T_NEUTRAL);
+    const [ua, ub] = this.unitsFor(a);
+    const carrier = maxBy(ua.slice(0, 3), (p) => w(p, K08_W.CARRY));
+    const trap = K08.TRAP[B.tac.forecheck] * Math.max(0, Math.min(1.2, (B.mfc - 40) / 40));
+    let stopper: SK, wd: Record<string, number>;
+    if (trap > 0) { stopper = ub[B.tac.forecheck === 'leftWingLock' ? 0 : 1]; wd = K08_W.TRAP; }
+    else { stopper = ub[K08_COVER[carrier.pos]]; wd = K08_W.GAP; }
+    let entry: string = A.tac.entry;
+    if (entry === 'auto') entry = w(carrier, K08_W.CARRY) - w(stopper, wd) - 20 * trap > -5 ? 'controlled' : 'dump';
+    if (entry === 'controlled') {
+      const mod = trap + K08.GAP[B.tac.gap] + K08.TEMPO_RISK[A.tac.tempo];
+      if (K08.OFFSIDE && this.rng.next() < K08.OFFSIDE * (1 + (140 - w(carrier, { hockeyIQ: 0.6, skating: 0.4 })) / 60) * K08.TEMPO[A.tac.tempo] ** -2) {
+        this.rec.event('entry', a, { player: carrier.id }, 'offside');
+        this.rec.proto('abseits', a, { actor: carrier.id });
+        return st('faceoff', null);
+      }
+      const r = this.duel(w(carrier, K08_W.CARRY), w(stopper, wd), mod) + A.form + A.push - B.form - B.push;
+      if (r >= K08.T_BIG && this.penCheck(b, stopper, 0.6, 'neutral', false, carrier)) return st('faceoff', null);
+      this.rec.proto('einstieg', a, { actor: carrier.id, opp: stopper.id, r: rd(r), ausgang: ausgang(r), falle: trap > 0 });
+      this.rec.tstat(a, 'entriesControlled'); if (r >= 0) this.rec.tstat(a, 'entriesControlledSuccess');
+      if (K08.AST_VIS && r >= K08.T_BIG) this.touch[a] = [...this.touch[a].slice(-1), carrier.id];
+      if (K08.AST_VIS && r < K08.T_LOSE) { this.touch[b] = [stopper.id]; this.touch[a] = []; }
+      if (r >= K08.T_BIG) { this.rec.event('entry', a, { player: carrier.id }, 'rush'); return st('oz', a, B.tac.gap === 'tight' ? K08.RUSH_PTS : K08.ENTRY_BIG_PTS, 'rush'); }
+      if (r >= 0) { this.touch[a] = [...this.touch[a].slice(-1), carrier.id]; this.rec.event('entry', a, { player: carrier.id }, 'controlled'); return st('oz', a, K08.ENTRY_PTS, 'controlled'); }
+      if (r >= K08.T_LOSE) return this.dump(a, ua, ub, 0.2);
+      this.rec.event('entry', a, { giver: carrier.id, taker: stopper.id }, 'turnover');
+      this.stat(carrier.id, 'giveaways'); this.stat(stopper.id, 'takeaways');
+      if (r >= K08.T_CLEAR) return st('neutral', b);
+      this.rec.proto('konter', b, { starter: stopper.id, art: 'einstieg_abgefangen' });
+      return st('oz', b, this.rush(b, K08.COUNTER_PTS - 1), 'rush');
+    }
+    return this.dump(a, ua, ub, trap > 0 ? K08.TRAP_DUMP : 0);
+  }
+
+  dump(a: Side, ua: SK[], ub: SK[], mod: number): St {
+    const b = (1 - a) as Side, A = this.T[a], B = this.T[b];
+    const chaser = maxBy(ua.slice(0, 3), (p) => w(p, K08_W.CHASE));
+    const ret = chaser.pos !== 'C' ? ub[chaser.pos === 'RW' ? 3 : 4] : maxBy(ub.slice(3), (p) => w(p, K08_W.RETRIEVE));
+    const gp = K08.GPUCK * (B.g.puckPlaying - 130) / 40; // Torhüter stoppt Einwürfe
+    mod += gp - K08.FC_INT[A.tac.forecheckIntensity] * 0.5 + this.phys(b) - this.phys(a);
+    const r = this.duel(w(chaser, K08_W.CHASE), w(ret, K08_W.RETRIEVE), mod) + A.form + A.push - B.form - B.push;
+    if (r >= 0 && this.penCheck(b, ret, 0.7, 'einwurf', false, chaser)) return st('faceoff', b);
+    if (r < 0 && this.penCheck(a, chaser, 0.4, 'einwurf_att', true, ret)) return st('faceoff', null);
+    if (r >= 0) { this.touch[a] = [chaser.id]; this.touch[b] = []; }
+    else if (K08.AST_VIS) { this.touch[b] = [ret.id]; this.touch[a] = []; }
+    this.rec.proto('einwurf', a, { actor: chaser.id, opp: ret.id, r: rd(r), ausgang: ausgang(r) });
+    this.rec.tstat(a, 'dumpIns'); if (r >= 0) this.rec.tstat(a, 'dumpInsRecovered');
+    this.rec.event('entry', a, { player: chaser.id, opp: ret.id }, r >= 0 ? 'dumpRecovered' : 'dumpLost');
+    return r >= 0 ? st('oz', a, K08.DUMP_PTS, 'dump') : st('breakout', b);
+  }
+
+  oz(a: Side, pts: number): St {
+    const b = (1 - a) as Side, A = this.T[a], B = this.T[b];
+    let [ua, ub] = this.unitsFor(a);
+    if (this.adv(a) > 0) { ua = A.ppUnit(this.rng); ub = B.pkUnit(this.rng); this.setIce(a === 0 ? ua : ub, a === 0 ? ub : ua); }
+    else if (this.adv(a) < 0) { ua = A.pkUnit(this.rng); ub = B.ppUnit(this.rng); this.setIce(a === 0 ? ua : ub, a === 0 ? ub : ua); }
+    const reb = this.reb; this.reb = false;
+    const ctx: Ctx = {
+      a, b, rebound: reb || (pts === K08.KEEP_PTS && this.last === 'save'), quiet: this.clock - this.lastShot[b],
+      late: this.clock > K08.CLOCK - 600, close: Math.abs(this.g[0] - this.g[1]) <= 1, helpers: [...this.touch[a]],
+    };
+    this.touch[b] = [];
+    const pp = this.adv(a) > 0;
+    this.zoneSide = a;
+    let res: string;
+    if (ctx.rebound && K08.RB_DIRECT) {
+      // Abpraller: direkter Nachschuss des Spielers vor dem Tor (keine neue Angriffsszene)
+      if (K08.SCENE_CLOCK) this.tick(a, K08.T_REBOUND);
+      res = shot(this, A, ua, B, ub, this.rbOver, ['torraum'], ctx);
+    } else {
+      res = possession(this, A, ua, B, ub, pts, ctx).res;
+    }
+    if (res === 'penalty') {
+      // verzögerte Strafe: Angriff läuft weiter, bis der Gegner die Scheibe berührt
+      A.push += K08.PP_ADV;
+      const cx: Ctx = { ...ctx, helpers: [...ctx.helpers], shooter: undefined };
+      const r2 = possession(this, A, ua, B, ub, K08.DELAYED_PTS, cx).res;
+      A.push -= K08.PP_ADV;
+      this.zoneSide = null;
+      if (r2 === 'goal' || r2 === 'save') this.s[a]++;
+      if (r2 === 'goal') {
+        // Tor hebt die kleine Strafe auf (zählt nicht als Überzahltor)
+        const bx = this.box[b];
+        let delayedPen: Box | undefined;
+        if (bx.length && !bx[bx.length - 1].major) { delayedPen = bx.pop(); this.pens[b]--; this.ppo[a]--; }
+        this.score(a, cx.shooter!, cx.helpers, ua.map((p) => p.id), false, true);
+        if (delayedPen) this.rec.penaltyEnd(b, delayedPen.pid);
+        this.delayed++;
+        return st('faceoff', null);
+      }
+      return st('faceoff', b);
+    }
+    this.zoneSide = null;
+    if (res === 'penalty_att') return st('faceoff', null);
+    this.last = res;
+    if (res === 'goal' || res === 'save' || res === 'block' || res === 'miss') this.lastShot[b] = this.clock;
+    if (K08.AST_VIS) {
+      if ((res === 'save' || res === 'block' || res === 'miss') && ctx.shooter) this.touch[a] = [...ctx.helpers, ctx.shooter].slice(-3);
+      else if (res === 'counter' && ctx.taker) { this.touch[b] = [ctx.taker]; this.touch[a] = []; }
+      else if (res === 'lost' || res === 'counter') this.touch[a] = [];
+    }
+    if (res === 'goal' || res === 'save') this.s[a]++;
+    if (res === 'goal') {
+      this.score(a, ctx.shooter!, ctx.helpers, ua.map((p) => p.id));
+      this.momentum(a, K08.MOM_GOAL + (this.clock - this.lastGoal[a] < 120 ? K08.MOM_GOAL2 : 0));
+      this.lastGoal[a] = this.clock; this.goalTimes[a].push(this.clock);
+      if (pp) {
+        // Überzahltor: die kleine Strafe mit der kürzesten Restzeit endet (bei 2+2 bleiben 2 Min), große laufen weiter
+        this.ppg[a]++;
+        const minors = this.box[b].slice(0, 2).filter((e) => !e.major);
+        if (minors.length) {
+          const e = minors.reduce((x, y) => (y.rem < x.rem ? y : x));
+          if (e.rem > 120) e.rem = 120;
+          else { this.box[b] = this.box[b].filter((x) => x !== e); this.rec.penaltyEnd(b, e.pid); }
+        }
+      }
+      return st('faceoff', null);
+    }
+    if (res === 'save') {
+      const x = this.rng.next(), rc = B.g.reboundControl - 135;
+      const rb = K08.REBOUND * Math.max(0.2, 1 - K08.RB_CTRL * rc / 100);
+      const danger = Math.max(-2, Math.min(3, -K08.RB_DANGER * rc / 20));
+      if (x < rb) { this.reb = true; this.rbOver = K08.RB_OVER + danger; return st('oz', a, K08.KEEP_PTS + danger, 'controlled'); }
+      if (x < rb + K08.FREEZE) { this.rec.proto('festgehalten', b, { goalie: B.goalieId }); return st('faceoff', b); }
+      return st('breakout', b);
+    }
+    if ((res === 'block' || res === 'miss' || res === 'lost') && K08.PUCK_STOP && this.rng.next() < K08.PUCK_STOP) {
+      this.rec.proto('unterbrechung', a, {});
+      return st('faceoff', b);
+    }
+    if (res === 'block' || res === 'miss') return this.rng.next() < K08.KEEP ? st('oz', a, 3, 'controlled') : st('breakout', b);
+    if (res === 'counter' && this.pulled[a] && this.rng.next() < K08.EN_CNT) {
+      const sc = this.rng.pick(ub.slice(0, 3)), as = this.rng.pick(ub);
+      this.score(b, sc.id, [as.id], ub.map((p) => p.id), true);
+      return st('faceoff', null);
+    }
+    if (res === 'counter') {
+      this.rec.proto('konter', b, { starter: ctx.taker, art: 'angriffsdrittel' });
+      return st('oz', b, this.rush(b, K08.COUNTER_PTS), 'rush');
+    }
+    return st('breakout', b);
+  }
+
+  // ------------------------------------------------------------------ Tor
+
+  /** Tor zählen: Torschütze und bis zu zwei Vorlagen (die letzten erfolgreichen Spieler vor dem Schuss) */
+  score(side: Side, scorer: string, helpers: string[], onice: string[], emptyNetShot = false, delayedPenalty = false) {
+    this.g[side]++;
+    const en = this.pulled[1 - side] || emptyNetShot;
+    if (en) this.emptyNet[side]++;
+    this.stat(scorer, 'goals');
+    const adv = delayedPenalty ? 0 : this.adv(side);
+    if (adv < 0) this.shg[side]++;
+    if (this.adv(side) <= 0 || delayedPenalty) {
+      // Plus/Minus: nicht für Überzahltore
+      for (const pid of this.onice[side]) this.stat(pid, 'plusMinus', 1);
+      for (const pid of this.onice[1 - side]) this.stat(pid, 'plusMinus', -1);
+    }
+    const seen: string[] = [];
+    for (const h of [...helpers].reverse()) {
+      if (h !== scorer && !seen.includes(h)) seen.push(h);
+      if (seen.length === 2) break;
+    }
+    const others = onice.filter((p) => p !== scorer && !seen.includes(p));
+    while (seen.length < 2 && others.length && !K08.AST_VIS && this.rng.next() < K08.AST_FILL) {
+      seen.push(others.splice(Math.floor(this.rng.next() * others.length), 1)[0]);
+    }
+    const ast: string[] = [];
+    seen.forEach((h, k) => {
+      if (this.rng.next() < (k === 0 ? K08.AST1 : K08.AST2)) { this.stat(h, 'assists'); ast.push(h); }
+    });
+    this.rec.goal(side, scorer, ast, adv > 0 ? 'PP' : adv < 0 ? 'SH' : 'EV', en);
+    afterGoalAgainst(this, (1 - side) as Side, en);
+  }
+
+  // ------------------------------------------------------------------ Verlängerung 3 gegen 3
+
+  otUnit(side: Side): SK[] {
+    const T = this.T[side];
+    const F = T.lines.flat(), D = T.pairs.flat();
+    const key = (p: SK) => w(p, K08_W.OT);
+    if (this.rng.next() < K08.OT_TOP) {
+      const fs = [...F].sort((x, y) => key(x) - key(y));
+      return [...fs.slice(-2), maxBy(D, key)];
+    }
+    const f1 = this.rng.pick(F);
+    const f2 = this.rng.pick(F.filter((p) => p !== f1));
+    return [f1, f2, this.rng.pick(D)];
+  }
+
+  overtime3() {
+    this.box = [[], []];
+    const end = this.clock + K08.OT_MIN * 60;
+    let side: Side = this.rng.next() < 0.5 ? 0 : 1;
+    const ost = { cautious: -0.15, normal: 0, aggressive: 0.15 } as Record<string, number>;
+    while (this.clock < end) {
+      const a = side, b = (1 - side) as Side, A = this.T[a], B = this.T[b];
+      const ua = this.otUnit(a), ub = this.otUnit(b);
+      this.onice = a === 0 ? [ua.map((p) => p.id), ub.map((p) => p.id)] : [ub.map((p) => p.id), ua.map((p) => p.id)];
+      this.rec.ice();
+      this.rec.accountOt(K08.T_OT);
+      this.clock += K08.T_OT;
+      const att = maxBy(ua, (p) => w(p, K08_W.OT) + this.rng.normal(0, 10));
+      const de = this.rng.pick(ub);
+      const r = this.duel(w(att, K08_W.OT) + K08.OT_CLUTCH * clutch(att), w(de, K08_W.OT_D) + K08.OT_CLUTCH * clutch(de))
+        + (ost[(A.tac as { ot?: string }).ot ?? 'normal'] ?? 0) - 0.5 * (ost[(B.tac as { ot?: string }).ot ?? 'normal'] ?? 0) + A.form - B.form;
+      let over: number;
+      if (r >= K08.T_BIG) over = K08.OT_BIG;
+      else if (r >= 0.3) over = K08.OT_WIN;
+      else if (r <= K08.T_CLEAR * 0.8) { side = b; continue; }
+      else { side = this.rng.next() < 0.5 ? b : a; continue; }
+      const ctx: Ctx = { a, b, rebound: false, quiet: 0, late: false, close: false, helpers: [att.id] };
+      this.rec.step({ k: 'oz', s: a, p: 0, q: 'rush' });
+      const res = shot(this, A, [...ua, ua[0], ua[1]], B, [...ub, ub[0], ub[1]], over, ['quer'], ctx);
+      if (res === 'goal' || res === 'save') this.s[a]++;
+      if (res === 'goal') {
+        this.kind = 'OT';
+        const other = ua.filter((p) => p !== att).slice(0, 1).map((p) => p.id);
+        this.score(a, ctx.shooter!, [att.id, ...other], ua.map((p) => p.id));
+        return;
+      }
+      side = this.rng.next() < 0.6 ? b : a;
+    }
+  }
+
+  // ------------------------------------------------------------------ Penaltyschießen
+
+  shootout() {
+    this.kind = 'SO';
+    const sc: [number, number] = [0, 0];
+    const attempts: { team: Side; shooterId: string; goalieId: string; scored: boolean }[] = [];
+    const val = (p: SK) => w(p, K08_W.SO) + K08.OT_CLUTCH * clutch(p);
+    // erst die Schützen aus dem Matchplan, dann die übrigen nach Stärke
+    const shooters = this.T.map((T) => {
+      const all = T.all.filter((p, i, arr) => arr.indexOf(p) === i);
+      const by = new Map(all.map((p) => [p.id, p]));
+      const first = (T.input.plan.shootout ?? []).map((id) => by.get(id)).filter((p): p is SK => !!p);
+      const rest = all.filter((p) => !first.includes(p)).sort((x, y) => val(y) - val(x));
+      return [...first, ...rest];
+    });
+    this.rec.shootoutStart();
+    const attempt = (side: Side, k: number): number => {
+      const list = shooters[side];
+      const p = list[k % list.length];
+      const G = this.T[1 - side];
+      const gv = wg(G.g, { reflexes: 0.4, agility: 0.3, composure: 0.3 });
+      const hit = this.rng.next() < K08.SO_BASE * Math.exp(K08.K_SO * (val(p) - gv) / 20);
+      sc[side] += hit ? 1 : 0;
+      attempts.push({ team: side, shooterId: p.id, goalieId: G.goalieId, scored: hit });
+      this.rec.shootoutAttempt(side, p.id, G.goalieId, hit, k + 1, [...sc]);
+      return hit ? 1 : 0;
+    };
+    for (let k = 0; k < 3; k++) for (const s of [0, 1] as Side[]) attempt(s, k);
+    let k = 3;
+    while (sc[0] === sc[1] && k < 60) { attempt(0, k); attempt(1, k); k++; }
+    if (sc[0] === sc[1]) sc[this.rng.next() < 0.5 ? 0 : 1]++;
+    const win: Side = sc[0] > sc[1] ? 0 : 1;
+    this.g[win]++;
+    this.shootoutRes = { attempts, score: sc };
+    this.rec.shootoutEnd(win, sc);
+  }
+}
+
