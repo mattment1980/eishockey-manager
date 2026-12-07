@@ -57,6 +57,9 @@ export const K08 = {
   D_SHOT_Q: 0.75,
   /** Abpraller als direkter Nachschuss (sonst wirkt Abprallkontrolle nicht); Gefahr des Nachschusses; Zeit */
   RB_DIRECT: true, RB_OVER: 2.0, RB_XG: 1.0, T_REBOUND: 1.5,
+  /** Statistik: Fehlschüsse zählen erst ab dieser Torchance als Schussversuch (reine Zählung, keine Wirkung aufs Spiel). 0 = alle.
+   *  07.12.2026: 0,075 → Liga 1 je Team ≈ 55 Versuche, 12–13 vorbei (vorher 63 / 21) */
+  COUNT_XG: 0.075,
   /** „Patzer“: Tor bei so niedriger Torchance (nur für Kommentar) */
   PATZER_XG: 0.04,
   /** Überzahl: Zuschlag im Duell je Mann mehr (0,05–0,2), bessere Schussqualität (1–1,3), 5-gegen-3 verstärkt */
@@ -134,6 +137,8 @@ export const K08 = {
   COACH_REACT: true,
   /** Schichten: eine Reihe bleibt so viele Sekunden Spielzeit auf dem Eis (±20 %); aus = Reihe je Spielzug neu (Prototyp) */
   SHIFTS: true, SHIFT_F: 45, SHIFT_D: 50,
+  /** Schicht einer Über-/Unterzahl-Formation in Sekunden (±20 %), 40–70 */
+  SHIFT_PP: 50,
   /** Matchup-Leitlinie: Chance Heim / Gast, die gewünschte Reihe zu bekommen */
   MU_HOME: 0.8, MU_AWAY: 0.35,
 

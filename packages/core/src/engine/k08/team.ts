@@ -58,6 +58,8 @@ export class TK {
   catches = 'L';
   rules!: RuleTeam;
   leaderAnnounced = false;
+  /** Über-/Unterzahl-Formation auf dem Eis und Ende ihrer Schicht */
+  specKind: 'pp' | 'pk' | null = null; specUnit: SK[] | null = null; specEnd = -1;
 
   constructor(readonly side: Side, readonly input: TeamInput) {
     const plan = input.plan;

@@ -8,4 +8,3 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
-| K-08 Nachbesserung Live-Spiel (Opus, Cloud) | Oberfläche | K-08 | Spielzug-Katalog Zeitlupe, Text scrollt am Handy, Schussfilter, Über-/Unterzahl-Formation je Schicht | `k08-show` | 07.12.2026 08:00 |

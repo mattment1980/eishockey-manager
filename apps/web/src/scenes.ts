@@ -11,6 +11,7 @@
 import type { MatchEvent, Side, Narrator, SlowBeat } from '@ehm/core';
 import type { Club, Player } from '@ehm/schema';
 import { bigChances, playFrame, shotSpot, rnd, hashStr, W, BOX, CREASE, GOAL_X, type Pt, type Timeline } from './rinkShow.ts';
+import { choreograph, type ChoreoPlayer } from './choreo/build.ts';
 
 export interface SceneActor { id: string; side: Side; goalie?: boolean }
 export interface Beat {
@@ -22,6 +23,12 @@ export interface Beat {
   puck: [Pt, Pt];
   carrier: string | null;
   flash?: 'goal';
+  /** Fortsetzung des vorigen Satzes (Spielzug mit mehreren Schlüsselbildern): kein neuer Satz in der Liste */
+  sub?: boolean;
+  /** Pass: wer die Scheibe bekommt – sie fliegt zu seinem Punkt, wo immer er gerade ist */
+  to?: string;
+  /** Schuss (schnellere Scheibe) */
+  shot?: boolean;
 }
 export interface Scene {
   /** Zeitpunkt des Ereignisses (Spielsekunde); die Uhr hält kurz davor an */
@@ -87,7 +94,7 @@ function baseOf(tl: Timeline, t: number) {
     targets.set(p.id, [p.x, p.y]);
     actors.push({ id: p.id, side: p.side, goalie: p.goalie });
   }
-  return { targets, actors };
+  return { targets, actors, puck: f.puck };
 }
 
 const toward = (a: Pt, b: Pt, k: number): Pt => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
@@ -99,53 +106,31 @@ function scoreAfter(tl: Timeline, e: MatchEvent): string {
 }
 
 const SLOW_XG = 0.18;
-/** Ort einer Szene im Angriffsdrittel (Vorlage: Angriff nach rechts) */
-const SCENE_SPOT: Record<string, Pt> = { ecke: [187, 9], kreisen: [165, 20], linie: [128, 16], slotpass: [166, 42], quer: [168, 62], torraum: [181, 44] };
 
-/** Zeitlupe aus dem Szenenprotokoll (K-08): jeder Satz ein Takt, die Spieler bewegen sich zu den Orten der Szenen */
-function slowScene(tl: Timeline, e: MatchEvent, slow: SlowBeat[], sides: [Club, Club], nar: Narrator, bigChance: boolean): Scene | null {
-  const a = e.team, b = (1 - a) as Side;
+/**
+ * Zeitlupe aus dem Szenenprotokoll (K-08): jeder Satz ein Takt; die Bewegung kommt aus dem Spielzug-Katalog (`choreo/`),
+ * mit sauberen Übergängen (Pässe, Tempolimit, Formation der übrigen Spieler).
+ */
+function slowScene(tl: Timeline, e: MatchEvent, slow: SlowBeat[], byId: Map<string, Player>, sides: [Club, Club], nar: Narrator, bigChance: boolean): Scene | null {
+  const a = e.team;
   const S = e.players?.shooter ?? e.players?.scorer;
   if (!S) return null;
-  const { targets, actors } = baseOf(tl, e.t);
-  const ensure = (id: string | undefined, side: Side, at: Pt) => {
+  const { targets, actors, puck } = baseOf(tl, e.t);
+  const ensure = (id: string | undefined, side: Side) => {
     if (!id || targets.has(id)) return;
-    targets.set(id, at); actors.push({ id, side });
+    targets.set(id, W(side, [150, side === a ? 42.5 : 50]));
+    actors.push({ id, side });
   };
-  ensure(S, a, W(a, [150, 42.5]));
-  const spot = shotSpot(e);
-  const gx = GOAL_X[a];
-  const seed = e.t * 7 + hashStr(S);
-  const net: Pt = [gx + (a === 0 ? 1.5 : -1.5), 40 + rnd(seed, 4) * 5];
-  const goalieAt = CREASE[b];
-  const end: Pt = e.type === 'goal' ? net : e.result === 'saved' ? [goalieAt[0] + (a === 0 ? -1.5 : 1.5), goalieAt[1] + (spot[1] - goalieAt[1]) * 0.1] : [gx + (a === 0 ? 5 : -5), rnd(seed, 5) < 0.5 ? 33 : 52];
-  const beats: Beat[] = [];
-  let cur = new Map(targets);
-  let puck: Pt = cur.get(slow[0]?.actor ?? S) ?? spot;
-  for (const sb of slow) {
-    const t = new Map(cur);
-    let from = puck, to = puck, carrier: string | null = null, ms = MS.pass, flash: 'goal' | undefined;
-    if (sb.kind === 'gewinn' || sb.kind === 'szene') {
-      ensure(sb.actor, a, W(a, [150, 42.5]));
-      const where = sb.scene ? W(a, SCENE_SPOT[sb.scene] ?? [160, 42.5]) : toward(t.get(sb.actor!) ?? spot, W(a, [150, 42.5]), 0.4);
-      if (sb.actor) t.set(sb.actor, where);
-      if (sb.opp && t.has(sb.opp)) t.set(sb.opp, toward(t.get(sb.opp)!, where, 0.6));
-      to = where; carrier = sb.actor ?? null; ms = sb.kind === 'gewinn' ? MS.intro : MS.pass;
-    } else if (sb.kind === 'pass') {
-      if (sb.opp) t.set(sb.opp, spot);
-      to = spot; ms = MS.pass;
-    } else if (sb.kind === 'schuss' || sb.kind === 'nachschuss') {
-      t.set(S, spot);
-      if (sb.kind === 'nachschuss') from = CREASE[b];
-      else from = spot;
-      to = sb.kind === 'nachschuss' ? spot : end; ms = MS.shot;
-    } else if (sb.kind === 'ausgang') {
-      from = end; to = end; ms = sb.scene === 'tor' ? MS.goal : MS.result;
-      if (sb.scene === 'tor') { flash = 'goal'; for (const x of actors) if (x.side === a && !x.goalie && x.id !== S) t.set(x.id, toward(t.get(x.id)!, spot, 0.7)); }
-    } else { ms = MS.result; }
-    beats.push({ text: sb.text, ms, targets: t, puck: [from, to], carrier, flash });
-    cur = t; puck = to;
-  }
+  ensure(S, a);
+  for (const sb of slow) { ensure(sb.actor, sb.kind === 'ausgang' && sb.scene !== 'tor' && sb.scene !== 'vorbei' ? (1 - a) as Side : a); }
+  const sideOf = new Map(actors.map((x) => [x.id, x.side]));
+  for (const sb of slow) if (sb.opp && !sideOf.has(sb.opp)) { ensure(sb.opp, (1 - a) as Side); sideOf.set(sb.opp, (1 - a) as Side); }
+  const players: ChoreoPlayer[] = actors.map((x) => {
+    const pos = byId.get(x.id)?.position;
+    return { id: x.id, side: x.side, group: x.goalie || pos === 'G' ? 'G' : pos === 'LD' || pos === 'RD' ? 'D' : 'F' };
+  });
+  const result = slow.find((x) => x.kind === 'ausgang')?.scene ?? (e.type === 'goal' ? 'tor' : 'gehalten');
+  const beats = choreograph(slow, a, players, targets, puck, e.t * 7 + hashStr(S), { shooter: S, spot: shotSpot(e), result });
   const T = sides[a].shortName;
   return {
     t: e.t, kind: e.type === 'goal' ? 'goal' : 'chance', side: a,
@@ -160,7 +145,7 @@ function shotScene(tl: Timeline, e: MatchEvent, byId: Map<string, Player>, sides
   const S = e.players?.shooter ?? e.players?.scorer;
   if (!S) return null;
   const slow = nar.slowMo(e);
-  if (slow?.length) return slowScene(tl, e, slow, sides, nar, bigChance);
+  if (slow?.length) return slowScene(tl, e, slow, byId, sides, nar, bigChance);
   const { targets, actors } = baseOf(tl, e.t);
   if (!targets.has(S)) {
     // Torschütze gerade erst aufs Eis gekommen (Wechsel): bei Toren trotzdem zeigen, sonst keine Szene

@@ -36,7 +36,7 @@ const fit = (xs: [number, number][]) => {
   return b;
 };
 
-let n = 0, goals = 0, one = 0, big = 0, ge10 = 0, ot = 0, so = 0, home = 0, shots = 0, ppo = 0, ppg = 0, pens = 0, fo = 0, blocks = 0, att = 0, hits = 0, sq = 0;
+let miss = 0, n = 0, goals = 0, one = 0, big = 0, ge10 = 0, ot = 0, so = 0, home = 0, shots = 0, ppo = 0, ppg = 0, pens = 0, fo = 0, blocks = 0, att = 0, hits = 0, sq = 0;
 const xs: [number, number][] = [];
 const t0 = Date.now();
 for (const seed of seeds) {
@@ -54,7 +54,7 @@ for (const seed of seeds) {
       const ts = r.teamStats;
       shots += (ts[0].shotsOnGoal + ts[1].shotsOnGoal) / 2; ppo += ts[0].powerPlays + ts[1].powerPlays; ppg += ts[0].powerPlayGoals + ts[1].powerPlayGoals;
       pens += (ts[0].pim + ts[1].pim) / 2; fo += ts[0].faceoffsWon + ts[1].faceoffsWon; blocks += (ts[0].blocks + ts[1].blocks) / 2;
-      att += (ts[0].shotAttempts + ts[1].shotAttempts) / 2; hits += (ts[0].hits + ts[1].hits) / 2;
+      att += (ts[0].shotAttempts + ts[1].shotAttempts) / 2; miss += (ts[0].shotsMissed + ts[1].shotsMissed) / 2; hits += (ts[0].hits + ts[1].hits) / 2;
       xs.push([h.strength - v.strength, g0 > g1 ? 1 : g0 === g1 ? 0.5 : 0]);
     }
   }
@@ -63,7 +63,7 @@ const beta = fit(xs), p = (k: number) => Math.round(1000 / (1 + Math.exp(-beta *
 const r1 = (x: number) => Math.round(x * 10) / 10;
 const mean = goals / n;
 console.log(JSON.stringify({
-  L: level, n, tore: Math.round(mean * 100) / 100, schuesse: r1(shots / n), versuche: r1(att / n), einTor: r1(100 * one / n), dreiPlus: r1(100 * big / n), zehnPlus: r1(100 * ge10 / n),
+  L: level, n, tore: Math.round(mean * 100) / 100, schuesse: r1(shots / n), versuche: r1(att / n), vorbei: r1(miss / n), einTor: r1(100 * one / n), dreiPlus: r1(100 * big / n), zehnPlus: r1(100 * ge10 / n),
   ot: r1(100 * ot / n), so: r1(100 * so / Math.max(1, ot)), pp: r1(100 * ppg / Math.max(1, ppo)), heim: r1(100 * home / n), p1: p(1), p3: p(3),
   disp: Math.round((sq / n - mean * mean) / mean * 100) / 100, strafminuten: r1(pens / n), bullys: r1(fo / n), blocks: r1(blocks / n), checks: r1(hits / n),
   ms: Math.round((Date.now() - t0) / n * 10) / 10,

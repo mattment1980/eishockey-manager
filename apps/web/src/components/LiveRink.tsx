@@ -4,8 +4,12 @@ import type { Club, Player } from '@ehm/schema';
 import { RinkLines } from './Rink.tsx';
 import { buildTimeline, frameAt, unitsAt, BENCH, GOAL_X, type Pt, type RinkFrame } from '../rinkShow.ts';
 import { beatAt, type Scene } from '../scenes.ts';
+import { tracks, at as pathAt } from '../choreo/path.ts';
 
-interface Dot { x: number; y: number; side: Side; goalie?: boolean; op: number; gone?: boolean }
+/** Bahnen je Szene (einmal berechnet) */
+const trackCache = new WeakMap<Scene, ReturnType<typeof tracks>>();
+
+interface Dot { x: number; y: number; side: Side; goalie?: boolean; op: number; gone?: boolean; /** Blickrichtung (Laufrichtung, geglättet) */ hx?: number; hy?: number }
 
 export interface SceneRun {
   scene: Scene;
@@ -45,8 +49,12 @@ function zoneTint(hex: string): string {
   return `rgb(${mix.join(',')})`;
 }
 
-const K_PLAYER = 3.2; // Nachführung in der Szene (pro echter Sekunde)
+const K_PLAYER = 3.2; // Rückweg zur Bank nach einer Szene (pro echter Sekunde)
+/** Höchsttempo eines Spielers in der Szene (Einheiten je echter Sekunde bei Tempo Normal) – keine springenden Spieler */
+const V_SCENE = 42;
 const K_PUCK = 6;
+/** Tempo der gespielten Scheibe (Einheiten je Sekunde): Pass, frei gespielt (Einwurf, Abpraller, Bully), Schuss */
+const V_PASS = 55, V_FREE = 65, V_SHOT = 130;
 const ease = (p: number) => (p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2);
 
 /** Drittel, in dem gespielt wird, und wer die Scheibe hat */
@@ -73,6 +81,8 @@ export function LiveRink({ result, now, sides, colors, byId, run, caption }: Pro
   const puck = useRef<Pt>([100, 42.5]);
   const frame = useRef<RinkFrame | null>(null);
   const beat = useRef<{ i: number; p: number } | null>(null);
+  /** Scheibe in der Szene: an wessen Schläger sie gerade klebt */
+  const pk = useRef<{ stuck: string | null; moving: boolean }>({ stuck: null, moving: false });
   const [, redraw] = useState(0);
 
   useEffect(() => {
@@ -80,7 +90,7 @@ export function LiveRink({ result, now, sides, colors, byId, run, caption }: Pro
     let last = performance.now();
     let raf = 0;
     const loop = (ts: number) => {
-      const dt = Math.min(0.1, (ts - last) / 1000);
+      const dt = Math.max(0, Math.min(0.1, (ts - last) / 1000));
       last = ts;
       const f = frameAt(tl, nowRef.current);
       frame.current = f;
@@ -92,20 +102,59 @@ export function LiveRink({ result, now, sides, colors, byId, run, caption }: Pro
         const fresh = beat.current === null;
         beat.current = b;
         const B = r.scene.beats[b.i];
+        // Laufwege: weiche Bahn durch alle Schlüsselpunkte der Szene (choreo/path.ts)
+        let trs = trackCache.get(r.scene);
+        if (!trs) { trs = tracks(r.scene.beats); trackCache.set(r.scene, trs); }
+        const T = r.elapsed() / Math.max(0.05, r.factor);
         for (const a of r.scene.actors) {
-          const tgt = B.targets.get(a.id);
-          if (!tgt) continue;
+          const tr = trs.get(a.id);
+          if (!tr || !B.targets.has(a.id)) continue;
           seen.add(a.id);
+          const [x, y] = pathAt(tr, T);
           let d = dots.current.get(a.id);
-          if (!d || d.gone) { d = { x: tgt[0], y: tgt[1], side: a.side, goalie: a.goalie, op: 0 }; dots.current.set(a.id, d); }
-          d.x += (tgt[0] - d.x) * kp;
-          d.y += (tgt[1] - d.y) * kp;
+          if (!d || d.gone) { d = { x, y, side: a.side, goalie: a.goalie, op: 0 }; dots.current.set(a.id, d); }
+          // Sicherung: nie ein Sprung (z. B. nach einem Tempowechsel), höchstens 1,35 × Spielertempo je Bild
+          const dx = x - d.x, dy = y - d.y, step = Math.hypot(dx, dy), cap = V_SCENE * 1.35 * dt / Math.max(0.25, r.factor);
+          const k = step > cap && step > 0 && !fresh ? cap / step : 1;
+          d.x += dx * k; d.y += dy * k;
+          // Blickrichtung aus der Bahn (etwas voraus), geglättet; im Stand bleibt die letzte
+          const [ax, ay] = pathAt(tr, T + 120), vx = ax - x, vy = ay - y, vl = Math.hypot(vx, vy);
+          const base = r.scene.side === 0 ? 1 : -1;
+          if (d.hx === undefined) { d.hx = vl > 0.4 ? vx / vl : base; d.hy = vl > 0.4 ? vy / vl : 0; }
+          if (vl > 0.4) {
+            const kh = 1 - Math.exp(-dt * 7);
+            const nx = d.hx + (vx / vl - d.hx) * kh, ny = d.hy! + (vy / vl - d.hy!) * kh, nl = Math.hypot(nx, ny) || 1;
+            d.hx = nx / nl; d.hy = ny / nl;
+          }
           d.op = Math.min(1, d.op + dt * 2.5);
         }
-        const p = ease(Math.min(1, b.p * 1.25));
-        const target: Pt = [B.puck[0][0] + (B.puck[1][0] - B.puck[0][0]) * p, B.puck[0][1] + (B.puck[1][1] - B.puck[0][1]) * p];
-        if (fresh) puck.current = target;
-        else { const k = 1 - Math.exp(-dt * K_PUCK * 2); puck.current = [puck.current[0] + (target[0] - puck.current[0]) * k, puck.current[1] + (target[1] - puck.current[1]) * k]; }
+        // Scheibe: klebt am Schläger des Führenden; ein Pass fliegt zum Empfänger (wo immer er gerade ist);
+        // frei gespielt (Schuss, Einwurf, Bully) ist sie schnell am Ziel und liegt dann still – nie gleitet sie allein über das Eis
+        const P = pk.current;
+        if (fresh) { puck.current = [...B.puck[0]]; P.stuck = null; P.moving = false; }
+        const live = (id?: string | null) => { const d = id ? dots.current.get(id) : undefined; return d && !d.gone ? d : undefined; };
+        // Scheibe vor dem Spieler in Laufrichtung, leicht zur Schlägerseite
+        const stick = (d: Dot): Pt => [d.x + (d.hx ?? 1) * 2.1 - (d.hy ?? 0) * 0.7, d.y + (d.hy ?? 0) * 2.1 + (d.hx ?? 1) * 0.7];
+        const cd = live(B.carrier), td = live(B.to);
+        // gespielte Scheibe: zügig und gleichmäßig zum Ziel, dort liegt sie bzw. ist sie angenommen
+        // Pässe und freie Scheiben werden im Flug langsamer (schnell vom Schläger, ruhig beim Annehmen); Schüsse nicht
+        const fly = (to: Pt, v: number, slow = true) => {
+          const dx = to[0] - puck.current[0], dy = to[1] - puck.current[1], l = Math.hypot(dx, dy);
+          const st = v * (slow ? Math.min(1.5, Math.max(0.55, 0.5 + l / 30)) : 1) * dt / Math.max(0.25, r.factor);
+          puck.current = l <= st ? to : [puck.current[0] + dx / l * st, puck.current[1] + dy / l * st];
+          return l <= st;
+        };
+        if (td) {
+          if (P.stuck === B.to || fly(stick(td), V_PASS)) { P.stuck = B.to!; puck.current = stick(td); P.moving = false; } else P.moving = true;
+        } else if (cd) {
+          const s = stick(cd);
+          if (P.stuck === B.carrier || Math.hypot(s[0] - puck.current[0], s[1] - puck.current[1]) < 3.5) { P.stuck = B.carrier; puck.current = s; }
+          // ein Pass, der noch unterwegs ist, fliegt weiter zum Annehmenden; eine liegende Scheibe wartet, bis er da ist
+          else if ((P.moving || b.p > 0.55) && fly(s, V_PASS)) { P.stuck = B.carrier; P.moving = false; }
+        } else {
+          P.stuck = null;
+          P.moving = !fly(B.puck[1], B.shot ? V_SHOT : V_FREE, !B.shot);
+        }
       } else {
         beat.current = null;
         const k = 1 - Math.exp(-dt * K_PUCK);
@@ -184,9 +233,15 @@ export function LiveRink({ result, now, sides, colors, byId, run, caption }: Pro
       </svg>
       {scene && b ? (
         <ol className="lr-commentary" style={{ '--club': colors[scene.side] } as CSSProperties}>
-          {scene.beats.slice(0, b.i + 1).map((x, i) => (
-            <li key={i} className={i === b.i ? `now${x.flash ? ' goal' : ''}` : ''}>{x.text}</li>
-          ))}
+          {/* nur die letzten Sätze; der aktuelle steht unten und ist immer zu sehen (auch am Handy) */}
+          {(() => {
+            // Sätze ohne Fortsetzungs-Takte; der aktuelle Satz ist der letzte bis zum laufenden Takt
+            const lines = scene.beats.slice(0, b.i + 1).map((x, i) => ({ x, i })).filter(({ x }) => !x.sub && x.text);
+            const flash = scene.beats.slice(0, b.i + 1).some((x) => x.flash) && scene.beats[b.i].flash !== undefined;
+            return lines.slice(-3).map(({ x, i }, k, arr) => (
+              <li key={i} className={k === arr.length - 1 ? `now${flash || x.flash ? ' goal' : ''}` : ''}>{x.text}</li>
+            ));
+          })()}
         </ol>
       ) : (
         <figcaption className="lr-caption">
