@@ -27,6 +27,8 @@ export interface Beat {
   sub?: boolean;
   /** Pass: wer die Scheibe bekommt – sie fliegt zu seinem Punkt, wo immer er gerade ist */
   to?: string;
+  /** Schuss (schnellere Scheibe) */
+  shot?: boolean;
 }
 export interface Scene {
   /** Zeitpunkt des Ereignisses (Spielsekunde); die Uhr hält kurz davor an */

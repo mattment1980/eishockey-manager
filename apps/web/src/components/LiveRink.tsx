@@ -49,8 +49,8 @@ const K_PLAYER = 3.2; // Nachführung in der Szene (pro echter Sekunde)
 /** Höchsttempo eines Spielers in der Szene (Einheiten je echter Sekunde bei Tempo Normal) – keine springenden Spieler */
 const V_SCENE = 42;
 const K_PUCK = 6;
-/** Tempo der gespielten Scheibe (Einheiten je Sekunde): Pass, frei gespielt (Schuss, Einwurf, Abpraller) */
-const V_PASS = 95, V_FREE = 120;
+/** Tempo der gespielten Scheibe (Einheiten je Sekunde): Pass, frei gespielt (Einwurf, Abpraller, Bully), Schuss */
+const V_PASS = 55, V_FREE = 65, V_SHOT = 130;
 const ease = (p: number) => (p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2);
 
 /** Drittel, in dem gespielt wird, und wer die Scheibe hat */
@@ -78,7 +78,7 @@ export function LiveRink({ result, now, sides, colors, byId, run, caption }: Pro
   const frame = useRef<RinkFrame | null>(null);
   const beat = useRef<{ i: number; p: number } | null>(null);
   /** Scheibe in der Szene: an wessen Schläger sie gerade klebt */
-  const pk = useRef<{ stuck: string | null }>({ stuck: null });
+  const pk = useRef<{ stuck: string | null; moving: boolean }>({ stuck: null, moving: false });
   const [, redraw] = useState(0);
 
   useEffect(() => {
@@ -115,7 +115,7 @@ export function LiveRink({ result, now, sides, colors, byId, run, caption }: Pro
         // Scheibe: klebt am Schläger des Führenden; ein Pass fliegt zum Empfänger (wo immer er gerade ist);
         // frei gespielt (Schuss, Einwurf, Bully) ist sie schnell am Ziel und liegt dann still – nie gleitet sie allein über das Eis
         const P = pk.current;
-        if (fresh) { puck.current = [...B.puck[0]]; P.stuck = null; }
+        if (fresh) { puck.current = [...B.puck[0]]; P.stuck = null; P.moving = false; }
         const off = r.scene.side === 0 ? 1.6 : -1.6;
         const live = (id?: string | null) => { const d = id ? dots.current.get(id) : undefined; return d && !d.gone ? d : undefined; };
         const stick = (d: Dot): Pt => [d.x + off, d.y + 0.8];
@@ -127,14 +127,15 @@ export function LiveRink({ result, now, sides, colors, byId, run, caption }: Pro
           return l <= st;
         };
         if (td) {
-          if (P.stuck === B.to || fly(stick(td), V_PASS)) { P.stuck = B.to!; puck.current = stick(td); }
+          if (P.stuck === B.to || fly(stick(td), V_PASS)) { P.stuck = B.to!; puck.current = stick(td); P.moving = false; } else P.moving = true;
         } else if (cd) {
           const s = stick(cd);
           if (P.stuck === B.carrier || Math.hypot(s[0] - puck.current[0], s[1] - puck.current[1]) < 3.5) { P.stuck = B.carrier; puck.current = s; }
-          else if (b.p > 0.55 && fly(s, V_PASS)) P.stuck = B.carrier;
+          // ein Pass, der noch unterwegs ist, fliegt weiter zum Annehmenden; eine liegende Scheibe wartet, bis er da ist
+          else if ((P.moving || b.p > 0.55) && fly(s, V_PASS)) { P.stuck = B.carrier; P.moving = false; }
         } else {
           P.stuck = null;
-          fly(B.puck[1], V_FREE);
+          P.moving = !fly(B.puck[1], B.shot ? V_SHOT : V_FREE);
         }
       } else {
         beat.current = null;

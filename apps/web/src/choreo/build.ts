@@ -27,6 +27,8 @@ export interface ChoreoBeat {
   puck: [Pt, Pt];
   carrier: string | null;
   flash?: 'goal';
+  /** Schuss: die Scheibe ist schneller unterwegs als bei Pass oder Abpraller */
+  shot?: boolean;
   /** Pass: Empfänger (die Scheibe fliegt zu seinem aktuellen Punkt) */
   to?: string;
 }
@@ -95,6 +97,13 @@ export class Choreo {
     const ch = this.pick(key, outcome, roles);
     if (!ch) return false;
     const { v, flip } = ch;
+    // Rollen, die der Spielzug braucht, die Engine aber nicht nennt: Mitspieler bzw. Gegenspieler in der Nähe
+    roles = { ...roles };
+    const uses = (r: Role) => v.k.some((k) => k[r] || k.p === r);
+    const near = (roles.A && this.pos.get(roles.A)) || this.puck;
+    if (uses('M') && !roles.M) roles.M = this.mate(roles.A, [roles.G ?? ''], null, near);
+    if (uses('G') && !roles.G) roles.G = this.players.filter((p) => p.side !== this.a && p.group !== 'G')
+      .sort((x, y) => dist(this.pos.get(x.id)!, near) - dist(this.pos.get(y.id)!, near))[0]?.id;
     const tw = v.k.reduce((s, k) => s + (k.w ?? 1), 0);
     v.k.forEach((k, i) => this.frame(i === 0 ? text : text, i > 0, msBase * (k.w ?? 1) / tw, roles, k, flip));
     this.n++;
@@ -225,6 +234,7 @@ export class Choreo {
       : result === 'geblockt' ? next.get(blocker ?? '') ?? lerp(at, net, 0.35) : [195 + this.rnd(6) * 2, top ? 36 + this.rnd(8) * 4 : 45 + this.rnd(8) * 4];
     this.formation(next, at, busy);
     this.push(textShot, shotSub, msShot, next, end, null);
+    this.beats[this.beats.length - 1].shot = true;
     // Ausgang aus dem Katalog: Torhüter-Bewegung, Scheibe danach, Jubel/Nachsetzen
     const key = `ende.${result}`;
     const ch = CHOREO[key]?.length ? CHOREO[key][Math.floor(this.rnd(9) * CHOREO[key].length)] : null;
@@ -250,6 +260,19 @@ export class Choreo {
       });
     } else {
       this.push(textEnd, false, msEnd, new Map(this.pos), end, null, result === 'tor' ? 'goal' : undefined);
+    }
+    // Liegt die Scheibe danach frei, holt sie der Nächste (Torhüter hinter/am Tor, sonst ein Feldspieler) – nie bleibt sie allein liegen
+    if (result !== 'tor' && !this.carrier) {
+      const pk = this.puck;
+      const byGoalie = pk[0] > 183 && Math.abs(pk[1] - 42.5) < 16;
+      const who = this.players.filter((p) => p.id !== shooter && (byGoalie ? p.id === goalie : p.group !== 'G'))
+        .sort((x, y) => dist(this.pos.get(x.id)!, pk) - dist(this.pos.get(y.id)!, pk))[0]?.id;
+      if (who) {
+        const n3 = new Map(this.pos);
+        n3.set(who, clampPt([pk[0] - (byGoalie ? 0 : 1.5), pk[1]]));
+        this.formation(n3, pk, new Set([shooter, who, ...(goalie ? [goalie] : [])]));
+        this.push(textEnd, true, 700, n3, pk, who);
+      }
     }
   }
 
