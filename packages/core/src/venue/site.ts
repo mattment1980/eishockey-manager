@@ -66,7 +66,7 @@ export function resolveSite(world: World, clubId: string, optionId?: string): Wo
     let x: Club = { ...c, venue: { ...c.venue, builds } };
     if (cost > 0) {
       if (build.funding === 'operator') x = { ...x, venue: { ...x.venue, operatorRent: (x.venue.operatorRent ?? 0) + Math.round(cost * SITE.OPERATOR_COST_RENT) } };
-      else x = book(x, monthKey(date), 'build', -cost);
+      else x = book(x, monthKey(date), 'build', -cost, 'site');
     }
     const site = siteOf(x);
     const log = [{ date, defId: def.id, title: def.title, text: r.text, tone: r.tone, label: build.label }, ...site.log].slice(0, 30);

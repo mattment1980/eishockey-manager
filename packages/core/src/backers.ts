@@ -20,7 +20,7 @@ import { isHuman } from './managers.ts';
 import { addNews, myNews } from './news.ts';
 import { clamp } from './rng.ts';
 import { updateClub, clubOf } from './update.ts';
-import { revenueOf } from './ledger.ts';
+import { book, revenueOf } from './ledger.ts';
 import { addDays } from './calendar.ts';
 
 export type BackerAction = 'patron' | 'corporate' | 'donation';
@@ -28,12 +28,8 @@ export type BackerAction = 'patron' | 'corporate' | 'donation';
 const setClub = (world: World, clubId: string, f: (c: Club) => Club): World => (updateClub(world, clubId, (c) => f(c)));
 const k10 = (v: number) => Math.round(v / 10_000) * 10_000;
 
-function bookSubsidy(club: Club, month: string, amount: number): Club {
-  const ledger = club.finances.ledger.map((m) => ({ month: m.month, items: { ...m.items } }));
-  let entry = ledger.find((m) => m.month === month);
-  if (!entry) { entry = { month, items: {} }; ledger.push(entry); ledger.sort((a, b) => a.month.localeCompare(b.month)); }
-  entry.items.subsidy = (entry.items.subsidy ?? 0) + amount;
-  return { ...club, finances: { ...club.finances, ledger, balance: Math.round(club.finances.balance + amount) } };
+function bookSubsidy(club: Club, month: string, amount: number, sub: string): Club {
+  return book(club, month, 'subsidy', amount, sub);
 }
 
 /** Hat der Verein (noch) einen Mäzen? */
@@ -133,7 +129,7 @@ export function askBacker(world: World, clubId: string, action: BackerAction, am
     const gone = mood < BACKER.PATRON_QUIT_BELOW;
     w = setClub(w, clubId, (c) => {
       const x = { ...c, backer: { ...c.backer, asked: world.season, asks: [...(c.backer.asks ?? []), { date: world.date, amount: ok ? want : 0 }], mood: Math.max(0, Math.round(mood)), gone, grant: gone ? 0 : c.backer.grant } };
-      return ok ? bookSubsidy(x, month, want) : x;
+      return ok ? bookSubsidy(x, month, want, 'patron') : x;
     });
     text = ok
       ? `Der Mäzen hilft aus: ${fmtK(want)} gehen aufs Konto.${want > lim.free * 0.6 ? ' Begeistert ist er nicht.' : ''}`
@@ -143,12 +139,12 @@ export function askBacker(world: World, clubId: string, action: BackerAction, am
     ok = roll < BACKER.CORP_CHANCE * clamp(club.boardConfidence / 60, 0.3, 1);
     w = setClub(w, clubId, (c) => {
       const x = { ...c, backer: { ...c.backer, corp: world.season }, boardConfidence: Math.max(0, c.boardConfidence - (ok ? BACKER.CORP_TRUST_COST : 3)) };
-      return ok ? bookSubsidy(x, month, opt.amount) : x;
+      return ok ? bookSubsidy(x, month, opt.amount, 'corporate') : x;
     });
     text = ok ? `Der Konzern überweist ${fmtK(opt.amount)}. Der Vorstand hat es zur Kenntnis genommen (Vertrauen −${BACKER.CORP_TRUST_COST}).` : 'Der Konzern lehnt ab – erst die eigenen Hausaufgaben machen (Vertrauen −3).';
   } else {
     ok = true;
-    w = setClub(w, clubId, (c) => bookSubsidy({ ...c, backer: { ...c.backer, donation: world.season }, mood: { ...c.mood, fans: clamp(c.mood.fans + BACKER.DONATION_MOOD, 0, 100) } }, month, opt.amount));
+    w = setClub(w, clubId, (c) => bookSubsidy({ ...c, backer: { ...c.backer, donation: world.season }, mood: { ...c.mood, fans: clamp(c.mood.fans + BACKER.DONATION_MOOD, 0, 100) } }, month, opt.amount, 'donation'));
     text = `Die Fans stehen zu ihrem Verein: Der Spendenaufruf bringt ${fmtK(opt.amount)}.`;
   }
   if (isHuman(club)) w = addNews(w, myNews(world.date, text, 'backer.reply'));

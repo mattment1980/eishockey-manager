@@ -102,7 +102,7 @@ export function releaseStaff(world: World, staffId: string): World {
   const s = world.staff.find((x) => x.id === staffId);
   if (!s?.contract) return world;
   const cost = severance(world, s);
-  const w = bookExpense(world, s.contract.clubId, 'staff', cost);
+  const w = bookExpense(world, s.contract.clubId, 'staff', cost, 'severance');
   return addNews(
     { ...w, staff: w.staff.map((x) => (x.id === staffId ? { ...x, contract: null } : x)) },
     myNews(w.date, `${STAFF_ROLE_LABEL[s.role]} ${s.firstName} ${s.lastName} entlassen – Abfindung ${fmtNum(cost)} €.`, 'staff'),

@@ -133,7 +133,7 @@ export function startCamp(world: World, clubId: string): World {
     }
   }
   const cost = campCost(def.id, camp.days);
-  if (cost) w = bookExpense(w, clubId, 'travel', cost);
+  if (cost) w = bookExpense(w, clubId, 'travel', cost, 'camp');
   // zwei Ereignisse ziehen
   const order = [...CAMP_EVENTS].sort((a, b) => hash01(`campev:${w.season}:${clubId}:${a.id}`) - hash01(`campev:${w.season}:${clubId}:${b.id}`)).slice(0, 2);
   const roster = rosterOf(w, clubId);

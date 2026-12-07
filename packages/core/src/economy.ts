@@ -10,7 +10,7 @@ import { sponsorAnnual, sponsorMonth, sponsorSeasonEnd } from './sponsors/index.
 import { beginSeasonStadium, expectedHomeGame, expectedShopSeason, settleHomeGame, shopMonth, stadiumMonth, type GameForecast } from './stadium/index.ts';
 import { E, PLAN, DEBT, BUDGET_PLAN, CALC, MARKET_VALUE, BACKER, INVEST, AI_MONEY } from './config/economy.ts';
 import { marketValue } from './marketValue.ts';
-import { book, bookExpense, EXPENSE, INCOME, revenueOf, type LedgerCategory } from './ledger.ts';
+import { book, bookExpense, EXPENSE, INCOME, revenueOf, sumDetails, type LedgerCategory } from './ledger.ts';
 export { bookExpense };
 import { phasedByLevel } from './promotion.ts';
 import { SLOT } from './sponsors/catalog.ts';
@@ -20,7 +20,7 @@ import { addNews } from './news.ts';
 import { fmtK } from './format.ts';
 import { aiBackerMonth, backerSeason, hasPatron, patronGrant } from './backers.ts';
 import { venueRental } from './venue/money.ts';
-import { arenaPerGame, expectedMedical, fixedMonth, fixedMonthTotal, gamedayCost, homeGameCosts, medicalMonth, refereePerGame, securityCost, socialOf, ticketFee, travelPerGame } from './costs.ts';
+import { arenaPerGame, costSplits, expectedMedical, fixedMonth, fixedMonthTotal, gamedayCost, homeGameCosts, medicalMonth, refereePerGame, securityCost, socialOf, ticketFee, travelPerGame } from './costs.ts';
 import { expectedTravel, mediaOwnIncome, salesPerExtraGame } from './business/costs.ts';
 import { aiBusinessChoice } from './business/ai.ts';
 import { securityAfterGame, adminMishap } from './business/incidents.ts';
@@ -192,7 +192,8 @@ function closingBalance(c: Club, withMonths: boolean): Club['finances']['history
   const season = seasonOfLedger(f.ledger[0].month);
   const items: Record<string, number> = {};
   for (const m of f.ledger) for (const [k, v] of Object.entries(m.items)) items[k] = (items[k] ?? 0) + v;
-  const entry = { season, budget: f.budget, salaryBudget: f.salaryBudget, balance: f.balance, items, ...(withMonths ? { months: f.ledger } : {}) };
+  const details = sumDetails(f.ledger);
+  const entry = { season, budget: f.budget, salaryBudget: f.salaryBudget, balance: f.balance, items, ...(Object.keys(details).length ? { details } : {}), ...(withMonths ? { months: f.ledger } : {}) };
   return [...old.filter((h) => h.season !== season), entry].sort((a, b) => a.season - b.season);
 }
 
@@ -232,23 +233,23 @@ export function bookFixture(world: World, fixture: Fixture, fc: GameForecast | n
       ...w,
       clubs: w.clubs.map((c) => {
         if (c.id !== fixture.home) return c;
-        let x = book(c, month, post ? 'playoffs' : 'tickets', s.report.tickets);
+        let x = book(c, month, post ? 'playoffs' : 'tickets', s.report.tickets, 'games');
         x = book(x, month, 'catering', s.report.catering);
-        if (s.report.costs) x = book(x, month, 'matchday', -s.report.costs);
-        x = book(x, month, 'arena', -arenaPerGame(w, c));
+        if (s.report.costs) x = book(x, month, 'matchday', -s.report.costs, 'catering');
+        x = book(x, month, 'arena', -arenaPerGame(w, c), 'games');
         x = book(x, month, 'gameday', -gamedayCost(fc.total, fc.derby || fc.playoffs, c));
         // Sicherheitsdienst (S-02b): Zuschauer × Risiko × Stufe; Vertrieb je Heimspiel nach der Hauptrunde
         x = book(x, month, 'security', -securityCost(c, fc.total, fc.derby || fc.playoffs));
         if (post) x = book(x, month, 'sales', -salesPerExtraGame(c));
         x = book(x, month, 'fees', -ticketFee(s.report.tickets));
-        x = book(x, month, 'license', -refereePerGame(w, c.id));
+        x = book(x, month, 'license', -refereePerGame(w, c.id), 'referee');
         return { ...x, finances: { ...x.finances, attendance: [...x.finances.attendance, fc.total] } };
       }),
     };
   }
   // Vorfälle und Sanktionen (S-02b)
   if (fc) w = securityAfterGame(w, fixture, fc);
-  return updateClub(w, fixture.away, (c) => book(c, month, 'travel', -travelPerGame(w, c.id, fixture.home)));
+  return updateClub(w, fixture.away, (c) => book(c, month, 'travel', -travelPerGame(w, c.id, fixture.home), 'away'));
 }
 
 /** Monatsabschluss: laufende Einnahmen und Ausgaben, Vorstandsvertrauen. */
@@ -258,35 +259,37 @@ export function closeMonth(world: World, month: string, place: (clubId: string) 
     // Vereine ohne Spielbetrieb (Regionalliga) führen kein Monatsbuch
     if (!c.matchplan) return c;
     const pay = payrollOf(world, c.id);
-    let x = book(c, month, 'salaries', -pay.players / 12);
-    if (pay.perks) x = book(x, month, 'perks', -pay.perks / 12);
-    x = book(x, month, 'staff', -pay.staff / 12);
-    x = book(x, month, 'sponsors', sponsorAnnual(c, world.season) / 12);
+    // Kostenarten (A-25) nur beim Manager-Verein
+    const sp = isHuman(c) ? costSplits(world, c) : {};
+    let x = book(c, month, 'salaries', -pay.players / 12, sp.salaries);
+    if (pay.perks) x = book(x, month, 'perks', -pay.perks / 12, sp.perks);
+    x = book(x, month, 'staff', -pay.staff / 12, sp.staff);
+    x = book(x, month, 'sponsors', sponsorAnnual(c, world.season) / 12, sp.sponsors);
     x = book(x, month, 'media', c.finances.mediaIncome / 12);
-    if (hasPatron(c) && c.backer.grant) x = book(x, month, 'subsidy', c.backer.grant / 12);
+    if (hasPatron(c) && c.backer.grant) x = book(x, month, 'subsidy', c.backer.grant / 12, 'grant');
     const shop = shopMonth(world, c, month);
     x = book(x, month, 'merch', shop.revenue);
-    x = book(x, month, 'matchday', -shop.costs);
+    x = book(x, month, 'matchday', -shop.costs, 'shop');
     // Kostenposten mit echten Treibern (costs.ts) statt Restposten
-    x = book(x, month, 'social', -socialOf(pay.players + pay.staff) / 12);
+    x = book(x, month, 'social', -socialOf(pay.players + pay.staff) / 12, sp.social);
     const fm = fixedMonth(world, c);
-    x = book(x, month, 'youth', -fm.youth);
+    x = book(x, month, 'youth', -fm.youth, sp.youth);
     x = book(x, month, 'equipment', -fm.equipment);
-    x = book(x, month, 'license', -fm.license);
+    x = book(x, month, 'license', -fm.license, sp.license);
     x = book(x, month, 'office', -fm.office);
     x = book(x, month, 'marketing', -fm.marketing);
     // Geschäftsstelle (S-02b): Vertrieb, Fanbetreuung, Medienteam; Mietaufschlag des Betreibers; eigene Medien; Pannen der Verwaltung
     x = book(x, month, 'sales', -fm.sales);
     x = book(x, month, 'fancare', -fm.fancare);
     if (fm.mediaTeam) x = book(x, month, 'mediaTeam', -fm.mediaTeam);
-    if (fm.rent) x = book(x, month, 'arena', -fm.rent);
+    if (fm.rent) x = book(x, month, 'arena', -fm.rent, 'rent');
     const own = mediaOwnIncome(world, c) / 12;
     if (own) x = book(x, month, 'mediaOwn', own);
     const mishap = adminMishap(world, x, month);
     x = mishap.club;
     if (mishap.news) news.push(mishap.news);
     if (fm.venue) x = book(x, month, 'venue', -fm.venue);
-    if (fm.build) x = book(x, month, 'build', -fm.build);
+    if (fm.build) x = book(x, month, 'build', -fm.build, 'loans');
     const rent = venueRental(c) / 12;
     if (rent) x = book(x, month, 'rental', rent);
     const loge = logeIncome(world, c).total / 12;
@@ -351,12 +354,12 @@ export function evaluateSeason(world: World): World {
       const points = st.reduce((s, l) => s + (l ? l.g + l.a : 0), 0);
       bonus += p.contract.bonus.perPoint * points + (quarter ? p.contract.bonus.playoffs : 0);
     }
-    if (bonus) x = book(x, monthKey(world.date), 'bonus', -bonus);
+    if (bonus) x = book(x, monthKey(world.date), 'bonus', -bonus, 'players');
     return x;
   });
   // Sponsoren-Boni (Playoffs, Platzierung, Zuschauer) und fehlende Pflichttermine
   const sp = sponsorSeasonEnd({ ...world, clubs }, reached);
-  return { ...sp.world, clubs: sp.world.clubs.map((c) => (sp.bonus.get(c.id) ? book(c, monthKey(world.date), 'sponsors', sp.bonus.get(c.id)!) : c)) };
+  return { ...sp.world, clubs: sp.world.clubs.map((c) => (sp.bonus.get(c.id) ? book(c, monthKey(world.date), 'sponsors', sp.bonus.get(c.id)!, 'bonus') : c)) };
 }
 
 export interface ForecastMonth { month: string; income: number; expense: number; balance: number; actual: boolean }

@@ -1,8 +1,9 @@
 /** P-06 Wirtschaft auf realen Daten: Umsatz als Maßstab, Mäzen mit Vermögen und Schwelle, Sanierungsfall, Jugend-Mindestbetrag */
 import { describe, expect, it } from 'vitest';
 import type { Club, World } from '@ehm/schema';
-import { revenueOf, patronWealth, patronLimits, askBacker, backerOptions, openRestructuring, youthMinimum, youthBelowMinimum, academyCost, CONFIG, isHuman } from '@ehm/core';
-import { human60 } from './fixtures.ts';
+import { budgetOverview, revenueOf, patronWealth, patronLimits, askBacker, backerOptions, openRestructuring, youthMinimum, youthBelowMinimum, academyCost, CONFIG, isHuman } from '@ehm/core';
+import { human60, humanSeason } from './fixtures.ts';
+import { advanceOffseason, offseasonPhase } from '@ehm/data';
 
 const B = CONFIG.BACKER;
 const set = (w: World, id: string, f: (c: Club) => Club): World => ({ ...w, clubs: w.clubs.map((c) => (c.id === id ? f(c) : c)) });
@@ -74,5 +75,39 @@ describe('P-06: Mindestbetrag Jugend am Umsatz', () => {
     const bare: Club = { ...me, academy: { ...me.academy, helpers: 0, tiers: { u17: 0, u20: 0 } as never } };
     expect(academyCost(bare, w.season).total).toBeLessThan(academyCost(me, w.season).total + 1);
     expect(youthBelowMinimum(bare, w.season)).toBe(academyCost(bare, w.season).total < youthMinimum(bare));
+  });
+});
+
+describe('A-25: GuV nach Kostenarten (Ist, Plan, Vorjahr)', () => {
+  const w = human60();
+  const me = w.clubs.find(isHuman)!;
+  const ov = budgetOverview(w, me.id);
+  const row = (cat: string) => ov.rows.find((r) => r.cat === cat)!;
+  it('Staff, Gehälter, Sponsoren und Nachwuchs sind aufgeteilt; Teile ergeben die Summe (Ist und Plan)', () => {
+    for (const cat of ['staff', 'salaries', 'sponsors', 'youth', 'social']) {
+      const r = row(cat);
+      expect(r.parts.length, cat).toBeGreaterThan(1);
+      expect(Math.abs(r.parts.reduce((t, p) => t + p.actual, 0) - r.actual), cat).toBeLessThan(2500);
+      expect(Math.abs(r.parts.reduce((t, p) => t + (p.plan ?? 0), 0) - r.plan), cat).toBeLessThan(1000 * r.parts.length);
+    }
+    expect(row('staff').parts.some((p) => p.key.startsWith('physio:') || p.key.startsWith('headCoach:'))).toBe(true);
+  });
+  it('KI-Vereine buchen keine Kostenarten (Spielstand bleibt klein)', () => {
+    const ai = w.clubs.find((c) => !isHuman(c) && c.matchplan)!;
+    expect(ai.finances.ledger.some((m) => m.details)).toBe(false);
+  });
+});
+
+describe('A-25: Vorjahr je Kostenart', () => {
+  it('die Abschlussbilanz speichert die Kostenarten, die neue Saison zeigt sie als Vorjahr', () => {
+    let w = humanSeason();
+    const id = w.clubs.find(isHuman)!.id;
+    while (offseasonPhase(w) !== null) w = advanceOffseason(w);
+    const me = w.clubs.find((c) => c.id === id)!;
+    const h = me.finances.history.at(-1)!;
+    expect(Object.keys(h.details ?? {})).toContain('staff');
+    const staff = budgetOverview(w, id).rows.find((r) => r.cat === 'staff')!;
+    expect(staff.prev).toBe(h.items.staff);
+    expect(staff.parts.some((p) => p.prev)).toBe(true);
   });
 });

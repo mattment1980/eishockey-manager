@@ -1,5 +1,5 @@
 import { Fragment, useMemo, useState } from 'react';
-import { budgetOverview, seasonCalc, ASSUMPTION_LABEL, DEBT, type PlanAssumptions, liquidityForecast, payrollOf, CATEGORY_LABEL, CATEGORY_HINT, INCOME, EXPENSE, formatMonth, formatDate, type LedgerCategory, type BudgetRow, compOf, seasonLabel } from '@ehm/core';
+import { budgetOverview, seasonCalc, ASSUMPTION_LABEL, DEBT, type PlanAssumptions, liquidityForecast, payrollOf, CATEGORY_LABEL, CATEGORY_HINT, INCOME, EXPENSE, formatMonth, formatDate, type LedgerCategory, compOf, seasonLabel, subLabel } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { euro } from '../../labels.ts';
 import { BackerCard } from './Backers.tsx';
@@ -21,7 +21,7 @@ export function Finances() {
     </div>
   );
   const shownPast = past !== null ? history.find((h) => h.season === past) : undefined;
-  if (shownPast) return <div className="stack">{picker}<PastSeason h={shownPast} /></div>;
+  if (shownPast) return <div className="stack">{picker}<PastSeason h={shownPast} prev={history.find((x) => x.season === shownPast.season - 1)} /></div>;
   const f = club.finances;
   const pay = payrollOf(world, club.id);
   const payroll = pay.players + pay.perks + pay.staff;
@@ -67,63 +67,75 @@ export function Finances() {
 
       <section className="card flush" data-tour="fin-ledger">
         <h3 className="card-title">Einnahmen & Ausgaben (Saison)</h3>
-        <LedgerTable months={f.ledger} value={(k) => totals.get(k) ?? 0} rows={overview?.rows} />
+        {overview && <LedgerTable heads={['Ist bisher', 'Hochrechnung', 'Plan', 'Vorjahr']} result
+          rows={overview.rows.filter((r) => r.cat !== 'reserve').map((r) => ({ cat: r.cat as LedgerCategory, vals: [r.actual, r.projection, r.plan, r.prev], parts: r.parts.map((p) => ({ key: p.key, vals: [p.actual, p.projection, p.plan, p.prev] })) }))} />}
         <p className="muted small pad">Sponsoring {euro(f.sponsorIncome)} und Medien {euro(f.mediaIncome)} pro Saison, monatlich verbucht.</p>
       </section>
     </div>
   );
 }
 
-type Month = { month: string; items: Record<string, number> };
+/** Eine Zeile der GuV: Werte je Spalte (null = „–“) und Kostenarten mit denselben Spalten */
+interface GlRow { cat: LedgerCategory; vals: (number | null)[]; parts: { key: string; vals: (number | null)[] }[] }
+
+/** Kostenarten aus Ist und Vorjahr (abgeschlossene Saison): Rest ohne Zuordnung als „übrige“ */
+function pastParts(total: number, act: Record<string, number> | undefined, prevTotal: number | null, prev: Record<string, number> | undefined): GlRow['parts'] {
+  if (!act && !prev) return [];
+  const keys = [...new Set([...Object.keys(act ?? {}), ...Object.keys(prev ?? {})])];
+  const sum = (r?: Record<string, number>) => Object.values(r ?? {}).reduce((t, v) => t + v, 0);
+  const parts = keys.map((key) => ({ key, vals: [act?.[key] ?? 0, prev ? prev[key] ?? 0 : null] as (number | null)[] }));
+  const ra = act ? total - sum(act) : 0, rp = prev && prevTotal != null ? prevTotal - sum(prev) : 0;
+  if (Math.abs(ra) >= 2500 || Math.abs(rp) >= 2500) parts.push({ key: 'other', vals: [ra, prev ? rp : null] });
+  return parts.filter((x) => x.vals.some((v) => v)).sort((a, b) => Math.abs(b.vals[0] ?? 0) - Math.abs(a.vals[0] ?? 0));
+}
 
 /**
- * GuV mit aufklappbaren Posten (A-18): „+“ vor jedem Posten zeigt, wie er sich zusammensetzt –
- * Monatsbuchungen, Plan und Hochrechnung (laufende Saison) und eine kurze Erklärung, wovon er abhängt.
+ * GuV mit aufklappbaren Posten (A-18/A-25): „+“ vor jedem Posten zeigt seine Kostenarten (z. B. Staff je Rolle, Sponsoren je Partner,
+ * Nachwuchs je Bereich) in denselben Spalten – Ist gegen Plan und Vorjahr –, dazu eine kurze Erklärung, wovon der Posten abhängt.
  */
-function LedgerTable({ months, value, rows, result }: { months: Month[]; value: (k: LedgerCategory) => number; rows?: BudgetRow[]; result?: boolean }) {
+function LedgerTable({ heads, rows, result }: { heads: string[]; rows: GlRow[]; result?: boolean }) {
   const [open, setOpen] = useState<Set<LedgerCategory>>(new Set());
   const toggle = (k: LedgerCategory) => setOpen((s) => { const n = new Set(s); if (n.has(k)) n.delete(k); else n.add(k); return n; });
-  const inc = INCOME.reduce((s, k) => s + value(k), 0);
-  const exp = EXPENSE.reduce((s, k) => s + value(k), 0);
+  const byCat = new Map(rows.map((r) => [r.cat, r]));
+  const total = (cats: LedgerCategory[], i: number) => {
+    const vs = cats.map((k) => byCat.get(k)?.vals[i]);
+    return vs.every((v) => v == null) ? null : vs.reduce<number>((t, v) => t + (v ?? 0), 0);
+  };
+  const cell = (v: number | null, cls = '') => <td className={`num ${cls}`}>{v == null ? '–' : euro(v)}</td>;
   const line = (k: LedgerCategory, cls: string) => {
+    const r = byCat.get(k);
+    if (!r || r.vals.every((v) => !v)) return null;
     const on = open.has(k);
-    const booked = months.filter((m) => m.items[k]);
-    const row = rows?.find((r) => r.cat === k);
     return [
       <tr key={k} className={`gl-row${on ? ' open' : ''}`} onClick={() => toggle(k)}>
         <td><button className="gl-toggle" aria-expanded={on} aria-label={on ? 'Zuklappen' : 'Aufklappen'}>{on ? '−' : '+'}</button>{CATEGORY_LABEL[k]}</td>
-        <td className={`num ${cls}`}>{euro(value(k))}</td>
+        {r.vals.map((v, i) => <Fragment key={i}>{cell(v, i === 0 ? cls : 'muted')}</Fragment>)}
       </tr>,
-      on && (
-        <tr key={`${k}-d`} className="gl-detail">
-          <td colSpan={2}>
-            {CATEGORY_HINT[k] && <p className="muted small">{CATEGORY_HINT[k]}</p>}
-            <dl className="gl-calc small">
-              {booked.length === 0 && <><dt>Buchungen</dt><dd className="muted">bisher keine</dd></>}
-              {booked.map((m) => <Fragment key={m.month}><dt>{formatMonth(m.month)}</dt><dd>{euro(m.items[k])}</dd></Fragment>)}
-              {booked.length > 1 && <><dt>Summe ({booked.length} Monate)</dt><dd><b>{euro(value(k))}</b></dd></>}
-              {row && <><dt>Plan (Saisonkalkulation)</dt><dd>{euro(row.plan)}</dd><dt>Hochrechnung Saisonende</dt><dd>{euro(row.projection)}</dd></>}
-            </dl>
-          </td>
-        </tr>
-      ),
+      on && CATEGORY_HINT[k] && <tr key={`${k}-h`} className="gl-hint"><td colSpan={heads.length + 1} className="muted small">{CATEGORY_HINT[k]}</td></tr>,
+      on && (r.parts.length
+        ? r.parts.map((p) => <tr key={`${k}-${p.key}`} className="gl-part"><td>{subLabel(p.key)}</td>{p.vals.map((v, i) => <Fragment key={i}>{cell(v)}</Fragment>)}</tr>)
+        : <tr key={`${k}-n`} className="gl-part"><td colSpan={heads.length + 1} className="muted small">keine weitere Aufteilung</td></tr>),
     ];
   };
+  const sumRow = (label: string, cats: LedgerCategory[]) => <tr className="sum"><td><b>{label}</b></td>{heads.map((_, i) => <td key={i} className="num"><b>{total(cats, i) == null ? '–' : euro(total(cats, i)!)}</b></td>)}</tr>;
   return (
-    <table className="stats gl">
+    <div className="gl-wrap"><table className="stats gl">
+      <thead><tr><th>Posten</th>{heads.map((h) => <th key={h} className="num">{h}</th>)}</tr></thead>
       <tbody>
         {INCOME.map((k) => line(k, 'win'))}
-        <tr className="sum"><td><b>Einnahmen</b></td><td className="num"><b>{euro(inc)}</b></td></tr>
+        {sumRow('Einnahmen', INCOME)}
         {EXPENSE.map((k) => line(k, 'loss'))}
-        <tr className="sum"><td><b>Ausgaben</b></td><td className="num"><b>{euro(exp)}</b></td></tr>
-        {result && <tr className="sum"><td><b>Ergebnis</b></td><td className="num"><b className={inc + exp < 0 ? 'loss' : 'win'}>{euro(inc + exp)}</b></td></tr>}
+        {sumRow('Ausgaben', EXPENSE)}
+        {result && sumRow('Ergebnis', [...INCOME, ...EXPENSE])}
       </tbody>
-    </table>
+    </table></div>
   );
 }
 
+type Hist = NonNullable<ReturnType<typeof useStore>['club']>['finances']['history'][number];
+
 /** Abschlussbilanz einer früheren Saison (W-09) */
-function PastSeason({ h }: { h: NonNullable<ReturnType<typeof useStore>['club']>['finances']['history'][number] }) {
+function PastSeason({ h, prev }: { h: Hist; prev?: Hist }) {
   const v = (k: LedgerCategory) => h.items[k] ?? 0;
   const inc = INCOME.reduce((s, k) => s + v(k), 0);
   const exp = EXPENSE.reduce((s, k) => s + v(k), 0);
@@ -138,7 +150,8 @@ function PastSeason({ h }: { h: NonNullable<ReturnType<typeof useStore>['club']>
       </section>
       <section className="card flush">
         <h3 className="card-title">Abschlussbilanz {seasonLabel(h.season)}</h3>
-        <LedgerTable months={months} value={v} result />
+        <LedgerTable heads={['Ist', 'Vorjahr']} result
+          rows={[...INCOME, ...EXPENSE].map((k) => ({ cat: k, vals: [v(k), prev ? prev.items[k] ?? 0 : null], parts: pastParts(v(k), h.details?.[k], prev ? prev.items[k] ?? 0 : null, prev?.details?.[k]) }))} />
       </section>
       {months.length > 0 && (
         <section className="card flush">

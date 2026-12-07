@@ -8,7 +8,7 @@ import { fixturesOfClub, leagueOfClub, levelOfClub } from './leagues.ts';
 import { monthKey, monthsBetween } from './calendar.ts';
 import { payrollOf, creditLine, E, INCOME, EXPENSE, type LedgerCategory } from './economy.ts';
 import { venueRental } from './venue/money.ts';
-import { arenaPerGame, expectedMedical, fixedMonth, gamedayCost, refereePerGame, securityCost, socialOf, ticketFee, travelPerGame } from './costs.ts';
+import { arenaPerGame, costSplits, expectedMedical, fixedMonth, gamedayCost, refereePerGame, securityCost, socialOf, ticketFee, travelPerGame } from './costs.ts';
 import { mediaOwnIncome, outletsMonth, salesPerExtraGame } from './business/costs.ts';
 import { marketingShop } from './business/effects.ts';
 import { sponsorAnnual } from './sponsors/index.ts';
@@ -18,6 +18,8 @@ import { ST } from './stadium/constants.ts';
 import { posGroup } from './positions.ts';
 import { CALC, COSTS } from './config/economy.ts';
 import { updateClub, clubOf } from './update.ts';
+import { splitAmount, sumDetails } from './ledger.ts';
+import { isHuman } from './managers.ts';
 
 export type PlanAssumptions = Pick<SeasonPlan, 'attendance' | 'playoffs' | 'bonus' | 'reserve'>;
 export const DEFAULT_ASSUMPTIONS: PlanAssumptions = { attendance: 'realistic', playoffs: 'none', bonus: 'normal', reserve: 'none' };
@@ -42,6 +44,8 @@ export interface CalcResult {
   income: number;
   expense: number;
   result: number;
+  /** A-25: Planwerte je Kostenart (nur wo sich der Plan aufteilen lässt) */
+  details: Partial<Record<LedgerCategory, Record<string, number>>>;
 }
 
 /**
@@ -117,10 +121,38 @@ export function seasonCalc(world: World, clubId: string, a: PlanAssumptions, mod
     loges: logeIncome(world, club).total * share,
   };
   for (const k of Object.keys(lines) as LedgerCategory[]) lines[k] = Math.round(lines[k]! / 1000) * 1000;
+  // Kostenarten (A-25): Monatsposten nach denselben Gewichten wie die Buchung, Spiel- und Einzelposten nach ihrem Treiber
+  const sp = isHuman(club) ? costSplits(world, club) : {};
+  const human = isHuman(club);
+  const spon = sponsorAnnual(club, world.season) * share;
+  const details: CalcResult['details'] = {
+    salaries: sp.salaries, perks: sp.perks, staff: sp.staff, social: sp.social, youth: sp.youth,
+  };
+  const out: CalcResult['details'] = {};
+  for (const [cat, w] of Object.entries(details) as [LedgerCategory, Record<string, number>][]) {
+    if (!w || !lines[cat]) continue;
+    out[cat] = splitAmount(lines[cat]!, w);
+  }
+  // Sponsoren: Verträge anteilig, Boni als eigene Kostenart
+  if (sp.sponsors && Object.keys(sp.sponsors).length && lines.sponsors) {
+    const tot = Object.values(sp.sponsors).reduce((t, v) => t + v, 0);
+    out.sponsors = Object.fromEntries(Object.entries(sp.sponsors).map(([k, v]) => [k, Math.round((v / tot) * spon / 1000) * 1000]));
+    out.sponsors.bonus = lines.sponsors - Object.values(out.sponsors).reduce((t, v) => t + v, 0);
+  }
+  // Lizenz: feste Beträge anteilig, Schiedsrichter je Heimspiel
+  const referee = -Math.round(((homes + poHome) * refereePerGame(world, clubId)) / 1000) * 1000;
+  if (human && lines.license) out.license = { ...splitAmount(lines.license - referee, sp.license ?? {}), ...(referee ? { referee } : {}) };
+  const one = (cat: LedgerCategory, k: string) => { if (human && lines[cat]) out[cat] = { [k]: lines[cat]! }; };
+  one('tickets', 'games'); one('playoffs', 'games'); one('travel', 'away'); one('subsidy', 'grant'); one('build', 'loans'); one('bonus', 'players');
+  const rent = -Math.round((fm.rent * months.length) / 1000) * 1000;
+  if (human && lines.arena) out.arena = { games: lines.arena - rent, ...(rent ? { rent } : {}) };
+  const shopPlan = -Math.round(shopCost / 1000) * 1000;
+  if (human && lines.matchday) out.matchday = { catering: lines.matchday - shopPlan, ...(shopPlan ? { shop: shopPlan } : {}) };
+  for (const parts of Object.values(out)) for (const k of Object.keys(parts!)) if (!parts![k]) delete parts![k];
   const reserve = mode === 'season' ? -Math.round((club.finances.budget * CALC.RESERVE[a.reserve]) / 10_000) * 10_000 : 0;
   const income = INCOME.reduce((t, k) => t + (lines[k] ?? 0), 0);
   const expense = EXPENSE.reduce((t, k) => t + (lines[k] ?? 0), 0) + reserve;
-  return { lines, reserve, income, expense, result: income + expense };
+  return { lines, reserve, income, expense, result: income + expense, details: out };
 }
 
 /** Annahmen ändern oder festschreiben (Eingabe des Managers, `fix` speichert die Planwerte) */
@@ -132,11 +164,14 @@ export function setSeasonPlan(world: World, clubId: string, a: PlanAssumptions, 
     season: world.season, ...a,
     fixedOn: fix ? world.date : null,
     lines: calc ? { ...calc.lines, reserve: calc.reserve } as Record<string, number> : {},
+    ...(calc ? { details: calc.details as Record<string, Record<string, number>> } : {}),
   };
   return updateClub(world, clubId, (c) => ({ ...c, finances: { ...c.finances, plan } }));
 }
 
-export interface BudgetRow { cat: LedgerCategory | 'reserve'; plan: number; actual: number; projection: number }
+/** Kostenart innerhalb eines Postens (A-25): Ist bisher, Hochrechnung, Plan, Vorjahr (null = nicht aufteilbar) */
+export interface BudgetPart { key: string; actual: number; projection: number | null; plan: number | null; prev: number | null }
+export interface BudgetRow { cat: LedgerCategory | 'reserve'; plan: number; actual: number; projection: number; prev: number | null; parts: BudgetPart[] }
 export interface BudgetOverview {
   assumptions: PlanAssumptions;
   fixed: boolean;
@@ -164,12 +199,17 @@ export function budgetOverview(world: World, clubId: string): BudgetOverview {
   const actualOf = new Map<string, number>();
   for (const m of club.finances.ledger) for (const [k, v] of Object.entries(m.items)) actualOf.set(k, (actualOf.get(k) ?? 0) + v);
   const cats: (LedgerCategory | 'reserve')[] = [...INCOME, ...EXPENSE, 'reserve'];
-  const rows = cats.map((cat) => {
+  const actualParts = sumDetails(club.finances.ledger);
+  const prevSeason = club.finances.history?.find((h) => h.season === world.season - 1);
+  const planParts = (fixed ? p!.details : planCalc!.details) as Record<string, Record<string, number>> | undefined;
+  const restParts = rest.details as Record<string, Record<string, number>>;
+  const rows: BudgetRow[] = cats.map((cat) => {
     const plan = fixed ? (p!.lines[cat] ?? 0) : cat === 'reserve' ? planCalc!.reserve : (planCalc!.lines[cat as LedgerCategory] ?? 0);
     const actual = cat === 'reserve' ? 0 : actualOf.get(cat) ?? 0;
     const projection = cat === 'reserve' ? 0 : actual + (rest.lines[cat as LedgerCategory] ?? 0);
-    return { cat, plan, actual, projection };
-  }).filter((r) => r.plan || r.actual || r.projection);
+    const prev = prevSeason ? prevSeason.items[cat] ?? 0 : null;
+    return { cat, plan, actual, projection, prev, parts: cat === 'reserve' ? [] : partsOf(actual, actualParts[cat], planParts?.[cat], restParts[cat], prevSeason ? prevSeason.items[cat] ?? 0 : null, prevSeason?.details?.[cat]) };
+  }).filter((r) => r.plan || r.actual || r.projection || r.prev);
   const sum = (k: 'plan' | 'actual' | 'projection') => rows.reduce((t, r) => t + r[k], 0);
   const actual = sum('actual');
   const projection = sum('projection');
@@ -181,6 +221,31 @@ export function budgetOverview(world: World, clubId: string): BudgetOverview {
     frozen: club.finances.frozen,
     carry: club.finances.carry,
   };
+}
+
+/**
+ * Kostenarten eines Postens (A-25): Vereinigung aus Ist, Plan und Vorjahr. Nicht zugeordnete Beträge (alte Buchungen, Ereignisse)
+ * erscheinen als „übrige“. Ohne jede Aufteilung: leere Liste.
+ */
+function partsOf(actual: number, act?: Record<string, number>, plan?: Record<string, number>, rest?: Record<string, number>, prevTotal?: number | null, prev?: Record<string, number>): BudgetPart[] {
+  if (!act && !plan && !prev) return [];
+  const keys = [...new Set([...Object.keys(plan ?? {}), ...Object.keys(act ?? {}), ...Object.keys(prev ?? {})])];
+  const sum = (r?: Record<string, number>) => Object.values(r ?? {}).reduce((t, v) => t + v, 0);
+  const parts: BudgetPart[] = keys.map((key) => ({
+    key,
+    actual: act?.[key] ?? 0,
+    projection: plan ? (act?.[key] ?? 0) + (rest?.[key] ?? 0) : null,
+    plan: plan ? plan[key] ?? 0 : null,
+    prev: prev ? prev[key] ?? 0 : null,
+  }));
+  const restActual = actual - sum(act);
+  const restPrev = prev && prevTotal != null ? prevTotal - sum(prev) : 0;
+  if (Math.abs(restActual) >= 2500 || Math.abs(restPrev) >= 2500) {
+    const o = parts.find((x) => x.key === 'other');
+    if (o) { o.actual += restActual; if (o.prev != null) o.prev += restPrev; }
+    else parts.push({ key: 'other', actual: restActual, projection: null, plan: null, prev: prev ? restPrev : null });
+  }
+  return parts.filter((x) => x.actual || x.plan || x.prev).sort((a, b) => Math.abs(b.plan ?? b.actual) - Math.abs(a.plan ?? a.actual));
 }
 
 /** Hochgerechneter Kontostand am Saisonende (realistische Annahmen; KI-Vorsicht) */

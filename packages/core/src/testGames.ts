@@ -115,7 +115,7 @@ export function playTest(world: World, clubId: string, testId: string, pre?: Mat
   const won = result.score[mySide] > result.score[1 - mySide];
   const club = clubOf(w, clubId)!;
   const attendance = t.home ? Math.round(club.arena.capacity * (TEST.FILL + (club.mood.fans - 50) / 400 + (hash01(`test:${fixture.id}`) - 0.5) * 0.1)) : 0;
-  if (attendance) w = bookExpense(w, clubId, 'tickets', -Math.round(attendance * averagePrice(club) * TEST.PRICE));
+  if (attendance) w = bookExpense(w, clubId, 'tickets', -Math.round(attendance * averagePrice(club) * TEST.PRICE), 'test');
   const opp = clubOf(w, t.opponent)!;
   const score = `${result.score[mySide]}:${result.score[1 - mySide]}${result.decidedIn === 'OT' ? ' n.V.' : result.decidedIn === 'SO' ? ' n.P.' : ''}`;
   w = {
