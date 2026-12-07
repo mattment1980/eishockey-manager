@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-07). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-07, K-09, I-35, B-03, A-25, O-26, T-08.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-08, K-09, I-35, B-03, A-26, O-26, T-08.
 
 ## Releases
 
@@ -14,7 +14,8 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
 
 ### Now
 
-*– leer –*
+- **P-07** GuV nach Kostenarten: Ist, Hochrechnung, Plan und Vorjahr je Posten und Kostenart · M · A ▶ — umgesetzt und geprüft auf a25-guv-details; Deploy auf Matthias' Wort *(Claude)*
+  - **A-25** Finanzen › GuV: Posten klappen in Kostenarten auf (Staff je Rolle, Gehälter je Position, Sponsoren je Partner, Nachwuchs je Bereich, Lizenz, Reisen, Halle, Zuschüsse …), Spalten Ist bisher / Hochrechnung / Plan / Vorjahr; Monatsverlauf entfällt · M · A ✓ — mit P-07 deployen *(Claude)*
 
 ### Next
 

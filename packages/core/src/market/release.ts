@@ -35,7 +35,7 @@ export function releasePlayer(world: World, clubId: string, playerId: string): W
   const p = world.players.find((x) => x.id === playerId);
   if (!p || p.contract?.clubId !== clubId) return world;
   const fee = releaseFee(world, p);
-  let w = bookExpense(world, clubId, 'salaries', fee);
+  let w = bookExpense(world, clubId, 'salaries', fee, 'release');
   w = { ...w, players: w.players.map((x) => (x.id === playerId ? { ...x, contract: null } : x)) };
   return refreshLineup(w, clubId);
 }

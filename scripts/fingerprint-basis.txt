@@ -2,6 +2,6 @@ Einzelspiel  ddf64bd3bae4be5d
 Saison       ad1e7e9e2ab71850
 Sommerpause  571928dbde2fb379
 Folgesaison  fc8edc65250ed493
-Manager Saison  b6513f156b78bef9
-Manager Sommer  4fe04dce6f711dd0
-Manager Folge   de5378312bc4b12b
+Manager Saison  503b5020c8a11241
+Manager Sommer  d6a44d95a71b3578
+Manager Folge   a4c7e3853e139056

@@ -65,7 +65,7 @@ function moveYouth(world: World, p0: Player, toId: string, fee: number, date: st
       youth: { ...x.youth!, team: teamFor(x, w.season), keep: null, upUntil: null, promise: null, boundUntil: null, boarding: false, gp: 0, g: 0, a: 0, ...extra },
     } : x)),
   };
-  if (fee) w = bookExpense(bookExpense(w, fromId, 'youth', -fee), toId, 'youth', fee);
+  if (fee) w = bookExpense(bookExpense(w, fromId, 'youth', -fee, 'poach'), toId, 'youth', fee, 'poach');
   return w;
 }
 
@@ -125,7 +125,7 @@ export function resolveApproach(world: World, clubId: string, choice?: ApproachC
   const who = choice ? '' : 'Der Nachwuchsleiter entscheidet: ';
   const c = choice ?? 'promise';
   if (c === 'bonus') {
-    w = bookExpense(w, clubId, 'youth', pa.bonus);
+    w = bookExpense(w, clubId, 'youth', pa.bonus, 'poach');
     w = { ...w, players: w.players.map((x) => (x.id === p.id ? { ...x, youth: { ...x.youth!, boundUntil: addDays(date, 365) } } : x)) };
     return addNews(w, myNews(date, `${who}${nameOf(p)} bleibt – Fördergeld ${fmtNum(pa.bonus)} €, für ein Jahr gebunden.`, 'youth'));
   }
@@ -234,7 +234,7 @@ export function poachTalent(world: World, clubId: string, playerId: string, offe
   const fee = trainingFee(p, w.season), money = Math.max(0, Math.round(offer.money));
   const promise = offer.promise ? { since: w.date, until: addDays(w.date, 300), clubId: from.id } : null;
   w = moveYouth(w, p, clubId, fee, w.date, { promise, boundUntil: addDays(w.date, 365), boarding: offer.housing });
-  if (money) w = bookExpense(w, clubId, 'youth', money);
+  if (money) w = bookExpense(w, clubId, 'youth', money, 'poach');
   w = noteYouth(w, clubId, w.date, 'jugendZugang', 'Neues Talent', `${nameOf(p)} kommt von ${from.name} in den Nachwuchs.`, 'good');
   return { world: addNews(w, myNews(w.date, `Neu im Nachwuchs: ${nameOf(p)} kommt von ${from.name} in deine ${TEAM_LABEL[team]}. Ausbildungsentschädigung ${fmtNum(fee)} €${money ? `, Fördergeld ${fmtNum(money)} €` : ''}.`, 'youth.big')), accepted };
 }

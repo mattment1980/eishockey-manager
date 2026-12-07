@@ -100,7 +100,7 @@ export function applyBoardMeeting(world: World, board: ClubSummer['board'] | und
       return { ...c, seasonGoal: GOALS[i], finances: { ...c.finances, salaryBudget: Math.round((c.finances.salaryBudget * board.salaryFactor) / 10_000) * 10_000 } };
     }),
   };
-  if (board.grant) w = bookExpense(w, clubId, 'subsidy', -board.grant);
+  if (board.grant) w = bookExpense(w, clubId, 'subsidy', -board.grant, 'board');
   // Urlaubsmoral seit Z-6 je Spieler über die Sommerpläne (`applyVacationMorale`), nicht mehr hier
   return w;
 }

@@ -6,6 +6,9 @@
  * Stellschrauben: config/economy.ts COSTS.
  */
 import { policyOf } from './policy.ts';
+import { posGroup } from './positions.ts';
+import { perkCost } from './market/labels.ts';
+import { STAFF_ROLE_LABEL } from './staff.ts';
 import { medicalCostFactor, awayBelowMin } from './venue/effects.ts';
 import { ROOMS } from './config/venue.ts';
 import type { Club, World } from '@ehm/schema';
@@ -120,3 +123,43 @@ export const fixedMonthTotal = (f: ReturnType<typeof fixedMonth>) => Object.valu
 /** Kosten eines Heimspiels (Halle, Spieltagsbetrieb, Sicherheitsdienst, Ticketing, Schiedsrichter) */
 export const homeGameCosts = (world: World, club: Club, fans: number, tickets: number, highRisk = false) =>
   arenaPerGame(world, club) + gamedayCost(fans, highRisk, club) + securityCost(club, fans, highRisk) + ticketFee(tickets) + refereePerGame(world, club.id);
+
+/**
+ * Aufteilung der laufenden Monatsposten in Kostenarten (A-25, rein darstellend): Gewichte je Kostenart, aus denen
+ * `book` die Monatsbuchung und die Saisonkalkulation den Plan je Kostenart aufteilt. Nur für den Manager-Verein genutzt.
+ */
+export function costSplits(world: World, club: Club): Partial<Record<'salaries' | 'perks' | 'staff' | 'social' | 'sponsors' | 'youth' | 'license', Record<string, number>>> {
+  const salaries: Record<string, number> = {};
+  const perks: Record<string, number> = {};
+  let players = 0;
+  for (const p of rosterOf(world, club.id)) {
+    const g = posGroup(p.position);
+    salaries[g] = (salaries[g] ?? 0) + p.contract!.salary;
+    perks[g] = (perks[g] ?? 0) + perkCost(p.contract!.perks);
+    players += p.contract!.salary;
+  }
+  const staff: Record<string, number> = {};
+  let staffSum = 0;
+  for (const s of world.staff) {
+    if (s.contract?.clubId !== club.id) continue;
+    const k = `${s.role}:${STAFF_ROLE_LABEL[s.role]}`;
+    staff[k] = (staff[k] ?? 0) + s.contract.salary;
+    staffSum += s.contract.salary;
+  }
+  const sponsors: Record<string, number> = {};
+  for (const d of club.sponsors.deals.filter((x) => x.untilSeason >= world.season)) {
+    sponsors[`${d.id}:${d.name}`] = d.base * (d.slot === 'business' ? 0.8 + club.mood.sponsors / 250 : 1);
+  }
+  const ac = academyCost(club, world.season);
+  const youth: Record<string, number> = { basis: ac.basis, teams: ac.teams, helpers: ac.helpers, rinks: ac.rinks, housing: ac.housing, center: ac.center, equipment: ac.equipment, loans: ac.loans };
+  // KI-Mindestbetrag (Richtwert) über der Akademie: als „übrige“
+  const extra = youthPerSeason(club, world.season) - ac.total;
+  if (extra > 0) youth.other = extra;
+  const lv = levelOfClub(world, club.id);
+  const license = {
+    fee: licensePerSeason(world, club.id),
+    awayRoom: awayBelowMin(club, lv) ? ROOMS.AWAY_FINE[lv] ?? 0 : 0,
+    licence: licenceFine(club, lv, world.season),
+  };
+  return { salaries, perks, staff, social: { players, staff: staffSum }, sponsors, youth, license };
+}

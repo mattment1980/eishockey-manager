@@ -11,6 +11,7 @@ Stand: 30.11.2026 · **Deployment 3 von 3 – alle online** (Wirtschafts-Block v
 - **Mäzen:** Vermögen je Verein fest (Millionär / Multimillionär / Milliardär, `BACKER.WEALTH`), sichtbar unter Geldgeber. Zuschuss = GRANT × Etatfaktor der Liga × (0,75 + Stimmung/200). Bitte mit freiem Betrag, einmal im Monat; Schwelle = CAP × Liga × `PATRON_FREE` × (0,5 + Stimmung/100); darunter Stimmung −(3 + 9 × Anteil an der Schwelle), darüber oder über dem Jahresbudget (CAP × Liga, rollierend 12 Monate) Stimmung −15 und kein Geld.
 - **Abgaben:** keine Ligaumlage mehr – feste Liga-Lizenzgebühr `COSTS.LICENSE`; Verwaltung ohne Etat-Anteil (`ADMIN.LEAGUE` + Verträge + Umsatz × Stufe).
 - **Jugend:** Kostenziel = Umsatz × `YOUTH_SHARE` × Typ; Mindestbetrag `YOUTH_MIN` × Ziel. Darunter oder bei Konto im Minus keine neuen Talente. Gedachter KI-Nachwuchstrainer nach den Akademiekosten (`ACADEMY.VIRTUAL_REF`), Staff beim Weltaufbau nach Gehaltsrahmen (`STAFF_QUALITY.FRAME_REF`).
+- **GuV nach Kostenarten (A-25):** Finanzen zeigt je Posten Ist, Hochrechnung, Plan, Vorjahr und klappt in Kostenarten auf; gebucht über `book(…, sub)`, Gewichte `costSplits`, nur Manager-Verein.
 - **Sponsoren:** Ligaklausel je Vertrag (`adjust` / `leagueOnly` / `none`, `sponsoring.md`); beim Ligawechsel keine Etat-Umrechnung mehr.
 
 ## Entscheidungen Matthias (30.11.2026)

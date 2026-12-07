@@ -29,7 +29,11 @@ export const SeasonPlanSchema = z.object({
   fixedOn: z.string().nullable().default(null),
   /** Planwerte je Kategorie (Einnahmen positiv, Ausgaben negativ), beim Festschreiben gespeichert */
   lines: z.record(z.number()).default({}),
+  /** A-25: Planwerte je Kostenart innerhalb einer Kategorie (beim Festschreiben gespeichert) */
+  details: z.record(z.record(z.number())).optional(),
 });
+/** A-25: Beträge je Kostenart innerhalb einer Kategorie (z. B. staff → Rolle), nur beim Manager-Verein gebucht */
+const LedgerDetailsSchema = z.record(z.record(z.number())).optional();
 export type SeasonPlan = z.infer<typeof SeasonPlanSchema>;
 
 /** Einwohnerklasse der Stadt: A > 500.000 · B 200.000–500.000 · C 100.000–200.000 · D 40.000–100.000 · E < 40.000 */
@@ -112,7 +116,7 @@ export const ClubSchema = z.object({
     /** Gehaltsetat (Spieler + Staff) der laufenden Saison */
     salaryBudget: z.number().int(),
     /** Monatsbuch der laufenden Saison */
-    ledger: z.array(z.object({ month: z.string(), items: z.record(z.number()) })),
+    ledger: z.array(z.object({ month: z.string(), items: z.record(z.number()), details: LedgerDetailsSchema })),
     /** Abschlussbilanzen früherer Saisons (W-09, ab Saison 2026/27): Summen je Posten; Monate nur beim Manager-Verein */
     history: z.array(z.object({
       season: z.number().int(),
@@ -121,6 +125,8 @@ export const ClubSchema = z.object({
       /** Kontostand zum Saisonende */
       balance: z.number().int(),
       items: z.record(z.number()),
+      /** A-25: Summen je Kostenart (Vergleich mit dem Vorjahr) */
+      details: LedgerDetailsSchema,
       months: z.array(z.object({ month: z.string(), items: z.record(z.number()) })).optional(),
     })).default([]),
     /** Zuschauer der Heimspiele der laufenden Saison */

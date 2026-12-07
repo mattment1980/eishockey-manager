@@ -209,7 +209,7 @@ export function answerTalk(world: World, playerId: string, answerId: string, byC
   let w = world;
   const clubId = v.ctx.club.id;
   for (const e of res.effects ?? []) {
-    if (e.kind === 'money') w = bookExpense(w, clubId, 'staff', e.amount);
+    if (e.kind === 'money') w = bookExpense(w, clubId, 'staff', e.amount, 'talks');
     else w = {
       ...w,
       players: w.players.map((p) => {
@@ -222,7 +222,7 @@ export function answerTalk(world: World, playerId: string, answerId: string, byC
         return p;
       }),
     };
-    if (e.kind === 'release') w = bookExpense(w, clubId, 'salaries', Math.round(v.ctx.p.contract!.salary * 0.25));
+    if (e.kind === 'release') w = bookExpense(w, clubId, 'salaries', Math.round(v.ctx.p.contract!.salary * 0.25), 'release');
   }
   const talk: ExitTalk = { ...t, answer: ans.id, outcome: res.text, tone: res.tone, drive: res.drive ?? 1, startMorale: Math.round((res.startMorale ?? 0) * 10) / 10, byCoach: t.byCoach || byCoach };
   const owner = summerClubOfTalk(w, playerId) ?? clubId;

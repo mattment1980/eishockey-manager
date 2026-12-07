@@ -114,7 +114,7 @@ export function answerAgent(world: World, clubId: string, callId: string, choice
   if (club.finances.frozen) return { world, error: 'Transfersperre – erst das Konto sanieren' };
   const fee = tryoutFee(a);
   const until = addDays(world.date, AGENTS.TRYOUT_DAYS);
-  let w = updateClub(world, clubId, (c) => book(c, monthKey(world.date), 'salaries', -fee));
+  let w = updateClub(world, clubId, (c) => book(c, monthKey(world.date), 'salaries', -fee, 'agent'));
   w = { ...w, players: w.players.map((x) => (x.id === p.id ? { ...x, tryout: { clubId, until } } : x)) };
   w = setKnowledge(w, clubId, p.id, AGENTS.TRYOUT_KNOW_START);
   w = patch(w, clubId, callId, { status: 'tryout', tryoutUntil: until, fee });

@@ -184,7 +184,7 @@ export function orderVenueBuild(world: World, clubId: string, key: string, fundi
   const ready = addDays(world.date, o.weeks * 7);
   let w = updateClub(world, clubId, (c) => {
     let x: Club = { ...c, venue: { ...c.venue, builds: [...c.venue.builds, { key, label: o.label, to: o.to, start: world.date, ready, cost: o.cost, funding, delayDays: 0, events: 0 }] } };
-    if (funding === 'cash') x = book(x, monthKey(world.date), 'build', -o.cost);
+    if (funding === 'cash') x = book(x, monthKey(world.date), 'build', -o.cost, 'cash');
     else x = { ...x, venue: { ...x.venue, loans: [...x.venue.loans, { label: o.label, perYear: rate, fromSeason: world.season, untilSeason: world.season + o.years - 1 }] } };
     return syncArena(x);
   });

@@ -141,12 +141,12 @@
 .inv-row { padding: 8px 0; border-top: 1px solid var(--line); }
 .inv-row p { margin: 4px 0 0; }
 
-/* A-18: GuV mit aufklappbaren Posten */
+/* A-18/A-25: GuV mit aufklappbaren Posten und Kostenarten (Ist, Hochrechnung, Plan, Vorjahr) */
+.gl-wrap { overflow-x: auto; }
+.stats.gl th.num, .stats.gl td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .stats.gl .gl-row { cursor: pointer; }
 .stats.gl .gl-row:hover td { background: var(--panel-2); }
 .gl-toggle { width: 1.4em; height: 1.4em; margin-right: .5em; padding: 0; line-height: 1; font-weight: 700; border-radius: 0; }
-.stats.gl .gl-detail td { padding: .35rem .75rem .6rem 2.6rem; background: var(--panel-2); }
-.gl-detail p { margin: 0 0 .35rem; }
-.gl-calc { display: grid; grid-template-columns: 1fr auto; gap: .1rem 1.5rem; margin: 0; max-width: 28rem; }
-.gl-calc dt { color: var(--muted); }
-.gl-calc dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.stats.gl .gl-hint td { padding: .2rem .75rem .3rem 2.6rem; background: var(--panel-2); }
+.stats.gl .gl-part td { background: var(--panel-2); font-size: .9em; }
+.stats.gl .gl-part td:first-child { padding-left: 2.6rem; color: var(--muted); }

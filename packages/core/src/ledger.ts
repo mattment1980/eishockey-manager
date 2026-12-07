@@ -78,15 +78,65 @@ export const CATEGORY_HINT: Partial<Record<LedgerCategory, string>> = {
   marketing: 'Stadtgröße × Liga × Stufe der Abteilung',
 };
 
-export function bookExpense(world: World, clubId: string, cat: LedgerCategory, amount: number): World {
-  return updateClub(world, clubId, (c) => book(c, monthKey(world.date), cat, -amount));
+/**
+ * Kostenart innerhalb einer Kategorie (A-25, rein darstellend): ein Schlüssel (z. B. 'away') oder Gewichte je Schlüssel,
+ * nach denen der Betrag aufgeteilt wird (z. B. Gehälter je Staff-Rolle). Nur beim Manager-Verein gespeichert.
+ */
+export type LedgerSub = string | Record<string, number>;
+
+export function bookExpense(world: World, clubId: string, cat: LedgerCategory, amount: number, sub?: LedgerSub): World {
+  return updateClub(world, clubId, (c) => book(c, monthKey(world.date), cat, -amount, sub));
 }
 
-export function book(club: Club, month: string, cat: LedgerCategory, amount: number): Club {
-  const ledger = club.finances.ledger.map((m) => ({ month: m.month, items: { ...m.items } }));
+/** Betrag nach Gewichten aufteilen (Rest auf den größten Anteil, damit die Summe stimmt) */
+export function splitAmount(amount: number, weights: Record<string, number>): Record<string, number> {
+  const keys = Object.keys(weights).filter((k) => weights[k] > 0);
+  const total = keys.reduce((t, k) => t + weights[k], 0);
+  if (!total) return { other: amount };
+  const out: Record<string, number> = {};
+  let rest = amount;
+  for (const k of keys) { out[k] = Math.round((amount * weights[k]) / total); rest -= out[k]; }
+  const big = keys.reduce((a, b) => (weights[b] > weights[a] ? b : a));
+  out[big] += rest;
+  return out;
+}
+
+export function book(club: Club, month: string, cat: LedgerCategory, amount: number, sub?: LedgerSub): Club {
+  const ledger = club.finances.ledger.map((m) => ({ ...m, items: { ...m.items } }));
   let entry = ledger.find((m) => m.month === month);
   if (!entry) { entry = { month, items: {} }; ledger.push(entry); ledger.sort((a, b) => a.month.localeCompare(b.month)); }
   entry.items[cat] = (entry.items[cat] ?? 0) + amount;
+  if (sub !== undefined && club.controller?.type === 'human' && amount) {
+    const parts = typeof sub === 'string' ? { [sub]: amount } : splitAmount(amount, sub);
+    const d = { ...(entry.details ?? {}) };
+    const c = { ...(d[cat] ?? {}) };
+    for (const [k, v] of Object.entries(parts)) c[k] = (c[k] ?? 0) + v;
+    d[cat] = c;
+    entry.details = d;
+  }
   return { ...club, finances: { ...club.finances, ledger, balance: Math.round(club.finances.balance + amount) } };
 }
+
+/** Summen je Kostenart über mehrere Monate */
+export function sumDetails(months: { details?: Record<string, Record<string, number>> }[]): Record<string, Record<string, number>> {
+  const out: Record<string, Record<string, number>> = {};
+  for (const m of months) for (const [cat, parts] of Object.entries(m.details ?? {})) {
+    const c = (out[cat] ??= {});
+    for (const [k, v] of Object.entries(parts)) c[k] = (c[k] ?? 0) + v;
+  }
+  return out;
+}
+
+/** Bezeichnung einer Kostenart (Rollen, Sponsoren u. ä. tragen ihren Namen selbst: Schlüssel mit „:“ → Text danach) */
+export const SUB_LABEL: Record<string, string> = {
+  G: 'Torhüter', D: 'Verteidiger', F: 'Stürmer', players: 'Spieler', staff: 'Staff', other: 'übrige',
+  release: 'Abfindungen / Vertragsauflösungen', agent: 'Beraterhonorare', severance: 'Abfindungen Staff', talks: 'Zusagen aus Gesprächen',
+  games: 'Heimspiele', season: 'Dauerkarten', test: 'Testspiele', away: 'Auswärtsspiele', camp: 'Trainingslager',
+  rent: 'Mietaufschlag Betreiber', referee: 'Schiedsrichter', fee: 'Lizenzgebühr', awayRoom: 'Strafe Gästekabine', licence: 'Strafe Lizenzauflagen',
+  grant: 'fester Mäzen-Zuschuss', patron: 'Bitten an den Mäzen', corporate: 'Konzernzuschuss', donation: 'Spendenaufruf', board: 'Zuschuss des Vorstands',
+  bonus: 'Boni', catering: 'Catering-Wareneinsatz', shop: 'Fanshop-Wareneinsatz und Läden',
+  basis: 'Basis-Teams U9–U15', teams: 'U17 / U20', helpers: 'Übungsleiter', rinks: 'weitere Eisflächen', housing: 'Wohnraum', center: 'Leistungszentrum',
+  equipment: 'Ausrüstung Nachwuchs', loans: 'Kreditraten', poach: 'Abwerbung / Ausbildungsentschädigung', cash: 'Bauten aus Eigenmitteln', site: 'Baustelle',
+};
+export const subLabel = (key: string) => (key.includes(':') ? key.slice(key.indexOf(':') + 1) : SUB_LABEL[key] ?? key);
 
