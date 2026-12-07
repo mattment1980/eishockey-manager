@@ -126,18 +126,12 @@ export function beginSeasonFinances(world: World): World {
     const goal = (rank <= 2 ? 'title' : rank <= 4 ? 'semifinal' : rank <= 6 ? 'quarterfinal' : rank <= 10 ? 'prePlayoffs' : 'survival') as Club['seasonGoal'];
     const inc = expectedIncome(world, c, goal);
     // Überschuss der Vorjahre (W-07): Teil des Kontostands über der Reserve fließt in den Etat (nicht beim Weltaufbau – dann ist das Buch noch leer)
-    const pay0 = payrollOf(world, c.id);
-    const frameUse = c.finances.salaryBudget > 0 ? (pay0.players + pay0.perks + pay0.staff) / c.finances.salaryBudget : 1;
-    const rich = c.finances.balance > inc.total * BUDGET_PLAN.CUSHION_MAX;
     const surplus = c.finances.ledger.length && c.finances.carry <= 0
-      ? Math.round((Math.max(0, Math.min(c.finances.balance, inc.total * BUDGET_PLAN.CUSHION_MAX) - inc.total * BUDGET_PLAN.SURPLUS_RESERVE) * BUDGET_PLAN.SURPLUS_SHARE
-        // P-08: Polster über der Obergrenze fließt ganz in den Etat – aber nur, wenn der Rahmen zuletzt auch genutzt wurde
-        + (frameUse >= BUDGET_PLAN.FRAME_USE_MIN ? Math.max(0, c.finances.balance - inc.total * BUDGET_PLAN.CUSHION_MAX) : 0)) / 10_000) * 10_000 : 0;
-    if (surplus > 0 && isHuman(c)) news.push({ date: world.date, kind: 'info', mine: true, topic: 'summer', text: `Etat der neuen Saison: Der Vorstand gibt ${fmtK(surplus)} aus dem Überschuss der Vorjahre frei (${Math.round(BUDGET_PLAN.SURPLUS_SHARE * 100)} % des Kontostands über der Reserve, alles über ${Math.round(BUDGET_PLAN.CUSHION_MAX * 100)} % des Umsatzes ganz).` });
+      ? Math.round((Math.max(0, c.finances.balance - inc.total * BUDGET_PLAN.SURPLUS_RESERVE) * BUDGET_PLAN.SURPLUS_SHARE) / 10_000) * 10_000 : 0;
+    if (surplus > 0 && isHuman(c)) news.push({ date: world.date, kind: 'info', mine: true, topic: 'summer', text: `Etat der neuen Saison: Der Vorstand gibt ${fmtK(surplus)} aus dem Überschuss der Vorjahre frei (${Math.round(BUDGET_PLAN.SURPLUS_SHARE * 100)} % des Kontostands über der Reserve).` });
     // Sanierung: Fehlbetrag der Vorsaison (carry > 0) wird vom Etat abgezogen
     // Dünnes Polster (W-10): vorsichtiger planen
-    // P-08: Zielergebnis nach Polster – dünn 5 %, mittel 2 %, gut 0
-    const target = c.finances.balance < inc.total * BUDGET_PLAN.RESERVE_FROM ? BUDGET_PLAN.RESERVE_TARGET : c.finances.balance < inc.total * BUDGET_PLAN.GOOD_FROM ? BUDGET_PLAN.TARGET : 0;
+    const target = c.finances.balance < inc.total * BUDGET_PLAN.RESERVE_FROM ? BUDGET_PLAN.RESERVE_TARGET : BUDGET_PLAN.TARGET;
     const budget = Math.round((inc.total * (1 - target) + surplus - Math.max(0, c.finances.carry)) / 10_000) * 10_000;
     // Gehaltsrahmen (Spieler und Staff, brutto) = Etat − alle übrigen erwarteten Kosten, geteilt durch 1 + Sozialabgaben
     const frameFor = (x: Club) => Math.max(0, (budget - expectedOtherCosts(world, { ...x, finances: { ...x.finances, budget } })) / (1 + COSTS.SOCIAL));
@@ -146,8 +140,7 @@ export function beginSeasonFinances(world: World): World {
     if (c.controller.type === 'ai') {
       const p = payrollOf(world, c.id);
       const use = (p.players + p.staff) / Math.max(1, frameFor({ ...c, investments: { youth: 'normal', marketing: 'normal' } }));
-      // P-08: Polster über der Obergrenze → Nachwuchs hoch
-      const lvl = c.finances.balance < 0 || c.finances.carry > 0 ? 'low' : use < INVEST.AI_HIGH_BELOW || rich ? 'high' : 'normal';
+      const lvl = c.finances.balance < 0 || c.finances.carry > 0 ? 'low' : use < INVEST.AI_HIGH_BELOW ? 'high' : 'normal';
       const pol = policyOf(c);
       // Überschuss (wie bisher: Gehälter nutzen den Rahmen nicht) → Vertrieb, Marketing, Fanbetreuung eine Stufe höher (S-02b)
       if (lvl === 'high') c = { ...c, business: aiBusinessChoice(c, 'surplus') };

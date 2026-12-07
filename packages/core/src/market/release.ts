@@ -52,11 +52,10 @@ export function aiCostCuts(world: World): World {
     const over = (x: World) => { const pr = payrollOf(x, club0.id); return pr.players + pr.perks + pr.staff > club0.finances.salaryBudget; };
     if (!season && !over(w)) continue;
     let club: Club = clubOf(w, club0.id)!;
-    // P-08 (Matthias 07.12.2026): echte Schieflage – Konto im Minus und Gehälter über dem Rahmen → abgeben, bis der Rahmen wieder passt
-    const distress = club.finances.balance < 0;
+    // P-08 (Matthias 07.12.2026, Ausgabenmanagement): Gehälter über dem Rahmen → abgeben, bis der Rahmen wieder passt (auch ohne Schieflage)
     for (let k = 0; k < AI_MONEY.CUT_MAX; k++) {
       const outlook = seasonOutlook(w, club);
-      if (outlook >= -revenueOf(club) * AI_MONEY.CUT_FROM && !(distress && over(w))) break;
+      if (outlook >= -revenueOf(club) * AI_MONEY.CUT_FROM && !over(w)) break;
       const roster = rosterOf(w, club.id);
       const count = (g: 'F' | 'D' | 'G') => roster.filter((p) => group(p.position) === g).length;
       const pf = payFactorOf(w, club.id);

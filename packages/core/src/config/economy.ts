@@ -294,22 +294,8 @@ export const BACKER = {
 
 /** Etat aus erwarteten Einnahmen (economy.ts beginSeasonFinances) */
 export const BUDGET_PLAN = {
-  /**
-   * Zielergebnis als Anteil der erwarteten Einnahmen (Etat = Einnahmen × (1 − Ziel)) nach Polster (P-08, Matthias 07.12.2026):
-   * Kontostand unter RESERVE_FROM → RESERVE_TARGET, unter GOOD_FROM → TARGET, darüber 0 (gutes Polster, schwarze Null).
-   * Spanne TARGET 0–0,05, GOOD_FROM 0,1–0,4; W-10 0,01 → 0; P-08 0 → 0,02 nur noch bei mittlerem Polster
-   */
-  TARGET: 0.02, GOOD_FROM: 0.2,
-  /**
-   * Obergrenze des Polsters (P-08, Matthias 07.12.2026): Kontostand über CUSHION_MAX × erwartete Einnahmen fließt im Sommer ganz in den Etat
-   * (Gehaltsrahmen; Bauten über den Winter-Überschuss), zwischen SURPLUS_RESERVE und CUSHION_MAX wie bisher SURPLUS_SHARE. Spanne 0,15–0,5
-   */
-  CUSHION_MAX: 0.25,
-  /**
-   * P-08 (Matthias 07.12.2026): Polster über CUSHION_MAX erhöht den Etat nur, wenn der Verein seinen Gehaltsrahmen zuletzt zu mindestens
-   * FRAME_USE_MIN genutzt hat – sonst bleibt es für Halle (Bauten aus Eigenmitteln) und Nachwuchs (KI: Stufe hoch). Spanne 0,8–1
-   */
-  FRAME_USE_MIN: 0.9,
+  /** Zielergebnis als Anteil der erwarteten Einnahmen (Etat = Einnahmen × (1 − Ziel)). Spanne 0–0,05; W-10 (01.12.2026) 0,01 → 0 (Puffer und Notbremse heben den Schnitt) */
+  TARGET: 0,
   /** Verwaltung & Betrieb mindestens dieser Anteil am Etat (sonst: Etat − Gehälter − Halle − Reisen). Spanne 0,08–0,18 */
   ADMIN_SHARE: 0.12,
   /** Gehaltsrahmen (Spieler, Nebenleistungen, Staff) = Etat − Verwaltung − Halle − Reisen, aber höchstens dieser Anteil am Etat */
@@ -320,8 +306,10 @@ export const BUDGET_PLAN = {
    * Überschuss in den Folge-Etat (W-07, Entscheidung Matthias 30.11.2026) – Gegenstück zur Etatkürzung nach einem Minus:
    * vom Kontostand über SURPLUS_RESERVE × erwartete Einnahmen fließt SURPLUS_SHARE in den Etat der neuen Saison.
    * Gilt ab der zweiten Saison für alle Vereine. Spanne SHARE 0–1, RESERVE 0–0,2
+   * P-08 (Matthias 07.12.2026): SHARE 0,5 → 0 – die Regel hat wegen eines Fehlers im Saisonwechsel nie gewirkt (die gute Wirtschaft in Liga 1/2
+   * lief ohne sie); nach der Fehlerbehebung vorerst aus, ob wir sie wollen, entscheiden wir getrennt
    */
-  SURPLUS_SHARE: 0.5, SURPLUS_RESERVE: 0.15,
+  SURPLUS_SHARE: 0, SURPLUS_RESERVE: 0.05,
   /**
    * Vorsicht bei Playoff-Einnahmen (W-07): Der Etat rechnet nur diesen Anteil der erwarteten Playoff-Einnahmen ein – wer früh ausscheidet,
    * rutscht nicht gleich ins Minus; was mehr hereinkommt, fließt über SURPLUS_* im Folgejahr in den Etat. Spanne 0,4–1
@@ -331,5 +319,5 @@ export const BUDGET_PLAN = {
    * Puffer bei dünner Kasse (W-10, 01.12.2026): Kontostand unter RESERVE_FROM × erwartete Einnahmen → Zielergebnis RESERVE_TARGET statt TARGET.
    * Ergebnisse streuen je Saison stark (10 %-Wert ≈ −12 % der Einnahmen); wer kein Polster hat, plant vorsichtiger. Spanne FROM 0–0,2, TARGET 0,02–0,08
    */
-  RESERVE_FROM: 0.1, RESERVE_TARGET: 0.05,
+  RESERVE_FROM: 0.1, RESERVE_TARGET: 0.03,
 };

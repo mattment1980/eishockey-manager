@@ -2,7 +2,7 @@ import type { World, Player, News, Position } from '@ehm/schema';
 import { makeContract, EMPTY_MARKET } from '@ehm/schema';
 import {
   Rng, overall, toDisplay, ageOn, beginSeason, seedChemistry, refreshLineup, standardTerms, contractCost, TARGET,
-  dedupeRosterFaces, PROMOTION, regionOf, restructureFailures, DEBT, AI_MONEY, FREE_AGENTS, releasePlayer, releaseFee, fansChange, MARKET_VALUE, recordDeal, CONFIG, marketSalary, archiveSeason, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium, clubOf, rosterOf } from '@ehm/core';
+  dedupeRosterFaces, PROMOTION, regionOf, restructureFailures, DEBT, AI_MONEY, FREE_AGENTS, releasePlayer, releaseFee, fansChange, MARKET_VALUE, recordDeal, CONFIG, marketSalary, archiveSeason, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium, clubOf, rosterOf, YOUTH } from '@ehm/core';
 import type { Club, League } from '@ehm/schema';
 import { NEWCOMER_CITIES, NEWCOMER_COLORS, NEWCOMER_NICKS, REAL_COMBOS, STRONG_IMPORTS, FRESH_LEVELS } from './leagueSystem.ts';
 import { namesInUse, WorldGenerator, ensureStaff, fitClubsToMoney } from './generator.ts';
@@ -328,17 +328,19 @@ function fillRosters(t: Transition, w0: World): World {
         // Was sich der Verein noch leisten kann (Gehaltsrahmen − Gehälter, verteilt auf die offenen Plätze) – Marktpreise gelten für alle
         const open = (['G', 'D', 'F'] as const).reduce((t, x) => t + Math.max(0, target[x] - roster().filter((p) => group(p.position) === x).length), 0);
         const paid = roster().reduce((t, p) => t + (p.contract?.salary ?? 0), 0) + w.staff.filter((s) => s.contract?.clubId === club.id).reduce((t, s) => t + (s.contract?.salary ?? 0), 0);
-        const perSlot = Math.max(0, (club.finances.salaryBudget - paid) / Math.max(1, open)) * 1.1;
+        // P-08 (Matthias 07.12.2026, Ausgabenmanagement): genau im Rahmen, kein Aufschlag mehr (vorher × 1,1)
+        const perSlot = Math.max(0, (club.finances.salaryBudget - paid) / Math.max(1, open));
         const pool = isHuman ? [] : w.players
           .filter((p) => !p.contract && !p.nextContract && !p.youth && group(p.position) === g && (!isImport(p) || imports < rules.importSlotsRoster));
         const affordable = pool.filter((p) => marketSalary(w, p) <= perSlot).sort((a, b) => overall(b) - overall(a));
         // Nichts Bezahlbares auf dem Markt → eigenen Nachwuchs hochziehen (unten), statt sich zu übernehmen
         const free = affordable;
         if (isHuman || !free.length) {
-          // Nachwuchsspieler hochziehen, damit eine Aufstellung möglich bleibt (KI, wenn der Markt nichts Bezahlbares hat) – Gehalt nach Stärke
+          // Nachwuchsspieler hochziehen, damit eine Aufstellung möglich bleibt (KI, wenn der Markt nichts Bezahlbares hat) – zum Fördervertrag
           const pos: Position = g === 'G' ? 'G' : g === 'D' ? (rng.chance(0.5) ? 'LD' : 'RD') : rng.pick(['C', 'LW', 'RW'] as Position[]);
           const p = gen.generatePlayer({ position: pos, quality: 78 + rng.normal(0, 5), age: rng.int(18, 20), nationality: 'DE', clubId: club.id, role: 'prospect' });
-          p.contract = makeContract({ clubId: club.id, salary: Math.max(6_000, Math.round(marketSalary(w, p) / 500) * 500), untilSeason: next + 1, role: 'prospect' });
+          // P-08 (Ausgabenmanagement): eigener Nachwuchs zum Fördervertrag, nicht zum Marktpreis
+          p.contract = makeContract({ clubId: club.id, salary: YOUTH.SALARY, untilSeason: next + 1, role: 'prospect' });
           w = { ...w, players: [...w.players, p] };
           if (isHuman) w.market.news.unshift({ date, text: `${p.firstName} ${p.lastName} (${pos}) wird aus dem Nachwuchs hochgezogen, um den Kader aufzufüllen.`, kind: 'info', mine: true, topic: 'summer' });
         } else {

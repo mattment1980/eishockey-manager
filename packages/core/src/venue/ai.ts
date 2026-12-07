@@ -22,15 +22,14 @@ import { SIGNALS } from './signals.ts';
 const total = (g: HomeGameReport) => g.attendance.standing + g.attendance.seated + g.attendance.business;
 
 /** Finanzierung für die KI: Eigenmittel mit Reserve, sonst kleiner Kredit; null = nicht leisten */
-/** `outlook`: Kontostand nach der geplanten nächsten Saison (P-08) – Eigenmittel nur aus dem, was danach über der Reserve bleibt */
-function fundingFor(world: World, club: Club, o: VenueOption, outlook = club.finances.balance): Funding | null {
+function fundingFor(world: World, club: Club, o: VenueOption): Funding | null {
   // Betreiberhalle (S-02b): beim Betreiber beantragen
   if (o.operatorOnly) return operatorAnswer(club, o) ? null : 'operator';
   const f = club.finances;
   if (f.balance < 0 || f.carry > 0 || f.frozen || f.restructuring) return null;
   // Maßstab Umsatz (P-06), nicht der Etat
   const rev = revenueOf(club);
-  if (Math.min(f.balance, outlook) - o.cost >= rev * A.RESERVE) return 'cash';
+  if (f.balance - o.cost >= rev * A.RESERVE) return 'cash';
   const limit = (o.group === 'arena' ? V.LOAN_MAX_ARENA : A.LOAN_SHARE) * rev;
   return loanRates(club.venue, world.season) + annuity(o.cost, o.years) <= limit ? 'loan' : null;
 }
@@ -127,7 +126,7 @@ export function operatorSummer(world: World): World {
 }
 
 /** Sommer: alle KI-Vereine prüfen ihre Halle und geben bis zu MAX_ORDERS Bauten in Auftrag */
-export function aiVenueSummer(world: World, outlookOf?: (w: World, club: Club) => number): World {
+export function aiVenueSummer(world: World): World {
   let w = operatorSummer(world);
   // Lizenzauflagen (S-02b): KI erfüllt fehlende Mindeststufen ihrer Liga jeden Sommer (per Kredit bzw. über den Betreiber)
   for (const c of world.clubs) {
@@ -144,7 +143,7 @@ export function aiVenueSummer(world: World, outlookOf?: (w: World, club: Club) =
     for (const o of aiVenueWishes(w, c0, rng)) {
       if (n >= A.MAX_ORDERS) break;
       const club = clubOf(w, c0.id)!;
-      const funding = fundingFor(w, club, o, outlookOf ? outlookOf(w, club) : club.finances.balance);
+      const funding = fundingFor(w, club, o);
       if (!funding) continue;
       const r = orderVenueBuild(w, club.id, o.key, funding);
       if (!r.error) { w = r.world; n++; }

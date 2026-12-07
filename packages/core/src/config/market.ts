@@ -192,7 +192,6 @@ export const SALARY_MARKET = {
    * Hebel 1 (Matthias 07.12.2026): Zahlungsbereitschaft nach freiem Geld – die KI bietet Marktpreis × (1 + BID_MAX × Spielraum / BID_ROOM_FULL),
    * Spielraum = freier Gehaltsrahmen ÷ Rahmen (0 bei negativer Hochrechnung oder Transfersperre). 0 = immer Marktpreis. Spanne BID_MAX 0–0,3
    */
-  // P-08 (07.12.2026): Spielraum = Kontoausblick über der Reserve ÷ Umsatz (voller Aufschlag ab BID_ROOM_FULL)
   BID_MAX: 0.2, BID_ROOM_FULL: 0.25,
   /**
    * Hebel 2a: Wer schwächer ist als die untersten EARLY_EXIT_SHARE der Abschlüsse der letzten 12 Monate (je Positionsgruppe), hat keinen Markt
