@@ -25,13 +25,17 @@ export function seasonTransition(input: World): World {
   const t = openTransition(input);
   const players = addFreeAgents(t, settleContracts(t));
   const fans = fanChanges(t);
+  // Meldungen bis hier übernimmt die neue Welt; spätere (Aufsteiger aus der Regionalliga …) werden am Ende nachgetragen (B-01)
+  const early = t.news.length;
   let w = newSeasonWorld(t, players);
   w = applyLeagueMoves(t, w);
   w = enforceImportLimits(t, w);
   w = fillRosters(t, w);
   w = refreshScouting(w);
   w = summerReset(t, w, fans);
-  return startNewSeason(t, w);
+  w = startNewSeason(t, w);
+  const late = t.news.slice(early);
+  return late.length ? { ...w, market: { ...w.market, news: [...late, ...w.market.news].slice(0, 120) } } : w;
 }
 
 /** Gemeinsamer Stand aller Schritte des Saisonwechsels */

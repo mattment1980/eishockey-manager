@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { World, Club, Player, Terms } from '@ehm/schema';
 import type { OfferResponse } from '@ehm/core';
 import { exportWorldJson, importWorldJson, feedbackJson, ensureHumanYouth, runCommand, OUTDATED_SAVE, type FeedbackInfo } from '@ehm/data';
-import { commander, type Action, type SaveGame } from './store/types.ts';
+import { commander, setCommandErrorSink, type Action, type SaveGame } from './store/types.ts';
 import { load, persist, fresh, withCompetition, withScouting, humanClubId, hasStoredTemplate, storeTemplate, readTemplate, loadDaySpeed, outdatedOnLoad } from './store/persistence.ts';
 import { addDays, daysBetween, clubOf, rosterOf } from '@ehm/core';
 import { teamActions, type TeamActions } from './store/teamActions.ts';
@@ -27,6 +27,9 @@ interface Store extends TeamActions, BusinessActions, SummerActions, YouthAction
   /** Tages-Animation überspringen */
   /** Letzter Fehler beim Speichern im Browser (null = alles gespeichert) */
   saveError: string | null;
+  /** Hinweis zu einer abgelehnten Eingabe (verschwindet nach einigen Sekunden) */
+  cmdError: string | null;
+  clearCmdError: () => void;
   /** Hinweis beim Start (z. B. veralteter Spielstand verworfen); null = keiner */
   loadNotice: string | null;
   dismissLoadNotice: () => void;
@@ -77,6 +80,12 @@ function StoreInner({ initial, children }: { initial: SaveGame; children: ReactN
   const [ticker, setTicker] = useState<string | null>(null);
   const skip = useRef(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [cmdError, setCmdError] = useState<string | null>(null);
+  useEffect(() => {
+    let timer = 0;
+    setCommandErrorSink((m) => { setCmdError(m); window.clearTimeout(timer); timer = window.setTimeout(() => setCmdError(null), 6000); });
+    return () => { setCommandErrorSink(null); window.clearTimeout(timer); };
+  }, []);
   const [hasTemplate, setHasTemplate] = useState(false);
   const [loadNotice, setLoadNotice] = useState<string | null>(outdatedOnLoad ? OUTDATED_SAVE : null);
   useEffect(() => { void hasStoredTemplate().then(setHasTemplate); }, []);
@@ -141,6 +150,8 @@ function StoreInner({ initial, children }: { initial: SaveGame; children: ReactN
       simulating,
       ticker,
       saveError,
+      cmdError,
+      clearCmdError: () => setCmdError(null),
       loadNotice,
       dismissLoadNotice: () => setLoadNotice(null),
       players: club ? rosterOf(save.world, club.id) : [],
@@ -208,7 +219,7 @@ function StoreInner({ initial, children }: { initial: SaveGame; children: ReactN
         return [];
       },
     };
-  }, [save, simulating, ticker, saveError, loadNotice, hasTemplate, act, simulate]);
+  }, [save, simulating, ticker, saveError, cmdError, loadNotice, hasTemplate, act, simulate]);
 
   return <Ctx.Provider value={store}>{children}</Ctx.Provider>;
 }

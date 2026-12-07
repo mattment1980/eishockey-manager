@@ -76,8 +76,8 @@ export const STRONG_IMPORTS: Record<number, { quality: number; sd: number; age: 
 
 /** Regionen der bisherigen 14 Vereine der 2. Liga (für den Abstieg in die Oberliga) */
 export const REGION_L2: Record<string, ClubRegion> = {
-  OST: 'north', FAL: 'south', HOM: 'south', GRB: 'north', RAB: 'north', LIN: 'south', EIS: 'south',
-  KAL: 'north', STU: 'north', BLW: 'south', TAN: 'south', WEI: 'north', MOO: 'south', ROT: 'north',
+  KAS: 'north', KRE: 'north', ERF: 'north', ROK: 'north', WEW: 'north', HAL: 'north', BNA: 'north', CRI: 'north',
+  LUD: 'south', ROS: 'south', HEI: 'south', LIN: 'south', KAU: 'south', BIB: 'south',
 };
 
 type Tpl = ClubTemplate & { region: ClubRegion };

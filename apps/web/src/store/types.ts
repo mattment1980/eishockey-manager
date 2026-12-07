@@ -18,4 +18,13 @@ export interface SaveGame {
  * Eingabe aus der Liste aller Eingaben (`data/commandList.ts`) als Aktion: `cmd('setTicketPrices')` ergibt eine Funktion mit den
  * Angaben dieser Eingabe. Der Store ruft Eingaben nur so auf, nie die Funktion aus `core` direkt (Test `tests/eingaben.test.ts`).
  */
-export const commander = (act: Act) => <K extends CommandName>(name: K) => (...args: CommandArgs<K>): void => act((w, clubId) => runCommand(w, clubId, name, ...args).world);
+export const commander = (act: Act) => <K extends CommandName>(name: K) => (...args: CommandArgs<K>): void => act((w, clubId) => {
+  const r = runCommand(w, clubId, name, ...args);
+  // Abgelehnte Eingabe: Hinweis in der Oberfläche statt still verwerfen (A-02); die Welt bleibt unverändert
+  if (r.error && errorSink) { const msg = r.error; queueMicrotask(() => errorSink?.(msg)); }
+  return r.world;
+});
+
+let errorSink: ((message: string) => void) | null = null;
+/** Der Store meldet hier an, wo Fehlermeldungen abgelehnter Eingaben angezeigt werden */
+export function setCommandErrorSink(fn: ((message: string) => void) | null) { errorSink = fn; }

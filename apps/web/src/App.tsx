@@ -43,7 +43,7 @@ const TABS: { id: Tab; label: string; icon: string }[] = [
 ];
 
 export function App() {
-  const { club, world, simulating, saveError, newGame, lastChance } = useStore();
+  const { club, world, simulating, saveError, cmdError, clearCmdError, newGame, lastChance } = useStore();
   const [tab, setTab] = useState<Tab>('overview');
   const [screen, setScreen] = useState<Screen>('menu');
   const toMenu = () => { sound.play('click'); setScreen('menu'); };
@@ -77,6 +77,7 @@ export function App() {
       {tour === null && !world.fired && <FirstHints />}
       {help && <HelpSheet screen={TABS.find((t) => t.id === tab)?.label ?? tab} onClose={() => setHelp(false)} onTour={() => { setHelp(false); setTour(0); }} />}
       {saveError && <div className="alert save-alert">{saveError}</div>}
+      {cmdError && <div className="alert save-alert cmd-alert" role="status" onClick={clearCmdError}>{cmdError}</div>}
       {tour === null && !world.fired && <TerminUnlessGuide />}
       {tour === null && !world.fired && <DigestUnlessGuide go={setTab} />}
       {world.fired && world.fired.clubId === club.id && (

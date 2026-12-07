@@ -4,6 +4,13 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 07.12.2026 **Kleinigkeiten 2 (P-05: B-01, B-02, A-01, A-02)** (Zweig `p05-kleinigkeiten`):
+  - **B-02:** Regionen der 2. Liga auf die aktuellen Kürzel umgestellt (`REGION_L2`): Nord Kassel, Krefeld, Erfurt, Rostock, Weißwasser, Halle, Bad Nauheim, Crimmitschau; Süd Ludwigshafen, Rosenheim, Heilbronn, Lindau, Kaufbeuren, Bietigheim. Vorher galten alle als Süd und stiegen in die Oberliga Süd ab.
+  - **B-01:** Meldungen, die im Saisonwechsel erst nach dem Anlegen der neuen Welt entstehen („Neu dabei: … steigt aus der Regionalliga auf“), werden am Ende nachgetragen.
+  - **A-01:** Exit-Gespräche nutzen die gemeinsame Eiszeit-Erwartung `MORALE.EXPECTED_TOI`; Toleranz als Stellschraube `MORALE.EXIT_TOI_SHORT` (3 Minuten, wie bisher).
+  - **A-02:** Abgelehnte Eingaben zeigen ihre Fehlermeldung als Hinweis oben im Spiel (verschwindet nach 6 s oder per Klick) statt still verworfen zu werden.
+  - **Prüfung:** `tests/leagues.test.ts` erweitert (Region jedes Vereins der 2. Liga, Aufsteiger-Meldung kommt an); `pnpm check:full` grün (319 Tests), Kennzahlen unverändert, Fingerabdruck neu gespeichert (Regionen ändern den Abstieg).
+
 - 07.12.2026 **K-08 Nachbesserung Live-Spiel: Zeitlupe als Spielzug-Galerie** (online 07.12.2026, Zweig `k08-show`, Rücksprungpunkt `release/v1.26`; Beobachtungen Matthias am Handy):
   - **Spielzug-Galerie** `web/src/choreo/catalog.ts` (Gegenstück zu den Textbausteinen): je Szenenart (Scheibengewinn, Szenen im Angriffsdrittel, Ausgang des Schusses) mindestens 20 Varianten, gespiegelt oben/unten; Bauer `choreo/build.ts` wählt die Variante, deren Anfang zur aktuellen Lage passt, besetzt fehlende Anspielstationen, spielt den Doppelpass (Passgeber schießt selbst) und lässt eine nach dem Schuss frei liegende Scheibe vom Nächsten holen (Torhüter am Tor). Reine Darstellung, keine Wirkung aufs Spiel.
   - **Bewegung:** weiche Laufwege durch alle Schlüsselpunkte (`choreo/path.ts`, Kurven statt Stopp an jedem Phasenwechsel, Beschleunigen/Ausrollen, Tempolimit); Scheibe am Schläger in Laufrichtung, Pässe fliegen zum Empfänger und werden zur Annahme ruhiger, Schüsse schnell; keine Scheibe gleitet allein übers Eis. Zeitlupe weiter etwa 10 s, Text am Handy immer sichtbar (letzte drei Sätze).
