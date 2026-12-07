@@ -108,7 +108,7 @@ function LedgerTable({ heads, rows, result }: { heads: string[]; rows: GlRow[]; 
     const on = open.has(k);
     return [
       <tr key={k} className={`gl-row${on ? ' open' : ''}`} onClick={() => toggle(k)}>
-        <td><button className="gl-toggle" aria-expanded={on} aria-label={on ? 'Zuklappen' : 'Aufklappen'}>{on ? '−' : '+'}</button>{CATEGORY_LABEL[k]}</td>
+        <td><button className="gl-toggle" aria-expanded={on} aria-label={on ? 'Zuklappen' : 'Aufklappen'} />{CATEGORY_LABEL[k]}</td>
         {r.vals.map((v, i) => <Fragment key={i}>{cell(v, i === 0 ? cls : 'muted')}</Fragment>)}
       </tr>,
       on && CATEGORY_HINT[k] && <tr key={`${k}-h`} className="gl-hint"><td colSpan={heads.length + 1} className="muted small">{CATEGORY_HINT[k]}</td></tr>,
