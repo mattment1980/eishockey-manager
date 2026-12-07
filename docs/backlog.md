@@ -14,8 +14,7 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
 
 ### Now
 
-- **P-07** GuV nach Kostenarten: Ist, Hochrechnung, Plan und Vorjahr je Posten und Kostenart · M · A ▶ — umgesetzt und geprüft auf a25-guv-details; Deploy auf Matthias' Wort *(Claude)*
-  - **A-25** Finanzen › GuV: Posten klappen in Kostenarten auf (Staff je Rolle, Gehälter je Position, Sponsoren je Partner, Nachwuchs je Bereich, Lizenz, Reisen, Halle, Zuschüsse …), Spalten Ist bisher / Hochrechnung / Plan / Vorjahr; Monatsverlauf entfällt · M · A ✓ — mit P-07 deployen *(Claude)*
+*– leer –*
 
 ### Next
 
@@ -155,8 +154,8 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 
 ## Erledigt (letzte Pakete, Details im CHANGELOG)
 
-- **P-02** Aufräum-Block nach Architektur-Review 4 (2026-12-04)
 - **P-03** Simulationsumgebung (pnpm simlab), Lieferungen 1–6 (2026-12-04)
 - **P-04** Kleinigkeiten 1 (2026-12-04)
 - **P-05** Kleinigkeiten 2 (Sammelpaket, ab 5–6 Themen ein Zweig, ein Deploy) (2026-12-07)
 - **P-06** Wirtschaft auf realen Daten: Etat nur noch Planungsgrundlage, Hilfsgrößen ersetzt (Grundprinzipien Wirtschaft 07.12.2026) (2026-12-07)
+- **P-07** GuV nach Kostenarten: Ist, Hochrechnung, Plan und Vorjahr je Posten und Kostenart (2026-12-07)
