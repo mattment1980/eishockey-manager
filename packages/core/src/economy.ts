@@ -10,7 +10,7 @@ import { sponsorAnnual, sponsorMonth, sponsorSeasonEnd } from './sponsors/index.
 import { beginSeasonStadium, expectedHomeGame, expectedShopSeason, settleHomeGame, shopMonth, stadiumMonth, type GameForecast } from './stadium/index.ts';
 import { E, PLAN, DEBT, BUDGET_PLAN, CALC, MARKET_VALUE, BACKER, INVEST, AI_MONEY } from './config/economy.ts';
 import { marketValue } from './marketValue.ts';
-import { book, bookExpense, EXPENSE, INCOME, type LedgerCategory } from './ledger.ts';
+import { book, bookExpense, EXPENSE, INCOME, revenueOf, type LedgerCategory } from './ledger.ts';
 export { bookExpense };
 import { phasedByLevel } from './promotion.ts';
 import { SLOT } from './sponsors/catalog.ts';
@@ -41,7 +41,7 @@ import { updateClub, clubOf } from './update.ts';
 export { CATEGORY_HINT, CATEGORY_LABEL, EXPENSE, INCOME, type LedgerCategory } from './ledger.ts';
 
 /** Kreditlinie eines Vereins in Euro (positiv); darunter gilt eine Transfersperre */
-export const creditLine = (club: Club): number => Math.round(club.finances.budget * DEBT.CREDIT_LINE[club.profile]);
+export const creditLine = (club: Club): number => Math.round(revenueOf(club) * DEBT.CREDIT_LINE[club.profile]);
 
 export { E, DEBT, MARKET_VALUE, BACKER, INVEST, AI_MONEY };
 
@@ -92,7 +92,7 @@ export function expectedIncome(world: World, club: Club, goal: Club['seasonGoal'
   const poGames = CALC.PLAYOFFS[po] + (po === 'none' && leagueOfClub(world, club.id).format.playdowns ? CALC.PLAYDOWNS : 0);
   const poTickets = exp.tickets * CALC.PLAYOFF_GAME;
   const playoffs = BUDGET_PLAN.PLAYOFF_CAUTION * poGames * Math.max(0, poTickets + exp.catering * CALC.PLAYOFF_GAME - homeGameCosts(world, club, exp.fans, poTickets, true) + refereePerGame(world, club.id) - salesPerExtraGame(club));
-  // Mäzen-Verein: fester Zuschuss (Teil des Etats; gleicht einen kleinen Standort aus)
+  // Mäzen-Verein: fester Zuschuss aus dem Vermögen des Mäzens (P-06)
   const backer = patronGrant(world, club);
   // eigene Halle (S-02a): Fremdveranstaltungen
   const rental = venueRental(club) + logeIncome(world, club).total;
@@ -165,6 +165,7 @@ export function beginSeasonFinances(world: World): World {
       finances: {
         ...c.finances,
         budget,
+        incomePlan: Math.round(inc.total / 10_000) * 10_000,
         sponsorIncome: Math.round(inc.sponsors / 1000) * 1000,
         mediaIncome: inc.media,
         salaryBudget: Math.round(salaryBudget / 10_000) * 10_000,
@@ -200,6 +201,15 @@ function closingBalance(c: Club, withMonths: boolean): Club['finances']['history
  * Halle, Spieltagsbetrieb, Ticketing, Schiedsrichter je Heimspiel, Reisen je Auswärtsspiel, Nachwuchs, Ausrüstung, Lizenz,
  * Geschäftsstelle, Marketing, Medizin (Erwartung). Catering- und Fanshopkosten stecken netto in den erwarteten Einnahmen.
  */
+/**
+ * Ausblick auf die neue Saison mit realen Gehältern (Sanierungsfall, P-06): Kontostand + erwartete Einnahmen − Gehälter der
+ * bestehenden Verträge (Spieler, Nebenleistungen, Staff; `payroll` aus restructuring.payrollFor) samt Sozialabgaben − übrige erwartete Kosten.
+ * Unter null = auch mit der neuen Saison keine Erholung.
+ */
+export function nextSeasonOutlook(world: World, club: Club, payroll: number): number {
+  return club.finances.balance + expectedIncome(world, club).total - payroll * (1 + COSTS.SOCIAL) - expectedOtherCosts(world, club);
+}
+
 export function expectedOtherCosts(world: World, club: Club): number {
   const homes = homeGames(world, club.id);
   const aways = fixturesOfClub(world, club.id).filter((f) => f.stage === 'regular' && f.away === club.id).length;
@@ -272,10 +282,6 @@ export function closeMonth(world: World, month: string, place: (clubId: string) 
     if (fm.rent) x = book(x, month, 'arena', -fm.rent);
     const own = mediaOwnIncome(world, c) / 12;
     if (own) x = book(x, month, 'mediaOwn', own);
-    // Ligaumlage (S-02b): Anteil an den Einnahmen dieses Monats
-    const levyRate = COSTS.LEAGUE_LEVY[levelOfClub(world, c.id)] ?? 0;
-    const monthIncome = Object.entries(x.finances.ledger.find((m) => m.month === month)?.items ?? {}).filter(([k, v]) => v > 0 && INCOME.includes(k as LedgerCategory) && k !== 'subsidy').reduce((t, [, v]) => t + v, 0);
-    if (levyRate && monthIncome > 0) x = book(x, month, 'levy', -monthIncome * levyRate);
     const mishap = adminMishap(world, x, month);
     x = mishap.club;
     if (mishap.news) news.push(mishap.news);
@@ -409,7 +415,7 @@ export function seasonEndDebt(world: World, season: number): World {
     const human = isHuman(c);
     const f = { ...c.finances, carry: 0, restructuring: null, plan: null };
     if (bal < 0) {
-      f.carry = Math.round(Math.min(-bal * DEBT.CARRY_SHARE, c.finances.budget * DEBT.CARRY_MAX) / 10_000) * 10_000;
+      f.carry = Math.round(Math.min(-bal * DEBT.CARRY_SHARE, revenueOf(c) * DEBT.CARRY_MAX) / 10_000) * 10_000;
       if (human) news.push({ date: world.date, kind: 'info', mine: true, topic: 'summer', text: `Saisonabschluss im Minus (${fmtK(bal, true)}): Der Vorstand kürzt den Etat der neuen Saison um ${fmtK(f.carry)}.` });
     }
     return { ...c, finances: f };

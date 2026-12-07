@@ -53,6 +53,8 @@ export const ClubBackerSchema = z.object({
   asked: z.number().int().nullable().default(null),
   corp: z.number().int().nullable().default(null),
   donation: z.number().int().nullable().default(null),
+  /** Bitten an den Mäzen mit Betrag (P-06): für die Obergrenze je zwölf Monate und höchstens eine Bitte je Monat */
+  asks: z.array(z.object({ date: z.string(), amount: z.number() })).default([]),
 });
 export type ClubBacker = z.infer<typeof ClubBackerSchema>;
 
@@ -95,8 +97,10 @@ export const ClubSchema = z.object({
     seats: StandValuesSchema.optional(),
   }),
   finances: z.object({
-    /** Saisonetat in Euro (geplante Gesamtausgaben) */
+    /** Saisonetat in Euro (geplante Gesamtausgaben) – nur Planungsgrundlage (Ausgabenrahmen, daraus Gehaltsrahmen), kein Maßstab für andere Regeln (P-06) */
     budget: z.number().int(),
+    /** Geplante Einnahmen der laufenden Saison (Grundlage des Etats); Umsatz-Ersatz, solange es keine Vorsaison gibt */
+    incomePlan: z.number().int().default(0),
     /** Kontostand in Euro */
     balance: z.number().int(),
     /** Durchschnittlicher Ticketpreis in Euro (aus den Preisen je Bereich) */

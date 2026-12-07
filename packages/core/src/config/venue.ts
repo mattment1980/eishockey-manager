@@ -52,7 +52,7 @@ export const VENUE = {
   CLOSE_UPPER: 0.3, CLOSE_LOGES: 0.25,
   /** Kredit: Zins und Laufzeit (Jahre) – kleine Bauten, Tribünen, Hallenkauf/Neubau */
   LOAN: { RATE: 0.05, YEARS: { small: 8, stand: 15, arena: 25 } },
-  /** Kreditraten aller Bauten zusammen höchstens dieser Anteil am Etat (sonst lehnt der Vorstand ab). Spanne 0,04–0,15 */
+  /** Kreditraten aller Bauten zusammen höchstens dieser Anteil am Umsatz der Vorsaison (P-06; sonst lehnt der Vorstand ab). Spanne 0,04–0,15 */
   LOAN_MAX_SHARE: 0.08,
   /** Hallenkauf und Neubau: eigene, höhere Grenze für alle Kreditraten zusammen (Langzeitprojekt). Spanne 0,1–0,35 */
   LOAN_MAX_ARENA: 0.25,
@@ -143,15 +143,15 @@ export const AI_VENUE = {
   MAX_ORDERS: 2,
   /** Übernahme der städtischen Halle (S-02b): wenn Kreditrate + Unterhalt − Vermietung unter BUY_MARGIN × bisheriger Miete liegen. Spanne 0,7–1 */
   BUY_MARGIN: 0.85,
-  /** Eigenmittel nur, wenn danach noch RESERVE × Etat auf dem Konto bleibt; sonst Kredit, solange alle Raten unter LOAN_SHARE × Etat */
+  /** Eigenmittel nur, wenn danach noch RESERVE × Umsatz auf dem Konto bleibt; sonst Kredit, solange alle Raten unter LOAN_SHARE × Umsatz (P-06) */
   RESERVE: 0.12, LOAN_SHARE: 0.04,
-  /** Räume nur bei „Geld übrig“: Kontostand über SPARE × Etat; Reihenfolge und Höchststufe je Ligaebene */
+  /** Räume nur bei „Geld übrig“: Kontostand über SPARE × Umsatz; Reihenfolge und Höchststufe je Ligaebene */
   SPARE: 0.15,
   ROOM_ORDER: ['medical', 'gym', 'homeLocker', 'vip', 'comfort', 'press'] as string[],
   ROOM_CAP: { 1: 3, 2: 2, 3: 1 } as Record<number, number>,
   /** Komfort nur bei gut gefüllter Halle (Ø Auslastung Vorsaison) */
   COMFORT_FILL: 0.8,
-  /** Neubau: Halle fast immer ausverkauft (Anteil), kein freier Steckplatz, Konto über NEW_BALANCE × Etat, Chance je Sommer */
+  /** Neubau: Halle fast immer ausverkauft (Anteil), kein freier Steckplatz, Konto über NEW_BALANCE × Umsatz, Chance je Sommer */
   NEW_SOLDOUT: 0.8, NEW_BALANCE: 0.25, NEW_CHANCE: 0.15,
 };
 

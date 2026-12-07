@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { SponsorDeal, SponsorOffer, SponsorBonus } from '@ehm/schema';
+import type { SponsorDeal, SponsorOffer, SponsorBonus, LeagueClause } from '@ehm/schema';
 import { SLOT, SLOT_ORDER, TYPE, BONUS_LABEL, SPON, activeDeals, dealOf, sponsorAnnual, openSponsorTermine, businessManager, offerValue, seasonLabel, SPONSOR_LABEL, marketRating, loyaltyText, SPON_LOYALTY } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { euro } from '../../labels.ts';
@@ -105,6 +105,13 @@ export function SponsorsView() {
   );
 }
 
+/** Ligaklausel (P-06): Kurztext und Erklärung */
+const CLAUSE: Record<LeagueClause, { label: string; tip: string }> = {
+  adjust: { label: 'Ligaanpassung', tip: 'Bei einem Auf- oder Abstieg folgt der Betrag dem Niveau der neuen Liga.' },
+  leagueOnly: { label: 'Nur diese Liga', tip: 'Der Vertrag gilt nur in der aktuellen Liga und endet mit einem Auf- oder Abstieg.' },
+  none: { label: 'Fester Betrag', tip: 'Der Betrag bleibt bei einem Ligawechsel gleich – nach einem Aufstieg wenig, nach einem Abstieg viel wert.' },
+};
+
 function DealRow({ d }: { d: SponsorDeal }) {
   const { world } = useStore();
   const sat = Math.round(d.satisfaction);
@@ -114,6 +121,7 @@ function DealRow({ d }: { d: SponsorDeal }) {
       <div className="sp-deal-head">
         <SponsorLogo type={d.type} name={d.name} size={30} /> <span className="tag" data-tip={TYPE[d.type].wants}>{TYPE[d.type].label}</span>
         {d.relegationExit && <span className="tag" data-tip={`Der Partner steigt bei einem Abstieg aus – außer er ist sehr treu (Loyalität ab ${SPON_LOYALTY.STAY_AFTER_RELEGATION})`}>Abstiegsklausel</span>}
+        <span className="tag" data-tip={CLAUSE[d.leagueClause ?? 'none'].tip}>{CLAUSE[d.leagueClause ?? 'none'].label}</span>
         <span className="tag sp-loyal" data-tip="Treue wächst über die Jahre aus der Zufriedenheit – bei Mittelständlern schnell, bei Konzernen kaum. Treue Partner zahlen bei der Verlängerung mehr, verzeihen Durststrecken und bleiben eher nach einem Abstieg.">{loyaltyText(d.loyalty)}{d.since !== undefined && d.since < world.season ? ` · seit ${d.since}` : ''}</span>
       </div>
       <div className="sp-deal-grid small">
@@ -135,12 +143,14 @@ function OfferRow({ o }: { o: SponsorOffer }) {
   const [open, setOpen] = useState(false);
   const [base, setBase] = useState(Math.round((o.base * 1.1) / 1000) * 1000);
   const [termine, setTermine] = useState(o.termine);
+  const [clause, setClause] = useState<LeagueClause>(o.leagueClause ?? 'none');
   const final = o.round >= SPON.MAX_ROUNDS;
   return (
     <div className="sp-offer">
       <div className="sp-deal-head">
         <span className="muted small">Angebot</span> <SponsorLogo type={o.type} name={o.name} size={30} /> <span className="tag" data-tip={TYPE[o.type].wants}>{TYPE[o.type].label}</span>
         {o.relegationExit && <span className="tag" data-tip="Der Partner steigt bei einem Abstieg aus">Abstiegsklausel</span>}
+        <span className="tag" data-tip={CLAUSE[o.leagueClause ?? 'none'].tip}>{CLAUSE[o.leagueClause ?? 'none'].label}</span>
         <span className="muted small">· Runde {o.round}/{SPON.MAX_ROUNDS}</span>
       </div>
       <div className="sp-deal-grid small">
@@ -167,7 +177,12 @@ function OfferRow({ o }: { o: SponsorOffer }) {
               {Array.from({ length: o.termine + 2 }, (_, i) => i).map((n) => <option key={n} value={n}>{n}{n < o.termine ? ' (weniger – kostet Spielraum)' : n > o.termine ? ' (mehr – gibt Spielraum)' : ''}</option>)}
             </select>
           </label>
-          <button className="btn small primary" onClick={() => { negotiateSponsor(o.id, { base, termine }); setOpen(false); }}>Forderung stellen</button>
+          <label data-tip="Was beim Auf- oder Abstieg mit dem Vertrag passiert. Eine andere Klausel als die vorgeschlagene kostet etwas Spielraum.">Ligaklausel{' '}
+            <select className="select" value={clause} onChange={(e) => setClause(e.target.value as LeagueClause)}>
+              {(Object.keys(CLAUSE) as LeagueClause[]).map((k) => <option key={k} value={k}>{CLAUSE[k].label}{k === (o.leagueClause ?? 'none') ? ' (Vorschlag)' : ''}</option>)}
+            </select>
+          </label>
+          <button className="btn small primary" onClick={() => { negotiateSponsor(o.id, { base, termine, clause }); setOpen(false); }}>Forderung stellen</button>
           <span className="muted">Je höher die Forderung, desto größer das Risiko, dass der Partner abspringt. Nach der 3. Runde gilt sein letztes Wort.</span>
         </div>
       )}

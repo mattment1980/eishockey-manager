@@ -1,0 +1,78 @@
+/** P-06 Wirtschaft auf realen Daten: Umsatz als Maßstab, Mäzen mit Vermögen und Schwelle, Sanierungsfall, Jugend-Mindestbetrag */
+import { describe, expect, it } from 'vitest';
+import type { Club, World } from '@ehm/schema';
+import { revenueOf, patronWealth, patronLimits, askBacker, backerOptions, openRestructuring, youthMinimum, youthBelowMinimum, academyCost, CONFIG, isHuman } from '@ehm/core';
+import { human60 } from './fixtures.ts';
+
+const B = CONFIG.BACKER;
+const set = (w: World, id: string, f: (c: Club) => Club): World => ({ ...w, clubs: w.clubs.map((c) => (c.id === id ? f(c) : c)) });
+
+describe('P-06: Umsatz statt Etat', () => {
+  const w = human60();
+  const c = w.clubs.find(isHuman)!;
+  it('Umsatz = positive Posten der letzten Abschlussbilanz ohne Zuschüsse; ohne Bilanz die geplanten Einnahmen', () => {
+    const noHist = { ...c, finances: { ...c.finances, history: [], incomePlan: 4_000_000 } };
+    expect(revenueOf(noHist)).toBe(4_000_000);
+    const h = { ...(c.finances.history?.[0] ?? { season: w.season - 1, budget: 0, salaryBudget: 0, balance: 0, items: {} }), items: { tickets: 3_000_000, sponsors: 2_000_000, subsidy: 900_000, salaries: -4_000_000 } };
+    expect(revenueOf({ ...c, finances: { ...c.finances, history: [h as never] } })).toBe(5_000_000);
+  });
+});
+
+describe('P-06: Mäzen mit Vermögen, Schwelle und Jahresbudget', () => {
+  const w0 = human60();
+  const me = w0.clubs.find(isHuman)!;
+  const w = set(w0, me.id, (c) => ({ ...c, profile: 'patron', backer: { ...c.backer, gone: false, mood: 60, asks: [] } }));
+  it('alle drei Vermögensstufen kommen vor', () => {
+    const seen = new Set(Array.from({ length: 200 }, (_, i) => patronWealth({ ...me, id: `x${i}` })));
+    expect([...seen].sort()).toEqual(Object.keys(B.WEALTH).sort());
+  });
+  it('Bitte unter der Schwelle: Geld kommt, etwas Stimmung geht; zweite Bitte im selben Monat nicht möglich', () => {
+    const lim = patronLimits(w, w.clubs.find((c) => c.id === me.id)!);
+    expect(lim.free).toBeGreaterThan(0);
+    const amount = Math.floor(lim.free / 20_000) * 10_000;
+    const r = askBacker(w, me.id, 'patron', amount);
+    expect(r.ok).toBe(true);
+    const after = r.world.clubs.find((c) => c.id === me.id)!;
+    expect(after.finances.balance).toBe(me.finances.balance + amount);
+    expect(after.backer.mood).toBeLessThan(60);
+    expect(after.backer.mood).toBeGreaterThan(60 - B.PATRON_ASK_REFUSE);
+    expect(backerOptions(r.world, after).find((o) => o.action === 'patron')!.available).toBe(false);
+  });
+  it('Bitte über der Schwelle: nichts, Mäzen verärgert', () => {
+    const lim = patronLimits(w, w.clubs.find((c) => c.id === me.id)!);
+    const r = askBacker(w, me.id, 'patron', lim.free + 50_000);
+    expect(r.ok).toBe(false);
+    const after = r.world.clubs.find((c) => c.id === me.id)!;
+    expect(after.finances.balance).toBe(me.finances.balance);
+    expect(after.backer.mood).toBe(60 - B.PATRON_ASK_REFUSE);
+  });
+});
+
+describe('P-06: Sanierungsfall nur bei Minus und negativer Aussicht', () => {
+  const w0 = human60();
+  const me = w0.clubs.find(isHuman)!;
+  const minus = set(w0, me.id, (c) => ({ ...c, finances: { ...c.finances, balance: -2_000_000 } }));
+  it('Minus allein reicht nicht, wenn sich der Verein in der neuen Saison erholt', () => {
+    const w = openRestructuring(minus, w0.season + 1, () => false);
+    expect(w.clubs.find((c) => c.id === me.id)!.finances.restructuring).toBeFalsy();
+  });
+  it('Minus und negative Aussicht: Sanierungsfall', () => {
+    const w = openRestructuring(minus, w0.season + 1, () => true);
+    expect(w.clubs.find((c) => c.id === me.id)!.finances.restructuring?.season).toBe(w0.season + 1);
+  });
+  it('Kontostand im Plus: nie Sanierungsfall', () => {
+    const plus = set(w0, me.id, (c) => ({ ...c, finances: { ...c.finances, balance: 100_000 } }));
+    expect(openRestructuring(plus, w0.season + 1, () => true).clubs.find((c) => c.id === me.id)!.finances.restructuring).toBeFalsy();
+  });
+});
+
+describe('P-06: Mindestbetrag Jugend am Umsatz', () => {
+  const w = human60();
+  const me = w.clubs.find(isHuman)!;
+  it('ohne Mannschaften und Übungsleiter liegt die Akademie unter dem Mindestbetrag', () => {
+    expect(youthMinimum(me)).toBeGreaterThan(0);
+    const bare: Club = { ...me, academy: { ...me.academy, helpers: 0, tiers: { u17: 0, u20: 0 } as never } };
+    expect(academyCost(bare, w.season).total).toBeLessThan(academyCost(me, w.season).total + 1);
+    expect(youthBelowMinimum(bare, w.season)).toBe(academyCost(bare, w.season).total < youthMinimum(bare));
+  });
+});

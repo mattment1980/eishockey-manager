@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-07). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-06, K-09, I-35, B-03, A-18, O-25, T-08.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-07, K-09, I-35, B-03, A-25, O-26, T-08.
 
 ## Releases
 
@@ -14,7 +14,14 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
 
 ### Now
 
-*– leer –*
+- **P-06** Wirtschaft auf realen Daten: Etat nur noch Planungsgrundlage, Hilfsgrößen ersetzt (Grundprinzipien Wirtschaft 07.12.2026) · L · A ▶ — umgesetzt und geprüft; Deploy auf Matthias' Wort, dann Sichtungslauf Wirtschaft (separat anstoßen) *(Claude)*
+  - **A-18** Finanzen › GuV: jede Position aufklappbar (+ davor), darunter die Details der Berechnung (z. B. Zuschauer je Spiel × Preis, einzelne Sponsoren, Gehälter je Gruppe) · M · A ✓ — umgesetzt auf p06-wirtschaft-real; mit P-06 deployen *(Claude)*
+  - **A-19** Umsatz der Vorsaison als Maßstab statt Etat: Kreditlinie, KI-Hallenbau (Reserve, Kredit, Neubau), KI-Schwellen (Notbremse, Winter-Überschuss, Marktvorsicht), Kreditgrenze beim Ausbau · S–M · A ✓ — umgesetzt auf p06-wirtschaft-real; mit P-06 deployen *(Claude)*
+  - **A-20** Sanierungsfall nur bei negativem Kontostand und negativer Hochrechnung mit realen Gehältern; Vorstandsnote Finanzen gegen den Plan (eingehalten = gut, übertroffen = sehr gut) · S–M · A ✓ — umgesetzt auf p06-wirtschaft-real; mit P-06 deployen *(Claude)*
+  - **A-21** Mäzen mit eigenem Vermögen (Millionär … Milliardär, im Verein sichtbar): Grundzuschuss aus Vermögen und Stimmung; Bitte mit freiem Betrag, Schwelle und Jahresobergrenze; Konzernzuschuss am Umsatz · S–M · A ✓ — umgesetzt auf p06-wirtschaft-real; mit P-06 deployen *(Claude)*
+  - **A-22** Ligaabgabe in feste Liga-Lizenzgebühr; Verwaltungskosten ohne Etat-Anteil (feste Größen, Geschäftsstelle, Stadion) · S–M · A ✓ — umgesetzt auf p06-wirtschaft-real; mit P-06 deployen *(Claude)*
+  - **A-23** Jugend: Ziel- und Mindestbetrag am Umsatz, unter Mindestbetrag keine neuen Talente; Staff-Qualität nach Gehaltsrahmen statt Etat; gedachter KI-Nachwuchstrainer nach den tatsächlichen Akademiekosten statt nach Etat (Variante b) · S–M · A ✓ — umgesetzt auf p06-wirtschaft-real; mit P-06 deployen *(Claude)*
+  - **A-24** Sponsorverträge mit verhandelbarer Ligaklausel (Anpassung ans Liganiveau / gilt nur für die Liga / keine); pauschale Etat-Umrechnung beim Ligawechsel entfällt · S–M · A ✓ — umgesetzt auf p06-wirtschaft-real; mit P-06 deployen *(Claude)*
 
 ### Next
 
@@ -31,16 +38,17 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 - **T-01** Balancing Block 0–1c: Kennzahl Jahresüberschuss, Spielberechnung (Tore, Kantersiege, Torhüter, Liga 2/3), Taktik-Paarungen · L · A ▶ — Würfeltabelle auf K-08 geeicht (07.12.2026: +1 Stärkepunkt L1/L2/L3 66,5/66,2/65,2 % Heimsieg); als Nächstes Wirtschaft/Saison sichten (3×6), dann Bestätigung 8×15, dann A-11 *(Claude (Kalibrierung))*
   - **O-06** Liga 1 zu torreich und zu einseitig (6,13 Tore statt 5,78; 10+ Tore 10,6 %) · A ✗ — – (Befund der alten Engine, durch K-08 überholt; neue Messung unter O-23, Matthias 07.12.2026) *(Claude (Kalibrierung))*
   - **O-07** Kennzahl Jahresüberschuss ohne Sommerbuchungen (1–2 Prozentpunkte zu hoch) · A ✔ — – (Labor misst den Jahresüberschuss jetzt aus der Abschlussbilanz inkl. Juni/Juli: Liga 1/2/3 eine Saison 3,9→2,2 / 6,5→3,3 / 11,2→9,7 %) *(Claude (Kalibrierung))*
-  - **O-08** Torhüterstärke wirkt über xG hinaus nur schwach · S · A — Fangquote nach Stärke bei gleichem xG messen *(Claude (Kalibrierung))*
-  - **O-09** Kantersiege 10+ Tore 8,5–9,3 % (Ziel ≤ 8) · S · A ✓ — bestätigt 8×15: 10+ Tore 6,7/7,6/7,7 % (im Ziel); mit Block 1c erneut prüfen *(Claude (Kalibrierung))*
+  - **O-08** Torhüterstärke wirkt über xG hinaus nur schwach · S · A ✔ — – (Fangquote wie DEL: echt 2020/21–2024/25 Schnitt 90,7 %, 90./10. Perzentil 92,3 / 88,7 %; Liga 1 90,5 / 92,0 / 88,6 %; keine Änderung; Kennzahl svPct im Labor, Ziel 90,2–91,0 %) *(Claude (Kalibrierung))*
+  - **O-09** Kantersiege 10+ Tore 8,5–9,3 % (Ziel ≤ 8) · S · A ✓ — Beobachtung im Spiel (Matthias 07.12.2026): Zielgröße 10+ Tore ≤ 7/8/8 % bleibt im Labor; Messung 11,3 / 6,5 / 8,6 %; keine Hilfsgröße, ggf. später über Fähigkeiten/Taktik *(Claude (Kalibrierung))*
   - **A-11** Übersicht für Matthias: Haupteinflussfaktoren auf das Spielergebnis und verständliche Erklärung, wie die Spielengine rechnet (Stand nach K-08) · S · A ✓ — erstellt (Matthias 07.12.2026); am Ende von T-01 auf den Stand nach der Kalibrierung bringen *(Claude (Kalibrierung))*
   - **O-19** Fähigkeiten wirken kaum: +10 % Tempo, Wendigkeit, Puckführung, Passen, Körperspiel ±1 Punkt Siegchance (nur Schussgenauigkeit +2,4) · A ✗ — – (Befund der alten Engine; K-08 rechnet über Einzelduelle, Wirkung der Fähigkeiten wird in A-11 neu gezeigt; Matthias 07.12.2026) *(Claude (Kalibrierung))*
   - **O-20** Taktiken sind feste Zu-/Abschläge (netFront +6, dump −4 Punkte), unabhängig von Spielertyp und Gegner; Stil-Rangfolge statt Stein-Papier-Schere · A ✗ — – (Befund der alten Engine; Taktiken in K-08 über Offensivpunkte/Schwellen je Taktik, Wirkung in A-11; Matthias 07.12.2026) *(Claude (Kalibrierung))*
   - **O-21** Defensive Fähigkeiten (Stellungsspiel, Stockcheck, Blocken, Antizipation) wirken im Standardspiel kaum (±1 Punkt je +10 %): Abwehr verhindert weder Chancen noch mindert sie deren Qualität · A ✗ — – (Befund der alten Engine; Abwehr wirkt in K-08 über Einzelduelle, Wirkung in A-11; Matthias 07.12.2026) *(Claude (Kalibrierung))*
-  - **O-23** Liga 1 mit K-08: mehr klare Spiele und weniger Verlängerungen als im Prototyp (Ein-Tor 38 statt 42 %, 3+ 43 statt 38 %, OT 17 statt 20 %); Liga 2/3 im Ziel · S · A — Ursache messen: Kaderstreuung Liga 1 (Weltgenerator/Etat) und Taktikwahl der KI (viel hohes Tempo, kaum Dump); dann Generator oder KI anpassen, nicht die Engine *(Claude (Kalibrierung))*
-  - **O-10** Kalibrierung: klarer Favorit 70 %, Überzahlquote 16,4 % knapp unter Richtwert · B — bei eichen mitprüfen *(Claude (Kalibrierung))*
+  - **O-23** Liga 1 mit K-08: mehr klare Spiele und weniger Verlängerungen als im Prototyp (Ein-Tor 38 statt 42 %, 3+ 43 statt 38 %, OT 17 statt 20 %); Liga 2/3 im Ziel · S · A — Beobachtung im Spiel (Matthias 07.12.2026): Zielgrößen OT 20–25 %, Ein-Tor 41–47 %, 3+ 33–39 % bleiben im Labor; Messung L1 17,6 / 37,6 / 43,0 %; Stärkewirkung eingefroren (64–66 %), keine Hilfsgröße *(Claude (Kalibrierung))*
+  - **O-10** Kalibrierung: klarer Favorit 70 %, Überzahlquote 16,4 % knapp unter Richtwert · B — Zielwert eingefroren (Matthias 07.12.2026): +1 Stärkepunkt 64–66 %, +3: 85–88 %; Messung 66,6/65,9/65,6 % – im Spiel beobachten, Duellschärfe nicht senken *(Claude (Kalibrierung))*
   - **O-22** Liga 3: zu viele Kantersiege (10+ Tore ≈ 12 % statt ≤ 8 %), unempfindlich gegen Spielstandseffekt, Duellschärfe und Kantersieg-Bremse · B — nach dem Bestätigungslauf untersuchen (vermutlich Stärkespreizung der Oberliga-Kader); Matthias: klare Kluft in der Oberliga ist in Ordnung *(Claude (Kalibrierung))*
   - **O-24** K-08 Statistik: Schussversuche (≈ 70 je Team) und Schüsse vorbei (≈ 26) deutlich höher als in echten Ligen; Tore, Schüsse aufs Tor und Blocks im Ziel · S · B ✔ — – (Zählung ab xG 0,075: 55 Versuche/30 Schüsse je Team wie NHL-Schnitt; Matthias 07.12.2026: so lassen) *(Claude (Kalibrierung))*
+  - **O-25** Aufsteiger halten die Klasse: mit K-08 und P-06 beobachten; ggf. statt der Stufen 35/70 % niedrigere Sponsorenangebote mangels Ligahistorie · S · B — im Sichtungslauf Wirtschaft messen (promoSurvive) *(Claude (Kalibrierung))*
 
 - **T-02** Balancing Block 2: Fitness und Verletzungen · M · A ⏸ T-01 — nach T-01 starten; vorher (nach Einbau K-08) Balancing-Plan für T-02 bis T-06 auf die neue Engine umschreiben und Matthias vorlegen: Würfel-Ergebnisse neu eichen, Ausgangsmessung Verletzungen/Ermüdung neu, Zielwerte und Läufe je Block (OK Matthias 06.12.2026) *(Claude (Kalibrierung))*
   - **O-14** Verletzungen je Team +1,8 seit Tagesschritt (Vorbereitungswochen trainiert) · A — ggf. Trainingsbelastung in der Vorbereitung senken *(Claude (Kalibrierung))*

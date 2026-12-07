@@ -17,4 +17,10 @@ export const BOARD = {
   REST_MORALE: 2,
   PLANS_MORALE: -1.5,
   PLANS_DEV: 1.03,
+  /**
+   * Finanznote der Saisonbilanz (P-06, Matthias 07.12.2026): Ergebnis gegen den Plan, Abweichung als Anteil der Einnahmen der Saison.
+   * Ab GREAT über Plan sehr gut, ab KEPT (Plan eingehalten) gut, ab OK ausreichend, ab POOR schwach, darunter schlecht.
+   * DEEP: Konto tiefer im Minus als dieser Anteil am Umsatz → Note höchstens GRADE_CAP_RESTRUCTURE. Spannen GREAT 0,01–0,05, OK −0,01 – −0,05
+   */
+  FINANCE: { GREAT: 0.02, KEPT: 0, OK: -0.03, POOR: -0.08, DEEP: 0.15 },
 };

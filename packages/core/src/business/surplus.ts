@@ -3,6 +3,7 @@
  * über dem Plan, gibt sie das Mehr gleich aus – ein Teil erweitert den Gehaltsrahmen (Verstärkungen im Winter), der Rest geht als Eigenmittel
  * in die Halle (Bauwünsche wie im Sommer). Stellschrauben `config/business.ts` SURPLUS_SPEND.
  */
+import { revenueOf } from '../ledger.ts';
 import { policyOf } from '../policy.ts';
 import type { World } from '@ehm/schema';
 import { SURPLUS_SPEND as S } from '../config/business.ts';
@@ -18,9 +19,10 @@ export function aiSurplusSpend(world: World): World {
   let w = world;
   for (const c0 of world.clubs) {
     if (c0.controller.type !== 'ai' || !c0.matchplan || c0.finances.frozen || c0.finances.restructuring) continue;
-    const budget = c0.finances.budget;
-    const excess = seasonOutlook(w, c0) - budget * S.KEEP;
-    if (excess < budget * S.FROM) continue;
+    // Maßstab Umsatz (P-06), nicht der Etat
+    const rev = revenueOf(c0);
+    const excess = seasonOutlook(w, c0) - rev * S.KEEP;
+    if (excess < rev * S.FROM) continue;
     // 1. Gehaltsrahmen erweitern (gilt bis Saisonende)
     const raise = Math.round((excess * S.SALARY_SHARE) / 10_000) * 10_000;
     if (raise > 0) w = updateClub(w, c0.id, (c) => ({ ...c, finances: { ...c.finances, salaryBudget: c.finances.salaryBudget + raise } }));

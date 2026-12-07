@@ -6,7 +6,8 @@ import { teamStrength } from './lineup.ts';
 import { ovrChange } from './development.ts';
 import { ageOn } from './ratings.ts';
 import { fmtK } from './format.ts';
-import { BOARD_WEIGHTS } from './config/board.ts';
+import { BOARD_WEIGHTS, BOARD } from './config/board.ts';
+import { revenueOf } from './ledger.ts';
 import { DEBT } from './config/economy.ts';
 
 /**
@@ -65,15 +66,19 @@ export function seasonReview(world: World, clubId: string): SeasonReview {
   const sport = clampG(diff >= 2 ? 2 : diff === 1 ? 1 : diff === 0 ? 0 : diff >= -2 ? -1 : -2);
   lines.push({ label: 'Sportlich', value: GRADE_TEXT[sport], tone: toneOf(sport), note: `Ziel: ${GOAL_LABEL[goal]} – ${a.text}` });
 
-  // Finanzen: Saisonergebnis im Verhältnis zum Etat, Gehaltsrahmen
+  // Finanzen (P-06, Matthias 07.12.2026): Saisonergebnis gegen den Plan – Etat eingehalten = gut, übertroffen = sehr gut;
+  // die Abweichung wird am Umsatz gemessen (reale Daten), nicht am Etat
   const result = club.finances.ledger.reduce((s, m) => s + Object.values(m.items).reduce((x, y) => x + y, 0), 0);
-  const r = result / Math.max(1, club.finances.budget);
+  const planResult = (club.finances.incomePlan ?? 0) - club.finances.budget;
+  const income = club.finances.ledger.reduce((s, m) => s + Object.values(m.items).reduce((x, y) => x + (y > 0 ? y : 0), 0), 0);
+  const r = (result - planResult) / Math.max(1, income || revenueOf(club));
+  const F = BOARD.FINANCE;
   const pay = payrollOf(world, clubId);
   const payRatio = (pay.players + pay.perks + pay.staff) / Math.max(1, club.finances.salaryBudget);
-  let finance = clampG((r >= 0.03 ? 2 : r >= 0 ? 1 : r >= -0.03 ? 0 : r >= -0.08 ? -1 : -2) - (payRatio > 1.05 ? 1 : 0));
-  // Konto im Minus: die Finanznote ist gedeckelt (DEBT, Stufen 3/4)
+  let finance = clampG((r >= F.GREAT ? 2 : r >= F.KEPT ? 1 : r >= F.OK ? 0 : r >= F.POOR ? -1 : -2) - (payRatio > 1.05 ? 1 : 0));
+  // Konto im Minus: die Finanznote ist gedeckelt (DEBT, Stufen 3/4); tief im Minus = mehr als FINANCE.DEEP des Umsatzes
   const bal = club.finances.balance;
-  if (bal < -club.finances.budget * DEBT.RESTRUCTURE_FROM) finance = Math.min(finance, DEBT.GRADE_CAP_RESTRUCTURE) as Grade;
+  if (bal < -revenueOf(club) * F.DEEP) finance = Math.min(finance, DEBT.GRADE_CAP_RESTRUCTURE) as Grade;
   else if (bal < 0) finance = Math.min(finance, DEBT.GRADE_CAP_NEGATIVE) as Grade;
   lines.push({ label: 'Finanzen', value: GRADE_TEXT[finance], tone: toneOf(finance), note: `Saisonergebnis ${euroK(result)}, Kontostand ${euroK(bal)}, Gehälter ${Math.round(payRatio * 100)} % des Rahmens` });
 
@@ -128,8 +133,7 @@ export function seasonReview(world: World, clubId: string): SeasonReview {
     `Vertrauen des Vorstands: ${before} % → ${after} % (${delta >= 0 ? '+' : ''}${Math.round(delta)}).`,
     position,
   ];
-  if (bal < -club.finances.budget * DEBT.RESTRUCTURE_FROM) notes.push('Das Konto ist tief im Minus – der Verein ist ein Sanierungsfall: Die Gehälter müssen bis zum Saisonwechsel deutlich sinken, sonst droht der Zwangsabstieg.');
-  else if (bal < 0) notes.push('Das Konto steht im Minus – der Fehlbetrag wird vom Etat der neuen Saison abgezogen.');
+  if (bal < 0) notes.push('Das Konto steht im Minus – der Fehlbetrag wird vom Etat der neuen Saison abgezogen. Bringt auch die neue Saison mit den bestehenden Verträgen keine Erholung, wird der Verein zum Sanierungsfall.');
   if (payRatio > 1.05) notes.push('Der Gehaltsrahmen wurde überzogen – der Vorstand erwartet in der neuen Saison mehr Disziplin.');
   const tone: Tone = delta >= 6 ? 'good' : delta <= -6 ? 'bad' : 'mixed';
   return {

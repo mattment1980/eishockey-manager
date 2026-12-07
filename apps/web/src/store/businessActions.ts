@@ -1,4 +1,4 @@
-import type { StandValues } from '@ehm/schema';
+import type { StandValues, LeagueClause } from '@ehm/schema';
 import type { BackerAction, PlanAssumptions, StadiumPatch, Funding, BusinessPatch } from '@ehm/core';
 import { commander, type Act } from './types.ts';
 
@@ -8,7 +8,7 @@ export interface BusinessActions {
   orderVenueBuild: (key: string, funding: Funding) => void;
   acceptSponsor: (offerId: string) => void;
   rejectSponsor: (offerId: string) => void;
-  negotiateSponsor: (offerId: string, ask: { base: number; termine: number }) => void;
+  negotiateSponsor: (offerId: string, ask: { base: number; termine: number; clause?: LeagueClause }) => void;
   setSponsorPolicy: (patch: { delegate?: boolean; strategy?: 'safe' | 'balanced' | 'bonus' }) => void;
   /** Stadion: Preise, Catering, Fanshop, Geschäftsführer, Spieltagsaktionen */
   setTicketPrices: (prices: StandValues) => void;
@@ -21,7 +21,7 @@ export interface BusinessActions {
   /** Saisonkalkulation: Annahmen ändern, mit `fix` festschreiben */
   setSeasonPlan: (a: PlanAssumptions, fix: boolean) => void;
   /** Geldgeber ansprechen: Mäzen, Konzernzuschuss, Spendenaufruf */
-  askBacker: (action: BackerAction) => void;
+  askBacker: (action: BackerAction, amount?: number) => void;
   /** Betrieb & Geschäftsstelle (S-02b): Abteilungen, Medienteam, Läden, Sicherheitsdienst, Reisen, Ausrüstung */
   setBusiness: (patch: BusinessPatch) => void;
   /** Investitionsstufe Nachwuchs/Marketing */

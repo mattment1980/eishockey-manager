@@ -22,7 +22,7 @@ export function ensureSponsors(world: World): World {
         const o = makeOffer({ ...world, archive: [] }, base, slot, key, 1 / attractiveness({ ...world, archive: [] }, base));
         // Startwelt: Partner unterschiedlich lange dabei (Loyalität 20–65)
         const years = Math.floor(hash01(`${key}:seit`) * 6);
-        deals.push({ id: `sd-${c.id}-${slot}-${world.season}`, slot, name: o.name, type: o.type, base: o.base, bonuses: o.bonuses, termine: o.termine, termineDone: 0, untilSeason: world.season + Math.floor(hash01(`${key}:${i}:dauer`) * 3), satisfaction: 60, relegationExit: o.relegationExit, loyalty: Math.round(20 + years * 9 * (0.5 + SPON_LOYALTY.RATE[o.type] / 2)), since: world.season - years });
+        deals.push({ id: `sd-${c.id}-${slot}-${world.season}`, slot, name: o.name, type: o.type, base: o.base, bonuses: o.bonuses, termine: o.termine, termineDone: 0, untilSeason: world.season + Math.floor(hash01(`${key}:${i}:dauer`) * 3), satisfaction: 60, relegationExit: o.relegationExit, leagueClause: 'adjust', loyalty: Math.round(20 + years * 9 * (0.5 + SPON_LOYALTY.RATE[o.type] / 2)), since: world.season - years });
       });
       return { ...c, sponsors: { ...c.sponsors, deals } };
     }),

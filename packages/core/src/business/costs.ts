@@ -26,10 +26,10 @@ export const salesPerExtraGame = (club: Club) => club.arena.capacity * SALES.PER
 export const marketingCost = (world: World, club: Club) => at(MARKETING.LEAGUE, lvOf(world, club)) * INVEST.MARKETING_CITY[cityClassOf(club)] * OFFICE_COST[bizOf(club).office.marketing];
 /** Fanbetreuung: Fanbasis × Liga */
 export const fanCarePerSeason = (world: World, club: Club) => club.fanBase * FANCARE.PER_POINT * at(FANCARE.LEAGUE, lvOf(world, club)) * OFFICE_COST[bizOf(club).office.fans];
-/** Verwaltung: Liga + Verträge (Spieler und Staff) + Umsatz (Etat) */
+/** Verwaltung: Liga + Verträge (Spieler und Staff), × Stufe der Verwaltung (P-06: kein Etat-Anteil) */
 export function adminPerSeason(world: World, club: Club): number {
   const contracts = rosterOf(world, club.id).length + world.staff.filter((s) => s.contract?.clubId === club.id).length;
-  return (at(ADMIN.LEAGUE, lvOf(world, club)) + contracts * ADMIN.PER_CONTRACT + club.finances.budget * ADMIN.BUDGET_SHARE) * OFFICE_COST[bizOf(club).office.admin];
+  return (at(ADMIN.LEAGUE, lvOf(world, club)) + contracts * ADMIN.PER_CONTRACT) * OFFICE_COST[bizOf(club).office.admin];
 }
 
 /** Medienteam: Kosten und eigene Medieneinnahmen je Saison (Fanbasis × Liga, Presseraum und Geschäftsführer verstärken) */

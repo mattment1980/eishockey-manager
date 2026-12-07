@@ -9,7 +9,7 @@ import { VENUE as V } from '../config/venue.ts';
 import { OPERATOR } from '../config/business.ts';
 import { addDays } from '../calendar.ts';
 import { updateClub, clubOf } from '../update.ts';
-import { book } from '../ledger.ts';
+import { book, revenueOf } from '../ledger.ts';
 import { monthKey } from '../calendar.ts';
 import { isHuman } from '../managers.ts';
 import { addNews, myNews } from '../news.ts';
@@ -179,8 +179,8 @@ export function orderVenueBuild(world: World, clubId: string, key: string, fundi
   const rate = annuity(o.cost, o.years);
   if (funding === 'cash' && club.finances.balance < o.cost) return { world, error: 'Nicht genug Geld auf dem Konto' };
   const limit = o.group === 'arena' ? V.LOAN_MAX_ARENA : V.LOAN_MAX_SHARE;
-  if (funding === 'loan' && loanRates(club.venue, world.season) + rate > club.finances.budget * limit)
-    return { world, error: `Der Vorstand lehnt ab: Kreditraten über ${Math.round(limit * 100)} % des Etats` };
+  if (funding === 'loan' && loanRates(club.venue, world.season) + rate > revenueOf(club) * limit)
+    return { world, error: `Der Vorstand lehnt ab: Kreditraten über ${Math.round(limit * 100)} % des Umsatzes` };
   const ready = addDays(world.date, o.weeks * 7);
   let w = updateClub(world, clubId, (c) => {
     let x: Club = { ...c, venue: { ...c.venue, builds: [...c.venue.builds, { key, label: o.label, to: o.to, start: world.date, ready, cost: o.cost, funding, delayDays: 0, events: 0 }] } };

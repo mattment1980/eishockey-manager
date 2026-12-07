@@ -14,6 +14,7 @@ export * from './academy.ts';
 export * from './youthLeague.ts';
 export * from './youthPoach.ts';
 export * from './economy.ts';
+export { revenueOf } from './ledger.ts';
 export * from './scouting.ts';
 export * from './market/index.ts';
 export * from './coaching.ts';

@@ -46,9 +46,12 @@ export const FANCARE = {
 };
 
 export const ADMIN = {
-  /** Kostentreiber Personal + Liga + Umsatz: Grundbetrag je Liga + je Vertrag (Spieler und Staff) + Anteil am Etat (normal) */
-  LEAGUE: { 1: 60_000, 2: 25_000, 3: 10_000, 4: 4_000 } as Lv,
-  PER_CONTRACT: 700, BUDGET_SHARE: 0.008,
+  /**
+   * Kostentreiber Personal + Liga: Grundbetrag je Liga + je Vertrag (Spieler und Staff), × Stufe der Verwaltung.
+   * P-06 (Matthias 07.12.2026): kein Anteil am Etat mehr – der frühere Anteil (0,8 % des Etats) steckt im Grundbetrag (Ø je Liga bei Weltstart)
+   */
+  LEAGUE: { 1: 160_000, 2: 58_000, 3: 26_000, 4: 4_000 } as Lv,
+  PER_CONTRACT: 700,
   /** Pannen: Chance je Monat (verpasste Frist, Strafe, Ärger mit Behörden); Strafe je Ligaebene, Spanne ×0,5–1,5 */
   MISHAP: { low: 0.07, normal: 0.015, high: 0.002 } as L3,
   MISHAP_FINE: { 1: 25_000, 2: 10_000, 3: 4_000, 4: 1_500 } as Lv,
@@ -140,8 +143,8 @@ export const OPERATOR = {
 };
 
 /**
- * Abfluss während der Saison (S-02b): KI gibt eine Hochrechnung über Plan im Winter aus. Prüfmonate, Reserve (KEEP × Etat bleibt),
- * Schwelle (ab FROM × Etat über der Reserve), Anteil für den Gehaltsrahmen (Rest als Eigenmittel in die Halle). Spanne FROM 0,01–0,05
+ * Abfluss während der Saison (S-02b): KI gibt eine Hochrechnung über Plan im Winter aus. Prüfmonate, Reserve (KEEP × Umsatz bleibt, P-06),
+ * Schwelle (ab FROM × Umsatz über der Reserve), Anteil für den Gehaltsrahmen (Rest als Eigenmittel in die Halle). Spanne FROM 0,01–0,05
  */
 // Geldfluss-Test 03.12.2026: schon ab 3 % über Plan kippen Liga 2/3 ins Minus (Winter-Verträge laufen über mehrere Jahre, Bauten ziehen Unterhalt nach) –
 // deshalb aus (MONTHS leer); zum Vergleich im Labor einschaltbar, z. B. {"SURPLUS_SPEND.MONTHS":[12,2]}

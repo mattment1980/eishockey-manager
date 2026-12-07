@@ -1,4 +1,5 @@
 /** Markt: Zeitablauf – Entscheidungen, KI-Markt, Versprechen */
+import { revenueOf } from '../ledger.ts';
 import { clubOf } from '../update.ts';
 import { compOf, rulesOf, payFactorOf, levelOfClub } from '../leagues.ts';
 import { placeOf } from '../stadium/demand.ts';
@@ -109,7 +110,7 @@ function aiRound(world: World): World {
     // Vorsicht bei knapper Kasse: Hochrechnung unter 0 kürzt den Spielraum (Lücken lassen sich weiter mit günstigen Spielern füllen)
     const outlook = seasonOutlook(w, club);
     if (outlook < 0) budget = Math.max(Math.min(budget, 60_000), budget + outlook * AI_MONEY.SHORTFALL_FACTOR);
-    const cautious = outlook < club.finances.budget * AI_MONEY.UPGRADE_MIN_OUTLOOK || club.finances.frozen;
+    const cautious = outlook < revenueOf(club) * AI_MONEY.UPGRADE_MIN_OUTLOOK || club.finances.frozen;
     const maxContract = club.finances.salaryBudget * AI_MONEY.MAX_CONTRACT_SHARE;
     const overbid = levelOfClub(w, club.id) > 1 ? AI_MONEY.OVERBID_PROMOTION : AI_MONEY.OVERBID;
     // Sanierungsfall: für die neue Saison nur bis zum Sanierungsziel verpflichten

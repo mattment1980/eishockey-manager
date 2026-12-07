@@ -147,7 +147,16 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
           fav.n++; fav.w += won; fav.ot += ot; fav.otW += ot ? won : 0;
         }
       }
+      // Fangquote der Liga (O-08): Schüsse und Gegentore aller Torhüter der Hauptrunde
+      let gSa = 0, gGa = 0;
+      const pos = new Map(w.players.map((p) => [p.id, p.position]));
+      for (const lid of leagueIds) {
+        const comp = compOfLeague(w, lid);
+        if (!comp) continue;
+        for (const [id, st] of Object.entries(comp.stats.regular)) if (pos.get(id) === 'G' && cs.some((c) => c.id === st.clubId)) { gSa += st.sa; gGa += st.ga; }
+      }
       leagues.push({
+        gSa, gGa,
         lv, games: g.games, goals: g.goals, ge10: g.ge10, ot: g.ot, one: g.one, big: g.big, home: g.home, pulled: g.pulled, ga6: g.ga6, injuries: g.inj, teams: cs.length,
         fitAvg: fs.reduce((t, x) => t + x, 0) / Math.max(1, fs.length), fitP10: fs[Math.floor(fs.length * 0.1)] ?? 0, pairs: g.pairs,
         ppgTop: Math.max(...ppg), ppgBottom: Math.min(...ppg),

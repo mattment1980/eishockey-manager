@@ -6,6 +6,12 @@
  */
 
 export const SPON = {
+  /**
+   * Ligaklausel (P-06, Matthias 07.12.2026): Vorschlag des Partners je Typ; eine andere Klausel zu fordern kostet beim Verhandeln
+   * so viel Spielraum wie CLAUSE_VALUE × Grundbetrag. Spanne 0,02–0,1
+   */
+  CLAUSE_BY_TYPE: { mittelstand: 'none', brauerei: 'none', autohaus: 'none', konzern: 'adjust', bank: 'adjust', startup: 'leagueOnly' } as Record<string, 'adjust' | 'leagueOnly' | 'none'>,
+  CLAUSE_VALUE: 0.05,
   /** Wert eines Pflichttermins (Anteil am Grundbetrag) beim Verhandeln. W-16: 0,07 → 0,175 (weniger Termine, jeder zählt mehr). Spanne 0,05–0,3 */
   TERMIN_VALUE: 0.175,
   /** Zufriedenheit: Abzug je fehlendem Pflichttermin am Saisonende. W-16: 12 → 30. Spanne 10–40 */

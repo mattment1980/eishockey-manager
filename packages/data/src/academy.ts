@@ -7,7 +7,7 @@ import { policyOf, clubOf } from '@ehm/core';
 import type { Club, News, Player, Position, TeamStrength, TraitId, World, YouthTeam } from '@ehm/schema';
 import { HousingSchema } from '@ehm/schema';
 import {
-  Rng, ACADEMY as A, YOUTH, isHuman, academyCost, youthTarget, poolPerYear, talentIndex, exceptionalChance, teamDevFactor, academyIndices,
+  Rng, ACADEMY as A, YOUTH, isHuman, academyCost, youthTarget, youthMinimum, youthBelowMinimum, revenueOf, fmtK, poolPerYear, talentIndex, exceptionalChance, teamDevFactor, academyIndices,
   youthPlayers, youthAge, dropoutChance, updateReputation, buildYouthLeagues, seedTiers, signYouth, aiYouthDecisions, overall, addNews,
   helpersNeeded, staffQualityFor, POACH, coachOf, YOUTH_TRAITS, levelOfClub, YOUTH_FOCUS as FOCUS, focusBlend, u15Bonus, basisYear, initBasis, ensureBasisLeagues, talentStars, rulesOf, rosterCount, nextBuild, orderBuild, TEAM_LABEL, finishBuilds, expireTempUps,
 } from '@ehm/core';
@@ -87,7 +87,7 @@ export function ensureHumanYouth(world: World, clubId: string): World {
   // Startausstattung Staff: ein Nachwuchstrainer (U20), wenn noch keiner da ist – weitere und Jugendscouts stellt der Manager selbst ein
   let staff = world.staff;
   if (!staff.some((s) => s.contract?.clubId === clubId && s.role === 'youthCoach')) {
-    staff = [...staff, makeStaffMember(gen, 'youthCoach', clubId, staffQualityFor(club.finances.budget), world.season + 1)];
+    staff = [...staff, makeStaffMember(gen, 'youthCoach', clubId, staffQualityFor(club), world.season + 1)];
   }
   return ensureTopTalents({ ...world, players: [...world.players, ...fresh], staff }, world.season);
 }
@@ -106,7 +106,8 @@ export function ensureTopTalents(world: World, season: number): World {
   let w = world;
   const fresh: Player[] = [];
   for (const club of world.clubs) {
-    if (!club.matchplan || isHuman(club)) continue;
+    // P-06: Konto im Minus bzw. Jugendarbeit unter dem Mindestbetrag – keine neuen Talente
+    if (!club.matchplan || isHuman(club) || club.finances.balance < 0 || youthBelowMinimum(club, season)) continue;
     const have = youthPlayers(world, club.id).filter((p) => p.youth!.team !== 'cand').length;
     if (have >= POACH.TOP_PER_CLUB) continue;
     const rng = new Rng(`${world.seed}:toptalent:${club.id}:${season}`);
@@ -268,6 +269,11 @@ function humanYear(world: World, club: Club, season: number, rng: Rng, news: New
     const gone = new Set(leave.map((p) => p.id));
     w = { ...w, players: w.players.filter((p) => !gone.has(p.id)) };
   }
+  // P-06: Jugendarbeit unter dem Mindestbetrag – in diesem Jahr kein Jahrgang
+  if (youthBelowMinimum(club, season)) {
+    news.push({ date, kind: 'info', mine: true, topic: 'youth', text: `Kein neuer Jahrgang: Die Ausgaben für den Nachwuchs (${fmtK(academyCost(club, season).total)}) liegen unter dem Mindestbetrag von ${fmtK(youthMinimum(club))}. Ohne Jugendarbeit kommen keine Talente.` });
+    return w;
+  }
   // Kandidaten aus dem Pool (Jahrgang 15)
   const gen = genFor(w, `${season}${club.shortName.toLowerCase()}`);
   const n = Math.max(1, Math.round(poolPerYear(club) * (0.85 + rng.next() * 0.3)));
@@ -378,13 +384,13 @@ function youthTrait(world: World, club: Club, p: Player, team: YouthTeam, rng: R
 function aiAcademy(world: World, club: Club, season: number, rng: Rng): World {
   let c = club;
   // Überschuss in die Akademie (S-02b): Kostenziel steigt mit dem Kontostand über der Reserve
-  const over = c.finances.balance / Math.max(1, c.finances.budget) - A.AI_SURPLUS_FROM;
+  const over = c.finances.balance / revenueOf(c) - A.AI_SURPLUS_FROM;
   const target = youthTarget(c) * Math.min(A.AI_SURPLUS_MAX, 1 + Math.max(0, over) * A.AI_SURPLUS_PER);
   const cost = academyCost(c, season).total;
   if (policyOf(c).youth === 'min') {
     // Strategie „Nachwuchs auf dem Minimum“ (Simulationsumgebung): Betrieb auf das Nötigste, kein Ausbau
     c = trimAcademyToMin(c);
-  } else if (c.finances.balance < -0.05 * c.finances.budget || cost > target * A.AI_DOWN) {
+  } else if (c.finances.balance < 0 || cost > target * A.AI_DOWN) {
     // Abbau ohne Bauten: Ausrüstung, Übungsleiter, Gastfamilien – S-02b (Langzeit-Test 03.12.2026): nach einem Abstieg blieb die Akademie
     // der höheren Liga stehen und fraß bis zur Hälfte des Etats; jetzt wird der Betrieb im selben Sommer bis zum Kostenziel zurückgefahren
     if (cost > target * A.AI_DOWN) c = trimToTarget(c, season);
@@ -419,7 +425,8 @@ function aiIntake(world: World, year: number): World {
   const gen = new WorldGenerator({ seed: world.seed + year * 104729, season: year, idPrefix: `y${year}-`, takenNames: namesInUse(world) });
   const players = [...world.players];
   for (const club of world.clubs) {
-    if (!club.matchplan || isHuman(club)) continue;
+    // P-06: Konto im Minus bzw. Jugendarbeit unter dem Mindestbetrag – kein Jahrgang
+    if (!club.matchplan || isHuman(club) || club.finances.balance < 0 || youthBelowMinimum(club, year)) continue;
     const i = academyIndices(world, club);
     const size = Math.max(1, Math.round(YOUTH.SIZE * (0.6 + i.inflow / 25)));
     const dev = (teamDevFactor(world, club, 'u17') + teamDevFactor(world, club, 'u20')) / 2;

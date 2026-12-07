@@ -3,7 +3,7 @@ import { hash01 } from '../calendar.ts';
 import { isHuman } from '../managers.ts';
 import { addNews, myNews } from '../news.ts';
 import { clamp } from '../rng.ts';
-import type { Club, NewsTopic, SponsorDeal, SponsorOffer, World } from '@ehm/schema';
+import type { Club, LeagueClause, NewsTopic, SponsorDeal, SponsorOffer, World } from '@ehm/schema';
 import { SLOT, SPON, SPON_LOYALTY, SPONSOR_WORK, TYPE, k1 } from './catalog.ts';
 import { businessManager, offerValue, sponsorManager } from './offers.ts';
 import { updateClub, clubOf } from '../update.ts';
@@ -22,7 +22,7 @@ export function acceptOffer(world: World, clubId: string, offerId: string): Worl
   const from = startSeason(world);
   const deal: SponsorDeal = {
     id: o.id.replace(/^so-/, 'sd-'), slot: o.slot, name: o.name, type: o.type, base: o.base, bonuses: o.bonuses,
-    termine: o.termine, termineDone: 0, untilSeason: from + o.years - 1, satisfaction: 65, relegationExit: o.relegationExit,
+    termine: o.termine, termineDone: 0, untilSeason: from + o.years - 1, satisfaction: 65, relegationExit: o.relegationExit, leagueClause: o.leagueClause ?? 'none',
     loyalty: o.loyalty ?? SPON_LOYALTY.START, since: o.since ?? from,
   };
   const w = setClub(world, clubId, (c) => ({
@@ -46,7 +46,7 @@ export function rejectOffer(world: World, clubId: string, offerId: string): Worl
  * Liegt die Forderung im Rahmen der (verdeckten) Schmerzgrenze, sagt der Partner zu. Sonst macht er ein Gegenangebot
  * auf halbem Weg – oder steigt aus, je gieriger die Forderung und je ungeduldiger der Partner. Nach der 3. Runde ist Schluss.
  */
-export function negotiateOffer(world: World, clubId: string, offerId: string, ask: { base: number; termine: number }): { world: World; result: 'accepted' | 'counter' | 'final' | 'walked' } {
+export function negotiateOffer(world: World, clubId: string, offerId: string, ask: { base: number; termine: number; clause?: LeagueClause }): { world: World; result: 'accepted' | 'counter' | 'final' | 'walked' } {
   const club = clubOf(world, clubId)!;
   const o = club.sponsors.offers.find((x) => x.id === offerId);
   if (!o || o.round >= SPON.MAX_ROUNDS) return { world, result: 'final' };
@@ -54,11 +54,14 @@ export function negotiateOffer(world: World, clubId: string, offerId: string, as
   const spm = sponsorManager(world, clubId);
   const limit = o.limit * (1 + (gm ? gm.skill * 0.004 : 0) + (spm ? spm.skill * SPONSOR_WORK.LIMIT_PER_POINT : 0));
   const termCost = Math.max(0, o.termine - ask.termine) * SPON.TERMIN_VALUE * o.base - Math.max(0, ask.termine - o.termine) * SPON.TERMIN_VALUE * o.base * 0.5;
-  const effective = ask.base + termCost;
+  // Ligaklausel (P-06): eine andere als die vorgeschlagene zu fordern kostet Spielraum
+  const clause = ask.clause ?? o.leagueClause ?? 'none';
+  const clauseCost = clause !== (o.leagueClause ?? 'none') ? SPON.CLAUSE_VALUE * o.base : 0;
+  const effective = ask.base + termCost + clauseCost;
   const round = o.round + 1;
   const replace = (patch: Partial<SponsorOffer>) => setClub(world, clubId, (c) => ({ ...c, sponsors: { ...c.sponsors, offers: c.sponsors.offers.map((x) => (x.id === offerId ? { ...x, ...patch } : x)) } }));
   if (effective <= limit) {
-    const w = replace({ base: k1(ask.base), termine: ask.termine, round, reply: 'Einverstanden – so machen wir es.' });
+    const w = replace({ base: k1(ask.base), termine: ask.termine, leagueClause: clause, round, reply: 'Einverstanden – so machen wir es.' });
     return { world: acceptOffer(w, clubId, offerId), result: 'accepted' };
   }
   const greed = effective / limit - 1;

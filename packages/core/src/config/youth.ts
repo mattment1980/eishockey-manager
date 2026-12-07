@@ -21,6 +21,8 @@ export const ACADEMY = {
 
   /** Übungsleiter je Person und Saison; Abdeckung (Anzahl / Bedarf) wirkt auf Entwicklung und Abbrecher */
   HELPER_COST: 8_000,
+  /** KI-Akademie (P-06): gedachter Nachwuchstrainer/-scout in Grundqualität bei diesen Akademiekosten je Saison (früher Etat 1 Mio. ≈ 70.000 € Jugend). Spanne 40.000–120.000 */
+  VIRTUAL_REF: 70_000,
   /** Faktor Entwicklung bei Abdeckung 0 … 1 (darüber + HELPER_BONUS je zusätzlichem bis HELPER_BONUS_MAX) */
   HELPER_MIN: 0.85, HELPER_BONUS: 0.01, HELPER_BONUS_MAX: 0.03,
   /** Abbrecher-Faktor bei Abdeckung 0 (linear bis 1 bei voller Abdeckung) */
