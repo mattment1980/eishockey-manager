@@ -35,7 +35,7 @@ Ein Duell: `r = K·(Angreifer − Verteidiger + Eigenschaften)/20 + Zufall − R
   - **Dichte:** 15 / 12 / 17 Tickerzeilen je Drittel (40 Spiele, Ziel 12–18 inkl. Zeitlupen); Paraden im Ticker erst ab xG 0,18, Druckphasen nur noch aus dem Momentum; in der Kette nur Szenen, die den Angriff weitergebracht haben.
   - **neue Tickerzeilen:** Strafe je Art mit Gefoultem, Powerplay-Beginn, Auszeit mit Anlass, Trainer-Umstellung, Torhüter raus/zurück, Momentum 50/80 (höchstens 4 je Spiel), harte Checks, Bully in den Schlussminuten, Drittelfazit, 3 gegen 3.
 - **Texte:** `commentary/catalogK08.ts` (aus `docs/kommentar-neu.md`, 99 Schlüssel), Ergänzungen werden in `catalog.ts` angehängt.
-- **Live-Ansicht:** `web/scenes.ts` zeigt die Zeitlupe (Szenen ab xG 0,18, Tore, Strafen); Druckmeter aus dem Engine-Momentum (I-31); Rückennummern auf den Punkten (I-32).
+- **Live-Ansicht:** `web/scenes.ts` zeigt die Zeitlupe (Szenen ab xG 0,18, Tore, Strafen); Bewegung aus der Spielzug-Galerie `web/choreo/` (Katalog, Bauer, Laufwege; Prüfung `tests/zeitlupe.test.ts`); Druckmeter aus dem Engine-Momentum (I-31); Rückennummern auf den Punkten (I-32).
 
 ## Rückennummern (I-32)
 
