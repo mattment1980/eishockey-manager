@@ -173,6 +173,29 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
       }
     }
     opts.onSeasonClosed?.(w, seasonNo);
+    // O-07: Einnahmen, Ausgaben und Ergebnis aus der Abschlussbilanz (alle zwölf Monate, mit den Sommerbuchungen Juni/Juli)
+    {
+      const PERS = ['salaries', 'perks', 'staff', 'bonus', 'social'];
+      const year = new Map<string, { i: number; e: number; p: number }>();
+      for (const c of w.clubs) {
+        const h = c.finances.history.find((x) => x.season === seasonNo);
+        if (!h) continue;
+        let i = 0, e = 0, p = 0;
+        for (const [k, v] of Object.entries(h.items)) { if (v > 0) i += v; else { e -= v; if (PERS.includes(k)) p -= v; } }
+        year.set(c.id, { i, e, p });
+      }
+      type Row = { id: string; lv: number; income: number; result: number };
+      type Lg = { lv: number; income: number; expense: number; personnel: number };
+      for (const c of clubsOut as Row[]) { const y = year.get(c.id); if (y) { c.income = y.i; c.result = y.i - y.e; } }
+      for (const L of leagues as Lg[]) {
+        // Vereine ohne Abschlussbilanz (Abmeldung in die Regionalliga) behalten ihre Werte bis Saisonende
+        const rows = (clubsOut as Row[]).filter((c) => c.lv === L.lv);
+        if (!rows.length) continue;
+        L.income = rows.reduce((t, c) => t + c.income, 0);
+        L.expense = rows.reduce((t, c) => t + c.income - c.result, 0);
+        if (rows.every((c) => year.has(c.id))) L.personnel = rows.reduce((t, c) => t + year.get(c.id)!.p, 0);
+      }
+    }
     const priceIndex = { ...w.market.priceIndex };
     const events = w.market.news.filter((n) => !newsBefore.has(n.date + n.text) && (n.text.startsWith('Zwangsabstieg') || n.text.startsWith('Insolvenz'))).map((n) => n.text.split(' hat')[0]);
     const moves: unknown[] = [];
