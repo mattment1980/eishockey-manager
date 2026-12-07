@@ -305,6 +305,11 @@ export const BUDGET_PLAN = {
    * (Gehaltsrahmen; Bauten über den Winter-Überschuss), zwischen SURPLUS_RESERVE und CUSHION_MAX wie bisher SURPLUS_SHARE. Spanne 0,15–0,5
    */
   CUSHION_MAX: 0.25,
+  /**
+   * P-08 (Matthias 07.12.2026): Polster über CUSHION_MAX erhöht den Etat nur, wenn der Verein seinen Gehaltsrahmen zuletzt zu mindestens
+   * FRAME_USE_MIN genutzt hat – sonst bleibt es für Halle (Bauten aus Eigenmitteln) und Nachwuchs (KI: Stufe hoch). Spanne 0,8–1
+   */
+  FRAME_USE_MIN: 0.9,
   /** Verwaltung & Betrieb mindestens dieser Anteil am Etat (sonst: Etat − Gehälter − Halle − Reisen). Spanne 0,08–0,18 */
   ADMIN_SHARE: 0.12,
   /** Gehaltsrahmen (Spieler, Nebenleistungen, Staff) = Etat − Verwaltung − Halle − Reisen, aber höchstens dieser Anteil am Etat */
@@ -316,7 +321,7 @@ export const BUDGET_PLAN = {
    * vom Kontostand über SURPLUS_RESERVE × erwartete Einnahmen fließt SURPLUS_SHARE in den Etat der neuen Saison.
    * Gilt ab der zweiten Saison für alle Vereine. Spanne SHARE 0–1, RESERVE 0–0,2
    */
-  SURPLUS_SHARE: 0.5, SURPLUS_RESERVE: 0.05,
+  SURPLUS_SHARE: 0.5, SURPLUS_RESERVE: 0.15,
   /**
    * Vorsicht bei Playoff-Einnahmen (W-07): Der Etat rechnet nur diesen Anteil der erwarteten Playoff-Einnahmen ein – wer früh ausscheidet,
    * rutscht nicht gleich ins Minus; was mehr hereinkommt, fließt über SURPLUS_* im Folgejahr in den Etat. Spanne 0,4–1

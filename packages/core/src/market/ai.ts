@@ -16,6 +16,7 @@ import { AI_MONEY } from '../config/economy.ts';
 import { seasonOutlook } from '../budget.ts';
 import { salaryMarketMonth } from './pricing.ts';
 import { aiRescueMonth, reserveOf } from '../rescue.ts';
+import { revenueOf } from '../ledger.ts';
 import { payrollFor } from '../restructuring.ts';
 import { AGENTS } from '../config/agents.ts';
 import { aiCostCuts, aiRosterTrim } from './release.ts';
@@ -122,7 +123,9 @@ function aiRound(world: World): World {
     const room = Math.min(frameRoom, club.finances.salaryBudget > 0 ? Math.max(0, (outlook - reserve) / club.finances.salaryBudget) : 0);
     // P-08 Hebel 1: Zahlungsbereitschaft nach freiem Geld (reale Daten) – mit Spielraum bis BID_MAX über Marktpreis, sonst Marktpreis;
     // dazu Wettbewerb über das Nachbessern, wenn ein anderer Verein vorne liegt
-    const factor = 1 + (cautious ? 0 : SALARY_MARKET.BID_MAX * Math.min(1, room / Math.max(0.01, SALARY_MARKET.BID_ROOM_FULL)));
+    // P-08 (Matthias 07.12.2026): Aufschlag nach echtem Geld über der Reserve (Anteil am Umsatz), nicht nach ungenutztem Rahmen
+    const bidRoom = Math.max(0, outlook - reserve) / Math.max(1, revenueOf(club));
+    const factor = 1 + (cautious ? 0 : SALARY_MARKET.BID_MAX * Math.min(1, bidRoom / Math.max(0.01, SALARY_MARKET.BID_ROOM_FULL)));
 
     // Nachbessern, wenn ein anderer Verein vorne liegt
     for (const o of myOpen) {
