@@ -14,7 +14,7 @@ const PEN_DE: Record<number, string> = { 2: '2 Minuten', 4: '2+2 Minuten', 5: '5
 
 export interface ShotInfo {
   shooter: string; passer: string | null; blocker?: string; goalie?: string; ergebnis: 'tor' | 'gehalten' | 'vorbei' | 'geblockt';
-  xg: number; szene: string | null; loc: string; hoehe?: string; seite?: string | null; ueberzahl?: number; aussetzer?: boolean; patzer?: boolean; eng?: boolean; over?: number;
+  xg: number; szene: string | null; loc: string; gezaehlt?: boolean; hoehe?: string; seite?: string | null; ueberzahl?: number; aussetzer?: boolean; patzer?: boolean; eng?: boolean; over?: number;
 }
 
 export class Recorder {
@@ -165,7 +165,7 @@ export class Recorder {
     const g = this.g, a = ctx.a, b = ctx.b;
     const loc = s.loc as ShotLocation;
     const res = { tor: 'goal', gehalten: 'saved', vorbei: 'missed', geblockt: 'blocked' }[s.ergebnis];
-    if (s.ergebnis !== 'tor') this.push('shot', a, { shooter: s.shooter, ...(s.blocker ? { blocker: s.blocker } : {}), ...(s.goalie ? { goalie: s.goalie } : {}) }, res, s.xg, loc);
+    if (s.ergebnis !== 'tor' && s.gezaehlt !== false) this.push('shot', a, { shooter: s.shooter, ...(s.blocker ? { blocker: s.blocker } : {}), ...(s.goalie ? { goalie: s.goalie } : {}) }, res, s.xg, loc);
     this.proto('schuss', a, {
       shooter: s.shooter, passer: s.passer, ...(s.blocker ? { blocker: s.blocker } : {}), ...(s.goalie ? { goalie: s.goalie } : {}), ergebnis: s.ergebnis,
       ...(s.ergebnis === 'tor' || s.ergebnis === 'gehalten' ? { xg: s.xg, hoehe: s.hoehe, seite: s.seite, ueberzahl: s.ueberzahl, aussetzer: s.aussetzer, patzer: s.patzer, eng: s.eng } : {}),

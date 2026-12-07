@@ -104,6 +104,18 @@ export function possession(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], start: 
   return { res: 'lost', scenes };
 }
 
+/** Torchance eines Fehlschusses (ohne Zufall, mittlere Torhüterseite) – nur für die Statistik */
+function missXg(A: TK, D: TK, shooter: SK, over: number, last: string | null, isD: boolean, ctx: Ctx, adv: number): number {
+  const gv = wg(D.g, { positioning: 0.4, reflexes: 0.3, glove: 0.15, blocker: 0.15 });
+  const ad = Math.max(0, Math.min(2, adv));
+  const ppq = 1 + (K08.PP_Q - 1) * ad * (ad === 2 ? K08.PP_2X : 1);
+  let pg = ppq * (K08.SHOT_BASE + K08.SHOT_DANGER * over) * Math.exp(K08.K_G * (w(shooter, K08_SHOT_W[A.oz]) - gv) / 20);
+  if (isD && !ctx.rebound) pg *= K08.D_SHOT_Q;
+  if (last === 'linie' || (isD && !ctx.rebound)) pg *= Math.max(0.3, 1 + K08.SP_K * (shooter.v.shotPower - 140) / 100);
+  if (ctx.rebound) pg *= K08.RB_XG;
+  return Math.min(0.6, pg);
+}
+
 /** Schuss: Block, daneben, Torhüter-Duell je Situation (alle Torhüter-Werte) */
 export function shot(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], over: number, scenes: string[], ctx: Ctx): string {
   const rng = game.rng;
@@ -125,12 +137,15 @@ export function shot(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], over: number,
     rec.shot(ctx, { shooter: shooter.id, passer, blocker: blocker.id, ergebnis: 'geblockt', szene: last, loc, xg: 0 });
     return 'block';
   }
-  game.stat(shooter.id, 'shotAttempts');
   if (rng.next() < K08.MISS * (1 - (shooter.v.shotAccuracy - 140) / 200)) {
-    game.stat(shooter.id, 'shotsMissed');
-    rec.shot(ctx, { shooter: shooter.id, passer, ergebnis: 'vorbei', szene: last, loc, xg: 0 });
+    // Statistik: Fehlschüsse ohne echte Torchance (Querschläger, Verlegenheitsschuss) zählen nicht als Schussversuch
+    const est = missXg(A, D, shooter, over, last, isD, ctx, game.adv(ctx.a));
+    const counted = est >= K08.COUNT_XG;
+    if (counted) { game.stat(shooter.id, 'shotAttempts'); game.stat(shooter.id, 'shotsMissed'); }
+    rec.shot(ctx, { shooter: shooter.id, passer, ergebnis: 'vorbei', szene: last, loc, xg: 0, gezaehlt: counted });
     return 'miss';
   }
+  game.stat(shooter.id, 'shotAttempts');
   const g = D.g;
   const low = rng.next() < (A.oz === 'point' || A.oz === 'netFront' ? 0.6 : 0.4);
   // Schützen zielen auf die schwächere Seite – je besser Spielverständnis und Genauigkeit, desto gezielter

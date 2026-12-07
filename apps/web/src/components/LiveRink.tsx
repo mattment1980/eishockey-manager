@@ -184,9 +184,10 @@ export function LiveRink({ result, now, sides, colors, byId, run, caption }: Pro
       </svg>
       {scene && b ? (
         <ol className="lr-commentary" style={{ '--club': colors[scene.side] } as CSSProperties}>
-          {scene.beats.slice(0, b.i + 1).map((x, i) => (
+          {/* nur die letzten Sätze; der aktuelle steht unten und ist immer zu sehen (auch am Handy) */}
+          {scene.beats.slice(0, b.i + 1).map((x, i) => (i < b.i - 2 ? null : (
             <li key={i} className={i === b.i ? `now${x.flash ? ' goal' : ''}` : ''}>{x.text}</li>
-          ))}
+          )))}
         </ol>
       ) : (
         <figcaption className="lr-caption">

@@ -229,6 +229,18 @@ export class Game {
       tm.oz = tm.lineOz[tm.curF]; tm.dz = tm.lineDz[tm.curF];
     }
     const out: [SK[], SK[]] = [[...T[0].lines[T[0].curF], ...T[0].pairs[T[0].curD]], [...T[1].lines[T[1].curF], ...T[1].pairs[T[1].curD]]];
+    // Über- und Unterzahl: die Formation aus dem Matchplan bleibt eine Schicht auf dem Eis (nicht je Angriff neu)
+    for (const i of [0, 1] as Side[]) {
+      const tm = T[i], ad = this.adv(i);
+      const kind = ad > 0 ? 'pp' : ad < 0 ? 'pk' : null;
+      if (!kind) { tm.specKind = null; continue; }
+      if (tm.specKind !== kind || this.clock >= tm.specEnd || !tm.specUnit) {
+        tm.specUnit = kind === 'pp' ? tm.ppUnit(this.rng) : tm.pkUnit(this.rng);
+        tm.specKind = kind;
+        tm.specEnd = this.clock + K08.SHIFT_PP * (0.8 + 0.4 * this.rng.next());
+      }
+      out[i] = [...tm.specUnit];
+    }
     this.setIce(out[0], out[1]);
     return out;
   }
@@ -464,9 +476,7 @@ export class Game {
 
   oz(a: Side, pts: number): St {
     const b = (1 - a) as Side, A = this.T[a], B = this.T[b];
-    let [ua, ub] = this.unitsFor(a);
-    if (this.adv(a) > 0) { ua = A.ppUnit(this.rng); ub = B.pkUnit(this.rng); this.setIce(a === 0 ? ua : ub, a === 0 ? ub : ua); }
-    else if (this.adv(a) < 0) { ua = A.pkUnit(this.rng); ub = B.ppUnit(this.rng); this.setIce(a === 0 ? ua : ub, a === 0 ? ub : ua); }
+    const [ua, ub] = this.unitsFor(a); // in Über-/Unterzahl schon die Formationen aus dem Matchplan
     const reb = this.reb; this.reb = false;
     const ctx: Ctx = {
       a, b, rebound: reb || (pts === K08.KEEP_PTS && this.last === 'save'), quiet: this.clock - this.lastShot[b],
