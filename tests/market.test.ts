@@ -153,8 +153,11 @@ describe('Gehaltsmarkt (P-08)', () => {
     expect(x.market.news.some((n) => n.mine && /Beobachtungsliste/.test(n.text))).toBe(true);
   });
   it('Angebote und Abschlüsse werden im Segment mitgeschrieben; die KI bietet den Marktpreis', () => {
-    const w = human60();
-    const p = w.players.find((x) => !x.contract && !x.nextContract && !x.youth)!;
+    const w0 = human60();
+    // ein Vereinsloser – notfalls einen Vertrag lösen (im April sind kaum noch welche auf dem Markt)
+    const free0 = w0.players.find((x) => !x.contract && !x.nextContract && !x.youth) ?? w0.players.find((x) => x.contract && !x.nextContract && !x.youth)!;
+    const w = { ...w0, players: w0.players.map((x) => (x.id === free0.id ? { ...x, contract: null } : x)) };
+    const p = w.players.find((x) => x.id === free0.id)!;
     const club = w.clubs.find((c) => c.matchplan && c.controller.type === 'ai')!;
     const t = standardTerms(w, p, club, 1);
     expect(Math.abs(t.salary - marketSalary(w, p))).toBeLessThanOrEqual(500);

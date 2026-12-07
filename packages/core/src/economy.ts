@@ -1,3 +1,4 @@
+import { EVT } from './config/events.ts';
 import { policyOf } from './policy.ts';
 import { compOf, fixturesOfClub, leagueOfClub, levelOfClub } from './leagues.ts';
 import { logeIncome } from './venue/loges.ts';
@@ -228,7 +229,7 @@ export function expectedOtherCosts(world: World, club: Club): number {
   const g = expectedHomeGame(world, club);
   void aways;
   // Reisen (S-02b): echte Entfernungen der Auswärtsspiele im Spielplan
-  return homes * homeGameCosts(world, club, g.fans, g.tickets) + expectedTravel(world, club) + 12 * fixedMonthTotal(fixedMonth(world, club)) + expectedMedical();
+  return homes * homeGameCosts(world, club, g.fans, g.tickets) + expectedTravel(world, club) + 12 * fixedMonthTotal(fixedMonth(world, club)) + expectedMedical() + revenueOf(club) * EVT.PLAN_SHARE;
 }
 
 /** Ausgabe im laufenden Monat buchen (z. B. Abfindung) */

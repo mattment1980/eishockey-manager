@@ -169,7 +169,7 @@ export const ZUFALL_SPEC: RandomSpec[] = [
     text: 'Der Stadtwerke-Vertrag für die Eisfläche wird teurer. Da gibt es nichts zu verhandeln.',
     options: [
       { id: 'zahlen', label: 'Zähneknirschend zahlen', hint: 'Pech – die Ausgaben steigen', outcomes: [
-        { text: 'Die Rechnung steigt um rund 15.000 €.', tone: 'bad', effects: [{ kind: 'money', amount: -15000, cat: 'admin' }] },
+        { text: 'Die Rechnung steigt spürbar.', tone: 'bad', effects: [{ kind: 'money', amount: -15000, cat: 'admin' }] },
       ] },
       { id: 'sparen', label: 'Sparprogramm in der Halle', hint: 'spart Geld, die Fans frieren', outcomes: [
         { text: 'Kältere Halle, kürzere Öffnungszeiten – spart Geld, kostet Sympathie.', tone: 'mixed', effects: [{ kind: 'money', amount: -6000, cat: 'admin' }, { kind: 'fans', amount: -3 }] },

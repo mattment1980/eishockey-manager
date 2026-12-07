@@ -320,6 +320,11 @@ function fillRosters(t: Transition, w0: World): World {
       let missing = target[g] - roster().filter((p) => group(p.position) === g).length;
       while (missing > 0) {
         const imports = roster().filter(isImport).length;
+        // P-08: Ist der Rahmen ausgeschöpft, füllt die KI nur noch bis zur Mindestbesetzung auf (Rest über Nachwuchs im Spielbetrieb)
+        if (!isHuman && roster().filter((p) => group(p.position) === g).length >= AI_MONEY.CUT_KEEP[g]) {
+          const spent = roster().reduce((t, p) => t + (p.contract?.salary ?? 0), 0) + w.staff.filter((s) => s.contract?.clubId === club.id).reduce((t, s) => t + (s.contract?.salary ?? 0), 0);
+          if (spent >= club.finances.salaryBudget) break;
+        }
         // Was sich der Verein noch leisten kann (Gehaltsrahmen − Gehälter, verteilt auf die offenen Plätze) – Marktpreise gelten für alle
         const open = (['G', 'D', 'F'] as const).reduce((t, x) => t + Math.max(0, target[x] - roster().filter((p) => group(p.position) === x).length), 0);
         const paid = roster().reduce((t, p) => t + (p.contract?.salary ?? 0), 0) + w.staff.filter((s) => s.contract?.clubId === club.id).reduce((t, s) => t + (s.contract?.salary ?? 0), 0);

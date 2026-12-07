@@ -2,6 +2,7 @@
  * Saisonkalkulation (Wunsch Matthias 30.11.2026): Planwerte je Kategorie aus Annahmen, Ist aus dem Monatsbuch,
  * Hochrechnung = Ist + Rest der Saison nach denselben Annahmen. Formeln wie in economy.ts / stadium (gleiche Grundlagen).
  */
+import { EVT } from './config/events.ts';
 import { logeIncome } from './venue/loges.ts';
 import type { Club, SeasonPlan, World } from '@ehm/schema';
 import { fixturesOfClub, leagueOfClub, levelOfClub } from './leagues.ts';
@@ -18,7 +19,7 @@ import { ST } from './stadium/constants.ts';
 import { posGroup } from './positions.ts';
 import { CALC, COSTS } from './config/economy.ts';
 import { updateClub, clubOf } from './update.ts';
-import { splitAmount, sumDetails } from './ledger.ts';
+import { revenueOf, splitAmount, sumDetails } from './ledger.ts';
 import { isHuman } from './managers.ts';
 
 export type PlanAssumptions = Pick<SeasonPlan, 'attendance' | 'playoffs' | 'bonus' | 'reserve'>;
@@ -110,6 +111,8 @@ export function seasonCalc(world: World, clubId: string, a: PlanAssumptions, mod
     travel: -(fx.filter((f) => f.away === clubId).reduce((t, f) => t + travelPerGame(world, clubId, f.home), 0) + poHome * travelPerGame(world, clubId)),
     equipment: -fm.equipment * months.length,
     medical: -expectedMedical() * share,
+    // P-08: erwartete Kosten der Ereignisse (Reparaturen, Strafen …) nach Größe des Vereins
+    admin: -revenueOf(club) * EVT.PLAN_SHARE * share,
     license: -(fm.license * months.length + (homes + poHome) * refereePerGame(world, clubId)),
     office: -fm.office * months.length,
     marketing: -fm.marketing * months.length,

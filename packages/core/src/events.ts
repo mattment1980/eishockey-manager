@@ -4,7 +4,7 @@ import { vipMood } from './venue/effects.ts';
 import { fixturesOfClub } from './leagues.ts';
 import type { MatchResult } from './engine/types.ts';
 import type { LedgerCategory } from './economy.ts';
-import { bookExpense } from './ledger.ts';
+import { bookExpense, revenueOf } from './ledger.ts';
 import { addDays, daysBetween, hash01 } from './calendar.ts';
 import { pairKey, CHEM_START, hasTrait } from './chemistry.ts';
 import { mondayOf, gamesInWeek } from './week.ts';
@@ -308,7 +308,9 @@ export function applyEffects(world: World, clubId: string, effects: Effect[], ct
   }
   w = { ...w, clubs: w.clubs.map((c) => (c.id === clubId ? club : c)), players: changed.size ? w.players.map((p) => changed.get(p.id) ?? p) : w.players };
   if (gone.size) w = { ...w, players: w.players.filter((p) => !gone.has(p.id)) };
-  for (const e of effects) if (e.kind === 'money' && e.amount) w = bookExpense(w, clubId, e.cat, -e.amount);
+  // P-08: Beträge nach Größe des Vereins (Umsatz der Vorsaison)
+  const scale = Math.max(EVT.MONEY_MIN, Math.min(EVT.MONEY_MAX, revenueOf(club) / EVT.MONEY_REF));
+  for (const e of effects) if (e.kind === 'money' && e.amount) w = bookExpense(w, clubId, e.cat, -Math.round((e.amount * scale) / 500) * 500);
   return w;
 }
 

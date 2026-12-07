@@ -6,6 +6,13 @@
  */
 
 export const EVT = {
+  /**
+   * P-08 (Matthias 07.12.2026): Geldbeträge der Ereignisse wachsen mit der Größe des Vereins – Betrag × Umsatz der Vorsaison ÷ MONEY_REF,
+   * begrenzt MONEY_MIN–MONEY_MAX (vorher fester Betrag: in Liga 3 1,6 % des Umsatzes, in Liga 1 0,2 %). Spanne REF 2–6 Mio.
+   */
+  MONEY_REF: 4_000_000, MONEY_MIN: 0.3, MONEY_MAX: 3,
+  /** Erwartete Nettokosten der Ereignisse je Saison als Anteil am Umsatz – fließen in die Planung (Etat, Saisonkalkulation). Spanne 0–0,02 */
+  PLAN_SHARE: 0.008,
   /** Abstand zwischen Zufallsereignissen in Tagen (frühestens / spätestens) */
   MIN_GAP: 12,
   MAX_GAP: 24,

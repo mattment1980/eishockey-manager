@@ -148,7 +148,8 @@ function aiRound(world: World): World {
     let pool: Player[] | null = null;
     let added = 0;
     for (const g of ['G', 'D', 'F'] as const) {
-      let missing = TARGET[g] - count(g);
+      // P-08: ohne freien Rahmen nur bis zur Mindestbesetzung auffüllen
+      let missing = (budget <= 0 ? AI_MONEY.CUT_KEEP[g] : TARGET[g]) - count(g);
       // Vereine mit freiem Gehaltsrahmen rüsten in der Kaderplanung auf: ein deutlich besserer Spieler als ihr schwächster
       const weakest = Math.min(...roster.filter((p) => group(p.position) === g).map(overall), 999);
       // auch während der Saison (dann nur Vereinslose, siehe Filter unten) – sonst bleibt freies Geld bis zum Sommer liegen

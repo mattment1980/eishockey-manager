@@ -293,8 +293,8 @@ export const BACKER = {
 
 /** Etat aus erwarteten Einnahmen (economy.ts beginSeasonFinances) */
 export const BUDGET_PLAN = {
-  /** Zielergebnis als Anteil der erwarteten Einnahmen (Etat = Einnahmen × (1 − Ziel)). Spanne 0–0,05; W-10 (01.12.2026) 0,01 → 0 (Puffer und Notbremse heben den Schnitt) */
-  TARGET: 0,
+  /** Zielergebnis als Anteil der erwarteten Einnahmen (Etat = Einnahmen × (1 − Ziel)). Spanne 0–0,05; W-10 (01.12.2026) 0,01 → 0; P-08 (Matthias 07.12.2026) 0 → 0,02 – Grundsatz „schwarze Null, im Mittel 2 %“, kleine Vereine lagen bei Plan 0 % im Ist bei −3 % */
+  TARGET: 0.02,
   /** Verwaltung & Betrieb mindestens dieser Anteil am Etat (sonst: Etat − Gehälter − Halle − Reisen). Spanne 0,08–0,18 */
   ADMIN_SHARE: 0.12,
   /** Gehaltsrahmen (Spieler, Nebenleistungen, Staff) = Etat − Verwaltung − Halle − Reisen, aber höchstens dieser Anteil am Etat */
@@ -306,7 +306,7 @@ export const BUDGET_PLAN = {
    * vom Kontostand über SURPLUS_RESERVE × erwartete Einnahmen fließt SURPLUS_SHARE in den Etat der neuen Saison.
    * Gilt ab der zweiten Saison für alle Vereine. Spanne SHARE 0–1, RESERVE 0–0,2
    */
-  SURPLUS_SHARE: 0.5, SURPLUS_RESERVE: 0.05,
+  SURPLUS_SHARE: 0.5, SURPLUS_RESERVE: 0.1,
   /**
    * Vorsicht bei Playoff-Einnahmen (W-07): Der Etat rechnet nur diesen Anteil der erwarteten Playoff-Einnahmen ein – wer früh ausscheidet,
    * rutscht nicht gleich ins Minus; was mehr hereinkommt, fließt über SURPLUS_* im Folgejahr in den Etat. Spanne 0,4–1
@@ -316,5 +316,5 @@ export const BUDGET_PLAN = {
    * Puffer bei dünner Kasse (W-10, 01.12.2026): Kontostand unter RESERVE_FROM × erwartete Einnahmen → Zielergebnis RESERVE_TARGET statt TARGET.
    * Ergebnisse streuen je Saison stark (10 %-Wert ≈ −12 % der Einnahmen); wer kein Polster hat, plant vorsichtiger. Spanne FROM 0–0,2, TARGET 0,02–0,08
    */
-  RESERVE_FROM: 0.1, RESERVE_TARGET: 0.03,
+  RESERVE_FROM: 0.1, RESERVE_TARGET: 0.05,
 };

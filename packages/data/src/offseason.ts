@@ -284,7 +284,8 @@ function runMilestone(world: World): World {
     w = finishVenueBuilds(w, target);
     if (ph.id === 'review') {
       // Halle (S-02a): KI-Vereine planen ihren Ausbau nach der Vorsaison (Zuschauer, Schlangen, Geld)
-      w = aiVenueSummer(w);
+      // P-08: Eigenmittel nur aus dem, was nach der nächsten Saison (Personal mindestens im heutigen Rahmen) über der Reserve bleibt
+      w = aiVenueSummer(w, (x, c) => nextSeasonOutlook(x, c, Math.max(payrollFor(x, c.id, x.season + 1), c.finances.salaryBudget)));
       // Saisonfinale: Ehrungen geben Moral, die Fanwahl wird spätestens jetzt ausgezählt
       w = applyAwardsMorale(w);
       if (human) w = countFanVote(w, human.id);
