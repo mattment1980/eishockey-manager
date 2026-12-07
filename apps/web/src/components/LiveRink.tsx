@@ -49,6 +49,8 @@ const K_PLAYER = 3.2; // Nachführung in der Szene (pro echter Sekunde)
 /** Höchsttempo eines Spielers in der Szene (Einheiten je echter Sekunde bei Tempo Normal) – keine springenden Spieler */
 const V_SCENE = 42;
 const K_PUCK = 6;
+/** Tempo der gespielten Scheibe (Einheiten je Sekunde): Pass, frei gespielt (Schuss, Einwurf, Abpraller) */
+const V_PASS = 95, V_FREE = 120;
 const ease = (p: number) => (p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2);
 
 /** Drittel, in dem gespielt wird, und wer die Scheibe hat */
@@ -75,6 +77,8 @@ export function LiveRink({ result, now, sides, colors, byId, run, caption }: Pro
   const puck = useRef<Pt>([100, 42.5]);
   const frame = useRef<RinkFrame | null>(null);
   const beat = useRef<{ i: number; p: number } | null>(null);
+  /** Scheibe in der Szene: an wessen Schläger sie gerade klebt */
+  const pk = useRef<{ stuck: string | null }>({ stuck: null });
   const [, redraw] = useState(0);
 
   useEffect(() => {
@@ -108,14 +112,30 @@ export function LiveRink({ result, now, sides, colors, byId, run, caption }: Pro
           d.y += dy * k;
           d.op = Math.min(1, d.op + dt * 2.5);
         }
-        const p = ease(Math.min(1, b.p * 1.25));
-        const cd = B.carrier ? dots.current.get(B.carrier) : undefined;
-        // Scheibe beim Führenden (am Schläger, leicht vor ihm), sonst unterwegs zwischen Start und Ziel
-        const target: Pt = cd && !cd.gone && b.p > 0.35
-          ? [cd.x + (r.scene.side === 0 ? 1.6 : -1.6), cd.y + 0.8]
-          : [B.puck[0][0] + (B.puck[1][0] - B.puck[0][0]) * p, B.puck[0][1] + (B.puck[1][1] - B.puck[0][1]) * p];
-        if (fresh) puck.current = target;
-        else { const k = 1 - Math.exp(-dt * K_PUCK * 2); puck.current = [puck.current[0] + (target[0] - puck.current[0]) * k, puck.current[1] + (target[1] - puck.current[1]) * k]; }
+        // Scheibe: klebt am Schläger des Führenden; ein Pass fliegt zum Empfänger (wo immer er gerade ist);
+        // frei gespielt (Schuss, Einwurf, Bully) ist sie schnell am Ziel und liegt dann still – nie gleitet sie allein über das Eis
+        const P = pk.current;
+        if (fresh) { puck.current = [...B.puck[0]]; P.stuck = null; }
+        const off = r.scene.side === 0 ? 1.6 : -1.6;
+        const live = (id?: string | null) => { const d = id ? dots.current.get(id) : undefined; return d && !d.gone ? d : undefined; };
+        const stick = (d: Dot): Pt => [d.x + off, d.y + 0.8];
+        const cd = live(B.carrier), td = live(B.to);
+        // gespielte Scheibe: zügig und gleichmäßig zum Ziel, dort liegt sie bzw. ist sie angenommen
+        const fly = (to: Pt, v: number) => {
+          const dx = to[0] - puck.current[0], dy = to[1] - puck.current[1], l = Math.hypot(dx, dy), st = v * dt / Math.max(0.25, r.factor);
+          puck.current = l <= st ? to : [puck.current[0] + dx / l * st, puck.current[1] + dy / l * st];
+          return l <= st;
+        };
+        if (td) {
+          if (P.stuck === B.to || fly(stick(td), V_PASS)) { P.stuck = B.to!; puck.current = stick(td); }
+        } else if (cd) {
+          const s = stick(cd);
+          if (P.stuck === B.carrier || Math.hypot(s[0] - puck.current[0], s[1] - puck.current[1]) < 3.5) { P.stuck = B.carrier; puck.current = s; }
+          else if (b.p > 0.55 && fly(s, V_PASS)) P.stuck = B.carrier;
+        } else {
+          P.stuck = null;
+          fly(B.puck[1], V_FREE);
+        }
       } else {
         beat.current = null;
         const k = 1 - Math.exp(-dt * K_PUCK);

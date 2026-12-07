@@ -27,6 +27,8 @@ export interface ChoreoBeat {
   puck: [Pt, Pt];
   carrier: string | null;
   flash?: 'goal';
+  /** Pass: Empfänger (die Scheibe fliegt zu seinem aktuellen Punkt) */
+  to?: string;
 }
 
 type Role = 'A' | 'G' | 'M';
@@ -106,17 +108,22 @@ export class Choreo {
       const id = roles[r], p = k[r];
       if (id && p) next.set(id, clampPt(this.fy(p, flip)));
     }
-    let carrier: string | null = null, puckTo: Pt;
+    let carrier: string | null = null, puckTo: Pt, to: string | undefined;
     if (typeof k.p === 'string') {
-      carrier = roles[k.p] ?? null;
-      puckTo = carrier ? next.get(carrier)! : this.puck;
+      const holder = roles[k.p] ?? null;
+      puckTo = holder ? next.get(holder)! : this.puck;
+      // Wechsel des Halters = Pass: die Scheibe fliegt zum Empfänger
+      if (holder && this.carrier && holder !== this.carrier && this.beats.length) to = holder;
+      else carrier = holder;
     } else puckTo = clampPt(this.fy(k.p, flip));
     this.formation(next, puckTo, new Set(Object.values(roles).filter(Boolean) as string[]));
-    this.push(text, sub, ms, next, puckTo, carrier, flash);
+    this.push(text, sub, ms, next, puckTo, carrier, flash, to);
   }
 
   /** Takt anhängen; dauert so lange, wie die Rollen für ihren Weg brauchen (Tempolimit), höchstens +70 % */
-  private push(text: string, sub: boolean, ms: number, next: Map<string, Pt>, puckTo: Pt, carrier: string | null, flash?: 'goal') {
+  private push(text: string, sub: boolean, ms: number, next: Map<string, Pt>, puckTo: Pt, carrier: string | null, flash?: 'goal', to?: string) {
+    // erstes Bild der Zeitlupe: alle stehen sofort an ihren Plätzen (die Punkte blenden dort ein)
+    if (!this.beats.length) { this.pos = new Map(next); this.puck = puckTo; }
     let need = 0;
     for (const [id, p] of next) {
       const q = this.pos.get(id);
@@ -125,8 +132,8 @@ export class Choreo {
     const dur = Math.min(ms * 1.5, Math.max(ms, need));
     const targets = new Map<string, Pt>();
     for (const [id, p] of next) targets.set(id, this.world(p));
-    this.beats.push({ text, sub, ms: Math.round(dur), targets, puck: [this.world(this.puck), this.world(puckTo)], carrier, flash });
-    this.pos = next; this.puck = puckTo; this.carrier = carrier;
+    this.beats.push({ text, sub, ms: Math.round(dur), targets, puck: [this.world(this.puck), this.world(puckTo)], carrier, flash, to });
+    this.pos = next; this.puck = puckTo; this.carrier = carrier ?? to ?? null;
   }
 
   /**
@@ -177,20 +184,22 @@ export class Choreo {
   // ------------------------------------------------------------------ Bausteine ohne Katalog
 
   /** Pass vom aktuellen Scheibenführer zu `to`, der dabei an `spot` läuft (Anspiel, Annahme) */
-  pass(text: string, from: string | null, to: string, spot: Pt, ms: number) {
+  pass(text: string, from: string | null, to: string, spot: Pt, ms: number, sub = false) {
     const s = this.near(spot);
     const next = new Map(this.pos);
     const busy = new Set([to, ...(from ? [from] : [])]);
     // 1. Anspielstation löst sich, Scheibe unterwegs
     next.set(to, lerp(this.pos.get(to) ?? s, s, 0.7));
     this.formation(next, s, busy);
-    this.push(text, false, ms * 0.55, next, s, null);
+    this.push(text, sub, ms * 0.55, next, s, null, undefined, to);
     // 2. Annahme
     const n2 = new Map(this.pos);
     n2.set(to, s);
     this.formation(n2, s, busy);
     this.push(text, true, ms * 0.45, n2, s, to);
   }
+  /** wer die Scheibe gerade führt */
+  get holder(): string | null { return this.carrier; }
   /** Schütze fährt an seinen Platz (ohne Pass) */
   carry(text: string, who: string, spot: Pt, ms: number) {
     const s = this.near(spot);
@@ -277,7 +286,13 @@ export function choreograph(slow: SlowBeat[], a: Side, players: ChoreoPlayer[], 
       // ohne Pass und ohne Abpraller fährt der Schütze selbst an seinen Platz (Teil des Schuss-Satzes)
       const prev = sbs[i - 1]?.kind;
       let lead = false;
-      if (prev !== 'pass' && prev !== 'nachschuss') { c.carry(sb.text, shooter, W(a, shot.spot), 700); lead = true; }
+      if (prev !== 'pass' && prev !== 'nachschuss') {
+        // Führt ein Mitspieler die Scheibe, spielt er sie dem Schützen zu (Doppelpass, wenn der Schütze sie vorher abgegeben hat)
+        const h = c.holder;
+        if (h && h !== shooter && players.find((p) => p.id === h)?.side === a) c.pass(sb.text, h, shooter, W(a, shot.spot), 900);
+        else c.carry(sb.text, shooter, W(a, shot.spot), 700);
+        lead = true;
+      }
       const result = res?.scene ?? shot.result;
       c.shot(sb.text, res?.text ?? '', shooter, goalieOf(players, a), result === 'geblockt' ? sb.opp : undefined,
         result, CHOREO_MS.schuss, result === 'tor' ? CHOREO_MS.tor : CHOREO_MS.ausgang, lead);

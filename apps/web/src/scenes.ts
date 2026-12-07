@@ -25,6 +25,8 @@ export interface Beat {
   flash?: 'goal';
   /** Fortsetzung des vorigen Satzes (Spielzug mit mehreren Schlüsselbildern): kein neuer Satz in der Liste */
   sub?: boolean;
+  /** Pass: wer die Scheibe bekommt – sie fliegt zu seinem Punkt, wo immer er gerade ist */
+  to?: string;
 }
 export interface Scene {
   /** Zeitpunkt des Ereignisses (Spielsekunde); die Uhr hält kurz davor an */
