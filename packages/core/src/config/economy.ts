@@ -169,6 +169,8 @@ export const AI_MONEY = {
    * Mindestbesetzung CUT_KEEP bleibt. Nur September bis Februar. Spanne CUT_FROM 0,02–0,1, RELEASE_FEE 0,3–0,8
    */
   CUT_FROM: 0.04, CUT_MAX: 2, RELEASE_FEE: 0.5, CUT_KEEP: { F: 13, D: 8, G: 2 },
+  /** P-08 (Matthias 07.12.2026): Saisonbeginn – höchstens so viele Auflösungen je Verein, bis die Gehälter in den neuen Rahmen passen (data/transition.ts shedToFrame). Spanne 2–10 */
+  SHED_MAX: 6,
   /**
    * Reserve (P-08, Matthias 07.12.2026): Polster als Anteil am Umsatz der Vorsaison je Vereinstyp. Aufschläge auf den Marktpreis,
    * Aufrüsten und der Nachwuchs-Mindestbetrag nur aus Geld über der Reserve (Hochrechnung des Kontostands zum Saisonende). Spanne 0–0,3

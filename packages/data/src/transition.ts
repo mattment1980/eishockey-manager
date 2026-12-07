@@ -2,14 +2,14 @@ import type { World, Player, News, Position } from '@ehm/schema';
 import { makeContract, EMPTY_MARKET } from '@ehm/schema';
 import {
   Rng, overall, toDisplay, ageOn, beginSeason, seedChemistry, refreshLineup, standardTerms, contractCost, TARGET,
-  dedupeRosterFaces, PROMOTION, regionOf, restructureFailures, DEBT, AI_MONEY, FREE_AGENTS, releasePlayer, releaseFee, fansChange, MARKET_VALUE, recordDeal, CONFIG, marketSalary, archiveSeason, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium, clubOf, rosterOf, YOUTH } from '@ehm/core';
+  dedupeRosterFaces, PROMOTION, regionOf, restructureFailures, DEBT, AI_MONEY, FREE_AGENTS, releasePlayer, releaseFee, fansChange, MARKET_VALUE, recordDeal, CONFIG, marketSalary, archiveSeason, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium, clubOf, rosterOf, YOUTH, payrollOf, payFactorOf, monthsLeft } from '@ehm/core';
 import type { Club, League } from '@ehm/schema';
 import { NEWCOMER_CITIES, NEWCOMER_COLORS, NEWCOMER_NICKS, REAL_COMBOS, STRONG_IMPORTS, FRESH_LEVELS } from './leagueSystem.ts';
 import { namesInUse, WorldGenerator, ensureStaff, fitClubsToMoney } from './generator.ts';
 import { IMPORT_ORIGINS } from './names.ts';
 import { posGroup } from '@ehm/core';
 import { isHuman, humanClubIds } from '@ehm/core';
-import { updateClub, updatePlayer } from '@ehm/core';
+import { updateClub, updatePlayer, addNews } from '@ehm/core';
 
 const group = posGroup;
 const isImport = (p: Player) => !p.nationalities.includes('DE');
@@ -410,11 +410,58 @@ function startNewSeason(t: Transition, w: World): World {
   // Neue Vereine aus der Regionalliga: Startverträge in ihren Gehaltsrahmen einpassen (wie beim Weltaufbau)
   const newClubs = new Set(w.clubs.filter((c) => !world.clubs.some((x) => x.id === c.id)).map((c) => c.id));
   const started = beginSeason(w, w.seed + next);
-  const fitted = newClubs.size ? fitClubsToMoney(started, newClubs) : started;
+  const fitted0 = newClubs.size ? fitClubsToMoney(started, newClubs) : started;
+  // P-08 (Matthias 07.12.2026, Ausgabenmanagement unten): mit dem Rahmen der neuen Saison das Personal anpassen
+  const fitted = shedToFrame(t, fitted0);
   // P-08: Gehälter entstehen monatlich auf dem Gehaltsmarkt (market/pricing.ts) – kein Preis-Index je Liga, kein Knappheitsfenster mehr
   // G-08: keine doppelten Gesichter im selben Kader (Neue passen sich an)
   void human;
   return dedupeRosterFaces({ ...fitted, offseason: null });
+}
+
+/**
+ * Abgeben bis der Rahmen passt (P-08, Matthias 07.12.2026): Nach der Planung der neuen Saison prüft jeder KI-Verein, ob seine Gehälter
+ * über dem neuen Gehaltsrahmen liegen. Dann löst er Verträge mit dem schlechtesten Preis-Leistungs-Verhältnis auf (Abfindung RELEASE_FEE);
+ * liegt die Positionsgruppe schon auf der Mindestbesetzung (CUT_KEEP), rückt ein eigener Nachwuchsspieler zum Fördervertrag nach.
+ * Nur wenn das Geld spart (Restkosten − Abfindung > Fördervertrag), nur Spieler aus der Vorsaison. Höchstens SHED_MAX Schritte je Verein.
+ */
+function shedToFrame(t: Transition, w0: World): World {
+  const { rng, gen, next, human, date, world } = t;
+  // nur Spieler, die schon in der Vorsaison im Verein waren – Neuzugänge werden nicht gleich wieder abgegeben
+  const before = new Map(world.players.map((p) => [p.id, p.contract?.clubId]));
+  let w = w0;
+  for (const club0 of w0.clubs) {
+    if (!club0.matchplan || human.has(club0.id) || club0.controller.type !== 'ai') continue;
+    const frame = club0.finances.salaryBudget;
+    const total = (x: World) => { const p = payrollOf(x, club0.id); return p.players + p.perks + p.staff; };
+    let changed = false;
+    for (let k = 0; k < AI_MONEY.SHED_MAX && total(w) > frame; k++) {
+      const roster = rosterOf(w, club0.id).filter((p) => !p.nextContract && before.get(p.id) === club0.id);
+      const count = (g: 'F' | 'D' | 'G') => rosterOf(w, club0.id).filter((p) => group(p.position) === g).length;
+      const pf = payFactorOf(w, club0.id);
+      const pick = roster
+        .map((p) => {
+          const replace = count(group(p.position)) <= AI_MONEY.CUT_KEEP[group(p.position)];
+          const saving = (contractCost(p.contract!) / 12) * monthsLeft(w, p) - releaseFee(w, p) - (replace ? YOUTH.SALARY : 0);
+          return { p, replace, saving, value: overall(p) - p.contract!.salary / (4000 * pf) };
+        })
+        .filter((x) => x.saving > 0 && x.p.contract!.salary > YOUTH.SALARY * 1.5)
+        .sort((a, b) => a.value - b.value)[0];
+      if (!pick) break;
+      w = releasePlayer(w, club0.id, pick.p.id);
+      if (pick.replace) {
+        const g = group(pick.p.position);
+        const pos: Position = g === 'G' ? 'G' : g === 'D' ? (rng.chance(0.5) ? 'LD' : 'RD') : rng.pick(['C', 'LW', 'RW'] as Position[]);
+        const y = gen.generatePlayer({ position: pos, quality: 78 + rng.normal(0, 5), age: rng.int(18, 20), nationality: 'DE', clubId: club0.id, role: 'prospect' });
+        y.contract = makeContract({ clubId: club0.id, salary: YOUTH.SALARY, untilSeason: next + 1, role: 'prospect' });
+        w = { ...w, players: [...w.players, y] };
+      }
+      w = addNews(w, { date, kind: 'info', mine: false, topic: 'market.league', text: `${club0.name} löst aus Kostengründen den Vertrag mit ${pick.p.firstName} ${pick.p.lastName} auf.` });
+      changed = true;
+    }
+    if (changed) w = refreshLineup(w, club0.id);
+  }
+  return w;
 }
 
 /**
