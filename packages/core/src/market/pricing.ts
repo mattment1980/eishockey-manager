@@ -113,13 +113,17 @@ export function salaryMarketMonth(world: World): World {
   }
   const asking: Record<string, number> = {};
   const gone = new Set<string>();
+  // Wer (z. B. nach einer Vertragsauflösung) noch in einer Aufstellung steht, bleibt bis zur nächsten Aufstellung im Markt
+  const lined = new Set<string>();
+  const walk = (x: unknown) => { if (typeof x === 'string') lined.add(x); else if (Array.isArray(x)) x.forEach(walk); else if (x && typeof x === 'object') Object.values(x).forEach(walk); };
+  for (const c of w.clubs) if (c.matchplan) walk(c.matchplan);
   for (const p of w.players) {
     if (p.contract || p.nextContract || p.youth || p.tryout) continue;
     const cur = w.market.asking?.[p.id] ?? 1;
     if (withOffer.has(p.id)) { if (cur < 1) asking[p.id] = cur; continue; }
     const ref = marketPrice(w, p);
     const floor = Math.min(1, Math.max(SM.FLOOR, isImportDE(p) ? abroadPrice(w, toDisplay(overall(p))) / Math.max(1, ref) : 0));
-    if (cur <= floor + 1e-9 && ageOn(p.birthDate, w.date) >= SM.LEAVE_FROM_AGE) { gone.add(p.id); continue; }
+    if (cur <= floor + 1e-9 && ageOn(p.birthDate, w.date) >= SM.LEAVE_FROM_AGE && !lined.has(p.id)) { gone.add(p.id); continue; }
     const low = lowEnd[group(p.position)];
     const drop = low !== undefined && toDisplay(overall(p)) < low ? SM.EARLY_EXIT_DROP : SM.ASK_DROP;
     asking[p.id] = Math.round(Math.max(floor, cur - drop) * 1000) / 1000;
