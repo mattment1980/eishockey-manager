@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-07). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-06, K-09, I-34, B-03, A-18, O-25, T-08.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-06, K-09, I-35, B-03, A-18, O-25, T-08.
 
 ## Releases
 
@@ -14,13 +14,7 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
 
 ### Now
 
-- **P-05** Kleinigkeiten 2 (Sammelpaket, ab 5–6 Themen ein Zweig, ein Deploy) · M · A ▶ — B-01, B-02, A-01, A-02 umsetzen, prüfen, Deploy (Matthias 07.12.2026) *(Claude)*
-  - **B-01** Saisonwechsel: Meldung „Neu dabei: … steigt aus der Regionalliga auf“ geht verloren · S · A — in P-05 beheben (applyLeagueMoves in data/transition.ts) *(Claude)*
-  - **A-01** exitTalks.ts hält eigene Kopie der erwarteten Eiszeiten – auf MORALE.EXPECTED_TOI umstellen · S · A — in P-05 *(Claude)*
-  - **A-02** Fehlermeldungen der Eingaben (runCommand) in der Oberfläche anzeigen statt still verwerfen · S · A — in P-05 *(Claude)*
-  - **B-02** Regionen der 2. Liga: REGION_L2 nutzt noch alte Kürzel (OST, FAL …), daher gelten alle Vereine der 2. Liga als Süd – Kassel, Krefeld, Rostock, Erfurt und Halle steigen in die Oberliga Süd ab · S · A — in P-05 beheben: REGION_L2 auf die aktuellen Kürzel, Test auf vollständige Zuordnung *(Claude)*
-  - **A-13** Kosmetik Trikotvorstellung: je Design (klassisch, modern, retro) 15 Trikotbilder; bei der Wahl in der Sommerpause zeigt jede Option ein Bild, je Saison und Verein fest ausgewählt · S · B ✔ — – *(Claude)*
-  - **A-15** Kosmetik Vereinslogos: eigene Logos für die 54 festen Vereine statt des gebauten Wappens; gebautes Wappen bleibt für Aufsteiger aus der Regionalliga und geänderte Namen/Farben · S · B ✔ — – *(Claude)*
+*– leer –*
 
 ### Next
 
@@ -34,7 +28,7 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
 
 Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht direkt in die Umsetzung; Konzept nur bei Änderungen an Engine oder Oberfläche.
 
-- **T-01** Balancing Block 0–1c: Kennzahl Jahresüberschuss, Spielberechnung (Tore, Kantersiege, Torhüter, Liga 2/3), Taktik-Paarungen · L · A ▶ — K-08 gebaut und im Spiel geeicht (docs/engine-k08.md); nach dem Deploy: Kalibrierung Wirtschaft/Saison mit neuer Engine (simlab eichen, Bestätigung 8×15), dann A-11 *(Claude (Kalibrierung))*
+- **T-01** Balancing Block 0–1c: Kennzahl Jahresüberschuss, Spielberechnung (Tore, Kantersiege, Torhüter, Liga 2/3), Taktik-Paarungen · L · A ▶ — Würfeltabelle auf K-08 geeicht (07.12.2026: +1 Stärkepunkt L1/L2/L3 66,5/66,2/65,2 % Heimsieg); als Nächstes Wirtschaft/Saison sichten (3×6), dann Bestätigung 8×15, dann A-11 *(Claude (Kalibrierung))*
   - **O-06** Liga 1 zu torreich und zu einseitig (6,13 Tore statt 5,78; 10+ Tore 10,6 %) · A ✓ — umgesetzt auf balancing-runde (SCORE_EFFECT_LEAD 0,35, MISS_BASE 0,33, BLOWOUT 0,5/0,3, DAY_FORM_SD 0,11); bestätigt 8×15: Tore 5,64/5,81/5,77, Ein-Tor-Spiele 42 %; mit Block 1c erneut prüfen *(Claude (Kalibrierung))*
   - **O-07** Kennzahl Jahresüberschuss ohne Sommerbuchungen (1–2 Prozentpunkte zu hoch) · A ✓ — umgesetzt auf balancing-runde (Abschlussbilanz); Jahresüberschuss 2,3/1,7/0,9 % – geht mit T-01 online *(Claude (Kalibrierung))*
   - **O-08** Torhüterstärke wirkt über xG hinaus nur schwach · S · A — Fangquote nach Stärke bei gleichem xG messen *(Claude (Kalibrierung))*
@@ -111,6 +105,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 | I-09 | Sponsoren mit Bedingungen | B | M | neu | bei Paketplanung nach T-03 einordnen | Matthias |  | W-06 |
 | I-11 | Grafik: Wappen-Upload, Trikot-Vorlagen, Porträts in Listen, Sommerpause-Seiten, Datenwerkstatt | B | M | neu | bei Paketplanung nach T-03 einordnen | Matthias |  | G-04 |
 | I-30 | Große Strafen im Spiel: 5-Minuten-Strafen, Spieldauer-Disziplinarstrafen (5 + Spieldauer), Sperren für Folgespiele; zusammen mit Verletzungen im Spiel | B |  | neu | bei Gelegenheit mit Verletzungen im Spiel als Konzept angehen (nach K-08) | Matthias |  |  |
+| I-34 | Exit-Gespräche: Saisonstatistik des Spielers im Gespräch (Punkte, +/-, Corsi, Notenschnitt …) und Selbsteinschätzung des Spielers (Diva sieht sich besser, Talent mit mittelmäßiger Saison erwartet mehr von sich); je besser die Antwort die Selbsteinschätzung trifft, desto mehr Motivation, sonst Demotivation | B? | M | neu | Triage mit Matthias; dann Konzept (Selbsteinschätzung aus Leistung, Potenzial und Charakterzügen; Wirkung auf Moral; Anzeige der Statistik) | Matthias |  |  |
 
 ### Prio C
 
@@ -152,6 +147,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 | Kennung | Titel | Prio | Größe | Status | Nächster Schritt | Wer | Blockiert | alt |
 |---|---|---|---|---|---|---|---|---|
 | A-16 | Oberfläche für Taktik je Sturmreihe (Matchplan.lineTactics: Angriffs- und Abwehrform je Reihe) und Anzeige des Spielertyps im Kader/Profil | B? | M | neu | Entwurf mit Matthias (Aufstellung: Auswahl je Reihe, nur beherrschte Taktiken); Engine liest das Feld schon | Claude | Matthias |  |
+| I-34 | Exit-Gespräche: Saisonstatistik des Spielers im Gespräch (Punkte, +/-, Corsi, Notenschnitt …) und Selbsteinschätzung des Spielers (Diva sieht sich besser, Talent mit mittelmäßiger Saison erwartet mehr von sich); je besser die Antwort die Selbsteinschätzung trifft, desto mehr Motivation, sonst Demotivation | B? | M | neu | Triage mit Matthias; dann Konzept (Selbsteinschätzung aus Leistung, Potenzial und Charakterzügen; Wirkung auf Moral; Anzeige der Statistik) | Matthias |  |  |
 | A-03 | Stadtbilder für die 26 Oberliga-Städte (bis dahin Typ-Bilder) | C | S | neu | zurückgestellt (Matthias 06.12.2026), aus P-05 genommen; Einbau, sobald Bilder da | Claude | Matthias | G-07 |
 | A-05 | Sound-Paket 2 | C | S | neu | Sounds erzeugen (zurückgestellt; Liste und Prompts erst auf Zuruf); Einbau über sound.ts | Matthias | Matthias | G-03 |
 | I-33 | Sound bei Momentum-Phasen und Auszeiten im Live-Spiel (Rest von I-31) | C? | S | neu | Sounds auswählen (Projekt sound-liste.md), dann in web/sound.ts anbinden | Matthias |  |  |
@@ -162,3 +158,4 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 - **P-02** Aufräum-Block nach Architektur-Review 4 (2026-12-04)
 - **P-03** Simulationsumgebung (pnpm simlab), Lieferungen 1–6 (2026-12-04)
 - **P-04** Kleinigkeiten 1 (2026-12-04)
+- **P-05** Kleinigkeiten 2 (Sammelpaket, ab 5–6 Themen ein Zweig, ein Deploy) (2026-12-07)

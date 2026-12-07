@@ -23,6 +23,8 @@ export const MORALE = {
   DRIFT_NO_COACH: 0.025,
   /** Weniger Eiszeit als erwartet: Moral je Minute unter (Erwartung − TOI_GRACE), höchstens TOI_MAX je Spiel (× Diva, ÷ Teamplayer) */
   TOI_GRACE: 2, TOI_PER_MIN: 0.4, TOI_MAX: 3,
+  /** Exit-Gespräch: Spieler fühlt sich übergangen, wenn seine Ø-Eiszeit so viele Minuten unter EXPECTED_TOI liegt (2–5) */
+  EXIT_TOI_SHORT: 3,
 };
 
 /** Reihenchemie (0–100) */

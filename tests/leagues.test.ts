@@ -5,6 +5,7 @@ import { WorldSchema } from '@ehm/schema';
 import * as core from '@ehm/core';
 import { phasedByLevel, PROMOTION } from '@ehm/core';
 import { generateWorld, advanceOffseason, offseasonPhase } from '@ehm/data';
+import { REGION_L2 } from '../packages/data/src/leagueSystem.ts';
 
 const base = generateWorld(2031);
 // Eine komplette Saison aller Ligen (einmal für alle Tests)
@@ -18,6 +19,11 @@ describe('Ligensystem', () => {
     expect([count('de-1'), count('de-2'), count('de-3n'), count('de-3s')]).toEqual([14, 14, 12, 14]);
     expect(base.clubs.filter((c) => c.leagueId === 'de-3n').every((c) => c.region === 'north')).toBe(true);
     expect(base.clubs.filter((c) => c.leagueId === 'de-3s').every((c) => c.region === 'south')).toBe(true);
+    // B-02: jeder Verein der 2. Liga hat seine Region aus REGION_L2 (Ost und Mitte nach Norden, nicht alle in den Süden)
+    const l2 = base.clubs.filter((c) => c.leagueId === 'de-2');
+    for (const c of l2) expect(Object.keys(REGION_L2), c.shortName).toContain(c.shortName);
+    expect(l2.find((c) => c.shortName === 'KAS')?.region).toBe('north');
+    expect(l2.find((c) => c.shortName === 'ROS')?.region).toBe('south');
     // Stärke fällt mit der Ligastufe
     const byId = new Map(base.players.map((p) => [p.id, p]));
     const avg = (lv: number) => {
@@ -65,6 +71,8 @@ describe('Ligensystem', () => {
       expect(w.players.some((p) => p.contract?.clubId === id)).toBe(false);
     }
     expect(w.competitions.length).toBe(3);
+    // B-01: die Meldung über Aufsteiger aus der Regionalliga kommt an
+    expect(w.market.news.some((n) => n.text.startsWith('Neu dabei:'))).toBe(true);
     // Ausländerlizenzen der neuen Liga eingehalten
     for (const c of w.clubs.filter((x) => x.matchplan)) {
       const imps = w.players.filter((p) => p.contract?.clubId === c.id && !p.nationalities.includes('DE')).length;
