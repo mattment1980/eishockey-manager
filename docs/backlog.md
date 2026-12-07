@@ -154,7 +154,6 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 
 ## Erledigt (letzte Pakete, Details im CHANGELOG)
 
-- **P-01** Zeit-Paket: Tagesschritt, Sommerpause in Tagen, Sommer-Transfermarkt (Z-1 bis Z-6) (2026-12-04)
 - **P-02** Aufräum-Block nach Architektur-Review 4 (2026-12-04)
 - **P-03** Simulationsumgebung (pnpm simlab), Lieferungen 1–6 (2026-12-04)
 - **P-04** Kleinigkeiten 1 (2026-12-04)
