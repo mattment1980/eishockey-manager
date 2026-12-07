@@ -14,13 +14,7 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
 
 ### Now
 
-- **P-05** Kleinigkeiten 2 (Sammelpaket, ab 5–6 Themen ein Zweig, ein Deploy) · M · A ▶ — umgesetzt und geprüft (Zweig p05-kleinigkeiten); wartet auf Deploy von Matthias *(Claude)*
-  - **B-01** Saisonwechsel: Meldung „Neu dabei: … steigt aus der Regionalliga auf“ geht verloren · S · A ✓ — umgesetzt auf p05-kleinigkeiten; erledigt mit dem Deploy von P-05 *(Claude)*
-  - **A-01** exitTalks.ts hält eigene Kopie der erwarteten Eiszeiten – auf MORALE.EXPECTED_TOI umstellen · S · A ✓ — umgesetzt auf p05-kleinigkeiten; erledigt mit dem Deploy von P-05 *(Claude)*
-  - **A-02** Fehlermeldungen der Eingaben (runCommand) in der Oberfläche anzeigen statt still verwerfen · S · A ✓ — umgesetzt auf p05-kleinigkeiten; erledigt mit dem Deploy von P-05 *(Claude)*
-  - **B-02** Regionen der 2. Liga: REGION_L2 nutzt noch alte Kürzel (OST, FAL …), daher gelten alle Vereine der 2. Liga als Süd – Kassel, Krefeld, Rostock, Erfurt und Halle steigen in die Oberliga Süd ab · S · A ✓ — umgesetzt auf p05-kleinigkeiten; erledigt mit dem Deploy von P-05 *(Claude)*
-  - **A-13** Kosmetik Trikotvorstellung: je Design (klassisch, modern, retro) 15 Trikotbilder; bei der Wahl in der Sommerpause zeigt jede Option ein Bild, je Saison und Verein fest ausgewählt · S · B ✔ — – *(Claude)*
-  - **A-15** Kosmetik Vereinslogos: eigene Logos für die 54 festen Vereine statt des gebauten Wappens; gebautes Wappen bleibt für Aufsteiger aus der Regionalliga und geänderte Namen/Farben · S · B ✔ — – *(Claude)*
+*– leer –*
 
 ### Next
 
@@ -164,3 +158,4 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 - **P-02** Aufräum-Block nach Architektur-Review 4 (2026-12-04)
 - **P-03** Simulationsumgebung (pnpm simlab), Lieferungen 1–6 (2026-12-04)
 - **P-04** Kleinigkeiten 1 (2026-12-04)
+- **P-05** Kleinigkeiten 2 (Sammelpaket, ab 5–6 Themen ein Zweig, ein Deploy) (2026-12-07)

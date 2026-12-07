@@ -8,4 +8,3 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
-| P-05 Kleinigkeiten 2 (Opus, Cloud) | Spiellogik | P-05 | B-01, B-02, A-01, A-02; danach Würfeltabelle eichen (T-01) | `p05-kleinigkeiten` | 07.12.2026 10:10 |
