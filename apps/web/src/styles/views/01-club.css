@@ -146,7 +146,21 @@
 .stats.gl th.num, .stats.gl td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .stats.gl .gl-row { cursor: pointer; }
 .stats.gl .gl-row:hover td { background: var(--panel-2); }
-.gl-toggle { width: 1.4em; height: 1.4em; margin-right: .5em; padding: 0; line-height: 1; font-weight: 700; border-radius: 0; }
+.gl-toggle {
+  position: relative; width: 22px; height: 16px; margin-right: .55em; padding: 0; border: 0; vertical-align: -2px; cursor: pointer;
+  background: var(--panel-2); clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%); transition: background .15s;
+}
+/* Pfeil (Chevron) in Spielschrift-Optik: zeigt nach rechts, aufgeklappt nach unten */
+.gl-toggle::before {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -3px 0 0 -4px;
+  border: solid var(--text); border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform .15s, border-color .15s;
+}
+.gl-row:hover .gl-toggle { background: var(--line); }
+.gl-row.open .gl-toggle { background: var(--club); }
+.gl-row.open .gl-toggle::before { transform: rotate(45deg); margin-top: -5px; border-color: #fff; }
+.stats.gl .gl-row.open td { background: var(--panel-2); }
+.stats.gl .gl-row.open td:first-child { box-shadow: inset 3px 0 0 var(--club); }
+.stats.gl .gl-part td:first-child, .stats.gl .gl-hint td:first-child { box-shadow: inset 3px 0 0 var(--club); }
 .stats.gl .gl-hint td { padding: .2rem .75rem .3rem 2.6rem; background: var(--panel-2); }
 .stats.gl .gl-part td { background: var(--panel-2); font-size: .9em; }
 .stats.gl .gl-part td:first-child { padding-left: 2.6rem; color: var(--muted); }
