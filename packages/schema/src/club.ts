@@ -139,6 +139,8 @@ export const ClubSchema = z.object({
     carry: z.number().int().default(0),
     /** Sanierungsauflage für die genannte (neue) Saison: Gehälter müssen bis zum Saisonwechsel unter `target`;
      *  `asked` = Spieler, denen eine kostenlose Vertragsauflösung angeboten wurde */
+    /** Sanierung während der Saison (P-08): Notprogramm und Gehaltsverzicht in dieser Saison schon angestoßen */
+    rescue: z.object({ season: z.number().int(), waiverShare: z.number() }).nullable().default(null),
     restructuring: z.object({ season: z.number().int(), target: z.number().int(), asked: z.array(z.string()).default([]) }).nullable().default(null),
   }),
   seasonGoal: z.enum(['title', 'semifinal', 'quarterfinal', 'prePlayoffs', 'survival']).nullable(),

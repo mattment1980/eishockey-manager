@@ -136,6 +136,8 @@ export const ContractSchema = z.object({
   promises: z.array(PromiseSchema).default([]),
   /** Saison (Startjahr), ab der dieser Vertrag gilt */
   fromSeason: z.number().int().optional(),
+  /** Gehaltsverzicht (P-08): bis zum Ende dieser Saison um `amount` gekürzt, danach wieder voll */
+  waiver: z.object({ season: z.number().int(), amount: z.number().int() }).optional(),
 });
 export type Contract = z.infer<typeof ContractSchema>;
 

@@ -1,7 +1,7 @@
 /** P-06 Wirtschaft auf realen Daten: Umsatz als Maßstab, Mäzen mit Vermögen und Schwelle, Sanierungsfall, Jugend-Mindestbetrag */
 import { describe, expect, it } from 'vitest';
 import type { Club, World } from '@ehm/schema';
-import { budgetOverview, revenueOf, patronWealth, patronLimits, askBacker, backerOptions, openRestructuring, youthMinimum, youthBelowMinimum, academyCost, CONFIG, isHuman } from '@ehm/core';
+import { askWaiver, reserveOf, budgetOverview, revenueOf, patronWealth, patronLimits, askBacker, backerOptions, openRestructuring, youthMinimum, youthBelowMinimum, academyCost, CONFIG, isHuman } from '@ehm/core';
 import { human60, humanSeason } from './fixtures.ts';
 import { advanceOffseason, offseasonPhase } from '@ehm/data';
 
@@ -109,5 +109,20 @@ describe('A-25: Vorjahr je Kostenart', () => {
     const staff = budgetOverview(w, id).rows.find((r) => r.cat === 'staff')!;
     expect(staff.prev).toBe(h.items.staff);
     expect(staff.parts.some((p) => p.prev)).toBe(true);
+  });
+});
+
+describe('P-08: Reserve und Sanierung während der Saison', () => {
+  it('Gehaltsverzicht: Zustimmende verzichten bis Saisonende, einmal je Saison; Reserve am Umsatz', () => {
+    const w = human60();
+    const club = w.clubs.find((c) => c.matchplan && c.controller.type === 'ai')!;
+    expect(reserveOf(club)).toBeCloseTo(revenueOf(club) * CONFIG.AI_MONEY.RESERVE[club.profile], 0);
+    const before = new Map(w.players.filter((p) => p.contract?.clubId === club.id).map((p) => [p.id, p.contract!.salary]));
+    const r = askWaiver(w, club.id);
+    const after = r.world.players.filter((p) => p.contract?.clubId === club.id);
+    const cut = after.filter((p) => p.contract!.waiver);
+    expect(cut.length).toBeGreaterThan(0);
+    for (const p of cut) expect(p.contract!.salary + p.contract!.waiver!.amount).toBe(before.get(p.id));
+    expect(askWaiver(r.world, club.id).error).toBeTruthy();
   });
 });

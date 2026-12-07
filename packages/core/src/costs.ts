@@ -6,13 +6,14 @@
  * Stellschrauben: config/economy.ts COSTS.
  */
 import { policyOf } from './policy.ts';
+import { revenueOf } from './ledger.ts';
 import { posGroup } from './positions.ts';
 import { perkCost } from './market/labels.ts';
 import { STAFF_ROLE_LABEL } from './staff.ts';
 import { medicalCostFactor, awayBelowMin } from './venue/effects.ts';
 import { ROOMS } from './config/venue.ts';
 import type { Club, World } from '@ehm/schema';
-import { COSTS, E, INVEST } from './config/economy.ts';
+import { AI_MONEY, COSTS, E, INVEST } from './config/economy.ts';
 import { levelOfClub } from './leagues.ts';
 import { injuryStatus } from './injuries.ts';
 import { dealOf } from './sponsors/offers.ts';
@@ -37,7 +38,7 @@ export const socialOf = (payroll: number) => payroll * COSTS.SOCIAL;
 export const youthPerSeason = (club: Club, season?: number) => {
   const academy = academyCost(club, season ?? 0).total;
   // Strategie „Nachwuchs auf dem Minimum“ (Simulationsumgebung): kein Mindestbetrag, nur die Akademie
-  return COSTS.AI_YOUTH_FLOOR && club.controller.type !== 'human' && policyOf(club).youth !== 'min' && club.finances.balance >= 0 ? Math.max(academy, youthGuide(club)) : academy;
+  return COSTS.AI_YOUTH_FLOOR && club.controller.type !== 'human' && policyOf(club).youth !== 'min' && club.finances.balance >= revenueOf(club) * (AI_MONEY.RESERVE[club.profile] ?? 0.1) ? Math.max(academy, youthGuide(club)) : academy;
 };
 /** Richtwert der KI-Nachwuchskosten (Anteil am Umsatz × Vereinstyp × Stufe) – Planungsgröße der KI-Akademie */
 export const youthGuide = (club: Club) => youthTarget(club) * INVEST.COST[club.investments?.youth ?? 'normal'];

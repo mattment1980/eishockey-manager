@@ -101,6 +101,8 @@ function settleContracts(t: Transition): Player[] {
       contract = { ...contract, promises: contract.promises.map((x) => (x.type === 'playoffs' ? { ...x, status: 'broken' as const } : x)) };
       if (mine) say(`Versprechen gebrochen: Playoffs verpasst – ${p.firstName} ${p.lastName} ist enttäuscht.`, true);
     }
+    // P-08: Gehaltsverzicht endet mit der Saison – das volle Gehalt gilt wieder
+    if (contract?.waiver && contract.waiver.season <= old) { const { waiver, ...rest } = contract; contract = { ...rest, salary: rest.salary + waiver.amount }; }
     // Abstieg in die Regionalliga: der Spielbetrieb endet, alle Verträge enden
     if (contract && toRegional.has(contract.clubId)) contract = null;
     if (nextContract && toRegional.has(nextContract.clubId)) nextContract = null;

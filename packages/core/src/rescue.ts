@@ -1,0 +1,66 @@
+/**
+ * Sanierung während der Saison (P-08, Matthias 07.12.2026): Droht ein Verlust (Hochrechnung zum Saisonende unter −RESCUE_FROM × Umsatz),
+ * startet ein Verein einmal je Saison
+ *  - ein Notprogramm im Betrieb (Geschäftsstelle wie im Minus: Marketing sparsam, keine Läden, kein Medienteam) und
+ *  - die Bitte um Gehaltsverzicht: jeder Spieler entscheidet selbst (Moral, Treue zum Verein, Alter); wer zustimmt, verzichtet bis
+ *    Saisonende auf WAIVER_SHARE seines Gehalts (`contract.waiver`, wird zum Saisonwechsel zurückgegeben) und verliert etwas Moral.
+ * Gilt für KI-Vereine automatisch; für den Manager als Eingabe (`askWaiver`) vorbereitet.
+ */
+import type { Club, World } from '@ehm/schema';
+import { AI_MONEY } from './config/economy.ts';
+import { seasonOutlook } from './budget.ts';
+import { revenueOf } from './ledger.ts';
+import { aiBusinessChoice } from './business/ai.ts';
+import { hash01 } from './calendar.ts';
+import { ageOn } from './ratings.ts';
+import { clubOf, rosterOf } from './update.ts';
+import { addNews, myNews } from './news.ts';
+import { isHuman } from './managers.ts';
+import { fmtK } from './format.ts';
+
+/** Reserve eines Vereins (Polster) in Euro */
+export const reserveOf = (club: Club) => revenueOf(club) * (AI_MONEY.RESERVE[club.profile] ?? 0.1);
+
+/** Chance, dass ein Spieler dem Gehaltsverzicht zustimmt */
+function waiverChance(world: World, clubId: string, morale: number, age: number, youthClub: string | null): number {
+  const loyal = youthClub === clubId ? 0.15 : 0;
+  const older = age >= 30 ? 0.05 : 0;
+  return Math.max(0.05, Math.min(0.95, AI_MONEY.WAIVER_BASE + (morale - 55) / 100 + loyal + older));
+}
+
+/** Bitte um Gehaltsverzicht (Eingabe des Managers bzw. KI): einmal je Saison; Ergebnis: neue Welt und Text */
+export function askWaiver(world: World, clubId: string): { world: World; error?: string; reply: string } {
+  const club = clubOf(world, clubId);
+  if (!club) return { world, error: 'Verein unbekannt', reply: '' };
+  if (club.finances.rescue?.season === world.season && club.finances.rescue.waiverShare > 0) return { world, error: 'In dieser Saison schon um Verzicht gebeten.', reply: '' };
+  const share = AI_MONEY.WAIVER_SHARE;
+  let saved = 0, yes = 0, no = 0;
+  const ids = new Set(rosterOf(world, clubId).filter((p) => p.contract && !p.contract.waiver).map((p) => p.id));
+  const players = world.players.map((p) => {
+    if (!ids.has(p.id)) return p;
+    const ok = hash01(`verzicht:${p.id}:${world.season}`) < waiverChance(world, clubId, p.condition.morale, ageOn(p.birthDate, world.date), p.youthClub ?? null);
+    if (!ok) { no++; return p; }
+    yes++;
+    const amount = Math.round((p.contract!.salary * share) / 500) * 500;
+    saved += amount;
+    return { ...p, condition: { ...p.condition, morale: Math.max(5, p.condition.morale - AI_MONEY.WAIVER_MORALE) }, contract: { ...p.contract!, salary: p.contract!.salary - amount, waiver: { season: world.season, amount } } };
+  });
+  const rescue = { season: world.season, waiverShare: share };
+  let w: World = { ...world, players, clubs: world.clubs.map((c) => (c.id === clubId ? { ...c, finances: { ...c.finances, rescue } } : c)) };
+  const reply = `Gehaltsverzicht: ${yes} Spieler verzichten bis Saisonende auf ${Math.round(share * 100)} % (Ersparnis aufs Jahr ${fmtK(saved)}), ${no} lehnen ab.`;
+  if (isHuman(club)) w = addNews(w, myNews(w.date, reply, 'finance.restructuring'));
+  return { world: w, reply };
+}
+
+/** Monatlich (KI): bei drohendem Verlust Notprogramm im Betrieb und Gehaltsverzicht – einmal je Saison */
+export function aiRescueMonth(world: World): World {
+  let w = world;
+  for (const c of world.clubs) {
+    if (c.controller.type !== 'ai' || !c.matchplan || c.finances.rescue?.season === world.season) continue;
+    const club = clubOf(w, c.id)!;
+    if (seasonOutlook(w, club) >= -revenueOf(club) * AI_MONEY.RESCUE_FROM) continue;
+    w = { ...w, clubs: w.clubs.map((x) => (x.id === c.id ? { ...x, business: aiBusinessChoice(x, 'minus') } : x)) };
+    w = askWaiver(w, c.id).world;
+  }
+  return w;
+}

@@ -1,5 +1,4 @@
 /** Markt: Zeitablauf – Entscheidungen, KI-Markt, Versprechen */
-import { revenueOf } from '../ledger.ts';
 import { clubOf } from '../update.ts';
 import { compOf, rulesOf, payFactorOf, levelOfClub } from '../leagues.ts';
 import { placeOf } from '../stadium/demand.ts';
@@ -16,6 +15,7 @@ import { TARGET, SALARY, SALARY_MARKET } from '../config/market.ts';
 import { AI_MONEY } from '../config/economy.ts';
 import { seasonOutlook } from '../budget.ts';
 import { salaryMarketMonth } from './pricing.ts';
+import { aiRescueMonth, reserveOf } from '../rescue.ts';
 import { payrollFor } from '../restructuring.ts';
 import { AGENTS } from '../config/agents.ts';
 import { aiCostCuts, aiRosterTrim } from './release.ts';
@@ -108,13 +108,17 @@ function aiRound(world: World): World {
     // Vorsicht bei knapper Kasse: Hochrechnung unter 0 kürzt den Spielraum (Lücken lassen sich weiter mit günstigen Spielern füllen)
     const outlook = seasonOutlook(w, club);
     if (outlook < 0) budget = Math.max(Math.min(budget, 60_000), budget + outlook * AI_MONEY.SHORTFALL_FACTOR);
-    const cautious = outlook < revenueOf(club) * AI_MONEY.UPGRADE_MIN_OUTLOOK || club.finances.frozen;
+    // P-08 Reserve: Aufschläge und Aufrüsten nur aus Geld über dem Polster (Hochrechnung des Kontostands zum Saisonende)
+    const reserve = reserveOf(club);
+    const cautious = outlook < reserve || club.finances.frozen;
     const maxContract = club.finances.salaryBudget * AI_MONEY.MAX_CONTRACT_SHARE;
     const overbid = levelOfClub(w, club.id) > 1 ? AI_MONEY.OVERBID_PROMOTION : AI_MONEY.OVERBID;
     // Sanierungsfall: für die neue Saison nur bis zum Sanierungsziel verpflichten
     const rs = club.finances.restructuring;
     if (rs && rs.season === forSeason) budget = Math.min(budget, rs.target - payrollFor(w, club.id, forSeason));
-    const room = club.finances.salaryBudget > 0 ? Math.min(0.5, Math.max(0, budget / club.finances.salaryBudget)) : 0;
+    const frameRoom = club.finances.salaryBudget > 0 ? Math.min(0.5, Math.max(0, budget / club.finances.salaryBudget)) : 0;
+    // Spielraum: freier Rahmen, höchstens so viel, wie über der Reserve tatsächlich da ist
+    const room = Math.min(frameRoom, club.finances.salaryBudget > 0 ? Math.max(0, (outlook - reserve) / club.finances.salaryBudget) : 0);
     // P-08 Hebel 1: Zahlungsbereitschaft nach freiem Geld (reale Daten) – mit Spielraum bis BID_MAX über Marktpreis, sonst Marktpreis;
     // dazu Wettbewerb über das Nachbessern, wenn ein anderer Verein vorne liegt
     const factor = 1 + (cautious ? 0 : SALARY_MARKET.BID_MAX * Math.min(1, room / Math.max(0.01, SALARY_MARKET.BID_ROOM_FULL)));
@@ -236,7 +240,7 @@ function checkPromises(world: World): World {
 export function marketTick(world: World, prevDate: string): World {
   let w = world;
   // P-08: Gehaltsmarkt monatlich (Preise, Forderungen, Abgang ins Ausland) statt Knappheitsfenster und wöchentlichem Zufallsabgang
-  if (monthKey(prevDate) !== monthKey(w.date)) w = aiSurplusSpend(aiCostCuts(checkPromises(salaryMarketMonth(w))));
+  if (monthKey(prevDate) !== monthKey(w.date)) w = aiSurplusSpend(aiCostCuts(aiRescueMonth(checkPromises(salaryMarketMonth(w)))));
   if (daysBetween(w.market.lastAiRun, w.date) >= 7) w = aiRound(w);
   w = aiRosterTrim(decide(w));
   return w;
@@ -248,7 +252,7 @@ export function marketTick(world: World, prevDate: string): World {
  */
 export function marketDay(world: World, prevDate: string): World {
   let w = world;
-  if (monthKey(prevDate) !== monthKey(w.date)) w = aiSurplusSpend(aiCostCuts(checkPromises(salaryMarketMonth(w))));
+  if (monthKey(prevDate) !== monthKey(w.date)) w = aiSurplusSpend(aiCostCuts(aiRescueMonth(checkPromises(salaryMarketMonth(w)))));
   if (mondayOf(w.date) === w.date && w.market.lastAiRun !== w.date) w = aiRound(w);
   return aiRosterTrim(decide(w));
 }

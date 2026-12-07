@@ -167,6 +167,17 @@ export const AI_MONEY = {
    */
   CUT_FROM: 0.04, CUT_MAX: 2, RELEASE_FEE: 0.5, CUT_KEEP: { F: 13, D: 8, G: 2 },
   /**
+   * Reserve (P-08, Matthias 07.12.2026): Polster als Anteil am Umsatz der Vorsaison je Vereinstyp. Aufschläge auf den Marktpreis,
+   * Aufrüsten und der Nachwuchs-Mindestbetrag nur aus Geld über der Reserve (Hochrechnung des Kontostands zum Saisonende). Spanne 0–0,3
+   */
+  RESERVE: { corporate: 0.1, patron: 0.1, tradition: 0.1, development: 0.1, promoted: 0.1 } as Record<'corporate' | 'patron' | 'tradition' | 'development' | 'promoted', number>,
+  /**
+   * Sanierung während der Saison (P-08): Hochrechnung zum Saisonende unter −RESCUE_FROM × Umsatz → einmal je Saison Notprogramm im Betrieb
+   * (Geschäftsstelle wie im Minus) und Bitte um Gehaltsverzicht: jeder Spieler verzichtet bis Saisonende auf WAIVER_SHARE seines Gehalts,
+   * wenn er zustimmt (Chance WAIVER_BASE + Moral/Treue); Zustimmung kostet WAIVER_MORALE, Ablehnung nichts. Spanne WAIVER_SHARE 0,05–0,25
+   */
+  RESCUE_FROM: 0.02, WAIVER_SHARE: 0.15, WAIVER_BASE: 0.45, WAIVER_MORALE: 4,
+  /**
    * Angebot darf den freien Rahmen um diesen Anteil überschreiten (vorher fest 0,1). In Ligen mit Aufstieg 0 (S-18:
    * Aufstiegslizenz nur bis 5 % über dem Rahmen – KI-Vereine überzogen im Mittel um 0–4 %, ein Viertel um mehr als 5 %).
    */
