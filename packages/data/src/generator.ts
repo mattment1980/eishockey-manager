@@ -486,7 +486,12 @@ export function fitClubsToMoney(world: World, only?: Set<string>): World {
     const salary = Math.round((salaryOn(world.date, x, strengthPayFactor(pays, x)) * (1 + (hash01(`${p.id}:startgehalt`) * 2 - 1) * SALARY.START_SPREAD)) / 500) * 500;
     return { ...x, dev: { ...x.dev, ref: {} }, contract: { ...p.contract, salary } };
   });
-  return beginSeasonFinances(seedDevRef({ ...world, players, staff }));
+  const planned = beginSeasonFinances(seedDevRef({ ...world, players, staff }));
+  // P-08: nur die angepassten Vereine neu planen – die übrigen behalten ihre Planung (sonst ginge mit dem schon geleerten Monatsbuch
+  // der Überschuss der Vorjahre verloren, und der Etat aller Vereine fiele auf die bloßen Einnahmen zurück)
+  if (!only) return planned;
+  const before = new Map(world.clubs.map((c) => [c.id, c]));
+  return { ...planned, clubs: planned.clubs.map((c) => (only.has(c.id) ? c : before.get(c.id) ?? c)) };
 }
 
 /** Alle Spielerwerte um `d` verschieben (Kaderstärke nach Geld), Potenzial mit */

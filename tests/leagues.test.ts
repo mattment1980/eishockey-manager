@@ -56,7 +56,9 @@ describe('Ligensystem', () => {
   it('Saisonwechsel: Auf- und Abstieg, Zielgrößen bleiben, neue Vereine aus der Regionalliga', () => {
     let w = played;
     const l1 = core.compOfLeague(w, 'de-1')!, l2 = core.compOfLeague(w, 'de-2')!, ol = core.compOfLeague(w, 'de-3n')!;
-    while (offseasonPhase(w) !== null) w = advanceOffseason(w);
+    // Meldungen unterwegs mitschreiben (die Liste ist begrenzt, Vertragsmeldungen des ersten Markttags verdrängen ältere)
+    const seen = new Set<string>();
+    while (offseasonPhase(w) !== null) { w = advanceOffseason(w); for (const n of w.market.news) seen.add(n.text); }
     expect(WorldSchema.safeParse(w).success).toBe(true);
     // Aufsteiger nach der Lizenzprüfung (S-18): Meister oder Nachrücker
     expect(levelOf(w, l2.promoted || l2.champion!)).toBe(1);
@@ -72,7 +74,7 @@ describe('Ligensystem', () => {
     }
     expect(w.competitions.length).toBe(3);
     // B-01: die Meldung über Aufsteiger aus der Regionalliga kommt an
-    expect(w.market.news.some((n) => n.text.startsWith('Neu dabei:'))).toBe(true);
+    expect([...seen].some((t) => t.startsWith('Neu dabei:'))).toBe(true);
     // Ausländerlizenzen der neuen Liga eingehalten
     for (const c of w.clubs.filter((x) => x.matchplan)) {
       const imps = w.players.filter((p) => p.contract?.clubId === c.id && !p.nationalities.includes('DE')).length;
