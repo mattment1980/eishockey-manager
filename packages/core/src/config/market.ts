@@ -188,6 +188,20 @@ export const SALARY_MARKET = {
   ASK_DROP: 0.05, FLOOR: 0.8,
   /** Erst ab diesem Alter verlassen Vereinslose am Bodenwert die Welt (Jüngere suchen weiter in der Nähe). Spanne 18–22 */
   LEAVE_FROM_AGE: 19,
+  /**
+   * Hebel 1 (Matthias 07.12.2026): Zahlungsbereitschaft nach freiem Geld – die KI bietet Marktpreis × (1 + BID_MAX × Spielraum / BID_ROOM_FULL),
+   * Spielraum = freier Gehaltsrahmen ÷ Rahmen (0 bei negativer Hochrechnung oder Transfersperre). 0 = immer Marktpreis. Spanne BID_MAX 0–0,3
+   */
+  BID_MAX: 0.2, BID_ROOM_FULL: 0.25,
+  /**
+   * Hebel 2a: Wer schwächer ist als die untersten EARLY_EXIT_SHARE der Abschlüsse der letzten 12 Monate (je Positionsgruppe), hat keinen Markt
+   * und senkt die Forderung um EARLY_EXIT_DROP je Monat (= ASK_DROP schaltet ab). Erst ab EARLY_EXIT_MIN Abschlüssen in der Gruppe
+   */
+  EARLY_EXIT_SHARE: 0.1, EARLY_EXIT_DROP: 0.1, EARLY_EXIT_MIN: 20,
+  /** Hebel 2b: Nachschub im Sommer nach offenen Kaderplätzen je Liga minus passende Vereinslose (false = feste Anteile FRESH_LEVELS) */
+  FRESH_BY_NEED: true,
+  /** Passend zu einer Liga: Vereinslose bis zu so viel (intern, 10 = 1 Anzeigepunkt) um das Nachschub-Niveau der Liga */
+  FRESH_BAND: 8,
 };
 
 /**

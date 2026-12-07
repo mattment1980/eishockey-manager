@@ -14,10 +14,10 @@ export { SM as SALARY_MARKET };
 import { ageOn, overall, toDisplay } from '../ratings.ts';
 import { levelOfClub } from '../leagues.ts';
 import { humanClubIds } from '../managers.ts';
-import { monthKey } from '../calendar.ts';
+import { addDays, monthKey } from '../calendar.ts';
 import { abroadPrice, BANDS, FAMILIES, priceAt, segKey, segmentOf } from './segments.ts';
 import { marketPrice, tablePrice } from './valuation.ts';
-import { isImportDE } from './labels.ts';
+import { group, isImportDE } from './labels.ts';
 import { marketNews } from './offers.ts';
 import { scarcityWindowOf } from './scarcity.ts';
 
@@ -103,6 +103,14 @@ export function salaryMarketMonth(world: World): World {
   w = { ...w, market: { ...w.market, salaryPrices } };
   // Forderung der Vereinslosen ohne offenes Angebot
   const withOffer = new Set(w.market.offers.filter((o) => o.status === 'open').map((o) => o.playerId));
+  // Hebel 2a: Abschlüsse der letzten 12 Monate; wer unter den untersten EARLY_EXIT_SHARE liegt, hat keinen Markt
+  const since = monthKey(addDays(w.date, -365));
+  const recentDeals = (w.market.recentDeals ?? []).filter((d) => d.m >= since);
+  const lowEnd: Record<string, number> = {};
+  for (const g of ['F', 'D', 'G']) {
+    const qs = recentDeals.filter((d) => d.g === g).map((d) => d.q).sort((a, b) => a - b);
+    if (qs.length >= SM.EARLY_EXIT_MIN) lowEnd[g] = qs[Math.floor(qs.length * SM.EARLY_EXIT_SHARE)];
+  }
   const asking: Record<string, number> = {};
   const gone = new Set<string>();
   for (const p of w.players) {
@@ -112,9 +120,11 @@ export function salaryMarketMonth(world: World): World {
     const ref = marketPrice(w, p);
     const floor = Math.min(1, Math.max(SM.FLOOR, isImportDE(p) ? abroadPrice(w, toDisplay(overall(p))) / Math.max(1, ref) : 0));
     if (cur <= floor + 1e-9 && ageOn(p.birthDate, w.date) >= SM.LEAVE_FROM_AGE) { gone.add(p.id); continue; }
-    asking[p.id] = Math.round(Math.max(floor, cur - SM.ASK_DROP) * 1000) / 1000;
+    const low = lowEnd[group(p.position)];
+    const drop = low !== undefined && toDisplay(overall(p)) < low ? SM.EARLY_EXIT_DROP : SM.ASK_DROP;
+    asking[p.id] = Math.round(Math.max(floor, cur - drop) * 1000) / 1000;
   }
-  let market = { ...w.market, asking, salaryStats: {}, priceMonth: month };
+  let market = { ...w.market, asking, recentDeals, salaryStats: {}, priceMonth: month };
   if (gone.size) {
     for (const clubId of humanClubIds(w)) for (const id of w.scouting[clubId]?.watch ?? []) {
       if (!gone.has(id)) continue;

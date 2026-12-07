@@ -2,7 +2,7 @@ import type { World, Player, News, Position } from '@ehm/schema';
 import { makeContract, EMPTY_MARKET } from '@ehm/schema';
 import {
   Rng, overall, toDisplay, ageOn, beginSeason, seedChemistry, refreshLineup, standardTerms, contractCost, TARGET,
-  dedupeRosterFaces, PROMOTION, regionOf, restructureFailures, DEBT, AI_MONEY, FREE_AGENTS, releasePlayer, releaseFee, fansChange, MARKET_VALUE, recordDeal, marketSalary, archiveSeason, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium, clubOf, rosterOf } from '@ehm/core';
+  dedupeRosterFaces, PROMOTION, regionOf, restructureFailures, DEBT, AI_MONEY, FREE_AGENTS, releasePlayer, releaseFee, fansChange, MARKET_VALUE, recordDeal, CONFIG, marketSalary, archiveSeason, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium, clubOf, rosterOf } from '@ehm/core';
 import type { Club, League } from '@ehm/schema';
 import { NEWCOMER_CITIES, NEWCOMER_COLORS, NEWCOMER_NICKS, REAL_COMBOS, STRONG_IMPORTS, FRESH_LEVELS } from './leagueSystem.ts';
 import { namesInUse, WorldGenerator, ensureStaff, fitClubsToMoney } from './generator.ts';
@@ -190,11 +190,25 @@ function addFreeAgents(t: Transition, settled: Player[]): Player[] {
   }
   fresh.push(...strong);
   // die starken Ausländer zählen zur Gesamtmenge (sonst wird der Markt insgesamt stärker und die unteren Ligen mit)
+  // P-08 Hebel 2b: Nachschub nach Nachfrage – Anteile je Niveau nach offenen Kaderplätzen der Liga minus passende Vereinslose
+  let levelWeights = FRESH_LEVELS.map((x) => x[1]);
+  if (multi && CONFIG.SALARY_MARKET.FRESH_BY_NEED) {
+    const levelOfClubNext = (id: string) => world.leagues.find((l) => l.id === (lg.league.get(id) ?? clubOf(world, id)?.leagueId))?.level ?? 9;
+    const need = FRESH_LEVELS.map(([lvl], i) => {
+      const level = i + 1;
+      const open = world.clubs.filter((c) => c.matchplan && levelOfClubNext(c.id) === level).reduce((s, c) => s + Math.max(0, 25 - (signed.get(c.id) ?? 0)), 0);
+      const anchor = 88 + lvl;
+      const avail = players.filter((p) => !p.contract && !p.nextContract && !p.youth && Math.abs(overall(p) - anchor) <= CONFIG.SALARY_MARKET.FRESH_BAND).length;
+      return Math.max(0, open - avail);
+    });
+    const sum = need.reduce((t, x) => t + x, 0);
+    if (sum > 0) levelWeights = need.map((x) => x / sum);
+  }
   for (let i = strong.length; i < freshCount; i++) {
     const pos = rng.weighted(positions, [3, 3, 3, 3, 3, 1.2]);
     const imp = rng.chance(0.45);
     const nat = imp ? rng.weighted(IMPORT_ORIGINS.map((o) => o[0]), IMPORT_ORIGINS.map((o) => o[1])) : 'DE';
-    const lvl = multi ? rng.weighted(FRESH_LEVELS.map((x) => x[0]), FRESH_LEVELS.map((x) => x[1])) : 0;
+    const lvl = multi ? rng.weighted(FRESH_LEVELS.map((x) => x[0]), levelWeights) : 0;
     fresh.push(gen.generatePlayer({ position: pos, quality: rng.normal(imp ? 98 : 88, 8) + lvl, age: rng.int(19, 32), nationality: nat, clubId: null }));
   }
   players = [...players, ...fresh];
@@ -225,7 +239,7 @@ function fanChanges(t: Transition) {
 /** Schritt 5: Welt der neuen Saison – Datum, Spieler, leerer Markt mit den Meldungen des Wechsels */
 function newSeasonWorld(t: Transition, players: Player[]): World {
   const { world, next, news, date } = t;
-  const w: World = { ...world, season: next, date: `${next}-08-01`, players, market: { ...structuredClone(EMPTY_MARKET), news: [...news, ...world.market.news].slice(0, 120), credibility: world.market.credibility, priceIndex: world.market.priceIndex, scarcity: world.market.scarcity, scarcityWindow: world.market.scarcityWindow, salaryPrices: world.market.salaryPrices, salaryStats: world.market.salaryStats, priceMonth: world.market.priceMonth, asking: world.market.asking, abroadAnchor: world.market.abroadAnchor } };
+  const w: World = { ...world, season: next, date: `${next}-08-01`, players, market: { ...structuredClone(EMPTY_MARKET), news: [...news, ...world.market.news].slice(0, 120), credibility: world.market.credibility, priceIndex: world.market.priceIndex, scarcity: world.market.scarcity, scarcityWindow: world.market.scarcityWindow, salaryPrices: world.market.salaryPrices, salaryStats: world.market.salaryStats, priceMonth: world.market.priceMonth, asking: world.market.asking, abroadAnchor: world.market.abroadAnchor, recentDeals: world.market.recentDeals } };
   return w;
 }
 

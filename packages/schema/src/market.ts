@@ -122,9 +122,11 @@ export const MarketSchema = z.object({
   asking: z.record(z.number()).default({}),
   /** Auslandspreis der Ausländer: Schnittpunkt mit dem deutschen Marktpreis (Anzeige-Stärke, Jahresgehalt), beim ersten Preisbilden fest */
   abroadAnchor: z.object({ q: z.number(), salary: z.number() }).nullable().default(null),
+  /** Abschlüsse der letzten 12 Monate (Monat, Positionsgruppe, Anzeige-Stärke) – Maßstab „hat noch einen Markt“ (Hebel 2a) */
+  recentDeals: z.array(z.object({ m: z.string(), g: z.string(), q: z.number() })).default([]),
 });
 export type Market = z.infer<typeof MarketSchema>;
-export const EMPTY_MARKET: Market = { offers: [], decideBy: {}, patience: {}, blocked: [], news: [], lastAiRun: '1900-01-01', credibility: {}, priceIndex: {}, scarcity: {}, scarcityWindow: '', salaryPrices: {}, salaryStats: {}, priceMonth: '', asking: {}, abroadAnchor: null };
+export const EMPTY_MARKET: Market = { offers: [], decideBy: {}, patience: {}, blocked: [], news: [], lastAiRun: '1900-01-01', credibility: {}, priceIndex: {}, scarcity: {}, scarcityWindow: '', salaryPrices: {}, salaryStats: {}, priceMonth: '', asking: {}, abroadAnchor: null, recentDeals: [] };
 
 /**
  * Z-5: Berater-Anruf. `gem` = ausländischer Geheimtipp (nur im Sommer; Tryout oder Vertrag), `free` = deutscher Vereinsloser.

@@ -12,7 +12,7 @@ import { PROMISE_LABEL, contractCost, group, isImportDE } from './labels.ts';
 import { availability, checkLimits, decisionDateFor, marketPlayers, marketNews, playerIndex, sign, submitOffer, tendency } from './offers.ts';
 import { credibilityOf, expectedRole, expectedSalary, marketSalary, offerUtility, homegrownDiscount, reservation, strengthPayFactor } from './valuation.ts';
 import { aiPerceived } from '../scouting.ts';
-import { TARGET, SALARY } from '../config/market.ts';
+import { TARGET, SALARY, SALARY_MARKET } from '../config/market.ts';
 import { AI_MONEY } from '../config/economy.ts';
 import { seasonOutlook } from '../budget.ts';
 import { salaryMarketMonth } from './pricing.ts';
@@ -115,8 +115,9 @@ function aiRound(world: World): World {
     const rs = club.finances.restructuring;
     if (rs && rs.season === forSeason) budget = Math.min(budget, rs.target - payrollFor(w, club.id, forSeason));
     const room = club.finances.salaryBudget > 0 ? Math.min(0.5, Math.max(0, budget / club.finances.salaryBudget)) : 0;
-    // P-08: die KI bietet den Marktpreis; mehr zahlt sie nur im Wettbewerb (Nachbessern, wenn ein anderer Verein vorne liegt)
-    const factor = 1;
+    // P-08 Hebel 1: Zahlungsbereitschaft nach freiem Geld (reale Daten) – mit Spielraum bis BID_MAX über Marktpreis, sonst Marktpreis;
+    // dazu Wettbewerb über das Nachbessern, wenn ein anderer Verein vorne liegt
+    const factor = 1 + (cautious ? 0 : SALARY_MARKET.BID_MAX * Math.min(1, room / Math.max(0.01, SALARY_MARKET.BID_ROOM_FULL)));
 
     // Nachbessern, wenn ein anderer Verein vorne liegt
     for (const o of myOpen) {
