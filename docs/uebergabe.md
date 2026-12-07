@@ -1,6 +1,6 @@
 # Übergabe – Einstieg für jede Sitzung
 
-Stand: 07.12.2026 · online bis Trikots/Logos (06.12.) · `SCHEMA_VERSION` 30 · Rücksprungpunkte je Eintrag im `CHANGELOG.md`
+Stand: 07.12.2026 · online inkl. K-08 (07.12.) · `SCHEMA_VERSION` 30 · Rücksprungpunkte je Eintrag im `CHANGELOG.md`
 
 Nur Stand, nächste Schritte und Wegweiser; alles Weitere in den verlinkten Dateien.
 
@@ -14,7 +14,7 @@ Nur Stand, nächste Schritte und Wegweiser; alles Weitere in den verlinkten Date
 
 Maßgeblich ist `docs/backlog.csv` (Übersicht `docs/backlog.md`, Regeln in `CLAUDE.md`); wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-- **Jetzt:** neue Spiel-Engine K-08 fertig auf Zweig `k08-engine` (Engine, Zeitlupe/Kommentar A-12, Druckmeter I-31, Rückennummern I-32, Spielertypen, Eichung) – wartet auf Prüfung und „Deploy“ durch Matthias (`docs/engine-k08.md`, CHANGELOG 07.12.). Danach T-01 mit neuer Engine (O-23: Liga 1 zu viele klare Spiele).
+- **Jetzt:** neue Spiel-Engine K-08 online seit 07.12. (Engine, Zeitlupe/Kommentar A-12, Druckmeter I-31, Rückennummern I-32, Spielertypen, Eichung; Rücksprung `release/v1.25`) – Matthias prüft im Spiel (`docs/engine-k08.md`, CHANGELOG 07.12.). Danach T-01 mit neuer Engine (O-23: Liga 1 zu viele klare Spiele).
 - Während der Entwicklung keine Migrationen (siehe `CLAUDE.md`). Offen aus S-01/S-02: nur Bilder (A-03, A-04).
 
 ## Wegweiser

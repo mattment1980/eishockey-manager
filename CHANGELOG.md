@@ -4,7 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
-- 07.12.2026 **Neue Spiel-Engine K-08 (K-08 mit A-12, I-31, I-32)** (Zweig `k08-engine`, **noch nicht online** – Deploy nach Prüfung durch Matthias; vorher `release/v1.25` sichern):
+- 07.12.2026 **Neue Spiel-Engine K-08 (K-08 mit A-12, I-31, I-32)** (**online seit 07.12.2026**, Rücksprungpunkt `release/v1.25`; Matthias prüft im Spiel):
   - **Engine** `core/src/engine/k08/` (Prototyp `oz3.py`, Stand m10) neben der bisherigen, Schalter `C.ENGINE` (`'k08'` Standard, `'classic'`). Stellschrauben `config/k08.ts`, Doku `docs/engine-k08.md`. Gegenprobe auf den Prototyp-Kadern: alle Kennzahlen innerhalb der Streuung (Liga 1, 728 Spiele: Tore 6,2 / Python 6,0; p1 65,6 / 64,7; Bullys 55 / 55).
   - **Im Spiel ergänzt:** Schichten statt neuer Reihe je Spielzug (für die Eisfläche), Matchups und Taktik je Sturmreihe aus dem Matchplan (`lineTactics`, optional), Coaching-Regeln und automatischer Torhüterwechsel wie bisher, Fitness und fremde Position als Faktor, Penaltyschützen aus dem Matchplan, Trainereigenschaften (Taktikfuchs, Motivator, Disziplinfanatiker) über `TeamInput.coach.traits`.
   - **Spielertypen** im Weltgenerator (`core/playerTypes.ts`): drei Stärken je Typ, Schnitt gleich (Stürmer: Zwei-Wege, Kraft, Techniker, Vollstrecker, Spielmacher; Verteidiger: Abwehr, Offensiv, Kraft, Blocker; Torhüter Reflex/Stellung).
