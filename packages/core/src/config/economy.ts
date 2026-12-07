@@ -43,6 +43,8 @@ export const COSTS = {
   YOUTH_SHARE: 0.07,
   /** Mindestbetrag der Jugendarbeit als Anteil am Kostenziel (P-06): darunter keine neuen Talente im Sommer. Spanne 0,4–0,8 */
   YOUTH_MIN: 0.6,
+  /** Talentsperre (P-06) an: unter dem Mindestbetrag bzw. bei Konto im Minus kein neuer Jahrgang. Aus = alle Vereine bekommen Talente (Labor-Gegenprobe, Matthias 07.12.2026) */
+  YOUTH_GATE: true,
   /**
    * KI-Vereine zahlen mindestens den Nachwuchs-Richtwert (Anteil am Umsatz × Typ × Investitionsstufe) wie vor S-02b – außer bei Konto im Minus (P-06).
    * S-02b wollte ihn abschaffen; Langzeit-Test 03.12.2026 (3 Welten × 10 Saisons): ohne ihn fließt das Geld in Gehälter, Personalanteil Liga 1
