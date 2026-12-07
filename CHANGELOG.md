@@ -4,6 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 07.12.2026 **Würfeltabelle der Simulationsumgebung auf K-08 geeicht (T-01)**: `pnpm simlab eichen` (4 Welten, 12.000 Spiele je Liga); Heimsieg bei +1 Stärkepunkt Liga 1/2/3 66,5 / 66,2 / 65,2 %; Stärkekoeffizient L1 0,70 → 0,69, Formkoeffizient L1 4,54 → 4,07, L3 2,41 → 4,45. Nur `packages/sim/calibration.json`, keine Wirkung aufs Spiel.
 - 07.12.2026 **Kleinigkeiten 2 (P-05: B-01, B-02, A-01, A-02)** (Zweig `p05-kleinigkeiten`):
   - **B-02:** Regionen der 2. Liga auf die aktuellen Kürzel umgestellt (`REGION_L2`): Nord Kassel, Krefeld, Erfurt, Rostock, Weißwasser, Halle, Bad Nauheim, Crimmitschau; Süd Ludwigshafen, Rosenheim, Heilbronn, Lindau, Kaufbeuren, Bietigheim. Vorher galten alle als Süd und stiegen in die Oberliga Süd ab.
   - **B-01:** Meldungen, die im Saisonwechsel erst nach dem Anlegen der neuen Welt entstehen („Neu dabei: … steigt aus der Regionalliga auf“), werden am Ende nachgetragen.
