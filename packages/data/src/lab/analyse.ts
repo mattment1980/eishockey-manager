@@ -2,7 +2,7 @@
  * Auswertung des Langzeit-Tests (X-12): Zielwerte, Ampel, Kennzahlen je Liga – ohne Dateizugriff.
  * Genutzt von `scripts/langzeit-report.ts`, `scripts/labor.ts` und dem Entwickler-Labor im Browser.
  */
-export type Lg = { lv: number; games: number; goals: number; ge10: number; ot: number; one: number; big?: number; home: number; pulled: number; ga6: number; injuries: number; teams: number; fitAvg: number; fitP10: number; pairs: [number, number][]; favN?: number; favW?: number; favOt?: number; favOtW?: number; ppgTop: number; ppgBottom: number; strengthAvg: number; strengthTop: number; strengthBottom: number; champions: string[]; income: number; expense: number; personnel: number; balanceAvg: number; neg: number; budgetUse: number };
+export type Lg = { lv: number; games: number; goals: number; ge10: number; ot: number; one: number; big?: number; home: number; pulled: number; ga6: number; injuries: number; teams: number; fitAvg: number; fitP10: number; pairs: [number, number][]; favN?: number; favW?: number; favOt?: number; favOtW?: number; ppgTop: number; ppgBottom: number; strengthAvg: number; strengthTop: number; strengthBottom: number; champions: string[]; income: number; expense: number; personnel: number; balanceAvg: number; neg: number; budgetUse: number; gSa?: number; gGa?: number };
 export type Cl = { id: string; lv: number; rank: number; of: number; ppg: number; balance: number; result: number; income: number; strength: number | null; budget: number; youth: string; strat: string | null; champion: boolean; restructuring: boolean };
 export type Season = { season: number; leagues: Lg[]; clubs: Cl[]; priceIndex: Record<string, number>; restructuring: number; events: string[]; moves: [number, number, number, number][]; faStart: { ge11: number; ge9: number }; levelAfter: Record<string, number> };
 export type Run = { mode: string; seed: number; seasons: number; strategies: Record<string, string>; names: Record<string, string>; data: Season[] };
@@ -45,6 +45,8 @@ export const T: Target[] = [
   { key: 'big', label: 'Spiele mit 3+ Toren Unterschied', unit: '%', lo: 33, hi: 39, group: 'Spiel', mde: 2 },
   { key: 'ga6', label: 'Torhüter mit 6+ Gegentoren', unit: '%', lo: 4, hi: 10, group: 'Spiel' },
   { key: 'pulled', label: 'Torhüterwechsel', unit: '%', lo: 8, hi: 15, group: 'Spiel' },
+  // O-08 (07.12.2026): echte DEL 2020/21–2024/25 Ligaschnitt 90,2–91,0 % je Saison (Torhüter mit mehr als 10 Spielen 90,7 %)
+  { key: 'svPct', label: 'Fangquote der Torhüter (Ligaschnitt)', unit: '%', lo: 90.2, hi: 91, group: 'Spiel' },
   // 60–63 → 64–66 (Matthias 07.12.2026): mit K-08 vorerst eingefroren, im Spiel beobachten; schwächere Teams haben die Taktik
   { key: 'p1', label: 'Siegchance bei +1 Stärkepunkt', unit: '%', lo: 64, hi: 66, group: 'Ausgeglichenheit' },
   // 75–80 → 78–84 (Matthias 02.12.2026): geschätzter Wert; maßgeblich ist „Top 4 gegen Bottom 4“, das an der echten DEL geprüft ist
@@ -99,6 +101,7 @@ export function stufe1(basis: Run[]): { ziele: Row[]; verlauf: Row[]; sommer: Ro
     set('big', lv, (100 * sum((l) => l.big ?? 0)) / g);
     set('ga6', lv, (100 * sum((l) => l.ga6)) / g);
     set('pulled', lv, (100 * sum((l) => l.pulled)) / g);
+    { const sa = sum((l) => l.gSa ?? 0); set('svPct', lv, sa ? (100 * (sa - sum((l) => l.gGa ?? 0))) / sa : NaN); }
     const c = curve(ls.flatMap((l) => l.pairs));
     set('p1', lv, c.p1); set('p3', lv, c.p3);
     const fn = sum((l) => l.favN ?? 0);
