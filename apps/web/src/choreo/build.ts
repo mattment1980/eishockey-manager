@@ -129,14 +129,14 @@ export class Choreo {
     this.push(text, sub, ms, next, puckTo, carrier, flash, to);
   }
 
-  /** Takt anhängen; dauert so lange, wie die Rollen für ihren Weg brauchen (Tempolimit), höchstens +70 % */
+  /** Takt anhängen; dauert so lange, wie die Rollen für ihren Weg brauchen (Tempolimit), höchstens +50 % (Puffer 1,35 für die Kurven der Laufwege) */
   private push(text: string, sub: boolean, ms: number, next: Map<string, Pt>, puckTo: Pt, carrier: string | null, flash?: 'goal', to?: string) {
     // erstes Bild der Zeitlupe: alle stehen sofort an ihren Plätzen (die Punkte blenden dort ein)
     if (!this.beats.length) { this.pos = new Map(next); this.puck = puckTo; }
     let need = 0;
     for (const [id, p] of next) {
       const q = this.pos.get(id);
-      if (q && this.group(id)?.group !== 'G') need = Math.max(need, dist(q, p) / VMAX * 1000 * 1.1);
+      if (q && this.group(id)?.group !== 'G') need = Math.max(need, dist(q, p) / VMAX * 1000 * 1.35);
     }
     const dur = Math.min(ms * 1.5, Math.max(ms, need));
     const targets = new Map<string, Pt>();
