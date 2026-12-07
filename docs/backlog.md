@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-07). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-06, K-09, I-35, B-03, A-18, O-25, T-08.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-06, K-09, I-35, B-03, A-19, O-25, T-08.
 
 ## Releases
 
@@ -132,6 +132,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 
 | Kennung | Titel | Prio | Größe | Status | Nächster Schritt | Wer | Blockiert | alt |
 |---|---|---|---|---|---|---|---|---|
+| A-18 | Finanzen › GuV: jede Position aufklappbar (+ davor), darunter die Details der Berechnung (z. B. Zuschauer je Spiel × Preis, einzelne Sponsoren, Gehälter je Gruppe) | B? | M | neu | Triage mit Matthias; welche Details je Position, dann ins nächste Sammelpaket | Claude |  |  |
 | A-03 | Stadtbilder für die 26 Oberliga-Städte (bis dahin Typ-Bilder) | C | S | neu | zurückgestellt (Matthias 06.12.2026), aus P-05 genommen; Einbau, sobald Bilder da | Claude | Matthias | G-07 |
 | A-05 | Sound-Paket 2 | C | S | neu | Sounds erzeugen (zurückgestellt; Liste und Prompts erst auf Zuruf); Einbau über sound.ts | Matthias | Matthias | G-03 |
 | A-08 | Feste Zahlen aus Engine, Entwicklung, Spielerpräferenzen, Training, Weltgenerator nach config/ | C | M | neu | nur nebenbei, wenn der Wert ohnehin angefasst wird | Claude |  | X-04 |
