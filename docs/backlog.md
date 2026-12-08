@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-08). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-09, K-14, I-35, B-03, A-26, O-27, T-08.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-09, K-16, I-35, B-10, A-26, O-29, T-08.
 
 ## Releases
 
@@ -87,15 +87,25 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
   - **I-02** Tagesform sichtbar machen (Vorbericht, Ticker, Kommentar ohne Zahlen) · S–M · A — mit K-03 konzipieren *(Matthias)*
   - **A-16** Oberfläche für Taktik je Sturmreihe (Matchplan.lineTactics: Angriffs- und Abwehrform je Reihe) und Anzeige des Spielertyps im Kader/Profil · M · B? ⏸ Matthias — Entwurf mit Matthias (Aufstellung: Auswahl je Reihe, nur beherrschte Taktiken); Engine liest das Feld schon *(Claude)*
   - **A-17** K-08 Rest: KI-Trainer wählt Taktik je Sturmreihe nach Spielertypen (Prototyp LINE_TAC auto) und Training mit Über-/Unterzahl-Lerngruppen · M · B? — nach dem Deploy von K-08 mit A-16 (Oberfläche Taktik je Reihe) planen; Engine liest lineTactics schon *(Claude)*
-- **K-13** Einnahmen und Polster in Liga 1/2: Einnahmen wachsen stetig (Sponsoren, Fanbasis, Halle), Planung unterschätzt sie, Polster wächst; Überschussregel entscheiden; Liga 3 darf nicht schlechter werden · L · A ▶ — Analyse der Treiber (zweiter Chat), dann Vorschläge mit Abtausch *(Claude)*
-- **K-12** Oberfläche Gehaltsmarkt (P-08 Schritt 5): Forderung des Spielers mit zufälliger Streuung statt Marktwert, Hinweis nur mit guten/vielen Scouts und Sportdirektor; Markttrend in Worten; Eingaben Gehaltsverzicht und Notprogramm für den Manager; Tutorial/Handbuch · M · A? — konzipieren (Darstellung der Forderung, Stufen des Hinweises) *(Claude)*
+- **K-13** Einnahmen und Polster in Liga 1/2 (mit K-10 Fanpotenzial und den Exploits der Entscheidungs-Analyse): Einnahmeseite im alten Modell regulieren, um eine stabile Basis zu rechnen – 1a Fanbasis, 1b Halle/Tickets, 1c Sponsoren/Geldgeber, 1d Kosten nach Größe, 1e Planung und Überschussregel; Liga 3 darf nicht schlechter werden · L · A ▶ — Phase 0: Nullmessung (Stand nach P-08, 2 Welten Container), dann Rechnung Fanpotenzial für 1a und Entscheidungen Matthias *(Claude)*
+  - **B-03** Exploit Ticketpreis 500 €: Untergrenze 0,3 im Preisfaktor der Nachfrage (CROWD.PRICE_FACTOR, auch Dauerkarten und Planung) – L1 +16 Mio. € je Saison · S · A — K-13 Schritt 1b: Preiskurve mit Schmerzgrenze, gleiche Kurve in Dauerkarten und Planung; Test *(Claude)*
+  - **B-04** Exploit Familienaktionen/Familienpaket/Store buchen Fanbasis direkt, ohne Abklingzeit und außerhalb ±3 je Saison (≈ +12 Fanbasis je Saison) · S · A — K-13 Schritt 1a: Fanbasis nur über die Saisonbilanz; Test *(Claude)*
+  - **B-05** Exploit Pflichttermine: jeder Zusatztermin = 8,75 % Spielraum, Business-Spieltag zahlt sich selbst (bis +17,5 % auf alle Sponsoren); Geschäftsführer bewertet Termine nur mit 2 % · S · A — K-13 Schritt 1c: Termine nur auf Wunsch des Partners, kein Extrageld; Test *(Claude)*
+  - **B-06** Nachfrage folgt der Platzaufteilung: mehr Business-/Sitzplätze erzeugen Nachfrage aus dem Nichts (VIP-Ausbau, Umbau Steh→Sitz lohnen immer) · S · A — K-13 Schritt 1b: Gesamtnachfrage nach Vereinsprofil verteilen, Abgewiesene weichen aus; Test *(Claude)*
+  - **B-07** Dauerkarten-Rabatt kostet immer Geld (Inhaber verdrängen Einzelkäufer 1:1, Playoffs gratis) · S · B — K-13 Schritt 1b: nur teilweise Verdrängung, Treue/Liquidität als Gegenwert *(Claude)*
+  - **B-08** Konzernzuschuss: jedes Jahr 8 % des Umsatzes für −8 Vertrauen (widerspricht „Geld nur aus echten Treibern“) · S · B — K-13 Schritt 1c: zweckgebunden oder Vertrauenskosten nach Höhe (Entscheidung Matthias) *(Claude)*
+  - **B-09** Feste Euro-Beträge unabhängig von der Liga (Trainingslager, Spieltagsaktionen, Medienteam teilweise) · S · B — K-13 Schritt 1d: nach Liga skalieren *(Claude)*
+- **K-12** Oberfläche Gehaltsmarkt (P-08 Schritt 5): Forderung des Spielers mit zufälliger Streuung statt Marktwert, Hinweis nur mit guten/vielen Scouts und Sportdirektor; Markttrend in Worten; Eingaben Gehaltsverzicht und Notprogramm für den Manager; Tutorial/Handbuch · M · A? — konzipieren (Darstellung der Forderung, Stufen des Hinweises); Wissensschicht (Unschärfe, Staff macht genauer) gemeinsam mit K-14 bauen *(Claude)*
+- **K-14** KI-Vereinsführung: optimierende KI wägt ab zwischen Existenzsicherung (Prio 1, hart), kurzfristigem und langfristigem sportlichem Erfolg (Nachwuchs, Talente) und langfristigem wirtschaftlichem Aufbau; Wasserfall (Existenz → Pflicht → Töpfe nach Gewicht → innerhalb nach Ertrag), Horizont nach Lage und Vereinstyp, Schulden als Kosten; nicht allwissend – Wissen mit Unschärfe, Staff macht es genauer (gemeinsam mit K-12) · L · A? ⏸ K-13 — nach K-13 konzipieren; Lieferungen Betrieb/Marketing → Geld über Reserve (Kader gegen Investitionen) → Bauten → Ticketpreise → Nachwuchs, jede ersetzt ihre alten Auslöser *(Claude)*
+  - **O-27** Gehaltsrahmen ×1,15 kauft in Liga 1 kaum Stärke (+0,02 bis +0,29), weil Gehälter mit der Stärke sehr steil steigen · S · A? — vor K-14 klären (sonst investiert eine Ertrags-KI nicht mehr in den Kader) *(Claude)*
+  - **O-28** Akademie zahlt sich in 6 Saisons nicht aus (Nachwuchs minimal +386 T€/Saison L1 ohne Stärkeverlust) · S · A? — vor K-14 mit längeren Läufen klären (Prüfung „nur Gehälter“) *(Claude)*
 
 ### Prio B
 
 - **K-04** Deadline Day (31.08.): eigener Bildschirm, Transfer-Ticker, Last-Minute-Anrufe, Panikmeter · M–L · B — Konzept steht (sommerpause-neu.md); Paket nach R1-Kern einplanen *(Matthias)*
 - **K-05** Sponsoren auf Bande und Eis (Logos und Vorlagen liegen bereit) · M · B — Paket vor R1 einplanen (Logos liegen bereit) *(Matthias)*
-- **K-10** Fanpotenzial je Standort statt „Rückkehr zur Mitte“ (Hilfsgröße): Fanbasis wächst durch Erfolg, Marketing, volle Hallen nur bis zum Potenzial; Segmente treu/Gelegenheit/Business · M · B? — nach K-09 konzipieren (Matthias: eigenes Thema) *(Claude)*
 - **K-11** Nachverhandlung (P-08 Schritt 4): Liegt der Marktwert über 30 % über dem Gehalt, verlangt der Spieler einen neuen Vertrag (ganzer Vertrag neu, Verlängerung möglich); Ablehnung → Vertrag bleibt, Moral sinkt; Manager wie KI · M · B? ⏸ K-13 — nach K-13 (Einnahmen oben) konzipieren – sonst Kalibrierung auf steigende Marktwerte *(Claude)*
+- **K-15** Trade-offs im Betrieb: Geschäftsführer und Sponsorenmanager mit abnehmendem Ertrag über dem Ligaschnitt, Verwaltung als Versicherung (Pannen mit echten Folgen), Ausrüstung und Catering-Preisniveau so, dass Stufen etwa gleich viel kosten wie bringen · M · B? — vor bzw. mit K-14 konzipieren *(Claude)*
 
 ## Ideen (noch keinem Konzept zugeordnet)
 
