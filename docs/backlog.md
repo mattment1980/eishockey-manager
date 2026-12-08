@@ -23,6 +23,7 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
     - **O-27** Gehaltsrahmen ×1,15 kauft in Liga 1 kaum Stärke (+0,02 bis +0,29), weil Gehälter mit der Stärke sehr steil steigen · S · A? — vor K-14 klären (sonst investiert eine Ertrags-KI nicht mehr in den Kader) *(Claude)*
     - **O-28** Akademie zahlt sich in 6 Saisons nicht aus (Nachwuchs minimal +386 T€/Saison L1 ohne Stärkeverlust) · S · A? — vor K-14 mit längeren Läufen klären (Prüfung „nur Gehälter“) *(Claude)*
     - **I-16** Vertragsauflösung gegen Abfindung auch für den Manager · M · C — geht in K-14/P-09 auf (Matthias 08.12.2026, E10): Vertragsauflösung in der Saison als Notausgang für KI und Manager, nur in echter Notlage, verhandelt oder erzwungen, mit Verlust an Glaubwürdigkeit *(Matthias)*
+  - **K-12** Oberfläche Gehaltsmarkt (P-08 Schritt 5): Forderung des Spielers mit zufälliger Streuung statt Marktwert, Hinweis nur mit guten/vielen Scouts und Sportdirektor; Markttrend in Worten; Eingaben Gehaltsverzicht und Notprogramm für den Manager; Tutorial/Handbuch · M · A? — wird mit K-14 zu „Oberfläche Wissen“ (Matthias 08.12.2026, E16/E17): Unschärfe nur bei echten Unbekannten, für KI und Manager gleich – Forderung und Markttrend wie geplant, dazu Zuschauernachfrage, Playoffs und Investitionsertrag als Spanne bzw. in Worten, Breite nach zuständigem Staff; gemeinsam mit der Wissensschicht in P-09 bauen; Größe neu schätzen *(Claude)*
 
 ### Nach R1
 
@@ -100,7 +101,6 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
   - **B-07** Dauerkarten-Rabatt kostet immer Geld (Inhaber verdrängen Einzelkäufer 1:1, Playoffs gratis) · S · B — in 1b zurückgestellt (eigener Mechanismus: Teilverdrängung, Treue/Liquidität); vor Ende von K-13 oder in K-14 entscheiden *(Claude)*
   - **B-08** Konzernzuschuss: jedes Jahr 8 % des Umsatzes für −8 Vertrauen (widerspricht „Geld nur aus echten Treibern“) · S · B ✓ — gebaut auf k13-einnahmen (B-08 −15/−30 Vertrauen; B-05 Zusatztermine nur Brauerei/Autohaus), mit K-13 online; Extrageld Business-Spieltag bleibt vorerst (KI nutzt ihn), Skalierung in 1d *(Claude)*
   - **B-09** Feste Euro-Beträge unabhängig von der Liga (Trainingslager, Spieltagsaktionen, Medienteam teilweise) · S · B ✓ — gebaut auf k13-einnahmen (Aktionskosten, Trainingslager × Vereinsgröße wie Ereignis-Gelder; Marketing nach Reichweite), mit K-13 online *(Claude)*
-- **K-12** Oberfläche Gehaltsmarkt (P-08 Schritt 5): Forderung des Spielers mit zufälliger Streuung statt Marktwert, Hinweis nur mit guten/vielen Scouts und Sportdirektor; Markttrend in Worten; Eingaben Gehaltsverzicht und Notprogramm für den Manager; Tutorial/Handbuch · M · A? — konzipieren (Darstellung der Forderung, Stufen des Hinweises); Wissensschicht (Unschärfe, Staff macht genauer) gemeinsam mit K-14 bauen *(Claude)*
 
 ### Prio B
 
