@@ -170,3 +170,54 @@ export const AI_BUSINESS = {
 };
 
 /** Ticketing-Gebühr des Online-Anbieters (S-02b: 3,5 % → 2 %, Entscheidung Matthias) siehe COSTS.TICKET_FEE */
+
+/**
+ * P-09 E47 (Matthias 08.12.2026): Art jeder Betriebsstufe – woran die Vereinsführung sie misst.
+ * Ertrag: Amortisation gegen die Geduld (Eichregel: am Ligaschnitt kostet die nächste Stufe etwa, was sie bringt).
+ * Versicherung: Risikofreude (kostet im Mittel etwas mehr, als sie an Pannen spart; senkt den schlechten Fall).
+ * Sport: Stärke je Euro (E18). Geschäftsführer und Sponsorenmanager sind Staff (Ertrag), hier zur Vollständigkeit.
+ */
+export const STAGE_KIND = {
+  sales: 'revenue', marketing: 'revenue', fans: 'revenue', media: 'revenue', city: 'revenue', online: 'revenue', gm: 'revenue', sponsorManager: 'revenue',
+  admin: 'insurance', security: 'insurance',
+  travel: 'sport', equipment: 'sport',
+} as const satisfies Record<string, 'revenue' | 'insurance' | 'sport'>;
+
+/**
+ * P-09 E19 (Matthias 08.12.2026, Variante B; Schalter `P09.B1`): degressive Form der dreistufigen Betriebsbereiche – jede Stufe gleich
+ * teuer (gleicher Kostenschritt wie von sparsam auf normal), der Zusatznutzen der obersten Stufe halb so groß wie der Schritt darunter.
+ * Anker ist die mittlere Stufe (unverändert, wie bisher geeicht); die unterste bleibt. Vorläufige Werte aus einer Überschlagsrechnung,
+ * Eichung nach der Gesamtmessung (Eichregeln E47). Unverändert, weil schon degressiv: Pannen der Verwaltung (`ADMIN.MISHAP`), Vorfälle
+ * (`SECURITY.CHANCE`); Räume, Komfort, VIP und Akademie (jede Stufe kostet gut das Doppelte bei gleichem Nutzen).
+ * Gilt nur mit Schalter „neu“; mit „alt“ die Tabellen oben.
+ */
+export const DEGRESSIVE = {
+  OFFICE_COST: { low: 0.6, normal: 1, high: 1.4 } as L3,
+  SALES_SEASON: { low: -0.1, normal: 0, high: 0.05 } as L3,
+  SALES_SINGLE: { low: -0.03, normal: 0, high: 0.015 } as L3,
+  SALES_BUSINESS: { low: -0.05, normal: 0, high: 0.025 } as L3,
+  MARKETING_IMAGE: { low: -0.02, normal: 0, high: 0.01 } as L3,
+  MARKETING_SHOP: { low: -0.05, normal: 0, high: 0.025 } as L3,
+  MARKETING_LOYALTY: { low: -1.5, normal: 0, high: 0.75 } as L3,
+  MARKETING_FANBASE: { low: -0.6, normal: 0, high: 0.3 } as L3,
+  FANCARE_MOOD: { low: -4, normal: 0, high: 2 } as L3,
+  FANCARE_PRICE_ANGER: { low: 1.2, normal: 1, high: 0.9 } as L3,
+  FANCARE_RISK: { low: 1.3, normal: 1, high: 0.85 } as L3,
+  ADMIN_EFFICIENCY: { low: 1.02, normal: 1, high: 0.99 } as L3,
+  SECURITY_COST: { low: 0.65, normal: 1, high: 1.35 } as L3,
+  SECURITY_FAMILY: { low: -0.02, normal: 0, high: 0.01 } as L3,
+  MEDIA_COST: { none: 0, small: 24_000, pro: 48_000 } as Record<'none' | 'small' | 'pro', number>,
+  MEDIA_INCOME: { none: 0, small: 330, pro: 495 } as Record<'none' | 'small' | 'pro', number>,
+  MEDIA_IMAGE: { none: -0.01, small: 0, pro: 0.005 } as Record<'none' | 'small' | 'pro', number>,
+  CITY_SIZE: { none: 0, small: 1, flagship: 2 } as Record<'none' | 'small' | 'flagship', number>,
+  CITY_REV: { none: 0, small: 0.35, flagship: 0.525 } as Record<'none' | 'small' | 'flagship', number>,
+  CITY_FANBASE: { none: 0, small: 0.15, flagship: 0.225 } as Record<'none' | 'small' | 'flagship', number>,
+  ONLINE_FIXED: { none: 0, basic: 12_000, pro: 24_000 } as Record<'none' | 'basic' | 'pro', number>,
+  ONLINE_REV: { none: 0, basic: 0.15, pro: 0.225 } as Record<'none' | 'basic' | 'pro', number>,
+  TRAVEL_COMFORT: { low: 0.85, normal: 1, high: 1.15 } as L3,
+  TRAVEL_MORALE: { low: -2, normal: 0, high: 1 } as L3,
+  EQUIPMENT_COST: { standard: 0.8, good: 1, top: 1.2 } as Record<'standard' | 'good' | 'top', number>,
+  EQUIPMENT_INJURY: { standard: 1.05, good: 1, top: 0.975 } as Record<'standard' | 'good' | 'top', number>,
+  EQUIPMENT_MORALE: { standard: -1, good: 0, top: 0.5 } as Record<'standard' | 'good' | 'top', number>,
+  EQUIPMENT_OUTFITTER: { standard: 0.25, good: 0.35, top: 0.4 } as Record<'standard' | 'good' | 'top', number>,
+};

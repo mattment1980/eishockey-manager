@@ -1,7 +1,6 @@
 /** Stadion: Planung, Geschäftsführer, KI, Saisonwechsel */
 import { marketingShop, marketingFanbase, bizOf } from '../business/effects.ts';
 import { outletsMonth } from '../business/costs.ts';
-import { SHOPS } from '../config/business.ts';
 import { finalPlaceOf, levelOfClub } from '../leagues.ts';
 import { hash01 } from '../calendar.ts';
 import { isHuman } from '../managers.ts';
@@ -18,6 +17,7 @@ import { ST, map, r1, sumOf } from './constants.ts';
 import type { GameForecast } from './demand.ts';
 import { ensureVenue } from '../venue/layout.ts';
 import { averagePrice, cateringMode, changePrices, defaultPrices, demandShare, priceDemandFactor, pricesOf, refPrices, roundPrice, seatsOf } from './prices.ts';
+import { cityFanbaseT } from '../business/stages.ts';
 
 /** K-13 1e: gelernter Zuschlag der Zuschauerplanung */
 export const planUplift = (club: Club) => club.stadium.planUplift ?? 1;
@@ -185,7 +185,7 @@ export function fanBaseChange(world: World, club: Club): { delta: number; reason
     ['überfüllte Halle', core(fill > 0.97 && want > 1.15 ? -0.3 : 0)],
     ['Marketing', lever(marketingFanbase(world, club))],
     // Store in der Innenstadt (S-02b): Präsenz unter der Woche
-    ['Fanshop in der Innenstadt', lever(SHOPS.CITY_FANBASE[bizOf(club).shops.city])],
+    ['Fanshop in der Innenstadt', lever(cityFanbaseT()[bizOf(club).shops.city])],
   ];
   // Rückstellung zum Grundniveau (ersetzt „Rückkehr zur 50“ und „Konkurrenz in der Stadt“); stärker, je mehr der Spielraum ausgeschöpft ist
   const drift = -(club.fanBase - fp.base) * FAN_POTENTIAL.PULL * (1 + FAN_POTENTIAL.CURVE * u * u);
@@ -202,7 +202,9 @@ export function ensureStadium(world: World): World {
   let clubs = world.clubs.map((c) => {
     const x = c.arena.seats && sumOf(c.arena.seats) === c.arena.capacity ? c : { ...c, arena: { ...c.arena, seats: seatsOf(c) } };
     // K-13 1b: Startpreise mit Ligafaktor, damit die Startwelt nicht über/unter dem üblichen Preis beginnt
-    const y = x.stadium.prices ? x : { ...x, stadium: { ...x.stadium, prices: defaultPrices(x, levelOfClub(world, x.id)) } };
+    // P-09 E26: Preise gelten ein ganzes Jahr – KI-Vereine starten deshalb gleich beim Zielpreis ihrer Preishaltung (bisher erreichten sie ihn monatlich)
+    const start = (c: Club) => (P09.B1 && c.controller.type === 'ai' ? map((s) => roundPrice(refPrices(c, levelOfClub(world, c.id))[s] * ST.STRATEGY[ST.AI_STRATEGY[c.profile]].price)) : defaultPrices(c, levelOfClub(world, c.id)));
+    const y = x.stadium.prices ? x : { ...x, stadium: { ...x.stadium, prices: start(x) } };
     return { ...y, finances: { ...y.finances, ticketPrice: averagePrice(y) } };
   });
   if (needRivals) {

@@ -222,3 +222,16 @@ describe('Baustein 1: Stilllegen in der Akademie (E21)', () => {
     expect(core.mothballAcademy(one, c0.id, 'rink').error).toBeTruthy();
   });
 });
+
+describe('Baustein 1: Betriebsstufen in drei Arten und degressive Form (E47, E19)', () => {
+  it('jede Stufe gleich teuer, oberster Zusatznutzen halb so groß; Schalter „alt“ wie bisher', () => {
+    const cost = core.officeCostT(), sales = core.salesSeasonT();
+    expect(cost.high - cost.normal).toBeCloseTo(cost.normal - cost.low, 10);
+    expect(sales.high - sales.normal).toBeCloseTo((sales.normal - sales.low) / 2, 10);
+    CONFIG.P09.B1 = false;
+    expect(core.officeCostT()).toBe(CONFIG.OFFICE_COST);
+  });
+  it('jeder Betriebsbereich hat eine Art (Ertrag, Versicherung, Sport)', () => {
+    for (const k of ['sales', 'marketing', 'fans', 'admin', 'media', 'city', 'online', 'security', 'travel', 'equipment']) expect(CONFIG.STAGE_KIND).toHaveProperty(k);
+  });
+});

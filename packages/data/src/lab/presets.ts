@@ -20,8 +20,8 @@ export const VARIANTEN: Record<string, Variante> = {
     params: { 'E.ARENA_SIZE_EXP': 0.6 },
   },
   'marketing-stark': {
-    text: 'Marketing wirkt doppelt so stark auf die Fanbasis (±1,2 statt ±0,6 Punkte je Saison)',
-    params: { 'INVEST.MARKETING_FANBASE': { low: -1.2, normal: 0, high: 1.2 } },
+    text: 'Marketing wirkt doppelt so stark auf die Fanbasis (alt ±0,6 → ±1,2; P-09 degressiv −0,6/+0,3 → −1,2/+0,6 Punkte je Saison)',
+    params: { 'INVEST.MARKETING_FANBASE': { low: -1.2, normal: 0, high: 1.2 }, 'DEGRESSIVE.MARKETING_FANBASE': { low: -1.2, normal: 0, high: 0.6 } },
   },
   'konkurrenz-stark': {
     text: 'Großstädte mit niedrigerem Grundniveau der Fanbasis (stärkere Konkurrenz, K-13)',
