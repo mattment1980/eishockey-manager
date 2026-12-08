@@ -8,3 +8,5 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
+| P-08 Gehaltsmarkt (Opus, Cloud) | Spiellogik | P-08 | Marktpreise je Segment, Außenoption/Abgang, KI am Markt (Schritte 1–3) | `p08-gehaltsmarkt` | 07.12.2026 16:30 |
+| Claude (Chat, Opus) | Spiellogik | P-08 | Analyse wachsende Einnahmen/Polster L1/L2 (nur Analyse, noch kein Umbau) | p08-gehaltsmarkt | 07.12.2026 23:40 |

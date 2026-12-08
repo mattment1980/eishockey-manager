@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-07). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-08, K-09, I-35, B-03, A-26, O-26, T-08.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-09, K-11, I-35, B-03, A-26, O-26, T-08.
 
 ## Releases
 
@@ -14,7 +14,8 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
 
 ### Now
 
-*– leer –*
+- **P-08** Gehaltsmarkt (K-09): Marktpreise je Segment, Außenoption und Abgang, KI und Manager am Markt; danach Nachverhandlung und Oberfläche · L · A ▶ — Schritte 1–3 auf p08-gehaltsmarkt, dann Langlauf 3 × 20 und Zwischenbericht *(Claude)*
+  - **K-09** Gehaltsmarkt: Gehälter aus Angebot und Nachfrage je Segment (Stärke 0,5 × Position × Herkunft × Alter), monatlich; Auslandspreis und Bodenwert als Außenoption; Nachverhandlung bei stark gestiegenem Markt; danach Nachschub/Abgang steuern · L · A ▶ — Schritte 1–3 bauen (Freigabe 07.12.2026) *(Claude)*
 
 ### Next
 
@@ -92,6 +93,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 
 - **K-04** Deadline Day (31.08.): eigener Bildschirm, Transfer-Ticker, Last-Minute-Anrufe, Panikmeter · M–L · B — Konzept steht (sommerpause-neu.md); Paket nach R1-Kern einplanen *(Matthias)*
 - **K-05** Sponsoren auf Bande und Eis (Logos und Vorlagen liegen bereit) · M · B — Paket vor R1 einplanen (Logos liegen bereit) *(Matthias)*
+- **K-10** Fanpotenzial je Standort statt „Rückkehr zur Mitte“ (Hilfsgröße): Fanbasis wächst durch Erfolg, Marketing, volle Hallen nur bis zum Potenzial; Segmente treu/Gelegenheit/Business · M · B? — nach K-09 konzipieren (Matthias: eigenes Thema) *(Claude)*
 
 ## Ideen (noch keinem Konzept zugeordnet)
 
