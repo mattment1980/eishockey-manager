@@ -7,6 +7,9 @@ import { bookExpense } from './ledger.ts';
 import { addNews, myNews } from './news.ts';
 import { fmtNum } from './format.ts';
 import { ROLE_LIMIT } from './config/market.ts';
+import { AI_MONEY } from './config/economy.ts';
+import { revenueOf } from './ledger.ts';
+import { contractCost } from './market/labels.ts';
 import { STAFF_TERM_DISCOUNT, STAFF_QUALITY } from './config/market.ts';
 
 /**
@@ -143,20 +146,47 @@ export function setStaffLeave(world: World, staffId: string, leave: boolean): Wo
   return setSummer(world, clubId, (x) => ({ ...x, staffLeave: leave ? [...list, staffId] : list }));
 }
 
+/** Kernrollen, die jeder KI-Verein behält: Cheftrainer, Torwarttrainer und die medizinische Abteilung (Arzt, Physio, Athletik) */
+export const CORE_STAFF_ROLES: StaffRole[] = ['headCoach', 'goalieCoach', 'doctor', 'physio', 'athleticsCoach'];
+
+/**
+ * Knappe Kasse (P-08, Matthias 08.12.2026, Ausgabenmanagement): Personal (Spieler mit Nebenleistungen + Staff) über dem Gehaltsrahmen
+ * oder Kontostand unter der Reserve. Dann hält ein KI-Verein nur Kernrollen und eine Person je weiterer Rolle (Co-Trainer, Nachwuchs, Scout);
+ * Zusatzstellen (Sportdirektor, Geschäftsführer, Sponsorenmanager, Zeugwart) werden nicht verlängert und nicht neu besetzt.
+ */
+export function aiMoneyTight(world: World, club: Club): boolean {
+  if (club.controller.type !== 'ai') return false;
+  const players = world.players.reduce((t, p) => t + (p.contract?.clubId === club.id ? contractCost(p.contract) : 0), 0);
+  const staff = world.staff.reduce((t, s) => t + (s.contract?.clubId === club.id ? s.contract.salary : 0), 0);
+  return players + staff > club.finances.salaryBudget || club.finances.balance < revenueOf(club) * (AI_MONEY.RESERVE[club.profile] ?? 0.1);
+}
+
 /**
  * Saisonwechsel: Auslaufende Staff-Verträge.
  * - Manager-Verein: „nicht verlängern“ → die Person geht auf den Staff-Markt; ohne Entscheidung verlängert der Vorstand um ein Jahr zur Forderung.
- * - KI-Vereine: laufen wie bisher ein Jahr weiter.
+ * - KI-Vereine: laufen ein Jahr weiter; bei knapper Kasse nur Kernrollen und je weiterer Rolle die erste Person (P-08).
  */
 export function extendStaffContracts(world: World, nextSeason: number): World {
   const leave = new Set(world.clubs.flatMap((c) => c.summer?.staffLeave ?? []));
+  // P-08: bei knapper Kasse gehen Zusatzstellen und zweite Besetzungen (die günstigere Person je Rolle bleibt)
+  const tight = new Set(world.clubs.filter((c) => aiMoneyTight(world, c)).map((c) => c.id));
+  const dropAi = new Set<string>();
+  for (const id of tight) {
+    const mine = world.staff.filter((s) => s.contract?.clubId === id).sort((a, b) => a.contract!.salary - b.contract!.salary);
+    const seen = new Set<StaffRole>();
+    for (const s of mine) {
+      const extra = !CORE_STAFF_ROLES.includes(s.role) && (seen.has(s.role) || ['sportsDirector', 'manager', 'sponsorManager', 'equipmentManager'].includes(s.role));
+      seen.add(s.role);
+      if (extra && s.contract!.untilSeason < nextSeason) dropAi.add(s.id);
+    }
+  }
   const humanIds = new Set(world.clubs.filter((c) => c.controller.type === 'human').map((c) => c.id));
   let w = world;
   const notes: string[] = [];
   const staff = world.staff.map((s) => {
     if (!s.contract || s.contract.untilSeason >= nextSeason) return s;
     // KI: verlängert zum Marktpreis (Können × Preis der Leistungsklasse) – auch günstiger, wenn der Markt fällt
-    if (!humanIds.has(s.contract.clubId)) return { ...s, contract: { ...s.contract, untilSeason: nextSeason, salary: askingSalary(s, world.market.priceIndex) } };
+    if (!humanIds.has(s.contract.clubId)) return dropAi.has(s.id) ? { ...s, contract: null } : { ...s, contract: { ...s.contract, untilSeason: nextSeason, salary: askingSalary(s, world.market.priceIndex) } };
     if (leave.has(s.id)) { notes.push(`${STAFF_ROLE_LABEL[s.role]} ${s.firstName} ${s.lastName} verlässt den Verein (Vertrag nicht verlängert).`); return { ...s, contract: null }; }
     const salary = staffDemand(s, 1, world.market.priceIndex);
     notes.push(`Der Vorstand verlängert mit ${STAFF_ROLE_LABEL[s.role]} ${s.firstName} ${s.lastName} um ein Jahr (${fmtNum(salary)} €).`);

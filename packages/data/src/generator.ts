@@ -1,4 +1,4 @@
-import { policyOf, rosterOf } from '@ehm/core';
+import { policyOf, rosterOf, aiMoneyTight } from '@ehm/core';
 import { ensureAcademy } from './academy.ts';
 import {
   SCHEMA_VERSION, SKATER_ATTRIBUTES, GOALIE_ATTRIBUTES,
@@ -518,7 +518,8 @@ export function ensureStaff(world: World): World {
   const missingClubs = world.clubs.filter((c) => (c.controller.type === 'human' ? MEDICAL_ROLES.every((r) => !has(c.id, r)) : MEDICAL_ROLES.some((r) => !has(c.id, r))));
   // Sponsorenmanager (D3): ein fester Teil der KI-Vereine hat einen (deterministisch je Verein); der Mensch entscheidet selbst
   // Strategie „Personal auf dem Minimum“ (Simulationsumgebung): keine Zusatzstellen
-  const lean = (c: World['clubs'][number]) => policyOf(c).staff === 'min';
+  // P-08: auch bei knapper Kasse keine Zusatzstellen (aiMoneyTight)
+  const lean = (c: World['clubs'][number]) => policyOf(c).staff === 'min' || aiMoneyTight(world, c);
   const wantsSpm = (c: World['clubs'][number]) => !lean(c) && c.controller.type === 'ai' && !!c.matchplan && !has(c.id, 'sponsorManager') && hash01(`${world.seed}:spm:${c.id}`) < SPONSOR_WORK.AI_SHARE;
   const spmClubs = world.clubs.filter(wantsSpm);
   // Zeugwart (S-02b): ein fester Teil der KI-Vereine hat einen; der Mensch entscheidet selbst
