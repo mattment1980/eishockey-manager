@@ -8,5 +8,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
-
 | Claude (Chat, Fable) | Doku | K-14 | Konzept KI-Vereinsführung: Absicherung und Detailrunde (kein Code, keine Simulationsläufe; Projekt `k14-konzept.md`) | main | 08.12.2026 20:45 |
