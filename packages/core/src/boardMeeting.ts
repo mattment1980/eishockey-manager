@@ -6,6 +6,7 @@ import { bookExpense } from './economy.ts';
 import { humanClub } from './managers.ts';
 import { compOf, nextLeagueOf } from './leagues.ts';
 import { BOARD } from './config/board.ts';
+import { P09 } from './config/p09.ts';
 import { updateClub, clubOf } from './update.ts';
 
 /**
@@ -57,7 +58,7 @@ export function choosePackage(world: World, clubId: string, pkgId: string): Worl
   return upd(world, clubId, (b) => ({ ...b, pkg: pkg.id, salaryFactor: pkg.salaryFactor, goalShift: pkg.goalShift, grant: Math.round((club.finances.salaryBudget * pkg.grantShare) / 10_000) * 10_000, outcome: null }));
 }
 
-/** Einmal nachverhandeln: 5 % mehr Gehaltsrahmen (mit Zuschuss) – oder Vertrauen verlieren */
+/** Einmal nachverhandeln: 5 % mehr Gehaltsrahmen (seit P-09 E36 ohne Zuschuss) – oder Vertrauen verlieren */
 export function negotiateBoard(world: World, clubId: string): World {
   const b = world.offseason ? summerOf(world, clubId).board : undefined;
   if (!b?.pkg || b.negotiated !== 'no') return world;
@@ -66,6 +67,8 @@ export function negotiateBoard(world: World, clubId: string): World {
   const chance = Math.min(0.85, 0.15 + club.boardConfidence / 150 + (gm ? (gm.skill - 10) * 0.02 : 0) - (b.ultimatum ? 0.15 : 0));
   const won = hash01(`vorstand:${world.season}:${clubId}`) < chance;
   if (won) {
+    // P-09 E36: Die Nachverhandlung gibt eine Erlaubnis (mehr Rahmen aus eigenem Geld), kein Geld der Gesellschafter
+    if (P09.B0) return upd(world, clubId, (x) => ({ ...x, negotiated: 'won', salaryFactor: Math.round((x.salaryFactor + 0.05) * 100) / 100, outcome: 'Der Vorstand lenkt ein: 5 % mehr Gehaltsrahmen – bezahlen musst du ihn aus eigenem Geld.' }));
     const extra = Math.round((club.finances.salaryBudget * 0.05) / 10_000) * 10_000;
     return upd(world, clubId, (x) => ({ ...x, negotiated: 'won', salaryFactor: Math.round((x.salaryFactor + 0.05) * 100) / 100, grant: x.grant + extra, outcome: `Der Vorstand lenkt ein: 5 % mehr Gehaltsrahmen, die Gesellschafter legen ${Math.round(extra / 1000)} T€ dazu.` }));
   }

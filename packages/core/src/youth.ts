@@ -7,6 +7,7 @@ import { toDisplay } from './ratings.ts';
 import { addNews } from './news.ts';
 import { humanClubIds } from './managers.ts';
 import { YOUTH } from './config/development.ts';
+import { P09 } from './config/p09.ts';
 
 /**
  * Nachwuchsjahrgang: Jeder Verein bekommt im Sommer (Phase „Sommertraining“) einige 16- bis 17-Jährige
@@ -27,7 +28,7 @@ export function academyRating(world: World, clubId: string): number {
   return devs.length ? Math.max(...devs) : 8;
 }
 
-/** Fördervertrag geben; Fehlertext, wenn der Kader voll ist */
+/** Fördervertrag geben; Fehlertext, wenn der Kader voll ist. Der Ausbildungsverein bleibt vermerkt (Eigengewächs, B-10 / P-09) */
 export function signYouth(world: World, playerId: string, fromSeason = world.season + 1): { world: World; error?: string } {
   const p = world.players.find((x) => x.id === playerId);
   if (!p || !p.youthClub || p.contract) return { world, error: 'Kein offenes Nachwuchstalent.' };
@@ -36,7 +37,7 @@ export function signYouth(world: World, playerId: string, fromSeason = world.sea
   if (rosterCount(world, clubId, fromSeason) >= rules.maxRoster) return { world, error: `Kader für die nächste Saison ist voll (${rules.maxRoster} Spieler).` };
   const contract = makeContract({ clubId, salary: YOUTH.SALARY, untilSeason: fromSeason + YOUTH.YEARS - 1, role: 'prospect', fromSeason });
   const pf = fitFace(world, clubId, p);
-  return { world: { ...world, players: world.players.map((x) => (x.id === playerId ? { ...pf, contract, youthClub: null } : x)) } };
+  return { world: { ...world, players: world.players.map((x) => (x.id === playerId ? { ...pf, contract, youthClub: P09.B0 ? clubId : null } : x)) } };
 }
 
 /** Talent freigeben: wird vereinslos */

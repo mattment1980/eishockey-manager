@@ -61,5 +61,6 @@ export const LAB_PARAMS: LabParam[] = [
   P('Markt', 'DIRECTOR.AI_BLUR_CUT', 'KI: Sportdirektor verkleinert die Unschärfe', 0, 1, 0.05, 'Z-4: Anteil der Unschärfe, den ein Spitzen-Sportdirektor wegnimmt'),
   P('Markt', 'MARKET_PRICE.REVERT', 'Rückkehr der Marktpreise', 0, 0.6, 0.05, 'Wie stark der Preis-Index je Sommer zum Grundniveau zurückgeht'),
   P('Markt', 'FREE_AGENTS.LEAVE_WEEK', 'Vereinslose wechseln ins Ausland', 0, 0.06, 0.005, 'Wochenchance, dass ein Vereinsloser den Markt verlässt'),
+  P('Markt', 'UTILITY.RELEGATION_PER_RISK', 'Wert der Abstiegsklausel je Abstiegsrisiko', 0.1, 0.3, 0.01, 'P-09 E38: Wie viel Spielern die Abstiegsklausel wert ist, je nach Abstiegsrisiko des Vereins (sichere Vereine: fast nichts)'),
   P('Markt', 'SCARCITY.MAX', 'Knappheitsaufschlag höchstens', 0, 1, 0.05, 'Höchster Preisaufschlag für knappe Spielertypen'),
 ];

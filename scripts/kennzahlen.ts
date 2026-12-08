@@ -6,7 +6,10 @@
  */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { generateWorld, advanceOffseason, offseasonPhase, LAB } from '@ehm/data';
-import { playDays, levelOfClub, payrollOf, overall, toDisplay, ageOn } from '@ehm/core';
+import { playDays, levelOfClub, payrollOf, overall, toDisplay, ageOn, CONFIG } from '@ehm/core';
+
+// P-09: Schalter alle auf „alt“ (technische Prüfung E50)
+if (process.env.P09_ALT === '1') CONFIG.p09AllOld();
 
 const BASIS = new URL('./kennzahlen-basis.json', import.meta.url);
 type Row = { key: string; label: string; value: number; digits: number; range?: [number, number] };

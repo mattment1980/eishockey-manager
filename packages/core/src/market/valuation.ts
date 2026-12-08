@@ -9,6 +9,7 @@ import { aboveLeagueCap } from '../development.ts';
 import type { Club, Contract, Perks, Player, Terms, World } from '@ehm/schema';
 import { PERK_COST, group, isImportDE, roleIdx } from './labels.ts';
 import { CAP_WISH, SALARY, ROLE_SHARE, ROLE_SLOTS, UTILITY, SCARCITY, HOMEGROWN_DISCOUNT, SALARY_MARKET } from '../config/market.ts';
+import { P09 } from '../config/p09.ts';
 import { abroadPrice, askingOf, familyOf, priceAt } from './segments.ts';
 
 /** Gehaltsvorstellung (Jahresgehalt) */
@@ -263,7 +264,8 @@ export function clauseValue(world: World, p: Player, clubId: string, terms: Term
   if (!c.relegation && !c.promotionRaise && !c.relegationCut && c.league === null) return v;
   const o = leagueOutlook(world, clubId);
   // Abstiegsklausel: Spieler schätzen die Freiheit, bei Abstieg zu gehen
-  if (c.relegation) v += 0.03 + 0.15 * o.down;
+  // P-09 E38: ohne festen Grundwert nur nach Abstiegsrisiko (Schalter „alt“: mit Grundwert)
+  if (c.relegation) v += (P09.B0 ? 0 : UTILITY.RELEGATION_BASE) + UTILITY.RELEGATION_PER_RISK * o.down;
   // Gehalt bei Aufstieg mehr / bei Abstieg weniger (Verluste wiegen schwerer)
   v += pr.money * (c.promotionRaise * o.up - c.relegationCut * o.down * 1.3);
   // Ligavertrag: gilt nur in einer bestimmten Stufe – sonst ist der Spieler vereinslos

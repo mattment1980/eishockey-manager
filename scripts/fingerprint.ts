@@ -2,10 +2,13 @@
  * Fingerabdruck des Spielverhaltens: eine komplette Saison plus Sommerpause und Start der Folgesaison
  * mit festem Startwert. Reine Umbauten dürfen den Hash nicht verändern.
  * Aufruf: pnpm fingerprint [ki|manager]   (ohne Angabe beide Läufe nacheinander; check:full startet beide parallel)
+ * P-09: mit Umgebungsvariable P09_ALT=1 laufen alle Schalter auf „alt“ (technische Prüfung E50: `P09_ALT=1 pnpm check:full --umbau`).
  */
 import { createHash } from 'node:crypto';
 import { generateWorld, advanceOffseason, offseasonPhase } from '@ehm/data';
-import { playDays, simulateMatch, matchInputFor } from '@ehm/core';
+import { playDays, simulateMatch, matchInputFor, CONFIG } from '@ehm/core';
+
+if (process.env.P09_ALT === '1') CONFIG.p09AllOld();
 
 const h = (x: unknown) => createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0, 16);
 

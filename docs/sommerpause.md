@@ -91,7 +91,7 @@ Der frühere große Sommerschritt (15.07.) ist geteilt und an zwei Ereignisse ge
 
 **Saisonbilanz → Vorstandssitzung** (`core/boardMeeting.ts`)
 - Pakete: Angriff (Gehaltsrahmen +10 %, Zuschuss der Gesellschafter 10 % des Rahmens, Ziel eine Stufe höher; erst ab 45 % Vertrauen), Kontinuität, Konsolidierung (−8 %, Ziel eine Stufe tiefer). Umsetzung beim Saisonwechsel: Ziel nach Kaderstärke ± Stufe, Gehaltsrahmen × Faktor, Zuschuss als Einnahme „Zuschüsse der Gesellschafter“ (`subsidy`).
-- Nachverhandeln einmal: +5 % (mit Zuschuss) bei Erfolg, sonst Vertrauen −4; Chance aus Vertrauen und Geschäftsführer.
+- Nachverhandeln einmal: +5 % Gehaltsrahmen bei Erfolg (seit P-09 E36 ohne Zuschuss der Gesellschafter: eine Erlaubnis, kein Geld), sonst Vertrauen −4; Chance aus Vertrauen und Geschäftsführer.
 - Ultimatum bei Vertrauen < 35 nach der Bewertung: Saisonziel der neuen Saison muss erreicht werden; sonst Entlassung (`World.fired`) mit Fenster „Neues Spiel“ oder „Letzte Chance“ (Vertrauen 25 %). Manager-Karriere mit Vereinswechsel kommt später.
 - Urlaub: abschalten (Moral +2 zum Saisonstart) oder Sommerpläne (Sommerentwicklung +3 %, Moral −1,5).
 - Öffentliches Ziel (Pressekonferenz) wird in der nächsten Saisonbilanz abgerechnet: Kampfansage verfehlt → Fans −8, Vorstand −3; tiefgestapelt und übertroffen → Fans +3.
