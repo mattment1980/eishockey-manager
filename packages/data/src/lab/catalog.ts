@@ -43,6 +43,8 @@ export const LAB_PARAMS: LabParam[] = [
   P('Zuschauer', 'FAN_POTENTIAL.PULL', 'Rückstellung Fanbasis', 0.01, 0.15, 0.005, 'K-13: Anteil des Abstands zum Grundniveau je Saison'),
   P('Zuschauer', 'DEMAND.PLAYOFF_STAGE.Finale', 'Zuschlag Finale', 0, 1, 0.05, 'Zusätzliche Nachfrage im Finale'),
   P('Zuschauer', 'DEMAND.DERBY', 'Zuschlag Derby', 0, 0.4, 0.01, 'Zusätzliche Nachfrage im Derby'),
+  P('Zuschauer', 'PRICE_SEASON.STEP', 'Preisschritt je Saison', 0.03, 0.08, 0.01, 'P-09 E26: Um so viel ändert die KI ihre Ticketpreise einmal je Saison bei voller oder schwacher Halle'),
+  P('Zuschauer', 'PRICE_SEASON.LOWER_BELOW', 'Preise senken unter Auslastung', 0.6, 0.8, 0.01, 'P-09 E39: Unter dieser Auslastung der Vorsaison senkt die KI die Preise'),
   P('Zuschauer', 'ST.ST_SHOW', 'Dauerkarten: Anwesenheit', 0.7, 1, 0.01, 'Anteil der Dauerkarteninhaber, die kommen'),
   P('Wirtschaft', 'MARKET_VALUE.LEAGUE_BASE.1', 'Sponsoren-Potenzial Liga 1', 2_000_000, 7_000_000, 100_000, 'Marktwert eines durchschnittlichen Vereins in Liga 1 (€/Saison)'),
   P('Wirtschaft', 'MARKET_VALUE.LEAGUE_BASE.2', 'Sponsoren-Potenzial Liga 2', 800_000, 2_500_000, 50_000, 'Marktwert in Liga 2 (€/Saison)'),

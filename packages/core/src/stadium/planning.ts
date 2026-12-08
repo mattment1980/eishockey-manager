@@ -12,7 +12,8 @@ import { STANDS } from '@ehm/schema';
 import type { Club, ClubStadium, StandValues, World } from '@ehm/schema';
 import { cateringOf } from './catering.ts';
 import { baseDemand, fanBaseline } from './catchment.ts';
-import { FAN_POTENTIAL } from '../config/stadium.ts';
+import { FAN_POTENTIAL, PRICE_SEASON } from '../config/stadium.ts';
+import { P09 } from '../config/p09.ts';
 import { ST, map, r1, sumOf } from './constants.ts';
 import type { GameForecast } from './demand.ts';
 import { ensureVenue } from '../venue/layout.ts';
@@ -100,6 +101,8 @@ export function strategyPrices(club: Club, strategy: ClubStadium['strategy'], le
  * +40 %) lagen hinter der Schmerzgrenze, die Planung sah ein Viertel der Zuschauer und machte gesunde Vereine zu Sanierungsfällen.
  */
 export function withStartPrices(world: World, club: Club): Club {
+  // P-09 E26: Preise gelten die ganze Saison – geplant wird mit den Preisen, die gesetzt sind
+  if (P09.B1) return club;
   const human = isHuman(club);
   if (human && !(club.stadium.delegate && businessManager(world, club.id))) return club;
   const strategy = human ? club.stadium.strategy : ST.AI_STRATEGY[club.profile];
@@ -107,8 +110,30 @@ export function withStartPrices(world: World, club: Club): Club {
   return { ...club, stadium: { ...club.stadium, prices: map((s) => roundPrice(ref[s] * ST.STRATEGY[strategy].price)) } };
 }
 
+/**
+ * P-09 E26/E39: Preisanpassung einmal je Saison (Sommerplanung, vor dem Löschen der Spielberichte) für KI-Vereine und delegierende Manager.
+ * Je Platzbereich nach der Auslastung der Hauptrunden-Heimspiele der Vorsaison ein Schritt hoch, runter oder keiner; Grenzen nach Preishaltung.
+ */
+export function seasonPriceStep(world: World, club: Club): Club {
+  const human = isHuman(club);
+  if (human && !(club.stadium.delegate && businessManager(world, club.id))) return club;
+  const games = club.stadium.games.filter((g) => !g.playoffs);
+  if (!games.length) return club;
+  const strategy = human ? club.stadium.strategy : ST.AI_STRATEGY[club.profile];
+  const P = PRICE_SEASON;
+  const ref = refPrices(club, levelOfClub(world, club.id)), cur = pricesOf(club), seats = seatsOf(club);
+  const next = map((s) => {
+    const fill = games.reduce((t, g) => t + g.attendance[s] / Math.max(1, seats[s]), 0) / games.length;
+    const step = fill >= P.RAISE_FROM ? 1 + P.STEP : fill < P.LOWER_BELOW ? 1 - P.STEP : 1;
+    return roundPrice(clamp(cur[s] * step, ref[s] * P.FLOOR, ref[s] * P.CAP[strategy]));
+  });
+  return STANDS.some((s) => next[s] !== cur[s]) ? changePrices(club, next) : club;
+}
+
 /** Monatlich: KI-Vereine und delegierende Manager passen Preise an (optional nur ein Verein) */
 export function stadiumMonth(world: World, onlyClubId?: string): World {
+  // P-09 E26: keine Preisänderung in der Saison (Anpassung nur zur Sommerplanung, `seasonPriceStep`)
+  if (P09.B1) return world;
   return {
     ...world,
     clubs: world.clubs.map((c) => {

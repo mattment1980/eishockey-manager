@@ -7,6 +7,8 @@ import type { ClubBusiness, ClubStadium, Matchplan, StandValues, TerminPlan, Tra
 import { bizOf } from './business/effects.ts';
 import { updateClub } from './update.ts';
 import { changePrices } from './stadium/prices.ts';
+import { P09 } from './config/p09.ts';
+import { OFFSEASON_PHASES } from './offseason.ts';
 import { stadiumMonth } from './stadium/planning.ts';
 import { autoDecide } from './sponsors/negotiate.ts';
 import { businessManager } from './sponsors/people.ts';
@@ -53,12 +55,27 @@ export function setSponsorPolicy(w: World, clubId: ClubId, patch: { delegate?: b
 }
 
 /** Eintrittspreise je Bereich */
-export const setTicketPrices = (w: World, clubId: ClubId, prices: StandValues): World => updateClub(w, clubId, (c) => changePrices(c, prices));
+/**
+ * P-09 E26: Ticketpreise gelten die ganze Saison. Gesperrt ab dem Dauerkartenverkauf bis zum Saisonende (Playoffs eingeschlossen);
+ * frei in der Sommerpause vor dem Saisonwechsel und danach bis zum Dauerkartenverkauf.
+ */
+export function ticketPricesLocked(w: World, clubId: ClubId): boolean {
+  if (!P09.B1) return false;
+  const club = w.clubs.find((c) => c.id === clubId);
+  if (!club || club.stadium.seasonTickets.season !== w.season) return false;
+  const summer = w.offseason ? !OFFSEASON_PHASES[w.offseason.phase]?.newSeason : w.competitions.length > 0 && w.competitions.every((c) => c.finished);
+  return !summer;
+}
+const PRICES_LOCKED = 'Die Ticketpreise stehen bis zum Saisonende fest – ändern kannst du sie wieder in der Sommerpause.';
+export const setTicketPrices = (w: World, clubId: ClubId, prices: StandValues): World | { world: World; error: string } =>
+  ticketPricesLocked(w, clubId) ? { world: w, error: PRICES_LOCKED } : updateClub(w, clubId, (c) => changePrices(c, prices));
 
 export type StadiumPatch = Partial<Pick<ClubStadium, 'playoffSurcharge' | 'topSurcharge' | 'shop' | 'delegate' | 'strategy' | 'autoActions'>> & { catering?: Partial<Pick<ClubStadium['catering'], 'level' | 'pricing'>> };
 
 /** Stadion-Einstellungen; übernimmt der Geschäftsführer die Preise, setzt er sie sofort nach Leitlinie */
-export function setStadiumOptions(w: World, clubId: ClubId, patch: StadiumPatch): World {
+export function setStadiumOptions(w: World, clubId: ClubId, patch: StadiumPatch): World | { world: World; error: string } {
+  // P-09 E26 (Matthias 08.12.2026): Playoff- und Topspiel-Aufschlag gehören zur Preisstruktur der Saison und sind mit den Preisen gesperrt
+  if ((patch.playoffSurcharge !== undefined || patch.topSurcharge !== undefined) && ticketPricesLocked(w, clubId)) return { world: w, error: PRICES_LOCKED };
   const x = updateClub(w, clubId, (c) => ({ ...c, stadium: { ...c.stadium, ...patch, catering: { ...c.stadium.catering, ...(patch.catering ?? {}) } } }));
   return clubId && (patch.delegate || patch.strategy) && businessManager(x, clubId) ? stadiumMonth(x, clubId) : x;
 }

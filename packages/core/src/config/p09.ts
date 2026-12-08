@@ -12,6 +12,12 @@ export const P09 = {
    * E38 Abstiegsklausel nur nach Abstiegsrisiko (ohne festen Grundwert); E36 Nachverhandlung beim Vorstand ohne Zuschuss.
    */
   B0: true,
+  /**
+   * Baustein 1: Instrumente. Ticketpreise einmal je Saison (E26, E39): KI und delegierender Manager passen sie zur Sommerplanung
+   * in einem Schritt an (`PRICE_SEASON`), keine Monatsanpassung, kein Rücksprung zum Zielpreis; der Manager ändert sie nur bis zum
+   * Dauerkartenverkauf, danach gesperrt bis zum Saisonende (Playoffs eingeschlossen).
+   */
+  B1: true,
 };
 
 /** Alle Schalter auf „alt“ (technische Prüfung E50); wirkt in-place, damit Overrides und gehaltene Referenzen gleich bleiben */

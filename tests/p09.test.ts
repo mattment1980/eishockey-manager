@@ -96,3 +96,46 @@ describe('Baustein 0: E36 Nachverhandlung beim Vorstand ohne Zuschuss', () => {
     expect(summerOf(won(), me).board.grant).toBeGreaterThan(0);
   });
 });
+
+describe('Baustein 1: Ticketpreise einmal je Saison (E26, E39)', () => {
+  const ai = world.clubs.find((c) => c.matchplan && c.controller.type === 'ai')!;
+  const seats = core.seatsOf(ai);
+  /** KI-Verein mit Preisen und Hauptrunden-Heimspielen, Auslastung je Bereich `fill` */
+  const withGames = (fill: number, priceFactor = 1) => {
+    const ref = core.refPrices(ai, core.levelOfClub(world, ai.id));
+    const g = { fixtureId: 'x', date: world.date, opponent: 'y', playoffs: false, derby: false, away: 0, turnedAway: 0, free: 0, atmosphere: 50,
+      attendance: { standing: seats.standing * fill, seated: seats.seated * fill, business: seats.business * fill }, demand: { standing: 0, seated: 0, business: 0 } };
+    return { ...ai, stadium: { ...ai.stadium, prices: { standing: core.roundPrice(ref.standing * priceFactor), seated: core.roundPrice(ref.seated * priceFactor), business: core.roundPrice(ref.business * priceFactor) }, games: [g, { ...g, fixtureId: 'z' }] } } as typeof ai;
+  };
+  const step = (fill: number, f = 1) => { const c = withGames(fill, f); return { before: core.pricesOf(c), after: core.pricesOf(core.seasonPriceStep(world, c)) }; };
+
+  it('volle Halle: ein Schritt hoch; schwache Auslastung: ein Schritt runter; dazwischen bleibt der Preis', () => {
+    const up = step(0.97, 0.9), down = step(0.6), mid = step(0.85);
+    expect(up.after.seated).toBeCloseTo(core.roundPrice(up.before.seated * (1 + CONFIG.PRICE_SEASON.STEP)), 5);
+    expect(down.after.seated).toBeLessThan(down.before.seated);
+    expect(mid.after).toEqual(mid.before);
+  });
+
+  it('Obergrenze nach Preishaltung', () => {
+    const ref = core.refPrices(ai, core.levelOfClub(world, ai.id));
+    const cap = CONFIG.PRICE_SEASON.CAP[CONFIG.ST.AI_STRATEGY[ai.profile]];
+    expect(step(1, 1.5).after.seated).toBeLessThanOrEqual(core.roundPrice(ref.seated * cap) + 0.5);
+  });
+
+  it('keine Monatsanpassung in der Saison', () => {
+    const w = { ...world, clubs: world.clubs.map((c) => (c.id === ai.id ? withGames(1, 0.8) : c)) };
+    expect(core.stadiumMonth(w)).toBe(w);
+  });
+
+  it('Manager: Preise und Aufschläge ab dem Dauerkartenverkauf gesperrt, in der Sommerpause frei', () => {
+    const sold = { ...world, clubs: world.clubs.map((c) => (c.id === ai.id ? { ...c, stadium: { ...c.stadium, seasonTickets: { ...c.stadium.seasonTickets, season: world.season } } } : c)) };
+    const prices = { standing: 20, seated: 30, business: 60 };
+    expect(runCommand(sold, ai.id, 'setTicketPrices', prices).error).toBeTruthy();
+    expect(runCommand(sold, ai.id, 'setStadiumOptions', { playoffSurcharge: 0.4 }).error).toBeTruthy();
+    expect(runCommand(sold, ai.id, 'setStadiumOptions', { shop: 'large' }).error).toBeFalsy();
+    const summer = { ...sold, offseason: { ...(humanSeason().offseason ?? {}), phase: 2 } } as World;
+    expect(core.ticketPricesLocked(summer, ai.id)).toBe(false);
+    CONFIG.P09.B1 = false;
+    expect(runCommand(sold, ai.id, 'setTicketPrices', prices).error).toBeFalsy();
+  });
+});

@@ -8,7 +8,8 @@ import { monthKey, monthsBetween, nextMonth } from './calendar.ts';
 import { teamStrength } from './lineup.ts';
 import { perkCost } from './market/labels.ts';
 import { sponsorAnnual, sponsorMonth, sponsorSeasonEnd } from './sponsors/index.ts';
-import { beginSeasonStadium, withStartPrices, expectedHomeGame, expectedShopSeason, learnPlanUplift, settleHomeGame, shopMonth, stadiumMonth, type GameForecast } from './stadium/index.ts';
+import { beginSeasonStadium, withStartPrices, expectedHomeGame, expectedShopSeason, learnPlanUplift, seasonPriceStep, settleHomeGame, shopMonth, stadiumMonth, type GameForecast } from './stadium/index.ts';
+import { P09 } from './config/p09.ts';
 import { E, PLAN, DEBT, BUDGET_PLAN, CALC, MARKET_VALUE, BACKER, INVEST, AI_MONEY } from './config/economy.ts';
 import { marketValue } from './marketValue.ts';
 import { book, bookExpense, EXPENSE, INCOME, revenueOf, sumDetails, type LedgerCategory } from './ledger.ts';
@@ -119,7 +120,8 @@ export function beginSeasonFinances(world: World): World {
   const clubs = world.clubs.map((c0) => {
     if (!playing(c0)) return c0;
     // K-13 1e: aus der Vorsaison lernen, bevor die Spielberichte gelöscht werden
-    let c = beginSeasonStadium(learnPlanUplift(c0));
+    // P-09 E26: Ticketpreise einmal je Saison anpassen (KI, delegierender Manager), solange die Spielberichte der Vorsaison da sind
+    let c = beginSeasonStadium(learnPlanUplift(P09.B1 ? seasonPriceStep(world, c0) : c0));
     // Betrieb (S-02b): KI-Vereine wählen ihre Stufen nach Vereinstyp und Kasse, bevor Einnahmen und Kosten geplant werden
     if (c.controller.type === 'ai') {
       c = { ...c, business: aiBusinessChoice(c, c.finances.balance < 0 || c.finances.carry > 0 ? 'minus' : 'normal') };

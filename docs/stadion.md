@@ -81,6 +81,7 @@ Wiederholungen in den letzten 4 Heimspielen schwächen die Wirkung (×0,6 je Wie
 ## Geschäftsführer und KI
 
 - Leitlinie fanfreundlich (90 % des üblichen Preises) / ausgewogen / gewinnorientiert (112 %); monatliche Anpassung nach den letzten Heimspielen (ausverkauft → +5 %, unter 60 % → −4 %), begrenzt auf 75–140 % des üblichen Preises.
+- **Seit P-09 (E26, E39; Schalter `P09.B1`):** Preise einmal je Saison. KI und delegierender Geschäftsführer passen sie zur Sommerplanung (Saisonwechsel, `seasonPriceStep`) je Platzbereich an: Auslastung der Hauptrunden-Heimspiele der Vorsaison ab 95 % → +5 %, unter 70 % → −5 %, dazwischen nichts; Grenzen 75 % bis Obergrenze der Preishaltung (fanfreundlich 100 %, ausgewogen 110 %, gewinnorientiert 118 % des üblichen Preises, `PRICE_SEASON`). Keine Monatsanpassung, kein Rücksprung zum Zielpreis im Sommer; geplant wird mit den gesetzten Preisen. Der Manager ändert Preise, Playoff- und Topspiel-Aufschlag nur bis zum Dauerkartenverkauf (12.08.); danach gesperrt bis zum Saisonende, Playoffs eingeschlossen (`ticketPricesLocked`).
 - KI-Vereine: Leitlinie nach Profil (Konzern gewinnorientiert, Ausbildungsverein/Aufsteiger fanfreundlich), Catering-Modell nach Profil (Tradition/Konzern Eigenbetrieb), keine Spieltagsaktionen.
 - Preiserhöhungen kosten Fanstimmung (bis −8), Senkungen bringen etwas (bis +3).
 

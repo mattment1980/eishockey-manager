@@ -3,7 +3,7 @@ import { SeasonTickets } from '../offseason/MediaDay.tsx';
 import { useMemo, useState } from 'react';
 import type { Club, Fixture, Stand, StandValues, World } from '@ehm/schema';
 import { STANDS } from '@ehm/schema';
-import { kioskAllows, homeGameForecast, attendanceOutlook, seatsOf, pricesOf, refPrices, cateringMode, cateringSwitchNow, businessManager, actionBlocked, actionFor, ACTIONS, actionDef, ST, STAND_LABEL, ATMOSPHERE_LABEL, MOOD_LABEL, ENGINE_CONSTANTS, formatDate, type GameForecast, compOf, levelOfClub, moneyScale } from '@ehm/core';
+import { kioskAllows, homeGameForecast, attendanceOutlook, seatsOf, pricesOf, refPrices, cateringMode, cateringSwitchNow, businessManager, actionBlocked, actionFor, ACTIONS, actionDef, ST, STAND_LABEL, ATMOSPHERE_LABEL, MOOD_LABEL, ENGINE_CONSTANTS, formatDate, type GameForecast, compOf, levelOfClub, moneyScale, ticketPricesLocked } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { ClubName } from '../../ui.tsx';
 
@@ -120,6 +120,8 @@ function Prices({ club }: { club: Club }) {
   const [draft, setDraft] = useState<StandValues>(cur);
   const gm = businessManager(world, club.id);
   const delegated = club.stadium.delegate && !!gm;
+  // P-09: Preise und Aufschläge stehen ab dem Dauerkartenverkauf bis zum Saisonende fest
+  const locked = ticketPricesLocked(world, club.id);
   const changed = STANDS.some((s) => draft[s] !== cur[s]);
   const next = homeFixtures(world, club)[0];
   const preview = useMemo(() => {
@@ -138,7 +140,7 @@ function Prices({ club }: { club: Club }) {
           <label key={s} className="small">
             <Scene img={STAND_IMG[s]} className="st-stand-img" />
             <span>{STAND_LABEL[s]} <span className="muted">({num(seats[s])} Plätze · üblich {euro(Math.round(ref[s]))})</span></span>
-            <input type="number" min={1} max={500} step={0.5} value={draft[s]} disabled={delegated}
+            <input type="number" min={1} max={500} step={0.5} value={draft[s]} disabled={delegated || locked}
               onChange={(e) => setDraft({ ...draft, [s]: Number(e.target.value) || 1 })} />
           </label>
         ))}
@@ -147,7 +149,8 @@ function Prices({ club }: { club: Club }) {
         <p className="small">Nächstes Heimspiel (Erwartung): {num(preview.now.total)} → <b>{num(preview.then.total)}</b> Zuschauer, Eintritt {tk(preview.now.tickets)} → <b>{tk(preview.then.tickets)}</b>.
           {STANDS.reduce((t, s) => t + seats[s] * (draft[s] - cur[s]), 0) > 0 ? ' Preiserhöhungen verärgern die Fans.' : ''}</p>
       )}
-      {!delegated && (
+      {locked && <p className="muted small">Die Preise gelten die ganze Saison, Playoffs eingeschlossen. Ändern kannst du sie wieder in der Sommerpause – bis zum Dauerkartenverkauf.</p>}
+      {!delegated && !locked && (
         <div className="sp-actions">
           <button className="btn small primary" disabled={!changed} onClick={() => setTicketPrices(draft)}>Preise übernehmen</button>
           <button className="btn small" disabled={!changed} onClick={() => setDraft(cur)}>Zurücksetzen</button>
@@ -157,20 +160,20 @@ function Prices({ club }: { club: Club }) {
       <div className="st-row small">
         <span data-tip="Aufschlag in den Playoffs. Bis 25 % akzeptieren die Fans ohne Nachfrageverlust.">Playoff-Aufschlag</span>
         <div className="segmented small-seg">
-          {[0, 0.1, 0.25, 0.4].map((v) => <button key={v} className={club.stadium.playoffSurcharge === v ? 'on' : ''} onClick={() => setStadium({ playoffSurcharge: v })}>{Math.round(v * 100)} %</button>)}
+          {[0, 0.1, 0.25, 0.4].map((v) => <button key={v} className={club.stadium.playoffSurcharge === v ? 'on' : ''} disabled={locked} onClick={() => setStadium({ playoffSurcharge: v })}>{Math.round(v * 100)} %</button>)}
         </div>
       </div>
       <div className="st-row small">
         <span data-tip="Aufschlag bei Derbys, Playoffs und Spielen gegen Top-4-Teams. Bis 10 % ohne Nachfrageverlust.">Topspiel-Zuschlag</span>
         <div className="segmented small-seg">
-          {[0, 0.1, 0.2].map((v) => <button key={v} className={club.stadium.topSurcharge === v ? 'on' : ''} onClick={() => setStadium({ topSurcharge: v })}>{Math.round(v * 100)} %</button>)}
+          {[0, 0.1, 0.2].map((v) => <button key={v} className={club.stadium.topSurcharge === v ? 'on' : ''} disabled={locked} onClick={() => setStadium({ topSurcharge: v })}>{Math.round(v * 100)} %</button>)}
         </div>
       </div>
       {gm ? (
         <>
           <label className="check small">
             <input type="checkbox" checked={club.stadium.delegate} onChange={(e) => setStadium({ delegate: e.target.checked })} />
-            Der Geschäftsführer ({gm.staff.firstName} {gm.staff.lastName}) setzt die Preise monatlich nach der Leitlinie
+            Der Geschäftsführer ({gm.staff.firstName} {gm.staff.lastName}) setzt die Preise einmal je Saison nach der Leitlinie (vor dem Dauerkartenverkauf)
           </label>
           <div className="segmented small-seg">
             {(Object.keys(ST.STRATEGY) as (keyof typeof ST.STRATEGY)[]).map((k) => (
