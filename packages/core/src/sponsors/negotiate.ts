@@ -94,7 +94,7 @@ export function autoDecide(world: World, clubId: string, by: 'gm' | 'ai' | 'boar
     const best = c.sponsors.offers.filter((o) => o.slot === slot).sort((a, b) => offerValue(b, strategy) - offerValue(a, strategy))[0];
     if (!best) continue;
     // Verhandlungsgeschick: ein Teil des Spielraums bis zur Schmerzgrenze
-    const share = by === 'gm' && gm ? 0.15 + gm.skill * 0.03 : by === 'ai' ? 0.25 : 0;
+    const share = by === 'gm' && gm ? 0.15 + gm.skill * 0.03 : by === 'ai' ? SPON.AI_NEGOTIATE : 0;
     const base = k1(best.base + (best.limit - best.base) * share);
     w = setClub(w, clubId, (x) => ({ ...x, sponsors: { ...x.sponsors, offers: x.sponsors.offers.map((o) => (o.id === best.id ? { ...o, base } : o)) } }));
     w = acceptOffer(w, clubId, best.id);

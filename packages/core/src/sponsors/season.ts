@@ -4,9 +4,9 @@ import { addDays, daysBetween, hash01 } from '../calendar.ts';
 import { isHuman } from '../managers.ts';
 import { clamp } from '../rng.ts';
 import type { Club, SponsorDeal, SponsorOffer, World } from '@ehm/schema';
-import { SLOT, SLOT_ORDER, SPON, SPON_LOYALTY, SPONSOR_WORK } from './catalog.ts';
+import { SLOT, SLOT_ORDER, SPON, SPON_LOYALTY, SPONSOR_WORK, k1 } from './catalog.ts';
 import { autoDecide, sponsorNews, setClub } from './negotiate.ts';
-import { activeDeals, attractiveness, businessManager, dealOf, makeOffer, sponsorManager } from './offers.ts';
+import { activeDeals, attractiveness, businessManager, dealOf, makeOffer, offerValue, sponsorManager } from './offers.ts';
 
 /** Fehlende Verträge anlegen (neue Welt, alte Spielstände): alle Flächen belegt, Laufzeiten gestaffelt */
 export function ensureSponsors(world: World): World {
@@ -19,7 +19,14 @@ export function ensureSponsors(world: World): World {
       SLOT_ORDER.forEach((slot, i) => {
         const key = `${world.seed}:${c.id}:start:${slot}`;
         const base = { ...c, mood: { fans: 50, sponsors: 50 }, sponsors: { ...c.sponsors, deals } };
-        const o = makeOffer({ ...world, archive: [] }, base, slot, key, 1 / attractiveness({ ...world, archive: [] }, base));
+        // K-13 1c: Startverträge so, wie sie im Spiel zustande kommen – bestes von mehreren Angeboten, mit KI-Verhandlung
+        // (vorher ein einzelnes Angebot ohne Verhandlung → die Sponsoren holten in den ersten Saisons um +28 % auf)
+        const w0 = { ...world, archive: [] };
+        const spm = sponsorManager(w0, c.id);
+        const n = (slot === 'main' || slot === 'naming' ? 3 : 2) + (spm && spm.skill >= SPONSOR_WORK.EXTRA_OFFER_FROM ? 1 : 0);
+        const cands = Array.from({ length: n }, (_, j) => makeOffer(w0, base, slot, j ? `${key}:${j}` : key, 1 / attractiveness(w0, base)));
+        const best = cands.sort((a, b) => offerValue(b, 'balanced') - offerValue(a, 'balanced'))[0];
+        const o = { ...best, base: k1(best.base + (best.limit - best.base) * SPON.AI_NEGOTIATE) };
         // Startwelt: Partner unterschiedlich lange dabei (Loyalität 20–65)
         const years = Math.floor(hash01(`${key}:seit`) * 6);
         deals.push({ id: `sd-${c.id}-${slot}-${world.season}`, slot, name: o.name, type: o.type, base: o.base, bonuses: o.bonuses, termine: o.termine, termineDone: 0, untilSeason: world.season + Math.floor(hash01(`${key}:${i}:dauer`) * 3), satisfaction: 60, relegationExit: o.relegationExit, leagueClause: 'adjust', loyalty: Math.round(20 + years * 9 * (0.5 + SPON_LOYALTY.RATE[o.type] / 2)), since: world.season - years });
@@ -155,7 +162,8 @@ export function sponsorSummer(world: World): World {
       const old = c.sponsors.deals.find((d) => d.slot === slot && d.untilSeason === world.season);
       // Verlängerung vom bisherigen Partner, wenn er zufrieden war – treue Partner verzeihen mehr und zahlen mehr
       if (old && old.satisfaction >= SPON_LOYALTY.RENEW_FROM - old.loyalty * SPON_LOYALTY.FORGIVE) {
-        const o = makeOffer(w, { ...c, sponsors: { ...c.sponsors, offers } }, slot, `${c.id}-${next}-${slot}-alt`, (0.8 + old.satisfaction / 250) * renewalFactor(old.loyalty), old.type);
+        // K-13 1c: Kette Zufriedenheit → Loyalität → Aufschlag – die Zufriedenheit wirkt über die Loyalität (und ob verlängert wird), nicht noch einmal als eigener Faktor
+        const o = makeOffer(w, { ...c, sponsors: { ...c.sponsors, offers } }, slot, `${c.id}-${next}-${slot}-alt`, renewalFactor(old.loyalty), old.type);
         offers.push({ ...o, name: old.name, loyalty: old.loyalty, since: old.since ?? world.season, reply: `Verlängerungsangebot des bisherigen Partners (${loyaltyText(old.loyalty)}, seit ${old.since ?? world.season}).` });
       }
       const spm = sponsorManager(w, c.id);

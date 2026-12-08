@@ -14,6 +14,8 @@ export const SPON = {
   CLAUSE_VALUE: 0.05,
   /** Wert eines Pflichttermins (Anteil am Grundbetrag) beim Verhandeln. W-16: 0,07 → 0,175 (weniger Termine, jeder zählt mehr). Spanne 0,05–0,3 */
   TERMIN_VALUE: 0.175,
+  /** KI-Verhandlung: Anteil des Spielraums bis zur Schmerzgrenze, den KI-Vereine herausholen (auch für die Startverträge, K-13 1c) */
+  AI_NEGOTIATE: 0.25,
   /** B-05 (K-13 1c, Matthias 08.12.2026): Zusätzliche Pflichttermine schaffen beim Verhandeln nur Spielraum, wenn der Partner Termine will (Anteil des halben Terminwerts) */
   EXTRA_TERMIN_TYPES: ['brauerei', 'autohaus'] as string[],
   /** Zufriedenheit: Abzug je fehlendem Pflichttermin am Saisonende. W-16: 12 → 30. Spanne 10–40 */
