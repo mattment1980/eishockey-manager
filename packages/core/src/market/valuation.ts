@@ -10,6 +10,7 @@ import type { Club, Contract, Perks, Player, Terms, World } from '@ehm/schema';
 import { PERK_COST, group, isImportDE, roleIdx } from './labels.ts';
 import { CAP_WISH, SALARY, ROLE_SHARE, ROLE_SLOTS, UTILITY, SCARCITY, HOMEGROWN_DISCOUNT, SALARY_MARKET } from '../config/market.ts';
 import { P09 } from '../config/p09.ts';
+import { bestStrength } from '../lead/goal.ts';
 import { abroadPrice, askingOf, familyOf, priceAt } from './segments.ts';
 
 /** Gehaltsvorstellung (Jahresgehalt) */
@@ -191,7 +192,9 @@ export function strengthRanking(world: World): string[] {
   let r = rankCache.get(world.clubs);
   if (!r) {
     const byId = new Map(world.players.map((x) => [x.id, x]));
-    r = world.clubs.filter((c) => c.matchplan).sort((a, b) => teamStrength(b.matchplan!, byId) - teamStrength(a.matchplan!, byId)).map((c) => c.id);
+    // P-09 E42: Rang aus der bestmöglichen Aufstellung (die eingestellte ist steuerbar)
+    const str = new Map(world.clubs.filter((c) => c.matchplan).map((c) => [c.id, P09.B2 ? bestStrength(world, c.id, byId) : teamStrength(c.matchplan!, byId)]));
+    r = world.clubs.filter((c) => c.matchplan).sort((a, b) => str.get(b.id)! - str.get(a.id)!).map((c) => c.id);
     rankCache.set(world.clubs, r);
   }
   return r;

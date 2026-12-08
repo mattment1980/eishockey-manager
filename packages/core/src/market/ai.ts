@@ -22,6 +22,7 @@ import { AGENTS } from '../config/agents.ts';
 import { aiCostCuts, aiRosterTrim } from './release.ts';
 import { aiSurplusSpend } from '../business/surplus.ts';
 import { mondayOf } from '../week.ts';
+import { leadMonth } from '../lead/escalation.ts';
 
 /** Spieler mit offenen Angeboten entscheiden sich (bei Frist oder klar bestem Angebot). */
 function decide(world: World): World {
@@ -246,7 +247,7 @@ function checkPromises(world: World): World {
 export function marketTick(world: World, prevDate: string): World {
   let w = world;
   // P-08: Gehaltsmarkt monatlich (Preise, Forderungen, Abgang ins Ausland) statt Knappheitsfenster und wöchentlichem Zufallsabgang
-  if (monthKey(prevDate) !== monthKey(w.date)) w = aiSurplusSpend(aiCostCuts(aiRescueMonth(checkPromises(salaryMarketMonth(w)))));
+  if (monthKey(prevDate) !== monthKey(w.date)) w = aiSurplusSpend(aiCostCuts(aiRescueMonth(leadMonth(checkPromises(salaryMarketMonth(w))))));
   if (daysBetween(w.market.lastAiRun, w.date) >= 7) w = aiRound(w);
   w = aiRosterTrim(decide(w));
   return w;
@@ -258,7 +259,7 @@ export function marketTick(world: World, prevDate: string): World {
  */
 export function marketDay(world: World, prevDate: string): World {
   let w = world;
-  if (monthKey(prevDate) !== monthKey(w.date)) w = aiSurplusSpend(aiCostCuts(aiRescueMonth(checkPromises(salaryMarketMonth(w)))));
+  if (monthKey(prevDate) !== monthKey(w.date)) w = aiSurplusSpend(aiCostCuts(aiRescueMonth(leadMonth(checkPromises(salaryMarketMonth(w))))));
   if (mondayOf(w.date) === w.date && w.market.lastAiRun !== w.date) w = aiRound(w);
   return aiRosterTrim(decide(w));
 }

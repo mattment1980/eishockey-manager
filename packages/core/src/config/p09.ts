@@ -18,6 +18,20 @@ export const P09 = {
    * Dauerkartenverkauf, danach gesperrt bis zum Saisonende (Playoffs eingeschlossen).
    */
   B1: true,
+  /**
+   * Baustein 2: Existenz. Stresstest und Korridor zur Sommerplanung (E7, E24, E32, E41, E48), Gehaltsrahmen aus sicheren Einnahmen (E25),
+   * Eskalation in Stufen mit Notausgang (E10, E11), Saisonziel zweistufig aus der bestmöglichen Aufstellung (E35, E42), Startzustand neuer
+   * Vereine (E30), Jahrgang erst ab Stufe 3 gesperrt (E41).
+   */
+  B2: true,
+  /** Baustein 3: Kaderplanung Lieferung 1 – Rahmen hart, vier Leitlinien, Anträge, Planungszeitpunkte, Eiszeit für Junge (E1, E12–E14, E28, E29) */
+  B3: true,
+  /** Baustein 4: Charakter, Anspruch, Vertrauen als Kanal, Aufträge, Zurücksetzer, Finanznote, monatliches Vertrauen (E2–E6, E31–E37, E43–E46) */
+  B4: true,
+  /** Baustein 5: Wissen – Schätzungen je Staff-Rolle, neue Kandidatenbewertung, Klauseln nach Alter (E13 Lieferung 2, E15–E17) */
+  B5: true,
+  /** Baustein 6: Investitionswahl in zwei Währungen, Einnahme-Hebel, Jugendertrag, Einmalgeld, Trägheit (E8, E18, E20, E26, E27, E39) */
+  B6: true,
 };
 
 /** Alle Schalter auf „alt“ (technische Prüfung E50); wirkt in-place, damit Overrides und gehaltene Referenzen gleich bleiben */

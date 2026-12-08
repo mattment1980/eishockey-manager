@@ -81,6 +81,7 @@ export { SITE } from './config/venue.ts';
 export { CATCHMENT, FAN_POTENTIAL } from './config/stadium.ts';
 export { GRADES } from './config/grades.ts';
 /** Alle Stellschrauben als Namensraum (Parameter-Labor, X-12) */
+export * from './lead/index.ts';
 export * as CONFIG from './config/index.ts';
 export { PROMOTION } from './config/economy.ts';
 export * from './shortage.ts';

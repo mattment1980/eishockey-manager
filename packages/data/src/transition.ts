@@ -9,7 +9,8 @@ import { namesInUse, WorldGenerator, ensureStaff, fitClubsToMoney } from './gene
 import { IMPORT_ORIGINS } from './names.ts';
 import { newcomerAcademy } from './academy.ts';
 import { posGroup } from '@ehm/core';
-import { isHuman, humanClubIds, aiRoomsOnLeagueChange } from '@ehm/core';
+import { isHuman, humanClubIds, aiRoomsOnLeagueChange, newcomerLead } from '@ehm/core';
+const P09B2 = () => CONFIG.P09.B2;
 import { updateClub, updatePlayer, addNews } from '@ehm/core';
 
 const group = posGroup;
@@ -282,6 +283,8 @@ function applyLeagueMoves(t: Transition, w0: World): World {
   for (const n of lg.newcomers) {
     const made = newcomerClub(w, gen, rng, n.league, n.region);
     w = made.world;
+    // P-09 E30: Startpolster in Höhe des eigenen Korridors bei der ersten Saisonplanung
+    if (P09B2()) w = { ...w, clubs: w.clubs.map((c) => (c.id === made.club.id ? { ...c, lead: newcomerLead(next) } : c)) };
     say(`Neu dabei: ${made.club.name} steigt aus der Regionalliga in die ${n.league.name} auf.`, false);
   }
   if (lg.newcomers.length || lg.moves.length) w = ensureStadium(w);

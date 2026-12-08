@@ -10,6 +10,9 @@ import { perkCost } from './market/labels.ts';
 import { sponsorAnnual, sponsorMonth, sponsorSeasonEnd } from './sponsors/index.ts';
 import { beginSeasonStadium, withStartPrices, expectedHomeGame, expectedShopSeason, learnPlanUplift, seasonPriceStep, settleHomeGame, shopMonth, stadiumMonth, type GameForecast } from './stadium/index.ts';
 import { P09 } from './config/p09.ts';
+import { LEAD } from './config/lead.ts';
+import { stressTest } from './lead/stress.ts';
+import { bestRanks, finalGoals } from './lead/goal.ts';
 import { E, PLAN, DEBT, BUDGET_PLAN, CALC, MARKET_VALUE, BACKER, INVEST, AI_MONEY } from './config/economy.ts';
 import { marketValue } from './marketValue.ts';
 import { book, bookExpense, EXPENSE, INCOME, revenueOf, sumDetails, type LedgerCategory } from './ledger.ts';
@@ -74,7 +77,7 @@ function homeGames(world: World, clubId: string): number {
  * Erwartete Einnahmen einer Saison (Grundlage des Etats): Sponsoren aus laufenden Verträgen plus erwarteter Anteil freier Flächen
  * (Marktwert) und Boni, Medien, Heimspiele (Tickets, Catering netto), Fanshop netto, Playoff-Heimspiele nach Saisonziel.
  */
-export function expectedIncome(world: World, club: Club, goal: Club['seasonGoal'] = club.seasonGoal): { sponsors: number; media: number; matchday: number; playoffs: number; backer: number; rental: number; mediaOwn: number; total: number } {
+export function expectedIncome(world: World, club: Club, goal: Club['seasonGoal'] = club.seasonGoal): { sponsors: number; media: number; matchday: number; playoffs: number; backer: number; rental: number; mediaOwn: number; total: number; freeSlots: number; playoffHomes: number } {
   const lf = phasedByLevel(world, club.id, (lv) => world.leagues.find((l) => l.level === lv)?.budgetFactor ?? leagueOfClub(world, club.id).budgetFactor);
   const mv = marketValue(world, club).total;
   const deals = activeDeals(club, world.season);
@@ -101,13 +104,47 @@ export function expectedIncome(world: World, club: Club, goal: Club['seasonGoal'
   const rental = venueRental(club) + logeIncome(world, club).total;
   // Medienteam (S-02b): eigene Kanäle
   const mediaOwn = mediaOwnIncome(world, club);
-  return { sponsors, media, matchday, playoffs, backer, rental, mediaOwn, total: sponsors + media + matchday + playoffs + backer + rental + mediaOwn };
+  // P-09: Anteil freier Flächen (schlechter Fall im Stresstest) und Zahl der eingeplanten Playoff-Heimspiele
+  const freeSlots = mv * free * (deals.length ? BUDGET_PLAN.FREE_SLOT_EXPECT : 1);
+  return { sponsors, media, matchday, playoffs, backer, rental, mediaOwn, total: sponsors + media + matchday + playoffs + backer + rental + mediaOwn, freeSlots, playoffHomes: poGames };
 }
 
 /**
  * Saisonplanung (Deployment 2 Wirtschaft): Saisonziel; **Etat aus den erwarteten Einnahmen** (Ziel ≈ +1 %, Sanierung kürzt);
  * Verwaltung als fester Anteil, Gehaltsrahmen = Etat − Verwaltung − Halle − Reisen. Sponsoren hängen am Marktwert, nicht am Etat.
  */
+/**
+ * P-09 Baustein 2: Sommerplanung der Vereinsführung (KI und Manager gleich, E36). Stresstest und Korridor (E7, E32), Rahmen aus sicheren
+ * Einnahmen – Vertragliches plus Hauptrunde, ab Saisonziel Viertelfinale eine Playoff-Runde mit den Plätzen ohne Dauerkarte (E25, E48);
+ * unter der Untergrenze wird das Polster schrittweise aufgebaut, über der Obergrenze wird Einmalgeld über mehrere Saisons verteilt (E8);
+ * nach einem Minusjahr gilt der Tilgungspfad (E41, Tilgung wie bisher über `carry`). Kein Zielüberschuss (Vorsicht nur im Stresstest).
+ */
+function planLead(world: World, c: Club, cp: Club, inc: ReturnType<typeof expectedIncome>, goal: Club['seasonGoal']): { budget: number; lower: number; newcomer: boolean; state: NonNullable<Club['lead']> } {
+  const players = payrollOf(world, c.id).players;
+  const st = stressTest(world, cp, { inc, freeSlots: inc.freeSlots, players, goal });
+  const safeHomes = goal && ['quarterfinal', 'semifinal', 'title'].includes(goal) ? LEAD.SAFE_PLAYOFF_HOMES : 0;
+  const safePlayoffs = inc.playoffHomes > 0 ? inc.playoffs * Math.min(1, safeHomes / inc.playoffHomes) * (1 - st.holderShare) : 0;
+  const newcomer = !!c.lead?.newcomer;
+  const balance = newcomer ? Math.max(c.finances.balance, st.lower) : c.finances.balance;
+  let budget = inc.total - inc.playoffs + safePlayoffs - Math.max(0, c.finances.carry);
+  let oneOff = 0;
+  if (balance >= 0 && balance < st.lower) budget -= (st.lower - balance) * LEAD.BUILD_RATE;
+  if (balance > st.upper) { oneOff = (balance - st.upper) / LEAD.ONE_OFF_YEARS; budget += oneOff; }
+  budget = Math.round(budget / 10_000) * 10_000;
+  const path = balance < 0 ? Math.round(balance * (1 - DEBT.CARRY_SHARE)) : null;
+  const planEnd = Math.round(balance + inc.total - budget);
+  const prev = c.lead;
+  return {
+    budget, lower: st.lower, newcomer,
+    state: {
+      season: world.season, lower: st.lower, upper: st.upper, floor: st.floor, seasonRisk: st.seasonRisk, structRisk: st.structRisk, path, planEnd,
+      oneOff: Math.round(oneOff), stage: prev?.stage ?? 0, stageSince: prev?.stageSince ?? null, goalFinal: false, goalShift: 0,
+      guide: prev?.guide ?? { horizon: 1, pay: 0, hedge: 1, depth: 1 }, task: prev?.task ?? null, lowMonths: prev?.lowMonths ?? 0,
+      dates: null, requests: 0, newcomer: false,
+    },
+  };
+}
+
 export function beginSeasonFinances(world: World): World {
   const news: News[] = [];
   const byId = new Map(world.players.map((p) => [p.id, p]));
@@ -117,6 +154,8 @@ export function beginSeasonFinances(world: World): World {
   for (const c of world.clubs.filter(playing)) ranked.set(c.leagueId, [...(ranked.get(c.leagueId) ?? []), c.id]);
   const strength = new Map(world.clubs.filter(playing).map((c) => [c.id, teamStrength(c.matchplan!, byId)]));
   for (const [k, ids] of ranked) ranked.set(k, ids.sort((a, b) => strength.get(b)! - strength.get(a)!));
+  // P-09 E35/E42: vorläufiges Saisonziel aus der bestmöglichen Aufstellung (nicht aus der eingestellten)
+  const best = P09.B2 ? bestRanks(world, world.clubs.filter(playing)) : null;
   const clubs = world.clubs.map((c0) => {
     if (!playing(c0)) return c0;
     // K-13 1e: aus der Vorsaison lernen, bevor die Spielberichte gelöscht werden
@@ -126,7 +165,7 @@ export function beginSeasonFinances(world: World): World {
     if (c.controller.type === 'ai') {
       c = { ...c, business: aiBusinessChoice(c, c.finances.balance < 0 || c.finances.carry > 0 ? 'minus' : 'normal') };
     }
-    const rank = ranked.get(c.leagueId)!.indexOf(c.id) + 1;
+    const rank = P09.B2 ? best!.get(c.id) ?? 99 : ranked.get(c.leagueId)!.indexOf(c.id) + 1;
     const goal = (rank <= 2 ? 'title' : rank <= 4 ? 'semifinal' : rank <= 6 ? 'quarterfinal' : rank <= 10 ? 'prePlayoffs' : 'survival') as Club['seasonGoal'];
     // K-13 1f: Vergleichswert der neuen Saison sammelt sich je Heimspiel (bookFixture)
     c = { ...c, stadium: { ...c.stadium, planDemand: 0 } };
@@ -140,7 +179,10 @@ export function beginSeasonFinances(world: World): World {
     // Sanierung: Fehlbetrag der Vorsaison (carry > 0) wird vom Etat abgezogen
     // Dünnes Polster (W-10): vorsichtiger planen
     const target = c.finances.balance < inc.total * BUDGET_PLAN.RESERVE_FROM ? BUDGET_PLAN.RESERVE_TARGET : BUDGET_PLAN.TARGET;
-    const budget = Math.round((inc.total * (1 - target) + surplus - Math.max(0, c.finances.carry)) / 10_000) * 10_000;
+    // P-09 Baustein 2: Rahmen aus sicheren Einnahmen (E25), Vorsicht nur im Stresstest (E7), Korridor steuert Aufbau und Einmalgeld (E8)
+    const lead = P09.B2 ? planLead(world, c, cp, inc, goal) : null;
+    if (lead?.newcomer) c = { ...c, finances: { ...c.finances, balance: Math.max(c.finances.balance, lead.lower) } };
+    const budget = lead ? lead.budget : Math.round((inc.total * (1 - target) + surplus - Math.max(0, c.finances.carry)) / 10_000) * 10_000;
     // Gehaltsrahmen (Spieler und Staff, brutto) = Etat − alle übrigen erwarteten Kosten, geteilt durch 1 + Sozialabgaben
     const frameFor = (x: Club) => Math.max(0, (budget - expectedOtherCosts(world, { ...x, stadium: cp.stadium, finances: { ...x.finances, budget } })) / (1 + COSTS.SOCIAL));
     // KI investiert: Überschuss (Gehälter nutzen den Rahmen nicht) → Nachwuchs und Marketing kräftig; Konto im Minus → sparsam
@@ -169,6 +211,7 @@ export function beginSeasonFinances(world: World): World {
     return {
       ...c,
       seasonGoal: goal,
+      ...(lead ? { lead: lead.state } : {}),
       investments: inv,
       backer: { ...c.backer, grant: inc.backer },
       finances: {
@@ -347,12 +390,15 @@ export function closeMonth(world: World, month: string, place: (clubId: string) 
     // Schulden: Zinsen, Vertrauen, Transfersperre unter der Kreditlinie (DEBT)
     // Ausbildungsverein und Aufsteiger: toleranter Vorstand
     const tol = c.profile === 'development' || c.profile === 'promoted' ? BACKER.TOLERANT : 1;
+    // P-09 E41: Abzug für „Minus“ nur unter dem Tilgungspfad (ab Stufe 1); E40d/E45d (Baustein 4): ab Stufe 2 ersetzt der Eintrittsabzug beide Abzüge
+    const st = P09.B2 && x.lead ? x.lead.stage : null;
+    const trustMinus = st === null || (st >= 1 && !(P09.B4 && st >= 2));
     if (x.finances.balance < 0) {
       x = book(x, month, 'interest', Math.round((x.finances.balance * DEBT.INTEREST_YEAR) / 12));
-      conf -= DEBT.TRUST_NEGATIVE * tol;
+      if (trustMinus) conf -= DEBT.TRUST_NEGATIVE * tol;
     }
     const below = x.finances.balance < -creditLine(x);
-    if (below) conf -= (DEBT.TRUST_BELOW_LINE - DEBT.TRUST_NEGATIVE) * tol;
+    if (below && (st === null || !(P09.B4 && st >= 2))) conf -= (DEBT.TRUST_BELOW_LINE - DEBT.TRUST_NEGATIVE) * tol;
     if (below !== x.finances.frozen) {
       x = { ...x, finances: { ...x.finances, frozen: below } };
       if (isHuman(x)) news.push({ date: world.date, kind: 'info', mine: true, topic: 'finance.crisis', text: below
@@ -369,6 +415,8 @@ export function closeMonthsBetween(world: World, fromIso: string, toIso: string,
   let w = world;
   for (const m of monthsBetween(monthKey(fromIso), monthKey(toIso))) {
     w = closeMonth(w, m, place);
+    // P-09 E35: mit dem Monat des Deadline Day steht das endgültige Saisonziel fest
+    if (P09.B2 && m.slice(5, 7) === LEAD.GOAL_MONTH) w = finalGoals(w);
     // KI: in der Not Mäzen, Konzern oder Fans um Geld bitten
     w = aiBackerMonth(w);
     // Stadion: Preise der KI und des Geschäftsführers

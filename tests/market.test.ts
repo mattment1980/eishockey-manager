@@ -1,6 +1,7 @@
 import { comp } from './helpers.ts';
 /** Tests: Markt, Verträge, Saisonwechsel */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { CONFIG } from '@ehm/core';
 import { generateWorld, seasonTransition } from '@ehm/data';
 import { playDays, submitOffer, expectedSalary, expectedRole, availability, playDay as playOne, marketSalary, marketPrice, salaryMarketMonth, nextPrices, priceAt, segKey, segmentOf, BANDS, FAMILIES, SALARY_MARKET, recordDeal, recordOffer, standardTerms, ageOn, aiRosterTrim, TARGET as KADER_ZIEL, releaseFee, releasePlayer, monthsLeft, aiCostCuts, contractCost, AI_MONEY, posGroup } from '@ehm/core';
 import { NO_PERKS } from '@ehm/schema';
@@ -192,6 +193,9 @@ describe('Meldung zur Entscheidung (S-14)', () => {
 });
 
 describe('Vereinslose und Notbremse (S-17, W-10)', () => {
+  // alte Regeln (W-07, W-10, Notbremse) – mit P-09 Baustein 2 ersetzt durch Korridor und Eskalation; geprüft mit Schalter „alt“
+  beforeEach(() => { CONFIG.P09.B2 = false; });
+  afterEach(() => { CONFIG.P09.B2 = true; });
   it('Vertragsauflösung: Abfindung = Anteil der Restkosten; Notbremse hält die Mindestbesetzung', () => {
     const w = human60();
     const club = w.clubs.find((c) => c.controller.type === 'ai' && c.matchplan)!;
@@ -210,7 +214,8 @@ describe('Vereinslose und Notbremse (S-17, W-10)', () => {
     expect(before.length - after.length).toBeLessThanOrEqual(AI_MONEY.CUT_MAX);
     for (const g of ['F', 'D', 'G'] as const) expect(after.filter((x) => posGroup(x.position) === g).length).toBeGreaterThanOrEqual(Math.min(AI_MONEY.CUT_KEEP[g], before.filter((x) => posGroup(x.position) === g).length));
     // Sommer: keine Notbremse
-    const summer = { ...poor, date: '2028-06-01' };
+    // Rahmen nicht überzogen (die Testwelt ist mit den P-09-Regeln geplant, der Rahmen dort ein anderer)
+    const summer = { ...poor, date: '2028-06-01', clubs: poor.clubs.map((c) => ({ ...c, finances: { ...c.finances, salaryBudget: 1e9 } })) };
     expect(aiCostCuts(summer)).toBe(summer);
   });
 

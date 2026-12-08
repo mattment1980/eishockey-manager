@@ -86,6 +86,43 @@ export const ControllerSchema = z.object({
   policy: AiPolicySchema.optional(),
 });
 
+/** P-09: Leitlinie mit drei Stufen (E12): 0 = erste, 1 = mittlere, 2 = dritte Stufe */
+const Step3 = z.number().int().min(0).max(2);
+export const ClubLeadSchema = z.object({
+  /** Saison der letzten Sommerplanung */
+  season: z.number().int(),
+  /** Korridor des Kontostands zum Saisonende (E7, E32): Untergrenze, Obergrenze (Ziel-Polster), Boden des schlechten Falls (≤ 0) */
+  lower: z.number(), upper: z.number(), floor: z.number(),
+  /** schlechter Fall der Saison (Betrag, um den das Ergebnis schlechter ausfallen kann) und Strukturrisiken der 2–3-Jahres-Planung */
+  seasonRisk: z.number(), structRisk: z.number(),
+  /** E41: Tilgungspfad – Ziel-Kontostand zum Saisonende nach einem Minusjahr (null = kein Pfad) */
+  path: z.number().nullable().default(null),
+  /** erwarteter Kontostand zum Saisonende laut Plan (inkl. bewilligter Anträge, E37) */
+  planEnd: z.number(),
+  /** Einmalgeld dieser Saison (Konto über der Obergrenze, verteilt über mehrere Saisons, E8) */
+  oneOff: z.number().default(0),
+  /** Eskalationsstufe 0–4 (E11, E32), Monat des Eintritts in die aktuelle Stufe */
+  stage: z.number().int().min(0).max(4).default(0),
+  stageSince: z.string().nullable().default(null),
+  /** Saisonziel: vorläufig (Sommerplanung, nur für den Rahmen) bzw. endgültig nach dem Deadline Day (E35) */
+  goalFinal: z.boolean().default(false),
+  /** Zielverschiebung aus der Vorstandssitzung des Managers (E45 c: Angriff = endgültiges Ziel + 1) */
+  goalShift: z.number().int().default(0),
+  /** Leitlinien (E12): Zeithorizont (jetzt · ausgewogen · Zukunft), Zahlungsbereitschaft, Absicherung (fest · normal · flexibel), Kaderbreite */
+  guide: z.object({ horizon: Step3.default(1), pay: Step3.default(0), hedge: Step3.default(1), depth: Step3.default(1) }).default({}),
+  /** Auftrag des Vorstands (E6, E34, E44) für die Saison, Ergebnis nach der Saisonbilanz */
+  task: z.object({ id: z.string(), season: z.number().int() }).nullable().default(null),
+  /** Monate in Folge mit Vertrauen unter der Schwelle des Zurücksetzers (E31, E33) */
+  lowMonths: z.number().int().default(0),
+  /** nächste Planungstermine dieser Saison (E14): Herbst-, Winterprüfung, Vorplanung (ISO-Datum) */
+  dates: z.object({ autumn: z.string(), winter: z.string(), pre: z.string() }).nullable().default(null),
+  /** bewilligte Anträge dieser Saison (Summe der Kosten bis Saisonende) */
+  requests: z.number().default(0),
+  /** neu gegründeter Verein: Startpolster in Höhe des eigenen Korridors bei der ersten Planung (E30) */
+  newcomer: z.boolean().default(false),
+});
+export type ClubLead = z.infer<typeof ClubLeadSchema>;
+
 export const ClubSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -191,6 +228,11 @@ export const ClubSchema = z.object({
   summer: ClubSummerSchema.nullable().default(null),
   /** Z-5: Berater-Anrufe (Geheimtipps, Vereinslose, Tryouts) */
   agents: ClubAgentsSchema.default({}),
+  /**
+   * P-09 (K-14): Zustand der Vereinsführung – Korridor aus dem Stresstest, Eskalationsstufe, Leitlinien, Auftrag, Planwerte.
+   * Optional (fehlt = alte Logik bzw. noch nicht geplant), damit alte Spielstände gültig bleiben.
+   */
+  lead: ClubLeadSchema.optional(),
 });
 export type Club = z.infer<typeof ClubSchema>;
 

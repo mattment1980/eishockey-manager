@@ -9,6 +9,7 @@
 import type { Club, World } from '@ehm/schema';
 import { AI_MONEY } from './config/economy.ts';
 import { seasonOutlook } from './budget.ts';
+import { P09 } from './config/p09.ts';
 import { revenueOf } from './ledger.ts';
 import { aiBusinessChoice } from './business/ai.ts';
 import { hash01 } from './calendar.ts';
@@ -58,7 +59,8 @@ export function aiRescueMonth(world: World): World {
   for (const c of world.clubs) {
     if (c.controller.type !== 'ai' || !c.matchplan || c.finances.rescue?.season === world.season) continue;
     const club = clubOf(w, c.id)!;
-    if (seasonOutlook(w, club) >= -revenueOf(club) * AI_MONEY.RESCUE_FROM) continue;
+    // P-09 E11: Gehaltsverzicht und Notprogramm gehören zu Eskalationsstufe 2
+    if (P09.B2 && club.lead ? club.lead.stage < 2 : seasonOutlook(w, club) >= -revenueOf(club) * AI_MONEY.RESCUE_FROM) continue;
     w = { ...w, clubs: w.clubs.map((x) => (x.id === c.id ? { ...x, business: aiBusinessChoice(x, 'minus') } : x)) };
     w = askWaiver(w, c.id).world;
   }

@@ -235,3 +235,47 @@ describe('Baustein 1: Betriebsstufen in drei Arten und degressive Form (E47, E19
     for (const k of ['sales', 'marketing', 'fans', 'admin', 'media', 'city', 'online', 'security', 'travel', 'equipment']) expect(CONFIG.STAGE_KIND).toHaveProperty(k);
   });
 });
+
+describe('Baustein 2: Existenz (Stresstest, Korridor, Eskalation, Saisonziel)', () => {
+  const played = humanSeason();
+  const ai = played.clubs.find((c) => c.matchplan && c.controller.type === 'ai' && c.lead)!;
+
+  it('Sommerplanung legt den Korridor ab: Untergrenze ≥ 0, Obergrenze ≥ Untergrenze, Boden nach Risikofreude', () => {
+    for (const c of played.clubs.filter((x) => x.matchplan && x.lead)) {
+      expect(c.lead!.lower).toBeGreaterThanOrEqual(0);
+      expect(c.lead!.upper).toBeGreaterThanOrEqual(c.lead!.lower);
+      expect(c.lead!.floor).toBeLessThanOrEqual(0);
+      if (core.boardCharacter(c).floorShare === 0) expect(c.lead!.floor).toBe(0);
+    }
+  });
+
+  it('Charakter: Tabelle je Vereinstyp plus feste Eigenart (wiederholbar)', () => {
+    expect(core.boardCharacter(ai)).toEqual(core.boardCharacter(ai));
+    const dev = played.clubs.find((c) => c.profile === 'development');
+    const pat = played.clubs.find((c) => c.profile === 'patron');
+    if (dev && pat) expect(core.boardCharacter(dev).patience).toBeGreaterThan(core.boardCharacter(pat).patience);
+  });
+
+  it('Eskalation: Stufe 3 nur mit Hochrechnung unter der Kreditlinie und Konto im Minus; Notausgang sonst gesperrt', () => {
+    const p = played.players.find((x) => x.contract?.clubId === ai.id)!;
+    expect(core.emergencyRelease(played, ai.id, p.id).error).toBeTruthy();
+    const deep = { ...ai, finances: { ...ai.finances, balance: -core.creditLineOf(ai) * 3 }, lead: { ...ai.lead!, stage: 3 } };
+    const w = { ...played, clubs: played.clubs.map((c) => (c.id === ai.id ? deep : c)) };
+    expect(core.stageOf(w, deep, -core.creditLineOf(ai) * 3)).toBe(3);
+    const r = core.emergencyRelease(w, ai.id, p.id, true);
+    expect(r.error).toBeFalsy();
+    expect(r.world.players.find((x) => x.id === p.id)!.contract).toBeNull();
+    expect(core.credibilityOf(r.world, ai.id)).toBeLessThan(core.credibilityOf(w, ai.id));
+  });
+
+  it('Saisonziel zweistufig: endgültig nach dem Deadline Day, aus der bestmöglichen Aufstellung', () => {
+    const open = { ...played, clubs: played.clubs.map((c) => (c.lead ? { ...c, lead: { ...c.lead, goalFinal: false } } : c)) };
+    const w = core.finalGoals(open);
+    expect(w.clubs.filter((c) => c.lead).every((c) => c.lead!.goalFinal)).toBe(true);
+  });
+
+  it('Schalter „alt“: keine Eskalation, Notausgang gesperrt', () => {
+    CONFIG.P09.B2 = false;
+    expect(core.leadMonth(played)).toBe(played);
+  });
+});

@@ -6,6 +6,7 @@
 import { revenueOf } from '../ledger.ts';
 import { clubOf, rosterOf } from '../update.ts';
 import type { Club, Player, World } from '@ehm/schema';
+import { P09 } from '../config/p09.ts';
 import { AI_MONEY } from '../config/economy.ts';
 import { TARGET } from '../config/market.ts';
 import { bookExpense } from '../ledger.ts';
@@ -43,6 +44,8 @@ export function releasePlayer(world: World, clubId: string, playerId: string): W
 
 /** Monatlich während der Saison: KI-Vereine mit Hochrechnung unter −CUT_FROM × Umsatz (P-06) lösen Verträge auf. */
 export function aiCostCuts(world: World): World {
+  // P-09 E10: Routine-Auflösungen entfallen; in der Notlage (Stufe 3) gilt der Notausgang (lead/escalation.ts)
+  if (P09.B2) return world;
   const [, m] = world.date.split('-').map(Number);
   // September bis Februar; P-08: ganzjährig, wenn die Gehälter über dem Gehaltsrahmen liegen (sonst lässt sich das Personal nicht anpassen)
   const season = m >= 9 || m <= 2;

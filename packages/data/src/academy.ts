@@ -107,7 +107,7 @@ export function ensureTopTalents(world: World, season: number): World {
   const fresh: Player[] = [];
   for (const club of world.clubs) {
     // P-06: Konto im Minus bzw. Jugendarbeit unter dem Mindestbetrag – keine neuen Talente
-    if (!club.matchplan || isHuman(club) || (CONFIG.COSTS.YOUTH_GATE && (club.finances.balance < 0 || youthBelowMinimum(club, season)))) continue;
+    if (!club.matchplan || isHuman(club) || (CONFIG.COSTS.YOUTH_GATE && (minusGate(club) || youthBelowMinimum(club, season)))) continue;
     const have = youthPlayers(world, club.id).filter((p) => p.youth!.team !== 'cand').length;
     if (have >= POACH.TOP_PER_CLUB) continue;
     const rng = new Rng(`${world.seed}:toptalent:${club.id}:${season}`);
@@ -429,7 +429,7 @@ function aiIntake(world: World, year: number): World {
   const players = [...world.players];
   for (const club of world.clubs) {
     // P-06: Konto im Minus bzw. Jugendarbeit unter dem Mindestbetrag – kein Jahrgang
-    if (!club.matchplan || isHuman(club) || (CONFIG.COSTS.YOUTH_GATE && (club.finances.balance < 0 || youthBelowMinimum(club, year)))) continue;
+    if (!club.matchplan || isHuman(club) || (CONFIG.COSTS.YOUTH_GATE && (minusGate(club) || youthBelowMinimum(club, year)))) continue;
     const i = academyIndices(world, club);
     const size = Math.max(1, Math.round(YOUTH.SIZE * (0.6 + i.inflow / 25)));
     const dev = (teamDevFactor(world, club, 'u17') + teamDevFactor(world, club, 'u20')) / 2;
@@ -445,5 +445,8 @@ function aiIntake(world: World, year: number): World {
   for (const c of w.clubs) if (c.controller.type !== 'human') w = aiYouthDecisions(w, c.id);
   return w;
 }
+
+/** P-09 E41: Jahrgang fällt erst ab Eskalationsstufe 3 aus (alt: bei Konto im Minus) */
+const minusGate = (club: Club) => (CONFIG.P09.B2 && club.lead ? club.lead.stage >= 3 : club.finances.balance < 0);
 
 export { TEAM_LABEL };

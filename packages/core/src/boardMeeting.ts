@@ -100,7 +100,7 @@ export function applyBoardMeeting(world: World, board: ClubSummer['board'] | und
       if (c.id !== clubId) return c;
       const goal = c.seasonGoal ?? 'survival';
       const i = Math.max(0, Math.min(GOALS.length - 1, GOALS.indexOf(goal) + board.goalShift));
-      return { ...c, seasonGoal: GOALS[i], finances: { ...c.finances, salaryBudget: Math.round((c.finances.salaryBudget * board.salaryFactor) / 10_000) * 10_000 } };
+      return { ...c, seasonGoal: GOALS[i], ...(c.lead ? { lead: { ...c.lead, goalShift: board.goalShift } } : {}), finances: { ...c.finances, salaryBudget: Math.round((c.finances.salaryBudget * board.salaryFactor) / 10_000) * 10_000 } };
     }),
   };
   if (board.grant) w = bookExpense(w, clubId, 'subsidy', -board.grant, 'board');
