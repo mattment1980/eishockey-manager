@@ -139,3 +139,53 @@ describe('Baustein 1: Ticketpreise einmal je Saison (E26, E39)', () => {
     expect(runCommand(sold, ai.id, 'setTicketPrices', prices).error).toBeFalsy();
   });
 });
+
+describe('Baustein 1: Stilllegen (E21)', () => {
+  const own = world.clubs.find((c) => c.venue.blocks.length && c.venue.ownership !== 'operator' && c.venue.facilities.gym >= 1 && c.venue.comfort >= 1)!;
+  const ven = (w: World) => w.clubs.find((c) => c.id === own.id)!.venue;
+
+  it('stilllegen: Stufe wirkt nicht mehr, Unterhalt sinkt, Ausbau erst nach Wiedereröffnung', () => {
+    const lv = own.venue.facilities.gym;
+    const r = core.mothballVenue(world, own.id, 'gym', 1);
+    expect(r.error).toBeFalsy();
+    const c = r.world.clubs.find((x) => x.id === own.id)!;
+    expect(c.venue.facilities.gym).toBe(lv - 1);
+    expect(core.dormantLevels(c.venue, 'gym')).toBe(1);
+    expect(core.roomLevel(c, 'gym')).toBe(lv - 1);
+    expect(core.venueUpkeep(c).total).toBeLessThan(core.venueUpkeep(own).total);
+    expect(core.venueUpkeep(c).total).toBeGreaterThan(core.venueUpkeep({ ...own, venue: { ...own.venue, facilities: { ...own.venue.facilities, gym: lv - 1 } } }).total);
+    expect(core.venueOptions(c).find((o) => o.key === 'facility:gym')?.blocked).toBeTruthy();
+  });
+
+  it('wieder öffnen: Gebühr sofort, fertig nach der Wartezeit', () => {
+    const w1 = core.mothballVenue(world, own.id, 'comfort', 1).world;
+    const before = w1.clubs.find((c) => c.id === own.id)!.finances.balance;
+    const fee = core.reopenFee(w1.clubs.find((c) => c.id === own.id)!, 'comfort');
+    expect(fee).toBeGreaterThan(0);
+    const w2 = core.reopenVenue(w1, own.id, 'comfort').world;
+    expect(w2.clubs.find((c) => c.id === own.id)!.finances.balance).toBe(before - fee);
+    const build = ven(w2).builds.find((b) => b.key === 'reopen:comfort')!;
+    expect(ven(core.finishVenueBuilds(w2, core.addDays(build.ready, -1))).comfort).toBe(own.venue.comfort - 1);
+    const done = ven(core.finishVenueBuilds(w2, build.ready));
+    expect(done.comfort).toBe(own.venue.comfort);
+    expect(core.dormantLevels(done, 'comfort')).toBe(0);
+  });
+
+  it('KI nach Abstieg: Räume über der Lizenzauflage still; nach Aufstieg wieder geöffnet', () => {
+    const top = { ...own, venue: { ...own.venue, facilities: { ...own.venue.facilities, gym: 3, medical: 3 } } };
+    const w0 = { ...world, clubs: world.clubs.map((c) => (c.id === own.id ? top : c)) };
+    const down = core.aiRoomsOnLeagueChange(w0, own.id, 2, true);
+    expect(ven(down).facilities.gym).toBe(CONFIG.ROOMS.LICENCE_ROOMS[2].gym);
+    expect(core.dormantLevels(ven(down), 'gym')).toBe(3 - CONFIG.ROOMS.LICENCE_ROOMS[2].gym!);
+    const up = core.aiRoomsOnLeagueChange(down, own.id, 1, false);
+    expect(ven(up).builds.some((b) => b.key === 'reopen:gym')).toBe(true);
+  });
+
+  it('Betreiberhalle: Komfort gehört dem Betreiber; Schalter „alt“: kein Stilllegen', () => {
+    const op = { ...own, venue: { ...own.venue, ownership: 'operator' as const } };
+    const w = { ...world, clubs: world.clubs.map((c) => (c.id === own.id ? op : c)) };
+    expect(core.mothballVenue(w, own.id, 'comfort', 1).error).toBeTruthy();
+    CONFIG.P09.B1 = false;
+    expect(core.mothballVenue(world, own.id, 'gym', 1).error).toBeTruthy();
+  });
+});

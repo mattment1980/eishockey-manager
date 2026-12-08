@@ -22,6 +22,7 @@ import { loanRates } from './money.ts';
 import { venueShortfalls } from './requirements.ts';
 import { levelOfClub } from '../leagues.ts';
 import { addSiteNotice } from './siteNotice.ts';
+import { activeLevel, dormantLevels, setActive, type MothballKey } from './mothball.ts';
 
 export type VenueGroup = 'stand' | 'comfort' | 'facility' | 'arena';
 export type Funding = 'cash' | 'loan' | 'operator';
@@ -108,7 +109,7 @@ export function venueOptions(club: Club): VenueOption[] {
   }
   // Komfort
   const cap = totalSeats(v);
-  const comfortBusy = v.builds.some((b) => b.key === 'comfort') ? 'Baustelle läuft' : null;
+  const comfortBusy = v.builds.some((b) => b.key === 'comfort' || b.key === 'reopen:comfort') ? 'Baustelle läuft' : dormantLevels(v, 'comfort') ? 'Erst die stillgelegten Stufen wieder öffnen' : null;
   if (v.comfort < 3) {
     const to = v.comfort + 1;
     opt({ key: 'comfort', label: `Komfort Stufe ${to}: ${COMFORT_LABEL[to]}`, group: 'comfort', total: comfortCost(to, cap), weeks: V.WEEKS.comfort[to - 1], years: V.LOAN.YEARS.small, seats: 0, to, blocked: standLock ?? comfortBusy });
@@ -118,7 +119,8 @@ export function venueOptions(club: Club): VenueOption[] {
     const lv = v.facilities[f];
     if (lv >= 3) continue;
     const to = lv + 1;
-    const busy = v.builds.some((b) => b.key === `facility:${f}`) ? 'Baustelle läuft' : null;
+    // P-09 E21: erst die stillgelegten Stufen wieder öffnen
+    const busy = v.builds.some((b) => b.key === `facility:${f}` || b.key === `reopen:${f}`) ? 'Baustelle läuft' : dormantLevels(v, f) ? 'Erst die stillgelegten Stufen wieder öffnen' : null;
     const lock = f === 'vip' && arenaRunning ? 'Neubau läuft' : opLocked;
     opt({
       key: `facility:${f}`, label: `${FACILITY_LABEL[f]}: Stufe ${to} (${LEVEL_LABEL[to]})${f === 'vip' ? ` – ${V.VIP_SEATS[to - 1]} Business-Plätze mehr` : ''}`, group: 'facility',
@@ -195,6 +197,8 @@ export function orderVenueBuild(world: World, clubId: string, key: string, fundi
 /** Einen fertigen Bau übernehmen */
 function apply(club: Club, key: string, to: number): Club {
   const k = key.split(':');
+  // P-09 E21: stillgelegte Stufen wieder geöffnet
+  if (k[0] === 'reopen') return setActive(club, k[1] as MothballKey, Math.max(activeLevel(club.venue, k[1] as MothballKey), to));
   const v = club.venue;
   let venue: ClubVenue = v;
   if (k[0] === 'block') {
@@ -250,12 +254,29 @@ export const fundingText = (cost: number, funding: Funding, years: number) =>
 
 
 /**
+ * P-09 E21: Lizenzauflage der KI zuerst aus stillgelegten Stufen decken – sofort wie die Bauten der KI, mit der Gebühr des Wiedereröffnens.
+ * Läuft schon eine Wiedereröffnung, bleibt es dabei (kein zweites Mal bauen).
+ */
+function reopenNowForLicence(c: Club, k: MothballKey, to: number, date: string): Club {
+  const cur = activeLevel(c.venue, k), d = dormantLevels(c.venue, k);
+  if (!d || cur >= to || c.venue.builds.some((b) => b.key === `reopen:${k}`)) return c;
+  const n = Math.min(d, to - cur);
+  const share = c.venue.ownership === 'city' ? 1 - V.CITY_SHARE : 1;
+  const cap = totalSeats(c.venue);
+  let cost = 0;
+  for (let lv = cur + 1; lv <= cur + n; lv++) cost += k === 'comfort' ? comfortCost(lv, cap) : V.FACILITY_COST[k][lv - 1];
+  const fee = Math.round((V.MOTHBALL.FEE * cost * share) / 1000) * 1000;
+  return book(setActive(c, k, cur + n), monthKey(date), 'build', -fee, 'cash');
+}
+
+/**
  * KI-Vereine (S-02a): Raum sofort auf Stufe `to` bringen, bezahlt per Kredit (Lizenzauflagen, z. B. Gästekabine nach dem Aufstieg).
  * Ohne Bauzeit und ohne Grenze des Vorstands – die KI plant noch nicht selbst (S-02b).
  */
 export function aiUpgradeFacility(world: World, clubId: string, f: Facility, to: number): World {
-  return updateClub(world, clubId, (c) => {
-    if (!c.venue.blocks.length || c.venue.facilities[f] >= to) return c;
+  return updateClub(world, clubId, (c0) => {
+    const c = reopenNowForLicence(c0, f, to, world.date);
+    if (!c.venue.blocks.length || c.venue.facilities[f] >= to || c.venue.builds.some((b) => b.key === `reopen:${f}`)) return c;
     const share = c.venue.ownership === 'city' ? 1 - V.CITY_SHARE : 1;
     let cost = 0;
     for (let lv = c.venue.facilities[f] + 1; lv <= to; lv++) cost += V.FACILITY_COST[f][lv - 1] * share;
@@ -271,8 +292,9 @@ export function aiUpgradeFacility(world: World, clubId: string, f: Facility, to:
  * (städtische Halle mit Anteil der Stadt).
  */
 export function aiUpgradeComfort(world: World, clubId: string, to: number): World {
-  return updateClub(world, clubId, (c) => {
-    if (!c.venue.blocks.length || c.venue.comfort >= to) return c;
+  return updateClub(world, clubId, (c0) => {
+    const c = reopenNowForLicence(c0, 'comfort', to, world.date);
+    if (!c.venue.blocks.length || c.venue.comfort >= to || c.venue.builds.some((b) => b.key === 'reopen:comfort')) return c;
     const cap = totalSeats(c.venue);
     const total = comfortCost(to, cap) - comfortCost(c.venue.comfort, cap);
     const label = `Komfort Stufe ${to} (Lizenzauflage)`;

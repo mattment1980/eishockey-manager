@@ -9,7 +9,7 @@ import { namesInUse, WorldGenerator, ensureStaff, fitClubsToMoney } from './gene
 import { IMPORT_ORIGINS } from './names.ts';
 import { newcomerAcademy } from './academy.ts';
 import { posGroup } from '@ehm/core';
-import { isHuman, humanClubIds } from '@ehm/core';
+import { isHuman, humanClubIds, aiRoomsOnLeagueChange } from '@ehm/core';
 import { updateClub, updatePlayer, addNews } from '@ehm/core';
 
 const group = posGroup;
@@ -270,6 +270,8 @@ function applyLeagueMoves(t: Transition, w0: World): World {
         .map((d) => (d.leagueClause === 'adjust' ? { ...d, base: Math.round((d.base * stepFactor(c.leagueId, lg.league.get(c.id))) / 1000) * 1000 } : d)), offers: [] } } : c)),
     staff: w.staff.map((s) => (s.contract && toRegional.has(s.contract.clubId) ? { ...s, contract: null } : s)),
   };
+  // P-09 E21: KI legt nach einem Abstieg Räume über der Lizenzauflage still, nach einem Aufstieg öffnet sie sie wieder
+  for (const m of lg.moves) if (!toRegional.has(m.clubId)) w = aiRoomsOnLeagueChange(w, m.clubId, levelOf(m.to), m.kind === 'down');
   // Folgen für den Manager: Zwangsabstieg kostet Vertrauen, Insolvenz beendet das Spiel
   for (const id of failed) {
     if (!human.has(id)) continue;

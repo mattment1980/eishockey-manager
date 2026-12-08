@@ -99,6 +99,21 @@ export const ClubVenueSchema = z.object({
   operatorRent: z.number().int().nonnegative().default(0),
   /** Lizenzauflagen (S-02b): Frist – bis zum Ende dieser Saison müssen die Mindeststufen der Liga erreicht sein (null = wird beim Laden gesetzt) */
   licenceUntil: z.number().int().nullable().default(null),
+  /**
+   * P-09 E21: stillgelegte Stufen je Anlage (gebaut = aktive Stufe in `facilities`/`comfort` + stillgelegt). Stillgelegtes wirkt nicht,
+   * kostet nur einen kleinen Erhalt; Wiedereröffnen über einen Bauauftrag `reopen:<anlage>` (Gebühr, Wartezeit).
+   * Optional (fehlt = nichts stillgelegt), damit alte Spielstände gültig bleiben.
+   */
+  dormant: z.object({
+    vip: z.number().int().min(0).max(3).default(0),
+    kiosks: z.number().int().min(0).max(3).default(0),
+    press: z.number().int().min(0).max(3).default(0),
+    homeLocker: z.number().int().min(0).max(3).default(0),
+    awayLocker: z.number().int().min(0).max(3).default(0),
+    medical: z.number().int().min(0).max(3).default(0),
+    gym: z.number().int().min(0).max(3).default(0),
+    comfort: z.number().int().min(0).max(3).default(0),
+  }).optional(),
   /** Z-5: Baustelle (Ereignisse, Meilensteine) */
   site: ClubSiteSchema.default({}),
 });

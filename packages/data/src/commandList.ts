@@ -22,7 +22,7 @@ import {
   resolvePending, resolveSite, runAuction, scheduleTest, sellSeasonTickets, sendDown, setActionSponsor, setBreadth, setBusiness, setCateringMode, setEquipment, setFocus,
   setGroupPlan, setHelpers, setHousing, setInjuryPlay, setMatchdayAction, setMatchplan, setPlan, setScoutRegion, setSeasonPlan, setSeasonTicketTerms, setSponsorPolicy,
   setStadiumOptions, setStaffLeave, setTermine, setTicketPrices, setTraining, setYouthKeep, signYouth, startRetrain, submitOffer, tempUp, toggleImportRelease,
-  toggleScoutLeague, toggleWatch, updateSearch, withdrawOffer, clubOf } from '@ehm/core';
+  toggleScoutLeague, toggleWatch, updateSearch, withdrawOffer, clubOf, mothballVenue, reopenVenue } from '@ehm/core';
 import type { World } from '@ehm/schema';
 import { recommend } from './academy.ts';
 
@@ -62,7 +62,7 @@ export const COMMANDS = {
   resolveSite, markSiteNotice, markTryoutSeen, answerAgent,
   // ── Geschäft
   orderVenueBuild, setSeasonPlan, askBacker, setBusiness, acceptOffer, rejectOffer, negotiateOffer, setSponsorPolicy, setTicketPrices, setStadiumOptions,
-  setCateringMode, setMatchdayAction, setActionSponsor,
+  setCateringMode, setMatchdayAction, setActionSponsor, mothballVenue, reopenVenue,
   // ── Sommer
   releaseYouth: ownPlayer(releaseYouth),
   signYouth: ownPlayer((w: World, playerId: string) => signYouth(w, playerId)),

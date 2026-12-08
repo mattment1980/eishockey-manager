@@ -6,7 +6,7 @@ import { useMemo, useState } from 'react';
 import type { Club, Facility, VenueBlock, VenueSide, VenueTier, World } from '@ehm/schema';
 import { FACILITIES } from '@ehm/schema';
 import {
-  venueOptions, orderVenueBuild, venueUpkeep, loanRates, venueRental, annuity, closedShare, buildAt, blockLabel, totalSeats,
+  venueOptions, orderVenueBuild, venueUpkeep, mothballKeys, dormantLevels, reopenFee, CONFIG, type MothballKey, loanRates, venueRental, annuity, closedShare, buildAt, blockLabel, totalSeats,
   SIDES, TIERS, VENUE, SIDE_LABEL, KIND_LABEL, FACILITY_LABEL, FACILITY_HINT, LEVEL_LABEL, COMFORT_LABEL, COMFORT_HINT, OWNERSHIP_LABEL, OWNERSHIP_HINT,
   logeIncome, awayMin, levelOfClub,
   formatDate, fmtK, fmtNum, type VenueOption, type Funding, OPERATOR, venueShortfalls, licenceGrace, ROOMS, seasonLabel,
@@ -195,7 +195,7 @@ function RoomsPanel({ world, club }: { world: World; club: Club }) {
   const v = club.venue;
   const opts = venueOptions(club);
   const of = (key: string) => opts.find((o) => o.key === key);
-  const running = (key: string) => v.builds.find((b) => b.key === key);
+  const running = (key: string) => v.builds.find((b) => b.key === key || b.key === key.replace('facility:', 'reopen:') || (key === 'comfort' && b.key === 'reopen:comfort'));
   const rows: { key: string; title: string; level: number; hint: string; now: string }[] = [
     { key: 'comfort', title: 'Komfort der Halle', level: v.comfort, hint: COMFORT_HINT, now: COMFORT_LABEL[v.comfort] },
     ...FACILITIES.map((f: Facility) => ({ key: `facility:${f}`, title: FACILITY_LABEL[f], level: v.facilities[f], hint: FACILITY_HINT[f], now: LEVEL_LABEL[v.facilities[f]] })),
@@ -212,11 +212,29 @@ function RoomsPanel({ world, club }: { world: World; club: Club }) {
           <div className="row-between"><span className="yo-thumb-title"><b>{r.title}</b></span><span className="small">Stufe {r.level} · {r.now}</span></div>
             <p className="muted small">{r.hint}</p>
             {run ? <p className="small">Im Bau: {run.label} – fertig am <b>{formatDate(run.ready)}</b>.</p>
-              : o ? <OptionRow world={world} club={club} o={o} /> : <p className="muted small">Voll ausgebaut.</p>}
+              : o && !dormantLevels(v, mkey(r.key)) ? <OptionRow world={world} club={club} o={o} /> : !o ? <p className="muted small">Voll ausgebaut.</p> : null}
+            {!run && <Mothball club={club} k={mkey(r.key)} level={r.level} />}
           </div>
         );
       })}
     </section>
+  );
+}
+
+const mkey = (key: string) => key.replace('facility:', '') as MothballKey;
+
+/** P-09 E21: Stufen stilllegen (wirken nicht, kleiner Erhalt) bzw. wieder öffnen (Gebühr, Wartezeit) */
+function Mothball({ club, k, level }: { club: Club; k: MothballKey; level: number }) {
+  const { mothballVenue, reopenVenue } = useStore();
+  if (!CONFIG.P09.B1 || !club.venue.blocks.length || !mothballKeys(club).includes(k)) return null;
+  const d = dormantLevels(club.venue, k);
+  const months = CONFIG.VENUE.MOTHBALL.MONTHS;
+  return (
+    <div className="sp-actions small">
+      {d > 0 && <span className="muted">Stillgelegt: {d} {d === 1 ? 'Stufe' : 'Stufen'} (wirken nicht, kleiner Erhalt).</span>}
+      {d > 0 && <button className="btn small" data-tip={`Gebühr ${fmtK(reopenFee(club, k))}, fertig nach ${months} Monaten`} onClick={() => reopenVenue(k)}>Wieder öffnen ({fmtK(reopenFee(club, k))})</button>}
+      {level > 0 && <button className="btn small" data-tip={`Spart den Großteil des Unterhalts. Wieder öffnen kostet eine Gebühr und dauert ${months} Monate.`} onClick={() => mothballVenue(k, 1)}>Eine Stufe stilllegen</button>}
+    </div>
   );
 }
 

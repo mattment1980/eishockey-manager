@@ -53,6 +53,8 @@ export const LAB_PARAMS: LabParam[] = [
   P('Wirtschaft', 'E.MEDIA_PER_CLUB', 'Medieneinnahmen je Verein', 100_000, 500_000, 10_000, 'Grundbetrag (Liga 2), mit Ligafaktor skaliert'),
   P('Wirtschaft', 'E.ARENA_PER_SEAT', 'Hallenmiete je Platz', 0.8, 3, 0.1, 'Miete je Platz und Heimspiel (€)'),
   P('Wirtschaft', 'E.ARENA_SIZE_EXP', 'Aufschlag große Hallen', 0, 0.8, 0.05, 'Wie stark die Miete je Platz mit der Hallengröße steigt'),
+  P('Wirtschaft', 'VENUE.MOTHBALL.UPKEEP', 'Erhalt stillgelegter Anlagen', 0.1, 0.5, 0.05, 'P-09 E21: Anteil des Unterhalts, den eine stillgelegte Stufe weiter kostet'),
+  P('Wirtschaft', 'VENUE.MOTHBALL.FEE', 'Gebühr fürs Wiedereröffnen', 0.05, 0.2, 0.01, 'P-09 E21: Anteil der Bausumme, den das Wiedereröffnen stillgelegter Stufen kostet'),
   P('Wirtschaft', 'COSTS.SOCIAL', 'Sozialabgaben', 0.15, 0.35, 0.01, 'Anteil auf alle Gehälter'),
   P('Wirtschaft', 'INVEST.MARKETING_FANBASE.high', 'Marketing hoch: Fanbasis', 0, 2, 0.1, 'Punkte Fanbasis je Saison bei hoher Marketing-Investition'),
   P('Auf- und Abstieg', 'PROMOTION.PHASE.0', 'Aufsteiger: Einnahmen 1. Jahr', 0, 1, 0.05, 'Anteil des Einnahmensprungs im ersten Jahr nach dem Aufstieg'),
