@@ -42,7 +42,8 @@ describe('K-13 1a Fanpotenzial', () => {
 
 describe('K-13 1b Preise und Kundschaft', () => {
   const w = aiSeason();
-  const c = w.clubs[0];
+  // Preise setzt der Manager (die KI plant zu den Startpreisen ihrer Strategie, K-13 1f)
+  const c = { ...w.clubs[0], controller: { ...w.clubs[0].controller, type: 'human' as const } };
   const withPrices = (k: number) => ({ ...c, stadium: { ...c.stadium, prices: { standing: c.stadium.prices!.standing * k, seated: c.stadium.prices!.seated * k, business: c.stadium.prices!.business * k } } });
 
   it('B-03: Ticketpreis 500 € lohnt sich nicht (keine Untergrenze der Nachfrage)', () => {
@@ -103,6 +104,12 @@ describe('K-13 1f Rettungsschirm', () => {
       expect(f).toBeGreaterThan(0.5);
       expect(f).toBeLessThan(2);
     }
+  });
+  it('KI plant zu den Startpreisen: Preise vom Saisonende hinter der Schmerzgrenze verzerren Planung und Sanierungsziel nicht', () => {
+    const c = w.clubs.find((x) => x.matchplan && x.controller.type === 'ai')!;
+    const p = c.stadium.prices!;
+    const high = { ...c, stadium: { ...c.stadium, prices: { standing: p.standing * 1.4, seated: p.seated * 1.4, business: p.business * 1.4 } } };
+    expect(expectedHomeGame(w, high).rawTickets).toBeCloseTo(expectedHomeGame(w, c).rawTickets, 0);
   });
   it('O-26: Vorverträge im erwarteten Rahmen – Minus zum Saisonende senkt den Rahmen der nächsten Saison (Tilgung)', () => {
     const c = w.clubs.find((x) => x.matchplan && x.controller.type === 'ai')!;

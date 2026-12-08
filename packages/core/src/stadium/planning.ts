@@ -23,9 +23,9 @@ export const planUplift = (club: Club) => club.stadium.planUplift ?? 1;
 
 /**
  * K-13 1e (E9): Ticketplanung aus der Vorsaison – Faktor = tatsächlicher Ticketerlös der Hauptrunde (Monatsbuch, inkl. Dauerkarten)
- * ÷ Summe der rechnerischen Erlöse der Heimspiele. K-13 1f: Der rechnerische Erlös wird je Heimspiel mit den Preisen und der Fanbasis
- * dieses Spieltags gebildet (bookFixture), nicht einmal zu Saisonbeginn – sonst schwankte der Faktor mit den Preisänderungen der Saison
- * (gemessen 0,9 ↔ 2,9 bei Vereinen, die Preise über die Schmerzgrenze hoben und wieder senkten).
+ * ÷ Summe der rechnerischen Erlöse der Heimspiele. K-13 1f: Der rechnerische Erlös wird je Heimspiel mit der Fanbasis des Spieltags und
+ * den Startpreisen der Saison gebildet (bookFixture, `withStartPrices`), geplant wird ebenso zu den Startpreisen. Vorher einmal zu
+ * Saisonbeginn mit den Preisen dieses Tages – lagen sie hinter der Schmerzgrenze, sprang der Faktor (gemessen 0,9 ↔ 2,9).
  * Der rechnerische Erlös ist der der Planung ohne Faktor; der Faktor ist damit nicht selbstbezüglich (kein Aufschaukeln) und
  * fängt alles ein, was die Rechnung nicht kennt: Ausweichen auf andere Bereiche, Dauerkarten, Freikarten, Spieltagseinflüsse.
  * Vor dem Löschen der Spielberichte aufrufen.
@@ -40,7 +40,9 @@ export function learnPlanUplift(club: Club): Club {
 }
 
 /** Erwartung je Heimspiel ohne Sondereinflüsse (Saisonplanung, Liquiditätsprognose) */
-export function expectedHomeGame(world: World, club: Club): { fans: number; tickets: number; rawTickets: number; catering: number; cateringIncome: number; cateringCosts: number; demand: number } {
+export function expectedHomeGame(world: World, club0: Club): { fans: number; tickets: number; rawTickets: number; catering: number; cateringIncome: number; cateringCosts: number; demand: number } {
+  // K-13 1f: Planung immer zu den Startpreisen der Saison; was die Preise in der Saison bewegen, steckt im Lernfaktor
+  const club = withStartPrices(world, club0);
   const seats = seatsOf(club), p = pricesOf(club), ref = refPrices(club, levelOfClub(world, club.id));
   const base = baseDemand(world, club) * ST.PLAN_UPLIFT;
   // K-13 1b: gleiche Preiskurve und Kundschaft wie am Spieltag (B-03, B-06)

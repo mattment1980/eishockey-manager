@@ -128,7 +128,9 @@ export function beginSeasonFinances(world: World): World {
     const goal = (rank <= 2 ? 'title' : rank <= 4 ? 'semifinal' : rank <= 6 ? 'quarterfinal' : rank <= 10 ? 'prePlayoffs' : 'survival') as Club['seasonGoal'];
     // K-13 1f: Vergleichswert der neuen Saison sammelt sich je Heimspiel (bookFixture)
     c = { ...c, stadium: { ...c.stadium, planDemand: 0 } };
-    const inc = expectedIncome(world, c, goal);
+    // K-13 1f: geplant wird zu den Startpreisen (gleiche Grundlage wie der Lernfaktor)
+    const cp = withStartPrices(world, c);
+    const inc = expectedIncome(world, cp, goal);
     // Überschuss der Vorjahre (W-07): Teil des Kontostands über der Reserve fließt in den Etat (nicht beim Weltaufbau – dann ist das Buch noch leer)
     const surplus = c.finances.ledger.length && c.finances.carry <= 0
       ? Math.round((Math.max(0, c.finances.balance - inc.total * BUDGET_PLAN.SURPLUS_RESERVE) * BUDGET_PLAN.SURPLUS_SHARE) / 10_000) * 10_000 : 0;
@@ -138,7 +140,7 @@ export function beginSeasonFinances(world: World): World {
     const target = c.finances.balance < inc.total * BUDGET_PLAN.RESERVE_FROM ? BUDGET_PLAN.RESERVE_TARGET : BUDGET_PLAN.TARGET;
     const budget = Math.round((inc.total * (1 - target) + surplus - Math.max(0, c.finances.carry)) / 10_000) * 10_000;
     // Gehaltsrahmen (Spieler und Staff, brutto) = Etat − alle übrigen erwarteten Kosten, geteilt durch 1 + Sozialabgaben
-    const frameFor = (x: Club) => Math.max(0, (budget - expectedOtherCosts(world, { ...x, finances: { ...x.finances, budget } })) / (1 + COSTS.SOCIAL));
+    const frameFor = (x: Club) => Math.max(0, (budget - expectedOtherCosts(world, { ...x, stadium: cp.stadium, finances: { ...x.finances, budget } })) / (1 + COSTS.SOCIAL));
     // KI investiert: Überschuss (Gehälter nutzen den Rahmen nicht) → Nachwuchs und Marketing kräftig; Konto im Minus → sparsam
     let inv = c.investments ?? { youth: 'normal', marketing: 'normal' };
     if (c.controller.type === 'ai') {
@@ -260,9 +262,10 @@ export function bookFixture(world: World, fixture: Fixture, fc: GameForecast | n
   let w = world;
   if (fc) {
     const post = fixture.stage !== 'regular';
-    // K-13 1f: rechnerischer Ticketerlös dieses Heimspiels (Preise und Fanbasis des Spieltags) – Vergleichswert für den Lernfaktor
+    // K-13 1f: rechnerischer Ticketerlös dieses Heimspiels zu den Startpreisen der Saison (Fanbasis des Spieltags) – Vergleichswert für den
+    // Lernfaktor; Preiserhöhungen während der Saison (volle Halle) stecken so im Faktor, Preise hinter der Schmerzgrenze verzerren ihn nicht
     const home0 = post ? null : clubOf(w, fixture.home);
-    const raw = home0 ? expectedHomeGame(w, home0).rawTickets : 0;
+    const raw = home0 ? expectedHomeGame(w, withStartPrices(w, home0)).rawTickets : 0;
     const s = settleHomeGame(w, fixture, fc);
     w = s.world;
     w = {
