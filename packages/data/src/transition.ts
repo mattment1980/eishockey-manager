@@ -11,6 +11,7 @@ import { newcomerAcademy } from './academy.ts';
 import { posGroup } from '@ehm/core';
 import { isHuman, humanClubIds, aiRoomsOnLeagueChange, newcomerLead } from '@ehm/core';
 const P09B2 = () => CONFIG.P09.B2;
+const P09B3 = () => CONFIG.P09.B3;
 import { updateClub, updatePlayer, addNews } from '@ehm/core';
 
 const group = posGroup;
@@ -443,6 +444,8 @@ function startNewSeason(t: Transition, w: World): World {
  * Nur wenn das Geld spart (Restkosten − Abfindung > Fördervertrag), nur Spieler aus der Vorsaison. Höchstens SHED_MAX Schritte je Verein.
  */
 function shedToFrame(t: Transition, w0: World): World {
+  // P-09 E10: Abgeben zu Saisonbeginn bei Personal über dem Rahmen entfällt – Verträge binden (Notausgang nur in der Notlage)
+  if (P09B3()) return w0;
   const { rng, gen, next, human, date, world } = t;
   // nur Spieler, die schon in der Vorsaison im Verein waren – Neuzugänge werden nicht gleich wieder abgegeben
   const before = new Map(world.players.map((p) => [p.id, p.contract?.clubId]));

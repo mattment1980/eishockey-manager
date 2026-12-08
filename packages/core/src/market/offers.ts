@@ -1,4 +1,5 @@
 /** Markt: Verfügbarkeit, Angebote, Verhandlungsstand, Unterschrift */
+import { youngOption } from '../lead/squad.ts';
 import { playerIndex, clubOf, rosterOf } from '../update.ts';
 import { compOf, rulesOf, rulesOfFor } from '../leagues.ts';
 import { addDays, formatDate, hash01 } from '../calendar.ts';
@@ -276,7 +277,7 @@ export function refreshLineup(world: World, clubId: string): World {
     } catch { /* unten neu aufbauen */ }
   }
   try {
-    const next = autoMatchplan(roster, { countryCode: 'DE', importSlotsGame: rulesOf(world, clubId).importSlotsGame, tactics: plan?.tactics, keep: plan ? { specialTeams: plan.specialTeams, matchups: plan.matchups, rules: plan.rules, captain: plan.captain && ids.has(plan.captain) ? plan.captain : null } : undefined });
+    const next = autoMatchplan(roster, { countryCode: 'DE', importSlotsGame: rulesOf(world, clubId).importSlotsGame, tactics: plan?.tactics, keep: plan ? { specialTeams: plan.specialTeams, matchups: plan.matchups, rules: plan.rules, captain: plan.captain && ids.has(plan.captain) ? plan.captain : null } : undefined, young: youngOption(world, club) });
     return updateClub(world, clubId, (c) => ({ ...c, matchplan: next }));
   } catch {
     return world;

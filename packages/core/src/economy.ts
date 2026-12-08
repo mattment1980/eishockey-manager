@@ -13,6 +13,8 @@ import { P09 } from './config/p09.ts';
 import { LEAD } from './config/lead.ts';
 import { stressTest } from './lead/stress.ts';
 import { bestRanks, finalGoals } from './lead/goal.ts';
+import { planDates } from './lead/squad.ts';
+import { replanGuide } from './lead/points.ts';
 import { E, PLAN, DEBT, BUDGET_PLAN, CALC, MARKET_VALUE, BACKER, INVEST, AI_MONEY } from './config/economy.ts';
 import { marketValue } from './marketValue.ts';
 import { book, bookExpense, EXPENSE, INCOME, revenueOf, sumDetails, type LedgerCategory } from './ledger.ts';
@@ -227,8 +229,13 @@ export function beginSeasonFinances(world: World): World {
       },
     };
   });
-  return addNews({ ...world, clubs }, news);
+  // P-09 E14/E12: Planungstermine der Saison ziehen und Leitlinien zur Sommerplanung setzen (KI)
+  const planned = P09.B3 ? clubs.map((c) => (c.lead && c.lead.season === world.season && !c.lead.dates
+    ? replanGuideAi(world, { ...c, lead: { ...c.lead, dates: planDates(c, world.season, c.seasonGoal === 'survival') } }) : c)) : clubs;
+  return addNews({ ...world, clubs: planned }, news);
 }
+
+const replanGuideAi = (world: World, c: Club) => { if (c.controller.type !== 'ai') return c; const p = payrollOf(world, c.id); return replanGuide(c, p.players + p.perks + p.staff); };
 
 /** Saison (Startjahr) eines Monatsbuchs: August bis Juli */
 function seasonOfLedger(month: string): number {

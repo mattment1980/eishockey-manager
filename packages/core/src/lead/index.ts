@@ -3,3 +3,5 @@ export * from './character.ts';
 export * from './stress.ts';
 export * from './goal.ts';
 export * from './escalation.ts';
+export * from './squad.ts';
+export * from './points.ts';

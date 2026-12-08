@@ -279,3 +279,43 @@ describe('Baustein 2: Existenz (Stresstest, Korridor, Eskalation, Saisonziel)', 
     expect(core.leadMonth(played)).toBe(played);
   });
 });
+
+describe('Baustein 3: Kaderplanung (Rahmen hart, Leitlinien, Anträge, Planungszeitpunkte)', () => {
+  const played = humanSeason();
+  const ai = played.clubs.find((c) => c.matchplan && c.controller.type === 'ai' && c.lead)!;
+
+  it('Sommerplanung zieht Planungstermine je Verein und setzt Leitlinien', () => {
+    const withDates = played.clubs.filter((c) => c.lead?.dates);
+    expect(withDates.length).toBeGreaterThan(0);
+    const pres = new Set(withDates.map((c) => c.lead!.dates!.pre));
+    expect(pres.size).toBeGreaterThan(1);
+    for (const k of ['horizon', 'pay', 'hedge', 'depth'] as const) expect([0, 1, 2]).toContain(ai.lead!.guide[k]);
+  });
+
+  it('Instrumente der Leitlinien: Bietfaktor, Laufzeit, Zielgröße', () => {
+    const g = { horizon: 2, pay: 0, hedge: 0, depth: 0 };
+    expect(core.payFactor(g)).toBe(1);
+    expect(core.payFactor(g, true)).toBeGreaterThan(1);
+    expect(core.squadTarget(g)).toEqual(CONFIG.AI_MONEY.CUT_KEEP);
+    const young = played.players.find((p) => core.ageOn(p.birthDate, played.date) <= 21)!;
+    expect(core.contractYears(played, young, ai.id, g)).toBe(3);
+    expect(core.contractYears(played, young, ai.id, { ...g, hedge: 2 })).toBeLessThanOrEqual(2);
+  });
+
+  it('Leitlinien wandern je Planungspunkt höchstens eine Stufe nach oben, nach unten sofort', () => {
+    const c = { ...ai, lead: { ...ai.lead!, guide: { horizon: 0, pay: 0, hedge: 0, depth: 1 }, stage: 0, oneOff: 1_000_000 } };
+    const g = core.deriveGuide(c, { free: 0.3, sportTask: false, survival: true });
+    expect(g.pay).toBeLessThanOrEqual(1);
+    expect(g.hedge).toBeLessThanOrEqual(1);
+    const down = core.deriveGuide({ ...c, lead: { ...c.lead, guide: { horizon: 2, pay: 2, hedge: 2, depth: 2 }, stage: 1 } }, { free: 0, sportTask: false, survival: false });
+    expect(down.pay).toBe(0);
+    expect(down.depth).toBe(0);
+  });
+
+  it('Antrag: Spielraum nur ohne Eskalation und nur bis zur Untergrenze', () => {
+    const L = ai.lead!;
+    expect(core.requestRoom({ ...ai, lead: { ...L, stage: 0, lower: 100 } }, 600)).toBe(500);
+    expect(core.requestRoom({ ...ai, lead: { ...L, stage: 1, lower: 100 } }, 600)).toBe(0);
+    expect(core.requestRoom({ ...ai, lead: { ...L, stage: 0, lower: 700 } }, 600)).toBe(0);
+  });
+});
