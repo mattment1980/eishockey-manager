@@ -48,7 +48,7 @@ I-12,"Grundlage Admin-Editor (Events als Zod-Schema, Inhalte als JSON, Verletzun
 I-13,Noten-Liste in Statistiken mit Positionsfilter,,neu,C,S,,Triage,Matthias,,Live-Spiel,,L-09,2026-12-05
 I-14,"Magazin „Eiszeit“ erweitern (Gerüchteküche, Lazarett, Leserbriefe, Interviews …)",,neu,C,M,,Triage,Matthias,,Live-Spiel,Projekt magazin-eiszeit.md,L-08,2026-12-05
 I-15,Verletzung mitten im Spiel mit Ticker und Szene (Engine-Änderung),,neu,C,M,,Triage,Matthias,,Live-Spiel,,L-05,2026-12-05
-I-16,Vertragsauflösung gegen Abfindung auch für den Manager,,neu,C,M,,geparkt (Matthias 01.12.2026),Matthias,,Spiel/Kader/Markt,,S-19,2026-12-05
+I-16,Vertragsauflösung gegen Abfindung auch für den Manager,,neu,C,M,K-14,"geht in K-14/P-09 auf (Matthias 08.12.2026, E10): Vertragsauflösung in der Saison als Notausgang für KI und Manager, nur in echter Notlage, verhandelt oder erzwungen, mit Verlust an Glaubwürdigkeit",Matthias,,Spiel/Kader/Markt,Projekt k14-konzept.md (E10),S-19,2026-12-08
 I-17,Rivalitäten in der Datenwerkstatt,,neu,C,,,Triage,Matthias,,Spiel/Kader/Markt,,S-05,2026-12-05
 I-18,Testspiele und Turniere ausbauen,,neu,C,,,Triage (Testspiel-Planer im Sommer gibt es schon),Matthias,,Spiel/Kader/Markt,,S-07,2026-12-05
 I-19,Mehrere Spielstände,,neu,C,,,Triage,Matthias,,Spiel/Kader/Markt,,S-08,2026-12-05

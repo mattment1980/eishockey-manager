@@ -22,6 +22,7 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
   - **K-14** KI-Vereinsführung (Richtlinie Matthias 08.12.2026, ersetzt den früheren Wasserfall Existenz → Pflicht → Töpfe → Ertrag): sportlicher Erfolg als Ziel, Wirtschaft als Mittel; Kreditlinie mit Stresstest im Sommer und Eskalationsleiter in der Saison; Kontokorridor aus 2–3-Jahres-Planung; Geduld und Risikofreude je Verein; Anspruch und Saisonziel getrennt; drei getrennte Engines (Vereinsführung, Kaderplanung, Trainer) mit Leitlinien; nicht allwissend – Grundgenauigkeit frei, Feinheit kostet (Staff, gemeinsam mit K-12) · L · A ▶ ⏸ K-13 — Konzept läuft seit 08.12.2026 parallel zu K-13 (Projekt k14-konzept.md, 11 Schritte): Schritte 1–5 entschieden (E1 Hierarchie mit Antrag, E2 Charakter des Vorstands, E3 Mäzen als Charakter, E4 Anspruch über alle Ligen und Saisonziel in der Liga, E5 ein Kanal über das Vertrauen, E6 Auftrag des Vorstands, E7 Korridor aus dem Stresstest, E8 Einmalgeld getrennt von laufendem Überschuss, E9 Zuschnitt K-13 1e); Gesamtcheck 1 gemacht; weiter mit Schritt 6 Eskalationsleiter und Vertragsauflösung. Alle Zahlen und der Bau erst nach der Baseline aus K-13; Hinweis für K-13 1e/1f steht bei K-13 *(Claude)*
     - **O-27** Gehaltsrahmen ×1,15 kauft in Liga 1 kaum Stärke (+0,02 bis +0,29), weil Gehälter mit der Stärke sehr steil steigen · S · A? — vor K-14 klären (sonst investiert eine Ertrags-KI nicht mehr in den Kader) *(Claude)*
     - **O-28** Akademie zahlt sich in 6 Saisons nicht aus (Nachwuchs minimal +386 T€/Saison L1 ohne Stärkeverlust) · S · A? — vor K-14 mit längeren Läufen klären (Prüfung „nur Gehälter“) *(Claude)*
+    - **I-16** Vertragsauflösung gegen Abfindung auch für den Manager · M · C — geht in K-14/P-09 auf (Matthias 08.12.2026, E10): Vertragsauflösung in der Saison als Notausgang für KI und Manager, nur in echter Notlage, verhandelt oder erzwungen, mit Verlust an Glaubwürdigkeit *(Matthias)*
 
 ### Nach R1
 
@@ -130,7 +131,6 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 | I-13 | Noten-Liste in Statistiken mit Positionsfilter | C | S | neu | Triage | Matthias |  | L-09 |
 | I-14 | Magazin „Eiszeit“ erweitern (Gerüchteküche, Lazarett, Leserbriefe, Interviews …) | C | M | neu | Triage | Matthias |  | L-08 |
 | I-15 | Verletzung mitten im Spiel mit Ticker und Szene (Engine-Änderung) | C | M | neu | Triage | Matthias |  | L-05 |
-| I-16 | Vertragsauflösung gegen Abfindung auch für den Manager | C | M | neu | geparkt (Matthias 01.12.2026) | Matthias |  | S-19 |
 | I-17 | Rivalitäten in der Datenwerkstatt | C |  | neu | Triage | Matthias |  | S-05 |
 | I-18 | Testspiele und Turniere ausbauen | C |  | neu | Triage (Testspiel-Planer im Sommer gibt es schon) | Matthias |  | S-07 |
 | I-19 | Mehrere Spielstände | C |  | neu | Triage | Matthias |  | S-08 |
