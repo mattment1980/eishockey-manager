@@ -130,7 +130,7 @@ Stadtbild (eigenes Bild `city/<stadt>` oder nach Größe `city/typ-grossstadt|mi
 
 - **Reserve:** 10 % des Umsatzes je Vereinstyp (`AI_MONEY.RESERVE`). Darunter bietet die KI ohne Aufschlag, nur Einjahresverträge, kein Nachwuchs-Mindestbetrag.
 - **Hebel bei drohendem Minus** (Hochrechnung unter −2 % des Umsatzes, `RESCUE_FROM`): Notprogramm der Geschäftsstelle und **Gehaltsverzicht** – einmal je Saison bittet der Verein die Spieler um 15 % bis Saisonende (`WAIVER_SHARE`); Zusage nach Moral, Eigengewächs, Alter (`WAIVER_BASE`), Zusage kostet 4 Moral; zum Saisonwechsel volles Gehalt (`Contract.waiver`). Vorerst nur KI; die Eingabe für den Manager kommt mit der Oberfläche des Gehaltsmarkts.
-- **Sanierungsziel** aus der Planung der neuen Saison (`restructureTargetPlanned`: erwartete Einnahmen − übrige Kosten − Tilgungsrate).
+- **Sanierungsziel** aus der Planung der neuen Saison (`restructureTargetPlanned`: erwartete Einnahmen − übrige Kosten − Tilgungsrate). Sanierungsfall und -ziel rechnen mit den Startpreisen der neuen Saison (K-13 1f, `withStartPrices`).
 
 ## Ausgabenmanagement der KI (P-08, Grundsatz Matthias 07.12.2026)
 
@@ -148,6 +148,8 @@ Probleme einer Liga werden über das Ausgabenverhalten der betroffenen Vereine g
 - Kein Aufrüsten bei schlechter Hochrechnung oder Transfersperre; kein Einzelvertrag über 12 % des Gehaltsrahmens.
 - **Rahmen ausgeben** (30.11.2026): Sollkader 25 (14/9/2). Ab 4 % freiem Rahmen rüstet die KI auf (je 5 % mehr ein Spieler, höchstens 5, Kader höchstens 27): in der Kaderplanung für die nächste Saison, während der Saison mit Vereinslosen und beim Saisonwechsel nach dem Auffüllen (`summerUpgrades`). Neuer Spieler mindestens 1,0 besser als der Schwächste seiner Position. Ziel ≈ 95 % Nutzung (`MARKET_PRICE.TARGET` 0,95).
 - Im Sanierungsfall Verpflichtungen für die neue Saison nur bis zum Sanierungsziel.
+- **Vorverträge im erwarteten Rahmen** (K-13 1f, O-26): Wer laut Hochrechnung unter seiner Reserve ins Saisonende geht, bindet ab November für die nächste Saison höchstens den erwarteten Rahmen der nächsten Saison (`expectedFrameNext`: erwartete Einnahmen, Zielergebnis nach Polster, übrige Kosten, Tilgungsrate aus dem hochgerechneten Minus). Gesunde Vereine planen wie bisher mit dem laufenden Rahmen.
+- **Aufsteiger aus der Regionalliga** bekommen dieselbe Akademie-Grundausstattung wie die Vereine der Startwelt (`newcomerAcademy`; vorher Standardwerte mit 178 T€ je Saison, rund ein Viertel ihres Umsatzes).
 
 ## Behobene Altfehler (30.11.2026)
 
