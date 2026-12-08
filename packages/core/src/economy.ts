@@ -91,7 +91,8 @@ export function expectedIncome(world: World, club: Club, goal: Club['seasonGoal'
   const po = goal ? CALC.PLAYOFFS_BY_GOAL[goal] : 'none';
   // Playoff-Heimspiele netto (W-07): Tickets und Catering × Playoff-Faktor, abzüglich Halle, Spieltag (Hochrisiko) und Gebühren
   const poGames = CALC.PLAYOFFS[po] * (goal ? CALC.PLAYOFF_REACH[goal] ?? 1 : 1) + (po === 'none' && leagueOfClub(world, club.id).format.playdowns ? CALC.PLAYDOWNS : 0);
-  const poTickets = exp.tickets * CALC.PLAYOFF_GAME;
+  // K-13 1e: Playoffs ohne den Lernfaktor der Hauptrunde (der enthält Dauerkarten, die in den Playoffs mitgelten); PLAYOFF_REACH ist darauf geeicht
+  const poTickets = exp.rawTickets * CALC.PLAYOFF_GAME;
   const playoffs = BUDGET_PLAN.PLAYOFF_CAUTION * poGames * Math.max(0, poTickets + exp.catering * CALC.PLAYOFF_GAME - homeGameCosts(world, club, exp.fans, poTickets, true) + refereePerGame(world, club.id) - salesPerExtraGame(club));
   // Mäzen-Verein: fester Zuschuss aus dem Vermögen des Mäzens (P-06)
   const backer = patronGrant(world, club);
