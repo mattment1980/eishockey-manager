@@ -144,8 +144,10 @@ export const FAN_POTENTIAL = {
   BASE: { A: 30, B: 36, C: 45, D: 47, E: 58 } as Record<'A' | 'B' | 'C' | 'D' | 'E', number>,
   /** Historie: Punkte je Ligaebene, gemittelt über die letzten Saisons (Startwelt: Startliga). Spanne 0–35 */
   HISTORY: { 1: 16, 2: 1, 3: 0, 4: -3 } as Record<number, number>,
-  /** Saisons, die in die Historie eingehen */
+  /** Saisons, die in die Historie eingehen (laufende Saison eingeschlossen) */
   HISTORY_SEASONS: 10,
+  /** Gewicht je Jahr Abstand: jüngere Saisons zählen mehr (1 = alle gleich). Aufsteiger gewinnen schneller Fans, Absteiger verlieren schneller. Spanne 0,5–1 */
+  HISTORY_DECAY: 0.75,
   /** Punkte je Meistertitel in diesen Saisons und höchstens */
   TITLE: 2, TITLE_MAX: 4,
   /** Vereinstyp (Punkte auf Grundniveau und Potenzial; Aufsteiger/Ausbildung 0, weil die Historie ihre Herkunft schon abbildet). Spanne ±5 */

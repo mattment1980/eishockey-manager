@@ -40,15 +40,17 @@ export function startFanBase(capacity: number, cityClass: CityClass, level: numb
  */
 export function fanBaseline(world: World, club: Club): { base: number; potential: number; history: number } {
   const now = levelOfClub(world, club.id);
-  const seasons: number[] = [];
-  let titles = 0;
-  for (let s = world.season - FP.HISTORY_SEASONS; s < world.season; s++) {
-    const a = world.archive.find((x) => x.season === s && x.table.some((r) => r.clubId === club.id));
-    seasons.push(a ? leagueById(world, a.leagueId)?.level ?? now : now);
+  const lv = (l: number) => FP.HISTORY[l] ?? FP.HISTORY[Math.max(...Object.keys(FP.HISTORY).map(Number))];
+  let titles = 0, sum = 0, weight = 0;
+  // Alter 0 = laufende Saison (aktuelle Liga), danach die archivierten Saisons; fehlende zählen mit der aktuellen Liga
+  for (let age = 0; age < FP.HISTORY_SEASONS; age++) {
+    const a = age === 0 ? null : world.archive.find((x) => x.season === world.season - age && x.table.some((r) => r.clubId === club.id));
+    const level = a ? leagueById(world, a.leagueId)?.level ?? now : now;
+    const wgt = FP.HISTORY_DECAY ** age;
+    sum += lv(level) * wgt; weight += wgt;
     if (a && a.champion === club.id) titles++;
   }
-  const lv = (l: number) => FP.HISTORY[l] ?? FP.HISTORY[Math.max(...Object.keys(FP.HISTORY).map(Number))];
-  const history = seasons.reduce((t, l) => t + lv(l), 0) / seasons.length + Math.min(FP.TITLE_MAX, titles * FP.TITLE);
+  const history = sum / weight + Math.min(FP.TITLE_MAX, titles * FP.TITLE);
   const base = FP.BASE[cityClassOf(club)] + history + (FP.TYPE[club.profile as keyof typeof FP.TYPE] ?? 0);
   return { base, potential: base + FP.HEADROOM, history };
 }
