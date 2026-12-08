@@ -8,5 +8,5 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
-| Claude (Chat, Opus) | Spiellogik | K-13 | Einnahmen/Polster L1/L2: 1a Fanbasis gebaut und gemessen, wartet auf Abnahme durch Matthias | k13-einnahmen | 08.12.2026 08:15 |
+| Claude (Chat, Opus) | Spiellogik | K-13 | Einnahmen/Polster L1/L2: 1a + 1b gebaut und gemessen, als Nächstes 1c Sponsoren | k13-einnahmen | 08.12.2026 08:15 |
 | Claude (Chat, Fable) | Doku | K-14 | Konzept KI-Vereinsführung ausarbeiten (reiner Konzept-Chat: kein Code, keine Simulationsläufe; Ablage Projekt `k14-konzept.md`) | main | 08.12.2026 10:30 |
