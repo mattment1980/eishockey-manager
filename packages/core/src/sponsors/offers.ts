@@ -82,6 +82,7 @@ export function makeOffer(world: World, club: Club, slot: SponsorSlot, key: stri
 /** Erwarteter Wert eines Angebots pro Saison (für KI und Geschäftsführer) */
 export function offerValue(o: Pick<SponsorOffer, 'base' | 'bonuses' | 'termine'>, strategy: 'safe' | 'balanced' | 'bonus' = 'balanced'): number {
   const w = strategy === 'safe' ? 0.25 : strategy === 'bonus' ? 0.85 : 0.55;
-  // K-13 1c: Termine mit demselben Wert wie beim Verhandeln (vorher 2 % statt 17,5 %)
-  return o.base + o.bonuses.reduce((s, b) => s + b.amount, 0) * w - o.termine * o.base * SPON.TERMIN_VALUE;
+  // Termine kosten die KI kaum etwas (Business-Spieltag: −1 Frische/Moral) – daher nur 2 %. K-13 1c: 17,5 % (Verhandlungswert) getestet,
+  // die KI wählte dann deutlich niedrigere Grundbeträge mit weniger Terminen (Liga 3 −20 % Grundbeträge) – zurückgenommen.
+  return o.base + o.bonuses.reduce((s, b) => s + b.amount, 0) * w - o.termine * o.base * 0.02;
 }

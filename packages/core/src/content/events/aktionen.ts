@@ -28,10 +28,10 @@ export const AKTIONEN_SPEC: ActionSpec[] = [
   },
   {
     id: 'sponsorenabend', label: 'Business-Spieltag / Sponsorenabend', sponsorTermin: true, image: 'aktion-business-spieltag',
-    pros: 'Business-Bereich voll, Sponsorenzufriedenheit; zählt als Pflichttermin', cons: 'Pflichttermin für die Spieler; etwas ruhigere Halle',
+    pros: 'Business-Bereich voll, Geld und Sponsorenzufriedenheit; zählt als Pflichttermin', cons: 'Pflichttermin für die Spieler; etwas ruhigere Halle',
     demand: { business: 0.35 }, spend: 1.05, atmosphere: -3,
     after: [{ text: 'Logen voll ({business} Gäste im Business-Bereich), Hände geschüttelt, Visitenkarten getauscht.', tone: 'good', effects: [
-      { kind: 'sponsors', amount: 6, wear: true },
+      { kind: 'money', amount: 25000, cat: 'sponsors', wear: true, round: true }, { kind: 'sponsors', amount: 6, wear: true },
       { kind: 'fitness', target: 'team', amount: -1 }, { kind: 'morale', target: 'team', amount: -1, traits: { diva: -1, egoist: 1.5, stillerArbeiter: 2 } },
     ] }],
   },
