@@ -4,8 +4,8 @@
  * Stellschrauben: config/stadium.ts CATCHMENT, DEMAND.LEVEL.
  */
 import type { CityClass, Club, World } from '@ehm/schema';
-import { CATCHMENT, DEMAND } from '../config/stadium.ts';
-import { levelOfClub } from '../leagues.ts';
+import { CATCHMENT, DEMAND, FAN_POTENTIAL as FP } from '../config/stadium.ts';
+import { leagueById, levelOfClub } from '../leagues.ts';
 
 /** Einwohnerklasse; alte Spielstände ohne Angabe: geschätzt aus der Hallengröße */
 export function cityClassOf(club: Pick<Club, 'location' | 'arena'>): CityClass {
@@ -32,4 +32,23 @@ export function startFanBase(capacity: number, cityClass: CityClass, level: numb
   // curve(x) = want → 0,4x² + 0,5x − 0,9·want = 0
   const x = (-0.5 + Math.sqrt(0.25 + 1.6 * 0.9 * want)) / 0.8;
   return x * 100;
+}
+
+/**
+ * K-13 1a: Grundniveau und Potenzial der Fanbasis eines Vereins (Fanbasis-Punkte).
+ * Historie aus dem Saisonarchiv (Ligaebene und Titel der letzten Saisons); fehlende Saisons zählen mit der aktuellen Liga.
+ */
+export function fanBaseline(world: World, club: Club): { base: number; potential: number; history: number } {
+  const now = levelOfClub(world, club.id);
+  const seasons: number[] = [];
+  let titles = 0;
+  for (let s = world.season - FP.HISTORY_SEASONS; s < world.season; s++) {
+    const a = world.archive.find((x) => x.season === s && x.table.some((r) => r.clubId === club.id));
+    seasons.push(a ? leagueById(world, a.leagueId)?.level ?? now : now);
+    if (a && a.champion === club.id) titles++;
+  }
+  const lv = (l: number) => FP.HISTORY[l] ?? FP.HISTORY[Math.max(...Object.keys(FP.HISTORY).map(Number))];
+  const history = seasons.reduce((t, l) => t + lv(l), 0) / seasons.length + Math.min(FP.TITLE_MAX, titles * FP.TITLE);
+  const base = FP.BASE[cityClassOf(club)] + history + (FP.TYPE[club.profile as keyof typeof FP.TYPE] ?? 0);
+  return { base, potential: base + FP.HEADROOM, history };
 }

@@ -11,8 +11,8 @@ import { ACTIONS } from './actions.ts';
 import { STANDS } from '@ehm/schema';
 import type { Club, ClubStadium, StandValues, World } from '@ehm/schema';
 import { cateringOf } from './catering.ts';
-import { baseDemand, cityClassOf } from './catchment.ts';
-import { CATCHMENT } from '../config/stadium.ts';
+import { baseDemand, fanBaseline } from './catchment.ts';
+import { FAN_POTENTIAL } from '../config/stadium.ts';
 import { ST, map, r1, sumOf } from './constants.ts';
 import type { GameForecast } from './demand.ts';
 import { ensureVenue } from '../venue/layout.ts';
@@ -92,24 +92,31 @@ export function fanBaseChange(world: World, club: Club): { delta: number; reason
   const want = games.reduce((t, g) => t + (g.demand.standing + g.demand.seated + g.demand.business) / club.arena.capacity, 0) / games.length;
   const n = world.clubs.filter((c) => c.leagueId === club.leagueId).length || 14;
   const place = finalPlaceOf(world, club.id);
+  // K-13 1a: Grundniveau und Potenzial; u = Ausschöpfung des Spielraums über dem Grundniveau
+  const fp = fanBaseline(world, club);
+  const u = Math.max(0, (club.fanBase - fp.base) / FAN_POTENTIAL.HEADROOM);
+  // Hebel (Marketing, Fanarbeit, Halle) wirken mit abnehmendem Ertrag zum Potenzial: positive Beiträge × (1 − u)
+  const lever = (v: number) => (v > 0 ? v * Math.max(0, 1 - u) : v);
+  const st = club.stadium.seasonTickets;
   const parts: [string, number][] = [
     ['Zuschauerzuspruch', clamp((Math.min(1.1, want) - 0.8) * 5, -1.2, 1.2)],
     ['sportliches Abschneiden', place ? ((n / 2 + 0.5 - place) / n) * 2 : 0],
-    ['Fanstimmung', ((club.mood.fans - 50) / 50) * 1.2],
-    ['Familien- und Nachwuchsaktionen', Math.min(1.5, games.filter((g) => g.actionId && ACTIONS.find((a) => a.id === g.actionId)?.family).length * 0.25)],
-    ['Erlebnis in der Halle', ((games.reduce((t, g) => t + g.atmosphere, 0) / games.length - 55) / 45) * 0.6],
+    ['Fanstimmung', lever(((club.mood.fans - 50) / 50) * 1.2)],
+    ['Familien- und Nachwuchsaktionen', lever(Math.min(1.5, games.filter((g) => g.actionId && ACTIONS.find((a) => a.id === g.actionId)?.family).length * 0.25))],
+    // B-04: Familienpaket der Dauerkarten zählt hier (vorher direkt gebucht)
+    ['Familienpaket', lever(st?.campaign === 'family' && st.season === world.season ? FAN_POTENTIAL.FAMILY_SEASON_TICKETS : 0)],
+    ['Erlebnis in der Halle', lever(((games.reduce((t, g) => t + g.atmosphere, 0) / games.length - 55) / 45) * 0.6)],
     ['überfüllte Halle', fill > 0.97 && want > 1.15 ? -0.3 : 0],
-    // W-14 (Matthias 02.12.2026): Konkurrenz in großen Städten, treue kleine Orte; Marketing wirkt auf die Fanbasis
-    ['Konkurrenz in der Stadt', CATCHMENT.DRIFT[cityClassOf(club)]],
-    ['Marketing', marketingFanbase(world, club)],
+    ['Marketing', lever(marketingFanbase(world, club))],
     // Store in der Innenstadt (S-02b): Präsenz unter der Woche
-    ['Fanshop in der Innenstadt', SHOPS.CITY_FANBASE[bizOf(club).shops.city]],
+    ['Fanshop in der Innenstadt', lever(SHOPS.CITY_FANBASE[bizOf(club).shops.city])],
   ];
-  // leichte Rückkehr zur Mitte, damit die Liga stabil bleibt
-  const drift = (50 - club.fanBase) * 0.04;
+  // Rückstellung zum Grundniveau (ersetzt „Rückkehr zur 50“ und „Konkurrenz in der Stadt“); stärker, je mehr der Spielraum ausgeschöpft ist
+  const drift = -(club.fanBase - fp.base) * FAN_POTENTIAL.PULL * (1 + FAN_POTENTIAL.CURVE * u * u);
   let delta = parts.reduce((t, [, v]) => t + v, 0) + drift;
   delta = r1(clamp(delta, -ST.FANBASE_MAX, ST.FANBASE_MAX));
   for (const [label, v] of parts) if (Math.abs(v) >= 0.3) reasons.push(`${label} ${v > 0 ? '+' : ''}${v.toFixed(1).replace('.', ',')}`);
+  if (Math.abs(drift) >= 0.3) reasons.push(`${drift > 0 ? 'Zulauf zum' : 'Rückgang zum'} Grundniveau ${drift > 0 ? '+' : ''}${drift.toFixed(1).replace('.', ',')}`);
   return { delta, reasons, parts, drift };
 }
 

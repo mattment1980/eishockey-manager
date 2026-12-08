@@ -14,7 +14,7 @@ export const AKTIONEN_SPEC: ActionSpec[] = [
     demand: { standing: 0.16, seated: 0.22 }, priceFactor: { standing: 0.7, seated: 0.7 }, spend: 1.05, atmosphere: 2,
     blocked: REGULAR_ONLY,
     after: [{ text: 'Familienpreise locken {stehSitz} Fans auf Steh- und Sitzplätze – viele neue Gesichter.', tone: 'good', effects: [
-      { kind: 'fans', amount: 3, wear: true }, { kind: 'fanBase', amount: 0.3, wear: true },
+      { kind: 'fans', amount: 3, wear: true },
     ] }],
   },
   {
@@ -23,7 +23,7 @@ export const AKTIONEN_SPEC: ActionSpec[] = [
     demand: { standing: 0.05, seated: 0.06 }, freeFill: 0.05, spend: 1.1, atmosphere: 1,
     blocked: REGULAR_ONLY,
     after: [{ text: 'Hunderte Kinder in der Halle – manche davon stehen in zehn Jahren in der Fankurve.', tone: 'good', effects: [
-      { kind: 'fans', amount: 2, wear: true }, { kind: 'fanBase', amount: 0.8, wear: true }, { kind: 'board', amount: 1, wear: true }, { kind: 'morale', target: 'team', amount: 1 },
+      { kind: 'fans', amount: 2, wear: true }, { kind: 'board', amount: 1, wear: true }, { kind: 'morale', target: 'team', amount: 1 },
     ] }],
   },
   {
@@ -48,7 +48,7 @@ export const AKTIONEN_SPEC: ActionSpec[] = [
     pros: 'junge Zuschauer, Fanbasis wächst', cons: 'Rabatt auf Steh- und Sitzplätze; am Wochenende wenig Wirkung',
     demand: { standing: 0.1, seated: 0.05 }, priceFactor: { standing: 0.88, seated: 0.9 }, atmosphere: 3,
     blocked: REGULAR_ONLY,
-    after: [{ text: 'Viele junge Gesichter in der Kurve – laut und durstig.', tone: 'good', effects: [{ kind: 'fans', amount: 1, wear: true }, { kind: 'fanBase', amount: 0.3, wear: true }] }],
+    after: [{ text: 'Viele junge Gesichter in der Kurve – laut und durstig.', tone: 'good', effects: [{ kind: 'fans', amount: 1, wear: true }] }],
   },
   {
     id: 'retrospiel', label: 'Retro-Spiel im Traditionstrikot', cost: 12000, cooldown: 12, image: 'aktion-retrospiel',
@@ -61,7 +61,7 @@ export const AKTIONEN_SPEC: ActionSpec[] = [
     pros: 'Image: Sponsoren, Vorstand und Fans freuen sich', cons: '20 % der Ticketeinnahmen gehen an den guten Zweck',
     demand: { standing: 0.05, seated: 0.05, business: 0.05 }, atmosphere: 2,
     after: [{ text: '{spende} € für den guten Zweck – große Geste, gute Presse.', tone: 'good', effects: [
-      { kind: 'money', amount: -1, cat: 'tickets', ticketShare: 0.2 }, { kind: 'sponsors', amount: 5, wear: true }, { kind: 'board', amount: 2, wear: true }, { kind: 'fans', amount: 2, wear: true }, { kind: 'fanBase', amount: 0.2, wear: true },
+      { kind: 'money', amount: -1, cat: 'tickets', ticketShare: 0.2 }, { kind: 'sponsors', amount: 5, wear: true }, { kind: 'board', amount: 2, wear: true }, { kind: 'fans', amount: 2, wear: true },
     ] }],
   },
   {
@@ -84,6 +84,6 @@ export const AKTIONEN_SPEC: ActionSpec[] = [
     pros: 'freie Plätze füllen sich, Fanbasis wächst', cons: 'Freikarten bringen kein Eintrittsgeld',
     freeFill: 0.2, spend: 0.9, atmosphere: 2,
     blocked: REGULAR_ONLY,
-    after: [{ text: '{freikarten} Freikarten verteilt – Sportvereine und Schulen sagen Danke.', tone: 'neutral', effects: [{ kind: 'fans', amount: 1, wear: true }, { kind: 'fanBase', amount: 0.5, wear: true }] }],
+    after: [{ text: '{freikarten} Freikarten verteilt – Sportvereine und Schulen sagen Danke.', tone: 'neutral', effects: [{ kind: 'fans', amount: 1, wear: true }] }],
   },
 ];

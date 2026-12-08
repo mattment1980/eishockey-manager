@@ -24,8 +24,8 @@ export const VARIANTEN: Record<string, Variante> = {
     params: { 'INVEST.MARKETING_FANBASE': { low: -1.2, normal: 0, high: 1.2 } },
   },
   'konkurrenz-stark': {
-    text: 'Fanbasis baut in Großstädten schneller ab (Konkurrenz A −1,2 statt −0,7)',
-    params: { 'CATCHMENT.DRIFT': { A: -1.2, B: -0.6, C: 0, D: 0.15, E: 0.25 } },
+    text: 'Großstädte mit niedrigerem Grundniveau der Fanbasis (stärkere Konkurrenz, K-13)',
+    params: { 'FAN_POTENTIAL.BASE': { A: 16, B: 24, C: 37, D: 39, E: 50 } },
   },
   'auslaender-mehr': {
     text: 'Wieder mehr frische starke Ausländer für Liga 1 (Stand vor M-06)',

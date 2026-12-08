@@ -130,7 +130,34 @@ export const CATCHMENT = {
    * Fanbasis je Saisonwechsel nach Stadtgröße (Konkurrenz, Entscheidung Matthias 02.12.2026: in großen Städten fällt sie
    * schneller wieder ab, kleine Orte sind treuer). Punkte je Saison. Spanne −1,5…+0,5
    */
-  DRIFT: { A: -0.7, B: -0.35, C: 0, D: 0.15, E: 0.25 } as Record<'A' | 'B' | 'C' | 'D' | 'E', number>,
+};
+
+/**
+ * K-13 Schritt 1a (Entscheidung Matthias 08.12.2026, ersetzt K-10 und die „Rückkehr zur 50“): Fanpotenzial je Verein.
+ * Die Fanbasis ist der Anteil des Einzugsgebiets, den der Verein erreicht. Ohne Zutun zieht sie zum Grundniveau, das aus
+ * Stadtgröße (Konkurrenz: Großstädte niedriger, Kleinstädte treuer), Vereinstyp und Historie (Ligen und Titel der letzten
+ * Saisons) entsteht. Darüber liegt ein Spielraum, den Erfolg, Marketing und Fanarbeit füllen können – mit abnehmendem Ertrag,
+ * und je mehr er ausgeschöpft ist, desto stärker zieht es zurück.
+ */
+export const FAN_POTENTIAL = {
+  /** Grundniveau je Stadtklasse (Fanbasis-Punkte, Ebene Liga 3). Spanne 15–60 */
+  BASE: { A: 22, B: 28, C: 37, D: 39, E: 50 } as Record<'A' | 'B' | 'C' | 'D' | 'E', number>,
+  /** Historie: Punkte je Ligaebene, gemittelt über die letzten Saisons (Startwelt: Startliga). Spanne 0–35 */
+  HISTORY: { 1: 24, 2: 9, 3: 0, 4: -3 } as Record<number, number>,
+  /** Saisons, die in die Historie eingehen */
+  HISTORY_SEASONS: 10,
+  /** Punkte je Meistertitel in diesen Saisons und höchstens */
+  TITLE: 2, TITLE_MAX: 4,
+  /** Vereinstyp (Punkte auf Grundniveau und Potenzial). Spanne ±5 */
+  TYPE: { tradition: 3, corporate: 2, patron: 0, development: -2, promoted: -3 } as Record<'tradition' | 'corporate' | 'patron' | 'development' | 'promoted', number>,
+  /** Spielraum über dem Grundniveau bis zum Potenzial (Punkte). Spanne 10–30 */
+  HEADROOM: 20,
+  /** Rückstellung je Saison: Anteil des Abstands zum Grundniveau. Spanne 0,02–0,1 */
+  PULL: 0.04,
+  /** Verstärkung der Rückstellung mit der Ausschöpfung u des Spielraums: × (1 + CURVE · u²). Spanne 0–3 */
+  CURVE: 1,
+  /** Fanbasis aus dem Familienpaket der Dauerkarten (zählt in der Saisonbilanz, B-04) */
+  FAMILY_SEASON_TICKETS: 0.3,
 };
 
 /**

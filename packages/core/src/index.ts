@@ -78,7 +78,7 @@ export { SHORTAGE, SUMMER } from './config/season.ts';
 export { FREE_AGENTS, HOMEGROWN_DISCOUNT } from './config/market.ts';
 export { AGENTS } from './config/agents.ts';
 export { SITE } from './config/venue.ts';
-export { CATCHMENT } from './config/stadium.ts';
+export { CATCHMENT, FAN_POTENTIAL } from './config/stadium.ts';
 export { GRADES } from './config/grades.ts';
 /** Alle Stellschrauben als Namensraum (Parameter-Labor, X-12) */
 export * as CONFIG from './config/index.ts';

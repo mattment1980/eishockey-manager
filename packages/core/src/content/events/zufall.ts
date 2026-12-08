@@ -308,7 +308,7 @@ export const ZUFALL_SPEC: RandomSpec[] = [
     text: 'Der Nachwuchsleiter möchte einen offenen Sichtungstag für Kinder aus der Region veranstalten. Wie groß soll er werden?',
     options: [
       { id: 'gross', label: 'Groß aufziehen', hint: 'mit Profis zum Anfassen – teuer, aber es spricht sich herum', outcomes: [
-        { text: 'Hunderte Kinder auf dem Eis, Profis verteilen Autogramme. Die Akademie ist Stadtgespräch.', tone: 'good', effects: [{ kind: 'money', amount: -8000, cat: 'youth' }, { kind: 'academyRep', amount: 0.6 }, { kind: 'fanBase', amount: 0.3 }] },
+        { text: 'Hunderte Kinder auf dem Eis, Profis verteilen Autogramme. Die Akademie ist Stadtgespräch.', tone: 'good', effects: [{ kind: 'money', amount: -8000, cat: 'youth' }, { kind: 'academyRep', amount: 0.6 }, { kind: 'fans', amount: 2 }] },
       ] },
       { id: 'klein', label: 'Kleiner Rahmen', hint: 'günstig, solide Wirkung', outcomes: [
         { text: 'Ein gelungener Nachmittag – ein paar Talente bleiben hängen.', tone: 'good', effects: [{ kind: 'money', amount: -2000, cat: 'youth' }, { kind: 'academyRep', amount: 0.2 }] },
