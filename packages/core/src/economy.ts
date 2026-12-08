@@ -125,8 +125,8 @@ export function beginSeasonFinances(world: World): World {
     }
     const rank = ranked.get(c.leagueId)!.indexOf(c.id) + 1;
     const goal = (rank <= 2 ? 'title' : rank <= 4 ? 'semifinal' : rank <= 6 ? 'quarterfinal' : rank <= 10 ? 'prePlayoffs' : 'survival') as Club['seasonGoal'];
-    // K-13 1e: geplante Zuschauer je Heimspiel festhalten (Vergleich zum Saisonende)
-    c = { ...c, stadium: { ...c.stadium, planDemand: Math.round(expectedHomeGame(world, c).fans) } };
+    // K-13 1e: rechnerischen Ticketerlös je Heimspiel festhalten (Vergleich zum Saisonende)
+    c = { ...c, stadium: { ...c.stadium, planDemand: Math.round(expectedHomeGame(world, c).rawTickets) } };
     const inc = expectedIncome(world, c, goal);
     // Überschuss der Vorjahre (W-07): Teil des Kontostands über der Reserve fließt in den Etat (nicht beim Weltaufbau – dann ist das Buch noch leer)
     const surplus = c.finances.ledger.length && c.finances.carry <= 0

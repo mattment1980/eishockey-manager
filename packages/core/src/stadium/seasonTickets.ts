@@ -10,14 +10,13 @@ import { FANS } from '../config/stadium.ts';
 import { fansOf } from '../fans.ts';
 import { salesSeason } from '../business/effects.ts';
 import { demandShare, priceDemandFactor, pricesOf, refPrices, seatsOf } from './prices.ts';
-import { planUplift } from './planning.ts';
 
 const regularHomeGames = (world: World, clubId: string) => fixturesOfClub(world, clubId).filter((f) => f.home === clubId && f.stage === 'regular').length || 26;
 
 /** Prognose des Dauerkartenverkaufs für Rabatt und Kampagne */
 export function seasonTicketOffer(world: World, club: Club, discount: number, campaign: keyof typeof ST.ST_CAMPAIGN): { holders: StandValues; price: StandValues; revenue: number; cost: number } {
   const seats = seatsOf(club), p = pricesOf(club), ref = refPrices(club, levelOfClub(world, club.id)), share = demandShare(club);
-  const base = baseDemand(world, club) * planUplift(club);
+  const base = baseDemand(world, club) * ST.PLAN_UPLIFT;
   const mood = 1 + (club.mood.fans - 50) / 100;
   const pf = clamp(1 + (discount - 0.2) * 1.5, 0.6, 1.4);
   const amb = (1 + club.ambition * 0.06) * (1 + ((fansOf(club).core.loyalty - 50) / 50) * FANS.SEASON_TICKETS);

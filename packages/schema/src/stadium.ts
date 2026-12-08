@@ -38,9 +38,9 @@ export const HomeGameReportSchema = z.object({
 export type HomeGameReport = z.infer<typeof HomeGameReportSchema>;
 
 export const ClubStadiumSchema = z.object({
-  /** K-13 1e: Lernfaktor der Zuschauerplanung (tatsächliche ÷ geplante Zuschauer der Hauptrunde, fortgeschrieben je Saison; Start = üblicher Zuschlag 1,08) */
-  planUplift: z.number().default(1.08),
-  /** K-13 1e: geplante Zuschauer je Heimspiel der laufenden Saison (mit Hallengrenze) – Vergleichswert zum Saisonende */
+  /** K-13 1e: Lernfaktor der Ticketplanung = tatsächlicher ÷ rechnerischer Ticketerlös je Heimspiel der Vorsaison (Hauptrunde); 1 = ohne Erfahrung */
+  planUplift: z.number().default(1),
+  /** K-13 1e: rechnerischer Ticketerlös je Heimspiel der laufenden Saison (ohne Lernfaktor) – Vergleichswert zum Saisonende */
   planDemand: z.number().default(0),
   /** Tageskartenpreise je Bereich (null = Standard nach Vereinsprofil) */
   prices: StandValuesSchema.nullable().default(null),

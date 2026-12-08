@@ -19,25 +19,25 @@ import { ensureVenue } from '../venue/layout.ts';
 import { averagePrice, cateringMode, changePrices, defaultPrices, demandShare, priceDemandFactor, pricesOf, refPrices, roundPrice, seatsOf } from './prices.ts';
 
 /** K-13 1e: gelernter Zuschlag der Zuschauerplanung */
-export const planUplift = (club: Club) => club.stadium.planUplift ?? ST.PLAN_UPLIFT;
+export const planUplift = (club: Club) => club.stadium.planUplift ?? 1;
 
 /**
- * K-13 1e (E9): Zuschauerplanung aus der Vorsaison – Lernfaktor × tatsächliche ÷ geplante Zuschauer der Hauptrunde.
- * Gelernt wird an den Zuschauern (mit Hallengrenze), nicht an der Nachfrage: gemittelte Überbuchung würde volle Hallen
- * überschätzen. Ist die Halle ausverkauft, bleibt der Faktor praktisch stehen. Vor dem Löschen der Spielberichte aufrufen.
+ * K-13 1e (E9): Ticketplanung aus der Vorsaison – Faktor = tatsächlicher ÷ rechnerischer Ticketerlös je Heimspiel (Hauptrunde).
+ * Der rechnerische Erlös ist der der Planung ohne Faktor; der Faktor ist damit nicht selbstbezüglich (kein Aufschaukeln) und
+ * fängt alles ein, was die Rechnung nicht kennt: Ausweichen auf andere Bereiche, Dauerkarten, Freikarten, Spieltagseinflüsse.
+ * Vor dem Löschen der Spielberichte aufrufen.
  */
 export function learnPlanUplift(club: Club): Club {
   const games = club.stadium.games.filter((g) => !g.playoffs);
   if (!games.length || !(club.stadium.planDemand > 0)) return club;
-  const actual = games.reduce((t, g) => t + g.attendance.standing + g.attendance.seated + g.attendance.business, 0) / games.length;
-  return { ...club, stadium: { ...club.stadium, planUplift: Math.round(planUplift(club) * (actual / club.stadium.planDemand) * 1000) / 1000 } };
+  const actual = games.reduce((t, g) => t + g.tickets, 0) / games.length;
+  return { ...club, stadium: { ...club.stadium, planUplift: Math.round((actual / club.stadium.planDemand) * 1000) / 1000 } };
 }
 
 /** Erwartung je Heimspiel ohne Sondereinflüsse (Saisonplanung, Liquiditätsprognose) */
-export function expectedHomeGame(world: World, club: Club): { fans: number; tickets: number; catering: number; cateringIncome: number; cateringCosts: number; demand: number } {
+export function expectedHomeGame(world: World, club: Club): { fans: number; tickets: number; rawTickets: number; catering: number; cateringIncome: number; cateringCosts: number; demand: number } {
   const seats = seatsOf(club), p = pricesOf(club), ref = refPrices(club, levelOfClub(world, club.id));
-  // K-13 1e: Zuschlag aus der eigenen Vorsaison gelernt (statt fester PLAN_UPLIFT)
-  const base = baseDemand(world, club) * planUplift(club);
+  const base = baseDemand(world, club) * ST.PLAN_UPLIFT;
   // K-13 1b: gleiche Preiskurve und Kundschaft wie am Spieltag (B-03, B-06)
   const share = demandShare(club);
   const want = map((s) => base * share[s] * priceDemandFactor(ref[s], p[s], ST.ELASTICITY[s]));
@@ -49,7 +49,8 @@ export function expectedHomeGame(world: World, club: Club): { fans: number; tick
   // Störfälle mit ihrem Erwartungswert statt des Zufallswurfs
   const incident = cateringMode(club) === 'own' ? ST.INCIDENT * 6000 : 0;
   const cateringCosts = cat.costs - cat.incident + incident;
-  return { fans: total, tickets, catering: cat.income - cateringCosts, cateringIncome: cat.income, cateringCosts, demand: sumOf(want) };
+  // K-13 1e: Lernfaktor der Vorsaison auf den Ticketerlös; `rawTickets` = rechnerischer Erlös ohne Faktor (Vergleichswert)
+  return { fans: total, tickets: tickets * planUplift(club), rawTickets: tickets, catering: cat.income - cateringCosts, cateringIncome: cat.income, cateringCosts, demand: sumOf(want) };
 }
 
 /** Erwarteter Fanshop-Gewinn einer Saison: Shop in der Halle plus Läden in der Stadt und online (S-02b), Marketing wirkt auf den Umsatz */
