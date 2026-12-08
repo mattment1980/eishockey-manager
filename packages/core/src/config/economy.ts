@@ -286,8 +286,9 @@ export const BACKER = {
   PATRON_FREE: 0.5, PATRON_ASK_BASE: 3, PATRON_ASK_COST: 9, PATRON_ASK_REFUSE: 15,
   /** Mäzen-Stimmung: je Saison nach Ziel (±), Rückkehr zur Mitte, Ausstieg darunter */
   PATRON_MOOD_GOAL: 10, PATRON_MOOD_DRIFT: 0.2, PATRON_QUIT_BELOW: 20, PATRON_START: 60,
-  /** Konzernzuschuss: Betrag als Anteil am Umsatz der Vorsaison (P-06), Chance (sinkt mit geringem Vertrauen), Vertrauenskosten */
-  CORP_GRANT: 0.08, CORP_CHANCE: 0.8, CORP_TRUST_COST: 8,
+  /** Konzernzuschuss: Betrag als Anteil am Umsatz der Vorsaison (P-06), Chance (sinkt mit geringem Vertrauen), Vertrauenskosten.
+   *  K-13 1c (B-08, Matthias 08.12.2026): 8 → 15 Vertrauen, × CORP_REPEAT, wenn schon in der Vorsaison beantragt – kein fester Jahresbonus mehr */
+  CORP_GRANT: 0.08, CORP_CHANCE: 0.8, CORP_TRUST_COST: 15, CORP_REPEAT: 2,
   /** Spendenaufruf (Traditionsverein, nur im Minus): € je Fanbasis-Punkt × Loyalität der treuen Fans / 50 × Etatfaktor der Liga */
   DONATION_PER_FAN: 1800, DONATION_MOOD: -3,
   /** Toleranter Vorstand (Ausbildung, Aufsteiger): Vertrauensverlust durch Schulden × */

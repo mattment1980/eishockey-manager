@@ -1,6 +1,6 @@
 // K-13 Einnahmen und Exploit-Prüfungen (Entscheidung Matthias 08.12.2026: Exploit-Prüfungen als feste Tests)
 import { describe, expect, it } from 'vitest';
-import { fanBaseChange, fanBaseline, FAN_POTENTIAL, ST, marketingFanbase, expectedHomeGame, priceDemandFactor, seatsOf } from '@ehm/core';
+import { corpTrustCost, BACKER, fanBaseChange, fanBaseline, FAN_POTENTIAL, ST, marketingFanbase, expectedHomeGame, priceDemandFactor, seatsOf } from '@ehm/core';
 import { AKTIONEN_SPEC } from '../packages/core/src/content/events/aktionen.ts';
 import { aiSeason } from './fixtures.ts';
 
@@ -65,5 +65,14 @@ describe('K-13 1b Preise und Kundschaft', () => {
     const before = expectedHomeGame(w, c).fans;
     const more = { ...c, arena: { ...c.arena, seats: { standing: s.standing - 300, seated: s.seated, business: s.business + 300 } } };
     expect(expectedHomeGame(w, more).fans).toBeLessThanOrEqual(before);
+  });
+});
+
+describe('K-13 1c Geldgeber (Manager-Exploits)', () => {
+  const w = aiSeason();
+  const c = w.clubs[0];
+  it('B-08: Konzernzuschuss kostet 15 Vertrauen, doppelt bei Wiederholung in der Folgesaison', () => {
+    expect(corpTrustCost(w, { ...c, backer: { ...c.backer, corp: null as never } })).toBe(BACKER.CORP_TRUST_COST);
+    expect(corpTrustCost(w, { ...c, backer: { ...c.backer, corp: w.season - 1 } })).toBe(BACKER.CORP_TRUST_COST * BACKER.CORP_REPEAT);
   });
 });

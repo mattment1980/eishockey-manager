@@ -90,7 +90,7 @@ export function backerOptions(world: World, club: Club): BackerOption[] {
     const used = b.corp === world.season;
     out.push({
       action: 'corporate', label: 'Konzernzuschuss beantragen', amount: k10(revenueOf(club) * BACKER.CORP_GRANT),
-      text: `Einmal je Saison. Der Konzern zahlt meist – der Vorstand sieht es nicht gern (Vertrauen −${BACKER.CORP_TRUST_COST}).`,
+      text: `Einmal je Saison. Der Konzern zahlt meist – der Vorstand sieht es nicht gern (Vertrauen −${corpTrustCost(world, club)}${b.corp === world.season - 1 ? ', doppelt, weil schon in der Vorsaison beantragt' : ''}).`,
       available: !used, reason: used ? 'In dieser Saison schon beantragt.' : null,
     });
   }
@@ -138,10 +138,10 @@ export function askBacker(world: World, clubId: string, action: BackerAction, am
   } else if (action === 'corporate') {
     ok = roll < BACKER.CORP_CHANCE * clamp(club.boardConfidence / 60, 0.3, 1);
     w = setClub(w, clubId, (c) => {
-      const x = { ...c, backer: { ...c.backer, corp: world.season }, boardConfidence: Math.max(0, c.boardConfidence - (ok ? BACKER.CORP_TRUST_COST : 3)) };
+      const x = { ...c, backer: { ...c.backer, corp: world.season }, boardConfidence: Math.max(0, c.boardConfidence - (ok ? corpTrustCost(world, club) : 3)) };
       return ok ? bookSubsidy(x, month, opt.amount, 'corporate') : x;
     });
-    text = ok ? `Der Konzern überweist ${fmtK(opt.amount)}. Der Vorstand hat es zur Kenntnis genommen (Vertrauen −${BACKER.CORP_TRUST_COST}).` : 'Der Konzern lehnt ab – erst die eigenen Hausaufgaben machen (Vertrauen −3).';
+    text = ok ? `Der Konzern überweist ${fmtK(opt.amount)}. Der Vorstand hat es zur Kenntnis genommen (Vertrauen −${corpTrustCost(world, club)}).` : 'Der Konzern lehnt ab – erst die eigenen Hausaufgaben machen (Vertrauen −3).';
   } else {
     ok = true;
     w = setClub(w, clubId, (c) => bookSubsidy({ ...c, backer: { ...c.backer, donation: world.season }, mood: { ...c.mood, fans: clamp(c.mood.fans + BACKER.DONATION_MOOD, 0, 100) } }, month, opt.amount, 'donation'));
@@ -152,6 +152,9 @@ export function askBacker(world: World, clubId: string, action: BackerAction, am
 }
 
 /** KI: bei Konto im Minus die Geldgeber ansprechen (je Saison höchstens einmal je Art) */
+/** B-08: Vertrauenskosten des Konzernzuschusses – doppelt, wenn er schon in der Vorsaison beantragt wurde */
+export const corpTrustCost = (world: World, club: Club) => BACKER.CORP_TRUST_COST * (club.backer.corp === world.season - 1 ? BACKER.CORP_REPEAT : 1);
+
 export function aiBackerMonth(world: World): World {
   let w = world;
   for (const c of world.clubs) {

@@ -53,7 +53,9 @@ export function negotiateOffer(world: World, clubId: string, offerId: string, as
   const gm = businessManager(world, clubId);
   const spm = sponsorManager(world, clubId);
   const limit = o.limit * (1 + (gm ? gm.skill * 0.004 : 0) + (spm ? spm.skill * SPONSOR_WORK.LIMIT_PER_POINT : 0));
-  const termCost = Math.max(0, o.termine - ask.termine) * SPON.TERMIN_VALUE * o.base - Math.max(0, ask.termine - o.termine) * SPON.TERMIN_VALUE * o.base * 0.5;
+  // B-05: Mehr Termine als angeboten bringen nur Spielraum, wenn der Partner Termine will (Brauerei, Autohaus)
+  const extraWanted = SPON.EXTRA_TERMIN_TYPES.includes(o.type);
+  const termCost = Math.max(0, o.termine - ask.termine) * SPON.TERMIN_VALUE * o.base - (extraWanted ? Math.max(0, ask.termine - o.termine) * SPON.TERMIN_VALUE * o.base * 0.5 : 0);
   // Ligaklausel (P-06): eine andere als die vorgeschlagene zu fordern kostet Spielraum
   const clause = ask.clause ?? o.leagueClause ?? 'none';
   const clauseCost = clause !== (o.leagueClause ?? 'none') ? SPON.CLAUSE_VALUE * o.base : 0;
