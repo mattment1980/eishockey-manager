@@ -15,7 +15,7 @@ Nur Stand, nächste Schritte und Wegweiser; alles Weitere in den verlinkten Date
 Maßgeblich ist `docs/backlog.csv` (Übersicht `docs/backlog.md`, Regeln in `CLAUDE.md`); wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
 - **Baseline vor dem KI-Umbau:** K-13 online 08.12. – Zweig `baseline/k13` ist der Rücksprungpunkt, Messwerte im Projekt `k13-plan.md`.
-- **Next:** P-09/K-14 KI-Vereinsführung neu (drei Engines), Richtlinie im Projekt `ki-vereinsfuehrung-grundlage.md`, Konzept `k14-konzept.md`; gemessen gegen die Baseline.
+- **Next:** P-09 KI-Vereinsführung neu (drei Engines). Konzept K-14 abgeschlossen (08.12.2026, Projekt `k14-konzept.md`: 23 Entscheidungen, Lieferfolge in sechs Bausteinen mit Schalter); Bau auf einem Zweig ab `baseline/k13`, gemessen gegen die Baseline.
 - Während der Entwicklung keine Migrationen (siehe `CLAUDE.md`). Offen aus S-01/S-02: Bilder (A-03, A-04).
 
 ## Wegweiser
