@@ -7,8 +7,6 @@ import { bookExpense } from './ledger.ts';
 import { addNews, myNews } from './news.ts';
 import { fmtNum } from './format.ts';
 import { ROLE_LIMIT } from './config/market.ts';
-import { AI_MONEY } from './config/economy.ts';
-import { revenueOf } from './ledger.ts';
 import { contractCost } from './market/labels.ts';
 import { STAFF_TERM_DISCOUNT, STAFF_QUALITY } from './config/market.ts';
 
@@ -151,14 +149,14 @@ export const CORE_STAFF_ROLES: StaffRole[] = ['headCoach', 'goalieCoach', 'docto
 
 /**
  * Knappe Kasse (P-08, Matthias 08.12.2026, Ausgabenmanagement): Personal (Spieler mit Nebenleistungen + Staff) über dem Gehaltsrahmen
- * oder Kontostand unter der Reserve. Dann hält ein KI-Verein nur Kernrollen und eine Person je weiterer Rolle (Co-Trainer, Nachwuchs, Scout);
+ * oder Konto im Minus (nicht schon unter der Reserve – sonst verlören viele gesunde Vereine ihren Sportdirektor, Z-4). Dann hält ein KI-Verein nur Kernrollen und eine Person je weiterer Rolle (Co-Trainer, Nachwuchs, Scout);
  * Zusatzstellen (Sportdirektor, Geschäftsführer, Sponsorenmanager, Zeugwart) werden nicht verlängert und nicht neu besetzt.
  */
 export function aiMoneyTight(world: World, club: Club): boolean {
   if (club.controller.type !== 'ai') return false;
   const players = world.players.reduce((t, p) => t + (p.contract?.clubId === club.id ? contractCost(p.contract) : 0), 0);
   const staff = world.staff.reduce((t, s) => t + (s.contract?.clubId === club.id ? s.contract.salary : 0), 0);
-  return players + staff > club.finances.salaryBudget || club.finances.balance < revenueOf(club) * (AI_MONEY.RESERVE[club.profile] ?? 0.1);
+  return players + staff > club.finances.salaryBudget || club.finances.balance < 0;
 }
 
 /**

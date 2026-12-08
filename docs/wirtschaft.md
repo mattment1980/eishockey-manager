@@ -93,9 +93,10 @@ Stadtbild (eigenes Bild `city/<stadt>` oder nach Größe `city/typ-grossstadt|mi
 ## Saisonplanung (Saisonbeginn, `beginSeasonFinances`)
 
 - **Saisonziel** nach Kaderstärke in der Liga.
-- **Erwartete Einnahmen** (`expectedIncome`): Sponsoren aus laufenden Verträgen + 15 % erwartete Boni/Nachträge (`CALC.SPONSOR_EXTRA`) + die Hälfte des Marktwerts freier Flächen; Medien; Heimspiele (Tickets, Catering netto) und Fanshop; Playoff-Heimspiele nach Saisonziel; Mäzen-Zuschuss.
+- **Erwartete Einnahmen** (`expectedIncome`): Sponsoren aus laufenden Verträgen + 15 % erwartete Boni/Nachträge (`CALC.SPONSOR_EXTRA`) + die Hälfte des Marktwerts freier Flächen; Medien; Heimspiele (Tickets, Catering netto) und Fanshop; Playoff-Heimspiele nach Saisonziel × Erreichens-Chance (`CALC.PLAYOFF_REACH`, P-08 an der Finanz-Diagnose geeicht) × Vorsicht (`PLAYOFF_CAUTION`); Mäzen-Zuschuss.
+- **Erwartete übrige Kosten** enthalten die Ereigniskosten (`EVT.PLAN_SHARE` 0,8 % des Umsatzes); Ereignisbeträge wachsen mit dem Umsatz (`EVT.MONEY_REF`).
 - **Startwelt:** Der Etat der ersten Saison wird geplant, wenn Staff und Sponsorenverträge stehen (`generateWorld`) – vorher endete die erste Saison deutlich im Plus (Liga 1 +770 T€ → jetzt +460 T€).
-- **Etat = erwartete Einnahmen × 0,99** (`BUDGET_PLAN.TARGET`) − Sanierungskürzung der Vorsaison.
+- **Etat = erwartete Einnahmen × (1 − Ziel)** (`BUDGET_PLAN.TARGET` 0, bei dünnem Polster `RESERVE_TARGET`) − Tilgungsrate der Schulden (`DEBT.CARRY_SHARE` 34 % des Minus je Saison, P-08). Überschuss der Vorjahre (`SURPLUS_SHARE`) vorerst aus: Die Regel hat bis P-08 wegen eines Fehlers im Saisonwechsel nie gewirkt; Entscheidung mit dem Thema Einnahmen Liga 1/2.
 - **Gehaltsrahmen** = Etat − Verwaltung (mind. 12 %) − Halle − Reisen, höchstens 72 % des Etats.
 - **Verwaltung & Betrieb** = Etat − Gehälter − Halle − Reisen, mindestens 12 % des Etats (Geschäftsstelle, Nachwuchs, Spielbetrieb, Umfeld). Weil der Etat aus den Einnahmen kommt, gibt ein Verein ungefähr aus, was er einnimmt.
 - Entfallen (Übergangslösungen aus D1): Sponsoren-Mehrertrag je Liga, Reinvestition, Verwaltungs-Toleranz.
@@ -124,6 +125,22 @@ Stadtbild (eigenes Bild `city/<stadt>` oder nach Größe `city/typ-grossstadt|mi
 - **Prüfung beim Saisonwechsel** (`data/transition.ts`): Ziel verfehlt → **Zwangsabstieg** eine Liga tiefer (ein sportlicher Aufstieg verfällt); in der untersten Profiliga → **Insolvenz** (Regionalliga, Spielbetrieb abgemeldet). Frei gewordene Plätze: bestplatzierte Vereine der Liga darunter rücken nach, ganz unten neue Vereine aus der Regionalliga.
 - Manager: Zwangsabstieg → bleibt im Amt, Vertrauen höchstens 25 %; Insolvenz → Game Over.
 - Oberfläche: Karte „Sanierungsfall“ in der Sommerpause (Saisonbilanz, Kaderplanung, Sommertraining) mit Fortschritt, Kandidaten, Zusage-Einschätzung; Aufgabe in der Phasen-Checkliste.
+
+## Reserve und Sanierungshebel (P-08, `core/rescue.ts`)
+
+- **Reserve:** 10 % des Umsatzes je Vereinstyp (`AI_MONEY.RESERVE`). Darunter bietet die KI ohne Aufschlag, nur Einjahresverträge, kein Nachwuchs-Mindestbetrag.
+- **Hebel bei drohendem Minus** (Hochrechnung unter −2 % des Umsatzes, `RESCUE_FROM`): Notprogramm der Geschäftsstelle und **Gehaltsverzicht** – einmal je Saison bittet der Verein die Spieler um 15 % bis Saisonende (`WAIVER_SHARE`); Zusage nach Moral, Eigengewächs, Alter (`WAIVER_BASE`), Zusage kostet 4 Moral; zum Saisonwechsel volles Gehalt (`Contract.waiver`). Vorerst nur KI; die Eingabe für den Manager kommt mit der Oberfläche des Gehaltsmarkts.
+- **Sanierungsziel** aus der Planung der neuen Saison (`restructureTargetPlanned`: erwartete Einnahmen − übrige Kosten − Tilgungsrate).
+
+## Ausgabenmanagement der KI (P-08, Grundsatz Matthias 07.12.2026)
+
+Probleme einer Liga werden über das Ausgabenverhalten der betroffenen Vereine gelöst, nicht über Planungsregeln für alle Ligen.
+- **Kader in zwei Schritten** (`data/transition.ts fillRosters`): vor dem Saisonstart bis zur Mindestbesetzung (`AI_MONEY.CUT_KEEP` 13/8/2), nach dem Saisonstart mit dem Gehaltsrahmen der **neuen** Saison bis zum Ziel (25) und Restgeld für Verbesserungen. Genau im Rahmen, Nebenleistungen (Wohnung, Auto, Flüge) zählen mit. Ohne Bezahlbares: Nachwuchs zum Fördervertrag (`YOUTH.SALARY`).
+- **Ohne freien Rahmen** nur bis zur Mindestbesetzung, auch während der Saison.
+- **Abgeben:** Personal über dem Rahmen → Auflösung mit Abfindung (`RELEASE_FEE`), wenn es Geld spart – zu Saisonbeginn (`shedToFrame`, höchstens `SHED_MAX`, Neuzugänge ausgenommen; auf der Mindestbesetzung rückt Nachwuchs nach) und monatlich (`aiCostCuts`).
+- **Staff bei knapper Kasse** (`aiMoneyTight`: Personal über Rahmen oder Konto im Minus): nur Kernrollen (Cheftrainer, Torwarttrainer, Arzt, Physio, Athletik) und je weiterer Rolle die günstigste Person; Sportdirektor, Geschäftsführer, Sponsorenmanager, Zeugwart werden nicht verlängert und nicht neu besetzt.
+
+**Stand P-08 (08.12.2026)**, Finanz-Diagnose 4 Welten × 12 Saisons, Saisons 9–12: Ergebnis Liga 1 / 2 / 3 7,5 / 4,4 / 3,8 %; schwächstes Drittel Liga 3 −2,7 % (Personal 110 % des Rahmens, 22 % starten mit Minus); 5 Insolvenzen in 4 Welten (vorher 14). Polster Liga 1/2 wächst (Median zu Saisonbeginn ~45–55 % des Umsatzes) – nächstes Thema. Messen: `scripts/finanz-diagnose.ts`, `scripts/finanz-vergleich.py`; Maßstab für Minus ist der Saisonbeginn (am Saisonende sind viele Vereine saisonal im Minus).
 
 ## KI-Vorsicht am Markt (`AI_MONEY`, `market/ai.ts`)
 
