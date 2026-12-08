@@ -25,7 +25,7 @@ export const VARIANTEN: Record<string, Variante> = {
   },
   'konkurrenz-stark': {
     text: 'Großstädte mit niedrigerem Grundniveau der Fanbasis (stärkere Konkurrenz, K-13)',
-    params: { 'FAN_POTENTIAL.BASE': { A: 16, B: 24, C: 37, D: 39, E: 50 } },
+    params: { 'FAN_POTENTIAL.BASE': { A: 24, B: 32, C: 45, D: 47, E: 58 } },
   },
   'auslaender-mehr': {
     text: 'Wieder mehr frische starke Ausländer für Liga 1 (Stand vor M-06)',

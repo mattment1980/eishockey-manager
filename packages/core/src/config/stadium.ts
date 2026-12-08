@@ -141,15 +141,15 @@ export const CATCHMENT = {
  */
 export const FAN_POTENTIAL = {
   /** Grundniveau je Stadtklasse (Fanbasis-Punkte, Ebene Liga 3). Spanne 15–60 */
-  BASE: { A: 22, B: 28, C: 37, D: 39, E: 50 } as Record<'A' | 'B' | 'C' | 'D' | 'E', number>,
+  BASE: { A: 30, B: 36, C: 45, D: 47, E: 58 } as Record<'A' | 'B' | 'C' | 'D' | 'E', number>,
   /** Historie: Punkte je Ligaebene, gemittelt über die letzten Saisons (Startwelt: Startliga). Spanne 0–35 */
-  HISTORY: { 1: 24, 2: 9, 3: 0, 4: -3 } as Record<number, number>,
+  HISTORY: { 1: 16, 2: 1, 3: 0, 4: -3 } as Record<number, number>,
   /** Saisons, die in die Historie eingehen */
   HISTORY_SEASONS: 10,
   /** Punkte je Meistertitel in diesen Saisons und höchstens */
   TITLE: 2, TITLE_MAX: 4,
-  /** Vereinstyp (Punkte auf Grundniveau und Potenzial). Spanne ±5 */
-  TYPE: { tradition: 3, corporate: 2, patron: 0, development: -2, promoted: -3 } as Record<'tradition' | 'corporate' | 'patron' | 'development' | 'promoted', number>,
+  /** Vereinstyp (Punkte auf Grundniveau und Potenzial; Aufsteiger/Ausbildung 0, weil die Historie ihre Herkunft schon abbildet). Spanne ±5 */
+  TYPE: { tradition: 3, corporate: 2, patron: 0, development: 0, promoted: 0 } as Record<'tradition' | 'corporate' | 'patron' | 'development' | 'promoted', number>,
   /** Spielraum über dem Grundniveau bis zum Potenzial (Punkte). Spanne 10–30 */
   HEADROOM: 20,
   /** Rückstellung je Saison: Anteil des Abstands zum Grundniveau. Spanne 0,02–0,1 */

@@ -86,7 +86,9 @@ Wiederholungen in den letzten 4 Heimspielen schwächen die Wirkung (×0,6 je Wie
 
 ## Fanbasis
 
-Beim Saisonwechsel höchstens ±3 Punkte: Zuschauerzuspruch (Nachfrage gegen 80 % der Halle), Endplatzierung, Fanstimmung, Familien-/Nachwuchsaktionen, Erlebnis (Stimmung), leichte Rückkehr zur Mitte. Überfüllte Hallen mit vielen Abgewiesenen kosten etwas (Argument für 12b Stadionausbau).
+Beim Saisonwechsel höchstens ±3 Punkte: Zuschauerzuspruch (Nachfrage gegen 80 % der Halle), Endplatzierung, Fanstimmung, Familien-/Nachwuchsaktionen, Familienpaket der Dauerkarten, Erlebnis (Stimmung), Marketing, Store – und die **Rückstellung zum Grundniveau** (K-13 1a, 08.12.2026). Die Fanbasis ändert sich **nur** über diese Saisonbilanz (Spieltagsaktionen und Familienpaket buchen nichts mehr direkt, B-04).
+
+**Fanpotenzial (K-13 1a, ersetzt K-10 und die Rückkehr zur 50):** Die Fanbasis ist der Anteil des Einzugsgebiets, den der Verein erreicht. Ohne Zutun zieht sie zum **Grundniveau** = Stadtklasse (`FAN_POTENTIAL.BASE`, Großstädte wegen Konkurrenz niedriger: A 30 … E 58) + Historie (Mittel der Ligaebenen der letzten 10 Saisons aus dem Saisonarchiv, L1 +16, L2 +1, L3 0, L4 −3; je Titel +2, höchstens +4) + Vereinstyp (Tradition +3, Konzern +2). Darüber liegt ein Spielraum von 20 Punkten bis zum **Potenzial**. Rückstellung je Saison = 4 % des Abstands zum Grundniveau × (1 + u²), u = Ausschöpfung des Spielraums; positive Hebel (Marketing, Fanstimmung, Familienaktionen, Familienpaket, Erlebnis, Store) wirken × (1 − u). Gleichgewicht eines aktiven Vereins: Grundniveau + 7–16, Halbwert 3–5 Saisons. Überfüllte Hallen mit vielen Abgewiesenen kosten etwas (Argument für 12b Stadionausbau).
 
 ## Balance (früheres Skript `econ-check` (heute `pnpm simlab`))
 
@@ -110,7 +112,7 @@ Die Saisonplanung rechnet die erwarteten Spieltagserlöse aus den aktuellen Prei
 
 ## Nachfrage je Liga (29.11.2026)
 
-**Grundnachfrage seit W-14 (02.12.2026):** Einzugsgebiet × Ligaebene × Kurve(Fanbasis) (`stadium/catchment.ts`). Die Stadtgröße (Einwohnerklasse A–E) legt das Potenzial fest, degressiv (`CATCHMENT.POTENTIAL` 15.000 … 5.800 bei Fanbasis 100 in Liga 1); mit allem „sehr gut“ füllt eine Großstadt knapp 20.000 Plätze. `DEMAND.LEVEL` 1 / 0,85 / 0,7. Der Weltgenerator setzt die Fanbasis so, dass die Halle zu Beginn passend gefüllt ist (`CATCHMENT.START_FILL`). Ziele Auslastung Hauptrunde: Liga 1 ≈ 82 %, Liga 2 ≈ 78 %, Liga 3 ≈ 72 %. Fanbasis je Saisonwechsel zusätzlich: Konkurrenz in großen Städten (`CATCHMENT.DRIFT`, A −0,7 … E +0,25) und Marketing (`INVEST.MARKETING_FANBASE` ±0,6). **Playoffs:** Zuschlag je Runde (`DEMAND.PLAYOFF_STAGE`: Achtel 18 %, Viertel 28 %, Halb 42 %, Finale 60 %) → Viertelfinale ≈ 85–90 %, Halbfinale ≈ 95 %, Finale meist ausverkauft. **Dauerkarten gelten auch in den Playoffs.**
+**Grundnachfrage seit W-14 (02.12.2026):** Einzugsgebiet × Ligaebene × Kurve(Fanbasis) (`stadium/catchment.ts`). Die Stadtgröße (Einwohnerklasse A–E) legt das Potenzial fest, degressiv (`CATCHMENT.POTENTIAL` 15.000 … 5.800 bei Fanbasis 100 in Liga 1); mit allem „sehr gut“ füllt eine Großstadt knapp 20.000 Plätze. `DEMAND.LEVEL` 1 / 0,85 / 0,7. Der Weltgenerator setzt die Fanbasis so, dass die Halle zu Beginn passend gefüllt ist (`CATCHMENT.START_FILL`). Ziele Auslastung Hauptrunde: Liga 1 ≈ 82 %, Liga 2 ≈ 78 %, Liga 3 ≈ 72 %. Fanbasis je Saisonwechsel zusätzlich: Marketing (`INVEST.MARKETING_FANBASE` ±0,6, mit abnehmendem Ertrag zum Potenzial); die Konkurrenz in großen Städten steckt seit K-13 im Grundniveau (`FAN_POTENTIAL.BASE`). **Playoffs:** Zuschlag je Runde (`DEMAND.PLAYOFF_STAGE`: Achtel 18 %, Viertel 28 %, Halb 42 %, Finale 60 %) → Viertelfinale ≈ 85–90 %, Halbfinale ≈ 95 %, Finale meist ausverkauft. **Dauerkarten gelten auch in den Playoffs.**
 
 ## Halle & Ausbau (S-02a, 03.12.2026)
 
