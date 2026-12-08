@@ -16,6 +16,10 @@ import { cityClassOf } from './stadium/catchment.ts';
 import { updateClub, clubOf } from './update.ts';
 import { isHuman } from './managers.ts';
 import { STAFF_QUALITY } from './config/market.ts';
+import { P09 } from './config/p09.ts';
+import { VENUE } from './config/venue.ts';
+import { book } from './ledger.ts';
+import { monthKey } from './calendar.ts';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const HOUSING = HousingSchema.options;
@@ -163,7 +167,7 @@ const rate = (p: Player) => overall(p);
 
 // ── Kosten ─────────────────────────────────────────────────────────────────
 
-export interface AcademyCost { basis: number; teams: number; helpers: number; rinks: number; housing: number; center: number; equipment: number; loans: number; total: number }
+export interface AcademyCost { basis: number; teams: number; helpers: number; rinks: number; housing: number; center: number; equipment: number; loans: number; dormant: number; total: number }
 
 /** Jugendkosten je Saison (ohne Gehälter der Nachwuchstrainer und Jugendscouts – die laufen über den Staff) */
 export function academyCost(club: Club, season: number): AcademyCost {
@@ -176,7 +180,12 @@ export function academyCost(club: Club, season: number): AcademyCost {
   const equipment = A.EQUIPMENT_COST[ac.equipment];
   const loans = ac.loans.filter((l) => l.untilSeason >= season).reduce((t, l) => t + l.perYear, 0);
   const helpers = ac.helpers * A.HELPER_COST;
-  return { basis, teams, helpers, rinks, housing, center, equipment, loans, total: basis + teams + helpers + rinks + housing + center + equipment + loans };
+  // P-09 E21: stillgelegte Stufen kosten MOTHBALL.UPKEEP ihres Betriebs (Eisflächen nur der Unterhalt, ohne Basis-Teams)
+  const d = ac.dormant, hBase = Math.max(HOUSING.indexOf(ac.housing), 1);
+  const dormant = d ? Math.round(VENUE.MOTHBALL.UPKEEP * (d.rinks * A.RINK_UPKEEP
+    + (d.center ? (A.CENTER_COST[ac.center + d.center] ?? 0) - (A.CENTER_COST[ac.center] ?? 0) : 0)
+    + (d.housing ? A.HOUSING_COST[HOUSING[hBase + d.housing]] - A.HOUSING_COST[HOUSING[hBase]] : 0))) : 0;
+  return { basis, teams, helpers, rinks, housing, center, equipment, loans, dormant, total: basis + teams + helpers + rinks + housing + center + equipment + loans + dormant };
 }
 
 /** Kostenziel der Jugend (Anteil am Umsatz der Vorsaison × Vereinstyp, P-06) – Maßstab für die KI und die Startausstattung */
@@ -200,6 +209,8 @@ export const loanPerYear = (amount: number) => (amount <= 0 ? 0 : Math.round((am
 export function nextBuild(club: Club, kind: BuildKind): { to: number; cost: number; label: string } | null {
   const ac = club.academy;
   if (ac.builds.some((b) => b.kind === kind)) return null;
+  // P-09 E21: erst die stillgelegten Stufen wieder öffnen
+  if (academyDormant(ac, kind)) return null;
   if (kind === 'rink') return ac.rinks < 3 ? { to: ac.rinks + 1, cost: A.RINK_BUILD, label: RINK_LABEL[ac.rinks + 1] } : null;
   if (kind === 'center') return ac.center < 3 ? { to: ac.center + 1, cost: A.CENTER_BUILD[ac.center + 1], label: CENTER_LABEL[ac.center + 1] } : null;
   const cur = HOUSING.indexOf(ac.housing);
@@ -248,6 +259,7 @@ export function finishBuilds(world: World, date: string): World {
       if (!done.length) return c;
       let ac = { ...c.academy, builds: c.academy.builds.filter((b) => b.ready > date) };
       for (const b of done) {
+        if (b.reopen) { ac = reopenNow(ac, b.kind, b.to); continue; }
         if (b.kind === 'rink') ac = { ...ac, rinks: Math.max(ac.rinks, b.to) };
         else if (b.kind === 'center') ac = { ...ac, center: Math.max(ac.center, b.to) };
         else ac = { ...ac, housing: HOUSING[Math.max(HOUSING.indexOf(ac.housing), b.to)] };
@@ -263,8 +275,67 @@ export function setHousing(world: World, clubId: string, housing: Housing): Worl
     const cur = HOUSING.indexOf(c.academy.housing);
     const to = HOUSING.indexOf(housing);
     if (to > cur && to >= 2) return c; // Internat nur über Bau
+    // P-09 E21: ein Internat schließen heißt stilllegen (bleibt gebaut, kleiner Erhalt, Wiedereröffnen mit Gebühr)
+    if (P09.B1 && cur >= 2 && to < cur) {
+      if (c.academy.builds.some((b) => b.kind === 'housing')) return c;
+      const steps = cur - Math.max(to, 1);
+      const d = { ...NO_DORMANT, ...c.academy.dormant };
+      return { ...c, academy: { ...c.academy, housing, dormant: { ...d, housing: d.housing + steps } } };
+    }
     return { ...c, academy: { ...c.academy, housing } };
   });
+}
+
+// ── Stilllegen (P-09 E21) ──────────────────────────────────────────────────
+
+const NO_DORMANT = { rinks: 0, center: 0, housing: 0 };
+/** Stillgelegte Stufen eines Bereichs der Akademie */
+export const academyDormant = (ac: ClubAcademy, kind: BuildKind) => ac.dormant?.[kind === 'rink' ? 'rinks' : kind] ?? 0;
+/** Bausumme der Stufen über der aktiven, die wieder geöffnet werden */
+function academyLevelsCost(ac: ClubAcademy, kind: BuildKind, n: number): number {
+  if (kind === 'rink') return n * A.RINK_BUILD;
+  if (kind === 'center') { let t = 0; for (let lv = ac.center + 1; lv <= ac.center + n; lv++) t += A.CENTER_BUILD[lv] ?? 0; return t; }
+  const from = Math.max(HOUSING.indexOf(ac.housing), 1);
+  return A.HOUSING_BUILD[HOUSING[from + n]] - (from >= 2 ? A.HOUSING_BUILD[HOUSING[from]] : 0);
+}
+/** Gebühr für das Wiedereröffnen aller stillgelegten Stufen eines Bereichs */
+export const academyReopenFee = (club: Club, kind: BuildKind) =>
+  Math.round((VENUE.MOTHBALL.FEE * academyLevelsCost(club.academy, kind, academyDormant(club.academy, kind))) / 1000) * 1000;
+
+function reopenNow(ac: ClubAcademy, kind: BuildKind, to: number): ClubAcademy {
+  const d = { ...NO_DORMANT, ...ac.dormant };
+  if (kind === 'rink') { const n = Math.max(0, to - ac.rinks); return { ...ac, rinks: to, dormant: { ...d, rinks: Math.max(0, d.rinks - n) }, helpers: ac.helpers + n * A.BASIS_AGE_GROUPS }; }
+  if (kind === 'center') { const n = Math.max(0, to - ac.center); return { ...ac, center: to, dormant: { ...d, center: Math.max(0, d.center - n) } }; }
+  const from = Math.max(HOUSING.indexOf(ac.housing), 1), n = Math.max(0, to - from);
+  return { ...ac, housing: HOUSING[to], dormant: { ...d, housing: Math.max(0, d.housing - n) } };
+}
+
+/** Eingabe: eine Stufe stilllegen (Eisfläche: mindestens die Haupthalle bleibt; Wohnraum: über `setHousing`) */
+export function mothballAcademy(world: World, clubId: string, kind: 'rink' | 'center'): { world: World; error?: string } {
+  const club = clubOf(world, clubId);
+  if (!P09.B1 || !club) return { world, error: 'Stilllegen ist nicht möglich.' };
+  const ac = club.academy;
+  if (ac.builds.some((b) => b.kind === kind)) return { world, error: 'Hier läuft gerade ein Bau.' };
+  if (kind === 'rink' ? ac.rinks <= 1 : ac.center <= 0) return { world, error: 'Keine Stufe zum Stilllegen.' };
+  const d = { ...NO_DORMANT, ...ac.dormant };
+  const next: ClubAcademy = kind === 'rink'
+    ? { ...ac, rinks: ac.rinks - 1, dormant: { ...d, rinks: d.rinks + 1 }, helpers: Math.max(0, ac.helpers - A.BASIS_AGE_GROUPS) }
+    : { ...ac, center: ac.center - 1, dormant: { ...d, center: d.center + 1 } };
+  return { world: updateClub(world, clubId, (c) => ({ ...c, academy: next })) };
+}
+
+/** Eingabe: stillgelegte Stufen eines Bereichs wieder öffnen (Gebühr sofort, fertig nach MOTHBALL.MONTHS Monaten) */
+export function reopenAcademy(world: World, clubId: string, kind: BuildKind): { world: World; error?: string } {
+  const club = clubOf(world, clubId);
+  if (!P09.B1 || !club) return { world, error: 'Wiedereröffnen ist nicht möglich.' };
+  const ac = club.academy, n = academyDormant(ac, kind);
+  if (!n) return { world, error: 'Hier ist nichts stillgelegt.' };
+  if (ac.builds.some((b) => b.kind === kind)) return { world, error: 'Hier läuft gerade ein Bau.' };
+  const fee = academyReopenFee(club, kind);
+  if (club.finances.balance < fee && isHuman(club)) return { world, error: 'Nicht genug Geld auf dem Konto.' };
+  const to = kind === 'rink' ? ac.rinks + n : kind === 'center' ? ac.center + n : Math.max(HOUSING.indexOf(ac.housing), 1) + n;
+  const ready = addDays(world.date, Math.round(VENUE.MOTHBALL.MONTHS * 30.4));
+  return { world: updateClub(world, clubId, (c) => book({ ...c, academy: { ...c.academy, builds: [...c.academy.builds, { kind, to, ready, reopen: true }] } }, monthKey(world.date), 'build', -fee, 'cash')) };
 }
 
 export const setEquipment = (world: World, clubId: string, equipment: EquipmentLevel): World =>

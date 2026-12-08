@@ -189,3 +189,36 @@ describe('Baustein 1: Stilllegen (E21)', () => {
     expect(core.mothballVenue(world, own.id, 'gym', 1).error).toBeTruthy();
   });
 });
+
+describe('Baustein 1: Stilllegen in der Akademie (E21)', () => {
+  const c0 = world.clubs.find((c) => c.matchplan)!;
+  const big = { ...c0, academy: { ...c0.academy, rinks: 2, center: 2, housing: 'smallBoarding' as const, builds: [] } };
+  const w0 = { ...world, clubs: world.clubs.map((c) => (c.id === c0.id ? big : c)) };
+  const ac = (w: World) => w.clubs.find((c) => c.id === c0.id)!.academy;
+
+  it('Leistungszentrum stilllegen: wirkt nicht, kostet weniger, kein Ausbau; wieder öffnen nach Wartezeit', () => {
+    const r = core.mothballAcademy(w0, c0.id, 'center');
+    expect(r.error).toBeFalsy();
+    expect(ac(r.world).center).toBe(1);
+    expect(core.academyDormant(ac(r.world), 'center')).toBe(1);
+    const cost = (w: World) => core.academyCost(w.clubs.find((c) => c.id === c0.id)!, w.season);
+    expect(cost(r.world).total).toBeLessThan(cost(w0).total);
+    expect(cost(r.world).dormant).toBeGreaterThan(0);
+    expect(core.nextBuild(r.world.clubs.find((c) => c.id === c0.id)!, 'center')).toBeNull();
+    const w2 = core.reopenAcademy(r.world, c0.id, 'center').world;
+    const b = ac(w2).builds.find((x) => x.reopen)!;
+    const done = ac(core.finishBuilds(w2, b.ready));
+    expect(done.center).toBe(2);
+    expect(core.academyDormant(done, 'center')).toBe(0);
+  });
+
+  it('Internat schließen = stilllegen, wieder öffnen statt neu bauen; Haupthalle bleibt', () => {
+    const w1 = core.setHousing(w0, c0.id, 'families');
+    expect(ac(w1).housing).toBe('families');
+    expect(core.academyDormant(ac(w1), 'housing')).toBe(1);
+    const w2 = core.reopenAcademy(w1, c0.id, 'housing').world;
+    expect(ac(core.finishBuilds(w2, ac(w2).builds[0].ready)).housing).toBe('smallBoarding');
+    const one = core.mothballAcademy(w0, c0.id, 'rink').world;
+    expect(core.mothballAcademy(one, c0.id, 'rink').error).toBeTruthy();
+  });
+});

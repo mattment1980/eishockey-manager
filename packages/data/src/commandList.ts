@@ -22,7 +22,7 @@ import {
   resolvePending, resolveSite, runAuction, scheduleTest, sellSeasonTickets, sendDown, setActionSponsor, setBreadth, setBusiness, setCateringMode, setEquipment, setFocus,
   setGroupPlan, setHelpers, setHousing, setInjuryPlay, setMatchdayAction, setMatchplan, setPlan, setScoutRegion, setSeasonPlan, setSeasonTicketTerms, setSponsorPolicy,
   setStadiumOptions, setStaffLeave, setTermine, setTicketPrices, setTraining, setYouthKeep, signYouth, startRetrain, submitOffer, tempUp, toggleImportRelease,
-  toggleScoutLeague, toggleWatch, updateSearch, withdrawOffer, clubOf, mothballVenue, reopenVenue } from '@ehm/core';
+  toggleScoutLeague, toggleWatch, updateSearch, withdrawOffer, clubOf, mothballVenue, reopenVenue, mothballAcademy, reopenAcademy } from '@ehm/core';
 import type { World } from '@ehm/schema';
 import { recommend } from './academy.ts';
 
@@ -81,7 +81,7 @@ export const COMMANDS = {
   setStaffLeave: ownStaff(setStaffLeave),
   chooseCaptain, toggleImportRelease, readAwayPost,
   // ── Nachwuchs
-  orderBuild, setHousing, setEquipment, setHelpers,
+  orderBuild, setHousing, setEquipment, setHelpers, mothballAcademy, reopenAcademy,
   tempUp: ownPlayer(tempUp),
   sendDown: ownPlayer(sendDown),
   extendUp: ownPlayer(extendUp),

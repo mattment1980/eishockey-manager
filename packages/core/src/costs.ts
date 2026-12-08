@@ -152,7 +152,7 @@ export function costSplits(world: World, club: Club): Partial<Record<'salaries' 
     sponsors[`${d.id}:${d.name}`] = d.base * (d.slot === 'business' ? 0.8 + club.mood.sponsors / 250 : 1);
   }
   const ac = academyCost(club, world.season);
-  const youth: Record<string, number> = { basis: ac.basis, teams: ac.teams, helpers: ac.helpers, rinks: ac.rinks, housing: ac.housing, center: ac.center, equipment: ac.equipment, loans: ac.loans };
+  const youth: Record<string, number> = { basis: ac.basis, teams: ac.teams, helpers: ac.helpers, rinks: ac.rinks, housing: ac.housing, center: ac.center, equipment: ac.equipment, loans: ac.loans, ...(ac.dormant ? { dormant: ac.dormant } : {}) };
   // KI-Mindestbetrag (Richtwert) über der Akademie: als „übrige“
   const extra = youthPerSeason(club, world.season) - ac.total;
   if (extra > 0) youth.other = extra;
