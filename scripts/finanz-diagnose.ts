@@ -9,7 +9,7 @@ import { quickPlayer } from '@ehm/sim';
 import {
   levelOfClub, payrollOf, seasonCalc, defaultAssumptions, revenueOf, finalPlaceOf, cityClassOf, toDisplay1, overall, teamStrength,
   reserveOf, restructureStatus, INCOME, EXPENSE,
-  marketValue, expectedIncome, fanBaseChange, activeDeals, baseDemand, fanLoyalty, policyOf,
+  marketValue, expectedIncome, pricesOf, refPrices, seatsOf, fanBaseChange, activeDeals, baseDemand, fanLoyalty, policyOf,
 } from '@ehm/core';
 import type { World } from '@ehm/schema';
 import { loadCalibration } from './simlab-lib.ts';
@@ -52,6 +52,7 @@ LAB.simulateLab(seed, seasons, (_r, d, s) => console.log(`Welt ${seed}: Saison $
         expInc: expectedIncome(w, c, c.seasonGoal),
         inv: c.investments ?? null, office: c.business?.office ?? null, policySalary: policyOf(c).salary ?? 1,
         comfort: c.venue?.comfort ?? null, fac: c.venue?.facilities ?? null, loyalty: Math.round(fanLoyalty(c) * 10) / 10,
+        prices0: pricesOf(c), ref0: refPrices(c), seats0: seatsOf(c),
         demand0: Math.round(baseDemand(w, c)), moodFans0: c.mood.fans, moodSpon0: c.mood.sponsors,
         avgStr: (() => { const r = w.players.filter((p) => p.contract?.clubId === c.id); return r.length ? Math.round(r.reduce((t, p) => t + toDisplay1(overall(p)), 0) / r.length * 100) / 100 : null; })(),
       });
@@ -70,6 +71,7 @@ LAB.simulateLab(seed, seasons, (_r, d, s) => console.log(`Welt ${seed}: Saison $
         waiverSum: w.players.filter((p) => p.contract?.clubId === c.id && p.contract.waiver?.season === season).reduce((t, p) => t + p.contract!.waiver!.amount, 0),
         payEnd: pay.players + pay.perks + pay.staff, rosterEnd: w.players.filter((p) => p.contract?.clubId === c.id).length,
         fill: games.length ? games.reduce((t, g) => t + (g.attendance.standing + g.attendance.seated + g.attendance.business), 0) / games.length / c.arena.capacity : null,
+        pricesEnd: pricesOf(c), homeGames: games.length,
         fanBaseEnd: c.fanBase, fbChange: (() => { const f = fanBaseChange(w, c); return { delta: f.delta, drift: f.drift, parts: Object.fromEntries((f.parts ?? []).map(([k, v]) => [k, Math.round(v * 100) / 100])) }; })(),
         want: games.length ? games.reduce((t, g) => t + (g.demand.standing + g.demand.seated + g.demand.business), 0) / games.length / c.arena.capacity : null,
         tickAvg: games.length ? games.reduce((t, g) => t + (g.attendance.standing + g.attendance.seated + g.attendance.business), 0) / games.length : null,
