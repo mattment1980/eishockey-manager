@@ -23,7 +23,9 @@ export const planUplift = (club: Club) => club.stadium.planUplift ?? 1;
 
 /**
  * K-13 1e (E9): Ticketplanung aus der Vorsaison – Faktor = tatsächlicher Ticketerlös der Hauptrunde (Monatsbuch, inkl. Dauerkarten)
- * je Heimspiel ÷ rechnerischer Erlös je Heimspiel.
+ * ÷ Summe der rechnerischen Erlöse der Heimspiele. K-13 1f: Der rechnerische Erlös wird je Heimspiel mit den Preisen und der Fanbasis
+ * dieses Spieltags gebildet (bookFixture), nicht einmal zu Saisonbeginn – sonst schwankte der Faktor mit den Preisänderungen der Saison
+ * (gemessen 0,9 ↔ 2,9 bei Vereinen, die Preise über die Schmerzgrenze hoben und wieder senkten).
  * Der rechnerische Erlös ist der der Planung ohne Faktor; der Faktor ist damit nicht selbstbezüglich (kein Aufschaukeln) und
  * fängt alles ein, was die Rechnung nicht kennt: Ausweichen auf andere Bereiche, Dauerkarten, Freikarten, Spieltagseinflüsse.
  * Vor dem Löschen der Spielberichte aufrufen.
@@ -34,7 +36,7 @@ export function learnPlanUplift(club: Club): Club {
   // Ticketerlös der Saison aus dem Monatsbuch (Tageskarten je Spiel + Dauerkarten im Sommer; Playoffs stehen getrennt)
   const season = club.finances.ledger.reduce((t, m) => t + Math.max(0, m.items.tickets ?? 0), 0);
   if (!(season > 0)) return club;
-  return { ...club, stadium: { ...club.stadium, planUplift: Math.round((season / games.length / club.stadium.planDemand) * 1000) / 1000 } };
+  return { ...club, stadium: { ...club.stadium, planUplift: Math.round((season / club.stadium.planDemand) * 1000) / 1000 } };
 }
 
 /** Erwartung je Heimspiel ohne Sondereinflüsse (Saisonplanung, Liquiditätsprognose) */
@@ -126,17 +128,21 @@ export function fanBaseChange(world: World, club: Club): { delta: number; reason
   const fp = fanBaseline(world, club);
   const u = Math.max(0, (club.fanBase - fp.base) / FAN_POTENTIAL.HEADROOM);
   // Hebel (Marketing, Fanarbeit, Halle) wirken mit abnehmendem Ertrag zum Potenzial: positive Beiträge × (1 − u)
-  const lever = (v: number) => (v > 0 ? v * Math.max(0, 1 - u) : v);
+  // K-13 1f: Gegenstück unten – je tiefer die Fanbasis unter dem Grundniveau liegt, desto weniger kostet ein Rückschlag (treuer Kern);
+  // ab CORE_DEPTH Punkten darunter gehen keine Fans mehr verloren, die Rückstellung zieht wieder hoch
+  const d = Math.max(0, (fp.base - club.fanBase) / FAN_POTENTIAL.CORE_DEPTH);
+  const core = (v: number) => (v < 0 ? v * Math.max(0, 1 - d) : v);
+  const lever = (v: number) => (v > 0 ? v * Math.max(0, 1 - u) : core(v));
   const st = club.stadium.seasonTickets;
   const parts: [string, number][] = [
-    ['Zuschauerzuspruch', clamp((Math.min(1.1, want) - 0.8) * 5, -1.2, 1.2)],
-    ['sportliches Abschneiden', place ? ((n / 2 + 0.5 - place) / n) * 2 : 0],
+    ['Zuschauerzuspruch', core(clamp((Math.min(1.1, want) - 0.8) * 5, -1.2, 1.2))],
+    ['sportliches Abschneiden', core(place ? ((n / 2 + 0.5 - place) / n) * 2 : 0)],
     ['Fanstimmung', lever(((club.mood.fans - 50) / 50) * 1.2)],
     ['Familien- und Nachwuchsaktionen', lever(Math.min(1.5, games.filter((g) => g.actionId && ACTIONS.find((a) => a.id === g.actionId)?.family).length * 0.25))],
     // B-04: Familienpaket der Dauerkarten zählt hier (vorher direkt gebucht)
     ['Familienpaket', lever(st?.campaign === 'family' && st.season === world.season ? FAN_POTENTIAL.FAMILY_SEASON_TICKETS : 0)],
     ['Erlebnis in der Halle', lever(((games.reduce((t, g) => t + g.atmosphere, 0) / games.length - 55) / 45) * 0.6)],
-    ['überfüllte Halle', fill > 0.97 && want > 1.15 ? -0.3 : 0],
+    ['überfüllte Halle', core(fill > 0.97 && want > 1.15 ? -0.3 : 0)],
     ['Marketing', lever(marketingFanbase(world, club))],
     // Store in der Innenstadt (S-02b): Präsenz unter der Woche
     ['Fanshop in der Innenstadt', lever(SHOPS.CITY_FANBASE[bizOf(club).shops.city])],

@@ -7,6 +7,7 @@ import type { Club, League } from '@ehm/schema';
 import { NEWCOMER_CITIES, NEWCOMER_COLORS, NEWCOMER_NICKS, REAL_COMBOS, STRONG_IMPORTS, FRESH_LEVELS } from './leagueSystem.ts';
 import { namesInUse, WorldGenerator, ensureStaff, fitClubsToMoney } from './generator.ts';
 import { IMPORT_ORIGINS } from './names.ts';
+import { newcomerAcademy } from './academy.ts';
 import { posGroup } from '@ehm/core';
 import { isHuman, humanClubIds } from '@ehm/core';
 import { updateClub, updatePlayer, addNews } from '@ehm/core';
@@ -547,7 +548,7 @@ function newcomerClub(world: World, gen: WorldGenerator, rng: Rng, league: Leagu
   const players: Player[] = [], staff: World['staff'] = [], managers: World['managers'] = [];
   const club = gen.makeClub({ prefix: '', city, cityClass, nickname: rng.pick(nicks.length ? nicks : NEWCOMER_NICKS), shortName: short, profile: 'promoted', base: 90 + rng.int(-3, 3), capacity: 1500 + rng.int(0, 8) * 100, colors }, league, region, players, staff, managers);
   const id = world.clubs.some((c) => c.id === club.id) ? `${club.id}-${world.season}` : club.id;
-  const fixed = { ...club, id };
+  const fixed = newcomerAcademy({ ...world, clubs: [...world.clubs, { ...club, id }] }, { ...club, id });
   const fix = <T extends { contract: { clubId: string } | null }>(x: T): T => (x.contract?.clubId === club.id ? { ...x, contract: { ...x.contract, clubId: id } } : x);
   return {
     world: { ...world, clubs: [...world.clubs, fixed], players: [...world.players, ...players.map(fix)], staff: [...world.staff, ...staff.map(fix)], managers: [...world.managers, ...managers.map((m) => ({ ...m, clubId: id }))] },

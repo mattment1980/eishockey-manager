@@ -154,6 +154,12 @@ export const FAN_POTENTIAL = {
   TYPE: { tradition: 3, corporate: 2, patron: 0, development: 0, promoted: 0 } as Record<'tradition' | 'corporate' | 'patron' | 'development' | 'promoted', number>,
   /** Spielraum über dem Grundniveau bis zum Potenzial (Punkte). Spanne 10–30 */
   HEADROOM: 20,
+  /**
+   * K-13 1f: treuer Kern – Rückschläge (leere Halle, Tabellenplatz, Stimmung, wenig Marketing) wirken unter dem Grundniveau abnehmend:
+   * × (1 − Abstand / CORE_DEPTH); ab CORE_DEPTH Punkten darunter kein Verlust mehr. Gegenstück zum Spielraum oben. Vorher sank die Fanbasis
+   * kleiner Vereine in großen Hallen jedes Jahr weiter (Liga 3: 27 → 21 in fünf Saisons, Umsatz −40 %, Insolvenz). Spanne 10–40
+   */
+  CORE_DEPTH: 20,
   /** Rückstellung je Saison: Anteil des Abstands zum Grundniveau. Spanne 0,02–0,1 */
   PULL: 0.04,
   /** Verstärkung der Rückstellung mit der Ausschöpfung u des Spielraums: × (1 + CURVE · u²). Spanne 0–3 */

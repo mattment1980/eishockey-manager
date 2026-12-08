@@ -192,6 +192,9 @@ function trimToTarget(club: Club, season: number): Club {
   return c;
 }
 
+/** K-13 1f: Aufsteiger aus der Regionalliga bekommen dieselbe Grundausstattung wie die Vereine der Startwelt (vorher Standardwerte, 178 T€ je Saison) */
+export const newcomerAcademy = (world: World, club: Club): Club => trimToTarget(startAcademy(world, club), world.season);
+
 /** Akademie auf das Nötigste: einfache Ausrüstung, kein Wohnraum, kein Leistungszentrum, keine Übungsleiter (Eisflächen und laufende Raten bleiben) */
 export function trimAcademyToMin(club: Club): Club {
   return withAc(club, { equipment: 'basic', housing: 'none', center: 0, helpers: 0 });

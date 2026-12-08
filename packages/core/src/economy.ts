@@ -126,8 +126,8 @@ export function beginSeasonFinances(world: World): World {
     }
     const rank = ranked.get(c.leagueId)!.indexOf(c.id) + 1;
     const goal = (rank <= 2 ? 'title' : rank <= 4 ? 'semifinal' : rank <= 6 ? 'quarterfinal' : rank <= 10 ? 'prePlayoffs' : 'survival') as Club['seasonGoal'];
-    // K-13 1e: rechnerischen Ticketerlös je Heimspiel festhalten (Vergleich zum Saisonende)
-    c = { ...c, stadium: { ...c.stadium, planDemand: Math.round(expectedHomeGame(world, c).rawTickets) } };
+    // K-13 1f: Vergleichswert der neuen Saison sammelt sich je Heimspiel (bookFixture)
+    c = { ...c, stadium: { ...c.stadium, planDemand: 0 } };
     const inc = expectedIncome(world, c, goal);
     // Überschuss der Vorjahre (W-07): Teil des Kontostands über der Reserve fließt in den Etat (nicht beim Weltaufbau – dann ist das Buch noch leer)
     const surplus = c.finances.ledger.length && c.finances.carry <= 0
@@ -223,6 +223,20 @@ export function restructureTargetPlanned(world: World, club: Club): number {
   return (expectedIncome(world, club).total - expectedOtherCosts(world, club) - rate) / (1 + COSTS.SOCIAL);
 }
 
+/**
+ * K-13 1f (O-26): Erwarteter Gehaltsrahmen der nächsten Saison für Vorverträge und Verlängerungen ab November – gleiche Rechnung wie
+ * beginSeasonFinances (erwartete Einnahmen, Zielergebnis nach Polster, übrige Kosten), dazu die Tilgungsrate aus dem hochgerechneten
+ * Kontostand am Saisonende. Vorher galt der Rahmen der laufenden Saison; Vereine auf dem Weg ins Minus banden so Gehälter, die der
+ * nächste Etat nicht trägt (schwächstes Drittel Liga 3: Personal 1,14 × Rahmen).
+ */
+export function expectedFrameNext(world: World, club: Club, balanceEnd: number): number {
+  const inc = expectedIncome(world, club);
+  const carry = Math.min(Math.max(0, -balanceEnd) * DEBT.CARRY_SHARE, revenueOf(club) * DEBT.CARRY_MAX);
+  const target = balanceEnd < inc.total * BUDGET_PLAN.RESERVE_FROM ? BUDGET_PLAN.RESERVE_TARGET : BUDGET_PLAN.TARGET;
+  const budget = inc.total * (1 - target) - carry;
+  return Math.max(0, (budget - expectedOtherCosts(world, club)) / (1 + COSTS.SOCIAL)) * (policyOf(club).salary ?? 1);
+}
+
 export function nextSeasonOutlook(world: World, club: Club, payroll: number): number {
   return club.finances.balance + expectedIncome(world, club).total - payroll * (1 + COSTS.SOCIAL) - expectedOtherCosts(world, club);
 }
@@ -242,9 +256,12 @@ export function bookFixture(world: World, fixture: Fixture, fc: GameForecast | n
   const month = monthKey(fixture.date);
   let w = world;
   if (fc) {
+    const post = fixture.stage !== 'regular';
+    // K-13 1f: rechnerischer Ticketerlös dieses Heimspiels (Preise und Fanbasis des Spieltags) – Vergleichswert für den Lernfaktor
+    const home0 = post ? null : clubOf(w, fixture.home);
+    const raw = home0 ? expectedHomeGame(w, home0).rawTickets : 0;
     const s = settleHomeGame(w, fixture, fc);
     w = s.world;
-    const post = fixture.stage !== 'regular';
     w = {
       ...w,
       clubs: w.clubs.map((c) => {
@@ -259,7 +276,8 @@ export function bookFixture(world: World, fixture: Fixture, fc: GameForecast | n
         if (post) x = book(x, month, 'sales', -salesPerExtraGame(c));
         x = book(x, month, 'fees', -ticketFee(s.report.tickets));
         x = book(x, month, 'license', -refereePerGame(w, c.id), 'referee');
-        return { ...x, finances: { ...x.finances, attendance: [...x.finances.attendance, fc.total] } };
+        const stadium = post ? x.stadium : { ...x.stadium, planDemand: (x.stadium.planDemand ?? 0) + raw };
+        return { ...x, stadium, finances: { ...x.finances, attendance: [...x.finances.attendance, fc.total] } };
       }),
     };
   }
