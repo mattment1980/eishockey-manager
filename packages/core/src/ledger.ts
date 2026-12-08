@@ -5,6 +5,7 @@
 import type { Club, World } from '@ehm/schema';
 import { monthKey } from './calendar.ts';
 import { updateClub } from './update.ts';
+import { EVT } from './config/events.ts';
 
 /**
  * Umsatz eines Vereins (P-06, Grundsatz „Entscheidungen auf realen Daten“): Einnahmen der letzten Abschlussbilanz ohne Zuschüsse.
@@ -140,3 +141,9 @@ export const SUB_LABEL: Record<string, string> = {
 };
 export const subLabel = (key: string) => (key.includes(':') ? key.slice(key.indexOf(':') + 1) : SUB_LABEL[key] ?? key);
 
+
+/**
+ * P-08/K-13 1d (B-09): Geldbeträge von Ereignissen, Spieltagsaktionen und Trainingslager wachsen mit der Größe des Vereins –
+ * Umsatz der Vorsaison ÷ EVT.MONEY_REF, begrenzt auf EVT.MONEY_MIN–MONEY_MAX (statt fester Euro-Beträge).
+ */
+export const moneyScale = (club: Club): number => Math.max(EVT.MONEY_MIN, Math.min(EVT.MONEY_MAX, revenueOf(club) / EVT.MONEY_REF));

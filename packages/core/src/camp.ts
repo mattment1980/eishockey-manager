@@ -11,6 +11,8 @@ import { addNews } from './news.ts';
 import { CAMP_SPEC } from './content/events/camp.ts';
 import { compileCampEvent } from './content/events/compile.ts';
 import { updateClub, clubOf, rosterOf } from './update.ts';
+import { moneyScale } from './ledger.ts';
+import type { Club } from '@ehm/schema';
 
 /**
  * Trainingslager (Sommerpause): Der Manager bucht beim Trainingsauftakt ein Camp und die Dauer.
@@ -29,7 +31,8 @@ export const CAMPS: CampDef[] = [
 ];
 export const campDef = (id: string | null | undefined) => CAMPS.find((c) => c.id === id) ?? CAMPS[0];
 /** Kosten nach Tagen (Z-2b): Wochenpreis anteilig, ab der zweiten Woche 10 % günstiger */
-export const campCost = (id: string, days: number) => Math.round(campDef(id).costPerWeek * (days / 7) * (days > 7 ? 0.9 : 1));
+/** Kosten des Trainingslagers; K-13 1d (B-09): × Größe des Vereins (moneyScale), ohne Verein fester Betrag */
+export const campCost = (id: string, days: number, club?: Club) => Math.round(campDef(id).costPerWeek * (days / 7) * (days > 7 ? 0.9 : 1) * (club ? moneyScale(club) : 1) / 500) * 500;
 /** Stärke der Camp-Wirkung nach Dauer: 7 Tage = 1, 14 Tage = 1,5 (wie früher zwei Wochen) */
 export const campStrength = (days: number) => 0.5 + (0.5 * Math.max(1, Math.min(14, days))) / 7;
 /** Trainingslager: frühester Start und spätestes Ende (Konzept Z-2: ab 08.08., Ende bis 05.09.) */
@@ -132,7 +135,7 @@ export function startCamp(world: World, clubId: string): World {
       w = addNews({ ...w, players: w.players.map((x) => (x.id === p.id ? withInjury(x, inj) : x)) }, { date: w.date, kind: 'info', mine: true, topic: 'injury', text: `Trainingslager: ${p.firstName} ${p.lastName} verletzt sich.` });
     }
   }
-  const cost = campCost(def.id, camp.days);
+  const cost = campCost(def.id, camp.days, clubOf(w, clubId));
   if (cost) w = bookExpense(w, clubId, 'travel', cost, 'camp');
   // zwei Ereignisse ziehen
   const order = [...CAMP_EVENTS].sort((a, b) => hash01(`campev:${w.season}:${clubId}:${a.id}`) - hash01(`campev:${w.season}:${clubId}:${b.id}`)).slice(0, 2);

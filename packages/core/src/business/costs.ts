@@ -23,7 +23,8 @@ export const salesPerSeason = (world: World, club: Club) => (SALES.BASE + club.a
 /** Vertrieb je Heimspiel nach der Hauptrunde (Playoffs extra) */
 export const salesPerExtraGame = (club: Club) => club.arena.capacity * SALES.PER_SEAT_GAME * OFFICE_COST[bizOf(club).office.sales];
 /** Marketing: Stadtgröße × Liga */
-export const marketingCost = (world: World, club: Club) => at(MARKETING.LEAGUE, lvOf(world, club)) * INVEST.MARKETING_CITY[cityClassOf(club)] * OFFICE_COST[bizOf(club).office.marketing];
+/** Marketing: Stadtgröße × Liga × Reichweite (K-13 1d: wer mehr Menschen erreicht, zahlt mehr – Anteil REACH_SHARE wächst mit der Fanbasis) */
+export const marketingCost = (world: World, club: Club) => at(MARKETING.LEAGUE, lvOf(world, club)) * INVEST.MARKETING_CITY[cityClassOf(club)] * OFFICE_COST[bizOf(club).office.marketing] * (1 - MARKETING.REACH_SHARE + MARKETING.REACH_SHARE * club.fanBase / MARKETING.REACH_REF);
 /** Fanbetreuung: Fanbasis × Liga */
 export const fanCarePerSeason = (world: World, club: Club) => club.fanBase * FANCARE.PER_POINT * at(FANCARE.LEAGUE, lvOf(world, club)) * OFFICE_COST[bizOf(club).office.fans];
 /** Verwaltung: Liga + Verträge (Spieler und Staff), × Stufe der Verwaltung (P-06: kein Etat-Anteil) */

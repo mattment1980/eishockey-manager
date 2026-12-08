@@ -1,5 +1,6 @@
 /** Stadion: Abrechnung eines Heimspiels */
 import { clubOf } from '../update.ts';
+import { moneyScale } from '../ledger.ts';
 import { vipAction } from '../venue/effects.ts';
 import { applyEffects, eventCtx, logEvent } from '../events.ts';
 import { isHuman } from '../managers.ts';
@@ -22,7 +23,8 @@ export function settleHomeGame(world: World, fixture: Fixture, fc: GameForecast)
   const won = res ? res.score[0] > res.score[1] : null;
   const action = fc.actionId ? actionDef(fc.actionId) ?? null : null;
   const cat = cateringOf(world, club, fc, won, action);
-  const actionCost = action?.cost ?? 0;
+  // K-13 1d (B-09): Kosten der Aktion nach Größe des Vereins, wie ihre Geldwirkungen
+  const actionCost = action?.cost ? Math.round((action.cost * moneyScale(club)) / 500) * 500 : 0;
   const report: HomeGameReport = {
     fixtureId: fixture.id, date: fixture.date, opponent: fixture.away, playoffs: fc.playoffs, derby: fc.derby,
     attendance: fc.attendance, demand: map((s) => Math.round(fc.demand[s])), away: fc.away, turnedAway: fc.turnedAway, free: fc.free,

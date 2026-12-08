@@ -15,7 +15,7 @@ export * from './youthLeague.ts';
 export * from './youthPoach.ts';
 export * from './economy.ts';
 export * from './rescue.ts';
-export { revenueOf, sumDetails, subLabel, SUB_LABEL, splitAmount, type LedgerSub } from './ledger.ts';
+export { revenueOf, moneyScale, sumDetails, subLabel, SUB_LABEL, splitAmount, type LedgerSub } from './ledger.ts';
 export * from './scouting.ts';
 export * from './market/index.ts';
 export * from './coaching.ts';

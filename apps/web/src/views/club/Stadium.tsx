@@ -3,7 +3,7 @@ import { SeasonTickets } from '../offseason/MediaDay.tsx';
 import { useMemo, useState } from 'react';
 import type { Club, Fixture, Stand, StandValues, World } from '@ehm/schema';
 import { STANDS } from '@ehm/schema';
-import { kioskAllows, homeGameForecast, attendanceOutlook, seatsOf, pricesOf, refPrices, cateringMode, cateringSwitchNow, businessManager, actionBlocked, actionFor, ACTIONS, actionDef, ST, STAND_LABEL, ATMOSPHERE_LABEL, MOOD_LABEL, ENGINE_CONSTANTS, formatDate, type GameForecast, compOf, levelOfClub } from '@ehm/core';
+import { kioskAllows, homeGameForecast, attendanceOutlook, seatsOf, pricesOf, refPrices, cateringMode, cateringSwitchNow, businessManager, actionBlocked, actionFor, ACTIONS, actionDef, ST, STAND_LABEL, ATMOSPHERE_LABEL, MOOD_LABEL, ENGINE_CONSTANTS, formatDate, type GameForecast, compOf, levelOfClub, moneyScale } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { ClubName } from '../../ui.tsx';
 
@@ -261,7 +261,7 @@ function Actions({ club, fixtures }: { club: Club; fixtures: Fixture[] }) {
                     <option value="">{auto ? `– (Geschäftsführer: ${auto.label})` : '– keine –'}</option>
                     {ACTIONS.map((a) => {
                       const why = actionBlocked(world, club, f, a);
-                      return <option key={a.id} value={a.id} disabled={!!why}>{a.label}{a.cost ? ` (${tk(a.cost)})` : ''}{why ? ` – ${why}` : ''}</option>;
+                      return <option key={a.id} value={a.id} disabled={!!why}>{a.label}{a.cost ? ` (${tk(Math.round((a.cost * moneyScale(club)) / 500) * 500)})` : ''}{why ? ` – ${why}` : ''}</option>;
                     })}
                   </select>
                   {actionDef(chosen)?.sponsorTermin && <SponsorPick value={club.stadium.actionSponsors[f.id]} onChange={(d) => setActionSponsor(f.id, d)} />}

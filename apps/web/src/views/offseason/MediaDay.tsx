@@ -160,7 +160,7 @@ export function CampBooking() {
             <Scene img={campImage(c.id)} className="pkg-img" />
             <b>{c.label}</b>
             <span className="small">{c.text}</span>
-            <span className="small muted">{campCost(c.id, days) ? euro(campCost(c.id, days)) : 'keine Kosten'}</span>
+            <span className="small muted">{campCost(c.id, days, club) ? euro(campCost(c.id, days, club)) : 'keine Kosten'}</span>
           </button>
         ))}
       </div>

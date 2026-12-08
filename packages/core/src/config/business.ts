@@ -31,6 +31,8 @@ export const MARKETING = {
   /** Ansehen bei Sponsoren (Faktor auf das Image im Marktwert) und Fanshop-Umsatz; Treue/Fanbasis in INVEST.MARKETING_* */
   IMAGE: { low: -0.02, normal: 0, high: 0.03 } as L3,
   SHOP: { low: -0.05, normal: 0, high: 0.08 } as L3,
+  /** K-13 1d: Reichweite – Anteil der Kosten, der mit der Fanbasis wächst (Fanbasis ÷ REACH_REF). Spanne 0–1, REF 40–80 */
+  REACH_SHARE: 0.5, REACH_REF: 60,
 };
 
 export const FANCARE = {
