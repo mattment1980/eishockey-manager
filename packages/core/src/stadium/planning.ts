@@ -92,6 +92,19 @@ export function strategyPrices(club: Club, strategy: ClubStadium['strategy'], le
   });
 }
 
+/**
+ * K-13 1f: Preise, mit denen ein Verein in die nächste Saison geht – für Planungen im Voraus (Sanierungsfall, Sanierungsziel, Vorverträge).
+ * KI und delegierende Manager kehren über den Sommer zum Zielpreis ihrer Strategie zurück; die Preise vom Saisonende (bei voller Halle bis
+ * +40 %) lagen hinter der Schmerzgrenze, die Planung sah ein Viertel der Zuschauer und machte gesunde Vereine zu Sanierungsfällen.
+ */
+export function withStartPrices(world: World, club: Club): Club {
+  const human = isHuman(club);
+  if (human && !(club.stadium.delegate && businessManager(world, club.id))) return club;
+  const strategy = human ? club.stadium.strategy : ST.AI_STRATEGY[club.profile];
+  const ref = refPrices(club, levelOfClub(world, club.id));
+  return { ...club, stadium: { ...club.stadium, prices: map((s) => roundPrice(ref[s] * ST.STRATEGY[strategy].price)) } };
+}
+
 /** Monatlich: KI-Vereine und delegierende Manager passen Preise an (optional nur ein Verein) */
 export function stadiumMonth(world: World, onlyClubId?: string): World {
   return {

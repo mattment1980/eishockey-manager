@@ -8,7 +8,7 @@ import { monthKey, monthsBetween, nextMonth } from './calendar.ts';
 import { teamStrength } from './lineup.ts';
 import { perkCost } from './market/labels.ts';
 import { sponsorAnnual, sponsorMonth, sponsorSeasonEnd } from './sponsors/index.ts';
-import { beginSeasonStadium, expectedHomeGame, expectedShopSeason, learnPlanUplift, settleHomeGame, shopMonth, stadiumMonth, type GameForecast } from './stadium/index.ts';
+import { beginSeasonStadium, withStartPrices, expectedHomeGame, expectedShopSeason, learnPlanUplift, settleHomeGame, shopMonth, stadiumMonth, type GameForecast } from './stadium/index.ts';
 import { E, PLAN, DEBT, BUDGET_PLAN, CALC, MARKET_VALUE, BACKER, INVEST, AI_MONEY } from './config/economy.ts';
 import { marketValue } from './marketValue.ts';
 import { book, bookExpense, EXPENSE, INCOME, revenueOf, sumDetails, type LedgerCategory } from './ledger.ts';
@@ -218,7 +218,8 @@ function closingBalance(c: Club, withMonths: boolean): Club['finances']['history
  * Ziel = (erwartete Einnahmen − übrige Kosten − Rate) ÷ (1 + Sozialabgaben). Liegt das unter den Kosten eines Kaders, ist der Verein
  * tatsächlich nicht tragfähig.
  */
-export function restructureTargetPlanned(world: World, club: Club): number {
+export function restructureTargetPlanned(world: World, club0: Club): number {
+  const club = withStartPrices(world, club0);
   const rate = Math.max(0, -club.finances.balance) * DEBT.CARRY_SHARE;
   return (expectedIncome(world, club).total - expectedOtherCosts(world, club) - rate) / (1 + COSTS.SOCIAL);
 }
@@ -229,7 +230,8 @@ export function restructureTargetPlanned(world: World, club: Club): number {
  * Kontostand am Saisonende. Vorher galt der Rahmen der laufenden Saison; Vereine auf dem Weg ins Minus banden so Gehälter, die der
  * nächste Etat nicht trägt (schwächstes Drittel Liga 3: Personal 1,14 × Rahmen).
  */
-export function expectedFrameNext(world: World, club: Club, balanceEnd: number): number {
+export function expectedFrameNext(world: World, club0: Club, balanceEnd: number): number {
+  const club = withStartPrices(world, club0);
   const inc = expectedIncome(world, club);
   const carry = Math.min(Math.max(0, -balanceEnd) * DEBT.CARRY_SHARE, revenueOf(club) * DEBT.CARRY_MAX);
   const target = balanceEnd < inc.total * BUDGET_PLAN.RESERVE_FROM ? BUDGET_PLAN.RESERVE_TARGET : BUDGET_PLAN.TARGET;
@@ -237,7 +239,8 @@ export function expectedFrameNext(world: World, club: Club, balanceEnd: number):
   return Math.max(0, (budget - expectedOtherCosts(world, club)) / (1 + COSTS.SOCIAL)) * (policyOf(club).salary ?? 1);
 }
 
-export function nextSeasonOutlook(world: World, club: Club, payroll: number): number {
+export function nextSeasonOutlook(world: World, club0: Club, payroll: number): number {
+  const club = withStartPrices(world, club0);
   return club.finances.balance + expectedIncome(world, club).total - payroll * (1 + COSTS.SOCIAL) - expectedOtherCosts(world, club);
 }
 

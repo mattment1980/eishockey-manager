@@ -108,12 +108,13 @@ function aiRound(world: World): World {
       + myOpen.reduce((s, o) => s + contractCost(o.terms), 0);
     // Vorsicht bei knapper Kasse: Hochrechnung unter 0 kürzt den Spielraum (Lücken lassen sich weiter mit günstigen Spielern füllen)
     const outlook = seasonOutlook(w, club);
-    // K-13 1f (O-26): Vorverträge und Verlängerungen für die nächste Saison nur im erwarteten Rahmen der nächsten Saison
-    const frame = forSeason > season ? Math.min(club.finances.salaryBudget, expectedFrameNext(w, club, outlook)) : club.finances.salaryBudget;
+    // K-13 1f (O-26): Wer zum Saisonende unter seiner Reserve landet, bindet für die nächste Saison nur den erwarteten Rahmen der nächsten
+    // Saison (mit Tilgung) – gesunde Vereine planen wie bisher mit dem laufenden Rahmen
+    const reserve = reserveOf(club);
+    const frame = forSeason > season && outlook < reserve ? Math.min(club.finances.salaryBudget, expectedFrameNext(w, club, outlook)) : club.finances.salaryBudget;
     let budget = frame - committed - w.staff.filter((s) => s.contract?.clubId === club.id).reduce((s, x) => s + x.contract!.salary, 0);
     if (outlook < 0) budget = Math.max(Math.min(budget, 60_000), budget + outlook * AI_MONEY.SHORTFALL_FACTOR);
     // P-08 Reserve: Aufschläge und Aufrüsten nur aus Geld über dem Polster (Hochrechnung des Kontostands zum Saisonende)
-    const reserve = reserveOf(club);
     const cautious = outlook < reserve || club.finances.frozen;
     const maxContract = frame * AI_MONEY.MAX_CONTRACT_SHARE;
     const overbid = levelOfClub(w, club.id) > 1 ? AI_MONEY.OVERBID_PROMOTION : AI_MONEY.OVERBID;
