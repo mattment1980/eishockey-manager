@@ -8,4 +8,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
-| Claude (Chat, Opus) | Spiellogik | P-08 | Analyse wachsende Einnahmen/Polster L1/L2 (nur Analyse, noch kein Umbau) | p08-gehaltsmarkt | 07.12.2026 23:40 |
+| Claude (Chat, Opus) | Spiellogik | K-13 | Einnahmen/Polster L1/L2: Plan der Abfolge, noch kein Umbau | (neuer Zweig ab main folgt) | 08.12.2026 08:15 |
