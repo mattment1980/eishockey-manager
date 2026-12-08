@@ -8,5 +8,5 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
-| Claude (Chat, Opus) | Spiellogik | K-13 | 1f Rettungsschirm L3 gebaut (Lernfaktor je Heimspiel, O-26, Aufsteiger-Akademie, treuer Kern); Messlauf 8 Welten läuft. Überschussregel bleibt aus (Matthias 08.12.) | k13-einnahmen | 08.12.2026 08:15 |
+| Claude (Chat, Opus) | Spiellogik | K-13 | 1a–1f gebaut und mit 8 Welten gemessen (Zweig gepusht, nicht online); wartet auf Abnahme und „Deploy“ | k13-einnahmen | 08.12.2026 08:15 |
 | Claude (Chat, Fable) | Doku | K-14 | Konzept KI-Vereinsführung ausarbeiten (reiner Konzept-Chat: kein Code, keine Simulationsläufe; Ablage Projekt `k14-konzept.md`) | main | 08.12.2026 10:30 |
