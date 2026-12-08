@@ -322,17 +322,20 @@ function fillRosters(t: Transition, w0: World): World {
         const imports = roster().filter(isImport).length;
         // P-08: Ist der Rahmen ausgeschöpft, füllt die KI nur noch bis zur Mindestbesetzung auf (Rest über Nachwuchs im Spielbetrieb)
         if (!isHuman && roster().filter((p) => group(p.position) === g).length >= AI_MONEY.CUT_KEEP[g]) {
-          const spent = roster().reduce((t, p) => t + (p.contract?.salary ?? 0), 0) + w.staff.filter((s) => s.contract?.clubId === club.id).reduce((t, s) => t + (s.contract?.salary ?? 0), 0);
+          const spent = roster().reduce((t, p) => t + (p.contract ? contractCost(p.contract) : 0), 0) + w.staff.filter((s) => s.contract?.clubId === club.id).reduce((t, s) => t + (s.contract?.salary ?? 0), 0);
           if (spent >= club.finances.salaryBudget) break;
         }
         // Was sich der Verein noch leisten kann (Gehaltsrahmen − Gehälter, verteilt auf die offenen Plätze) – Marktpreise gelten für alle
         const open = (['G', 'D', 'F'] as const).reduce((t, x) => t + Math.max(0, target[x] - roster().filter((p) => group(p.position) === x).length), 0);
-        const paid = roster().reduce((t, p) => t + (p.contract?.salary ?? 0), 0) + w.staff.filter((s) => s.contract?.clubId === club.id).reduce((t, s) => t + (s.contract?.salary ?? 0), 0);
+        // P-08: Nebenleistungen (Wohnung, Auto, Flüge) zählen mit – sie stehen im Gehaltsrahmen und kosten bei Ausländern in Liga 3 mehr als das Gehalt
+        const paid = roster().reduce((t, p) => t + (p.contract ? contractCost(p.contract) : 0), 0) + w.staff.filter((s) => s.contract?.clubId === club.id).reduce((t, s) => t + (s.contract?.salary ?? 0), 0);
         // P-08 (Matthias 07.12.2026, Ausgabenmanagement): genau im Rahmen, kein Aufschlag mehr (vorher × 1,1)
         const perSlot = Math.max(0, (club.finances.salaryBudget - paid) / Math.max(1, open));
         const pool = isHuman ? [] : w.players
           .filter((p) => !p.contract && !p.nextContract && !p.youth && group(p.position) === g && (!isImport(p) || imports < rules.importSlotsRoster));
-        const affordable = pool.filter((p) => marketSalary(w, p) <= perSlot).sort((a, b) => overall(b) - overall(a));
+        const affordable = pool.filter((p) => marketSalary(w, p) <= perSlot).sort((a, b) => overall(b) - overall(a))
+          // mit Nebenleistungen nach den Standardbedingungen
+          .filter((p) => contractCost(standardTerms(w, p, club, 1)) <= perSlot);
         // Nichts Bezahlbares auf dem Markt → eigenen Nachwuchs hochziehen (unten), statt sich zu übernehmen
         const free = affordable;
         if (isHuman || !free.length) {
@@ -349,7 +352,6 @@ function fillRosters(t: Transition, w0: World): World {
           const contract = makeContract({ clubId: club.id, salary: terms.salary, untilSeason: next + terms.years - 1, role: terms.role, perks: terms.perks, clauses: terms.clauses, fromSeason: next });
           w = updatePlayer(w, pick.id, (p) => ({ ...p, contract }));
           w = { ...w, market: recordDeal(w, w.market, pick, terms.salary) };
-          void contractCost;
         }
         missing--;
       }
