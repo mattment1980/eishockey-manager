@@ -22,7 +22,8 @@ import { averagePrice, cateringMode, changePrices, defaultPrices, demandShare, p
 export const planUplift = (club: Club) => club.stadium.planUplift ?? 1;
 
 /**
- * K-13 1e (E9): Ticketplanung aus der Vorsaison – Faktor = tatsächlicher ÷ rechnerischer Ticketerlös je Heimspiel (Hauptrunde).
+ * K-13 1e (E9): Ticketplanung aus der Vorsaison – Faktor = tatsächlicher Ticketerlös der Hauptrunde (Monatsbuch, inkl. Dauerkarten)
+ * je Heimspiel ÷ rechnerischer Erlös je Heimspiel.
  * Der rechnerische Erlös ist der der Planung ohne Faktor; der Faktor ist damit nicht selbstbezüglich (kein Aufschaukeln) und
  * fängt alles ein, was die Rechnung nicht kennt: Ausweichen auf andere Bereiche, Dauerkarten, Freikarten, Spieltagseinflüsse.
  * Vor dem Löschen der Spielberichte aufrufen.
@@ -30,8 +31,10 @@ export const planUplift = (club: Club) => club.stadium.planUplift ?? 1;
 export function learnPlanUplift(club: Club): Club {
   const games = club.stadium.games.filter((g) => !g.playoffs);
   if (!games.length || !(club.stadium.planDemand > 0)) return club;
-  const actual = games.reduce((t, g) => t + g.tickets, 0) / games.length;
-  return { ...club, stadium: { ...club.stadium, planUplift: Math.round((actual / club.stadium.planDemand) * 1000) / 1000 } };
+  // Ticketerlös der Saison aus dem Monatsbuch (Tageskarten je Spiel + Dauerkarten im Sommer; Playoffs stehen getrennt)
+  const season = club.finances.ledger.reduce((t, m) => t + Math.max(0, m.items.tickets ?? 0), 0);
+  if (!(season > 0)) return club;
+  return { ...club, stadium: { ...club.stadium, planUplift: Math.round((season / games.length / club.stadium.planDemand) * 1000) / 1000 } };
 }
 
 /** Erwartung je Heimspiel ohne Sondereinflüsse (Saisonplanung, Liquiditätsprognose) */

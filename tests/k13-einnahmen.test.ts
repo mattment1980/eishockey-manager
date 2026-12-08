@@ -79,13 +79,13 @@ describe('K-13 1c Geldgeber (Manager-Exploits)', () => {
 
 describe('K-13 1e Planung', () => {
   const w = aiSeason();
-  it('Ticketplanung lernt aus der Vorsaison: Faktor = tatsächlicher ÷ rechnerischer Erlös', () => {
-    const c = w.clubs.find((x) => x.stadium.games.some((g) => !g.playoffs))!;
-    const games = c.stadium.games.filter((g) => !g.playoffs);
-    const actual = games.reduce((t, g) => t + g.tickets, 0) / games.length;
+  it('Ticketplanung lernt aus der Vorsaison: Faktor = tatsächlicher ÷ rechnerischer Erlös (Monatsbuch inkl. Dauerkarten)', () => {
+    const c = w.clubs.find((x) => x.stadium.games.some((g) => !g.playoffs) && x.finances.ledger.length)!;
+    const games = c.stadium.games.filter((g) => !g.playoffs).length;
+    const season = c.finances.ledger.reduce((t, m) => t + Math.max(0, m.items.tickets ?? 0), 0);
     // nicht selbstbezüglich: gleicher Faktor unabhängig vom alten Wert
-    const a = learnPlanUplift({ ...c, stadium: { ...c.stadium, planUplift: 1, planDemand: actual / 1.2 } });
-    const b = learnPlanUplift({ ...c, stadium: { ...c.stadium, planUplift: 1.7, planDemand: actual / 1.2 } });
+    const a = learnPlanUplift({ ...c, stadium: { ...c.stadium, planUplift: 1, planDemand: season / games / 1.2 } });
+    const b = learnPlanUplift({ ...c, stadium: { ...c.stadium, planUplift: 1.7, planDemand: season / games / 1.2 } });
     expect(a.stadium.planUplift).toBeCloseTo(1.2, 2);
     expect(b.stadium.planUplift).toBeCloseTo(1.2, 2);
     const none = learnPlanUplift({ ...c, stadium: { ...c.stadium, planUplift: 1.1, planDemand: 0 } });
