@@ -16,7 +16,7 @@ import { ST, map, r1, sumOf } from './constants.ts';
 import { CROWD as X, DEMAND, FANS } from '../config/stadium.ts';
 import { fanCushion, fanLoyalty } from '../fans.ts';
 import { baseDemand } from './catchment.ts';
-import { pricesOf, refPrices, seatsOf } from './prices.ts';
+import { demandShare, priceDemandFactor, pricesOf, refPrices, seatsOf } from './prices.ts';
 import { comfortDemand } from '../venue/money.ts';
 import { bizOf, salesBusiness, salesSingle, securityFamily } from '../business/effects.ts';
 import { SECURITY } from '../config/business.ts';
@@ -143,16 +143,17 @@ export function homeGameForecast(world: World, fixture: Fixture, opts: { place?:
   const seats = sanction === 'ghost' ? { standing: 0, seated: 0, business: 0 } : sanction === 'block' ? { ...seats0, standing: Math.round(seats0.standing * (1 - SECURITY.BLOCK_SHARE)) } : seats0;
   const cap = home.arena.capacity;
   const list = pricesOf(home);
-  const ref = refPrices(home);
+  const ref = refPrices(home, levelOfClub(world, home.id));
   // Playoffs zählen zwar als Topspiel, der Zuschlag gilt aber nur einmal (W-07: vorher Playoff- × Topspiel-Zuschlag)
   const sur = 1 + (playoffs ? home.stadium.playoffSurcharge : top ? home.stadium.topSurcharge : 0);
   const accept = 1 + (playoffs ? ST.ACCEPT_PLAYOFF : top ? ST.ACCEPT_TOP : 0);
   const prices = map((s) => list[s] * sur * (action?.priceFactor?.[s] ?? 1));
   const standMood = { standing: ((home.mood.fans - 50) / 50) * X.STAND_MOOD.standing, seated: securityFamily(home), business: ((home.mood.sponsors - 50) / 50) * X.STAND_MOOD.business + salesBusiness(world, home) };
   const demand = map((s) => {
-    const priceF = clamp(Math.pow((ref[s] * accept) / Math.max(X.MIN_PRICE, prices[s]), ST.ELASTICITY[s] * (1 + ((50 - loyalty) / 50) * FANS.PRICE)), X.PRICE_FACTOR[0], X.PRICE_FACTOR[1]);
+    const priceF = priceDemandFactor(ref[s] * accept, prices[s], ST.ELASTICITY[s] * (1 + ((50 - loyalty) / 50) * FANS.PRICE));
     const act = (action?.demand?.[s] ?? 0) * k * (action?.weekdayOnly && (wd === 0 || wd >= 5) ? X.WEEKDAY_ONLY_WEEKEND : 1);
-    return base * mult * (seats[s] / cap) * (1 + standMood[s]) * priceF * (1 + act);
+    // B-06 (K-13 1b): Nachfrage je Bereich nach der Kundschaft des Vereins (Profil), nicht nach den vorhandenen Plätzen
+    return base * mult * demandShare(home)[s] * (1 + standMood[s]) * priceF * (1 + act);
   });
   // Gästefans (Stehplatz), Derby und Playoffs bringen mehr mit
   const dist = X.AWAY_DIST[0] + hash01([home.id, away.id].sort().join(':')) * X.AWAY_DIST[1];

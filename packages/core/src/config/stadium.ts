@@ -60,7 +60,7 @@ export const ST = {
   },
   SHOP_MONTH: { '01': 0.9, '02': 0.9, '03': 1.1, '04': 1, '05': 0.5, '06': 0.4, '07': 0.6, '08': 0.9, '09': 1.4, '10': 1, '11': 1, '12': 1.6 } as Record<string, number>,
   /** Leitlinie des Geschäftsführers: Zielpreis relativ zum üblichen Preis */
-  STRATEGY: { fans: { label: 'fanfreundlich', price: 0.9 }, balanced: { label: 'ausgewogen', price: 1 }, profit: { label: 'gewinnorientiert', price: 1.12 } },
+  STRATEGY: { fans: { label: 'fanfreundlich', price: 0.9 }, balanced: { label: 'ausgewogen', price: 1 }, profit: { label: 'gewinnorientiert', price: 1.1 } },
   AI_STRATEGY: { corporate: 'profit', patron: 'balanced', tradition: 'balanced', development: 'fans', promoted: 'fans' } as Record<ClubProfile, ClubStadium['strategy']>,
   /** Fanbasis: höchste Veränderung pro Saisonwechsel */
   FANBASE_MAX: 3,
@@ -199,6 +199,24 @@ export const FANS = {
  * Feinheiten der Zuschauerberechnung (stadium/demand.ts), X-14 (02.12.2026): vorher als feste Zahlen im Code, Werte unverändert.
  * Prüfen nach Änderung: pnpm check:params stadium.
  */
+/**
+ * K-13 1b (Matthias 08.12.2026, B-03): Schmerzgrenze beim Preis. Abweichung d = Preis ÷ akzeptierter Preis − 1.
+ * Bis UPSET wirkt die normale Preisempfindlichkeit; zwischen UPSET und PAIN steigt sie bis × MID und die Fans werden
+ * unzufrieden (Fanstimmung je Heimspiel); darüber laufen die Fans in Massen weg (Empfindlichkeit + STEEP je Punkt).
+ * Über 20 % lohnt sich nur bei kleiner Halle und sehr großer Nachfrage.
+ */
+export const PRICE_PAIN = {
+  UPSET: 0.1, PAIN: 0.2,
+  /** Faktor auf die Preisempfindlichkeit bei d = PAIN. Spanne 1,2–2,5 */
+  MID: 1.6,
+  /** Zuwachs des Faktors je Prozentpunkt über PAIN (× 100). Spanne 5–30 */
+  STEEP: 15,
+  /** Fanstimmung je Heimspiel je 10 Punkte über UPSET (Ärger über zu teure Karten). Spanne 0–1 */
+  MOOD_PER_10: 0.3,
+  /** Üblicher Preis je Ligaebene (Faktor; Unterschied in der Realität klein, Matthias 08.12.2026) */
+  LEAGUE: { 1: 1.1, 2: 1, 3: 0.9, 4: 0.85 } as Record<number, number>,
+};
+
 export const CROWD = {
   /** Nachfragefaktoren erst ab diesem Betrag anzeigen/zählen; Untergrenze des Gesamtfaktors */
   FACTOR_MIN: 0.005, MIN_MULT: 0.3,
@@ -212,8 +230,8 @@ export const CROWD = {
   EVENT_SCALE: 0.75,
   /** Stimmung je Bereich: Fanstimmung wirkt auf Stehplätze, Sponsorenstimmung auf Business (±) */
   STAND_MOOD: { standing: 0.05, business: 0.15 },
-  /** Preisfaktor der Nachfrage: Grenzen; kleinster Preis für die Rechnung */
-  PRICE_FACTOR: [0.3, 1.8] as [number, number], MIN_PRICE: 0.5,
+  /** Preisfaktor der Nachfrage: Obergrenze (billige Preise); kleinster Preis für die Rechnung. Keine Untergrenze mehr (B-03) */
+  PRICE_FACTOR: [0, 1.8] as [number, number], MIN_PRICE: 0.5,
   /** Aktionen „nur unter der Woche“ wirken am Wochenende so stark */
   WEEKDAY_ONLY_WEEKEND: 0.5,
   /** Gästefans: Entfernungsfaktor = Basis + Zufall × Spanne; Derby-Faktor; Preisempfindlichkeit und Grenzen; Gästeblock im Derby × */

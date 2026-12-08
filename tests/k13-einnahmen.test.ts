@@ -1,6 +1,6 @@
 // K-13 Einnahmen und Exploit-Prüfungen (Entscheidung Matthias 08.12.2026: Exploit-Prüfungen als feste Tests)
 import { describe, expect, it } from 'vitest';
-import { fanBaseChange, fanBaseline, FAN_POTENTIAL, ST, marketingFanbase } from '@ehm/core';
+import { fanBaseChange, fanBaseline, FAN_POTENTIAL, ST, marketingFanbase, expectedHomeGame, priceDemandFactor, seatsOf } from '@ehm/core';
 import { AKTIONEN_SPEC } from '../packages/core/src/content/events/aktionen.ts';
 import { aiSeason } from './fixtures.ts';
 
@@ -37,5 +37,33 @@ describe('K-13 1a Fanpotenzial', () => {
     const c = w.clubs.find((x) => fanBaseChange(w, x).parts)!;
     const fp = fanBaseline(w, c);
     expect(fanBaseChange(w, { ...c, fanBase: Math.max(1, fp.base - 15) }).drift!).toBeGreaterThan(0);
+  });
+});
+
+describe('K-13 1b Preise und Kundschaft', () => {
+  const w = aiSeason();
+  const c = w.clubs[0];
+  const withPrices = (k: number) => ({ ...c, stadium: { ...c.stadium, prices: { standing: c.stadium.prices!.standing * k, seated: c.stadium.prices!.seated * k, business: c.stadium.prices!.business * k } } });
+
+  it('B-03: Ticketpreis 500 € lohnt sich nicht (keine Untergrenze der Nachfrage)', () => {
+    const normal = expectedHomeGame(w, c).tickets;
+    const crazy = expectedHomeGame(w, { ...c, stadium: { ...c.stadium, prices: { standing: 500, seated: 500, business: 500 } } }).tickets;
+    expect(crazy).toBeLessThan(normal * 0.2);
+  });
+
+  it('Schmerzgrenze: bis +10 % normal, über +20 % laufen die Fans weg', () => {
+    expect(priceDemandFactor(20, 22, 1)).toBeGreaterThan(0.88);
+    expect(priceDemandFactor(20, 26, 1)).toBeLessThan(0.55);
+    expect(priceDemandFactor(20, 30, 1)).toBeLessThan(0.15);
+    // Erlös: +30 % bringt weniger als der übliche Preis (Halle nicht voll)
+    expect(26 * priceDemandFactor(20, 26, 1)).toBeLessThan(20 * priceDemandFactor(20, 20, 1));
+    expect(withPrices(1).id).toBe(c.id);
+  });
+
+  it('B-06: mehr Business-Plätze erzeugen keine Business-Nachfrage aus dem Nichts', () => {
+    const s = seatsOf(c);
+    const before = expectedHomeGame(w, c).fans;
+    const more = { ...c, arena: { ...c.arena, seats: { standing: s.standing - 300, seated: s.seated, business: s.business + 300 } } };
+    expect(expectedHomeGame(w, more).fans).toBeLessThanOrEqual(before);
   });
 });

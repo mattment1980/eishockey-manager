@@ -12,7 +12,8 @@ import type { Fixture, HomeGameReport, World } from '@ehm/schema';
 import { cateringOf } from './catering.ts';
 import { ST, map, r1 } from './constants.ts';
 import type { GameForecast } from './demand.ts';
-import { refPrices } from './prices.ts';
+import { priceUpsetMood, refPrices } from './prices.ts';
+import { levelOfClub } from '../leagues.ts';
 
 /** Heimspiel auswerten: Bericht, Stimmung, Spieltagsaktion (Wirkungen, Log, Sponsorentermin). Buchung macht `bookFixture`. */
 export function settleHomeGame(world: World, fixture: Fixture, fc: GameForecast): { world: World; report: HomeGameReport; catering: ReturnType<typeof cateringOf>; actionCost: number } {
@@ -28,8 +29,10 @@ export function settleHomeGame(world: World, fixture: Fixture, fc: GameForecast)
     atmosphere: fc.atmosphere, homeEdge: fc.homeEdge, tickets: fc.tickets, catering: cat.income, costs: cat.costs + actionCost, actionId: fc.actionId,
   };
   // Stimmung: Preisniveau beim Catering, überteuerte Tickets, volle Halle
-  const priceRatio = fc.tickets / Math.max(1, STANDS.reduce((t, s) => t + fc.attendance[s] * refPrices(club)[s], 0));
-  const moodD = ST.PRICING[club.stadium.catering.pricing].mood + (priceRatio > 1.2 ? -0.3 : 0) + (fc.fill > 0.97 ? 0.2 : 0);
+  // K-13 1b: ab 10 % über dem üblichen Preis ärgern sich die Fans (je Heimspiel, wächst mit der Abweichung)
+  const ref = refPrices(club, levelOfClub(world, club.id));
+  const priceRatio = fc.tickets / Math.max(1, STANDS.reduce((t, s) => t + fc.attendance[s] * ref[s], 0));
+  const moodD = ST.PRICING[club.stadium.catering.pricing].mood + priceUpsetMood(priceRatio - 1) + (fc.fill > 0.97 ? 0.2 : 0);
   let w: World = {
     ...world,
     clubs: world.clubs.map((c) => {

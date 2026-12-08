@@ -1,6 +1,7 @@
 /** Stadion: Plätze und Preise */
 import { priceAnger } from '../business/effects.ts';
 import { VENUE } from '../config/venue.ts';
+import { CROWD, PRICE_PAIN } from '../config/stadium.ts';
 import { clamp } from '../rng.ts';
 import { STANDS } from '@ehm/schema';
 import type { Club, StandValues } from '@ehm/schema';
@@ -16,12 +17,34 @@ export function seatsOf(club: Club): StandValues {
   return { standing, seated: cap - standing - business, business };
 }
 
-/** üblicher Preis für diesen Verein (Nachfrage-Referenz) */
-export const refPrices = (club: Club): StandValues => map((s) => ST.REF_PRICE[s] * ST.PROFILE_PRICE[club.profile] * comfortPrice(club));
+/** Ligafaktor des üblichen Preises (K-13 1b) */
+const leaguePrice = (level?: number) => (level ? PRICE_PAIN.LEAGUE[level] ?? PRICE_PAIN.LEAGUE[Math.max(...Object.keys(PRICE_PAIN.LEAGUE).map(Number))] : 1);
+/** B-06 (K-13 1b): Anteil der Kundschaft je Bereich nach Vereinsprofil (wie die Platzaufteilung einer neuen Halle) */
+export const demandShare = (club: Club): StandValues => { const [standing, seated, business] = ST.SEAT_SPLIT[club.profile]; return { standing, seated, business }; };
+
+/** üblicher Preis für diesen Verein (Nachfrage-Referenz); `level` = Ligaebene (ohne Angabe Faktor 1) */
+export const refPrices = (club: Club, level?: number): StandValues => map((s) => ST.REF_PRICE[s] * ST.PROFILE_PRICE[club.profile] * comfortPrice(club) * leaguePrice(level));
+
+/**
+ * K-13 1b (B-03): Nachfragefaktor eines Preises gegenüber dem akzeptierten Preis, mit Schmerzgrenze (PRICE_PAIN).
+ * Unter dem üblichen Preis wie bisher (höchstens CROWD.PRICE_FACTOR[1]); darüber steigt die Empfindlichkeit ab +10 % und
+ * ab +20 % steil – keine Untergrenze mehr.
+ */
+export function priceDemandFactor(accepted: number, price: number, elasticity: number): number {
+  const p = Math.max(CROWD.MIN_PRICE, price);
+  const d = p / accepted - 1;
+  if (d <= 0) return Math.min(CROWD.PRICE_FACTOR[1], Math.pow(accepted / p, elasticity));
+  const P = PRICE_PAIN;
+  const m = d <= P.UPSET ? 1 : d <= P.PAIN ? 1 + ((P.MID - 1) * (d - P.UPSET)) / (P.PAIN - P.UPSET) : P.MID + P.STEEP * (d - P.PAIN);
+  return Math.max(CROWD.PRICE_FACTOR[0], Math.pow(1 / (1 + d), elasticity * m));
+}
+
+/** Ärger über zu teure Karten: Fanstimmung je Heimspiel (≤ 0), d = Preis ÷ üblicher Preis − 1 */
+export const priceUpsetMood = (d: number) => (d > PRICE_PAIN.UPSET ? -PRICE_PAIN.MOOD_PER_10 * ((d - PRICE_PAIN.UPSET) / 0.1) : 0);
 /** Komfort (S-02a): Fans akzeptieren je Stufe über 1 einen höheren üblichen Preis */
 const comfortPrice = (club: Club) => (club.venue?.blocks.length ? 1 + VENUE.COMFORT_PRICE * Math.max(0, club.venue.comfort - 1) : 1);
 export const roundPrice = (v: number) => Math.max(1, Math.round(v * 2) / 2);
-export const defaultPrices = (club: Club): StandValues => map((s) => roundPrice(refPrices(club)[s]));
+export const defaultPrices = (club: Club, level?: number): StandValues => map((s) => roundPrice(refPrices(club, level)[s]));
 export const pricesOf = (club: Club): StandValues => club.stadium.prices ?? defaultPrices(club);
 
 /** Durchschnittspreis über alle Plätze */

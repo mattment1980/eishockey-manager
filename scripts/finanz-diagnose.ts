@@ -52,7 +52,7 @@ LAB.simulateLab(seed, seasons, (_r, d, s) => console.log(`Welt ${seed}: Saison $
         expInc: expectedIncome(w, c, c.seasonGoal),
         inv: c.investments ?? null, office: c.business?.office ?? null, policySalary: policyOf(c).salary ?? 1,
         comfort: c.venue?.comfort ?? null, fac: c.venue?.facilities ?? null, loyalty: Math.round(fanLoyalty(c) * 10) / 10,
-        prices0: pricesOf(c), ref0: refPrices(c), seats0: seatsOf(c),
+        prices0: pricesOf(c), ref0: refPrices(c, c.leagueId ? (w.leagues.find((l) => l.id === c.leagueId)?.level) : undefined), seats0: seatsOf(c),
         demand0: Math.round(baseDemand(w, c)), moodFans0: c.mood.fans, moodSpon0: c.mood.sponsors,
         avgStr: (() => { const r = w.players.filter((p) => p.contract?.clubId === c.id); return r.length ? Math.round(r.reduce((t, p) => t + toDisplay1(overall(p)), 0) / r.length * 100) / 100 : null; })(),
       });

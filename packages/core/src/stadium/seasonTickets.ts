@@ -1,5 +1,5 @@
 /** Stadion: Dauerkarten */
-import { fixturesOfClub } from '../leagues.ts';
+import { fixturesOfClub, levelOfClub } from '../leagues.ts';
 import { bookExpense } from '../ledger.ts';
 import { clamp } from '../rng.ts';
 import { STANDS } from '@ehm/schema';
@@ -9,13 +9,13 @@ import { ST, map } from './constants.ts';
 import { FANS } from '../config/stadium.ts';
 import { fansOf } from '../fans.ts';
 import { salesSeason } from '../business/effects.ts';
-import { pricesOf, refPrices, seatsOf } from './prices.ts';
+import { demandShare, priceDemandFactor, pricesOf, refPrices, seatsOf } from './prices.ts';
 
 const regularHomeGames = (world: World, clubId: string) => fixturesOfClub(world, clubId).filter((f) => f.home === clubId && f.stage === 'regular').length || 26;
 
 /** Prognose des Dauerkartenverkaufs für Rabatt und Kampagne */
 export function seasonTicketOffer(world: World, club: Club, discount: number, campaign: keyof typeof ST.ST_CAMPAIGN): { holders: StandValues; price: StandValues; revenue: number; cost: number } {
-  const seats = seatsOf(club), p = pricesOf(club), ref = refPrices(club);
+  const seats = seatsOf(club), p = pricesOf(club), ref = refPrices(club, levelOfClub(world, club.id)), share = demandShare(club);
   const base = baseDemand(world, club) * ST.PLAN_UPLIFT;
   const mood = 1 + (club.mood.fans - 50) / 100;
   const pf = clamp(1 + (discount - 0.2) * 1.5, 0.6, 1.4);
@@ -25,7 +25,7 @@ export function seasonTicketOffer(world: World, club: Club, discount: number, ca
   const sales = 1 + salesSeason(world, club);
   const games = regularHomeGames(world, club.id);
   const holders = map((s) => {
-    const att = Math.min(seats[s], base * (seats[s] / club.arena.capacity) * clamp(Math.pow(ref[s] / p[s], ST.ELASTICITY[s]), 0.3, 1.8));
+    const att = Math.min(seats[s], base * share[s] * priceDemandFactor(ref[s], p[s], ST.ELASTICITY[s]));
     return Math.round(Math.min(seats[s] * ST.ST_MAX, att * ST.ST_RATE[s] * mood * pf * amb * camp.factor[s] * sales));
   });
   const price = map((s) => Math.round(p[s] * games * (1 - discount)));

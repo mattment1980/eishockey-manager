@@ -3,7 +3,7 @@ import { SeasonTickets } from '../offseason/MediaDay.tsx';
 import { useMemo, useState } from 'react';
 import type { Club, Fixture, Stand, StandValues, World } from '@ehm/schema';
 import { STANDS } from '@ehm/schema';
-import { kioskAllows, homeGameForecast, attendanceOutlook, seatsOf, pricesOf, refPrices, cateringMode, cateringSwitchNow, businessManager, actionBlocked, actionFor, ACTIONS, actionDef, ST, STAND_LABEL, ATMOSPHERE_LABEL, MOOD_LABEL, ENGINE_CONSTANTS, formatDate, type GameForecast, compOf } from '@ehm/core';
+import { kioskAllows, homeGameForecast, attendanceOutlook, seatsOf, pricesOf, refPrices, cateringMode, cateringSwitchNow, businessManager, actionBlocked, actionFor, ACTIONS, actionDef, ST, STAND_LABEL, ATMOSPHERE_LABEL, MOOD_LABEL, ENGINE_CONSTANTS, formatDate, type GameForecast, compOf, levelOfClub } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { ClubName } from '../../ui.tsx';
 
@@ -116,7 +116,7 @@ function NextGame({ club, fixture }: { club: Club; fixture: Fixture }) {
 
 function Prices({ club }: { club: Club }) {
   const { world, setTicketPrices, setStadium } = useStore();
-  const cur = pricesOf(club), ref = refPrices(club), seats = seatsOf(club);
+  const cur = pricesOf(club), ref = refPrices(club, levelOfClub(world, club.id)), seats = seatsOf(club);
   const [draft, setDraft] = useState<StandValues>(cur);
   const gm = businessManager(world, club.id);
   const delegated = club.stadium.delegate && !!gm;

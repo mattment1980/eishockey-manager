@@ -2,7 +2,7 @@
 import { marketingShop, marketingFanbase, bizOf } from '../business/effects.ts';
 import { outletsMonth } from '../business/costs.ts';
 import { SHOPS } from '../config/business.ts';
-import { finalPlaceOf } from '../leagues.ts';
+import { finalPlaceOf, levelOfClub } from '../leagues.ts';
 import { hash01 } from '../calendar.ts';
 import { isHuman } from '../managers.ts';
 import { clamp } from '../rng.ts';
@@ -16,13 +16,15 @@ import { FAN_POTENTIAL } from '../config/stadium.ts';
 import { ST, map, r1, sumOf } from './constants.ts';
 import type { GameForecast } from './demand.ts';
 import { ensureVenue } from '../venue/layout.ts';
-import { averagePrice, cateringMode, changePrices, pricesOf, refPrices, roundPrice, seatsOf } from './prices.ts';
+import { averagePrice, cateringMode, changePrices, defaultPrices, demandShare, priceDemandFactor, pricesOf, refPrices, roundPrice, seatsOf } from './prices.ts';
 
 /** Erwartung je Heimspiel ohne Sondereinflüsse (Saisonplanung, Liquiditätsprognose) */
 export function expectedHomeGame(world: World, club: Club): { fans: number; tickets: number; catering: number; cateringIncome: number; cateringCosts: number } {
-  const seats = seatsOf(club), p = pricesOf(club), ref = refPrices(club);
+  const seats = seatsOf(club), p = pricesOf(club), ref = refPrices(club, levelOfClub(world, club.id));
   const base = baseDemand(world, club) * ST.PLAN_UPLIFT;
-  const att = map((s) => Math.min(seats[s], base * (seats[s] / club.arena.capacity) * clamp(Math.pow(ref[s] / p[s], ST.ELASTICITY[s]), 0.3, 1.8)));
+  // K-13 1b: gleiche Preiskurve und Kundschaft wie am Spieltag (B-03, B-06)
+  const share = demandShare(club);
+  const att = map((s) => Math.min(seats[s], base * share[s] * priceDemandFactor(ref[s], p[s], ST.ELASTICITY[s])));
   const total = sumOf(att);
   const tickets = STANDS.reduce((t, s) => t + att[s] * p[s], 0);
   const fc = { fixtureId: 'plan', derby: false, playoffs: false, attendance: att, fill: total / club.arena.capacity } as GameForecast;
@@ -44,17 +46,24 @@ export const expectedShopSeason = (world: World, club: Club) => {
   return base * sh.rev * (1 - ST.SHOP_COST) - sh.fixed * 12 + out.revenue - out.costs - fixed * 11;
 };
 
-/** Zielpreise nach Leitlinie, angepasst an die letzten Heimspiele (ausverkauft → teurer, leer → günstiger) */
-export function strategyPrices(club: Club, strategy: ClubStadium['strategy']): StandValues {
-  const ref = refPrices(club), cur = pricesOf(club), seats = seatsOf(club);
+/**
+ * Zielpreise nach Leitlinie, angepasst an die letzten Heimspiele (K-13 1b: schrittweise statt Sägezahn).
+ * Mehr Nachfrage als Plätze → +5 %; halbleere Halle → −4 %; sonst schrittweise (≤ 3 %) zurück zum Ziel der Leitlinie,
+ * aber nicht nach unten, solange die Halle fast voll ist. Spanne 0,75–1,4 × üblicher Preis.
+ */
+export function strategyPrices(club: Club, strategy: ClubStadium['strategy'], level?: number): StandValues {
+  const ref = refPrices(club, level), cur = pricesOf(club), seats = seatsOf(club);
   const recent = club.stadium.games.filter((g) => !g.playoffs).slice(-3);
   return map((s) => {
-    let target = ref[s] * ST.STRATEGY[strategy].price;
+    const goal = ref[s] * ST.STRATEGY[strategy].price;
+    let target = goal;
     if (recent.length) {
       const fill = recent.reduce((t, g) => t + g.attendance[s] / Math.max(1, seats[s]), 0) / recent.length;
       const want = recent.reduce((t, g) => t + g.demand[s] / Math.max(1, seats[s]), 0) / recent.length;
-      if (want > 1.08) target = Math.max(target, cur[s] * 1.05);
-      else if (fill < 0.6) target = Math.min(target, cur[s] * 0.96);
+      if (want > 1.08) target = Math.max(goal, cur[s] * 1.05);
+      else if (fill < 0.6) target = Math.min(goal, cur[s] * 0.96);
+      else if (cur[s] > goal) target = fill > 0.97 ? cur[s] : Math.max(goal, cur[s] * 0.97);
+      else target = Math.min(goal, cur[s] * 1.03);
     }
     return roundPrice(clamp(target, ref[s] * 0.75, ref[s] * 1.4));
   });
@@ -69,7 +78,7 @@ export function stadiumMonth(world: World, onlyClubId?: string): World {
       const human = isHuman(c);
       if (human && !(c.stadium.delegate && businessManager(world, c.id))) return c;
       const strategy = human ? c.stadium.strategy : ST.AI_STRATEGY[c.profile];
-      const next = strategyPrices(c, strategy);
+      const next = strategyPrices(c, strategy, levelOfClub(world, c.id));
       const cur = pricesOf(c);
       return STANDS.some((s) => next[s] !== cur[s]) ? changePrices(c, next) : c;
     }),
@@ -125,7 +134,9 @@ export function ensureStadium(world: World): World {
   const needRivals = world.clubs.some((c) => !c.rivals.length);
   let clubs = world.clubs.map((c) => {
     const x = c.arena.seats && sumOf(c.arena.seats) === c.arena.capacity ? c : { ...c, arena: { ...c.arena, seats: seatsOf(c) } };
-    return { ...x, finances: { ...x.finances, ticketPrice: averagePrice(x) } };
+    // K-13 1b: Startpreise mit Ligafaktor, damit die Startwelt nicht über/unter dem üblichen Preis beginnt
+    const y = x.stadium.prices ? x : { ...x, stadium: { ...x.stadium, prices: defaultPrices(x, levelOfClub(world, x.id)) } };
+    return { ...y, finances: { ...y.finances, ticketPrice: averagePrice(y) } };
   });
   if (needRivals) {
     // Je Liga feste Derby-Paare (deterministisch aus dem Startwert)
