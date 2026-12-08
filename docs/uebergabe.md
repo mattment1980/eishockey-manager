@@ -1,6 +1,6 @@
 # Übergabe – Einstieg für jede Sitzung
 
-Stand: 08.12.2026 · online inkl. P-08 Gehaltsmarkt (08.12.) · `SCHEMA_VERSION` 31 · Rücksprungpunkte je Eintrag im `CHANGELOG.md`
+Stand: 08.12.2026 · online inkl. K-13 Einnahmen/Rettungsschirm (08.12.) · `SCHEMA_VERSION` 32 · Rücksprungpunkte je Eintrag im `CHANGELOG.md`
 
 Nur Stand, nächste Schritte und Wegweiser; alles Weitere in den verlinkten Dateien.
 
@@ -14,10 +14,9 @@ Nur Stand, nächste Schritte und Wegweiser; alles Weitere in den verlinkten Date
 
 Maßgeblich ist `docs/backlog.csv` (Übersicht `docs/backlog.md`, Regeln in `CLAUDE.md`); wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-- **Jetzt:** K-13 Einnahmen und Polster in Liga 1/2 (Phase 1, Projekt `k13-plan.md`); am Ende Rücksprungpunkt = Baseline.
-- **Next:** P-09/K-14 KI-Vereinsführung neu (drei Engines) – verbindliche Richtlinie im Projekt `ki-vereinsfuehrung-grundlage.md`. K-12, K-11 werden dort eingeordnet.
-- P-08 online seit 08.12. (`release/v1.31`, `docs/wirtschaft.md`); K-08 Engine seit 07.12. (`docs/engine-k08.md`).
-- Während der Entwicklung keine Migrationen (siehe `CLAUDE.md`). Offen aus S-01/S-02: nur Bilder (A-03, A-04).
+- **Baseline vor dem KI-Umbau:** K-13 online 08.12. – Zweig `baseline/k13` ist der Rücksprungpunkt, Messwerte im Projekt `k13-plan.md`.
+- **Next:** P-09/K-14 KI-Vereinsführung neu (drei Engines), Richtlinie im Projekt `ki-vereinsfuehrung-grundlage.md`, Konzept `k14-konzept.md`; gemessen gegen die Baseline.
+- Während der Entwicklung keine Migrationen (siehe `CLAUDE.md`). Offen aus S-01/S-02: Bilder (A-03, A-04).
 
 ## Wegweiser
 
