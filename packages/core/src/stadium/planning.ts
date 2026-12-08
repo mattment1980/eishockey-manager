@@ -22,13 +22,14 @@ import { averagePrice, cateringMode, changePrices, defaultPrices, demandShare, p
 export const planUplift = (club: Club) => club.stadium.planUplift ?? ST.PLAN_UPLIFT;
 
 /**
- * K-13 1e (E9): Zuschauerplanung aus der Vorjahres-Nachfrage – Lernfaktor × tatsächliche ÷ geplante Nachfrage der Hauptrunde.
- * Vor dem Löschen der Spielberichte aufrufen. Ohne Plan oder Spiele bleibt der Faktor.
+ * K-13 1e (E9): Zuschauerplanung aus der Vorsaison – Lernfaktor × tatsächliche ÷ geplante Zuschauer der Hauptrunde.
+ * Gelernt wird an den Zuschauern (mit Hallengrenze), nicht an der Nachfrage: gemittelte Überbuchung würde volle Hallen
+ * überschätzen. Ist die Halle ausverkauft, bleibt der Faktor praktisch stehen. Vor dem Löschen der Spielberichte aufrufen.
  */
 export function learnPlanUplift(club: Club): Club {
   const games = club.stadium.games.filter((g) => !g.playoffs);
   if (!games.length || !(club.stadium.planDemand > 0)) return club;
-  const actual = games.reduce((t, g) => t + g.demand.standing + g.demand.seated + g.demand.business, 0) / games.length;
+  const actual = games.reduce((t, g) => t + g.attendance.standing + g.attendance.seated + g.attendance.business, 0) / games.length;
   return { ...club, stadium: { ...club.stadium, planUplift: Math.round(planUplift(club) * (actual / club.stadium.planDemand) * 1000) / 1000 } };
 }
 

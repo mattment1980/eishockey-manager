@@ -82,7 +82,7 @@ describe('K-13 1e Planung', () => {
   it('Zuschauerplanung lernt aus der Vorsaison: mehr Nachfrage als geplant → höherer Zuschlag', () => {
     const c = w.clubs.find((x) => x.stadium.games.some((g) => !g.playoffs))!;
     const games = c.stadium.games.filter((g) => !g.playoffs);
-    const actual = games.reduce((t, g) => t + g.demand.standing + g.demand.seated + g.demand.business, 0) / games.length;
+    const actual = games.reduce((t, g) => t + g.attendance.standing + g.attendance.seated + g.attendance.business, 0) / games.length;
     const under = learnPlanUplift({ ...c, stadium: { ...c.stadium, planUplift: 1, planDemand: actual / 1.2 } });
     expect(under.stadium.planUplift).toBeCloseTo(1.2, 2);
     const none = learnPlanUplift({ ...c, stadium: { ...c.stadium, planUplift: 1.08, planDemand: 0 } });
