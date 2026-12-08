@@ -213,8 +213,8 @@ export const PRICE_PAIN = {
   STEEP: 15,
   /** Fanstimmung je Heimspiel je 10 Punkte über UPSET (Ärger über zu teure Karten). Spanne 0–1 */
   MOOD_PER_10: 0.3,
-  /** Üblicher Preis je Ligaebene (Faktor; Unterschied in der Realität klein, Matthias 08.12.2026) */
-  LEAGUE: { 1: 1.1, 2: 1, 3: 0.9, 4: 0.85 } as Record<number, number>,
+  /** Üblicher Preis je Ligaebene (Faktor; Unterschied in der Realität klein, Matthias 08.12.2026). Test mit 1,1/1/0,9 verschob Geld von Liga 3 nach Liga 1 (Sitz/Business wenig preisempfindlich) – daher neutral */
+  LEAGUE: { 1: 1, 2: 1, 3: 1, 4: 1 } as Record<number, number>,
 };
 
 export const CROWD = {
