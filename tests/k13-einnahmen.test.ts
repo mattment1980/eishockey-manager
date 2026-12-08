@@ -1,6 +1,6 @@
 // K-13 Einnahmen und Exploit-Prüfungen (Entscheidung Matthias 08.12.2026: Exploit-Prüfungen als feste Tests)
 import { describe, expect, it } from 'vitest';
-import { corpTrustCost, BACKER, fanBaseChange, fanBaseline, FAN_POTENTIAL, ST, marketingFanbase, expectedHomeGame, priceDemandFactor, seatsOf } from '@ehm/core';
+import { learnPlanUplift, corpTrustCost, BACKER, fanBaseChange, fanBaseline, FAN_POTENTIAL, ST, marketingFanbase, expectedHomeGame, priceDemandFactor, seatsOf } from '@ehm/core';
 import { AKTIONEN_SPEC } from '../packages/core/src/content/events/aktionen.ts';
 import { aiSeason } from './fixtures.ts';
 
@@ -74,5 +74,18 @@ describe('K-13 1c Geldgeber (Manager-Exploits)', () => {
   it('B-08: Konzernzuschuss kostet 15 Vertrauen, doppelt bei Wiederholung in der Folgesaison', () => {
     expect(corpTrustCost(w, { ...c, backer: { ...c.backer, corp: null as never } })).toBe(BACKER.CORP_TRUST_COST);
     expect(corpTrustCost(w, { ...c, backer: { ...c.backer, corp: w.season - 1 } })).toBe(BACKER.CORP_TRUST_COST * BACKER.CORP_REPEAT);
+  });
+});
+
+describe('K-13 1e Planung', () => {
+  const w = aiSeason();
+  it('Zuschauerplanung lernt aus der Vorsaison: mehr Nachfrage als geplant → höherer Zuschlag', () => {
+    const c = w.clubs.find((x) => x.stadium.games.some((g) => !g.playoffs))!;
+    const games = c.stadium.games.filter((g) => !g.playoffs);
+    const actual = games.reduce((t, g) => t + g.demand.standing + g.demand.seated + g.demand.business, 0) / games.length;
+    const under = learnPlanUplift({ ...c, stadium: { ...c.stadium, planUplift: 1, planDemand: actual / 1.2 } });
+    expect(under.stadium.planUplift).toBeCloseTo(1.2, 2);
+    const none = learnPlanUplift({ ...c, stadium: { ...c.stadium, planUplift: 1.08, planDemand: 0 } });
+    expect(none.stadium.planUplift).toBe(1.08);
   });
 });

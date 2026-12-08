@@ -8,7 +8,7 @@ import { monthKey, monthsBetween, nextMonth } from './calendar.ts';
 import { teamStrength } from './lineup.ts';
 import { perkCost } from './market/labels.ts';
 import { sponsorAnnual, sponsorMonth, sponsorSeasonEnd } from './sponsors/index.ts';
-import { beginSeasonStadium, expectedHomeGame, expectedShopSeason, settleHomeGame, shopMonth, stadiumMonth, type GameForecast } from './stadium/index.ts';
+import { beginSeasonStadium, expectedHomeGame, expectedShopSeason, learnPlanUplift, settleHomeGame, shopMonth, stadiumMonth, type GameForecast } from './stadium/index.ts';
 import { E, PLAN, DEBT, BUDGET_PLAN, CALC, MARKET_VALUE, BACKER, INVEST, AI_MONEY } from './config/economy.ts';
 import { marketValue } from './marketValue.ts';
 import { book, bookExpense, EXPENSE, INCOME, revenueOf, sumDetails, type LedgerCategory } from './ledger.ts';
@@ -117,13 +117,16 @@ export function beginSeasonFinances(world: World): World {
   for (const [k, ids] of ranked) ranked.set(k, ids.sort((a, b) => strength.get(b)! - strength.get(a)!));
   const clubs = world.clubs.map((c0) => {
     if (!playing(c0)) return c0;
-    let c = beginSeasonStadium(c0);
+    // K-13 1e: aus der Vorsaison lernen, bevor die Spielberichte gelöscht werden
+    let c = beginSeasonStadium(learnPlanUplift(c0));
     // Betrieb (S-02b): KI-Vereine wählen ihre Stufen nach Vereinstyp und Kasse, bevor Einnahmen und Kosten geplant werden
     if (c.controller.type === 'ai') {
       c = { ...c, business: aiBusinessChoice(c, c.finances.balance < 0 || c.finances.carry > 0 ? 'minus' : 'normal') };
     }
     const rank = ranked.get(c.leagueId)!.indexOf(c.id) + 1;
     const goal = (rank <= 2 ? 'title' : rank <= 4 ? 'semifinal' : rank <= 6 ? 'quarterfinal' : rank <= 10 ? 'prePlayoffs' : 'survival') as Club['seasonGoal'];
+    // K-13 1e: geplante Nachfrage je Heimspiel festhalten (Vergleich zum Saisonende)
+    c = { ...c, stadium: { ...c.stadium, planDemand: Math.round(expectedHomeGame(world, c).demand) } };
     const inc = expectedIncome(world, c, goal);
     // Überschuss der Vorjahre (W-07): Teil des Kontostands über der Reserve fließt in den Etat (nicht beim Weltaufbau – dann ist das Buch noch leer)
     const surplus = c.finances.ledger.length && c.finances.carry <= 0

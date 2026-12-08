@@ -18,13 +18,29 @@ import type { GameForecast } from './demand.ts';
 import { ensureVenue } from '../venue/layout.ts';
 import { averagePrice, cateringMode, changePrices, defaultPrices, demandShare, priceDemandFactor, pricesOf, refPrices, roundPrice, seatsOf } from './prices.ts';
 
+/** K-13 1e: gelernter Zuschlag der Zuschauerplanung */
+export const planUplift = (club: Club) => club.stadium.planUplift ?? ST.PLAN_UPLIFT;
+
+/**
+ * K-13 1e (E9): Zuschauerplanung aus der Vorjahres-Nachfrage – Lernfaktor × tatsächliche ÷ geplante Nachfrage der Hauptrunde.
+ * Vor dem Löschen der Spielberichte aufrufen. Ohne Plan oder Spiele bleibt der Faktor.
+ */
+export function learnPlanUplift(club: Club): Club {
+  const games = club.stadium.games.filter((g) => !g.playoffs);
+  if (!games.length || !(club.stadium.planDemand > 0)) return club;
+  const actual = games.reduce((t, g) => t + g.demand.standing + g.demand.seated + g.demand.business, 0) / games.length;
+  return { ...club, stadium: { ...club.stadium, planUplift: Math.round(planUplift(club) * (actual / club.stadium.planDemand) * 1000) / 1000 } };
+}
+
 /** Erwartung je Heimspiel ohne Sondereinflüsse (Saisonplanung, Liquiditätsprognose) */
-export function expectedHomeGame(world: World, club: Club): { fans: number; tickets: number; catering: number; cateringIncome: number; cateringCosts: number } {
+export function expectedHomeGame(world: World, club: Club): { fans: number; tickets: number; catering: number; cateringIncome: number; cateringCosts: number; demand: number } {
   const seats = seatsOf(club), p = pricesOf(club), ref = refPrices(club, levelOfClub(world, club.id));
-  const base = baseDemand(world, club) * ST.PLAN_UPLIFT;
+  // K-13 1e: Zuschlag aus der eigenen Vorsaison gelernt (statt fester PLAN_UPLIFT)
+  const base = baseDemand(world, club) * planUplift(club);
   // K-13 1b: gleiche Preiskurve und Kundschaft wie am Spieltag (B-03, B-06)
   const share = demandShare(club);
-  const att = map((s) => Math.min(seats[s], base * share[s] * priceDemandFactor(ref[s], p[s], ST.ELASTICITY[s])));
+  const want = map((s) => base * share[s] * priceDemandFactor(ref[s], p[s], ST.ELASTICITY[s]));
+  const att = map((s) => Math.min(seats[s], want[s]));
   const total = sumOf(att);
   const tickets = STANDS.reduce((t, s) => t + att[s] * p[s], 0);
   const fc = { fixtureId: 'plan', derby: false, playoffs: false, attendance: att, fill: total / club.arena.capacity } as GameForecast;
@@ -32,7 +48,7 @@ export function expectedHomeGame(world: World, club: Club): { fans: number; tick
   // Störfälle mit ihrem Erwartungswert statt des Zufallswurfs
   const incident = cateringMode(club) === 'own' ? ST.INCIDENT * 6000 : 0;
   const cateringCosts = cat.costs - cat.incident + incident;
-  return { fans: total, tickets, catering: cat.income - cateringCosts, cateringIncome: cat.income, cateringCosts };
+  return { fans: total, tickets, catering: cat.income - cateringCosts, cateringIncome: cat.income, cateringCosts, demand: sumOf(want) };
 }
 
 /** Erwarteter Fanshop-Gewinn einer Saison: Shop in der Halle plus Läden in der Stadt und online (S-02b), Marketing wirkt auf den Umsatz */

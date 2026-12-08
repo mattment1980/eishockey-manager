@@ -225,7 +225,8 @@ export const CALC = {
    * (Liga 1 ≈ +10 %, Liga 2/3 ≈ +5 %) – Faktor auf die Erwartung in der Etatplanung (nicht in der Anzeige der Saisonkalkulation).
    * Geldfluss-Test: in Liga 2/3 führte schon +3 % zu mehr Vereinen tief im Minus → nur Liga 1. Spanne 1–1,15
    */
-  PLAN_TICKETS: { 1: 1.1, 2: 1, 3: 1 } as Record<number, number>,
+  // K-13 1e: neutral – die Zuschauerplanung lernt aus der Vorsaison (`ClubStadium.planUplift`)
+  PLAN_TICKETS: { 1: 1, 2: 1, 3: 1 } as Record<number, number>,
   /** Erwartete Sponsorenboni und Angebote für freie Flächen während der Saison (Anteil am Grundbetrag; gemessen 15–40 %). Spanne 0–0,25 */
   SPONSOR_EXTRA: 0.15,
   /** Vorschlag der Playoff-Annahme nach Saisonziel des Vorstands */
@@ -317,7 +318,8 @@ export const BUDGET_PLAN = {
    * Vorsicht bei Playoff-Einnahmen (W-07): Der Etat rechnet nur diesen Anteil der erwarteten Playoff-Einnahmen ein – wer früh ausscheidet,
    * rutscht nicht gleich ins Minus; was mehr hereinkommt, fließt über SURPLUS_* im Folgejahr in den Etat. Spanne 0,4–1
    */
-  PLAYOFF_CAUTION: 0.6,
+  // K-13 1e (K-14 E9): neutral – die Erreichens-Chance ist geeicht (CALC.PLAYOFF_REACH), Vorsicht gehört künftig in den Stresstest
+  PLAYOFF_CAUTION: 1,
   /**
    * Puffer bei dünner Kasse (W-10, 01.12.2026): Kontostand unter RESERVE_FROM × erwartete Einnahmen → Zielergebnis RESERVE_TARGET statt TARGET.
    * Ergebnisse streuen je Saison stark (10 %-Wert ≈ −12 % der Einnahmen); wer kein Polster hat, plant vorsichtiger. Spanne FROM 0–0,2, TARGET 0,02–0,08
