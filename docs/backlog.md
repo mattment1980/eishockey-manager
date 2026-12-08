@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-08). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-09, K-16, I-35, B-10, A-26, O-29, T-08.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-10, K-16, I-38, B-10, A-26, O-29, T-08.
 
 ## Releases
 
@@ -18,7 +18,10 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
 
 ### Next
 
-*– leer –*
+- **P-09** KI-Vereinsführung neu (K-14): gesamte KI in drei getrennten Engines – Vereinsführung, Kaderplanung, Trainer; nächster großer Schritt nach K-13 Phase 1 · L · A ⏸ K-13 — wartet auf Abschluss K-13 Phase 1 (Rücksprungpunkt = Baseline); dann Konzept K-14 fertigstellen und in Lieferungen bauen, zuerst die Vereinsführung *(Claude)*
+  - **K-14** KI-Vereinsführung (Richtlinie Matthias 08.12.2026, ersetzt den früheren Wasserfall Existenz → Pflicht → Töpfe → Ertrag): sportlicher Erfolg als Ziel, Wirtschaft als Mittel; Kreditlinie mit Stresstest im Sommer und Eskalationsleiter in der Saison; Kontokorridor aus 2–3-Jahres-Planung; Geduld und Risikofreude je Verein; Anspruch und Saisonziel getrennt; drei getrennte Engines (Vereinsführung, Kaderplanung, Trainer) mit Leitlinien; nicht allwissend – Grundgenauigkeit frei, Feinheit kostet (Staff, gemeinsam mit K-12) · L · A ⏸ K-13 — nach K-13 Phase 1: Konzept ausarbeiten – die 16 offenen Punkte der Richtlinie klären (u. a. Mäzen-Eigenschaften, Vorstandsvertrauen der KI, Vertragsauflösung in der Saison, Katalog der Leitlinien, Altregeln der Kaderplanung), K-15/O-27/O-28/K-11/K-12 einordnen; messen gegen die Baseline aus K-13 (starke KI sucht Fehler, Spiel-KI eicht Zahlen) *(Claude)*
+    - **O-27** Gehaltsrahmen ×1,15 kauft in Liga 1 kaum Stärke (+0,02 bis +0,29), weil Gehälter mit der Stärke sehr steil steigen · S · A? — vor K-14 klären (sonst investiert eine Ertrags-KI nicht mehr in den Kader) *(Claude)*
+    - **O-28** Akademie zahlt sich in 6 Saisons nicht aus (Nachwuchs minimal +386 T€/Saison L1 ohne Stärkeverlust) · S · A? — vor K-14 mit längeren Läufen klären (Prüfung „nur Gehälter“) *(Claude)*
 
 ### Nach R1
 
@@ -87,7 +90,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
   - **I-02** Tagesform sichtbar machen (Vorbericht, Ticker, Kommentar ohne Zahlen) · S–M · A — mit K-03 konzipieren *(Matthias)*
   - **A-16** Oberfläche für Taktik je Sturmreihe (Matchplan.lineTactics: Angriffs- und Abwehrform je Reihe) und Anzeige des Spielertyps im Kader/Profil · M · B? ⏸ Matthias — Entwurf mit Matthias (Aufstellung: Auswahl je Reihe, nur beherrschte Taktiken); Engine liest das Feld schon *(Claude)*
   - **A-17** K-08 Rest: KI-Trainer wählt Taktik je Sturmreihe nach Spielertypen (Prototyp LINE_TAC auto) und Training mit Über-/Unterzahl-Lerngruppen · M · B? — nach dem Deploy von K-08 mit A-16 (Oberfläche Taktik je Reihe) planen; Engine liest lineTactics schon *(Claude)*
-- **K-13** Einnahmen und Polster in Liga 1/2 (mit K-10 Fanpotenzial und den Exploits der Entscheidungs-Analyse): Einnahmeseite im alten Modell regulieren, um eine stabile Basis zu rechnen – 1a Fanbasis, 1b Halle/Tickets, 1c Sponsoren/Geldgeber, 1d Kosten nach Größe, 1e Planung und Überschussregel; Liga 3 darf nicht schlechter werden · L · A ▶ ⏸ Matthias — 1a gebaut und gemessen (Zweig k13-einnahmen, nicht online): L1 stabil, L3 im Mittel gleich, schwächstes Drittel −0,8 Punkte – Abnahme und Entscheidung O-26 vorziehen durch Matthias; danach 1b *(Claude)*
+- **K-13** Einnahmen und Polster in Liga 1/2 (mit K-10 Fanpotenzial und den Exploits der Entscheidungs-Analyse): Einnahmeseite im alten Modell regulieren, um eine stabile Basis zu rechnen – 1a Fanbasis, 1b Halle/Tickets, 1c Sponsoren/Geldgeber, 1d Kosten nach Größe, 1e Planung und Überschussregel; Liga 3 darf nicht schlechter werden · L · A ▶ ⏸ Matthias — 1a gebaut und gemessen (Zweig k13-einnahmen, nicht online): L1 stabil, L3 im Mittel gleich, schwächstes Drittel −0,8 Punkte – Abnahme und Entscheidung O-26 vorziehen durch Matthias; danach 1b bis 1e; am Ende Bestätigungslauf, Deploy und Rücksprungpunkt = Baseline für P-09/K-14 *(Claude)*
   - **B-03** Exploit Ticketpreis 500 €: Untergrenze 0,3 im Preisfaktor der Nachfrage (CROWD.PRICE_FACTOR, auch Dauerkarten und Planung) – L1 +16 Mio. € je Saison · S · A — K-13 Schritt 1b: Preiskurve mit Schmerzgrenze, gleiche Kurve in Dauerkarten und Planung; Test *(Claude)*
   - **B-04** Exploit Familienaktionen/Familienpaket/Store buchen Fanbasis direkt, ohne Abklingzeit und außerhalb ±3 je Saison (≈ +12 Fanbasis je Saison) · S · A ✓ — gebaut auf k13-einnahmen (Test tests/k13-einnahmen.test.ts), mit K-13 online *(Claude)*
   - **B-05** Exploit Pflichttermine: jeder Zusatztermin = 8,75 % Spielraum, Business-Spieltag zahlt sich selbst (bis +17,5 % auf alle Sponsoren); Geschäftsführer bewertet Termine nur mit 2 % · S · A — K-13 Schritt 1c: Termine nur auf Wunsch des Partners, kein Extrageld; Test *(Claude)*
@@ -96,9 +99,6 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
   - **B-08** Konzernzuschuss: jedes Jahr 8 % des Umsatzes für −8 Vertrauen (widerspricht „Geld nur aus echten Treibern“) · S · B — K-13 Schritt 1c: zweckgebunden oder Vertrauenskosten nach Höhe (Entscheidung Matthias) *(Claude)*
   - **B-09** Feste Euro-Beträge unabhängig von der Liga (Trainingslager, Spieltagsaktionen, Medienteam teilweise) · S · B — K-13 Schritt 1d: nach Liga skalieren *(Claude)*
 - **K-12** Oberfläche Gehaltsmarkt (P-08 Schritt 5): Forderung des Spielers mit zufälliger Streuung statt Marktwert, Hinweis nur mit guten/vielen Scouts und Sportdirektor; Markttrend in Worten; Eingaben Gehaltsverzicht und Notprogramm für den Manager; Tutorial/Handbuch · M · A? — konzipieren (Darstellung der Forderung, Stufen des Hinweises); Wissensschicht (Unschärfe, Staff macht genauer) gemeinsam mit K-14 bauen *(Claude)*
-- **K-14** KI-Vereinsführung: optimierende KI wägt ab zwischen Existenzsicherung (Prio 1, hart), kurzfristigem und langfristigem sportlichem Erfolg (Nachwuchs, Talente) und langfristigem wirtschaftlichem Aufbau; Wasserfall (Existenz → Pflicht → Töpfe nach Gewicht → innerhalb nach Ertrag), Horizont nach Lage und Vereinstyp, Schulden als Kosten; nicht allwissend – Wissen mit Unschärfe, Staff macht es genauer (gemeinsam mit K-12) · L · A? ⏸ K-13 — nach K-13 konzipieren; Lieferungen Betrieb/Marketing → Geld über Reserve (Kader gegen Investitionen) → Bauten → Ticketpreise → Nachwuchs, jede ersetzt ihre alten Auslöser *(Claude)*
-  - **O-27** Gehaltsrahmen ×1,15 kauft in Liga 1 kaum Stärke (+0,02 bis +0,29), weil Gehälter mit der Stärke sehr steil steigen · S · A? — vor K-14 klären (sonst investiert eine Ertrags-KI nicht mehr in den Kader) *(Claude)*
-  - **O-28** Akademie zahlt sich in 6 Saisons nicht aus (Nachwuchs minimal +386 T€/Saison L1 ohne Stärkeverlust) · S · A? — vor K-14 mit längeren Läufen klären (Prüfung „nur Gehälter“) *(Claude)*
 
 ### Prio B
 
@@ -141,6 +141,9 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 | I-25 | Multiplayer: fester Takt, Co-Trainer nach Frist, Bereit-Knopf | C | L | neu | Ziel R-3; Vorarbeit: prepareMatchday, coachTalks, lastChance auf clubId umstellen | Matthias |  | X-05 |
 | I-26 | App-Version: erst PWA, dann Tauri | C | L | neu | Ziel R-2 | Matthias |  | X-06 |
 | I-27 | Mehrsprachigkeit | C | L | neu | Triage | Matthias |  | X-08 |
+| I-35 | Eigenziele für spielergesteuerte Vereine (z. B. Wünsche des Mäzens wie Prestige) neben dem sportlichen Erfolg | C | M | neu | geparkt für später (Matthias 08.12.2026); die KI bekommt vorerst keine Eigenziele | Matthias |  |  |
+| I-36 | Geschäftsführer verschiebt die Ausrichtung des KI-Vereins (Geduld, Risikofreude) als Person mit Werten; Kurswechsel mit Trägheit über 1–2 Saisons | C | M | neu | geparkt, nicht in der ersten Version der KI-Vereinsführung (Matthias 08.12.2026); nach P-09 neu bewerten | Matthias |  |  |
+| I-37 | Jugend als Geschäft: hohe Ausbildungsentschädigungen und Abgänge ins Ausland (z. B. NHL); heute feste Tabelle 10–60 T€ und kein Weg ins Ausland | C | M | neu | geparkt, gekoppelt an K-02 ausländische Ligen (Matthias 08.12.2026); die erste KI-Version bewertet Jugend nur als Pipeline | Matthias | K-02 |  |
 | I-33 | Sound bei Momentum-Phasen und Auszeiten im Live-Spiel (Rest von I-31) | C? | S | neu | Sounds auswählen (Projekt sound-liste.md), dann in web/sound.ts anbinden | Matthias |  |  |
 
 ## Bugs & Anpassungen (noch keinem Paket zugeordnet)
@@ -162,7 +165,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 
 | Kennung | Titel | Prio | Größe | Status | Nächster Schritt | Wer | Blockiert | alt |
 |---|---|---|---|---|---|---|---|---|
-| K-13 | Einnahmen und Polster in Liga 1/2 (mit K-10 Fanpotenzial und den Exploits der Entscheidungs-Analyse): Einnahmeseite im alten Modell regulieren, um eine stabile Basis zu rechnen – 1a Fanbasis, 1b Halle/Tickets, 1c Sponsoren/Geldgeber, 1d Kosten nach Größe, 1e Planung und Überschussregel; Liga 3 darf nicht schlechter werden | A | L | in Bearbeitung | 1a gebaut und gemessen (Zweig k13-einnahmen, nicht online): L1 stabil, L3 im Mittel gleich, schwächstes Drittel −0,8 Punkte – Abnahme und Entscheidung O-26 vorziehen durch Matthias; danach 1b | Claude | Matthias |  |
+| K-13 | Einnahmen und Polster in Liga 1/2 (mit K-10 Fanpotenzial und den Exploits der Entscheidungs-Analyse): Einnahmeseite im alten Modell regulieren, um eine stabile Basis zu rechnen – 1a Fanbasis, 1b Halle/Tickets, 1c Sponsoren/Geldgeber, 1d Kosten nach Größe, 1e Planung und Überschussregel; Liga 3 darf nicht schlechter werden | A | L | in Bearbeitung | 1a gebaut und gemessen (Zweig k13-einnahmen, nicht online): L1 stabil, L3 im Mittel gleich, schwächstes Drittel −0,8 Punkte – Abnahme und Entscheidung O-26 vorziehen durch Matthias; danach 1b bis 1e; am Ende Bestätigungslauf, Deploy und Rücksprungpunkt = Baseline für P-09/K-14 | Claude | Matthias |  |
 | A-16 | Oberfläche für Taktik je Sturmreihe (Matchplan.lineTactics: Angriffs- und Abwehrform je Reihe) und Anzeige des Spielertyps im Kader/Profil | B? | M | neu | Entwurf mit Matthias (Aufstellung: Auswahl je Reihe, nur beherrschte Taktiken); Engine liest das Feld schon | Claude | Matthias |  |
 | I-34 | Exit-Gespräche: Saisonstatistik des Spielers im Gespräch (Punkte, +/-, Corsi, Notenschnitt …) und Selbsteinschätzung des Spielers (Diva sieht sich besser, Talent mit mittelmäßiger Saison erwartet mehr von sich); je besser die Antwort die Selbsteinschätzung trifft, desto mehr Motivation, sonst Demotivation | B? | M | neu | Triage mit Matthias; dann Konzept (Selbsteinschätzung aus Leistung, Potenzial und Charakterzügen; Wirkung auf Moral; Anzeige der Statistik) | Matthias |  |  |
 | A-03 | Stadtbilder für die 26 Oberliga-Städte (bis dahin Typ-Bilder) | C | S | neu | zurückgestellt (Matthias 06.12.2026), aus P-05 genommen; Einbau, sobald Bilder da | Claude | Matthias | G-07 |
