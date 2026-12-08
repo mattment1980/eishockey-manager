@@ -4,7 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
-- 08.12.2026 **Gehaltsmarkt und Wirtschaft der unteren Liga (P-08: K-09, Schritte 1–3)** (Zweig `p08-gehaltsmarkt`; Konzept und Festlegungen Matthias 07./08.12.2026):
+- 08.12.2026 **Gehaltsmarkt und Wirtschaft der unteren Liga (P-08: K-09, Schritte 1–3)** (online 08.12.2026, Zweig `p08-gehaltsmarkt`, Rücksprungpunkt `release/v1.31`; Konzept und Festlegungen Matthias 07./08.12.2026):
   - **Marktpreise je Segment** (`market/segments.ts`, `market/pricing.ts`): Stärke in 0,5er Schritten × Positionsgruppe × Inland/Ausland × Alter (jung bis 23, beste Jahre bis 30, alt). Monatlich: Druck aus Angeboten gegen verfügbare Spieler und Zug zu den Abschlüssen, höchstens 5 % je Monat, ohne Aktivität keine Änderung, Nachbarn geglättet, stärkere nie billiger. Startpreise aus den Verträgen der Startwelt. Ein Markt über alle Ligen.
   - **Auslandspreis** der Ausländer: schneidet den deutschen Preis bei den obersten 15 % der 1. Liga, steiler (`ABROAD_SLOPE` 0,6) – schwache Ausländer billiger, Spitzenleute teurer.
   - **Vereinslose ohne Angebot** senken die Forderung um 5 % je Monat bis 20 % unter Marktpreis und gehen dann ins Ausland; wer unter den 10 % günstigsten Abschlüssen seines Segments liegt, geht früher. Nachschub neuer Spieler nach Bedarf statt in fester Zahl. Entfallen: Zufallsabgang, Aussortieren im Sommer, Preis-Index je Liga, Knappheitsmarkt.

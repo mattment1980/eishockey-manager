@@ -1,6 +1,6 @@
 # Übergabe – Einstieg für jede Sitzung
 
-Stand: 07.12.2026 · online inkl. K-08 (07.12.) · `SCHEMA_VERSION` 30 · Rücksprungpunkte je Eintrag im `CHANGELOG.md`
+Stand: 08.12.2026 · online inkl. P-08 Gehaltsmarkt (08.12.) · `SCHEMA_VERSION` 31 · Rücksprungpunkte je Eintrag im `CHANGELOG.md`
 
 Nur Stand, nächste Schritte und Wegweiser; alles Weitere in den verlinkten Dateien.
 
@@ -14,7 +14,8 @@ Nur Stand, nächste Schritte und Wegweiser; alles Weitere in den verlinkten Date
 
 Maßgeblich ist `docs/backlog.csv` (Übersicht `docs/backlog.md`, Regeln in `CLAUDE.md`); wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-- **Jetzt:** neue Spiel-Engine K-08 online seit 07.12. (Engine, Zeitlupe/Kommentar A-12, Druckmeter I-31, Rückennummern I-32, Spielertypen, Eichung; Rücksprung `release/v1.25`) – Matthias prüft im Spiel (`docs/engine-k08.md`, CHANGELOG 07.12.). Danach T-01 mit neuer Engine (O-23: Liga 1 zu viele klare Spiele).
+- **Jetzt:** K-13 Einnahmen und Polster in Liga 1/2 (wachsen stetig, Planung unterschätzt sie; Überschussregel entscheiden; Liga 3 darf nicht schlechter werden) – Analysen im Claude-Projekt (`wirtschaft-*-p08.md`), Messen mit `scripts/finanz-diagnose.ts`. Danach K-12, K-11.
+- P-08 online seit 08.12. (`release/v1.31`, `docs/wirtschaft.md`); K-08 Engine seit 07.12. (`docs/engine-k08.md`).
 - Während der Entwicklung keine Migrationen (siehe `CLAUDE.md`). Offen aus S-01/S-02: nur Bilder (A-03, A-04).
 
 ## Wegweiser

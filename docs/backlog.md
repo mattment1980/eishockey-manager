@@ -14,8 +14,7 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
 
 ### Now
 
-- **P-08** Gehaltsmarkt (K-09) und Wirtschaft der unteren Liga: Marktpreise je Segment, Außenoption und Abgang, KI am Markt, Sanierungshebel, Ausgabenmanagement der KI · L · A ✓ — check:full, Doku fertig; Deploy auf Freigabe Matthias (release/v1.31) *(Claude)*
-  - **K-09** Gehaltsmarkt: Gehälter aus Angebot und Nachfrage je Segment (Stärke 0,5 × Position × Herkunft × Alter), monatlich; Auslandspreis und Bodenwert als Außenoption; Nachverhandlung bei stark gestiegenem Markt; danach Nachschub/Abgang steuern · L · A ✔ — Schritte 1–3 gebaut; Nachverhandlung → K-11, Oberfläche → K-12 *(Claude)*
+*– leer –*
 
 ### Next
 
@@ -161,8 +160,8 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 
 ## Erledigt (letzte Pakete, Details im CHANGELOG)
 
-- **P-03** Simulationsumgebung (pnpm simlab), Lieferungen 1–6 (2026-12-04)
 - **P-04** Kleinigkeiten 1 (2026-12-04)
 - **P-05** Kleinigkeiten 2 (Sammelpaket, ab 5–6 Themen ein Zweig, ein Deploy) (2026-12-07)
 - **P-06** Wirtschaft auf realen Daten: Etat nur noch Planungsgrundlage, Hilfsgrößen ersetzt (Grundprinzipien Wirtschaft 07.12.2026) (2026-12-07)
 - **P-07** GuV nach Kostenarten: Ist, Hochrechnung, Plan und Vorjahr je Posten und Kostenart (2026-12-07)
+- **P-08** Gehaltsmarkt (K-09) und Wirtschaft der unteren Liga: Marktpreise je Segment, Außenoption und Abgang, KI am Markt, Sanierungshebel, Ausgabenmanagement der KI (2026-12-08)
