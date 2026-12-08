@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-08). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-10, K-16, I-38, B-10, A-26, O-29, T-08.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-10, K-16, I-39, B-10, A-26, O-29, T-08.
 
 ## Releases
 
@@ -19,7 +19,7 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
 ### Next
 
 - **P-09** KI-Vereinsführung neu (K-14): gesamte KI in drei getrennten Engines – Vereinsführung, Kaderplanung, Trainer; nächster großer Schritt nach K-13 Phase 1 · L · A ⏸ K-13 — wartet auf Abschluss K-13 Phase 1 (Rücksprungpunkt = Baseline); dann Konzept K-14 fertigstellen und in Lieferungen bauen, zuerst die Vereinsführung *(Claude)*
-  - **K-14** KI-Vereinsführung (Richtlinie Matthias 08.12.2026, ersetzt den früheren Wasserfall Existenz → Pflicht → Töpfe → Ertrag): sportlicher Erfolg als Ziel, Wirtschaft als Mittel; Kreditlinie mit Stresstest im Sommer und Eskalationsleiter in der Saison; Kontokorridor aus 2–3-Jahres-Planung; Geduld und Risikofreude je Verein; Anspruch und Saisonziel getrennt; drei getrennte Engines (Vereinsführung, Kaderplanung, Trainer) mit Leitlinien; nicht allwissend – Grundgenauigkeit frei, Feinheit kostet (Staff, gemeinsam mit K-12) · L · A ▶ ⏸ K-13 — Konzept läuft seit 08.12.2026 parallel zu K-13 (Projekt k14-konzept.md, 11 Schritte): Schritt 1 Architektur entschieden (E1 Hierarchie mit Antrag); weiter mit Schritt 2 Geduld/Risikofreude und Mäzen-Eigenschaften. Alle Zahlen und der Bau erst nach der Baseline aus K-13; Hinweis zur Überschneidung mit K-13 Schritt 1e folgt in Schritt 5 *(Claude)*
+  - **K-14** KI-Vereinsführung (Richtlinie Matthias 08.12.2026, ersetzt den früheren Wasserfall Existenz → Pflicht → Töpfe → Ertrag): sportlicher Erfolg als Ziel, Wirtschaft als Mittel; Kreditlinie mit Stresstest im Sommer und Eskalationsleiter in der Saison; Kontokorridor aus 2–3-Jahres-Planung; Geduld und Risikofreude je Verein; Anspruch und Saisonziel getrennt; drei getrennte Engines (Vereinsführung, Kaderplanung, Trainer) mit Leitlinien; nicht allwissend – Grundgenauigkeit frei, Feinheit kostet (Staff, gemeinsam mit K-12) · L · A ▶ ⏸ K-13 — Konzept läuft seit 08.12.2026 parallel zu K-13 (Projekt k14-konzept.md, 11 Schritte): Schritte 1–3 entschieden (E1 Hierarchie mit Antrag, E2 Charakter des Vorstands, E3 Mäzen als Charakter, E4 Anspruch über alle Ligen und Saisonziel in der Liga, E5 ein Kanal über das Vertrauen, E6 Auftrag des Vorstands); weiter mit Schritt 4 Kreditlinie, Stresstest, Korridor. Alle Zahlen und der Bau erst nach der Baseline aus K-13; Hinweis zur Überschneidung mit K-13 Schritt 1e folgt in Schritt 5 *(Claude)*
     - **O-27** Gehaltsrahmen ×1,15 kauft in Liga 1 kaum Stärke (+0,02 bis +0,29), weil Gehälter mit der Stärke sehr steil steigen · S · A? — vor K-14 klären (sonst investiert eine Ertrags-KI nicht mehr in den Kader) *(Claude)*
     - **O-28** Akademie zahlt sich in 6 Saisons nicht aus (Nachwuchs minimal +386 T€/Saison L1 ohne Stärkeverlust) · S · A? — vor K-14 mit längeren Läufen klären (Prüfung „nur Gehälter“) *(Claude)*
 
@@ -144,6 +144,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 | I-35 | Eigenziele für spielergesteuerte Vereine (z. B. Wünsche des Mäzens wie Prestige) neben dem sportlichen Erfolg | C | M | neu | geparkt für später (Matthias 08.12.2026); die KI bekommt vorerst keine Eigenziele | Matthias |  |  |
 | I-36 | Geschäftsführer verschiebt die Ausrichtung des KI-Vereins (Geduld, Risikofreude) als Person mit Werten; Kurswechsel mit Trägheit über 1–2 Saisons | C | M | neu | geparkt, nicht in der ersten Version der KI-Vereinsführung (Matthias 08.12.2026); nach P-09 neu bewerten | Matthias |  |  |
 | I-37 | Jugend als Geschäft: hohe Ausbildungsentschädigungen und Abgänge ins Ausland (z. B. NHL); heute feste Tabelle 10–60 T€ und kein Weg ins Ausland | C | M | neu | geparkt, gekoppelt an K-02 ausländische Ligen (Matthias 08.12.2026); die erste KI-Version bewertet Jugend nur als Pipeline | Matthias | K-02 |  |
+| I-38 | Neuanfang durch Personalwechsel: Verein unter Druck entlässt den Trainer (Abfindung, Eingespieltheit sinkt), das Vertrauen des Vorstands steigt einmalig; mögliches Instrument unter einem Auftrag des Vorstands („neuer Impuls“) | C | M | neu | geparkt für später (Matthias 08.12.2026); Risiko Tausch Vertrauen gegen Geld, nach P-09 neu bewerten | Matthias |  |  |
 | I-33 | Sound bei Momentum-Phasen und Auszeiten im Live-Spiel (Rest von I-31) | C? | S | neu | Sounds auswählen (Projekt sound-liste.md), dann in web/sound.ts anbinden | Matthias |  |  |
 
 ## Bugs & Anpassungen (noch keinem Paket zugeordnet)
