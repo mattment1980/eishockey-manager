@@ -11,7 +11,7 @@ import { playDays, levelOfClub, payrollOf, overall, toDisplay, ageOn, CONFIG } f
 // P-09: Schalter alle auf „alt“ (technische Prüfung E50)
 if (process.env.P09_ALT === '1') CONFIG.p09AllOld();
 // P-09 Feinschliff: P09_FEIN_ALT=1 schaltet nur F1–F6 ab (Vergleich mit dem Stand `sicherung/p09-stand-2026-12-09`)
-if (process.env.P09_FEIN_ALT === '1') for (const k of ['F1', 'F2', 'F3', 'F4', 'F5', 'F6'] as const) CONFIG.P09[k] = false;
+if (process.env.P09_FEIN_ALT === '1') for (const k of ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'B7'] as const) CONFIG.P09[k] = false;
 
 const BASIS = new URL('./kennzahlen-basis.json', import.meta.url);
 type Row = { key: string; label: string; value: number; digits: number; range?: [number, number] };

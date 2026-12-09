@@ -15,10 +15,11 @@ import { stressTest } from './lead/stress.ts';
 import { bestRanks, finalGoals } from './lead/goal.ts';
 import { planDates } from './lead/squad.ts';
 import { estimate } from './lead/knowledge.ts';
-import { aiInvest } from './lead/invest.ts';
+import { aiInvest, investAdvice, REVENUE_AREAS, type RevenueArea } from './lead/invest.ts';
 import { holderShare } from './lead/stress.ts';
 import { replanGuide } from './lead/points.ts';
 import { successBonusValue } from './market/valuation.ts';
+import { leadLog } from './lead/log.ts';
 import { E, PLAN, DEBT, BUDGET_PLAN, CALC, MARKET_VALUE, BACKER, INVEST, AI_MONEY } from './config/economy.ts';
 import { marketValue } from './marketValue.ts';
 import { book, bookExpense, EXPENSE, INCOME, revenueOf, sumDetails, type LedgerCategory } from './ledger.ts';
@@ -490,7 +491,16 @@ export function evaluateSeason(world: World): World {
   });
   // Sponsoren-Boni (Playoffs, Platzierung, Zuschauer) und fehlende Pflichttermine
   const sp = sponsorSeasonEnd({ ...world, clubs }, reached);
-  return { ...sp.world, clubs: sp.world.clubs.map((c) => (sp.bonus.get(c.id) ? book(c, monthKey(world.date), 'sponsors', sp.bonus.get(c.id)!, 'bonus') : c)) };
+  let out: World = { ...sp.world, clubs: sp.world.clubs.map((c) => (sp.bonus.get(c.id) ? book(c, monthKey(world.date), 'sponsors', sp.bonus.get(c.id)!, 'bonus') : c)) };
+  // P-09 Baustein 7: Meister- bzw. Finalprämie des Manager-Vereins im Vereinsleben (Feed)
+  for (const c of out.clubs.filter(isHuman)) {
+    const comp = compOf(world, c.id);
+    if (!P09.F5 || !comp) continue;
+    const champ = comp.champion === c.id, fin = reached(c.id, 'Finale');
+    const paid = world.players.reduce((t, p) => t + (p.contract?.clubId === c.id ? (fin ? p.contract.bonus.final ?? 0 : 0) + (champ ? p.contract.bonus.title ?? 0 : 0) : 0), 0);
+    if (paid > 0) out = leadLog(out, c.id, 'meisterpraemie', champ ? 'Meisterprämie ausgezahlt' : 'Finalprämie ausgezahlt', `Die Mannschaft erhält ${fmtK(paid)} an Erfolgsprämien.`);
+  }
+  return out;
 }
 
 export interface ForecastMonth { month: string; income: number; expense: number; balance: number; actual: boolean }
@@ -558,3 +568,12 @@ export function seasonEndDebt(world: World, season: number): World {
   return backerSeason(addNews({ ...world, clubs, fired }, news));
 }
 
+
+/** K-12 (Baustein 7): Einschätzungen des Geschäftsführers je Ertragsbereich (nächste Stufe), Grundlage wie in der Sommerplanung */
+export function investAdviceAll(world: World, clubId: string): { area: RevenueArea; to: string; low: number; high: number }[] {
+  const club = clubOf(world, clubId);
+  if (!club) return [];
+  const inc = expectedIncome(world, withStartPrices(world, club));
+  const base = { tickets: inc.matchday * 0.7, sponsors: inc.sponsors, shop: expectedShopSeason(world, club), fanBase: club.fanBase, holderShare: holderShare(club) };
+  return REVENUE_AREAS.flatMap((area) => { const a = investAdvice(world, club, base, area); return a ? [{ area, ...a }] : []; });
+}

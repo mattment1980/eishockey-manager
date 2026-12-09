@@ -15,7 +15,7 @@ import { aiBusinessChoice } from '../business/ai.ts';
 import { salesPerSeason, marketingCost, fanCarePerSeason, mediaTeamCost, mediaOwnIncome, outletsMonth } from '../business/costs.ts';
 import { salesSeasonT, salesSingleT, salesBusinessT, marketingImageT, marketingShopT, marketingFanbaseT, fancareMoodT } from '../business/stages.ts';
 import { stance } from './character.ts';
-import { estimate } from './knowledge.ts';
+import { estimate, knowledgeSd } from './knowledge.ts';
 
 const UP3: Record<string, string[]> = { office: ['low', 'normal', 'high'], media: ['none', 'small', 'pro'], city: ['none', 'small', 'flagship'], online: ['none', 'basic', 'pro'] };
 
@@ -96,3 +96,24 @@ export function aiInvest(world: World, club: Club, b: InvestBase): ClubBusiness 
   return next;
 }
 
+
+export type RevenueArea = 'sales' | 'marketing' | 'fans' | 'media' | 'city' | 'online';
+export const REVENUE_AREAS: RevenueArea[] = ['sales', 'marketing', 'fans', 'media', 'city', 'online'];
+
+/**
+ * K-12 (Baustein 7): Einschätzung des Geschäftsführers zur nächsten Stufe eines Ertragsbereichs – Mehrertrag (unscharf, E16) gegen
+ * Mehrkosten je Saison, als Spanne. Dieselbe Rechnung wie die Investitionswahl der KI (`aiInvest`).
+ */
+export function investAdvice(world: World, club: Club, b: InvestBase, area: RevenueArea): { to: string; low: number; high: number } | null {
+  const cur = bizOf(club);
+  const ladder = area === 'media' ? UP3.media : area === 'city' ? UP3.city : area === 'online' ? UP3.online : UP3.office;
+  const now = area === 'media' ? cur.media : area === 'city' ? cur.shops.city : area === 'online' ? cur.shops.online : cur.office[area];
+  const i = Math.max(0, ladder.indexOf(now));
+  if (i >= ladder.length - 1) return null;
+  const patience = club.lead ? stance(club).patience : 4;
+  const truth = stepGain(world, club, area, ladder[i], ladder[i + 1], b, patience);
+  const gain = estimate(world, club.id, 'income', `invest:${area}:${ladder[i + 1]}`, truth);
+  const sd = knowledgeSd(world, club.id, 'income');
+  const cost = stepCost(world, club, area, ladder[i], ladder[i + 1]);
+  return { to: ladder[i + 1], low: gain * (1 - sd * 1.7) - cost, high: gain * (1 + sd * 1.7) - cost };
+}

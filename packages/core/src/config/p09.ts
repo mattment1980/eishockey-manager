@@ -47,6 +47,8 @@ export const P09 = {
   F4: true,
   /** F5 (O-30): Final- und Meisterprämie in Verträgen; Spieler werten sie mit Erfolgschance × Abschlag, die KI bietet sie mit Einmalgeld ab Ziel Halbfinale. */
   F5: true,
+  /** Baustein 7 (E17, E29, E49): Oberfläche Wissen, Krisenschritte des Managers, Ereignisse der Vereinsführung im Vereinsleben und Feed. */
+  B7: true,
   /** F6 (Bauvermerk 28): Tausch im Sommer (`summerUpgrades`, W-13) kostet 80 % Abfindung und etwas Glaubwürdigkeit statt 50 % ohne Rufschaden. */
   F6: true,
 };

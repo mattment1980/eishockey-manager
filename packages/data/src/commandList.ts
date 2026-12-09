@@ -22,7 +22,7 @@ import {
   resolvePending, resolveSite, runAuction, scheduleTest, sellSeasonTickets, sendDown, setActionSponsor, setBreadth, setBusiness, setCateringMode, setEquipment, setFocus,
   setGroupPlan, setHelpers, setHousing, setInjuryPlay, setMatchdayAction, setMatchplan, setPlan, setScoutRegion, setSeasonPlan, setSeasonTicketTerms, setSponsorPolicy,
   setStadiumOptions, setStaffLeave, setTermine, setTicketPrices, setTraining, setYouthKeep, signYouth, startRetrain, submitOffer, tempUp, toggleImportRelease,
-  toggleScoutLeague, toggleWatch, updateSearch, withdrawOffer, clubOf, mothballVenue, reopenVenue, mothballAcademy, reopenAcademy, emergencyRelease } from '@ehm/core';
+  toggleScoutLeague, toggleWatch, updateSearch, withdrawOffer, clubOf, mothballVenue, reopenVenue, mothballAcademy, reopenAcademy, emergencyRelease, crisisWaiver, savingsProgram, leadLog } from '@ehm/core';
 import type { World } from '@ehm/schema';
 import { recommend } from './academy.ts';
 
@@ -62,8 +62,12 @@ export const COMMANDS = {
   resolveSite, markSiteNotice, markTryoutSeen, answerAgent,
   // ── Geschäft
   orderVenueBuild, setSeasonPlan, askBacker, setBusiness, acceptOffer, rejectOffer, negotiateOffer, setSponsorPolicy, setTicketPrices, setStadiumOptions,
-  setCateringMode, setMatchdayAction, setActionSponsor, mothballVenue, reopenVenue,
+  setCateringMode, setMatchdayAction, setActionSponsor, reopenVenue,
+  // P-09 Baustein 7: Stilllegen erscheint im Vereinsleben
+  mothballVenue: (w: World, clubId: string, key: Parameters<typeof mothballVenue>[2], levels?: number) => { const r = mothballVenue(w, clubId, key, levels); return r.error ? r : { ...r, world: leadLog(r.world, clubId, 'stilllegung', 'Teil der Halle stillgelegt') }; },
   emergencyRelease: (w: World, clubId: string, playerId: string, forced?: boolean) => (ownsPlayer(w, clubId, playerId) ? emergencyRelease(w, clubId, playerId, !!forced) : refuse(w)),
+  crisisWaiver: (w: World, clubId: string) => crisisWaiver(w, clubId),
+  savingsProgram: (w: World, clubId: string) => savingsProgram(w, clubId),
   // ── Sommer
   releaseYouth: ownPlayer(releaseYouth),
   signYouth: ownPlayer((w: World, playerId: string) => signYouth(w, playerId)),
@@ -82,7 +86,8 @@ export const COMMANDS = {
   setStaffLeave: ownStaff(setStaffLeave),
   chooseCaptain, toggleImportRelease, readAwayPost,
   // ── Nachwuchs
-  orderBuild, setHousing, setEquipment, setHelpers, mothballAcademy, reopenAcademy,
+  orderBuild, setHousing, setEquipment, setHelpers, reopenAcademy,
+  mothballAcademy: (w: World, clubId: string, kind: 'rink' | 'center') => { const r = mothballAcademy(w, clubId, kind); return r.error ? r : { ...r, world: leadLog(r.world, clubId, 'stilllegung', 'Teil der Akademie stillgelegt') }; },
   tempUp: ownPlayer(tempUp),
   sendDown: ownPlayer(sendDown),
   extendUp: ownPlayer(extendUp),

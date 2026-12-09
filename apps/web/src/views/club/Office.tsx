@@ -1,8 +1,9 @@
 import type { BizLevel, Club, ClubBusiness, World } from '@ehm/schema';
+import { useMemo } from 'react';
 import {
   salesPerSeason, marketingCost, fanCarePerSeason, adminPerSeason, mediaTeamCost, mediaOwnIncome, expectedShopSeason, expectedTravel, tripOf,
   equipmentPerSeason, securityCost, businessManager, bizOf, gmAmp, keeperAmp, fixturesOfClub, formatDate,
-  BIZ_LEVEL_LABEL, TRAVEL_LABEL, MEDIA_LABEL, CITY_SHOP_LABEL, ONLINE_SHOP_LABEL, KIT_LABEL, DEPT_LABEL, ST, STAFF_ROLE_LABEL, type BusinessPatch, clubOf } from '@ehm/core';
+  BIZ_LEVEL_LABEL, TRAVEL_LABEL, MEDIA_LABEL, CITY_SHOP_LABEL, ONLINE_SHOP_LABEL, KIT_LABEL, DEPT_LABEL, ST, STAFF_ROLE_LABEL, type BusinessPatch, clubOf, CONFIG, investAdviceAll } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { euro } from '../../labels.ts';
 import { Scene } from '../../components/Scene.tsx';
@@ -51,6 +52,24 @@ const DEPT_TEXT: Record<'sales' | 'marketing' | 'fans' | 'admin', Record<BizLeve
   },
 };
 
+/** K-12 (P-09 Baustein 7): Einschätzung des Geschäftsführers zur nächsten Stufe je Ertragsbereich – als Spanne, je Saison */
+const ADVICE_LABEL: Record<string, string> = { sales: 'Vertrieb', marketing: 'Marketing', fans: 'Fanbetreuung', media: 'Medienteam', city: 'Laden in der Stadt', online: 'Online-Shop' };
+function InvestAdvice() {
+  const { world, club } = useStore();
+  const list = useMemo(() => (club && CONFIG.P09.B5 ? investAdviceAll(world, club.id) : []), [world, club]);
+  if (!list.length) return null;
+  const k = (v: number) => euro(Math.round(v / 1000) * 1000);
+  const say = (a: (typeof list)[number]) => a.low > 0 ? `bringt etwa ${k(a.low)} bis ${k(a.high)} mehr, als sie kostet`
+    : a.high < 0 ? `kostet etwa ${k(-a.high)} bis ${k(-a.low)} mehr, als sie bringt` : 'könnte sich knapp tragen – schwer zu sagen';
+  return (
+    <details className="small" data-tour="loc-advice">
+      <summary>Einschätzung des Geschäftsführers: nächste Stufe je Bereich (je Saison)</summary>
+      <ul>{list.map((a) => <li key={a.area}><b>{ADVICE_LABEL[a.area]}</b>: {say(a)}</li>)}</ul>
+      <p className="muted">Schätzungen – je besser der Geschäftsführer, desto enger die Spanne. Fanbasis-Wirkungen sind über einige Jahre gerechnet.</p>
+    </details>
+  );
+}
+
 /** Geschäftsstelle: vier Abteilungen (S-02b) */
 export function OfficeCard() {
   const { world, club, setBusiness } = useStore();
@@ -78,6 +97,7 @@ export function OfficeCard() {
         {gm ? `Geschäftsführer ${gm.staff.firstName} ${gm.staff.lastName} (Vermarktung ${gm.skill}) ${amp >= 1.15 ? 'holt aus allen Abteilungen spürbar mehr heraus' : amp >= 0.95 ? 'führt die Abteilungen solide' : 'holt aus den Abteilungen wenig heraus'}.`
           : `Ohne ${STAFF_ROLE_LABEL.manager} bringen die Abteilungen weniger – einstellen unter Staff › Markt.`}
       </p>
+      <InvestAdvice />
       {(['sales', 'marketing', 'fans', 'admin'] as const).map((d) => (
         <Choice key={d} label={DEPT_LABEL[d]} tip={tips[d]} value={b.office[d]} options={LV} labels={BIZ_LEVEL_LABEL}
           cost={cost[d]} effect={(l) => DEPT_TEXT[d][l]} onPick={(l) => setBusiness({ office: { [d]: l } } as BusinessPatch)} />

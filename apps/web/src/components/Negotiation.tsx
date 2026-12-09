@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { Player, Terms, Perks, PromiseType, Contract } from '@ehm/schema';
 import {
-  marketSalary, homegrownDiscount, expectedRole, offerUtility, perkCost, availability, marketInfo, formatDate, ageOn,
+  perceivedDemand, homegrownDiscount, expectedRole, offerUtility, perkCost, availability, marketInfo, formatDate, ageOn,
   PERK_COST, PERK_LABEL, ROLE_LABEL, PROMISE_LABEL, type OfferResponse, leagueOutlook, leaguesOfLevel, levelOfClub, relegationDanger,
 } from '@ehm/core';
 import { useStore } from '../store.tsx';
@@ -16,7 +16,8 @@ function defaultTerms(world: ReturnType<typeof useStore>['world'], p: Player, cl
   const imp = !p.nationalities.includes('DE');
   const age = ageOn(p.birthDate, world.date);
   return {
-    salary: Math.round((marketSalary(world, p) * (1 - homegrownDiscount(world, p, clubId))) / 1000) * 1000,
+    // K-12: Vorschlag aus der Forderung, wie der Verein sie kennt (fremde Spieler unscharf nach Scouts und Sportdirektor)
+    salary: Math.round((perceivedDemand(world, clubId, p).mid * (1 - homegrownDiscount(world, p, clubId))) / 1000) * 1000,
     years: age >= 31 ? 1 : 2,
     role: expectedRole(world, p),
     perks: imp ? { housing: 1, car: 1, flights: 1, family: 0, extras: 0 } : { housing: 0, car: 0, flights: 0, family: 0, extras: 0 },
@@ -44,7 +45,8 @@ export function Negotiation({ player, onClose }: { player: Player; onClose: () =
   const [t, setT] = useState<Terms>(() => info?.myOffer?.terms ?? defaultTerms(world, player, club?.id ?? ''));
   const [resp, setResp] = useState<OfferResponse | null>(null);
   const av = club ? availability(world, player, club.id) : null;
-  const exp = marketSalary(world, player);
+  const known = perceivedDemand(world, club?.id ?? '', player);
+  const exp = known.mid;
   const u = useMemo(() => (club && av?.ok ? offerUtility(world, player, club.id, t, av.forSeason) : 0), [world, player, club, t, av]);
   if (!club || !av) return null;
   const v = verdict(u);
@@ -73,7 +75,7 @@ export function Negotiation({ player, onClose }: { player: Player; onClose: () =
         ) : (
           <>
             <div className="nego-info small">
-              <span>Gehaltsvorstellung laut Berater: <b>ca. {euro(exp)}</b></span>
+              <span data-tip="Wie genau ihr die Forderung kennt, hängt an euren Scouts und am Sportdirektor – bei eigenen Spielern wisst ihr es genau">Gehaltsvorstellung laut Berater: <b>{known.sure ? `ca. ${euro(exp)}` : `etwa ${euro(Math.round(known.low / 1000) * 1000)} bis ${euro(Math.round(known.high / 1000) * 1000)}`}</b></span>
               <span>Erwartete Rolle: <b>{ROLE_LABEL[expectedRole(world, player)]}</b></span>
               {info && <span>Interessenten: <b>{info.interested}</b>{info.topClub ? ' (darunter ein Topclub)' : ''}{info.decideBy ? ` · Entscheidung bis ${formatDate(info.decideBy)}` : ''}</span>}
               {info?.tendency.text && <span>{info.tendency.text}</span>}

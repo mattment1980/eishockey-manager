@@ -33,6 +33,7 @@ import { mothballAcademy } from '../academy.ts';
 import { ROOMS } from '../config/venue.ts';
 import { levelOfClub } from '../leagues.ts';
 import { trustResetMonth } from './trust.ts';
+import { leadLog } from './log.ts';
 
 /** Anteil der Saison, der noch aussteht (August = ganze Saison, Juli = nichts) */
 export function seasonLeft(date: string): number {
@@ -79,6 +80,7 @@ export function emergencyRelease(world: World, clubId: string, playerId: string,
   w = { ...w, market: { ...w.market, credibility: { ...w.market.credibility, [clubId]: Math.max(0, cred) } } };
   const text = `${forced ? 'Erzwungene' : 'Einvernehmliche'} Vertragsauflösung: ${club.name} trennt sich von ${name} (Abfindung ${Math.round(fee / 1000)} T€).`;
   w = addNews(w, isHuman(club) ? [myNews(world.date, text, 'finance.crisis')] : [{ date: world.date, kind: 'info', mine: false, topic: 'market.league', text }]);
+  w = leadLog(w, clubId, 'aufloesung', `Vertrag mit ${name} aufgelöst`, text);
   return { world: refreshLineup(w, clubId), agreed: true };
 }
 
@@ -156,6 +158,10 @@ export function leadMonth(world: World): World {
         // E31 (5): Wer den Verein in Probleme gebracht hat, verliert beim Eintritt in Stufe 2 Vertrauen (Baustein 4)
         boardConfidence: P09.B4 && stage >= 2 && prev < 2 ? Math.max(0, c.boardConfidence - LEAD.TRUST_ENTER_STAGE2) : c.boardConfidence }));
       if (isHuman(club) && stage >= 1 && stage > prev) news.push(myNews(w.date, STAGE_TEXT[stage] ?? '', 'finance.crisis'));
+      // Baustein 7: Vereinsleben und Feed des Manager-Vereins
+      if (stage === 3 && prev < 3) w = leadLog(w, club.id, 'notlage', 'Finanznot: Der Verein prüft Vertragsauflösungen');
+      else if (stage === 2 && prev < 2) w = leadLog(w, club.id, 'krise', 'Krisensitzung im Vorstand');
+      else if (stage === 0 && prev >= 2) w = leadLog(w, club.id, 'entwarnung', 'Entwarnung: Die Finanzen sind wieder im Plan');
       // E40f: Die Zeitung meldet eine Eskalation erst ab Stufe 3
       else if (!isHuman(club) && stage === 3 && prev < 3) news.push({ date: w.date, kind: 'info', mine: false, topic: 'other', text: `${club.name} steckt in der Finanznot – der Verein prüft Vertragsauflösungen.` });
     }
