@@ -3,6 +3,46 @@ import { budgetOverview, seasonCalc, ASSUMPTION_LABEL, DEBT, type PlanAssumption
 import { useStore } from '../../store.tsx';
 import { euro } from '../../labels.ts';
 import { BackerCard } from './Backers.tsx';
+import { boardCharacter, patienceLabel, riskLabel, TASK_LABEL, GOAL_LABEL, CONFIG } from '@ehm/core';
+
+/** P-09 E10 (E49): Notausgang in der Notlage – Verträge auflösen, verhandelt oder erzwungen */
+function EmergencyExit() {
+  const { world, club, emergencyRelease } = useStore();
+  if (!club?.lead || club.lead.stage < 3 || club.finances.balance >= 0 || !CONFIG.P09.B2) return null;
+  const roster = world.players.filter((p) => p.contract?.clubId === club.id).sort((a, b) => b.contract!.salary - a.contract!.salary).slice(0, 8);
+  return (
+    <div className="card small" data-tour="fin-exit">
+      <h3>Notausgang</h3>
+      <p className="muted">Notlage: Der Vorstand erlaubt Vertragsauflösungen in der Saison. Verhandelt kostet die Hälfte des Restgehalts, wenn der Spieler zustimmt; erzwungen kostet mehr und schadet dem Ruf bei Spielern über Jahre.</p>
+      {roster.map((p) => (
+        <div key={p.id} className="row-between">
+          <span>{p.firstName} {p.lastName} · {euro(p.contract!.salary)}/Saison bis {p.contract!.untilSeason + 1}</span>
+          <span className="sp-actions"><button className="btn small" onClick={() => emergencyRelease(p.id, false)}>verhandeln</button><button className="btn small" onClick={() => emergencyRelease(p.id, true)}>erzwingen</button></span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** P-09 (E49): Maßstab des Vorstands – Polster-Ziel und Tilgungspfad, Saisonziel (vorläufig/endgültig), Auftrag, Charakter */
+function BoardView() {
+  const { club } = useStore();
+  const L = club?.lead;
+  if (!club || !L || !CONFIG.P09.B2) return null;
+  const ch = boardCharacter(club);
+  const stage = ['im Plan', 'Warnung', 'Krise', 'Notlage', 'Sanierungsfall'][L.stage];
+  return (
+    <div className="st-row small" data-tour="fin-board">
+      <p>
+        <b>Vorstand</b> ({patienceLabel(ch.patience)}, {riskLabel(ch.risk)}): Polster zum Saisonende {euro(L.lower)} bis {euro(L.upper)}
+        {L.path != null ? <> · Tilgungspfad: Konto Saisonende mindestens {euro(L.path)}</> : null}
+        {' · '}Lage: <b>{stage}</b>
+        {' · '}Saisonziel {GOAL_LABEL[club.seasonGoal ?? 'survival']} ({L.goalFinal ? 'endgültig' : 'vorläufig bis Ende August'})
+        {L.task && L.task.season === club.lead!.season ? <> · Auftrag: {TASK_LABEL[L.task.id]}</> : null}
+      </p>
+    </div>
+  );
+}
 
 const mio = (v: number) => `${(v / 1e6).toFixed(2).replace('.', ',')} Mio €`;
 
@@ -253,6 +293,8 @@ function SeasonCalc({ ov }: { ov: ReturnType<typeof budgetOverview> }) {
         <div className="kpi"><span>Hochrechnung</span><strong className={ov.projection < 0 ? 'loss' : 'win'}>{SIGNED(ov.projection)}</strong></div>
         <div className="kpi"><span>Konto Saisonende</span><strong className={ov.endBalance < 0 ? 'loss' : ''}>{euro(ov.endBalance)}</strong></div>
       </div>
+      {club && <BoardView />}
+      {club && <EmergencyExit />}
       <table className="stats calc-table">
         <thead><tr><th>Position</th><th>Plan</th><th>Ist</th><th>Hochrechnung</th></tr></thead>
         <tbody>

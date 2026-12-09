@@ -32,6 +32,7 @@ import { mothballVenue, activeLevel } from '../venue/mothball.ts';
 import { mothballAcademy } from '../academy.ts';
 import { ROOMS } from '../config/venue.ts';
 import { levelOfClub } from '../leagues.ts';
+import { trustResetMonth } from './trust.ts';
 
 /** Anteil der Saison, der noch aussteht (August = ganze Saison, Juli = nichts) */
 export function seasonLeft(date: string): number {
@@ -65,15 +66,19 @@ export function emergencyRelease(world: World, clubId: string, playerId: string,
   if (!P09.B2 || !club || !p || p.contract?.clubId !== clubId) return { world, error: 'Nicht möglich.' };
   if ((club.lead?.stage ?? 0) < 3 || club.finances.balance >= 0) return { world, error: 'Vertragsauflösungen in der Saison gibt es nur in der Notlage: Hochrechnung unter der Kreditlinie und Konto im Minus.' };
   const agreed = !forced && hash01(`notausgang:${p.id}:${world.date.slice(0, 7)}`) < terminationChance(world, p);
+  const name = `${p.firstName} ${p.lastName}`;
   if (!forced && !agreed) {
     const cred = (world.market.credibility[clubId] ?? UTILITY.CREDIBILITY_START) - LEAD.CRED_NEGOTIATED / 2;
-    return { world: { ...world, market: { ...world.market, credibility: { ...world.market.credibility, [clubId]: Math.max(0, cred) } } }, agreed: false };
+    const w0 = { ...world, market: { ...world.market, credibility: { ...world.market.credibility, [clubId]: Math.max(0, cred) } } };
+    return { world: isHuman(club) ? addNews(w0, [myNews(world.date, `${name} lehnt eine Auflösung seines Vertrags ab. Bleibt nur der erzwungene Weg – teurer und schlecht für den Ruf.`, 'finance.crisis')]) : w0, agreed: false };
   }
   const fee = Math.round((pctLeft(world, p) * (forced ? LEAD.RELEASE_FEE_FORCED : LEAD.RELEASE_FEE_NEGOTIATED)) / 1000) * 1000;
   let w = bookExpense(world, clubId, 'salaries', fee, 'release');
   w = { ...w, players: w.players.map((x) => (x.id === playerId ? { ...x, contract: null } : x)) };
   const cred = (w.market.credibility[clubId] ?? UTILITY.CREDIBILITY_START) - (forced ? LEAD.CRED_FORCED : LEAD.CRED_NEGOTIATED);
   w = { ...w, market: { ...w.market, credibility: { ...w.market.credibility, [clubId]: Math.max(0, cred) } } };
+  const text = `${forced ? 'Erzwungene' : 'Einvernehmliche'} Vertragsauflösung: ${club.name} trennt sich von ${name} (Abfindung ${Math.round(fee / 1000)} T€).`;
+  w = addNews(w, isHuman(club) ? [myNews(world.date, text, 'finance.crisis')] : [{ date: world.date, kind: 'info', mine: false, topic: 'market.league', text }]);
   return { world: refreshLineup(w, clubId), agreed: true };
 }
 
@@ -117,7 +122,7 @@ function aiMothballCrisis(world: World, club: Club): World {
  */
 export function leadMonth(world: World): World {
   if (!P09.B2) return world;
-  let w = world;
+  let w = trustResetMonth(world);
   const news: News[] = [];
   for (const c0 of world.clubs) {
     if (!c0.matchplan || !c0.lead) continue;
@@ -129,6 +134,8 @@ export function leadMonth(world: World): World {
         // E31 (5): Wer den Verein in Probleme gebracht hat, verliert beim Eintritt in Stufe 2 Vertrauen (Baustein 4)
         boardConfidence: P09.B4 && stage >= 2 && prev < 2 ? Math.max(0, c.boardConfidence - LEAD.TRUST_ENTER_STAGE2) : c.boardConfidence }));
       if (isHuman(club) && stage >= 1 && stage > prev) news.push(myNews(w.date, STAGE_TEXT[stage] ?? '', 'finance.crisis'));
+      // E40f: Die Zeitung meldet eine Eskalation erst ab Stufe 3
+      else if (!isHuman(club) && stage === 3 && prev < 3) news.push({ date: w.date, kind: 'info', mine: false, topic: 'other', text: `${club.name} steckt in der Finanznot – der Verein prüft Vertragsauflösungen.` });
     }
     if (club.controller.type === 'ai') {
       if (stage >= 2 && prev < 2 && boardCharacter(club).patience <= 4) w = aiMothballCrisis(w, clubOf(w, club.id)!);

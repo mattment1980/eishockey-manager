@@ -141,7 +141,7 @@ function planLead(world: World, c: Club, cp: Club, inc: ReturnType<typeof expect
     state: {
       season: world.season, lower: st.lower, upper: st.upper, floor: st.floor, seasonRisk: st.seasonRisk, structRisk: st.structRisk, path, planEnd,
       oneOff: Math.round(oneOff), stage: prev?.stage ?? 0, stageSince: prev?.stageSince ?? null, goalFinal: false, goalShift: 0,
-      guide: prev?.guide ?? { horizon: 1, pay: 0, hedge: 1, depth: 1 }, task: prev?.task ?? null, lowMonths: prev?.lowMonths ?? 0,
+      guide: prev?.guide ?? { horizon: 1, pay: 0, hedge: 1, depth: 1 }, task: prev?.task ?? null, claim: prev?.claim ?? null, gapYears: prev?.gapYears ?? 0, lowMonths: prev?.lowMonths ?? 0,
       dates: null, requests: 0, newcomer: false,
     },
   };

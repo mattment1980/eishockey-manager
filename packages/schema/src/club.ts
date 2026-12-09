@@ -111,7 +111,10 @@ export const ClubLeadSchema = z.object({
   /** Leitlinien (E12): Zeithorizont (jetzt · ausgewogen · Zukunft), Zahlungsbereitschaft, Absicherung (fest · normal · flexibel), Kaderbreite */
   guide: z.object({ horizon: Step3.default(1), pay: Step3.default(0), hedge: Step3.default(1), depth: Step3.default(1) }).default({}),
   /** Auftrag des Vorstands (E6, E34, E44) für die Saison, Ergebnis nach der Saisonbilanz */
-  task: z.object({ id: z.string(), season: z.number().int() }).nullable().default(null),
+  task: z.object({ id: z.string(), season: z.number().int(), base: z.number().default(0) }).nullable().default(null),
+  /** Anspruch (E4): Platz in der Pyramide über alle Ligen (1 = bester Verein), passt sich über etwa zehn Jahre an; Jahre mit Planung darunter */
+  claim: z.number().nullable().default(null),
+  gapYears: z.number().int().default(0),
   /** Monate in Folge mit Vertrauen unter der Schwelle des Zurücksetzers (E31, E33) */
   lowMonths: z.number().int().default(0),
   /** nächste Planungstermine dieser Saison (E14): Herbst-, Winterprüfung, Vorplanung (ISO-Datum) */

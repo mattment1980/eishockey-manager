@@ -8,6 +8,10 @@ import type { Club, Player, World } from '@ehm/schema';
 import { autoMatchplan, teamStrength } from '../lineup.ts';
 import { homeNation, rulesOf } from '../leagues.ts';
 import { rosterOf } from '../update.ts';
+import { isHuman } from '../managers.ts';
+import { addNews, myNews } from '../news.ts';
+
+const GOAL_TEXT: Record<Goal, string> = { survival: 'Klassenerhalt', prePlayoffs: 'Pre-Playoffs', quarterfinal: 'Viertelfinale', semifinal: 'Halbfinale', title: 'Meisterschaft' };
 
 const ORDER = ['survival', 'prePlayoffs', 'quarterfinal', 'semifinal', 'title'] as const;
 export type Goal = (typeof ORDER)[number];
@@ -16,8 +20,14 @@ export type Goal = (typeof ORDER)[number];
 export function bestStrength(world: World, clubId: string, byId?: Map<string, Player>): number {
   const roster = rosterOf(world, clubId);
   if (!roster.length) return 0;
-  const plan = autoMatchplan(roster, { countryCode: homeNation(world, clubId), importSlotsGame: rulesOf(world, clubId).importSlotsGame });
-  return teamStrength(plan, byId ?? new Map(roster.map((p) => [p.id, p])));
+  const map = byId ?? new Map(roster.map((p) => [p.id, p]));
+  try {
+    return teamStrength(autoMatchplan(roster, { countryCode: homeNation(world, clubId), importSlotsGame: rulesOf(world, clubId).importSlotsGame }), map);
+  } catch {
+    // Kader zu klein für eine vollständige Aufstellung (Sommerpause): eingestellte Aufstellung, sonst 0
+    const plan = world.clubs.find((c) => c.id === clubId)?.matchplan;
+    try { return plan ? teamStrength(plan, map) : 0; } catch { return 0; }
+  }
 }
 
 /** Saisonziel aus dem Rang in der eigenen Liga */
@@ -40,7 +50,7 @@ export function finalGoals(world: World): World {
   const playing = world.clubs.filter((c) => c.matchplan && c.lead && !c.lead.goalFinal);
   if (!playing.length) return world;
   const ranks = bestRanks(world, world.clubs.filter((c) => c.matchplan));
-  return {
+  const out: World = {
     ...world,
     clubs: world.clubs.map((c) => {
       if (!c.matchplan || !c.lead || c.lead.goalFinal) return c;
@@ -48,4 +58,8 @@ export function finalGoals(world: World): World {
       return { ...c, seasonGoal: goal, lead: { ...c.lead, goalFinal: true } };
     }),
   };
+  // Meldung an den Manager: das endgültige Ziel (E49)
+  const news = out.clubs.filter((c) => isHuman(c) && c.lead?.goalFinal && playing.some((p) => p.id === c.id))
+    .map((c) => myNews(out.date, `Der Kader steht: Der Vorstand legt das Saisonziel endgültig fest – ${GOAL_TEXT[c.seasonGoal ?? 'survival']}.`, 'summer'));
+  return addNews(out, news);
 }

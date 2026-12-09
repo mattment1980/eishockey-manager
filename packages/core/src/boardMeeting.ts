@@ -39,6 +39,8 @@ const upd = (world: World, clubId: string, f: (b: ClubSummer['board']) => ClubSu
 /** Pakete, die der Vorstand anbietet */
 export function boardPackages(world: World, clubId: string): BoardPackage[] {
   const club = clubOf(world, clubId)!;
+  // P-09 E8/E36: „Angriff“ nur mit echtem Geld – das Konto liegt über der Obergrenze des Korridors (Ziel-Polster), kein Zuschuss der Gesellschafter
+  if (P09.B4 && club.lead) return PACKAGES.filter((p) => p.id !== 'attack' || (club.boardConfidence >= BOARD.AMBITION_FROM && club.finances.balance > club.lead!.upper)).map((p) => ({ ...p, grantShare: 0, text: p.id === 'attack' ? 'Der Vorstand gibt Geld über dem Polster frei – dafür soll es eine Runde weiter gehen.' : p.text }));
   return PACKAGES.filter((p) => p.id !== 'attack' || club.boardConfidence >= BOARD.AMBITION_FROM);
 }
 

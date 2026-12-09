@@ -1,5 +1,6 @@
 import { comp } from './helpers.ts';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, onTestFinished } from 'vitest';
+import { CONFIG } from '@ehm/core';
 import type { World } from '@ehm/schema';
 import { WorldSchema } from '@ehm/schema';
 import {
@@ -133,7 +134,10 @@ describe('Sommer 2: Saisonfinale, Vorstand, Medientag, Trainingslager', async ()
     expect(after.archive.at(-1)!.awards.length).toBeGreaterThanOrEqual(12);
   });
 
+  // alte Regel (Zuschuss der Gesellschafter bei „Angriff“) – mit P-09 E8/E36 entfallen; geprüft mit Schalter „alt“
   it('Vorstand: Pakete je Vertrauen, Angriff hebt Ziel und bringt Zuschuss; Ultimatum', () => {
+    CONFIG.P09.B4 = false;
+    onTestFinished(() => { CONFIG.P09.B4 = true; });
     const conf = (w: World, v: number): World => ({ ...w, clubs: w.clubs.map((c) => (c.id === me ? { ...c, boardConfidence: v } : c)) });
     let w = toPhase(base, 'review');
     expect(core.boardPackages(conf(w, 30), me).map((p) => p.id)).not.toContain('attack');

@@ -319,3 +319,54 @@ describe('Baustein 3: Kaderplanung (Rahmen hart, Leitlinien, Anträge, Planungsz
     expect(core.requestRoom({ ...ai, lead: { ...L, stage: 0, lower: 700 } }, 600)).toBe(0);
   });
 });
+
+describe('Baustein 4: Vertrauen, Anspruch, Aufträge, Finanznote', () => {
+  const played = humanSeason();
+  const ai = played.clubs.find((c) => c.matchplan && c.controller.type === 'ai' && c.lead)!;
+
+  it('Anspruch zu Beginn: Rang über alle Vereine (mittlere Lücke 0)', () => {
+    const claims = core.initialClaims(played);
+    const n = played.clubs.filter((c) => c.matchplan).length;
+    expect(claims.size).toBe(n);
+    expect(Math.min(...claims.values())).toBe(1);
+    expect(Math.max(...claims.values())).toBe(n);
+  });
+
+  it('Auftrag: Mindestleistung, ein Abstieg erfüllt nie', () => {
+    const c = { ...ai, seasonGoal: 'quarterfinal' as const, lead: { ...ai.lead!, task: { id: 'goalUp', season: played.season, base: 0 } } };
+    expect(core.taskMet(played, c, 3)).toBe(true);
+    expect(core.taskMet(played, c, 2)).toBe(false);
+    const s = { ...c, lead: { ...c.lead, task: { id: 'survival', season: played.season, base: 0 } } };
+    expect(core.taskMet(played, s, -1)).toBe(false);
+    expect(core.taskMet(played, s, 0)).toBe(false); // zwei Stufen unter dem Saisonziel Viertelfinale
+  });
+
+  it('Saisonbilanz: neuer Auftrag unter der Schwelle, keiner darüber', () => {
+    const claims = core.initialClaims(played);
+    const low = core.leadReview(played, ai, 0, 10, claims, 30);
+    const high = core.leadReview(played, ai, 0, 10, claims, 80);
+    expect(low.lead.task).not.toBeNull();
+    expect(high.lead.task).toBeNull();
+  });
+
+  it('Zurücksetzer nur bei KI-Vereinen ohne Geldgeber, nach langer Zeit unter der Schwelle', () => {
+    const trad = played.clubs.find((c) => c.lead && c.controller.type === 'ai' && c.profile === 'tradition');
+    const corp = played.clubs.find((c) => c.lead && c.controller.type === 'ai' && c.profile === 'corporate');
+    const set = (c: typeof ai) => ({ ...c, boardConfidence: 10, lead: { ...c.lead!, lowMonths: CONFIG.LEAD.RESET_MONTHS - 1 } });
+    const w = { ...played, clubs: played.clubs.map((c) => (c.id === trad?.id || c.id === corp?.id ? set(c) : c)) };
+    const r = core.trustResetMonth(w);
+    if (trad) expect(r.clubs.find((c) => c.id === trad.id)!.boardConfidence).toBe(CONFIG.LEAD.RESET_TO);
+    if (corp) expect(r.clubs.find((c) => c.id === corp.id)!.boardConfidence).toBe(10);
+  });
+
+  it('Paket „Angriff“ nur mit Konto über der Obergrenze, ohne Zuschuss', () => {
+    const me = played.clubs.find((c) => c.controller.type === 'human')!;
+    const rich = { ...me, boardConfidence: 90, finances: { ...me.finances, balance: 1e9 }, lead: { ...(me.lead ?? ai.lead!), upper: 0 } };
+    const poor = { ...rich, finances: { ...rich.finances, balance: -1 } };
+    const w1 = { ...played, clubs: played.clubs.map((c) => (c.id === me.id ? rich : c)) };
+    const w2 = { ...played, clubs: played.clubs.map((c) => (c.id === me.id ? poor : c)) };
+    const attack = core.boardPackages(w1, me.id).find((p) => p.id === 'attack');
+    expect(attack?.grantShare).toBe(0);
+    expect(core.boardPackages(w2, me.id).some((p) => p.id === 'attack')).toBe(false);
+  });
+});

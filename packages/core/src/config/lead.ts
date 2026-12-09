@@ -70,4 +70,16 @@ export const LEAD = {
   // ── Saisonziel (E35, E42) ──────────────────────────────────────────────────
   /** Monat, mit dessen Abschluss das endgültige Ziel feststeht (Deadline Day 31.08.) */
   GOAL_MONTH: '08',
+
+  // ── Vertrauen, Anspruch, Aufträge (Baustein 4: E4, E6, E31, E33, E34, E37, E44) ─────────────────────────────
+  /** Auftrag des Vorstands, wenn das Vertrauen nach der Saisonbilanz unter dieser Schwelle liegt (über dem Ultimatum 35); erfüllt +, verfehlt − */
+  TASK_BELOW: 45, TASK_WIN: 12, TASK_LOSS: 6,
+  /** Auftrag „Eigengewächse“: so viele eigene Talente in der Aufstellung; „Fanbasis“: so viele Punkte mehr; „Ausbau“: Halle im Schnitt so voll */
+  TASK_HOMEGROWN: 2, TASK_FANBASE: 2, TASK_STADIUM_FILL: 0.95,
+  /** Zurücksetzer (E31, E33): Vertrauen so viele Monate in Folge unter der Schwelle → Wechsel an der Vereinsspitze, Vertrauen auf RESET_TO */
+  RESET_BELOW: 30, RESET_MONTHS: 12, RESET_TO: 50,
+  /** Planungsnote (E4): Planung mehr als PLAN_TOL Plätze der Pyramide unter dem Anspruch kostet je Jahr in Folge PLAN_PER_YEAR (höchstens PLAN_MAX_YEARS Jahre) */
+  PLAN_TOL: 3, PLAN_PER_YEAR: 2, PLAN_MAX_YEARS: 3,
+  /** Anspruch passt sich je Saison um diesen Anteil an den tatsächlichen Platz an (etwa zehn Jahre) */
+  CLAIM_ADAPT: 0.1,
 };

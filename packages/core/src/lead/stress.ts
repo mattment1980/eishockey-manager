@@ -68,5 +68,5 @@ export function stressTest(world: World, club: Club, x: StressInput): Stress {
 /** E30: neu gegründeter Verein – bei der ersten Sommerplanung bekommt er ein Startpolster in Höhe seines Korridors (Untergrenze) */
 export const newcomerLead = (season: number): NonNullable<Club['lead']> => ({
   season, lower: 0, upper: 0, floor: 0, seasonRisk: 0, structRisk: 0, path: null, planEnd: 0, oneOff: 0, stage: 0, stageSince: null,
-  goalFinal: false, goalShift: 0, guide: { horizon: 1, pay: 0, hedge: 1, depth: 1 }, task: null, lowMonths: 0, dates: null, requests: 0, newcomer: true,
+  goalFinal: false, goalShift: 0, guide: { horizon: 1, pay: 0, hedge: 1, depth: 1 }, task: null, claim: null, gapYears: 0, lowMonths: 0, dates: null, requests: 0, newcomer: true,
 });

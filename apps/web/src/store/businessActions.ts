@@ -9,6 +9,8 @@ export interface BusinessActions {
   /** P-09 E21: Stufen einer Anlage stilllegen bzw. wieder öffnen (Gebühr, Wartezeit) */
   mothballVenue: (key: MothballKey, levels?: number) => void;
   reopenVenue: (key: MothballKey, levels?: number) => void;
+  /** P-09 E10: Notausgang – Vertrag in der Notlage auflösen (verhandelt bzw. erzwungen) */
+  emergencyRelease: (playerId: string, forced?: boolean) => void;
   acceptSponsor: (offerId: string) => void;
   rejectSponsor: (offerId: string) => void;
   negotiateSponsor: (offerId: string, ask: { base: number; termine: number; clause?: LeagueClause }) => void;
@@ -36,6 +38,7 @@ export const businessActions = (act: Act): BusinessActions => {
     orderVenueBuild: cmd('orderVenueBuild'),
     mothballVenue: cmd('mothballVenue'),
     reopenVenue: cmd('reopenVenue'),
+    emergencyRelease: cmd('emergencyRelease'),
     setSeasonPlan: cmd('setSeasonPlan'),
     askBacker: cmd('askBacker'),
     setBusiness: cmd('setBusiness'),
