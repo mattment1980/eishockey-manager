@@ -21,6 +21,8 @@ import { CALC, COSTS } from './config/economy.ts';
 import { updateClub, clubOf } from './update.ts';
 import { revenueOf, splitAmount, sumDetails } from './ledger.ts';
 import { isHuman } from './managers.ts';
+import { successBonusValue } from './market/valuation.ts';
+import { P09 } from './config/p09.ts';
 
 export type PlanAssumptions = Pick<SeasonPlan, 'attendance' | 'playoffs' | 'bonus' | 'reserve'>;
 export const DEFAULT_ASSUMPTIONS: PlanAssumptions = { attendance: 'realistic', playoffs: 'none', bonus: 'normal', reserve: 'none' };
@@ -83,7 +85,7 @@ export function seasonCalc(world: World, clubId: string, a: PlanAssumptions, mod
   let bonus = 0;
   for (const p of world.players) {
     if (p.contract?.clubId !== clubId) continue;
-    bonus += p.contract.bonus.perPoint * CALC.PPG[posGroup(p.position)] * games + (quarter ? p.contract.bonus.playoffs : 0);
+    bonus += p.contract.bonus.perPoint * CALC.PPG[posGroup(p.position)] * games + (quarter ? p.contract.bonus.playoffs : 0) + successBonusValue(world, clubId, p.contract.bonus, 1);
   }
   bonus *= CALC.BONUS[a.bonus];
   const fm = fixedMonth(world, club);
@@ -93,7 +95,7 @@ export function seasonCalc(world: World, clubId: string, a: PlanAssumptions, mod
     playoffs: poHome * g.tickets * att * CALC.PLAYOFF_GAME,
     catering: (homes + poHome * CALC.PLAYOFF_GAME) * g.cateringIncome * att,
     merch: shopRev,
-    sponsors: sponsorAnnual(club, world.season) * share * (1 + CALC.SPONSOR_EXTRA),
+    sponsors: sponsorAnnual(club, world.season) * share * (1 + (P09.F3 && club.seasonGoal ? CALC.SPONSOR_EXTRA_BY_GOAL[club.seasonGoal] ?? CALC.SPONSOR_EXTRA : CALC.SPONSOR_EXTRA)),
     media: club.finances.mediaIncome * share,
     subsidy: (hasPatron(club) ? club.backer.grant : 0) * share,
     salaries: -pay.players * share,

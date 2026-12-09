@@ -2,7 +2,7 @@ import type { World, Player, News, Position } from '@ehm/schema';
 import { makeContract, EMPTY_MARKET } from '@ehm/schema';
 import {
   Rng, overall, toDisplay, ageOn, beginSeason, seedChemistry, refreshLineup, standardTerms, contractCost, TARGET,
-  dedupeRosterFaces, PROMOTION, regionOf, restructureFailures, DEBT, AI_MONEY, FREE_AGENTS, releasePlayer, releaseFee, fansChange, MARKET_VALUE, recordDeal, CONFIG, marketSalary, archiveSeason, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium, clubOf, rosterOf, YOUTH, payrollOf, payFactorOf, monthsLeft, nextSeasonOutlook, payrollFor, creditLineOf } from '@ehm/core';
+  dedupeRosterFaces, PROMOTION, regionOf, restructureFailures, DEBT, AI_MONEY, FREE_AGENTS, releasePlayer, releaseFee, fansChange, MARKET_VALUE, recordDeal, CONFIG, marketSalary, archiveSeason, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium, clubOf, rosterOf, YOUTH, payrollOf, payFactorOf, monthsLeft, nextSeasonOutlook, payrollFor, creditLineOf, relegationRelease, forcedReleaseFee } from '@ehm/core';
 import type { Club, League } from '@ehm/schema';
 import { NEWCOMER_CITIES, NEWCOMER_COLORS, NEWCOMER_NICKS, REAL_COMBOS, STRONG_IMPORTS, FRESH_LEVELS } from './leagueSystem.ts';
 import { namesInUse, WorldGenerator, ensureStaff, fitClubsToMoney } from './generator.ts';
@@ -460,6 +460,8 @@ function shedToFrame(t: Transition, w0: World): World {
   for (const club0 of w0.clubs) {
     if (!club0.matchplan || human.has(club0.id) || club0.controller.type !== 'ai' || !notlage(club0)) continue;
     const frame = club0.finances.salaryBudget;
+    // P-09 F1: Notlage nur aus dem Abstieg (Konto noch nicht im Minus) – erzwungen, volle Abfindung, Rufschaden
+    const forced = P09B3() && CONFIG.P09.F1 && !(club0.finances.balance < 0 && (!!club0.finances.restructuring || (club0.lead?.stage ?? 0) >= 3));
     const total = (x: World) => { const p = payrollOf(x, club0.id); return p.players + p.perks + p.staff; };
     let changed = false;
     for (let k = 0; k < AI_MONEY.SHED_MAX && total(w) > frame; k++) {
@@ -469,13 +471,13 @@ function shedToFrame(t: Transition, w0: World): World {
       const pick = roster
         .map((p) => {
           const replace = count(group(p.position)) <= AI_MONEY.CUT_KEEP[group(p.position)];
-          const saving = (contractCost(p.contract!) / 12) * monthsLeft(w, p) - releaseFee(w, p) - (replace ? YOUTH.SALARY : 0);
+          const saving = (contractCost(p.contract!) / 12) * monthsLeft(w, p) - (forced ? forcedReleaseFee(w, p) : releaseFee(w, p)) - (replace ? YOUTH.SALARY : 0);
           return { p, replace, saving, value: overall(p) - p.contract!.salary / (4000 * pf) };
         })
         .filter((x) => x.saving > 0 && x.p.contract!.salary > YOUTH.SALARY * 1.5)
         .sort((a, b) => a.value - b.value)[0];
       if (!pick) break;
-      w = releasePlayer(w, club0.id, pick.p.id);
+      w = forced ? relegationRelease(w, club0.id, pick.p.id) : releasePlayer(w, club0.id, pick.p.id);
       if (pick.replace) {
         const g = group(pick.p.position);
         const pos: Position = g === 'G' ? 'G' : g === 'D' ? (rng.chance(0.5) ? 'LD' : 'RD') : rng.pick(['C', 'LW', 'RW'] as Position[]);
@@ -597,7 +599,9 @@ function summerUpgrades(world: World, club: Club, rules: ReturnType<typeof rules
     if (!cands.length) break;
     const { p: pick, terms } = cands[Math.min(cands.length - 1, rng.int(0, 1))];
     if (full) {
-      const out = roster.filter((p) => group(p.position) === group(pick.position)).sort((a, b) => overall(a) - overall(b))[0];
+      // P-09 F4: Neuzugänge der neuen Saison (Vorverträge) werden nicht gleich wieder abgegeben – mit F5 sinkt ihr Gehalt und schafft Rahmen
+      const fresh = (p: Player) => CONFIG.P09.F4 && (p.contract?.fromSeason ?? 0) >= next;
+      const out = roster.filter((p) => group(p.position) === group(pick.position) && !fresh(p)).sort((a, b) => overall(a) - overall(b))[0];
       if (!out || contractCost(terms) + releaseFee(w, out) > room) break;
       w = releasePlayer(w, club.id, out.id);
     }

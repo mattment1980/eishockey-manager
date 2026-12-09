@@ -421,3 +421,48 @@ describe('Baustein 6: Investitionswahl (Ertrag, Versicherung, Sport), Trägheit,
     if (pat) expect(core.aiPriceStrategy(pat)).toBe('profit');
   });
 });
+
+describe('Feinschliff F1–F5 (Bauvermerke 25–27)', () => {
+  const ai = world.clubs.find((c) => c.matchplan && c.controller.type === 'ai')!;
+
+  it('F2: die schwächsten Vereine der Startwelt geben ihren teuersten Spielern eine Abstiegsklausel', () => {
+    const ranked = core.strengthRanking(world).filter((id) => world.clubs.find((c) => c.id === id)?.leagueId === ai.leagueId);
+    const weak = ranked.at(-1)!, strong = ranked[0];
+    const top = (id: string) => core.rosterOf(world, id).filter((p) => p.contract).sort((a, b) => b.contract!.salary - a.contract!.salary).slice(0, CONFIG.FINE.START_CLAUSE_PLAYERS);
+    expect(top(weak).every((p) => p.contract!.clauses.relegation)).toBe(true);
+    expect(top(strong).some((p) => p.contract!.clauses.relegation)).toBe(ranked.length <= CONFIG.FINE.START_CLAUSE_CLUBS);
+  });
+
+  it('F5: Erfolgsprämie zählt für den Spieler nur mit Chance × Abschlag; ohne Schalter gar nicht', () => {
+    const ch = core.successChance(world, ai.id);
+    const v = core.successBonusValue(world, ai.id, { title: 100_000, final: 50_000 });
+    expect(v).toBeCloseTo((100_000 * ch.title + 50_000 * ch.final) * CONFIG.FINE.BONUS_RISK, 0);
+    expect(v).toBeLessThan(150_000 * 0.6);
+    CONFIG.P09.F5 = false;
+    expect(core.successBonusValue(world, ai.id, { title: 100_000 })).toBe(0);
+  });
+
+  it('F5: Meisterchance des Stärksten ist höher als die des Schwächsten, nie sicher', () => {
+    const ranked = core.strengthRanking(world).filter((id) => world.clubs.find((c) => c.id === id)?.leagueId === ai.leagueId);
+    const a = core.successChance(world, ranked[0]), b = core.successChance(world, ranked.at(-1)!);
+    expect(a.title).toBeGreaterThan(b.title);
+    expect(a.title).toBeLessThan(0.5);
+  });
+
+  it('F3: Sponsorenboni nach Saisonziel – Klassenerhalt plant weniger als Titel, Überschuss über Pre-Playoffs nicht im Rahmen', () => {
+    const s = core.expectedIncome(world, ai, 'survival'), t = core.expectedIncome(world, ai, 'title');
+    expect(t.sponsors).toBeGreaterThan(s.sponsors);
+    expect(s.sponsorUpside).toBe(0);
+    expect(t.sponsorUpside).toBeGreaterThan(0);
+    CONFIG.P09.F3 = false;
+    expect(core.expectedIncome(world, ai, 'title').sponsors).toBeCloseTo(core.expectedIncome(world, ai, 'survival').sponsors, 0);
+  });
+
+  it('F1: erzwungene Auflösung beim Abstieg kostet volle Abfindung und Glaubwürdigkeit', () => {
+    const p = core.rosterOf(world, ai.id).find((x) => x.contract && x.contract.salary > 0)!;
+    const before = world.market.credibility[ai.id] ?? CONFIG.UTILITY.CREDIBILITY_START;
+    const w = core.relegationRelease(world, ai.id, p.id);
+    expect(w.players.find((x) => x.id === p.id)!.contract).toBeNull();
+    expect(w.market.credibility[ai.id]).toBeCloseTo(before - CONFIG.LEAD.CRED_FORCED, 5);
+  });
+});

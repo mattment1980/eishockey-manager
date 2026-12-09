@@ -82,6 +82,25 @@ export function emergencyRelease(world: World, clubId: string, playerId: string,
   return { world: refreshLineup(w, clubId), agreed: true };
 }
 
+/**
+ * P-09 F1 (Bauvermerk 25): Absteiger in der Notlage – erzwungene Auflösung zum Saisonbeginn mit voller Abfindung (`RELEASE_FEE_FORCED`)
+ * und Verlust an Glaubwürdigkeit (`CRED_FORCED`). Wer eine Abstiegs- oder Ligaklausel vereinbart hat, ist den Spieler gratis und ohne Rufschaden los.
+ */
+export function relegationRelease(world: World, clubId: string, playerId: string): World {
+  const p = world.players.find((x) => x.id === playerId);
+  const club = clubOf(world, clubId);
+  if (!p || !club || p.contract?.clubId !== clubId) return world;
+  const fee = Math.round((pctLeft(world, p) * LEAD.RELEASE_FEE_FORCED) / 1000) * 1000;
+  let w = bookExpense(world, clubId, 'salaries', fee, 'release');
+  w = { ...w, players: w.players.map((x) => (x.id === playerId ? { ...x, contract: null } : x)) };
+  const cred = (w.market.credibility[clubId] ?? UTILITY.CREDIBILITY_START) - LEAD.CRED_FORCED;
+  w = { ...w, market: { ...w.market, credibility: { ...w.market.credibility, [clubId]: Math.max(0, cred) } } };
+  return refreshLineup(w, clubId);
+}
+
+/** Abfindung einer erzwungenen Auflösung (für die Abwägung der KI) */
+export const forcedReleaseFee = (world: World, p: Player) => Math.round((pctLeft(world, p) * LEAD.RELEASE_FEE_FORCED) / 1000) * 1000;
+
 /** KI in Stufe 3: Verträge mit dem schlechtesten Preis-Leistungs-Verhältnis auflösen, bis die Hochrechnung über der Kreditlinie liegt */
 function aiEmergency(world: World, clubId: string): World {
   let w = world;

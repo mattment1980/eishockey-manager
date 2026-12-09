@@ -10,6 +10,7 @@ import type { Club, Contract, Perks, Player, Terms, World } from '@ehm/schema';
 import { PERK_COST, group, isImportDE, roleIdx } from './labels.ts';
 import { CAP_WISH, SALARY, ROLE_SHARE, ROLE_SLOTS, UTILITY, SCARCITY, HOMEGROWN_DISCOUNT, SALARY_MARKET } from '../config/market.ts';
 import { P09 } from '../config/p09.ts';
+import { FINE } from '../config/lead.ts';
 import { bestStrength } from '../lead/goal.ts';
 import { abroadPrice, askingOf, familyOf, priceAt } from './segments.ts';
 
@@ -258,6 +259,22 @@ export function leagueOutlook(world: World, clubId: string): { level: number; up
   };
 }
 
+/** P-09 F5: Chance auf Finale und Meisterschaft nach Stärkerang in der eigenen Liga (gemessen, `FINE.TITLE_CHANCE`/`FINAL_CHANCE`) */
+export function successChance(world: World, clubId: string): { title: number; final: number } {
+  const league = leagueOfClub(world, clubId);
+  const same = new Set(world.clubs.filter((c) => c.leagueId === league.id).map((c) => c.id));
+  const rank = strengthRanking(world).filter((id) => same.has(id)).indexOf(clubId);
+  if (rank < 0) return { title: 0, final: 0 };
+  return { title: FINE.TITLE_CHANCE[rank] ?? 0, final: FINE.FINAL_CHANCE[rank] ?? 0 };
+}
+
+/** P-09 F5: Wert der Erfolgsprämien für den Spieler (unsicher: Chance × Abschlag) bzw. erwartete Kosten für den Verein (`risk` = 1) */
+export function successBonusValue(world: World, clubId: string, bonus: { final?: number; title?: number }, risk = FINE.BONUS_RISK): number {
+  if (!P09.F5 || (!bonus.final && !bonus.title)) return 0;
+  const ch = successChance(world, clubId);
+  return ((bonus.final ?? 0) * ch.final + (bonus.title ?? 0) * ch.title) * risk;
+}
+
 /** Wert der Vertragsklauseln aus Sicht des Spielers (Anteil am Nutzen) */
 export function clauseValue(world: World, p: Player, clubId: string, terms: Terms): number {
   const c = terms.clauses;
@@ -298,7 +315,7 @@ export function offerUtility(world: World, p: Player, clubId: string, terms: Ter
   const exp = marketSalary(world, p);
   const age = ageOn(p.birthDate, world.date);
   const expPoints = p.position === 'G' ? 0 : Math.max(0, (toDisplay(overall(p)) - 6) * 4);
-  const bonusValue = terms.bonus.perPoint * expPoints * 0.7 + terms.bonus.playoffs * 0.4;
+  const bonusValue = terms.bonus.perPoint * expPoints * 0.7 + terms.bonus.playoffs * 0.4 + successBonusValue(world, clubId, terms.bonus);
   const money = (terms.salary + perceivedPerks(world, p, terms.perks) + bonusValue) / exp - 1;
 
   const cred = credibilityOf(world, clubId);

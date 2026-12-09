@@ -18,6 +18,7 @@ import { estimate } from './lead/knowledge.ts';
 import { aiInvest } from './lead/invest.ts';
 import { holderShare } from './lead/stress.ts';
 import { replanGuide } from './lead/points.ts';
+import { successBonusValue } from './market/valuation.ts';
 import { E, PLAN, DEBT, BUDGET_PLAN, CALC, MARKET_VALUE, BACKER, INVEST, AI_MONEY } from './config/economy.ts';
 import { marketValue } from './marketValue.ts';
 import { book, bookExpense, EXPENSE, INCOME, revenueOf, sumDetails, type LedgerCategory } from './ledger.ts';
@@ -82,14 +83,18 @@ function homeGames(world: World, clubId: string): number {
  * Erwartete Einnahmen einer Saison (Grundlage des Etats): Sponsoren aus laufenden Verträgen plus erwarteter Anteil freier Flächen
  * (Marktwert) und Boni, Medien, Heimspiele (Tickets, Catering netto), Fanshop netto, Playoff-Heimspiele nach Saisonziel.
  */
-export function expectedIncome(world: World, club: Club, goal: Club['seasonGoal'] = club.seasonGoal): { sponsors: number; media: number; matchday: number; playoffs: number; backer: number; rental: number; mediaOwn: number; total: number; freeSlots: number; playoffHomes: number } {
+export function expectedIncome(world: World, club: Club, goal: Club['seasonGoal'] = club.seasonGoal): { sponsors: number; media: number; matchday: number; playoffs: number; backer: number; rental: number; mediaOwn: number; total: number; freeSlots: number; playoffHomes: number; sponsorUpside: number } {
   const lf = phasedByLevel(world, club.id, (lv) => world.leagues.find((l) => l.level === lv)?.budgetFactor ?? leagueOfClub(world, club.id).budgetFactor);
   const mv = marketValue(world, club).total;
   const deals = activeDeals(club, world.season);
   const taken = new Set(deals.map((d) => d.slot));
   const free = Object.entries(SLOT).filter(([slot]) => !taken.has(slot as never)).reduce((t, [, x]) => t + x.share, 0);
   // neue Welt ohne Verträge: Flächen werden gleich zu Saisonbeginn vergeben (ensureSponsors) – voller Marktwert
-  const sponsors = (deals.length ? sponsorAnnual(club, world.season) : 0) * (1 + CALC.SPONSOR_EXTRA) + mv * free * (deals.length ? BUDGET_PLAN.FREE_SLOT_EXPECT : 1);
+  // P-09 F3 (O-29): Sponsorenboni nach Saisonziel; der Anteil über „Pre-Playoffs“ hängt am Playoff-Erfolg und zählt nicht zum sicheren Rahmen (E25)
+  const extra = P09.F3 && goal ? CALC.SPONSOR_EXTRA_BY_GOAL[goal] ?? CALC.SPONSOR_EXTRA : CALC.SPONSOR_EXTRA;
+  const base = deals.length ? sponsorAnnual(club, world.season) : 0;
+  const sponsorUpside = base * Math.max(0, extra - (CALC.SPONSOR_EXTRA_BY_GOAL.prePlayoffs ?? CALC.SPONSOR_EXTRA)) * (P09.F3 ? 1 : 0);
+  const sponsors = base * (1 + extra) + mv * free * (deals.length ? BUDGET_PLAN.FREE_SLOT_EXPECT : 1);
   // Presseraum (S-02a): eigener Anteil zum festen Ligavertrag
   const media = Math.round(E.MEDIA_PER_CLUB * lf * pressMedia(club));
   const games = homeGames(world, club.id);
@@ -111,7 +116,7 @@ export function expectedIncome(world: World, club: Club, goal: Club['seasonGoal'
   const mediaOwn = mediaOwnIncome(world, club);
   // P-09: Anteil freier Flächen (schlechter Fall im Stresstest) und Zahl der eingeplanten Playoff-Heimspiele
   const freeSlots = mv * free * (deals.length ? BUDGET_PLAN.FREE_SLOT_EXPECT : 1);
-  return { sponsors, media, matchday, playoffs, backer, rental, mediaOwn, total: sponsors + media + matchday + playoffs + backer + rental + mediaOwn, freeSlots, playoffHomes: poGames };
+  return { sponsors, media, matchday, playoffs, backer, rental, mediaOwn, total: sponsors + media + matchday + playoffs + backer + rental + mediaOwn, freeSlots, playoffHomes: poGames, sponsorUpside };
 }
 
 /**
@@ -137,13 +142,15 @@ function planLead(world: World, c: Club, cp: Club, inc0: ReturnType<typeof expec
   const safePlayoffs = inc.playoffHomes > 0 ? inc.playoffs * Math.min(1, safeHomes / inc.playoffHomes) * (1 - st.holderShare) : 0;
   const newcomer = !!c.lead?.newcomer;
   const balance = newcomer ? Math.max(c.finances.balance, st.lower) : c.finances.balance;
-  let budget = inc.total - inc.playoffs + safePlayoffs - Math.max(0, c.finances.carry);
+  let budget = inc.total - inc.playoffs + safePlayoffs - inc.sponsorUpside - Math.max(0, c.finances.carry);
   let oneOff = 0;
   if (balance >= 0 && balance < st.lower) budget -= (st.lower - balance) * LEAD.BUILD_RATE;
   if (balance > st.upper) { oneOff = (balance - st.upper) / LEAD.ONE_OFF_YEARS; budget += oneOff; }
   budget = Math.round(budget / 10_000) * 10_000;
   const path = balance < 0 ? Math.round(balance * (1 - DEBT.CARRY_SHARE)) : null;
-  const planEnd = Math.round(balance + inc.total - budget);
+  // P-09 F5: erwartete Final- und Meisterprämien gehören in den erwarteten Fall (die Playoff-Erlöse dazu stehen in `inc.total`)
+  const successBonus = P09.F5 ? world.players.reduce((t, p) => t + (p.contract?.clubId === c.id ? successBonusValue(world, c.id, p.contract.bonus, 1) : 0), 0) : 0;
+  const planEnd = Math.round(balance + inc.total - budget - successBonus);
   const prev = c.lead;
   return {
     budget, lower: st.lower, newcomer,
@@ -310,7 +317,7 @@ export function expectedFrameNext(world: World, club0: Club, balanceEnd: number)
     const goal = club.seasonGoal;
     const safeHomes = goal && ['quarterfinal', 'semifinal', 'title'].includes(goal) ? LEAD.SAFE_PLAYOFF_HOMES : 0;
     const safePlayoffs = inc.playoffHomes > 0 ? inc.playoffs * Math.min(1, safeHomes / inc.playoffHomes) * (1 - holderShare(club)) : 0;
-    budget = inc.total - inc.playoffs + safePlayoffs - carry;
+    budget = inc.total - inc.playoffs + safePlayoffs - inc.sponsorUpside - carry;
     if (balanceEnd >= 0 && balanceEnd < club.lead.lower) budget -= (club.lead.lower - balanceEnd) * LEAD.BUILD_RATE;
     if (balanceEnd > club.lead.upper) budget += (balanceEnd - club.lead.upper) / LEAD.ONE_OFF_YEARS;
   }
@@ -468,12 +475,15 @@ export function evaluateSeason(world: World): World {
     let x = c;
     // Prämien auszahlen
     const quarter = reached(c.id, 'Viertelfinale') || reached(c.id, 'Halbfinale') || reached(c.id, 'Finale');
+    const finalist = reached(c.id, 'Finale'), champion = comp.champion === c.id;
     let bonus = 0;
     for (const p of world.players) {
       if (p.contract?.clubId !== c.id) continue;
       const st = [comp.stats.regular[p.id], comp.stats.post[p.id]];
       const points = st.reduce((s, l) => s + (l ? l.g + l.a : 0), 0);
       bonus += p.contract.bonus.perPoint * points + (quarter ? p.contract.bonus.playoffs : 0);
+      // P-09 F5: Final- und Meisterprämie
+      if (P09.F5) bonus += (finalist ? p.contract.bonus.final ?? 0 : 0) + (champion ? p.contract.bonus.title ?? 0 : 0);
     }
     if (bonus) x = book(x, monthKey(world.date), 'bonus', -bonus, 'players');
     return x;

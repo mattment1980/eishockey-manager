@@ -7,7 +7,7 @@ import {
 import { useStore } from '../store.tsx';
 import { Sheet } from './Sheet.tsx';
 import { euro } from '../labels.ts';
-import { groupOf } from '@ehm/core';
+import { groupOf, CONFIG } from '@ehm/core';
 
 const ROLES: Contract['role'][] = ['star', 'top', 'regular', 'depth', 'prospect'];
 const group = groupOf;
@@ -120,6 +120,22 @@ export function Negotiation({ player, onClose }: { player: Player; onClose: () =
                 {[0, 5000, 10000, 20000].map((v) => <button key={v} className={t.bonus.playoffs === v ? 'on' : ''} onClick={() => set('bonus', { ...t.bonus, playoffs: v })}>{v ? euro(v) : 'keine'}</button>)}
               </div>
             </div>
+            {CONFIG.P09.F5 && (
+              <>
+                <div className="nego-row">
+                  <span data-tip="Wird nur fällig, wenn ihr ins Finale kommt. Spieler rechnen damit nur so weit, wie sie an euren Erfolg glauben.">Finale erreicht</span>
+                  <div className="segmented small-seg">
+                    {[0, 25000, 50000, 100000].map((v) => <button key={v} className={(t.bonus.final ?? 0) === v ? 'on' : ''} onClick={() => set('bonus', { ...t.bonus, final: v })}>{v ? euro(v) : 'keine'}</button>)}
+                  </div>
+                </div>
+                <div className="nego-row">
+                  <span data-tip="Wird nur bei der Meisterschaft fällig. Bei einem Titelkandidaten ist sie den Spielern mehr wert als bei einem Außenseiter.">Meisterschaft</span>
+                  <div className="segmented small-seg">
+                    {[0, 50000, 100000, 200000].map((v) => <button key={v} className={(t.bonus.title ?? 0) === v ? 'on' : ''} onClick={() => set('bonus', { ...t.bonus, title: v })}>{v ? euro(v) : 'keine'}</button>)}
+                  </div>
+                </div>
+              </>
+            )}
 
             <h4>Klauseln</h4>
             <label className="check"><input type="checkbox" checked={t.clauses.exit} onChange={(e) => set('clauses', { ...t.clauses, exit: e.target.checked })} /> Ausstiegsklausel (darf für eine stärkere Liga gehen)</label>

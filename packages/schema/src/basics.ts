@@ -95,6 +95,9 @@ export const BonusSchema = z.object({
   perPoint: z.number().int().nonnegative(),
   /** Prämie bei Erreichen des Viertelfinales */
   playoffs: z.number().int().nonnegative(),
+  /** P-09 F5: Prämie bei Erreichen des Finales bzw. bei der Meisterschaft (optional, fehlt = keine) */
+  final: z.number().int().nonnegative().optional(),
+  title: z.number().int().nonnegative().optional(),
 });
 export type Bonus = z.infer<typeof BonusSchema>;
 

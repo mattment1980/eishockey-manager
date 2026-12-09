@@ -83,3 +83,20 @@ export const LEAD = {
   /** Anspruch passt sich je Saison um diesen Anteil an den tatsächlichen Platz an (etwa zehn Jahre) */
   CLAIM_ADAPT: 0.1,
 };
+
+/**
+ * Feinschliff P-09 (Schalter `P09.F1`–`F5`, Bauvermerke 25–27). Prüfen: `pnpm simlab '{"P09.F<n>":false}' --welten 3 --saisons 15 --spiele wuerfel`.
+ */
+export const FINE = {
+  /** F2: Startwelt – so viele schwächste Vereine je Liga geben ihren so vielen teuersten Spielern eine Abstiegsklausel (Matthias: 6–7 Vereine, 10 Spieler) */
+  START_CLAUSE_CLUBS: 7, START_CLAUSE_PLAYERS: 10,
+  /**
+   * F5: Erfolgsprämien. Spieler werten eine Prämie mit Erfolgschance × RISK (unsicher, nie voll). Die KI tauscht mit Einmalgeld und Ziel ab
+   * Halbfinale SHARE des Gehalts gegen eine Prämie gleichen Werts für den Spieler; Meisterprämie ab Titelchance TITLE_FROM, sonst Finalprämie.
+   * Erwartete Kosten für den Verein = Gehaltsverzicht ÷ RISK (bei 0,6 also 1,67-fach) – das nimmt Einmalgeld aus dem Spiel. Spannen RISK 0,4–0,8, SHARE 0,05–0,2
+   */
+  BONUS_RISK: 0.6, BONUS_SHARE: 0.1, BONUS_TITLE_FROM: 0.1,
+  /** Erfolgschance nach Stärkerang in der Liga (1 = stärkster), gemessen in `abschluss-3` (Meister je Rang); Summe Titel ≈ 1, Finale ≈ 2 */
+  TITLE_CHANCE: [0.36, 0.22, 0.13, 0.09, 0.06, 0.05, 0.03, 0.02, 0.02, 0.01, 0.01] as number[],
+  FINAL_CHANCE: [0.6, 0.45, 0.3, 0.2, 0.14, 0.1, 0.07, 0.05, 0.04, 0.03, 0.02] as number[],
+};

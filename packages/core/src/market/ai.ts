@@ -10,7 +10,7 @@ import { NO_PERKS } from '@ehm/schema';
 import type { Club, News, Offer, Player, Terms, World } from '@ehm/schema';
 import { PROMISE_LABEL, contractCost, group, isImportDE } from './labels.ts';
 import { availability, checkLimits, decisionDateFor, marketPlayers, marketNews, playerIndex, sign, submitOffer, tendency } from './offers.ts';
-import { credibilityOf, expectedRole, expectedSalary, marketSalary, offerUtility, homegrownDiscount, reservation, strengthPayFactor } from './valuation.ts';
+import { credibilityOf, expectedRole, expectedSalary, marketSalary, offerUtility, homegrownDiscount, reservation, strengthPayFactor, successChance } from './valuation.ts';
 import { aiPerceived } from '../scouting.ts';
 import { TARGET, SALARY, SALARY_MARKET } from '../config/market.ts';
 import { AI_MONEY } from '../config/economy.ts';
@@ -27,6 +27,7 @@ import { leadMonth } from '../lead/escalation.ts';
 import { horizonValue } from '../lead/value.ts';
 import { contractYears, inReach, longOut, payFactor, prePlanning, requestRoom, SQUAD, squadTarget, wantsRelegationClause, type Guide } from '../lead/squad.ts';
 import { P09 } from '../config/p09.ts';
+import { FINE } from '../config/lead.ts';
 
 /** Spieler mit offenen Angeboten entscheiden sich (bei Frist oder klar bestem Angebot). */
 function decide(world: World): World {
@@ -215,8 +216,22 @@ function aiRound(world: World): World {
         if ((missing <= 0 && upgrades <= 0) || tries-- <= 0) break;
         // P-09 E40f: eigene Leistungsträger (obere Hälfte der Gruppe) dürfen eine Stufe über Markt verlängert werden, auch in Stufe 1 und 2
         const ownKey = p09 && p.contract?.clubId === club.id && overall(p) >= weakest + (Math.max(...roster.filter((x) => group(x.position) === g).map(overall), 0) - weakest) / 2;
-        const f0 = gd && ownKey ? payFactor(gd, true) : factor;
+        // P-09 F4 (O-30): mit Einmalgeld verlängert die KI eigene Spieler zur höchsten Zahlungsbereitschaft
+        const oneOffOwn = P09.F4 && gd && (club.lead?.oneOff ?? 0) > 0 && p.contract?.clubId === club.id;
+        const f0 = gd && oneOffOwn ? payFactor({ ...gd, pay: 2 }) : gd && ownKey ? payFactor(gd, true) : factor;
         let terms = standardTerms(w, p, club, f0 * (0.97 + hash01(`bieten:${club.id}:${p.id}`) * 0.06), gd);
+        // P-09 F5 (O-30): mit Einmalgeld und Ziel ab Halbfinale einen Teil des Gehalts gegen eine Erfolgsprämie gleichen Werts für den Spieler
+        // tauschen – erwartete Kosten für den Verein sind höher (÷ BONUS_RISK), das nimmt Einmalgeld aus dem Spiel
+        if (P09.F5 && gd && (club.lead?.oneOff ?? 0) > 0 && (club.seasonGoal === 'semifinal' || club.seasonGoal === 'title')) {
+          const ch = successChance(w, club.id);
+          const x = Math.round((terms.salary * FINE.BONUS_SHARE) / 500) * 500;
+          const useTitle = ch.title >= FINE.BONUS_TITLE_FROM;
+          const chance = useTitle ? ch.title : ch.final;
+          if (x > 0 && chance > 0) {
+            const amount = Math.round(x / (chance * FINE.BONUS_RISK) / 1000) * 1000;
+            terms = { ...terms, salary: terms.salary - x, bonus: { ...terms.bonus, ...(useTitle ? { title: amount } : { final: amount }) } };
+          }
+        }
         // Antrag und Ersatz in der Saison: nur Verträge bis Saisonende
         if (p09 && inSeason) terms = { ...terms, years: 1 };
         const cost = contractCost(terms);

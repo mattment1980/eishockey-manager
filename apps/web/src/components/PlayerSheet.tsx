@@ -201,6 +201,8 @@ export function PlayerSheet({ player, date, onClose, view, clubName, children, w
               ))}
               {p.contract.bonus.perPoint > 0 && <div className="row-between small"><span>Punkteprämie</span><b>{euro(p.contract.bonus.perPoint)}</b></div>}
               {p.contract.bonus.playoffs > 0 && <div className="row-between small"><span>Playoffprämie</span><b>{euro(p.contract.bonus.playoffs)}</b></div>}
+              {(p.contract.bonus.final ?? 0) > 0 && <div className="row-between small"><span>Finalprämie</span><b>{euro(p.contract.bonus.final!)}</b></div>}
+              {(p.contract.bonus.title ?? 0) > 0 && <div className="row-between small"><span>Meisterprämie</span><b>{euro(p.contract.bonus.title!)}</b></div>}
               {p.contract.clauses.exit && <div className="row-between small"><span>Klausel</span><b>Ausstiegsklausel</b></div>}
               {p.contract.clauses.relegation && <div className="row-between small"><span>Klausel</span><b>Abstiegsklausel</b></div>}
               {p.contract.promises.map((pr) => (

@@ -32,6 +32,21 @@ export const P09 = {
   B5: true,
   /** Baustein 6: Investitionswahl in zwei Währungen, Einnahme-Hebel, Jugendertrag, Einmalgeld, Trägheit (E8, E18, E20, E26, E27, E39) */
   B6: true,
+  /**
+   * Feinschliff nach dem Abschlusstest (Matthias 09.12.2026, Bauvermerke 25–27). Je Punkt ein Schalter; `false` = Stand des Zweigs
+   * `sicherung/p09-stand-2026-12-09`. Gemessen wird jeder Punkt einzeln gegen diesen Stand.
+   *
+   * F1: Absteiger ohne Klausel lösen zum Saisonbeginn nur erzwungen auf (volle Abfindung, Verlust an Glaubwürdigkeit) – die Abstiegsklausel bleibt klar besser.
+   */
+  F1: true,
+  /** F2: Startwelt – die schwächsten Vereine jeder Liga geben ihren teuersten Spielern eine Abstiegsklausel (`FINE.START_CLAUSE_*`). */
+  F2: true,
+  /** F3 (O-29): Sponsorenboni nach Saisonziel geplant statt pauschal (`CALC.SPONSOR_EXTRA_BY_GOAL`); Anteil über „Pre-Playoffs“ nicht im Rahmen (E25). */
+  F3: true,
+  /** F4 (O-30): Mit Einmalgeld verlängert die KI eigene Spieler zur höchsten Zahlungsbereitschaft über Markt. */
+  F4: true,
+  /** F5 (O-30): Final- und Meisterprämie in Verträgen; Spieler werten sie mit Erfolgschance × Abschlag, die KI bietet sie mit Einmalgeld ab Ziel Halbfinale. */
+  F5: true,
 };
 
 /** Alle Schalter auf „alt“ (technische Prüfung E50); wirkt in-place, damit Overrides und gehaltene Referenzen gleich bleiben */
