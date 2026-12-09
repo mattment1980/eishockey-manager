@@ -15,7 +15,7 @@ Nur Stand, nächste Schritte und Wegweiser; alles Weitere in den verlinkten Date
 Maßgeblich ist `docs/backlog.csv` (Übersicht `docs/backlog.md`, Regeln in `CLAUDE.md`); wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
 - **P-09 online (09.12.):** KI-Vereinsführung (`docs/ki-vereinsfuehrung.md`, Abnahme `docs/p09-bauvermerke.md`), Rücksprung `baseline/k13`.
-- **T-08 (10.12.):** Balancing nach P-09, Schalter und alter Code entfernt; Vermerke `docs/t08-vermerke.md`.
+- **T-08 (10.12.):** Balancing nach P-09, alter Code entfernt; Vermerke `docs/t08-vermerke.md`.
 - **Next:** K-18 U23-Regel und Förderlizenz (Projekt `k18-start-briefing.md`), dann Nachtlauf (8 × 15 Engine, Strategie, 25 Saisons) mit den offenen Punkten aus T-08; O-31; K-16, K-11.
 - Während der Entwicklung keine Migrationen (siehe `CLAUDE.md`). Offen aus S-01/S-02: Bilder (A-03, A-04).
 
