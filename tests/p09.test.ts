@@ -466,3 +466,49 @@ describe('Feinschliff F1–F5 (Bauvermerke 25–27)', () => {
     expect(w.market.credibility[ai.id]).toBeCloseTo(before - CONFIG.LEAD.CRED_FORCED, 5);
   });
 });
+
+describe('Baustein 7: Oberfläche Wissen, Krisenschritte, Vereinsleben', () => {
+  const ai = world.clubs.find((c) => c.matchplan && c.controller.type === 'ai')!;
+
+  it('Gehaltsvorstellung: eigene Spieler genau, fremde als Spanne um eine Schätzung', () => {
+    const own = core.rosterOf(world, ai.id).find((p) => p.contract)!;
+    const r = core.perceivedDemand(world, ai.id, own);
+    expect(r.sure).toBe(true);
+    expect(r.low).toBe(r.high);
+    const other = world.players.find((p) => p.contract && p.contract.clubId !== ai.id && p.youthClub !== ai.id)!;
+    const f = core.perceivedDemand(world, ai.id, other);
+    expect(f.low).toBeLessThan(f.mid);
+    expect(f.high).toBeGreaterThan(f.mid);
+  });
+
+  it('Markttrend in Worten, Ergebnis der Saisonkalkulation als Spanne', () => {
+    expect(core.marketTrendWords(world, ai.id)).toMatch(/Gehälter|Einschätzung/);
+    const calc = core.seasonCalc(world, ai.id, core.defaultAssumptions(ai));
+    const sp = core.calcSpread(world, ai.id, calc);
+    expect(sp.low).toBeLessThan(sp.mid);
+    expect(sp.high).toBeGreaterThan(sp.mid);
+  });
+
+  it('Gehaltsverzicht und Notprogramm für den Manager erst in der Krise', () => {
+    const w = { ...world, clubs: world.clubs.map((c) => (c.id === ai.id ? { ...c, lead: c.lead ? { ...c.lead, stage: 0 } : c.lead } : c)) };
+    expect(runCommand(w, ai.id, 'crisisWaiver').error).toBeTruthy();
+    expect(runCommand(w, ai.id, 'savingsProgram').error).toBeTruthy();
+    const w2 = { ...world, clubs: world.clubs.map((c) => (c.id === ai.id && c.lead ? { ...c, lead: { ...c.lead, stage: 2 } } : c)) };
+    if (w2.clubs.find((c) => c.id === ai.id)!.lead) expect(runCommand(w2, ai.id, 'crisisWaiver').error).toBeFalsy();
+  });
+
+  it('Vereinsleben nur beim Manager-Verein und nur mit Schalter B7', () => {
+    expect(core.leadLog(world, ai.id, 'krise', 'x')).toBe(world);
+    const human = { ...world, clubs: world.clubs.map((c) => (c.id === ai.id ? { ...c, controller: { ...c.controller, type: 'human' as const } } : c)) } as World;
+    const w = core.leadLog(human, ai.id, 'krise', 'Krisensitzung');
+    expect(w.clubs.find((c) => c.id === ai.id)!.events.log[0].defId).toBe('lead.krise');
+    CONFIG.P09.B7 = false;
+    expect(core.leadLog(human, ai.id, 'krise', 'x')).toBe(human);
+  });
+
+  it('Einschätzung des Geschäftsführers je Ertragsbereich als Spanne', () => {
+    const list = core.investAdviceAll(world, ai.id);
+    expect(list.length).toBeGreaterThan(0);
+    for (const a of list) expect(a.high).toBeGreaterThanOrEqual(a.low);
+  });
+});

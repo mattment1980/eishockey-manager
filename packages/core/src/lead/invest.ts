@@ -115,5 +115,6 @@ export function investAdvice(world: World, club: Club, b: InvestBase, area: Reve
   const gain = estimate(world, club.id, 'income', `invest:${area}:${ladder[i + 1]}`, truth);
   const sd = knowledgeSd(world, club.id, 'income');
   const cost = stepCost(world, club, area, ladder[i], ladder[i + 1]);
-  return { to: ladder[i + 1], low: gain * (1 - sd * 1.7) - cost, high: gain * (1 + sd * 1.7) - cost };
+  const a = gain * (1 - sd * 1.7) - cost, b2 = gain * (1 + sd * 1.7) - cost;
+  return { to: ladder[i + 1], low: Math.min(a, b2), high: Math.max(a, b2) };
 }

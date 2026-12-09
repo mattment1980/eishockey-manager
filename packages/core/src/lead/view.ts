@@ -44,9 +44,10 @@ export function marketTrendWords(world: World, clubId: string): string {
   const sd = P09.B5 ? knowledgeSd(world, clubId, 'player') : 0;
   const noise = (hash01(`markttrend:${world.seed}:${clubId}:${world.date.slice(0, 7)}`) * 2 - 1) * sd * 0.4;
   const seen = change + noise;
-  const word = seen > 0.015 ? 'steigen' : seen > 0.004 ? 'steigen leicht' : seen < -0.015 ? 'fallen' : seen < -0.004 ? 'fallen leicht' : 'bleiben etwa gleich';
-  const hedge = sd >= 0.06 ? 'schwer zu sagen – vielleicht' : sd >= 0.035 ? 'vermutlich' : '';
-  return `Gehälter am Markt ${hedge ? `${hedge} ` : ''}${word}.`;
+  const verb = seen > 0.015 ? ['steigen', ''] : seen > 0.004 ? ['steigen', 'leicht'] : seen < -0.015 ? ['fallen', ''] : seen < -0.004 ? ['fallen', 'leicht'] : ['bleiben', 'etwa gleich'];
+  const rest = [verb[1]].filter(Boolean).join(' ');
+  if (sd >= 0.06) return `Schwer zu sagen – die Gehälter am Markt ${verb[0]} vielleicht${rest ? ` ${rest}` : ''}.`;
+  return `Die Gehälter am Markt ${verb[0]}${sd >= 0.035 ? ' vermutlich' : ''}${rest ? ` ${rest}` : ''}.`;
 }
 
 /**

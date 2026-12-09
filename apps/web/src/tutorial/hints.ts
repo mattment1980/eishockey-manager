@@ -20,6 +20,19 @@ export interface FirstHint {
 const mine = (w: World, c: Club) => rosterOf(w, c.id);
 
 export const FIRST_HINTS: FirstHint[] = [
+  // P-09 Baustein 7: Vereinsführung
+  {
+    id: 'lead-crisis', title: 'Der Vorstand schlägt Alarm',
+    text: 'Die Finanzen laufen aus dem Ruder: Der Vorstand sieht den Verein in der Krise. Unter Finanzen kannst du die Mannschaft um Gehaltsverzicht bitten oder ein Notprogramm starten. Wird es noch enger, öffnet sich der Notausgang.',
+    page: 'overview.finances',
+    when: (_w, c) => (c.lead?.stage ?? 0) >= 2,
+  },
+  {
+    id: 'lead-task', title: 'Ein Auftrag vom Vorstand',
+    text: 'Das Vertrauen des Vorstands hat gelitten – jetzt gibt er dir für die nächste Saison einen konkreten Auftrag. Erfüllst du ihn, gewinnst du deutlich Vertrauen zurück. Du findest ihn unter Finanzen beim Vorstand.',
+    page: 'overview.finances',
+    when: (w, c) => !!c.lead?.task && c.lead.task.season > w.season - 1,
+  },
   {
     id: 'offseason', title: 'Willkommen in der Sommerpause',
     text: 'Jetzt wird der Kader für die neue Saison gebaut. Der Sommer läuft im normalen Kalender weiter: Jeder Termin – Vorstandssitzung, Exit-Gespräche, Leistungstest, Talenteabend … – öffnet an seinem Tag ein Fenster. „Weiter“ springt bis zum nächsten Termin.',

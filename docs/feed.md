@@ -14,6 +14,7 @@ Rein darstellend: der Feed ändert keine Werte. Konzept und Bilderliste mit Prom
 - **Halle (S-02a):** nach Heimspielen Anlass `stadium` mit Thema aus `venue/signals.ts` (Bedingung `if.stadium`), Absender je Thema `SOCIAL.STADIUM_FROM`, schlechte Signale häufiger; Platzhalter `{halle}`. Bilder folgen (Paket 31, Projekt `bilder-stadion.md`).
 - **Sommerpause (Z-6):** `summerEcho` (`core/summerEcho.ts`) ruft `runFeed` an Termin-Tagen und montags im Sommer-Modus auf: kein Alltag/Tabelle, je Termin `SOCIAL.SUMMER_POSTS` Posts mit Kennung `termin.<id>` (nur Posts, die genau diesen Termin nennen), dazu ggf. ein Post des Medienteams; Bilder `feed/sommer-*` (Paket 36).
 - **Baustelle (Z-5):** Spatenstich und Eröffnung stehen im Vereinsleben (`bau.spatenstich`, `bau.eroeffnung`) und bekommen Posts von Fans, Sponsoren und Medienteam (Bilder `feed/bau-*`, Paket 37).
+- **Vereinsführung (P-09 Baustein 7):** Ereignisse `lead.<art>` im Vereinsleben (`core/lead/log.ts`, nur Manager-Verein): Krise, Notlage, Entwarnung, Vertragsauflösung, Auftrag, Auftrag erfüllt/verfehlt, Final-/Meisterprämie, Stilllegung; Posts in den Gruppen `fan-lead`, `ultra-lead`, `club-lead`, `sponsor-lead`.
 - Zufall nur über `Rng` mit Startwert aus Verein + Datum → gleicher Stand, gleicher Feed.
 
 ## Inhalte
