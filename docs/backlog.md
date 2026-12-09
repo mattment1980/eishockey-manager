@@ -73,7 +73,6 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 
 | Kennung | Titel | Prio | Größe | Status | Nächster Schritt | Wer | Blockiert | alt |
 |---|---|---|---|---|---|---|---|---|
-| I-04 | Mali relativ zur Liga verschärfen (Raum weit unter Ligaschnitt) | B | S–M | neu | bei Paketplanung nach T-08 einordnen | Matthias |  | S-25 |
 | I-05 | Vertragsgespräche mit Staff ausbauen, Ersatzlizenz bei Langzeitverletzung | B | M | neu | bei Paketplanung nach T-08 einordnen | Matthias |  | S-04 |
 | I-08 | Zuschauer und Stimmung im Live-Ticker (dabei LiveMatch zerlegen) | B | M | neu | bei Paketplanung nach T-08 einordnen | Matthias |  | L-04 |
 | I-09 | Sponsoren mit Bedingungen | B | M | neu | bei Paketplanung nach T-08 einordnen | Matthias |  | W-06 |

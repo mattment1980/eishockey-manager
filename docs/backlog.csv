@@ -35,7 +35,7 @@ K-04,"Deadline Day (31.08.): eigener Bildschirm, Transfer-Ticker, Last-Minute-An
 K-05,Sponsoren auf Bande und Eis (Logos und Vorlagen liegen bereit),,neu,B,M,,Paket vor R1 einplanen (Logos liegen bereit),Matthias,,Grafik/Sound,,G-02,2026-12-05
 I-01,"Spielertypen aus Attributen (Sniper, Spielmacher, Abwehrturm …), rein darstellend",,neu,A,M,K-03,mit K-03 konzipieren,Matthias,,Spiel/Kader/Markt,,S-24,2026-12-05
 I-02,"Tagesform sichtbar machen (Vorbericht, Ticker, Kommentar ohne Zahlen)",,neu,A,S–M,K-03,mit K-03 konzipieren,Matthias,,Live-Spiel,,L-10,2026-12-05
-I-04,Mali relativ zur Liga verschärfen (Raum weit unter Ligaschnitt),,neu,B,S–M,,bei Paketplanung nach T-08 einordnen,Matthias,,Wirtschaft,venue/effects.ts,S-25,2026-12-09
+I-04,Mali relativ zur Liga verschärfen (Raum weit unter Ligaschnitt),,verworfen,B,S–M,,"– (entfernt, Matthias 09.12.2026)",Matthias,,Wirtschaft,venue/effects.ts,S-25,2026-12-09
 I-05,"Vertragsgespräche mit Staff ausbauen, Ersatzlizenz bei Langzeitverletzung",,neu,B,M,,bei Paketplanung nach T-08 einordnen,Matthias,,Spiel/Kader/Markt,,S-04,2026-12-09
 I-06,"Mäzen-Events (seltene Wünsche, Laune des Mäzens)",,neu,A,M,K-01,mit K-01 konzipieren (Mäzen als Treiber für Ruhe/Unruhe),Matthias,,Events,docs/events-anleitung.md,E-01,2026-12-05
 I-07,"Spieler-Beziehungen und Events: versteckte Werte für Konflikte oder Harmonie mit Trainer, Vorstand, Fans, Mitspielern; daraus Zufallsereignisse und planbare Aktivitäten (Heimweh, Kabinenzoff, Formkrise …)",,neu,A,L,K-01,"mit K-01 konzipieren; auf vorhandenen versteckten Werten (Professionalität, Anpassung) und Charakterzügen (Hitzkopf, Diva, Leader …) aufbauen",Matthias,,Events,"schema/basics.ts (HiddenAttributes, TRAIT_IDS); docs/events-anleitung.md",E-02,2026-12-05
