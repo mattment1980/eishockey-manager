@@ -90,3 +90,5 @@ Abschlusstest `abschluss-3` (mit 17–21, 8 Welten × 15 Saisons, neu → alt): 
 
 Lauf `fein-1` (3 Welten × 15 Saisons, je Schalter allein gegen „alle aus“ = gesicherter Stand; Insolvenzen und Sanierungsfälle bei 3 Welten nur grob): Jahresüberschuss Liga 1 alle an 3,2 % gegen 4,7 % aus (signifikant), einzeln F1 4,9 · F2 5,0 · F3 5,2 · F4 4,2 · F5 4,6 – die Wirkung entsteht erst im Zusammenspiel (F4 + F5). Insolvenzen alle an 1,6 / aus 1,8 (F3 1,3, F5 1,1, F4 2,2); Sanierungsfälle 1,8 / 1,7 (F4 2,4). Drift unverändert (Welt +0,9). Rahmen Liga 1 genutzt 80 % / 76 %.
 Lauf `fein-f6` (3 × 15, alle an gegen „F6 aus“): mit F6 Jahresüberschuss Liga 1/2/3 3,7 / 2,0 / 1,5 % (ohne 3,2 / 1,5 / 1,5), Rahmen Liga 1 78 % (ohne 80 %), Sanierungsfälle 1,4 (ohne 1,8), Insolvenzen 1,3 (ohne 1,6; bei 3 Welten nur Tendenz). Der teurere Tausch bremst das Ausgeben in Liga 1 wie erwartet etwas.
+
+29. **Entscheidung Matthias (09.12., 09:58):** F6 bleibt. Insolvenzen bei etwa 1,3–1,6 je Welt und 10 Saisons sind für jetzt in Ordnung (Ursache Planabweichung Tickets aus O-29 bleibt Beobachtung). Stärke-Drift wird separat behandelt (eigener Backlog-Punkt).
