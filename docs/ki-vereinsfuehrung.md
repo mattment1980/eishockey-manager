@@ -4,9 +4,9 @@ Stand: 09.12.2026 · Konzept im Claude-Projekt `k14-konzept.md` (E1–E50) · Ba
 
 Die KI eines Vereins besteht aus drei Ebenen. Die **Vereinsführung** entscheidet über Geld (Rahmen, Polster, Investitionen, Leitlinien, Anträge), die **Kaderplanung** über Personen (wer, zu welchen Bedingungen), der **Trainer** über Aufstellung und Eiszeit. Sportlicher Erfolg ist das Ziel, Wirtschaft das Mittel. Die Regeln gelten für KI und Manager gleich; beim Manager ist der Korridor des Vorstands Maßstab, keine Sperre.
 
-## Schalter (E23)
+## Schalter (E23) – entfernt
 
-`core/config/p09.ts`: je Baustein ein Schalter alt/neu (`B0` … `B6`). Technische Prüfung: `P09_ALT=1 pnpm check:full --umbau` (alle alt = Fingerabdruck der Baseline `baseline/k13`). In der Simulationsumgebung z. B. `'{"P09.B3":false}'`. Nach der Eichung wird der alte Code entfernt.
+Die Schalter alt/neu je Baustein (`config/p09.ts`, B0–B7, F1–F8) und der alte Code sind seit T-08 (10.12.2026) entfernt; Rücksprung auf die alten Regeln nur über `baseline/k13`. Bauten ohne neue Plätze (F7) und Startkader neuer Vereine (F8): `docs/t08-vermerke.md`.
 
 ## Charakter (E2, E46) – `lead/character.ts`
 

@@ -81,7 +81,7 @@ Wiederholungen in den letzten 4 Heimspielen schwächen die Wirkung (×0,6 je Wie
 ## Geschäftsführer und KI
 
 - Leitlinie fanfreundlich (90 % des üblichen Preises) / ausgewogen / gewinnorientiert (112 %); monatliche Anpassung nach den letzten Heimspielen (ausverkauft → +5 %, unter 60 % → −4 %), begrenzt auf 75–140 % des üblichen Preises.
-- **Seit P-09 (E26, E39; Schalter `P09.B1`):** Preise einmal je Saison. KI und delegierender Geschäftsführer passen sie zur Sommerplanung (Saisonwechsel, `seasonPriceStep`) je Platzbereich an: Auslastung der Hauptrunden-Heimspiele der Vorsaison ab 95 % → +5 %, unter 70 % → −5 %, dazwischen nichts; Grenzen 75 % bis Obergrenze der Preishaltung (fanfreundlich 100 %, ausgewogen 110 %, gewinnorientiert 118 % des üblichen Preises, `PRICE_SEASON`). Keine Monatsanpassung, kein Rücksprung zum Zielpreis im Sommer; geplant wird mit den gesetzten Preisen. Der Manager ändert Preise, Playoff- und Topspiel-Aufschlag nur bis zum Dauerkartenverkauf (12.08.); danach gesperrt bis zum Saisonende, Playoffs eingeschlossen (`ticketPricesLocked`).
+- **Seit P-09 (E26, E39):** Preise einmal je Saison. KI und delegierender Geschäftsführer passen sie zur Sommerplanung (Saisonwechsel, `seasonPriceStep`) je Platzbereich an: Auslastung der Hauptrunden-Heimspiele der Vorsaison ab 95 % → +5 %, unter 70 % → −5 %, dazwischen nichts; Grenzen 75 % bis Obergrenze der Preishaltung (fanfreundlich 100 %, ausgewogen 110 %, gewinnorientiert 118 % des üblichen Preises, `PRICE_SEASON`). Keine Monatsanpassung, kein Rücksprung zum Zielpreis im Sommer; geplant wird mit den gesetzten Preisen. Der Manager ändert Preise, Playoff- und Topspiel-Aufschlag nur bis zum Dauerkartenverkauf (12.08.); danach gesperrt bis zum Saisonende, Playoffs eingeschlossen (`ticketPricesLocked`).
 - KI-Vereine: Leitlinie nach Profil (Konzern gewinnorientiert, Ausbildungsverein/Aufsteiger fanfreundlich), Catering-Modell nach Profil (Tradition/Konzern Eigenbetrieb), keine Spieltagsaktionen.
 - Preiserhöhungen kosten Fanstimmung (bis −8), Senkungen bringen etwas (bis +3).
 
@@ -172,7 +172,7 @@ Gilt für Bauten mit Bauzeit (Manager-Vereine; die KI baut ohne Bauzeit). Logik 
 - **Startpreise** (`withStartPrices`): Die Planung rechnet immer mit den Preisen, mit denen der Verein in die Saison geht – KI und delegierende Manager mit dem Zielpreis ihrer Strategie, der Manager mit seinen eigenen Preisen. Vorher rechnete die Planung im Sommer mit den Preisen vom Saisonende (bei voller Halle bis +40 %, hinter der Schmerzgrenze), sah ein Viertel der Zuschauer und machte gesunde Vereine zu Sanierungsfällen; der Lernfaktor sprang zwischen 0,9 und 2,9.
 - Playoffs ohne Lernfaktor (rechnerischer Erlös × `CALC.PLAYOFF_GAME`).
 
-## Stilllegen (P-09 E21, 08.12.2026; Schalter `P09.B1`)
+## Stilllegen (P-09 E21, 08.12.2026)
 
 - Räume, VIP, Kioske und Komfort lassen sich stufenweise stilllegen (`core/venue/mothball.ts`, Eingaben `mothballVenue`, `reopenVenue`). Gebaute Stufe = aktive Stufe (`facilities`, `comfort`) + stillgelegt (`venue.dormant`, optional). Alle Wirkungen und Lizenzauflagen lesen die aktive Stufe.
 - Stillgelegte Stufen kosten 25 % ihres Unterhalts (`VENUE.MOTHBALL.UPKEEP`). Wiedereröffnen: Gebühr 10 % der Bausumme dieser Stufen (Vereinsanteil, städtische Halle ohne den Anteil der Stadt), fertig nach 3 Monaten (Bauauftrag `reopen:<anlage>`). Ausbau einer Anlage erst, wenn nichts mehr stillgelegt ist. VIP: die Business-Plätze der Stufen fallen mit weg und kommen mit zurück.
