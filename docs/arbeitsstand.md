@@ -8,4 +8,3 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
-| Claude (Bau-Chat P-09) | Spiellogik | P-09 | KI-Vereinsführung: Bausteine 0–6 und Abschlusstest fertig (Zweig), wartet auf Durchsicht Matthias und Deploy | p09-ki-vereinsfuehrung | 09.12.2026 08:00 |
