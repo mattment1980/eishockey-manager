@@ -85,3 +85,5 @@ Abschlusstest `abschluss-3` (mit 17–21, 8 Welten × 15 Saisons, neu → alt): 
 
 **Sicherung (Matthias 09.12.):** Stand nach `abschluss-3` als Zweig `sicherung/p09-stand-2026-12-09` gesichert (Tags lassen sich aus dieser Umgebung nicht hochladen; lokaler Tag gleichen Namens) (Rücksprungpunkt vor dem Feinschliff). Jeder Punkt der Liste für „Butterblume“ bekommt einen eigenen Schalter (`CONFIG.P09.F1` … `F5`, alt = Stand des Tags); gemessen wird jeder Punkt einzeln gegen den Tag und alle zusammen.
 **Messplan Feinschliff (Matthias 09.12.):** je Schalter F1–F5 ein Lauf 3 Welten × 15 Saisons gegen den gesicherten Stand, dazu alle fünf zusammen (3 × 15). Der große Lauf 8 × 15 erst nach dem Bau von Baustein 7, als Abnahme vor dem Deploy.
+
+28. **Tausch im Sommer (Matthias 09.12.):** `summerUpgrades` gibt bei vollem Kader den Schwächsten gegen 50 % Abfindung ab – eine Routine-Auflösung, die nach E10 entfallen sollte (übersehen). Entscheidung: als Schalter F6 hybrid – Auflösen kostet wie der erzwungene Notausgang 80 % der Restkosten, im Sommer aber nur mit kleinem Glaubwürdigkeitsverlust (wie verhandelt, −0,03). Messung nach dem Lauf `fein-1`.
