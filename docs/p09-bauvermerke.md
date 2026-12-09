@@ -65,3 +65,7 @@ Abschlusstest `abschluss-1` (8 Welten × 15 Saisons, neu gegen alt, mit 17–19)
 Abschlusstest `abschluss-3` (mit 17–21, 8 Welten × 15 Saisons, neu → alt): Jahresüberschuss Liga 1/2/3 4,3 / 2,0 / 1,4 % (alt 3,6 / 1,3 / 1,7; K-13-Baseline 3,5 / 1,7 / 2,4), Polster Liga 1/2 23 / 21 % (alt 17 / 15), Sanierungsfälle 1,3 je Sommer (alt 0,7; Ziel höchstens 3), Insolvenzen 1,2 je Welt und 10 Saisons (alt 0,25; Ziel höchstens 1; Unterschied mit 8 Welten nicht sicher unterscheidbar), Aufsteiger hält Liga 2 71 % (alt 68), Vereine ohne neue Talente Liga 3 10 % (alt 23), Stärke-Drift je Liga +0,2 bis +0,35 höher. Verlauf je Lauf: Insolvenzen 1,6 → 1,4 → 1,2.
 
 24. **Abbruch der Nachjustierung nach drei Läufen** (Claude): Ein weiterer Lauf dauert gut 70 Minuten; die verbleibenden Abweichungen (Insolvenzen knapp über dem Ziel, Liga 1 über dem Zielband) hängen an den Beobachtungen 22 und 23, die eine Entscheidung brauchen (keine Hilfsgröße ohne Rücksprache). **Baustein 7 bleibt offen**, weil Insolvenzen und Ergebnis Liga 1 noch nicht im Ziel liegen.
+
+## Entscheidungen Matthias nach dem Abschlusstest (09.12.2026, morgens)
+
+25. **Notausgang für Absteiger (zu 21): Variante C.** Erzwungene Auflösung beim Abstieg nur zum vollen Preis (80 % Abfindung, Glaubwürdigkeit −0,12), damit Abstiegsklausel und Ligaklausel klar besser bleiben (gratis, ohne Rufschaden). Dazu bekommen in der Startwelt die schwächsten 6–7 Vereine für ihre 10 teuersten Spieler eine Ausstiegsklausel für den Abstiegsfall. Umsetzung und Messlauf erst nach Matthias' Durchsicht der übrigen Punkte.
