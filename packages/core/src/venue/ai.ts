@@ -2,6 +2,9 @@
  * KI-Ausbau der Halle (S-02a, Regeln abgenickt von Matthias 03.12.2026): einmal je Sommer bei der Saisonbilanz.
  * Nutzt dieselben Bauangebote und Prüfungen wie der Manager (`venueOptions`, `orderVenueBuild`). Stellschrauben `AI_VENUE`.
  */
+import { P09 } from '../config/p09.ts';
+import { stance } from '../lead/character.ts';
+import { estimate } from '../lead/knowledge.ts';
 import { revenueOf } from '../ledger.ts';
 import { clubOf } from '../update.ts';
 import { policyOf } from '../policy.ts';
@@ -45,7 +48,9 @@ export function aiVenueWishes(world: World, club: Club, rng: Rng): VenueOption[]
   const soldOut = games.filter((g) => g.turnedAway >= Math.max(SIGNALS.TURNED_MIN, cap * SIGNALS.TURNED_SHARE)).length / games.length;
   const fill = games.reduce((t, g) => t + total(g), 0) / games.length / cap;
   // 1. Tribünen: Bereich mit dem größten Überhang
-  if (soldOut >= A.SOLDOUT_SHARE && rng.chance(A.APPETITE[club.profile] ?? 0.5)) {
+  // P-09 E18/E46 (Baustein 6): Lust auf Ausbau nach der Geduld des Vorstands statt nach Vereinstyp
+  const appetite = P09.B6 && club.lead ? Math.min(0.95, stance(club).patience / 8) : A.APPETITE[club.profile] ?? 0.5;
+  if (soldOut >= A.SOLDOUT_SHARE && rng.chance(appetite)) {
     const over = (s: Stand) => games.reduce((t, g) => t + Math.max(0, g.demand[s] - g.attendance[s]), 0);
     const stand = (['standing', 'seated', 'business'] as Stand[]).sort((a, b) => over(b) - over(a))[0];
     if (stand === 'business') {
@@ -140,14 +145,31 @@ export function aiVenueSummer(world: World): World {
     if (c0.controller.type !== 'ai' || !c0.matchplan || policyOf(c0).venue === 'none') continue;
     const rng = new Rng(`${world.seed}:halle:${world.season}:${c0.id}`);
     let n = 0;
+    // P-09 E11 (Baustein 6): ab Eskalationsstufe 1 keine neuen Bauaufträge
+    if (P09.B6 && c0.lead && c0.lead.stage >= 1) continue;
     for (const o of aiVenueWishes(w, c0, rng)) {
       if (n >= A.MAX_ORDERS) break;
       const club = clubOf(w, c0.id)!;
       const funding = fundingFor(w, club, o);
       if (!funding) continue;
+      // P-09 E18/E21: gebaut wird, was sich innerhalb der Geduld zurückzahlt und den Korridor nicht unterschreitet
+      if (P09.B6 && club.lead && !venuePays(w, club, o, funding)) continue;
       const r = orderVenueBuild(w, club.id, o.key, funding);
       if (!r.error) { w = r.world; n++; }
     }
   }
   return w;
+}
+
+/** P-09 Baustein 6: Amortisation eines Bauauftrags gegen die Geduld; Eigenmittel nur, wenn das Konto über der Untergrenze bleibt */
+function venuePays(world: World, club: Club, o: VenueOption, funding: Funding): boolean {
+  const L = club.lead!;
+  if (funding === 'cash' && club.finances.balance - o.cost < L.lower) return false;
+  if (funding === 'operator') return true; // der Betreiber trägt die Bausumme, die Miete steigt (eigene Rechnung des Betreibers)
+  const homes = club.stadium.games.filter((g) => !g.playoffs).length || 26;
+  const price = club.finances.ticketPrice || 20;
+  const gain = o.seats > 0 ? estimate(world, club.id, 'income', `bau:${o.key}`, o.seats * homes * price * 0.9) : estimate(world, club.id, 'income', `bau:${o.key}`, o.cost * 0.12);
+  const upkeep = o.cost * V.UPKEEP_SHARE;
+  const years = gain - upkeep > 0 ? o.cost / (gain - upkeep) : Infinity;
+  return years <= stance(club).patience;
 }

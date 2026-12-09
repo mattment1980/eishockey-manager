@@ -3,7 +3,8 @@
  * Jahrgang (Kandidaten, Abbrecher, Empfehlungen) im Sommer, Umsetzung der Kaderplanung zum Saisonwechsel,
  * KI-Vereine (Teamstärken, Ausbau, Übernahmen). Regeln in `core/academy.ts`, Ligen `core/youthLeague.ts`.
  */
-import { policyOf, clubOf } from '@ehm/core';
+import { policyOf, clubOf, boardCharacter } from '@ehm/core';
+const P09 = CONFIG.P09;
 import type { Club, News, Player, Position, TeamStrength, TraitId, World, YouthTeam } from '@ehm/schema';
 import { HousingSchema } from '@ehm/schema';
 import {
@@ -393,14 +394,14 @@ function aiAcademy(world: World, club: Club, season: number, rng: Rng): World {
   if (policyOf(c).youth === 'min') {
     // Strategie „Nachwuchs auf dem Minimum“ (Simulationsumgebung): Betrieb auf das Nötigste, kein Ausbau
     c = trimAcademyToMin(c);
-  } else if (c.finances.balance < 0 || cost > target * A.AI_DOWN) {
+  } else if (P09.B6 && c.lead ? (c.lead.stage >= 2 && boardCharacter(c).patience <= 4) || cost > target * A.AI_DOWN : c.finances.balance < 0 || cost > target * A.AI_DOWN) {
     // Abbau ohne Bauten: Ausrüstung, Übungsleiter, Gastfamilien – S-02b (Langzeit-Test 03.12.2026): nach einem Abstieg blieb die Akademie
     // der höheren Liga stehen und fraß bis zur Hälfte des Etats; jetzt wird der Betrieb im selben Sommer bis zum Kostenziel zurückgefahren
     if (cost > target * A.AI_DOWN) c = trimToTarget(c, season);
     else if (c.academy.equipment === 'top') c = withAc(c, { equipment: 'good' });
     else if (c.academy.helpers > helpersNeeded(c) - 2) c = withAc(c, { helpers: Math.max(0, c.academy.helpers - 2) });
     else if (c.academy.equipment === 'good') c = withAc(c, { equipment: 'basic' });
-  } else if (c.finances.balance > 0 && cost < target * A.AI_UP) {
+  } else if (P09.B6 && c.lead ? c.lead.stage === 0 && aiAcademyWants(c) && cost < target * A.AI_UP : c.finances.balance > 0 && cost < target * A.AI_UP) {
     // erster sinnvoller Ausbauschritt (Betrieb sofort, Bauten über einen Auftrag mit Rate)
     for (const up of UPGRADES) {
       const next = up(c);
@@ -444,6 +445,16 @@ function aiIntake(world: World, year: number): World {
   let w: World = { ...world, players };
   for (const c of w.clubs) if (c.controller.type !== 'human') w = aiYouthDecisions(w, c.id);
   return w;
+}
+
+/**
+ * P-09 E18/E20 (Baustein 6): Ausbau der Akademie als wirtschaftliche Investition – Ertrag (gespartes Gehalt der Eigengewächse, Fanwirkung)
+ * kommt erst nach Jahren; geduldige Vorstände bauen aus, mittlere nur mit Einmalgeld, ungeduldige nicht. Das Konto bleibt über der Untergrenze.
+ */
+function aiAcademyWants(club: Club): boolean {
+  const p = boardCharacter(club).patience, L = club.lead!;
+  if (club.finances.balance < L.lower) return false;
+  return p >= 6 || (p >= 4 && L.oneOff > 0);
 }
 
 /** P-09 E41: Jahrgang fällt erst ab Eskalationsstufe 3 aus (alt: bei Konto im Minus) */

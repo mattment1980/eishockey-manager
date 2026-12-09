@@ -1,0 +1,98 @@
+/**
+ * P-09 Baustein 6 (E8, E18, E26, E27, E40b, E47): Investitionswahl der Vereinsführung zur Sommerplanung (KI).
+ *
+ * Zwei Währungen (E18): Sportliches (Reisen, Ausrüstung) nach Stärke je Euro, Wirtschaftliches in Jahren bis zur Amortisation.
+ * Drei Arten von Betriebsstufen (E47): Ertrag – die nächste Stufe, wenn ihr Mehrertrag die Mehrkosten innerhalb der Geduld einspielt;
+ * Versicherung – nach Risikofreude; Sport – mit Einmalgeld bzw. freiem Rahmen eine Stufe höher, sonst normal.
+ * Trägheit (E27): je Bereich und Saison höchstens eine Stufe nach oben, Kürzen sofort. Ab Eskalationsstufe 1 keine neuen Ausgaben,
+ * ab Stufe 2 das Notprogramm ohne Einnahmeverlust (E11). Einmalgeld fließt zuerst in Investitionen (E40b) – die Kosten der Stufen
+ * stehen in den übrigen Kosten der Saisonplanung, der Rest bleibt im Rahmen für Kurzverträge.
+ * Schätzungen der Erträge macht der Geschäftsführer (E16, unscharf).
+ */
+import type { BizLevel, Club, ClubBusiness, ClubStadium, World } from '@ehm/schema';
+import { bizOf } from '../business/effects.ts';
+import { aiBusinessChoice } from '../business/ai.ts';
+import { salesPerSeason, marketingCost, fanCarePerSeason, mediaTeamCost, mediaOwnIncome, outletsMonth } from '../business/costs.ts';
+import { salesSeasonT, salesSingleT, salesBusinessT, marketingImageT, marketingShopT, marketingFanbaseT, fancareMoodT } from '../business/stages.ts';
+import { stance } from './character.ts';
+import { estimate } from './knowledge.ts';
+
+const UP3: Record<string, string[]> = { office: ['low', 'normal', 'high'], media: ['none', 'small', 'pro'], city: ['none', 'small', 'flagship'], online: ['none', 'basic', 'pro'] };
+
+/** Grundlagen der Ertragsschätzung: Ticketerlöse, Sponsoren, Fanshop, Fanbasis, Dauerkartenanteil */
+export interface InvestBase { tickets: number; sponsors: number; shop: number; fanBase: number; holderShare: number }
+
+/** E26/E39: Preishaltung nach Charakter (geduldig und vorsichtig: fanfreundlich; ungeduldig oder risikofreudig: gewinnorientiert) */
+export function aiPriceStrategy(club: Club): ClubStadium['strategy'] {
+  const st = stance(club);
+  if (st.patience >= 6 && st.risk === 'careful') return 'fans';
+  if (st.patience <= 3 || st.risk === 'bold') return 'profit';
+  return 'balanced';
+}
+
+/** Mehrertrag einer Ertragsstufe gegenüber der Stufe darunter (je Saison, Fanbasis-Wirkung über die Geduld aufsummiert) */
+function stepGain(world: World, club: Club, area: 'sales' | 'marketing' | 'fans' | 'media' | 'city' | 'online', from: string, to: string, b: InvestBase, patience: number): number {
+  const d = <T extends Record<string, number>>(t: T) => (t[to] ?? 0) - (t[from] ?? 0);
+  const perPoint = b.fanBase > 0 ? (b.tickets + b.shop) / b.fanBase : 0;
+  switch (area) {
+    case 'sales': return b.tickets * (d(salesSeasonT()) * b.holderShare + d(salesSingleT()) * (1 - b.holderShare) + 0.25 * d(salesBusinessT()));
+    case 'marketing': return d(marketingImageT()) * b.sponsors + d(marketingShopT()) * b.shop + d(marketingFanbaseT()) * perPoint * Math.min(patience, 8) / 2;
+    case 'fans': return b.tickets * 0.05 * d(fancareMoodT()) / 5;
+    case 'media': { const x = { ...club, business: { ...bizOf(club), media: to } } as Club, y = { ...club, business: { ...bizOf(club), media: from } } as Club; return mediaOwnIncome(world, x) - mediaOwnIncome(world, y); }
+    case 'city': case 'online': {
+      const sh = (lv: string) => { const x = { ...club, business: { ...bizOf(club), shops: { ...bizOf(club).shops, [area]: lv } } } as Club; const o = outletsMonth(x, b.shop / 12, 0); return (o.revenue - o.costs) * 12; };
+      return sh(to) - sh(from);
+    }
+  }
+}
+
+/** Mehrkosten einer Stufe (je Saison) */
+function stepCost(world: World, club: Club, area: string, from: string, to: string): number {
+  const at = (lv: string): Club => {
+    const bz = bizOf(club);
+    if (area === 'media') return { ...club, business: { ...bz, media: lv as ClubBusiness['media'] } };
+    if (area === 'city' || area === 'online') return club; // Kosten der Läden stecken im Ertrag (netto)
+    return { ...club, business: { ...bz, office: { ...bz.office, [area]: lv as BizLevel } } };
+  };
+  const cost = (c: Club) => area === 'sales' ? salesPerSeason(world, c) : area === 'marketing' ? marketingCost(world, c) : area === 'fans' ? fanCarePerSeason(world, c) : area === 'media' ? mediaTeamCost(world, c) : 0;
+  return cost(at(to)) - cost(at(from));
+}
+
+/** Betriebsstufen für die neue Saison (KI, Baustein 6) */
+export function aiInvest(world: World, club: Club, b: InvestBase): ClubBusiness {
+  const L = club.lead!;
+  if (L.stage >= 2) return aiBusinessChoice(club, 'minus');
+  const cur = bizOf(club);
+  const st = stance(club);
+  const next: ClubBusiness = { ...cur, office: { ...cur.office }, shops: { ...cur.shops } };
+  const freeMoney = L.oneOff > 0;
+  // Ertragsstufen: höchstens eine Stufe nach oben, wenn sich der Schritt innerhalb der Geduld trägt; unrentable Stufen sofort zurück
+  const revenueAreas: ('sales' | 'marketing' | 'fans' | 'media' | 'city' | 'online')[] = ['sales', 'marketing', 'fans', 'media', 'city', 'online'];
+  for (const area of revenueAreas) {
+    const ladder = area === 'media' ? UP3.media : area === 'city' ? UP3.city : area === 'online' ? UP3.online : UP3.office;
+    const now = area === 'media' ? cur.media : area === 'city' ? cur.shops.city : area === 'online' ? cur.shops.online : cur.office[area];
+    const i = Math.max(0, ladder.indexOf(now));
+    const net = (from: number, to: number) => estimate(world, club.id, 'income', `invest:${area}:${ladder[to]}`, stepGain(world, club, area, ladder[from], ladder[to], b, st.patience)) - stepCost(world, club, area, ladder[from], ladder[to]);
+    let pick = i;
+    if (i > 0 && net(i - 1, i) < 0) pick = i - 1; // trägt sich nicht: sofort eine Stufe zurück
+    else if (L.stage === 0 && i < ladder.length - 1 && net(i, i + 1) > 0) pick = i + 1; // Trägheit: höchstens eine Stufe nach oben
+    const lv = ladder[pick];
+    if (area === 'media') next.media = lv as ClubBusiness['media'];
+    else if (area === 'city') next.shops.city = (club.fanBase >= 55 || lv === 'none' ? lv : 'none') as ClubBusiness['shops']['city'];
+    else if (area === 'online') next.shops.online = lv as ClubBusiness['shops']['online'];
+    else next.office[area] = lv as BizLevel;
+  }
+  // Versicherungsstufen nach Risikofreude (E47 b)
+  const ins: BizLevel = st.risk === 'careful' ? 'high' : st.risk === 'mid' ? 'normal' : 'low';
+  const capUp = (now: BizLevel, want: BizLevel): BizLevel => { const o = ['low', 'normal', 'high']; const a = o.indexOf(now), w = o.indexOf(want); return (w > a && L.stage === 0 ? o[a + 1] : w > a ? now : want) as BizLevel; };
+  next.office.admin = capUp(cur.office.admin, ins);
+  next.security = capUp(cur.security, ins);
+  // Sportstufen (E47 c, E18): mit Einmalgeld eine Stufe höher, sonst normal; nie unter normal (Langzeit-Test 03.12.2026)
+  next.travel = capUp(cur.travel, freeMoney ? 'high' : 'normal');
+  const eq = ['standard', 'good', 'top'] as const;
+  const eqWant = freeMoney ? 'top' : 'good';
+  const ei = eq.indexOf(cur.equipment), ew = eq.indexOf(eqWant);
+  next.equipment = ew > ei ? (L.stage === 0 ? eq[ei + 1] : cur.equipment) : eq[Math.max(1, ew)];
+  return next;
+}
+

@@ -13,6 +13,7 @@ import { cateringOf } from './catering.ts';
 import { baseDemand, fanBaseline } from './catchment.ts';
 import { FAN_POTENTIAL, PRICE_SEASON } from '../config/stadium.ts';
 import { P09 } from '../config/p09.ts';
+import { aiPriceStrategy } from '../lead/invest.ts';
 import { ST, map, r1, sumOf } from './constants.ts';
 import type { GameForecast } from './demand.ts';
 import { ensureVenue } from '../venue/layout.ts';
@@ -119,7 +120,7 @@ export function seasonPriceStep(world: World, club: Club): Club {
   if (human && !(club.stadium.delegate && businessManager(world, club.id))) return club;
   const games = club.stadium.games.filter((g) => !g.playoffs);
   if (!games.length) return club;
-  const strategy = human ? club.stadium.strategy : ST.AI_STRATEGY[club.profile];
+  const strategy = human ? club.stadium.strategy : P09.B6 ? aiPriceStrategy(club) : ST.AI_STRATEGY[club.profile];
   const P = PRICE_SEASON;
   const ref = refPrices(club, levelOfClub(world, club.id)), cur = pricesOf(club), seats = seatsOf(club);
   const next = map((s) => {
@@ -203,7 +204,7 @@ export function ensureStadium(world: World): World {
     const x = c.arena.seats && sumOf(c.arena.seats) === c.arena.capacity ? c : { ...c, arena: { ...c.arena, seats: seatsOf(c) } };
     // K-13 1b: Startpreise mit Ligafaktor, damit die Startwelt nicht über/unter dem üblichen Preis beginnt
     // P-09 E26: Preise gelten ein ganzes Jahr – KI-Vereine starten deshalb gleich beim Zielpreis ihrer Preishaltung (bisher erreichten sie ihn monatlich)
-    const start = (c: Club) => (P09.B1 && c.controller.type === 'ai' ? map((s) => roundPrice(refPrices(c, levelOfClub(world, c.id))[s] * ST.STRATEGY[ST.AI_STRATEGY[c.profile]].price)) : defaultPrices(c, levelOfClub(world, c.id)));
+    const start = (c: Club) => (P09.B1 && c.controller.type === 'ai' ? map((s) => roundPrice(refPrices(c, levelOfClub(world, c.id))[s] * ST.STRATEGY[P09.B6 ? aiPriceStrategy(c) : ST.AI_STRATEGY[c.profile]].price)) : defaultPrices(c, levelOfClub(world, c.id)));
     const y = x.stadium.prices ? x : { ...x, stadium: { ...x.stadium, prices: start(x) } };
     return { ...y, finances: { ...y.finances, ticketPrice: averagePrice(y) } };
   });

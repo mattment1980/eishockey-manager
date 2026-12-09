@@ -8,3 +8,4 @@ export * from './points.ts';
 export * from './trust.ts';
 export * from './knowledge.ts';
 export * from './value.ts';
+export * from './invest.ts';

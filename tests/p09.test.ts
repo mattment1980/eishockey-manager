@@ -394,3 +394,30 @@ describe('Baustein 5: Wissen (Schätzungen je Rolle, Bewertung über den Zeithor
     expect(core.relegationAgeFactor(21)).toBeGreaterThan(core.relegationAgeFactor(33));
   });
 });
+
+describe('Baustein 6: Investitionswahl (Ertrag, Versicherung, Sport), Trägheit, Preishaltung', () => {
+  const played = humanSeason();
+  const ai = played.clubs.find((c) => c.matchplan && c.controller.type === 'ai' && c.lead)!;
+  const base = { tickets: 2_000_000, sponsors: 3_000_000, shop: 300_000, fanBase: 60, holderShare: 0.4 };
+
+  it('Trägheit: je Bereich höchstens eine Stufe nach oben', () => {
+    const low = { ...ai, business: { ...ai.business!, office: { sales: 'low', marketing: 'low', fans: 'low', admin: 'low' } as const }, lead: { ...ai.lead!, stage: 0, oneOff: 1e6 } };
+    const b = core.aiInvest(played, low, base);
+    for (const k of ['sales', 'marketing', 'fans', 'admin'] as const) expect(['low', 'normal']).toContain(b.office[k]);
+  });
+
+  it('Versicherung nach Risikofreude; ab Stufe 2 das Notprogramm', () => {
+    const st = core.stance(ai);
+    const b = core.aiInvest(played, { ...ai, lead: { ...ai.lead!, stage: 0 } }, base);
+    if (st.risk === 'bold') expect(b.security).not.toBe('high');
+    const crisis = core.aiInvest(played, { ...ai, lead: { ...ai.lead!, stage: 2 } }, base);
+    expect(crisis.media).toBe('none');
+  });
+
+  it('Preishaltung nach Charakter', () => {
+    const dev = played.clubs.find((c) => c.profile === 'development');
+    const pat = played.clubs.find((c) => c.profile === 'patron');
+    if (dev) expect(core.aiPriceStrategy(dev)).not.toBe('profit');
+    if (pat) expect(core.aiPriceStrategy(pat)).toBe('profit');
+  });
+});

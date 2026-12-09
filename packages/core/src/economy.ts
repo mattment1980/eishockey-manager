@@ -15,6 +15,8 @@ import { stressTest } from './lead/stress.ts';
 import { bestRanks, finalGoals } from './lead/goal.ts';
 import { planDates } from './lead/squad.ts';
 import { estimate } from './lead/knowledge.ts';
+import { aiInvest } from './lead/invest.ts';
+import { holderShare } from './lead/stress.ts';
 import { replanGuide } from './lead/points.ts';
 import { E, PLAN, DEBT, BUDGET_PLAN, CALC, MARKET_VALUE, BACKER, INVEST, AI_MONEY } from './config/economy.ts';
 import { marketValue } from './marketValue.ts';
@@ -171,7 +173,7 @@ export function beginSeasonFinances(world: World): World {
     // P-09 E26: Ticketpreise einmal je Saison anpassen (KI, delegierender Manager), solange die Spielberichte der Vorsaison da sind
     let c = beginSeasonStadium(learnPlanUplift(P09.B1 ? seasonPriceStep(world, c0) : c0));
     // Betrieb (S-02b): KI-Vereine wählen ihre Stufen nach Vereinstyp und Kasse, bevor Einnahmen und Kosten geplant werden
-    if (c.controller.type === 'ai') {
+    if (c.controller.type === 'ai' && !(P09.B6 && P09.B2)) {
       c = { ...c, business: aiBusinessChoice(c, c.finances.balance < 0 || c.finances.carry > 0 ? 'minus' : 'normal') };
     }
     const rank = P09.B2 ? best!.get(c.id) ?? 99 : ranked.get(c.leagueId)!.indexOf(c.id) + 1;
@@ -191,6 +193,11 @@ export function beginSeasonFinances(world: World): World {
     // P-09 Baustein 2: Rahmen aus sicheren Einnahmen (E25), Vorsicht nur im Stresstest (E7), Korridor steuert Aufbau und Einmalgeld (E8)
     const lead = P09.B2 ? planLead(world, c, cp, inc, goal) : null;
     if (lead?.newcomer) c = { ...c, finances: { ...c.finances, balance: Math.max(c.finances.balance, lead.lower) } };
+    // P-09 Baustein 6: Investitionswahl der Vereinsführung (Betriebsstufen) – Einmalgeld zuerst in Investitionen, der Rest bleibt im Rahmen (E40b)
+    if (lead && P09.B6 && c.controller.type === 'ai') {
+      const withLead = { ...c, lead: lead.state };
+      c = { ...c, business: aiInvest(world, withLead, { tickets: inc.matchday * 0.7, sponsors: inc.sponsors, shop: expectedShopSeason(world, c), fanBase: c.fanBase, holderShare: holderShare(c) }) };
+    }
     const budget = lead ? lead.budget : Math.round((inc.total * (1 - target) + surplus - Math.max(0, c.finances.carry)) / 10_000) * 10_000;
     // Gehaltsrahmen (Spieler und Staff, brutto) = Etat − alle übrigen erwarteten Kosten, geteilt durch 1 + Sozialabgaben
     const frameFor = (x: Club) => Math.max(0, (budget - expectedOtherCosts(world, { ...x, stadium: cp.stadium, finances: { ...x.finances, budget } })) / (1 + COSTS.SOCIAL));
@@ -201,8 +208,8 @@ export function beginSeasonFinances(world: World): World {
       const use = (p.players + p.staff) / Math.max(1, frameFor({ ...c, investments: { youth: 'normal', marketing: 'normal' } }));
       const lvl = c.finances.balance < 0 || c.finances.carry > 0 ? 'low' : use < INVEST.AI_HIGH_BELOW ? 'high' : 'normal';
       const pol = policyOf(c);
-      // Überschuss (wie bisher: Gehälter nutzen den Rahmen nicht) → Vertrieb, Marketing, Fanbetreuung eine Stufe höher (S-02b)
-      if (lvl === 'high') c = { ...c, business: aiBusinessChoice(c, 'surplus') };
+      // Überschuss (wie bisher: Gehälter nutzen den Rahmen nicht) → Vertrieb, Marketing, Fanbetreuung eine Stufe höher (S-02b); P-09 B6: Investitionswahl
+      if (lvl === 'high' && !(P09.B6 && lead)) c = { ...c, business: aiBusinessChoice(c, 'surplus') };
       inv = { youth: pol.youth === 'min' ? 'low' : pol.youth === 'high' ? 'high' : lvl, marketing: c.business?.office.marketing ?? lvl };
     }
     // Strategie (Simulationsumgebung): Faktor auf den Gehaltsrahmen
