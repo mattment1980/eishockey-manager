@@ -1,3 +1,4 @@
+import { youngOption } from './lead/squad.ts';
 import { equipmentInjury } from './business/effects.ts';
 import type { World, Player, Injury, InjuryKind, Matchplan, Fixture, News, NewsTopic, Club, Position } from '@ehm/schema';
 import { amplified, roomAmp } from './venue/effects.ts';
@@ -272,6 +273,7 @@ export function coverInjuries(world: World, date: string, opts: { human?: boolea
           const plan = autoMatchplan(avail, {
             countryCode: 'DE', importSlotsGame: rulesOf(world, c.id).importSlotsGame, tactics: c.matchplan.tactics,
             keep: { specialTeams: c.matchplan.specialTeams, matchups: c.matchplan.matchups, rules: c.matchplan.rules, captain: c.matchplan.captain },
+            young: youngOption(world, c),
           });
           return { ...c, matchplan: plan };
         } catch {

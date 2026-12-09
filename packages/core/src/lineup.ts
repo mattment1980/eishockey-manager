@@ -11,6 +11,8 @@ export interface LineupOptions {
   tactics?: Tactics;
   /** bestehende Einstellungen (Special Teams, Matchups, Regeln) übernehmen */
   keep?: Pick<Matchplan, 'specialTeams' | 'matchups' | 'rules'> & { captain?: string | null };
+  /** P-09 E28: Eiszeit für Junge – Vorsprung im Auswahlwert für Spieler, die nach `born` geboren sind (Leitlinie Zeithorizont) */
+  young?: { born: string; bonus: number };
 }
 
 export const F_SLOTS = ['LW', 'C', 'RW'] as const satisfies readonly Position[];
@@ -47,7 +49,8 @@ export function autoMatchplan(players: Player[], opts: LineupOptions): Matchplan
     const out: Record<string, Player[]> = {};
     const slots = Object.keys(need) as Position[];
     for (const s of slots) out[s] = [];
-    const pairs = pool.flatMap((p) => slots.map((slot) => ({ p, slot, v: slotPick(p, slot) })))
+    const yb = (p: Player) => (opts.young && p.birthDate > opts.young.born ? opts.young.bonus : 0);
+    const pairs = pool.flatMap((p) => slots.map((slot) => ({ p, slot, v: slotPick(p, slot) + yb(p) })))
       .sort((a, b) => b.v - a.v || (a.p.id < b.p.id ? -1 : 1));
     for (const { p, slot } of pairs) {
       if (out[slot].length >= need[slot]! || !canUse(p)) continue;

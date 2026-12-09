@@ -5,6 +5,9 @@ import { commander, type Act } from './types.ts';
 /** Eingaben der Jugendarbeit (S-01): Akademie, Kaderplanung, Hochziehen */
 export interface YouthActions {
   orderBuild: (kind: BuildKind) => void;
+  /** P-09 E21: Stufe stilllegen (Eisfläche, Leistungszentrum) bzw. Stillgelegtes wieder öffnen */
+  mothballAcademy: (kind: 'rink' | 'center') => void;
+  reopenAcademy: (kind: BuildKind) => void;
   setHousing: (h: Housing) => void;
   setEquipment: (e: EquipmentLevel) => void;
   setHelpers: (n: number) => void;
@@ -27,6 +30,8 @@ export const youthActions = (act: Act): YouthActions => {
   const cmd = commander(act);
   return {
     orderBuild: cmd('orderBuild'),
+    mothballAcademy: cmd('mothballAcademy'),
+    reopenAcademy: cmd('reopenAcademy'),
     setHousing: cmd('setHousing'),
     setEquipment: cmd('setEquipment'),
     setHelpers: cmd('setHelpers'),

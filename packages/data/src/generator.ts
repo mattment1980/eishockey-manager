@@ -1,4 +1,4 @@
-import { policyOf, rosterOf, aiMoneyTight } from '@ehm/core';
+import { policyOf, rosterOf, aiMoneyTight, CONFIG, strengthRanking } from '@ehm/core';
 import { ensureAcademy } from './academy.ts';
 import {
   SCHEMA_VERSION, SKATER_ATTRIBUTES, GOALIE_ATTRIBUTES,
@@ -443,7 +443,26 @@ export function generateWorld(seed: number, opts: Omit<GenerateOptions, 'seed'> 
   // W-12 (01.12.2026): zweimal anpassen – die Neuplanung nach dem ersten Durchgang senkt den Rahmen um 6–13 %
   const once = fitClubsToMoney(beginSeasonFinances(ensureSponsors(ensureAcademy(ensureStaff(new WorldGenerator({ seed, ...opts }).generate())))));
   // P-08: Gehaltsmarkt – Startpreise je Segment aus der Tabelle, Auslandspreis der Ausländer
-  return initSalaryPrices(ensureJerseyNumbers(fitClubsToMoney(once)));
+  return startClauses(initSalaryPrices(ensureJerseyNumbers(fitClubsToMoney(once))));
+}
+
+/**
+ * P-09 F2 (Bauvermerk 25): In der Startwelt haben die Verträge noch keine Klauseln aus der Kaderplanung. Die schwächsten Vereine jeder Liga
+ * geben ihren teuersten Spielern eine Abstiegsklausel – wie es ein Verein im Abstiegskampf beim Abschluss getan hätte (auch Liga 3,
+ * vorsorglich für eine spätere Liga 4).
+ */
+function startClauses(world: World): World {
+  if (!CONFIG.P09.F2) return world;
+  const ranked = strengthRanking(world);
+  const chosen = new Set<string>();
+  for (const league of world.leagues) {
+    const ids = ranked.filter((id) => world.clubs.find((c) => c.id === id)?.leagueId === league.id);
+    for (const id of ids.slice(-CONFIG.FINE.START_CLAUSE_CLUBS)) {
+      rosterOf(world, id).filter((p) => p.contract).sort((a, b) => b.contract!.salary - a.contract!.salary).slice(0, CONFIG.FINE.START_CLAUSE_PLAYERS).forEach((p) => chosen.add(p.id));
+    }
+  }
+  if (!chosen.size) return world;
+  return { ...world, players: world.players.map((p) => (chosen.has(p.id) && p.contract ? { ...p, contract: { ...p.contract, clauses: { ...p.contract.clauses, relegation: true } } } : p)) };
 }
 
 /**

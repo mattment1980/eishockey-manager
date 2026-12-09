@@ -1,0 +1,52 @@
+# KI-Vereinsführung (P-09, Konzept K-14)
+
+Stand: 09.12.2026 · Konzept im Claude-Projekt `k14-konzept.md` (E1–E50) · Bauentscheidungen `docs/p09-bauvermerke.md` · Code `packages/core/src/lead/`
+
+Die KI eines Vereins besteht aus drei Ebenen. Die **Vereinsführung** entscheidet über Geld (Rahmen, Polster, Investitionen, Leitlinien, Anträge), die **Kaderplanung** über Personen (wer, zu welchen Bedingungen), der **Trainer** über Aufstellung und Eiszeit. Sportlicher Erfolg ist das Ziel, Wirtschaft das Mittel. Die Regeln gelten für KI und Manager gleich; beim Manager ist der Korridor des Vorstands Maßstab, keine Sperre.
+
+## Schalter (E23)
+
+`core/config/p09.ts`: je Baustein ein Schalter alt/neu (`B0` … `B6`). Technische Prüfung: `P09_ALT=1 pnpm check:full --umbau` (alle alt = Fingerabdruck der Baseline `baseline/k13`). In der Simulationsumgebung z. B. `'{"P09.B3":false}'`. Nach der Eichung wird der alte Code entfernt.
+
+## Charakter (E2, E46) – `lead/character.ts`
+
+Je Vereinstyp Geduld (Amortisation höchstens 2 / 4 / 6 / 8 Jahre) und Risikofreude (Boden des schlechten Falls 0 € / halbe / ganze Kreditlinie), dazu eine feste Eigenart je Verein (±1 Jahr, ±¼ Linie). Konzern geduldig und vorsichtig, Mäzen ungeduldig und risikofreudig, Tradition mittel, Ausbildung sehr geduldig und vorsichtig, Aufsteiger mittel und vorsichtig. Das Vertrauen verschiebt die Haltung zur Sommerplanung (niedrig: ungeduldiger, risikofreudiger), ab Eskalationsstufe 1 nie Richtung mehr Ausgaben.
+
+## Stresstest und Korridor (E7, E24, E32, E41, E48) – `lead/stress.ts`, `economy.ts planLead`
+
+- Schlechter Fall der Saison: Zuschauer −12 % auf Spieltagserlöse ohne Dauerkarten, keine Playoffs, Prämien +2 % der Spielergehälter, freie Sponsorenflächen zur Hälfte; beim Mäzen abzüglich des halben erbittbaren Betrags.
+- Strukturrisiken (Obergrenze): Abstieg bei Saisonziel Klassenerhalt, auslaufende Sponsoren abzüglich vorsichtigen Ersatzes, Mäzen-Ausstieg bei schlechter Stimmung.
+- Korridor des Kontostands zum Saisonende: Untergrenze = max(0, Boden + schlechter Fall), Obergrenze = Untergrenze + Strukturrisiken (Ziel-Polster).
+- Rahmen aus sicheren Einnahmen (Vertragliches, Hauptrunde, ab Ziel Viertelfinale zwei Playoff-Heimspiele ohne Dauerkartenplätze), Tilgung nach einem Minusjahr (Tilgungspfad, 34 % je Saison), unter der Untergrenze Aufbau 34 % der Lücke, über der Obergrenze Einmalgeld (⅓ des Überschusses je Saison). Neue Vereine starten mit einem Polster in Höhe ihrer Untergrenze.
+
+## Eskalation (E10, E11, E41) – `lead/escalation.ts`
+
+Monatlich aus der Hochrechnung, Abstand 2 % des Umsatzes. Stufe 1 (Hochrechnung unter der Untergrenze bzw. dem Tilgungspfad): keine Investitionen, keine Anträge, Mindestbesetzung. Stufe 2 (schlechter Fall des Saisonrests unter dem Boden): Geldgeber, Gehaltsverzicht, Notprogramm; nervöse Vorstände legen Anlagen still; Eintritt kostet 5 Vertrauen statt der monatlichen Abzüge. Stufe 3 (Hochrechnung unter der Kreditlinie und Konto im Minus): Notausgang – Verträge auflösen, verhandelt (50 % Abfindung) oder erzwungen (80 %), mit Verlust an Glaubwürdigkeit; der Manager hat dieselbe Eingabe (`emergencyRelease`). Stufe 4: Sommer-Sanierung. Der Nachwuchsjahrgang fällt erst ab Stufe 3 aus. Routine-Auflösungen (Notbremse, Tausch, Abgeben über dem Rahmen) gibt es nicht mehr.
+
+## Saisonziel (E35, E42) – `lead/goal.ts`
+
+Vorläufig zur Sommerplanung (nur Rahmen), endgültig mit dem Ende des Monats des Deadline Day (31.08.). Rang aus der bestmöglichen Aufstellung, geschätzt vom Cheftrainer. Beim Manager: endgültiges Ziel plus Verschiebung aus der Vorstandssitzung.
+
+## Kaderplanung (E1, E12–E14, E28, E29) – `lead/squad.ts`, `market/ai.ts`
+
+Vier Leitlinien mit drei Stufen (Zeithorizont, Zahlungsbereitschaft, Absicherung, Kaderbreite), gesetzt zur Sommer-, Herbst- und Winterprüfung, je Planungspunkt höchstens eine Stufe höher. Harter Rahmen ohne Überbieten; Bietfaktor 0 / +10 / +20 % über Markt; Laufzeit und Klauseln nach Zeithorizont und Absicherung; Einzelvertrag höchstens 15 / 12 / 10 % des Rahmens. Vorplanung ab einem gezogenen Termin, gebunden wird höchstens der erwartete Rahmen der nächsten Saison. Anträge in der Saison (sportliche Chance, langer Ausfall eines Stammspielers) nur ohne Eskalation, nur bis Saisonende und nur bis zur Untergrenze. Eiszeit für Junge nach dem Zeithorizont.
+
+## Vertrauen, Anspruch, Aufträge (E4–E6, E31–E37, E44) – `lead/trust.ts`, `board.ts`
+
+Finanznote gegen den erwarteten Fall der Planung (mit Anträgen): einhalten ist das Beste. Planungsnote: Planung mehr als 3 Plätze der Pyramide unter dem Anspruch kostet 2 / 4 / 6 Vertrauen je Jahr in Folge (Ruhe bei Aufsteigern und Sanierung); der Anspruch passt sich in etwa zehn Jahren an. Unter Vertrauen 45 stellt der Vorstand einen Auftrag (sportlich bzw. lagebezogen), erfüllt +12, verfehlt −6, nur mit Mindestleistung, ein Abstieg erfüllt nie. Zurücksetzer nach 12 Monaten unter 30 nur bei KI-Vereinen ohne Geldgeber. Paket „Angriff“ nur mit Konto über der Obergrenze, ohne Zuschuss.
+
+## Wissen (E13, E15–E17) – `lead/knowledge.ts`, `lead/value.ts`
+
+Je Schätzung eine Rolle (Scouts/Sportdirektor, Geschäftsführer, Nachwuchstrainer, Cheftrainer), Fehler ohne Schlagseite, Streuung nach Können. Kandidaten nach Wert über den Zeithorizont je Euro, ohne Pauschalbonus für eigene Spieler. Abstiegsklausel nach Alter.
+
+## Investitionen (E8, E18–E21, E26, E27, E47) – `lead/invest.ts`, `venue/ai.ts`, `data/academy.ts`
+
+Betriebsstufen nach Art: Ertrag nach Amortisation (geschätzter Mehrertrag gegen Mehrkosten), Versicherung nach Risikofreude, Sport mit Einmalgeld höher; je Bereich und Saison höchstens eine Stufe hoch. Halle nach Amortisation gegen die Geduld, Akademie nach Geduld. Preishaltung nach Charakter, Ticketpreise einmal je Saison. Stilllegen von Anlagen mit kleinem Erhalt, Wiedereröffnen mit Gebühr und Wartezeit.
+
+## Oberfläche Wissen und Manager (Baustein 7, E17, E49) – `lead/view.ts`, `lead/log.ts`
+
+Unscharf ist nur, was niemand wissen kann; der Manager sieht es so, wie es seine Leute schätzen: Gehaltsvorstellung fremder Spieler als Spanne (Scouts, Sportdirektor; eigene genau), Markttrend in Worten (Sportdirektor), Ergebnis der Saisonkalkulation als Spanne (Zuschauer nach Geschäftsführer, Playoffs), nächste Betriebsstufe je Ertragsbereich als Spanne (Geschäftsführer). Krisenschritte des Managers ab Stufe 2: Gehaltsverzicht (`crisisWaiver`), Notprogramm (`savingsProgram`). Ereignisse der Vereinsführung erscheinen im Vereinsleben und im Feed (`lead.<art>`).
+
+## Feinschliff (F1–F6, Bauvermerke 25–29)
+
+F1 Absteiger in der Notlage lösen zum Saisonbeginn nur erzwungen auf (80 % Abfindung, Glaubwürdigkeit −0,12). F2 In der Startwelt geben die 7 schwächsten Vereine jeder Liga ihren 10 teuersten Spielern eine Abstiegsklausel. F3 Sponsorenboni nach Saisonziel geplant, der Anteil über „Pre-Playoffs“ zählt nicht zum Rahmen. F4 Mit Einmalgeld verlängert die KI eigene Spieler zur höchsten Zahlungsbereitschaft; Neuzugänge werden im Sommer nicht gleich wieder abgegeben. F5 Final- und Meisterprämie: Spieler werten sie mit Erfolgschance × 0,6, die KI tauscht mit Einmalgeld ab Ziel Halbfinale 10 % des Gehalts gegen eine Prämie gleichen Werts (erwartete Kosten höher – nimmt Einmalgeld aus dem Spiel). F6 Tausch im Sommer kostet 80 % Abfindung und etwas Glaubwürdigkeit.

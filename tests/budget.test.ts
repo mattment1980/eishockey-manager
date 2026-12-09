@@ -1,5 +1,6 @@
 /** Saisonkalkulation und Folgen von Schulden (V1.1) */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { CONFIG } from '@ehm/core';
 import { seasonCalc, setSeasonPlan, budgetOverview, closeMonth, seasonEndDebt, creditLine, checkLimits, humanClub, DEFAULT_ASSUMPTIONS, monthKey, openRestructuring, restructureStatus, terminationCandidates, offerTermination, restructureFailures, fansOf, fanLoyalty, fansChange, loyaltyAfterSeason, renewalFactor, sponsorRelegation, sponsorWork, hireStaff, marketValue, expectedIncome, askBacker, beginSeasonFinances , DEBT } from '@ehm/core';
 import { BUDGET_PLAN } from '../packages/core/src/config/economy.ts';
 import { leagueAssignment, generateWorld } from '@ehm/data';
@@ -167,6 +168,9 @@ describe('Wirtschaft D3: Fans, Sponsoren-Loyalität, Geldgeber, Sponsorenmanager
 });
 
 describe('Überschuss in den Folge-Etat (W-07)', () => {
+  // alte Regeln (W-07, W-10, Notbremse) – mit P-09 Baustein 2 ersetzt durch Korridor und Eskalation; geprüft mit Schalter „alt“
+  beforeEach(() => { CONFIG.P09.B2 = false; });
+  afterEach(() => { CONFIG.P09.B2 = true; });
   it('Kontostand über der Reserve erhöht den Etat anteilig, ein leeres Buch (Weltaufbau) nicht', () => {
     const w = aiSeason();
     const c = w.clubs.find((x) => x.matchplan && x.finances.ledger.length)!;

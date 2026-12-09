@@ -9,6 +9,11 @@ import { fmtK } from './format.ts';
 import { BOARD_WEIGHTS, BOARD } from './config/board.ts';
 import { revenueOf } from './ledger.ts';
 import { DEBT } from './config/economy.ts';
+import { P09 } from './config/p09.ts';
+import { initialClaims, leadReview, TASK_LABEL } from './lead/trust.ts';
+import { isHuman } from './managers.ts';
+import { leadLog } from './lead/log.ts';
+import { addNews } from './news.ts';
 
 /**
  * Saisonbilanz des Vorstands (Sommerpause, Phase „Saisonbilanz“).
@@ -33,6 +38,8 @@ export interface SeasonReview {
   confidenceBefore: number;
   confidenceAfter: number;
   report: PhaseReport;
+  /** P-09 Baustein 4: neuer Zustand der Vereinsführung (Anspruch, Auftrag) */
+  lead?: NonNullable<Club['lead']>;
 }
 
 /** Erreichte Stufe: 5 Meister, 4 Finale, 3 Halbfinale, 2 Viertelfinale, 1 Pre-Playoffs/Platz ≤ 10, 0 gesichert, −1 Abstieg */
@@ -53,7 +60,7 @@ function achieved(world: World, clubId: string): { level: number; text: string }
 
 const euroK = (v: number) => fmtK(v, true);
 
-export function seasonReview(world: World, clubId: string): SeasonReview {
+export function seasonReview(world: World, clubId: string, claims?: Map<string, number>): SeasonReview {
   const club = clubOf(world, clubId)!;
   const comp = compOf(world, clubId)!;
   const byId = new Map(world.players.map((p) => [p.id, p]));
@@ -75,7 +82,10 @@ export function seasonReview(world: World, clubId: string): SeasonReview {
   const F = BOARD.FINANCE;
   const pay = payrollOf(world, clubId);
   const payRatio = (pay.players + pay.perks + pay.staff) / Math.max(1, club.finances.salaryBudget);
-  let finance = clampG((r >= F.GREAT ? 2 : r >= F.KEPT ? 1 : r >= F.OK ? 0 : r >= F.POOR ? -1 : -2) - (payRatio > 1.05 ? 1 : 0));
+  // P-09 E37/E45b: Maßstab ist der erwartete Fall der Vereinsführung einschließlich bewilligter Anträge; Einhalten ist das Beste
+  const leadPlan = P09.B4 && club.lead && club.lead.season === world.season;
+  const rl = leadPlan ? (club.finances.balance - club.lead!.planEnd) / Math.max(1, income || revenueOf(club)) : r;
+  let finance = clampG((leadPlan ? (rl >= F.KEPT ? 1 : rl >= F.OK ? 0 : rl >= F.POOR ? -1 : -2) : r >= F.GREAT ? 2 : r >= F.KEPT ? 1 : r >= F.OK ? 0 : r >= F.POOR ? -1 : -2) - (payRatio > 1.05 ? 1 : 0));
   // Konto im Minus: die Finanznote ist gedeckelt (DEBT, Stufen 3/4); tief im Minus = mehr als FINANCE.DEEP des Umsatzes
   const bal = club.finances.balance;
   if (bal < -revenueOf(club) * F.DEEP) finance = Math.min(finance, DEBT.GRADE_CAP_RESTRUCTURE) as Grade;
@@ -107,8 +117,12 @@ export function seasonReview(world: World, clubId: string): SeasonReview {
   const fans = clampG(fd >= 0.06 ? 2 : fd >= 0.02 ? 1 : fd >= -0.03 ? 0 : fd >= -0.08 ? -1 : -2);
   lines.push({ label: 'Zuschauer', value: GRADE_TEXT[fans], tone: toneOf(fans), note: `Auslastung ${Math.round(fill * 100)} % (Ø ${Math.round(fill * club.arena.capacity).toLocaleString('de-DE')})` });
 
-  const delta = Math.max(-25, Math.min(25,
+  const base = Math.max(-25, Math.min(25,
     sport * BOARD_WEIGHTS.sport + finance * BOARD_WEIGHTS.finance + squad * BOARD_WEIGHTS.squad + (youth ?? 0) * BOARD_WEIGHTS.youth + fans * BOARD_WEIGHTS.fans));
+  // P-09 Baustein 4: Planungsnote gegen den Anspruch, Auftrag des Vorstands (E4, E6, E34, E44)
+  const lr = P09.B4 && club.lead && claims ? leadReview(world, club, a.level, finalPlaceOf(world, clubId) ?? 99, claims, club.boardConfidence + base) : null;
+  for (const l of lr?.lines ?? []) lines.push({ label: l.label, value: l.tone === 'good' ? 'gut' : l.tone === 'bad' ? 'schlecht' : 'neu', tone: l.tone, note: l.text });
+  const delta = base + (lr?.delta ?? 0);
   const before = club.boardConfidence;
   const after = Math.max(0, Math.min(100, Math.round(before + delta)));
 
@@ -142,12 +156,28 @@ export function seasonReview(world: World, clubId: string): SeasonReview {
     confidenceBefore: before,
     confidenceAfter: after,
     report: { headline, tone, lines, notes },
+    ...(lr ? { lead: lr.lead } : {}),
   };
 }
 
 /** Saisonbilanz für alle Vereine anwenden; gibt die Bewertungen zurück */
 export function applySeasonReviews(world: World): { world: World; reviews: Map<string, SeasonReview> } {
   const inComp = new Set(world.competitions.flatMap((c) => c.finalStandings ?? []));
-  const reviews = new Map(world.clubs.filter((c) => inComp.has(c.id)).map((c) => [c.id, seasonReview(world, c.id)]));
-  return { world: { ...world, clubs: world.clubs.map((c) => (reviews.has(c.id) ? { ...c, boardConfidence: reviews.get(c.id)!.confidenceAfter } : c)) }, reviews };
+  const claims = P09.B4 ? initialClaims(world) : undefined;
+  const reviews = new Map(world.clubs.filter((c) => inComp.has(c.id)).map((c) => [c.id, seasonReview(world, c.id, claims)]));
+  const out = { ...world, clubs: world.clubs.map((c) => { const r = reviews.get(c.id); return r ? { ...c, boardConfidence: r.confidenceAfter, ...(r.lead ? { lead: r.lead } : {}) } : c; }) };
+  // P-09 E29d: Die Zeitung meldet die Aufträge der Vorstände anderer Vereine
+  const news = out.clubs.filter((c) => c.controller.type === 'ai' && c.lead?.task && c.lead.task.season === world.season + 1 && reviews.get(c.id)?.lead)
+    .map((c) => ({ date: world.date, kind: 'info' as const, mine: false, topic: 'other' as const, text: `${c.name}: Der ${c.profile === 'patron' ? 'Mäzen' : 'Vorstand'} erwartet in der nächsten Saison, ${TASK_LABEL[c.lead!.task!.id]}.` }));
+  // Baustein 7: Aufträge des eigenen Vorstands im Vereinsleben (Feed)
+  let w = news.length ? addNews(out, news) : out;
+  for (const c of out.clubs.filter(isHuman)) {
+    const r = reviews.get(c.id);
+    if (!r) continue;
+    const done = r.report.lines.find((l) => l.label === 'Auftrag' && /erfüllt|verfehlt/.test((l.note ?? '')));
+    if (done) w = leadLog(w, c.id, done.tone === 'good' ? 'auftrag-erfuellt' : 'auftrag-verfehlt', done.tone === 'good' ? 'Auftrag des Vorstands erfüllt' : 'Auftrag des Vorstands verfehlt', done.note ?? '');
+    const t = r.lead?.task;
+    if (t && t.season === world.season + 1) w = leadLog(w, c.id, 'auftrag', `Neuer Auftrag des Vorstands: ${TASK_LABEL[t.id] ?? t.id}`);
+  }
+  return { world: w, reviews };
 }

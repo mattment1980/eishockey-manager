@@ -13,6 +13,7 @@
 import type { Club, World } from '@ehm/schema';
 import { hash01, monthKey } from './calendar.ts';
 import { BACKER } from './config/economy.ts';
+import { P09 } from './config/p09.ts';
 import { fansOf } from './fans.ts';
 import { fmtK } from './format.ts';
 import { leagueOfClub } from './leagues.ts';
@@ -159,6 +160,8 @@ export function aiBackerMonth(world: World): World {
   let w = world;
   for (const c of world.clubs) {
     if (c.controller.type !== 'ai' || !c.matchplan || c.finances.balance >= 0) continue;
+    // P-09 E11: Geldgeber bitten gehört zu Eskalationsstufe 2
+    if (P09.B2 && c.lead && c.lead.stage < 2) continue;
     // Mäzen: nur das Nötige, höchstens bis zu seiner Schwelle
     for (const o of backerOptions(w, c)) if (o.available) w = askBacker(w, c.id, o.action, o.action === 'patron' ? Math.min(o.amount, Math.round(-c.finances.balance / 10_000) * 10_000 + 10_000) : undefined).world;
   }

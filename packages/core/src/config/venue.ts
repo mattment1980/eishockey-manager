@@ -60,6 +60,12 @@ export const VENUE = {
   CITY_SHARE: 0.4,
   /** Betreiberhalle: Tribünen, Komfort, VIP, Logen und Kioske entscheidet der Betreiber – der Verein baut nur die Mannschaftsräume */
   OPERATOR_ROOMS: ['press', 'homeLocker', 'awayLocker', 'medical', 'gym'] as Facility[],
+  /**
+   * P-09 E21 (Matthias 08.12.2026, Variante A; Schalter `P09.B1`): Stilllegen. Eine stillgelegte Stufe kostet UPKEEP × ihren Unterhalt
+   * und wirkt nicht; Wiedereröffnen kostet FEE × Bausumme der Stufen und dauert MONTHS Monate. Stilllegen spart je Saison etwa
+   * (1 − UPKEEP) × UPKEEP_SHARE ≈ 4,5 % der Bausumme – lohnt erst ab gut zwei Jahren. Spannen UPKEEP 0,1–0,5, FEE 0,05–0,2, MONTHS 1–6.
+   */
+  MOTHBALL: { UPKEEP: 0.25, FEE: 0.1, MONTHS: 3 },
   /** Unterhalt je Saison: Anteil am Wert der Anlagen (Räume, VIP, Komfort, Logen). 0 = aus. Spanne 0–0,1 */
   UPKEEP_SHARE: 0.06,
   /** Eigene Halle: Unterhalt je Platz und Saison (Gebäude, Technik, Versicherung) statt Miete */

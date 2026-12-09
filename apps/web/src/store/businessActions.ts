@@ -1,11 +1,19 @@
 import type { StandValues, LeagueClause } from '@ehm/schema';
-import type { BackerAction, PlanAssumptions, StadiumPatch, Funding, BusinessPatch } from '@ehm/core';
+import type { BackerAction, PlanAssumptions, StadiumPatch, Funding, BusinessPatch, MothballKey } from '@ehm/core';
 import { commander, type Act } from './types.ts';
 
 /** Eingaben rund um Sponsoren und Stadion */
 export interface BusinessActions {
   /** Halle & Ausbau (S-02a): Bau in Auftrag geben (Prüfung vorab in der Oberfläche über orderVenueBuild(...).error) */
   orderVenueBuild: (key: string, funding: Funding) => void;
+  /** P-09 E21: Stufen einer Anlage stilllegen bzw. wieder öffnen (Gebühr, Wartezeit) */
+  mothballVenue: (key: MothballKey, levels?: number) => void;
+  reopenVenue: (key: MothballKey, levels?: number) => void;
+  /** P-09 E10: Notausgang – Vertrag in der Notlage auflösen (verhandelt bzw. erzwungen) */
+  emergencyRelease: (playerId: string, forced?: boolean) => void;
+  /** P-09 E11/K-12: Krisenschritte des Managers (Stufe ab 2) – Gehaltsverzicht erbitten, Notprogramm im Betrieb */
+  crisisWaiver: () => void;
+  savingsProgram: () => void;
   acceptSponsor: (offerId: string) => void;
   rejectSponsor: (offerId: string) => void;
   negotiateSponsor: (offerId: string, ask: { base: number; termine: number; clause?: LeagueClause }) => void;
@@ -31,6 +39,11 @@ export const businessActions = (act: Act): BusinessActions => {
   const cmd = commander(act);
   return {
     orderVenueBuild: cmd('orderVenueBuild'),
+    mothballVenue: cmd('mothballVenue'),
+    reopenVenue: cmd('reopenVenue'),
+    emergencyRelease: cmd('emergencyRelease'),
+    crisisWaiver: cmd('crisisWaiver'),
+    savingsProgram: cmd('savingsProgram'),
     setSeasonPlan: cmd('setSeasonPlan'),
     askBacker: cmd('askBacker'),
     setBusiness: cmd('setBusiness'),

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { BasisTeam, LeagueTeam, Player, YouthBreadth, YouthFocus, YouthTeam } from '@ehm/schema';
 import {
   academyIndices, indexLabel, academyCost, youthPlayers, youthLeagueOf, sortRows, youthStars, nextYouthTeam, youthCoaches, youthScouts,
-  helpersNeeded, nextBuild, buildReady, loanPerYear, overall, ageOn, ovrChange, upCount, ACADEMY, HOUSING_LABEL, EQUIPMENT_LABEL, CENTER_LABEL,
+  helpersNeeded, nextBuild, buildReady, academyDormant, academyReopenFee, CONFIG, loanPerYear, overall, ageOn, ovrChange, upCount, ACADEMY, HOUSING_LABEL, EQUIPMENT_LABEL, CENTER_LABEL,
   RINK_LABEL, TEAM_LABEL, poolPerYear, boardingPlaces, basisStrength, youthLeagueName, BASIS, FOCUS_LABEL, BREADTH_LABEL, focusShare, toDisplay, toDisplay1, formatDate, talentReport, type BuildKind,
 } from '@ehm/core';
 import type { Tab } from '../../App.tsx';
@@ -226,7 +226,7 @@ function YouthRoster() {
 }
 
 function Academy({ go }: { go: (t: Tab) => void }) {
-  const { world, club, orderBuild, setHousing, setEquipment, setHelpers, setFocus, setBreadth } = useStore();
+  const { world, club, orderBuild, setHousing, setEquipment, setHelpers, setFocus, setBreadth, mothballAcademy, reopenAcademy } = useStore();
   if (!club) return null;
   const ac = club.academy;
   const cost = academyCost(club, world.season);
@@ -257,7 +257,14 @@ function Academy({ go }: { go: (t: Tab) => void }) {
                     <span>{next.label}: {k(next.cost)} · Rate {k(loanPerYear(next.cost))}/Jahr über {ACADEMY.LOAN_YEARS} Jahre · fertig {formatDate(buildReady(world.date))}</span>
                     <button className="btn small" disabled={club.finances.frozen} onClick={() => orderBuild(b.kind)}>Bauen</button>
                   </div>
-                ) : <p className="muted small">Voll ausgebaut.</p>}
+                ) : !academyDormant(ac, b.kind) ? <p className="muted small">Voll ausgebaut.</p> : null}
+              {!running && CONFIG.P09.B1 && (
+                <div className="sp-actions small">
+                  {academyDormant(ac, b.kind) > 0 && <span className="muted">Stillgelegt: {academyDormant(ac, b.kind)} {academyDormant(ac, b.kind) === 1 ? 'Stufe' : 'Stufen'} (wirkt nicht, kleiner Erhalt).</span>}
+                  {academyDormant(ac, b.kind) > 0 && <button className="btn small" data-tip={`Fertig nach ${CONFIG.VENUE.MOTHBALL.MONTHS} Monaten`} onClick={() => reopenAcademy(b.kind)}>Wieder öffnen ({k(academyReopenFee(club, b.kind))})</button>}
+                  {b.kind !== 'housing' && (b.kind === 'rink' ? ac.rinks > 1 : ac.center > 0) && <button className="btn small" data-tip={`Spart den Großteil der laufenden Kosten. Wieder öffnen kostet eine Gebühr und dauert ${CONFIG.VENUE.MOTHBALL.MONTHS} Monate.`} onClick={() => mothballAcademy(b.kind as 'rink' | 'center')}>Eine Stufe stilllegen</button>}
+                </div>
+              )}
             </div>
           );
         })}
@@ -309,7 +316,7 @@ function Academy({ go }: { go: (t: Tab) => void }) {
       </section>
       <section className="card" data-tour="yo-cost">
         <h3>Kosten je Saison <span className="muted small">{k(cost.total)}</span></h3>
-        {([['Basis-Teams', cost.basis], ['U17 und U20 (Spielbetrieb)', cost.teams], ['Übungsleiter', cost.helpers], ['Weitere Eisflächen (Unterhalt)', cost.rinks], ['Wohnraum', cost.housing], ['Leistungszentrum', cost.center], ['Ausrüstung', cost.equipment], ['Raten für Bauten', cost.loans]] as [string, number][]).filter(([, v]) => v > 0).map(([l, v]) => (
+        {([['Basis-Teams', cost.basis], ['U17 und U20 (Spielbetrieb)', cost.teams], ['Übungsleiter', cost.helpers], ['Weitere Eisflächen (Unterhalt)', cost.rinks], ['Wohnraum', cost.housing], ['Leistungszentrum', cost.center], ['Ausrüstung', cost.equipment], ['Raten für Bauten', cost.loans], ['Stillgelegtes (Erhalt)', cost.dormant]] as [string, number][]).filter(([, v]) => v > 0).map(([l, v]) => (
           <div key={l} className="row-between small"><span>{l}</span><b>{k(v)}</b></div>
         ))}
         <p className="muted small">Gehälter der Nachwuchstrainer und Jugendscouts laufen über den Staff. Alle Kosten stehen in Finanzen unter „Nachwuchs“.</p>

@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-09). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-10, K-17, I-43, B-11, A-27, O-32, T-08.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-10, K-17, I-43, B-11, A-27, O-32, T-09.
 
 ## Releases
 
@@ -14,18 +14,7 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
 
 ### Now
 
-- **P-09** KI-Vereinsführung neu (K-14): gesamte KI in drei getrennten Engines – Vereinsführung, Kaderplanung, Trainer; nächster großer Schritt nach K-13 Phase 1 · L · A ▶ — Bausteine 0–6 + Feinschliff F1–F6 gebaut (Zweig p09-ki-vereinsfuehrung, Sicherung sicherung/p09-stand-2026-12-09); als Nächstes Baustein 7 (Oberfläche Wissen K-12, Feed, Tutorial, Handbuch), dann Abnahme 8×15 und Deploy *(Claude)*
-  - **B-10** Eigengewächse der KI verlieren ihren Status: signYouth setzt youthClub auf null, beim Manager wird der Ausbildungsverein danach wieder gesetzt (data/academy.ts), bei der KI (aiIntake → aiYouthDecisions → signYouth) nicht. Folge: keine Fanwirkung (fans.ts, stadium/demand.ts), kein Eigengewächs-Rabatt, kein Treuebonus beim Gehaltsverzicht; betrifft auch Talente, die der Manager über den Befehl signYouth übernimmt · S · A ✓ — in P-09 Baustein 0 behoben (signYouth behält youthClub); erledigt mit dem Deploy *(Claude)*
-  - **K-14** KI-Vereinsführung (Richtlinie Matthias 08.12.2026, ersetzt den früheren Wasserfall Existenz → Pflicht → Töpfe → Ertrag): sportlicher Erfolg als Ziel, Wirtschaft als Mittel; Kreditlinie mit Stresstest im Sommer und Eskalationsleiter in der Saison; Kontokorridor aus 2–3-Jahres-Planung; Geduld und Risikofreude je Verein; Anspruch und Saisonziel getrennt; drei getrennte Engines (Vereinsführung, Kaderplanung, Trainer) mit Leitlinien; nicht allwissend – Grundgenauigkeit frei, Feinheit kostet (Staff, gemeinsam mit K-12) · L · A ✓ — Konzept E1–E50 entschieden und in P-09 gebaut; Abschluss mit dem Deploy von P-09 *(Claude)*
-    - **O-27** Gehaltsrahmen ×1,15 kauft in Liga 1 kaum Stärke (+0,02 bis +0,29), weil Gehälter mit der Stärke sehr steil steigen · S · A? — eingeordnet in K-14 (Matthias 08.12.2026, E18): kein Fehler, sondern gewollte Mechanik – die steile Gehaltskurve entsteht am Markt und lenkt Geld oben in Staff und Räume (sportliche Ausgaben werden in Stärke je Euro verglichen). Offen als Messung nach der Baseline: Stärke je Euro für Kader, Trainerstab, Medizin, Räume je Liga (bisher nur Liga 1 gemessen) *(Claude)*
-    - **O-28** Akademie zahlt sich in 6 Saisons nicht aus (Nachwuchs minimal +386 T€/Saison L1 ohne Stärkeverlust) · S · A? — eingeordnet in K-14 (Matthias 08.12.2026, E20): Messung über 6 Saisons nicht aussagekräftig (Jahrgang trägt erst nach 5–8 Jahren). Nach der Baseline messen: 12–15 Saisons, Testvereine auf festem Tabellenplatz, „Akademie minimal“ gegen „voll“; Ertrag = gespartes Gehalt plus Fanwirkung. Regel: zahlt sie sich bei keinem Verein innerhalb der längsten Geduld aus, Grundwerte ändern (Kosten oder Ausbeute), nicht die Rechnung; vorher B-10 beheben *(Claude)*
-    - **I-16** Vertragsauflösung gegen Abfindung auch für den Manager · M · C ✓ — in P-09 gebaut (Notausgang emergencyRelease für KI und Manager); erledigt mit dem Deploy *(Matthias)*
-  - **K-12** Oberfläche Gehaltsmarkt (P-08 Schritt 5): Forderung des Spielers mit zufälliger Streuung statt Marktwert, Hinweis nur mit guten/vielen Scouts und Sportdirektor; Markttrend in Worten; Eingaben Gehaltsverzicht und Notprogramm für den Manager; Tutorial/Handbuch · M · A? — wird mit K-14 zu „Oberfläche Wissen“ (Matthias 08.12.2026, E16/E17): Unschärfe nur bei echten Unbekannten, für KI und Manager gleich – Forderung und Markttrend wie geplant, dazu Zuschauernachfrage, Playoffs und Investitionsertrag als Spanne bzw. in Worten, Breite nach zuständigem Staff; gemeinsam mit der Wissensschicht in P-09 bauen; Größe neu schätzen; dabei beheben (Prüfbericht K-14, Befund 17): Der Marktpreis junger Spieler enthält das exakte verborgene Potenzial (market/valuation.ts, market/pricing.ts) – zwei gleich starke 19-Jährige mit unterschiedlicher Forderung verraten das Potenzial ohne Scouts; Zuschnitt (E49): Regeln ab P-09, die Oberfläche Wissen als Baustein 7 nach der Gesamtmessung, vor dem Deploy *(Claude)*
-  - **K-15** Trade-offs im Betrieb: Geschäftsführer und Sponsorenmanager mit abnehmendem Ertrag über dem Ligaschnitt, Verwaltung als Versicherung (Pannen mit echten Folgen), Ausrüstung und Catering-Preisniveau so, dass Stufen etwa gleich viel kosten wie bringen · M · A? — entschieden (Matthias 08.12.2026, K-14 E47), Baustein 1 von P-09: drei Arten von Stufen – Ertrag (Vertrieb, Marketing, Fanbetreuung, Medien, Stadtmarketing, Online, Geschäftsführer, Sponsorenmanager; am Ligaschnitt kostet die nächste Stufe etwa, was sie bringt; Wahl nach Geduld), Versicherung (Verwaltung, Sicherheit; kostet im Mittel etwas mehr, als sie spart; Wahl nach Risikofreude), Sport (Reisen, Ausrüstung; Stärke je Euro) *(Claude)*
-  - **O-29** Planabweichung der Abstiegskandidaten: Vereine mit Saisonziel Klassenerhalt liegen im Ist 4–6 % des Umsatzes unter der Hochrechnung (Liga 3 im Schnitt −2 %); ohne Zielüberschuss (E7) bleiben die Schwächsten dauerhaft unter der Untergrenze, Hauptquelle der Insolvenzen (1,2 je Welt und 10 Saisons, Ziel ≤ 1) · M · A? ✓ — Sponsorenboni nach Ziel gebaut (P-09 F3); Rest (Tickets der Abstiegskandidaten, Insolvenzen 1,3–1,6 je Welt und 10 Saisons) beobachten – Stand ok laut Matthias 09.12. *(Claude)*
-  - **B-07** Dauerkarten-Rabatt kostet immer Geld (Inhaber verdrängen Einzelkäufer 1:1, Playoffs gratis) · S · B ✓ — in P-09 gebaut (E48: Dauerkarten als Versicherung im Stresstest); erledigt mit dem Deploy *(Claude)*
-  - **O-30** Liga 1: Einmalgeld findet bei vollem Kader keine Verwendung (Tausch entfällt nach E10), Rahmen nur zu 70–80 % genutzt, Konten wachsen weiter (Schleife S15, Messregel E19); Jahresüberschuss Liga 1 4,3 % über dem Zielband · M · B? ✓ — Gebaut in P-09 (F4 Verlängerung über Markt, F5 Final-/Meisterprämie, F6 Tausch zum Notausgang-Preis); Liga 1 3,7 % (Messung 3×15), Rest in der Abnahme prüfen *(Claude)*
-  - **I-42** Transfer-Insider #RinkMouse im Social-Feed: postet Gerüchte zu laufenden Verhandlungen und Marktbewegungen (Interessenten, Topclub im Rennen, Angebot nachgebessert, Favorit, „Entscheidung naht“, Verlängerungen, Auflösungen) – Infoquelle auch ohne starken Sportdirektor, wenn man aufpasst · M · B? — Idee Matthias 09.12.2026; mit den Feed-Meldungen in P-09 Baustein 7 bauen. Leitplanken (Matthias: „sollen Gerüchte bleiben“): nur auffällige Fälle (bekannte Spieler, viele Interessenten, Topclubs), keine Zahlen (Forderung, Gehalt), nur Tendenzen, liegt manchmal daneben, meldet verzögert; guter Sportdirektor bestätigt oder widerlegt (E16/E17: Staff bleibt die genaue Quelle). Feed bleibt rein darstellend (liest den Markt, ändert keine Werte) *(Claude)*
+*– leer –*
 
 ### Next
 
@@ -60,7 +49,6 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 
 - **T-03** Balancing Block 3: Wirtschaft (Nachfrage, Überschüsse, Pleiten, Halle, Aufsteiger, Oberliga) · L · A ⏸ T-02 — nach T-02 starten *(Claude (Kalibrierung))*
   - **O-01** Überschüsse wachsen über die Jahre (Liga 2/3 nach 10 Saisons 4–5 % statt ≈ 2 %) · A — in T-03 messen *(Claude (Kalibrierung))*
-  - **O-02** Sanierungsfälle und Insolvenzen zu hoch (7,9 je Sommer; Insolvenzen fast nur Liga 3, 4,6 je 10 Saisons, steigend von ≈ 1,8 auf ≈ 7,8) · A — K-13 (8 Welten × 12): Insolvenzen 0,2 je Welt und 10 Saisons (Null 0,8), alle in L3; Rest (lange Verschuldung) in K-14 beobachten *(Claude (Kalibrierung))*
   - **O-03** Nachfrage-Drift: Fanbasis wächst zu stark, Auslastung 93–95 % statt 82/78/72 % · A — Ursache suchen (Fanbasis bei voller Halle, Marketing, Komfort) *(Claude (Kalibrierung))*
   - **O-04** Stadion und KI-Bauverhalten: KI übernimmt nie eine Halle, baut nie neu; Unterhalt steigt · A — AI_VENUE und VENUE.UPKEEP_SHARE prüfen *(Claude (Kalibrierung))*
   - **O-05** Spielerstärke sinkt nach S-01/S-02 (Liga 1/2/3 −0,15/−0,20/−0,18) · A — Start-Ausstattung bzw. Unterhaltssatz prüfen *(Claude (Kalibrierung))*
@@ -80,6 +68,11 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 - **T-06** Balancing Block 6: Gesamtlauf aller Zielwerte (8 × 15), Deploy · M · A ⏸ T-05 — nach T-05 *(Claude (Kalibrierung))*
 
 - **T-07** Zielwerte ergänzen: Jugend, Stadion, Ruhe im Verein, Auslandsmarkt · S · A — Zielwerte für Jugend und Stadion vor T-06; Ruhe/Ausland mit K-01/K-02 *(Claude)*
+
+- **T-08** Balancing-Runde nach P-09 (Matthias 09.12.2026: geparkt, soll noch kommen): Insolvenzen 1,3 je Welt und 10 Saisons (Ziel ≤ 1; Planabweichung Tickets der Abstiegskandidaten), Vereine ohne neue Talente Liga 2 20 % (Baseline 11 %), Aufsteiger halten Liga 1/2 49/66 % (Baseline 54/68 %), Gehaltsrahmen Liga 1 nur 79 % genutzt, Polster Liga 1 22 % (Ziel ≤ 20 %); dazu Läufe starke KI und Spiel-KI aus E50, danach alten Code (Schalter P09) entfernen · M · A? — Triage mit Matthias; Messung gegen Abnahme sim-ergebnisse/abnahme (8×15), Werte in docs/p09-bauvermerke.md *(Claude)*
+  - **O-02** Sanierungsfälle und Insolvenzen zu hoch (7,9 je Sommer; Insolvenzen fast nur Liga 3, 4,6 je 10 Saisons, steigend von ≈ 1,8 auf ≈ 7,8) · A — Abnahme P-09 (8×15): Insolvenzen 1,3 je Welt und 10 Saisons, Sanierungsfälle 1,3 je Sommer – Teil der Balancing-Runde T-08 *(Claude (Kalibrierung))*
+  - **O-27** Gehaltsrahmen ×1,15 kauft in Liga 1 kaum Stärke (+0,02 bis +0,29), weil Gehälter mit der Stärke sehr steil steigen · S · A? — in der Balancing-Runde T-08 messen (P-09 online) *(Claude)*
+  - **O-28** Akademie zahlt sich in 6 Saisons nicht aus (Nachwuchs minimal +386 T€/Saison L1 ohne Stärkeverlust) · S · A? — in der Balancing-Runde T-08 messen (P-09 online) *(Claude)*
 
 ## Konzepte
 
@@ -177,8 +170,8 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 
 ## Erledigt (letzte Pakete, Details im CHANGELOG)
 
-- **P-04** Kleinigkeiten 1 (2026-12-04)
 - **P-05** Kleinigkeiten 2 (Sammelpaket, ab 5–6 Themen ein Zweig, ein Deploy) (2026-12-07)
 - **P-06** Wirtschaft auf realen Daten: Etat nur noch Planungsgrundlage, Hilfsgrößen ersetzt (Grundprinzipien Wirtschaft 07.12.2026) (2026-12-07)
 - **P-07** GuV nach Kostenarten: Ist, Hochrechnung, Plan und Vorjahr je Posten und Kostenart (2026-12-07)
 - **P-08** Gehaltsmarkt (K-09) und Wirtschaft der unteren Liga: Marktpreise je Segment, Außenoption und Abgang, KI am Markt, Sanierungshebel, Ausgabenmanagement der KI (2026-12-08)
+- **P-09** KI-Vereinsführung neu (K-14): gesamte KI in drei getrennten Engines – Vereinsführung, Kaderplanung, Trainer; nächster großer Schritt nach K-13 Phase 1 (2026-12-09)

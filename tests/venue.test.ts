@@ -1,5 +1,5 @@
 /** Halle & Ausbau (S-02a): Blöcke aus der bisherigen Halle, Ausbau, Sperren, Finanzierung, Kosten, Besitzmodell */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished } from 'vitest';
 import type { World } from '@ehm/schema';
 import {
   openSeats, layoutBlocks, venueOptions, orderVenueBuild, finishVenueBuilds, venueUpkeep, loanRates, arenaPerGame, venueRental,
@@ -178,6 +178,9 @@ describe('Halle: Wirkungen der Räume (Matthias 03.12.2026)', () => {
 
 describe('Halle: KI-Ausbau', () => {
   it('ausverkauft mit Abgewiesenen → Block; Geld übrig → Raum; im Minus → nichts', async () => {
+    // alte Ausbau-Lust nach Vereinstyp – mit P-09 Baustein 6 nach Geduld und Amortisation; geprüft mit Schalter „alt“
+    CONFIG.P09.B6 = false;
+    onTestFinished(() => { CONFIG.P09.B6 = true; });
     const { aiVenueSummer, Rng, aiVenueWishes } = await import('@ehm/core');
     const w0 = clone();
     const c = { ...first(w0), profile: 'corporate' as const };

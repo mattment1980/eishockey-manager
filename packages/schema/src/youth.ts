@@ -28,6 +28,8 @@ export const AcademyBuildSchema = z.object({
   /** Zielstufe (Eisflächen 2–3, Wohnraum als Index von HousingSchema, Leistungszentrum 1–3) */
   to: z.number().int(),
   ready: z.string(),
+  /** P-09 E21: Wiedereröffnung stillgelegter Stufen statt Neubau (optional) */
+  reopen: z.boolean().optional(),
 });
 export type AcademyBuild = z.infer<typeof AcademyBuildSchema>;
 
@@ -53,6 +55,11 @@ export const ClubAcademySchema = z.object({
   helpers: z.number().int().min(0).max(20).default(6),
   builds: z.array(AcademyBuildSchema).default([]),
   loans: z.array(AcademyLoanSchema).default([]),
+  /**
+   * P-09 E21: stillgelegte Stufen (gebaut = aktiv + stillgelegt; Wohnraum in Stufen des Internats: kleines = 1, großes = 2).
+   * Optional (fehlt = nichts stillgelegt), damit alte Spielstände gültig bleiben.
+   */
+  dormant: z.object({ rinks: z.number().int().min(0).max(2).default(0), center: z.number().int().min(0).max(3).default(0), housing: z.number().int().min(0).max(2).default(0) }).optional(),
   /** Ruf der Akademie 1–20 (läuft dem Schnitt der drei Größen langsam hinterher) */
   reputation: z.number().min(1).max(20).default(8),
   /** Stufe der Nachwuchsliga je Team (1 = höchste) */

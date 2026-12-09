@@ -3,6 +3,67 @@ import { budgetOverview, seasonCalc, ASSUMPTION_LABEL, DEBT, type PlanAssumption
 import { useStore } from '../../store.tsx';
 import { euro } from '../../labels.ts';
 import { BackerCard } from './Backers.tsx';
+import { boardCharacter, patienceLabel, riskLabel, TASK_LABEL, GOAL_LABEL, CONFIG, calcSpread } from '@ehm/core';
+
+/** P-09 E10 (E49): Notausgang in der Notlage – Verträge auflösen, verhandelt oder erzwungen */
+function EmergencyExit() {
+  const { world, club, emergencyRelease } = useStore();
+  if (!club?.lead || club.lead.stage < 3 || club.finances.balance >= 0 || !CONFIG.P09.B2) return null;
+  const roster = world.players.filter((p) => p.contract?.clubId === club.id).sort((a, b) => b.contract!.salary - a.contract!.salary).slice(0, 8);
+  return (
+    <div className="card small" data-tour="fin-exit">
+      <h3>Notausgang</h3>
+      <p className="muted">Notlage: Der Vorstand erlaubt Vertragsauflösungen in der Saison. Verhandelt kostet die Hälfte des Restgehalts, wenn der Spieler zustimmt; erzwungen kostet mehr und schadet dem Ruf bei Spielern über Jahre.</p>
+      {roster.map((p) => (
+        <div key={p.id} className="row-between">
+          <span>{p.firstName} {p.lastName} · {euro(p.contract!.salary)}/Saison bis {p.contract!.untilSeason + 1}</span>
+          <span className="sp-actions"><button className="btn small" onClick={() => emergencyRelease(p.id, false)}>verhandeln</button><button className="btn small" onClick={() => emergencyRelease(p.id, true)}>erzwingen</button></span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** P-09 E11 (K-12): Krisenschritte des Managers in Stufe 2 und höher – Gehaltsverzicht erbitten, Notprogramm im Betrieb */
+function CrisisSteps() {
+  const { world, club, crisisWaiver, savingsProgram } = useStore();
+  if (!club?.lead || club.lead.stage < 2 || !CONFIG.P09.B2) return null;
+  const asked = club.finances.rescue?.season === world.season && club.finances.rescue.waiverShare > 0;
+  return (
+    <div className="card small" data-tour="fin-crisis">
+      <h3>Krisenschritte</h3>
+      <p className="muted">Der Vorstand sieht den Verein in der Krise. Jetzt tragen Mannschaft und Geschäftsstelle Einschnitte mit – beides kostet Stimmung, bringt aber sofort Luft.</p>
+      <div className="row-between">
+        <span>Mannschaft um Gehaltsverzicht bis Saisonende bitten (jeder entscheidet selbst)</span>
+        <button className="btn small" disabled={asked} onClick={() => crisisWaiver()}>{asked ? 'schon gefragt' : 'bitten'}</button>
+      </div>
+      <div className="row-between">
+        <span>Notprogramm in der Geschäftsstelle (Marketing runter, Läden und Medienteam ruhen)</span>
+        <button className="btn small" onClick={() => savingsProgram()}>starten</button>
+      </div>
+    </div>
+  );
+}
+
+/** P-09 (E49): Maßstab des Vorstands – Polster-Ziel und Tilgungspfad, Saisonziel (vorläufig/endgültig), Auftrag, Charakter */
+function BoardView() {
+  const { club } = useStore();
+  const L = club?.lead;
+  if (!club || !L || !CONFIG.P09.B2) return null;
+  const ch = boardCharacter(club);
+  const stage = ['im Plan', 'Warnung', 'Krise', 'Notlage', 'Sanierungsfall'][L.stage];
+  return (
+    <div className="st-row small" data-tour="fin-board">
+      <p>
+        <b>Vorstand</b> ({patienceLabel(ch.patience)}, {riskLabel(ch.risk)}): Polster zum Saisonende {euro(L.lower)} bis {euro(L.upper)}
+        {L.path != null ? <> · Tilgungspfad: Konto Saisonende mindestens {euro(L.path)}</> : null}
+        {' · '}Lage: <b>{stage}</b>
+        {' · '}Saisonziel {GOAL_LABEL[club.seasonGoal ?? 'survival']} ({L.goalFinal ? 'endgültig' : 'vorläufig bis Ende August'})
+        {L.task && L.task.season === club.lead!.season ? <> · Auftrag: {TASK_LABEL[L.task.id]}</> : null}
+      </p>
+    </div>
+  );
+}
 
 const mio = (v: number) => `${(v / 1e6).toFixed(2).replace('.', ',')} Mio €`;
 
@@ -253,6 +314,13 @@ function SeasonCalc({ ov }: { ov: ReturnType<typeof budgetOverview> }) {
         <div className="kpi"><span>Hochrechnung</span><strong className={ov.projection < 0 ? 'loss' : 'win'}>{SIGNED(ov.projection)}</strong></div>
         <div className="kpi"><span>Konto Saisonende</span><strong className={ov.endBalance < 0 ? 'loss' : ''}>{euro(ov.endBalance)}</strong></div>
       </div>
+      {CONFIG.P09.B5 && (() => {
+        const sp = calcSpread(world, club.id, preview ?? seasonCalc(world, club.id, draft));
+        return <p className="small muted" data-tour="fin-spread" data-tip="Unsicher sind nur die Zuschauer und die Playoffs – alles andere steht in Verträgen. Ein guter Geschäftsführer schätzt die Zuschauer genauer.">Unsicher sind Zuschauer und Playoffs: Das Ergebnis liegt nach Einschätzung des Geschäftsführers etwa zwischen <b>{SIGNED(sp.low)}</b> und <b>{SIGNED(sp.high)}</b>.</p>;
+      })()}
+      {club && <BoardView />}
+      {club && <CrisisSteps />}
+      {club && <EmergencyExit />}
       <table className="stats calc-table">
         <thead><tr><th>Position</th><th>Plan</th><th>Ist</th><th>Hochrechnung</th></tr></thead>
         <tbody>
@@ -272,8 +340,18 @@ function SeasonCalc({ ov }: { ov: ReturnType<typeof budgetOverview> }) {
         <ol>
           <li><b>Konto im Minus:</b> {Math.round(DEBT.INTEREST_YEAR * 100)} % Zinsen pro Jahr (monatlich) und jeden Monat −{DEBT.TRUST_NEGATIVE} % Vorstandsvertrauen.</li>
           <li><b>Unter der Kreditlinie</b> (−{euro(ov.creditLine)}): Transfersperre für neue Spieler, −{DEBT.TRUST_BELOW_LINE} % Vertrauen pro Monat.</li>
-          <li><b>Saisonende im Minus:</b> Der Fehlbetrag wird vom Etat der nächsten Saison abgezogen, die Finanznote der Saisonbilanz ist höchstens „schwach“.</li>
-          <li><b>Saisonbilanz (Mai) im Minus und keine Erholung in Sicht</b> (die neue Saison bringt mit den bestehenden Verträgen kein Plus): Sanierungsfall. Die Gehälter der neuen Saison müssen bis zum Saisonwechsel deutlich sinken (kostenlose Vertragsauflösungen in der Kaderplanung). Gelingt das nicht: Zwangsabstieg, in der untersten Profiliga Insolvenz (Game Over).</li>
+          {CONFIG.P09.B2 ? (
+            <>
+              <li><b>Saisonende im Minus:</b> Die Schulden werden über etwa drei Saisons getilgt – der Etat der nächsten Saison sinkt um {Math.round(DEBT.CARRY_SHARE * 100)} % der Schulden (Tilgungspfad). Wer auf dem Pfad bleibt, ist für den Vorstand in keiner Krise; die Finanznote ist höchstens „schwach“.</li>
+              <li><b>Krise</b> (der schlechte Fall reißt das Polster): Gehaltsverzicht und Notprogramm sind möglich. <b>Notlage</b> (Hochrechnung unter der Kreditlinie, Konto im Minus): Vertragsauflösungen gegen Abfindung.</li>
+              <li><b>Saisonbilanz (Mai) im Minus und nicht einmal die Tilgungsrate in Sicht</b> (mit den bestehenden Verträgen): Sanierungsfall. Die Gehälter der neuen Saison müssen bis zum Saisonwechsel deutlich sinken. Gelingt das nicht: Zwangsabstieg, in der untersten Profiliga Insolvenz (Game Over).</li>
+            </>
+          ) : (
+            <>
+              <li><b>Saisonende im Minus:</b> Der Fehlbetrag wird vom Etat der nächsten Saison abgezogen, die Finanznote der Saisonbilanz ist höchstens „schwach“.</li>
+              <li><b>Saisonbilanz (Mai) im Minus und keine Erholung in Sicht</b> (die neue Saison bringt mit den bestehenden Verträgen kein Plus): Sanierungsfall. Die Gehälter der neuen Saison müssen bis zum Saisonwechsel deutlich sinken (kostenlose Vertragsauflösungen in der Kaderplanung). Gelingt das nicht: Zwangsabstieg, in der untersten Profiliga Insolvenz (Game Over).</li>
+            </>
+          )}
         </ol>
       </details>
     </section>

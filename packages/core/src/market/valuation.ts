@@ -9,6 +9,9 @@ import { aboveLeagueCap } from '../development.ts';
 import type { Club, Contract, Perks, Player, Terms, World } from '@ehm/schema';
 import { PERK_COST, group, isImportDE, roleIdx } from './labels.ts';
 import { CAP_WISH, SALARY, ROLE_SHARE, ROLE_SLOTS, UTILITY, SCARCITY, HOMEGROWN_DISCOUNT, SALARY_MARKET } from '../config/market.ts';
+import { P09 } from '../config/p09.ts';
+import { FINE } from '../config/lead.ts';
+import { bestStrength } from '../lead/goal.ts';
 import { abroadPrice, askingOf, familyOf, priceAt } from './segments.ts';
 
 /** Gehaltsvorstellung (Jahresgehalt) */
@@ -190,7 +193,9 @@ export function strengthRanking(world: World): string[] {
   let r = rankCache.get(world.clubs);
   if (!r) {
     const byId = new Map(world.players.map((x) => [x.id, x]));
-    r = world.clubs.filter((c) => c.matchplan).sort((a, b) => teamStrength(b.matchplan!, byId) - teamStrength(a.matchplan!, byId)).map((c) => c.id);
+    // P-09 E42: Rang aus der bestmöglichen Aufstellung (die eingestellte ist steuerbar)
+    const str = new Map(world.clubs.filter((c) => c.matchplan).map((c) => [c.id, P09.B2 ? bestStrength(world, c.id, byId) : teamStrength(c.matchplan!, byId)]));
+    r = world.clubs.filter((c) => c.matchplan).sort((a, b) => str.get(b.id)! - str.get(a.id)!).map((c) => c.id);
     rankCache.set(world.clubs, r);
   }
   return r;
@@ -254,6 +259,22 @@ export function leagueOutlook(world: World, clubId: string): { level: number; up
   };
 }
 
+/** P-09 F5: Chance auf Finale und Meisterschaft nach Stärkerang in der eigenen Liga (gemessen, `FINE.TITLE_CHANCE`/`FINAL_CHANCE`) */
+export function successChance(world: World, clubId: string): { title: number; final: number } {
+  const league = leagueOfClub(world, clubId);
+  const same = new Set(world.clubs.filter((c) => c.leagueId === league.id).map((c) => c.id));
+  const rank = strengthRanking(world).filter((id) => same.has(id)).indexOf(clubId);
+  if (rank < 0) return { title: 0, final: 0 };
+  return { title: FINE.TITLE_CHANCE[rank] ?? 0, final: FINE.FINAL_CHANCE[rank] ?? 0 };
+}
+
+/** P-09 F5: Wert der Erfolgsprämien für den Spieler (unsicher: Chance × Abschlag) bzw. erwartete Kosten für den Verein (`risk` = 1) */
+export function successBonusValue(world: World, clubId: string, bonus: { final?: number; title?: number }, risk = FINE.BONUS_RISK): number {
+  if (!P09.F5 || (!bonus.final && !bonus.title)) return 0;
+  const ch = successChance(world, clubId);
+  return ((bonus.final ?? 0) * ch.final + (bonus.title ?? 0) * ch.title) * risk;
+}
+
 /** Wert der Vertragsklauseln aus Sicht des Spielers (Anteil am Nutzen) */
 export function clauseValue(world: World, p: Player, clubId: string, terms: Terms): number {
   const c = terms.clauses;
@@ -263,7 +284,9 @@ export function clauseValue(world: World, p: Player, clubId: string, terms: Term
   if (!c.relegation && !c.promotionRaise && !c.relegationCut && c.league === null) return v;
   const o = leagueOutlook(world, clubId);
   // Abstiegsklausel: Spieler schätzen die Freiheit, bei Abstieg zu gehen
-  if (c.relegation) v += 0.03 + 0.15 * o.down;
+  // P-09 E38: ohne festen Grundwert nur nach Abstiegsrisiko (Schalter „alt“: mit Grundwert)
+  // P-09 E15 (Baustein 5): Jüngere schätzen die Abstiegsklausel hoch, Ältere wenig
+  if (c.relegation) v += ((P09.B0 ? 0 : UTILITY.RELEGATION_BASE) + UTILITY.RELEGATION_PER_RISK * o.down) * (P09.B5 ? relegationAgeFactor(ageOn(p.birthDate, world.date)) : 1);
   // Gehalt bei Aufstieg mehr / bei Abstieg weniger (Verluste wiegen schwerer)
   v += pr.money * (c.promotionRaise * o.up - c.relegationCut * o.down * 1.3);
   // Ligavertrag: gilt nur in einer bestimmten Stufe – sonst ist der Spieler vereinslos
@@ -292,7 +315,7 @@ export function offerUtility(world: World, p: Player, clubId: string, terms: Ter
   const exp = marketSalary(world, p);
   const age = ageOn(p.birthDate, world.date);
   const expPoints = p.position === 'G' ? 0 : Math.max(0, (toDisplay(overall(p)) - 6) * 4);
-  const bonusValue = terms.bonus.perPoint * expPoints * 0.7 + terms.bonus.playoffs * 0.4;
+  const bonusValue = terms.bonus.perPoint * expPoints * 0.7 + terms.bonus.playoffs * 0.4 + successBonusValue(world, clubId, terms.bonus);
   const money = (terms.salary + perceivedPerks(world, p, terms.perks) + bonusValue) / exp - 1;
 
   const cred = credibilityOf(world, clubId);
@@ -350,3 +373,6 @@ export function reservation(world: World, p: Player): number {
   const overdue = Math.max(0, daysBetween(by, world.date));
   return -UTILITY.DEADLINE_DROP_PER_WEEK * (overdue / 7);
 }
+
+/** P-09 E15: Wert der Abstiegsklausel nach Alter (bis 24 ×1,5, 25–29 ×1, ab 30 ×0,5) */
+export const relegationAgeFactor = (age: number) => (age <= UTILITY.CLAUSE_YOUNG_UNTIL ? UTILITY.CLAUSE_YOUNG : age >= UTILITY.CLAUSE_OLD_FROM ? UTILITY.CLAUSE_OLD : 1);

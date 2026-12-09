@@ -2,14 +2,16 @@ import type { World, Player, News, Position } from '@ehm/schema';
 import { makeContract, EMPTY_MARKET } from '@ehm/schema';
 import {
   Rng, overall, toDisplay, ageOn, beginSeason, seedChemistry, refreshLineup, standardTerms, contractCost, TARGET,
-  dedupeRosterFaces, PROMOTION, regionOf, restructureFailures, DEBT, AI_MONEY, FREE_AGENTS, releasePlayer, releaseFee, fansChange, MARKET_VALUE, recordDeal, CONFIG, marketSalary, archiveSeason, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium, clubOf, rosterOf, YOUTH, payrollOf, payFactorOf, monthsLeft } from '@ehm/core';
+  dedupeRosterFaces, PROMOTION, regionOf, restructureFailures, DEBT, AI_MONEY, FREE_AGENTS, releasePlayer, releaseFee, fansChange, MARKET_VALUE, recordDeal, CONFIG, marketSalary, archiveSeason, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium, clubOf, rosterOf, YOUTH, payrollOf, payFactorOf, monthsLeft, nextSeasonOutlook, payrollFor, creditLineOf, relegationRelease, forcedReleaseFee, summerSwapRelease } from '@ehm/core';
 import type { Club, League } from '@ehm/schema';
 import { NEWCOMER_CITIES, NEWCOMER_COLORS, NEWCOMER_NICKS, REAL_COMBOS, STRONG_IMPORTS, FRESH_LEVELS } from './leagueSystem.ts';
 import { namesInUse, WorldGenerator, ensureStaff, fitClubsToMoney } from './generator.ts';
 import { IMPORT_ORIGINS } from './names.ts';
 import { newcomerAcademy } from './academy.ts';
 import { posGroup } from '@ehm/core';
-import { isHuman, humanClubIds } from '@ehm/core';
+import { isHuman, humanClubIds, aiRoomsOnLeagueChange, newcomerLead } from '@ehm/core';
+const P09B2 = () => CONFIG.P09.B2;
+const P09B3 = () => CONFIG.P09.B3;
 import { updateClub, updatePlayer, addNews } from '@ehm/core';
 
 const group = posGroup;
@@ -270,6 +272,8 @@ function applyLeagueMoves(t: Transition, w0: World): World {
         .map((d) => (d.leagueClause === 'adjust' ? { ...d, base: Math.round((d.base * stepFactor(c.leagueId, lg.league.get(c.id))) / 1000) * 1000 } : d)), offers: [] } } : c)),
     staff: w.staff.map((s) => (s.contract && toRegional.has(s.contract.clubId) ? { ...s, contract: null } : s)),
   };
+  // P-09 E21: KI legt nach einem Abstieg Räume über der Lizenzauflage still, nach einem Aufstieg öffnet sie sie wieder
+  for (const m of lg.moves) if (!toRegional.has(m.clubId)) w = aiRoomsOnLeagueChange(w, m.clubId, levelOf(m.to), m.kind === 'down');
   // Folgen für den Manager: Zwangsabstieg kostet Vertrauen, Insolvenz beendet das Spiel
   for (const id of failed) {
     if (!human.has(id)) continue;
@@ -280,6 +284,8 @@ function applyLeagueMoves(t: Transition, w0: World): World {
   for (const n of lg.newcomers) {
     const made = newcomerClub(w, gen, rng, n.league, n.region);
     w = made.world;
+    // P-09 E30: Startpolster in Höhe des eigenen Korridors bei der ersten Saisonplanung
+    if (P09B2()) w = { ...w, clubs: w.clubs.map((c) => (c.id === made.club.id ? { ...c, lead: newcomerLead(next) } : c)) };
     say(`Neu dabei: ${made.club.name} steigt aus der Regionalliga in die ${n.league.name} auf.`, false);
   }
   if (lg.newcomers.length || lg.moves.length) w = ensureStadium(w);
@@ -438,13 +444,24 @@ function startNewSeason(t: Transition, w: World): World {
  * Nur wenn das Geld spart (Restkosten − Abfindung > Fördervertrag), nur Spieler aus der Vorsaison. Höchstens SHED_MAX Schritte je Verein.
  */
 function shedToFrame(t: Transition, w0: World): World {
+  // P-09 E10: Abgeben zu Saisonbeginn bei Personal über dem Rahmen entfällt – Verträge binden. Ausnahme Notlage (Abschlussprüfung 09.12.):
+  // Konto im Minus und Stufe 3 (Notausgang) bzw. Sanierungsfall – dann löst die KI wie beim Notausgang mit Abfindung auf, sonst dreht sich die
+  // Spirale aus sinkendem Rahmen (Tilgung) und festen Verträgen bis zur Insolvenz weiter
   const { rng, gen, next, human, date, world } = t;
+  // Abstieg (Entscheidung 21): Wer mit den bestehenden Verträgen in der neuen Liga die Kreditlinie reißt, ist in der Notlage, auch wenn das
+  // Konto zum Saisonwechsel noch knapp im Plus steht (E40j wörtlich griffe erst, wenn das Geld schon weg ist)
+  const lvOf = (x: World, id: string) => x.leagues.find((l) => l.id === clubOf(x, id)?.leagueId)?.level ?? 9;
+  const relegatedCrisis = (c: World['clubs'][number]) => lvOf(w0, c.id) > lvOf(world, c.id)
+    && nextSeasonOutlook(w0, c, payrollFor(w0, c.id, next)) < -creditLineOf(c);
+  const notlage = (c: World['clubs'][number]) => !P09B3() || (c.finances.balance < 0 && (!!c.finances.restructuring || (c.lead?.stage ?? 0) >= 3)) || relegatedCrisis(c);
   // nur Spieler, die schon in der Vorsaison im Verein waren – Neuzugänge werden nicht gleich wieder abgegeben
   const before = new Map(world.players.map((p) => [p.id, p.contract?.clubId]));
   let w = w0;
   for (const club0 of w0.clubs) {
-    if (!club0.matchplan || human.has(club0.id) || club0.controller.type !== 'ai') continue;
+    if (!club0.matchplan || human.has(club0.id) || club0.controller.type !== 'ai' || !notlage(club0)) continue;
     const frame = club0.finances.salaryBudget;
+    // P-09 F1: Notlage nur aus dem Abstieg (Konto noch nicht im Minus) – erzwungen, volle Abfindung, Rufschaden
+    const forced = P09B3() && CONFIG.P09.F1 && !(club0.finances.balance < 0 && (!!club0.finances.restructuring || (club0.lead?.stage ?? 0) >= 3));
     const total = (x: World) => { const p = payrollOf(x, club0.id); return p.players + p.perks + p.staff; };
     let changed = false;
     for (let k = 0; k < AI_MONEY.SHED_MAX && total(w) > frame; k++) {
@@ -454,13 +471,13 @@ function shedToFrame(t: Transition, w0: World): World {
       const pick = roster
         .map((p) => {
           const replace = count(group(p.position)) <= AI_MONEY.CUT_KEEP[group(p.position)];
-          const saving = (contractCost(p.contract!) / 12) * monthsLeft(w, p) - releaseFee(w, p) - (replace ? YOUTH.SALARY : 0);
+          const saving = (contractCost(p.contract!) / 12) * monthsLeft(w, p) - (forced ? forcedReleaseFee(w, p) : releaseFee(w, p)) - (replace ? YOUTH.SALARY : 0);
           return { p, replace, saving, value: overall(p) - p.contract!.salary / (4000 * pf) };
         })
         .filter((x) => x.saving > 0 && x.p.contract!.salary > YOUTH.SALARY * 1.5)
         .sort((a, b) => a.value - b.value)[0];
       if (!pick) break;
-      w = releasePlayer(w, club0.id, pick.p.id);
+      w = forced ? relegationRelease(w, club0.id, pick.p.id) : releasePlayer(w, club0.id, pick.p.id);
       if (pick.replace) {
         const g = group(pick.p.position);
         const pos: Position = g === 'G' ? 'G' : g === 'D' ? (rng.chance(0.5) ? 'LD' : 'RD') : rng.pick(['C', 'LW', 'RW'] as Position[]);
@@ -582,9 +599,12 @@ function summerUpgrades(world: World, club: Club, rules: ReturnType<typeof rules
     if (!cands.length) break;
     const { p: pick, terms } = cands[Math.min(cands.length - 1, rng.int(0, 1))];
     if (full) {
-      const out = roster.filter((p) => group(p.position) === group(pick.position)).sort((a, b) => overall(a) - overall(b))[0];
-      if (!out || contractCost(terms) + releaseFee(w, out) > room) break;
-      w = releasePlayer(w, club.id, out.id);
+      // P-09 F4: Neuzugänge der neuen Saison (Vorverträge) werden nicht gleich wieder abgegeben – mit F5 sinkt ihr Gehalt und schafft Rahmen
+      const fresh = (p: Player) => CONFIG.P09.F4 && (p.contract?.fromSeason ?? 0) >= next;
+      const out = roster.filter((p) => group(p.position) === group(pick.position) && !fresh(p)).sort((a, b) => overall(a) - overall(b))[0];
+      const fee = (x: Player) => (CONFIG.P09.F6 ? forcedReleaseFee(w, x) : releaseFee(w, x));
+      if (!out || contractCost(terms) + fee(out) > room) break;
+      w = CONFIG.P09.F6 ? summerSwapRelease(w, club.id, out.id) : releasePlayer(w, club.id, out.id);
     }
     const contract = makeContract({ clubId: club.id, salary: terms.salary, untilSeason: next + terms.years - 1, role: terms.role, perks: terms.perks, clauses: terms.clauses, fromSeason: next });
     w = updatePlayer(w, pick.id, (p) => ({ ...p, contract }));

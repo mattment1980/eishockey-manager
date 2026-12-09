@@ -211,6 +211,21 @@ export const FANS = {
  * unzufrieden (Fanstimmung je Heimspiel); darüber laufen die Fans in Massen weg (Empfindlichkeit + STEEP je Punkt).
  * Über 20 % lohnt sich nur bei kleiner Halle und sehr großer Nachfrage.
  */
+/**
+ * P-09 E26/E39 (Matthias 08.12.2026, Variante A; Schalter `P09.B1`): Ticketpreise einmal je Saison zur Sommerplanung (KI und delegierender
+ * Manager), je Platzbereich nach der Auslastung der Hauptrunden-Heimspiele der Vorsaison: ab RAISE_FROM + STEP, unter LOWER_BELOW − STEP,
+ * dazwischen unverändert. Grenzen relativ zum üblichen Preis: unten FLOOR, oben CAP je Preishaltung (fanfreundlich: üblicher Preis,
+ * ausgewogen: Ärgergrenze, gewinnorientiert: knapp unter der Schmerzgrenze, vgl. PRICE_PAIN). Vorläufig, Eichung nach der Gesamtmessung.
+ * Spannen: STEP 0,03–0,08, RAISE_FROM 0,9–1, LOWER_BELOW 0,6–0,8.
+ */
+export const PRICE_SEASON = {
+  STEP: 0.05,
+  RAISE_FROM: 0.95,
+  LOWER_BELOW: 0.7,
+  FLOOR: 0.75,
+  CAP: { fans: 1, balanced: 1.1, profit: 1.18 } as Record<'fans' | 'balanced' | 'profit', number>,
+};
+
 export const PRICE_PAIN = {
   UPSET: 0.1, PAIN: 0.2,
   /** Faktor auf die Preisempfindlichkeit bei d = PAIN. Spanne 1,2–2,5 */

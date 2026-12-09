@@ -25,6 +25,7 @@ import { EQUIPMENT } from './config/business.ts';
 import { licenceFine } from './venue/requirements.ts';
 import { adminEfficiency, bizOf, keeperAmp, outfitterCover } from './business/effects.ts';
 import { adminPerSeason, fanCarePerSeason, marketingCost, mediaTeamCost, salesPerSeason, securityCost, tripOf, averageTrip } from './business/costs.ts';
+import { equipmentCostT } from './business/stages.ts';
 
 /** Sozialabgaben & Versicherung auf eine Gehaltssumme */
 export const socialOf = (payroll: number) => payroll * COSTS.SOCIAL;
@@ -73,7 +74,7 @@ export function equipmentPerSeason(world: World, club: Club): number {
   const pay = roster.reduce((t, p) => t + (p.contract?.salary ?? 0), 0);
   // S-02b: Stufe der Ausrüstung, Einkauf über die Verwaltung, Zeugwart spart Material; Ausrüster-Sponsor übernimmt je Stufe einen Anteil
   const keeper = 1 - Math.max(0, keeperAmp(world, club.id) - EQUIPMENT.KEEPER_BASE) / 0.6 * EQUIPMENT.KEEPER_SAVE;
-  const base = (n * COSTS.EQUIP_PER_PLAYER + pay * COSTS.EQUIP_SALARY_SHARE) * EQUIPMENT.COST[bizOf(club).equipment] * adminEfficiency(club) * keeper;
+  const base = (n * COSTS.EQUIP_PER_PLAYER + pay * COSTS.EQUIP_SALARY_SHARE) * equipmentCostT()[bizOf(club).equipment] * adminEfficiency(club) * keeper;
   return base * (dealOf(club, 'outfitter', world.season) ? 1 - outfitterCover(club) : 1);
 }
 
@@ -152,7 +153,7 @@ export function costSplits(world: World, club: Club): Partial<Record<'salaries' 
     sponsors[`${d.id}:${d.name}`] = d.base * (d.slot === 'business' ? 0.8 + club.mood.sponsors / 250 : 1);
   }
   const ac = academyCost(club, world.season);
-  const youth: Record<string, number> = { basis: ac.basis, teams: ac.teams, helpers: ac.helpers, rinks: ac.rinks, housing: ac.housing, center: ac.center, equipment: ac.equipment, loans: ac.loans };
+  const youth: Record<string, number> = { basis: ac.basis, teams: ac.teams, helpers: ac.helpers, rinks: ac.rinks, housing: ac.housing, center: ac.center, equipment: ac.equipment, loans: ac.loans, ...(ac.dormant ? { dormant: ac.dormant } : {}) };
   // KI-Mindestbetrag (Richtwert) über der Akademie: als „übrige“
   const extra = youthPerSeason(club, world.season) - ac.total;
   if (extra > 0) youth.other = extra;

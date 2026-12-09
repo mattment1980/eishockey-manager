@@ -13,7 +13,7 @@ import { seasonTransition } from './transition.ts';
 import { youthIntake } from './youth.ts';
 import { applyYouthPlans } from './academy.ts';
 import { gemDay } from './agents.ts';
-import { humanClub, openRestructuring, aiRestructure, nextSeasonOutlook, restructureTargetPlanned, payrollFor } from '@ehm/core';
+import { humanClub, openRestructuring, aiRestructure, nextSeasonOutlook, restructureTargetPlanned, payrollFor, CONFIG, DEBT, revenueOf } from '@ehm/core';
 
 /** Aktuelle Phase der Sommerpause (null = Saison läuft) */
 export function offseasonPhase(world: World): number | null {
@@ -296,7 +296,11 @@ function runMilestone(world: World): World {
       w = rated;
       // Schulden-Stufe 4 (P-06): Sanierungsauflage, wenn das Konto im Minus ist und die neue Saison mit den bestehenden Verträgen keine Erholung bringt
       const ws = w;
-      w = openRestructuring(w, oldSeason + 1, (c) => nextSeasonOutlook(ws, c, payrollFor(ws, c.id, oldSeason + 1)) < 0, (c) => restructureTargetPlanned(ws, c));
+      // P-09 E41: Nach einem Minusjahr ist der Tilgungspfad das Ziel – Sanierungsfall (Stufe 4) erst, wenn der Verein mit den bestehenden
+      // Verträgen nicht einmal die Tilgungsrate schafft (vorher: zurück über 0 in einer Saison)
+      const goal = (c: World['clubs'][number]) => CONFIG.P09.B2 && c.finances.balance < 0
+        ? c.finances.balance + Math.min(-c.finances.balance * DEBT.CARRY_SHARE, revenueOf(c) * DEBT.CARRY_MAX) : 0;
+      w = openRestructuring(w, oldSeason + 1, (c) => nextSeasonOutlook(ws, c, payrollFor(ws, c.id, oldSeason + 1)) < goal(c), (c) => restructureTargetPlanned(ws, c));
       if (human) {
         const r = reviews.get(human.id);
         const notes: string[] = [];

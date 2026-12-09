@@ -1,6 +1,6 @@
 # Übergabe – Einstieg für jede Sitzung
 
-Stand: 08.12.2026 · online inkl. K-13 Einnahmen/Rettungsschirm (08.12.) · `SCHEMA_VERSION` 32 · Rücksprungpunkte je Eintrag im `CHANGELOG.md`
+Stand: 09.12.2026 · online inkl. P-09 KI-Vereinsführung (09.12.) · `SCHEMA_VERSION` 32 · Rücksprungpunkte je Eintrag im `CHANGELOG.md`
 
 Nur Stand, nächste Schritte und Wegweiser; alles Weitere in den verlinkten Dateien.
 
@@ -14,8 +14,8 @@ Nur Stand, nächste Schritte und Wegweiser; alles Weitere in den verlinkten Date
 
 Maßgeblich ist `docs/backlog.csv` (Übersicht `docs/backlog.md`, Regeln in `CLAUDE.md`); wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-- **Baseline vor dem KI-Umbau:** K-13 online 08.12. – Zweig `baseline/k13` ist der Rücksprungpunkt, Messwerte im Projekt `k13-plan.md`.
-- **Next:** P-09 KI-Vereinsführung neu (drei Engines). Konzept K-14 fertig (Projekt `k14-konzept.md`, 50 Entscheidungen); Start mit `k14-start-briefing-p09.md`, Zweig ab `baseline/k13`.
+- **P-09 online (09.12.):** KI-Vereinsführung (Regeln `docs/ki-vereinsfuehrung.md`, Bauentscheidungen und Abnahme `docs/p09-bauvermerke.md`); Schalter je Baustein in `config/p09.ts`, Rücksprung `baseline/k13`.
+- **Next:** Balancing-Runde T-08 (Insolvenzen, Nachwuchs Liga 2, Aufsteiger, Rahmen Liga 1; danach alten P-09-Code entfernen), Stärke-Drift O-31; danach K-16, K-11.
 - Während der Entwicklung keine Migrationen (siehe `CLAUDE.md`). Offen aus S-01/S-02: Bilder (A-03, A-04).
 
 ## Wegweiser

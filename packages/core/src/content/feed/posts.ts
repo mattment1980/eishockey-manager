@@ -615,11 +615,41 @@ const BAU_POSTS: PostDef[] = [
   ]),
 ];
 
+// ---------------------------------------------------------------- Vereinsführung (P-09 Baustein 7, Kennungen lead.<art>)
+const LEAD = (...ids: string[]) => ids.map((x) => `lead.${x}`);
+const LEAD_POSTS: PostDef[] = [
+  ...group('fan-lead', 'fan', 'event', [
+    [C, 'Krisensitzung im Vorstand? Ich will einfach nur, dass der Verein gesund bleibt. Macht keinen Quatsch.', { if: { event: LEAD('krise') } }],
+    [N, 'Man hört, es wird gespart. Lieber jetzt ein Jahr kleiner als in drei Jahren gar nicht mehr.', { if: { event: LEAD('krise') } }],
+    [A, 'Finanznot?! Wie kann das passieren? Da muss jemand Verantwortung übernehmen.', { if: { event: LEAD('notlage') } }],
+    [C, 'Wieder einer weg, weil kein Geld da ist. Das tut weh.', { if: { event: LEAD('aufloesung') } }],
+    [N, 'Vertragsauflösung… verstehe ich wirtschaftlich. Schade um den Jungen trotzdem.', { if: { event: LEAD('aufloesung') } }],
+    [P, 'Entwarnung bei den Finanzen! Dann können wir uns jetzt wieder aufs Eis konzentrieren.', { if: { event: LEAD('entwarnung') } }],
+    [N, 'Der Vorstand gibt ein klares Ziel vor. Bin gespannt, ob das klappt.', { if: { event: LEAD('auftrag') } }],
+    [P, 'Auftrag erfüllt! So muss das laufen – der Vorstand kann zufrieden sein.', { if: { event: LEAD('auftrag-erfuellt') } }],
+    [C, 'Ziel verfehlt. Da wird es im Sommer unangenehme Gespräche geben.', { if: { event: LEAD('auftrag-verfehlt') } }],
+    [E, 'Meisterprämie für die Jungs – hochverdient! Gönnt euch was 🏆', { if: { event: LEAD('meisterpraemie') } }],
+    [C, 'Stilllegen statt ausbauen… das sieht nicht nach Aufbruch aus.', { if: { event: LEAD('stilllegung') } }],
+  ]),
+  ...group('ultra-lead', 'ultra', 'event', [
+    [A, 'Wir stehen hinter der Mannschaft – nicht hinter Leuten, die den Verein in die Krise wirtschaften.', { if: { event: LEAD('krise', 'notlage') } }],
+    [N, 'Egal wie viel Geld da ist: Unsere Kurve steht. Immer.', { if: { event: LEAD('krise', 'notlage', 'aufloesung') } }],
+  ]),
+  ...group('club-lead', 'club', 'event', [
+    [N, 'Stellungnahme: Der Vorstand hat beschlossen, die Kosten zu senken. Der Spielbetrieb ist gesichert.', { if: { event: LEAD('krise') } }],
+    [P, 'Gute Nachrichten aus der Geschäftsstelle: Die Finanzen sind wieder im Plan. Danke für eure Geduld!', { if: { event: LEAD('entwarnung') } }],
+    [E, 'Meister! Und die Mannschaft bekommt ihre Prämie – jeder Cent verdient 🏆', { if: { event: LEAD('meisterpraemie') } }],
+  ]),
+  ...group('sponsor-lead', 'sponsor', 'event', [
+    [N, 'Wir stehen auch in schwierigen Zeiten an der Seite von {verein}.', { if: { event: LEAD('krise', 'notlage') } }],
+  ]),
+];
+
 export const POSTS: PostDef[] = [
   ...FAN_RESULT, ...FAN_PREVIEW, ...FAN_DAILY, ...FAN_TABLE, ...FAN_TRANSFER, ...FAN_INJURY, ...FAN_EVENT,
   ...ULTRA, ...PLAYER, ...SPONSOR, ...OPP_FAN, ...OPP_CLUB, ...MORE,
   ...STADIUM_FAN, ...STADIUM_ULTRA, ...STADIUM_PLAYER, ...STADIUM_SPONSOR, ...STADIUM_OPP, ...OWN_CLUB,
-  ...TERMIN_FAN, ...TERMIN_ULTRA, ...TERMIN_PLAYER, ...TERMIN_SPONSOR, ...TERMIN_CLUB, ...BAU_POSTS,
+  ...TERMIN_FAN, ...TERMIN_ULTRA, ...TERMIN_PLAYER, ...TERMIN_SPONSOR, ...TERMIN_CLUB, ...BAU_POSTS, ...LEAD_POSTS,
 ];
 
 /** Standard-Bild-Pools (Dateien unter images/feed/, Paket 19), wenn ein Post keinen eigenen Pool hat */
