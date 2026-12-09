@@ -8,3 +8,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
+| Claude (T-08-Chat) | Spiellogik | T-08 | A-27 Würfeltabelle eichen, dann Einmalgeld Liga 1 (Weg C) | `t08-einmalgeld` | 09.12.2026 17:45 |
