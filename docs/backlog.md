@@ -84,7 +84,6 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 
 | Kennung | Titel | Prio | Größe | Status | Nächster Schritt | Wer | Blockiert | alt |
 |---|---|---|---|---|---|---|---|---|
-| I-10 | Seitenleisten am Desktop (Tabelle, nächste Spiele) | C | M | neu | zurückgestellt; erst Woche-Seite neu bewerten (klären: Inhalte, Breite, einklappbar) | Matthias |  | T-10 |
 | I-12 | Grundlage Admin-Editor (Events als Zod-Schema, Inhalte als JSON, Verletzungsarten als Katalog) | C | M–L | neu | Triage; Editor-Oberfläche danach (I-23) | Matthias |  | X-13 |
 | I-13 | Noten-Liste in Statistiken mit Positionsfilter | C | S | neu | Triage | Matthias |  | L-09 |
 | I-14 | Magazin „Eiszeit“ erweitern (Gerüchteküche, Lazarett, Leserbriefe, Interviews …) | C | M | neu | Triage | Matthias |  | L-08 |

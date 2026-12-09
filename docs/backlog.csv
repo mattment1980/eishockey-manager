@@ -41,7 +41,7 @@ I-06,"Mäzen-Events (seltene Wünsche, Laune des Mäzens)",,neu,A,M,K-01,mit K-0
 I-07,"Spieler-Beziehungen und Events: versteckte Werte für Konflikte oder Harmonie mit Trainer, Vorstand, Fans, Mitspielern; daraus Zufallsereignisse und planbare Aktivitäten (Heimweh, Kabinenzoff, Formkrise …)",,neu,A,L,K-01,"mit K-01 konzipieren; auf vorhandenen versteckten Werten (Professionalität, Anpassung) und Charakterzügen (Hitzkopf, Diva, Leader …) aufbauen",Matthias,,Events,"schema/basics.ts (HiddenAttributes, TRAIT_IDS); docs/events-anleitung.md",E-02,2026-12-05
 I-08,Zuschauer und Stimmung im Live-Ticker (dabei LiveMatch zerlegen),,neu,B,M,,bei Paketplanung nach T-08 einordnen,Matthias,,Live-Spiel,,L-04,2026-12-09
 I-09,Sponsoren mit Bedingungen,,neu,B,M,,bei Paketplanung nach T-08 einordnen,Matthias,,Wirtschaft,,W-06,2026-12-09
-I-10,"Seitenleisten am Desktop (Tabelle, nächste Spiele)",,neu,C,M,,"zurückgestellt; erst Woche-Seite neu bewerten (klären: Inhalte, Breite, einklappbar)",Matthias,,Tutorial/UX,,T-10,2026-12-05
+I-10,"Seitenleisten am Desktop (Tabelle, nächste Spiele)",,verworfen,C,M,,"– (entfernt, Matthias 09.12.2026)",Matthias,,Tutorial/UX,,T-10,2026-12-09
 I-11,"Grafik: Wappen-Upload, Trikot-Vorlagen, Porträts in Listen, Sommerpause-Seiten, Datenwerkstatt",,neu,B,M,,bei Paketplanung nach T-08 einordnen,Matthias,,Grafik/Sound,,G-04,2026-12-09
 I-12,"Grundlage Admin-Editor (Events als Zod-Schema, Inhalte als JSON, Verletzungsarten als Katalog)",,neu,C,M–L,,Triage; Editor-Oberfläche danach (I-23),Matthias,,Technik/Doku,,X-13,2026-12-05
 I-13,Noten-Liste in Statistiken mit Positionsfilter,,neu,C,S,,Triage,Matthias,,Live-Spiel,,L-09,2026-12-05
