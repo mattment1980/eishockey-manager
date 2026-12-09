@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-09). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-10, K-17, I-42, B-11, A-27, O-31, T-08.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-10, K-17, I-43, B-11, A-27, O-31, T-08.
 
 ## Releases
 
@@ -25,6 +25,7 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
   - **O-29** Planabweichung der Abstiegskandidaten: Vereine mit Saisonziel Klassenerhalt liegen im Ist 4–6 % des Umsatzes unter der Hochrechnung (Liga 3 im Schnitt −2 %); ohne Zielüberschuss (E7) bleiben die Schwächsten dauerhaft unter der Untergrenze, Hauptquelle der Insolvenzen (1,2 je Welt und 10 Saisons, Ziel ≤ 1) · M · A? ⏸ Matthias — Ursache klären (Sponsorenboni pauschal 15 % für alle, Kosten der Playdowns nicht geplant); Entscheidung Matthias, keine Hilfsgröße ohne Rücksprache *(Claude)*
   - **B-07** Dauerkarten-Rabatt kostet immer Geld (Inhaber verdrängen Einzelkäufer 1:1, Playoffs gratis) · S · B ✓ — in P-09 gebaut (E48: Dauerkarten als Versicherung im Stresstest); erledigt mit dem Deploy *(Claude)*
   - **O-30** Liga 1: Einmalgeld findet bei vollem Kader keine Verwendung (Tausch entfällt nach E10), Rahmen nur zu 70–80 % genutzt, Konten wachsen weiter (Schleife S15, Messregel E19); Jahresüberschuss Liga 1 4,3 % über dem Zielband · M · B? ⏸ Matthias — Messregel E19 anwenden: Verwendung für Einmalgeld festlegen (z. B. Verlängerungen über Markt, Kaderbreite, Investitionen) – Entscheidung Matthias *(Claude)*
+  - **I-42** Transfer-Insider #RinkMouse im Social-Feed: postet Gerüchte zu laufenden Verhandlungen und Marktbewegungen (Interessenten, Topclub im Rennen, Angebot nachgebessert, Favorit, „Entscheidung naht“, Verlängerungen, Auflösungen) – Infoquelle auch ohne starken Sportdirektor, wenn man aufpasst · M · B? — Idee Matthias 09.12.2026; mit den Feed-Meldungen in P-09 Baustein 7 bauen. Leitplanken (Matthias: „sollen Gerüchte bleiben“): nur auffällige Fälle (bekannte Spieler, viele Interessenten, Topclubs), keine Zahlen (Forderung, Gehalt), nur Tendenzen, liegt manchmal daneben, meldet verzögert; guter Sportdirektor bestätigt oder widerlegt (E16/E17: Staff bleibt die genaue Quelle). Feed bleibt rein darstellend (liest den Markt, ändert keine Werte) *(Claude)*
 
 ### Next
 
