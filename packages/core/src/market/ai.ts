@@ -123,8 +123,8 @@ function aiRound(world: World): World {
     const reserve = reserveOf(club);
     const gd = p09 ? club.lead!.guide : undefined;
     // P-09 E8/E13: harter Rahmen der Vereinsführung; für die nächste Saison bindet nur der laufende Teil (ohne Einmalgeld) Dauerverträge
-    // Vorplanung: unter der Untergrenze bzw. bei Saisonziel Klassenerhalt bindet die Führung nur den erwarteten Rahmen der nächsten Saison (mit Tilgung, E7/E24)
-    const nextCap = p09 && forSeason > season && (outlook < club.lead!.lower || club.seasonGoal === 'survival') ? expectedFrameNext(w, club, outlook) : Infinity;
+    // Vorplanung: die Führung bindet für die nächste Saison höchstens den erwarteten Rahmen der nächsten Saison (treffgenaue Planung, mit Tilgung, E7/E24)
+    const nextCap = p09 && forSeason > season ? expectedFrameNext(w, club, outlook) : Infinity;
     const frame = p09 ? (forSeason > season ? Math.max(0, Math.min(club.finances.salaryBudget - club.lead!.oneOff, nextCap)) : club.finances.salaryBudget)
       : forSeason > season && outlook < reserve ? Math.min(club.finances.salaryBudget, expectedFrameNext(w, club, outlook)) : club.finances.salaryBudget;
     let budget = frame - committed - w.staff.filter((s) => s.contract?.clubId === club.id).reduce((s, x) => s + x.contract!.salary, 0);
