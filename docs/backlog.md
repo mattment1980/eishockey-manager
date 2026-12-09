@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-09). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-10, K-17, I-43, B-11, A-27, O-32, T-09.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-10, K-17, I-43, B-11, A-28, O-32, T-09.
 
 ## Releases
 
@@ -71,6 +71,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 
 - **T-08** Balancing-Runde nach P-09 (Matthias 09.12.2026: geparkt, soll noch kommen): Insolvenzen 1,3 je Welt und 10 Saisons (Ziel ≤ 1; Planabweichung Tickets der Abstiegskandidaten), Vereine ohne neue Talente Liga 2 20 % (Baseline 11 %), Aufsteiger halten Liga 1/2 49/66 % (Baseline 54/68 %), Gehaltsrahmen Liga 1 nur 79 % genutzt, Polster Liga 1 22 % (Ziel ≤ 20 %); dazu Läufe starke KI und Spiel-KI aus E50, danach alten Code (Schalter P09) entfernen · M · A? — Start in neuem Chat (Matthias 09.12.2026: „let's do it“), Briefing Projekt t08-start-briefing.md; zuerst Triage mit Matthias, dann Lauf starke KI, Lauf Spiel-KI, Aufräumen; Messung gegen Abnahme sim-ergebnisse/abnahme (8×15) *(Claude)*
   - **O-02** Sanierungsfälle und Insolvenzen zu hoch (7,9 je Sommer; Insolvenzen fast nur Liga 3, 4,6 je 10 Saisons, steigend von ≈ 1,8 auf ≈ 7,8) · A — Abnahme P-09 (8×15): Insolvenzen 1,3 je Welt und 10 Saisons, Sanierungsfälle 1,3 je Sommer – Teil der Balancing-Runde T-08 *(Claude (Kalibrierung))*
+  - **A-27** Würfeltabelle der Wirtschaftssimulation neu eichen (pnpm simlab eichen, packages/sim/calibration.json): Stand 07.12.2026 (T-01, K-08), Wirtschaftsläufe mit --spiele wuerfel sollen auf aktuellem Stand der Engine rechnen · S · A — Wunsch Matthias 09.12.2026: als Nächstes; erster Schritt in T-08 vor den Wirtschaftsläufen (starke KI, Spiel-KI); danach Abgleich gewürfelt gegen Engine (docs/simlab.md, Abschnitt Gewürfelte Spielergebnisse) *(Claude (Kalibrierung))*
   - **O-27** Gehaltsrahmen ×1,15 kauft in Liga 1 kaum Stärke (+0,02 bis +0,29), weil Gehälter mit der Stärke sehr steil steigen · S · A? — in der Balancing-Runde T-08 messen (P-09 online) *(Claude)*
   - **O-28** Akademie zahlt sich in 6 Saisons nicht aus (Nachwuchs minimal +386 T€/Saison L1 ohne Stärkeverlust) · S · A? — in der Balancing-Runde T-08 messen (P-09 online) *(Claude)*
 
