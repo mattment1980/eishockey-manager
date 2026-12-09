@@ -77,3 +77,4 @@ Abschlusstest `abschluss-3` (mit 17–21, 8 Welten × 15 Saisons, neu → alt): 
     - Playdown-Kosten nicht bestätigt (kein eigener Posten auffällig; Reisen Liga 3 −0,5 % bei allen Gruppen).
     - Spieltagskosten (Spieltag, Betrieb, Ordner) bei allen Gruppen −1,5 bis −2,5 %, aber durch Catering-Erlöse ausgeglichen – keine Schlagseite nach Ziel.
     Einbau erst auf ausdrückliches Wort von Matthias.
+27. **O-30 (Matthias): Verlängerungen eigener Spieler über Markt mit Einmalgeld erlaubt.** Dazu Vorschlag Matthias: Meister- und Finalprämien in den Verträgen (zu den vorhandenen Punkt- und Playoff-Prämien `contract.bonus`), teuer für den Verein, attraktiv für Spieler, die zu Spitzenvereinen wechseln – nimmt Einmalgeld an der Quelle (Playoff-Erlöse über den sicheren Heimspielen) aus dem Spiel. Umfang in P-09 offen (Rückfrage). Einbau erst nach „Butterblume“.
