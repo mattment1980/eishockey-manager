@@ -6,3 +6,5 @@ export * from './escalation.ts';
 export * from './squad.ts';
 export * from './points.ts';
 export * from './trust.ts';
+export * from './knowledge.ts';
+export * from './value.ts';

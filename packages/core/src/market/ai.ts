@@ -24,6 +24,7 @@ import { aiCostCuts, aiRosterTrim } from './release.ts';
 import { aiSurplusSpend } from '../business/surplus.ts';
 import { mondayOf } from '../week.ts';
 import { leadMonth } from '../lead/escalation.ts';
+import { horizonValue } from '../lead/value.ts';
 import { contractYears, inReach, longOut, payFactor, prePlanning, requestRoom, SQUAD, squadTarget, wantsRelegationClause, type Guide } from '../lead/squad.ts';
 import { P09 } from '../config/p09.ts';
 
@@ -204,7 +205,9 @@ function aiRound(world: World): World {
         // Z-4: fremde Spieler sieht die KI unscharf (Sportdirektor verkleinert den Fehler) – Fehlkäufe sind möglich
         .map((p) => ({ p, seen: aiPerceived(w, club.id, p) }))
         .filter(({ p, seen }) => missing > 0 || seen >= weakest + (p09 && inSeason ? SQUAD.REQUEST_MARGIN : AI_MONEY.UPGRADE_MARGIN))
-        .map(({ p, seen }) => ({ p, own: p.contract?.clubId === club.id, value: seen - marketSalary(w, p) / (4000 * pay * (1 + AI_MONEY.ROOM_VALUE * room)) + (p.contract?.clubId === club.id ? 6 : 0) + (hash01(`ki:${club.id}:${p.id}`) - 0.5) * 6 }))
+        // P-09 E13 Lieferung 2 (Baustein 5): sportlicher Wert über den Zeithorizont je Euro, ohne Pauschalbonus für eigene Spieler
+        // (ihr Vorteil: exakte Kenntnis und Eigengewächs-Rabatt im Preis)
+        .map(({ p, seen }) => ({ p, own: p.contract?.clubId === club.id, value: (P09.B5 && gd ? horizonValue(w, club.id, p, seen, gd.horizon) : seen) - marketSalary(w, p) / (4000 * pay * (1 + AI_MONEY.ROOM_VALUE * room)) + (!P09.B5 && p.contract?.clubId === club.id ? 6 : 0) + (hash01(`ki:${club.id}:${p.id}`) - 0.5) * 6 }))
         .sort((a, b) => b.value - a.value);
       // Begrenzte Zahl Versuche je Lücke (sonst prüft jeder Verein den ganzen Markt)
       let tries = Math.max(missing, upgrades) * 3 + 3;

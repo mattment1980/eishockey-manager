@@ -118,6 +118,8 @@ export const UTILITY = {
    */
   RELEGATION_BASE: 0.03,
   RELEGATION_PER_RISK: 0.15,
+  /** P-09 E15 (Schalter `P09.B5`): Faktor auf den Wert der Abstiegsklausel nach Alter – Junge schätzen die Freiheit, Ältere die Sicherheit */
+  CLAUSE_YOUNG_UNTIL: 24, CLAUSE_YOUNG: 1.5, CLAUSE_OLD_FROM: 30, CLAUSE_OLD: 0.5,
 };
 
 /**

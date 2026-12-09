@@ -14,6 +14,7 @@ import { LEAD } from './config/lead.ts';
 import { stressTest } from './lead/stress.ts';
 import { bestRanks, finalGoals } from './lead/goal.ts';
 import { planDates } from './lead/squad.ts';
+import { estimate } from './lead/knowledge.ts';
 import { replanGuide } from './lead/points.ts';
 import { E, PLAN, DEBT, BUDGET_PLAN, CALC, MARKET_VALUE, BACKER, INVEST, AI_MONEY } from './config/economy.ts';
 import { marketValue } from './marketValue.ts';
@@ -121,8 +122,14 @@ export function expectedIncome(world: World, club: Club, goal: Club['seasonGoal'
  * unter der Untergrenze wird das Polster schrittweise aufgebaut, über der Obergrenze wird Einmalgeld über mehrere Saisons verteilt (E8);
  * nach einem Minusjahr gilt der Tilgungspfad (E41, Tilgung wie bisher über `carry`). Kein Zielüberschuss (Vorsicht nur im Stresstest).
  */
-function planLead(world: World, c: Club, cp: Club, inc: ReturnType<typeof expectedIncome>, goal: Club['seasonGoal']): { budget: number; lower: number; newcomer: boolean; state: NonNullable<Club['lead']> } {
+function planLead(world: World, c: Club, cp: Club, inc0: ReturnType<typeof expectedIncome>, goal: Club['seasonGoal']): { budget: number; lower: number; newcomer: boolean; state: NonNullable<Club['lead']> } {
+  let inc = inc0;
   const players = payrollOf(world, c.id).players;
+  // P-09 E16/E17 (Baustein 5): Zuschauer- und Sponsorenerwartung schätzt der Geschäftsführer – unscharf, ohne Schlagseite
+  if (P09.B5) {
+    const md = estimate(world, c.id, 'income', 'matchday', inc.matchday), fs = estimate(world, c.id, 'income', 'freeSlots', inc.freeSlots);
+    inc = { ...inc, matchday: md, freeSlots: fs, sponsors: inc.sponsors - inc.freeSlots + fs, total: inc.total - inc.matchday + md - inc.freeSlots + fs };
+  }
   const st = stressTest(world, cp, { inc, freeSlots: inc.freeSlots, players, goal });
   const safeHomes = goal && ['quarterfinal', 'semifinal', 'title'].includes(goal) ? LEAD.SAFE_PLAYOFF_HOMES : 0;
   const safePlayoffs = inc.playoffHomes > 0 ? inc.playoffs * Math.min(1, safeHomes / inc.playoffHomes) * (1 - st.holderShare) : 0;

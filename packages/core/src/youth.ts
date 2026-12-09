@@ -8,6 +8,7 @@ import { addNews } from './news.ts';
 import { humanClubIds } from './managers.ts';
 import { YOUTH } from './config/development.ts';
 import { P09 } from './config/p09.ts';
+import { estimate } from './lead/knowledge.ts';
 
 /**
  * Nachwuchsjahrgang: Jeder Verein bekommt im Sommer (Phase „Sommertraining“) einige 16- bis 17-Jährige
@@ -48,9 +49,13 @@ export function releaseYouth(world: World, playerId: string): World {
 /** KI-Verein: die vielversprechendsten Talente übernehmen, den Rest freigeben */
 export function aiYouthDecisions(world: World, clubId: string): World {
   let w = world;
-  const list = youthOf(w, clubId).sort((a, b) => b.hidden.potential - a.hidden.potential);
-  list.forEach((p, i) => {
-    const keep = i < YOUTH.AI_KEEP && p.hidden.potential >= 110;
+  const club = world.clubs.find((c) => c.id === clubId);
+  // P-09 E20 (Baustein 5): Potenzial der eigenen Talente schätzt der Nachwuchstrainer; E12 (Baustein 3): der Zeithorizont bestimmt die Zahl
+  const pot = (p: Player) => (P09.B5 ? estimate(world, clubId, 'youth', `talent:${p.id}`, p.hidden.potential) : p.hidden.potential);
+  const keepN = P09.B3 && club?.lead ? YOUTH.AI_KEEP + (club.lead.guide.horizon === 2 ? 1 : 0) : YOUTH.AI_KEEP;
+  const list = youthOf(w, clubId).map((p) => ({ p, v: pot(p) })).sort((a, b) => b.v - a.v);
+  list.forEach(({ p, v }, i) => {
+    const keep = i < keepN && v >= 110;
     if (keep) {
       const r = signYouth(w, p.id);
       w = r.error ? releaseYouth(w, p.id) : r.world;

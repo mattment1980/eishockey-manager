@@ -9,6 +9,7 @@ import { autoMatchplan, teamStrength } from '../lineup.ts';
 import { homeNation, rulesOf } from '../leagues.ts';
 import { rosterOf } from '../update.ts';
 import { isHuman } from '../managers.ts';
+import { estimate } from './knowledge.ts';
 import { addNews, myNews } from '../news.ts';
 
 const GOAL_TEXT: Record<Goal, string> = { survival: 'Klassenerhalt', prePlayoffs: 'Pre-Playoffs', quarterfinal: 'Viertelfinale', semifinal: 'Halbfinale', title: 'Meisterschaft' };
@@ -39,7 +40,8 @@ export const shiftGoal = (g: Goal, shift: number): Goal => ORDER[Math.max(0, Mat
 /** Ränge je Liga aus der bestmöglichen Aufstellung */
 export function bestRanks(world: World, clubs: Club[]): Map<string, number> {
   const byLeague = new Map<string, { id: string; s: number }[]>();
-  for (const c of clubs) byLeague.set(c.leagueId, [...(byLeague.get(c.leagueId) ?? []), { id: c.id, s: bestStrength(world, c.id) }]);
+  // P-09 E16 (Baustein 5): die eigene Stärke im Ligavergleich schätzt der Cheftrainer
+  for (const c of clubs) byLeague.set(c.leagueId, [...(byLeague.get(c.leagueId) ?? []), { id: c.id, s: estimate(world, c.id, 'strength', 'own', bestStrength(world, c.id)) }]);
   const out = new Map<string, number>();
   for (const list of byLeague.values()) list.sort((a, b) => b.s - a.s).forEach((x, i) => out.set(x.id, i + 1));
   return out;

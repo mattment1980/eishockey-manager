@@ -1,5 +1,5 @@
 /** Tests: P-09 KI-Vereinsführung (Konzept K-14) – Schalter alt/neu je Baustein; Baustein 0: B-10, E38 (Abstiegsklausel), E36 (Nachverhandlung) */
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach } from 'vitest';
 import type { Terms, World } from '@ehm/schema';
 import * as core from '@ehm/core';
 import { CONFIG, aiYouthDecisions, clauseValue, leagueOutlook, summerOf, OFFSEASON_PHASES } from '@ehm/core';
@@ -50,6 +50,7 @@ describe('Baustein 0: B-10 Eigengewächse behalten ihren Ausbildungsverein', () 
 });
 
 describe('Baustein 0: E38 Abstiegsklausel nur nach Abstiegsrisiko', () => {
+  beforeEach(() => { CONFIG.P09.B5 = false; }); // Altersfaktor (Baustein 5) hier ausgeblendet
   const club = world.clubs.find((c) => c.matchplan)!;
   const p = world.players.find((x) => !x.contract)!;
   const terms = (relegation: boolean): Terms => ({
@@ -368,5 +369,28 @@ describe('Baustein 4: Vertrauen, Anspruch, Aufträge, Finanznote', () => {
     const attack = core.boardPackages(w1, me.id).find((p) => p.id === 'attack');
     expect(attack?.grantShare).toBe(0);
     expect(core.boardPackages(w2, me.id).some((p) => p.id === 'attack')).toBe(false);
+  });
+});
+
+describe('Baustein 5: Wissen (Schätzungen je Rolle, Bewertung über den Zeithorizont, Klauseln nach Alter)', () => {
+  const played = humanSeason();
+  const ai = played.clubs.find((c) => c.matchplan && c.controller.type === 'ai' && c.lead)!;
+
+  it('Schätzung ohne Schlagseite; besseres Personal verkleinert die Streuung', () => {
+    const vals = Array.from({ length: 400 }, (_, i) => core.estimate(played, ai.id, 'income', `k${i}`, 100));
+    const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
+    expect(Math.abs(mean - 100)).toBeLessThan(1);
+    const noStaff = { ...played, staff: played.staff.filter((s) => s.contract?.clubId !== ai.id) };
+    expect(core.knowledgeSd(noStaff, ai.id, 'income')).toBeGreaterThanOrEqual(core.knowledgeSd(played, ai.id, 'income'));
+  });
+
+  it('Bewertung: „Zukunft“ gewichtet junge Talente höher als „jetzt“', () => {
+    const young = played.players.find((p) => core.ageOn(p.birthDate, played.date) <= 20 && p.hidden.potential > core.overall(p) + 10 && p.contract?.clubId !== ai.id)!;
+    const seen = core.overall(young);
+    expect(core.horizonValue(played, ai.id, young, seen, 2)).toBeGreaterThan(core.horizonValue(played, ai.id, young, seen, 0));
+  });
+
+  it('Abstiegsklausel: Junge schätzen sie höher als Ältere', () => {
+    expect(core.relegationAgeFactor(21)).toBeGreaterThan(core.relegationAgeFactor(33));
   });
 });

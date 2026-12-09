@@ -268,7 +268,8 @@ export function clauseValue(world: World, p: Player, clubId: string, terms: Term
   const o = leagueOutlook(world, clubId);
   // Abstiegsklausel: Spieler schätzen die Freiheit, bei Abstieg zu gehen
   // P-09 E38: ohne festen Grundwert nur nach Abstiegsrisiko (Schalter „alt“: mit Grundwert)
-  if (c.relegation) v += (P09.B0 ? 0 : UTILITY.RELEGATION_BASE) + UTILITY.RELEGATION_PER_RISK * o.down;
+  // P-09 E15 (Baustein 5): Jüngere schätzen die Abstiegsklausel hoch, Ältere wenig
+  if (c.relegation) v += ((P09.B0 ? 0 : UTILITY.RELEGATION_BASE) + UTILITY.RELEGATION_PER_RISK * o.down) * (P09.B5 ? relegationAgeFactor(ageOn(p.birthDate, world.date)) : 1);
   // Gehalt bei Aufstieg mehr / bei Abstieg weniger (Verluste wiegen schwerer)
   v += pr.money * (c.promotionRaise * o.up - c.relegationCut * o.down * 1.3);
   // Ligavertrag: gilt nur in einer bestimmten Stufe – sonst ist der Spieler vereinslos
@@ -355,3 +356,6 @@ export function reservation(world: World, p: Player): number {
   const overdue = Math.max(0, daysBetween(by, world.date));
   return -UTILITY.DEADLINE_DROP_PER_WEEK * (overdue / 7);
 }
+
+/** P-09 E15: Wert der Abstiegsklausel nach Alter (bis 24 ×1,5, 25–29 ×1, ab 30 ×0,5) */
+export const relegationAgeFactor = (age: number) => (age <= UTILITY.CLAUSE_YOUNG_UNTIL ? UTILITY.CLAUSE_YOUNG : age >= UTILITY.CLAUSE_OLD_FROM ? UTILITY.CLAUSE_OLD : 1);
