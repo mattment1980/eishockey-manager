@@ -303,7 +303,17 @@ export function expectedFrameNext(world: World, club0: Club, balanceEnd: number)
   const inc = expectedIncome(world, club);
   const carry = Math.min(Math.max(0, -balanceEnd) * DEBT.CARRY_SHARE, revenueOf(club) * DEBT.CARRY_MAX);
   const target = balanceEnd < inc.total * BUDGET_PLAN.RESERVE_FROM ? BUDGET_PLAN.RESERVE_TARGET : BUDGET_PLAN.TARGET;
-  const budget = inc.total * (1 - target) - carry;
+  let budget = inc.total * (1 - target) - carry;
+  // P-09: Vorplanung nach derselben Regel wie die Sommerplanung (planLead) – sichere Playoff-Heimspiele statt aller, Aufbau unter der
+  // Untergrenze, Einmalgeld über der Obergrenze (Korridor der laufenden Saison als Schätzung für den nächsten)
+  if (P09.B2 && club.lead) {
+    const goal = club.seasonGoal;
+    const safeHomes = goal && ['quarterfinal', 'semifinal', 'title'].includes(goal) ? LEAD.SAFE_PLAYOFF_HOMES : 0;
+    const safePlayoffs = inc.playoffHomes > 0 ? inc.playoffs * Math.min(1, safeHomes / inc.playoffHomes) * (1 - holderShare(club)) : 0;
+    budget = inc.total - inc.playoffs + safePlayoffs - carry;
+    if (balanceEnd >= 0 && balanceEnd < club.lead.lower) budget -= (club.lead.lower - balanceEnd) * LEAD.BUILD_RATE;
+    if (balanceEnd > club.lead.upper) budget += (balanceEnd - club.lead.upper) / LEAD.ONE_OFF_YEARS;
+  }
   return Math.max(0, (budget - expectedOtherCosts(world, club)) / (1 + COSTS.SOCIAL)) * (policyOf(club).salary ?? 1);
 }
 

@@ -133,6 +133,8 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
           items: Object.fromEntries(['sales', 'marketing', 'fancare', 'office', 'mediaTeam', 'mediaOwn', 'security', 'gameday', 'travel', 'equipment', 'fines', 'merch', 'youth', 'fees', 'arena'].map((k) => [k, Math.round(items[k] ?? 0)])),
         } : null;
         clubsOut.push({ biz, venue, id: c.id, lv, rank: row + 1, of: rows.length, ppg: rr ? rr.pts / Math.max(1, rr.gp) : 0, balance: c.finances.balance, result: ci - ce, income: ci, strength: clubStrength[c.id] ?? null, budget: c.finances.budget, youth: c.investments.youth, fill: venue?.fill ?? null, fans: c.fanBase, frame: c.finances.salaryBudget, payroll: pr.players + pr.staff, strat: null, champion: champs.includes(c.id), restructuring: !!c.finances.restructuring,
+          // P-09: Planung der Vereinsführung (Kontostand geplant, Korridor, Stufe, Saisonziel)
+          lead: c.lead ? { planEnd: c.lead.planEnd, lower: c.lead.lower, upper: c.lead.upper, path: c.lead.path, stage: c.lead.stage, oneOff: c.lead.oneOff, goal: c.seasonGoal } : null,
           // P-06: Transfersperre in der Saison, Jugend unter dem Mindestbetrag (keine neuen Talente), Mäzen
           frozen: frozenIds.has(c.id), youthLow: CONFIG.COSTS.YOUTH_GATE && (c.finances.balance < 0 || youthBelowMinimum(c, w.season)), revenue: revenueOf(c),
           patron: c.profile === 'patron' ? { wealth: patronWealth(c), grant: c.backer.grant, asks: (c.backer.asks ?? []).filter((a) => a.date >= `${seasonNo}-08-01`).length, gone: !!c.backer.gone && !patronGone0.has(c.id) } : null });

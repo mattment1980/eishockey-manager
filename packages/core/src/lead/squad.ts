@@ -115,7 +115,13 @@ export function contractYears(world: World, p: Player, clubId: string, g: Guide)
 }
 
 /** Abstiegsklausel nach Absicherung: flexibel bei Abstiegsrisiko für alle, normal nur beim Aufsteiger (wie bisher), fest nie */
-export const wantsRelegationClause = (club: Club, g: Guide, survival: boolean) => (g.hedge === 2 ? survival || club.profile === 'promoted' : g.hedge === 1 ? club.profile === 'promoted' : false);
+/**
+ * Abstiegsklausel nach der Leitlinie Absicherung (E12, E15, E38). Seit B0 ist die Klausel fair bepreist (Wert nur nach Abstiegsrisiko), sie ist also
+ * eine Versicherung mit Prämie. Abschlussprüfung 09.12.: flexibel = jeder Verein ohne Playoff-Ziel, normal = Abstiegskampf und Aufsteiger, fest = nie.
+ * Vorher nutzte „normal“ sie nur beim Aufsteiger – abgestiegene Vereine trugen dann den ganzen Kader eine Liga tiefer (Sanierung, Insolvenz).
+ */
+export const wantsRelegationClause = (club: Club, g: Guide, survival: boolean) =>
+  g.hedge === 2 ? survival || club.profile === 'promoted' || club.seasonGoal === 'prePlayoffs' : g.hedge === 1 ? survival || club.profile === 'promoted' : false;
 
 /** Saisonziel der nächsten Stufe in Reichweite? (Antrag „sportliche Chance“) */
 export function inReach(club: Club, place: number | null): boolean {
