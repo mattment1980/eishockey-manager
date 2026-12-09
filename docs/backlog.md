@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-09). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-21, K-18, I-43, B-11, A-28, O-33, T-09.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-21, K-18, I-43, B-11, A-28, O-33, T-10.
 
 ## Releases
 
@@ -101,15 +101,12 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
   - **O-28** Akademie zahlt sich in 6 Saisons nicht aus (Nachwuchs minimal +386 T€/Saison L1 ohne Stärkeverlust) · S · A? ✗ — – (Jugendertrag seit P-09 als Investition bewertet; Durchsicht nach P-09, Matthias 09.12.2026) *(Claude)*
   - **O-32** Neu gegründete Vereine in Liga 3 verlieren jede Saison 100–200 T€, rutschen im ersten Jahr in Eskalationsstufe 1 und nach 2–3 Jahren ins Minus; Hauptquelle der Insolvenzen (Sichtung t08-f7-sicht: alle 5 Fälle Neulinge, ohne Bauten); widerspricht „set up for success“ (mind. 3 Jahre ohne große Probleme, Matthias 08.12.) · M · A? ✓ — F8 gebaut (Startkader in zwei Durchgängen auf 90 % des Rahmens; Jahr 1 −124 → −86 T€). Weitere Hebel (kein Aufrüsten im ersten Sommer, Planabweichung O-29) vorerst nicht (Matthias 09.12.: kann mit den Werten leben); docs/t08-vermerke.md Nr. 6 *(Claude)*
 
+- **T-09** Stärke-Drift der Welt untersuchen und beheben (O-31): Ursachen messen, Plateau oder Dauertrend klären · M · A — bald nach T-08 starten (Matthias 09.12.2026: „sollte relativ bald kommen“) *(Claude)*
+  - **O-31** Stärke-Drift der Welt: Weltschnitt steigt über 15 Saisons um +0,7 (alt, baseline/k13) bzw. +0,9 (P-09), Ziel ±0,2; Liga 2 +1,0 (Ziel ±0,5) steigt bis Saison 15, Liga 3 läuft ab Saison 10 in ein Plateau; Vermutung: mehr Nachwuchs und Raumausbau (Schleife S12) · M · A? — Eigenes Thema (Matthias 09.12.): Ursachen messen (Nachwuchs, Räume, Entwicklung), Plateau oder Dauertrend klären · enthält O-05 (Stärke sank nach S-01/S-02) und O-12 (Oberliga-Stärke steigt) (Durchsicht nach P-09, Matthias 09.12.2026) *(Claude)*
+
 ## Konzepte
 
 ## Ideen (noch keinem Konzept zugeordnet)
-
-### Prio C
-
-| Kennung | Titel | Prio | Größe | Status | Nächster Schritt | Wer | Blockiert | alt |
-|---|---|---|---|---|---|---|---|---|
-| I-41 | Betriebsbereiche zusammenlegen: mehrere der zehn Bereiche der Geschäftsstelle zu wenigen Bereichen bündeln, passend zu den drei Arten von Stufen (Ertrag, Versicherung, Sport) | C? | M | neu | Idee aus der Detailrunde K-14 (08.12.2026, E47); nach P-09 bewerten, wenn die Stufen geeicht sind | Matthias |  |  |
 
 ## Bugs & Anpassungen (noch keinem Paket zugeordnet)
 
@@ -117,9 +114,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 
 ## Beobachtungen ohne Test
 
-| Kennung | Titel | Prio | Größe | Status | Nächster Schritt | Wer | Blockiert | alt |
-|---|---|---|---|---|---|---|---|---|
-| O-31 | Stärke-Drift der Welt: Weltschnitt steigt über 15 Saisons um +0,7 (alt, baseline/k13) bzw. +0,9 (P-09), Ziel ±0,2; Liga 2 +1,0 (Ziel ±0,5) steigt bis Saison 15, Liga 3 läuft ab Saison 10 in ein Plateau; Vermutung: mehr Nachwuchs und Raumausbau (Schleife S12) | A? | M | neu | Eigenes Thema (Matthias 09.12.): Ursachen messen (Nachwuchs, Räume, Entwicklung), Plateau oder Dauertrend klären · enthält O-05 (Stärke sank nach S-01/S-02) und O-12 (Oberliga-Stärke steigt) (Durchsicht nach P-09, Matthias 09.12.2026) | Claude |  |  |
+*– keine –*
 
 ## Wartet auf Matthias
 
@@ -131,7 +126,6 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 | A-05 | Sound-Paket 2 | C | S | neu | Sounds erzeugen (zurückgestellt; Liste und Prompts erst auf Zuruf); Einbau über sound.ts | Matthias | Matthias | G-03 |
 | I-33 | Sound bei Momentum-Phasen und Auszeiten im Live-Spiel (Rest von I-31) | C? | S | neu | Sounds auswählen (Projekt sound-liste.md), dann in web/sound.ts anbinden | Matthias |  |  |
 | I-40 | Nebenleistungen nach Lebensphase bewerten: z. B. Wohnung eher für junge Spieler interessant, Kita eher für Spieler in den 30ern; macht Verhandlungen abwechslungsreicher (heute: Wohnung/Flüge für Ausländer, Familienpaket für Spieler mit Familie ab 27) | C? | S | neu | Idee Matthias 08.12.2026 aus K-14 (E15 Klauseln nach Alter); mit der neuen Kaderplanung oder K-12 einplanen | Matthias |  |  |
-| I-41 | Betriebsbereiche zusammenlegen: mehrere der zehn Bereiche der Geschäftsstelle zu wenigen Bereichen bündeln, passend zu den drei Arten von Stufen (Ertrag, Versicherung, Sport) | C? | M | neu | Idee aus der Detailrunde K-14 (08.12.2026, E47); nach P-09 bewerten, wenn die Stufen geeicht sind | Matthias |  |  |
 
 ## Erledigt (letzte Pakete, Details im CHANGELOG)
 
