@@ -471,7 +471,7 @@ function startClauses(world: World): World {
  * (Gehälter nach Stärke) SALARY.FIT_SHARE des Gehaltsrahmens nach Abzug des Staffs kostet. Danach Etat und Ziele neu planen.
  * `only`: nur diese Vereine (neue Vereine aus der Regionalliga).
  */
-export function fitClubsToMoney(world: World, only?: Set<string>): World {
+export function fitClubsToMoney(world: World, only?: Set<string>, share: number = SALARY.FIT_SHARE): World {
   const pays = world.leagues.filter((l) => l.playable).map((l) => l.payFactor ?? 1);
   const shiftOf = new Map<string, number>();
   let staff = world.staff;
@@ -489,7 +489,7 @@ export function fitClubsToMoney(world: World, only?: Set<string>): World {
       return { ...x, contract: { ...s.contract, salary: askingSalary(x) } };
     });
     const staffCost = staff.filter((s) => s.contract?.clubId === c.id).reduce((t, s) => t + s.contract!.salary, 0);
-    const target = Math.max(0, (c.finances.salaryBudget - staffCost) * SALARY.FIT_SHARE);
+    const target = Math.max(0, (c.finances.salaryBudget - staffCost) * share);
     const roster = rosterOf(world, c.id);
     // Nebenleistungen zählen zum Gehaltsrahmen (W-12, 01.12.2026)
     const perks = roster.reduce((t, p) => t + (p.contract ? perkCost(p.contract.perks) : 0), 0);

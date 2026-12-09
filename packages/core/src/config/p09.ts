@@ -58,6 +58,8 @@ export const P09 = {
    * Sportstufen (E47 c) nur mit Einmalgeld, ohne Amortisation (eine Stufe je Sommer, bis zur Höchststufe der Liga).
    */
   F7: true,
+  /** F8 (T-08, O-32): Startkader neuer Vereine in zwei Durchgängen auf `SALARY.NEWCOMER_FIT_SHARE` des Rahmens eingepasst (alt: ein Durchgang mit FIT_SHARE). */
+  F8: true,
 };
 
 /** Alle Schalter auf „alt“ (technische Prüfung E50); wirkt in-place, damit Overrides und gehaltene Referenzen gleich bleiben */

@@ -428,7 +428,11 @@ function startNewSeason(t: Transition, w: World): World {
   // Neue Vereine aus der Regionalliga: Startverträge in ihren Gehaltsrahmen einpassen (wie beim Weltaufbau)
   const newClubs = new Set(w.clubs.filter((c) => !world.clubs.some((x) => x.id === c.id)).map((c) => c.id));
   const started = beginSeason(w, w.seed + next);
-  const fitted0 = newClubs.size ? fitClubsToMoney(started, newClubs) : started;
+  // T-08 F8 (O-32): Neulinge wie beim Weltaufbau in zwei Durchgängen (nach dem ersten ändert sich mit der Stärke die Planung) und mit
+  // Luft zum Rahmen (`SALARY.NEWCOMER_FIT_SHARE`) – ein einzelner Durchgang landete bei 108–113 % des Rahmens
+  const fitted0 = !newClubs.size ? started : CONFIG.P09.F8
+    ? fitClubsToMoney(fitClubsToMoney(started, newClubs, CONFIG.SALARY.NEWCOMER_FIT_SHARE), newClubs, CONFIG.SALARY.NEWCOMER_FIT_SHARE)
+    : fitClubsToMoney(started, newClubs);
   // P-08 (Matthias 07.12.2026, Ausgabenmanagement unten): mit dem Rahmen der neuen Saison das Personal anpassen
   const fitted = fillRosters(t, shedToFrame(t, fitted0), 'post');
   // P-08: Gehälter entstehen monatlich auf dem Gehaltsmarkt (market/pricing.ts) – kein Preis-Index je Liga, kein Knappheitsfenster mehr
