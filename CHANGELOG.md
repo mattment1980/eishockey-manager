@@ -4,7 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
-- 10.12.2026 **Balancing-Runde nach P-09 (T-08; A-27, O-32)** (Zweig `t08-einmalgeld`; Vermerke `docs/t08-vermerke.md`; Rücksprungpunkt davor = Stand P-09 auf `main` vom 09.12.):
+- 10.12.2026 **Balancing-Runde nach P-09 (T-08; A-27, O-32)** (online 10.12.2026, Zweig `t08-einmalgeld`; Vermerke `docs/t08-vermerke.md`; Rücksprungpunkt davor = Stand P-09 auf `main` vom 09.12.):
   - **Triage (Matthias 09.12.):** Insolvenzen, Aufsteiger und Talente Liga 2 als Leitplanken; Geld in Liga 1 bekommt eine Verwendung; Überschuss Liga 1 über 2 % vorerst hingenommen, Polster wird beobachtet.
   - **A-27** Würfeltabelle neu geeicht (`pnpm simlab eichen`); Abgleich gewürfelt gegen Engine bestanden.
   - **F7 Bauten der KI (Fehler seit P-09):** Bauten ohne neue Plätze rechneten pauschal mit 12 % Ertrag und zahlten sich nie zurück – die KI baute Logen, Räume, Komfort und Übernahme nie. Jetzt Ertragsbauten nach der Saisonkalkulation mit und ohne Bau; Sportbauten (Medizin, Kraftraum, Kabinen, `SPORT_ROOMS`) nur mit Einmalgeld, eine Stufe je Sommer. Sichtung 3 × 6: Polster Liga 1 stabil um 16 % statt auf 23 % wachsend.
