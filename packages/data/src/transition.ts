@@ -2,7 +2,7 @@ import type { World, Player, News, Position } from '@ehm/schema';
 import { makeContract, EMPTY_MARKET } from '@ehm/schema';
 import {
   Rng, overall, toDisplay, ageOn, beginSeason, seedChemistry, refreshLineup, standardTerms, contractCost, TARGET,
-  dedupeRosterFaces, PROMOTION, regionOf, restructureFailures, DEBT, AI_MONEY, FREE_AGENTS, releasePlayer, releaseFee, fansChange, MARKET_VALUE, recordDeal, CONFIG, marketSalary, archiveSeason, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium, clubOf, rosterOf, YOUTH, payrollOf, payFactorOf, monthsLeft, nextSeasonOutlook, payrollFor, creditLineOf, relegationRelease, forcedReleaseFee } from '@ehm/core';
+  dedupeRosterFaces, PROMOTION, regionOf, restructureFailures, DEBT, AI_MONEY, FREE_AGENTS, releasePlayer, releaseFee, fansChange, MARKET_VALUE, recordDeal, CONFIG, marketSalary, archiveSeason, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium, clubOf, rosterOf, YOUTH, payrollOf, payFactorOf, monthsLeft, nextSeasonOutlook, payrollFor, creditLineOf, relegationRelease, forcedReleaseFee, summerSwapRelease } from '@ehm/core';
 import type { Club, League } from '@ehm/schema';
 import { NEWCOMER_CITIES, NEWCOMER_COLORS, NEWCOMER_NICKS, REAL_COMBOS, STRONG_IMPORTS, FRESH_LEVELS } from './leagueSystem.ts';
 import { namesInUse, WorldGenerator, ensureStaff, fitClubsToMoney } from './generator.ts';
@@ -602,8 +602,9 @@ function summerUpgrades(world: World, club: Club, rules: ReturnType<typeof rules
       // P-09 F4: Neuzugänge der neuen Saison (Vorverträge) werden nicht gleich wieder abgegeben – mit F5 sinkt ihr Gehalt und schafft Rahmen
       const fresh = (p: Player) => CONFIG.P09.F4 && (p.contract?.fromSeason ?? 0) >= next;
       const out = roster.filter((p) => group(p.position) === group(pick.position) && !fresh(p)).sort((a, b) => overall(a) - overall(b))[0];
-      if (!out || contractCost(terms) + releaseFee(w, out) > room) break;
-      w = releasePlayer(w, club.id, out.id);
+      const fee = (x: Player) => (CONFIG.P09.F6 ? forcedReleaseFee(w, x) : releaseFee(w, x));
+      if (!out || contractCost(terms) + fee(out) > room) break;
+      w = CONFIG.P09.F6 ? summerSwapRelease(w, club.id, out.id) : releasePlayer(w, club.id, out.id);
     }
     const contract = makeContract({ clubId: club.id, salary: terms.salary, untilSeason: next + terms.years - 1, role: terms.role, perks: terms.perks, clauses: terms.clauses, fromSeason: next });
     w = updatePlayer(w, pick.id, (p) => ({ ...p, contract }));
