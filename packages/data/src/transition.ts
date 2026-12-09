@@ -2,7 +2,7 @@ import type { World, Player, News, Position } from '@ehm/schema';
 import { makeContract, EMPTY_MARKET } from '@ehm/schema';
 import {
   Rng, overall, toDisplay, ageOn, beginSeason, seedChemistry, refreshLineup, standardTerms, contractCost, TARGET,
-  dedupeRosterFaces, PROMOTION, regionOf, restructureFailures, DEBT, AI_MONEY, FREE_AGENTS, releasePlayer, releaseFee, fansChange, MARKET_VALUE, recordDeal, CONFIG, marketSalary, archiveSeason, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium, clubOf, rosterOf, YOUTH, payrollOf, payFactorOf, monthsLeft } from '@ehm/core';
+  dedupeRosterFaces, PROMOTION, regionOf, restructureFailures, DEBT, AI_MONEY, FREE_AGENTS, releasePlayer, releaseFee, fansChange, MARKET_VALUE, recordDeal, CONFIG, marketSalary, archiveSeason, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium, clubOf, rosterOf, YOUTH, payrollOf, payFactorOf, monthsLeft, nextSeasonOutlook, payrollFor, creditLineOf } from '@ehm/core';
 import type { Club, League } from '@ehm/schema';
 import { NEWCOMER_CITIES, NEWCOMER_COLORS, NEWCOMER_NICKS, REAL_COMBOS, STRONG_IMPORTS, FRESH_LEVELS } from './leagueSystem.ts';
 import { namesInUse, WorldGenerator, ensureStaff, fitClubsToMoney } from './generator.ts';
@@ -447,8 +447,13 @@ function shedToFrame(t: Transition, w0: World): World {
   // P-09 E10: Abgeben zu Saisonbeginn bei Personal über dem Rahmen entfällt – Verträge binden. Ausnahme Notlage (Abschlussprüfung 09.12.):
   // Konto im Minus und Stufe 3 (Notausgang) bzw. Sanierungsfall – dann löst die KI wie beim Notausgang mit Abfindung auf, sonst dreht sich die
   // Spirale aus sinkendem Rahmen (Tilgung) und festen Verträgen bis zur Insolvenz weiter
-  const notlage = (c: World['clubs'][number]) => !P09B3() || (c.finances.balance < 0 && (!!c.finances.restructuring || (c.lead?.stage ?? 0) >= 3));
   const { rng, gen, next, human, date, world } = t;
+  // Abstieg (Entscheidung 21): Wer mit den bestehenden Verträgen in der neuen Liga die Kreditlinie reißt, ist in der Notlage, auch wenn das
+  // Konto zum Saisonwechsel noch knapp im Plus steht (E40j wörtlich griffe erst, wenn das Geld schon weg ist)
+  const lvOf = (x: World, id: string) => x.leagues.find((l) => l.id === clubOf(x, id)?.leagueId)?.level ?? 9;
+  const relegatedCrisis = (c: World['clubs'][number]) => lvOf(w0, c.id) > lvOf(world, c.id)
+    && nextSeasonOutlook(w0, c, payrollFor(w0, c.id, next)) < -creditLineOf(c);
+  const notlage = (c: World['clubs'][number]) => !P09B3() || (c.finances.balance < 0 && (!!c.finances.restructuring || (c.lead?.stage ?? 0) >= 3)) || relegatedCrisis(c);
   // nur Spieler, die schon in der Vorsaison im Verein waren – Neuzugänge werden nicht gleich wieder abgegeben
   const before = new Map(world.players.map((p) => [p.id, p.contract?.clubId]));
   let w = w0;

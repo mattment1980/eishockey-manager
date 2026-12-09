@@ -10,6 +10,9 @@ import { revenueOf } from './ledger.ts';
 import { contractCost } from './market/labels.ts';
 import { marketSalary } from './market/valuation.ts';
 import { refreshLineup } from './market/offers.ts';
+import { releasePlayer } from './market/release.ts';
+import { P09 } from './config/p09.ts';
+import { posGroup } from './positions.ts';
 import { isHuman } from './managers.ts';
 import { addNews } from './news.ts';
 import { ageOn } from './ratings.ts';
@@ -116,6 +119,23 @@ export function aiRestructure(world: World): World {
         .sort((a, b) => b.over - a.over)[0];
       if (!cand) break;
       w = offerTermination(w, club.id, cand.p.id).world;
+    }
+    // P-09 (Abschlussprüfung 09.12.): Der Sanierungsfall ist Stufe 4 – reichen die kostenlosen Auflösungen nicht, gilt der Notausgang (E10):
+    // Auflösung mit Abfindung, teuerster Vertrag im Verhältnis zum Marktwert zuerst, Mindestbesetzung bleibt
+    if (P09.B2) {
+      const keep: Record<string, number> = { F: 13, D: 8, G: 2 };
+      for (let i = 0; i < 12; i++) {
+        const st = restructureStatus(w, club.id)!;
+        if (st.ok) break;
+        const roster = w.players.filter((p) => p.contract?.clubId === club.id);
+        const count = (g: string) => roster.filter((p) => posGroup(p.position) === g).length;
+        const cand = roster
+          .filter((p) => p.contract!.untilSeason >= st.season && count(posGroup(p.position)) > keep[posGroup(p.position)])
+          .map((p) => ({ p, over: p.contract!.salary - marketSalary(w, p) * 0.7 }))
+          .sort((a, b) => b.over - a.over)[0];
+        if (!cand) break;
+        w = releasePlayer(w, club.id, cand.p.id);
+      }
     }
   }
   return w;
