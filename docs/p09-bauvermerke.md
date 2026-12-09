@@ -68,4 +68,12 @@ Abschlusstest `abschluss-3` (mit 17–21, 8 Welten × 15 Saisons, neu → alt): 
 
 ## Entscheidungen Matthias nach dem Abschlusstest (09.12.2026, morgens)
 
-25. **Notausgang für Absteiger (zu 21): Variante C.** Erzwungene Auflösung beim Abstieg nur zum vollen Preis (80 % Abfindung, Glaubwürdigkeit −0,12), damit Abstiegsklausel und Ligaklausel klar besser bleiben (gratis, ohne Rufschaden). Dazu bekommen in der Startwelt die schwächsten 6–7 Vereine für ihre 10 teuersten Spieler eine Ausstiegsklausel für den Abstiegsfall. Umsetzung und Messlauf erst nach Matthias' Durchsicht der übrigen Punkte.
+25. **Notausgang für Absteiger (zu 21): Variante C.** Erzwungene Auflösung beim Abstieg nur zum vollen Preis (80 % Abfindung, Glaubwürdigkeit −0,12), damit Abstiegsklausel und Ligaklausel klar besser bleiben (gratis, ohne Rufschaden). Dazu bekommen in der Startwelt die schwächsten 6–7 Vereine **jeder Liga** (auch Liga 3, vorsorglich für eine spätere Liga 4) für ihre 10 teuersten Spieler eine Ausstiegsklausel für den Abstiegsfall. Umsetzung und Messlauf erst nach Matthias' Durchsicht der übrigen Punkte.
+
+26. **O-29: Ursache beheben statt Abschlag (Matthias).** Diagnose 2 Welten × 6 Saisons, Plan (Saisonkalkulation) gegen Ist je Posten, Vereine mit Ziel Klassenerhalt gesamt −4,2 / −5,2 / −4,8 % des Umsatzes (Liga 1/2/3), Playoff-Vereine +2,9 / +3,5 / −1,8 %:
+    - Sponsoren (pauschal 15 % Boni für alle) bestätigt: Klassenerhalt −2,5 / −0,7 / −1,3 %, Playoff-Vereine +2,8 / +4,2 / +2,3 %.
+    - Tickets: Klassenerhalt −1,3 / −2,3 / −1,3 % (Lernfaktor aus der Vorsaison hinkt bei schlechter Saison nach).
+    - Gehälter in der Saison: Klassenerhalt −0,6 / −0,6 / −1,3 %.
+    - Playdown-Kosten nicht bestätigt (kein eigener Posten auffällig; Reisen Liga 3 −0,5 % bei allen Gruppen).
+    - Spieltagskosten (Spieltag, Betrieb, Ordner) bei allen Gruppen −1,5 bis −2,5 %, aber durch Catering-Erlöse ausgeglichen – keine Schlagseite nach Ziel.
+    Einbau erst auf ausdrückliches Wort von Matthias.
