@@ -3,7 +3,7 @@
  * Genutzt in: core/lead/*, economy.ts (Saisonplanung), market/ai.ts (Monat), data/academy.ts (Jahrgang).
  * Prüfen: pnpm check:full; Wirtschaft über viele Saisons: pnpm simlab --welten 3 --saisons 6 --spiele wuerfel.
  */
-import type { ClubProfile } from '@ehm/schema';
+import type { ClubProfile, StaffRole } from '@ehm/schema';
 
 export type Risk = 'careful' | 'mid' | 'bold';
 
@@ -99,4 +99,14 @@ export const FINE = {
   /** Erfolgschance nach Stärkerang in der Liga (1 = stärkster), gemessen in `abschluss-3` (Meister je Rang); Summe Titel ≈ 1, Finale ≈ 2 */
   TITLE_CHANCE: [0.36, 0.22, 0.13, 0.09, 0.06, 0.05, 0.03, 0.02, 0.02, 0.01, 0.01] as number[],
   FINAL_CHANCE: [0.6, 0.45, 0.3, 0.2, 0.14, 0.1, 0.07, 0.05, 0.04, 0.03, 0.02] as number[],
+};
+
+export type KnowledgeArea = 'player' | 'income' | 'youth' | 'strength';
+
+/** P-09 Baustein 5 (Wissen, `lead/knowledge.ts`): Grundgenauigkeit (Streuung ohne zuständige Rolle, Anteil) und Verkleinerung durch bestes Personal (Wert 200 → × (1 − CUT)). Starke KI (E50 b, T-08): alle SD auf 0 als Simlab-Variante. */
+export const KNOWLEDGE: Record<KnowledgeArea, { SD: number; CUT: number; roles: StaffRole[]; rating: 'scouting' | 'business' | 'development' | 'tactics' }> = {
+  player: { SD: 0.08, CUT: 0.7, roles: ['scout', 'sportsDirector'], rating: 'scouting' },
+  income: { SD: 0.06, CUT: 0.7, roles: ['manager'], rating: 'business' },
+  youth: { SD: 0.25, CUT: 0.6, roles: ['youthCoach'], rating: 'development' },
+  strength: { SD: 0.03, CUT: 0.7, roles: ['headCoach'], rating: 'tactics' },
 };

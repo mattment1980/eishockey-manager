@@ -9,20 +9,16 @@
  * Exakt bleibt, was aus bekannten Daten gerechnet wird (Verträge, abgeschlossene Sponsoren, feste Kosten).
  * Die Schätzung ist je Verein, Größe und Saison fest (wiederholbar), damit sie sich nicht von Tag zu Tag ändert.
  */
-import type { StaffRole, World } from '@ehm/schema';
+import type { World } from '@ehm/schema';
 import { P09 } from '../config/p09.ts';
+import { KNOWLEDGE } from '../config/lead.ts';
 import { hash01 } from '../calendar.ts';
 import { staffOfClub } from '../update.ts';
 
-export type KnowledgeArea = 'player' | 'income' | 'youth' | 'strength';
+export type { KnowledgeArea } from '../config/lead.ts';
+import type { KnowledgeArea } from '../config/lead.ts';
 
-/** Grundgenauigkeit (Streuung ohne zuständige Rolle, Anteil) und Verkleinerung durch bestes Personal (Wert 200 → × (1 − CUT)) */
-export const KNOWLEDGE: Record<KnowledgeArea, { SD: number; CUT: number; roles: StaffRole[]; rating: 'scouting' | 'business' | 'development' | 'tactics' }> = {
-  player: { SD: 0.08, CUT: 0.7, roles: ['scout', 'sportsDirector'], rating: 'scouting' },
-  income: { SD: 0.06, CUT: 0.7, roles: ['manager'], rating: 'business' },
-  youth: { SD: 0.25, CUT: 0.6, roles: ['youthCoach'], rating: 'development' },
-  strength: { SD: 0.03, CUT: 0.7, roles: ['headCoach'], rating: 'tactics' },
-};
+export { KNOWLEDGE } from '../config/lead.ts';
 
 /** Streuung einer Schätzung für diesen Verein (Anteil) */
 export function knowledgeSd(world: World, clubId: string, area: KnowledgeArea): number {
