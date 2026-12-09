@@ -444,14 +444,16 @@ function startNewSeason(t: Transition, w: World): World {
  * Nur wenn das Geld spart (Restkosten − Abfindung > Fördervertrag), nur Spieler aus der Vorsaison. Höchstens SHED_MAX Schritte je Verein.
  */
 function shedToFrame(t: Transition, w0: World): World {
-  // P-09 E10: Abgeben zu Saisonbeginn bei Personal über dem Rahmen entfällt – Verträge binden (Notausgang nur in der Notlage)
-  if (P09B3()) return w0;
+  // P-09 E10: Abgeben zu Saisonbeginn bei Personal über dem Rahmen entfällt – Verträge binden. Ausnahme Notlage (Abschlussprüfung 09.12.):
+  // Konto im Minus und Stufe 3 (Notausgang) bzw. Sanierungsfall – dann löst die KI wie beim Notausgang mit Abfindung auf, sonst dreht sich die
+  // Spirale aus sinkendem Rahmen (Tilgung) und festen Verträgen bis zur Insolvenz weiter
+  const notlage = (c: World['clubs'][number]) => !P09B3() || (c.finances.balance < 0 && (!!c.finances.restructuring || (c.lead?.stage ?? 0) >= 3));
   const { rng, gen, next, human, date, world } = t;
   // nur Spieler, die schon in der Vorsaison im Verein waren – Neuzugänge werden nicht gleich wieder abgegeben
   const before = new Map(world.players.map((p) => [p.id, p.contract?.clubId]));
   let w = w0;
   for (const club0 of w0.clubs) {
-    if (!club0.matchplan || human.has(club0.id) || club0.controller.type !== 'ai') continue;
+    if (!club0.matchplan || human.has(club0.id) || club0.controller.type !== 'ai' || !notlage(club0)) continue;
     const frame = club0.finances.salaryBudget;
     const total = (x: World) => { const p = payrollOf(x, club0.id); return p.players + p.perks + p.staff; };
     let changed = false;
