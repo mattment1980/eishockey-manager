@@ -22,3 +22,10 @@ Entscheidungen und Messungen der Runde T-08. Zweig `t08-einmalgeld`. Briefing im
 6. **O-32 Neulinge Liga 3 (Diagnose 3 × 6):** Neulinge Jahr 1 Gehalt 110 % des Rahmens, Ist −124 T€ (Plan −5 T€), 88 % in Stufe ≥ 1; Ursachen: Startkader nur in einem Durchgang eingepasst (108–113 %), kein Puffer (Start an der Untergrenze, Plan null), Planabweichung Tickets/Sponsoren wie bei allen Vereinen mit Ziel Klassenerhalt (O-29).
    - **F8 (Matthias: Option A):** Startkader neuer Vereine in zwei Durchgängen auf `SALARY.NEWCOMER_FIT_SHARE` 0,9 des Rahmens. Ergebnis: Jahr 1 102 % des Rahmens, −86 T€, 77 % in Stufe ≥ 1; Jahr 2 weiter 122 %, −142 T€ (Aufrüsten im Sommer nutzt die Luft, danach Abwärtsspirale über Aufbau des Polsters).
    - **Entscheidung Matthias (09.12., 20:41):** F8 bleibt, weitere Schritte (kein Aufrüsten im ersten Sommer, Planabweichung O-29) vorerst nicht – „ich kann mit den Werten leben“.
+7. **Starke KI (E50 b), Welt-Lauf `t08-stark-sicht`** (3 × 6, Streuungen `KNOWLEDGE` auf 0 gegen Spiel-KI; `KNOWLEDGE` dafür nach `config/lead.ts`): keine Kennzahl unterscheidbar; Tendenz Überschuss Liga 1 2,7 % statt 3,9 %. Die Unschärfe schafft weder Geldquelle noch Vorteil.
+8. **Starke KI, Strategie-Lauf `t08-stark-strategie`** (9 Strategien × 3 Welten × 10 Saisons, mittlerer Verein, gewürfelt, Bezug `nur-gehaelter`):
+   - Liga 1 und 2: `nur-gehaelter` liegt vorn; `kontrolle` (alles wie die KI) holt in 10 Saisons weder sportlich noch beim Konto auf. `plus-nachwuchs` ist klar schlechter (Liga 1 Saison 4–7: +4,0 Plätze, Kader −0,84; Liga 2: +3,8 Plätze), holt nie auf. Stadion, Geschäftsstelle, Personal holen etwa ab Saison 7–10 auf.
+   - Liga 3: Investitionen holen ab Saison 8–10 auf, `kontrolle` sportlich vorn ab Saison 9.
+   - `all-in` (Rahmen × 1,3) bringt gegenüber `nur-gehaelter` nichts; `sparfuchs` fällt zurück.
+   - Auch `nur-gehaelter` hortet in Liga 1 (Konto 4,4 → 9,0 Mio.).
+   - Nur 3 Welten: Hinweise, Bestätigung 8 × 15 offen.
