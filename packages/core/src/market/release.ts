@@ -6,9 +6,8 @@
 import { revenueOf } from '../ledger.ts';
 import { clubOf, rosterOf } from '../update.ts';
 import type { Club, Player, World } from '@ehm/schema';
-import { P09 } from '../config/p09.ts';
 import { AI_MONEY } from '../config/economy.ts';
-import { TARGET } from '../config/market.ts';
+
 import { bookExpense } from '../ledger.ts';
 import { seasonOutlook } from '../budget.ts';
 import { payrollOf } from '../economy.ts';
@@ -45,7 +44,7 @@ export function releasePlayer(world: World, clubId: string, playerId: string): W
 /** Monatlich während der Saison: KI-Vereine mit Hochrechnung unter −CUT_FROM × Umsatz (P-06) lösen Verträge auf. */
 export function aiCostCuts(world: World): World {
   // P-09 E10: Routine-Auflösungen entfallen; in der Notlage (Stufe 3) gilt der Notausgang (lead/escalation.ts)
-  if (P09.B2) return world;
+  return world;
   const [, m] = world.date.split('-').map(Number);
   // September bis Februar; P-08: ganzjährig, wenn die Gehälter über dem Gehaltsrahmen liegen (sonst lässt sich das Personal nicht anpassen)
   const season = m >= 9 || m <= 2;
@@ -78,24 +77,3 @@ export function aiCostCuts(world: World): World {
   return w;
 }
 
-/**
- * Kader über ROSTER_CAP (nach einem Tausch, W-13): KI löst den Schwächsten einer Positionsgruppe über ihrem Ziel auf,
- * gegen Abfindung. Spieler mit neuem Vertrag woanders zählen nicht (gehen ohnehin).
- */
-export function aiRosterTrim(world: World): World {
-  let w = world;
-  for (const club of world.clubs) {
-    if (club.controller.type !== 'ai' || !club.matchplan) continue;
-    for (let k = 0; k < 3; k++) {
-      const roster = w.players.filter((p) => p.contract?.clubId === club.id && !(p.nextContract && p.nextContract.clubId !== club.id));
-      if (roster.length <= AI_MONEY.ROSTER_CAP) break;
-      const count = (g: 'F' | 'D' | 'G') => roster.filter((p) => group(p.position) === g).length;
-      const pick = roster.filter((p) => count(group(p.position)) > TARGET[group(p.position)]).sort((a, b) => overall(a) - overall(b))[0];
-      if (!pick) break;
-      const fee = releaseFee(w, pick);
-      w = releasePlayer(w, club.id, pick.id);
-      w = { ...w, market: marketNews(w.market, { date: w.date, kind: 'info', mine: false, topic: 'market.league', text: `${club.name} trennt sich nach einer Verpflichtung von ${pick.firstName} ${pick.lastName} (Abfindung ${fmtK(fee)}).` }) };
-    }
-  }
-  return w;
-}

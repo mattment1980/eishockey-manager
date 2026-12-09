@@ -5,7 +5,6 @@
  * Reine Anzeige: ändert keine Rechnung der Spielwelt (Fingerabdruck bleibt gleich).
  */
 import type { Player, World } from '@ehm/schema';
-import { P09 } from '../config/p09.ts';
 import { hash01 } from '../calendar.ts';
 import { estimate, knowledgeSd } from './knowledge.ts';
 import { marketSalary } from '../market/valuation.ts';
@@ -17,7 +16,7 @@ const SPREAD = 1.7;
 
 export interface Range { mid: number; low: number; high: number; sure: boolean }
 
-const range = (mid: number, sd: number): Range => ({ mid, low: mid * (1 - sd * SPREAD), high: mid * (1 + sd * SPREAD), sure: !P09.B5 || sd <= 0.0001 });
+const range = (mid: number, sd: number): Range => ({ mid, low: mid * (1 - sd * SPREAD), high: mid * (1 + sd * SPREAD), sure: sd <= 0.0001 });
 
 /**
  * Gehaltsvorstellung eines Spielers, wie sie der Verein kennt: eigene Spieler genau (Verhandlungen laufen seit Jahren),
@@ -26,7 +25,7 @@ const range = (mid: number, sd: number): Range => ({ mid, low: mid * (1 - sd * S
 export function perceivedDemand(world: World, clubId: string, p: Player): Range {
   const truth = marketSalary(world, p);
   const own = p.contract?.clubId === clubId || p.youthClub === clubId;
-  if (!P09.B5 || own) return { mid: truth, low: truth, high: truth, sure: true };
+  if (own) return { mid: truth, low: truth, high: truth, sure: true };
   const sd = knowledgeSd(world, clubId, 'player');
   return range(estimate(world, clubId, 'player', `forderung:${p.id}`, truth), sd);
 }
@@ -41,7 +40,7 @@ export function marketTrendWords(world: World, clubId: string): string {
   const keys = Object.keys(cur).filter((k) => cur[k] > 0 && next[k] > 0);
   if (!keys.length) return 'Zum Gehaltsmarkt gibt es noch keine Einschätzung.';
   const change = keys.reduce((t, k) => t + next[k] / cur[k] - 1, 0) / keys.length;
-  const sd = P09.B5 ? knowledgeSd(world, clubId, 'player') : 0;
+  const sd = knowledgeSd(world, clubId, 'player');
   const noise = (hash01(`markttrend:${world.seed}:${clubId}:${world.date.slice(0, 7)}`) * 2 - 1) * sd * 0.4;
   const seen = change + noise;
   const verb = seen > 0.015 ? ['steigen', ''] : seen > 0.004 ? ['steigen', 'leicht'] : seen < -0.015 ? ['fallen', ''] : seen < -0.004 ? ['fallen', 'leicht'] : ['bleiben', 'etwa gleich'];
@@ -57,7 +56,7 @@ export function marketTrendWords(world: World, clubId: string): string {
 export function calcSpread(world: World, clubId: string, calc: CalcResult): Range {
   const l = calc.lines as Record<string, number>;
   const gate = (l.tickets ?? 0) + (l.catering ?? 0);
-  const sd = P09.B5 ? knowledgeSd(world, clubId, 'income') : 0.06;
+  const sd = knowledgeSd(world, clubId, 'income');
   const result = Object.values(l).reduce((t, v) => t + v, 0);
   const po = Math.max(0, l.playoffs ?? 0);
   return { mid: result, low: result - gate * sd * SPREAD - po, high: result + gate * sd * SPREAD + po, sure: false };

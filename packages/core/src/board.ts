@@ -9,7 +9,6 @@ import { fmtK } from './format.ts';
 import { BOARD_WEIGHTS, BOARD } from './config/board.ts';
 import { revenueOf } from './ledger.ts';
 import { DEBT } from './config/economy.ts';
-import { P09 } from './config/p09.ts';
 import { initialClaims, leadReview, TASK_LABEL } from './lead/trust.ts';
 import { isHuman } from './managers.ts';
 import { leadLog } from './lead/log.ts';
@@ -83,7 +82,7 @@ export function seasonReview(world: World, clubId: string, claims?: Map<string, 
   const pay = payrollOf(world, clubId);
   const payRatio = (pay.players + pay.perks + pay.staff) / Math.max(1, club.finances.salaryBudget);
   // P-09 E37/E45b: Maßstab ist der erwartete Fall der Vereinsführung einschließlich bewilligter Anträge; Einhalten ist das Beste
-  const leadPlan = P09.B4 && club.lead && club.lead.season === world.season;
+  const leadPlan = club.lead && club.lead.season === world.season;
   const rl = leadPlan ? (club.finances.balance - club.lead!.planEnd) / Math.max(1, income || revenueOf(club)) : r;
   let finance = clampG((leadPlan ? (rl >= F.KEPT ? 1 : rl >= F.OK ? 0 : rl >= F.POOR ? -1 : -2) : r >= F.GREAT ? 2 : r >= F.KEPT ? 1 : r >= F.OK ? 0 : r >= F.POOR ? -1 : -2) - (payRatio > 1.05 ? 1 : 0));
   // Konto im Minus: die Finanznote ist gedeckelt (DEBT, Stufen 3/4); tief im Minus = mehr als FINANCE.DEEP des Umsatzes
@@ -120,7 +119,7 @@ export function seasonReview(world: World, clubId: string, claims?: Map<string, 
   const base = Math.max(-25, Math.min(25,
     sport * BOARD_WEIGHTS.sport + finance * BOARD_WEIGHTS.finance + squad * BOARD_WEIGHTS.squad + (youth ?? 0) * BOARD_WEIGHTS.youth + fans * BOARD_WEIGHTS.fans));
   // P-09 Baustein 4: Planungsnote gegen den Anspruch, Auftrag des Vorstands (E4, E6, E34, E44)
-  const lr = P09.B4 && club.lead && claims ? leadReview(world, club, a.level, finalPlaceOf(world, clubId) ?? 99, claims, club.boardConfidence + base) : null;
+  const lr = club.lead && claims ? leadReview(world, club, a.level, finalPlaceOf(world, clubId) ?? 99, claims, club.boardConfidence + base) : null;
   for (const l of lr?.lines ?? []) lines.push({ label: l.label, value: l.tone === 'good' ? 'gut' : l.tone === 'bad' ? 'schlecht' : 'neu', tone: l.tone, note: l.text });
   const delta = base + (lr?.delta ?? 0);
   const before = club.boardConfidence;
@@ -163,7 +162,7 @@ export function seasonReview(world: World, clubId: string, claims?: Map<string, 
 /** Saisonbilanz für alle Vereine anwenden; gibt die Bewertungen zurück */
 export function applySeasonReviews(world: World): { world: World; reviews: Map<string, SeasonReview> } {
   const inComp = new Set(world.competitions.flatMap((c) => c.finalStandings ?? []));
-  const claims = P09.B4 ? initialClaims(world) : undefined;
+  const claims = initialClaims(world);
   const reviews = new Map(world.clubs.filter((c) => inComp.has(c.id)).map((c) => [c.id, seasonReview(world, c.id, claims)]));
   const out = { ...world, clubs: world.clubs.map((c) => { const r = reviews.get(c.id); return r ? { ...c, boardConfidence: r.confidenceAfter, ...(r.lead ? { lead: r.lead } : {}) } : c; }) };
   // P-09 E29d: Die Zeitung meldet die Aufträge der Vorstände anderer Vereine

@@ -1,11 +1,11 @@
 /** Saisonkalkulation und Folgen von Schulden (V1.1) */
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { CONFIG } from '@ehm/core';
+import { describe, it, expect } from 'vitest';
+
 import { seasonCalc, setSeasonPlan, budgetOverview, closeMonth, seasonEndDebt, creditLine, checkLimits, humanClub, DEFAULT_ASSUMPTIONS, monthKey, openRestructuring, restructureStatus, terminationCandidates, offerTermination, restructureFailures, fansOf, fanLoyalty, fansChange, loyaltyAfterSeason, renewalFactor, sponsorRelegation, sponsorWork, hireStaff, marketValue, expectedIncome, askBacker, beginSeasonFinances , DEBT } from '@ehm/core';
-import { BUDGET_PLAN } from '../packages/core/src/config/economy.ts';
+
 import { leagueAssignment, generateWorld } from '@ehm/data';
 import type { World } from '@ehm/schema';
-import { human60, aiSeason } from './fixtures.ts';
+import { human60 } from './fixtures.ts';
 
 const setBalance = (w: World, id: string, balance: number): World => ({ ...w, clubs: w.clubs.map((c) => (c.id === id ? { ...c, finances: { ...c.finances, balance } } : c)) });
 
@@ -164,33 +164,6 @@ describe('Wirtschaft D3: Fans, Sponsoren-Loyalität, Geldgeber, Sponsorenmanager
     const rd = askBacker(setBalance(trad, me.id, -100_000), me.id, 'donation');
     expect(rd.ok).toBe(true);
     expect(rd.world.clubs.find((c) => c.id === me.id)!.finances.balance).toBeGreaterThan(-100_000);
-  });
-});
-
-describe('Überschuss in den Folge-Etat (W-07)', () => {
-  // alte Regeln (W-07, W-10, Notbremse) – mit P-09 Baustein 2 ersetzt durch Korridor und Eskalation; geprüft mit Schalter „alt“
-  beforeEach(() => { CONFIG.P09.B2 = false; });
-  afterEach(() => { CONFIG.P09.B2 = true; });
-  it('Kontostand über der Reserve erhöht den Etat anteilig, ein leeres Buch (Weltaufbau) nicht', () => {
-    const w = aiSeason();
-    const c = w.clubs.find((x) => x.matchplan && x.finances.ledger.length)!;
-    const at = (balance: number, ledger = c.finances.ledger) => beginSeasonFinances({ ...w, clubs: w.clubs.map((x) => (x.id === c.id ? { ...x, finances: { ...x.finances, balance, carry: 0, ledger } } : x)) }).clubs.find((x) => x.id === c.id)!.finances.budget;
-    // beide Stände über Reserve und Puffergrenze (W-10)
-    const base = at(5_000_000);
-    const rich = at(8_000_000);
-    // P-08: SURPLUS_SHARE vorerst 0 – dann bleibt der Etat gleich
-    expect(rich - base).toBeGreaterThanOrEqual(3_000_000 * BUDGET_PLAN.SURPLUS_SHARE * 0.8);
-    expect(rich - base).toBeLessThanOrEqual(3_000_000 * BUDGET_PLAN.SURPLUS_SHARE + 10_000);
-    expect(at(8_000_000, [])).toBe(at(5_000_000, []));
-  });
-
-  it('Dünnes Polster (W-10): Kontostand unter der Puffergrenze → vorsichtiger Etat', () => {
-    const w = aiSeason();
-    const c = w.clubs.find((x) => x.matchplan && x.finances.ledger.length)!;
-    const at = (balance: number) => beginSeasonFinances({ ...w, clubs: w.clubs.map((x) => (x.id === c.id ? { ...x, finances: { ...x.finances, balance, carry: 0, ledger: [] } } : x)) }).clubs.find((x) => x.id === c.id)!.finances.budget;
-    const thin = at(0), solid = at(5_000_000);
-    expect(solid).toBeGreaterThan(thin);
-    expect((solid - thin) / solid).toBeCloseTo(BUDGET_PLAN.RESERVE_TARGET - BUDGET_PLAN.TARGET, 1);
   });
 });
 

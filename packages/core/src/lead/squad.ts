@@ -11,7 +11,6 @@
  *   nur Verträge bis Saisonende, das Konto bleibt im erwarteten Fall über der Untergrenze. Ein bewilligter Antrag ändert den Plan (E37).
  */
 import type { Club, Player, World } from '@ehm/schema';
-import { P09 } from '../config/p09.ts';
 import { TARGET, SALARY_MARKET } from '../config/market.ts';
 import { AI_MONEY, PLAN } from '../config/economy.ts';
 import { hash01, addDays, daysBetween } from '../calendar.ts';
@@ -42,7 +41,7 @@ export const LEAD_DATES = { AUTUMN_DAYS: 45, WINTER_DAYS: 40, PRE_DAYS: 50 };
 
 /** Hat die Vorplanung der nächsten Saison begonnen? (E14; alt: fest ab 1. November) */
 export function prePlanning(world: World, club: Club): boolean {
-  const d = P09.B3 ? club.lead?.dates?.pre : null;
+  const d = club.lead?.dates?.pre;
   return world.date >= (d ?? `${world.season}-11-01`);
 }
 
@@ -57,7 +56,7 @@ export function deriveGuide(club: Club, x: { free: number; sportTask: boolean; s
   const st = stance(club);
   const cur = L.guide;
   const trust = club.boardConfidence;
-  const useTrust = P09.B4;
+  const useTrust = true;
   // Zeithorizont: Grundstufe aus der Geduld; Druck (niedriges Vertrauen, sportlicher Auftrag) Richtung „jetzt“, hohes Vertrauen Richtung „Zukunft“
   let horizon = st.patience <= 3 ? 0 : st.patience <= 6 ? 1 : 2;
   if (useTrust && (trust < 45 || x.sportTask)) horizon = Math.max(0, horizon - 1);
@@ -145,10 +144,9 @@ export function longOut(world: World, roster: Player[], group: (p: Player) => 'F
 /** Spielraum für einen Antrag: erwarteter Fall darf in den Korridor greifen, nie unter die Untergrenze (E29a) */
 export const requestRoom = (club: Club, outlook: number) => (club.lead && club.lead.stage === 0 ? Math.max(0, outlook - club.lead.lower) : 0);
 
-
 /** E28: Option für die Aufstellung des KI-Trainers nach der Leitlinie Zeithorizont (null = kein Vorsprung) */
 export function youngOption(world: World, club: Club): { born: string; bonus: number } | undefined {
-  if (!P09.B3 || !club.lead || club.controller.type !== 'ai') return undefined;
+  if (!club.lead || club.controller.type !== 'ai') return undefined;
   const bonus = SQUAD.YOUNG_BONUS[club.lead.guide.horizon] ?? 0;
   return bonus ? { born: `${Number(world.date.slice(0, 4)) - SQUAD.YOUNG_AGE - 1}${world.date.slice(4)}`, bonus } : undefined;
 }

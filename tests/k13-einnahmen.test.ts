@@ -105,15 +105,6 @@ describe('K-13 1f Rettungsschirm', () => {
       expect(f).toBeLessThan(2);
     }
   });
-  it('KI plant zu den Startpreisen: Preise vom Saisonende hinter der Schmerzgrenze verzerren Planung und Sanierungsziel nicht', () => {
-    const c = w.clubs.find((x) => x.matchplan && x.controller.type === 'ai')!;
-    const p = c.stadium.prices!;
-    const high = { ...c, stadium: { ...c.stadium, prices: { standing: p.standing * 1.4, seated: p.seated * 1.4, business: p.business * 1.4 } } };
-    // gilt für die alte Preislogik (Monatsanpassung, Rücksprung zum Startpreis); mit P-09 E26 gelten die Preise der Saison (Schalter P09.B1)
-    const was = CONFIG.P09.B1;
-    CONFIG.P09.B1 = false;
-    try { expect(expectedHomeGame(w, high).rawTickets).toBeCloseTo(expectedHomeGame(w, c).rawTickets, 0); } finally { CONFIG.P09.B1 = was; }
-  });
   it('O-26: Vorverträge im erwarteten Rahmen – Minus zum Saisonende senkt den Rahmen der nächsten Saison (Tilgung)', () => {
     const c = w.clubs.find((x) => x.matchplan && x.controller.type === 'ai')!;
     const plus = expectedFrameNext(w, c, revenueOf(c) * 0.3);

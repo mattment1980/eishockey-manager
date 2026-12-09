@@ -7,7 +7,6 @@ import { toDisplay } from './ratings.ts';
 import { addNews } from './news.ts';
 import { humanClubIds } from './managers.ts';
 import { YOUTH } from './config/development.ts';
-import { P09 } from './config/p09.ts';
 import { estimate } from './lead/knowledge.ts';
 
 /**
@@ -38,7 +37,7 @@ export function signYouth(world: World, playerId: string, fromSeason = world.sea
   if (rosterCount(world, clubId, fromSeason) >= rules.maxRoster) return { world, error: `Kader für die nächste Saison ist voll (${rules.maxRoster} Spieler).` };
   const contract = makeContract({ clubId, salary: YOUTH.SALARY, untilSeason: fromSeason + YOUTH.YEARS - 1, role: 'prospect', fromSeason });
   const pf = fitFace(world, clubId, p);
-  return { world: { ...world, players: world.players.map((x) => (x.id === playerId ? { ...pf, contract, youthClub: P09.B0 ? clubId : null } : x)) } };
+  return { world: { ...world, players: world.players.map((x) => (x.id === playerId ? { ...pf, contract, youthClub: clubId } : x)) } };
 }
 
 /** Talent freigeben: wird vereinslos */
@@ -51,8 +50,8 @@ export function aiYouthDecisions(world: World, clubId: string): World {
   let w = world;
   const club = world.clubs.find((c) => c.id === clubId);
   // P-09 E20 (Baustein 5): Potenzial der eigenen Talente schätzt der Nachwuchstrainer; E12 (Baustein 3): der Zeithorizont bestimmt die Zahl
-  const pot = (p: Player) => (P09.B5 ? estimate(world, clubId, 'youth', `talent:${p.id}`, p.hidden.potential) : p.hidden.potential);
-  const keepN = P09.B3 && club?.lead ? YOUTH.AI_KEEP + (club.lead.guide.horizon === 2 ? 1 : 0) : YOUTH.AI_KEEP;
+  const pot = (p: Player) => (estimate(world, clubId, 'youth', `talent:${p.id}`, p.hidden.potential));
+  const keepN = club?.lead ? YOUTH.AI_KEEP + (club.lead.guide.horizon === 2 ? 1 : 0) : YOUTH.AI_KEEP;
   const list = youthOf(w, clubId).map((p) => ({ p, v: pot(p) })).sort((a, b) => b.v - a.v);
   list.forEach(({ p, v }, i) => {
     const keep = i < keepN && v >= 110;

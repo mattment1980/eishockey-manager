@@ -1,9 +1,6 @@
 import type { BizLevel, Club, ClubBusiness, World } from '@ehm/schema';
 import { useMemo } from 'react';
-import {
-  salesPerSeason, marketingCost, fanCarePerSeason, adminPerSeason, mediaTeamCost, mediaOwnIncome, expectedShopSeason, expectedTravel, tripOf,
-  equipmentPerSeason, securityCost, businessManager, bizOf, gmAmp, keeperAmp, fixturesOfClub, formatDate,
-  BIZ_LEVEL_LABEL, TRAVEL_LABEL, MEDIA_LABEL, CITY_SHOP_LABEL, ONLINE_SHOP_LABEL, KIT_LABEL, DEPT_LABEL, ST, STAFF_ROLE_LABEL, type BusinessPatch, clubOf, CONFIG, investAdviceAll } from '@ehm/core';
+import { salesPerSeason, marketingCost, fanCarePerSeason, adminPerSeason, mediaTeamCost, mediaOwnIncome, expectedShopSeason, expectedTravel, tripOf, equipmentPerSeason, securityCost, businessManager, bizOf, gmAmp, keeperAmp, fixturesOfClub, formatDate, BIZ_LEVEL_LABEL, TRAVEL_LABEL, MEDIA_LABEL, CITY_SHOP_LABEL, ONLINE_SHOP_LABEL, KIT_LABEL, DEPT_LABEL, ST, STAFF_ROLE_LABEL, type BusinessPatch, clubOf, investAdviceAll } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { euro } from '../../labels.ts';
 import { Scene } from '../../components/Scene.tsx';
@@ -56,7 +53,7 @@ const DEPT_TEXT: Record<'sales' | 'marketing' | 'fans' | 'admin', Record<BizLeve
 const ADVICE_LABEL: Record<string, string> = { sales: 'Vertrieb', marketing: 'Marketing', fans: 'Fanbetreuung', media: 'Medienteam', city: 'Laden in der Stadt', online: 'Online-Shop' };
 function InvestAdvice() {
   const { world, club } = useStore();
-  const list = useMemo(() => (club && CONFIG.P09.B5 ? investAdviceAll(world, club.id) : []), [world, club]);
+  const list = useMemo(() => (club ? investAdviceAll(world, club.id) : []), [world, club]);
   if (!list.length) return null;
   const k = (v: number) => euro(Math.round(v / 1000) * 1000);
   const say = (a: (typeof list)[number]) => a.low > 0 ? `bringt etwa ${k(a.low)} bis ${k(a.high)} mehr, als sie kostet`

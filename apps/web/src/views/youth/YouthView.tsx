@@ -258,7 +258,7 @@ function Academy({ go }: { go: (t: Tab) => void }) {
                     <button className="btn small" disabled={club.finances.frozen} onClick={() => orderBuild(b.kind)}>Bauen</button>
                   </div>
                 ) : !academyDormant(ac, b.kind) ? <p className="muted small">Voll ausgebaut.</p> : null}
-              {!running && CONFIG.P09.B1 && (
+              {!running && (
                 <div className="sp-actions small">
                   {academyDormant(ac, b.kind) > 0 && <span className="muted">Stillgelegt: {academyDormant(ac, b.kind)} {academyDormant(ac, b.kind) === 1 ? 'Stufe' : 'Stufen'} (wirkt nicht, kleiner Erhalt).</span>}
                   {academyDormant(ac, b.kind) > 0 && <button className="btn small" data-tip={`Fertig nach ${CONFIG.VENUE.MOTHBALL.MONTHS} Monaten`} onClick={() => reopenAcademy(b.kind)}>Wieder öffnen ({k(academyReopenFee(club, b.kind))})</button>}

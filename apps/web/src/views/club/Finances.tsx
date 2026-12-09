@@ -3,12 +3,12 @@ import { budgetOverview, seasonCalc, ASSUMPTION_LABEL, DEBT, type PlanAssumption
 import { useStore } from '../../store.tsx';
 import { euro } from '../../labels.ts';
 import { BackerCard } from './Backers.tsx';
-import { boardCharacter, patienceLabel, riskLabel, TASK_LABEL, GOAL_LABEL, CONFIG, calcSpread } from '@ehm/core';
+import { boardCharacter, patienceLabel, riskLabel, TASK_LABEL, GOAL_LABEL, calcSpread } from '@ehm/core';
 
 /** P-09 E10 (E49): Notausgang in der Notlage – Verträge auflösen, verhandelt oder erzwungen */
 function EmergencyExit() {
   const { world, club, emergencyRelease } = useStore();
-  if (!club?.lead || club.lead.stage < 3 || club.finances.balance >= 0 || !CONFIG.P09.B2) return null;
+  if (!club?.lead || club.lead.stage < 3 || club.finances.balance >= 0) return null;
   const roster = world.players.filter((p) => p.contract?.clubId === club.id).sort((a, b) => b.contract!.salary - a.contract!.salary).slice(0, 8);
   return (
     <div className="card small" data-tour="fin-exit">
@@ -27,7 +27,7 @@ function EmergencyExit() {
 /** P-09 E11 (K-12): Krisenschritte des Managers in Stufe 2 und höher – Gehaltsverzicht erbitten, Notprogramm im Betrieb */
 function CrisisSteps() {
   const { world, club, crisisWaiver, savingsProgram } = useStore();
-  if (!club?.lead || club.lead.stage < 2 || !CONFIG.P09.B2) return null;
+  if (!club?.lead || club.lead.stage < 2) return null;
   const asked = club.finances.rescue?.season === world.season && club.finances.rescue.waiverShare > 0;
   return (
     <div className="card small" data-tour="fin-crisis">
@@ -49,7 +49,7 @@ function CrisisSteps() {
 function BoardView() {
   const { club } = useStore();
   const L = club?.lead;
-  if (!club || !L || !CONFIG.P09.B2) return null;
+  if (!club || !L) return null;
   const ch = boardCharacter(club);
   const stage = ['im Plan', 'Warnung', 'Krise', 'Notlage', 'Sanierungsfall'][L.stage];
   return (
@@ -105,7 +105,6 @@ export function Finances() {
       </section>
 
       {overview && <SeasonCalc ov={overview} />}
-
 
       {club.profile !== 'development' && club.profile !== 'promoted' && <BackerCard />}
 
@@ -314,7 +313,7 @@ function SeasonCalc({ ov }: { ov: ReturnType<typeof budgetOverview> }) {
         <div className="kpi"><span>Hochrechnung</span><strong className={ov.projection < 0 ? 'loss' : 'win'}>{SIGNED(ov.projection)}</strong></div>
         <div className="kpi"><span>Konto Saisonende</span><strong className={ov.endBalance < 0 ? 'loss' : ''}>{euro(ov.endBalance)}</strong></div>
       </div>
-      {CONFIG.P09.B5 && (() => {
+      {(() => {
         const sp = calcSpread(world, club.id, preview ?? seasonCalc(world, club.id, draft));
         return <p className="small muted" data-tour="fin-spread" data-tip="Unsicher sind nur die Zuschauer und die Playoffs – alles andere steht in Verträgen. Ein guter Geschäftsführer schätzt die Zuschauer genauer.">Unsicher sind Zuschauer und Playoffs: Das Ergebnis liegt nach Einschätzung des Geschäftsführers etwa zwischen <b>{SIGNED(sp.low)}</b> und <b>{SIGNED(sp.high)}</b>.</p>;
       })()}
@@ -340,16 +339,11 @@ function SeasonCalc({ ov }: { ov: ReturnType<typeof budgetOverview> }) {
         <ol>
           <li><b>Konto im Minus:</b> {Math.round(DEBT.INTEREST_YEAR * 100)} % Zinsen pro Jahr (monatlich) und jeden Monat −{DEBT.TRUST_NEGATIVE} % Vorstandsvertrauen.</li>
           <li><b>Unter der Kreditlinie</b> (−{euro(ov.creditLine)}): Transfersperre für neue Spieler, −{DEBT.TRUST_BELOW_LINE} % Vertrauen pro Monat.</li>
-          {CONFIG.P09.B2 ? (
+          {(
             <>
               <li><b>Saisonende im Minus:</b> Die Schulden werden über etwa drei Saisons getilgt – der Etat der nächsten Saison sinkt um {Math.round(DEBT.CARRY_SHARE * 100)} % der Schulden (Tilgungspfad). Wer auf dem Pfad bleibt, ist für den Vorstand in keiner Krise; die Finanznote ist höchstens „schwach“.</li>
               <li><b>Krise</b> (der schlechte Fall reißt das Polster): Gehaltsverzicht und Notprogramm sind möglich. <b>Notlage</b> (Hochrechnung unter der Kreditlinie, Konto im Minus): Vertragsauflösungen gegen Abfindung.</li>
               <li><b>Saisonbilanz (Mai) im Minus und nicht einmal die Tilgungsrate in Sicht</b> (mit den bestehenden Verträgen): Sanierungsfall. Die Gehälter der neuen Saison müssen bis zum Saisonwechsel deutlich sinken. Gelingt das nicht: Zwangsabstieg, in der untersten Profiliga Insolvenz (Game Over).</li>
-            </>
-          ) : (
-            <>
-              <li><b>Saisonende im Minus:</b> Der Fehlbetrag wird vom Etat der nächsten Saison abgezogen, die Finanznote der Saisonbilanz ist höchstens „schwach“.</li>
-              <li><b>Saisonbilanz (Mai) im Minus und keine Erholung in Sicht</b> (die neue Saison bringt mit den bestehenden Verträgen kein Plus): Sanierungsfall. Die Gehälter der neuen Saison müssen bis zum Saisonwechsel deutlich sinken (kostenlose Vertragsauflösungen in der Kaderplanung). Gelingt das nicht: Zwangsabstieg, in der untersten Profiliga Insolvenz (Game Over).</li>
             </>
           )}
         </ol>

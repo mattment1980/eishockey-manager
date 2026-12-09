@@ -2,7 +2,6 @@
  * KI-Ausbau der Halle (S-02a, Regeln abgenickt von Matthias 03.12.2026): einmal je Sommer bei der Saisonbilanz.
  * Nutzt dieselben Bauangebote und Prüfungen wie der Manager (`venueOptions`, `orderVenueBuild`). Stellschrauben `AI_VENUE`.
  */
-import { P09 } from '../config/p09.ts';
 import { stance } from '../lead/character.ts';
 import { estimate } from '../lead/knowledge.ts';
 import { revenueOf } from '../ledger.ts';
@@ -51,7 +50,7 @@ export function aiVenueWishes(world: World, club: Club, rng: Rng): VenueOption[]
   const fill = games.reduce((t, g) => t + total(g), 0) / games.length / cap;
   // 1. Tribünen: Bereich mit dem größten Überhang
   // P-09 E18/E46 (Baustein 6): Lust auf Ausbau nach der Geduld des Vorstands statt nach Vereinstyp
-  const appetite = P09.B6 && club.lead ? Math.min(0.95, stance(club).patience / 8) : A.APPETITE[club.profile] ?? 0.5;
+  const appetite = club.lead ? Math.min(0.95, stance(club).patience / 8) : A.APPETITE[club.profile] ?? 0.5;
   if (soldOut >= A.SOLDOUT_SHARE && rng.chance(appetite)) {
     const over = (s: Stand) => games.reduce((t, g) => t + Math.max(0, g.demand[s] - g.attendance[s]), 0);
     const stand = (['standing', 'seated', 'business'] as Stand[]).sort((a, b) => over(b) - over(a))[0];
@@ -98,7 +97,7 @@ export function aiVenueWishes(world: World, club: Club, rng: Rng): VenueOption[]
       const o = opts.find((x) => x.key === key);
       if (!o || o.to > capLv) continue;
       // T-08 F7: Sportbauten nur mit Einmalgeld – ohne Einmalgeld gleich zum nächsten Raum (sonst blockiert die Medizin die Reihenfolge)
-      if (P09.F7 && club.lead && SPORT_ROOMS.includes(r) && !(club.lead.oneOff > 0)) continue;
+      if (club.lead && SPORT_ROOMS.includes(r) && !(club.lead.oneOff > 0)) continue;
       if (r === 'comfort' && fill < A.COMFORT_FILL) continue;
       wishes.push(o);
       break;
@@ -150,14 +149,14 @@ export function aiVenueSummer(world: World): World {
     const rng = new Rng(`${world.seed}:halle:${world.season}:${c0.id}`);
     let n = 0;
     // P-09 E11 (Baustein 6): ab Eskalationsstufe 1 keine neuen Bauaufträge
-    if (P09.B6 && c0.lead && c0.lead.stage >= 1) continue;
+    if (c0.lead && c0.lead.stage >= 1) continue;
     for (const o of aiVenueWishes(w, c0, rng)) {
       if (n >= A.MAX_ORDERS) break;
       const club = clubOf(w, c0.id)!;
       const funding = fundingFor(w, club, o);
       if (!funding) continue;
       // P-09 E18/E21: gebaut wird, was sich innerhalb der Geduld zurückzahlt und den Korridor nicht unterschreitet
-      if (P09.B6 && club.lead && !venuePays(w, club, o, funding)) continue;
+      if (club.lead && !venuePays(w, club, o, funding)) continue;
       const r = orderVenueBuild(w, club.id, o.key, funding);
       if (!r.error) { w = r.world; n++; }
     }
@@ -172,7 +171,7 @@ function venuePays(world: World, club: Club, o: VenueOption, funding: Funding): 
   if (funding === 'operator') return true; // der Betreiber trägt die Bausumme, die Miete steigt (eigene Rechnung des Betreibers)
   const homes = club.stadium.games.filter((g) => !g.playoffs).length || 26;
   const price = club.finances.ticketPrice || 20;
-  if (P09.F7 && o.seats <= 0) {
+  if (o.seats <= 0) {
     // T-08 F7: Sportbauten bringen kein Geld zurück – wie die Sportstufen (E47 c) nur mit Einmalgeld
     if (o.key.startsWith('facility:') && SPORT_ROOMS.includes(o.key.split(':')[1])) return L.oneOff > 0;
     // Ertragsbauten: Mehrertrag = Saisonkalkulation mit Bau minus ohne Bau (Unterhalt, Miete, Vermietung, Logen, Catering eingeschlossen)

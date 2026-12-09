@@ -10,7 +10,6 @@
  * Die Schätzung ist je Verein, Größe und Saison fest (wiederholbar), damit sie sich nicht von Tag zu Tag ändert.
  */
 import type { World } from '@ehm/schema';
-import { P09 } from '../config/p09.ts';
 import { KNOWLEDGE } from '../config/lead.ts';
 import { hash01 } from '../calendar.ts';
 import { staffOfClub } from '../update.ts';
@@ -30,7 +29,7 @@ export function knowledgeSd(world: World, clubId: string, area: KnowledgeArea): 
 
 /** Geschätzter Wert: wahr × (1 + Fehler), Fehler symmetrisch um 0 (Summe dreier Gleichverteilungen), je Verein, Größe und Saison fest */
 export function estimate(world: World, clubId: string, area: KnowledgeArea, key: string, truth: number): number {
-  if (!P09.B5) return truth;
+  
   const sd = knowledgeSd(world, clubId, area);
   const h = `${world.seed}:wissen:${area}:${key}:${clubId}:${world.season}`;
   const u = (hash01(`${h}:a`) + hash01(`${h}:b`) + hash01(`${h}:c`)) / 1.5 - 1; // −1 … 1, Mittel 0

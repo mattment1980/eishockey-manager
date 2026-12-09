@@ -7,7 +7,7 @@ import {
 import { useStore } from '../store.tsx';
 import { Sheet } from './Sheet.tsx';
 import { euro } from '../labels.ts';
-import { groupOf, CONFIG } from '@ehm/core';
+import { groupOf } from '@ehm/core';
 
 const ROLES: Contract['role'][] = ['star', 'top', 'regular', 'depth', 'prospect'];
 const group = groupOf;
@@ -122,7 +122,7 @@ export function Negotiation({ player, onClose }: { player: Player; onClose: () =
                 {[0, 5000, 10000, 20000].map((v) => <button key={v} className={t.bonus.playoffs === v ? 'on' : ''} onClick={() => set('bonus', { ...t.bonus, playoffs: v })}>{v ? euro(v) : 'keine'}</button>)}
               </div>
             </div>
-            {CONFIG.P09.F5 && (
+            {(
               <>
                 <div className="nego-row">
                   <span data-tip="Wird nur fällig, wenn ihr ins Finale kommt. Spieler rechnen damit nur so weit, wie sie an euren Erfolg glauben.">Finale erreicht</span>

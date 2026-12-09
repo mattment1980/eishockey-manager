@@ -1,13 +1,10 @@
 import { comp } from './helpers.ts';
-import { describe, it, expect, onTestFinished } from 'vitest';
-import { CONFIG } from '@ehm/core';
+import { describe, it, expect } from 'vitest';
+
 import type { World } from '@ehm/schema';
 import { WorldSchema } from '@ehm/schema';
-import {
-  playDays, OFFSEASON_PHASES, talkView, answerTalk, coachTalks, TOPICS, topicDef, developSummer, overall,
-  coachPlanTests, scheduleTest, testSlots, testBlocked, playTest, TEST, summerOf, setSummer, ageOn,
-} from '@ehm/core';
-import { generateWorld, advanceOffseason, advanceSummerToNext, offseasonPhase, exportWorldJson, importWorldJson } from '@ehm/data';
+import { OFFSEASON_PHASES, talkView, answerTalk, coachTalks, TOPICS, topicDef, developSummer, overall, coachPlanTests, scheduleTest, testSlots, testBlocked, playTest, TEST, summerOf, setSummer, ageOn } from '@ehm/core';
+import { advanceOffseason, advanceSummerToNext, offseasonPhase, exportWorldJson, importWorldJson } from '@ehm/data';
 import { humanSeason } from './fixtures.ts';
 
 const human = (w: World, id: string): World => ({ ...w, clubs: w.clubs.map((c) => (c.id === id ? { ...c, controller: { type: 'human' as const } } : c)) });
@@ -132,28 +129,6 @@ describe('Sommer 2: Saisonfinale, Vorstand, Medientag, Trainingslager', async ()
     expect(summerOf(w, me).show.farewells.length).toBeLessThanOrEqual(3);
     const after = toPhase(w, 'kickoff');
     expect(after.archive.at(-1)!.awards.length).toBeGreaterThanOrEqual(12);
-  });
-
-  // alte Regel (Zuschuss der Gesellschafter bei „Angriff“) – mit P-09 E8/E36 entfallen; geprüft mit Schalter „alt“
-  it('Vorstand: Pakete je Vertrauen, Angriff hebt Ziel und bringt Zuschuss; Ultimatum', () => {
-    CONFIG.P09.B4 = false;
-    onTestFinished(() => { CONFIG.P09.B4 = true; });
-    const conf = (w: World, v: number): World => ({ ...w, clubs: w.clubs.map((c) => (c.id === me ? { ...c, boardConfidence: v } : c)) });
-    let w = toPhase(base, 'review');
-    expect(core.boardPackages(conf(w, 30), me).map((p) => p.id)).not.toContain('attack');
-    expect(core.boardPackages(conf(w, 70), me).map((p) => p.id)).toContain('attack');
-    w = core.openBoardMeeting(conf(w, 20), me);
-    expect(summerOf(w, me).board.ultimatum).toBe(true);
-    expect(w.clubs.find((c) => c.id === me)!.ultimatum).toEqual({ season: w.season + 1 });
-    w = conf(w, 80);
-    w = core.choosePackage(w, me, 'attack');
-    w = core.setVacation(w, me, 'plans');
-    const k = toPhase(w, 'kickoff');
-    const plain = toPhase(core.choosePackage(conf(toPhase(base, 'review'), 80), me, 'steady'), 'kickoff');
-    const goal = (x: World) => core.GOALS.indexOf(x.clubs.find((c) => c.id === me)!.seasonGoal as (typeof core.GOALS)[number]);
-    expect(goal(k)).toBeGreaterThanOrEqual(goal(plain));
-    expect(sum(k, 'subsidy')).toBeGreaterThan(0);
-    expect(sum(plain, 'subsidy')).toBe(0);
   });
 
   it('Ultimatum verfehlt → Entlassung, letzte Chance setzt Vertrauen auf 25 %', () => {

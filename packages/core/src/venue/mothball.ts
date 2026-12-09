@@ -9,7 +9,6 @@
 import type { Club, ClubVenue, Facility, World } from '@ehm/schema';
 import { FACILITIES } from '@ehm/schema';
 import { VENUE as V, ROOMS } from '../config/venue.ts';
-import { P09 } from '../config/p09.ts';
 import { addDays, monthKey } from '../calendar.ts';
 import { book } from '../ledger.ts';
 import { clubOf, updateClub } from '../update.ts';
@@ -58,7 +57,7 @@ export function setActive(club: Club, k: MothballKey, to: number): Club {
 /** Eingabe: `levels` Stufen einer Anlage stilllegen (sofort, ohne Kosten) */
 export function mothballVenue(world: World, clubId: string, key: MothballKey, levels = 1): { world: World; error?: string } {
   const club = clubOf(world, clubId);
-  if (!P09.B1 || !club?.venue.blocks.length) return { world, error: 'Stilllegen ist nicht möglich.' };
+  if (!club?.venue.blocks.length) return { world, error: 'Stilllegen ist nicht möglich.' };
   if (!mothballKeys(club).includes(key)) return { world, error: 'Das entscheidet der Betreiber der Halle.' };
   if (busy(club.venue, key)) return { world, error: 'Hier läuft gerade eine Baustelle.' };
   const cur = activeLevel(club.venue, key);
@@ -70,7 +69,7 @@ export function mothballVenue(world: World, clubId: string, key: MothballKey, le
 /** Eingabe: stillgelegte Stufen wieder öffnen (Gebühr sofort, fertig nach MOTHBALL.MONTHS Monaten) */
 export function reopenVenue(world: World, clubId: string, key: MothballKey, levels?: number): { world: World; error?: string } {
   const club = clubOf(world, clubId);
-  if (!P09.B1 || !club) return { world, error: 'Wiedereröffnen ist nicht möglich.' };
+  if (!club) return { world, error: 'Wiedereröffnen ist nicht möglich.' };
   const d = dormantLevels(club.venue, key);
   if (!d) return { world, error: 'Hier ist nichts stillgelegt.' };
   if (busy(club.venue, key)) return { world, error: 'Hier läuft gerade eine Baustelle.' };
@@ -98,7 +97,7 @@ const AI_ROOMS: MothballKey[] = ['press', 'homeLocker', 'awayLocker', 'medical',
  */
 export function aiRoomsOnLeagueChange(world: World, clubId: string, newLevel: number, down: boolean): World {
   const club = clubOf(world, clubId);
-  if (!P09.B1 || !club?.venue.blocks.length || club.controller.type !== 'ai') return world;
+  if (!club?.venue.blocks.length || club.controller.type !== 'ai') return world;
   let w = world;
   for (const k of AI_ROOMS) {
     const c = clubOf(w, clubId)!;

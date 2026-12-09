@@ -1,5 +1,5 @@
-/** Tests: P-09 KI-Vereinsführung (Konzept K-14) – Schalter alt/neu je Baustein; Baustein 0: B-10, E38 (Abstiegsklausel), E36 (Nachverhandlung) */
-import { describe, it, expect, afterEach, beforeEach } from 'vitest';
+/** Tests: P-09 KI-Vereinsführung (Konzept K-14); Baustein 0: B-10, E38 (Abstiegsklausel), E36 (Nachverhandlung) */
+import { describe, it, expect } from 'vitest';
 import type { Terms, World } from '@ehm/schema';
 import * as core from '@ehm/core';
 import { CONFIG, aiYouthDecisions, clauseValue, leagueOutlook, summerOf, OFFSEASON_PHASES } from '@ehm/core';
@@ -7,21 +7,11 @@ import { runCommand, advanceOffseason, offseasonPhase } from '@ehm/data';
 import { world } from './helpers.ts';
 import { humanSeason } from './fixtures.ts';
 
-afterEach(() => { for (const k of Object.keys(CONFIG.P09) as (keyof typeof CONFIG.P09)[]) CONFIG.P09[k] = true; });
-
 /** Offenes Talent eines Vereins (nach der Akademie, ohne Vertrag) mit hohem Potenzial */
 function withTalent(w: World, clubId: string): { w: World; id: string } {
   const p = w.players.find((x) => !x.contract && !x.youth)!;
   return { id: p.id, w: { ...w, players: w.players.map((x) => (x.id === p.id ? { ...x, youthClub: clubId, hidden: { ...x.hidden, potential: 150 } } : x)) } };
 }
-
-describe('P-09 Schalter', () => {
-  it('jeder Schalter steht auf dem Zweig auf „neu“; p09AllOld stellt alle auf „alt“', () => {
-    for (const v of Object.values(CONFIG.P09)) expect(v).toBe(true);
-    CONFIG.p09AllOld();
-    for (const v of Object.values(CONFIG.P09)) expect(v).toBe(false);
-  });
-});
 
 describe('Baustein 0: B-10 Eigengewächse behalten ihren Ausbildungsverein', () => {
   const ai = world.clubs.find((c) => c.matchplan && c.controller.type === 'ai')!;
@@ -41,16 +31,9 @@ describe('Baustein 0: B-10 Eigengewächse behalten ihren Ausbildungsverein', () 
     expect(p.youthClub).toBe(ai.id);
     expect(core.homegrownDiscount(r.world, p, ai.id)).toBeGreaterThan(0);
   });
-
-  it('Schalter „alt“: Status geht wie in der Baseline verloren', () => {
-    CONFIG.P09.B0 = false;
-    const { w, id } = withTalent(world, ai.id);
-    expect(aiYouthDecisions(w, ai.id).players.find((x) => x.id === id)!.youthClub).toBeNull();
-  });
 });
 
-describe('Baustein 0: E38 Abstiegsklausel nur nach Abstiegsrisiko', () => {
-  beforeEach(() => { CONFIG.P09.B5 = false; }); // Altersfaktor (Baustein 5) hier ausgeblendet
+describe('Baustein 0: E38 Abstiegsklausel nur nach Abstiegsrisiko (mit Altersfaktor E13)', () => {
   const club = world.clubs.find((c) => c.matchplan)!;
   const p = world.players.find((x) => !x.contract)!;
   const terms = (relegation: boolean): Terms => ({
@@ -60,13 +43,7 @@ describe('Baustein 0: E38 Abstiegsklausel nur nach Abstiegsrisiko', () => {
 
   it('Wert = Faktor × Abstiegsrisiko, ohne festen Grundwert', () => {
     const v = clauseValue(world, p, club.id, terms(true)) - clauseValue(world, p, club.id, terms(false));
-    expect(v).toBeCloseTo(CONFIG.UTILITY.RELEGATION_PER_RISK * leagueOutlook(world, club.id).down, 10);
-  });
-
-  it('Schalter „alt“: Grundwert kommt dazu', () => {
-    CONFIG.P09.B0 = false;
-    const v = clauseValue(world, p, club.id, terms(true)) - clauseValue(world, p, club.id, terms(false));
-    expect(v).toBeCloseTo(CONFIG.UTILITY.RELEGATION_BASE + CONFIG.UTILITY.RELEGATION_PER_RISK * leagueOutlook(world, club.id).down, 10);
+    expect(v).toBeCloseTo(CONFIG.UTILITY.RELEGATION_PER_RISK * leagueOutlook(world, club.id).down * core.relegationAgeFactor(core.ageOn(p.birthDate, world.date)), 10);
   });
 });
 
@@ -90,11 +67,6 @@ describe('Baustein 0: E36 Nachverhandlung beim Vorstand ohne Zuschuss', () => {
     const b = summerOf(won(), me).board;
     expect(b.salaryFactor).toBeCloseTo(1.05, 5);
     expect(b.grant).toBe(0);
-  });
-
-  it('Schalter „alt“: Gesellschafter legen 5 % des Rahmens dazu', () => {
-    CONFIG.P09.B0 = false;
-    expect(summerOf(won(), me).board.grant).toBeGreaterThan(0);
   });
 });
 
@@ -136,8 +108,6 @@ describe('Baustein 1: Ticketpreise einmal je Saison (E26, E39)', () => {
     expect(runCommand(sold, ai.id, 'setStadiumOptions', { shop: 'large' }).error).toBeFalsy();
     const summer = { ...sold, offseason: { ...(humanSeason().offseason ?? {}), phase: 2 } } as World;
     expect(core.ticketPricesLocked(summer, ai.id)).toBe(false);
-    CONFIG.P09.B1 = false;
-    expect(runCommand(sold, ai.id, 'setTicketPrices', prices).error).toBeFalsy();
   });
 });
 
@@ -182,12 +152,10 @@ describe('Baustein 1: Stilllegen (E21)', () => {
     expect(ven(up).builds.some((b) => b.key === 'reopen:gym')).toBe(true);
   });
 
-  it('Betreiberhalle: Komfort gehört dem Betreiber; Schalter „alt“: kein Stilllegen', () => {
+  it('Betreiberhalle: Komfort gehört dem Betreiber', () => {
     const op = { ...own, venue: { ...own.venue, ownership: 'operator' as const } };
     const w = { ...world, clubs: world.clubs.map((c) => (c.id === own.id ? op : c)) };
     expect(core.mothballVenue(w, own.id, 'comfort', 1).error).toBeTruthy();
-    CONFIG.P09.B1 = false;
-    expect(core.mothballVenue(world, own.id, 'gym', 1).error).toBeTruthy();
   });
 });
 
@@ -225,12 +193,10 @@ describe('Baustein 1: Stilllegen in der Akademie (E21)', () => {
 });
 
 describe('Baustein 1: Betriebsstufen in drei Arten und degressive Form (E47, E19)', () => {
-  it('jede Stufe gleich teuer, oberster Zusatznutzen halb so groß; Schalter „alt“ wie bisher', () => {
+  it('jede Stufe gleich teuer, oberster Zusatznutzen halb so groß', () => {
     const cost = core.officeCostT(), sales = core.salesSeasonT();
     expect(cost.high - cost.normal).toBeCloseTo(cost.normal - cost.low, 10);
     expect(sales.high - sales.normal).toBeCloseTo((sales.normal - sales.low) / 2, 10);
-    CONFIG.P09.B1 = false;
-    expect(core.officeCostT()).toBe(CONFIG.OFFICE_COST);
   });
   it('jeder Betriebsbereich hat eine Art (Ertrag, Versicherung, Sport)', () => {
     for (const k of ['sales', 'marketing', 'fans', 'admin', 'media', 'city', 'online', 'security', 'travel', 'equipment']) expect(CONFIG.STAGE_KIND).toHaveProperty(k);
@@ -273,11 +239,6 @@ describe('Baustein 2: Existenz (Stresstest, Korridor, Eskalation, Saisonziel)', 
     const open = { ...played, clubs: played.clubs.map((c) => (c.lead ? { ...c, lead: { ...c.lead, goalFinal: false } } : c)) };
     const w = core.finalGoals(open);
     expect(w.clubs.filter((c) => c.lead).every((c) => c.lead!.goalFinal)).toBe(true);
-  });
-
-  it('Schalter „alt“: keine Eskalation, Notausgang gesperrt', () => {
-    CONFIG.P09.B2 = false;
-    expect(core.leadMonth(played)).toBe(played);
   });
 });
 
@@ -438,8 +399,6 @@ describe('Feinschliff F1–F5 (Bauvermerke 25–27)', () => {
     const v = core.successBonusValue(world, ai.id, { title: 100_000, final: 50_000 });
     expect(v).toBeCloseTo((100_000 * ch.title + 50_000 * ch.final) * CONFIG.FINE.BONUS_RISK, 0);
     expect(v).toBeLessThan(150_000 * 0.6);
-    CONFIG.P09.F5 = false;
-    expect(core.successBonusValue(world, ai.id, { title: 100_000 })).toBe(0);
   });
 
   it('F5: Meisterchance des Stärksten ist höher als die des Schwächsten, nie sicher', () => {
@@ -454,8 +413,6 @@ describe('Feinschliff F1–F5 (Bauvermerke 25–27)', () => {
     expect(t.sponsors).toBeGreaterThan(s.sponsors);
     expect(s.sponsorUpside).toBe(0);
     expect(t.sponsorUpside).toBeGreaterThan(0);
-    CONFIG.P09.F3 = false;
-    expect(core.expectedIncome(world, ai, 'title').sponsors).toBeCloseTo(core.expectedIncome(world, ai, 'survival').sponsors, 0);
   });
 
   it('F1: erzwungene Auflösung beim Abstieg kostet volle Abfindung und Glaubwürdigkeit', () => {
@@ -502,8 +459,6 @@ describe('Baustein 7: Oberfläche Wissen, Krisenschritte, Vereinsleben', () => {
     const human = { ...world, clubs: world.clubs.map((c) => (c.id === ai.id ? { ...c, controller: { ...c.controller, type: 'human' as const } } : c)) } as World;
     const w = core.leadLog(human, ai.id, 'krise', 'Krisensitzung');
     expect(w.clubs.find((c) => c.id === ai.id)!.events.log[0].defId).toBe('lead.krise');
-    CONFIG.P09.B7 = false;
-    expect(core.leadLog(human, ai.id, 'krise', 'x')).toBe(human);
   });
 
   it('Einschätzung des Geschäftsführers je Ertragsbereich als Spanne', () => {

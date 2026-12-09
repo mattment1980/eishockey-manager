@@ -11,7 +11,6 @@ import { contractCost } from './market/labels.ts';
 import { marketSalary } from './market/valuation.ts';
 import { refreshLineup } from './market/offers.ts';
 import { releasePlayer } from './market/release.ts';
-import { P09 } from './config/p09.ts';
 import { posGroup } from './positions.ts';
 import { isHuman } from './managers.ts';
 import { addNews } from './news.ts';
@@ -122,7 +121,7 @@ export function aiRestructure(world: World): World {
     }
     // P-09 (Abschlussprüfung 09.12.): Der Sanierungsfall ist Stufe 4 – reichen die kostenlosen Auflösungen nicht, gilt der Notausgang (E10):
     // Auflösung mit Abfindung, teuerster Vertrag im Verhältnis zum Marktwert zuerst, Mindestbesetzung bleibt
-    if (P09.B2) {
+    {
       const keep: Record<string, number> = { F: 13, D: 8, G: 2 };
       for (let i = 0; i < 12; i++) {
         const st = restructureStatus(w, club.id)!;

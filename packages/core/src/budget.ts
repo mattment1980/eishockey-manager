@@ -5,9 +5,9 @@
 import { EVT } from './config/events.ts';
 import { logeIncome } from './venue/loges.ts';
 import type { Club, SeasonPlan, World } from '@ehm/schema';
-import { fixturesOfClub, leagueOfClub, levelOfClub } from './leagues.ts';
+import { fixturesOfClub, leagueOfClub } from './leagues.ts';
 import { monthKey, monthsBetween } from './calendar.ts';
-import { payrollOf, creditLine, E, INCOME, EXPENSE, type LedgerCategory } from './economy.ts';
+import { payrollOf, creditLine, INCOME, EXPENSE, type LedgerCategory } from './economy.ts';
 import { venueRental } from './venue/money.ts';
 import { arenaPerGame, costSplits, expectedMedical, fixedMonth, gamedayCost, refereePerGame, securityCost, socialOf, ticketFee, travelPerGame } from './costs.ts';
 import { mediaOwnIncome, outletsMonth, salesPerExtraGame } from './business/costs.ts';
@@ -17,12 +17,11 @@ import { hasPatron } from './backers.ts';
 import { expectedHomeGame } from './stadium/index.ts';
 import { ST } from './stadium/constants.ts';
 import { posGroup } from './positions.ts';
-import { CALC, COSTS } from './config/economy.ts';
+import { CALC } from './config/economy.ts';
 import { updateClub, clubOf } from './update.ts';
 import { revenueOf, splitAmount, sumDetails } from './ledger.ts';
 import { isHuman } from './managers.ts';
 import { successBonusValue } from './market/valuation.ts';
-import { P09 } from './config/p09.ts';
 
 export type PlanAssumptions = Pick<SeasonPlan, 'attendance' | 'playoffs' | 'bonus' | 'reserve'>;
 export const DEFAULT_ASSUMPTIONS: PlanAssumptions = { attendance: 'realistic', playoffs: 'none', bonus: 'normal', reserve: 'none' };
@@ -95,7 +94,7 @@ export function seasonCalc(world: World, clubId: string, a: PlanAssumptions, mod
     playoffs: poHome * g.tickets * att * CALC.PLAYOFF_GAME,
     catering: (homes + poHome * CALC.PLAYOFF_GAME) * g.cateringIncome * att,
     merch: shopRev,
-    sponsors: sponsorAnnual(club, world.season) * share * (1 + (P09.F3 && club.seasonGoal ? CALC.SPONSOR_EXTRA_BY_GOAL[club.seasonGoal] ?? CALC.SPONSOR_EXTRA : CALC.SPONSOR_EXTRA)),
+    sponsors: sponsorAnnual(club, world.season) * share * (1 + (club.seasonGoal ? CALC.SPONSOR_EXTRA_BY_GOAL[club.seasonGoal] ?? CALC.SPONSOR_EXTRA : CALC.SPONSOR_EXTRA)),
     media: club.finances.mediaIncome * share,
     subsidy: (hasPatron(club) ? club.backer.grant : 0) * share,
     salaries: -pay.players * share,

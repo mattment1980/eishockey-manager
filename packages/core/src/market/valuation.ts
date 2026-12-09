@@ -2,14 +2,13 @@
 import { clubOf } from '../update.ts';
 import { lockerMarket } from '../venue/effects.ts';
 import { daysBetween, hash01 } from '../calendar.ts';
-import { teamStrength } from '../lineup.ts';
+
 import { leagueOfClub, payFactorOf } from '../leagues.ts';
 import { ageOn, overall, toDisplay } from '../ratings.ts';
 import { aboveLeagueCap } from '../development.ts';
 import type { Club, Contract, Perks, Player, Terms, World } from '@ehm/schema';
 import { PERK_COST, group, isImportDE, roleIdx } from './labels.ts';
 import { CAP_WISH, SALARY, ROLE_SHARE, ROLE_SLOTS, UTILITY, SCARCITY, HOMEGROWN_DISCOUNT, SALARY_MARKET } from '../config/market.ts';
-import { P09 } from '../config/p09.ts';
 import { FINE } from '../config/lead.ts';
 import { bestStrength } from '../lead/goal.ts';
 import { abroadPrice, askingOf, familyOf, priceAt } from './segments.ts';
@@ -187,14 +186,13 @@ export function perceivedPerks(world: World, p: Player, perks: Perks): number {
   return v;
 }
 
-
 const rankCache = new WeakMap<Club[], string[]>();
 export function strengthRanking(world: World): string[] {
   let r = rankCache.get(world.clubs);
   if (!r) {
     const byId = new Map(world.players.map((x) => [x.id, x]));
     // P-09 E42: Rang aus der bestmöglichen Aufstellung (die eingestellte ist steuerbar)
-    const str = new Map(world.clubs.filter((c) => c.matchplan).map((c) => [c.id, P09.B2 ? bestStrength(world, c.id, byId) : teamStrength(c.matchplan!, byId)]));
+    const str = new Map(world.clubs.filter((c) => c.matchplan).map((c) => [c.id, bestStrength(world, c.id, byId)]));
     r = world.clubs.filter((c) => c.matchplan).sort((a, b) => str.get(b.id)! - str.get(a.id)!).map((c) => c.id);
     rankCache.set(world.clubs, r);
   }
@@ -270,7 +268,7 @@ export function successChance(world: World, clubId: string): { title: number; fi
 
 /** P-09 F5: Wert der Erfolgsprämien für den Spieler (unsicher: Chance × Abschlag) bzw. erwartete Kosten für den Verein (`risk` = 1) */
 export function successBonusValue(world: World, clubId: string, bonus: { final?: number; title?: number }, risk = FINE.BONUS_RISK): number {
-  if (!P09.F5 || (!bonus.final && !bonus.title)) return 0;
+  if (!bonus.final && !bonus.title) return 0;
   const ch = successChance(world, clubId);
   return ((bonus.final ?? 0) * ch.final + (bonus.title ?? 0) * ch.title) * risk;
 }
@@ -286,7 +284,7 @@ export function clauseValue(world: World, p: Player, clubId: string, terms: Term
   // Abstiegsklausel: Spieler schätzen die Freiheit, bei Abstieg zu gehen
   // P-09 E38: ohne festen Grundwert nur nach Abstiegsrisiko (Schalter „alt“: mit Grundwert)
   // P-09 E15 (Baustein 5): Jüngere schätzen die Abstiegsklausel hoch, Ältere wenig
-  if (c.relegation) v += ((P09.B0 ? 0 : UTILITY.RELEGATION_BASE) + UTILITY.RELEGATION_PER_RISK * o.down) * (P09.B5 ? relegationAgeFactor(ageOn(p.birthDate, world.date)) : 1);
+  if (c.relegation) v += UTILITY.RELEGATION_PER_RISK * o.down * relegationAgeFactor(ageOn(p.birthDate, world.date));
   // Gehalt bei Aufstieg mehr / bei Abstieg weniger (Verluste wiegen schwerer)
   v += pr.money * (c.promotionRaise * o.up - c.relegationCut * o.down * 1.3);
   // Ligavertrag: gilt nur in einer bestimmten Stufe – sonst ist der Spieler vereinslos

@@ -1,4 +1,3 @@
-import { P09 } from './config/p09.ts';
 import { knowledgeSd, estimate } from './lead/knowledge.ts';
 import type { World, Player, ScoutingState, SkaterAttribute, GoalieAttribute, Staff } from '@ehm/schema';
 import { SKATER_ATTRIBUTES, GOALIE_ATTRIBUTES } from '@ehm/schema';
@@ -229,7 +228,7 @@ export function aiPerceived(world: World, clubId: string, p: Player): number {
   if (p.contract?.clubId === clubId) return ov;
   const d = directorOf(world, clubId);
   // P-09 E16: zuständig sind Scouts und Sportdirektor (der Bessere zählt); ohne beide die Grundgenauigkeit
-  const blur = P09.B5 ? knowledgeSd(world, clubId, 'player') * 1.7 : DIRECTOR.AI_BLUR * (1 - (d ? DIRECTOR.AI_BLUR_CUT * Math.min(1, d.ratings.scouting / 200) : 0));
+  const blur = knowledgeSd(world, clubId, 'player') * 1.7;
   const k = `${world.seed}:ki-blick:${world.season}:${clubId}:${p.id}`;
   const u = (hash01(`${k}:a`) + hash01(`${k}:b`) + hash01(`${k}:c`)) / 1.5 - 1; // −1 … 1, um 0 gehäuft
   return ov * (1 + u * blur);

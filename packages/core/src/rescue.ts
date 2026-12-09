@@ -9,7 +9,6 @@
 import type { Club, World } from '@ehm/schema';
 import { AI_MONEY } from './config/economy.ts';
 import { seasonOutlook } from './budget.ts';
-import { P09 } from './config/p09.ts';
 import { revenueOf } from './ledger.ts';
 import { aiBusinessChoice } from './business/ai.ts';
 import { hash01 } from './calendar.ts';
@@ -59,14 +58,14 @@ export function askWaiver(world: World, clubId: string): { world: World; error?:
  */
 export function crisisWaiver(world: World, clubId: string): { world: World; error?: string; reply: string } {
   const club = clubOf(world, clubId);
-  if (P09.B2 && (club?.lead?.stage ?? 0) < 2) return { world, error: 'Um Gehaltsverzicht kann der Verein erst in der Krise bitten.', reply: '' };
+  if ((club?.lead?.stage ?? 0) < 2) return { world, error: 'Um Gehaltsverzicht kann der Verein erst in der Krise bitten.', reply: '' };
   return askWaiver(world, clubId);
 }
 
 export function savingsProgram(world: World, clubId: string): { world: World; error?: string; reply: string } {
   const club = clubOf(world, clubId);
   if (!club) return { world, error: 'Verein unbekannt', reply: '' };
-  if (P09.B2 && (club.lead?.stage ?? 0) < 2) return { world, error: 'Ein Notprogramm gibt es erst in der Krise.', reply: '' };
+  if ((club.lead?.stage ?? 0) < 2) return { world, error: 'Ein Notprogramm gibt es erst in der Krise.', reply: '' };
   const reply = 'Notprogramm: Die Geschäftsstelle fährt Marketing herunter, Läden und Medienteam ruhen – was Einnahmen bringt (Vertrieb, Fanbetreuung), bleibt.';
   const w: World = { ...world, clubs: world.clubs.map((c) => (c.id === clubId ? { ...c, business: aiBusinessChoice(c, 'minus') } : c)) };
   return { world: isHuman(club) ? addNews(w, myNews(w.date, reply, 'finance.restructuring')) : w, reply };
@@ -79,7 +78,7 @@ export function aiRescueMonth(world: World): World {
     if (c.controller.type !== 'ai' || !c.matchplan || c.finances.rescue?.season === world.season) continue;
     const club = clubOf(w, c.id)!;
     // P-09 E11: Gehaltsverzicht und Notprogramm gehören zu Eskalationsstufe 2
-    if (P09.B2 && club.lead ? club.lead.stage < 2 : seasonOutlook(w, club) >= -revenueOf(club) * AI_MONEY.RESCUE_FROM) continue;
+    if (club.lead ? club.lead.stage < 2 : seasonOutlook(w, club) >= -revenueOf(club) * AI_MONEY.RESCUE_FROM) continue;
     w = { ...w, clubs: w.clubs.map((x) => (x.id === c.id ? { ...x, business: aiBusinessChoice(x, 'minus') } : x)) };
     w = askWaiver(w, c.id).world;
   }
