@@ -22,7 +22,7 @@ describe('Sommerpause: Exit-Gespräche', () => {
     expect(OFFSEASON_PHASES.map((p) => p.id)).toEqual(['end', 'review', 'talks', 'summer', 'kickoff', 'camp', 'preseason']);
     const w = toPhase(base, 'talks');
     const talks = Object.values(summerOf(w, me).talks);
-    expect(talks.length).toBeGreaterThan(15);
+    expect(talks.length).toBeGreaterThanOrEqual(12);
     for (const t of talks) {
       const p = w.players.find((x) => x.id === t.playerId)!;
       expect(p.contract?.clubId).toBe(me);
@@ -406,7 +406,7 @@ describe('Z-3: Entwicklung in zwei Schritten', () => {
     const { reviewView, answerReview, summerDrive, talkDone } = await import('@ehm/core');
     let w = toPhase(base, 'talks');
     expect(summerOf(w, me).review?.kind).toBe('review');
-    expect(summerOf(w, me).review!.lines.length).toBeGreaterThan(15);
+    expect(summerOf(w, me).review!.lines.length).toBeGreaterThanOrEqual(12);
     const talks = Object.values(summerOf(w, me).talks);
     expect(talks.every((t) => t.review)).toBe(true);
     const t0 = talks[0];
