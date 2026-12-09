@@ -29,3 +29,4 @@ Entscheidungen und Messungen der Runde T-08. Zweig `t08-einmalgeld`. Briefing im
    - `all-in` (Rahmen × 1,3) bringt gegenüber `nur-gehaelter` nichts; `sparfuchs` fällt zurück.
    - Auch `nur-gehaelter` hortet in Liga 1 (Konto 4,4 → 9,0 Mio.).
    - Nur 3 Welten: Hinweise, Bestätigung 8 × 15 offen.
+9. **Nachwuchs-Wirtschaft (Diagnose 3 × 8, ab Saison 4):** Akademie Liga 1 / 2 / 3 ≈ 796 / 410 / 177 T€ je Saison (5,2 / 7,4 / 7,5 % vom Umsatz); Eigengewächse im Kader Ø 1,3 / 1,3 / 1,1, davon unter den besten 18 nur 0,1 / 0,3 / 0,4; Gehaltsersparnis 26 / 16 / 6 T€. Ursachen: nur 4–9 % eines Jahrgangs (3–5 Talente) mit Potenzial auf Höhe des Liga-1-Kadermedians (11,7), Übernahme mit 17 bei ≈ 7,5–8 ohne Eiszeit, Abgang ohne Gegenwert. **Entscheidung Matthias (09.12., 23:34):** Lösung über ein eigenes Konzept **K-18 U23-Regel und Förderlizenz** (hohe Priorität, direkt nach T-08); in T-08 kein Eingriff am Nachwuchs.

@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-09). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-21, K-18, I-43, B-11, A-28, O-33, T-10.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-21, K-19, I-43, B-11, A-28, O-33, T-10.
 
 ## Releases
 
@@ -93,7 +93,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 
 - **T-07** Zielwerte ergänzen: Jugend, Stadion, Ruhe im Verein, Auslandsmarkt · S · A — Zielwerte für Jugend und Stadion vor T-06; Ruhe/Ausland mit K-01/K-02 *(Claude)*
 
-- **T-08** Balancing-Runde nach P-09 (Matthias 09.12.2026: geparkt, soll noch kommen): Insolvenzen 1,3 je Welt und 10 Saisons (Ziel ≤ 1; Planabweichung Tickets der Abstiegskandidaten), Vereine ohne neue Talente Liga 2 20 % (Baseline 11 %), Aufsteiger halten Liga 1/2 49/66 % (Baseline 54/68 %), Gehaltsrahmen Liga 1 nur 79 % genutzt, Polster Liga 1 22 % (Ziel ≤ 20 %); dazu Läufe starke KI und Spiel-KI aus E50, danach alten Code (Schalter P09) entfernen · M · A? ▶ — Triage erledigt; F7 Bauten und F8 Neulinge gebaut (Zweig t08-einmalgeld); als Nächstes Lauf starke KI (E50 b), dann Spiel-KI (E50 c), Aufräumen; ganz am Ende Lauf über 25 Saisons. Vermerke docs/t08-vermerke.md *(Claude)*
+- **T-08** Balancing-Runde nach P-09 (Matthias 09.12.2026: geparkt, soll noch kommen): Insolvenzen 1,3 je Welt und 10 Saisons (Ziel ≤ 1; Planabweichung Tickets der Abstiegskandidaten), Vereine ohne neue Talente Liga 2 20 % (Baseline 11 %), Aufsteiger halten Liga 1/2 49/66 % (Baseline 54/68 %), Gehaltsrahmen Liga 1 nur 79 % genutzt, Polster Liga 1 22 % (Ziel ≤ 20 %); dazu Läufe starke KI und Spiel-KI aus E50, danach alten Code (Schalter P09) entfernen · M · A? ▶ — Triage erledigt; F7, F8 gebaut, starke KI gelaufen (Zweig t08-einmalgeld); Nachwuchs-Befund → K-18 (nach T-08). Als Nächstes: Bestätigung 8 × 15 mit Engine gegen Abnahme (Laptop Matthias), dann Aufräumen (Schalter P09 inkl. F7/F8 entfernen, check:full --save), Deploy auf Wort, am Ende Lauf über 25 Saisons. Vermerke docs/t08-vermerke.md *(Claude)*
   - **O-02** Sanierungsfälle und Insolvenzen zu hoch (7,9 je Sommer; Insolvenzen fast nur Liga 3, 4,6 je 10 Saisons, steigend von ≈ 1,8 auf ≈ 7,8) · A ✗ — – (durch P-09 überholt: Abnahme Insolvenzen 1,3, Sanierungsfälle 1,3; Rest in T-08; Durchsicht nach P-09, Matthias 09.12.2026) *(Claude (Kalibrierung))*
   - **A-06** Simulationsumgebung, Reste: Prüfung „nur Gehälter“, Strategie-Hebel Ticketpreise/Kaderpolitik, Knoten im Vereins-Rechner, data/lab nach packages/sim · M · A — Prüfung „nur Gehälter“ und Strategie-Hebel in T-08 (Lauf starke KI); Umzug data/lab nach packages/sim bleibt offen (Durchsicht nach P-09, Matthias 09.12.2026) *(Claude (Kalibrierung))*
   - **A-27** Würfeltabelle der Wirtschaftssimulation neu eichen (pnpm simlab eichen, packages/sim/calibration.json): Stand 07.12.2026 (T-01, K-08), Wirtschaftsläufe mit --spiele wuerfel sollen auf aktuellem Stand der Engine rechnen · S · A ✓ — Tabelle neu geeicht (Engine-Stand 2d4a27c85c), Abgleich gewürfelt/Engine bestanden (2 Welten × 1 Saison; Spreizung der Tabelle gewürfelt etwas kleiner, beobachten); geht mit T-08 nach main *(Claude (Kalibrierung))*
@@ -105,6 +105,10 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
   - **O-31** Stärke-Drift der Welt: Weltschnitt steigt über 15 Saisons um +0,7 (alt, baseline/k13) bzw. +0,9 (P-09), Ziel ±0,2; Liga 2 +1,0 (Ziel ±0,5) steigt bis Saison 15, Liga 3 läuft ab Saison 10 in ein Plateau; Vermutung: mehr Nachwuchs und Raumausbau (Schleife S12) · M · A? — Eigenes Thema (Matthias 09.12.): Ursachen messen (Nachwuchs, Räume, Entwicklung), Plateau oder Dauertrend klären · enthält O-05 (Stärke sank nach S-01/S-02) und O-12 (Oberliga-Stärke steigt) (Durchsicht nach P-09, Matthias 09.12.2026) *(Claude)*
 
 ## Konzepte
+
+### Prio A
+
+- **K-18** U23-Regel und Förderlizenz (Matthias 09.12.2026: „will ich“, hohe Priorität, als Nächstes nach T-08): Plätze für junge deutsche Spieler auf dem Spielbericht nach Vorbild DEL (16 reguläre Feldspieler + 2 Torhüter + 3 U23) bzw. DEL2 (höchstens 15 reguläre Lizenzen, Plätze 18/19 für U21-Förderspieler); Förderlizenz: Talente unter Vertrag beim Ausbildungsverein spielen beim Kooperationspartner einer tieferen Liga (beide Richtungen). Ziel: junge Deutsche am Markt knapp und wertvoll, Akademie lohnt sich, Lücke beim Übertritt (17 → Profi) schließt sich, Strategie „nur Gehälter“ verliert ihren Reiz · L · A — Konzept-Runde mit Matthias direkt nach T-08: Regel je Liga, Kooperationen (wer mit wem, KI-Wahl), Eiszeit und Entwicklung, Markt-Segmente, Aufstellung/Spielbericht, Oberfläche Manager; danach Nachwuchs-Wirtschaft neu eichen *(Claude)*
 
 ## Ideen (noch keinem Konzept zugeordnet)
 
