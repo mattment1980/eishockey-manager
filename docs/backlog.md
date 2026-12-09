@@ -41,46 +41,31 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
   - **O-10** Kalibrierung: klarer Favorit 70 %, Überzahlquote 16,4 % knapp unter Richtwert · B — Zielwert eingefroren (Matthias 07.12.2026): +1 Stärkepunkt 64–66 %, +3: 85–88 %; Messung 66,6/65,9/65,6 % – im Spiel beobachten, Duellschärfe nicht senken *(Claude (Kalibrierung))*
   - **O-22** Liga 3: zu viele Kantersiege (10+ Tore ≈ 12 % statt ≤ 8 %), unempfindlich gegen Spielstandseffekt, Duellschärfe und Kantersieg-Bremse · B — nach dem Bestätigungslauf untersuchen (vermutlich Stärkespreizung der Oberliga-Kader); Matthias: klare Kluft in der Oberliga ist in Ordnung *(Claude (Kalibrierung))*
   - **O-24** K-08 Statistik: Schussversuche (≈ 70 je Team) und Schüsse vorbei (≈ 26) deutlich höher als in echten Ligen; Tore, Schüsse aufs Tor und Blocks im Ziel · S · B ✔ — – (Zählung ab xG 0,075: 55 Versuche/30 Schüsse je Team wie NHL-Schnitt; Matthias 07.12.2026: so lassen) *(Claude (Kalibrierung))*
-  - **O-25** Aufsteiger halten die Klasse: mit K-08 und P-06 beobachten; ggf. statt der Stufen 35/70 % niedrigere Sponsorenangebote mangels Ligahistorie · S · B — im Sichtungslauf Wirtschaft messen (promoSurvive) *(Claude (Kalibrierung))*
+  - **O-25** Aufsteiger halten die Klasse: mit K-08 und P-06 beobachten; ggf. statt der Stufen 35/70 % niedrigere Sponsorenangebote mangels Ligahistorie · S · B ✗ — – (aufgegangen in T-08 (Aufsteiger halten Liga 1/2); Durchsicht nach P-09, Matthias 09.12.2026) *(Claude (Kalibrierung))*
 
 - **T-02** Balancing Block 2: Fitness und Verletzungen · M · A ⏸ T-01 — nach T-01 starten; vorher (nach Einbau K-08) Balancing-Plan für T-02 bis T-06 auf die neue Engine umschreiben und Matthias vorlegen: Würfel-Ergebnisse neu eichen, Ausgangsmessung Verletzungen/Ermüdung neu, Zielwerte und Läufe je Block (OK Matthias 06.12.2026) *(Claude (Kalibrierung))*
   - **O-14** Verletzungen je Team +1,8 seit Tagesschritt (Vorbereitungswochen trainiert) · A — ggf. Trainingsbelastung in der Vorbereitung senken *(Claude (Kalibrierung))*
   - **O-18** Testwelt Falkenstein: auffällig wenige Verletzte, Ursache ungeklärt · C — in T-02 kurz prüfen *(Claude (Kalibrierung))*
 
-- **T-03** Balancing Block 3: Wirtschaft (Nachfrage, Überschüsse, Pleiten, Halle, Aufsteiger, Oberliga) · L · A ⏸ T-02 — nach T-02 starten *(Claude (Kalibrierung))*
-  - **O-01** Überschüsse wachsen über die Jahre (Liga 2/3 nach 10 Saisons 4–5 % statt ≈ 2 %) · A — in T-03 messen *(Claude (Kalibrierung))*
-  - **O-03** Nachfrage-Drift: Fanbasis wächst zu stark, Auslastung 93–95 % statt 82/78/72 % · A — Ursache suchen (Fanbasis bei voller Halle, Marketing, Komfort) *(Claude (Kalibrierung))*
-  - **O-04** Stadion und KI-Bauverhalten: KI übernimmt nie eine Halle, baut nie neu; Unterhalt steigt · A — AI_VENUE und VENUE.UPKEEP_SHARE prüfen *(Claude (Kalibrierung))*
-  - **O-05** Spielerstärke sinkt nach S-01/S-02 (Liga 1/2/3 −0,15/−0,20/−0,18) · A — Start-Ausstattung bzw. Unterhaltssatz prüfen *(Claude (Kalibrierung))*
-  - **O-11** Aufsteiger hält Liga 2 nur 69 % (Ziel 70–90 %), Liga 1 73 % im Ziel · A — in T-03 (Block 3d) *(Claude (Kalibrierung))*
-  - **O-12** Oberliga-Stärke steigt über 10 Saisons auf Ø 8,8 (Ziel 8,5–9, Drift ±0,5) · B — in T-03 (Block 3d) weiter beobachten *(Claude (Kalibrierung))*
-  - **O-13** Liga 1 Saisonergebnis Ø 753 → 500 T€ nach Zeit-Paket · B — in T-03 nachmessen *(Claude (Kalibrierung))*
-  - **O-15** Meistervielfalt Liga 1 sinkt (5,2 → 4,2 in 10 Saisons), Personalanteil Oberliga zu niedrig (48 %) · B — Hebel BUDGET_PLAN.PLAYOFF_CAUTION, RESERVE_* *(Claude (Kalibrierung))*
-  - **O-16** Knappheitsmarkt: Spitzen-Torhüter fast immer +60 %, ausländische Feldspieler meist −15 % · B — in T-03 mitprüfen *(Claude (Kalibrierung))*
-  - **O-17** Fansegmente: Wirkungsstärke (Nachfrage ±6 %, Dauerkarten ±25 %), Mäzen-Ausstieg · B — in T-03 mitprüfen *(Claude (Kalibrierung))*
-
-- **T-04** Balancing Block 4: Investitionen, Strategie-Vergleich arm/mittel/reich · M · A ⏸ T-03 — Lauf über Nacht; danach Entscheidung Nachwuchs-Mindestbetrag der KI (COSTS.AI_YOUTH_FLOOR, bis dahin an) *(Claude (Kalibrierung))*
-  - **A-06** Simulationsumgebung, Reste: Prüfung „nur Gehälter“, Strategie-Hebel Ticketpreise/Kaderpolitik, Knoten im Vereins-Rechner, data/lab nach packages/sim · M · A — in T-04 (Block 4) *(Claude (Kalibrierung))*
-  - **A-07** Prüfskript Strategie: All-in erhöht Gehaltsrahmen selbst, 5 %-Regel greift nicht · S · A — beim nächsten Strategie-Lauf anpassen *(Claude (Kalibrierung))*
-
-- **T-05** Balancing Block 5: Playtesting Saison + Sommer · M · A ⏸ T-04 — Matthias spielt; Eindrücke als O-Einträge *(Matthias)*
+- **T-05** Balancing Block 5: Playtesting Saison + Sommer · M · A ⏸ T-08 — Matthias spielt; Eindrücke als O-Einträge *(Matthias)*
 
 - **T-06** Balancing Block 6: Gesamtlauf aller Zielwerte (8 × 15), Deploy · M · A ⏸ T-05 — nach T-05 *(Claude (Kalibrierung))*
 
 - **T-07** Zielwerte ergänzen: Jugend, Stadion, Ruhe im Verein, Auslandsmarkt · S · A — Zielwerte für Jugend und Stadion vor T-06; Ruhe/Ausland mit K-01/K-02 *(Claude)*
 
 - **T-08** Balancing-Runde nach P-09 (Matthias 09.12.2026: geparkt, soll noch kommen): Insolvenzen 1,3 je Welt und 10 Saisons (Ziel ≤ 1; Planabweichung Tickets der Abstiegskandidaten), Vereine ohne neue Talente Liga 2 20 % (Baseline 11 %), Aufsteiger halten Liga 1/2 49/66 % (Baseline 54/68 %), Gehaltsrahmen Liga 1 nur 79 % genutzt, Polster Liga 1 22 % (Ziel ≤ 20 %); dazu Läufe starke KI und Spiel-KI aus E50, danach alten Code (Schalter P09) entfernen · M · A? ▶ — Triage erledigt; F7 Bauten und F8 Neulinge gebaut (Zweig t08-einmalgeld); als Nächstes Lauf starke KI (E50 b), dann Spiel-KI (E50 c), Aufräumen; ganz am Ende Lauf über 25 Saisons. Vermerke docs/t08-vermerke.md *(Claude)*
-  - **O-02** Sanierungsfälle und Insolvenzen zu hoch (7,9 je Sommer; Insolvenzen fast nur Liga 3, 4,6 je 10 Saisons, steigend von ≈ 1,8 auf ≈ 7,8) · A — Abnahme P-09 (8×15): Insolvenzen 1,3 je Welt und 10 Saisons, Sanierungsfälle 1,3 je Sommer – Teil der Balancing-Runde T-08 *(Claude (Kalibrierung))*
+  - **O-02** Sanierungsfälle und Insolvenzen zu hoch (7,9 je Sommer; Insolvenzen fast nur Liga 3, 4,6 je 10 Saisons, steigend von ≈ 1,8 auf ≈ 7,8) · A ✗ — – (durch P-09 überholt: Abnahme Insolvenzen 1,3, Sanierungsfälle 1,3; Rest in T-08; Durchsicht nach P-09, Matthias 09.12.2026) *(Claude (Kalibrierung))*
+  - **A-06** Simulationsumgebung, Reste: Prüfung „nur Gehälter“, Strategie-Hebel Ticketpreise/Kaderpolitik, Knoten im Vereins-Rechner, data/lab nach packages/sim · M · A — Prüfung „nur Gehälter“ und Strategie-Hebel in T-08 (Lauf starke KI); Umzug data/lab nach packages/sim bleibt offen (Durchsicht nach P-09, Matthias 09.12.2026) *(Claude (Kalibrierung))*
   - **A-27** Würfeltabelle der Wirtschaftssimulation neu eichen (pnpm simlab eichen, packages/sim/calibration.json): Stand 07.12.2026 (T-01, K-08), Wirtschaftsläufe mit --spiele wuerfel sollen auf aktuellem Stand der Engine rechnen · S · A ✓ — Tabelle neu geeicht (Engine-Stand 2d4a27c85c), Abgleich gewürfelt/Engine bestanden (2 Welten × 1 Saison; Spreizung der Tabelle gewürfelt etwas kleiner, beobachten); geht mit T-08 nach main *(Claude (Kalibrierung))*
   - **O-27** Gehaltsrahmen ×1,15 kauft in Liga 1 kaum Stärke (+0,02 bis +0,29), weil Gehälter mit der Stärke sehr steil steigen · S · A? — in der Balancing-Runde T-08 messen (P-09 online) *(Claude)*
-  - **O-28** Akademie zahlt sich in 6 Saisons nicht aus (Nachwuchs minimal +386 T€/Saison L1 ohne Stärkeverlust) · S · A? — in der Balancing-Runde T-08 messen (P-09 online) *(Claude)*
+  - **O-28** Akademie zahlt sich in 6 Saisons nicht aus (Nachwuchs minimal +386 T€/Saison L1 ohne Stärkeverlust) · S · A? ✗ — – (Jugendertrag seit P-09 als Investition bewertet; Durchsicht nach P-09, Matthias 09.12.2026) *(Claude)*
   - **O-32** Neu gegründete Vereine in Liga 3 verlieren jede Saison 100–200 T€, rutschen im ersten Jahr in Eskalationsstufe 1 und nach 2–3 Jahren ins Minus; Hauptquelle der Insolvenzen (Sichtung t08-f7-sicht: alle 5 Fälle Neulinge, ohne Bauten); widerspricht „set up for success“ (mind. 3 Jahre ohne große Probleme, Matthias 08.12.) · M · A? ✓ — F8 gebaut (Startkader in zwei Durchgängen auf 90 % des Rahmens; Jahr 1 −124 → −86 T€). Weitere Hebel (kein Aufrüsten im ersten Sommer, Planabweichung O-29) vorerst nicht (Matthias 09.12.: kann mit den Werten leben); docs/t08-vermerke.md Nr. 6 *(Claude)*
 
 ## Konzepte
 
 ### Prio A
 
-- **K-01** Ruhe im Verein (Wert 1–100: Moral, Disziplin, Markt, Fanbasis) · L · A ⏸ T-03 — klären: Treiber, Wirkungsstärke, Anzeige, Verhältnis zu Fanstimmung/Vorstand, KI gleich behandeln; beim Konzept in mehrere Pakete aufteilen (OK Matthias) *(Matthias)*
+- **K-01** Ruhe im Verein (Wert 1–100: Moral, Disziplin, Markt, Fanbasis) · L · A ⏸ T-08 — klären: Treiber, Wirkungsstärke, Anzeige, Verhältnis zu Fanstimmung/Vorstand, KI gleich behandeln; beim Konzept in mehrere Pakete aufteilen (OK Matthias) *(Matthias)*
   - **I-06** Mäzen-Events (seltene Wünsche, Laune des Mäzens) · M · A — mit K-01 konzipieren (Mäzen als Treiber für Ruhe/Unruhe) *(Matthias)*
   - **I-07** Spieler-Beziehungen und Events: versteckte Werte für Konflikte oder Harmonie mit Trainer, Vorstand, Fans, Mitspielern; daraus Zufallsereignisse und planbare Aktivitäten (Heimweh, Kabinenzoff, Formkrise …) · L · A — mit K-01 konzipieren; auf vorhandenen versteckten Werten (Professionalität, Anpassung) und Charakterzügen (Hitzkopf, Diva, Leader …) aufbauen *(Matthias)*
   - **I-21** Entwicklung der Charakterzüge (Züge verändern sich durch Konflikte oder Harmonie) · A — mit K-01 und I-07 konzipieren *(Matthias)*
@@ -107,11 +92,11 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 
 | Kennung | Titel | Prio | Größe | Status | Nächster Schritt | Wer | Blockiert | alt |
 |---|---|---|---|---|---|---|---|---|
-| I-04 | Mali relativ zur Liga verschärfen (Raum weit unter Ligaschnitt) | B | S–M | neu | bei Paketplanung nach T-03 einordnen | Matthias |  | S-25 |
-| I-05 | Vertragsgespräche mit Staff ausbauen, Ersatzlizenz bei Langzeitverletzung | B | M | neu | bei Paketplanung nach T-03 einordnen | Matthias |  | S-04 |
-| I-08 | Zuschauer und Stimmung im Live-Ticker (dabei LiveMatch zerlegen) | B | M | neu | bei Paketplanung nach T-03 einordnen | Matthias |  | L-04 |
-| I-09 | Sponsoren mit Bedingungen | B | M | neu | bei Paketplanung nach T-03 einordnen | Matthias |  | W-06 |
-| I-11 | Grafik: Wappen-Upload, Trikot-Vorlagen, Porträts in Listen, Sommerpause-Seiten, Datenwerkstatt | B | M | neu | bei Paketplanung nach T-03 einordnen | Matthias |  | G-04 |
+| I-04 | Mali relativ zur Liga verschärfen (Raum weit unter Ligaschnitt) | B | S–M | neu | bei Paketplanung nach T-08 einordnen | Matthias |  | S-25 |
+| I-05 | Vertragsgespräche mit Staff ausbauen, Ersatzlizenz bei Langzeitverletzung | B | M | neu | bei Paketplanung nach T-08 einordnen | Matthias |  | S-04 |
+| I-08 | Zuschauer und Stimmung im Live-Ticker (dabei LiveMatch zerlegen) | B | M | neu | bei Paketplanung nach T-08 einordnen | Matthias |  | L-04 |
+| I-09 | Sponsoren mit Bedingungen | B | M | neu | bei Paketplanung nach T-08 einordnen | Matthias |  | W-06 |
+| I-11 | Grafik: Wappen-Upload, Trikot-Vorlagen, Porträts in Listen, Sommerpause-Seiten, Datenwerkstatt | B | M | neu | bei Paketplanung nach T-08 einordnen | Matthias |  | G-04 |
 | I-30 | Große Strafen im Spiel: 5-Minuten-Strafen, Spieldauer-Disziplinarstrafen (5 + Spieldauer), Sperren für Folgespiele; zusammen mit Verletzungen im Spiel | B |  | neu | bei Gelegenheit mit Verletzungen im Spiel als Konzept angehen (nach K-08) | Matthias |  |  |
 | I-34 | Exit-Gespräche: Saisonstatistik des Spielers im Gespräch (Punkte, +/-, Corsi, Notenschnitt …) und Selbsteinschätzung des Spielers (Diva sieht sich besser, Talent mit mittelmäßiger Saison erwartet mehr von sich); je besser die Antwort die Selbsteinschätzung trifft, desto mehr Motivation, sonst Demotivation | B? | M | neu | Triage mit Matthias; dann Konzept (Selbsteinschätzung aus Leistung, Potenzial und Charakterzügen; Wirkung auf Moral; Anzeige der Statistik) | Matthias |  |  |
 
@@ -156,7 +141,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 
 | Kennung | Titel | Prio | Größe | Status | Nächster Schritt | Wer | Blockiert | alt |
 |---|---|---|---|---|---|---|---|---|
-| O-31 | Stärke-Drift der Welt: Weltschnitt steigt über 15 Saisons um +0,7 (alt, baseline/k13) bzw. +0,9 (P-09), Ziel ±0,2; Liga 2 +1,0 (Ziel ±0,5) steigt bis Saison 15, Liga 3 läuft ab Saison 10 in ein Plateau; Vermutung: mehr Nachwuchs und Raumausbau (Schleife S12) | A? | M | neu | Eigenes Thema (Matthias 09.12.): Ursachen messen (Nachwuchs, Räume, Entwicklung), Plateau oder Dauertrend klären | Claude |  |  |
+| O-31 | Stärke-Drift der Welt: Weltschnitt steigt über 15 Saisons um +0,7 (alt, baseline/k13) bzw. +0,9 (P-09), Ziel ±0,2; Liga 2 +1,0 (Ziel ±0,5) steigt bis Saison 15, Liga 3 läuft ab Saison 10 in ein Plateau; Vermutung: mehr Nachwuchs und Raumausbau (Schleife S12) | A? | M | neu | Eigenes Thema (Matthias 09.12.): Ursachen messen (Nachwuchs, Räume, Entwicklung), Plateau oder Dauertrend klären · enthält O-05 (Stärke sank nach S-01/S-02) und O-12 (Oberliga-Stärke steigt) (Durchsicht nach P-09, Matthias 09.12.2026) | Claude |  |  |
 
 ## Wartet auf Matthias
 
