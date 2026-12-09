@@ -1,4 +1,4 @@
-import type { World, Club, ClubSummer } from '@ehm/schema';
+import type { World, ClubSummer } from '@ehm/schema';
 import { summerOf, setSummer } from './summerState.ts';
 import { hash01 } from './calendar.ts';
 import { businessManager } from './sponsors/index.ts';
@@ -6,7 +6,6 @@ import { bookExpense } from './economy.ts';
 import { humanClub } from './managers.ts';
 import { compOf, nextLeagueOf } from './leagues.ts';
 import { BOARD } from './config/board.ts';
-import { P09 } from './config/p09.ts';
 import { updateClub, clubOf } from './update.ts';
 
 /**
@@ -40,7 +39,7 @@ const upd = (world: World, clubId: string, f: (b: ClubSummer['board']) => ClubSu
 export function boardPackages(world: World, clubId: string): BoardPackage[] {
   const club = clubOf(world, clubId)!;
   // P-09 E8/E36: „Angriff“ nur mit echtem Geld – das Konto liegt über der Obergrenze des Korridors (Ziel-Polster), kein Zuschuss der Gesellschafter
-  if (P09.B4 && club.lead) return PACKAGES.filter((p) => p.id !== 'attack' || (club.boardConfidence >= BOARD.AMBITION_FROM && club.finances.balance > club.lead!.upper)).map((p) => ({ ...p, grantShare: 0, text: p.id === 'attack' ? 'Der Vorstand gibt Geld über dem Polster frei – dafür soll es eine Runde weiter gehen.' : p.text }));
+  if (club.lead) return PACKAGES.filter((p) => p.id !== 'attack' || (club.boardConfidence >= BOARD.AMBITION_FROM && club.finances.balance > club.lead!.upper)).map((p) => ({ ...p, grantShare: 0, text: p.id === 'attack' ? 'Der Vorstand gibt Geld über dem Polster frei – dafür soll es eine Runde weiter gehen.' : p.text }));
   return PACKAGES.filter((p) => p.id !== 'attack' || club.boardConfidence >= BOARD.AMBITION_FROM);
 }
 
@@ -70,7 +69,7 @@ export function negotiateBoard(world: World, clubId: string): World {
   const won = hash01(`vorstand:${world.season}:${clubId}`) < chance;
   if (won) {
     // P-09 E36: Die Nachverhandlung gibt eine Erlaubnis (mehr Rahmen aus eigenem Geld), kein Geld der Gesellschafter
-    if (P09.B0) return upd(world, clubId, (x) => ({ ...x, negotiated: 'won', salaryFactor: Math.round((x.salaryFactor + 0.05) * 100) / 100, outcome: 'Der Vorstand lenkt ein: 5 % mehr Gehaltsrahmen – bezahlen musst du ihn aus eigenem Geld.' }));
+    return upd(world, clubId, (x) => ({ ...x, negotiated: 'won', salaryFactor: Math.round((x.salaryFactor + 0.05) * 100) / 100, outcome: 'Der Vorstand lenkt ein: 5 % mehr Gehaltsrahmen – bezahlen musst du ihn aus eigenem Geld.' }));
     const extra = Math.round((club.finances.salaryBudget * 0.05) / 10_000) * 10_000;
     return upd(world, clubId, (x) => ({ ...x, negotiated: 'won', salaryFactor: Math.round((x.salaryFactor + 0.05) * 100) / 100, grant: x.grant + extra, outcome: `Der Vorstand lenkt ein: 5 % mehr Gehaltsrahmen, die Gesellschafter legen ${Math.round(extra / 1000)} T€ dazu.` }));
   }
@@ -90,8 +89,6 @@ export function boardDefaults(world: World): World {
   if (!summerOf(w, h.id).board.vacation) w = setVacation(w, h.id, 'rest');
   return w;
 }
-
-
 
 /** Saisonwechsel: Gehaltsrahmen, Ziel, Zuschuss (mit dem Sommer-Zustand von vorher) */
 export function applyBoardMeeting(world: World, board: ClubSummer['board'] | undefined, clubId: string): World {

@@ -1,5 +1,5 @@
 import type { Player } from '@ehm/schema';
-import { playerView, ageOn, overall, regularTable, compOf, rosterOf, boardCharacter, patienceLabel, riskLabel, GUIDE_LABEL, CONFIG } from '@ehm/core';
+import { playerView, ageOn, overall, regularTable, compOf, rosterOf, boardCharacter, patienceLabel, riskLabel, GUIDE_LABEL } from '@ehm/core';
 import type { Club } from '@ehm/schema';
 
 /** P-09 E29d: Charakter des Vorstands und aktuelle Ausrichtung in Worten (Vereinsprofil) */
@@ -45,7 +45,7 @@ export function ClubSheet({ clubId, onClose }: { clubId: string; onClose: () => 
         <div>
           <h2>{c.name}</h2>
           <div className="muted small">{PROFILE_LABEL[c.profile]} · {c.arena.name} ({c.arena.capacity.toLocaleString('de-DE')} Plätze){head ? ` · Trainer ${head.firstName} ${head.lastName}` : ''}</div>
-          {CONFIG.P09.B2 && <div className="muted small">{orientation(c)}</div>}
+          {<div className="muted small">{orientation(c)}</div>}
           {row && row.gp > 0 && <div className="small">{place}. Platz · {row.pts} Punkte aus {row.gp} Spielen · Tore {row.gf}:{row.ga}</div>}
           {comp && <FormStrip comp={comp} clubId={c.id} />}
         </div>

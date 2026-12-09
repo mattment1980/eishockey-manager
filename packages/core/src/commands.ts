@@ -7,7 +7,6 @@ import type { ClubBusiness, ClubStadium, Matchplan, StandValues, TerminPlan, Tra
 import { bizOf } from './business/effects.ts';
 import { updateClub } from './update.ts';
 import { changePrices } from './stadium/prices.ts';
-import { P09 } from './config/p09.ts';
 import { OFFSEASON_PHASES } from './offseason.ts';
 import { stadiumMonth } from './stadium/planning.ts';
 import { autoDecide } from './sponsors/negotiate.ts';
@@ -60,7 +59,7 @@ export function setSponsorPolicy(w: World, clubId: ClubId, patch: { delegate?: b
  * frei in der Sommerpause vor dem Saisonwechsel und danach bis zum Dauerkartenverkauf.
  */
 export function ticketPricesLocked(w: World, clubId: ClubId): boolean {
-  if (!P09.B1) return false;
+  
   const club = w.clubs.find((c) => c.id === clubId);
   if (!club || club.stadium.seasonTickets.season !== w.season) return false;
   const summer = w.offseason ? !OFFSEASON_PHASES[w.offseason.phase]?.newSeason : w.competitions.length > 0 && w.competitions.every((c) => c.finished);

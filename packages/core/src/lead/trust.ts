@@ -6,7 +6,6 @@
 import type { Club, News, World } from '@ehm/schema';
 import { LEAD } from '../config/lead.ts';
 import { PLAN } from '../config/economy.ts';
-import { P09 } from '../config/p09.ts';
 import { hash01 } from '../calendar.ts';
 import { fanBaseline } from '../stadium/catchment.ts';
 import { boardCharacter } from './character.ts';
@@ -110,7 +109,7 @@ export function leadReview(world: World, club: Club, level: number, placeInLeagu
 
 /** Monatlich: Zurücksetzer (E31, E33) – nur KI-Vereine ohne Geldgeber (Tradition, Ausbildung, Aufsteiger); Meldung „Wechsel an der Vereinsspitze“ */
 export function trustResetMonth(world: World): World {
-  if (!P09.B4) return world;
+  
   const news: News[] = [];
   const clubs = world.clubs.map((c) => {
     if (!c.lead || !c.matchplan) return c;

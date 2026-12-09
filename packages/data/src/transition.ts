@@ -10,8 +10,8 @@ import { IMPORT_ORIGINS } from './names.ts';
 import { newcomerAcademy } from './academy.ts';
 import { posGroup } from '@ehm/core';
 import { isHuman, humanClubIds, aiRoomsOnLeagueChange, newcomerLead } from '@ehm/core';
-const P09B2 = () => CONFIG.P09.B2;
-const P09B3 = () => CONFIG.P09.B3;
+const P09B2 = () => true;
+const P09B3 = () => true;
 import { updateClub, updatePlayer, addNews } from '@ehm/core';
 
 const group = posGroup;
@@ -285,7 +285,7 @@ function applyLeagueMoves(t: Transition, w0: World): World {
     const made = newcomerClub(w, gen, rng, n.league, n.region);
     w = made.world;
     // P-09 E30: Startpolster in Höhe des eigenen Korridors bei der ersten Saisonplanung
-    if (P09B2()) w = { ...w, clubs: w.clubs.map((c) => (c.id === made.club.id ? { ...c, lead: newcomerLead(next) } : c)) };
+    w = { ...w, clubs: w.clubs.map((c) => (c.id === made.club.id ? { ...c, lead: newcomerLead(next) } : c)) };
     say(`Neu dabei: ${made.club.name} steigt aus der Regionalliga in die ${n.league.name} auf.`, false);
   }
   if (lg.newcomers.length || lg.moves.length) w = ensureStadium(w);
@@ -428,7 +428,9 @@ function startNewSeason(t: Transition, w: World): World {
   // Neue Vereine aus der Regionalliga: Startverträge in ihren Gehaltsrahmen einpassen (wie beim Weltaufbau)
   const newClubs = new Set(w.clubs.filter((c) => !world.clubs.some((x) => x.id === c.id)).map((c) => c.id));
   const started = beginSeason(w, w.seed + next);
-  const fitted0 = newClubs.size ? fitClubsToMoney(started, newClubs) : started;
+  // T-08 F8 (O-32): Neulinge wie beim Weltaufbau in zwei Durchgängen (nach dem ersten ändert sich mit der Stärke die Planung) und mit
+  // Luft zum Rahmen (`SALARY.NEWCOMER_FIT_SHARE`) – ein einzelner Durchgang landete bei 108–113 % des Rahmens
+  const fitted0 = !newClubs.size ? started : fitClubsToMoney(fitClubsToMoney(started, newClubs, CONFIG.SALARY.NEWCOMER_FIT_SHARE), newClubs, CONFIG.SALARY.NEWCOMER_FIT_SHARE);
   // P-08 (Matthias 07.12.2026, Ausgabenmanagement unten): mit dem Rahmen der neuen Saison das Personal anpassen
   const fitted = fillRosters(t, shedToFrame(t, fitted0), 'post');
   // P-08: Gehälter entstehen monatlich auf dem Gehaltsmarkt (market/pricing.ts) – kein Preis-Index je Liga, kein Knappheitsfenster mehr
@@ -461,7 +463,7 @@ function shedToFrame(t: Transition, w0: World): World {
     if (!club0.matchplan || human.has(club0.id) || club0.controller.type !== 'ai' || !notlage(club0)) continue;
     const frame = club0.finances.salaryBudget;
     // P-09 F1: Notlage nur aus dem Abstieg (Konto noch nicht im Minus) – erzwungen, volle Abfindung, Rufschaden
-    const forced = P09B3() && CONFIG.P09.F1 && !(club0.finances.balance < 0 && (!!club0.finances.restructuring || (club0.lead?.stage ?? 0) >= 3));
+    const forced = P09B3() && !(club0.finances.balance < 0 && (!!club0.finances.restructuring || (club0.lead?.stage ?? 0) >= 3));
     const total = (x: World) => { const p = payrollOf(x, club0.id); return p.players + p.perks + p.staff; };
     let changed = false;
     for (let k = 0; k < AI_MONEY.SHED_MAX && total(w) > frame; k++) {
@@ -600,11 +602,11 @@ function summerUpgrades(world: World, club: Club, rules: ReturnType<typeof rules
     const { p: pick, terms } = cands[Math.min(cands.length - 1, rng.int(0, 1))];
     if (full) {
       // P-09 F4: Neuzugänge der neuen Saison (Vorverträge) werden nicht gleich wieder abgegeben – mit F5 sinkt ihr Gehalt und schafft Rahmen
-      const fresh = (p: Player) => CONFIG.P09.F4 && (p.contract?.fromSeason ?? 0) >= next;
+      const fresh = (p: Player) => (p.contract?.fromSeason ?? 0) >= next;
       const out = roster.filter((p) => group(p.position) === group(pick.position) && !fresh(p)).sort((a, b) => overall(a) - overall(b))[0];
-      const fee = (x: Player) => (CONFIG.P09.F6 ? forcedReleaseFee(w, x) : releaseFee(w, x));
+      const fee = (x: Player) => (forcedReleaseFee(w, x));
       if (!out || contractCost(terms) + fee(out) > room) break;
-      w = CONFIG.P09.F6 ? summerSwapRelease(w, club.id, out.id) : releasePlayer(w, club.id, out.id);
+      w = summerSwapRelease(w, club.id, out.id);
     }
     const contract = makeContract({ clubId: club.id, salary: terms.salary, untilSeason: next + terms.years - 1, role: terms.role, perks: terms.perks, clauses: terms.clauses, fromSeason: next });
     w = updatePlayer(w, pick.id, (p) => ({ ...p, contract }));

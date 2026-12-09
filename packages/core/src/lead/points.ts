@@ -4,7 +4,6 @@
  * Mäzen) – die Härte des schlechten Falls (Boden) bleibt für die Saison fest (E40c). Die Vorplanung liest `prePlanning`.
  */
 import type { Club, World } from '@ehm/schema';
-import { P09 } from '../config/p09.ts';
 import { deriveGuide } from './squad.ts';
 import { structuralRisk } from './stress.ts';
 
@@ -23,7 +22,7 @@ export function replanGuide(club: Club, payroll: number): Club {
 
 /** Täglich: fällige Herbst- und Winterprüfungen (`payroll` = Personalkosten je Verein, aus economy.ts) */
 export function leadPoints(world: World, payroll: (clubId: string) => number): World {
-  if (!P09.B3) return world;
+  
   let changed = false;
   const clubs = world.clubs.map((c) => {
     const L = c.lead, d = L?.dates;

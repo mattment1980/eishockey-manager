@@ -136,7 +136,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
           // P-09: Planung der Vereinsführung (Kontostand geplant, Korridor, Stufe, Saisonziel)
           lead: c.lead ? { planEnd: c.lead.planEnd, lower: c.lead.lower, upper: c.lead.upper, path: c.lead.path, stage: c.lead.stage, oneOff: c.lead.oneOff, goal: c.seasonGoal } : null,
           // P-06: Transfersperre in der Saison, Jugend unter dem Mindestbetrag (keine neuen Talente), Mäzen
-          frozen: frozenIds.has(c.id), youthLow: CONFIG.COSTS.YOUTH_GATE && ((CONFIG.P09.B2 && c.lead ? c.lead.stage >= 3 : c.finances.balance < 0) || youthBelowMinimum(c, w.season)), revenue: revenueOf(c),
+          frozen: frozenIds.has(c.id), youthLow: CONFIG.COSTS.YOUTH_GATE && ((c.lead ? c.lead.stage >= 3 : c.finances.balance < 0) || youthBelowMinimum(c, w.season)), revenue: revenueOf(c),
           patron: c.profile === 'patron' ? { wealth: patronWealth(c), grant: c.backer.grant, asks: (c.backer.asks ?? []).filter((a) => a.date >= `${seasonNo}-08-01`).length, gone: !!c.backer.gone && !patronGone0.has(c.id) } : null });
       }
       const g = L[lv];

@@ -1,9 +1,9 @@
 import { comp } from './helpers.ts';
 /** Tests: Markt, Verträge, Saisonwechsel */
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { CONFIG } from '@ehm/core';
+import { describe, it, expect } from 'vitest';
+
 import { generateWorld, seasonTransition } from '@ehm/data';
-import { playDays, submitOffer, expectedSalary, expectedRole, availability, playDay as playOne, marketSalary, marketPrice, salaryMarketMonth, nextPrices, priceAt, segKey, segmentOf, BANDS, FAMILIES, SALARY_MARKET, recordDeal, recordOffer, standardTerms, ageOn, aiRosterTrim, TARGET as KADER_ZIEL, releaseFee, releasePlayer, monthsLeft, aiCostCuts, contractCost, AI_MONEY, posGroup } from '@ehm/core';
+import { submitOffer, expectedSalary, expectedRole, availability, playDay as playOne, marketSalary, marketPrice, salaryMarketMonth, nextPrices, priceAt, segKey, segmentOf, BANDS, FAMILIES, SALARY_MARKET, recordDeal, recordOffer, standardTerms, ageOn, releaseFee, releasePlayer, monthsLeft, contractCost, AI_MONEY } from '@ehm/core';
 import { NO_PERKS } from '@ehm/schema';
 import { aiSeason, humanSeason, human60 } from './fixtures.ts';
 
@@ -192,11 +192,8 @@ describe('Meldung zur Entscheidung (S-14)', () => {
   });
 });
 
-describe('Vereinslose und Notbremse (S-17, W-10)', () => {
-  // alte Regeln (W-07, W-10, Notbremse) – mit P-09 Baustein 2 ersetzt durch Korridor und Eskalation; geprüft mit Schalter „alt“
-  beforeEach(() => { CONFIG.P09.B2 = false; });
-  afterEach(() => { CONFIG.P09.B2 = true; });
-  it('Vertragsauflösung: Abfindung = Anteil der Restkosten; Notbremse hält die Mindestbesetzung', () => {
+describe('Vertragsauflösung (S-17)', () => {
+  it('Vertragsauflösung: Abfindung = Anteil der Restkosten', () => {
     const w = human60();
     const club = w.clubs.find((c) => c.controller.type === 'ai' && c.matchplan)!;
     const p = w.players.find((x) => x.contract?.clubId === club.id && !x.nextContract)!;
@@ -205,39 +202,7 @@ describe('Vereinslose und Notbremse (S-17, W-10)', () => {
     const r = releasePlayer(w, club.id, p.id);
     expect(r.players.find((x) => x.id === p.id)!.contract).toBeNull();
     expect(r.clubs.find((c) => c.id === club.id)!.finances.balance).toBe(club.finances.balance - fee);
-    // tief im Minus: höchstens CUT_MAX Auflösungen je Monat, Mindestbesetzung bleibt
-    const poor = { ...w, date: '2027-12-01', clubs: w.clubs.map((c) => (c.id === club.id ? { ...c, finances: { ...c.finances, balance: -20_000_000 } } : c)) };
-    const cut = aiCostCuts(poor);
-    const before = poor.players.filter((x) => x.contract?.clubId === club.id);
-    const after = cut.players.filter((x) => x.contract?.clubId === club.id);
-    expect(before.length - after.length).toBeGreaterThan(0);
-    expect(before.length - after.length).toBeLessThanOrEqual(AI_MONEY.CUT_MAX);
-    for (const g of ['F', 'D', 'G'] as const) expect(after.filter((x) => posGroup(x.position) === g).length).toBeGreaterThanOrEqual(Math.min(AI_MONEY.CUT_KEEP[g], before.filter((x) => posGroup(x.position) === g).length));
-    // Sommer: keine Notbremse
-    // Rahmen nicht überzogen (die Testwelt ist mit den P-09-Regeln geplant, der Rahmen dort ein anderer)
-    const summer = { ...poor, date: '2028-06-01', clubs: poor.clubs.map((c) => ({ ...c, finances: { ...c.finances, salaryBudget: 1e9 } })) };
-    expect(aiCostCuts(summer)).toBe(summer);
+    // Notbremse in der Krise: seit P-09 über die Eskalation (Notausgang ab Stufe 3) – Tests in p09.test.ts
   });
 
-  it('Tausch bei vollem Kader (W-13): über ROSTER_CAP löst die KI den Schwächsten einer Gruppe über ihrem Ziel auf', () => {
-    const w = human60();
-    const club = w.clubs.find((c) => c.controller.type === 'ai' && c.matchplan)!;
-    // wie aiRosterTrim: wer schon woanders unterschrieben hat, zählt nicht
-    const stays = (p: typeof w.players[number]) => p.contract?.clubId === club.id && !(p.nextContract && p.nextContract.clubId !== club.id);
-    const mine = () => w.players.filter(stays);
-    const free = w.players.filter((p) => !p.contract && !p.nextContract && p.position !== 'G');
-    const need = AI_MONEY.ROSTER_CAP + 1 - mine().length;
-    const add = new Set(free.slice(0, Math.max(0, need)).map((p) => p.id));
-    const contract = mine()[0].contract!;
-    const full = { ...w, players: w.players.map((p) => (add.has(p.id) ? { ...p, contract: { ...contract, promises: [] } } : p)) };
-    const before = full.players.filter(stays);
-    expect(before.length).toBe(AI_MONEY.ROSTER_CAP + 1);
-    const t = aiRosterTrim(full);
-    const after = t.players.filter(stays);
-    expect(after.length).toBe(AI_MONEY.ROSTER_CAP);
-    const gone = before.find((p) => !after.some((x) => x.id === p.id))!;
-    const g = posGroup(gone.position);
-    expect(before.filter((p) => posGroup(p.position) === g).length).toBeGreaterThan(KADER_ZIEL[g]);
-    expect(t.clubs.find((c) => c.id === club.id)!.finances.balance).toBeLessThan(club.finances.balance);
-  });
 });

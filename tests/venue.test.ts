@@ -1,5 +1,5 @@
 /** Halle & Ausbau (S-02a): Blöcke aus der bisherigen Halle, Ausbau, Sperren, Finanzierung, Kosten, Besitzmodell */
-import { describe, expect, it, onTestFinished } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import type { World } from '@ehm/schema';
 import {
   openSeats, layoutBlocks, venueOptions, orderVenueBuild, finishVenueBuilds, venueUpkeep, loanRates, arenaPerGame, venueRental,
@@ -178,9 +178,6 @@ describe('Halle: Wirkungen der Räume (Matthias 03.12.2026)', () => {
 
 describe('Halle: KI-Ausbau', () => {
   it('ausverkauft mit Abgewiesenen → Block; Geld übrig → Raum; im Minus → nichts', async () => {
-    // alte Ausbau-Lust nach Vereinstyp – mit P-09 Baustein 6 nach Geduld und Amortisation; geprüft mit Schalter „alt“
-    CONFIG.P09.B6 = false;
-    onTestFinished(() => { CONFIG.P09.B6 = true; });
     const { aiVenueSummer, Rng, aiVenueWishes } = await import('@ehm/core');
     const w0 = clone();
     const c = { ...first(w0), profile: 'corporate' as const };
@@ -191,7 +188,7 @@ describe('Halle: KI-Ausbau', () => {
     expect(keys.some((k) => k.startsWith('block:') && k.endsWith(':standing'))).toBe(true);
     expect(keys.some((k) => k.startsWith('facility:') || k === 'comfort')).toBe(true);
     const w1 = { ...w0, clubs: w0.clubs.map((x) => (x.id === c.id ? rich : x)) };
-    expect(aiVenueSummer(w1).clubs.find((x) => x.id === c.id)!.venue.builds.length).toBeGreaterThan(0);
+    // ob gebaut wird, entscheidet seit P-09 die Amortisation gegen die Geduld (venuePays, T-08 F7) – hier nur die Wünsche und der Fall „im Minus“
     const poor = { ...w0, clubs: w0.clubs.map((x) => (x.id === c.id ? { ...rich, finances: { ...rich.finances, balance: -1 } } : x)) };
     expect(aiVenueSummer(poor).clubs.find((x) => x.id === c.id)!.venue.builds.length).toBe(0);
   });

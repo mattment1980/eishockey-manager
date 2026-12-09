@@ -1,6 +1,6 @@
 # Übergabe – Einstieg für jede Sitzung
 
-Stand: 09.12.2026 · online inkl. P-09 KI-Vereinsführung (09.12.) · `SCHEMA_VERSION` 32 · Rücksprungpunkte je Eintrag im `CHANGELOG.md`
+Stand: 10.12.2026 · online inkl. P-09 KI-Vereinsführung (09.12.) und T-08 · `SCHEMA_VERSION` 32 · Rücksprungpunkte je Eintrag im `CHANGELOG.md`
 
 Nur Stand, nächste Schritte und Wegweiser; alles Weitere in den verlinkten Dateien.
 
@@ -8,14 +8,15 @@ Nur Stand, nächste Schritte und Wegweiser; alles Weitere in den verlinkten Date
 
 - **Spiel:** „Pro Hockey Manager“ – browserbasierter Eishockey-Manager nach deutschem Vorbild (Fantasienamen), Einzelspieler, Simulation im Gerät
 - **Repo:** https://github.com/mattment1980/eishockey-manager · **Live:** GitHub Pages, Deploy automatisch bei Push auf `main` (nicht bei reinen Doku-Änderungen)
-- **Technik:** TypeScript-Monorepo (pnpm), Zod-Schemas, React + Vite, Simulation im Web Worker, Spielstand in IndexedDB, Vitest, deterministischer Zufall
+- **Technik:** TypeScript-Monorepo (pnpm), Zod, React + Vite, Web Worker, IndexedDB, Vitest, deterministischer Zufall
 
 ## Nächste Schritte
 
 Maßgeblich ist `docs/backlog.csv` (Übersicht `docs/backlog.md`, Regeln in `CLAUDE.md`); wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-- **P-09 online (09.12.):** KI-Vereinsführung (Regeln `docs/ki-vereinsfuehrung.md`, Bauentscheidungen und Abnahme `docs/p09-bauvermerke.md`); Schalter je Baustein in `config/p09.ts`, Rücksprung `baseline/k13`.
-- **Next:** Balancing-Runde T-08 (Insolvenzen, Nachwuchs Liga 2, Aufsteiger, Rahmen Liga 1; danach alten P-09-Code entfernen), Stärke-Drift O-31; danach K-16, K-11.
+- **P-09 online (09.12.):** KI-Vereinsführung (`docs/ki-vereinsfuehrung.md`, Abnahme `docs/p09-bauvermerke.md`), Rücksprung `baseline/k13`.
+- **T-08 (10.12.):** Balancing nach P-09, alter Code entfernt; Vermerke `docs/t08-vermerke.md`.
+- **Next:** K-18 U23-Regel und Förderlizenz (Projekt `k18-start-briefing.md`), dann Nachtlauf (8 × 15 Engine, Strategie, 25 Saisons) mit den offenen Punkten aus T-08; O-31; K-16, K-11.
 - Während der Entwicklung keine Migrationen (siehe `CLAUDE.md`). Offen aus S-01/S-02: Bilder (A-03, A-04).
 
 ## Wegweiser

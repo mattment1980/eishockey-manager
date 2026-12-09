@@ -77,6 +77,9 @@ export const SALARY = {
    *  W-12 (01.12.2026) 0,95 → 0,99, dazu Nebenleistungen und zweiter Durchgang: Startkader 108–113 % → 96–98 % des Rahmens;
    *  Startstärke Liga 1/2/3 ≈ −0,15/−0,35/−0,4. Spanne 0,9–1 */
   FIT_SHARE: 0.99,
+  /** T-08 F8 (O-32, Matthias 09.12.2026): Neulinge in Liga 3 starten mit Luft zum Rahmen – Kader kostet diesen Anteil (zwei Durchgänge).
+   *  Vorher ein Durchgang mit FIT_SHARE: 110 % (Jahr 1) bis 131 % (Jahr 3) des Rahmens, Dauerminus, Hauptquelle der Insolvenzen. Spanne 0,85–0,99 */
+  NEWCOMER_FIT_SHARE: 0.9,
   /** Ligavertrag als Standard in Liga 1 (Entscheidung Matthias 30.11.2026): Spieler ab diesem Gehaltsniveau nach Stärke (1 = Liga-2-Niveau) bekommen einen Vertrag, der nur in Liga 1 gilt */
   LEAGUE_CLAUSE_FROM: 1.3,
   /** Abstiegsgefahr: ab diesem Monat der Saison (2 = Februar) auf den letzten DANGER_PLACES Plätzen → neue Verträge nur als Ligavertrag */

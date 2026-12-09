@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { Player } from '@ehm/schema';
-import { marketPlayers, marketInfo, playerView, ageOn, formatDate, availability, regionOf, perceivedDemand, marketTrendWords, CONFIG, REGIONS, REGION_LABEL, type Region, compOf, leaguesByLevel, leagueShort } from '@ehm/core';
+import { marketPlayers, marketInfo, playerView, ageOn, formatDate, availability, regionOf, perceivedDemand, marketTrendWords, REGIONS, REGION_LABEL, type Region, compOf, leaguesByLevel, leagueShort } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { KnowledgeDots } from '../../components/KnowledgeDots.tsx';
 import { OverallBadge, viewSortValue as sortValue } from '../../components/Badges.tsx';
@@ -48,7 +48,7 @@ export function Market() {
   const myOffers = useMemo(() => new Set(world.market.offers.filter((o) => o.clubId === clubId && o.status === 'open').map((o) => o.playerId)), [world, clubId]);
   const leagueOf = useMemo(() => new Map(world.clubs.map((c) => [c.id, c.leagueId])), [world]);
   // K-12: Markttrend in Worten (Sportdirektor), einmal je Monat bzw. Preisstand berechnet
-  const trend = useMemo(() => (CONFIG.P09.B5 ? marketTrendWords(world, clubId) : ""), [world.market.salaryPrices, world.date.slice(0, 7), clubId]); // eslint-disable-line react-hooks/exhaustive-deps
+  const trend = useMemo(() => marketTrendWords(world, clubId), [world.market.salaryPrices, world.date.slice(0, 7), clubId]); // eslint-disable-line react-hooks/exhaustive-deps
   const available = useMemo(() => new Set(clubId ? marketPlayers(world, clubId).map((p) => p.id) : []), [world, clubId]);
   /** Spieler eines Baumknotens (ohne eigene Spieler) */
   const inNode = (p: Player, n: Node): boolean => {
@@ -160,7 +160,7 @@ export function Market() {
       </aside>
     <div className="stack">
       <h3 className="market-title">{nodeLabel(node)}</h3>
-      {CONFIG.P09.B5 && <p className="small muted" data-tour="market-trend" data-tip="Einschätzung des Sportdirektors – je besser er ist, desto verlässlicher">{trend}</p>}
+      {<p className="small muted" data-tour="market-trend" data-tip="Einschätzung des Sportdirektors – je besser er ist, desto verlässlicher">{trend}</p>}
       <p className="muted small">{phase}</p>
       <QuickFilters f={f} setF={setF}>
         {node.k !== 'available' && <button className={onlyAvailable ? 'on' : ''} onClick={() => setOnlyAvailable((x) => !x)} data-tip="Nur Spieler, um die du gerade bieten kannst">Nur verhandelbar</button>}

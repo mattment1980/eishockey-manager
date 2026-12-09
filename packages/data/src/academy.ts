@@ -4,7 +4,6 @@
  * KI-Vereine (Teamstärken, Ausbau, Übernahmen). Regeln in `core/academy.ts`, Ligen `core/youthLeague.ts`.
  */
 import { policyOf, clubOf, boardCharacter } from '@ehm/core';
-const P09 = CONFIG.P09;
 import type { Club, News, Player, Position, TeamStrength, TraitId, World, YouthTeam } from '@ehm/schema';
 import { HousingSchema } from '@ehm/schema';
 import {
@@ -94,7 +93,6 @@ export function ensureHumanYouth(world: World, clubId: string): World {
 }
 
 // ── Top-Talente der KI-Vereine (S-01b Teil 2) ──────────────────────────────
-
 
 /**
  * KI-Vereine aller Ligen (sobald es einen Manager-Verein gibt): je Verein POACH.TOP_PER_CLUB echte Top-Talente (15–19 Jahre) als Jugendspieler,
@@ -394,14 +392,14 @@ function aiAcademy(world: World, club: Club, season: number, rng: Rng): World {
   if (policyOf(c).youth === 'min') {
     // Strategie „Nachwuchs auf dem Minimum“ (Simulationsumgebung): Betrieb auf das Nötigste, kein Ausbau
     c = trimAcademyToMin(c);
-  } else if (P09.B6 && c.lead ? (c.lead.stage >= 2 && boardCharacter(c).patience <= 4) || cost > target * A.AI_DOWN : c.finances.balance < 0 || cost > target * A.AI_DOWN) {
+  } else if (c.lead ? (c.lead.stage >= 2 && boardCharacter(c).patience <= 4) || cost > target * A.AI_DOWN : c.finances.balance < 0 || cost > target * A.AI_DOWN) {
     // Abbau ohne Bauten: Ausrüstung, Übungsleiter, Gastfamilien – S-02b (Langzeit-Test 03.12.2026): nach einem Abstieg blieb die Akademie
     // der höheren Liga stehen und fraß bis zur Hälfte des Etats; jetzt wird der Betrieb im selben Sommer bis zum Kostenziel zurückgefahren
     if (cost > target * A.AI_DOWN) c = trimToTarget(c, season);
     else if (c.academy.equipment === 'top') c = withAc(c, { equipment: 'good' });
     else if (c.academy.helpers > helpersNeeded(c) - 2) c = withAc(c, { helpers: Math.max(0, c.academy.helpers - 2) });
     else if (c.academy.equipment === 'good') c = withAc(c, { equipment: 'basic' });
-  } else if (P09.B6 && c.lead ? c.lead.stage === 0 && aiAcademyWants(c) && cost < target * A.AI_UP : c.finances.balance > 0 && cost < target * A.AI_UP) {
+  } else if (c.lead ? c.lead.stage === 0 && aiAcademyWants(c) && cost < target * A.AI_UP : c.finances.balance > 0 && cost < target * A.AI_UP) {
     // erster sinnvoller Ausbauschritt (Betrieb sofort, Bauten über einen Auftrag mit Rate)
     for (const up of UPGRADES) {
       const next = up(c);
@@ -458,6 +456,6 @@ function aiAcademyWants(club: Club): boolean {
 }
 
 /** P-09 E41: Jahrgang fällt erst ab Eskalationsstufe 3 aus (alt: bei Konto im Minus) */
-const minusGate = (club: Club) => (CONFIG.P09.B2 && club.lead ? club.lead.stage >= 3 : club.finances.balance < 0);
+const minusGate = (club: Club) => (club.lead ? club.lead.stage >= 3 : club.finances.balance < 0);
 
 export { TEAM_LABEL };

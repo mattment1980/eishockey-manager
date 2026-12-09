@@ -6,7 +6,6 @@
  */
 import type { Club } from '@ehm/schema';
 import { CHARACTER, LEAD, type Risk } from '../config/lead.ts';
-import { P09 } from '../config/p09.ts';
 import { hash01 } from '../calendar.ts';
 
 export interface Character { patience: number; risk: Risk; floorShare: number }
@@ -30,7 +29,7 @@ export function boardCharacter(club: Club): Character {
  */
 export function stance(club: Club): Character {
   const ch = boardCharacter(club);
-  if (!P09.B4) return ch;
+  
   const d = (club.boardConfidence - 50) / 10;
   const stage = club.lead?.stage ?? 0;
   let dp = Math.max(-LEAD.MAX_SHIFT_PATIENCE, Math.min(LEAD.MAX_SHIFT_PATIENCE, d * LEAD.TRUST_PATIENCE));

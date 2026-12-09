@@ -5,7 +5,7 @@ import {
   type World, type Player, type Position, type Staff, type Club, type Trait, type TraitId,
   type SkaterAttribute, type GoalieAttribute, type StaffRole, type Manager, type League,
 } from '@ehm/schema';
-import { initSalaryPrices, askingSalary, ROLE_MAIN, STAFF_QUALITY, staffQualityFor, SALARY, salaryOn, strengthPayFactor, SPONSOR_WORK, AI_BUSINESS, beginSeasonFinances, hash01, payFactorOf, Rng, clamp, autoMatchplan, beginSeason, seedChemistry, seedFamiliarity, seedDevRef, staffSalary, ensureSponsors, ensureStadium, perkCost, startFanBase, cityClassOf, CATCHMENT, ST, newFace, dedupeFaces, DIRECTOR, levelOfClub, profileSkater, profileGoalie, ensureJerseyNumbers } from '@ehm/core';
+import { initSalaryPrices, askingSalary, ROLE_MAIN, STAFF_QUALITY, staffQualityFor, SALARY, salaryOn, strengthPayFactor, SPONSOR_WORK, AI_BUSINESS, beginSeasonFinances, hash01, Rng, clamp, autoMatchplan, beginSeason, seedChemistry, seedFamiliarity, seedDevRef, staffSalary, ensureSponsors, ensureStadium, perkCost, startFanBase, cityClassOf, CATCHMENT, ST, newFace, dedupeFaces, DIRECTOR, levelOfClub, profileSkater, profileGoalie, ensureJerseyNumbers } from '@ehm/core';
 import { DEFAULT_TACTICS, EMPTY_MARKET, makeContract, TrainingSchema, ClubBackerSchema, ClubAcademySchema, ClubEventsSchema, ClubSponsorsSchema, ClubStadiumSchema, ClubVenueSchema, ClubBusinessSchema, ClubMagazineSchema, type Tactics } from '@ehm/schema';
 import { NAMES, IMPORT_ORIGINS } from './names.ts';
 import { COUNTRY_DE, CLUBS_DEL2_MODEL, BUDGET_BY_PROFILE, type ClubTemplate } from './del2.ts';
@@ -452,7 +452,7 @@ export function generateWorld(seed: number, opts: Omit<GenerateOptions, 'seed'> 
  * vorsorglich für eine spätere Liga 4).
  */
 function startClauses(world: World): World {
-  if (!CONFIG.P09.F2) return world;
+  
   const ranked = strengthRanking(world);
   const chosen = new Set<string>();
   for (const league of world.leagues) {
@@ -471,7 +471,7 @@ function startClauses(world: World): World {
  * (Gehälter nach Stärke) SALARY.FIT_SHARE des Gehaltsrahmens nach Abzug des Staffs kostet. Danach Etat und Ziele neu planen.
  * `only`: nur diese Vereine (neue Vereine aus der Regionalliga).
  */
-export function fitClubsToMoney(world: World, only?: Set<string>): World {
+export function fitClubsToMoney(world: World, only?: Set<string>, share: number = SALARY.FIT_SHARE): World {
   const pays = world.leagues.filter((l) => l.playable).map((l) => l.payFactor ?? 1);
   const shiftOf = new Map<string, number>();
   let staff = world.staff;
@@ -489,7 +489,7 @@ export function fitClubsToMoney(world: World, only?: Set<string>): World {
       return { ...x, contract: { ...s.contract, salary: askingSalary(x) } };
     });
     const staffCost = staff.filter((s) => s.contract?.clubId === c.id).reduce((t, s) => t + s.contract!.salary, 0);
-    const target = Math.max(0, (c.finances.salaryBudget - staffCost) * SALARY.FIT_SHARE);
+    const target = Math.max(0, (c.finances.salaryBudget - staffCost) * share);
     const roster = rosterOf(world, c.id);
     // Nebenleistungen zählen zum Gehaltsrahmen (W-12, 01.12.2026)
     const perks = roster.reduce((t, p) => t + (p.contract ? perkCost(p.contract.perks) : 0), 0);

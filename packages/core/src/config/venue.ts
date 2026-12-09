@@ -176,3 +176,6 @@ export const SITE = {
   /** Betreiberhalle: Mehrkosten trägt der Betreiber, erhöht dafür die Miete um diesen Anteil der Mehrkosten (wie `OPERATOR.RENT_SHARE`) */
   OPERATOR_COST_RENT: 0.08,
 };
+
+/** T-08 F7: Räume ohne Geldertrag (Verletzungen, Training, Moral) – die KI baut sie nur mit Einmalgeld (wie die Sportstufen, E47 c) */
+export const SPORT_ROOMS: string[] = ['medical', 'gym', 'homeLocker', 'awayLocker'];

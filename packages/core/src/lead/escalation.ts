@@ -12,7 +12,6 @@
  */
 import type { Club, News, Player, World } from '@ehm/schema';
 import { LEAD } from '../config/lead.ts';
-import { P09 } from '../config/p09.ts';
 import { UTILITY } from '../config/market.ts';
 import { revenueOf, bookExpense } from '../ledger.ts';
 import { clubOf, rosterOf, updateClub } from '../update.ts';
@@ -64,7 +63,7 @@ const pctLeft = (w: World, p: Player) => (contractCost(p.contract!) / 12) * mont
 export function emergencyRelease(world: World, clubId: string, playerId: string, forced = false): { world: World; error?: string; agreed?: boolean } {
   const club = clubOf(world, clubId);
   const p = world.players.find((x) => x.id === playerId);
-  if (!P09.B2 || !club || !p || p.contract?.clubId !== clubId) return { world, error: 'Nicht möglich.' };
+  if (!club || !p || p.contract?.clubId !== clubId) return { world, error: 'Nicht möglich.' };
   if ((club.lead?.stage ?? 0) < 3 || club.finances.balance >= 0) return { world, error: 'Vertragsauflösungen in der Saison gibt es nur in der Notlage: Hochrechnung unter der Kreditlinie und Konto im Minus.' };
   const agreed = !forced && hash01(`notausgang:${p.id}:${world.date.slice(0, 7)}`) < terminationChance(world, p);
   const name = `${p.firstName} ${p.lastName}`;
@@ -145,7 +144,7 @@ function aiMothballCrisis(world: World, club: Club): World {
  * KI-Maßnahmen je Stufe; Glaubwürdigkeit erholt sich langsam.
  */
 export function leadMonth(world: World): World {
-  if (!P09.B2) return world;
+  
   let w = trustResetMonth(world);
   const news: News[] = [];
   for (const c0 of world.clubs) {
@@ -156,7 +155,7 @@ export function leadMonth(world: World): World {
     if (stage !== prev) {
       w = updateClub(w, club.id, (c) => ({ ...c, lead: { ...c.lead!, stage, stageSince: w.date.slice(0, 7) },
         // E31 (5): Wer den Verein in Probleme gebracht hat, verliert beim Eintritt in Stufe 2 Vertrauen (Baustein 4)
-        boardConfidence: P09.B4 && stage >= 2 && prev < 2 ? Math.max(0, c.boardConfidence - LEAD.TRUST_ENTER_STAGE2) : c.boardConfidence }));
+        boardConfidence: (stage >= 2) && prev < 2 ? Math.max(0, c.boardConfidence - LEAD.TRUST_ENTER_STAGE2) : c.boardConfidence }));
       if (isHuman(club) && stage >= 1 && stage > prev) news.push(myNews(w.date, STAGE_TEXT[stage] ?? '', 'finance.crisis'));
       // Baustein 7: Vereinsleben und Feed des Manager-Vereins
       if (stage === 3 && prev < 3) w = leadLog(w, club.id, 'notlage', 'Finanznot: Der Verein prüft Vertragsauflösungen');

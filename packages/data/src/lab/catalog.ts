@@ -56,7 +56,6 @@ export const LAB_PARAMS: LabParam[] = [
   P('Wirtschaft', 'VENUE.MOTHBALL.UPKEEP', 'Erhalt stillgelegter Anlagen', 0.1, 0.5, 0.05, 'P-09 E21: Anteil des Unterhalts, den eine stillgelegte Stufe weiter kostet'),
   P('Wirtschaft', 'VENUE.MOTHBALL.FEE', 'Gebühr fürs Wiedereröffnen', 0.05, 0.2, 0.01, 'P-09 E21: Anteil der Bausumme, den das Wiedereröffnen stillgelegter Stufen kostet'),
   P('Wirtschaft', 'COSTS.SOCIAL', 'Sozialabgaben', 0.15, 0.35, 0.01, 'Anteil auf alle Gehälter'),
-  P('Wirtschaft', 'INVEST.MARKETING_FANBASE.high', 'Marketing hoch: Fanbasis (alt)', 0, 2, 0.1, 'Punkte Fanbasis je Saison bei hoher Marketing-Investition (Schalter P09.B1 alt)'),
   P('Wirtschaft', 'DEGRESSIVE.MARKETING_FANBASE.high', 'Marketing hoch: Fanbasis', 0, 1, 0.05, 'P-09 E19: Punkte Fanbasis je Saison bei starkem Marketing (degressiv: halber Schritt von sparsam auf normal)'),
   P('Wirtschaft', 'DEGRESSIVE.OFFICE_COST.high', 'Kosten starke Abteilung', 1.2, 1.8, 0.05, 'P-09 E19: Kostenfaktor der Stufe „stark“ von Vertrieb, Marketing, Fanbetreuung, Verwaltung'),
   P('Auf- und Abstieg', 'PROMOTION.PHASE.0', 'Aufsteiger: Einnahmen 1. Jahr', 0, 1, 0.05, 'Anteil des Einnahmensprungs im ersten Jahr nach dem Aufstieg'),

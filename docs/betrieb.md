@@ -68,7 +68,7 @@ Kostenfaktor je Stufe `OFFICE_COST` 0,6 / 1 / 1,6. Die alte Investitionsstufe Ma
 
 Ausgaben `sales`, `fancare`, `security`, `mediaTeam`, `fines` (Strafen); Einnahme `mediaOwn`. `office` = Verwaltung, `marketing` = Abteilung Marketing.
 
-## P-09: drei Arten und degressive Form (E47, E19; Schalter `P09.B1`)
+## P-09: drei Arten und degressive Form (E47, E19)
 
 - **Art je Bereich** (`STAGE_KIND`): Ertrag (Vertrieb, Marketing, Fanbetreuung, Medienteam, Läden, Geschäftsführer, Sponsorenmanager) – Wahl nach Amortisation gegen die Geduld; Versicherung (Verwaltung, Sicherheit) – Wahl nach Risikofreude; Sport (Reisen, Ausrüstung) – Stärke je Euro. Die Wahl der KI danach kommt mit den Bausteinen 4 und 6; bis dahin wählt sie wie oben.
 - **Degressive Form** (`DEGRESSIVE`, gelesen über `business/stages.ts`): mittlere Stufe unverändert (Anker), unterste unverändert, oberste mit gleichem Kostenschritt (Abteilungen ×1,4 statt ×1,6; Sicherheit 1,35; Reisen 1,15; Ausrüstung 1,2; Medienteam 48 T€ statt 68 T€; Flagship-Store Größe 2; Online-Shop 24 T€) und halbem Zusatznutzen (z. B. Vertrieb Dauerkarten +5 % statt +12 %, Marketing Fanbasis +0,3 statt +0,6). Pannen der Verwaltung und Vorfälle bleiben (schon degressiv), ebenso Räume, Komfort, VIP und Akademie (jede Stufe kostet gut das Doppelte bei gleichem Nutzen).

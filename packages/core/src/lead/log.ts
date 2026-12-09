@@ -3,7 +3,6 @@
  * entstehen Posts im Social-Feed (`content/feed/posts.ts`, Gruppen `*-lead`, Kennungen `lead.<art>`). Rein darstellend.
  */
 import type { World } from '@ehm/schema';
-import { P09 } from '../config/p09.ts';
 import { isHuman } from '../managers.ts';
 import { clubOf, updateClub } from '../update.ts';
 
@@ -33,7 +32,7 @@ const TEXT: Record<LeadEvent, string> = {
 /** Eintrag im Vereinsleben (nur Manager-Verein, nur mit Schalter B7) */
 export function leadLog(world: World, clubId: string, kind: LeadEvent, title: string, text = ''): World {
   const club = clubOf(world, clubId);
-  if (!P09.B7 || !club || !isHuman(club)) return world;
+  if (!club || !isHuman(club)) return world;
   const entry = { date: world.date, defId: `lead.${kind}`, title, text: text || TEXT[kind], tone: TONE[kind] };
   return updateClub(world, clubId, (c) => ({ ...c, events: { ...c.events, log: [entry, ...c.events.log].slice(0, 60) } }));
 }

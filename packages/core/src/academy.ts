@@ -16,7 +16,6 @@ import { cityClassOf } from './stadium/catchment.ts';
 import { updateClub, clubOf } from './update.ts';
 import { isHuman } from './managers.ts';
 import { STAFF_QUALITY } from './config/market.ts';
-import { P09 } from './config/p09.ts';
 import { VENUE } from './config/venue.ts';
 import { book } from './ledger.ts';
 import { monthKey } from './calendar.ts';
@@ -276,7 +275,7 @@ export function setHousing(world: World, clubId: string, housing: Housing): Worl
     const to = HOUSING.indexOf(housing);
     if (to > cur && to >= 2) return c; // Internat nur über Bau
     // P-09 E21: ein Internat schließen heißt stilllegen (bleibt gebaut, kleiner Erhalt, Wiedereröffnen mit Gebühr)
-    if (P09.B1 && cur >= 2 && to < cur) {
+    if (cur >= 2 && to < cur) {
       if (c.academy.builds.some((b) => b.kind === 'housing')) return c;
       const steps = cur - Math.max(to, 1);
       const d = { ...NO_DORMANT, ...c.academy.dormant };
@@ -313,7 +312,7 @@ function reopenNow(ac: ClubAcademy, kind: BuildKind, to: number): ClubAcademy {
 /** Eingabe: eine Stufe stilllegen (Eisfläche: mindestens die Haupthalle bleibt; Wohnraum: über `setHousing`) */
 export function mothballAcademy(world: World, clubId: string, kind: 'rink' | 'center'): { world: World; error?: string } {
   const club = clubOf(world, clubId);
-  if (!P09.B1 || !club) return { world, error: 'Stilllegen ist nicht möglich.' };
+  if (!club) return { world, error: 'Stilllegen ist nicht möglich.' };
   const ac = club.academy;
   if (ac.builds.some((b) => b.kind === kind)) return { world, error: 'Hier läuft gerade ein Bau.' };
   if (kind === 'rink' ? ac.rinks <= 1 : ac.center <= 0) return { world, error: 'Keine Stufe zum Stilllegen.' };
@@ -327,7 +326,7 @@ export function mothballAcademy(world: World, clubId: string, kind: 'rink' | 'ce
 /** Eingabe: stillgelegte Stufen eines Bereichs wieder öffnen (Gebühr sofort, fertig nach MOTHBALL.MONTHS Monaten) */
 export function reopenAcademy(world: World, clubId: string, kind: BuildKind): { world: World; error?: string } {
   const club = clubOf(world, clubId);
-  if (!P09.B1 || !club) return { world, error: 'Wiedereröffnen ist nicht möglich.' };
+  if (!club) return { world, error: 'Wiedereröffnen ist nicht möglich.' };
   const ac = club.academy, n = academyDormant(ac, kind);
   if (!n) return { world, error: 'Hier ist nichts stillgelegt.' };
   if (ac.builds.some((b) => b.kind === kind)) return { world, error: 'Hier läuft gerade ein Bau.' };

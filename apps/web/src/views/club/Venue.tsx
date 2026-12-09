@@ -226,7 +226,7 @@ const mkey = (key: string) => key.replace('facility:', '') as MothballKey;
 /** P-09 E21: Stufen stilllegen (wirken nicht, kleiner Erhalt) bzw. wieder öffnen (Gebühr, Wartezeit) */
 function Mothball({ club, k, level }: { club: Club; k: MothballKey; level: number }) {
   const { mothballVenue, reopenVenue } = useStore();
-  if (!CONFIG.P09.B1 || !club.venue.blocks.length || !mothballKeys(club).includes(k)) return null;
+  if (!club.venue.blocks.length || !mothballKeys(club).includes(k)) return null;
   const d = dormantLevels(club.venue, k);
   const months = CONFIG.VENUE.MOTHBALL.MONTHS;
   return (
