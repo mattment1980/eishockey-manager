@@ -51,6 +51,13 @@ export const P09 = {
   B7: true,
   /** F6 (Bauvermerk 28): Tausch im Sommer (`summerUpgrades`, W-13) kostet 80 % Abfindung und etwas Glaubwürdigkeit statt 50 % ohne Rufschaden. */
   F6: true,
+  /**
+   * F7 (T-08, Matthias 09.12.2026): Bauten ohne neue Plätze in der Amortisationsprüfung der KI (`venuePays`). Alt: pauschal 12 % Ertrag
+   * der Bausumme (nach Unterhalt immer 16,7 Jahre – die KI baute Logen, Räume, Komfort und Übernahme nie). Neu: Ertragsbauten mit der
+   * Differenz der Saisonkalkulation mit und ohne Bau (Unschärfe des Geschäftsführers); Sportbauten (Medizin, Kraftraum, Kabinen) wie die
+   * Sportstufen (E47 c) nur mit Einmalgeld, ohne Amortisation (eine Stufe je Sommer, bis zur Höchststufe der Liga).
+   */
+  F7: true,
 };
 
 /** Alle Schalter auf „alt“ (technische Prüfung E50); wirkt in-place, damit Overrides und gehaltene Referenzen gleich bleiben */

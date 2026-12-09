@@ -12,7 +12,9 @@ import type { Club, HomeGameReport, Stand, World } from '@ehm/schema';
 import { AI_VENUE as A, VENUE as V } from '../config/venue.ts';
 import { Rng } from '../rng.ts';
 import { levelOfClub } from '../leagues.ts';
-import { venueOptions, orderVenueBuild, annuity, operatorAnswer, aiUpgradeFacility, aiUpgradeComfort, type VenueOption, type Funding } from './build.ts';
+import { venueOptions, orderVenueBuild, annuity, operatorAnswer, aiUpgradeFacility, aiUpgradeComfort, venueAfter, type VenueOption, type Funding } from './build.ts';
+import { seasonCalc, defaultAssumptions } from '../budget.ts';
+import { SPORT_ROOMS } from '../config/venue.ts';
 import { venueShortfalls } from './requirements.ts';
 import { loanRates, venueRental } from './money.ts';
 import { OPERATOR } from '../config/business.ts';
@@ -95,6 +97,8 @@ export function aiVenueWishes(world: World, club: Club, rng: Rng): VenueOption[]
       const key = r === 'comfort' ? 'comfort' : `facility:${r}`;
       const o = opts.find((x) => x.key === key);
       if (!o || o.to > capLv) continue;
+      // T-08 F7: Sportbauten nur mit Einmalgeld – ohne Einmalgeld gleich zum nächsten Raum (sonst blockiert die Medizin die Reihenfolge)
+      if (P09.F7 && club.lead && SPORT_ROOMS.includes(r) && !(club.lead.oneOff > 0)) continue;
       if (r === 'comfort' && fill < A.COMFORT_FILL) continue;
       wishes.push(o);
       break;
@@ -168,6 +172,14 @@ function venuePays(world: World, club: Club, o: VenueOption, funding: Funding): 
   if (funding === 'operator') return true; // der Betreiber trägt die Bausumme, die Miete steigt (eigene Rechnung des Betreibers)
   const homes = club.stadium.games.filter((g) => !g.playoffs).length || 26;
   const price = club.finances.ticketPrice || 20;
+  if (P09.F7 && o.seats <= 0) {
+    // T-08 F7: Sportbauten bringen kein Geld zurück – wie die Sportstufen (E47 c) nur mit Einmalgeld
+    if (o.key.startsWith('facility:') && SPORT_ROOMS.includes(o.key.split(':')[1])) return L.oneOff > 0;
+    // Ertragsbauten: Mehrertrag = Saisonkalkulation mit Bau minus ohne Bau (Unterhalt, Miete, Vermietung, Logen, Catering eingeschlossen)
+    const calc = (c: Club) => seasonCalc({ ...world, clubs: world.clubs.map((x) => (x.id === c.id ? c : x)) }, c.id, defaultAssumptions(c), 'season').result;
+    const net = estimate(world, club.id, 'income', `bau:${o.key}`, calc(venueAfter(club, o)) - calc(club));
+    return net > 0 && o.cost / net <= stance(club).patience;
+  }
   const gain = o.seats > 0 ? estimate(world, club.id, 'income', `bau:${o.key}`, o.seats * homes * price * 0.9) : estimate(world, club.id, 'income', `bau:${o.key}`, o.cost * 0.12);
   const upkeep = o.cost * V.UPKEEP_SHARE;
   const years = gain - upkeep > 0 ? o.cost / (gain - upkeep) : Infinity;

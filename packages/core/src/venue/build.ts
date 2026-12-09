@@ -195,6 +195,9 @@ export function orderVenueBuild(world: World, clubId: string, key: string, fundi
 }
 
 /** Einen fertigen Bau übernehmen */
+/** Verein nach Fertigstellung eines Bauangebots (auch für die Bewertung „mit und ohne Bau“, T-08 F7) */
+export const venueAfter = (club: Club, o: { key: string; to: number }): Club => apply(club, o.key, o.to);
+
 function apply(club: Club, key: string, to: number): Club {
   const k = key.split(':');
   // P-09 E21: stillgelegte Stufen wieder geöffnet
