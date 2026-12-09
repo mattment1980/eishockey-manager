@@ -92,3 +92,5 @@ Lauf `fein-1` (3 Welten × 15 Saisons, je Schalter allein gegen „alle aus“ =
 Lauf `fein-f6` (3 × 15, alle an gegen „F6 aus“): mit F6 Jahresüberschuss Liga 1/2/3 3,7 / 2,0 / 1,5 % (ohne 3,2 / 1,5 / 1,5), Rahmen Liga 1 78 % (ohne 80 %), Sanierungsfälle 1,4 (ohne 1,8), Insolvenzen 1,3 (ohne 1,6; bei 3 Welten nur Tendenz). Der teurere Tausch bremst das Ausgeben in Liga 1 wie erwartet etwas.
 
 29. **Entscheidung Matthias (09.12., 09:58):** F6 bleibt. Insolvenzen bei etwa 1,3–1,6 je Welt und 10 Saisons sind für jetzt in Ordnung (Ursache Planabweichung Tickets aus O-29 bleibt Beobachtung). Stärke-Drift wird separat behandelt (eigener Backlog-Punkt).
+
+30. **Korrektur (Claude, 09.12.):** Baustein 7 ist laut Start-Briefing nicht die Eichung, sondern **Oberfläche Wissen (K-12) vollständig, Feed-Meldungen, Tutorial und Handbuch** (E17, E29, E49). Die Bezeichnung „Eichung“ in Vermerk 24, im CHANGELOG und in den Nachrichten vom Morgen war falsch. Die Nachjustierung ist mit F1–F6 abgeschlossen.
