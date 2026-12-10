@@ -8,6 +8,9 @@
  *       Typecheck → alle Tests → Fingerabdruck (2 Läufe) ‖ Kennzahlen, parallel.
  *       --umbau: Fingerabdruck muss gleich der gespeicherten Basis sein (reiner Umbau), sonst Fehler.
  *
+ *   pnpm check:full --k18-aus       wie --umbau, aber mit Hauptschalter K-18 aus (`K18.ON = false`) gegen die Fallback-Basis
+ *       `scripts/fingerprint-basis-vor-k18.txt` – Nachweis, dass abgeschaltet das Verhalten von vor K-18 herauskommt.
+ *
  * Zusätze: --save speichert Kennzahlen (und bei full den Fingerabdruck) als neue Basis – nach einer gewollten Änderung.
  * Bereiche: siehe AREAS unten (z. B. engine, market, stadium …); ohne Bereich nur Typecheck + Kennzahlen.
  */
@@ -33,6 +36,7 @@ const AREAS: Record<string, { tests: string[]; extra?: string }> = {
   board: { tests: ['summer', 'team'] },
   season: { tests: ['summer', 'eventKatalog', 'matchInfo'] },
   leagues: { tests: ['leagues'], extra: 'pnpm simlab --welten 3 --saisons 4 --spiele wuerfel' },
+  k18: { tests: ['u23', 'shortage', 'market', 'summer'], extra: 'pnpm check:full --k18-aus · pnpm simlab --welten 3 --saisons 6 --spiele wuerfel' },
   commentary: { tests: ['commentary'], extra: 'npx tsx scripts/commentary-check.ts 10' },
   grades: { tests: ['grades', 'magazine'], extra: 'npx tsx scripts/noten-check.ts 2' },
 };
@@ -85,18 +89,23 @@ if (mode === 'params') {
   if (extras.length) console.log(`\nHinweis: für diesen Bereich zusätzlich lesen/prüfen: ${[...new Set(extras)].join(' · ')}`);
   console.log('\nDoku: eine Zeile im CHANGELOG.md (alter → neuer Wert, Anlass, wichtigste Kennzahl).');
 } else if (mode === 'full') {
-  const umbau = args.includes('--umbau');
+  const k18Off = args.includes('--k18-aus');
+  const umbau = args.includes('--umbau') || k18Off;
+  if (k18Off && save) { console.log('--k18-aus und --save schließen sich aus.'); process.exit(1); }
+  const fpEnv = k18Off ? `EHM_PARAMS='{"K18.ON":false}' ` : '';
+  const fpBase = k18Off ? new URL('./fingerprint-basis-vor-k18.txt', import.meta.url) : FP_BASE;
   run('Typecheck', 'pnpm -s typecheck');
   run('Alle Tests', 'pnpm -s test');
   const [fpKi, fpMan] = await parallel([
-    { label: 'Fingerabdruck ki', cmd: 'npx tsx scripts/fingerprint.ts ki' },
-    { label: 'Fingerabdruck manager', cmd: 'npx tsx scripts/fingerprint.ts manager' },
+    { label: 'Fingerabdruck ki', cmd: `${fpEnv}npx tsx scripts/fingerprint.ts ki` },
+    { label: 'Fingerabdruck manager', cmd: `${fpEnv}npx tsx scripts/fingerprint.ts manager` },
     { label: 'Kennzahlen', cmd: `npx tsx scripts/kennzahlen.ts${save ? ' --save' : ''}` },
   ]);
   const fp = (fpKi + fpMan).split('\n').filter((l) => l.trim() && !l.startsWith('npm notice')).join('\n');
   console.log('\n— Fingerabdruck —');
   console.log(fp.split('\n').map((l) => '  ' + l).join('\n'));
-  const base = existsSync(FP_BASE) ? readFileSync(FP_BASE, 'utf8').trim() : null;
+  if (k18Off) console.log('  (Hauptschalter K-18 aus, Vergleich mit der Fallback-Basis vor K-18)');
+  const base = existsSync(fpBase) ? readFileSync(fpBase, 'utf8').trim() : null;
   if (base === null) console.log('  (noch keine Fingerabdruck-Basis gespeichert – mit --save anlegen)');
   else if (base === fp) console.log('  Fingerabdruck gleich der Basis.');
   else {

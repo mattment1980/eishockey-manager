@@ -1,6 +1,7 @@
 import type { World, Player, News, Position } from '@ehm/schema';
 import { makeContract, EMPTY_MARKET } from '@ehm/schema';
 import {
+  K18, k18,
   Rng, overall, toDisplay, ageOn, beginSeason, seedChemistry, refreshLineup, standardTerms, contractCost, TARGET,
   dedupeRosterFaces, PROMOTION, regionOf, restructureFailures, DEBT, AI_MONEY, FREE_AGENTS, releasePlayer, releaseFee, fansChange, MARKET_VALUE, recordDeal, CONFIG, marketSalary, archiveSeason, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium, clubOf, rosterOf, YOUTH, payrollOf, payFactorOf, monthsLeft, nextSeasonOutlook, payrollFor, creditLineOf, relegationRelease, forcedReleaseFee, summerSwapRelease } from '@ehm/core';
 import type { Club, League } from '@ehm/schema';
@@ -264,6 +265,8 @@ function applyLeagueMoves(t: Transition, w0: World): World {
     clubs: w.clubs.map((c) => (lg.league.get(c.id) !== c.leagueId ? { ...c, leagueId: lg.league.get(c.id) ?? c.leagueId, rivals: [],
       // Lizenzauflagen der Halle (S-02b): nach einem Aufstieg Zeit bis zum Ende der ersten Saison in der neuen Liga
       venue: levelOf(lg.league.get(c.id) ?? c.leagueId) < levelOf(c.leagueId) ? { ...c.venue, licenceUntil: next } : c.venue,
+      // K-18 1k: Mindeststandard der Akademie – Aufsteiger haben STANDARD_GRACE Saisons Frist (so lange gilt die Schwelle der alten Liga), Absteiger sofort den niedrigeren
+      ...(k18('STANDARD') ? { academy: standardGraceAfterMove(c.academy, levelOf(c.leagueId), levelOf(lg.league.get(c.id) ?? c.leagueId), next) } : {}),
       // Etat: keine pauschale Umrechnung mehr (P-06) – die Saisonplanung zum Saisonstart rechnet ihn aus den Einnahmen der neuen Liga
       matchplan: toRegional.has(c.id) ? null : c.matchplan, controller: toRegional.has(c.id) ? { type: 'ai' as const } : c.controller,
       // Ligaklausel je Vertrag (P-06): Anpassung ans Liganiveau, Ende mit dem Ligawechsel oder fester Betrag
@@ -619,4 +622,10 @@ function forceLineup(world: World, clubId: string): World {
   const tmp = updateClub(world, clubId, (c) => ({ ...c, controller: { type: 'ai' as const } }));
   const rebuilt = refreshLineup(tmp, clubId);
   return updateClub(rebuilt, clubId, (c) => ({ ...c, controller: clubOf(world, clubId)!.controller }));
+}
+
+/** K-18 1k: Frist für den Mindeststandard nach einem Ligawechsel (Aufstieg: Frist mit der alten Ligaebene; Abstieg: keine) */
+function standardGraceAfterMove(ac: Club['academy'], from: number, to: number, next: number): Club['academy'] {
+  const { standardGrace: _old, ...rest } = ac;
+  return to < from && K18.STANDARD_GRACE > 0 ? { ...rest, standardGrace: { until: next + K18.STANDARD_GRACE - 1, level: from } } : rest;
 }

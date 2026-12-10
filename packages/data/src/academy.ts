@@ -7,6 +7,7 @@ import { policyOf, clubOf, boardCharacter } from '@ehm/core';
 import type { Club, News, Player, Position, TeamStrength, TraitId, World, YouthTeam } from '@ehm/schema';
 import { HousingSchema } from '@ehm/schema';
 import {
+  K18, k18, belowYouthLicence, standardLevelOf, meetsStandard, standardItems, leagueOfClub, reopenAcademy,
   Rng, CONFIG, ACADEMY as A, YOUTH, isHuman, academyCost, youthTarget, youthMinimum, youthBelowMinimum, revenueOf, fmtK, poolPerYear, talentIndex, exceptionalChance, teamDevFactor, academyIndices,
   youthPlayers, youthAge, dropoutChance, updateReputation, buildYouthLeagues, seedTiers, signYouth, aiYouthDecisions, overall, addNews,
   helpersNeeded, staffQualityFor, POACH, coachOf, YOUTH_TRAITS, levelOfClub, YOUTH_FOCUS as FOCUS, focusBlend, u15Bonus, basisYear, initBasis, ensureBasisLeagues, talentStars, rulesOf, rosterCount, nextBuild, orderBuild, TEAM_LABEL, finishBuilds, expireTempUps,
@@ -106,7 +107,7 @@ export function ensureTopTalents(world: World, season: number): World {
   const fresh: Player[] = [];
   for (const club of world.clubs) {
     // P-06: Konto im Minus bzw. Jugendarbeit unter dem Mindestbetrag – keine neuen Talente
-    if (!club.matchplan || isHuman(club) || (CONFIG.COSTS.YOUTH_GATE && (minusGate(club) || youthBelowMinimum(club, season)))) continue;
+    if (!club.matchplan || isHuman(club) || (CONFIG.COSTS.YOUTH_GATE && (minusGate(club) || belowYouthLicence(world, club, season)))) continue;
     const have = youthPlayers(world, club.id).filter((p) => p.youth!.team !== 'cand').length;
     if (have >= POACH.TOP_PER_CLUB) continue;
     const rng = new Rng(`${world.seed}:toptalent:${club.id}:${season}`);
@@ -191,6 +192,42 @@ function trimToTarget(club: Club, season: number): Club {
   return c;
 }
 
+/** K-18 1k: Untergrenze beim Abbau – was vorher den Mindeststandard erfüllte, fällt nicht darunter */
+function keepStandard(before: Club, after: Club, level: number): Club {
+  const t = K18.STANDARD_TABLE[level];
+  if (!t) return after;
+  const need = Math.ceil(helpersNeeded(after) * t.helpers);
+  const hNeed = HOUSING.indexOf(t.housing);
+  let c = after;
+  if (c.academy.helpers < need && before.academy.helpers > c.academy.helpers) c = withAc(c, { helpers: Math.min(before.academy.helpers, need) });
+  if (HOUSING.indexOf(c.academy.housing) < hNeed && HOUSING.indexOf(before.academy.housing) >= hNeed) c = withAc(c, { housing: t.housing });
+  if (c.academy.center < t.center && before.academy.center > c.academy.center) c = withAc(c, { center: Math.min(before.academy.center, t.center) });
+  return c;
+}
+
+/**
+ * K-18 1k: fehlende Teile des Mindeststandards nachrüsten – Übungsleiter und Gastfamilien sofort, das Leistungszentrum über
+ * Wiedereröffnen (stillgelegt) bzw. einen Bauauftrag mit Rate (fertig zum nächsten 1. September; Transfersperre: kein Bau).
+ * `instant` (Startwelt): alles steht sofort, Bauten gelten als abbezahlt.
+ */
+function raiseToStandard(world: World, club: Club, level: number, instant = false): Club {
+  const t = K18.STANDARD_TABLE[level];
+  if (!t) return club;
+  let c = club;
+  const need = Math.ceil(helpersNeeded(c) * t.helpers);
+  if (c.academy.helpers < need) c = withAc(c, { helpers: need });
+  if (HOUSING.indexOf(c.academy.housing) < HOUSING.indexOf(t.housing) && HOUSING.indexOf(t.housing) <= 1) c = withAc(c, { housing: t.housing });
+  if (c.academy.center < t.center) {
+    if (instant) c = withAc(c, { center: t.center });
+    else if (!c.academy.builds.some((b) => b.kind === 'center')) {
+      const w = { ...world, clubs: world.clubs.map((x) => (x.id === c.id ? c : x)) };
+      const r = c.academy.dormant?.center ? reopenAcademy(w, c.id, 'center') : orderBuild(w, c.id, 'center');
+      if (!r.error) c = clubOf(r.world, c.id)!;
+    }
+  }
+  return c;
+}
+
 /** K-13 1f: Aufsteiger aus der Regionalliga bekommen dieselbe Grundausstattung wie die Vereine der Startwelt (vorher Standardwerte, 178 T€ je Saison) */
 export const newcomerAcademy = (world: World, club: Club): Club => trimToTarget(startAcademy(world, club), world.season);
 
@@ -214,6 +251,8 @@ export function ensureAcademy(world: World): World {
     for (const c of w.clubs) if (isHuman(c)) w = ensureHumanYouth(w, c.id);
     w = seedTiers(w);
     w = { ...w, clubs: w.clubs.map((c) => (c.matchplan ? trimToTarget(c, w.season) : c)) };
+    // K-18 6b: Startakademien erfüllen den Mindeststandard ihrer Liga
+    if (k18('STANDARD')) { const cur = w; w = { ...w, clubs: w.clubs.map((c) => (c.matchplan ? raiseToStandard(cur, c, leagueOfClub(cur, c.id).level, true) : c)) }; }
     w = buildYouthLeagues(w, w.season);
   }
   // S-01b: Basis-Teams und ihre Ligen nachrüsten (neue Welt und Spielstände aus S-01a)
@@ -272,7 +311,14 @@ function humanYear(world: World, club: Club, season: number, rng: Rng, news: New
     w = { ...w, players: w.players.filter((p) => !gone.has(p.id)) };
   }
   // P-06: Jugendarbeit unter dem Mindestbetrag – in diesem Jahr kein Jahrgang
-  if (CONFIG.COSTS.YOUTH_GATE && youthBelowMinimum(club, season)) {
+  // K-18 1k: in Liga 1/2 ist die Schwelle der Mindeststandard der Akademie (feste Ausstattung) statt des Mindestbetrags
+  const stdLevel = standardLevelOf(w, club, season);
+  if (CONFIG.COSTS.YOUTH_GATE && stdLevel !== null && !meetsStandard(w, club, season)) {
+    const miss = standardItems(w, club, stdLevel).filter((x) => !x.ok).map((x) => x.label).join(', ');
+    news.push({ date, kind: 'info', mine: true, topic: 'youth', text: `Kein neuer Jahrgang: Die Akademie erfüllt den Mindeststandard der Liga nicht (es fehlt: ${miss}). Ohne den Standard kommen keine Talente nach, und offene Pflichtplätze für junge Deutsche werden am Spieltag nicht aus dem Nachwuchs aufgefüllt.` });
+    return w;
+  }
+  if (CONFIG.COSTS.YOUTH_GATE && stdLevel === null && youthBelowMinimum(club, season)) {
     news.push({ date, kind: 'info', mine: true, topic: 'youth', text: `Kein neuer Jahrgang: Die Ausgaben für den Nachwuchs (${fmtK(academyCost(club, season).total)}) liegen unter dem Mindestbetrag von ${fmtK(youthMinimum(club))}. Ohne Jugendarbeit kommen keine Talente.` });
     return w;
   }
@@ -389,6 +435,7 @@ function aiAcademy(world: World, club: Club, season: number, rng: Rng): World {
   const over = c.finances.balance / revenueOf(c) - A.AI_SURPLUS_FROM;
   const target = youthTarget(c) * Math.min(A.AI_SURPLUS_MAX, 1 + Math.max(0, over) * A.AI_SURPLUS_PER);
   const cost = academyCost(c, season).total;
+  const before = c;
   if (policyOf(c).youth === 'min') {
     // Strategie „Nachwuchs auf dem Minimum“ (Simulationsumgebung): Betrieb auf das Nötigste, kein Ausbau
     c = trimAcademyToMin(c);
@@ -413,6 +460,12 @@ function aiAcademy(world: World, club: Club, season: number, rng: Rng): World {
       break;
     }
   }
+  // K-18 1k: Mindeststandard der Liga als Lizenzauflage – die KI fällt beim Abbau nicht darunter (erst ab Eskalationsstufe
+  // STANDARD_AI_BELOW_STAGE) und rüstet fehlende Teile nach (Aufsteiger: schon im Fristjahr, das Leistungszentrum braucht einen Bau)
+  const stdLv = leagueOfClub(world, c.id).level;
+  if (k18('STANDARD') && K18.STANDARD_TABLE[stdLv] && policyOf(c).youth !== 'min' && (c.lead ? c.lead.stage < K18.STANDARD_AI_BELOW_STAGE : c.finances.balance >= 0)) {
+    c = raiseToStandard(world, keepStandard(before, c, stdLv), stdLv);
+  }
   const w = { ...world, clubs: world.clubs.map((x) => (x.id === c.id ? c : x)) };
   const fresh = clubOf(w, c.id)!;
   return { ...w, clubs: w.clubs.map((x) => (x.id === c.id ? withAc(x, { strength: { u17: aiStrength(w, fresh, 'u17', rng), u20: aiStrength(w, fresh, 'u20', rng) } }) : x)) };
@@ -428,7 +481,7 @@ function aiIntake(world: World, year: number): World {
   const players = [...world.players];
   for (const club of world.clubs) {
     // P-06: Konto im Minus bzw. Jugendarbeit unter dem Mindestbetrag – kein Jahrgang
-    if (!club.matchplan || isHuman(club) || (CONFIG.COSTS.YOUTH_GATE && (minusGate(club) || youthBelowMinimum(club, year)))) continue;
+    if (!club.matchplan || isHuman(club) || (CONFIG.COSTS.YOUTH_GATE && (minusGate(club) || belowYouthLicence(world, club, year)))) continue;
     const i = academyIndices(world, club);
     const size = Math.max(1, Math.round(YOUTH.SIZE * (0.6 + i.inflow / 25)));
     const dev = (teamDevFactor(world, club, 'u17') + teamDevFactor(world, club, 'u20')) / 2;

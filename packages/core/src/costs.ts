@@ -23,6 +23,7 @@ import { academyCost, youthTarget } from './academy.ts';
 import { loanRates, venueUpkeep } from './venue/money.ts';
 import { EQUIPMENT } from './config/business.ts';
 import { licenceFine } from './venue/requirements.ts';
+import { standardPenalty } from './youthStandard.ts';
 import { adminEfficiency, bizOf, keeperAmp, outfitterCover } from './business/effects.ts';
 import { adminPerSeason, fanCarePerSeason, marketingCost, mediaTeamCost, salesPerSeason, securityCost, tripOf, averageTrip } from './business/costs.ts';
 import { equipmentCostT } from './business/stages.ts';
@@ -101,7 +102,7 @@ export function fixedMonth(world: World, club: Club): { youth: number; equipment
     equipment: equipmentPerSeason(world, club) / 12,
     // Gästekabine unter der Mindeststufe der Liga (S-02a): Geldstrafe je Saison
     // Lizenzauflagen der Halle (S-02b): Strafe nach Ablauf der Frist
-    license: (licensePerSeason(world, club.id) + (awayBelowMin(club, levelOfClub(world, club.id)) ? ROOMS.AWAY_FINE[levelOfClub(world, club.id)] ?? 0 : 0) + licenceFine(club, levelOfClub(world, club.id), world.season)) / 12,
+    license: (licensePerSeason(world, club.id) + (awayBelowMin(club, levelOfClub(world, club.id)) ? ROOMS.AWAY_FINE[levelOfClub(world, club.id)] ?? 0 : 0) + licenceFine(club, levelOfClub(world, club.id), world.season) + standardPenalty(world, club)) / 12,
     // Ligaumlage entfällt (P-06): als fester Betrag in der Liga-Lizenzgebühr
     office: officePerSeason(world, club) / 12,
     marketing: marketingPerSeason(world, club) / 12,
@@ -161,7 +162,8 @@ export function costSplits(world: World, club: Club): Partial<Record<'salaries' 
   const license = {
     fee: licensePerSeason(world, club.id),
     awayRoom: awayBelowMin(club, lv) ? ROOMS.AWAY_FINE[lv] ?? 0 : 0,
-    licence: licenceFine(club, lv, world.season),
+    // K-18 1k: Strafe unter dem Mindeststandard der Akademie (vorerst 0)
+    licence: licenceFine(club, lv, world.season) + standardPenalty(world, club),
   };
   return { salaries, perks, staff, social: { players, staff: staffSum }, sponsors, youth, license };
 }
