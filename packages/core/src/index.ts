@@ -10,6 +10,7 @@ export { feeAmount, feeDue, feeFor } from './market/trainingFee.ts';
 export * from './coop.ts';
 export * from './loanStats.ts';
 export * from './academyYield.ts';
+export * from './labProbe.ts';
 export * from './season.ts';
 export * from './engine/types.ts';
 export { simulateMatch } from './engine/match.ts';

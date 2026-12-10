@@ -3,7 +3,7 @@
  * Jahrgang (Kandidaten, Abbrecher, Empfehlungen) im Sommer, Umsetzung der Kaderplanung zum Saisonwechsel,
  * KI-Vereine (Teamstärken, Ausbau, Übernahmen). Regeln in `core/academy.ts`, Ligen `core/youthLeague.ts`.
  */
-import { policyOf, clubOf, boardCharacter, academyYield, yieldCarries, yieldTooLow, contractedTo } from '@ehm/core';
+import { policyOf, clubOf, boardCharacter, academyYield, yieldCarries, yieldTooLow, contractedTo, probe, PROBE } from '@ehm/core';
 import type { Club, News, Player, Position, TeamStrength, TraitId, World, YouthTeam } from '@ehm/schema';
 import { HousingSchema } from '@ehm/schema';
 import {
@@ -478,6 +478,14 @@ function aiAcademy(world: World, club: Club, season: number, rng: Rng): World {
   const stdLv = nextLeagueOf(world, c.id).level;
   if (k18('STANDARD') && K18.STANDARD_TABLE[stdLv] && policyOf(c).youth !== 'min' && policyOf(c).youth !== 'standard' && (c.lead ? c.lead.stage < K18.STANDARD_AI_BELOW_STAGE : c.finances.balance >= 0)) {
     c = raiseToStandard(world, keepStandard(before, c, stdLv), stdLv);
+  }
+  if (PROBE.on) {
+    const after = academyCost(c, season).total;
+    const step = after > cost + 1 ? 'ausbau' : after < cost - 1 ? 'abbau' : 'gleich';
+    const why = policyOf(club).youth === 'standard' || policyOf(club).youth === 'min' ? `Strategie ${policyOf(club).youth}`
+      : step === 'gleich' ? (cost >= target * A.AI_UP ? 'Kostenziel erreicht' : c.lead && c.lead.stage > 0 ? 'Eskalation' : !aiAcademyWants(club) ? 'Vorstand will nicht (Geduld/Geld)' : 'kein passender Schritt') : 'Kostenziel/Lage';
+    const y = academyYield(world, club);
+    probe({ kind: 'academy', club: club.id, option: step, chosen: step !== 'gleich', value: y.total, cost: after - cost, reason: why, ref: `kosten:${cost}` });
   }
   const w = { ...world, clubs: world.clubs.map((x) => (x.id === c.id ? c : x)) };
   const fresh = clubOf(w, c.id)!;

@@ -10,7 +10,11 @@
  *
  * Optionen: --welten 8 · --saisons 15 · --kerne <n> · --ziel result,goals (Zielkennzahlen)
  *           --spiele engine|wuerfel (Standard engine; wuerfel = Ergebnisse aus der Würfeltabelle, rund doppelt so schnell, nur für Wirtschaftsfragen)
- *           --name <ordner> · --frisch (Zwischenspeicher der Basis nicht nutzen) · --start 2026 (erster Startwert)
+ *           --name <ordner> · --frisch (Zwischenspeicher nicht nutzen) · --start 2026 (erster Startwert)
+ *           --sichern 4,8 (T-10 0.3: Spielstand jeder Welt nach diesen Saisons sichern, unter sim-ergebnisse/<name>/stand/)
+ *           --ab <ordner>:<n> (T-10 0.3: alle Stände ab dem gesicherten Spielstand nach Saison n des Laufs <ordner> rechnen – Verzweigen)
+ * Zwischenspeicher (T-10 0.2): Basis und Varianten je Code-Stand, Saisonzahl, Spielart, Startstand und Stellschrauben – ein abgebrochener
+ * Auftrag rechnet beim nächsten Aufruf nur, was fehlt.
  * <variante> = Name aus `data/lab/presets.ts`, Pfad zu einer JSON-Datei oder JSON direkt, z. B. '{"PROMOTION.PHASE":[0.3,0.7]}'.
  *
  * Ablauf: Der Worker wird einmal mit esbuild gebündelt (schneller als tsx). Jeder Lauf (Variante × Welt) bekommt einen eigenen
@@ -18,6 +22,7 @@
  * Die Basis wird je Code-Stand zwischengespeichert. Ausgabe: Konsole und `sim-ergebnisse/<name>/` (ergebnis.json, bericht.md).
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { LAB } from '@ehm/data';
 import { checkOverrides, compare, lines, order, TARGETS, type Compared, type Job, type JobResult, type Line, type Overrides } from '@ehm/sim';
@@ -48,6 +53,8 @@ const kerne = Math.max(1, Number(opt('--kerne') ?? defaultWorkers()));
 const primary = (opt('--ziel') ?? 'result').split(',').map((x) => x.trim()).filter(Boolean);
 const name = opt('--name') ?? new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
 const frisch = flag('--frisch');
+const sichern = (opt('--sichern') ?? '').split(',').map(Number).filter((x) => x >= 1);
+const ab = opt('--ab');
 const spiele = opt('--spiele') ?? 'engine';
 if (spiele !== 'engine' && spiele !== 'wuerfel') throw new Error('--spiele engine oder wuerfel');
 const cal = spiele === 'wuerfel' ? (loadCalibration() as Job['cal']) : null;
@@ -65,19 +72,41 @@ const codeStand = stand();
 const bundle = await workerBundle(codeStand);
 
 type Task = { label: string; job: Job; file: string | null };
+const standDir = join(ROOT, 'sim-ergebnisse', name, 'stand');
 function runTask(t: Task): Promise<JobResult> {
   if (t.file && !frisch && existsSync(t.file)) {
     try { return Promise.resolve(JSON.parse(readFileSync(t.file, 'utf8')) as JobResult); } catch { /* neu rechnen */ }
   }
   return runWorker<JobResult>(bundle, t.job, (done, seconds) => process.stderr.write(`  ${t.label} · Welt ${t.job.seed}: Saison ${done}/${t.job.seasons} (${seconds} s)\n`))
-    .then((res) => { if (t.file) writeFileSync(t.file, JSON.stringify(res)); return res; });
+    .then((res) => {
+      // gesicherte Spielstände getrennt ablegen (groß), nicht im Zwischenspeicher
+      if (res.snapshots) {
+        mkdirSync(standDir, { recursive: true });
+        for (const [n, json] of Object.entries(res.snapshots)) writeFileSync(join(standDir, `${t.label === 'Basis' ? 'basis' : t.label}-welt-${t.job.seed}-s${n}.json`), json);
+        delete res.snapshots;
+      }
+      if (t.file) writeFileSync(t.file, JSON.stringify(res));
+      return res;
+    });
 }
 
-const baseDir = join(CACHE, `basis-${codeStand}-${saisons}${cal ? '-wuerfel' : ''}`);
-mkdirSync(baseDir, { recursive: true });
+// Verzweigen: Spielstand je Welt aus einem früheren Lauf
+let startKey = '';
+const startOf = (seed: number): string | undefined => {
+  if (!ab) return undefined;
+  const [dir, n] = ab.split(':');
+  const file = join(ROOT, 'sim-ergebnisse', dir, 'stand', `basis-welt-${seed}-s${n}.json`);
+  if (!existsSync(file)) throw new Error(`Kein gesicherter Spielstand ${file} – zuerst den Lauf ${dir} mit --sichern ${n} rechnen`);
+  return readFileSync(file, 'utf8');
+};
+if (ab) startKey = `ab-${ab.replace(/[^a-z0-9]/gi, '_')}`;
+const vhash = (p: unknown) => createHash('sha1').update(JSON.stringify(p)).digest('hex').slice(0, 12);
+const cacheDir = join(CACHE, `welt-${codeStand}-${saisons}${cal ? '-wuerfel' : ''}${startKey ? '-' + startKey : ''}`);
+mkdirSync(cacheDir, { recursive: true });
+const snapshotAfter = sichern.length ? sichern : undefined;
 const tasks: Task[] = [
-  ...seeds.map((seed) => ({ label: 'Basis', job: { seed, seasons: saisons, params: {}, cal }, file: join(baseDir, `welt-${seed}.json`) })),
-  ...varianten.flatMap((v) => seeds.map((seed) => ({ label: v.key, job: { seed, seasons: saisons, params: v.params, cal }, file: null }))),
+  ...seeds.map((seed) => ({ label: 'Basis', job: { seed, seasons: saisons, params: {}, cal, start: startOf(seed), startKey, snapshotAfter }, file: snapshotAfter ? null : join(cacheDir, `basis-welt-${seed}.json`) })),
+  ...varianten.flatMap((v) => seeds.map((seed) => ({ label: v.key, job: { seed, seasons: saisons, params: v.params, cal, start: startOf(seed), startKey }, file: join(cacheDir, `v-${vhash(v.params)}-welt-${seed}.json`) }))),
 ];
 const t0 = Date.now();
 if (cal) console.log('Spielergebnisse gewürfelt: Die Kennzahlen der Spiele (Tore, Verlängerungen …) zeigen die Würfeltabelle, nicht die Engine.');
@@ -135,4 +164,12 @@ writeFileSync(join(outDir, 'ergebnis.json'), JSON.stringify({
   basis: { configHash: base[0].configHash, zeilen: baseLines.map((x) => x.line), laeufe: base.map((r) => r.run) },
   varianten: vergleiche.map((v, vi) => ({ key: v.key, params: v.params, configHash: v.configHash, zeilen: v.rows, laeufe: results.slice(welten * (vi + 1), welten * (vi + 2)).map((r) => r.run) })),
 }));
+// T-10 Stufe 0: Dauerprüfungen, Geldfluss, Nutzung, Entscheidungen
+{
+  const t10 = LAB.t10Report(base.map((r) => r.run), varianten.map((v, vi) => ({ key: v.key, runs: results.slice(welten * (vi + 1), welten * (vi + 2)).map((r) => r.run) })));
+  writeFileSync(join(outDir, 't10.md'), t10.md);
+  writeFileSync(join(outDir, 't10.json'), JSON.stringify(t10.data));
+  console.log(`\nT-10: ${t10.checks.length ? `✗ ${t10.checks.length} Dauerprüfung(en) verletzt – siehe t10.md` : '✓ Dauerprüfungen ohne Befund'} · Geldfluss, Nutzung, Entscheidungen: sim-ergebnisse/${name}/t10.md`);
+  for (const c of t10.checks.slice(0, 8)) console.log(`  ✗ ${c}`);
+}
 console.log(`\nDashboard: ${html} · Bericht: sim-ergebnisse/${name}/bericht.md · Tabellen: ziele.csv, verlauf.csv, sommer.csv · Rohdaten: ergebnis.json, laeufe/`);

@@ -252,6 +252,14 @@ Eine Quelle für alle Auswertungen: `T` in `packages/data/src/lab/analyse.ts` (i
 
 Der Kern von `packages/sim` kommt ohne Node-APIs aus, damit ein Start im Browser später möglich bleibt. Das Spiel und `apps/web` hängen nicht von `packages/sim` ab.
 
+## Teststrategie T-10: Werkzeuge (Stufe 0)
+
+- **Zwischenspeicher:** Basis und Varianten je Code-Stand, Saisonzahl, Spielart, Startstand und Stellschrauben (`node_modules/.cache/simlab/welt-…`). Abgebrochene Aufträge rechnen beim nächsten Aufruf nur das Fehlende; `--frisch` rechnet neu.
+- **Sichern und Verzweigen:** `--sichern 4,8` legt den Spielstand jeder Welt nach diesen Saisons unter `sim-ergebnisse/<name>/stand/` ab; `--ab <name>:<n>` rechnet Basis und Varianten ab diesem Stand weiter. Geprüft: Weiterrechnen ab Stand liefert dieselben Zahlen wie der durchgehende Lauf. Der Stand wird roh geladen (nicht über `importWorldJson`, das fehlende Teile ergänzt).
+- **Entscheidungsprotokoll** (`core/labProbe.ts`, nur im Labor an): Angebote, Übernahmen, Akademie, Bauten, Kooperation, Abgabe, Rückruf, Abgaben aus Kostengründen, Eskalationsstufen – mit Wertansatz, Wahl und Grund.
+- **Je Lauf zusätzlich** `t10.md` / `t10.json`: Dauerprüfungen (doppelte Spieler, Verträge bei unbekannten Vereinen, abgelaufene Verträge, NaN, ungültige Förderlizenzen, Aufstellung mit fremden Spielern, Ausländergrenze, Verein ohne Torhüter/Vertragsspieler, Kontostand ohne Buchung), Geldfluss je Liga und Buchungsart (je Verein und Saison), Nutzung je Option, Entscheidungen der KI.
+- **Rechenzeit** (gemessen 10.12.2026, 1 Welt × 2 Saisons, 1 Kern): Engine ≈ 28 s je Welt-Saison, gewürfelt ≈ 20 s – Würfeln spart hier nur rund 30 %.
+
 ## K-18 Jugend (Stufe 2)
 
 - **Varianten:** Schalter als Stellschrauben, z. B. `'{"K18.COOP":false}'`, `'{"K18.FEE":false}'`, `'{"K18.YIELD_UP":true}'`; Stand „Stufe 1“ = alle Stufe-2-Schalter aus und `K18.STANDARD_PENALTY.1/.2` = 0.

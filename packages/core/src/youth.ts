@@ -14,6 +14,7 @@ import { addNews } from './news.ts';
 import { humanClubIds } from './managers.ts';
 import { YOUTH } from './config/development.ts';
 import { estimate } from './lead/knowledge.ts';
+import { probe } from './labProbe.ts';
 
 /**
  * Nachwuchsjahrgang: Jeder Verein bekommt im Sommer (Phase „Sommertraining“) einige 16- bis 17-Jährige
@@ -115,8 +116,9 @@ function aiKeepByValue(world: World, club: Club, rule: YoungSlots, pot: (p: Play
     rest.splice(rest.indexOf(best.p), 1);
     if (kept < K18.KEEP_MAX && best.v > cost) {
       const r = signYouth(w, best.p.id);
+      probe({ kind: 'keep', club: club.id, option: best.p.position === 'G' ? 'G' : 'F/D', chosen: !r.error, value: best.v, cost, reason: r.error, ref: best.p.id });
       if (!r.error) { w = r.world; kept++; need = afterSigning(best.p, need, season + 1, nation); continue; }
-    }
+    } else probe({ kind: 'keep', club: club.id, option: best.p.position === 'G' ? 'G' : 'F/D', chosen: false, value: best.v, cost, reason: kept >= K18.KEEP_MAX ? 'Höchstzahl' : 'Wert unter Kosten', ref: best.p.id });
     w = releaseYouth(w, best.p.id);
   }
   return w;

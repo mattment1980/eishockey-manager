@@ -6,3 +6,4 @@ export * from './policy.ts';
 export * from './analyse.ts';
 export * from './compare.ts';
 export * from './presets.ts';
+export * from './probe.ts';

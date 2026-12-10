@@ -5,7 +5,8 @@
  */
 import { advanceOffseason, offseasonPhase } from '../offseason.ts';
 import { generateWorld } from '../generator.ts';
-import { standardPenalty, academyYield, squadOf, contractedTo, contractSquadOf } from '@ehm/core';
+import { standardPenalty, academyYield, squadOf, contractedTo, contractSquadOf, PROBE } from '@ehm/core';
+import { probeStart, probeDecisions, usageOf, moneyOf, invariants, type T10Season } from './probe.ts';
 import { youngRuleFor, rulesOf, belowYouthLicence, fillStrength, ruleStrength, autoMatchplan, lineupOptions, planCheck, youngClass, seasonAge, homeNation, rosterOf, dressedSkaterIds,
   playDay, CONFIG, youthBelowMinimum, revenueOf, patronWealth, totalSeats, loanRates, venueUpkeep, OFFSEASON_PHASES, levelOfClub, teamStrength, toDisplay1, overall, ageOn, payrollOf, compOfLeague, regularTableOf, clubOf } from '@ehm/core';
 import type { World } from '@ehm/schema';
@@ -16,6 +17,13 @@ import type { Run as LabRun } from './analyse.ts';
 /** Zusätze der Simulationsumgebung: gewürfelte Spielergebnisse (`play`) und Eingriff in die Startwelt (`setup`, z. B. Vereinsstrategien) */
 export interface LabOptions {
   play?: MatchPlayer; setup?: (w: World) => World;
+  /** T-10 0.3: Lauf ab diesem Spielstand statt ab der Startwelt (Verzweigen; `seed` bleibt Name der Welt) */
+  start?: World;
+  /** T-10 0.3: nach diesen abgeschlossenen Saisons (1 = nach der ersten) den Spielstand übergeben (Sicherung zum Verzweigen) */
+  snapshotAfter?: number[];
+  onSnapshot?: (w: World, done: number) => void;
+  /** T-10 0.4–0.7: Entscheidungsprotokoll, Nutzung, Geldfluss und Dauerprüfungen je Saison mitschreiben (Standard an) */
+  t10?: boolean;
   /** Saisonstart (Kader, Etat und Spielplan stehen) – z. B. Planwerte festhalten */
   onSeasonStart?: (w: World, season: number) => void;
   /** nach dem letzten Spiel, vor der Sommerpause – z. B. Regeln einer Strategie auswerten */
@@ -25,8 +33,9 @@ export interface LabOptions {
 }
 
 export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabRun, done: number, seconds: number) => void, opts: LabOptions = {}): LabRun {
-  let w: World = generateWorld(seed);
-  if (opts.setup) w = opts.setup(w);
+  let w: World = opts.start ?? generateWorld(seed);
+  if (opts.setup && !opts.start) w = opts.setup(w);
+  const t10 = opts.t10 !== false;
   const dayOpts = opts.play ? { play: opts.play } : undefined;
   const levels = [1, 2, 3];
   // K-18 Stufe 2: Spieler, deren Entschädigung schon gezählt ist
@@ -40,6 +49,9 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
   for (let s = 0; s < seasons; s++) {
     const seasonNo = w.season;
     opts.onSeasonStart?.(w, seasonNo);
+    // T-10 0.7: Dauerprüfungen zum Saisonstart (Kader, Aufstellung, Verträge stehen), Protokoll der Saison beginnt
+    const t10Checks = t10 ? invariants(w, `Saisonstart ${seasonNo}`) : [];
+    if (t10) probeStart();
     type L = Record<string, number> & { pairs?: [number, number][] };
     const L: Record<number, { games: number; goals: number; ge10: number; ot: number; one: number; big: number; home: number; pulled: number; ga6: number; inj: number; fit: number[]; pairs: [number, number][]; reg: [string, string, number, number][] }> = {};
     for (const lv of levels) L[lv] = { games: 0, goals: 0, ge10: 0, ot: 0, one: 0, big: 0, home: 0, pulled: 0, ga6: 0, inj: 0, fit: [], pairs: [], reg: [] };
@@ -255,9 +267,19 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
       expiring: Object.fromEntries(levels.map((lv) => { const xs = k18Expiring.filter((x) => x.lv === lv); const byId = new Map(w.players.map((p) => [p.id, p])); return [lv, { n: xs.length, stay: xs.filter((x) => contractedTo(byId.get(x.id), x.club)).length, other: xs.filter((x) => { const c = byId.get(x.id)?.contract?.clubId; return !!c && c !== x.club; }).length }]; })),
       stage2: k18Stage,
     };
-    out.data.push({ season: seasonNo, leagues, clubs: clubsOut, venueOrders, priceIndex, restructuring: restr, events, moves, faStart, levelAfter, k18: { start: k18Start, games: k18Games, after: k18After, s2: k18S2 } });
+    // T-10 0.4–0.7: Entscheidungen der Saison (mit Sommer), Nutzung, Geldfluss, Dauerprüfungen nach dem Sommer
+    let t10Out: T10Season | undefined;
+    if (t10) {
+      t10Out = { ...probeDecisions(w), usage: usageOf(w), money: moneyOf(w, seasonNo), checks: [...t10Checks, ...invariants(w, `nach Sommer ${seasonNo}`)] };
+      // Rundung: Buchungen ungerundet, Kontostand je Buchung gerundet – bis 100 € je Verein und Saison ist Rundung
+      const outside = Object.entries(t10Out.money).filter(([, m]) => Math.abs(m._ausserhalb ?? 0) > 100 * (m._vereine ?? 1)).map(([lv, m]) => `Liga ${lv}: ${Math.round(m._ausserhalb)} €`);
+      if (outside.length) t10Out.checks.push(`Saison ${seasonNo}: Kontostand ohne Buchung verändert (${outside.join(', ')})`);
+    }
+    out.data.push({ season: seasonNo, leagues, clubs: clubsOut, venueOrders, priceIndex, restructuring: restr, events, moves, faStart, levelAfter, k18: { start: k18Start, games: k18Games, after: k18After, s2: k18S2 }, ...(t10Out ? { t10: t10Out } : {}) });
+    if (opts.snapshotAfter?.includes(s + 1)) opts.onSnapshot?.(w, s + 1);
     onSeason?.(out as unknown as LabRun, s + 1, Math.round((Date.now() - t0) / 1000));
   }
+  PROBE.on = false;
   return out as unknown as LabRun;
 
 }

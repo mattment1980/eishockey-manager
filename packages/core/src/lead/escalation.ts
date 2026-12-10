@@ -34,6 +34,7 @@ import { ROOMS } from '../config/venue.ts';
 import { levelOfClub } from '../leagues.ts';
 import { trustResetMonth } from './trust.ts';
 import { leadLog } from './log.ts';
+import { probe } from '../labProbe.ts';
 
 /** Anteil der Saison, der noch aussteht (August = ganze Saison, Juli = nichts) */
 export function seasonLeft(date: string): number {
@@ -156,6 +157,7 @@ export function leadMonth(world: World): World {
     const stage = stageOf(w, club);
     const prev = club.lead!.stage;
     if (stage !== prev) {
+      probe({ kind: 'stage', club: club.id, option: `${prev}→${stage}`, chosen: true, value: stage });
       w = updateClub(w, club.id, (c) => ({ ...c, lead: { ...c.lead!, stage, stageSince: w.date.slice(0, 7) },
         // E31 (5): Wer den Verein in Probleme gebracht hat, verliert beim Eintritt in Stufe 2 Vertrauen (Baustein 4)
         boardConfidence: (stage >= 2) && prev < 2 ? Math.max(0, c.boardConfidence - LEAD.TRUST_ENTER_STAGE2) : c.boardConfidence }));

@@ -16,6 +16,7 @@ import { overall } from '../ratings.ts';
 import { fmtK } from '../format.ts';
 import { contractCost, group } from './labels.ts';
 import { marketNews, refreshLineup } from './offers.ts';
+import { probe } from '../labProbe.ts';
 
 /** Restliche Monate des laufenden Vertrags (Gehalt wird monatlich gezahlt, Vertragsjahr August–Juli) */
 export function monthsLeft(world: World, p: Player): number {
@@ -70,6 +71,7 @@ export function aiCostCuts(world: World): World {
         .sort((a, b) => a.value - b.value)[0];
       if (!pick) break;
       const fee = releaseFee(w, pick.p);
+      probe({ kind: 'release', club: club.id, option: 'Kostengründe', chosen: true, value: pick.saving, cost: fee, ref: pick.p.id });
       w = releasePlayer(w, club.id, pick.p.id);
       w = { ...w, market: marketNews(w.market, { date: w.date, kind: 'info', mine: false, topic: 'market.league', text: `${club.name} löst aus Kostengründen den Vertrag mit ${pick.p.firstName} ${pick.p.lastName} auf (Abfindung ${fmtK(fee)}).` }) };
       club = clubOf(w, club.id)!;

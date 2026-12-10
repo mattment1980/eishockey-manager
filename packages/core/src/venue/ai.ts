@@ -22,6 +22,7 @@ import { isHuman } from '../managers.ts';
 import { addNews, myNews } from '../news.ts';
 import { kioskWait } from './effects.ts';
 import { SIGNALS } from './signals.ts';
+import { probe } from '../labProbe.ts';
 
 const total = (g: HomeGameReport) => g.attendance.standing + g.attendance.seated + g.attendance.business;
 
@@ -149,15 +150,16 @@ export function aiVenueSummer(world: World): World {
     const rng = new Rng(`${world.seed}:halle:${world.season}:${c0.id}`);
     let n = 0;
     // P-09 E11 (Baustein 6): ab Eskalationsstufe 1 keine neuen Bauaufträge
-    if (c0.lead && c0.lead.stage >= 1) continue;
+    if (c0.lead && c0.lead.stage >= 1) { probe({ kind: 'venue', club: c0.id, option: '*', chosen: false, reason: 'Eskalationsstufe ≥ 1' }); continue; }
     for (const o of aiVenueWishes(w, c0, rng)) {
-      if (n >= A.MAX_ORDERS) break;
+      if (n >= A.MAX_ORDERS) { probe({ kind: 'venue', club: c0.id, option: o.key, chosen: false, cost: o.cost, reason: 'Höchstzahl Aufträge' }); continue; }
       const club = clubOf(w, c0.id)!;
       const funding = fundingFor(w, club, o);
-      if (!funding) continue;
+      if (!funding) { probe({ kind: 'venue', club: c0.id, option: o.key, chosen: false, cost: o.cost, reason: 'keine Finanzierung' }); continue; }
       // P-09 E18/E21: gebaut wird, was sich innerhalb der Geduld zurückzahlt und den Korridor nicht unterschreitet
-      if (club.lead && !venuePays(w, club, o, funding)) continue;
+      if (club.lead && !venuePays(w, club, o, funding)) { probe({ kind: 'venue', club: c0.id, option: o.key, chosen: false, cost: o.cost, reason: 'zahlt sich nicht zurück' }); continue; }
       const r = orderVenueBuild(w, club.id, o.key, funding);
+      probe({ kind: 'venue', club: c0.id, option: o.key, chosen: !r.error, cost: o.cost, reason: r.error ?? funding });
       if (!r.error) { w = r.world; n++; }
     }
   }

@@ -32,6 +32,7 @@ import { horizonValue } from '../lead/value.ts';
 import { contractYears, inReach, longOut, payFactor, prePlanning, requestRoom, SQUAD, squadTarget, wantsRelegationClause, type Guide } from '../lead/squad.ts';
 import { FINE } from '../config/lead.ts';
 import { loanSalaryShare } from '../loanStats.ts';
+import { probe } from '../labProbe.ts';
 
 /** Spieler mit offenen Angeboten entscheiden sich (bei Frist oder klar bestem Angebot). */
 function decide(world: World): World {
@@ -248,11 +249,11 @@ function aiRound(world: World): World {
         const cost = contractCost(terms) + Math.round(feeFor(w, p, club.id, forSeason) / Math.max(1, terms.years));
         const viaRequest = inSeason && request > 0 && cost > budget && cost - Math.max(0, budget) <= request;
         if (!viaRequest && !belowMin) {
-          if (cost > budget && budget < 40_000) continue;
-          if (cost > budget) continue;
+          if (cost > budget) { probe({ kind: 'offer', club: club.id, option: offerGroup(w, p, club.id), chosen: false, cost, reason: 'Budget' }); continue; }
         }
-        if (cost > maxContract && !belowMin) continue; // kein Einzelvertrag, der den Gehaltsrahmen sprengt
+        if (cost > maxContract && !belowMin) { probe({ kind: 'offer', club: club.id, option: offerGroup(w, p, club.id), chosen: false, cost, reason: 'über Einzelvertrag' }); continue; } // kein Einzelvertrag, der den Gehaltsrahmen sprengt
         const res = submitOffer(w, p.id, club.id, terms);
+        probe({ kind: 'offer', club: club.id, option: offerGroup(w, p, club.id), chosen: res.response.kind === 'interested' || res.response.kind === 'accepted', cost, reason: res.response.kind, ref: p.id });
         if (res.response.kind === 'interested' || res.response.kind === 'accepted') {
           w = res.world;
           // P-09 E1/E37: bewilligter Antrag erhöht den Plan der Saison (Kosten bis Saisonende)
@@ -298,8 +299,9 @@ function aiRound(world: World): World {
         let terms = standardTerms(w, p, club, factor * (0.97 + hash01(`bieten:${club.id}:${p.id}`) * 0.06), gd);
         if (inSeason) terms = { ...terms, years: 1 };
         const cost = contractCost(terms) + Math.round(feeFor(w, p, club.id, forSeason) / Math.max(1, terms.years));
-        if (cost > budget || cost > maxContract) continue;
+        if (cost > budget || cost > maxContract) { probe({ kind: 'offer', club: club.id, option: 'Zielbestand jung', chosen: false, cost, reason: cost > budget ? 'Budget' : 'über Einzelvertrag' }); continue; }
         const res = submitOffer(w, p.id, club.id, terms);
+        probe({ kind: 'offer', club: club.id, option: 'Zielbestand jung', chosen: res.response.kind === 'interested' || res.response.kind === 'accepted', cost, reason: res.response.kind, ref: p.id });
         if (res.response.kind === 'interested' || res.response.kind === 'accepted') {
           w = res.world;
           budget -= cost; added++; space--;
@@ -384,4 +386,11 @@ export function marketAdvance(world: World, days: number): World {
     w = marketTick(w, prev);
   }
   return w;
+}
+
+/** Gruppe eines Angebots für das Entscheidungsprotokoll: Verlängerung oder Neuzugang, junger Deutscher, Ausländer */
+function offerGroup(world: World, p: Player, clubId: string): string {
+  const own = contractedTo(p, clubId) ? 'Verlängerung' : 'Neuzugang';
+  const kind = isImportDE(p) ? 'Ausländer' : marketAge(p.birthDate, world.date) <= 23 ? 'junger Deutscher' : 'Deutscher';
+  return `${own} ${kind}`;
 }

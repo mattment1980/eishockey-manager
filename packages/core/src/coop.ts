@@ -27,6 +27,7 @@ import { addNews, myNews } from './news.ts';
 import { isAvailable } from './injuries.ts';
 import { refreshLineup } from './market/offers.ts';
 import { mondayOf } from './week.ts';
+import { probe } from './labProbe.ts';
 
 const name = (p: Player) => `${p.firstName} ${p.lastName}`;
 const disp = (p: Player) => toDisplay(overall(p));
@@ -251,7 +252,9 @@ export function aiCoopRound(world: World): World {
         w = addNews(w, myNews(w.date, `Kooperationsangebot von ${up.name}: ${terms.minCount} Förderspieler ab Stärke ${terms.minStrength.toFixed(1)}, ${terms.years} ${terms.years === 1 ? 'Saison' : 'Saisons'}, Eiszeit: ${ICE_LABEL[terms.ice]}.`, 'youth.big'));
         break;
       }
-      if (coopValueForPartner(w, c.id, up.id, terms, season) >= 0) { w = form(w, up.id, c.id, terms); break; }
+      const v = coopValueForPartner(w, c.id, up.id, terms, season);
+      probe({ kind: 'coop', club: up.id, option: `Liga ${myLevel}→${nextLeagueOf(w, c.id).level}`, chosen: v >= 0, value: v, reason: v >= 0 ? `${terms.minCount} ab ${terms.minStrength} ${terms.ice} ${terms.years}J` : 'Partner lehnt ab', ref: c.id });
+      if (v >= 0) { w = form(w, up.id, c.id, terms); break; }
     }
   }
   return w;
@@ -350,7 +353,8 @@ export function aiAssignLoans(world: World): World {
     const coop = coopDown(w, c.id);
     if (!coop || isHuman(c)) continue;
     const cand = loanCandidates(w, c.id, levelOfClub(w, coop.partnerId)).filter((p) => disp(p) >= coop.minStrength);
-    for (const p of cand.slice(0, K18.COOP_MAX)) w = sendOnLoan(w, c.id, p.id).world;
+    for (const p of cand.slice(0, K18.COOP_MAX)) { const r = sendOnLoan(w, c.id, p.id); probe({ kind: 'loan', club: c.id, option: `Liga ${levelOfClub(w, c.id)}→${levelOfClub(w, coop.partnerId)}`, chosen: !r.error, reason: r.error, ref: p.id }); w = r.world; }
+    if (!cand.length) probe({ kind: 'loan', club: c.id, option: 'keine Kandidaten', chosen: false, reason: `zugesagt ${coop.minCount}` });
   }
   return w;
 }
@@ -414,7 +418,7 @@ export function loanDay(world: World, date: string): World {
   if (mondayOf(date) === date) {
     for (const p of w.players.filter((x) => x.loan && !x.loan.recallOn)) {
       if (isHuman(clubOf(w, p.contract!.clubId)) || recallProblem(w, p, date)) continue;
-      if (aiWantsRecall(w, p, date)) w = recallLoan({ ...w, date }, p.contract!.clubId, p.id).world;
+      if (aiWantsRecall(w, p, date)) { probe({ kind: 'recall', club: p.contract!.clubId, option: date.slice(5, 7), chosen: true, ref: p.id }); w = recallLoan({ ...w, date }, p.contract!.clubId, p.id).world; }
     }
   }
   if (date.slice(8) === '01') w = checkIce(w);
