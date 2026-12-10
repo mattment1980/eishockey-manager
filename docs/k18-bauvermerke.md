@@ -226,7 +226,7 @@ Stand 10.12.2026 · Zweig `k18-stufe2` (aufgesetzt auf `k18-stufe1` @ `7ef5d87`)
 
 Stand der Einordnung: `k18-stufe2` @ `8ab2aeb` (Zeilen vor dem Umbau). Erfasst: alle direkten Vergleiche `contract?.clubId ===/!==` (Spieler und Staff) und alle `rosterOf`-Aufrufe in `packages/core/src` und `packages/data/src`; Kader-Filter `players.filter(… clubId …)` sind darin enthalten. Stellen, die schon in Baustein 0 auf `playClubId`/`squadOf` umgestellt wurden, stehen hier nicht.
 
-**Ergebnis:** 143 Stellen – 122 V, 6 V½, 10 E, 5 ?.
+**Ergebnis:** 143 Stellen – 123 V, 5 V½, 10 E, 5 ?.
 
 - **Helfer** (`core/update.ts`): Vertrag `contractedTo(x, clubId)` (Spieler und Staff, Typprüfung), `contractClubId(x)`, `contractSquadOf` (= `rosterOf`); Einsatz `playsFor(p, clubId)`, `playClubId(p)`, `squadOf`. Alle V-Stellen sagen jetzt `contractedTo`/`contractSquadOf`, alle E-Stellen `playsFor`/`squadOf`.
 - **V½ umgesetzt:** Monatsbuch-Aufteilung (`costSplits`) und Geldlage der KI (`aiMoneyTight`) rechnen das Gehalt mit Anteil wie `payrollOf`; die Marktrunde zählt die Anteile der laufenden Saison zu den zugesagten Gehältern. Freigabe über der Kadergrenze zählt die Mindestbesetzung ohne abgegebene Förderspieler.
