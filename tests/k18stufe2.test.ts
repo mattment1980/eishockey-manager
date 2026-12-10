@@ -4,7 +4,7 @@ import {
   feeAmount, feeDue, feeFor, sign, levelOfClub, rosterOf, squadOf, playClubId, clubOf, updateClub, updatePlayer, overall, K18, K18_STAGE2, addDays, seasonAge,
   loanEligible, sendOnLoan, recallLoan, recallProblem, recallFreeUntil, longOutYoung, loanDay, trackLoans, coopSeasonChange, aiCoopRound, aiAssignLoans, coopDown,
   offerCoop, answerCoop, payrollOf, rosterCount, bestStrength, playDays, playDay, runTraining, mondayOf, compOf, pairKey, posGroup,
-  checkContractPromises, knownOwn, aiPerceived, seenPotential, updateScouting,
+  checkContractPromises, knownOwn, aiPerceived, seenPotential, updateScouting, aboveLeagueCap, fansChange,
 } from '@ehm/core';
 import { NO_PERKS, OffseasonSchema } from '@ehm/schema';
 import type { Coop, Offer, Player, World } from '@ehm/schema';
@@ -14,6 +14,8 @@ const base = generateWorld(2026);
 const clubsOf = (w: World, lv: number) => w.clubs.filter((c) => c.matchplan && levelOfClub(w, c.id) === lv);
 let undo: (() => void) | null = null;
 afterEach(() => { undo?.(); undo = null; });
+
+const scaled = (p: Player, k: number): Player => ({ ...p, skater: Object.fromEntries(Object.entries(p.skater).map(([a, v]) => [a, Math.min(200, Math.round((v as number) * k))])) as Player['skater'] });
 
 /** Eigengewächs: deutscher Feldspieler des Vereins, Jahrgang und Stärke gesetzt */
 function homegrown(w: World, clubId: string, birthYear: number, strength: number): { world: World; p: Player } {
@@ -335,5 +337,37 @@ describe('E1-Entscheidungen (Matthias 10.12.): Versprechen ruhen, Partner kennt 
     // ohne Förderlizenz: nicht mehr wie ein eigener
     const back = updatePlayer(w, p0.id, (x) => { const { loan: _l, ...rest } = x; return rest as Player; });
     expect(knownOwn(back.players.find((x) => x.id === p0.id)!, partner.id)).toBe(false);
+  });
+});
+
+describe('Vom Chat gesetzt (B20, B21, B27)', () => {
+  const season = base.season;
+  const up = clubsOf(base, 1)[0], partner = clubsOf(base, 2)[0];
+  const withCoop = updateClub(base, up.id, (c) => ({ ...c, coop: { partnerId: partner.id, fromSeason: season, untilSeason: season, years: 1, minCount: 1, minStrength: 0, ice: 'none' as const, sentIds: [], strikes: 0 } }));
+  it('B21: Förderlizenz auch für deutsche U23-Torhüter', () => {
+    const g = rosterOf(withCoop, up.id).find((p) => p.position === 'G')!;
+    const young = updatePlayer(withCoop, g.id, (x) => ({ ...x, birthDate: `${season - 20}-03-01`, nationalities: ['DE'] }));
+    expect(loanEligible(young, young.players.find((x) => x.id === g.id)!, up.id)).toBe(true);
+  });
+  it('B20: Stärkegrenze für den Wechselwunsch nach dem Vertragsverein – beim Partner über der Grenze heißt nicht „will höher spielen“', () => {
+    const p0 = rosterOf(withCoop, up.id).filter((p) => loanEligible(withCoop, p, up.id) && p.position !== 'G')[0];
+    let w = updatePlayer(withCoop, p0.id, (x) => scaled(x, 140 / overall(x)));
+    w = updatePlayer(w, p0.id, (x) => ({ ...x, loan: { clubId: partner.id, since: w.date } }));
+    const p = w.players.find((x) => x.id === p0.id)!;
+    expect(aboveLeagueCap(w, p, partner.id)).toBe(true);
+    expect(aboveLeagueCap(w, p)).toBe(false);
+  });
+  it('B27: Fans zählen nur Eigengewächse in der Aufstellung (mit COOP); ohne COOP alle unter Vertrag', () => {
+    const club = clubOf(withCoop, up.id)!;
+    const plan = club.matchplan!;
+    const dressed = new Set([...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies]);
+    const bench = rosterOf(withCoop, up.id).filter((p) => !dressed.has(p.id)).slice(0, 6);
+    expect(bench.length).toBeGreaterThan(0);
+    let w = withCoop;
+    for (const p of bench) w = updatePlayer(w, p.id, (x) => ({ ...x, youthClub: up.id }));
+    const core = (x: World) => fansChange(x, clubOf(x, up.id)!, null).fans;
+    expect(core(w)).toEqual(core(withCoop));
+    undo = LAB.applyParams({ 'K18.COOP': false });
+    expect(core(w)).not.toEqual(core(withCoop));
   });
 });

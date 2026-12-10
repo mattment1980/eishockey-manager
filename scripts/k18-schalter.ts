@@ -5,7 +5,7 @@
  * durch den Ersatz der KI).
  *
  *   npx tsx scripts/k18-schalter.ts            alle Schalter einzeln aus, dazu „nur dieser an“ und „alle an“
- *   npx tsx scripts/k18-schalter.ts RULE FILL  nur diese
+ *   npx tsx scripts/k18-schalter.ts RULE FILL  nur diese (dazu ON, ALLE, VOLL für Hauptschalter aus, alle an, alle an mit YIELD_UP/YIELD_DOWN)
  */
 import { readFileSync } from 'node:fs';
 import { generateWorld, advanceOffseason, offseasonPhase, LAB } from '@ehm/data';
@@ -53,9 +53,12 @@ function run(label: string, params: Record<string, boolean>): boolean {
 
 let ok = true;
 const want = (k: string) => !only.length || only.includes(k);
-if (!only.length) ok = run('alle an', {}) && ok;
+
 for (const s of SWITCHES) if (want(s)) ok = run(`${s} aus`, { [`K18.${s}`]: false }) && ok;
 for (const s of SWITCHES) if (want(s)) ok = run(`nur ${s} an`, Object.fromEntries(SWITCHES.filter((x) => x !== s).map((x) => [`K18.${x}`, false]))) && ok;
-if (!only.length) ok = run('ON aus', { 'K18.ON': false }) && ok;
+if (!only.length || only.includes('ON')) ok = run('ON aus', { 'K18.ON': false }) && ok;
+if (!only.length || only.includes('ALLE')) ok = run('alle an', {}) && ok;
+// Stufe 2: Ausbau und Abbau nach Ertrag sind standardmäßig aus – einmal alles an, auch diese beiden
+if (!only.length || only.includes('VOLL')) ok = run('alle an mit YIELD_UP und YIELD_DOWN', { 'K18.YIELD_UP': true, 'K18.YIELD_DOWN': true }) && ok;
 console.log(ok ? '\nAlle Schalter-Läufe ohne Abbruch, Regelprüfung stimmig.' : '\nFehler – siehe oben.');
 process.exit(ok ? 0 : 1);

@@ -1,0 +1,82 @@
+/**
+ * T-10 Stufe A4 (Stellschrauben-Inventur) und A5 (Options-Inventur), ohne Simulation.
+ *
+ *   npx tsx scripts/t10-inventur.ts            schreibt docs/t10-inventur.md
+ *
+ * A4: Jede Stellschraube in `CONFIG` (Objekt.Schlüssel der ersten Ebene; Tabellen gelten als eine Stellschraube) – wird sie außerhalb von
+ *     `config/` gelesen, steht sie in `docs/parameter.md`, im Katalog der Simulationsumgebung, hat ihr Kommentar eine Spanne?
+ * A5: Alle wählbaren Dinge aus den Schemas und Katalogen (Soll-Liste für die Nutzungszählung `LAB.usageOf`).
+ */
+import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { CONFIG } from '@ehm/core';
+import { LAB } from '@ehm/data';
+import {
+  HousingSchema, EquipmentLevelSchema, BizLevelSchema, MediaTeamSchema, CityShopSchema, OnlineShopSchema, KitLevelSchema, TacticsSchema, PromiseTypeSchema,
+  YouthFocusSchema, YouthBreadthSchema, CoopIceSchema, OwnershipSchema,
+} from '@ehm/schema';
+
+const ROOT = new URL('../', import.meta.url).pathname;
+const files = (d: string): string[] => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? files(join(d, f)) : /\.tsx?$/.test(f) ? [join(d, f)] : []));
+const code = [...files(join(ROOT, 'packages/core/src')), ...files(join(ROOT, 'packages/data/src')), ...files(join(ROOT, 'apps/web/src'))]
+  .filter((f) => !f.includes('/config/'))
+  .map((f) => readFileSync(f, 'utf8')).join('\n');
+const cfgDir = join(ROOT, 'packages/core/src/config');
+const cfgSrc = readdirSync(cfgDir).map((f) => readFileSync(join(cfgDir, f), 'utf8')).join('\n');
+const paramDoc = readFileSync(join(ROOT, 'docs/parameter.md'), 'utf8');
+const catalog = new Set(LAB.LAB_PARAMS.map((p) => p.path.split('.').slice(0, 2).join('.')));
+
+type Row = { path: string; used: boolean; doc: boolean; cat: boolean; span: boolean; kind: string };
+const rows: Row[] = [];
+for (const [root, obj] of Object.entries(CONFIG as Record<string, unknown>)) {
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) continue;
+  for (const [key, val] of Object.entries(obj as Record<string, unknown>)) {
+    if (typeof val === 'function') continue;
+    if (typeof val === 'boolean') continue; // Schalter
+    // Einträge von Nachschlagetabellen (Schlüssel = Wert eines Aufzählungstyps, z. B. NEWS_TOPIC.injury) sind keine eigenen Stellschrauben
+    if (!/^[A-Z][A-Z0-9_]*$/.test(key)) continue;
+    const kind = typeof val === 'number' ? 'Zahl' : Array.isArray(val) ? 'Liste' : typeof val === 'object' ? 'Tabelle' : typeof val;
+    if (kind !== 'Zahl' && kind !== 'Liste' && kind !== 'Tabelle') continue;
+    // gelesen: `.KEY` oder `['KEY']` außerhalb von config/ (auch über Aliase wie `A.KEY`); Destructuring `{ KEY }` zählt mit
+    const used = new RegExp(`(\\.|\\[')${key}\\b|\\{[^}]*\\b${key}\\b[^}]*\\}\\s*=`).test(code);
+    // Kommentar direkt über der Definition mit einer Spanne
+    const def = new RegExp(`(\\/\\*\\*[^]*?\\*\\/|\\/\\/[^\\n]*)\\s*\\n\\s*${key}\\s*:`, 'm').exec(cfgSrc);
+    const span = !!def && /Spanne|Bereich|zwischen|bis \d|–\d|\d–\d|\d\s*…\s*\d/.test(def[1].slice(-400));
+    rows.push({ path: `${root}.${key}`, used, doc: paramDoc.includes(key) || paramDoc.includes(`\`${root}\``) || paramDoc.includes(`${root}.`), cat: catalog.has(`${root}.${key}`), span, kind });
+  }
+}
+
+// A5: Optionen
+const opts = (s: { options?: readonly string[]; _def?: { values?: readonly string[] } }) => [...(s.options ?? s._def?.values ?? [])];
+const tactics = Object.entries((TacticsSchema as unknown as { shape: Record<string, { options: string[] }> }).shape).map(([k, v]) => `${k}: ${v.options.join(', ')}`);
+const options: [string, string][] = [
+  ['Akademie: Eisflächen', '1, 2, 3'], ['Akademie: Leistungszentrum', '0, 1, 2, 3'], ['Akademie: Wohnen', opts(HousingSchema).join(', ')],
+  ['Akademie: Ausrüstung', opts(EquipmentLevelSchema).join(', ')], ['Akademie: Teamstufe U17/U20', '1, 2, 3'], ['Akademie: Schwerpunkt', opts(YouthFocusSchema).join(', ')],
+  ['Akademie: Breite', opts(YouthBreadthSchema).join(', ')], ['Akademie: Übungsleiter', 'Zahl (nach Bedarf ±)'],
+  ['Geschäftsstelle: Vertrieb, Marketing, Fanbetreuung, Verwaltung', opts(BizLevelSchema).join(', ')], ['Medienteam', opts(MediaTeamSchema).join(', ')],
+  ['Fanshop Stadt', opts(CityShopSchema).join(', ')], ['Fanshop online', opts(OnlineShopSchema).join(', ')], ['Sicherheit, Reisen', opts(BizLevelSchema).join(', ')],
+  ['Ausrüstung Profis', opts(KitLevelSchema).join(', ')], ['Halle: Eigentum', opts(OwnershipSchema).join(', ')], ['Halle: Komfort', '0–3'],
+  ['Halle: VIP, Kioske, Presse, Kabinen, Medizin, Kraftraum', '0–3 je Anlage'], ['Halle: Blöcke, Ränge, Logen, Umbau, Kauf', 'Bauaufträge'],
+  ['Vertrag: Versprechen', opts(PromiseTypeSchema).join(', ')], ['Vertrag: Klauseln', 'Ausstieg, Abstieg, Ligavertrag, Aufstiegsplus, Abstiegsminus'],
+  ['Vertrag: Nebenleistungen', 'Wohnung, Auto, Flüge, Familie, Extras'], ['Kooperation: Eiszeit-Zusage', opts(CoopIceSchema).join(', ')], ['Kooperation: Laufzeit', '1, 2, 3'],
+  ...tactics.map((t) => ['Taktik', t] as [string, string]),
+];
+
+const k = (b: boolean) => (b ? '✓' : '–');
+const n = (f: (r: Row) => boolean) => rows.filter(f).length;
+const md = [
+  '# T-10 Inventur (Stufe A4 und A5)', '', `Stand: ${new Date().toISOString().slice(0, 10)} · erzeugt mit \`npx tsx scripts/t10-inventur.ts\` · Stellschrauben = Schlüssel der ersten Ebene in \`CONFIG\` (Tabellen als eine), ohne Schalter.`, '',
+  '## A4 Stellschrauben', '',
+  `- ${rows.length} Stellschrauben · im Code gelesen ${n((r) => r.used)} · **nicht gelesen ${n((r) => !r.used)}** · in \`docs/parameter.md\` ${n((r) => r.doc)} · im Katalog der Simulationsumgebung ${n((r) => r.cat)} · Kommentar mit Spanne ${n((r) => r.span)}`,
+  '- „gelesen“ ist eine Textsuche (`.SCHLÜSSEL` außerhalb von `config/`); ein „nicht gelesen“ ist ein Kandidat, keine Gewissheit.', '',
+  '### Nicht gelesen (Kandidaten zum Streichen)', '', '| Stellschraube | Art | Doku | Katalog |', '|---|---|---|---|',
+  ...rows.filter((r) => !r.used).map((r) => `| \`${r.path}\` | ${r.kind} | ${k(r.doc)} | ${k(r.cat)} |`), '',
+  '### Ohne Eintrag in `docs/parameter.md`', '', rows.filter((r) => r.used && !r.doc).map((r) => `\`${r.path}\``).join(' · ') || '–', '',
+  '### Ohne Spanne im Kommentar', '', `${n((r) => !r.span)} Stellschrauben; Liste in der Tabelle unten.`, '',
+  '### Alle Stellschrauben', '', '| Stellschraube | Art | gelesen | Doku | Katalog | Spanne |', '|---|---|---|---|---|---|',
+  ...rows.map((r) => `| \`${r.path}\` | ${r.kind} | ${k(r.used)} | ${k(r.doc)} | ${k(r.cat)} | ${k(r.span)} |`), '',
+  '## A5 Optionen (Soll-Liste für die Nutzungszählung)', '', '| Bereich | Optionen |', '|---|---|', ...options.map(([a, b]) => `| ${a} | ${b} |`), '',
+  'Außerdem Entscheidungen ohne festen Wertevorrat (im Entscheidungsprotokoll gezählt): Angebote (Neuzugang/Verlängerung nach Gruppe), Übernahmen, Akademie Aus-/Abbau, Bauaufträge je Schlüssel, Kooperationen, Förderlizenzen, Rückrufe, Abgaben aus Kostengründen, Eskalationsstufen.', '',
+];
+writeFileSync(join(ROOT, 'docs/t10-inventur.md'), md.join('\n'));
+console.log(`${rows.length} Stellschrauben · nicht gelesen ${n((r) => !r.used)} · ohne Doku ${n((r) => r.used && !r.doc)} · im Katalog ${n((r) => r.cat)} · mit Spanne ${n((r) => r.span)} → docs/t10-inventur.md`);
