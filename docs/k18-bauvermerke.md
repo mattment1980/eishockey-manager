@@ -10,7 +10,13 @@ Fallback: `main` @ `7239de8` (Code wie `ed512dd`, T-08 online). Fingerabdruck da
 
 **Bei dir (nicht entschieden):** Höhe der Strafe (steht auf 0) · Abgangsalter 18 oder 19 (Messung unten) · Zielwerte der Kennzahlen · Einstieg in Stufe 2 · Tabelle des Mindeststandards (Nr. 5) · Nachwuchstrainer U17 für den Manager zum Start (Nr. 13).
 
-**Wichtigster Befund:** Drei Reihen kosten in der Engine wenig (Abschnitt „Engine-Eichung“). Ein Platzhalter in der vierten Reihe ist in Liga 1 schwächer als drei Reihen. Solange die Strafe 0 ist, steht ein Verein unter dem Standard sportlich nicht schlechter da als einer, der auffüllen muss.
+**Wichtigste Befunde:**
+
+1. Drei Reihen kosten in der Engine wenig (Abschnitt „Engine-Eichung“). Ein Platzhalter in der vierten Reihe ist in Liga 1 schwächer als drei Reihen. Solange die Strafe 0 ist, steht ein Verein unter dem Standard sportlich nicht schlechter da als einer, der auffüllen muss.
+2. Die Regel wird in der Sichtung zu über 99 % mit echten Vertragsspielern erfüllt und kostet 0,05 Stärkepunkte. Platzhalter und leere Plätze kommen bei der KI praktisch nicht vor.
+3. Stufe 1 wirkt bei der Jugend: Eigengewächse im Spielbericht und ihre Eiszeit verdoppeln sich in Liga 1 und 2, junge Deutsche werden etwas teurer (81 → 88 % des Gehalts der besten Jahre), in Liga 1 bleiben 33 statt 12 % der Eigengewächse beim Ausbildungsverein.
+4. „Nur Gehälter“ bleibt im Strategie-Lauf vorn (Liga 2 rund 6 Plätze vor der Kontrolle). Das Ziel wird erst mit Strafe und Stufe 2 erreichbar.
+5. Abgang ab 18 nimmt rund 25 schwache junge Deutsche vom Markt, ohne dass Liga 3 messbar verliert.
 
 ## Entscheidungen des Bau-Chats
 
@@ -122,7 +128,28 @@ Dashboard: `sim-ergebnisse/k18-sichtung/dashboard.html` (nicht eingecheckt).
 
 ### Strategie-Lauf
 
-STRATEGIE_FOLGT
+`k18-strategie` (3 Welten × 10 Saisons, gewürfelt, je Liga der mittlere Verein nach Etat; Bezug `kontrolle`; Mittel der Saisons 8–10; Platz in der Pyramide, kleiner = besser; in Klammern 95-%-Intervall des Unterschieds zu `kontrolle`):
+
+| Start in | Strategie | Platz | gegen `kontrolle` | Kontostand | Überschuss |
+|---|---|---|---|---|---|
+| Liga 1 | `nur-gehaelter` (unter dem Standard) | 7,0 | −0,6 (−9,1 … +7,9) | 10,4 Mio | 5,5 % |
+| Liga 1 | `standard` (genau auf dem Standard) | 7,1 | −0,4 (−10,0 … +9,1) | 8,4 Mio | 7,3 % |
+| Liga 1 | `plus-nachwuchs` (Akademie wie KI) | 12,2 | +4,7 (−6,7 … +16,1) | 5,7 Mio | 2,0 % |
+| Liga 1 | `kontrolle` | 7,6 | – | 4,0 Mio | 0,1 % |
+| Liga 2 | `nur-gehaelter` | 14,2 | **−5,9 (−10,9 … −0,9)** | 1,1 Mio | 2,3 % |
+| Liga 2 | `standard` | 15,3 | −4,8 (−14,4 … +4,9) | 2,2 Mio | 8,5 % |
+| Liga 2 | `plus-nachwuchs` | 23,7 | +3,6 (−15,6 … +22,7) | 1,1 Mio | −2,1 % |
+| Liga 2 | `kontrolle` | 20,1 | – | 1,3 Mio | 6,7 % |
+| Liga 3 | `nur-gehaelter` | 32,3 | −8,3 (−65,9 … +49,2) | 1,3 Mio | 5,4 % |
+| Liga 3 | `standard` (= `nur-gehaelter`, Liga 3 hat keinen Standard) | 33,4 | −7,2 (−36,1 … +21,6) | 1,6 Mio | 2,6 % |
+| Liga 3 | `plus-nachwuchs` | 39,8 | −0,9 (−25,7 … +23,9) | 0,6 Mio | 5,0 % |
+| Liga 3 | `kontrolle` | 40,7 | – | 0,3 Mio | 0,5 % |
+
+**Lesart:** Mit drei Welten sind die Intervalle sehr breit; gesichert ist nur der Vorsprung von `nur-gehaelter` in Liga 2 (rund 6 Plätze) und sein höherer Kontostand in Liga 1. Das Bild ist trotzdem klar: **„Nur Gehälter“ verliert in Stufe 1 seinen Reiz nicht.** Ein Verein unter dem Standard steht sportlich so gut da wie einer genau darauf, und beide liegen vor dem Verein mit Akademie wie die KI. Das deckt sich mit der Nachprüfung (B1: der Reiz bleibt bis Stufe 2) und mit dem Befund aus der Engine-Eichung. Hebel dafür liegen bei Matthias: Höhe der Strafe (einziger Hebel, der „nur Gehälter“ direkt trifft) und Stufe 2 (Grundwerte der Akademie, Ausbau nach Ertrag).
+
+Hinweis: `nur-gehaelter` setzt neben dem Nachwuchs auch Halle, Geschäftsstelle und Personal auf das Minimum. Den reinen Akademie-Effekt zeigt der Vergleich `standard` gegen `nur-gehaelter` (kein messbarer Unterschied) und `plus-nachwuchs` gegen `standard` (Akademie wie KI: sportlich eher schlechter, Konto niedriger).
+
+Dashboard: `sim-ergebnisse/k18-strategie/dashboard.html` (nicht eingecheckt).
 
 ## Offen
 
