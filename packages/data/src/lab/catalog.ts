@@ -6,7 +6,7 @@ export interface LabParam { path: string; label: string; text: string; min: numb
 
 const P = (group: string, path: string, label: string, min: number, max: number, step: number, text: string): LabParam => ({ group, path, label, min, max, step, text });
 
-export const LAB_GROUPS = ['Spiel', 'Fitness & Verletzungen', 'Entwicklung', 'Zuschauer', 'Wirtschaft', 'Auf- und Abstieg', 'Markt'] as const;
+export const LAB_GROUPS = ['Spiel', 'Fitness & Verletzungen', 'Entwicklung', 'Zuschauer', 'Wirtschaft', 'Auf- und Abstieg', 'Markt', 'Nachwuchs (K-18)'] as const;
 
 export const LAB_PARAMS: LabParam[] = [
   P('Spiel', 'C.K', 'Wirkung der Stärke auf Spielzüge', 0.02, 0.15, 0.01, 'Wie stark ein Stärkeunterschied Spielzüge entscheidet (mehr = Favoriten gewinnen öfter)'),
@@ -67,5 +67,17 @@ export const LAB_PARAMS: LabParam[] = [
   P('Markt', 'MARKET_PRICE.REVERT', 'Rückkehr der Marktpreise', 0, 0.6, 0.05, 'Wie stark der Preis-Index je Sommer zum Grundniveau zurückgeht'),
   P('Markt', 'FREE_AGENTS.LEAVE_WEEK', 'Vereinslose wechseln ins Ausland', 0, 0.06, 0.005, 'Wochenchance, dass ein Vereinsloser den Markt verlässt'),
   P('Markt', 'UTILITY.RELEGATION_PER_RISK', 'Wert der Abstiegsklausel je Abstiegsrisiko', 0.1, 0.3, 0.01, 'P-09 E38: Wie viel Spielern die Abstiegsklausel wert ist, je nach Abstiegsrisiko des Vereins (sichere Vereine: fast nichts)'),
+  // K-18 Stufe 1 – Schalter sind Wahrheitswerte und stehen nicht im Katalog: als Variante z. B. '{"K18.LEAVE":false}' (Liste in docs/parameter.md)
+  P('Nachwuchs (K-18)', 'K18.LINE_COST.1', 'Abschlag drei Reihen Liga 1', 0, 0.6, 0.02, 'K-18 1m: Abschlag auf die Mannschaftsstärke je Sturmreihe ohne Eiszeit (gewürfeltes Spiel, KI-Bewertung)'),
+  P('Nachwuchs (K-18)', 'K18.LINE_COST.2', 'Abschlag drei Reihen Liga 2', 0, 0.6, 0.02, 'K-18 1m: wie Liga 1'),
+  P('Nachwuchs (K-18)', 'K18.LINE_COST.3', 'Abschlag drei Reihen Liga 3', 0, 0.6, 0.02, 'K-18 1m: wie Liga 1 (Liga 3 nur bei Personalnot)'),
+  P('Nachwuchs (K-18)', 'K18.FILL_GAP', 'Platzhalter: Abstand unter der U20', 0, 15, 1, 'K-18 1i: so viel schwächer als die U20 der eigenen Akademie sind die Platzhalter (intern, 10 = 1,0 Anzeige)'),
+  P('Nachwuchs (K-18)', 'K18.FILL_MAX', 'Platzhalter für Pflichtplätze höchstens', 0, 3, 1, 'K-18 1h: so viele Pflichtplätze füllt die Akademie je Spiel höchstens'),
+  P('Nachwuchs (K-18)', 'K18.STANDARD_PENALTY', 'Strafe unter dem Mindeststandard', 0, 500_000, 10_000, 'K-18 1k: Strafe je Saison in € (Höhe legt Matthias nach Stufe 1 fest)'),
+  P('Nachwuchs (K-18)', 'K18.STANDARD_GRACE', 'Frist Mindeststandard für Aufsteiger', 0, 2, 1, 'K-18 1k: Saisons, in denen für Aufsteiger noch die Schwelle der alten Liga gilt'),
+  P('Nachwuchs (K-18)', 'K18.LEAVE_AGE', 'Abgang Vereinsloser ab Alter', 17, 20, 1, 'K-18 3e: ab diesem Saisonalter verlassen Vereinslose am Bodenwert die Welt (vor K-18: 19)'),
+  P('Nachwuchs (K-18)', 'K18.TARGET_YOUNG', 'Zielbestand junger Deutscher', 3, 6, 1, 'K-18 4a: so viele junge deutsche Feldspieler plant die KI in Liga 1 und 2 je Verein'),
+  P('Nachwuchs (K-18)', 'K18.KEEP_YEAR_GAIN', 'Übernahme: erwarteter Zuwachs je Jahr', 0.1, 0.3, 0.01, 'K-18 4d: Anteil der Lücke zum geschätzten Potenzial, den die KI je Vertragsjahr erwartet'),
+  P('Nachwuchs (K-18)', 'K18.KEEP_MAX', 'Übernahmen je Jahrgang höchstens', 2, 6, 1, 'K-18 4d: Grenze neben der Kadergröße'),
   P('Markt', 'SCARCITY.MAX', 'Knappheitsaufschlag höchstens', 0, 1, 0.05, 'Höchster Preisaufschlag für knappe Spielertypen'),
 ];

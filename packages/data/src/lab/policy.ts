@@ -3,9 +3,9 @@
  * durch (Betrieb, Akademie, Personal, Gehaltsrahmen), damit sie schon in der ersten Saison wirkt. Ab dem ersten Sommer greifen
  * die Entscheidungsstellen der KI selbst (`policyOf` in `core/policy.ts`).
  */
-import { aiBusinessChoice, expectedOtherCosts, CONFIG, MIN_STAFF_ROLES, policyOf, updateClub, clubOf } from '@ehm/core';
+import { aiBusinessChoice, expectedOtherCosts, CONFIG, MIN_STAFF_ROLES, policyOf, updateClub, clubOf, levelOfClub } from '@ehm/core';
 import type { AiPolicy, Club, World } from '@ehm/schema';
-import { trimAcademyToMin } from '../academy.ts';
+import { trimAcademyToMin, academyAtStandard } from '../academy.ts';
 
 export function applyPolicies(world: World, policies: Record<string, AiPolicy>): World {
   let w = world;
@@ -17,6 +17,8 @@ export function applyPolicies(world: World, policies: Record<string, AiPolicy>):
       let c: Club = { ...c0, controller: { ...c0.controller, policy } };
       if (policy.office === 'min') c = { ...c, business: aiBusinessChoice(c, 'normal') };
       if (policy.youth === 'min') c = { ...trimAcademyToMin(c), investments: { ...c.investments, youth: 'low' as const } };
+      // K-18: genau auf dem Mindeststandard der Liga (Minimum plus Auflagen)
+      if (policy.youth === 'standard') c = { ...academyAtStandard(w, c, levelOfClub(w, c.id)), investments: { ...c.investments, youth: 'low' as const } };
       return c;
     });
     // Personal: Zusatzstellen fallen weg (ohne Abfindung – die Strategie gilt von Anfang an)

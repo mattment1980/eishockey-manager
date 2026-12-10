@@ -5,7 +5,8 @@
  */
 import { advanceOffseason, offseasonPhase } from '../offseason.ts';
 import { generateWorld } from '../generator.ts';
-import { playDay, CONFIG, youthBelowMinimum, revenueOf, patronWealth, totalSeats, loanRates, venueUpkeep, OFFSEASON_PHASES, levelOfClub, teamStrength, toDisplay1, overall, ageOn, payrollOf, compOfLeague, regularTableOf, clubOf } from '@ehm/core';
+import { youngRuleFor, rulesOf, belowYouthLicence, fillStrength, ruleStrength, autoMatchplan, lineupOptions, planCheck, youngClass, seasonAge, homeNation, rosterOf, dressedSkaterIds,
+  playDay, CONFIG, youthBelowMinimum, revenueOf, patronWealth, totalSeats, loanRates, venueUpkeep, OFFSEASON_PHASES, levelOfClub, teamStrength, toDisplay1, overall, ageOn, payrollOf, compOfLeague, regularTableOf, clubOf } from '@ehm/core';
 import type { World } from '@ehm/schema';
 import type { MatchPlayer } from '@ehm/core';
 import { enforcePolicies } from './policy.ts';
@@ -46,6 +47,10 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
     for (const lv of levels) strength0[lv] = clubsOf(w, lv).map((c) => { const v = toDisplay1(teamStrength(c.matchplan!, byId0)); clubStrength[c.id] = v; return v; });
     const faStart = { ge11: 0, ge9: 0 };
     for (const p of w.players) if (!p.contract && !p.youth) { const st = toDisplay1(overall(p)); if (st >= 11) faStart.ge11++; if (st >= 9) faStart.ge9++; }
+    // K-18 Kennzahlen Stufe 1 (Konzept 6c): Stand zum Saisonstart
+    const k18Start = k18SeasonStart(w);
+    const k18Games: Record<number, { games: number; three: number; contract: number; up: number; temp: number; empty: number }> = {};
+    for (const lv of levels) k18Games[lv] = { games: 0, three: 0, contract: 0, up: 0, temp: 0, empty: 0 };
     const frozenIds = new Set<string>();
     const patronGone0 = new Set(w.clubs.filter((c) => c.backer?.gone).map((c) => c.id));
     const levelAtStart = new Map(w.clubs.map((c) => [c.id, c.matchplan ? levelOfClub(w, c.id) : 0]));
@@ -72,6 +77,13 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
         if (Math.max(0, ...gks.map((x) => x.goalsAgainst)) >= 6) g.ga6++;
         g.pairs.push([Math.round((st[0] - st[1]) * 100) / 100, a > b ? 1 : 0]);
         if (f.stage === 'regular') g.reg.push([f.home, f.away, a > b ? 1 : 0, res.decidedIn !== 'REG' ? 1 : 0]);
+        // K-18: Pflichtplätze dieses Spiels nach Art (nur Ligen mit Regel)
+        for (const id of [f.home, f.away]) {
+          if (!rulesOf(before, id).young) continue;
+          const y = youngRuleFor(before, id, f), kg = k18Games[lv];
+          kg.games++; if (y.threeLines) kg.three++;
+          kg.contract += y.kinds.contract; kg.up += y.kinds.up; kg.temp += y.kinds.temp; kg.empty += y.kinds.empty;
+        }
         for (const id of [f.home, f.away]) {
           const c = clubOf(before, id)!;
           for (const pid of [...c.matchplan!.forwardLines.flat(), ...c.matchplan!.defensePairs.flat()]) { const p = byId.get(pid); if (p) g.fit.push(p.condition.fitness); }
@@ -136,7 +148,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
           // P-09: Planung der Vereinsführung (Kontostand geplant, Korridor, Stufe, Saisonziel)
           lead: c.lead ? { planEnd: c.lead.planEnd, lower: c.lead.lower, upper: c.lead.upper, path: c.lead.path, stage: c.lead.stage, oneOff: c.lead.oneOff, goal: c.seasonGoal } : null,
           // P-06: Transfersperre in der Saison, Jugend unter dem Mindestbetrag (keine neuen Talente), Mäzen
-          frozen: frozenIds.has(c.id), youthLow: CONFIG.COSTS.YOUTH_GATE && ((c.lead ? c.lead.stage >= 3 : c.finances.balance < 0) || youthBelowMinimum(c, w.season)), revenue: revenueOf(c),
+          frozen: frozenIds.has(c.id), youthLow: CONFIG.COSTS.YOUTH_GATE && ((c.lead ? c.lead.stage >= 3 : c.finances.balance < 0) || belowYouthLicence(w, c, w.season)), revenue: revenueOf(c),
           patron: c.profile === 'patron' ? { wealth: patronWealth(c), grant: c.backer.grant, asks: (c.backer.asks ?? []).filter((a) => a.date >= `${seasonNo}-08-01`).length, gone: !!c.backer.gone && !patronGone0.has(c.id) } : null });
       }
       const g = L[lv];
@@ -179,6 +191,10 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
     }
 
     // Sommerpause: Sanierungsfälle, Insolvenzen, Wechsel nach unten
+    // K-18: Eigengewächse im letzten Vertragsjahr beim Ausbildungsverein (Abschlüsse beim Ausbildungsverein) und Eskalationen zum Saisonende
+    const k18Expiring = w.players.filter((p) => p.contract && !p.youth && p.youthClub === p.contract.clubId && p.contract.untilSeason === w.season && p.position !== 'G').map((p) => ({ id: p.id, club: p.contract!.clubId, lv: levelOfClub(w, p.contract!.clubId), ext: p.nextContract?.clubId === p.contract!.clubId }));
+    const k18Stage = Object.fromEntries(levels.map((lv) => [lv, clubsOf(w, lv).filter((c) => (c.lead?.stage ?? 0) >= 2).length]));
+    const k18Contracted = new Set(w.players.filter((p) => p.contract).map((p) => p.id));
     const snap = new Map(w.players.map((p) => [p.id, { club: p.contract?.clubId, lv: p.contract ? levelOfClub(w, p.contract.clubId) : 0, str: toDisplay1(overall(p)), age: ageOn(p.birthDate, `${w.season + 1}-08-01`) }]));
     const newsBefore = new Set(w.market.news.map((n) => n.date + n.text));
     let restr = 0;
@@ -227,9 +243,76 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
       moves.push([o.lv, levelOfClub(w, p.contract.clubId), o.str, o.age]);
     }
     const levelAfter = Object.fromEntries(w.clubs.filter((c) => c.matchplan).map((c) => [c.id, levelOfClub(w, c.id)]));
-    out.data.push({ season: seasonNo, leagues, clubs: clubsOut, venueOrders, priceIndex, restructuring: restr, events, moves, faStart, levelAfter });
+    // K-18: nach dem Sommer – Übernahmen aus der eigenen Jugend je Liga, Verbleib der Eigengewächse im letzten Vertragsjahr
+    const k18After = {
+      keep: Object.fromEntries(levels.map((lv) => [lv, w.players.filter((p) => p.contract && !k18Contracted.has(p.id) && p.youthClub === p.contract.clubId && !p.youth && p.contract.role === 'prospect' && levelOfClub(w, p.contract.clubId) === lv).length])),
+      clubsNow: Object.fromEntries(levels.map((lv) => [lv, clubsOf(w, lv).length])),
+      expiring: Object.fromEntries(levels.map((lv) => { const xs = k18Expiring.filter((x) => x.lv === lv); const byId = new Map(w.players.map((p) => [p.id, p])); return [lv, { n: xs.length, stay: xs.filter((x) => byId.get(x.id)?.contract?.clubId === x.club).length, other: xs.filter((x) => { const c = byId.get(x.id)?.contract?.clubId; return !!c && c !== x.club; }).length }]; })),
+      stage2: k18Stage,
+    };
+    out.data.push({ season: seasonNo, leagues, clubs: clubsOut, venueOrders, priceIndex, restructuring: restr, events, moves, faStart, levelAfter, k18: { start: k18Start, games: k18Games, after: k18After } });
     onSeason?.(out as unknown as LabRun, s + 1, Math.round((Date.now() - t0) / 1000));
   }
   return out as unknown as LabRun;
 
+}
+
+/**
+ * K-18 Kennzahlen Stufe 1 zum Saisonstart (Konzept `k18-konzept.md`, Tabelle „Kennzahlen Stufe 1“): Wirkung der Regel, Knappheit,
+ * Akademie, Markt, Liga 3, Nebenwirkungen. Je Liga bzw. für die Welt; ausgewertet in `analyse.ts` (`k18Rows`).
+ */
+function k18SeasonStart(w: World) {
+  const season = w.season;
+  const byId = new Map(w.players.map((p) => [p.id, p]));
+  const st = (p: { position: string } & Parameters<typeof overall>[0]) => toDisplay1(overall(p));
+  const leagues: Record<number, Record<string, number>> = {};
+  for (const lv of [1, 2, 3]) {
+    const cs = w.clubs.filter((c) => c.matchplan && levelOfClub(w, c.id) === lv);
+    const L = { clubs: cs.length, bind: 0, cost: 0, below: 0, fill: 0, young: 0, own18: 0, ownToi: 0, roster: 0, german: 0, missing: 0, acad: 0 };
+    for (const c of cs) {
+      const roster = rosterOf(w, c.id), nation = homeNation(w, c.id);
+      const map = new Map(roster.map((p) => [p.id, p]));
+      const rule = rulesOf(w, c.id).young;
+      L.roster += roster.length;
+      L.german += roster.filter((p) => p.nationalities.includes(nation)).length / Math.max(1, roster.length);
+      L.below += belowYouthLicence(w, c) ? 1 : 0;
+      L.fill += fillStrength(w, c).skater / 10;
+      L.young += roster.filter((p) => { const k = youngClass(p, season, nation); return k === 'u21' || k === 'u23'; }).length;
+      // Eigengewächse unter den 18 Feldspielern, Eiszeit-Anteil der eigenen U23 (nach den Reihenanteilen)
+      const plan = c.matchplan!;
+      const dressed = dressedSkaterIds(plan).map((id) => map.get(id)).filter((p): p is NonNullable<typeof p> => !!p);
+      L.own18 += dressed.filter((p) => p.youthClub === c.id).length;
+      let own = 0, tot = 0;
+      plan.forwardLines.forEach((l, i) => l.forEach((id) => { const p = map.get(id); const s = plan.forwardShares[i] ?? 0; tot += s; if (p && p.youthClub === c.id && seasonAge(p, season) <= CONFIG.K18.AGE_U23) own += s; }));
+      plan.defensePairs.forEach((l, i) => l.forEach((id) => { const p = map.get(id); const s = plan.defenseShares[i] ?? 0; tot += s; if (p && p.youthClub === c.id && seasonAge(p, season) <= CONFIG.K18.AGE_U23) own += s; }));
+      L.ownToi += tot ? own / tot : 0;
+      if (rule) {
+        L.missing += planCheck(w, c.id)?.missing ?? 0;
+        try {
+          // bindet die Regel? Beste Aufstellung ohne Regel verletzt sie; Stärkekosten = ohne Regel minus Aufstellung nach der Regel
+          const free = autoMatchplan(roster, { ...lineupOptions(w, c.id, roster), slots: undefined });
+          const miss = planCheck(w, c.id, free)?.missing ?? 0;
+          if (miss > 0) { L.bind++; L.cost += toDisplay1(teamStrength(free, map)) - Math.round(ruleStrength(w, c.id, autoMatchplan(roster, lineupOptions(w, c.id, roster)), roster)) / 10; }
+        } catch { /* Kader unvollständig */ }
+      }
+    }
+    leagues[lv] = L;
+  }
+  // Knappheit und Markt: deutsche Feldspieler nach Klasse
+  const de = w.players.filter((p) => p.position !== 'G' && !p.youth && p.nationalities.includes('DE'));
+  const young = de.filter((p) => seasonAge(p, season) <= CONFIG.K18.AGE_U23);
+  const free = young.filter((p) => !p.contract);
+  const sal = (list: typeof de) => { const xs = list.filter((p) => p.contract && p.contract.role !== 'prospect' && Math.abs(st(p) - 11) <= 1).map((p) => p.contract!.salary); return xs.length ? xs.reduce((t, x) => t + x, 0) / xs.length : null; };
+  const taken = w.players.filter((p) => p.youthClub && !p.youth && [20, 21].includes(seasonAge(p, season)));
+  return {
+    leagues,
+    world: {
+      players: w.players.length,
+      youngGe11: young.filter((p) => st(p) >= 11).length,
+      salYoung: sal(young), salPrime: sal(de.filter((p) => { const a = seasonAge(p, season); return a >= 24 && a <= 30; })),
+      freeLt9: free.filter((p) => st(p) < 9).length, free9: free.filter((p) => st(p) >= 9 && st(p) < 11).length, freeGe11: free.filter((p) => st(p) >= 11).length,
+      freeU21: free.filter((p) => seasonAge(p, season) <= CONFIG.K18.AGE_U21).length, freeU23: free.filter((p) => seasonAge(p, season) > CONFIG.K18.AGE_U21).length,
+      taken2021: taken.length, taken2021Club: taken.filter((p) => p.contract).length,
+    },
+  };
 }

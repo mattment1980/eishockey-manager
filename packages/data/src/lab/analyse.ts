@@ -206,6 +206,76 @@ export function stufe1(basis: Run[]): { ziele: Row[]; verlauf: Row[]; sommer: Ro
     }
   }
   for (const e of extra) ziele.push(e as (string | number | null)[]);
+  for (const e of k18Rows(basis)) ziele.push(e);
 
   return { ziele, verlauf, sommer };
+}
+
+/**
+ * K-18 Stufe 1: Kennzahlen aus der Tabelle „Kennzahlen Stufe 1“ (Projekt `k18-konzept.md`) als Info-Zeilen – Zielwerte legt Matthias
+ * nach der Sichtung fest. Daten: `k18` je Saison aus `run.ts`. Läufe ohne diese Daten (alter Zwischenspeicher) liefern keine Zeilen.
+ */
+function k18Rows(basis: Run[]): (string | number | null)[][] {
+  type LgK = Record<string, number>;
+  type K = {
+    start: { leagues: Record<number, LgK>; world: Record<string, number | null> };
+    games: Record<number, { games: number; three: number; contract: number; up: number; temp: number; empty: number }>;
+    after: { keep: Record<number, number>; clubsNow: Record<number, number>; expiring: Record<number, { n: number; stay: number; other: number }>; stage2: Record<number, number> };
+  };
+  const all = basis.flatMap((r) => r.data.map((s) => (s as unknown as { k18?: K }).k18)).filter((k): k is K => !!k);
+  if (!all.length) return [];
+  const G = 'K-18 Jugend';
+  const out: (string | number | null)[][] = [];
+  const info = (label: string, unit: string, liga: string, v: number, note = '') => out.push([G, label, unit, liga, Number.isFinite(v) ? v : null, 'Info', 'Info', note]);
+  const sumL = (lv: number, f: (l: LgK) => number) => all.reduce((t, k) => t + f(k.start.leagues[lv]), 0);
+  for (const lv of [1, 2]) {
+    const clubs = sumL(lv, (l) => l.clubs);
+    const g = all.reduce((t, k) => { const x = k.games[lv]; for (const key of Object.keys(t) as (keyof typeof t)[]) t[key] += x[key]; return t; }, { games: 0, three: 0, contract: 0, up: 0, temp: 0, empty: 0 });
+    const slots = Math.max(1, g.contract + g.up + g.temp + g.empty);
+    const bind = sumL(lv, (l) => l.bind);
+    info('Regel bindet (Anteil Vereine zum Saisonstart)', '%', `Liga ${lv}`, (100 * bind) / clubs, 'beste Aufstellung ohne Regel verletzt sie');
+    info('Stärkekosten der Regel (Vereine, bei denen sie bindet)', 'Pkt', `Liga ${lv}`, bind ? sumL(lv, (l) => l.cost) / bind : 0, 'Aufstellung ohne Regel minus Aufstellung nach der Regel');
+    info('Pflichtplätze: Spieler mit Vertrag', '%', `Liga ${lv}`, (100 * g.contract) / slots);
+    info('Pflichtplätze: Hochgezogene', '%', `Liga ${lv}`, (100 * g.up) / slots, 'nur Manager-Vereine');
+    info('Pflichtplätze: Platzhalter', '%', `Liga ${lv}`, (100 * g.temp) / slots);
+    info('Pflichtplätze: leer', '%', `Liga ${lv}`, (100 * g.empty) / slots);
+    info('Spiele mit drei Reihen wegen leerer Pflichtplätze', '%', `Liga ${lv}`, (100 * g.three) / Math.max(1, g.games));
+    info('Vereine unter dem Mindeststandard (Saisonstart)', '%', `Liga ${lv}`, (100 * sumL(lv, (l) => l.below)) / clubs);
+    info('Junge Deutsche (U23) im Kader je Verein', '', `Liga ${lv}`, sumL(lv, (l) => l.young) / clubs, `Zielbestand 4`);
+  }
+  // Wechsel über/unter den Standard je Welt und Saison
+  for (const lv of [1, 2, 3]) {
+    const clubs = sumL(lv, (l) => l.clubs);
+    info('Stärke der Platzhalter (U20 der Akademie minus Abstand)', 'Pkt', `Liga ${lv}`, sumL(lv, (l) => l.fill) / clubs);
+    info('Eigengewächse unter den 18 Feldspielern', '', `Liga ${lv}`, sumL(lv, (l) => l.own18) / clubs);
+    info('Eiszeit der eigenen U23 (Anteil der Feldspieler-Eiszeit)', '%', `Liga ${lv}`, (100 * sumL(lv, (l) => l.ownToi)) / clubs);
+    const now = all.reduce((t, k) => t + (k.after.clubsNow[lv] ?? 0), 0);
+    info('Übernahmen aus der eigenen Jugend je Verein und Sommer', '', `Liga ${lv}`, all.reduce((t, k) => t + (k.after.keep[lv] ?? 0), 0) / Math.max(1, now));
+    const ex = all.reduce((t, k) => { const x = k.after.expiring[lv]; return x ? { n: t.n + x.n, stay: t.stay + x.stay, other: t.other + x.other } : t; }, { n: 0, stay: 0, other: 0 });
+    info('Eigengewächse im letzten Vertragsjahr: bleiben beim Ausbildungsverein', '%', `Liga ${lv}`, ex.n ? (100 * ex.stay) / ex.n : NaN, `${(ex.n / all.length).toFixed(1)} je Saison, zu anderem Verein ${ex.n ? Math.round((100 * ex.other) / ex.n) : 0} %`);
+    info('Vereine in Eskalationsstufe 2 oder höher zum Saisonende', '', `Liga ${lv}`, all.reduce((t, k) => t + (k.after.stage2[lv] ?? 0), 0) / all.length);
+  }
+  info('Liga 3: Kadergröße', '', 'Liga 3', sumL(3, (l) => l.roster) / sumL(3, (l) => l.clubs), 'Vorrangregel 3e');
+  info('Liga 3: Anteil Deutscher im Kader', '%', 'Liga 3', (100 * sumL(3, (l) => l.german)) / sumL(3, (l) => l.clubs), 'Vorrangregel 3e');
+  const wAvg = (key: string) => { const xs = all.map((k) => k.start.world[key]).filter((x): x is number => typeof x === 'number'); return xs.length ? mean(xs) : NaN; };
+  info('Deutsche U23-Feldspieler ab Stärke 11 in der Welt', '', 'alle Ligen', wAvg('youngGe11'));
+  info('Gehalt junger Deutscher (Stärke 10–12) gegen beste Jahre', '%', 'alle Ligen', (100 * wAvg('salYoung')) / wAvg('salPrime'), 'ohne Förderverträge');
+  info('Vereinslose deutsche U23: Stärke unter 9', '', 'alle Ligen', wAvg('freeLt9'));
+  info('Vereinslose deutsche U23: Stärke 9 bis unter 11', '', 'alle Ligen', wAvg('free9'));
+  info('Vereinslose deutsche U23: Stärke ab 11', '', 'alle Ligen', wAvg('freeGe11'));
+  info('Vereinslose deutsche U21 (Stau nach Alter)', '', 'alle Ligen', wAvg('freeU21'));
+  info('Vereinslose deutsche U22/U23 (Stau nach Alter)', '', 'alle Ligen', wAvg('freeU23'));
+  info('Spieler in der Welt', '', 'alle Ligen', wAvg('players'));
+  info('Übernommene mit 20/21: noch unter Vertrag', '%', 'alle Ligen', (100 * wAvg('taken2021Club')) / wAvg('taken2021'));
+  // Wechsel über/unter den Mindeststandard: Veränderung der Zahl von Saison zu Saison je Welt
+  for (const lv of [1, 2]) {
+    let moves = 0, n = 0;
+    for (const r of basis) for (let i = 1; i < r.data.length; i++) {
+      const a = (r.data[i - 1] as unknown as { k18?: K }).k18, b = (r.data[i] as unknown as { k18?: K }).k18;
+      if (!a || !b) continue;
+      moves += Math.abs(b.start.leagues[lv].below - a.start.leagues[lv].below); n++;
+    }
+    info('Mindeststandard: Veränderung der Zahl der Vereine darunter je Saison', '', `Liga ${lv}`, n ? moves / n : NaN);
+  }
+  return out;
 }

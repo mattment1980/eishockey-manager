@@ -228,6 +228,11 @@ function raiseToStandard(world: World, club: Club, level: number, instant = fals
   return c;
 }
 
+/** K-18 (Simulationsumgebung): Akademie genau auf dem Mindeststandard einer Ligaebene – Minimum plus Auflagen, sofort */
+export function academyAtStandard(world: World, club: Club, level: number): Club {
+  return raiseToStandard(world, trimAcademyToMin(club), level, true);
+}
+
 /** K-13 1f: Aufsteiger aus der Regionalliga bekommen dieselbe Grundausstattung wie die Vereine der Startwelt (vorher Standardwerte, 178 T€ je Saison) */
 export const newcomerAcademy = (world: World, club: Club): Club => trimToTarget(startAcademy(world, club), world.season);
 
@@ -436,7 +441,10 @@ function aiAcademy(world: World, club: Club, season: number, rng: Rng): World {
   const target = youthTarget(c) * Math.min(A.AI_SURPLUS_MAX, 1 + Math.max(0, over) * A.AI_SURPLUS_PER);
   const cost = academyCost(c, season).total;
   const before = c;
-  if (policyOf(c).youth === 'min') {
+  if (policyOf(c).youth === 'standard') {
+    // Strategie „genau auf dem Mindeststandard“ (K-18, Simulationsumgebung): Minimum plus die Auflagen der Liga der kommenden Saison
+    c = academyAtStandard(world, c, nextLeagueOf(world, c.id).level);
+  } else if (policyOf(c).youth === 'min') {
     // Strategie „Nachwuchs auf dem Minimum“ (Simulationsumgebung): Betrieb auf das Nötigste, kein Ausbau
     c = trimAcademyToMin(c);
   } else if (c.lead ? (c.lead.stage >= 2 && boardCharacter(c).patience <= 4) || cost > target * A.AI_DOWN : c.finances.balance < 0 || cost > target * A.AI_DOWN) {
@@ -463,7 +471,7 @@ function aiAcademy(world: World, club: Club, season: number, rng: Rng): World {
   // K-18 1k: Mindeststandard der Liga als Lizenzauflage – die KI fällt beim Abbau nicht darunter (erst ab Eskalationsstufe
   // STANDARD_AI_BELOW_STAGE) und rüstet fehlende Teile nach (Aufsteiger: schon im Fristjahr, das Leistungszentrum braucht einen Bau)
   const stdLv = nextLeagueOf(world, c.id).level;
-  if (k18('STANDARD') && K18.STANDARD_TABLE[stdLv] && policyOf(c).youth !== 'min' && (c.lead ? c.lead.stage < K18.STANDARD_AI_BELOW_STAGE : c.finances.balance >= 0)) {
+  if (k18('STANDARD') && K18.STANDARD_TABLE[stdLv] && policyOf(c).youth !== 'min' && policyOf(c).youth !== 'standard' && (c.lead ? c.lead.stage < K18.STANDARD_AI_BELOW_STAGE : c.finances.balance >= 0)) {
     c = raiseToStandard(world, keepStandard(before, c, stdLv), stdLv);
   }
   const w = { ...world, clubs: world.clubs.map((x) => (x.id === c.id ? c : x)) };

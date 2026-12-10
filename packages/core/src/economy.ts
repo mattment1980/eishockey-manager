@@ -208,7 +208,7 @@ export function beginSeasonFinances(world: World): World {
       const use = (p.players + p.staff) / Math.max(1, frameFor({ ...c, investments: { youth: 'normal', marketing: 'normal' } }));
       const lvl = c.finances.balance < 0 || c.finances.carry > 0 ? 'low' : use < INVEST.AI_HIGH_BELOW ? 'high' : 'normal';
       const pol = policyOf(c);
-      inv = { youth: pol.youth === 'min' ? 'low' : pol.youth === 'high' ? 'high' : lvl, marketing: c.business?.office.marketing ?? lvl };
+      inv = { youth: pol.youth === 'min' || pol.youth === 'standard' ? 'low' : pol.youth === 'high' ? 'high' : lvl, marketing: c.business?.office.marketing ?? lvl };
     }
     // Strategie (Simulationsumgebung): Faktor auf den Gehaltsrahmen
     const salaryBudget = frameFor({ ...c, investments: inv }) * (policyOf(c).salary ?? 1);

@@ -63,6 +63,7 @@ const without = (k: keyof typeof MIN): AiPolicy => { const p: AiPolicy = { ...MI
 /** Fertige Strategien; eigene als JSON, z. B. '{"name":"sparfuchs","office":"min","salary":0.9}' */
 export const STRATEGIES: Record<string, Strategy> = {
   'nur-gehaelter': { text: 'nichts investieren: Nachwuchs, Halle, Geschäftsstelle und Personal auf dem Minimum, alles Geld in Gehälter', policy: { ...MIN } },
+  standard: { text: 'wie nur-gehaelter, aber die Akademie genau auf dem Mindeststandard der Liga (K-18; nur-gehaelter liegt darunter)', policy: { ...MIN, youth: 'standard' } },
   'plus-nachwuchs': { text: 'wie nur-gehaelter, aber Nachwuchs wie die KI', policy: without('youth') },
   'plus-stadion': { text: 'wie nur-gehaelter, aber Hallenausbau wie die KI', policy: without('venue') },
   'plus-geschaeftsstelle': { text: 'wie nur-gehaelter, aber Geschäftsstelle wie die KI', policy: without('office') },
