@@ -1,6 +1,6 @@
 # Backlog – Übersicht
 
-> **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-09). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
+> **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-10). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
 Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-21, K-19, I-43, B-11, A-28, O-33, T-10.
 
@@ -100,7 +100,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 
 ### Prio A
 
-- **K-18** U23-Regel und Förderlizenz (Matthias 09.12.2026: „will ich“, hohe Priorität, als Nächstes nach T-08): Plätze für junge deutsche Spieler auf dem Spielbericht nach Vorbild DEL (16 reguläre Feldspieler + 2 Torhüter + 3 U23) bzw. DEL2 (höchstens 15 reguläre Lizenzen, Plätze 18/19 für U21-Förderspieler); Förderlizenz: Talente unter Vertrag beim Ausbildungsverein spielen beim Kooperationspartner einer tieferen Liga (beide Richtungen). Ziel: junge Deutsche am Markt knapp und wertvoll, Akademie lohnt sich, Lücke beim Übertritt (17 → Profi) schließt sich, Strategie „nur Gehälter“ verliert ihren Reiz · L · A — Konzept-Runde mit Matthias direkt nach T-08: Regel je Liga, Kooperationen (wer mit wem, KI-Wahl), Eiszeit und Entwicklung, Markt-Segmente, Aufstellung/Spielbericht, Oberfläche Manager; danach Nachwuchs-Wirtschaft neu eichen *(Claude)*
+- **K-18** U23-Regel und Förderlizenz (Matthias 09.12.2026: „will ich“, hohe Priorität, als Nächstes nach T-08): Plätze für junge deutsche Spieler auf dem Spielbericht nach Vorbild DEL (16 reguläre Feldspieler + 2 Torhüter + 3 U23) bzw. DEL2 (höchstens 15 reguläre Lizenzen, Plätze 18/19 für U21-Förderspieler); Förderlizenz: Talente unter Vertrag beim Ausbildungsverein spielen beim Kooperationspartner einer tieferen Liga (nur nach unten). Ziel: junge Deutsche am Markt knapp und wertvoll, Akademie lohnt sich, Lücke beim Übertritt (17 → Profi) schließt sich, Strategie „nur Gehälter“ verliert ihren Reiz. In zwei Stufen: (1) Jugendökonomie – U23 machen einen Unterschied, gute sind rar; (2) eigene Jugend – Förderlizenz, Ausbildungsentschädigung, Akademie-Ausbau nach Ertrag · XL · A ✓ — Bau Stufe 1 „Jugendökonomie“ (Größe L) in eigenem Chat: zuerst Engine-Eichung 3 gegen 4 Reihen, dann U23-Regel mit gemeinsamer Prüfung (nie sperren), Auffüllen aus der Akademie (Vertrag → Hochgezogene → Platzhalter in Stärke der U20, Pflicht zum Auffüllen), Mindeststandard Liga 1/2 als Ausstattung (Strafe 0, Frist für Aufsteiger), Saisonalter in Markt und Planung, Abgang ab 18 und Erstverhandlungsrecht (Schalter), KI-Kaderplanung; danach Sichtung 3 × 6 (Abgang 18/19) und Strategie-Lauf mit vier Strategien → Matthias legt Strafe, Abgangsalter und Zielwerte fest; dann Befunde Stufe 2 (XL) klären *(Claude)*
 
 ## Ideen (noch keinem Konzept zugeordnet)
 
