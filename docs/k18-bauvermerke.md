@@ -1,0 +1,132 @@
+# K-18 Stufe 1 „Jugendökonomie“ – Bauvermerke
+
+Stand 10.12.2026 · Zweig `k18-stufe1` · Konzept im Claude-Projekt `k18-konzept.md`, Auftrag `k18-start-briefing-stufe1.md` · Regeln `docs/u23-regel.md` · Schalter und Stellschrauben `packages/core/src/config/k18.ts`.
+
+Fallback: `main` @ `7239de8` (Code wie `ed512dd`, T-08 online). Fingerabdruck davon gesichert in `scripts/fingerprint-basis-vor-k18.txt`. Zurück: (a) `K18.ON = false` – Verhalten wie der Fallback, Spielstände bleiben im neuen Schema (Version 33); (b) Deploy-Stand auf `7239de8` zurücksetzen.
+
+## Übersicht für Matthias
+
+**Selbst gesetzt (jede Zeile einzeln zurückdrehbar, Tabelle unten):** Abschlag drei Reihen 0,30 / 0,24 / 0,20 (gemessen) · Platzhalter 0,5 unter der U20, Streuung ± 0,3 (vorläufig) · Mindeststandard-Tabelle (Vorschlag, bitte bestätigen) · Frist 1 Saison · Stichtag Erstverhandlungsrecht 31.12. · Zielbestand 4 · Pflichtwert-Rechnung und Übernahme nach Wert der KI (vorläufig) · Saisonalter springt am Saisonwechsel.
+
+**Bei dir (nicht entschieden):** Höhe der Strafe (steht auf 0) · Abgangsalter 18 oder 19 (Messung unten) · Zielwerte der Kennzahlen · Einstieg in Stufe 2 · Tabelle des Mindeststandards (Nr. 5) · Nachwuchstrainer U17 für den Manager zum Start (Nr. 13).
+
+**Wichtigster Befund:** Drei Reihen kosten in der Engine wenig (Abschnitt „Engine-Eichung“). Ein Platzhalter in der vierten Reihe ist in Liga 1 schwächer als drei Reihen. Solange die Strafe 0 ist, steht ein Verein unter dem Standard sportlich nicht schlechter da als einer, der auffüllen muss.
+
+## Entscheidungen des Bau-Chats
+
+| Nr. | Thema | gewählter Wert | Spanne | Begründung | Schalter / Stellschraube | Status |
+|---|---|---|---|---|---|---|
+| 1 | Abschlag je fehlender Reihe (1m) | Liga 1/2/3: 0,30 / 0,24 / 0,20 Stärkepunkte | 0,1–0,5 | Engine: drei Reihen verlieren gegen vier 46,8 / 48,0 / 48,4 % = −0,18 / −0,12 / −0,10 Punkte; `teamStrength` steigt ohne vierte Reihe um +0,13 / +0,12 / +0,10. Abschlag = Differenz | `THREE_LINES_COST`, `K18.LINE_COST` | gemessen |
+| 2 | Abstand der Platzhalter unter der U20-Stärke (1i) | 5 intern (0,5 Anzeige), Streuung ± 3 je Spiel | 0–15 | Platzhalter sind die Ergänzungsspieler der U20, nicht ihre Stammspieler. Ergibt Liga 1 ≈ 7,3, Liga 2 ≈ 6,3 | `FILL`, `K18.FILL_GAP`, `K18.FILL_SPREAD` | vorläufig |
+| 3 | Zählweise der Regel | 18 Feldspieler; höchstens 15 Ältere (Liga 2 zusätzlich höchstens 16 Nicht-U21); jeder fehlende Platz → drei Reihen | – | Die Engine braucht volle Reihen; 15 Feldspieler sind genau drei Reihen und drei Paare (Konzept, Ausgangslage) | `RULE` | fest |
+| 4 | Platzhalter nur, wenn sie die Regel ganz erfüllen | bei mehr als 3 fehlenden Plätzen keine Platzhalter, gleich drei Reihen | – | 1h: höchstens 3; ein halb gefüllter Spielbericht spielt ohnehin mit drei Reihen | `K18.FILL_MAX` | fest |
+| 5 | Ausstattungstabelle Mindeststandard (1k) | Liga 2: Übungsleiter nach Bedarf, Nachwuchstrainer U20/U17 (nur Manager). Liga 1 zusätzlich Leistungszentrum 1 und Gastfamilien | – | Beispiel aus dem Konzept. U17/U20 sind im Modell immer im Spielbetrieb; die Ausrüstung steht nicht im Beispiel. Kosten des Standards ≈ 160–220 T€ (Liga 2), ≈ 270–330 T€ (Liga 1, mit Rate für das Leistungszentrum) | `STANDARD`, `K18.STANDARD_TABLE` | **Vorschlag – Matthias** |
+| 6 | Nachwuchstrainer bei der KI | gilt als erfüllt | – | Die KI führt keine einzelnen Nachwuchstrainer (gedachter Trainer nach Akademiekosten) | – | fest |
+| 7 | Frist für Aufsteiger | 1 Saison; KI rüstet im Fristjahr schon nach | 0–2 | Muster Hallenlizenz; das Leistungszentrum braucht einen Bau bis zum nächsten 1. September | `K18.STANDARD_GRACE` | vorläufig |
+| 8 | KI-Untergrenze | unter den Standard erst ab Eskalationsstufe 3; fehlende Teile werden nachgerüstet (auch über dem Kostenziel) | 2–4 | 1k; verhindert die Abwärtsspirale. Kennzahl „Eskalationen“ beobachten | `K18.STANDARD_AI_BELOW_STAGE` | vorläufig |
+| 9 | Lizenzschwelle Liga 1/2 | Mindeststandard **statt** Mindestbetrag (nicht beides) | – | 1i wörtlich; Liga 3 behält den Mindestbetrag | `STANDARD` | fest |
+| 10 | Saisonalter: welcher Stichtag | Saison, in die das Datum fällt (Sprung am 01.08.) – auch für Vorverträge der nächsten Saison | – | einfach und überall gleich; N9 beschreibt den Sprung am 01.08. „Erste Vertragssaison“ gilt bei Laufzeit des Pflichtwerts (4e) und Übernahme (4d) | `SEASON_AGE` | fest, Abweichung vom Wortlaut 3b bei Vorverträgen |
+| 11 | Karriereende, Verletzung, Abbau | bleiben beim echten Alter | – | 3b: Körper bleibt beim echten Alter | – | fest |
+| 12 | Stichtag Erstverhandlungsrecht | 31.12. | 15.11.–31.01. | Beispiel aus dem Konzept; die KI plant ab Mitte Oktober vor, andere dürfen ab 1.11. bieten – das Fenster beträgt also zwei Monate | `FIRST_TALK`, `K18.FIRST_TALK_UNTIL` | vorläufig |
+| 13 | Startwelt: Manager in Liga 1/2 | startet mit zwei Nachwuchstrainern (U20, U17), wenn der Standard sie verlangt | – | 6b: Startakademien erfüllen den Standard. Kostet den Manager ein zweites Trainergehalt | `STANDARD` | **Matthias: so gewollt?** |
+| 14 | Startwelt: Zielbestand | fehlende junge Deutsche entstehen durch Verjüngen der schwächsten älteren deutschen Feldspieler (Geburtsjahr, etwas Potenzial); Verträge bleiben | – | 6b „ohne Geld zu verschieben“ | `AI_PLAN` | fest |
+| 15 | Pflichtwert der KI (4a) | (Stärke der vierten Reihe − Alternative des Platzes) × Eiszeit-Anteil der vierten Reihe ÷ mittlerer Anteil; Alternative = Platzhalter bzw. drei Reihen (Abschlag netto, auf drei Plätze verteilt) | – | „echter Unterschied in der Aufstellung, kein fester Bonus“; in den Punkten der vorhandenen KI-Bewertung | `AI_PLAN` | vorläufig |
+| 16 | Zielbestand gezielt besetzen | eigener Schritt der Marktrunde: offene Plätze nur mit Spielern, die über den Zeithorizont besser sind als die Alternative; nie über Kadergrenze und Rahmen | – | Ohne den Schritt käme die KI bei vollem Kader nie auf vier junge Deutsche | `AI_PLAN`, `K18.TARGET_YOUNG` | vorläufig |
+| 17 | Übernahme nach Wert (4d) | Wert über 3 Vertragsjahre (Zuwachs 17 % der Lücke zum geschätzten Potenzial je Jahr) gegen Kosten des Fördervertrags; 4.000 € × Gehaltsniveau je Stärkepunkt (wie die Marktbewertung der KI); höchstens 4 je Jahrgang | Zuwachs 0,1–0,3 | Ersatz der festen Zahl 1–2 | `AI_PLAN`, `K18.KEEP_*` | vorläufig |
+| 18 | Übernahme in Liga 3 | unverändert (feste Zahl nach Potenzial) | – | Ohne Pflichtplätze gibt es keine Alternative „Platzhalter“; Nachschub der Liga 3 soll nicht sinken (N7) | – | fest |
+| 19 | Personalnot-Platzhalter | Stärke jetzt aus der U20 (alle Vereine, auch unter der Schwelle) | – | 1j-3 | `FILL` | fest |
+| 20 | Schemaversion | 33; neue Felder optional (`League.rules.young`, `academy.standardGrace`, Strategie `youth: 'standard'`) | – | Auftrag; die Pflichtzahlen stehen in `K18.SLOTS` und werden über `rulesOf` gelesen, damit die Welt bei `ON = false` unverändert bleibt | – | fest |
+| 21 | Würfeltabelle | neu geeicht (`pnpm simlab eichen`) | – | `lineup.ts` gehört zum Engine-Stand der Tabelle; die Engine selbst ist unverändert | – | fest |
+| 22 | Test „Startwelt im Gehaltsrahmen“ | Toleranz 1 % (Median ≤ 1,01) | – | Mit dem Saisonalter verschieben sich Altersfaktoren einzelner Spieler; der Median lag je Startwert schon vorher bei 0,98–1,002 | – | fest |
+| 23 | Neue Meldungsarten | keine | – | Texte in den vorhandenen Arten („youth“); Hinweise stehen in der Oberfläche | – | fest |
+
+## Engine-Eichung drei gegen vier Reihen (1m)
+
+Skript `scripts/k18-eichung.ts`, Ergebnisse unter `sim-ergebnisse/k18-eichung/`.
+
+**Saison-Lauf** (3 Welten × 2 Saisons mit Engine, je Welt 12 Testvereine über alle Ligen und Stärken; Lauf mit drei Reihen gegen Lauf mit vier):
+
+| Kennzahl | vier Reihen | drei Reihen |
+|---|---|---|
+| Fitness der Stürmer vor dem Spiel | 91,2 | 89,1 |
+| Fitness der Verteidiger | 88,9 | 88,8 |
+| Verletzungen je Verein und Saison | 23,7 | 24,0 |
+| Ausfalltage je Verein und Saison | 414 | 408 |
+| Punkte je Spiel | 1,51 | 1,59 |
+| Mannschaftsstärke (`teamStrength`) | – | +0,13 |
+
+**Spiegel-Messung** (dieselbe Mannschaft mit drei gegen vier Reihen, 6.000 Spiele je Liga, Fitness wie im Saison-Lauf):
+
+| Liga | Siege mit drei Reihen | in Stärkepunkten | `teamStrength` steigt um | Abschlag |
+|---|---|---|---|---|
+| 1 | 46,8 % | −0,18 | +0,13 | 0,32 |
+| 2 | 48,0 % | −0,12 | +0,12 | 0,24 |
+| 3 | 48,4 % | −0,10 | +0,10 | 0,20 |
+
+Bei gleicher Fitness: 48,9 / 49,6 / 50,1 %. Der Nachteil kommt also fast ganz aus der Saison-Müdigkeit der Stürmer (2 Fitnesspunkte).
+
+**Lesart:** Drei Reihen kosten in der Engine 2–3 Prozentpunkte Siegchance. Im Saison-Lauf war kein Nachteil messbar (die Spieler der vierten Reihe stehen als gesunder Ersatz bereit). Zum Vergleich: Platzhalter mit Stärke 7,3 statt einer vierten Reihe mit 11 kosten in Liga 1 rund 0,25 Stärkepunkte – mehr als drei Reihen. In Liga 2 liegen beide etwa gleich.
+
+## Abnahme
+
+- `pnpm check:full --k18-aus` (Hauptschalter aus): Typecheck, alle Tests, Fingerabdruck **gleich** `fingerprint-basis-vor-k18.txt` (Schemaversion für den Vergleich auf 32 gesetzt).
+- `npx tsx scripts/k18-schalter.ts`: jeder Schalter einzeln aus und einzeln an, je eine Saison mit Sommer und Start der Folgesaison – 18 Läufe ohne Abbruch, keine Aufstellung mit verletzter Regel.
+- Tests: `tests/u23.test.ts` (Jahrgang, Prüfung, Tausch, Auffüllen, Schalter), `tests/k18.test.ts` (Mindeststandard, Frist, Saisonalter, Erstverhandlungsrecht, Zielbestand, Pflichtwert, Übernahme).
+- Fingerabdruck mit `ON = true`: noch **nicht** gespeichert (`--save` erst nach Freigabe von Matthias).
+
+## Sichtung und Strategie-Lauf
+
+### Sichtung `k18-sichtung` (3 Welten × 6 Saisons, gewürfelt mit Abschlag 1m)
+
+Drei Stände, gepaart je Welt: K-18 an (Abgang ab 18) · K-18 an mit Abgang ab 19 (`K18.LEAVE` aus) · K-18 aus (Fallback). Drei Welten sind wenig – Unterschiede unter etwa 10 % sind Rauschen.
+
+| Bereich | Kennzahl | K-18 an (18) | Abgang 19 | K-18 aus |
+|---|---|---|---|---|
+| Regel | bindet (Anteil Vereine, Liga 1 / 2) | 51 / 51 % | 50 / 44 % | – |
+| Regel | Stärkekosten, wo sie bindet (Liga 1 / 2) | 0,05 / 0,05 Pkt | 0,05 / 0,04 | – |
+| Regel | Pflichtplätze mit Vertragsspielern (Liga 1 / 2) | 99,7 / 99,2 % | 99,5 / 99,5 % | – |
+| Regel | Pflichtplätze mit Platzhaltern (Liga 1 / 2) | 0,35 / 0,76 % | 0,46 / 0,54 % | – |
+| Regel | Pflichtplätze leer, Spiele mit drei Reihen | 0 | 0 | – |
+| Knappheit | Gehalt junger Deutscher (Stärke 10–12) gegen beste Jahre | 88 % | 90 % | 81 % |
+| Knappheit | deutsche U23 ab Stärke 11 in der Welt | 19,9 | 20,7 | 19,6 |
+| Akademie | Vereine unter dem Standard (Liga 1 / 2) | 0 / 0,8 % | 0 / 0,8 % | – |
+| Akademie | Stärke der Platzhalter (Liga 1 / 2 / 3) | 7,1 / 6,1 / 5,7 | gleich | gleich |
+| Akademie | Eigengewächse unter den 18 Feldspielern (Liga 1 / 2 / 3) | 0,50 / 0,88 / 0,54 | 0,41 / 0,90 / 0,57 | 0,27 / 0,46 / 0,43 |
+| Akademie | Eiszeit der eigenen U23 (Liga 1 / 2) | 1,9 / 3,8 % | 1,7 / 3,8 % | 1,0 / 2,0 % |
+| Akademie | Übernahmen je Verein und Sommer (Liga 1 / 2 / 3) | 0,67 / 0,91 / 0,41 | 0,66 / 0,87 / 0,44 | 0,65 / 0,46 / 0,41 |
+| Akademie | junge Deutsche im Kader je Verein (Liga 1 / 2) | 5,0 / 6,3 | 4,9 / 6,5 | 4,1 / 5,3 |
+| Markt | Eigengewächse im letzten Vertragsjahr bleiben (Liga 1 / 2 / 3) | 33 / 15 / 23 % | 33 / 21 / 27 % | 12 / 15 / 27 % |
+| Markt | vereinslose deutsche U23 unter Stärke 9 | 134 | 158 | 164 |
+| Markt | vereinslose deutsche U21 | 118 | 140 | 145 |
+| Liga 3 | Stärke · Kadergröße · Anteil Deutscher | 8,54 · 25,5 · 88,1 % | 8,59 · 25,5 · 88,1 % | 8,61 · 25,6 · 88,1 % |
+| Nebenwirkung | Vereine in Eskalationsstufe ≥ 2 (Liga 1 / 2 / 3) | 0,4 / 1,6 / 6,1 | 0,3 / 1,4 / 6,2 | 0,3 / 1,7 / 5,4 |
+| Nebenwirkung | Spieler in der Welt | 1.673 | 1.700 | 1.698 |
+| Nebenwirkung | Übernommene mit 20/21 noch unter Vertrag | 94 % | 90 % | 96 % |
+| Leitplanke | Insolvenzen je Welt und 10 Saisons (≤ 1,3) | 1,1 | 1,1 | 1,7 |
+| Leitplanke | Aufsteiger hält die Klasse (Liga 1 ≥ 46 % / Liga 2 ≥ 64 %) | 33 / 73 % | 60 / 63 % | 53 / 60 % |
+| Leitplanke | Polster Liga 1 (Kontostand in % vom Umsatz, ≤ 20 %) | 17 % | 20 % | 16 % |
+| Leitplanke | Stärke-Drift Liga 1 / 2 / 3 (O-31) | −0,03 / +0,54 / +0,33 | −0,10 / +0,61 / +0,37 | −0,08 / +0,54 / +0,52 |
+| Leitplanke | verschiedene Meister Liga 1 / 2 / 3 | 3,0 / 4,7 / 5,7 | 3,3 / 4,7 / 6,0 | 2,7 / 4,7 / 6,0 |
+| Wirtschaft | Jahresüberschuss Liga 1 / 2 / 3 | 4,2 / 1,3 / 1,7 % | 4,9 / 1,3 / 1,8 % | 4,1 / 1,0 / 1,9 % |
+
+**Lesart:**
+
+- Die Regel wird fast nur mit echten Vertragsspielern erfüllt. Die KI hält 5–6 junge Deutsche je Verein; Platzhalter und leere Plätze kommen praktisch nicht vor. Die Regel kostet dort, wo sie bindet, 0,05 Stärkepunkte – sie ist billig (wie im Prüfbericht B2 erwartet).
+- Knappheit: Junge Deutsche mittlerer Stärke werden 7 Punkte teurer gegenüber den besten Jahren (81 → 88 %). Die Zahl guter junger Deutscher bleibt gleich.
+- Eigene Jugend: Eigengewächse im Spielbericht und ihre Eiszeit verdoppeln sich in Liga 1 und 2. In Liga 2 verdoppeln sich die Übernahmen. In Liga 1 bleiben im letzten Vertragsjahr 33 % statt 12 % beim Ausbildungsverein.
+- **Abgang 18 gegen 19:** Ab 18 liegen rund 25 schwache junge Deutsche weniger auf dem Markt (134 gegen 158). Liga 3 verliert dabei nichts Messbares (Stärke −0,05, Kader und Anteil Deutscher gleich). Die Vorrangregel für Liga 3 greift nach dieser Sichtung nicht.
+- Leitplanken: Insolvenzen, Polster, Drift und Meistervielfalt im Rahmen. „Aufsteiger hält die Klasse“ in Liga 1 bei 33 % – das sind 5 von 15 Aufsteigern, die Variante mit Abgang 19 zeigt 60 %. Das ist Rauschen, muss aber im Nachtlauf (8 × 15) bestätigt werden.
+- Beobachten: Liga 3 hat mit K-18 etwas mehr Vereine in Eskalationsstufe 2 (6,1 gegen 5,4) und mehr Transfersperren (1,8 gegen 0,3 %). Mögliche Ursache: Mit dem Saisonalter gelten Spieler im Mittel ein halbes Jahr früher als „älter“ (Altersfaktoren der Gehaltstabelle). Im Nachtlauf mit `K18.SEASON_AGE` aus gegenprüfen.
+
+Dashboard: `sim-ergebnisse/k18-sichtung/dashboard.html` (nicht eingecheckt).
+
+### Strategie-Lauf
+
+STRATEGIE_FOLGT
+
+## Offen
+
+- Entscheidungen von Matthias: Strafe, Abgangsalter, Zielwerte, Tabelle Mindeststandard, Einstieg Stufe 2.
+- Sichtung nur gewürfelt und kurz (3 × 6). Bestätigung 8 × 15 und Engine-Lauf im Nachtlauf.
+- Bekannte Lücke 1j-3: Vereine unter der Schwelle bekommen bei Verletzungen weiter Nachwuchshilfe (Ideenspeicher).
+- Oberfläche ohne Bildschirmfotos geprüft (Build und Tutorial-Test grün).

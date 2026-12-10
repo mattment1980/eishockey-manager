@@ -4,6 +4,18 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 10.12.2026 **U23-Regel und Jugendökonomie (K-18 Stufe 1)** (Zweig `k18-stufe1`, **noch nicht online**; Regeln `docs/u23-regel.md`, Entscheidungen und Messwerte `docs/k18-bauvermerke.md`; Rücksprungpunkt davor `main` @ `7239de8` = T-08 online; abgeschaltet über `K18.ON = false`):
+  - **Schalter** (`config/k18.ts`): Hauptschalter `ON` und je Baustein `RULE`, `STANDARD`, `FILL`, `THREE_LINES_COST`, `SEASON_AGE`, `LEAVE`, `FIRST_TALK`, `AI_PLAN`. `pnpm check:full --k18-aus`: Fingerabdruck gleich der Version vor K-18; `npx tsx scripts/k18-schalter.ts`: jeder Schalter einzeln aus und an ohne Abbruch.
+  - **Regel:** Pflichtplätze für deutsche Feldspieler auf dem Spielbericht – Liga 1: 3 U23 (einer darf U24 sein), Liga 2: 3 U23, davon 2 U21, Liga 3 keine; nach Jahrgang. Eine Prüfung für Ausländer und U23/U21 an allen Stellen (`core/u23.ts`, `lineupRules.ts`), günstigster Tausch in der automatischen Aufstellung, nie gesperrt.
+  - **Auffüllen:** Vertragsspieler → Hochgezogene → Platzhalter in Stärke der eigenen U20 (nur über der Lizenzschwelle, höchstens 3); sonst drei Reihen. Personalnot-Platzhalter jetzt ebenfalls nach U20-Stärke.
+  - **Drei Reihen (1m):** Engine-Eichung `scripts/k18-eichung.ts` – drei Reihen verlieren gegen vier 46,8 / 48,0 / 48,4 %; Abschlag je fehlender Reihe im gewürfelten Spiel und in Bewertungen 0,30 / 0,24 / 0,20 Stärkepunkte. Engine unverändert, Würfeltabelle neu geeicht.
+  - **Mindeststandard Liga 1/2:** feste Ausstattung der Akademie; darunter kein Jahrgang, kein Auffüllen, Strafe (vorerst 0); Frist für Aufsteiger eine Saison; KI fällt erst ab Eskalationsstufe 3 darunter und rüstet nach; Startakademien erfüllen den Standard.
+  - **Markt:** Saisonalter in Markt und Planung (Segment „jung“ = U23), Vereinslose gehen ab 18 statt 19, Erstverhandlungsrecht des Ausbildungsvereins bis 31.12. im letzten Vertragsjahr.
+  - **KI:** Zielbestand 4 junge Deutsche in Liga 1/2, Pflichtwert aus dem echten Unterschied in der Aufstellung, Übernahme aus dem Jahrgang nach Wert; Startwelt mit Zielbestand.
+  - **Oberfläche:** Zähler und Kürzel U21/U23/U24 in Reihen, Kader, Markt; Hinweise am Spieltag; Schnellfilter „Junge Deutsche“; Karte „Mindeststandard der Liga“ im Nachwuchs; Handbuch und Touren.
+  - **Simlab:** Kennzahlen „K-18 Jugend“, Strategie `standard` (genau auf dem Mindeststandard), Stellschrauben im Katalog. `SCHEMA_VERSION` 33 (alte Spielstände verfallen).
+  - **Offen (Matthias):** Höhe der Strafe, Abgangsalter 18/19, Zielwerte, Tabelle des Mindeststandards, Einstieg in Stufe 2; neuer Fingerabdruck (`--save`) erst nach Freigabe.
+
 - 10.12.2026 **Balancing-Runde nach P-09 (T-08; A-27, O-32)** (online 10.12.2026, Zweig `t08-einmalgeld`; Vermerke `docs/t08-vermerke.md`; Rücksprungpunkt davor = Stand P-09 auf `main` vom 09.12.):
   - **Triage (Matthias 09.12.):** Insolvenzen, Aufsteiger und Talente Liga 2 als Leitplanken; Geld in Liga 1 bekommt eine Verwendung; Überschuss Liga 1 über 2 % vorerst hingenommen, Polster wird beobachtet.
   - **A-27** Würfeltabelle neu geeicht (`pnpm simlab eichen`); Abgleich gewürfelt gegen Engine bestanden.

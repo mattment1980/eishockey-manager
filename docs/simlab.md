@@ -251,3 +251,11 @@ Eine Quelle für alle Auswertungen: `T` in `packages/data/src/lab/analyse.ts` (i
 | `scripts/simlab-html.ts` | Dashboard: Bericht und Diagrammzeilen → `dashboard.html`, Übersicht `index.html` |
 
 Der Kern von `packages/sim` kommt ohne Node-APIs aus, damit ein Start im Browser später möglich bleibt. Das Spiel und `apps/web` hängen nicht von `packages/sim` ab.
+
+## K-18 Jugend (Stufe 1)
+
+- **Kennzahlen:** Jeder Welt-Lauf schreibt die Gruppe „K-18 Jugend“ in Bericht und Dashboard (Info-Zeilen, Zielwerte legt Matthias nach der Sichtung fest): Regel bindet und Stärkekosten, Pflichtplätze nach Art (Vertrag, Hochgezogene, Platzhalter, leer), Spiele mit drei Reihen, Vereine unter dem Mindeststandard und Wechsel, Stärke der Platzhalter, Eigengewächse unter den 18 Feldspielern, Eiszeit der eigenen U23, Übernahmen je Verein, Verbleib der Eigengewächse im letzten Vertragsjahr, Eskalationen, deutsche U23 ab Stärke 11, Gehalt junger Deutscher gegen beste Jahre, vereinslose junge Deutsche nach Stärke und Alter, Liga 3 (Kadergröße, Anteil Deutscher). Erfasst in `data/lab/run.ts` (`k18SeasonStart`), ausgewertet in `analyse.ts` (`k18Rows`).
+- **Schalter als Variante:** `pnpm simlab '{"K18.LEAVE":false}' --welten 3 --saisons 6 --spiele wuerfel` (Abgang 19 gegen 18); ebenso `K18.RULE`, `K18.STANDARD`, `K18.FILL`, `K18.THREE_LINES_COST`, `K18.SEASON_AGE`, `K18.FIRST_TALK`, `K18.AI_PLAN`, `K18.ON`.
+- **Strategien:** `pnpm simlab strategie nur-gehaelter standard plus-nachwuchs kontrolle --basis kontrolle --welten 3 --saisons 10` – `nur-gehaelter` liegt unter dem Mindeststandard, `standard` genau darauf.
+- **Gewürfelt:** Sturmreihen ohne Eiszeit kosten den Abschlag `K18.LINE_COST` (Eichung `npx tsx scripts/k18-eichung.ts`, siehe `docs/k18-bauvermerke.md`).
+
