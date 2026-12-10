@@ -6,6 +6,7 @@
  *    Saisonende auf WAIVER_SHARE seines Gehalts (`contract.waiver`, wird zum Saisonwechsel zurückgegeben) und verliert etwas Moral.
  * Gilt für KI-Vereine automatisch; für den Manager als Eingabe (`askWaiver`) vorbereitet.
  */
+import { marketAge } from './u23.ts';
 import type { Club, World } from '@ehm/schema';
 import { AI_MONEY } from './config/economy.ts';
 import { seasonOutlook } from './budget.ts';
@@ -38,7 +39,7 @@ export function askWaiver(world: World, clubId: string): { world: World; error?:
   const ids = new Set(rosterOf(world, clubId).filter((p) => p.contract && !p.contract.waiver).map((p) => p.id));
   const players = world.players.map((p) => {
     if (!ids.has(p.id)) return p;
-    const ok = hash01(`verzicht:${p.id}:${world.season}`) < waiverChance(world, clubId, p.condition.morale, ageOn(p.birthDate, world.date), p.youthClub ?? null);
+    const ok = hash01(`verzicht:${p.id}:${world.season}`) < waiverChance(world, clubId, p.condition.morale, marketAge(p.birthDate, world.date), p.youthClub ?? null);
     if (!ok) { no++; return p; }
     yes++;
     const amount = Math.round((p.contract!.salary * share) / 500) * 500;

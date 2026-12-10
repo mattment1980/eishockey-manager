@@ -1,4 +1,5 @@
 /** Markt: Zeitablauf – Entscheidungen, KI-Markt, Versprechen */
+import { marketAge } from '../u23.ts';
 import { clubOf } from '../update.ts';
 import { compOf, rulesOf, payFactorOf, levelOfClub } from '../leagues.ts';
 import { placeOf } from '../stadium/demand.ts';
@@ -77,7 +78,7 @@ export function needsLeagueClause(world: World, p: Player, clubId: string): bool
 }
 
 export function standardTerms(world: World, p: Player, club: Club, factor: number, g?: Guide): Terms {
-  const age = ageOn(p.birthDate, world.date);
+  const age = marketAge(p.birthDate, world.date);
   const imp = isImportDE(p);
   // P-09 E12/E13: Laufzeit und Klauseln nach den Leitlinien Zeithorizont und Absicherung (statt Altersregel und Reserve)
   const survival = club.seasonGoal === 'survival' || relegationDanger(world, club.id);

@@ -1,3 +1,4 @@
+import { marketAge } from './u23.ts';
 import type { World, Player } from '@ehm/schema';
 import { rulesOf } from './leagues.ts';
 import { hash01 } from './calendar.ts';
@@ -172,7 +173,7 @@ export function talentReport(world: World, clubId: string, p: Player): TalentRep
   const mates = world.players.filter((x) => x.id !== p.id && x.contract?.clubId === clubId && (x.contract.untilSeason > world.season || x.nextContract?.clubId === clubId) && groupOf(x) === grp);
   const depth = mates.length;
   const target = grp === 'F' ? 14 : grp === 'D' ? 9 : 3;
-  const young = mates.filter((x) => ageOn(x.birthDate, world.date) <= 21).length;
+  const young = mates.filter((x) => marketAge(x.birthDate, world.date) <= 21).length;
   const need: TalentReport['need'] = depth < target - 1 || young === 0 ? 'hoch' : depth <= target ? 'mittel' : 'gering';
   const ov = overall(p);
   const beats = mates.filter((x) => overall(x) < ov).length;

@@ -7,6 +7,8 @@
  *  - Startpreise aus der Tabelle (SALARY), Auslandspreis der Ausländer mit Schnittpunkt bei den obersten 15 % der 1. Liga.
  * Stellschrauben: config/market.ts SALARY_MARKET.
  */
+import { marketAge, youngMaxAge } from '../u23.ts';
+import { K18, k18 } from '../config/k18.ts';
 import type { Player, World } from '@ehm/schema';
 import { SALARY_MARKET as SM } from '../config/market.ts';
 
@@ -30,8 +32,8 @@ export function initSalaryPrices(world: World): World {
   const half = SM.BAND / 2;
   const contracted = world.players.filter((p) => p.contract && !p.youth);
   // Verhältnis tatsächlicher Verträge zur Tabelle (Startwelt ist in die Gehaltsrahmen eingepasst)
-  const young = (p: Player) => ageOn(p.birthDate, world.date) <= SM.YOUNG_MAX ? 1 + SM.POTENTIAL_PREMIUM * Math.max(0, (p.hidden.potential - overall(p)) / 10) : 1;
-  const ratios = contracted.filter((p) => !isImportDE(p)).map((p) => p.contract!.salary / young(p) / Math.max(1, tablePrice(world, toDisplay(overall(p)), false, ageOn(p.birthDate, world.date)))).sort((a, b) => a - b);
+  const young = (p: Player) => marketAge(p.birthDate, world.date) <= youngMaxAge(SM.YOUNG_MAX) ? 1 + SM.POTENTIAL_PREMIUM * Math.max(0, (p.hidden.potential - overall(p)) / 10) : 1;
+  const ratios = contracted.filter((p) => !isImportDE(p)).map((p) => p.contract!.salary / young(p) / Math.max(1, tablePrice(world, toDisplay(overall(p)), false, marketAge(p.birthDate, world.date)))).sort((a, b) => a - b);
   const k = ratios.length ? ratios[Math.floor(ratios.length / 2)] : 1;
   const seen: Record<string, number[]> = {};
   for (const p of contracted) if (!isImportDE(p)) (seen[segmentOf(world, p)] ??= []).push(p.contract!.salary / young(p));
@@ -123,7 +125,7 @@ export function salaryMarketMonth(world: World): World {
     if (withOffer.has(p.id)) { if (cur < 1) asking[p.id] = cur; continue; }
     const ref = marketPrice(w, p);
     const floor = Math.min(1, Math.max(SM.FLOOR, isImportDE(p) ? abroadPrice(w, toDisplay(overall(p))) / Math.max(1, ref) : 0));
-    if (cur <= floor + 1e-9 && ageOn(p.birthDate, w.date) >= SM.LEAVE_FROM_AGE && !lined.has(p.id)) { gone.add(p.id); continue; }
+    if (cur <= floor + 1e-9 && marketAge(p.birthDate, w.date) >= (k18('LEAVE') ? K18.LEAVE_AGE : SM.LEAVE_FROM_AGE) && !lined.has(p.id)) { gone.add(p.id); continue; }
     const low = lowEnd[group(p.position)];
     const drop = low !== undefined && toDisplay(overall(p)) < low ? SM.EARLY_EXIT_DROP : SM.ASK_DROP;
     asking[p.id] = Math.round(Math.max(floor, cur - drop) * 1000) / 1000;

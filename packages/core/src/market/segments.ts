@@ -2,6 +2,7 @@
  * Gehaltsmarkt (P-08): Segmente und Preisabfrage (Blattdatei – ohne Bewertung und KI, damit valuation.ts sie nutzen kann).
  * Segment = Stärkeband (Anzeige, 0,5er Schritte) × Positionsgruppe × Inland/Ausland × Altersgruppe.
  */
+import { marketAge, youngMaxAge } from '../u23.ts';
 import type { Player, World } from '@ehm/schema';
 import { SALARY_MARKET as SM } from '../config/market.ts';
 import { ageOn, overall, toDisplay } from '../ratings.ts';
@@ -12,7 +13,7 @@ export type SegGroup = 'F' | 'D' | 'G';
 export const AGE_GROUPS: AgeGroup[] = ['j', 'b', 'a'];
 export const POS_GROUPS: SegGroup[] = ['F', 'D', 'G'];
 
-export const ageGroupOf = (age: number): AgeGroup => (age <= SM.YOUNG_MAX ? 'j' : age <= SM.PRIME_MAX ? 'b' : 'a');
+export const ageGroupOf = (age: number): AgeGroup => (age <= youngMaxAge(SM.YOUNG_MAX) ? 'j' : age <= SM.PRIME_MAX ? 'b' : 'a');
 
 /** Untergrenzen aller Stärkebänder */
 export const BANDS: number[] = (() => { const out: number[] = []; for (let b = SM.MIN; b <= SM.MAX + 1e-9; b += SM.BAND) out.push(Math.round(b * 10) / 10); return out; })();
@@ -24,7 +25,7 @@ export const segKey = (band: number, fam: string) => `${band.toFixed(1)}:${fam}`
 export const FAMILIES: string[] = POS_GROUPS.flatMap((g) => [false, true].flatMap((imp) => AGE_GROUPS.map((ag) => familyKey(g, imp, ag))));
 
 export function familyOf(world: Pick<World, 'date'>, p: Player): string {
-  return familyKey(group(p.position) as SegGroup, isImportDE(p), ageGroupOf(ageOn(p.birthDate, world.date)));
+  return familyKey(group(p.position) as SegGroup, isImportDE(p), ageGroupOf(marketAge(p.birthDate, world.date)));
 }
 /** Segment eines Spielers (für Angebote, Abschlüsse und Angebot am Markt) */
 export const segmentOf = (world: Pick<World, 'date'>, p: Player) => segKey(bandOf(toDisplay(overall(p))), familyOf(world, p));

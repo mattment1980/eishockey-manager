@@ -1,4 +1,5 @@
 /** Markt außerhalb der Blase (S-17/W-11, Matthias 01.12.2026): Vereinslose wechseln ins Ausland und verschwinden aus der Welt. */
+import { marketAge } from '../u23.ts';
 import { hash01 } from '../calendar.ts';
 import { humanClubIds } from '../managers.ts';
 import { ageOn, overall, toDisplay1 } from '../ratings.ts';
@@ -10,7 +11,7 @@ import { marketNews } from './offers.ts';
 /** Chance je Woche, dass ein Vereinsloser den Markt verlässt (0, wenn er bleibt). */
 export function leaveChance(world: World, p: Player): number {
   if (p.contract || p.nextContract || p.youth || p.tryout) return 0;
-  const age = ageOn(p.birthDate, world.date);
+  const age = marketAge(p.birthDate, world.date);
   if (age < FA.MIN_AGE) return 0;
   let c = FA.LEAVE_WEEK;
   if (isImportDE(p)) c *= FA.IMPORT;

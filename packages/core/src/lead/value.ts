@@ -3,6 +3,7 @@
  * Jetzt-Wert = gesehene Stärke; Zukunftswert = erwartete Stärke in zwei Jahren aus gesehenem Potenzial und Alter.
  * Gewichte je Stufe des Zeithorizonts (jetzt · ausgewogen · Zukunft). Kein pauschaler Aufschlag für Top-Talente: ihr Wert steckt im Potenzial.
  */
+import { marketAge } from '../u23.ts';
 import type { Player, World } from '@ehm/schema';
 import { ageOn } from '../ratings.ts';
 import { seenPotential } from '../scouting.ts';
@@ -13,7 +14,7 @@ export const GROWTH = { YOUNG_UNTIL: 25, SHARE_PER_YEAR_LEFT: 1 / 6, DECLINE_FRO
 
 /** erwartete Stärke in zwei Jahren */
 export function futureRating(world: World, clubId: string, p: Player, seen: number): number {
-  const age = ageOn(p.birthDate, world.date);
+  const age = marketAge(p.birthDate, world.date);
   if (age <= GROWTH.YOUNG_UNTIL) {
     const pot = seenPotential(world, clubId, p);
     const share = Math.min(1, (GROWTH.YOUNG_UNTIL + 1 - age) * GROWTH.SHARE_PER_YEAR_LEFT);

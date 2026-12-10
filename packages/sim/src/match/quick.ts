@@ -5,7 +5,7 @@
  * Verletzungsrisiko, Scouting), Tore und Vorlagen nach Eiszeit (Moral, Statistik), Schüsse und Paraden des Torhüters.
  * Nicht abgebildet: Taktik, Tagesform, Chemie, Strafen im Einzelnen – wer das untersucht, rechnet mit der Engine.
  */
-import { Rng, emptyTeamStats, levelOfClub, teamStrength, toDisplay1, type MatchInput, type MatchPlayer, type MatchResult, type PlayerGameStats, type TeamInput, type MatchEvent } from '@ehm/core';
+import { Rng, emptyTeamStats, levelOfClub, teamStrength, threeLinesCost, toDisplay1, type MatchInput, type MatchPlayer, type MatchResult, type PlayerGameStats, type TeamInput, type MatchEvent } from '@ehm/core';
 import type { Player } from '@ehm/schema';
 import { drawResult, type LevelCalibration } from './curve.ts';
 
@@ -17,18 +17,19 @@ const line = (playerId: string, team: 0 | 1): PlayerGameStats => ({
 } as PlayerGameStats);
 
 /** Stärke der Aufstellung des Tages in Anzeigepunkten (wie beim Eichen; Ersatzleute für Verletzte zählen mit) */
-function strengthOf(t: TeamInput): number {
+function strengthOf(t: TeamInput, level: number): number {
   const byId = new Map<string, Player>(t.players.map((p) => [p.id, p]));
   const has = (id: string) => byId.has(id);
   const plan = t.plan;
   if (![...plan.forwardLines.flat(), ...plan.defensePairs.flat(), plan.goalies[0]].every(has)) return NaN;
-  return toDisplay1(teamStrength(plan, byId));
+  // K-18 1m: Das gewürfelte Spiel kennt keine Müdigkeit – jede Sturmreihe ohne Eiszeit kostet den geeichten Abschlag
+  return toDisplay1(teamStrength(plan, byId)) - threeLinesCost(plan, level);
 }
 
 export function quickResult(input: MatchInput, level: number, cal: Calibration): MatchResult {
   const c = cal[String(level)] ?? cal['3'] ?? Object.values(cal)[0];
   const rng = new Rng(`wurf:${input.seed}`);
-  const sh = strengthOf(input.home), sa = strengthOf(input.away);
+  const sh = strengthOf(input.home, level), sa = strengthOf(input.away, level);
   const d = Number.isFinite(sh) && Number.isFinite(sa) ? sh - sa : 0;
   const draw = drawResult(c, d, input.homeEdge ?? 0, rng.next(), rng.next());
   // Playoffs: je nach Format kein Penaltyschießen – dann fällt die Entscheidung in der Verlängerung

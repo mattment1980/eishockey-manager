@@ -4,6 +4,7 @@
  * Mittel: kostenlose Vertragsauflösung wegen drohender Insolvenz (keine Abfindung) – der Spieler entscheidet, ob er geht.
  * Ziel verfehlt → Zwangsabstieg, in der untersten Profiliga Insolvenz (Ausführung in data/transition.ts).
  */
+import { marketAge } from './u23.ts';
 import type { Club, News, Player, World } from '@ehm/schema';
 import { DEBT } from './config/economy.ts';
 import { revenueOf } from './ledger.ts';
@@ -82,7 +83,7 @@ export function terminationChance(world: World, p: Player): number {
   const salary = p.contract?.salary ?? 0;
   if (salary <= 0) return 1;
   const market = marketSalary(world, p);
-  const age = ageOn(p.birthDate, world.date);
+  const age = marketAge(p.birthDate, world.date);
   return clamp(DEBT.ACCEPT_BASE + DEBT.ACCEPT_MARKET * (market / salary - 1) - Math.max(0, age - 30) * DEBT.ACCEPT_AGE, 0.05, 0.95);
 }
 

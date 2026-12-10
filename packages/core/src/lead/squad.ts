@@ -10,6 +10,8 @@
  * - Anträge (E1, E29a): Nachverpflichtung bei sportlicher Chance, Ersatz bei langem Ausfall eines Stammspielers; nur ohne Eskalation,
  *   nur Verträge bis Saisonende, das Konto bleibt im erwarteten Fall über der Untergrenze. Ein bewilligter Antrag ändert den Plan (E37).
  */
+import { marketAge } from '../u23.ts';
+import { k18 } from '../config/k18.ts';
 import type { Club, Player, World } from '@ehm/schema';
 import { TARGET, SALARY_MARKET } from '../config/market.ts';
 import { AI_MONEY, PLAN } from '../config/economy.ts';
@@ -104,7 +106,7 @@ export function squadTarget(g: Guide): Record<'F' | 'D' | 'G', number> {
 
 /** Laufzeit nach Zeithorizont und Absicherung (statt fester Altersregel und Reserve) */
 export function contractYears(world: World, p: Player, clubId: string, g: Guide): number {
-  const age = ageOn(p.birthDate, world.date);
+  const age = marketAge(p.birthDate, world.date);
   const coin = hash01(`jahre:${p.id}:${clubId}`);
   if (g.hedge === 2) return age <= 23 && g.horizon === 2 ? 2 : 1;
   if (age >= 31) return 1;
@@ -148,5 +150,7 @@ export const requestRoom = (club: Club, outlook: number) => (club.lead && club.l
 export function youngOption(world: World, club: Club): { born: string; bonus: number } | undefined {
   if (!club.lead || club.controller.type !== 'ai') return undefined;
   const bonus = SQUAD.YOUNG_BONUS[club.lead.guide.horizon] ?? 0;
-  return bonus ? { born: `${Number(world.date.slice(0, 4)) - SQUAD.YOUNG_AGE - 1}${world.date.slice(4)}`, bonus } : undefined;
+  // K-18 3b: mit Saisonalter zählt der Jahrgang (Saisonalter bis YOUNG_AGE), sonst das Tagesalter
+  const born = k18('SEASON_AGE') ? `${world.season - SQUAD.YOUNG_AGE - 1}-12-31` : `${Number(world.date.slice(0, 4)) - SQUAD.YOUNG_AGE - 1}${world.date.slice(4)}`;
+  return bonus ? { born, bonus } : undefined;
 }

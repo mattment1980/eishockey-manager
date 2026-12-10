@@ -1,4 +1,5 @@
 /** Markt: Bewertung des Spielers (Gehalt, Rolle, Wünsche, Nutzen eines Angebots) */
+import { marketAge, youngMaxAge } from '../u23.ts';
 import { clubOf } from '../update.ts';
 import { lockerMarket } from '../venue/effects.ts';
 import { daysBetween, hash01 } from '../calendar.ts';
@@ -77,8 +78,8 @@ export function marketPrice(world: World, p: Player): number {
     const k = scarcityOf(world, p);
     return k ? Math.round((base * (1 + k)) / SALARY.ROUND) * SALARY.ROUND : base;
   }
-  const age = ageOn(p.birthDate, world.date);
-  let s = seg * (age <= SALARY_MARKET.YOUNG_MAX ? 1 + SALARY_MARKET.POTENTIAL_PREMIUM * Math.max(0, (p.hidden.potential - overall(p)) / 10) : 1);
+  const age = marketAge(p.birthDate, world.date);
+  let s = seg * (age <= youngMaxAge(SALARY_MARKET.YOUNG_MAX) ? 1 + SALARY_MARKET.POTENTIAL_PREMIUM * Math.max(0, (p.hidden.potential - overall(p)) / 10) : 1);
   if (isImportDE(p)) s = Math.max(s, abroadPrice(world, q));
   return Math.round(Math.max(SALARY.MIN, s) / SALARY.ROUND) * SALARY.ROUND;
 }
@@ -119,7 +120,7 @@ function salaryAt(world: World, p: Player, f: number): number {
 /** Gehalt nach Stärke, Alter und Gehaltsniveau `f` zum Datum (rein, auch für den Weltaufbau) */
 export function salaryOn(date: string, p: Player, f: number): number {
   const q = overall(p);
-  const age = ageOn(p.birthDate, date);
+  const age = marketAge(p.birthDate, date);
   const S = SALARY;
   let s = isImportDE(p) ? S.IMPORT_BASE + (q - S.IMPORT_REF) * S.IMPORT_PER_POINT : S.LOCAL_BASE + (q - S.LOCAL_REF) * S.LOCAL_PER_POINT;
   if (age < 24) s += Math.max(0, p.hidden.potential - q) * S.POTENTIAL_PER_POINT;
@@ -148,7 +149,7 @@ export function expectedRole(world: World, p: Player): Contract['role'] {
   let lo = 0, hi = peers.length;
   while (lo < hi) { const mid = (lo + hi) >> 1; if (peers[mid] > q) lo = mid + 1; else hi = mid; }
   const pct = lo / Math.max(1, peers.length);
-  const age = ageOn(p.birthDate, world.date);
+  const age = marketAge(p.birthDate, world.date);
   if (age <= ROLE_SHARE.PROSPECT_AGE && pct > ROLE_SHARE.PROSPECT) return 'prospect';
   return pct < ROLE_SHARE.STAR ? 'star' : pct < ROLE_SHARE.TOP ? 'top' : pct < ROLE_SHARE.REGULAR ? 'regular' : 'depth';
 }
@@ -156,7 +157,7 @@ export function expectedRole(world: World, p: Player): Contract['role'] {
 export interface Preferences { money: number; role: number; sport: number; security: number; family: boolean }
 
 export function preferences(world: World, p: Player): Preferences {
-  const age = ageOn(p.birthDate, world.date);
+  const age = marketAge(p.birthDate, world.date);
   const pr: Preferences = { money: 1, role: 0.6, sport: 0.5, security: 0.3, family: age >= 27 && hash01(`familie:${p.id}`) < 0.6 };
   if (age >= 30) { pr.security += 0.4; pr.money += 0.2; }
   if (age <= 23) { pr.role += 0.5; pr.sport += 0.2; pr.money -= 0.2; }
@@ -284,7 +285,7 @@ export function clauseValue(world: World, p: Player, clubId: string, terms: Term
   // Abstiegsklausel: Spieler schätzen die Freiheit, bei Abstieg zu gehen
   // P-09 E38: ohne festen Grundwert nur nach Abstiegsrisiko (Schalter „alt“: mit Grundwert)
   // P-09 E15 (Baustein 5): Jüngere schätzen die Abstiegsklausel hoch, Ältere wenig
-  if (c.relegation) v += UTILITY.RELEGATION_PER_RISK * o.down * relegationAgeFactor(ageOn(p.birthDate, world.date));
+  if (c.relegation) v += UTILITY.RELEGATION_PER_RISK * o.down * relegationAgeFactor(marketAge(p.birthDate, world.date));
   // Gehalt bei Aufstieg mehr / bei Abstieg weniger (Verluste wiegen schwerer)
   v += pr.money * (c.promotionRaise * o.up - c.relegationCut * o.down * 1.3);
   // Ligavertrag: gilt nur in einer bestimmten Stufe – sonst ist der Spieler vereinslos
@@ -311,7 +312,7 @@ export function homegrownDiscount(world: World, p: Player, clubId: string): numb
 export function offerUtility(world: World, p: Player, clubId: string, terms: Terms, forSeason: number): number {
   const pr = preferences(world, p);
   const exp = marketSalary(world, p);
-  const age = ageOn(p.birthDate, world.date);
+  const age = marketAge(p.birthDate, world.date);
   const expPoints = p.position === 'G' ? 0 : Math.max(0, (toDisplay(overall(p)) - 6) * 4);
   const bonusValue = terms.bonus.perPoint * expPoints * 0.7 + terms.bonus.playoffs * 0.4 + successBonusValue(world, clubId, terms.bonus);
   const money = (terms.salary + perceivedPerks(world, p, terms.perks) + bonusValue) / exp - 1;

@@ -10,6 +10,7 @@
  */
 import type { Matchplan, Player } from '@ehm/schema';
 import { K18, k18 } from './config/k18.ts';
+import { ageOn } from './ratings.ts';
 
 export interface YoungSlots { u23: number; u21: number; u24: number }
 export type YoungClass = 'u21' | 'u23' | 'u24';
@@ -25,6 +26,22 @@ export const seasonAge = (p: Pick<Player, 'birthDate'>, season: number): number 
  * (wie vor K-18). Entwicklung, Körper und Anzeige rechnen weiter mit dem echten Alter und rufen das hier nicht.
  */
 export const planAge = (p: Pick<Player, 'birthDate'>, season: number, dayAge: number): number => (k18('SEASON_AGE') ? seasonAge(p, season) : dayAge);
+
+/** Saison (Startjahr) zu einem Datum: Saisonwechsel am 01.08. */
+export const seasonOfDate = (date: string): number => { const y = Number(date.slice(0, 4)); return Number(date.slice(5, 7)) >= 8 ? y : y - 1; };
+
+/**
+ * Alter für die Markt- und Planungsschicht (3b, N9): mit Schalter `SEASON_AGE` das Saisonalter der Saison, in die `date` fällt
+ * (alle Grenzen springen einmal im Jahr, am Saisonwechsel), sonst das Tagesalter wie vor K-18. Entwicklung, Körper (Verletzung,
+ * Abbau, Karriereende) und Anzeige rechnen weiter mit `ageOn`.
+ */
+export const marketAge = (birthDate: string, date: string): number => (k18('SEASON_AGE') ? seasonOfDate(date) - Number(birthDate.slice(0, 4)) : ageOn(birthDate, date));
+
+/**
+ * Obergrenze der Altersgruppe „jung“ am Markt (Segment, Potenzialaufschlag): mit Saisonalter = U23 der Regel (einen Jahrgang
+ * schmaler als vorher, 3b), sonst der bisherige Wert `fallback` (SALARY_MARKET.YOUNG_MAX).
+ */
+export const youngMaxAge = (fallback: number): number => (k18('SEASON_AGE') ? K18.AGE_U23 : fallback);
 
 /** Altersklasse eines Spielers in einer Saison (ohne Blick auf Pass und Position); null = älter */
 export function ageClass(p: Pick<Player, 'birthDate'>, season: number): YoungClass | null {
