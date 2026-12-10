@@ -90,6 +90,11 @@ export function ensureHumanYouth(world: World, clubId: string): World {
   if (!staff.some((s) => s.contract?.clubId === clubId && s.role === 'youthCoach')) {
     staff = [...staff, makeStaffMember(gen, 'youthCoach', clubId, staffQualityFor(club), world.season + 1)];
   }
+  // K-18 6b: Der Start erfüllt den Mindeststandard der Liga – in Liga 1/2 so viele Nachwuchstrainer, wie die Auflage verlangt (U20 und U17)
+  const stdCoaches = k18('STANDARD') ? K18.STANDARD_TABLE[leagueOfClub(world, clubId).level]?.coaches ?? 0 : 0;
+  for (let n = staff.filter((s) => s.contract?.clubId === clubId && s.role === 'youthCoach').length; n < stdCoaches; n++) {
+    staff = [...staff, makeStaffMember(gen, 'youthCoach', clubId, staffQualityFor(club), world.season + 1)];
+  }
   return ensureTopTalents({ ...world, players: [...world.players, ...fresh], staff }, world.season);
 }
 

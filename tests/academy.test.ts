@@ -4,13 +4,13 @@ import type { World } from '@ehm/schema';
 import {
   academyCost, youthTarget, orderBuild, finishBuilds, nextBuild, poolPerYear, academyIndices, youthPlayers, youthLeagueOf,
   playYouthRounds, youthRoundDate, finishYouthSeason, tempUp, expireTempUps, rosterCount, availability, upCount, ageOn,
-  ACADEMY, helperFactor, setHelpers, devFactors, youthOf, levelOfClub,
+  ACADEMY, helperFactor, setHelpers, devFactors, youthOf, levelOfClub, meetsStandard,
   BASIS, basisStrength, setFocus, focusShare, homegrownDiscount, HOMEGROWN_DISCOUNT, aboveLeagueCap, marketSalary, offerUtility, standardTerms,
   resolvePending, pendingCtx, youthRubric, noteYouth,
   boardingPlaces, ACADEMY as AC,
   POACH, rollApproaches, resolveApproach, pendingApproach, checkPromises, poachTalent, poachChance, topTalents, trainingFee, realStars, addDays,
 } from '@ehm/core';
-import { generateWorld, ensureAcademy, youthYear, applyYouthPlans, exportWorldJson, importWorldJson } from '@ehm/data';
+import { generateWorld, ensureAcademy, youthYear, applyYouthPlans, exportWorldJson, importWorldJson, academyAtStandard } from '@ehm/data';
 
 const fresh = (seed = 31): { w: World; me: string } => {
   let w = generateWorld(seed, { singleLeague: true });
@@ -25,7 +25,10 @@ describe('Akademie', () => {
     for (const c of w.clubs.filter((x) => x.matchplan)) {
       // Untergrenze: Basis-Teams, beide Jugendteams und einfache Ausrüstung lassen sich nicht abspecken
       const floor = ACADEMY.BASIS_AGE_GROUPS * ACADEMY.BASIS_TEAM_COST + ACADEMY.TEAM_COST[c.academy.tiers.u17] + ACADEMY.TEAM_COST[c.academy.tiers.u20] + ACADEMY.EQUIPMENT_COST.basic + 2 * ACADEMY.HELPER_COST;
-      expect(academyCost(c, w.season).total).toBeLessThanOrEqual(Math.max(youthTarget(c) * 1.1, floor));
+      // K-18 6b: Startakademien erfüllen den Mindeststandard ihrer Liga – auch wenn das über dem bisherigen Jugendbudget liegt
+      const standard = academyCost(academyAtStandard(w, c, levelOfClub(w, c.id)), w.season).total;
+      expect(academyCost(c, w.season).total).toBeLessThanOrEqual(Math.max(youthTarget(c) * 1.1, floor, standard));
+      expect(meetsStandard(w, c)).toBe(true);
       const i = academyIndices(w, c);
       for (const v of [i.inflow, i.talent, i.dev, i.reputation]) { expect(v).toBeGreaterThanOrEqual(1); expect(v).toBeLessThanOrEqual(20); }
     }

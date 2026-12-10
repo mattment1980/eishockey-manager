@@ -10,7 +10,8 @@ import { humanSeason } from './fixtures.ts';
 /** Offenes Talent eines Vereins (nach der Akademie, ohne Vertrag) mit hohem Potenzial */
 function withTalent(w: World, clubId: string): { w: World; id: string } {
   const p = w.players.find((x) => !x.contract && !x.youth)!;
-  return { id: p.id, w: { ...w, players: w.players.map((x) => (x.id === p.id ? { ...x, youthClub: clubId, hidden: { ...x.hidden, potential: 150 } } : x)) } };
+  // K-18 4d: Übernahme nach Wert – ein Talent des Jahrgangs ist 17 (Feldspieler mit deutschem Pass)
+  return { id: p.id, w: { ...w, players: w.players.map((x) => (x.id === p.id ? { ...x, youthClub: clubId, birthDate: `${w.season - 16}-03-01`, position: 'C' as const, nationalities: ['DE'], hidden: { ...x.hidden, potential: 150 } } : x)) } };
 }
 
 describe('Baustein 0: B-10 Eigengewächse behalten ihren Ausbildungsverein', () => {
