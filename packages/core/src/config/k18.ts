@@ -152,6 +152,15 @@ export const K18 = {
   /** Angebote an Manager-Vereine gelten so viele Tage */
   COOP_OFFER_DAYS: 21,
 
+  // ── Stufe 2: Ausbau der Akademie nach Ertrag (E20, `academyYield.ts`) ─────
+  /** Ausbau, wenn der Ertrag mindestens diesen Anteil der Kosten nach dem Schritt trägt (1 = Gewinnschwelle). Spanne 0,5–1,5 */
+  YIELD_UP_RATIO: 1,
+  /** Abbau (Schalter `YIELD_DOWN`, aus), wenn der Ertrag unter diesem Anteil der Kosten liegt. Spanne 0,1–0,8 */
+  YIELD_DOWN_RATIO: 0.3,
+  /** geschätzte Wahrscheinlichkeit, dass ein Eigengewächs im letzten Vertragsjahr wechselt (erwartete Entschädigung). Spanne 0,2–0,6 */
+  YIELD_FEE_CHANCE: 0.4,
+
+  // ── Stufe 2: Ausbildungsentschädigung (5a/5b) ────────────────────────────
   /**
    * Ausbildungsentschädigung (€) beim ersten Wechsel eines Eigengewächses weg vom Ausbildungsverein, solange er dort unter Vertrag steht
    * und in der ersten Saison des neuen Vertrags noch U23 ist. Zeilen = Saisonalter (bis 19 / 20–21 / 22), Spalten = Stärke nach

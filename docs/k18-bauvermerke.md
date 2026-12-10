@@ -199,6 +199,14 @@ Stand 10.12.2026 · Zweig `k18-stufe2` (aufgesetzt auf `k18-stufe1` @ `7ef5d87`)
 - **Fans:** mit `COOP` zählen nur Eigengewächse in der Aufstellung.
 - **Saisonwechsel:** alle Förderlizenzen enden; Kooperation endet bei Laufzeitende, fehlender Mindestzahl, zwei Brüchen, fehlendem Partner (Insolvenz) oder unpassendem Ligenabstand.
 
+## Baustein 6 – Ertrag der Akademie (`YIELD_UP` aus, `YIELD_DOWN` aus)
+
+- `core/academyYield.ts`: Ertrag je Saison = gespartes Gehalt der Eigengewächse (Marktgehalt − Gehalt) + Gehaltsanteil des Partners für abgegebene Eigengewächse + erwartete Entschädigung (Tabelle Liga 2 × 40 % Wechselchance im letzten Vertragsjahr). Gegen die Akademiekosten (`academyCost`).
+- KI-Ausbau (`data/academy.ts`): mit `YIELD_UP` zusätzlich zum Vorstand, wenn der Ertrag die Kosten nach dem nächsten Schritt trägt (`YIELD_UP_RATIO` 1). Abbau mit `YIELD_DOWN` unter 30 % der Kosten. Beide aus.
+- **Rechnung (kurzer Lauf, 1 Welt × 2 Saisons, gewürfelt, Stufe 2 an):** Kosten Liga 1 / 2 / 3 ≈ 771 / 319 / 163 T€; Ertrag ≈ 12 / 8 / 3 T€ (fast nur gespartes Gehalt); Ertrag/Kosten im Median 0,00–0,01, bester Verein 0,06 / 0,11 / 0,13. Zum Start 0 (Startspieler haben keinen Ausbildungsverein).
+- **Unsicherheit:** Marktpreis junger Deutscher bewegt sich mit K-18; Wechselquote geschätzt; Ertrag eines Ausbaus kommt erst nach 3–5 Jahren; zwei Saisons sind zu kurz (Eigengewächse wachsen erst nach). Größenordnung passt zu T-08 (26 / 16 / 6 T€).
+- **Folge:** Mit `YIELD_UP` an würde die KI über den Ertrag praktisch nie ausbauen – die Gewinnschwelle liegt eine Größenordnung entfernt (B1). Hebel laut Entscheidung: Kosten der Akademie senken (Ausbeute bleibt), erst nach Messung der Gewinnschwelle.
+
 ## Strafe unter dem Mindeststandard
 
 - `K18.STANDARD_PENALTY` jetzt je Liga: **300 T€ (Liga 1), 100 T€ (Liga 2)** – Startwerte der Entscheidung, Eichung offen. `check:full --k18-stufe1` setzt beide auf 0.
@@ -222,4 +230,5 @@ Stand 10.12.2026 · Zweig `k18-stufe2` (aufgesetzt auf `k18-stufe1` @ `7ef5d87`)
 | S2-13 | Bruch der Zusage | Moral −8, zwei Brüche je Saison beenden die Kooperation zum Saisonwechsel | „wie gebrochenes Versprechen“ | `COOP_BREAK_*` | vorläufig |
 | S2-14 | Abgabe | nur Spieler ab der zugesagten Mindeststärke; bis zum Playoff-Beginn; KI gibt nur zum Saisonbeginn ab | einfach; Mindestzahl zählt alle in der Saison geschickten | – | vorläufig |
 | S2-15 | Meldungen | keine neue Meldungsart – Kooperation in „youth.big“ (Fenster), Förderlizenz/Rückruf/Zusage in „youth“ | Matthias entscheidet über eigene Arten | – | **Matthias** |
+| S2-16 | Ausbau nach Ertrag | ergänzt die Vorstandsregel (Geduld), ersetzt sie nicht | sonst würden geduldige Vorstände wegen des niedrigen Ertrags nicht mehr ausbauen | `YIELD_UP` | **Matthias** |
 | S2-2 | Rückennummer bei Förderlizenz | bleibt beim Stammverein | rein darstellend; Doppelung beim Partner möglich (Oberfläche Baustein 7) | – | vorläufig |
