@@ -5,21 +5,19 @@
  * Dieselben Formeln nutzen Monatsbuch (economy.ts), Etatplanung, Saisonkalkulation (budget.ts) und Liquiditätsprognose.
  * Stellschrauben: config/economy.ts COSTS.
  */
-import { policyOf } from './policy.ts';
-import { revenueOf } from './ledger.ts';
 import { posGroup } from './positions.ts';
 import { perkCost } from './market/labels.ts';
 import { STAFF_ROLE_LABEL } from './staff.ts';
 import { medicalCostFactor, awayBelowMin } from './venue/effects.ts';
 import { ROOMS } from './config/venue.ts';
 import type { Club, World } from '@ehm/schema';
-import { AI_MONEY, COSTS, E, INVEST } from './config/economy.ts';
+import { COSTS, E } from './config/economy.ts';
 import { levelOfClub } from './leagues.ts';
 import { injuryStatus } from './injuries.ts';
 import { dealOf } from './sponsors/offers.ts';
 import { toDisplay } from './ratings.ts';
 import { updateClub, clubOf, playClubId, contractSquadOf, squadOf, contractedTo } from './update.ts';
-import { academyCost, youthTarget } from './academy.ts';
+import { academyCost } from './academy.ts';
 import { loanRates, venueUpkeep } from './venue/money.ts';
 import { EQUIPMENT } from './config/business.ts';
 import { licenceFine } from './venue/requirements.ts';
@@ -33,18 +31,11 @@ import { loanSalaryShare } from './loanStats.ts';
 export const socialOf = (payroll: number) => payroll * COSTS.SOCIAL;
 
 /**
- * Nachwuchs je Saison (S-01): Kosten der Akademie (Teams, Übungsleiter, Unterhalt, Wohnraum, Leistungszentrum, Ausrüstung, Raten).
- * KI-Vereine bauen ihre Akademie nach Vereinstyp aus (data/academy.ts); solange `COSTS.AI_YOUTH_FLOOR` an ist, zahlen sie mindestens den
- * Richtwert (Anteil am Umsatz × Typ × Stufe), sonst nur die Akademie. Bei Konto im Minus entfällt der Mindestbetrag (P-06: keine Jugendarbeit,
- * dafür keine neuen Talente).
+ * Nachwuchs je Saison (S-01): Kosten der Akademie (Teams, Übungsleiter, Unterhalt, Wohnraum, Leistungszentrum, Ausrüstung, Raten) – für
+ * KI und Manager gleich. Der frühere Mindestbetrag der KI (`AI_YOUTH_FLOOR`, Richtwert über der Akademie ohne Gegenwert) ist entfallen
+ * (Matthias 10.12.2026, T-10 Haltepunkt 1/2): Die KI baut ihre Akademie nach Vereinstyp und Kostenziel aus (data/academy.ts).
  */
-export const youthPerSeason = (club: Club, season?: number) => {
-  const academy = academyCost(club, season ?? 0).total;
-  // Strategie „Nachwuchs auf dem Minimum“ (Simulationsumgebung): kein Mindestbetrag, nur die Akademie
-  return COSTS.AI_YOUTH_FLOOR && club.controller.type !== 'human' && policyOf(club).youth !== 'min' && policyOf(club).youth !== 'standard' && club.finances.balance >= revenueOf(club) * (AI_MONEY.RESERVE[club.profile] ?? 0.1) ? Math.max(academy, youthGuide(club)) : academy;
-};
-/** Richtwert der KI-Nachwuchskosten (Anteil am Umsatz × Vereinstyp × Stufe) – Planungsgröße der KI-Akademie */
-export const youthGuide = (club: Club) => youthTarget(club) * INVEST.COST[club.investments?.youth ?? 'normal'];
+export const youthPerSeason = (club: Club, season?: number) => academyCost(club, season ?? 0).total;
 
 /** Spieltagsbetrieb eines Heimspiels (Eis, Energie, Sanitäter, Einlass); Security getrennt (S-02b: `securityCost`). Einkauf über die Verwaltung */
 export const gamedayCost = (spectators: number, highRisk: boolean, club?: Club) => (COSTS.GAMEDAY_BASE + spectators * COSTS.GAMEDAY_PER_FAN) * (highRisk ? COSTS.HIGH_RISK : 1) * adminEfficiency(club);
@@ -164,9 +155,6 @@ export function costSplits(world: World, club: Club): Partial<Record<'salaries' 
   }
   const ac = academyCost(club, world.season);
   const youth: Record<string, number> = { basis: ac.basis, teams: ac.teams, helpers: ac.helpers, rinks: ac.rinks, housing: ac.housing, center: ac.center, equipment: ac.equipment, loans: ac.loans, ...(ac.dormant ? { dormant: ac.dormant } : {}) };
-  // KI-Mindestbetrag (Richtwert) über der Akademie: als „übrige“
-  const extra = youthPerSeason(club, world.season) - ac.total;
-  if (extra > 0) youth.other = extra;
   const lv = levelOfClub(world, club.id);
   const license = {
     fee: licensePerSeason(world, club.id),

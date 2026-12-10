@@ -45,13 +45,6 @@ export const COSTS = {
   YOUTH_MIN: 0.6,
   /** Talentsperre (P-06) an: unter dem Mindestbetrag bzw. bei Konto im Minus kein neuer Jahrgang. Aus = alle Vereine bekommen Talente (Labor-Gegenprobe, Matthias 07.12.2026) */
   YOUTH_GATE: true,
-  /**
-   * KI-Vereine zahlen mindestens den Nachwuchs-Richtwert (Anteil am Umsatz × Typ × Investitionsstufe) wie vor S-02b – außer bei Konto im Minus (P-06).
-   * S-02b wollte ihn abschaffen; Langzeit-Test 03.12.2026 (3 Welten × 10 Saisons): ohne ihn fließt das Geld in Gehälter, Personalanteil Liga 1
-   * 66 % statt 59 %, Sanierungsfälle 6,0 statt 4,0 je Sommer. Mit Ligaumlage, Lizenzauflagen und Überschuss in die Akademie (3 × 10, 04.12.2026):
-   * an 4,3 Sanierungsfälle / 2,3 Insolvenzen, aus 5,7 / 2,7, Personalanteil Liga 1 58 % statt 65 % → vorerst an, Entscheidung Matthias offen
-   */
-  AI_YOUTH_FLOOR: true,
   YOUTH_PROFILE: { tradition: 1.05, corporate: 0.95, patron: 0.85, development: 1.4, promoted: 0.75 } as Record<'tradition' | 'corporate' | 'patron' | 'development' | 'promoted', number>,
   /**
    * Spieltagsbetrieb je Heimspiel (Eis, Energie, Sanitäter, Einlass): Grundbetrag + je Zuschauer; Derby/Playoffs × HIGH_RISK.
@@ -76,11 +69,10 @@ export const COSTS = {
 
 /**
  * Investitionen in Nachwuchs und Marketing (Entscheidung Matthias 30.11.2026: KI-Vereine mit Überschuss investieren; Mensch wählt selbst).
- * Kosten: Faktor auf COSTS.YOUTH_* bzw. COSTS.MARKETING_SHARE. Wirkung: Nachwuchs → Qualität (intern) und Größe des Jahrgangs;
+ * Kosten: Marketing über COSTS.MARKETING_SHARE; Nachwuchs kostet nur die Akademie (Mindestbetrag der KI entfallen 10.12.2026). Wirkung: Nachwuchs → Qualität (intern) und Größe des Jahrgangs;
  * Marketing → Loyalität aller Fansegmente je Saison (wirkt über die Fanbasis auf Zuschauer und Ansehen bei Sponsoren).
  */
 export const INVEST = {
-  COST: { low: 0.65, normal: 1, high: 2 } as Record<'low' | 'normal' | 'high', number>,
   YOUTH_QUALITY: { low: -4, normal: 0, high: 5 } as Record<'low' | 'normal' | 'high', number>,
   YOUTH_SIZE: { low: -1, normal: 0, high: 1 } as Record<'low' | 'normal' | 'high', number>,
   MARKETING_LOYALTY: { low: -1.5, normal: 0, high: 2 } as Record<'low' | 'normal' | 'high', number>,

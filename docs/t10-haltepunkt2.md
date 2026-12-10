@@ -78,7 +78,7 @@ Die Reihenfolge echter Spieler > Platzhalter > drei Reihen gilt in rund 80 % der
 
 **Jugendökonomie (K-18):**
 
-1. **Geldsenke `AI_YOUTH_FLOOR`** (Haltepunkt 1): KI-Vereine buchen für den Nachwuchs 1,9 / 0,7 / 0,3 Mio je Saison, die Akademie kostet davon 0,85 / 0,42 / 0,19 Mio. Der Manager und die Strategien `nur-gehaelter`/`standard` zahlen den Rest nicht. Das ist eine Hilfsgröße; es bleibt der wichtigste Befund.
+1. **Geldsenke `AI_YOUTH_FLOOR`** (Haltepunkt 1; **inzwischen entfernt**, siehe CHANGELOG 10.12.2026 – Liga 1 behält das Geld jetzt als Überschuss, Thema für Stufe F Schritt 4): KI-Vereine buchen für den Nachwuchs 1,9 / 0,7 / 0,3 Mio je Saison, die Akademie kostet davon 0,85 / 0,42 / 0,19 Mio. Der Manager und die Strategien `nur-gehaelter`/`standard` zahlen den Rest nicht. Das ist eine Hilfsgröße; es bleibt der wichtigste Befund.
 2. **Die Akademie trägt sich nicht.** Ihr Ertrag deckt 3–7 % der Kosten, auch mit Pflichtwert und Strafe höchstens 0,5–0,7. `YIELD_UP` würde nie auslösen. Förderlizenz und Entschädigung bewegen fast kein Geld (Entschädigung im Schnitt 17–76 T€ je Liga und Saison insgesamt).
 3. **Pflichtwert trägt die Nachfrage nach jungen Deutschen allein.** Ohne ihn wären sie für die KI keine bevorzugte Gruppe. Gezielte Käufe scheitern fast immer am Budget; erfüllt wird die Regel trotzdem (99 % Vertragsspieler, Kosten 0,04–0,06 Stärkepunkte).
 4. **Kooperation:** Sie entsteht nur zwischen Liga 1 und 2 in nennenswerter Zahl; in Liga 3 lehnen die Partner fast alles ab. Die Eiszeit-Zusage „top“ kommt nie vor.
