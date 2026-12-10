@@ -78,6 +78,10 @@ export const LoanSchema = z.object({
   since: z.string(),
   /** Rückruf angekündigt: an diesem Tag kehrt der Spieler zum Stammverein zurück */
   recallOn: z.string().optional(),
+  /** Eiszeit-Zusage, laufender Monat: Spiele des Partners, in denen er verfügbar war; davon gespielt; Eiszeit (Sekunden) */
+  avail: z.number().int().optional(),
+  gp: z.number().int().optional(),
+  toi: z.number().optional(),
 });
 export type Loan = z.infer<typeof LoanSchema>;
 
@@ -106,6 +110,8 @@ export const PlayerSchema = z.object({
    * (`loan.clubId` = Einsatzverein). Fehlt = spielt beim Vertragsverein. Nachschlagen nur über `playClubId` / `squadOf` (`core/update.ts`).
    */
   loan: LoanSchema.optional(),
+  /** Partner, bei dem der Spieler in dieser Saison per Förderlizenz gespielt hat (Entwicklung: Eiszeit über beide Vereine, Saisonbewertung) */
+  loanedTo: z.object({ clubId: z.string(), season: z.number().int() }).optional(),
   /** Ausbildungsentschädigung (K-18 Stufe 2, 5a) wurde für diesen Spieler schon gezahlt – sie fällt nur beim ersten Wechsel an */
   feePaid: z.boolean().optional(),
   /** Vorvertrag für die kommende Saison (bei anderem oder eigenem Verein) */

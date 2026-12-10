@@ -87,8 +87,11 @@ export const K18 = {
     1: { helpers: 1, coaches: 2, center: 1, housing: 'families' },
     2: { helpers: 1, coaches: 2, center: 0, housing: 'none' },
   } as Record<number, { helpers: number; coaches: number; center: number; housing: Housing }>,
-  /** Strafe je Saison unter dem Mindeststandard (€). Höhe legt Matthias nach Stufe 1 fest – bis dahin 0 */
-  STANDARD_PENALTY: 0,
+  /**
+   * Strafe je Saison unter dem Mindeststandard (€) je Ligaebene. Stufe 2 (Entscheidung 10.12.): deutlich über der Ersparnis,
+   * Startwerte 300 T€ (Liga 1) / 100 T€ (Liga 2), im Lauf eichen; Stufe 1 hatte 0. Spanne 0–600.000
+   */
+  STANDARD_PENALTY: { 1: 300_000, 2: 100_000 } as Record<number, number>,
   /** Frist für Aufsteiger in Saisons (im Fristjahr gilt die Schwelle der alten Liga). Spanne 0–2 */
   STANDARD_GRACE: 1,
   /** KI fällt erst ab dieser Eskalationsstufe unter den Mindeststandard (Stilllegen, Abbau). Spanne 2–4 */
@@ -117,7 +120,38 @@ export const K18 = {
   /** höchstens so viele Übernahmen je Verein und Jahrgang (Grenze neben der Kadergröße). Spanne 2–6 */
   KEEP_MAX: 4,
 
-  // ── Stufe 2: Ausbildungsentschädigung (5a/5b) ────────────────────────────
+  // ── Stufe 2: Kooperation und Förderlizenz (2a–2j, 3a, 4b, 4f) ─────────────
+  /** höchstens so viele Förderspieler je Verein gleichzeitig (2c) */
+  COOP_MAX: 4,
+  /** Anteil des Gehalts, den der Partner trägt, solange der Spieler bei ihm spielt (fest, Entscheidung 10.12.) */
+  COOP_SALARY_SHARE: 0.5,
+  /** Rückruf: kein Rückruf in den ersten Tagen nach der Abgabe; Vorlauf bis zur Rückkehr (Tage) */
+  COOP_RECALL_LOCK: 14, COOP_RECALL_NOTICE: 7,
+  /** „Pflichtspieler fällt lange aus“ (Rückruf nach Playoff-Beginn, KI-Rückruf c): Ausfall mindestens so viele Tage. Spanne 14–42 */
+  COOP_LONG_OUT_DAYS: 21,
+  /** Stammplatz beim Stammverein (KI ruft zurück bzw. gibt nicht ab): Rang auf der genauen Position höchstens – C/LW/RW 3 (Reihe 1–3), D 6, G 2 */
+  COOP_REGULAR_RANK: { C: 3, LW: 3, RW: 3, D: 6, LD: 6, RD: 6, G: 2 } as Record<string, number>,
+  /** Mindestkader beim Stammverein nach der Abgabe (Stürmer, Verteidiger, Torhüter) */
+  COOP_KEEP_SQUAD: { F: 13, D: 8, G: 2 } as Record<string, number>,
+  /** junge Deutsche, die der Stammverein über seine Pflichtplätze hinaus behält (Puffer bei Ausfällen) */
+  COOP_KEEP_YOUNG: 1,
+  /** Abstand unter der Stärkegrenze der Partnerliga (Anzeige): nur wer darunter liegt, wird abgegeben; KI ruft beim Erreichen zurück */
+  COOP_CAP_MARGIN: 0.3,
+  /**
+   * Eiszeit-Zusage (2i): Anteil der Spiele, in denen er verfügbar war (Verletzung/Sperre ruhen), und mittlere Eiszeit (Minuten) je Spiel.
+   * Geprüft zum Monatswechsel, ab `COOP_ICE_MIN_GAMES` verfügbaren Spielen im Monat
+   */
+  COOP_ICE: { regular: { share: 0.8, minutes: 8 }, top: { share: 0.8, minutes: 13 } } as Record<string, { share: number; minutes: number }>,
+  COOP_ICE_MIN_GAMES: 3,
+  /** Bruch der Zusage: Moral des Spielers sinkt; ab so vielen Brüchen in einer Saison endet die Kooperation zum Saisonwechsel */
+  COOP_BREAK_MORALE: 8, COOP_BREAK_MAX: 2,
+  /** KI-Partner: Wert eines Pflichtplatzes, den ein Förderspieler deckt (€ je Saison bei Gehaltsniveau 1). Spanne 0–40.000 */
+  COOP_SLOT_EURO: 15_000,
+  /** KI sagt so viele Förderspieler weniger zu, als sie im Frühjahr als Kandidaten zählt (Puffer bis zum Saisonwechsel). Spanne 0–2 */
+  COOP_AI_SPARE: 1,
+  /** Angebote an Manager-Vereine gelten so viele Tage */
+  COOP_OFFER_DAYS: 21,
+
   /**
    * Ausbildungsentschädigung (€) beim ersten Wechsel eines Eigengewächses weg vom Ausbildungsverein, solange er dort unter Vertrag steht
    * und in der ersten Saison des neuen Vertrags noch U23 ist. Zeilen = Saisonalter (bis 19 / 20–21 / 22), Spalten = Stärke nach

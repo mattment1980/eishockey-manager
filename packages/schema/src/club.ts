@@ -127,6 +127,36 @@ export const ClubLeadSchema = z.object({
 });
 export type ClubLead = z.infer<typeof ClubLeadSchema>;
 
+/** Eiszeit-Zusage einer Kooperation (K-18 Stufe 2, 2i): keine · Stammspieler · mindestens zweite Reihe */
+export const CoopIceSchema = z.enum(['none', 'regular', 'top']);
+export type CoopIce = z.infer<typeof CoopIceSchema>;
+/** Bedingungen einer Kooperation (verhandelt: Partner, Laufzeit, Eiszeit-Zusage, Spieler) */
+export const CoopTermsSchema = z.object({
+  /** Laufzeit in Saisons (1–3) */
+  years: z.number().int().min(1).max(3),
+  /** Mindestzahl der Förderspieler je Saison (1–4) */
+  minCount: z.number().int().min(1).max(4),
+  /** Mindeststärke der Förderspieler (Anzeige, z. B. 8,5) */
+  minStrength: z.number(),
+  ice: CoopIceSchema,
+});
+export type CoopTerms = z.infer<typeof CoopTermsSchema>;
+/** Kooperation nach unten (am abgebenden Verein gespeichert; der Partner findet sie über `coopUp`) */
+export const CoopSchema = CoopTermsSchema.extend({
+  partnerId: z.string(),
+  /** gilt ab dieser Saison (Startjahr) bis einschließlich `untilSeason` */
+  fromSeason: z.number().int(),
+  untilSeason: z.number().int(),
+  /** in der laufenden Saison abgegebene Spieler (Mindestzahl) */
+  sentIds: z.array(z.string()).default([]),
+  /** gebrochene Eiszeit-Zusagen in der laufenden Saison */
+  strikes: z.number().int().default(0),
+});
+export type Coop = z.infer<typeof CoopSchema>;
+/** Angebot einer Kooperation an einen Manager-Verein (der Partner wählt) */
+export const CoopOfferSchema = CoopTermsSchema.extend({ id: z.string(), fromId: z.string(), date: z.string(), until: z.string() });
+export type CoopOffer = z.infer<typeof CoopOfferSchema>;
+
 export const ClubSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -237,6 +267,10 @@ export const ClubSchema = z.object({
    * Optional (fehlt = alte Logik bzw. noch nicht geplant), damit alte Spielstände gültig bleiben.
    */
   lead: ClubLeadSchema.optional(),
+  /** K-18 Stufe 2: Kooperation nach unten (Förderlizenz); fehlt = keine */
+  coop: CoopSchema.optional(),
+  /** K-18 Stufe 2: offene Kooperationsangebote an diesen Verein (nur Manager-Vereine) */
+  coopOffers: z.array(CoopOfferSchema).optional(),
 });
 export type Club = z.infer<typeof ClubSchema>;
 

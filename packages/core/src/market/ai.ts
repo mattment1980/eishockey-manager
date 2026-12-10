@@ -114,7 +114,7 @@ function aiRound(world: World): World {
     const nextSeasonPhase = prePlanning(w, club);
     const forSeason = nextSeasonPhase ? season + 1 : season;
     const roster = w.players.filter((p) =>
-      forSeason === season ? p.contract?.clubId === club.id : (p.contract?.clubId === club.id && p.contract.untilSeason >= forSeason) || p.nextContract?.clubId === club.id);
+      forSeason === season ? p.contract?.clubId === club.id && !p.loan : (p.contract?.clubId === club.id && p.contract.untilSeason >= forSeason) || p.nextContract?.clubId === club.id);
     const myOpen = w.market.offers.filter((o) => o.clubId === club.id && o.status === 'open');
     const count = (g: 'F' | 'D' | 'G') => roster.filter((p) => group(p.position) === g).length + myOpen.filter((o) => group(byId.get(o.playerId)!.position) === g).length;
     const committed = roster.reduce((s, p) => s + contractCost((forSeason === season ? p.contract : p.nextContract?.clubId === club.id ? p.nextContract : p.contract)!), 0)

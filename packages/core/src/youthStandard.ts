@@ -1,7 +1,7 @@
 /**
  * K-18 1k Mindeststandard der Akademie (Lizenzauflage Liga 1 und 2) und Lizenzschwelle für das Auffüllen (1i).
  * Feste Ausstattung je Liga (`K18.STANDARD_TABLE`) statt Quote am Umsatz: kein Gleichschritt an einer Kante, keine Schwankung
- * mit dem Umsatz. Unter dem Standard: kein Jahrgang, kein Auffüllen der Pflichtplätze, Strafe (`K18.STANDARD_PENALTY`, vorerst 0).
+ * mit dem Umsatz. Unter dem Standard: kein Jahrgang, kein Auffüllen der Pflichtplätze, Strafe je Liga (`K18.STANDARD_PENALTY`, Stufe 2: 300 T€ / 100 T€).
  * Aufsteiger haben `K18.STANDARD_GRACE` Saisons Frist – so lange gilt die Schwelle der alten Liga (Muster Hallenlizenz).
  * Liga 3 (und Schalter `STANDARD` aus): Schwelle ist der bisherige Mindestbetrag der Jugendarbeit (`youthBelowMinimum`).
  */
@@ -70,8 +70,12 @@ export function belowYouthLicence(world: World, club: Club, season = world.seaso
 }
 
 /** Strafe der Saison für einen Verein unter dem Mindeststandard (€; vorerst 0 – Höhe legt Matthias nach Stufe 1 fest) */
-export const standardPenalty = (world: World, club: Club, season = world.season): number =>
-  (standardLevelOf(world, club, season) !== null && !meetsStandard(world, club, season) ? K18.STANDARD_PENALTY : 0);
+export const standardPenalty = (world: World, club: Club, season = world.season): number => {
+  // Akademie noch nicht angelegt (erste Finanzplanung im Weltgenerator, vor den Startakademien – die den Standard erfüllen, 6b): keine Strafe
+  if (club.academy.intake === null) return 0;
+  const lv = standardLevelOf(world, club, season);
+  return lv !== null && !meetsStandard(world, club, season) ? K18.STANDARD_PENALTY[lv] ?? 0 : 0;
+};
 
 /**
  * Stärke der Nachwuchs-Platzhalter eines Vereins (1i/N2, intern wie Spielerstärke): U20-Stärke der eigenen Akademie minus

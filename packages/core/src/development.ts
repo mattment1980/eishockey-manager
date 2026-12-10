@@ -1,4 +1,5 @@
 import { clubOf, playClubId } from './update.ts';
+import { loanPartnerThisSeason, seasonClubOf } from './loanStats.ts';
 import { youthDevFactors } from './academy.ts';
 import { summerOf } from './summerState.ts';
 import { athleticsGain, ATHLETIC_ATTRS } from './venue/effects.ts';
@@ -45,7 +46,7 @@ export function devCapOfClub(world: World, clubId: string | null | undefined): n
 }
 
 /** Spieler liegt über der Entwicklungsgrenze seiner Liga – er stagniert und will in eine höhere Liga */
-export function aboveLeagueCap(world: World, p: Player, clubId = playClubId(p)): boolean {
+export function aboveLeagueCap(world: World, p: Player, clubId = p.contract?.clubId): boolean {
   const cap = devCapOfClub(world, clubId);
   return cap !== null && overall(p) >= cap;
 }
@@ -122,9 +123,15 @@ export interface DevFactors {
 /** Eiszeitfaktor aus der laufenden Saison (Tribüne bremst, viel Eiszeit fördert) */
 function playtimeFactor(world: World, p: Player): number {
   if (!p.contract) return 0.75; // vereinslos: nur Eigentraining
-  const comp = compOf(world, p.contract.clubId);
-  const st = comp?.stats.regular[p.id];
-  const played = fixturesOfClub(world, p.contract.clubId).filter((f) => f.result && f.stage === 'regular').length;
+  const part = loanPartnerThisSeason(world, p);
+  let st = compOf(world, p.contract.clubId)?.stats.regular[p.id];
+  let played = fixturesOfClub(world, p.contract.clubId).filter((f) => f.result && f.stage === 'regular').length;
+  if (part) {
+    // K-18 Stufe 2 (3a): Eiszeit über Stammverein und Partner zusammen; Spiele des Vereins, bei dem er mehr gespielt hat
+    const a = st, b = compOf(world, part)?.stats.regular[p.id];
+    st = a || b ? { ...(a ?? b)!, gp: (a?.gp ?? 0) + (b?.gp ?? 0), toi: (a?.toi ?? 0) + (b?.toi ?? 0), gs: (a?.gs ?? 0) + (b?.gs ?? 0) } : undefined;
+    played = fixturesOfClub(world, seasonClubOf(world, p)!).filter((f) => f.result && f.stage === 'regular').length;
+  }
   if (played < 4) return 1; // Saison hat kaum begonnen
   if (!st || st.gp === 0) return 0.7;
   const share = st.gp / played;
@@ -134,9 +141,8 @@ function playtimeFactor(world: World, p: Player): number {
 }
 
 /** Faktoren des Entwicklungstempos eines Spielers */
-export function devFactors(world: World, p: Player, date: string, withTraining = true): DevFactors {
+export function devFactors(world: World, p: Player, date: string, withTraining = true, clubId: string | undefined = playClubId(p)): DevFactors {
   const age = ageOn(p.birthDate, date);
-  const clubId = playClubId(p);
   const staff = clubId ? world.staff.filter((s) => s.contract?.clubId === clubId) : [];
   const devCoach = staff.filter((s) => s.role === 'assistantCoach' || s.role === 'youthCoach' || s.role === 'goalieCoach').reduce((m, s) => Math.max(m, toDisplay(s.ratings.development)), 0) || 8;
   const ausbilder = staff.some((s) => s.traits.some((t) => t.id === 'ausbilder' && t.strength >= 50));
@@ -289,7 +295,8 @@ export interface DevReportLine {
 /** Ein Sommerschritt (Saisonbewertung oder Leistungstest) für einen Spieler */
 export function developSummerPart(world: World, p: Player, date: string, part: SummerPart, year: number): { player: Player; line: DevReportLine } {
   const tag = `sommer${year}`;
-  const f = devFactors(world, p, date, false);
+  // K-18 Stufe 2 (3a): Saisonbewertung mit Trainer und Mentor des Vereins mit mehr Spielen, Leistungstest beim Stammverein
+  const f = devFactors(world, p, date, false, part === 'review' ? seasonClubOf(world, p) : p.contract?.clubId);
   const ageG = p.position === 'G' ? f.age - DEV.GOALIE_AGE_SHIFT : f.age;
   const ovr = overall(p);
   const gap = Math.max(0, p.hidden.potential - ovr);
@@ -317,7 +324,7 @@ export function developSummerPart(world: World, p: Player, date: string, part: S
   // Jugendspieler (S-01): Zuwachs je Jahr begrenzt
   if (p.youth && !p.contract) growth = Math.min(growth, ACADEMY.MAX_GAIN_YEAR * share);
   // Liga: im Sommer zählt schon der neue Verein (Vertrag ab der nächsten Saison)
-  growth = leagueGrowth(world, p.nextContract?.clubId ?? p.contract?.clubId, ovr, growth);
+  growth = leagueGrowth(world, part === 'review' && loanPartnerThisSeason(world, p) ? seasonClubOf(world, p) : p.nextContract?.clubId ?? p.contract?.clubId, ovr, growth);
   const { base, gain } = summerBase(world, p, ageG, growth);
   // Gewicht des Schritts: Saisonbewertung fest, Leistungstest gleicht aus (Gesamtentwicklung je Jahr bleibt gleich)
   let k: number = DEV.REVIEW_WEIGHT;

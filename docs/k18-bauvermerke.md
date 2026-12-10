@@ -186,6 +186,24 @@ Stand 10.12.2026 · Zweig `k18-stufe2` (aufgesetzt auf `k18-stufe1` @ `7ef5d87`)
 - Nur Eigengewächse unter Vertrag beim Ausbildungsverein, einmalig, bis U23 nach Saisonalter in der ersten Saison des neuen Vertrags; Vereinslose frei; Vorvertrag im letzten Jahr zählt.
 - Markt-KI rechnet die Entschädigung in Wert und Budget ein. Tests `tests/k18stufe2.test.ts`.
 
+## Bausteine 2–5 – Kooperation, Förderlizenz, Rückruf, Eiszeit-Zusage, Entwicklung (`COOP`)
+
+- `core/coop.ts`: Kooperation am abgebenden Verein (`Club.coop`), Angebote an Manager (`Club.coopOffers`), Förderlizenz am Spieler (`Player.loan`, `Player.loanedTo`).
+- **Abschluss:** KI-Runde beim Meilenstein Saisonbilanz (01.05., Auf-/Abstieg steht fest) und eine zweite beim Abflug in den Urlaub; wirksam zur neuen Saison. Übernahme aus dem Jahrgang folgt beim Saisonwechsel, Markt läuft weiter. Die Welt startet ohne.
+- **Eingaben:** `offerCoop`, `answerCoop`, `sendOnLoan`, `recallLoan` (Liste `commandList.ts`).
+- **Zählweise:** Einsatz beim Partner (`squadOf`) – Pflichtplätze zählen dort automatisch; beim Stammverein nicht auf die Kadergrenze (`rosterCount`), nicht im Bedarf der KI; Saisonziel ohne Förderspieler (beide Seiten, `bestStrength`).
+- **Geld:** `payrollOf` – Partner trägt die Hälfte des Gehalts, Nebenleistungen bleiben beim Stammverein.
+- **Rückruf:** frei bis zum letzten Hauptrundentag (früherer der beiden Ligen), danach nur bei langem Ausfall eines jungen deutschen Feldspielers des Stammvereins; 14 Tage Sperre, 7 Tage Vorlauf. KI prüft montags.
+- **Eiszeit-Zusage:** Spieltag zählt verfügbare Spiele, Einsätze und Eiszeit (`trackLoans`), Prüfung zum Monatswechsel; Bruch senkt die Moral, zwei Brüche beenden die Kooperation zum Saisonwechsel.
+- **Entwicklung:** Eiszeit über beide Vereine (`playtimeFactor`), Saisonbewertung mit Trainer, Mentor und Stärkegrenze des Vereins mit mehr Spielen (`loanStats.ts`), Leistungstest beim Stammverein; Training/Medizin am Einsatzort (Baustein 0). Kein Wechselwunsch „will höher spielen“ für Förderspieler (Stärkegrenze in den Exit-Gesprächen nach Vertragsverein).
+- **Fans:** mit `COOP` zählen nur Eigengewächse in der Aufstellung.
+- **Saisonwechsel:** alle Förderlizenzen enden; Kooperation endet bei Laufzeitende, fehlender Mindestzahl, zwei Brüchen, fehlendem Partner (Insolvenz) oder unpassendem Ligenabstand.
+
+## Strafe unter dem Mindeststandard
+
+- `K18.STANDARD_PENALTY` jetzt je Liga: **300 T€ (Liga 1), 100 T€ (Liga 2)** – Startwerte der Entscheidung, Eichung offen. `check:full --k18-stufe1` setzt beide auf 0.
+- Fund beim Einbau: Der Weltgenerator plant die Finanzen einmal, bevor die Startakademien angelegt sind; mit Strafe > 0 sank dadurch der Gehaltsrahmen der Liga 1 (Test Startwelt). Lösung: keine Strafe, solange die Akademie nicht angelegt ist (`academy.intake === null`).
+
 ## Entscheidungen des Bau-Chats (Stufe 2)
 
 | Nr. | Thema | gewählter Wert | Begründung | Schalter / Stellschraube | Status |
@@ -195,4 +213,13 @@ Stand 10.12.2026 · Zweig `k18-stufe2` (aufgesetzt auf `k18-stufe1` @ `7ef5d87`)
 | S2-4 | Staffel nach Liga des neuen Vereins | Liga 1 / 2 / 3: 100 / 50 / 20 % | Drittligist zahlt höchstens 26 T€ – kein Spieler soll an der Entschädigung scheitern | `FEE_LEVEL` | vorläufig |
 | S2-5 | Entschädigung in der KI-Bewertung | auf 3 Jahre verteilt in den Kosten je Euro; im Angebot je Vertragsjahr zum Budget | KI soll Eigengewächse anderer nicht blind kaufen; keine Pauschale | `FEE_SPREAD_YEARS` | vorläufig |
 | S2-6 | Merkmal „einmalig“ | Feld `Player.feePaid` beim Abschluss | einfachster sicherer Weg; ein Rückkehrer löst keine zweite Zahlung aus | – | fest |
+| S2-7 | Zeitpunkt der Abschlüsse | Sommerpause vor dem Saisonwechsel (KI: Saisonbilanz 01.05. und Urlaubsbeginn) | „ab dem eigenen Saisonende“ vereinfacht auf „ab Ende aller Ligen“ – Auf-/Abstieg steht dann fest | – | vorläufig |
+| S2-8 | Stammplatz (KI gibt nicht ab, ruft zurück) | Rang auf der genauen Position: C/LW/RW ≤ 3, D ≤ 6, G ≤ 2 | „drittbester gesunder Spieler auf der Position“ = Reihe 1–3; Verteidiger und Torhüter entsprechend | `COOP_REGULAR_RANK` | vorläufig |
+| S2-9 | Was die KI zu Hause behält | Mindestkader 13 F / 8 D / 2 G; junge Deutsche = Pflichtplätze + 1 | eigene Pflicht und Ausfälle abdecken | `COOP_KEEP_SQUAD`, `COOP_KEEP_YOUNG` | vorläufig |
+| S2-10 | Zusage der KI | ein Spieler weniger als geplant, Mindeststärke eine halbe Stufe darunter; Eiszeit „Stammspieler“, wenn alle über dem letzten Stammplatz des Partners liegen | Kader ändert sich bis August; sonst endeten viele Kooperationen an der Mindestzahl | `COOP_AI_SPARE` | vorläufig |
+| S2-11 | Bewertung durch den KI-Partner | Stärkegewinn gegen den 15. Feldspieler × 40 T€ je Punkt × halbe Saison + 15 T€ je gedecktem Pflichtplatz − halbes Gehalt − Kosten der Eiszeit-Zusage | gleiche Geldmaßstäbe wie Übernahme nach Wert (`KEEP_POINT_EURO`) | `COOP_SLOT_EURO` | vorläufig |
+| S2-12 | Eiszeit-Zusage messbar | „Stammspieler“: 80 % der verfügbaren Spiele, ≥ 8 Min.; „zweite Reihe“: ≥ 13 Min.; geprüft ab 3 verfügbaren Spielen im Monat | aus der Statistik, Verletzung und Sperre ruhen | `COOP_ICE` | vorläufig |
+| S2-13 | Bruch der Zusage | Moral −8, zwei Brüche je Saison beenden die Kooperation zum Saisonwechsel | „wie gebrochenes Versprechen“ | `COOP_BREAK_*` | vorläufig |
+| S2-14 | Abgabe | nur Spieler ab der zugesagten Mindeststärke; bis zum Playoff-Beginn; KI gibt nur zum Saisonbeginn ab | einfach; Mindestzahl zählt alle in der Saison geschickten | – | vorläufig |
+| S2-15 | Meldungen | keine neue Meldungsart – Kooperation in „youth.big“ (Fenster), Förderlizenz/Rückruf/Zusage in „youth“ | Matthias entscheidet über eigene Arten | – | **Matthias** |
 | S2-2 | Rückennummer bei Förderlizenz | bleibt beim Stammverein | rein darstellend; Doppelung beim Partner möglich (Oberfläche Baustein 7) | – | vorläufig |

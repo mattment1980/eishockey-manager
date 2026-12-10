@@ -1,4 +1,5 @@
 import { clubOf, squadOf } from './update.ts';
+import { loanDay, trackLoans } from './coop.ts';
 import { equipmentMorale, travelMorale } from './business/effects.ts';
 import { tripOf } from './business/costs.ts';
 import { finishBuilds, expireTempUps } from './academy.ts';
@@ -276,6 +277,8 @@ export function prepareDay(world: World): World {
   w = runTraining(w, date);
   // Genesene zurück
   w = healInjuries(w, date);
+  // K-18 Stufe 2: Förderlizenzen – Rückkehr, KI-Rückruf (montags), Eiszeit-Zusage (Monatswechsel)
+  w = loanDay(w, date);
   // Jugend (S-01): fertige Bauten, Ende temporärer Hochzieh-Phasen, Spieltage der Nachwuchsligen
   w = playYouthRounds(expireTempUps(finishBuilds(w, date), date), date);
   // Halle (S-02a): fertige Baustellen
@@ -350,6 +353,8 @@ export function finishDay(world: World, preplayed: Record<string, MatchResult> =
     for (const f of played) w = bookFixture(w, f, forecasts.get(f.id)!);
     // Moral und Chemie
     const games = played.map((f) => ({ fixture: f, result: results[f.id] }));
+    // K-18 Stufe 2: Eiszeit der Förderspieler (vor den neuen Verletzungen des Spiels)
+    w = trackLoans(w, games);
     w = updateAfterGames(w, games);
     // Fitness, Form und Taktik-Eingespieltheit
     w = updateCondition(w, games);

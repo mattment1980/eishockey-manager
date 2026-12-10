@@ -21,7 +21,8 @@ export type Goal = (typeof ORDER)[number];
 
 /** Stärke der bestmöglichen Aufstellung eines Vereins */
 export function bestStrength(world: World, clubId: string, byId?: Map<string, Player>): number {
-  const roster = squadOf(world, clubId);
+  // K-18 Stufe 2: Förderspieler zählen für das Saisonziel weder beim Stammverein noch beim Partner
+  const roster = squadOf(world, clubId).filter((p) => !p.loan);
   if (!roster.length) return 0;
   const map = byId ?? new Map(roster.map((p) => [p.id, p]));
   try {

@@ -52,8 +52,8 @@ describe('Mindeststandard (1k) und Lizenzschwelle (1i)', () => {
     const low = w.clubs.find((x) => x.id === c.id)!;
     expect(meetsStandard(w, low)).toBe(false);
     expect(belowYouthLicence(w, low)).toBe(true);
-    expect(standardPenalty(w, low)).toBe(0);
-    undo = LAB.applyParams({ 'K18.STANDARD_PENALTY': 50_000 });
+    expect(standardPenalty(w, low)).toBe(K18.STANDARD_PENALTY[1]);
+    undo = LAB.applyParams({ 'K18.STANDARD_PENALTY.1': 50_000 });
     expect(standardPenalty(w, low)).toBe(50_000);
     expect(standardPenalty(base, c)).toBe(0);
   });

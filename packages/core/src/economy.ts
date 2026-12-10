@@ -1,4 +1,5 @@
 import { EVT } from './config/events.ts';
+import { loanSalaryShare } from './loanStats.ts';
 import { policyOf } from './policy.ts';
 import { compOf, fixturesOfClub, leagueOfClub, levelOfClub } from './leagues.ts';
 import { logeIncome } from './venue/loges.ts';
@@ -64,6 +65,8 @@ export const GOAL_LABEL = {
 export function payrollOf(world: World, clubId: string): { players: number; perks: number; staff: number } {
   let players = 0, staff = 0, perks = 0;
   for (const p of world.players) {
+    // K-18 Stufe 2: Förderspieler – der Partner trägt die Hälfte des Gehalts, Nebenleistungen bleiben beim Stammverein
+    if (p.loan && p.contract) { players += Math.round(p.contract.salary * loanSalaryShare(p, clubId)); if (p.contract.clubId === clubId) perks += perkCost(p.contract.perks); continue; }
     if (p.contract?.clubId !== clubId) continue;
     players += p.contract.salary;
     perks += perkCost(p.contract.perks);

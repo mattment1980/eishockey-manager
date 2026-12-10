@@ -22,7 +22,7 @@ import {
   resolvePending, resolveSite, runAuction, scheduleTest, sellSeasonTickets, sendDown, setActionSponsor, setBreadth, setBusiness, setCateringMode, setEquipment, setFocus,
   setGroupPlan, setHelpers, setHousing, setInjuryPlay, setMatchdayAction, setMatchplan, setPlan, setScoutRegion, setSeasonPlan, setSeasonTicketTerms, setSponsorPolicy,
   setStadiumOptions, setStaffLeave, setTermine, setTicketPrices, setTraining, setYouthKeep, signYouth, startRetrain, submitOffer, tempUp, toggleImportRelease,
-  toggleScoutLeague, toggleWatch, updateSearch, withdrawOffer, clubOf, mothballVenue, reopenVenue, mothballAcademy, reopenAcademy, emergencyRelease, crisisWaiver, savingsProgram, leadLog } from '@ehm/core';
+  toggleScoutLeague, toggleWatch, updateSearch, withdrawOffer, clubOf, offerCoop, answerCoop, sendOnLoan, recallLoan, mothballVenue, reopenVenue, mothballAcademy, reopenAcademy, emergencyRelease, crisisWaiver, savingsProgram, leadLog } from '@ehm/core';
 import type { World } from '@ehm/schema';
 import { recommend } from './academy.ts';
 
@@ -51,6 +51,8 @@ const worldOnly = (fn: (w: World) => World) => Object.assign((w: World, _clubId:
 export const COMMANDS = {
   // ── Mannschaft und Woche
   prepareMatchday: worldOnly(prepareMatchday),
+  // K-18 Stufe 2: Kooperation und Förderlizenz (Prüfungen in core/coop.ts: eigener Spieler, Fenster, Regeln)
+  offerCoop, answerCoop, sendOnLoan, recallLoan,
   coverLineup, markMagazine, setMatchplan, setTraining, setInjuryPlay,
   hireStaff,
   releaseStaff: ownStaff(releaseStaff),

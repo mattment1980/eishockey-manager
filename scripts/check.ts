@@ -99,7 +99,7 @@ if (mode === 'params') {
   if (k18Off && save) { console.log('--k18-aus und --save schließen sich aus.'); process.exit(1); }
   // Schemaversion der Fallback-Basis (vor K-18: 32) – der Spielstand trägt seit K-18 die 33, das Verhalten muss gleich sein
   // Stufe 1 trug Schemaversion 33; ihre Strafe unter dem Mindeststandard war 0
-  const STAGE1 = { 'K18.COOP': false, 'K18.FEE': false, 'K18.YIELD_UP': false, 'K18.YIELD_DOWN': false };
+  const STAGE1 = { 'K18.COOP': false, 'K18.FEE': false, 'K18.YIELD_UP': false, 'K18.YIELD_DOWN': false, 'K18.STANDARD_PENALTY.1': 0, 'K18.STANDARD_PENALTY.2': 0 };
   const fpEnv = k18Off ? `EHM_PARAMS='{"K18.ON":false}' EHM_FP_SCHEMA=32 ` : stage1 ? `EHM_PARAMS='${JSON.stringify(STAGE1)}' EHM_FP_SCHEMA=33 ` : '';
   const fpBase = k18Off ? new URL('./fingerprint-basis-vor-k18.txt', import.meta.url) : stage1 ? new URL('./fingerprint-basis-k18-stufe1.txt', import.meta.url) : FP_BASE;
   run('Typecheck', 'pnpm -s typecheck');

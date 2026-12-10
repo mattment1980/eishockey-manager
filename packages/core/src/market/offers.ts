@@ -76,7 +76,7 @@ export function marketNews(m: Market, n: News): Market {
 export function rosterCount(world: World, clubId: string, forSeason: number, pred: (p: Player) => boolean = () => true): number {
   return world.players.filter((p) => pred(p) && !p.youth?.upUntil && (
     forSeason === world.season
-      ? p.contract?.clubId === clubId
+      ? p.contract?.clubId === clubId && !p.loan // K-18 Stufe 2: Förderspieler zählen beim Stammverein nicht auf die Kadergrenze
       : (p.contract?.clubId === clubId && p.contract.untilSeason >= forSeason) || p.nextContract?.clubId === clubId
   )).length;
 }
@@ -99,7 +99,7 @@ function rosterCounts(world: World, clubId: string, forSeason: number): [number,
     for (const p of world.players) {
       if (p.youth?.upUntil) continue;
       const imp = isImportDE(p);
-      if (forSeason === world.season) { if (p.contract) add(p.contract.clubId, imp); continue; }
+      if (forSeason === world.season) { if (p.contract && !p.loan) add(p.contract.clubId, imp); continue; }
       const cur = p.contract && p.contract.untilSeason >= forSeason ? p.contract.clubId : null;
       if (cur) add(cur, imp);
       if (p.nextContract && p.nextContract.clubId !== cur) add(p.nextContract.clubId, imp);
@@ -235,6 +235,8 @@ export function decisionDateFor(world: World, p: Player): string {
   return addDays(start, base + Math.round(h * 40));
 }
 
+const withoutLoan = (p: Player): Player => { if (!p.loan) return p; const { loan: _l, ...rest } = p; return rest as Player; };
+
 /** Vertrag schließen */
 export function sign(world: World, offer: Offer): World {
   const p = playerIndex(world).get(offer.playerId)!;
@@ -251,7 +253,8 @@ export function sign(world: World, offer: Offer): World {
   const due = feeDue(world, p, offer.clubId, offer.forSeason);
   // G-08: kein doppeltes Gesicht im neuen Kader
   const pf = due ? { ...fitFace(world, offer.clubId, p), feePaid: true } : fitFace(world, offer.clubId, p);
-  const players = world.players.map((x) => (x.id !== p.id ? x : immediate ? { ...pf, contract, nextContract: null } : { ...pf, nextContract: contract }));
+  // K-18 Stufe 2: Wechsel ab sofort beendet eine Förderlizenz
+  const players = world.players.map((x) => (x.id !== p.id ? x : immediate ? { ...withoutLoan(pf), contract, nextContract: null } : { ...pf, nextContract: contract }));
   let market: Market = {
     // P-08: Abschluss im Verhältnis zum Marktpreis mitschreiben, Forderung des Vereinslosen zurücksetzen
     ...recordDeal(world, world.market, p, t.salary),

@@ -13,6 +13,7 @@ import { seasonTransition } from './transition.ts';
 import { youthIntake } from './youth.ts';
 import { applyYouthPlans } from './academy.ts';
 import { gemDay } from './agents.ts';
+import { aiCoopRound, coopSeasonChange, aiAssignLoans } from '@ehm/core';
 import { humanClub, openRestructuring, aiRestructure, nextSeasonOutlook, restructureTargetPlanned, payrollFor, DEBT, revenueOf } from '@ehm/core';
 
 /** Aktuelle Phase der Sommerpause (null = Saison läuft) */
@@ -325,6 +326,8 @@ function runMilestone(world: World): World {
         const conf = clubOf(w, human.id)!.boardConfidence;
         if (r) reports.review = { ...r.report, notes: [...r.report.notes.map((n) => n.startsWith('Vertrauen des Vorstands') ? n.replace(/→ \d+ %/, `→ ${conf} %`) : n), ...notes] };
       }
+      // K-18 Stufe 2: Kooperationen für die kommende Saison (Auf-/Abstieg steht fest) – vor der Übernahme aus dem Jahrgang
+      w = aiCoopRound(w);
       return done(w, undefined, () => reports.review ?? null);
     }
     if (ph.id === 'talks') {
@@ -355,6 +358,8 @@ function runMilestone(world: World): World {
       w = rollApproaches(w, target, `${oldSeason + 1}-S`);
       // zweite Runde Vertragsauflösungen der KI
       w = aiRestructure(w);
+      // K-18 Stufe 2: zweite Runde der Kooperationen (abgelehnte oder verfallene Angebote an Manager)
+      w = aiCoopRound(w);
     }
     const out = w;
     return done(out, testDay, (hid) => summerReport(out, hid, undefined));
@@ -377,6 +382,8 @@ function runMilestone(world: World): World {
     // Sponsoren: offene Flächen unterschreibt der Vorstand bzw. der Geschäftsführer
     w = sponsorKickoff(w);
     w = clearTrainingLog(resetDevRef(seasonTransition(w)));
+    // K-18 Stufe 2: Förderlizenzen enden, Kooperationen werden geprüft; die KI gibt für die neue Saison ab
+    w = aiAssignLoans(coopSeasonChange(w, oldSeason));
     // Nachwuchsligen der neuen Saison (Stufen nach Auf-/Abstieg)
     w = buildYouthLeagues(w, w.season);
     // Exit-Gespräche: Moral zum Saisonstart (der Sommer-Zustand liegt am Verein und bleibt erhalten)

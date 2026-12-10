@@ -1,8 +1,12 @@
 /** K-18 Stufe 2 „Eigene Jugend“: Einsatzverein, Ausbildungsentschädigung, Schalter */
 import { describe, expect, it, afterEach } from 'vitest';
-import { feeAmount, feeDue, feeFor, sign, levelOfClub, rosterOf, squadOf, playClubId, clubOf, updatePlayer, overall, K18, K18_STAGE2 } from '@ehm/core';
-import { NO_PERKS } from '@ehm/schema';
-import type { Offer, Player, World } from '@ehm/schema';
+import {
+  feeAmount, feeDue, feeFor, sign, levelOfClub, rosterOf, squadOf, playClubId, clubOf, updateClub, updatePlayer, overall, K18, K18_STAGE2, addDays, seasonAge,
+  loanEligible, sendOnLoan, recallLoan, recallProblem, recallFreeUntil, longOutYoung, loanDay, trackLoans, coopSeasonChange, aiCoopRound, aiAssignLoans, coopDown,
+  offerCoop, answerCoop, payrollOf, rosterCount, bestStrength, playDays,
+} from '@ehm/core';
+import { NO_PERKS, OffseasonSchema } from '@ehm/schema';
+import type { Coop, Offer, Player, World } from '@ehm/schema';
 import { generateWorld, LAB } from '@ehm/data';
 
 const base = generateWorld(2026);
@@ -98,5 +102,163 @@ describe('Schalter der Stufe 2', () => {
   it('jeder Schalter steht in der Config; Abbau nach Ertrag ist aus', () => {
     for (const s of K18_STAGE2) expect(typeof K18[s]).toBe('boolean');
     expect(K18.YIELD_DOWN).toBe(false);
+  });
+});
+
+describe('Kooperation und Förderlizenz (COOP)', () => {
+  // Welt mitten in der Saison (Spieltag 1 vorbei): Kooperation für die laufende Saison direkt gesetzt
+  const season = base.season;
+  const [up1, up1b] = clubsOf(base, 1), downs = clubsOf(base, 3);
+  const withCoop = (w: World, upId: string, partnerId: string, extra: Partial<Coop> = {}): World =>
+    updateClub(w, upId, (c) => ({ ...c, coop: { partnerId, fromSeason: season, untilSeason: season, years: 1, minCount: 1, minStrength: 0, ice: 'none' as const, sentIds: [], strikes: 0, ...extra } }));
+  const midSeason = { ...base, date: `${season}-10-01` };
+  const eligible = (w: World, clubId: string) => rosterOf(w, clubId).find((p) => loanEligible(w, p, clubId) && p.position !== 'G')!;
+
+  it('Abgabe: Vertrag bleibt, Einsatz beim Partner; Kadergrenze, Gehalt und Saisonziel richtig verteilt', () => {
+    let w = withCoop(midSeason, up1.id, downs[0].id);
+    const p = eligible(w, up1.id);
+    const payUp = payrollOf(w, up1.id).players, payDown = payrollOf(w, downs[0].id).players, count = rosterCount(w, up1.id, season);
+    const r = sendOnLoan(w, up1.id, p.id);
+    expect(r.error).toBeUndefined();
+    w = r.world;
+    const q = w.players.find((x) => x.id === p.id)!;
+    expect(q.loan?.clubId).toBe(downs[0].id);
+    expect(q.loanedTo).toEqual({ clubId: downs[0].id, season });
+    expect(squadOf(w, downs[0].id).some((x) => x.id === p.id)).toBe(true);
+    expect(rosterCount(w, up1.id, season)).toBe(count - 1);
+    const half = Math.round(p.contract!.salary * K18.COOP_SALARY_SHARE);
+    expect(payrollOf(w, downs[0].id).players).toBe(payDown + half);
+    expect(payrollOf(w, up1.id).players).toBe(payUp - p.contract!.salary + Math.round(p.contract!.salary * (1 - K18.COOP_SALARY_SHARE)));
+    expect(clubOf(w, up1.id)!.coop!.sentIds).toEqual([p.id]);
+    // Saisonziel: zählt beim Partner nicht
+    const without = bestStrength(updatePlayer(w, p.id, (x) => ({ ...x, contract: null })), downs[0].id);
+    expect(bestStrength(w, downs[0].id)).toBe(without);
+  });
+  it('Abgabe wird abgelehnt: ohne Kooperation, älterer Spieler, unter der Mindeststärke, über der Höchstzahl', () => {
+    const w0 = midSeason;
+    const p = eligible(w0, up1.id);
+    expect(sendOnLoan(w0, up1.id, p.id).error).toMatch(/Keine Kooperation/);
+    const w = withCoop(w0, up1.id, downs[0].id, { minStrength: 20 });
+    expect(sendOnLoan(w, up1.id, p.id).error).toMatch(/ab Stärke/);
+    const old = rosterOf(w, up1.id).find((x) => seasonAge(x, season) > K18.AGE_U23)!;
+    expect(sendOnLoan(withCoop(w0, up1.id, downs[0].id), up1.id, old.id).error).toMatch(/U23/);
+    let full = withCoop(w0, up1.id, downs[0].id);
+    const young = rosterOf(full, up1.id).filter((x) => loanEligible(full, x, up1.id));
+    for (const x of young.slice(0, K18.COOP_MAX)) full = sendOnLoan(full, up1.id, x.id).world;
+    if (young.length > K18.COOP_MAX) expect(sendOnLoan(full, up1.id, young[K18.COOP_MAX].id).error).toMatch(/Höchstens/);
+  });
+  it('Rückruf: Sperrfrist, Vorlauf, Rückkehr am Tag; Wechsel ab sofort beendet die Förderlizenz', () => {
+    let w = withCoop(midSeason, up1.id, downs[0].id);
+    const p = eligible(w, up1.id);
+    w = sendOnLoan(w, up1.id, p.id).world;
+    expect(recallLoan(w, up1.id, p.id).error).toMatch(/Tage nach der Abgabe/);
+    w = { ...w, date: addDays(w.date, K18.COOP_RECALL_LOCK) };
+    const r = recallLoan(w, up1.id, p.id);
+    expect(r.error).toBeUndefined();
+    w = r.world;
+    expect(w.players.find((x) => x.id === p.id)!.loan!.recallOn).toBe(addDays(w.date, K18.COOP_RECALL_NOTICE));
+    w = loanDay(w, addDays(w.date, K18.COOP_RECALL_NOTICE));
+    expect(w.players.find((x) => x.id === p.id)!.loan).toBeUndefined();
+    expect(squadOf(w, up1.id).some((x) => x.id === p.id)).toBe(true);
+    // nach Playoff-Beginn kein freier Rückruf
+    let late = sendOnLoan(withCoop(midSeason, up1.id, downs[0].id), up1.id, p.id).world;
+    late = { ...late, date: addDays(recallFreeUntil(late, up1.id, downs[0].id), 1) };
+    if (!longOutYoung(late, up1.id)) expect(recallProblem(late, late.players.find((x) => x.id === p.id)!)).toMatch(/Playoffs/);
+  });
+  it('Eiszeit-Zusage: am Monatswechsel geprüft; Bruch senkt die Moral und zählt; Verletzungszeit ruht', () => {
+    let w = withCoop(midSeason, up1.id, downs[0].id, { ice: 'regular' });
+    const p = eligible(w, up1.id);
+    w = sendOnLoan(w, up1.id, p.id).world;
+    const morale = w.players.find((x) => x.id === p.id)!.condition.morale;
+    w = updatePlayer(w, p.id, (x) => ({ ...x, loan: { ...x.loan!, avail: 5, gp: 1, toi: 300 } }));
+    w = loanDay(w, `${season}-11-01`);
+    expect(clubOf(w, up1.id)!.coop!.strikes).toBe(1);
+    expect(w.players.find((x) => x.id === p.id)!.condition.morale).toBe(Math.max(0, morale - K18.COOP_BREAK_MORALE));
+    // gehalten bzw. zu wenige verfügbare Spiele (verletzt): kein Bruch
+    w = updatePlayer(w, p.id, (x) => ({ ...x, loan: { ...x.loan!, avail: 5, gp: 5, toi: 5 * 12 * 60 } }));
+    w = loanDay(w, `${season}-12-01`);
+    w = updatePlayer(w, p.id, (x) => ({ ...x, loan: { ...x.loan!, avail: 1, gp: 0, toi: 0 } }));
+    w = loanDay(w, `${season + 1}-01-01`);
+    expect(clubOf(w, up1.id)!.coop!.strikes).toBe(1);
+  });
+  it('Spieltag zählt Eiszeit beim Partner (nur verfügbare Spiele)', () => {
+    let w = withCoop(midSeason, up1.id, downs[0].id);
+    const p = eligible(w, up1.id);
+    w = sendOnLoan(w, up1.id, p.id).world;
+    const game = (toi: number) => ({ fixture: { home: downs[0].id, away: downs[1].id, date: w.date }, result: { playerStats: [{ playerId: p.id, toi }] } });
+    w = trackLoans(w, [game(600), game(0)]);
+    expect(w.players.find((x) => x.id === p.id)!.loan).toMatchObject({ avail: 2, gp: 1, toi: 600 });
+    w = updatePlayer(w, p.id, (x) => ({ ...x, suspended: 1 }));
+    w = trackLoans(w, [game(600)]);
+    expect(w.players.find((x) => x.id === p.id)!.loan!.avail).toBe(2);
+  });
+  it('Saisonwechsel: Förderlizenzen enden; Kooperation endet ohne Mindestzahl, bleibt sonst', () => {
+    let w = withCoop(midSeason, up1.id, downs[0].id, { minCount: 2, untilSeason: season + 1 });
+    w = withCoop(w, up1b.id, downs[1].id, { minCount: 1, untilSeason: season + 1 });
+    w = sendOnLoan(w, up1.id, eligible(w, up1.id).id).world;
+    w = sendOnLoan(w, up1b.id, eligible(w, up1b.id).id).world;
+    const next = coopSeasonChange({ ...w, season: season + 1 }, season);
+    expect(next.players.some((p) => p.loan || p.loanedTo)).toBe(false);
+    expect(clubOf(next, up1.id)!.coop).toBeUndefined();
+    expect(clubOf(next, up1b.id)!.coop).toMatchObject({ partnerId: downs[1].id, sentIds: [], strikes: 0 });
+  });
+  it('KI-Runde im Sommer: ein Partner je Richtung, ein bis zwei Ligen tiefer, gültige Bedingungen', () => {
+    const w0 = { ...base, offseason: OffseasonSchema.parse({ phase: 1 }) };
+    const w = aiCoopRound(w0);
+    const coops = w.clubs.filter((c) => c.coop);
+    expect(coops.length).toBeGreaterThan(0);
+    const partners = coops.map((c) => c.coop!.partnerId);
+    expect(new Set(partners).size).toBe(partners.length);
+    for (const c of coops) {
+      const gap = levelOfClub(w, c.coop!.partnerId) - levelOfClub(w, c.id);
+      expect(gap === 1 || gap === 2).toBe(true);
+      expect(c.coop!.fromSeason).toBe(base.season + 1);
+      expect(c.coop!.minCount).toBeGreaterThanOrEqual(1);
+      expect(c.coop!.minCount).toBeLessThanOrEqual(K18.COOP_MAX);
+    }
+    // Startwelt: in der laufenden Saison keine Kooperation
+    expect(w.clubs.some((c) => coopDown(w, c.id))).toBe(false);
+  });
+  it('Manager bietet an: falsche Liga abgelehnt, KI-Partner antwortet; Manager-Partner bekommt ein Angebot', () => {
+    const w0 = { ...base, offseason: OffseasonSchema.parse({ phase: 1 }), clubs: base.clubs.map((c) => (c.id === up1.id || c.id === downs[2].id ? { ...c, controller: { type: 'human' as const } } : c)) };
+    const t = { years: 2, minCount: 2, minStrength: 8, ice: 'none' as const };
+    expect(offerCoop(w0, up1.id, up1b.id, t).error).toMatch(/Ligen tiefer/);
+    const r = offerCoop(w0, up1.id, downs[0].id, t);
+    expect(r.error).toBeUndefined();
+    expect(r.reply).toMatch(/sagt zu|lehnt ab/);
+    const h = offerCoop(w0, up1.id, downs[2].id, t);
+    const offer = clubOf(h.world, downs[2].id)!.coopOffers![0];
+    expect(offer.fromId).toBe(up1.id);
+    const a = answerCoop(h.world, downs[2].id, offer.id, true);
+    expect(clubOf(a.world, up1.id)!.coop).toMatchObject({ partnerId: downs[2].id, minCount: 2, untilSeason: base.season + 2 });
+    expect(offerCoop({ ...w0, offseason: null }, up1.id, downs[0].id, t).error).toMatch(/Sommerpause/);
+  });
+  it('Schalter COOP aus: keine Kooperation, keine Abgabe, keine KI-Runde', () => {
+    undo = LAB.applyParams({ 'K18.COOP': false });
+    const w = withCoop(midSeason, up1.id, downs[0].id);
+    expect(coopDown(w, up1.id)).toBeNull();
+    expect(sendOnLoan(w, up1.id, eligible(w, up1.id).id).error).toBeDefined();
+    const s = { ...base, offseason: OffseasonSchema.parse({ phase: 1 }) };
+    expect(aiCoopRound(s)).toBe(s);
+  });
+  it('kurzer Saisonlauf mit Förderspielern: KI gibt ab, Partner stellt sie auf, keine Abbrüche', () => {
+    let w = base;
+    // Liga 1 gibt an Liga 2 ab (Stärkegrenze der Liga 3 liegt unter den meisten jungen Erstliga-Spielern)
+    const seconds = clubsOf(base, 2);
+    for (const [i, c] of clubsOf(base, 1).entries()) w = withCoop(w, c.id, seconds[i].id);
+    w = aiAssignLoans(w);
+    const loans = w.players.filter((p) => p.loan);
+    expect(loans.length).toBeGreaterThan(0);
+    w = playDays(w, 20);
+    const still = w.players.filter((p) => p.loan);
+    expect(still.length).toBeGreaterThan(0);
+    // Förderspieler stehen in Aufstellungen der Partner, nicht beim Stammverein
+    for (const p of still) {
+      const home = clubOf(w, p.contract!.clubId)!.matchplan!;
+      expect([...home.forwardLines.flat(), ...home.defensePairs.flat(), ...home.goalies]).not.toContain(p.id);
+    }
+    const dressed = still.filter((p) => { const m = clubOf(w, p.loan!.clubId)!.matchplan!; return [...m.forwardLines.flat(), ...m.defensePairs.flat(), ...m.goalies].includes(p.id); });
+    expect(dressed.length).toBeGreaterThan(0);
+    expect(still.some((p) => (p.loan!.avail ?? 0) > 0)).toBe(true);
   });
 });

@@ -4,6 +4,7 @@
  */
 import type { World, Player, Competition } from '@ehm/schema';
 import { compOf, humanComp } from './leagues.ts';
+import { seasonClubOf } from './loanStats.ts';
 import { isDefenseman } from './positions.ts';
 import { DEV } from './config/development.ts';
 
@@ -16,7 +17,7 @@ const statsOf = (comp: Competition | null | undefined, id: string) => {
 };
 
 /** Wettbewerb, in dem ein Spieler die Saison gespielt hat */
-const compOfPlayer = (world: World, p: Player) => (p.contract ? compOf(world, p.contract.clubId) : humanComp(world));
+const compOfPlayer = (world: World, p: Player) => (p.contract ? compOf(world, seasonClubOf(world, p)!) : humanComp(world));
 
 /** Leistung gegenüber der Erwartung an die Rolle (1 = wie erwartet); zu wenige Spiele → 1 */
 export function rolePerf(world: World, p: Player): number {

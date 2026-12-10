@@ -7,6 +7,8 @@ export * from './youthStandard.ts';
 export * from './planStrength.ts';
 export { K18, k18, K18_STAGE2 } from './config/k18.ts';
 export { feeAmount, feeDue, feeFor } from './market/trainingFee.ts';
+export * from './coop.ts';
+export * from './loanStats.ts';
 export * from './season.ts';
 export * from './engine/types.ts';
 export { simulateMatch } from './engine/match.ts';
