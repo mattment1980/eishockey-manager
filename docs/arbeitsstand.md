@@ -8,3 +8,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
+| Claude-Chat „K-18 Stufe 1“ (Cloud) | Spiellogik | K-18 | Bau Stufe 1 „Jugendökonomie“ (Start: Engine-Eichung 1m) | `k18-stufe1` | 10.12.2026 07:45 |
