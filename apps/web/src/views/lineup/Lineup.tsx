@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Matchplan, Player, Position } from '@ehm/schema';
-import { autoMatchplan, isAvailable, injuryStatus, overall, toDisplay, toDisplay1, effectiveRating, isImport, offenseRating, defenseRating, unitChemistry, slotRating, positionFit, F_SLOTS, D_SLOTS, rulesOf } from '@ehm/core';
+import { autoMatchplan, isAvailable, injuryStatus, overall, toDisplay, toDisplay1, effectiveRating, isImport, offenseRating, defenseRating, unitChemistry, slotRating, positionFit, F_SLOTS, D_SLOTS, rulesOf, planCheck, slotsOption, belowYouthLicence, k18, K18 } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { chemLabel, chemClass, chemTip } from '../squad/Locker.tsx';
 import { PlayerName, useUi } from '../../ui.tsx';
-import { EffectiveBadge, FitnessBar } from '../../components/Badges.tsx';
+import { EffectiveBadge, FitnessBar, YoungTag } from '../../components/Badges.tsx';
 import { Avatar } from '../../components/Avatar.tsx';
 import { fmt1 } from '../../format.ts';
 import { PageBanner } from '../../components/Scene.tsx';
@@ -195,6 +195,9 @@ export function Lineup() {
   const dressed = dressedSet;
   const imports = [...dressed].filter((id) => isImport(byId.get(id)!, 'DE')).length;
   const bench = players.filter((p) => !dressed.has(p.id)).sort((a, b) => effectiveRating(b) - effectiveRating(a));
+  // K-18: gemeinsame Prüfung (Ausländer + Pflichtplätze junger Deutscher); Auffüllen aus der Akademie nur über der Lizenzschwelle
+  const check = club && plan ? planCheck(world, club.id, plan) : null;
+  const fillPossible = !!club && !!check && k18('FILL') && check.missing <= K18.FILL_MAX && !belowYouthLicence(world, club);
   const preset = Object.entries(SHARES).find(([, v]) => v.f.join() === plan.forwardShares.join())?.[0] ?? 'custom';
 
   const unitAvg = (ids: string[], slots?: readonly Position[], rate: Rate = overall) => {
@@ -224,6 +227,7 @@ export function Lineup() {
             <span className="slot-name">
               <PlayerName p={p} />
               {isImport(p, 'DE') && <span className="imp" data-tip="Importspieler (Ausländerlizenz)">★</span>}
+              {club && <YoungTag p={p} world={world} clubId={club.id} />}
               {sp && p.position !== sp && (
                 <span className="offpos" data-tip={`Spielt nicht auf seiner Stammposition (${p.position}) und ist als ${sp} ${malusWord(malus(p, sp))}.${p.retrain?.to === sp ? ` Umschulung auf ${sp} läuft (${Math.round(p.retrain.progress * 100)} %) und verringert den Abzug.` : ' Eine Positionsumschulung (Spielerprofil) baut den Abzug ab.'}`}>
                   {p.position} ↓
@@ -251,11 +255,26 @@ export function Lineup() {
 
   return (
     <div className="stack">
-      <PageBanner img="ui/tab-reihen" title="Reihen" sub="Aufstellung" help="lineup" right={<button className="btn" data-tour="lu-auto" onClick={() => setMatchplan(autoMatchplan(players.filter((p) => isAvailable(p, world.date)), { countryCode: 'DE', importSlotsGame: rules.importSlotsGame, tactics: plan.tactics, keep: { specialTeams: plan.specialTeams, matchups: plan.matchups, rules: plan.rules, captain: plan.captain } }))}
+      <PageBanner img="ui/tab-reihen" title="Reihen" sub="Aufstellung" help="lineup" right={<button className="btn" data-tour="lu-auto" onClick={() => setMatchplan(autoMatchplan(players.filter((p) => isAvailable(p, world.date)), { countryCode: 'DE', importSlotsGame: rules.importSlotsGame, slots: slotsOption(world, club.id), tactics: plan.tactics, keep: { specialTeams: plan.specialTeams, matchups: plan.matchups, rules: plan.rules, captain: plan.captain } }))}
           data-tip="Aufstellung nach Grundstärke automatisch bauen (Über-/Unterzahl inklusive)">
           Automatisch
         </button>} />
       <p className="muted small">Spieler aus der Spielerliste (oder aus einer Reihe) per Drag & Drop auf eine Position ziehen – am Handy über den Griff ⠿; am Rand scrollt die Seite mit. Oder über ▾ aus der Liste wählen. Belegte Positionen werden getauscht. Die große Zahl ist die <b>aktuelle Stärke</b> (Fitness, Form, Moral), der Balken die Fitness.</p>
+      {rules.young && check && (
+        <div className="rule-counters" data-tour="lu-rules">
+          <span className={`rule-counter ${imports > rules.importSlotsGame ? 'bad' : 'ok'}`} data-tip="Ausländer auf dem Spielbericht (★ = Importspieler)">Ausländer {imports} von {rules.importSlotsGame}</span>
+          <span className={`rule-counter ${check.u23 >= check.needU23 ? 'ok' : 'bad'}`} data-tip={`Pflichtplätze für junge Deutsche: ${check.needU23} der 18 Feldspieler-Plätze sind deutschen U23-Feldspielern vorbehalten${rules.young.u24 ? ' (einer davon darf ein U24 sein)' : ''}.`}>U23 {Math.min(check.u23, check.needU23)} von {check.needU23}</span>
+          {check.needU21 > 0 && <span className={`rule-counter ${check.u21 >= check.needU21 ? 'ok' : 'bad'}`} data-tip={`Davon müssen ${check.needU21} Plätze mit deutschen U21-Feldspielern besetzt sein.`}>U21 {Math.min(check.u21, check.needU21)} von {check.needU21}</span>}
+        </div>
+      )}
+      {rules.young && check && check.missing > 0 && (
+        <div className="alert" data-tip="Der Spieltag wird nie gesperrt. Zuerst rücken eigene junge Deutsche von der Tribüne nach, dann füllt die Akademie auf – wenn sie den Mindeststandard der Liga erfüllt.">
+          Am Spieltag {check.missing === 1 ? 'fehlt 1 Pflichtplatz' : `fehlen ${check.missing} Pflichtplätze`} für junge Deutsche.{' '}
+          {fillPossible
+            ? 'Der Co-Trainer repariert das: Er stellt junge Deutsche von der Tribüne auf oder füllt mit Nachwuchsspielern aus der eigenen Akademie auf (nur für das Spiel).'
+            : 'Kann der Co-Trainer nicht mit jungen Deutschen von der Tribüne tauschen, spielst du mit 3 Reihen – aus dem Nachwuchs kommt nichts (Mindeststandard der Akademie nicht erfüllt).'}
+        </div>
+      )}
       {imports > rules.importSlotsGame && (
         <div className="alert">Zu viele Ausländer im Spieltagskader: {imports} von maximal {rules.importSlotsGame}. ★ = Importspieler</div>
       )}
@@ -275,7 +294,7 @@ export function Lineup() {
                     <li key={p.id} className={`pool-item ${at ? '' : 'out'} ${drag?.id === p.id ? 'dragging' : ''}`} {...handle(p)} onClick={() => openPlayer(p.id)}>
                       <span className="grip" aria-hidden>⠿</span>
                       <span className={`pos pos-${p.position}`}>{p.position}</span>
-                      <span className="pool-name"><PlayerName p={p} />{isImport(p, 'DE') && <span className="imp" data-tip="Importspieler (Ausländerlizenz)">★</span>}{inj !== 'fit' && <span className="inj" data-tip={inj === 'injured' ? 'Verletzt' : 'Angeschlagen'}>✚</span>}</span>
+                      <span className="pool-name"><PlayerName p={p} />{isImport(p, 'DE') && <span className="imp" data-tip="Importspieler (Ausländerlizenz)">★</span>}{club && <YoungTag p={p} world={world} clubId={club.id} />}{inj !== 'fit' && <span className="inj" data-tip={inj === 'injured' ? 'Verletzt' : 'Angeschlagen'}>✚</span>}</span>
                       <span className={`pool-at ${at ? '' : 'muted'}`} data-tip={at ? 'Aktuelle Position in der Aufstellung' : 'Nicht im Spieltagskader'}>{at ?? 'Tribüne'}</span>
                       <FitnessBar value={p.condition.fitness} />
                       <EffectiveBadge p={p} />

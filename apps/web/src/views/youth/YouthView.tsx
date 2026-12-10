@@ -4,6 +4,7 @@ import {
   academyIndices, indexLabel, academyCost, youthPlayers, youthLeagueOf, sortRows, youthStars, nextYouthTeam, youthCoaches, youthScouts,
   helpersNeeded, nextBuild, buildReady, academyDormant, academyReopenFee, CONFIG, loanPerYear, overall, ageOn, ovrChange, upCount, ACADEMY, HOUSING_LABEL, EQUIPMENT_LABEL, CENTER_LABEL,
   RINK_LABEL, TEAM_LABEL, poolPerYear, boardingPlaces, basisStrength, youthLeagueName, BASIS, FOCUS_LABEL, BREADTH_LABEL, focusShare, toDisplay, toDisplay1, formatDate, talentReport, type BuildKind,
+  standardLevelOf, standardItems, standardGraceRunning, leagueOfClub, rulesOf, fillStrength, k18, seasonLabel,
 } from '@ehm/core';
 import type { Tab } from '../../App.tsx';
 import { useStore } from '../../store.tsx';
@@ -239,8 +240,33 @@ function Academy({ go }: { go: (t: Tab) => void }) {
     { kind: 'housing', title: 'Internat', now: HOUSING_LABEL[ac.housing], effect: 'Spieler und Talente von außerhalb, weniger Abbrecher' },
     { kind: 'center', title: 'Leistungszentrum', now: CENTER_LABEL[ac.center], effect: 'Bessere Entwicklung (Kraftraum, Videoanalyse, Medizin), Ruf' },
   ];
+  // K-18 1k: Mindeststandard der Liga (Lizenzauflage) – Auflagen mit Erfüllt/Fehlt, Frist, Wirkung, Qualität der Platzhalter
+  const stdLevel = standardLevelOf(world, club);
+  const leagueLevel = leagueOfClub(world, club.id).level;
+  const stdItems = stdLevel !== null ? standardItems(world, club, stdLevel) : [];
+  const stdOk = stdItems.every((x) => x.ok);
+  const nextItems = standardGraceRunning(club, world.season) && CONFIG.K18.STANDARD_TABLE[leagueLevel] ? standardItems(world, club, leagueLevel) : [];
+  const young = rulesOf(world, club.id).young;
+  const fill = toDisplay1(fillStrength(world, club).skater);
   return (
     <>
+      {k18('STANDARD') && (stdItems.length > 0 || nextItems.length > 0) && (
+        <section className="card" data-tour="yo-standard">
+          <h3 className="row-between">Mindeststandard der Liga <span className={`tag ${stdOk ? 'pos' : 'neg'}`}>{stdOk ? 'erfüllt' : 'nicht erfüllt'}</span></h3>
+          {stdItems.map((x) => (
+            <div key={x.key} className="row-between small"><span>{x.label}</span><b className={x.ok ? '' : 'loss'}>{x.ok ? 'erfüllt' : `fehlt (jetzt ${x.have})`}</b></div>
+          ))}
+          {nextItems.length > 0 && (
+            <p className="small">Frist für Aufsteiger bis Saisonende {seasonLabel(club.academy.standardGrace!.until)}: Danach gilt der Standard der neuen Liga – {nextItems.filter((x) => !x.ok).length ? `es fehlt noch: ${nextItems.filter((x) => !x.ok).map((x) => x.label).join(', ')}.` : 'du erfüllst ihn schon.'}</p>
+          )}
+          <p className="muted small">
+            Die Liga verlangt eine feste Ausstattung der Akademie. {stdOk ? 'Solange du sie erfüllst' : 'Erst wenn du sie erfüllst'}, kommt jeden Sommer ein neuer Jahrgang
+            {young ? ', und offene Pflichtplätze für junge Deutsche füllt der Co-Trainer am Spieltag mit Nachwuchsspielern aus der Akademie auf' : ''}.
+            {!stdOk && young ? ' Ohne den Standard bleiben offene Pflichtplätze leer (3 Reihen), und Hochgezogene zählen nicht für die Pflicht.' : ''}
+          </p>
+          {young && stdOk && k18('FILL') && <p className="small" data-tip="Die Nachwuchsspieler, die am Spieltag auffüllen, sind etwas schwächer als deine U20. Je besser die Akademie, desto besser sind sie.">Stärke der Nachwuchsspieler, die auffüllen: etwa <b>{fmt1(fill)}</b> – sie folgt deiner U20.</p>}
+        </section>
+      )}
       <section className="card" data-tour="yo-build">
         <h3>Bauten</h3>
         {BUILD.map((b) => {

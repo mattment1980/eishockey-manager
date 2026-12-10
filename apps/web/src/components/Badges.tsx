@@ -1,5 +1,5 @@
-import type { Player } from '@ehm/schema';
-import { overall, effectiveRating, toDisplay1, CATEGORY, type PlayerView } from '@ehm/core';
+import type { Player, World } from '@ehm/schema';
+import { overall, effectiveRating, toDisplay1, CATEGORY, type PlayerView, youngClass, dropsOutNext, homeNation, rulesOf } from '@ehm/core';
 import { fmt1 } from '../format.ts';
 
 /** Gesamtstärke nach Scouting-Kenntnis */
@@ -43,4 +43,19 @@ export function EffectiveBadge({ p, base }: { p: Player; base?: number }) {
 export function FitnessBar({ value }: { value: number }) {
   const cls = value >= 92 ? '' : value >= 82 ? 'warn' : 'bad';
   return <span className={`fitbar ${cls}`} data-tip={`Fitness zum nächsten Spiel: ${Math.round(value)} % – sinkt mit Eiszeit und dichtem Spielplan, erholt sich an freien Tagen`}><i style={{ width: `${value}%` }} /></span>;
+}
+
+/**
+ * K-18: Kennzeichen junger Deutscher für die Pflichtplätze auf dem Spielbericht (U21 / U23 / U24) aus Sicht des Vereins `clubId`
+ * (nur in Ligen mit der Regel), dazu „fällt nächste Saison raus“ und „hochgezogen“. Ohne Regel wird nichts angezeigt.
+ */
+export function YoungTag({ p, world, clubId }: { p: Player; world: World; clubId: string }) {
+  const young = rulesOf(world, clubId).young;
+  if (!young) return null;
+  const nation = homeNation(world, clubId);
+  const c = youngClass(p, world.season, nation);
+  if (!c || (c === 'u24' && !young.u24)) return null;
+  const last = dropsOutNext(p, world.season, nation, young);
+  const tip = `${c === 'u21' ? 'U21' : c === 'u23' ? 'U23' : 'U24'} mit deutschem Pass: zählt für die Pflichtplätze junger Deutscher auf dem Spielbericht${c === 'u24' ? ' (höchstens ein U24)' : ''}.${last ? ' Fällt in der nächsten Saison aus den Pflichtplätzen heraus.' : ''}${p.youth?.upUntil ? ' Aus der U20 hochgezogen.' : ''}`;
+  return <span className={`tag young-tag${last ? ' last' : ''}`} data-tip={tip}>{c.toUpperCase()}{p.youth?.upUntil ? ' ↑' : ''}{last ? ' ⏳' : ''}</span>;
 }

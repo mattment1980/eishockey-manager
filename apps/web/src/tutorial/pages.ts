@@ -120,6 +120,7 @@ export const PAGE_GUIDES: PageGuide[] = [
       { target: 'market-tree', title: 'Wo suchen?', text: 'Links wählst du, wo du suchst: alle verhandelbaren Spieler, deine Angebote, deine beobachteten Spieler, einzelne Ligen und Vereine, Vereinslose oder das Ausland.' },
       { target: 'market-trend', title: 'Markttrend', text: 'Dein Sportdirektor schätzt, ob die Gehälter gerade steigen oder fallen. Mit einem schwachen Sportdirektor ist das eher Bauchgefühl. Auch die Gehaltsvorstellung fremder Spieler kennst du nur ungefähr – deine Scouts machen die Spanne enger, bei eigenen Spielern weißt du es genau.' },
       { target: 'market-filters', title: 'Filter und Sortierung', text: 'Position, Alter, Stärke, Nation und mehr. Stärke und Talent siehst du nur so genau, wie deine Scouts einen Spieler kennen – je mehr Punkte, desto sicherer die Einschätzung.' },
+      { target: 'market-filters', title: 'Junge Deutsche', text: 'Der Schnellfilter „Junge Deutsche“ zeigt die Spieler, die für die Pflichtplätze auf dem Spielbericht zählen. Gute sind rar und begehrt. Eigengewächse anderer Vereine kannst du im letzten Vertragsjahr erst nach dem Jahreswechsel ansprechen – bis dahin verhandelt nur ihr Ausbildungsverein.' },
       { target: 'market-list', title: 'Die Liste', text: '„Verhandelbar“ heißt: Du kannst jetzt bieten. Du siehst auch, wie viele andere Vereine schon ein Angebot abgegeben haben und ob deins gerade vorne liegt. Klick auf den Spieler, um ein Angebot zu machen.' },
       { title: 'Was zieht einen Spieler?', text: 'Nicht nur Geld: Rolle und Eiszeit, die Liga, deine Perspektive und wie gut er zu deiner Stadt passt. Junge Spieler gehen ungern eine Liga tiefer. Vereinslose warten nicht ewig – manche wechseln irgendwann ins Ausland.' },
     ],
@@ -185,6 +186,7 @@ export const PAGE_GUIDES: PageGuide[] = [
     id: 'youth.academy', tab: 'youth', sub: 'academy', group: 'Nachwuchs', title: 'Nachwuchs: Akademie',
     steps: [
       { target: 'page-banner', title: 'Akademie', text: 'Hier stellst du die Hebel ein. Alles kostet laufend Geld und wirkt über Jahre.' },
+      { target: 'yo-standard', title: 'Mindeststandard der Liga', text: 'Die oberen beiden Ligen verlangen eine feste Ausstattung der Akademie. Nur wer sie erfüllt, bekommt jeden Sommer einen neuen Jahrgang und darf offene Pflichtplätze am Spieltag mit Nachwuchsspielern auffüllen – je besser deine U20, desto besser sind diese Spieler. Als Aufsteiger hast du eine Saison Zeit.' },
       { target: 'yo-build', title: 'Bauten', text: 'Weitere Eisflächen bringen mehr Basis-Teams und damit mehr Auswahl, ein Internat holt Talente von außerhalb, das Leistungszentrum hilft der Entwicklung. Gebaut wird bis zum nächsten Saisonstart, bezahlt über eine Rate.' },
       { target: 'yo-ops', title: 'Betrieb', text: 'Wohnraum, Ausrüstung und Übungsleiter. Für jedes Team sollte ein Übungsleiter da sein, sonst leidet die Entwicklung und mehr Jugendliche hören auf.' },
       { target: 'yo-staff', title: 'Trainer und Scouts', text: 'Nachwuchstrainer und Jugendscouts stellst du im Staff ein. Der Beste übernimmt die U20.' },
@@ -211,6 +213,7 @@ export const PAGE_GUIDES: PageGuide[] = [
       { target: 'lu-captain', title: 'Kapitän', text: 'Ein Leader als Kapitän hält die Kabine zusammen und zieht seine Reihe mit.' },
       { target: 'lu-icetime', title: 'Eiszeit', text: 'Wie die Eiszeit auf die Reihen verteilt wird. Viel Eiszeit für die Besten bringt Qualität, kostet aber Kraft – bei dichtem Spielplan besser verteilen.' },
       { target: 'lu-auto', title: 'Automatisch', text: 'Keine Lust auf Puzzle? Ein Klick, und die Aufstellung wird nach Stärke gebaut. Deine Taktik und Regeln bleiben dabei erhalten. Achte nur auf die Ausländerlizenzen: Zu viele Importspieler im Aufgebot sperren den Spieltag.' },
+      { target: 'lu-rules', title: 'Pflichtplätze für junge Deutsche', text: 'In den oberen beiden Ligen sind auf dem Spielbericht Plätze für junge deutsche Feldspieler vorbehalten – die Zähler zeigen, wie viele du besetzt hast. Das Kürzel am Namen (U21, U23) zeigt, wer zählt; die Sanduhr heißt: nächste Saison zu alt. Fehlt jemand, sperrt dich niemand aus: Der Co-Trainer stellt am Spieltag junge Spieler von der Tribüne auf oder holt Nachwuchs aus der Akademie. Geht beides nicht, spielst du mit drei Reihen – das kostet Kraft.' },
     ],
   },
   // ——— Taktik ———

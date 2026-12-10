@@ -11,7 +11,11 @@ import { playDays, simulateMatch, matchInputFor } from '@ehm/core';
 // dass ein abgeschalteter Baustein das Verhalten der Fallback-Version liefert (K-18)
 if (process.env.EHM_PARAMS) LAB.applyParams(JSON.parse(process.env.EHM_PARAMS));
 
-const h = (x: unknown) => createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0, 16);
+// EHM_FP_SCHEMA: Schemaversion, mit der die Welten in den Fingerabdruck eingehen – für den Vergleich mit einer Basis vor einem
+// Schemawechsel (K-18: Version 33, Fallback-Basis 32; das Verhalten ist gleich, nur die Versionsnummer im Spielstand nicht)
+const fpSchema = process.env.EHM_FP_SCHEMA ? Number(process.env.EHM_FP_SCHEMA) : null;
+const norm = (x: unknown) => (fpSchema !== null && x && typeof x === 'object' && 'schemaVersion' in x ? { ...x, schemaVersion: fpSchema } : x);
+const h = (x: unknown) => createHash('sha256').update(JSON.stringify(norm(x))).digest('hex').slice(0, 16);
 
 const only = process.argv[2];
 if (only !== 'manager') {

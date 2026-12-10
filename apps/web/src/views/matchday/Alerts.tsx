@@ -1,5 +1,5 @@
 import type { Fixture } from '@ehm/schema';
-import { lineupQuestion, shortageFor, SHORTAGE, isTemp } from '@ehm/core';
+import { lineupQuestion, shortageFor, SHORTAGE, isTemp, youngRuleFor, rulesOf, k18, fillStrength, toDisplay1 } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { PlayerName } from '../../ui.tsx';
 import { Sheet } from '../../components/Sheet.tsx';
@@ -40,7 +40,9 @@ export function Alerts({ issues, askClosed, setAskClosed, stuck, next, paused, r
       )}
       {stuck.length > 0 && issues.length === 0 && next && (() => {
         const sh = shortageFor(world, club.id, next);
-        const [lo, hi] = SHORTAGE.TEMP_STRENGTH[club.investments?.youth ?? 'normal'];
+        // K-18 1i: mit Auffüllen aus der Akademie kommt die Stärke aus der eigenen U20
+        const fs = k18('FILL') ? toDisplay1(fillStrength(world, club).skater) : null;
+        const [lo, hi] = fs !== null ? [Math.round(fs - 0.3), Math.round(fs + 0.3)] : SHORTAGE.TEMP_STRENGTH[club.investments?.youth ?? 'normal'];
         const real = sh.temps.filter((p) => !isTemp(p.id));
         const fake = sh.temps.filter((p) => isTemp(p.id));
         return (
@@ -50,6 +52,20 @@ export function Alerts({ issues, askClosed, setAskClosed, stuck, next, paused, r
             {real.length > 0 && <> Aus der U20 helfen aus: {real.map((p, i) => <span key={p.id}>{i ? ', ' : ''}<PlayerName p={p} /> ({p.position})</span>)}.</>}
             {fake.length > 0 && ` ${fake.length === 1 ? 'Ein Nachwuchsspieler hilft' : `${fake.length} Nachwuchsspieler helfen`} aus (${fake.map((p) => p.position).join(', ')}; Stärke ${lo}–${hi}).`}
             {' '}Verstärkung gibt es im Kader › Markt.
+          </div>
+        );
+      })()}
+      {next && issues.length === 0 && rulesOf(world, club.id).young && (() => {
+        // K-18: Pflichtplätze junger Deutscher – Hinweis, was am Spieltag passiert (nie gesperrt)
+        const y = youngRuleFor(world, club.id, next);
+        if (!y.threeLines && !y.temps.length && !y.swaps.length) return null;
+        const n = y.kinds.empty;
+        return (
+          <div className="alert" data-tip="Auf dem Spielbericht sind Plätze für junge Deutsche vorbehalten. Zuerst spielen eigene Spieler mit Vertrag, dann Hochgezogene, dann Nachwuchsspieler aus der Akademie (nur dieses Spiel, wenn die Akademie den Mindeststandard erfüllt).">
+            {y.threeLines && `Am Spieltag ${n === 1 ? 'fehlt 1 Pflichtplatz' : `fehlen ${n} Pflichtplätze`} für junge Deutsche – du spielst mit 3 Reihen.`}
+            {y.swaps.length > 0 && <>Pflichtplätze: Der Co-Trainer stellt {y.swaps.map((s, i) => <span key={s.in}>{i ? ', ' : ''}{byId.get(s.in) ? <PlayerName p={byId.get(s.in)!} /> : 'einen jungen Spieler'}</span>)} für {y.swaps.length === 1 ? 'einen älteren Spieler' : 'ältere Spieler'} auf. </>}
+            {y.temps.length > 0 && `${y.temps.length === 1 ? 'Ein Pflichtplatz wird' : `${y.temps.length} Pflichtplätze werden`} mit Nachwuchsspielern aus der Akademie aufgefüllt (${y.temps.map((p) => p.position).join(', ')}).`}
+            {' '}Unter „Reihen“ siehst du die Zähler.
           </div>
         );
       })()}

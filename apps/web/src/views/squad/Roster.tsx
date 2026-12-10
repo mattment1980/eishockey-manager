@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
 import { useSubPage } from '../../guide.tsx';
 import type { Player } from '@ehm/schema';
-import { overall, toDisplay, ageOn, offenseRating, defenseRating, perkCost, effectiveRating, talentStars, ovrChange, devFactors, youthOf, ROLE_LABEL, compOf, rulesOf } from '@ehm/core';
+import { overall, toDisplay, ageOn, offenseRating, defenseRating, perkCost, effectiveRating, talentStars, ovrChange, devFactors, youthOf, ROLE_LABEL, compOf, rulesOf, firstTalkUntil, formatDate } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { PlayerName, useUi } from '../../ui.tsx';
-import { RatingBadge, EffectiveBadge, FitnessBar } from '../../components/Badges.tsx';
+import { RatingBadge, EffectiveBadge, FitnessBar, YoungTag } from '../../components/Badges.tsx';
 import { Talent } from '../../components/Talent.tsx';
 import { Scouting } from './Scouting.tsx';
 import { Market } from './Market.tsx';
@@ -135,7 +135,7 @@ function RosterList() {
                     <Avatar p={p} />
                     <span className={`pos pos-${p.position}`}>{p.position}</span>
                     <div className="roster-main">
-                      <strong>{p.number !== undefined && <span className="jersey" data-tip="Rückennummer">{p.number}</span>}<PlayerName p={p} /> <Talent view={{ stars: talentStars(p.hidden.potential) }} compact /></strong>
+                      <strong>{p.number !== undefined && <span className="jersey" data-tip="Rückennummer">{p.number}</span>}<PlayerName p={p} /> <Talent view={{ stars: talentStars(p.hidden.potential) }} compact />{club && <YoungTag p={p} world={world} clubId={club.id} />}{firstTalkUntil(world, p) && <span className="tag dim" data-tip={`Erstverhandlungsrecht: Bis ${formatDate(firstTalkUntil(world, p)!)} darfst nur du mit deinem Eigengewächs über einen neuen Vertrag sprechen – danach auch andere Vereine.`}>Erstverhandlung</span>}</strong>
                       <small className="muted">
                         {ageOn(p.birthDate, world.date)} J · {p.nationalities.join('/')}
                         {!p.nationalities.includes('DE') && <span className="tag" data-tip="Importspieler: belegt eine Ausländerlizenz">Import</span>}

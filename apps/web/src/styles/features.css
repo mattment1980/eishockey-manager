@@ -163,6 +163,13 @@
 .slot-swap option { color: var(--text); background: var(--panel); }
 .grip { color: var(--muted); cursor: grab; touch-action: none; padding: 2px 4px; font-size: 1rem; line-height: 1; }
 .imp { color: var(--warn); font-size: 0.8rem; }
+/* K-18: Kennzeichen junger Deutscher (Pflichtplätze) und Zähler in der Aufstellung */
+.tag.young-tag { background: color-mix(in srgb, var(--good) 18%, transparent); color: #b8f3dc; font-weight: 600; }
+.tag.young-tag.last { background: color-mix(in srgb, var(--warn) 20%, transparent); color: #fde6b0; }
+.rule-counters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.rule-counter { padding: 2px 10px; border: 1px solid var(--line); font-size: 0.85rem; }
+.rule-counter.ok { border-color: color-mix(in srgb, var(--good) 60%, transparent); }
+.rule-counter.bad { border-color: var(--warn); color: var(--warn); }
 .offpos { font-size: 0.65rem; font-weight: 800; color: var(--warn); border: 1px solid color-mix(in srgb, var(--warn) 50%, transparent); border-radius: 0; padding: 0 4px; }
 .bench-item { cursor: grab; user-select: none; }
 .bench-item .pos { display: inline-block; margin-right: 2px; }

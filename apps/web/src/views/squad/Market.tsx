@@ -3,7 +3,7 @@ import type { Player } from '@ehm/schema';
 import { marketPlayers, marketInfo, playerView, ageOn, formatDate, availability, regionOf, perceivedDemand, marketTrendWords, REGIONS, REGION_LABEL, type Region, compOf, leaguesByLevel, leagueShort } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { KnowledgeDots } from '../../components/KnowledgeDots.tsx';
-import { OverallBadge, viewSortValue as sortValue } from '../../components/Badges.tsx';
+import { OverallBadge, viewSortValue as sortValue, YoungTag } from '../../components/Badges.tsx';
 import { Crest } from '../../components/Crest.tsx';
 import { PlayerName, useUi } from '../../ui.tsx';
 import { NATION_LABEL } from '../../labels.ts';
@@ -16,7 +16,8 @@ import type { PlayerFilter } from '../../components/PlayerFilters.tsx';
 /** Aktuelle Filterung als Suchauftrag (Z-4) */
 function searchFromFilter(f: PlayerFilter): Partial<Search> {
   return {
-    positions: f.positions, origin: f.origin, ageMax: f.ageMax, overallMin: f.overallMin,
+    // K-18: „Junge Deutsche“ als Suchauftrag = Inländer bis 22
+    positions: f.positions, origin: f.origin === 'young' ? 'domestic' : f.origin, ageMax: f.origin === 'young' ? Math.min(f.ageMax, 22) : f.ageMax, overallMin: f.overallMin,
     attrs: f.attrs.filter((a) => a.min).slice(0, 2).map((a) => ({ key: a.key.startsWith('g.') ? a.key.slice(2) : a.key, min: a.min })),
     maxSalary: f.maxSalary,
   };
@@ -194,7 +195,7 @@ export function Market() {
             <li key={p.id} onClick={() => openPlayer(p.id)} className={ok ? '' : 'locked'}>
               <span className={`pos pos-${p.position}`}>{p.position}</span>
               <div className="roster-main">
-                <strong><PlayerName p={p} />{st?.watch.includes(p.id) ? <span data-tip="Wird von deinen Scouts beobachtet"> 👁</span> : ''}</strong>
+                <strong><PlayerName p={p} />{st?.watch.includes(p.id) ? <span data-tip="Wird von deinen Scouts beobachtet"> 👁</span> : ''}<YoungTag p={p} world={world} clubId={clubId} /></strong>
                 <small className="muted">
                   {ageOn(p.birthDate, world.date)} J · {NATION_LABEL[p.nationalities[0]] ?? p.nationalities[0]} · {status}
                   {ok ? <span className="tag pos" data-tip="Du kannst jetzt ein Angebot machen">verhandelbar</span>

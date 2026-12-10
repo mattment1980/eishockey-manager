@@ -92,7 +92,8 @@ if (mode === 'params') {
   const k18Off = args.includes('--k18-aus');
   const umbau = args.includes('--umbau') || k18Off;
   if (k18Off && save) { console.log('--k18-aus und --save schließen sich aus.'); process.exit(1); }
-  const fpEnv = k18Off ? `EHM_PARAMS='{"K18.ON":false}' ` : '';
+  // Schemaversion der Fallback-Basis (vor K-18: 32) – der Spielstand trägt seit K-18 die 33, das Verhalten muss gleich sein
+  const fpEnv = k18Off ? `EHM_PARAMS='{"K18.ON":false}' EHM_FP_SCHEMA=32 ` : '';
   const fpBase = k18Off ? new URL('./fingerprint-basis-vor-k18.txt', import.meta.url) : FP_BASE;
   run('Typecheck', 'pnpm -s typecheck');
   run('Alle Tests', 'pnpm -s test');
