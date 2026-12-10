@@ -315,7 +315,7 @@ function aiRound(world: World): World {
 }
 
 /** Versprechen des menschlichen Vereins monatlich prüfen. */
-function checkPromises(world: World): World {
+export function checkContractPromises(world: World): World {
   let w = world;
   for (const club of w.clubs.filter(isHuman)) {
     const plan = club.matchplan;
@@ -326,7 +326,9 @@ function checkPromises(world: World): World {
     let cred = credibilityOf(w, club.id);
     const newsItems: News[] = [];
     const players = w.players.map((p) => {
-      if (p.contract?.clubId !== club.id || !p.contract.promises.length) return p;
+      if (!contractedTo(p, club.id) || !p.contract.promises.length) return p;
+      // K-18 Stufe 2 (E1, Matthias 10.12.): Versprechen ruhen, solange der Spieler per Förderlizenz beim Partner spielt
+      if (p.loan) return p;
       const promises = p.contract.promises.map((pr) => {
         if (pr.type === 'playoffs' || pr.status === 'broken') return pr;
         const kept = pr.type === 'top6F' ? top6.has(p.id) : pr.type === 'top4D' ? top4.has(p.id) : pr.type === 'pp1' ? pp1.has(p.id) : plan.goalies[0] === p.id;
@@ -355,7 +357,7 @@ export function marketTick(world: World, prevDate: string): World {
   world = leadPoints(world, (id) => { const p = payrollOf(world, id); return p.players + p.perks + p.staff; });
   let w = world;
   // P-08: Gehaltsmarkt monatlich (Preise, Forderungen, Abgang ins Ausland) statt Knappheitsfenster und wöchentlichem Zufallsabgang
-  if (monthKey(prevDate) !== monthKey(w.date)) w = aiSurplusSpend(aiCostCuts(aiRescueMonth(leadMonth(checkPromises(salaryMarketMonth(w))))));
+  if (monthKey(prevDate) !== monthKey(w.date)) w = aiSurplusSpend(aiCostCuts(aiRescueMonth(leadMonth(checkContractPromises(salaryMarketMonth(w))))));
   if (daysBetween(w.market.lastAiRun, w.date) >= 7) w = aiRound(w);
   w = decide(w);
   return w;
@@ -368,7 +370,7 @@ export function marketTick(world: World, prevDate: string): World {
 export function marketDay(world: World, prevDate: string): World {
   world = leadPoints(world, (id) => { const p = payrollOf(world, id); return p.players + p.perks + p.staff; });
   let w = world;
-  if (monthKey(prevDate) !== monthKey(w.date)) w = aiSurplusSpend(aiCostCuts(aiRescueMonth(leadMonth(checkPromises(salaryMarketMonth(w))))));
+  if (monthKey(prevDate) !== monthKey(w.date)) w = aiSurplusSpend(aiCostCuts(aiRescueMonth(leadMonth(checkContractPromises(salaryMarketMonth(w))))));
   if (mondayOf(w.date) === w.date && w.market.lastAiRun !== w.date) w = aiRound(w);
   return decide(w);
 }

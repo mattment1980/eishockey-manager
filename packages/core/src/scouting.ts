@@ -5,7 +5,7 @@ import { daysBetween, hash01 } from './calendar.ts';
 import { overall, toDisplay, talentStars } from './ratings.ts';
 import type { MatchResult } from './engine/types.ts';
 import { S, DIRECTOR } from './config/scouting.ts';
-import { staffOfClub, clubOf, contractedTo } from './update.ts';
+import { staffOfClub, clubOf, contractedTo, playsFor } from './update.ts';
 
 /**
  * Scouting: Kenntnis je Spieler aus Sicht eines Vereins (0–400 Punkte → Stufe 1–4).
@@ -65,8 +65,8 @@ export function updateScouting(world: World, newDate: string, results: { home: s
   for (const [clubId, st0] of Object.entries(world.scouting)) {
     const st: ScoutingState = { ...st0, knowledge: { ...st0.knowledge }, watch: [...st0.watch], leagues: [...(st0.leagues ?? [])], bank: { ...st0.bank }, lastUpdate: newDate };
     const add = (id: string, pts: number) => { st.knowledge[id] = Math.min(400, (st.knowledge[id] ?? 0) + pts); };
-    // eigene Spieler immer vollständig bekannt
-    for (const p of world.players) if (p.contract?.clubId === clubId) st.knowledge[p.id] = S.OWN;
+    // eigene Spieler immer vollständig bekannt – auch aufgenommene Förderspieler, solange sie hier spielen (K-18 E1, Matthias 10.12.)
+    for (const p of world.players) if (contractedTo(p, clubId) || playsFor(p, clubId)) st.knowledge[p.id] = S.OWN;
     // Spiele gegen den Verein
     for (const r of results) {
       if (r.home !== clubId && r.away !== clubId) continue;
@@ -152,8 +152,8 @@ function estimateError(world: World, viewerId: string, player: Player, key: stri
   return u * 2 * sigma;
 }
 
-/** Eigener Spieler (Vertrag) oder eigener Nachwuchs (U17/U20, Kandidaten, temporär hochgezogen – S-28): genau bekannt */
-export const knownOwn = (player: Player, viewerId: string) => player.contract?.clubId === viewerId || player.youthClub === viewerId;
+/** Eigener Spieler (Vertrag oder Förderspieler, der hier spielt – K-18 E1) oder eigener Nachwuchs (U17/U20, Kandidaten, temporär hochgezogen – S-28): genau bekannt */
+export const knownOwn = (player: Player, viewerId: string) => contractedTo(player, viewerId) || playsFor(player, viewerId) || player.youthClub === viewerId;
 
 /** Schätzung eines Werts (intern) aus Sicht eines Vereins: genau bei Stufe 4 bzw. eigenen Spielern, sonst mit Schätzfehler */
 export function estimateOf(world: World, viewerId: string, player: Player, key: string, value: number): number {
@@ -225,7 +225,7 @@ export function formatView(v: AttrView): string {
  */
 export function aiPerceived(world: World, clubId: string, p: Player): number {
   const ov = overall(p);
-  if (p.contract?.clubId === clubId) return ov;
+  if (contractedTo(p, clubId) || playsFor(p, clubId)) return ov;
   const d = directorOf(world, clubId);
   // P-09 E16: zuständig sind Scouts und Sportdirektor (der Bessere zählt); ohne beide die Grundgenauigkeit
   const blur = knowledgeSd(world, clubId, 'player') * 1.7;
@@ -236,6 +236,6 @@ export function aiPerceived(world: World, clubId: string, p: Player): number {
 
 /** P-09 E13/E16: Potenzial, wie ein Verein es sieht – eigene Spieler und Talente exakt, fremde unscharf nach Scouts und Sportdirektor */
 export function seenPotential(world: World, clubId: string, p: Player): number {
-  if (p.contract?.clubId === clubId || p.youthClub === clubId) return p.hidden.potential;
+  if (contractedTo(p, clubId) || playsFor(p, clubId) || p.youthClub === clubId) return p.hidden.potential;
   return estimate(world, clubId, 'player', `pot:${p.id}`, p.hidden.potential);
 }

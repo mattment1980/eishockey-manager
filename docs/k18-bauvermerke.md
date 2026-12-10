@@ -231,7 +231,7 @@ Stand der Einordnung: `k18-stufe2` @ `8ab2aeb` (Zeilen vor dem Umbau). Erfasst: 
 - **Helfer** (`core/update.ts`): Vertrag `contractedTo(x, clubId)` (Spieler und Staff, Typprüfung), `contractClubId(x)`, `contractSquadOf` (= `rosterOf`); Einsatz `playsFor(p, clubId)`, `playClubId(p)`, `squadOf`. Alle V-Stellen sagen jetzt `contractedTo`/`contractSquadOf`, alle E-Stellen `playsFor`/`squadOf`.
 - **V½ umgesetzt:** Monatsbuch-Aufteilung (`costSplits`) und Geldlage der KI (`aiMoneyTight`) rechnen das Gehalt mit Anteil wie `payrollOf`; die Marktrunde zählt die Anteile der laufenden Saison zu den zugesagten Gehältern. Freigabe über der Kadergrenze zählt die Mindestbesetzung ohne abgegebene Förderspieler.
 - **E umgesetzt:** Trainingslager, Einsatz Angeschlagener (`setInjuryPlay`), Star der Pressekonferenz, Stammplatz-Rang der Kooperations-KI (gegen den Einsatzkader, auch aufgenommene Förderspieler), Simlab-Messung zum Saisonstart.
-- **? offen (Matthias):** Versprechen eines Förderspielers (`checkPromises`); Wissen des Partners über Förderspieler (`scouting.ts`, 4 Stellen). Bis zur Entscheidung unverändert und in der Erlaubt-Liste des Wächters.
+- **? entschieden (Matthias 10.12., 20:05):** (1a) Versprechen im Vertrag ruhen, solange der Spieler per Förderlizenz beim Partner spielt (`checkContractPromises`). (2b) Der Partner kennt einen aufgenommenen Förderspieler wie einen eigenen, solange er bei ihm spielt (Wissen, wahrgenommene Stärke, Potenzial; `scouting.ts`). Das Wissen bleibt nach der Rückkehr im Scouting-Stand des Partners stehen. Erlaubt-Liste des Wächters damit leer.
 - **Wächter:** `tests/einsatzverein.test.ts` – kein direkter Vergleich und kein `rosterOf` in `core`/`data` außer `update.ts` und der Erlaubt-Liste. **Test** mit einem verliehenen Spieler über Spieltag und Trainingswoche: `tests/k18stufe2.test.ts` (Abschnitt E1).
 
 **Einordnung:** V = Vertragsverein richtig · V½ = Vertragsverein, Gehalt mit Anteil des Partners · E = Einsatzverein nötig · ? = unklar (Matthias).
@@ -300,7 +300,7 @@ Stand der Einordnung: `k18-stufe2` @ `8ab2aeb` (Zeilen vor dem Umbau). Erfasst: 
 | `core/src/market/ai.ts:218` | `yBonus` | V | eigene Spieler am Markt = Vertragsverein. |
 | `core/src/market/ai.ts:225` | `yBonus` | V | eigene Spieler am Markt = Vertragsverein. |
 | `core/src/market/ai.ts:227` | `yBonus` | V | eigene Spieler am Markt = Vertragsverein. |
-| `core/src/market/ai.ts:326` | `checkPromises` | ? | Versprechen im Vertrag (Eiszeit/Rolle/Playoffs) eines Förderspielers: Wo werden sie gemessen? |
+| `core/src/market/ai.ts:326` | `checkPromises` | V | Vertragsverein prüft; während der Förderlizenz ruhen die Versprechen (Entscheidung 1a). |
 | `core/src/market/offers.ts:53` | `availability` | V | Erstverhandlungsrecht/Verhandlungsfenster gegen den Vertragsverein. |
 | `core/src/market/offers.ts:54` | `availability` | V | Erstverhandlungsrecht/Verhandlungsfenster gegen den Vertragsverein. |
 | `core/src/market/offers.ts:60` | `marketPlayers` | V | Markt. |
@@ -332,13 +332,13 @@ Stand der Einordnung: `k18-stufe2` @ `8ab2aeb` (Zeilen vor dem Umbau). Erfasst: 
 | `core/src/restructuring.ts:98` | `offerTermination` | V | Sanierung (Verträge). |
 | `core/src/restructuring.ts:130` | `aiRestructure` | V | Sanierung (Verträge). |
 | `core/src/scouting.ts:35` | `scoutsOf` | V | Staff hat keine Förderlizenz – Staff-Vertrag ist immer der Verein, für den er arbeitet. |
-| `core/src/scouting.ts:69` | `add` | ? | Wissen über eigene Spieler: Kennt auch der Partner seine Förderspieler genau? |
+| `core/src/scouting.ts:69` | `add` | V+E | Vertragsverein und Einsatzverein kennen ihn genau (Entscheidung 2b). |
 | `core/src/scouting.ts:88` | `region` | V | Scouting fremder Spieler (anderer Vertragsverein). |
 | `core/src/scouting.ts:90` | `region` | V | Scouting fremder Spieler (anderer Vertragsverein). |
 | `core/src/scouting.ts:97` | `region` | V | Scouting fremder Spieler (anderer Vertragsverein). |
-| `core/src/scouting.ts:156` | `knownOwn` | ? | wie scouting add – eigene Spieler sind bekannt; gilt das für aufgenommene Förderspieler? |
-| `core/src/scouting.ts:228` | `aiPerceived` | ? | wie knownOwn (KI-Sicht). |
-| `core/src/scouting.ts:239` | `seenPotential` | ? | wie knownOwn (Potenzial). |
+| `core/src/scouting.ts:156` | `knownOwn` | V+E | Vertragsverein und Einsatzverein kennen ihn genau (Entscheidung 2b). |
+| `core/src/scouting.ts:228` | `aiPerceived` | V+E | Vertragsverein und Einsatzverein kennen ihn genau (Entscheidung 2b). |
+| `core/src/scouting.ts:239` | `seenPotential` | V+E | Vertragsverein und Einsatzverein kennen ihn genau (Entscheidung 2b). |
 | `core/src/sponsors/people.ts:8` | `businessManager` | V | Staff hat keine Förderlizenz – Staff-Vertrag ist immer der Verein, für den er arbeitet. |
 | `core/src/sponsors/people.ts:14` | `sponsorManager` | V | Staff hat keine Förderlizenz – Staff-Vertrag ist immer der Verein, für den er arbeitet. |
 | `core/src/staff.ts:83` | `hireStaff` | V | Staff hat keine Förderlizenz – Staff-Vertrag ist immer der Verein, für den er arbeitet. |

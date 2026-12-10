@@ -18,9 +18,6 @@ const files = (d: string): string[] => readdirSync(d).flatMap((f) => (statSync(j
 /** Erlaubte direkte Stellen: Datei → Anzahl, mit Begründung */
 const ALLOWED: Record<string, { n: number; why: string }> = {
   'packages/core/src/update.ts': { n: 99, why: 'die Helfer selbst' },
-  // Entscheidung Matthias offen (E1, 10.12.2026): Wissen des Partners über Förderspieler, Versprechen eines Förderspielers
-  'packages/core/src/scouting.ts': { n: 4, why: 'E1 ?-Fall 2: Kennt der Partner Förderspieler wie eigene?' },
-  'packages/core/src/market/ai.ts': { n: 1, why: 'E1 ?-Fall 1: Versprechen im Vertrag eines Förderspielers' },
 };
 
 describe('Vertragsverein oder Einsatzverein (E1)', () => {

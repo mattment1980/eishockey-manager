@@ -4,6 +4,7 @@ import {
   feeAmount, feeDue, feeFor, sign, levelOfClub, rosterOf, squadOf, playClubId, clubOf, updateClub, updatePlayer, overall, K18, K18_STAGE2, addDays, seasonAge,
   loanEligible, sendOnLoan, recallLoan, recallProblem, recallFreeUntil, longOutYoung, loanDay, trackLoans, coopSeasonChange, aiCoopRound, aiAssignLoans, coopDown,
   offerCoop, answerCoop, payrollOf, rosterCount, bestStrength, playDays, playDay, runTraining, mondayOf, compOf, pairKey, posGroup,
+  checkContractPromises, knownOwn, aiPerceived, seenPotential, updateScouting,
 } from '@ehm/core';
 import { NO_PERKS, OffseasonSchema } from '@ehm/schema';
 import type { Coop, Offer, Player, World } from '@ehm/schema';
@@ -303,5 +304,36 @@ describe('E1: Förderspieler über einen Spieltag und eine Trainingswoche', () =
     const hard = (w: World) => updateClub(updateClub(w, partner.id, (c) => ({ ...c, training: { ...c.training, plan: plan('hard'), keep: true } })), up.id, (c) => ({ ...c, training: { ...c.training, plan: plan('recovery'), keep: true } }));
     expect(cond(runTraining(hard(loaned), monday))).toEqual(cond(runTraining(hard(asPartner), monday)));
     expect(cond(runTraining(hard(atHome), monday))).not.toEqual(cond(runTraining(hard(loaned), monday)));
+  });
+});
+
+describe('E1-Entscheidungen (Matthias 10.12.): Versprechen ruhen, Partner kennt Förderspieler', () => {
+  const season = base.season;
+  const up = clubsOf(base, 1)[0], partner = clubsOf(base, 2)[0];
+  const start = updateClub(base, up.id, (c) => ({ ...c, controller: { type: 'human' as const }, coop: { partnerId: partner.id, fromSeason: season, untilSeason: season, years: 1, minCount: 1, minStrength: 0, ice: 'none' as const, sentIds: [], strikes: 0 } }));
+  const p0 = rosterOf(start, up.id).filter((p) => loanEligible(start, p, up.id) && p.position !== 'G').sort((a, b) => overall(a) - overall(b))[0];
+  const promised = updatePlayer(start, p0.id, (x) => ({ ...x, contract: { ...x.contract!, promises: [{ type: 'top6F' as const, status: 'ok' as const, strikes: 0 }] } }));
+
+  it('Versprechen ruhen während der Förderlizenz, ohne Förderlizenz wird geprüft', () => {
+    const loaned = sendOnLoan(promised, up.id, p0.id).world;
+    const pr = (w: World) => w.players.find((x) => x.id === p0.id)!.contract!.promises[0];
+    let a = loaned, b = promised;
+    for (let i = 0; i < 3; i++) { a = checkContractPromises(a); b = checkContractPromises(b); }
+    expect(pr(a)).toMatchObject({ status: 'ok', strikes: 0 });
+    // zu Hause (nicht in den ersten zwei Reihen) wäre es gebrochen
+    const plan = clubOf(b, up.id)!.matchplan!;
+    if (!plan.forwardLines.slice(0, 2).flat().includes(p0.id)) expect(pr(b).status).toBe('broken');
+  });
+  it('Partner kennt aufgenommene Förderspieler wie eigene, solange sie bei ihm spielen', () => {
+    const w = sendOnLoan(start, up.id, p0.id).world;
+    const p = w.players.find((x) => x.id === p0.id)!;
+    expect(knownOwn(p, partner.id)).toBe(true);
+    expect(aiPerceived(w, partner.id, p)).toBe(overall(p));
+    expect(seenPotential(w, partner.id, p)).toBe(p.hidden.potential);
+    const sc = updateScouting(w, w.date, []);
+    if (sc.scouting[partner.id]) expect(sc.scouting[partner.id].knowledge[p.id]).toBe(400);
+    // ohne Förderlizenz: nicht mehr wie ein eigener
+    const back = updatePlayer(w, p0.id, (x) => { const { loan: _l, ...rest } = x; return rest as Player; });
+    expect(knownOwn(back.players.find((x) => x.id === p0.id)!, partner.id)).toBe(false);
   });
 });
