@@ -39,10 +39,13 @@ const REGISTER: Record<string, [number, number]> = {
   'apps/web/src/views/offseason/ExitTalks.tsx': [2, 0],
   'apps/web/src/views/squad/Market.tsx': [8, 0],
   'apps/web/src/views/squad/Planner.tsx': [5, 0],
+  'apps/web/src/views/squad/Roster.tsx': [1, 0],
   'apps/web/src/views/squad/Scouting.tsx': [4, 0],
   'apps/web/src/views/staff/StaffView.tsx': [3, 0],
   'apps/web/src/views/workshop/PlayerEditor.tsx': [4, 0],
+  'apps/web/src/views/youth/Coop.tsx': [0, 1],
   'packages/core/src/academy.ts': [2, 0],
+  'packages/core/src/academyYield.ts': [0, 1],
   'packages/core/src/agents.ts': [2, 0],
   'packages/core/src/awards.ts': [2, 0],
   'packages/core/src/board.ts': [1, 0],
@@ -95,7 +98,7 @@ const REGISTER: Record<string, [number, number]> = {
   'packages/data/src/generator.ts': [4, 4],
   'packages/data/src/io.ts': [2, 0],
   'packages/data/src/lab/policy.ts': [3, 0],
-  'packages/data/src/lab/run.ts': [10, 1],
+  'packages/data/src/lab/run.ts': [11, 2],
   'packages/data/src/transition.ts': [22, 4],
 };
 

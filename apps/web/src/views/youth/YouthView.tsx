@@ -18,11 +18,12 @@ import { DevArrow } from '../../components/DevArrow.tsx';
 import { Avatar } from '../../components/Avatar.tsx';
 import { euro } from '../../labels.ts';
 import { ApproachCard, TopTalents } from './Poach.tsx';
+import { CoopPage } from './Coop.tsx';
 
-type Sub = 'overview' | 'teams' | 'roster' | 'academy' | 'talents';
+type Sub = 'overview' | 'teams' | 'roster' | 'academy' | 'talents' | 'coop';
 const BANNER: Record<Sub, [string, string]> = {
   overview: ['youth/tab-uebersicht', 'Nachwuchs'], teams: ['youth/tab-teams', 'Tabellen'], roster: ['youth/tab-kader', 'Kader U17 / U20'],
-  academy: ['youth/tab-akademie', 'Akademie'], talents: ['youth/tab-talente', 'Talente'],
+  academy: ['youth/tab-akademie', 'Akademie'], talents: ['youth/tab-talente', 'Talente'], coop: ['youth/tab-akademie', 'Kooperation'],
 };
 const fmt1 = (v: number) => v.toFixed(1).replace('.', ',');
 const k = (v: number) => euro(Math.round(v / 1000) * 1000);
@@ -38,8 +39,8 @@ export function YouthView({ go }: { go: (t: Tab) => void }) {
     <div className="stack">
       <PageBanner img={img} title={title} sub={club.name} help={`youth.${sub}`} />
       <div className="tabs">
-        {([['overview', 'Übersicht'], ['teams', 'Tabellen'], ['roster', 'Kader'], ['academy', 'Akademie'], ['talents', 'Talente']] as [Sub, string][]).map(([id, l]) => (
-          <button key={id} className={sub === id ? 'on' : ''} onClick={() => setSub(id)}>{l}{id === 'talents' && planning ? <span className="badge-dot" data-tip="Kaderplanung im Sommer offen">!</span> : null}</button>
+        {([['overview', 'Übersicht'], ['teams', 'Tabellen'], ['roster', 'Kader'], ['academy', 'Akademie'], ['talents', 'Talente'], ...(k18('COOP') ? [['coop', 'Kooperation']] : [])] as [Sub, string][]).map(([id, l]) => (
+          <button key={id} className={sub === id ? 'on' : ''} onClick={() => setSub(id)}>{l}{id === 'talents' && planning ? <span className="badge-dot" data-tip="Kaderplanung im Sommer offen">!</span> : null}{id === 'coop' && club.coopOffers?.length ? <span className="badge-dot" data-tip="Kooperationsangebot offen">!</span> : null}</button>
         ))}
       </div>
       {sub === 'overview' && <Overview go={go} setSub={setSub} />}
@@ -47,6 +48,7 @@ export function YouthView({ go }: { go: (t: Tab) => void }) {
       {sub === 'roster' && <YouthRoster />}
       {sub === 'academy' && <Academy go={go} />}
       {sub === 'talents' && <><Planning /><TopTalents /></>}
+      {sub === 'coop' && <CoopPage />}
     </div>
   );
 }

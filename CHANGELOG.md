@@ -4,6 +4,16 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 10.12.2026 **Eigene Jugend (K-18 Stufe 2)** (Zweig `k18-stufe2` auf `k18-stufe1`, **noch nicht online**; Entscheidungen Projekt `k18-stufe2-entscheidungen.md`, Bauvermerke `docs/k18-bauvermerke.md` Abschnitt Stufe 2):
+  - **Schalter** `COOP`, `FEE`, `YIELD_UP` (aus), `YIELD_DOWN` (aus); alle aus und Strafe 0 = Stufe 1 (`pnpm check:full --k18-stufe1`, Fingerabdruck `scripts/fingerprint-basis-k18-stufe1.txt`); `--k18-aus` weiter gleich dem Fallback.
+  - **Einsatzverein:** `Player.loan`, Helfer `playClubId`/`squadOf` neben `rosterOf`; Register aller Stellen mit Vertragsverein `tests/einsatzverein.test.ts`.
+  - **Ausbildungsentschädigung:** einmalig beim ersten Wechsel eines Eigengewächses unter Vertrag beim Ausbildungsverein bis U23; Tabelle nach Alter und Stärke, gestaffelt nach Liga des neuen Vereins; Vereinslose frei.
+  - **Kooperation und Förderlizenz:** Abschluss in der Sommerpause für die nächste Saison (KI-Runden bei Saisonbilanz und Urlaubsbeginn), ein Partner je Richtung, höchstens 4 deutsche U23; Partner zahlt die Hälfte des Gehalts; zählen beim Partner für die Pflichtplätze, beim Stammverein nicht auf die Kadergrenze, nicht im Saisonziel; Rückruf mit Sperrfrist und Vorlauf, nach Playoff-Beginn nur bei langem Ausfall; Eiszeit-Zusage nach tatsächlichen Einsätzen; Entwicklung über beide Vereine; alle Förderlizenzen enden zum Saisonwechsel.
+  - **Geld:** Strafe unter dem Mindeststandard je Liga 300 / 100 T€ (Startwerte); Ertragsrechnung der Akademie (`academyYield`), Ausbau/Abbau nach Ertrag hinter Schaltern (aus).
+  - **Oberfläche:** Nachwuchs › Kooperation (Angebote, Partner, Abgeben/Zurückrufen), Förderspieler im Kader, Entschädigung im Vertragsangebot, Seiten-Tour. Reihen und Spieltag nutzen den Einsatzkader.
+  - **Simlab:** Kennzahlen der Stufe 2 in „K-18 Jugend“ (Kooperationen, geschickt/zugesagt, Rückrufe auch im September, gebrochene Zusagen, Strafen, Entschädigung je Liga, Ertrag/Kosten der Akademie). `SCHEMA_VERSION` 34.
+  - **Offen (Matthias):** Ertragsrechnung und `YIELD_UP`, Höhe der Strafe, neue Meldungsarten; Messung 8 × 15 und Langzeitlauf; Auftrag E1 (Architektur-Review 5) vor dem Merge.
+
 - 10.12.2026 **U23-Regel und Jugendökonomie (K-18 Stufe 1)** (Zweig `k18-stufe1`, **noch nicht online**; Regeln `docs/u23-regel.md`, Entscheidungen und Messwerte `docs/k18-bauvermerke.md`; Rücksprungpunkt davor `main` @ `7239de8` = T-08 online; abgeschaltet über `K18.ON = false`):
   - **Schalter** (`config/k18.ts`): Hauptschalter `ON` und je Baustein `RULE`, `STANDARD`, `FILL`, `THREE_LINES_COST`, `SEASON_AGE`, `LEAVE`, `FIRST_TALK`, `AI_PLAN`. `pnpm check:full --k18-aus`: Fingerabdruck gleich der Version vor K-18; `npx tsx scripts/k18-schalter.ts`: jeder Schalter einzeln aus und an ohne Abbruch.
   - **Regel:** Pflichtplätze für deutsche Feldspieler auf dem Spielbericht – Liga 1: 3 U23 (einer darf U24 sein), Liga 2: 3 U23, davon 2 U21, Liga 3 keine; nach Jahrgang. Eine Prüfung für Ausländer und U23/U21 an allen Stellen (`core/u23.ts`, `lineupRules.ts`), günstigster Tausch in der automatischen Aufstellung, nie gesperrt.

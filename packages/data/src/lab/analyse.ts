@@ -221,6 +221,7 @@ function k18Rows(basis: Run[]): (string | number | null)[][] {
     start: { leagues: Record<number, LgK>; world: Record<string, number | null> };
     games: Record<number, { games: number; three: number; contract: number; up: number; temp: number; empty: number }>;
     after: { keep: Record<number, number>; clubsNow: Record<number, number>; expiring: Record<number, { n: number; stay: number; other: number }>; stage2: Record<number, number> };
+    s2?: Record<number, Record<string, number>>;
   };
   const all = basis.flatMap((r) => r.data.map((s) => (s as unknown as { k18?: K }).k18)).filter((k): k is K => !!k);
   if (!all.length) return [];
@@ -267,6 +268,23 @@ function k18Rows(basis: Run[]): (string | number | null)[][] {
   info('Vereinslose deutsche U22/U23 (Stau nach Alter)', '', 'alle Ligen', wAvg('freeU23'));
   info('Spieler in der Welt', '', 'alle Ligen', wAvg('players'));
   info('Übernommene mit 20/21: noch unter Vertrag', '%', 'alle Ligen', (100 * wAvg('taken2021Club')) / wAvg('taken2021'));
+  // K-18 Stufe 2 (Messplan „Vor dem Bau“ 3): Kooperationen je Liga des abgebenden Vereins, Entschädigung je Liga des neuen Vereins
+  const s2 = all.map((k) => k.s2).filter((x): x is Record<number, Record<string, number>> => !!x);
+  if (s2.length) {
+    const sum = (lv: number, key: string) => s2.reduce((t, x) => t + (x[lv]?.[key] ?? 0), 0);
+    for (const lv of [1, 2, 3]) {
+      const n = sum(lv, 'n'), per = s2.length;
+      if (lv < 3) {
+        info('Kooperationen je Saison (abgebender Verein)', '', `Liga ${lv}`, n / per, `davon eine Liga tiefer ${n ? Math.round((100 * sum(lv, 'gap1')) / n) : 0} %, Laufzeit Ø ${n ? (sum(lv, 'years') / n).toFixed(1) : '–'}`);
+        info('Förderspieler geschickt gegen zugesagt', '%', `Liga ${lv}`, sum(lv, 'promised') ? (100 * sum(lv, 'sent')) / sum(lv, 'promised') : NaN, `${(sum(lv, 'sent') / per).toFixed(1)} geschickt je Saison`);
+        info('Rückrufe je Saison', '', `Liga ${lv}`, sum(lv, 'recalls') / per, `davon im September ${(sum(lv, 'recallsSep') / per).toFixed(1)}`);
+        info('Gebrochene Eiszeit-Zusagen je Saison', '', `Liga ${lv}`, sum(lv, 'strikes') / per);
+        info('Vereine mit Strafe unter dem Mindeststandard', '', `Liga ${lv}`, sum(lv, 'penalty') / per);
+      }
+      info('Ausbildungsentschädigung (neuer Verein in dieser Liga)', 'T€', `Liga ${lv}`, sum(lv, 'feeSum') / per / 1000, `${(sum(lv, 'fees') / per).toFixed(1)} Wechsel je Saison`);
+      info('Akademie: Ertrag gegen Kosten (Median, Gewinnschwelle = 1)', '', `Liga ${lv}`, s2.reduce((t, x) => t + (x[lv]?.yieldMed ?? 0), 0) / per);
+    }
+  }
   // Wechsel über/unter den Mindeststandard: Veränderung der Zahl von Saison zu Saison je Welt
   for (const lv of [1, 2]) {
     let moves = 0, n = 0;

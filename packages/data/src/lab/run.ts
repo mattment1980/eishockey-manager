@@ -5,6 +5,7 @@
  */
 import { advanceOffseason, offseasonPhase } from '../offseason.ts';
 import { generateWorld } from '../generator.ts';
+import { standardPenalty, academyYield } from '@ehm/core';
 import { youngRuleFor, rulesOf, belowYouthLicence, fillStrength, ruleStrength, autoMatchplan, lineupOptions, planCheck, youngClass, seasonAge, homeNation, rosterOf, dressedSkaterIds,
   playDay, CONFIG, youthBelowMinimum, revenueOf, patronWealth, totalSeats, loanRates, venueUpkeep, OFFSEASON_PHASES, levelOfClub, teamStrength, toDisplay1, overall, ageOn, payrollOf, compOfLeague, regularTableOf, clubOf } from '@ehm/core';
 import type { World } from '@ehm/schema';
@@ -28,6 +29,8 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
   if (opts.setup) w = opts.setup(w);
   const dayOpts = opts.play ? { play: opts.play } : undefined;
   const levels = [1, 2, 3];
+  // K-18 Stufe 2: Spieler, deren Entschädigung schon gezählt ist
+  const feeSeen = new Set<string>();
   const clubsOf = (x: World, lv: number) => x.clubs.filter((c) => c.matchplan && levelOfClub(x, c.id) === lv);
 
   const out = { mode: 'basis', seed, seasons, strategies: {}, names: {} as Record<string, string>, data: [] as unknown[] };
@@ -194,6 +197,8 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
     // K-18: Eigengewächse im letzten Vertragsjahr beim Ausbildungsverein (Abschlüsse beim Ausbildungsverein) und Eskalationen zum Saisonende
     const k18Expiring = w.players.filter((p) => p.contract && !p.youth && p.youthClub === p.contract.clubId && p.contract.untilSeason === w.season && p.position !== 'G').map((p) => ({ id: p.id, club: p.contract!.clubId, lv: levelOfClub(w, p.contract!.clubId), ext: p.nextContract?.clubId === p.contract!.clubId }));
     const k18Stage = Object.fromEntries(levels.map((lv) => [lv, clubsOf(w, lv).filter((c) => (c.lead?.stage ?? 0) >= 2).length]));
+    // K-18 Stufe 2: Kooperationen, Förderlizenzen, Entschädigung, Ertrag der Akademie zum Saisonende
+    const k18S2 = k18Stage2End(w, levels, feeSeen);
     const k18Contracted = new Set(w.players.filter((p) => p.contract).map((p) => p.id));
     const snap = new Map(w.players.map((p) => [p.id, { club: p.contract?.clubId, lv: p.contract ? levelOfClub(w, p.contract.clubId) : 0, str: toDisplay1(overall(p)), age: ageOn(p.birthDate, `${w.season + 1}-08-01`) }]));
     const newsBefore = new Set(w.market.news.map((n) => n.date + n.text));
@@ -250,11 +255,46 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
       expiring: Object.fromEntries(levels.map((lv) => { const xs = k18Expiring.filter((x) => x.lv === lv); const byId = new Map(w.players.map((p) => [p.id, p])); return [lv, { n: xs.length, stay: xs.filter((x) => byId.get(x.id)?.contract?.clubId === x.club).length, other: xs.filter((x) => { const c = byId.get(x.id)?.contract?.clubId; return !!c && c !== x.club; }).length }]; })),
       stage2: k18Stage,
     };
-    out.data.push({ season: seasonNo, leagues, clubs: clubsOut, venueOrders, priceIndex, restructuring: restr, events, moves, faStart, levelAfter, k18: { start: k18Start, games: k18Games, after: k18After } });
+    out.data.push({ season: seasonNo, leagues, clubs: clubsOut, venueOrders, priceIndex, restructuring: restr, events, moves, faStart, levelAfter, k18: { start: k18Start, games: k18Games, after: k18After, s2: k18S2 } });
     onSeason?.(out as unknown as LabRun, s + 1, Math.round((Date.now() - t0) / 1000));
   }
   return out as unknown as LabRun;
 
+}
+
+/**
+ * K-18 Stufe 2 zum Saisonende (Messplan `k18-stufe2-entscheidungen.md`, „Vor dem Bau“ 3): je Ligaebene des abgebenden Vereins Kooperationen
+ * nach Abstand (1/2 Ligen) und Laufzeit, geschickte gegen zugesagte Förderspieler, Rückrufe (davon im September), gebrochene Zusagen;
+ * Entschädigungen der Saison nach Liga des neuen Vereins; Ertrag/Kosten der Akademie (Median) und Vereine mit Strafe unter dem Standard.
+ */
+function k18Stage2End(w: World, levels: number[], feeSeen: Set<string>) {
+  const clubsOf = (lv: number) => w.clubs.filter((c) => c.matchplan && levelOfClub(w, c.id) === lv);
+  const coops: Record<number, Record<string, number>> = {};
+  for (const lv of levels) {
+    const C = { n: 0, gap1: 0, gap2: 0, years: 0, sent: 0, promised: 0, recalls: 0, recallsSep: 0, strikes: 0, loansEnd: 0, yieldMed: 0, penalty: 0, fees: 0, feeSum: 0 };
+    const cs = clubsOf(lv);
+    for (const c of cs) {
+      const co = c.coop && c.coop.fromSeason <= w.season && w.season <= c.coop.untilSeason ? c.coop : null;
+      if (co) {
+        C.n++; const gap = levelOfClub(w, co.partnerId) - lv; if (gap === 1) C.gap1++; else C.gap2++;
+        C.years += co.untilSeason - co.fromSeason + 1; C.sent += co.sentIds.length; C.promised += co.minCount; C.strikes += co.strikes;
+        C.recalls += co.recalls?.length ?? 0; C.recallsSep += (co.recalls ?? []).filter((d) => d.slice(5, 7) === '09').length;
+      }
+      C.loansEnd += rosterOf(w, c.id).filter((p) => p.loan).length;
+      C.penalty += standardPenalty(w, c) > 0 ? 1 : 0;
+    }
+    const ratios = cs.map((c) => academyYield(w, c).ratio).sort((a, b) => a - b);
+    C.yieldMed = ratios[ratios.length >> 1] ?? 0;
+    coops[lv] = C;
+  }
+  for (const p of w.players) {
+    if (!p.feePaid || feeSeen.has(p.id)) continue;
+    feeSeen.add(p.id);
+    const id = p.nextContract?.clubId ?? p.contract?.clubId;
+    const lv = id ? levelOfClub(w, id) : 0;
+    if (coops[lv]) { coops[lv].fees++; coops[lv].feeSum += p.feePaid; }
+  }
+  return coops;
 }
 
 /**

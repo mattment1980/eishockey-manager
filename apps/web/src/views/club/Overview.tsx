@@ -49,7 +49,7 @@ export function Overview({ go }: { go: (t: Tab) => void }) {
 }
 
 function ClubOverview({ go }: { go: (t: Tab) => void }) {
-  const { world, club, players, byId, clubById } = useStore();
+  const { world, club, roster: players, byId, clubById } = useStore();
   const ranking = useMemo(
     // Rang der Kaderstärke innerhalb der eigenen Liga (Vereine ohne Spielbetrieb zählen nicht)
     () => world.clubs.filter((c) => c.matchplan && c.leagueId === club?.leagueId).map((c) => ({ c, s: teamStrength(c.matchplan!, byId) })).sort((a, b) => b.s - a.s),

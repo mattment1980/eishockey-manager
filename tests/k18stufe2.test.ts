@@ -65,7 +65,7 @@ describe('Ausbildungsentschädigung (5a/5b)', () => {
     expect(feeDue(w, { ...p, contract: null }, other.id)).toBeNull();
     // schon einmal gewechselt: Vertrag bei einem dritten Verein bzw. Entschädigung schon gezahlt
     expect(feeDue(w, { ...p, contract: { ...p.contract!, clubId: second.id } }, other.id)).toBeNull();
-    expect(feeDue(w, { ...p, feePaid: true }, other.id)).toBeNull();
+    expect(feeDue(w, { ...p, feePaid: 10_000 }, other.id)).toBeNull();
     // kein Eigengewächs
     expect(feeDue(w, { ...p, youthClub: null }, other.id)).toBeNull();
     // U23 zählt in der ersten Saison des neuen Vertrags (Saisonalter): 22 ja, 23 nein
@@ -80,7 +80,7 @@ describe('Ausbildungsentschädigung (5a/5b)', () => {
     expect(balance(after, other.id)).toBe(balance(w, other.id) - fee);
     expect(balance(after, home.id)).toBe(balance(w, home.id) + fee);
     const q = after.players.find((x) => x.id === p.id)!;
-    expect(q.feePaid).toBe(true);
+    expect(q.feePaid).toBe(fee);
     expect(q.nextContract?.clubId).toBe(other.id);
     expect(feeDue(after, q, second.id, w.season + 1)).toBeNull();
     // Verlängerung beim Ausbildungsverein: nichts

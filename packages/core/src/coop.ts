@@ -190,7 +190,7 @@ export function offerCoop(world: World, clubId: string, partnerId: string, t: Co
     return { world: addNews(w, myNews(w.date, `Kooperationsangebot von ${clubOf(w, clubId)!.name}: ${terms.minCount} Förderspieler ab Stärke ${terms.minStrength.toFixed(1)}, ${terms.years} ${terms.years === 1 ? 'Saison' : 'Saisons'}, Eiszeit: ${ICE_LABEL[terms.ice]}.`, 'youth.big')), reply: 'Angebot verschickt' };
   }
   const v = coopValueForPartner(world, partnerId, clubId, terms, nextSeason(world));
-  if (v < 0) return { world, reply: `${partner.name} lehnt ab – die Bedingungen lohnen sich für den Verein nicht.` };
+  if (v < 0) { const reply = `${partner.name} lehnt ab – die Bedingungen lohnen sich für den Verein nicht.`; return { world: addNews(world, myNews(world.date, `Kooperation: ${reply}`, 'youth')), reply }; }
   return { world: form(world, clubId, partnerId, terms), reply: `${partner.name} sagt zu.` };
 }
 
@@ -319,6 +319,7 @@ export function recallLoan(world: World, clubId: string, playerId: string): { wo
   if (bad) return { world, error: bad };
   const on = addDays(world.date, K18.COOP_RECALL_NOTICE);
   let w = updatePlayer(world, p.id, (x) => ({ ...x, loan: { ...x.loan!, recallOn: on } }));
+  w = updateClub(w, clubId, (c) => (c.coop ? { ...c, coop: { ...c.coop, recalls: [...(c.coop.recalls ?? []), world.date] } } : c));
   if (isHuman(clubOf(w, p.loan!.clubId))) w = addNews(w, myNews(w.date, `Rückruf: ${name(p)} kehrt in ${K18.COOP_RECALL_NOTICE} Tagen zu ${clubOf(w, clubId)!.name} zurück.`, 'youth'));
   return { world: w, reply: `${name(p)} kommt in ${K18.COOP_RECALL_NOTICE} Tagen zurück.` };
 }
@@ -446,7 +447,7 @@ export function coopSeasonChange(world: World, oldSeason: number): World {
       w = updateClub(w, c.id, (x) => { const { coop: _c, ...rest } = x; return rest as Club; });
       if (human.has(c.id) || (partner && human.has(partner.id))) w = addNews(w, myNews(w.date, `Kooperation ${c.name} – ${partner?.name ?? 'Partner'} beendet: ${reason}.`, 'youth'));
     } else if (ranOld) {
-      w = updateClub(w, c.id, (x) => ({ ...x, coop: { ...x.coop!, sentIds: [], strikes: 0 } }));
+      w = updateClub(w, c.id, (x) => ({ ...x, coop: { ...x.coop!, sentIds: [], strikes: 0, recalls: [] } }));
     }
   }
   return { ...w, clubs: w.clubs.map((c) => (c.coopOffers ? { ...c, coopOffers: [] } : c)) };

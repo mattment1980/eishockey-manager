@@ -151,6 +151,8 @@ export const CoopSchema = CoopTermsSchema.extend({
   sentIds: z.array(z.string()).default([]),
   /** gebrochene Eiszeit-Zusagen in der laufenden Saison */
   strikes: z.number().int().default(0),
+  /** angekündigte Rückrufe der laufenden Saison (Datum je Rückruf; Kennzahl „Rückrufe im September“) */
+  recalls: z.array(z.string()).optional(),
 });
 export type Coop = z.infer<typeof CoopSchema>;
 /** Angebot einer Kooperation an einen Manager-Verein (der Partner wählt) */

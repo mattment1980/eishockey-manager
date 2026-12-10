@@ -1,5 +1,6 @@
 import type { EquipmentLevel, Housing, YouthBreadth, YouthFocus } from '@ehm/schema';
 import type { BuildKind, ApproachChoice, PoachOffer } from '@ehm/core';
+import type { CoopTerms } from '@ehm/schema';
 import { commander, type Act } from './types.ts';
 
 /** Eingaben der Jugendarbeit (S-01): Akademie, Kaderplanung, Hochziehen */
@@ -24,6 +25,11 @@ export interface YouthActions {
   /** Abwerbung (S-01b): Entscheidung zu einer Anfrage, Angebot an ein Talent eines anderen Vereins */
   resolveApproach: (choice: ApproachChoice) => void;
   poachTalent: (playerId: string, offer: PoachOffer) => void;
+  /** K-18 Stufe 2: Kooperation anbieten bzw. beantworten, Förderspieler abgeben und zurückrufen */
+  offerCoop: (partnerId: string, terms: CoopTerms) => void;
+  answerCoop: (offerId: string, accept: boolean) => void;
+  sendOnLoan: (playerId: string) => void;
+  recallLoan: (playerId: string) => void;
 }
 
 export const youthActions = (act: Act): YouthActions => {
@@ -44,5 +50,9 @@ export const youthActions = (act: Act): YouthActions => {
     youthRecommend: cmd('recommend'),
     resolveApproach: cmd('resolveApproach'),
     poachTalent: cmd('poachTalent'),
+    offerCoop: cmd('offerCoop'),
+    answerCoop: cmd('answerCoop'),
+    sendOnLoan: cmd('sendOnLoan'),
+    recallLoan: cmd('recallLoan'),
   };
 };

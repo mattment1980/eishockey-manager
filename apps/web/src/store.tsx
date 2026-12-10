@@ -4,7 +4,7 @@ import type { OfferResponse } from '@ehm/core';
 import { exportWorldJson, importWorldJson, feedbackJson, ensureHumanYouth, runCommand, OUTDATED_SAVE, type FeedbackInfo } from '@ehm/data';
 import { commander, setCommandErrorSink, type Action, type SaveGame } from './store/types.ts';
 import { load, persist, fresh, withCompetition, withScouting, humanClubId, hasStoredTemplate, storeTemplate, readTemplate, loadDaySpeed, outdatedOnLoad } from './store/persistence.ts';
-import { addDays, daysBetween, clubOf, rosterOf } from '@ehm/core';
+import { addDays, daysBetween, clubOf, rosterOf, squadOf } from '@ehm/core';
 import { teamActions, type TeamActions } from './store/teamActions.ts';
 import { businessActions, type BusinessActions } from './store/businessActions.ts';
 import { summerActions, type SummerActions } from './store/summerActions.ts';
@@ -17,7 +17,10 @@ import { youthActions, type YouthActions } from './store/youthActions.ts';
 interface Store extends TeamActions, BusinessActions, SummerActions, YouthActions {
   world: World;
   club: Club | null;
+  /** Einsatzkader (wer für den Verein aufläuft; mit Förderlizenz ohne abgegebene, mit aufgenommenen Förderspielern) */
   players: Player[];
+  /** Vertragskader (Gehalt, Vertrag, Sommer; mit abgegebenen Förderspielern) */
+  roster: Player[];
   byId: Map<string, Player>;
   clubById: Map<string, Club>;
   /** Läuft gerade eine Simulation? */
@@ -154,7 +157,8 @@ function StoreInner({ initial, children }: { initial: SaveGame; children: ReactN
       clearCmdError: () => setCmdError(null),
       loadNotice,
       dismissLoadNotice: () => setLoadNotice(null),
-      players: club ? rosterOf(save.world, club.id) : [],
+      players: club ? squadOf(save.world, club.id) : [],
+      roster: club ? rosterOf(save.world, club.id) : [],
       chooseClub: (id) =>
         setSave((s) => ({
           ...s,

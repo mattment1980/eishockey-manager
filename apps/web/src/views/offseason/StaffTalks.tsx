@@ -56,7 +56,7 @@ export function StaffTalks() {
 
 /** Kaderplanung: Kapitän für die neue Saison wählen */
 export function CaptainChoice() {
-  const { world, club, players, chooseCaptain } = useStore();
+  const { world, club, roster: players, chooseCaptain } = useStore();
   if (!club) return null;
   // Spieler, die auch in der neuen Saison im Kader stehen (keine Torhüter)
   const stays = (p: Player) => p.position !== 'G' && (p.nextContract ? p.nextContract.clubId === club.id : (p.contract?.untilSeason ?? 0) > world.season);

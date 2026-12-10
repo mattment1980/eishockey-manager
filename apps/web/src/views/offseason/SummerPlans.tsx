@@ -11,7 +11,7 @@ const POS_ORDER: Record<string, number> = { G: 0, LD: 1, RD: 2, C: 3, LW: 4, RW:
 
 /** Kaderplanung: Sommerpläne für Gruppen und einzelne Spieler, dazu Positionsumschulungen */
 export function SummerPlans() {
-  const { world, club, players, setPlan, setGroupPlan, coachPlans } = useStore();
+  const { world, club, roster: players, setPlan, setGroupPlan, coachPlans } = useStore();
   if (!club) return null;
   const vacation = summerOf(world, club?.id).board.vacation;
   const roster = [...players].sort((a, b) => POS_ORDER[a.position] - POS_ORDER[b.position] || overall(b) - overall(a));

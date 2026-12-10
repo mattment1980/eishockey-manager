@@ -207,6 +207,16 @@ Stand 10.12.2026 · Zweig `k18-stufe2` (aufgesetzt auf `k18-stufe1` @ `7ef5d87`)
 - **Unsicherheit:** Marktpreis junger Deutscher bewegt sich mit K-18; Wechselquote geschätzt; Ertrag eines Ausbaus kommt erst nach 3–5 Jahren; zwei Saisons sind zu kurz (Eigengewächse wachsen erst nach). Größenordnung passt zu T-08 (26 / 16 / 6 T€).
 - **Folge:** Mit `YIELD_UP` an würde die KI über den Ertrag praktisch nie ausbauen – die Gewinnschwelle liegt eine Größenordnung entfernt (B1). Hebel laut Entscheidung: Kosten der Akademie senken (Ausbeute bleibt), erst nach Messung der Gewinnschwelle.
 
+## Baustein 7 – Oberfläche
+
+- Nachwuchs › **Kooperation** (`views/youth/Coop.tsx`): Angebote an den Verein, Partner nach unten (Stand, Angebot in der Sommerpause, Abgeben/Zurückrufen mit Begründung im Tooltip, Hinweis „bald zu stark“), Partner nach oben (aufgenommene Förderspieler, Zusage). Seiten-Tour `youth.coop`.
+- Store: `players` = Einsatzkader (`squadOf`), neu `roster` = Vertragskader (Sommerpläne, Kapitänswahl, Gehaltsübersicht). Kader zeigt Förderspieler und „Beim Kooperationspartner“, Zähler ohne abgegebene.
+- Vertragsangebot nennt die Ausbildungsentschädigung. Nur Build und Tour-Test geprüft, keine Bildschirmfotos.
+
+## Baustein 8 – Simlab
+
+- Kennzahlen der Stufe 2 in `run.ts` (`k18Stage2End`) und `analyse.ts`; Probelauf 1 × 2 ohne Fehler (`sim-ergebnisse/k18s2-probe`, nicht eingecheckt). Rückrufe und gezahlte Entschädigung werden dafür am Datensatz mitgeschrieben (`Coop.recalls`, `Player.feePaid` = Betrag).
+
 ## Strafe unter dem Mindeststandard
 
 - `K18.STANDARD_PENALTY` jetzt je Liga: **300 T€ (Liga 1), 100 T€ (Liga 2)** – Startwerte der Entscheidung, Eichung offen. `check:full --k18-stufe1` setzt beide auf 0.

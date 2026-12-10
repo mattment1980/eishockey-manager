@@ -201,6 +201,15 @@ export const PAGE_GUIDES: PageGuide[] = [
       { target: 'yo-top', title: 'Top-Talente der Liga', text: 'Die besten Nachwuchsspieler der anderen Vereine deiner Liga. Mit einem Angebot – Perspektive, Internatsplatz oder Fördergeld – kannst du einen in deinen Nachwuchs holen; sein Verein bekommt eine feste Ausbildungsentschädigung. Umgekehrt fragen größere Vereine auch bei deinen Besten an.' },
     ],
   },
+  {
+    id: 'youth.coop', tab: 'youth', sub: 'coop', group: 'Nachwuchs', title: 'Nachwuchs: Kooperation',
+    steps: [
+      { target: 'page-banner', title: 'Kooperation', text: 'Ein Partner eine oder zwei Ligen tiefer gibt euren jungen Deutschen Eiszeit. Sie bleiben bei euch unter Vertrag, spielen und trainieren aber dort – der Partner zahlt die Hälfte des Gehalts.' },
+      { target: 'coop-down', title: 'Partner nach unten', text: 'In der Sommerpause bietet ihr einem Verein eine Kooperation für die nächste Saison an: Laufzeit, wie viele Förderspieler ihr mindestens schickt, wie stark sie mindestens sind und ob ihnen Eiszeit zugesagt wird. Schickt ihr in einer Saison zu wenige, endet die Kooperation.' },
+      { target: 'coop-players', title: 'Abgeben und zurückrufen', text: 'Höchstens vier deutsche U23 gleichzeitig. Zurückrufen geht frühestens zwei Wochen nach der Abgabe, mit einer Woche Vorlauf – nach Beginn der Playoffs nur noch, wenn bei euch ein junger Pflichtspieler lange ausfällt. Zum Saisonwechsel kommen alle zurück.' },
+      { target: 'coop-up', title: 'Partner nach oben', text: 'Nehmt ihr Förderspieler auf, zählen sie bei euch für die U23-Pflichtplätze, aber nicht für das Saisonziel. Habt ihr Eiszeit zugesagt, müsst ihr sie auch spielen lassen – sonst leidet die Stimmung und die Kooperation kann enden.' },
+    ],
+  },
   // ——— Reihen ———
   {
     id: 'lineup', tab: 'lineup', group: 'Reihen und Taktik', title: 'Reihen',

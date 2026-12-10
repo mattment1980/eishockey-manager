@@ -112,8 +112,8 @@ export const PlayerSchema = z.object({
   loan: LoanSchema.optional(),
   /** Partner, bei dem der Spieler in dieser Saison per Förderlizenz gespielt hat (Entwicklung: Eiszeit über beide Vereine, Saisonbewertung) */
   loanedTo: z.object({ clubId: z.string(), season: z.number().int() }).optional(),
-  /** Ausbildungsentschädigung (K-18 Stufe 2, 5a) wurde für diesen Spieler schon gezahlt – sie fällt nur beim ersten Wechsel an */
-  feePaid: z.boolean().optional(),
+  /** Ausbildungsentschädigung (K-18 Stufe 2, 5a), die für diesen Spieler schon gezahlt wurde (€) – sie fällt nur beim ersten Wechsel an */
+  feePaid: z.number().optional(),
   /** Vorvertrag für die kommende Saison (bei anderem oder eigenem Verein) */
   nextContract: ContractSchema.nullable().default(null),
   dev: PlayerDevSchema.default({}),

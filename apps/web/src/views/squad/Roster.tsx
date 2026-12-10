@@ -64,7 +64,8 @@ function skillList(p: Player): { label: string; value: number }[] {
 }
 
 function RosterList() {
-  const { players, world, club, clubById } = useStore();
+  const { players, roster, world, club, clubById } = useStore();
+  const away = roster.filter((p) => p.loan);
   const { openPlayer } = useUi();
   const setSel = (p: Player) => openPlayer(p.id);
   const [sort, setSort] = useState<Sort>('overall');
@@ -103,7 +104,7 @@ function RosterList() {
   return (
     <div className="stack">
       <div className="row-between">
-        <h2>Kader <span className="muted small">{players.length}/{rulesOf(world, club?.id ?? '').maxRoster}</span></h2>
+        <h2>Kader <span className="muted small" data-tip="Spieler unter Vertrag (ohne abgegebene Förderspieler) / Kadergrenze">{roster.length - away.length}/{rulesOf(world, club?.id ?? '').maxRoster}</span></h2>
         <select className="select" value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sortierung" data-tour="roster-sort">
           <option value="overall">nach Stärke</option>
           <option value="current">nach aktueller Stärke</option>
@@ -121,6 +122,13 @@ function RosterList() {
           <button key={id} className={view === id ? 'on' : ''} onClick={() => setView(id)}>{l}</button>
         ))}
       </div>
+      {away.length > 0 && (
+        <section className="card" data-tour="roster-loans">
+          <h3 className="card-title">Beim Kooperationspartner</h3>
+          <p className="muted small">Förderspieler spielen und trainieren beim Partner, bleiben aber bei euch unter Vertrag. Abgeben und zurückrufen unter Nachwuchs › Kooperation.</p>
+          <ul className="plain">{away.map((p) => <li key={p.id}><PlayerName p={p} pos /> <span className="muted small">bei {clubById.get(p.loan!.clubId)?.name ?? '–'}{p.loan!.recallOn ? ` · kommt zurück am ${formatDate(p.loan!.recallOn)}` : ''}</span></li>)}</ul>
+        </section>
+      )}
       {GROUPS.map((g, gi) => {
         const list = players.filter((p) => g.pos.includes(p.position)).sort((a, b) => key(b) - key(a));
         const goalies = g.title === 'Tor';
@@ -140,6 +148,7 @@ function RosterList() {
                         {ageOn(p.birthDate, world.date)} J · {p.nationalities.join('/')}
                         {!p.nationalities.includes('DE') && <span className="tag" data-tip="Importspieler: belegt eine Ausländerlizenz">Import</span>}
                         {!inLineup.has(p.id) && <span className="tag dim" data-tip="Nicht im Spieltagskader">Tribüne</span>}
+                        {p.loan && <span className="tag" data-tip={`Förderlizenz: unter Vertrag bei ${clubById.get(p.contract?.clubId ?? '')?.name ?? '–'}, spielt bei euch`}>Förderspieler</span>}
                         {statusTag(p)}
                         {p.contract?.promises.some((x) => x.status !== 'ok') && <span className="tag neg" data-tip="Ein Versprechen ist gefährdet oder gebrochen">Versprechen</span>}
                         {p.traits.slice(0, 1).map((t) => <span key={t.id} className={`tag ${TRAIT_LABEL[t.id].tone}`} data-tip={TRAIT_LABEL[t.id].text}>{TRAIT_LABEL[t.id].name}</span>)}

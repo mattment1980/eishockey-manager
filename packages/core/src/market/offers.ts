@@ -252,7 +252,7 @@ export function sign(world: World, offer: Offer): World {
   // K-18 Stufe 2 (5a): Ausbildungsentschädigung beim ersten Wechsel weg vom Ausbildungsverein
   const due = feeDue(world, p, offer.clubId, offer.forSeason);
   // G-08: kein doppeltes Gesicht im neuen Kader
-  const pf = due ? { ...fitFace(world, offer.clubId, p), feePaid: true } : fitFace(world, offer.clubId, p);
+  const pf = due ? { ...fitFace(world, offer.clubId, p), feePaid: due.amount } : fitFace(world, offer.clubId, p);
   // K-18 Stufe 2: Wechsel ab sofort beendet eine Förderlizenz
   const players = world.players.map((x) => (x.id !== p.id ? x : immediate ? { ...withoutLoan(pf), contract, nextContract: null } : { ...pf, nextContract: contract }));
   let market: Market = {
