@@ -35,10 +35,10 @@ import { healInjuries, coverInjuries, coverLineup, coverPlan, gameInjuries, matc
 import { leagueOf, regularTable } from './standings.ts';
 import { compOf, fixturesOfClub, seasonRunning, rulesOf } from './leagues.ts';
 import { sanitizePlan } from './lineup.ts';
-import { applyShortage, applyYoungRule, isTemp, type YoungFill } from './shortage.ts';
+import { applyShortage, applyYoungRule, isTemp, isFillTemp, type YoungFill } from './shortage.ts';
 import { k18 } from './config/k18.ts';
 import { fillStrength, belowYouthLicence } from './youthStandard.ts';
-import { ruleContext, coverCheck } from './lineupRules.ts';
+import { ruleContext, coverCheck, planCheck } from './lineupRules.ts';
 import { prepareNextDay, needed } from './competition.ts';
 import { addDays } from './calendar.ts';
 import { mondayOf } from './week.ts';
@@ -169,7 +169,10 @@ function shortageNews(world: World, f: Fixture, input: MatchInput): News[] {
     if (!temps.length && !three) continue;
     const opp = world.clubs.find((c) => c.id === (t.clubId === f.home ? f.away : f.home))?.shortName ?? '';
     const parts = [three ? 'nur drei Sturmreihen' : '', temps.length ? `${temps.length === 1 ? 'ein Nachwuchsspieler hilft' : `${temps.length} Nachwuchsspieler helfen`} aus (${temps.map((p) => `${p.firstName[0]}. ${p.lastName}, ${p.position}`).join('; ')})` : ''].filter(Boolean);
-    out.push(myNews(f.date, `Personalnot gegen ${opp}: ${parts.join(', ')}.`, 'lineup.cover'));
+    // K-18: sind es nur Pflichtplätze für junge Deutsche (Auffüllen aus der Akademie bzw. leere Plätze), heißt die Meldung auch so
+    const fills = temps.filter((p) => isFillTemp(p.id)).length;
+    const youngOnly = fills === temps.length && (fills > 0 || (three && !!rulesOf(world, club.id).young && (planCheck(world, club.id)?.missing ?? 0) > 0));
+    out.push(myNews(f.date, `${youngOnly ? 'Pflichtplätze für junge Deutsche' : 'Personalnot'} gegen ${opp}: ${parts.join(', ')}.`, 'lineup.cover'));
   }
   return out;
 }
