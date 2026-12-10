@@ -428,12 +428,29 @@ export function loanDay(world: World, date: string): World {
 // ── Saisonwechsel ────────────────────────────────────────────────────────
 
 /**
+ * Saisonende (vor dem Saisonwechsel mit Vertragsende, Rücktritten und Kaderauffüllung): alle Förderlizenzen enden, die Spieler stehen wieder
+ * im Kader des Stammvereins; Aufstellungen von Stammverein und Partner werden neu gebaut. `loanedTo` bleibt bis `coopSeasonChange`
+ * (Saisonstatistik). T-10 Stufe B (Fehler): Endeten die Förderlizenzen erst nach dem Saisonwechsel, zählte der Stammverein beim Auffüllen
+ * seine verliehenen Spieler mit, die Aufstellung ließ sich nicht bauen und die alte blieb mit abgewanderten Spielern stehen (Abbruch).
+ */
+export function endLoansAtSeasonEnd(world: World): World {
+  if (!world.players.some((p) => p.loan)) return world;
+  const touched = new Set<string>();
+  for (const p of world.players) if (p.loan) { touched.add(p.loan.clubId); if (p.contract) touched.add(p.contract.clubId); }
+  let w: World = { ...world, players: world.players.map((p) => { if (!p.loan) return p; const { loan: _l, ...rest } = p; return rest as Player; }) };
+  for (const id of touched) if (clubOf(w, id)) w = refreshLineup(w, id);
+  return w;
+}
+
+/**
  * Saisonwechsel (nach Auf-/Abstieg): alle Förderlizenzen enden; eine Kooperation endet, wenn ihre Laufzeit vorbei ist, die Mindestzahl
  * nicht geschickt wurde, die Eiszeit-Zusage zu oft gebrochen wurde, der Partner nicht mehr existiert (Insolvenz) oder der Abstand der
  * Ligen nicht mehr passt. `oldSeason` = abgelaufene Saison.
  */
 export function coopSeasonChange(world: World, oldSeason: number): World {
-  let w: World = { ...world, players: world.players.map((p) => { if (!p.loan && !p.loanedTo) return p; const { loan: _l, loanedTo: _t, ...rest } = p; return rest as Player; }) };
+  // Förderlizenzen sind schon vor dem Saisonwechsel beendet (`endLoansAtSeasonEnd`); hier nur noch die Kennzeichnung für die Saisonstatistik
+  let w: World = endLoansAtSeasonEnd(world);
+  w = { ...w, players: w.players.map((p) => { if (!p.loanedTo) return p; const { loanedTo: _t, ...rest } = p; return rest as Player; }) };
   if (!k18('COOP')) return w;
   const human = humanClubIds(w);
   for (const c of w.clubs) {

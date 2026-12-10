@@ -4,6 +4,8 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 10.12.2026 **T-10 Stufe B und C, zwei Fehler beim Ende der Förderlizenz** (Zweig `k18-stufe2`, noch nicht online; Bericht `docs/t10-haltepunkt2.md`): Förderlizenzen enden jetzt vor dem Saisonwechsel (`endLoansAtSeasonEnd`), Aufstellungen von Stammverein und Partner werden neu gebaut – vorher blieben Aufstellungen mit abgewanderten Spielern stehen (Abbruch im Welt-Lauf, Saison 4 bzw. 6). Test in `tests/k18stufe2.test.ts`. Mit Stufe-2-Schaltern aus Fingerabdruck gleich Stufe 1. Mess-Skripte `scripts/t10-stufeb.ts` (Sonden am Standbild) und `scripts/t10-fehlersuche.ts`.
+
 - 10.12.2026 **Vertrags- oder Einsatzverein (E1, Architektur-Review 5)** (Zweig `k18-stufe2`, noch nicht online): alle 143 Stellen mit `contract.clubId`-Vergleich oder `rosterOf` in `core`/`data` eingeordnet (Tabelle `docs/k18-bauvermerke.md`) und auf benannte Helfer umgestellt (`contractedTo`/`contractSquadOf` bzw. `playsFor`/`squadOf`); Gehalt mit Anteil auch in Monatsbuch-Aufteilung, KI-Geldlage und Marktbudget; Trainingslager, Einsatz Angeschlagener und Pressekonferenz am Einsatzverein. Wächter-Test `tests/einsatzverein.test.ts`, Test mit verliehenem Spieler über Spieltag und Trainingswoche. Mit allen Stufe-2-Schaltern aus Fingerabdruck gleich Stufe 1. Entscheidungen Matthias: Versprechen ruhen während der Förderlizenz; der Partner kennt Förderspieler wie eigene, solange sie bei ihm spielen.
 
 - 10.12.2026 **Eigene Jugend (K-18 Stufe 2)** (Zweig `k18-stufe2` auf `k18-stufe1`, **noch nicht online**; Entscheidungen Projekt `k18-stufe2-entscheidungen.md`, Bauvermerke `docs/k18-bauvermerke.md` Abschnitt Stufe 2):

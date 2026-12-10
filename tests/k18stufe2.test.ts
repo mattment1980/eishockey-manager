@@ -4,7 +4,7 @@ import {
   feeAmount, feeDue, feeFor, sign, levelOfClub, rosterOf, squadOf, playClubId, clubOf, updateClub, updatePlayer, overall, K18, K18_STAGE2, addDays, seasonAge,
   loanEligible, sendOnLoan, recallLoan, recallProblem, recallFreeUntil, longOutYoung, loanDay, trackLoans, coopSeasonChange, aiCoopRound, aiAssignLoans, coopDown,
   offerCoop, answerCoop, payrollOf, rosterCount, bestStrength, playDays, playDay, runTraining, mondayOf, compOf, pairKey, posGroup,
-  checkContractPromises, knownOwn, aiPerceived, seenPotential, updateScouting, aboveLeagueCap, fansChange,
+  checkContractPromises, knownOwn, aiPerceived, seenPotential, updateScouting, aboveLeagueCap, fansChange, endLoansAtSeasonEnd,
 } from '@ehm/core';
 import { NO_PERKS, OffseasonSchema } from '@ehm/schema';
 import type { Coop, Offer, Player, World } from '@ehm/schema';
@@ -204,6 +204,21 @@ describe('Kooperation und Förderlizenz (COOP)', () => {
     expect(next.players.some((p) => p.loan || p.loanedTo)).toBe(false);
     expect(clubOf(next, up1.id)!.coop).toBeUndefined();
     expect(clubOf(next, up1b.id)!.coop).toMatchObject({ partnerId: downs[1].id, sentIds: [], strikes: 0 });
+  });
+  it('T-10 Stufe B (Fehler): Saisonende beendet Förderlizenzen vor dem Saisonwechsel, Aufstellungen beider Vereine nur aus dem eigenen Kader', () => {
+    let w = withCoop(midSeason, up1.id, downs[0].id, { minCount: 1, untilSeason: season + 1 });
+    const p = eligible(w, up1.id);
+    w = sendOnLoan(w, up1.id, p.id).world;
+    // Partner stellt den Förderspieler auf; Stammverein hat ihn nicht mehr in der Aufstellung
+    const planIds = (x: World, id: string) => { const m = clubOf(x, id)!.matchplan!; return [...m.forwardLines.flat(), ...m.defensePairs.flat(), ...m.goalies]; };
+    const ended = endLoansAtSeasonEnd(w);
+    expect(ended.players.find((x) => x.id === p.id)!.loan).toBeUndefined();
+    expect(ended.players.find((x) => x.id === p.id)!.loanedTo).toEqual({ clubId: downs[0].id, season }); // Saisonstatistik bis coopSeasonChange
+    for (const id of [up1.id, downs[0].id]) {
+      const squad = new Set(squadOf(ended, id).map((x) => x.id));
+      expect(planIds(ended, id).every((x) => squad.has(x))).toBe(true);
+    }
+    expect(planIds(ended, downs[0].id)).not.toContain(p.id);
   });
   it('KI-Runde im Sommer: ein Partner je Richtung, ein bis zwei Ligen tiefer, gültige Bedingungen', () => {
     const w0 = { ...base, offseason: OffseasonSchema.parse({ phase: 1 }) };
