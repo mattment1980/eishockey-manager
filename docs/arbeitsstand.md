@@ -8,4 +8,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
-| Claude-Chat „K-18 Stufe 1“ (Cloud) | Spiellogik | K-18 | Lauf 8 × 15 auf `k18-stufe1` (gewürfelt) und Klärung der Befunde Stufe 2 mit Matthias; kein Deploy | `k18-stufe1` | 10.12.2026 10:20 |
+| Claude-Chat „K-18 Stufe 2“ (Cloud) | Spiellogik | K-18 | Bau Stufe 2 „Eigene Jugend“ (Start: Schalter, Helfer „Einsatzverein“); kein Deploy | `k18-stufe2` | 10.12.2026 18:25 |
