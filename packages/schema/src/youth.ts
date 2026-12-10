@@ -60,6 +60,11 @@ export const ClubAcademySchema = z.object({
    * Optional (fehlt = nichts stillgelegt), damit alte Spielstände gültig bleiben.
    */
   dormant: z.object({ rinks: z.number().int().min(0).max(2).default(0), center: z.number().int().min(0).max(3).default(0), housing: z.number().int().min(0).max(2).default(0) }).optional(),
+  /**
+   * K-18 1k: Frist für den Mindeststandard nach einem Aufstieg – bis einschließlich Saison `until` gilt die Schwelle der alten
+   * Ligaebene `level`. Optional (fehlt = keine Frist).
+   */
+  standardGrace: z.object({ until: z.number().int(), level: z.number().int() }).optional(),
   /** Ruf der Akademie 1–20 (läuft dem Schnitt der drei Größen langsam hinterher) */
   reputation: z.number().min(1).max(20).default(8),
   /** Stufe der Nachwuchsliga je Team (1 = höchste) */

@@ -1,6 +1,6 @@
 import type { World, Position } from '@ehm/schema';
 import { rulesOf, rosterOf } from '@ehm/core';
-import { autoMatchplan, beginSeason, seedChemistry, seedFamiliarity, seedDevRef, Rng } from '@ehm/core';
+import { slotsOption, autoMatchplan, beginSeason, seedChemistry, seedFamiliarity, seedDevRef, Rng } from '@ehm/core';
 import { checkReferences } from './io.ts';
 import { posGroup } from '@ehm/core';
 
@@ -30,7 +30,7 @@ export function rebuildWorld(world: World): { world: World; errors: string[] } {
     offseason: null,
     clubs: world.clubs.map((c) => {
       const roster = rosterOf(world, c.id);
-      const plan = autoMatchplan(roster, { countryCode: 'DE', importSlotsGame: rulesOf(world, c.id).importSlotsGame, tactics: c.matchplan?.tactics, keep: c.matchplan ? { specialTeams: c.matchplan.specialTeams, rules: c.matchplan.rules, matchups: [] } : undefined });
+      const plan = autoMatchplan(roster, { countryCode: 'DE', importSlotsGame: rulesOf(world, c.id).importSlotsGame, tactics: c.matchplan?.tactics, keep: c.matchplan ? { specialTeams: c.matchplan.specialTeams, rules: c.matchplan.rules, matchups: [] } : undefined, slots: slotsOption(world, c.id, roster) });
       return { ...c, matchplan: plan, familiarity: {}, controller: { type: 'ai' as const } };
     }),
     players: world.players.map((p) => ({ ...p, dev: { ref: {}, history: [] }, youthClub: null })),

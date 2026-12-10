@@ -1,6 +1,11 @@
 export * from './rng.ts';
 export * from './ratings.ts';
 export * from './lineup.ts';
+export * from './u23.ts';
+export * from './lineupRules.ts';
+export * from './youthStandard.ts';
+export * from './planStrength.ts';
+export { K18, k18 } from './config/k18.ts';
 export * from './season.ts';
 export * from './engine/types.ts';
 export { simulateMatch } from './engine/match.ts';

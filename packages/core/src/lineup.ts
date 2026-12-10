@@ -2,6 +2,7 @@ import { DEFAULT_TACTICS, DEFAULT_SPECIAL_TEAMS, type Matchplan, type Player, ty
 import { defaultRules } from './coaching.ts';
 import { overall, offenseRating, defenseRating, weightedSkater, W, slotRating, effectiveRating } from './ratings.ts';
 import { LINEUP } from './config/index.ts';
+import { checkDressed, type YoungSlots } from './u23.ts';
 
 export interface LineupOptions {
   /** Ländercode, der als „einheimisch“ gilt (z. B. DE) */
@@ -13,6 +14,56 @@ export interface LineupOptions {
   keep?: Pick<Matchplan, 'specialTeams' | 'matchups' | 'rules'> & { captain?: string | null };
   /** P-09 E28: Eiszeit für Junge – Vorsprung im Auswahlwert für Spieler, die nach `born` geboren sind (Leitlinie Zeithorizont) */
   young?: { born: string; bonus: number };
+  /**
+   * K-18 (1l, 4c): Pflichtplätze für deutsche U23/U21-Feldspieler – nach der besten Aufstellung wird mit dem günstigsten Tausch
+   * nachgebessert, bis die Regel erfüllt ist (oder niemand mehr da ist; dann füllt der Spieltag auf bzw. spielt mit drei Reihen).
+   * Aufrufer bauen die Angaben über `lineupOptions` (lineupRules.ts).
+   */
+  slots?: { young: YoungSlots; season: number; noCount?: ReadonlySet<string> };
+}
+
+export type SlotLines = Record<'LW' | 'C' | 'RW' | 'LD' | 'RD', Player[]>;
+const SLOT_KEYS = ['LW', 'C', 'RW', 'LD', 'RD'] as const;
+
+/**
+ * K-18 günstigster Tausch (4c): Solange Pflichtplätze fehlen (`missing` > 0), wird der Tausch „Aufgestellter raus, Spieler von der
+ * Bank rein“ gewählt, der am wenigsten Stärke kostet (Stärke auf dem Platz × Eiszeit-Anteil der Reihe) und die Zahl der fehlenden
+ * Plätze senkt. `resort`: Reihen danach neu nach Stärke ordnen (KI); ohne bleibt jeder auf seinem Platz (Aufstellung des Managers).
+ * Ändert `lines` an Ort und Stelle; liefert die Zahl der Pflichtplätze, die danach noch fehlen.
+ */
+export function repairYoung(lines: SlotLines, bench: Player[], shares: { f: number[]; d: number[] }, missing: (skaters: Player[]) => number, resort: boolean): number {
+  const all = () => SLOT_KEYS.flatMap((k) => lines[k]);
+  const rate = (p: Player, slot: Position) => slotRating(p, slot) * conditionPick(p);
+  const shareOf = (slot: Position, i: number) => ((slot === 'LD' || slot === 'RD' ? shares.d : shares.f)[i] ?? 0);
+  const value = (arr: Player[], slot: Position) => arr.reduce((t, p, i) => t + rate(p, slot) * shareOf(slot, i), 0);
+  const pool = bench.filter((p) => p.position !== 'G');
+  let miss = missing(all());
+  while (miss > 0) {
+    let best: { slot: (typeof SLOT_KEYS)[number]; i: number; y: Player; cost: number; miss: number } | null = null;
+    for (const slot of SLOT_KEYS) {
+      const isD = slot === 'LD' || slot === 'RD';
+      lines[slot].forEach((x, i) => {
+        for (const y of pool) {
+          if ((y.position === 'LD' || y.position === 'RD') !== isD) continue;
+          const m = missing(all().map((p) => (p === x ? y : p)));
+          if (m >= miss) continue;
+          const next = lines[slot].map((p) => (p === x ? y : p));
+          if (resort) next.sort((a, b) => rate(b, slot) - rate(a, slot));
+          const cost = value(lines[slot], slot) - value(next, slot);
+          if (!best || cost < best.cost - 1e-9 || (Math.abs(cost - best.cost) <= 1e-9 && y.id < best.y.id)) best = { slot, i, y, cost, miss: m };
+        }
+      });
+    }
+    if (!best) break;
+    const b = best as { slot: (typeof SLOT_KEYS)[number]; i: number; y: Player; miss: number };
+    const out = lines[b.slot][b.i];
+    lines[b.slot][b.i] = b.y;
+    if (resort) lines[b.slot].sort((x, y) => rate(y, b.slot) - rate(x, b.slot));
+    pool.splice(pool.indexOf(b.y), 1);
+    pool.push(out);
+    miss = b.miss;
+  }
+  return miss;
 }
 
 export const F_SLOTS = ['LW', 'C', 'RW'] as const satisfies readonly Position[];
@@ -74,6 +125,15 @@ export function autoMatchplan(players: Player[], opts: LineupOptions): Matchplan
   const goalies = g.G, centers = f.C, lw = f.LW, rw = f.RW, ld = d.LD, rd = d.RD;
   if (goalies.length < 2 || centers.length < 4 || lw.length < 4 || rw.length < 4 || ld.length < 3 || rd.length < 3) {
     throw new Error('autoMatchplan: Kader zu klein für eine vollständige Aufstellung');
+  }
+
+  // K-18: Pflichtplätze – günstigster Tausch mit der Bank (deutsche Spieler, die Ausländergrenze bleibt gewahrt)
+  if (opts.slots) {
+    const sl = opts.slots;
+    const rules = { importSlotsGame: opts.importSlotsGame, young: sl.young };
+    const ctx = { season: sl.season, nation: opts.countryCode, noCount: sl.noCount };
+    const bench = players.filter((p) => !used.has(p.id) && !isImport(p, opts.countryCode));
+    repairYoung({ LW: lw, C: centers, RW: rw, LD: ld, RD: rd }, bench, { f: [0.34, 0.3, 0.22, 0.14], d: [0.4, 0.34, 0.26] }, (sk) => checkDressed(sk, [], rules, ctx).missing, true);
   }
 
   const forwards = [...centers, ...lw, ...rw];

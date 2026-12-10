@@ -6,7 +6,9 @@ import { compOf, rulesOf } from './leagues.ts';
 import type { MatchResult } from './engine/types.ts';
 import { addDays, daysBetween, hash01, formatDate } from './calendar.ts';
 import { overall, ageOn } from './ratings.ts';
-import { autoMatchplan, sanitizePlan, slotPick, F_SLOTS, D_SLOTS } from './lineup.ts';
+import { autoMatchplan, sanitizePlan, slotPick, isImport, F_SLOTS, D_SLOTS } from './lineup.ts';
+import { checkPlan, type CheckContext, type CheckRules } from './u23.ts';
+import { coverCheck, slotsOption } from './lineupRules.ts';
 import { staffLevel } from './staff.ts';
 import { groupOf } from './positions.ts';
 import { clamp } from './rng.ts';
@@ -208,7 +210,7 @@ export function healInjuries(world: World, date: string): World {
  * Aufstellung ohne nicht einsetzbare Spieler: Ausfälle werden durch den besten freien Spieler
  * derselben Gruppe ersetzt (Sturm, Verteidigung, Tor). Gibt den Plan und die Wechsel zurück.
  */
-export function coverPlan(plan: Matchplan, roster: Player[], date: string): { plan: Matchplan; swaps: { out: string; in: string }[] } {
+export function coverPlan(plan: Matchplan, roster: Player[], date: string, rule?: { rules: CheckRules; ctx: CheckContext }): { plan: Matchplan; swaps: { out: string; in: string }[] } {
   const byId = new Map(roster.map((p) => [p.id, p]));
   const dressed = new Set([...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies]);
   const missing = [...dressed].filter((id) => { const p = byId.get(id); return !p || !isAvailable(p, date); });
@@ -234,7 +236,20 @@ export function coverPlan(plan: Matchplan, roster: Player[], date: string): { pl
     const p = byId.get(id);
     const g = p ? group(p) : 'F';
     const slot = slotOf(id);
-    const open = free.filter((x) => !used.has(x.id));
+    let open = free.filter((x) => !used.has(x.id));
+    if (rule) {
+      // K-18 1l: gemeinsame Prüfung – kein Ersatz über der Ausländergrenze; unter den übrigen zuerst, wer die Pflichtplätze am besten füllt
+      const gone = new Set(missing.filter((m) => !swaps.some((w) => w.out === m)));
+      const after = (x: Player) => {
+        const ids = (list: string[]) => list.map((q) => (q === id ? x.id : q)).filter((q) => q === x.id || !gone.has(q));
+        const trial = { ...next, forwardLines: next.forwardLines.map(ids), defensePairs: next.defensePairs.map(ids), goalies: ids(next.goalies) } as unknown as Matchplan;
+        return checkPlan(trial, byId, rule.rules, rule.ctx);
+      };
+      const rated = open.map((x) => ({ x, c: after(x) })).filter((r) => r.c.importsOver === 0 || !isImport(r.x, rule.ctx.nation));
+      const pickFrom = (list: typeof rated) => { const least = Math.min(...list.map((r) => r.c.missing)); return list.filter((r) => r.c.missing === least).map((r) => r.x); };
+      const same = rated.filter((r) => group(r.x) === g), other = g !== 'G' ? rated.filter((r) => group(r.x) !== 'G') : [];
+      open = same.length ? pickFrom(same) : other.length ? pickFrom(other) : [];
+    }
     const sub = best(open.filter((x) => group(x) === g), slot) ?? (g !== 'G' ? best(open.filter((x) => group(x) !== 'G'), slot) : undefined);
     if (!sub) {
       // niemand mehr da – der Spieler muss ran; fehlt der Starttorhüter, rückt wenigstens der Ersatz ins Tor
@@ -273,18 +288,18 @@ export function coverInjuries(world: World, date: string, opts: { human?: boolea
           const plan = autoMatchplan(avail, {
             countryCode: 'DE', importSlotsGame: rulesOf(world, c.id).importSlotsGame, tactics: c.matchplan.tactics,
             keep: { specialTeams: c.matchplan.specialTeams, matchups: c.matchplan.matchups, rules: c.matchplan.rules, captain: c.matchplan.captain },
-            young: youngOption(world, c),
+            young: youngOption(world, c), slots: slotsOption(world, c.id, roster),
           });
           return { ...c, matchplan: plan };
         } catch {
-          return { ...c, matchplan: coverPlan(c.matchplan, roster, date).plan };
+          return { ...c, matchplan: coverPlan(c.matchplan, roster, date, coverCheck(world, c.id, roster)).plan };
         }
       }
       return c;
     }
     // Manager: nur als Rückfall (z. B. Simulation ohne Oberfläche) – sonst fragt die Oberfläche vorher (S-12)
     if (opts.human === false) return c;
-    const { plan, swaps } = coverPlan(c.matchplan, roster, date);
+    const { plan, swaps } = coverPlan(c.matchplan, roster, date, coverCheck(world, c.id, roster));
     if (!swaps.length) return c;
     const byId = new Map(roster.map((p) => [p.id, p]));
     for (const s of swaps) {
@@ -353,7 +368,7 @@ export function lineupStuck(world: World, clubId: string, date = world.prepared 
   const club = clubOf(world, clubId);
   if (!club?.matchplan) return [];
   const roster = rosterOf(world, clubId);
-  const { plan } = coverPlan(club.matchplan, roster, date);
+  const { plan } = coverPlan(club.matchplan, roster, date, coverCheck(world, clubId, roster));
   const byId = new Map(roster.map((p) => [p.id, p]));
   return [...new Set([...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies])].filter((id) => { const p = byId.get(id); return !!p && !isAvailable(p, date); });
 }
@@ -363,7 +378,7 @@ export function coverLineup(world: World, clubId: string, date = world.prepared 
   const club = clubOf(world, clubId);
   if (!club?.matchplan) return world;
   const roster = rosterOf(world, clubId);
-  const { plan, swaps } = coverPlan(club.matchplan, roster, date);
+  const { plan, swaps } = coverPlan(club.matchplan, roster, date, coverCheck(world, clubId, roster));
   if (!swaps.length) return world;
   const byId = new Map(roster.map((p) => [p.id, p]));
   const news = swaps.map((x) => {

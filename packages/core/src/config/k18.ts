@@ -1,0 +1,109 @@
+/**
+ * Stellschrauben und Schalter K-18 Stufe 1 „Jugendökonomie“ (U23-Regel, Auffüllen aus der Akademie, Mindeststandard,
+ * Saisonalter, weniger Angebot, Erstverhandlungsrecht, KI-Kaderplanung). Konzept: Projekt `k18-konzept.md`;
+ * Entscheidungen des Baus und Messwerte: `docs/k18-bauvermerke.md`; Regeln: `docs/u23-regel.md`.
+ * Genutzt in: u23.ts (Regel, Prüfung, Auffüllen, Mindeststandard), lineup.ts, injuries.ts, shortage.ts, matchday.ts,
+ * market/*, lead/squad.ts, youth.ts, data/academy.ts, data/generator.ts, sim/match/quick.ts.
+ * Prüfen nach Änderung: pnpm check:params k18 (zusätzlich: pnpm simlab --welten 3 --saisons 6 --spiele wuerfel).
+ *
+ * **Schalter:** `ON` ist der Hauptschalter – aus = Verhalten wie vor K-18 (Fallback `main` @ 7239de8, Fingerabdruck
+ * `scripts/fingerprint-basis-vor-k18.txt`). Jeder Baustein hat einen eigenen Schalter und ist einzeln abschaltbar.
+ * Im Code nie direkt lesen, sondern über `k18('RULE')` (= `ON` und Baustein an).
+ */
+import type { Housing } from '@ehm/schema';
+
+export const K18 = {
+  // ── Schalter ─────────────────────────────────────────────────────────────
+  /** Hauptschalter: alles K-18 Stufe 1 (aus = Verhalten wie Fallback) */
+  ON: true,
+  /** U23/U21-Regel je Liga, gemeinsame Prüfung mit der Ausländerregel, Reihenfolge, Pflicht zum Auffüllen (1a–1h, 1j, 1j-2, 1l) */
+  RULE: true,
+  /** Mindeststandard Liga 1/2: Ausstattung, Jahrgangssperre, Frist, Strafe (1k) */
+  STANDARD: true,
+  /** Auffüllen aus der Akademie: Platzhalter in Stärke der eigenen U20, Lizenzschwelle (1i, 1j-3) */
+  FILL: true,
+  /** Abschlag je fehlender Reihe in Würfeltabelle und KI-Bewertung (1m) */
+  THREE_LINES_COST: true,
+  /** Saisonalter (Jahrgang) in Markt und Planung statt Tagesalter (3b) */
+  SEASON_AGE: true,
+  /** Abgang nicht übernommener Talente ab `LEAVE_AGE` statt `FREE_AGENTS.LEAVE_FROM_AGE` (3e) */
+  LEAVE: true,
+  /** Erstverhandlungsrecht des Ausbildungsvereins bis `FIRST_TALK_UNTIL` (3f) */
+  FIRST_TALK: true,
+  /** KI-Kaderplanung: Zielbestand, Pflichtwert, Übernahme nach Wert (4a, 4c, 4d, 4e) */
+  AI_PLAN: true,
+
+  // ── Regel (1a–1e) ────────────────────────────────────────────────────────
+  /**
+   * Pflichtplätze für deutsche Feldspieler je Ligaebene: `u23` Plätze gesamt, davon mindestens `u21` für U21,
+   * höchstens `u24` der Plätze darf ein U24 belegen. Liga 3: keine Regel. Gelesen über `rulesOf` (eine Liga kann in
+   * `League.rules.young` eigene Zahlen tragen). Entscheidung Matthias (1a–1c) – nicht ohne Rücksprache ändern.
+   */
+  SLOTS: { 1: { u23: 3, u21: 0, u24: 1 }, 2: { u23: 3, u21: 2, u24: 0 } } as Record<number, { u23: number; u21: number; u24: number }>,
+  /** Saisonalter, bis zu dem ein Spieler als U23 / U21 zählt, und das Saisonalter des U24 (1e: Saison S − Geburtsjahr) */
+  AGE_U23: 22, AGE_U21: 20, AGE_U24: 23,
+
+  // ── Kosten von drei Reihen (1m) ──────────────────────────────────────────
+  /**
+   * Abschlag auf die Mannschaftsstärke (Anzeigepunkte) je Sturmreihe ohne Eiszeit, je Ligaebene. Gemessen mit der Engine
+   * (`scripts/k18-eichung.ts`, 6.000 Spiegel-Spiele je Liga mit der Fitness aus 3 Welten × 2 Saisons): Drei Reihen verlieren gegen
+   * vier 46,8 / 48,0 / 48,4 % – das sind −0,18 / −0,12 / −0,10 Stärkepunkte, während `teamStrength` ohne vierte Reihe um
+   * +0,13 / +0,12 / +0,10 steigt. Abschlag = Differenz. Spanne 0,1–0,5. Wirkt nur im gewürfelten Spiel und in Bewertungen,
+   * nie in der Engine (die rechnet Müdigkeit selbst).
+   */
+  LINE_COST: { 1: 0.3, 2: 0.24, 3: 0.2 } as Record<number, number>,
+
+  // ── Auffüllen aus der Akademie (1h, 1i) ──────────────────────────────────
+  /** höchstens so viele Platzhalter für Pflichtplätze je Spiel (1h) */
+  FILL_MAX: 3,
+  /**
+   * Abstand der Platzhalter unter der U20-Stärke der eigenen Akademie (intern, 10 = 1,0 Anzeige): Die Platzhalter sind die
+   * Ergänzungsspieler der U20, nicht ihre Stammspieler. Spanne 0–15.
+   */
+  FILL_GAP: 5,
+  /** Streuung der Platzhalter-Stärke je Spiel (intern, ±). Spanne 0–6 */
+  FILL_SPREAD: 3,
+
+  // ── Mindeststandard (1k) ─────────────────────────────────────────────────
+  /**
+   * Feste Ausstattung der Akademie als Lizenzauflage je Ligaebene (Vorschlag des Baus nach dem Beispiel im Konzept – Matthias
+   * vorlegen): `helpers` = Abdeckung mit Übungsleitern (1 = nach Bedarf), `coaches` = Nachwuchstrainer (U20, U17; nur
+   * Manager-Vereine – die KI führt einen gedachten Trainer), `center` = Leistungszentrum mindestens Stufe, `housing` = Wohnraum
+   * mindestens. U17 und U20 sind immer im Spielbetrieb.
+   */
+  STANDARD_TABLE: {
+    1: { helpers: 1, coaches: 2, center: 1, housing: 'families' },
+    2: { helpers: 1, coaches: 2, center: 0, housing: 'none' },
+  } as Record<number, { helpers: number; coaches: number; center: number; housing: Housing }>,
+  /** Strafe je Saison unter dem Mindeststandard (€). Höhe legt Matthias nach Stufe 1 fest – bis dahin 0 */
+  STANDARD_PENALTY: 0,
+  /** Frist für Aufsteiger in Saisons (im Fristjahr gilt die Schwelle der alten Liga). Spanne 0–2 */
+  STANDARD_GRACE: 1,
+  /** KI fällt erst ab dieser Eskalationsstufe unter den Mindeststandard (Stilllegen, Abbau). Spanne 2–4 */
+  STANDARD_AI_BELOW_STAGE: 3,
+
+  // ── Markt (3e, 3f) ───────────────────────────────────────────────────────
+  /** Vereinslose verlassen die Welt ab diesem Alter (vor K-18: 19). Stufe wählt Matthias nach der Messung 18 gegen 19 */
+  LEAVE_AGE: 18,
+  /** Erstverhandlungsrecht: bis zu diesem Tag (MM-TT) des letzten Vertragsjahres verhandelt nur der Ausbildungsverein */
+  FIRST_TALK_UNTIL: '12-31',
+
+  // ── KI-Kaderplanung (4a, 4d) ─────────────────────────────────────────────
+  /** Zielbestand junger Deutscher (Feldspieler) je Verein in Liga 1 und 2 (4a) */
+  TARGET_YOUNG: 4,
+  /** davon in Liga 2 mindestens so viele U21, in Liga 1 höchstens so viele U24 */
+  TARGET_U21: { 1: 0, 2: 3 } as Record<number, number>,
+  TARGET_U24: { 1: 1, 2: 0 } as Record<number, number>,
+  /**
+   * Übernahme nach Wert (4d): Ein Talent des KI-Jahrgangs wird übernommen, wenn sein Wert über die Laufzeit des Fördervertrags
+   * (Stärkepunkte in der Aufstellung gegen den Platzhalter der eigenen Akademie, mit erwarteter Entwicklung) das Gehalt trägt.
+   * `KEEP_YEAR_GAIN` = erwarteter Zuwachs je Jahr als Anteil der Lücke zum (geschätzten) Potenzial. Spanne 0,1–0,3
+   */
+  KEEP_YEAR_GAIN: 0.17,
+  /** höchstens so viele Übernahmen je Verein und Jahrgang (Grenze neben der Kadergröße). Spanne 2–6 */
+  KEEP_MAX: 4,
+};
+
+type Switch = 'RULE' | 'STANDARD' | 'FILL' | 'THREE_LINES_COST' | 'SEASON_AGE' | 'LEAVE' | 'FIRST_TALK' | 'AI_PLAN';
+/** Baustein aktiv? (Hauptschalter und Baustein) */
+export const k18 = (part: Switch): boolean => K18.ON && K18[part];

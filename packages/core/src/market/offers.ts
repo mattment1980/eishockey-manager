@@ -6,6 +6,7 @@ import { addDays, formatDate, hash01 } from '../calendar.ts';
 import { seasonLabel } from '../history.ts';
 import { autoMatchplan } from '../lineup.ts';
 import { coverPlan } from '../injuries.ts';
+import { coverCheck, slotsOption } from '../lineupRules.ts';
 import { isHuman, humanClubIds } from '../managers.ts';
 import { NEWS_MAX } from '../news.ts';
 import { overall, toDisplay } from '../ratings.ts';
@@ -273,11 +274,11 @@ export function refreshLineup(world: World, clubId: string): World {
   // Manager: gespeicherte Aufstellung behalten, nur Abgänge ersetzen (S-12) – kein stiller Neuaufbau
   if (isHuman(club) && plan) {
     try {
-      return updateClub(world, clubId, (c) => ({ ...c, matchplan: coverPlan(plan, roster, world.date).plan }));
+      return updateClub(world, clubId, (c) => ({ ...c, matchplan: coverPlan(plan, roster, world.date, coverCheck(world, clubId, roster)).plan }));
     } catch { /* unten neu aufbauen */ }
   }
   try {
-    const next = autoMatchplan(roster, { countryCode: 'DE', importSlotsGame: rulesOf(world, clubId).importSlotsGame, tactics: plan?.tactics, keep: plan ? { specialTeams: plan.specialTeams, matchups: plan.matchups, rules: plan.rules, captain: plan.captain && ids.has(plan.captain) ? plan.captain : null } : undefined, young: youngOption(world, club) });
+    const next = autoMatchplan(roster, { countryCode: 'DE', importSlotsGame: rulesOf(world, clubId).importSlotsGame, tactics: plan?.tactics, keep: plan ? { specialTeams: plan.specialTeams, matchups: plan.matchups, rules: plan.rules, captain: plan.captain && ids.has(plan.captain) ? plan.captain : null } : undefined, young: youngOption(world, club), slots: slotsOption(world, clubId, roster) });
     return updateClub(world, clubId, (c) => ({ ...c, matchplan: next }));
   } catch {
     return world;

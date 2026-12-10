@@ -10,10 +10,19 @@ import { GOALIE_ATTRIBUTES, SKATER_ATTRIBUTES } from '@ehm/schema';
 import { hash01 } from './calendar.ts';
 import { isAvailable } from './injuries.ts';
 import { SHORTAGE } from './config/season.ts';
+import { K18 } from './config/k18.ts';
+import { checkDressed, type CheckContext, type CheckRules } from './u23.ts';
+import { repairYoung, sanitizePlan, type SlotLines } from './lineup.ts';
+import { slotRating as slotValue } from './ratings.ts';
 
 export const TEMP_PREFIX = 'nw:';
 /** Nachwuchs-Platzhalter eines einzelnen Spiels (nicht in `world.players`) */
 export const isTemp = (id: string) => id.startsWith(TEMP_PREFIX);
+/** K-18: Platzhalter für einen Pflichtplatz (zählt für die U23/U21-Regel; die der Personalnot zählen nicht, 1j-3) */
+const FILL_TAG = 'u:';
+export const isFillTemp = (id: string) => id.startsWith(TEMP_PREFIX + FILL_TAG);
+/** Stärke der Platzhalter (intern wie Spielerstärke), siehe `fillStrength` */
+export interface TempStrength { skater: number; goalie: number }
 
 const FIRST = ['Lukas', 'Jonas', 'Leon', 'Felix', 'Max', 'Paul', 'Tim', 'Noah', 'Elias', 'Ben', 'Moritz', 'Jakob'];
 const LAST = ['Huber', 'Bauer', 'Wagner', 'Maier', 'Schmid', 'Fischer', 'Weber', 'Hofmann', 'Brandl', 'Seidl', 'Lechner', 'Kraus'];
@@ -28,10 +37,13 @@ export interface Shortage {
 }
 
 /** Platzhalter bauen: Werte gleichmäßig auf die Zielstärke, neutral in Form und Moral, ohne Eigenschaften */
-function makeTemp(template: Player, club: Club, fixture: Fixture, k: number, pos: Position, birthYear: number): Player {
-  const key = `${TEMP_PREFIX}${fixture.id}:${club.id}:${k}`;
+function makeTemp(template: Player, club: Club, fixture: Fixture, k: number, pos: Position, birthYear: number, strength?: TempStrength, tag = '', nation?: string): Player {
+  const key = `${TEMP_PREFIX}${tag}${fixture.id}:${club.id}:${k}`;
   const [lo, hi] = SHORTAGE.TEMP_STRENGTH[club.investments?.youth ?? 'normal'];
-  const v = Math.round((lo + hash01(`${key}:st`) * (hi - lo)) * 10);
+  // K-18 1i/N2: Stärke aus der U20 der eigenen Akademie (± Streuung je Spiel) statt nach Haushaltslage
+  const v = strength
+    ? Math.max(10, Math.round((pos === 'G' ? strength.goalie : strength.skater) + (hash01(`${key}:st`) - 0.5) * 2 * K18.FILL_SPREAD))
+    : Math.round((lo + hash01(`${key}:st`) * (hi - lo)) * 10);
   const flat = <K extends string>(keys: readonly K[], x: number) => Object.fromEntries(keys.map((a) => [a, x])) as Record<K, number>;
   const g = pos === 'G';
   return {
@@ -52,6 +64,8 @@ function makeTemp(template: Player, club: Club, fixture: Fixture, k: number, pos
     nextContract: null,
     youthClub: club.id,
     career: [], injury: null, injuries: [], suspended: 0, retrain: null, combine: [],
+    // K-18: Platzhalter für Pflichtplätze kommen aus der eigenen Akademie (Pass der Heimatnation)
+    ...(nation ? { nationalities: [nation], youth: null } : {}),
   };
 }
 
@@ -59,7 +73,7 @@ function makeTemp(template: Player, club: Club, fixture: Fixture, k: number, pos
  * Aufstellung für ein Spiel bei Personalnot. `plan` ist bereits durch `coverPlan` gelaufen (freie Spieler eingesetzt);
  * `pool` = alle Spieler mit Vertrag (für Vorlagen). Ohne Ausfall bleibt alles unverändert.
  */
-export function applyShortage(plan: Matchplan, roster: Player[], club: Club, fixture: Fixture, template?: Player, youth: Player[] = []): Shortage {
+export function applyShortage(plan: Matchplan, roster: Player[], club: Club, fixture: Fixture, template?: Player, youth: Player[] = [], strength?: TempStrength): Shortage {
   const byId = new Map(roster.map((p) => [p.id, p]));
   const ok = (id: string) => { const p = byId.get(id); return !!p && isAvailable(p, fixture.date); };
   const next: Matchplan = structuredClone(plan);
@@ -91,7 +105,7 @@ export function applyShortage(plan: Matchplan, roster: Player[], club: Club, fix
     // S-27: zuerst echte U20-Spieler des eigenen Nachwuchses (bester passender)
     const y = youth.find((p) => !usedYouth.has(p.id) && group(p.position) === group(pos));
     if (y) { usedYouth.add(y.id); temps.push(y); return y.id; }
-    const t = makeTemp(pos === 'G' ? gTemplate : base, club, fixture, temps.length, pos, birthYear);
+    const t = makeTemp(pos === 'G' ? gTemplate : base, club, fixture, temps.length, pos, birthYear, strength);
     temps.push(t);
     return t.id;
   };
@@ -103,4 +117,105 @@ export function applyShortage(plan: Matchplan, roster: Player[], club: Club, fix
   // Starttorhüter: ein gesunder eigener Torhüter vor dem Platzhalter
   if (isTemp(next.goalies[0]) && !isTemp(next.goalies[1])) next.goalies = [next.goalies[1], next.goalies[0]];
   return { plan: next, temps, threeLines };
+}
+
+// ---------------------------------------------------------------- K-18: Pflichtplätze am Spieltag
+
+export interface YoungFill {
+  plan: Matchplan;
+  /** Platzhalter für Pflichtplätze (nur dieses Spiel) */
+  temps: Player[];
+  /** Pflichtplätze dieses Spiels nach Art (Kennzahl 6c): Spieler mit Vertrag, Hochgezogene, Platzhalter, leer */
+  kinds: { contract: number; up: number; temp: number; empty: number };
+  /** wegen leerer Pflichtplätze mit drei Sturmreihen */
+  threeLines: boolean;
+  /** der Co-Trainer hat getauscht (Spieler von der Bank für Ältere) */
+  swaps: { out: string; in: string }[];
+}
+
+/**
+ * U23/U21-Regel für ein Spiel durchsetzen (1g–1j-2, 1l), nach Ausfall-Ersatz und Personalnot. Reihenfolge der Pflichtplätze:
+ * (1) eigene junge Deutsche mit Vertrag, (2) Hochgezogene – beide über den günstigsten Tausch mit der Bank –, (3) Platzhalter
+ * aus der eigenen Akademie (nur mit `fill`, höchstens `K18.FILL_MAX`, nur so viele wie danach offen sind). Wer auffüllen kann,
+ * muss auffüllen. Bleibt ein Pflichtplatz leer, wird mit drei Sturmreihen gespielt („Reihe ohne Eiszeit“: 4. Reihe = Kopie der
+ * ersten, Anteil 0) – gesperrt wird nie.
+ * `players` = Kader plus Ersatzleute der Personalnot; `noCount` = wer nicht für die Pflicht zählt (Personalnot, Hochgezogene
+ * unter der Lizenzschwelle); `fill` = Stärke der Platzhalter oder null (unter der Lizenzschwelle, Schalter aus).
+ */
+export function applyYoungRule(plan: Matchplan, players: Player[], club: Club, fixture: Fixture, rules: CheckRules, ctx: CheckContext, fill: TempStrength | null, template?: Player): YoungFill {
+  const none = { plan, temps: [], kinds: { contract: 0, up: 0, temp: 0, empty: 0 }, threeLines: false, swaps: [] };
+  if (!rules.young) return none;
+  const byId = new Map(players.map((p) => [p.id, p]));
+  const dressedAll = new Set([...plan.forwardLines.flat(), ...plan.defensePairs.flat()]);
+  if ([...dressedAll].some((id) => !byId.has(id))) return none;
+  const missing = (sk: Player[]) => checkDressed(sk, [], rules, ctx).missing;
+  const kindsOf = (p: Matchplan, all: Map<string, Player>, empty: number): YoungFill['kinds'] => {
+    const ids = new Set<string>();
+    p.forwardLines.forEach((l, i) => { if (p.forwardShares[i] > 0) l.forEach((id) => ids.add(id)); });
+    p.defensePairs.forEach((l) => l.forEach((id) => ids.add(id)));
+    const k = { contract: 0, up: 0, temp: 0, empty };
+    const y = rules.young!;
+    // die Pflichtplätze belegen zuerst Vertragsspieler, dann Hochgezogene, dann Platzhalter (1j)
+    const el = [...ids].map((id) => all.get(id)!).filter((q) => !ctx.noCount?.has(q.id) && checkDressed([q], [], { importSlotsGame: 99, young: { u23: 1, u21: 0, u24: y.u24 } }, { ...ctx, noCount: undefined }).u23 > 0);
+    const rank = (q: Player) => (isFillTemp(q.id) ? 2 : q.youth?.upUntil ? 1 : 0);
+    for (const q of el.sort((a, b) => rank(a) - rank(b)).slice(0, Math.max(0, y.u23 - empty))) { const r = rank(q); if (r === 2) k.temp++; else if (r === 1) k.up++; else k.contract++; }
+    return k;
+  };
+  // schon drei Reihen (Personalnot) oder Regel erfüllt
+  if (!(plan.forwardShares[3] > 0)) return { ...none, kinds: kindsOf(plan, byId, 0) };
+  const lines = (p: Matchplan): SlotLines => ({
+    LW: p.forwardLines.map((l) => byId.get(l[0])!), C: p.forwardLines.map((l) => byId.get(l[1])!), RW: p.forwardLines.map((l) => byId.get(l[2])!),
+    LD: p.defensePairs.map((l) => byId.get(l[0])!), RD: p.defensePairs.map((l) => byId.get(l[1])!),
+  });
+  const sl = lines(plan);
+  const skaters = () => [...sl.LW, ...sl.C, ...sl.RW, ...sl.LD, ...sl.RD];
+  const before = skaters();
+  let miss = missing(before);
+  if (miss === 0) return { ...none, kinds: kindsOf(plan, byId, 0) };
+  // (1)+(2) günstigster Tausch mit der Bank: einsatzfähige Spieler des Kaders, die nicht aufgestellt sind (ohne Ersatzleute der Personalnot)
+  const goalies = new Set(plan.goalies);
+  const bench = players.filter((p) => !dressedAll.has(p.id) && !goalies.has(p.id) && !isTemp(p.id) && p.contract?.clubId === club.id && isAvailable(p, fixture.date) && p.nationalities.includes(ctx.nation));
+  const shares = { f: plan.forwardShares, d: plan.defenseShares };
+  miss = repairYoung(sl, bench, shares, missing, false);
+  // (3) Platzhalter aus der eigenen Akademie für die schwächsten Älteren (nach Eiszeit gewichtet)
+  const temps: Player[] = [];
+  if (miss > 0 && fill && miss <= K18.FILL_MAX) {
+    const base = template ?? players.find((p) => p.position !== 'G') ?? players[0];
+    const birthYear = ctx.season - 18;
+    const keys = ['LW', 'C', 'RW', 'LD', 'RD'] as const;
+    while (miss > 0) {
+      let best: { k: (typeof keys)[number]; i: number; cost: number; t: Player; m: number } | null = null;
+      for (const k of keys) sl[k].forEach((x, i) => {
+        if (isTemp(x.id)) return;
+        const t = makeTemp(base, club, fixture, temps.length, k, birthYear, fill, FILL_TAG, ctx.nation);
+        const m = missing(skaters().map((p) => (p === x ? t : p)));
+        if (m >= miss) return;
+        const share = (k === 'LD' || k === 'RD' ? shares.d : shares.f)[i] ?? 0;
+        const cost = (slotValue(x, k) - slotValue(t, k)) * share;
+        if (!best || cost < best.cost) best = { k, i, cost, t, m };
+      });
+      if (!best) break;
+      const b = best as { k: (typeof keys)[number]; i: number; t: Player; m: number };
+      sl[b.k][b.i] = b.t; temps.push(b.t); miss = b.m;
+    }
+  }
+  if (miss > 0) {
+    // leere Pflichtplätze: drei Sturmreihen mit der ursprünglichen Aufstellung (Tausch und Platzhalter verworfen)
+    const next: Matchplan = structuredClone(plan);
+    const s = next.forwardShares.slice(0, 3);
+    const sum = s.reduce((t, x) => t + x, 0) || 1;
+    next.forwardShares = [...s.map((x) => x / sum), 0];
+    next.forwardLines[3] = [...next.forwardLines[0]];
+    const out = sanitizePlan(next, byId);
+    return { plan: out, temps: [], kinds: kindsOf(out, byId, missing(before)), threeLines: true, swaps: [] };
+  }
+  const all = new Map(byId);
+  for (const t of temps) all.set(t.id, t);
+  const next: Matchplan = structuredClone(plan);
+  next.forwardLines = next.forwardLines.map((_, i) => [sl.LW[i].id, sl.C[i].id, sl.RW[i].id]) as Matchplan['forwardLines'];
+  next.defensePairs = next.defensePairs.map((_, i) => [sl.LD[i].id, sl.RD[i].id]) as Matchplan['defensePairs'];
+  const now = skaters();
+  const swaps = before.map((p, i) => ({ out: p.id, in: now[i].id })).filter((x) => x.out !== x.in && !isTemp(x.in));
+  const out = sanitizePlan(next, all);
+  return { plan: out, temps, kinds: kindsOf(out, all, 0), threeLines: false, swaps };
 }

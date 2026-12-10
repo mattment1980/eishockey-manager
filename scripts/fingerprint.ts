@@ -4,8 +4,12 @@
  * Aufruf: pnpm fingerprint [ki|manager]   (ohne Angabe beide Läufe nacheinander; check:full startet beide parallel)
  */
 import { createHash } from 'node:crypto';
-import { generateWorld, advanceOffseason, offseasonPhase } from '@ehm/data';
+import { generateWorld, advanceOffseason, offseasonPhase, LAB } from '@ehm/data';
 import { playDays, simulateMatch, matchInputFor } from '@ehm/core';
+
+// Stellschrauben für diesen Lauf (JSON, Pfade wie in der Simlab), z. B. EHM_PARAMS='{"K18.ON":false}' – für den Nachweis,
+// dass ein abgeschalteter Baustein das Verhalten der Fallback-Version liefert (K-18)
+if (process.env.EHM_PARAMS) LAB.applyParams(JSON.parse(process.env.EHM_PARAMS));
 
 const h = (x: unknown) => createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0, 16);
 

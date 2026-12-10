@@ -266,6 +266,11 @@ export const LeagueRulesSchema = z.object({
   importSlotsRoster: z.number().int(),
   /** Ausländer auf dem Spielberichtsbogen */
   importSlotsGame: z.number().int(),
+  /**
+   * K-18: Pflichtplätze für deutsche Feldspieler auf dem Spielbericht – `u23` Plätze gesamt, davon mindestens `u21` für U21,
+   * höchstens `u24` der Plätze darf ein U24 belegen. Optional (fehlt = keine Regel), damit die Liga ohne K-18 unverändert bleibt.
+   */
+  young: z.object({ u23: z.number().int(), u21: z.number().int(), u24: z.number().int() }).optional(),
 });
 export type LeagueRules = z.infer<typeof LeagueRulesSchema>;
 

@@ -33,9 +33,12 @@ import { runWeekEvents, planAiTermine, resolvePending, updateMoods, isGameOfSeas
 
 import { healInjuries, coverInjuries, coverLineup, coverPlan, gameInjuries, matchReady, serveSuspensions, lineupIssues, lineupStuck, isAvailable } from './injuries.ts';
 import { leagueOf, regularTable } from './standings.ts';
-import { compOf, fixturesOfClub, seasonRunning } from './leagues.ts';
+import { compOf, fixturesOfClub, seasonRunning, rulesOf } from './leagues.ts';
 import { sanitizePlan } from './lineup.ts';
-import { applyShortage, isTemp } from './shortage.ts';
+import { applyShortage, applyYoungRule, isTemp, type YoungFill } from './shortage.ts';
+import { k18 } from './config/k18.ts';
+import { fillStrength, belowYouthLicence } from './youthStandard.ts';
+import { ruleContext, coverCheck } from './lineupRules.ts';
 import { prepareNextDay, needed } from './competition.ts';
 import { addDays } from './calendar.ts';
 import { mondayOf } from './week.ts';
@@ -70,8 +73,26 @@ export function planFor(world: World, club: Club, fixture: Fixture): Matchplan {
 export function shortageFor(world: World, clubId: string, fixture: Fixture) {
   const c = clubOf(world, clubId)!;
   const roster = rosterOf(world, c.id);
-  const plan = coverPlan(planFor(world, c, fixture), roster, fixture.date).plan;
-  return applyShortage(plan, roster, c, fixture, world.players.find((p) => p.position !== 'G'), shortageYouth(world, c, fixture.date));
+  const plan = coverPlan(planFor(world, c, fixture), roster, fixture.date, coverCheck(world, c.id, roster)).plan;
+  return applyShortage(plan, roster, c, fixture, world.players.find((p) => p.position !== 'G'), shortageYouth(world, c, fixture.date), tempStrength(world, c));
+}
+
+/** K-18 1i/N2: Stärke der Nachwuchs-Platzhalter aus der U20 der eigenen Akademie (Schalter `FILL`; sonst wie bisher nach Haushaltslage) */
+const tempStrength = (world: World, club: Club) => (k18('FILL') ? fillStrength(world, club) : undefined);
+
+/**
+ * K-18: Pflichtplätze eines Vereins für ein Spiel (Tausch mit der Bank, Platzhalter, drei Reihen) – nach Ausfall-Ersatz und
+ * Personalnot. Für Spieltag, Oberfläche (Hinweis) und Kennzahlen (Pflichtplätze nach Art).
+ */
+export function youngRuleFor(world: World, clubId: string, fixture: Fixture, short = shortageFor(world, clubId, fixture)): YoungFill {
+  const c = clubOf(world, clubId)!;
+  const roster = rosterOf(world, c.id);
+  const { rules, ctx } = ruleContext(world, c.id, roster);
+  // 1j-3: Ersatzleute der Personalnot zählen nicht für die Pflicht
+  const noCount = short.temps.length ? new Set([...(ctx.noCount ?? []), ...short.temps.map((p) => p.id)]) : ctx.noCount;
+  // 1i: Auffüllen nur über der Lizenzschwelle (und nur mit Schalter `FILL`)
+  const fill = rules.young && k18('FILL') && !belowYouthLicence(world, c) ? fillStrength(world, c) : null;
+  return applyYoungRule(short.plan, [...roster, ...short.temps], c, fixture, rules, { ...ctx, noCount }, fill, world.players.find((p) => p.position !== 'G'));
 }
 
 /** S-27: einsatzfähige U20-Spieler eines Manager-Vereins für die Personalnot, beste zuerst (KI-Vereine: keine, dort Platzhalter) */
@@ -89,10 +110,16 @@ export function matchInputFor(world: World, fixture: Fixture, homeEdge?: number)
     if (c.controller.type === 'ai' && !(plan.rules ?? []).length) plan = { ...plan, rules: defaultRules() };
     const roster = rosterOf(world, c.id);
     // Verletzte ersetzen, angeschlagene Spieler mit Abzug
-    plan = coverPlan(plan, roster, fixture.date).plan;
+    plan = coverPlan(plan, roster, fixture.date, coverCheck(world, c.id, roster)).plan;
     // Personalnot (S-16): drei Sturmreihen, dann Nachwuchs-Platzhalter (nur für dieses Spiel)
-    const short = applyShortage(plan, roster, c, fixture, world.players.find((p) => p.position !== 'G'), shortageYouth(world, c, fixture.date));
+    const short = applyShortage(plan, roster, c, fixture, world.players.find((p) => p.position !== 'G'), shortageYouth(world, c, fixture.date), tempStrength(world, c));
     plan = short.plan;
+    // K-18: Pflichtplätze für junge Deutsche – Tausch mit der Bank, Platzhalter aus der Akademie, sonst drei Reihen (nie sperren)
+    if (rulesOf(world, c.id).young) {
+      const young = youngRuleFor(world, c.id, fixture, short);
+      plan = young.plan;
+      short.temps.push(...young.temps);
+    }
     // „Spiel der Saison“: Formschub für alle
     const gos = isGameOfSeason(c, fixture.id);
     // Betrieb (S-02b): lange Busfahrt am Spieltag kostet Frische (Auswärtsteam), Reise-Leitlinie und Ausrüstung wirken klein auf die Moral

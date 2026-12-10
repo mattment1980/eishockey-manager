@@ -6,6 +6,8 @@
  */
 import type { Club, Player, World } from '@ehm/schema';
 import { autoMatchplan, teamStrength } from '../lineup.ts';
+import { slotsOption } from '../lineupRules.ts';
+import { ruleStrength } from '../planStrength.ts';
 import { homeNation, rulesOf } from '../leagues.ts';
 import { rosterOf } from '../update.ts';
 import { isHuman } from '../managers.ts';
@@ -23,7 +25,10 @@ export function bestStrength(world: World, clubId: string, byId?: Map<string, Pl
   if (!roster.length) return 0;
   const map = byId ?? new Map(roster.map((p) => [p.id, p]));
   try {
-    return teamStrength(autoMatchplan(roster, { countryCode: homeNation(world, clubId), importSlotsGame: rulesOf(world, clubId).importSlotsGame }), map);
+    const slots = slotsOption(world, clubId, roster);
+    const plan = autoMatchplan(roster, { countryCode: homeNation(world, clubId), importSlotsGame: rulesOf(world, clubId).importSlotsGame, slots });
+    // K-18 1l/N10: mit Pflichtplätzen zählt die Aufstellung, die wirklich aufläuft (Platzhalter bzw. drei Reihen mit Abschlag)
+    return slots ? ruleStrength(world, clubId, plan, roster, map) : teamStrength(plan, map);
   } catch {
     // Kader zu klein für eine vollständige Aufstellung (Sommerpause): eingestellte Aufstellung, sonst 0
     const plan = world.clubs.find((c) => c.id === clubId)?.matchplan;
