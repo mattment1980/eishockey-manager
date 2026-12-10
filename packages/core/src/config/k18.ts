@@ -116,6 +116,23 @@ export const K18 = {
   KEEP_POINT_EURO: 4000,
   /** höchstens so viele Übernahmen je Verein und Jahrgang (Grenze neben der Kadergröße). Spanne 2–6 */
   KEEP_MAX: 4,
+
+  // ── Stufe 2: Ausbildungsentschädigung (5a/5b) ────────────────────────────
+  /**
+   * Ausbildungsentschädigung (€) beim ersten Wechsel eines Eigengewächses weg vom Ausbildungsverein, solange er dort unter Vertrag steht
+   * und in der ersten Saison des neuen Vertrags noch U23 ist. Zeilen = Saisonalter (bis 19 / 20–21 / 22), Spalten = Stärke nach
+   * `FEE_STRENGTH` (Anzeige; nicht nach Potenzial – die Tabelle verrät nichts Verstecktes). Werte für einen neuen Verein in Liga 1,
+   * tiefere Ligen über `FEE_LEVEL`. Vom Bau gesetzt, im Lauf zu eichen (zusammen mit dem Erstverhandlungsrecht). Spanne je Wert ×0,5–×2.
+   */
+  FEE_TABLE: [[10_000, 25_000, 50_000, 90_000], [10_000, 30_000, 60_000, 110_000], [10_000, 30_000, 70_000, 130_000]],
+  /** Stärkegrenzen der Spalten (Anzeige): unter 9 / 9 bis unter 10,5 / 10,5 bis unter 12 / ab 12 */
+  FEE_STRENGTH: [9, 10.5, 12],
+  /** Anteil der Tabelle je Ligaebene des neuen Vereins – ein Drittligist zahlt wenig, damit die Entschädigung keinen Spieler aus der Welt drängt (B5). Spanne 0,1–1 */
+  FEE_LEVEL: { 1: 1, 2: 0.5, 3: 0.2 } as Record<number, number>,
+  /** Faktor auf die ganze Tabelle – zum Eichen in der Simlab (1 = Tabelle wie oben). Spanne 0,5–3 */
+  FEE_SCALE: 1,
+  /** Die KI verteilt die Entschädigung in ihrer Bewertung auf so viele Vertragsjahre (Kosten je Jahr neben dem Gehalt). Spanne 1–4 */
+  FEE_SPREAD_YEARS: 3,
 };
 
 type Switch = 'RULE' | 'STANDARD' | 'FILL' | 'THREE_LINES_COST' | 'SEASON_AGE' | 'LEAVE' | 'FIRST_TALK' | 'AI_PLAN' | 'COOP' | 'FEE' | 'YIELD_UP' | 'YIELD_DOWN';

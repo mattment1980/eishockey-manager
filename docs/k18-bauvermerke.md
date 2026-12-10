@@ -180,9 +180,19 @@ Stand 10.12.2026 · Zweig `k18-stufe2` (aufgesetzt auf `k18-stufe1` @ `7ef5d87`)
 - Register je Datei: `tests/einsatzverein.test.ts` (schlägt an, wenn eine Stelle mit `contract.clubId` / `rosterOf` dazukommt).
 - Noch offen in den Bausteinen 3–5 (hängen an Entscheidungen): Saisonziel ohne Förderspieler, Bedarf der KI nur Verfügbare, Eiszeit über beide Vereine, Saisonbewertung, Fans, Oberfläche.
 
+## Baustein 1 – Ausbildungsentschädigung (`FEE`)
+
+- `core/market/trainingFee.ts`: `feeDue` (fällig?), `feeAmount` (Tabelle), `bookFee`; gebucht in `sign` (Posten Nachwuchs, Unterposten „Ausbildungsentschädigung“), Text in der Abschlussmeldung (Art `market.*`, keine neue Meldungsart).
+- Nur Eigengewächse unter Vertrag beim Ausbildungsverein, einmalig, bis U23 nach Saisonalter in der ersten Saison des neuen Vertrags; Vereinslose frei; Vorvertrag im letzten Jahr zählt.
+- Markt-KI rechnet die Entschädigung in Wert und Budget ein. Tests `tests/k18stufe2.test.ts`.
+
 ## Entscheidungen des Bau-Chats (Stufe 2)
 
 | Nr. | Thema | gewählter Wert | Begründung | Schalter / Stellschraube | Status |
 |---|---|---|---|---|---|
 | S2-1 | `YIELD_UP` zum Start | aus | Entscheidung: erst Rechnung und Unsicherheit zeigen, dann einschalten | `K18.YIELD_UP` | bis Freigabe Matthias |
+| S2-3 | Tabelle Ausbildungsentschädigung (Liga 1) | Saisonalter ≤ 19 / 20–21 / 22 × Stärke < 9 / 9–10,5 / 10,5–12 / ≥ 12: 10–90 / 10–110 / 10–130 T€ | Größenordnung eines Jahresgehalts guter junger Deutscher; schwache kosten wenig, damit der Wechsel nicht verhindert wird (B5) | `FEE_TABLE`, `FEE_STRENGTH`, `FEE_SCALE` | vorläufig, Eichung im Lauf |
+| S2-4 | Staffel nach Liga des neuen Vereins | Liga 1 / 2 / 3: 100 / 50 / 20 % | Drittligist zahlt höchstens 26 T€ – kein Spieler soll an der Entschädigung scheitern | `FEE_LEVEL` | vorläufig |
+| S2-5 | Entschädigung in der KI-Bewertung | auf 3 Jahre verteilt in den Kosten je Euro; im Angebot je Vertragsjahr zum Budget | KI soll Eigengewächse anderer nicht blind kaufen; keine Pauschale | `FEE_SPREAD_YEARS` | vorläufig |
+| S2-6 | Merkmal „einmalig“ | Feld `Player.feePaid` beim Abschluss | einfachster sicherer Weg; ein Rückkehrer löst keine zweite Zahlung aus | – | fest |
 | S2-2 | Rückennummer bei Förderlizenz | bleibt beim Stammverein | rein darstellend; Doppelung beim Partner möglich (Oberfläche Baustein 7) | – | vorläufig |

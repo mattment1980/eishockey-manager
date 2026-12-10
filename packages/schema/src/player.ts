@@ -106,6 +106,8 @@ export const PlayerSchema = z.object({
    * (`loan.clubId` = Einsatzverein). Fehlt = spielt beim Vertragsverein. Nachschlagen nur über `playClubId` / `squadOf` (`core/update.ts`).
    */
   loan: LoanSchema.optional(),
+  /** Ausbildungsentschädigung (K-18 Stufe 2, 5a) wurde für diesen Spieler schon gezahlt – sie fällt nur beim ersten Wechsel an */
+  feePaid: z.boolean().optional(),
   /** Vorvertrag für die kommende Saison (bei anderem oder eigenem Verein) */
   nextContract: ContractSchema.nullable().default(null),
   dev: PlayerDevSchema.default({}),

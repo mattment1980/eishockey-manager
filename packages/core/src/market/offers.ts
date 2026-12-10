@@ -1,6 +1,8 @@
 /** Markt: Verfügbarkeit, Angebote, Verhandlungsstand, Unterschrift */
 import { youngOption } from '../lead/squad.ts';
-import { playerIndex, clubOf, rosterOf } from '../update.ts';
+import { playerIndex, clubOf, rosterOf, squadOf } from '../update.ts';
+import { fmtNum } from '../format.ts';
+import { feeDue, bookFee } from './trainingFee.ts';
 import { compOf, rulesOf, rulesOfFor } from '../leagues.ts';
 import { addDays, formatDate, hash01 } from '../calendar.ts';
 import { seasonLabel } from '../history.ts';
@@ -245,8 +247,10 @@ export function sign(world: World, offer: Offer): World {
   });
   const immediate = offer.forSeason === world.season;
   const fromClub = p.contract?.clubId;
+  // K-18 Stufe 2 (5a): Ausbildungsentschädigung beim ersten Wechsel weg vom Ausbildungsverein
+  const due = feeDue(world, p, offer.clubId, offer.forSeason);
   // G-08: kein doppeltes Gesicht im neuen Kader
-  const pf = fitFace(world, offer.clubId, p);
+  const pf = due ? { ...fitFace(world, offer.clubId, p), feePaid: true } : fitFace(world, offer.clubId, p);
   const players = world.players.map((x) => (x.id !== p.id ? x : immediate ? { ...pf, contract, nextContract: null } : { ...pf, nextContract: contract }));
   let market: Market = {
     // P-08: Abschluss im Verhältnis zum Marktpreis mitschreiben, Forderung des Vereinslosen zurücksetzen
@@ -262,7 +266,7 @@ export function sign(world: World, offer: Offer): World {
   const seasonTxt = immediate ? 'ab sofort' : `ab ${seasonLabel(offer.forSeason)}`;
   const text = extension
     ? `${p.firstName} ${p.lastName} verlängert bei ${club.name} (${t.years} ${t.years === 1 ? 'Jahr' : 'Jahre'}).`
-    : `${p.firstName} ${p.lastName} unterschreibt bei ${club.name} ${seasonTxt} (${t.years} ${t.years === 1 ? 'Jahr' : 'Jahre'}).`;
+    : `${p.firstName} ${p.lastName} unterschreibt bei ${club.name} ${seasonTxt} (${t.years} ${t.years === 1 ? 'Jahr' : 'Jahre'}).${due ? ` Ausbildungsentschädigung: ${fmtNum(due.amount)} € an ${clubOf(world, due.to)?.name ?? 'den Ausbildungsverein'}.` : ''}`;
   // Eigener Spieler geht zu einem anderen Verein → Fenster; eigene Zusagen meldet die Entscheidung darunter
   const leaves = !!fromClub && human.includes(fromClub) && !human.includes(offer.clubId);
   market = marketNews(market, { date: world.date, text, kind: 'signing', mine, topic: leaves ? 'market.decision' : 'market.league' });
@@ -275,6 +279,7 @@ export function sign(world: World, offer: Offer): World {
       : `Absage: ${p.firstName} ${p.lastName} hat sich für ${club.name} entschieden – euer Angebot ist damit vom Tisch.` });
   }
   let w: World = { ...world, players, market };
+  if (due) w = bookFee(w, offer.clubId, due);
   if (immediate) w = refreshLineup(w, offer.clubId);
   return w;
 }
@@ -282,7 +287,7 @@ export function sign(world: World, offer: Offer): World {
 /** Aufstellung eines KI-Vereins nach Kaderänderung neu bauen; beim Menschen nur Abgänge ersetzen, wenn sie ungültig ist. */
 export function refreshLineup(world: World, clubId: string): World {
   const club = clubOf(world, clubId)!;
-  const roster = rosterOf(world, clubId);
+  const roster = squadOf(world, clubId);
   const ids = new Set(roster.map((p) => p.id));
   const plan = club.matchplan;
   const valid = plan && [...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies, ...plan.powerPlay.flatMap((u) => [...u.forwards, ...u.defense]), ...plan.penaltyKill.flatMap((u) => [...u.forwards, ...u.defense])].every((id) => ids.has(id));

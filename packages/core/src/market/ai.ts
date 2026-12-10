@@ -2,7 +2,8 @@
 import { marketAge } from '../u23.ts';
 import { clubOf } from '../update.ts';
 import { compOf, rulesOf, rulesOfFor, nextLeagueOf, homeNation, payFactorOf, levelOfClub } from '../leagues.ts';
-import { k18 } from '../config/k18.ts';
+import { K18, k18 } from '../config/k18.ts';
+import { feeFor } from './trainingFee.ts';
 import { youngNeed, fillsNeed, afterSigning, countingShare, slotValue, slotAlternative, fourthLineLevel } from './youngPlan.ts';
 import { placeOf } from '../stadium/demand.ts';
 import { leadPoints } from '../lead/points.ts';
@@ -214,7 +215,7 @@ function aiRound(world: World): World {
         .filter(({ p, seen }) => missing > 0 || seen >= weakest + (inSeason ? SQUAD.REQUEST_MARGIN : AI_MONEY.UPGRADE_MARGIN))
         // P-09 E13 Lieferung 2 (Baustein 5): sportlicher Wert über den Zeithorizont je Euro, ohne Pauschalbonus für eigene Spieler
         // (ihr Vorteil: exakte Kenntnis und Eigengewächs-Rabatt im Preis)
-        .map(({ p, seen }) => ({ p, own: p.contract?.clubId === club.id, value: horizonValue(w, club.id, p, seen, gd.horizon) + yBonus(p) - marketSalary(w, p) / (4000 * pay * (1 + AI_MONEY.ROOM_VALUE * room)) + (hash01(`ki:${club.id}:${p.id}`) - 0.5) * 6 }))
+        .map(({ p, seen }) => ({ p, own: p.contract?.clubId === club.id, value: horizonValue(w, club.id, p, seen, gd.horizon) + yBonus(p) - (marketSalary(w, p) + feeFor(w, p, club.id, forSeason) / K18.FEE_SPREAD_YEARS) / (4000 * pay * (1 + AI_MONEY.ROOM_VALUE * room)) + (hash01(`ki:${club.id}:${p.id}`) - 0.5) * 6 }))
         .sort((a, b) => b.value - a.value);
       // Begrenzte Zahl Versuche je Lücke (sonst prüft jeder Verein den ganzen Markt)
       let tries = Math.max(missing, upgrades) * 3 + 3;
@@ -240,7 +241,8 @@ function aiRound(world: World): World {
         }
         // Antrag und Ersatz in der Saison: nur Verträge bis Saisonende
         if (inSeason) terms = { ...terms, years: 1 };
-        const cost = contractCost(terms);
+        // K-18 Stufe 2 (5a): Ausbildungsentschädigung zählt je Vertragsjahr zu den Kosten des Angebots
+        const cost = contractCost(terms) + Math.round(feeFor(w, p, club.id, forSeason) / Math.max(1, terms.years));
         const viaRequest = inSeason && request > 0 && cost > budget && cost - Math.max(0, budget) <= request;
         if (!viaRequest && !belowMin) {
           if (cost > budget && budget < 40_000) continue;
@@ -284,7 +286,7 @@ function aiRound(world: World): World {
         .map(({ p, seen }) => ({ p, hv: horizonValue(w, club.id, p, seen, gd.horizon) }))
         // nur wer (über den Zeithorizont) besser ist als die Alternative des Platzes
         .filter(({ hv }) => hv > yAlt)
-        .map(({ p, hv }) => ({ p, value: hv + yBonus(p) - marketSalary(w, p) / (4000 * pay * (1 + AI_MONEY.ROOM_VALUE * room)) + (hash01(`ki:${club.id}:${p.id}`) - 0.5) * 6 }))
+        .map(({ p, hv }) => ({ p, value: hv + yBonus(p) - (marketSalary(w, p) + feeFor(w, p, club.id, forSeason) / K18.FEE_SPREAD_YEARS) / (4000 * pay * (1 + AI_MONEY.ROOM_VALUE * room)) + (hash01(`ki:${club.id}:${p.id}`) - 0.5) * 6 }))
         .sort((a, b) => b.value - a.value);
       let tries = yNeed.open * 3 + 3;
       for (const { p } of candidates) {
@@ -292,7 +294,7 @@ function aiRound(world: World): World {
         if (!fillsNeed(p, yNeed, forSeason, nation)) continue;
         let terms = standardTerms(w, p, club, factor * (0.97 + hash01(`bieten:${club.id}:${p.id}`) * 0.06), gd);
         if (inSeason) terms = { ...terms, years: 1 };
-        const cost = contractCost(terms);
+        const cost = contractCost(terms) + Math.round(feeFor(w, p, club.id, forSeason) / Math.max(1, terms.years));
         if (cost > budget || cost > maxContract) continue;
         const res = submitOffer(w, p.id, club.id, terms);
         if (res.response.kind === 'interested' || res.response.kind === 'accepted') {

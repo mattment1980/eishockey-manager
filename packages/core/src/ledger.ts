@@ -137,7 +137,7 @@ export const SUB_LABEL: Record<string, string> = {
   grant: 'fester Mäzen-Zuschuss', patron: 'Bitten an den Mäzen', corporate: 'Konzernzuschuss', donation: 'Spendenaufruf', board: 'Zuschuss des Vorstands',
   bonus: 'Boni', catering: 'Catering-Wareneinsatz', shop: 'Fanshop-Wareneinsatz und Läden',
   basis: 'Basis-Teams U9–U15', teams: 'U17 / U20', helpers: 'Übungsleiter', rinks: 'weitere Eisflächen', housing: 'Wohnraum', center: 'Leistungszentrum',
-  equipment: 'Ausrüstung Nachwuchs', loans: 'Kreditraten', poach: 'Abwerbung / Ausbildungsentschädigung', cash: 'Bauten aus Eigenmitteln', site: 'Baustelle',
+  equipment: 'Ausrüstung Nachwuchs', loans: 'Kreditraten', poach: 'Abwerbung / Ausbildungsentschädigung', trainFee: 'Ausbildungsentschädigung (Vertragsspieler bis U23)', cash: 'Bauten aus Eigenmitteln', site: 'Baustelle',
 };
 export const subLabel = (key: string) => (key.includes(':') ? key.slice(key.indexOf(':') + 1) : SUB_LABEL[key] ?? key);
 

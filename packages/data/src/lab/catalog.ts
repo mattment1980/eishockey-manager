@@ -78,6 +78,10 @@ export const LAB_PARAMS: LabParam[] = [
   P('Nachwuchs (K-18)', 'K18.LEAVE_AGE', 'Abgang Vereinsloser ab Alter', 17, 20, 1, 'K-18 3e: ab diesem Saisonalter verlassen Vereinslose am Bodenwert die Welt (vor K-18: 19)'),
   P('Nachwuchs (K-18)', 'K18.TARGET_YOUNG', 'Zielbestand junger Deutscher', 3, 6, 1, 'K-18 4a: so viele junge deutsche Feldspieler plant die KI in Liga 1 und 2 je Verein'),
   P('Nachwuchs (K-18)', 'K18.KEEP_YEAR_GAIN', 'Übernahme: erwarteter Zuwachs je Jahr', 0.1, 0.3, 0.01, 'K-18 4d: Anteil der Lücke zum geschätzten Potenzial, den die KI je Vertragsjahr erwartet'),
+  // K-18 Stufe 2 – Schalter als Variante: '{"K18.COOP":false}', '{"K18.FEE":false}', '{"K18.YIELD_UP":true}'
+  P('Nachwuchs (K-18)', 'K18.FEE_SCALE', 'Ausbildungsentschädigung: Faktor auf die Tabelle', 0.5, 3, 0.1, 'K-18 5a: Höhe der Entschädigung beim ersten Wechsel eines Eigengewächses bis U23 (1 = Tabelle FEE_TABLE)'),
+  P('Nachwuchs (K-18)', 'K18.FEE_LEVEL.2', 'Ausbildungsentschädigung: Anteil neuer Verein Liga 2', 0.1, 1, 0.05, 'K-18 5a: Anteil der Tabelle, den ein Zweitligist zahlt'),
+  P('Nachwuchs (K-18)', 'K18.FEE_LEVEL.3', 'Ausbildungsentschädigung: Anteil neuer Verein Liga 3', 0, 1, 0.05, 'K-18 5a: Anteil der Tabelle, den ein Drittligist zahlt (niedrig, damit niemand aus der Welt gedrängt wird)'),
   P('Nachwuchs (K-18)', 'K18.KEEP_MAX', 'Übernahmen je Jahrgang höchstens', 2, 6, 1, 'K-18 4d: Grenze neben der Kadergröße'),
   P('Markt', 'SCARCITY.MAX', 'Knappheitsaufschlag höchstens', 0, 1, 0.05, 'Höchster Preisaufschlag für knappe Spielertypen'),
 ];
