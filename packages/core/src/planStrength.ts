@@ -11,10 +11,10 @@ import { belowYouthLicence, fillStrength } from './youthStandard.ts';
 import { threeLinesCost } from './u23.ts';
 import { k18 } from './config/k18.ts';
 import { levelOfClub } from './leagues.ts';
-import { clubOf, rosterOf } from './update.ts';
+import { clubOf, squadOf } from './update.ts';
 
 /** Aufstellung nach der Regel (ohne Ausfälle): Plan und die Spieler dazu (Kader plus Platzhalter) */
-export function ruleLineup(world: World, clubId: string, plan: Matchplan, roster: Player[] = rosterOf(world, clubId)): { plan: Matchplan; players: Player[] } {
+export function ruleLineup(world: World, clubId: string, plan: Matchplan, roster: Player[] = squadOf(world, clubId)): { plan: Matchplan; players: Player[] } {
   const club = clubOf(world, clubId);
   const { rules, ctx } = ruleContext(world, clubId, roster);
   if (!club || !rules.young) return { plan, players: roster };
@@ -27,7 +27,7 @@ export function ruleLineup(world: World, clubId: string, plan: Matchplan, roster
  * Mannschaftsstärke (intern, wie `teamStrength`) nach der Regel: Pflichtplätze gefüllt bzw. drei Reihen mit Abschlag.
  * Ohne Regel und bei vier Reihen ohne Platzhalter identisch mit `teamStrength`.
  */
-export function ruleStrength(world: World, clubId: string, plan: Matchplan, roster: Player[] = rosterOf(world, clubId), byId?: Map<string, Player>): number {
+export function ruleStrength(world: World, clubId: string, plan: Matchplan, roster: Player[] = squadOf(world, clubId), byId?: Map<string, Player>): number {
   const r = ruleLineup(world, clubId, plan, roster);
   const map = r.players === roster && byId ? byId : new Map(r.players.map((p) => [p.id, p]));
   // Abschlag in Anzeigepunkten → intern (× 10)

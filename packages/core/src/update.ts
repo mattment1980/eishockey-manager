@@ -47,7 +47,7 @@ export function clubOf(world: Pick<World, 'clubs'>, id: string | null | undefine
 
 const rosterCache = new WeakMap<Player[], Map<string, Player[]>>();
 /**
- * Kader eines Vereins: Spieler mit laufendem Vertrag, in der Reihenfolge von `world.players`
+ * Vertragskader eines Vereins (Stammverein, auch abgegebene Förderspieler – für den Einsatz `squadOf`): Spieler mit laufendem Vertrag, in der Reihenfolge von `world.players`
  * (wie `world.players.filter((p) => p.contract?.clubId === clubId)`, aber die ganze Liste wird nur einmal je Stand durchsucht).
  * Jeder Aufruf liefert eine eigene Kopie – sortieren und verändern ist erlaubt.
  */
@@ -58,6 +58,30 @@ export function rosterOf(world: Pick<World, 'players'>, clubId: string | null | 
     m = new Map();
     for (const p of world.players) { const id = p.contract?.clubId; if (!id) continue; const l = m.get(id); if (l) l.push(p); else m.set(id, [p]); }
     rosterCache.set(world.players, m);
+  }
+  return m.get(clubId)?.slice() ?? [];
+}
+
+/**
+ * Einsatzverein eines Spielers (K-18 Stufe 2, B18): der Verein, für den er gerade aufläuft und bei dem er trainiert – mit
+ * Förderlizenz der Partner, sonst der Vertragsverein. **Jede Stelle wählt bewusst:** `p.contract.clubId` / `rosterOf` = Vertragsverein
+ * (Gehalt, Vertrag, Markt, Kadergrenze, Sommer), `playClubId` / `squadOf` = Einsatzverein (Aufstellung, Spieltag, Training, Zustand,
+ * Verletzung, Chemie, Erzählung). Übersicht je Datei: `tests/einsatzverein.test.ts`.
+ */
+export const playClubId = (p: Pick<Player, 'contract' | 'loan'>): string | undefined => (p.contract ? p.loan?.clubId ?? p.contract.clubId : undefined);
+
+const squadCache = new WeakMap<Player[], Map<string, Player[]>>();
+/**
+ * Einsatzkader eines Vereins: alle Spieler, die gerade für ihn auflaufen (eigene ohne abgegebene Förderspieler, dazu aufgenommene
+ * Förderspieler), in der Reihenfolge von `world.players`. Ohne Förderlizenzen gleich `rosterOf`. Eigene Kopie je Aufruf.
+ */
+export function squadOf(world: Pick<World, 'players'>, clubId: string | null | undefined): Player[] {
+  if (!clubId) return [];
+  let m = squadCache.get(world.players);
+  if (!m) {
+    m = new Map();
+    for (const p of world.players) { const id = playClubId(p); if (!id) continue; const l = m.get(id); if (l) l.push(p); else m.set(id, [p]); }
+    squadCache.set(world.players, m);
   }
   return m.get(clubId)?.slice() ?? [];
 }

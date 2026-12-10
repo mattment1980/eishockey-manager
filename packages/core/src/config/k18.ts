@@ -1,5 +1,7 @@
 /**
- * Stellschrauben und Schalter K-18 Stufe 1 „Jugendökonomie“ (U23-Regel, Auffüllen aus der Akademie, Mindeststandard,
+ * Stellschrauben und Schalter K-18: Stufe 1 „Jugendökonomie“ und Stufe 2 „Eigene Jugend“ (Kooperation und Förderlizenz,
+ * Ausbildungsentschädigung, Ausbau der Akademie nach Ertrag; Entscheidungen: Projekt `k18-stufe2-entscheidungen.md`).
+ * Stufe 1 (U23-Regel, Auffüllen aus der Akademie, Mindeststandard,
  * Saisonalter, weniger Angebot, Erstverhandlungsrecht, KI-Kaderplanung). Konzept: Projekt `k18-konzept.md`;
  * Entscheidungen des Baus und Messwerte: `docs/k18-bauvermerke.md`; Regeln: `docs/u23-regel.md`.
  * Genutzt in: u23.ts (Regel, Prüfung, Auffüllen, Mindeststandard), lineup.ts, injuries.ts, shortage.ts, matchday.ts,
@@ -32,6 +34,16 @@ export const K18 = {
   FIRST_TALK: true,
   /** KI-Kaderplanung: Zielbestand, Pflichtwert, Übernahme nach Wert (4a, 4c, 4d, 4e) */
   AI_PLAN: true,
+
+  // ── Schalter Stufe 2 „Eigene Jugend“ (alle aus = Verhalten der Stufe 1, Fingerabdruck `scripts/fingerprint-basis-k18-stufe1.txt`) ──
+  /** Kooperation und Förderlizenz: Abschluss im Sommer, Einsatz beim Partner, Rückruf, Eiszeit-Zusage (2a–2j, 3a, 4b, 4f) */
+  COOP: true,
+  /** Ausbildungsentschädigung beim ersten Wechsel eines Eigengewächses bis U23 (5a/5b) */
+  FEE: true,
+  /** KI baut die Akademie nach Ertrag aus (E20 in `aiAcademyWants`). Aus, bis Matthias die Rechnung gesehen hat */
+  YIELD_UP: false,
+  /** KI baut die Akademie nach Ertrag ab. Bleibt aus, bis die Grundwerte geeicht sind (Entscheidung Matthias 10.12.2026) */
+  YIELD_DOWN: false,
 
   // ── Regel (1a–1e) ────────────────────────────────────────────────────────
   /**
@@ -106,6 +118,8 @@ export const K18 = {
   KEEP_MAX: 4,
 };
 
-type Switch = 'RULE' | 'STANDARD' | 'FILL' | 'THREE_LINES_COST' | 'SEASON_AGE' | 'LEAVE' | 'FIRST_TALK' | 'AI_PLAN';
+type Switch = 'RULE' | 'STANDARD' | 'FILL' | 'THREE_LINES_COST' | 'SEASON_AGE' | 'LEAVE' | 'FIRST_TALK' | 'AI_PLAN' | 'COOP' | 'FEE' | 'YIELD_UP' | 'YIELD_DOWN';
+/** Schalter der Stufe 2 (alle aus = Stufe 1) – für Prüfskripte und Simlab-Varianten */
+export const K18_STAGE2 = ['COOP', 'FEE', 'YIELD_UP', 'YIELD_DOWN'] as const;
 /** Baustein aktiv? (Hauptschalter und Baustein) */
 export const k18 = (part: Switch): boolean => K18.ON && K18[part];

@@ -18,7 +18,7 @@ import { levelOfClub } from './leagues.ts';
 import { injuryStatus } from './injuries.ts';
 import { dealOf } from './sponsors/offers.ts';
 import { toDisplay } from './ratings.ts';
-import { updateClub, clubOf, rosterOf } from './update.ts';
+import { updateClub, clubOf, rosterOf, playClubId } from './update.ts';
 import { academyCost, youthTarget } from './academy.ts';
 import { loanRates, venueUpkeep } from './venue/money.ts';
 import { EQUIPMENT } from './config/business.ts';
@@ -86,7 +86,7 @@ export const marketingPerSeason = (world: World, club: Club) => marketingCost(wo
 
 /** Medizin & Reha im Monat: verletzte Spieler, guter Physio spart */
 export function medicalMonth(world: World, club: Club): number {
-  const injured = world.players.filter((p) => p.contract?.clubId === club.id && injuryStatus(p, world.date) === 'injured').length;
+  const injured = world.players.filter((p) => playClubId(p) === club.id && injuryStatus(p, world.date) === 'injured').length;
   const physio = world.staff.find((s) => s.contract?.clubId === club.id && s.role === 'physio');
   const skill = physio ? toDisplay(physio.ratings.medical) : 0;
   return injured * COSTS.MEDICAL_PER_INJURED * (1 - (skill / 20) * COSTS.PHYSIO_SAVE) * medicalCostFactor(club);

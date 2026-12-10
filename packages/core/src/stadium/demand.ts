@@ -1,5 +1,5 @@
 /** Stadion: Nachfrage, Prognose je Heimspiel, Heimvorteil */
-import { clubOf, rosterOf } from '../update.ts';
+import { clubOf, squadOf } from '../update.ts';
 import { awayEdge } from '../venue/effects.ts';
 import { compOf, fixturesOfClub, levelOfClub } from '../leagues.ts';
 import { hash01, daysBetween } from '../calendar.ts';
@@ -120,7 +120,7 @@ export function homeGameForecast(world: World, fixture: Fixture, opts: { place?:
   add('mood', 'Fanstimmung', ((home.mood.fans - 50) / 50) * D.FAN_MOOD);
   const loyalty = fanLoyalty(home);
   add('loyalty', 'Treue der Fans', ((loyalty - 50) / 50) * FANS.DEMAND);
-  const roster = rosterOf(world, home.id);
+  const roster = squadOf(world, home.id);
   const star = roster.length ? Math.max(...roster.map((p) => toDisplay(overall(p)))) : X.STAR_DEFAULT;
   const homegrown = roster.filter((p) => p.youthClub === home.id).length;
   add('idols', 'Stars und Eigengewächse', clamp((star - D.STAR_FROM) * D.STAR_PER_POINT, D.STAR_MIN, D.STAR_MAX) + Math.min(D.HOMEGROWN_MAX, homegrown * D.HOMEGROWN_EACH));

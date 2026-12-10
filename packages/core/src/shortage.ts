@@ -14,6 +14,7 @@ import { K18 } from './config/k18.ts';
 import { checkDressed, type CheckContext, type CheckRules } from './u23.ts';
 import { repairYoung, sanitizePlan, type SlotLines } from './lineup.ts';
 import { slotRating as slotValue } from './ratings.ts';
+import { playClubId } from './update.ts';
 
 export const TEMP_PREFIX = 'nw:';
 /** Nachwuchs-Platzhalter eines einzelnen Spiels (nicht in `world.players`) */
@@ -174,7 +175,7 @@ export function applyYoungRule(plan: Matchplan, players: Player[], club: Club, f
   if (miss === 0) return { ...none, kinds: kindsOf(plan, byId, 0) };
   // (1)+(2) günstigster Tausch mit der Bank: einsatzfähige Spieler des Kaders, die nicht aufgestellt sind (ohne Ersatzleute der Personalnot)
   const goalies = new Set(plan.goalies);
-  const bench = players.filter((p) => !dressedAll.has(p.id) && !goalies.has(p.id) && !isTemp(p.id) && p.contract?.clubId === club.id && isAvailable(p, fixture.date) && p.nationalities.includes(ctx.nation));
+  const bench = players.filter((p) => !dressedAll.has(p.id) && !goalies.has(p.id) && !isTemp(p.id) && playClubId(p) === club.id && isAvailable(p, fixture.date) && p.nationalities.includes(ctx.nation));
   const shares = { f: plan.forwardShares, d: plan.defenseShares };
   miss = repairYoung(sl, bench, shares, missing, false);
   // (3) Platzhalter aus der eigenen Akademie für die schwächsten Älteren (nach Eiszeit gewichtet)

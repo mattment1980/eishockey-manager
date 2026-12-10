@@ -5,7 +5,7 @@ import type { MatchResult } from './engine/types.ts';
 import { toDisplay } from './ratings.ts';
 import { CHEM_START, CHEM, MORALE } from './config/chemistry.ts';
 import { CAPTAIN_PICK } from './config/chemistry.ts';
-import { playerIndex, staffOfClub, updateClub, clubOf, rosterOf } from './update.ts';
+import { playerIndex, staffOfClub, updateClub, clubOf, playClubId, squadOf } from './update.ts';
 
 /**
  * Chemie & Moral (Light):
@@ -63,7 +63,7 @@ export function unitChemistry(world: World, ids: string[], byId: Map<string, Pla
 }
 
 export function captainOf(world: World, club: Club): Player | null {
-  const roster = world.players.filter((p) => p.contract?.clubId === club.id && p.position !== 'G');
+  const roster = world.players.filter((p) => playClubId(p) === club.id && p.position !== 'G');
   const chosen = club.matchplan?.captain ? roster.find((p) => p.id === club.matchplan!.captain) : null;
   if (chosen) return chosen;
   return [...roster].sort((a, b) => b.skater.leadership + hasTrait(b, 'leader') * 40 - (a.skater.leadership + hasTrait(a, 'leader') * 40))[0] ?? null;
@@ -97,7 +97,7 @@ function staffOf(world: World, clubId: string) {
 /** Teamklima 0–100 */
 export function teamClimate(world: World, clubId: string): number {
   const club = clubOf(world, clubId)!;
-  const roster = rosterOf(world, clubId);
+  const roster = squadOf(world, clubId);
   if (!roster.length) return 60;
   const captain = captainOf(world, club);
   let sum = 0, tot = 0;
@@ -120,7 +120,7 @@ export interface ClimateIssue { level: 'warn' | 'bad'; text: string }
 export function climateIssues(world: World, clubId: string): ClimateIssue[] {
   const club = clubOf(world, clubId)!;
   const plan = club.matchplan;
-  const roster = rosterOf(world, clubId);
+  const roster = squadOf(world, clubId);
   const byId = new Map(world.players.map((p) => [p.id, p]));
   const out: ClimateIssue[] = [];
   const staff = staffOf(world, clubId);
@@ -163,7 +163,7 @@ export function updateAfterGames(world: World, games: { fixture: Fixture; result
       const softener = staff.some((s) => s.traits.some((t) => t.id === 'spielerversteher')) ? 0.7 : 1;
       const fanatic = staff.some((s) => s.traits.some((t) => t.id === 'disziplinfanatiker'));
       const won = result.score[side] > result.score[1 - side];
-      const roster = rosterOf(world, clubId);
+      const roster = squadOf(world, clubId);
       const clown = roster.some((p) => hasTrait(p, 'kabinenclown'));
       const stats = new Map(result.playerStats.filter((s) => s.team === side).map((s) => [s.playerId, s]));
       const dressed = new Set([...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies]);
@@ -207,7 +207,7 @@ export function updateAfterGames(world: World, games: { fixture: Fixture; result
     }
   }
   // Chemie verblasst, wenn Spieler nicht mehr zusammen spielen
-  const clubIdOf = new Map(world.players.map((p) => [p.id, p.contract?.clubId]));
+  const clubIdOf = new Map(world.players.map((p) => [p.id, playClubId(p)]));
   for (const k of Object.keys(chem)) {
     if (together.has(k)) continue;
     const [a, b] = k.split('|');
@@ -239,7 +239,7 @@ export function seedChemistry(world: World, rnd: () => number): World {
 
 /** Saisonwechsel: Chemie nur für Paare behalten, die noch gemeinsam in einem Verein spielen (hält die Tabelle klein) */
 export function pruneChemistry(world: World): World {
-  const club = new Map(world.players.map((p) => [p.id, p.contract?.clubId ?? null]));
+  const club = new Map(world.players.map((p) => [p.id, playClubId(p) ?? null]));
   const chem: Record<string, number> = {};
   for (const [k, v] of Object.entries(world.chemistry)) {
     const [a, b] = k.split('|');

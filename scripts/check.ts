@@ -11,6 +11,9 @@
  *   pnpm check:full --k18-aus       wie --umbau, aber mit Hauptschalter K-18 aus (`K18.ON = false`) gegen die Fallback-Basis
  *       `scripts/fingerprint-basis-vor-k18.txt` – Nachweis, dass abgeschaltet das Verhalten von vor K-18 herauskommt.
  *
+ *   pnpm check:full --k18-stufe1    wie --umbau, aber mit allen Schaltern der Stufe 2 aus (COOP, FEE, YIELD_UP, YIELD_DOWN, Strafe 0) gegen
+ *       `scripts/fingerprint-basis-k18-stufe1.txt` – Nachweis, dass ohne Stufe 2 das Verhalten des Zweigs `k18-stufe1` herauskommt.
+ *
  * Zusätze: --save speichert Kennzahlen (und bei full den Fingerabdruck) als neue Basis – nach einer gewollten Änderung.
  * Bereiche: siehe AREAS unten (z. B. engine, market, stadium …); ohne Bereich nur Typecheck + Kennzahlen.
  */
@@ -90,11 +93,15 @@ if (mode === 'params') {
   console.log('\nDoku: eine Zeile im CHANGELOG.md (alter → neuer Wert, Anlass, wichtigste Kennzahl).');
 } else if (mode === 'full') {
   const k18Off = args.includes('--k18-aus');
-  const umbau = args.includes('--umbau') || k18Off;
+  const stage1 = args.includes('--k18-stufe1');
+  const umbau = args.includes('--umbau') || k18Off || stage1;
+  if (stage1 && save) { console.log('--k18-stufe1 und --save schließen sich aus.'); process.exit(1); }
   if (k18Off && save) { console.log('--k18-aus und --save schließen sich aus.'); process.exit(1); }
   // Schemaversion der Fallback-Basis (vor K-18: 32) – der Spielstand trägt seit K-18 die 33, das Verhalten muss gleich sein
-  const fpEnv = k18Off ? `EHM_PARAMS='{"K18.ON":false}' EHM_FP_SCHEMA=32 ` : '';
-  const fpBase = k18Off ? new URL('./fingerprint-basis-vor-k18.txt', import.meta.url) : FP_BASE;
+  // Stufe 1 trug Schemaversion 33; ihre Strafe unter dem Mindeststandard war 0
+  const STAGE1 = { 'K18.COOP': false, 'K18.FEE': false, 'K18.YIELD_UP': false, 'K18.YIELD_DOWN': false };
+  const fpEnv = k18Off ? `EHM_PARAMS='{"K18.ON":false}' EHM_FP_SCHEMA=32 ` : stage1 ? `EHM_PARAMS='${JSON.stringify(STAGE1)}' EHM_FP_SCHEMA=33 ` : '';
+  const fpBase = k18Off ? new URL('./fingerprint-basis-vor-k18.txt', import.meta.url) : stage1 ? new URL('./fingerprint-basis-k18-stufe1.txt', import.meta.url) : FP_BASE;
   run('Typecheck', 'pnpm -s typecheck');
   run('Alle Tests', 'pnpm -s test');
   const [fpKi, fpMan] = await parallel([
@@ -106,6 +113,7 @@ if (mode === 'params') {
   console.log('\n— Fingerabdruck —');
   console.log(fp.split('\n').map((l) => '  ' + l).join('\n'));
   if (k18Off) console.log('  (Hauptschalter K-18 aus, Vergleich mit der Fallback-Basis vor K-18)');
+  if (stage1) console.log('  (Schalter der Stufe 2 aus, Vergleich mit dem Stand des Zweigs k18-stufe1)');
   const base = existsSync(fpBase) ? readFileSync(fpBase, 'utf8').trim() : null;
   if (base === null) console.log('  (noch keine Fingerabdruck-Basis gespeichert – mit --save anlegen)');
   else if (base === fp) console.log('  Fingerabdruck gleich der Basis.');

@@ -6,6 +6,7 @@ import { recoveryFactor } from './training.ts';
 import { clamp } from './rng.ts';
 import { COND } from './config/condition.ts';
 import { INJ } from './config/injuries.ts';
+import { playClubId } from './update.ts';
 
 /**
  * Zustand der Spieler zwischen den Spielen:
@@ -32,7 +33,7 @@ export function recoverFitness(world: World, days: number): World {
     ...world,
     players: world.players.map((p) => {
       if (p.condition.fitness >= 100) return p;
-      const r = (COND.RECOVER_BASE + toDisplay(p.skater.stamina) * COND.RECOVER_STAMINA + (bonus.get(p.contract?.clubId ?? '') ?? 0)) * (load.get(p.contract?.clubId ?? '') ?? 1);
+      const r = (COND.RECOVER_BASE + toDisplay(p.skater.stamina) * COND.RECOVER_STAMINA + (bonus.get(playClubId(p) ?? '') ?? 0)) * (load.get(playClubId(p) ?? '') ?? 1);
       const deficit = (100 - p.condition.fitness) * Math.pow(1 - Math.min(0.6, r), days);
       return { ...p, condition: { ...p.condition, fitness: Math.min(100, Math.round((100 - deficit) * 10) / 10) } };
     }),
@@ -65,7 +66,7 @@ export function updateCondition(world: World, games: { fixture: Fixture; result:
     players: world.players.map((p) => {
       const g = played.get(p.id);
       if (!g) {
-        if (!p.contract || !clubsPlaying.has(p.contract.clubId)) return p;
+        if (!p.contract || !clubsPlaying.has(playClubId(p)!)) return p;
         // verletzt: Form läuft auf einen niedrigeren Wert zu (Trainingsrückstand, S-15), sonst zur Mitte
         const target = p.injury ? INJ.FORM_INJURED_TARGET : 50;
         const form = p.condition.form + (target - p.condition.form) * COND.FORM_REVERT_IDLE;

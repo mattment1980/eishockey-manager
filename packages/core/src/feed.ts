@@ -3,7 +3,7 @@
  * Rein darstellend – ändert nur `club.feed`, keine Werte. Läuft nach jedem Spieltag für Manager-Vereine (matchday.ts).
  * Inhalte: content/feed/ (Posts, Handles), Stellschrauben: config/social.ts.
  */
-import { clubOf, rosterOf } from './update.ts';
+import { clubOf, squadOf } from './update.ts';
 import type { World, Club, Fixture, Player, FeedPost, FeedSender, FeedTone } from '@ehm/schema';
 import { FEED_TONES } from '@ehm/schema';
 import { Rng, clamp } from './rng.ts';
@@ -320,7 +320,7 @@ const toneIndex = (t: FeedTone) => 2 - FEED_TONES.indexOf(t); // euphoric 2 … 
 
 /** Einen Post für Absender + Anlass in dieser Lage erzeugen (oder null) */
 export function makePost(world: World, l: FeedLage, from: FeedSender, on: FeedOccasion, rng: Rng, recent: Set<string>, date: string): FeedPost | null {
-  const roster = rosterOf(world, l.club.id);
+  const roster = squadOf(world, l.club.id);
   const sc = moodScore(l);
   const raw = from === 'oppFan' || from === 'oppClub' ? -sc.game : sc.all;
   const want = clamp(Math.round(raw + rng.float(-SOCIAL.TONE_NOISE, SOCIAL.TONE_NOISE)), -2, 2);
@@ -412,7 +412,7 @@ export function runFeed(world: World, clubId: string, date: string, played: Fixt
     }
   }
   // Zu- und Abgänge (Vergleich mit dem Kader beim letzten Lauf)
-  const roster = rosterOf(world, clubId);
+  const roster = squadOf(world, clubId);
   const ids = roster.map((p) => p.id);
   if (club.feed.roster.length) {
     const before = new Set(club.feed.roster);

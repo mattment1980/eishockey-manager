@@ -1,4 +1,4 @@
-import { clubOf } from './update.ts';
+import { clubOf, playClubId } from './update.ts';
 import { youthDevFactors } from './academy.ts';
 import { summerOf } from './summerState.ts';
 import { athleticsGain, ATHLETIC_ATTRS } from './venue/effects.ts';
@@ -45,7 +45,7 @@ export function devCapOfClub(world: World, clubId: string | null | undefined): n
 }
 
 /** Spieler liegt über der Entwicklungsgrenze seiner Liga – er stagniert und will in eine höhere Liga */
-export function aboveLeagueCap(world: World, p: Player, clubId = p.contract?.clubId): boolean {
+export function aboveLeagueCap(world: World, p: Player, clubId = playClubId(p)): boolean {
   const cap = devCapOfClub(world, clubId);
   return cap !== null && overall(p) >= cap;
 }
@@ -136,13 +136,13 @@ function playtimeFactor(world: World, p: Player): number {
 /** Faktoren des Entwicklungstempos eines Spielers */
 export function devFactors(world: World, p: Player, date: string, withTraining = true): DevFactors {
   const age = ageOn(p.birthDate, date);
-  const clubId = p.contract?.clubId;
+  const clubId = playClubId(p);
   const staff = clubId ? world.staff.filter((s) => s.contract?.clubId === clubId) : [];
   const devCoach = staff.filter((s) => s.role === 'assistantCoach' || s.role === 'youthCoach' || s.role === 'goalieCoach').reduce((m, s) => Math.max(m, toDisplay(s.ratings.development)), 0) || 8;
   const ausbilder = staff.some((s) => s.traits.some((t) => t.id === 'ausbilder' && t.strength >= 50));
   const coachPro = (0.85 + (devCoach / 20) * 0.3) * (ausbilder && age <= 23 ? 1.1 : 1);
   const mentorHere = clubId && age <= 23
-    ? world.players.some((m) => m.id !== p.id && m.contract?.clubId === clubId && hasTrait(m, 'mentor') && ageOn(m.birthDate, date) >= 27)
+    ? world.players.some((m) => m.id !== p.id && playClubId(m) === clubId && hasTrait(m, 'mentor') && ageOn(m.birthDate, date) >= 27)
     : false;
   const mentor = mentorHere ? 1.08 : 1;
   const personality = (0.85 + (p.hidden.professionalism / 200) * 0.3) * (hasTrait(p, 'perfektionist') ? 1.1 : 1);
@@ -194,7 +194,7 @@ export function developPlayer(world: World, p: Player, date: string, share: numb
   let growth = gap * DEV.YEAR_RATE * share * baseTotal;
   // Jugendspieler (S-01): Zuwachs je Jahr begrenzt
   if (p.youth && !p.contract) growth = Math.min(growth, ACADEMY.MAX_GAIN_YEAR * share);
-  growth = leagueGrowth(world, p.contract?.clubId, ovr, growth);
+  growth = leagueGrowth(world, playClubId(p), ovr, growth);
   const noise = (k: string) => 0.6 + hash01(`${tag}:${p.id}:${k}`) * 0.8; // 0,6 … 1,4
   // S-02a: Athletiktrainer × Kraftraum steigern in der Saison den Zuwachs der Athletik-Attribute
   const ath = owner ? athleticsGain(owner, staffLevel(world, owner.id, 'athleticsCoach')) : 1;

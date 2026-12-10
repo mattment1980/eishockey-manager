@@ -1,4 +1,4 @@
-import { clubOf, rosterOf } from './update.ts';
+import { clubOf, squadOf } from './update.ts';
 import { equipmentMorale, travelMorale } from './business/effects.ts';
 import { tripOf } from './business/costs.ts';
 import { finishBuilds, expireTempUps } from './academy.ts';
@@ -72,7 +72,7 @@ export function planFor(world: World, club: Club, fixture: Fixture): Matchplan {
 /** Personalnot eines Vereins für ein Spiel (S-16): Aufstellung nach „KI stellt auf“, dann drei Sturmreihen / Nachwuchs */
 export function shortageFor(world: World, clubId: string, fixture: Fixture) {
   const c = clubOf(world, clubId)!;
-  const roster = rosterOf(world, c.id);
+  const roster = squadOf(world, c.id);
   const plan = coverPlan(planFor(world, c, fixture), roster, fixture.date, coverCheck(world, c.id, roster)).plan;
   return applyShortage(plan, roster, c, fixture, world.players.find((p) => p.position !== 'G'), shortageYouth(world, c, fixture.date), tempStrength(world, c));
 }
@@ -86,7 +86,7 @@ const tempStrength = (world: World, club: Club) => (k18('FILL') ? fillStrength(w
  */
 export function youngRuleFor(world: World, clubId: string, fixture: Fixture, short = shortageFor(world, clubId, fixture)): YoungFill {
   const c = clubOf(world, clubId)!;
-  const roster = rosterOf(world, c.id);
+  const roster = squadOf(world, c.id);
   const { rules, ctx } = ruleContext(world, c.id, roster);
   // 1j-3: Ersatzleute der Personalnot zählen nicht für die Pflicht
   const noCount = short.temps.length ? new Set([...(ctx.noCount ?? []), ...short.temps.map((p) => p.id)]) : ctx.noCount;
@@ -108,7 +108,7 @@ export function matchInputFor(world: World, fixture: Fixture, homeEdge?: number)
     const c = clubOf(world, id)!;
     let plan = planFor(world, c, fixture);
     if (c.controller.type === 'ai' && !(plan.rules ?? []).length) plan = { ...plan, rules: defaultRules() };
-    const roster = rosterOf(world, c.id);
+    const roster = squadOf(world, c.id);
     // Verletzte ersetzen, angeschlagene Spieler mit Abzug
     plan = coverPlan(plan, roster, fixture.date, coverCheck(world, c.id, roster)).plan;
     // Personalnot (S-16): drei Sturmreihen, dann Nachwuchs-Platzhalter (nur für dieses Spiel)

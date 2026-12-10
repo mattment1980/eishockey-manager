@@ -70,6 +70,17 @@ export const InjurySchema = z.object({
 });
 export type Injury = z.infer<typeof InjurySchema>;
 
+/** Förderlizenz eines Spielers (K-18 Stufe 2) */
+export const LoanSchema = z.object({
+  /** Einsatzverein (Kooperationspartner) */
+  clubId: z.string(),
+  /** Tag der Abgabe (Sperrfrist für den Rückruf zählt ab hier) */
+  since: z.string(),
+  /** Rückruf angekündigt: an diesem Tag kehrt der Spieler zum Stammverein zurück */
+  recallOn: z.string().optional(),
+});
+export type Loan = z.infer<typeof LoanSchema>;
+
 export const PlayerSchema = z.object({
   id: z.string(),
   firstName: z.string(),
@@ -90,6 +101,11 @@ export const PlayerSchema = z.object({
   condition: ConditionSchema,
   traits: z.array(TraitSchema),
   contract: ContractSchema.nullable(),
+  /**
+   * Förderlizenz (K-18 Stufe 2): Der Spieler steht beim Stammverein (`contract.clubId`) unter Vertrag und spielt beim Partner
+   * (`loan.clubId` = Einsatzverein). Fehlt = spielt beim Vertragsverein. Nachschlagen nur über `playClubId` / `squadOf` (`core/update.ts`).
+   */
+  loan: LoanSchema.optional(),
   /** Vorvertrag für die kommende Saison (bei anderem oder eigenem Verein) */
   nextContract: ContractSchema.nullable().default(null),
   dev: PlayerDevSchema.default({}),

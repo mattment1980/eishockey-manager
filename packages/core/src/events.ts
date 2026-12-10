@@ -15,7 +15,7 @@ import { isHuman } from './managers.ts';
 import { rolePromiseFor } from './positions.ts';
 import { openSponsorTermine } from './sponsors/index.ts';
 import { EVT } from './config/events.ts';
-import { mergeTable, updateClub, clubOf, rosterOf } from './update.ts';
+import { mergeTable, updateClub, clubOf, playClubId, squadOf } from './update.ts';
 
 /**
  * Events (Meilenstein 10): planbare Termine und Zufallsereignisse mit Entscheidung.
@@ -176,7 +176,7 @@ function losingStreak(world: World, clubId: string): number {
 
 export function eventCtx(world: World, clubId: string, date: string, extra: Partial<EventCtx> = {}): EventCtx {
   const club = clubOf(world, clubId)!;
-  const roster = rosterOf(world, clubId);
+  const roster = squadOf(world, clubId);
   const start = mondayOf(date);
   const end = addDays(start, 7);
   const homeGames = fixturesOfClub(world, clubId).filter((f) => f.home === clubId && f.date >= start && f.date < end).length;
@@ -380,7 +380,7 @@ export function pendingCtx(world: World, clubId: string): { def: RandomDef; ctx:
   if (!club || !pend || !def) return null;
   const subjects = pend.subjects.map((id) => world.players.find((p) => p.id === id));
   // Profis des Vereins oder eigener Nachwuchs (Nachwuchs-Events, S-01b)
-  if (subjects.some((p) => !p || (p.contract?.clubId !== clubId && !(p.youth && p.youthClub === clubId)))) return null;
+  if (subjects.some((p) => !p || (playClubId(p) !== clubId && !(p.youth && p.youthClub === clubId)))) return null;
   return { def, ctx: eventCtx(world, clubId, pend.date, { subject: subjects[0], subject2: subjects[1] }) };
 }
 
@@ -500,7 +500,7 @@ export function updateMoods(world: World, games: { fixture: Fixture; result: Mat
   };
   // „Spiel der Saison“: Delle danach
   for (const id of gos) {
-    const ids = new Set(rosterOf(w, id).map((p) => p.id));
+    const ids = new Set(squadOf(w, id).map((p) => p.id));
     w = { ...w, players: w.players.map((p) => (ids.has(p.id) ? { ...p, condition: { ...p.condition, morale: r1(clamp(p.condition.morale + EVT.GOS_MORALE_AFTER, 0, 100)), fitness: r1(clamp(p.condition.fitness + EVT.GOS_FITNESS_AFTER, 40, 100)) } } : p)) };
   }
   return w;

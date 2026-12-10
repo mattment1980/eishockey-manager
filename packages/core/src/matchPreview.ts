@@ -2,7 +2,7 @@
  * Vorbericht vor einem Pflichtspiel: Tabelle, Form, direkter Vergleich, Ausfälle, Schlüsselduell, Einschätzung.
  * Reine Funktion aus der Welt vor dem Anpfiff (Anzeige im Live-Spiel); Schwellen in config/season.ts (PREVIEW).
  */
-import { clubOf, rosterOf } from './update.ts';
+import { clubOf, playClubId, squadOf } from './update.ts';
 import type { Club, Fixture, Player, World } from '@ehm/schema';
 import { compOf } from './leagues.ts';
 import { stageName } from './competition.ts';
@@ -48,7 +48,7 @@ function team(world: World, fixture: Fixture, c: Club, byId: Map<string, Player>
   const played = table.some((r) => r.gp > 0);
   const plan = c.matchplan;
   const bucket = fixture.stage === 'regular' ? comp.stats.regular : comp.stats.post;
-  const squad = rosterOf(world, c.id);
+  const squad = squadOf(world, c.id);
   const absent: MatchPreviewAbsence[] = squad
     .filter((p) => p.suspended > 0 || injuryStatus(p, fixture.date) === 'injured')
     .map((p) => ({ playerId: p.id, reason: p.suspended > 0 ? 'gesperrt' as const : 'verletzt' as const }));
@@ -119,7 +119,7 @@ export function friendlyPreview(world: World, sides: [Club, Club], date: string)
   const byId = new Map(world.players.map((p) => [p.id, p]));
   const teams = sides.map((c): MatchPreviewTeam => {
     const absent: MatchPreviewAbsence[] = world.players
-      .filter((p) => p.contract?.clubId === c.id && (p.suspended > 0 || injuryStatus(p, date) === 'injured'))
+      .filter((p) => playClubId(p) === c.id && (p.suspended > 0 || injuryStatus(p, date) === 'injured'))
       .map((p) => ({ playerId: p.id, reason: p.suspended > 0 ? 'gesperrt' as const : 'verletzt' as const }));
     const gid = c.matchplan?.goalies[0];
     return { clubId: c.id, place: null, form: [], strength: c.matchplan ? teamStrength(c.matchplan, byId) : 0, absent, topScorer: null, goalie: gid ? { playerId: gid, svPct: null } : null };

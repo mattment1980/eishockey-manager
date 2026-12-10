@@ -12,7 +12,7 @@ import { generateWorld, advanceOffseason, offseasonPhase, LAB } from '@ehm/data'
 import { playDay, matchInputFor, checkPlan, rulesOf, homeNation, isTemp, levelOfClub, type MatchPlayer } from '@ehm/core';
 import { quickResult, type Calibration } from '../packages/sim/src/match/quick.ts';
 
-const SWITCHES = ['RULE', 'STANDARD', 'FILL', 'THREE_LINES_COST', 'SEASON_AGE', 'LEAVE', 'FIRST_TALK', 'AI_PLAN'] as const;
+const SWITCHES = ['RULE', 'STANDARD', 'FILL', 'THREE_LINES_COST', 'SEASON_AGE', 'LEAVE', 'FIRST_TALK', 'AI_PLAN', 'COOP', 'FEE', 'YIELD_UP', 'YIELD_DOWN'] as const;
 const cal = (JSON.parse(readFileSync(new URL('../packages/sim/calibration.json', import.meta.url), 'utf8')) as { levels: Calibration }).levels;
 const only = process.argv.slice(2);
 

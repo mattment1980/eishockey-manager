@@ -1,4 +1,4 @@
-import { clubOf, rosterOf } from './update.ts';
+import { clubOf, playClubId, squadOf } from './update.ts';
 import type { World, Player, Club } from '@ehm/schema';
 import { humanComp, rulesOfLeague } from './leagues.ts';
 import { overall, ageOn, toDisplay } from './ratings.ts';
@@ -81,8 +81,8 @@ export function seasonPreview(world: World, ownClubId?: string): SeasonPreview {
   const byPlayer = new Map(world.players.map((p) => [p.id, p]));
 
   const raw = clubs.map((club) => {
-    const roster = world.players.filter((p) => p.contract?.clubId === club.id && !p.injury);
-    const all = rosterOf(world, club.id);
+    const roster = world.players.filter((p) => playClubId(p) === club.id && !p.injury);
+    const all = squadOf(world, club.id);
     const units = unitValues(all);
     // Ersatzwert, falls der Kader (noch) keine vollständige Aufstellung hergibt
     let strength = ((units.F * 12 + units.D * 6) / 18) * 0.75 + units.G * 0.25;
@@ -156,7 +156,7 @@ function ownCheck(world: World, t: PreviewTeam, n: number): OwnCheck {
   const keys = ['F', 'D', 'G'] as const;
   const strengths = keys.filter((k) => t.unitRanks[k] <= Math.ceil(n / 3)).map((k) => `${UNIT_NAME[k]} (Rang ${t.unitRanks[k]} der Liga)`);
   const weaknesses = keys.filter((k) => t.unitRanks[k] > n - Math.ceil(n / 3)).map((k) => `${UNIT_NAME[k]} (Rang ${t.unitRanks[k]} der Liga)`);
-  const roster = rosterOf(world, t.club.id);
+  const roster = squadOf(world, t.club.id);
   const youngster = roster.filter((p) => ageOn(p.birthDate, world.date) <= 21 && p.id !== t.arrivals[0]?.id && p.id !== t.star?.id).sort((a, b) => overall(b) - overall(a))[0] ?? null;
   // Platzerwartung des Vorstands grob in Ränge übersetzen
   const expect: Record<string, number> = { title: 1, semifinal: 4, quarterfinal: 6, prePlayoffs: 10, survival: n - 2 };
@@ -178,6 +178,6 @@ function ownCheck(world: World, t: PreviewTeam, n: number): OwnCheck {
 /** Schnappschuss der Kader bei Saisonende (für Zu- und Abgänge in der Vorschau) */
 export function snapshotRosters(world: World): Record<string, string[]> {
   const out: Record<string, string[]> = {};
-  for (const p of world.players) if (p.contract) (out[p.contract.clubId] ??= []).push(p.id);
+  for (const p of world.players) if (p.contract) (out[playClubId(p)!] ??= []).push(p.id);
   return out;
 }

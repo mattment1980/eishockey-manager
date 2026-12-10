@@ -2,7 +2,7 @@
  * Hintergrundwissen des Kommentators zu einem Spiel: Vereine, Tabelle, Form, Spieler mit Saisonzahlen.
  * Alles wird vor dem Anpfiff aus der Welt gelesen; der Kommentar selbst braucht danach nur noch das Spielergebnis.
  */
-import { clubOf } from '../update.ts';
+import { clubOf, playClubId } from '../update.ts';
 import { compOf, finalPlaceOf } from '../leagues.ts';
 import type { Club, Fixture, Player, World } from '@ehm/schema';
 import { regularTable, lastResults } from '../standings.ts';
@@ -80,7 +80,7 @@ export function commentaryContext(world: World, fixture: Fixture): CommentaryCon
   clubs.forEach((c) => {
     const cap = captainOf(world, c)?.id;
     for (const p of world.players) {
-      if (p.contract?.clubId !== c.id) continue;
+      if (playClubId(p) !== c.id) continue;
       const s = comp.stats[bucket][p.id];
       players[p.id] = {
         first: p.firstName, last: p.lastName, pos: p.position, age: ageOn(p.birthDate, fixture.date),
@@ -112,7 +112,7 @@ export function friendlyContext(world: World, sides: [Club, Club], id: string, d
   for (const c of sides) {
     const cap = captainOf(world, c)?.id;
     for (const p of world.players) {
-      if (p.contract?.clubId !== c.id) continue;
+      if (playClubId(p) !== c.id) continue;
       players[p.id] = { first: p.firstName, last: p.lastName, pos: p.position, age: ageOn(p.birthDate, date), captain: p.id === cap, homegrown: p.youthClub === c.id, gp: 0, goals: 0, points: 0, traits: p.traits.filter((t) => t.strength >= 50).map((t) => t.id) };
     }
   }

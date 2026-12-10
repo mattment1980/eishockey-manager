@@ -9,10 +9,10 @@ import { checkPlan, type CheckContext, type CheckRules, type RuleCheck } from '.
 import { k18 } from './config/k18.ts';
 import { homeNation, rulesOf, type Rules } from './leagues.ts';
 import { belowYouthLicence } from './youthStandard.ts';
-import { clubOf, rosterOf } from './update.ts';
+import { clubOf, squadOf } from './update.ts';
 
 /** Regeln und Zusammenhang der Prüfung für einen Verein (Saison = laufende Saison der Welt) */
-export function ruleContext(world: World, clubId: string, roster: Player[] = rosterOf(world, clubId)): { rules: Rules; ctx: CheckContext } {
+export function ruleContext(world: World, clubId: string, roster: Player[] = squadOf(world, clubId)): { rules: Rules; ctx: CheckContext } {
   const rules = rulesOf(world, clubId);
   const club = clubOf(world, clubId);
   // 1g/N6: Hochgezogene zählen unter der Lizenzschwelle nicht für die Pflicht
@@ -30,7 +30,7 @@ export function slotsOption(world: World, clubId: string, roster?: Player[]): Li
 /** Prüfung der gespeicherten (oder einer anderen) Aufstellung eines Vereins – für Oberfläche und Kennzahlen */
 export function planCheck(world: World, clubId: string, plan: Matchplan | null | undefined = clubOf(world, clubId)?.matchplan): RuleCheck | null {
   if (!plan) return null;
-  const roster = rosterOf(world, clubId);
+  const roster = squadOf(world, clubId);
   const { rules, ctx } = ruleContext(world, clubId, roster);
   return checkPlan(plan, new Map(roster.map((p) => [p.id, p])), rules, ctx);
 }

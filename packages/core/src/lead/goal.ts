@@ -9,7 +9,7 @@ import { autoMatchplan, teamStrength } from '../lineup.ts';
 import { slotsOption } from '../lineupRules.ts';
 import { ruleStrength } from '../planStrength.ts';
 import { homeNation, rulesOf } from '../leagues.ts';
-import { rosterOf } from '../update.ts';
+import { squadOf } from '../update.ts';
 import { isHuman } from '../managers.ts';
 import { estimate } from './knowledge.ts';
 import { addNews, myNews } from '../news.ts';
@@ -21,7 +21,7 @@ export type Goal = (typeof ORDER)[number];
 
 /** Stärke der bestmöglichen Aufstellung eines Vereins */
 export function bestStrength(world: World, clubId: string, byId?: Map<string, Player>): number {
-  const roster = rosterOf(world, clubId);
+  const roster = squadOf(world, clubId);
   if (!roster.length) return 0;
   const map = byId ?? new Map(roster.map((p) => [p.id, p]));
   try {

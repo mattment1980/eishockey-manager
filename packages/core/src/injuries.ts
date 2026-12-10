@@ -15,7 +15,7 @@ import { clamp } from './rng.ts';
 import { addNews, myNews } from './news.ts';
 import { humanClub } from './managers.ts';
 import { INJ } from './config/injuries.ts';
-import { updateClub, clubOf, rosterOf } from './update.ts';
+import { updateClub, clubOf, playClubId, squadOf } from './update.ts';
 
 /**
  * Verletzungen und medizinische Abteilung (Meilenstein 9, Konzept „verletzungen-und-medizin“):
@@ -104,7 +104,7 @@ export function withInjury(p: Player, injury: Injury, share = 1): Player {
 export function makeInjury(world: World, p: Player, date: string, cause: 'game' | 'training', key: string): Injury {
   const kind = pickKind(key, cause, p.position === 'G');
   const [lo, hi] = INJURY[kind].days;
-  const med = medicalFactors(world, p.contract?.clubId ?? '');
+  const med = medicalFactors(world, playClubId(p) ?? '');
   const days = Math.max(2, Math.round((lo + (hi - lo) * Math.pow(hash01(`${key}:dauer`), 1.3)) * med.duration));
   const knockDays = days <= 5 ? days : Math.round(days * INJ.KNOCK_SHARE);
   const w = med.accuracy, a = hash01(`${key}:prognose`);
@@ -140,7 +140,7 @@ export function gameInjuries(world: World, games: { fixture: Fixture; result: Ma
       if (s.toi <= 0) continue;
       const p = byId.get(s.playerId);
       if (!p?.contract) continue;
-      const clubId = p.contract.clubId;
+      const clubId = playClubId(p)!;
       const opp = clubs.get(clubId === fixture.home ? fixture.away : fixture.home);
       const key = `${fixture.id}:${p.id}`;
       // angeschlagen gespielt → Rückfallrisiko
@@ -176,7 +176,7 @@ export function trainingInjuries(world: World, start: string, load: Map<string, 
   const me = humanClubId(world);
   const med = new Map<string, number>();
   for (const p of world.players) {
-    const clubId = p.contract?.clubId;
+    const clubId = playClubId(p);
     if (!clubId || p.injury || !load.has(clubId)) continue;
     if (!med.has(clubId)) med.set(clubId, medicalFactors(world, clubId).risk);
     const l = Math.max(0.5, load.get(clubId)! * boost) / 5;
@@ -199,7 +199,7 @@ export function healInjuries(world: World, date: string): World {
   const players = world.players.map((p) => {
     if (!p.injury || date < p.injury.out) return p;
     any = true;
-    if (p.contract?.clubId === me) news.push(say(p.injury.out, `Wieder fit: ${p.firstName} ${p.lastName} (${INJURY[p.injury.kind].label}) steht wieder zur Verfügung.`, 'injury.back'));
+    if (playClubId(p) === me) news.push(say(p.injury.out, `Wieder fit: ${p.firstName} ${p.lastName} (${INJURY[p.injury.kind].label}) steht wieder zur Verfügung.`, 'injury.back'));
     const entry = { kind: p.injury.kind, date: p.injury.date, days: daysBetween(p.injury.date, p.injury.out) };
     return { ...p, injury: null, injuries: [...p.injuries, entry].slice(-20) };
   });
@@ -270,14 +270,14 @@ export function coverInjuries(world: World, date: string, opts: { human?: boolea
   const clubs = world.clubs.map((c): Club => {
     if (!c.matchplan) return c;
     const playoffs = !!compOf(world, c.id)?.finalStandings;
-    let roster = players.filter((p) => p.contract?.clubId === c.id);
+    let roster = players.filter((p) => playClubId(p) === c.id);
     if (c.controller.type === 'ai') {
       // KI: angeschlagene Spieler nur in den Playoffs einsetzen
       const want = playoffs;
       if (roster.some((p) => injuryStatus(p, date) === 'knock' && !!p.injury?.play !== want)) {
         const ids = new Set(roster.filter((p) => injuryStatus(p, date) === 'knock').map((p) => p.id));
         players = players.map((p) => (ids.has(p.id) && p.injury ? { ...p, injury: { ...p.injury, play: want } } : p));
-        roster = players.filter((p) => p.contract?.clubId === c.id);
+        roster = players.filter((p) => playClubId(p) === c.id);
       }
       const dressed = new Set([...c.matchplan.forwardLines.flat(), ...c.matchplan.defensePairs.flat(), ...c.matchplan.goalies]);
       const blocked = roster.some((p) => dressed.has(p.id) && !isAvailable(p, date));
@@ -319,22 +319,22 @@ export function matchReady(p: Player, date: string): Player {
 
 /** Anzahl nicht einsetzbarer Spieler je Verein (für Statistik und Kalibrierung) */
 export function injuredCount(world: World, clubId: string, date = world.date): number {
-  return world.players.filter((p) => p.contract?.clubId === clubId && injuryStatus(p, date) !== 'fit').length;
+  return world.players.filter((p) => playClubId(p) === clubId && injuryStatus(p, date) !== 'fit').length;
 }
 
 /** Nach einem Spieltag: Gesperrte Spieler der beteiligten Vereine haben ein Spiel abgesessen */
 export function serveSuspensions(world: World, fixtures: Fixture[]): World {
   const played = new Set(fixtures.flatMap((f) => [f.home, f.away]));
-  if (!world.players.some((p) => p.suspended > 0 && p.contract && played.has(p.contract.clubId))) return world;
+  if (!world.players.some((p) => p.suspended > 0 && p.contract && played.has(playClubId(p)!))) return world;
   const back: Player[] = [];
   const players = world.players.map((p) => {
-    if (p.suspended <= 0 || !p.contract || !played.has(p.contract.clubId)) return p;
+    if (p.suspended <= 0 || !p.contract || !played.has(playClubId(p)!)) return p;
     if (p.suspended === 1) back.push(p);
     return { ...p, suspended: p.suspended - 1 };
   });
   let w = { ...world, players };
   const human = humanClub(w);
-  for (const p of back) if (human && p.contract?.clubId === human.id) w = addNews(w, myNews(w.date, `${p.firstName} ${p.lastName} hat seine Sperre abgesessen und steht wieder zur Verfügung.`, 'injury.back'));
+  for (const p of back) if (human && playClubId(p) === human.id) w = addNews(w, myNews(w.date, `${p.firstName} ${p.lastName} hat seine Sperre abgesessen und steht wieder zur Verfügung.`, 'injury.back'));
   return w;
 }
 
@@ -353,7 +353,7 @@ export function lineupIssues(world: World, clubId: string, date = world.prepared
   const out: LineupIssue[] = [];
   for (const id of dressed) {
     const p = byId.get(id);
-    if (!p || p.contract?.clubId !== clubId) out.push({ playerId: id, reason: 'nicht im Kader' });
+    if (!p || playClubId(p) !== clubId) out.push({ playerId: id, reason: 'nicht im Kader' });
     else if (p.suspended > 0) out.push({ playerId: id, reason: 'gesperrt' });
     else if (!isAvailable(p, date)) out.push({ playerId: id, reason: 'verletzt' });
   }
@@ -367,7 +367,7 @@ export function lineupIssues(world: World, clubId: string, date = world.prepared
 export function lineupStuck(world: World, clubId: string, date = world.prepared ?? world.date): string[] {
   const club = clubOf(world, clubId);
   if (!club?.matchplan) return [];
-  const roster = rosterOf(world, clubId);
+  const roster = squadOf(world, clubId);
   const { plan } = coverPlan(club.matchplan, roster, date, coverCheck(world, clubId, roster));
   const byId = new Map(roster.map((p) => [p.id, p]));
   return [...new Set([...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies])].filter((id) => { const p = byId.get(id); return !!p && !isAvailable(p, date); });
@@ -377,7 +377,7 @@ export function lineupStuck(world: World, clubId: string, date = world.prepared 
 export function coverLineup(world: World, clubId: string, date = world.prepared ?? world.date): World {
   const club = clubOf(world, clubId);
   if (!club?.matchplan) return world;
-  const roster = rosterOf(world, clubId);
+  const roster = squadOf(world, clubId);
   const { plan, swaps } = coverPlan(club.matchplan, roster, date, coverCheck(world, clubId, roster));
   if (!swaps.length) return world;
   const byId = new Map(roster.map((p) => [p.id, p]));

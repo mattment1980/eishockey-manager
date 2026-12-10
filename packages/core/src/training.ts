@@ -3,7 +3,7 @@ import type { World, Club, Player, Fixture, Training, TrainingUnit, TrainingFocu
 import { overall, toDisplay, ageOn } from './ratings.ts';
 import { addDays, daysBetween, hash01 } from './calendar.ts';
 import { pairKey, CHEM_START } from './chemistry.ts';
-import { mergeTable, clubOf, rosterOf } from './update.ts';
+import { mergeTable, clubOf, squadOf } from './update.ts';
 import { trainingInjuries, healInjuries, coverInjuries } from './injuries.ts';
 import { runWeekEvents } from './events.ts';
 import { familiarityKeys, familiarityValue, learningRate, trainFamiliarity, teamFamiliarity } from './familiarity.ts';
@@ -81,7 +81,7 @@ const STEP_DOWN: Record<TrainingIntensity, TrainingIntensity> = { hard: 'medium'
 /** Wochenplan des Co-Trainers: Intensität nach Spielplan und Frische, Schwerpunkte nach Baustellen und im Wechsel */
 export function coachPlan(world: World, club: Club, start: string): TrainingUnit[] {
   const games = gamesInWeek(world, club.id, start);
-  const roster = rosterOf(world, club.id);
+  const roster = squadOf(world, club.id);
   const fit = roster.length ? roster.reduce((s, p) => s + p.condition.fitness, 0) / roster.length : 100;
   let ints: TrainingIntensity[] = games >= 3 ? ['medium', 'light', 'recovery'] : games === 2 ? ['hard', 'medium', 'recovery'] : games === 1 ? ['hard', 'medium', 'light'] : ['hard', 'hard', 'medium'];
   if (fit < 84) ints = ints.map((i) => STEP_DOWN[i]);
@@ -117,7 +117,7 @@ export function weakestFocus(p: Player): IndividualFocus {
 
 /** Einzeltraining der Woche: feste Plätze des Managers plus Auswahl des Co-Trainers */
 export function individualFor(world: World, club: Club, start: string): { playerId: string; focus: IndividualFocus; auto: boolean }[] {
-  const roster = rosterOf(world, club.id);
+  const roster = squadOf(world, club.id);
   const ids = new Set(roster.map((p) => p.id));
   const fixed = club.training.individual.filter((x) => ids.has(x.playerId)).map((x) => ({ ...x, auto: false }));
   const taken = new Set(fixed.map((x) => x.playerId));
@@ -181,10 +181,10 @@ function trainClubWeek(world: World, club: Club, start: string, boost: number, c
   const individual = individualFor(world, club, start);
   const indiv = new Map(individual.map((x) => [x.playerId, x.focus]));
   const load = units.reduce((s, u) => s + INTENSITY[u.intensity].load, 0);
-  const before = rosterAverages(rosterOf(world, club.id));
+  const before = rosterAverages(squadOf(world, club.id));
   // Spieler: Frische und Moral
   const players = new Map<string, Player>();
-  for (const p of rosterOf(world, club.id)) {
+  for (const p of squadOf(world, club.id)) {
     const e = weekEffect(p, units, games, indiv.has(p.id), boost);
     players.set(p.id, { ...p, condition: { ...p.condition, fitness: r1(clamp(p.condition.fitness + e.fitness, 40, 100)), morale: r1(clamp(p.condition.morale + e.morale, 0, 100)) } });
   }

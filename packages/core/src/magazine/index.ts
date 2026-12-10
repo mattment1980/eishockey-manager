@@ -16,7 +16,7 @@ import { seasonPreview } from '../preview.ts';
 import { captainOf } from '../chemistry.ts';
 import { injuryStatus } from '../injuries.ts';
 import { overall } from '../ratings.ts';
-import { updateClub, clubOf, rosterOf } from '../update.ts';
+import { updateClub, clubOf, playClubId, squadOf } from '../update.ts';
 import { fmtNum } from '../format.ts';
 import { MAGAZINE_BLOCKS, COLUMNISTS, COLUMN_NAMES, PORTRAITS } from '../content/magazine/index.ts';
 import { monthFacts, nextGames, gradesBetween, expectedPpg, streaksOf, clubGames, pointsFor, type Facts, type TeamMonth, type PlayerMonth } from './facts.ts';
@@ -339,7 +339,7 @@ function buildColumn(world: World, club: Club, f: Facts, w: Writer, common: Vars
   const rec = recent.reduce((a, x) => { const p = pointsFor(x, club.id); a[p === 3 ? 0 : p === 2 ? 1 : p === 1 ? 2 : 3]++; return a; }, [0, 0, 0, 0]);
   const players = new Map(world.players.map((p) => [p.id, p]));
   const gr = gradesBetween(f.comp, club.id, addDays(f.to, -M.COLUMN_DAYS), f.to);
-  const graded = [...gr.entries()].filter(([id, x]) => x.n >= 2 && players.get(id)?.contract?.clubId === club.id).map(([id, x]) => ({ p: players.get(id)!, avg: x.sum / x.n / 2, n: x.n }));
+  const graded = [...gr.entries()].filter(([id, x]) => x.n >= 2 && playClubId(players.get(id) ?? { contract: null }) === club.id).map(([id, x]) => ({ p: players.get(id)!, avg: x.sum / x.n / 2, n: x.n }));
   const star = [...graded].sort((a, b) => a.avg - b.avg)[0];
   const flop = [...graded].filter((x) => x.n >= 3 && x.p.id !== star?.p.id).sort((a, b) => b.avg - a.avg)[0];
   const next = nextGames(world, club, f.to, 3);
@@ -467,7 +467,7 @@ function buildInterview(world: World, club: Club, f: Facts, team: MagazineStar[]
   const kinds = ['coach', 'captain', 'star', 'oppCoach'] as const;
   const final = base.playoffs === true;
   const players = new Map(world.players.map((p) => [p.id, p]));
-  const roster = rosterOf(world, club.id);
+  const roster = squadOf(world, club.id);
   const t = f.teams.get(club.id)!;
   const next = nextGames(world, club, f.to, 2);
   const injured = roster.filter((p) => injuryStatus(p, f.to) === 'injured').sort((a, b) => overall(b) - overall(a))[0];

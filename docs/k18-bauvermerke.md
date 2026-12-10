@@ -157,3 +157,32 @@ Dashboard: `sim-ergebnisse/k18-strategie/dashboard.html` (nicht eingecheckt).
 - Sichtung nur gewürfelt und kurz (3 × 6). Bestätigung 8 × 15 und Engine-Lauf im Nachtlauf.
 - Bekannte Lücke 1j-3: Vereine unter der Schwelle bekommen bei Verletzungen weiter Nachwuchshilfe (Ideenspeicher).
 - Oberfläche ohne Bildschirmfotos geprüft (Build und Tutorial-Test grün).
+
+---
+
+# K-18 Stufe 2 „Eigene Jugend“ – Bauvermerke
+
+Stand 10.12.2026 · Zweig `k18-stufe2` (aufgesetzt auf `k18-stufe1` @ `7ef5d87`) · Entscheidungen im Claude-Projekt `k18-stufe2-entscheidungen.md`, Auftrag `k18-start-briefing-stufe2.md` · `SCHEMA_VERSION` 34.
+
+## Abnahme (Schalter)
+
+- Schalter der Stufe 2 in `config/k18.ts`: `COOP`, `FEE`, `YIELD_UP` (aus, bis Matthias die Rechnung gesehen hat), `YIELD_DOWN` (aus). Liste `K18_STAGE2`.
+- `pnpm check:full --k18-stufe1`: alle Schalter der Stufe 2 aus → Fingerabdruck **gleich** `scripts/fingerprint-basis-k18-stufe1.txt` (Stand des Zweigs `k18-stufe1`, Schemaversion für den Vergleich auf 33 gesetzt).
+- `pnpm check:full --k18-aus`: Hauptschalter aus → weiter gleich `fingerprint-basis-vor-k18.txt`.
+- `scripts/k18-schalter.ts` kennt die neuen Schalter.
+
+## Baustein 0 – Helfer „Einsatzverein“ (B18)
+
+- Neues optionales Feld `Player.loan` (`clubId` = Einsatzverein, `since`, `recallOn`). Ohne Feld spielt der Spieler beim Vertragsverein.
+- Helfer in `core/update.ts`: `playClubId(p)` (Einsatzverein) und `squadOf(world, clubId)` (Einsatzkader) neben `rosterOf` (Vertragskader).
+- Reiner Umbau, Fingerabdruck gleich. Umgestellt auf den Einsatzverein: Aufstellung und Regelprüfung (`lineupRules`, `planStrength`, `matchday`, `shortage`, `rebuild`), Verletzung/Sperre/Ersatz (`injuries`), Zustand (`condition`), Training, Chemie, Mentor/Trainer/Stärkegrenze in der Saison (`development`), Medizinkosten (`costs`), Ereignisse der Woche, Vorschau, Kommentar, Feed, Auszeichnungen, Magazin, Zuschauerinteresse (Stars).
+- Bewusst beim Vertragsverein: Gehalt und Buchungen (`economy`, `budget`, `restructuring`, `costs`), Markt (`market/*`), Saisonwechsel (`transition`), Sommerpause (`camp`, `combine`, `summerPlans`, `exitTalks`), Vorstand, Scouting-Wissen, Rückennummer, Generator.
+- Register je Datei: `tests/einsatzverein.test.ts` (schlägt an, wenn eine Stelle mit `contract.clubId` / `rosterOf` dazukommt).
+- Noch offen in den Bausteinen 3–5 (hängen an Entscheidungen): Saisonziel ohne Förderspieler, Bedarf der KI nur Verfügbare, Eiszeit über beide Vereine, Saisonbewertung, Fans, Oberfläche.
+
+## Entscheidungen des Bau-Chats (Stufe 2)
+
+| Nr. | Thema | gewählter Wert | Begründung | Schalter / Stellschraube | Status |
+|---|---|---|---|---|---|
+| S2-1 | `YIELD_UP` zum Start | aus | Entscheidung: erst Rechnung und Unsicherheit zeigen, dann einschalten | `K18.YIELD_UP` | bis Freigabe Matthias |
+| S2-2 | Rückennummer bei Förderlizenz | bleibt beim Stammverein | rein darstellend; Doppelung beim Partner möglich (Oberfläche Baustein 7) | – | vorläufig |

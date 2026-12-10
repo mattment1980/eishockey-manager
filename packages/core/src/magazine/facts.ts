@@ -2,7 +2,7 @@
  * Magazin „Eiszeit“ (L-02): Zahlen eines Zeitraums (Monat bzw. seit der letzten Ausgabe) aus Spielergebnissen,
  * Tabelle und Saisonstatistik. Nur öffentliche Werte – keine verdeckten Spielerwerte.
  */
-import { clubOf } from '../update.ts';
+import { clubOf, playClubId } from '../update.ts';
 import type { World, Competition, Fixture, Player, StatLine, Club } from '@ehm/schema';
 import { standings, type StandingRow } from '../season.ts';
 import { compOf } from '../leagues.ts';
@@ -152,7 +152,7 @@ export function monthFacts(world: World, clubId: string, from: string, to: strin
     if (!p || d[0] <= 0) continue;
     const [gp, g, a, pm, gr, gn, sa, ga] = d;
     players.push({
-      id, clubId: p.contract?.clubId ?? comp.stats.regular[id]?.clubId ?? '', pos: groupOf(p),
+      id, clubId: playClubId(p) ?? comp.stats.regular[id]?.clubId ?? '', pos: groupOf(p),
       gp, g, a, pm, gr, gn, avg: gn ? gr / gn / 2 : null, sa, ga, sv: sa ? (sa - ga) / sa : null,
       gsax: Math.round((gsax.get(id) ?? 0) * 10) / 10, so: so.get(id) ?? 0,
     });
