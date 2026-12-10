@@ -36,7 +36,7 @@ const AREAS: Record<string, { tests: string[]; extra?: string }> = {
   board: { tests: ['summer', 'team'] },
   season: { tests: ['summer', 'eventKatalog', 'matchInfo'] },
   leagues: { tests: ['leagues'], extra: 'pnpm simlab --welten 3 --saisons 4 --spiele wuerfel' },
-  k18: { tests: ['u23', 'shortage', 'market', 'summer'], extra: 'pnpm check:full --k18-aus · pnpm simlab --welten 3 --saisons 6 --spiele wuerfel' },
+  k18: { tests: ['u23', 'k18', 'shortage', 'market', 'summer'], extra: 'pnpm check:full --k18-aus · pnpm simlab --welten 3 --saisons 6 --spiele wuerfel' },
   commentary: { tests: ['commentary'], extra: 'npx tsx scripts/commentary-check.ts 10' },
   grades: { tests: ['grades', 'magazine'], extra: 'npx tsx scripts/noten-check.ts 2' },
 };
