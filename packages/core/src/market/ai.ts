@@ -1,7 +1,9 @@
 /** Markt: Zeitablauf – Entscheidungen, KI-Markt, Versprechen */
 import { marketAge } from '../u23.ts';
 import { clubOf } from '../update.ts';
-import { compOf, rulesOf, payFactorOf, levelOfClub } from '../leagues.ts';
+import { compOf, rulesOf, rulesOfFor, nextLeagueOf, homeNation, payFactorOf, levelOfClub } from '../leagues.ts';
+import { k18 } from '../config/k18.ts';
+import { youngNeed, fillsNeed, afterSigning, countingShare, slotValue, slotAlternative, fourthLineLevel } from './youngPlan.ts';
 import { placeOf } from '../stadium/demand.ts';
 import { leadPoints } from '../lead/points.ts';
 import { addDays, daysBetween, hash01, monthKey, formatDate } from '../calendar.ts';
@@ -167,6 +169,16 @@ function aiRound(world: World): World {
       }
     }
 
+    // K-18 4a/4h: Zielbestand junger Deutscher für die geplante Saison (Aufsteiger nach den Regeln der neuen Liga) und Pflichtwert
+    const yRule = k18('AI_PLAN') ? rulesOfFor(w, club.id, forSeason).young : undefined;
+    const yLevel = forSeason > season ? nextLeagueOf(w, club.id).level : levelOfClub(w, club.id);
+    const nation = homeNation(w, club.id);
+    let yNeed = youngNeed([...roster, ...myOpen.map((o) => byId.get(o.playerId)!)], yRule, yLevel, forSeason, nation);
+    const yValue = yRule && yNeed.open > 0 ? slotValue(w, club, yLevel, byId) : 0;
+    const yAlt = yRule && yNeed.open > 0 ? slotAlternative(w, club, yLevel, fourthLineLevel(club, byId), byId) : 0;
+    // 4e: der Pflichtwert zählt nur für die Vertragsjahre, in denen der Spieler für die Pflicht zählt
+    const yBonus = (p: Player) => (yRule && yValue > 0 && fillsNeed(p, yNeed, forSeason, nation) ? yValue * countingShare(p, inSeason ? 1 : contractYears(w, p, club.id, gd), forSeason, nation, yRule) : 0);
+
     // Lücken füllen (Marktliste einmal je Verein; submitOffer prüft Verfügbarkeit ohnehin erneut)
     let pool: Player[] | null = null;
     let added = 0;
@@ -202,7 +214,7 @@ function aiRound(world: World): World {
         .filter(({ p, seen }) => missing > 0 || seen >= weakest + (inSeason ? SQUAD.REQUEST_MARGIN : AI_MONEY.UPGRADE_MARGIN))
         // P-09 E13 Lieferung 2 (Baustein 5): sportlicher Wert über den Zeithorizont je Euro, ohne Pauschalbonus für eigene Spieler
         // (ihr Vorteil: exakte Kenntnis und Eigengewächs-Rabatt im Preis)
-        .map(({ p, seen }) => ({ p, own: p.contract?.clubId === club.id, value: horizonValue(w, club.id, p, seen, gd.horizon) - marketSalary(w, p) / (4000 * pay * (1 + AI_MONEY.ROOM_VALUE * room)) + (hash01(`ki:${club.id}:${p.id}`) - 0.5) * 6 }))
+        .map(({ p, seen }) => ({ p, own: p.contract?.clubId === club.id, value: horizonValue(w, club.id, p, seen, gd.horizon) + yBonus(p) - marketSalary(w, p) / (4000 * pay * (1 + AI_MONEY.ROOM_VALUE * room)) + (hash01(`ki:${club.id}:${p.id}`) - 0.5) * 6 }))
         .sort((a, b) => b.value - a.value);
       // Begrenzte Zahl Versuche je Lücke (sonst prüft jeder Verein den ganzen Markt)
       let tries = Math.max(missing, upgrades) * 3 + 3;
@@ -246,6 +258,7 @@ function aiRound(world: World): World {
           }
           budget -= cost;
           added++;
+          yNeed = afterSigning(p, yNeed, forSeason, nation);
           if (missing > 0) missing--; else upgrades--;
           const humanOwns = p.contract && isHuman(clubOf(w, p.contract!.clubId));
           if (humanOwns && res.response.kind === 'interested') {
@@ -254,6 +267,42 @@ function aiRound(world: World): World {
         } else {
           w = { ...w, market: res.world.market };
         }
+      }
+    }
+    // K-18 4a: Zielbestand junger Deutscher – offene Plätze gezielt besetzen, wenn ein echter Spieler mehr wert ist als die Alternative
+    // des Pflichtplatzes (Platzhalter der eigenen Akademie bzw. drei Reihen); nur im Rahmen, nie über die Kadergrenze
+    if (yRule && yNeed.open > 0 && yValue > 0 && !club.finances.frozen) {
+      pool ??= marketPlayers(w, club.id);
+      const mine = new Set(w.market.offers.filter((o) => o.clubId === club.id && o.status === 'open').map((o) => o.playerId));
+      const pay = payFactorOf(w, club.id);
+      let space = Math.min(AI_MONEY.ROSTER_CAP, rules.maxRoster) - roster.length - myOpen.length - added;
+      const candidates = pool
+        .filter((p) => p.position !== 'G' && !mine.has(p.id) && !isImportDE(p) && (inSeason ? !p.contract : true))
+        .filter((p) => !p.tryout || hash01(`tryout-ki:${p.id}:${mondayOf(w.date)}`) < AGENTS.TRYOUT_AI_NOTICE)
+        .filter((p) => fillsNeed(p, yNeed, forSeason, nation))
+        .map((p) => ({ p, seen: aiPerceived(w, club.id, p) }))
+        .map(({ p, seen }) => ({ p, hv: horizonValue(w, club.id, p, seen, gd.horizon) }))
+        // nur wer (über den Zeithorizont) besser ist als die Alternative des Platzes
+        .filter(({ hv }) => hv > yAlt)
+        .map(({ p, hv }) => ({ p, value: hv + yBonus(p) - marketSalary(w, p) / (4000 * pay * (1 + AI_MONEY.ROOM_VALUE * room)) + (hash01(`ki:${club.id}:${p.id}`) - 0.5) * 6 }))
+        .sort((a, b) => b.value - a.value);
+      let tries = yNeed.open * 3 + 3;
+      for (const { p } of candidates) {
+        if (yNeed.open <= 0 || space <= 0 || tries-- <= 0) break;
+        if (!fillsNeed(p, yNeed, forSeason, nation)) continue;
+        let terms = standardTerms(w, p, club, factor * (0.97 + hash01(`bieten:${club.id}:${p.id}`) * 0.06), gd);
+        if (inSeason) terms = { ...terms, years: 1 };
+        const cost = contractCost(terms);
+        if (cost > budget || cost > maxContract) continue;
+        const res = submitOffer(w, p.id, club.id, terms);
+        if (res.response.kind === 'interested' || res.response.kind === 'accepted') {
+          w = res.world;
+          budget -= cost; added++; space--;
+          yNeed = afterSigning(p, yNeed, forSeason, nation);
+          if (p.contract && isHuman(clubOf(w, p.contract.clubId)) && res.response.kind === 'interested') {
+            w = { ...w, market: marketNews(w.market, { date: w.date, text: `${club.name} bietet für euren Spieler ${p.firstName} ${p.lastName}.`, kind: 'offer', mine: true, topic: 'market.bid' }) };
+          }
+        } else w = { ...w, market: res.world.market };
       }
     }
   }

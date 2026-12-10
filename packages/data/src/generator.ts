@@ -5,7 +5,7 @@ import {
   type World, type Player, type Position, type Staff, type Club, type Trait, type TraitId,
   type SkaterAttribute, type GoalieAttribute, type StaffRole, type Manager, type League,
 } from '@ehm/schema';
-import { K18, k18, initSalaryPrices, askingSalary, ROLE_MAIN, STAFF_QUALITY, staffQualityFor, SALARY, salaryOn, strengthPayFactor, SPONSOR_WORK, AI_BUSINESS, beginSeasonFinances, hash01, Rng, clamp, autoMatchplan, beginSeason, seedChemistry, seedFamiliarity, seedDevRef, staffSalary, ensureSponsors, ensureStadium, perkCost, startFanBase, cityClassOf, CATCHMENT, ST, newFace, dedupeFaces, DIRECTOR, levelOfClub, profileSkater, profileGoalie, ensureJerseyNumbers } from '@ehm/core';
+import { K18, k18, youngNeed, afterSigning, youngClass, lineupOptions, rulesOf, homeNation, overall, initSalaryPrices, askingSalary, ROLE_MAIN, STAFF_QUALITY, staffQualityFor, SALARY, salaryOn, strengthPayFactor, SPONSOR_WORK, AI_BUSINESS, beginSeasonFinances, hash01, Rng, clamp, autoMatchplan, beginSeason, seedChemistry, seedFamiliarity, seedDevRef, staffSalary, ensureSponsors, ensureStadium, perkCost, startFanBase, cityClassOf, CATCHMENT, ST, newFace, dedupeFaces, DIRECTOR, levelOfClub, profileSkater, profileGoalie, ensureJerseyNumbers } from '@ehm/core';
 import { DEFAULT_TACTICS, EMPTY_MARKET, makeContract, TrainingSchema, ClubBackerSchema, ClubAcademySchema, ClubEventsSchema, ClubSponsorsSchema, ClubStadiumSchema, ClubVenueSchema, ClubBusinessSchema, ClubMagazineSchema, type Tactics } from '@ehm/schema';
 import { NAMES, IMPORT_ORIGINS } from './names.ts';
 import { COUNTRY_DE, CLUBS_DEL2_MODEL, BUDGET_BY_PROFILE, type ClubTemplate } from './del2.ts';
@@ -445,7 +445,47 @@ export function generateWorld(seed: number, opts: Omit<GenerateOptions, 'seed'> 
   // W-12 (01.12.2026): zweimal anpassen – die Neuplanung nach dem ersten Durchgang senkt den Rahmen um 6–13 %
   const once = fitClubsToMoney(beginSeasonFinances(ensureSponsors(ensureAcademy(ensureStaff(new WorldGenerator({ seed, ...opts }).generate())))));
   // P-08: Gehaltsmarkt – Startpreise je Segment aus der Tabelle, Auslandspreis der Ausländer
-  return startClauses(initSalaryPrices(ensureJerseyNumbers(fitClubsToMoney(once))));
+  return startClauses(initSalaryPrices(ensureJerseyNumbers(startYoungTarget(fitClubsToMoney(once)))));
+}
+
+/**
+ * K-18 6b: Zielbestand junger Deutscher (4a) in der Startwelt – Liga 1 und 2 beginnen mit `K18.TARGET_YOUNG` jungen deutschen
+ * Feldspielern je Verein (Liga 2: davon `TARGET_U21` U21). Wo sie fehlen, werden die schwächsten älteren deutschen Feldspieler des
+ * Kaders verjüngt (nur Geburtsjahr und etwas Potenzial) – Verträge und Gehälter bleiben, es wird kein Geld verschoben. Danach die
+ * Startaufstellung nach der gemeinsamen Prüfung neu. Ohne Zufall aus dem Generator (fest je Spieler), ohne Schalter unverändert.
+ */
+function startYoungTarget(world: World): World {
+  if (!k18('AI_PLAN')) return world;
+  const season = world.season;
+  const birth = new Map<string, { year: number; pot: number }>();
+  const touched = new Set<string>();
+  for (const club of world.clubs) {
+    const rule = club.matchplan ? rulesOf(world, club.id).young : undefined;
+    if (!rule) continue;
+    const level = levelOfClub(world, club.id), nation = homeNation(world, club.id);
+    const roster = rosterOf(world, club.id);
+    let need = youngNeed(roster, rule, level, season, nation);
+    // Kandidaten: deutsche Feldspieler ohne Klasse, die schwächsten zuerst
+    const pool = roster.filter((p) => p.position !== 'G' && p.nationalities.includes(nation) && !youngClass(p, season, nation)).sort((a, b) => overall(a) - overall(b) || (a.id < b.id ? -1 : 1));
+    for (const p of pool) {
+      if (need.open <= 0) break;
+      const u21 = need.openU21 > 0;
+      const span = u21 ? K18.AGE_U21 - 18 : K18.AGE_U23 - K18.AGE_U21 - 1;
+      const age = (u21 ? 18 : K18.AGE_U21 + 1) + Math.floor(hash01(`k18:start:${p.id}`) * (span + 1));
+      const young = { ...p, birthDate: `${season - age}${p.birthDate.slice(4)}` };
+      birth.set(p.id, { year: season - age, pot: Math.max(p.hidden.potential, Math.round(overall(p) + 6 + hash01(`k18:pot:${p.id}`) * 14)) });
+      need = afterSigning(young, need, season, nation);
+      touched.add(club.id);
+    }
+  }
+  if (!birth.size) return world;
+  let w: World = { ...world, players: world.players.map((p) => { const b = birth.get(p.id); return b ? { ...p, birthDate: `${b.year}${p.birthDate.slice(4)}`, hidden: { ...p.hidden, potential: b.pot } } : p; }) };
+  w = { ...w, clubs: w.clubs.map((c) => {
+    if (!touched.has(c.id) || !c.matchplan) return c;
+    const roster = rosterOf(w, c.id);
+    try { return { ...c, matchplan: autoMatchplan(roster, { ...lineupOptions(w, c.id, roster), tactics: c.matchplan.tactics, keep: { specialTeams: c.matchplan.specialTeams, matchups: c.matchplan.matchups, rules: c.matchplan.rules, captain: c.matchplan.captain } }) }; } catch { return c; }
+  }) };
+  return w;
 }
 
 /**

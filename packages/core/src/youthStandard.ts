@@ -10,7 +10,7 @@ import { HousingSchema } from '@ehm/schema';
 import { K18, k18 } from './config/k18.ts';
 import { helpersNeeded, youthCoaches, youthBelowMinimum, HOUSING_LABEL, CENTER_LABEL, youthPlayers } from './academy.ts';
 import { ACADEMY } from './config/youth.ts';
-import { leagueOfClub } from './leagues.ts';
+import { leagueOfClub, nextLeagueOf } from './leagues.ts';
 import { isHuman } from './managers.ts';
 import { overall } from './ratings.ts';
 
@@ -21,8 +21,15 @@ export interface StandardItem { key: 'helpers' | 'coaches' | 'center' | 'housing
 /** Ligaebene, deren Mindeststandard für den Verein gilt (Frist: die der alten Liga); null = keiner (Liga 3, Schalter aus) */
 export function standardLevelOf(world: World, club: Club, season = world.season): number | null {
   if (!k18('STANDARD')) return null;
-  const g = club.academy.standardGrace;
-  const level = g && season <= g.until ? g.level : leagueOfClub(world, club.id).level;
+  let level: number;
+  if (season > world.season) {
+    // Blick auf die nächste Saison (Jahrgang im Sommer vor dem Saisonwechsel): Liga nach Auf-/Abstieg; Aufsteiger in der Frist
+    const cur = leagueOfClub(world, club.id).level, next = nextLeagueOf(world, club.id).level;
+    level = next < cur && K18.STANDARD_GRACE > 0 ? cur : next;
+  } else {
+    const g = club.academy.standardGrace;
+    level = g && season <= g.until ? g.level : leagueOfClub(world, club.id).level;
+  }
   return K18.STANDARD_TABLE[level] ? level : null;
 }
 

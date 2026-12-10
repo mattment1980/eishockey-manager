@@ -9,6 +9,7 @@ import { coverPlan } from '../injuries.ts';
 import { coverCheck, slotsOption } from '../lineupRules.ts';
 import { isHuman, humanClubIds } from '../managers.ts';
 import { NEWS_MAX } from '../news.ts';
+import { K18, k18 } from '../config/k18.ts';
 import { overall, toDisplay } from '../ratings.ts';
 import { makeContract } from '@ehm/schema';
 import type { Market, News, Offer, Player, Terms, World } from '@ehm/schema';
@@ -22,6 +23,18 @@ export type Availability =
   | { ok: true; forSeason: number; immediate: boolean }
   | { ok: false; reason: string };
 
+/**
+ * K-18 3f Erstverhandlungsrecht: Stichtag, bis zu dem (einschließlich) nur der Ausbildungsverein mit dem Spieler verhandeln darf –
+ * für ein Eigengewächs, das noch bei seinem Ausbildungsverein unter Vertrag steht, im letzten Vertragsjahr. null = gilt nicht (mehr).
+ * Eine Regel, kein Bonus: am Angebot selbst ändert sich nichts.
+ */
+export function firstTalkUntil(world: World, p: Player): string | null {
+  if (!k18('FIRST_TALK') || !p.contract || p.nextContract || p.youth) return null;
+  if (p.youthClub !== p.contract.clubId || p.contract.untilSeason !== world.season) return null;
+  const until = `${world.season}-${K18.FIRST_TALK_UNTIL}`;
+  return world.date <= until ? until : null;
+}
+
 export function availability(world: World, p: Player, clubId: string): Availability {
   const season = world.season;
   if (p.youth) return { ok: false, reason: 'Jugendspieler – nicht auf dem Markt' };
@@ -33,6 +46,9 @@ export function availability(world: World, p: Player, clubId: string): Availabil
     return { ok: true, forSeason: immediate ? season : season + 1, immediate };
   }
   if (p.contract.untilSeason > season) return { ok: false, reason: `unter Vertrag bis ${p.contract.untilSeason + 1}` };
+  // K-18 3f: Erstverhandlungsrecht – im letzten Vertragsjahr verhandelt bis zum Stichtag nur der Ausbildungsverein mit seinem Eigengewächs
+  const first = firstTalkUntil(world, p);
+  if (first && p.contract.clubId !== clubId) return { ok: false, reason: `Erstverhandlungsrecht des Ausbildungsvereins bis ${formatDate(first)}` };
   if (world.date < `${season}-11-01` && p.contract.clubId !== clubId) return { ok: false, reason: 'Verhandlungen für die nächste Saison ab 1. November' };
   return { ok: true, forSeason: season + 1, immediate: false };
 }

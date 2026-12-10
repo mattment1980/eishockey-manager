@@ -1,6 +1,12 @@
 import { fitFace } from './faceFit.ts';
-import type { World, Player, News } from '@ehm/schema';
-import { rulesOf } from './leagues.ts';
+import type { World, Player, News, Club } from '@ehm/schema';
+import { rulesOf, rulesOfFor, nextLeagueOf, homeNation, payFactorOf } from './leagues.ts';
+import { K18, k18 } from './config/k18.ts';
+import { COSTS } from './config/economy.ts';
+import { youngClass, type YoungSlots } from './u23.ts';
+import { youngNeed, fillsNeed, afterSigning, slotAlternative, fourthLineLevel } from './market/youngPlan.ts';
+import { rosterOf } from './update.ts';
+import { overall } from './ratings.ts';
 import { makeContract } from '@ehm/schema';
 import { rosterCount } from './market/index.ts';
 import { toDisplay } from './ratings.ts';
@@ -52,6 +58,10 @@ export function aiYouthDecisions(world: World, clubId: string): World {
   // P-09 E20 (Baustein 5): Potenzial der eigenen Talente schätzt der Nachwuchstrainer; E12 (Baustein 3): der Zeithorizont bestimmt die Zahl
   const pot = (p: Player) => (estimate(world, clubId, 'youth', `talent:${p.id}`, p.hidden.potential));
   const keepN = club?.lead ? YOUTH.AI_KEEP + (club.lead.guide.horizon === 2 ? 1 : 0) : YOUTH.AI_KEEP;
+  // K-18 4d: in Ligen mit Pflichtplätzen Übernahme nach Wert über die Laufzeit statt fester Zahl (Liga 3 unverändert)
+  // 4h: nach den Regeln der Liga der kommenden Saison (der Jahrgang fällt im Sommer vor dem Saisonwechsel)
+  const rule = club && k18('AI_PLAN') ? rulesOfFor(world, clubId, world.season + 1).young : undefined;
+  if (club && rule) return aiKeepByValue(world, club, rule, pot);
   const list = youthOf(w, clubId).map((p) => ({ p, v: pot(p) })).sort((a, b) => b.v - a.v);
   list.forEach(({ p, v }, i) => {
     const keep = i < keepN && v >= 110;
@@ -60,6 +70,55 @@ export function aiYouthDecisions(world: World, clubId: string): World {
       w = r.error ? releaseYouth(w, p.id) : r.world;
     } else w = releaseYouth(w, p.id);
   });
+  return w;
+}
+
+/**
+ * K-18 4d Übernahme nach Wert: Ein Talent bekommt den Fördervertrag, wenn sein Wert über die Laufzeit die Kosten trägt.
+ * Wert je Vertragsjahr = Stärke (mit erwarteter Entwicklung zum geschätzten Potenzial, `K18.KEEP_YEAR_GAIN`) über der Alternative
+ * des Platzes, in Euro wie in der Marktbewertung der KI (`K18.KEEP_POINT_EURO` × Gehaltsniveau der Liga je Punkt), gewichtet mit
+ * dem Eiszeit-Anteil der vierten Reihe. Alternative: solange der Zielbestand (4a) nicht voll ist, die des Pflichtplatzes (Platzhalter
+ * der eigenen Akademie bzw. drei Reihen, 4e nur in Jahren, in denen er zählt) – sonst der Spieler, der heute in der vierten Reihe steht.
+ * Torhüter: gegen den Ersatztorhüter. Grenzen: Kadergröße und `K18.KEEP_MAX`. Potenzial unscharf (Nachwuchstrainer).
+ */
+function aiKeepByValue(world: World, club: Club, rule: YoungSlots, pot: (p: Player) => number): World {
+  let w = world;
+  const level = nextLeagueOf(world, club.id).level, nation = homeNation(world, club.id), season = world.season;
+  const roster = rosterOf(world, club.id).filter((p) => p.contract!.untilSeason > season || p.nextContract?.clubId === club.id);
+  const byId = new Map(world.players.map((p) => [p.id, p]));
+  const ref = fourthLineLevel(club, byId) || 0;
+  const alt = slotAlternative(world, club, level, ref, byId);
+  const goalies = roster.filter((p) => p.position === 'G').map(overall).sort((a, b) => b - a);
+  const refG = goalies[1] ?? goalies[0] ?? 0;
+  const euro = K18.KEEP_POINT_EURO * payFactorOf(world, club.id);
+  const share = (club.matchplan?.forwardShares[3] || 0.14) / 0.25;
+  const cost = YOUTH.YEARS * YOUTH.SALARY * (1 + COSTS.SOCIAL);
+  let need = youngNeed(roster, rule, level, season + 1, nation);
+  const valueOf = (p: Player, open: boolean) => {
+    const r0 = overall(p), top = Math.max(r0, pot(p));
+    let v = 0;
+    for (let t = 0; t < YOUTH.YEARS; t++) {
+      const r = r0 + (top - r0) * (1 - Math.pow(1 - K18.KEEP_YEAR_GAIN, t));
+      if (p.position === 'G') { v += Math.max(0, r - refG) * euro; continue; }
+      const c = youngClass(p, season + 1 + t, nation);
+      const counts = open && (c === 'u21' || c === 'u23' || (c === 'u24' && rule.u24 > 0));
+      v += Math.max(0, r - (counts ? alt : ref)) * share * euro;
+    }
+    return v;
+  };
+  let kept = 0;
+  const rest = youthOf(w, club.id);
+  while (rest.length) {
+    // den wertvollsten zuerst; der Bedarf im Zielbestand sinkt mit jeder Übernahme
+    const ranked = rest.map((p) => ({ p, v: valueOf(p, fillsNeed(p, need, season + 1, nation)) })).sort((a, b) => b.v - a.v || (a.p.id < b.p.id ? -1 : 1));
+    const best = ranked[0];
+    rest.splice(rest.indexOf(best.p), 1);
+    if (kept < K18.KEEP_MAX && best.v > cost) {
+      const r = signYouth(w, best.p.id);
+      if (!r.error) { w = r.world; kept++; need = afterSigning(best.p, need, season + 1, nation); continue; }
+    }
+    w = releaseYouth(w, best.p.id);
+  }
   return w;
 }
 

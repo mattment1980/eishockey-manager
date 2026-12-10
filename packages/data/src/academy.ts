@@ -7,7 +7,7 @@ import { policyOf, clubOf, boardCharacter } from '@ehm/core';
 import type { Club, News, Player, Position, TeamStrength, TraitId, World, YouthTeam } from '@ehm/schema';
 import { HousingSchema } from '@ehm/schema';
 import {
-  K18, k18, belowYouthLicence, standardLevelOf, meetsStandard, standardItems, leagueOfClub, reopenAcademy,
+  nextLeagueOf, K18, k18, belowYouthLicence, standardLevelOf, meetsStandard, standardItems, leagueOfClub, reopenAcademy,
   Rng, CONFIG, ACADEMY as A, YOUTH, isHuman, academyCost, youthTarget, youthMinimum, youthBelowMinimum, revenueOf, fmtK, poolPerYear, talentIndex, exceptionalChance, teamDevFactor, academyIndices,
   youthPlayers, youthAge, dropoutChance, updateReputation, buildYouthLeagues, seedTiers, signYouth, aiYouthDecisions, overall, addNews,
   helpersNeeded, staffQualityFor, POACH, coachOf, YOUTH_TRAITS, levelOfClub, YOUTH_FOCUS as FOCUS, focusBlend, u15Bonus, basisYear, initBasis, ensureBasisLeagues, talentStars, rulesOf, rosterCount, nextBuild, orderBuild, TEAM_LABEL, finishBuilds, expireTempUps,
@@ -462,7 +462,7 @@ function aiAcademy(world: World, club: Club, season: number, rng: Rng): World {
   }
   // K-18 1k: Mindeststandard der Liga als Lizenzauflage – die KI fällt beim Abbau nicht darunter (erst ab Eskalationsstufe
   // STANDARD_AI_BELOW_STAGE) und rüstet fehlende Teile nach (Aufsteiger: schon im Fristjahr, das Leistungszentrum braucht einen Bau)
-  const stdLv = leagueOfClub(world, c.id).level;
+  const stdLv = nextLeagueOf(world, c.id).level;
   if (k18('STANDARD') && K18.STANDARD_TABLE[stdLv] && policyOf(c).youth !== 'min' && (c.lead ? c.lead.stage < K18.STANDARD_AI_BELOW_STAGE : c.finances.balance >= 0)) {
     c = raiseToStandard(world, keepStandard(before, c, stdLv), stdLv);
   }
