@@ -5,7 +5,7 @@ import { overall } from './ratings.ts';
 import { creditSponsorTermin } from './sponsors/index.ts';
 import { hash01 } from './calendar.ts';
 import { GOAL_TEXT } from './boardMeeting.ts';
-import { updateClub, clubOf, rosterOf } from './update.ts';
+import { updateClub, clubOf, squadOf } from './update.ts';
 
 /**
  * Medientag (Sommerpause, Phase Saisonwechsel & Trainingsauftakt): Pressekonferenz mit drei Fragen,
@@ -77,7 +77,7 @@ export const JERSEYS: JerseyDesign[] = [
 
 function pressCtx(world: World, clubId: string): PressCtx {
   const club = clubOf(world, clubId)!;
-  const star = rosterOf(world, clubId).sort((a, b) => overall(b) - overall(a))[0] ?? null;
+  const star = squadOf(world, clubId).sort((a, b) => overall(b) - overall(a))[0] ?? null;
   const rival = club.rivals[0] ? world.clubs.find((c) => c.id === club.rivals[0]) ?? null : null;
   return { world, club, star, rival, roll: (k) => hash01(`presse:${world.season}:${clubId}:${k}`) };
 }

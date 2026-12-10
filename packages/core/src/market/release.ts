@@ -4,7 +4,7 @@
  * Abfindung = AI_MONEY.RELEASE_FEE × Restkosten des Vertrags; der Spieler ist danach vereinslos.
  */
 import { revenueOf } from '../ledger.ts';
-import { clubOf, rosterOf } from '../update.ts';
+import { clubOf, contractedTo, contractSquadOf } from '../update.ts';
 import type { Club, Player, World } from '@ehm/schema';
 import { AI_MONEY } from '../config/economy.ts';
 
@@ -34,7 +34,7 @@ export function releaseFee(world: World, p: Player): number {
 /** Vertrag auflösen: Abfindung buchen, Spieler wird vereinslos, Aufstellung nachziehen */
 export function releasePlayer(world: World, clubId: string, playerId: string): World {
   const p = world.players.find((x) => x.id === playerId);
-  if (!p || p.contract?.clubId !== clubId) return world;
+  if (!p || !contractedTo(p, clubId)) return world;
   const fee = releaseFee(world, p);
   let w = bookExpense(world, clubId, 'salaries', fee, 'release');
   w = { ...w, players: w.players.map((x) => (x.id === playerId ? { ...x, contract: null } : x)) };
@@ -58,8 +58,9 @@ export function aiCostCuts(world: World): World {
     for (let k = 0; k < AI_MONEY.CUT_MAX; k++) {
       const outlook = seasonOutlook(w, club);
       if (outlook >= -revenueOf(club) * AI_MONEY.CUT_FROM && !over(w)) break;
-      const roster = rosterOf(w, club.id);
-      const count = (g: 'F' | 'D' | 'G') => roster.filter((p) => group(p.position) === g).length;
+      const roster = contractSquadOf(w, club.id);
+      // Mindestbesetzung zählt nur, wer verfügbar ist – abgegebene Förderspieler nicht (K-18 2g)
+      const count = (g: 'F' | 'D' | 'G') => roster.filter((p) => group(p.position) === g && !p.loan).length;
       const pf = payFactorOf(w, club.id);
       // schlechtestes Preis-Leistungs-Verhältnis zuerst; nur wer über der Mindestbesetzung liegt und Ersparnis bringt
       const pick = roster

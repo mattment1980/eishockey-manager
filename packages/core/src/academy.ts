@@ -13,7 +13,7 @@ import { COSTS } from './config/economy.ts';
 import { addDays, daysBetween } from './calendar.ts';
 import { toDisplay, ageOn, overall } from './ratings.ts';
 import { cityClassOf } from './stadium/catchment.ts';
-import { updateClub, clubOf } from './update.ts';
+import { updateClub, clubOf, contractedTo } from './update.ts';
 import { isHuman } from './managers.ts';
 import { STAFF_QUALITY } from './config/market.ts';
 import { VENUE } from './config/venue.ts';
@@ -39,14 +39,14 @@ export const youthPlayers = (world: World, clubId: string, team?: YouthTeam | 'c
 
 /** Nachwuchstrainer nach Stärke (Entwicklung): [U20, U17, Basis] */
 export function youthCoaches(world: World, clubId: string): (Staff | null)[] {
-  const list = world.staff.filter((s) => s.contract?.clubId === clubId && s.role === 'youthCoach').sort((a, b) => b.ratings.development - a.ratings.development);
+  const list = world.staff.filter((s) => contractedTo(s, clubId) && s.role === 'youthCoach').sort((a, b) => b.ratings.development - a.ratings.development);
   return [list[0] ?? null, list[1] ?? null, list[2] ?? null];
 }
 export const coachOf = (world: World, clubId: string, team: YouthTeam | 'basis') => youthCoaches(world, clubId)[team === 'u20' ? 0 : team === 'u17' ? 1 : 2];
 
 /** Jugendscouts: Scouts mit Einsatzgebiet „Jugend“ */
 export const youthScouts = (world: World, clubId: string): Staff[] =>
-  world.staff.filter((s) => s.contract?.clubId === clubId && s.role === 'scout' && s.region === 'Jugend').sort((a, b) => b.ratings.scouting - a.ratings.scouting);
+  world.staff.filter((s) => contractedTo(s, clubId) && s.role === 'scout' && s.region === 'Jugend').sort((a, b) => b.ratings.scouting - a.ratings.scouting);
 
 // ── Zulauf ─────────────────────────────────────────────────────────────────
 

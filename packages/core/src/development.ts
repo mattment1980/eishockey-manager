@@ -1,4 +1,4 @@
-import { clubOf, playClubId } from './update.ts';
+import { clubOf, playClubId, contractedTo } from './update.ts';
 import { loanPartnerThisSeason, seasonClubOf } from './loanStats.ts';
 import { youthDevFactors } from './academy.ts';
 import { summerOf } from './summerState.ts';
@@ -143,7 +143,7 @@ function playtimeFactor(world: World, p: Player): number {
 /** Faktoren des Entwicklungstempos eines Spielers */
 export function devFactors(world: World, p: Player, date: string, withTraining = true, clubId: string | undefined = playClubId(p)): DevFactors {
   const age = ageOn(p.birthDate, date);
-  const staff = clubId ? world.staff.filter((s) => s.contract?.clubId === clubId) : [];
+  const staff = clubId ? world.staff.filter((s) => contractedTo(s, clubId)) : [];
   const devCoach = staff.filter((s) => s.role === 'assistantCoach' || s.role === 'youthCoach' || s.role === 'goalieCoach').reduce((m, s) => Math.max(m, toDisplay(s.ratings.development)), 0) || 8;
   const ausbilder = staff.some((s) => s.traits.some((t) => t.id === 'ausbilder' && t.strength >= 50));
   const coachPro = (0.85 + (devCoach / 20) * 0.3) * (ausbilder && age <= 23 ? 1.1 : 1);
@@ -468,7 +468,7 @@ export function buildTestDay(before: World, after: World, report: Map<string, De
     // Spieler, die bleiben oder kommen (Abgänge mit Vorvertrag anderswo nicht; beim Leistungstest vor dem Saisonwechsel
     // auch nicht, wer ohne neuen Vertrag geht)
     const expires = kind === 'athletic' && !!p.contract && p.contract.untilSeason <= after.season && p.nextContract?.clubId !== clubId;
-    const stays = p.contract?.clubId === clubId && !expires && !(p.nextContract && p.nextContract.clubId !== clubId);
+    const stays = contractedTo(p, clubId) && !expires && !(p.nextContract && p.nextContract.clubId !== clubId);
     if (!stays && p.nextContract?.clubId !== clubId) continue;
     const r = report.get(p.id);
     const o = prev.get(p.id);

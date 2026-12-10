@@ -8,7 +8,7 @@ import { teamStrength } from './lineup.ts';
 import { ovrChange } from './development.ts';
 import { applyEffects, eventCtx } from './events.ts';
 import { isDefenseman } from './positions.ts';
-import { updatePlayer, clubOf, playClubId, squadOf } from './update.ts';
+import { updatePlayer, clubOf, playClubId, squadOf, contractedTo } from './update.ts';
 
 /**
  * Saisonfinale (Sommerpause, Phase Saisonende): Ligaehrungen, All-Star-Team, Vereinsehrungen (Fanwahl,
@@ -71,7 +71,7 @@ export function seasonAwards(world: World, comp: Competition | null = humanComp(
   const strengthRank = [...clubs].sort((a, b) => teamStrength(b.matchplan!, byId) - teamStrength(a.matchplan!, byId)).map((c) => c.id);
   const coachClub = best(clubs, (c) => strengthRank.indexOf(c.id) + 1 - place(c.id) + (comp.champion === c.id ? 1.5 : 0));
   if (coachClub) {
-    const head = world.staff.find((s) => s.contract?.clubId === coachClub.id && s.role === 'headCoach');
+    const head = world.staff.find((s) => contractedTo(s, coachClub.id) && s.role === 'headCoach');
     out.push({ key: 'coach', label: 'Trainer des Jahres', playerId: null, clubId: coachClub.id, name: head ? `${head.firstName} ${head.lastName}` : coachClub.name, value: `Kaderstärke Rang ${strengthRank.indexOf(coachClub.id) + 1}, Platz ${place(coachClub.id)} nach der Hauptrunde` });
   }
   return out;
@@ -197,7 +197,7 @@ export function yearbook(world: World, clubId: string): { places: number[]; fact
 /** Abschiede: Spieler, deren Vertrag endet und die nicht bleiben; Vereinslegende ab 4 Saisons im Verein */
 export function departures(world: World, clubId: string): { p: Player; seasons: number; legend: boolean; to: string | null }[] {
   return world.players
-    .filter((p) => p.contract?.clubId === clubId && p.contract.untilSeason <= world.season && p.nextContract?.clubId !== clubId)
+    .filter((p) => contractedTo(p, clubId) && p.contract.untilSeason <= world.season && p.nextContract?.clubId !== clubId)
     .map((p) => {
       const seasons = p.career.filter((c) => (c.regular?.clubId ?? c.post?.clubId) === clubId).length + 1;
       return { p, seasons, legend: seasons >= 4 || (p.youthClub === clubId && seasons >= 3), to: p.nextContract?.clubId ?? null };

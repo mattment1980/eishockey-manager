@@ -5,6 +5,7 @@
 import type { Player, World } from '@ehm/schema';
 import { K18, k18 } from './config/k18.ts';
 import { compOf } from './leagues.ts';
+import { contractedTo } from './update.ts';
 
 /** Partner, bei dem der Spieler in der laufenden Saison per Förderlizenz gespielt hat (sonst null) */
 export const loanPartnerThisSeason = (world: World, p: Pick<Player, 'loanedTo'>): string | null =>
@@ -26,5 +27,5 @@ export function seasonClubOf(world: World, p: Pick<Player, 'id' | 'contract' | '
 /** Gehaltsanteil, den `clubId` für einen Spieler mit Förderlizenz trägt: Partner die Hälfte, Stammverein den Rest (Entscheidung 10.12.) */
 export function loanSalaryShare(p: Pick<Player, 'contract' | 'loan'>, clubId: string): number {
   if (!p.contract || !p.loan) return 0;
-  return p.loan.clubId === clubId ? K18.COOP_SALARY_SHARE : p.contract.clubId === clubId ? 1 - K18.COOP_SALARY_SHARE : 0;
+  return p.loan.clubId === clubId ? K18.COOP_SALARY_SHARE : contractedTo(p, clubId) ? 1 - K18.COOP_SALARY_SHARE : 0;
 }

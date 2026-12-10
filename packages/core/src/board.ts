@@ -1,5 +1,5 @@
 import { marketAge } from './u23.ts';
-import { clubOf } from './update.ts';
+import { clubOf, contractedTo } from './update.ts';
 import { compOf, finalPlaceOf, leagueOfClub } from './leagues.ts';
 import type { World, Club, PhaseReport } from '@ehm/schema';
 import { payrollOf, baseFill, GOAL_LABEL } from './economy.ts';
@@ -101,7 +101,7 @@ export function seasonReview(world: World, clubId: string, claims?: Map<string, 
   lines.push({ label: 'Kaderplanung', value: GRADE_TEXT[squad], tone: toneOf(squad), note: `Kaderstärke Rang ${strengthRank}, Gehaltskosten Rang ${payRank} von ${league.length}` });
 
   // Junge Spieler: Entwicklung der bis 23-Jährigen seit Saisonbeginn
-  const young = world.players.filter((p) => p.contract?.clubId === clubId && marketAge(p.birthDate, world.date) <= 23);
+  const young = world.players.filter((p) => contractedTo(p, clubId) && marketAge(p.birthDate, world.date) <= 23);
   const changes = young.map((p) => ovrChange(p)).filter((x): x is number => x !== undefined);
   let youth: Grade | null = null;
   if (changes.length >= 2) {

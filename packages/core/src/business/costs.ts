@@ -2,7 +2,7 @@
  * Betrieb & Geschäftsstelle (S-02b): Kosten und Einnahmen je Entscheidung mit echtem Kostentreiber
  * (Entscheidung Matthias 03.12.2026). Genutzt von costs.ts (Monatsbuch, Planung) und economy.ts.
  */
-import { clubOf, rosterOf } from '../update.ts';
+import { clubOf, contractedTo, contractSquadOf } from '../update.ts';
 import type { Club, World } from '@ehm/schema';
 import { SALES, MARKETING, FANCARE, ADMIN, MEDIA_TEAM, SHOPS, SECURITY, TRAVEL } from '../config/business.ts';
 import { COSTS, INVEST } from '../config/economy.ts';
@@ -30,7 +30,7 @@ export const marketingCost = (world: World, club: Club) => at(MARKETING.LEAGUE, 
 export const fanCarePerSeason = (world: World, club: Club) => club.fanBase * FANCARE.PER_POINT * at(FANCARE.LEAGUE, lvOf(world, club)) * officeCostT()[bizOf(club).office.fans];
 /** Verwaltung: Liga + Verträge (Spieler und Staff), × Stufe der Verwaltung (P-06: kein Etat-Anteil) */
 export function adminPerSeason(world: World, club: Club): number {
-  const contracts = rosterOf(world, club.id).length + world.staff.filter((s) => s.contract?.clubId === club.id).length;
+  const contracts = contractSquadOf(world, club.id).length + world.staff.filter((s) => contractedTo(s, club.id)).length;
   return (at(ADMIN.LEAGUE, lvOf(world, club)) + contracts * ADMIN.PER_CONTRACT) * officeCostT()[bizOf(club).office.admin];
 }
 

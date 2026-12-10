@@ -18,7 +18,7 @@ import { expectedHomeGame } from './stadium/index.ts';
 import { ST } from './stadium/constants.ts';
 import { posGroup } from './positions.ts';
 import { CALC } from './config/economy.ts';
-import { updateClub, clubOf } from './update.ts';
+import { updateClub, clubOf, contractedTo } from './update.ts';
 import { revenueOf, splitAmount, sumDetails } from './ledger.ts';
 import { isHuman } from './managers.ts';
 import { successBonusValue } from './market/valuation.ts';
@@ -83,7 +83,7 @@ export function seasonCalc(world: World, clubId: string, a: PlanAssumptions, mod
   const quarter = a.playoffs === 'quarterfinal' || a.playoffs === 'semifinal' || a.playoffs === 'final';
   let bonus = 0;
   for (const p of world.players) {
-    if (p.contract?.clubId !== clubId) continue;
+    if (!contractedTo(p, clubId)) continue;
     bonus += p.contract.bonus.perPoint * CALC.PPG[posGroup(p.position)] * games + (quarter ? p.contract.bonus.playoffs : 0) + successBonusValue(world, clubId, p.contract.bonus, 1);
   }
   bonus *= CALC.BONUS[a.bonus];

@@ -1,4 +1,4 @@
-import { policyOf, rosterOf, aiMoneyTight, CONFIG, strengthRanking } from '@ehm/core';
+import { policyOf, aiMoneyTight, CONFIG, strengthRanking, contractedTo, contractSquadOf } from '@ehm/core';
 import { ensureAcademy } from './academy.ts';
 import {
   SCHEMA_VERSION, SKATER_ATTRIBUTES, GOALIE_ATTRIBUTES,
@@ -463,7 +463,7 @@ function startYoungTarget(world: World): World {
     const rule = club.matchplan ? rulesOf(world, club.id).young : undefined;
     if (!rule) continue;
     const level = levelOfClub(world, club.id), nation = homeNation(world, club.id);
-    const roster = rosterOf(world, club.id);
+    const roster = contractSquadOf(world, club.id);
     let need = youngNeed(roster, rule, level, season, nation);
     // Kandidaten: deutsche Feldspieler ohne Klasse, die schwächsten zuerst
     const pool = roster.filter((p) => p.position !== 'G' && p.nationalities.includes(nation) && !youngClass(p, season, nation)).sort((a, b) => overall(a) - overall(b) || (a.id < b.id ? -1 : 1));
@@ -482,7 +482,7 @@ function startYoungTarget(world: World): World {
   let w: World = { ...world, players: world.players.map((p) => { const b = birth.get(p.id); return b ? { ...p, birthDate: `${b.year}${p.birthDate.slice(4)}`, hidden: { ...p.hidden, potential: b.pot } } : p; }) };
   w = { ...w, clubs: w.clubs.map((c) => {
     if (!touched.has(c.id) || !c.matchplan) return c;
-    const roster = rosterOf(w, c.id);
+    const roster = contractSquadOf(w, c.id);
     try { return { ...c, matchplan: autoMatchplan(roster, { ...lineupOptions(w, c.id, roster), tactics: c.matchplan.tactics, keep: { specialTeams: c.matchplan.specialTeams, matchups: c.matchplan.matchups, rules: c.matchplan.rules, captain: c.matchplan.captain } }) }; } catch { return c; }
   }) };
   return w;
@@ -500,7 +500,7 @@ function startClauses(world: World): World {
   for (const league of world.leagues) {
     const ids = ranked.filter((id) => world.clubs.find((c) => c.id === id)?.leagueId === league.id);
     for (const id of ids.slice(-CONFIG.FINE.START_CLAUSE_CLUBS)) {
-      rosterOf(world, id).filter((p) => p.contract).sort((a, b) => b.contract!.salary - a.contract!.salary).slice(0, CONFIG.FINE.START_CLAUSE_PLAYERS).forEach((p) => chosen.add(p.id));
+      contractSquadOf(world, id).filter((p) => p.contract).sort((a, b) => b.contract!.salary - a.contract!.salary).slice(0, CONFIG.FINE.START_CLAUSE_PLAYERS).forEach((p) => chosen.add(p.id));
     }
   }
   if (!chosen.size) return world;
@@ -522,7 +522,7 @@ export function fitClubsToMoney(world: World, only?: Set<string>, share: number 
     // Staff: Qualität, die sich der Verein leisten kann; Gehalt nach Können
     const q = staffQualityFor(c);
     staff = staff.map((s) => {
-      if (s.contract?.clubId !== c.id) return s;
+      if (!contractedTo(s, c.id)) return s;
       const main = ROLE_MAIN[s.role];
       const target = q + (hash01(`${s.id}:qual`) * 2 - 1) * STAFF_QUALITY.SPREAD;
       const d = target - s.ratings[main];
@@ -530,9 +530,9 @@ export function fitClubsToMoney(world: World, only?: Set<string>, share: number 
       const x = { ...s, ratings };
       return { ...x, contract: { ...s.contract, salary: askingSalary(x) } };
     });
-    const staffCost = staff.filter((s) => s.contract?.clubId === c.id).reduce((t, s) => t + s.contract!.salary, 0);
+    const staffCost = staff.filter((s) => contractedTo(s, c.id)).reduce((t, s) => t + s.contract!.salary, 0);
     const target = Math.max(0, (c.finances.salaryBudget - staffCost) * share);
-    const roster = rosterOf(world, c.id);
+    const roster = contractSquadOf(world, c.id);
     // Nebenleistungen zählen zum Gehaltsrahmen (W-12, 01.12.2026)
     const perks = roster.reduce((t, p) => t + (p.contract ? perkCost(p.contract.perks) : 0), 0);
     const cost = (d: number) => perks + roster.reduce((t, p) => { const x = shiftPlayer(p, d); return t + salaryOn(world.date, x, strengthPayFactor(pays, x)); }, 0);
@@ -574,7 +574,7 @@ const POOL_PER_ROLE = 4;
  * auf dem Markt stehen je Rolle einige vereinslose Kandidaten. Eigener Zufall, damit die übrige Welt unverändert bleibt.
  */
 export function ensureStaff(world: World): World {
-  const has = (clubId: string, role: StaffRole) => world.staff.some((x) => x.contract?.clubId === clubId && x.role === role);
+  const has = (clubId: string, role: StaffRole) => world.staff.some((x) => contractedTo(x, clubId) && x.role === role);
   // Menschlicher Verein: nur auffüllen, wenn die Abteilung ganz fehlt (alte Spielstände) – bewusst freie Stellen bleiben frei
   const missingClubs = world.clubs.filter((c) => (c.controller.type === 'human' ? MEDICAL_ROLES.every((r) => !has(c.id, r)) : MEDICAL_ROLES.some((r) => !has(c.id, r))));
   // Sponsorenmanager (D3): ein fester Teil der KI-Vereine hat einen (deterministisch je Verein); der Mensch entscheidet selbst

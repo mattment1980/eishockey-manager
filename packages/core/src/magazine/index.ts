@@ -16,7 +16,7 @@ import { seasonPreview } from '../preview.ts';
 import { captainOf } from '../chemistry.ts';
 import { injuryStatus } from '../injuries.ts';
 import { overall } from '../ratings.ts';
-import { updateClub, clubOf, playClubId, squadOf } from '../update.ts';
+import { updateClub, clubOf, playClubId, squadOf, contractedTo } from '../update.ts';
 import { fmtNum } from '../format.ts';
 import { MAGAZINE_BLOCKS, COLUMNISTS, COLUMN_NAMES, PORTRAITS } from '../content/magazine/index.ts';
 import { monthFacts, nextGames, gradesBetween, expectedPpg, streaksOf, clubGames, pointsFor, type Facts, type TeamMonth, type PlayerMonth } from './facts.ts';
@@ -236,7 +236,7 @@ function findStories(world: World, own: Club, f: Facts, final: boolean): Story[]
     if (t.expect && t.place <= Math.ceil(f.n / 2) && t.expect - t.place >= M.SURPRISE_MIN && f.table[0].gp >= 6) {
       out.push(mk('surprise', W.surprise + (t.expect - t.place) / 2 + bonus, t.clubId, { erwartet: t.expect }));
     }
-    const coach = world.staff.find((s) => s.contract?.clubId === t.clubId && s.role === 'headCoach');
+    const coach = world.staff.find((s) => contractedTo(s, t.clubId) && s.role === 'headCoach');
     if (coach && t.place > f.n * 0.6 && (t.losing >= 3 || (t.ppg < 1 && t.gp >= 4)) && t.expect && t.expect < t.place) {
       out.push(mk('coach', W.coach + t.losing / 2 + bonus, t.clubId, { trainer: name(coach), trainerNach: coach.lastName, serie: t.losing || undefined }));
     }
@@ -471,7 +471,7 @@ function buildInterview(world: World, club: Club, f: Facts, team: MagazineStar[]
   const t = f.teams.get(club.id)!;
   const next = nextGames(world, club, f.to, 2);
   const injured = roster.filter((p) => injuryStatus(p, f.to) === 'injured').sort((a, b) => overall(b) - overall(a))[0];
-  const coachOf = (id: string) => world.staff.find((s) => s.contract?.clubId === id && s.role === 'headCoach');
+  const coachOf = (id: string) => world.staff.find((s) => contractedTo(s, id) && s.role === 'headCoach');
   for (let k = 0; k < kinds.length; k++) {
     const kind = kinds[(no - 1 + k) % kinds.length];
     let person: Player | Staff | undefined, pClub = club, role = '', style = 'neutral', isCoach = false;

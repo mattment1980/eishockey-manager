@@ -1,5 +1,6 @@
 import type { World, CoachingRule, RuleCondition, RuleAction, Tactics } from '@ehm/schema';
 import { toDisplay } from './ratings.ts';
+import { contractedTo } from './update.ts';
 
 /**
  * Coaching-Regeln: Wenn-Dann-Anweisungen, die während des Spiels bei Unterbrechungen geprüft werden.
@@ -64,7 +65,7 @@ export interface CoachingCapacity {
 
 /** Regelplätze und Reaktionszeit aus dem Trainerteam eines Vereins */
 export function coachingCapacity(world: World, clubId: string): CoachingCapacity {
-  const staff = world.staff.filter((s) => s.contract?.clubId === clubId);
+  const staff = world.staff.filter((s) => contractedTo(s, clubId));
   const head = staff.find((s) => s.role === 'headCoach');
   const assistant = staff.find((s) => s.role === 'assistantCoach');
   const d = head ? toDisplay(head.ratings.tactics) : 6;

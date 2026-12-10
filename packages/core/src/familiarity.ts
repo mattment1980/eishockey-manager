@@ -3,6 +3,7 @@ import { toDisplay } from './ratings.ts';
 import { FAM_DEFAULT } from './config/training.ts';
 import { FAM_NEUTRAL } from './config/training.ts';
 import { FAM_FLOOR } from './config/training.ts';
+import { contractedTo } from './update.ts';
 
 /**
  * Taktik-Eingespieltheit eines Teams: Wie gut beherrscht die Mannschaft die gewählten
@@ -39,7 +40,7 @@ export function familiarityEffect(avg: number, cap: number): number {
 
 /** Lerntempo des Trainerteams (Anteil der Lücke zu 100, der pro Spiel geschlossen wird) */
 export function learningRate(world: World, clubId: string): number {
-  const staff = world.staff.filter((s) => s.contract?.clubId === clubId);
+  const staff = world.staff.filter((s) => contractedTo(s, clubId));
   const head = staff.find((s) => s.role === 'headCoach');
   const tactics = head ? toDisplay(head.ratings.tactics) : 8;
   const fox = staff.some((s) => s.traits.some((t) => t.id === 'taktikfuchs' && t.strength >= 50));

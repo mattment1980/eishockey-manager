@@ -15,14 +15,8 @@
  * Liegt in `data`, weil einzelne Eingaben Spieler erzeugen (`recommend`).
  */
 import {
-  acceptOffer, addSearch, answerAgent, answerCampEvent, answerPress, answerReview, answerTalk, askBacker, bookCamp, cancelRetrain, chooseCaptain, choosePackage,
-  coachPlans, coachPlanTests, coachTalks, countFanVote, coverLineup, extendStaff, extendUp, hireStaff, honorFarewell, lastChance, markDevReportSeen, markMagazine,
-  markReportsSeen, markSiteNotice, markTerminSeen, markTryoutSeen, moveSearch, negotiateBoard, negotiateOffer, offerTermination, orderBuild, orderVenueBuild, playTest,
-  poachTalent, prepareMatchday, presentJersey, readAwayPost, rejectOffer, releaseStaff, releaseYouth, removeSearch, removeTest, resetPlansToCoach, resolveApproach,
-  resolvePending, resolveSite, runAuction, scheduleTest, sellSeasonTickets, sendDown, setActionSponsor, setBreadth, setBusiness, setCateringMode, setEquipment, setFocus,
-  setGroupPlan, setHelpers, setHousing, setInjuryPlay, setMatchdayAction, setMatchplan, setPlan, setScoutRegion, setSeasonPlan, setSeasonTicketTerms, setSponsorPolicy,
-  setStadiumOptions, setStaffLeave, setTermine, setTicketPrices, setTraining, setYouthKeep, signYouth, startRetrain, submitOffer, tempUp, toggleImportRelease,
-  toggleScoutLeague, toggleWatch, updateSearch, withdrawOffer, clubOf, offerCoop, answerCoop, sendOnLoan, recallLoan, mothballVenue, reopenVenue, mothballAcademy, reopenAcademy, emergencyRelease, crisisWaiver, savingsProgram, leadLog } from '@ehm/core';
+  acceptOffer, addSearch, answerAgent, answerCampEvent, answerPress, answerReview, answerTalk, askBacker, bookCamp, cancelRetrain, chooseCaptain, choosePackage, coachPlans, coachPlanTests, coachTalks, countFanVote, coverLineup, extendStaff, extendUp, hireStaff, honorFarewell, lastChance, markDevReportSeen, markMagazine, markReportsSeen, markSiteNotice, markTerminSeen, markTryoutSeen, moveSearch, negotiateBoard, negotiateOffer, offerTermination, orderBuild, orderVenueBuild, playTest, poachTalent, prepareMatchday, presentJersey, readAwayPost, rejectOffer, releaseStaff, releaseYouth, removeSearch, removeTest, resetPlansToCoach, resolveApproach, resolvePending, resolveSite, runAuction, scheduleTest, sellSeasonTickets, sendDown, setActionSponsor, setBreadth, setBusiness, setCateringMode, setEquipment, setFocus, setGroupPlan, setHelpers, setHousing, setInjuryPlay, setMatchdayAction, setMatchplan, setPlan, setScoutRegion, setSeasonPlan, setSeasonTicketTerms, setSponsorPolicy, setStadiumOptions, setStaffLeave, setTermine, setTicketPrices, setTraining, setYouthKeep, signYouth, startRetrain, submitOffer, tempUp, toggleImportRelease, toggleScoutLeague, toggleWatch, updateSearch, withdrawOffer, clubOf, offerCoop, answerCoop, sendOnLoan, recallLoan, mothballVenue, reopenVenue, mothballAcademy, reopenAcademy, emergencyRelease, crisisWaiver, savingsProgram, leadLog, contractedTo,
+} from '@ehm/core';
 import type { World } from '@ehm/schema';
 import { recommend } from './academy.ts';
 
@@ -34,10 +28,10 @@ const refuse = (world: World): { world: World; error: string } => ({ world, erro
 /** Spieler gehört zum Verein: laufender oder künftiger Vertrag, oder Talent aus dem eigenen Nachwuchs */
 export function ownsPlayer(world: World, clubId: string, playerId: string): boolean {
   const p = world.players.find((x) => x.id === playerId);
-  return !!p && (p.contract?.clubId === clubId || p.nextContract?.clubId === clubId || p.youthClub === clubId);
+  return !!p && (contractedTo(p, clubId) || p.nextContract?.clubId === clubId || p.youthClub === clubId);
 }
 /** Staff steht beim Verein unter Vertrag */
-export const ownsStaff = (world: World, clubId: string, staffId: string): boolean => world.staff.some((s) => s.id === staffId && s.contract?.clubId === clubId);
+export const ownsStaff = (world: World, clubId: string, staffId: string): boolean => world.staff.some((s) => s.id === staffId && contractedTo(s, clubId));
 /** Für den Spieler ist beim Verein ein Exit-Gespräch angesetzt */
 const ownsTalk = (world: World, clubId: string, playerId: string): boolean => !!clubOf(world, clubId)?.summer?.talks[playerId];
 

@@ -14,7 +14,7 @@ import { revenueOf } from './ledger.ts';
 import { aiBusinessChoice } from './business/ai.ts';
 import { hash01 } from './calendar.ts';
 import { ageOn } from './ratings.ts';
-import { clubOf, rosterOf } from './update.ts';
+import { clubOf, contractSquadOf } from './update.ts';
 import { addNews, myNews } from './news.ts';
 import { isHuman } from './managers.ts';
 import { fmtK } from './format.ts';
@@ -36,7 +36,7 @@ export function askWaiver(world: World, clubId: string): { world: World; error?:
   if (club.finances.rescue?.season === world.season && club.finances.rescue.waiverShare > 0) return { world, error: 'In dieser Saison schon um Verzicht gebeten.', reply: '' };
   const share = AI_MONEY.WAIVER_SHARE;
   let saved = 0, yes = 0, no = 0;
-  const ids = new Set(rosterOf(world, clubId).filter((p) => p.contract && !p.contract.waiver).map((p) => p.id));
+  const ids = new Set(contractSquadOf(world, clubId).filter((p) => p.contract && !p.contract.waiver).map((p) => p.id));
   const players = world.players.map((p) => {
     if (!ids.has(p.id)) return p;
     const ok = hash01(`verzicht:${p.id}:${world.season}`) < waiverChance(world, clubId, p.condition.morale, marketAge(p.birthDate, world.date), p.youthClub ?? null);

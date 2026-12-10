@@ -5,7 +5,7 @@
  */
 import type { ClubBusiness, ClubStadium, Matchplan, StandValues, TerminPlan, Training, World } from '@ehm/schema';
 import { bizOf } from './business/effects.ts';
-import { updateClub } from './update.ts';
+import { updateClub, playsFor, contractedTo } from './update.ts';
 import { changePrices } from './stadium/prices.ts';
 import { OFFSEASON_PHASES } from './offseason.ts';
 import { stadiumMonth } from './stadium/planning.ts';
@@ -25,7 +25,7 @@ export const setTraining = (w: World, clubId: ClubId, patch: Partial<Training>):
 /** Angeschlagenen Spieler des Vereins einsetzen (true) oder schonen (false) */
 export const setInjuryPlay = (w: World, clubId: ClubId, playerId: string, play: boolean): World => ({
   ...w,
-  players: w.players.map((p) => (p.id === playerId && p.injury && p.contract?.clubId === clubId ? { ...p, injury: { ...p.injury, play } } : p)),
+  players: w.players.map((p) => (p.id === playerId && p.injury && playsFor(p, clubId) ? { ...p, injury: { ...p.injury, play } } : p)),
 });
 
 /** Spieler auf die Beobachtungsliste der Scouts setzen oder herunternehmen */
@@ -39,7 +39,7 @@ export function toggleWatch(w: World, clubId: ClubId, playerId: string): World {
 /** Einsatzregion eines eigenen Scouts */
 export const setScoutRegion = (w: World, clubId: ClubId, scoutId: string, region: string): World => ({
   ...w,
-  staff: w.staff.map((x) => (x.id === scoutId && x.contract?.clubId === clubId ? { ...x, region } : x)),
+  staff: w.staff.map((x) => (x.id === scoutId && contractedTo(x, clubId) ? { ...x, region } : x)),
 });
 
 /** Termine der nächsten Woche */

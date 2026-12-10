@@ -2,13 +2,14 @@ import type { Club, World, Staff, StaffRole, News } from '@ehm/schema';
 import { summerOf, setSummer } from './summerState.ts';
 import { makeContract } from '@ehm/schema';
 import { toDisplay } from './ratings.ts';
-import { staffOfClub } from './update.ts';
+import { staffOfClub, contractedTo } from './update.ts';
 import { bookExpense } from './ledger.ts';
 import { addNews, myNews } from './news.ts';
 import { fmtNum } from './format.ts';
 import { ROLE_LIMIT } from './config/market.ts';
 import { contractCost } from './market/labels.ts';
 import { STAFF_TERM_DISCOUNT, STAFF_QUALITY } from './config/market.ts';
+import { loanSalaryShare } from './loanStats.ts';
 
 /**
  * Staff-Markt: vereinslose Trainer, Scouts und die medizinische Abteilung einstellen und entlassen.
@@ -80,7 +81,7 @@ export function staffLevel(world: World, clubId: string, role: StaffRole): numbe
 export function hireStaff(world: World, clubId: string, staffId: string, seasons = 2): { world: World; error?: string } {
   const s = world.staff.find((x) => x.id === staffId);
   if (!s || s.contract) return { world, error: 'nicht mehr verfügbar' };
-  const count = world.staff.filter((x) => x.contract?.clubId === clubId && x.role === s.role).length;
+  const count = world.staff.filter((x) => contractedTo(x, clubId) && x.role === s.role).length;
   if (count >= ROLE_LIMIT[s.role]) return { world, error: `höchstens ${ROLE_LIMIT[s.role]} ${STAFF_ROLE_LABEL[s.role]} – erst jemanden entlassen` };
   const contract = makeContract({ clubId, salary: askingSalary(s, world.market.priceIndex), untilSeason: world.season + seasons - 1, role: 'regular' });
   return {
@@ -115,7 +116,7 @@ export function releaseStaff(world: World, staffId: string): World {
 export { STAFF_TERM_DISCOUNT };
 
 /** Staff des Vereins, dessen Vertrag mit dieser Saison endet */
-export const expiringStaff = (world: World, clubId: string) => world.staff.filter((s) => s.contract?.clubId === clubId && s.contract.untilSeason <= world.season);
+export const expiringStaff = (world: World, clubId: string) => world.staff.filter((s) => contractedTo(s, clubId) && s.contract.untilSeason <= world.season);
 
 /** Gehaltsforderung für eine Verlängerung um `years` Saisons: Marktwert, mindestens 3 % mehr als bisher, Rabatt für längere Laufzeit */
 export function staffDemand(s: Staff, years = 1, idx?: Record<string, number>): number {
@@ -154,8 +155,9 @@ export const CORE_STAFF_ROLES: StaffRole[] = ['headCoach', 'goalieCoach', 'docto
  */
 export function aiMoneyTight(world: World, club: Club): boolean {
   if (club.controller.type !== 'ai') return false;
-  const players = world.players.reduce((t, p) => t + (p.contract?.clubId === club.id ? contractCost(p.contract) : 0), 0);
-  const staff = world.staff.reduce((t, s) => t + (s.contract?.clubId === club.id ? s.contract.salary : 0), 0);
+  // Gehalt mit Anteil (K-18 Stufe 2): abgegebene halb, aufgenommene Förderspieler halb
+  const players = world.players.reduce((t, p) => t + (p.loan && p.contract ? Math.round(p.contract.salary * loanSalaryShare(p, club.id)) + (contractedTo(p, club.id) ? contractCost(p.contract) - p.contract.salary : 0) : contractedTo(p, club.id) ? contractCost(p.contract!) : 0), 0);
+  const staff = world.staff.reduce((t, s) => t + (contractedTo(s, club.id) ? s.contract.salary : 0), 0);
   return players + staff > club.finances.salaryBudget || club.finances.balance < 0;
 }
 
@@ -170,7 +172,7 @@ export function extendStaffContracts(world: World, nextSeason: number): World {
   const tight = new Set(world.clubs.filter((c) => aiMoneyTight(world, c)).map((c) => c.id));
   const dropAi = new Set<string>();
   for (const id of tight) {
-    const mine = world.staff.filter((s) => s.contract?.clubId === id).sort((a, b) => a.contract!.salary - b.contract!.salary);
+    const mine = world.staff.filter((s) => contractedTo(s, id)).sort((a, b) => a.contract!.salary - b.contract!.salary);
     const seen = new Set<StaffRole>();
     for (const s of mine) {
       const extra = !CORE_STAFF_ROLES.includes(s.role) && (seen.has(s.role) || ['sportsDirector', 'manager', 'sponsorManager', 'equipmentManager'].includes(s.role));

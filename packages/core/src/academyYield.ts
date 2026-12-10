@@ -12,7 +12,7 @@
  */
 import type { Club, World } from '@ehm/schema';
 import { K18 } from './config/k18.ts';
-import { rosterOf } from './update.ts';
+import { contractSquadOf } from './update.ts';
 import { academyCost } from './academy.ts';
 import { marketSalary } from './market/valuation.ts';
 import { feeAmount } from './market/trainingFee.ts';
@@ -21,7 +21,7 @@ import { seasonAge } from './u23.ts';
 export interface AcademyYield { salary: number; loans: number; fees: number; total: number; cost: number; ratio: number; homegrown: number }
 
 export function academyYield(world: World, club: Club): AcademyYield {
-  const own = rosterOf(world, club.id).filter((p) => p.youthClub === club.id && p.contract);
+  const own = contractSquadOf(world, club.id).filter((p) => p.youthClub === club.id && p.contract);
   let salary = 0, loans = 0, fees = 0;
   for (const p of own) {
     salary += Math.max(0, marketSalary(world, p) - p.contract!.salary);

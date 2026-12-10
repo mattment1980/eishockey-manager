@@ -10,6 +10,7 @@ import { businessManager } from '../sponsors/people.ts';
 import { roomAmp } from '../venue/effects.ts';
 import { toDisplay } from '../ratings.ts';
 import { adminEfficiencyT, equipmentInjuryT, equipmentMoraleT, equipmentOutfitterT, fancareAngerT, fancareMoodT, fancareRiskT, marketingFanbaseT, marketingImageT, marketingLoyaltyT, marketingShopT, mediaImageT, salesBusinessT, salesSeasonT, salesSingleT, securityFamilyT, travelMoraleT } from './stages.ts';
+import { contractedTo } from '../update.ts';
 
 const DEFAULT: ClubBusiness = ClubBusinessSchema.parse({});
 /** Betrieb eines Vereins (alte Vereine ohne Feld: Standardwerte) */
@@ -53,7 +54,7 @@ export const businessImage = (world: World, club: Club) => (1 + marketingImage(w
 
 /** Zeugwart (Sorgfalt 1–20) */
 export function keeperAmp(world: World, clubId: string): number {
-  const k = world.staff.find((s) => s.contract?.clubId === clubId && s.role === 'equipmentManager');
+  const k = world.staff.find((s) => contractedTo(s, clubId) && s.role === 'equipmentManager');
   return k ? EQUIPMENT.KEEPER_BASE + EQUIPMENT.KEEPER_PER * toDisplay(k.ratings.discipline) : EQUIPMENT.KEEPER_NONE;
 }
 /** Ausrüstung: Verletzungsrisiko × (Zeugwart verstärkt den Nutzen) */

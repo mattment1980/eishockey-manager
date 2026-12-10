@@ -9,6 +9,7 @@ import { groupOf } from './positions.ts';
 import { playerView } from './scouting.ts';
 import { rosterCount } from './market/index.ts';
 import { youthOf, signYouth, releaseYouth } from './youth.ts';
+import { contractedTo } from './update.ts';
 
 /**
  * Combine zum Trainingsauftakt: Leistungsdaten aus den Attributen (plus Tagesform).
@@ -59,7 +60,7 @@ export function combineResult(p: Player, season: number): CombineEntry {
 /** Combine für den Kader eines Vereins durchführen (nur einmal je Saison) */
 export function runCombine(world: World, clubId: string): World {
   const players = world.players.map((p) => {
-    if (p.contract?.clubId !== clubId || p.combine.some((c) => c.season === world.season)) return p;
+    if (!contractedTo(p, clubId) || p.combine.some((c) => c.season === world.season)) return p;
     return { ...p, combine: [...p.combine, combineResult(p, world.season)].slice(-3) };
   });
   return { ...world, players };
@@ -74,7 +75,7 @@ export interface CombineRow {
 /** Ergebnisse der aktuellen Saison für einen Verein */
 export function combineRows(world: World, clubId: string): CombineRow[] {
   return world.players
-    .filter((p) => p.contract?.clubId === clubId)
+    .filter((p): boolean => contractedTo(p, clubId))
     .map((p) => {
       const now = p.combine.find((c) => c.season === world.season);
       const prev = [...p.combine].reverse().find((c) => c.season < world.season) ?? null;
@@ -170,7 +171,7 @@ export function talentReport(world: World, clubId: string, p: Player): TalentRep
   const ranked = RELEVANT[grp].filter((k) => src?.[k] != null).sort((a, b) => src[b] - src[a]);
   const strengths = ranked.slice(0, 3).map(attrName);
   const weaknesses = ranked.slice(-2).reverse().map(attrName);
-  const mates = world.players.filter((x) => x.id !== p.id && x.contract?.clubId === clubId && (x.contract.untilSeason > world.season || x.nextContract?.clubId === clubId) && groupOf(x) === grp);
+  const mates = world.players.filter((x) => x.id !== p.id && contractedTo(x, clubId) && (x.contract.untilSeason > world.season || x.nextContract?.clubId === clubId) && groupOf(x) === grp);
   const depth = mates.length;
   const target = grp === 'F' ? 14 : grp === 'D' ? 9 : 3;
   const young = mates.filter((x) => marketAge(x.birthDate, world.date) <= 21).length;

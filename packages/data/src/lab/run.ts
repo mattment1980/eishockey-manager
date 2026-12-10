@@ -5,7 +5,7 @@
  */
 import { advanceOffseason, offseasonPhase } from '../offseason.ts';
 import { generateWorld } from '../generator.ts';
-import { standardPenalty, academyYield } from '@ehm/core';
+import { standardPenalty, academyYield, squadOf, contractedTo, contractSquadOf } from '@ehm/core';
 import { youngRuleFor, rulesOf, belowYouthLicence, fillStrength, ruleStrength, autoMatchplan, lineupOptions, planCheck, youngClass, seasonAge, homeNation, rosterOf, dressedSkaterIds,
   playDay, CONFIG, youthBelowMinimum, revenueOf, patronWealth, totalSeats, loanRates, venueUpkeep, OFFSEASON_PHASES, levelOfClub, teamStrength, toDisplay1, overall, ageOn, payrollOf, compOfLeague, regularTableOf, clubOf } from '@ehm/core';
 import type { World } from '@ehm/schema';
@@ -244,7 +244,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
     const moves: unknown[] = [];
     for (const p of w.players) {
       const o = snap.get(p.id);
-      if (!o?.club || !p.contract || p.contract.clubId === o.club) continue;
+      if (!o?.club || !p.contract || contractedTo(p, o.club)) continue;
       moves.push([o.lv, levelOfClub(w, p.contract.clubId), o.str, o.age]);
     }
     const levelAfter = Object.fromEntries(w.clubs.filter((c) => c.matchplan).map((c) => [c.id, levelOfClub(w, c.id)]));
@@ -252,7 +252,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
     const k18After = {
       keep: Object.fromEntries(levels.map((lv) => [lv, w.players.filter((p) => p.contract && !k18Contracted.has(p.id) && p.youthClub === p.contract.clubId && !p.youth && p.contract.role === 'prospect' && levelOfClub(w, p.contract.clubId) === lv).length])),
       clubsNow: Object.fromEntries(levels.map((lv) => [lv, clubsOf(w, lv).length])),
-      expiring: Object.fromEntries(levels.map((lv) => { const xs = k18Expiring.filter((x) => x.lv === lv); const byId = new Map(w.players.map((p) => [p.id, p])); return [lv, { n: xs.length, stay: xs.filter((x) => byId.get(x.id)?.contract?.clubId === x.club).length, other: xs.filter((x) => { const c = byId.get(x.id)?.contract?.clubId; return !!c && c !== x.club; }).length }]; })),
+      expiring: Object.fromEntries(levels.map((lv) => { const xs = k18Expiring.filter((x) => x.lv === lv); const byId = new Map(w.players.map((p) => [p.id, p])); return [lv, { n: xs.length, stay: xs.filter((x) => contractedTo(byId.get(x.id), x.club)).length, other: xs.filter((x) => { const c = byId.get(x.id)?.contract?.clubId; return !!c && c !== x.club; }).length }]; })),
       stage2: k18Stage,
     };
     out.data.push({ season: seasonNo, leagues, clubs: clubsOut, venueOrders, priceIndex, restructuring: restr, events, moves, faStart, levelAfter, k18: { start: k18Start, games: k18Games, after: k18After, s2: k18S2 } });
@@ -280,7 +280,7 @@ function k18Stage2End(w: World, levels: number[], feeSeen: Set<string>) {
         C.years += co.untilSeason - co.fromSeason + 1; C.sent += co.sentIds.length; C.promised += co.minCount; C.strikes += co.strikes;
         C.recalls += co.recalls?.length ?? 0; C.recallsSep += (co.recalls ?? []).filter((d) => d.slice(5, 7) === '09').length;
       }
-      C.loansEnd += rosterOf(w, c.id).filter((p) => p.loan).length;
+      C.loansEnd += contractSquadOf(w, c.id).filter((p) => p.loan).length;
       C.penalty += standardPenalty(w, c) > 0 ? 1 : 0;
     }
     const ratios = cs.map((c) => academyYield(w, c).ratio).sort((a, b) => a - b);
@@ -310,7 +310,7 @@ function k18SeasonStart(w: World) {
     const cs = w.clubs.filter((c) => c.matchplan && levelOfClub(w, c.id) === lv);
     const L = { clubs: cs.length, bind: 0, cost: 0, below: 0, fill: 0, young: 0, own18: 0, ownToi: 0, roster: 0, german: 0, missing: 0, acad: 0 };
     for (const c of cs) {
-      const roster = rosterOf(w, c.id), nation = homeNation(w, c.id);
+      const roster = squadOf(w, c.id), nation = homeNation(w, c.id);
       const map = new Map(roster.map((p) => [p.id, p]));
       const rule = rulesOf(w, c.id).young;
       L.roster += roster.length;

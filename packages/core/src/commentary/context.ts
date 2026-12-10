@@ -2,7 +2,7 @@
  * Hintergrundwissen des Kommentators zu einem Spiel: Vereine, Tabelle, Form, Spieler mit Saisonzahlen.
  * Alles wird vor dem Anpfiff aus der Welt gelesen; der Kommentar selbst braucht danach nur noch das Spielergebnis.
  */
-import { clubOf, playClubId } from '../update.ts';
+import { clubOf, playClubId, contractedTo } from '../update.ts';
 import { compOf, finalPlaceOf } from '../leagues.ts';
 import type { Club, Fixture, Player, World } from '@ehm/schema';
 import { regularTable, lastResults } from '../standings.ts';
@@ -54,7 +54,7 @@ export interface CommentaryContext {
   tableSize: number;
 }
 
-const coachName = (world: World, clubId: string) => world.staff.find((s) => s.contract?.clubId === clubId && s.role === 'headCoach')?.lastName ?? '';
+const coachName = (world: World, clubId: string) => world.staff.find((s) => contractedTo(s, clubId) && s.role === 'headCoach')?.lastName ?? '';
 const nick = (c: Club) => (c.nickname ? `die ${c.nickname}` : c.name);
 
 /** Kontext für ein Pflichtspiel (Liga oder Serie) */

@@ -10,7 +10,7 @@ import { ageOn, overall } from './ratings.ts';
 import { addNews } from './news.ts';
 import { CAMP_SPEC } from './content/events/camp.ts';
 import { compileCampEvent } from './content/events/compile.ts';
-import { updateClub, clubOf, rosterOf } from './update.ts';
+import { updateClub, clubOf, squadOf, playsFor } from './update.ts';
 import { moneyScale } from './ledger.ts';
 import type { Club } from '@ehm/schema';
 
@@ -98,7 +98,7 @@ export interface CampEvent { id: string; title: string; image?: string; text: (c
 export const CAMP_EVENTS: CampEvent[] = CAMP_SPEC.map(compileCampEvent);
 
 const campCtx = (world: World, clubId: string, ev: CampEvent, subject: string | null) => {
-  const roster = rosterOf(world, clubId);
+  const roster = squadOf(world, clubId);
   const s = subject ? roster.find((p) => p.id === subject) : undefined;
   const [, s2] = ev.pick(roster, world);
   return eventCtx(world, clubId, world.date, { subject: s, subject2: ev.id === 'streit' ? s2 : undefined, roll: (k) => hash01(`camp:${world.season}:${clubId}:${ev.id}:${k}`) });
@@ -123,12 +123,12 @@ export function startCamp(world: World, clubId: string): World {
   }
   w = { ...w, chemistry };
   if (club.matchplan) w = updateClub(w, clubId, (c) => ({ ...c, familiarity: trainFamiliarity(w, c, c.matchplan!, Math.min(0.6, learningRate(w, c.id) * 4 * def.fam * k), 0) }));
-  w = { ...w, players: w.players.map((p) => (p.contract?.clubId === clubId ? { ...p, condition: { ...p.condition, fitness: Math.max(60, Math.min(100, p.condition.fitness + def.fitness)), morale: Math.round(Math.max(5, Math.min(100, p.condition.morale + def.morale * k)) * 10) / 10 } } : p)) };
+  w = { ...w, players: w.players.map((p) => (playsFor(p, clubId) ? { ...p, condition: { ...p.condition, fitness: Math.max(60, Math.min(100, p.condition.fitness + def.fitness)), morale: Math.round(Math.max(5, Math.min(100, p.condition.morale + def.morale * k)) * 10) / 10 } } : p)) };
   // Fitness-Gewinn im Höhentraining: Ausdauer wächst leicht
-  if (def.id === 'alps') w = { ...w, players: w.players.map((p) => (p.contract?.clubId === clubId && p.skater.stamina < 200 && hash01(`alpen:${w.season}:${p.id}`) < 0.5 * k ? { ...p, skater: { ...p.skater, stamina: p.skater.stamina + 1 } } : p)) };
+  if (def.id === 'alps') w = { ...w, players: w.players.map((p) => (playsFor(p, clubId) && p.skater.stamina < 200 && hash01(`alpen:${w.season}:${p.id}`) < 0.5 * k ? { ...p, skater: { ...p.skater, stamina: p.skater.stamina + 1 } } : p)) };
   // Verletzungsrisiko
   if (def.injury > 0 && hash01(`campverletzt:${w.season}:${clubId}`) < def.injury * k) {
-    const roster = w.players.filter((p) => p.contract?.clubId === clubId && !p.injury).sort((a, b) => overall(b) - overall(a));
+    const roster = w.players.filter((p) => playsFor(p, clubId) && !p.injury).sort((a, b) => overall(b) - overall(a));
     const p = roster[Math.floor(hash01(`campwer:${w.season}:${clubId}`) * Math.min(18, roster.length))];
     if (p) {
       const inj = makeInjury(w, p, w.date, 'training', `camp:${w.season}`);
@@ -139,7 +139,7 @@ export function startCamp(world: World, clubId: string): World {
   if (cost) w = bookExpense(w, clubId, 'travel', cost, 'camp');
   // zwei Ereignisse ziehen
   const order = [...CAMP_EVENTS].sort((a, b) => hash01(`campev:${w.season}:${clubId}:${a.id}`) - hash01(`campev:${w.season}:${clubId}:${b.id}`)).slice(0, 2);
-  const roster = rosterOf(w, clubId);
+  const roster = squadOf(w, clubId);
   const events = order.map((ev) => ({ id: ev.id, subject: ev.pick(roster, w)[0]?.id ?? null, result: null }));
   return upd(w, clubId, (c) => ({ ...c, choice: def.id, events }));
 }

@@ -5,7 +5,7 @@ import { daysBetween, hash01 } from './calendar.ts';
 import { overall, toDisplay, talentStars } from './ratings.ts';
 import type { MatchResult } from './engine/types.ts';
 import { S, DIRECTOR } from './config/scouting.ts';
-import { staffOfClub, clubOf } from './update.ts';
+import { staffOfClub, clubOf, contractedTo } from './update.ts';
 
 /**
  * Scouting: Kenntnis je Spieler aus Sicht eines Vereins (0–400 Punkte → Stufe 1–4).
@@ -32,7 +32,7 @@ export { S };
 export const levelOf = (points: number) => Math.max(1, Math.min(4, 1 + Math.floor(points / 100)));
 
 export function scoutsOf(world: World, clubId: string): Staff[] {
-  return world.staff.filter((s) => s.role === 'scout' && s.contract?.clubId === clubId);
+  return world.staff.filter((s) => s.role === 'scout' && contractedTo(s, clubId));
 }
 
 /** Sportdirektor eines Vereins (Z-4), null = keiner */
@@ -85,16 +85,16 @@ export function updateScouting(world: World, newDate: string, results: { home: s
       if (scout.region === 'Jugend') continue; // Jugendscouts arbeiten für die Akademie (S-01)
       const region = (scout.region ?? 'DE') as Region;
       let bank = (st.bank[scout.id] ?? 0) + (days / 7) * (S.WEEKLY_BASE + S.WEEKLY_PER_RATING * scout.ratings.scouting) * boost;
-      const pool = world.players.filter((p) => p.contract?.clubId !== clubId && regionOf(p) === region && (st.knowledge[p.id] ?? 0) < 400);
+      const pool = world.players.filter((p) => !contractedTo(p, clubId) && regionOf(p) === region && (st.knowledge[p.id] ?? 0) < 400);
       const watched = pool.filter((p) => st.watch.includes(p.id));
-      const fromDirector = queued.size ? world.players.filter((p) => queued.has(p.id) && !st.watch.includes(p.id) && p.contract?.clubId !== clubId && (st.knowledge[p.id] ?? 0) < 400) : [];
+      const fromDirector = queued.size ? world.players.filter((p) => queued.has(p.id) && !st.watch.includes(p.id) && !contractedTo(p, clubId) && (st.knowledge[p.id] ?? 0) < 400) : [];
       const leaguePlayers = st.leagues.length
         ? world.players.filter((p) => inLeague(p) && p.contract!.clubId !== clubId && !st.watch.includes(p.id) && !queued.has(p.id) && (st.knowledge[p.id] ?? 0) < 400)
           .sort((a, b) => (st.knowledge[a.id] ?? 0) - (st.knowledge[b.id] ?? 0) || overall(b) - overall(a))
         : [];
       const rest = pool.filter((p) => !st.watch.includes(p.id) && !queued.has(p.id) && !inLeague(p)).sort((a, b) => (st.knowledge[a.id] ?? 0) - (st.knowledge[b.id] ?? 0) || overall(b) - overall(a));
       // Beobachtete Spieler außerhalb der Region: Scouts reisen hin (weniger ergiebig), aber vor der Routine-Arbeit
-      const away = world.players.filter((p) => st.watch.includes(p.id) && p.contract?.clubId !== clubId && regionOf(p) !== region && (st.knowledge[p.id] ?? 0) < 400);
+      const away = world.players.filter((p) => st.watch.includes(p.id) && !contractedTo(p, clubId) && regionOf(p) !== region && (st.knowledge[p.id] ?? 0) < 400);
       const visits: [Player, number][] = [
         ...watched.map((p): [Player, number] => [p, 1]),
         ...away.map((p): [Player, number] => [p, S.AWAY_FACTOR]),

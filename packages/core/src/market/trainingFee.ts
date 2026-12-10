@@ -12,6 +12,7 @@ import { seasonAge } from '../u23.ts';
 import { overall, toDisplay } from '../ratings.ts';
 import { levelOfClub, nextLeagueOf } from '../leagues.ts';
 import { bookExpense } from '../ledger.ts';
+import { contractedTo } from '../update.ts';
 
 /** Betrag der Tabelle für Alter, Stärke und Ligaebene des neuen Vereins (auf 500 € gerundet) */
 export function feeAmount(p: Player, forSeason: number, level: number): number {
@@ -25,7 +26,7 @@ export function feeAmount(p: Player, forSeason: number, level: number): number {
 export function feeDue(world: World, p: Player, clubId: string, forSeason: number = world.season): { amount: number; to: string } | null {
   if (!k18('FEE') || !p.contract || p.youth || p.feePaid) return null;
   const home = p.youthClub;
-  if (!home || p.contract.clubId !== home || clubId === home) return null;
+  if (!home || !contractedTo(p, home) || clubId === home) return null;
   if (seasonAge(p, forSeason) > K18.AGE_U23) return null;
   const level = forSeason > world.season ? nextLeagueOf(world, clubId).level : levelOfClub(world, clubId);
   const amount = feeAmount(p, forSeason, level);

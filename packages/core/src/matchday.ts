@@ -1,4 +1,4 @@
-import { clubOf, squadOf } from './update.ts';
+import { clubOf, squadOf, contractedTo } from './update.ts';
 import { loanDay, trackLoans } from './coop.ts';
 import { equipmentMorale, travelMorale } from './business/effects.ts';
 import { tripOf } from './business/costs.ts';
@@ -132,7 +132,7 @@ export function matchInputFor(world: World, fixture: Fixture, homeEdge?: number)
     const byId = new Map(players.map((p) => [p.id, p]));
     // Formationen nur mit aufgestellten Spielern (z. B. nach Umbau der Reihen)
     plan = sanitizePlan(plan, byId);
-    const staff = world.staff.filter((s) => s.contract?.clubId === c.id);
+    const staff = world.staff.filter((s) => contractedTo(s, c.id));
     const head = staff.find((s) => s.role === 'headCoach');
     const penaltyFactor = (head ? 1.08 - (toDisplay(head.ratings.discipline) - 5) * 0.016 : 1) * (staff.some((s) => s.traits.some((t) => t.id === 'disziplinfanatiker')) ? 0.88 : 1);
     return {

@@ -10,6 +10,7 @@ import { estimate, knowledgeSd } from './knowledge.ts';
 import { marketSalary } from '../market/valuation.ts';
 import { nextPrices } from '../market/pricing.ts';
 import type { CalcResult } from '../budget.ts';
+import { contractedTo } from '../update.ts';
 
 /** Halbe Breite einer Spanne aus der Streuung (wie im Schätzfehler: bis 1,7 × Streuung) */
 const SPREAD = 1.7;
@@ -24,7 +25,7 @@ const range = (mid: number, sd: number): Range => ({ mid, low: mid * (1 - sd * S
  */
 export function perceivedDemand(world: World, clubId: string, p: Player): Range {
   const truth = marketSalary(world, p);
-  const own = p.contract?.clubId === clubId || p.youthClub === clubId;
+  const own = contractedTo(p, clubId) || p.youthClub === clubId;
   if (own) return { mid: truth, low: truth, high: truth, sure: true };
   const sd = knowledgeSd(world, clubId, 'player');
   return range(estimate(world, clubId, 'player', `forderung:${p.id}`, truth), sd);

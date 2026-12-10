@@ -1,6 +1,6 @@
 import type { World, Player, Club, Position, TraitId, ClubProfile, CityClass } from '@ehm/schema';
 import { SKATER_ATTRIBUTES, GOALIE_ATTRIBUTES, TRAIT_IDS, makeContract } from '@ehm/schema';
-import { overall, ageOn, Rng } from '@ehm/core';
+import { overall, ageOn, Rng, contractedTo } from '@ehm/core';
 import { WorldGenerator } from './generator.ts';
 
 /**
@@ -265,8 +265,8 @@ export function previewPlayers(world: World, table: CsvTable, map: Mapping, mode
     const until = num(v('contractUntil'));
     if (clubId === null) p.contract = null;
     else if (clubId) {
-      const untilSeason = until ? until - 1 : p.contract?.clubId === clubId ? p.contract.untilSeason : world.season + 1;
-      p.contract = p.contract && p.contract.clubId === clubId
+      const untilSeason = until ? until - 1 : contractedTo(p, clubId) ? p.contract.untilSeason : world.season + 1;
+      p.contract = p.contract && contractedTo(p, clubId)
         ? { ...p.contract, untilSeason, salary: salary ?? p.contract.salary }
         : makeContract({ clubId, salary: salary ?? 40_000, untilSeason, role: 'regular' });
     } else if (p.contract && (salary !== null || until !== null)) {

@@ -19,12 +19,12 @@ import { ageOn } from './ratings.ts';
 import { hash01 } from './calendar.ts';
 import { clamp } from './rng.ts';
 import { fmtK } from './format.ts';
-import { updateClub, clubOf } from './update.ts';
+import { updateClub, clubOf, contractedTo } from './update.ts';
 
 /** Vertrag, der in der Saison `season` für diesen Verein gilt (laufend oder bereits unterschrieben) */
 function contractFor(p: Player, clubId: string, season: number) {
   if (p.nextContract?.clubId === clubId && (p.nextContract.fromSeason ?? season) <= season) return p.nextContract;
-  if (p.contract?.clubId === clubId && p.contract.untilSeason >= season) return p.contract;
+  if (contractedTo(p, clubId) && p.contract.untilSeason >= season) return p.contract;
   return null;
 }
 
@@ -32,7 +32,7 @@ function contractFor(p: Player, clubId: string, season: number) {
 export function payrollFor(world: World, clubId: string, season: number): number {
   let sum = 0;
   for (const p of world.players) { const c = contractFor(p, clubId, season); if (c) sum += contractCost(c); }
-  for (const s of world.staff) if (s.contract?.clubId === clubId && s.contract.untilSeason >= season) sum += s.contract.salary;
+  for (const s of world.staff) if (contractedTo(s, clubId) && s.contract.untilSeason >= season) sum += s.contract.salary;
   return sum;
 }
 
@@ -75,7 +75,7 @@ export function restructureStatus(world: World, clubId: string): RestructureStat
 export function terminationCandidates(world: World, clubId: string): Player[] {
   const r = clubOf(world, clubId)?.finances.restructuring;
   if (!r) return [];
-  return world.players.filter((p) => p.contract?.clubId === clubId && p.contract.untilSeason >= r.season && !r.asked.includes(p.id));
+  return world.players.filter((p) => contractedTo(p, clubId) && p.contract.untilSeason >= r.season && !r.asked.includes(p.id));
 }
 
 /** Bereitschaft zur kostenlosen Auflösung: wer woanders ähnlich verdienen kann, geht eher; Ältere bleiben lieber */
@@ -95,7 +95,7 @@ export function offerTermination(world: World, clubId: string, playerId: string)
   const club = clubOf(world, clubId);
   const p = world.players.find((x) => x.id === playerId);
   const r = club?.finances.restructuring;
-  if (!club || !p || !r || p.contract?.clubId !== clubId || r.asked.includes(playerId)) return { world, accepted: false, text: 'Nicht möglich.' };
+  if (!club || !p || !r || !contractedTo(p, clubId) || r.asked.includes(playerId)) return { world, accepted: false, text: 'Nicht möglich.' };
   const accepted = hash01(`aufloesung:${playerId}:${r.season}`) < terminationChance(world, p);
   let w: World = updateClub(world, clubId, (c) => ({ ...c, finances: { ...c.finances, restructuring: { ...r, asked: [...r.asked, playerId] } } }));
   const name = `${p.firstName} ${p.lastName}`;
@@ -127,7 +127,7 @@ export function aiRestructure(world: World): World {
       for (let i = 0; i < 12; i++) {
         const st = restructureStatus(w, club.id)!;
         if (st.ok) break;
-        const roster = w.players.filter((p) => p.contract?.clubId === club.id);
+        const roster = w.players.filter((p) => contractedTo(p, club.id));
         const count = (g: string) => roster.filter((p) => posGroup(p.position) === g).length;
         const cand = roster
           .filter((p) => p.contract!.untilSeason >= st.season && count(posGroup(p.position)) > keep[posGroup(p.position)])

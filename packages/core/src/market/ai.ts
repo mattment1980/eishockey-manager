@@ -1,6 +1,6 @@
 /** Markt: Zeitablauf – Entscheidungen, KI-Markt, Versprechen */
 import { marketAge } from '../u23.ts';
-import { clubOf } from '../update.ts';
+import { clubOf, contractedTo } from '../update.ts';
 import { compOf, rulesOf, rulesOfFor, nextLeagueOf, homeNation, payFactorOf, levelOfClub } from '../leagues.ts';
 import { K18, k18 } from '../config/k18.ts';
 import { feeFor } from './trainingFee.ts';
@@ -31,6 +31,7 @@ import { leadMonth } from '../lead/escalation.ts';
 import { horizonValue } from '../lead/value.ts';
 import { contractYears, inReach, longOut, payFactor, prePlanning, requestRoom, SQUAD, squadTarget, wantsRelegationClause, type Guide } from '../lead/squad.ts';
 import { FINE } from '../config/lead.ts';
+import { loanSalaryShare } from '../loanStats.ts';
 
 /** Spieler mit offenen Angeboten entscheiden sich (bei Frist oder klar bestem Angebot). */
 function decide(world: World): World {
@@ -114,11 +115,13 @@ function aiRound(world: World): World {
     const nextSeasonPhase = prePlanning(w, club);
     const forSeason = nextSeasonPhase ? season + 1 : season;
     const roster = w.players.filter((p) =>
-      forSeason === season ? p.contract?.clubId === club.id && !p.loan : (p.contract?.clubId === club.id && p.contract.untilSeason >= forSeason) || p.nextContract?.clubId === club.id);
+      forSeason === season ? contractedTo(p, club.id) && !p.loan : (contractedTo(p, club.id) && p.contract.untilSeason >= forSeason) || p.nextContract?.clubId === club.id);
     const myOpen = w.market.offers.filter((o) => o.clubId === club.id && o.status === 'open');
     const count = (g: 'F' | 'D' | 'G') => roster.filter((p) => group(p.position) === g).length + myOpen.filter((o) => group(byId.get(o.playerId)!.position) === g).length;
     const committed = roster.reduce((s, p) => s + contractCost((forSeason === season ? p.contract : p.nextContract?.clubId === club.id ? p.nextContract : p.contract)!), 0)
-      + myOpen.reduce((s, o) => s + contractCost(o.terms), 0);
+      + myOpen.reduce((s, o) => s + contractCost(o.terms), 0)
+      // K-18 Stufe 2: Förderlizenzen der laufenden Saison – halbes Gehalt der abgegebenen bleibt, aufgenommene kosten ihren Anteil
+      + (forSeason === season ? w.players.reduce((t, p) => t + (p.loan && p.contract ? Math.round(p.contract.salary * loanSalaryShare(p, club.id)) : 0), 0) : 0);
     // Vorsicht bei knapper Kasse: Hochrechnung unter 0 kürzt den Spielraum (Lücken lassen sich weiter mit günstigen Spielern füllen)
     const outlook = seasonOutlook(w, club);
     // K-13 1f (O-26): Wer zum Saisonende unter seiner Reserve landet, bindet für die nächste Saison nur den erwarteten Rahmen der nächsten
@@ -129,7 +132,7 @@ function aiRound(world: World): World {
     // Vorplanung: die Führung bindet für die nächste Saison höchstens den erwarteten Rahmen der nächsten Saison (treffgenaue Planung, mit Tilgung, E7/E24)
     const nextCap = forSeason > season ? expectedFrameNext(w, club, outlook) : Infinity;
     const frame = forSeason > season ? Math.max(0, Math.min(club.finances.salaryBudget - club.lead!.oneOff, nextCap)) : club.finances.salaryBudget;
-    let budget = frame - committed - w.staff.filter((s) => s.contract?.clubId === club.id).reduce((s, x) => s + x.contract!.salary, 0);
+    let budget = frame - committed - w.staff.filter((s) => contractedTo(s, club.id)).reduce((s, x) => s + x.contract!.salary, 0);
     // P-08 Reserve: Aufschläge und Aufrüsten nur aus Geld über dem Polster (Hochrechnung des Kontostands zum Saisonende)
     // P-09: Vorsicht nur über die Eskalationsstufe der Vereinsführung (Stufe ab 1: keine Aufschläge, kein Aufrüsten, keine Anträge)
     const cautious = club.lead!.stage >= 1 || club.finances.frozen;
@@ -215,16 +218,16 @@ function aiRound(world: World): World {
         .filter(({ p, seen }) => missing > 0 || seen >= weakest + (inSeason ? SQUAD.REQUEST_MARGIN : AI_MONEY.UPGRADE_MARGIN))
         // P-09 E13 Lieferung 2 (Baustein 5): sportlicher Wert über den Zeithorizont je Euro, ohne Pauschalbonus für eigene Spieler
         // (ihr Vorteil: exakte Kenntnis und Eigengewächs-Rabatt im Preis)
-        .map(({ p, seen }) => ({ p, own: p.contract?.clubId === club.id, value: horizonValue(w, club.id, p, seen, gd.horizon) + yBonus(p) - (marketSalary(w, p) + feeFor(w, p, club.id, forSeason) / K18.FEE_SPREAD_YEARS) / (4000 * pay * (1 + AI_MONEY.ROOM_VALUE * room)) + (hash01(`ki:${club.id}:${p.id}`) - 0.5) * 6 }))
+        .map(({ p, seen }) => ({ p, own: contractedTo(p, club.id), value: horizonValue(w, club.id, p, seen, gd.horizon) + yBonus(p) - (marketSalary(w, p) + feeFor(w, p, club.id, forSeason) / K18.FEE_SPREAD_YEARS) / (4000 * pay * (1 + AI_MONEY.ROOM_VALUE * room)) + (hash01(`ki:${club.id}:${p.id}`) - 0.5) * 6 }))
         .sort((a, b) => b.value - a.value);
       // Begrenzte Zahl Versuche je Lücke (sonst prüft jeder Verein den ganzen Markt)
       let tries = Math.max(missing, upgrades) * 3 + 3;
       for (const { p } of candidates) {
         if ((missing <= 0 && upgrades <= 0) || tries-- <= 0) break;
         // P-09 E40f: eigene Leistungsträger (obere Hälfte der Gruppe) dürfen eine Stufe über Markt verlängert werden, auch in Stufe 1 und 2
-        const ownKey = p.contract?.clubId === club.id && overall(p) >= weakest + (Math.max(...roster.filter((x) => group(x.position) === g).map(overall), 0) - weakest) / 2;
+        const ownKey = contractedTo(p, club.id) && overall(p) >= weakest + (Math.max(...roster.filter((x) => group(x.position) === g).map(overall), 0) - weakest) / 2;
         // P-09 F4 (O-30): mit Einmalgeld verlängert die KI eigene Spieler zur höchsten Zahlungsbereitschaft
-        const oneOffOwn = club.lead!.oneOff > 0 && p.contract?.clubId === club.id;
+        const oneOffOwn = club.lead!.oneOff > 0 && contractedTo(p, club.id);
         const f0 = oneOffOwn ? payFactor({ ...gd, pay: 2 }) : ownKey ? payFactor(gd, true) : factor;
         let terms = standardTerms(w, p, club, f0 * (0.97 + hash01(`bieten:${club.id}:${p.id}`) * 0.06), gd);
         // P-09 F5 (O-30): mit Einmalgeld und Ziel ab Halbfinale einen Teil des Gehalts gegen eine Erfolgsprämie gleichen Werts für den Spieler

@@ -4,6 +4,8 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 10.12.2026 **Vertrags- oder Einsatzverein (E1, Architektur-Review 5)** (Zweig `k18-stufe2`, noch nicht online): alle 143 Stellen mit `contract.clubId`-Vergleich oder `rosterOf` in `core`/`data` eingeordnet (Tabelle `docs/k18-bauvermerke.md`) und auf benannte Helfer umgestellt (`contractedTo`/`contractSquadOf` bzw. `playsFor`/`squadOf`); Gehalt mit Anteil auch in Monatsbuch-Aufteilung, KI-Geldlage und Marktbudget; Trainingslager, Einsatz Angeschlagener und Pressekonferenz am Einsatzverein. Wächter-Test `tests/einsatzverein.test.ts`, Test mit verliehenem Spieler über Spieltag und Trainingswoche. Mit allen Stufe-2-Schaltern aus Fingerabdruck gleich Stufe 1. Offen: zwei Entscheidungen (Versprechen, Scouting-Wissen).
+
 - 10.12.2026 **Eigene Jugend (K-18 Stufe 2)** (Zweig `k18-stufe2` auf `k18-stufe1`, **noch nicht online**; Entscheidungen Projekt `k18-stufe2-entscheidungen.md`, Bauvermerke `docs/k18-bauvermerke.md` Abschnitt Stufe 2):
   - **Schalter** `COOP`, `FEE`, `YIELD_UP` (aus), `YIELD_DOWN` (aus); alle aus und Strafe 0 = Stufe 1 (`pnpm check:full --k18-stufe1`, Fingerabdruck `scripts/fingerprint-basis-k18-stufe1.txt`); `--k18-aus` weiter gleich dem Fallback.
   - **Einsatzverein:** `Player.loan`, Helfer `playClubId`/`squadOf` neben `rosterOf`; Register aller Stellen mit Vertragsverein `tests/einsatzverein.test.ts`.

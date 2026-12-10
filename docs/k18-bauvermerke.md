@@ -222,6 +222,166 @@ Stand 10.12.2026 · Zweig `k18-stufe2` (aufgesetzt auf `k18-stufe1` @ `7ef5d87`)
 - `K18.STANDARD_PENALTY` jetzt je Liga: **300 T€ (Liga 1), 100 T€ (Liga 2)** – Startwerte der Entscheidung, Eichung offen. `check:full --k18-stufe1` setzt beide auf 0.
 - Fund beim Einbau: Der Weltgenerator plant die Finanzen einmal, bevor die Startakademien angelegt sind; mit Strafe > 0 sank dadurch der Gehaltsrahmen der Liga 1 (Test Startwelt). Lösung: keine Strafe, solange die Akademie nicht angelegt ist (`academy.intake === null`).
 
+## Auftrag E1 (Architektur-Review 5): Vertrags- oder Einsatzverein an jeder Stelle
+
+Stand der Einordnung: `k18-stufe2` @ `8ab2aeb` (Zeilen vor dem Umbau). Erfasst: alle direkten Vergleiche `contract?.clubId ===/!==` (Spieler und Staff) und alle `rosterOf`-Aufrufe in `packages/core/src` und `packages/data/src`; Kader-Filter `players.filter(… clubId …)` sind darin enthalten. Stellen, die schon in Baustein 0 auf `playClubId`/`squadOf` umgestellt wurden, stehen hier nicht.
+
+**Ergebnis:** 143 Stellen – 122 V, 6 V½, 10 E, 5 ?.
+
+- **Helfer** (`core/update.ts`): Vertrag `contractedTo(x, clubId)` (Spieler und Staff, Typprüfung), `contractClubId(x)`, `contractSquadOf` (= `rosterOf`); Einsatz `playsFor(p, clubId)`, `playClubId(p)`, `squadOf`. Alle V-Stellen sagen jetzt `contractedTo`/`contractSquadOf`, alle E-Stellen `playsFor`/`squadOf`.
+- **V½ umgesetzt:** Monatsbuch-Aufteilung (`costSplits`) und Geldlage der KI (`aiMoneyTight`) rechnen das Gehalt mit Anteil wie `payrollOf`; die Marktrunde zählt die Anteile der laufenden Saison zu den zugesagten Gehältern. Freigabe über der Kadergrenze zählt die Mindestbesetzung ohne abgegebene Förderspieler.
+- **E umgesetzt:** Trainingslager, Einsatz Angeschlagener (`setInjuryPlay`), Star der Pressekonferenz, Stammplatz-Rang der Kooperations-KI (gegen den Einsatzkader, auch aufgenommene Förderspieler), Simlab-Messung zum Saisonstart.
+- **? offen (Matthias):** Versprechen eines Förderspielers (`checkPromises`); Wissen des Partners über Förderspieler (`scouting.ts`, 4 Stellen). Bis zur Entscheidung unverändert und in der Erlaubt-Liste des Wächters.
+- **Wächter:** `tests/einsatzverein.test.ts` – kein direkter Vergleich und kein `rosterOf` in `core`/`data` außer `update.ts` und der Erlaubt-Liste. **Test** mit einem verliehenen Spieler über Spieltag und Trainingswoche: `tests/k18stufe2.test.ts` (Abschnitt E1).
+
+**Einordnung:** V = Vertragsverein richtig · V½ = Vertragsverein, Gehalt mit Anteil des Partners · E = Einsatzverein nötig · ? = unklar (Matthias).
+
+| Datei:Zeile | Funktion | Einordnung | Begründung |
+|---|---|---|---|
+| `core/src/academy.ts:42` | `youthCoaches` | V | Staff hat keine Förderlizenz – Staff-Vertrag ist immer der Verein, für den er arbeitet. |
+| `core/src/academy.ts:49` | `youthScouts` | V | Staff hat keine Förderlizenz – Staff-Vertrag ist immer der Verein, für den er arbeitet. |
+| `core/src/academyYield.ts:24` | `academyYield` | V | Ertrag der Akademie: Eigengewächse unter Vertrag (auch abgegebene, deren Gehaltsanteil zählt mit). |
+| `core/src/awards.ts:74` | `teamBonus` | V | Staff hat keine Förderlizenz – Staff-Vertrag ist immer der Verein, für den er arbeitet. |
+| `core/src/awards.ts:200` | `departures` | V | Auslaufende Verträge zum Saisonende. |
+| `core/src/board.ts:104` | `payRatio` | V | Vorstandsnote „Entwicklung der Jungen“: junge Spieler des Vereins, auch beim Partner geförderte. |
+| `core/src/budget.ts:86` | `seasonCalc` | V | Prämien laut Vertrag zahlt der Vertragsverein (das Gehalt kommt mit Anteil aus payrollOf). |
+| `core/src/business/costs.ts:33` | `adminPerSeason` | V | Staff hat keine Förderlizenz – Staff-Vertrag ist immer der Verein, für den er arbeitet. |
+| `core/src/business/effects.ts:56` | `keeperAmp` | V | Staff hat keine Förderlizenz – Staff-Vertrag ist immer der Verein, für den er arbeitet. |
+| `core/src/camp.ts:101` | `campCtx` | E | Trainingslager: wer mitfährt, trainiert beim Verein, für den er spielt. |
+| `core/src/camp.ts:126` | `startCamp` | E | Trainingslager wirkt auf Fitness, Moral, Ausdauer – am Einsatzort (Entscheidung: Training dort, wo er spielt). |
+| `core/src/camp.ts:128` | `startCamp` | E | Trainingslager wirkt auf Fitness, Moral, Ausdauer – am Einsatzort (Entscheidung: Training dort, wo er spielt). |
+| `core/src/camp.ts:131` | `startCamp` | E | Trainingslager wirkt auf Fitness, Moral, Ausdauer – am Einsatzort (Entscheidung: Training dort, wo er spielt). |
+| `core/src/camp.ts:142` | `startCamp` | E | Trainingslager wirkt auf Fitness, Moral, Ausdauer – am Einsatzort (Entscheidung: Training dort, wo er spielt). |
+| `core/src/coaching.ts:67` | `coachingCapacity` | V | Staff hat keine Förderlizenz – Staff-Vertrag ist immer der Verein, für den er arbeitet. |
+| `core/src/combine.ts:62` | `runCombine` | V | Leistungstest beim Stammverein (Entscheidung 3a). |
+| `core/src/combine.ts:77` | `combineRows` | V | Leistungstest beim Stammverein. |
+| `core/src/combine.ts:173` | `src` | V | Vergleichsgruppe im Leistungstest: eigener Kader. |
+| `core/src/commands.ts:28` | `setInjuryPlay` | E | Einsatz eines Angeschlagenen entscheidet der Verein, für den er spielt (Behandlung am Einsatzort). |
+| `core/src/commands.ts:42` | `setScoutRegion` | V | Staff hat keine Förderlizenz – Staff-Vertrag ist immer der Verein, für den er arbeitet. |
+| `core/src/commentary/context.ts:57` | `coachName` | V | Staff hat keine Förderlizenz – Staff-Vertrag ist immer der Verein, für den er arbeitet. |
+| `core/src/content/events/hooks.ts:11` | `staffOf` | V | Staff hat keine Förderlizenz – Staff-Vertrag ist immer der Verein, für den er arbeitet. |
+| `core/src/coop.ts:53` | `loanedOut` | V | abgegebene = Vertragskader mit Förderlizenz. |
+| `core/src/coop.ts:59` | `loanEligible` | V | Förderlizenz vergibt der Vertragsverein. |
+| `core/src/coop.ts:74` | `wouldBeRegular` | E | „Stammspieler zu Hause“: Rang unter denen, die beim Stammverein spielen (auch dort aufgenommene Förderspieler). |
+| `core/src/coop.ts:85` | `loanCandidates` | V | Kandidaten aus dem Vertragskader (Rangfolge gegen den Einsatzkader, s. wouldBeRegular). |
+| `core/src/coop.ts:124` | `expectedSalary` | V | Gehalt der möglichen Förderspieler des Vertragsvereins. |
+| `core/src/coop.ts:317` | `recallLoan` | V | Rückruf durch den Vertragsverein. |
+| `core/src/coop.ts:341` | `aiWantsRecall` | E | wie wouldBeRegular. |
+| `core/src/costs.ts:73` | `equipmentPerSeason` | V | Ausrüstung bezahlt der Vertragsverein (Nebenleistungen bleiben dort). |
+| `core/src/costs.ts:90` | `medicalMonth` | V | Staff hat keine Förderlizenz – Staff-Vertrag ist immer der Verein, für den er arbeitet. |
+| `core/src/costs.ts:138` | `costSplits` | V½ | Aufteilung der Gehälter im Monatsbuch muss zu payrollOf passen: mit Förderlizenz nur der eigene Anteil, aufgenommene mit ihrem Anteil. |
+| `core/src/costs.ts:147` | `costSplits` | V | Staff hat keine Förderlizenz – Staff-Vertrag ist immer der Verein, für den er arbeitet. |
+| `core/src/development.ts:146` | `devFactors` | V | Staff hat keine Förderlizenz – Staff-Vertrag ist immer der Verein, für den er arbeitet. |
+| `core/src/development.ts:471` | `buildTestDay` | V | Bericht Leistungstest/Saisonbewertung für den eigenen Kader. |
+| `core/src/director.ts:69` | `directorWeek` | V | Markt: fremde Spieler = anderer Vertragsverein. |
+| `core/src/economy.ts:69` | `payrollOf` | V½ | Gehaltssumme mit Anteil (schon umgesetzt). |
+| `core/src/economy.ts:70` | `payrollOf` | V½ | Gehaltssumme mit Anteil (schon umgesetzt). |
+| `core/src/economy.ts:74` | `payrollOf` | V | Staff hat keine Förderlizenz – Staff-Vertrag ist immer der Verein, für den er arbeitet. |
+| `core/src/economy.ts:155` | `planLead` | V | Erfolgsprämien zahlt der Vertragsverein. |
+| `core/src/economy.ts:475` | `reached` | V | Prämien laut Vertrag. |
+| `core/src/economy.ts:493` | `reached` | V | Prämien laut Vertrag. |
+| `core/src/exitTalks.ts:148` | `openExitTalks` | V | Exit-Gespräche beim Stammverein (Sommer beim Stammverein). |
+| `core/src/faceFit.ts:11` | `fitFace` | V | Gesichter je Vertragskader (nur Darstellung). |
+| `core/src/faceFit.ts:19` | `dedupeRosterFaces` | V | wie fitFace. |
+| `core/src/familiarity.ts:42` | `learningRate` | V | Staff hat keine Förderlizenz – Staff-Vertrag ist immer der Verein, für den er arbeitet. |
+| `core/src/fans.ts:71` | `sponsors` | V | Eigengewächse des Vereins, die in seiner Aufstellung stehen (abgegebene stehen dort nicht). |
+| `core/src/feed.ts:239` | `varsOf` | V | Staff hat keine Förderlizenz – Staff-Vertrag ist immer der Verein, für den er arbeitet. |
+| `core/src/lead/escalation.ts:67` | `emergencyRelease` | V | Vertragsauflösung durch den Vertragsverein. |
+| `core/src/lead/escalation.ts:94` | `relegationRelease` | V | wie emergencyRelease. |
+| `core/src/lead/escalation.ts:115` | `aiEmergency` | V | Sparen über Verträge. |
+| `core/src/lead/trust.ts:66` | `goal` | V | Auftrag „Eigengewächse“: aufgestellte des Vereins (wie Fans). |
+| `core/src/lead/view.ts:27` | `perceivedDemand` | V | Gehaltsforderung kennt der Vertragsverein. |
+| `core/src/leagues.ts:198` | `importSurplus` | V | Ausländerlizenzen der nächsten Saison (Verträge). |
+| `core/src/loanStats.ts:29` | `loanSalaryShare` | V | Helfer: Gehaltsanteil nach Vertrags- und Einsatzverein. |
+| `core/src/magazine/index.ts:239` | `mk` | V | Staff hat keine Förderlizenz – Staff-Vertrag ist immer der Verein, für den er arbeitet. |
+| `core/src/magazine/index.ts:474` | `coachOf` | V | Staff hat keine Förderlizenz – Staff-Vertrag ist immer der Verein, für den er arbeitet. |
+| `core/src/market/ai.ts:117` | `aiRound` | V½ | Bedarf und zugesagte Gehälter nach Verträgen ohne abgegebene Förderspieler; im Budget fehlt ihr halbes Gehalt und der Anteil aufgenommener – mit Anteil rechnen. |
+| `core/src/market/ai.ts:132` | `count` | V | Staff hat keine Förderlizenz – Staff-Vertrag ist immer der Verein, für den er arbeitet. |
+| `core/src/market/ai.ts:218` | `yBonus` | V | eigene Spieler am Markt = Vertragsverein. |
+| `core/src/market/ai.ts:225` | `yBonus` | V | eigene Spieler am Markt = Vertragsverein. |
+| `core/src/market/ai.ts:227` | `yBonus` | V | eigene Spieler am Markt = Vertragsverein. |
+| `core/src/market/ai.ts:326` | `checkPromises` | ? | Versprechen im Vertrag (Eiszeit/Rolle/Playoffs) eines Förderspielers: Wo werden sie gemessen? |
+| `core/src/market/offers.ts:53` | `availability` | V | Erstverhandlungsrecht/Verhandlungsfenster gegen den Vertragsverein. |
+| `core/src/market/offers.ts:54` | `availability` | V | Erstverhandlungsrecht/Verhandlungsfenster gegen den Vertragsverein. |
+| `core/src/market/offers.ts:60` | `marketPlayers` | V | Markt. |
+| `core/src/market/offers.ts:79` | `rosterCount` | V | Kadergrenze nach Verträgen, ohne abgegebene (umgesetzt). |
+| `core/src/market/offers.ts:80` | `rosterCount` | V | Kadergrenze nach Verträgen, ohne abgegebene (umgesetzt). |
+| `core/src/market/offers.ts:114` | `checkLimits` | V | Kadergrenze/Lizenzen nach Verträgen. |
+| `core/src/market/offers.ts:117` | `checkLimits` | V | Kadergrenze/Lizenzen nach Verträgen. |
+| `core/src/market/offers.ts:118` | `checkLimits` | V | Kadergrenze/Lizenzen nach Verträgen. |
+| `core/src/market/release.ts:37` | `releasePlayer` | V | Freigabe durch den Vertragsverein. |
+| `core/src/market/release.ts:61` | `over` | V | Kader über der Grenze: nach Verträgen, aber ohne abgegebene Förderspieler (Entscheidung 2g) – anpassen. |
+| `core/src/market/scarcity.ts:34` | `signedFor` | V | Verträge. |
+| `core/src/market/trainingFee.ts:28` | `feeDue` | V | Entschädigung hängt am Vertrag beim Ausbildungsverein. |
+| `core/src/market/valuation.ts:308` | `homegrownDiscount` | V | Rabatt beim eigenen Verein = Vertragsverein. |
+| `core/src/market/valuation.ts:357` | `attract` | V | Treue zum aktuellen (Vertrags-)Verein. |
+| `core/src/matchday.ts:135` | `team` | V | Staff hat keine Förderlizenz – Staff-Vertrag ist immer der Verein, für den er arbeitet. |
+| `core/src/mediaDay.ts:80` | `pressCtx` | E | Pressekonferenz spricht über den Star der Mannschaft – wer für den Verein spielt. |
+| `core/src/phaseReports.ts:46` | `nextSeasonRoster` | V | Kader der nächsten Saison (Verträge). |
+| `core/src/phaseReports.ts:50` | `talksReport` | V | Bericht Exit-Gespräche (eigener Kader). |
+| `core/src/phaseReports.ts:55` | `talksReport` | V | Bericht Exit-Gespräche (eigener Kader). |
+| `core/src/phaseReports.ts:78` | `transferReport` | V | Zu-/Abgänge (Verträge). |
+| `core/src/phaseReports.ts:79` | `transferReport` | V | Zu-/Abgänge (Verträge). |
+| `core/src/phaseReports.ts:80` | `transferReport` | V | Zu-/Abgänge (Verträge). |
+| `core/src/phaseReports.ts:130` | `kickoffReport` | V | Zu-/Abgänge (Verträge). |
+| `core/src/phaseReports.ts:133` | `kickoffReport` | V | Zu-/Abgänge (Verträge). |
+| `core/src/rescue.ts:39` | `askWaiver` | V | Gehaltsverzicht (Vertrag). |
+| `core/src/restructuring.ts:27` | `contractFor` | V | Sanierung (Verträge). |
+| `core/src/restructuring.ts:35` | `payrollFor` | V | Staff hat keine Förderlizenz – Staff-Vertrag ist immer der Verein, für den er arbeitet. |
+| `core/src/restructuring.ts:78` | `terminationCandidates` | V | Sanierung (Verträge). |
+| `core/src/restructuring.ts:98` | `offerTermination` | V | Sanierung (Verträge). |
+| `core/src/restructuring.ts:130` | `aiRestructure` | V | Sanierung (Verträge). |
+| `core/src/scouting.ts:35` | `scoutsOf` | V | Staff hat keine Förderlizenz – Staff-Vertrag ist immer der Verein, für den er arbeitet. |
+| `core/src/scouting.ts:69` | `add` | ? | Wissen über eigene Spieler: Kennt auch der Partner seine Förderspieler genau? |
+| `core/src/scouting.ts:88` | `region` | V | Scouting fremder Spieler (anderer Vertragsverein). |
+| `core/src/scouting.ts:90` | `region` | V | Scouting fremder Spieler (anderer Vertragsverein). |
+| `core/src/scouting.ts:97` | `region` | V | Scouting fremder Spieler (anderer Vertragsverein). |
+| `core/src/scouting.ts:156` | `knownOwn` | ? | wie scouting add – eigene Spieler sind bekannt; gilt das für aufgenommene Förderspieler? |
+| `core/src/scouting.ts:228` | `aiPerceived` | ? | wie knownOwn (KI-Sicht). |
+| `core/src/scouting.ts:239` | `seenPotential` | ? | wie knownOwn (Potenzial). |
+| `core/src/sponsors/people.ts:8` | `businessManager` | V | Staff hat keine Förderlizenz – Staff-Vertrag ist immer der Verein, für den er arbeitet. |
+| `core/src/sponsors/people.ts:14` | `sponsorManager` | V | Staff hat keine Förderlizenz – Staff-Vertrag ist immer der Verein, für den er arbeitet. |
+| `core/src/staff.ts:83` | `hireStaff` | V | Staff hat keine Förderlizenz – Staff-Vertrag ist immer der Verein, für den er arbeitet. |
+| `core/src/staff.ts:118` | `expiringStaff` | V | Staff hat keine Förderlizenz – Staff-Vertrag ist immer der Verein, für den er arbeitet. |
+| `core/src/staff.ts:157` | `aiMoneyTight` | V½ | Geldlage der KI: Gehälter mit Anteil wie im Monatsbuch. |
+| `core/src/staff.ts:158` | `aiMoneyTight` | V | Staff hat keine Förderlizenz – Staff-Vertrag ist immer der Verein, für den er arbeitet. |
+| `core/src/staff.ts:173` | `extendStaffContracts` | V | Staff hat keine Förderlizenz – Staff-Vertrag ist immer der Verein, für den er arbeitet. |
+| `core/src/summerPlans.ts:94` | `setGroupPlan` | V | Sommerpläne beim Stammverein (3a). |
+| `core/src/summerPlans.ts:129` | `resetPlansToCoach` | V | wie setGroupPlan. |
+| `core/src/summerPlans.ts:140` | `applyVacationMorale` | V | wie setGroupPlan. |
+| `core/src/summerPlans.ts:150` | `coachPlans` | V | wie setGroupPlan. |
+| `core/src/youth.ts:33` | `academyRating` | V | Staff hat keine Förderlizenz – Staff-Vertrag ist immer der Verein, für den er arbeitet. |
+| `core/src/youth.ts:87` | `aiKeepByValue` | V | Kaderplanung der nächsten Saison (Verträge). |
+| `data/src/academy.ts:90` | `ensureHumanYouth` | V | Staff hat keine Förderlizenz – Staff-Vertrag ist immer der Verein, für den er arbeitet. |
+| `data/src/academy.ts:95` | `ensureHumanYouth` | V | Staff hat keine Förderlizenz – Staff-Vertrag ist immer der Verein, für den er arbeitet. |
+| `data/src/commandList.ts:37` | `ownsPlayer` | V | Eingaben zu eigenen Spielern = Vertrag (Ausnahme Einsatz-Eingaben prüfen selbst, z. B. setInjuryPlay). |
+| `data/src/commandList.ts:40` | `ownsStaff` | V | Staff hat keine Förderlizenz – Staff-Vertrag ist immer der Verein, für den er arbeitet. |
+| `data/src/csv.ts:268` | `shift` | V | Import: Verträge. |
+| `data/src/csv.ts:269` | `shift` | V | Import: Verträge. |
+| `data/src/generator.ts:466` | `startYoungTarget` | V | Startwelt ohne Förderlizenzen. |
+| `data/src/generator.ts:485` | `age` | V | Startwelt. |
+| `data/src/generator.ts:503` | `startClauses` | V | Startwelt. |
+| `data/src/generator.ts:525` | `fitClubsToMoney` | V | Startwelt. |
+| `data/src/generator.ts:533` | `fitClubsToMoney` | V | Staff hat keine Förderlizenz – Staff-Vertrag ist immer der Verein, für den er arbeitet. |
+| `data/src/generator.ts:535` | `fitClubsToMoney` | V | Startwelt. |
+| `data/src/generator.ts:577` | `has` | V | Staff hat keine Förderlizenz – Staff-Vertrag ist immer der Verein, für den er arbeitet. |
+| `data/src/lab/policy.ts:25` | `applyPolicies` | V | Staff hat keine Förderlizenz – Staff-Vertrag ist immer der Verein, für den er arbeitet. |
+| `data/src/lab/run.ts:247` | `rows` | V | Messung von Wechseln (Verträge). |
+| `data/src/lab/run.ts:255` | `rows` | V | Messung von Wechseln (Verträge). |
+| `data/src/lab/run.ts:283` | `clubsOf` | V | Messung: abgegebene Förderspieler. |
+| `data/src/lab/run.ts:313` | `st` | E | Messung zum Saisonstart: Aufstellung, Regel, Eiszeit – wer spielt (Förderlizenzen laufen dann schon). |
+| `data/src/transition.ts:138` | `up` | V | Saisonwechsel (Verträge; Förderlizenzen enden). |
+| `data/src/transition.ts:307` | `enforceImportLimits` | V | Saisonwechsel. |
+| `data/src/transition.ts:331` | `roster` | V | Saisonwechsel. |
+| `data/src/transition.ts:343` | `roster` | V | Staff hat keine Förderlizenz – Staff-Vertrag ist immer der Verein, für den er arbeitet. |
+| `data/src/transition.ts:349` | `open` | V | Staff hat keine Förderlizenz – Staff-Vertrag ist immer der Verein, für den er arbeitet. |
+| `data/src/transition.ts:401` | `refreshScouting` | V | Saisonwechsel: Wissen über eigene Spieler. |
+| `data/src/transition.ts:473` | `total` | V | Saisonwechsel. |
+| `data/src/transition.ts:474` | `count` | V | Saisonwechsel. |
+| `data/src/transition.ts:574` | `fix` | V | Neuer Verein übernimmt Verträge (Kennung). |
+| `data/src/transition.ts:589` | `summerUpgrades` | V | Saisonwechsel. |
+| `data/src/transition.ts:590` | `summerUpgrades` | V | Staff hat keine Förderlizenz – Staff-Vertrag ist immer der Verein, für den er arbeitet. |
+
 ## Entscheidungen des Bau-Chats (Stufe 2)
 
 | Nr. | Thema | gewählter Wert | Begründung | Schalter / Stellschraube | Status |

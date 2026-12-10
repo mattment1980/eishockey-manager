@@ -16,7 +16,7 @@
 import type { Club, Coop, CoopOffer, CoopTerms, Player, Position, World } from '@ehm/schema';
 import { K18, k18 } from './config/k18.ts';
 import { DEV } from './config/development.ts';
-import { clubOf, updateClub, updatePlayer, playerIndex, rosterOf, squadOf, staffOfClub } from './update.ts';
+import { clubOf, updateClub, updatePlayer, playerIndex, contractSquadOf, squadOf, staffOfClub, contractedTo } from './update.ts';
 import { compOf, homeNation, levelOfClub, nextLeagueOf, payFactorOf, rulesOfFor } from './leagues.ts';
 import { seasonAge } from './u23.ts';
 import { overall, toDisplay } from './ratings.ts';
@@ -50,28 +50,28 @@ export function coopUp(world: World, clubId: string, season = world.season): Clu
 }
 
 /** Förderspieler, die `clubId` gerade abgegeben hat */
-export const loanedOut = (world: World, clubId: string): Player[] => rosterOf(world, clubId).filter((p) => !!p.loan);
+export const loanedOut = (world: World, clubId: string): Player[] => contractSquadOf(world, clubId).filter((p) => !!p.loan);
 /** Förderspieler, die gerade bei `clubId` spielen */
 export const loanedIn = (world: World, clubId: string): Player[] => squadOf(world, clubId).filter((p) => !!p.loan);
 
 /** Darf für eine Förderlizenz in Frage kommen: deutscher U23 (Saisonalter, auch Torhüter) mit Vertrag für die Saison */
 export function loanEligible(world: World, p: Player, clubId: string, season = world.season): boolean {
-  return !!p.contract && p.contract.clubId === clubId && p.contract.untilSeason >= season && !p.youth?.upUntil
+  return !!p.contract && contractedTo(p, clubId) && p.contract.untilSeason >= season && !p.youth?.upUntil
     && p.nationalities.includes(homeNation(world, clubId)) && seasonAge(p, season) <= K18.AGE_U23;
 }
 
 /** Stärkegrenze der Liga (Anzeige) einer Ligaebene; null = keine */
 const capOfLevel = (level: number): number | null => (DEV.LEVEL_CAP[level] !== undefined ? toDisplay(DEV.LEVEL_CAP[level]) : null);
 
-/** Rang eines Spielers auf seiner genauen Position im Kader (1 = bester), nur gesunde und er selbst */
+/** Rang eines Spielers auf seiner genauen Position unter denen, die für den Verein spielen (Einsatzkader; 1 = bester), nur gesunde und er selbst */
 function positionRank(squad: Player[], p: Player, date: string): number {
-  const same = squad.filter((x) => x.id === p.id || (x.position === p.position && !x.loan && isAvailable(x, date)));
+  const same = squad.filter((x) => x.id !== p.id && x.position === p.position && isAvailable(x, date));
   return same.filter((x) => overall(x) > overall(p)).length + 1;
 }
 const regularRank = (pos: Position) => K18.COOP_REGULAR_RANK[pos] ?? 3;
 /** Wäre im eigenen Kader Stammspieler (Reihe 1–3 bzw. Torhüter 1–2) */
 export const wouldBeRegular = (world: World, clubId: string, p: Player, date = world.date): boolean =>
-  positionRank(rosterOf(world, clubId), p, date) <= regularRank(p.position);
+  positionRank(squadOf(world, clubId), p, date) <= regularRank(p.position);
 
 /** Partnerliga: höchstens so stark, dass er sich dort noch entwickelt (Abstand unter der Stärkegrenze) */
 const belowCap = (p: Player, level: number) => { const cap = capOfLevel(level); return cap === null || disp(p) < cap - K18.COOP_CAP_MARGIN; };
@@ -82,10 +82,11 @@ const belowCap = (p: Player, level: number) => { const cap = capOfLevel(level); 
  * meisten entwickelt: jüngere und schwächere zuerst.
  */
 export function loanCandidates(world: World, clubId: string, partnerLevel: number, season = world.season): Player[] {
-  const roster = rosterOf(world, clubId);
+  const roster = contractSquadOf(world, clubId), squad = squadOf(world, clubId);
   const nation = homeNation(world, clubId);
+  // Kandidaten aus dem Vertragskader; Stammplatz nach dem Rang im Einsatzkader (auch dort aufgenommene Förderspieler)
   let cand = roster.filter((p) => loanEligible(world, p, clubId, season) && !p.loan && belowCap(p, partnerLevel)
-    && positionRank(roster, p, '9999-12-31') > regularRank(p.position));
+    && positionRank(squad, p, '9999-12-31') > regularRank(p.position));
   cand.sort((a, b) => seasonAge(a, season) - seasonAge(b, season) || overall(a) - overall(b) || (a.id < b.id ? -1 : 1));
   // Mindestkader je Gruppe
   const keep = (g: string) => roster.filter((x) => posGroup(x.position) === g && !x.loan).length;
@@ -121,7 +122,7 @@ function partnerRef(world: World, partnerId: string, rank = 15): number {
 /** Mittleres Gehalt der Spieler, die der abgebende Verein schicken würde (Kosten des Partners) */
 function expectedSalary(world: World, upperId: string, partnerLevel: number, season: number): number {
   const c = loanCandidates(world, upperId, partnerLevel, season);
-  const pool = c.length ? c : rosterOf(world, upperId).filter((p) => loanEligible(world, p, upperId, season));
+  const pool = c.length ? c : contractSquadOf(world, upperId).filter((p) => loanEligible(world, p, upperId, season));
   return pool.length ? pool.reduce((t, p) => t + p.contract!.salary, 0) / pool.length : 30_000;
 }
 
@@ -314,7 +315,7 @@ export function sendOnLoan(world: World, clubId: string, playerId: string): { wo
 /** Rückruf ankündigen (Rückkehr nach dem Vorlauf) */
 export function recallLoan(world: World, clubId: string, playerId: string): { world: World; error?: string; reply?: string } {
   const p = playerIndex(world).get(playerId);
-  if (!p || p.contract?.clubId !== clubId) return { world, error: 'Spieler nicht gefunden' };
+  if (!p || !contractedTo(p, clubId)) return { world, error: 'Spieler nicht gefunden' };
   const bad = recallProblem(world, p);
   if (bad) return { world, error: bad };
   const on = addDays(world.date, K18.COOP_RECALL_NOTICE);
@@ -338,7 +339,7 @@ export function aiWantsRecall(world: World, p: Player, date = world.date): boole
   if (longOutYoung(world, home, date)) return true;
   if (date > recallFreeUntil(world, home, p.loan!.clubId)) return false;
   if (!belowCap(p, levelOfClub(world, p.loan!.clubId))) return true;
-  return positionRank(rosterOf(world, home), p, date) <= regularRank(p.position);
+  return positionRank(squadOf(world, home), p, date) <= regularRank(p.position);
 }
 
 /** KI gibt zum Saisonbeginn ab (bis zur Höchstzahl, nur Spieler ab der zugesagten Stärke) */

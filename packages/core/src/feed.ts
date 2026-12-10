@@ -3,7 +3,7 @@
  * Rein darstellend – ändert nur `club.feed`, keine Werte. Läuft nach jedem Spieltag für Manager-Vereine (matchday.ts).
  * Inhalte: content/feed/ (Posts, Handles), Stellschrauben: config/social.ts.
  */
-import { clubOf, squadOf } from './update.ts';
+import { clubOf, squadOf, contractedTo } from './update.ts';
 import type { World, Club, Fixture, Player, FeedPost, FeedSender, FeedTone } from '@ehm/schema';
 import { FEED_TONES } from '@ehm/schema';
 import { Rng, clamp } from './rng.ts';
@@ -236,7 +236,7 @@ export function fillFeedText(text: string, vars: Record<string, string | undefin
 
 function varsOf(world: World, l: FeedLage, s: Subj | undefined): Record<string, string | undefined> {
   const c = l.club, o = l.opp;
-  const coach = world.staff.find((x) => x.role === 'headCoach' && x.contract?.clubId === c.id);
+  const coach = world.staff.find((x) => x.role === 'headCoach' && contractedTo(x, c.id));
   const capId = c.matchplan?.captain;
   const cap = capId ? world.players.find((p) => p.id === capId) : undefined;
   const sponsor = c.sponsors.deals[0]?.name;

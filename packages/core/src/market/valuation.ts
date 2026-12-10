@@ -1,6 +1,6 @@
 /** Markt: Bewertung des Spielers (Gehalt, Rolle, Wünsche, Nutzen eines Angebots) */
 import { marketAge, youngMaxAge } from '../u23.ts';
-import { clubOf } from '../update.ts';
+import { clubOf, contractedTo } from '../update.ts';
 import { lockerMarket } from '../venue/effects.ts';
 import { daysBetween, hash01 } from '../calendar.ts';
 
@@ -305,7 +305,7 @@ export { CAP_WISH, SALARY };
 
 /** Rabatt eines Eigengewächses bei der Verlängerung beim Ausbildungsverein (0 = keiner), solange er nicht über der Ligagrenze steht */
 export function homegrownDiscount(world: World, p: Player, clubId: string): number {
-  return p.youthClub === clubId && p.contract?.clubId === clubId && !aboveLeagueCap(world, p, clubId) ? HOMEGROWN_DISCOUNT : 0;
+  return p.youthClub === clubId && contractedTo(p, clubId) && !aboveLeagueCap(world, p, clubId) ? HOMEGROWN_DISCOUNT : 0;
 }
 
 /** Nutzenwert eines Angebots aus Sicht des Spielers (0 ≈ fair, > 0 attraktiv). */
@@ -354,7 +354,7 @@ export function offerUtility(world: World, p: Player, clubId: string, terms: Ter
   // Über der Entwicklungsgrenze der Liga: Spieler will unbedingt höher spielen (Entscheidung Matthias 29.11.2026)
   const stuck = aboveLeagueCap(world, p, clubId);
   const capWish = stuck ? -(CAP_WISH + 0.1 * pr.sport) : 0;
-  const loyalty = stuck ? 0 : p.contract?.clubId === clubId
+  const loyalty = stuck ? 0 : contractedTo(p, clubId)
     ? 0.12 + (p.condition.morale - 55) / 250 - p.contract.promises.filter((x) => x.status === 'broken').length * 0.1
     : 0;
   const noise = (hash01(`passt:${p.id}:${clubId}`) - 0.5) * UTILITY.NOISE;

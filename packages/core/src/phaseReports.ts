@@ -1,4 +1,4 @@
-import { clubOf, rosterOf } from './update.ts';
+import { clubOf, contractedTo, contractSquadOf } from './update.ts';
 import type { World, Player, PhaseReport, TestDay } from '@ehm/schema';
 import { summerOf } from './summerState.ts';
 import { rulesOf } from './leagues.ts';
@@ -43,16 +43,16 @@ function sponsorLine(w: World, clubId: string, season: number, prevSum?: number)
 }
 
 const nextSeasonRoster = (w: World, clubId: string) =>
-  w.players.filter((p) => (p.nextContract ? p.nextContract.clubId === clubId : p.contract?.clubId === clubId && p.contract.untilSeason > w.season));
+  w.players.filter((p) => (p.nextContract ? p.nextContract.clubId === clubId : contractedTo(p, clubId) && p.contract.untilSeason > w.season));
 
 /** Vertragsgespräche: Stand der eigenen auslaufenden Verträge */
 export function talksReport(w: World, clubId: string): PhaseReport {
-  const own = rosterOf(w, clubId);
+  const own = contractSquadOf(w, clubId);
   const expiring = own.filter((p) => p.contract!.untilSeason <= w.season);
   const extended = expiring.filter((p) => p.nextContract?.clubId === clubId);
   const leaving = expiring.filter((p) => p.nextContract && p.nextContract.clubId !== clubId);
   const open = expiring.filter((p) => !p.nextContract).sort((a, b) => overall(b) - overall(a));
-  const arriving = w.players.filter((p) => p.nextContract?.clubId === clubId && p.contract?.clubId !== clubId);
+  const arriving = w.players.filter((p) => p.nextContract?.clubId === clubId && !contractedTo(p, clubId));
   const lines: Line[] = [
     { label: 'Verlängert', value: String(extended.length), tone: extended.length ? 'good' : 'neutral', players: ids(extended) },
     { label: 'Noch offen', value: String(open.length), tone: open.length > 4 ? 'bad' : open.length ? 'mixed' : 'good', players: ids(open) },
@@ -75,9 +75,9 @@ export function talksReport(w: World, clubId: string): PhaseReport {
 /** Transfermarkt: eigene Zu- und Abgänge sowie die größten Wechsel der Liga */
 export function transferReport(w: World, clubId: string): PhaseReport {
   const byId = new Map(w.clubs.map((c) => [c.id, c]));
-  const arriving = w.players.filter((p) => p.nextContract?.clubId === clubId && p.contract?.clubId !== clubId).sort((a, b) => overall(b) - overall(a));
-  const leaving = w.players.filter((p) => p.contract?.clubId === clubId && p.nextContract && p.nextContract.clubId !== clubId).sort((a, b) => overall(b) - overall(a));
-  const open = w.players.filter((p) => p.contract?.clubId === clubId && !p.nextContract && p.contract.untilSeason <= w.season).sort((a, b) => overall(b) - overall(a));
+  const arriving = w.players.filter((p) => p.nextContract?.clubId === clubId && !contractedTo(p, clubId)).sort((a, b) => overall(b) - overall(a));
+  const leaving = w.players.filter((p) => contractedTo(p, clubId) && p.nextContract && p.nextContract.clubId !== clubId).sort((a, b) => overall(b) - overall(a));
+  const open = w.players.filter((p) => contractedTo(p, clubId) && !p.nextContract && p.contract.untilSeason <= w.season).sort((a, b) => overall(b) - overall(a));
   const moves = w.players
     .filter((p) => p.nextContract && p.nextContract.clubId !== clubId && p.nextContract.clubId !== p.contract?.clubId)
     .sort((a, b) => overall(b) - overall(a))
@@ -127,10 +127,10 @@ export function summerReport(w: World, clubId: string, td: TestDay | undefined):
 export function kickoffReport(prev: World, w: World, clubId: string): PhaseReport {
   const rules = rulesOf(w, clubId);
   const c = club(w, clubId);
-  const roster = rosterOf(w, clubId);
+  const roster = contractSquadOf(w, clubId);
   const now = new Set(w.players.map((p) => p.id));
   const mine = new Set(roster.map((p) => p.id));
-  const prevRoster = prev.players.filter((p) => p.contract?.clubId === clubId && !(p.nextContract && p.nextContract.clubId !== clubId));
+  const prevRoster = prev.players.filter((p) => contractedTo(p, clubId) && !(p.nextContract && p.nextContract.clubId !== clubId));
   const retired = prevRoster.filter((p) => !now.has(p.id) && ageOn(p.birthDate, prev.date) >= 30);
   const unsigned = prevRoster.filter((p) => !mine.has(p.id) && !retired.includes(p));
   const imports = roster.filter((p) => isImport(p, 'DE')).length;

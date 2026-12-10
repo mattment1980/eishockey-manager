@@ -63,12 +63,27 @@ export function rosterOf(world: Pick<World, 'players'>, clubId: string | null | 
 }
 
 /**
+ * Vertragsverein eines Spielers oder Staff (E1, Architektur-Review 5): Gehalt, Vertrag, Markt, Kadergrenze, Sommer, Buchungen.
+ * In `core` und `data` nie `x.contract?.clubId === …` direkt vergleichen (Wächter `tests/einsatzverein.test.ts`), sondern über diese
+ * Helfer – der Name sagt, welcher Verein gemeint ist: `contractedTo`/`contractClubId`/`contractSquadOf` (Vertrag) oder
+ * `playsFor`/`playClubId`/`squadOf` (Einsatz).
+ */
+export const contractClubId = (x: { contract: { clubId: string } | null }): string | undefined => x.contract?.clubId;
+/** Steht bei `clubId` unter Vertrag (Spieler oder Staff) */
+export function contractedTo<T extends { contract: { clubId: string } | null }>(x: T | undefined | null, clubId: string | null | undefined): x is T & { contract: NonNullable<T['contract']> } {
+  return !!x && !!x.contract && x.contract.clubId === clubId;
+}
+
+/**
  * Einsatzverein eines Spielers (K-18 Stufe 2, B18): der Verein, für den er gerade aufläuft und bei dem er trainiert – mit
  * Förderlizenz der Partner, sonst der Vertragsverein. **Jede Stelle wählt bewusst:** `p.contract.clubId` / `rosterOf` = Vertragsverein
  * (Gehalt, Vertrag, Markt, Kadergrenze, Sommer), `playClubId` / `squadOf` = Einsatzverein (Aufstellung, Spieltag, Training, Zustand,
  * Verletzung, Chemie, Erzählung). Übersicht je Datei: `tests/einsatzverein.test.ts`.
  */
 export const playClubId = (p: Pick<Player, 'contract' | 'loan'>): string | undefined => (p.contract ? p.loan?.clubId ?? p.contract.clubId : undefined);
+
+/** Spielt gerade für `clubId` (Einsatzverein: Aufstellung, Spieltag, Training, Zustand, Moral, Chemie, Eiszeit, Statistik, Behandlung) */
+export const playsFor = (p: Pick<Player, 'contract' | 'loan'> | undefined | null, clubId: string | null | undefined): boolean => !!p && playClubId(p) === clubId;
 
 const squadCache = new WeakMap<Player[], Map<string, Player[]>>();
 /**
@@ -85,6 +100,9 @@ export function squadOf(world: Pick<World, 'players'>, clubId: string | null | u
   }
   return m.get(clubId)?.slice() ?? [];
 }
+
+/** Vertragskader eines Vereins (gleich `rosterOf`; in `core`/`data` unter diesem Namen, damit jede Stelle sagt, welchen Kader sie meint) */
+export const contractSquadOf = rosterOf;
 
 const staffIndexCache = new WeakMap<Staff[], Map<string, Staff[]>>();
 const NO_STAFF: Staff[] = [];

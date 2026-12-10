@@ -41,7 +41,7 @@ import { venueShortfalls, licenceGrace } from './venue/requirements.ts';
 import { FACILITY_LABEL } from './venue/layout.ts';
 import { ROOMS } from './config/venue.ts';
 import { seasonLabel } from './history.ts';
-import { updateClub, clubOf } from './update.ts';
+import { updateClub, clubOf, contractedTo } from './update.ts';
 
 /**
  * Wirtschaft (Basis): Ticketing, Catering, Fanshop, Sponsoren, Medien, Gehälter, Halle, Reisen, Verwaltung.
@@ -66,12 +66,12 @@ export function payrollOf(world: World, clubId: string): { players: number; perk
   let players = 0, staff = 0, perks = 0;
   for (const p of world.players) {
     // K-18 Stufe 2: Förderspieler – der Partner trägt die Hälfte des Gehalts, Nebenleistungen bleiben beim Stammverein
-    if (p.loan && p.contract) { players += Math.round(p.contract.salary * loanSalaryShare(p, clubId)); if (p.contract.clubId === clubId) perks += perkCost(p.contract.perks); continue; }
-    if (p.contract?.clubId !== clubId) continue;
+    if (p.loan && p.contract) { players += Math.round(p.contract.salary * loanSalaryShare(p, clubId)); if (contractedTo(p, clubId)) perks += perkCost(p.contract.perks); continue; }
+    if (!contractedTo(p, clubId)) continue;
     players += p.contract.salary;
     perks += perkCost(p.contract.perks);
   }
-  for (const s of world.staff) if (s.contract?.clubId === clubId) staff += s.contract.salary;
+  for (const s of world.staff) if (contractedTo(s, clubId)) staff += s.contract.salary;
   return { players, perks, staff };
 }
 
@@ -152,7 +152,7 @@ function planLead(world: World, c: Club, cp: Club, inc0: ReturnType<typeof expec
   budget = Math.round(budget / 10_000) * 10_000;
   const path = balance < 0 ? Math.round(balance * (1 - DEBT.CARRY_SHARE)) : null;
   // P-09 F5: erwartete Final- und Meisterprämien gehören in den erwarteten Fall (die Playoff-Erlöse dazu stehen in `inc.total`)
-  const successBonus = world.players.reduce((t, p) => t + (p.contract?.clubId === c.id ? successBonusValue(world, c.id, p.contract.bonus, 1) : 0), 0);
+  const successBonus = world.players.reduce((t, p) => t + (contractedTo(p, c.id) ? successBonusValue(world, c.id, p.contract.bonus, 1) : 0), 0);
   const planEnd = Math.round(balance + inc.total - budget - successBonus);
   const prev = c.lead;
   return {
@@ -472,7 +472,7 @@ export function evaluateSeason(world: World): World {
     const finalist = reached(c.id, 'Finale'), champion = comp.champion === c.id;
     let bonus = 0;
     for (const p of world.players) {
-      if (p.contract?.clubId !== c.id) continue;
+      if (!contractedTo(p, c.id)) continue;
       const st = [comp.stats.regular[p.id], comp.stats.post[p.id]];
       const points = st.reduce((s, l) => s + (l ? l.g + l.a : 0), 0);
       bonus += p.contract.bonus.perPoint * points + (quarter ? p.contract.bonus.playoffs : 0);
@@ -490,7 +490,7 @@ export function evaluateSeason(world: World): World {
     const comp = compOf(world, c.id);
     if (!comp) continue;
     const champ = comp.champion === c.id, fin = reached(c.id, 'Finale');
-    const paid = world.players.reduce((t, p) => t + (p.contract?.clubId === c.id ? (fin ? p.contract.bonus.final ?? 0 : 0) + (champ ? p.contract.bonus.title ?? 0 : 0) : 0), 0);
+    const paid = world.players.reduce((t, p) => t + (contractedTo(p, c.id) ? (fin ? p.contract.bonus.final ?? 0 : 0) + (champ ? p.contract.bonus.title ?? 0 : 0) : 0), 0);
     if (paid > 0) out = leadLog(out, c.id, 'meisterpraemie', champ ? 'Meisterprämie ausgezahlt' : 'Finalprämie ausgezahlt', `Die Mannschaft erhält ${fmtK(paid)} an Erfolgsprämien.`);
   }
   return out;

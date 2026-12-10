@@ -18,7 +18,7 @@ import { levelOfClub } from './leagues.ts';
 import { injuryStatus } from './injuries.ts';
 import { dealOf } from './sponsors/offers.ts';
 import { toDisplay } from './ratings.ts';
-import { updateClub, clubOf, rosterOf, playClubId } from './update.ts';
+import { updateClub, clubOf, playClubId, contractSquadOf, squadOf, contractedTo } from './update.ts';
 import { academyCost, youthTarget } from './academy.ts';
 import { loanRates, venueUpkeep } from './venue/money.ts';
 import { EQUIPMENT } from './config/business.ts';
@@ -27,6 +27,7 @@ import { standardPenalty } from './youthStandard.ts';
 import { adminEfficiency, bizOf, keeperAmp, outfitterCover } from './business/effects.ts';
 import { adminPerSeason, fanCarePerSeason, marketingCost, mediaTeamCost, salesPerSeason, securityCost, tripOf, averageTrip } from './business/costs.ts';
 import { equipmentCostT } from './business/stages.ts';
+import { loanSalaryShare } from './loanStats.ts';
 
 /** Sozialabgaben & Versicherung auf eine Gehaltssumme */
 export const socialOf = (payroll: number) => payroll * COSTS.SOCIAL;
@@ -70,7 +71,7 @@ export const licensePerSeason = (world: World, clubId: string) => COSTS.LICENSE[
 
 /** Ausrüstung je Saison (Kadergröße; Ausrüster-Sponsor übernimmt einen Teil) */
 export function equipmentPerSeason(world: World, club: Club): number {
-  const roster = rosterOf(world, club.id);
+  const roster = contractSquadOf(world, club.id);
   const n = roster.length || 26;
   const pay = roster.reduce((t, p) => t + (p.contract?.salary ?? 0), 0);
   // S-02b: Stufe der Ausrüstung, Einkauf über die Verwaltung, Zeugwart spart Material; Ausrüster-Sponsor übernimmt je Stufe einen Anteil
@@ -87,7 +88,7 @@ export const marketingPerSeason = (world: World, club: Club) => marketingCost(wo
 /** Medizin & Reha im Monat: verletzte Spieler, guter Physio spart */
 export function medicalMonth(world: World, club: Club): number {
   const injured = world.players.filter((p) => playClubId(p) === club.id && injuryStatus(p, world.date) === 'injured').length;
-  const physio = world.staff.find((s) => s.contract?.clubId === club.id && s.role === 'physio');
+  const physio = world.staff.find((s) => contractedTo(s, club.id) && s.role === 'physio');
   const skill = physio ? toDisplay(physio.ratings.medical) : 0;
   return injured * COSTS.MEDICAL_PER_INJURED * (1 - (skill / 20) * COSTS.PHYSIO_SAVE) * medicalCostFactor(club);
 }
@@ -135,16 +136,24 @@ export function costSplits(world: World, club: Club): Partial<Record<'salaries' 
   const salaries: Record<string, number> = {};
   const perks: Record<string, number> = {};
   let players = 0;
-  for (const p of rosterOf(world, club.id)) {
+  // Gehalt mit Anteil wie payrollOf (K-18 Stufe 2: Partner trägt die Hälfte, Nebenleistungen bleiben beim Vertragsverein)
+  for (const p of contractSquadOf(world, club.id)) {
     const g = posGroup(p.position);
-    salaries[g] = (salaries[g] ?? 0) + p.contract!.salary;
+    const sal = p.loan ? Math.round(p.contract!.salary * loanSalaryShare(p, club.id)) : p.contract!.salary;
+    salaries[g] = (salaries[g] ?? 0) + sal;
     perks[g] = (perks[g] ?? 0) + perkCost(p.contract!.perks);
-    players += p.contract!.salary;
+    players += sal;
+  }
+  for (const p of squadOf(world, club.id)) {
+    if (!p.loan || contractedTo(p, club.id)) continue;
+    const g = posGroup(p.position), sal = Math.round(p.contract!.salary * loanSalaryShare(p, club.id));
+    salaries[g] = (salaries[g] ?? 0) + sal;
+    players += sal;
   }
   const staff: Record<string, number> = {};
   let staffSum = 0;
   for (const s of world.staff) {
-    if (s.contract?.clubId !== club.id) continue;
+    if (!contractedTo(s, club.id)) continue;
     const k = `${s.role}:${STAFF_ROLE_LABEL[s.role]}`;
     staff[k] = (staff[k] ?? 0) + s.contract.salary;
     staffSum += s.contract.salary;

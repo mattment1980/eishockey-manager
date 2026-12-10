@@ -3,7 +3,7 @@
  * Jahrgang (Kandidaten, Abbrecher, Empfehlungen) im Sommer, Umsetzung der Kaderplanung zum Saisonwechsel,
  * KI-Vereine (Teamstärken, Ausbau, Übernahmen). Regeln in `core/academy.ts`, Ligen `core/youthLeague.ts`.
  */
-import { policyOf, clubOf, boardCharacter, academyYield, yieldCarries, yieldTooLow } from '@ehm/core';
+import { policyOf, clubOf, boardCharacter, academyYield, yieldCarries, yieldTooLow, contractedTo } from '@ehm/core';
 import type { Club, News, Player, Position, TeamStrength, TraitId, World, YouthTeam } from '@ehm/schema';
 import { HousingSchema } from '@ehm/schema';
 import {
@@ -87,12 +87,12 @@ export function ensureHumanYouth(world: World, clubId: string): World {
   }
   // Startausstattung Staff: ein Nachwuchstrainer (U20), wenn noch keiner da ist – weitere und Jugendscouts stellt der Manager selbst ein
   let staff = world.staff;
-  if (!staff.some((s) => s.contract?.clubId === clubId && s.role === 'youthCoach')) {
+  if (!staff.some((s) => contractedTo(s, clubId) && s.role === 'youthCoach')) {
     staff = [...staff, makeStaffMember(gen, 'youthCoach', clubId, staffQualityFor(club), world.season + 1)];
   }
   // K-18 6b: Der Start erfüllt den Mindeststandard der Liga – in Liga 1/2 so viele Nachwuchstrainer, wie die Auflage verlangt (U20 und U17)
   const stdCoaches = k18('STANDARD') ? K18.STANDARD_TABLE[leagueOfClub(world, clubId).level]?.coaches ?? 0 : 0;
-  for (let n = staff.filter((s) => s.contract?.clubId === clubId && s.role === 'youthCoach').length; n < stdCoaches; n++) {
+  for (let n = staff.filter((s) => contractedTo(s, clubId) && s.role === 'youthCoach').length; n < stdCoaches; n++) {
     staff = [...staff, makeStaffMember(gen, 'youthCoach', clubId, staffQualityFor(club), world.season + 1)];
   }
   return ensureTopTalents({ ...world, players: [...world.players, ...fresh], staff }, world.season);

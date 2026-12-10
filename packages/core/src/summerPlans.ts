@@ -5,6 +5,7 @@ import { hash01 } from './calendar.ts';
 import { groupOf, isDefensePos, isForwardPos, type PosGroup } from './positions.ts';
 import { addNews } from './news.ts';
 import { humanClubIds } from './managers.ts';
+import { contractedTo } from './update.ts';
 
 /**
  * Sommerpläne (Sommerpause, Exit-Gespräche): Jeder Spieler bekommt für den Sommer einen athletischen Schwerpunkt –
@@ -91,7 +92,7 @@ export function setPlan(world: World, playerId: string, planId: string): World {
 export function setGroupPlan(world: World, clubId: string, group: PlanGroup, planId: string): World {
   const plans = plansOf(world, clubId);
   for (const p of world.players) {
-    if (p.contract?.clubId !== clubId || groupOf(p) !== group) continue;
+    if (!contractedTo(p, clubId) || groupOf(p) !== group) continue;
     plans[p.id] = planId;
   }
   return setPlans(world, clubId, plans);
@@ -126,7 +127,7 @@ export function suggestTraining(world: World, p: Player): SummerPlan {
 /** Co-Trainer setzt für alle Spieler seinen Vorschlag (auch bereits gewählte) */
 export function resetPlansToCoach(world: World, clubId: string): World {
   const plans: Record<string, string> = {};
-  for (const p of world.players) if (p.contract?.clubId === clubId) {
+  for (const p of world.players) if (contractedTo(p, clubId)) {
     plans[p.id] = suggestPlan(world, p).id;
   }
   return setPlans(world, clubId, plans);
@@ -137,7 +138,7 @@ export function applyVacationMorale(world: World, clubId: string, rest: number, 
   return {
     ...world,
     players: world.players.map((p) => {
-      if (p.contract?.clubId !== clubId || !summerOf(world, clubId).plans[p.id]) return p; // ohne Plan (z. B. Neuzugang): neutral
+      if (!contractedTo(p, clubId) || !summerOf(world, clubId).plans[p.id]) return p; // ohne Plan (z. B. Neuzugang): neutral
       const dm = isRestPlan(planOf(world, p)) ? rest : plans;
       return dm ? { ...p, condition: { ...p.condition, morale: Math.round(Math.max(5, Math.min(100, p.condition.morale + dm)) * 10) / 10 } } : p;
     }),
@@ -147,7 +148,7 @@ export function applyVacationMorale(world: World, clubId: string, rest: number, 
 /** Co-Trainer setzt für alle Spieler ohne Plan seinen Vorschlag */
 export function coachPlans(world: World, clubId: string): World {
   const plans = plansOf(world, clubId);
-  for (const p of world.players) if (p.contract?.clubId === clubId && !plans[p.id]) plans[p.id] = suggestPlan(world, p).id;
+  for (const p of world.players) if (contractedTo(p, clubId) && !plans[p.id]) plans[p.id] = suggestPlan(world, p).id;
   return setPlans(world, clubId, plans);
 }
 

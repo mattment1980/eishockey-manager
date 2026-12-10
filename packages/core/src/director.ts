@@ -21,6 +21,7 @@ import { homeNation } from './leagues.ts';
 import { groupOf, posGroup, type PosGroup } from './positions.ts';
 import { addNews, myNews } from './news.ts';
 import { mondayOf } from './week.ts';
+import { contractedTo } from './update.ts';
 
 export { DIRECTOR };
 
@@ -66,7 +67,7 @@ export function directorWeek(world: World): World {
       if (Object.keys(st.queue ?? {}).length) w = setState(w, clubId, (s) => ({ ...s, queue: {} }));
       continue;
     }
-    const pool = marketPlayers(w, clubId).filter((p) => p.contract?.clubId !== clubId && !p.youth);
+    const pool = marketPlayers(w, clubId).filter((p) => !contractedTo(p, clubId) && !p.youth);
     const reported = new Set(st.reports.map((r) => r.playerId));
     const taken = new Set<string>();
     const queue: Record<string, string[]> = {};

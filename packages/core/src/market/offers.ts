@@ -1,6 +1,6 @@
 /** Markt: Verfügbarkeit, Angebote, Verhandlungsstand, Unterschrift */
 import { youngOption } from '../lead/squad.ts';
-import { playerIndex, clubOf, rosterOf, squadOf } from '../update.ts';
+import { playerIndex, clubOf, squadOf, contractedTo } from '../update.ts';
 import { fmtNum } from '../format.ts';
 import { feeDue, bookFee } from './trainingFee.ts';
 import { compOf, rulesOf, rulesOfFor } from '../leagues.ts';
@@ -50,14 +50,14 @@ export function availability(world: World, p: Player, clubId: string): Availabil
   if (p.contract.untilSeason > season) return { ok: false, reason: `unter Vertrag bis ${p.contract.untilSeason + 1}` };
   // K-18 3f: Erstverhandlungsrecht – im letzten Vertragsjahr verhandelt bis zum Stichtag nur der Ausbildungsverein mit seinem Eigengewächs
   const first = firstTalkUntil(world, p);
-  if (first && p.contract.clubId !== clubId) return { ok: false, reason: `Erstverhandlungsrecht des Ausbildungsvereins bis ${formatDate(first)}` };
-  if (world.date < `${season}-11-01` && p.contract.clubId !== clubId) return { ok: false, reason: 'Verhandlungen für die nächste Saison ab 1. November' };
+  if (first && !contractedTo(p, clubId)) return { ok: false, reason: `Erstverhandlungsrecht des Ausbildungsvereins bis ${formatDate(first)}` };
+  if (world.date < `${season}-11-01` && !contractedTo(p, clubId)) return { ok: false, reason: 'Verhandlungen für die nächste Saison ab 1. November' };
   return { ok: true, forSeason: season + 1, immediate: false };
 }
 
 /** Spieler, um die gerade geboten werden kann (aus Sicht eines Vereins) */
 export function marketPlayers(world: World, clubId: string): Player[] {
-  return world.players.filter((p) => p.contract?.clubId !== clubId || p.contract.untilSeason <= world.season)
+  return world.players.filter((p) => !contractedTo(p, clubId) || p.contract.untilSeason <= world.season)
     .filter((p) => availability(world, p, clubId).ok);
 }
 
@@ -76,8 +76,8 @@ export function marketNews(m: Market, n: News): Market {
 export function rosterCount(world: World, clubId: string, forSeason: number, pred: (p: Player) => boolean = () => true): number {
   return world.players.filter((p) => pred(p) && !p.youth?.upUntil && (
     forSeason === world.season
-      ? p.contract?.clubId === clubId && !p.loan // K-18 Stufe 2: Förderspieler zählen beim Stammverein nicht auf die Kadergrenze
-      : (p.contract?.clubId === clubId && p.contract.untilSeason >= forSeason) || p.nextContract?.clubId === clubId
+      ? contractedTo(p, clubId) && !p.loan // K-18 Stufe 2: Förderspieler zählen beim Stammverein nicht auf die Kadergrenze
+      : (contractedTo(p, clubId) && p.contract.untilSeason >= forSeason) || p.nextContract?.clubId === clubId
   )).length;
 }
 
@@ -111,11 +111,11 @@ function rosterCounts(world: World, clubId: string, forSeason: number): [number,
 
 export function checkLimits(world: World, p: Player, clubId: string, forSeason: number): string | null {
   const rules = rulesOfFor(world, clubId, forSeason);
-  const alreadyMine = forSeason === world.season ? p.contract?.clubId === clubId : false;
+  const alreadyMine = forSeason === world.season ? contractedTo(p, clubId) : false;
   if (!alreadyMine && rosterCounts(world, clubId, forSeason)[0] >= rules.maxRoster) return 'Kader voll';
   // Transfersperre (Konto unter der Kreditlinie): nur eigene Spieler verlängern
-  if (!alreadyMine && p.contract?.clubId !== clubId && clubOf(world, clubId)?.finances.frozen) return 'Transfersperre – das Konto liegt unter der Kreditlinie';
-  if (isImportDE(p) && !alreadyMine && !(p.contract?.clubId === clubId) && rosterCounts(world, clubId, forSeason)[1] >= rules.importSlotsRoster) return 'keine Ausländerlizenz frei';
+  if (!alreadyMine && !contractedTo(p, clubId) && clubOf(world, clubId)?.finances.frozen) return 'Transfersperre – das Konto liegt unter der Kreditlinie';
+  if (isImportDE(p) && !alreadyMine && !(contractedTo(p, clubId)) && rosterCounts(world, clubId, forSeason)[1] >= rules.importSlotsRoster) return 'keine Ausländerlizenz frei';
   return null;
 }
 

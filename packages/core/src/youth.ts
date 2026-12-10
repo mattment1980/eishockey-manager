@@ -5,7 +5,7 @@ import { K18, k18 } from './config/k18.ts';
 import { COSTS } from './config/economy.ts';
 import { youngClass, type YoungSlots } from './u23.ts';
 import { youngNeed, fillsNeed, afterSigning, slotAlternative, fourthLineLevel } from './market/youngPlan.ts';
-import { rosterOf } from './update.ts';
+import { contractedTo, contractSquadOf } from './update.ts';
 import { overall } from './ratings.ts';
 import { makeContract } from '@ehm/schema';
 import { rosterCount } from './market/index.ts';
@@ -30,7 +30,7 @@ export const youthOf = (world: World, clubId: string): Player[] => world.players
 
 /** Qualität des Nachwuchses eines Vereins (Anzeige 1–20): bester Entwicklungstrainer */
 export function academyRating(world: World, clubId: string): number {
-  const devs = world.staff.filter((s) => s.contract?.clubId === clubId && s.role !== 'scout').map((s) => toDisplay(s.ratings.development));
+  const devs = world.staff.filter((s) => contractedTo(s, clubId) && s.role !== 'scout').map((s) => toDisplay(s.ratings.development));
   return devs.length ? Math.max(...devs) : 8;
 }
 
@@ -84,7 +84,7 @@ export function aiYouthDecisions(world: World, clubId: string): World {
 function aiKeepByValue(world: World, club: Club, rule: YoungSlots, pot: (p: Player) => number): World {
   let w = world;
   const level = nextLeagueOf(world, club.id).level, nation = homeNation(world, club.id), season = world.season;
-  const roster = rosterOf(world, club.id).filter((p) => p.contract!.untilSeason > season || p.nextContract?.clubId === club.id);
+  const roster = contractSquadOf(world, club.id).filter((p) => p.contract!.untilSeason > season || p.nextContract?.clubId === club.id);
   const byId = new Map(world.players.map((p) => [p.id, p]));
   const ref = fourthLineLevel(club, byId) || 0;
   const alt = slotAlternative(world, club, level, ref, byId);

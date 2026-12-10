@@ -14,7 +14,7 @@ import type { Club, News, Player, World } from '@ehm/schema';
 import { LEAD } from '../config/lead.ts';
 import { UTILITY } from '../config/market.ts';
 import { revenueOf, bookExpense } from '../ledger.ts';
-import { clubOf, rosterOf, updateClub } from '../update.ts';
+import { clubOf, updateClub, contractedTo, contractSquadOf } from '../update.ts';
 import { seasonOutlook } from '../budget.ts';
 import { hash01 } from '../calendar.ts';
 import { isHuman } from '../managers.ts';
@@ -64,7 +64,7 @@ const pctLeft = (w: World, p: Player) => (contractCost(p.contract!) / 12) * mont
 export function emergencyRelease(world: World, clubId: string, playerId: string, forced = false): { world: World; error?: string; agreed?: boolean } {
   const club = clubOf(world, clubId);
   const p = world.players.find((x) => x.id === playerId);
-  if (!club || !p || p.contract?.clubId !== clubId) return { world, error: 'Nicht möglich.' };
+  if (!club || !p || !contractedTo(p, clubId)) return { world, error: 'Nicht möglich.' };
   if ((club.lead?.stage ?? 0) < 3 || club.finances.balance >= 0) return { world, error: 'Vertragsauflösungen in der Saison gibt es nur in der Notlage: Hochrechnung unter der Kreditlinie und Konto im Minus.' };
   const agreed = !forced && hash01(`notausgang:${p.id}:${world.date.slice(0, 7)}`) < terminationChance(world, p);
   const name = `${p.firstName} ${p.lastName}`;
@@ -91,7 +91,7 @@ export function emergencyRelease(world: World, clubId: string, playerId: string,
 export function relegationRelease(world: World, clubId: string, playerId: string, credLoss = LEAD.CRED_FORCED): World {
   const p = world.players.find((x) => x.id === playerId);
   const club = clubOf(world, clubId);
-  if (!p || !club || p.contract?.clubId !== clubId) return world;
+  if (!p || !club || !contractedTo(p, clubId)) return world;
   const fee = Math.round((pctLeft(world, p) * LEAD.RELEASE_FEE_FORCED) / 1000) * 1000;
   let w = bookExpense(world, clubId, 'salaries', fee, 'release');
   w = { ...w, players: w.players.map((x) => (x.id === playerId ? { ...x, contract: null } : x)) };
@@ -112,7 +112,7 @@ function aiEmergency(world: World, clubId: string): World {
   for (let k = 0; k < LEAD.RELEASE_MAX_MONTH; k++) {
     const club = clubOf(w, clubId)!;
     if (seasonOutlook(w, club) >= -creditLineOf(club)) break;
-    const roster = rosterOf(w, clubId);
+    const roster = contractSquadOf(w, clubId);
     const count = (g: string) => roster.filter((p) => posGroup(p.position) === g).length;
     const keep: Record<string, number> = { F: 13, D: 8, G: 2 };
     const pick = roster

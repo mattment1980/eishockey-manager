@@ -1,4 +1,4 @@
-import { clubOf } from './update.ts';
+import { clubOf, contractedTo } from './update.ts';
 import type { World, Player, Club, ExitTalk, PromiseType, TestDay } from '@ehm/schema';
 import { setSummer, summerClubOfTalk, summerOf } from './summerState.ts';
 import { compOf, humanComp } from './leagues.ts';
@@ -145,7 +145,7 @@ export function talkTopic(world: World, p: Player): string {
 /** Gespräche für den Verein des Managers anlegen (Spieler, die bleiben oder deren Vertrag offen ist) */
 export function openExitTalks(world: World, clubId: string): World {
   const players = world.players
-    .filter((p) => p.contract?.clubId === clubId && !(p.nextContract && p.nextContract.clubId !== clubId))
+    .filter((p) => contractedTo(p, clubId) && !(p.nextContract && p.nextContract.clubId !== clubId))
     .sort((a, b) => overall(b) - overall(a));
   const talks: Record<string, ExitTalk> = {};
   const rev = summerOf(world, clubId).review;

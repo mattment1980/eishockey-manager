@@ -10,6 +10,7 @@ import { hash01 } from '../calendar.ts';
 import { fanBaseline } from '../stadium/catchment.ts';
 import { boardCharacter } from './character.ts';
 import { addNews } from '../news.ts';
+import { contractedTo } from '../update.ts';
 
 type Goal = NonNullable<Club['seasonGoal']>;
 const GOAL_LEVEL: Record<Goal, number> = { title: 4, semifinal: 3, quarterfinal: 2, prePlayoffs: 1, survival: 0 };
@@ -63,7 +64,7 @@ export function taskMet(world: World, club: Club, level: number): boolean {
     case 'playoffs': return level >= 1;
     case 'survival': return level >= 0;
     case 'goalUp': return level >= GOAL_LEVEL[goal] + 1;
-    case 'homegrown': return world.players.filter((p) => p.contract?.clubId === club.id && p.youthClub === club.id && dressed.has(p.id)).length >= LEAD.TASK_HOMEGROWN;
+    case 'homegrown': return world.players.filter((p) => contractedTo(p, club.id) && p.youthClub === club.id && dressed.has(p.id)).length >= LEAD.TASK_HOMEGROWN;
     case 'stadium': return club.arena.capacity > t.base || club.venue.builds.some((b) => /^(block|upper|newArena)/.test(b.key));
     case 'fanbase': return club.fanBase >= t.base + LEAD.TASK_FANBASE;
     default: return false;

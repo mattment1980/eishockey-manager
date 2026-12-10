@@ -6,9 +6,10 @@ import type { TraitId, HomeGameReport } from '@ehm/schema';
 import type { EventCtx, Outcome, Effect } from '../../events.ts';
 import { hasTrait } from '../../chemistry.ts';
 import { toDisplay } from '../../ratings.ts';
+import { contractedTo } from '../../update.ts';
 
 const out = (text: string, tone: Outcome['tone'], effects: Effect[]): Outcome => ({ text, tone, effects });
-const staffOf = (ctx: EventCtx) => ctx.world.staff.filter((s) => s.contract?.clubId === ctx.club.id);
+const staffOf = (ctx: EventCtx) => ctx.world.staff.filter((s) => contractedTo(s, ctx.club.id));
 /** Motivation des Cheftrainers (1–20) */
 const motivation = (ctx: EventCtx) => { const h = staffOf(ctx).find((s) => s.role === 'headCoach'); return h ? toDisplay(h.ratings.motivation) : 10; };
 const staffTrait = (ctx: EventCtx, t: TraitId) => staffOf(ctx).some((s) => s.traits.some((x) => x.id === t && x.strength >= 50));

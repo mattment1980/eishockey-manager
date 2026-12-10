@@ -3,7 +3,7 @@ import { describe, expect, it, afterEach } from 'vitest';
 import {
   feeAmount, feeDue, feeFor, sign, levelOfClub, rosterOf, squadOf, playClubId, clubOf, updateClub, updatePlayer, overall, K18, K18_STAGE2, addDays, seasonAge,
   loanEligible, sendOnLoan, recallLoan, recallProblem, recallFreeUntil, longOutYoung, loanDay, trackLoans, coopSeasonChange, aiCoopRound, aiAssignLoans, coopDown,
-  offerCoop, answerCoop, payrollOf, rosterCount, bestStrength, playDays,
+  offerCoop, answerCoop, payrollOf, rosterCount, bestStrength, playDays, playDay, runTraining, mondayOf, compOf, pairKey, posGroup,
 } from '@ehm/core';
 import { NO_PERKS, OffseasonSchema } from '@ehm/schema';
 import type { Coop, Offer, Player, World } from '@ehm/schema';
@@ -260,5 +260,48 @@ describe('Kooperation und Förderlizenz (COOP)', () => {
     const dressed = still.filter((p) => { const m = clubOf(w, p.loan!.clubId)!.matchplan!; return [...m.forwardLines.flat(), ...m.defensePairs.flat(), ...m.goalies].includes(p.id); });
     expect(dressed.length).toBeGreaterThan(0);
     expect(still.some((p) => (p.loan!.avail ?? 0) > 0)).toBe(true);
+  });
+});
+
+describe('E1: Förderspieler über einen Spieltag und eine Trainingswoche', () => {
+  const season = base.season;
+  const partner = clubsOf(base, 2)[0];
+  // Stammverein als Manager-Verein (kein KI-Rückruf), Förderspieler = schwächster wählbarer Feldspieler
+  const up = clubsOf(base, 1)[0];
+  const start = updateClub(base, up.id, (c) => ({ ...c, controller: { type: 'human' as const }, coop: { partnerId: partner.id, fromSeason: season, untilSeason: season, years: 1, minCount: 1, minStrength: 0, ice: 'none' as const, sentIds: [], strikes: 0 } }));
+  const p0 = rosterOf(start, up.id).filter((p) => loanEligible(start, p, up.id) && p.position !== 'G').sort((a, b) => overall(a) - overall(b))[0];
+  const loaned = sendOnLoan(start, up.id, p0.id).world;
+
+  it('spielt beim Partner: Aufstellung, Statistik, Zustand, Moral, Chemie; Vertrag und halbes Gehalt beim Stammverein', () => {
+    let w = loaned;
+    for (let i = 0; i < 8 && !(compOf(w, partner.id)?.stats.regular[p0.id]?.gp); i++) w = playDay(w).world;
+    const p = w.players.find((x) => x.id === p0.id)!;
+    expect(p.loan?.clubId).toBe(partner.id);
+    const plan = clubOf(w, partner.id)!.matchplan!;
+    const dressed = [...plan.forwardLines.flat(), ...plan.defensePairs.flat()];
+    expect(dressed).toContain(p0.id);
+    expect(compOf(w, partner.id)!.stats.regular[p0.id]).toMatchObject({ clubId: partner.id });
+    expect(compOf(w, partner.id)!.stats.regular[p0.id].gp).toBeGreaterThan(0);
+    expect(compOf(w, up.id)!.stats.regular[p0.id]).toBeUndefined();
+    expect(p.condition).not.toEqual(p0.condition);
+    expect(dressed.filter((id) => id !== p0.id).some((id) => w.chemistry[pairKey(p0.id, id)] !== undefined)).toBe(true);
+    expect(p.contract!.clubId).toBe(up.id);
+    const half = Math.round(p.contract!.salary * K18.COOP_SALARY_SHARE);
+    const withoutLoan = updatePlayer(w, p0.id, (x) => { const { loan: _l, ...rest } = x; return rest as Player; });
+    expect(payrollOf(w, partner.id).players - payrollOf(withoutLoan, partner.id).players).toBe(half);
+    expect(payrollOf(withoutLoan, up.id).players - payrollOf(w, up.id).players).toBe(half);
+  });
+
+  it('trainiert beim Partner: Trainingswoche wie ein Spieler des Partners, nicht wie beim Stammverein', () => {
+    const monday = mondayOf(addDays(loaned.date, 7));
+    const cond = (w: World) => w.players.find((x) => x.id === p0.id)!.condition;
+    const strip = (w: World, f: (x: Player) => Player) => updatePlayer(w, p0.id, (x) => { const { loan: _l, ...rest } = x; return f(rest as Player); });
+    const asPartner = strip(loaned, (x) => ({ ...x, contract: { ...x.contract!, clubId: partner.id } }));
+    const atHome = strip(loaned, (x) => x);
+    // unterschiedliche Trainingspläne, damit Stammverein und Partner verschieden wirken
+    const plan = (intensity: 'hard' | 'recovery') => [0, 1, 2].map(() => ({ focus: 'athletics' as const, intensity }));
+    const hard = (w: World) => updateClub(updateClub(w, partner.id, (c) => ({ ...c, training: { ...c.training, plan: plan('hard'), keep: true } })), up.id, (c) => ({ ...c, training: { ...c.training, plan: plan('recovery'), keep: true } }));
+    expect(cond(runTraining(hard(loaned), monday))).toEqual(cond(runTraining(hard(asPartner), monday)));
+    expect(cond(runTraining(hard(atHome), monday))).not.toEqual(cond(runTraining(hard(loaned), monday)));
   });
 });

@@ -13,6 +13,7 @@ import { humanClubIds } from '../managers.ts';
 import { addNews, myNews } from '../news.ts';
 import { group, isImportDE } from './labels.ts';
 import { marketSalary, scarcityBand, scarcityKey } from './valuation.ts';
+import { contractedTo } from '../update.ts';
 
 export { SC as SCARCITY };
 type Band = keyof typeof SC.BANDS;
@@ -31,7 +32,7 @@ const onMarket = (p: Player, forSeason: number) => !p.youth && !p.nextContract &
 
 /** Vertrag eines Spielers bei `clubId` für die Saison `season` */
 const signedFor = (p: Player, clubId: string, season: number) =>
-  (p.nextContract?.clubId === clubId && (p.nextContract.fromSeason ?? season) <= season) || (p.contract?.clubId === clubId && p.contract.untilSeason >= season);
+  (p.nextContract?.clubId === clubId && (p.nextContract.fromSeason ?? season) <= season) || (contractedTo(p, clubId) && p.contract.untilSeason >= season);
 
 /** Angebot, Nachfrage und Faktor je Zelle für das Fenster (rein) */
 export function scarcityTable(world: World, forSeason: number): Record<string, { supply: number; demand: number; factor: number }> {
