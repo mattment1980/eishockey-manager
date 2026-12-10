@@ -16,8 +16,8 @@ Maßgeblich ist `docs/backlog.csv` (Übersicht `docs/backlog.md`, Regeln in `CLA
 
 - **P-09 online (09.12.):** KI-Vereinsführung (`docs/ki-vereinsfuehrung.md`, Abnahme `docs/p09-bauvermerke.md`), Rücksprung `baseline/k13`.
 - **T-08 (10.12.):** Balancing nach P-09, alter Code entfernt; Vermerke `docs/t08-vermerke.md`.
-- **K-18 Stufe 1 gebaut, nicht online (10.12.):** Zweig `k18-stufe1`; dort `docs/k18-bauvermerke.md` (Entscheidungen, Messwerte) und `docs/u23-regel.md`. Wartet auf Matthias (Freigabe/Deploy, Strafe, Abgangsalter, Zielwerte). Bis zum Merge keine andere Spiellogik bauen.
-- **Next:** Entscheidungen K-18, Merge, neuer Fingerabdruck; Nachtlauf (8 × 15 Engine, Strategie, 25 Saisons) mit T-08, O-33, O-34; K-18 Stufe 2; O-31; K-16, K-11.
+- **K-18 Stufe 1 gebaut, nicht online (10.12.):** Zweig `k18-stufe1`, dort `docs/k18-bauvermerke.md` und `docs/u23-regel.md`. Wartet auf Matthias; bis zum Merge keine andere Spiellogik.
+- **Next:** Entscheidungen K-18, Merge; Nachtlauf (mit T-08, O-33, O-34); K-18 Stufe 2; O-31; K-16, K-11.
 - Während der Entwicklung keine Migrationen (siehe `CLAUDE.md`). Offen aus S-01/S-02: Bilder (A-03, A-04).
 
 ## Wegweiser
