@@ -8,3 +8,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
+| Claude-Chat „K-18 Stufe 2“ (Cloud) | Spiellogik | K-18 | E1-Entscheidungen umsetzen (Versprechen ruhen, Partner kennt Förderspieler); kein Deploy | `k18-stufe2` | 10.12.2026 20:07 |
