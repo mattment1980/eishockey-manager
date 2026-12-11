@@ -60,8 +60,8 @@ export const PREVIEW = {
  * Stärke (Anzeige 1–20) zufällig im Bereich je Nachwuchs-Investition des Vereins.
  */
 export const SHORTAGE = {
-  /** Stärke der Nachwuchs-Platzhalter je Investition: [von, bis] */
-  TEMP_STRENGTH: { low: [3, 4], normal: [4, 5], high: [5, 7] } as Record<'low' | 'normal' | 'high', [number, number]>,
+  /** Stärke der Platzhalter ohne K-18 (Anzeige, [von, bis]); mit K-18 kommt sie aus der U20 der eigenen Akademie. Spanne 3–6 */
+  TEMP_STRENGTH: [4, 5] as [number, number],
 };
 
 /**

@@ -40,7 +40,7 @@ export interface Shortage {
 /** Platzhalter bauen: Werte gleichmäßig auf die Zielstärke, neutral in Form und Moral, ohne Eigenschaften */
 function makeTemp(template: Player, club: Club, fixture: Fixture, k: number, pos: Position, birthYear: number, strength?: TempStrength, tag = '', nation?: string): Player {
   const key = `${TEMP_PREFIX}${tag}${fixture.id}:${club.id}:${k}`;
-  const [lo, hi] = SHORTAGE.TEMP_STRENGTH[club.investments?.youth ?? 'normal'];
+  const [lo, hi] = SHORTAGE.TEMP_STRENGTH;
   // K-18 1i/N2: Stärke aus der U20 der eigenen Akademie (± Streuung je Spiel) statt nach Haushaltslage
   const v = strength
     ? Math.max(10, Math.round((pos === 'G' ? strength.goalie : strength.skater) + (hash01(`${key}:st`) - 0.5) * 2 * K18.FILL_SPREAD))

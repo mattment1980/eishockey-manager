@@ -169,7 +169,6 @@ describe('Betrieb: KI, Eingaben, Spielstand', () => {
     expect(x.business.office.marketing).toBe('high');
     expect(x.business.office.sales).toBe(bizOf(c).office.sales);
     expect(x.business.travel).toBe('low');
-    expect(x.investments.marketing).toBe('high');
     expect(out.clubs.filter((y) => y.id !== c.id)).toEqual(w.clubs.filter((y) => y.id !== c.id));
   });
   it('gespielte Saison: neue Posten stehen im Monatsbuch', () => {

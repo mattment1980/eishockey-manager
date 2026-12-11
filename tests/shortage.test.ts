@@ -45,8 +45,8 @@ describe('Personalnot (S-16)', () => {
     // Helfer = echte U20-Spieler des eigenen Nachwuchses (S-27, zuerst) oder Platzhalter
     const temps = t.players.filter((p) => isTemp(p.id) || (p.youthClub === clubId && !p.contract));
     expect(temps.length).toBe(15 - 6 + 2);
-    const [lo, hi] = SHORTAGE.TEMP_STRENGTH[w.clubs.find((c) => c.id === clubId)!.investments?.youth ?? 'normal'];
-    // K-18 1i/N2: mit FILL Stärke aus der U20 der eigenen Akademie ± Streuung, sonst Band der Investitionsstufe
+    const [lo, hi] = SHORTAGE.TEMP_STRENGTH;
+    // K-18 1i/N2: mit FILL Stärke aus der U20 der eigenen Akademie ± Streuung, sonst festes Band
     const fs = k18('FILL') ? fillStrength(w, w.clubs.find((c) => c.id === clubId)!) : null;
     for (const p of temps.filter((x) => isTemp(x.id))) {
       if (fs) { expect(Math.abs(overall(p) - (p.position === 'G' ? fs.goalie : fs.skater))).toBeLessThanOrEqual(K18.FILL_SPREAD + 1); continue; }

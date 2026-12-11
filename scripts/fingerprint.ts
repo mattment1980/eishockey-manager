@@ -15,7 +15,9 @@ if (process.env.EHM_PARAMS) LAB.applyParams(JSON.parse(process.env.EHM_PARAMS));
 // Schemawechsel (K-18: Version 33, Fallback-Basis 32; das Verhalten ist gleich, nur die Versionsnummer im Spielstand nicht)
 const fpSchema = process.env.EHM_FP_SCHEMA ? Number(process.env.EHM_FP_SCHEMA) : null;
 const norm = (x: unknown) => (fpSchema !== null && x && typeof x === 'object' && 'schemaVersion' in x ? { ...x, schemaVersion: fpSchema } : x);
-const h = (x: unknown) => createHash('sha256').update(JSON.stringify(norm(x))).digest('hex').slice(0, 16);
+// EHM_FP_DROP: Felder (kommagetrennt), die nicht in den Fingerabdruck eingehen – für den Nachweis eines Umbaus, der ein totes Feld entfernt
+const drop = new Set((process.env.EHM_FP_DROP ?? '').split(',').filter(Boolean));
+const h = (x: unknown) => createHash('sha256').update(JSON.stringify(norm(x), drop.size ? (k, v) => (drop.has(k) ? undefined : v) : undefined)).digest('hex').slice(0, 16);
 
 const only = process.argv[2];
 if (only !== 'manager') {

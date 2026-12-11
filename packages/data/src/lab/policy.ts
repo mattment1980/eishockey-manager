@@ -16,9 +16,9 @@ export function applyPolicies(world: World, policies: Record<string, AiPolicy>):
     w = updateClub(w, clubId, (c0) => {
       let c: Club = { ...c0, controller: { ...c0.controller, policy } };
       if (policy.office === 'min') c = { ...c, business: aiBusinessChoice(c, 'normal') };
-      if (policy.youth === 'min') c = { ...trimAcademyToMin(c), investments: { ...c.investments, youth: 'low' as const } };
+      if (policy.youth === 'min') c = trimAcademyToMin(c);
       // K-18: genau auf dem Mindeststandard der Liga (Minimum plus Auflagen)
-      if (policy.youth === 'standard') c = { ...academyAtStandard(w, c, levelOfClub(w, c.id)), investments: { ...c.investments, youth: 'low' as const } };
+      if (policy.youth === 'standard') c = academyAtStandard(w, c, levelOfClub(w, c.id));
       return c;
     });
     // Personal: Zusatzstellen fallen weg (ohne Abfindung – die Strategie gilt von Anfang an)

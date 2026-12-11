@@ -93,7 +93,6 @@ describe('Vereinsstrategien', () => {
     expect(after.business.media).toBe('none');
     expect(after.academy.helpers).toBe(0);
     expect(after.academy.housing).toBe('none');
-    expect(after.investments.youth).toBe('low');
     expect(w.staff.filter((s) => s.contract?.clubId === c.id).every((s) => MIN_STAFF_ROLES.includes(s.role))).toBe(true);
     expect(expectedOtherCosts(w, after)).toBeLessThan(expectedOtherCosts(world, before));
     expect(after.finances.salaryBudget).toBeGreaterThan(before.finances.salaryBudget);

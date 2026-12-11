@@ -50,7 +50,7 @@ LAB.simulateLab(seed, seasons, (_r, d, s) => console.log(`Welt ${seed}: Saison $
         mv: (() => { const m = marketValue(w, c); return { total: m.total, league: m.league, location: m.location, type: m.type, fans: m.fans, success: m.success, image: m.image, work: m.work }; })(),
         deals: activeDeals(c, w.season).map((d) => ({ slot: d.slot, base: d.base, bonus: d.bonuses.reduce((t, b) => t + b.amount, 0), loyalty: d.loyalty, since: d.since ?? null, until: d.untilSeason, type: d.type })),
         expInc: expectedIncome(w, c, c.seasonGoal),
-        inv: c.investments ?? null, office: c.business?.office ?? null, policySalary: policyOf(c).salary ?? 1,
+        office: c.business?.office ?? null, policySalary: policyOf(c).salary ?? 1,
         comfort: c.venue?.comfort ?? null, fac: c.venue?.facilities ?? null, loyalty: Math.round(fanLoyalty(c) * 10) / 10,
         planUplift: c.stadium.planUplift, planDemand: c.stadium.planDemand, prices0: pricesOf(c), ref0: refPrices(c, c.leagueId ? (w.leagues.find((l) => l.id === c.leagueId)?.level) : undefined), seats0: seatsOf(c),
         demand0: Math.round(baseDemand(w, c)), moodFans0: c.mood.fans, moodSpon0: c.mood.sponsors,

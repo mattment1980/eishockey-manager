@@ -68,20 +68,13 @@ export const COSTS = {
 };
 
 /**
- * Investitionen in Nachwuchs und Marketing (Entscheidung Matthias 30.11.2026: KI-Vereine mit Überschuss investieren; Mensch wählt selbst).
- * Kosten: Marketing über COSTS.MARKETING_SHARE; Nachwuchs kostet nur die Akademie (Mindestbetrag der KI entfallen 10.12.2026). Wirkung: Nachwuchs → Qualität (intern) und Größe des Jahrgangs;
- * Marketing → Loyalität aller Fansegmente je Saison (wirkt über die Fanbasis auf Zuschauer und Ansehen bei Sponsoren).
+ * Marketing-Kosten je Einwohnerklasse (W-14). Die frühere Investitionsstufe Nachwuchs/Marketing (`Club.investments`, Wirkungen
+ * `YOUTH_QUALITY`/`YOUTH_SIZE`/`MARKETING_LOYALTY`/`MARKETING_FANBASE`, Schwelle `AI_HIGH_BELOW`) ist mit A-30 (11.12.2026) entfallen:
+ * Nachwuchs steuern die Akademie-Stufen (K-18), Marketing die Stufe der Geschäftsstelle (`business.ts`).
  */
 export const INVEST = {
-  YOUTH_QUALITY: { low: -4, normal: 0, high: 5 } as Record<'low' | 'normal' | 'high', number>,
-  YOUTH_SIZE: { low: -1, normal: 0, high: 1 } as Record<'low' | 'normal' | 'high', number>,
-  MARKETING_LOYALTY: { low: -1.5, normal: 0, high: 2 } as Record<'low' | 'normal' | 'high', number>,
-  /** W-14 (02.12.2026, Idee Matthias): Marketing wirkt auch auf die Fanbasis (Punkte je Saisonwechsel). Spanne 0–1,5 */
-  MARKETING_FANBASE: { low: -0.6, normal: 0, high: 0.6 } as Record<'low' | 'normal' | 'high', number>,
   /** W-14: Marketing kostet in großen Städten mehr (Faktor auf die Marketingkosten je Einwohnerklasse) */
   MARKETING_CITY: { A: 1.6, B: 1.3, C: 1.0, D: 0.85, E: 0.75 } as Record<'A' | 'B' | 'C' | 'D' | 'E', number>,
-  /** KI: „hoch“, wenn der Gehaltsrahmen zu weniger als AI_HIGH_BELOW genutzt würde (Überschuss), „niedrig“ bei Konto im Minus */
-  AI_HIGH_BELOW: 0.95,
 };
 
 /** Saisonplanung der Finanzen und monatliches Vorstandsvertrauen (economy.ts) */

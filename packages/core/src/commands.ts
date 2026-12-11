@@ -106,8 +106,6 @@ export function setBusiness(w: World, clubId: ClubId, patch: BusinessPatch): Wor
     const office = { ...b.office, ...patch.office };
     return {
       ...c,
-      // Marketing-Stufe auch im alten Feld (Anzeige Investitionen, alte Auswertungen)
-      investments: { ...c.investments, marketing: office.marketing },
       business: { ...b, ...patch, office, shops: { ...b.shops, ...patch.shops } },
     };
   });

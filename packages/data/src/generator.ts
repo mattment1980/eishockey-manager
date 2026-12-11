@@ -180,7 +180,6 @@ export class WorldGenerator {
       // W-14: Fanbasis aus Stadtgröße (Einzugsgebiet), Hallengröße und Liga – so, dass die Halle zu Beginn passend gefüllt ist
       fanBase: clamp(Math.round(startFanBase(tpl.capacity, tpl.cityClass ?? cityClassOf({ location: { cityClass: null, factor: null }, arena: { capacity: tpl.capacity } } as never), league.level, ST.PLAN_UPLIFT) + this.rng.normal(0, CATCHMENT.START_SD)), 10, 100),
       fans: null,
-      investments: { youth: 'normal', marketing: 'normal' },
       academy: ClubAcademySchema.parse({}),
       backer: ClubBackerSchema.parse({}),
       boardConfidence: 60,

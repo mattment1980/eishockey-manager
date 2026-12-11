@@ -42,7 +42,7 @@ export function Alerts({ issues, askClosed, setAskClosed, stuck, next, paused, r
         const sh = shortageFor(world, club.id, next);
         // K-18 1i: mit Auffüllen aus der Akademie kommt die Stärke aus der eigenen U20
         const fs = k18('FILL') ? toDisplay1(fillStrength(world, club).skater) : null;
-        const [lo, hi] = fs !== null ? [Math.round(fs - 0.3), Math.round(fs + 0.3)] : SHORTAGE.TEMP_STRENGTH[club.investments?.youth ?? 'normal'];
+        const [lo, hi] = fs !== null ? [Math.round(fs - 0.3), Math.round(fs + 0.3)] : SHORTAGE.TEMP_STRENGTH;
         const real = sh.temps.filter((p) => !isTemp(p.id));
         const fake = sh.temps.filter((p) => isTemp(p.id));
         return (

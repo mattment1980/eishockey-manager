@@ -204,17 +204,8 @@ export function beginSeasonFinances(world: World): World {
     const budget = lead.budget;
     // Gehaltsrahmen (Spieler und Staff, brutto) = Etat − alle übrigen erwarteten Kosten, geteilt durch 1 + Sozialabgaben
     const frameFor = (x: Club) => Math.max(0, (budget - expectedOtherCosts(world, { ...x, stadium: cp.stadium, finances: { ...x.finances, budget } })) / (1 + COSTS.SOCIAL));
-    // KI investiert: Überschuss (Gehälter nutzen den Rahmen nicht) → Nachwuchs und Marketing kräftig; Konto im Minus → sparsam
-    let inv = c.investments ?? { youth: 'normal', marketing: 'normal' };
-    if (c.controller.type === 'ai') {
-      const p = payrollOf(world, c.id);
-      const use = (p.players + p.staff) / Math.max(1, frameFor({ ...c, investments: { youth: 'normal', marketing: 'normal' } }));
-      const lvl = c.finances.balance < 0 || c.finances.carry > 0 ? 'low' : use < INVEST.AI_HIGH_BELOW ? 'high' : 'normal';
-      const pol = policyOf(c);
-      inv = { youth: pol.youth === 'min' || pol.youth === 'standard' ? 'low' : pol.youth === 'high' ? 'high' : lvl, marketing: c.business?.office.marketing ?? lvl };
-    }
     // Strategie (Simulationsumgebung): Faktor auf den Gehaltsrahmen
-    const salaryBudget = frameFor({ ...c, investments: inv }) * (policyOf(c).salary ?? 1);
+    const salaryBudget = frameFor(c) * (policyOf(c).salary ?? 1);
     // Lizenzauflagen der Halle (S-02b): Hinweis an den Manager zu Saisonbeginn
     const short = isHuman(c) ? venueShortfalls(c, levelOfClub(world, c.id)) : [];
     if (short.length) {
@@ -229,7 +220,6 @@ export function beginSeasonFinances(world: World): World {
       ...c,
       seasonGoal: goal,
       lead: lead.state,
-      investments: inv,
       backer: { ...c.backer, grant: inc.backer },
       finances: {
         ...c.finances,
