@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-11). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-24, K-20, I-45, B-16, A-41, O-50, T-12.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-25, K-20, I-45, B-17, A-41, O-50, T-12.
 
 ## Releases
 
@@ -82,6 +82,8 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
   - **O-35** „Nur Gehälter“ bleibt vorn (T-10 D6): Investitionen in Halle, Geschäftsstelle, Personal und Akademie zahlen sich in 8 Saisons nicht aus; nur „genau Mindeststandard“ holt in Liga 1 wegen der Strafe auf · M · A — mit P-23 (Geldsenken) behandeln – verschoben aus P-21 (Matthias 11.12.2026) *(Claude)*
   - **K-19** Strahlkraft und Vereinsgelände: Strahlkraft (Prestige) als Zielgröße des Vorstands – Zielwert aus dem Anspruch, Rückmeldung über das Vertrauen, Gewicht nach Vereinstyp; die KI bedient sie als dritte Währung (Strahlkraft je Euro) aus Geld über der Obergrenze des Korridors. Dazu Vereinsgelände: Reiter Verein › „Ausbau“ wird „Stadion & Gelände“, dort ein Geländebild mit Bauflächen, in die je nach Ausbau Bilder eingesetzt werden (Idee Matthias 11.12.2026); Gebäude und Anschaffungen mit Lebensdauer (Skatemill, Schusslabor, Kältekammer, Mannschaftsbus …), Renovierung (Idee Matthias 11.12.2026): alles Gebaute startet als „neu“ und baut Jahr für Jahr ab, erst langsam, dann schneller, über sinkende Wirkung – nach X Jahren wird eine Renovierung fällig, Banner und Hall of Fame, repräsentative Geschäftsstelle, Vereinsfeste, Engagement in der Stadt. Wirkung der Strahlkraft relativ (Rang in der Liga: Vorteil bei gleichwertigen Angeboten an Spieler und Staff, Einladungen), nicht über Sponsoren-Marktwert · L? · A? — Konzept im Dialog mit Matthias (soll relativ früh behandelt werden): offen Zielwert oder Rang für den Vorstand, Abgrenzung zum Marktwert-Faktor Image (Komfort, Presse), Preise und Lebensdauern am Code überschlagen (Ziel ≈ 1,3–2,6 Mio. € je Saison bei Spitzenvereinen Liga 1), Wahlregel der KI *(Matthias)*
   - **O-48** Eskalation Liga 3: ~11 % der Vereinssaisons wechseln ≥ 5-mal zwischen Stufe 1 und 2 (Abstand LEAD.HYSTERESIS für kleine Etats zu knapp); bestand schon vor P-21 · S · B? — Abstand für Stufe 2 am Code prüfen (Saisonrisiko × Restsaison gegen Hysterese) *(Claude)*
+- **P-24** Identifizierte Bugs: Sammelpaket für Fehler, die Matthias beim Spielen meldet (Chat „Bugs und Ideen“) · S–M · A? — Bugs sammeln; Abarbeitung je Bug nach Schema (Situation, Ursache, Lösung, Umsetzung, Validierung, Freigabe), Start nach Rücksprache mit Matthias *(Claude)*
+  - **B-16** Anruf eines Spieleragenten: Klick auf „Verhandeln“ bewirkt nichts; erwartet wird das Verhandlungsfenster für den Spieler · S? · A? — Ursache am Code suchen (noch nicht untersucht); offen: bei jedem Anruf oder nur in bestimmter Lage, bleibt der Anruf offen stehen *(Claude)*
 
 ### Nach R1
 
