@@ -1,5 +1,5 @@
 import { policyOf, aiMoneyTight, CONFIG, strengthRanking, contractedTo, contractSquadOf } from '@ehm/core';
-import { ensureAcademy } from './academy.ts';
+import { ensureAcademy } from './academyYear.ts';
 import {
   SCHEMA_VERSION, SKATER_ATTRIBUTES, GOALIE_ATTRIBUTES,
   type World, type Player, type Position, type Staff, type Club, type Trait, type TraitId,

@@ -3,9 +3,9 @@
  * Kennzahlen je Liga und Saison. Ohne Dateizugriff – genutzt von der Simulationsumgebung (`packages/sim`, `pnpm simlab`).
  * Vereinsstrategien kommen über `opts.setup` (`policy.ts`, `packages/sim/src/strategy.ts`).
  */
-import { advanceOffseason, offseasonPhase } from '../offseason.ts';
+import { advanceOffseason } from '../summerFlow.ts';
 import { generateWorld } from '../generator.ts';
-import { standardPenalty, academyYield, squadOf, contractedTo, contractSquadOf, PROBE } from '@ehm/core';
+import { standardPenalty, academyYield, squadOf, contractedTo, contractSquadOf, PROBE, offseasonPhase } from '@ehm/core';
 import { probeStart, probeDecisions, usageOf, moneyOf, invariants, type T10Season } from './probe.ts';
 import { youngRuleFor, rulesOf, belowYouthLicence, fillStrength, ruleStrength, autoMatchplan, lineupOptions, planCheck, youngClass, seasonAge, homeNation, rosterOf, dressedSkaterIds,
   playDay, CONFIG, youthBelowMinimum, revenueOf, patronWealth, totalSeats, loanRates, venueUpkeep, OFFSEASON_PHASES, levelOfClub, teamStrength, toDisplay1, overall, ageOn, payrollOf, compOfLeague, regularTableOf, clubOf } from '@ehm/core';

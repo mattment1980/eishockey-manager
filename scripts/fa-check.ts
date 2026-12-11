@@ -3,8 +3,8 @@
  *   npx tsx scripts/fa-check.ts [seed=2026] [saisons=5]
  * Stichtag je Saison: Saisonstart (nach der Sommerpause) und 1. Dezember.
  */
-import { generateWorld, advanceOffseason, offseasonPhase } from '@ehm/data';
-import { playDay, levelOfClub, toDisplay1, overall, ageOn, payrollOf, rulesOf, marketSalary } from '@ehm/core';
+import { generateWorld, advanceOffseason } from '@ehm/data';
+import { playDay, levelOfClub, toDisplay1, overall, ageOn, payrollOf, rulesOf, marketSalary, offseasonPhase } from '@ehm/core';
 import type { World } from '@ehm/schema';
 
 const seed = Number(process.argv[2] ?? 2026);

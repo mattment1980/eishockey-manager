@@ -4,9 +4,8 @@ import type { World } from '@ehm/schema';
 import { WorldSchema } from '@ehm/schema';
 import {
   addSearch, removeSearch, moveSearch, directorWeek, directorReports, openReports, markReportsSeen, openDecisions, matchesSearch,
-  hireStaff, updateScouting, initScouting, addDays, aiPerceived, overall, DIRECTOR, directorOf, uncoveredNeeds, levelOfClub, marketPlayers, ageOn, knowledgeSd,
-} from '@ehm/core';
-import { generateWorld, advanceOffseason, offseasonPhase } from '@ehm/data';
+  hireStaff, updateScouting, initScouting, addDays, aiPerceived, overall, DIRECTOR, directorOf, uncoveredNeeds, levelOfClub, marketPlayers, ageOn, knowledgeSd, offseasonPhase } from '@ehm/core';
+import { generateWorld, advanceOffseason } from '@ehm/data';
 import { human60, humanSeason, startWorld } from './fixtures.ts';
 
 const raw = human60();

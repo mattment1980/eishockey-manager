@@ -101,7 +101,7 @@ describe('Sponsoring', () => {
     expect(core.openSponsorTermine(w.clubs[0], w.season)).toBe(Math.max(0, before - 1));
     w = humanSeason(); // gemeinsame Manager-Saison (Gutschrift oben nur auf der Ausgangswelt geprüft)
     expect(w.clubs.some((c) => c.sponsors.paidBonus > 0)).toBe(true);
-    while (data.offseasonPhase(w) !== null) w = data.advanceOffseason(w);
+    while (core.offseasonPhase(w) !== null) w = data.advanceOffseason(w);
     for (const c of w.clubs) expect(core.activeDeals(c, w.season).length).toBe(9);
     expect(w.clubs.find((c) => c.id === me)!.sponsors.offers).toHaveLength(0);
   });

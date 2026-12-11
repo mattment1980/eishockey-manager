@@ -4,8 +4,8 @@
  * Aufruf: npx tsx scripts/magazin-check.ts [Startwert=2026] [Verein-Nr=0] [--ausgabe n] [--md datei] [--saisons n]
  */
 import { writeFileSync } from 'node:fs';
-import { generateWorld, advanceOffseason, offseasonPhase } from '@ehm/data';
-import { playDays, MAGAZINE_BLOCKS, magazineOf, columnistOf } from '@ehm/core';
+import { generateWorld, advanceOffseason } from '@ehm/data';
+import { playDays, MAGAZINE_BLOCKS, magazineOf, columnistOf, offseasonPhase } from '@ehm/core';
 import type { World, MagazineIssue } from '@ehm/schema';
 
 const args = process.argv.slice(2);

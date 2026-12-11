@@ -4,7 +4,7 @@
  * Talente wie bisher direkt (Größe und Qualität aus der Akademie, ohne Ligabonus).
  */
 import type { World } from '@ehm/schema';
-import { youthYear } from './academy.ts';
+import { youthYear } from './academyYear.ts';
 
 /** Jahrgang für alle Vereine (Name bleibt für ältere Aufrufer) */
 export const youthIntake = (world: World, year: number): World => youthYear(world, year);

@@ -7,7 +7,7 @@ import type { Club, League } from '@ehm/schema';
 import { NEWCOMER_CITIES, NEWCOMER_COLORS, NEWCOMER_NICKS, REAL_COMBOS, STRONG_IMPORTS, FRESH_LEVELS } from './leagueSystem.ts';
 import { namesInUse, WorldGenerator, ensureStaff, fitClubsToMoney } from './generator.ts';
 import { IMPORT_ORIGINS } from './names.ts';
-import { newcomerAcademy } from './academy.ts';
+import { newcomerAcademy } from './academyYear.ts';
 import { posGroup, youthFundSettlement, chargeFee } from '@ehm/core';
 import { isHuman, humanClubIds, aiRoomsOnLeagueChange, newcomerLead } from '@ehm/core';
 const P09B2 = () => true;

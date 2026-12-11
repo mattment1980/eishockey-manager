@@ -1,4 +1,5 @@
 /** Bereich `club`: was andere Bereiche und die Außenseite (@ehm/core) brauchen. Importe zwischen Bereichen nur hierüber, innerhalb direkt. (P-10 C) */
+export { aiAcademy } from './academyAi.ts';
 export {
   type GemTier, addAgentCall, agentDay, answerAgent, leagueMean, markTryoutSeen, openAgentCalls, tryoutFee, tryoutsEnding,
 } from './agents.ts';

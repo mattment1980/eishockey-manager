@@ -2,8 +2,9 @@
 import { describe, it, expect } from 'vitest';
 import type { World, AgentCall } from '@ehm/schema';
 import * as core from '@ehm/core';
-import { advanceSummerToNext, offseasonDay, offseasonPhase, gemDates, summerTermine } from '@ehm/data';
+import { advanceSummerToNext, offseasonDay, gemDates, summerTermine } from '@ehm/data';
 import { humanSeason } from './fixtures.ts';
+import { offseasonPhase } from '@ehm/core';
 
 const base: World = humanSeason();
 const me = core.humanClub(base)!.id;

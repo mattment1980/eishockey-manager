@@ -1,5 +1,5 @@
 import type { World } from '@ehm/schema';
-import { humanComp, resetTried, decideDueApproaches, finishVenueBuilds, aiVenueSummer, marketDay, addDays, onOrAfter, summerOf, setSummer, summerClubs, inCamp, campDaysInWeek, campWindow, campAutoBook, closeMonthsBetween, mondayOf, SUMMER, developSummerStep, rollApproaches, expireTempUps, isHuman, scoutingRound, applyVacationMorale, BOARD, summerEcho, siteDay, haltCount, agentDay, clubOf } from '@ehm/core';
+import { humanComp, resetTried, decideDueApproaches, finishVenueBuilds, aiVenueSummer, marketDay, addDays, onOrAfter, summerOf, setSummer, summerClubs, inCamp, campDaysInWeek, campWindow, campAutoBook, closeMonthsBetween, mondayOf, SUMMER, developSummerStep, rollApproaches, expireTempUps, isHuman, scoutingRound, applyVacationMorale, BOARD, summerEcho, siteDay, haltCount, agentDay, clubOf, applyYouthPlans, offseasonPhase } from '@ehm/core';
 import type { PhaseReport } from '@ehm/schema';
 import { OffseasonSchema } from '@ehm/schema';
 import {
@@ -11,16 +11,9 @@ import {
 } from '@ehm/core';
 import { seasonTransition } from './transition.ts';
 import { youthIntake } from './youth.ts';
-import { applyYouthPlans } from './academy.ts';
 import { gemDay } from './agents.ts';
 import { aiCoopRound, coopSeasonChange, aiAssignLoans, endLoansAtSeasonEnd } from '@ehm/core';
 import { humanClub, openRestructuring, aiRestructure, nextSeasonOutlook, restructureTargetPlanned, payrollFor, DEBT, revenueOf } from '@ehm/core';
-
-/** Aktuelle Phase der Sommerpause (null = Saison läuft) */
-export function offseasonPhase(world: World): number | null {
-  if (world.offseason) return world.offseason.phase;
-  return world.competitions.length && world.competitions.every((c) => c.finished) ? 0 : null;
-}
 
 // ---------------------------------------------------------------- Sommerpause in Tagen (Z-2)
 //

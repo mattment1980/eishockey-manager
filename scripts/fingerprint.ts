@@ -6,8 +6,8 @@
  * sie folgen nach der Zeile KENNZAHLEN_TRENNER und gehen nicht in den Fingerabdruck ein. Die Messung liest die Welt nur.
  */
 import { createHash } from 'node:crypto';
-import { generateWorld, advanceOffseason, offseasonPhase, LAB } from '@ehm/data';
-import { playDays, simulateMatch, matchInputFor, seasonRunning } from '@ehm/core';
+import { generateWorld, advanceOffseason, LAB } from '@ehm/data';
+import { playDays, simulateMatch, matchInputFor, seasonRunning, offseasonPhase } from '@ehm/core';
 import { KENNZAHLEN_SEED, seasonRows, summerRows, report, type Rows } from './kennzahlen-lib.ts';
 import { KENNZAHLEN_TRENNER } from './kennzahlen-trenner.ts';
 

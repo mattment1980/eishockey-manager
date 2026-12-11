@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import type { World, Terms } from '@ehm/schema';
 import { WorldSchema } from '@ehm/schema';
 import * as core from '@ehm/core';
-import { phasedByLevel, PROMOTION } from '@ehm/core';
-import { generateWorld, advanceOffseason, offseasonPhase } from '@ehm/data';
+import { phasedByLevel, PROMOTION, offseasonPhase } from '@ehm/core';
+import { generateWorld, advanceOffseason } from '@ehm/data';
 import { REGION_L2 } from '../packages/data/src/leagueSystem.ts';
 import { startWorld } from './fixtures.ts';
 

@@ -39,17 +39,18 @@ export {
 } from './business/index.ts';
 export {
   type ApproachChoice, BREADTH_LABEL, type BuildKind, CENTER_LABEL, EQUIPMENT_LABEL, FOCUS_LABEL, HOUSING_LABEL,
-  type PoachOffer, RINK_LABEL, TEAM_LABEL, YOUTH_NOTE_IDS, academyCost, academyDegree, academyDormant, academyIndices,
-  academyReopenFee, basisStrength, basisYear, belowYouthLicence, boardingPlaces, buildReady, buildYouthLeagues,
-  canOfferHousing, checkPromises, coachOf, decideDueApproaches, dropoutChance, ensureBasisLeagues, exceptionalChance,
-  expireTempUps, extendUp, fillStrength, finishBuilds, finishYouthSeason, focusBlend, focusShare, helperFactor,
-  helpersNeeded, indexLabel, initBasis, loanPerYear, meetsStandard, mothballAcademy, nextBuild, nextYouthTeam, noteYouth,
-  orderBuild, pendingApproach, playYouthRounds, poachChance, poachTalent, poolPerYear, realStars, reopenAcademy,
-  resetTried, resolveApproach, rollApproaches, seedTiers, sendDown, setBreadth, setEquipment, setFocus, setHelpers,
-  setHousing, setYouthKeep, sortRows, standardGraceRunning, standardItems, standardLevelOf, standardPenalty, talentIndex,
-  teamDevFactor, tempUp, topTalents, trainingFee, u15Bonus, upCount, updateReputation, youthAge, youthBelowMinimum,
-  youthCoaches, youthFundSettlement, youthLeagueName, youthLeagueOf, youthMinimum, youthPlayers, youthRoundDate,
-  youthScouts, youthStars, youthTarget, youthWorkStars,
+  type PoachOffer, RINK_LABEL, TEAM_LABEL, UPGRADES, YOUTH_NOTE_IDS, academyAtStandard, academyCost, academyDegree,
+  academyDormant, academyIndices, academyReopenFee, aiStrength, basisStrength, basisYear, belowYouthLicence,
+  boardingPlaces, buildReady, buildYouthLeagues, canOfferHousing, checkPromises, decideDueApproaches, dropoutChance,
+  ensureBasisLeagues, exceptionalChance, expireTempUps, extendUp, fillStrength, finishBuilds, finishYouthSeason,
+  focusBlend, focusShare, helperFactor, helpersNeeded, indexLabel, initBasis, loanPerYear, meetsStandard, mothballAcademy,
+  nextBuild, nextYouthTeam, noteYouth, orderBuild, pendingApproach, playYouthRounds, poachChance, poachTalent, poolPerYear,
+  raiseToStandard, realStars, reopenAcademy, resetTried, resolveApproach, rollApproaches, seedTiers, sendDown, setBreadth,
+  setEquipment, setFocus, setHelpers, setHousing, setYouthKeep, sortRows, standardGraceRunning, standardItems,
+  standardLevelOf, standardPenalty, talentIndex, teamDevFactor, tempUp, topTalents, trainingFee, trimAcademyToMin,
+  trimToTarget, u15Bonus, upCount, updateReputation, withAc, youthBelowMinimum, youthCoaches, youthFundSettlement,
+  youthLeagueName, youthLeagueOf, youthMinimum, youthPlayers, youthRoundDate, youthScouts, youthStars, youthTarget,
+  youthWorkStars,
 } from './academy/index.ts';
 export {
   D_SLOTS, F_SLOTS, RULE_TEMPLATES, TACTIC_KEY_LABEL, applyShortage, autoMatchplan, bestStrength, captainOf, chooseCaptain,
@@ -118,18 +119,18 @@ export {
   choosePackage, lastChance, negotiateBoard, openBoardMeeting, seasonReview,
 } from './board/index.ts';
 export {
-  type CombineRow, DISCIPLINES, type Discipline, academyYield, aiAssignLoans, aiCoopRound, aiYouthDecisions, answerCoop,
-  combineDelta, combineLeaders, combineRiser, combineRows, coopDown, coopSeasonChange, coopUp, coopValueForPartner,
-  coopWindowOpen, disciplineFor, endLoansAtSeasonEnd, loanDay, loanEligible, loanProblem, loanedIn, loanedOut,
-  longOutYoung, offerCoop, partnerProblem, recallFreeUntil, recallLoan, recallProblem, releaseRemainingYouth, releaseYouth,
-  runCombine, sendOnLoan, signYouth, talentReport, trackLoans, youthOf,
+  type CombineRow, DISCIPLINES, type Discipline, academyYield, ageTopTalents, aiAssignLoans, aiCoopRound, aiYouthDecisions,
+  answerCoop, applyYouthPlans, combineDelta, combineLeaders, combineRiser, combineRows, coopDown, coopSeasonChange, coopUp,
+  coopValueForPartner, coopWindowOpen, disciplineFor, endLoansAtSeasonEnd, loanDay, loanEligible, loanProblem, loanedIn,
+  loanedOut, longOutYoung, minusGate, offerCoop, partnerProblem, recallFreeUntil, recallLoan, recallProblem, recommend,
+  releaseRemainingYouth, releaseYouth, runCombine, sendOnLoan, signYouth, talentReport, trackLoans, youthOf,
 } from './youth/index.ts';
 export {
   OFFSEASON_PHASES, TOPICS, allStarTeam, answerReview, answerTalk, applyAwardsMorale, applyTalkMorale, archiveSeason,
   auctionCandidates, clubHonors, coachTalks, countFanVote, departures, fanVoteNominees, honorFarewell, kickoffReport,
-  licenceCheck, openExitTalks, phaseDate, promotionOrder, reviewLicences, reviewTopicDef, reviewView, runAuction,
-  seasonAwards, summerReport, talkDone, talkDrive, talkView, talksReport, topicDef, trainingCamp, trainingReport,
-  transferReport, vacation, yearbook,
+  licenceCheck, offseasonPhase, openExitTalks, phaseDate, promotionOrder, reviewLicences, reviewTopicDef, reviewView,
+  runAuction, seasonAwards, summerReport, talkDone, talkDrive, talkView, talksReport, topicDef, trainingCamp,
+  trainingReport, transferReport, vacation, yearbook,
 } from './season/index.ts';
 export {
   CATALOG, type CommentaryContext, FEED_IMAGE_POOLS, FEED_POSTS, JERSEYS, MAGAZINE, type MatchPreview, Narrator,
@@ -139,7 +140,7 @@ export {
   threeStars, winningGoalScorer, withTempPlayers, youthRubric,
 } from './media/index.ts';
 export {
-  type GemTier, activeSearches, addAgentCall, addSearch, agentDay, aiBusinessChoice, aiInvest, aiRestructure,
+  type GemTier, activeSearches, addAgentCall, addSearch, agentDay, aiAcademy, aiBusinessChoice, aiInvest, aiRestructure,
   aiVenueSummer, aiVenueWishes, answerAgent, askWaiver, calcSpread, checkContractPromises, crisisWaiver, directorReports,
   directorWeek, emergencyRelease, forcedReleaseFee, investAdviceAll, leagueMean, markReportsSeen, markTryoutSeen,
   marketAdvance, marketDay, marketTrendWords, matchesSearch, monthsLeft, moveSearch, offerTermination, openAgentCalls,
@@ -176,7 +177,7 @@ export { SPON, SPONSOR_WORK, SPON_LOYALTY } from './config/sponsors.ts';
 export { CATCHMENT, FAN_POTENTIAL, ST } from './config/stadium.ts';
 export { ROOMS, SITE, VENUE } from './config/venue.ts';
 export { YOUNG } from './config/young.ts';
-export { ACADEMY, BASIS, POACH, YOUTH_FOCUS, YOUTH_TRAITS } from './config/youth.ts';
+export { ACADEMY, BASIS, POACH, YOUTH_FOCUS } from './config/youth.ts';
 export { AKTIONEN_SPEC } from './content/events/aktionen.ts';
 export { CAMP_SPEC } from './content/events/camp.ts';
 export { GESPRAECHE_SPEC } from './content/events/gespraeche.ts';

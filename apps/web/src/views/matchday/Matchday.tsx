@@ -1,12 +1,11 @@
 import { SearchChip } from '../../components/SearchChip.tsx';
 import { useEffect, useState, type CSSProperties } from 'react';
 import type { Club, Fixture } from '@ehm/schema';
-import { withTempPlayers, nextFixtureOf, matchInputFor, commentaryContext, openSponsorTermine, stageLabel, stageName, isImport, formatDate, addDays, pendingCtx, type MatchResult, type Side, type CommentaryContext, compOf, rulesOf, leagueOfClub, finalPlaceOf, matchPreview, type MatchPreview, prepareMatchday, lineupQuestion, lineupStuck, mondayOf, fixturesOfClub, homeGameForecast, seasonRunning, summerOf } from '@ehm/core';
+import { withTempPlayers, nextFixtureOf, matchInputFor, commentaryContext, openSponsorTermine, stageLabel, stageName, isImport, formatDate, addDays, pendingCtx, type MatchResult, type Side, type CommentaryContext, compOf, rulesOf, leagueOfClub, finalPlaceOf, matchPreview, type MatchPreview, prepareMatchday, lineupQuestion, lineupStuck, mondayOf, fixturesOfClub, homeGameForecast, seasonRunning, summerOf, offseasonPhase } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { LiveMatch } from '../../components/LiveMatch.tsx';
 import { simMatch, simDay, simDays, simNext, simOneDay } from '../../worker.ts';
 import { SummerWeek } from './SummerWeek.tsx';
-import { offseasonPhase } from '@ehm/data';
 import { dm, WeekStrip, WeekInfo, NextGameTile, LeagueTable } from './Week.tsx';
 import { FeedPanel } from './Feed.tsx';
 import { DayGames, NewsCard } from './DayGames.tsx';

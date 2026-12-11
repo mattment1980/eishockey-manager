@@ -5,8 +5,8 @@
  * Ablauf wie „Schnell weiter“ in der Oberfläche: vor jedem Spieltag stellt der Co-Trainer die Aufstellung des Managers um
  * (Ausfälle, Abgänge im Sommer); Zeit je Spieltag einschließlich dieser Vorbereitung.
  */
-import { generateWorld, advanceOffseason, offseasonPhase, exportWorldJson } from '@ehm/data';
-import { playDay, seasonRunning, prepareMatchday, lineupQuestion, coverLineup } from '@ehm/core';
+import { generateWorld, advanceOffseason, exportWorldJson } from '@ehm/data';
+import { playDay, seasonRunning, prepareMatchday, lineupQuestion, coverLineup, offseasonPhase } from '@ehm/core';
 import type { World } from '@ehm/schema';
 
 const seed = Number(process.argv[2] ?? 2026);

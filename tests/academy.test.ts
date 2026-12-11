@@ -8,9 +8,8 @@ import {
   BASIS, basisStrength, setFocus, focusShare, homegrownDiscount, HOMEGROWN_DISCOUNT, aboveLeagueCap, marketSalary, offerUtility, standardTerms,
   resolvePending, pendingCtx, youthRubric, noteYouth,
   boardingPlaces, ACADEMY as AC,
-  POACH, rollApproaches, resolveApproach, pendingApproach, checkPromises, poachTalent, poachChance, topTalents, trainingFee, realStars, addDays,
-} from '@ehm/core';
-import { generateWorld, ensureAcademy, youthYear, applyYouthPlans, exportWorldJson, importWorldJson, academyAtStandard } from '@ehm/data';
+  POACH, rollApproaches, resolveApproach, pendingApproach, checkPromises, poachTalent, poachChance, topTalents, trainingFee, realStars, addDays, academyAtStandard, applyYouthPlans } from '@ehm/core';
+import { generateWorld, ensureAcademy, youthYear, exportWorldJson, importWorldJson } from '@ehm/data';
 
 const fresh = (seed = 31): { w: World; me: string } => {
   let w = generateWorld(seed, { singleLeague: true });

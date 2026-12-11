@@ -1,7 +1,7 @@
 import { SiteStrip } from '../../components/SiteStrip.tsx';
 import { useState } from 'react';
-import { addDays, mondayOf, weekDays, formatDate, summerOf, inCamp, uncoveredNeeds, directorOf, daysBetween, SUMMER, OFFSEASON_PHASES } from '@ehm/core';
-import { offseasonPhase, summerTermine, milestoneDate, youthDeadline, type SummerTermin } from '@ehm/data';
+import { addDays, mondayOf, weekDays, formatDate, summerOf, inCamp, uncoveredNeeds, directorOf, daysBetween, SUMMER, OFFSEASON_PHASES, offseasonPhase } from '@ehm/core';
+import { summerTermine, milestoneDate, youthDeadline, type SummerTermin } from '@ehm/data';
 import { useStore } from '../../store.tsx';
 import { simSummerNext, simSummerDay } from '../../worker.ts';
 import { PageHelp } from '../../guide.tsx';

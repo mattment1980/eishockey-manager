@@ -8,8 +8,7 @@ import { join } from 'node:path';
 import { PAGE_GUIDES } from '../apps/web/src/tutorial/pages.ts';
 import { TOUR } from '../apps/web/src/tutorial/tour.ts';
 import { FIRST_HINTS } from '../apps/web/src/tutorial/hints.ts';
-import { injuryStatus } from '@ehm/core';
-import { offseasonPhase } from '@ehm/data';
+import { injuryStatus, offseasonPhase } from '@ehm/core';
 import { human60, humanSeason } from './fixtures.ts';
 
 const ROOT = join(__dirname, '../apps/web/src');

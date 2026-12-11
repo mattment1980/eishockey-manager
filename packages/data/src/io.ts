@@ -1,4 +1,4 @@
-import { ensureAcademy } from './academy.ts';
+import { ensureAcademy } from './academyYear.ts';
 import { ensureStaff, ensureLeagueSystem } from './generator.ts';
 import { WorldSchema, SCHEMA_VERSION, type World } from '@ehm/schema';
 import { seedChemistry, seedFamiliarity, seedDevRef, Rng, ensureSponsors, ensureStadium } from '@ehm/core';

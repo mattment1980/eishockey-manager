@@ -11,14 +11,12 @@
  *  - die Prüfung, dass Spieler, Staff oder Gespräch zum handelnden Verein gehören (`own…`),
  *  - eine einheitliche Fehlermeldung.
  *
- * Neue Eingabe: Funktion im Teilsystem schreiben (kleine in `core/commands.ts`), hier eintragen, im Store mit `cmd('name')` anbinden.
- * Liegt in `data`, weil einzelne Eingaben Spieler erzeugen (`recommend`).
+ * Neue Eingabe: Funktion im Teilsystem schreiben (kleine in `core/flow/commands.ts`), hier eintragen, im Store mit `cmd('name')` anbinden.
+ * Braucht nur `@ehm/core`; der Umzug nach `core` ist offen (A-40).
  */
 import {
-  acceptOffer, addSearch, answerAgent, answerCampEvent, answerPress, answerReview, answerTalk, askBacker, bookCamp, cancelRetrain, chooseCaptain, choosePackage, coachPlans, coachPlanTests, coachTalks, countFanVote, coverLineup, extendStaff, extendUp, hireStaff, honorFarewell, lastChance, markDevReportSeen, markMagazine, markReportsSeen, markSiteNotice, markTerminSeen, markTryoutSeen, moveSearch, negotiateBoard, negotiateOffer, offerTermination, orderBuild, orderVenueBuild, playTest, poachTalent, prepareMatchday, presentJersey, readAwayPost, rejectOffer, releaseStaff, releaseYouth, removeSearch, removeTest, resetPlansToCoach, resolveApproach, resolvePending, resolveSite, runAuction, scheduleTest, sellSeasonTickets, sendDown, setActionSponsor, setBreadth, setBusiness, setCateringMode, setEquipment, setFocus, setGroupPlan, setHelpers, setHousing, setInjuryPlay, setMatchdayAction, setMatchplan, setPlan, setScoutRegion, setSeasonPlan, setSeasonTicketTerms, setSponsorPolicy, setStadiumOptions, setStaffLeave, setTermine, setTicketPrices, setTraining, setYouthKeep, signYouth, startRetrain, submitOffer, tempUp, toggleImportRelease, toggleScoutLeague, toggleWatch, updateSearch, withdrawOffer, clubOf, offerCoop, answerCoop, sendOnLoan, recallLoan, mothballVenue, reopenVenue, mothballAcademy, reopenAcademy, emergencyRelease, crisisWaiver, savingsProgram, leadLog, contractedTo,
-} from '@ehm/core';
+  acceptOffer, addSearch, answerAgent, answerCampEvent, answerPress, answerReview, answerTalk, askBacker, bookCamp, cancelRetrain, chooseCaptain, choosePackage, coachPlans, coachPlanTests, coachTalks, countFanVote, coverLineup, extendStaff, extendUp, hireStaff, honorFarewell, lastChance, markDevReportSeen, markMagazine, markReportsSeen, markSiteNotice, markTerminSeen, markTryoutSeen, moveSearch, negotiateBoard, negotiateOffer, offerTermination, orderBuild, orderVenueBuild, playTest, poachTalent, prepareMatchday, presentJersey, readAwayPost, rejectOffer, releaseStaff, releaseYouth, removeSearch, removeTest, resetPlansToCoach, resolveApproach, resolvePending, resolveSite, runAuction, scheduleTest, sellSeasonTickets, sendDown, setActionSponsor, setBreadth, setBusiness, setCateringMode, setEquipment, setFocus, setGroupPlan, setHelpers, setHousing, setInjuryPlay, setMatchdayAction, setMatchplan, setPlan, setScoutRegion, setSeasonPlan, setSeasonTicketTerms, setSponsorPolicy, setStadiumOptions, setStaffLeave, setTermine, setTicketPrices, setTraining, setYouthKeep, signYouth, startRetrain, submitOffer, tempUp, toggleImportRelease, toggleScoutLeague, toggleWatch, updateSearch, withdrawOffer, clubOf, offerCoop, answerCoop, sendOnLoan, recallLoan, mothballVenue, reopenVenue, mothballAcademy, reopenAcademy, emergencyRelease, crisisWaiver, savingsProgram, leadLog, contractedTo, recommend } from '@ehm/core';
 import type { World } from '@ehm/schema';
-import { recommend } from './academy.ts';
 
 type Out = World | { world: World; error?: string };
 
@@ -45,7 +43,7 @@ const worldOnly = (fn: (w: World) => World) => Object.assign((w: World, _clubId:
 export const COMMANDS = {
   // ── Mannschaft und Woche
   prepareMatchday: worldOnly(prepareMatchday),
-  // K-18 Stufe 2: Kooperation und Förderlizenz (Prüfungen in core/coop.ts: eigener Spieler, Fenster, Regeln)
+  // K-18 Stufe 2: Kooperation und Förderlizenz (Prüfungen in core/youth/coop.ts: eigener Spieler, Fenster, Regeln)
   offerCoop, answerCoop, sendOnLoan, recallLoan,
   coverLineup, markMagazine, setMatchplan, setTraining, setInjuryPlay,
   hireStaff,
