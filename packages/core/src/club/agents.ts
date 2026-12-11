@@ -7,20 +7,20 @@
  * Jeder Anruf ist eine Entscheidung mit Frist (`AGENTS.DUE_DAYS`), danach abgesagt. Stellschrauben `config/agents.ts`.
  */
 import type { AgentCall, Club, Player, World } from '@ehm/schema';
-import { AGENTS } from './config/agents.ts';
-import { addDays, daysBetween, hash01, monthKey } from './base/calendar.ts';
-import { updateClub, clubOf, rosterCount } from './base/update.ts';
-import { book } from './base/ledger.ts';
-import { isHuman } from './base/managers.ts';
-import { addNews, myNews } from './base/news.ts';
-import { fmtK } from './base/format.ts';
-import { overall } from './base/ratings.ts';
-import { compOf, homeNation } from './base/leagues.ts';
-import { mondayOf } from './base/week.ts';
-import { scoutsOf } from './people/scouting.ts';
-import { availability, checkLimits, sign } from './market/offers.ts';
-import { standardTerms } from './market/ai.ts';
-import { marketSalary } from './market/valuation.ts';
+import { AGENTS } from '../config/agents.ts';
+import { addDays, daysBetween, hash01, monthKey } from '../base/calendar.ts';
+import { updateClub, clubOf, rosterCount } from '../base/update.ts';
+import { book } from '../base/ledger.ts';
+import { isHuman } from '../base/managers.ts';
+import { addNews, myNews } from '../base/news.ts';
+import { fmtK } from '../base/format.ts';
+import { overall } from '../base/ratings.ts';
+import { compOf, homeNation } from '../base/leagues.ts';
+import { mondayOf } from '../base/week.ts';
+import { scoutsOf } from '../people/scouting.ts';
+import { availability, checkLimits, sign } from '../market/offers.ts';
+import { standardTerms } from './marketAi.ts';
+import { marketSalary } from '../market/valuation.ts';
 
 export type GemTier = 'gem' | 'solid' | 'flop';
 

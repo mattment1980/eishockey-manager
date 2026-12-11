@@ -11,12 +11,12 @@
  */
 import type { BizLevel, Club, ClubBusiness, World } from '@ehm/schema';
 import { bizOf } from '../business/effects.ts';
-import { aiBusinessChoice } from '../business/ai.ts';
+import { aiBusinessChoice } from './businessAi.ts';
 import { salesPerSeason, marketingCost, fanCarePerSeason, mediaTeamCost, mediaOwnIncome, outletsMonth } from '../business/costs.ts';
 import { salesSeasonT, salesSingleT, salesBusinessT, marketingImageT, marketingShopT, marketingFanbaseT, fancareMoodT } from '../business/stages.ts';
 import { stance } from '../base/character.ts';
 import { estimate, knowledgeSd } from '../base/knowledge.ts';
-import { holderShare } from './stress.ts';
+import { holderShare } from '../lead/stress.ts';
 import { clubOf } from '../base/update.ts';
 import { expectedIncome } from '../finance/forecast.ts';
 import { withStartPrices, expectedShopSeason } from '../arena/stadium/planning.ts';

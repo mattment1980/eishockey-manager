@@ -4,9 +4,9 @@
  */
 import type { BizLevel, Club, ClubBusiness, World } from '@ehm/schema';
 import { AI_BUSINESS as A } from '../config/business.ts';
-import { bizOf } from './effects.ts';
+import { bizOf } from '../business/effects.ts';
 import { policyOf } from '../base/policy.ts';
-import { cityClassOf } from './geo.ts';
+import { cityClassOf } from '../business/geo.ts';
 
 const UP: Record<BizLevel, BizLevel> = { low: 'normal', normal: 'high', high: 'high' };
 

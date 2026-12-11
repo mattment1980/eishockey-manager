@@ -8,7 +8,7 @@ import { policyOf } from '../base/policy.ts';
 import type { World } from '@ehm/schema';
 import { SURPLUS_SPEND as S } from '../config/business.ts';
 import { seasonOutlook } from '../finance/budget.ts';
-import { aiVenueWishes } from '../venue/ai.ts';
+import { aiVenueWishes } from './venueAi.ts';
 import { orderVenueBuild } from '../arena/venue/build.ts';
 import { Rng } from '../base/rng.ts';
 import { updateClub, clubOf } from '../base/update.ts';

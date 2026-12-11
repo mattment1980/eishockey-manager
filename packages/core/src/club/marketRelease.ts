@@ -14,7 +14,7 @@ import { payFactorOf } from '../base/leagues.ts';
 import { overall } from '../base/ratings.ts';
 import { fmtK } from '../base/format.ts';
 import { contractCost, group } from '../base/marketLabels.ts';
-import { marketNews, refreshLineup } from './offers.ts';
+import { marketNews, refreshLineup } from '../market/offers.ts';
 import { probe } from '../base/labProbe.ts';
 import { payrollOf } from '../finance/forecast.ts';
 

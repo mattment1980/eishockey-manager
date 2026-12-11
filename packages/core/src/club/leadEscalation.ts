@@ -23,18 +23,18 @@ import { addNews, myNews } from '../base/news.ts';
 import { posGroup } from '../base/positions.ts';
 import { overall } from '../base/ratings.ts';
 import { contractCost } from '../base/marketLabels.ts';
-import { monthsLeft } from '../market/release.ts';
+import { monthsLeft } from './marketRelease.ts';
 import { refreshLineup } from '../market/offers.ts';
-import { terminationChance } from '../restructuring.ts';
-import { creditLineOf } from './stress.ts';
+import { terminationChance } from './restructuring.ts';
+import { creditLineOf } from '../lead/stress.ts';
 import { boardCharacter } from '../base/character.ts';
 import { mothballVenue, activeLevel } from '../arena/venue/mothball.ts';
 import { mothballAcademy } from '../academy/academy.ts';
 import { YOUNG } from '../config/young.ts';
 import { ROOMS } from '../config/venue.ts';
 import { levelOfClub } from '../base/leagues.ts';
-import { trustResetMonth } from './trust.ts';
-import { leadLog } from './log.ts';
+import { trustResetMonth } from '../lead/trust.ts';
+import { leadLog } from '../lead/log.ts';
 import { probe } from '../base/labProbe.ts';
 
 /** Anteil der Saison, der noch aussteht (August = ganze Saison, Juli = nichts) */

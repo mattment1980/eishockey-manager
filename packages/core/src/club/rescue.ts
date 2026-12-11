@@ -6,18 +6,18 @@
  *    Saisonende auf WAIVER_SHARE seines Gehalts (`contract.waiver`, wird zum Saisonwechsel zurückgegeben) und verliert etwas Moral.
  * Gilt für KI-Vereine automatisch; für den Manager als Eingabe (`askWaiver`) vorbereitet.
  */
-import { marketAge } from './base/u23.ts';
+import { marketAge } from '../base/u23.ts';
 import type { Club, World } from '@ehm/schema';
-import { AI_MONEY } from './config/economy.ts';
-import { seasonOutlook } from './finance/budget.ts';
-import { revenueOf } from './base/ledger.ts';
-import { aiBusinessChoice } from './business/ai.ts';
-import { hash01 } from './base/calendar.ts';
-import { ageOn } from './base/ratings.ts';
-import { clubOf, contractSquadOf } from './base/update.ts';
-import { addNews, myNews } from './base/news.ts';
-import { isHuman } from './base/managers.ts';
-import { fmtK } from './base/format.ts';
+import { AI_MONEY } from '../config/economy.ts';
+import { seasonOutlook } from '../finance/budget.ts';
+import { revenueOf } from '../base/ledger.ts';
+import { aiBusinessChoice } from './businessAi.ts';
+import { hash01 } from '../base/calendar.ts';
+import { ageOn } from '../base/ratings.ts';
+import { clubOf, contractSquadOf } from '../base/update.ts';
+import { addNews, myNews } from '../base/news.ts';
+import { isHuman } from '../base/managers.ts';
+import { fmtK } from '../base/format.ts';
 
 /** Reserve eines Vereins (Polster) in Euro */
 export const reserveOf = (club: Club) => revenueOf(club) * (AI_MONEY.RESERVE[club.profile] ?? 0.1);

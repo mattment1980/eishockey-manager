@@ -11,9 +11,9 @@
 import { clubOf } from './base/update.ts';
 import type { World } from '@ehm/schema';
 import { fixturesOfClub } from './base/leagues.ts';
-import { openReports } from './director.ts';
+import { openReports } from './club/director.ts';
 import { sitePending, openSiteNotices } from './arena/venue/site.ts';
-import { openAgentCalls, tryoutsEnding } from './agents.ts';
+import { openAgentCalls, tryoutsEnding } from './club/agents.ts';
 import { pendingCtx } from './eventWeek.ts';
 
 export interface OpenDecision {
