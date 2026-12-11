@@ -70,3 +70,7 @@ Langsamste Testdateien (11.12.): `k18stufe2` 24 s, `leagues` 21 s, `summer` 19 s
 | nach Schritt 7 | **940** | 940 | 732 | **0** |
 
 Mehr als die erwarteten 870–900, weil die Analyse jetzt auch Zugriffe der Tests über `await import('@ehm/core')` und `core.X` zählt (Tests 542 Namen). Wächter in `tests/architektur.test.ts`.
+
+### Würfeltabelle (Schritt 8)
+
+`pnpm simlab eichen` nach Block C (606d325) und zum Vergleich auf dem Stand direkt vor Block C (de3e6fa): `levels` (Koeffizienten und Verteilungen), `spieleJeLiga`, `welten`, `start`, `tag` **exakt gleich** – Block C ändert das Spiel nicht. Gegenüber der alten Tabelle (Stempel 3ac6b21) weichen beide ab (Liga 1 Koeffizienten 0,098 / 0,729 / 2,33 → 0,081 / 0,698 / 3,38); Ursache sind die Verhaltensänderungen vor Block C mit neuer Fingerabdruck-Basis: K-18 Stufe 1 (ea0dd12), P-21 (c412dcf), B-15 (6c3e2aa). Neue Tabelle übernommen (Engine-Stand c848f9cf9f).
