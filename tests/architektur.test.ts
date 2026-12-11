@@ -1,9 +1,11 @@
-/** Tests: Aufbau von packages/core (X-11) – keine Import-Kreise, Eingaben als core-Befehle */
+/** Tests: Aufbau von packages/core (X-11, P-10 C) – Schichten der 20 Bereiche, keine Import-Kreise, Eingaben als core-Befehle */
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 import { setInjuryPlay, setScoutRegion, setMatchplan } from '@ehm/core';
 import { human60 } from './fixtures.ts';
+import { pruefeCore, BEREICHE, CORE } from './architektur-regeln.ts';
+import { oeffentlicheNamen, aussenGenutzt, tiefeImporte } from './aussenwirkung.ts';
 
 const ROOT = new URL('../packages/core/src/', import.meta.url).pathname;
 const files = (d: string): string[] => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? files(join(d, f)) : f.endsWith('.ts') ? [join(d, f)] : []));
@@ -51,4 +53,45 @@ describe('Aufbau von core', () => {
     expect(x.clubs[1]).toBe(w.clubs[1]);
     expect(setMatchplan(w, null, plan)).toEqual(w);
   });
+});
+
+describe('Schichten der Bereiche (P-10 C)', () => {
+  const zeigen = (v: ReturnType<typeof pruefeCore>) => v.map((x) => `[Regel ${x.regel}] ${x.datei} – ${x.text}`);
+
+  it('Regeln 1–8 ohne Ausnahme: Import nur nach unten, zwischen Bereichen über index.ts, content/config neutral, nur Deklarationen auf Modulebene', () => {
+    expect(BEREICHE).toHaveLength(20);
+    expect(zeigen(pruefeCore())).toEqual([]);
+  }, 60_000);
+
+  const rng = readFileSync(join(CORE, 'base/rng.ts'), 'utf8');
+  it('Probe 1: Import nach oben wird erkannt', () => {
+    const v = pruefeCore({ 'base/rng.ts': `${rng}\nimport { payrollOf } from '../finance/index.ts';\nexport const probe = payrollOf;\n` });
+    expect(v.some((x) => x.regel === 1 && x.text.startsWith('base → finance: payrollOf'))).toBe(true);
+  }, 60_000);
+
+  it('Probe 2: Weiterleitung quer über eine index.ts – es zählt der Bereich der Deklaration', () => {
+    const idx = readFileSync(join(CORE, 'competition/index.ts'), 'utf8');
+    const v = pruefeCore({
+      'competition/index.ts': `${idx}export { beginSeason } from '../flow/economy.ts';\n`,
+      'base/rng.ts': `${rng}\nimport { beginSeason } from '../competition/index.ts';\nexport const probe = beginSeason;\n`,
+    });
+    expect(v.some((x) => x.regel === 3 && x.datei.startsWith('competition/index.ts'))).toBe(true);
+    expect(v.some((x) => x.regel === 1 && x.datei.startsWith('base/rng.ts') && x.text.startsWith('base → flow: beginSeason'))).toBe(true);
+  }, 60_000);
+
+  it('Probe 3: reiner Typ-Import nach oben wird erkannt', () => {
+    const v = pruefeCore({ 'base/rng.ts': `${rng}\nimport type { ForecastMonth } from '../finance/index.ts';\nexport type Probe = ForecastMonth;\n` });
+    expect(v.some((x) => x.regel === 1 && x.text.startsWith('base → finance: ForecastMonth'))).toBe(true);
+  }, 60_000);
+});
+
+describe('Außenwirkung von core (P-10 C)', () => {
+  it('Regel 10: data, sim, Oberfläche, Tests und Skripte importieren nur @ehm/core', () => {
+    expect(tiefeImporte()).toEqual([]);
+  }, 120_000);
+
+  it('Wächter: öffentlich ist genau, was außerhalb von core genutzt wird', () => {
+    const genutzt = aussenGenutzt();
+    expect([...oeffentlicheNamen().keys()].filter((n) => !genutzt.has(n)), 'öffentlicher Name ohne Nutzer außerhalb von core – aus core/src/index.ts bzw. dem Bereichs-Index nehmen').toEqual([]);
+  }, 120_000);
 });

@@ -1,6 +1,6 @@
 /**
  * Stellschrauben: Sponsoring.
- * Genutzt in: sponsors/catalog.ts.
+ * Genutzt in: marketing/sponsors/catalog.ts.
  * Prüfen nach Änderung: pnpm check:params sponsors (zusätzlich: pnpm simlab --welten 3 --saisons 4 --spiele wuerfel).
  * Reine Parameteränderung → eine Zeile im CHANGELOG.md (alter → neuer Wert, Anlass, Kennzahl).
  */

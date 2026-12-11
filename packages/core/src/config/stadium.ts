@@ -1,6 +1,6 @@
 /**
  * Stellschrauben: Stadionbetrieb und Zuschauer.
- * Genutzt in: stadium/constants.ts.
+ * Genutzt in: arena/stadium/constants.ts.
  * Prüfen nach Änderung: pnpm check:params stadium (zusätzlich: pnpm simlab --welten 3 --saisons 4 --spiele wuerfel (Auslastung ≈ 75–80 %, Heimvorteil Ø ≈ 0,04)).
  * Reine Parameteränderung → eine Zeile im CHANGELOG.md (alter → neuer Wert, Anlass, Kennzahl).
  */
@@ -80,7 +80,7 @@ export const ST = {
 };
 
 /**
- * Nachfragefaktoren je Heimspiel (stadium/demand.ts): Anteile, die auf die Grundnachfrage aufgeschlagen werden
+ * Nachfragefaktoren je Heimspiel (arena/stadium/demand.ts): Anteile, die auf die Grundnachfrage aufgeschlagen werden
  * (0,18 = +18 %). Prüfen: pnpm simlab (Zielkennzahl Auslastung).
  */
 export const DEMAND = {
@@ -200,7 +200,7 @@ export const FANS = {
 };
 
 /**
- * Feinheiten der Zuschauerberechnung (stadium/demand.ts), X-14 (02.12.2026): vorher als feste Zahlen im Code, Werte unverändert.
+ * Feinheiten der Zuschauerberechnung (arena/stadium/demand.ts), X-14 (02.12.2026): vorher als feste Zahlen im Code, Werte unverändert.
  * Prüfen nach Änderung: pnpm check:params stadium.
  */
 /**

@@ -1,8 +1,8 @@
 /** Tests: B-13 Eskalationsstufe – Aufbaujahr (Plan unter der Untergrenze, ändert E41) und Hochrechnung nach dem Ausscheiden (B1) */
+import { postseasonOver, postseasonReached } from '@ehm/core';
 import { describe, it, expect } from 'vitest';
 import type { Competition, Series, World } from '@ehm/schema';
 import * as core from '@ehm/core';
-import { postseasonOver, postseasonReached } from '../packages/core/src/postseason.ts';
 import { world } from './helpers.ts';
 
 const ai = world.clubs.find((c) => c.matchplan && c.controller.type === 'ai' && c.lead)!;

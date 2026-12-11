@@ -1,0 +1,11 @@
+/** Bereich `people`: was andere Bereiche und die Außenseite (@ehm/core) brauchen. Importe zwischen Bereichen nur hierüber, innerhalb direkt. (P-10 C) */
+export {
+  type AttrView, CATEGORY, type PlayerView, REGIONS, REGION_LABEL, type Region, aiPerceived, directorOf, estimateOf,
+  formatView, initScouting, knownOwn, levelOf, playerView, regionOf, scoutsOf, seenPotential, toggleScoutLeague,
+  updateScouting,
+} from './scouting.ts';
+export { businessManager, sponsorManager, sponsorWork } from './sponsorPeople.ts';
+export {
+  ROLE_MAIN, STAFF_ROLE_LABEL, aiMoneyTight, askingSalary, expiringStaff, extendStaff, extendStaffContracts, hireStaff,
+  releaseStaff, setStaffLeave, severance, staffDemand, staffLevel, staffQualityFor, staffSalary,
+} from './staff.ts';

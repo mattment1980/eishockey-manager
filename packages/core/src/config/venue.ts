@@ -1,6 +1,6 @@
 /**
  * Stellschrauben: Halle & Ausbau (S-02a, Entscheidung Matthias 03.12.2026, Projekt `stadionausbau.md`).
- * Genutzt in: venue/*.ts, costs.ts, stadium/demand.ts, marketValue.ts.
+ * Genutzt in: venue/*.ts, costs.ts, arena/stadium/demand.ts, marketValue.ts.
  * Prüfen nach Änderung: pnpm check:params venue (zusätzlich: pnpm simlab --welten 3 --saisons 4 --spiele wuerfel).
  * Reine Parameteränderung → eine Zeile im CHANGELOG.md (alter → neuer Wert, Anlass, Kennzahl).
  *

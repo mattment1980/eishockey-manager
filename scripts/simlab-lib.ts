@@ -26,7 +26,7 @@ function hashFiles(dirsOrFiles: string[]): string {
 export const codeStand = () => hashFiles(['packages/core/src', 'packages/data/src', 'packages/schema/src', 'packages/sim/src']);
 
 /** Stand der Engine: alles, was ein einzelnes Spiel bestimmt (für die Würfeltabelle) */
-export const engineStand = () => hashFiles(['packages/core/src/engine', 'packages/core/src/ratings.ts', 'packages/core/src/lineup.ts', 'packages/core/src/config/engine.ts']);
+export const engineStand = () => hashFiles(['packages/core/src/engine', 'packages/core/src/base/ratings.ts', 'packages/core/src/lineup/lineup.ts', 'packages/core/src/config/engine.ts']);
 
 export function commitLabel(): string {
   try {

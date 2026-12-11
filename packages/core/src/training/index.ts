@@ -1,0 +1,25 @@
+/** Bereich `training`: was andere Bereiche und die Außenseite (@ehm/core) brauchen. Importe zwischen Bereichen nur hierüber, innerhalb direkt. (P-10 C) */
+export {
+  CAMPS, answerCampEvent, bookCamp, campAutoBook, campBlocked, campCost, campDaysInWeek, campDef, campDefaults,
+  campEventView, campWindow, inCamp, startCamp,
+} from './camp.ts';
+export { fitnessLabel, formLabel, recoverFitness, updateCondition } from './condition.ts';
+export {
+  type DevFactors, aboveLeagueCap, attrChange, buildTestDay, devCapOfClub, devFactors, developMonths, developSummer,
+  developSummerPart, developSummerStep, ovrChange, resetDevRef, seedDevRef, summerDrive, talentSpeed,
+} from './development.ts';
+export {
+  coverInjuries, coverLineup, coverPlan, gameInjuries, healInjuries, injuredCount, injuryLabel, lineupIssues, lineupStuck,
+  makeInjury, matchReady, medicalFactors, prognosisText, serveSuspensions, withInjury,
+} from './injuries.ts';
+export { rolePerf } from './seasonScore.ts';
+export {
+  PLANS, PLAN_GROUPS, type PlanGroup, applyVacationMorale, cancelRetrain, coachPlans, isRestPlan, overallAt, planById,
+  planOf, plansFor, progressRetrain, resetPlansToCoach, retrainMonthsLeft, retrainOptions, retrainPace, setGroupPlan,
+  setPlan, startRetrain, suggestPlan, suggestTraining,
+} from './summerPlans.ts';
+export {
+  AUTO_PICK, FOCUS, INTENSITIES, INTENSITY, TRAINING_FOCUS_ORDER, type WeekStatus, clearTrainingLog, coachPlan,
+  individualFor, loadLabel, nextMatchDate, nextTrainingWeek, recoveryFactor, rosterAverages, runTraining, trainingDev,
+  weekEffect, weekStatus,
+} from './training.ts';

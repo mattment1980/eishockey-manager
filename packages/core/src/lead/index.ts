@@ -1,13 +1,14 @@
-/** P-09 KI-Vereinsführung (Konzept K-14): Charakter, Stresstest und Korridor, Saisonziel, Eskalation, Kaderplanung, Vertrauen, Wissen, Investitionen */
-export * from './character.ts';
-export * from './stress.ts';
-export * from './goal.ts';
-export * from './escalation.ts';
-export * from './squad.ts';
-export * from './points.ts';
-export * from './trust.ts';
-export * from './knowledge.ts';
-export * from './value.ts';
-export * from './invest.ts';
-export * from './view.ts';
-export * from './log.ts';
+/** Bereich `lead`: was andere Bereiche und die Außenseite (@ehm/core) brauchen. Importe zwischen Bereichen nur hierüber, innerhalb direkt. (P-10 C) */
+export {
+  type BackerAction, aiBackerMonth, askBacker, backerOptions, backerSeason, corpTrustCost, hasPatron, patronGrant,
+  patronLimits, patronMoodLabel, patronWealth, patronWealthLabel,
+} from './backers.ts';
+export { bestRanks, finalGoals } from './goal.ts';
+export { LEAD_FEED_EVENTS, leadLog } from './log.ts';
+export {
+  GUIDE_LABEL, type Guide, contractYears, deriveGuide, groupRoom, inReach, longOut, payFactor, planDates, prePlanning,
+  requestRoom, squadTarget, wantsRelegationClause,
+} from './squad.ts';
+export { creditLineOf, holderShare, newcomerLead, stressTest, structuralRisk } from './stress.ts';
+export { TASK_LABEL, initialClaims, leadReview, taskMet, trustResetMonth } from './trust.ts';
+export { horizonValue } from './value.ts';

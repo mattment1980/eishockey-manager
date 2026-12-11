@@ -18,7 +18,7 @@ Stand: 27.11.2026
 | Anstoss 3 | Privatleben der Spieler als Ereignisse |
 | Echte Vereine | Business-Spieltag, Autogrammstunde, Kindertag, Fanclub-Sternfahrt |
 
-## Aufbau (`packages/core/src/events.ts`, `eventCatalog.ts`)
+## Aufbau (`packages/core/src/effects/events.ts`, `eventCatalog.ts`)
 
 **Neues Event anlegen:** einen Eintrag in `TERMIN_LIST` oder `RANDOM_LIST` (`eventCatalog.ts`) ergänzen. Mehr ist nicht nötig.
 
@@ -56,7 +56,7 @@ Stand: 27.11.2026
 
 ## Ablauf
 
-1. **Wochenstart (`startWeek`):**
+1. **Wochenstart (Tagesablauf `matchday.ts`, `runWeekEvents` in `eventWeek.ts`):**
    - Das Training läuft mit 3 Einheiten minus der Zahl der Termine.
    - Danach werden die Termine ausgewertet (`runWeekEvents`).
    - Mit etwas Glück kommt ein Zufallsereignis: frühestens 12 Tage nach dem letzten, sicher nach 24 Tagen, dazwischen mit 40 % je Woche.

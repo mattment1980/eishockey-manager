@@ -1,108 +1,188 @@
-export * from './rng.ts';
-export * from './ratings.ts';
-export * from './lineup.ts';
-export * from './u23.ts';
-export * from './lineupRules.ts';
-export * from './youthStandard.ts';
-export * from './planStrength.ts';
-export { YOUNG } from './config/young.ts';
-export { feeAmount, feeDue, feeFor, chargeFee } from './market/trainingFee.ts';
-export * from './coop.ts';
-export * from './loanStats.ts';
-export * from './academyYield.ts';
-export * from './youthFund.ts';
-export * from './labProbe.ts';
-export * from './season.ts';
-export * from './engine/types.ts';
-export { simulateMatch } from './engine/match.ts';
-export { emptyTeamStats } from './engine/state.ts';
-export * from './policy.ts';
-export { C as ENGINE_CONSTANTS } from './config/engine.ts';
-export * from './competition.ts';
-export * from './calendar.ts';
-export * from './faces.ts';
-export * from './academy.ts';
-export * from './youthLeague.ts';
-export * from './youthPoach.ts';
-export * from './economy.ts';
-export * from './rescue.ts';
-export { revenueOf, moneyScale, sumDetails, subLabel, SUB_LABEL, splitAmount, type LedgerSub } from './ledger.ts';
-export * from './scouting.ts';
-export * from './market/index.ts';
-export * from './coaching.ts';
-export * from './chemistry.ts';
-export * from './condition.ts';
-export * from './familiarity.ts';
-export * from './offseason.ts';
-export * from './standings.ts';
-export * from './matchday.ts';
-export * from './summerState.ts';
-export * from './decisions.ts';
-export * from './development.ts';
-export * from './youth.ts';
-export * from './board.ts';
-export * from './phaseReports.ts';
-export * from './training.ts';
-export * from './history.ts';
-export * from './staff.ts';
-export * from './injuries.ts';
-export * from './events.ts';
-export * from './eventCatalog.ts';
-export * from './feed.ts';
-export * from './summerEcho.ts';
-export * from './sponsors/index.ts';
-export * from './stadium/index.ts';
-export * from './venue/index.ts';
-export * from './business/index.ts';
-export * from './exitTalks.ts';
-export * from './seasonScore.ts';
-export * from './director.ts';
-export * from './testGames.ts';
-export * from './awards.ts';
-export * from './boardMeeting.ts';
-export * from './mediaDay.ts';
-export * from './camp.ts';
-export * from './summerPlans.ts';
-export * from './combine.ts';
-export * from './preview.ts';
-export * from './positions.ts';
-export * from './news.ts';
-export * from './format.ts';
-export * from './managers.ts';
-export * from './commentary/index.ts';
-export * from './leagues.ts';
-export * from './threeStars.ts';
-export * from './grades.ts';
-export * from './matchPreview.ts';
-export * from './budget.ts';
-export * from './restructuring.ts';
-export * from './licence.ts';
-export * from './marketValue.ts';
-export * from './promotion.ts';
-export * from './update.ts';
-export * from './commands.ts';
-export * from './fans.ts';
-export * from './backers.ts';
-export * from './costs.ts';
-export { NEWS_TOPIC, NEWS_GROUP, type NewsGroup } from './config/news.ts';
-export { SHORTAGE, SUMMER } from './config/season.ts';
-export { FREE_AGENTS, HOMEGROWN_DISCOUNT } from './config/market.ts';
+/**
+ * @ehm/core – öffentliche Namen der Spiellogik: genau das, was außerhalb von core genutzt wird (data, sim, Oberfläche, Tests, Skripte).
+ * Je Bereich ein benannter Export aus dessen index.ts; Stellschrauben als CONFIG und einzelne Namen aus config/, Daten aus content/.
+ * Wächter: tests/architektur.test.ts (kein öffentlicher Name ohne Nutzer außerhalb, kein tiefer Import). (P-10 C)
+ */
+export {
+  CATEGORY_HINT, CATEGORY_LABEL, EXPENSE, FACES, INCOME, LEGACY_FACES, type LedgerCategory, MIN_STAFF_ROLES,
+  type MatchEvent, type MatchInput, type MatchResult, PERK_LABEL, PROBE, PROMISE_LABEL, type PlayerGameStats,
+  type ProbeEntry, ROLE_LABEL, type ReplayIce, type ReplayStep, Rng, type Side, type TeamInput, addDays, addNews, ageClass,
+  ageOn, aiPriceStrategy, awayMin, boardCharacter, cateringLevelOf, checkDressed, checkPlan, clamp, clubOf, compOf,
+  compOfLeague, contractCost, contractSquadOf, contractedTo, daysBetween, dedupeFaces, dedupeRosterFaces, defenseRating,
+  dressedSkaterIds, dropsOutNext, effectiveRating, emptyTeamStats, ensureJerseyNumbers, estimate, faceOf, finalPlaceOf,
+  fixturesOfClub, fmtK, fmtNum, formatDate, formatMonth, freeFace, gamesInWeek, groupOf, hash01, homeNation, humanClub,
+  humanClubIds, humanComp, humanLeague, importSurplus, injuryStatus, isAvailable, isDefenseman, isHuman, kioskAllows,
+  knowledgeSd, leagueFor, leagueMoves, leagueOfClub, leagueShort, leaguesByLevel, leaguesOfLevel, levelOfClub, marketAge,
+  mergeTable, mondayOf, moneyScale, monthKey, newFace, nextLeagueOf, offenseRating, onOrAfter, overall, partnerShare,
+  patienceLabel, payFactorOf, perkCost, playClubId, playerIndex, policyOf, posGroup, positionFit, probe, profileGoalie,
+  profileSkater, revenueOf, riskLabel, roomLevel, rosterCount, rosterOf, rulesOf, rulesOfFor, rulesOfLeague, seasonAge,
+  seasonLabel, seasonOfDate, seasonRunning, setComp, setSummer, slotFit, slotRating, squadOf, staffOfClub, stance,
+  subLabel, summerClubs, summerOf, talentStars, terminCostsUnit, threeLinesCost, toDisplay, toDisplay1,
+  toggleImportRelease, trainingDays, unitsDropped, updateClub, updatePlayer, weekDays, youngClass,
+} from './base/index.ts';
+export {
+  type FormCode, type TeamSeasonStats, fixturesOfDay, lastResults, nextFixtureOf, phasedByLevel, postseasonOver,
+  postseasonReached, regularDays, regularTable, regularTableOf, roundRobinSchedule, stageLabel, stageName, standings,
+  teamSeasonStats,
+} from './competition/index.ts';
+export {
+  type AttrView, CATEGORY, type PlayerView, REGIONS, REGION_LABEL, ROLE_MAIN, type Region, STAFF_ROLE_LABEL, aiMoneyTight,
+  aiPerceived, askingSalary, businessManager, directorOf, expiringStaff, extendStaff, extendStaffContracts, formatView,
+  hireStaff, initScouting, knownOwn, levelOf, playerView, regionOf, releaseStaff, scoutsOf, seenPotential, setStaffLeave,
+  severance, sponsorWork, staffDemand, staffLevel, staffQualityFor, staffSalary, toggleScoutLeague, updateScouting,
+} from './people/index.ts';
+export {
+  BIZ_LEVEL_LABEL, CITY_SHOP_LABEL, DEPT_LABEL, KIT_LABEL, MEDIA_LABEL, ONLINE_SHOP_LABEL, TRAVEL_LABEL, adminPerSeason,
+  airKm, bizOf, businessImage, cityClassOf, equipmentInjury, expectedTravel, fanCarePerSeason, fanMoodShift, gmAmp,
+  incidentChance, keeperAmp, marketingCost, marketingFanbase, mediaOwnIncome, mediaTeamCost, officeCostT, priceAnger,
+  salesPerSeason, salesSeason, salesSeasonT, securityAfterGame, securityCost, tripOf,
+} from './business/index.ts';
+export {
+  type ApproachChoice, BREADTH_LABEL, type BuildKind, CENTER_LABEL, EQUIPMENT_LABEL, FOCUS_LABEL, HOUSING_LABEL,
+  type PoachOffer, RINK_LABEL, TEAM_LABEL, YOUTH_NOTE_IDS, academyCost, academyDegree, academyDormant, academyIndices,
+  academyReopenFee, basisStrength, basisYear, belowYouthLicence, boardingPlaces, buildReady, buildYouthLeagues,
+  canOfferHousing, checkPromises, coachOf, decideDueApproaches, dropoutChance, ensureBasisLeagues, exceptionalChance,
+  expireTempUps, extendUp, fillStrength, finishBuilds, finishYouthSeason, focusBlend, focusShare, helperFactor,
+  helpersNeeded, indexLabel, initBasis, loanPerYear, meetsStandard, mothballAcademy, nextBuild, nextYouthTeam, noteYouth,
+  orderBuild, pendingApproach, playYouthRounds, poachChance, poachTalent, poolPerYear, realStars, reopenAcademy,
+  resetTried, resolveApproach, rollApproaches, seedTiers, sendDown, setBreadth, setEquipment, setFocus, setHelpers,
+  setHousing, setYouthKeep, sortRows, standardGraceRunning, standardItems, standardLevelOf, standardPenalty, talentIndex,
+  teamDevFactor, tempUp, topTalents, trainingFee, u15Bonus, upCount, updateReputation, youthAge, youthBelowMinimum,
+  youthCoaches, youthFundSettlement, youthLeagueName, youthLeagueOf, youthMinimum, youthPlayers, youthRoundDate,
+  youthScouts, youthStars, youthTarget, youthWorkStars,
+} from './academy/index.ts';
+export {
+  D_SLOTS, F_SLOTS, RULE_TEMPLATES, TACTIC_KEY_LABEL, applyShortage, autoMatchplan, bestStrength, captainOf, chooseCaptain,
+  climateIssues, coachingCapacity, describeAction, describeCondition, familiarityLabel, familiarityValue, hasTrait,
+  isFillTemp, isImport, isTemp, lineupOptions, pairKey, planCheck, pruneChemistry, ruleStrength, sanitizePlan,
+  seedChemistry, seedFamiliarity, slotsOption, tacticValueLabel, teamClimate, teamFamiliarity, teamStrength, unitChemistry,
+  updateAfterGames, youngOption,
+} from './lineup/index.ts';
+export { simulateMatch } from './engine/index.ts';
+export {
+  type Cond, type EventCategory, HOOKS, MOOD_LABEL, type OutcomeSpec, type Pick, RANDOM_EVENTS, SPONSOR_LABEL, TERMINE,
+  type TerminDef, type TextSpec, applyEffects, eventCtx, randomDef, terminBlocked, terminDef, terminSlots, wear,
+} from './effects/index.ts';
+export {
+  AUTO_PICK, CAMPS, type DevFactors, FOCUS, INTENSITIES, INTENSITY, PLANS, PLAN_GROUPS, type PlanGroup,
+  TRAINING_FOCUS_ORDER, type WeekStatus, aboveLeagueCap, answerCampEvent, applyVacationMorale, attrChange, bookCamp,
+  buildTestDay, campAutoBook, campBlocked, campCost, campDaysInWeek, campDef, campDefaults, campEventView, campWindow,
+  cancelRetrain, clearTrainingLog, coachPlan, coachPlans, coverInjuries, coverLineup, coverPlan, devCapOfClub, devFactors,
+  developSummer, developSummerPart, developSummerStep, fitnessLabel, formLabel, healInjuries, inCamp, individualFor,
+  injuredCount, injuryLabel, isRestPlan, lineupIssues, lineupStuck, loadLabel, makeInjury, medicalFactors, nextMatchDate,
+  nextTrainingWeek, overallAt, ovrChange, planById, planOf, plansFor, prognosisText, progressRetrain, recoverFitness,
+  recoveryFactor, resetDevRef, resetPlansToCoach, retrainMonthsLeft, retrainOptions, retrainPace, rosterAverages,
+  runTraining, seedDevRef, setGroupPlan, setPlan, startCamp, startRetrain, suggestPlan, suggestTraining, summerDrive,
+  talentSpeed, trainingDev, updateCondition, weekEffect, weekStatus, withInjury,
+} from './training/index.ts';
+export {
+  BANDS, FAMILIES, type OfferResponse, afterSigning, availability, chargeFee, checkLimits, clauseValue, countingShare,
+  credibilityOf, expectedRole, expectedSalary, familyOf, feeAmount, feeDue, feeFor, fillsNeed, firstTalkUntil,
+  fourthLineLevel, homegrownDiscount, initSalaryPrices, leagueOutlook, longInjured, marketInfo, marketPlayers, marketPrice,
+  marketSalary, nextPrices, offerUtility, priceAt, recordDeal, recordOffer, refreshLineup, relegationAgeFactor,
+  salaryMarketMonth, salaryOn, segKey, segmentOf, sign, slotAlternative, slotValue, strengthPayFactor, strengthRanking,
+  submitOffer, successBonusValue, successChance, withdrawOffer, youngNeed,
+} from './market/index.ts';
+export {
+  BONUS_LABEL, CITY_CLASS_TEXT, FAN_SEGMENTS, FAN_SEGMENT_LABEL, FAN_SEGMENT_TEXT, SLOT, SLOT_ORDER, TYPE, acceptOffer,
+  activeDeals, creditSponsorTermin, dealOf, ensureSponsors, fanLoyalty, fansOf, locationFactor, loyaltyAfterSeason,
+  loyaltyLabel, loyaltyText, makeOffer, marketRating, marketValue, negotiateOffer, offerValue, openSponsorTermine,
+  openTerminDeals, rejectOffer, renewalFactor, sponsorAnnual, sponsorKickoff, sponsorRelegation, sponsorSummer,
+} from './marketing/index.ts';
+export {
+  ACTIONS, ACTION_HOOKS, ATMOSPHERE_LABEL, COMFORT_HINT, COMFORT_LABEL, FACILITY_HINT, FACILITY_LABEL, type Funding,
+  type GameForecast, KIND_LABEL, LEVEL_LABEL, type MothballKey, OWNERSHIP_HINT, OWNERSHIP_LABEL, SIDES, SIDE_LABEL,
+  SITE_EVENTS, STAND_LABEL, TIERS, type VenueOption, actionBlocked, actionDef, actionFor, aiRoomsOnLeagueChange,
+  aiUpgradeFacility, annuity, attendanceOutlook, attendanceStats, baseDemand, baseDemandOf, blockLabel, buildAt,
+  cateringMode, cateringOf, cateringSwitchNow, changePrices, closedShare, dormantLevels, ensureStadium, ensureVenue,
+  expectedHomeGame, expectedShopSeason, fanBaseChange, fanBaseline, fansChange, finishVenueBuilds, groundbreakingDate,
+  hasGroundbreaking, homeGameForecast, layoutBlocks, learnPlanUplift, licenceFine, licenceGrace, loanRates, logeIncome,
+  markSiteNotice, mothballKeys, mothballVenue, openSeats, openSiteNotices, orderVenueBuild, priceDemandFactor, pricesOf,
+  refPrices, reopenFee, reopenVenue, resolveSite, roundPrice, seasonTicketOffer, seatsOf, sellSeasonTickets,
+  setCateringMode, setSeasonTicketTerms, siteDay, sitePending, siteProgress, stadiumSignals, startFanBase, totalSeats,
+  venueOptions, venueRental, venueShortfalls, venueUpkeep,
+} from './arena/index.ts';
+export {
+  type BackerAction, GUIDE_LABEL, LEAD_FEED_EVENTS, TASK_LABEL, askBacker, backerOptions, contractYears, corpTrustCost,
+  creditLineOf, deriveGuide, finalGoals, groupRoom, hasPatron, horizonValue, initialClaims, leadLog, leadReview,
+  newcomerLead, patronLimits, patronMoodLabel, patronWealth, patronWealthLabel, payFactor, requestRoom, squadTarget,
+  structuralRisk, taskMet, trustResetMonth,
+} from './lead/index.ts';
+export {
+  ASSUMPTION_LABEL, DEFAULT_ASSUMPTIONS, GOAL_LABEL, type PlanAssumptions, arenaPerGame, budgetOverview, creditLine,
+  defaultAssumptions, equipmentPerSeason, expectedFrameNext, expectedIncome, expectedOtherCosts, fixedMonth,
+  liquidityForecast, nextSeasonOutlook, payrollOf, restructureTargetPlanned, seasonCalc, seasonEndDebt, setSeasonPlan,
+} from './finance/index.ts';
+export {
+  GOALS, GOAL_TEXT, applyBoardMeeting, applySeasonReviews, boardDefaults, boardPackages, checkDropOut, checkUltimatum,
+  choosePackage, lastChance, negotiateBoard, openBoardMeeting, seasonReview,
+} from './board/index.ts';
+export {
+  type CombineRow, DISCIPLINES, type Discipline, academyYield, aiAssignLoans, aiCoopRound, aiYouthDecisions, answerCoop,
+  combineDelta, combineLeaders, combineRiser, combineRows, coopDown, coopSeasonChange, coopUp, coopValueForPartner,
+  coopWindowOpen, disciplineFor, endLoansAtSeasonEnd, loanDay, loanEligible, loanProblem, loanedIn, loanedOut,
+  longOutYoung, offerCoop, partnerProblem, recallFreeUntil, recallLoan, recallProblem, releaseRemainingYouth, releaseYouth,
+  runCombine, sendOnLoan, signYouth, talentReport, trackLoans, youthOf,
+} from './youth/index.ts';
+export {
+  OFFSEASON_PHASES, TOPICS, allStarTeam, answerReview, answerTalk, applyAwardsMorale, applyTalkMorale, archiveSeason,
+  auctionCandidates, clubHonors, coachTalks, countFanVote, departures, fanVoteNominees, honorFarewell, kickoffReport,
+  licenceCheck, openExitTalks, phaseDate, promotionOrder, reviewLicences, reviewTopicDef, reviewView, runAuction,
+  seasonAwards, summerReport, talkDone, talkDrive, talkView, talksReport, topicDef, trainingCamp, trainingReport,
+  transferReport, vacation, yearbook,
+} from './season/index.ts';
+export {
+  CATALOG, type CommentaryContext, FEED_IMAGE_POOLS, FEED_POSTS, JERSEYS, MAGAZINE, type MatchPreview, Narrator,
+  type PreviewTeam, SUMMER_FEED_EVENTS, type SlowBeat, type Star, answerPress, avgGrade, columnistOf, commentaryContext,
+  fmtAvg, fmtGrade, friendlyContext, friendlyPreview, gradeMatch, gradesOf, magazineOf, matchPreview, mediaDefaults,
+  placeholders, presentJersey, pressQuestions, runFeed, seasonPreview, snapshotRosters, stadiumRubric, summerEcho,
+  threeStars, winningGoalScorer, withTempPlayers, youthRubric,
+} from './media/index.ts';
+export {
+  type GemTier, activeSearches, addAgentCall, addSearch, agentDay, aiBusinessChoice, aiInvest, aiRestructure,
+  aiVenueSummer, aiVenueWishes, answerAgent, askWaiver, calcSpread, checkContractPromises, crisisWaiver, directorReports,
+  directorWeek, emergencyRelease, forcedReleaseFee, investAdviceAll, leagueMean, markReportsSeen, markTryoutSeen,
+  marketAdvance, marketDay, marketTrendWords, matchesSearch, monthsLeft, moveSearch, offerTermination, openAgentCalls,
+  openReports, openRestructuring, payrollFor, perceivedDemand, releaseFee, releasePlayer, relegationDanger,
+  relegationRelease, removeSearch, reserveOf, restructureFailures, restructureStatus, savingsProgram, scoutingRound,
+  seasonPriceStep, stageOf, standardTerms, summerSwapRelease, terminationCandidates, terminationChance, tryoutFee,
+  tryoutsEnding, uncoveredNeeds, updateSearch,
+} from './club/index.ts';
+export {
+  type BusinessPatch, type MatchPlayer, type StadiumPatch, advanceDay, advanceDays, advanceToNextEvent, beginSeason,
+  beginSeasonFinances, closeMonth, closeMonthsBetween, coachPlanTests, haltCount, lineupQuestion, markDevReportSeen,
+  markMagazine, markTerminSeen, matchInputFor, nextMatchDay, openDecisions, pendingCtx, playDay, playDays, playDueTests,
+  playTest, prepareMatchday, readAwayPost, removeTest, resolvePending, runWeekEvents, scheduleTest, setActionSponsor,
+  setBusiness, setInjuryPlay, setMatchdayAction, setMatchplan, setScoutRegion, setSponsorPolicy, setStadiumOptions,
+  setTermine, setTicketPrices, setTraining, shortageFor, shortageYouth, testBlocked, testInput, testSlots,
+  ticketPricesLocked, toggleWatch, youngRuleFor,
+} from './flow/index.ts';
 export { AGENTS } from './config/agents.ts';
-export { SITE } from './config/venue.ts';
-export { CATCHMENT, FAN_POTENTIAL } from './config/stadium.ts';
+export { BOARD } from './config/board.ts';
+export { AI_BUSINESS, OPERATOR } from './config/business.ts';
+export { CAPTAIN_PICK } from './config/chemistry.ts';
+export { DEV, YOUTH } from './config/development.ts';
+export { AI_MONEY, BACKER, DEBT, MARKET_VALUE, PROMOTION } from './config/economy.ts';
+export { EVT } from './config/events.ts';
 export { GRADES } from './config/grades.ts';
-/** Alle Stellschrauben als Namensraum (Parameter-Labor, X-12) */
-export * from './lead/index.ts';
-export * as CONFIG from './config/index.ts';
-export { PROMOTION } from './config/economy.ts';
-export * from './shortage.ts';
-export * from './magazine/index.ts';
-export { MAGAZINE_CFG } from './config/magazine.ts';
-export { ACADEMY, YOUTH_LEAGUE, BASIS, YOUTH_FOCUS, YOUTH_TRAITS, POACH } from './config/youth.ts';
-export { VENUE, ROOMS } from './config/venue.ts';
-export { MAGAZINE_PARTS, COND_FIELDS } from './content/magazine/index.ts';
-export * from './agents.ts';
-export * from './faceFit.ts';
-export * from './playerTypes.ts';
+export { INJ } from './config/injuries.ts';
 export { K08 } from './config/k08.ts';
-export { ensureJerseyNumbers, jerseyWish } from './jersey.ts';
+export { SQUAD } from './config/lead.ts';
+export { FREE_AGENTS, HOMEGROWN_DISCOUNT, PERK_COST, ROLE_LIMIT, SALARY, SALARY_MARKET, STAFF_QUALITY, TARGET } from './config/market.ts';
+export { NEWS_GROUP, NEWS_TOPIC, type NewsGroup } from './config/news.ts';
+export { DIRECTOR } from './config/scouting.ts';
+export { SHORTAGE, SUMMER, TEST } from './config/season.ts';
+export { SPON, SPONSOR_WORK, SPON_LOYALTY } from './config/sponsors.ts';
+export { CATCHMENT, FAN_POTENTIAL, ST } from './config/stadium.ts';
+export { ROOMS, SITE, VENUE } from './config/venue.ts';
+export { YOUNG } from './config/young.ts';
+export { ACADEMY, BASIS, POACH, YOUTH_FOCUS, YOUTH_TRAITS } from './config/youth.ts';
+export { AKTIONEN_SPEC } from './content/events/aktionen.ts';
+export { CAMP_SPEC } from './content/events/camp.ts';
+export { GESPRAECHE_SPEC } from './content/events/gespraeche.ts';
+export { TERMINE_SPEC } from './content/events/termine.ts';
+export { ZUFALL_SPEC } from './content/events/zufall.ts';
+export { COND_FIELDS } from './content/magazine/format.ts';
+export { MAGAZINE_BLOCKS, MAGAZINE_PARTS } from './content/magazine/index.ts';
+export { C as ENGINE_CONSTANTS } from './config/engine.ts';
+export * as CONFIG from './config/index.ts';

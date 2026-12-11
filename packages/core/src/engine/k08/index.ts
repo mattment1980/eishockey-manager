@@ -1,5 +1,5 @@
 /** Engine K-08 (Zweikämpfe, Offensivpunkte, Spieluhr). Aufbau: team.ts (Mannschaft), game.ts (Ablauf), play.ts (Angriff, Schuss), record.ts (Aufzeichnung). */
-import type { MatchInput, MatchResult } from '../types.ts';
+import type { MatchInput, MatchResult } from '../../base/index.ts';
 import { Game } from './game.ts';
 
 export function simulateK08(input: MatchInput): MatchResult {

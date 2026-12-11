@@ -1,6 +1,6 @@
 /**
  * Social-Media-Feed (L-07): Menge, Mischung und Zahlen der Posts. Rein darstellend – nichts hier wirkt auf Werte.
- * Inhalte: core/src/content/feed/, Ablauf: core/src/feed.ts, Konzept: Claude-Projekt social-feed.md.
+ * Inhalte: core/src/content/feed/, Ablauf: core/src/media/feed.ts, Konzept: Claude-Projekt social-feed.md.
  */
 import type { FeedSender } from '@ehm/schema';
 
@@ -45,7 +45,7 @@ export const SOCIAL = {
   /** Halle (S-02a): Wahrscheinlichkeit eines Stadion-Posts je Heimspiel mit Signal, zweiter Post bei schlechtem Signal */
   STADIUM_CHANCE: 0.7,
   STADIUM_SECOND: 0.35,
-  /** Absender je Thema der Halle (venue/signals.ts) */
+  /** Absender je Thema der Halle (arena/venue/signals.ts) */
   STADIUM_FROM: {
     queue: ['fan', 'fan', 'ultra'], noQueue: ['fan'], soldOut: ['fan', 'fan', 'ultra'], empty: ['fan', 'ultra'], comfortLow: ['fan'], comfortHigh: ['fan'],
     building: ['fan'], built: ['fan', 'fan', 'sponsor'], lockerBad: ['player'], lockerGood: ['player'], roomsTop: ['player'], awayLocker: ['oppFan', 'oppClub'],

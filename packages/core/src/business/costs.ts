@@ -2,15 +2,14 @@
  * Betrieb & Geschäftsstelle (S-02b): Kosten und Einnahmen je Entscheidung mit echtem Kostentreiber
  * (Entscheidung Matthias 03.12.2026). Genutzt von costs.ts (Monatsbuch, Planung) und economy.ts.
  */
-import { clubOf, contractedTo, contractSquadOf } from '../update.ts';
+import { clubOf, contractedTo, contractSquadOf } from '../base/index.ts';
 import type { Club, World } from '@ehm/schema';
 import { SALES, MARKETING, FANCARE, ADMIN, MEDIA_TEAM, SHOPS, SECURITY, TRAVEL } from '../config/business.ts';
 import { COSTS, INVEST } from '../config/economy.ts';
 import { ST } from '../config/stadium.ts';
-import { fixturesOfClub, levelOfClub } from '../leagues.ts';
-import { cityClassOf } from '../stadium/catchment.ts';
-import { roomAmp } from '../venue/effects.ts';
-import { airKm } from './geo.ts';
+import { fixturesOfClub, levelOfClub } from '../base/index.ts';
+import { roomAmp } from '../base/index.ts';
+import { airKm, cityClassOf } from './geo.ts';
 import { adminEfficiency, bizOf, gmAmp } from './effects.ts';
 import { cityRevT, citySizeT, mediaCostT, mediaIncomeT, officeCostT, onlineFixedT, onlineRevT, securityCostT, travelComfortT } from './stages.ts';
 

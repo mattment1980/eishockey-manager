@@ -1,0 +1,191 @@
+import type { World, Player, ClubSummer } from '@ehm/schema';
+import { summerOf, setSummer } from '../base/index.ts';
+import { hash01, addDays } from '../base/index.ts';
+import { applyEffects, eventCtx, type Effect, type EventCtx } from '../effects/index.ts';
+import { pairKey, CHEM_START } from '../lineup/index.ts';
+import { trainFamiliarity, learningRate } from '../lineup/index.ts';
+import { makeInjury, withInjury } from './injuries.ts';
+import { ageOn, overall } from '../base/index.ts';
+import { addNews } from '../base/index.ts';
+import { CAMP_SPEC } from '../content/events/camp.ts';
+import { updateClub, clubOf, squadOf, playsFor } from '../base/index.ts';
+import { bookExpense, moneyScale } from '../base/index.ts';
+import type { Club } from '@ehm/schema';
+import type { CampEventSpec, CampPick } from '../effects/index.ts';
+import { textOf, outcome } from '../effects/index.ts';
+
+// ---------------------------------------------------------------- Trainingslager
+
+function campPick(p: CampPick, roster: Player[], world: World, first?: Player): Player | undefined {
+  if (p.by === 'youngest') return [...roster].sort((a, b) => ageOn(a.birthDate, world.date) - ageOn(b.birthDate, world.date))[0];
+  if (p.by === 'topLeadership') { const lead = [...roster].sort((a, b) => b.skater.leadership - a.skater.leadership); return p.notFirst ? lead.filter((x) => x !== first)[0] : lead[0]; }
+  if (p.by === 'lowestProfessionalism') return [...roster].sort((a, b) => a.hidden.professionalism - b.hidden.professionalism)[Math.floor(hash01(`${p.seasonKey}:${world.season}`) * p.amongFirst)];
+  return undefined;
+}
+
+export function compileCampEvent(s: CampEventSpec): CampEvent {
+  return {
+    id: s.id, title: s.title, fallback: s.fallback, image: s.image,
+    text: (c) => textOf(s.text, c, ''),
+    pick: (roster, world) => {
+      const a = s.subjects?.[0] ? campPick(s.subjects[0], roster, world) : undefined;
+      const b = s.subjects?.[1] ? campPick(s.subjects[1], roster, world, a) : undefined;
+      return [a, b];
+    },
+    answers: s.answers.map((o) => ({ id: o.id, label: o.label, hint: o.hint, resolve: (c: EventCtx) => { const r = outcome(`camp:${s.id}`, o.outcomes, c, { k: 1, empty: '' }); return { text: r.text, tone: r.tone as 'good', effects: r.effects }; } })),
+  };
+}
+
+/**
+ * Trainingslager (Sommerpause): Der Manager bucht beim Trainingsauftakt ein Camp und die Dauer.
+ * Beim Eintritt in die Phase Trainingslager wirkt es für den eigenen Verein zusätzlich zum allgemeinen
+ * Trainingslager aller Vereine: Chemie, Taktik, Fitness, Moral, Kosten, Verletzungsrisiko.
+ * Dazu zwei Camp-Ereignisse mit Antwortkarten (Ergebnis als Meldung). Offene beantwortet der Co-Trainer.
+ */
+
+export interface CampDef { id: string; label: string; text: string; costPerWeek: number; chem: number; fam: number; fitness: number; morale: number; injury: number }
+
+export const CAMPS: CampDef[] = [
+  { id: 'home', label: 'Zu Hause', text: 'Günstig, Fans schauen beim Training zu – aber wenig Tapetenwechsel.', costPerWeek: 0, chem: 0.05, fam: 0.08, fitness: 0, morale: 0.5, injury: 0 },
+  { id: 'alps', label: 'Höhentraining in den Alpen', text: 'Ausdauer und Fitness wie nirgends sonst – teuer und anstrengend, höheres Verletzungsrisiko.', costPerWeek: 22000, chem: 0.08, fam: 0.12, fitness: 4, morale: -0.5, injury: 0.35 },
+  { id: 'nordic', label: 'Turnier in Skandinavien', text: 'Starke Gegner, viel Taktik – das System sitzt danach.', costPerWeek: 16000, chem: 0.1, fam: 0.3, fitness: 1, morale: 0.5, injury: 0.15 },
+  { id: 'team', label: 'Teambuilding-Camp', text: 'Rafting, Hütte, gemeinsames Kochen – die Mannschaft wächst zusammen, trainiert wird weniger.', costPerWeek: 11000, chem: 0.3, fam: 0.04, fitness: -1, morale: 3, injury: 0 },
+];
+export const campDef = (id: string | null | undefined) => CAMPS.find((c) => c.id === id) ?? CAMPS[0];
+/** Kosten nach Tagen (Z-2b): Wochenpreis anteilig, ab der zweiten Woche 10 % günstiger */
+/** Kosten des Trainingslagers; K-13 1d (B-09): × Größe des Vereins (moneyScale), ohne Verein fester Betrag */
+export const campCost = (id: string, days: number, club?: Club) => Math.round(campDef(id).costPerWeek * (days / 7) * (days > 7 ? 0.9 : 1) * (club ? moneyScale(club) : 1) / 500) * 500;
+/** Stärke der Camp-Wirkung nach Dauer: 7 Tage = 1, 14 Tage = 1,5 (wie früher zwei Wochen) */
+export const campStrength = (days: number) => 0.5 + (0.5 * Math.max(1, Math.min(14, days))) / 7;
+/** Trainingslager: frühester Start und spätestes Ende (Konzept Z-2: ab 08.08., Ende bis 05.09.) */
+export const campWindow = (season: number) => ({ from: `${season}-08-08`, to: `${season}-09-05` });
+
+const upd = (world: World, clubId: string, f: (c: ClubSummer['camp']) => ClubSummer['camp']): World =>
+  world.offseason ? setSummer(world, clubId, (s) => ({ ...s, camp: f(s.camp) })) : world;
+
+/** Grund, warum ein Camp-Zeitraum nicht geht (null = möglich) */
+export function campBlocked(world: World, clubId: string, start: string, days: number): string | null {
+  const win = campWindow(world.season);
+  const d = Math.max(1, Math.min(14, Math.round(days)));
+  if (summerOf(world, clubId).camp.events.length) return 'das Trainingslager läuft schon';
+  if (start < win.from) return `frühestens ab ${win.from.slice(8, 10)}.${win.from.slice(5, 7)}.`;
+  if (start <= world.date) return 'liegt in der Vergangenheit';
+  const to = addDays(start, d - 1);
+  if (to > win.to) return `muss bis ${win.to.slice(8, 10)}.${win.to.slice(5, 7)}. enden`;
+  if (summerOf(world, clubId).tests.some((t) => !t.result && t.date >= start && t.date <= to)) return 'in diesem Zeitraum ist ein Testspiel angesetzt';
+  return null;
+}
+
+/** Trainingslager buchen: Camp, erster Tag, Dauer (1–14 Tage, innerhalb des Fensters); nach dem Start nicht mehr änderbar */
+export function bookCamp(world: World, clubId: string, id: string, start: string, days: number): World {
+  const d = Math.max(1, Math.min(14, Math.round(days)));
+  if (campBlocked(world, clubId, start, d)) return world;
+  return upd(world, clubId, (c) => ({ ...c, choice: campDef(id).id, start, days: d, weeks: d > 7 ? 2 : 1 }));
+}
+
+/** Ohne eigene Buchung: Trainingslager zu Hause im nächsten freien Zeitraum (7 Tage, notfalls kürzer) */
+export function campAutoBook(world: World, clubId: string): World {
+  const c = summerOf(world, clubId).camp;
+  if (c.start || c.events.length) return world;
+  const win = campWindow(world.season);
+  for (let d = world.date >= win.from ? addDays(world.date, 1) : win.from; d <= win.to; d = addDays(d, 1)) {
+    for (let n = 7; n >= 3; n--) if (!campBlocked(world, clubId, d, n)) return bookCamp(world, clubId, c.choice ?? 'home', d, n);
+  }
+  return world;
+}
+
+/** Camp-Tage in der Woche ab `monday` (für den Trainingsfaktor) */
+export function campDaysInWeek(world: World, clubId: string, monday: string): number {
+  const c = summerOf(world, clubId).camp;
+  if (!c.choice || !c.start) return 0;
+  const end = addDays(c.start, c.days - 1);
+  let n = 0;
+  for (let i = 0; i < 7; i++) { const d = addDays(monday, i); if (d >= c.start && d <= end) n++; }
+  return n;
+}
+
+/** Liegt der Tag im Trainingslager? (keine Testspiele) */
+export function inCamp(world: World, clubId: string, date: string): boolean {
+  const c = summerOf(world, clubId).camp;
+  return !!c.choice && !!c.start && date >= c.start && date <= addDays(c.start, c.days - 1);
+}
+
+// ---------------------------------------------------------------- Ereignisse
+
+export interface CampResult { text: string; tone: 'good' | 'mixed' | 'bad' | 'neutral'; effects: Effect[] }
+export interface CampAnswer { id: string; label: string; hint: string; resolve: (c: EventCtx) => CampResult }
+export interface CampEvent { id: string; title: string; image?: string; text: (c: EventCtx) => string; pick: (roster: Player[], world: World) => [Player | undefined, Player | undefined]; answers: CampAnswer[]; fallback: string }
+
+/** Einträge als reine Daten in content/events/camp.ts (Format: eventFormat.ts, CampEventSpec) */
+export const CAMP_EVENTS: CampEvent[] = CAMP_SPEC.map(compileCampEvent);
+
+const campCtx = (world: World, clubId: string, ev: CampEvent, subject: string | null) => {
+  const roster = squadOf(world, clubId);
+  const s = subject ? roster.find((p) => p.id === subject) : undefined;
+  const [, s2] = ev.pick(roster, world);
+  return eventCtx(world, clubId, world.date, { subject: s, subject2: ev.id === 'streit' ? s2 : undefined, roll: (k) => hash01(`camp:${world.season}:${clubId}:${ev.id}:${k}`) });
+};
+
+/** Beim Eintritt ins Trainingslager: Camp wirkt für den eigenen Verein, zwei Ereignisse werden gezogen */
+export function startCamp(world: World, clubId: string): World {
+  if (!world.offseason) return world;
+  const camp = summerOf(world, clubId).camp;
+  const def = campDef(camp.choice);
+  const k = campStrength(camp.days);
+  const club = clubOf(world, clubId)!;
+  let w = world;
+  // Chemie der aktuellen Reihen, Taktik, Fitness, Moral
+  const chemistry = { ...w.chemistry };
+  if (club.matchplan) for (const unit of [...club.matchplan.forwardLines, ...club.matchplan.defensePairs]) {
+    for (let i = 0; i < unit.length; i++) for (let j = i + 1; j < unit.length; j++) {
+      const key = pairKey(unit[i], unit[j]);
+      const c0 = chemistry[key] ?? CHEM_START;
+      chemistry[key] = Math.round(Math.min(100, c0 + Math.max(0, 90 - c0) * def.chem * k) * 10) / 10;
+    }
+  }
+  w = { ...w, chemistry };
+  if (club.matchplan) w = updateClub(w, clubId, (c) => ({ ...c, familiarity: trainFamiliarity(w, c, c.matchplan!, Math.min(0.6, learningRate(w, c.id) * 4 * def.fam * k), 0) }));
+  w = { ...w, players: w.players.map((p) => (playsFor(p, clubId) ? { ...p, condition: { ...p.condition, fitness: Math.max(60, Math.min(100, p.condition.fitness + def.fitness)), morale: Math.round(Math.max(5, Math.min(100, p.condition.morale + def.morale * k)) * 10) / 10 } } : p)) };
+  // Fitness-Gewinn im Höhentraining: Ausdauer wächst leicht
+  if (def.id === 'alps') w = { ...w, players: w.players.map((p) => (playsFor(p, clubId) && p.skater.stamina < 200 && hash01(`alpen:${w.season}:${p.id}`) < 0.5 * k ? { ...p, skater: { ...p.skater, stamina: p.skater.stamina + 1 } } : p)) };
+  // Verletzungsrisiko
+  if (def.injury > 0 && hash01(`campverletzt:${w.season}:${clubId}`) < def.injury * k) {
+    const roster = w.players.filter((p) => playsFor(p, clubId) && !p.injury).sort((a, b) => overall(b) - overall(a));
+    const p = roster[Math.floor(hash01(`campwer:${w.season}:${clubId}`) * Math.min(18, roster.length))];
+    if (p) {
+      const inj = makeInjury(w, p, w.date, 'training', `camp:${w.season}`);
+      w = addNews({ ...w, players: w.players.map((x) => (x.id === p.id ? withInjury(x, inj) : x)) }, { date: w.date, kind: 'info', mine: true, topic: 'injury', text: `Trainingslager: ${p.firstName} ${p.lastName} verletzt sich.` });
+    }
+  }
+  const cost = campCost(def.id, camp.days, clubOf(w, clubId));
+  if (cost) w = bookExpense(w, clubId, 'travel', cost, 'camp');
+  // zwei Ereignisse ziehen
+  const order = [...CAMP_EVENTS].sort((a, b) => hash01(`campev:${w.season}:${clubId}:${a.id}`) - hash01(`campev:${w.season}:${clubId}:${b.id}`)).slice(0, 2);
+  const roster = squadOf(w, clubId);
+  const events = order.map((ev) => ({ id: ev.id, subject: ev.pick(roster, w)[0]?.id ?? null, result: null }));
+  return upd(w, clubId, (c) => ({ ...c, choice: def.id, events }));
+}
+
+export function campEventView(world: World, clubId: string, id: string) {
+  const ev = CAMP_EVENTS.find((e) => e.id === id);
+  const st = summerOf(world, clubId).camp.events.find((e) => e.id === id);
+  if (!ev || !st) return null;
+  const ctx = campCtx(world, clubId, ev, st.subject);
+  return { ev, ctx, state: st };
+}
+
+export function answerCampEvent(world: World, clubId: string, id: string, answerId: string): World {
+  const v = campEventView(world, clubId, id);
+  if (!v || v.state.result) return world;
+  const ans = v.ev.answers.find((a) => a.id === answerId) ?? v.ev.answers.find((a) => a.id === v.ev.fallback)!;
+  const res = ans.resolve(v.ctx);
+  const w = applyEffects(world, clubId, res.effects, v.ctx);
+  return upd(w, clubId, (c) => ({ ...c, events: c.events.map((e) => (e.id === id ? { ...e, result: { answer: ans.id, outcome: res.text, tone: res.tone } } : e)) }));
+}
+
+export function campDefaults(world: World, clubId: string): World {
+  let w = world;
+  for (const e of summerOf(world, clubId).camp.events) if (!e.result) w = answerCampEvent(w, clubId, e.id, CAMP_EVENTS.find((x) => x.id === e.id)!.fallback);
+  return w;
+}
+

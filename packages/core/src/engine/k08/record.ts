@@ -4,8 +4,8 @@
  */
 import type {
   EventType, LineMatrix, MatchEvent, MatchReplay, MatchResult, ReplayStep, SceneEntry, ShotLocation, Side, TeamLineStats, TeamStats, TickerLine,
-} from '../types.ts';
-import { emptyTeamStats, emptyUnit } from '../state.ts';
+} from '../../base/index.ts';
+import { emptyTeamStats, emptyUnit } from '../../base/index.ts';
 import type { Ctx, Game, St } from './game.ts';
 import { ruleReports, ruleShot } from './rules.ts';
 

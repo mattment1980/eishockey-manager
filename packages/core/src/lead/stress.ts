@@ -14,10 +14,10 @@
 import type { Club, World } from '@ehm/schema';
 import { LEAD } from '../config/lead.ts';
 import { DEBT } from '../config/economy.ts';
-import { revenueOf } from '../ledger.ts';
-import { leagueOfClub } from '../leagues.ts';
-import { hasPatron, patronLimits } from '../backers.ts';
-import { stance } from './character.ts';
+import { revenueOf } from '../base/index.ts';
+import { leagueOfClub } from '../base/index.ts';
+import { hasPatron, patronLimits } from './backers.ts';
+import { stance } from '../base/index.ts';
 
 export interface StressInput {
   /** erwartete Einnahmen der Saison nach Art (aus `expectedIncome`) */

@@ -124,7 +124,7 @@ describe('Aufstellung zum Anpfiff (S-11/S-12)', async () => {
 });
 
 describe('Verletzung senkt die Form (S-15)', async () => {
-  const { withInjury, INJ } = { ...(await import('@ehm/core')), INJ: (await import('../packages/core/src/config/injuries.ts')).INJ };
+  const { withInjury, INJ } = await import('@ehm/core');
   it('Abzug je erwarteter Ausfallwoche, begrenzt; Rückfall halb', () => {
     const p = world.players.find((x) => x.position !== 'G')!;
     const base = { ...p, condition: { ...p.condition, form: 60 } };

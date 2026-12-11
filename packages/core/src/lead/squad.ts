@@ -10,13 +10,14 @@
  * - Anträge (E1, E29a): Nachverpflichtung bei sportlicher Chance, Ersatz bei langem Ausfall eines Stammspielers; nur ohne Eskalation,
  *   nur Verträge bis Saisonende, das Konto bleibt im erwarteten Fall über der Untergrenze. Ein bewilligter Antrag ändert den Plan (E37).
  */
-import { marketAge } from '../u23.ts';
+import { marketAge } from '../base/index.ts';
 import type { Club, Player, World } from '@ehm/schema';
 import { TARGET, SALARY_MARKET } from '../config/market.ts';
 import { AI_MONEY, PLAN } from '../config/economy.ts';
-import { hash01, addDays, daysBetween } from '../calendar.ts';
-import { stance } from './character.ts';
-import { ageOn, overall } from '../ratings.ts';
+import { hash01, addDays, daysBetween } from '../base/index.ts';
+import { stance } from '../base/index.ts';
+import { ageOn, overall } from '../base/index.ts';
+import { SQUAD } from '../config/lead.ts';
 
 export type GuideKey = 'horizon' | 'pay' | 'hedge' | 'depth';
 export type Guide = Record<GuideKey, number>;
@@ -75,24 +76,6 @@ export function deriveGuide(club: Club, x: { free: number; sportTask: boolean; s
   return { horizon: step(cur.horizon, horizon), pay: step(cur.pay, pay), hedge: step(cur.hedge, hedge), depth };
 }
 
-// ── Instrumente der Leitlinien (Werte je Stufe, vorläufig; Eichung nach der Gesamtmessung) ─────────────────────────
-
-export const SQUAD = {
-  /** Zahlungsbereitschaft: Aufschlag auf den Marktpreis (Obergrenze im Bieterwettstreit) und Zahl der Nachbesserungen je Stufe */
-  PAY_FACTOR: [0, 0.5, 1] as number[], // × SALARY_MARKET.BID_MAX
-  RAISES: [1, 2, 3] as number[],
-  /** Absicherung: höchster Anteil eines Einzelvertrags am Rahmen je Stufe (fest · normal · flexibel) */
-  MAX_CONTRACT: [0.15, 0.12, 0.1] as number[],
-  /** Kaderbreite: Zuschlag auf das Soll (F, D) je Stufe; Mindestbesetzung bei Stufe 0 */
-  DEPTH_EXTRA: [0, 0, 1] as number[],
-  /** Antrag „sportliche Chance“: Platz höchstens so weit vom Zielplatz der nächsten Stufe; Kandidat mindestens so viel besser als der Schwächste */
-  REQUEST_REACH: 2, REQUEST_MARGIN: 1.5,
-  /** Antrag „Ersatz“: Stammspieler (Top-N der Gruppe nach Stärke) fällt mindestens so viele Tage aus */
-  REQUEST_STARTERS: { F: 9, D: 4, G: 1 } as Record<'F' | 'D' | 'G', number>, REQUEST_OUT_DAYS: 30,
-  /** Eiszeit für Junge (E28): Vorsprung bei der Aufstellung für Spieler bis YOUNG_AGE je Stufe des Zeithorizonts (Auswahlwert-Punkte) */
-  YOUNG_AGE: 22, YOUNG_BONUS: [0, 4, 10] as number[],
-};
-
 /** Bietfaktor auf den Marktpreis nach Zahlungsbereitschaft (E12); Verlängerung eigener Leistungsträger eine Stufe höher (E40f) */
 export const payFactor = (g: Guide, ownKey = false) => 1 + SALARY_MARKET.BID_MAX * SQUAD.PAY_FACTOR[Math.min(2, g.pay + (ownKey ? 1 : 0))];
 
@@ -150,11 +133,3 @@ export function longOut(world: World, roster: Player[], group: (p: Player) => 'F
 /** Spielraum für einen Antrag: erwarteter Fall darf in den Korridor greifen, nie unter die Untergrenze (E29a) */
 export const requestRoom = (club: Club, outlook: number) => (club.lead && club.lead.stage === 0 ? Math.max(0, outlook - club.lead.lower) : 0);
 
-/** E28: Option für die Aufstellung des KI-Trainers nach der Leitlinie Zeithorizont (null = kein Vorsprung) */
-export function youngOption(world: World, club: Club): { born: string; bonus: number } | undefined {
-  if (!club.lead || club.controller.type !== 'ai') return undefined;
-  const bonus = SQUAD.YOUNG_BONUS[club.lead.guide.horizon] ?? 0;
-  // Es zählt der Jahrgang: Saisonalter bis YOUNG_AGE (K-18 3b)
-  const born = `${world.season - SQUAD.YOUNG_AGE - 1}-12-31`;
-  return bonus ? { born, bonus } : undefined;
-}

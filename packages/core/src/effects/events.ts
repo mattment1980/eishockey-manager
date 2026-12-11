@@ -1,0 +1,321 @@
+import type { World, Club, Player, TraitId, EventLog } from '@ehm/schema';
+import { fixturesOfClub } from '../base/index.ts';
+import { bookExpense, moneyScale, type LedgerCategory } from '../base/index.ts';
+import { addDays, daysBetween, hash01 } from '../base/index.ts';
+import { pairKey, CHEM_START, hasTrait } from '../lineup/index.ts';
+import { mondayOf, gamesInWeek } from '../base/index.ts';
+import { clamp } from '../base/index.ts';
+import { addNews, myNews } from '../base/index.ts';
+import { isHuman } from '../base/index.ts';
+import { rolePromiseFor } from '../base/index.ts';
+import { EVT } from '../config/events.ts';
+import { TERMIN_LIST, RANDOM_LIST } from './eventCatalog.ts';
+import { mergeTable, updateClub, clubOf, squadOf } from '../base/index.ts';
+
+/**
+ * Events (Meilenstein 10): planbare Termine und Zufallsereignisse mit Entscheidung.
+ * Die Ereignisse selbst stehen als Daten in `content/events/` (termine.ts, zufall.ts; Format in eventFormat.ts, Übersetzer eventCompile.ts) – ein neues Event ist ein neuer Eintrag dort.
+ * Diese Datei enthält die Wirkungen (`Effect`), das Register und den Kontext; der Wochenablauf (planen, auswerten, entscheiden) steht in `eventWeek.ts`.
+ *
+ * - Termine plant der Manager beim Wochenstart; jeder Termin ersetzt eine Trainingseinheit.
+ *   Stadionbezogene Aktionen (Familientag, Kindertag, Business-Spieltag …) sind seit M12a Spieltagsaktionen (`stadiumActions.ts`).
+ * - Zufallsereignisse kommen etwa alle 2–3 Wochen beim Wochenstart, meist mit 2–3 Antworten.
+ *   Ohne Entscheidung (Schnell weiter) wählt der Co-Trainer die Standardantwort.
+ * - Wiederholte Termine nutzen sich ab (Wirkung sinkt), manche haben eine Pause.
+ */
+
+// ---------- Wirkungen ----------
+
+/** Wen eine Wirkung trifft */
+export type Target = 'team' | 'subject' | 'subject2' | 'others';
+
+export type Effect =
+  | { kind: 'morale'; target: Target; amount: number; traits?: Partial<Record<TraitId, number>> }
+  | { kind: 'fitness'; target: Target; amount: number }
+  /** Chemie aller aktuellen Reihen (Punkte Richtung 100) */
+  | { kind: 'chemistry'; amount: number }
+  /** Chemie zwischen den beiden betroffenen Spielern */
+  | { kind: 'pairChemistry'; amount: number }
+  | { kind: 'fans'; amount: number }
+  /** Fanbasis (langfristig, Punkte) */
+  | { kind: 'fanBase'; amount: number }
+  | { kind: 'sponsors'; amount: number }
+  /** Geld: positiv = Einnahme, negativ = Ausgabe */
+  | { kind: 'money'; amount: number; cat: LedgerCategory }
+  | { kind: 'board'; amount: number }
+  /** Zuschauerbonus (Anteil der Halle) für die nächsten Heimspiele */
+  | { kind: 'attendance'; pct: number; games: number }
+  /** nächstes eigenes Spiel wird zum „Spiel der Saison“ */
+  | { kind: 'gameOfSeason' }
+  /** Taktik-Eingespieltheit aller Systeme (Punkte) */
+  | { kind: 'familiarity'; amount: number }
+  /** Wochenplan: Belastung (Training) zusätzlich */
+  | { kind: 'form'; target: Target; amount: number }
+  /** Rollen-Versprechen im Vertrag des Betroffenen (wird monatlich geprüft wie Vertragsversprechen) */
+  | { kind: 'promise' }
+  /** Betroffener setzt die nächsten Spiele aus */
+  | { kind: 'suspend'; games: number }
+  /** Nachwuchs (S-01b): Ruf der Akademie (Punkte 1–20) */
+  | { kind: 'academyRep'; amount: number }
+  /** Nachwuchs: Potenzial des Betroffenen (intern 1–200) */
+  | { kind: 'potential'; target: Target; amount: number }
+  /** Nachwuchs: Betroffener hört auf (verlässt die Akademie) */
+  | { kind: 'leaveYouth' }
+  /** Nachwuchs: Übungsleiter (Anzahl) */
+  | { kind: 'helpers'; amount: number };
+
+export interface Outcome {
+  text: string;
+  tone: EventLog['tone'];
+  effects: Effect[];
+  /** Spieler, auf den sich 'subject' bezieht, wenn er sich erst beim Auswerten ergibt */
+  subject?: Player;
+}
+
+/** Alles, was ein Event zum Entscheiden und Auswerten braucht */
+export interface EventCtx {
+  world: World;
+  club: Club;
+  date: string;
+  roster: Player[];
+  subject?: Player;
+  subject2?: Player;
+  /** gewählte Variante eines Termins */
+  option?: string;
+  /** deterministischer Zufall 0–1 für einen Schlüssel */
+  roll: (key: string) => number;
+  /** Wie oft wurde dieses Event in den letzten `weeks` Wochen schon gemacht? */
+  recent: (id: string, weeks: number) => number;
+  /** Spiele des Vereins in dieser Woche */
+  games: number;
+  homeGames: number;
+  /** Niederlagen in Folge (alle Wettbewerbe) */
+  losingStreak: number;
+}
+
+export type EventCategory = 'team' | 'economy' | 'fans';
+
+/** Planbarer Termin */
+export interface TerminDef {
+  id: string;
+  category: EventCategory;
+  label: string;
+  /** Bild (Datei in apps/web/public/images/events/ ohne Endung) */
+  image?: string;
+  /** Kurzbeschreibung inkl. Vor- und Nachteilen für die Anzeige */
+  pros: string;
+  cons: string;
+  /** Kosten in € (zur Anzeige; gebucht wird über die Wirkungen) */
+  cost?: number;
+  /** Pause in Wochen, bevor der Termin wieder möglich ist */
+  cooldown?: number;
+  /** Varianten (z. B. Ton der Besprechung) */
+  options?: { id: string; label: string }[];
+  /** Termin braucht einen Spieler (z. B. Einzelgespräch); Filter für die Auswahl */
+  subject?: (p: Player, ctx: EventCtx) => boolean;
+  /** zählt als Pflichttermin für einen Sponsor */
+  sponsorTermin?: boolean;
+  /** Grund, warum der Termin diese Woche nicht geht (null = möglich) */
+  blocked?: (ctx: EventCtx) => string | null;
+  resolve: (ctx: EventCtx) => Outcome;
+}
+
+/** Zufallsereignis mit Entscheidung */
+export interface RandomDef {
+  id: string;
+  category: EventCategory;
+  /** Bild (Datei in apps/web/public/images/events/ ohne Endung) */
+  image?: string;
+  /** relative Häufigkeit */
+  weight: number;
+  /** Pause in Wochen nach dem letzten Auftreten */
+  cooldown?: number;
+  /** Betroffene Spieler wählen; null = Ereignis passt gerade nicht */
+  subjects?: (ctx: EventCtx) => Player[] | null;
+  /** Kann es gerade auftreten? */
+  when?: (ctx: EventCtx) => boolean;
+  title: (ctx: EventCtx) => string;
+  text: (ctx: EventCtx) => string;
+  options: { id: string; label: string; hint: string; resolve: (ctx: EventCtx) => Outcome }[];
+  /** Antwort, die der Co-Trainer ohne Entscheidung wählt */
+  fallback: string;
+}
+
+export { EVT };
+
+/** auf eine Nachkommastelle runden (Stimmung, Wirkungen) */
+export const r1 = (v: number) => Math.round(v * 10) / 10;
+
+// ---------- Katalog-Zugriff ----------
+
+/** Register: die übersetzten Listen aus `eventCatalog.ts`, Reihenfolge wie im Katalog (die Zufallsauswahl hängt daran) */
+export const TERMINE: TerminDef[] = TERMIN_LIST;
+export const RANDOM_EVENTS: RandomDef[] = RANDOM_LIST;
+export const terminDef = (id: string) => TERMINE.find((t) => t.id === id);
+export const randomDef = (id: string) => RANDOM_EVENTS.find((t) => t.id === id);
+
+// ---------- Kontext ----------
+
+/** Zahl der Niederlagen in Folge bis zum letzten gespielten Spiel */
+export function losingStreak(world: World, clubId: string): number {
+  const games = fixturesOfClub(world, clubId).filter((f) => f.result);
+  let n = 0;
+  for (let i = games.length - 1; i >= 0; i--) {
+    const f = games[i], r = f.result!;
+    const mine = f.home === clubId ? r.score[0] : r.score[1], theirs = f.home === clubId ? r.score[1] : r.score[0];
+    if (mine < theirs) n++; else break;
+  }
+  return n;
+}
+
+export function eventCtx(world: World, clubId: string, date: string, extra: Partial<EventCtx> = {}): EventCtx {
+  const club = clubOf(world, clubId)!;
+  const roster = squadOf(world, clubId);
+  const start = mondayOf(date);
+  const end = addDays(start, 7);
+  const homeGames = fixturesOfClub(world, clubId).filter((f) => f.home === clubId && f.date >= start && f.date < end).length;
+  return {
+    world, club, date, roster,
+    roll: (key) => hash01(`${world.seed}:${clubId}:${date}:${key}`),
+    recent: (id, weeks) => club.events.done.filter((d) => d.id === id && daysBetween(d.date, date) < weeks * 7).length,
+    games: gamesInWeek(world, clubId, start),
+    homeGames,
+    losingStreak: losingStreak(world, clubId),
+    ...extra,
+  };
+}
+
+/** Abnutzung eines Termins: 1 = volle Wirkung */
+export { wear } from './eventWear.ts';
+
+/** Terminplätze in einer Woche (jeder ersetzt eine Trainingseinheit) */
+export const terminSlots = (games: number) => (games >= 3 ? 1 : 2);
+
+/** Warum ein Termin gerade nicht geht (Pause, Wochenlage) */
+export function terminBlocked(def: TerminDef, ctx: EventCtx): string | null {
+  if (def.cooldown && ctx.recent(def.id, def.cooldown) > 0) return `erst wieder in einigen Wochen möglich`;
+  return def.blocked?.(ctx) ?? null;
+}
+
+// ---------- Wirkungen anwenden ----------
+
+function targets(t: Target, ctx: EventCtx): Player[] {
+  if (t === 'team') return ctx.roster;
+  if (t === 'subject') return ctx.subject ? [ctx.subject] : [];
+  if (t === 'subject2') return ctx.subject2 ? [ctx.subject2] : [];
+  return ctx.roster.filter((p) => p.id !== ctx.subject?.id && p.id !== ctx.subject2?.id);
+}
+
+export function applyEffects(world: World, clubId: string, effects: Effect[], ctx: EventCtx): World {
+  let w = world;
+  const changed = new Map<string, Player>();
+  const get = (p: Player) => changed.get(p.id) ?? w.players.find((x) => x.id === p.id)!;
+  let club = clubOf(w, clubId)!;
+  const gone = new Set<string>();
+  for (const e of effects) {
+    switch (e.kind) {
+      case 'morale':
+      case 'fitness':
+      case 'form':
+        for (const p0 of targets(e.target, ctx)) {
+          const p = get(p0);
+          let amount = e.amount;
+          if (e.kind === 'morale' && e.traits) for (const [t, f] of Object.entries(e.traits)) if (hasTrait(p, t as TraitId)) amount *= f!;
+          const key = e.kind;
+          const lo = key === 'fitness' ? 40 : 0;
+          changed.set(p.id, { ...p, condition: { ...p.condition, [key]: r1(clamp(p.condition[key] + amount, lo, 100)) } });
+        }
+        break;
+      case 'chemistry': {
+        const plan = club.matchplan;
+        if (!plan) break;
+        const delta = new Map<string, number>();
+        for (const u of [...plan.forwardLines, ...plan.defensePairs]) for (let i = 0; i < u.length; i++) for (let j = i + 1; j < u.length; j++) {
+          const k = pairKey(u[i], u[j]);
+          delta.set(k, r1(clamp((delta.get(k) ?? w.chemistry[k] ?? CHEM_START) + e.amount, 0, 100)));
+        }
+        w = { ...w, chemistry: mergeTable(w.chemistry, delta) };
+        break;
+      }
+      case 'pairChemistry':
+        if (ctx.subject && ctx.subject2) {
+          const k = pairKey(ctx.subject.id, ctx.subject2.id);
+          w = { ...w, chemistry: { ...w.chemistry, [k]: r1(clamp((w.chemistry[k] ?? CHEM_START) + e.amount, 0, 100)) } };
+        }
+        break;
+      case 'fans':
+        club = { ...club, mood: { ...club.mood, fans: r1(clamp(club.mood.fans + e.amount, 0, 100)) } };
+        break;
+      case 'fanBase':
+        club = { ...club, fanBase: r1(clamp(club.fanBase + e.amount, 1, 100)) };
+        break;
+      case 'sponsors':
+        club = { ...club, mood: { ...club.mood, sponsors: r1(clamp(club.mood.sponsors + e.amount, 0, 100)) } };
+        break;
+      case 'board':
+        club = { ...club, boardConfidence: r1(clamp(club.boardConfidence + e.amount, 0, 100)) };
+        break;
+      case 'attendance': {
+        const cur = club.events.attendance;
+        club = { ...club, events: { ...club.events, attendance: { pct: Math.max(cur?.pct ?? 0, e.pct), games: Math.max(cur?.games ?? 0, e.games) } } };
+        break;
+      }
+      case 'gameOfSeason': {
+        const next = fixturesOfClub(w, clubId).find((f) => !f.result && f.date >= ctx.date);
+        if (next) club = { ...club, events: { ...club.events, gameOfSeason: next.id } };
+        break;
+      }
+      case 'familiarity': {
+        const fam: Record<string, number> = {};
+        for (const [k, v] of Object.entries(club.familiarity)) fam[k] = r1(clamp(v + e.amount, 0, 100));
+        club = { ...club, familiarity: fam };
+        break;
+      }
+      case 'promise':
+        if (ctx.subject) {
+          const p = get(ctx.subject);
+          const type = rolePromiseFor(p);
+          if (p.contract && !p.contract.promises.some((x) => x.type === type && x.status !== 'broken')) {
+            changed.set(p.id, { ...p, contract: { ...p.contract, promises: [...p.contract.promises.filter((x) => x.type !== type), { type, status: 'ok', strikes: 0 }] } });
+          }
+        }
+        break;
+      case 'suspend':
+        if (ctx.subject) { const p = get(ctx.subject); changed.set(p.id, { ...p, suspended: Math.max(p.suspended, e.games) }); }
+        break;
+      case 'academyRep':
+        club = { ...club, academy: { ...club.academy, reputation: r1(clamp(club.academy.reputation + e.amount, 1, 20)) } };
+        break;
+      case 'helpers':
+        club = { ...club, academy: { ...club.academy, helpers: Math.round(clamp(club.academy.helpers + e.amount, 0, 20)) } };
+        break;
+      case 'potential':
+        for (const p0 of targets(e.target, ctx)) { const p = get(p0); changed.set(p.id, { ...p, hidden: { ...p.hidden, potential: Math.round(clamp(p.hidden.potential + e.amount, 40, 200)) } }); }
+        break;
+      case 'leaveYouth':
+        if (ctx.subject?.youth) gone.add(ctx.subject.id);
+        break;
+      case 'money':
+        // Geld wird nach den übrigen Wirkungen gebucht
+        break;
+    }
+  }
+  w = { ...w, clubs: w.clubs.map((c) => (c.id === clubId ? club : c)), players: changed.size ? w.players.map((p) => changed.get(p.id) ?? p) : w.players };
+  if (gone.size) w = { ...w, players: w.players.filter((p) => !gone.has(p.id)) };
+  // P-08: Beträge nach Größe des Vereins (Umsatz der Vorsaison)
+  const scale = moneyScale(club);
+  for (const e of effects) if (e.kind === 'money' && e.amount) w = bookExpense(w, clubId, e.cat, -Math.round((e.amount * scale) / 500) * 500);
+  return w;
+}
+
+export function logEvent(world: World, clubId: string, entry: EventLog, doneId: string): World {
+  const w = updateClub(world, clubId, (c) => ({ ...c, events: { ...c.events, log: [entry, ...c.events.log].slice(0, 40), done: [...c.events.done, { id: doneId, date: entry.date }].slice(-60) } }));
+  // Nachrichten nur für den Verein des Managers; KI-Vereine führen ihr Vereinsleben still
+  return isHuman(clubOf(w, clubId)!) ? addNews(w, myNews(entry.date, `${entry.title}: ${entry.text}`, 'event')) : w;
+}
+
+/** Formschub im „Spiel der Saison“ */
+export const isGameOfSeason = (c: Club, fixtureId: string) => c.events.gameOfSeason === fixtureId;
+
+export const MOOD_LABEL = (v: number) => (v >= 80 ? 'euphorisch' : v >= 62 ? 'gut' : v >= 42 ? 'normal' : v >= 25 ? 'gereizt' : 'aufgebracht');
+export const SPONSOR_LABEL = (v: number) => (v >= 80 ? 'begeistert' : v >= 62 ? 'zufrieden' : v >= 42 ? 'normal' : v >= 25 ? 'skeptisch' : 'verärgert');

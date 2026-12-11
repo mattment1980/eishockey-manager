@@ -1,0 +1,2 @@
+/** Bereich `engine`: was andere Bereiche und die Außenseite (@ehm/core) brauchen. Importe zwischen Bereichen nur hierüber, innerhalb direkt. (P-10 C) */
+export { simulateMatch } from './match.ts';

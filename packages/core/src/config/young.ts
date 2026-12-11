@@ -79,7 +79,7 @@ export const YOUNG = {
    * `KEEP_YEAR_GAIN` = erwarteter Zuwachs je Jahr als Anteil der Lücke zum (geschätzten) Potenzial. Spanne 0,1–0,3
    */
   KEEP_YEAR_GAIN: 0.17,
-  /** Wert eines Stärkepunkts (intern) je Saison in Euro bei Gehaltsniveau 1 – wie in der Marktbewertung der KI (`market/ai.ts`, Auswahlwert). Spanne 3.000–5.000 */
+  /** Wert eines Stärkepunkts (intern) je Saison in Euro bei Gehaltsniveau 1 – wie in der Marktbewertung der KI (`club/marketAi.ts`, Auswahlwert). Spanne 3.000–5.000 */
   KEEP_POINT_EURO: 4000,
   /** höchstens so viele Übernahmen je Verein und Jahrgang (Grenze neben der Kadergröße). Spanne 2–6 */
   KEEP_MAX: 4,

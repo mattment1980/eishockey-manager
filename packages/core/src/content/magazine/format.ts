@@ -4,7 +4,7 @@
  * Ein Baustein ist ein Satz (oder Satzteil) mit Platzhaltern für einen festen Platz (`slot`) in einer Ausgabe.
  * Absätze werden aus mehreren Plätzen zusammengesetzt (z. B. Leitartikel: Einstieg → Fakten → Wendung → Schluss),
  * so entstehen viele Kombinationen. Keine Programmlogik in den Einträgen – fehlt ein Platzhalter oder eine Bedingung,
- * hier (Vokabular) und in magazine/facts.ts bzw. magazine/index.ts ergänzen.
+ * hier (Vokabular) und in media/magazine/facts.ts bzw. media/magazine/index.ts ergänzen.
  *
  * Kennung: Gruppe + Position (wird von `group` vergeben); neue Bausteine ans Ende ihrer Gruppe.
  * Sperre: Ein benutzter Baustein ist für die nächsten Ausgaben desselben Vereins gesperrt (MAGAZINE.LOCK).

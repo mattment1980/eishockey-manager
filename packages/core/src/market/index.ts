@@ -1,16 +1,15 @@
-/** Spielermarkt: kaum Ablösen, Wechsel nach Vertragsende.
- * Ab November wird um Spieler mit auslaufendem Vertrag geboten (Vorverträge für die nächste Saison),
- * vereinslose Spieler sind jederzeit verfügbar (bis zur Wechselfrist sofort, danach für die nächste Saison).
- *
- * Dateien: labels (Kosten, Bezeichnungen), valuation (Marktwert, Wünsche, Nutzen eines Angebots),
- * offers (Verfügbarkeit, Angebote, Unterschrift), ai (Entscheidungen, KI-Markt, Versprechen, Zeitablauf) */
-export * from './labels.ts';
-export * from './valuation.ts';
-export * from './offers.ts';
-export * from './ai.ts';
-export * from './window.ts';
-export * from './release.ts';
-export * from './segments.ts';
-export * from './stats.ts';
-export * from './pricing.ts';
-export * from './youngPlan.ts';
+/** Bereich `market`: was andere Bereiche und die Außenseite (@ehm/core) brauchen. Importe zwischen Bereichen nur hierüber, innerhalb direkt. (P-10 C) */
+export {
+  type OfferResponse, availability, checkLimits, decisionDateFor, firstTalkUntil, longInjured, marketInfo, marketNews,
+  marketPlayers, refreshLineup, sign, submitOffer, tendency, withdrawOffer,
+} from './offers.ts';
+export { initSalaryPrices, nextPrices, salaryMarketMonth } from './pricing.ts';
+export { BANDS, FAMILIES, familyOf, priceAt, segKey, segmentOf } from './segments.ts';
+export { recordDeal, recordOffer } from './stats.ts';
+export { chargeFee, feeAmount, feeDue, feeFor } from './trainingFee.ts';
+export {
+  clauseValue, credibilityOf, expectedRole, expectedSalary, homegrownDiscount, leagueOutlook, marketPrice, marketSalary,
+  offerUtility, relegationAgeFactor, reservation, salaryOn, strengthPayFactor, strengthRanking, successBonusValue,
+  successChance,
+} from './valuation.ts';
+export { afterSigning, countingShare, fillsNeed, fourthLineLevel, slotAlternative, slotValue, youngNeed } from './youngPlan.ts';

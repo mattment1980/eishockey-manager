@@ -1,25 +1,24 @@
 /** Markt: Verfügbarkeit, Angebote, Verhandlungsstand, Unterschrift */
-import { youngOption, SQUAD } from '../lead/squad.ts';
-import { playerIndex, clubOf, squadOf, contractedTo } from '../update.ts';
-import { fmtNum } from '../format.ts';
+import { playerIndex, clubOf, squadOf, contractedTo } from '../base/index.ts';
+import { fmtNum, seasonLabel } from '../base/index.ts';
 import { feeDue, bookFee } from './trainingFee.ts';
-import { compOf, rulesOf, rulesOfFor } from '../leagues.ts';
-import { addDays, daysBetween, formatDate, hash01 } from '../calendar.ts';
-import { seasonLabel } from '../history.ts';
-import { autoMatchplan } from '../lineup.ts';
-import { coverPlan } from '../injuries.ts';
-import { coverCheck, slotsOption } from '../lineupRules.ts';
-import { isHuman, humanClubIds } from '../managers.ts';
-import { NEWS_MAX } from '../news.ts';
+import { compOf, rulesOf, rulesOfFor } from '../base/index.ts';
+import { addDays, daysBetween, formatDate, hash01 } from '../base/index.ts';
+import { autoMatchplan } from '../lineup/index.ts';
+import { coverPlan } from '../training/index.ts';
+import { coverCheck, slotsOption, youngOption } from '../lineup/index.ts';
+import { isHuman, humanClubIds } from '../base/index.ts';
+import { NEWS_MAX } from '../base/index.ts';
 import { YOUNG } from '../config/young.ts';
-import { overall, toDisplay } from '../ratings.ts';
+import { overall, toDisplay } from '../base/index.ts';
 import { makeContract } from '@ehm/schema';
 import type { Market, News, Offer, Player, Terms, World } from '@ehm/schema';
-import { isImportDE } from './labels.ts';
+import { isImportDE } from '../base/index.ts';
 import { recordDeal, recordOffer } from './stats.ts';
 import { expectedSalary, offerUtility, preferences, strengthRanking, marketSalary } from './valuation.ts';
-import { updateClub } from '../update.ts';
-import { fitFace } from '../faceFit.ts';
+import { updateClub } from '../base/index.ts';
+import { fitFace } from '../base/index.ts';
+import { SQUAD } from '../config/lead.ts';
 
 export type Availability =
   | { ok: true; forSeason: number; immediate: boolean }
@@ -73,16 +72,6 @@ export interface OfferResponse {
 export function marketNews(m: Market, n: News): Market {
   return { ...m, news: [n, ...m.news].slice(0, NEWS_MAX) };
 }
-
-export function rosterCount(world: World, clubId: string, forSeason: number, pred: (p: Player) => boolean = () => true): number {
-  return world.players.filter((p) => pred(p) && !p.youth?.upUntil && (
-    forSeason === world.season
-      ? contractedTo(p, clubId) && !p.loan // K-18 Stufe 2: Förderspieler zählen beim Stammverein nicht auf die Kadergrenze
-      : (contractedTo(p, clubId) && p.contract.untilSeason >= forSeason) || p.nextContract?.clubId === clubId
-  )).length;
-}
-
-export { playerIndex };
 
 /**
  * Kadergröße und Ausländerzahl aller Vereine für eine Saison in einem Durchgang (gleiche Zählung wie `rosterCount`,

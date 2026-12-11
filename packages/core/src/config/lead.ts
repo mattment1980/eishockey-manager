@@ -1,6 +1,6 @@
 /**
  * Stellschrauben der Vereinsführung (P-09, Konzept K-14). Vorläufige Werte, Eichung nach der Gesamtmessung (E50).
- * Genutzt in: core/lead/*, economy.ts (Saisonplanung), market/ai.ts (Monat), data/academy.ts (Jahrgang).
+ * Genutzt in: core/lead/*, economy.ts (Saisonplanung), club/marketAi.ts (Monat), data/academy.ts (Jahrgang).
  * Prüfen: pnpm check:full; Wirtschaft über viele Saisons: pnpm simlab --welten 3 --saisons 6 --spiele wuerfel.
  */
 import type { ClubProfile, StaffRole } from '@ehm/schema';
@@ -103,10 +103,44 @@ export const FINE = {
 
 export type KnowledgeArea = 'player' | 'income' | 'youth' | 'strength';
 
-/** P-09 Baustein 5 (Wissen, `lead/knowledge.ts`): Grundgenauigkeit (Streuung ohne zuständige Rolle, Anteil) und Verkleinerung durch bestes Personal (Wert 200 → × (1 − CUT)). Starke KI (E50 b, T-08): alle SD auf 0 als Simlab-Variante. */
+/** P-09 Baustein 5 (Wissen, `base/knowledge.ts`): Grundgenauigkeit (Streuung ohne zuständige Rolle, Anteil) und Verkleinerung durch bestes Personal (Wert 200 → × (1 − CUT)). Starke KI (E50 b, T-08): alle SD auf 0 als Simlab-Variante. */
 export const KNOWLEDGE: Record<KnowledgeArea, { SD: number; CUT: number; roles: StaffRole[]; rating: 'scouting' | 'business' | 'development' | 'tactics' }> = {
   player: { SD: 0.08, CUT: 0.7, roles: ['scout', 'sportsDirector'], rating: 'scouting' },
   income: { SD: 0.06, CUT: 0.7, roles: ['manager'], rating: 'business' },
   youth: { SD: 0.25, CUT: 0.6, roles: ['youthCoach'], rating: 'development' },
   strength: { SD: 0.03, CUT: 0.7, roles: ['headCoach'], rating: 'tactics' },
 };
+
+/**
+ * Instrumente der Leitlinien (E12, E28, E40f): Werte je Stufe der Leitlinie (Listen: Stufe 0 · 1 · 2), vorläufig, Eichung nach der
+ * Gesamtmessung (E50). Genutzt in `lead/squad.ts`, `club/marketAi.ts` (Bieten, Verträge, Anträge), `market/offers.ts` (Ersatzlizenz B-12).
+ * Spanne: Anteile 0–1; Listen steigen mit der Stufe (MAX_CONTRACT fällt: flexibler = kleinere Einzelverträge).
+ */
+export const SQUAD = {
+  /** Zahlungsbereitschaft: Aufschlag auf den Marktpreis (Obergrenze im Bieterwettstreit) und Zahl der Nachbesserungen je Stufe */
+  PAY_FACTOR: [0, 0.5, 1] as number[], // × SALARY_MARKET.BID_MAX
+  RAISES: [1, 2, 3] as number[],
+  /** Absicherung: höchster Anteil eines Einzelvertrags am Rahmen je Stufe (fest · normal · flexibel) */
+  MAX_CONTRACT: [0.15, 0.12, 0.1] as number[],
+  /** Kaderbreite: Zuschlag auf das Soll (F, D) je Stufe; Mindestbesetzung bei Stufe 0 */
+  DEPTH_EXTRA: [0, 0, 1] as number[],
+  /** Antrag „sportliche Chance“: Platz höchstens so weit vom Zielplatz der nächsten Stufe; Kandidat mindestens so viel besser als der Schwächste */
+  REQUEST_REACH: 2, REQUEST_MARGIN: 1.5,
+  /** Antrag „Ersatz“: Stammspieler (Top-N der Gruppe nach Stärke) fällt mindestens so viele Tage aus */
+  REQUEST_STARTERS: { F: 9, D: 4, G: 1 } as Record<'F' | 'D' | 'G', number>, REQUEST_OUT_DAYS: 30,
+  /** Eiszeit für Junge (E28): Vorsprung bei der Aufstellung für Spieler bis YOUNG_AGE je Stufe des Zeithorizonts (Auswahlwert-Punkte) */
+  YOUNG_AGE: 22, YOUNG_BONUS: [0, 4, 10] as number[],
+};
+
+/**
+ * Gewichte (Jetzt-Wert, Zukunftswert) je Stufe des Zeithorizonts (jetzt · ausgewogen · Zukunft): Bewertung der Kandidaten
+ * (`lead/value.ts`) und Wert eines Akademie-Ertrags (`youth.ts`). Spanne: je Paar Summe 1; Zukunftsanteil steigt mit der Stufe und
+ * ist bei Stufe 2 größer 0 (`youth.ts` teilt dadurch).
+ */
+export const HORIZON_WEIGHT: [number, number][] = [[1, 0], [0.65, 0.35], [0.35, 0.65]];
+
+/**
+ * Wachstum in `lead/value.ts` (erwartete Stärke in zwei Jahren): Anteil der Lücke zum Potenzial je Jahr bis YOUNG_UNTIL;
+ * Abbau ab DECLINE_FROM je Jahr (Anteil der Stärke). Spanne: YOUNG_UNTIL < DECLINE_FROM, Anteile 0–1.
+ */
+export const GROWTH = { YOUNG_UNTIL: 25, SHARE_PER_YEAR_LEFT: 1 / 6, DECLINE_FROM: 31, DECLINE: 0.02 };

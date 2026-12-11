@@ -1,0 +1,13 @@
+/** Bereich `finance`: was andere Bereiche und die Außenseite (@ehm/core) brauchen. Importe zwischen Bereichen nur hierüber, innerhalb direkt. (P-10 C) */
+export {
+  ASSUMPTION_LABEL, type CalcResult, DEFAULT_ASSUMPTIONS, type PlanAssumptions, budgetOverview, defaultAssumptions,
+  seasonCalc, seasonOutlook, setSeasonPlan,
+} from './budget.ts';
+export {
+  arenaPerGame, costSplits, equipmentPerSeason, fixedMonth, gamedayCost, medicalMonth, refereePerGame, securityCost,
+  socialOf, ticketFee, travelPerGame,
+} from './costs.ts';
+export {
+  GOAL_LABEL, baseFill, creditLine, expectedFrameNext, expectedIncome, expectedOtherCosts, liquidityForecast,
+  nextSeasonOutlook, payrollOf, restructureTargetPlanned, seasonEndDebt,
+} from './forecast.ts';

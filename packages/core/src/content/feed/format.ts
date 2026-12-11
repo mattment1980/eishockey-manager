@@ -15,7 +15,7 @@
  *   {ausfall} (z. B. „drei Wochen“) · {termin} (Termin/Ereignis) · {runde} {serienstand} (Playoffs) · {tag} (Wochentag des Spiels)
  *   {halle} (Name der eigenen Halle)
  *
- * Anlass „stadium“ (S-02a): Rückmeldung zur Halle nach einem Heimspiel; Bedingung `stadium` = Thema (venue/signals.ts STADIUM_TOPICS).
+ * Anlass „stadium“ (S-02a): Rückmeldung zur Halle nach einem Heimspiel; Bedingung `stadium` = Thema (arena/venue/signals.ts STADIUM_TOPICS).
  * Ist ein Platzhalter in der Lage nicht belegt (z. B. {zuschauer} bei Auswärtsspielen), wird der Post nicht gewählt.
  *
  * Bilder: Schlüssel unter apps/web/public/images/feed/ ohne Endung (z. B. 'fans-jubel'); mehrere = Pool.
@@ -73,7 +73,7 @@ export interface FeedCond {
   eventGood?: boolean;
   /** Monate (1–12) */
   months?: number[];
-  /** Anlass stadium: Themen der Halle (venue/signals.ts), z. B. ['queue'] */
+  /** Anlass stadium: Themen der Halle (arena/venue/signals.ts), z. B. ['queue'] */
   stadium?: string[];
 }
 
