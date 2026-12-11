@@ -8,4 +8,3 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
-| Claude-Chat (Cloud) | Spiellogik | P-10 | Block C Umsetzung nach Arbeitsplan (Projekt p10-block-c-arbeitsplan.md) – Schritte 1–8 und 10 fertig, wartet auf Freigabe Merge/Deploy; Schritt 9 danach eigener Zweig | aufraeumen-p10-c | 11.12.2026 23:40 |
