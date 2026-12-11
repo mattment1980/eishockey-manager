@@ -229,12 +229,12 @@
       "club/venueAi.ts"
     ],
     "flow": [
-      "matchday.ts",
-      "commands.ts",
-      "decisions.ts",
-      "testGames.ts",
-      "economy.ts",
-      "eventWeek.ts"
+      "flow/commands.ts",
+      "flow/decisions.ts",
+      "flow/economy.ts",
+      "flow/eventWeek.ts",
+      "flow/matchday.ts",
+      "flow/testGames.ts"
     ]
   },
   "umzuege": {}
