@@ -11,17 +11,17 @@
  * Stellschrauben `config/youth.ts` (`POACH`). Eingaben als `(world, clubId, …) => World` (Leitplanke Multiplayer).
  */
 import type { Club, Player, World, YouthTeam } from '@ehm/schema';
-import { POACH, ACADEMY as A } from './config/youth.ts';
+import { POACH, ACADEMY as A } from '../config/youth.ts';
 import { youthPlayers, youthAge, sendDown, noteYouth, TEAM_LABEL } from './academy.ts';
-import { levelOfClub } from './base/leagues.ts';
-import { isHuman } from './base/managers.ts';
-import { bookExpense } from './base/ledger.ts';
-import { addNews, myNews } from './base/news.ts';
-import { updateClub, clubOf } from './base/update.ts';
-import { addDays, daysBetween, hash01 } from './base/calendar.ts';
-import { fmtNum } from './base/format.ts';
-import { clamp } from './base/rng.ts';
-import { ageOn } from './base/ratings.ts';
+import { levelOfClub } from '../base/leagues.ts';
+import { isHuman } from '../base/managers.ts';
+import { bookExpense } from '../base/ledger.ts';
+import { addNews, myNews } from '../base/news.ts';
+import { updateClub, clubOf } from '../base/update.ts';
+import { addDays, daysBetween, hash01 } from '../base/calendar.ts';
+import { fmtNum } from '../base/format.ts';
+import { clamp } from '../base/rng.ts';
+import { ageOn } from '../base/ratings.ts';
 
 const nameOf = (p: Player) => `${p.firstName} ${p.lastName}`;
 

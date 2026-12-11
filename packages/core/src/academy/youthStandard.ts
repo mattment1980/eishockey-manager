@@ -7,12 +7,12 @@
  */
 import type { Club, World } from '@ehm/schema';
 import { HousingSchema } from '@ehm/schema';
-import { YOUNG } from './config/young.ts';
+import { YOUNG } from '../config/young.ts';
 import { helpersNeeded, youthCoaches, youthBelowMinimum, HOUSING_LABEL, CENTER_LABEL, youthPlayers } from './academy.ts';
-import { ACADEMY } from './config/youth.ts';
-import { leagueOfClub, nextLeagueOf } from './base/leagues.ts';
-import { isHuman } from './base/managers.ts';
-import { overall } from './base/ratings.ts';
+import { ACADEMY } from '../config/youth.ts';
+import { leagueOfClub, nextLeagueOf } from '../base/leagues.ts';
+import { isHuman } from '../base/managers.ts';
+import { overall } from '../base/ratings.ts';
 
 const HOUSING = HousingSchema.options;
 

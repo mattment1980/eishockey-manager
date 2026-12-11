@@ -74,11 +74,11 @@
       "business/stages.ts"
     ],
     "academy": [
-      "academy.ts",
-      "youthStandard.ts",
-      "youthFund.ts",
-      "youthLeague.ts",
-      "youthPoach.ts"
+      "academy/academy.ts",
+      "academy/youthFund.ts",
+      "academy/youthLeague.ts",
+      "academy/youthPoach.ts",
+      "academy/youthStandard.ts"
     ],
     "lineup": [
       "lineup.ts",

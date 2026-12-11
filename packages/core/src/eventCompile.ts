@@ -9,7 +9,7 @@ import type { EventCtx, Outcome, Effect, TerminDef, RandomDef } from './events.t
 import { hasTrait } from './chemistry.ts';
 import { overall, ageOn } from './base/ratings.ts';
 import { fmtNum } from './base/format.ts';
-import { realStars } from './youthPoach.ts';
+import { realStars } from './academy/youthPoach.ts';
 import type { Cond, PlayerFilter, Pick, OutcomeSpec, TextSpec, TerminSpec, RandomSpec } from './eventFormat.ts';
 import { HOOKS } from './eventHooks.ts';
 

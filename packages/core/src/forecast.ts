@@ -13,7 +13,7 @@ import { LEAD } from './config/lead.ts';
 import { holderShare } from './lead/stress.ts';
 import { E, DEBT, BUDGET_PLAN, CALC } from './config/economy.ts';
 import { YOUTH_FUND } from './config/youthFund.ts';
-import { expectedYouthFund } from './youthFund.ts';
+import { expectedYouthFund } from './academy/youthFund.ts';
 import { marketValue } from './marketValue.ts';
 import { EXPENSE, INCOME, revenueOf, type LedgerCategory } from './base/ledger.ts';
 import { phasedByLevel } from './competition/promotion.ts';

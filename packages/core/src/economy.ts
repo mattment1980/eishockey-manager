@@ -17,7 +17,7 @@ import { replanGuide } from './lead/points.ts';
 import { successBonusValue } from './market/valuation.ts';
 import { leadLog } from './lead/log.ts';
 import { E, PLAN, DEBT, MARKET_VALUE, BACKER, INVEST, AI_MONEY } from './config/economy.ts';
-import { sampleYouthWork } from './youthFund.ts';
+import { sampleYouthWork } from './academy/youthFund.ts';
 import { book, sumDetails } from './base/ledger.ts';
 import { creditLine, payrollOf, expectedIncome, expectedOtherCosts } from './forecast.ts';
 import { isHuman } from './base/managers.ts';

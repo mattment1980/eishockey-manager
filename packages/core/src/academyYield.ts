@@ -15,9 +15,9 @@
 import type { Club, World } from '@ehm/schema';
 import { YOUNG } from './config/young.ts';
 import { levelOfClub } from './base/leagues.ts';
-import { standardPenalty } from './youthStandard.ts';
+import { standardPenalty } from './academy/youthStandard.ts';
 import { contractSquadOf } from './base/update.ts';
-import { academyCost } from './academy.ts';
+import { academyCost } from './academy/academy.ts';
 import { marketSalary } from './market/valuation.ts';
 import { feeAmount } from './market/trainingFee.ts';
 import { seasonAge } from './base/u23.ts';

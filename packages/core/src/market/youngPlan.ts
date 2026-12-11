@@ -8,7 +8,7 @@
 import type { Club, Matchplan, Player, World } from '@ehm/schema';
 import { YOUNG } from '../config/young.ts';
 import { youngClass, type YoungSlots } from '../base/u23.ts';
-import { belowYouthLicence, fillStrength } from '../youthStandard.ts';
+import { belowYouthLicence, fillStrength } from '../academy/youthStandard.ts';
 import { overall } from '../base/ratings.ts';
 import { teamStrength } from '../lineup.ts';
 

@@ -29,7 +29,7 @@ import { terminationChance } from '../restructuring.ts';
 import { creditLineOf } from './stress.ts';
 import { boardCharacter } from '../base/character.ts';
 import { mothballVenue, activeLevel } from '../venue/mothball.ts';
-import { mothballAcademy } from '../academy.ts';
+import { mothballAcademy } from '../academy/academy.ts';
 import { YOUNG } from '../config/young.ts';
 import { ROOMS } from '../config/venue.ts';
 import { levelOfClub } from '../base/leagues.ts';

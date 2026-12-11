@@ -7,7 +7,7 @@ import type { Matchplan, Player, World } from '@ehm/schema';
 import type { LineupOptions } from './lineup.ts';
 import { checkPlan, type CheckContext, type CheckRules, type RuleCheck } from './base/u23.ts';
 import { homeNation, rulesOf, type Rules } from './base/leagues.ts';
-import { belowYouthLicence } from './youthStandard.ts';
+import { belowYouthLicence } from './academy/youthStandard.ts';
 import { clubOf, squadOf } from './base/update.ts';
 import type { Club } from '@ehm/schema';
 import { SQUAD } from './config/lead.ts';

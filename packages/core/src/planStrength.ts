@@ -7,7 +7,7 @@ import type { Fixture, Matchplan, Player, World } from '@ehm/schema';
 import { teamStrength } from './lineup.ts';
 import { applyYoungRule } from './shortage.ts';
 import { ruleContext } from './lineupRules.ts';
-import { belowYouthLicence, fillStrength } from './youthStandard.ts';
+import { belowYouthLicence, fillStrength } from './academy/youthStandard.ts';
 import { threeLinesCost } from './base/u23.ts';
 import { levelOfClub } from './base/leagues.ts';
 import { clubOf, squadOf } from './base/update.ts';

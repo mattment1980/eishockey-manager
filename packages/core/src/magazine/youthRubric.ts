@@ -5,8 +5,8 @@
  */
 import { clubOf } from '../base/update.ts';
 import type { MagazineIssue, Player, World } from '@ehm/schema';
-import { youthPlayers, TEAM_LABEL } from '../academy.ts';
-import { youthLeagueOf, sortRows, youthLeagueName } from '../youthLeague.ts';
+import { youthPlayers, TEAM_LABEL } from '../academy/academy.ts';
+import { youthLeagueOf, sortRows, youthLeagueName } from '../academy/youthLeague.ts';
 import { hash01 } from '../base/calendar.ts';
 import { ageOn } from '../base/ratings.ts';
 
