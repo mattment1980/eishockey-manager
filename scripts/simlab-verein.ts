@@ -151,7 +151,10 @@ if (cmd === 'tornado') {
   console.log(`Vereins-Rechner · Tornado „${gruppe}“ · ${ps.length} Stellschrauben × 2 Enden + Basis = ${vs.length} Stände × ${welten} Welten × ${saisons} Saisons = ${jobs.length} Läufe · ${kerne} Worker · Code ${commit}`);
   const res = await cachedPool<Job, JobResult>('welt', jobs, kerne, frisch, (j) => `Welt ${j.seed} ${JSON.stringify(j.params)}`);
   const runsOf = (i: number) => res.slice(i * welten, (i + 1) * welten).map((r) => r.run);
-  const base = lines(runsOf(0)).filter((l) => ziele.includes(l.target));
+  // T-10: Kennzahlen je Stand nur einmal berechnen (vorher je Zielkennzahl neu – bei vielen Zielen Minuten je Ziel)
+  const lineCache = new Map<number, ReturnType<typeof lines>>();
+  const linesOf = (i: number) => { let l = lineCache.get(i); if (!l) { l = lines(runsOf(i)); lineCache.set(i, l); } return l; };
+  const base = linesOf(0).filter((l) => ziele.includes(l.target));
   head(`Tornado ${name}`, welten, saisons, [
     `- Gruppe „${gruppe}“: jede Stellschraube einzeln an das untere und das obere Ende ihrer Prüfspanne (\`data/lab/catalog.ts\`), alles andere wie in der Basis.`,
     '- Unterschied zur Basis gepaart je Welt, 95-%-Intervall. **Fett** = nachweisbar. Sortiert nach der Spanne zwischen beiden Enden.',
@@ -159,7 +162,7 @@ if (cmd === 'tornado') {
   const out: unknown[] = [];
   for (const b of base) {
     const rows = ps.map((p, pi) => {
-      const side = (k: number) => { const l = lines(runsOf(1 + pi * 2 + k)).find((x) => x.key === b.key); return l ? { value: l.value, cmp: paired(b.worlds, l.worlds, 0, 95) } : null; };
+      const side = (k: number) => { const l = linesOf(1 + pi * 2 + k).find((x) => x.key === b.key); return l ? { value: l.value, cmp: paired(b.worlds, l.worlds, 0, 95) } : null; };
       const lo = side(0), hi = side(1);
       return { p, lo, hi, span: Math.abs((hi?.cmp.diff ?? 0) - (lo?.cmp.diff ?? 0)) };
     }).sort((x, y) => y.span - x.span);

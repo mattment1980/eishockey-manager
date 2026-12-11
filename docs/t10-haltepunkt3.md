@@ -1,6 +1,6 @@
 # T-10 Teststrategie – Haltepunkt 3 (Stufe D und E)
 
-Stand 11.12.2026 · Zweig `k18-stufe2` (mit entferntem `AI_YOUTH_FLOOR`, Code-Stand `fa8e3dbb70`) · **nichts eingestellt**. Läufe unter `sim-ergebnisse/t10-*` (nur lokal); Auswertung mit `scripts/t10-vergleich.py` (Varianten gegen Basis) und `scripts/t10-stufee.py` (Stufe E).
+Stand 11.12.2026 (morgens) · Zweig `k18-stufe2` (mit entferntem `AI_YOUTH_FLOOR`, Code-Stand `fa8e3dbb70`) · **nichts eingestellt**. Läufe unter `sim-ergebnisse/t10-*` (nur lokal); Auswertung mit `scripts/t10-vergleich.py` (Varianten gegen Basis) und `scripts/t10-stufee.py` (Stufe E).
 
 ## Gerechnet
 
@@ -12,7 +12,7 @@ Stand 11.12.2026 · Zweig `k18-stufe2` (mit entferntem `AI_YOUTH_FLOOR`, Code-St
 | D3 Paar `FEE` × `FIRST_TALK` | 2 × 5 ab Stand, Engine | `t10-d3` |
 | D5 Plan gegen Ist · fester Tabellenplatz 2/7/13 | 2 × 6 bzw. 2 × 10, gewürfelt | `t10-d5-plan`, `t10-d5-lauf` |
 | D6 Strategien `nur-gehaelter`, `standard`, `plus-nachwuchs`, `kontrolle`, Lage mittel | 3 × 8, gewürfelt | `t10-d6` |
-| D4 Tornado (6 Gruppen, 2 × 4) | läuft nachts, Abschnitt 6 | `t10-d4-*` |
+| D4 Tornado (6 Gruppen, 2 × 4, gewürfelt) | 58 Stellschrauben, 244 Läufe | `t10-d4-*` |
 
 Weitere D3-Paare entfallen, weil keine Einzelwirkung aus D1 über dem Rauschen liegt (Regel der Strategie). D6 lief mit 8 statt 10 Saisons.
 
@@ -91,9 +91,20 @@ Engpässe: Fast ein Viertel aller Angebote der KI ist ungültig (die Prüfung in
 - Hallenbau: in einzelnen Jahren bauen bis zu 79 % der Liga-1-Vereine (meist Räume nach fester Reihenfolge). Herdenverhalten, aber ohne Schaden.
 - Akademie und Kooperation: höchstens 21–43 % im selben Jahr, unauffällig.
 
-## 6. D4 – Tornado
+## 6. D4 – Tornado (2 Welten × 4 Saisons, gewürfelt, je Stellschraube unteres und oberes Ende der Prüfspanne)
 
-(folgt, Läufe über Nacht)
+Ordner `sim-ergebnisse/t10-d4-<gruppe>/`. Mit 2 Welten sichtet der Tornado nur grobe Wirkungen; Aufsteiger-Kennzahlen springen mit wenigen Fällen um ±33 Punkte (Rauschen).
+
+| Gruppe | stärkster Hebel | Wirkung | ohne jede Wirkung |
+|---|---|---|---|
+| Wirtschaft (12) | **Sponsoren-Potenzial je Liga** | Jahresüberschuss Liga 1 Spanne 3,5 Punkte, Liga 2 4,7; Personalanteil Liga 1 ±8 Punkte; Verlustvereine Liga 1 +17 Punkte bei 2 Mio. Danach Erfolgswirkung auf Sponsoren, Medieneinnahmen, Hallenmiete | – |
+| Nachwuchs K-18 (15) | Zielbestand, Abgangsalter, Übernahmen | alle unter ≈ 1,3 Punkte Jahresüberschuss und ≈ 1,7 Punkte Rahmen – K-18-Stellschrauben bewegen die Wirtschaft kaum | Abschlag drei Reihen Liga 1, Strafe Liga 1, Frist für Aufsteiger (kommen in 4 Saisons nicht vor) |
+| Markt (6) | Wert der Abstiegsklausel | Rahmen Liga 1 ±1,8 Punkte | **5 von 6:** `DIRECTOR.AI_BLUR`, `AI_BLUR_CUT`, `MARKET_PRICE.REVERT`, `FREE_AGENTS.LEAVE_WEEK`, `SCARCITY.MAX` – Ergebnisse bitgleich mit der Basis: entweder tot oder die Überschreibung greift im Labor nicht (prüfen, Messintegrität) |
+| Auf- und Abstieg (4) | Aufsteiger-Einnahmen 1. Jahr, starke Ausländer Liga 1 | Rahmen ±1,5, Jahresüberschuss < 1 Punkt | – |
+| Entwicklung (9) | **Körperlicher Abbau ab Alter** | Stärke-Drift Liga 1/3 Spanne 0,36/0,35 (Hebel für O-31); Notenwirkung auf den Zuwachs | `DEV.DRIVE_PER_MORALE` |
+| Zuschauer (12) | Dauerkarten-Anwesenheit, Fan-Historie Liga 1, Rückstellung der Fanbasis, Stadtpotenzial | Jahresüberschuss Spanne 2–3,4 Punkte (Dauerkarten); Auslastung Liga 1 bis 5 Punkte (Historie) | – |
+
+Beifang: Der Tornado-Bericht brauchte bei vielen Zielkennzahlen Minuten je Ziel (Kennzahlen je Stand wurden je Ziel neu berechnet) – im Mess-Code behoben (`scripts/simlab-verein.ts`, Zwischenspeicher je Stand), dazu eine Schutzbedingung in `niceTicks` (`scripts/simlab-html.ts`).
 
 ## 7. Kandidaten für Stufe F (Sammlung, Entscheidung später)
 
@@ -104,3 +115,5 @@ Engpässe: Fast ein Viertel aller Angebote der KI ist ungültig (die Prüfung in
 5. **Eskalation ohne Hysterese.**
 6. **Ungültige Angebote** der KI (Rechenlast, Ursache offen).
 7. Aus Haltepunkt 1/2: Entschädigung nach Alter, Potenzialzuschlag, Strafhöhe, tote Optionen, Engine (10+-Tore, Taktik, Moral).
+
+**Lesart Tornado:** Die Wirtschaft hängt fast nur an den Einnahmenseiten (Sponsoren-Potenzial, Dauerkarten, Medien). Der Überschuss in Liga 1 ist damit zu steuern, aber jede dieser Schrauben verschiebt auch Personalanteil und Verlustvereine in den anderen Ligen (Wechselwirkung über Auf- und Abstieg). K-18-Stellschrauben sind für die Wirtschaft nebensächlich. Für die Stärke-Drift (O-31) ist das Abbaualter der Hebel.

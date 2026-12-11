@@ -49,7 +49,8 @@ const STATUS: Record<string, [string, string]> = { grün: ['ok', '✓'], gelb: [
 const status = (a: string) => (STATUS[a] ? `<span class="st st-${STATUS[a][0]}"><i>${STATUS[a][1]}</i>${a}</span>` : esc(a));
 
 function niceTicks(lo: number, hi: number, n = 5): number[] {
-  if (!(hi > lo)) return [lo];
+  // Rundungsrauschen (hi − lo nahe der Rechengenauigkeit): sonst kommt die Schleife unten nicht voran (T-10, Tornado hing)
+  if (!(hi > lo) || hi - lo < 1e-9 * Math.max(1, Math.abs(hi), Math.abs(lo))) return [lo];
   const raw = (hi - lo) / n, mag = 10 ** Math.floor(Math.log10(raw)), f = raw / mag;
   const step = (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * mag;
   const out: number[] = [];
