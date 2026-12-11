@@ -68,6 +68,8 @@ export const LAB_PARAMS: LabParam[] = [
   P('Nachwuchs (K-18)', 'YOUTH_FUND.IMPORT_LEVY.1', 'Nachwuchsförderung: Abgabe je Ausländer Liga 1', 0, 40_000, 1_000, 'O-36: Abgabe je Ausländer im Kader in den Topf der Liga 1'),
   P('Nachwuchs (K-18)', 'YOUTH_FUND.IMPORT_LEVY.2', 'Nachwuchsförderung: Abgabe je Ausländer Liga 2', 0, 15_000, 500, 'O-36: wie Liga 1'),
   P('Nachwuchs (K-18)', 'YOUTH_FUND.STAR_SHARE', 'Nachwuchsförderung: Anteil nach Sternen', 0, 1, 0.05, 'O-36: Rest nach Eiszeit junger Deutscher'),
+  P('Nachwuchs (K-18)', 'YOUTH_FUND.FULL_REF.2', 'Nachwuchsförderung: Maßstab Liga 2', 0.2, 1, 0.05, 'O-36: Anteil des Vollausbaus, an dem Liga 2 die Sterne misst'),
+  P('Nachwuchs (K-18)', 'YOUTH_FUND.FULL_REF.3', 'Nachwuchsförderung: Maßstab Liga 3', 0.2, 1, 0.05, 'O-36: Anteil des Vollausbaus, an dem Liga 3 die Sterne misst'),
   P('Nachwuchs (K-18)', 'YOUTH_FUND.FULL_STARS_AT', 'Nachwuchsförderung: 5 Sterne ab Ausbaugrad', 0.6, 1, 0.05, 'O-36: Anteil des Vollausbaus der Akademie für 5 Sterne'),
   // K-18 Stufe 1 – Schalter sind Wahrheitswerte und stehen nicht im Katalog: als Variante z. B. '{"K18.LEAVE":false}' (Liste in docs/parameter.md)
   P('Nachwuchs (K-18)', 'K18.LINE_COST.1', 'Abschlag drei Reihen Liga 1', 0, 0.6, 0.02, 'K-18 1m: Abschlag auf die Mannschaftsstärke je Sturmreihe ohne Eiszeit (gewürfeltes Spiel, KI-Bewertung)'),

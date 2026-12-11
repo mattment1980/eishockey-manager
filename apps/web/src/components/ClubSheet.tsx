@@ -47,7 +47,7 @@ export function ClubSheet({ clubId, onClose }: { clubId: string; onClose: () => 
           <h2>{c.name}</h2>
           <div className="muted small">{PROFILE_LABEL[c.profile]} · {c.arena.name} ({c.arena.capacity.toLocaleString('de-DE')} Plätze){head ? ` · Trainer ${head.firstName} ${head.lastName}` : ''}</div>
           {<div className="muted small">{orientation(c)}</div>}
-          <div className="muted small" data-tip="Sterne der Jugendarbeit (Ausbaugrad der Akademie) – danach verteilt die Liga den größten Teil der Nachwuchsförderung">Jugendarbeit <Stars value={youthWorkStars(c)} /></div>
+          <div className="muted small" data-tip="Sterne der Jugendarbeit (Ausbaugrad der Akademie nach dem Maßstab der Liga) – danach verteilt die Liga den größten Teil der Nachwuchsförderung">Jugendarbeit <Stars value={youthWorkStars(world, c)} /></div>
           {row && row.gp > 0 && <div className="small">{place}. Platz · {row.pts} Punkte aus {row.gp} Spielen · Tore {row.gf}:{row.ga}</div>}
           {comp && <FormStrip comp={comp} clubId={c.id} />}
         </div>

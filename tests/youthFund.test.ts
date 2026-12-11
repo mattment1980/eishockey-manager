@@ -9,19 +9,30 @@ const withAcademy = (c: Club, patch: Partial<Club['academy']>): Club => ({ ...c,
 const MIN = { rinks: 1, center: 0, housing: 'none' as const, equipment: 'basic' as const, helpers: 0, tiers: { u17: 3, u20: 3 } };
 const MAX = { rinks: 3, center: 3, housing: 'largeBoarding' as const, equipment: 'top' as const, helpers: 14, tiers: { u17: 1, u20: 1 } };
 
-describe('O-36: Sterne der Jugendarbeit (absolut)', () => {
+describe('O-36: Sterne der Jugendarbeit (absolut je Liga)', () => {
+  const at = (c: Club, patch: Partial<Club['academy']>) => { const x = withAcademy(c, patch); return { w: { ...world, clubs: world.clubs.map((y) => (y.id === c.id ? x : y)) } as World, x }; };
+  const byLevel = (lv: number) => world.clubs.find((x) => x.matchplan && levelOfClub(world, x.id) === lv);
   const c = world.clubs.find((x) => x.matchplan)!;
   it('Mindestausbau = 1 Stern, Vollausbau = 5 Sterne', () => {
-    expect(academyDegree(withAcademy(c, MIN))).toBe(0);
-    expect(youthWorkStars(withAcademy(c, MIN))).toBe(1);
-    expect(academyDegree(withAcademy(c, MAX))).toBe(1);
-    expect(youthWorkStars(withAcademy(c, MAX))).toBe(5);
+    const lo = at(c, MIN), hi = at(c, MAX);
+    expect(academyDegree(lo.w, lo.x)).toBe(0);
+    expect(youthWorkStars(lo.w, lo.x)).toBe(1);
+    expect(academyDegree(hi.w, hi.x)).toBe(1);
+    expect(youthWorkStars(hi.w, hi.x)).toBe(5);
   });
   it('mehr Ausbau → nie weniger Sterne; Übungsleiter über dem Bedarf zählen nicht', () => {
     const steps = [MIN, { ...MIN, equipment: 'good' as const }, { ...MIN, equipment: 'good' as const, center: 1 }, { ...MIN, equipment: 'top' as const, center: 2, housing: 'smallBoarding' as const }, { ...MAX, center: 2 }, MAX];
-    const stars = steps.map((s) => youthWorkStars(withAcademy(c, s)));
+    const stars = steps.map((s) => { const r = at(c, s); return youthWorkStars(r.w, r.x); });
     for (let i = 1; i < stars.length; i++) expect(stars[i]).toBeGreaterThanOrEqual(stars[i - 1]);
-    expect(academyDegree(withAcademy(c, { ...MIN, helpers: 20 }))).toBe(academyDegree(withAcademy(c, { ...MIN, helpers: 6 })));
+    const a = at(c, { ...MIN, helpers: 20 }), b = at(c, { ...MIN, helpers: 6 });
+    expect(academyDegree(a.w, a.x)).toBe(academyDegree(b.w, b.x));
+  });
+  it('gleiche Akademie: in tieferen Ligen mehr Sterne (Maßstab je Liga)', () => {
+    const mid = { rinks: 2, center: 1, housing: 'smallBoarding' as const, equipment: 'good' as const, helpers: 10, tiers: { u17: 2, u20: 2 } };
+    const lvs = [1, 2, 3].map(byLevel).filter((x): x is Club => !!x);
+    const stars = lvs.map((x) => { const r = at(x, mid); return youthWorkStars(r.w, r.x); });
+    for (let i = 1; i < stars.length; i++) expect(stars[i]).toBeGreaterThanOrEqual(stars[i - 1]);
+    if (stars.length === 3) expect(stars[2]).toBeGreaterThan(stars[0]);
   });
 });
 

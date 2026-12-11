@@ -10,6 +10,7 @@ import { ACADEMY as A } from './config/youth.ts';
 import { YOUTH_FUND as YF } from './config/youthFund.ts';
 import { contractSquadOf } from './update.ts';
 import { homeNation, levelOfClub } from './leagues.ts';
+import { K18, k18 } from './config/k18.ts';
 
 const HOUSING = HousingSchema.options;
 const EQUIP = ['basic', 'good', 'top'] as const;
@@ -24,19 +25,29 @@ const helpersFor = (rinks: number) => rinks * A.BASIS_AGE_GROUPS + 2;
 const minCost = () => setupCost(1, 0, 0, 0, 0, 3, 3);
 const maxCost = () => setupCost(3, A.CENTER_COST.length - 1, HOUSING.length - 1, EQUIP.length - 1, helpersFor(3), 1, 1);
 
-/**
- * Ausbaugrad der Akademie 0–1: aktive Eisflächen, Leistungszentrum, Wohnraum, Ausrüstung, Übungsleiter (bis zum Bedarf) und Stufe der
- * Nachwuchsligen, gewogen mit ihren laufenden Kosten; 0 = Mindestausbau, 1 = Vollausbau. Stillgelegte Stufen zählen nicht.
- */
-export function academyDegree(club: Club): number {
-  const ac = club.academy;
-  const cost = setupCost(ac.rinks, ac.center, HOUSING.indexOf(ac.housing), EQUIP.indexOf(ac.equipment as typeof EQUIP[number]), Math.min(ac.helpers, helpersFor(ac.rinks)), ac.tiers.u17, ac.tiers.u20);
-  const lo = minCost();
-  return Math.max(0, Math.min(1, (cost - lo) / (maxCost() - lo)));
+/** Laufende Kosten des Mindeststandards einer Ligaebene (K-18 1k; ohne Standard: Mindestausbau) */
+function standardCost(level: number): number {
+  const t = k18('STANDARD') ? K18.STANDARD_TABLE[level] : undefined;
+  if (!t) return minCost();
+  return setupCost(1, t.center, HOUSING.indexOf(t.housing), 0, Math.ceil(helpersFor(1) * t.helpers), 3, 3);
 }
 
-/** Sterne der Jugendarbeit 1–5 (absolut): 1 = Mindestausbau, 5 ab `FULL_STARS_AT` des Vollausbaus, dazwischen gleichmäßige Stufen */
-export const youthWorkStars = (club: Club): number => 1 + Math.min(4, Math.floor((academyDegree(club) / YF.FULL_STARS_AT) * 4 + 1e-9));
+/**
+ * Ausbaugrad der Akademie 0–1 nach dem Maßstab der Liga: aktive Eisflächen, Leistungszentrum, Wohnraum, Ausrüstung, Übungsleiter (bis
+ * zum Bedarf) und Stufe der Nachwuchsligen, gewogen mit ihren laufenden Kosten; 0 = Mindeststandard der Liga, 1 = Maßstab der Liga
+ * (`FULL_REF` × Vollausbau). Stillgelegte Stufen zählen nicht.
+ */
+export function academyDegree(world: World, club: Club): number {
+  const ac = club.academy;
+  const cost = setupCost(ac.rinks, ac.center, HOUSING.indexOf(ac.housing), EQUIP.indexOf(ac.equipment as typeof EQUIP[number]), Math.min(ac.helpers, helpersFor(ac.rinks)), ac.tiers.u17, ac.tiers.u20);
+  const lv = levelOfClub(world, club.id);
+  const lo = standardCost(lv);
+  const hi = Math.max(lo + 1, maxCost() * (YF.FULL_REF[lv] ?? 1));
+  return Math.max(0, Math.min(1, (cost - lo) / (hi - lo)));
+}
+
+/** Sterne der Jugendarbeit 1–5 (absolut je Liga): 1 = Mindeststandard, 5 ab `FULL_STARS_AT` des Maßstabs der Liga, dazwischen gleichmäßig */
+export const youthWorkStars = (world: World, club: Club): number => 1 + Math.min(4, Math.floor((academyDegree(world, club) / YF.FULL_STARS_AT) * 4 + 1e-9));
 
 /** Zählt die Eiszeit eines Spielers für die Nachwuchsförderung? Feldspieler mit dem Pass der Heimatnation, höchstens U23 nach Saisonalter */
 export const countsYoungToi = (p: { birthDate: string; position: string; nationalities: string[] }, season: number, nation: string, maxAge: number): boolean =>
@@ -62,7 +73,7 @@ export function youthFundSettlement(world: World): Map<string, FundLine> {
       const levy = imports * (YF.IMPORT_LEVY[level] ?? 0);
       // Beitrag aus dem Ligageld: der einbehaltene Anteil (gebucht wurde nur der Rest, `mediaIncome`)
       const media = YF.MEDIA_SHARE < 1 ? (c.finances.mediaIncome ?? 0) * (YF.MEDIA_SHARE / (1 - YF.MEDIA_SHARE)) : 0;
-      return { c, imports, levy, media, stars: youthWorkStars(c), toi: comp.youngToi?.[c.id] ?? 0 };
+      return { c, imports, levy, media, stars: youthWorkStars(world, c), toi: comp.youngToi?.[c.id] ?? 0 };
     });
     const pot = rows.reduce((t, r) => t + r.levy + r.media, 0);
     const starSum = rows.reduce((t, r) => t + r.stars, 0);

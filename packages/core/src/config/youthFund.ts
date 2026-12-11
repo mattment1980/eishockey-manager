@@ -11,6 +11,11 @@ export const YOUTH_FUND = {
   IMPORT_LEVY: { 1: 15_000, 2: 6_000, 3: 3_000, 4: 3_000 } as Record<number, number>,
   /** Anteil des Topfs, der nach Sternen verteilt wird (Rest nach Eiszeit junger Deutscher). Spanne 0–1 */
   STAR_SHARE: 0.7,
-  /** Ausbaugrad der Akademie (0 = Mindestausbau, 1 = Vollausbau), ab dem es 5 Sterne gibt; darunter gleichmäßige Stufen. Spanne 0,6–1 */
+  /** Ausbaugrad der Akademie (0 = Mindeststandard der Liga, 1 = Maßstab der Liga), ab dem es 5 Sterne gibt; darunter gleichmäßige Stufen. Spanne 0,6–1 */
   FULL_STARS_AT: 0.85,
+  /**
+   * Maßstab der Liga für den Ausbaugrad: Anteil der laufenden Kosten des Vollausbaus (Matthias 11.12.2026) – Sterne je Liga absolut,
+   * 1 Stern beim Mindeststandard der Liga (ohne Standard: Mindestausbau). Spanne je Liga 0,2–1
+   */
+  FULL_REF: { 1: 1, 2: 0.6, 3: 0.35, 4: 0.35 } as Record<number, number>,
 };

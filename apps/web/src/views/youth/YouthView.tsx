@@ -232,8 +232,8 @@ function YouthRoster() {
 function FundCard() {
   const { world, club } = useStore();
   if (!club) return null;
-  const stars = youthWorkStars(club);
-  const degree = Math.round(academyDegree(club) * 100);
+  const stars = youthWorkStars(world, club);
+  const degree = Math.round(academyDegree(world, club) * 100);
   const comp = compOf(world, club.id);
   const toi = comp?.youngToi ?? {};
   const sum = Object.values(toi).reduce((t, x) => t + x, 0);
@@ -241,8 +241,8 @@ function FundCard() {
   const f = club.youthFund;
   return (
     <section className="card" data-tour="yo-fund">
-      <h3 className="row-between">Nachwuchsförderung der Liga <span data-tip="Sterne der Jugendarbeit: Ausbaugrad deiner Akademie – 1 Stern beim Mindestausbau, 5 Sterne nahe am Vollausbau"><Stars value={stars} /></span></h3>
-      <div className="row-between small"><span>Ausbaugrad der Akademie</span><b>{degree} % des Vollausbaus</b></div>
+      <h3 className="row-between">Nachwuchsförderung der Liga <span data-tip="Sterne der Jugendarbeit: Ausbaugrad deiner Akademie nach dem Maßstab deiner Liga – 1 Stern beim Mindeststandard, 5 Sterne nahe am Maßstab"><Stars value={stars} /></span></h3>
+      <div className="row-between small"><span>Ausbaugrad der Akademie (Maßstab der Liga)</span><b>{degree} %</b></div>
       <div className="row-between small"><span>Eiszeit junger Deutscher (U23) in dieser Hauptrunde</span><b>{share === null ? '–' : `${share} % der Liga`}</b></div>
       {f && (
         <div className="row-between small"><span>Abrechnung {seasonLabel(f.season)}</span><b>{f.stars} {f.stars === 1 ? 'Stern' : 'Sterne'} · Auszahlung {euro(f.payout)}{f.levy ? ` · Abgabe ${euro(f.levy)} (${f.imports} Ausländer)` : ''}</b></div>
