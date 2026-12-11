@@ -26,7 +26,7 @@ import { CATALOG_K08, CATALOG_K08_ADD } from './catalogK08.ts';
  */
 export type Line = string | { t: string; if?: string[]; not?: string[]; w?: number; once?: boolean };
 
-export const CATALOG: Record<string, Line[]> = {
+const BASE: Record<string, Line[]> = {
   // ================================================================ Ticker: Vorbericht
   'tk.intro': [
     'Herzlich willkommen in der {H}! {HOME} empfängt heute {AWAY}.',
@@ -486,5 +486,12 @@ export const CATALOG: Record<string, Line[]> = {
   ],
 };
 
-// Kommentar K-08 (Zeitlupe, neuer Ticker): neue Schlüssel und Ergänzungen anhängen
-for (const src of [CATALOG_K08, CATALOG_K08_ADD]) for (const [k, v] of Object.entries(src)) CATALOG[k] = [...(CATALOG[k] ?? []), ...v];
+/** Grundkatalog plus Ergänzungen: neue Schlüssel hinten, bestehende Schlüssel bekommen die Zeilen angehängt (Reihenfolge wie angegeben) */
+function merged(base: Record<string, Line[]>, adds: Record<string, Line[]>[]): Record<string, Line[]> {
+  const out = base;
+  for (const src of adds) for (const [k, v] of Object.entries(src)) out[k] = [...(out[k] ?? []), ...v];
+  return out;
+}
+
+/** Kommentar-Katalog: Grundkatalog mit den Ergänzungen der Engine K-08 (Zeitlupe, neuer Ticker) */
+export const CATALOG: Record<string, Line[]> = merged(BASE, [CATALOG_K08, CATALOG_K08_ADD]);
