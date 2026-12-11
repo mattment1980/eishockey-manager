@@ -220,8 +220,8 @@ export function formatView(v: AttrView): string {
 
 /**
  * Wahrgenommene Stärke eines fremden Spielers aus Sicht eines KI-Vereins (Z-4, Matthias 04.12.2026):
- * echte Stärke × (1 + Fehler), Fehler bis ±DIRECTOR.AI_BLUR (je Verein, Spieler und Saison fest, um 0 gehäuft);
- * ein Sportdirektor verkleinert ihn nach seinem Können. Eigene Spieler kennt der Verein genau.
+ * echte Stärke × (1 + Fehler), Fehler bis ± Kenntnis-Streuung × 1,7 (je Verein, Spieler und Saison fest, um 0 gehäuft);
+ * Scouts und Sportdirektor verkleinern ihn (P-09 E16). Eigene Spieler kennt der Verein genau.
  */
 export function aiPerceived(world: World, clubId: string, p: Player): number {
   const ov = overall(p);

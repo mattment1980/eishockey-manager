@@ -4,7 +4,7 @@ import type { World } from '@ehm/schema';
 import { WorldSchema } from '@ehm/schema';
 import {
   addSearch, removeSearch, moveSearch, directorWeek, directorReports, openReports, markReportsSeen, openDecisions, matchesSearch,
-  hireStaff, updateScouting, initScouting, addDays, aiPerceived, overall, DIRECTOR, directorOf, uncoveredNeeds, levelOfClub, marketPlayers, ageOn,
+  hireStaff, updateScouting, initScouting, addDays, aiPerceived, overall, DIRECTOR, directorOf, uncoveredNeeds, levelOfClub, marketPlayers, ageOn, knowledgeSd,
 } from '@ehm/core';
 import { generateWorld, advanceOffseason, offseasonPhase } from '@ehm/data';
 import { human60, humanSeason } from './fixtures.ts';
@@ -70,14 +70,14 @@ describe('Z-4 Sportdirektor und Suchaufträge', () => {
     expect(sum(withD)).toBeGreaterThan(sum(without));
   });
 
-  it('KI sieht fremde Spieler unscharf (bis ±15 %), eigene genau; Sportdirektor verkleinert den Fehler', () => {
+  it('KI sieht fremde Spieler unscharf (bis ± Kenntnis-Streuung × 1,7, P-09 E16), eigene genau; Sportdirektor verkleinert den Fehler', () => {
     const ai = base.clubs.find((c) => c.controller.type === 'ai' && c.leagueId === base.clubs[0].leagueId)!;
     const strip = (w: World) => ({ ...w, staff: w.staff.map((s) => (s.role === 'sportsDirector' && s.contract?.clubId === ai.id ? { ...s, contract: null } : s)) });
     const plain = strip(base);
     const others = base.players.filter((p) => p.contract && p.contract.clubId !== ai.id).slice(0, 300);
     const err = (w: World) => others.map((p) => Math.abs(aiPerceived(w, ai.id, p) / overall(p) - 1));
     const e0 = err(plain);
-    expect(Math.max(...e0)).toBeLessThanOrEqual(DIRECTOR.AI_BLUR + 1e-9);
+    expect(Math.max(...e0)).toBeLessThanOrEqual(knowledgeSd(plain, ai.id, 'player') * 1.7 + 1e-9);
     expect(Math.max(...e0)).toBeGreaterThan(0.05);
     const own = base.players.find((p) => p.contract?.clubId === ai.id)!;
     expect(aiPerceived(plain, ai.id, own)).toBe(overall(own));

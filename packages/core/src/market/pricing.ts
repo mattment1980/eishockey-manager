@@ -21,7 +21,7 @@ import { abroadPrice, BANDS, FAMILIES, priceAt, segKey, segmentOf } from './segm
 import { marketPrice, tablePrice } from './valuation.ts';
 import { group, isImportDE } from './labels.ts';
 import { marketNews } from './offers.ts';
-import { scarcityWindowOf } from './scarcity.ts';
+import { transferWindowOf } from './window.ts';
 
 /**
  * Erste Preisbildung (Weltaufbau): Inländer-Segmente aus den tatsächlichen Verträgen (Median ab START_MIN Spielern, sonst Tabelle
@@ -56,14 +56,14 @@ export function initSalaryPrices(world: World): World {
   return { ...w0, market: { ...w0.market, salaryPrices: prices, salaryStats: {}, priceMonth: monthKey(world.date) } };
 }
 
-/** Steht der Spieler im laufenden Fenster dem Markt zur Verfügung? (wie beim Knappheitsmarkt) */
+/** Steht der Spieler im laufenden Fenster dem Markt zur Verfügung? (vereinslos oder Vertrag läuft vor `forSeason` aus) */
 const onMarket = (p: Player, forSeason: number) => !p.youth && !p.nextContract && (!p.contract || p.contract.untilSeason < forSeason);
 
 /** Neue Preise aus Angebot, Nachfrage und Abschlüssen des abgelaufenen Monats (rein) */
 export function nextPrices(world: World): Record<string, number> {
   const prices = { ...world.market.salaryPrices };
   const stats = world.market.salaryStats ?? {};
-  const { forSeason } = scarcityWindowOf(world);
+  const { forSeason } = transferWindowOf(world);
   const supply: Record<string, number> = {};
   for (const p of world.players) if (onMarket(p, forSeason)) { const k = segmentOf(world, p); supply[k] = (supply[k] ?? 0) + 1; }
   const change: Record<string, number> = {};

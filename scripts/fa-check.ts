@@ -41,7 +41,7 @@ function report(label: string) {
       room += r; if (r > 0) roomPos++;
     }
     const sal = w.players.filter((p) => p.contract && levelOfClub(w, p.contract.clubId) === lv && toDisplay1(overall(p)) >= 11).map((p) => p.contract!.salary);
-    console.log(`  Liga ${lv}: freie Ausländerlizenzen ${slots} · Kader Ø ${(roster / cs.length).toFixed(1)} · Gehaltsspielraum Σ ${k(room)} (${roomPos}/${cs.length} Vereine >0) · Gehalt Stärke≥11 Median ${k(med(sal))} · Preis-Index ${w.market.priceIndex[lv]?.toFixed(2) ?? '-'}`);
+    console.log(`  Liga ${lv}: freie Ausländerlizenzen ${slots} · Kader Ø ${(roster / cs.length).toFixed(1)} · Gehaltsspielraum Σ ${k(room)} (${roomPos}/${cs.length} Vereine >0) · Gehalt Stärke≥11 Median ${k(med(sal))}`);
   }
 }
 

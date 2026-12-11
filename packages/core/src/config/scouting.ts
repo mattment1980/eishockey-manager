@@ -34,10 +34,4 @@ export const DIRECTOR = {
   BOOST_MIN: 0.15, BOOST_MAX: 0.5,
   /** Anteil der KI-Vereine mit Sportdirektor je Liga-Stufe (Matthias 04.12.2026: in der 1. Liga alle) */
   AI_SHARE: { 1: 1, 2: 0.5, 3: 0.2, 4: 0.1 } as Record<number, number>,
-  /**
-   * KI kennt fremde Spieler unscharf (Matthias 04.12.2026): wahrgenommene Stärke = echte × (1 + Fehler), Fehler bis ±AI_BLUR
-   * (je Verein, Spieler und Saison fest). Ein Sportdirektor verkleinert ihn um bis zu AI_BLUR_CUT (bei Können 200) –
-   * ohne ihn gibt es Fehlkäufe öfter. Eigene Spieler kennt die KI genau.
-   */
-  AI_BLUR: 0.15, AI_BLUR_CUT: 0.7,
 };

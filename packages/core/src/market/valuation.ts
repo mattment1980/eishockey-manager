@@ -9,7 +9,7 @@ import { ageOn, overall, toDisplay } from '../ratings.ts';
 import { aboveLeagueCap } from '../development.ts';
 import type { Club, Contract, Perks, Player, Terms, World } from '@ehm/schema';
 import { PERK_COST, group, isImportDE, roleIdx } from './labels.ts';
-import { CAP_WISH, SALARY, ROLE_SHARE, ROLE_SLOTS, UTILITY, SCARCITY, HOMEGROWN_DISCOUNT, SALARY_MARKET } from '../config/market.ts';
+import { CAP_WISH, SALARY, ROLE_SHARE, ROLE_SLOTS, UTILITY, HOMEGROWN_DISCOUNT, SALARY_MARKET } from '../config/market.ts';
 import { FINE } from '../config/lead.ts';
 import { bestStrength } from '../lead/goal.ts';
 import { abroadPrice, askingOf, familyOf, priceAt } from './segments.ts';
@@ -30,24 +30,21 @@ export function expectedSalary(world: World, p: Player, clubId?: string): number
  * Durchschnitt auf Niveau der 2. Liga, starke Spieler auf Niveau der ersten Liga.
  */
 export function fitPayFactor(world: World, p: Player): number {
-  return strengthPayFactor(world.leagues.filter((l) => l.playable).map((l) => l.payFactor ?? 1), p, world.market.priceIndex);
+  return strengthPayFactor(world.leagues.filter((l) => l.playable).map((l) => l.payFactor ?? 1), p);
 }
-
-/** Marktpreis-Index je Leistungsklasse (1 = Liga-1-Niveau, 2 = Liga-2-Niveau, 3 = Oberliga-Niveau) */
-export const priceIndexOf = (idx: Record<string, number> | undefined, level: number) => idx?.[String(level)] ?? 1;
 
 /**
  * Gehaltsniveau nach Stärke (rein, ohne Welt – auch für den Weltaufbau): `pays` = Gehaltsniveaus der Ligen.
  * Über Anzeige 12,5 steigt es weiter (Stars der ersten Liga, `SALARY.TOP_*`).
  */
-export function strengthPayFactor(pays: number[], p: Player, idx?: Record<string, number>): number {
-  return payFactorAt(pays, overall(p), idx);
+export function strengthPayFactor(pays: number[], p: Player): number {
+  return payFactorAt(pays, overall(p));
 }
 
 /** Gehaltsniveau nach interner Stärke `ov` (ohne Spieler) */
-export function payFactorAt(pays: number[], ov: number, idx?: Record<string, number>): number {
-  // Anker der drei Leistungsklassen × Marktpreis-Index (Angebot und Nachfrage, marketPriceUpdate)
-  const lo = Math.min(...pays, 1) * SALARY.LO_FACTOR * priceIndexOf(idx, 3), mid = priceIndexOf(idx, 2), hi = Math.max(...pays, 1) * priceIndexOf(idx, 1);
+export function payFactorAt(pays: number[], ov: number): number {
+  // Anker der drei Leistungsklassen (der frühere Marktpreis-Index je Liga ist mit dem Gehaltsmarkt P-08 entfallen)
+  const lo = Math.min(...pays, 1) * SALARY.LO_FACTOR, mid = 1, hi = Math.max(...pays, 1);
   const q = ov / 10;
   const [a, b, c] = SALARY.ANCHORS;
   if (q <= a) return lo;
@@ -73,11 +70,7 @@ export function marketSalary(world: World, p: Player): number {
 export function marketPrice(world: World, p: Player): number {
   const q = toDisplay(overall(p));
   const seg = priceAt(world.market.salaryPrices ?? {}, q, familyOf(world, p));
-  if (seg === null) {
-    const base = salaryAt(world, p, fitPayFactor(world, p));
-    const k = scarcityOf(world, p);
-    return k ? Math.round((base * (1 + k)) / SALARY.ROUND) * SALARY.ROUND : base;
-  }
+  if (seg === null) return salaryAt(world, p, fitPayFactor(world, p));
   const age = marketAge(p.birthDate, world.date);
   let s = seg * (age <= youngMaxAge(SALARY_MARKET.YOUNG_MAX) ? 1 + SALARY_MARKET.POTENTIAL_PREMIUM * Math.max(0, (p.hidden.potential - overall(p)) / 10) : 1);
   if (isImportDE(p)) s = Math.max(s, abroadPrice(world, q));
@@ -90,7 +83,7 @@ export function marketPrice(world: World, p: Player): number {
  */
 export function tablePrice(world: World, q: number, imp: boolean, age: number): number {
   const ov = q * 10;
-  const f = payFactorAt(world.leagues.filter((l) => l.playable).map((l) => l.payFactor ?? 1), ov, world.market.priceIndex);
+  const f = payFactorAt(world.leagues.filter((l) => l.playable).map((l) => l.payFactor ?? 1), ov);
   if (imp && world.market.abroadAnchor) return Math.max(SALARY.MIN, abroadPrice(world, q));
   const S = SALARY;
   let s = imp ? S.IMPORT_BASE + (ov - S.IMPORT_REF) * S.IMPORT_PER_POINT : S.LOCAL_BASE + (ov - S.LOCAL_REF) * S.LOCAL_PER_POINT;
@@ -99,20 +92,6 @@ export function tablePrice(world: World, q: number, imp: boolean, age: number): 
 }
 
 /** Knappheitsmarkt: Stärkeband eines Spielers (nur Spitze), sonst null */
-export function scarcityBand(p: Player): 'top' | 'elite' | null {
-  const q = toDisplay(overall(p));
-  return q >= SCARCITY.BANDS.elite ? 'elite' : q >= SCARCITY.BANDS.top ? 'top' : null;
-}
-export const scarcityKey = (band: 'top' | 'elite', g: 'F' | 'D' | 'G', imp: boolean) => `${band}:${g}:${imp ? 'imp' : 'de'}`;
-
-/** Zuschlag/Abschlag des Knappheitsmarkts auf die Gehaltsforderung (0 = keiner), berechnet in scarcity.ts */
-export function scarcityOf(world: World, p: Player): number {
-  const sc = world.market.scarcity;
-  if (!sc) return 0;
-  const b = scarcityBand(p);
-  return b ? sc[scarcityKey(b, group(p.position) as 'F' | 'D' | 'G', isImportDE(p))] ?? 0 : 0;
-}
-
 function salaryAt(world: World, p: Player, f: number): number {
   return salaryOn(world.date, p, f);
 }

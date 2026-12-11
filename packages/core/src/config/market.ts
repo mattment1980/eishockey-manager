@@ -125,44 +125,8 @@ export const UTILITY = {
   CLAUSE_YOUNG_UNTIL: 24, CLAUSE_YOUNG: 1.5, CLAUSE_OLD_FROM: 30, CLAUSE_OLD: 0.5,
 };
 
-/**
- * Marktpreise je Leistungsklasse (market/prices.ts): Angebot und Nachfrage. Jeden Sommer wird der Preis-Index der Klasse
- * (1 = Liga-1-Niveau, 2 = Liga-2-Niveau, 3 = Oberliga-Niveau) an das Verhältnis Gehaltsrahmen ÷ Gehälter der Liga angepasst:
- * viel freies Geld → Preise steigen, zu wenig → Preise fallen. Ein Spieler gleicher Stärke kostet überall gleich viel.
- */
-export const MARKET_PRICE = {
-  /** angestrebte Auslastung des Gehaltsrahmens: 0,95 (30.11.2026, vorher 0,9) – die KI gibt den Rahmen jetzt bis auf ≈ 5 % aus (Aufrüsten während der Saison und beim Saisonwechsel) */
-  TARGET: 0.95,
-  /** Anpassung je Prozentpunkt Abweichung (× 0,01), höchstens ± MAX_STEP je Sommer; Index begrenzt MIN–MAX */
-  SENS: 1, MAX_STEP: 0.12, MIN: 0.6, MAX: 1.8,
-  /**
-   * Rückkehr zum Grundniveau 1,0 je Sommer (Anteil der Abweichung): der Markt außerhalb der Liga hält die Preise fest.
-   * W-11 (01.12.2026, vorher 0): Index driftete in 10 Saisons auf 1,32 (Liga 1) bzw. 0,68 (Liga 2). Spanne 0,1–0,4
-   */
-  REVERT: 0.25,
-};
-
-/**
- * Knappheitsmarkt (market/scarcity.ts, Konzept Matthias 30.11.2026): Zuschlag oder Abschlag auf die Gehaltsforderung in der Spitze.
- * Zellen = Stärkeband × Positionsgruppe × Deutsch/Import. Angebot = vereinslose und auslaufende Spieler der Zelle,
- * Nachfrage = Vereine, die einen Spieler des Bandes bezahlen können und dort noch Bedarf haben.
- * Einmal je Transferfenster (Start der Kaderplanung, Saisonwechsel); sichtbar nur über Nachrichten.
- * Prüfen: pnpm check:params market und pnpm simlab --welten 3 --saisons 4 --spiele wuerfel und pnpm simlab verein plan.
- */
-export const SCARCITY = {
-  /** Untergrenzen der Bänder (Anzeige-Stärke): top = 12,5–14, elite = ab 14 */
-  BANDS: { top: 12.5, elite: 14 },
-  /** Faktor = SENS × ((Nachfrage + 1) / (Angebot + 1) − 1), begrenzt MIN–MAX. Spanne SENS 0,1–0,5 */
-  SENS: 0.25, MIN: -0.15, MAX: 0.6,
-  /** Bedarf eines Vereins: so viele Spieler ab dem Band je Positionsgruppe hätte er gern */
-  WANT: { top: { F: 6, D: 4, G: 1 }, elite: { F: 3, D: 2, G: 1 } },
-  /** Bezahlbar: freier Gehaltsrahmen für die Saison ≥ übliches Gehalt des Bandes × AFFORD */
-  AFFORD: 1,
-  /** Nachricht ab so viel Zuschlag (bzw. Abschlag); höchstens NEWS_MAX Nachrichten je Fenster */
-  NEWS_FROM: 0.2, NEWS_DROP_FROM: -0.1, NEWS_MAX: 3,
-  /** Fenster: Start der Kaderplanung (Monat 11 der laufenden Saison) */
-  PLANNING_MONTH: 11,
-};
+/** Transferfenster des Gehaltsmarkts (market/window.ts): ab diesem Monat der laufenden Saison gilt der Markt für die nächste Saison */
+export const TRANSFER_WINDOW = { PLANNING_MONTH: 11 };
 
 /**
  * Gehaltsmarkt (P-08, Konzept und Festlegungen Matthias 07.12.2026, docs/entscheidungen.md): Gehälter entstehen auf einem Markt
@@ -216,19 +180,8 @@ export const SALARY_MARKET = {
   FRESH_BAND: 8,
 };
 
-/**
- * Vereinslose (S-17/W-11, Matthias 01.12.2026): Markt außerhalb der Blase.
- * Vereinslose wechseln mit einer kleinen Chance je Woche ins Ausland oder in andere Ligen und verschwinden aus der Welt
- * (market/abroad.ts). Ohne das stauten sich starke Ausländer über Jahre (≈ 200 mit Stärke ≥ 11 nach 5 Saisons).
- * Prüfen: npx tsx scripts/fa-check.ts 2026 5
- */
+/** Vereinslose (S-17): der frühere Zufallsabgang ins Ausland ist mit dem Gehaltsmarkt (P-08) entfallen; es bleibt der Nachschub */
 export const FREE_AGENTS = {
-  /** Grundchance je Woche. Spanne 0,01–0,05 (0,02 ≈ 50 % Verbleib nach einem halben Jahr) */
-  LEAVE_WEEK: 0.02,
-  /** Faktor für Ausländer (haben andere Märkte), für starke Spieler (ab STRONG_FROM, Anzeige) und ab AGE_FROM Jahren */
-  IMPORT: 1.5, STRONG_FROM: 11, STRONG: 1.5, AGE_FROM: 30, AGE: 1.3,
-  /** Jüngere bleiben (suchen in der Nähe einen Verein); höchstens so viel Chance je Woche */
-  MIN_AGE: 22, MAX_WEEK: 0.08,
   /** Saisonwechsel: Polster an Vereinslosen über den freien Kaderplätzen (vorher fest 160). Spanne 80–200 */
   POOL_BUFFER: 120,
 };
