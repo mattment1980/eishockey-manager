@@ -1,19 +1,19 @@
-import { marketAge } from '../base/u23.ts';
-import { clubOf, contractedTo } from '../base/update.ts';
-import { compOf, finalPlaceOf, leagueOfClub } from '../base/leagues.ts';
+import { marketAge } from '../base/index.ts';
+import { clubOf, contractedTo } from '../base/index.ts';
+import { compOf, finalPlaceOf, leagueOfClub } from '../base/index.ts';
 import type { World, Club, PhaseReport } from '@ehm/schema';
-import { teamStrength } from '../lineup/lineup.ts';
-import { ovrChange } from '../training/development.ts';
-import { ageOn } from '../base/ratings.ts';
-import { fmtK } from '../base/format.ts';
+import { teamStrength } from '../lineup/index.ts';
+import { ovrChange } from '../training/index.ts';
+import { ageOn } from '../base/index.ts';
+import { fmtK } from '../base/index.ts';
 import { BOARD_WEIGHTS, BOARD } from '../config/board.ts';
-import { revenueOf } from '../base/ledger.ts';
+import { revenueOf } from '../base/index.ts';
 import { DEBT } from '../config/economy.ts';
-import { initialClaims, leadReview, TASK_LABEL } from '../lead/trust.ts';
-import { isHuman } from '../base/managers.ts';
-import { leadLog } from '../lead/log.ts';
-import { addNews } from '../base/news.ts';
-import { payrollOf, baseFill, GOAL_LABEL } from '../finance/forecast.ts';
+import { initialClaims, leadReview, TASK_LABEL } from '../lead/index.ts';
+import { isHuman } from '../base/index.ts';
+import { leadLog } from '../lead/index.ts';
+import { addNews } from '../base/index.ts';
+import { payrollOf, baseFill, GOAL_LABEL } from '../finance/index.ts';
 
 /**
  * Saisonbilanz des Vorstands (Sommerpause, Phase „Saisonbilanz“).

@@ -4,7 +4,7 @@
  */
 import type { World } from '@ehm/schema';
 import { PROMOTION } from '../config/economy.ts';
-import { leagueOfClub } from '../base/leagues.ts';
+import { leagueOfClub } from '../base/index.ts';
 
 /** Stufe nach einem Aufstieg: Ebene der Herkunftsliga und Anteil des Sprungs (1 = voll in der neuen Liga) */
 export function promotionPhase(world: World, clubId: string): { fromLevel: number; share: number } | null {

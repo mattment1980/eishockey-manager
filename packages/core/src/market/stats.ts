@@ -2,8 +2,8 @@
 import type { Market, Player, World } from '@ehm/schema';
 import { marketPrice } from './valuation.ts';
 import { segmentOf } from './segments.ts';
-import { group } from '../base/marketLabels.ts';
-import { overall, toDisplay } from '../base/ratings.ts';
+import { group } from '../base/index.ts';
+import { overall, toDisplay } from '../base/index.ts';
 
 /** Ein Angebot für den Spieler wurde abgegeben (zählt als Nachfrage im Segment) */
 export function recordOffer(world: World, market: Market, p: Player): Market {

@@ -1,9 +1,6 @@
-/** Betrieb & Geschäftsstelle (S-02b): Stufen, Wirkungen, Kosten, Vorfälle, KI, Eingaben */
+/** Bereich `business`: Sammelstelle für andere Bereiche (Importe zwischen Bereichen nur hierüber). Innerhalb des Bereichs direkt importieren. (P-10 C) */
+export * from './costs.ts';
 export * from './effects.ts';
-export {
-  regularHomes, salesPerSeason, salesPerExtraGame, marketingCost, fanCarePerSeason, adminPerSeason, mediaTeamCost, mediaOwnIncome,
-  securityCost, tripOf, expectedTravel, averageTrip, outletsMonth, type Trip,
-} from './costs.ts';
+export * from './geo.ts';
 export * from './incidents.ts';
-export { airKm, CITY_COORDS } from './geo.ts';
 export * from './stages.ts';

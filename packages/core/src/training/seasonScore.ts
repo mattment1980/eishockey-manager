@@ -3,9 +3,9 @@
  * Erwartung an die Rolle. Blattdatei (nur Liga-Helfer), genutzt von der Saisonbewertung (`development.ts`) und den Exit-Gesprächen.
  */
 import type { World, Player, Competition } from '@ehm/schema';
-import { compOf, humanComp } from '../base/leagues.ts';
-import { seasonClubOf } from '../base/loanStats.ts';
-import { isDefenseman } from '../base/positions.ts';
+import { compOf, humanComp } from '../base/index.ts';
+import { seasonClubOf } from '../base/index.ts';
+import { isDefenseman } from '../base/index.ts';
 import { DEV } from '../config/development.ts';
 
 /** Erwartete Punkte je Spiel nach Rolle (Feldspieler; Verteidiger × 0,6) */

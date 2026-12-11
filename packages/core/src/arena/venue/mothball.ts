@@ -9,9 +9,9 @@
 import type { Club, ClubVenue, Facility, World } from '@ehm/schema';
 import { FACILITIES } from '@ehm/schema';
 import { VENUE as V, ROOMS } from '../../config/venue.ts';
-import { addDays, monthKey } from '../../base/calendar.ts';
-import { book } from '../../base/ledger.ts';
-import { clubOf, updateClub } from '../../base/update.ts';
+import { addDays, monthKey } from '../../base/index.ts';
+import { book } from '../../base/index.ts';
+import { clubOf, updateClub } from '../../base/index.ts';
 import { FACILITY_LABEL, syncArena, totalSeats } from './layout.ts';
 
 export type MothballKey = Facility | 'comfort';

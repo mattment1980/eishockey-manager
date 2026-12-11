@@ -1,14 +1,14 @@
-import { marketAge } from '../base/u23.ts';
+import { marketAge } from '../base/index.ts';
 import type { World, Player } from '@ehm/schema';
-import { rulesOf } from '../base/leagues.ts';
-import { hash01 } from '../base/calendar.ts';
+import { rulesOf } from '../base/index.ts';
+import { hash01 } from '../base/index.ts';
 import { DEV } from '../config/development.ts';
-import { ageOn, overall, toDisplay, talentStars } from '../base/ratings.ts';
-import { retrainOptions } from '../training/summerPlans.ts';
-import { groupOf } from '../base/positions.ts';
-import { playerView } from '../people/scouting.ts';
+import { ageOn, overall, toDisplay, talentStars } from '../base/index.ts';
+import { retrainOptions } from '../training/index.ts';
+import { groupOf } from '../base/index.ts';
+import { playerView } from '../people/index.ts';
 import { youthOf, signYouth, releaseYouth } from './youth.ts';
-import { contractedTo, rosterCount } from '../base/update.ts';
+import { contractedTo, rosterCount } from '../base/index.ts';
 
 /**
  * Combine zum Trainingsauftakt: Leistungsdaten aus den Attributen (plus Tagesform).

@@ -1,9 +1,9 @@
 import type { World, Club, Matchplan, Fixture, Tactics } from '@ehm/schema';
-import { toDisplay } from '../base/ratings.ts';
+import { toDisplay } from '../base/index.ts';
 import { FAM_DEFAULT } from '../config/training.ts';
 import { FAM_NEUTRAL } from '../config/training.ts';
 import { FAM_FLOOR } from '../config/training.ts';
-import { contractedTo } from '../base/update.ts';
+import { contractedTo } from '../base/index.ts';
 
 /**
  * Taktik-Eingespieltheit eines Teams: Wie gut beherrscht die Mannschaft die gewählten

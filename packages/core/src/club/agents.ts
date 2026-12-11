@@ -8,19 +8,19 @@
  */
 import type { AgentCall, Club, Player, World } from '@ehm/schema';
 import { AGENTS } from '../config/agents.ts';
-import { addDays, daysBetween, hash01, monthKey } from '../base/calendar.ts';
-import { updateClub, clubOf, rosterCount } from '../base/update.ts';
-import { book } from '../base/ledger.ts';
-import { isHuman } from '../base/managers.ts';
-import { addNews, myNews } from '../base/news.ts';
-import { fmtK } from '../base/format.ts';
-import { overall } from '../base/ratings.ts';
-import { compOf, homeNation } from '../base/leagues.ts';
-import { mondayOf } from '../base/week.ts';
-import { scoutsOf } from '../people/scouting.ts';
-import { availability, checkLimits, sign } from '../market/offers.ts';
+import { addDays, daysBetween, hash01, monthKey } from '../base/index.ts';
+import { updateClub, clubOf, rosterCount } from '../base/index.ts';
+import { book } from '../base/index.ts';
+import { isHuman } from '../base/index.ts';
+import { addNews, myNews } from '../base/index.ts';
+import { fmtK } from '../base/index.ts';
+import { overall } from '../base/index.ts';
+import { compOf, homeNation } from '../base/index.ts';
+import { mondayOf } from '../base/index.ts';
+import { scoutsOf } from '../people/index.ts';
+import { availability, checkLimits, sign } from '../market/index.ts';
 import { standardTerms } from './marketAi.ts';
-import { marketSalary } from '../market/valuation.ts';
+import { marketSalary } from '../market/index.ts';
 
 export type GemTier = 'gem' | 'solid' | 'flop';
 

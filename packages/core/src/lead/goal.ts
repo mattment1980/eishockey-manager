@@ -5,10 +5,10 @@
  * nicht aus der eingestellten (Manager kann das Ziel nicht über die Aufstellung steuern). Gleich für KI und Manager.
  */
 import type { Club, World } from '@ehm/schema';
-import { bestStrength } from '../lineup/planStrength.ts';
-import { isHuman } from '../base/managers.ts';
-import { estimate } from '../base/knowledge.ts';
-import { addNews, myNews } from '../base/news.ts';
+import { bestStrength } from '../lineup/index.ts';
+import { isHuman } from '../base/index.ts';
+import { estimate } from '../base/index.ts';
+import { addNews, myNews } from '../base/index.ts';
 
 const GOAL_TEXT: Record<Goal, string> = { survival: 'Klassenerhalt', prePlayoffs: 'Pre-Playoffs', quarterfinal: 'Viertelfinale', semifinal: 'Halbfinale', title: 'Meisterschaft' };
 

@@ -8,8 +8,8 @@ import type { Club, Competition, World } from '@ehm/schema';
 import { HousingSchema } from '@ehm/schema';
 import { ACADEMY as A } from '../config/youth.ts';
 import { YOUTH_FUND as YF } from '../config/youthFund.ts';
-import { contractSquadOf } from '../base/update.ts';
-import { homeNation, levelOfClub } from '../base/leagues.ts';
+import { contractSquadOf } from '../base/index.ts';
+import { homeNation, levelOfClub } from '../base/index.ts';
 import { YOUNG } from '../config/young.ts';
 
 const HOUSING = HousingSchema.options;

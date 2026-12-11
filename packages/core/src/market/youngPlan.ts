@@ -7,10 +7,10 @@
  */
 import type { Club, Matchplan, Player, World } from '@ehm/schema';
 import { YOUNG } from '../config/young.ts';
-import { youngClass, type YoungSlots } from '../base/u23.ts';
-import { belowYouthLicence, fillStrength } from '../academy/youthStandard.ts';
-import { overall } from '../base/ratings.ts';
-import { teamStrength } from '../lineup/lineup.ts';
+import { youngClass, type YoungSlots } from '../base/index.ts';
+import { belowYouthLicence, fillStrength } from '../academy/index.ts';
+import { overall } from '../base/index.ts';
+import { teamStrength } from '../lineup/index.ts';
 
 export interface YoungNeed {
   /** offene Plätze im Zielbestand und darunter solche, die ein U21 sein müssen */

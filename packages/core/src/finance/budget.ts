@@ -3,25 +3,25 @@
  * Hochrechnung = Ist + Rest der Saison nach denselben Annahmen. Formeln wie in economy.ts / stadium (gleiche Grundlagen).
  */
 import { EVT } from '../config/events.ts';
-import { logeIncome } from '../arena/venue/loges.ts';
+import { logeIncome } from '../arena/index.ts';
 import type { Club, SeasonPlan, World } from '@ehm/schema';
-import { fixturesOfClub, leagueOfClub } from '../base/leagues.ts';
-import { postseasonOver, postseasonReached } from '../competition/postseason.ts';
-import { monthKey, monthsBetween } from '../base/calendar.ts';
-import { venueRental } from '../arena/venue/money.ts';
+import { fixturesOfClub, leagueOfClub } from '../base/index.ts';
+import { postseasonOver, postseasonReached } from '../competition/index.ts';
+import { monthKey, monthsBetween } from '../base/index.ts';
+import { venueRental } from '../arena/index.ts';
 import { arenaPerGame, costSplits, expectedMedical, fixedMonth, gamedayCost, refereePerGame, securityCost, socialOf, ticketFee, travelPerGame } from './costs.ts';
-import { mediaOwnIncome, outletsMonth, salesPerExtraGame } from '../business/costs.ts';
-import { marketingShop } from '../business/effects.ts';
-import { sponsorAnnual } from '../marketing/sponsors/index.ts';
-import { hasPatron } from '../lead/backers.ts';
-import { expectedHomeGame } from '../arena/stadium/index.ts';
-import { ST } from '../arena/stadium/constants.ts';
-import { posGroup } from '../base/positions.ts';
+import { mediaOwnIncome, outletsMonth, salesPerExtraGame } from '../business/index.ts';
+import { marketingShop } from '../business/index.ts';
+import { sponsorAnnual } from '../marketing/index.ts';
+import { hasPatron } from '../lead/index.ts';
+import { expectedHomeGame } from '../arena/index.ts';
+import { ST } from '../arena/index.ts';
+import { posGroup } from '../base/index.ts';
 import { CALC } from '../config/economy.ts';
-import { updateClub, clubOf, contractedTo } from '../base/update.ts';
-import { revenueOf, splitAmount, sumDetails, INCOME, EXPENSE, type LedgerCategory } from '../base/ledger.ts';
-import { isHuman } from '../base/managers.ts';
-import { successBonusValue } from '../market/valuation.ts';
+import { updateClub, clubOf, contractedTo } from '../base/index.ts';
+import { revenueOf, splitAmount, sumDetails, INCOME, EXPENSE, type LedgerCategory } from '../base/index.ts';
+import { isHuman } from '../base/index.ts';
+import { successBonusValue } from '../market/index.ts';
 import { payrollOf, creditLine } from './forecast.ts';
 
 export type PlanAssumptions = Pick<SeasonPlan, 'attendance' | 'playoffs' | 'bonus' | 'reserve'>;

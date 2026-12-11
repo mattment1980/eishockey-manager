@@ -3,17 +3,17 @@
  * Ligabasis × Standort × Vereinstyp × Fanbasis × Erfolg × Image – Grundlage der Sponsorenangebote und damit des Etats.
  * Stellschrauben: config/economy.ts MARKET_VALUE.
  */
-import { businessImage } from '../business/effects.ts';
-import { pressImage, comfortImage } from '../base/venueEffects.ts';
+import { businessImage } from '../business/index.ts';
+import { pressImage, comfortImage } from '../base/index.ts';
 import type { CityClass, Club, World } from '@ehm/schema';
 import { MARKET_VALUE as MV } from '../config/economy.ts';
-import { compOf } from '../base/leagues.ts';
-import { leagueOfClub } from '../base/leagues.ts';
+import { compOf } from '../base/index.ts';
+import { leagueOfClub } from '../base/index.ts';
 import { fanLoyalty, loyaltyLabel } from './fans.ts';
-import { phasedByLevel } from '../competition/promotion.ts';
-import { cityClassOf } from '../business/geo.ts';
+import { phasedByLevel } from '../competition/index.ts';
+import { cityClassOf } from '../business/index.ts';
 export { cityClassOf };
-import { sponsorManager, sponsorWork } from '../people/sponsorPeople.ts';
+import { sponsorManager, sponsorWork } from '../people/index.ts';
 
 /** Standort-Faktor (fester Wert aus dem Editor hat Vorrang) */
 export function locationFactor(club: Club): number {

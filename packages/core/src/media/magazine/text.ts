@@ -2,7 +2,7 @@
  * Magazin „Eiszeit“: Auswahl der Textbausteine mit Bedingungen, Platzhaltern und Sperre gegen Wiederholung.
  */
 import type { MagBlock, MagCond } from '../../content/magazine/format.ts';
-import { hash01 } from '../../base/calendar.ts';
+import { hash01 } from '../../base/index.ts';
 
 export type Vars = Record<string, string | number | undefined | null>;
 export type Ctx = Record<string, number | boolean | string | undefined | null>;

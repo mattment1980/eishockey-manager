@@ -1,13 +1,13 @@
 /** Sponsoring: Verhandeln und Abschließen */
-import { hash01 } from '../../base/calendar.ts';
-import { isHuman } from '../../base/managers.ts';
-import { addNews, myNews } from '../../base/news.ts';
-import { clamp } from '../../base/rng.ts';
+import { hash01 } from '../../base/index.ts';
+import { isHuman } from '../../base/index.ts';
+import { addNews, myNews } from '../../base/index.ts';
+import { clamp } from '../../base/index.ts';
 import type { Club, LeagueClause, NewsTopic, SponsorDeal, SponsorOffer, World } from '@ehm/schema';
 import { SLOT, SPON, SPON_LOYALTY, SPONSOR_WORK, TYPE, k1 } from './catalog.ts';
 import { offerValue } from './offers.ts';
-import { businessManager, sponsorManager } from '../../people/sponsorPeople.ts';
-import { updateClub, clubOf } from '../../base/update.ts';
+import { businessManager, sponsorManager } from '../../people/index.ts';
+import { updateClub, clubOf } from '../../base/index.ts';
 
 export const sponsorNews = (world: World, text: string, topic: NewsTopic = 'sponsor.deal'): World => addNews(world, myNews(world.date, text, topic));
 export const setClub = (world: World, clubId: string, f: (c: Club) => Club): World => (updateClub(world, clubId, (c) => f(c)));

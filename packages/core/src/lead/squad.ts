@@ -10,13 +10,13 @@
  * - Anträge (E1, E29a): Nachverpflichtung bei sportlicher Chance, Ersatz bei langem Ausfall eines Stammspielers; nur ohne Eskalation,
  *   nur Verträge bis Saisonende, das Konto bleibt im erwarteten Fall über der Untergrenze. Ein bewilligter Antrag ändert den Plan (E37).
  */
-import { marketAge } from '../base/u23.ts';
+import { marketAge } from '../base/index.ts';
 import type { Club, Player, World } from '@ehm/schema';
 import { TARGET, SALARY_MARKET } from '../config/market.ts';
 import { AI_MONEY, PLAN } from '../config/economy.ts';
-import { hash01, addDays, daysBetween } from '../base/calendar.ts';
-import { stance } from '../base/character.ts';
-import { ageOn, overall } from '../base/ratings.ts';
+import { hash01, addDays, daysBetween } from '../base/index.ts';
+import { stance } from '../base/index.ts';
+import { ageOn, overall } from '../base/index.ts';
 import { SQUAD } from '../config/lead.ts';
 
 export type GuideKey = 'horizon' | 'pay' | 'hedge' | 'depth';

@@ -1,6 +1,6 @@
 import type { World, CoachingRule, RuleCondition, RuleAction, Tactics } from '@ehm/schema';
-import { toDisplay } from '../base/ratings.ts';
-import { contractedTo } from '../base/update.ts';
+import { toDisplay } from '../base/index.ts';
+import { contractedTo } from '../base/index.ts';
 
 /**
  * Coaching-Regeln: Wenn-Dann-Anweisungen, die während des Spiels bei Unterbrechungen geprüft werden.

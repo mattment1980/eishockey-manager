@@ -5,12 +5,12 @@
  * Reine Anzeige: ändert keine Rechnung der Spielwelt (Fingerabdruck bleibt gleich).
  */
 import type { Player, World } from '@ehm/schema';
-import { hash01 } from '../base/calendar.ts';
-import { estimate, knowledgeSd } from '../base/knowledge.ts';
-import { marketSalary } from '../market/valuation.ts';
-import { nextPrices } from '../market/pricing.ts';
-import type { CalcResult } from '../finance/budget.ts';
-import { contractedTo } from '../base/update.ts';
+import { hash01 } from '../base/index.ts';
+import { estimate, knowledgeSd } from '../base/index.ts';
+import { marketSalary } from '../market/index.ts';
+import { nextPrices } from '../market/index.ts';
+import type { CalcResult } from '../finance/index.ts';
+import { contractedTo } from '../base/index.ts';
 
 /** Halbe Breite einer Spanne aus der Streuung (wie im Schätzfehler: bis 1,7 × Streuung) */
 const SPREAD = 1.7;

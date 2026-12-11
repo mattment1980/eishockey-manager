@@ -29,7 +29,13 @@ export * from './finance/forecast.ts';
 export * from './club/rescue.ts';
 export { revenueOf, moneyScale, sumDetails, subLabel, SUB_LABEL, splitAmount, type LedgerSub, bookExpense, CATEGORY_HINT, CATEGORY_LABEL, EXPENSE, INCOME, type LedgerCategory } from './base/ledger.ts';
 export * from './people/scouting.ts';
-export * from './market/index.ts';
+export * from './market/valuation.ts';
+export * from './market/offers.ts';
+export * from './market/window.ts';
+export * from './market/segments.ts';
+export * from './market/stats.ts';
+export * from './market/pricing.ts';
+export * from './market/youngPlan.ts';
 export * from './base/marketLabels.ts';
 export * from './club/marketAi.ts';
 export * from './club/marketRelease.ts';
@@ -63,7 +69,14 @@ export { r1 } from './arena/stadium/index.ts'; // gleichnamig auch in events.ts;
 export * from './arena/venue/index.ts';
 export * from './base/venueEffects.ts';
 export * from './club/venueAi.ts';
-export * from './business/index.ts';
+export * from './business/effects.ts';
+export {
+  regularHomes, salesPerSeason, salesPerExtraGame, marketingCost, fanCarePerSeason, adminPerSeason, mediaTeamCost, mediaOwnIncome,
+  securityCost, tripOf, expectedTravel, averageTrip, outletsMonth, type Trip,
+} from './business/costs.ts';
+export * from './business/incidents.ts';
+export { airKm, CITY_COORDS } from './business/geo.ts';
+export * from './business/stages.ts';
 export * from './club/businessAi.ts';
 export * from './config/business.ts';
 export * from './season/exitTalks.ts';
@@ -105,7 +118,12 @@ export { SITE } from './config/venue.ts';
 export { CATCHMENT, FAN_POTENTIAL } from './config/stadium.ts';
 export { GRADES } from './config/grades.ts';
 /** Alle Stellschrauben als Namensraum (Parameter-Labor, X-12) */
-export * from './lead/index.ts';
+export * from './lead/stress.ts';
+export * from './lead/goal.ts';
+export * from './lead/squad.ts';
+export * from './lead/trust.ts';
+export * from './lead/value.ts';
+export * from './lead/log.ts';
 export * from './base/character.ts';
 export * from './base/knowledge.ts';
 export * from './club/leadEscalation.ts';

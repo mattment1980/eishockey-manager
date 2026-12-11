@@ -4,13 +4,13 @@
  * Jede Funktion ändert nur den Verein `clubId` bzw. dessen Spieler/Staff; ohne Verein bleibt die Welt unverändert.
  */
 import type { ClubBusiness, ClubStadium, Matchplan, StandValues, TerminPlan, Training, World } from '@ehm/schema';
-import { bizOf } from '../business/effects.ts';
-import { updateClub, playsFor, contractedTo } from '../base/update.ts';
-import { changePrices } from '../arena/stadium/prices.ts';
-import { OFFSEASON_PHASES } from '../season/offseason.ts';
-import { autoDecide } from '../marketing/sponsors/negotiate.ts';
-import { businessManager } from '../people/sponsorPeople.ts';
-import { summerOf, setSummer } from '../base/summerState.ts';
+import { bizOf } from '../business/index.ts';
+import { updateClub, playsFor, contractedTo } from '../base/index.ts';
+import { changePrices } from '../arena/index.ts';
+import { OFFSEASON_PHASES } from '../season/index.ts';
+import { autoDecide } from '../marketing/index.ts';
+import { businessManager } from '../people/index.ts';
+import { summerOf, setSummer } from '../base/index.ts';
 
 type ClubId = string | null | undefined;
 

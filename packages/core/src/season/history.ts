@@ -1,8 +1,8 @@
 import { seasonAwards, allStarTeam } from './awards.ts';
 import type { World, SeasonArchive, StatLine, Competition } from '@ehm/schema';
-import { groupsOf } from '../base/leagues.ts';
-import { regularTableOf, teamSeasonStats } from '../competition/standings.ts';
-import { attendanceStats } from '../arena/stadium/stats.ts';
+import { groupsOf } from '../base/index.ts';
+import { regularTableOf, teamSeasonStats } from '../competition/index.ts';
+import { attendanceStats } from '../arena/index.ts';
 
 /**
  * Saisonarchiv: Beim Saisonwechsel werden Tabelle, Endplatzierung und Mannschaftsstatistik

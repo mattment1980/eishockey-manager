@@ -7,10 +7,10 @@
  * - `say(key, e)` liefert einzelne Sätze für die Szenen auf der Eisfläche.
  * Die Engine bleibt unberührt; alles ist reine Darstellung.
  */
-import type { MatchEvent, MatchResult, SceneEntry, Side, TickerLine } from '../../base/engineTypes.ts';
+import type { MatchEvent, MatchResult, SceneEntry, Side, TickerLine } from '../../base/index.ts';
 import { Commentator, ordinal, type Vars } from './say.ts';
 import type { CommentaryContext } from './context.ts';
-import { Rng } from '../../base/rng.ts';
+import { Rng } from '../../base/index.ts';
 import { COMMENTARY } from '../../config/commentary.ts';
 
 /** Ein Satz der Zeitlupe mit den beteiligten Spielern (für die Bewegung auf der Eisfläche) */

@@ -1,14 +1,14 @@
 /** Stadion: Dauerkarten */
-import { fixturesOfClub, levelOfClub } from '../../base/leagues.ts';
-import { bookExpense } from '../../base/ledger.ts';
-import { clamp } from '../../base/rng.ts';
+import { fixturesOfClub, levelOfClub } from '../../base/index.ts';
+import { bookExpense } from '../../base/index.ts';
+import { clamp } from '../../base/index.ts';
 import { STANDS } from '@ehm/schema';
 import type { Club, StandValues, World } from '@ehm/schema';
 import { baseDemand } from './catchment.ts';
 import { ST, map } from './constants.ts';
 import { FANS } from '../../config/stadium.ts';
-import { fansOf } from '../../marketing/fans.ts';
-import { salesSeason } from '../../business/effects.ts';
+import { fansOf } from '../../marketing/index.ts';
+import { salesSeason } from '../../business/index.ts';
 import { demandShare, priceDemandFactor, pricesOf, refPrices, seatsOf } from './prices.ts';
 
 const regularHomeGames = (world: World, clubId: string) => fixturesOfClub(world, clubId).filter((f) => f.home === clubId && f.stage === 'regular').length || 26;

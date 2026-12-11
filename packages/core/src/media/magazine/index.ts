@@ -5,19 +5,19 @@
  */
 import { youthRubric } from './youthRubric.ts';
 import { stadiumRubric } from './stadiumRubric.ts';
-import { injuryStatus } from '../../base/availability.ts';
+import { injuryStatus } from '../../base/index.ts';
 export { youthRubric, stadiumRubric };
 import type { World, Club, Player, Staff, MagazineIssue, MagazineStar, MagazineRank, ClubMagazine, TraitId } from '@ehm/schema';
 import { ClubMagazineSchema } from '@ehm/schema';
 import { MAGAZINE_CFG as M } from '../../config/magazine.ts';
-import { isHuman } from '../../base/managers.ts';
-import { compOf } from '../../base/leagues.ts';
-import { addDays, formatMonth, hash01, monthKey, nextMonth } from '../../base/calendar.ts';
+import { isHuman } from '../../base/index.ts';
+import { compOf } from '../../base/index.ts';
+import { addDays, formatMonth, hash01, monthKey, nextMonth } from '../../base/index.ts';
 import { seasonPreview } from '../preview.ts';
-import { captainOf } from '../../lineup/chemistry.ts';
-import { overall } from '../../base/ratings.ts';
-import { updateClub, clubOf, playClubId, squadOf, contractedTo } from '../../base/update.ts';
-import { fmtNum } from '../../base/format.ts';
+import { captainOf } from '../../lineup/index.ts';
+import { overall } from '../../base/index.ts';
+import { updateClub, clubOf, playClubId, squadOf, contractedTo } from '../../base/index.ts';
+import { fmtNum } from '../../base/index.ts';
 import { MAGAZINE_BLOCKS, COLUMNISTS, COLUMN_NAMES, PORTRAITS } from '../../content/magazine/index.ts';
 import { monthFacts, nextGames, gradesBetween, expectedPpg, streaksOf, clubGames, pointsFor, type Facts, type TeamMonth, type PlayerMonth } from './facts.ts';
 import { Writer, de, type Vars, type Ctx } from './text.ts';

@@ -4,12 +4,12 @@
  * Zufall nur über `Rng`. Die Statistik (Spieler, Mannschaft, Reihen) und das Szenenprotokoll entstehen nebenbei
  * und wirken nicht auf den Ablauf.
  */
-import { Rng } from '../../base/rng.ts';
+import { Rng } from '../../base/index.ts';
 import { C } from '../../config/engine.ts';
 import {
   K08, K08_BO, K08_BO_FC, K08_COVER, K08_FOX_COUNTER, K08_HARD_PENS, K08_PEN_KINDS, K08_W,
 } from '../../config/k08.ts';
-import type { MatchInput, PlayerGameStats, Side } from '../../base/engineTypes.ts';
+import type { MatchInput, PlayerGameStats, Side } from '../../base/index.ts';
 import { TK, w, wg, type SK } from './team.ts';
 import { possession, shot } from './play.ts';
 import { Recorder } from './record.ts';

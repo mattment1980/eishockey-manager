@@ -1,7 +1,7 @@
 import type { World } from '@ehm/schema';
-import { pairKey, CHEM_START } from '../lineup/chemistry.ts';
-import { trainFamiliarity, learningRate } from '../lineup/familiarity.ts';
-import { hash01 } from '../base/calendar.ts';
+import { pairKey, CHEM_START } from '../lineup/index.ts';
+import { trainFamiliarity, learningRate } from '../lineup/index.ts';
+import { hash01 } from '../base/index.ts';
 
 /**
  * Sommerpause in Phasen: vom Saisonende bis zum ersten Spieltag.

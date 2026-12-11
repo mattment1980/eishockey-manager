@@ -5,27 +5,27 @@
  * Dieselben Formeln nutzen Monatsbuch (economy.ts), Etatplanung, Saisonkalkulation (budget.ts) und Liquiditätsprognose.
  * Stellschrauben: config/economy.ts COSTS.
  */
-import { posGroup } from '../base/positions.ts';
-import { perkCost } from '../base/marketLabels.ts';
-import { STAFF_ROLE_LABEL } from '../people/staff.ts';
-import { medicalCostFactor, awayBelowMin } from '../base/venueEffects.ts';
+import { posGroup } from '../base/index.ts';
+import { perkCost } from '../base/index.ts';
+import { STAFF_ROLE_LABEL } from '../people/index.ts';
+import { medicalCostFactor, awayBelowMin } from '../base/index.ts';
 import { ROOMS } from '../config/venue.ts';
 import type { Club, World } from '@ehm/schema';
 import { COSTS, E } from '../config/economy.ts';
-import { levelOfClub } from '../base/leagues.ts';
-import { dealOf } from '../marketing/sponsors/offers.ts';
-import { toDisplay } from '../base/ratings.ts';
-import { updateClub, clubOf, playClubId, contractSquadOf, squadOf, contractedTo } from '../base/update.ts';
-import { academyCost } from '../academy/academy.ts';
-import { loanRates, venueUpkeep } from '../arena/venue/money.ts';
+import { levelOfClub } from '../base/index.ts';
+import { dealOf } from '../marketing/index.ts';
+import { toDisplay } from '../base/index.ts';
+import { updateClub, clubOf, playClubId, contractSquadOf, squadOf, contractedTo } from '../base/index.ts';
+import { academyCost } from '../academy/index.ts';
+import { loanRates, venueUpkeep } from '../arena/index.ts';
 import { EQUIPMENT } from '../config/business.ts';
-import { licenceFine } from '../arena/venue/requirements.ts';
-import { standardPenalty } from '../academy/youthStandard.ts';
-import { adminEfficiency, bizOf, keeperAmp, outfitterCover } from '../business/effects.ts';
-import { adminPerSeason, fanCarePerSeason, marketingCost, mediaTeamCost, salesPerSeason, securityCost, tripOf, averageTrip } from '../business/costs.ts';
-import { equipmentCostT } from '../business/stages.ts';
-import { loanSalaryShare } from '../base/loanStats.ts';
-import { injuryStatus } from '../base/availability.ts';
+import { licenceFine } from '../arena/index.ts';
+import { standardPenalty } from '../academy/index.ts';
+import { adminEfficiency, bizOf, keeperAmp, outfitterCover } from '../business/index.ts';
+import { adminPerSeason, fanCarePerSeason, marketingCost, mediaTeamCost, salesPerSeason, securityCost, tripOf, averageTrip } from '../business/index.ts';
+import { equipmentCostT } from '../business/index.ts';
+import { loanSalaryShare } from '../base/index.ts';
+import { injuryStatus } from '../base/index.ts';
 
 /** Sozialabgaben & Versicherung auf eine Gehaltssumme */
 export const socialOf = (payroll: number) => payroll * COSTS.SOCIAL;

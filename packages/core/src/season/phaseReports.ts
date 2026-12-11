@@ -1,15 +1,15 @@
-import { clubOf, contractedTo, contractSquadOf } from '../base/update.ts';
+import { clubOf, contractedTo, contractSquadOf } from '../base/index.ts';
 import type { World, Player, PhaseReport, TestDay } from '@ehm/schema';
-import { summerOf } from '../base/summerState.ts';
-import { rulesOf } from '../base/leagues.ts';
-import { overall, ageOn } from '../base/ratings.ts';
-import { teamStrength, isImport } from '../lineup/lineup.ts';
-import { unitChemistry } from '../lineup/chemistry.ts';
-import { teamFamiliarity } from '../lineup/familiarity.ts';
-import { fmtK } from '../base/format.ts';
-import { activeDeals, sponsorAnnual, SLOT_ORDER } from '../marketing/sponsors/index.ts';
-import { expiringStaff } from '../people/staff.ts';
-import { payrollOf, GOAL_LABEL } from '../finance/forecast.ts';
+import { summerOf } from '../base/index.ts';
+import { rulesOf } from '../base/index.ts';
+import { overall, ageOn } from '../base/index.ts';
+import { teamStrength, isImport } from '../lineup/index.ts';
+import { unitChemistry } from '../lineup/index.ts';
+import { teamFamiliarity } from '../lineup/index.ts';
+import { fmtK } from '../base/index.ts';
+import { activeDeals, sponsorAnnual, SLOT_ORDER } from '../marketing/index.ts';
+import { expiringStaff } from '../people/index.ts';
+import { payrollOf, GOAL_LABEL } from '../finance/index.ts';
 
 /**
  * Kurzberichte zu den Phasen der Sommerpause für den Verein des Managers.

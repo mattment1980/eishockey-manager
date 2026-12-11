@@ -56,6 +56,7 @@ Langsamste Testdateien (11.12.): `k18stufe2` 24 s, `leagues` 21 s, `summer` 19 s
 | nach Gruppe g (Event-Übersetzer aufgeteilt) | 7 | 6 | 0 | 14 |
 | nach Gruppe h (einzelne Funktionen, `startWeek` gelöscht) | **0** | 0 | 0 | 14 |
 | nach Gruppe i (`index.ts` der Unterordner bereinigt) | **0** | 0 | 0 | **0** |
+| nach Schritt 5 (20 Bereichsordner, Importe zwischen Bereichen über deren `index.ts`) | **0** | 0 | 0 | **0** |
 
 **Entscheidung Matthias 11.12.2026 (Schritt 8, Würfeltabelle):** `configHash` ist wie `engineStand` und `commit` ein Stempel und darf sich ändern (Prüfsumme über das ganze `CONFIG`; schon durch Block 0/A und Gruppe c verändert, ohne Engine-Bezug). Gleich bleiben müssen `levels` (Koeffizienten und Verteilungen), `spieleJeLiga`, `welten`, `start`, `tag`.
 

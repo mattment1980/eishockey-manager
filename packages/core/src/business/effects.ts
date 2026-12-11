@@ -6,11 +6,11 @@
 import type { Club, ClubBusiness, World } from '@ehm/schema';
 import { ClubBusinessSchema } from '@ehm/schema';
 import { GM_AMP, EQUIPMENT } from '../config/business.ts';
-import { businessManager } from '../people/sponsorPeople.ts';
-import { roomAmp } from '../base/venueEffects.ts';
-import { toDisplay } from '../base/ratings.ts';
+import { businessManager } from '../people/index.ts';
+import { roomAmp } from '../base/index.ts';
+import { toDisplay } from '../base/index.ts';
 import { adminEfficiencyT, equipmentInjuryT, equipmentMoraleT, equipmentOutfitterT, fancareAngerT, fancareMoodT, fancareRiskT, marketingFanbaseT, marketingImageT, marketingLoyaltyT, marketingShopT, mediaImageT, salesBusinessT, salesSeasonT, salesSingleT, securityFamilyT, travelMoraleT } from './stages.ts';
-import { contractedTo } from '../base/update.ts';
+import { contractedTo } from '../base/index.ts';
 
 const DEFAULT: ClubBusiness = ClubBusinessSchema.parse({});
 /** Betrieb eines Vereins (alte Vereine ohne Feld: Standardwerte) */

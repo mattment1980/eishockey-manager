@@ -4,9 +4,9 @@
  * Gewichte in config/grades.ts (GRADES). Konzept: Projekt spielernoten.md.
  */
 import type { Matchplan, Position } from '@ehm/schema';
-import type { MatchResult, PlayerGameStats, Side, UnitStats } from '../base/engineTypes.ts';
+import type { MatchResult, PlayerGameStats, Side, UnitStats } from '../base/index.ts';
 import { GRADES, type SkaterWeights } from '../config/grades.ts';
-import { posGroup } from '../base/positions.ts';
+import { posGroup } from '../base/index.ts';
 import { winningGoalScorer } from './threeStars.ts';
 
 /** Note ×2 als Ganzzahl (2 = 1,0 … 12 = 6,0) – so wird sie gespeichert */

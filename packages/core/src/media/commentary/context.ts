@@ -2,12 +2,12 @@
  * Hintergrundwissen des Kommentators zu einem Spiel: Vereine, Tabelle, Form, Spieler mit Saisonzahlen.
  * Alles wird vor dem Anpfiff aus der Welt gelesen; der Kommentar selbst braucht danach nur noch das Spielergebnis.
  */
-import { clubOf, playClubId, contractedTo } from '../../base/update.ts';
-import { compOf, finalPlaceOf } from '../../base/leagues.ts';
+import { clubOf, playClubId, contractedTo } from '../../base/index.ts';
+import { compOf, finalPlaceOf } from '../../base/index.ts';
 import type { Club, Fixture, Player, World } from '@ehm/schema';
-import { regularTable, lastResults } from '../../competition/standings.ts';
-import { ageOn } from '../../base/ratings.ts';
-import { captainOf } from '../../lineup/chemistry.ts';
+import { regularTable, lastResults } from '../../competition/index.ts';
+import { ageOn } from '../../base/index.ts';
+import { captainOf } from '../../lineup/index.ts';
 
 export interface CommentaryPlayer {
   first: string;

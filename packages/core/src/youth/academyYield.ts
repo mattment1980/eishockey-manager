@@ -14,13 +14,13 @@
  */
 import type { Club, World } from '@ehm/schema';
 import { YOUNG } from '../config/young.ts';
-import { levelOfClub } from '../base/leagues.ts';
-import { standardPenalty } from '../academy/youthStandard.ts';
-import { contractSquadOf } from '../base/update.ts';
-import { academyCost } from '../academy/academy.ts';
-import { marketSalary } from '../market/valuation.ts';
-import { feeAmount } from '../market/trainingFee.ts';
-import { seasonAge } from '../base/u23.ts';
+import { levelOfClub } from '../base/index.ts';
+import { standardPenalty } from '../academy/index.ts';
+import { contractSquadOf } from '../base/index.ts';
+import { academyCost } from '../academy/index.ts';
+import { marketSalary } from '../market/index.ts';
+import { feeAmount } from '../market/index.ts';
+import { seasonAge } from '../base/index.ts';
 
 export interface AcademyYield { salary: number; loans: number; fees: number; fund: number; penalty: number; total: number; cost: number; ratio: number; homegrown: number }
 

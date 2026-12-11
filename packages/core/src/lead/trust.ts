@@ -6,11 +6,11 @@
 import type { Club, News, World } from '@ehm/schema';
 import { LEAD } from '../config/lead.ts';
 import { PLAN } from '../config/economy.ts';
-import { hash01 } from '../base/calendar.ts';
-import { fanBaseline } from '../arena/stadium/catchment.ts';
-import { boardCharacter } from '../base/character.ts';
-import { addNews } from '../base/news.ts';
-import { contractedTo } from '../base/update.ts';
+import { hash01 } from '../base/index.ts';
+import { fanBaseline } from '../arena/index.ts';
+import { boardCharacter } from '../base/index.ts';
+import { addNews } from '../base/index.ts';
+import { contractedTo } from '../base/index.ts';
 
 type Goal = NonNullable<Club['seasonGoal']>;
 const GOAL_LEVEL: Record<Goal, number> = { title: 4, semifinal: 3, quarterfinal: 2, prePlayoffs: 1, survival: 0 };

@@ -6,18 +6,18 @@
  */
 import type { Club, VenueBuild, World } from '@ehm/schema';
 import { SITE } from '../../config/venue.ts';
-import { addDays, daysBetween, hash01, monthKey } from '../../base/calendar.ts';
-import { updateClub, clubOf } from '../../base/update.ts';
-import { book } from '../../base/ledger.ts';
-import { isHuman } from '../../base/managers.ts';
-import { addNews, myNews } from '../../base/news.ts';
-import { fmtK } from '../../base/format.ts';
-import { applyEffects, eventCtx } from '../../effects/events.ts';
+import { addDays, daysBetween, hash01, monthKey } from '../../base/index.ts';
+import { updateClub, clubOf } from '../../base/index.ts';
+import { book } from '../../base/index.ts';
+import { isHuman } from '../../base/index.ts';
+import { addNews, myNews } from '../../base/index.ts';
+import { fmtK } from '../../base/index.ts';
+import { applyEffects, eventCtx } from '../../effects/index.ts';
 import { BAUSTELLE_SPEC } from '../../content/events/baustelle.ts';
 import { addSiteNotice, siteKey } from './siteNotice.ts';
-import type { EventCtx, Outcome, Effect } from '../../effects/events.ts';
-import type { SiteEventSpec } from '../../effects/eventFormat.ts';
-import { check } from '../../effects/eventCompile.ts';
+import type { EventCtx, Outcome, Effect } from '../../effects/index.ts';
+import type { SiteEventSpec } from '../../effects/index.ts';
+import { check } from '../../effects/index.ts';
 
 // ---------------------------------------------------------------- Baustellen-Ereignisse (Z-5)
 

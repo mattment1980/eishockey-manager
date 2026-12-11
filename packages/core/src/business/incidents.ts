@@ -2,16 +2,16 @@
  * Betrieb (S-02b): Vorfälle bei Heimspielen (Sicherheitsdienst, Fanbetreuung) und Pannen der Verwaltung.
  * Deterministisch über `hash01` (gleiches Spiel → gleicher Ausgang). Strafen werden als „Strafen“ gebucht.
  */
-import { clubOf } from '../base/update.ts';
+import { clubOf } from '../base/index.ts';
 import type { Club, Fixture, News, World } from '@ehm/schema';
 import { SECURITY, ADMIN } from '../config/business.ts';
-import { hash01, daysBetween } from '../base/calendar.ts';
-import { levelOfClub } from '../base/leagues.ts';
-import { book } from '../base/ledger.ts';
-import { addNews, myNews } from '../base/news.ts';
-import { isHuman } from '../base/managers.ts';
-import { fmtK } from '../base/format.ts';
-import { clamp } from '../base/rng.ts';
+import { hash01, daysBetween } from '../base/index.ts';
+import { levelOfClub } from '../base/index.ts';
+import { book } from '../base/index.ts';
+import { addNews, myNews } from '../base/index.ts';
+import { isHuman } from '../base/index.ts';
+import { fmtK } from '../base/index.ts';
+import { clamp } from '../base/index.ts';
 import { bizOf, fanRisk, gmAmp } from './effects.ts';
 
 const at = (t: Record<number, number>, lv: number) => t[lv] ?? t[3] ?? 0;

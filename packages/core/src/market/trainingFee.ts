@@ -9,11 +9,11 @@
  */
 import type { Player, World } from '@ehm/schema';
 import { YOUNG } from '../config/young.ts';
-import { seasonAge } from '../base/u23.ts';
-import { overall, toDisplay } from '../base/ratings.ts';
-import { levelOfClub, nextLeagueOf } from '../base/leagues.ts';
-import { bookExpense } from '../base/ledger.ts';
-import { contractedTo } from '../base/update.ts';
+import { seasonAge } from '../base/index.ts';
+import { overall, toDisplay } from '../base/index.ts';
+import { levelOfClub, nextLeagueOf } from '../base/index.ts';
+import { bookExpense } from '../base/index.ts';
+import { contractedTo } from '../base/index.ts';
 
 /** Betrag der Tabelle für Alter, Stärke und Ligaebene des neuen Vereins (auf 500 € gerundet) */
 export function feeAmount(p: Player, forSeason: number, level: number): number {

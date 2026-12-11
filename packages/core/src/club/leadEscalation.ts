@@ -14,28 +14,28 @@
 import type { Club, News, Player, World } from '@ehm/schema';
 import { LEAD } from '../config/lead.ts';
 import { UTILITY } from '../config/market.ts';
-import { revenueOf, bookExpense } from '../base/ledger.ts';
-import { clubOf, updateClub, contractedTo, contractSquadOf } from '../base/update.ts';
-import { seasonOutlook } from '../finance/budget.ts';
-import { hash01 } from '../base/calendar.ts';
-import { isHuman } from '../base/managers.ts';
-import { addNews, myNews } from '../base/news.ts';
-import { posGroup } from '../base/positions.ts';
-import { overall } from '../base/ratings.ts';
-import { contractCost } from '../base/marketLabels.ts';
+import { revenueOf, bookExpense } from '../base/index.ts';
+import { clubOf, updateClub, contractedTo, contractSquadOf } from '../base/index.ts';
+import { seasonOutlook } from '../finance/index.ts';
+import { hash01 } from '../base/index.ts';
+import { isHuman } from '../base/index.ts';
+import { addNews, myNews } from '../base/index.ts';
+import { posGroup } from '../base/index.ts';
+import { overall } from '../base/index.ts';
+import { contractCost } from '../base/index.ts';
 import { monthsLeft } from './marketRelease.ts';
-import { refreshLineup } from '../market/offers.ts';
+import { refreshLineup } from '../market/index.ts';
 import { terminationChance } from './restructuring.ts';
-import { creditLineOf } from '../lead/stress.ts';
-import { boardCharacter } from '../base/character.ts';
-import { mothballVenue, activeLevel } from '../arena/venue/mothball.ts';
-import { mothballAcademy } from '../academy/academy.ts';
+import { creditLineOf } from '../lead/index.ts';
+import { boardCharacter } from '../base/index.ts';
+import { mothballVenue, activeLevel } from '../arena/index.ts';
+import { mothballAcademy } from '../academy/index.ts';
 import { YOUNG } from '../config/young.ts';
 import { ROOMS } from '../config/venue.ts';
-import { levelOfClub } from '../base/leagues.ts';
-import { trustResetMonth } from '../lead/trust.ts';
-import { leadLog } from '../lead/log.ts';
-import { probe } from '../base/labProbe.ts';
+import { levelOfClub } from '../base/index.ts';
+import { trustResetMonth } from '../lead/index.ts';
+import { leadLog } from '../lead/index.ts';
+import { probe } from '../base/index.ts';
 
 /** Anteil der Saison, der noch aussteht (August = ganze Saison, Juli = nichts) */
 export function seasonLeft(date: string): number {

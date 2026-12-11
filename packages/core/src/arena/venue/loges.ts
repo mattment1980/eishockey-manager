@@ -6,9 +6,9 @@
 import type { Club, World } from '@ehm/schema';
 import { ROOMS } from '../../config/venue.ts';
 import { MARKET_VALUE } from '../../config/economy.ts';
-import { marketValue } from '../../marketing/marketValue.ts';
-import { levelOfClub } from '../../base/leagues.ts';
-import { clamp } from '../../base/rng.ts';
+import { marketValue } from '../../marketing/index.ts';
+import { levelOfClub } from '../../base/index.ts';
+import { clamp } from '../../base/index.ts';
 
 export interface LogeIncome { loges: number; rented: number; perLoge: number; total: number }
 

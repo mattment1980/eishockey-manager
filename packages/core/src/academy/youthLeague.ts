@@ -4,15 +4,15 @@
  * Stärke: KI-Vereine aus `club.academy.strength`, Manager-Vereine aus dem echten Kader.
  * Stellschrauben `config/youth.ts` (YOUTH_LEAGUE), Konzept Projekt `jugendarbeit.md`.
  */
-import { clubOf } from '../base/update.ts';
+import { clubOf } from '../base/index.ts';
 import type { Club, LeagueTeam, News, Player, TeamStrength, World, YouthLeague, YouthRow, YouthTeam } from '@ehm/schema';
 import { YOUTH_LEAGUE as L, BASIS } from '../config/youth.ts';
-import { hash01 } from '../base/calendar.ts';
-import { Rng } from '../base/rng.ts';
-import { addDays } from '../base/calendar.ts';
-import { overall } from '../base/ratings.ts';
-import { isHuman } from '../base/managers.ts';
-import { addNews } from '../base/news.ts';
+import { hash01 } from '../base/index.ts';
+import { Rng } from '../base/index.ts';
+import { addDays } from '../base/index.ts';
+import { overall } from '../base/index.ts';
+import { isHuman } from '../base/index.ts';
+import { addNews } from '../base/index.ts';
 import { youthPlayers, TEAM_LABEL, basisStrength, BASIS_TEAMS, noteYouth } from './academy.ts';
 
 const TEAMS: YouthTeam[] = ['u17', 'u20'];

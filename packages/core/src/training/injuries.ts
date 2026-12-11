@@ -1,21 +1,21 @@
-import { equipmentInjury } from '../business/effects.ts';
+import { equipmentInjury } from '../business/index.ts';
 import type { World, Player, Injury, InjuryKind, Matchplan, Fixture, News, NewsTopic, Club, Position } from '@ehm/schema';
-import { amplified, roomAmp } from '../base/venueEffects.ts';
-import { compOf, rulesOf } from '../base/leagues.ts';
-import type { MatchResult } from '../base/engineTypes.ts';
-import { addDays, daysBetween, hash01, formatDate } from '../base/calendar.ts';
-import { overall, ageOn } from '../base/ratings.ts';
-import { autoMatchplan, sanitizePlan, slotPick, isImport, F_SLOTS, D_SLOTS } from '../lineup/lineup.ts';
-import { checkPlan, type CheckContext, type CheckRules } from '../base/u23.ts';
-import { coverCheck, slotsOption, youngOption } from '../lineup/lineupRules.ts';
-import { staffLevel } from '../people/staff.ts';
-import { groupOf, posGroup } from '../base/positions.ts';
-import { clamp } from '../base/rng.ts';
-import { addNews, myNews } from '../base/news.ts';
-import { humanClub } from '../base/managers.ts';
+import { amplified, roomAmp } from '../base/index.ts';
+import { compOf, rulesOf } from '../base/index.ts';
+import type { MatchResult } from '../base/index.ts';
+import { addDays, daysBetween, hash01, formatDate } from '../base/index.ts';
+import { overall, ageOn } from '../base/index.ts';
+import { autoMatchplan, sanitizePlan, slotPick, isImport, F_SLOTS, D_SLOTS } from '../lineup/index.ts';
+import { checkPlan, type CheckContext, type CheckRules } from '../base/index.ts';
+import { coverCheck, slotsOption, youngOption } from '../lineup/index.ts';
+import { staffLevel } from '../people/index.ts';
+import { groupOf, posGroup } from '../base/index.ts';
+import { clamp } from '../base/index.ts';
+import { addNews, myNews } from '../base/index.ts';
+import { humanClub } from '../base/index.ts';
 import { INJ } from '../config/injuries.ts';
-import { updateClub, clubOf, playClubId, squadOf } from '../base/update.ts';
-import { injuryStatus, isAvailable } from '../base/availability.ts';
+import { updateClub, clubOf, playClubId, squadOf } from '../base/index.ts';
+import { injuryStatus, isAvailable } from '../base/index.ts';
 
 /**
  * Verletzungen und medizinische Abteilung (Meilenstein 9, Konzept „verletzungen-und-medizin“):

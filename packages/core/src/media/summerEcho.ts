@@ -2,13 +2,13 @@
  * Echo der Sommer-Termine (Z-6): Am Tag eines Termins kommentieren Fans, Spieler, Sponsoren und der Verein ihn im Feed,
  * dazu eine kurze Meldung. Rein darstellend. Welche Termine heute sind, entscheidet der Ablauf (data/offseason.ts).
  */
-import { clubOf } from '../base/update.ts';
+import { clubOf } from '../base/index.ts';
 import type { World } from '@ehm/schema';
 import { runFeed, type FeedTermin } from './feed.ts';
-import { addNews, myNews } from '../base/news.ts';
-import { hash01 } from '../base/calendar.ts';
-import { compOf } from '../base/leagues.ts';
-import { regularTableOf } from '../competition/standings.ts';
+import { addNews, myNews } from '../base/index.ts';
+import { hash01 } from '../base/index.ts';
+import { compOf } from '../base/index.ts';
+import { regularTableOf } from '../competition/index.ts';
 import { SOCIAL } from '../config/social.ts';
 import { TERMIN_NEWS } from '../content/feed/termine.ts';
 

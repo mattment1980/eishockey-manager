@@ -2,12 +2,12 @@
  * Magazin „Eiszeit“ (L-02): Zahlen eines Zeitraums (Monat bzw. seit der letzten Ausgabe) aus Spielergebnissen,
  * Tabelle und Saisonstatistik. Nur öffentliche Werte – keine verdeckten Spielerwerte.
  */
-import { clubOf, playClubId } from '../../base/update.ts';
+import { clubOf, playClubId } from '../../base/index.ts';
 import type { World, Competition, Fixture, Player, StatLine, Club } from '@ehm/schema';
-import { standings, type StandingRow } from '../../competition/season.ts';
-import { compOf } from '../../base/leagues.ts';
-import { groupOf } from '../../base/positions.ts';
-import { addDays } from '../../base/calendar.ts';
+import { standings, type StandingRow } from '../../competition/index.ts';
+import { compOf } from '../../base/index.ts';
+import { groupOf } from '../../base/index.ts';
+import { addDays } from '../../base/index.ts';
 import { MAGAZINE_CFG as M } from '../../config/magazine.ts';
 
 export interface TeamMonth {

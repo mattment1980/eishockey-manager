@@ -12,16 +12,16 @@ import type { Player, Search, ScoutingState, World } from '@ehm/schema';
 import { SearchSchema } from '@ehm/schema';
 import { DIRECTOR } from '../config/scouting.ts';
 import { TARGET } from '../config/market.ts';
-import { directorOf, estimateOf, levelOf, updateScouting } from '../people/scouting.ts';
-import type { MatchResult } from '../base/engineTypes.ts';
-import { marketPlayers } from '../market/offers.ts';
-import { expectedSalary } from '../market/valuation.ts';
-import { ageOn, overall } from '../base/ratings.ts';
-import { homeNation } from '../base/leagues.ts';
-import { groupOf, posGroup, type PosGroup } from '../base/positions.ts';
-import { addNews, myNews } from '../base/news.ts';
-import { mondayOf } from '../base/week.ts';
-import { contractedTo, rosterCount } from '../base/update.ts';
+import { directorOf, estimateOf, levelOf, updateScouting } from '../people/index.ts';
+import type { MatchResult } from '../base/index.ts';
+import { marketPlayers } from '../market/index.ts';
+import { expectedSalary } from '../market/index.ts';
+import { ageOn, overall } from '../base/index.ts';
+import { homeNation } from '../base/index.ts';
+import { groupOf, posGroup, type PosGroup } from '../base/index.ts';
+import { addNews, myNews } from '../base/index.ts';
+import { mondayOf } from '../base/index.ts';
+import { contractedTo, rosterCount } from '../base/index.ts';
 
 export { DIRECTOR };
 

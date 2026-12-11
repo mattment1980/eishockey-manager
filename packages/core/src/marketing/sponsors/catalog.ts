@@ -1,5 +1,5 @@
 /** Sponsoring: Flächen, Partner-Typen, Kennzahlen (SPON), Fantasienamen */
-import { hash01 } from '../../base/calendar.ts';
+import { hash01 } from '../../base/index.ts';
 import type { Club, SponsorBonus, SponsorSlot, SponsorType } from '@ehm/schema';
 import { SPON, SPON_LOYALTY, SPONSOR_WORK } from '../../config/sponsors.ts';
 

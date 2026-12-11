@@ -2,27 +2,27 @@
  * KI-Ausbau der Halle (S-02a, Regeln abgenickt von Matthias 03.12.2026): einmal je Sommer bei der Saisonbilanz.
  * Nutzt dieselben Bauangebote und Prüfungen wie der Manager (`venueOptions`, `orderVenueBuild`). Stellschrauben `AI_VENUE`.
  */
-import { stance } from '../base/character.ts';
-import { estimate } from '../base/knowledge.ts';
-import { revenueOf } from '../base/ledger.ts';
-import { clubOf } from '../base/update.ts';
-import { policyOf } from '../base/policy.ts';
+import { stance } from '../base/index.ts';
+import { estimate } from '../base/index.ts';
+import { revenueOf } from '../base/index.ts';
+import { clubOf } from '../base/index.ts';
+import { policyOf } from '../base/index.ts';
 import type { Club, HomeGameReport, Stand, World } from '@ehm/schema';
 import { AI_VENUE as A, VENUE as V } from '../config/venue.ts';
-import { Rng } from '../base/rng.ts';
-import { levelOfClub } from '../base/leagues.ts';
-import { venueOptions, orderVenueBuild, annuity, operatorAnswer, aiUpgradeFacility, aiUpgradeComfort, venueAfter, type VenueOption, type Funding } from '../arena/venue/build.ts';
-import { seasonCalc, defaultAssumptions } from '../finance/budget.ts';
+import { Rng } from '../base/index.ts';
+import { levelOfClub } from '../base/index.ts';
+import { venueOptions, orderVenueBuild, annuity, operatorAnswer, aiUpgradeFacility, aiUpgradeComfort, venueAfter, type VenueOption, type Funding } from '../arena/index.ts';
+import { seasonCalc, defaultAssumptions } from '../finance/index.ts';
 import { SPORT_ROOMS } from '../config/venue.ts';
-import { venueShortfalls } from '../arena/venue/requirements.ts';
-import { loanRates, venueRental } from '../arena/venue/money.ts';
+import { venueShortfalls } from '../arena/index.ts';
+import { loanRates, venueRental } from '../arena/index.ts';
 import { OPERATOR } from '../config/business.ts';
-import { arenaPerGame } from '../finance/costs.ts';
-import { isHuman } from '../base/managers.ts';
-import { addNews, myNews } from '../base/news.ts';
-import { kioskWait } from '../base/venueEffects.ts';
-import { SIGNALS } from '../arena/venue/signals.ts';
-import { probe } from '../base/labProbe.ts';
+import { arenaPerGame } from '../finance/index.ts';
+import { isHuman } from '../base/index.ts';
+import { addNews, myNews } from '../base/index.ts';
+import { kioskWait } from '../base/index.ts';
+import { SIGNALS } from '../arena/index.ts';
+import { probe } from '../base/index.ts';
 
 const total = (g: HomeGameReport) => g.attendance.standing + g.attendance.seated + g.attendance.business;
 

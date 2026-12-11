@@ -3,19 +3,19 @@
  * Rein darstellend – ändert nur `club.feed`, keine Werte. Läuft nach jedem Spieltag für Manager-Vereine (matchday.ts).
  * Inhalte: content/feed/ (Posts, Handles), Stellschrauben: config/social.ts.
  */
-import { clubOf, squadOf, contractedTo } from '../base/update.ts';
+import { clubOf, squadOf, contractedTo } from '../base/index.ts';
 import type { World, Club, Fixture, Player, FeedPost, FeedSender, FeedTone } from '@ehm/schema';
 import { FEED_TONES } from '@ehm/schema';
-import { Rng, clamp } from '../base/rng.ts';
-import { addDays, daysBetween } from '../base/calendar.ts';
-import { isHuman } from '../base/managers.ts';
-import { compOf, fixturesOfClub, homeNation } from '../base/leagues.ts';
-import { regularTableOf } from '../competition/standings.ts';
-import { ageOn } from '../base/ratings.ts';
+import { Rng, clamp } from '../base/index.ts';
+import { addDays, daysBetween } from '../base/index.ts';
+import { isHuman } from '../base/index.ts';
+import { compOf, fixturesOfClub, homeNation } from '../base/index.ts';
+import { regularTableOf } from '../competition/index.ts';
+import { ageOn } from '../base/index.ts';
 import { SOCIAL } from '../config/social.ts';
 import { MEDIA_TEAM } from '../config/business.ts';
-import { bizOf } from '../business/effects.ts';
-import { stadiumSignals } from '../arena/venue/signals.ts';
+import { bizOf } from '../business/index.ts';
+import { stadiumSignals } from '../arena/index.ts';
 import { POSTS, IMAGE_POOLS } from '../content/feed/posts.ts';
 import { FIRST_NAMES, HOCKEY, FREE, FAN_PATTERNS, ULTRA_PATTERNS, ULTRA_NAMES, FAN_AVATARS } from '../content/feed/handles.ts';
 import type { FeedCond, FeedOccasion, FeedSubject, PostDef } from '../content/feed/format.ts';

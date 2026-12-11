@@ -3,20 +3,20 @@
  * Zeigt die Hochrechnung deutlich ins Minus, löst ein KI-Verein während der Saison Verträge auf.
  * Abfindung = AI_MONEY.RELEASE_FEE × Restkosten des Vertrags; der Spieler ist danach vereinslos.
  */
-import { revenueOf } from '../base/ledger.ts';
-import { clubOf, contractedTo, contractSquadOf } from '../base/update.ts';
+import { revenueOf } from '../base/index.ts';
+import { clubOf, contractedTo, contractSquadOf } from '../base/index.ts';
 import type { Club, Player, World } from '@ehm/schema';
 import { AI_MONEY } from '../config/economy.ts';
 
-import { bookExpense } from '../base/ledger.ts';
-import { seasonOutlook } from '../finance/budget.ts';
-import { payFactorOf } from '../base/leagues.ts';
-import { overall } from '../base/ratings.ts';
-import { fmtK } from '../base/format.ts';
-import { contractCost, group } from '../base/marketLabels.ts';
-import { marketNews, refreshLineup } from '../market/offers.ts';
-import { probe } from '../base/labProbe.ts';
-import { payrollOf } from '../finance/forecast.ts';
+import { bookExpense } from '../base/index.ts';
+import { seasonOutlook } from '../finance/index.ts';
+import { payFactorOf } from '../base/index.ts';
+import { overall } from '../base/index.ts';
+import { fmtK } from '../base/index.ts';
+import { contractCost, group } from '../base/index.ts';
+import { marketNews, refreshLineup } from '../market/index.ts';
+import { probe } from '../base/index.ts';
+import { payrollOf } from '../finance/index.ts';
 
 /** Restliche Monate des laufenden Vertrags (Gehalt wird monatlich gezahlt, Vertragsjahr August–Juli) */
 export function monthsLeft(world: World, p: Player): number {

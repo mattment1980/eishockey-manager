@@ -1,9 +1,9 @@
 import type { World, Competition, Fixture, Series, Stage } from '@ehm/schema';
-import { Rng } from '../base/rng.ts';
+import { Rng } from '../base/index.ts';
 import { roundRobinSchedule } from './season.ts';
-import { addDays, onOrAfter } from '../base/calendar.ts';
+import { addDays, onOrAfter } from '../base/index.ts';
 import { regularTableOf } from './standings.ts';
-import { groupsOf, leaguesOfLevel, setComp } from '../base/leagues.ts';
+import { groupsOf, leaguesOfLevel, setComp } from '../base/index.ts';
 
 /**
  * Wettbewerb nach Ligaformat: Spielplan, Hauptrunde → Pre-Playoffs → Playoffs (mit Neusetzen)

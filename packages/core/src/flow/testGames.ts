@@ -1,23 +1,23 @@
-import { clubOf } from '../base/update.ts';
+import { clubOf } from '../base/index.ts';
 import type { World, Fixture, TestGame } from '@ehm/schema';
-import { humanComp } from '../base/leagues.ts';
-import { simulateMatch } from '../engine/match.ts';
-import type { MatchResult } from '../base/engineTypes.ts';
+import { humanComp } from '../base/index.ts';
+import { simulateMatch } from '../engine/index.ts';
+import type { MatchResult } from '../base/index.ts';
 import { C } from '../config/engine.ts';
 import { matchInputFor } from './matchday.ts';
-import { updateAfterGames } from '../lineup/chemistry.ts';
-import { updateCondition } from '../training/condition.ts';
-import { updateFamiliarity } from '../lineup/familiarity.ts';
-import { gameInjuries } from '../training/injuries.ts';
-import { addDays, formatDate, hash01 } from '../base/calendar.ts';
-import { teamStrength } from '../lineup/lineup.ts';
-import { bookExpense } from '../base/ledger.ts';
-import { averagePrice } from '../arena/stadium/index.ts';
-import { addNews } from '../base/news.ts';
-import { fmtNum } from '../base/format.ts';
+import { updateAfterGames } from '../lineup/index.ts';
+import { updateCondition } from '../training/index.ts';
+import { updateFamiliarity } from '../lineup/index.ts';
+import { gameInjuries } from '../training/index.ts';
+import { addDays, formatDate, hash01 } from '../base/index.ts';
+import { teamStrength } from '../lineup/index.ts';
+import { bookExpense } from '../base/index.ts';
+import { averagePrice } from '../arena/index.ts';
+import { addNews } from '../base/index.ts';
+import { fmtNum } from '../base/index.ts';
 import { TEST } from '../config/season.ts';
-import { summerOf, setSummer } from '../base/summerState.ts';
-import { inCamp, campWindow } from '../training/camp.ts';
+import { summerOf, setSummer } from '../base/index.ts';
+import { inCamp, campWindow } from '../training/index.ts';
 
 /**
  * Testspiele in der Vorbereitung (Sommerpause ab dem Saisonwechsel).

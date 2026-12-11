@@ -1,18 +1,18 @@
 import type { World, Player, ClubSummer } from '@ehm/schema';
-import { summerOf, setSummer } from '../base/summerState.ts';
-import { hash01, addDays } from '../base/calendar.ts';
-import { applyEffects, eventCtx, type Effect, type EventCtx } from '../effects/events.ts';
-import { pairKey, CHEM_START } from '../lineup/chemistry.ts';
-import { trainFamiliarity, learningRate } from '../lineup/familiarity.ts';
+import { summerOf, setSummer } from '../base/index.ts';
+import { hash01, addDays } from '../base/index.ts';
+import { applyEffects, eventCtx, type Effect, type EventCtx } from '../effects/index.ts';
+import { pairKey, CHEM_START } from '../lineup/index.ts';
+import { trainFamiliarity, learningRate } from '../lineup/index.ts';
 import { makeInjury, withInjury } from './injuries.ts';
-import { ageOn, overall } from '../base/ratings.ts';
-import { addNews } from '../base/news.ts';
+import { ageOn, overall } from '../base/index.ts';
+import { addNews } from '../base/index.ts';
 import { CAMP_SPEC } from '../content/events/camp.ts';
-import { updateClub, clubOf, squadOf, playsFor } from '../base/update.ts';
-import { bookExpense, moneyScale } from '../base/ledger.ts';
+import { updateClub, clubOf, squadOf, playsFor } from '../base/index.ts';
+import { bookExpense, moneyScale } from '../base/index.ts';
 import type { Club } from '@ehm/schema';
-import type { CampEventSpec, CampPick } from '../effects/eventFormat.ts';
-import { textOf, outcome } from '../effects/eventCompile.ts';
+import type { CampEventSpec, CampPick } from '../effects/index.ts';
+import { textOf, outcome } from '../effects/index.ts';
 
 // ---------------------------------------------------------------- Trainingslager
 

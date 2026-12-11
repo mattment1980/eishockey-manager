@@ -4,8 +4,8 @@
  * ohne Engine-Zahlen. Rein darstellend. Schwellen in `SIGNALS`.
  */
 import type { Club, HomeGameReport, World } from '@ehm/schema';
-import { levelOfClub } from '../../base/leagues.ts';
-import { awayMin, kioskWait } from '../../base/venueEffects.ts';
+import { levelOfClub } from '../../base/index.ts';
+import { awayMin, kioskWait } from '../../base/index.ts';
 
 export type StadiumTopic =
   | 'queue' | 'noQueue' | 'soldOut' | 'empty' | 'comfortLow' | 'comfortHigh' | 'building' | 'built'

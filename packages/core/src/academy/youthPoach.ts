@@ -13,15 +13,15 @@
 import type { Club, Player, World, YouthTeam } from '@ehm/schema';
 import { POACH, ACADEMY as A } from '../config/youth.ts';
 import { youthPlayers, youthAge, sendDown, noteYouth, TEAM_LABEL } from './academy.ts';
-import { levelOfClub } from '../base/leagues.ts';
-import { isHuman } from '../base/managers.ts';
-import { bookExpense } from '../base/ledger.ts';
-import { addNews, myNews } from '../base/news.ts';
-import { updateClub, clubOf } from '../base/update.ts';
-import { addDays, daysBetween, hash01 } from '../base/calendar.ts';
-import { fmtNum } from '../base/format.ts';
-import { clamp } from '../base/rng.ts';
-import { ageOn } from '../base/ratings.ts';
+import { levelOfClub } from '../base/index.ts';
+import { isHuman } from '../base/index.ts';
+import { bookExpense } from '../base/index.ts';
+import { addNews, myNews } from '../base/index.ts';
+import { updateClub, clubOf } from '../base/index.ts';
+import { addDays, daysBetween, hash01 } from '../base/index.ts';
+import { fmtNum } from '../base/index.ts';
+import { clamp } from '../base/index.ts';
+import { ageOn } from '../base/index.ts';
 
 const nameOf = (p: Player) => `${p.firstName} ${p.lastName}`;
 

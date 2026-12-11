@@ -1,16 +1,16 @@
 import type { World, Club, Player, TraitId, EventLog } from '@ehm/schema';
-import { fixturesOfClub } from '../base/leagues.ts';
-import { bookExpense, moneyScale, type LedgerCategory } from '../base/ledger.ts';
-import { addDays, daysBetween, hash01 } from '../base/calendar.ts';
-import { pairKey, CHEM_START, hasTrait } from '../lineup/chemistry.ts';
-import { mondayOf, gamesInWeek } from '../base/week.ts';
-import { clamp } from '../base/rng.ts';
-import { addNews, myNews } from '../base/news.ts';
-import { isHuman } from '../base/managers.ts';
-import { rolePromiseFor } from '../base/positions.ts';
+import { fixturesOfClub } from '../base/index.ts';
+import { bookExpense, moneyScale, type LedgerCategory } from '../base/index.ts';
+import { addDays, daysBetween, hash01 } from '../base/index.ts';
+import { pairKey, CHEM_START, hasTrait } from '../lineup/index.ts';
+import { mondayOf, gamesInWeek } from '../base/index.ts';
+import { clamp } from '../base/index.ts';
+import { addNews, myNews } from '../base/index.ts';
+import { isHuman } from '../base/index.ts';
+import { rolePromiseFor } from '../base/index.ts';
 import { EVT } from '../config/events.ts';
 import { TERMIN_LIST, RANDOM_LIST } from './eventCatalog.ts';
-import { mergeTable, updateClub, clubOf, squadOf } from '../base/update.ts';
+import { mergeTable, updateClub, clubOf, squadOf } from '../base/index.ts';
 
 /**
  * Events (Meilenstein 10): planbare Termine und Zufallsereignisse mit Entscheidung.

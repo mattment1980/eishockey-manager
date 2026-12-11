@@ -10,16 +10,16 @@
  * Schätzungen der Erträge macht der Geschäftsführer (E16, unscharf).
  */
 import type { BizLevel, Club, ClubBusiness, World } from '@ehm/schema';
-import { bizOf } from '../business/effects.ts';
+import { bizOf } from '../business/index.ts';
 import { aiBusinessChoice } from './businessAi.ts';
-import { salesPerSeason, marketingCost, fanCarePerSeason, mediaTeamCost, mediaOwnIncome, outletsMonth } from '../business/costs.ts';
-import { salesSeasonT, salesSingleT, salesBusinessT, marketingImageT, marketingShopT, marketingFanbaseT, fancareMoodT } from '../business/stages.ts';
-import { stance } from '../base/character.ts';
-import { estimate, knowledgeSd } from '../base/knowledge.ts';
-import { holderShare } from '../lead/stress.ts';
-import { clubOf } from '../base/update.ts';
-import { expectedIncome } from '../finance/forecast.ts';
-import { withStartPrices, expectedShopSeason } from '../arena/stadium/planning.ts';
+import { salesPerSeason, marketingCost, fanCarePerSeason, mediaTeamCost, mediaOwnIncome, outletsMonth } from '../business/index.ts';
+import { salesSeasonT, salesSingleT, salesBusinessT, marketingImageT, marketingShopT, marketingFanbaseT, fancareMoodT } from '../business/index.ts';
+import { stance } from '../base/index.ts';
+import { estimate, knowledgeSd } from '../base/index.ts';
+import { holderShare } from '../lead/index.ts';
+import { clubOf } from '../base/index.ts';
+import { expectedIncome } from '../finance/index.ts';
+import { withStartPrices, expectedShopSeason } from '../arena/index.ts';
 
 const UP3: Record<string, string[]> = { office: ['low', 'normal', 'high'], media: ['none', 'small', 'pro'], city: ['none', 'small', 'flagship'], online: ['none', 'basic', 'pro'] };
 

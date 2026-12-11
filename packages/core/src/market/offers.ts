@@ -1,23 +1,23 @@
 /** Markt: Verfügbarkeit, Angebote, Verhandlungsstand, Unterschrift */
-import { playerIndex, clubOf, squadOf, contractedTo } from '../base/update.ts';
-import { fmtNum, seasonLabel } from '../base/format.ts';
+import { playerIndex, clubOf, squadOf, contractedTo } from '../base/index.ts';
+import { fmtNum, seasonLabel } from '../base/index.ts';
 import { feeDue, bookFee } from './trainingFee.ts';
-import { compOf, rulesOf, rulesOfFor } from '../base/leagues.ts';
-import { addDays, daysBetween, formatDate, hash01 } from '../base/calendar.ts';
-import { autoMatchplan } from '../lineup/lineup.ts';
-import { coverPlan } from '../training/injuries.ts';
-import { coverCheck, slotsOption, youngOption } from '../lineup/lineupRules.ts';
-import { isHuman, humanClubIds } from '../base/managers.ts';
-import { NEWS_MAX } from '../base/news.ts';
+import { compOf, rulesOf, rulesOfFor } from '../base/index.ts';
+import { addDays, daysBetween, formatDate, hash01 } from '../base/index.ts';
+import { autoMatchplan } from '../lineup/index.ts';
+import { coverPlan } from '../training/index.ts';
+import { coverCheck, slotsOption, youngOption } from '../lineup/index.ts';
+import { isHuman, humanClubIds } from '../base/index.ts';
+import { NEWS_MAX } from '../base/index.ts';
 import { YOUNG } from '../config/young.ts';
-import { overall, toDisplay } from '../base/ratings.ts';
+import { overall, toDisplay } from '../base/index.ts';
 import { makeContract } from '@ehm/schema';
 import type { Market, News, Offer, Player, Terms, World } from '@ehm/schema';
-import { isImportDE } from '../base/marketLabels.ts';
+import { isImportDE } from '../base/index.ts';
 import { recordDeal, recordOffer } from './stats.ts';
 import { expectedSalary, offerUtility, preferences, strengthRanking, marketSalary } from './valuation.ts';
-import { updateClub } from '../base/update.ts';
-import { fitFace } from '../base/faceFit.ts';
+import { updateClub } from '../base/index.ts';
+import { fitFace } from '../base/index.ts';
 import { SQUAD } from '../config/lead.ts';
 
 export type Availability =

@@ -1,8 +1,8 @@
 import type { World, Competition, Fixture, League, Stage } from '@ehm/schema';
 import { standings } from './season.ts';
 import type { StandingRow } from './season.ts';
-import { humanClub } from '../base/managers.ts';
-import { compOfLeague } from '../base/leagues.ts';
+import { humanClub } from '../base/index.ts';
+import { compOfLeague } from '../base/index.ts';
 
 /** Tabelle, Form der letzten Spiele und Mannschaftsstatistik */
 

@@ -4,8 +4,8 @@
  * Mäzen) – die Härte des schlechten Falls (Boden) bleibt für die Saison fest (E40c). Die Vorplanung liest `prePlanning`.
  */
 import type { Club, World } from '@ehm/schema';
-import { deriveGuide } from '../lead/squad.ts';
-import { structuralRisk } from '../lead/stress.ts';
+import { deriveGuide } from '../lead/index.ts';
+import { structuralRisk } from '../lead/index.ts';
 
 const DONE = '9999-12-31';
 /** Sportliche Aufträge (Baustein 4): schieben Zeithorizont und Zahlungsbereitschaft */

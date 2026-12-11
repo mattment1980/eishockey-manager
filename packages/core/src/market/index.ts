@@ -1,13 +1,9 @@
-/** Spielermarkt: kaum Ablösen, Wechsel nach Vertragsende.
- * Ab November wird um Spieler mit auslaufendem Vertrag geboten (Vorverträge für die nächste Saison),
- * vereinslose Spieler sind jederzeit verfügbar (bis zur Wechselfrist sofort, danach für die nächste Saison).
- *
- * Dateien: labels (Kosten, Bezeichnungen), valuation (Marktwert, Wünsche, Nutzen eines Angebots),
- * offers (Verfügbarkeit, Angebote, Unterschrift), ai (Entscheidungen, KI-Markt, Versprechen, Zeitablauf) */
-export * from './valuation.ts';
+/** Bereich `market`: Sammelstelle für andere Bereiche (Importe zwischen Bereichen nur hierüber). Innerhalb des Bereichs direkt importieren. (P-10 C) */
 export * from './offers.ts';
-export * from './window.ts';
+export * from './pricing.ts';
 export * from './segments.ts';
 export * from './stats.ts';
-export * from './pricing.ts';
+export * from './trainingFee.ts';
+export * from './valuation.ts';
+export * from './window.ts';
 export * from './youngPlan.ts';

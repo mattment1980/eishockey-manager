@@ -1,15 +1,15 @@
-import { fixturesOfClub } from '../base/leagues.ts';
+import { fixturesOfClub } from '../base/index.ts';
 import type { World, Club, Player, Fixture, Training, TrainingUnit, TrainingFocus, TrainingIntensity, IndividualFocus, AutoPick } from '@ehm/schema';
-import { overall, toDisplay, ageOn } from '../base/ratings.ts';
-import { addDays, daysBetween, hash01 } from '../base/calendar.ts';
-import { pairKey, CHEM_START } from '../lineup/chemistry.ts';
-import { mergeTable, clubOf, squadOf } from '../base/update.ts';
+import { overall, toDisplay, ageOn } from '../base/index.ts';
+import { addDays, daysBetween, hash01 } from '../base/index.ts';
+import { pairKey, CHEM_START } from '../lineup/index.ts';
+import { mergeTable, clubOf, squadOf } from '../base/index.ts';
 import { trainingInjuries } from './injuries.ts';
-import { familiarityKeys, familiarityValue, learningRate, trainFamiliarity, teamFamiliarity } from '../lineup/familiarity.ts';
-import { isDefenseman } from '../base/positions.ts';
-import { gameDatesInWeek, unitsDropped } from '../base/week.ts';
-import { clamp } from '../base/rng.ts';
-import { isHuman } from '../base/managers.ts';
+import { familiarityKeys, familiarityValue, learningRate, trainFamiliarity, teamFamiliarity } from '../lineup/index.ts';
+import { isDefenseman } from '../base/index.ts';
+import { gameDatesInWeek, unitsDropped } from '../base/index.ts';
+import { clamp } from '../base/index.ts';
+import { isHuman } from '../base/index.ts';
 import { TRAIN } from '../config/training.ts';
 
 /**
@@ -72,8 +72,8 @@ const DEV_SHARE: Record<TrainingFocus, [number, number]> = {
 const r1 = (v: number) => Math.round(v * 10) / 10;
 
 
-export { gamesInWeek, mondayOf, gameDatesInWeek, weekDays, trainingDays, terminCostsUnit, unitsDropped } from '../base/week.ts';
-import { gamesInWeek, mondayOf } from '../base/week.ts';
+export { gamesInWeek, mondayOf, gameDatesInWeek, weekDays, trainingDays, terminCostsUnit, unitsDropped } from '../base/index.ts';
+import { gamesInWeek, mondayOf } from '../base/index.ts';
 
 const STEP_DOWN: Record<TrainingIntensity, TrainingIntensity> = { hard: 'medium', medium: 'light', light: 'recovery', recovery: 'recovery' };
 
