@@ -150,8 +150,12 @@ export const SALARY_MARKET = {
   ACTIVITY_FULL: 4,
   /** Segmente ohne Aktivität übernehmen diesen Anteil der mittleren Änderung ihrer Nachbarn (Glättung). Spanne 0–1 */
   SMOOTH: 0.5,
-  /** Zuschlag junger Spieler je Anzeigepunkt Potenzial über der Stärke. Spanne 0–0,1 */
-  POTENTIAL_PREMIUM: 0.06,
+  /**
+   * Zuschlag junger Spieler als Vorschuss auf ihr Potenzial (B-13/B-14, Matthias 11.12.2026): Preis = Segmentpreis(Stärke) ×
+   * (Segmentpreis(Potenzial) ÷ Segmentpreis(Stärke)) ^ POTENTIAL_EXP – steigt immer mit Stärke und Potenzial; 0 = kein Zuschlag, 1 = Preis des
+   * Potenzials. 0,10 hält die Summe der Zuschläge auf dem Stand des früheren Zuschlags (6 % je Punkt Abstand), gemessen an 6 Weltständen. Spanne 0–0,25
+   */
+  POTENTIAL_EXP: 0.1,
   /**
    * Auslandspreis der Ausländer (Außenoption, als Ersatz für einen Auslandsmarkt ausdrücklich erlaubt): schneidet den deutschen
    * Marktpreis bei der Stärke, über der die obersten TOP_SHARE der Spieler der 1. Liga liegen (Testwert 15 %), und fällt bzw. steigt

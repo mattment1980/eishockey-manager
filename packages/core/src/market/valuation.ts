@@ -64,6 +64,15 @@ export function marketSalary(world: World, p: Player): number {
 }
 
 /**
+ * B-14: Preis eines jungen Spielers aus dem Segmentpreis seiner Stärke und dem seines Potenzials (Vorschuss auf das Potenzial, im Verhältnis);
+ * steigt mit beiden. Untergrenze beider Preise ist das Mindestgehalt, damit der Zuschlag im flachen unteren Markt nicht explodiert.
+ */
+export function youngPrice(seg: number, segPot: number | null): number {
+  const a = Math.max(SALARY.MIN, seg), b = Math.max(a, segPot ?? 0);
+  return seg * Math.pow(b / a, SALARY_MARKET.POTENTIAL_EXP);
+}
+
+/**
  * Marktpreis eines Spielers ohne Abschlag eines Vereinslosen (P-08): Preis seines Segments, junge Spieler mit Zuschlag für ihr
  * Potenzial, Ausländer mindestens zum Auslandspreis. Solange noch keine Marktpreise gebildet sind: Tabelle (Startwerte).
  */
@@ -72,7 +81,7 @@ export function marketPrice(world: World, p: Player): number {
   const seg = priceAt(world.market.salaryPrices ?? {}, q, familyOf(world, p));
   if (seg === null) return salaryAt(world, p, fitPayFactor(world, p));
   const age = marketAge(p.birthDate, world.date);
-  let s = seg * (age <= youngMaxAge(SALARY_MARKET.YOUNG_MAX) ? 1 + SALARY_MARKET.POTENTIAL_PREMIUM * Math.max(0, (p.hidden.potential - overall(p)) / 10) : 1);
+  let s = age <= youngMaxAge(SALARY_MARKET.YOUNG_MAX) ? youngPrice(seg, priceAt(world.market.salaryPrices ?? {}, Math.max(q, toDisplay(p.hidden.potential)), familyOf(world, p))) : seg;
   if (isImportDE(p)) s = Math.max(s, abroadPrice(world, q));
   return Math.round(Math.max(SALARY.MIN, s) / SALARY.ROUND) * SALARY.ROUND;
 }

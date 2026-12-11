@@ -18,7 +18,7 @@ import { levelOfClub } from '../leagues.ts';
 import { humanClubIds } from '../managers.ts';
 import { addDays, monthKey } from '../calendar.ts';
 import { abroadPrice, BANDS, FAMILIES, priceAt, segKey, segmentOf } from './segments.ts';
-import { marketPrice, tablePrice } from './valuation.ts';
+import { marketPrice, tablePrice, youngPrice } from './valuation.ts';
 import { group, isImportDE } from './labels.ts';
 import { marketNews } from './offers.ts';
 import { transferWindowOf } from './window.ts';
@@ -32,7 +32,13 @@ export function initSalaryPrices(world: World): World {
   const half = SM.BAND / 2;
   const contracted = world.players.filter((p) => p.contract && !p.youth);
   // Verhältnis tatsächlicher Verträge zur Tabelle (Startwelt ist in die Gehaltsrahmen eingepasst)
-  const young = (p: Player) => marketAge(p.birthDate, world.date) <= youngMaxAge(SM.YOUNG_MAX) ? 1 + SM.POTENTIAL_PREMIUM * Math.max(0, (p.hidden.potential - overall(p)) / 10) : 1;
+  // B-14: Zuschlag junger Spieler wie im Marktpreis (Vorschuss auf das Potenzial), hier mit der Tabelle als Segmentpreis
+  const young = (p: Player) => {
+    if (marketAge(p.birthDate, world.date) > youngMaxAge(SM.YOUNG_MAX)) return 1;
+    const age = marketAge(p.birthDate, world.date), q = toDisplay(overall(p));
+    const seg = tablePrice(world, q, false, age);
+    return youngPrice(seg, tablePrice(world, Math.max(q, toDisplay(p.hidden.potential)), false, age)) / seg;
+  };
   const ratios = contracted.filter((p) => !isImportDE(p)).map((p) => p.contract!.salary / young(p) / Math.max(1, tablePrice(world, toDisplay(overall(p)), false, marketAge(p.birthDate, world.date)))).sort((a, b) => a - b);
   const k = ratios.length ? ratios[Math.floor(ratios.length / 2)] : 1;
   const seen: Record<string, number[]> = {};

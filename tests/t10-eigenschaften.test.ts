@@ -32,14 +32,12 @@ describe.each(worlds)('Wertfunktionen (%s)', (_name, w) => {
     expect(bad).toEqual([]);
   });
 
-  it('besserer Spieler → nie niedrigere Gehaltsforderung (gleiches Alter, gleiche Herkunft) – bekannte Ausnahme: junge Spieler', () => {
-    // Befund T-10 A3-1 (Matthias): Bei jungen Spielern sinkt der Potenzialzuschlag (Potenzial − Stärke), wenn die Stärke bei gleichem
-    // Potenzial steigt – in rund 5 % der Fälle fordert der stärkere Spieler bis zu 4 % weniger. Ältere: streng monoton.
+  it('besserer Spieler → nie niedrigere Gehaltsforderung (gleiches Alter, gleiche Herkunft), auch bei jungen Spielern (B-14)', () => {
     const bad: string[] = [];
     for (const p of players) {
       const a = marketSalary(w, p), b = marketSalary(w, scaled(p, 1.06));
       if (overall(scaled(p, 1.06)) <= overall(p) || b >= a) continue;
-      if (seasonAge(p, w.season) > K18.AGE_U23 || b < a * 0.95) bad.push(`${p.id}: ${a} → ${b}`);
+      bad.push(`${p.id} (${seasonAge(p, w.season)} J.): ${a} → ${b}`);
     }
     expect(bad).toEqual([]);
   });
