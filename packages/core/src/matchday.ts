@@ -1,5 +1,5 @@
 import { clubOf, squadOf, contractedTo } from './base/update.ts';
-import { loanDay, trackLoans } from './coop.ts';
+import { loanDay, trackLoans } from './youth/coop.ts';
 import { equipmentMorale, travelMorale } from './business/effects.ts';
 import { tripOf } from './business/costs.ts';
 import { finishBuilds, expireTempUps } from './academy/academy.ts';

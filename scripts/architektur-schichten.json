@@ -179,10 +179,10 @@
       "board/boardMeeting.ts"
     ],
     "youth": [
-      "youth.ts",
-      "coop.ts",
-      "combine.ts",
-      "academyYield.ts"
+      "youth/academyYield.ts",
+      "youth/combine.ts",
+      "youth/coop.ts",
+      "youth/youth.ts"
     ],
     "season": [
       "awards.ts",

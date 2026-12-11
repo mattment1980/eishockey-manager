@@ -13,14 +13,14 @@
  * kommt erst 3–5 Jahre später (Jahrgang → Übernahme → Kader). Die Rechnung nimmt den heutigen Ertrag als Maßstab für den nächsten Schritt.
  */
 import type { Club, World } from '@ehm/schema';
-import { YOUNG } from './config/young.ts';
-import { levelOfClub } from './base/leagues.ts';
-import { standardPenalty } from './academy/youthStandard.ts';
-import { contractSquadOf } from './base/update.ts';
-import { academyCost } from './academy/academy.ts';
-import { marketSalary } from './market/valuation.ts';
-import { feeAmount } from './market/trainingFee.ts';
-import { seasonAge } from './base/u23.ts';
+import { YOUNG } from '../config/young.ts';
+import { levelOfClub } from '../base/leagues.ts';
+import { standardPenalty } from '../academy/youthStandard.ts';
+import { contractSquadOf } from '../base/update.ts';
+import { academyCost } from '../academy/academy.ts';
+import { marketSalary } from '../market/valuation.ts';
+import { feeAmount } from '../market/trainingFee.ts';
+import { seasonAge } from '../base/u23.ts';
 
 export interface AcademyYield { salary: number; loans: number; fees: number; fund: number; penalty: number; total: number; cost: number; ratio: number; homegrown: number }
 

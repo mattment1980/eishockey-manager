@@ -1,25 +1,25 @@
-import { fitFace } from './base/faceFit.ts';
+import { fitFace } from '../base/faceFit.ts';
 import type { World, Player, News, Club } from '@ehm/schema';
-import { rulesOf, rulesOfFor, nextLeagueOf, homeNation, payFactorOf } from './base/leagues.ts';
-import { YOUNG } from './config/young.ts';
-import { COSTS } from './config/economy.ts';
-import { youngClass, type YoungSlots } from './base/u23.ts';
-import { youngNeed, fillsNeed, afterSigning, slotAlternative, fourthLineLevel } from './market/youngPlan.ts';
-import { contractedTo, contractSquadOf, rosterCount } from './base/update.ts';
-import { overall } from './base/ratings.ts';
+import { rulesOf, rulesOfFor, nextLeagueOf, homeNation, payFactorOf } from '../base/leagues.ts';
+import { YOUNG } from '../config/young.ts';
+import { COSTS } from '../config/economy.ts';
+import { youngClass, type YoungSlots } from '../base/u23.ts';
+import { youngNeed, fillsNeed, afterSigning, slotAlternative, fourthLineLevel } from '../market/youngPlan.ts';
+import { contractedTo, contractSquadOf, rosterCount } from '../base/update.ts';
+import { overall } from '../base/ratings.ts';
 import { makeContract } from '@ehm/schema';
-import { toDisplay } from './base/ratings.ts';
-import { addNews } from './base/news.ts';
-import { humanClubIds } from './base/managers.ts';
-import { YOUTH } from './config/development.ts';
-import { estimate, estimateRelSd } from './base/knowledge.ts';
-import { expectedPositive, chancePositive } from './base/normal.ts';
-import { seasonAge } from './base/u23.ts';
-import { fixturesOfClub } from './base/leagues.ts';
-import { probe } from './base/labProbe.ts';
-import { posGroup } from './base/positions.ts';
-import { groupRoom } from './lead/squad.ts';
-import { HORIZON_WEIGHT } from './config/lead.ts';
+import { toDisplay } from '../base/ratings.ts';
+import { addNews } from '../base/news.ts';
+import { humanClubIds } from '../base/managers.ts';
+import { YOUTH } from '../config/development.ts';
+import { estimate, estimateRelSd } from '../base/knowledge.ts';
+import { expectedPositive, chancePositive } from '../base/normal.ts';
+import { seasonAge } from '../base/u23.ts';
+import { fixturesOfClub } from '../base/leagues.ts';
+import { probe } from '../base/labProbe.ts';
+import { posGroup } from '../base/positions.ts';
+import { groupRoom } from '../lead/squad.ts';
+import { HORIZON_WEIGHT } from '../config/lead.ts';
 
 /**
  * Nachwuchsjahrgang: Jeder Verein bekommt im Sommer (Phase „Sommertraining“) einige 16- bis 17-Jährige

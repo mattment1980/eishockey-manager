@@ -14,22 +14,22 @@
  *   nicht in den ersten 14 Tagen, 7 Tage Vorlauf. Alle Förderlizenzen enden zum Saisonwechsel.
  */
 import type { Club, Coop, CoopOffer, CoopTerms, Player, Position, World } from '@ehm/schema';
-import { YOUNG } from './config/young.ts';
-import { DEV } from './config/development.ts';
-import { clubOf, updateClub, updatePlayer, playerIndex, contractSquadOf, squadOf, staffOfClub, contractedTo } from './base/update.ts';
-import { compOf, homeNation, levelOfClub, nextLeagueOf, payFactorOf, rulesOfFor } from './base/leagues.ts';
-import { partnerShare } from './base/loanStats.ts';
-import { seasonAge } from './base/u23.ts';
-import { overall, toDisplay } from './base/ratings.ts';
-import { posGroup } from './base/positions.ts';
-import { addDays, hash01 } from './base/calendar.ts';
-import { isHuman, humanClubIds } from './base/managers.ts';
-import { addNews, myNews } from './base/news.ts';
-import { refreshLineup } from './market/offers.ts';
-import { mondayOf } from './base/week.ts';
-import { probe } from './base/labProbe.ts';
-import { groupRoom } from './lead/squad.ts';
-import { isAvailable } from './base/availability.ts';
+import { YOUNG } from '../config/young.ts';
+import { DEV } from '../config/development.ts';
+import { clubOf, updateClub, updatePlayer, playerIndex, contractSquadOf, squadOf, staffOfClub, contractedTo } from '../base/update.ts';
+import { compOf, homeNation, levelOfClub, nextLeagueOf, payFactorOf, rulesOfFor } from '../base/leagues.ts';
+import { partnerShare } from '../base/loanStats.ts';
+import { seasonAge } from '../base/u23.ts';
+import { overall, toDisplay } from '../base/ratings.ts';
+import { posGroup } from '../base/positions.ts';
+import { addDays, hash01 } from '../base/calendar.ts';
+import { isHuman, humanClubIds } from '../base/managers.ts';
+import { addNews, myNews } from '../base/news.ts';
+import { refreshLineup } from '../market/offers.ts';
+import { mondayOf } from '../base/week.ts';
+import { probe } from '../base/labProbe.ts';
+import { groupRoom } from '../lead/squad.ts';
+import { isAvailable } from '../base/availability.ts';
 
 const name = (p: Player) => `${p.firstName} ${p.lastName}`;
 const disp = (p: Player) => toDisplay(overall(p));
