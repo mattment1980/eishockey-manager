@@ -1,6 +1,6 @@
 /**
  * K-08: Coaching-Regeln des Matchplans (Bedingungen → Aktionen) und automatischer Torhüterwechsel nach vielen Gegentoren.
- * Gleiche Regeln wie in der bisherigen Engine (engine/rules.ts), angepasst an die Spieluhr der K-08.
+ * An die Spieluhr der K-08 angepasst.
  */
 import type { CoachingRule, RuleCondition, Tactics } from '@ehm/schema';
 import { describeAction, ONCE_ACTIONS } from '../../coaching.ts';

@@ -10,6 +10,8 @@
     "resolveJsonModule": true,
     "allowImportingTsExtensions": true,
     "noEmit": true,
+    "incremental": true,
+    "tsBuildInfoFile": "node_modules/.cache/tsc.tsbuildinfo",
     "types": [
       "node"
     ],
@@ -25,6 +27,7 @@
     "packages/*/src/**/*.ts",
     "apps/*/src/**/*.ts",
     "apps/*/src/**/*.tsx",
-    "tests/**/*.ts"
+    "tests/**/*.ts",
+    "scripts/**/*.ts"
   ]
 }

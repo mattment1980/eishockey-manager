@@ -7,8 +7,9 @@ import {
 } from '@ehm/core';
 import type { Player, World } from '@ehm/schema';
 import { generateWorld, LAB, academyAtStandard } from '@ehm/data';
+import { startWorld } from './fixtures.ts';
 
-const base = generateWorld(2026);
+const base = startWorld(2026);
 const clubsOf = (w: World, lv: number) => w.clubs.filter((c) => c.matchplan && levelOfClub(w, c.id) === lv);
 let undo: (() => void) | null = null;
 afterEach(() => { undo?.(); undo = null; });

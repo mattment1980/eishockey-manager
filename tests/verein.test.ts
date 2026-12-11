@@ -4,9 +4,10 @@ import { describe, it, expect } from 'vitest';
 import { defaultAssumptions, matchInputFor, prepareMatchday, seasonCalc, EXPENSE, INCOME } from '@ehm/core';
 import { generateWorld } from '@ehm/data';
 import { forcedPlayer, parseRule, pickClubs, planTables, policyWithRules, ruleMetrics, winShareOfPlace, type Calibration, type PlanClub, type PlanResult } from '@ehm/sim';
+import { startWorld } from './fixtures.ts';
 
 const cal = (JSON.parse(readFileSync(new URL('../packages/sim/calibration.json', import.meta.url), 'utf8')) as { levels: Calibration }).levels;
-const world = generateWorld(2026);
+const world = startWorld(2026);
 
 describe('Plan gegen Ist', () => {
   const club = (id: string, level: number, season: number, plan: Record<string, number>, actual: Record<string, number>): PlanClub => ({ id, level, season, plan, actual, budget: 1000, frame: 500_000, payroll: 450_000 });

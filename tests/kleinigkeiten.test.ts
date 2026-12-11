@@ -3,11 +3,11 @@ import { describe, it, expect } from 'vitest';
 import type { World } from '@ehm/schema';
 import * as core from '@ehm/core';
 import { generateWorld } from '@ehm/data';
-import { humanSeason, human60 } from './fixtures.ts';
+import { humanSeason, human60, startWorld } from './fixtures.ts';
 
 describe('G-08 Gesichter', () => {
   it('kein Gesicht doppelt im selben Kader (neue Welt)', () => {
-    const w = generateWorld(2031);
+    const w = startWorld(2031);
     for (const c of w.clubs) {
       const faces = w.players.filter((p) => p.contract?.clubId === c.id).map(core.faceOf);
       expect(new Set(faces).size).toBe(faces.length);

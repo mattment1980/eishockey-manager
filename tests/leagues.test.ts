@@ -6,8 +6,9 @@ import * as core from '@ehm/core';
 import { phasedByLevel, PROMOTION } from '@ehm/core';
 import { generateWorld, advanceOffseason, offseasonPhase } from '@ehm/data';
 import { REGION_L2 } from '../packages/data/src/leagueSystem.ts';
+import { startWorld } from './fixtures.ts';
 
-const base = generateWorld(2031);
+const base = startWorld(2031);
 // Eine komplette Saison aller Ligen (einmal für alle Tests)
 const played = core.playDays(base, 400);
 const levelOf = (w: World, id: string) => core.levelOfClub(w, id);

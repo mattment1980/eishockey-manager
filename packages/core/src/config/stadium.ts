@@ -7,8 +7,6 @@
 import type { ClubProfile, ClubStadium, StandValues } from '@ehm/schema';
 
 export const ST = {
-  /** Fans je Punkt Fanbasis (Grundnachfrage) */
-  FANS_PER_POINT: 76,
   /** KI-Vereine: Business-Spieltag bei offenen Sponsoren-Pflichtterminen jedes n-te Heimspiel */
   AI_PROMO_EVERY: 8,
   /** üblicher Preis in der Liga je Bereich (€), wird mit dem Vereinsprofil skaliert */

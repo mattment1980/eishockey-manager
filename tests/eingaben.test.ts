@@ -2,8 +2,9 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { COMMANDS, COMMAND_NAMES, NOT_YOURS, generateWorld, ownsPlayer, ownsStaff, runCommand } from '@ehm/data';
+import { startWorld } from './fixtures.ts';
 
-const world = generateWorld(2026);
+const world = startWorld(2026);
 const clubs = world.clubs.filter((c) => c.matchplan);
 const [a, b] = clubs;
 

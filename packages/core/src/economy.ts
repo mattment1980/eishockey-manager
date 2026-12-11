@@ -36,7 +36,6 @@ import { aiBackerMonth, backerSeason, hasPatron, patronGrant } from './backers.t
 import { venueRental } from './venue/money.ts';
 import { arenaPerGame, costSplits, expectedMedical, fixedMonth, fixedMonthTotal, gamedayCost, homeGameCosts, medicalMonth, refereePerGame, securityCost, socialOf, ticketFee, travelPerGame } from './costs.ts';
 import { expectedTravel, mediaOwnIncome, salesPerExtraGame } from './business/costs.ts';
-import { aiBusinessChoice } from './business/ai.ts';
 import { securityAfterGame, adminMishap } from './business/incidents.ts';
 import { COSTS } from './config/economy.ts';
 import { venueShortfalls, licenceGrace } from './venue/requirements.ts';
@@ -187,10 +186,6 @@ export function beginSeasonFinances(world: World): World {
     // K-13 1e: aus der Vorsaison lernen, bevor die Spielberichte gelöscht werden
     // P-09 E26: Ticketpreise einmal je Saison anpassen (KI, delegierender Manager), solange die Spielberichte der Vorsaison da sind
     let c = beginSeasonStadium(learnPlanUplift(seasonPriceStep(world, c0)));
-    // Betrieb (S-02b): KI-Vereine wählen ihre Stufen nach Vereinstyp und Kasse, bevor Einnahmen und Kosten geplant werden
-    if (c.controller.type === 'ai' && false) {
-      c = { ...c, business: aiBusinessChoice(c, c.finances.balance < 0 || c.finances.carry > 0 ? 'minus' : 'normal') };
-    }
     const rank = best!.get(c.id) ?? 99;
     const goal = (rank <= 2 ? 'title' : rank <= 4 ? 'semifinal' : rank <= 6 ? 'quarterfinal' : rank <= 10 ? 'prePlayoffs' : 'survival') as Club['seasonGoal'];
     // K-13 1f: Vergleichswert der neuen Saison sammelt sich je Heimspiel (bookFixture)

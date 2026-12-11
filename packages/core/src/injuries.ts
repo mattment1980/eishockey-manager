@@ -10,7 +10,7 @@ import { autoMatchplan, sanitizePlan, slotPick, isImport, F_SLOTS, D_SLOTS } fro
 import { checkPlan, type CheckContext, type CheckRules } from './u23.ts';
 import { coverCheck, slotsOption } from './lineupRules.ts';
 import { staffLevel } from './staff.ts';
-import { groupOf } from './positions.ts';
+import { groupOf, posGroup } from './positions.ts';
 import { clamp } from './rng.ts';
 import { addNews, myNews } from './news.ts';
 import { humanClub } from './managers.ts';
@@ -234,8 +234,9 @@ export function coverPlan(plan: Matchplan, roster: Player[], date: string, rule?
   };
   for (const id of missing) {
     const p = byId.get(id);
-    const g = p ? group(p) : 'F';
     const slot = slotOf(id);
+    // nicht mehr im Kader (z. B. im Sommer gegangen): Gruppe aus dem Platz in der Aufstellung, sonst stünde ein Feldspieler im Tor (B-15)
+    const g = p ? group(p) : posGroup(slot);
     let open = free.filter((x) => !used.has(x.id));
     if (rule) {
       // K-18 1l: gemeinsame Prüfung – kein Ersatz über der Ausländergrenze; unter den übrigen zuerst, wer die Pflichtplätze am besten füllt

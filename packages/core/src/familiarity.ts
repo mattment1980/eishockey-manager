@@ -33,11 +33,6 @@ export function teamFamiliarity(rec: Record<string, number> | undefined, tactics
   return keys.reduce((s, k) => s + familiarityValue(rec, k), 0) / keys.length;
 }
 
-/** Leistungsanteil aus der Eingespieltheit (z. B. +0,02 = +2 %) */
-export function familiarityEffect(avg: number, cap: number): number {
-  return Math.max(-cap, Math.min(cap, ((avg - FAM_NEUTRAL) / 40) * cap));
-}
-
 /** Lerntempo des Trainerteams (Anteil der Lücke zu 100, der pro Spiel geschlossen wird) */
 export function learningRate(world: World, clubId: string): number {
   const staff = world.staff.filter((s) => contractedTo(s, clubId));

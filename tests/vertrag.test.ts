@@ -1,16 +1,14 @@
 /**
- * Vertragstest MatchResult (A-12, Schritt 6): jedes Spielergebnis ist in sich stimmig – für die bisherige Engine und K-08.
+ * Vertragstest MatchResult (A-12, Schritt 6): jedes Spielergebnis der Engine K-08 ist in sich stimmig.
  * Tore in der Ereignisliste = Spielstand, Spielersummen = Teamsummen, jedes Tor mit Schütze, Eiszeiten ≈ 60 Min × 5,
  * Zeit läuft vorwärts, Drittelergebnisse = Endstand.
  */
-import { describe, it, expect, afterAll } from 'vitest';
-import { ENGINE_CONSTANTS as C, Narrator, simulateMatch, type MatchResult } from '@ehm/core';
+import { describe, it, expect } from 'vitest';
+import { Narrator, simulateMatch, type MatchResult } from '@ehm/core';
 import { world, input } from './helpers.ts';
 
 const fmt = world.leagues[0].format;
 const [h, a] = [world.clubs[0].id, world.clubs[1].id];
-const saved = C.ENGINE;
-afterAll(() => { (C as { ENGINE: string }).ENGINE = saved; });
 
 function check(r: MatchResult, keep: boolean) {
   const so = r.decidedIn === 'SO' ? 1 : 0;
@@ -43,18 +41,14 @@ function check(r: MatchResult, keep: boolean) {
 }
 
 describe('Vertragstest MatchResult', () => {
-  for (const eng of ['classic', 'k08'] as const) {
-    it(`Engine ${eng}: Ergebnisse sind stimmig (mit und ohne Protokoll)`, () => {
-      (C as { ENGINE: string }).ENGINE = eng;
-      for (let s = 0; s < 24; s++) {
-        const keep = s % 3 !== 0;
-        const r = simulateMatch({ home: input(h), away: input(a), seed: `v${s}`, phase: s % 4 === 1 ? 'playoff' : 'regular', format: fmt, keepEvents: keep });
-        check(r, keep);
-      }
-    });
-  }
+  it('Ergebnisse sind stimmig (mit und ohne Protokoll)', () => {
+    for (let s = 0; s < 24; s++) {
+      const keep = s % 3 !== 0;
+      const r = simulateMatch({ home: input(h), away: input(a), seed: `v${s}`, phase: s % 4 === 1 ? 'playoff' : 'regular', format: fmt, keepEvents: keep });
+      check(r, keep);
+    }
+  });
   it('K-08: Szenenprotokoll nur im Live-Spiel, Tore im Protokoll = Spielstand, Zeitlupe für jedes Tor', () => {
-    (C as { ENGINE: string }).ENGINE = 'k08';
     const base = { home: input(h), away: input(a), phase: 'regular' as const, format: fmt };
     for (let s = 0; s < 6; s++) {
       const full = simulateMatch({ ...base, seed: `z${s}`, keepEvents: true });

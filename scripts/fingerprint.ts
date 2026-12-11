@@ -1,11 +1,17 @@
 /**
  * Fingerabdruck des Spielverhaltens: eine komplette Saison plus Sommerpause und Start der Folgesaison
  * mit festem Startwert. Reine Umbauten dürfen den Hash nicht verändern.
- * Aufruf: pnpm fingerprint [ki|manager]   (ohne Angabe beide Läufe nacheinander; check:full startet beide parallel)
+ * Aufruf: pnpm fingerprint [ki|manager] [--kennzahlen [--save]]   (ohne Angabe beide Läufe nacheinander; check:full startet beide parallel)
+ * --kennzahlen: im Lauf „ki“ zusätzlich die Kennzahlen an derselben Welt (statt eines eigenen Laufs von scripts/kennzahlen.ts);
+ * sie folgen nach der Zeile KENNZAHLEN_TRENNER und gehen nicht in den Fingerabdruck ein. Die Messung liest die Welt nur.
  */
 import { createHash } from 'node:crypto';
 import { generateWorld, advanceOffseason, offseasonPhase, LAB } from '@ehm/data';
-import { playDays, simulateMatch, matchInputFor } from '@ehm/core';
+import { playDays, simulateMatch, matchInputFor, seasonRunning } from '@ehm/core';
+import { KENNZAHLEN_SEED, seasonRows, summerRows, report, type Rows } from './kennzahlen-lib.ts';
+import { KENNZAHLEN_TRENNER } from './kennzahlen-trenner.ts';
+
+const kpis = process.argv.includes('--kennzahlen');
 
 // Stellschrauben für diesen Lauf (JSON, Pfade wie in der Simlab), z. B. EHM_PARAMS='{"YOUNG.FEE_SCALE":2}' – für den Nachweis,
 // dass ein Baustein mit bestimmten Werten das Verhalten einer älteren Basis liefert
@@ -21,16 +27,24 @@ const h = (x: unknown) => createHash('sha256').update(JSON.stringify(norm(x), dr
 
 const only = process.argv[2];
 if (only !== 'manager') {
-  let w = generateWorld(4242);
+  const t0 = Date.now();
+  let w = generateWorld(KENNZAHLEN_SEED);
   const first = w.competitions[0].fixtures.find((f) => f.day === 1)!;
   const single = simulateMatch(matchInputFor(w, first));
   console.log('Einzelspiel ', h(single));
   w = playDays(w, 400);
   console.log('Saison      ', h(w));
+  let rows: Rows = [];
+  if (kpis) {
+    if (seasonRunning(w)) throw new Error('Kennzahlen: Saison nach 400 Tagen nicht beendet');
+    rows = seasonRows(w);
+  }
   while (offseasonPhase(w) !== null) w = advanceOffseason(w);
   console.log('Sommerpause ', h(w));
+  if (kpis) rows.push(...summerRows(w));
   w = playDays(w, 10);
   console.log('Folgesaison ', h(w));
+  if (kpis) console.log(`${KENNZAHLEN_TRENNER}\n${report(rows, (Date.now() - t0) / 1000, process.argv.includes('--save'))}`);
 }
 
 // Zweiter Durchlauf mit einem Manager-Verein: deckt die Wege ab, die nur für den Menschen laufen

@@ -18,7 +18,7 @@ describe('Stellschrauben-Katalog', () => {
   it('Werte werden gesetzt und vollständig zurückgesetzt', () => {
     const before = LAB.readParam('PROMOTION.PHASE.0');
     const arr = JSON.stringify(LAB.readParam('PROMOTION.PHASE'));
-    const undo = LAB.applyParams({ 'PROMOTION.PHASE.0': 0.1, 'C.K': 0.12, 'STRONG_IMPORTS.1.extra': 7 });
+    const undo = LAB.applyParams({ 'PROMOTION.PHASE.0': 0.1, 'C.HOME_BASE': 0.12, 'STRONG_IMPORTS.1.extra': 7 });
     expect(LAB.readParam('PROMOTION.PHASE.0')).toBe(0.1);
     expect(LAB.readParam('STRONG_IMPORTS.1.extra')).toBe(7);
     undo();

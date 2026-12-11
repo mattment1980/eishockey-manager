@@ -5,7 +5,6 @@
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "sim": "tsx apps/sim-cli/src/main.ts",
     "dev": "pnpm --filter @ehm/web dev",
     "build": "pnpm --filter @ehm/web build",
     "fingerprint": "tsx scripts/fingerprint.ts",

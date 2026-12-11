@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { PROBE, probe, updatePlayer } from '@ehm/core';
 import { generateWorld, LAB } from '@ehm/data';
-import { aiSeason } from './fixtures.ts';
+import { aiSeason, startWorld } from './fixtures.ts';
 
 describe('T-10 Stufe 0', () => {
   it('Entscheidungsprotokoll ist außerhalb der Simulationsumgebung aus und schreibt nichts', () => {
@@ -11,7 +11,7 @@ describe('T-10 Stufe 0', () => {
     expect(PROBE.log.length).toBe(0);
   });
   it('Dauerprüfungen: Startwelt und gespielte Saison ohne Befund; doppelte Spieler und NaN werden gefunden', () => {
-    const w = generateWorld(2026);
+    const w = startWorld(2026);
     expect(LAB.invariants(w, 'Start')).toEqual([]);
     expect(LAB.invariants(aiSeason(), 'Saison')).toEqual([]);
     const dup = { ...w, players: [...w.players, w.players[0]] };

@@ -17,16 +17,16 @@ describe('Stellschrauben überschreiben (streng)', () => {
   });
 
   it('falsche Form wird abgelehnt: Typ, Listenlänge, Schlüssel', () => {
-    expect(() => LAB.applyParams({ 'C.K': '0.05' })).toThrow(/erwartet number/);
-    expect(() => LAB.applyParams({ 'C.K': NaN })).toThrow(/gültige Zahl/);
+    expect(() => LAB.applyParams({ 'C.HOME_BASE': '0.05' })).toThrow(/erwartet number/);
+    expect(() => LAB.applyParams({ 'C.HOME_BASE': NaN })).toThrow(/gültige Zahl/);
     expect(() => LAB.applyParams({ 'PROMOTION.PHASE': [0.3] })).toThrow(/Liste mit 2/);
     expect(() => LAB.applyParams({ 'PLAN.GOAL_PLACE': { title: 1 } })).toThrow(/Schlüssel/);
   });
 
   it('bei einem Fehler bleibt alles unverändert (erst prüfen, dann setzen)', () => {
-    const k = LAB.readParam('C.K');
-    expect(() => LAB.applyParams({ 'C.K': 0.123, 'C.GIBT_ES_NICHT': 1 })).toThrow();
-    expect(LAB.readParam('C.K')).toBe(k);
+    const k = LAB.readParam('C.HOME_BASE');
+    expect(() => LAB.applyParams({ 'C.HOME_BASE': 0.123, 'C.GIBT_ES_NICHT': 1 })).toThrow();
+    expect(LAB.readParam('C.HOME_BASE')).toBe(k);
   });
 
   it('Objekte und Listen werden an Ort und Stelle geändert (wirkt auch über gehaltene Verweise) und sauber zurückgesetzt', () => {
@@ -51,9 +51,9 @@ describe('Stellschrauben überschreiben (streng)', () => {
 
   it('checkOverrides prüft, ohne etwas zu ändern', () => {
     const h = configHash();
-    checkOverrides({ 'C.K': 0.05 });
+    checkOverrides({ 'C.HOME_BASE': 0.05 });
     expect(configHash()).toBe(h);
-    expect(() => checkOverrides({ 'C.K': [1] })).toThrow();
+    expect(() => checkOverrides({ 'C.HOME_BASE': [1] })).toThrow();
   });
 
   it('core kopiert keine Config-Werte auf Modulebene (sonst wirkt ein Override dort nicht)', () => {

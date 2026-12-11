@@ -85,7 +85,7 @@ export const ACADEMY = {
 
   // ── Stärken (intern) ─────────────────────────────────────────────────────
   /** Stärke eines 15-Jährigen beim Eintritt in die U17: Grundwert + Anteil am Potenzial über dem Anker + Basis-Entwicklung */
-  START_Q: 50, START_POT_SHARE: 0.22, START_DEV: 15, START_SD: 4,
+  START_Q: 50, START_POT_SHARE: 0.22, START_SD: 4,
   /** KI-Teamstärke (Mittel der Stammspieler) je Team; Talent und Entwicklung verschieben, dazu Zufall */
   AI_TEAM: { u17: 52, u20: 68 } as Record<'u17' | 'u20', number>,
   AI_TALENT: 0.4, AI_DEV: 25, AI_SD: 4,

@@ -9,5 +9,8 @@ export default defineConfig({
     globalSetup: ['./tests/globalSetup.ts'],
     maxWorkers: cores,
     minWorkers: 1,
+    // Module einmal je Prozess laden statt je Testdatei (P-10 Block P): spart das wiederholte Laden von core/data/schema.
+    // Voraussetzung: Tests hinterlassen keinen geteilten Zustand – Stellschrauben immer per undo zurück, PROBE bleibt aus.
+    isolate: false,
   },
 });

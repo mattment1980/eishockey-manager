@@ -15,5 +15,16 @@ export const aiSeason = (): World => load('ai-season.json');
 export const human60 = (): World => load('human-60.json');
 /** wie human60, Saison komplett gespielt (Sommerpause Phase 0) */
 export const humanSeason = (): World => load('human-season.json');
+/**
+ * Ungespielte Startwelt, je Testprozess einmal erzeugt (Vitest lädt Module einmal je Prozess, P-10 Block P); jeder Aufruf liefert
+ * eine eigene Kopie. Gleichwertig zu `generateWorld(seed, opts)`: die Weltgenerierung ist bei gleichem Startwert byte-genau gleich.
+ */
+const starts = new Map<string, World>();
+export function startWorld(seed: number, opts?: { singleLeague?: boolean }): World {
+  const key = `${seed}:${opts?.singleLeague ? 1 : 0}`;
+  let w = starts.get(key);
+  if (!w) { w = generateWorld(seed, opts); starts.set(key, w); }
+  return structuredClone(w);
+}
 /** Die ungespielte Ausgangswelt der Manager-Testwelten (Startwert 2027, ohne Manager) */
 export const humanStart = (): World => generateWorld(2027, { singleLeague: true });

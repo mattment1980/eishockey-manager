@@ -9,9 +9,9 @@ import {
 } from '@ehm/core';
 import type { Club, Player, World } from '@ehm/schema';
 import { generateWorld } from '@ehm/data';
-import { aiSeason } from './fixtures.ts';
+import { aiSeason, startWorld } from './fixtures.ts';
 
-const start = generateWorld(2026);
+const start = startWorld(2026);
 const played = aiSeason();
 const worlds: [string, World][] = [['Startwelt', start], ['nach einer Saison', played]];
 const playing = (w: World) => w.clubs.filter((c) => c.matchplan);

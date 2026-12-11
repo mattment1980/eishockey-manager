@@ -6,7 +6,7 @@ import {
   devCapOfClub, aboveLeagueCap, offerUtility, standardTerms, DEV,
 } from '@ehm/core';
 import { generateWorld, advanceOffseason, offseasonPhase, exportWorldJson, importWorldJson } from '@ehm/data';
-import { humanSeason } from './fixtures.ts';
+import { humanSeason, startWorld } from './fixtures.ts';
 
 describe('Spielerentwicklung', () => {
   it('Junge mit Lücke zum Potenzial wachsen im Sommer, Ältere bauen ab', () => {
@@ -42,7 +42,7 @@ describe('Spielerentwicklung', () => {
 });
 
 describe('Entwicklungsgrenze je Liga', () => {
-  const w = generateWorld(2026);
+  const w = startWorld(2026);
   const club = (leagueId: string) => w.clubs.find((c) => c.leagueId === leagueId)!;
   it('Grenze nur unterhalb der 1. Liga; eine einzelne Liga hat keine', () => {
     expect(devCapOfClub(w, club('de-1').id)).toBeNull();

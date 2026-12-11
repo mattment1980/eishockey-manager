@@ -1,62 +1,24 @@
-# T-10 Inventur (Stufe A4 und A5)
+# Inventur der Stellschrauben und Optionen
 
-Stand: 2026-12-10 · erzeugt mit `npx tsx scripts/t10-inventur.ts` · Stellschrauben = Schlüssel der ersten Ebene in `CONFIG` (Tabellen als eine), ohne Schalter.
+Stand: 2026-12-11 · erzeugt mit `npx tsx scripts/stellschrauben-inventur.ts` · Stellschrauben = Schlüssel der ersten Ebene in `CONFIG` (Tabellen als eine), ohne Schalter.
 
 ## A4 Stellschrauben
 
-- 1277 Stellschrauben · im Code gelesen 1239 · **nicht gelesen 38** · in `docs/parameter.md` 1222 · im Katalog der Simulationsumgebung 62 · Kommentar mit Spanne 421
+- 1142 Stellschrauben · im Code gelesen 1142 · **nicht gelesen 0** · in `docs/parameter.md` 1086 · im Katalog der Simulationsumgebung 55 · Kommentar mit Spanne 394
 - „gelesen“ ist eine Textsuche (`.SCHLÜSSEL` außerhalb von `config/`); ein „nicht gelesen“ ist ein Kandidat, keine Gewissheit.
 
 ### Nicht gelesen (Kandidaten zum Streichen)
 
 | Stellschraube | Art | Doku | Katalog |
 |---|---|---|---|
-| `ACADEMY.START_DEV` | Zahl | ✓ | – |
-| `ADMIN.EFFICIENCY` | Tabelle | ✓ | – |
-| `AI_MONEY.SHORTFALL_FACTOR` | Zahl | ✓ | – |
-| `AI_MONEY.UPGRADE_MIN_OUTLOOK` | Zahl | ✓ | – |
-| `AI_MONEY.OVERBID` | Zahl | ✓ | – |
-| `AI_MONEY.OVERBID_PROMOTION` | Zahl | ✓ | – |
-| `AI_MONEY.SWAP_EXTRA` | Zahl | ✓ | – |
-| `BUDGET_PLAN.ADMIN_SHARE` | Zahl | ✓ | – |
-| `BUDGET_PLAN.SALARY_MAX_SHARE` | Zahl | ✓ | – |
-| `BUDGET_PLAN.SURPLUS_SHARE` | Zahl | ✓ | – |
-| `BUDGET_PLAN.SURPLUS_RESERVE` | Zahl | ✓ | – |
-| `E.EXPECTED_PLAYOFF_SHARE` | Zahl | ✓ | – |
-| `EQUIPMENT.INJURY` | Tabelle | ✓ | – |
-| `EQUIPMENT.MORALE` | Tabelle | ✓ | – |
-| `EQUIPMENT.OUTFITTER` | Tabelle | ✓ | – |
-| `FANCARE.MOOD` | Tabelle | ✓ | – |
-| `FANCARE.PRICE_ANGER` | Tabelle | ✓ | – |
-| `FANCARE.RISK` | Tabelle | ✓ | – |
-| `INVEST.YOUTH_QUALITY` | Tabelle | ✓ | – |
-| `INVEST.YOUTH_SIZE` | Tabelle | ✓ | – |
-| `K08.HAUDEGEN` | Zahl | ✓ | – |
-| `K08.MASTERED` | Zahl | ✓ | – |
-| `MAGAZINE_CFG.KEEP_SEASONS` | Zahl | ✓ | – |
-| `MARKETING.IMAGE` | Tabelle | ✓ | – |
-| `MEDIA_TEAM.INCOME_PER_POINT` | Tabelle | ✓ | – |
-| `MEDIA_TEAM.IMAGE` | Tabelle | ✓ | – |
-| `PLAN.ADMIN_MIN` | Zahl | ✓ | – |
-| `PLAN.SPONSORS_MIN` | Zahl | ✓ | – |
-| `PLAN.SALARY_BUDGET_MIN` | Zahl | ✓ | – |
-| `SALARY_MARKET.BID_ROOM_FULL` | Zahl | ✓ | – |
-| `SALES.SEASON` | Tabelle | ✓ | – |
-| `SALES.SINGLE` | Tabelle | ✓ | – |
-| `SALES.BUSINESS` | Tabelle | ✓ | – |
-| `SECURITY.FAMILY` | Tabelle | ✓ | – |
-| `ST.FANS_PER_POINT` | Zahl | ✓ | – |
-| `TRAVEL.COMFORT` | Tabelle | ✓ | – |
-| `TRAVEL.MORALE` | Tabelle | ✓ | – |
-| `UTILITY.RELEGATION_BASE` | Zahl | ✓ | – |
 
 ### Ohne Eintrag in `docs/parameter.md`
 
-`CROWD.FACTOR_MIN` · `CROWD.MIN_MULT` · `CROWD.TABLE_FROM_DAY` · `CROWD.TOP_OPP_PLACE` · `CROWD.FORM_GAMES` · `CROWD.FORM_MIN` · `CROWD.STAR_DEFAULT` · `CROWD.EVENT_SCALE` · `CROWD.STAND_MOOD` · `CROWD.PRICE_FACTOR` · `CROWD.MIN_PRICE` · `CROWD.WEEKDAY_ONLY_WEEKEND` · `CROWD.AWAY_DIST` · `CROWD.AWAY_DERBY` · `CROWD.AWAY_PRICE_EXP` · `CROWD.AWAY_PRICE` · `CROWD.AWAY_BLOCK_DERBY` · `CROWD.FREE_STANDING_SHARE` · `CROWD.ATMOS` · `CROWD.PRESALE` · `CROWD.SUGGEST` · `DEGRESSIVE.SALES_SEASON` · `DEGRESSIVE.SALES_SINGLE` · `DEGRESSIVE.SALES_BUSINESS` · `DEGRESSIVE.MARKETING_IMAGE` · `DEGRESSIVE.MARKETING_SHOP` · `DEGRESSIVE.FANCARE_MOOD` · `DEGRESSIVE.FANCARE_PRICE_ANGER` · `DEGRESSIVE.FANCARE_RISK` · `DEGRESSIVE.ADMIN_EFFICIENCY` · `DEGRESSIVE.SECURITY_COST` · `DEGRESSIVE.SECURITY_FAMILY` · `DEGRESSIVE.MEDIA_COST` · `DEGRESSIVE.MEDIA_INCOME` · `DEGRESSIVE.MEDIA_IMAGE` · `DEGRESSIVE.CITY_SIZE` · `DEGRESSIVE.CITY_REV` · `DEGRESSIVE.CITY_FANBASE` · `DEGRESSIVE.ONLINE_FIXED` · `DEGRESSIVE.ONLINE_REV` · `DEGRESSIVE.TRAVEL_COMFORT` · `DEGRESSIVE.TRAVEL_MORALE` · `DEGRESSIVE.EQUIPMENT_COST` · `DEGRESSIVE.EQUIPMENT_INJURY` · `DEGRESSIVE.EQUIPMENT_MORALE` · `DEGRESSIVE.EQUIPMENT_OUTFITTER` · `K08_COVER.LW` · `K08_COVER.RW` · `K08_W.FC` · `K08_W.BOARDS_D` · `K08_W.TRAP` · `K08_W.CHASE` · `K08_W.RETRIEVE` · `K08_W.LOOSE` · `THREE_STARS.MORALE_FIRST`
+`CROWD.FACTOR_MIN` · `CROWD.MIN_MULT` · `CROWD.TABLE_FROM_DAY` · `CROWD.TOP_OPP_PLACE` · `CROWD.FORM_GAMES` · `CROWD.FORM_MIN` · `CROWD.STAR_DEFAULT` · `CROWD.EVENT_SCALE` · `CROWD.STAND_MOOD` · `CROWD.PRICE_FACTOR` · `CROWD.MIN_PRICE` · `CROWD.WEEKDAY_ONLY_WEEKEND` · `CROWD.AWAY_DIST` · `CROWD.AWAY_DERBY` · `CROWD.AWAY_PRICE_EXP` · `CROWD.AWAY_PRICE` · `CROWD.AWAY_BLOCK_DERBY` · `CROWD.FREE_STANDING_SHARE` · `CROWD.PRESALE` · `CROWD.SUGGEST` · `DEGRESSIVE.SALES_SEASON` · `DEGRESSIVE.SALES_SINGLE` · `DEGRESSIVE.SALES_BUSINESS` · `DEGRESSIVE.MARKETING_IMAGE` · `DEGRESSIVE.MARKETING_SHOP` · `DEGRESSIVE.MARKETING_LOYALTY` · `DEGRESSIVE.MARKETING_FANBASE` · `DEGRESSIVE.FANCARE_MOOD` · `DEGRESSIVE.FANCARE_PRICE_ANGER` · `DEGRESSIVE.FANCARE_RISK` · `DEGRESSIVE.ADMIN_EFFICIENCY` · `DEGRESSIVE.SECURITY_COST` · `DEGRESSIVE.SECURITY_FAMILY` · `DEGRESSIVE.MEDIA_COST` · `DEGRESSIVE.MEDIA_INCOME` · `DEGRESSIVE.MEDIA_IMAGE` · `DEGRESSIVE.CITY_SIZE` · `DEGRESSIVE.CITY_REV` · `DEGRESSIVE.CITY_FANBASE` · `DEGRESSIVE.ONLINE_FIXED` · `DEGRESSIVE.ONLINE_REV` · `DEGRESSIVE.TRAVEL_COMFORT` · `DEGRESSIVE.TRAVEL_MORALE` · `DEGRESSIVE.EQUIPMENT_COST` · `DEGRESSIVE.EQUIPMENT_INJURY` · `DEGRESSIVE.EQUIPMENT_MORALE` · `DEGRESSIVE.EQUIPMENT_OUTFITTER` · `K08_COVER.LW` · `K08_COVER.RW` · `K08_W.FC` · `K08_W.BOARDS_D` · `K08_W.TRAP` · `K08_W.CHASE` · `K08_W.RETRIEVE` · `K08_W.LOOSE` · `THREE_STARS.MORALE_FIRST`
 
 ### Ohne Spanne im Kommentar
 
-856 Stellschrauben; Liste in der Tabelle unten.
+748 Stellschrauben; Liste in der Tabelle unten.
 
 ### Alle Stellschrauben
 
@@ -116,7 +78,6 @@ Stand: 2026-12-10 · erzeugt mit `npx tsx scripts/t10-inventur.ts` · Stellschra
 | `ACADEMY.PLAYTIME` | Liste | ✓ | ✓ | – | – |
 | `ACADEMY.START_Q` | Zahl | ✓ | ✓ | – | – |
 | `ACADEMY.START_POT_SHARE` | Zahl | ✓ | ✓ | – | – |
-| `ACADEMY.START_DEV` | Zahl | – | ✓ | – | – |
 | `ACADEMY.START_SD` | Zahl | ✓ | ✓ | – | – |
 | `ACADEMY.AI_TEAM` | Tabelle | ✓ | ✓ | – | – |
 | `ACADEMY.AI_TALENT` | Zahl | ✓ | ✓ | – | – |
@@ -132,11 +93,10 @@ Stand: 2026-12-10 · erzeugt mit `npx tsx scripts/t10-inventur.ts` · Stellschra
 | `ACADEMY.AI_SURPLUS_FROM` | Zahl | ✓ | ✓ | – | ✓ |
 | `ACADEMY.AI_SURPLUS_PER` | Zahl | ✓ | ✓ | – | – |
 | `ACADEMY.AI_SURPLUS_MAX` | Zahl | ✓ | ✓ | – | – |
-| `ADMIN.LEAGUE` | Tabelle | ✓ | ✓ | – | – |
+| `ADMIN.LEAGUE` | Tabelle | ✓ | ✓ | – | ✓ |
 | `ADMIN.PER_CONTRACT` | Zahl | ✓ | ✓ | – | – |
 | `ADMIN.MISHAP` | Tabelle | ✓ | ✓ | – | ✓ |
 | `ADMIN.MISHAP_FINE` | Tabelle | ✓ | ✓ | – | – |
-| `ADMIN.EFFICIENCY` | Tabelle | – | ✓ | – | ✓ |
 | `AGENTS.GEM_PER_SUMMER` | Liste | ✓ | ✓ | – | – |
 | `AGENTS.GEM_TIER` | Tabelle | ✓ | ✓ | – | – |
 | `AGENTS.GEM_QUALITY` | Tabelle | ✓ | ✓ | – | – |
@@ -158,8 +118,6 @@ Stand: 2026-12-10 · erzeugt mit `npx tsx scripts/t10-inventur.ts` · Stellschra
 | `AI_BUSINESS.FLAGSHIP_FANS` | Zahl | ✓ | ✓ | – | – |
 | `AI_BUSINESS.KEEPER_SHARE` | Zahl | ✓ | ✓ | – | – |
 | `AI_BUSINESS.GM_SHARE` | Zahl | ✓ | ✓ | – | – |
-| `AI_MONEY.SHORTFALL_FACTOR` | Zahl | – | ✓ | – | – |
-| `AI_MONEY.UPGRADE_MIN_OUTLOOK` | Zahl | – | ✓ | – | – |
 | `AI_MONEY.MAX_CONTRACT_SHARE` | Zahl | ✓ | ✓ | – | ✓ |
 | `AI_MONEY.ROOM_VALUE` | Zahl | ✓ | ✓ | – | ✓ |
 | `AI_MONEY.UPGRADES_MAX` | Zahl | ✓ | ✓ | – | ✓ |
@@ -171,16 +129,14 @@ Stand: 2026-12-10 · erzeugt mit `npx tsx scripts/t10-inventur.ts` · Stellschra
 | `AI_MONEY.CUT_MAX` | Zahl | ✓ | ✓ | – | – |
 | `AI_MONEY.RELEASE_FEE` | Zahl | ✓ | ✓ | – | – |
 | `AI_MONEY.CUT_KEEP` | Tabelle | ✓ | ✓ | – | – |
+| `AI_MONEY.GROUP_MAX` | Tabelle | ✓ | ✓ | – | ✓ |
 | `AI_MONEY.SHED_MAX` | Zahl | ✓ | ✓ | – | ✓ |
 | `AI_MONEY.RESERVE` | Tabelle | ✓ | ✓ | – | ✓ |
 | `AI_MONEY.RESCUE_FROM` | Zahl | ✓ | ✓ | – | ✓ |
 | `AI_MONEY.WAIVER_SHARE` | Zahl | ✓ | ✓ | – | – |
 | `AI_MONEY.WAIVER_BASE` | Zahl | ✓ | ✓ | – | – |
 | `AI_MONEY.WAIVER_MORALE` | Zahl | ✓ | ✓ | – | – |
-| `AI_MONEY.OVERBID` | Zahl | – | ✓ | – | ✓ |
-| `AI_MONEY.OVERBID_PROMOTION` | Zahl | – | ✓ | – | – |
 | `AI_MONEY.SWAP_FROM_ROOM` | Zahl | ✓ | ✓ | – | ✓ |
-| `AI_MONEY.SWAP_EXTRA` | Zahl | – | ✓ | – | – |
 | `AI_VENUE.APPETITE` | Tabelle | ✓ | ✓ | – | – |
 | `AI_VENUE.SOLDOUT_SHARE` | Zahl | ✓ | ✓ | – | – |
 | `AI_VENUE.QUEUE_SHARE` | Zahl | ✓ | ✓ | – | – |
@@ -228,94 +184,22 @@ Stand: 2026-12-10 · erzeugt mit `npx tsx scripts/t10-inventur.ts` · Stellschra
 | `BOARD.PLANS_DEV` | Zahl | ✓ | ✓ | – | – |
 | `BOARD.FINANCE` | Tabelle | ✓ | ✓ | – | ✓ |
 | `BUDGET_PLAN.TARGET` | Zahl | ✓ | ✓ | – | ✓ |
-| `BUDGET_PLAN.ADMIN_SHARE` | Zahl | – | ✓ | – | ✓ |
-| `BUDGET_PLAN.SALARY_MAX_SHARE` | Zahl | – | ✓ | – | ✓ |
 | `BUDGET_PLAN.FREE_SLOT_EXPECT` | Zahl | ✓ | ✓ | – | ✓ |
-| `BUDGET_PLAN.SURPLUS_SHARE` | Zahl | – | ✓ | – | ✓ |
-| `BUDGET_PLAN.SURPLUS_RESERVE` | Zahl | – | ✓ | – | – |
 | `BUDGET_PLAN.PLAYOFF_CAUTION` | Zahl | ✓ | ✓ | – | – |
 | `BUDGET_PLAN.RESERVE_FROM` | Zahl | ✓ | ✓ | – | ✓ |
 | `BUDGET_PLAN.RESERVE_TARGET` | Zahl | ✓ | ✓ | – | – |
-| `C.K` | Zahl | ✓ | ✓ | ✓ | ✓ |
-| `C.K_SHOT` | Zahl | ✓ | ✓ | ✓ | ✓ |
-| `C.DAY_FORM_SD` | Zahl | ✓ | ✓ | ✓ | ✓ |
-| `C.DAY_FORM_POSSESSION` | Zahl | ✓ | ✓ | – | ✓ |
-| `C.GOALIE_FORM_SD` | Zahl | ✓ | ✓ | ✓ | ✓ |
 | `C.AUTO_PULL_GA_EARLY` | Zahl | ✓ | ✓ | ✓ | – |
 | `C.AUTO_PULL_EARLY_UNTIL` | Zahl | ✓ | ✓ | – | – |
 | `C.AUTO_PULL_GA_LATE` | Zahl | ✓ | ✓ | – | – |
 | `C.AUTO_PULL_LATE_UNTIL` | Zahl | ✓ | ✓ | – | – |
-| `C.ADV_BREAKOUT` | Zahl | ✓ | ✓ | – | – |
-| `C.ADV_ENTRY` | Zahl | ✓ | ✓ | – | – |
-| `C.ADV_TURNOVER` | Zahl | ✓ | ✓ | – | – |
-| `C.ADV_SHOT_RATE` | Zahl | ✓ | ✓ | – | – |
-| `C.ADV_QUALITY` | Zahl | ✓ | ✓ | – | – |
-| `C.OT_OPEN_ICE` | Zahl | ✓ | ✓ | – | – |
-| `C.SCORE_EFFECT_TRAIL` | Zahl | ✓ | ✓ | – | – |
-| `C.SCORE_EFFECT_LEAD` | Zahl | ✓ | ✓ | – | – |
-| `C.BLOWOUT_LEAD` | Zahl | ✓ | ✓ | ✓ | ✓ |
-| `C.BLOWOUT_TRAIL` | Zahl | ✓ | ✓ | ✓ | – |
-| `C.DISCIPLINE_REL` | Zahl | ✓ | ✓ | – | ✓ |
-| `C.STAMINA_REL` | Zahl | ✓ | ✓ | – | – |
-| `C.REBOUND_REL` | Zahl | ✓ | ✓ | – | – |
-| `C.HOME` | Zahl | ✓ | ✓ | – | ✓ |
+| `C.HOME` | Zahl | ✓ | ✓ | – | – |
 | `C.HOME_BASE` | Zahl | ✓ | ✓ | ✓ | ✓ |
 | `C.HOME_CROWD` | Zahl | ✓ | ✓ | ✓ | – |
 | `C.HOME_ATMOS` | Zahl | ✓ | ✓ | – | – |
-| `C.T_FACEOFF` | Liste | ✓ | ✓ | – | – |
-| `C.T_BREAKOUT` | Liste | ✓ | ✓ | – | – |
-| `C.T_NEUTRAL` | Liste | ✓ | ✓ | – | – |
-| `C.T_OFFENSE` | Liste | ✓ | ✓ | – | – |
-| `C.BREAKOUT_BASE` | Zahl | ✓ | ✓ | – | – |
-| `C.BREAKOUT_FAIL` | Tabelle | ✓ | ✓ | – | ✓ |
-| `C.ENTRY_CONTROLLED_BASE` | Zahl | ✓ | ✓ | – | – |
-| `C.DUMP_RECOVER_BASE` | Zahl | ✓ | ✓ | – | – |
-| `C.SHOT_PER_ACTION` | Zahl | ✓ | ✓ | ✓ | – |
-| `C.TURNOVER_BASE` | Zahl | ✓ | ✓ | – | – |
-| `C.STOPPAGE_PER_ACTION` | Zahl | ✓ | ✓ | – | – |
-| `C.Q_SLOT` | Zahl | ✓ | ✓ | – | – |
-| `C.Q_CIRCLE` | Zahl | ✓ | ✓ | – | – |
-| `C.Q_POINT` | Zahl | ✓ | ✓ | – | – |
-| `C.Q_REBOUND` | Zahl | ✓ | ✓ | – | – |
-| `C.Q_RUSH_BONUS` | Zahl | ✓ | ✓ | – | – |
-| `C.Q_TURNOVER_BONUS` | Zahl | ✓ | ✓ | – | – |
-| `C.BLOCK` | Tabelle | ✓ | ✓ | – | – |
-| `C.MISS_BASE` | Zahl | ✓ | ✓ | ✓ | – |
-| `C.MISS_ACC` | Zahl | ✓ | ✓ | – | ✓ |
-| `C.MISS_REL` | Zahl | ✓ | ✓ | ✓ | ✓ |
-| `C.REBOUND_BASE` | Zahl | ✓ | ✓ | – | – |
-| `C.FREEZE` | Zahl | ✓ | ✓ | – | ✓ |
-| `C.PENALTY_PER_DUEL` | Zahl | ✓ | ✓ | – | – |
-| `C.PENALTY_LENGTH` | Zahl | ✓ | ✓ | – | – |
-| `C.SHIFT_F` | Zahl | ✓ | ✓ | – | – |
-| `C.SHIFT_D` | Zahl | ✓ | ✓ | – | – |
-| `C.ON_THE_FLY_CHANCE` | Zahl | ✓ | ✓ | – | – |
-| `C.DRAIN` | Zahl | ✓ | ✓ | – | – |
-| `C.RECOVER` | Zahl | ✓ | ✓ | – | – |
-| `C.FATIGUE_FLOOR` | Zahl | ✓ | ✓ | – | – |
-| `C.MATCHUP_HOME` | Zahl | ✓ | ✓ | – | – |
-| `C.MATCHUP_AWAY` | Zahl | ✓ | ✓ | – | – |
-| `C.MATCHUP_ON_THE_FLY` | Zahl | ✓ | ✓ | – | – |
-| `C.FORECHECK_BREAKOUT` | Tabelle | ✓ | ✓ | – | – |
-| `C.INTENSITY_BREAKOUT` | Tabelle | ✓ | ✓ | – | – |
-| `C.PHYS_BATTLE` | Tabelle | ✓ | ✓ | – | – |
-| `C.TEMPO_SHOT` | Tabelle | ✓ | ✓ | – | – |
-| `C.TEMPO_TURNOVER` | Tabelle | ✓ | ✓ | – | – |
-| `C.AGGRESSIVE_RUSH_AGAINST` | Zahl | ✓ | ✓ | – | – |
-| `C.FORECHECK_SLOT_AGAINST` | Tabelle | ✓ | ✓ | – | – |
-| `C.PASSIVE_RUSH_AGAINST` | Zahl | ✓ | ✓ | – | – |
-| `C.STRETCH_RUSH` | Zahl | ✓ | ✓ | – | – |
-| `C.BASE_RUSH` | Zahl | ✓ | ✓ | – | – |
-| `C.EMPTY_NET_ATTEMPT` | Zahl | ✓ | ✓ | – | – |
-| `C.SHOOTOUT_BASE` | Zahl | ✓ | ✓ | – | – |
-| `C.SHOOTOUT_ROUNDS` | Zahl | ✓ | ✓ | – | – |
-| `C.CLIMATE_FORM` | Zahl | ✓ | ✓ | – | – |
-| `C.CHEM_EFFECT` | Zahl | ✓ | ✓ | – | – |
-| `C.FORM_EFFECT` | Zahl | ✓ | ✓ | – | – |
+| `C.FORM_EFFECT` | Zahl | ✓ | ✓ | – | ✓ |
 | `C.MORALE_EFFECT` | Zahl | ✓ | ✓ | – | – |
-| `C.CHARACTER_CAP` | Zahl | ✓ | ✓ | – | – |
+| `C.CHARACTER_CAP` | Zahl | ✓ | ✓ | – | ✓ |
 | `C.FITNESS_EFFECT` | Zahl | ✓ | ✓ | – | – |
-| `C.FAMILIARITY_EFFECT` | Zahl | ✓ | ✓ | – | – |
 | `C.POS_FIT_SIDE` | Zahl | ✓ | ✓ | – | – |
 | `C.POS_FIT_C_TO_W` | Zahl | ✓ | ✓ | – | – |
 | `C.POS_FIT_W_TO_C` | Zahl | ✓ | ✓ | – | – |
@@ -392,7 +276,7 @@ Stand: 2026-12-10 · erzeugt mit `npx tsx scripts/t10-inventur.ts` · Stellschra
 | `CROWD.AWAY_PRICE` | Liste | ✓ | – | – | – |
 | `CROWD.AWAY_BLOCK_DERBY` | Zahl | ✓ | – | – | – |
 | `CROWD.FREE_STANDING_SHARE` | Zahl | ✓ | – | – | ✓ |
-| `CROWD.ATMOS` | Tabelle | ✓ | – | – | ✓ |
+| `CROWD.ATMOS` | Tabelle | ✓ | ✓ | – | ✓ |
 | `CROWD.PRESALE` | Tabelle | ✓ | – | – | ✓ |
 | `CROWD.SUGGEST` | Tabelle | ✓ | – | – | – |
 | `DEBT.INTEREST_YEAR` | Zahl | ✓ | ✓ | – | ✓ |
@@ -416,8 +300,8 @@ Stand: 2026-12-10 · erzeugt mit `npx tsx scripts/t10-inventur.ts` · Stellschra
 | `DEGRESSIVE.SALES_BUSINESS` | Tabelle | ✓ | – | – | – |
 | `DEGRESSIVE.MARKETING_IMAGE` | Tabelle | ✓ | – | – | – |
 | `DEGRESSIVE.MARKETING_SHOP` | Tabelle | ✓ | – | – | – |
-| `DEGRESSIVE.MARKETING_LOYALTY` | Tabelle | ✓ | ✓ | – | – |
-| `DEGRESSIVE.MARKETING_FANBASE` | Tabelle | ✓ | ✓ | ✓ | ✓ |
+| `DEGRESSIVE.MARKETING_LOYALTY` | Tabelle | ✓ | – | – | – |
+| `DEGRESSIVE.MARKETING_FANBASE` | Tabelle | ✓ | – | ✓ | – |
 | `DEGRESSIVE.FANCARE_MOOD` | Tabelle | ✓ | – | – | – |
 | `DEGRESSIVE.FANCARE_PRICE_ANGER` | Tabelle | ✓ | – | – | – |
 | `DEGRESSIVE.FANCARE_RISK` | Tabelle | ✓ | – | – | – |
@@ -506,19 +390,12 @@ Stand: 2026-12-10 · erzeugt mit `npx tsx scripts/t10-inventur.ts` · Stellschra
 | `DIRECTOR.BOOST_MIN` | Zahl | ✓ | ✓ | – | ✓ |
 | `DIRECTOR.BOOST_MAX` | Zahl | ✓ | ✓ | – | – |
 | `DIRECTOR.AI_SHARE` | Tabelle | ✓ | ✓ | – | – |
-| `DIRECTOR.AI_BLUR` | Zahl | ✓ | ✓ | ✓ | – |
-| `DIRECTOR.AI_BLUR_CUT` | Zahl | ✓ | ✓ | ✓ | – |
 | `E.MEDIA_PER_CLUB` | Zahl | ✓ | ✓ | ✓ | – |
 | `E.ARENA_PER_SEAT` | Zahl | ✓ | ✓ | ✓ | – |
 | `E.ARENA_LEAGUE` | Tabelle | ✓ | ✓ | – | ✓ |
 | `E.ARENA_SIZE_REF` | Zahl | ✓ | ✓ | – | ✓ |
 | `E.ARENA_SIZE_EXP` | Zahl | ✓ | ✓ | ✓ | – |
 | `E.TRAVEL_PER_GAME` | Zahl | ✓ | ✓ | – | ✓ |
-| `E.EXPECTED_PLAYOFF_SHARE` | Zahl | – | ✓ | – | ✓ |
-| `EQUIPMENT.COST` | Tabelle | ✓ | ✓ | – | – |
-| `EQUIPMENT.INJURY` | Tabelle | – | ✓ | – | – |
-| `EQUIPMENT.MORALE` | Tabelle | – | ✓ | – | – |
-| `EQUIPMENT.OUTFITTER` | Tabelle | – | ✓ | – | – |
 | `EQUIPMENT.KEEPER_NONE` | Zahl | ✓ | ✓ | – | ✓ |
 | `EQUIPMENT.KEEPER_BASE` | Zahl | ✓ | ✓ | – | – |
 | `EQUIPMENT.KEEPER_PER` | Zahl | ✓ | ✓ | – | – |
@@ -538,10 +415,7 @@ Stand: 2026-12-10 · erzeugt mit `npx tsx scripts/t10-inventur.ts` · Stellschra
 | `EVT.AI_PROMO_CHANCE` | Zahl | ✓ | ✓ | – | – |
 | `EVT.FANS_REVERT` | Zahl | ✓ | ✓ | – | – |
 | `FANCARE.PER_POINT` | Zahl | ✓ | ✓ | – | ✓ |
-| `FANCARE.LEAGUE` | Tabelle | ✓ | ✓ | – | – |
-| `FANCARE.MOOD` | Tabelle | – | ✓ | – | ✓ |
-| `FANCARE.PRICE_ANGER` | Tabelle | – | ✓ | – | ✓ |
-| `FANCARE.RISK` | Tabelle | – | ✓ | – | – |
+| `FANCARE.LEAGUE` | Tabelle | ✓ | ✓ | – | ✓ |
 | `FANS.START` | Tabelle | ✓ | ✓ | – | ✓ |
 | `FANS.RATE` | Tabelle | ✓ | ✓ | – | ✓ |
 | `FANS.MAX_STEP` | Zahl | ✓ | ✓ | – | ✓ |
@@ -572,14 +446,6 @@ Stand: 2026-12-10 · erzeugt mit `npx tsx scripts/t10-inventur.ts` · Stellschra
 | `FINE.BONUS_TITLE_FROM` | Zahl | ✓ | ✓ | – | – |
 | `FINE.TITLE_CHANCE` | Liste | ✓ | ✓ | – | ✓ |
 | `FINE.FINAL_CHANCE` | Liste | ✓ | ✓ | – | – |
-| `FREE_AGENTS.LEAVE_WEEK` | Zahl | ✓ | ✓ | ✓ | ✓ |
-| `FREE_AGENTS.IMPORT` | Zahl | ✓ | ✓ | – | ✓ |
-| `FREE_AGENTS.STRONG_FROM` | Zahl | ✓ | ✓ | – | – |
-| `FREE_AGENTS.STRONG` | Zahl | ✓ | ✓ | – | – |
-| `FREE_AGENTS.AGE_FROM` | Zahl | ✓ | ✓ | – | – |
-| `FREE_AGENTS.AGE` | Zahl | ✓ | ✓ | – | – |
-| `FREE_AGENTS.MIN_AGE` | Zahl | ✓ | ✓ | – | ✓ |
-| `FREE_AGENTS.MAX_WEEK` | Zahl | ✓ | ✓ | – | – |
 | `FREE_AGENTS.POOL_BUFFER` | Zahl | ✓ | ✓ | – | ✓ |
 | `GM_AMP.NONE` | Zahl | ✓ | ✓ | – | ✓ |
 | `GM_AMP.BASE` | Zahl | ✓ | ✓ | – | – |
@@ -604,13 +470,7 @@ Stand: 2026-12-10 · erzeugt mit `npx tsx scripts/t10-inventur.ts` · Stellschra
 | `INJ.FORM_HIT_MIN` | Zahl | ✓ | ✓ | – | – |
 | `INJ.FORM_HIT_MAX` | Zahl | ✓ | ✓ | – | – |
 | `INJ.FORM_INJURED_TARGET` | Zahl | ✓ | ✓ | – | ✓ |
-| `INVEST.COST` | Tabelle | ✓ | ✓ | – | – |
-| `INVEST.YOUTH_QUALITY` | Tabelle | – | ✓ | – | – |
-| `INVEST.YOUTH_SIZE` | Tabelle | – | ✓ | – | – |
-| `INVEST.MARKETING_LOYALTY` | Tabelle | ✓ | ✓ | – | – |
-| `INVEST.MARKETING_FANBASE` | Tabelle | ✓ | ✓ | – | ✓ |
-| `INVEST.MARKETING_CITY` | Tabelle | ✓ | ✓ | – | ✓ |
-| `INVEST.AI_HIGH_BELOW` | Zahl | ✓ | ✓ | – | – |
+| `INVEST.MARKETING_CITY` | Tabelle | ✓ | ✓ | – | – |
 | `K08.K` | Zahl | ✓ | ✓ | – | ✓ |
 | `K08.T_BIG` | Zahl | ✓ | ✓ | – | ✓ |
 | `K08.T_LOSE` | Zahl | ✓ | ✓ | – | – |
@@ -712,7 +572,6 @@ Stand: 2026-12-10 · erzeugt mit `npx tsx scripts/t10-inventur.ts` · Stellschra
 | `K08.MORALE_K` | Zahl | ✓ | ✓ | – | ✓ |
 | `K08.MOR_UD` | Zahl | ✓ | ✓ | – | – |
 | `K08.LEAD_K` | Zahl | ✓ | ✓ | – | ✓ |
-| `K08.HAUDEGEN` | Zahl | – | ✓ | – | – |
 | `K08.MOTIV` | Zahl | ✓ | ✓ | – | – |
 | `K08.CHEM_K` | Zahl | ✓ | ✓ | – | – |
 | `K08.TB_KAEMPFER` | Zahl | ✓ | ✓ | – | – |
@@ -721,7 +580,6 @@ Stand: 2026-12-10 · erzeugt mit `npx tsx scripts/t10-inventur.ts` · Stellschra
 | `K08.TB_BIG` | Zahl | ✓ | ✓ | – | – |
 | `K08.TB_HEIM` | Zahl | ✓ | ✓ | – | – |
 | `K08.FOX_MASTERY` | Zahl | ✓ | ✓ | – | – |
-| `K08.MASTERED` | Zahl | – | ✓ | – | – |
 | `K08.SHIFT_F` | Zahl | ✓ | ✓ | – | – |
 | `K08.SHIFT_D` | Zahl | ✓ | ✓ | – | – |
 | `K08.SHIFT_PP` | Zahl | ✓ | ✓ | – | ✓ |
@@ -787,49 +645,6 @@ Stand: 2026-12-10 · erzeugt mit `npx tsx scripts/t10-inventur.ts` · Stellschra
 | `K08_W.OT_D` | Tabelle | ✓ | ✓ | – | – |
 | `K08_W.SO` | Tabelle | ✓ | ✓ | – | – |
 | `K08_W.FO` | Tabelle | ✓ | ✓ | – | – |
-| `K18.SLOTS` | Tabelle | ✓ | ✓ | – | ✓ |
-| `K18.AGE_U23` | Zahl | ✓ | ✓ | – | ✓ |
-| `K18.AGE_U21` | Zahl | ✓ | ✓ | – | – |
-| `K18.AGE_U24` | Zahl | ✓ | ✓ | – | – |
-| `K18.LINE_COST` | Tabelle | ✓ | ✓ | ✓ | ✓ |
-| `K18.FILL_MAX` | Zahl | ✓ | ✓ | ✓ | ✓ |
-| `K18.FILL_GAP` | Zahl | ✓ | ✓ | ✓ | ✓ |
-| `K18.FILL_SPREAD` | Zahl | ✓ | ✓ | – | ✓ |
-| `K18.STANDARD_TABLE` | Tabelle | ✓ | ✓ | – | – |
-| `K18.STANDARD_PENALTY` | Tabelle | ✓ | ✓ | ✓ | ✓ |
-| `K18.STANDARD_GRACE` | Zahl | ✓ | ✓ | ✓ | ✓ |
-| `K18.STANDARD_AI_BELOW_STAGE` | Zahl | ✓ | ✓ | – | ✓ |
-| `K18.LEAVE_AGE` | Zahl | ✓ | ✓ | ✓ | ✓ |
-| `K18.TARGET_YOUNG` | Zahl | ✓ | ✓ | ✓ | – |
-| `K18.TARGET_U21` | Tabelle | ✓ | ✓ | – | – |
-| `K18.TARGET_U24` | Tabelle | ✓ | ✓ | – | – |
-| `K18.KEEP_YEAR_GAIN` | Zahl | ✓ | ✓ | ✓ | ✓ |
-| `K18.KEEP_POINT_EURO` | Zahl | ✓ | ✓ | – | ✓ |
-| `K18.KEEP_MAX` | Zahl | ✓ | ✓ | ✓ | ✓ |
-| `K18.COOP_MAX` | Zahl | ✓ | ✓ | – | ✓ |
-| `K18.COOP_SALARY_SHARE` | Zahl | ✓ | ✓ | – | ✓ |
-| `K18.COOP_RECALL_LOCK` | Zahl | ✓ | ✓ | – | ✓ |
-| `K18.COOP_RECALL_NOTICE` | Zahl | ✓ | ✓ | – | – |
-| `K18.COOP_LONG_OUT_DAYS` | Zahl | ✓ | ✓ | – | ✓ |
-| `K18.COOP_REGULAR_RANK` | Tabelle | ✓ | ✓ | – | ✓ |
-| `K18.COOP_KEEP_SQUAD` | Tabelle | ✓ | ✓ | – | ✓ |
-| `K18.COOP_KEEP_YOUNG` | Zahl | ✓ | ✓ | – | ✓ |
-| `K18.COOP_CAP_MARGIN` | Zahl | ✓ | ✓ | – | – |
-| `K18.COOP_ICE` | Tabelle | ✓ | ✓ | – | – |
-| `K18.COOP_ICE_MIN_GAMES` | Zahl | ✓ | ✓ | – | – |
-| `K18.COOP_BREAK_MORALE` | Zahl | ✓ | ✓ | – | – |
-| `K18.COOP_BREAK_MAX` | Zahl | ✓ | ✓ | – | – |
-| `K18.COOP_SLOT_EURO` | Zahl | ✓ | ✓ | – | ✓ |
-| `K18.COOP_AI_SPARE` | Zahl | ✓ | ✓ | – | ✓ |
-| `K18.COOP_OFFER_DAYS` | Zahl | ✓ | ✓ | – | ✓ |
-| `K18.YIELD_UP_RATIO` | Zahl | ✓ | ✓ | – | ✓ |
-| `K18.YIELD_DOWN_RATIO` | Zahl | ✓ | ✓ | – | ✓ |
-| `K18.YIELD_FEE_CHANCE` | Zahl | ✓ | ✓ | – | ✓ |
-| `K18.FEE_TABLE` | Liste | ✓ | ✓ | – | ✓ |
-| `K18.FEE_STRENGTH` | Liste | ✓ | ✓ | – | ✓ |
-| `K18.FEE_LEVEL` | Tabelle | ✓ | ✓ | ✓ | ✓ |
-| `K18.FEE_SCALE` | Zahl | ✓ | ✓ | ✓ | ✓ |
-| `K18.FEE_SPREAD_YEARS` | Zahl | ✓ | ✓ | – | ✓ |
 | `LEAD.RISK_FLOOR` | Tabelle | ✓ | ✓ | – | – |
 | `LEAD.EIGEN_PATIENCE` | Zahl | ✓ | ✓ | – | – |
 | `LEAD.EIGEN_FLOOR` | Zahl | ✓ | ✓ | – | – |
@@ -874,7 +689,6 @@ Stand: 2026-12-10 · erzeugt mit `npx tsx scripts/t10-inventur.ts` · Stellschra
 | `LINEUP.CONDITION_WEIGHT` | Zahl | ✓ | ✓ | – | ✓ |
 | `MAGAZINE_CFG.MONTHS` | Liste | ✓ | ✓ | – | – |
 | `MAGAZINE_CFG.LOCK` | Zahl | ✓ | ✓ | – | ✓ |
-| `MAGAZINE_CFG.KEEP_SEASONS` | Zahl | – | ✓ | – | ✓ |
 | `MAGAZINE_CFG.TEAM_MIN_GAMES` | Zahl | ✓ | ✓ | – | ✓ |
 | `MAGAZINE_CFG.COLUMN_DAYS` | Zahl | ✓ | ✓ | – | ✓ |
 | `MAGAZINE_CFG.TONE_PPG` | Zahl | ✓ | ✓ | – | ✓ |
@@ -889,17 +703,10 @@ Stand: 2026-12-10 · erzeugt mit `npx tsx scripts/t10-inventur.ts` · Stellschra
 | `MAGAZINE_CFG.LOSING_MIN` | Zahl | ✓ | ✓ | – | – |
 | `MAGAZINE_CFG.DROP_MIN` | Zahl | ✓ | ✓ | – | – |
 | `MAGAZINE_CFG.SURPRISE_MIN` | Zahl | ✓ | ✓ | – | – |
-| `MARKETING.LEAGUE` | Tabelle | ✓ | ✓ | – | – |
-| `MARKETING.IMAGE` | Tabelle | – | ✓ | – | – |
+| `MARKETING.LEAGUE` | Tabelle | ✓ | ✓ | – | ✓ |
 | `MARKETING.SHOP` | Tabelle | ✓ | ✓ | – | – |
 | `MARKETING.REACH_SHARE` | Zahl | ✓ | ✓ | – | ✓ |
 | `MARKETING.REACH_REF` | Zahl | ✓ | ✓ | – | – |
-| `MARKET_PRICE.TARGET` | Zahl | ✓ | ✓ | – | ✓ |
-| `MARKET_PRICE.SENS` | Zahl | ✓ | ✓ | – | – |
-| `MARKET_PRICE.MAX_STEP` | Zahl | ✓ | ✓ | – | ✓ |
-| `MARKET_PRICE.MIN` | Zahl | ✓ | ✓ | – | ✓ |
-| `MARKET_PRICE.MAX` | Zahl | ✓ | ✓ | – | – |
-| `MARKET_PRICE.REVERT` | Zahl | ✓ | ✓ | ✓ | ✓ |
 | `MARKET_VALUE.LEAGUE_BASE` | Tabelle | ✓ | ✓ | ✓ | – |
 | `MARKET_VALUE.CITY` | Tabelle | ✓ | ✓ | – | – |
 | `MARKET_VALUE.SPREAD` | Zahl | ✓ | ✓ | – | ✓ |
@@ -912,10 +719,7 @@ Stand: 2026-12-10 · erzeugt mit `npx tsx scripts/t10-inventur.ts` · Stellschra
 | `MARKET_VALUE.FANS_LOYALTY` | Zahl | ✓ | ✓ | – | – |
 | `MARKET_VALUE.STAIN` | Zahl | ✓ | ✓ | – | – |
 | `MARKET_VALUE.STAIN_SEASONS` | Zahl | ✓ | ✓ | – | – |
-| `MEDIA_TEAM.COST` | Tabelle | ✓ | ✓ | – | – |
-| `MEDIA_TEAM.LEAGUE` | Tabelle | ✓ | ✓ | – | – |
-| `MEDIA_TEAM.INCOME_PER_POINT` | Tabelle | – | ✓ | – | – |
-| `MEDIA_TEAM.IMAGE` | Tabelle | – | ✓ | – | – |
+| `MEDIA_TEAM.LEAGUE` | Tabelle | ✓ | ✓ | – | ✓ |
 | `MEDIA_TEAM.POST` | Tabelle | ✓ | ✓ | – | – |
 | `MORALE.EXPECTED_TOI` | Tabelle | ✓ | ✓ | – | – |
 | `MORALE.DRIFT` | Zahl | ✓ | ✓ | – | – |
@@ -929,9 +733,6 @@ Stand: 2026-12-10 · erzeugt mit `npx tsx scripts/t10-inventur.ts` · Stellschra
 | `OPERATOR.BUSINESS_FILL` | Zahl | ✓ | ✓ | – | – |
 | `OPERATOR.MIN_GAMES` | Zahl | ✓ | ✓ | – | – |
 | `OPERATOR.AUTO_SOLDOUT` | Zahl | ✓ | ✓ | – | – |
-| `PLAN.ADMIN_MIN` | Zahl | – | ✓ | – | – |
-| `PLAN.SPONSORS_MIN` | Zahl | – | ✓ | – | – |
-| `PLAN.SALARY_BUDGET_MIN` | Zahl | – | ✓ | – | – |
 | `PLAN.GOAL_PLACE` | Tabelle | ✓ | ✓ | – | – |
 | `PLAN.TRUST_PER_PLACE` | Zahl | ✓ | ✓ | – | – |
 | `PLAN.TRUST_PLACE_MAX` | Zahl | ✓ | ✓ | – | – |
@@ -966,7 +767,7 @@ Stand: 2026-12-10 · erzeugt mit `npx tsx scripts/t10-inventur.ts` · Stellschra
 | `PRICE_PAIN.MID` | Zahl | ✓ | ✓ | – | ✓ |
 | `PRICE_PAIN.STEEP` | Zahl | ✓ | ✓ | – | ✓ |
 | `PRICE_PAIN.MOOD_PER_10` | Zahl | ✓ | ✓ | – | ✓ |
-| `PRICE_PAIN.LEAGUE` | Tabelle | ✓ | ✓ | – | – |
+| `PRICE_PAIN.LEAGUE` | Tabelle | ✓ | ✓ | – | ✓ |
 | `PRICE_SEASON.STEP` | Zahl | ✓ | ✓ | ✓ | – |
 | `PRICE_SEASON.RAISE_FROM` | Zahl | ✓ | ✓ | – | – |
 | `PRICE_SEASON.LOWER_BELOW` | Zahl | ✓ | ✓ | ✓ | – |
@@ -1043,44 +844,27 @@ Stand: 2026-12-10 · erzeugt mit `npx tsx scripts/t10-inventur.ts` · Stellschra
 | `SALARY_MARKET.BAND` | Zahl | ✓ | ✓ | – | – |
 | `SALARY_MARKET.MIN` | Zahl | ✓ | ✓ | – | ✓ |
 | `SALARY_MARKET.MAX` | Zahl | ✓ | ✓ | – | – |
-| `SALARY_MARKET.YOUNG_MAX` | Zahl | ✓ | ✓ | – | – |
 | `SALARY_MARKET.PRIME_MAX` | Zahl | ✓ | ✓ | – | – |
 | `SALARY_MARKET.START_AGE` | Tabelle | ✓ | ✓ | – | – |
 | `SALARY_MARKET.STEP_MAX` | Zahl | ✓ | ✓ | – | – |
-| `SALARY_MARKET.SENS` | Zahl | ✓ | ✓ | – | – |
+| `SALARY_MARKET.SENS` | Zahl | ✓ | ✓ | – | ✓ |
 | `SALARY_MARKET.DEAL_PULL` | Zahl | ✓ | ✓ | – | ✓ |
 | `SALARY_MARKET.ACTIVITY_FULL` | Zahl | ✓ | ✓ | – | ✓ |
 | `SALARY_MARKET.SMOOTH` | Zahl | ✓ | ✓ | – | ✓ |
-| `SALARY_MARKET.POTENTIAL_PREMIUM` | Zahl | ✓ | ✓ | – | ✓ |
+| `SALARY_MARKET.POTENTIAL_EXP` | Zahl | ✓ | ✓ | ✓ | ✓ |
 | `SALARY_MARKET.ABROAD_TOP_SHARE` | Zahl | ✓ | ✓ | – | ✓ |
 | `SALARY_MARKET.ABROAD_SLOPE` | Zahl | ✓ | ✓ | – | – |
 | `SALARY_MARKET.START_MIN` | Zahl | ✓ | ✓ | – | ✓ |
 | `SALARY_MARKET.ASK_DROP` | Zahl | ✓ | ✓ | – | ✓ |
 | `SALARY_MARKET.FLOOR` | Zahl | ✓ | ✓ | – | – |
-| `SALARY_MARKET.LEAVE_FROM_AGE` | Zahl | ✓ | ✓ | – | ✓ |
 | `SALARY_MARKET.BID_MAX` | Zahl | ✓ | ✓ | – | ✓ |
-| `SALARY_MARKET.BID_ROOM_FULL` | Zahl | – | ✓ | – | – |
 | `SALARY_MARKET.EARLY_EXIT_SHARE` | Zahl | ✓ | ✓ | – | ✓ |
 | `SALARY_MARKET.EARLY_EXIT_DROP` | Zahl | ✓ | ✓ | – | – |
 | `SALARY_MARKET.EARLY_EXIT_MIN` | Zahl | ✓ | ✓ | – | – |
 | `SALARY_MARKET.FRESH_BAND` | Zahl | ✓ | ✓ | – | – |
 | `SALES.PER_SEAT_GAME` | Zahl | ✓ | ✓ | – | ✓ |
 | `SALES.BASE` | Zahl | ✓ | ✓ | – | – |
-| `SALES.SEASON` | Tabelle | – | ✓ | – | ✓ |
-| `SALES.SINGLE` | Tabelle | – | ✓ | – | – |
-| `SALES.BUSINESS` | Tabelle | – | ✓ | – | – |
-| `SCARCITY.BANDS` | Tabelle | ✓ | ✓ | – | ✓ |
-| `SCARCITY.SENS` | Zahl | ✓ | ✓ | – | – |
-| `SCARCITY.MIN` | Zahl | ✓ | ✓ | – | ✓ |
-| `SCARCITY.MAX` | Zahl | ✓ | ✓ | ✓ | – |
-| `SCARCITY.WANT` | Tabelle | ✓ | ✓ | – | ✓ |
-| `SCARCITY.AFFORD` | Zahl | ✓ | ✓ | – | ✓ |
-| `SCARCITY.NEWS_FROM` | Zahl | ✓ | ✓ | – | – |
-| `SCARCITY.NEWS_DROP_FROM` | Zahl | ✓ | ✓ | – | – |
-| `SCARCITY.NEWS_MAX` | Zahl | ✓ | ✓ | – | – |
-| `SCARCITY.PLANNING_MONTH` | Zahl | ✓ | ✓ | – | – |
 | `SECURITY.PER_FAN` | Zahl | ✓ | ✓ | – | – |
-| `SECURITY.COST` | Tabelle | ✓ | ✓ | – | – |
 | `SECURITY.CHANCE` | Tabelle | ✓ | ✓ | – | – |
 | `SECURITY.DERBY` | Zahl | ✓ | ✓ | – | ✓ |
 | `SECURITY.PLAYOFFS` | Zahl | ✓ | ✓ | – | – |
@@ -1094,7 +878,6 @@ Stand: 2026-12-10 · erzeugt mit `npx tsx scripts/t10-inventur.ts` · Stellschra
 | `SECURITY.BLOCK` | Zahl | ✓ | ✓ | – | – |
 | `SECURITY.GHOST` | Zahl | ✓ | ✓ | – | – |
 | `SECURITY.BLOCK_SHARE` | Zahl | ✓ | ✓ | – | – |
-| `SECURITY.FAMILY` | Tabelle | – | ✓ | – | – |
 | `SHOPS.CITY_RENT` | Tabelle | ✓ | ✓ | – | – |
 | `SHOPS.CITY_SIZE` | Tabelle | ✓ | ✓ | – | – |
 | `SHOPS.CITY_REV` | Tabelle | ✓ | ✓ | – | – |
@@ -1102,7 +885,7 @@ Stand: 2026-12-10 · erzeugt mit `npx tsx scripts/t10-inventur.ts` · Stellschra
 | `SHOPS.CITY_WALKIN` | Tabelle | ✓ | ✓ | – | – |
 | `SHOPS.ONLINE_FIXED` | Tabelle | ✓ | ✓ | – | – |
 | `SHOPS.ONLINE_REV` | Tabelle | ✓ | ✓ | – | – |
-| `SHORTAGE.TEMP_STRENGTH` | Tabelle | ✓ | ✓ | – | ✓ |
+| `SHORTAGE.TEMP_STRENGTH` | Liste | ✓ | ✓ | – | ✓ |
 | `SITE.SPATENSTICH_KEYS` | Liste | ✓ | ✓ | – | – |
 | `SITE.SPATENSTICH_AFTER` | Zahl | ✓ | ✓ | – | ✓ |
 | `SITE.SPATENSTICH_SPREAD` | Zahl | ✓ | ✓ | – | – |
@@ -1167,7 +950,6 @@ Stand: 2026-12-10 · erzeugt mit `npx tsx scripts/t10-inventur.ts` · Stellschra
 | `SPON_LOYALTY.FORGIVE` | Zahl | ✓ | ✓ | – | ✓ |
 | `SPON_LOYALTY.STAY_AFTER_RELEGATION` | Zahl | ✓ | ✓ | – | ✓ |
 | `SPON_LOYALTY.RENEW_FROM` | Zahl | ✓ | ✓ | – | ✓ |
-| `ST.FANS_PER_POINT` | Zahl | – | ✓ | – | ✓ |
 | `ST.AI_PROMO_EVERY` | Zahl | ✓ | ✓ | – | ✓ |
 | `ST.REF_PRICE` | Tabelle | ✓ | ✓ | – | ✓ |
 | `ST.PROFILE_PRICE` | Tabelle | ✓ | ✓ | – | – |
@@ -1249,6 +1031,7 @@ Stand: 2026-12-10 · erzeugt mit `npx tsx scripts/t10-inventur.ts` · Stellschra
 | `TRAIN.HARD3` | Zahl | ✓ | ✓ | – | – |
 | `TRAIN.RECOVERY_PER_LOAD` | Zahl | ✓ | ✓ | – | ✓ |
 | `TRAIN.RECOVERY_PER_REGEN` | Zahl | ✓ | ✓ | – | – |
+| `TRANSFER_WINDOW.PLANNING_MONTH` | Zahl | ✓ | ✓ | – | – |
 | `TRAVEL.BASE` | Tabelle | ✓ | ✓ | – | – |
 | `TRAVEL.BUS_PER_KM` | Zahl | ✓ | ✓ | – | – |
 | `TRAVEL.ROAD` | Zahl | ✓ | ✓ | – | – |
@@ -1256,12 +1039,10 @@ Stand: 2026-12-10 · erzeugt mit `npx tsx scripts/t10-inventur.ts` · Stellschra
 | `TRAVEL.OVERNIGHT_FROM` | Tabelle | ✓ | ✓ | – | – |
 | `TRAVEL.FLIGHT_FROM` | Tabelle | ✓ | ✓ | – | – |
 | `TRAVEL.FLIGHT_PER_KM` | Zahl | ✓ | ✓ | – | – |
-| `TRAVEL.COMFORT` | Tabelle | – | ✓ | – | – |
 | `TRAVEL.DEFAULT_KM` | Zahl | ✓ | ✓ | – | – |
 | `TRAVEL.FATIGUE_FROM` | Zahl | ✓ | ✓ | – | – |
 | `TRAVEL.FATIGUE_PER_100` | Zahl | ✓ | ✓ | – | – |
 | `TRAVEL.FATIGUE_MAX` | Zahl | ✓ | ✓ | – | – |
-| `TRAVEL.MORALE` | Tabelle | – | ✓ | – | – |
 | `UTILITY.ROLE_REALITY` | Zahl | ✓ | ✓ | – | – |
 | `UTILITY.PROMISE_REALISM` | Zahl | ✓ | ✓ | – | – |
 | `UTILITY.OVERPROMISE_PENALTY` | Zahl | ✓ | ✓ | – | – |
@@ -1270,13 +1051,12 @@ Stand: 2026-12-10 · erzeugt mit `npx tsx scripts/t10-inventur.ts` · Stellschra
 | `UTILITY.DEADLINE_DROP_PER_WEEK` | Zahl | ✓ | ✓ | – | ✓ |
 | `UTILITY.STEP_DOWN_MAX_AGE` | Liste | ✓ | ✓ | – | – |
 | `UTILITY.STEP_DOWN` | Liste | ✓ | ✓ | – | – |
-| `UTILITY.RELEGATION_BASE` | Zahl | – | ✓ | – | ✓ |
-| `UTILITY.RELEGATION_PER_RISK` | Zahl | ✓ | ✓ | ✓ | – |
+| `UTILITY.RELEGATION_PER_RISK` | Zahl | ✓ | ✓ | ✓ | ✓ |
 | `UTILITY.CLAUSE_YOUNG_UNTIL` | Zahl | ✓ | ✓ | – | ✓ |
 | `UTILITY.CLAUSE_YOUNG` | Zahl | ✓ | ✓ | – | – |
 | `UTILITY.CLAUSE_OLD_FROM` | Zahl | ✓ | ✓ | – | – |
 | `UTILITY.CLAUSE_OLD` | Zahl | ✓ | ✓ | – | – |
-| `VENUE.SLOTS` | Tabelle | ✓ | ✓ | – | ✓ |
+| `VENUE.SLOTS` | Tabelle | ✓ | ✓ | – | – |
 | `VENUE.BLOCK_SEATS` | Tabelle | ✓ | ✓ | – | – |
 | `VENUE.SEATED_FACTOR` | Zahl | ✓ | ✓ | – | ✓ |
 | `VENUE.MIN_BLOCK` | Zahl | ✓ | ✓ | – | ✓ |
@@ -1316,6 +1096,48 @@ Stand: 2026-12-10 · erzeugt mit `npx tsx scripts/t10-inventur.ts` · Stellschra
 | `VENUE.START_COMFORT` | Tabelle | ✓ | ✓ | – | – |
 | `VENUE.START_FACILITY` | Tabelle | ✓ | ✓ | – | – |
 | `VENUE.START_VIP` | Liste | ✓ | ✓ | – | – |
+| `YOUNG.SLOTS` | Tabelle | ✓ | ✓ | – | – |
+| `YOUNG.AGE_U23` | Zahl | ✓ | ✓ | – | ✓ |
+| `YOUNG.AGE_U21` | Zahl | ✓ | ✓ | – | – |
+| `YOUNG.AGE_U24` | Zahl | ✓ | ✓ | – | – |
+| `YOUNG.LINE_COST` | Tabelle | ✓ | ✓ | ✓ | ✓ |
+| `YOUNG.FILL_MAX` | Zahl | ✓ | ✓ | ✓ | ✓ |
+| `YOUNG.FILL_GAP` | Zahl | ✓ | ✓ | ✓ | ✓ |
+| `YOUNG.FILL_SPREAD` | Zahl | ✓ | ✓ | – | ✓ |
+| `YOUNG.STANDARD_TABLE` | Tabelle | ✓ | ✓ | – | – |
+| `YOUNG.STANDARD_PENALTY` | Tabelle | ✓ | ✓ | ✓ | ✓ |
+| `YOUNG.STANDARD_GRACE` | Zahl | ✓ | ✓ | ✓ | ✓ |
+| `YOUNG.STANDARD_AI_BELOW_STAGE` | Zahl | ✓ | ✓ | – | ✓ |
+| `YOUNG.LEAVE_AGE` | Zahl | ✓ | ✓ | ✓ | ✓ |
+| `YOUNG.TARGET_YOUNG` | Zahl | ✓ | ✓ | ✓ | ✓ |
+| `YOUNG.TARGET_U21` | Tabelle | ✓ | ✓ | – | – |
+| `YOUNG.TARGET_U24` | Tabelle | ✓ | ✓ | – | – |
+| `YOUNG.KEEP_YEAR_GAIN` | Zahl | ✓ | ✓ | ✓ | ✓ |
+| `YOUNG.KEEP_POINT_EURO` | Zahl | ✓ | ✓ | – | ✓ |
+| `YOUNG.KEEP_MAX` | Zahl | ✓ | ✓ | ✓ | ✓ |
+| `YOUNG.COOP_MAX` | Zahl | ✓ | ✓ | – | ✓ |
+| `YOUNG.COOP_SALARY_SHARE` | Zahl | ✓ | ✓ | – | ✓ |
+| `YOUNG.COOP_RECALL_LOCK` | Zahl | ✓ | ✓ | – | ✓ |
+| `YOUNG.COOP_RECALL_NOTICE` | Zahl | ✓ | ✓ | – | – |
+| `YOUNG.COOP_LONG_OUT_DAYS` | Zahl | ✓ | ✓ | – | ✓ |
+| `YOUNG.COOP_REGULAR_RANK` | Tabelle | ✓ | ✓ | – | ✓ |
+| `YOUNG.COOP_RECALL_RANK` | Tabelle | ✓ | ✓ | ✓ | ✓ |
+| `YOUNG.COOP_KEEP_SQUAD` | Tabelle | ✓ | ✓ | – | ✓ |
+| `YOUNG.COOP_KEEP_YOUNG` | Zahl | ✓ | ✓ | – | ✓ |
+| `YOUNG.COOP_CAP_MARGIN` | Zahl | ✓ | ✓ | – | – |
+| `YOUNG.COOP_ICE` | Tabelle | ✓ | ✓ | – | – |
+| `YOUNG.COOP_ICE_MIN_GAMES` | Zahl | ✓ | ✓ | – | – |
+| `YOUNG.COOP_BREAK_MORALE` | Zahl | ✓ | ✓ | – | – |
+| `YOUNG.COOP_BREAK_MAX` | Zahl | ✓ | ✓ | – | – |
+| `YOUNG.COOP_SLOT_EURO` | Zahl | ✓ | ✓ | – | ✓ |
+| `YOUNG.COOP_AI_SPARE` | Zahl | ✓ | ✓ | – | ✓ |
+| `YOUNG.COOP_OFFER_DAYS` | Zahl | ✓ | ✓ | – | ✓ |
+| `YOUNG.YIELD_FEE_CHANCE` | Zahl | ✓ | ✓ | – | ✓ |
+| `YOUNG.FEE_TABLE` | Liste | ✓ | ✓ | – | ✓ |
+| `YOUNG.FEE_STRENGTH` | Liste | ✓ | ✓ | – | ✓ |
+| `YOUNG.FEE_LEVEL` | Tabelle | ✓ | ✓ | ✓ | ✓ |
+| `YOUNG.FEE_SCALE` | Zahl | ✓ | ✓ | ✓ | ✓ |
+| `YOUNG.FEE_SPREAD_YEARS` | Zahl | ✓ | ✓ | – | ✓ |
 | `YOUTH.SALARY` | Zahl | ✓ | ✓ | – | ✓ |
 | `YOUTH.YEARS` | Zahl | ✓ | ✓ | – | ✓ |
 | `YOUTH.AI_KEEP` | Zahl | ✓ | ✓ | – | ✓ |
@@ -1327,11 +1149,16 @@ Stand: 2026-12-10 · erzeugt mit `npx tsx scripts/t10-inventur.ts` · Stellschra
 | `YOUTH_FOCUS.GOALIE_ATTR` | Zahl | ✓ | ✓ | – | – |
 | `YOUTH_FOCUS.BASIS` | Tabelle | ✓ | ✓ | – | – |
 | `YOUTH_FOCUS.BREADTH` | Tabelle | ✓ | ✓ | – | – |
+| `YOUTH_FUND.MEDIA_SHARE` | Zahl | ✓ | ✓ | ✓ | ✓ |
+| `YOUTH_FUND.IMPORT_LEVY` | Tabelle | ✓ | ✓ | ✓ | ✓ |
+| `YOUTH_FUND.STAR_SHARE` | Zahl | ✓ | ✓ | ✓ | ✓ |
+| `YOUTH_FUND.FULL_STARS_AT` | Zahl | ✓ | ✓ | ✓ | ✓ |
+| `YOUTH_FUND.FULL_REF` | Tabelle | ✓ | ✓ | ✓ | ✓ |
 | `YOUTH_LEAGUE.SIZES` | Liste | ✓ | ✓ | – | – |
 | `YOUTH_LEAGUE.MOVES` | Zahl | ✓ | ✓ | – | – |
 | `YOUTH_LEAGUE.GOALS` | Zahl | ✓ | ✓ | – | – |
 | `YOUTH_LEAGUE.DIFF_PER_10` | Zahl | ✓ | ✓ | – | – |
-| `YOUTH_LEAGUE.HOME` | Zahl | ✓ | ✓ | – | ✓ |
+| `YOUTH_LEAGUE.HOME` | Zahl | ✓ | ✓ | – | – |
 | `YOUTH_LEAGUE.WIN` | Zahl | ✓ | ✓ | – | – |
 | `YOUTH_LEAGUE.OT_WIN` | Zahl | ✓ | ✓ | – | – |
 | `YOUTH_LEAGUE.OT_LOSS` | Zahl | ✓ | ✓ | – | – |

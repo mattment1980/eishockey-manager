@@ -151,4 +151,26 @@ describe('Dünner Kader: Ausfall ohne Ersatz sperrt den Spieltag nicht', async (
     expect(core.lineupStuck(w, me)).toEqual([victim]);
     expect(core.lineupQuestion(w, me)).toEqual([]);
   });
+  it('B-15: Torhüter hat den Verein verlassen – der Co-Trainer stellt einen Torhüter ins Tor, nie einen Feldspieler', async () => {
+    const core = await import('@ehm/core');
+    const club = world.clubs[0];
+    const date = comp(world)!.fixtures[0].date;
+    const starter = club.matchplan!.goalies[0];
+    // Kader ohne den Starttorhüter (wie nach einem Abgang im Sommer), die Aufstellung nennt ihn noch
+    const without = world.players.filter((p) => p.contract?.clubId === club.id && p.id !== starter);
+    const fieldOnly = (plan: { goalies: string[]; forwardLines: string[][]; defensePairs: string[][] }, roster: typeof without) => {
+      const byId = new Map(roster.map((p) => [p.id, p]));
+      for (const id of plan.goalies) expect(byId.get(id)?.position ?? 'G').toBe('G');
+      for (const id of [...plan.forwardLines.flat(), ...plan.defensePairs.flat()]) expect(byId.get(id)?.position).not.toBe('G');
+    };
+    // a) ein dritter Torhüter steht bereit: er rückt nach
+    const third = world.players.find((p) => p.position === 'G' && p.contract && p.contract.clubId !== club.id)!;
+    const withThird = [...without, { ...third, contract: { ...third.contract!, clubId: club.id } }];
+    const a = core.coverPlan(club.matchplan!, withThird, date).plan;
+    expect(a.goalies).toContain(third.id);
+    expect(a.goalies).not.toContain(starter);
+    fieldOnly(a, withThird);
+    // b) kein freier Torhüter: kein Feldspieler ins Tor (der Platz bleibt offen, beim Anpfiff füllt ihn die Personalnot)
+    fieldOnly(core.coverPlan(club.matchplan!, without, date).plan, without);
+  });
 });
