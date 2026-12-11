@@ -5,7 +5,7 @@ import {
   type World, type Player, type Position, type Staff, type Club, type Trait, type TraitId,
   type SkaterAttribute, type GoalieAttribute, type StaffRole, type Manager, type League,
 } from '@ehm/schema';
-import { K18, k18, youngNeed, afterSigning, youngClass, lineupOptions, rulesOf, homeNation, overall, initSalaryPrices, askingSalary, ROLE_MAIN, STAFF_QUALITY, staffQualityFor, SALARY, salaryOn, strengthPayFactor, SPONSOR_WORK, AI_BUSINESS, beginSeasonFinances, hash01, Rng, clamp, autoMatchplan, beginSeason, seedChemistry, seedFamiliarity, seedDevRef, staffSalary, ensureSponsors, ensureStadium, perkCost, startFanBase, cityClassOf, CATCHMENT, ST, newFace, dedupeFaces, DIRECTOR, levelOfClub, profileSkater, profileGoalie, ensureJerseyNumbers } from '@ehm/core';
+import { K18, youngNeed, afterSigning, youngClass, lineupOptions, rulesOf, homeNation, overall, initSalaryPrices, askingSalary, ROLE_MAIN, STAFF_QUALITY, staffQualityFor, SALARY, salaryOn, strengthPayFactor, SPONSOR_WORK, AI_BUSINESS, beginSeasonFinances, hash01, Rng, clamp, autoMatchplan, beginSeason, seedChemistry, seedFamiliarity, seedDevRef, staffSalary, ensureSponsors, ensureStadium, perkCost, startFanBase, cityClassOf, CATCHMENT, ST, newFace, dedupeFaces, DIRECTOR, levelOfClub, profileSkater, profileGoalie, ensureJerseyNumbers } from '@ehm/core';
 import { DEFAULT_TACTICS, EMPTY_MARKET, makeContract, TrainingSchema, ClubBackerSchema, ClubAcademySchema, ClubEventsSchema, ClubSponsorsSchema, ClubStadiumSchema, ClubVenueSchema, ClubBusinessSchema, ClubMagazineSchema, type Tactics } from '@ehm/schema';
 import { NAMES, IMPORT_ORIGINS } from './names.ts';
 import { COUNTRY_DE, CLUBS_DEL2_MODEL, BUDGET_BY_PROFILE, type ClubTemplate } from './del2.ts';
@@ -206,8 +206,8 @@ export class WorldGenerator {
       agents: { calls: [] },
     };
     const slots = league.rules?.importSlotsGame ?? COUNTRY_DE.rules.importSlotsGame;
-    // K-18 1l: Startaufstellung nach der gemeinsamen Prüfung (Pflichtplätze der Ligaebene)
-    const young = k18('RULE') ? league.rules?.young ?? K18.SLOTS[league.level] : undefined;
+    // Startaufstellung nach der gemeinsamen Prüfung (Pflichtplätze der Ligaebene) (K-18 1l)
+    const young = league.rules?.young ?? K18.SLOTS[league.level];
     club.matchplan = autoMatchplan(roster, { countryCode: COUNTRY_DE.code, importSlotsGame: slots, tactics: this.rng.pick(TACTIC_STYLES)(), slots: young ? { young, season: this.season } : undefined });
     return club;
   }
@@ -453,10 +453,9 @@ export function generateWorld(seed: number, opts: Omit<GenerateOptions, 'seed'> 
  * K-18 6b: Zielbestand junger Deutscher (4a) in der Startwelt – Liga 1 und 2 beginnen mit `K18.TARGET_YOUNG` jungen deutschen
  * Feldspielern je Verein (Liga 2: davon `TARGET_U21` U21). Wo sie fehlen, werden die schwächsten älteren deutschen Feldspieler des
  * Kaders verjüngt (nur Geburtsjahr und etwas Potenzial) – Verträge und Gehälter bleiben, es wird kein Geld verschoben. Danach die
- * Startaufstellung nach der gemeinsamen Prüfung neu. Ohne Zufall aus dem Generator (fest je Spieler), ohne Schalter unverändert.
+ * Startaufstellung nach der gemeinsamen Prüfung neu. Ohne Zufall aus dem Generator (fest je Spieler).
  */
 function startYoungTarget(world: World): World {
-  if (!k18('AI_PLAN')) return world;
   const season = world.season;
   const birth = new Map<string, { year: number; pot: number }>();
   const touched = new Set<string>();

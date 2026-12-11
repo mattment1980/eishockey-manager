@@ -2,7 +2,7 @@
 import { marketAge } from '../u23.ts';
 import { clubOf, contractedTo } from '../update.ts';
 import { compOf, rulesOf, rulesOfFor, nextLeagueOf, homeNation, payFactorOf, levelOfClub } from '../leagues.ts';
-import { K18, k18 } from '../config/k18.ts';
+import { K18 } from '../config/k18.ts';
 import { feeFor } from './trainingFee.ts';
 import { youngNeed, fillsNeed, afterSigning, countingShare, slotValue } from './youngPlan.ts';
 import { placeOf } from '../stadium/demand.ts';
@@ -185,7 +185,7 @@ function aiRound(world: World): World {
     }
 
     // K-18 4a/4h: Zielbestand junger Deutscher für die geplante Saison (Aufsteiger nach den Regeln der neuen Liga) und Pflichtwert
-    const yRule = k18('AI_PLAN') ? rulesOfFor(w, club.id, forSeason).young : undefined;
+    const yRule = rulesOfFor(w, club.id, forSeason).young;
     const yLevel = forSeason > season ? nextLeagueOf(w, club.id).level : levelOfClub(w, club.id);
     const nation = homeNation(w, club.id);
     let yNeed = youngNeed([...roster, ...myOpen.map((o) => byId.get(o.playerId)!)], yRule, yLevel, forSeason, nation);

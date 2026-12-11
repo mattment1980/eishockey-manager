@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Player, Position, World } from '@ehm/schema';
-import { ageOn, injuryStatus, leaguesByLevel, leagueShort, type PlayerView, type AttrView, clubOf, youngClass, k18 } from '@ehm/core';
+import { ageOn, injuryStatus, leaguesByLevel, leagueShort, type PlayerView, type AttrView, clubOf, youngClass } from '@ehm/core';
 import { NATION_LABEL, SKATER_LABEL, GOALIE_LABEL, euro } from '../labels.ts';
 
 /**
@@ -145,7 +145,7 @@ export function QuickFilters({ f, setF, children }: { f: PlayerFilter; setF: (f:
         {POS_GROUPS.map((g) => <button key={g.id} className={group === g.id ? 'on' : ''} onClick={() => setF({ ...f, positions: g.pos })}>{g.label}</button>)}
       </div>
       <div className="segmented small-seg">
-        {([['all', 'Alle'], ['domestic', 'Inländer'], ['import', 'Import'], ...(k18('RULE') ? [['young', 'Junge Deutsche']] : [])] as [PlayerFilter['origin'], string][]).map(([id, l]) => (
+        {([['all', 'Alle'], ['domestic', 'Inländer'], ['import', 'Import'], ['young', 'Junge Deutsche']] as [PlayerFilter['origin'], string][]).map(([id, l]) => (
           <button key={id} className={f.origin === id ? 'on' : ''} onClick={() => setF({ ...f, origin: id })}
             data-tip={id === 'domestic' ? 'Spieler mit deutschem Pass (keine Ausländerlizenz nötig)' : id === 'import' ? 'Spieler ohne deutschen Pass (brauchen eine Ausländerlizenz)' : id === 'young' ? 'Deutsche Feldspieler der Jahrgänge U23 und jünger – sie zählen für die Pflichtplätze auf dem Spielbericht' : undefined}>{l}</button>
         ))}

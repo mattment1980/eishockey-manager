@@ -1,7 +1,7 @@
 /** K-18 Stufe 2 „Eigene Jugend“: Einsatzverein, Ausbildungsentschädigung, Schalter */
 import { describe, expect, it, afterEach } from 'vitest';
 import {
-  feeAmount, feeDue, feeFor, sign, levelOfClub, rosterOf, squadOf, playClubId, clubOf, updateClub, updatePlayer, overall, K18, K18_STAGE2, addDays, seasonAge,
+  feeAmount, feeDue, feeFor, sign, levelOfClub, rosterOf, squadOf, playClubId, clubOf, updateClub, updatePlayer, overall, K18, addDays, seasonAge,
   loanEligible, sendOnLoan, recallLoan, recallProblem, recallFreeUntil, longOutYoung, loanDay, trackLoans, coopSeasonChange, aiCoopRound, aiAssignLoans, coopDown,
   offerCoop, answerCoop, payrollOf, rosterCount, bestStrength, playDays, playDay, runTraining, mondayOf, compOf, pairKey, posGroup, payFactorOf,
   checkContractPromises, knownOwn, aiPerceived, seenPotential, updateScouting, aboveLeagueCap, fansChange, endLoansAtSeasonEnd,
@@ -93,21 +93,6 @@ describe('Ausbildungsentschädigung (5a/5b)', () => {
     const ext = sign(w, offerOf(w, p, home.id, w.season + 1));
     expect(balance(ext, home.id)).toBe(balance(w, home.id));
     expect(ext.players.find((x) => x.id === p.id)!.feePaid).toBeUndefined();
-  });
-  it('Schalter FEE aus: keine Entschädigung, keine Buchung', () => {
-    const { world: w, p } = homegrown(base, home.id, base.season - 20, 11);
-    undo = LAB.applyParams({ 'K18.FEE': false });
-    expect(feeDue(w, p, other.id)).toBeNull();
-    const after = sign(w, offerOf(w, p, other.id, w.season + 1));
-    expect(balance(after, other.id)).toBe(balance(w, other.id));
-    expect(after.players.find((x) => x.id === p.id)!.feePaid).toBeUndefined();
-  });
-});
-
-describe('Schalter der Stufe 2', () => {
-  it('jeder Schalter steht in der Config; Abbau nach Ertrag ist aus', () => {
-    for (const s of K18_STAGE2) expect(typeof K18[s]).toBe('boolean');
-    expect(K18.YIELD_DOWN).toBe(false);
   });
 });
 
@@ -256,14 +241,6 @@ describe('Kooperation und Förderlizenz (COOP)', () => {
     expect(clubOf(a.world, up1.id)!.coop).toMatchObject({ partnerId: downs[2].id, minCount: 2, untilSeason: base.season + 2 });
     expect(offerCoop({ ...w0, offseason: null }, up1.id, downs[0].id, t).error).toMatch(/Sommerpause/);
   });
-  it('Schalter COOP aus: keine Kooperation, keine Abgabe, keine KI-Runde', () => {
-    undo = LAB.applyParams({ 'K18.COOP': false });
-    const w = withCoop(midSeason, up1.id, downs[0].id);
-    expect(coopDown(w, up1.id)).toBeNull();
-    expect(sendOnLoan(w, up1.id, eligible(w, up1.id).id).error).toBeDefined();
-    const s = { ...base, offseason: OffseasonSchema.parse({ phase: 1 }) };
-    expect(aiCoopRound(s)).toBe(s);
-  });
   it('kurzer Saisonlauf mit Förderspielern: KI gibt ab, Partner stellt sie auf, keine Abbrüche', () => {
     let w = base;
     // Liga 1 gibt an Liga 2 ab (Stärkegrenze der Liga 3 liegt unter den meisten jungen Erstliga-Spielern)
@@ -377,7 +354,7 @@ describe('Vom Chat gesetzt (B20, B21, B27)', () => {
     expect(aboveLeagueCap(w, p, partner.id)).toBe(true);
     expect(aboveLeagueCap(w, p)).toBe(false);
   });
-  it('B27: Fans zählen nur Eigengewächse in der Aufstellung (mit COOP); ohne COOP alle unter Vertrag', () => {
+  it('B27: Fans zählen nur Eigengewächse in der Aufstellung', () => {
     const club = clubOf(withCoop, up.id)!;
     const plan = club.matchplan!;
     const dressed = new Set([...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies]);
@@ -387,7 +364,5 @@ describe('Vom Chat gesetzt (B20, B21, B27)', () => {
     for (const p of bench) w = updatePlayer(w, p.id, (x) => ({ ...x, youthClub: up.id }));
     const core = (x: World) => fansChange(x, clubOf(x, up.id)!, null).fans;
     expect(core(w)).toEqual(core(withCoop));
-    undo = LAB.applyParams({ 'K18.COOP': false });
-    expect(core(w)).not.toEqual(core(withCoop));
   });
 });

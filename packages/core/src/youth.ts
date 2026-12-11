@@ -1,7 +1,7 @@
 import { fitFace } from './faceFit.ts';
 import type { World, Player, News, Club } from '@ehm/schema';
 import { rulesOf, rulesOfFor, nextLeagueOf, homeNation, payFactorOf } from './leagues.ts';
-import { K18, k18 } from './config/k18.ts';
+import { K18 } from './config/k18.ts';
 import { COSTS } from './config/economy.ts';
 import { youngClass, type YoungSlots } from './u23.ts';
 import { youngNeed, fillsNeed, afterSigning, slotAlternative, fourthLineLevel } from './market/youngPlan.ts';
@@ -70,7 +70,7 @@ export function aiYouthDecisions(world: World, clubId: string): World {
   const keepN = club?.lead ? YOUTH.AI_KEEP + (club.lead.guide.horizon === 2 ? 1 : 0) : YOUTH.AI_KEEP;
   // K-18 4d: in Ligen mit Pflichtplätzen Übernahme nach Wert über die Laufzeit statt fester Zahl (Liga 3 unverändert)
   // 4h: nach den Regeln der Liga der kommenden Saison (der Jahrgang fällt im Sommer vor dem Saisonwechsel)
-  const rule = club && k18('AI_PLAN') ? rulesOfFor(world, clubId, world.season + 1).young : undefined;
+  const rule = club ? rulesOfFor(world, clubId, world.season + 1).young : undefined;
   if (club && rule) return aiKeepByValue(world, club, rule, pot);
   const list = youthOf(w, clubId).map((p) => ({ p, v: pot(p) })).sort((a, b) => b.v - a.v);
   list.forEach(({ p, v }, i) => {
@@ -136,7 +136,7 @@ function aiKeepByValue(world: World, club: Club, rule: YoungSlots, pot: (p: Play
   const rest = youthOf(w, club.id);
   // O-40 (d): Kooperation in der kommenden Saison – ein Talent je Jahrgang darf bei vollem Kader übernommen werden, wenn es die
   // zugesagte Stärke erreicht; es geht zum Saisonstart per Förderlizenz zum Partner (zählt dort, nicht beim Stammverein)
-  const coop = k18('COOP') && club.coop && club.coop.fromSeason <= season + 1 && season + 1 <= club.coop.untilSeason ? club.coop : null;
+  const coop = club.coop && club.coop.fromSeason <= season + 1 && season + 1 <= club.coop.untilSeason ? club.coop : null;
   let viaLoan = coop ? 1 : 0;
   const loanable = (p: Player) => !!coop && p.position !== 'G' && overall(p) / 10 >= coop.minStrength;
   while (rest.length) {

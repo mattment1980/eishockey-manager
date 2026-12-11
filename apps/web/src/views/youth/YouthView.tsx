@@ -4,7 +4,7 @@ import {
   academyIndices, indexLabel, academyCost, youthPlayers, youthLeagueOf, sortRows, youthStars, nextYouthTeam, youthCoaches, youthScouts,
   helpersNeeded, nextBuild, buildReady, academyDormant, academyReopenFee, CONFIG, loanPerYear, overall, ageOn, ovrChange, upCount, ACADEMY, HOUSING_LABEL, EQUIPMENT_LABEL, CENTER_LABEL,
   RINK_LABEL, TEAM_LABEL, poolPerYear, boardingPlaces, basisStrength, youthLeagueName, BASIS, FOCUS_LABEL, BREADTH_LABEL, focusShare, toDisplay, toDisplay1, formatDate, talentReport, type BuildKind,
-  standardLevelOf, standardItems, standardGraceRunning, leagueOfClub, rulesOf, fillStrength, k18, seasonLabel, youthWorkStars, academyDegree, compOf,
+  standardLevelOf, standardItems, standardGraceRunning, leagueOfClub, rulesOf, fillStrength, seasonLabel, youthWorkStars, academyDegree, compOf,
 } from '@ehm/core';
 import type { Tab } from '../../App.tsx';
 import { useStore } from '../../store.tsx';
@@ -39,7 +39,7 @@ export function YouthView({ go }: { go: (t: Tab) => void }) {
     <div className="stack">
       <PageBanner img={img} title={title} sub={club.name} help={`youth.${sub}`} />
       <div className="tabs">
-        {([['overview', 'Übersicht'], ['teams', 'Tabellen'], ['roster', 'Kader'], ['academy', 'Akademie'], ['talents', 'Talente'], ...(k18('COOP') ? [['coop', 'Kooperation']] : [])] as [Sub, string][]).map(([id, l]) => (
+        {([['overview', 'Übersicht'], ['teams', 'Tabellen'], ['roster', 'Kader'], ['academy', 'Akademie'], ['talents', 'Talente'], ['coop', 'Kooperation']] as [Sub, string][]).map(([id, l]) => (
           <button key={id} className={sub === id ? 'on' : ''} onClick={() => setSub(id)}>{l}{id === 'talents' && planning ? <span className="badge-dot" data-tip="Kaderplanung im Sommer offen">!</span> : null}{id === 'coop' && club.coopOffers?.length ? <span className="badge-dot" data-tip="Kooperationsangebot offen">!</span> : null}</button>
         ))}
       </div>
@@ -279,7 +279,7 @@ function Academy({ go }: { go: (t: Tab) => void }) {
   const fill = toDisplay1(fillStrength(world, club).skater);
   return (
     <>
-      {k18('STANDARD') && (stdItems.length > 0 || nextItems.length > 0) && (
+      {(stdItems.length > 0 || nextItems.length > 0) && (
         <section className="card" data-tour="yo-standard">
           <h3 className="row-between">Mindeststandard der Liga <span className={`tag ${stdOk ? 'pos' : 'neg'}`}>{stdOk ? 'erfüllt' : 'nicht erfüllt'}</span></h3>
           {stdItems.map((x) => (
@@ -293,7 +293,7 @@ function Academy({ go }: { go: (t: Tab) => void }) {
             {young ? ', und offene Pflichtplätze für junge Deutsche füllt der Co-Trainer am Spieltag mit Nachwuchsspielern aus der Akademie auf' : ''}.
             {!stdOk && young ? ' Ohne den Standard bleiben offene Pflichtplätze leer (3 Reihen), und Hochgezogene zählen nicht für die Pflicht.' : ''}
           </p>
-          {young && stdOk && k18('FILL') && <p className="small" data-tip="Die Nachwuchsspieler, die am Spieltag auffüllen, sind etwas schwächer als deine U20. Je besser die Akademie, desto besser sind sie.">Stärke der Nachwuchsspieler, die auffüllen: etwa <b>{fmt1(fill)}</b> – sie folgt deiner U20.</p>}
+          {young && stdOk && <p className="small" data-tip="Die Nachwuchsspieler, die am Spieltag auffüllen, sind etwas schwächer als deine U20. Je besser die Akademie, desto besser sind sie.">Stärke der Nachwuchsspieler, die auffüllen: etwa <b>{fmt1(fill)}</b> – sie folgt deiner U20.</p>}
         </section>
       )}
       <FundCard />

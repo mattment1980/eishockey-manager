@@ -6,7 +6,7 @@ import { useState } from 'react';
 import type { CoopIce, CoopTerms, Player } from '@ehm/schema';
 import {
   coopDown, coopUp, coopWindowOpen, partnerProblem, loanedOut, loanedIn, loanEligible, loanProblem, recallProblem, recallFreeUntil, rosterOf,
-  levelOfClub, nextLeagueOf, leagueOfClub, overall, toDisplay, formatDate, seasonLabel, k18, K18, DEV,
+  levelOfClub, nextLeagueOf, leagueOfClub, overall, toDisplay, formatDate, seasonLabel, K18, DEV,
 } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { PlayerName, ClubName } from '../../ui.tsx';
@@ -19,7 +19,6 @@ const disp = (p: Player) => toDisplay(overall(p));
 export function CoopPage() {
   const { world, club } = useStore();
   if (!club) return null;
-  if (!k18('COOP')) return <section className="card"><p className="muted">Kooperationen sind in diesem Spiel abgeschaltet.</p></section>;
   return (
     <div className="stack">
       <section className="card" data-tour="coop-info">

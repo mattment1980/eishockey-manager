@@ -8,7 +8,7 @@
  * Stellschrauben `config/k18.ts` (`FEE_*`), Schalter `K18.FEE`.
  */
 import type { Player, World } from '@ehm/schema';
-import { K18, k18 } from '../config/k18.ts';
+import { K18 } from '../config/k18.ts';
 import { seasonAge } from '../u23.ts';
 import { overall, toDisplay } from '../ratings.ts';
 import { levelOfClub, nextLeagueOf } from '../leagues.ts';
@@ -25,7 +25,7 @@ export function feeAmount(p: Player, forSeason: number, level: number): number {
 
 /** Entschädigung, die `clubId` für einen Vertrag ab `forSeason` zahlen müsste: Betrag und Empfänger – oder null, wenn keine anfällt */
 export function feeDue(world: World, p: Player, clubId: string, forSeason: number = world.season): { amount: number; to: string } | null {
-  if (!k18('FEE') || p.youth || p.feePaid) return null;
+  if (p.youth || p.feePaid) return null;
   const home = p.youthClub;
   if (!home || clubId === home) return null;
   // unter Vertrag: nur beim Ausbildungsverein; vereinslos: nur, wenn der letzte Verein der Ausbildungsverein war (erster Wechsel)

@@ -1,5 +1,6 @@
 /** Markt: Bewertung des Spielers (Gehalt, Rolle, Wünsche, Nutzen eines Angebots) */
-import { marketAge, youngMaxAge } from '../u23.ts';
+import { marketAge } from '../u23.ts';
+import { K18 } from '../config/k18.ts';
 import { clubOf, contractedTo } from '../update.ts';
 import { lockerMarket } from '../venue/effects.ts';
 import { daysBetween, hash01 } from '../calendar.ts';
@@ -81,7 +82,7 @@ export function marketPrice(world: World, p: Player): number {
   const seg = priceAt(world.market.salaryPrices ?? {}, q, familyOf(world, p));
   if (seg === null) return salaryAt(world, p, fitPayFactor(world, p));
   const age = marketAge(p.birthDate, world.date);
-  let s = age <= youngMaxAge(SALARY_MARKET.YOUNG_MAX) ? youngPrice(seg, priceAt(world.market.salaryPrices ?? {}, Math.max(q, toDisplay(p.hidden.potential)), familyOf(world, p))) : seg;
+  let s = age <= K18.AGE_U23 ? youngPrice(seg, priceAt(world.market.salaryPrices ?? {}, Math.max(q, toDisplay(p.hidden.potential)), familyOf(world, p))) : seg;
   if (isImportDE(p)) s = Math.max(s, abroadPrice(world, q));
   return Math.round(Math.max(SALARY.MIN, s) / SALARY.ROUND) * SALARY.ROUND;
 }

@@ -143,32 +143,3 @@ describe('Aufstellung und Spieltag', () => {
     expect(y.swaps.some((s) => s.in === bench.id)).toBe(true);
   });
 });
-
-describe('Schalter', () => {
-  it('RULE aus: keine Pflichtplätze, Spieltag wie ohne Regel', () => {
-    const c = clubOfLevel(base, 1);
-    const w = allOld(base, c.id);
-    undo = LAB.applyParams({ 'K18.RULE': false });
-    expect(rulesOf(w, c.id).young).toBeUndefined();
-    const t = sideOf(w, c.id);
-    expect(t.players.some((p) => isTemp(p.id))).toBe(false);
-    expect(t.plan.forwardShares[3]).toBeGreaterThan(0);
-  });
-  it('FILL aus: keine Platzhalter für Pflichtplätze – leere Plätze, drei Reihen', () => {
-    const c = base.clubs.find((x) => x.matchplan && levelOfClub(base, x.id) === 1 && !belowYouthLicence(base, x))!;
-    const w = allOld(base, c.id);
-    undo = LAB.applyParams({ 'K18.FILL': false });
-    const y = youngRuleFor(w, c.id, firstFixture(w, c.id));
-    expect(y.temps).toEqual([]);
-    expect(y.threeLines).toBe(true);
-  });
-  it('THREE_LINES_COST aus: kein Abschlag', () => {
-    undo = LAB.applyParams({ 'K18.THREE_LINES_COST': false });
-    expect(threeLinesCost({ forwardShares: [0.4, 0.35, 0.25, 0] }, 1)).toBe(0);
-  });
-  it('ON aus: alles K-18 ist aus', () => {
-    undo = LAB.applyParams({ 'K18.ON': false });
-    expect(rulesOf(base, clubOfLevel(base, 1).id).young).toBeUndefined();
-    expect(threeLinesCost({ forwardShares: [0.4, 0.35, 0.25, 0] }, 1)).toBe(0);
-  });
-});

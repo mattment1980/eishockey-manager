@@ -14,7 +14,7 @@
  *   nicht in den ersten 14 Tagen, 7 Tage Vorlauf. Alle Förderlizenzen enden zum Saisonwechsel.
  */
 import type { Club, Coop, CoopOffer, CoopTerms, Player, Position, World } from '@ehm/schema';
-import { K18, k18 } from './config/k18.ts';
+import { K18 } from './config/k18.ts';
 import { DEV } from './config/development.ts';
 import { clubOf, updateClub, updatePlayer, playerIndex, contractSquadOf, squadOf, staffOfClub, contractedTo } from './update.ts';
 import { compOf, homeNation, levelOfClub, nextLeagueOf, payFactorOf, rulesOfFor } from './leagues.ts';
@@ -43,12 +43,11 @@ export const coopActive = (c: Coop | undefined, season: number): c is Coop => !!
 /** Kooperation nach unten (abgebender Verein) für eine Saison */
 export function coopDown(world: World, clubId: string, season = world.season): Coop | null {
   const c = clubOf(world, clubId)?.coop;
-  return k18('COOP') && coopActive(c, season) ? c : null;
+  return coopActive(c, season) ? c : null;
 }
 
 /** Verein, der an `clubId` abgibt (Partner nach oben), für eine Saison */
 export function coopUp(world: World, clubId: string, season = world.season): Club | null {
-  if (!k18('COOP')) return null;
   return world.clubs.find((c) => c.coop?.partnerId === clubId && coopActive(c.coop, season)) ?? null;
 }
 
@@ -184,7 +183,6 @@ function form(world: World, upperId: string, partnerId: string, t: CoopTerms): W
  * Manager bietet eine Kooperation an (Eingabe). Ein KI-Partner entscheidet sofort, ein Manager-Partner bekommt ein Angebot.
  */
 export function offerCoop(world: World, clubId: string, partnerId: string, t: CoopTerms): { world: World; error?: string; reply?: string } {
-  if (!k18('COOP')) return { world, error: 'Kooperationen sind abgeschaltet' };
   if (!coopWindowOpen(world)) return { world, error: 'Kooperationen werden in der Sommerpause vor dem Saisonwechsel abgeschlossen' };
   const bad = partnerProblem(world, clubId, partnerId);
   if (bad) return { world, error: bad };
@@ -218,7 +216,6 @@ export function answerCoop(world: World, clubId: string, offerId: string, accept
  * Kandidaten am meisten lernen; ein KI-Partner sagt zu, wenn sich die Kooperation für ihn lohnt. Manager-Partner bekommen ein Angebot.
  */
 export function aiCoopRound(world: World): World {
-  if (!k18('COOP')) return world;
   let w = world;
   // abgelaufene Angebote an Manager verfallen
   w = { ...w, clubs: w.clubs.map((c) => (c.coopOffers?.some((o) => o.until < w.date) ? { ...c, coopOffers: c.coopOffers.filter((o) => o.until >= w.date) } : c)) };
@@ -354,7 +351,6 @@ export function aiWantsRecall(world: World, p: Player, date = world.date): boole
 
 /** KI gibt zum Saisonbeginn ab (bis zur Höchstzahl, nur Spieler ab der zugesagten Stärke) */
 export function aiAssignLoans(world: World): World {
-  if (!k18('COOP')) return world;
   let w = world;
   for (const c of w.clubs) {
     const coop = coopDown(w, c.id);
@@ -373,7 +369,7 @@ export function aiAssignLoans(world: World): World {
 
 /** Eiszeit-Zusage nach den Spielen des Tages fortschreiben (verfügbar / gespielt / Eiszeit) */
 export function trackLoans(world: World, games: { fixture: { home: string; away: string; date: string }; result: { playerStats: { playerId: string; toi: number }[] } }[]): World {
-  if (!k18('COOP') || !games.length) return world;
+  if (!games.length) return world;
   const loans = world.players.filter((p) => p.loan);
   if (!loans.length) return world;
   const upd = new Map<string, Player>();
@@ -414,7 +410,7 @@ function checkIce(world: World): World {
  * Tagesbeginn (Saison): fällige Rückkehr, Aufräumen ungültiger Förderlizenzen, KI-Rückruf (montags), Eiszeit-Zusage (Monatswechsel).
  */
 export function loanDay(world: World, date: string): World {
-  if (!k18('COOP') || !world.players.some((p) => p.loan)) return world;
+  if (!world.players.some((p) => p.loan)) return world;
   let w = world;
   for (const p of w.players.filter((x) => x.loan)) {
     const coop = coopDown(w, p.contract?.clubId ?? '');
@@ -461,7 +457,6 @@ export function coopSeasonChange(world: World, oldSeason: number): World {
   // Förderlizenzen sind schon vor dem Saisonwechsel beendet (`endLoansAtSeasonEnd`); hier nur noch die Kennzeichnung für die Saisonstatistik
   let w: World = endLoansAtSeasonEnd(world);
   w = { ...w, players: w.players.map((p) => { if (!p.loanedTo) return p; const { loanedTo: _t, ...rest } = p; return rest as Player; }) };
-  if (!k18('COOP')) return w;
   const human = humanClubIds(w);
   for (const c of w.clubs) {
     const coop = c.coop;

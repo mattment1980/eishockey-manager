@@ -136,8 +136,8 @@ export const TRANSFER_WINDOW = { PLANNING_MONTH: 11 };
 export const SALARY_MARKET = {
   /** Breite eines Stärkebandes (Anzeige) und Grenzen der Segmente */
   BAND: 0.5, MIN: 3, MAX: 18,
-  /** Altersgruppen: jung bis YOUNG_MAX, beste Jahre bis PRIME_MAX, danach alt */
-  YOUNG_MAX: 23, PRIME_MAX: 30,
+  /** Altersgruppen: jung bis U23 der Regel (`K18.AGE_U23`, Saisonalter), beste Jahre bis PRIME_MAX, danach alt */
+  PRIME_MAX: 30,
   /** Repräsentatives Alter je Gruppe für die Startpreise aus der Tabelle */
   START_AGE: { j: 22, b: 27, a: 33 } as Record<'j' | 'b' | 'a', number>,
   /** Höchste Preisänderung je Segment und Monat (Festlegung 5 %) */
@@ -166,8 +166,6 @@ export const SALARY_MARKET = {
   START_MIN: 4,
   /** Vereinslose ohne Angebot: Forderung sinkt je Monat um ASK_DROP bis zum Bodenwert FLOOR × Marktpreis (Festlegung 5 % / 20 %) */
   ASK_DROP: 0.05, FLOOR: 0.8,
-  /** Erst ab diesem Alter verlassen Vereinslose am Bodenwert die Welt (Jüngere suchen weiter in der Nähe). Spanne 18–22 */
-  LEAVE_FROM_AGE: 19,
   /**
    * Hebel 1 (Matthias 07.12.2026): Zahlungsbereitschaft nach freiem Geld – die KI bietet Marktpreis × (1 + BID_MAX × Spielraum / BID_ROOM_FULL),
    * Spielraum = freier Gehaltsrahmen ÷ Rahmen (0 bei negativer Hochrechnung oder Transfersperre). 0 = immer Marktpreis. Spanne BID_MAX 0–0,3

@@ -3,11 +3,11 @@
  * Jahrgang (Kandidaten, Abbrecher, Empfehlungen) im Sommer, Umsetzung der Kaderplanung zum Saisonwechsel,
  * KI-Vereine (Teamstärken, Ausbau, Übernahmen). Regeln in `core/academy.ts`, Ligen `core/youthLeague.ts`.
  */
-import { policyOf, clubOf, boardCharacter, academyYield, yieldCarries, yieldTooLow, contractedTo, probe, PROBE } from '@ehm/core';
+import { policyOf, clubOf, boardCharacter, academyYield, contractedTo, probe, PROBE } from '@ehm/core';
 import type { Club, News, Player, Position, TeamStrength, TraitId, World, YouthTeam } from '@ehm/schema';
 import { HousingSchema } from '@ehm/schema';
 import {
-  nextLeagueOf, K18, k18, belowYouthLicence, standardLevelOf, meetsStandard, standardItems, leagueOfClub, reopenAcademy,
+  nextLeagueOf, K18, belowYouthLicence, standardLevelOf, meetsStandard, standardItems, leagueOfClub, reopenAcademy,
   Rng, CONFIG, ACADEMY as A, YOUTH, isHuman, academyCost, youthTarget, youthMinimum, youthBelowMinimum, revenueOf, fmtK, poolPerYear, talentIndex, exceptionalChance, teamDevFactor, academyIndices,
   youthPlayers, youthAge, dropoutChance, updateReputation, buildYouthLeagues, seedTiers, signYouth, aiYouthDecisions, overall, addNews,
   helpersNeeded, staffQualityFor, POACH, coachOf, YOUTH_TRAITS, levelOfClub, YOUTH_FOCUS as FOCUS, focusBlend, u15Bonus, basisYear, initBasis, ensureBasisLeagues, talentStars, rulesOf, rosterCount, nextBuild, orderBuild, TEAM_LABEL, finishBuilds, expireTempUps,
@@ -91,7 +91,7 @@ export function ensureHumanYouth(world: World, clubId: string): World {
     staff = [...staff, makeStaffMember(gen, 'youthCoach', clubId, staffQualityFor(club), world.season + 1)];
   }
   // K-18 6b: Der Start erfüllt den Mindeststandard der Liga – in Liga 1/2 so viele Nachwuchstrainer, wie die Auflage verlangt (U20 und U17)
-  const stdCoaches = k18('STANDARD') ? K18.STANDARD_TABLE[leagueOfClub(world, clubId).level]?.coaches ?? 0 : 0;
+  const stdCoaches = K18.STANDARD_TABLE[leagueOfClub(world, clubId).level]?.coaches ?? 0;
   for (let n = staff.filter((s) => contractedTo(s, clubId) && s.role === 'youthCoach').length; n < stdCoaches; n++) {
     staff = [...staff, makeStaffMember(gen, 'youthCoach', clubId, staffQualityFor(club), world.season + 1)];
   }
@@ -262,7 +262,7 @@ export function ensureAcademy(world: World): World {
     w = seedTiers(w);
     w = { ...w, clubs: w.clubs.map((c) => (c.matchplan ? trimToTarget(c, w.season) : c)) };
     // K-18 6b: Startakademien erfüllen den Mindeststandard ihrer Liga
-    if (k18('STANDARD')) { const cur = w; w = { ...w, clubs: w.clubs.map((c) => (c.matchplan ? raiseToStandard(cur, c, leagueOfClub(cur, c.id).level, true) : c)) }; }
+    { const cur = w; w = { ...w, clubs: w.clubs.map((c) => (c.matchplan ? raiseToStandard(cur, c, leagueOfClub(cur, c.id).level, true) : c)) }; }
     w = buildYouthLeagues(w, w.season);
   }
   // S-01b: Basis-Teams und ihre Ligen nachrüsten (neue Welt und Spielstände aus S-01a)
@@ -452,14 +452,14 @@ function aiAcademy(world: World, club: Club, season: number, rng: Rng): World {
   } else if (policyOf(c).youth === 'min') {
     // Strategie „Nachwuchs auf dem Minimum“ (Simulationsumgebung): Betrieb auf das Nötigste, kein Ausbau
     c = trimAcademyToMin(c);
-  } else if (c.lead ? (c.lead.stage >= 2 && boardCharacter(c).patience <= 4) || cost > target * A.AI_DOWN || (k18('YIELD_DOWN') && yieldTooLow(academyYield(world, c))) : c.finances.balance < 0 || cost > target * A.AI_DOWN) {
+  } else if (c.lead ? (c.lead.stage >= 2 && boardCharacter(c).patience <= 4) || cost > target * A.AI_DOWN : c.finances.balance < 0 || cost > target * A.AI_DOWN) {
     // Abbau ohne Bauten: Ausrüstung, Übungsleiter, Gastfamilien – S-02b (Langzeit-Test 03.12.2026): nach einem Abstieg blieb die Akademie
     // der höheren Liga stehen und fraß bis zur Hälfte des Etats; jetzt wird der Betrieb im selben Sommer bis zum Kostenziel zurückgefahren
     if (cost > target * A.AI_DOWN) c = trimToTarget(c, season);
     else if (c.academy.equipment === 'top') c = withAc(c, { equipment: 'good' });
     else if (c.academy.helpers > helpersNeeded(c) - 2) c = withAc(c, { helpers: Math.max(0, c.academy.helpers - 2) });
     else if (c.academy.equipment === 'good') c = withAc(c, { equipment: 'basic' });
-  } else if (c.lead ? c.lead.stage === 0 && (aiAcademyWants(c) || yieldWants(world, c, season)) && cost < target * A.AI_UP : c.finances.balance > 0 && cost < target * A.AI_UP) {
+  } else if (c.lead ? c.lead.stage === 0 && aiAcademyWants(c) && cost < target * A.AI_UP : c.finances.balance > 0 && cost < target * A.AI_UP) {
     // erster sinnvoller Ausbauschritt (Betrieb sofort, Bauten über einen Auftrag mit Rate)
     for (const up of UPGRADES) {
       const next = up(c);
@@ -476,7 +476,7 @@ function aiAcademy(world: World, club: Club, season: number, rng: Rng): World {
   // K-18 1k: Mindeststandard der Liga als Lizenzauflage – die KI fällt beim Abbau nicht darunter (erst ab Eskalationsstufe
   // STANDARD_AI_BELOW_STAGE) und rüstet fehlende Teile nach (Aufsteiger: schon im Fristjahr, das Leistungszentrum braucht einen Bau)
   const stdLv = nextLeagueOf(world, c.id).level;
-  if (k18('STANDARD') && K18.STANDARD_TABLE[stdLv] && policyOf(c).youth !== 'min' && policyOf(c).youth !== 'standard' && (c.lead ? c.lead.stage < K18.STANDARD_AI_BELOW_STAGE : c.finances.balance >= 0)) {
+  if (K18.STANDARD_TABLE[stdLv] && policyOf(c).youth !== 'min' && policyOf(c).youth !== 'standard' && (c.lead ? c.lead.stage < K18.STANDARD_AI_BELOW_STAGE : c.finances.balance >= 0)) {
     c = raiseToStandard(world, keepStandard(before, c, stdLv), stdLv);
   }
   if (PROBE.on) {
@@ -527,16 +527,6 @@ function aiAcademyWants(club: Club): boolean {
   const p = boardCharacter(club).patience, L = club.lead!;
   if (club.finances.balance < L.lower) return false;
   return p >= 6 || (p >= 4 && L.oneOff > 0);
-}
-
-/**
- * K-18 Stufe 2 (E20, Schalter `YIELD_UP`, Standard aus): zusätzlich zum Vorstand baut die KI aus, wenn der Ertrag der Akademie den ersten
- * möglichen Ausbauschritt trägt (Ertrag ≥ Kosten nach dem Schritt). Konto über der Untergrenze. Ergänzt, ersetzt nicht.
- */
-function yieldWants(world: World, club: Club, season: number): boolean {
-  if (!k18('YIELD_UP') || !club.lead || club.finances.balance < club.lead.lower) return false;
-  const next = UPGRADES.map((up) => up(club)).find((x) => !!x);
-  return !!next && yieldCarries(academyYield(world, club), academyCost(next, season).total);
 }
 
 /** P-09 E41: Jahrgang fällt erst ab Eskalationsstufe 3 aus (alt: bei Konto im Minus) */

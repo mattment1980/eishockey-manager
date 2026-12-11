@@ -1,50 +1,14 @@
 /**
- * Stellschrauben und Schalter K-18: Stufe 1 „Jugendökonomie“ und Stufe 2 „Eigene Jugend“ (Kooperation und Förderlizenz,
- * Ausbildungsentschädigung, Ausbau der Akademie nach Ertrag; Entscheidungen: Projekt `k18-stufe2-entscheidungen.md`).
- * Stufe 1 (U23-Regel, Auffüllen aus der Akademie, Mindeststandard,
- * Saisonalter, weniger Angebot, Erstverhandlungsrecht, KI-Kaderplanung). Konzept: Projekt `k18-konzept.md`;
- * Entscheidungen des Baus und Messwerte: `docs/k18-bauvermerke.md`; Regeln: `docs/u23-regel.md`.
- * Genutzt in: u23.ts (Regel, Prüfung, Auffüllen, Mindeststandard), lineup.ts, injuries.ts, shortage.ts, matchday.ts,
- * market/*, lead/squad.ts, youth.ts, data/academy.ts, data/generator.ts, sim/match/quick.ts.
+ * Stellschrauben junger Deutscher: U23-Regel je Liga, Kosten von drei Reihen, Auffüllen aus der Akademie, Mindeststandard der
+ * Akademie, Abgang und Erstverhandlungsrecht, KI-Kaderplanung, Kooperation und Förderlizenz, Ausbildungsentschädigung (K-18).
+ * Regeln: `docs/u23-regel.md`; Herleitung der Werte: `docs/k18-bauvermerke.md`.
+ * Genutzt in: u23.ts (Regel, Prüfung, Auffüllen, Mindeststandard), lineup.ts, injuries.ts, shortage.ts, matchday.ts, coop.ts,
+ * academyYield.ts, market/*, lead/squad.ts, youth.ts, data/academy.ts, data/generator.ts, sim/match/quick.ts.
  * Prüfen nach Änderung: pnpm check:params k18 (zusätzlich: pnpm simlab --welten 3 --saisons 6 --spiele wuerfel).
- *
- * **Schalter:** `ON` ist der Hauptschalter – aus = Verhalten wie vor K-18 (Fallback `main` @ 7239de8, Fingerabdruck
- * `scripts/fingerprint-basis-vor-k18.txt`). Jeder Baustein hat einen eigenen Schalter und ist einzeln abschaltbar.
- * Im Code nie direkt lesen, sondern über `k18('RULE')` (= `ON` und Baustein an).
  */
 import type { Housing } from '@ehm/schema';
 
 export const K18 = {
-  // ── Schalter ─────────────────────────────────────────────────────────────
-  /** Hauptschalter: alles K-18 Stufe 1 (aus = Verhalten wie Fallback) */
-  ON: true,
-  /** U23/U21-Regel je Liga, gemeinsame Prüfung mit der Ausländerregel, Reihenfolge, Pflicht zum Auffüllen (1a–1h, 1j, 1j-2, 1l) */
-  RULE: true,
-  /** Mindeststandard Liga 1/2: Ausstattung, Jahrgangssperre, Frist, Strafe (1k) */
-  STANDARD: true,
-  /** Auffüllen aus der Akademie: Platzhalter in Stärke der eigenen U20, Lizenzschwelle (1i, 1j-3) */
-  FILL: true,
-  /** Abschlag je fehlender Reihe in Würfeltabelle und KI-Bewertung (1m) */
-  THREE_LINES_COST: true,
-  /** Saisonalter (Jahrgang) in Markt und Planung statt Tagesalter (3b) */
-  SEASON_AGE: true,
-  /** Abgang nicht übernommener Talente ab `LEAVE_AGE` statt `FREE_AGENTS.LEAVE_FROM_AGE` (3e) */
-  LEAVE: true,
-  /** Erstverhandlungsrecht des Ausbildungsvereins bis `FIRST_TALK_UNTIL` (3f) */
-  FIRST_TALK: true,
-  /** KI-Kaderplanung: Zielbestand, Pflichtwert, Übernahme nach Wert (4a, 4c, 4d, 4e) */
-  AI_PLAN: true,
-
-  // ── Schalter Stufe 2 „Eigene Jugend“ (alle aus = Verhalten der Stufe 1, Fingerabdruck `scripts/fingerprint-basis-k18-stufe1.txt`) ──
-  /** Kooperation und Förderlizenz: Abschluss im Sommer, Einsatz beim Partner, Rückruf, Eiszeit-Zusage (2a–2j, 3a, 4b, 4f) */
-  COOP: true,
-  /** Ausbildungsentschädigung beim ersten Wechsel eines Eigengewächses bis U23 (5a/5b) */
-  FEE: true,
-  /** KI baut die Akademie nach Ertrag aus (E20 in `aiAcademyWants`). Aus, bis Matthias die Rechnung gesehen hat */
-  YIELD_UP: false,
-  /** KI baut die Akademie nach Ertrag ab. Bleibt aus, bis die Grundwerte geeicht sind (Entscheidung Matthias 10.12.2026) */
-  YIELD_DOWN: false,
-
   // ── Regel (1a–1e) ────────────────────────────────────────────────────────
   /**
    * Pflichtplätze für deutsche Feldspieler je Ligaebene: `u23` Plätze gesamt, davon mindestens `u21` für U21,
@@ -154,11 +118,7 @@ export const K18 = {
   /** Angebote an Manager-Vereine gelten so viele Tage */
   COOP_OFFER_DAYS: 21,
 
-  // ── Stufe 2: Ausbau der Akademie nach Ertrag (E20, `academyYield.ts`) ─────
-  /** Ausbau, wenn der Ertrag mindestens diesen Anteil der Kosten nach dem Schritt trägt (1 = Gewinnschwelle). Spanne 0,5–1,5 */
-  YIELD_UP_RATIO: 1,
-  /** Abbau (Schalter `YIELD_DOWN`, aus), wenn der Ertrag unter diesem Anteil der Kosten liegt. Spanne 0,1–0,8 */
-  YIELD_DOWN_RATIO: 0.3,
+  // ── Ertrag der Akademie (Kennzahl, `academyYield.ts`) ─────────────────────
   /** geschätzte Wahrscheinlichkeit, dass ein Eigengewächs im letzten Vertragsjahr wechselt (erwartete Entschädigung). Spanne 0,2–0,6 */
   YIELD_FEE_CHANCE: 0.4,
 
@@ -179,9 +139,3 @@ export const K18 = {
   /** Die KI verteilt die Entschädigung in ihrer Bewertung auf so viele Vertragsjahre (Kosten je Jahr neben dem Gehalt). Spanne 1–4 */
   FEE_SPREAD_YEARS: 3,
 };
-
-type Switch = 'RULE' | 'STANDARD' | 'FILL' | 'THREE_LINES_COST' | 'SEASON_AGE' | 'LEAVE' | 'FIRST_TALK' | 'AI_PLAN' | 'COOP' | 'FEE' | 'YIELD_UP' | 'YIELD_DOWN';
-/** Schalter der Stufe 2 (alle aus = Stufe 1) – für Prüfskripte und Simlab-Varianten */
-export const K18_STAGE2 = ['COOP', 'FEE', 'YIELD_UP', 'YIELD_DOWN'] as const;
-/** Baustein aktiv? (Hauptschalter und Baustein) */
-export const k18 = (part: Switch): boolean => K18.ON && K18[part];

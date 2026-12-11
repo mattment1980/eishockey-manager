@@ -1,5 +1,5 @@
 import type { Fixture } from '@ehm/schema';
-import { lineupQuestion, shortageFor, SHORTAGE, isTemp, youngRuleFor, rulesOf, k18, fillStrength, toDisplay1 } from '@ehm/core';
+import { lineupQuestion, shortageFor, SHORTAGE, isTemp, youngRuleFor, rulesOf, fillStrength, toDisplay1 } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { PlayerName } from '../../ui.tsx';
 import { Sheet } from '../../components/Sheet.tsx';
@@ -40,9 +40,9 @@ export function Alerts({ issues, askClosed, setAskClosed, stuck, next, paused, r
       )}
       {stuck.length > 0 && issues.length === 0 && next && (() => {
         const sh = shortageFor(world, club.id, next);
-        // K-18 1i: mit Auffüllen aus der Akademie kommt die Stärke aus der eigenen U20
-        const fs = k18('FILL') ? toDisplay1(fillStrength(world, club).skater) : null;
-        const [lo, hi] = fs !== null ? [Math.round(fs - 0.3), Math.round(fs + 0.3)] : SHORTAGE.TEMP_STRENGTH;
+        // Stärke der Platzhalter aus der eigenen U20 (K-18 1i)
+        const fs = toDisplay1(fillStrength(world, club).skater);
+        const [lo, hi] = [Math.round(fs - 0.3), Math.round(fs + 0.3)];
         const real = sh.temps.filter((p) => !isTemp(p.id));
         const fake = sh.temps.filter((p) => isTemp(p.id));
         return (
