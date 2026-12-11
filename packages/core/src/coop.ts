@@ -28,6 +28,7 @@ import { isAvailable } from './injuries.ts';
 import { refreshLineup } from './market/offers.ts';
 import { mondayOf } from './week.ts';
 import { probe } from './labProbe.ts';
+import { groupRoom } from './lead/squad.ts';
 
 const name = (p: Player) => `${p.firstName} ${p.lastName}`;
 const disp = (p: Player) => toDisplay(overall(p));
@@ -353,7 +354,10 @@ export function aiAssignLoans(world: World): World {
     const coop = coopDown(w, c.id);
     if (!coop || isHuman(c)) continue;
     const cand = loanCandidates(w, c.id, levelOfClub(w, coop.partnerId)).filter((p) => disp(p) >= coop.minStrength);
-    for (const p of cand.slice(0, K18.COOP_MAX)) { const r = sendOnLoan(w, c.id, p.id); probe({ kind: 'loan', club: c.id, option: `Liga ${levelOfClub(w, c.id)}→${levelOfClub(w, coop.partnerId)}`, chosen: !r.error, reason: r.error, ref: p.id }); w = r.world; }
+    for (const p of cand.slice(0, K18.COOP_MAX)) {
+      // B-12: ein KI-Partner nimmt nicht über die Obergrenze der Positionsgruppe auf (Förderspieler zählen beim Einsatzverein)
+      const partner = clubOf(w, coop.partnerId)!;
+      if (!isHuman(partner) && groupRoom(posGroup(p.position) as 'F' | 'D' | 'G', squadOf(w, partner.id).filter((x) => posGroup(x.position) === posGroup(p.position)).length) <= 0) { probe({ kind: 'loan', club: c.id, option: `Liga ${levelOfClub(w, c.id)}→${levelOfClub(w, coop.partnerId)}`, chosen: false, reason: 'Gruppe beim Partner voll', ref: p.id }); continue; } const r = sendOnLoan(w, c.id, p.id); probe({ kind: 'loan', club: c.id, option: `Liga ${levelOfClub(w, c.id)}→${levelOfClub(w, coop.partnerId)}`, chosen: !r.error, reason: r.error, ref: p.id }); w = r.world; }
     if (!cand.length) probe({ kind: 'loan', club: c.id, option: 'keine Kandidaten', chosen: false, reason: `zugesagt ${coop.minCount}` });
   }
   return w;

@@ -43,7 +43,10 @@ export function Negotiation({ player, onClose }: { player: Player; onClose: () =
   const info = club ? marketInfo(world, player, club.id) : null;
   const [t, setT] = useState<Terms>(() => info?.myOffer?.terms ?? defaultTerms(world, player, club?.id ?? ''));
   const [resp, setResp] = useState<OfferResponse | null>(null);
-  const av = club ? availability(world, player, club.id) : null;
+  // B-12 Vorvertrag: Vereinslose vor dem Transferschluss – der Verein entscheidet, ob der Vertrag sofort oder erst ab der nächsten Saison gilt
+  const av0 = club ? availability(world, player, club.id) : null;
+  const canPre = !player.contract && !!av0?.ok && !!av0.immediate;
+  const av = club ? availability(world, player, club.id, canPre && !!t.fromNext) : null;
   const known = perceivedDemand(world, club?.id ?? '', player);
   const exp = known.mid;
   const u = useMemo(() => (club && av?.ok ? offerUtility(world, player, club.id, t, av.forSeason) : 0), [world, player, club, t, av]);
@@ -85,6 +88,15 @@ export function Negotiation({ player, onClose }: { player: Player; onClose: () =
               <span>Jahresgehalt: <b>{euro(t.salary)}</b></span>
               <input type="range" min={Math.round(exp * 0.5 / 1000) * 1000} max={Math.round(exp * 1.8 / 1000) * 1000} step={1000} value={t.salary} onChange={(e) => set('salary', Number(e.target.value))} />
             </div>
+            {canPre && (
+              <div className="nego-row">
+                <span data-tip="Vereinslose könnt ihr sofort holen (der Spieler belegt ab heute einen Kaderplatz) oder schon jetzt für die nächste Saison verpflichten – dann ist er vom Markt, spielt aber erst ab Saisonbeginn und bekommt erst dann Gehalt">Vertragsbeginn</span>
+                <div className="segmented small-seg">
+                  <button className={!t.fromNext ? 'on' : ''} onClick={() => set('fromNext', false)}>ab sofort</button>
+                  <button className={t.fromNext ? 'on' : ''} onClick={() => set('fromNext', true)}>ab nächster Saison</button>
+                </div>
+              </div>
+            )}
             <div className="nego-row">
               <span>Laufzeit</span>
               <div className="segmented small-seg">

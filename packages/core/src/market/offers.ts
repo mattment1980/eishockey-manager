@@ -1,10 +1,10 @@
 /** Markt: Verfügbarkeit, Angebote, Verhandlungsstand, Unterschrift */
-import { youngOption } from '../lead/squad.ts';
+import { youngOption, SQUAD } from '../lead/squad.ts';
 import { playerIndex, clubOf, squadOf, contractedTo } from '../update.ts';
 import { fmtNum } from '../format.ts';
 import { feeDue, bookFee } from './trainingFee.ts';
 import { compOf, rulesOf, rulesOfFor } from '../leagues.ts';
-import { addDays, formatDate, hash01 } from '../calendar.ts';
+import { addDays, daysBetween, formatDate, hash01 } from '../calendar.ts';
 import { seasonLabel } from '../history.ts';
 import { autoMatchplan } from '../lineup.ts';
 import { coverPlan } from '../injuries.ts';
@@ -37,14 +37,15 @@ export function firstTalkUntil(world: World, p: Player): string | null {
   return world.date <= until ? until : null;
 }
 
-export function availability(world: World, p: Player, clubId: string): Availability {
+/** `fromNext` (B-12): ein Vereinsloser soll erst ab der nächsten Saison unterschreiben (Vorvertrag) statt sofort */
+export function availability(world: World, p: Player, clubId: string, fromNext = false): Availability {
   const season = world.season;
   if (p.youth) return { ok: false, reason: 'Jugendspieler – nicht auf dem Markt' };
   if (p.nextContract) return { ok: false, reason: `hat bereits für ${p.nextContract.fromSeason ?? season + 1}/${String((p.nextContract.fromSeason ?? season + 1) + 1).slice(2)} unterschrieben` };
   if (world.market.blocked.includes(`${p.id}:${clubId}`)) return { ok: false, reason: 'hat die Gespräche mit euch abgebrochen' };
   if (!p.contract) {
     const comp = compOf(world, clubId);
-    const immediate = !!comp && !comp.finished && world.date <= comp.transferDeadline;
+    const immediate = !fromNext && !!comp && !comp.finished && world.date <= comp.transferDeadline;
     return { ok: true, forSeason: immediate ? season : season + 1, immediate };
   }
   if (p.contract.untilSeason > season) return { ok: false, reason: `unter Vertrag bis ${p.contract.untilSeason + 1}` };
@@ -109,10 +110,20 @@ function rosterCounts(world: World, clubId: string, forSeason: number): [number,
   return m.get(clubId) ?? [0, 0];
 }
 
-export function checkLimits(world: World, p: Player, clubId: string, forSeason: number): string | null {
+/**
+ * B-12 Ersatzlizenz (Matthias 11.12.2026, KI und Manager): Je Spieler, der noch mindestens `SQUAD.REQUEST_OUT_DAYS` Tage ausfällt,
+ * darf ein Verein in der laufenden Saison einen Spieler über die Kadergrenze verpflichten – nur mit Vertrag bis Saisonende.
+ * Kommt der Verletzte zurück, bleibt der Kader bis Saisonende größer; der Kader der nächsten Saison zählt die Ersatzverträge nicht.
+ */
+export function longInjured(world: World, clubId: string): number {
+  return world.players.filter((p) => contractedTo(p, clubId) && !p.loan && p.injury && daysBetween(world.date, p.injury.out) >= SQUAD.REQUEST_OUT_DAYS).length;
+}
+
+export function checkLimits(world: World, p: Player, clubId: string, forSeason: number, terms?: Pick<Terms, 'years'>): string | null {
   const rules = rulesOfFor(world, clubId, forSeason);
   const alreadyMine = forSeason === world.season ? contractedTo(p, clubId) : false;
-  if (!alreadyMine && rosterCounts(world, clubId, forSeason)[0] >= rules.maxRoster) return 'Kader voll';
+  const extra = forSeason === world.season && terms?.years === 1 ? longInjured(world, clubId) : 0;
+  if (!alreadyMine && rosterCounts(world, clubId, forSeason)[0] >= rules.maxRoster + extra) return 'Kader voll';
   // Transfersperre (Konto unter der Kreditlinie): nur eigene Spieler verlängern
   if (!alreadyMine && !contractedTo(p, clubId) && clubOf(world, clubId)?.finances.frozen) return 'Transfersperre – das Konto liegt unter der Kreditlinie';
   if (isImportDE(p) && !alreadyMine && !(contractedTo(p, clubId)) && rosterCounts(world, clubId, forSeason)[1] >= rules.importSlotsRoster) return 'keine Ausländerlizenz frei';
@@ -122,9 +133,9 @@ export function checkLimits(world: World, p: Player, clubId: string, forSeason: 
 /** Angebot abgeben (oder ersetzen) und sofortige Reaktion des Spielers erhalten. */
 export function submitOffer(world: World, playerId: string, clubId: string, terms: Terms): { world: World; response: OfferResponse } {
   const p = playerIndex(world).get(playerId)!;
-  const av = availability(world, p, clubId);
+  const av = availability(world, p, clubId, !!terms.fromNext);
   if (!av.ok) return { world, response: { kind: 'blocked', text: `${p.lastName} ${av.reason}.` } };
-  const limit = checkLimits(world, p, clubId, av.forSeason);
+  const limit = checkLimits(world, p, clubId, av.forSeason, terms);
   if (limit) return { world, response: { kind: 'invalid', text: `Nicht möglich: ${limit}.` } };
 
   const key = `${p.id}:${clubId}`;

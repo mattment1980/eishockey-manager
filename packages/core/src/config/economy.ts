@@ -160,7 +160,14 @@ export const AI_MONEY = {
    * KI löst je Monat bis zu CUT_MAX Verträge auf (schlechtestes Preis-Leistungs-Verhältnis zuerst). Abfindung = RELEASE_FEE × Restkosten.
    * Mindestbesetzung CUT_KEEP bleibt. Nur September bis Februar. Spanne CUT_FROM 0,02–0,1, RELEASE_FEE 0,3–0,8
    */
-  CUT_FROM: 0.04, CUT_MAX: 2, RELEASE_FEE: 0.5, CUT_KEEP: { F: 13, D: 8, G: 2 },
+  CUT_FROM: 0.04, CUT_MAX: 2, RELEASE_FEE: 0.5,
+  CUT_KEEP: { F: 13, D: 8, G: 2 },
+  /**
+   * Obergrenze je Positionsgruppe der KI (Matthias 11.12.2026, B-12): keine Verpflichtung, Übernahme oder aufgenommene Förderlizenz
+   * darüber (Ausnahme Ersatz bei langem Ausfall). Großzügig – etwas Horten ist erlaubt (Folgen über Form und Moral, Matthias);
+   * verhindert Extremfälle (bis 5 Torhüter), die die Lückenlogik blockierten. Nur KI. Spanne G 3–5, D 10–12, F 17–20
+   */
+  GROUP_MAX: { F: 18, D: 10, G: 4 },
   /** P-08 (Matthias 07.12.2026): Saisonbeginn – höchstens so viele Auflösungen je Verein, bis die Gehälter in den neuen Rahmen passen (data/transition.ts shedToFrame). Spanne 2–10 */
   SHED_MAX: 6,
   /**

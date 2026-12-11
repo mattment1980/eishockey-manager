@@ -29,7 +29,7 @@ import { aiSurplusSpend } from '../business/surplus.ts';
 import { mondayOf } from '../week.ts';
 import { leadMonth } from '../lead/escalation.ts';
 import { horizonValue } from '../lead/value.ts';
-import { contractYears, inReach, longOut, payFactor, prePlanning, requestRoom, SQUAD, squadTarget, wantsRelegationClause, type Guide } from '../lead/squad.ts';
+import { contractYears, groupRoom, inReach, longOut, payFactor, prePlanning, requestRoom, SQUAD, squadTarget, wantsRelegationClause, type Guide } from '../lead/squad.ts';
 import { FINE } from '../config/lead.ts';
 import { loanSalaryShare } from '../loanStats.ts';
 import { probe } from '../labProbe.ts';
@@ -42,7 +42,7 @@ function decide(world: World): World {
   for (const [pid, offers] of byPlayer) {
     const p = playerIndex(w).get(pid);
     if (!p || p.nextContract) continue;
-    const valid = offers.filter((o) => !checkLimits(w, p, o.clubId, o.forSeason) && availability(w, p, o.clubId).ok);
+    const valid = offers.filter((o) => !checkLimits(w, p, o.clubId, o.forSeason, o.terms) && availability(w, p, o.clubId, !!o.terms.fromNext).ok);
     if (!valid.length) continue;
     const scored = valid.map((o) => ({ o, u: offerUtility(w, p, o.clubId, o.terms, o.forSeason) })).sort((a, b) => b.u - a.u);
     const best = scored[0], second = scored[1]?.u ?? -Infinity;
@@ -66,6 +66,10 @@ function decide(world: World): World {
 export { TARGET };
 
 /** Abstiegsgefahr: ab Februar auf einem der letzten Plätze einer Liga mit Abstieg */
+/** T-10 Mess-Code: Grund einer Antwort für das Entscheidungsprotokoll – bei „invalid“/„blocked“ mit Ursache (ohne Spielername) und Zeitpunkt */
+const offerReason = (r: { kind: string; text?: string }, p: Player, inSeason: boolean): string =>
+  r.kind === 'invalid' || r.kind === 'blocked' ? `${r.kind}: ${(r.text ?? '').replace(`${p.lastName} `, '').replace(/^Nicht möglich: /, '').replace(/\.$/, '')} (${inSeason ? 'Saison' : 'Planung'})` : r.kind;
+
 export function relegationDanger(world: World, clubId: string): boolean {
   const comp = compOf(world, clubId);
   if (!comp || !world.leagues.some((l) => l.level > levelOfClub(world, clubId))) return false;
@@ -118,6 +122,10 @@ function aiRound(world: World): World {
     const roster = w.players.filter((p) =>
       forSeason === season ? contractedTo(p, club.id) && !p.loan : (contractedTo(p, club.id) && p.contract.untilSeason >= forSeason) || p.nextContract?.clubId === club.id);
     const myOpen = w.market.offers.filter((o) => o.clubId === club.id && o.status === 'open');
+    // B-12 Vorvertrag: in der Vorplanung bietet die KI Vereinslosen „ab nächster Saison“ – sofort nur bei einer Lücke unter der
+    // Mindestbesetzung der laufenden Saison (Entscheidung des Vereins, Matthias 11.12.2026)
+    const nowCount = (g: 'F' | 'D' | 'G') => w.players.filter((x) => contractedTo(x, club.id) && !x.loan && group(x.position) === g).length;
+    const startOf = (p: Player, t: Terms): Terms => (forSeason > season && !p.contract ? { ...t, fromNext: nowCount(group(p.position) as 'F' | 'D' | 'G') >= AI_MONEY.CUT_KEEP[group(p.position) as 'F' | 'D' | 'G'] } : t);
     const count = (g: 'F' | 'D' | 'G') => roster.filter((p) => group(p.position) === g).length + myOpen.filter((o) => group(byId.get(o.playerId)!.position) === g).length;
     const committed = roster.reduce((s, p) => s + contractCost((forSeason === season ? p.contract : p.nextContract?.clubId === club.id ? p.nextContract : p.contract)!), 0)
       + myOpen.reduce((s, o) => s + contractCost(o.terms), 0)
@@ -193,7 +201,8 @@ function aiRound(world: World): World {
       let missing = (budget <= 0 ? AI_MONEY.CUT_KEEP[g] : tgt[g]) - count(g);
       // P-09 E40h: unter der Mindestbesetzung Ersatz ohne Antrag (Vertrag bis Saisonende); Antrag „Ersatz“ für lange Ausfälle
       const belowMin = AI_MONEY.CUT_KEEP[g] - count(g) > 0;
-      if (inSeason && outGroups.includes(g) && request > 0) missing = Math.max(missing, 1);
+      const repl = inSeason && outGroups.includes(g) && request > 0;
+      if (repl) missing = Math.max(missing, 1);
       // Vereine mit freiem Gehaltsrahmen rüsten in der Kaderplanung auf: ein deutlich besserer Spieler als ihr schwächster
       const weakest = Math.min(...roster.filter((p) => group(p.position) === g).map(overall), 999);
       // auch während der Saison (dann nur Vereinslose, siehe Filter unten) – sonst bleibt freies Geld bis zum Sommer liegen
@@ -202,6 +211,11 @@ function aiRound(world: World): World {
       // P-09 E1: in der Saison aufrüsten nur über den Antrag „sportliche Chance“ (eine Verpflichtung); außerhalb: Rahmen ausschöpfen (Personenregel)
       let upgrades = !(missing <= 0 && space > 0 && !cautious) ? 0 : inSeason ? (chance && request > 0 ? 1 : 0)
         : room >= AI_MONEY.UPGRADE_FROM_ROOM ? Math.min(space, AI_MONEY.UPGRADES_MAX, 1 + Math.floor((room - AI_MONEY.UPGRADE_FROM_ROOM) / AI_MONEY.UPGRADE_STEP)) : 0;
+      // B-12 (Matthias 11.12.2026): nur mit freiem Platz und unter der Obergrenze der Gruppe – Ausnahme Ersatz bei langem Ausfall
+      // (Ersatzlizenz: über die Kadergrenze, Vertrag bis Saisonende; checkLimits prüft die Zahl der Ausfälle)
+      const fits = Math.max(0, Math.min(space, groupRoom(g, count(g))));
+      missing = repl ? Math.max(Math.min(missing, fits), 1) : Math.min(missing, fits);
+      upgrades = Math.min(upgrades, fits);
       if (missing <= 0 && !upgrades) continue;
       pool ??= marketPlayers(w, club.id);
       // eigene offene Angebote und Gehaltsfaktor einmal je Gruppe statt je Kandidat nachschlagen
@@ -211,6 +225,8 @@ function aiRound(world: World): World {
       const candidates = pool
         .filter((p) => group(p.position) === g && !mine.has(p.id))
         .filter((p) => (forSeason === season ? !p.contract : true))
+        // B-12: Transfersperre (Konto unter der Kreditlinie) – nur eigene Spieler verlängern (wie checkLimits), keine Fehlversuche
+        .filter((p) => !club.finances.frozen || contractedTo(p, club.id))
         // Z-5: Spieler im Tryout bei einem Manager-Verein fallen der Liga nur gelegentlich auf (je Woche)
         .filter((p) => !p.tryout || hash01(`tryout-ki:${p.id}:${mondayOf(w.date)}`) < AGENTS.TRYOUT_AI_NOTICE)
         .filter((p) => !isImportDE(p) || imports < rules.importSlotsRoster)
@@ -245,6 +261,7 @@ function aiRound(world: World): World {
         }
         // Antrag und Ersatz in der Saison: nur Verträge bis Saisonende
         if (inSeason) terms = { ...terms, years: 1 };
+        terms = startOf(p, terms);
         // K-18 Stufe 2 (5a): Ausbildungsentschädigung zählt je Vertragsjahr zu den Kosten des Angebots
         const cost = contractCost(terms) + Math.round(feeFor(w, p, club.id, forSeason) / Math.max(1, terms.years));
         const viaRequest = inSeason && request > 0 && cost > budget && cost - Math.max(0, budget) <= request;
@@ -253,7 +270,7 @@ function aiRound(world: World): World {
         }
         if (cost > maxContract && !belowMin) { probe({ kind: 'offer', club: club.id, option: offerGroup(w, p, club.id), chosen: false, cost, reason: 'über Einzelvertrag' }); continue; } // kein Einzelvertrag, der den Gehaltsrahmen sprengt
         const res = submitOffer(w, p.id, club.id, terms);
-        probe({ kind: 'offer', club: club.id, option: offerGroup(w, p, club.id), chosen: res.response.kind === 'interested' || res.response.kind === 'accepted', cost, reason: res.response.kind, ref: p.id });
+        probe({ kind: 'offer', club: club.id, option: offerGroup(w, p, club.id), chosen: res.response.kind === 'interested' || res.response.kind === 'accepted', cost, reason: offerReason(res.response, p, inSeason), ref: p.id });
         if (res.response.kind === 'interested' || res.response.kind === 'accepted') {
           w = res.world;
           // P-09 E1/E37: bewilligter Antrag erhöht den Plan der Saison (Kosten bis Saisonende)
@@ -282,6 +299,7 @@ function aiRound(world: World): World {
       const mine = new Set(w.market.offers.filter((o) => o.clubId === club.id && o.status === 'open').map((o) => o.playerId));
       const pay = payFactorOf(w, club.id);
       let space = Math.min(AI_MONEY.ROSTER_CAP, rules.maxRoster) - roster.length - myOpen.length - added;
+      const addedY: Record<string, number> = {};
       const candidates = pool
         .filter((p) => p.position !== 'G' && !mine.has(p.id) && !isImportDE(p) && (inSeason ? !p.contract : true))
         .filter((p) => !p.tryout || hash01(`tryout-ki:${p.id}:${mondayOf(w.date)}`) < AGENTS.TRYOUT_AI_NOTICE)
@@ -296,15 +314,18 @@ function aiRound(world: World): World {
       for (const { p } of candidates) {
         if (yNeed.open <= 0 || space <= 0 || tries-- <= 0) break;
         if (!fillsNeed(p, yNeed, forSeason, nation)) continue;
+        // B-12: Obergrenze der Positionsgruppe (Zugänge dieser Runde zählen mit)
+        if (groupRoom(group(p.position) as 'F' | 'D', count(group(p.position) as 'F' | 'D') + (addedY[group(p.position)] ?? 0)) <= 0) continue;
         let terms = standardTerms(w, p, club, factor * (0.97 + hash01(`bieten:${club.id}:${p.id}`) * 0.06), gd);
         if (inSeason) terms = { ...terms, years: 1 };
+        terms = startOf(p, terms);
         const cost = contractCost(terms) + Math.round(feeFor(w, p, club.id, forSeason) / Math.max(1, terms.years));
         if (cost > budget || cost > maxContract) { probe({ kind: 'offer', club: club.id, option: 'Zielbestand jung', chosen: false, cost, reason: cost > budget ? 'Budget' : 'über Einzelvertrag' }); continue; }
         const res = submitOffer(w, p.id, club.id, terms);
-        probe({ kind: 'offer', club: club.id, option: 'Zielbestand jung', chosen: res.response.kind === 'interested' || res.response.kind === 'accepted', cost, reason: res.response.kind, ref: p.id });
+        probe({ kind: 'offer', club: club.id, option: 'Zielbestand jung', chosen: res.response.kind === 'interested' || res.response.kind === 'accepted', cost, reason: offerReason(res.response, p, inSeason), ref: p.id });
         if (res.response.kind === 'interested' || res.response.kind === 'accepted') {
           w = res.world;
-          budget -= cost; added++; space--;
+          budget -= cost; added++; space--; addedY[group(p.position)] = (addedY[group(p.position)] ?? 0) + 1;
           yNeed = afterSigning(p, yNeed, forSeason, nation);
           if (p.contract && isHuman(clubOf(w, p.contract.clubId)) && res.response.kind === 'interested') {
             w = { ...w, market: marketNews(w.market, { date: w.date, text: `${club.name} bietet für euren Spieler ${p.firstName} ${p.lastName}.`, kind: 'offer', mine: true, topic: 'market.bid' }) };

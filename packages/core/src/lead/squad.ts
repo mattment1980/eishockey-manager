@@ -101,8 +101,13 @@ export const payFactor = (g: Guide, ownKey = false) => 1 + SALARY_MARKET.BID_MAX
 export function squadTarget(g: Guide): Record<'F' | 'D' | 'G', number> {
   if (g.depth === 0) return { ...AI_MONEY.CUT_KEEP };
   const x = SQUAD.DEPTH_EXTRA[g.depth];
-  return { F: TARGET.F + x, D: TARGET.D + x, G: TARGET.G };
+  // B-12: Soll höchstens bis zur Obergrenze je Positionsgruppe (GROUP_MAX)
+  const within = (k: 'F' | 'D' | 'G', v: number) => Math.min(AI_MONEY.GROUP_MAX[k], Math.max(AI_MONEY.CUT_KEEP[k], v));
+  return { F: within('F', TARGET.F + x), D: within('D', TARGET.D + x), G: within('G', TARGET.G) };
 }
+
+/** B-12: Wie viele Spieler einer Positionsgruppe die KI noch aufnehmen darf (Obergrenze GROUP_MAX; `have` = Bestand der Gruppe) */
+export const groupRoom = (g: 'F' | 'D' | 'G', have: number) => Math.max(0, AI_MONEY.GROUP_MAX[g] - have);
 
 /** Laufzeit nach Zeithorizont und Absicherung (statt fester Altersregel und Reserve) */
 export function contractYears(world: World, p: Player, clubId: string, g: Guide): number {

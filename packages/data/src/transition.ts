@@ -1,7 +1,7 @@
 import type { World, Player, News, Position } from '@ehm/schema';
 import { makeContract, EMPTY_MARKET } from '@ehm/schema';
 import {
-  K18, k18, Rng, overall, toDisplay, ageOn, beginSeason, seedChemistry, refreshLineup, standardTerms, contractCost, TARGET, dedupeRosterFaces, PROMOTION, regionOf, restructureFailures, DEBT, AI_MONEY, FREE_AGENTS, releasePlayer, releaseFee, fansChange, MARKET_VALUE, recordDeal, CONFIG, marketSalary, archiveSeason, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium, clubOf, YOUTH, payrollOf, payFactorOf, monthsLeft, nextSeasonOutlook, payrollFor, creditLineOf, relegationRelease, forcedReleaseFee, summerSwapRelease, contractedTo, contractSquadOf,
+  K18, k18, Rng, groupRoom, overall, toDisplay, ageOn, beginSeason, seedChemistry, refreshLineup, standardTerms, contractCost, TARGET, dedupeRosterFaces, PROMOTION, regionOf, restructureFailures, DEBT, AI_MONEY, FREE_AGENTS, releasePlayer, releaseFee, fansChange, MARKET_VALUE, recordDeal, CONFIG, marketSalary, archiveSeason, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium, clubOf, YOUTH, payrollOf, payFactorOf, monthsLeft, nextSeasonOutlook, payrollFor, creditLineOf, relegationRelease, forcedReleaseFee, summerSwapRelease, contractedTo, contractSquadOf,
 } from '@ehm/core';
 import type { Club, League } from '@ehm/schema';
 import { NEWCOMER_CITIES, NEWCOMER_COLORS, NEWCOMER_NICKS, REAL_COMBOS, STRONG_IMPORTS, FRESH_LEVELS } from './leagueSystem.ts';
@@ -597,6 +597,8 @@ function summerUpgrades(world: World, club: Club, rules: ReturnType<typeof rules
     const limit = Math.min(room, frame * AI_MONEY.MAX_CONTRACT_SHARE);
     const cands = w.players
       .filter((p) => !p.contract && !p.nextContract && !p.youth && (!isImport(p) || imports < rules.importSlotsRoster) && overall(p) >= weakest(group(p.position)) + AI_MONEY.UPGRADE_MARGIN)
+      // B-12: Obergrenze der Positionsgruppe (beim Tausch bleibt die Gruppe gleich groß)
+      .filter((p) => full || groupRoom(group(p.position), roster.filter((x) => group(x.position) === group(p.position)).length) > 0)
       .map((p) => ({ p, terms: standardTerms(w, p, club, 1) }))
       .filter((x) => contractCost(x.terms) <= limit)
       .sort((a, b) => overall(b.p) - overall(a.p));

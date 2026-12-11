@@ -50,6 +50,8 @@ export const TermsSchema = z.object({
   bonus: BonusSchema,
   clauses: ClausesSchema,
   promises: z.array(PromiseTypeSchema),
+  /** B-12 (Matthias 11.12.2026): Vorvertrag mit einem Vereinslosen – gilt erst ab der nächsten Saison statt sofort (Entscheidung des Vereins) */
+  fromNext: z.boolean().optional(),
 });
 export type Terms = z.infer<typeof TermsSchema>;
 
