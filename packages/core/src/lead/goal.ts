@@ -4,12 +4,8 @@
  * gilt für Sportnote, monatliches Vertrauen, Planungsnote und Aufträge. Rang aus der stärksten Aufstellung, die der Kader hergibt,
  * nicht aus der eingestellten (Manager kann das Ziel nicht über die Aufstellung steuern). Gleich für KI und Manager.
  */
-import type { Club, Player, World } from '@ehm/schema';
-import { autoMatchplan, teamStrength } from '../lineup.ts';
-import { slotsOption } from '../lineupRules.ts';
-import { ruleStrength } from '../planStrength.ts';
-import { homeNation, rulesOf } from '../leagues.ts';
-import { squadOf } from '../update.ts';
+import type { Club, World } from '@ehm/schema';
+import { bestStrength } from '../planStrength.ts';
 import { isHuman } from '../managers.ts';
 import { estimate } from './knowledge.ts';
 import { addNews, myNews } from '../news.ts';
@@ -18,24 +14,6 @@ const GOAL_TEXT: Record<Goal, string> = { survival: 'Klassenerhalt', prePlayoffs
 
 const ORDER = ['survival', 'prePlayoffs', 'quarterfinal', 'semifinal', 'title'] as const;
 export type Goal = (typeof ORDER)[number];
-
-/** Stärke der bestmöglichen Aufstellung eines Vereins */
-export function bestStrength(world: World, clubId: string, byId?: Map<string, Player>): number {
-  // K-18 Stufe 2: Förderspieler zählen für das Saisonziel weder beim Stammverein noch beim Partner
-  const roster = squadOf(world, clubId).filter((p) => !p.loan);
-  if (!roster.length) return 0;
-  const map = byId ?? new Map(roster.map((p) => [p.id, p]));
-  try {
-    const slots = slotsOption(world, clubId, roster);
-    const plan = autoMatchplan(roster, { countryCode: homeNation(world, clubId), importSlotsGame: rulesOf(world, clubId).importSlotsGame, slots });
-    // K-18 1l/N10: mit Pflichtplätzen zählt die Aufstellung, die wirklich aufläuft (Platzhalter bzw. drei Reihen mit Abschlag)
-    return slots ? ruleStrength(world, clubId, plan, roster, map) : teamStrength(plan, map);
-  } catch {
-    // Kader zu klein für eine vollständige Aufstellung (Sommerpause): eingestellte Aufstellung, sonst 0
-    const plan = world.clubs.find((c) => c.id === clubId)?.matchplan;
-    try { return plan ? teamStrength(plan, map) : 0; } catch { return 0; }
-  }
-}
 
 /** Saisonziel aus dem Rang in der eigenen Liga */
 export const goalOfRank = (rank: number): Goal => (rank <= 2 ? 'title' : rank <= 4 ? 'semifinal' : rank <= 6 ? 'quarterfinal' : rank <= 10 ? 'prePlayoffs' : 'survival');

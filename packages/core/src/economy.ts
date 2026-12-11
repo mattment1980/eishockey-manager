@@ -34,6 +34,9 @@ import { FACILITY_LABEL } from './venue/layout.ts';
 import { ROOMS } from './config/venue.ts';
 import { updateClub, clubOf, contractedTo } from './update.ts';
 import { seasonPriceStep } from './stadium/pricing.ts';
+import { leaguesOfLevel, levels } from './leagues.ts';
+import { seasonEndDebt } from './forecast.ts';
+import { createCompetition, prepareNextDay } from './competition.ts';
 
 export { E, DEBT, MARKET_VALUE, BACKER, INVEST, AI_MONEY };
 
@@ -355,3 +358,9 @@ export function evaluateSeason(world: World): World {
   return out;
 }
 
+/** Neue Saison anlegen: Spielplan, Finanzplanung, erste Spiele. */
+export function beginSeason(world: World, seed: number): World {
+  const competitions = levels(world).filter((lv) => leaguesOfLevel(world, lv).some((l) => l.playable) && world.clubs.some((c) => leaguesOfLevel(world, lv).some((l) => l.id === c.leagueId))).map((lv) => createCompetition(world, lv, seed));
+  const w = { ...world, date: `${world.season}-08-01`, competitions };
+  return prepareNextDay(beginSeasonFinances(seasonEndDebt(w, w.season)));
+}

@@ -12,8 +12,8 @@ import type { Club, Contract, Perks, Player, Terms, World } from '@ehm/schema';
 import { PERK_COST, group, isImportDE, roleIdx } from './labels.ts';
 import { CAP_WISH, SALARY, ROLE_SHARE, ROLE_SLOTS, UTILITY, HOMEGROWN_DISCOUNT, SALARY_MARKET } from '../config/market.ts';
 import { FINE } from '../config/lead.ts';
-import { bestStrength } from '../lead/goal.ts';
 import { abroadPrice, askingOf, familyOf, priceAt } from './segments.ts';
+import { bestStrength } from '../planStrength.ts';
 
 /** Gehaltsvorstellung (Jahresgehalt) */
 /**

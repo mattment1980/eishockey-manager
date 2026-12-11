@@ -9,6 +9,8 @@ import { checkPlan, type CheckContext, type CheckRules, type RuleCheck } from '.
 import { homeNation, rulesOf, type Rules } from './leagues.ts';
 import { belowYouthLicence } from './youthStandard.ts';
 import { clubOf, squadOf } from './update.ts';
+import type { Club } from '@ehm/schema';
+import { SQUAD } from './config/lead.ts';
 
 /** Regeln und Zusammenhang der Prüfung für einen Verein (Saison = laufende Saison der Welt) */
 export function ruleContext(world: World, clubId: string, roster: Player[] = squadOf(world, clubId)): { rules: Rules; ctx: CheckContext } {
@@ -43,4 +45,13 @@ export function coverCheck(world: World, clubId: string, roster?: Player[]): { r
 export function lineupOptions(world: World, clubId: string, roster?: Player[]): Pick<LineupOptions, 'countryCode' | 'importSlotsGame' | 'slots'> {
   const { rules, ctx } = ruleContext(world, clubId, roster);
   return { countryCode: ctx.nation, importSlotsGame: rules.importSlotsGame, slots: rules.young ? { young: rules.young, season: ctx.season, noCount: ctx.noCount } : undefined };
+}
+
+/** E28: Option für die Aufstellung des KI-Trainers nach der Leitlinie Zeithorizont (null = kein Vorsprung) */
+export function youngOption(world: World, club: Club): { born: string; bonus: number } | undefined {
+  if (!club.lead || club.controller.type !== 'ai') return undefined;
+  const bonus = SQUAD.YOUNG_BONUS[club.lead.guide.horizon] ?? 0;
+  // Es zählt der Jahrgang: Saisonalter bis YOUNG_AGE (K-18 3b)
+  const born = `${world.season - SQUAD.YOUNG_AGE - 1}-12-31`;
+  return bonus ? { born, bonus } : undefined;
 }

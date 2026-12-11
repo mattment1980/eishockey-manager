@@ -54,5 +54,8 @@ Langsamste Testdateien (11.12.): `k18stufe2` 24 s, `leagues` 21 s, `summer` 19 s
 | nach Gruppe e (`events.ts` geteilt, Register ausdrücklich) | 10 | 9 | 0 | 14 |
 | nach Gruppe f (`stadium/planning.ts` geteilt, toter Code weg) | 10 | 9 | 0 | 14 |
 | nach Gruppe g (Event-Übersetzer aufgeteilt) | 7 | 6 | 0 | 14 |
+| nach Gruppe h (einzelne Funktionen, `startWeek` gelöscht) | **0** | 0 | 0 | 14 |
 
 **Entscheidung Matthias 11.12.2026 (Schritt 8, Würfeltabelle):** `configHash` ist wie `engineStand` und `commit` ein Stempel und darf sich ändern (Prüfsumme über das ganze `CONFIG`; schon durch Block 0/A und Gruppe c verändert, ohne Engine-Bezug). Gleich bleiben müssen `levels` (Koeffizienten und Verteilungen), `spieleJeLiga`, `welten`, `start`, `tag`.
+
+**Entscheidung Matthias 11.12.2026 (Schritt 6, Regel 5):** Importe innerhalb von `content/` sind frei (z. B. `group` in `content/magazine/format.ts` setzt Textbausteine zusammen); aus dem übrigen `core` importiert `content/` nur Typen.

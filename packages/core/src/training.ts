@@ -4,14 +4,13 @@ import { overall, toDisplay, ageOn } from './ratings.ts';
 import { addDays, daysBetween, hash01 } from './calendar.ts';
 import { pairKey, CHEM_START } from './chemistry.ts';
 import { mergeTable, clubOf, squadOf } from './update.ts';
-import { trainingInjuries, healInjuries, coverInjuries } from './injuries.ts';
+import { trainingInjuries } from './injuries.ts';
 import { familiarityKeys, familiarityValue, learningRate, trainFamiliarity, teamFamiliarity } from './familiarity.ts';
 import { isDefenseman } from './positions.ts';
 import { gameDatesInWeek, unitsDropped } from './week.ts';
 import { clamp } from './rng.ts';
 import { isHuman } from './managers.ts';
 import { TRAIN } from './config/training.ts';
-import { runWeekEvents } from './eventWeek.ts';
 
 /**
  * Training (Meilenstein 8, Konzept „training“):
@@ -346,11 +345,4 @@ export function weekStatus(world: World, clubId: string): WeekStatus | null {
   const fixtures = fixturesOfClub(world, clubId).filter((f) => f.date >= start && f.date < end);
   const started = (club.training.week?.start ?? '') >= start;
   return { start, fixtures, started, needsStart: !started && fixtures.some((f) => !f.result) };
-}
-
-/** Woche starten: Training aller Vereine bis zur Woche des nächsten Spieltags */
-export function startWeek(world: World): World {
-  const date = nextMatchDate(world);
-  // Ausfälle erst nach den Ereignissen der Woche ersetzen; die Aufstellung des Managers fragt die Oberfläche vor dem Anpfiff ab (S-11/S-12)
-  return date ? coverInjuries(runWeekEvents(healInjuries(runTraining(world, date), date), date), date, { human: false }) : world;
 }

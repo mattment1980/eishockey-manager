@@ -56,7 +56,7 @@ Stand: 27.11.2026
 
 ## Ablauf
 
-1. **Wochenstart (`startWeek`):**
+1. **Wochenstart (Tagesablauf `matchday.ts`, `runWeekEvents` in `eventWeek.ts`):**
    - Das Training läuft mit 3 Einheiten minus der Zahl der Termine.
    - Danach werden die Termine ausgewertet (`runWeekEvents`).
    - Mit etwas Glück kommt ein Zufallsereignis: frühestens 12 Tage nach dem letzten, sicher nach 24 Tagen, dazwischen mit 40 % je Woche.

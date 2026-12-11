@@ -2,10 +2,8 @@ import type { World, Competition, Fixture, Series, Stage } from '@ehm/schema';
 import { Rng } from './rng.ts';
 import { roundRobinSchedule } from './season.ts';
 import { addDays, onOrAfter } from './calendar.ts';
-import { beginSeasonFinances } from './economy.ts';
 import { regularTableOf } from './standings.ts';
-import { groupsOf, leaguesOfLevel, levels, setComp } from './leagues.ts';
-import { seasonEndDebt } from './forecast.ts';
+import { groupsOf, leaguesOfLevel, setComp } from './leagues.ts';
 
 /**
  * Wettbewerb nach Ligaformat: Spielplan, Hauptrunde → Pre-Playoffs → Playoffs (mit Neusetzen)
@@ -231,13 +229,6 @@ function firstPlayoffRound(world: World, comp: Competition, ids: string[], table
   const fixed = pairs.map(([a, b]) => (per[0].indexOf(a) <= per[1].indexOf(b) ? [a, b] : [b, a]) as [string, string]);
   const name = fixed.length === 8 ? 'Achtelfinale' : ROUND_NAMES[fixed.length * 2] ?? 'Playoffs';
   fixed.forEach(([h, l], i) => comp.series.push(makeSeries(`${comp.leagueId}-po2-${i + 1}`, 'playoffs', name, 2, fixed.length === 8 ? fmt.crossFirstBestOf : fmt.playoffBestOf, h, l)));
-}
-
-/** Neue Saison anlegen: Spielplan, Finanzplanung, erste Spiele. */
-export function beginSeason(world: World, seed: number): World {
-  const competitions = levels(world).filter((lv) => leaguesOfLevel(world, lv).some((l) => l.playable) && world.clubs.some((c) => leaguesOfLevel(world, lv).some((l) => l.id === c.leagueId))).map((lv) => createCompetition(world, lv, seed));
-  const w = { ...world, date: `${world.season}-08-01`, competitions };
-  return prepareNextDay(beginSeasonFinances(seasonEndDebt(w, w.season)));
 }
 
 /** Anzeigename einer Spielphase (Pre-Playoffs und Playdowns behalten ihren Namen, T-17) */

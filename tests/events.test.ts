@@ -22,7 +22,9 @@ describe('Events', () => {
     const me = w.clubs[0].id;
     w = { ...w, clubs: w.clubs.map((c) => (c.id === me ? { ...c, controller: { type: 'human' as const }, events: { ...c.events, plan: [{ id: 'teamabend' }, { id: 'spielDerSaison' }] } } : c)) };
     const before = w.players.filter((p) => p.contract?.clubId === me).reduce((s, p) => s + p.condition.morale, 0);
-    w = core.startWeek(w);
+    // Woche wie im Tagesablauf: Training, Heilen, Wochen-Events, Ausfälle decken (P-10 C: früher startWeek)
+    const date = core.nextMatchDate(w)!;
+    w = core.coverInjuries(core.runWeekEvents(core.healInjuries(core.runTraining(w, date), date), date), date, { human: false });
     const club = w.clubs.find((c) => c.id === me)!;
     expect(club.training.week!.units).toHaveLength(1);
     expect(club.events.plan).toHaveLength(0);

@@ -1,5 +1,4 @@
 /** Markt: Verfügbarkeit, Angebote, Verhandlungsstand, Unterschrift */
-import { youngOption } from '../lead/squad.ts';
 import { playerIndex, clubOf, squadOf, contractedTo } from '../update.ts';
 import { fmtNum, seasonLabel } from '../format.ts';
 import { feeDue, bookFee } from './trainingFee.ts';
@@ -7,7 +6,7 @@ import { compOf, rulesOf, rulesOfFor } from '../leagues.ts';
 import { addDays, daysBetween, formatDate, hash01 } from '../calendar.ts';
 import { autoMatchplan } from '../lineup.ts';
 import { coverPlan } from '../injuries.ts';
-import { coverCheck, slotsOption } from '../lineupRules.ts';
+import { coverCheck, slotsOption, youngOption } from '../lineupRules.ts';
 import { isHuman, humanClubIds } from '../managers.ts';
 import { NEWS_MAX } from '../news.ts';
 import { YOUNG } from '../config/young.ts';

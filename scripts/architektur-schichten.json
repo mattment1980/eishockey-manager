@@ -23,11 +23,5 @@
     "club": ["market/ai.ts", "market/release.ts", "stadium/pricing.ts", "agents.ts", "director.ts", "rescue.ts", "restructuring.ts", "business/ai.ts", "business/surplus.ts", "venue/ai.ts", "lead/escalation.ts", "lead/invest.ts", "lead/points.ts", "lead/view.ts"],
     "flow": ["matchday.ts", "commands.ts", "decisions.ts", "testGames.ts", "economy.ts", "eventWeek.ts"]
   },
-  "umzuege": {
-    "competition.ts|beginSeason": "flow",
-    "lead/goal.ts|bestStrength": "lineup",
-    "lead/squad.ts|youngOption": "lineup",
-    "fans.ts|fansChange": "arena",
-    "training.ts|startWeek": "weg"
-  }
+  "umzuege": {}
 }

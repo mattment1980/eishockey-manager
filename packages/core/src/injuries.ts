@@ -1,4 +1,3 @@
-import { youngOption } from './lead/squad.ts';
 import { equipmentInjury } from './business/effects.ts';
 import type { World, Player, Injury, InjuryKind, Matchplan, Fixture, News, NewsTopic, Club, Position } from '@ehm/schema';
 import { amplified, roomAmp } from './venue/effects.ts';
@@ -8,7 +7,7 @@ import { addDays, daysBetween, hash01, formatDate } from './calendar.ts';
 import { overall, ageOn } from './ratings.ts';
 import { autoMatchplan, sanitizePlan, slotPick, isImport, F_SLOTS, D_SLOTS } from './lineup.ts';
 import { checkPlan, type CheckContext, type CheckRules } from './u23.ts';
-import { coverCheck, slotsOption } from './lineupRules.ts';
+import { coverCheck, slotsOption, youngOption } from './lineupRules.ts';
 import { staffLevel } from './staff.ts';
 import { groupOf, posGroup } from './positions.ts';
 import { clamp } from './rng.ts';

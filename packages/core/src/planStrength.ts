@@ -11,6 +11,9 @@ import { belowYouthLicence, fillStrength } from './youthStandard.ts';
 import { threeLinesCost } from './u23.ts';
 import { levelOfClub } from './leagues.ts';
 import { clubOf, squadOf } from './update.ts';
+import { autoMatchplan } from './lineup.ts';
+import { slotsOption } from './lineupRules.ts';
+import { homeNation, rulesOf } from './leagues.ts';
 
 /** Aufstellung nach der Regel (ohne Ausfälle): Plan und die Spieler dazu (Kader plus Platzhalter) */
 export function ruleLineup(world: World, clubId: string, plan: Matchplan, roster: Player[] = squadOf(world, clubId)): { plan: Matchplan; players: Player[] } {
@@ -31,4 +34,22 @@ export function ruleStrength(world: World, clubId: string, plan: Matchplan, rost
   const map = r.players === roster && byId ? byId : new Map(r.players.map((p) => [p.id, p]));
   // Abschlag in Anzeigepunkten → intern (× 10)
   return teamStrength(r.plan, map) - threeLinesCost(r.plan, levelOfClub(world, clubId)) * 10;
+}
+
+/** Stärke der bestmöglichen Aufstellung eines Vereins */
+export function bestStrength(world: World, clubId: string, byId?: Map<string, Player>): number {
+  // K-18 Stufe 2: Förderspieler zählen für das Saisonziel weder beim Stammverein noch beim Partner
+  const roster = squadOf(world, clubId).filter((p) => !p.loan);
+  if (!roster.length) return 0;
+  const map = byId ?? new Map(roster.map((p) => [p.id, p]));
+  try {
+    const slots = slotsOption(world, clubId, roster);
+    const plan = autoMatchplan(roster, { countryCode: homeNation(world, clubId), importSlotsGame: rulesOf(world, clubId).importSlotsGame, slots });
+    // K-18 1l/N10: mit Pflichtplätzen zählt die Aufstellung, die wirklich aufläuft (Platzhalter bzw. drei Reihen mit Abschlag)
+    return slots ? ruleStrength(world, clubId, plan, roster, map) : teamStrength(plan, map);
+  } catch {
+    // Kader zu klein für eine vollständige Aufstellung (Sommerpause): eingestellte Aufstellung, sonst 0
+    const plan = world.clubs.find((c) => c.id === clubId)?.matchplan;
+    try { return plan ? teamStrength(plan, map) : 0; } catch { return 0; }
+  }
 }

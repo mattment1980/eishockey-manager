@@ -133,11 +133,3 @@ export function longOut(world: World, roster: Player[], group: (p: Player) => 'F
 /** Spielraum für einen Antrag: erwarteter Fall darf in den Korridor greifen, nie unter die Untergrenze (E29a) */
 export const requestRoom = (club: Club, outlook: number) => (club.lead && club.lead.stage === 0 ? Math.max(0, outlook - club.lead.lower) : 0);
 
-/** E28: Option für die Aufstellung des KI-Trainers nach der Leitlinie Zeithorizont (null = kein Vorsprung) */
-export function youngOption(world: World, club: Club): { born: string; bonus: number } | undefined {
-  if (!club.lead || club.controller.type !== 'ai') return undefined;
-  const bonus = SQUAD.YOUNG_BONUS[club.lead.guide.horizon] ?? 0;
-  // Es zählt der Jahrgang: Saisonalter bis YOUNG_AGE (K-18 3b)
-  const born = `${world.season - SQUAD.YOUNG_AGE - 1}-12-31`;
-  return bonus ? { born, bonus } : undefined;
-}
