@@ -59,13 +59,16 @@ describe('Ausbildungsentschädigung (5a/5b)', () => {
     expect(feeAmount(p, base.season, 2)).toBe(K18.FEE_TABLE[1][2] * K18.FEE_LEVEL[2]);
     expect(feeAmount(p, base.season, 3)).toBeLessThan(feeAmount(p, base.season, 2));
   });
-  it('fällig nur für Eigengewächse unter Vertrag beim Ausbildungsverein, bis U23, nicht für den Ausbildungsverein selbst', () => {
+  it('fällig für Eigengewächse beim ersten Wechsel weg vom Ausbildungsverein (unter Vertrag oder vereinslos), bis U23, nicht für den Ausbildungsverein selbst', () => {
     const { world: w, p } = homegrown(base, home.id, base.season - 20, 11);
     expect(feeDue(w, p, other.id)).toEqual({ amount: K18.FEE_TABLE[1][2], to: home.id });
     expect(feeFor(w, p, third.id)).toBe(K18.FEE_TABLE[1][2] * K18.FEE_LEVEL[3]);
     expect(feeDue(w, p, home.id)).toBeNull();
-    // vereinslos (nicht verlängert): frei
-    expect(feeDue(w, { ...p, contract: null }, other.id)).toBeNull();
+    // O-38 (E2): vereinslos nach dem Ausbildungsverein – ebenfalls fällig (erster Wechsel); war der letzte Verein ein anderer: frei
+    expect(feeDue(w, { ...p, contract: null }, other.id)).toEqual({ amount: K18.FEE_TABLE[1][2], to: home.id });
+    const career = (clubId: string) => [{ season: base.season - 1, leagueId: 'x', regular: { clubId, gp: 10, g: 0, a: 0, pim: 0, pm: 0, sog: 0, toi: 0, gs: 0, sa: 0, ga: 0, w: 0, so: 0 }, post: null }] as never;
+    expect(feeDue(w, { ...p, contract: null, career: career(home.id) }, other.id)).not.toBeNull();
+    expect(feeDue(w, { ...p, contract: null, career: career(second.id) }, other.id)).toBeNull();
     // schon einmal gewechselt: Vertrag bei einem dritten Verein bzw. Entschädigung schon gezahlt
     expect(feeDue(w, { ...p, contract: { ...p.contract!, clubId: second.id } }, other.id)).toBeNull();
     expect(feeDue(w, { ...p, feePaid: 10_000 }, other.id)).toBeNull();

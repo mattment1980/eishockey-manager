@@ -1,9 +1,10 @@
 /**
  * Ausbildungsentschädigung für Vertragsspieler (K-18 Stufe 2, Entscheidungen 5a/5b, Befund B5). Blattdatei des Markts.
- * Fällig, wenn ein anderer Verein ein Eigengewächs verpflichtet, das beim Ausbildungsverein unter Vertrag steht – einmalig beim
- * ersten Wechsel, bis U23 (Saisonalter in der ersten Saison des neuen Vertrags). Vereinslose kosten nichts: Verlängert der
- * Ausbildungsverein nicht, ist der Spieler ab dem Saisonwechsel frei. Ein Vorvertrag im letzten Vertragsjahr löst die Entschädigung aus
- * (der Spieler steht noch unter Vertrag). Jugendspieler ohne Vertrag laufen weiter über `youthPoach.ts` (`trainingFee`).
+ * Fällig, wenn ein anderer Verein ein Eigengewächs verpflichtet – einmalig beim ersten Wechsel weg vom Ausbildungsverein, bis U23
+ * (Saisonalter in der ersten Saison des neuen Vertrags). O-38 (E2, Matthias 11.12.2026): auch für vereinslose Eigengewächse, deren
+ * letzter Verein der Ausbildungsverein war (wie die Ausbildungsentschädigung im Fußball); wen der Verein schon beim Jahrgang nicht
+ * übernommen hat, der trägt keinen Ausbildungsverein mehr (`releaseYouth`) und kostet nichts. Jugendspieler ohne Vertrag laufen
+ * weiter über `youthPoach.ts` (`trainingFee`).
  * Stellschrauben `config/k18.ts` (`FEE_*`), Schalter `K18.FEE`.
  */
 import type { Player, World } from '@ehm/schema';
@@ -24,17 +25,34 @@ export function feeAmount(p: Player, forSeason: number, level: number): number {
 
 /** Entschädigung, die `clubId` für einen Vertrag ab `forSeason` zahlen müsste: Betrag und Empfänger – oder null, wenn keine anfällt */
 export function feeDue(world: World, p: Player, clubId: string, forSeason: number = world.season): { amount: number; to: string } | null {
-  if (!k18('FEE') || !p.contract || p.youth || p.feePaid) return null;
+  if (!k18('FEE') || p.youth || p.feePaid) return null;
   const home = p.youthClub;
-  if (!home || !contractedTo(p, home) || clubId === home) return null;
+  if (!home || clubId === home) return null;
+  // unter Vertrag: nur beim Ausbildungsverein; vereinslos: nur, wenn der letzte Verein der Ausbildungsverein war (erster Wechsel)
+  if (p.contract ? !contractedTo(p, home) : (lastClubOf(p) ?? home) !== home) return null;
   if (seasonAge(p, forSeason) > K18.AGE_U23) return null;
   const level = forSeason > world.season ? nextLeagueOf(world, clubId).level : levelOfClub(world, clubId);
   const amount = feeAmount(p, forSeason, level);
   return amount > 0 ? { amount, to: home } : null;
 }
 
+/** Letzter Verein laut Karriere (Hauptrunde bzw. Playoffs der jüngsten Saison); null, wenn der Spieler noch nie gespielt hat */
+function lastClubOf(p: Player): string | null {
+  const c = [...(p.career ?? [])].sort((a, b) => b.season - a.season)[0];
+  return c ? (c.post?.clubId ?? c.regular?.clubId ?? null) : null;
+}
+
 /** Betrag allein (0 = keine Entschädigung) – für Anzeige und Bewertung */
 export const feeFor = (world: World, p: Player, clubId: string, forSeason: number = world.season): number => feeDue(world, p, clubId, forSeason)?.amount ?? 0;
+
+/** O-38: Entschädigung bei einer direkten Verpflichtung außerhalb der Angebote (Auffüllen im Sommer) buchen und vermerken */
+export function chargeFee(world: World, playerId: string, clubId: string, forSeason: number): World {
+  const p = world.players.find((x) => x.id === playerId);
+  const due = p ? feeDue(world, p, clubId, forSeason) : null;
+  if (!due) return world;
+  const w = bookFee(world, clubId, due);
+  return { ...w, players: w.players.map((x) => (x.id === playerId ? { ...x, feePaid: due.amount } : x)) };
+}
 
 /** Entschädigung beim Abschluss buchen (zahlender Verein und Ausbildungsverein, Posten Nachwuchs) */
 export function bookFee(world: World, clubId: string, due: { amount: number; to: string }): World {

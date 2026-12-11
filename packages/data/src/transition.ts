@@ -8,7 +8,7 @@ import { NEWCOMER_CITIES, NEWCOMER_COLORS, NEWCOMER_NICKS, REAL_COMBOS, STRONG_I
 import { namesInUse, WorldGenerator, ensureStaff, fitClubsToMoney } from './generator.ts';
 import { IMPORT_ORIGINS } from './names.ts';
 import { newcomerAcademy } from './academy.ts';
-import { posGroup, youthFundSettlement } from '@ehm/core';
+import { posGroup, youthFundSettlement, chargeFee } from '@ehm/core';
 import { isHuman, humanClubIds, aiRoomsOnLeagueChange, newcomerLead } from '@ehm/core';
 const P09B2 = () => true;
 const P09B3 = () => true;
@@ -371,6 +371,7 @@ function fillRosters(t: Transition, w0: World, stage: 'pre' | 'post' = 'pre'): W
           const pick = free[Math.min(free.length - 1, rng.int(0, 2))];
           const terms = standardTerms(w, pick, club, 1);
           const contract = makeContract({ clubId: club.id, salary: terms.salary, untilSeason: next + terms.years - 1, role: terms.role, perks: terms.perks, clauses: terms.clauses, fromSeason: next });
+          w = chargeFee(w, pick.id, club.id, next);
           w = updatePlayer(w, pick.id, (p) => ({ ...p, contract }));
           w = { ...w, market: recordDeal(w, w.market, pick, terms.salary) };
         }
@@ -616,6 +617,7 @@ function summerUpgrades(world: World, club: Club, rules: ReturnType<typeof rules
       w = summerSwapRelease(w, club.id, out.id);
     }
     const contract = makeContract({ clubId: club.id, salary: terms.salary, untilSeason: next + terms.years - 1, role: terms.role, perks: terms.perks, clauses: terms.clauses, fromSeason: next });
+    w = chargeFee(w, pick.id, club.id, next);
     w = updatePlayer(w, pick.id, (p) => ({ ...p, contract }));
   }
   return w;

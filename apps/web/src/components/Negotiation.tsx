@@ -71,7 +71,7 @@ export function Negotiation({ player, onClose }: { player: Player; onClose: () =
     <Sheet onClose={onClose} label="Vertragsangebot">
         <div className="muted small">{own ? 'Vertragsverlängerung' : 'Vertragsangebot'} · gültig ab {av.ok ? `${av.forSeason}/${String(av.forSeason + 1).slice(2)}${av.immediate ? ' (sofort)' : ''}` : '–'}</div>
         {homegrownDiscount(world, player, club.id) > 0 && <div className="small win" data-tip="Eigengewächse bleiben gern beim Ausbildungsverein und kommen beim Gehalt entgegen – solange sie hier noch nicht an die Grenze der Liga stoßen">Eigengewächs – hält zum Verein und kommt beim Gehalt entgegen</div>}
-        {av.ok && feeFor(world, player, club.id, av.forSeason) > 0 && <div className="small" data-tip="Eigengewächs unter Vertrag bei seinem Ausbildungsverein: Beim ersten Wechsel bis U23 bekommt der Ausbildungsverein eine feste Entschädigung – fällig bei der Unterschrift">Ausbildungsentschädigung an {clubOf(world, player.youthClub)?.name ?? 'den Ausbildungsverein'}: <b>{euro(feeFor(world, player, club.id, av.forSeason))}</b></div>}
+        {av.ok && feeFor(world, player, club.id, av.forSeason) > 0 && <div className="small" data-tip="Eigengewächs: Beim ersten Wechsel weg vom Ausbildungsverein bis U23 bekommt der Ausbildungsverein eine feste Entschädigung – auch wenn der Spieler vereinslos ist; fällig bei der Unterschrift">Ausbildungsentschädigung an {clubOf(world, player.youthClub)?.name ?? 'den Ausbildungsverein'}: <b>{euro(feeFor(world, player, club.id, av.forSeason))}</b></div>}
         <h2>{player.firstName} {player.lastName}</h2>
         {!av.ok ? (
           <p className="alert">{player.lastName} {av.reason}.</p>
