@@ -19,6 +19,11 @@ export interface T10Season {
   money: Record<number, Record<string, number>>;
   /** Verletzte Dauerprüfungen (leer = alles in Ordnung) */
   checks: string[];
+  /**
+   * P-21 (A-31): Kennzahlen für den Bestätigungslauf je Ligaebene (Ebene zu Saisonbeginn) – Vereinsmonate in Eskalationsstufe ≥ 1 / ≥ 2
+   * (B-13) und Nachwuchsförderung der abgelaufenen Saison (O-36: Sterne, Auszahlung, Abgabe, Anteil nach Sternen)
+   */
+  p21?: { stage: Record<number, { months: number; ge1: number; ge2: number }>; fund: Record<number, { n: number; stars: number[]; payout: number; levy: number; starPart: number }> };
 }
 
 /** Protokoll für eine neue Saison leeren und einschalten */
@@ -185,6 +190,7 @@ export function t10Report(base: { seed: number; data: unknown[] }[], variants: {
   md.push('## Entscheidungen der KI (je Welt und Saison)', '', '| Art | Option | gewählt | Grund | Anzahl |', '|---|---|---|---|---|');
   for (const key of Object.keys(dec).sort()) { const [a, o, c, r] = key.split('|'); md.push(`| ${a} | ${o} | ${c} | ${r} | ${(dec[key] / all.length).toFixed(2)} |`); }
   md.push('');
+  md.push(...p21Section(all), '');
   for (const v of variants) {
     const vs = seasonsOf(v.runs);
     const vc = vs.flatMap((s) => s.t.checks);
@@ -193,4 +199,52 @@ export function t10Report(base: { seed: number; data: unknown[] }[], variants: {
   }
   const raw = all.flatMap((s) => s.t.raw.map((r) => ({ seed: s.seed, season: s.season, ...r })));
   return { md: md.join('\n'), checks, data: { money, usage, clubsPer, decisions: dec, raw, seasons: all.length } };
+}
+
+/** P-21 (A-31): Kennzahlen der Themen B-12, B-13, O-36, O-37, O-40 für den Bestätigungslauf (Mittel über Welten und Saisons) */
+function p21Section(all: { seed: number; season: number; t: T10Season }[]): string[] {
+  const md = ['## P-21 Kennzahlen (Bestätigungslauf)', ''];
+  const pct = (a: number, b: number) => (b > 0 ? `${Math.round((100 * a) / b)} %` : '–');
+  const k = (v: number) => `${Math.round(v / 1000).toLocaleString('de-DE')}`;
+  const raw = all.flatMap((s) => s.t.raw.map((r) => ({ ...r, seed: s.seed, season: s.season })));
+  const lvs = [1, 2, 3];
+  // B-13: Eskalationsstufe – Anteil der Vereinsmonate (Saison) und Wechsel je Vereinssaison
+  const st: Record<number, { months: number; ge1: number; ge2: number }> = {};
+  for (const s of all) for (const [lv, x] of Object.entries(s.t.p21?.stage ?? {})) { const y = (st[+lv] ??= { months: 0, ge1: 0, ge2: 0 }); y.months += x.months; y.ge1 += x.ge1; y.ge2 += x.ge2; }
+  const trans: Record<number, Map<string, string[]>> = {};
+  for (const r of raw.filter((x) => x.kind === 'stage')) (trans[r.lv] ??= new Map()).set(`${r.seed}:${r.season}:${r.club}`, [...((trans[r.lv] ?? new Map()).get(`${r.seed}:${r.season}:${r.club}`) ?? []), String(r.option)]);
+  const flip = (lv: number) => [...(trans[lv]?.values() ?? [])].filter((o) => o.some((x) => x[0] < x[x.length - 1]) && o.some((x) => x[0] > x[x.length - 1])).length;
+  md.push('**Eskalation (B-13)**', '', '| | Liga 1 | Liga 2 | Liga 3 |', '|---|---|---|---|');
+  md.push(`| Vereinsmonate in Stufe ≥ 1 | ${lvs.map((lv) => pct(st[lv]?.ge1 ?? 0, st[lv]?.months ?? 0)).join(' | ')} |`);
+  md.push(`| Vereinsmonate in Stufe ≥ 2 | ${lvs.map((lv) => pct(st[lv]?.ge2 ?? 0, st[lv]?.months ?? 0)).join(' | ')} |`);
+  md.push(`| Vereinssaisons mit Stufe hoch und runter | ${lvs.map((lv) => String(flip(lv))).join(' | ')} |`, '');
+  // O-36: Nachwuchsförderung
+  const fd: Record<number, { n: number; stars: number[]; payout: number; levy: number; starPart: number }> = {};
+  for (const s of all) for (const [lv, x] of Object.entries(s.t.p21?.fund ?? {})) { const y = (fd[+lv] ??= { n: 0, stars: [0, 0, 0, 0, 0], payout: 0, levy: 0, starPart: 0 }); y.n += x.n; x.stars.forEach((v, i) => (y.stars[i] += v)); y.payout += x.payout; y.levy += x.levy; y.starPart += x.starPart; }
+  md.push('**Nachwuchsförderung (O-36)**', '', '| | Liga 1 | Liga 2 | Liga 3 |', '|---|---|---|---|');
+  md.push(`| Sterne 1/2/3/4/5 (Anteil Vereinssaisons) | ${lvs.map((lv) => (fd[lv] ? fd[lv].stars.map((v) => Math.round((100 * v) / fd[lv].n)).join('/') : '–')).join(' | ')} |`);
+  md.push(`| Auszahlung je Verein (T€) | ${lvs.map((lv) => (fd[lv] ? k(fd[lv].payout / fd[lv].n) : '–')).join(' | ')} |`);
+  md.push(`| Abgabe je Verein (T€) | ${lvs.map((lv) => (fd[lv] ? k(fd[lv].levy / fd[lv].n) : '–')).join(' | ')} |`, '');
+  // O-37: Übernahme aus dem Jahrgang
+  const keep = raw.filter((x) => x.kind === 'keep');
+  md.push('**Übernahme aus dem Jahrgang (O-37, O-40 d)**', '', '| | Liga 1 | Liga 2 | Liga 3 |', '|---|---|---|---|');
+  md.push(`| übernommen / Kandidaten | ${lvs.map((lv) => { const xs = keep.filter((x) => x.lv === lv); return `${xs.filter((x) => x.chosen).length} / ${xs.length}`; }).join(' | ')} |`);
+  for (const why of ['Wert unter Kosten', 'Gruppe voll', 'Höchstzahl']) md.push(`| abgelehnt: ${why} | ${lvs.map((lv) => String(keep.filter((x) => x.lv === lv && !x.chosen && x.reason === why).length)).join(' | ')} |`);
+  md.push(`| abgelehnt: Kader voll | ${lvs.map((lv) => String(keep.filter((x) => x.lv === lv && !x.chosen && String(x.reason ?? '').startsWith('Kader')).length)).join(' | ')} |`, '');
+  // O-40: Kooperation und Förderlizenz
+  const coop = raw.filter((x) => x.kind === 'coop'), loans = raw.filter((x) => x.kind === 'loan' && x.chosen), recalls = raw.filter((x) => x.kind === 'recall' && x.chosen);
+  const pairs = [...new Set(coop.map((x) => String(x.option)))].sort();
+  md.push('**Kooperation (O-40)**', '', '| Ligapaar | angenommen / angeboten |', '|---|---|');
+  for (const pr of pairs) { const xs = coop.filter((x) => x.option === pr); md.push(`| ${pr} | ${xs.filter((x) => x.chosen).length} / ${xs.length} |`); }
+  md.push('', `Förderlizenzen ${loans.length}, Rückrufe ${recalls.length} (${pct(recalls.length, loans.length)}); Zusagen „top“: ${coop.filter((x) => x.chosen && String(x.reason ?? '').includes(' top ')).length}`, '');
+  // B-12: ungültige Angebote
+  // Angebote stehen nur gezählt im Protokoll (Art|Option|gewählt|Grund)
+  let n = 0, bad = 0;
+  for (const s of all) for (const [key, c] of Object.entries(s.t.decisions)) {
+    const [a, , , r] = key.split('|');
+    if (a !== 'offer' || r === 'Budget' || r === 'über Einzelvertrag') continue;
+    n += c; if ((r ?? '').startsWith('invalid')) bad += c;
+  }
+  md.push(`**Angebote (B-12):** ungültig ${pct(bad, n)} von ${Math.round(n / Math.max(1, all.length))} geprüften je Welt und Saison`);
+  return md;
 }

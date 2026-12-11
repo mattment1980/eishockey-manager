@@ -26,4 +26,24 @@ describe('T-10 Stufe 0', () => {
     const m = LAB.moneyOf(s, s.season);
     expect(Object.keys(m).length).toBeGreaterThanOrEqual(0);
   });
+  it('A-31: Bericht mit P-21-Kennzahlen (Eskalation, Förderung, Übernahme, Kooperation, Angebote)', () => {
+    const t10 = {
+      decisions: { 'offer|x|nein|invalid (Kader voll)': 2, 'offer|x|ja|': 98 }, usage: {}, money: {}, checks: [],
+      raw: [
+        { kind: 'stage', club: 'a', option: '0→1', chosen: true, lv: 3 }, { kind: 'stage', club: 'a', option: '1→0', chosen: true, lv: 3 },
+        { kind: 'keep', club: 'a', option: 'F/D', chosen: true, lv: 1 }, { kind: 'keep', club: 'a', option: 'F/D', chosen: false, reason: 'Wert unter Kosten', lv: 1 },
+        { kind: 'coop', club: 'a', option: 'Liga 2→3', chosen: true, reason: '2 ab 8 top 2J', lv: 2 }, { kind: 'loan', club: 'a', option: 'Liga 2→3', chosen: true, lv: 2 },
+      ],
+      p21: { stage: { 3: { months: 10, ge1: 3, ge2: 1 } }, fund: { 1: { n: 2, stars: [0, 0, 1, 0, 1], payout: 600_000, levy: 200_000, starPart: 400_000 } } },
+    };
+    const r = LAB.t10Report([{ seed: 1, data: [{ season: 2026, t10 }] }]);
+    expect(r.md).toContain('## P-21 Kennzahlen');
+    expect(r.md).toContain('| Vereinsmonate in Stufe ≥ 1 | – | – | 30 % |');
+    expect(r.md).toContain('| Vereinssaisons mit Stufe hoch und runter | 0 | 0 | 1 |');
+    expect(r.md).toContain('| Sterne 1/2/3/4/5 (Anteil Vereinssaisons) | 0/0/50/0/50 |');
+    expect(r.md).toContain('| übernommen / Kandidaten | 1 / 2 |');
+    expect(r.md).toContain('| Liga 2→3 | 1 / 1 |');
+    expect(r.md).toContain('Zusagen „top“: 1');
+    expect(r.md).toContain('ungültig 2 % von 100');
+  });
 });

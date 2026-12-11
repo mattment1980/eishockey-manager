@@ -70,8 +70,17 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
     const patronGone0 = new Set(w.clubs.filter((c) => c.backer?.gone).map((c) => c.id));
     const levelAtStart = new Map(w.clubs.map((c) => [c.id, c.matchplan ? levelOfClub(w, c.id) : 0]));
 
+    // A-31: Vereinsmonate je Eskalationsstufe (B-13), gezählt am Monatswechsel der Saison
+    const stageMonths: Record<number, { months: number; ge1: number; ge2: number }> = {};
     for (let i = 0; i < 400; i++) {
       const before = w;
+      if (t10 && i > 0 && before.date.slice(8, 10) === '01') {
+        for (const c of before.clubs) {
+          if (!c.matchplan || !c.lead) continue;
+          const s = (stageMonths[levelAtStart.get(c.id) ?? 0] ??= { months: 0, ge1: 0, ge2: 0 });
+          s.months++; if (c.lead.stage >= 1) s.ge1++; if (c.lead.stage >= 2) s.ge2++;
+        }
+      }
       const byId = new Map(before.players.map((p) => [p.id, p]));
       const r = playDay(before, {}, dayOpts);
       if (!Object.keys(r.results).length) break;
@@ -270,7 +279,15 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
     // T-10 0.4–0.7: Entscheidungen der Saison (mit Sommer), Nutzung, Geldfluss, Dauerprüfungen nach dem Sommer
     let t10Out: T10Season | undefined;
     if (t10) {
-      t10Out = { ...probeDecisions(w), usage: usageOf(w), money: moneyOf(w, seasonNo), checks: [...t10Checks, ...invariants(w, `nach Sommer ${seasonNo}`)] };
+      // A-31: Nachwuchsförderung der abgelaufenen Saison (beim Saisonwechsel abgerechnet), je Ebene zu Saisonbeginn
+      const fund: NonNullable<T10Season['p21']>['fund'] = {};
+      for (const c of w.clubs) {
+        const f = c.youthFund;
+        if (!f || f.season !== seasonNo) continue;
+        const x = (fund[levelAtStart.get(c.id) ?? 0] ??= { n: 0, stars: [0, 0, 0, 0, 0], payout: 0, levy: 0, starPart: 0 });
+        x.n++; x.stars[f.stars - 1]++; x.payout += f.payout; x.levy += f.levy; x.starPart += f.starPart;
+      }
+      t10Out = { ...probeDecisions(w), usage: usageOf(w), money: moneyOf(w, seasonNo), checks: [...t10Checks, ...invariants(w, `nach Sommer ${seasonNo}`)], p21: { stage: stageMonths, fund } };
       // Rundung: Buchungen ungerundet, Kontostand je Buchung gerundet – bis 100 € je Verein und Saison ist Rundung
       const outside = Object.entries(t10Out.money).filter(([, m]) => Math.abs(m._ausserhalb ?? 0) > 100 * (m._vereine ?? 1)).map(([lv, m]) => `Liga ${lv}: ${Math.round(m._ausserhalb)} €`);
       if (outside.length) t10Out.checks.push(`Saison ${seasonNo}: Kontostand ohne Buchung verändert (${outside.join(', ')})`);
