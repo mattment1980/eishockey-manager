@@ -13,7 +13,7 @@ import { groupOf, posGroup } from '../base/index.ts';
 import { clamp } from '../base/index.ts';
 import { addNews, myNews } from '../base/index.ts';
 import { humanClub } from '../base/index.ts';
-import { INJ } from '../config/injuries.ts';
+import { INJ, INJURY } from '../config/injuries.ts';
 import { updateClub, clubOf, playClubId, squadOf } from '../base/index.ts';
 import { injuryStatus, isAvailable } from '../base/index.ts';
 
@@ -26,17 +26,6 @@ import { injuryStatus, isAvailable } from '../base/index.ts';
  * Ziel: im Schnitt 1–2 Verletzte je Team, 4 gleichzeitig ist selten.
  */
 
-export const INJURY: Record<InjuryKind, { label: string; days: [number, number]; relapse: number; game: number; training: number }> = {
-  prellung: { label: 'Prellung', days: [3, 9], relapse: 0.05, game: 38, training: 8 },
-  zerrung: { label: 'Zerrung', days: [6, 18], relapse: 0.12, game: 14, training: 36 },
-  leiste: { label: 'Leistenprobleme', days: [7, 24], relapse: 0.15, game: 6, training: 20 },
-  ruecken: { label: 'Rückenprobleme', days: [4, 16], relapse: 0.1, game: 4, training: 18 },
-  muskelfaser: { label: 'Muskelfaserriss', days: [14, 32], relapse: 0.15, game: 6, training: 18 },
-  gehirnerschuetterung: { label: 'Gehirnerschütterung', days: [7, 38], relapse: 0.25, game: 10, training: 0 },
-  baender: { label: 'Bänderverletzung', days: [21, 52], relapse: 0.1, game: 11, training: 0 },
-  bruch: { label: 'Bruch', days: [28, 63], relapse: 0.05, game: 9, training: 0 },
-  schwer: { label: 'Schwere Verletzung', days: [100, 190], relapse: 0.05, game: 2, training: 0 },
-};
 
 export { INJ };
 
@@ -57,22 +46,22 @@ export function medicalFactors(world: World, clubId: string): { risk: number; du
   return {
     // Athletiktrainer: 10 = neutral, 20 = −25 %, unbesetzt = +30 %
     // Ausrüstung und Zeugwart (S-02b)
-    risk: amplified(1.3, m.athletics ? 1.25 - m.athletics * 0.025 : 1.3, gym) * (club ? equipmentInjury(world, club) : 1),
+    risk: amplified(INJ.MED.ATHLETICS.NONE, m.athletics ? INJ.MED.ATHLETICS.BASE - m.athletics * INJ.MED.ATHLETICS.PER : INJ.MED.ATHLETICS.NONE, gym) * (club ? equipmentInjury(world, club) : 1),
     // Physiotherapeut: 10 = neutral, 20 = −20 %, unbesetzt = +25 %
-    duration: amplified(1.25, m.physio ? 1.2 - m.physio * 0.02 : 1.25, med),
+    duration: amplified(INJ.MED.PHYSIO.NONE, m.physio ? INJ.MED.PHYSIO.BASE - m.physio * INJ.MED.PHYSIO.PER : INJ.MED.PHYSIO.NONE, med),
     // Arzt: Rückfallrisiko und Genauigkeit der Prognose (halbe Spannweite als Anteil der Ausfallzeit)
-    relapse: amplified(1.4, m.doctor ? 1.3 - m.doctor * 0.03 : 1.4, med),
-    accuracy: Math.max(0.05, amplified(0.5, m.doctor ? 0.45 - m.doctor * 0.018 : 0.5, med)),
+    relapse: amplified(INJ.MED.RELAPSE.NONE, m.doctor ? INJ.MED.RELAPSE.BASE - m.doctor * INJ.MED.RELAPSE.PER : INJ.MED.RELAPSE.NONE, med),
+    accuracy: Math.max(INJ.MED.ACCURACY.MIN, amplified(INJ.MED.ACCURACY.NONE, m.doctor ? INJ.MED.ACCURACY.BASE - m.doctor * INJ.MED.ACCURACY.PER : INJ.MED.ACCURACY.NONE, med)),
   };
 }
 
 /** Anfälligkeit (verstecktes Merkmal, ~90 im Schnitt) als Faktor */
-const proneness = (p: Player) => clamp(0.5 + p.hidden.injuryProneness / 180, 0.55, 1.7);
-const ageFactor = (p: Player, date: string) => { const a = ageOn(p.birthDate, date); return a >= 33 ? 1.25 : a >= 30 ? 1.1 : 1; };
-const fitnessFactor = (p: Player) => (p.condition.fitness < 80 ? 1.45 : p.condition.fitness < 88 ? 1.15 : 1);
+const proneness = (p: Player) => clamp(INJ.PRONE_BASE + p.hidden.injuryProneness / INJ.PRONE_DIV, INJ.PRONE_MIN, INJ.PRONE_MAX);
+const ageFactor = (p: Player, date: string) => { const a = ageOn(p.birthDate, date); return a >= INJ.AGE_OLD_FROM ? INJ.AGE_OLD : a >= INJ.AGE_MID_FROM ? INJ.AGE_MID : 1; };
+const fitnessFactor = (p: Player) => (p.condition.fitness < INJ.FIT_LOW_BELOW ? INJ.FIT_LOW : p.condition.fitness < INJ.FIT_MID_BELOW ? INJ.FIT_MID : 1);
 
 function pickKind(key: string, cause: 'game' | 'training', goalie: boolean): InjuryKind {
-  const kinds = (Object.keys(INJURY) as InjuryKind[]).filter((k) => INJURY[k][cause] > 0 && !(goalie && (k === 'bruch' || k === 'gehirnerschuetterung') && hash01(`${key}:gk`) < 0.5));
+  const kinds = (Object.keys(INJURY) as InjuryKind[]).filter((k) => INJURY[k][cause] > 0 && !(goalie && (k === 'bruch' || k === 'gehirnerschuetterung') && hash01(`${key}:gk`) < INJ.GOALIE_SKIP_HEAD));
   const total = kinds.reduce((s, k) => s + INJURY[k][cause], 0);
   let r = hash01(`${key}:art`) * total;
   for (const k of kinds) { r -= INJURY[k][cause]; if (r <= 0) return k; }
@@ -91,8 +80,8 @@ export function makeInjury(world: World, p: Player, date: string, cause: 'game' 
   const kind = pickKind(key, cause, p.position === 'G');
   const [lo, hi] = INJURY[kind].days;
   const med = medicalFactors(world, playClubId(p) ?? '');
-  const days = Math.max(2, Math.round((lo + (hi - lo) * Math.pow(hash01(`${key}:dauer`), 1.3)) * med.duration));
-  const knockDays = days <= 5 ? days : Math.round(days * INJ.KNOCK_SHARE);
+  const days = Math.max(INJ.DAYS_MIN, Math.round((lo + (hi - lo) * Math.pow(hash01(`${key}:dauer`), INJ.DAYS_CURVE)) * med.duration));
+  const knockDays = days <= INJ.KNOCK_FULL_UNTIL ? days : Math.round(days * INJ.KNOCK_SHARE);
   const w = med.accuracy, a = hash01(`${key}:prognose`);
   const est: [number, number] = [Math.max(1, Math.round(days * (1 - w * a))), Math.max(2, Math.round(days * (1 + w * (1 - a))))];
   return { kind, date, out: addDays(date, days), knock: addDays(date, knockDays), est, play: false, relapses: 0, cause };
@@ -132,18 +121,18 @@ export function gameInjuries(world: World, games: { fixture: Fixture; result: Ma
       // angeschlagen gespielt → Rückfallrisiko
       if (p.injury && injuryStatus(p, date) === 'knock') {
         const med = medicalFactors(world, clubId);
-        if (hash01(`${key}:rueckfall`) < INJURY[p.injury.kind].relapse * 1.5 * med.relapse) {
+        if (hash01(`${key}:rueckfall`) < INJURY[p.injury.kind].relapse * INJ.RELAPSE_PLAYED * med.relapse) {
           const total = daysBetween(p.injury.date, p.injury.out);
-          const extra = Math.max(4, Math.round(total * 0.5));
+          const extra = Math.max(INJ.RELAPSE_MIN_DAYS, Math.round(total * INJ.RELAPSE_EXTRA));
           const out = addDays(date, extra);
-          changed.set(p.id, withInjury(p, { ...p.injury, out, knock: out, play: false, relapses: p.injury.relapses + 1, est: [daysBetween(p.injury.date, out) - 2, daysBetween(p.injury.date, out) + 4] }, 0.5));
+          changed.set(p.id, withInjury(p, { ...p.injury, out, knock: out, play: false, relapses: p.injury.relapses + 1, est: [daysBetween(p.injury.date, out) - 2, daysBetween(p.injury.date, out) + 4] }, INJ.RELAPSE_FORM));
           if (clubId === me) news.push(say(date, `Rückfall: ${p.firstName} ${p.lastName} (${INJURY[p.injury.kind].label}) fällt weitere ${Math.round(extra / 7) || 1} Woche(n) aus.`));
         }
         continue;
       }
       if (p.injury) continue;
-      const phys = opp?.matchplan?.tactics.physicality === 'hard' ? 1.25 : opp?.matchplan?.tactics.physicality === 'fair' ? 0.85 : 1;
-      const exposure = p.position === 'G' ? INJ.GOALIE : clamp(s.toi / 960, 0.3, 1.6);
+      const phys = opp?.matchplan?.tactics.physicality === 'hard' ? INJ.PHYS_HARD : opp?.matchplan?.tactics.physicality === 'fair' ? INJ.PHYS_FAIR : 1;
+      const exposure = p.position === 'G' ? INJ.GOALIE : clamp(s.toi / INJ.EXPOSURE_REF, INJ.EXPOSURE_MIN, INJ.EXPOSURE_MAX);
       const risk = INJ.GAME_BASE * exposure * proneness(p) * fitnessFactor(p) * ageFactor(p, date) * phys * medicalFactors(world, clubId).risk;
       if (hash01(`${key}:verletzt`) >= risk) continue;
       const injury = makeInjury(world, p, date, 'game', key);
@@ -165,8 +154,8 @@ export function trainingInjuries(world: World, start: string, load: Map<string, 
     const clubId = playClubId(p);
     if (!clubId || p.injury || !load.has(clubId)) continue;
     if (!med.has(clubId)) med.set(clubId, medicalFactors(world, clubId).risk);
-    const l = Math.max(0.5, load.get(clubId)! * boost) / 5;
-    const risk = INJ.TRAINING_BASE * Math.pow(l, 1.5) * proneness(p) * fitnessFactor(p) * ageFactor(p, start) * med.get(clubId)! * (p.position === 'G' ? 0.6 : 1);
+    const l = Math.max(INJ.LOAD_MIN, load.get(clubId)! * boost) / INJ.LOAD_REF;
+    const risk = INJ.TRAINING_BASE * Math.pow(l, INJ.LOAD_EXP) * proneness(p) * fitnessFactor(p) * ageFactor(p, start) * med.get(clubId)! * (p.position === 'G' ? INJ.TRAINING_GOALIE : 1);
     const key = `${start}:${p.id}:training`;
     if (hash01(key) >= risk) continue;
     const injury = makeInjury(world, p, addDays(start, 2), 'training', key);

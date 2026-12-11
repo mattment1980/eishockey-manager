@@ -1,6 +1,6 @@
 /**
  * Ausgewählte Stellschrauben für das Entwickler-Labor (X-12), nach Themen. Spanne = sinnvoller Prüfbereich, nicht Grenze der Logik.
- * Neue Stellschraube: Eintrag ergänzen (Pfad wie in `params.ts`); der Test `tests/labor.test.ts` prüft, dass jeder Pfad eine Zahl ist.
+ * Neue Stellschraube: Eintrag ergänzen (Pfad wie in `params.ts`); der Test `tests/stellschrauben.test.ts` prüft, dass jeder Pfad eine Zahl ist.
  */
 export interface LabParam { path: string; label: string; text: string; min: number; max: number; step: number; group: string }
 
@@ -12,10 +12,16 @@ export const LAB_PARAMS: LabParam[] = [
   P('Spiel', 'C.HOME_BASE', 'Heimvorteil (Grundwert)', 0, 0.03, 0.001, 'Heimvorteil ohne Zuschauer'),
   P('Spiel', 'C.HOME_CROWD', 'Heimvorteil durch volle Halle', 0, 0.05, 0.001, 'Zusätzlicher Heimvorteil bei voller Halle'),
   P('Spiel', 'C.AUTO_PULL_GA_EARLY', 'Torhüterwechsel ab Gegentoren', 3, 8, 1, 'Ab so vielen Gegentoren (bis Minute 40) wechselt der Trainer den Torhüter'),
+  P('Spiel', 'K08.PEN_TACTIC.hard', 'Strafen bei harter Spielweise', 1, 2, 0.05, 'P-10 D: Faktor auf das Strafrisiko, wenn ein Team hart spielt (fair 0,7, normal 1)'),
+  P('Spiel', 'K08.OT_STYLE.aggressive', 'Verlängerung: offensive Spielweise', 0, 0.4, 0.05, 'P-10 D: Vorteil im Duell der Verlängerung bei offensiver Ausrichtung (der Gegner zählt halb)'),
   P('Fitness & Verletzungen', 'COND.DRAIN_PER_MIN', 'Fitnessverlust je Einsatzminute', 0.3, 1.2, 0.05, 'Mehr = müdere Spieler, mehr Rotation nötig'),
   P('Fitness & Verletzungen', 'COND.RECOVER_BASE', 'Erholung (Grundwert)', 0.05, 0.3, 0.01, 'Wie schnell sich Spieler zwischen den Spielen erholen'),
   P('Fitness & Verletzungen', 'INJ.GAME_BASE', 'Verletzungsrisiko im Spiel', 0.004, 0.02, 0.0005, 'Grundrisiko je Spieler und Spiel'),
   P('Fitness & Verletzungen', 'INJ.TRAINING_BASE', 'Verletzungsrisiko im Training', 0.001, 0.008, 0.0002, 'Grundrisiko je Spieler und Trainingseinheit'),
+  P('Fitness & Verletzungen', 'INJ.AGE_OLD', 'Verletzungsrisiko ab 33', 1, 1.6, 0.05, 'P-10 D: Faktor auf das Risiko älterer Spieler (ab 30: AGE_MID)'),
+  P('Fitness & Verletzungen', 'INJ.PHYS_HARD', 'Verletzungen gegen harte Gegner', 1, 1.6, 0.05, 'P-10 D: Faktor, wenn der Gegner hart spielt'),
+  P('Fitness & Verletzungen', 'INJ.MED.PHYSIO.PER', 'Physio: kürzere Ausfälle je Punkt', 0, 0.04, 0.002, 'P-10 D: Ausfalldauer sinkt je Punkt des Physiotherapeuten (1,2 − Wert × PER)'),
+  P('Fitness & Verletzungen', 'TRAIN.CRAMMED_FITNESS', 'Volle Woche: Fitnessabzug', 0, 3, 0.1, 'P-10 D: Zusätzlicher Fitnessverlust bei 3 Spielen und harter Einheit in einer Woche'),
   P('Entwicklung', 'DEV.YEAR_RATE', 'Entwicklungstempo junger Spieler', 0.1, 0.3, 0.01, 'Wie schnell Talente ihr Potenzial erreichen'),
   P('Entwicklung', 'DEV.REVIEW_WEIGHT', 'Gewicht der Saisonbewertung', 0.7, 1.4, 0.05, 'Z-3: Anteil der Eishockey-Werte nach der Saison gegenüber dem Leistungstest am 01.08. (1 = natürliche Verteilung, Gesamtentwicklung bleibt gleich)'),
   P('Entwicklung', 'DEV.GRADE_GROWTH', 'Noten: Wirkung auf den Zuwachs', 0, 0.6, 0.05, 'S-23: Wie stark der Notenschnitt den Zuwachs in der Saisonbewertung verändert'),
@@ -23,6 +29,9 @@ export const LAB_PARAMS: LabParam[] = [
   P('Entwicklung', 'DEV.GRADE_DECLINE', 'Noten: Schutz vor Abbau', 0, 0.6, 0.05, 'S-23: Gute Noten bremsen den Abbau der Eishockey-Werte, schlechte verstärken ihn'),
   P('Entwicklung', 'DEV.DRIVE_PER_MORALE', 'Sommer-Motivation je Moralpunkt', 0, 0.03, 0.002, 'Z-3: Wie stark die Moral aus den Exit-Gesprächen das Sommertraining beeinflusst'),
   P('Entwicklung', 'DEV.JUMP_CHANCE', 'Chance auf Entwicklungssprung', 0, 0.3, 0.01, 'Seltene große Sprünge im Sommer'),
+  P('Entwicklung', 'DEV.COACH_SPAN', 'Wirkung des Entwicklungstrainers', 0, 0.6, 0.05, 'P-10 D: Spanne des Trainerfaktors zwischen schwachem und starkem Trainer (0,85 + Wert/20 × Spanne)'),
+  P('Entwicklung', 'DEV.MENTOR', 'Mentor im Verein', 1, 1.2, 0.01, 'P-10 D: Entwicklungsfaktor junger Spieler, wenn ein Mentor im Kader ist'),
+  P('Entwicklung', 'DEV.PLAY_NONE', 'Entwicklung ohne Einsatz', 0.4, 1, 0.05, 'P-10 D: Faktor für Spieler, die in der Saison nicht gespielt haben'),
   P('Entwicklung', 'DEV.DECLINE_PHYSICAL_FROM', 'Körperlicher Abbau ab Alter', 26, 33, 1, 'Ab diesem Alter lassen Eislaufen und Kraft nach'),
   P('Entwicklung', 'DEV.DECLINE_PHYSICAL', 'Körperlicher Abbau je Jahr', 1, 5, 0.1, 'Wie stark ältere Spieler jährlich nachlassen'),
   P('Zuschauer', 'CATCHMENT.POTENTIAL.A', 'Potenzial Großstadt (A)', 10_000, 20_000, 500, 'Grundnachfrage einer Großstadt bei Fanbasis 100 in Liga 1'),
@@ -55,6 +64,10 @@ export const LAB_PARAMS: LabParam[] = [
   P('Auf- und Abstieg', 'STRONG_IMPORTS.1.extra', 'Starke Ausländer Liga 1 extra', 0, 10, 1, 'Zusätzliche starke Ausländer für Liga 1'),
   P('Markt', 'SALARY_MARKET.POTENTIAL_EXP', 'Gehaltszuschlag junger Spieler (Potenzial)', 0, 0.25, 0.01, 'B-14: Vorschuss auf das Potenzial im Verhältnis Segmentpreis Potenzial ÷ Stärke (0 = keiner, 0,1 = Summe wie früher 6 % je Punkt)'),
   P('Markt', 'UTILITY.RELEGATION_PER_RISK', 'Wert der Abstiegsklausel je Abstiegsrisiko', 0.1, 0.3, 0.01, 'P-09 E38: Wie viel Spielern die Abstiegsklausel wert ist, je nach Abstiegsrisiko des Vereins (sichere Vereine: fast nichts)'),
+  P('Markt', 'PREFS.OLD_SECURITY', 'Sicherheitswunsch ab 30', 0, 1, 0.05, 'P-10 D: Wie stark ältere Spieler lange Verträge schätzen'),
+  P('Markt', 'PREFS.YOUNG_ROLE', 'Rollenwunsch junger Spieler', 0, 1, 0.05, 'P-10 D: Wie stark Spieler bis 23 auf Eiszeit statt Geld achten'),
+  P('Markt', 'UTILITY.LOYALTY', 'Treue zum eigenen Verein', 0, 0.3, 0.01, 'P-10 D: Vorteil des eigenen Vereins bei der Vertragsverlängerung'),
+  P('Markt', 'UTILITY.PRESTIGE_DOWN', 'Abneigung gegen tiefere Ligen', 0, 0.3, 0.01, 'P-10 D: Abzug je Liga unter der zur Stärke passenden'),
   P('Nachwuchs (K-18)', 'YOUNG.COOP_RECALL_RANK.C', 'Kooperation: Rückruf ab Rang (Sturm)', 1, 3, 1, 'O-40: KI ruft nur zurück, wenn der Förderspieler zu Hause innerhalb dieses Rangs je Position stünde'),
   P('Nachwuchs (K-18)', 'YOUNG.COOP_RECALL_RANK.D', 'Kooperation: Rückruf ab Rang (Verteidigung)', 2, 6, 1, 'O-40: wie Sturm, für Verteidiger'),
   P('Nachwuchs (K-18)', 'YOUTH_FUND.MEDIA_SHARE', 'Nachwuchsförderung: Anteil Ligageld', 0, 0.5, 0.05, 'O-36: Teil des Ligageldes, der nach Jugendarbeit und Eiszeit junger Deutscher statt gleich verteilt wird'),

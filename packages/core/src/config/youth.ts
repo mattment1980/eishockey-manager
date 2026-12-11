@@ -82,6 +82,10 @@ export const ACADEMY = {
   MAX_GAIN_YEAR: 18,
   /** Spielzeit im Jugendteam nach Rang im Kader (Stamm / Ergänzung / Tribüne) */
   PLAYTIME: [1.05, 0.95, 0.8],
+  /** Stamm = die besten PLAYTIME_STARTERS (Torhüter: PLAYTIME_STARTERS_G) nach Stärke, danach PLAYTIME_ROTATION Ergänzungsspieler */
+  PLAYTIME_STARTERS: 15, PLAYTIME_STARTERS_G: 1, PLAYTIME_ROTATION: 3,
+  /** Sterne-Einschätzung des Nachwuchsleiters: Fehler bis ± STARS_ERROR × (1 − Talentindex/20) Sterne */
+  STARS_ERROR: 2,
 
   // ── Stärken (intern) ─────────────────────────────────────────────────────
   /** Stärke eines 15-Jährigen beim Eintritt in die U17: Grundwert + Anteil am Potenzial über dem Anker + Basis-Entwicklung */
@@ -121,6 +125,8 @@ export const BASIS = {
   GROWTH: 8, GROWTH_SD: 1.5,
   /** Stärke der U15 über dem Anker wirkt auf die Startstärke der Kandidaten (Anteil je Punkt) */
   U15_TO_START: 0.6,
+  /** Gewicht von Angriff, Abwehr, Tor in der U15-Stärke für den Kandidaten-Bonus */
+  U15_WEIGHTS: { off: 0.45, def: 0.35, g: 0.2 },
   /** Meistertitel einer Nachwuchsliga: Schub für den Ruf der Akademie */
   TITLE_REP: 0.4,
   /** Regionale Ligen U9–U13: Zielgröße je Staffel */

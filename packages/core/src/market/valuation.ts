@@ -10,7 +10,7 @@ import { ageOn, overall, toDisplay } from '../base/index.ts';
 import { aboveLeagueCap } from '../training/index.ts';
 import type { Club, Contract, Perks, Player, Terms, World } from '@ehm/schema';
 import { PERK_COST, group, isImportDE, roleIdx } from '../base/index.ts';
-import { CAP_WISH, SALARY, ROLE_SHARE, ROLE_SLOTS, UTILITY, HOMEGROWN_DISCOUNT, SALARY_MARKET } from '../config/market.ts';
+import { CAP_WISH, SALARY, ROLE_SHARE, ROLE_SLOTS, UTILITY, HOMEGROWN_DISCOUNT, SALARY_MARKET, PREFS, PERK_VALUE, OUTLOOK } from '../config/market.ts';
 import { FINE } from '../config/lead.ts';
 import { abroadPrice, askingOf, familyOf, priceAt } from './segments.ts';
 import { bestStrength } from '../lineup/index.ts';
@@ -147,14 +147,14 @@ export interface Preferences { money: number; role: number; sport: number; secur
 
 export function preferences(world: World, p: Player): Preferences {
   const age = marketAge(p.birthDate, world.date);
-  const pr: Preferences = { money: 1, role: 0.6, sport: 0.5, security: 0.3, family: age >= 27 && hash01(`familie:${p.id}`) < 0.6 };
-  if (age >= 30) { pr.security += 0.4; pr.money += 0.2; }
-  if (age <= 23) { pr.role += 0.5; pr.sport += 0.2; pr.money -= 0.2; }
+  const pr: Preferences = { ...PREFS.BASE, family: age >= PREFS.FAMILY_FROM && hash01(`familie:${p.id}`) < PREFS.FAMILY_CHANCE };
+  if (age >= PREFS.OLD_FROM) { pr.security += PREFS.OLD_SECURITY; pr.money += PREFS.OLD_MONEY; }
+  if (age <= PREFS.YOUNG_UNTIL) { pr.role += PREFS.YOUNG_ROLE; pr.sport += PREFS.YOUNG_SPORT; pr.money += PREFS.YOUNG_MONEY; }
   for (const t of p.traits) {
-    if (t.id === 'diva') pr.role += 0.6;
-    if (t.id === 'teamplayer') pr.role -= 0.3;
-    if (t.id === 'egoist') pr.money += 0.3;
-    if (t.id === 'bigGame') pr.sport += 0.3;
+    if (t.id === 'diva') pr.role += PREFS.DIVA_ROLE;
+    if (t.id === 'teamplayer') pr.role += PREFS.TEAMPLAYER_ROLE;
+    if (t.id === 'egoist') pr.money += PREFS.EGOIST_MONEY;
+    if (t.id === 'bigGame') pr.sport += PREFS.BIGGAME_SPORT;
   }
   return pr;
 }
@@ -166,11 +166,11 @@ export function perceivedPerks(world: World, p: Player, perks: Perks): number {
   let v = 0;
   for (const k of Object.keys(PERK_COST) as (keyof Perks)[]) {
     let m = 1;
-    if ((k === 'housing' || k === 'flights') && imp) m *= 1.6;
-    if ((k === 'housing' || k === 'family') && fam) m *= 1.5;
-    if (k === 'family' && !fam) m = 0.3;
-    if (k === 'flights' && !imp) m = 0.4;
-    if (k === 'car') m *= 1.1;
+    if ((k === 'housing' || k === 'flights') && imp) m *= PERK_VALUE.IMPORT_HOUSING_FLIGHTS;
+    if ((k === 'housing' || k === 'family') && fam) m *= PERK_VALUE.FAMILY_HOUSING_FAMILY;
+    if (k === 'family' && !fam) m = PERK_VALUE.FAMILY_WITHOUT;
+    if (k === 'flights' && !imp) m = PERK_VALUE.FLIGHTS_LOCAL;
+    if (k === 'car') m *= PERK_VALUE.CAR;
     v += PERK_COST[k][perks[k]] * m;
   }
   return v;
@@ -242,8 +242,8 @@ export function leagueOutlook(world: World, clubId: string): { level: number; up
   const pos = ranked.length > 1 ? ranked.indexOf(clubId) / (ranked.length - 1) : 0.5; // 0 = stärkster
   return {
     level: league.level,
-    up: canUp ? (pos < 0.15 ? 0.35 : pos < 0.35 ? 0.15 : 0.04) : 0,
-    down: canDown ? (pos > 0.85 ? 0.35 : pos > 0.65 ? 0.15 : 0.04) : 0,
+    up: canUp ? (pos < OUTLOOK.UP_TOP ? OUTLOOK.HIGH : pos < OUTLOOK.UP_NEAR ? OUTLOOK.MID : OUTLOOK.LOW) : 0,
+    down: canDown ? (pos > OUTLOOK.DOWN_BOTTOM ? OUTLOOK.HIGH : pos > OUTLOOK.DOWN_NEAR ? OUTLOOK.MID : OUTLOOK.LOW) : 0,
   };
 }
 
@@ -268,19 +268,19 @@ export function clauseValue(world: World, p: Player, clubId: string, terms: Term
   const c = terms.clauses;
   const pr = preferences(world, p);
   let v = 0;
-  if (c.exit) v += toDisplay(overall(p)) >= 12 ? 0.1 : 0.04;
+  if (c.exit) v += toDisplay(overall(p)) >= UTILITY.EXIT_STAR_FROM ? UTILITY.EXIT_STAR : UTILITY.EXIT_OTHER;
   if (!c.relegation && !c.promotionRaise && !c.relegationCut && c.league === null) return v;
   const o = leagueOutlook(world, clubId);
   // Abstiegsklausel: Spieler schätzen die Freiheit, bei Abstieg zu gehen
   // ohne festen Grundwert nur nach Abstiegsrisiko; Jüngere schätzen die Klausel hoch, Ältere wenig (P-09 E38, E15)
   if (c.relegation) v += UTILITY.RELEGATION_PER_RISK * o.down * relegationAgeFactor(marketAge(p.birthDate, world.date));
   // Gehalt bei Aufstieg mehr / bei Abstieg weniger (Verluste wiegen schwerer)
-  v += pr.money * (c.promotionRaise * o.up - c.relegationCut * o.down * 1.3);
+  v += pr.money * (c.promotionRaise * o.up - c.relegationCut * o.down * UTILITY.RELEGATION_CUT_WEIGHT);
   // Ligavertrag: gilt nur in einer bestimmten Stufe – sonst ist der Spieler vereinslos
   if (c.league !== null) {
     const pValid = c.league === o.level ? 1 - o.up - o.down : c.league === o.level - 1 ? o.up : c.league === o.level + 1 ? o.down : 0;
-    v -= 0.04 + (1 - pValid) * 0.18;
-    if (c.league < o.level) v += 0.04 * pr.sport; // Reiz der höheren Liga
+    v -= UTILITY.LEAGUE_CLAUSE_BASE + (1 - pValid) * UTILITY.LEAGUE_CLAUSE_INVALID;
+    if (c.league < o.level) v += UTILITY.LEAGUE_CLAUSE_HIGHER * pr.sport; // Reiz der höheren Liga
   }
   return v;
 }
@@ -301,8 +301,8 @@ export function offerUtility(world: World, p: Player, clubId: string, terms: Ter
   const pr = preferences(world, p);
   const exp = marketSalary(world, p);
   const age = marketAge(p.birthDate, world.date);
-  const expPoints = p.position === 'G' ? 0 : Math.max(0, (toDisplay(overall(p)) - 6) * 4);
-  const bonusValue = terms.bonus.perPoint * expPoints * 0.7 + terms.bonus.playoffs * 0.4 + successBonusValue(world, clubId, terms.bonus);
+  const expPoints = p.position === 'G' ? 0 : Math.max(0, (toDisplay(overall(p)) - UTILITY.BONUS_POINTS_FROM) * UTILITY.BONUS_POINTS_PER);
+  const bonusValue = terms.bonus.perPoint * expPoints * UTILITY.BONUS_PER_POINT_RISK + terms.bonus.playoffs * UTILITY.BONUS_PLAYOFF_RISK + successBonusValue(world, clubId, terms.bonus);
   const money = (terms.salary + perceivedPerks(world, p, terms.perks) + bonusValue) / exp - 1;
 
   const cred = credibilityOf(world, clubId);
@@ -312,11 +312,11 @@ export function offerUtility(world: World, p: Player, clubId: string, terms: Ter
   // Versprochene Rolle wird an der Konkurrenz im Kader gemessen: „Star“ bei zehn besseren Mitspielern glaubt keiner
   const realistic = promised > actual ? actual + (promised - actual) * UTILITY.PROMISE_REALISM : promised;
   const overpromise = Math.max(0, promised - actual - 1) * UTILITY.OVERPROMISE_PENALTY;
-  const role = 0.15 * ((realistic - expected) * cred * 0.5 + (actual - expected) * UTILITY.ROLE_REALITY) - overpromise;
+  const role = UTILITY.ROLE_WEIGHT * ((realistic - expected) * cred * UTILITY.ROLE_PROMISED + (actual - expected) * UTILITY.ROLE_REALITY) - overpromise;
 
   const sport = clubSportScore(world, clubId);
-  const wantYears = age >= 30 ? 3 : age <= 23 ? 2 : 2;
-  const security = -0.12 * Math.abs(terms.years - wantYears) + (age >= 32 && terms.years >= 2 ? 0.1 : 0);
+  const wantYears = age >= UTILITY.SECURITY_OLD_FROM ? UTILITY.YEARS_OLD : age <= UTILITY.SECURITY_YOUNG_UNTIL ? UTILITY.YEARS_YOUNG : UTILITY.YEARS_MID;
+  const security = -UTILITY.SECURITY_PER_YEAR * Math.abs(terms.years - wantYears) + (age >= UTILITY.SECURITY_LONG_FROM && terms.years >= UTILITY.SECURITY_LONG_YEARS ? UTILITY.SECURITY_LONG : 0);
 
   const clauses = clauseValue(world, p, clubId, terms);
 
@@ -324,16 +324,16 @@ export function offerUtility(world: World, p: Player, clubId: string, terms: Ter
   let promises = 0;
   for (const pt of terms.promises) {
     const relevant = (pt === 'top6F' && g === 'F') || (pt === 'top4D' && g === 'D') || (pt === 'starter' && g === 'G') || (pt === 'pp1' && g !== 'G') || pt === 'playoffs';
-    if (relevant) promises += (pt === 'playoffs' ? 0.04 + 0.06 * pr.sport : 0.07) * cred;
+    if (relevant) promises += (pt === 'playoffs' ? UTILITY.PROMISE_PLAYOFFS + UTILITY.PROMISE_PLAYOFFS_SPORT * pr.sport : UTILITY.PROMISE_OTHER) * cred;
   }
 
   const club = clubOf(world, clubId)!;
-  const attract = ((club.fanBase - 50) / 100) * 0.2;
+  const attract = ((club.fanBase - UTILITY.FANS_REF) / 100) * UTILITY.FANS;
   // Liga-Prestige: Spieler wollen so hoch spielen, wie ihre Stärke es hergibt (stärker bei ehrgeizigen/jungen Spielern)
   const level = leagueOfClub(world, clubId).level;
   const basePay = strengthPayFactor(world.leagues.filter((l) => l.playable).map((l) => l.payFactor ?? 1), p);
-  const fitLevel = basePay >= 1.5 ? 1 : basePay >= 0.8 ? 2 : 3;
-  const prestige = -(0.12 + 0.1 * pr.sport) * Math.max(0, level - fitLevel) + 0.04 * Math.max(0, fitLevel - level);
+  const fitLevel = basePay >= UTILITY.FIT_L1 ? 1 : basePay >= UTILITY.FIT_L2 ? 2 : 3;
+  const prestige = -(UTILITY.PRESTIGE_DOWN + UTILITY.PRESTIGE_DOWN_SPORT * pr.sport) * Math.max(0, level - fitLevel) + UTILITY.PRESTIGE_UP * Math.max(0, fitLevel - level);
   // Abstieg aus der eigenen (passenden) Liga: junge und Spieler im besten Alter verweigern ihn fast immer (M-03)
   const curLevel = p.contract ? leagueOfClub(world, p.contract.clubId).level : null;
   const stepDown = curLevel === null ? 0 : Math.max(0, level - Math.max(curLevel, fitLevel));
@@ -341,16 +341,16 @@ export function offerUtility(world: World, p: Player, clubId: string, terms: Ter
   const refuseDown = -stepPer * stepDown;
   // Über der Entwicklungsgrenze der Liga: Spieler will unbedingt höher spielen (Entscheidung Matthias 29.11.2026)
   const stuck = aboveLeagueCap(world, p, clubId);
-  const capWish = stuck ? -(CAP_WISH + 0.1 * pr.sport) : 0;
+  const capWish = stuck ? -(CAP_WISH + UTILITY.CAP_WISH_SPORT * pr.sport) : 0;
   const loyalty = stuck ? 0 : contractedTo(p, clubId)
-    ? 0.12 + (p.condition.morale - 55) / 250 - p.contract.promises.filter((x) => x.status === 'broken').length * 0.1
+    ? UTILITY.LOYALTY + (p.condition.morale - UTILITY.LOYALTY_MORALE_REF) / UTILITY.LOYALTY_MORALE_DIV - p.contract.promises.filter((x) => x.status === 'broken').length * UTILITY.LOYALTY_BROKEN
     : 0;
   const noise = (hash01(`passt:${p.id}:${clubId}`) - 0.5) * UTILITY.NOISE;
   // Eigengewächs: akzeptiert beim Ausbildungsverein ein um HOMEGROWN_DISCOUNT niedrigeres Gehalt
   const homegrown = pr.money * homegrownDiscount(world, p, clubId);
   // Heimkabine (S-02a): Profibedingungen wirken wie etwas mehr oder weniger Gehalt
   const locker = pr.money * lockerMarket(club);
-  return locker + homegrown + pr.money * money + pr.role * role + pr.sport * sport * 0.5 + pr.security * security + clauses + promises + attract + prestige + refuseDown + capWish + loyalty + noise;
+  return locker + homegrown + pr.money * money + pr.role * role + pr.sport * sport * UTILITY.SPORT_WEIGHT + pr.security * security + clauses + promises + attract + prestige + refuseDown + capWish + loyalty + noise;
 }
 
 /** Mindestnutzen, ab dem der Spieler unterschreibt – sinkt, wenn die Frist verstrichen ist. */

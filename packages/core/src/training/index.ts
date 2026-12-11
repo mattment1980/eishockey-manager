@@ -19,7 +19,7 @@ export {
   setPlan, startRetrain, suggestPlan, suggestTraining,
 } from './summerPlans.ts';
 export {
-  AUTO_PICK, FOCUS, INTENSITIES, INTENSITY, TRAINING_FOCUS_ORDER, type WeekStatus, clearTrainingLog, coachPlan,
-  individualFor, loadLabel, nextMatchDate, nextTrainingWeek, recoveryFactor, rosterAverages, runTraining, trainingDev,
-  weekEffect, weekStatus,
+  AUTO_PICK, FOCUS, INTENSITIES, TRAINING_FOCUS_ORDER, type WeekStatus, clearTrainingLog, coachPlan, individualFor,
+  loadLabel, nextMatchDate, nextTrainingWeek, recoveryFactor, rosterAverages, runTraining, trainingDev, weekEffect,
+  weekStatus,
 } from './training.ts';

@@ -78,6 +78,38 @@ export const DEV = {
   LEVEL_BOOST: { 1: { from: 115, factor: 1.15 }, 2: { from: 110, factor: 1.05 } } as Record<number, { from: number; factor: number }>,
   /** Combine (Z-6): Anteil der festen Streuung je Spieler. Wirkung: höher = Veränderung zum Vorjahr folgt enger der Entwicklung im Sommer. Spanne 0 (jedes Jahr neu gewürfelt) … 1 (nur Attribute) */
   COMBINE_STABLE: 0.8,
+  /**
+   * Wachstum nach Alter je Attributklasse (0 … 1, `growthByAge`): bis zur ersten Altersgrenze voll (mental: erst Anstieg),
+   * dann stufenweise weniger. Je Klasse [Alter, Faktor] aufsteigend; über der letzten Grenze gilt `rest`.
+   */
+  GROWTH_AGE: {
+    physical: { steps: [[22, 1], [24, 0.6], [26, 0.25]], rest: 0 },
+    technical: { steps: [[23, 1], [26, 0.65], [28, 0.3]], rest: 0.08 },
+    mental: { steps: [[21, 0.7], [27, 1], [31, 0.55]], rest: 0.25 },
+  },
+  /** Eiszeitfaktor: Vereinslose (Eigentraining), Saisonbeginn (bis PLAY_START_GAMES Spiele: 1), ohne Einsatz */
+  PLAY_FREE: 0.75, PLAY_START_GAMES: 4, PLAY_NONE: 0.7,
+  /** Torhüter: Grundwert + Spanne × Anteil Starts an SHARE_GOALIE der Spiele */
+  PLAY_GOALIE_BASE: 0.75, PLAY_GOALIE_SPAN: 0.5, PLAY_GOALIE_SHARE: 0.6,
+  /** Feldspieler: (Grundwert + Spanne × Anteil Einsätze) × Faktor nach Eiszeit je Spiel (Minuten ab, Faktor) */
+  PLAY_BASE: 0.75, PLAY_SPAN: 0.25,
+  PLAY_MINUTES: [[16, 1.15], [11, 1.05], [7, 0.95]] as [number, number][], PLAY_MINUTES_REST: 0.85,
+  /** Entwicklungstrainer: Anzeige-Wert, wenn keiner da ist; Faktor = BASE + (Wert / 20) × SPAN; Ausbilder (Eigenschaft ab TRAIT_MIN) für Spieler bis YOUNG_UNTIL */
+  COACH_NONE: 8, COACH_BASE: 0.85, COACH_SPAN: 0.3, AUSBILDER_MIN: 50, AUSBILDER: 1.1, YOUNG_UNTIL: 23,
+  /** Mentor im Verein (ab MENTOR_FROM Jahren) für Spieler bis YOUNG_UNTIL */
+  MENTOR_FROM: 27, MENTOR: 1.08,
+  /** Professionalität: Faktor = BASE + (Wert / 200) × SPAN; Perfektionist zusätzlich */
+  PERSONALITY_BASE: 0.85, PERSONALITY_SPAN: 0.3, PERFEKTIONIST: 1.1,
+  /** Streuung je Attribut: Faktor NOISE_MIN … NOISE_MIN + NOISE_SPAN */
+  NOISE_MIN: 0.6, NOISE_SPAN: 0.8,
+  /** Führung wächst je Jahr (ab LEADERSHIP_FROM mehr), Disziplin schwankt um ± DISCIPLINE_SWING / 2 */
+  LEADERSHIP_FROM: 22, LEADERSHIP_OLD: 1.5, LEADERSHIP_YOUNG: 0.5, DISCIPLINE_SWING: 4,
+  /** Sommer ohne Saisonbewertung: Abbau = (DECLINE_FORM_BASE − min(DECLINE_FORM_CAP, Form)) × Plan */
+  DECLINE_FORM_BASE: 2, DECLINE_FORM_CAP: 1.6,
+  /** Entwicklungssprung: nur bei Lücke über JUMP_GAP und bis JUMP_AGE; Zuwachs = Anteil der Lücke */
+  JUMP_GAP: 12, JUMP_AGE: 23, JUMP_SHARE: 0.25,
+  /** Abbau nach Professionalität: Faktor = PRO_DECLINE_BASE − Wert / PRO_DECLINE_DIV */
+  PRO_DECLINE_BASE: 1.15, PRO_DECLINE_DIV: 400,
 } as const;
 
 export const YOUTH = {

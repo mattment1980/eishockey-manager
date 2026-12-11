@@ -118,6 +118,61 @@ export const UTILITY = {
   RELEGATION_PER_RISK: 0.15,
   /** Faktor auf den Wert der Abstiegsklausel nach Alter – Junge schätzen die Freiheit, Ältere die Sicherheit (P-09 E15) */
   CLAUSE_YOUNG_UNTIL: 24, CLAUSE_YOUNG: 1.5, CLAUSE_OLD_FROM: 30, CLAUSE_OLD: 0.5,
+  /** Ausstiegsklausel: Wert für Spieler ab Anzeige-Stärke EXIT_STAR_FROM bzw. darunter (Anteil am Nutzen). Spanne 0–0,2 */
+  EXIT_STAR_FROM: 12, EXIT_STAR: 0.1, EXIT_OTHER: 0.04,
+  /** Gehalt bei Abstieg weniger wiegt schwerer als Gehalt bei Aufstieg mehr (Verlustscheu). Spanne 1–2 */
+  RELEGATION_CUT_WEIGHT: 1.3,
+  /** Ligavertrag: Grundabzug und Abzug je Wahrscheinlichkeit, dass der Vertrag nicht gilt; Reiz der höheren Liga je Sportwunsch */
+  LEAGUE_CLAUSE_BASE: 0.04, LEAGUE_CLAUSE_INVALID: 0.18, LEAGUE_CLAUSE_HIGHER: 0.04,
+  /** Erfolgsprämien: erwartete Scorerpunkte je Anzeige-Punkt über BONUS_POINTS_FROM (Feldspieler); Abschlag auf Punkt- und Playoff-Prämie */
+  BONUS_POINTS_FROM: 6, BONUS_POINTS_PER: 4, BONUS_PER_POINT_RISK: 0.7, BONUS_PLAYOFF_RISK: 0.4,
+  /** Gewicht der Rolle im Nutzen und Anteil der versprochenen Rolle, der zählt (× Glaubwürdigkeit) */
+  ROLE_WEIGHT: 0.15, ROLE_PROMISED: 0.5,
+  /** Gewünschte Vertragslaufzeit: ab SECURITY_OLD_FROM Jahre YEARS_OLD, bis SECURITY_YOUNG_UNTIL YEARS_YOUNG, sonst YEARS_MID */
+  SECURITY_OLD_FROM: 30, SECURITY_YOUNG_UNTIL: 23, YEARS_OLD: 3, YEARS_YOUNG: 2, YEARS_MID: 2,
+  /** Abzug je Jahr Abweichung von der Wunschlaufzeit; Zuschlag für Spieler ab SECURITY_LONG_FROM bei mindestens SECURITY_LONG_YEARS Jahren */
+  SECURITY_PER_YEAR: 0.12, SECURITY_LONG_FROM: 32, SECURITY_LONG_YEARS: 2, SECURITY_LONG: 0.1,
+  /** Einsatzversprechen: Playoffs Grundwert + je Sportwunsch; übrige Versprechen (× Glaubwürdigkeit) */
+  PROMISE_PLAYOFFS: 0.04, PROMISE_PLAYOFFS_SPORT: 0.06, PROMISE_OTHER: 0.07,
+  /** Anziehung durch die Fanbasis: (Fanbasis − FANS_REF) / 100 × FANS */
+  FANS_REF: 50, FANS: 0.2,
+  /** Passende Liga nach Gehaltsniveau der Stärke: ab FIT_L1 Liga 1, ab FIT_L2 Liga 2, sonst Liga 3 */
+  FIT_L1: 1.5, FIT_L2: 0.8,
+  /** Liga-Prestige: Abzug je Stufe unter der passenden Liga (Grundwert + je Sportwunsch), Zuschlag je Stufe darüber */
+  PRESTIGE_DOWN: 0.12, PRESTIGE_DOWN_SPORT: 0.1, PRESTIGE_UP: 0.04,
+  /** Über der Ligagrenze: Zusatzwunsch je Sportwunsch (zu CAP_WISH) */
+  CAP_WISH_SPORT: 0.1,
+  /** Treue zum eigenen Verein: Grundwert, Moral um MORALE_REF (je MORALE_DIV Punkte +1), Abzug je gebrochenem Versprechen */
+  LOYALTY: 0.12, LOYALTY_MORALE_REF: 55, LOYALTY_MORALE_DIV: 250, LOYALTY_BROKEN: 0.1,
+  /** Gewicht der sportlichen Stärke des Vereins (× Sportwunsch) */
+  SPORT_WEIGHT: 0.5,
+};
+
+/** Wünsche eines Spielers (market/valuation.ts, preferences): Grundgewichte, nach Alter und Eigenschaft verschoben */
+export const PREFS = {
+  BASE: { money: 1, role: 0.6, sport: 0.5, security: 0.3 },
+  /** Familie: ab FAMILY_FROM Jahren mit Wahrscheinlichkeit FAMILY_CHANCE */
+  FAMILY_FROM: 27, FAMILY_CHANCE: 0.6,
+  /** Ab OLD_FROM: mehr Sicherheit und Geld */
+  OLD_FROM: 30, OLD_SECURITY: 0.4, OLD_MONEY: 0.2,
+  /** Bis YOUNG_UNTIL: mehr Rolle und Sport, weniger Geld */
+  YOUNG_UNTIL: 23, YOUNG_ROLE: 0.5, YOUNG_SPORT: 0.2, YOUNG_MONEY: -0.2,
+  /** Eigenschaften: Diva will Rolle, Teamplayer weniger, Egoist Geld, Big-Game-Spieler Sport */
+  DIVA_ROLE: 0.6, TEAMPLAYER_ROLE: -0.3, EGOIST_MONEY: 0.3, BIGGAME_SPORT: 0.3,
+};
+
+/** Wert der Zusatzleistungen für den Spieler (market/valuation.ts, perceivedPerks) als Faktor auf die Kosten */
+export const PERK_VALUE = {
+  /** Wohnung und Flüge für Ausländer, Wohnung und Familie für Spieler mit Familie */
+  IMPORT_HOUSING_FLIGHTS: 1.6, FAMILY_HOUSING_FAMILY: 1.5,
+  /** Familienleistungen ohne Familie, Flüge für Inländer, Auto */
+  FAMILY_WITHOUT: 0.3, FLIGHTS_LOCAL: 0.4, CAR: 1.1,
+};
+
+/** Auf-/Abstiegsaussicht aus Sicht des Spielers (market/valuation.ts, leagueOutlook): Platz der Kaderstärke (0 = stärkster) → Wahrscheinlichkeit */
+export const OUTLOOK = {
+  UP_TOP: 0.15, UP_NEAR: 0.35, DOWN_BOTTOM: 0.85, DOWN_NEAR: 0.65,
+  HIGH: 0.35, MID: 0.15, LOW: 0.04,
 };
 
 /** Transferfenster des Gehaltsmarkts (market/window.ts): ab diesem Monat der laufenden Saison gilt der Markt für die nächste Saison */

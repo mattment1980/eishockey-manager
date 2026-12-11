@@ -10,7 +10,7 @@ import { isDefenseman } from '../base/index.ts';
 import { gameDatesInWeek, unitsDropped } from '../base/index.ts';
 import { clamp } from '../base/index.ts';
 import { isHuman } from '../base/index.ts';
-import { TRAIN } from '../config/training.ts';
+import { TRAIN, INTENSITY, DEV_SHARE, COACH_INTENSITIES } from '../config/training.ts';
 
 /**
  * Training (Meilenstein 8, Konzept „training“):
@@ -22,12 +22,6 @@ import { TRAIN } from '../config/training.ts';
  * Die Woche läuft montags an; ausgewertet wird sie vor dem ersten Spiel der Woche.
  */
 
-export const INTENSITY: Record<TrainingIntensity, { label: string; load: number; dev: number; fam: number; fitness: number; morale: number }> = {
-  hard: { label: 'Hart', load: 3, dev: 1, fam: 1, fitness: -2.6, morale: -0.4 },
-  medium: { label: 'Mittel', load: 2, dev: 0.7, fam: 0.7, fitness: -1.2, morale: 0 },
-  light: { label: 'Locker', load: 1, dev: 0.35, fam: 0.4, fitness: 0.3, morale: 0.7 },
-  recovery: { label: 'Regeneration', load: 0, dev: 0, fam: 0, fitness: 3, morale: 0.4 },
-};
 export const INTENSITIES: TrainingIntensity[] = ['hard', 'medium', 'light', 'recovery'];
 
 export const FOCUS: Record<TrainingFocus, { label: string; short: string; text: string }> = {
@@ -63,11 +57,6 @@ export const FOCUS_ATTRS: Record<IndividualFocus | 'tactics' | 'specialTeams' | 
   lines: { skater: ['passing', 'anticipation'], goalie: [] },
 };
 
-/** Anteil einer Einheit, der in die individuelle Entwicklung fließt (Feldspieler / Torhüter) */
-const DEV_SHARE: Record<TrainingFocus, [number, number]> = {
-  athletics: [1, 0.8], offense: [1, 0.1], defense: [1, 0.1], mental: [0.8, 0.8],
-  tactics: [0.4, 0.2], specialTeams: [0.5, 0.1], lines: [0.4, 0.1], goalies: [0.1, 1],
-};
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
 
@@ -82,25 +71,25 @@ export function coachPlan(world: World, club: Club, start: string): TrainingUnit
   const games = gamesInWeek(world, club.id, start);
   const roster = squadOf(world, club.id);
   const fit = roster.length ? roster.reduce((s, p) => s + p.condition.fitness, 0) / roster.length : 100;
-  let ints: TrainingIntensity[] = games >= 3 ? ['medium', 'light', 'recovery'] : games === 2 ? ['hard', 'medium', 'recovery'] : games === 1 ? ['hard', 'medium', 'light'] : ['hard', 'hard', 'medium'];
-  if (fit < 84) ints = ints.map((i) => STEP_DOWN[i]);
+  let ints: TrainingIntensity[] = COACH_INTENSITIES[Math.min(3, games)];
+  if (fit < TRAIN.COACH_FIT_BELOW) ints = ints.map((i) => STEP_DOWN[i]);
   // Baustellen
   const needs: TrainingFocus[] = [];
   const plan = club.matchplan;
   if (plan) {
-    if (teamFamiliarity(club.familiarity, plan.tactics) < 62) needs.push('tactics');
+    if (teamFamiliarity(club.familiarity, plan.tactics) < TRAIN.COACH_TACTICS_BELOW) needs.push('tactics');
     const st = (familiarityValue(club.familiarity, `pp:${plan.specialTeams.ppFormation}`) + familiarityValue(club.familiarity, `pk:${plan.specialTeams.pkFormation}`)) / 2;
-    if (st < 58) needs.push('specialTeams');
+    if (st < TRAIN.COACH_SPECIAL_BELOW) needs.push('specialTeams');
     const byId = new Map(roster.map((p) => [p.id, p]));
     const units = [...plan.forwardLines, ...plan.defensePairs];
     let chem = 0, n = 0;
     for (const u of units) for (let i = 0; i < u.length; i++) for (let j = i + 1; j < u.length; j++) { if (byId.has(u[i]) && byId.has(u[j])) { chem += world.chemistry[pairKey(u[i], u[j])] ?? CHEM_START; n++; } }
-    if (n && chem / n < 52) needs.push('lines');
+    if (n && chem / n < TRAIN.COACH_CHEM_BELOW) needs.push('lines');
   }
   const rotation: TrainingFocus[] = ['offense', 'defense', 'athletics', 'mental', 'offense', 'defense', 'specialTeams', 'athletics'];
   const week = Math.floor(daysBetween('2000-01-03', start) / 7);
   const foci: TrainingFocus[] = [];
-  for (const f of needs) if (foci.length < 2 && !foci.includes(f)) foci.push(f);
+  for (const f of needs) if (foci.length < TRAIN.COACH_NEEDS_MAX && !foci.includes(f)) foci.push(f);
   for (let i = 0; foci.length < 3 && i < 16; i++) { const f = rotation[(week + i) % rotation.length]; if (!foci.includes(f)) foci.push(f); }
   return foci.map((focus, i) => ({ focus, intensity: ints[i] }));
 }
@@ -125,7 +114,7 @@ export function individualFor(world: World, club: Club, start: string): { player
   let order: Player[];
   switch (club.training.autoPick) {
     case 'formweak': order = [...free].sort((a, b) => a.condition.form - b.condition.form); break;
-    case 'talent': order = [...free].filter((p) => p.hidden.potential - overall(p) > 4).sort((a, b) => b.hidden.potential - a.hidden.potential); break;
+    case 'talent': order = [...free].filter((p) => p.hidden.potential - overall(p) > TRAIN.AUTO_TALENT_GAP).sort((a, b) => b.hidden.potential - a.hidden.potential); break;
     case 'young': order = [...free].sort((a, b) => ageOn(a.birthDate, date) - ageOn(b.birthDate, date) || b.hidden.potential - a.hidden.potential); break;
     default: {
       // reihum: wer zuletzt dran war, kommt später wieder
@@ -142,7 +131,7 @@ export function recoveryFactor(training: Training | undefined): number {
   const wk = training?.week;
   if (!wk) return 1;
   const regen = wk.units.filter((u) => u.intensity === 'recovery').length;
-  return clamp(1 + (5 - wk.load) * TRAIN.RECOVERY_PER_LOAD + regen * TRAIN.RECOVERY_PER_REGEN, 0.75, 1.35);
+  return clamp(1 + (TRAIN.RECOVERY_NEUTRAL_LOAD - wk.load) * TRAIN.RECOVERY_PER_LOAD + regen * TRAIN.RECOVERY_PER_REGEN, TRAIN.RECOVERY_MIN, TRAIN.RECOVERY_MAX);
 }
 
 /** Plan, der in einer Woche tatsächlich trainiert wird */
@@ -159,14 +148,14 @@ export function weekEffect(p: Player, units: TrainingUnit[], games: number, indi
   let fitness = 0, morale = 0;
   for (const u of units) {
     const it = INTENSITY[u.intensity];
-    fitness += it.fitness < 0 ? it.fitness * boost * (1.25 - stamina / 40) : it.fitness;
+    fitness += it.fitness < 0 ? it.fitness * boost * (TRAIN.FATIGUE_BASE - stamina / TRAIN.FATIGUE_STAMINA_DIV) : it.fitness;
     morale += it.morale;
   }
-  const hard = units.filter((u) => u.intensity === 'hard').length * (boost > 1 ? 1.5 : 1);
-  const tolerance = 1.3 - p.hidden.professionalism / 200 * 0.6; // Profis stecken harte Wochen besser weg
+  const hard = units.filter((u) => u.intensity === 'hard').length * (boost > 1 ? TRAIN.CAMP_HARD : 1);
+  const tolerance = TRAIN.TOL_BASE - p.hidden.professionalism / 200 * TRAIN.TOL_SPAN; // Profis stecken harte Wochen besser weg
   if (hard >= 3) morale += TRAIN.HARD3 * tolerance; else if (hard >= 2) morale += TRAIN.HARD2 * tolerance;
-  if (games >= 3 && hard >= 1) { fitness -= 1.5; morale -= 0.5; }
-  if (individual) { morale += 0.5; fitness -= 0.6; }
+  if (games >= TRAIN.CRAMMED_GAMES && hard >= 1) { fitness -= TRAIN.CRAMMED_FITNESS; morale -= TRAIN.CRAMMED_MORALE; }
+  if (individual) { morale += TRAIN.INDIV_MORALE; fitness -= TRAIN.INDIV_FITNESS; }
   return { fitness: r1(fitness), morale: r1(morale) };
 }
 
@@ -203,7 +192,7 @@ function trainClubWeek(world: World, club: Club, start: string, boost: number, c
       familiarity = { ...familiarity };
       for (const key of familiarityKeys(plan.tactics, plan).filter((x) => x.startsWith('pp:') || x.startsWith('pk:'))) {
         const v = familiarityValue(familiarity, key);
-        familiarity[key] = r1(Math.min(100, v + (100 - v) * rate * ks * 1.3));
+        familiarity[key] = r1(Math.min(100, v + (100 - v) * rate * ks * TRAIN.FAM_SPECIAL));
       }
     }
     if (kl > 0) {
@@ -211,7 +200,7 @@ function trainClubWeek(world: World, club: Club, start: string, boost: number, c
         for (let i = 0; i < unit.length; i++) for (let j = i + 1; j < unit.length; j++) {
           const key = pairKey(unit[i], unit[j]);
           const c0 = chemistry.get(key) ?? CHEM_START;
-          chemistry.set(key, r1(Math.min(100, c0 + Math.max(0, 88 - c0) * TRAIN.CHEM * kl * boost)));
+          chemistry.set(key, r1(Math.min(100, c0 + Math.max(0, TRAIN.CHEM_CAP - c0) * TRAIN.CHEM * kl * boost)));
         }
       }
     }
@@ -277,8 +266,8 @@ export function trainingDev(club: Club | undefined, p: Player): { factor: number
   }
   const perWeek = vol / t.weeks;
   // Torhüter arbeiten ohnehin viel mit dem Torwarttrainer: Teamtraining wirkt nur zur Hälfte
-  let factor = clamp(0.85 + 0.15 * (perWeek / TRAIN.DEV_REF), TRAIN.DEV_MIN, TRAIN.DEV_MAX);
-  if (g) factor = 0.5 + factor / 2;
+  let factor = clamp(TRAIN.DEV_BASE + TRAIN.DEV_SPAN * (perWeek / TRAIN.DEV_REF), TRAIN.DEV_MIN, TRAIN.DEV_MAX);
+  if (g) factor = TRAIN.GOALIE_TEAM + factor * (1 - TRAIN.GOALIE_TEAM);
   const weights: Record<string, number> = {};
   const add = (f: keyof typeof FOCUS_ATTRS, w: number) => { for (const k of FOCUS_ATTRS[f][g ? 'goalie' : 'skater']) weights[k] = (weights[k] ?? 1) + w; };
   if (vol > 0) for (const [f, v] of Object.entries(byFocus)) add(f as TrainingFocus, (v! / vol) * TRAIN.FOCUS_WEIGHT);
