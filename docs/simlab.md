@@ -262,13 +262,13 @@ Der Kern von `packages/sim` kommt ohne Node-APIs aus, damit ein Start im Browser
 
 ## K-18 Jugend (Stufe 2)
 
-- **Varianten:** Schalter als Stellschrauben, z. B. `'{"K18.COOP":false}'`, `'{"K18.FEE":false}'`, `'{"K18.YIELD_UP":true}'`; Stand „Stufe 1“ = alle Stufe-2-Schalter aus und `K18.STANDARD_PENALTY.1/.2` = 0.
+- **Varianten** über die Stellschrauben `YOUNG.*` (Katalog „Nachwuchs (K-18)“), z. B. `'{"YOUNG.FEE_SCALE":2}'` oder `'{"YOUNG.COOP_MAX":2}'`.
 - **Kennzahlen** (Gruppe „K-18 Jugend“, je Liga): Kooperationen je Saison (Abstand, Laufzeit), Förderspieler geschickt gegen zugesagt, Rückrufe (davon im September), gebrochene Eiszeit-Zusagen, Vereine mit Strafe, Ausbildungsentschädigung je Liga des neuen Vereins, Ertrag gegen Kosten der Akademie (Gewinnschwelle 1). Noch nicht erfasst: Herkunft der Pflichtspieler beim Partner.
 
 ## K-18 Jugend (Stufe 1)
 
 - **Kennzahlen:** Jeder Welt-Lauf schreibt die Gruppe „K-18 Jugend“ in Bericht und Dashboard (Info-Zeilen, Zielwerte legt Matthias nach der Sichtung fest): Regel bindet und Stärkekosten, Pflichtplätze nach Art (Vertrag, Hochgezogene, Platzhalter, leer), Spiele mit drei Reihen, Vereine unter dem Mindeststandard und Wechsel, Stärke der Platzhalter, Eigengewächse unter den 18 Feldspielern, Eiszeit der eigenen U23, Übernahmen je Verein, Verbleib der Eigengewächse im letzten Vertragsjahr, Eskalationen, deutsche U23 ab Stärke 11, Gehalt junger Deutscher gegen beste Jahre, vereinslose junge Deutsche nach Stärke und Alter, Liga 3 (Kadergröße, Anteil Deutscher). Erfasst in `data/lab/run.ts` (`k18SeasonStart`), ausgewertet in `analyse.ts` (`k18Rows`).
-- **Schalter als Variante:** `pnpm simlab '{"K18.LEAVE":false}' --welten 3 --saisons 6 --spiele wuerfel` (Abgang 19 gegen 18); ebenso `K18.RULE`, `K18.STANDARD`, `K18.FILL`, `K18.THREE_LINES_COST`, `K18.SEASON_AGE`, `K18.FIRST_TALK`, `K18.AI_PLAN`, `K18.ON`.
+- **Variante Abgangsalter:** `pnpm simlab '{"YOUNG.LEAVE_AGE":19}' --welten 3 --saisons 6 --spiele wuerfel` (Abgang 19 gegen 18).
 - **Strategien:** `pnpm simlab strategie nur-gehaelter standard plus-nachwuchs kontrolle --basis kontrolle --welten 3 --saisons 10` – `nur-gehaelter` liegt unter dem Mindeststandard, `standard` genau darauf.
-- **Gewürfelt:** Sturmreihen ohne Eiszeit kosten den Abschlag `K18.LINE_COST` (Eichung `npx tsx scripts/k18-eichung.ts`, siehe `docs/k18-bauvermerke.md`).
+- **Gewürfelt:** Sturmreihen ohne Eiszeit kosten den Abschlag `YOUNG.LINE_COST` (Eichung `npx tsx scripts/eichung-drei-reihen.ts`, siehe `docs/k18-bauvermerke.md`).
 

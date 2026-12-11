@@ -1,8 +1,8 @@
 # U23-Regel und Jugendökonomie (K-18 Stufe 1)
 
-Stand 10.12.2026 · Konzept im Claude-Projekt `k18-konzept.md` (Entscheidungen 1a–6c) · Stellschrauben und Schalter `packages/core/src/config/k18.ts` · Entscheidungen des Baus und Messwerte `docs/k18-bauvermerke.md`.
+Stand 10.12.2026 · Konzept im Claude-Projekt `k18-konzept.md` (Entscheidungen 1a–6c) · Stellschrauben `packages/core/src/config/young.ts` (`YOUNG`) · Entscheidungen des Baus und Messwerte `docs/k18-bauvermerke.md`.
 
-Ziel: Junge deutsche Spieler machen einen Unterschied, gute sind rar, die Akademie lohnt sich. Stufe 2 (Förderlizenz, Ausbildungsentschädigung, Ausbau nach Ertrag) ist nicht gebaut.
+Ziel: Junge deutsche Spieler machen einen Unterschied, gute sind rar, die Akademie lohnt sich. Stufe 2 (Kooperation und Förderlizenz, Ausbildungsentschädigung) ist gebaut, Vermerke in `docs/k18-bauvermerke.md`; der Ausbau der Akademie nach Ertrag wurde nicht übernommen (Idee I-44).
 
 ## Regel auf dem Spielbericht
 
@@ -37,7 +37,7 @@ Ausländer- und U23/U21-Regel werden überall mit derselben Funktion geprüft (`
 
 Wer auffüllen kann, muss auffüllen. Leer bleibt ein Pflichtplatz nur, wenn wirklich niemand da ist. Leere Plätze werden als „Reihe ohne Eiszeit“ dargestellt (4. Reihe = Kopie der ersten, Anteil 0), wie bei Personalnot.
 
-**Stärke der Platzhalter:** U20-Stärke der eigenen Akademie minus `K18.FILL_GAP` (KI: `academy.strength.u20`; Manager: Mittel der 15 besten Feldspieler der echten U20), ± `FILL_SPREAD` je Spiel (`fillStrength` in `core/youthStandard.ts`).
+**Stärke der Platzhalter:** U20-Stärke der eigenen Akademie minus `YOUNG.FILL_GAP` (KI: `academy.strength.u20`; Manager: Mittel der 15 besten Feldspieler der echten U20), ± `FILL_SPREAD` je Spiel (`fillStrength` in `core/youthStandard.ts`).
 
 **Lizenzschwelle:** Auffüllen gibt es nur über der Schwelle – in Liga 1/2 der Mindeststandard (unten), in Liga 3 der bisherige Mindestbetrag der Jugendarbeit.
 
@@ -45,18 +45,18 @@ Wer auffüllen kann, muss auffüllen. Leer bleibt ein Pflichtplatz nur, wenn wir
 
 ## Kosten von drei Reihen
 
-Die Engine rechnet Müdigkeit selbst. Das gewürfelte Spiel und alle Bewertungen mit `teamStrength` kennen sie nicht – dort wird je Sturmreihe ohne Eiszeit ein geeichter Abschlag abgezogen (`K18.LINE_COST`, `threeLinesCost`). Messung und Befund: `docs/k18-bauvermerke.md`, Abschnitt „Engine-Eichung“; Skript `scripts/k18-eichung.ts`.
+Die Engine rechnet Müdigkeit selbst. Das gewürfelte Spiel und alle Bewertungen mit `teamStrength` kennen sie nicht – dort wird je Sturmreihe ohne Eiszeit ein geeichter Abschlag abgezogen (`YOUNG.LINE_COST`, `threeLinesCost`). Messung und Befund: `docs/k18-bauvermerke.md`, Abschnitt „Engine-Eichung“; Skript `scripts/eichung-drei-reihen.ts`.
 
 ## Mindeststandard der Akademie (Liga 1 und 2)
 
-Feste Ausstattung je Liga als Lizenzauflage (`K18.STANDARD_TABLE`, Prüfung `standardItems`):
+Feste Ausstattung je Liga als Lizenzauflage (`YOUNG.STANDARD_TABLE`, Prüfung `standardItems`):
 
 | Liga | Auflagen |
 |---|---|
 | 1 | Übungsleiter nach Bedarf · Nachwuchstrainer U20 und U17 (nur Manager-Vereine) · Leistungszentrum Stufe 1 · Gastfamilien |
 | 2 | Übungsleiter nach Bedarf · Nachwuchstrainer U20 und U17 (nur Manager-Vereine) |
 
-- Darunter: **kein Jahrgang**, **kein Auffüllen** der Pflichtplätze, Hochgezogene zählen nicht für die Pflicht, **Strafe** je Saison (`K18.STANDARD_PENALTY`, vorerst 0 – Höhe legt Matthias nach Stufe 1 fest; gebucht bei den Lizenzkosten).
+- Darunter: **kein Jahrgang**, **kein Auffüllen** der Pflichtplätze, Hochgezogene zählen nicht für die Pflicht, **Strafe** je Saison (`YOUNG.STANDARD_PENALTY`: 300 T€ Liga 1, 100 T€ Liga 2; gebucht bei den Lizenzkosten).
 - **Aufsteiger** haben eine Saison Frist (`academy.standardGrace`): So lange gilt die Schwelle der alten Liga. **Absteiger** bekommen sofort den niedrigeren Standard.
 - **KI:** fällt beim Abbau und Stilllegen nicht unter den Standard (erst ab Eskalationsstufe 3) und rüstet Fehlendes nach (Übungsleiter und Gastfamilien sofort, Leistungszentrum über Bau oder Wiedereröffnen). Der Manager entscheidet selbst.
 - **Startwelt:** Alle Akademien der Liga 1 und 2 erfüllen den Standard; der Manager startet mit den verlangten Nachwuchstrainern.
@@ -64,15 +64,15 @@ Feste Ausstattung je Liga als Lizenzauflage (`K18.STANDARD_TABLE`, Prüfung `sta
 ## Markt und Altersklassen
 
 - **Saisonalter in Markt und Planung** (`marketAge` in `core/u23.ts`): Segment „jung“, Altersfaktoren der Gehaltstabelle, Potenzialaufschlag, Rolle „Talent“, Wünsche nach Alter (Laufzeit, Sicherheit), Abstiegsklausel und Abstieg verweigern, Abgang Vereinsloser, Auflösung in Sanierung und Notprogramm, Vorstandsnote „Entwicklung der Jungen“, Bedarf im Combine, Zeithorizont-Bewertung, Laufzeit, Eiszeit für Junge (E28). Alle Grenzen springen einmal im Jahr, am Saisonwechsel. Das Segment „jung“ ist einen Jahrgang schmaler (= U23 der Regel). **Entwicklung, Körper (Verletzung, Abbau, Karriereende) und Anzeige bleiben beim echten Alter.**
-- **Weniger Angebot:** Vereinslose am Bodenwert verlassen die Welt ab `K18.LEAVE_AGE` (18, vorher 19). **Feste Regel:** Fällt Stärke oder Anteil Deutscher in Liga 3 spürbar, wird zuerst dieser Schalter zurückgenommen.
-- **Erstverhandlungsrecht** (`firstTalkUntil` in `market/offers.ts`): Im letzten Vertragsjahr verhandelt bis `K18.FIRST_TALK_UNTIL` (31.12.) nur der Ausbildungsverein mit seinem Eigengewächs; andere bieten erst danach. Eine Regel, kein Bonus.
+- **Weniger Angebot:** Vereinslose am Bodenwert verlassen die Welt ab `YOUNG.LEAVE_AGE` (18, vorher 19). **Feste Regel:** Fällt Stärke oder Anteil Deutscher in Liga 3 spürbar, wird zuerst `LEAVE_AGE` wieder auf 19 gestellt.
+- **Erstverhandlungsrecht** (`firstTalkUntil` in `market/offers.ts`): Im letzten Vertragsjahr verhandelt bis `YOUNG.FIRST_TALK_UNTIL` (31.12.) nur der Ausbildungsverein mit seinem Eigengewächs; andere bieten erst danach. Eine Regel, kein Bonus.
 - Der Fördervertrag aus der eigenen Jugend (12.000 €, 3 Jahre) bleibt.
 
 ## Kaderplanung der KI
 
 - **Zielbestand** (`market/youngPlan.ts`): 4 junge deutsche Feldspieler je Verein in Liga 1 und 2 (Liga 1: höchstens 1 U24; Liga 2: mindestens 3 U21), nach dem Jahrgang der geplanten Saison; Aufsteiger planen nach den Regeln der neuen Liga.
 - **Pflichtwert:** kein fester Bonus, sondern der echte Unterschied in der Aufstellung – ein echter Spieler gegen die Alternative des Platzes (Platzhalter der eigenen Akademie bzw. drei Reihen mit Abschlag), gewichtet mit der Eiszeit der vierten Reihe; nur für Vertragsjahre, in denen der Spieler zählt (Altersklippe).
-- **Übernahme nach Wert** (`aiKeepByValue` in `core/youth.ts`): Ein Talent des Jahrgangs bekommt den Fördervertrag, wenn sein Wert über die Laufzeit die Kosten trägt (statt fester Zahl 1–2); Grenzen Kadergröße und `K18.KEEP_MAX`; Potenzial unscharf. Liga 3 unverändert.
+- **Übernahme nach Wert** (`aiKeepByValue` in `core/youth.ts`): Ein Talent des Jahrgangs bekommt den Fördervertrag, wenn sein Wert über die Laufzeit die Kosten trägt (statt fester Zahl 1–2); Grenzen Kadergröße und `YOUNG.KEEP_MAX`; Potenzial unscharf. Liga 3 unverändert.
 
 ## Oberfläche
 
@@ -81,10 +81,6 @@ Feste Ausstattung je Liga als Lizenzauflage (`K18.STANDARD_TABLE`, Prüfung `sta
 - **Kader und Markt:** Kürzel, Schnellfilter „Junge Deutsche“, Hinweis „Erstverhandlung“ bzw. Sperrgrund beim Angebot.
 - **Nachwuchs › Akademie:** Karte „Mindeststandard der Liga“ mit Erfüllt/Fehlt, Frist, Wirkung und Stärke der Nachwuchsspieler, die auffüllen.
 - Handbuch und Seiten-Touren ergänzt. Neue Meldungsarten gibt es nicht (Texte in den vorhandenen Arten).
-
-## Schalter
-
-`K18.ON` (alles) und je Baustein `RULE`, `STANDARD`, `FILL`, `THREE_LINES_COST`, `SEASON_AGE`, `LEAVE`, `FIRST_TALK`, `AI_PLAN` – im Code nur über `k18('…')`. Mit `ON = false` ist das Verhalten das der Version vor K-18 (`pnpm check:full --k18-aus` vergleicht mit `scripts/fingerprint-basis-vor-k18.txt`). Einzelschalter: `npx tsx scripts/k18-schalter.ts`. In der Simlab als Variante, z. B. `pnpm simlab '{"K18.LEAVE":false}'`.
 
 ## Messen
 

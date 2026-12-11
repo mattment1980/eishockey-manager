@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-11). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-24, K-19, I-44, B-15, A-35, O-49, T-12.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-24, K-19, I-45, B-15, A-35, O-49, T-12.
 
 ## Releases
 
@@ -14,15 +14,14 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
 
 ### Now
 
-*– leer –*
+- **P-10** Aufräumen: Architektur- und Code-Review (Review 5), Code-Bereinigung, alte Strukturen und toten Code entfernen, Doku und Prüfskripte ausmisten – reine Umbauten, Fingerabdruck bleibt gleich · M–L · A? ▶ — Phase Block 0 (K-18 abschließen) im Zweig aufraeumen-p10-0: Schalter, Prüfmodi, Einmal-Skripte entfernt, K18 → YOUNG, A-34; Abnahme check:full --umbau, dann Freigabe Merge. Danach Blöcke P, A, B, C, D laut Projekt p10-start-briefing.md (Reihenfolge zu P-23 entscheidet Matthias); dazu aus A-31: Zuschauerdaten in Standbildern, getrennte Werte im Spiel-Labor, Statistik der Förderspieler bei beiden Vereinen *(Claude)*
+  - **A-30** Toter Code und tote Stellschrauben: 38 ungelesene Stellschrauben (docs/stellschrauben-inventur.md), aiBusinessChoice-Aufruf in economy.ts mit && false, Investitionsstufe Nachwuchs ohne Kosten und fast ohne Wirkung · S · B ✓ — Teil P-21 erledigt (Investitionsstufe Nachwuchs/Marketing entfernt, Commit 63607e1, freigegeben Matthias 11.12.2026); Rest (tote Stellschrauben laut docs/stellschrauben-inventur.md, neu erzeugen mit npx tsx scripts/stellschrauben-inventur.ts, aiBusinessChoice mit && false) in P-10; dazu SALARY_MARKET.RELEGATION_BASE (seit P-09 ungelesen) – Block A *(Claude)*
+  - **A-08** Feste Zahlen aus Engine, Entwicklung, Spielerpräferenzen, Training, Weltgenerator nach config/ · M · C — im Aufräum-Paket P-10 (Matthias 09.12.2026) *(Claude)*
+  - **A-09** Zerlegen von LiveMatch, Matchday, narrator.read; Programm in Teilen laden; Feld investments.marketing streichen · M · C — im Aufräum-Paket P-10 (Matthias 09.12.2026) *(Claude)*
+  - **A-34** T-10-Bericht: Kooperationen je Vereinssaison zählen („angeboten“ zählt heute jede Prüfung eines Partners, z. B. 30.708 für Liga 2→3) · S · C? ▶ — umgesetzt im Zweig aufraeumen-p10-0 (Bericht zählt Vereinssaisons mit Suche/Abschluss); erledigt mit Merge von Block 0 *(Claude)*
 
 ### Next
 
-- **P-10** Aufräumen: Architektur- und Code-Review (Review 5), Code-Bereinigung, alte Strukturen und toten Code entfernen, Doku und Prüfskripte ausmisten – reine Umbauten, Fingerabdruck bleibt gleich · M–L · A? — Wunsch Matthias 09.12.2026; Umfang beim Start mit Matthias festlegen: erst Review mit Messwerten (wie architektur-review-4), dann Liste der Umbauten zur Freigabe; Zeitpunkt vor dem Gesamtlauf T-06; dazu aus A-31: Zuschauerdaten in Standbildern, getrennte Werte im Spiel-Labor, Statistik der Förderspieler bei beiden Vereinen *(Claude)*
-  - **A-30** Toter Code und tote Stellschrauben: 38 ungelesene Stellschrauben (docs/t10-inventur.md), aiBusinessChoice-Aufruf in economy.ts mit && false, Investitionsstufe Nachwuchs ohne Kosten und fast ohne Wirkung · S · B ✓ — Teil P-21 erledigt (Investitionsstufe Nachwuchs/Marketing entfernt, Commit 63607e1, freigegeben Matthias 11.12.2026); Rest (tote Stellschrauben laut docs/t10-inventur.md, aiBusinessChoice mit && false) in P-10 *(Claude)*
-  - **A-08** Feste Zahlen aus Engine, Entwicklung, Spielerpräferenzen, Training, Weltgenerator nach config/ · M · C — im Aufräum-Paket P-10 (Matthias 09.12.2026) *(Claude)*
-  - **A-09** Zerlegen von LiveMatch, Matchday, narrator.read; Programm in Teilen laden; Feld investments.marketing streichen · M · C — im Aufräum-Paket P-10 (Matthias 09.12.2026) *(Claude)*
-  - **A-34** T-10-Bericht: Kooperationen je Vereinssaison zählen („angeboten“ zählt heute jede Prüfung eines Partners, z. B. 30.708 für Liga 2→3) · S · C? — mit P-10 umsetzen *(Claude)*
 - **P-22** Engine-Feinschliff nach T-10: Torflut (10+-Tore-Spiele), Verlängerungen, klare Siege in Liga 3, Gewicht von Fitness und Torhüter, Würfeltabelle neu eichen · M · B? — nach P-21 und P-10; Triage mit Matthias, Bezug zu A-28/A-29 (Moral, Form) in P-12 *(Claude)*
   - **O-42** Engine: Spiele mit 10+ Toren zu häufig (Liga 1 9,4 %, Liga 3 10,4 %), Verlängerungen knapp unter Ziel, Liga 3 zu viele klare Siege (T-10 C1) · S · B — im Engine-Paket P-22 *(Claude)*
   - **O-44** Engine: Fitness sehr stark (80 statt 97 → −13 Punkte), Torhüter wirkt schwächer als teamStrength annimmt (unsicher); Moral siehe A-28 (T-10 C2/C5) · S · B — mit A-28/A-29 *(Claude)*
@@ -116,6 +115,12 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 
 ## Ideen (noch keinem Konzept zugeordnet)
 
+### Prio C
+
+| Kennung | Titel | Prio | Größe | Status | Nächster Schritt | Wer | Blockiert | alt |
+|---|---|---|---|---|---|---|---|---|
+| I-44 | KI baut die Akademie nach Ertrag aus bzw. ab (früher K-18-Schalter YIELD_UP/YIELD_DOWN, beide nie eingeschaltet; Code in P-10 entfernt). Ertragsrechnung academyYield bleibt als Kennzahl | C? | S | neu | erst nach P-23 Geldsenken und Eichung der Akademiekosten neu denken (Entscheidung Matthias 11.12.2026: entfernen, als Idee behalten) | Matthias |  |  |
+
 ## Bugs & Anpassungen (noch keinem Paket zugeordnet)
 
 | Kennung | Titel | Prio | Größe | Status | Nächster Schritt | Wer | Blockiert | alt |
@@ -137,6 +142,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 | A-05 | Sound-Paket 2 | C | S | neu | Sounds erzeugen (zurückgestellt; Liste und Prompts erst auf Zuruf); Einbau über sound.ts | Matthias | Matthias | G-03 |
 | I-33 | Sound bei Momentum-Phasen und Auszeiten im Live-Spiel (Rest von I-31) | C? | S | neu | Sounds auswählen (Projekt sound-liste.md), dann in web/sound.ts anbinden | Matthias |  |  |
 | I-40 | Nebenleistungen nach Lebensphase bewerten: z. B. Wohnung eher für junge Spieler interessant, Kita eher für Spieler in den 30ern; macht Verhandlungen abwechslungsreicher (heute: Wohnung/Flüge für Ausländer, Familienpaket für Spieler mit Familie ab 27) | C? | S | neu | Idee Matthias 08.12.2026 aus K-14 (E15 Klauseln nach Alter); mit der neuen Kaderplanung oder K-12 einplanen | Matthias |  |  |
+| I-44 | KI baut die Akademie nach Ertrag aus bzw. ab (früher K-18-Schalter YIELD_UP/YIELD_DOWN, beide nie eingeschaltet; Code in P-10 entfernt). Ertragsrechnung academyYield bleibt als Kennzahl | C? | S | neu | erst nach P-23 Geldsenken und Eichung der Akademiekosten neu denken (Entscheidung Matthias 11.12.2026: entfernen, als Idee behalten) | Matthias |  |  |
 
 ## Erledigt (letzte Pakete, Details im CHANGELOG)
 
