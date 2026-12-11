@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-11). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-23, K-19, I-43, B-15, A-32, O-46, T-12.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-23, K-19, I-43, B-15, A-33, O-46, T-12.
 
 ## Releases
 
@@ -69,6 +69,7 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
   - **K-04** Deadline Day (31.08.): eigener Bildschirm, Transfer-Ticker, Last-Minute-Anrufe, Panikmeter · M–L · B — Konzept steht (sommerpause-neu.md); Paket nach R1-Kern einplanen *(Matthias)*
   - **I-05** Vertragsgespräche mit Staff ausbauen, Ersatzlizenz bei Langzeitverletzung · M · B — bei Paketplanung nach T-08 einordnen *(Matthias)*
   - **K-11** Nachverhandlung (P-08 Schritt 4): Liegt der Marktwert über 30 % über dem Gehalt, verlangt der Spieler einen neuen Vertrag (ganzer Vertrag neu, Verlängerung möglich); Ablehnung → Vertrag bleibt, Moral sinkt; Manager wie KI · M · B? ⏸ P-09 — eingeordnet (Matthias 08.12.2026, K-14 E22): erst nach P-09 konzipieren, wenn die neue KI einmal geeicht ist; der Stresstest der Vereinsführung bekommt von Anfang an einen Platz für das Gehaltsrisiko *(Claude)*
+  - **A-32** Verlängerung eigener Spieler vs. Vorvertrag: Seit B-12 holt die KI in ihrer Vorplanung früh Vereinslose „ab nächster Saison“, statt eigene auslaufende Spieler zu verlängern (Verlängerungen 296 → 225 je Welt und Saison, junge Deutsche teurer, mehr schwache junge Deutsche vereinslos). Eigene Spieler bevorzugen (Loyalität, Eingespieltheit, Vereinstreue, Bindung) – Manager wie KI · M · B? — mit P-14 konzipieren, zusammen mit I-29 (Vertragsentscheidung der Spieler) und K-11 (Nachverhandlung); Wirkung im Bestätigungslauf T-10 Stufe G beobachten *(Claude)*
   - **I-34** Exit-Gespräche: Saisonstatistik des Spielers im Gespräch (Punkte, +/-, Corsi, Notenschnitt …) und Selbsteinschätzung des Spielers (Diva sieht sich besser, Talent mit mittelmäßiger Saison erwartet mehr von sich); je besser die Antwort die Selbsteinschätzung trifft, desto mehr Motivation, sonst Demotivation · M · B? — Triage mit Matthias; dann Konzept (Selbsteinschätzung aus Leistung, Potenzial und Charakterzügen; Wirkung auf Moral; Anzeige der Statistik) *(Matthias)*
   - **I-40** Nebenleistungen nach Lebensphase bewerten: z. B. Wohnung eher für junge Spieler interessant, Kita eher für Spieler in den 30ern; macht Verhandlungen abwechslungsreicher (heute: Wohnung/Flüge für Ausländer, Familienpaket für Spieler mit Familie ab 27) · S · C? — Idee Matthias 08.12.2026 aus K-14 (E15 Klauseln nach Alter); mit der neuen Kaderplanung oder K-12 einplanen *(Matthias)*
 - **P-15** Spielerlebnis & Entertainment: Konzept K-17 und Sound-Paket 2 · L · B — Triage und Konzept-Runde mit Matthias vor dem Start (Hierarchie 09.12.2026) *(Claude)*
