@@ -2,7 +2,6 @@ import { marketAge } from './u23.ts';
 import { clubOf, contractedTo } from './update.ts';
 import { compOf, finalPlaceOf, leagueOfClub } from './leagues.ts';
 import type { World, Club, PhaseReport } from '@ehm/schema';
-import { payrollOf, baseFill, GOAL_LABEL } from './economy.ts';
 import { teamStrength } from './lineup.ts';
 import { ovrChange } from './development.ts';
 import { ageOn } from './ratings.ts';
@@ -14,6 +13,7 @@ import { initialClaims, leadReview, TASK_LABEL } from './lead/trust.ts';
 import { isHuman } from './managers.ts';
 import { leadLog } from './lead/log.ts';
 import { addNews } from './news.ts';
+import { payrollOf, baseFill, GOAL_LABEL } from './forecast.ts';
 
 /**
  * Saisonbilanz des Vorstands (Sommerpause, Phase „Saisonbilanz“).

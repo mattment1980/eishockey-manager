@@ -10,13 +10,13 @@ import { AI_MONEY } from '../config/economy.ts';
 
 import { bookExpense } from '../ledger.ts';
 import { seasonOutlook } from '../budget.ts';
-import { payrollOf } from '../economy.ts';
 import { payFactorOf } from '../leagues.ts';
 import { overall } from '../ratings.ts';
 import { fmtK } from '../format.ts';
 import { contractCost, group } from './labels.ts';
 import { marketNews, refreshLineup } from './offers.ts';
 import { probe } from '../labProbe.ts';
+import { payrollOf } from '../forecast.ts';
 
 /** Restliche Monate des laufenden Vertrags (Gehalt wird monatlich gezahlt, Vertragsjahr August–Juli) */
 export function monthsLeft(world: World, p: Player): number {

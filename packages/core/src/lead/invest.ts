@@ -16,6 +16,10 @@ import { salesPerSeason, marketingCost, fanCarePerSeason, mediaTeamCost, mediaOw
 import { salesSeasonT, salesSingleT, salesBusinessT, marketingImageT, marketingShopT, marketingFanbaseT, fancareMoodT } from '../business/stages.ts';
 import { stance } from './character.ts';
 import { estimate, knowledgeSd } from './knowledge.ts';
+import { holderShare } from './stress.ts';
+import { clubOf } from '../update.ts';
+import { expectedIncome } from '../forecast.ts';
+import { withStartPrices, expectedShopSeason } from '../stadium/planning.ts';
 
 const UP3: Record<string, string[]> = { office: ['low', 'normal', 'high'], media: ['none', 'small', 'pro'], city: ['none', 'small', 'flagship'], online: ['none', 'basic', 'pro'] };
 
@@ -109,4 +113,13 @@ export function investAdvice(world: World, club: Club, b: InvestBase, area: Reve
   const cost = stepCost(world, club, area, ladder[i], ladder[i + 1]);
   const a = gain * (1 - sd * 1.7) - cost, b2 = gain * (1 + sd * 1.7) - cost;
   return { to: ladder[i + 1], low: Math.min(a, b2), high: Math.max(a, b2) };
+}
+
+/** K-12 (Baustein 7): Einschätzungen des Geschäftsführers je Ertragsbereich (nächste Stufe), Grundlage wie in der Sommerplanung */
+export function investAdviceAll(world: World, clubId: string): { area: RevenueArea; to: string; low: number; high: number }[] {
+  const club = clubOf(world, clubId);
+  if (!club) return [];
+  const inc = expectedIncome(world, withStartPrices(world, club));
+  const base = { tickets: inc.matchday * 0.7, sponsors: inc.sponsors, shop: expectedShopSeason(world, club), fanBase: club.fanBase, holderShare: holderShare(club) };
+  return REVENUE_AREAS.flatMap((area) => { const a = investAdvice(world, club, base, area); return a ? [{ area, ...a }] : []; });
 }

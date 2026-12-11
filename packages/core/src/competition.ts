@@ -2,9 +2,10 @@ import type { World, Competition, Fixture, Series, Stage } from '@ehm/schema';
 import { Rng } from './rng.ts';
 import { roundRobinSchedule } from './season.ts';
 import { addDays, onOrAfter } from './calendar.ts';
-import { beginSeasonFinances, seasonEndDebt } from './economy.ts';
+import { beginSeasonFinances } from './economy.ts';
 import { regularTableOf } from './standings.ts';
 import { groupsOf, leaguesOfLevel, levels, setComp } from './leagues.ts';
+import { seasonEndDebt } from './forecast.ts';
 
 /**
  * Wettbewerb nach Ligaformat: Spielplan, Hauptrunde → Pre-Playoffs → Playoffs (mit Neusetzen)

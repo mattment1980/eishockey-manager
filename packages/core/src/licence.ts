@@ -13,7 +13,7 @@ import { leagueById, leagueFor, levelOfClub } from './leagues.ts';
 import { awayMin } from './venue/effects.ts';
 import { aiUpgradeFacility } from './venue/build.ts';
 import { fmtK } from './format.ts';
-import { payrollOf } from './economy.ts';
+import { payrollOf } from './forecast.ts';
 
 export interface LicenceCheck { ok: boolean; balance: number; payRatio: number; /** Gästekabine erfüllt die Mindeststufe der höheren Liga (S-02a) */ away: boolean; awayNeed: number }
 

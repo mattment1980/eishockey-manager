@@ -19,7 +19,6 @@ import { aiPerceived } from '../scouting.ts';
 import { TARGET, SALARY } from '../config/market.ts';
 import { AI_MONEY } from '../config/economy.ts';
 import { seasonOutlook } from '../budget.ts';
-import { expectedFrameNext, payrollOf } from '../economy.ts';
 import { salaryMarketMonth } from './pricing.ts';
 import { aiRescueMonth, reserveOf } from '../rescue.ts';
 import { payrollFor } from '../restructuring.ts';
@@ -33,6 +32,7 @@ import { contractYears, groupRoom, inReach, longOut, payFactor, prePlanning, req
 import { FINE, SQUAD } from '../config/lead.ts';
 import { loanSalaryShare } from '../loanStats.ts';
 import { probe } from '../labProbe.ts';
+import { expectedFrameNext, payrollOf } from '../forecast.ts';
 
 /** Spieler mit offenen Angeboten entscheiden sich (bei Frist oder klar bestem Angebot). */
 function decide(world: World): World {

@@ -3,13 +3,13 @@ import type { World, Player, PhaseReport, TestDay } from '@ehm/schema';
 import { summerOf } from './summerState.ts';
 import { rulesOf } from './leagues.ts';
 import { overall, ageOn } from './ratings.ts';
-import { payrollOf, GOAL_LABEL } from './economy.ts';
 import { teamStrength, isImport } from './lineup.ts';
 import { unitChemistry } from './chemistry.ts';
 import { teamFamiliarity } from './familiarity.ts';
 import { fmtK } from './format.ts';
 import { activeDeals, sponsorAnnual, SLOT_ORDER } from './sponsors/index.ts';
 import { expiringStaff } from './staff.ts';
+import { payrollOf, GOAL_LABEL } from './forecast.ts';
 
 /**
  * Kurzberichte zu den Phasen der Sommerpause für den Verein des Managers.

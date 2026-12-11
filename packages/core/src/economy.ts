@@ -1,13 +1,9 @@
-import { EVT } from './config/events.ts';
-import { loanSalaryShare } from './loanStats.ts';
 import { policyOf } from './policy.ts';
-import { compOf, fixturesOfClub, leagueOfClub, levelOfClub } from './leagues.ts';
+import { compOf, levelOfClub } from './leagues.ts';
 import { logeIncome } from './venue/loges.ts';
-import { pressMedia } from './venue/effects.ts';
 import type { World, Club, Fixture, News } from '@ehm/schema';
-import { monthKey, monthsBetween, nextMonth } from './calendar.ts';
+import { monthKey, monthsBetween } from './calendar.ts';
 import { teamStrength } from './lineup.ts';
-import { perkCost } from './market/labels.ts';
 import { sponsorAnnual, sponsorMonth, sponsorSeasonEnd } from './sponsors/index.ts';
 import { beginSeasonStadium, withStartPrices, expectedHomeGame, expectedShopSeason, learnPlanUplift, seasonPriceStep, settleHomeGame, shopMonth, stadiumMonth, type GameForecast } from './stadium/index.ts';
 import { LEAD } from './config/lead.ts';
@@ -15,27 +11,22 @@ import { stressTest } from './lead/stress.ts';
 import { bestRanks, finalGoals } from './lead/goal.ts';
 import { planDates } from './lead/squad.ts';
 import { estimate } from './lead/knowledge.ts';
-import { aiInvest, investAdvice, REVENUE_AREAS, type RevenueArea } from './lead/invest.ts';
+import { aiInvest } from './lead/invest.ts';
 import { holderShare } from './lead/stress.ts';
 import { replanGuide } from './lead/points.ts';
 import { successBonusValue } from './market/valuation.ts';
 import { leadLog } from './lead/log.ts';
-import { E, PLAN, DEBT, BUDGET_PLAN, CALC, MARKET_VALUE, BACKER, INVEST, AI_MONEY } from './config/economy.ts';
-import { YOUTH_FUND } from './config/youthFund.ts';
-import { expectedYouthFund, sampleYouthWork } from './youthFund.ts';
-import { marketValue } from './marketValue.ts';
-import { book, bookExpense, EXPENSE, INCOME, revenueOf, sumDetails, type LedgerCategory } from './ledger.ts';
-export { bookExpense };
-import { phasedByLevel } from './promotion.ts';
-import { SLOT } from './sponsors/catalog.ts';
-import { activeDeals } from './sponsors/offers.ts';
+import { E, PLAN, DEBT, MARKET_VALUE, BACKER, INVEST, AI_MONEY } from './config/economy.ts';
+import { sampleYouthWork } from './youthFund.ts';
+import { book, sumDetails } from './ledger.ts';
+import { creditLine, payrollOf, expectedIncome, expectedOtherCosts } from './forecast.ts';
 import { isHuman } from './managers.ts';
 import { addNews, myNews } from './news.ts';
 import { fmtK, seasonLabel } from './format.ts';
-import { aiBackerMonth, backerSeason, hasPatron, patronGrant } from './backers.ts';
+import { aiBackerMonth, hasPatron } from './backers.ts';
 import { venueRental } from './venue/money.ts';
-import { arenaPerGame, costSplits, expectedMedical, fixedMonth, fixedMonthTotal, gamedayCost, homeGameCosts, medicalMonth, refereePerGame, securityCost, socialOf, ticketFee, travelPerGame } from './costs.ts';
-import { expectedTravel, mediaOwnIncome, salesPerExtraGame } from './business/costs.ts';
+import { arenaPerGame, costSplits, fixedMonth, gamedayCost, medicalMonth, refereePerGame, securityCost, socialOf, ticketFee, travelPerGame } from './costs.ts';
+import { mediaOwnIncome, salesPerExtraGame } from './business/costs.ts';
 import { securityAfterGame, adminMishap } from './business/incidents.ts';
 import { COSTS } from './config/economy.ts';
 import { venueShortfalls, licenceGrace } from './venue/requirements.ts';
@@ -43,85 +34,14 @@ import { FACILITY_LABEL } from './venue/layout.ts';
 import { ROOMS } from './config/venue.ts';
 import { updateClub, clubOf, contractedTo } from './update.ts';
 
+export { E, DEBT, MARKET_VALUE, BACKER, INVEST, AI_MONEY };
+
 /**
  * Wirtschaft (Basis): Ticketing, Catering, Fanshop, Sponsoren, Medien, Gehälter, Halle, Reisen, Verwaltung.
- * Zuschauer, Preise und Catering rechnet `stadium.ts`; hier wird gebucht und geplant.
+ * Zuschauer, Preise und Catering rechnet `stadium.ts`; hier wird gebucht und die Saison geplant; die Prognose rechnet `forecast.ts`.
  * Die Saison wird so geplant, dass ein Verein bei erwartetem Verlauf ungefähr bei null landet;
  * sportlicher Erfolg (Zuschauer, Playoff-Heimspiele) entscheidet über Gewinn oder Verlust.
  */
-
-/** Kreditlinie eines Vereins in Euro (positiv); darunter gilt eine Transfersperre */
-export const creditLine = (club: Club): number => Math.round(revenueOf(club) * DEBT.CREDIT_LINE[club.profile]);
-
-export { E, DEBT, MARKET_VALUE, BACKER, INVEST, AI_MONEY };
-
-export const GOAL_LABEL = {
-  title: 'Finale erreichen', semifinal: 'Halbfinale erreichen', quarterfinal: 'Direkt ins Viertelfinale',
-  prePlayoffs: 'Pre-Playoffs erreichen', survival: 'Klassenerhalt',
-} as const;
-
-export function payrollOf(world: World, clubId: string): { players: number; perks: number; staff: number } {
-  let players = 0, staff = 0, perks = 0;
-  for (const p of world.players) {
-    // K-18 Stufe 2: Förderspieler – der Partner trägt die Hälfte des Gehalts, Nebenleistungen bleiben beim Stammverein
-    if (p.loan && p.contract) { players += Math.round(p.contract.salary * loanSalaryShare(p, clubId)); if (contractedTo(p, clubId)) perks += perkCost(p.contract.perks); continue; }
-    if (!contractedTo(p, clubId)) continue;
-    players += p.contract.salary;
-    perks += perkCost(p.contract.perks);
-  }
-  for (const s of world.staff) if (contractedTo(s, clubId)) staff += s.contract.salary;
-  return { players, perks, staff };
-}
-
-export function baseFill(club: Club): number {
-  return 0.5 + 0.4 * (club.fanBase / 100);
-}
-function homeGames(world: World, clubId: string): number {
-  return fixturesOfClub(world, clubId).filter((f) => f.stage === 'regular' && f.home === clubId).length;
-}
-
-/**
- * Erwartete Einnahmen einer Saison (Grundlage des Etats): Sponsoren aus laufenden Verträgen plus erwarteter Anteil freier Flächen
- * (Marktwert) und Boni, Medien, Heimspiele (Tickets, Catering netto), Fanshop netto, Playoff-Heimspiele nach Saisonziel.
- */
-export function expectedIncome(world: World, club: Club, goal: Club['seasonGoal'] = club.seasonGoal): { sponsors: number; media: number; matchday: number; playoffs: number; backer: number; rental: number; mediaOwn: number; youthFund: number; total: number; freeSlots: number; playoffHomes: number; sponsorUpside: number } {
-  const lf = phasedByLevel(world, club.id, (lv) => world.leagues.find((l) => l.level === lv)?.budgetFactor ?? leagueOfClub(world, club.id).budgetFactor);
-  const mv = marketValue(world, club).total;
-  const deals = activeDeals(club, world.season);
-  const taken = new Set(deals.map((d) => d.slot));
-  const free = Object.entries(SLOT).filter(([slot]) => !taken.has(slot as never)).reduce((t, [, x]) => t + x.share, 0);
-  // neue Welt ohne Verträge: Flächen werden gleich zu Saisonbeginn vergeben (ensureSponsors) – voller Marktwert
-  // P-09 F3 (O-29): Sponsorenboni nach Saisonziel; der Anteil über „Pre-Playoffs“ hängt am Playoff-Erfolg und zählt nicht zum sicheren Rahmen (E25)
-  const extra = goal ? CALC.SPONSOR_EXTRA_BY_GOAL[goal] ?? CALC.SPONSOR_EXTRA : CALC.SPONSOR_EXTRA;
-  const base = deals.length ? sponsorAnnual(club, world.season) : 0;
-  const sponsorUpside = base * Math.max(0, extra - (CALC.SPONSOR_EXTRA_BY_GOAL.prePlayoffs ?? CALC.SPONSOR_EXTRA));
-  const sponsors = base * (1 + extra) + mv * free * (deals.length ? BUDGET_PLAN.FREE_SLOT_EXPECT : 1);
-  // Presseraum (S-02a): eigener Anteil zum festen Ligavertrag
-  // O-36: ein Teil des Ligageldes geht in die Nachwuchsförderung der Liga (zurück über `youthFund`)
-  const media = Math.round(E.MEDIA_PER_CLUB * lf * pressMedia(club) * (1 - YOUTH_FUND.MEDIA_SHARE));
-  // O-36: Saldo der Nachwuchsförderung (Auszahlung minus Abgabe je Ausländer) – zur Saisonplanung die gerade abgerechnete Vorsaison, sonst als Schätzung
-  const youthFund = expectedYouthFund(club);
-  const games = homeGames(world, club.id);
-  const exp = expectedHomeGame(world, club);
-  // Planung näher an die Wirklichkeit (S-02b): Ticket-/Catering-Erwartung je Liga angehoben
-  const pt = CALC.PLAN_TICKETS[levelOfClub(world, club.id)] ?? 1;
-  const matchday = games * (exp.tickets + exp.catering) * pt + expectedShopSeason(world, club);
-  const po = goal ? CALC.PLAYOFFS_BY_GOAL[goal] : 'none';
-  // Playoff-Heimspiele netto (W-07): Tickets und Catering × Playoff-Faktor, abzüglich Halle, Spieltag (Hochrisiko) und Gebühren
-  const poGames = CALC.PLAYOFFS[po] * (goal ? CALC.PLAYOFF_REACH[goal] ?? 1 : 1) + (po === 'none' && leagueOfClub(world, club.id).format.playdowns ? CALC.PLAYDOWNS : 0);
-  // K-13 1e: Playoffs ohne den Lernfaktor der Hauptrunde (der enthält Dauerkarten, die in den Playoffs mitgelten); PLAYOFF_REACH ist darauf geeicht
-  const poTickets = exp.rawTickets * CALC.PLAYOFF_GAME;
-  const playoffs = BUDGET_PLAN.PLAYOFF_CAUTION * poGames * Math.max(0, poTickets + exp.catering * CALC.PLAYOFF_GAME - homeGameCosts(world, club, exp.fans, poTickets, true) + refereePerGame(world, club.id) - salesPerExtraGame(club));
-  // Mäzen-Verein: fester Zuschuss aus dem Vermögen des Mäzens (P-06)
-  const backer = patronGrant(world, club);
-  // eigene Halle (S-02a): Fremdveranstaltungen
-  const rental = venueRental(club) + logeIncome(world, club).total;
-  // Medienteam (S-02b): eigene Kanäle
-  const mediaOwn = mediaOwnIncome(world, club);
-  // P-09: Anteil freier Flächen (schlechter Fall im Stresstest) und Zahl der eingeplanten Playoff-Heimspiele
-  const freeSlots = mv * free * (deals.length ? BUDGET_PLAN.FREE_SLOT_EXPECT : 1);
-  return { sponsors, media, matchday, playoffs, backer, rental, mediaOwn, youthFund, total: sponsors + media + matchday + playoffs + backer + rental + mediaOwn + youthFund, freeSlots, playoffHomes: poGames, sponsorUpside };
-}
 
 /**
  * Saisonplanung (Deployment 2 Wirtschaft): Saisonziel; **Etat aus den erwarteten Einnahmen** (Ziel ≈ +1 %, Sanierung kürzt);
@@ -268,68 +188,6 @@ function closingBalance(c: Club, withMonths: boolean): Club['finances']['history
   return [...old.filter((h) => h.season !== season), entry].sort((a, b) => a.season - b.season);
 }
 
-/**
- * Erwartete Kosten einer Saison ohne Gehälter und Sozialabgaben (Grundlage des Gehaltsrahmens):
- * Halle, Spieltagsbetrieb, Ticketing, Schiedsrichter je Heimspiel, Reisen je Auswärtsspiel, Nachwuchs, Ausrüstung, Lizenz,
- * Geschäftsstelle, Marketing, Medizin (Erwartung). Catering- und Fanshopkosten stecken netto in den erwarteten Einnahmen.
- */
-/**
- * Ausblick auf die neue Saison mit realen Gehältern (Sanierungsfall, P-06): Kontostand + erwartete Einnahmen − Gehälter der
- * bestehenden Verträge (Spieler, Nebenleistungen, Staff; `payroll` aus restructuring.payrollFor) samt Sozialabgaben − übrige erwartete Kosten.
- * Unter null = auch mit der neuen Saison keine Erholung.
- */
-/**
- * Sanierungsziel aus der Planung der neuen Saison (P-08, Matthias 07.12.2026 – wie eine Lizenzprüfung): Die Gehälter der neuen Saison
- * müssen so weit sinken, dass die erwarteten Einnahmen alle übrigen Kosten und die Tilgungsrate der Schulden (DEBT.CARRY_SHARE) decken.
- * Ziel = (erwartete Einnahmen − übrige Kosten − Rate) ÷ (1 + Sozialabgaben). Liegt das unter den Kosten eines Kaders, ist der Verein
- * tatsächlich nicht tragfähig.
- */
-export function restructureTargetPlanned(world: World, club0: Club): number {
-  const club = withStartPrices(world, club0);
-  const rate = Math.max(0, -club.finances.balance) * DEBT.CARRY_SHARE;
-  return (expectedIncome(world, club).total - expectedOtherCosts(world, club) - rate) / (1 + COSTS.SOCIAL);
-}
-
-/**
- * K-13 1f (O-26): Erwarteter Gehaltsrahmen der nächsten Saison für Vorverträge und Verlängerungen ab November – gleiche Rechnung wie
- * beginSeasonFinances (erwartete Einnahmen, Zielergebnis nach Polster, übrige Kosten), dazu die Tilgungsrate aus dem hochgerechneten
- * Kontostand am Saisonende. Vorher galt der Rahmen der laufenden Saison; Vereine auf dem Weg ins Minus banden so Gehälter, die der
- * nächste Etat nicht trägt (schwächstes Drittel Liga 3: Personal 1,14 × Rahmen).
- */
-export function expectedFrameNext(world: World, club0: Club, balanceEnd: number): number {
-  const club = withStartPrices(world, club0);
-  const inc = expectedIncome(world, club);
-  const carry = Math.min(Math.max(0, -balanceEnd) * DEBT.CARRY_SHARE, revenueOf(club) * DEBT.CARRY_MAX);
-  const target = balanceEnd < inc.total * BUDGET_PLAN.RESERVE_FROM ? BUDGET_PLAN.RESERVE_TARGET : BUDGET_PLAN.TARGET;
-  let budget = inc.total * (1 - target) - carry;
-  // P-09: Vorplanung nach derselben Regel wie die Sommerplanung (planLead) – sichere Playoff-Heimspiele statt aller, Aufbau unter der
-  // Untergrenze, Einmalgeld über der Obergrenze (Korridor der laufenden Saison als Schätzung für den nächsten)
-  if (club.lead) {
-    const goal = club.seasonGoal;
-    const safeHomes = goal && ['quarterfinal', 'semifinal', 'title'].includes(goal) ? LEAD.SAFE_PLAYOFF_HOMES : 0;
-    const safePlayoffs = inc.playoffHomes > 0 ? inc.playoffs * Math.min(1, safeHomes / inc.playoffHomes) * (1 - holderShare(club)) : 0;
-    budget = inc.total - inc.playoffs + safePlayoffs - inc.sponsorUpside - carry;
-    if (balanceEnd >= 0 && balanceEnd < club.lead.lower) budget -= (club.lead.lower - balanceEnd) * LEAD.BUILD_RATE;
-    if (balanceEnd > club.lead.upper) budget += (balanceEnd - club.lead.upper) / LEAD.ONE_OFF_YEARS;
-  }
-  return Math.max(0, (budget - expectedOtherCosts(world, club)) / (1 + COSTS.SOCIAL)) * (policyOf(club).salary ?? 1);
-}
-
-export function nextSeasonOutlook(world: World, club0: Club, payroll: number): number {
-  const club = withStartPrices(world, club0);
-  return club.finances.balance + expectedIncome(world, club).total - payroll * (1 + COSTS.SOCIAL) - expectedOtherCosts(world, club);
-}
-
-export function expectedOtherCosts(world: World, club: Club): number {
-  const homes = homeGames(world, club.id);
-  const aways = fixturesOfClub(world, club.id).filter((f) => f.stage === 'regular' && f.away === club.id).length;
-  const g = expectedHomeGame(world, club);
-  void aways;
-  // Reisen (S-02b): echte Entfernungen der Auswärtsspiele im Spielplan
-  return homes * homeGameCosts(world, club, g.fans, g.tickets) + expectedTravel(world, club) + 12 * fixedMonthTotal(fixedMonth(world, club)) + expectedMedical() + revenueOf(club) * EVT.PLAN_SHARE;
-}
-
-/** Ausgabe im laufenden Monat buchen (z. B. Abfindung) */
 /** Einnahmen/Ausgaben eines gespielten Spiels buchen (Heimspiel: Zuschauer aus der Prognose vor dem Spiel). */
 export function bookFixture(world: World, fixture: Fixture, fc: GameForecast | null): World {
   const month = monthKey(fixture.date);
@@ -498,76 +356,3 @@ export function evaluateSeason(world: World): World {
   return out;
 }
 
-export interface ForecastMonth { month: string; income: number; expense: number; balance: number; actual: boolean }
-
-/** Liquiditätsprognose bis Juli des Folgejahres (Ist-Werte + Plan). */
-export function liquidityForecast(world: World, clubId: string): ForecastMonth[] {
-  const club = clubOf(world, clubId)!;
-  const end = `${world.season + 1}-08`;
-  const fx = fixturesOfClub(world, clubId);
-  const current = monthKey(world.date);
-  const out: ForecastMonth[] = [];
-  // Ist
-  let balance = club.finances.balance;
-  const ledgerTotal = club.finances.ledger.reduce((s, m) => s + Object.values(m.items).reduce((a, b) => a + b, 0), 0);
-  let running = club.finances.balance - ledgerTotal;
-  for (const m of club.finances.ledger) {
-    const inc = Object.entries(m.items).filter(([k]) => INCOME.includes(k as LedgerCategory)).reduce((s, [, v]) => s + v, 0);
-    const exp = Object.entries(m.items).filter(([k]) => EXPENSE.includes(k as LedgerCategory)).reduce((s, [, v]) => s + v, 0);
-    running += inc + exp;
-    out.push({ month: m.month, income: inc, expense: exp, balance: running, actual: m.month < current });
-  }
-  // Plan ab aktuellem Monat
-  const pay = payrollOf(world, clubId);
-  const game = expectedHomeGame(world, club);
-  const shopM = expectedShopSeason(world, club) / 12;
-  const fm = fixedMonth(world, club);
-  const monthly = {
-    inc: (sponsorAnnual(club, world.season) + club.finances.mediaIncome + (hasPatron(club) ? club.backer.grant : 0) + venueRental(club) + logeIncome(world, club).total + mediaOwnIncome(world, club)) / 12 + shopM,
-    exp: (pay.players + pay.perks + pay.staff + socialOf(pay.players + pay.staff) + expectedMedical()) / 12 + fixedMonthTotal(fm),
-  };
-  const startMonth = out.length && out[out.length - 1].month >= current ? nextMonth(out[out.length - 1].month) : current;
-  balance = running;
-  for (const m of monthsBetween(startMonth, end)) {
-    const homes = fx.filter((f) => !f.result && f.home === clubId && monthKey(f.date) === m).length;
-    const aways = fx.filter((f) => !f.result && f.away === clubId && monthKey(f.date) === m).length;
-    const inc = monthly.inc + homes * (game.tickets + game.catering);
-    const awayCost = fx.filter((f) => !f.result && f.away === clubId && monthKey(f.date) === m).reduce((t, f) => t + travelPerGame(world, clubId, f.home), 0);
-    const exp = -monthly.exp - homes * homeGameCosts(world, club, game.fans, game.tickets) - (aways ? awayCost : 0);
-    balance += inc + exp;
-    out.push({ month: m, income: inc, expense: exp, balance, actual: false });
-  }
-  return out;
-}
-
-/**
- * Saisonwechsel der Finanzen (vor der neuen Saisonplanung): Fehlbetrag mindert den Etat (Stufe 3).
- * Stufe 4 (Sanierungsfall, Zwangsabstieg/Insolvenz) läuft in der Sommerpause: restructuring.ts.
- * `season` = neue Saison. Gilt für alle Vereine; Nachrichten nur für den Manager-Verein.
- */
-export function seasonEndDebt(world: World, season: number): World {
-  const news: News[] = [];
-  let fired: World['fired'] = world.fired;
-  const clubs = world.clubs.map((c) => {
-    if (!c.matchplan) return c;
-    const bal = c.finances.balance;
-    const human = isHuman(c);
-    const f = { ...c.finances, carry: 0, restructuring: null, plan: null };
-    if (bal < 0) {
-      f.carry = Math.round(Math.min(-bal * DEBT.CARRY_SHARE, revenueOf(c) * DEBT.CARRY_MAX) / 10_000) * 10_000;
-      if (human) news.push({ date: world.date, kind: 'info', mine: true, topic: 'summer', text: `Saisonabschluss im Minus (${fmtK(bal, true)}): Der Vorstand kürzt den Etat der neuen Saison um ${fmtK(f.carry)} (Tilgungsrate der Schulden).` });
-    }
-    return { ...c, finances: f };
-  });
-  // Mäzen-Stimmung nach der Saison (Ausstieg möglich)
-  return backerSeason(addNews({ ...world, clubs, fired }, news));
-}
-
-/** K-12 (Baustein 7): Einschätzungen des Geschäftsführers je Ertragsbereich (nächste Stufe), Grundlage wie in der Sommerplanung */
-export function investAdviceAll(world: World, clubId: string): { area: RevenueArea; to: string; low: number; high: number }[] {
-  const club = clubOf(world, clubId);
-  if (!club) return [];
-  const inc = expectedIncome(world, withStartPrices(world, club));
-  const base = { tickets: inc.matchday * 0.7, sponsors: inc.sponsors, shop: expectedShopSeason(world, club), fanBase: club.fanBase, holderShare: holderShare(club) };
-  return REVENUE_AREAS.flatMap((area) => { const a = investAdvice(world, club, base, area); return a ? [{ area, ...a }] : []; });
-}

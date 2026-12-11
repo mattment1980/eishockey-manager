@@ -8,7 +8,6 @@ import type { Club, SeasonPlan, World } from '@ehm/schema';
 import { fixturesOfClub, leagueOfClub } from './leagues.ts';
 import { postseasonOver, postseasonReached } from './postseason.ts';
 import { monthKey, monthsBetween } from './calendar.ts';
-import { payrollOf, creditLine } from './economy.ts';
 import { venueRental } from './venue/money.ts';
 import { arenaPerGame, costSplits, expectedMedical, fixedMonth, gamedayCost, refereePerGame, securityCost, socialOf, ticketFee, travelPerGame } from './costs.ts';
 import { mediaOwnIncome, outletsMonth, salesPerExtraGame } from './business/costs.ts';
@@ -23,6 +22,7 @@ import { updateClub, clubOf, contractedTo } from './update.ts';
 import { revenueOf, splitAmount, sumDetails, INCOME, EXPENSE, type LedgerCategory } from './ledger.ts';
 import { isHuman } from './managers.ts';
 import { successBonusValue } from './market/valuation.ts';
+import { payrollOf, creditLine } from './forecast.ts';
 
 export type PlanAssumptions = Pick<SeasonPlan, 'attendance' | 'playoffs' | 'bonus' | 'reserve'>;
 export const DEFAULT_ASSUMPTIONS: PlanAssumptions = { attendance: 'realistic', playoffs: 'none', bonus: 'normal', reserve: 'none' };
