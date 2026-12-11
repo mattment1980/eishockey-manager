@@ -8,3 +8,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
+| Claude-Chat (Cloud) | Spiellogik | P-10 | Block D: Stellschrauben aus der Logik – Bestandsaufnahme | aufraeumen-p10-d | 12.12.2026 00:35 |
