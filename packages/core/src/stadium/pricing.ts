@@ -5,8 +5,8 @@ import { businessManager } from '../people/sponsorPeople.ts';
 import { STANDS } from '@ehm/schema';
 import type { Club, World } from '@ehm/schema';
 import { PRICE_SEASON } from '../config/stadium.ts';
-import { map } from './constants.ts';
-import { changePrices, pricesOf, refPrices, roundPrice, seatsOf } from './prices.ts';
+import { map } from '../arena/stadium/constants.ts';
+import { changePrices, pricesOf, refPrices, roundPrice, seatsOf } from '../arena/stadium/prices.ts';
 import { aiPriceStrategy } from '../base/character.ts';
 
 /**

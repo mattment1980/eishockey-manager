@@ -5,7 +5,7 @@ import { compOf, rulesOf, rulesOfFor, nextLeagueOf, homeNation, payFactorOf, lev
 import { YOUNG } from '../config/young.ts';
 import { feeFor } from './trainingFee.ts';
 import { youngNeed, fillsNeed, afterSigning, countingShare, slotValue } from './youngPlan.ts';
-import { placeOf } from '../stadium/demand.ts';
+import { placeOf } from '../arena/stadium/demand.ts';
 import { leadPoints } from '../lead/points.ts';
 import { addDays, daysBetween, hash01, monthKey, formatDate } from '../base/calendar.ts';
 import { isHuman, humanClubIds } from '../base/managers.ts';

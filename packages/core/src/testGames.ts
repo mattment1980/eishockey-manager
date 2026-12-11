@@ -12,7 +12,7 @@ import { gameInjuries } from './training/injuries.ts';
 import { addDays, formatDate, hash01 } from './base/calendar.ts';
 import { teamStrength } from './lineup/lineup.ts';
 import { bookExpense } from './base/ledger.ts';
-import { averagePrice } from './stadium/index.ts';
+import { averagePrice } from './arena/stadium/index.ts';
 import { addNews } from './base/news.ts';
 import { fmtNum } from './base/format.ts';
 import { TEST } from './config/season.ts';

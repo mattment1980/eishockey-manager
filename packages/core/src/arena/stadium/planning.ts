@@ -1,26 +1,26 @@
 /** Stadion: Planung, Geschäftsführer, KI, Saisonwechsel */
-import { marketingShop, marketingFanbase, bizOf } from '../business/effects.ts';
-import { outletsMonth } from '../business/costs.ts';
-import { finalPlaceOf, levelOfClub } from '../base/leagues.ts';
-import { hash01 } from '../base/calendar.ts';
-import { clamp } from '../base/rng.ts';
+import { marketingShop, marketingFanbase, bizOf } from '../../business/effects.ts';
+import { outletsMonth } from '../../business/costs.ts';
+import { finalPlaceOf, levelOfClub } from '../../base/leagues.ts';
+import { hash01 } from '../../base/calendar.ts';
+import { clamp } from '../../base/rng.ts';
 import { ACTIONS } from './actions.ts';
 import { STANDS } from '@ehm/schema';
 import type { Club, World } from '@ehm/schema';
 import { cateringOf } from './catering.ts';
 import { baseDemand, fanBaseline } from './catchment.ts';
-import { FAN_POTENTIAL } from '../config/stadium.ts';
+import { FAN_POTENTIAL } from '../../config/stadium.ts';
 import { ST, map, r1, sumOf } from './constants.ts';
 import type { GameForecast } from './demand.ts';
 import { ensureVenue } from '../venue/layout.ts';
 import { averagePrice, cateringMode, defaultPrices, demandShare, priceDemandFactor, pricesOf, refPrices, roundPrice, seatsOf } from './prices.ts';
-import { cityFanbaseT } from '../business/stages.ts';
-import { aiPriceStrategy } from '../base/character.ts';
-import { marketingLoyalty } from '../business/effects.ts';
+import { cityFanbaseT } from '../../business/stages.ts';
+import { aiPriceStrategy } from '../../base/character.ts';
+import { marketingLoyalty } from '../../business/effects.ts';
 import type { ClubFans, FanSegmentKey } from '@ehm/schema';
-import { FANS } from '../config/stadium.ts';
-import { contractedTo } from '../base/update.ts';
-import { FAN_SEGMENTS, FAN_SEGMENT_LABEL, startFans, fansOf } from '../marketing/fans.ts';
+import { FANS } from '../../config/stadium.ts';
+import { contractedTo } from '../../base/update.ts';
+import { FAN_SEGMENTS, FAN_SEGMENT_LABEL, startFans, fansOf } from '../../marketing/fans.ts';
 
 /** K-13 1e: gelernter Zuschlag der Zuschauerplanung */
 export const planUplift = (club: Club) => club.stadium.planUplift ?? 1;

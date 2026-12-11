@@ -1,25 +1,25 @@
 /** Stadion: Nachfrage, Prognose je Heimspiel, Heimvorteil */
-import { clubOf, squadOf } from '../base/update.ts';
-import { awayEdge } from '../base/venueEffects.ts';
-import { compOf, fixturesOfClub, levelOfClub } from '../base/leagues.ts';
-import { hash01, daysBetween } from '../base/calendar.ts';
-import { C } from '../config/engine.ts';
-import { overall, toDisplay } from '../base/ratings.ts';
-import { clamp } from '../base/rng.ts';
-import { businessManager } from '../people/sponsorPeople.ts';
+import { clubOf, squadOf } from '../../base/update.ts';
+import { awayEdge } from '../../base/venueEffects.ts';
+import { compOf, fixturesOfClub, levelOfClub } from '../../base/leagues.ts';
+import { hash01, daysBetween } from '../../base/calendar.ts';
+import { C } from '../../config/engine.ts';
+import { overall, toDisplay } from '../../base/ratings.ts';
+import { clamp } from '../../base/rng.ts';
+import { businessManager } from '../../people/sponsorPeople.ts';
 import { actionDef } from './actions.ts';
 import type { ActionDef } from './actions.ts';
-import { lastResults, regularTable } from '../competition/standings.ts';
+import { lastResults, regularTable } from '../../competition/standings.ts';
 import { STANDS } from '@ehm/schema';
 import type { Club, Fixture, StandValues, World } from '@ehm/schema';
 import { ST, map, r1, sumOf } from './constants.ts';
-import { CROWD as X, DEMAND, FANS } from '../config/stadium.ts';
-import { fanCushion, fanLoyalty } from '../marketing/fans.ts';
+import { CROWD as X, DEMAND, FANS } from '../../config/stadium.ts';
+import { fanCushion, fanLoyalty } from '../../marketing/fans.ts';
 import { baseDemand } from './catchment.ts';
 import { demandShare, priceDemandFactor, pricesOf, refPrices, seatsOf } from './prices.ts';
 import { comfortDemand } from '../venue/money.ts';
-import { bizOf, salesBusiness, salesSingle, securityFamily } from '../business/effects.ts';
-import { SECURITY } from '../config/business.ts';
+import { bizOf, salesBusiness, salesSingle, securityFamily } from '../../business/effects.ts';
+import { SECURITY } from '../../config/business.ts';
 
 export interface Factor { key: string; label: string; pct: number }
 

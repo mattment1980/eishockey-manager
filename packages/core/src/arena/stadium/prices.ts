@@ -1,8 +1,8 @@
 /** Stadion: Plätze und Preise */
-import { priceAnger } from '../business/effects.ts';
-import { VENUE } from '../config/venue.ts';
-import { CROWD, PRICE_PAIN } from '../config/stadium.ts';
-import { clamp } from '../base/rng.ts';
+import { priceAnger } from '../../business/effects.ts';
+import { VENUE } from '../../config/venue.ts';
+import { CROWD, PRICE_PAIN } from '../../config/stadium.ts';
+import { clamp } from '../../base/rng.ts';
 import { STANDS } from '@ehm/schema';
 import type { Club, StandValues } from '@ehm/schema';
 import { ST, map, r1, sumOf } from './constants.ts';

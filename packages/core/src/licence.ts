@@ -11,7 +11,7 @@ import { isHuman } from './base/managers.ts';
 import { addNews, myNews } from './base/news.ts';
 import { leagueById, leagueFor, levelOfClub } from './base/leagues.ts';
 import { awayMin } from './base/venueEffects.ts';
-import { aiUpgradeFacility } from './venue/build.ts';
+import { aiUpgradeFacility } from './arena/venue/build.ts';
 import { fmtK } from './base/format.ts';
 import { payrollOf } from './forecast.ts';
 

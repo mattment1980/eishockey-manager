@@ -57,10 +57,10 @@ export * from './feed.ts';
 export * from './summerEcho.ts';
 export * from './marketing/sponsors/index.ts';
 export { businessManager, sponsorManager, sponsorWork } from './people/sponsorPeople.ts';
-export * from './stadium/index.ts';
+export * from './arena/stadium/index.ts';
 export * from './stadium/pricing.ts';
-export { r1 } from './stadium/index.ts'; // gleichnamig auch in events.ts; öffentlich bleibt diese Fassung
-export * from './venue/index.ts';
+export { r1 } from './arena/stadium/index.ts'; // gleichnamig auch in events.ts; öffentlich bleibt diese Fassung
+export * from './arena/venue/index.ts';
 export * from './base/venueEffects.ts';
 export * from './venue/ai.ts';
 export * from './business/index.ts';

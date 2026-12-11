@@ -1,6 +1,6 @@
 /** Stadion: Kennzahlen (ST) und Grundbausteine */
 import type { ClubProfile, ClubStadium, Stand, StandValues } from '@ehm/schema';
-import { ST } from '../config/stadium.ts';
+import { ST } from '../../config/stadium.ts';
 
 export const STAND_LABEL: Record<Stand, string> = { standing: 'Stehplatz', seated: 'Sitzplatz', business: 'Business/VIP' };
 

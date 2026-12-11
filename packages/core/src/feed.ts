@@ -15,7 +15,7 @@ import { ageOn } from './base/ratings.ts';
 import { SOCIAL } from './config/social.ts';
 import { MEDIA_TEAM } from './config/business.ts';
 import { bizOf } from './business/effects.ts';
-import { stadiumSignals } from './venue/signals.ts';
+import { stadiumSignals } from './arena/venue/signals.ts';
 import { POSTS, IMAGE_POOLS } from './content/feed/posts.ts';
 import { FIRST_NAMES, HOCKEY, FREE, FAN_PATTERNS, ULTRA_PATTERNS, ULTRA_NAMES, FAN_AVATARS } from './content/feed/handles.ts';
 import type { FeedCond, FeedOccasion, FeedSubject, PostDef } from './content/feed/format.ts';

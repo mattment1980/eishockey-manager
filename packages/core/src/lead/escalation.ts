@@ -28,7 +28,7 @@ import { refreshLineup } from '../market/offers.ts';
 import { terminationChance } from '../restructuring.ts';
 import { creditLineOf } from './stress.ts';
 import { boardCharacter } from '../base/character.ts';
-import { mothballVenue, activeLevel } from '../venue/mothball.ts';
+import { mothballVenue, activeLevel } from '../arena/venue/mothball.ts';
 import { mothballAcademy } from '../academy/academy.ts';
 import { YOUNG } from '../config/young.ts';
 import { ROOMS } from '../config/venue.ts';

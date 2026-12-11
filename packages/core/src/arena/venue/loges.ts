@@ -4,11 +4,11 @@
  * und Treue der Business-Fans. Stellschrauben `ROOMS.LOGE_*` in config/venue.ts.
  */
 import type { Club, World } from '@ehm/schema';
-import { ROOMS } from '../config/venue.ts';
-import { MARKET_VALUE } from '../config/economy.ts';
-import { marketValue } from '../marketing/marketValue.ts';
-import { levelOfClub } from '../base/leagues.ts';
-import { clamp } from '../base/rng.ts';
+import { ROOMS } from '../../config/venue.ts';
+import { MARKET_VALUE } from '../../config/economy.ts';
+import { marketValue } from '../../marketing/marketValue.ts';
+import { levelOfClub } from '../../base/leagues.ts';
+import { clamp } from '../../base/rng.ts';
 
 export interface LogeIncome { loges: number; rented: number; perLoge: number; total: number }
 

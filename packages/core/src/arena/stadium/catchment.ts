@@ -4,9 +4,9 @@
  * Stellschrauben: config/stadium.ts CATCHMENT, DEMAND.LEVEL.
  */
 import type { CityClass, Club, World } from '@ehm/schema';
-import { CATCHMENT, DEMAND, FAN_POTENTIAL as FP } from '../config/stadium.ts';
-import { leagueById, levelOfClub } from '../base/leagues.ts';
-import { cityClassOf } from '../business/geo.ts';
+import { CATCHMENT, DEMAND, FAN_POTENTIAL as FP } from '../../config/stadium.ts';
+import { leagueById, levelOfClub } from '../../base/leagues.ts';
+import { cityClassOf } from '../../business/geo.ts';
 
 const byLevel = (t: Record<number, number>, level: number) => t[level] ?? t[Math.max(...Object.keys(t).map(Number).filter((k) => k <= level))] ?? 1;
 

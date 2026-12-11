@@ -3,19 +3,19 @@
  * Hochrechnung = Ist + Rest der Saison nach denselben Annahmen. Formeln wie in economy.ts / stadium (gleiche Grundlagen).
  */
 import { EVT } from './config/events.ts';
-import { logeIncome } from './venue/loges.ts';
+import { logeIncome } from './arena/venue/loges.ts';
 import type { Club, SeasonPlan, World } from '@ehm/schema';
 import { fixturesOfClub, leagueOfClub } from './base/leagues.ts';
 import { postseasonOver, postseasonReached } from './competition/postseason.ts';
 import { monthKey, monthsBetween } from './base/calendar.ts';
-import { venueRental } from './venue/money.ts';
+import { venueRental } from './arena/venue/money.ts';
 import { arenaPerGame, costSplits, expectedMedical, fixedMonth, gamedayCost, refereePerGame, securityCost, socialOf, ticketFee, travelPerGame } from './costs.ts';
 import { mediaOwnIncome, outletsMonth, salesPerExtraGame } from './business/costs.ts';
 import { marketingShop } from './business/effects.ts';
 import { sponsorAnnual } from './marketing/sponsors/index.ts';
 import { hasPatron } from './backers.ts';
-import { expectedHomeGame } from './stadium/index.ts';
-import { ST } from './stadium/constants.ts';
+import { expectedHomeGame } from './arena/stadium/index.ts';
+import { ST } from './arena/stadium/constants.ts';
 import { posGroup } from './base/positions.ts';
 import { CALC } from './config/economy.ts';
 import { updateClub, clubOf, contractedTo } from './base/update.ts';

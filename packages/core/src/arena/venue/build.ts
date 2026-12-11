@@ -5,22 +5,22 @@
  */
 import type { BlockKind, Club, ClubVenue, Facility, VenueBlock, VenueSide, VenueTier, World } from '@ehm/schema';
 import { FACILITIES } from '@ehm/schema';
-import { VENUE as V } from '../config/venue.ts';
-import { OPERATOR } from '../config/business.ts';
-import { addDays } from '../base/calendar.ts';
-import { updateClub, clubOf } from '../base/update.ts';
-import { book, revenueOf } from '../base/ledger.ts';
-import { monthKey } from '../base/calendar.ts';
-import { isHuman } from '../base/managers.ts';
-import { addNews, myNews } from '../base/news.ts';
-import { fmtK } from '../base/format.ts';
+import { VENUE as V } from '../../config/venue.ts';
+import { OPERATOR } from '../../config/business.ts';
+import { addDays } from '../../base/calendar.ts';
+import { updateClub, clubOf } from '../../base/update.ts';
+import { book, revenueOf } from '../../base/ledger.ts';
+import { monthKey } from '../../base/calendar.ts';
+import { isHuman } from '../../base/managers.ts';
+import { addNews, myNews } from '../../base/news.ts';
+import { fmtK } from '../../base/format.ts';
 import {
   SIDES, TIERS, KIND_LABEL, FACILITY_LABEL, LEVEL_LABEL, COMFORT_LABEL,
   isLong, blockLabel, newBlockSeats, buildAt, syncArena, pinCity, newArenaBlocks, totalSeats,
 } from './layout.ts';
 import { loanRates } from './money.ts';
 import { venueShortfalls } from './requirements.ts';
-import { levelOfClub } from '../base/leagues.ts';
+import { levelOfClub } from '../../base/leagues.ts';
 import { addSiteNotice } from './siteNotice.ts';
 import { activeLevel, dormantLevels, setActive, type MothballKey } from './mothball.ts';
 

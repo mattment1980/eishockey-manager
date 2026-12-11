@@ -19,7 +19,7 @@ import { estimate, knowledgeSd } from '../base/knowledge.ts';
 import { holderShare } from './stress.ts';
 import { clubOf } from '../base/update.ts';
 import { expectedIncome } from '../forecast.ts';
-import { withStartPrices, expectedShopSeason } from '../stadium/planning.ts';
+import { withStartPrices, expectedShopSeason } from '../arena/stadium/planning.ts';
 
 const UP3: Record<string, string[]> = { office: ['low', 'normal', 'high'], media: ['none', 'small', 'pro'], city: ['none', 'small', 'flagship'], online: ['none', 'basic', 'pro'] };
 

@@ -4,7 +4,7 @@
  */
 import type { Club, ClubVenue, Facility } from '@ehm/schema';
 import { FACILITIES } from '@ehm/schema';
-import { VENUE as V } from '../config/venue.ts';
+import { VENUE as V } from '../../config/venue.ts';
 
 const sum = (a: number[], n: number) => a.slice(0, n).reduce((t, x) => t + x, 0);
 

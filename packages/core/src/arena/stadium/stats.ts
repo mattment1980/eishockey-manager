@@ -1,5 +1,5 @@
 /** Zuschauerstatistik der Liga: Heim- und Auswärtszuschauer je Verein (aus den Heimspiel-Berichten) */
-import { humanClub } from '../base/managers.ts';
+import { humanClub } from '../../base/managers.ts';
 import type { AttendanceRow, World } from '@ehm/schema';
 
 /** Zuschauer je Verein für Hauptrunde oder Nachsaison; Auswärtswerte stammen aus den Berichten der Gastgeber */

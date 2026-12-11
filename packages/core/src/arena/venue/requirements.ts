@@ -4,7 +4,7 @@
  * Die Gästekabine hat ihre eigene Regel (ROOMS.AWAY_MIN, S-02a).
  */
 import type { Club, Facility } from '@ehm/schema';
-import { ROOMS } from '../config/venue.ts';
+import { ROOMS } from '../../config/venue.ts';
 
 export interface Shortfall { key: Facility | 'comfort'; have: number; need: number }
 

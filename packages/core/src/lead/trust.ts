@@ -7,7 +7,7 @@ import type { Club, News, World } from '@ehm/schema';
 import { LEAD } from '../config/lead.ts';
 import { PLAN } from '../config/economy.ts';
 import { hash01 } from '../base/calendar.ts';
-import { fanBaseline } from '../stadium/catchment.ts';
+import { fanBaseline } from '../arena/stadium/catchment.ts';
 import { boardCharacter } from '../base/character.ts';
 import { addNews } from '../base/news.ts';
 import { contractedTo } from '../base/update.ts';
