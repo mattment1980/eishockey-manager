@@ -1,5 +1,5 @@
 /** Markt: Verfügbarkeit, Angebote, Verhandlungsstand, Unterschrift */
-import { youngOption, SQUAD } from '../lead/squad.ts';
+import { youngOption } from '../lead/squad.ts';
 import { playerIndex, clubOf, squadOf, contractedTo } from '../update.ts';
 import { fmtNum, seasonLabel } from '../format.ts';
 import { feeDue, bookFee } from './trainingFee.ts';
@@ -19,6 +19,7 @@ import { recordDeal, recordOffer } from './stats.ts';
 import { expectedSalary, offerUtility, preferences, strengthRanking, marketSalary } from './valuation.ts';
 import { updateClub } from '../update.ts';
 import { fitFace } from '../faceFit.ts';
+import { SQUAD } from '../config/lead.ts';
 
 export type Availability =
   | { ok: true; forSeason: number; immediate: boolean }

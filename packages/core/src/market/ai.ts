@@ -29,8 +29,8 @@ import { aiSurplusSpend } from '../business/surplus.ts';
 import { mondayOf } from '../week.ts';
 import { leadMonth } from '../lead/escalation.ts';
 import { horizonValue } from '../lead/value.ts';
-import { contractYears, groupRoom, inReach, longOut, payFactor, prePlanning, requestRoom, SQUAD, squadTarget, wantsRelegationClause, type Guide } from '../lead/squad.ts';
-import { FINE } from '../config/lead.ts';
+import { contractYears, groupRoom, inReach, longOut, payFactor, prePlanning, requestRoom, squadTarget, wantsRelegationClause, type Guide } from '../lead/squad.ts';
+import { FINE, SQUAD } from '../config/lead.ts';
 import { loanSalaryShare } from '../loanStats.ts';
 import { probe } from '../labProbe.ts';
 

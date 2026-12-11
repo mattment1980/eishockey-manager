@@ -24,9 +24,6 @@
     "flow": ["matchday.ts", "commands.ts", "decisions.ts", "testGames.ts", "economy.ts"]
   },
   "umzuege": {
-    "lead/squad.ts|SQUAD": "config",
-    "lead/value.ts|HORIZON_WEIGHT": "config",
-    "lead/value.ts|GROWTH": "config",
     "economy.ts|creditLine": "finance",
     "economy.ts|GOAL_LABEL": "finance",
     "economy.ts|payrollOf": "finance",

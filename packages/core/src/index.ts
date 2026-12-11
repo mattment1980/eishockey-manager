@@ -96,6 +96,7 @@ export { GRADES } from './config/grades.ts';
 /** Alle Stellschrauben als Namensraum (Parameter-Labor, X-12) */
 export * from './lead/index.ts';
 export * as CONFIG from './config/index.ts';
+export { SQUAD, HORIZON_WEIGHT, GROWTH } from './config/lead.ts';
 export { PROMOTION } from './config/economy.ts';
 export * from './shortage.ts';
 export * from './magazine/index.ts';

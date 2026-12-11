@@ -14,12 +14,12 @@ import { humanClubIds } from './managers.ts';
 import { YOUTH } from './config/development.ts';
 import { estimate, estimateRelSd } from './lead/knowledge.ts';
 import { expectedPositive, chancePositive } from './normal.ts';
-import { HORIZON_WEIGHT } from './lead/value.ts';
 import { seasonAge } from './u23.ts';
 import { fixturesOfClub } from './leagues.ts';
 import { probe } from './labProbe.ts';
 import { posGroup } from './positions.ts';
 import { groupRoom } from './lead/squad.ts';
+import { HORIZON_WEIGHT } from './config/lead.ts';
 
 /**
  * Nachwuchsjahrgang: Jeder Verein bekommt im Sommer (Phase „Sommertraining“) einige 16- bis 17-Jährige
