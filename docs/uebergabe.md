@@ -2,7 +2,7 @@
 
 Stand: 11.12.2026 · online inkl. K-18 Stufe 1+2 mit P-21 (11.12.) · `SCHEMA_VERSION` 35 · Rücksprungpunkte je Eintrag im `CHANGELOG.md`
 
-Nur Stand, nächste Schritte und Wegweiser; alles Weitere in den verlinkten Dateien.
+Nur Stand, nächste Schritte, Wegweiser.
 
 ## Projekt
 
