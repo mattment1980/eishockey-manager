@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-11). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-24, K-19, I-45, B-16, A-35, O-49, T-12.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-24, K-19, I-45, B-16, A-35, O-50, T-12.
 
 ## Releases
 
@@ -14,7 +14,7 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
 
 ### Now
 
-- **P-10** Aufräumen: Architektur- und Code-Review (Review 5), Code-Bereinigung, alte Strukturen und toten Code entfernen, Doku und Prüfskripte ausmisten – reine Umbauten, Fingerabdruck bleibt gleich · M–L · A? ✓ — Blöcke 0, P, A online (11.12.2026, zuletzt release/v1.35). Weiter: Block B (Tempo), C (Fachbereiche), D (Stellschrauben) laut Projekt p10-start-briefing.md; danach P-23 (Entscheidung Matthias 11.12.2026); dazu aus A-31: Zuschauerdaten in Standbildern, getrennte Werte im Spiel-Labor, Statistik der Förderspieler bei beiden Vereinen *(Claude)*
+- **P-10** Aufräumen: Architektur- und Code-Review (Review 5), Code-Bereinigung, alte Strukturen und toten Code entfernen, Doku und Prüfskripte ausmisten – reine Umbauten, Fingerabdruck bleibt gleich · M–L · A? ✓ — Blöcke 0, P, A online (11.12.2026, zuletzt release/v1.35). Block B (Tempo) herausgenommen → O-49 (Prio C, Matthias 11.12.2026). Weiter: Block C (Fachbereiche in core), dann D (Stellschrauben aus der Logik) laut Projekt p10-start-briefing.md; danach P-23; dazu aus A-31: Zuschauerdaten in Standbildern, getrennte Werte im Spiel-Labor, Statistik der Förderspieler bei beiden Vereinen *(Claude)*
   - **B-15** Co-Trainer stellt einen Feldspieler ins Tor, wenn der Torhüter den Verein verlassen hat (coverPlan nahm für Spieler außerhalb des Kaders die Gruppe Sturm an); Engine bricht ab „Torhüter … fehlt im Kader“. Betraf Manager-Vereine bei „Schnell weiter“, „KI stellt auf“ und im Tagesablauf · S · A ✔ — – (online mit P-10 Block A, 11.12.2026, release/v1.35) *(Claude)*
   - **A-30** Toter Code und tote Stellschrauben: 38 ungelesene Stellschrauben (docs/stellschrauben-inventur.md), aiBusinessChoice-Aufruf in economy.ts mit && false, Investitionsstufe Nachwuchs ohne Kosten und fast ohne Wirkung · S · B ✔ — – (online mit P-10 Block A, 11.12.2026, release/v1.35) *(Claude)*
   - **A-08** Feste Zahlen aus Engine, Entwicklung, Spielerpräferenzen, Training, Weltgenerator nach config/ · M · C — im Aufräum-Paket P-10 (Matthias 09.12.2026) *(Claude)*
@@ -130,7 +130,9 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 
 ## Beobachtungen ohne Test
 
-*– keine –*
+| Kennung | Titel | Prio | Größe | Status | Nächster Schritt | Wer | Blockiert | alt |
+|---|---|---|---|---|---|---|---|---|
+| O-49 | Rechenzeit der Simulation (aus P-10 Block B herausgenommen, Matthias 11.12.2026: im Spiel nicht störend). Messung perf-check 11.12.: Saison 28,5 / 33,3 s, Spieltag 95 % 773 / 929 ms (Ziel war ≤ 23 s / ≤ 500 ms). Erster Versuch „Vereinsstärke je Verein merken“ (rankCache in market/valuation.ts) ohne messbare Wirkung – Vereinsobjekte ändern sich vermutlich zu oft; vor weiteren Schritten ein Profil der heutigen Hotspots nötig | C | M | neu | wieder aufnehmen bei der App-Version (R-2, schwächere Geräte) oder wenn Simlab-Läufe zu lange dauern; dann zuerst Profil-Lauf (Rückfrage), Ansätze aus Projekt architektur-review-5.md (P1, P3) | Matthias |  |  |
 
 ## Wartet auf Matthias
 

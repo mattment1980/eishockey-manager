@@ -33,7 +33,7 @@ Langsamste Testdateien (11.12.): `k18stufe2` 24 s, `leagues` 21 s, `summer` 19 s
 | Programm (JS) | 1,96 + 1,00 MB | |
 | `CLAUDE.md` / `CHANGELOG.md` / `uebergabe.md` | 17,9 / 142 / 3,0 KB | nach Block A: 10,2 / 36 / 3,0 KB (Ziel ≤ 12 / – / ≤ 3 KB) |
 
-## Rechenzeit (Block B)
+## Rechenzeit (Block B – herausgenommen, jetzt O-49, Prio C)
 
 | Größe | vorher | nachher | Ziel |
 |---|---|---|---|
