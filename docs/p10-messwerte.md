@@ -41,3 +41,9 @@ Langsamste Testdateien (11.12.): `k18stufe2` 24 s, `leagues` 21 s, `summer` 19 s
 | Spieltag Median | 239 / 334 ms | | |
 | Spieltag 95 % | 773 / 929 ms | | ≤ 500 ms |
 | Spielstand nach Saison 1 / 2 | 7,8 / 9,4 MB | | |
+
+## Block C – Schichten (Messlatte `scripts/architektur-messlatte.ts`)
+
+| Stand | Verstöße (Datei → Ursprungsdatei) | Bereichspaare | offen nach Plan | Weiterleitung quer (`index.ts`) |
+|---|---|---|---|---|
+| Start (Commit 7c50c1b, nur Datei-Zuordnung) | 22 (3 nur Typen, 0 aus `base`) | 17 | 0 | 14 |
