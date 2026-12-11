@@ -185,12 +185,12 @@
       "youth/youth.ts"
     ],
     "season": [
-      "awards.ts",
-      "licence.ts",
-      "offseason.ts",
-      "phaseReports.ts",
-      "history.ts",
-      "exitTalks.ts"
+      "season/awards.ts",
+      "season/exitTalks.ts",
+      "season/history.ts",
+      "season/licence.ts",
+      "season/offseason.ts",
+      "season/phaseReports.ts"
     ],
     "media": [
       "commentary/",

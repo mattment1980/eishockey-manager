@@ -22,7 +22,7 @@ import { bookFixture, closeMonthsBetween, evaluateSeason } from './economy.ts';
 import { homeGameForecast, type GameForecast } from './arena/stadium/index.ts';
 import { scoutingRound } from './director.ts';
 import { marketDay } from './market/ai.ts';
-import { reviewLicences } from './licence.ts';
+import { reviewLicences } from './season/licence.ts';
 import { coachingCapacity, defaultRules } from './lineup/coaching.ts';
 import { updateAfterGames, unitChemistry, teamClimate, captainOf } from './lineup/chemistry.ts';
 import { toDisplay, overall } from './base/ratings.ts';

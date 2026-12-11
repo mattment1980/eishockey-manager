@@ -1,20 +1,20 @@
-import { clubOf, contractedTo } from './base/update.ts';
+import { clubOf, contractedTo } from '../base/update.ts';
 import type { World, Player, Club, ExitTalk, PromiseType, TestDay } from '@ehm/schema';
-import { setSummer, summerClubOfTalk, summerOf } from './base/summerState.ts';
-import { compOf, humanComp } from './base/leagues.ts';
-import { hash01 } from './base/calendar.ts';
-import { hasTrait } from './lineup/chemistry.ts';
-import { MORALE } from './config/chemistry.ts';
-import { ageOn, overall } from './base/ratings.ts';
-import { aboveLeagueCap, summerDrive } from './training/development.ts';
-import { rolePerf } from './training/seasonScore.ts';
-import { leagueOfClub } from './base/leagues.ts';
-import { expectedSalary, marketSalary } from './market/index.ts';
-import { bookExpense } from './base/ledger.ts';
-import { regularDays } from './competition/competition.ts';
-import { GESPRAECHE_SPEC, RUECKBLICK_SPEC } from './content/events/gespraeche.ts';
-import { rolePromiseFor } from './base/positions.ts';
-import type { TalkFactor, Num, TalkCond, TalkTopicSpec } from './effects/eventFormat.ts';
+import { setSummer, summerClubOfTalk, summerOf } from '../base/summerState.ts';
+import { compOf, humanComp } from '../base/leagues.ts';
+import { hash01 } from '../base/calendar.ts';
+import { hasTrait } from '../lineup/chemistry.ts';
+import { MORALE } from '../config/chemistry.ts';
+import { ageOn, overall } from '../base/ratings.ts';
+import { aboveLeagueCap, summerDrive } from '../training/development.ts';
+import { rolePerf } from '../training/seasonScore.ts';
+import { leagueOfClub } from '../base/leagues.ts';
+import { expectedSalary, marketSalary } from '../market/index.ts';
+import { bookExpense } from '../base/ledger.ts';
+import { regularDays } from '../competition/competition.ts';
+import { GESPRAECHE_SPEC, RUECKBLICK_SPEC } from '../content/events/gespraeche.ts';
+import { rolePromiseFor } from '../base/positions.ts';
+import type { TalkFactor, Num, TalkCond, TalkTopicSpec } from '../effects/eventFormat.ts';
 
 // ---------------------------------------------------------------- Saison-Exit-Gespräche
 
