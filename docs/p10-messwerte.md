@@ -6,14 +6,16 @@ Container mit 2 Kernen. Ausgangswerte aus dem Abnahmelauf von Block 0 (11.12.202
 
 | Größe | Ausgang 11.12. | nach Block P | Ziel |
 |---|---|---|---|
-| `check:full --umbau` gesamt | 4:15 Min. | | ≤ 2:30 Min. |
-| davon Typprüfung | 21 s | | |
-| davon alle Tests (Wandzeit) | 162 s | | |
+| `check:full --umbau` gesamt | 4:15 Min. | **2:58 Min.** kalt (`--frisch`, ohne gemerkte Typprüfung) | ≤ 2:30 Min. – verfehlt um ≈ 25 s |
+| davon Typprüfung | 21 s (allein) | 34 s, aber parallel zu den Tests; warm 3 s | |
+| davon alle Tests (Wandzeit) | 162 s | 131 s (parallel zur Typprüfung); allein 115 s | |
 | – Vorrechnen Testwelten | 12 s | | |
-| – Laden der Module (Vitest „collect“, Summe über Prozesse) | 98 s | | |
-| – Tests selbst (Summe über Prozesse) | 189 s | | |
-| davon Fingerabdruck ki/manager + Kennzahlen (parallel) | 71 s | | |
-| zweiter Lauf ohne Code-Änderung | wie erster | | deutlich schneller |
+| – Laden der Module (Vitest „collect“, Summe über Prozesse) | 98 s | 59 s (Rest ist Welt-Erzeugung beim Laden der Testdateien) | |
+| – Tests selbst (Summe über Prozesse) | 189 s | 146 s | |
+| davon Fingerabdruck ki/manager + Kennzahlen (parallel) | 71 s (3 Welten) | 46 s (2 Welten, Kennzahlen an der ki-Welt) | |
+| zweiter Lauf ohne Code-Änderung | wie erster | **0,5 s** (Zwischenspeicher) | deutlich schneller ✔ |
+
+Grenze: Die 2 Kerne sind in beiden Abschnitten voll ausgelastet; schneller wird es nur mit weniger Rechenarbeit (Simulation selbst, Block B). check:params nicht gemessen.
 
 Langsamste Testdateien (11.12.): `k18stufe2` 24 s, `leagues` 21 s, `summer` 19 s, `engine` 12 s, `injuries` 12 s, `season` 11 s.
 
