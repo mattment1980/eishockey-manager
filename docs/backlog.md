@@ -1,8 +1,8 @@
 # Backlog – Übersicht
 
-> **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-11). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
+> **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-12). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-25, K-20, I-45, B-19, A-45, O-50, T-12.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-25, K-20, I-45, B-19, A-46, O-50, T-12.
 
 ## Releases
 
@@ -14,11 +14,11 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
 
 ### Now
 
-- **P-10** Aufräumen: Architektur- und Code-Review (Review 5), Code-Bereinigung, alte Strukturen und toten Code entfernen, Doku und Prüfskripte ausmisten – reine Umbauten, Fingerabdruck bleibt gleich · M–L · A? ▶ — Blöcke 0, P, A, C online (zuletzt release/v1.36, 11.12.2026); Block C komplett online (zuletzt Schritt 9, release/v1.37, 12.12.2026); Block D (Stellschrauben, A-08, A-38) online (release/v1.38, 12.12.2026); Block B → O-49. Weiter: Block E (A-31-Rest, A-35, A-36, A-37, A-39, A-40, Abschluss; Projekt p10-block-e-briefing.md, Matthias 12.12.2026), danach P-23; dazu aus A-31: Zuschauerdaten in Standbildern, getrennte Werte im Spiel-Labor, Statistik der Förderspieler bei beiden Vereinen *(Claude)*
+- **P-10** Aufräumen: Architektur- und Code-Review (Review 5), Code-Bereinigung, alte Strukturen und toten Code entfernen, Doku und Prüfskripte ausmisten – reine Umbauten, Fingerabdruck bleibt gleich · M–L · A? ▶ — Blöcke 0, P, A, C online (zuletzt release/v1.36, 11.12.2026); Block C komplett online (zuletzt Schritt 9, release/v1.37, 12.12.2026); Block D (Stellschrauben, A-08, A-38) online (release/v1.38, 12.12.2026); Block B → O-49. Weiter: Block E (A-31-Rest = A-45, A-35, A-36, A-37, A-39, A-40, Abschluss; A-09 herausgelöst; Projekt p10-block-e-briefing.md, Matthias 12.12.2026), danach P-23; dazu aus A-31: Zuschauerdaten in Standbildern, getrennte Werte im Spiel-Labor, Statistik der Förderspieler bei beiden Vereinen *(Claude)*
   - **B-15** Co-Trainer stellt einen Feldspieler ins Tor, wenn der Torhüter den Verein verlassen hat (coverPlan nahm für Spieler außerhalb des Kaders die Gruppe Sturm an); Engine bricht ab „Torhüter … fehlt im Kader“. Betraf Manager-Vereine bei „Schnell weiter“, „KI stellt auf“ und im Tagesablauf · S · A ✔ — – (online mit P-10 Block A, 11.12.2026, release/v1.35) *(Claude)*
   - **A-30** Toter Code und tote Stellschrauben: 38 ungelesene Stellschrauben (docs/stellschrauben-inventur.md), aiBusinessChoice-Aufruf in economy.ts mit && false, Investitionsstufe Nachwuchs ohne Kosten und fast ohne Wirkung · S · B ✔ — – (online mit P-10 Block A, 11.12.2026, release/v1.35) *(Claude)*
+  - **A-45** Rest aus A-31, Lücken im Messwerkzeug: (a) Standbilder ohne Zuschauerdaten der Vorsaison, (b) Spiel-Labor kann Sturm/Abwehr/Tiefe, Chemie, Eingespieltheit nicht getrennt ändern, (c) Saisonstatistik führt Förderspieler nur bei einem Verein · M · B — in P-10 Block E (E6–E8) *(Claude)*
   - **A-08** Feste Zahlen aus Engine, Entwicklung, Spielerpräferenzen, Training, Weltgenerator nach config/ · M · C — im Aufräum-Paket P-10 (Matthias 09.12.2026) *(Claude)*
-  - **A-09** Zerlegen von LiveMatch, Matchday, narrator.read; Programm in Teilen laden; Feld investments.marketing streichen · M · C — im Aufräum-Paket P-10 (Matthias 09.12.2026) *(Claude)*
   - **A-34** T-10-Bericht: Kooperationen je Vereinssaison zählen („angeboten“ zählt heute jede Prüfung eines Partners, z. B. 30.708 für Liga 2→3) · S · C? ✔ — – (online mit P-10 Block 0, 11.12.2026) *(Claude)*
   - **A-35** 29 unbenutzte Importe/Variablen in core (bestanden schon vor P-10 Block C, u. a. ageOn in 10 Dateien); prüfen mit tsc --noUnusedLocals · S · C? — bei Gelegenheit entfernen; danach --noUnusedLocals im Typecheck erwägen *(Claude)*
   - **A-36** Rundung r1 (eine Nachkommastelle) viermal identisch: effects/events.ts, training/training.ts, arena/stadium/constants.ts (öffentlich), bis Block C auch fans.ts → eine Fassung in base/format.ts · S · C? — zusammenlegen (reiner Umbau, Fingerabdruck gleich) *(Claude)*
@@ -28,7 +28,7 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
   - **A-40** data/commandList.ts braucht nach P-10 C9 nur noch @ehm/core – Umzug nach core/flow prüfen (Test eingaben.test.ts, Store-Import) · S · C? — bei Gelegenheit umziehen *(Claude)*
   - **A-41** Sommer nur noch in Tagen (Review 5 W6): Phasen 0–4 der Sommerpause aus dem Datum ableiten und das Feld streichen, falls sie nur noch Anzeige sind · M · C? — bei Gelegenheit prüfen (Folgepunkt aus P-10) *(Claude)*
   - **A-42** KI-Entscheidungen je Bereich bündeln und Mensch/KI-Verzweigung an einer Stelle je Tagesschritt (Review 5 W7, 134 Verzweigungen) · L · C? — mit K-16 (Trainer-KI) angehen *(Claude)*
-  - **A-43** Spielstand verdichten (Spielberichte, Review 5 P4) und Programm in Teilen laden (P5) · M · C? — mit S-22 bzw. App-Version *(Claude)*
+  - **A-43** Spielstand verdichten (Spielberichte, Review 5 P4) · M · C? — mit S-22 *(Claude)*
   - **A-44** labProbe (Mess-Protokoll des Labors) hat globalen Modulzustand PROBE.on/log in core/base/labProbe.ts – je Lauf kapseln bzw. als optionalen Empfänger übergeben, bevor Worker-Parallelität oder Multiplayer kommt (Review 5 W9) · S · C? — vor Multiplayer bzw. parallelen Läufen in einem Prozess *(Claude)*
 
 ### Next
@@ -141,6 +141,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 
 | Kennung | Titel | Prio | Größe | Status | Nächster Schritt | Wer | Blockiert | alt |
 |---|---|---|---|---|---|---|---|---|
+| A-09 | Zerlegen von LiveMatch, Matchday, narrator.read; Programm in Teilen laden (das Feld investments.marketing ist schon entfallen, geprüft 12.12.2026) | C | M | neu | mit der App-Version R-2 (aus P-10 herausgelöst, Matthias 12.12.2026) | Claude |  | X-17 |
 | A-33 | Hochrechnung der KI: Chance auf die Playoffs in der Hauptrunde aus dem Tabellenplatz schätzen statt aus dem Saisonziel (B-13 Option B2) – schlechte Saisons werden schon im Winter sichtbar | C | M | neu | bei Gelegenheit nach R1 konzipieren; B1 (nach Ausscheiden keine Heimspiele mehr) ist mit B-13 umgesetzt | Claude |  |  |
 
 ## Beobachtungen ohne Test
