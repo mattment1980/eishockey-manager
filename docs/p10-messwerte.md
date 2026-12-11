@@ -37,5 +37,7 @@ Langsamste Testdateien (11.12.): `k18stufe2` 24 s, `leagues` 21 s, `summer` 19 s
 
 | Größe | vorher | nachher | Ziel |
 |---|---|---|---|
-| Saison (`perf-check`) | (Rückfrage vor Block B) | | ≤ 23 s |
-| Spieltag 95 % | | | ≤ 500 ms |
+| Saison (`perf-check 2026 2`, nach B-15) | Saison 1: 28,5 s · Saison 2: 33,3 s | | ≤ 23 s |
+| Spieltag Median | 239 / 334 ms | | |
+| Spieltag 95 % | 773 / 929 ms | | ≤ 500 ms |
+| Spielstand nach Saison 1 / 2 | 7,8 / 9,4 MB | | |
