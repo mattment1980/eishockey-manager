@@ -170,9 +170,9 @@
       "lead/value.ts"
     ],
     "finance": [
-      "costs.ts",
-      "budget.ts",
-      "forecast.ts"
+      "finance/budget.ts",
+      "finance/costs.ts",
+      "finance/forecast.ts"
     ],
     "board": [
       "board.ts",

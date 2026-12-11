@@ -9,7 +9,7 @@
 import { marketAge } from './base/u23.ts';
 import type { Club, World } from '@ehm/schema';
 import { AI_MONEY } from './config/economy.ts';
-import { seasonOutlook } from './budget.ts';
+import { seasonOutlook } from './finance/budget.ts';
 import { revenueOf } from './base/ledger.ts';
 import { aiBusinessChoice } from './business/ai.ts';
 import { hash01 } from './base/calendar.ts';

@@ -9,7 +9,7 @@ import { teamFamiliarity } from './lineup/familiarity.ts';
 import { fmtK } from './base/format.ts';
 import { activeDeals, sponsorAnnual, SLOT_ORDER } from './marketing/sponsors/index.ts';
 import { expiringStaff } from './people/staff.ts';
-import { payrollOf, GOAL_LABEL } from './forecast.ts';
+import { payrollOf, GOAL_LABEL } from './finance/forecast.ts';
 
 /**
  * Kurzberichte zu den Phasen der Sommerpause für den Verein des Managers.

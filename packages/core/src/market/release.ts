@@ -9,14 +9,14 @@ import type { Club, Player, World } from '@ehm/schema';
 import { AI_MONEY } from '../config/economy.ts';
 
 import { bookExpense } from '../base/ledger.ts';
-import { seasonOutlook } from '../budget.ts';
+import { seasonOutlook } from '../finance/budget.ts';
 import { payFactorOf } from '../base/leagues.ts';
 import { overall } from '../base/ratings.ts';
 import { fmtK } from '../base/format.ts';
 import { contractCost, group } from '../base/marketLabels.ts';
 import { marketNews, refreshLineup } from './offers.ts';
 import { probe } from '../base/labProbe.ts';
-import { payrollOf } from '../forecast.ts';
+import { payrollOf } from '../finance/forecast.ts';
 
 /** Restliche Monate des laufenden Vertrags (Gehalt wird monatlich gezahlt, Vertragsjahr August–Juli) */
 export function monthsLeft(world: World, p: Player): number {

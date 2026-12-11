@@ -9,7 +9,7 @@ import { hash01 } from '../base/calendar.ts';
 import { estimate, knowledgeSd } from '../base/knowledge.ts';
 import { marketSalary } from '../market/valuation.ts';
 import { nextPrices } from '../market/pricing.ts';
-import type { CalcResult } from '../budget.ts';
+import type { CalcResult } from '../finance/budget.ts';
 import { contractedTo } from '../base/update.ts';
 
 /** Halbe Breite einer Spanne aus der Streuung (wie im Schätzfehler: bis 1,7 × Streuung) */

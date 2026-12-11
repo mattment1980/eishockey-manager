@@ -6,14 +6,14 @@
 import { clubOf } from './base/update.ts';
 import type { Competition, News, World } from '@ehm/schema';
 import { LICENCE } from './config/season.ts';
-import { seasonCalc, defaultAssumptions } from './budget.ts';
+import { seasonCalc, defaultAssumptions } from './finance/budget.ts';
 import { isHuman } from './base/managers.ts';
 import { addNews, myNews } from './base/news.ts';
 import { leagueById, leagueFor, levelOfClub } from './base/leagues.ts';
 import { awayMin } from './base/venueEffects.ts';
 import { aiUpgradeFacility } from './arena/venue/build.ts';
 import { fmtK } from './base/format.ts';
-import { payrollOf } from './forecast.ts';
+import { payrollOf } from './finance/forecast.ts';
 
 export interface LicenceCheck { ok: boolean; balance: number; payRatio: number; /** Gästekabine erfüllt die Mindeststufe der höheren Liga (S-02a) */ away: boolean; awayNeed: number }
 

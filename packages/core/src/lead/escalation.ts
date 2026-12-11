@@ -16,7 +16,7 @@ import { LEAD } from '../config/lead.ts';
 import { UTILITY } from '../config/market.ts';
 import { revenueOf, bookExpense } from '../base/ledger.ts';
 import { clubOf, updateClub, contractedTo, contractSquadOf } from '../base/update.ts';
-import { seasonOutlook } from '../budget.ts';
+import { seasonOutlook } from '../finance/budget.ts';
 import { hash01 } from '../base/calendar.ts';
 import { isHuman } from '../base/managers.ts';
 import { addNews, myNews } from '../base/news.ts';

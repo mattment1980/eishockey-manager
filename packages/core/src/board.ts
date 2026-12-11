@@ -13,7 +13,7 @@ import { initialClaims, leadReview, TASK_LABEL } from './lead/trust.ts';
 import { isHuman } from './base/managers.ts';
 import { leadLog } from './lead/log.ts';
 import { addNews } from './base/news.ts';
-import { payrollOf, baseFill, GOAL_LABEL } from './forecast.ts';
+import { payrollOf, baseFill, GOAL_LABEL } from './finance/forecast.ts';
 
 /**
  * Saisonbilanz des Vorstands (Sommerpause, Phase „Saisonbilanz“).
