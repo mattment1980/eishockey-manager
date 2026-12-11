@@ -8,7 +8,7 @@ import { unitChemistry } from './chemistry.ts';
 import { teamFamiliarity } from './familiarity.ts';
 import { fmtK } from './base/format.ts';
 import { activeDeals, sponsorAnnual, SLOT_ORDER } from './sponsors/index.ts';
-import { expiringStaff } from './staff.ts';
+import { expiringStaff } from './people/staff.ts';
 import { payrollOf, GOAL_LABEL } from './forecast.ts';
 
 /**

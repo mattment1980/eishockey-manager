@@ -61,9 +61,9 @@
       "competition/standings.ts"
     ],
     "people": [
-      "staff.ts",
-      "scouting.ts",
-      "sponsors/people.ts"
+      "people/scouting.ts",
+      "people/sponsorPeople.ts",
+      "people/staff.ts"
     ],
     "business": [
       "business/costs.ts",

@@ -17,7 +17,7 @@ import { fmtK } from './base/format.ts';
 import { overall } from './base/ratings.ts';
 import { compOf, homeNation } from './base/leagues.ts';
 import { mondayOf } from './base/week.ts';
-import { scoutsOf } from './scouting.ts';
+import { scoutsOf } from './people/scouting.ts';
 import { availability, checkLimits, sign } from './market/offers.ts';
 import { standardTerms } from './market/ai.ts';
 import { marketSalary } from './market/valuation.ts';

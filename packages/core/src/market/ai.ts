@@ -15,7 +15,7 @@ import type { Club, News, Offer, Player, Terms, World } from '@ehm/schema';
 import { PROMISE_LABEL, contractCost, group, isImportDE } from '../base/marketLabels.ts';
 import { availability, checkLimits, decisionDateFor, marketPlayers, marketNews, sign, submitOffer, tendency } from './offers.ts';
 import { credibilityOf, expectedRole, marketSalary, offerUtility, homegrownDiscount, reservation, strengthPayFactor, successChance } from './valuation.ts';
-import { aiPerceived } from '../scouting.ts';
+import { aiPerceived } from '../people/scouting.ts';
 import { TARGET, SALARY } from '../config/market.ts';
 import { AI_MONEY } from '../config/economy.ts';
 import { seasonOutlook } from '../budget.ts';

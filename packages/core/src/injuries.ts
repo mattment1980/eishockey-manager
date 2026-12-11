@@ -8,7 +8,7 @@ import { overall, ageOn } from './base/ratings.ts';
 import { autoMatchplan, sanitizePlan, slotPick, isImport, F_SLOTS, D_SLOTS } from './lineup.ts';
 import { checkPlan, type CheckContext, type CheckRules } from './base/u23.ts';
 import { coverCheck, slotsOption, youngOption } from './lineupRules.ts';
-import { staffLevel } from './staff.ts';
+import { staffLevel } from './people/staff.ts';
 import { groupOf, posGroup } from './base/positions.ts';
 import { clamp } from './base/rng.ts';
 import { addNews, myNews } from './base/news.ts';

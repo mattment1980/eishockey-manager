@@ -1,7 +1,7 @@
 import { levelOfClub } from '../base/leagues.ts';
 import { isHuman } from '../base/managers.ts';
 import { clamp } from '../base/rng.ts';
-import { businessManager } from '../sponsors/people.ts';
+import { businessManager } from '../people/sponsorPeople.ts';
 import { STANDS } from '@ehm/schema';
 import type { Club, World } from '@ehm/schema';
 import { PRICE_SEASON } from '../config/stadium.ts';

@@ -6,7 +6,7 @@ import { clamp } from '../base/rng.ts';
 import type { Club, LeagueClause, NewsTopic, SponsorDeal, SponsorOffer, World } from '@ehm/schema';
 import { SLOT, SPON, SPON_LOYALTY, SPONSOR_WORK, TYPE, k1 } from './catalog.ts';
 import { offerValue } from './offers.ts';
-import { businessManager, sponsorManager } from './people.ts';
+import { businessManager, sponsorManager } from '../people/sponsorPeople.ts';
 import { updateClub, clubOf } from '../base/update.ts';
 
 export const sponsorNews = (world: World, text: string, topic: NewsTopic = 'sponsor.deal'): World => addNews(world, myNews(world.date, text, topic));

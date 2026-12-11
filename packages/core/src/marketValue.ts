@@ -13,7 +13,7 @@ import { fanLoyalty, loyaltyLabel } from './fans.ts';
 import { phasedByLevel } from './competition/promotion.ts';
 import { cityClassOf } from './business/geo.ts';
 export { cityClassOf };
-import { sponsorManager, sponsorWork } from './sponsors/people.ts';
+import { sponsorManager, sponsorWork } from './people/sponsorPeople.ts';
 
 /** Standort-Faktor (fester Wert aus dem Editor hat Vorrang) */
 export function locationFactor(club: Club): number {

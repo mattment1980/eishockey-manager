@@ -6,7 +6,7 @@
 import { marketAge } from '../base/u23.ts';
 import type { Player, World } from '@ehm/schema';
 import { ageOn } from '../base/ratings.ts';
-import { seenPotential } from '../scouting.ts';
+import { seenPotential } from '../people/scouting.ts';
 import { HORIZON_WEIGHT, GROWTH } from '../config/lead.ts';
 
 /** erwartete Stärke in zwei Jahren */

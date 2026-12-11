@@ -12,7 +12,7 @@ import type { Player, Search, ScoutingState, World } from '@ehm/schema';
 import { SearchSchema } from '@ehm/schema';
 import { DIRECTOR } from './config/scouting.ts';
 import { TARGET } from './config/market.ts';
-import { directorOf, estimateOf, levelOf, updateScouting } from './scouting.ts';
+import { directorOf, estimateOf, levelOf, updateScouting } from './people/scouting.ts';
 import type { MatchResult } from './base/engineTypes.ts';
 import { marketPlayers } from './market/offers.ts';
 import { expectedSalary } from './market/valuation.ts';

@@ -6,7 +6,7 @@ import { hash01, daysBetween } from '../base/calendar.ts';
 import { C } from '../config/engine.ts';
 import { overall, toDisplay } from '../base/ratings.ts';
 import { clamp } from '../base/rng.ts';
-import { businessManager } from '../sponsors/people.ts';
+import { businessManager } from '../people/sponsorPeople.ts';
 import { actionDef } from './actions.ts';
 import type { ActionDef } from './actions.ts';
 import { lastResults, regularTable } from '../competition/standings.ts';

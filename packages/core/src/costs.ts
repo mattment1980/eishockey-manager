@@ -7,7 +7,7 @@
  */
 import { posGroup } from './base/positions.ts';
 import { perkCost } from './base/marketLabels.ts';
-import { STAFF_ROLE_LABEL } from './staff.ts';
+import { STAFF_ROLE_LABEL } from './people/staff.ts';
 import { medicalCostFactor, awayBelowMin } from './base/venueEffects.ts';
 import { ROOMS } from './config/venue.ts';
 import type { Club, World } from '@ehm/schema';

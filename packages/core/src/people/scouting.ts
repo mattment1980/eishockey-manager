@@ -1,11 +1,11 @@
-import { knowledgeSd, estimate } from './base/knowledge.ts';
+import { knowledgeSd, estimate } from '../base/knowledge.ts';
 import type { World, Player, ScoutingState, SkaterAttribute, GoalieAttribute, Staff } from '@ehm/schema';
 import { SKATER_ATTRIBUTES, GOALIE_ATTRIBUTES } from '@ehm/schema';
-import { daysBetween, hash01 } from './base/calendar.ts';
-import { overall, toDisplay, talentStars } from './base/ratings.ts';
-import type { MatchResult } from './base/engineTypes.ts';
-import { S, DIRECTOR } from './config/scouting.ts';
-import { staffOfClub, clubOf, contractedTo, playsFor } from './base/update.ts';
+import { daysBetween, hash01 } from '../base/calendar.ts';
+import { overall, toDisplay, talentStars } from '../base/ratings.ts';
+import type { MatchResult } from '../base/engineTypes.ts';
+import { S, DIRECTOR } from '../config/scouting.ts';
+import { staffOfClub, clubOf, contractedTo, playsFor } from '../base/update.ts';
 
 /**
  * Scouting: Kenntnis je Spieler aus Sicht eines Vereins (0–400 Punkte → Stufe 1–4).

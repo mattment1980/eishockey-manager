@@ -6,7 +6,7 @@ import { DEV } from './config/development.ts';
 import { ageOn, overall, toDisplay, talentStars } from './base/ratings.ts';
 import { retrainOptions } from './summerPlans.ts';
 import { groupOf } from './base/positions.ts';
-import { playerView } from './scouting.ts';
+import { playerView } from './people/scouting.ts';
 import { youthOf, signYouth, releaseYouth } from './youth.ts';
 import { contractedTo, rosterCount } from './base/update.ts';
 
