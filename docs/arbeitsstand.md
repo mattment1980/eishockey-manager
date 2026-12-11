@@ -8,4 +8,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
-| Claude-Chat (Cloud) | Spiellogik | P-10 | Block C Umsetzung nach Arbeitsplan (Projekt p10-block-c-arbeitsplan.md) – Schritt 1 Messlatte | aufraeumen-p10-c | 11.12.2026 20:05 |
+| Claude-Chat (Cloud) | Spiellogik | P-10 | Block C Umsetzung nach Arbeitsplan (Projekt p10-block-c-arbeitsplan.md) – Schritt 3 Entkoppeln (Gruppe a) | aufraeumen-p10-c | 11.12.2026 21:03 |
