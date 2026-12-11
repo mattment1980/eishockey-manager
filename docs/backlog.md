@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-11). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-23, K-19, I-43, B-15, A-33, O-46, T-12.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-23, K-19, I-43, B-15, A-33, O-47, T-12.
 
 ## Releases
 
@@ -80,6 +80,7 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
     - **I-14** Magazin „Eiszeit“ erweitern (Gerüchteküche, Lazarett, Leserbriefe, Interviews …) · M · C — Triage *(Matthias)*
     - **I-15** Verletzung mitten im Spiel mit Ticker und Szene (Engine-Änderung) · M · C — Triage *(Matthias)*
     - **I-33** Sound bei Momentum-Phasen und Auszeiten im Live-Spiel (Rest von I-31) · S · C? — Sounds auswählen (Projekt sound-liste.md), dann in web/sound.ts anbinden *(Matthias)*
+  - **O-46** Semi-Profi-Bereich statt langer Vereinslosen-Liste (Spielgefühl): Junge Spieler unter einer Stärkegrenze, die zum Saisonstart keinen Verein gefunden haben, wechseln in den Amateur-/Semi-Profi-Bereich. Im Transferfenster als eigene „Liga“ ohne Teams angezeigt, jederzeit verpflichtbar wie Vereinslose. Auf der Liste „vereinslos“ bleiben nur Spieler, die für einen Oberligisten eine klare Verstärkung wären. Rein kosmetisch, keine Änderung an Markt und Preisen · S–M · B? — mit P-15 konzipieren: Stärkegrenze (bezogen auf Liga 3), Altersgrenze „jung“, Zeitpunkt (Saisonstart), Anzeige im Transferfenster *(Claude)*
   - **A-05** Sound-Paket 2 · S · C ⏸ Matthias — Sounds erzeugen (zurückgestellt; Liste und Prompts erst auf Zuruf); Einbau über sound.ts *(Matthias)*
 - **P-16** Sponsoren & Optik: Sponsoren auf Bande/Eis/Trikot, Sponsoren mit Bedingungen, Grafik-Paket, Stadtbilder · M–L · B — Triage und Konzept-Runde mit Matthias vor dem Start (Hierarchie 09.12.2026) *(Claude)*
   - **K-05** Sponsoren auf Bande und Eis (Logos und Vorlagen liegen bereit) · M · B — Paket vor R1 einplanen (Logos liegen bereit) *(Matthias)*
