@@ -11,7 +11,7 @@
  * Zusätze: --save speichert Kennzahlen (und bei full den Fingerabdruck) als neue Basis – nach einer gewollten Änderung.
  * Bereiche: siehe AREAS unten (z. B. engine, market, stadium …); ohne Bereich nur Typecheck + Kennzahlen.
  */
-import { execSync, spawn } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { KENNZAHLEN_TRENNER } from './kennzahlen-trenner.ts';
 
@@ -43,19 +43,6 @@ const FP_BASE = new URL('./fingerprint-basis.txt', import.meta.url);
 const args = process.argv.slice(2);
 const mode = args[0];
 const save = args.includes('--save');
-const run = (label: string, cmd: string, capture = false): string => {
-  console.log(`\n▶ ${label}`);
-  const t = Date.now();
-  try {
-    const out = execSync(cmd, { stdio: capture ? ['ignore', 'pipe', 'inherit'] : 'inherit', encoding: 'utf8' });
-    console.log(`  ✓ ${label} (${((Date.now() - t) / 1000).toFixed(0)} s)`);
-    return out ?? '';
-  } catch {
-    console.log(`\n✗ ${label} fehlgeschlagen – Prüfung abgebrochen.`);
-    process.exit(1);
-  }
-};
-
 /** Mehrere Befehle gleichzeitig; Ausgabe gesammelt und je Befehl am Stück gezeigt. Bricht ab, wenn einer scheitert. */
 async function parallel(jobs: { label: string; cmd: string }[]): Promise<string[]> {
   console.log(`\n▶ parallel: ${jobs.map((j) => j.label).join(' ‖ ')}`);
@@ -78,9 +65,9 @@ if (mode === 'params') {
   const areas = args.slice(1).filter((a) => !a.startsWith('--'));
   const unknown = areas.filter((a) => !AREAS[a]);
   if (unknown.length) { console.log(`Unbekannter Bereich: ${unknown.join(', ')}. Bekannt: ${Object.keys(AREAS).join(', ')}`); process.exit(1); }
-  run('Typecheck', 'pnpm -s typecheck');
   const tests = [...new Set(areas.flatMap((a) => AREAS[a].tests))];
-  const jobs = [{ label: 'Kennzahlen', cmd: `npx tsx scripts/kennzahlen.ts${save ? ' --save' : ''}` }];
+  // Typprüfung gleichzeitig mit Tests und Kennzahlen (P-10 Block P)
+  const jobs = [{ label: 'Typecheck', cmd: 'pnpm -s typecheck' }, { label: 'Kennzahlen', cmd: `npx tsx scripts/kennzahlen.ts${save ? ' --save' : ''}` }];
   if (tests.length) jobs.unshift({ label: `Tests: ${tests.join(', ')}`, cmd: `pnpm -s vitest run ${tests.map((t) => `tests/${t}.test.ts`).join(' ')}` });
   await parallel(jobs);
   const extras = areas.map((a) => AREAS[a].extra).filter(Boolean);
@@ -88,8 +75,8 @@ if (mode === 'params') {
   console.log('\nDoku: eine Zeile im CHANGELOG.md (alter → neuer Wert, Anlass, wichtigste Kennzahl).');
 } else if (mode === 'full') {
   const umbau = args.includes('--umbau');
-  run('Typecheck', 'pnpm -s typecheck');
-  run('Alle Tests', 'pnpm -s test');
+  // Typprüfung gleichzeitig mit den Tests (P-10 Block P)
+  await parallel([{ label: 'Typecheck', cmd: 'pnpm -s typecheck' }, { label: 'Alle Tests', cmd: 'pnpm -s test' }]);
   const [fpKi, fpMan] = await parallel([
     // Kennzahlen an der Welt des Fingerabdrucks „ki“ (gleicher Startwert, keine eigene Rechnung)
     { label: 'Fingerabdruck ki', cmd: `npx tsx scripts/fingerprint.ts ki --kennzahlen${save ? ' --save' : ''}` },
