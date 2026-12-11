@@ -8,13 +8,13 @@
 import type { Club, Fixture, Matchplan, Player, Position } from '@ehm/schema';
 import { GOALIE_ATTRIBUTES, SKATER_ATTRIBUTES } from '@ehm/schema';
 import { hash01 } from './calendar.ts';
-import { isAvailable } from './injuries.ts';
 import { SHORTAGE } from './config/season.ts';
 import { YOUNG } from './config/young.ts';
 import { checkDressed, type CheckContext, type CheckRules } from './u23.ts';
 import { repairYoung, sanitizePlan, type SlotLines } from './lineup.ts';
 import { slotRating as slotValue } from './ratings.ts';
 import { playClubId } from './update.ts';
+import { isAvailable } from './availability.ts';
 
 export const TEMP_PREFIX = 'nw:';
 /** Nachwuchs-Platzhalter eines einzelnen Spiels (nicht in `world.players`) */

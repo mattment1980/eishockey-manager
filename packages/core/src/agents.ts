@@ -9,7 +9,7 @@
 import type { AgentCall, Club, Player, World } from '@ehm/schema';
 import { AGENTS } from './config/agents.ts';
 import { addDays, daysBetween, hash01, monthKey } from './calendar.ts';
-import { updateClub, clubOf } from './update.ts';
+import { updateClub, clubOf, rosterCount } from './update.ts';
 import { book } from './ledger.ts';
 import { isHuman } from './managers.ts';
 import { addNews, myNews } from './news.ts';
@@ -18,7 +18,7 @@ import { overall } from './ratings.ts';
 import { compOf, homeNation } from './leagues.ts';
 import { mondayOf } from './week.ts';
 import { scoutsOf } from './scouting.ts';
-import { availability, checkLimits, sign, rosterCount } from './market/offers.ts';
+import { availability, checkLimits, sign } from './market/offers.ts';
 import { standardTerms } from './market/ai.ts';
 import { marketSalary } from './market/valuation.ts';
 

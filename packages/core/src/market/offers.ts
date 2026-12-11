@@ -1,11 +1,10 @@
 /** Markt: Verfügbarkeit, Angebote, Verhandlungsstand, Unterschrift */
 import { youngOption, SQUAD } from '../lead/squad.ts';
 import { playerIndex, clubOf, squadOf, contractedTo } from '../update.ts';
-import { fmtNum } from '../format.ts';
+import { fmtNum, seasonLabel } from '../format.ts';
 import { feeDue, bookFee } from './trainingFee.ts';
 import { compOf, rulesOf, rulesOfFor } from '../leagues.ts';
 import { addDays, daysBetween, formatDate, hash01 } from '../calendar.ts';
-import { seasonLabel } from '../history.ts';
 import { autoMatchplan } from '../lineup.ts';
 import { coverPlan } from '../injuries.ts';
 import { coverCheck, slotsOption } from '../lineupRules.ts';
@@ -73,15 +72,6 @@ export interface OfferResponse {
 export function marketNews(m: Market, n: News): Market {
   return { ...m, news: [n, ...m.news].slice(0, NEWS_MAX) };
 }
-
-export function rosterCount(world: World, clubId: string, forSeason: number, pred: (p: Player) => boolean = () => true): number {
-  return world.players.filter((p) => pred(p) && !p.youth?.upUntil && (
-    forSeason === world.season
-      ? contractedTo(p, clubId) && !p.loan // K-18 Stufe 2: Förderspieler zählen beim Stammverein nicht auf die Kadergrenze
-      : (contractedTo(p, clubId) && p.contract.untilSeason >= forSeason) || p.nextContract?.clubId === clubId
-  )).length;
-}
-
 
 /**
  * Kadergröße und Ausländerzahl aller Vereine für eine Saison in einem Durchgang (gleiche Zählung wie `rosterCount`,

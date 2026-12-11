@@ -2,7 +2,7 @@
   "_hinweis": "Soll-Zuordnung für P-10 Block C (Projekt p10-block-c-arbeitsplan.md, Abschnitt 3 und 5). dateien: Pfad unter packages/core/src → Bereich; ein Eintrag mit '/' am Ende gilt für den ganzen Ordner. umzuege: 'Datei|Deklaration' → Zielbereich der noch ausstehenden Funktionsumzüge (Abschnitt 5); 'weg' = wird gelöscht. Gelesen von scripts/architektur-messlatte.ts.",
   "reihenfolge": ["base", "competition", "people", "business", "academy", "lineup", "engine", "effects", "training", "market", "marketing", "arena", "lead", "finance", "board", "youth", "season", "media", "club", "flow"],
   "dateien": {
-    "base": ["calendar.ts", "week.ts", "leagues.ts", "rng.ts", "normal.ts", "format.ts", "update.ts", "positions.ts", "playerTypes.ts", "managers.ts", "faces.ts", "faceFit.ts", "jersey.ts", "news.ts", "ledger.ts", "policy.ts", "labProbe.ts", "ratings.ts", "summerState.ts", "u23.ts", "loanStats.ts", "engine/types.ts", "engine/state.ts", "venue/effects.ts", "lead/character.ts", "lead/knowledge.ts", "market/labels.ts"],
+    "base": ["calendar.ts", "week.ts", "leagues.ts", "rng.ts", "normal.ts", "format.ts", "update.ts", "positions.ts", "playerTypes.ts", "managers.ts", "faces.ts", "faceFit.ts", "jersey.ts", "news.ts", "ledger.ts", "policy.ts", "labProbe.ts", "ratings.ts", "summerState.ts", "u23.ts", "loanStats.ts", "engine/types.ts", "engine/state.ts", "venue/effects.ts", "lead/character.ts", "lead/knowledge.ts", "market/labels.ts", "availability.ts"],
     "competition": ["season.ts", "standings.ts", "competition.ts", "postseason.ts", "promotion.ts"],
     "people": ["staff.ts", "scouting.ts", "sponsors/people.ts"],
     "business": ["business/costs.ts", "business/effects.ts", "business/stages.ts", "business/geo.ts", "business/incidents.ts", "business/index.ts"],
@@ -24,13 +24,6 @@
     "flow": ["matchday.ts", "commands.ts", "decisions.ts", "testGames.ts", "economy.ts"]
   },
   "umzuege": {
-    "history.ts|seasonLabel": "base",
-    "stadium/catchment.ts|cityClassOf": "business",
-    "venue/money.ts|comfortImage": "base",
-    "market/offers.ts|rosterCount": "base",
-    "injuries.ts|injuryStatus": "base",
-    "injuries.ts|isAvailable": "base",
-    "lead/invest.ts|aiPriceStrategy": "base",
     "lead/squad.ts|SQUAD": "config",
     "lead/value.ts|HORIZON_WEIGHT": "config",
     "lead/value.ts|GROWTH": "config",

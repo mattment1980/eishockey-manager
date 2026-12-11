@@ -13,7 +13,6 @@ import { ROOMS } from './config/venue.ts';
 import type { Club, World } from '@ehm/schema';
 import { COSTS, E } from './config/economy.ts';
 import { levelOfClub } from './leagues.ts';
-import { injuryStatus } from './injuries.ts';
 import { dealOf } from './sponsors/offers.ts';
 import { toDisplay } from './ratings.ts';
 import { updateClub, clubOf, playClubId, contractSquadOf, squadOf, contractedTo } from './update.ts';
@@ -26,6 +25,7 @@ import { adminEfficiency, bizOf, keeperAmp, outfitterCover } from './business/ef
 import { adminPerSeason, fanCarePerSeason, marketingCost, mediaTeamCost, salesPerSeason, securityCost, tripOf, averageTrip } from './business/costs.ts';
 import { equipmentCostT } from './business/stages.ts';
 import { loanSalaryShare } from './loanStats.ts';
+import { injuryStatus } from './availability.ts';
 
 /** Sozialabgaben & Versicherung auf eine Gehaltssumme */
 export const socialOf = (payroll: number) => payroll * COSTS.SOCIAL;

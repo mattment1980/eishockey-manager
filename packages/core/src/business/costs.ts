@@ -8,9 +8,8 @@ import { SALES, MARKETING, FANCARE, ADMIN, MEDIA_TEAM, SHOPS, SECURITY, TRAVEL }
 import { COSTS, INVEST } from '../config/economy.ts';
 import { ST } from '../config/stadium.ts';
 import { fixturesOfClub, levelOfClub } from '../leagues.ts';
-import { cityClassOf } from '../stadium/catchment.ts';
 import { roomAmp } from '../venue/effects.ts';
-import { airKm } from './geo.ts';
+import { airKm, cityClassOf } from './geo.ts';
 import { adminEfficiency, bizOf, gmAmp } from './effects.ts';
 import { cityRevT, citySizeT, mediaCostT, mediaIncomeT, officeCostT, onlineFixedT, onlineRevT, securityCostT, travelComfortT } from './stages.ts';
 

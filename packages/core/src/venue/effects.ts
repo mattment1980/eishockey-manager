@@ -4,7 +4,7 @@
  * Grundprinzip: Räume verstärken den Nutzen des Staffs (`amp`), gemessen absolut (Stufe 0 schwach … 3 top).
  */
 import type { Club, Facility } from '@ehm/schema';
-import { ROOMS } from '../config/venue.ts';
+import { ROOMS, VENUE as V } from '../config/venue.ts';
 
 /** Stufe eines Raums (alte Vereine ohne Halle: Stufe 1 = neutral) */
 export const roomLevel = (club: Club | undefined, f: Facility): number => (club?.venue?.blocks.length ? club.venue.facilities[f] : 1);
@@ -44,3 +44,6 @@ export const kioskLease = (club: Club | undefined) => ROOMS.KIOSK_LEASE[roomLeve
 export const vipSpend = (club: Club | undefined) => ROOMS.VIP_SPEND[roomLevel(club, 'vip')] ?? 1;
 export const vipMood = (club: Club | undefined) => ROOMS.VIP_MOOD[roomLevel(club, 'vip')] ?? 0;
 export const vipAction = (club: Club | undefined) => ROOMS.VIP_ACTION[roomLevel(club, 'vip')] ?? 0;
+
+/** Komfort: Faktor „Stadionerlebnis“ im Marktwert */
+export const comfortImage = (club: Club) => (club.venue.blocks.length ? V.COMFORT_IMAGE[club.venue.comfort] : 1);

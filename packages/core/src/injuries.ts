@@ -16,6 +16,7 @@ import { addNews, myNews } from './news.ts';
 import { humanClub } from './managers.ts';
 import { INJ } from './config/injuries.ts';
 import { updateClub, clubOf, playClubId, squadOf } from './update.ts';
+import { injuryStatus, isAvailable } from './availability.ts';
 
 /**
  * Verletzungen und medizinische Abteilung (Meilenstein 9, Konzept „verletzungen-und-medizin“):
@@ -42,20 +43,6 @@ export { INJ };
 
 
 export const injuryLabel = (k: InjuryKind) => INJURY[k].label;
-
-/** Zustand eines Spielers an einem Tag */
-export function injuryStatus(p: Player, date: string): 'fit' | 'injured' | 'knock' {
-  const i = p.injury;
-  if (!i || date >= i.out) return 'fit';
-  return date >= i.knock ? 'knock' : 'injured';
-}
-
-/** Kann der Spieler an diesem Tag spielen? (angeschlagen nur, wenn erlaubt; gesperrt nie) */
-export function isAvailable(p: Player, date: string): boolean {
-  if (p.suspended > 0) return false;
-  const st = injuryStatus(p, date);
-  return st === 'fit' || (st === 'knock' && !!p.injury?.play);
-}
 
 /** Medizinische Abteilung eines Vereins (Werte 1–20, 0 = unbesetzt) */
 export function medicalStaff(world: World, clubId: string): { doctor: number; physio: number; athletics: number } {

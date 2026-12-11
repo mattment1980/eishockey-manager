@@ -12,13 +12,13 @@ import { ACADEMY as A, BASIS, YOUTH_FOCUS as FOCUS } from './config/youth.ts';
 import { COSTS } from './config/economy.ts';
 import { addDays, daysBetween } from './calendar.ts';
 import { toDisplay, ageOn, overall } from './ratings.ts';
-import { cityClassOf } from './stadium/catchment.ts';
 import { updateClub, clubOf, contractedTo } from './update.ts';
 import { isHuman } from './managers.ts';
 import { STAFF_QUALITY } from './config/market.ts';
 import { VENUE } from './config/venue.ts';
 import { book } from './ledger.ts';
 import { monthKey } from './calendar.ts';
+import { cityClassOf } from './business/geo.ts';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const HOUSING = HousingSchema.options;

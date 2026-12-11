@@ -7,9 +7,8 @@ import { ageOn, overall, toDisplay, talentStars } from './ratings.ts';
 import { retrainOptions } from './summerPlans.ts';
 import { groupOf } from './positions.ts';
 import { playerView } from './scouting.ts';
-import { rosterCount } from './market/index.ts';
 import { youthOf, signYouth, releaseYouth } from './youth.ts';
-import { contractedTo } from './update.ts';
+import { contractedTo, rosterCount } from './update.ts';
 
 /**
  * Combine zum Trainingsauftakt: Leistungsdaten aus den Attributen (plus Tagesform).

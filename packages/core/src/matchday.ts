@@ -32,7 +32,7 @@ import { developMonths } from './development.ts';
 import { runTraining } from './training.ts';
 import { runWeekEvents, planAiTermine, resolvePending, updateMoods, isGameOfSeason, EVT } from './events.ts';
 
-import { healInjuries, coverInjuries, coverLineup, coverPlan, gameInjuries, matchReady, serveSuspensions, lineupIssues, lineupStuck, isAvailable } from './injuries.ts';
+import { healInjuries, coverInjuries, coverLineup, coverPlan, gameInjuries, matchReady, serveSuspensions, lineupIssues, lineupStuck } from './injuries.ts';
 import { leagueOf, regularTable } from './standings.ts';
 import { compOf, fixturesOfClub, seasonRunning, rulesOf, homeNation } from './leagues.ts';
 import { countsYoungToi } from './youthFund.ts';
@@ -48,6 +48,7 @@ import { ensureJerseyNumbers } from './jersey.ts';
 import { haltCount } from './decisions.ts';
 import { THREE_STARS } from './config/season.ts';
 import { EMPTY_SUMMER } from './summerState.ts';
+import { isAvailable } from './availability.ts';
 
 /**
  * Ablauf eines Spieltags (`playDay`): Monate abschließen → Spiele simulieren → Statistik und Einnahmen →

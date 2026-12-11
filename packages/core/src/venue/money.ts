@@ -43,6 +43,5 @@ export const loanRates = (v: ClubVenue, season: number) => v.loans.filter((l) =>
 /** Eigene Halle: Einnahmen aus Fremdveranstaltungen je Saison */
 export const venueRental = (club: Club) => (club.venue.ownership === 'own' ? seatsAll(club.venue) * V.RENTAL_PER_SEAT * V.RENTAL_COMFORT[club.venue.comfort] : 0);
 
-/** Komfort: Faktor „Stadionerlebnis“ im Marktwert und Nachfragezuschlag */
-export const comfortImage = (club: Club) => (club.venue.blocks.length ? V.COMFORT_IMAGE[club.venue.comfort] : 1);
+/** Komfort: Nachfragezuschlag */
 export const comfortDemand = (club: Club) => (club.venue.blocks.length ? V.COMFORT_DEMAND[club.venue.comfort] : 0);

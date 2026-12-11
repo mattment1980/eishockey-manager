@@ -116,3 +116,11 @@ export function staffOfClub(world: Pick<World, 'staff'>, clubId: string): Staff[
   }
   return m.get(clubId) ?? NO_STAFF;
 }
+
+export function rosterCount(world: World, clubId: string, forSeason: number, pred: (p: Player) => boolean = () => true): number {
+  return world.players.filter((p) => pred(p) && !p.youth?.upUntil && (
+    forSeason === world.season
+      ? contractedTo(p, clubId) && !p.loan // K-18 Stufe 2: Förderspieler zählen beim Stammverein nicht auf die Kadergrenze
+      : (contractedTo(p, clubId) && p.contract.untilSeason >= forSeason) || p.nextContract?.clubId === clubId
+  )).length;
+}

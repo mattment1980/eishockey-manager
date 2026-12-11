@@ -8,3 +8,6 @@ export function fmtK(v: number, signed = false): string {
   if (!signed) return `${Math.round(v / 1000).toLocaleString('de-DE')} T€`;
   return `${v >= 0 ? '+' : '−'}${Math.round(Math.abs(v) / 1000).toLocaleString('de-DE')} T€`;
 }
+
+/** Bezeichnung einer Saison: 2026 → „2026/27“ */
+export const seasonLabel = (year: number) => `${year}/${String(year + 1).slice(2)}`;

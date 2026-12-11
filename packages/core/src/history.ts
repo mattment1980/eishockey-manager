@@ -46,6 +46,3 @@ function archiveComp(world: World, comp: Competition): World {
   });
   return { ...world, players, archive: [...world.archive, ...entries] };
 }
-
-/** Bezeichnung einer Saison: 2026 → „2026/27“ */
-export const seasonLabel = (year: number) => `${year}/${String(year + 1).slice(2)}`;

@@ -9,7 +9,7 @@
  * stehen in den übrigen Kosten der Saisonplanung, der Rest bleibt im Rahmen für Kurzverträge.
  * Schätzungen der Erträge macht der Geschäftsführer (E16, unscharf).
  */
-import type { BizLevel, Club, ClubBusiness, ClubStadium, World } from '@ehm/schema';
+import type { BizLevel, Club, ClubBusiness, World } from '@ehm/schema';
 import { bizOf } from '../business/effects.ts';
 import { aiBusinessChoice } from '../business/ai.ts';
 import { salesPerSeason, marketingCost, fanCarePerSeason, mediaTeamCost, mediaOwnIncome, outletsMonth } from '../business/costs.ts';
@@ -21,14 +21,6 @@ const UP3: Record<string, string[]> = { office: ['low', 'normal', 'high'], media
 
 /** Grundlagen der Ertragsschätzung: Ticketerlöse, Sponsoren, Fanshop, Fanbasis, Dauerkartenanteil */
 export interface InvestBase { tickets: number; sponsors: number; shop: number; fanBase: number; holderShare: number }
-
-/** E26/E39: Preishaltung nach Charakter (geduldig und vorsichtig: fanfreundlich; ungeduldig oder risikofreudig: gewinnorientiert) */
-export function aiPriceStrategy(club: Club): ClubStadium['strategy'] {
-  const st = stance(club);
-  if (st.patience >= 6 && st.risk === 'careful') return 'fans';
-  if (st.patience <= 3 || st.risk === 'bold') return 'profit';
-  return 'balanced';
-}
 
 /** Mehrertrag einer Ertragsstufe gegenüber der Stufe darunter (je Saison, Fanbasis-Wirkung über die Geduld aufsummiert) */
 function stepGain(world: World, club: Club, area: 'sales' | 'marketing' | 'fans' | 'media' | 'city' | 'online', from: string, to: string, b: InvestBase, patience: number): number {

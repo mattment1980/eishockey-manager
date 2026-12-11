@@ -8,8 +8,8 @@ import { compOf } from './leagues.ts';
 import { stageName } from './competition.ts';
 import { regularTable, lastResults, type FormCode } from './standings.ts';
 import { teamStrength } from './lineup.ts';
-import { injuryStatus } from './injuries.ts';
 import { PREVIEW } from './config/index.ts';
+import { injuryStatus } from './availability.ts';
 
 export interface MatchPreviewAbsence { playerId: string; reason: 'verletzt' | 'gesperrt' }
 

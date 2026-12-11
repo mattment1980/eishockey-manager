@@ -6,13 +6,7 @@
 import type { CityClass, Club, World } from '@ehm/schema';
 import { CATCHMENT, DEMAND, FAN_POTENTIAL as FP } from '../config/stadium.ts';
 import { leagueById, levelOfClub } from '../leagues.ts';
-
-/** Einwohnerklasse; alte Spielstände ohne Angabe: geschätzt aus der Hallengröße */
-export function cityClassOf(club: Pick<Club, 'location' | 'arena'>): CityClass {
-  if (club.location?.cityClass) return club.location.cityClass;
-  const cap = club.arena.capacity;
-  return cap >= 10_000 ? 'A' : cap >= 7_000 ? 'B' : cap >= 4_500 ? 'C' : cap >= 3_000 ? 'D' : 'E';
-}
+import { cityClassOf } from '../business/geo.ts';
 
 const byLevel = (t: Record<number, number>, level: number) => t[level] ?? t[Math.max(...Object.keys(t).map(Number).filter((k) => k <= level))] ?? 1;
 

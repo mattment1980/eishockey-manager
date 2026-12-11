@@ -25,11 +25,11 @@ import { posGroup } from './positions.ts';
 import { addDays, hash01 } from './calendar.ts';
 import { isHuman, humanClubIds } from './managers.ts';
 import { addNews, myNews } from './news.ts';
-import { isAvailable } from './injuries.ts';
 import { refreshLineup } from './market/offers.ts';
 import { mondayOf } from './week.ts';
 import { probe } from './labProbe.ts';
 import { groupRoom } from './lead/squad.ts';
+import { isAvailable } from './availability.ts';
 
 const name = (p: Player) => `${p.firstName} ${p.lastName}`;
 const disp = (p: Player) => toDisplay(overall(p));

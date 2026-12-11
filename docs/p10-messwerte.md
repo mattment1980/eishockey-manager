@@ -47,3 +47,5 @@ Langsamste Testdateien (11.12.): `k18stufe2` 24 s, `leagues` 21 s, `summer` 19 s
 | Stand | Verstöße (Datei → Ursprungsdatei) | Bereichspaare | offen nach Plan | Weiterleitung quer (`index.ts`) |
 |---|---|---|---|---|
 | Start (Commit 7c50c1b, nur Datei-Zuordnung) | 22 (3 nur Typen, 0 aus `base`) | 17 | 0 | 14 |
+| nach Gruppe a (Weiterreichungen) | 22 | 17 | 0 | 14 |
+| nach Gruppe b (Blatt-Helfer) | 15 | 12 | 0 | 14 |

@@ -4,7 +4,7 @@
  * Haltung zur Sommerplanung (E5, E40c) – das rechnet `stance`.
  * Blattdatei (nur Schema, Config, calendar).
  */
-import type { Club } from '@ehm/schema';
+import type { Club, ClubStadium } from '@ehm/schema';
 import { CHARACTER, LEAD, type Risk } from '../config/lead.ts';
 import { hash01 } from '../calendar.ts';
 
@@ -36,4 +36,12 @@ export function stance(club: Club): Character {
   let df = Math.max(-LEAD.MAX_SHIFT_FLOOR, Math.min(LEAD.MAX_SHIFT_FLOOR, -d * LEAD.TRUST_FLOOR));
   if (stage >= 1) { dp = Math.max(0, dp); df = Math.min(0, df); }
   return { ...ch, patience: Math.max(1, ch.patience + dp), floorShare: Math.min(1, Math.max(0, ch.floorShare + df)) };
+}
+
+/** E26/E39: Preishaltung nach Charakter (geduldig und vorsichtig: fanfreundlich; ungeduldig oder risikofreudig: gewinnorientiert) */
+export function aiPriceStrategy(club: Club): ClubStadium['strategy'] {
+  const st = stance(club);
+  if (st.patience >= 6 && st.risk === 'careful') return 'fans';
+  if (st.patience <= 3 || st.risk === 'bold') return 'profit';
+  return 'balanced';
 }

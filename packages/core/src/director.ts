@@ -14,14 +14,14 @@ import { DIRECTOR } from './config/scouting.ts';
 import { TARGET } from './config/market.ts';
 import { directorOf, estimateOf, levelOf, updateScouting } from './scouting.ts';
 import type { MatchResult } from './engine/types.ts';
-import { marketPlayers, rosterCount } from './market/offers.ts';
+import { marketPlayers } from './market/offers.ts';
 import { expectedSalary } from './market/valuation.ts';
 import { ageOn, overall } from './ratings.ts';
 import { homeNation } from './leagues.ts';
 import { groupOf, posGroup, type PosGroup } from './positions.ts';
 import { addNews, myNews } from './news.ts';
 import { mondayOf } from './week.ts';
-import { contractedTo } from './update.ts';
+import { contractedTo, rosterCount } from './update.ts';
 
 export { DIRECTOR };
 

@@ -31,7 +31,7 @@ import { SLOT } from './sponsors/catalog.ts';
 import { activeDeals } from './sponsors/offers.ts';
 import { isHuman } from './managers.ts';
 import { addNews, myNews } from './news.ts';
-import { fmtK } from './format.ts';
+import { fmtK, seasonLabel } from './format.ts';
 import { aiBackerMonth, backerSeason, hasPatron, patronGrant } from './backers.ts';
 import { venueRental } from './venue/money.ts';
 import { arenaPerGame, costSplits, expectedMedical, fixedMonth, fixedMonthTotal, gamedayCost, homeGameCosts, medicalMonth, refereePerGame, securityCost, socialOf, ticketFee, travelPerGame } from './costs.ts';
@@ -41,7 +41,6 @@ import { COSTS } from './config/economy.ts';
 import { venueShortfalls, licenceGrace } from './venue/requirements.ts';
 import { FACILITY_LABEL } from './venue/layout.ts';
 import { ROOMS } from './config/venue.ts';
-import { seasonLabel } from './history.ts';
 import { updateClub, clubOf, contractedTo } from './update.ts';
 
 /**

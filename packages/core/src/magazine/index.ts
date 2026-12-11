@@ -5,6 +5,7 @@
  */
 import { youthRubric } from './youthRubric.ts';
 import { stadiumRubric } from './stadiumRubric.ts';
+import { injuryStatus } from '../availability.ts';
 export { youthRubric, stadiumRubric };
 import type { World, Club, Player, Staff, MagazineIssue, MagazineStar, MagazineRank, ClubMagazine, TraitId } from '@ehm/schema';
 import { ClubMagazineSchema } from '@ehm/schema';
@@ -14,7 +15,6 @@ import { compOf } from '../leagues.ts';
 import { addDays, formatMonth, hash01, monthKey, nextMonth } from '../calendar.ts';
 import { seasonPreview } from '../preview.ts';
 import { captainOf } from '../chemistry.ts';
-import { injuryStatus } from '../injuries.ts';
 import { overall } from '../ratings.ts';
 import { updateClub, clubOf, playClubId, squadOf, contractedTo } from '../update.ts';
 import { fmtNum } from '../format.ts';

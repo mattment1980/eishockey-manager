@@ -81,6 +81,7 @@ export * from './licence.ts';
 export * from './marketValue.ts';
 export * from './promotion.ts';
 export * from './update.ts';
+export * from './availability.ts';
 export * from './commands.ts';
 export * from './fans.ts';
 export * from './backers.ts';

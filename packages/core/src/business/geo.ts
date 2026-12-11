@@ -1,7 +1,8 @@
 /**
- * Reisen (S-02b): Lage der Städte (Breite, Länge) für echte Entfernungen je Paarung. Blattdatei ohne Abhängigkeiten.
+ * Reisen (S-02b): Lage der Städte (Breite, Länge) für echte Entfernungen je Paarung; Einwohnerklasse eines Vereins. Blattdatei (nur Schema).
  * Neue Städte hier ergänzen; unbekannte Städte rechnen mit TRAVEL.DEFAULT_KM.
  */
+import type { CityClass, Club } from '@ehm/schema';
 export const CITY_COORDS: Record<string, [number, number]> = {
   Amberg: [49.44, 11.86], Augsburg: [48.37, 10.9], 'Bad Nauheim': [50.37, 8.75], 'Bad Tölz': [47.76, 11.56], Bamberg: [49.89, 10.89],
   Bayreuth: [49.94, 11.58], Bielefeld: [52.02, 8.53], 'Bietigheim-Bissingen': [48.95, 9.13], Bocholt: [51.84, 6.62], Bonn: [50.74, 7.1],
@@ -34,4 +35,11 @@ export function airKm(a: string, b: string): number | null {
   const dLat = rad(q[0] - p[0]), dLon = rad(q[1] - p[1]);
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(p[0])) * Math.cos(rad(q[0])) * Math.sin(dLon / 2) ** 2;
   return 2 * 6371 * Math.asin(Math.sqrt(h));
+}
+
+/** Einwohnerklasse; alte Spielstände ohne Angabe: geschätzt aus der Hallengröße */
+export function cityClassOf(club: Pick<Club, 'location' | 'arena'>): CityClass {
+  if (club.location?.cityClass) return club.location.cityClass;
+  const cap = club.arena.capacity;
+  return cap >= 10_000 ? 'A' : cap >= 7_000 ? 'B' : cap >= 4_500 ? 'C' : cap >= 3_000 ? 'D' : 'E';
 }
