@@ -68,6 +68,7 @@ export function seasonCalc(world: World, clubId: string, a: PlanAssumptions, mod
   const over = mode === 'rest' && postseasonOver(world, clubId);
   const poHome = over ? 0 : Math.max(0, CALC.PLAYOFFS[a.playoffs] * reach + playdowns - (mode === 'rest' ? playedPostHome : 0));
   const months = monthsBetween(mode === 'season' ? `${world.season}-08` : monthKey(world.date), seasonEnd(world));
+  const fundDue = !!club.youthFund && club.youthFund.season === world.season - 1 && (mode === 'season' || !club.youthFund.booked);
   const share = months.length / 12;
   const att = CALC.ATTENDANCE[a.attendance];
   const g = expectedHomeGame(world, club);
@@ -103,6 +104,8 @@ export function seasonCalc(world: World, clubId: string, a: PlanAssumptions, mod
     merch: shopRev,
     sponsors: sponsorAnnual(club, world.season) * share * (1 + (club.seasonGoal ? CALC.SPONSOR_EXTRA_BY_GOAL[club.seasonGoal] ?? CALC.SPONSOR_EXTRA : CALC.SPONSOR_EXTRA)),
     media: club.finances.mediaIncome * share,
+    // O-36: Nachwuchsförderung der Liga – einmal zum Saisonstart gebucht (Restsaison nur, solange noch nicht gebucht)
+    youthFund: fundDue ? club.youthFund!.payout : 0,
     subsidy: (hasPatron(club) ? club.backer.grant : 0) * share,
     salaries: -pay.players * share,
     perks: -pay.perks * share,
@@ -121,7 +124,7 @@ export function seasonCalc(world: World, clubId: string, a: PlanAssumptions, mod
     medical: -expectedMedical() * share,
     // P-08: erwartete Kosten der Ereignisse (Reparaturen, Strafen …) nach Größe des Vereins
     admin: -revenueOf(club) * EVT.PLAN_SHARE * share,
-    license: -(fm.license * months.length + (homes + poHome) * refereePerGame(world, clubId)),
+    license: -(fm.license * months.length + (homes + poHome) * refereePerGame(world, clubId) + (fundDue ? club.youthFund!.levy : 0)),
     office: -fm.office * months.length,
     marketing: -fm.marketing * months.length,
     sales: -(fm.sales * months.length + poHome * salesPerExtraGame(club)),

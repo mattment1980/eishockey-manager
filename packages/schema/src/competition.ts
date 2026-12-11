@@ -114,5 +114,7 @@ export const CompetitionSchema = z.object({
   /** Vereine, denen die Lizenz für die höhere Liga verweigert wurde (S-18) */
   licenceDenied: z.array(z.string()).default([]),
   finished: z.boolean(),
+  /** O-36: Eiszeit (Sekunden) junger Deutscher (U23, Feldspieler) je Verein in der Hauptrunde – Grundlage der Nachwuchsförderung */
+  youngToi: z.record(z.number()).default({}),
 });
 export type Competition = z.infer<typeof CompetitionSchema>;

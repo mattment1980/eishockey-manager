@@ -4,7 +4,7 @@ import {
   academyIndices, indexLabel, academyCost, youthPlayers, youthLeagueOf, sortRows, youthStars, nextYouthTeam, youthCoaches, youthScouts,
   helpersNeeded, nextBuild, buildReady, academyDormant, academyReopenFee, CONFIG, loanPerYear, overall, ageOn, ovrChange, upCount, ACADEMY, HOUSING_LABEL, EQUIPMENT_LABEL, CENTER_LABEL,
   RINK_LABEL, TEAM_LABEL, poolPerYear, boardingPlaces, basisStrength, youthLeagueName, BASIS, FOCUS_LABEL, BREADTH_LABEL, focusShare, toDisplay, toDisplay1, formatDate, talentReport, type BuildKind,
-  standardLevelOf, standardItems, standardGraceRunning, leagueOfClub, rulesOf, fillStrength, k18, seasonLabel,
+  standardLevelOf, standardItems, standardGraceRunning, leagueOfClub, rulesOf, fillStrength, k18, seasonLabel, youthWorkStars, academyDegree, compOf,
 } from '@ehm/core';
 import type { Tab } from '../../App.tsx';
 import { useStore } from '../../store.tsx';
@@ -228,6 +228,33 @@ function YouthRoster() {
   );
 }
 
+/** O-36: Nachwuchsförderung der Liga – Sterne der Jugendarbeit, Eiszeit junger Deutscher, letzte Abrechnung */
+function FundCard() {
+  const { world, club } = useStore();
+  if (!club) return null;
+  const stars = youthWorkStars(club);
+  const degree = Math.round(academyDegree(club) * 100);
+  const comp = compOf(world, club.id);
+  const toi = comp?.youngToi ?? {};
+  const sum = Object.values(toi).reduce((t, x) => t + x, 0);
+  const share = sum > 0 ? Math.round(((toi[club.id] ?? 0) / sum) * 100) : null;
+  const f = club.youthFund;
+  return (
+    <section className="card" data-tour="yo-fund">
+      <h3 className="row-between">Nachwuchsförderung der Liga <span data-tip="Sterne der Jugendarbeit: Ausbaugrad deiner Akademie – 1 Stern beim Mindestausbau, 5 Sterne nahe am Vollausbau"><Stars value={stars} /></span></h3>
+      <div className="row-between small"><span>Ausbaugrad der Akademie</span><b>{degree} % des Vollausbaus</b></div>
+      <div className="row-between small"><span>Eiszeit junger Deutscher (U23) in dieser Hauptrunde</span><b>{share === null ? '–' : `${share} % der Liga`}</b></div>
+      {f && (
+        <div className="row-between small"><span>Abrechnung {seasonLabel(f.season)}</span><b>{f.stars} {f.stars === 1 ? 'Stern' : 'Sterne'} · Auszahlung {euro(f.payout)}{f.levy ? ` · Abgabe ${euro(f.levy)} (${f.imports} Ausländer)` : ''}</b></div>
+      )}
+      <p className="muted small">
+        Ein Teil des Ligageldes und eine Abgabe je Ausländer im Kader bilden einen Topf, den die Liga zum Saisonstart für die Vorsaison verteilt –
+        der größte Teil nach den Sternen der Jugendarbeit, der Rest nach der Eiszeit junger Deutscher. Wer ausbildet und junge Deutsche spielen lässt, bekommt mehr.
+      </p>
+    </section>
+  );
+}
+
 function Academy({ go }: { go: (t: Tab) => void }) {
   const { world, club, orderBuild, setHousing, setEquipment, setHelpers, setFocus, setBreadth, mothballAcademy, reopenAcademy } = useStore();
   if (!club) return null;
@@ -269,6 +296,7 @@ function Academy({ go }: { go: (t: Tab) => void }) {
           {young && stdOk && k18('FILL') && <p className="small" data-tip="Die Nachwuchsspieler, die am Spieltag auffüllen, sind etwas schwächer als deine U20. Je besser die Akademie, desto besser sind sie.">Stärke der Nachwuchsspieler, die auffüllen: etwa <b>{fmt1(fill)}</b> – sie folgt deiner U20.</p>}
         </section>
       )}
+      <FundCard />
       <section className="card" data-tour="yo-build">
         <h3>Bauten</h3>
         {BUILD.map((b) => {

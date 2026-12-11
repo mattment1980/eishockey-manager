@@ -21,6 +21,8 @@ import { replanGuide } from './lead/points.ts';
 import { successBonusValue } from './market/valuation.ts';
 import { leadLog } from './lead/log.ts';
 import { E, PLAN, DEBT, BUDGET_PLAN, CALC, MARKET_VALUE, BACKER, INVEST, AI_MONEY } from './config/economy.ts';
+import { YOUTH_FUND } from './config/youthFund.ts';
+import { expectedYouthFund } from './youthFund.ts';
 import { marketValue } from './marketValue.ts';
 import { book, bookExpense, EXPENSE, INCOME, revenueOf, sumDetails, type LedgerCategory } from './ledger.ts';
 export { bookExpense };
@@ -28,7 +30,7 @@ import { phasedByLevel } from './promotion.ts';
 import { SLOT } from './sponsors/catalog.ts';
 import { activeDeals } from './sponsors/offers.ts';
 import { isHuman } from './managers.ts';
-import { addNews } from './news.ts';
+import { addNews, myNews } from './news.ts';
 import { fmtK } from './format.ts';
 import { aiBackerMonth, backerSeason, hasPatron, patronGrant } from './backers.ts';
 import { venueRental } from './venue/money.ts';
@@ -86,7 +88,7 @@ function homeGames(world: World, clubId: string): number {
  * Erwartete Einnahmen einer Saison (Grundlage des Etats): Sponsoren aus laufenden Verträgen plus erwarteter Anteil freier Flächen
  * (Marktwert) und Boni, Medien, Heimspiele (Tickets, Catering netto), Fanshop netto, Playoff-Heimspiele nach Saisonziel.
  */
-export function expectedIncome(world: World, club: Club, goal: Club['seasonGoal'] = club.seasonGoal): { sponsors: number; media: number; matchday: number; playoffs: number; backer: number; rental: number; mediaOwn: number; total: number; freeSlots: number; playoffHomes: number; sponsorUpside: number } {
+export function expectedIncome(world: World, club: Club, goal: Club['seasonGoal'] = club.seasonGoal): { sponsors: number; media: number; matchday: number; playoffs: number; backer: number; rental: number; mediaOwn: number; youthFund: number; total: number; freeSlots: number; playoffHomes: number; sponsorUpside: number } {
   const lf = phasedByLevel(world, club.id, (lv) => world.leagues.find((l) => l.level === lv)?.budgetFactor ?? leagueOfClub(world, club.id).budgetFactor);
   const mv = marketValue(world, club).total;
   const deals = activeDeals(club, world.season);
@@ -99,7 +101,10 @@ export function expectedIncome(world: World, club: Club, goal: Club['seasonGoal'
   const sponsorUpside = base * Math.max(0, extra - (CALC.SPONSOR_EXTRA_BY_GOAL.prePlayoffs ?? CALC.SPONSOR_EXTRA));
   const sponsors = base * (1 + extra) + mv * free * (deals.length ? BUDGET_PLAN.FREE_SLOT_EXPECT : 1);
   // Presseraum (S-02a): eigener Anteil zum festen Ligavertrag
-  const media = Math.round(E.MEDIA_PER_CLUB * lf * pressMedia(club));
+  // O-36: ein Teil des Ligageldes geht in die Nachwuchsförderung der Liga (zurück über `youthFund`)
+  const media = Math.round(E.MEDIA_PER_CLUB * lf * pressMedia(club) * (1 - YOUTH_FUND.MEDIA_SHARE));
+  // O-36: Saldo der Nachwuchsförderung (Auszahlung minus Abgabe je Ausländer) – zur Saisonplanung die gerade abgerechnete Vorsaison, sonst als Schätzung
+  const youthFund = expectedYouthFund(club);
   const games = homeGames(world, club.id);
   const exp = expectedHomeGame(world, club);
   // Planung näher an die Wirklichkeit (S-02b): Ticket-/Catering-Erwartung je Liga angehoben
@@ -119,7 +124,7 @@ export function expectedIncome(world: World, club: Club, goal: Club['seasonGoal'
   const mediaOwn = mediaOwnIncome(world, club);
   // P-09: Anteil freier Flächen (schlechter Fall im Stresstest) und Zahl der eingeplanten Playoff-Heimspiele
   const freeSlots = mv * free * (deals.length ? BUDGET_PLAN.FREE_SLOT_EXPECT : 1);
-  return { sponsors, media, matchday, playoffs, backer, rental, mediaOwn, total: sponsors + media + matchday + playoffs + backer + rental + mediaOwn, freeSlots, playoffHomes: poGames, sponsorUpside };
+  return { sponsors, media, matchday, playoffs, backer, rental, mediaOwn, youthFund, total: sponsors + media + matchday + playoffs + backer + rental + mediaOwn + youthFund, freeSlots, playoffHomes: poGames, sponsorUpside };
 }
 
 /**
@@ -235,8 +240,18 @@ export function beginSeasonFinances(world: World): World {
     };
   });
   // P-09 E14/E12: Planungstermine der Saison ziehen und Leitlinien zur Sommerplanung setzen (KI)
-  const planned = clubs.map((c) => (c.lead && c.lead.season === world.season && !c.lead.dates
+  const planned0 = clubs.map((c) => (c.lead && c.lead.season === world.season && !c.lead.dates
     ? replanGuideAi(world, { ...c, lead: { ...c.lead, dates: planDates(c, world.season, c.seasonGoal === 'survival') } }) : c));
+  // O-36: Nachwuchsförderung der Liga für die Vorsaison buchen (Auszahlung als Einnahme, Abgabe je Ausländer bei Lizenz/Verband)
+  const month = world.date.slice(0, 7);
+  const planned = planned0.map((c) => {
+    const f = c.youthFund;
+    if (!f || f.booked || f.season !== world.season - 1) return c;
+    let x = book(c, month, 'youthFund', f.payout);
+    if (f.levy) x = book(x, month, 'license', -f.levy, 'importLevy');
+    if (isHuman(c)) news.push(myNews(world.date, `Nachwuchsförderung der Liga für die Vorsaison: ${f.stars} ${f.stars === 1 ? 'Stern' : 'Sterne'} für die Jugendarbeit, ${Math.round(f.toiShare * 100)} % der Eiszeit junger Deutscher in der Liga – Auszahlung ${fmtK(f.payout)}${f.levy ? `, Abgabe für ${f.imports} Ausländer ${fmtK(f.levy)}` : ''}.`, 'youth'));
+    return { ...x, youthFund: { ...f, booked: true } };
+  });
   return addNews({ ...world, clubs: planned }, news);
 }
 

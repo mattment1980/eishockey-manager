@@ -52,6 +52,7 @@ export function createCompetition(world: World, level: number, seed: number): Co
     finalStandings: null,
     groupStandings: null,
     stats: { regular: {}, post: {} },
+    youngToi: {},
     champion: null,
     relegated: null,
     down: [],

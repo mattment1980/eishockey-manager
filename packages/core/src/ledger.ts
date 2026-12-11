@@ -26,7 +26,7 @@ export type LedgerCategory =
   | 'tickets' | 'catering' | 'merch' | 'sponsors' | 'media' | 'playoffs' | 'subsidy'
   | 'salaries' | 'perks' | 'bonus' | 'staff' | 'social' | 'youth' | 'arena' | 'gameday' | 'matchday' | 'fees' | 'travel' | 'equipment' | 'medical'
   | 'license' | 'office' | 'marketing' | 'admin' | 'interest' | 'venue' | 'build' | 'rental' | 'loges'
-  | 'sales' | 'fancare' | 'security' | 'mediaTeam' | 'fines' | 'mediaOwn';
+  | 'sales' | 'fancare' | 'security' | 'mediaTeam' | 'fines' | 'mediaOwn' | 'youthFund';
 
 export const CATEGORY_LABEL: Record<LedgerCategory, string> = {
   tickets: 'Ticketing', catering: 'Catering', merch: 'Fanshop & Merchandising', subsidy: 'Zuschüsse der Gesellschafter', sponsors: 'Sponsoring', media: 'Medien', playoffs: 'Playoff-Ticketing',
@@ -35,9 +35,9 @@ export const CATEGORY_LABEL: Record<LedgerCategory, string> = {
   office: 'Geschäftsstelle: Verwaltung', marketing: 'Geschäftsstelle: Marketing', admin: 'Sonstiges (Ereignisse)', interest: 'Zinsen (Konto im Minus)',
   venue: 'Halle: Unterhalt der Anlagen', build: 'Halle: Bauten (Eigenmittel, Kreditraten)', rental: 'Hallenvermietung (Fremdveranstaltungen)', loges: 'Logen (Saisonmiete)',
   sales: 'Geschäftsstelle: Vertrieb & Ticketing', fancare: 'Geschäftsstelle: Fanbetreuung', security: 'Sicherheitsdienst', mediaTeam: 'Medienteam',
-  fines: 'Strafen (Verband, Behörden)', mediaOwn: 'Eigene Medien (Medienteam)',
+  fines: 'Strafen (Verband, Behörden)', mediaOwn: 'Eigene Medien (Medienteam)', youthFund: 'Nachwuchsförderung der Liga',
 };
-export const INCOME: LedgerCategory[] = ['tickets', 'playoffs', 'catering', 'merch', 'sponsors', 'media', 'subsidy', 'loges', 'rental', 'mediaOwn'];
+export const INCOME: LedgerCategory[] = ['tickets', 'playoffs', 'catering', 'merch', 'sponsors', 'media', 'youthFund', 'subsidy', 'loges', 'rental', 'mediaOwn'];
 export const EXPENSE: LedgerCategory[] = ['salaries', 'perks', 'bonus', 'staff', 'social', 'youth', 'arena', 'gameday', 'matchday', 'fees', 'travel', 'equipment', 'medical', 'license', 'sales', 'marketing', 'fancare', 'office', 'mediaTeam', 'security', 'venue', 'build', 'fines', 'admin', 'interest'];
 
 /** Erklärung je Posten (Anzeige: wovon er abhängt; A-18 auch für Einnahmen) */
@@ -47,7 +47,8 @@ export const CATEGORY_HINT: Partial<Record<LedgerCategory, string>> = {
   catering: 'je Zuschauer und Heimspiel, nach Preisstufe und Komfort der Halle',
   merch: 'Fanbasis und Erfolg, dazu Aktionen im Fanshop',
   sponsors: 'laufende Sponsorverträge, monatlich verbucht (Verein › Sponsoren)',
-  media: 'TV-Geld der Liga, nach Liga und Tabellenplatz, monatlich verbucht',
+  media: 'TV-Geld der Liga, nach Liga und Tabellenplatz, monatlich verbucht; ein Viertel geht in die Nachwuchsförderung',
+  youthFund: 'Topf der Liga für die Vorsaison: 70 % nach den Sternen der Jugendarbeit, 30 % nach der Eiszeit junger Deutscher – einmal zum Saisonstart',
   subsidy: 'Zuschüsse von Mäzen, Konzern oder Spendern – zählen nicht zum Umsatz',
   salaries: 'Grundgehälter aller Spieler unter Vertrag, monatlich',
   perks: 'Wohnung, Auto und weitere Zusagen aus den Spielerverträgen',
@@ -137,7 +138,7 @@ export const SUB_LABEL: Record<string, string> = {
   grant: 'fester Mäzen-Zuschuss', patron: 'Bitten an den Mäzen', corporate: 'Konzernzuschuss', donation: 'Spendenaufruf', board: 'Zuschuss des Vorstands',
   bonus: 'Boni', catering: 'Catering-Wareneinsatz', shop: 'Fanshop-Wareneinsatz und Läden',
   basis: 'Basis-Teams U9–U15', teams: 'U17 / U20', helpers: 'Übungsleiter', rinks: 'weitere Eisflächen', housing: 'Wohnraum', center: 'Leistungszentrum',
-  equipment: 'Ausrüstung Nachwuchs', loans: 'Kreditraten', poach: 'Abwerbung / Ausbildungsentschädigung', trainFee: 'Ausbildungsentschädigung (Vertragsspieler bis U23)', cash: 'Bauten aus Eigenmitteln', site: 'Baustelle',
+  equipment: 'Ausrüstung Nachwuchs', loans: 'Kreditraten', poach: 'Abwerbung / Ausbildungsentschädigung', trainFee: 'Ausbildungsentschädigung (Vertragsspieler bis U23)', importLevy: 'Abgabe je Ausländer (Nachwuchsförderung)', cash: 'Bauten aus Eigenmitteln', site: 'Baustelle',
 };
 export const subLabel = (key: string) => (key.includes(':') ? key.slice(key.indexOf(':') + 1) : SUB_LABEL[key] ?? key);
 

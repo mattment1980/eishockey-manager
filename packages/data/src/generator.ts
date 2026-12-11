@@ -181,6 +181,7 @@ export class WorldGenerator {
       fanBase: clamp(Math.round(startFanBase(tpl.capacity, tpl.cityClass ?? cityClassOf({ location: { cityClass: null, factor: null }, arena: { capacity: tpl.capacity } } as never), league.level, ST.PLAN_UPLIFT) + this.rng.normal(0, CATCHMENT.START_SD)), 10, 100),
       fans: null,
       academy: ClubAcademySchema.parse({}),
+      youthFund: null,
       backer: ClubBackerSchema.parse({}),
       boardConfidence: 60,
       controller: { type: 'ai', managerId },

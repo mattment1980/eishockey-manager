@@ -223,6 +223,11 @@ export const ClubSchema = z.object({
   /** Investitionen: Nachwuchs und Marketing (Stufe; Kosten und Wirkung in core/config/economy.ts INVEST) */
   /** Nachwuchsakademie (S-01): Eisflächen, Wohnraum, Leistungszentrum, Ausrüstung, Ruf, Nachwuchsligen */
   academy: ClubAcademySchema.default({}),
+  /**
+   * O-36: Abrechnung der Nachwuchsförderung der Liga für die Saison `season` (berechnet beim Saisonwechsel, gebucht zum Saisonstart):
+   * Sterne der Jugendarbeit, Anteil an der Eiszeit junger Deutscher der Liga, Auszahlung und Abgabe je Ausländer; `booked` nach der Buchung.
+   */
+  youthFund: z.object({ season: z.number().int(), stars: z.number().int(), toiShare: z.number(), payout: z.number(), starPart: z.number().default(0), levy: z.number(), imports: z.number().int(), booked: z.boolean().default(false) }).nullable().default(null),
   /** Geldgeber (Mäzen, Konzern, Spenden) */
   backer: ClubBackerSchema.default({}),
   boardConfidence: Percent,

@@ -34,10 +34,11 @@ import { runWeekEvents, planAiTermine, resolvePending, updateMoods, isGameOfSeas
 
 import { healInjuries, coverInjuries, coverLineup, coverPlan, gameInjuries, matchReady, serveSuspensions, lineupIssues, lineupStuck, isAvailable } from './injuries.ts';
 import { leagueOf, regularTable } from './standings.ts';
-import { compOf, fixturesOfClub, seasonRunning, rulesOf } from './leagues.ts';
+import { compOf, fixturesOfClub, seasonRunning, rulesOf, homeNation } from './leagues.ts';
+import { countsYoungToi } from './youthFund.ts';
 import { sanitizePlan } from './lineup.ts';
 import { applyShortage, applyYoungRule, isTemp, isFillTemp, type YoungFill } from './shortage.ts';
-import { k18 } from './config/k18.ts';
+import { k18, K18 } from './config/k18.ts';
 import { fillStrength, belowYouthLicence } from './youthStandard.ts';
 import { ruleContext, coverCheck, planCheck } from './lineupRules.ts';
 import { prepareNextDay, needed } from './competition.ts';
@@ -192,7 +193,7 @@ export function reportOf(res: MatchResult, byId: Map<string, Player>): Pick<NonN
   };
 }
 
-function record(comp: Competition, fixture: Fixture, res: MatchResult, byId: Map<string, Player>, temps: Player[] = [], input?: MatchInput, keepGrades = false) {
+function record(comp: Competition, fixture: Fixture, res: MatchResult, byId: Map<string, Player>, temps: Player[] = [], input?: MatchInput, keepGrades = false, nation = '') {
   // Spielernoten (L-02, rein darstellend): Saisonschnitt für alle, Einzelnoten nur in Ligen mit Manager-Verein
   const grades = input && !res.synthetic ? gradeMatch(res, [input.home.plan, input.away.plan], (id) => byId.get(id)?.position) : {};
   const withTemps = temps.length ? new Map([...byId, ...temps.map((p) => [p.id, p] as const)]) : byId;
@@ -219,6 +220,11 @@ function record(comp: Competition, fixture: Fixture, res: MatchResult, byId: Map
     const g2 = grades[s.playerId];
     if (g2 !== undefined) { line.gr = (line.gr ?? 0) + g2; line.gn = (line.gn ?? 0) + 1; }
     line.g += s.goals; line.a += s.assists; line.pim += s.pim; line.pm += s.plusMinus; line.sog += s.shotsOnGoal; line.toi += s.toi;
+    // O-36: Eiszeit junger Deutscher in der Hauptrunde je Verein (Nachwuchsförderung der Liga)
+    if (fixture.stage === 'regular' && nation && countsYoungToi(p, comp.year, nation, K18.AGE_U23)) {
+      const cid = clubs[s.team];
+      comp.youngToi = { ...(comp.youngToi ?? {}), [cid]: (comp.youngToi?.[cid] ?? 0) + s.toi };
+    }
     if (p.position === 'G') {
       const won = res.score[s.team] > res.score[1 - s.team];
       line.gs++; line.sa += s.shotsAgainst; line.ga += s.goalsAgainst;
@@ -338,7 +344,7 @@ export function finishDay(world: World, preplayed: Record<string, MatchResult> =
         const res = preplayed[f.id] ?? (opts.play ? opts.play(input, { world: w, fixture: f }) : simulateMatch(input));
         results[f.id] = res;
         const temps = [...input.home.players, ...input.away.players].filter((p) => isTemp(p.id));
-        record(comp, f, res, byId, temps, input, gradesKept.has(x.c.leagueId));
+        record(comp, f, res, byId, temps, input, gradesKept.has(x.c.leagueId), homeNation(w, f.home));
         shortNews.push(...shortageNews(w, f, input));
       }
       comp.day += 1;

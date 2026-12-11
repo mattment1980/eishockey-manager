@@ -8,7 +8,7 @@ import { NEWCOMER_CITIES, NEWCOMER_COLORS, NEWCOMER_NICKS, REAL_COMBOS, STRONG_I
 import { namesInUse, WorldGenerator, ensureStaff, fitClubsToMoney } from './generator.ts';
 import { IMPORT_ORIGINS } from './names.ts';
 import { newcomerAcademy } from './academy.ts';
-import { posGroup } from '@ehm/core';
+import { posGroup, youthFundSettlement } from '@ehm/core';
 import { isHuman, humanClubIds, aiRoomsOnLeagueChange, newcomerLead } from '@ehm/core';
 const P09B2 = () => true;
 const P09B3 = () => true;
@@ -47,7 +47,10 @@ type Transition = ReturnType<typeof openTransition>;
 /** Schritt 1: Saison archivieren, Auf- und Abstieg samt Zwangsabstiegen bestimmen und melden */
 function openTransition(input: World) {
   // Abgeschlossene Saison archivieren (Tabelle, Teamstatistik, Spielerkarrieren)
-  const world = archiveSeason(input);
+  const archived = archiveSeason(input);
+  // O-36: Nachwuchsförderung der Liga für die abgelaufene Saison abrechnen (gebucht zum Saisonstart in beginSeasonFinances)
+  const fund = youthFundSettlement(input);
+  const world = { ...archived, clubs: archived.clubs.map((c) => (fund.has(c.id) ? { ...c, youthFund: fund.get(c.id)! } : c)) };
   const old = world.season;
   const next = old + 1;
   const rng = new Rng(`${world.seed}:wechsel:${old}`);
