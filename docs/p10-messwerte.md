@@ -61,3 +61,12 @@ Langsamste Testdateien (11.12.): `k18stufe2` 24 s, `leagues` 21 s, `summer` 19 s
 **Entscheidung Matthias 11.12.2026 (Schritt 8, Würfeltabelle):** `configHash` ist wie `engineStand` und `commit` ein Stempel und darf sich ändern (Prüfsumme über das ganze `CONFIG`; schon durch Block 0/A und Gruppe c verändert, ohne Engine-Bezug). Gleich bleiben müssen `levels` (Koeffizienten und Verteilungen), `spieleJeLiga`, `welten`, `start`, `tag`.
 
 **Entscheidung Matthias 11.12.2026 (Schritt 6, Regel 5):** Importe innerhalb von `content/` sind frei (z. B. `group` in `content/magazine/format.ts` setzt Textbausteine zusammen); aus dem übrigen `core` importiert `content/` nur Typen.
+
+### Öffentliche Namen (`@ehm/core`, Schritt 7)
+
+| Stand | öffentlich | außen genutzt | davon Produktcode (data, sim, Oberfläche) | tiefe Importe |
+|---|---|---|---|---|
+| vor Block C | 1.469 | – | 732 | 6 |
+| nach Schritt 7 | **940** | 940 | 732 | **0** |
+
+Mehr als die erwarteten 870–900, weil die Analyse jetzt auch Zugriffe der Tests über `await import('@ehm/core')` und `core.X` zählt (Tests 542 Namen). Wächter in `tests/architektur.test.ts`.

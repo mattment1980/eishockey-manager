@@ -1,3 +1,6 @@
-/** Bereich `board`: Sammelstelle für andere Bereiche (Importe zwischen Bereichen nur hierüber). Innerhalb des Bereichs direkt importieren. (P-10 C) */
-export * from './board.ts';
-export * from './boardMeeting.ts';
+/** Bereich `board`: was andere Bereiche und die Außenseite (@ehm/core) brauchen. Importe zwischen Bereichen nur hierüber, innerhalb direkt. (P-10 C) */
+export { applySeasonReviews, seasonReview } from './board.ts';
+export {
+  GOALS, GOAL_TEXT, applyBoardMeeting, boardDefaults, boardPackages, checkDropOut, checkUltimatum, choosePackage,
+  lastChance, negotiateBoard, openBoardMeeting,
+} from './boardMeeting.ts';

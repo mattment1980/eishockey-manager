@@ -5,6 +5,7 @@ import { dirname, join, normalize } from 'node:path';
 import { setInjuryPlay, setScoutRegion, setMatchplan } from '@ehm/core';
 import { human60 } from './fixtures.ts';
 import { pruefeCore, BEREICHE, CORE } from './architektur-regeln.ts';
+import { oeffentlicheNamen, aussenGenutzt, tiefeImporte } from './aussenwirkung.ts';
 
 const ROOT = new URL('../packages/core/src/', import.meta.url).pathname;
 const files = (d: string): string[] => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? files(join(d, f)) : f.endsWith('.ts') ? [join(d, f)] : []));
@@ -82,4 +83,15 @@ describe('Schichten der Bereiche (P-10 C)', () => {
     const v = pruefeCore({ 'base/rng.ts': `${rng}\nimport type { ForecastMonth } from '../finance/index.ts';\nexport type Probe = ForecastMonth;\n` });
     expect(v.some((x) => x.regel === 1 && x.text.startsWith('base → finance: ForecastMonth'))).toBe(true);
   }, 60_000);
+});
+
+describe('Außenwirkung von core (P-10 C)', () => {
+  it('Regel 10: data, sim, Oberfläche, Tests und Skripte importieren nur @ehm/core', () => {
+    expect(tiefeImporte()).toEqual([]);
+  }, 120_000);
+
+  it('Wächter: öffentlich ist genau, was außerhalb von core genutzt wird', () => {
+    const genutzt = aussenGenutzt();
+    expect([...oeffentlicheNamen().keys()].filter((n) => !genutzt.has(n)), 'öffentlicher Name ohne Nutzer außerhalb von core – aus core/src/index.ts bzw. dem Bereichs-Index nehmen').toEqual([]);
+  }, 120_000);
 });

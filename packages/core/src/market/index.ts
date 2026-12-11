@@ -1,9 +1,15 @@
-/** Bereich `market`: Sammelstelle für andere Bereiche (Importe zwischen Bereichen nur hierüber). Innerhalb des Bereichs direkt importieren. (P-10 C) */
-export * from './offers.ts';
-export * from './pricing.ts';
-export * from './segments.ts';
-export * from './stats.ts';
-export * from './trainingFee.ts';
-export * from './valuation.ts';
-export * from './window.ts';
-export * from './youngPlan.ts';
+/** Bereich `market`: was andere Bereiche und die Außenseite (@ehm/core) brauchen. Importe zwischen Bereichen nur hierüber, innerhalb direkt. (P-10 C) */
+export {
+  type OfferResponse, availability, checkLimits, decisionDateFor, firstTalkUntil, longInjured, marketInfo, marketNews,
+  marketPlayers, refreshLineup, sign, submitOffer, tendency, withdrawOffer,
+} from './offers.ts';
+export { initSalaryPrices, nextPrices, salaryMarketMonth } from './pricing.ts';
+export { BANDS, FAMILIES, familyOf, priceAt, segKey, segmentOf } from './segments.ts';
+export { recordDeal, recordOffer } from './stats.ts';
+export { chargeFee, feeAmount, feeDue, feeFor } from './trainingFee.ts';
+export {
+  clauseValue, credibilityOf, expectedRole, expectedSalary, homegrownDiscount, leagueOutlook, marketPrice, marketSalary,
+  offerUtility, relegationAgeFactor, reservation, salaryOn, strengthPayFactor, strengthRanking, successBonusValue,
+  successChance,
+} from './valuation.ts';
+export { afterSigning, countingShare, fillsNeed, fourthLineLevel, slotAlternative, slotValue, youngNeed } from './youngPlan.ts';

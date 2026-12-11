@@ -1,7 +1,6 @@
 // K-13 Einnahmen und Exploit-Prüfungen (Entscheidung Matthias 08.12.2026: Exploit-Prüfungen als feste Tests)
 import { describe, expect, it } from 'vitest';
-import { learnPlanUplift, expectedFrameNext, revenueOf, DEBT, CONFIG, corpTrustCost, BACKER, fanBaseChange, fanBaseline, FAN_POTENTIAL, ST, marketingFanbase, expectedHomeGame, priceDemandFactor, seatsOf } from '@ehm/core';
-import { AKTIONEN_SPEC } from '../packages/core/src/content/events/aktionen.ts';
+import { learnPlanUplift, expectedFrameNext, revenueOf, DEBT, CONFIG, corpTrustCost, BACKER, fanBaseChange, fanBaseline, FAN_POTENTIAL, ST, marketingFanbase, expectedHomeGame, priceDemandFactor, seatsOf, AKTIONEN_SPEC } from '@ehm/core';
 import { aiSeason } from './fixtures.ts';
 
 describe('K-13 1a Fanpotenzial', () => {

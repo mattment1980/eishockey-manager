@@ -1,7 +1,13 @@
-/** Bereich `season`: Sammelstelle für andere Bereiche (Importe zwischen Bereichen nur hierüber). Innerhalb des Bereichs direkt importieren. (P-10 C) */
-export * from './awards.ts';
-export * from './exitTalks.ts';
-export * from './history.ts';
-export * from './licence.ts';
-export * from './offseason.ts';
-export * from './phaseReports.ts';
+/** Bereich `season`: was andere Bereiche und die Außenseite (@ehm/core) brauchen. Importe zwischen Bereichen nur hierüber, innerhalb direkt. (P-10 C) */
+export {
+  allStarTeam, applyAwardsMorale, auctionCandidates, clubHonors, countFanVote, departures, fanVoteNominees, honorFarewell,
+  runAuction, seasonAwards, yearbook,
+} from './awards.ts';
+export {
+  TOPICS, answerReview, answerTalk, applyTalkMorale, coachTalks, openExitTalks, reviewTopicDef, reviewView, talkDone,
+  talkDrive, talkView, topicDef,
+} from './exitTalks.ts';
+export { archiveSeason } from './history.ts';
+export { licenceCheck, promotionOrder, reviewLicences } from './licence.ts';
+export { OFFSEASON_PHASES, phaseDate, trainingCamp, vacation } from './offseason.ts';
+export { kickoffReport, summerReport, talksReport, trainingReport, transferReport } from './phaseReports.ts';

@@ -7,7 +7,7 @@
  */
 import { generateWorld } from '@ehm/data';
 import { playDays, TERMINE_SPEC, ZUFALL_SPEC, EVT } from '@ehm/core';
-import type { OutcomeSpec, Cond } from '../packages/core/src/effects/eventFormat.ts';
+import type { OutcomeSpec, Cond } from '@ehm/core';
 
 const args = process.argv.slice(2);
 const only = args.filter((a) => !a.startsWith('--'));

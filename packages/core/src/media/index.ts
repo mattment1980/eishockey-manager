@@ -1,18 +1,15 @@
-/** Bereich `media`: Sammelstelle für andere Bereiche (Importe zwischen Bereichen nur hierüber). Innerhalb des Bereichs direkt importieren. Ausnahme: magazine/text.ts nur über magazine/index.ts (fill/Vars gleichnamig im Kommentar). (P-10 C) */
-export * from './commentary/catalog.ts';
-export * from './commentary/catalogK08.ts';
-export * from './commentary/context.ts';
-export * from './commentary/index.ts';
-export * from './commentary/narrator.ts';
-export * from './commentary/say.ts';
-export * from './feed.ts';
-export * from './grades.ts';
-export * from './magazine/facts.ts';
-export * from './magazine/index.ts';
-export * from './magazine/stadiumRubric.ts';
-export * from './magazine/youthRubric.ts';
-export * from './matchPreview.ts';
-export * from './mediaDay.ts';
-export * from './preview.ts';
-export * from './summerEcho.ts';
-export * from './threeStars.ts';
+/** Bereich `media`: was andere Bereiche und die Außenseite (@ehm/core) brauchen. Importe zwischen Bereichen nur hierüber, innerhalb direkt. (P-10 C) */
+export { CATALOG } from './commentary/catalog.ts';
+export { type CommentaryContext, commentaryContext, friendlyContext, withTempPlayers } from './commentary/context.ts';
+export { Narrator, type SlowBeat } from './commentary/narrator.ts';
+export { FEED_IMAGE_POOLS, FEED_POSTS, runFeed, runFeeds } from './feed.ts';
+export { avgGrade, fmtAvg, fmtGrade, gradeMatch, gradesBySide, gradesOf } from './grades.ts';
+export { columnistOf, finishMagazines, magazineOf, runMagazines } from './magazine/index.ts';
+export { stadiumRubric } from './magazine/stadiumRubric.ts';
+export { placeholders } from './magazine/text.ts';
+export { youthRubric } from './magazine/youthRubric.ts';
+export { type MatchPreview, friendlyPreview, matchPreview } from './matchPreview.ts';
+export { JERSEYS, answerPress, mediaDefaults, presentJersey, pressQuestions } from './mediaDay.ts';
+export { MAGAZINE, type PreviewTeam, seasonPreview, snapshotRosters } from './preview.ts';
+export { SUMMER_FEED_EVENTS, summerEcho } from './summerEcho.ts';
+export { type Star, threeStars, winningGoalScorer } from './threeStars.ts';

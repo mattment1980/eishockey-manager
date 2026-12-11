@@ -1,6 +1,6 @@
-/** Bereich `competition`: Sammelstelle für andere Bereiche (Importe zwischen Bereichen nur hierüber). Innerhalb des Bereichs direkt importieren. (P-10 C) */
-export * from './competition.ts';
-export * from './postseason.ts';
-export * from './promotion.ts';
-export * from './season.ts';
-export * from './standings.ts';
+/** Bereich `competition`: was andere Bereiche und die Außenseite (@ehm/core) brauchen. Importe zwischen Bereichen nur hierüber, innerhalb direkt. (P-10 C) */
+export { createCompetition, fixturesOfDay, needed, nextFixtureOf, prepareNextDay, regularDays, stageLabel, stageName } from './competition.ts';
+export { postseasonOver, postseasonReached } from './postseason.ts';
+export { phasedByLevel } from './promotion.ts';
+export { type StandingRow, roundRobinSchedule, standings } from './season.ts';
+export { type FormCode, type TeamSeasonStats, lastResults, leagueOf, regularTable, regularTableOf, teamSeasonStats } from './standings.ts';
