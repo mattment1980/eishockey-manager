@@ -6,7 +6,8 @@ import { clamp } from '../rng.ts';
 import type { Club, SponsorDeal, SponsorOffer, World } from '@ehm/schema';
 import { SLOT, SLOT_ORDER, SPON, SPON_LOYALTY, SPONSOR_WORK, k1 } from './catalog.ts';
 import { autoDecide, sponsorNews, setClub } from './negotiate.ts';
-import { activeDeals, attractiveness, businessManager, dealOf, makeOffer, offerValue, sponsorManager } from './offers.ts';
+import { activeDeals, attractiveness, dealOf, makeOffer, offerValue } from './offers.ts';
+import { businessManager, sponsorManager } from './people.ts';
 
 /** Fehlende Verträge anlegen (neue Welt, alte Spielstände): alle Flächen belegt, Laufzeiten gestaffelt */
 export function ensureSponsors(world: World): World {

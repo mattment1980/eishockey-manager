@@ -19,7 +19,6 @@ export function sponsorAnnual(club: Club, season: number): number {
   return deals.reduce((s, d) => s + d.base * (d.slot === 'business' ? 0.8 + club.mood.sponsors / 250 : 1), 0);
 }
 
-export { businessManager, sponsorManager, sponsorWork } from './people.ts';
 
 /** Ruf nach Zwangsabstieg/Insolvenz: Faktor auf neue Angebote */
 export function stainFactor(world: World, club: Club): number {

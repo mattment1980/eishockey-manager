@@ -5,13 +5,12 @@ import { applyEffects, eventCtx, type Effect, type EventCtx } from './events.ts'
 import { pairKey, CHEM_START } from './chemistry.ts';
 import { trainFamiliarity, learningRate } from './familiarity.ts';
 import { makeInjury, withInjury } from './injuries.ts';
-import { bookExpense } from './economy.ts';
 import { ageOn, overall } from './ratings.ts';
 import { addNews } from './news.ts';
 import { CAMP_SPEC } from './content/events/camp.ts';
 import { compileCampEvent } from './content/events/compile.ts';
 import { updateClub, clubOf, squadOf, playsFor } from './update.ts';
-import { moneyScale } from './ledger.ts';
+import { bookExpense, moneyScale } from './ledger.ts';
 import type { Club } from '@ehm/schema';
 
 /**

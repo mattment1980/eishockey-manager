@@ -1,6 +1,6 @@
 /** Markt: Zeitablauf – Entscheidungen, KI-Markt, Versprechen */
 import { marketAge } from '../u23.ts';
-import { clubOf, contractedTo } from '../update.ts';
+import { clubOf, contractedTo, playerIndex } from '../update.ts';
 import { compOf, rulesOf, rulesOfFor, nextLeagueOf, homeNation, payFactorOf, levelOfClub } from '../leagues.ts';
 import { YOUNG } from '../config/young.ts';
 import { feeFor } from './trainingFee.ts';
@@ -13,7 +13,7 @@ import { ageOn, overall, toDisplay } from '../ratings.ts';
 import { NO_PERKS } from '@ehm/schema';
 import type { Club, News, Offer, Player, Terms, World } from '@ehm/schema';
 import { PROMISE_LABEL, contractCost, group, isImportDE } from './labels.ts';
-import { availability, checkLimits, decisionDateFor, marketPlayers, marketNews, playerIndex, sign, submitOffer, tendency } from './offers.ts';
+import { availability, checkLimits, decisionDateFor, marketPlayers, marketNews, sign, submitOffer, tendency } from './offers.ts';
 import { credibilityOf, expectedRole, marketSalary, offerUtility, homegrownDiscount, reservation, strengthPayFactor, successChance } from './valuation.ts';
 import { aiPerceived } from '../scouting.ts';
 import { TARGET, SALARY } from '../config/market.ts';

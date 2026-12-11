@@ -3,8 +3,7 @@ import type { World, Club, Player, TraitId, EventLog, Fixture } from '@ehm/schem
 import { vipMood } from './venue/effects.ts';
 import { fixturesOfClub } from './leagues.ts';
 import type { MatchResult } from './engine/types.ts';
-import type { LedgerCategory } from './economy.ts';
-import { bookExpense, moneyScale } from './ledger.ts';
+import { bookExpense, moneyScale, type LedgerCategory } from './ledger.ts';
 import { addDays, daysBetween, hash01 } from './calendar.ts';
 import { pairKey, CHEM_START, hasTrait } from './chemistry.ts';
 import { mondayOf, gamesInWeek } from './week.ts';

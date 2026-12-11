@@ -11,7 +11,7 @@ import { updateFamiliarity } from './familiarity.ts';
 import { gameInjuries } from './injuries.ts';
 import { addDays, formatDate, hash01 } from './calendar.ts';
 import { teamStrength } from './lineup.ts';
-import { bookExpense } from './economy.ts';
+import { bookExpense } from './ledger.ts';
 import { averagePrice } from './stadium/index.ts';
 import { addNews } from './news.ts';
 import { fmtNum } from './format.ts';

@@ -10,7 +10,7 @@ import { aboveLeagueCap, summerDrive } from './development.ts';
 import { rolePerf } from './seasonScore.ts';
 import { leagueOfClub } from './leagues.ts';
 import { expectedSalary, marketSalary } from './market/index.ts';
-import { bookExpense } from './economy.ts';
+import { bookExpense } from './ledger.ts';
 import { regularDays } from './competition.ts';
 import { GESPRAECHE_SPEC, RUECKBLICK_SPEC } from './content/events/gespraeche.ts';
 import { compileTalk } from './content/events/compile.ts';

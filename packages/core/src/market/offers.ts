@@ -82,7 +82,6 @@ export function rosterCount(world: World, clubId: string, forSeason: number, pre
   )).length;
 }
 
-export { playerIndex };
 
 /**
  * Kadergröße und Ausländerzahl aller Vereine für eine Saison in einem Durchgang (gleiche Zählung wie `rosterCount`,

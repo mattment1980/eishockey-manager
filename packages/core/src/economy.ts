@@ -51,8 +51,6 @@ import { updateClub, clubOf, contractedTo } from './update.ts';
  * sportlicher Erfolg (Zuschauer, Playoff-Heimspiele) entscheidet über Gewinn oder Verlust.
  */
 
-export { CATEGORY_HINT, CATEGORY_LABEL, EXPENSE, INCOME, type LedgerCategory } from './ledger.ts';
-
 /** Kreditlinie eines Vereins in Euro (positiv); darunter gilt eine Transfersperre */
 export const creditLine = (club: Club): number => Math.round(revenueOf(club) * DEBT.CREDIT_LINE[club.profile]);
 

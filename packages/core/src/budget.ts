@@ -8,7 +8,7 @@ import type { Club, SeasonPlan, World } from '@ehm/schema';
 import { fixturesOfClub, leagueOfClub } from './leagues.ts';
 import { postseasonOver, postseasonReached } from './postseason.ts';
 import { monthKey, monthsBetween } from './calendar.ts';
-import { payrollOf, creditLine, INCOME, EXPENSE, type LedgerCategory } from './economy.ts';
+import { payrollOf, creditLine } from './economy.ts';
 import { venueRental } from './venue/money.ts';
 import { arenaPerGame, costSplits, expectedMedical, fixedMonth, gamedayCost, refereePerGame, securityCost, socialOf, ticketFee, travelPerGame } from './costs.ts';
 import { mediaOwnIncome, outletsMonth, salesPerExtraGame } from './business/costs.ts';
@@ -20,7 +20,7 @@ import { ST } from './stadium/constants.ts';
 import { posGroup } from './positions.ts';
 import { CALC } from './config/economy.ts';
 import { updateClub, clubOf, contractedTo } from './update.ts';
-import { revenueOf, splitAmount, sumDetails } from './ledger.ts';
+import { revenueOf, splitAmount, sumDetails, INCOME, EXPENSE, type LedgerCategory } from './ledger.ts';
 import { isHuman } from './managers.ts';
 import { successBonusValue } from './market/valuation.ts';
 

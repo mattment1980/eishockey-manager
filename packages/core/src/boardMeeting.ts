@@ -1,8 +1,8 @@
 import type { World, ClubSummer } from '@ehm/schema';
 import { summerOf, setSummer } from './summerState.ts';
 import { hash01 } from './calendar.ts';
-import { businessManager } from './sponsors/index.ts';
-import { bookExpense } from './economy.ts';
+import { businessManager } from './sponsors/people.ts';
+import { bookExpense } from './ledger.ts';
 import { humanClub } from './managers.ts';
 import { compOf, nextLeagueOf } from './leagues.ts';
 import { BOARD } from './config/board.ts';

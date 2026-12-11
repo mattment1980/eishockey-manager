@@ -5,7 +5,7 @@ import { finalPlaceOf, levelOfClub } from '../leagues.ts';
 import { hash01 } from '../calendar.ts';
 import { isHuman } from '../managers.ts';
 import { clamp } from '../rng.ts';
-import { businessManager } from '../sponsors/index.ts';
+import { businessManager } from '../sponsors/people.ts';
 import { ACTIONS } from './actions.ts';
 import { STANDS } from '@ehm/schema';
 import type { Club, ClubStadium, StandValues, World } from '@ehm/schema';

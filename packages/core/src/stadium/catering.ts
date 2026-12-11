@@ -4,7 +4,7 @@ import { outletsMonth } from '../business/costs.ts';
 import { cateringLevelOf, kioskLease, kioskWait, vipSpend } from '../venue/effects.ts';
 import { compOf } from '../leagues.ts';
 import { hash01 } from '../calendar.ts';
-import { businessManager } from '../sponsors/index.ts';
+import { businessManager } from '../sponsors/people.ts';
 import type { ActionDef } from './actions.ts';
 import { STANDS } from '@ehm/schema';
 import type { Club, World } from '@ehm/schema';
