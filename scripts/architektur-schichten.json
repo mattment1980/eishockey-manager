@@ -68,10 +68,10 @@
     "business": [
       "business/costs.ts",
       "business/effects.ts",
-      "business/stages.ts",
       "business/geo.ts",
       "business/incidents.ts",
-      "business/index.ts"
+      "business/index.ts",
+      "business/stages.ts"
     ],
     "academy": [
       "academy.ts",
