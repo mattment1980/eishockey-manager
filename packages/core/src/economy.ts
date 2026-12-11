@@ -22,7 +22,7 @@ import { successBonusValue } from './market/valuation.ts';
 import { leadLog } from './lead/log.ts';
 import { E, PLAN, DEBT, BUDGET_PLAN, CALC, MARKET_VALUE, BACKER, INVEST, AI_MONEY } from './config/economy.ts';
 import { YOUTH_FUND } from './config/youthFund.ts';
-import { expectedYouthFund } from './youthFund.ts';
+import { expectedYouthFund, sampleYouthWork } from './youthFund.ts';
 import { marketValue } from './marketValue.ts';
 import { book, bookExpense, EXPENSE, INCOME, revenueOf, sumDetails, type LedgerCategory } from './ledger.ts';
 export { bookExpense };
@@ -379,9 +379,12 @@ export function bookFixture(world: World, fixture: Fixture, fc: GameForecast | n
 /** Monatsabschluss: laufende Einnahmen und Ausgaben, Vorstandsvertrauen. */
 export function closeMonth(world: World, month: string, place: (clubId: string) => number | null): World {
   const news: News[] = [];
-  const clubs = world.clubs.map((c) => {
+  const clubs = world.clubs.map((c0) => {
+    let c = c0;
     // Vereine ohne Spielbetrieb (Regionalliga) führen kein Monatsbuch
     if (!c.matchplan) return c;
+    // T-11 (O-36): Ausbaugrad und Ausländer für das Saisonmittel der Nachwuchsförderung
+    c = sampleYouthWork(world, c);
     const pay = payrollOf(world, c.id);
     // Kostenarten (A-25) nur beim Manager-Verein
     const sp = isHuman(c) ? costSplits(world, c) : {};

@@ -46,8 +46,19 @@ export function academyDegree(world: World, club: Club): number {
   return Math.max(0, Math.min(1, (cost - lo) / (hi - lo)));
 }
 
-/** Sterne der Jugendarbeit 1–5 (absolut je Liga): 1 = Mindeststandard, 5 ab `FULL_STARS_AT` des Maßstabs der Liga, dazwischen gleichmäßig */
-export const youthWorkStars = (world: World, club: Club): number => 1 + Math.min(4, Math.floor((academyDegree(world, club) / YF.FULL_STARS_AT) * 4 + 1e-9));
+/** Sterne zu einem Ausbaugrad: 1 = Mindeststandard, 5 ab `FULL_STARS_AT` des Maßstabs der Liga, dazwischen gleichmäßig */
+export const starsOfDegree = (degree: number): number => 1 + Math.min(4, Math.floor((degree / YF.FULL_STARS_AT) * 4 + 1e-9));
+/** Sterne der Jugendarbeit 1–5 (absolut je Liga) nach dem heutigen Ausbau */
+export const youthWorkStars = (world: World, club: Club): number => starsOfDegree(academyDegree(world, club));
+
+/** Ausländer im Kader (Pass ohne die Heimatnation) */
+const importsOf = (world: World, clubId: string) => { const nation = homeNation(world, clubId); return contractSquadOf(world, clubId).filter((p) => !p.nationalities.includes(nation)).length; };
+
+/** T-11: Monatsabschluss – Ausbaugrad und Ausländer für das Saisonmittel mitschreiben (`Club.youthWork`) */
+export function sampleYouthWork(world: World, club: Club): Club {
+  const w0 = club.youthWork && club.youthWork.season === world.season ? club.youthWork : { season: world.season, degree: 0, imports: 0, months: 0 };
+  return { ...club, youthWork: { season: world.season, degree: w0.degree + academyDegree(world, club), imports: w0.imports + importsOf(world, club.id), months: w0.months + 1 } };
+}
 
 /** Zählt die Eiszeit eines Spielers für die Nachwuchsförderung? Feldspieler mit dem Pass der Heimatnation, höchstens U23 nach Saisonalter */
 export const countsYoungToi = (p: { birthDate: string; position: string; nationalities: string[] }, season: number, nation: string, maxAge: number): boolean =>
@@ -68,12 +79,14 @@ export function youthFundSettlement(world: World): Map<string, FundLine> {
     if (!clubs.length) continue;
     const level = levelOfClub(world, clubs[0].id);
     const rows = clubs.map((c) => {
-      const nation = homeNation(world, c.id);
-      const imports = contractSquadOf(world, c.id).filter((p) => !p.nationalities.includes(nation)).length;
+      // T-11: Saisonmittel aus den Monatsabschlüssen (ohne Abschlüsse: Stand heute)
+      const yw = c.youthWork && c.youthWork.season === comp.year && c.youthWork.months > 0 ? c.youthWork : null;
+      const imports = yw ? Math.round(yw.imports / yw.months) : importsOf(world, c.id);
+      const stars = yw ? starsOfDegree(yw.degree / yw.months) : youthWorkStars(world, c);
       const levy = imports * (YF.IMPORT_LEVY[level] ?? 0);
       // Beitrag aus dem Ligageld: der einbehaltene Anteil (gebucht wurde nur der Rest, `mediaIncome`)
       const media = YF.MEDIA_SHARE < 1 ? (c.finances.mediaIncome ?? 0) * (YF.MEDIA_SHARE / (1 - YF.MEDIA_SHARE)) : 0;
-      return { c, imports, levy, media, stars: youthWorkStars(world, c), toi: comp.youngToi?.[c.id] ?? 0 };
+      return { c, imports, levy, media, stars, toi: comp.youngToi?.[c.id] ?? 0 };
     });
     const pot = rows.reduce((t, r) => t + r.levy + r.media, 0);
     const starSum = rows.reduce((t, r) => t + r.stars, 0);

@@ -227,6 +227,11 @@ export const ClubSchema = z.object({
    * O-36: Abrechnung der Nachwuchsförderung der Liga für die Saison `season` (berechnet beim Saisonwechsel, gebucht zum Saisonstart):
    * Sterne der Jugendarbeit, Anteil an der Eiszeit junger Deutscher der Liga, Auszahlung und Abgabe je Ausländer; `booked` nach der Buchung.
    */
+  /**
+   * O-36 / T-11: Monatsmittel der Saison `season` für die Nachwuchsförderung – Summe des Ausbaugrads der Akademie und der Ausländer im
+   * Kader über `months` Monatsabschlüsse (eine kurzfristige Aufrüstung vor dem Stichtag bringt so keine Sterne bzw. spart keine Abgabe)
+   */
+  youthWork: z.object({ season: z.number().int(), degree: z.number(), imports: z.number(), months: z.number().int() }).nullable().default(null),
   youthFund: z.object({ season: z.number().int(), stars: z.number().int(), toiShare: z.number(), payout: z.number(), starPart: z.number().default(0), toiRate: z.number().default(0), levy: z.number(), imports: z.number().int(), booked: z.boolean().default(false) }).nullable().default(null),
   /** Geldgeber (Mäzen, Konzern, Spenden) */
   backer: ClubBackerSchema.default({}),

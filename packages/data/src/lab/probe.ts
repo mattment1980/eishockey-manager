@@ -23,7 +23,7 @@ export interface T10Season {
    * P-21 (A-31): Kennzahlen für den Bestätigungslauf je Ligaebene (Ebene zu Saisonbeginn) – Vereinsmonate in Eskalationsstufe ≥ 1 / ≥ 2
    * (B-13) und Nachwuchsförderung der abgelaufenen Saison (O-36: Sterne, Auszahlung, Abgabe, Anteil nach Sternen)
    */
-  p21?: { stage: Record<number, { months: number; ge1: number; ge2: number }>; fund: Record<number, { n: number; stars: number[]; payout: number; levy: number; starPart: number }> };
+  p21?: { stage: Record<number, { months: number; ge1: number; ge2: number }>; fund: Record<number, { n: number; stars: number[]; payout: number; levy: number; starPart: number }>; loanSlots?: Record<number, { young: number; loan: number }> };
 }
 
 /** Protokoll für eine neue Saison leeren und einschalten */
@@ -236,6 +236,9 @@ function p21Section(all: { seed: number; season: number; t: T10Season }[]): stri
   const pairs = [...new Set(coop.map((x) => String(x.option)))].sort();
   md.push('**Kooperation (O-40)**', '', '| Ligapaar | angenommen / angeboten |', '|---|---|');
   for (const pr of pairs) { const xs = coop.filter((x) => x.option === pr); md.push(`| ${pr} | ${xs.filter((x) => x.chosen).length} / ${xs.length} |`); }
+  const ls: Record<number, { young: number; loan: number }> = {};
+  for (const s of all) for (const [lv, x] of Object.entries(s.t.p21?.loanSlots ?? {})) { const y = (ls[+lv] ??= { young: 0, loan: 0 }); y.young += x.young; y.loan += x.loan; }
+  md.push('', `Herkunft junger Deutscher im Aufgebot (T-11): per Förderlizenz Liga 1 / 2 / 3: ${lvs.map((lv) => pct(ls[lv]?.loan ?? 0, ls[lv]?.young ?? 0)).join(' / ')}`);
   md.push('', `Förderlizenzen ${loans.length}, Rückrufe ${recalls.length} (${pct(recalls.length, loans.length)}); Zusagen „top“: ${coop.filter((x) => x.chosen && String(x.reason ?? '').includes(' top ')).length}`, '');
   // B-12: ungültige Angebote
   // Angebote stehen nur gezählt im Protokoll (Art|Option|gewählt|Grund)

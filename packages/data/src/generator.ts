@@ -182,6 +182,7 @@ export class WorldGenerator {
       fans: null,
       academy: ClubAcademySchema.parse({}),
       youthFund: null,
+      youthWork: null,
       backer: ClubBackerSchema.parse({}),
       boardConfidence: 60,
       controller: { type: 'ai', managerId },

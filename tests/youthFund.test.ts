@@ -59,6 +59,20 @@ describe('O-36: Topf und Verteilung', () => {
   });
 });
 
+describe('T-11: Gegenprobe Manager – kurzfristige Aufrüstung vor dem Stichtag', () => {
+  it('Sterne und Ausländerzahl aus dem Saisonmittel der Monatsabschlüsse, nicht aus dem Stand am Stichtag', () => {
+    const played = aiSeason();
+    const c = played.clubs.find((x) => x.matchplan && x.youthWork && x.youthWork.months > 0)!;
+    expect(c, 'Monatsabschlüsse schreiben das Saisonmittel mit').toBeDefined();
+    const before = youthFundSettlement(played).get(c.id)!;
+    // am Stichtag voll ausgebaut, im Saisonmittel aber auf dem Mindestausbau
+    const pumped = { ...c, academy: { ...c.academy, ...MAX }, youthWork: { ...c.youthWork!, degree: 0 } };
+    const w = { ...played, clubs: played.clubs.map((x) => (x.id === c.id ? pumped : x)) };
+    expect(youthFundSettlement(w).get(c.id)!.stars).toBe(1);
+    expect(before.stars).toBeGreaterThanOrEqual(1);
+  });
+});
+
 describe('O-36: Buchung zum Saisonstart', () => {
   it('Auszahlung als Einnahme, Abgabe bei Lizenz/Verband, einmalig', () => {
     const c = world.clubs.find((x) => x.matchplan)!;
