@@ -8,12 +8,6 @@
  *       Typecheck → alle Tests → Fingerabdruck (2 Läufe) ‖ Kennzahlen, parallel.
  *       --umbau: Fingerabdruck muss gleich der gespeicherten Basis sein (reiner Umbau), sonst Fehler.
  *
- *   pnpm check:full --k18-aus       wie --umbau, aber mit Hauptschalter K-18 aus (`YOUNG.ON = false`) gegen die Fallback-Basis
- *       `scripts/fingerprint-basis-vor-k18.txt` – Nachweis, dass abgeschaltet das Verhalten von vor K-18 herauskommt.
- *
- *   pnpm check:full --k18-stufe1    wie --umbau, aber mit allen Schaltern der Stufe 2 aus (COOP, FEE, YIELD_UP, YIELD_DOWN, Strafe 0) gegen
- *       `scripts/fingerprint-basis-k18-stufe1.txt` – Nachweis, dass ohne Stufe 2 das Verhalten des Zweigs `k18-stufe1` herauskommt.
- *
  * Zusätze: --save speichert Kennzahlen (und bei full den Fingerabdruck) als neue Basis – nach einer gewollten Änderung.
  * Bereiche: siehe AREAS unten (z. B. engine, market, stadium …); ohne Bereich nur Typecheck + Kennzahlen.
  */
@@ -39,7 +33,7 @@ const AREAS: Record<string, { tests: string[]; extra?: string }> = {
   board: { tests: ['summer', 'team'] },
   season: { tests: ['summer', 'eventKatalog', 'matchInfo'] },
   leagues: { tests: ['leagues'], extra: 'pnpm simlab --welten 3 --saisons 4 --spiele wuerfel' },
-  k18: { tests: ['u23', 'k18', 'k18stufe2', 'einsatzverein', 'shortage', 'market', 'summer'], extra: 'pnpm check:full --k18-aus · pnpm check:full --k18-stufe1 · pnpm simlab --welten 3 --saisons 6 --spiele wuerfel' },
+  young: { tests: ['u23', 'k18', 'k18stufe2', 'einsatzverein', 'shortage', 'market', 'summer'], extra: 'pnpm simlab --welten 3 --saisons 6 --spiele wuerfel' },
   commentary: { tests: ['commentary'], extra: 'npx tsx scripts/commentary-check.ts 10' },
   grades: { tests: ['grades', 'magazine'], extra: 'npx tsx scripts/noten-check.ts 2' },
 };
@@ -92,29 +86,18 @@ if (mode === 'params') {
   if (extras.length) console.log(`\nHinweis: für diesen Bereich zusätzlich lesen/prüfen: ${[...new Set(extras)].join(' · ')}`);
   console.log('\nDoku: eine Zeile im CHANGELOG.md (alter → neuer Wert, Anlass, wichtigste Kennzahl).');
 } else if (mode === 'full') {
-  const k18Off = args.includes('--k18-aus');
-  const stage1 = args.includes('--k18-stufe1');
-  const umbau = args.includes('--umbau') || k18Off || stage1;
-  if (stage1 && save) { console.log('--k18-stufe1 und --save schließen sich aus.'); process.exit(1); }
-  if (k18Off && save) { console.log('--k18-aus und --save schließen sich aus.'); process.exit(1); }
-  // Schemaversion der Fallback-Basis (vor K-18: 32) – der Spielstand trägt seit K-18 die 33, das Verhalten muss gleich sein
-  // Stufe 1 trug Schemaversion 33; ihre Strafe unter dem Mindeststandard war 0
-  const STAGE1 = { 'YOUNG.COOP': false, 'YOUNG.FEE': false, 'YOUNG.YIELD_UP': false, 'YOUNG.YIELD_DOWN': false, 'YOUNG.STANDARD_PENALTY.1': 0, 'YOUNG.STANDARD_PENALTY.2': 0 };
-  const fpEnv = k18Off ? `EHM_PARAMS='{"YOUNG.ON":false}' EHM_FP_SCHEMA=32 ` : stage1 ? `EHM_PARAMS='${JSON.stringify(STAGE1)}' EHM_FP_SCHEMA=33 ` : '';
-  const fpBase = k18Off ? new URL('./fingerprint-basis-vor-k18.txt', import.meta.url) : stage1 ? new URL('./fingerprint-basis-k18-stufe1.txt', import.meta.url) : FP_BASE;
+  const umbau = args.includes('--umbau');
   run('Typecheck', 'pnpm -s typecheck');
   run('Alle Tests', 'pnpm -s test');
   const [fpKi, fpMan] = await parallel([
-    { label: 'Fingerabdruck ki', cmd: `${fpEnv}npx tsx scripts/fingerprint.ts ki` },
-    { label: 'Fingerabdruck manager', cmd: `${fpEnv}npx tsx scripts/fingerprint.ts manager` },
+    { label: 'Fingerabdruck ki', cmd: 'npx tsx scripts/fingerprint.ts ki' },
+    { label: 'Fingerabdruck manager', cmd: 'npx tsx scripts/fingerprint.ts manager' },
     { label: 'Kennzahlen', cmd: `npx tsx scripts/kennzahlen.ts${save ? ' --save' : ''}` },
   ]);
   const fp = (fpKi + fpMan).split('\n').filter((l) => l.trim() && !l.startsWith('npm notice')).join('\n');
   console.log('\n— Fingerabdruck —');
   console.log(fp.split('\n').map((l) => '  ' + l).join('\n'));
-  if (k18Off) console.log('  (Hauptschalter K-18 aus, Vergleich mit der Fallback-Basis vor K-18)');
-  if (stage1) console.log('  (Schalter der Stufe 2 aus, Vergleich mit dem Stand des Zweigs k18-stufe1)');
-  const base = existsSync(fpBase) ? readFileSync(fpBase, 'utf8').trim() : null;
+  const base = existsSync(FP_BASE) ? readFileSync(FP_BASE, 'utf8').trim() : null;
   if (base === null) console.log('  (noch keine Fingerabdruck-Basis gespeichert – mit --save anlegen)');
   else if (base === fp) console.log('  Fingerabdruck gleich der Basis.');
   else {

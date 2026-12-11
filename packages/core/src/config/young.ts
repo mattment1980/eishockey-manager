@@ -4,7 +4,7 @@
  * Regeln: `docs/u23-regel.md`; Herleitung der Werte: `docs/k18-bauvermerke.md`.
  * Genutzt in: u23.ts (Regel, Prüfung, Auffüllen, Mindeststandard), lineup.ts, injuries.ts, shortage.ts, matchday.ts, coop.ts,
  * academyYield.ts, market/*, lead/squad.ts, youth.ts, data/academy.ts, data/generator.ts, sim/match/quick.ts.
- * Prüfen nach Änderung: pnpm check:params k18 (zusätzlich: pnpm simlab --welten 3 --saisons 6 --spiele wuerfel).
+ * Prüfen nach Änderung: pnpm check:params young (zusätzlich: pnpm simlab --welten 3 --saisons 6 --spiele wuerfel).
  */
 import type { Housing } from '@ehm/schema';
 
