@@ -5,7 +5,7 @@
 import { clubOf, playClubId, contractedTo } from '../base/update.ts';
 import { compOf, finalPlaceOf } from '../base/leagues.ts';
 import type { Club, Fixture, Player, World } from '@ehm/schema';
-import { regularTable, lastResults } from '../standings.ts';
+import { regularTable, lastResults } from '../competition/standings.ts';
 import { ageOn } from '../base/ratings.ts';
 import { captainOf } from '../chemistry.ts';
 

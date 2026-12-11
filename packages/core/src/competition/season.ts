@@ -1,5 +1,5 @@
 import type { LeagueFormat } from '@ehm/schema';
-import type { Rng } from './base/rng.ts';
+import type { Rng } from '../base/rng.ts';
 
 export interface Fixture {
   round: number;

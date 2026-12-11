@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import type { Competition, Series, World } from '@ehm/schema';
 import * as core from '@ehm/core';
-import { postseasonOver, postseasonReached } from '../packages/core/src/postseason.ts';
+import { postseasonOver, postseasonReached } from '../packages/core/src/competition/postseason.ts';
 import { world } from './helpers.ts';
 
 const ai = world.clubs.find((c) => c.matchplan && c.controller.type === 'ai' && c.lead)!;

@@ -6,7 +6,7 @@ import { EVT } from './config/events.ts';
 import { logeIncome } from './venue/loges.ts';
 import type { Club, SeasonPlan, World } from '@ehm/schema';
 import { fixturesOfClub, leagueOfClub } from './base/leagues.ts';
-import { postseasonOver, postseasonReached } from './postseason.ts';
+import { postseasonOver, postseasonReached } from './competition/postseason.ts';
 import { monthKey, monthsBetween } from './base/calendar.ts';
 import { venueRental } from './venue/money.ts';
 import { arenaPerGame, costSplits, expectedMedical, fixedMonth, gamedayCost, refereePerGame, securityCost, socialOf, ticketFee, travelPerGame } from './costs.ts';

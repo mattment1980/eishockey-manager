@@ -11,7 +11,7 @@ import { rolePerf } from './seasonScore.ts';
 import { leagueOfClub } from './base/leagues.ts';
 import { expectedSalary, marketSalary } from './market/index.ts';
 import { bookExpense } from './base/ledger.ts';
-import { regularDays } from './competition.ts';
+import { regularDays } from './competition/competition.ts';
 import { GESPRAECHE_SPEC, RUECKBLICK_SPEC } from './content/events/gespraeche.ts';
 import { rolePromiseFor } from './base/positions.ts';
 import type { TalkFactor, Num, TalkCond, TalkTopicSpec } from './eventFormat.ts';

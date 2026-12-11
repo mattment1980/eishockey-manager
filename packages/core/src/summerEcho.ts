@@ -8,7 +8,7 @@ import { runFeed, type FeedTermin } from './feed.ts';
 import { addNews, myNews } from './base/news.ts';
 import { hash01 } from './base/calendar.ts';
 import { compOf } from './base/leagues.ts';
-import { regularTableOf } from './standings.ts';
+import { regularTableOf } from './competition/standings.ts';
 import { SOCIAL } from './config/social.ts';
 import { TERMIN_NEWS } from './content/feed/termine.ts';
 

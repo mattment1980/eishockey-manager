@@ -33,7 +33,7 @@ import { runTraining } from './training.ts';
 import { isGameOfSeason, EVT } from './events.ts';
 
 import { healInjuries, coverInjuries, coverLineup, coverPlan, gameInjuries, matchReady, serveSuspensions, lineupIssues, lineupStuck } from './injuries.ts';
-import { leagueOf, regularTable } from './standings.ts';
+import { leagueOf, regularTable } from './competition/standings.ts';
 import { compOf, fixturesOfClub, seasonRunning, rulesOf, homeNation } from './base/leagues.ts';
 import { countsYoungToi } from './youthFund.ts';
 import { sanitizePlan } from './lineup.ts';
@@ -41,7 +41,7 @@ import { applyShortage, applyYoungRule, isTemp, isFillTemp, type YoungFill } fro
 import { YOUNG } from './config/young.ts';
 import { fillStrength, belowYouthLicence } from './youthStandard.ts';
 import { ruleContext, coverCheck, planCheck } from './lineupRules.ts';
-import { prepareNextDay, needed } from './competition.ts';
+import { prepareNextDay, needed } from './competition/competition.ts';
 import { addDays } from './base/calendar.ts';
 import { mondayOf } from './base/week.ts';
 import { ensureJerseyNumbers } from './base/jersey.ts';

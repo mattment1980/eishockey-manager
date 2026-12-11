@@ -10,7 +10,7 @@ import { Rng, clamp } from './base/rng.ts';
 import { addDays, daysBetween } from './base/calendar.ts';
 import { isHuman } from './base/managers.ts';
 import { compOf, fixturesOfClub, homeNation } from './base/leagues.ts';
-import { regularTableOf } from './standings.ts';
+import { regularTableOf } from './competition/standings.ts';
 import { ageOn } from './base/ratings.ts';
 import { SOCIAL } from './config/social.ts';
 import { MEDIA_TEAM } from './config/business.ts';

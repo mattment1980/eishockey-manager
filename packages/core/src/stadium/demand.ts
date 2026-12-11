@@ -9,7 +9,7 @@ import { clamp } from '../base/rng.ts';
 import { businessManager } from '../sponsors/people.ts';
 import { actionDef } from './actions.ts';
 import type { ActionDef } from './actions.ts';
-import { lastResults, regularTable } from '../standings.ts';
+import { lastResults, regularTable } from '../competition/standings.ts';
 import { STANDS } from '@ehm/schema';
 import type { Club, Fixture, StandValues, World } from '@ehm/schema';
 import { ST, map, r1, sumOf } from './constants.ts';

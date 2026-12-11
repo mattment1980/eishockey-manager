@@ -4,7 +4,7 @@
  */
 import { clubOf, playClubId } from '../base/update.ts';
 import type { World, Competition, Fixture, Player, StatLine, Club } from '@ehm/schema';
-import { standings, type StandingRow } from '../season.ts';
+import { standings, type StandingRow } from '../competition/season.ts';
 import { compOf } from '../base/leagues.ts';
 import { groupOf } from '../base/positions.ts';
 import { addDays } from '../base/calendar.ts';

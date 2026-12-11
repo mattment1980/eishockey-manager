@@ -36,7 +36,7 @@ import { updateClub, clubOf, contractedTo } from './base/update.ts';
 import { seasonPriceStep } from './stadium/pricing.ts';
 import { leaguesOfLevel, levels } from './base/leagues.ts';
 import { seasonEndDebt } from './forecast.ts';
-import { createCompetition, prepareNextDay } from './competition.ts';
+import { createCompetition, prepareNextDay } from './competition/competition.ts';
 
 export { E, DEBT, MARKET_VALUE, BACKER, INVEST, AI_MONEY };
 

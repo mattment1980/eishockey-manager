@@ -3,8 +3,8 @@
  * Erkennung über das Saisonarchiv: die letzten Saisons des Vereins in einer tieferen Liga. Stellschraube: config/economy.ts PROMOTION.
  */
 import type { World } from '@ehm/schema';
-import { PROMOTION } from './config/economy.ts';
-import { leagueOfClub } from './base/leagues.ts';
+import { PROMOTION } from '../config/economy.ts';
+import { leagueOfClub } from '../base/leagues.ts';
 
 /** Stufe nach einem Aufstieg: Ebene der Herkunftsliga und Anteil des Sprungs (1 = voll in der neuen Liga) */
 export function promotionPhase(world: World, clubId: string): { fromLevel: number; share: number } | null {

@@ -16,7 +16,7 @@ import { YOUTH_FUND } from './config/youthFund.ts';
 import { expectedYouthFund } from './youthFund.ts';
 import { marketValue } from './marketValue.ts';
 import { EXPENSE, INCOME, revenueOf, type LedgerCategory } from './base/ledger.ts';
-import { phasedByLevel } from './promotion.ts';
+import { phasedByLevel } from './competition/promotion.ts';
 import { SLOT } from './sponsors/catalog.ts';
 import { activeDeals } from './sponsors/offers.ts';
 import { isHuman } from './base/managers.ts';

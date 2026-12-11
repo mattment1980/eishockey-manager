@@ -54,11 +54,11 @@
       "base/week.ts"
     ],
     "competition": [
-      "season.ts",
-      "standings.ts",
-      "competition.ts",
-      "postseason.ts",
-      "promotion.ts"
+      "competition/competition.ts",
+      "competition/postseason.ts",
+      "competition/promotion.ts",
+      "competition/season.ts",
+      "competition/standings.ts"
     ],
     "people": [
       "staff.ts",

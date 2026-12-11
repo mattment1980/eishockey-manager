@@ -10,7 +10,7 @@ import { MARKET_VALUE as MV } from './config/economy.ts';
 import { compOf } from './base/leagues.ts';
 import { leagueOfClub } from './base/leagues.ts';
 import { fanLoyalty, loyaltyLabel } from './fans.ts';
-import { phasedByLevel } from './promotion.ts';
+import { phasedByLevel } from './competition/promotion.ts';
 import { cityClassOf } from './business/geo.ts';
 export { cityClassOf };
 import { sponsorManager, sponsorWork } from './sponsors/people.ts';

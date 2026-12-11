@@ -3,7 +3,7 @@ import { summerOf, setSummer } from './base/summerState.ts';
 import { compOf, finalPlaceOf, humanComp } from './base/leagues.ts';
 import { hash01 } from './base/calendar.ts';
 import { ageOn, overall } from './base/ratings.ts';
-import { regularTable } from './standings.ts';
+import { regularTable } from './competition/standings.ts';
 import { teamStrength } from './lineup.ts';
 import { ovrChange } from './development.ts';
 import { applyEffects, eventCtx } from './events.ts';
