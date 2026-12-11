@@ -22,7 +22,7 @@ import { activeDeals } from './marketing/sponsors/offers.ts';
 import { isHuman } from './base/managers.ts';
 import { addNews } from './base/news.ts';
 import { fmtK } from './base/format.ts';
-import { backerSeason, hasPatron, patronGrant } from './backers.ts';
+import { backerSeason, hasPatron, patronGrant } from './lead/backers.ts';
 import { venueRental } from './arena/venue/money.ts';
 import { expectedMedical, fixedMonth, fixedMonthTotal, homeGameCosts, refereePerGame, socialOf, travelPerGame } from './costs.ts';
 import { expectedTravel, mediaOwnIncome, salesPerExtraGame } from './business/costs.ts';

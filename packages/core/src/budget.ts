@@ -13,7 +13,7 @@ import { arenaPerGame, costSplits, expectedMedical, fixedMonth, gamedayCost, ref
 import { mediaOwnIncome, outletsMonth, salesPerExtraGame } from './business/costs.ts';
 import { marketingShop } from './business/effects.ts';
 import { sponsorAnnual } from './marketing/sponsors/index.ts';
-import { hasPatron } from './backers.ts';
+import { hasPatron } from './lead/backers.ts';
 import { expectedHomeGame } from './arena/stadium/index.ts';
 import { ST } from './arena/stadium/constants.ts';
 import { posGroup } from './base/positions.ts';

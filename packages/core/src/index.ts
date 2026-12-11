@@ -95,7 +95,7 @@ export * from './base/update.ts';
 export * from './base/availability.ts';
 export * from './commands.ts';
 export * from './marketing/fans.ts';
-export * from './backers.ts';
+export * from './lead/backers.ts';
 export * from './costs.ts';
 export { NEWS_TOPIC, NEWS_GROUP, type NewsGroup } from './config/news.ts';
 export { SHORTAGE, SUMMER } from './config/season.ts';

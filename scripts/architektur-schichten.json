@@ -160,14 +160,14 @@
       "arena/venue/siteNotice.ts"
     ],
     "lead": [
-      "lead/squad.ts",
+      "lead/backers.ts",
       "lead/goal.ts",
+      "lead/index.ts",
+      "lead/log.ts",
+      "lead/squad.ts",
       "lead/stress.ts",
       "lead/trust.ts",
-      "lead/log.ts",
-      "lead/value.ts",
-      "lead/index.ts",
-      "backers.ts"
+      "lead/value.ts"
     ],
     "finance": [
       "costs.ts",
