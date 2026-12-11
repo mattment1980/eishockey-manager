@@ -8,3 +8,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
+| Claude-Chat (Cloud) | Spiellogik | P-10 | Aufräumen Block 0: K-18 abschließen (Schalterabbau, reiner Umbau) | aufraeumen-p10-0 | 11.12.2026 14:35 |
