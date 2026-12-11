@@ -2,7 +2,7 @@ import { marketAge } from './base/u23.ts';
 import { clubOf, contractedTo } from './base/update.ts';
 import { compOf, finalPlaceOf, leagueOfClub } from './base/leagues.ts';
 import type { World, Club, PhaseReport } from '@ehm/schema';
-import { teamStrength } from './lineup.ts';
+import { teamStrength } from './lineup/lineup.ts';
 import { ovrChange } from './development.ts';
 import { ageOn } from './base/ratings.ts';
 import { fmtK } from './base/format.ts';

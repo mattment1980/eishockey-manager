@@ -5,12 +5,12 @@
  */
 import type { Matchplan, Player, World } from '@ehm/schema';
 import type { LineupOptions } from './lineup.ts';
-import { checkPlan, type CheckContext, type CheckRules, type RuleCheck } from './base/u23.ts';
-import { homeNation, rulesOf, type Rules } from './base/leagues.ts';
-import { belowYouthLicence } from './academy/youthStandard.ts';
-import { clubOf, squadOf } from './base/update.ts';
+import { checkPlan, type CheckContext, type CheckRules, type RuleCheck } from '../base/u23.ts';
+import { homeNation, rulesOf, type Rules } from '../base/leagues.ts';
+import { belowYouthLicence } from '../academy/youthStandard.ts';
+import { clubOf, squadOf } from '../base/update.ts';
 import type { Club } from '@ehm/schema';
-import { SQUAD } from './config/lead.ts';
+import { SQUAD } from '../config/lead.ts';
 
 /** Regeln und Zusammenhang der Prüfung für einen Verein (Saison = laufende Saison der Welt) */
 export function ruleContext(world: World, clubId: string, roster: Player[] = squadOf(world, clubId)): { rules: Rules; ctx: CheckContext } {

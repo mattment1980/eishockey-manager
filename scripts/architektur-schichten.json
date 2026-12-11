@@ -81,13 +81,13 @@
       "academy/youthStandard.ts"
     ],
     "lineup": [
-      "lineup.ts",
-      "lineupRules.ts",
-      "planStrength.ts",
-      "chemistry.ts",
-      "familiarity.ts",
-      "shortage.ts",
-      "coaching.ts"
+      "lineup/chemistry.ts",
+      "lineup/coaching.ts",
+      "lineup/familiarity.ts",
+      "lineup/lineup.ts",
+      "lineup/lineupRules.ts",
+      "lineup/planStrength.ts",
+      "lineup/shortage.ts"
     ],
     "engine": [
       "engine/match.ts",

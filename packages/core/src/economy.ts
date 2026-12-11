@@ -3,7 +3,7 @@ import { compOf, levelOfClub } from './base/leagues.ts';
 import { logeIncome } from './venue/loges.ts';
 import type { World, Club, Fixture, News } from '@ehm/schema';
 import { monthKey, monthsBetween } from './base/calendar.ts';
-import { teamStrength } from './lineup.ts';
+import { teamStrength } from './lineup/lineup.ts';
 import { sponsorAnnual, sponsorMonth, sponsorSeasonEnd } from './sponsors/index.ts';
 import { beginSeasonStadium, withStartPrices, expectedHomeGame, expectedShopSeason, learnPlanUplift, settleHomeGame, shopMonth, type GameForecast } from './stadium/index.ts';
 import { LEAD } from './config/lead.ts';

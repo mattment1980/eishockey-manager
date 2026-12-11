@@ -10,7 +10,7 @@ import type { World, Player, SkaterAttribute, GoalieAttribute, TestDay } from '@
 import { SKATER_ATTRIBUTES, GOALIE_ATTRIBUTES } from '@ehm/schema';
 import { overall, toDisplay, ageOn, talentStars } from './base/ratings.ts';
 import { hash01, monthsBetween, monthKey } from './base/calendar.ts';
-import { hasTrait } from './chemistry.ts';
+import { hasTrait } from './lineup/chemistry.ts';
 import { trainingDev, clearTrainingLog } from './training.ts';
 import { planOf, planWeights, advanceRetrain, isRestPlan } from './summerPlans.ts';
 import { isHuman } from './base/managers.ts';

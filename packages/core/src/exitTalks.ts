@@ -3,7 +3,7 @@ import type { World, Player, Club, ExitTalk, PromiseType, TestDay } from '@ehm/s
 import { setSummer, summerClubOfTalk, summerOf } from './base/summerState.ts';
 import { compOf, humanComp } from './base/leagues.ts';
 import { hash01 } from './base/calendar.ts';
-import { hasTrait } from './chemistry.ts';
+import { hasTrait } from './lineup/chemistry.ts';
 import { MORALE } from './config/chemistry.ts';
 import { ageOn, overall } from './base/ratings.ts';
 import { aboveLeagueCap, summerDrive } from './development.ts';

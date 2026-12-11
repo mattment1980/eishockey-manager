@@ -2,7 +2,7 @@ import type { World, Club, Player, TraitId, EventLog } from '@ehm/schema';
 import { fixturesOfClub } from './base/leagues.ts';
 import { bookExpense, moneyScale, type LedgerCategory } from './base/ledger.ts';
 import { addDays, daysBetween, hash01 } from './base/calendar.ts';
-import { pairKey, CHEM_START, hasTrait } from './chemistry.ts';
+import { pairKey, CHEM_START, hasTrait } from './lineup/chemistry.ts';
 import { mondayOf, gamesInWeek } from './base/week.ts';
 import { clamp } from './base/rng.ts';
 import { addNews, myNews } from './base/news.ts';

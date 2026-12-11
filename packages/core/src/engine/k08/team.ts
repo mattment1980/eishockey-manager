@@ -5,7 +5,7 @@
 import type { Player, Tactics } from '@ehm/schema';
 import type { Rng } from '../../base/rng.ts';
 import { fitnessFactor, positionFit, toDisplay1 } from '../../base/ratings.ts';
-import { teamStrength } from '../../lineup.ts';
+import { teamStrength } from '../../lineup/lineup.ts';
 import { K08, K08_ATTR, K08_ROLE_W } from '../../config/k08.ts';
 import type { Side, TeamInput } from '../../base/engineTypes.ts';
 import type { RuleTeam } from './rules.ts';

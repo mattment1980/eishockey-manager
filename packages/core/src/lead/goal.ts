@@ -5,7 +5,7 @@
  * nicht aus der eingestellten (Manager kann das Ziel nicht über die Aufstellung steuern). Gleich für KI und Manager.
  */
 import type { Club, World } from '@ehm/schema';
-import { bestStrength } from '../planStrength.ts';
+import { bestStrength } from '../lineup/planStrength.ts';
 import { isHuman } from '../base/managers.ts';
 import { estimate } from '../base/knowledge.ts';
 import { addNews, myNews } from '../base/news.ts';

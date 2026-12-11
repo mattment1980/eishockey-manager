@@ -7,7 +7,7 @@ import type { Club, Fixture, Player, World } from '@ehm/schema';
 import { compOf } from './base/leagues.ts';
 import { stageName } from './competition/competition.ts';
 import { regularTable, lastResults, type FormCode } from './competition/standings.ts';
-import { teamStrength } from './lineup.ts';
+import { teamStrength } from './lineup/lineup.ts';
 import { PREVIEW } from './config/index.ts';
 import { injuryStatus } from './base/availability.ts';
 

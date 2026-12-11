@@ -10,7 +10,7 @@ import { YOUNG } from '../config/young.ts';
 import { youngClass, type YoungSlots } from '../base/u23.ts';
 import { belowYouthLicence, fillStrength } from '../academy/youthStandard.ts';
 import { overall } from '../base/ratings.ts';
-import { teamStrength } from '../lineup.ts';
+import { teamStrength } from '../lineup/lineup.ts';
 
 export interface YoungNeed {
   /** offene Plätze im Zielbestand und darunter solche, die ein U21 sein müssen */

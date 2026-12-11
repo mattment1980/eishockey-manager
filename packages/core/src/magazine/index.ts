@@ -14,7 +14,7 @@ import { isHuman } from '../base/managers.ts';
 import { compOf } from '../base/leagues.ts';
 import { addDays, formatMonth, hash01, monthKey, nextMonth } from '../base/calendar.ts';
 import { seasonPreview } from '../preview.ts';
-import { captainOf } from '../chemistry.ts';
+import { captainOf } from '../lineup/chemistry.ts';
 import { overall } from '../base/ratings.ts';
 import { updateClub, clubOf, playClubId, squadOf, contractedTo } from '../base/update.ts';
 import { fmtNum } from '../base/format.ts';

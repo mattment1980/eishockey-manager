@@ -3,7 +3,7 @@
  * An die Spieluhr der K-08 angepasst.
  */
 import type { CoachingRule, RuleCondition, Tactics } from '@ehm/schema';
-import { describeAction, ONCE_ACTIONS } from '../../coaching.ts';
+import { describeAction, ONCE_ACTIONS } from '../../lineup/coaching.ts';
 import { C } from '../../config/engine.ts';
 import { K08 } from '../../config/k08.ts';
 import type { RuleReport, Side } from '../../base/engineTypes.ts';

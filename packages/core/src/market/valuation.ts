@@ -13,7 +13,7 @@ import { PERK_COST, group, isImportDE, roleIdx } from '../base/marketLabels.ts';
 import { CAP_WISH, SALARY, ROLE_SHARE, ROLE_SLOTS, UTILITY, HOMEGROWN_DISCOUNT, SALARY_MARKET } from '../config/market.ts';
 import { FINE } from '../config/lead.ts';
 import { abroadPrice, askingOf, familyOf, priceAt } from './segments.ts';
-import { bestStrength } from '../planStrength.ts';
+import { bestStrength } from '../lineup/planStrength.ts';
 
 /** Gehaltsvorstellung (Jahresgehalt) */
 /**
