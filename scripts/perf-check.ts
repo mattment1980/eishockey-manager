@@ -2,9 +2,11 @@
  * Rechenzeit und Spielstandgröße messen (Architektur-Review 3, 02.12.2026).
  *   npx tsx scripts/perf-check.ts [seed=2026] [saisons=2]
  * Volle Welt (alle Ligen), ein Manager-Verein. Misst: Weltaufbau, Spieltag, ganze Saison, Sommerpause, JSON-Größe.
+ * Ablauf wie „Schnell weiter“ in der Oberfläche: vor jedem Spieltag stellt der Co-Trainer die Aufstellung des Managers um
+ * (Ausfälle, Abgänge im Sommer); Zeit je Spieltag einschließlich dieser Vorbereitung.
  */
 import { generateWorld, advanceOffseason, offseasonPhase, exportWorldJson } from '@ehm/data';
-import { playDays, playDay, seasonRunning } from '@ehm/core';
+import { playDay, seasonRunning, prepareMatchday, lineupQuestion, coverLineup } from '@ehm/core';
 import type { World } from '@ehm/schema';
 
 const seed = Number(process.argv[2] ?? 2026);
@@ -25,6 +27,8 @@ for (let s = 1; s <= seasons; s++) {
   let n = 0;
   while (seasonRunning(w) && n < 400) {
     const b = t();
+    w = prepareMatchday(w);
+    if (lineupQuestion(w, me).length) w = coverLineup(w, me);
     w = playDay(w).world;
     days.push(t() - b);
     n++;
