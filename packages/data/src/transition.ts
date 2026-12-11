@@ -1,7 +1,7 @@
 import type { World, Player, News, Position } from '@ehm/schema';
 import { makeContract, EMPTY_MARKET } from '@ehm/schema';
 import {
-  K18, Rng, groupRoom, overall, toDisplay, ageOn, beginSeason, seedChemistry, refreshLineup, standardTerms, contractCost, TARGET, dedupeRosterFaces, PROMOTION, regionOf, restructureFailures, DEBT, AI_MONEY, FREE_AGENTS, releasePlayer, releaseFee, fansChange, MARKET_VALUE, recordDeal, CONFIG, marketSalary, archiveSeason, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium, clubOf, YOUTH, payrollOf, payFactorOf, monthsLeft, nextSeasonOutlook, payrollFor, creditLineOf, relegationRelease, forcedReleaseFee, summerSwapRelease, contractedTo, contractSquadOf,
+  YOUNG, Rng, groupRoom, overall, toDisplay, ageOn, beginSeason, seedChemistry, refreshLineup, standardTerms, contractCost, TARGET, dedupeRosterFaces, PROMOTION, regionOf, restructureFailures, DEBT, AI_MONEY, FREE_AGENTS, releasePlayer, releaseFee, fansChange, MARKET_VALUE, recordDeal, CONFIG, marketSalary, archiveSeason, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium, clubOf, YOUTH, payrollOf, payFactorOf, monthsLeft, nextSeasonOutlook, payrollFor, creditLineOf, relegationRelease, forcedReleaseFee, summerSwapRelease, contractedTo, contractSquadOf,
 } from '@ehm/core';
 import type { Club, League } from '@ehm/schema';
 import { NEWCOMER_CITIES, NEWCOMER_COLORS, NEWCOMER_NICKS, REAL_COMBOS, STRONG_IMPORTS, FRESH_LEVELS } from './leagueSystem.ts';
@@ -633,5 +633,5 @@ function forceLineup(world: World, clubId: string): World {
 /** K-18 1k: Frist für den Mindeststandard nach einem Ligawechsel (Aufstieg: Frist mit der alten Ligaebene; Abstieg: keine) */
 function standardGraceAfterMove(ac: Club['academy'], from: number, to: number, next: number): Club['academy'] {
   const { standardGrace: _old, ...rest } = ac;
-  return to < from && K18.STANDARD_GRACE > 0 ? { ...rest, standardGrace: { until: next + K18.STANDARD_GRACE - 1, level: from } } : rest;
+  return to < from && YOUNG.STANDARD_GRACE > 0 ? { ...rest, standardGrace: { until: next + YOUNG.STANDARD_GRACE - 1, level: from } } : rest;
 }

@@ -7,7 +7,7 @@ import { clubOf, contractedTo } from './update.ts';
 import type { Club, Competition, Fixture, League, World } from '@ehm/schema';
 import { summerOf, setSummer } from './summerState.ts';
 import { humanClub } from './managers.ts';
-import { K18 } from './config/k18.ts';
+import { YOUNG } from './config/young.ts';
 import type { YoungSlots } from './u23.ts';
 
 /** `young` (K-18): Pflichtplätze für deutsche U23/U21-Feldspieler; fehlt = keine Regel (Liga 3, Schalter aus) */
@@ -92,7 +92,7 @@ export function rulesOfLeague(world: World, leagueId: string): Rules {
   const country = world.countries.find((c) => c.id === l?.countryId) ?? world.countries[0];
   const rules: Rules = { ...country.rules, ...(l?.rules ?? {}) };
   // Pflichtplätze der Ligaebene (`SLOTS`; eine Liga kann eigene Zahlen tragen) (K-18)
-  if (!rules.young && l && K18.SLOTS[l.level]) rules.young = K18.SLOTS[l.level];
+  if (!rules.young && l && YOUNG.SLOTS[l.level]) rules.young = YOUNG.SLOTS[l.level];
   return rules;
 }
 export const rulesOf = (world: World, clubId: string): Rules => rulesOfLeague(world, leagueOfClub(world, clubId).id);

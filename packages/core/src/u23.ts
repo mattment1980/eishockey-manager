@@ -1,7 +1,7 @@
 /**
  * K-18 U23-Regel: Jahrgang (Saisonalter), Altersklassen und die **eine** Prüfung der Aufstellung für Ausländer- und U23/U21-Regel (1l).
  * Blattdatei (nur Konfiguration und Typen) – wird von Aufstellung, Personalnot, Markt, Planung und Oberfläche genutzt.
- * Regeln: `docs/u23-regel.md`; Stellschrauben `config/k18.ts`.
+ * Regeln: `docs/u23-regel.md`; Stellschrauben `config/young.ts`.
  *
  * Zählweise (1a–1f): Auf dem Spielbericht stehen 18 Feldspieler. In Liga 1 sind 3 Plätze deutschen U23-Feldspielern vorbehalten
  * (einer davon darf ein U24 sein) – höchstens 15 Feldspieler sind also „Ältere“ (ab 24, Ausländer, U24 über dem einen Platz).
@@ -9,7 +9,7 @@
  * nicht für vier Sturmreihen, gespielt wird mit drei (15 Feldspieler erfüllen die Regel immer). Gesperrt wird nie.
  */
 import type { Matchplan, Player } from '@ehm/schema';
-import { K18 } from './config/k18.ts';
+import { YOUNG } from './config/young.ts';
 
 export interface YoungSlots { u23: number; u21: number; u24: number }
 export type YoungClass = 'u21' | 'u23' | 'u24';
@@ -32,7 +32,7 @@ export const marketAge = (birthDate: string, date: string): number => seasonOfDa
 /** Altersklasse eines Spielers in einer Saison (ohne Blick auf Pass und Position); null = älter */
 export function ageClass(p: Pick<Player, 'birthDate'>, season: number): YoungClass | null {
   const a = seasonAge(p, season);
-  return a <= K18.AGE_U21 ? 'u21' : a <= K18.AGE_U23 ? 'u23' : a === K18.AGE_U24 ? 'u24' : null;
+  return a <= YOUNG.AGE_U21 ? 'u21' : a <= YOUNG.AGE_U23 ? 'u23' : a === YOUNG.AGE_U24 ? 'u24' : null;
 }
 
 /** Klasse für die Pflichtplätze: nur Feldspieler (1d) mit dem Pass der Heimatnation (1f, Doppelpass zählt) */
@@ -115,5 +115,5 @@ export const missingLines = (plan: Pick<Matchplan, 'forwardShares'>): number => 
  * Müdigkeit selbst – der Abschlag gilt nur, wo mit `teamStrength` gerechnet wird (gewürfeltes Spiel, Bewertungen der KI).
  */
 export function threeLinesCost(plan: Pick<Matchplan, 'forwardShares'>, level: number): number {
-  return missingLines(plan) * (K18.LINE_COST[level] ?? K18.LINE_COST[3] ?? 0);
+  return missingLines(plan) * (YOUNG.LINE_COST[level] ?? YOUNG.LINE_COST[3] ?? 0);
 }

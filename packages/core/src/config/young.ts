@@ -8,7 +8,7 @@
  */
 import type { Housing } from '@ehm/schema';
 
-export const K18 = {
+export const YOUNG = {
   // ── Regel (1a–1e) ────────────────────────────────────────────────────────
   /**
    * Pflichtplätze für deutsche Feldspieler je Ligaebene: `u23` Plätze gesamt, davon mindestens `u21` für U21,

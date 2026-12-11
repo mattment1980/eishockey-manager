@@ -74,18 +74,18 @@ const tRows = T08.map(([id, what, re]) => ({ id, what, code: hits(re, src), test
 
 // ── K-18 (von Hand zugeordnet; Existenz wird geprüft) ─────────────────────
 type K = { id: string; what: string; code: string; test: string; kpi: string };
-const K18: K[] = [
-  { id: '1a–1c', what: 'Pflichtplätze je Liga (Liga 1: 3 U23, 1 U24; Liga 2: 3 U23/2 U21; Liga 3 keine)', code: 'config/k18.ts SLOTS · leagues.ts rulesOf', test: 'u23.test.ts', kpi: 'Regel bindet, Pflichtplätze nach Art' },
+const YOUNG: K[] = [
+  { id: '1a–1c', what: 'Pflichtplätze je Liga (Liga 1: 3 U23, 1 U24; Liga 2: 3 U23/2 U21; Liga 3 keine)', code: 'config/young.ts SLOTS · leagues.ts rulesOf', test: 'u23.test.ts', kpi: 'Regel bindet, Pflichtplätze nach Art' },
   { id: '1d–1f', what: 'nur Feldspieler, Jahrgang (Saisonalter), deutscher Pass', code: 'u23.ts youngClass, seasonAge', test: 'u23.test.ts', kpi: '–' },
   { id: '1g', what: 'Hochziehen zählt (nicht unter der Lizenzschwelle)', code: 'shortage.ts, u23.ts', test: 'u23.test.ts', kpi: 'Pflichtplätze: Hochgezogene' },
   { id: '1h–1j-2', what: 'Platzhalter der Akademie, Reihenfolge, Pflicht zum Auffüllen', code: 'shortage.ts, youthStandard.ts fillStrength', test: 'u23.test.ts', kpi: 'Pflichtplätze: Platzhalter, leer; Stärke der Platzhalter' },
   { id: '1j-3', what: 'Personalnot wie heute (Platzhalter nach U20)', code: 'shortage.ts', test: 'shortage.test.ts', kpi: '–' },
   { id: '1k', what: 'Mindeststandard Liga 1/2, Frist, KI-Untergrenze, Strafe je Liga (Stufe 2: 300/100 T€)', code: 'youthStandard.ts, data/academy.ts raiseToStandard', test: 'k18.test.ts', kpi: 'Vereine unter dem Standard, mit Strafe' },
   { id: '1l', what: 'eine Prüfung an allen Stellen, nie sperren', code: 'lineupRules.ts, u23.ts checkPlan', test: 'u23.test.ts, scripts/k18-schalter.ts', kpi: 'Dauerprüfung Ausländergrenze (T-10)' },
-  { id: '1m', what: 'Abschlag drei Reihen', code: 'config/k18.ts LINE_COST, u23.ts threeLinesCost', test: 'u23.test.ts', kpi: 'Spiele mit drei Reihen' },
+  { id: '1m', what: 'Abschlag drei Reihen', code: 'config/young.ts LINE_COST, u23.ts threeLinesCost', test: 'u23.test.ts', kpi: 'Spiele mit drei Reihen' },
   { id: '3b', what: 'Saisonalter in Markt und Planung', code: 'u23.ts marketAge/planAge', test: 'k18.test.ts', kpi: 'Gehalt junger Deutscher gegen beste Jahre' },
   { id: '3d', what: 'Fördervertrag 12.000 €, 3 Jahre', code: 'config/youth.ts YOUTH', test: 'summer.test.ts', kpi: '–' },
-  { id: '3e', what: 'Abgang ab 18', code: 'config/k18.ts LEAVE_AGE, market', test: 'k18.test.ts', kpi: 'vereinslose deutsche U21/U23' },
+  { id: '3e', what: 'Abgang ab 18', code: 'config/young.ts LEAVE_AGE, market', test: 'k18.test.ts', kpi: 'vereinslose deutsche U21/U23' },
   { id: '3f', what: 'Erstverhandlungsrecht bis 31.12.', code: 'market/offers.ts availability', test: 'k18.test.ts', kpi: 'Eigengewächse bleiben beim Ausbildungsverein' },
   { id: '4a, 4e', what: 'Zielbestand, Pflichtwert, Altersklippe', code: 'market/youngPlan.ts', test: 'k18.test.ts, t10-eigenschaften.test.ts', kpi: 'junge Deutsche im Kader je Verein' },
   { id: '4c', what: 'Aufstellung nach Regel, günstigster Tausch', code: 'lineup.ts, planStrength.ts', test: 'u23.test.ts', kpi: 'Stärkekosten der Regel' },
@@ -93,8 +93,8 @@ const K18: K[] = [
   { id: '4h', what: 'Aufsteiger planen nach neuer Liga', code: 'leagues.ts nextLeagueOf', test: 'k18.test.ts', kpi: 'Aufsteiger hält die Klasse' },
   { id: '6a', what: 'Oberfläche Stufe 1', code: 'web/views (Reihen, Kader, Nachwuchs)', test: 'tutorial.test.ts', kpi: '–' },
   { id: '6b', what: 'Startwelt: Zielbestand, Standard erfüllt', code: 'data/generator.ts startYoungTarget, data/academy.ts', test: 'k18.test.ts', kpi: '–' },
-  { id: '6c', what: 'Schalter, Strategie `standard`, Kennzahlen', code: 'config/k18.ts, data/lab/policy.ts, data/lab/analyse.ts k18Rows', test: 'scripts/k18-schalter.ts', kpi: 'Gruppe „K-18 Jugend“' },
-  { id: 'S1/S2', what: 'ein Bau, Schalter COOP/FEE/YIELD_UP/YIELD_DOWN', code: 'config/k18.ts K18_STAGE2, scripts/check.ts --k18-stufe1', test: 'k18stufe2.test.ts, scripts/k18-schalter.ts', kpi: '–' },
+  { id: '6c', what: 'Schalter, Strategie `standard`, Kennzahlen', code: 'config/young.ts, data/lab/policy.ts, data/lab/analyse.ts k18Rows', test: 'scripts/k18-schalter.ts', kpi: 'Gruppe „K-18 Jugend“' },
+  { id: 'S1/S2', what: 'ein Bau, Schalter COOP/FEE/YIELD_UP/YIELD_DOWN', code: 'config/young.ts K18_STAGE2, scripts/check.ts --k18-stufe1', test: 'k18stufe2.test.ts, scripts/k18-schalter.ts', kpi: '–' },
   { id: '5a/5b', what: 'Ausbildungsentschädigung: unter Vertrag/Jugend, einmalig bis U23, Vereinslose frei, Vorvertrag zählt, Tabelle Alter × Stärke × Liga', code: 'market/trainingFee.ts, market/offers.ts sign, market/ai.ts', test: 'k18stufe2.test.ts, t10-eigenschaften.test.ts', kpi: 'Entschädigung je Liga' },
   { id: '5 (Jugend)', what: 'Entschädigung auch für Spieler in den Jugendteams', code: 'youthPoach.ts trainingFee (vorhanden, S-01b)', test: 'youth-Tests (vorhanden)', kpi: '–' },
   { id: '2c/2h Zeitpunkt', what: 'Abschluss ab Saisonende, Reihenfolge Kooperation → Übernahme → Markt', code: 'coop.ts aiCoopRound, data/offseason.ts', test: 'k18stufe2.test.ts', kpi: 'Kooperationen je Saison' },
@@ -116,7 +116,7 @@ const exists = (txt: string) => txt.split(/[,·]/).map((x) => x.trim().split(' '
   const p = x.startsWith('web/') ? `apps/web/src/${x.slice(4)}` : x.startsWith('scripts/') ? x : x.startsWith('data/') ? `packages/data/src/${x.slice(5)}` : `packages/core/src/${x}`;
   return existsSync(join(ROOT, p)) || existsSync(join(ROOT, 'tests', x));
 });
-const kRows = K18.map((k) => ({ ...k, ok: exists(k.code) && (k.test === '–' || exists(k.test.replace(/\(.*?\)/g, ''))) }));
+const kRows = YOUNG.map((k) => ({ ...k, ok: exists(k.code) && (k.test === '–' || exists(k.test.replace(/\(.*?\)/g, ''))) }));
 
 const md = [
   '# T-10 Stufe A1: Soll-Ist Konzept ↔ Code ↔ Test ↔ Kennzahl', '',

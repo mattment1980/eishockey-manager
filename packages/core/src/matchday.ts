@@ -38,7 +38,7 @@ import { compOf, fixturesOfClub, seasonRunning, rulesOf, homeNation } from './le
 import { countsYoungToi } from './youthFund.ts';
 import { sanitizePlan } from './lineup.ts';
 import { applyShortage, applyYoungRule, isTemp, isFillTemp, type YoungFill } from './shortage.ts';
-import { K18 } from './config/k18.ts';
+import { YOUNG } from './config/young.ts';
 import { fillStrength, belowYouthLicence } from './youthStandard.ts';
 import { ruleContext, coverCheck, planCheck } from './lineupRules.ts';
 import { prepareNextDay, needed } from './competition.ts';
@@ -221,7 +221,7 @@ function record(comp: Competition, fixture: Fixture, res: MatchResult, byId: Map
     if (g2 !== undefined) { line.gr = (line.gr ?? 0) + g2; line.gn = (line.gn ?? 0) + 1; }
     line.g += s.goals; line.a += s.assists; line.pim += s.pim; line.pm += s.plusMinus; line.sog += s.shotsOnGoal; line.toi += s.toi;
     // O-36: Eiszeit junger Deutscher in der Hauptrunde je Verein (Nachwuchsförderung der Liga)
-    if (fixture.stage === 'regular' && nation && countsYoungToi(p, comp.year, nation, K18.AGE_U23)) {
+    if (fixture.stage === 'regular' && nation && countsYoungToi(p, comp.year, nation, YOUNG.AGE_U23)) {
       const cid = clubs[s.team];
       comp.youngToi = { ...(comp.youngToi ?? {}), [cid]: (comp.youngToi?.[cid] ?? 0) + s.toi };
     }

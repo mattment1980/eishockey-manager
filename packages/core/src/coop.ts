@@ -1,6 +1,6 @@
 /**
  * Kooperation und Förderlizenz (K-18 Stufe 2 „Eigene Jugend“). Entscheidungen: Projekt `k18-stufe2-entscheidungen.md`, Konzept
- * `k18-konzept.md` (2a–2j, 3a, 4b, 4f); Bauvermerke `docs/k18-bauvermerke.md`; Stellschrauben `config/k18.ts` (`COOP_*`), Schalter `K18.COOP`.
+ * `k18-konzept.md` (2a–2j, 3a, 4b, 4f); Bauvermerke `docs/k18-bauvermerke.md`; Stellschrauben `config/young.ts` (`COOP_*`), Schalter `YOUNG.COOP`.
  *
  * - Ein Verein hat höchstens einen Partner nach unten (eine oder zwei Ligen tiefer) und höchstens einen nach oben. Gespeichert am
  *   abgebenden Verein (`club.coop`); der Partner findet ihn über `coopUp`.
@@ -14,7 +14,7 @@
  *   nicht in den ersten 14 Tagen, 7 Tage Vorlauf. Alle Förderlizenzen enden zum Saisonwechsel.
  */
 import type { Club, Coop, CoopOffer, CoopTerms, Player, Position, World } from '@ehm/schema';
-import { K18 } from './config/k18.ts';
+import { YOUNG } from './config/young.ts';
 import { DEV } from './config/development.ts';
 import { clubOf, updateClub, updatePlayer, playerIndex, contractSquadOf, squadOf, staffOfClub, contractedTo } from './update.ts';
 import { compOf, homeNation, levelOfClub, nextLeagueOf, payFactorOf, rulesOfFor } from './leagues.ts';
@@ -59,7 +59,7 @@ export const loanedIn = (world: World, clubId: string): Player[] => squadOf(worl
 /** Darf für eine Förderlizenz in Frage kommen: deutscher U23 (Saisonalter, auch Torhüter) mit Vertrag für die Saison */
 export function loanEligible(world: World, p: Player, clubId: string, season = world.season): boolean {
   return !!p.contract && contractedTo(p, clubId) && p.contract.untilSeason >= season && !p.youth?.upUntil
-    && p.nationalities.includes(homeNation(world, clubId)) && seasonAge(p, season) <= K18.AGE_U23;
+    && p.nationalities.includes(homeNation(world, clubId)) && seasonAge(p, season) <= YOUNG.AGE_U23;
 }
 
 /** Stärkegrenze der Liga (Anzeige) einer Ligaebene; null = keine */
@@ -70,15 +70,15 @@ function positionRank(squad: Player[], p: Player, date: string): number {
   const same = squad.filter((x) => x.id !== p.id && x.position === p.position && isAvailable(x, date));
   return same.filter((x) => overall(x) > overall(p)).length + 1;
 }
-const regularRank = (pos: Position) => K18.COOP_REGULAR_RANK[pos] ?? 3;
+const regularRank = (pos: Position) => YOUNG.COOP_REGULAR_RANK[pos] ?? 3;
 /** O-40 (a): Rückruf der KI nur, wenn der Spieler zu Hause klar gebraucht würde (Rang innerhalb `COOP_RECALL_RANK`) */
-const recallRank = (pos: Position) => K18.COOP_RECALL_RANK[pos] ?? 2;
+const recallRank = (pos: Position) => YOUNG.COOP_RECALL_RANK[pos] ?? 2;
 /** Wäre im eigenen Kader Stammspieler (Reihe 1–3 bzw. Torhüter 1–2) */
 export const wouldBeRegular = (world: World, clubId: string, p: Player, date = world.date): boolean =>
   positionRank(squadOf(world, clubId), p, date) <= regularRank(p.position);
 
 /** Partnerliga: höchstens so stark, dass er sich dort noch entwickelt (Abstand unter der Stärkegrenze) */
-const belowCap = (p: Player, level: number) => { const cap = capOfLevel(level); return cap === null || disp(p) < cap - K18.COOP_CAP_MARGIN; };
+const belowCap = (p: Player, level: number) => { const cap = capOfLevel(level); return cap === null || disp(p) < cap - YOUNG.COOP_CAP_MARGIN; };
 
 /**
  * Wen ein Verein abgeben kann (KI-Auswahl): wählbar, kein Stammspieler, unter der Grenze der Partnerliga; der Stammverein behält seinen
@@ -98,15 +98,15 @@ export function loanCandidates(world: World, clubId: string, partnerLevel: numbe
   const sent: Record<string, number> = {};
   // Pflichtplätze beim Stammverein: junge deutsche Feldspieler, die bleiben, müssen reichen
   const slots = rulesOfFor(world, clubId, season).young;
-  const youngSk = roster.filter((x) => !x.loan && x.position !== 'G' && x.nationalities.includes(nation) && seasonAge(x, season) <= K18.AGE_U23);
-  const u21 = (x: Player) => seasonAge(x, season) <= K18.AGE_U21;
+  const youngSk = roster.filter((x) => !x.loan && x.position !== 'G' && x.nationalities.includes(nation) && seasonAge(x, season) <= YOUNG.AGE_U23);
+  const u21 = (x: Player) => seasonAge(x, season) <= YOUNG.AGE_U21;
   let stayYoung = youngSk.length, stayU21 = youngSk.filter(u21).length;
   for (const p of cand) {
-    if (out.length >= K18.COOP_MAX) break;
+    if (out.length >= YOUNG.COOP_MAX) break;
     const g = posGroup(p.position);
-    if (keep(g) - (sent[g] ?? 0) - 1 < (K18.COOP_KEEP_SQUAD[g] ?? 0)) continue;
+    if (keep(g) - (sent[g] ?? 0) - 1 < (YOUNG.COOP_KEEP_SQUAD[g] ?? 0)) continue;
     if (slots && p.position !== 'G') {
-      if (stayYoung - 1 < slots.u23 + K18.COOP_KEEP_YOUNG) continue;
+      if (stayYoung - 1 < slots.u23 + YOUNG.COOP_KEEP_YOUNG) continue;
       if (u21(p) && stayU21 - 1 < slots.u21) continue;
     }
     out.push(p);
@@ -136,12 +136,12 @@ function expectedSalary(world: World, upperId: string, partnerLevel: number, sea
  */
 export function coopValueForPartner(world: World, partnerId: string, upperId: string, t: CoopTerms, season: number): number {
   const pay = payFactorOf(world, partnerId);
-  const point = K18.KEEP_POINT_EURO * 10 * pay;
+  const point = YOUNG.KEEP_POINT_EURO * 10 * pay;
   const lvl = season > world.season ? nextLeagueOf(world, partnerId).level : levelOfClub(world, partnerId);
   const ref = partnerRef(world, partnerId);
   const gain = Math.max(0, t.minStrength - ref) * point * 0.5 * t.minCount;
   const slots = rulesOfFor(world, partnerId, season).young;
-  const slotValue = slots ? Math.min(t.minCount, slots.u23) * K18.COOP_SLOT_EURO * pay : 0;
+  const slotValue = slots ? Math.min(t.minCount, slots.u23) * YOUNG.COOP_SLOT_EURO * pay : 0;
   const cost = t.minCount * partnerShare(payFactorOf(world, upperId), pay) * expectedSalary(world, upperId, lvl, season);
   const need = t.ice === 'none' ? 0 : t.ice === 'top' ? partnerRef(world, partnerId, 8) : ref;
   const ice = Math.max(0, need - t.minStrength) * point * t.minCount;
@@ -186,10 +186,10 @@ export function offerCoop(world: World, clubId: string, partnerId: string, t: Co
   if (!coopWindowOpen(world)) return { world, error: 'Kooperationen werden in der Sommerpause vor dem Saisonwechsel abgeschlossen' };
   const bad = partnerProblem(world, clubId, partnerId);
   if (bad) return { world, error: bad };
-  const terms: CoopTerms = { years: Math.max(1, Math.min(3, Math.round(t.years))), minCount: Math.max(1, Math.min(K18.COOP_MAX, Math.round(t.minCount))), minStrength: Math.round(t.minStrength * 10) / 10, ice: t.ice };
+  const terms: CoopTerms = { years: Math.max(1, Math.min(3, Math.round(t.years))), minCount: Math.max(1, Math.min(YOUNG.COOP_MAX, Math.round(t.minCount))), minStrength: Math.round(t.minStrength * 10) / 10, ice: t.ice };
   const partner = clubOf(world, partnerId)!;
   if (isHuman(partner)) {
-    const o: CoopOffer = { ...terms, id: `coop:${clubId}:${world.date}`, fromId: clubId, date: world.date, until: addDays(world.date, K18.COOP_OFFER_DAYS) };
+    const o: CoopOffer = { ...terms, id: `coop:${clubId}:${world.date}`, fromId: clubId, date: world.date, until: addDays(world.date, YOUNG.COOP_OFFER_DAYS) };
     const w = updateClub(world, partnerId, (c) => ({ ...c, coopOffers: [...(c.coopOffers ?? []).filter((x) => x.fromId !== clubId), o] }));
     return { world: addNews(w, myNews(w.date, `Kooperationsangebot von ${clubOf(w, clubId)!.name}: ${terms.minCount} Förderspieler ab Stärke ${terms.minStrength.toFixed(1)}, ${terms.years} ${terms.years === 1 ? 'Saison' : 'Saisons'}, Eiszeit: ${ICE_LABEL[terms.ice]}.`, 'youth.big')), reply: 'Angebot verschickt' };
   }
@@ -241,16 +241,16 @@ export function aiCoopRound(world: World): World {
     for (const { c, cand } of scored) {
       // Zusage mit Puffer: Bis zum Saisonwechsel ändern sich Kader und Jahrgänge (Neuzugänge, Saisonalter) – die KI sagt einen
       // Spieler weniger und eine halbe Stärkestufe weniger zu, als sie im Frühjahr plant
-      const n = Math.min(K18.COOP_MAX, cand.length);
+      const n = Math.min(YOUNG.COOP_MAX, cand.length);
       const strengths = cand.slice(0, n).map(disp).sort((a, b) => a - b);
-      const promised = Math.max(1, n - K18.COOP_AI_SPARE);
+      const promised = Math.max(1, n - YOUNG.COOP_AI_SPARE);
       const minStrength = Math.floor(strengths[0] * 2) / 2 - 0.5;
       const ref = partnerRef(w, c.id);
       // O-40 (c): so stark wie die ersten beiden Reihen des Partners → Zusage „top“, sonst Stammspieler oder keine
       const ice: CoopTerms['ice'] = strengths[0] >= partnerRef(w, c.id, 8) ? 'top' : strengths[0] >= ref ? 'regular' : 'none';
       const terms: CoopTerms = { years: 1 + Math.floor(hash01(`coopjahre:${w.season}:${up.id}`) * 3), minCount: promised, minStrength, ice };
       if (isHuman(c)) {
-        const o: CoopOffer = { ...terms, id: `coop:${up.id}:${w.date}`, fromId: up.id, date: w.date, until: addDays(w.date, K18.COOP_OFFER_DAYS) };
+        const o: CoopOffer = { ...terms, id: `coop:${up.id}:${w.date}`, fromId: up.id, date: w.date, until: addDays(w.date, YOUNG.COOP_OFFER_DAYS) };
         w = updateClub(w, c.id, (x) => ({ ...x, coopOffers: [...(x.coopOffers ?? []), o] }));
         w = addNews(w, myNews(w.date, `Kooperationsangebot von ${up.name}: ${terms.minCount} Förderspieler ab Stärke ${terms.minStrength.toFixed(1)}, ${terms.years} ${terms.years === 1 ? 'Saison' : 'Saisons'}, Eiszeit: ${ICE_LABEL[terms.ice]}.`, 'youth.big'));
         break;
@@ -277,16 +277,16 @@ export const recallFreeUntil = (world: World, homeId: string, partnerId: string)
 };
 /** Ein Pflichtspieler (junger deutscher Feldspieler) des Stammvereins fällt lange aus */
 export function longOutYoung(world: World, homeId: string, date = world.date): boolean {
-  const nation = homeNation(world, homeId), until = addDays(date, K18.COOP_LONG_OUT_DAYS);
+  const nation = homeNation(world, homeId), until = addDays(date, YOUNG.COOP_LONG_OUT_DAYS);
   return !!rulesOfFor(world, homeId, world.season).young && squadOf(world, homeId).some((p) => p.position !== 'G' && p.nationalities.includes(nation)
-    && seasonAge(p, world.season) <= K18.AGE_U23 && !!p.injury && p.injury.out >= until);
+    && seasonAge(p, world.season) <= YOUNG.AGE_U23 && !!p.injury && p.injury.out >= until);
 }
 
 /** Warum ein Rückruf jetzt nicht geht (null = möglich) */
 export function recallProblem(world: World, p: Player, date = world.date): string | null {
   if (!p.loan || !p.contract) return 'Kein Förderspieler';
   if (p.loan.recallOn) return 'Rückruf läuft schon';
-  if (addDays(p.loan.since, K18.COOP_RECALL_LOCK) > date) return `Rückruf frühestens ${K18.COOP_RECALL_LOCK} Tage nach der Abgabe`;
+  if (addDays(p.loan.since, YOUNG.COOP_RECALL_LOCK) > date) return `Rückruf frühestens ${YOUNG.COOP_RECALL_LOCK} Tage nach der Abgabe`;
   if (date > recallFreeUntil(world, p.contract.clubId, p.loan.clubId) && !longOutYoung(world, p.contract.clubId, date)) return 'Nach Beginn der Playoffs nur, wenn ein Pflichtspieler lange ausfällt';
   return null;
 }
@@ -297,7 +297,7 @@ export function loanProblem(world: World, clubId: string, p: Player): string | n
   if (!coop) return 'Keine Kooperation in dieser Saison';
   if (!loanEligible(world, p, clubId)) return 'Förderlizenz nur für deutsche U23 mit Vertrag';
   if (p.loan) return 'Spielt schon beim Partner';
-  if (loanedOut(world, clubId).length >= K18.COOP_MAX) return `Höchstens ${K18.COOP_MAX} Förderspieler`;
+  if (loanedOut(world, clubId).length >= YOUNG.COOP_MAX) return `Höchstens ${YOUNG.COOP_MAX} Förderspieler`;
   if (disp(p) < coop.minStrength) return `Zugesagt sind Spieler ab Stärke ${coop.minStrength.toFixed(1)}`;
   if (world.date > recallFreeUntil(world, clubId, coop.partnerId)) return 'Nach Beginn der Playoffs keine Abgabe mehr';
   return null;
@@ -325,11 +325,11 @@ export function recallLoan(world: World, clubId: string, playerId: string): { wo
   if (!p || !contractedTo(p, clubId)) return { world, error: 'Spieler nicht gefunden' };
   const bad = recallProblem(world, p);
   if (bad) return { world, error: bad };
-  const on = addDays(world.date, K18.COOP_RECALL_NOTICE);
+  const on = addDays(world.date, YOUNG.COOP_RECALL_NOTICE);
   let w = updatePlayer(world, p.id, (x) => ({ ...x, loan: { ...x.loan!, recallOn: on } }));
   w = updateClub(w, clubId, (c) => (c.coop ? { ...c, coop: { ...c.coop, recalls: [...(c.coop.recalls ?? []), world.date] } } : c));
-  if (isHuman(clubOf(w, p.loan!.clubId))) w = addNews(w, myNews(w.date, `Rückruf: ${name(p)} kehrt in ${K18.COOP_RECALL_NOTICE} Tagen zu ${clubOf(w, clubId)!.name} zurück.`, 'youth'));
-  return { world: w, reply: `${name(p)} kommt in ${K18.COOP_RECALL_NOTICE} Tagen zurück.` };
+  if (isHuman(clubOf(w, p.loan!.clubId))) w = addNews(w, myNews(w.date, `Rückruf: ${name(p)} kehrt in ${YOUNG.COOP_RECALL_NOTICE} Tagen zu ${clubOf(w, clubId)!.name} zurück.`, 'youth'));
+  return { world: w, reply: `${name(p)} kommt in ${YOUNG.COOP_RECALL_NOTICE} Tagen zurück.` };
 }
 
 function endLoan(world: World, p: Player): World {
@@ -356,7 +356,7 @@ export function aiAssignLoans(world: World): World {
     const coop = coopDown(w, c.id);
     if (!coop || isHuman(c)) continue;
     const cand = loanCandidates(w, c.id, levelOfClub(w, coop.partnerId)).filter((p) => disp(p) >= coop.minStrength);
-    for (const p of cand.slice(0, K18.COOP_MAX)) {
+    for (const p of cand.slice(0, YOUNG.COOP_MAX)) {
       // B-12: ein KI-Partner nimmt nicht über die Obergrenze der Positionsgruppe auf (Förderspieler zählen beim Einsatzverein)
       const partner = clubOf(w, coop.partnerId)!;
       if (!isHuman(partner) && groupRoom(posGroup(p.position) as 'F' | 'D' | 'G', squadOf(w, partner.id).filter((x) => posGroup(x.position) === posGroup(p.position)).length) <= 0) { probe({ kind: 'loan', club: c.id, option: `Liga ${levelOfClub(w, c.id)}→${levelOfClub(w, coop.partnerId)}`, chosen: false, reason: 'Gruppe beim Partner voll', ref: p.id }); continue; } const r = sendOnLoan(w, c.id, p.id); probe({ kind: 'loan', club: c.id, option: `Liga ${levelOfClub(w, c.id)}→${levelOfClub(w, coop.partnerId)}`, chosen: !r.error, reason: r.error, ref: p.id }); w = r.world; }
@@ -393,14 +393,14 @@ function checkIce(world: World): World {
     const coop = coopDown(w, p.contract?.clubId ?? '');
     const avail = p.loan!.avail ?? 0, gp = p.loan!.gp ?? 0, toi = p.loan!.toi ?? 0;
     w = updatePlayer(w, p.id, (x) => ({ ...x, loan: { ...x.loan!, avail: 0, gp: 0, toi: 0 } }));
-    if (!coop || coop.ice === 'none' || avail < K18.COOP_ICE_MIN_GAMES) continue;
-    const need = K18.COOP_ICE[coop.ice];
+    if (!coop || coop.ice === 'none' || avail < YOUNG.COOP_ICE_MIN_GAMES) continue;
+    const need = YOUNG.COOP_ICE[coop.ice];
     if (gp / avail >= need.share && (gp ? toi / 60 / gp : 0) >= need.minutes) continue;
-    w = updatePlayer(w, p.id, (x) => ({ ...x, condition: { ...x.condition, morale: Math.max(0, x.condition.morale - K18.COOP_BREAK_MORALE) } }));
+    w = updatePlayer(w, p.id, (x) => ({ ...x, condition: { ...x.condition, morale: Math.max(0, x.condition.morale - YOUNG.COOP_BREAK_MORALE) } }));
     w = updateClub(w, p.contract!.clubId, (c) => ({ ...c, coop: { ...c.coop!, strikes: c.coop!.strikes + 1 } }));
     const up = clubOf(w, p.contract!.clubId)!, down = clubOf(w, coop.partnerId)!;
     const strikes = up.coop!.strikes;
-    const text = `Eiszeit-Zusage gebrochen: ${name(p)} kam bei ${down.name} im letzten Monat zu selten oder zu kurz zum Einsatz (${gp} von ${avail} Spielen).${strikes >= K18.COOP_BREAK_MAX ? ' Die Kooperation endet zum Saisonwechsel.' : ''}`;
+    const text = `Eiszeit-Zusage gebrochen: ${name(p)} kam bei ${down.name} im letzten Monat zu selten oder zu kurz zum Einsatz (${gp} von ${avail} Spielen).${strikes >= YOUNG.COOP_BREAK_MAX ? ' Die Kooperation endet zum Saisonwechsel.' : ''}`;
     for (const c of [up, down]) if (isHuman(c)) w = addNews(w, myNews(w.date, text, 'youth'));
   }
   return w;
@@ -468,7 +468,7 @@ export function coopSeasonChange(world: World, oldSeason: number): World {
       : coop.untilSeason < w.season ? 'die Laufzeit ist vorbei'
       : !(gap === 1 || gap === 2) || !w.leagues.some((l) => l.playable && l.level === levelOfClub(w, partner.id)) ? 'die Ligen passen nach Auf- und Abstieg nicht mehr'
       : ranOld && coop.sentIds.length < coop.minCount ? `es wurden nur ${coop.sentIds.length} von ${coop.minCount} zugesagten Förderspielern geschickt`
-      : ranOld && coop.strikes >= K18.COOP_BREAK_MAX ? 'die Eiszeit-Zusage wurde zu oft gebrochen'
+      : ranOld && coop.strikes >= YOUNG.COOP_BREAK_MAX ? 'die Eiszeit-Zusage wurde zu oft gebrochen'
       : null;
     if (reason) {
       w = updateClub(w, c.id, (x) => { const { coop: _c, ...rest } = x; return rest as Club; });

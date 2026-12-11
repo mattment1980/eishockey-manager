@@ -2,7 +2,7 @@
 import { describe, expect, it, afterEach } from 'vitest';
 import {
   ageClass, youngClass, checkDressed, checkPlan, planCheck, autoMatchplan, lineupOptions, rulesOf, levelOfClub, matchInputFor, youngRuleFor,
-  isFillTemp, isTemp, belowYouthLicence, threeLinesCost, ruleStrength, teamStrength, simulateMatch, updateClub, rosterOf, K18, seasonAge, dropsOutNext,
+  isFillTemp, isTemp, belowYouthLicence, threeLinesCost, ruleStrength, teamStrength, simulateMatch, updateClub, rosterOf, YOUNG, seasonAge, dropsOutNext,
 } from '@ehm/core';
 import type { Player, World } from '@ehm/schema';
 import { generateWorld, LAB } from '@ehm/data';
@@ -33,10 +33,10 @@ describe('Jahrgang (1e) und Klassen', () => {
     expect(youngClass(born(2006, { nationalities: ['CA', 'DE'] }), 2026, 'DE')).toBe('u21');
   });
   it('Kennzeichen „fällt nächste Saison raus“', () => {
-    expect(dropsOutNext(born(2004), 2026, 'DE', K18.SLOTS[2])).toBe(true);
-    expect(dropsOutNext(born(2004), 2026, 'DE', K18.SLOTS[1])).toBe(false); // wird U24, ein Platz bleibt
-    expect(dropsOutNext(born(2003), 2026, 'DE', K18.SLOTS[1])).toBe(true);
-    expect(dropsOutNext(born(2006), 2026, 'DE', K18.SLOTS[2])).toBe(false);
+    expect(dropsOutNext(born(2004), 2026, 'DE', YOUNG.SLOTS[2])).toBe(true);
+    expect(dropsOutNext(born(2004), 2026, 'DE', YOUNG.SLOTS[1])).toBe(false); // wird U24, ein Platz bleibt
+    expect(dropsOutNext(born(2003), 2026, 'DE', YOUNG.SLOTS[1])).toBe(true);
+    expect(dropsOutNext(born(2006), 2026, 'DE', YOUNG.SLOTS[2])).toBe(false);
   });
 });
 
@@ -44,27 +44,27 @@ describe('gemeinsame Prüfung (1a, 1b, 1l)', () => {
   const ctx = { season: 2026, nation: 'DE' };
   const old = (n: number) => Array.from({ length: n }, () => born(1996));
   it('Liga 1: 3 Plätze, einer darf ein U24 sein', () => {
-    const r1 = { importSlotsGame: 9, young: K18.SLOTS[1] };
+    const r1 = { importSlotsGame: 9, young: YOUNG.SLOTS[1] };
     expect(checkDressed([...old(15), born(2004), born(2005), born(2003)], [], r1, ctx).missing).toBe(0);
     expect(checkDressed([...old(15), born(2004), born(2003), born(2003)], [], r1, ctx).missing).toBe(1);
     expect(checkDressed([...old(16), born(2004), born(2005)], [], r1, ctx).missing).toBe(1);
     expect(checkDressed(old(18), [], r1, ctx).missing).toBe(3);
   });
   it('Liga 2: 3 U23, davon 2 U21, kein U24-Platz', () => {
-    const r2 = { importSlotsGame: 4, young: K18.SLOTS[2] };
+    const r2 = { importSlotsGame: 4, young: YOUNG.SLOTS[2] };
     expect(checkDressed([...old(15), born(2004), born(2006), born(2007)], [], r2, ctx).missing).toBe(0);
     expect(checkDressed([...old(15), born(2004), born(2005), born(2006)], [], r2, ctx).missing).toBe(1);
     expect(checkDressed([...old(15), born(2003), born(2006), born(2007)], [], r2, ctx).missing).toBe(1);
   });
   it('15 Feldspieler (drei Reihen) erfüllen die Regel immer; Ausländer werden mitgeprüft', () => {
-    const r1 = { importSlotsGame: 2, young: K18.SLOTS[1] };
+    const r1 = { importSlotsGame: 2, young: YOUNG.SLOTS[1] };
     const c = checkDressed([...old(12), born(1996, { nationalities: ['CA'] }), born(1996, { nationalities: ['CA'] }), born(1996, { nationalities: ['US'] })], [], r1, ctx);
     expect(c.missing).toBe(0);
     expect(c.importsOver).toBe(1);
     expect(c.ok).toBe(false);
   });
   it('wer nicht zählt (Personalnot, Hochgezogene unter der Schwelle), füllt keinen Pflichtplatz', () => {
-    const r2 = { importSlotsGame: 4, young: K18.SLOTS[2] };
+    const r2 = { importSlotsGame: 4, young: YOUNG.SLOTS[2] };
     const y = [born(2006), born(2007), born(2005)];
     expect(checkDressed([...old(15), ...y], [], r2, { ...ctx, noCount: new Set([y[0].id]) }).missing).toBe(1);
   });
@@ -124,7 +124,7 @@ describe('Aufstellung und Spieltag', () => {
     expect(t.plan.forwardShares[3]).toBe(0);
     expect(t.plan.forwardLines[3]).toEqual(t.plan.forwardLines[0]);
     // drei Reihen kosten in der Bewertung den Abschlag (1m)
-    expect(threeLinesCost(t.plan, 1)).toBeCloseTo(K18.LINE_COST[1]);
+    expect(threeLinesCost(t.plan, 1)).toBeCloseTo(YOUNG.LINE_COST[1]);
     const club = w.clubs.find((c) => c.id === c0.id)!;
     const byId = new Map(rosterOf(w, c0.id).map((p) => [p.id, p]));
     expect(ruleStrength(w, c0.id, club.matchplan!)).toBeLessThan(teamStrength(t.plan, byId));

@@ -15,7 +15,7 @@ import type { Club, Player, World } from '@ehm/schema';
 import { generateWorld } from '@ehm/data';
 import {
   horizonValue, marketSalary, feeFor, payFactorOf, overall, seasonAge, levelOfClub, squadOf, contractSquadOf, rulesOfFor, youngNeed, fillsNeed,
-  countingShare, slotValue, slotAlternative, fourthLineLevel, playerIndex, K18, academyYield, aiVenueWishes, revenueOf, Rng, aiBusinessChoice,
+  countingShare, slotValue, slotAlternative, fourthLineLevel, playerIndex, YOUNG, academyYield, aiVenueWishes, revenueOf, Rng, aiBusinessChoice,
   autoMatchplan, lineupOptions, teamStrength, fillStrength, checkPlan, ruleContext, slotRating, homeNation, isHuman, meetsStandard,
   loanCandidates, coopDown, standardLevelOf,
 } from '@ehm/core';
@@ -74,7 +74,7 @@ for (const st of stills) {
         const sv = rule ? slotValue(w, club, lv, byId) : 0;
         yv[lv].push(sv * 4000 * pay);
         const items = cand.map((p) => {
-          const net = horizonValue(w, club.id, p, overall(p), 1) - (marketSalary(w, p) + feeFor(w, p, club.id, forSeason) / K18.FEE_SPREAD_YEARS) / (4000 * pay);
+          const net = horizonValue(w, club.id, p, overall(p), 1) - (marketSalary(w, p) + feeFor(w, p, club.id, forSeason) / YOUNG.FEE_SPREAD_YEARS) / (4000 * pay);
           const yb = rule && sv > 0 && fillsNeed(p, needAll, forSeason, nation) ? sv * countingShare(p, 2, forSeason, nation, rule) : 0;
           return { p, x: disp(overall(p)), net, netY: net + yb, sal: marketSalary(w, p), young: yb > 0 };
         });
@@ -172,7 +172,7 @@ for (const st of stills) {
           const own = contractSquadOf(w, c.id).filter((p) => p.youthClub === c.id && p.position !== 'G' && fillsNeed(p, need, forSeason, nation));
           pw = Math.min(own.length, need.open) * sv * 4000 * payFactorOf(w, c.id);
         }
-        const slv = standardLevelOf(w, c); const pen = slv !== null && meetsStandard(w, c) ? K18.STANDARD_PENALTY[slv] ?? 0 : 0;
+        const slv = standardLevelOf(w, c); const pen = slv !== null && meetsStandard(w, c) ? YOUNG.STANDARD_PENALTY[slv] ?? 0 : 0;
         ys.push({ cost: y.cost, sal: y.salary, loans: y.loans, fees: y.fees, tot: y.total, pw, pen, hg: y.homegrown });
       }
     }
@@ -235,7 +235,7 @@ for (const st of stills) {
       // D: drei Reihen
       const sh = A.forwardShares.slice(0, 3), tot = sh.reduce((a, b) => a + b, 0);
       const D = { ...A, forwardLines: A.forwardLines.slice(0, 3), forwardShares: sh.map((x) => x / tot) };
-      const sD = disp(teamStrength(D as typeof A, byId)) - (K18.LINE_COST[lv] ?? 0);
+      const sD = disp(teamStrength(D as typeof A, byId)) - (YOUNG.LINE_COST[lv] ?? 0);
       const g = (agg[lv] ??= { n: 0, missA: [], dB: [], dC: [], dD: [], order: {} });
       g.n++; g.missA.push(missA);
       if (missA > 0) {

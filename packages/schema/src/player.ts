@@ -76,7 +76,7 @@ export const LoanSchema = z.object({
   clubId: z.string(),
   /** Tag der Abgabe (Sperrfrist für den Rückruf zählt ab hier) */
   since: z.string(),
-  /** O-40 (b): Gehaltsanteil des Partners (Hälfte, umgerechnet auf sein Gehaltsniveau); fehlt = `K18.COOP_SALARY_SHARE` */
+  /** O-40 (b): Gehaltsanteil des Partners (Hälfte, umgerechnet auf sein Gehaltsniveau); fehlt = `YOUNG.COOP_SALARY_SHARE` */
   share: z.number().optional(),
   /** Rückruf angekündigt: an diesem Tag kehrt der Spieler zum Stammverein zurück */
   recallOn: z.string().optional(),

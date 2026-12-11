@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   horizonValue, marketSalary, offerUtility, standardTerms, feeAmount, fillStrength, academyYield, coopValueForPartner, youngNeed, fillsNeed,
-  slotValue, standardPenalty, meetsStandard, levelOfClub, contractSquadOf, overall, toDisplay, seasonAge, homeNation, rulesOf, K18, clubOf,
+  slotValue, standardPenalty, meetsStandard, levelOfClub, contractSquadOf, overall, toDisplay, seasonAge, homeNation, rulesOf, YOUNG, clubOf,
 } from '@ehm/core';
 import type { Club, Player, World } from '@ehm/schema';
 import { generateWorld } from '@ehm/data';
@@ -125,6 +125,6 @@ describe('Vereine mit Kooperation: Wert gegen den eigenen Partner', () => {
   it('KI-Partner sagt in der Startwelt nur zu, wenn der Wert nicht negativ ist (Gegenprobe)', () => {
     const c: Club | undefined = clubOf(start, playing(start)[0].id);
     expect(c).toBeDefined();
-    expect(K18.COOP_SALARY_SHARE).toBeGreaterThan(0);
+    expect(YOUNG.COOP_SALARY_SHARE).toBeGreaterThan(0);
   });
 });

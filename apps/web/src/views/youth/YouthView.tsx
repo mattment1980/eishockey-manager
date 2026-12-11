@@ -274,7 +274,7 @@ function Academy({ go }: { go: (t: Tab) => void }) {
   const leagueLevel = leagueOfClub(world, club.id).level;
   const stdItems = stdLevel !== null ? standardItems(world, club, stdLevel) : [];
   const stdOk = stdItems.every((x) => x.ok);
-  const nextItems = standardGraceRunning(club, world.season) && CONFIG.K18.STANDARD_TABLE[leagueLevel] ? standardItems(world, club, leagueLevel) : [];
+  const nextItems = standardGraceRunning(club, world.season) && CONFIG.YOUNG.STANDARD_TABLE[leagueLevel] ? standardItems(world, club, leagueLevel) : [];
   const young = rulesOf(world, club.id).young;
   const fill = toDisplay1(fillStrength(world, club).skater);
   return (

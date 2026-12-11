@@ -10,7 +10,7 @@ import { GOALIE_ATTRIBUTES, SKATER_ATTRIBUTES } from '@ehm/schema';
 import { hash01 } from './calendar.ts';
 import { isAvailable } from './injuries.ts';
 import { SHORTAGE } from './config/season.ts';
-import { K18 } from './config/k18.ts';
+import { YOUNG } from './config/young.ts';
 import { checkDressed, type CheckContext, type CheckRules } from './u23.ts';
 import { repairYoung, sanitizePlan, type SlotLines } from './lineup.ts';
 import { slotRating as slotValue } from './ratings.ts';
@@ -43,7 +43,7 @@ function makeTemp(template: Player, club: Club, fixture: Fixture, k: number, pos
   const [lo, hi] = SHORTAGE.TEMP_STRENGTH;
   // K-18 1i/N2: Stärke aus der U20 der eigenen Akademie (± Streuung je Spiel) statt nach Haushaltslage
   const v = strength
-    ? Math.max(10, Math.round((pos === 'G' ? strength.goalie : strength.skater) + (hash01(`${key}:st`) - 0.5) * 2 * K18.FILL_SPREAD))
+    ? Math.max(10, Math.round((pos === 'G' ? strength.goalie : strength.skater) + (hash01(`${key}:st`) - 0.5) * 2 * YOUNG.FILL_SPREAD))
     : Math.round((lo + hash01(`${key}:st`) * (hi - lo)) * 10);
   const flat = <K extends string>(keys: readonly K[], x: number) => Object.fromEntries(keys.map((a) => [a, x])) as Record<K, number>;
   const g = pos === 'G';
@@ -137,7 +137,7 @@ export interface YoungFill {
 /**
  * U23/U21-Regel für ein Spiel durchsetzen (1g–1j-2, 1l), nach Ausfall-Ersatz und Personalnot. Reihenfolge der Pflichtplätze:
  * (1) eigene junge Deutsche mit Vertrag, (2) Hochgezogene – beide über den günstigsten Tausch mit der Bank –, (3) Platzhalter
- * aus der eigenen Akademie (nur mit `fill`, höchstens `K18.FILL_MAX`, nur so viele wie danach offen sind). Wer auffüllen kann,
+ * aus der eigenen Akademie (nur mit `fill`, höchstens `YOUNG.FILL_MAX`, nur so viele wie danach offen sind). Wer auffüllen kann,
  * muss auffüllen. Bleibt ein Pflichtplatz leer, wird mit drei Sturmreihen gespielt („Reihe ohne Eiszeit“: 4. Reihe = Kopie der
  * ersten, Anteil 0) – gesperrt wird nie.
  * `players` = Kader plus Ersatzleute der Personalnot; `noCount` = wer nicht für die Pflicht zählt (Personalnot, Hochgezogene
@@ -180,7 +180,7 @@ export function applyYoungRule(plan: Matchplan, players: Player[], club: Club, f
   miss = repairYoung(sl, bench, shares, missing, false);
   // (3) Platzhalter aus der eigenen Akademie für die schwächsten Älteren (nach Eiszeit gewichtet)
   const temps: Player[] = [];
-  if (miss > 0 && fill && miss <= K18.FILL_MAX) {
+  if (miss > 0 && fill && miss <= YOUNG.FILL_MAX) {
     const base = template ?? players.find((p) => p.position !== 'G') ?? players[0];
     const birthYear = ctx.season - 18;
     const keys = ['LW', 'C', 'RW', 'LD', 'RD'] as const;

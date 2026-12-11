@@ -1,6 +1,6 @@
 /** Personalnot (S-16): drei Sturmreihen, dann Nachwuchs-Platzhalter je Spiel (nie im Kader, ohne Statistik) */
 import { describe, expect, it } from 'vitest';
-import { applyShortage, isTemp, matchInputFor, playDay, simulateMatch, SHORTAGE, overall, toDisplay, prepareMatchday, K18, fillStrength } from '@ehm/core';
+import { applyShortage, isTemp, matchInputFor, playDay, simulateMatch, SHORTAGE, overall, toDisplay, prepareMatchday, YOUNG, fillStrength } from '@ehm/core';
 import type { Injury, World } from '@ehm/schema';
 import { human60 } from './fixtures.ts';
 
@@ -47,7 +47,7 @@ describe('Personalnot (S-16)', () => {
     expect(temps.length).toBe(15 - 6 + 2);
     // Stärke aus der U20 der eigenen Akademie ± Streuung (K-18 1i/N2)
     const fs = fillStrength(w, w.clubs.find((c) => c.id === clubId)!);
-    for (const p of temps.filter((x) => isTemp(x.id))) expect(Math.abs(overall(p) - (p.position === 'G' ? fs.goalie : fs.skater))).toBeLessThanOrEqual(K18.FILL_SPREAD + 1);
+    for (const p of temps.filter((x) => isTemp(x.id))) expect(Math.abs(overall(p) - (p.position === 'G' ? fs.goalie : fs.skater))).toBeLessThanOrEqual(YOUNG.FILL_SPREAD + 1);
     expect(temps.some((p) => p.id === t.plan.goalies[0])).toBe(true);
     const after = playDay(w).world;
     expect(after.players.some((p) => isTemp(p.id))).toBe(false);

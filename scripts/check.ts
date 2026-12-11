@@ -8,7 +8,7 @@
  *       Typecheck → alle Tests → Fingerabdruck (2 Läufe) ‖ Kennzahlen, parallel.
  *       --umbau: Fingerabdruck muss gleich der gespeicherten Basis sein (reiner Umbau), sonst Fehler.
  *
- *   pnpm check:full --k18-aus       wie --umbau, aber mit Hauptschalter K-18 aus (`K18.ON = false`) gegen die Fallback-Basis
+ *   pnpm check:full --k18-aus       wie --umbau, aber mit Hauptschalter K-18 aus (`YOUNG.ON = false`) gegen die Fallback-Basis
  *       `scripts/fingerprint-basis-vor-k18.txt` – Nachweis, dass abgeschaltet das Verhalten von vor K-18 herauskommt.
  *
  *   pnpm check:full --k18-stufe1    wie --umbau, aber mit allen Schaltern der Stufe 2 aus (COOP, FEE, YIELD_UP, YIELD_DOWN, Strafe 0) gegen
@@ -99,8 +99,8 @@ if (mode === 'params') {
   if (k18Off && save) { console.log('--k18-aus und --save schließen sich aus.'); process.exit(1); }
   // Schemaversion der Fallback-Basis (vor K-18: 32) – der Spielstand trägt seit K-18 die 33, das Verhalten muss gleich sein
   // Stufe 1 trug Schemaversion 33; ihre Strafe unter dem Mindeststandard war 0
-  const STAGE1 = { 'K18.COOP': false, 'K18.FEE': false, 'K18.YIELD_UP': false, 'K18.YIELD_DOWN': false, 'K18.STANDARD_PENALTY.1': 0, 'K18.STANDARD_PENALTY.2': 0 };
-  const fpEnv = k18Off ? `EHM_PARAMS='{"K18.ON":false}' EHM_FP_SCHEMA=32 ` : stage1 ? `EHM_PARAMS='${JSON.stringify(STAGE1)}' EHM_FP_SCHEMA=33 ` : '';
+  const STAGE1 = { 'YOUNG.COOP': false, 'YOUNG.FEE': false, 'YOUNG.YIELD_UP': false, 'YOUNG.YIELD_DOWN': false, 'YOUNG.STANDARD_PENALTY.1': 0, 'YOUNG.STANDARD_PENALTY.2': 0 };
+  const fpEnv = k18Off ? `EHM_PARAMS='{"YOUNG.ON":false}' EHM_FP_SCHEMA=32 ` : stage1 ? `EHM_PARAMS='${JSON.stringify(STAGE1)}' EHM_FP_SCHEMA=33 ` : '';
   const fpBase = k18Off ? new URL('./fingerprint-basis-vor-k18.txt', import.meta.url) : stage1 ? new URL('./fingerprint-basis-k18-stufe1.txt', import.meta.url) : FP_BASE;
   run('Typecheck', 'pnpm -s typecheck');
   run('Alle Tests', 'pnpm -s test');

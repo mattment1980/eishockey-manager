@@ -10,7 +10,7 @@ import { ACADEMY as A } from './config/youth.ts';
 import { YOUTH_FUND as YF } from './config/youthFund.ts';
 import { contractSquadOf } from './update.ts';
 import { homeNation, levelOfClub } from './leagues.ts';
-import { K18 } from './config/k18.ts';
+import { YOUNG } from './config/young.ts';
 
 const HOUSING = HousingSchema.options;
 const EQUIP = ['basic', 'good', 'top'] as const;
@@ -27,7 +27,7 @@ const maxCost = () => setupCost(3, A.CENTER_COST.length - 1, HOUSING.length - 1,
 
 /** Laufende Kosten des Mindeststandards einer Ligaebene (K-18 1k; ohne Standard: Mindestausbau) */
 function standardCost(level: number): number {
-  const t = K18.STANDARD_TABLE[level];
+  const t = YOUNG.STANDARD_TABLE[level];
   if (!t) return minCost();
   return setupCost(1, t.center, HOUSING.indexOf(t.housing), 0, Math.ceil(helpersFor(1) * t.helpers), 3, 3);
 }

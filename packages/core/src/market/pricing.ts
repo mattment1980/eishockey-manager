@@ -8,7 +8,7 @@
  * Stellschrauben: config/market.ts SALARY_MARKET.
  */
 import { marketAge } from '../u23.ts';
-import { K18 } from '../config/k18.ts';
+import { YOUNG } from '../config/young.ts';
 import type { Player, World } from '@ehm/schema';
 import { SALARY_MARKET as SM } from '../config/market.ts';
 
@@ -34,7 +34,7 @@ export function initSalaryPrices(world: World): World {
   // Verhältnis tatsächlicher Verträge zur Tabelle (Startwelt ist in die Gehaltsrahmen eingepasst)
   // B-14: Zuschlag junger Spieler wie im Marktpreis (Vorschuss auf das Potenzial), hier mit der Tabelle als Segmentpreis
   const young = (p: Player) => {
-    if (marketAge(p.birthDate, world.date) > K18.AGE_U23) return 1;
+    if (marketAge(p.birthDate, world.date) > YOUNG.AGE_U23) return 1;
     const age = marketAge(p.birthDate, world.date), q = toDisplay(overall(p));
     const seg = tablePrice(world, q, false, age);
     return youngPrice(seg, tablePrice(world, Math.max(q, toDisplay(p.hidden.potential)), false, age)) / seg;
@@ -131,7 +131,7 @@ export function salaryMarketMonth(world: World): World {
     if (withOffer.has(p.id)) { if (cur < 1) asking[p.id] = cur; continue; }
     const ref = marketPrice(w, p);
     const floor = Math.min(1, Math.max(SM.FLOOR, isImportDE(p) ? abroadPrice(w, toDisplay(overall(p))) / Math.max(1, ref) : 0));
-    if (cur <= floor + 1e-9 && marketAge(p.birthDate, w.date) >= K18.LEAVE_AGE && !lined.has(p.id)) { gone.add(p.id); continue; }
+    if (cur <= floor + 1e-9 && marketAge(p.birthDate, w.date) >= YOUNG.LEAVE_AGE && !lined.has(p.id)) { gone.add(p.id); continue; }
     const low = lowEnd[group(p.position)];
     const drop = low !== undefined && toDisplay(overall(p)) < low ? SM.EARLY_EXIT_DROP : SM.ASK_DROP;
     asking[p.id] = Math.round(Math.max(floor, cur - drop) * 1000) / 1000;

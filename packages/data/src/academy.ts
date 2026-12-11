@@ -7,7 +7,7 @@ import { policyOf, clubOf, boardCharacter, academyYield, contractedTo, probe, PR
 import type { Club, News, Player, Position, TeamStrength, TraitId, World, YouthTeam } from '@ehm/schema';
 import { HousingSchema } from '@ehm/schema';
 import {
-  nextLeagueOf, K18, belowYouthLicence, standardLevelOf, meetsStandard, standardItems, leagueOfClub, reopenAcademy,
+  nextLeagueOf, YOUNG, belowYouthLicence, standardLevelOf, meetsStandard, standardItems, leagueOfClub, reopenAcademy,
   Rng, CONFIG, ACADEMY as A, YOUTH, isHuman, academyCost, youthTarget, youthMinimum, youthBelowMinimum, revenueOf, fmtK, poolPerYear, talentIndex, exceptionalChance, teamDevFactor, academyIndices,
   youthPlayers, youthAge, dropoutChance, updateReputation, buildYouthLeagues, seedTiers, signYouth, aiYouthDecisions, overall, addNews,
   helpersNeeded, staffQualityFor, POACH, coachOf, YOUTH_TRAITS, levelOfClub, YOUTH_FOCUS as FOCUS, focusBlend, u15Bonus, basisYear, initBasis, ensureBasisLeagues, talentStars, rulesOf, rosterCount, nextBuild, orderBuild, TEAM_LABEL, finishBuilds, expireTempUps,
@@ -91,7 +91,7 @@ export function ensureHumanYouth(world: World, clubId: string): World {
     staff = [...staff, makeStaffMember(gen, 'youthCoach', clubId, staffQualityFor(club), world.season + 1)];
   }
   // K-18 6b: Der Start erfüllt den Mindeststandard der Liga – in Liga 1/2 so viele Nachwuchstrainer, wie die Auflage verlangt (U20 und U17)
-  const stdCoaches = K18.STANDARD_TABLE[leagueOfClub(world, clubId).level]?.coaches ?? 0;
+  const stdCoaches = YOUNG.STANDARD_TABLE[leagueOfClub(world, clubId).level]?.coaches ?? 0;
   for (let n = staff.filter((s) => contractedTo(s, clubId) && s.role === 'youthCoach').length; n < stdCoaches; n++) {
     staff = [...staff, makeStaffMember(gen, 'youthCoach', clubId, staffQualityFor(club), world.season + 1)];
   }
@@ -199,7 +199,7 @@ function trimToTarget(club: Club, season: number): Club {
 
 /** K-18 1k: Untergrenze beim Abbau – was vorher den Mindeststandard erfüllte, fällt nicht darunter */
 function keepStandard(before: Club, after: Club, level: number): Club {
-  const t = K18.STANDARD_TABLE[level];
+  const t = YOUNG.STANDARD_TABLE[level];
   if (!t) return after;
   const need = Math.ceil(helpersNeeded(after) * t.helpers);
   const hNeed = HOUSING.indexOf(t.housing);
@@ -216,7 +216,7 @@ function keepStandard(before: Club, after: Club, level: number): Club {
  * `instant` (Startwelt): alles steht sofort, Bauten gelten als abbezahlt.
  */
 function raiseToStandard(world: World, club: Club, level: number, instant = false): Club {
-  const t = K18.STANDARD_TABLE[level];
+  const t = YOUNG.STANDARD_TABLE[level];
   if (!t) return club;
   let c = club;
   const need = Math.ceil(helpersNeeded(c) * t.helpers);
@@ -476,7 +476,7 @@ function aiAcademy(world: World, club: Club, season: number, rng: Rng): World {
   // K-18 1k: Mindeststandard der Liga als Lizenzauflage – die KI fällt beim Abbau nicht darunter (erst ab Eskalationsstufe
   // STANDARD_AI_BELOW_STAGE) und rüstet fehlende Teile nach (Aufsteiger: schon im Fristjahr, das Leistungszentrum braucht einen Bau)
   const stdLv = nextLeagueOf(world, c.id).level;
-  if (K18.STANDARD_TABLE[stdLv] && policyOf(c).youth !== 'min' && policyOf(c).youth !== 'standard' && (c.lead ? c.lead.stage < K18.STANDARD_AI_BELOW_STAGE : c.finances.balance >= 0)) {
+  if (YOUNG.STANDARD_TABLE[stdLv] && policyOf(c).youth !== 'min' && policyOf(c).youth !== 'standard' && (c.lead ? c.lead.stage < YOUNG.STANDARD_AI_BELOW_STAGE : c.finances.balance >= 0)) {
     c = raiseToStandard(world, keepStandard(before, c, stdLv), stdLv);
   }
   if (PROBE.on) {

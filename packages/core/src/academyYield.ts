@@ -13,7 +13,7 @@
  * kommt erst 3–5 Jahre später (Jahrgang → Übernahme → Kader). Die Rechnung nimmt den heutigen Ertrag als Maßstab für den nächsten Schritt.
  */
 import type { Club, World } from '@ehm/schema';
-import { K18 } from './config/k18.ts';
+import { YOUNG } from './config/young.ts';
 import { levelOfClub } from './leagues.ts';
 import { standardPenalty } from './youthStandard.ts';
 import { contractSquadOf } from './update.ts';
@@ -29,13 +29,13 @@ export function academyYield(world: World, club: Club): AcademyYield {
   let salary = 0, loans = 0, fees = 0;
   for (const p of own) {
     salary += Math.max(0, marketSalary(world, p) - p.contract!.salary);
-    if (p.loan) loans += p.contract!.salary * K18.COOP_SALARY_SHARE;
-    if (!p.feePaid && p.contract!.untilSeason <= world.season && seasonAge(p, world.season + 1) <= K18.AGE_U23) fees += feeAmount(p, world.season + 1, 2) * K18.YIELD_FEE_CHANCE;
+    if (p.loan) loans += p.contract!.salary * YOUNG.COOP_SALARY_SHARE;
+    if (!p.feePaid && p.contract!.untilSeason <= world.season && seasonAge(p, world.season + 1) <= YOUNG.AGE_U23) fees += feeAmount(p, world.season + 1, 2) * YOUNG.YIELD_FEE_CHANCE;
   }
   const cost = academyCost(club, world.season).total;
   const fund = club.youthFund?.starPart ?? 0;
   const lv = levelOfClub(world, club.id);
-  const penalty = standardPenalty(world, club) === 0 ? K18.STANDARD_PENALTY[lv] ?? 0 : 0;
+  const penalty = standardPenalty(world, club) === 0 ? YOUNG.STANDARD_PENALTY[lv] ?? 0 : 0;
   const total = Math.round(salary + loans + fees + fund + penalty);
   return { salary: Math.round(salary), loans: Math.round(loans), fees: Math.round(fees), fund: Math.round(fund), penalty, total, cost, ratio: cost > 0 ? total / cost : 0, homegrown: own.length };
 }

@@ -136,7 +136,7 @@ export const TRANSFER_WINDOW = { PLANNING_MONTH: 11 };
 export const SALARY_MARKET = {
   /** Breite eines Stärkebandes (Anzeige) und Grenzen der Segmente */
   BAND: 0.5, MIN: 3, MAX: 18,
-  /** Altersgruppen: jung bis U23 der Regel (`K18.AGE_U23`, Saisonalter), beste Jahre bis PRIME_MAX, danach alt */
+  /** Altersgruppen: jung bis U23 der Regel (`YOUNG.AGE_U23`, Saisonalter), beste Jahre bis PRIME_MAX, danach alt */
   PRIME_MAX: 30,
   /** Repräsentatives Alter je Gruppe für die Startpreise aus der Tabelle */
   START_AGE: { j: 22, b: 27, a: 33 } as Record<'j' | 'b' | 'a', number>,

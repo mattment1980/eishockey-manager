@@ -2,7 +2,7 @@
  * K-18 Entscheidung 1m: Engine-Eichung „drei gegen vier Sturmreihen“.
  * Die Mannschaftsstärke (`teamStrength`) ist ein nach Eiszeit gewichteter Mittelwert – ohne vierte Reihe steigt er, und das
  * gewürfelte Spiel kennt keine Müdigkeit. Dieses Skript misst mit der Engine, was drei Reihen wirklich kosten, und leitet daraus
- * den Abschlag je fehlender Reihe ab (`K18.THREE_LINES_COST`).
+ * den Abschlag je fehlender Reihe ab (`YOUNG.THREE_LINES_COST`).
  *
  *   npx tsx scripts/k18-eichung.ts saison basis|drei [startwert] [saisons]   Saison-Lauf (Fitness, Verletzungen, Punkte der Testvereine)
  *   npx tsx scripts/k18-eichung.ts spiegel <fitF3> <fitF4> <fitD3> <fitD4> [spiele] [welten]

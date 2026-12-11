@@ -3,7 +3,7 @@ import { describe, expect, it, afterEach } from 'vitest';
 import {
   marketAge, seasonOfDate, ageOn, standardItems, standardLevelOf, meetsStandard, belowYouthLicence, standardPenalty, fillStrength,
   availability, firstTalkUntil, youngNeed, fillsNeed, afterSigning, countingShare, slotValue, slotAlternative, fourthLineLevel, aiYouthDecisions,
-  levelOfClub, updateClub, rosterOf, youthOf, K18, familyOf, CONFIG, overall, partnerShare,
+  levelOfClub, updateClub, rosterOf, youthOf, YOUNG, familyOf, CONFIG, overall, partnerShare,
 } from '@ehm/core';
 import type { Player, World } from '@ehm/schema';
 import { generateWorld, LAB, academyAtStandard } from '@ehm/data';
@@ -47,8 +47,8 @@ describe('Mindeststandard (1k) und Lizenzschwelle (1i)', () => {
     const low = w.clubs.find((x) => x.id === c.id)!;
     expect(meetsStandard(w, low)).toBe(false);
     expect(belowYouthLicence(w, low)).toBe(true);
-    expect(standardPenalty(w, low)).toBe(K18.STANDARD_PENALTY[1]);
-    undo = LAB.applyParams({ 'K18.STANDARD_PENALTY.1': 50_000 });
+    expect(standardPenalty(w, low)).toBe(YOUNG.STANDARD_PENALTY[1]);
+    undo = LAB.applyParams({ 'YOUNG.STANDARD_PENALTY.1': 50_000 });
     expect(standardPenalty(w, low)).toBe(50_000);
     expect(standardPenalty(base, c)).toBe(0);
   });
@@ -75,7 +75,7 @@ describe('Mindeststandard (1k) und Lizenzschwelle (1i)', () => {
   it('Platzhalter-Stärke folgt der U20 der Akademie (minus Abstand)', () => {
     const c = clubsOf(base, 1)[0];
     const s = c.academy.strength.u20!;
-    expect(fillStrength(base, c).skater).toBeCloseTo((s.off + s.def) / 2 - K18.FILL_GAP);
+    expect(fillStrength(base, c).skater).toBeCloseTo((s.off + s.def) / 2 - YOUNG.FILL_GAP);
   });
 });
 
@@ -108,11 +108,11 @@ describe('Erstverhandlungsrecht (3f)', () => {
 describe('KI-Kaderplanung (4a, 4d, 4e)', () => {
   const y = (year: number, over: Partial<Player> = {}): Player => ({ ...base.players.find((p) => p.position === 'C')!, id: `y${year}${Math.random()}`, birthDate: `${year}-04-01`, nationalities: ['DE'], ...over });
   it('Zielbestand 4: Liga 1 höchstens ein U24, Liga 2 mindestens drei U21', () => {
-    const n1 = youngNeed([y(2004), y(2003), y(2003)], K18.SLOTS[1], 1, 2026, 'DE');
+    const n1 = youngNeed([y(2004), y(2003), y(2003)], YOUNG.SLOTS[1], 1, 2026, 'DE');
     expect(n1.have).toBe(2);
     expect(n1.open).toBe(2);
     expect(n1.u24Free).toBe(false);
-    const n2 = youngNeed([y(2004), y(2005), y(2006)], K18.SLOTS[2], 2, 2026, 'DE');
+    const n2 = youngNeed([y(2004), y(2005), y(2006)], YOUNG.SLOTS[2], 2, 2026, 'DE');
     expect(n2.open).toBe(1);
     expect(n2.openU21).toBe(2);
     // nur noch U21-Plätze offen: ein U23 füllt nichts, ein U21 schon
@@ -122,9 +122,9 @@ describe('KI-Kaderplanung (4a, 4d, 4e)', () => {
     expect(youngNeed([], undefined, 3, 2026, 'DE').open).toBe(0);
   });
   it('Altersklippe: Pflichtwert nur für Jahre, in denen der Spieler zählt', () => {
-    expect(countingShare(y(2004), 2, 2026, 'DE', K18.SLOTS[2])).toBe(0.5); // 2026 U23, 2027 raus
-    expect(countingShare(y(2004), 2, 2026, 'DE', K18.SLOTS[1])).toBe(1); // 2027 als U24
-    expect(countingShare(y(2007), 3, 2026, 'DE', K18.SLOTS[2])).toBe(1);
+    expect(countingShare(y(2004), 2, 2026, 'DE', YOUNG.SLOTS[2])).toBe(0.5); // 2026 U23, 2027 raus
+    expect(countingShare(y(2004), 2, 2026, 'DE', YOUNG.SLOTS[1])).toBe(1); // 2027 als U24
+    expect(countingShare(y(2007), 3, 2026, 'DE', YOUNG.SLOTS[2])).toBe(1);
   });
   it('Pflichtwert aus der Alternative des Platzes: Platzhalter der Akademie bzw. drei Reihen', () => {
     const c = clubsOf(base, 1)[0];
@@ -172,9 +172,9 @@ describe('KI-Kaderplanung (4a, 4d, 4e)', () => {
   });
 
   it('O-40 b: Gehaltsanteil des Partners nach seinem Gehaltsniveau (höchstens die Hälfte)', () => {
-    expect(partnerShare(2, 1)).toBeCloseTo(K18.COOP_SALARY_SHARE / 2);
-    expect(partnerShare(1, 1)).toBeCloseTo(K18.COOP_SALARY_SHARE);
-    expect(partnerShare(1, 2)).toBeCloseTo(K18.COOP_SALARY_SHARE);
+    expect(partnerShare(2, 1)).toBeCloseTo(YOUNG.COOP_SALARY_SHARE / 2);
+    expect(partnerShare(1, 1)).toBeCloseTo(YOUNG.COOP_SALARY_SHARE);
+    expect(partnerShare(1, 2)).toBeCloseTo(YOUNG.COOP_SALARY_SHARE);
   });
 
   it('O-37: Talent heute klar unter der Alternative, aber mit hohem Potenzial wird übernommen (Horizont bis U23, Erwartungswert), mit niedrigem nicht', () => {

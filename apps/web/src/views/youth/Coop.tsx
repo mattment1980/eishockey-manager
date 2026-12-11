@@ -6,7 +6,7 @@ import { useState } from 'react';
 import type { CoopIce, CoopTerms, Player } from '@ehm/schema';
 import {
   coopDown, coopUp, coopWindowOpen, partnerProblem, loanedOut, loanedIn, loanEligible, loanProblem, recallProblem, recallFreeUntil, rosterOf,
-  levelOfClub, nextLeagueOf, leagueOfClub, overall, toDisplay, formatDate, seasonLabel, K18, DEV,
+  levelOfClub, nextLeagueOf, leagueOfClub, overall, toDisplay, formatDate, seasonLabel, YOUNG, DEV,
 } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { PlayerName, ClubName } from '../../ui.tsx';
@@ -112,7 +112,7 @@ function Down() {
                 {choices.map((c) => <option key={c.id} value={c.id}>{c.name} ({nextLeagueOf(world, c.id).name})</option>)}
               </select></label>
               <label className="small">Laufzeit <select className="select" value={t.years} onChange={(e) => setT({ ...t, years: Number(e.target.value) })}>{[1, 2, 3].map((n) => <option key={n} value={n}>{n} {n === 1 ? 'Saison' : 'Saisons'}</option>)}</select></label>
-              <label className="small">Mindestzahl <select className="select" value={t.minCount} onChange={(e) => setT({ ...t, minCount: Number(e.target.value) })}>{Array.from({ length: K18.COOP_MAX }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}</option>)}</select></label>
+              <label className="small">Mindestzahl <select className="select" value={t.minCount} onChange={(e) => setT({ ...t, minCount: Number(e.target.value) })}>{Array.from({ length: YOUNG.COOP_MAX }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}</option>)}</select></label>
               <label className="small">Mindeststärke <input className="input" type="number" min={5} max={14} step={0.5} value={t.minStrength} onChange={(e) => setT({ ...t, minStrength: Number(e.target.value) })} /></label>
               <label className="small">Eiszeit-Zusage <select className="select" value={t.ice} onChange={(e) => setT({ ...t, ice: e.target.value as CoopIce })}>{(Object.keys(ICE) as CoopIce[]).map((k) => <option key={k} value={k}>{ICE[k]}</option>)}</select></label>
               <button className="btn" disabled={!partner} onClick={() => offerCoop(partner, t)}>Anbieten</button>

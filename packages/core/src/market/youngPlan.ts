@@ -6,7 +6,7 @@
  * echten Spieler gegenüber dieser Alternative gewinnt, ist der Pflichtwert.
  */
 import type { Club, Matchplan, Player, World } from '@ehm/schema';
-import { K18 } from '../config/k18.ts';
+import { YOUNG } from '../config/young.ts';
 import { youngClass, type YoungSlots } from '../u23.ts';
 import { belowYouthLicence, fillStrength } from '../youthStandard.ts';
 import { overall } from '../ratings.ts';
@@ -28,10 +28,10 @@ export function youngNeed(players: Player[], rule: YoungSlots | undefined, level
   if (!rule) return { open: 0, openU21: 0, u24Free: false, have: 0 };
   let u21 = 0, u23 = 0, u24 = 0;
   for (const p of players) { const c = youngClass(p, forSeason, nation); if (c === 'u21') u21++; else if (c === 'u23') u23++; else if (c === 'u24') u24++; }
-  const maxU24 = Math.min(rule.u24, K18.TARGET_U24[level] ?? 0);
+  const maxU24 = Math.min(rule.u24, YOUNG.TARGET_U24[level] ?? 0);
   const have = u21 + u23 + Math.min(u24, maxU24);
-  const needU21 = Math.max(rule.u21, K18.TARGET_U21[level] ?? 0);
-  return { open: Math.max(0, K18.TARGET_YOUNG - have), openU21: Math.max(0, needU21 - u21), u24Free: u24 < maxU24, have };
+  const needU21 = Math.max(rule.u21, YOUNG.TARGET_U21[level] ?? 0);
+  return { open: Math.max(0, YOUNG.TARGET_YOUNG - have), openU21: Math.max(0, needU21 - u21), u24Free: u24 < maxU24, have };
 }
 
 /** Füllt der Spieler einen offenen Platz des Zielbestands? (Klasse der Saison `forSeason`) */
@@ -82,7 +82,7 @@ export function slotAlternative(world: World, club: Club, level: number, ref: nu
     const s = plan.forwardShares.slice(0, 3), sum = s.reduce((t, x) => t + x, 0) || 1;
     gain = teamStrength({ ...plan, forwardShares: [...s.map((x) => x / sum), 0] }, byId) - teamStrength(plan, byId);
   } catch { /* Aufstellung unvollständig: ohne Anstieg rechnen */ }
-  const net = Math.max(0, (K18.LINE_COST[level] ?? 0) * 10 - gain);
+  const net = Math.max(0, (YOUNG.LINE_COST[level] ?? 0) * 10 - gain);
   return ref - net / (3 * lineWeight(plan));
 }
 

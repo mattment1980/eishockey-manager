@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { generateWorld, advanceOffseason, offseasonPhase, LAB } from '@ehm/data';
 import { playDays, simulateMatch, matchInputFor } from '@ehm/core';
 
-// Stellschrauben für diesen Lauf (JSON, Pfade wie in der Simlab), z. B. EHM_PARAMS='{"K18.ON":false}' – für den Nachweis,
+// Stellschrauben für diesen Lauf (JSON, Pfade wie in der Simlab), z. B. EHM_PARAMS='{"YOUNG.ON":false}' – für den Nachweis,
 // dass ein abgeschalteter Baustein das Verhalten der Fallback-Version liefert (K-18)
 if (process.env.EHM_PARAMS) LAB.applyParams(JSON.parse(process.env.EHM_PARAMS));
 

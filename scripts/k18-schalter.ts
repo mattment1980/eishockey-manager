@@ -54,11 +54,11 @@ function run(label: string, params: Record<string, boolean>): boolean {
 let ok = true;
 const want = (k: string) => !only.length || only.includes(k);
 
-for (const s of SWITCHES) if (want(s)) ok = run(`${s} aus`, { [`K18.${s}`]: false }) && ok;
-for (const s of SWITCHES) if (want(s)) ok = run(`nur ${s} an`, Object.fromEntries(SWITCHES.filter((x) => x !== s).map((x) => [`K18.${x}`, false]))) && ok;
-if (!only.length || only.includes('ON')) ok = run('ON aus', { 'K18.ON': false }) && ok;
+for (const s of SWITCHES) if (want(s)) ok = run(`${s} aus`, { [`YOUNG.${s}`]: false }) && ok;
+for (const s of SWITCHES) if (want(s)) ok = run(`nur ${s} an`, Object.fromEntries(SWITCHES.filter((x) => x !== s).map((x) => [`YOUNG.${x}`, false]))) && ok;
+if (!only.length || only.includes('ON')) ok = run('ON aus', { 'YOUNG.ON': false }) && ok;
 if (!only.length || only.includes('ALLE')) ok = run('alle an', {}) && ok;
 // Stufe 2: Ausbau und Abbau nach Ertrag sind standardmäßig aus – einmal alles an, auch diese beiden
-if (!only.length || only.includes('VOLL')) ok = run('alle an mit YIELD_UP und YIELD_DOWN', { 'K18.YIELD_UP': true, 'K18.YIELD_DOWN': true }) && ok;
+if (!only.length || only.includes('VOLL')) ok = run('alle an mit YIELD_UP und YIELD_DOWN', { 'YOUNG.YIELD_UP': true, 'YOUNG.YIELD_DOWN': true }) && ok;
 console.log(ok ? '\nAlle Schalter-Läufe ohne Abbruch, Regelprüfung stimmig.' : '\nFehler – siehe oben.');
 process.exit(ok ? 0 : 1);

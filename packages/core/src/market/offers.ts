@@ -11,7 +11,7 @@ import { coverPlan } from '../injuries.ts';
 import { coverCheck, slotsOption } from '../lineupRules.ts';
 import { isHuman, humanClubIds } from '../managers.ts';
 import { NEWS_MAX } from '../news.ts';
-import { K18 } from '../config/k18.ts';
+import { YOUNG } from '../config/young.ts';
 import { overall, toDisplay } from '../ratings.ts';
 import { makeContract } from '@ehm/schema';
 import type { Market, News, Offer, Player, Terms, World } from '@ehm/schema';
@@ -33,7 +33,7 @@ export type Availability =
 export function firstTalkUntil(world: World, p: Player): string | null {
   if (!p.contract || p.nextContract || p.youth) return null;
   if (p.youthClub !== p.contract.clubId || p.contract.untilSeason !== world.season) return null;
-  const until = `${world.season}-${K18.FIRST_TALK_UNTIL}`;
+  const until = `${world.season}-${YOUNG.FIRST_TALK_UNTIL}`;
   return world.date <= until ? until : null;
 }
 
