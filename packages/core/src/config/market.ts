@@ -114,11 +114,7 @@ export const UTILITY = {
    */
   STEP_DOWN_MAX_AGE: [29, 31] as const,
   STEP_DOWN: [1.3, 0.6] as const,
-  /**
-   * Abstiegsklausel (`clauseValue`): Wert für den Spieler = RELEGATION_PER_RISK × Abstiegsrisiko (Anteil am Nutzen), ohne Grundwert –
-   * für sichere Vereine also kein Rabatt ohne Preis. RELEGATION_BASE wird nicht mehr gelesen. Spanne PER_RISK 0,1–0,3. (P-09 E38)
-   */
-  RELEGATION_BASE: 0.03,
+  /** Abstiegsklausel (`clauseValue`): Wert für den Spieler = RELEGATION_PER_RISK × Abstiegsrisiko (Anteil am Nutzen), ohne Grundwert. Spanne 0,1–0,3 (P-09 E38) */
   RELEGATION_PER_RISK: 0.15,
   /** Faktor auf den Wert der Abstiegsklausel nach Alter – Junge schätzen die Freiheit, Ältere die Sicherheit (P-09 E15) */
   CLAUSE_YOUNG_UNTIL: 24, CLAUSE_YOUNG: 1.5, CLAUSE_OLD_FROM: 30, CLAUSE_OLD: 0.5,
@@ -166,10 +162,10 @@ export const SALARY_MARKET = {
   /** Vereinslose ohne Angebot: Forderung sinkt je Monat um ASK_DROP bis zum Bodenwert FLOOR × Marktpreis (Festlegung 5 % / 20 %) */
   ASK_DROP: 0.05, FLOOR: 0.8,
   /**
-   * Hebel 1 (Matthias 07.12.2026): Zahlungsbereitschaft nach freiem Geld – die KI bietet Marktpreis × (1 + BID_MAX × Spielraum / BID_ROOM_FULL),
-   * Spielraum = freier Gehaltsrahmen ÷ Rahmen (0 bei negativer Hochrechnung oder Transfersperre). 0 = immer Marktpreis. Spanne BID_MAX 0–0,3
+   * Zahlungsbereitschaft der KI: Marktpreis × (1 + BID_MAX × Faktor der Leitlinie „Bezahlung“, `SQUAD.PAY_FACTOR`); vorsichtige
+   * Vereine (negative Hochrechnung, Transfersperre) bieten den Marktpreis. 0 = immer Marktpreis. Spanne 0–0,3 (P-08 Hebel 1)
    */
-  BID_MAX: 0.2, BID_ROOM_FULL: 0.25,
+  BID_MAX: 0.2,
   /**
    * Hebel 2a: Wer schwächer ist als die untersten EARLY_EXIT_SHARE der Abschlüsse der letzten 12 Monate (je Positionsgruppe), hat keinen Markt
    * und senkt die Forderung um EARLY_EXIT_DROP je Monat (= ASK_DROP schaltet ab). Erst ab EARLY_EXIT_MIN Abschlüssen in der Gruppe

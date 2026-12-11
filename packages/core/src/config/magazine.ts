@@ -7,8 +7,6 @@ export const MAGAZINE_CFG = {
   MONTHS: [9, 10, 11, 12, 1, 2, 3, 4],
   /** Wie viele zuletzt benutzte Bausteine gesperrt bleiben (≈ 4–6 Ausgaben); Spanne 200–1000 */
   LOCK: 450,
-  /** Ausgaben der laufenden Saison, die vollständig gespeichert bleiben (ältere nur Titel im Archiv) */
-  KEEP_SEASONS: 1,
   /** Team des Monats: mindestens so viele benotete Spiele im Monat */
   TEAM_MIN_GAMES: 3,
   /** Kolumne: Zeitraum für den Ton (Tage) */

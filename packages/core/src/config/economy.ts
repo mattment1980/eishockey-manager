@@ -18,8 +18,6 @@ export const E = {
   ARENA_SIZE_EXP: 0.45,
   /** Reisen: nur noch Rückfallwert ohne Verein; seit S-02b echte Entfernung je Paarung (config/business.ts TRAVEL) */
   TRAVEL_PER_GAME: 5_500,
-  /** Erwarteter Zusatzerlös (Playoffs, Zuschauerschwankung), um den die Sponsoren niedriger geplant werden */
-  EXPECTED_PLAYOFF_SHARE: 150_000,
 };
 
 /**
@@ -79,12 +77,6 @@ export const INVEST = {
 
 /** Saisonplanung der Finanzen und monatliches Vorstandsvertrauen (economy.ts) */
 export const PLAN = {
-  /** Verwaltung mindestens dieser Anteil am Etat */
-  ADMIN_MIN: 0.08,
-  /** Sponsoreneinnahmen (Planwert) mindestens dieser Anteil am Etat */
-  SPONSORS_MIN: 0.15,
-  /** Gehaltsrahmen mindestens dieser Anteil am Etat (sonst aktuelle Gehälter) */
-  SALARY_BUDGET_MIN: 0.68,
   /** Zielplatz je Saisonziel – Abweichung wirkt monatlich auf das Vorstandsvertrauen */
   GOAL_PLACE: { title: 2, semifinal: 3, quarterfinal: 6, prePlayoffs: 10, survival: 12 } as const,
   /** Vertrauen je Platz über/unter dem Ziel und Monat, höchstens ± */
@@ -130,10 +122,6 @@ export const DEBT = {
 
 /** Vorsicht der KI am Transfermarkt (market/ai.ts) */
 export const AI_MONEY = {
-  /** Hochgerechnetes Saisonende unter 0: Gehaltsspielraum um den Fehlbetrag × Faktor kürzen */
-  SHORTFALL_FACTOR: 1.5,
-  /** Kein Aufrüsten (Upgrade-Transfers), wenn die Hochrechnung unter diesem Anteil am Umsatz liegt (P-06) */
-  UPGRADE_MIN_OUTLOOK: 0.02,
   /** Ein einzelner Vertrag darf höchstens diesen Anteil am Gehaltsrahmen kosten. Spanne 0,08–0,2 */
   MAX_CONTRACT_SHARE: 0.12,
   /** Freier Gehaltsrahmen macht gute Spieler attraktiver: Gehalt zählt bei der Auswahl nur × 1/(1 + ROOM_VALUE × Anteil frei) */
@@ -175,16 +163,11 @@ export const AI_MONEY = {
    */
   RESCUE_FROM: 0.02, WAIVER_SHARE: 0.15, WAIVER_BASE: 0.45, WAIVER_MORALE: 4,
   /**
-   * Angebot darf den freien Rahmen um diesen Anteil überschreiten (vorher fest 0,1). In Ligen mit Aufstieg 0 (S-18:
-   * Aufstiegslizenz nur bis 5 % über dem Rahmen – KI-Vereine überzogen im Mittel um 0–4 %, ein Viertel um mehr als 5 %).
-   */
-  OVERBID: 0.1, OVERBID_PROMOTION: 0,
-  /**
-   * Tausch bei vollem Kader (W-13, 01.12.2026): ab SWAP_FROM_ROOM freiem Rahmen darf die KI SWAP_EXTRA Spieler über ROSTER_CAP
-   * verpflichten und löst danach den Schwächsten der Positionsgruppe gegen Abfindung (RELEASE_FEE) auf. Vorher blieb in Liga 1
+   * Tausch bei vollem Kader (W-13, 01.12.2026): ab SWAP_FROM_ROOM freiem Rahmen verpflichtet die KI auch bei vollem Kader
+   * und löst danach den Schwächsten der Positionsgruppe gegen Abfindung (RELEASE_FEE) auf. Vorher blieb in Liga 1
    * ≈ 8 % des Rahmens liegen (Kader voll), der Preis-Index stieg. Spanne SWAP_FROM_ROOM 0,03–0,15
    */
-  SWAP_FROM_ROOM: 0.06, SWAP_EXTRA: 1,
+  SWAP_FROM_ROOM: 0.06,
 };
 
 /** Saisonkalkulation (budget.ts): Annahmen mit je fünf Stufen */
@@ -297,20 +280,8 @@ export const BACKER = {
 export const BUDGET_PLAN = {
   /** Zielergebnis als Anteil der erwarteten Einnahmen (Etat = Einnahmen × (1 − Ziel)). Spanne 0–0,05; W-10 (01.12.2026) 0,01 → 0 (Puffer und Notbremse heben den Schnitt) */
   TARGET: 0,
-  /** Verwaltung & Betrieb mindestens dieser Anteil am Etat (sonst: Etat − Gehälter − Halle − Reisen). Spanne 0,08–0,18 */
-  ADMIN_SHARE: 0.12,
-  /** Gehaltsrahmen (Spieler, Nebenleistungen, Staff) = Etat − Verwaltung − Halle − Reisen, aber höchstens dieser Anteil am Etat */
-  SALARY_MAX_SHARE: 0.72,
   /** Freie Sponsorenflächen zu Saisonbeginn: erwarteter Anteil des Marktwerts, der noch hereinkommt. S-02b geprüft: 0,7 erhöht die Fälle tief im Minus in Liga 2/3 – bleibt 0,5 */
   FREE_SLOT_EXPECT: 0.5,
-  /**
-   * Überschuss in den Folge-Etat (W-07, Entscheidung Matthias 30.11.2026) – Gegenstück zur Etatkürzung nach einem Minus:
-   * vom Kontostand über SURPLUS_RESERVE × erwartete Einnahmen fließt SURPLUS_SHARE in den Etat der neuen Saison.
-   * Gilt ab der zweiten Saison für alle Vereine. Spanne SHARE 0–1, RESERVE 0–0,2
-   * P-08 (Matthias 07.12.2026): SHARE 0,5 → 0 – die Regel hat wegen eines Fehlers im Saisonwechsel nie gewirkt (die gute Wirtschaft in Liga 1/2
-   * lief ohne sie); nach der Fehlerbehebung vorerst aus, ob wir sie wollen, entscheiden wir getrennt
-   */
-  SURPLUS_SHARE: 0, SURPLUS_RESERVE: 0.05,
   /**
    * Vorsicht bei Playoff-Einnahmen (W-07): Der Etat rechnet nur diesen Anteil der erwarteten Playoff-Einnahmen ein – wer früh ausscheidet,
    * rutscht nicht gleich ins Minus; was mehr hereinkommt, fließt über SURPLUS_* im Folgejahr in den Etat. Spanne 0,4–1

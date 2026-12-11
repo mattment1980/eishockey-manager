@@ -126,13 +126,11 @@ export const K08 = {
   /** Moral wirkt bei Rückstand, Unterzahl, gegen Stärkere; Außenseiter-Bonus */
   MORALE_K: 0.05, MOR_UD: 0.1,
   /** Führungsspieler (höchstens 3) bei Rückstand; Motivator; Chemie */
-  LEAD_K: 0.025, HAUDEGEN: 0.03, MOTIV: 0.05, CHEM_K: 0.08,
+  LEAD_K: 0.025, MOTIV: 0.05, CHEM_K: 0.08,
   /** Eigenschaften im Duell (Wertpunkte) */
   TB_KAEMPFER: 10, TB_SCHOEN: 6, TB_NERV: 6, TB_BIG: 10, TB_HEIM: 4,
   /** Taktikfuchs: Eingespieltheit + (Punkte) */
   FOX_MASTERY: 15,
-  /** Eingespieltheit, ab der eine Taktik als beherrscht gilt */
-  MASTERED: 65,
   /** Trainer stellt bei Rückstand auf aggressiven Forecheck um */
   COACH_REACT: true,
   /** Schichten: eine Reihe bleibt so viele Sekunden Spielzeit auf dem Eis (±20 %); aus = Reihe je Spielzug neu (Prototyp) */

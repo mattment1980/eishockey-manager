@@ -19,17 +19,11 @@ export const OFFICE_COST: L3 = { low: 0.6, normal: 1, high: 1.6 };
 export const SALES = {
   /** Kostentreiber Plätze × Heimspiele: € je Platz und Heimspiel (normal) plus Grundbetrag je Saison. Spanne 0,2–0,6 */
   PER_SEAT_GAME: 0.32, BASE: 6_000,
-  /** Wirkung: Dauerkarten, Einzelkarten-Nachfrage, Firmen- und Gruppenkarten (Business-Nachfrage) */
-  SEASON: { low: -0.1, normal: 0, high: 0.12 } as L3,
-  SINGLE: { low: -0.03, normal: 0, high: 0.04 } as L3,
-  BUSINESS: { low: -0.05, normal: 0, high: 0.08 } as L3,
 };
 
 export const MARKETING = {
   /** Kostentreiber Stadtgröße × Liga: € je Saison (normal) je Ligaebene, × INVEST.MARKETING_CITY (Einwohnerklasse) */
   LEAGUE: { 1: 175_000, 2: 60_000, 3: 20_000, 4: 7_000 } as Lv,
-  /** Ansehen bei Sponsoren (Faktor auf das Image im Marktwert) und Fanshop-Umsatz; Treue/Fanbasis in INVEST.MARKETING_* */
-  IMAGE: { low: -0.02, normal: 0, high: 0.03 } as L3,
   SHOP: { low: -0.05, normal: 0, high: 0.08 } as L3,
   /** K-13 1d: Reichweite – Anteil der Kosten, der mit der Fanbasis wächst (Fanbasis ÷ REACH_REF). Spanne 0–1, REF 40–80 */
   REACH_SHARE: 0.5, REACH_REF: 60,
@@ -39,12 +33,6 @@ export const FANCARE = {
   /** Kostentreiber Fanbasis: € je Fanbasis-Punkt und Saison (normal) × Ligafaktor */
   PER_POINT: 850,
   LEAGUE: { 1: 1, 2: 0.45, 3: 0.18, 4: 0.08 } as Lv,
-  /** Fanstimmung pendelt zu 50 + MOOD (Punkte) */
-  MOOD: { low: -4, normal: 0, high: 5 } as L3,
-  /** Ärger über Preiserhöhungen × */
-  PRICE_ANGER: { low: 1.2, normal: 1, high: 0.7 } as L3,
-  /** Risiko von Vorfällen × */
-  RISK: { low: 1.3, normal: 1, high: 0.7 } as L3,
 };
 
 export const ADMIN = {
@@ -57,16 +45,11 @@ export const ADMIN = {
   /** Pannen: Chance je Monat (verpasste Frist, Strafe, Ärger mit Behörden); Strafe je Ligaebene, Spanne ×0,5–1,5 */
   MISHAP: { low: 0.07, normal: 0.015, high: 0.002 } as L3,
   MISHAP_FINE: { 1: 25_000, 2: 10_000, 3: 4_000, 4: 1_500 } as Lv,
-  /** Einkauf (Spieltag, Ausrüstung, Reisen) × */
-  EFFICIENCY: { low: 1.02, normal: 1, high: 0.97 } as L3,
 };
 
 /** Medienteam: Kosten je Saison × Ligafaktor; eigene Medieneinnahmen je Fanbasis-Punkt × Ligafaktor; Image; Feed-Beiträge */
 export const MEDIA_TEAM = {
-  COST: { none: 0, small: 24_000, pro: 68_000 } as Record<'none' | 'small' | 'pro', number>,
   LEAGUE: { 1: 1, 2: 0.5, 3: 0.25, 4: 0.1 } as Lv,
-  INCOME_PER_POINT: { none: 0, small: 330, pro: 820 } as Record<'none' | 'small' | 'pro', number>,
-  IMAGE: { none: -0.01, small: 0, pro: 0.02 } as Record<'none' | 'small' | 'pro', number>,
   /** Beiträge des eigenen Vereins im Feed je Spieltag (Chance) */
   POST: { none: 0, small: 0.25, pro: 0.55 } as Record<'none' | 'small' | 'pro', number>,
 };
@@ -88,7 +71,6 @@ export const SHOPS = {
 export const SECURITY = {
   /** Kostentreiber Zuschauer × Risiko: € je Zuschauer (normal); Risiko Derby/Playoffs × HIGH_RISK. Der Spieltagsbetrieb ohne Security sinkt entsprechend */
   PER_FAN: 1.0,
-  COST: { low: 0.65, normal: 1, high: 1.5 } as L3,
   /** Vorfall je Heimspiel: Grundchance × Stufe × Risiko (Derby, Playoffs, Gästeblock) × Fanbetreuung */
   CHANCE: { low: 0.07, normal: 0.025, high: 0.008 } as L3,
   DERBY: 2.5, PLAYOFFS: 1.5, AWAY_FANS_REF: 600, AWAY_FANS: 0.5,
@@ -100,8 +82,6 @@ export const SECURITY = {
   SPONSOR_MOOD: -1, SPONSOR_MOOD_SEVERE: -4,
   /** Schwere Vorfälle in 12 Monaten: ab BLOCK Teilsperre der Stehplätze (Anteil BLOCK_SHARE) im nächsten Heimspiel, ab GHOST Geisterspiel */
   BLOCK: 2, GHOST: 3, BLOCK_SHARE: 0.5,
-  /** Stark: Familien und Gelegenheitsfans fühlen sich sicherer (Nachfrage Sitzplatz) */
-  FAMILY: { low: -0.02, normal: 0, high: 0.03 } as L3,
 };
 
 export const TRAVEL = {
@@ -114,22 +94,13 @@ export const TRAVEL = {
   OVERNIGHT_FROM: { low: 9_999, normal: 420, high: 260 } as L3,
   FLIGHT_FROM: { low: 99_999, normal: 99_999, high: 650 } as L3,
   FLIGHT_PER_KM: 14,
-  /** Verpflegung, Busklasse: Faktor je Leitlinie */
-  COMFORT: { low: 0.85, normal: 1, high: 1.2 } as L3,
   /** Unbekannte Stadt: angenommene Entfernung (Luftlinie) */
   DEFAULT_KM: 260,
   /** Frische: Busfahrt am Spieltag ohne Übernachtung kostet Fitness ab FATIGUE_FROM km (Straße), je 100 km FATIGUE_PER_100, höchstens FATIGUE_MAX */
   FATIGUE_FROM: 220, FATIGUE_PER_100: 1.6, FATIGUE_MAX: 7,
-  /** Moral (klein) am Spieltag je Leitlinie */
-  MORALE: { low: -2, normal: 0, high: 2 } as L3,
 };
 
 export const EQUIPMENT = {
-  /** Kostenfaktor je Stufe (auf COSTS.EQUIP_*), Verletzungsrisiko ×, Moral (Saisonbeginn, klein), Anteil des Ausrüster-Sponsors */
-  COST: { standard: 0.8, good: 1, top: 1.35 } as Record<'standard' | 'good' | 'top', number>,
-  INJURY: { standard: 1.05, good: 1, top: 0.95 } as Record<'standard' | 'good' | 'top', number>,
-  MORALE: { standard: -1, good: 0, top: 1.5 } as Record<'standard' | 'good' | 'top', number>,
-  OUTFITTER: { standard: 0.25, good: 0.35, top: 0.45 } as Record<'standard' | 'good' | 'top', number>,
   /** Zeugwart (Staff, Sorgfalt 1–20): ohne × NONE, sonst BASE + PER × Können (verstärkt Verletzungs- und Moralwirkung); spart Material bis SAVE */
   KEEPER_NONE: 0.7, KEEPER_BASE: 0.7, KEEPER_PER: 0.03, KEEPER_SAVE: 0.08,
 };
