@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-11). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-25, K-20, I-45, B-17, A-41, O-50, T-12.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-25, K-20, I-45, B-18, A-41, O-50, T-12.
 
 ## Releases
 
@@ -84,6 +84,7 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
   - **O-48** Eskalation Liga 3: ~11 % der Vereinssaisons wechseln ≥ 5-mal zwischen Stufe 1 und 2 (Abstand LEAD.HYSTERESIS für kleine Etats zu knapp); bestand schon vor P-21 · S · B? — Abstand für Stufe 2 am Code prüfen (Saisonrisiko × Restsaison gegen Hysterese) *(Claude)*
 - **P-24** Identifizierte Bugs: Sammelpaket für Fehler, die Matthias beim Spielen meldet (Chat „Bugs und Ideen“) · S–M · A? — Bugs sammeln; Abarbeitung je Bug nach Schema (Situation, Ursache, Lösung, Umsetzung, Validierung, Freigabe), Start nach Rücksprache mit Matthias *(Claude)*
   - **B-16** Anruf eines Spieleragenten: Klick auf „Verhandeln“ bewirkt nichts; erwartet wird das Verhandlungsfenster für den Spieler · S? · A? — Ursache gefunden: answerAgent erledigt den Anruf bei „talks“ sofort, dadurch entfernt useZ5Window das Anruf-Fenster samt dem darin gemerkten Verhandlungsfenster; betrifft auch „Neu verhandeln“ nach dem Tryout (jeder Anruf, am Code abgeleitet, nicht im Spiel nachgestellt). Lösungsoptionen: A (Empfehlung) useZ5Window merkt sich den Verhandlungsspieler selbst und zeigt die Verhandlung unabhängig vom Anruf-Status – nur Oberfläche, behebt beide Stellen; B Anruf erst beim Schließen der Verhandlung erledigen – ändert Spiellogik, Abbruch wäre zu regeln; C zur Marktseite des Spielers springen – passt weniger zum Knopftext. Weiter: Option mit Matthias wählen, wenn P-24 drankommt *(Claude)*
+  - **B-17** Live-Spiel: Anzahl der dargestellten Spieler auf dem Eis stimmt manchmal nicht – bei 4 gegen 5 (Unterzahl) waren nur 2 gegen 3 Spieler zu sehen · S? · A? — Ursache am Code suchen (noch nicht untersucht); offen: nur in Unter-/Überzahl oder auch bei 5 gegen 5, in der Szene oder im Grundbild *(Claude)*
 
 ### Nach R1
 
