@@ -41,13 +41,16 @@ export function academyRating(world: World, clubId: string): number {
   return devs.length ? Math.max(...devs) : 8;
 }
 
-/** Fördervertrag geben; Fehlertext, wenn der Kader voll ist. Der Ausbildungsverein bleibt vermerkt (Eigengewächs, B-10 / P-09) */
-export function signYouth(world: World, playerId: string, fromSeason = world.season + 1): { world: World; error?: string } {
+/**
+ * Fördervertrag geben; Fehlertext, wenn der Kader voll ist. Der Ausbildungsverein bleibt vermerkt (Eigengewächs, B-10 / P-09).
+ * `overCap` (O-40 d, nur KI): über die Kadergrenze, weil das Talent zum Saisonstart per Förderlizenz zum Partner geht (zählt dann nicht).
+ */
+export function signYouth(world: World, playerId: string, fromSeason = world.season + 1, overCap = false): { world: World; error?: string } {
   const p = world.players.find((x) => x.id === playerId);
   if (!p || !p.youthClub || p.contract) return { world, error: 'Kein offenes Nachwuchstalent.' };
   const clubId = p.youthClub;
   const rules = rulesOf(world, clubId);
-  if (rosterCount(world, clubId, fromSeason) >= rules.maxRoster) return { world, error: `Kader für die nächste Saison ist voll (${rules.maxRoster} Spieler).` };
+  if (!overCap && rosterCount(world, clubId, fromSeason) >= rules.maxRoster) return { world, error: `Kader für die nächste Saison ist voll (${rules.maxRoster} Spieler).` };
   const contract = makeContract({ clubId, salary: YOUTH.SALARY, untilSeason: fromSeason + YOUTH.YEARS - 1, role: 'prospect', fromSeason });
   const pf = fitFace(world, clubId, p);
   return { world: { ...world, players: world.players.map((x) => (x.id === playerId ? { ...pf, contract, youthClub: clubId } : x)) } };
@@ -131,6 +134,11 @@ function aiKeepByValue(world: World, club: Club, rule: YoungSlots, pot: (p: Play
   let kept = 0;
   const keptG: Record<string, number> = {};
   const rest = youthOf(w, club.id);
+  // O-40 (d): Kooperation in der kommenden Saison – ein Talent je Jahrgang darf bei vollem Kader übernommen werden, wenn es die
+  // zugesagte Stärke erreicht; es geht zum Saisonstart per Förderlizenz zum Partner (zählt dort, nicht beim Stammverein)
+  const coop = k18('COOP') && club.coop && club.coop.fromSeason <= season + 1 && season + 1 <= club.coop.untilSeason ? club.coop : null;
+  let viaLoan = coop ? 1 : 0;
+  const loanable = (p: Player) => !!coop && p.position !== 'G' && overall(p) / 10 >= coop.minStrength;
   while (rest.length) {
     // den wertvollsten zuerst; der Bedarf im Zielbestand sinkt mit jeder Übernahme
     const ranked = rest.map((p) => ({ p, v: valueOf(p, fillsNeed(p, need, season + 1, nation)) })).sort((a, b) => b.v - a.v || (a.p.id < b.p.id ? -1 : 1));
@@ -139,9 +147,13 @@ function aiKeepByValue(world: World, club: Club, rule: YoungSlots, pot: (p: Play
     // B-12: Obergrenze der Positionsgruppe im Kader der nächsten Saison (Übernahmen dieser Runde zählen mit)
     const g = posGroup(best.p.position) as 'F' | 'D' | 'G';
     const full = groupRoom(g, roster.filter((x) => posGroup(x.position) === g).length + (keptG[g] ?? 0)) <= 0;
-    if (full) { probe({ kind: 'keep', club: club.id, option: best.p.position === 'G' ? 'G' : 'F/D', chosen: false, value: best.v, cost, reason: 'Gruppe voll', ref: best.p.id }); w = releaseYouth(w, best.p.id); continue; }
+    const overCap = viaLoan > 0 && kept < K18.KEEP_MAX && best.v > cost && loanable(best.p);
+    if (full && !overCap) { probe({ kind: 'keep', club: club.id, option: best.p.position === 'G' ? 'G' : 'F/D', chosen: false, value: best.v, cost, reason: 'Gruppe voll', ref: best.p.id }); w = releaseYouth(w, best.p.id); continue; }
     if (kept < K18.KEEP_MAX && best.v > cost) {
-      const r = signYouth(w, best.p.id);
+      let r = signYouth(w, best.p.id);
+      let used = full && !r.error;
+      if (r.error && overCap) { r = signYouth(w, best.p.id, season + 1, true); used = !r.error; }
+      if (used) viaLoan--;
       probe({ kind: 'keep', club: club.id, option: best.p.position === 'G' ? 'G' : 'F/D', chosen: !r.error, value: best.v, cost, reason: r.error, ref: best.p.id });
       if (!r.error) { w = r.world; kept++; keptG[g] = (keptG[g] ?? 0) + 1; need = afterSigning(best.p, need, season + 1, nation); continue; }
     } else probe({ kind: 'keep', club: club.id, option: best.p.position === 'G' ? 'G' : 'F/D', chosen: false, value: best.v, cost, reason: kept >= K18.KEEP_MAX ? 'Höchstzahl' : 'Wert unter Kosten', ref: best.p.id });

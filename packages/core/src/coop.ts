@@ -18,6 +18,7 @@ import { K18, k18 } from './config/k18.ts';
 import { DEV } from './config/development.ts';
 import { clubOf, updateClub, updatePlayer, playerIndex, contractSquadOf, squadOf, staffOfClub, contractedTo } from './update.ts';
 import { compOf, homeNation, levelOfClub, nextLeagueOf, payFactorOf, rulesOfFor } from './leagues.ts';
+import { partnerShare } from './loanStats.ts';
 import { seasonAge } from './u23.ts';
 import { overall, toDisplay } from './ratings.ts';
 import { posGroup } from './positions.ts';
@@ -71,6 +72,8 @@ function positionRank(squad: Player[], p: Player, date: string): number {
   return same.filter((x) => overall(x) > overall(p)).length + 1;
 }
 const regularRank = (pos: Position) => K18.COOP_REGULAR_RANK[pos] ?? 3;
+/** O-40 (a): Rückruf der KI nur, wenn der Spieler zu Hause klar gebraucht würde (Rang innerhalb `COOP_RECALL_RANK`) */
+const recallRank = (pos: Position) => K18.COOP_RECALL_RANK[pos] ?? 2;
 /** Wäre im eigenen Kader Stammspieler (Reihe 1–3 bzw. Torhüter 1–2) */
 export const wouldBeRegular = (world: World, clubId: string, p: Player, date = world.date): boolean =>
   positionRank(squadOf(world, clubId), p, date) <= regularRank(p.position);
@@ -140,7 +143,7 @@ export function coopValueForPartner(world: World, partnerId: string, upperId: st
   const gain = Math.max(0, t.minStrength - ref) * point * 0.5 * t.minCount;
   const slots = rulesOfFor(world, partnerId, season).young;
   const slotValue = slots ? Math.min(t.minCount, slots.u23) * K18.COOP_SLOT_EURO * pay : 0;
-  const cost = t.minCount * K18.COOP_SALARY_SHARE * expectedSalary(world, upperId, lvl, season);
+  const cost = t.minCount * partnerShare(payFactorOf(world, upperId), pay) * expectedSalary(world, upperId, lvl, season);
   const need = t.ice === 'none' ? 0 : t.ice === 'top' ? partnerRef(world, partnerId, 8) : ref;
   const ice = Math.max(0, need - t.minStrength) * point * t.minCount;
   return gain + slotValue - cost - ice;
@@ -246,7 +249,9 @@ export function aiCoopRound(world: World): World {
       const promised = Math.max(1, n - K18.COOP_AI_SPARE);
       const minStrength = Math.floor(strengths[0] * 2) / 2 - 0.5;
       const ref = partnerRef(w, c.id);
-      const terms: CoopTerms = { years: 1 + Math.floor(hash01(`coopjahre:${w.season}:${up.id}`) * 3), minCount: promised, minStrength, ice: strengths[0] >= ref ? 'regular' : 'none' };
+      // O-40 (c): so stark wie die ersten beiden Reihen des Partners → Zusage „top“, sonst Stammspieler oder keine
+      const ice: CoopTerms['ice'] = strengths[0] >= partnerRef(w, c.id, 8) ? 'top' : strengths[0] >= ref ? 'regular' : 'none';
+      const terms: CoopTerms = { years: 1 + Math.floor(hash01(`coopjahre:${w.season}:${up.id}`) * 3), minCount: promised, minStrength, ice };
       if (isHuman(c)) {
         const o: CoopOffer = { ...terms, id: `coop:${up.id}:${w.date}`, fromId: up.id, date: w.date, until: addDays(w.date, K18.COOP_OFFER_DAYS) };
         w = updateClub(w, c.id, (x) => ({ ...x, coopOffers: [...(x.coopOffers ?? []), o] }));
@@ -308,7 +313,8 @@ export function sendOnLoan(world: World, clubId: string, playerId: string): { wo
   const bad = loanProblem(world, clubId, p);
   if (bad) return { world, error: bad };
   const coop = coopDown(world, clubId)!;
-  let w = updatePlayer(world, p.id, (x) => ({ ...x, loan: { clubId: coop.partnerId, since: world.date }, loanedTo: { clubId: coop.partnerId, season: world.season } }));
+  const share = partnerShare(payFactorOf(world, clubId), payFactorOf(world, coop.partnerId));
+  let w = updatePlayer(world, p.id, (x) => ({ ...x, loan: { clubId: coop.partnerId, since: world.date, share }, loanedTo: { clubId: coop.partnerId, season: world.season } }));
   w = updateClub(w, clubId, (c) => ({ ...c, coop: { ...c.coop!, sentIds: c.coop!.sentIds.includes(p.id) ? c.coop!.sentIds : [...c.coop!.sentIds, p.id] } }));
   w = refreshLineup(refreshLineup(w, clubId), coop.partnerId);
   const partner = clubOf(w, coop.partnerId)!;
@@ -343,7 +349,7 @@ export function aiWantsRecall(world: World, p: Player, date = world.date): boole
   if (longOutYoung(world, home, date)) return true;
   if (date > recallFreeUntil(world, home, p.loan!.clubId)) return false;
   if (!belowCap(p, levelOfClub(world, p.loan!.clubId))) return true;
-  return positionRank(squadOf(world, home), p, date) <= regularRank(p.position);
+  return positionRank(squadOf(world, home), p, date) <= recallRank(p.position);
 }
 
 /** KI gibt zum Saisonbeginn ab (bis zur Höchstzahl, nur Spieler ab der zugesagten Stärke) */

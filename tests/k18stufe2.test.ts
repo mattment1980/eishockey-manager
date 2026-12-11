@@ -3,7 +3,7 @@ import { describe, expect, it, afterEach } from 'vitest';
 import {
   feeAmount, feeDue, feeFor, sign, levelOfClub, rosterOf, squadOf, playClubId, clubOf, updateClub, updatePlayer, overall, K18, K18_STAGE2, addDays, seasonAge,
   loanEligible, sendOnLoan, recallLoan, recallProblem, recallFreeUntil, longOutYoung, loanDay, trackLoans, coopSeasonChange, aiCoopRound, aiAssignLoans, coopDown,
-  offerCoop, answerCoop, payrollOf, rosterCount, bestStrength, playDays, playDay, runTraining, mondayOf, compOf, pairKey, posGroup,
+  offerCoop, answerCoop, payrollOf, rosterCount, bestStrength, playDays, playDay, runTraining, mondayOf, compOf, pairKey, posGroup, payFactorOf,
   checkContractPromises, knownOwn, aiPerceived, seenPotential, updateScouting, aboveLeagueCap, fansChange, endLoansAtSeasonEnd,
 } from '@ehm/core';
 import { NO_PERKS, OffseasonSchema } from '@ehm/schema';
@@ -132,9 +132,11 @@ describe('Kooperation und Förderlizenz (COOP)', () => {
     expect(q.loanedTo).toEqual({ clubId: downs[0].id, season });
     expect(squadOf(w, downs[0].id).some((x) => x.id === p.id)).toBe(true);
     expect(rosterCount(w, up1.id, season)).toBe(count - 1);
-    const half = Math.round(p.contract!.salary * K18.COOP_SALARY_SHARE);
-    expect(payrollOf(w, downs[0].id).players).toBe(payDown + half);
-    expect(payrollOf(w, up1.id).players).toBe(payUp - p.contract!.salary + Math.round(p.contract!.salary * (1 - K18.COOP_SALARY_SHARE)));
+    // O-40 b: Partner trägt die Hälfte, umgerechnet auf sein Gehaltsniveau; Stammverein den Rest
+    const share = q.loan!.share!;
+    expect(share).toBeCloseTo(K18.COOP_SALARY_SHARE * Math.min(1, payFactorOf(w, downs[0].id) / payFactorOf(w, up1.id)));
+    expect(payrollOf(w, downs[0].id).players).toBe(payDown + Math.round(p.contract!.salary * share));
+    expect(payrollOf(w, up1.id).players).toBe(payUp - p.contract!.salary + Math.round(p.contract!.salary * (1 - share)));
     expect(clubOf(w, up1.id)!.coop!.sentIds).toEqual([p.id]);
     // Saisonziel: zählt beim Partner nicht
     const without = bestStrength(updatePlayer(w, p.id, (x) => ({ ...x, contract: null })), downs[0].id);
@@ -293,7 +295,7 @@ describe('E1: Förderspieler über einen Spieltag und eine Trainingswoche', () =
   const p0 = rosterOf(start, up.id).filter((p) => loanEligible(start, p, up.id) && p.position !== 'G').sort((a, b) => overall(a) - overall(b))[0];
   const loaned = sendOnLoan(start, up.id, p0.id).world;
 
-  it('spielt beim Partner: Aufstellung, Statistik, Zustand, Moral, Chemie; Vertrag und halbes Gehalt beim Stammverein', () => {
+  it('spielt beim Partner: Aufstellung, Statistik, Zustand, Moral, Chemie; Vertrag und Gehaltsanteil nach Gehaltsniveau', () => {
     let w = loaned;
     for (let i = 0; i < 8 && !(compOf(w, partner.id)?.stats.regular[p0.id]?.gp); i++) w = playDay(w).world;
     const p = w.players.find((x) => x.id === p0.id)!;
@@ -307,10 +309,10 @@ describe('E1: Förderspieler über einen Spieltag und eine Trainingswoche', () =
     expect(p.condition).not.toEqual(p0.condition);
     expect(dressed.filter((id) => id !== p0.id).some((id) => w.chemistry[pairKey(p0.id, id)] !== undefined)).toBe(true);
     expect(p.contract!.clubId).toBe(up.id);
-    const half = Math.round(p.contract!.salary * K18.COOP_SALARY_SHARE);
+    const part = Math.round(p.contract!.salary * p.loan!.share!);
     const withoutLoan = updatePlayer(w, p0.id, (x) => { const { loan: _l, ...rest } = x; return rest as Player; });
-    expect(payrollOf(w, partner.id).players - payrollOf(withoutLoan, partner.id).players).toBe(half);
-    expect(payrollOf(withoutLoan, up.id).players - payrollOf(w, up.id).players).toBe(half);
+    expect(payrollOf(w, partner.id).players - payrollOf(withoutLoan, partner.id).players).toBe(part);
+    expect(payrollOf(withoutLoan, up.id).players - payrollOf(w, up.id).players).toBe(part);
   });
 
   it('trainiert beim Partner: Trainingswoche wie ein Spieler des Partners, nicht wie beim Stammverein', () => {

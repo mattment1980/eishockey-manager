@@ -24,8 +24,15 @@ export function seasonClubOf(world: World, p: Pick<Player, 'id' | 'contract' | '
   return gamesAt(world, p, part) > gamesAt(world, p, home) ? part : home;
 }
 
-/** Gehaltsanteil, den `clubId` für einen Spieler mit Förderlizenz trägt: Partner die Hälfte, Stammverein den Rest (Entscheidung 10.12.) */
+/**
+ * Gehaltsanteil, den `clubId` für einen Spieler mit Förderlizenz trägt: Partner die Hälfte dessen, was der Spieler in seiner Liga verdienen
+ * würde (O-40 b: `loan.share`, Gehaltsniveau Partner ÷ Stammverein), Stammverein den Rest (Entscheidung 10.12., Matthias 11.12.2026)
+ */
 export function loanSalaryShare(p: Pick<Player, 'contract' | 'loan'>, clubId: string): number {
   if (!p.contract || !p.loan) return 0;
-  return p.loan.clubId === clubId ? K18.COOP_SALARY_SHARE : contractedTo(p, clubId) ? 1 - K18.COOP_SALARY_SHARE : 0;
+  const share = p.loan.share ?? K18.COOP_SALARY_SHARE;
+  return p.loan.clubId === clubId ? share : contractedTo(p, clubId) ? 1 - share : 0;
 }
+
+/** O-40 (b): Anteil des Partners am Gehalt – Hälfte, umgerechnet auf sein Gehaltsniveau (nie mehr als die Hälfte) */
+export const partnerShare = (payHome: number, payPartner: number): number => K18.COOP_SALARY_SHARE * Math.min(1, payPartner / Math.max(0.01, payHome));

@@ -3,7 +3,7 @@ import { describe, expect, it, afterEach } from 'vitest';
 import {
   marketAge, seasonOfDate, ageOn, youngMaxAge, standardItems, standardLevelOf, meetsStandard, belowYouthLicence, standardPenalty, fillStrength,
   availability, firstTalkUntil, youngNeed, fillsNeed, afterSigning, countingShare, slotValue, slotAlternative, fourthLineLevel, aiYouthDecisions,
-  levelOfClub, updateClub, rosterOf, youthOf, K18, familyOf, CONFIG, overall,
+  levelOfClub, updateClub, rosterOf, youthOf, K18, familyOf, CONFIG, overall, partnerShare,
 } from '@ehm/core';
 import type { Player, World } from '@ehm/schema';
 import { generateWorld, LAB, academyAtStandard } from '@ehm/data';
@@ -161,6 +161,29 @@ describe('KI-Kaderplanung (4a, 4d, 4e)', () => {
     expect(after.players.find((p) => p.id === strong.id)!.contract?.clubId).toBe(c.id);
     expect(after.players.find((p) => p.id === weak.id)!.contract).toBeNull();
     expect(after.players.find((p) => p.id === weak.id)!.youthClub).toBeNull();
+  });
+
+  it('O-40 d: bei vollem Kader übernimmt die KI ein Talent nur mit Kooperation (Förderlizenz zum Saisonstart)', () => {
+    const c = clubsOf(base, 1)[0];
+    const byId = new Map(base.players.map((p) => [p.id, p]));
+    const ref = fourthLineLevel(c, byId);
+    const filler = base.players.find((p) => p.contract?.clubId === c.id && p.position === 'C')!;
+    const pad = Array.from({ length: 40 }, (_, i) => ({ ...filler, id: `pad${i}`, contract: { ...filler.contract!, untilSeason: base.season + 3 } }));
+    const t0 = base.players.filter((p) => !p.contract && !p.youth && p.position !== 'G')[5];
+    const f = (ref + 10) / Math.max(1, overall(t0));
+    const talent: Player = { ...t0, youthClub: c.id, birthDate: `${base.season - 16}-02-02`, nationalities: ['DE'], position: 'C', skater: Object.fromEntries(Object.entries(t0.skater).map(([k, v]) => [k, Math.max(1, Math.min(200, Math.round(v * f)))])) as Player['skater'], hidden: { ...t0.hidden, potential: ref + 50 } };
+    const full: World = { ...base, players: [...base.players.map((p) => (p.id === talent.id ? talent : p)), ...pad] };
+    expect(aiYouthDecisions(full, c.id).players.find((p) => p.id === talent.id)!.contract?.clubId ?? null).toBeNull();
+    const partner = clubsOf(base, 2)[0];
+    const coop = { partnerId: partner.id, fromSeason: base.season + 1, untilSeason: base.season + 1, years: 1, minCount: 1, minStrength: 0, ice: 'none' as const, sentIds: [], strikes: 0 };
+    const withCoop: World = { ...full, clubs: full.clubs.map((x) => (x.id === c.id ? { ...x, coop } : x)) };
+    expect(aiYouthDecisions(withCoop, c.id).players.find((p) => p.id === talent.id)!.contract?.clubId).toBe(c.id);
+  });
+
+  it('O-40 b: Gehaltsanteil des Partners nach seinem Gehaltsniveau (höchstens die Hälfte)', () => {
+    expect(partnerShare(2, 1)).toBeCloseTo(K18.COOP_SALARY_SHARE / 2);
+    expect(partnerShare(1, 1)).toBeCloseTo(K18.COOP_SALARY_SHARE);
+    expect(partnerShare(1, 2)).toBeCloseTo(K18.COOP_SALARY_SHARE);
   });
 
   it('O-37: Talent heute klar unter der Alternative, aber mit hohem Potenzial wird übernommen (Horizont bis U23, Erwartungswert), mit niedrigem nicht', () => {

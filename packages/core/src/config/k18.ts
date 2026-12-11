@@ -131,6 +131,8 @@ export const K18 = {
   COOP_LONG_OUT_DAYS: 21,
   /** Stammplatz beim Stammverein (KI ruft zurück bzw. gibt nicht ab): Rang auf der genauen Position höchstens – C/LW/RW 3 (Reihe 1–3), D 6, G 2 */
   COOP_REGULAR_RANK: { C: 3, LW: 3, RW: 3, D: 6, LD: 6, RD: 6, G: 2 } as Record<string, number>,
+  /** O-40 (a): KI ruft nur zurück, wenn der Spieler zu Hause innerhalb dieses Rangs je Position stünde (zwei Sturmreihen, vier Verteidiger) – Abstand zur Abgabe. Spanne F 1–3, D 2–6 */
+  COOP_RECALL_RANK: { C: 2, LW: 2, RW: 2, D: 4, LD: 4, RD: 4, G: 1 } as Record<string, number>,
   /** Mindestkader beim Stammverein nach der Abgabe (Stürmer, Verteidiger, Torhüter) */
   COOP_KEEP_SQUAD: { F: 13, D: 8, G: 2 } as Record<string, number>,
   /** junge Deutsche, die der Stammverein über seine Pflichtplätze hinaus behält (Puffer bei Ausfällen) */
