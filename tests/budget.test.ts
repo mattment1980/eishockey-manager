@@ -5,7 +5,7 @@ import { seasonCalc, setSeasonPlan, budgetOverview, closeMonth, seasonEndDebt, c
 
 import { leagueAssignment, generateWorld } from '@ehm/data';
 import type { World } from '@ehm/schema';
-import { human60 } from './fixtures.ts';
+import { human60, startWorld } from './fixtures.ts';
 
 const setBalance = (w: World, id: string, balance: number): World => ({ ...w, clubs: w.clubs.map((c) => (c.id === id ? { ...c, finances: { ...c.finances, balance } } : c)) });
 
@@ -87,7 +87,7 @@ describe('Schulden', () => {
   });
 
   it('Zwangsabstieg: eine Liga tiefer, Nachrücker aus der Liga darunter', () => {
-    const full = generateWorld(2026);
+    const full = startWorld(2026);
     const lvl = (id: string | undefined) => full.leagues.find((l) => l.id === id)!.level;
     const club = full.clubs.find((c) => c.matchplan && lvl(c.leagueId) === 1)!;
     const lg = leagueAssignment(full, [club.id]);

@@ -5,9 +5,10 @@ import { MIN_STAFF_ROLES, expectedOtherCosts, levelOfClub, matchInputFor, playDa
 import { LAB, generateWorld } from '@ehm/data';
 import { AiPolicySchema, WorldSchema } from '@ehm/schema';
 import { STRATEGIES, compareStrategies, phases, pickClubs, quickPlayer, quickResult, type Calibration, type Point, type StrategyResult } from '@ehm/sim';
+import { startWorld } from './fixtures.ts';
 
 const cal = (JSON.parse(readFileSync(new URL('../packages/sim/calibration.json', import.meta.url), 'utf8')) as { levels: Calibration }).levels;
-const world = generateWorld(2026);
+const world = startWorld(2026);
 
 describe('Gewürfeltes Spielergebnis', () => {
   const w = prepareMatchday(world);

@@ -7,7 +7,7 @@ import {
   hireStaff, updateScouting, initScouting, addDays, aiPerceived, overall, DIRECTOR, directorOf, uncoveredNeeds, levelOfClub, marketPlayers, ageOn, knowledgeSd,
 } from '@ehm/core';
 import { generateWorld, advanceOffseason, offseasonPhase } from '@ehm/data';
-import { human60, humanSeason } from './fixtures.ts';
+import { human60, humanSeason, startWorld } from './fixtures.ts';
 
 const raw = human60();
 const me = raw.clubs[0].id;
@@ -89,7 +89,7 @@ describe('Z-4 Sportdirektor und Suchaufträge', () => {
   });
 
   it('KI-Vereine: in der 1. Liga alle mit Sportdirektor', () => {
-    const w = generateWorld(2031);
+    const w = startWorld(2031);
     const l1 = w.clubs.filter((c) => c.controller.type === 'ai' && c.matchplan && levelOfClub(w, c.id) === 1);
     expect(l1.length).toBeGreaterThan(5);
     for (const c of l1) expect(directorOf(w, c.id)).not.toBeNull();

@@ -6,7 +6,7 @@ import {
   generateWorld, parseCsv, autoMap, guessKind, PLAYER_FIELDS, CLUB_FIELDS, previewPlayers, applyPlayers, previewClubs, applyClubs,
   exportPlayersCsv, exportClubsCsv, rebuildWorld, youthIntake,
 } from '@ehm/data';
-import { aiSeason } from './fixtures.ts';
+import { aiSeason, startWorld } from './fixtures.ts';
 
 describe('CSV', () => {
   it('liest Semikolon, Komma, Anführungszeichen und erkennt die Spalten', () => {
@@ -82,7 +82,7 @@ describe('CSV', () => {
 
 describe('Namen (S-21)', () => {
   it('Startwelt ohne doppelte Namen, neue Länder und gemischte deutsche Namen', () => {
-    const w = generateWorld(2026);
+    const w = startWorld(2026);
     const names = [...w.players, ...w.staff].map((x) => `${x.firstName} ${x.lastName}`);
     expect(new Set(names).size).toBe(names.length);
     const nats = new Set(w.players.map((p) => p.nationalities[0]));

@@ -5,7 +5,7 @@ import { describe, it, expect } from 'vitest';
 import { generateWorld, seasonTransition } from '@ehm/data';
 import { submitOffer, expectedSalary, expectedRole, availability, playDay as playOne, marketSalary, marketPrice, salaryMarketMonth, nextPrices, priceAt, segKey, segmentOf, BANDS, FAMILIES, SALARY_MARKET, recordDeal, recordOffer, standardTerms, ageOn, releaseFee, releasePlayer, monthsLeft, contractCost, AI_MONEY } from '@ehm/core';
 import { NO_PERKS } from '@ehm/schema';
-import { aiSeason, humanSeason, human60 } from './fixtures.ts';
+import { aiSeason, humanSeason, human60, startWorld } from './fixtures.ts';
 
 describe('Markt und Verträge', () => {
   const base = () => {
@@ -134,7 +134,7 @@ describe('Gehaltsmarkt (P-08)', () => {
     expect(next[far]).toBe(prices[far]);
   });
   it('Vereinslose ohne Angebot senken die Forderung monatlich bis zum Bodenwert und gehen dann ins Ausland; mit Angebot nicht', () => {
-    let w = generateWorld(2031);
+    let w = startWorld(2031);
     w = { ...w, clubs: w.clubs.map((c, i) => (i === 0 ? { ...c, controller: { type: 'human' as const } } : c)) };
     const free = w.players.filter((p) => !p.contract && !p.nextContract && !p.youth && !p.tryout && ageOn(p.birthDate, w.date) >= 22);
     expect(free.length).toBeGreaterThan(5);

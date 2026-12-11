@@ -10,9 +10,9 @@ import {
 import { NO_PERKS } from '@ehm/schema';
 import type { Player, Terms, World } from '@ehm/schema';
 import { generateWorld } from '@ehm/data';
-import { aiSeason } from './fixtures.ts';
+import { aiSeason, startWorld } from './fixtures.ts';
 
-const base = generateWorld(2026);
+const base = startWorld(2026);
 const terms = (years: number, fromNext?: boolean): Terms => ({
   salary: 40_000, years, role: 'depth', perks: NO_PERKS, bonus: { perPoint: 0, playoffs: 0 },
   clauses: { exit: false, relegation: false, league: null, promotionRaise: 0, relegationCut: 0 }, promises: [], ...(fromNext ? { fromNext } : {}),

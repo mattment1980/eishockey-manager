@@ -6,8 +6,9 @@ import {
 } from '@ehm/core';
 import type { Player, World } from '@ehm/schema';
 import { generateWorld, LAB } from '@ehm/data';
+import { startWorld } from './fixtures.ts';
 
-const base = generateWorld(2026);
+const base = startWorld(2026);
 const clubOfLevel = (w: World, lv: number, k = 0) => w.clubs.filter((c) => c.matchplan && levelOfClub(w, c.id) === lv)[k];
 const born = (year: number, over: Partial<Player> = {}): Player => ({ ...base.players.find((p) => p.position === 'C')!, id: `t${year}-${Math.random()}`, birthDate: `${year}-03-01`, nationalities: ['DE'], ...over });
 /** Alle Feldspieler eines Vereins alt machen (kein junger Deutscher mehr im Kader) */
