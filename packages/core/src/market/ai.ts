@@ -4,7 +4,7 @@ import { clubOf, contractedTo } from '../update.ts';
 import { compOf, rulesOf, rulesOfFor, nextLeagueOf, homeNation, payFactorOf, levelOfClub } from '../leagues.ts';
 import { K18, k18 } from '../config/k18.ts';
 import { feeFor } from './trainingFee.ts';
-import { youngNeed, fillsNeed, afterSigning, countingShare, slotValue, slotAlternative, fourthLineLevel } from './youngPlan.ts';
+import { youngNeed, fillsNeed, afterSigning, countingShare, slotValue } from './youngPlan.ts';
 import { placeOf } from '../stadium/demand.ts';
 import { leadPoints } from '../lead/points.ts';
 import { addDays, daysBetween, hash01, monthKey, formatDate } from '../calendar.ts';
@@ -190,7 +190,6 @@ function aiRound(world: World): World {
     const nation = homeNation(w, club.id);
     let yNeed = youngNeed([...roster, ...myOpen.map((o) => byId.get(o.playerId)!)], yRule, yLevel, forSeason, nation);
     const yValue = yRule && yNeed.open > 0 ? slotValue(w, club, yLevel, byId) : 0;
-    const yAlt = yRule && yNeed.open > 0 ? slotAlternative(w, club, yLevel, fourthLineLevel(club, byId), byId) : 0;
     // 4e: der Pflichtwert zählt nur für die Vertragsjahre, in denen der Spieler für die Pflicht zählt
     const yBonus = (p: Player) => (yRule && yValue > 0 && fillsNeed(p, yNeed, forSeason, nation) ? yValue * countingShare(p, inSeason ? 1 : contractYears(w, p, club.id, gd), forSeason, nation, yRule) : 0);
 
@@ -294,47 +293,8 @@ function aiRound(world: World): World {
         }
       }
     }
-    // K-18 4a: Zielbestand junger Deutscher – offene Plätze gezielt besetzen, wenn ein echter Spieler mehr wert ist als die Alternative
-    // des Pflichtplatzes (Platzhalter der eigenen Akademie bzw. drei Reihen); nur im Rahmen, nie über die Kadergrenze
-    if (yRule && yNeed.open > 0 && yValue > 0 && !club.finances.frozen) {
-      pool ??= marketPlayers(w, club.id);
-      const mine = new Set(w.market.offers.filter((o) => o.clubId === club.id && o.status === 'open').map((o) => o.playerId));
-      const pay = payFactorOf(w, club.id);
-      let space = Math.min(AI_MONEY.ROSTER_CAP, rules.maxRoster) - roster.length - myOpen.length - added;
-      const addedY: Record<string, number> = {};
-      const candidates = pool
-        .filter((p) => p.position !== 'G' && !mine.has(p.id) && !isImportDE(p) && (inSeason ? !p.contract : true))
-        .filter((p) => !p.tryout || hash01(`tryout-ki:${p.id}:${mondayOf(w.date)}`) < AGENTS.TRYOUT_AI_NOTICE)
-        .filter((p) => fillsNeed(p, yNeed, forSeason, nation))
-        .map((p) => ({ p, seen: aiPerceived(w, club.id, p) }))
-        .map(({ p, seen }) => ({ p, hv: horizonValue(w, club.id, p, seen, gd.horizon) }))
-        // nur wer (über den Zeithorizont) besser ist als die Alternative des Platzes
-        .filter(({ hv }) => hv > yAlt)
-        .map(({ p, hv }) => ({ p, value: hv + yBonus(p) - (marketSalary(w, p) + feeFor(w, p, club.id, forSeason) / K18.FEE_SPREAD_YEARS) / (4000 * pay * (1 + AI_MONEY.ROOM_VALUE * room)) + (hash01(`ki:${club.id}:${p.id}`) - 0.5) * 6 }))
-        .sort((a, b) => b.value - a.value);
-      let tries = yNeed.open * 3 + 3;
-      for (const { p } of candidates) {
-        if (yNeed.open <= 0 || space <= 0 || tries-- <= 0) break;
-        if (!fillsNeed(p, yNeed, forSeason, nation)) continue;
-        // B-12: Obergrenze der Positionsgruppe (Zugänge dieser Runde zählen mit)
-        if (groupRoom(group(p.position) as 'F' | 'D', count(group(p.position) as 'F' | 'D') + (addedY[group(p.position)] ?? 0)) <= 0) continue;
-        let terms = standardTerms(w, p, club, factor * (0.97 + hash01(`bieten:${club.id}:${p.id}`) * 0.06), gd);
-        if (inSeason) terms = { ...terms, years: 1 };
-        terms = startOf(p, terms);
-        const cost = contractCost(terms) + Math.round(feeFor(w, p, club.id, forSeason) / Math.max(1, terms.years));
-        if (cost > budget || cost > maxContract) { probe({ kind: 'offer', club: club.id, option: 'Zielbestand jung', chosen: false, cost, reason: cost > budget ? 'Budget' : 'über Einzelvertrag' }); continue; }
-        const res = submitOffer(w, p.id, club.id, terms);
-        probe({ kind: 'offer', club: club.id, option: 'Zielbestand jung', chosen: res.response.kind === 'interested' || res.response.kind === 'accepted', cost, reason: offerReason(res.response, p, inSeason), ref: p.id });
-        if (res.response.kind === 'interested' || res.response.kind === 'accepted') {
-          w = res.world;
-          budget -= cost; added++; space--; addedY[group(p.position)] = (addedY[group(p.position)] ?? 0) + 1;
-          yNeed = afterSigning(p, yNeed, forSeason, nation);
-          if (p.contract && isHuman(clubOf(w, p.contract.clubId)) && res.response.kind === 'interested') {
-            w = { ...w, market: marketNews(w.market, { date: w.date, text: `${club.name} bietet für euren Spieler ${p.firstName} ${p.lastName}.`, kind: 'offer', mine: true, topic: 'market.bid' }) };
-          }
-        } else w = { ...w, market: res.world.market };
-      }
-    }
+    // O-39 (Matthias 11.12.2026): Die gezielte Schleife „Zielbestand jung“ ist entfallen – sie lief nach Lücken und Aufrüsten fast nur
+    // ins Budget (215 Fehlversuche gegen 1,7 Abschlüsse je Welt und Saison); die Pflicht erfüllt die normale Planung über den Pflichtwert (`yBonus`)
   }
   return { ...w, market: { ...w.market, lastAiRun: w.date } };
 }
