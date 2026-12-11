@@ -2,7 +2,7 @@
  * Simulationsumgebung, Lieferung 3: Spiel-Labor und Würfeltabelle (Doku `docs/simlab.md`).
  *
  *   pnpm simlab spiel liga1                          alle Paarungen der Liga 1 gegen die Zielwerte (liga2, liga3 entsprechend)
- *   pnpm simlab spiel liga1 staerke-schwach          Variante von Stellschrauben gegen die Basis, gepaart je Spiel
+ *   pnpm simlab spiel liga1 '{"K08.K":0.035}'        Variante von Stellschrauben gegen die Basis, gepaart je Spiel
  *   pnpm simlab spiel spiegel2 '{"$team":{"tactics":{"tempo":"slow"}}}'
  *                                                    Mannschaft A (geändert) gegen ihr Spiegelbild, Heimrecht abwechselnd
  *   pnpm simlab eichen                               Würfeltabelle für alle Ligaebenen neu rechnen (`packages/sim/calibration.json`)

@@ -21,8 +21,8 @@ import { KENNZAHLEN_TRENNER } from './kennzahlen-trenner.ts';
 
 /** Bereich (= Datei in packages/core/src/config/) → zugehörige Testdateien; extra = zusätzliche Prüfung */
 const AREAS: Record<string, { tests: string[]; extra?: string }> = {
-  engine: { tests: ['engine', 'season'], extra: 'pnpm sim calibrate 10' },
-  development: { tests: ['development', 'leagues'], extra: 'pnpm sim seasons 10' },
+  engine: { tests: ['engine', 'season'], extra: 'pnpm simlab spiel liga1 (liga2, liga3) · nach Engine-Änderung pnpm simlab eichen' },
+  development: { tests: ['development', 'leagues'], extra: 'pnpm simlab --welten 3 --saisons 10 --spiele wuerfel' },
   condition: { tests: ['team', 'training'] },
   training: { tests: ['training', 'team'] },
   chemistry: { tests: ['team'] },
@@ -136,7 +136,7 @@ if (mode === 'params') {
   // nur einen vollständig grünen Lauf merken; nach --save hat sich der Stand (Basen) geändert, der Schlüssel neu berechnet
   if (!hit) rememberRun(save ? stateHash() : key, fpKi, fpMan);
   console.log(`\nGesamtdauer ${((Date.now() - t0) / 1000).toFixed(0)} s.`);
-  console.log('\nBei Engine-Änderungen zusätzlich: pnpm sim calibrate 10 (Ergebnis in docs/kalibrierung.md).');
+  console.log('\nBei Engine-Änderungen zusätzlich: pnpm simlab spiel liga1 (liga2, liga3) und pnpm simlab eichen.');
   // Würfeltabelle der Simulationsumgebung: gehört zum Stand der Engine (docs/simlab.md)
   try {
     const cal = JSON.parse(readFileSync(new URL('../packages/sim/calibration.json', import.meta.url), 'utf8')) as { engineStand: string };
