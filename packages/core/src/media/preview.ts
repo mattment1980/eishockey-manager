@@ -1,13 +1,13 @@
-import { clubOf, playClubId, squadOf } from './base/update.ts';
+import { clubOf, playClubId, squadOf } from '../base/update.ts';
 import type { World, Player, Club } from '@ehm/schema';
-import { humanComp, rulesOfLeague } from './base/leagues.ts';
-import { overall, ageOn, toDisplay } from './base/ratings.ts';
-import { autoMatchplan, teamStrength } from './lineup/lineup.ts';
-import { slotsOption } from './lineup/lineupRules.ts';
-import { ruleStrength } from './lineup/planStrength.ts';
-import { hash01 } from './base/calendar.ts';
-import { GOAL_TEXT } from './board/boardMeeting.ts';
-import { groupOf } from './base/positions.ts';
+import { humanComp, rulesOfLeague } from '../base/leagues.ts';
+import { overall, ageOn, toDisplay } from '../base/ratings.ts';
+import { autoMatchplan, teamStrength } from '../lineup/lineup.ts';
+import { slotsOption } from '../lineup/lineupRules.ts';
+import { ruleStrength } from '../lineup/planStrength.ts';
+import { hash01 } from '../base/calendar.ts';
+import { GOAL_TEXT } from '../board/boardMeeting.ts';
+import { groupOf } from '../base/positions.ts';
 
 /**
  * Saisonvorschau: die Sonderausgabe des (fiktiven) Fachmagazins „Eiszeit“ zur neuen Saison.

@@ -2,8 +2,8 @@
  * Three Stars: die drei besten Spieler eines Spiels (Anzeige nach dem Spiel, Live und Sofort).
  * Reine Funktion aus dem Spielergebnis; Gewichte in config/season.ts (STARS).
  */
-import type { MatchResult, PlayerGameStats, Side } from './base/engineTypes.ts';
-import { STARS } from './config/index.ts';
+import type { MatchResult, PlayerGameStats, Side } from '../base/engineTypes.ts';
+import { STARS } from '../config/index.ts';
 
 export interface Star {
   playerId: string;

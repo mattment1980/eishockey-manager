@@ -3,13 +3,13 @@
  * etwas auffällt – Nachfrage größer als das Angebot („platzt aus allen Nähten“, je Bereich), leere Ränge, Schlangen an den
  * Kiosken, Baustellen und fertige Bauten, Lizenzauflage Gästekabine. Rein darstellend, ohne Engine-Zahlen.
  */
-import { clubOf } from '../base/update.ts';
+import { clubOf } from '../../base/update.ts';
 import type { HomeGameReport, MagazineIssue, Stand, World } from '@ehm/schema';
 import { STANDS } from '@ehm/schema';
-import { hash01, formatDate } from '../base/calendar.ts';
-import { levelOfClub } from '../base/leagues.ts';
-import { awayMin, kioskWait } from '../base/venueEffects.ts';
-import { SIGNALS } from '../arena/venue/signals.ts';
+import { hash01, formatDate } from '../../base/calendar.ts';
+import { levelOfClub } from '../../base/leagues.ts';
+import { awayMin, kioskWait } from '../../base/venueEffects.ts';
+import { SIGNALS } from '../../arena/venue/signals.ts';
 
 const STAND_TEXT: Record<Stand, string> = { standing: 'auf den Stehplätzen', seated: 'auf den Sitzplätzen', business: 'im Business-Bereich' };
 const fill = (t: string, v: Record<string, string | number>) => t.replace(/\{(\w+)\}/g, (m, k: string) => (k in v ? String(v[k]) : m));

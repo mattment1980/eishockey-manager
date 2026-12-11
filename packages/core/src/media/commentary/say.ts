@@ -7,7 +7,7 @@
  * - Wiederholungssperre: die letzten Sätze eines Schlüssels sind gesperrt, `once`-Sätze gibt es nur einmal je Spiel.
  * - Fester Zufall aus dem Startwert: gleiches Spiel = gleicher Kommentar. Keine Wirkung auf das Spiel.
  */
-import { Rng } from '../base/rng.ts';
+import { Rng } from '../../base/rng.ts';
 import { CATALOG, type Line } from './catalog.ts';
 
 export type Tags = ReadonlySet<string>;
