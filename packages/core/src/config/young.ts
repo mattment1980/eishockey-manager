@@ -62,7 +62,7 @@ export const YOUNG = {
   STANDARD_AI_BELOW_STAGE: 3,
 
   // ── Markt (3e, 3f) ───────────────────────────────────────────────────────
-  /** Vereinslose verlassen die Welt ab diesem Alter (vor K-18: 19). Stufe wählt Matthias nach der Messung 18 gegen 19 */
+  /** Vereinslose ohne Angebot verlassen am Bodenwert die Welt ab diesem Saisonalter (Jüngere suchen weiter). Spanne 17–20 */
   LEAVE_AGE: 18,
   /** Erstverhandlungsrecht: bis zu diesem Tag (MM-TT) des letzten Vertragsjahres verhandelt nur der Ausbildungsverein */
   FIRST_TALK_UNTIL: '12-31',

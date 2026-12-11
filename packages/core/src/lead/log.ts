@@ -29,7 +29,7 @@ const TEXT: Record<LeadEvent, string> = {
   spitze: 'Neue Leute an der Vereinsspitze.',
 };
 
-/** Eintrag im Vereinsleben (nur Manager-Verein, nur mit Schalter B7) */
+/** Eintrag im Vereinsleben (nur Manager-Verein) */
 export function leadLog(world: World, clubId: string, kind: LeadEvent, title: string, text = ''): World {
   const club = clubOf(world, clubId);
   if (!club || !isHuman(club)) return world;

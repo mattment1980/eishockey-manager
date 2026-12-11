@@ -141,7 +141,7 @@ export interface YoungFill {
  * muss auffüllen. Bleibt ein Pflichtplatz leer, wird mit drei Sturmreihen gespielt („Reihe ohne Eiszeit“: 4. Reihe = Kopie der
  * ersten, Anteil 0) – gesperrt wird nie.
  * `players` = Kader plus Ersatzleute der Personalnot; `noCount` = wer nicht für die Pflicht zählt (Personalnot, Hochgezogene
- * unter der Lizenzschwelle); `fill` = Stärke der Platzhalter oder null (unter der Lizenzschwelle, Schalter aus).
+ * unter der Lizenzschwelle); `fill` = Stärke der Platzhalter oder null (unter der Lizenzschwelle).
  */
 export function applyYoungRule(plan: Matchplan, players: Player[], club: Club, fixture: Fixture, rules: CheckRules, ctx: CheckContext, fill: TempStrength | null, template?: Player): YoungFill {
   const none = { plan, temps: [], kinds: { contract: 0, up: 0, temp: 0, empty: 0 }, threeLines: false, swaps: [] };

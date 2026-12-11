@@ -20,7 +20,7 @@ export function ruleContext(world: World, clubId: string, roster: Player[] = squ
   return { rules, ctx: { season: world.season, nation: homeNation(world, clubId), noCount } };
 }
 
-/** Angabe `slots` für `autoMatchplan` (fehlt ohne Regel – dann rechnet die Aufstellung wie vor K-18) */
+/** Angabe `slots` für `autoMatchplan` (fehlt in Ligen ohne Regel – dann ohne Pflichtplätze) */
 export function slotsOption(world: World, clubId: string, roster?: Player[]): LineupOptions['slots'] {
   const { rules, ctx } = ruleContext(world, clubId, roster);
   return rules.young ? { young: rules.young, season: ctx.season, noCount: ctx.noCount } : undefined;

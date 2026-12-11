@@ -85,7 +85,7 @@ export const LEAD = {
 };
 
 /**
- * Feinschliff P-09 (Schalter `P09.F1`–`F5`, Bauvermerke 25–27). Prüfen: `pnpm simlab '{"P09.F<n>":false}' --welten 3 --saisons 15 --spiele wuerfel`.
+ * Feinschliff der KI-Vereinsführung: Abstiegsklauseln der Startwelt, Prämien nach Erfolgschance. Prüfen: `pnpm simlab --welten 3 --saisons 15 --spiele wuerfel`. (P-09 F1–F5)
  */
 export const FINE = {
   /** F2: Startwelt – so viele schwächste Vereine je Liga geben ihren so vielen teuersten Spielern eine Abstiegsklausel (Matthias: 6–7 Vereine, 10 Spieler) */

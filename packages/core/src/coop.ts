@@ -1,6 +1,6 @@
 /**
  * Kooperation und Förderlizenz (K-18 Stufe 2 „Eigene Jugend“). Entscheidungen: Projekt `k18-stufe2-entscheidungen.md`, Konzept
- * `k18-konzept.md` (2a–2j, 3a, 4b, 4f); Bauvermerke `docs/k18-bauvermerke.md`; Stellschrauben `config/young.ts` (`COOP_*`), Schalter `YOUNG.COOP`.
+ * `k18-konzept.md` (2a–2j, 3a, 4b, 4f); Bauvermerke `docs/k18-bauvermerke.md`; Stellschrauben `config/young.ts` (`COOP_*`).
  *
  * - Ein Verein hat höchstens einen Partner nach unten (eine oder zwei Ligen tiefer) und höchstens einen nach oben. Gespeichert am
  *   abgebenden Verein (`club.coop`); der Partner findet ihn über `coopUp`.

@@ -115,13 +115,12 @@ export const UTILITY = {
   STEP_DOWN_MAX_AGE: [29, 31] as const,
   STEP_DOWN: [1.3, 0.6] as const,
   /**
-   * Abstiegsklausel (`clauseValue`): Wert für den Spieler = RELEGATION_BASE + RELEGATION_PER_RISK × Abstiegsrisiko (Anteil am Nutzen).
-   * P-09 E38 (Schalter `P09.B0`): ohne Grundwert, nur nach Risiko – für sichere Vereine dann kein Rabatt ohne Preis.
-   * RELEGATION_BASE gilt nur mit Schalter „alt“. Spanne PER_RISK 0,1–0,3.
+   * Abstiegsklausel (`clauseValue`): Wert für den Spieler = RELEGATION_PER_RISK × Abstiegsrisiko (Anteil am Nutzen), ohne Grundwert –
+   * für sichere Vereine also kein Rabatt ohne Preis. RELEGATION_BASE wird nicht mehr gelesen. Spanne PER_RISK 0,1–0,3. (P-09 E38)
    */
   RELEGATION_BASE: 0.03,
   RELEGATION_PER_RISK: 0.15,
-  /** P-09 E15 (Schalter `P09.B5`): Faktor auf den Wert der Abstiegsklausel nach Alter – Junge schätzen die Freiheit, Ältere die Sicherheit */
+  /** Faktor auf den Wert der Abstiegsklausel nach Alter – Junge schätzen die Freiheit, Ältere die Sicherheit (P-09 E15) */
   CLAUSE_YOUNG_UNTIL: 24, CLAUSE_YOUNG: 1.5, CLAUSE_OLD_FROM: 30, CLAUSE_OLD: 0.5,
 };
 

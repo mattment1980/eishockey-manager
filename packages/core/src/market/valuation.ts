@@ -272,8 +272,7 @@ export function clauseValue(world: World, p: Player, clubId: string, terms: Term
   if (!c.relegation && !c.promotionRaise && !c.relegationCut && c.league === null) return v;
   const o = leagueOutlook(world, clubId);
   // Abstiegsklausel: Spieler schätzen die Freiheit, bei Abstieg zu gehen
-  // P-09 E38: ohne festen Grundwert nur nach Abstiegsrisiko (Schalter „alt“: mit Grundwert)
-  // P-09 E15 (Baustein 5): Jüngere schätzen die Abstiegsklausel hoch, Ältere wenig
+  // ohne festen Grundwert nur nach Abstiegsrisiko; Jüngere schätzen die Klausel hoch, Ältere wenig (P-09 E38, E15)
   if (c.relegation) v += UTILITY.RELEGATION_PER_RISK * o.down * relegationAgeFactor(marketAge(p.birthDate, world.date));
   // Gehalt bei Aufstieg mehr / bei Abstieg weniger (Verluste wiegen schwerer)
   v += pr.money * (c.promotionRaise * o.up - c.relegationCut * o.down * 1.3);

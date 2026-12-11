@@ -10,7 +10,7 @@ import { humanClub } from './managers.ts';
 import { YOUNG } from './config/young.ts';
 import type { YoungSlots } from './u23.ts';
 
-/** `young` (K-18): Pflichtplätze für deutsche U23/U21-Feldspieler; fehlt = keine Regel (Liga 3, Schalter aus) */
+/** `young` (K-18): Pflichtplätze für deutsche U23/U21-Feldspieler; fehlt = keine Regel (Liga 3) */
 export interface Rules { maxRoster: number; importSlotsRoster: number; importSlotsGame: number; gameRoster: number; young?: YoungSlots }
 
 export const leagueById = (world: World, leagueId: string): League | undefined => world.leagues.find((l) => l.id === leagueId);

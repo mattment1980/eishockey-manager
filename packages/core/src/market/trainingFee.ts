@@ -5,7 +5,7 @@
  * letzter Verein der Ausbildungsverein war (wie die Ausbildungsentschädigung im Fußball); wen der Verein schon beim Jahrgang nicht
  * übernommen hat, der trägt keinen Ausbildungsverein mehr (`releaseYouth`) und kostet nichts. Jugendspieler ohne Vertrag laufen
  * weiter über `youthPoach.ts` (`trainingFee`).
- * Stellschrauben `config/young.ts` (`FEE_*`), Schalter `YOUNG.FEE`.
+ * Stellschrauben `config/young.ts` (`FEE_*`).
  */
 import type { Player, World } from '@ehm/schema';
 import { YOUNG } from '../config/young.ts';

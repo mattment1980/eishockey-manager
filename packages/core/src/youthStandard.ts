@@ -3,7 +3,7 @@
  * Feste Ausstattung je Liga (`YOUNG.STANDARD_TABLE`) statt Quote am Umsatz: kein Gleichschritt an einer Kante, keine Schwankung
  * mit dem Umsatz. Unter dem Standard: kein Jahrgang, kein Auffüllen der Pflichtplätze, Strafe je Liga (`YOUNG.STANDARD_PENALTY`, Stufe 2: 300 T€ / 100 T€).
  * Aufsteiger haben `YOUNG.STANDARD_GRACE` Saisons Frist – so lange gilt die Schwelle der alten Liga (Muster Hallenlizenz).
- * Liga 3 (und Schalter `STANDARD` aus): Schwelle ist der bisherige Mindestbetrag der Jugendarbeit (`youthBelowMinimum`).
+ * Liga 3: Schwelle ist der Mindestbetrag der Jugendarbeit (`youthBelowMinimum`).
  */
 import type { Club, World } from '@ehm/schema';
 import { HousingSchema } from '@ehm/schema';
@@ -60,7 +60,7 @@ export function meetsStandard(world: World, club: Club, season = world.season): 
 
 /**
  * Unter der Lizenzschwelle (1i)? Dann kein Auffüllen der Pflichtplätze, Hochgezogene zählen nicht für die Pflicht, kein Jahrgang.
- * Liga 1/2: Mindeststandard; sonst (Liga 3, Frist aus Liga 3, Schalter aus): bisheriger Mindestbetrag.
+ * Liga 1/2: Mindeststandard; sonst (Liga 3, Frist aus Liga 3): Mindestbetrag der Jugendarbeit.
  */
 export function belowYouthLicence(world: World, club: Club, season = world.season): boolean {
   const level = standardLevelOf(world, club, season);

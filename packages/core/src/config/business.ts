@@ -184,12 +184,11 @@ export const STAGE_KIND = {
 } as const satisfies Record<string, 'revenue' | 'insurance' | 'sport'>;
 
 /**
- * P-09 E19 (Matthias 08.12.2026, Variante B; Schalter `P09.B1`): degressive Form der dreistufigen Betriebsbereiche – jede Stufe gleich
+ * Degressive Form der dreistufigen Betriebsbereiche – jede Stufe gleich
  * teuer (gleicher Kostenschritt wie von sparsam auf normal), der Zusatznutzen der obersten Stufe halb so groß wie der Schritt darunter.
  * Anker ist die mittlere Stufe (unverändert, wie bisher geeicht); die unterste bleibt. Vorläufige Werte aus einer Überschlagsrechnung,
  * Eichung nach der Gesamtmessung (Eichregeln E47). Unverändert, weil schon degressiv: Pannen der Verwaltung (`ADMIN.MISHAP`), Vorfälle
- * (`SECURITY.CHANCE`); Räume, Komfort, VIP und Akademie (jede Stufe kostet gut das Doppelte bei gleichem Nutzen).
- * Gilt nur mit Schalter „neu“; mit „alt“ die Tabellen oben.
+ * (`SECURITY.CHANCE`); Räume, Komfort, VIP und Akademie (jede Stufe kostet gut das Doppelte bei gleichem Nutzen). (P-09 E19)
  */
 export const DEGRESSIVE = {
   OFFICE_COST: { low: 0.6, normal: 1, high: 1.4 } as L3,
