@@ -15,7 +15,7 @@ Nur Stand, nächste Schritte und Wegweiser; alles Weitere in den verlinkten Date
 Maßgeblich ist `docs/backlog.csv` (Übersicht `docs/backlog.md`, Regeln in `CLAUDE.md`); wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
 - **K-18 Stufe 1+2 und P-21 online (11.12.):** U23-Regel, Förderlizenz/Kooperation, Ausbildungsentschädigung, Nachwuchsförderung der Liga; Rücksprung `release/v1.33`; Bestätigungslauf `sim-ergebnisse/t10-stufe-g` (8 × 15).
-- **Große Läufe auf Matthias' Laptop:** `_simlab.bat` in `C:\Users\regis\Documents\phm` (Anleitung Projekt `laptop-rechnen.md`), 8 × 15 ≈ 28 Min.
+- **Große Läufe auf Matthias' Laptop:** `_simlab.bat` in `C:\Users\regis\Documents\phm` (Projekt `laptop-rechnen.md`)
 - **Next:** P-23 Geldsenken (Geld sammelt sich in Liga 1), dann P-10 Architektur; Beobachtungen O-47, O-48.
 - Während der Entwicklung keine Migrationen (siehe `CLAUDE.md`). Offen aus S-01/S-02: Bilder (A-03, A-04).
 
