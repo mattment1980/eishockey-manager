@@ -91,7 +91,7 @@ Regeln aus `packages/data` nach `core` (Funktionsliste von Matthias freigegeben 
 | vor Schritt 9 | 940 | – | Basis | – |
 | nach Schritt 9 | **950** (+13 verschobene, die `data`/Tests/Oberfläche nutzen; −3 `YOUTH_TRAITS`, `coachOf`, `youthAge` nicht mehr außen) | 0 | gleich | ±0 |
 
-`data/commandList.ts` braucht danach nur noch `@ehm/core` (Umzug nach `core` offen: A-40). Der Hinweis „Würfeltabelle passt nicht mehr zur Engine“ in `check:full` besteht schon auf `main` (Stempel `engineStand` der Tabelle stammt vom Stand vor Block C); Schritt 9 ändert den Engine-Stand nicht.
+`data/commandList.ts` braucht danach nur noch `@ehm/core` (Umzug nach `core` offen: A-40). Der Hinweis „Würfeltabelle passt nicht mehr zur Engine“ in `check:full` bestand schon auf `main` (Stempel `engineStand` vom Stand vor Block C; Block C hat Dateien im Engine-Ordner verschoben). Neu geeicht auf Matthias' Laptop (496cbca, 114 s, Freigabe Matthias 12.12.2026): `levels`, `spieleJeLiga`, `welten`, `start`, `tag`, `configHash` **exakt gleich**, nur die Stempel `engineStand` (98329fb3d5) und `commit` („unbekannt“, Kopie ohne Git) neu.
 
 ### Vergleichslauf vor/nach Block C (Laptop, 11.12.2026)
 
