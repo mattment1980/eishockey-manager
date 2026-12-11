@@ -21,7 +21,7 @@ import type { MatchInput, MatchResult, TeamInput } from './engine/types.ts';
 import { bookFixture, closeMonthsBetween, evaluateSeason } from './economy.ts';
 import { homeGameForecast, type GameForecast } from './stadium/index.ts';
 import { scoutingRound } from './director.ts';
-import { marketDay } from './market/index.ts';
+import { marketDay } from './market/ai.ts';
 import { reviewLicences } from './licence.ts';
 import { coachingCapacity, defaultRules } from './coaching.ts';
 import { updateAfterGames, unitChemistry, teamClimate, captainOf } from './chemistry.ts';

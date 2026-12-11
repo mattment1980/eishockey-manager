@@ -5,7 +5,5 @@ export {
   securityCost, tripOf, expectedTravel, averageTrip, outletsMonth, type Trip,
 } from './costs.ts';
 export * from './incidents.ts';
-export * from './ai.ts';
 export { airKm, CITY_COORDS } from './geo.ts';
-export * from '../config/business.ts';
 export * from './stages.ts';

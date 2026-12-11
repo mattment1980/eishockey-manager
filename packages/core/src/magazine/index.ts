@@ -22,7 +22,6 @@ import { MAGAZINE_BLOCKS, COLUMNISTS, COLUMN_NAMES, PORTRAITS } from '../content
 import { monthFacts, nextGames, gradesBetween, expectedPpg, streaksOf, clubGames, pointsFor, type Facts, type TeamMonth, type PlayerMonth } from './facts.ts';
 import { Writer, de, type Vars, type Ctx } from './text.ts';
 
-export { MAGAZINE_BLOCKS } from '../content/magazine/index.ts';
 export { placeholders, condOk, fill as fillMagazine } from './text.ts';
 
 const MONTH_NAME = (month: string) => formatMonth(month).split(' ')[0];

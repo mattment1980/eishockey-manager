@@ -4,12 +4,9 @@
  *
  * Dateien: labels (Kosten, Bezeichnungen), valuation (Marktwert, Wünsche, Nutzen eines Angebots),
  * offers (Verfügbarkeit, Angebote, Unterschrift), ai (Entscheidungen, KI-Markt, Versprechen, Zeitablauf) */
-export * from './labels.ts';
 export * from './valuation.ts';
 export * from './offers.ts';
-export * from './ai.ts';
 export * from './window.ts';
-export * from './release.ts';
 export * from './segments.ts';
 export * from './stats.ts';
 export * from './pricing.ts';
