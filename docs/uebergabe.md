@@ -1,6 +1,6 @@
 # Übergabe – Einstieg für jede Sitzung
 
-Stand: 10.12.2026 · online inkl. P-09 KI-Vereinsführung (09.12.) und T-08 · `SCHEMA_VERSION` 32 · Rücksprungpunkte je Eintrag im `CHANGELOG.md`
+Stand: 11.12.2026 · online inkl. K-18 Stufe 1+2 mit P-21 (11.12.) · `SCHEMA_VERSION` 35 · Rücksprungpunkte je Eintrag im `CHANGELOG.md`
 
 Nur Stand, nächste Schritte und Wegweiser; alles Weitere in den verlinkten Dateien.
 
@@ -14,11 +14,9 @@ Nur Stand, nächste Schritte und Wegweiser; alles Weitere in den verlinkten Date
 
 Maßgeblich ist `docs/backlog.csv` (Übersicht `docs/backlog.md`, Regeln in `CLAUDE.md`); wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-- **P-09 online (09.12.):** KI-Vereinsführung (`docs/ki-vereinsfuehrung.md`, Abnahme `docs/p09-bauvermerke.md`), Rücksprung `baseline/k13`.
-- **T-08 (10.12.):** Balancing nach P-09, alter Code entfernt; Vermerke `docs/t08-vermerke.md`.
-- **K-18 Stufe 1 gebaut, nicht online (10.12.):** Zweig `k18-stufe1`, dort `docs/k18-bauvermerke.md` und `docs/u23-regel.md`. Bis zum Merge keine andere Spiellogik.
-- **K-18 Stufe 2 gebaut, nicht online (10.12.):** Zweig `k18-stufe2` (auf `k18-stufe1`), Bauvermerke dort `docs/k18-bauvermerke.md` (Abschnitt Stufe 2 und Auftrag E1). Schalter `COOP`, `FEE`, `YIELD_UP`/`YIELD_DOWN` (aus); `check:full --k18-stufe1` und `--k18-aus` grün.
-- **Next:** Matthias: zwei Entscheidungen aus E1 (Versprechen, Scouting-Wissen), Testroutine, Ertragsrechnung/`YIELD_UP`, Strafe, Meldungsarten; dann Messung 8 × 15 und Langzeitlauf 25 Saisons, Merge/Deploy nach Freigabe; dann O-31; K-16, K-11.
+- **K-18 Stufe 1+2 und P-21 online (11.12.):** U23-Regel, Förderlizenz/Kooperation, Ausbildungsentschädigung, Nachwuchsförderung der Liga; Rücksprung `release/v1.33`; Bestätigungslauf `sim-ergebnisse/t10-stufe-g` (8 × 15).
+- **Große Läufe auf Matthias' Laptop:** `_simlab.bat` in `C:\Users\regis\Documents\phm` (Anleitung Projekt `laptop-rechnen.md`), 8 × 15 ≈ 28 Min.
+- **Next:** P-23 Geldsenken (Geld sammelt sich in Liga 1), dann P-10 Architektur; Beobachtungen O-47, O-48.
 - Während der Entwicklung keine Migrationen (siehe `CLAUDE.md`). Offen aus S-01/S-02: Bilder (A-03, A-04).
 
 ## Wegweiser
