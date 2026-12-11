@@ -18,7 +18,7 @@ Stand: 27.11.2026
 | Anstoss 3 | Privatleben der Spieler als Ereignisse |
 | Echte Vereine | Business-Spieltag, Autogrammstunde, Kindertag, Fanclub-Sternfahrt |
 
-## Aufbau (`packages/core/src/events.ts`, `eventCatalog.ts`)
+## Aufbau (`packages/core/src/effects/events.ts`, `eventCatalog.ts`)
 
 **Neues Event anlegen:** einen Eintrag in `TERMIN_LIST` oder `RANDOM_LIST` (`eventCatalog.ts`) ergänzen. Mehr ist nicht nötig.
 

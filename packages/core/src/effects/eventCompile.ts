@@ -1,7 +1,7 @@
 /**
  * Übersetzt die Event-Einträge (Format `eventFormat.ts`) in die Laufzeit-Form von events.ts: gemeinsamer Kern (Bedingungen, Spieler-Auswahl,
- * Texte, Ergebnisse) und Termine/Zufallsereignisse. Eigene Übersetzer haben Spieltagsaktionen (`stadium/actions.ts`), Baustelle
- * (`venue/site.ts`), Trainingslager (`camp.ts`) und Exit-Gespräche (`exitTalks.ts`). Die Kataloge in `content/events/` sind reine Daten.
+ * Texte, Ergebnisse) und Termine/Zufallsereignisse. Eigene Übersetzer haben Spieltagsaktionen (`arena/stadium/actions.ts`), Baustelle
+ * (`arena/venue/site.ts`), Trainingslager (`camp.ts`) und Exit-Gespräche (`exitTalks.ts`). Die Kataloge in `content/events/` sind reine Daten.
  */
 import type { Player, HomeGameReport } from '@ehm/schema';
 import { wear } from './eventWear.ts';

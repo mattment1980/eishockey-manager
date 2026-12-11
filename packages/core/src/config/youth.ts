@@ -180,7 +180,7 @@ export const YOUTH_LEAGUE = {
 };
 
 /**
- * Abwerbung in beide Richtungen (S-01b Teil 2, Entscheidungen 5/16) – Genutzt in: core/youthPoach.ts.
+ * Abwerbung in beide Richtungen (S-01b Teil 2, Entscheidungen 5/16) – Genutzt in: core/academy/youthPoach.ts.
  * Gegen den Manager: im Winter (Dezember) und Sommer fragen Vereine mit höherer Liga oder höherem Akademie-Ruf bei Top-Talenten an.
  * Durch den Manager: „Top-Talente der Liga“ (echte Spieler bei KI-Vereinen), Angebot an den Spieler, feste Ausbildungsentschädigung an den Verein.
  */

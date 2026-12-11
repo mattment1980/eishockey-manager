@@ -1,5 +1,5 @@
 /**
- * Termine: planbare Events unter der Woche, ersetzen je eine Trainingseinheit. Format: core/src/eventFormat.ts, Anleitung: docs/events-anleitung.md
+ * Termine: planbare Events unter der Woche, ersetzen je eine Trainingseinheit. Format: core/src/effects/eventFormat.ts, Anleitung: docs/events-anleitung.md
  */
 import type { TraitId } from '@ehm/schema';
 import type { TerminSpec } from '../../effects/eventFormat.ts';

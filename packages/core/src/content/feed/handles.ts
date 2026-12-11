@@ -1,5 +1,5 @@
 /**
- * Bausteine für Handles und Anzeigenamen im Feed (L-07). Reine Daten – Zusammenbau in core/src/feed.ts.
+ * Bausteine für Handles und Anzeigenamen im Feed (L-07). Reine Daten – Zusammenbau in core/src/media/feed.ts.
  * Muster: Platzhalter {vorname} {kurz} {stadt} {jahr} {zahl} {hockey} {frei} {frei2}. Keine echten Personen, keine realen Vereinsmarken.
  */
 

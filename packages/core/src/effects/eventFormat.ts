@@ -5,7 +5,7 @@
  *   termine.ts (planbare Termine, ersetzen eine Trainingseinheit) · zufall.ts (Zufallsereignisse) ·
  *   aktionen.ts (Spieltagsaktionen) · camp.ts (Trainingslager-Ereignisse) · gespraeche.ts (Saison-Exit-Gespräche, eigenes Format unten).
  * Keine Programmlogik: Bedingungen (`Cond`), Spieler-Auswahl (`Pick`), Ergebnisse (`OutcomeSpec`) und Wirkungen (`Effect`)
- * kommen aus dem festen Vokabular unten. Nur echte Sonderfälle verweisen mit `hook` auf eine Funktion in eventHooks.ts (Spieltagsaktionen: stadium/actions.ts).
+ * kommen aus dem festen Vokabular unten. Nur echte Sonderfälle verweisen mit `hook` auf eine Funktion in eventHooks.ts (Spieltagsaktionen: arena/stadium/actions.ts).
  *
  * Ergebnisse (`outcomes`) werden von oben nach unten geprüft – das erste, dessen `if` zutrifft (und dessen `subject`
  * jemanden findet), gilt. Der letzte Eintrag hat meist kein `if` (= sonst).

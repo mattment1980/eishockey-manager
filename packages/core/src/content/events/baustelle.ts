@@ -1,5 +1,5 @@
 /**
- * Baustellen-Ereignisse (Z-5) mit Wahl – Format: core/src/eventFormat.ts (`SiteEventSpec`), Anleitung: docs/events-anleitung.md.
+ * Baustellen-Ereignisse (Z-5) mit Wahl – Format: core/src/effects/eventFormat.ts (`SiteEventSpec`), Anleitung: docs/events-anleitung.md.
  * Im Mittel eines je 10 Bauwochen (`SITE.EVENT_EVERY_DAYS`). Reihenfolge = Reihenfolge der Auslosung: neue Einträge ans Ende.
  * Wirkungsstärke (Matthias 04.12.2026): Verzug 1–4 Wochen oder Mehrkosten 5–15 % der Bausumme.
  */

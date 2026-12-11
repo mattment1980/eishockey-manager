@@ -1,6 +1,6 @@
 /**
  * Stellschrauben: Markt, Verträge, Gehälter, Staff.
- * Genutzt in: market/ai.ts, market/labels.ts, market/valuation.ts, staff.ts.
+ * Genutzt in: club/marketAi.ts, base/marketLabels.ts, market/valuation.ts, staff.ts.
  * Prüfen nach Änderung: pnpm check:params market (zusätzlich: pnpm sim seasons 10 und pnpm simlab --welten 3 --saisons 4 --spiele wuerfel).
  * Reine Parameteränderung → eine Zeile im CHANGELOG.md (alter → neuer Wert, Anlass, Kennzahl).
  */

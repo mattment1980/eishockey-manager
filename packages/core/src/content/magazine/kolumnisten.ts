@@ -1,5 +1,5 @@
 /**
- * Lokalkolumnisten des Magazins „Eiszeit“: je Verein einer, fest über Verein + Startwert der Welt (magazine/index.ts columnistOf).
+ * Lokalkolumnisten des Magazins „Eiszeit“: je Verein einer, fest über Verein + Startwert der Welt (media/magazine/index.ts columnistOf).
  * Porträts: images/columnists/kolumnist-01 … 16 (Paket 23); PORTRAITS gibt das Geschlecht je Bild an (m/f), damit Name und Foto passen.
  * Alle Namen frei erfunden.
  */

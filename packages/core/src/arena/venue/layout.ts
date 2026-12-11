@@ -152,7 +152,7 @@ export function closedShare(venue: ClubVenue, b: VenueBlock): number {
   return share;
 }
 
-/** Plätze je Bereich, die gerade nutzbar sind (Logen nicht – Saisonmiete, `venue/loges.ts`) */
+/** Plätze je Bereich, die gerade nutzbar sind (Logen nicht – Saisonmiete, `arena/venue/loges.ts`) */
 export function openSeats(venue: ClubVenue): StandValues {
   const out = { standing: 0, seated: 0, business: venue.businessSeats };
   for (const b of venue.blocks) {

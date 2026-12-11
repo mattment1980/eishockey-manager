@@ -1,5 +1,5 @@
 /**
- * Power-Ranking (Magazin „Eiszeit“) im Stil von NHL.com: Reihenfolge ernst und nachvollziehbar (magazine/index.ts powerRanking),
+ * Power-Ranking (Magazin „Eiszeit“) im Stil von NHL.com: Reihenfolge ernst und nachvollziehbar (media/magazine/index.ts powerRanking),
  * die Sätze mit Augenzwinkern wie bei den IIHF-Rankings – Format siehe format.ts.
  * Plätze: pr.<band>.<bewegung> mit band = top (1.) · high (2.–4.) · mid · low · bottom (letzte zwei), bewegung = up · down · same (auch neu)
  *         pr.extra.streak | losing | scorer | goalie (Zusatzsatz)

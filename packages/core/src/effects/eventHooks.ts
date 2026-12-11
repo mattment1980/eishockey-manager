@@ -1,7 +1,7 @@
 /**
  * Sonderfälle: Events, deren Ergebnis eine eigene Formel braucht. Verweis im Katalog mit `outcomes: { hook: 'name' }`.
  * Nur benutzen, wenn das Vokabular in eventFormat.ts wirklich nicht reicht.
- * Sonderfälle der Spieltagsaktionen: `ACTION_HOOKS` in stadium/actions.ts.
+ * Sonderfälle der Spieltagsaktionen: `ACTION_HOOKS` in arena/stadium/actions.ts.
  */
 import type { TraitId } from '@ehm/schema';
 import type { EventCtx, Outcome, Effect } from './events.ts';

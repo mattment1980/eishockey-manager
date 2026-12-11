@@ -14,9 +14,9 @@ Nur Stand, nächste Schritte, Wegweiser.
 
 Maßgeblich ist `docs/backlog.csv` (Übersicht `docs/backlog.md`, Regeln in `CLAUDE.md`); wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-- **K-18 Stufe 1+2 und P-21 online (11.12.):** U23-Regel, Förderlizenz/Kooperation, Ausbildungsentschädigung, Nachwuchsförderung der Liga; Rücksprung `release/v1.33`; Bestätigungslauf `sim-ergebnisse/t10-stufe-g` (8 × 15).
+- **K-18 + P-21 online (11.12.):** U23-Regel, Förderlizenz, Ausbildungsentschädigung; Bestätigungslauf `sim-ergebnisse/t10-stufe-g`. Beobachtungen O-47, O-48.
 - **Große Läufe auf Matthias' Laptop:** `_simlab.bat` in `C:\Users\regis\Documents\phm` (Projekt `laptop-rechnen.md`)
-- **Next:** P-23 Geldsenken (Geld sammelt sich in Liga 1), dann P-10 Architektur; Beobachtungen O-47, O-48.
+- **Now: P-10** – Blöcke 0, P, A online; Block C (20 Bereiche in `core`) auf `aufraeumen-p10-c` wartet auf Freigabe; dann `data` entwirren, Block D, P-23.
 - Während der Entwicklung keine Migrationen (siehe `CLAUDE.md`). Offen aus S-01/S-02: Bilder (A-03, A-04).
 
 ## Wegweiser
@@ -27,7 +27,7 @@ Maßgeblich ist `docs/backlog.csv` (Übersicht `docs/backlog.md`, Regeln in `CLA
 | eine Zahl / einen Balancing-Wert ändern | `docs/parameter.md` → `packages/core/src/config/`, prüfen mit `pnpm check:params <bereich>` |
 | wissen, was offen ist (Kennungen R/P/K/I/B/A/O/T) | `docs/backlog.csv` → Übersicht `docs/backlog.md` |
 | Grundsatzentscheidungen von Matthias | `docs/entscheidungen.md` |
-| Pakete, Ablauf eines Spieltags | `docs/aufbau.md` |
+| Pakete, Bereiche von `core`, Ablauf eines Spieltags | `docs/aufbau.md` |
 | wissen, was wann gebaut wurde | `CHANGELOG.md` (ab 01.12.2026), davor `docs/changelog-archiv.md` |
 | Balancing messen, Varianten vergleichen | `docs/simlab.md` (`pnpm simlab`) |
 | Event, Spieltagsaktion, Trainingslager-Ereignis oder Exit-Gespräch ändern/anlegen | `docs/events-anleitung.md` (mit Prompt-Vorlagen) |

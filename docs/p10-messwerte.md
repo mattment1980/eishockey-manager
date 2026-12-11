@@ -42,7 +42,7 @@ Langsamste Testdateien (11.12.): `k18stufe2` 24 s, `leagues` 21 s, `summer` 19 s
 | Spieltag 95 % | 773 / 929 ms | | ≤ 500 ms |
 | Spielstand nach Saison 1 / 2 | 7,8 / 9,4 MB | | |
 
-## Block C – Schichten (Messlatte `scripts/architektur-messlatte.ts`)
+## Block C – Schichten (Messlatte während der Umsetzung; ersetzt durch `tests/architektur.test.ts`)
 
 | Stand | Verstöße (Datei → Ursprungsdatei) | Bereichspaare | offen nach Plan | Weiterleitung quer (`index.ts`) |
 |---|---|---|---|---|
@@ -52,7 +52,7 @@ Langsamste Testdateien (11.12.): `k18stufe2` 24 s, `leagues` 21 s, `summer` 19 s
 | nach Gruppe c (Konstanten nach `config/lead.ts`) | 15 | 12 | 0 | 14 |
 | nach Gruppe d (`economy.ts` geteilt) | 10 | 9 | 0 | 14 |
 | nach Gruppe e (`events.ts` geteilt, Register ausdrücklich) | 10 | 9 | 0 | 14 |
-| nach Gruppe f (`stadium/planning.ts` geteilt, toter Code weg) | 10 | 9 | 0 | 14 |
+| nach Gruppe f (`arena/stadium/planning.ts` geteilt, toter Code weg) | 10 | 9 | 0 | 14 |
 | nach Gruppe g (Event-Übersetzer aufgeteilt) | 7 | 6 | 0 | 14 |
 | nach Gruppe h (einzelne Funktionen, `startWeek` gelöscht) | **0** | 0 | 0 | 14 |
 | nach Gruppe i (`index.ts` der Unterordner bereinigt) | **0** | 0 | 0 | **0** |
@@ -74,3 +74,10 @@ Mehr als die erwarteten 870–900, weil die Analyse jetzt auch Zugriffe der Test
 ### Würfeltabelle (Schritt 8)
 
 `pnpm simlab eichen` nach Block C (606d325) und zum Vergleich auf dem Stand direkt vor Block C (de3e6fa): `levels` (Koeffizienten und Verteilungen), `spieleJeLiga`, `welten`, `start`, `tag` **exakt gleich** – Block C ändert das Spiel nicht. Gegenüber der alten Tabelle (Stempel 3ac6b21) weichen beide ab (Liga 1 Koeffizienten 0,098 / 0,729 / 2,33 → 0,081 / 0,698 / 3,38); Ursache sind die Verhaltensänderungen vor Block C mit neuer Fingerabdruck-Basis: K-18 Stufe 1 (ea0dd12), P-21 (c412dcf), B-15 (6c3e2aa). Neue Tabelle übernommen (Engine-Stand c848f9cf9f).
+
+### Veraltete Pfadangaben nach Block C (nicht automatisch geändert)
+
+Korrigiert: Kommentare in allen Dateien unter `packages/core/src`, dazu `aufbau.md`, `CLAUDE.md`, `events-anleitung.md`, `events.md`, `training.md`. Offen (Pfad mit Ordner, den es nicht mehr gibt; reine Dateinamen nicht gezählt), Stand 11.12.2026:
+
+- **Doku:** `docs/k18-bauvermerke.md` (103), `docs/t10-sollist.md` (94), `docs/sommerpause.md` (20), `docs/stadion.md` (16), `docs/parameter.md` (12), `docs/wirtschaft.md` (10), `docs/u23-regel.md` (8), `docs/ki-vereinsfuehrung.md` (7), `docs/simlab.md` (6), `docs/backlog-alt.md` (4), `docs/backlog.md` (4), `docs/eiszeit.md` (4), `docs/engine-k08.md` (4), `docs/ligensystem.md` (3), `docs/feed.md` (2), `docs/kommentar-neu.md` (2), `docs/live-spiel.md` (2), `apps/web/public/images/README.md` (1), `apps/web/public/portraits/README.md` (1), `docs/entscheidungen.md` (1), `docs/p09-bauvermerke.md` (1), `docs/t10-haltepunkt1.md` (1), `docs/verletzungen.md` (1)
+- **Kommentare außerhalb von core:** `apps/web/src/images.ts` (5), `packages/data/src/academy.ts` (2), `packages/data/src/commandList.ts` (2), `packages/schema/src/youth.ts` (2), `apps/web/src/portraits.ts` (1), `apps/web/src/scenes.ts` (1), `apps/web/src/views/youth/Coop.tsx` (1), `apps/web/src/views/youth/Poach.tsx` (1), `packages/data/src/agents.ts` (1), `packages/data/src/lab/policy.ts` (1), `packages/schema/src/player.ts` (1), `tests/einsatzverein.test.ts` (1), `tests/faces.test.ts` (1)

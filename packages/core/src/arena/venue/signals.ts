@@ -1,6 +1,6 @@
 /**
  * Rückmeldungen zur Halle (S-02a, Idee Matthias 03.12.2026): Was in der Halle passt oder nicht passt, wird für den Manager
- * über Social-Media-Posts (feed.ts, Anlass „stadium“) und die Magazin-Rubrik „Rund ums Stadion“ (magazine/stadiumRubric.ts) sichtbar –
+ * über Social-Media-Posts (feed.ts, Anlass „stadium“) und die Magazin-Rubrik „Rund ums Stadion“ (media/magazine/stadiumRubric.ts) sichtbar –
  * ohne Engine-Zahlen. Rein darstellend. Schwellen in `SIGNALS`.
  */
 import type { Club, HomeGameReport, World } from '@ehm/schema';

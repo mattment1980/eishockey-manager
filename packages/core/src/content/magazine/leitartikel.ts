@@ -6,7 +6,7 @@
  * crash (Absturz/Niederlagenserie), surprise (Überraschungsteam), coach (Trainer unter Druck), goalie (Torhüter in Topform),
  * scorer (Punktejäger), derby, crowd (Zuschauerrekord), bottom (Abstiegskampf), month (bestes Team des Monats, Rückfall),
  * champion (Meister, Playoff-Ausgabe), final (Abschluss ohne Playoffs).
- * Platzhalter: {team} {teamVoll} {platz} {punkte} {spiele} {siege} {niederlagen} {liga} {monat} {saison} und je Geschichte (siehe magazine/index.ts findStories).
+ * Platzhalter: {team} {teamVoll} {platz} {punkte} {spiele} {siege} {niederlagen} {liga} {monat} {saison} und je Geschichte (siehe media/magazine/index.ts findStories).
  */
 import { group, type MagBlock } from './format.ts';
 

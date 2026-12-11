@@ -44,7 +44,7 @@ export function releasePlayer(world: World, clubId: string, playerId: string): W
 
 /** Monatlich während der Saison: KI-Vereine mit Hochrechnung unter −CUT_FROM × Umsatz (P-06) lösen Verträge auf. */
 export function aiCostCuts(world: World): World {
-  // P-09 E10: Routine-Auflösungen entfallen; in der Notlage (Stufe 3) gilt der Notausgang (lead/escalation.ts)
+  // P-09 E10: Routine-Auflösungen entfallen; in der Notlage (Stufe 3) gilt der Notausgang (club/leadEscalation.ts)
   return world;
   const [, m] = world.date.split('-').map(Number);
   // September bis Februar; P-08: ganzjährig, wenn die Gehälter über dem Gehaltsrahmen liegen (sonst lässt sich das Personal nicht anpassen)

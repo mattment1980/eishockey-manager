@@ -1,5 +1,5 @@
 /**
- * Spieltagsaktionen: gehören zu genau einem Heimspiel, kosten keine Trainingseinheit. Format: core/src/eventFormat.ts (ActionSpec),
+ * Spieltagsaktionen: gehören zu genau einem Heimspiel, kosten keine Trainingseinheit. Format: core/src/effects/eventFormat.ts (ActionSpec),
  * Anleitung: docs/events-anleitung.md. Vor dem Spiel wirken demand/priceFactor/freeFill/spend/atmosphere,
  * nach dem Spiel `after` (Abnutzung = Wiederholung in den letzten 4 Heimspielen).
  */

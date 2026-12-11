@@ -1,6 +1,6 @@
 /**
  * Stellschrauben der Vereinsführung (P-09, Konzept K-14). Vorläufige Werte, Eichung nach der Gesamtmessung (E50).
- * Genutzt in: core/lead/*, economy.ts (Saisonplanung), market/ai.ts (Monat), data/academy.ts (Jahrgang).
+ * Genutzt in: core/lead/*, economy.ts (Saisonplanung), club/marketAi.ts (Monat), data/academy.ts (Jahrgang).
  * Prüfen: pnpm check:full; Wirtschaft über viele Saisons: pnpm simlab --welten 3 --saisons 6 --spiele wuerfel.
  */
 import type { ClubProfile, StaffRole } from '@ehm/schema';
@@ -103,7 +103,7 @@ export const FINE = {
 
 export type KnowledgeArea = 'player' | 'income' | 'youth' | 'strength';
 
-/** P-09 Baustein 5 (Wissen, `lead/knowledge.ts`): Grundgenauigkeit (Streuung ohne zuständige Rolle, Anteil) und Verkleinerung durch bestes Personal (Wert 200 → × (1 − CUT)). Starke KI (E50 b, T-08): alle SD auf 0 als Simlab-Variante. */
+/** P-09 Baustein 5 (Wissen, `base/knowledge.ts`): Grundgenauigkeit (Streuung ohne zuständige Rolle, Anteil) und Verkleinerung durch bestes Personal (Wert 200 → × (1 − CUT)). Starke KI (E50 b, T-08): alle SD auf 0 als Simlab-Variante. */
 export const KNOWLEDGE: Record<KnowledgeArea, { SD: number; CUT: number; roles: StaffRole[]; rating: 'scouting' | 'business' | 'development' | 'tactics' }> = {
   player: { SD: 0.08, CUT: 0.7, roles: ['scout', 'sportsDirector'], rating: 'scouting' },
   income: { SD: 0.06, CUT: 0.7, roles: ['manager'], rating: 'business' },
@@ -113,7 +113,7 @@ export const KNOWLEDGE: Record<KnowledgeArea, { SD: number; CUT: number; roles: 
 
 /**
  * Instrumente der Leitlinien (E12, E28, E40f): Werte je Stufe der Leitlinie (Listen: Stufe 0 · 1 · 2), vorläufig, Eichung nach der
- * Gesamtmessung (E50). Genutzt in `lead/squad.ts`, `market/ai.ts` (Bieten, Verträge, Anträge), `market/offers.ts` (Ersatzlizenz B-12).
+ * Gesamtmessung (E50). Genutzt in `lead/squad.ts`, `club/marketAi.ts` (Bieten, Verträge, Anträge), `market/offers.ts` (Ersatzlizenz B-12).
  * Spanne: Anteile 0–1; Listen steigen mit der Stufe (MAX_CONTRACT fällt: flexibler = kleinere Einzelverträge).
  */
 export const SQUAD = {

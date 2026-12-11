@@ -1,6 +1,6 @@
 /**
  * Katalog der Events: die Einträge stehen als reine Daten in content/events/ (termine.ts, zufall.ts; dazu aktionen.ts,
- * camp.ts, gespraeche.ts – diese werden in stadium/actions.ts, camp.ts, exitTalks.ts übersetzt),
+ * camp.ts, gespraeche.ts – diese werden in arena/stadium/actions.ts, camp.ts, exitTalks.ts übersetzt),
  * Format und Kurzanleitung in eventFormat.ts, ausführlich in docs/events-anleitung.md.
  * Hier werden sie nur übersetzt; das Register in events.ts liest die Listen direkt.
  */

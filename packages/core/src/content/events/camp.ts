@@ -1,6 +1,6 @@
 /**
  * Ereignisse im Trainingslager (Sommerpause): zwei je Camp, Antwortkarten; offene beantwortet der Co-Trainer.
- * Format: core/src/eventFormat.ts (CampEventSpec), Anleitung: docs/events-anleitung.md.
+ * Format: core/src/effects/eventFormat.ts (CampEventSpec), Anleitung: docs/events-anleitung.md.
  * Reihenfolge egal (die zwei Ereignisse werden je Verein und Saison ausgelost).
  */
 import type { CampEventSpec } from '../../effects/eventFormat.ts';

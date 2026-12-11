@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-11). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-24, K-19, I-45, B-16, A-35, O-50, T-12.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-24, K-19, I-45, B-16, A-40, O-50, T-12.
 
 ## Releases
 
@@ -14,12 +14,17 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
 
 ### Now
 
-- **P-10** Aufräumen: Architektur- und Code-Review (Review 5), Code-Bereinigung, alte Strukturen und toten Code entfernen, Doku und Prüfskripte ausmisten – reine Umbauten, Fingerabdruck bleibt gleich · M–L · A? ✓ — Blöcke 0, P, A online (11.12.2026, zuletzt release/v1.35). Block B (Tempo) herausgenommen → O-49 (Prio C, Matthias 11.12.2026). Weiter: Block C (Fachbereiche in core), dann D (Stellschrauben aus der Logik) laut Projekt p10-start-briefing.md; danach P-23; dazu aus A-31: Zuschauerdaten in Standbildern, getrennte Werte im Spiel-Labor, Statistik der Förderspieler bei beiden Vereinen *(Claude)*
+- **P-10** Aufräumen: Architektur- und Code-Review (Review 5), Code-Bereinigung, alte Strukturen und toten Code entfernen, Doku und Prüfskripte ausmisten – reine Umbauten, Fingerabdruck bleibt gleich · M–L · A? ▶ — Blöcke 0, P, A online (release/v1.35); Block B → O-49. Block C (20 Fachbereiche in core, Architekturtest, öffentliche Namen 940) fertig auf Zweig aufraeumen-p10-c (Schritte 1–8, 10; Fingerabdruck und Würfeltabelle gleich): Freigabe Merge/Deploy durch Matthias, dann Schritt 9 (data entwirren) auf eigenem Zweig, dann Block D, danach P-23; dazu aus A-31: Zuschauerdaten in Standbildern, getrennte Werte im Spiel-Labor, Statistik der Förderspieler bei beiden Vereinen *(Claude)*
   - **B-15** Co-Trainer stellt einen Feldspieler ins Tor, wenn der Torhüter den Verein verlassen hat (coverPlan nahm für Spieler außerhalb des Kaders die Gruppe Sturm an); Engine bricht ab „Torhüter … fehlt im Kader“. Betraf Manager-Vereine bei „Schnell weiter“, „KI stellt auf“ und im Tagesablauf · S · A ✔ — – (online mit P-10 Block A, 11.12.2026, release/v1.35) *(Claude)*
   - **A-30** Toter Code und tote Stellschrauben: 38 ungelesene Stellschrauben (docs/stellschrauben-inventur.md), aiBusinessChoice-Aufruf in economy.ts mit && false, Investitionsstufe Nachwuchs ohne Kosten und fast ohne Wirkung · S · B ✔ — – (online mit P-10 Block A, 11.12.2026, release/v1.35) *(Claude)*
   - **A-08** Feste Zahlen aus Engine, Entwicklung, Spielerpräferenzen, Training, Weltgenerator nach config/ · M · C — im Aufräum-Paket P-10 (Matthias 09.12.2026) *(Claude)*
   - **A-09** Zerlegen von LiveMatch, Matchday, narrator.read; Programm in Teilen laden; Feld investments.marketing streichen · M · C — im Aufräum-Paket P-10 (Matthias 09.12.2026) *(Claude)*
   - **A-34** T-10-Bericht: Kooperationen je Vereinssaison zählen („angeboten“ zählt heute jede Prüfung eines Partners, z. B. 30.708 für Liga 2→3) · S · C? ✔ — – (online mit P-10 Block 0, 11.12.2026) *(Claude)*
+  - **A-35** 29 unbenutzte Importe/Variablen in core (bestanden schon vor P-10 Block C, u. a. ageOn in 10 Dateien); prüfen mit tsc --noUnusedLocals · S · C? — bei Gelegenheit entfernen; danach --noUnusedLocals im Typecheck erwägen *(Claude)*
+  - **A-36** Rundung r1 (eine Nachkommastelle) viermal identisch: effects/events.ts, training/training.ts, arena/stadium/constants.ts (öffentlich), bis Block C auch fans.ts → eine Fassung in base/format.ts · S · C? — zusammenlegen (reiner Umbau, Fingerabdruck gleich) *(Claude)*
+  - **A-37** stadium.test „Katalog: eindeutige IDs, keine Überschneidung mit den Terminen; alte Spielstände (v15)“ ist wegen der Migration ausgeschaltet – der Katalogteil (Familientag, Kindertag, Sponsorenabend sind keine Termine) wird dadurch nirgends geprüft · S · C? — Katalogteil als eigenen Test abtrennen und einschalten; Migrationsteil bleibt bis R-1 aus *(Claude)*
+  - **A-38** flow/economy.ts reicht Config-Werte weiter (export { E, DEBT, MARKET_VALUE, BACKER, INVEST, AI_MONEY }) – Nutzer sollen direkt aus config/ lesen · S · C? — mit Block D (Stellschrauben aus der Logik) *(Claude)*
+  - **A-39** Gleichnamige fill/Vars in media (Kommentar commentary/say.ts und Magazin magazine/text.ts) – deshalb führt media/index.ts magazine/text.ts nur über magazine/index.ts (fillMagazine); eindeutige Namen machen die Ausnahme überflüssig · S · C? — bei Gelegenheit umbenennen *(Claude)*
 
 ### Next
 

@@ -21,7 +21,7 @@ export const S = {
 };
 
 /**
- * Sportdirektor und Suchaufträge (Z-4, Matthias 04.12.2026). Genutzt in: director.ts, scouting.ts, market/ai.ts, data/generator.ts.
+ * Sportdirektor und Suchaufträge (Z-4, Matthias 04.12.2026). Genutzt in: director.ts, scouting.ts, club/marketAi.ts, data/generator.ts.
  */
 export const DIRECTOR = {
   /** höchstens so viele Suchaufträge je Verein (Spanne 3–8) */

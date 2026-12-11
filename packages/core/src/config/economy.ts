@@ -120,7 +120,7 @@ export const DEBT = {
 };
 
 
-/** Vorsicht der KI am Transfermarkt (market/ai.ts) */
+/** Vorsicht der KI am Transfermarkt (club/marketAi.ts) */
 export const AI_MONEY = {
   /** Ein einzelner Vertrag darf höchstens diesen Anteil am Gehaltsrahmen kosten. Spanne 0,08–0,2 */
   MAX_CONTRACT_SHARE: 0.12,

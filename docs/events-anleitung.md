@@ -146,9 +146,9 @@ Alles aus dem Vokabular unten geht als reiner Eintrag. Braucht ein Event eine **
 | `camp.ts` | Trainingslager-Ereignisse |
 | `gespraeche.ts` | Themen und Antworten der Exit-Gespräche |
 | `baustelle.ts` | Baustellen-Ereignisse (Z-5): Wahl mit Verzug/Mehrkosten – **neue ans Ende** |
-| `core/src/eventFormat.ts` | das Vokabular mit Erklärung (Kurzanleitung oben in der Datei) |
-| `core/src/eventHooks.ts` | Sonderfälle mit eigener Formel: Mannschaftsbesprechung, Sondertrikot; Spieltagsaktionen (Retro-Spiel) in `stadium/actions.ts` |
-| `core/src/eventCompile.ts` | übersetzt die Einträge (hier steht die Logik, nicht in den Einträgen); eigene Übersetzer bei Spieltagsaktionen, Baustelle, Trainingslager, Exit-Gesprächen |
+| `core/src/effects/eventFormat.ts` | das Vokabular mit Erklärung (Kurzanleitung oben in der Datei) |
+| `core/src/effects/eventHooks.ts` | Sonderfälle mit eigener Formel: Mannschaftsbesprechung, Sondertrikot; Spieltagsaktionen (Retro-Spiel) in `arena/stadium/actions.ts` |
+| `core/src/effects/eventCompile.ts` | übersetzt die Einträge (hier steht die Logik, nicht in den Einträgen); eigene Übersetzer bei Spieltagsaktionen, Baustelle, Trainingslager, Exit-Gesprächen |
 
 Bilder: Datei nach `apps/web/public/images/events/<name>.webp` (Spieltagsaktionen: `images/stadium/`), Name zusätzlich in die Liste `FILES` in `apps/web/src/images.ts`, im Eintrag `image: '<name>'`. Fehlt das Bild, erscheint ein Platzhalter.
 

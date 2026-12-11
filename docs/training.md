@@ -9,7 +9,7 @@ Stand: 27.11.2026 – Entscheidungen von Matthias, umgesetzt im Branch `training
 - **Co-Trainer plant**, wenn der Manager nichts festlegt.
 - **Einzeltraining** für bis zu 3 Spieler. Freie Plätze besetzt der Co-Trainer, entweder zufällig reihum oder nach einer Regel: Formschwache, Talente oder junge Spieler.
 
-## Umsetzung (`packages/core/src/training.ts`)
+## Umsetzung (`packages/core/src/training/training.ts`)
 
 **Schwerpunkte**
 
