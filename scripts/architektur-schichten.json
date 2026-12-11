@@ -90,8 +90,14 @@
       "lineup/shortage.ts"
     ],
     "engine": [
-      "engine/match.ts",
-      "engine/k08/"
+      "engine/k08/game.ts",
+      "engine/k08/index.ts",
+      "engine/k08/play.ts",
+      "engine/k08/record.ts",
+      "engine/k08/rules.ts",
+      "engine/k08/team.ts",
+      "engine/k08/util.ts",
+      "engine/match.ts"
     ],
     "effects": [
       "events.ts",
