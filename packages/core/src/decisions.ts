@@ -10,11 +10,11 @@
  */
 import { clubOf } from './update.ts';
 import type { World } from '@ehm/schema';
-import { pendingCtx } from './events.ts';
 import { fixturesOfClub } from './leagues.ts';
 import { openReports } from './director.ts';
 import { sitePending, openSiteNotices } from './venue/site.ts';
 import { openAgentCalls, tryoutsEnding } from './agents.ts';
+import { pendingCtx } from './eventWeek.ts';
 
 export interface OpenDecision {
   kind: 'event' | 'director' | 'site' | 'agent' | 'tryout';

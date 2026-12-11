@@ -5,13 +5,13 @@ import { addDays, daysBetween, hash01 } from './calendar.ts';
 import { pairKey, CHEM_START } from './chemistry.ts';
 import { mergeTable, clubOf, squadOf } from './update.ts';
 import { trainingInjuries, healInjuries, coverInjuries } from './injuries.ts';
-import { runWeekEvents } from './events.ts';
 import { familiarityKeys, familiarityValue, learningRate, trainFamiliarity, teamFamiliarity } from './familiarity.ts';
 import { isDefenseman } from './positions.ts';
 import { gameDatesInWeek, unitsDropped } from './week.ts';
 import { clamp } from './rng.ts';
 import { isHuman } from './managers.ts';
 import { TRAIN } from './config/training.ts';
+import { runWeekEvents } from './eventWeek.ts';
 
 /**
  * Training (Meilenstein 8, Konzept „training“):

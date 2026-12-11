@@ -48,12 +48,14 @@ export * from './history.ts';
 export * from './staff.ts';
 export * from './injuries.ts';
 export * from './events.ts';
+export * from './eventWeek.ts';
 export * from './eventCatalog.ts';
 export * from './feed.ts';
 export * from './summerEcho.ts';
 export * from './sponsors/index.ts';
 export { businessManager, sponsorManager, sponsorWork } from './sponsors/people.ts';
 export * from './stadium/index.ts';
+export { r1 } from './stadium/index.ts'; // gleichnamig auch in events.ts; öffentlich bleibt diese Fassung
 export * from './venue/index.ts';
 export * from './business/index.ts';
 export * from './exitTalks.ts';

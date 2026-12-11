@@ -1,0 +1,204 @@
+import { fanMoodShift } from './business/effects.ts';
+import type { World, Player, Fixture } from '@ehm/schema';
+import { vipMood } from './venue/effects.ts';
+import type { MatchResult } from './engine/types.ts';
+import { daysBetween } from './calendar.ts';
+import { mondayOf } from './week.ts';
+import { creditSponsorTermin } from './sponsors/index.ts';
+import { clamp } from './rng.ts';
+import { isHuman } from './managers.ts';
+import { openSponsorTermine } from './sponsors/index.ts';
+import { EVT } from './config/events.ts';
+import { updateClub, clubOf, playClubId, squadOf } from './update.ts';
+import { type EventCtx, type RandomDef, RANDOM_EVENTS, terminDef, randomDef, eventCtx, terminBlocked, applyEffects, logEvent, r1 } from './events.ts';
+
+/**
+ * Wochenablauf der Events: Termine der Woche auswerten, Zufallsereignis würfeln, offene Entscheidungen auflösen
+ * (Standardantwort des Co-Trainers bei „Schnell weiter“), Termine der KI planen, Stimmung im Umfeld fortschreiben.
+ * Wirkungen, Register und Kontext stehen in `events.ts`. (P-10 C)
+ */
+
+// ---------- Ablauf ----------
+
+/** Termine der Woche auswerten (geplant vom Manager) */
+function runTermine(world: World, clubId: string, date: string): World {
+  let w = world;
+  const plan = clubOf(w, clubId)!.events.plan;
+  // Termine laufen an ihrem Tag (Z-1); ohne Tag (alte Spielstände, KI) am ersten Tag der Woche
+  const due = plan.filter((e) => (e.day ? e.day <= date : true));
+  if (!due.length) return w;
+  for (const entry of due) {
+    const def = terminDef(entry.id);
+    if (!def) continue;
+    const ctx = eventCtx(w, clubId, date, { option: entry.option, subject: entry.subject ? w.players.find((p) => p.id === entry.subject) : undefined });
+    if (terminBlocked(def, ctx)) continue;
+    const out = def.resolve(ctx);
+    w = applyEffects(w, clubId, out.effects, out.subject ? { ...ctx, subject: out.subject } : ctx);
+    // Termin mit Tag (Wochenstreifen): im Vereinsleben an diesem Tag eintragen, sofern er in der laufenden Woche liegt
+    const on = entry.day && entry.day >= mondayOf(date) && entry.day <= date ? entry.day : date;
+    w = logEvent(w, clubId, { date: on, defId: def.id, title: def.label, text: out.text, tone: out.tone }, def.id);
+    if (def.sponsorTermin) w = creditSponsorTermin(w, clubId, entry.sponsor);
+  }
+  return updateClub(w, clubId, (c) => ({ ...c, events: { ...c.events, plan: c.events.plan.filter((e) => !due.includes(e)) } }));
+}
+
+/** Zufallsereignis würfeln (höchstens eines offen; Abstand 12–24 Tage) */
+function rollRandom(world: World, clubId: string, date: string): World {
+  const club = clubOf(world, clubId)!;
+  if (club.events.pending) return world;
+  const last = [...club.events.done].reverse().find((d) => randomDef(d.id));
+  const gap = last ? daysBetween(last.date, date) : EVT.MAX_GAP;
+  if (gap < EVT.MIN_GAP) return world;
+  const chance = gap >= EVT.MAX_GAP ? 1 : 0.4;
+  const ctx = eventCtx(world, clubId, date);
+  if (ctx.roll('zufall') > chance) return world;
+  const options = RANDOM_EVENTS.map((d) => {
+    if (d.cooldown && ctx.recent(d.id, d.cooldown) > 0) return null;
+    if (d.when && !d.when(ctx)) return null;
+    const subs = d.subjects ? d.subjects(ctx) : [];
+    if (subs === null) return null;
+    return { d, subs };
+  }).filter((x): x is { d: RandomDef; subs: Player[] } => !!x);
+  if (!options.length) return world;
+  const total = options.reduce((s, o) => s + o.d.weight, 0);
+  let r = ctx.roll('welches') * total;
+  const pick = options.find((o) => (r -= o.d.weight) <= 0) ?? options[0];
+  return {
+    ...world,
+    clubs: world.clubs.map((c) => (c.id === clubId ? { ...c, events: { ...c.events, pending: { defId: pick.d.id, date, subjects: pick.subs.map((p) => p.id) } } } : c)),
+  };
+}
+
+/** Kontext für ein offenes Zufallsereignis */
+export function pendingCtx(world: World, clubId: string): { def: RandomDef; ctx: EventCtx } | null {
+  const club = clubOf(world, clubId);
+  const pend = club?.events.pending;
+  const def = pend && randomDef(pend.defId);
+  if (!club || !pend || !def) return null;
+  const subjects = pend.subjects.map((id) => world.players.find((p) => p.id === id));
+  // Profis des Vereins oder eigener Nachwuchs (Nachwuchs-Events, S-01b)
+  if (subjects.some((p) => !p || (playClubId(p) !== clubId && !(p.youth && p.youthClub === clubId)))) return null;
+  return { def, ctx: eventCtx(world, clubId, pend.date, { subject: subjects[0], subject2: subjects[1] }) };
+}
+
+/** Entscheidung zu einem offenen Zufallsereignis */
+export function resolvePending(world: World, clubId: string, optionId?: string): World {
+  const pc = pendingCtx(world, clubId);
+  const clear = (w: World) => (updateClub(w, clubId, (c) => ({ ...c, events: { ...c.events, pending: null } })));
+  if (!pc) return clear(world);
+  const opt = pc.def.options.find((o) => o.id === (optionId ?? pc.def.fallback)) ?? pc.def.options[0];
+  const out = opt.resolve(pc.ctx);
+  let w = applyEffects(world, clubId, out.effects, pc.ctx);
+  w = logEvent(w, clubId, { date: pc.ctx.date, defId: pc.def.id, title: pc.def.title(pc.ctx), text: `${optionId ? '' : 'Der Co-Trainer entscheidet: '}${opt.label} – ${out.text}`, tone: out.tone }, pc.def.id);
+  return clear(w);
+}
+
+/**
+ * Wochenstart: Termine auswerten und ggf. ein Zufallsereignis ziehen – für alle Vereine.
+ * Wird nach dem Training der Woche aufgerufen (Termine haben dort Trainingseinheiten ersetzt).
+ * Der Manager entscheidet offene Zufallsereignisse selbst; bei KI-Vereinen entscheidet sofort der Co-Trainer.
+ */
+export function runWeekEvents(world: World, date: string): World {
+  const start = mondayOf(date);
+  let w = world;
+  for (const club0 of world.clubs) {
+    const club = clubOf(w, club0.id)!;
+    // Vereine ohne Spielbetrieb (Regionalliga) haben kein Vereinsleben im Spiel
+    if (!club.matchplan) continue;
+    if (club.events.week && club.events.week >= start) {
+      // Woche läuft schon: nur Termine, die heute fällig sind (Z-1)
+      if (club.events.plan.length) w = runTermine(w, club.id, date);
+      continue;
+    }
+    // offenes Ereignis aus der Vorwoche: Co-Trainer entscheidet
+    if (club.events.pending) w = resolvePending(w, club.id);
+    w = runTermine(w, club.id, date);
+    w = rollRandom(w, club.id, date);
+    if (!isHuman(club) && clubOf(w, club.id)!.events.pending) w = resolvePending(w, club.id, aiAnswer(w, club.id));
+    w = updateClub(w, club.id, (c) => ({ ...c, events: { ...c.events, week: start } }));
+  }
+  return w;
+}
+
+/** Antwort eines KI-Vereins: meist die Standardantwort des Co-Trainers, sonst eine andere (Vereine entscheiden unterschiedlich) */
+function aiAnswer(world: World, clubId: string): string | undefined {
+  const pc = pendingCtx(world, clubId);
+  if (!pc) return undefined;
+  const r = pc.ctx.roll('ki-antwort');
+  if (r < EVT.AI_FALLBACK) return pc.def.fallback;
+  const others = pc.def.options.filter((o) => o.id !== pc.def.fallback);
+  return others.length ? others[Math.floor(((r - EVT.AI_FALLBACK) / (1 - EVT.AI_FALLBACK)) * others.length) % others.length].id : pc.def.fallback;
+}
+
+/**
+ * KI-Vereine planen zu Wochenbeginn höchstens einen Termin (vor dem Training, er ersetzt eine Einheit):
+ * nach Niederlagen eine Besprechung, bei schlechter Moral einen Teamabend, bei gereizten Fans eine Autogrammstunde,
+ * offene Sponsoren-Pflichttermine mit einem Werbedreh, sonst gelegentlich etwas für Fans oder Mannschaft.
+ */
+export function planAiTermine(world: World, date: string): World {
+  const start = mondayOf(date);
+  let w = world;
+  for (const club of world.clubs) {
+    if (isHuman(club) || !club.matchplan || (club.events.week && club.events.week >= start) || club.events.plan.length) continue;
+    const ctx = eventCtx(w, club.id, date);
+    const ok = (id: string) => { const d = terminDef(id); return d && !terminBlocked(d, ctx) ? d : null; };
+    const morale = ctx.roster.length ? ctx.roster.reduce((s, p) => s + p.condition.morale, 0) / ctx.roster.length : 50;
+    const r = ctx.roll('ki-termin');
+    let pick: { id: string; option?: string } | null = null;
+    if (ctx.losingStreak >= 3 && ok('besprechung')) pick = { id: 'besprechung', option: morale < 45 ? 'aufbauend' : 'fordernd' };
+    else if (morale < 42 && ok('teamabend')) pick = { id: 'teamabend' };
+    else if (club.mood.fans < 38 && ok('autogrammstunde')) pick = { id: 'autogrammstunde' };
+    else if (openSponsorTermine(club, w.season) > 0 && r < EVT.AI_PROMO_CHANCE && ctx.recent('werbedreh', 6) === 0 && ok('werbedreh')) pick = { id: 'werbedreh' };
+    else if (r > 1 - EVT.AI_TERMIN_CHANCE) {
+      const pool = ['teamabend', 'autogrammstunde', 'offenesTraining', 'fanclubbesuch'].filter((id) => ok(id));
+      if (pool.length) pick = { id: pool[Math.floor(ctx.roll('ki-pool') * pool.length)] };
+    }
+    if (!pick) continue;
+    const def = terminDef(pick.id)!;
+    if (def.cost && club.finances.balance < def.cost * 5) continue;
+    w = updateClub(w, club.id, (c) => ({ ...c, events: { ...c.events, plan: [pick!] } }));
+  }
+  return w;
+}
+
+// ---------- Stimmung im Umfeld ----------
+
+/** Nach einem Spieltag: Fanstimmung nach Ergebnissen, Sponsoren folgen langsam; Event-Boni verbrauchen */
+export function updateMoods(world: World, games: { fixture: Fixture; result: MatchResult }[]): World {
+  if (!games.length) return world;
+  const delta = new Map<string, number>();
+  const gos = new Set<string>();
+  const homeIds = new Set<string>();
+  for (const { fixture, result } of games) {
+    const [h, a] = result.score;
+    const big = Math.abs(h - a) >= 3 ? 1.4 : 1;
+    const ot = result.decidedIn !== 'REG';
+    delta.set(fixture.home, (delta.get(fixture.home) ?? 0) + (h > a ? (ot ? 0.8 : 1.5) * big : ot ? -0.4 : -1.4 * big));
+    delta.set(fixture.away, (delta.get(fixture.away) ?? 0) + (a > h ? (ot ? 0.9 : 1.8) * big : ot ? -0.3 : -1 * big));
+    homeIds.add(fixture.home);
+    for (const id of [fixture.home, fixture.away]) {
+      const c = clubOf(world, id);
+      if (c?.events.gameOfSeason === fixture.id) gos.add(id);
+    }
+  }
+  let w: World = {
+    ...world,
+    clubs: world.clubs.map((c) => {
+      const d = delta.get(c.id);
+      if (d === undefined && !gos.has(c.id)) return c;
+      // langsames Zurückpendeln zur Mitte
+      // Fanbetreuung (S-02b): die Stimmung pendelt sich je Stufe höher oder tiefer ein
+      const fans = clamp(c.mood.fans + (d ?? 0) + (50 + fanMoodShift(world, c) - c.mood.fans) * EVT.FANS_REVERT, 0, 100);
+      // VIP-Bereich (S-02a): Treffpunkt der Sponsoren – die Stimmung pendelt sich je Stufe höher ein
+      const sponsors = clamp(c.mood.sponsors + (fans - c.mood.sponsors) * 0.03 + (50 + vipMood(c) - c.mood.sponsors) * 0.01, 0, 100);
+      const att = c.events.attendance && homeIds.has(c.id) ? (c.events.attendance.games > 1 ? { ...c.events.attendance, games: c.events.attendance.games - 1 } : null) : c.events.attendance;
+      return { ...c, mood: { fans: r1(fans), sponsors: r1(sponsors) }, events: { ...c.events, attendance: att, gameOfSeason: gos.has(c.id) ? null : c.events.gameOfSeason } };
+    }),
+  };
+  // „Spiel der Saison“: Delle danach
+  for (const id of gos) {
+    const ids = new Set(squadOf(w, id).map((p) => p.id));
+    w = { ...w, players: w.players.map((p) => (ids.has(p.id) ? { ...p, condition: { ...p.condition, morale: r1(clamp(p.condition.morale + EVT.GOS_MORALE_AFTER, 0, 100)), fitness: r1(clamp(p.condition.fitness + EVT.GOS_FITNESS_AFTER, 40, 100)) } } : p)) };
+  }
+  return w;
+}

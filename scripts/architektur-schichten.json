@@ -21,17 +21,9 @@
     "season": ["awards.ts", "licence.ts", "offseason.ts", "phaseReports.ts", "history.ts", "exitTalks.ts"],
     "media": ["commentary/", "magazine/", "feed.ts", "grades.ts", "matchPreview.ts", "mediaDay.ts", "preview.ts", "threeStars.ts", "summerEcho.ts"],
     "club": ["market/ai.ts", "market/release.ts", "agents.ts", "director.ts", "rescue.ts", "restructuring.ts", "business/ai.ts", "business/surplus.ts", "venue/ai.ts", "lead/escalation.ts", "lead/invest.ts", "lead/points.ts", "lead/view.ts"],
-    "flow": ["matchday.ts", "commands.ts", "decisions.ts", "testGames.ts", "economy.ts"]
+    "flow": ["matchday.ts", "commands.ts", "decisions.ts", "testGames.ts", "economy.ts", "eventWeek.ts"]
   },
   "umzuege": {
-    "events.ts|runTermine": "flow",
-    "events.ts|rollRandom": "flow",
-    "events.ts|pendingCtx": "flow",
-    "events.ts|resolvePending": "flow",
-    "events.ts|runWeekEvents": "flow",
-    "events.ts|aiAnswer": "flow",
-    "events.ts|planAiTermine": "flow",
-    "events.ts|updateMoods": "flow",
     "stadium/planning.ts|strategyPrices": "club",
     "stadium/planning.ts|seasonPriceStep": "club",
     "stadium/planning.ts|stadiumMonth": "weg",
