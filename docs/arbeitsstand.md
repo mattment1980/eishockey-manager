@@ -8,4 +8,3 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
-| Claude-Chat (Cloud) | Spiellogik | P-10 | Block C Schritt 9: data entwirren – Funktionsliste | aufraeumen-p10-c9 | 11.12.2026 23:50 |
