@@ -16,7 +16,9 @@ Maßgeblich ist `docs/backlog.csv` (Übersicht `docs/backlog.md`, Regeln in `CLA
 
 - **P-09 online (09.12.):** KI-Vereinsführung (`docs/ki-vereinsfuehrung.md`, Abnahme `docs/p09-bauvermerke.md`), Rücksprung `baseline/k13`.
 - **T-08 (10.12.):** Balancing nach P-09, alter Code entfernt; Vermerke `docs/t08-vermerke.md`.
-- **Next:** K-18 U23-Regel und Förderlizenz (Projekt `k18-start-briefing.md`), dann Nachtlauf (8 × 15 Engine, Strategie, 25 Saisons) mit den offenen Punkten aus T-08; O-31; K-16, K-11.
+- **K-18 Stufe 1 gebaut, nicht online (10.12.):** Zweig `k18-stufe1`, dort `docs/k18-bauvermerke.md` und `docs/u23-regel.md`. Bis zum Merge keine andere Spiellogik.
+- **K-18 Stufe 2 gebaut, nicht online (10.12.):** Zweig `k18-stufe2` (auf `k18-stufe1`), Bauvermerke dort `docs/k18-bauvermerke.md` (Abschnitt Stufe 2 und Auftrag E1). Schalter `COOP`, `FEE`, `YIELD_UP`/`YIELD_DOWN` (aus); `check:full --k18-stufe1` und `--k18-aus` grün.
+- **Next:** Matthias: zwei Entscheidungen aus E1 (Versprechen, Scouting-Wissen), Testroutine, Ertragsrechnung/`YIELD_UP`, Strafe, Meldungsarten; dann Messung 8 × 15 und Langzeitlauf 25 Saisons, Merge/Deploy nach Freigabe; dann O-31; K-16, K-11.
 - Während der Entwicklung keine Migrationen (siehe `CLAUDE.md`). Offen aus S-01/S-02: Bilder (A-03, A-04).
 
 ## Wegweiser
