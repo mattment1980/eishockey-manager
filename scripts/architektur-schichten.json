@@ -100,12 +100,12 @@
       "engine/match.ts"
     ],
     "effects": [
-      "events.ts",
-      "eventWear.ts",
-      "eventCatalog.ts",
-      "eventCompile.ts",
-      "eventHooks.ts",
-      "eventFormat.ts"
+      "effects/eventCatalog.ts",
+      "effects/eventCompile.ts",
+      "effects/eventFormat.ts",
+      "effects/eventHooks.ts",
+      "effects/eventWear.ts",
+      "effects/events.ts"
     ],
     "training": [
       "training.ts",

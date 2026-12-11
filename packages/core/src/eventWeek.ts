@@ -10,7 +10,7 @@ import { isHuman } from './base/managers.ts';
 import { openSponsorTermine } from './sponsors/index.ts';
 import { EVT } from './config/events.ts';
 import { updateClub, clubOf, playClubId, squadOf } from './base/update.ts';
-import { type EventCtx, type RandomDef, RANDOM_EVENTS, terminDef, randomDef, eventCtx, terminBlocked, applyEffects, logEvent, r1 } from './events.ts';
+import { type EventCtx, type RandomDef, RANDOM_EVENTS, terminDef, randomDef, eventCtx, terminBlocked, applyEffects, logEvent, r1 } from './effects/events.ts';
 
 /**
  * Wochenablauf der Events: Termine der Woche auswerten, Zufallsereignis würfeln, offene Entscheidungen auflösen

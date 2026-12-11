@@ -30,7 +30,7 @@ import { recoverFitness, updateCondition } from './condition.ts';
 import { updateFamiliarity } from './lineup/familiarity.ts';
 import { developMonths } from './development.ts';
 import { runTraining } from './training.ts';
-import { isGameOfSeason, EVT } from './events.ts';
+import { isGameOfSeason, EVT } from './effects/events.ts';
 
 import { healInjuries, coverInjuries, coverLineup, coverPlan, gameInjuries, matchReady, serveSuspensions, lineupIssues, lineupStuck } from './injuries.ts';
 import { leagueOf, regularTable } from './competition/standings.ts';

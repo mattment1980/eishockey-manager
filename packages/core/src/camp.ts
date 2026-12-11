@@ -1,7 +1,7 @@
 import type { World, Player, ClubSummer } from '@ehm/schema';
 import { summerOf, setSummer } from './base/summerState.ts';
 import { hash01, addDays } from './base/calendar.ts';
-import { applyEffects, eventCtx, type Effect, type EventCtx } from './events.ts';
+import { applyEffects, eventCtx, type Effect, type EventCtx } from './effects/events.ts';
 import { pairKey, CHEM_START } from './lineup/chemistry.ts';
 import { trainFamiliarity, learningRate } from './lineup/familiarity.ts';
 import { makeInjury, withInjury } from './injuries.ts';
@@ -11,8 +11,8 @@ import { CAMP_SPEC } from './content/events/camp.ts';
 import { updateClub, clubOf, squadOf, playsFor } from './base/update.ts';
 import { bookExpense, moneyScale } from './base/ledger.ts';
 import type { Club } from '@ehm/schema';
-import type { CampEventSpec, CampPick } from './eventFormat.ts';
-import { textOf, outcome } from './eventCompile.ts';
+import type { CampEventSpec, CampPick } from './effects/eventFormat.ts';
+import { textOf, outcome } from './effects/eventCompile.ts';
 
 // ---------------------------------------------------------------- Trainingslager
 

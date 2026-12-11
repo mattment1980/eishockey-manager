@@ -4,7 +4,7 @@
  * Prämie, Versprechen, Vertragsauflösung oder Kosten. Format: core/src/eventFormat.ts (TalkTopicSpec), Anleitung: docs/events-anleitung.md.
  * Welches Thema ein Spieler bekommt, regelt `talkTopic` in exitTalks.ts.
  */
-import type { TalkAnswerSpec, TalkTopicSpec } from '../../eventFormat.ts';
+import type { TalkAnswerSpec, TalkTopicSpec } from '../../effects/eventFormat.ts';
 
 /** Antwort „Vertrag auflösen“ – nur bei Verträgen über diese Saison hinaus; Abfindung 25 % eines Jahresgehalts */
 const RELEASE: TalkAnswerSpec = {

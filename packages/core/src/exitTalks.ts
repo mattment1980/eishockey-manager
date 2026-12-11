@@ -14,7 +14,7 @@ import { bookExpense } from './base/ledger.ts';
 import { regularDays } from './competition/competition.ts';
 import { GESPRAECHE_SPEC, RUECKBLICK_SPEC } from './content/events/gespraeche.ts';
 import { rolePromiseFor } from './base/positions.ts';
-import type { TalkFactor, Num, TalkCond, TalkTopicSpec } from './eventFormat.ts';
+import type { TalkFactor, Num, TalkCond, TalkTopicSpec } from './effects/eventFormat.ts';
 
 // ---------------------------------------------------------------- Saison-Exit-Gespräche
 

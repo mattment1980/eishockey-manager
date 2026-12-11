@@ -5,8 +5,8 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import * as core from '@ehm/core';
-import { HOOKS } from '../packages/core/src/eventHooks.ts';
-import type { OutcomeSpec, TextSpec, Pick } from '../packages/core/src/eventFormat.ts';
+import { HOOKS } from '../packages/core/src/effects/eventHooks.ts';
+import type { OutcomeSpec, TextSpec, Pick } from '../packages/core/src/effects/eventFormat.ts';
 import { world } from './helpers.ts';
 import { ACTION_HOOKS } from '../packages/core/src/stadium/actions.ts';
 

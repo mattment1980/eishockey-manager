@@ -12,12 +12,12 @@ import { book } from '../base/ledger.ts';
 import { isHuman } from '../base/managers.ts';
 import { addNews, myNews } from '../base/news.ts';
 import { fmtK } from '../base/format.ts';
-import { applyEffects, eventCtx } from '../events.ts';
+import { applyEffects, eventCtx } from '../effects/events.ts';
 import { BAUSTELLE_SPEC } from '../content/events/baustelle.ts';
 import { addSiteNotice, siteKey } from './siteNotice.ts';
-import type { EventCtx, Outcome, Effect } from '../events.ts';
-import type { SiteEventSpec } from '../eventFormat.ts';
-import { check } from '../eventCompile.ts';
+import type { EventCtx, Outcome, Effect } from '../effects/events.ts';
+import type { SiteEventSpec } from '../effects/eventFormat.ts';
+import { check } from '../effects/eventCompile.ts';
 
 // ---------------------------------------------------------------- Baustellen-Ereignisse (Z-5)
 

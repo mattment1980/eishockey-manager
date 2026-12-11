@@ -1,10 +1,10 @@
 import type { World, Club, Fixture, HomeGameReport, StandValues } from '@ehm/schema';
-import type { EventCtx, Outcome } from '../events.ts';
+import type { EventCtx, Outcome } from '../effects/events.ts';
 import { AKTIONEN_SPEC } from '../content/events/aktionen.ts';
 import { fixturesOfClub } from '../base/leagues.ts';
-import type { GameCond, ActionSpec } from '../eventFormat.ts';
-import { outcome } from '../eventCompile.ts';
-import { out } from '../eventHooks.ts';
+import type { GameCond, ActionSpec } from '../effects/eventFormat.ts';
+import { outcome } from '../effects/eventCompile.ts';
+import { out } from '../effects/eventHooks.ts';
 
 /** Sonderfälle der Spieltagsaktionen (Kontext mit Heimspiel-Bericht und Abnutzung k) */
 export const ACTION_HOOKS: Record<string, (ctx: EventCtx & { report: HomeGameReport; k: number; won: boolean | null }) => Outcome> = {

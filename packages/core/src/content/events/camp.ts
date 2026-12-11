@@ -3,7 +3,7 @@
  * Format: core/src/eventFormat.ts (CampEventSpec), Anleitung: docs/events-anleitung.md.
  * Reihenfolge egal (die zwei Ereignisse werden je Verein und Saison ausgelost).
  */
-import type { CampEventSpec } from '../../eventFormat.ts';
+import type { CampEventSpec } from '../../effects/eventFormat.ts';
 
 export const CAMP_SPEC: CampEventSpec[] = [
   {

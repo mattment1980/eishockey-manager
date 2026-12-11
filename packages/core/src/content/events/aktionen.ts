@@ -3,7 +3,7 @@
  * Anleitung: docs/events-anleitung.md. Vor dem Spiel wirken demand/priceFactor/freeFill/spend/atmosphere,
  * nach dem Spiel `after` (Abnutzung = Wiederholung in den letzten 4 Heimspielen).
  */
-import type { ActionSpec } from '../../eventFormat.ts';
+import type { ActionSpec } from '../../effects/eventFormat.ts';
 
 const REGULAR_ONLY = [{ if: { not: { stage: ['regular'] } }, reason: 'nur in der Hauptrunde' }];
 

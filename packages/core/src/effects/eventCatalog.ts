@@ -5,11 +5,11 @@
  * Hier werden sie nur übersetzt; das Register in events.ts liest die Listen direkt.
  */
 import { compileTermin, compileRandom } from './eventCompile.ts';
-import { TERMINE_SPEC } from './content/events/termine.ts';
-import { ZUFALL_SPEC } from './content/events/zufall.ts';
-import { AKTIONEN_SPEC } from './content/events/aktionen.ts';
-import { CAMP_SPEC } from './content/events/camp.ts';
-import { GESPRAECHE_SPEC } from './content/events/gespraeche.ts';
+import { TERMINE_SPEC } from '../content/events/termine.ts';
+import { ZUFALL_SPEC } from '../content/events/zufall.ts';
+import { AKTIONEN_SPEC } from '../content/events/aktionen.ts';
+import { CAMP_SPEC } from '../content/events/camp.ts';
+import { GESPRAECHE_SPEC } from '../content/events/gespraeche.ts';
 
 const TERMIN_LIST = TERMINE_SPEC.map(compileTermin);
 const RANDOM_LIST = ZUFALL_SPEC.map(compileRandom);

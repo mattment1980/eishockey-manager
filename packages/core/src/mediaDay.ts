@@ -1,6 +1,6 @@
 import type { World, Player, Club, ClubSummer } from '@ehm/schema';
 import { summerOf, setSummer } from './base/summerState.ts';
-import { applyEffects, eventCtx, type Effect } from './events.ts';
+import { applyEffects, eventCtx, type Effect } from './effects/events.ts';
 import { overall } from './base/ratings.ts';
 import { creditSponsorTermin } from './sponsors/index.ts';
 import { hash01 } from './base/calendar.ts';

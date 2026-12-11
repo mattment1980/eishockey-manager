@@ -6,10 +6,10 @@
 import type { Player, HomeGameReport } from '@ehm/schema';
 import { wear } from './eventWear.ts';
 import type { EventCtx, Outcome, Effect, TerminDef, RandomDef } from './events.ts';
-import { hasTrait } from './lineup/chemistry.ts';
-import { overall, ageOn } from './base/ratings.ts';
-import { fmtNum } from './base/format.ts';
-import { realStars } from './academy/youthPoach.ts';
+import { hasTrait } from '../lineup/chemistry.ts';
+import { overall, ageOn } from '../base/ratings.ts';
+import { fmtNum } from '../base/format.ts';
+import { realStars } from '../academy/youthPoach.ts';
 import type { Cond, PlayerFilter, Pick, OutcomeSpec, TextSpec, TerminSpec, RandomSpec } from './eventFormat.ts';
 import { HOOKS } from './eventHooks.ts';
 

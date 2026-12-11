@@ -2,7 +2,7 @@
 import { clubOf } from '../base/update.ts';
 import { moneyScale } from '../base/ledger.ts';
 import { vipAction } from '../base/venueEffects.ts';
-import { applyEffects, eventCtx, logEvent } from '../events.ts';
+import { applyEffects, eventCtx, logEvent } from '../effects/events.ts';
 import { isHuman } from '../base/managers.ts';
 import { addNews, myNews } from '../base/news.ts';
 import { clamp } from '../base/rng.ts';

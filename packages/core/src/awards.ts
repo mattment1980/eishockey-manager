@@ -6,7 +6,7 @@ import { ageOn, overall } from './base/ratings.ts';
 import { regularTable } from './competition/standings.ts';
 import { teamStrength } from './lineup/lineup.ts';
 import { ovrChange } from './development.ts';
-import { applyEffects, eventCtx } from './events.ts';
+import { applyEffects, eventCtx } from './effects/events.ts';
 import { isDefenseman } from './base/positions.ts';
 import { updatePlayer, clubOf, playClubId, squadOf, contractedTo } from './base/update.ts';
 
