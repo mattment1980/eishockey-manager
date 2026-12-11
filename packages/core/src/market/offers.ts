@@ -5,7 +5,7 @@ import { feeDue, bookFee } from './trainingFee.ts';
 import { compOf, rulesOf, rulesOfFor } from '../base/leagues.ts';
 import { addDays, daysBetween, formatDate, hash01 } from '../base/calendar.ts';
 import { autoMatchplan } from '../lineup/lineup.ts';
-import { coverPlan } from '../injuries.ts';
+import { coverPlan } from '../training/injuries.ts';
 import { coverCheck, slotsOption, youngOption } from '../lineup/lineupRules.ts';
 import { isHuman, humanClubIds } from '../base/managers.ts';
 import { NEWS_MAX } from '../base/news.ts';

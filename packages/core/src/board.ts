@@ -3,7 +3,7 @@ import { clubOf, contractedTo } from './base/update.ts';
 import { compOf, finalPlaceOf, leagueOfClub } from './base/leagues.ts';
 import type { World, Club, PhaseReport } from '@ehm/schema';
 import { teamStrength } from './lineup/lineup.ts';
-import { ovrChange } from './development.ts';
+import { ovrChange } from './training/development.ts';
 import { ageOn } from './base/ratings.ts';
 import { fmtK } from './base/format.ts';
 import { BOARD_WEIGHTS, BOARD } from './config/board.ts';

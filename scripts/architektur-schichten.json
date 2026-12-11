@@ -108,13 +108,13 @@
       "effects/events.ts"
     ],
     "training": [
-      "training.ts",
-      "development.ts",
-      "condition.ts",
-      "injuries.ts",
-      "camp.ts",
-      "summerPlans.ts",
-      "seasonScore.ts"
+      "training/camp.ts",
+      "training/condition.ts",
+      "training/development.ts",
+      "training/injuries.ts",
+      "training/seasonScore.ts",
+      "training/summerPlans.ts",
+      "training/training.ts"
     ],
     "market": [
       "market/index.ts",

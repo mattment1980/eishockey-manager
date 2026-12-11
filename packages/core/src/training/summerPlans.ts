@@ -1,11 +1,11 @@
 import type { World, Player, Position, News } from '@ehm/schema';
-import { summerOf, setSummer } from './base/summerState.ts';
-import { overall, ageOn, toDisplay } from './base/ratings.ts';
-import { hash01 } from './base/calendar.ts';
-import { groupOf, isDefensePos, isForwardPos, type PosGroup } from './base/positions.ts';
-import { addNews } from './base/news.ts';
-import { humanClubIds } from './base/managers.ts';
-import { contractedTo } from './base/update.ts';
+import { summerOf, setSummer } from '../base/summerState.ts';
+import { overall, ageOn, toDisplay } from '../base/ratings.ts';
+import { hash01 } from '../base/calendar.ts';
+import { groupOf, isDefensePos, isForwardPos, type PosGroup } from '../base/positions.ts';
+import { addNews } from '../base/news.ts';
+import { humanClubIds } from '../base/managers.ts';
+import { contractedTo } from '../base/update.ts';
 
 /**
  * Sommerpläne (Sommerpause, Exit-Gespräche): Jeder Spieler bekommt für den Sommer einen athletischen Schwerpunkt –

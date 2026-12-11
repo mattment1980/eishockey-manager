@@ -7,7 +7,7 @@ import { daysBetween, hash01 } from '../base/calendar.ts';
 
 import { leagueOfClub, payFactorOf } from '../base/leagues.ts';
 import { ageOn, overall, toDisplay } from '../base/ratings.ts';
-import { aboveLeagueCap } from '../development.ts';
+import { aboveLeagueCap } from '../training/development.ts';
 import type { Club, Contract, Perks, Player, Terms, World } from '@ehm/schema';
 import { PERK_COST, group, isImportDE, roleIdx } from '../base/marketLabels.ts';
 import { CAP_WISH, SALARY, ROLE_SHARE, ROLE_SLOTS, UTILITY, HOMEGROWN_DISCOUNT, SALARY_MARKET } from '../config/market.ts';

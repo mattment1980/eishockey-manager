@@ -26,13 +26,13 @@ import { reviewLicences } from './licence.ts';
 import { coachingCapacity, defaultRules } from './lineup/coaching.ts';
 import { updateAfterGames, unitChemistry, teamClimate, captainOf } from './lineup/chemistry.ts';
 import { toDisplay, overall } from './base/ratings.ts';
-import { recoverFitness, updateCondition } from './condition.ts';
+import { recoverFitness, updateCondition } from './training/condition.ts';
 import { updateFamiliarity } from './lineup/familiarity.ts';
-import { developMonths } from './development.ts';
-import { runTraining } from './training.ts';
+import { developMonths } from './training/development.ts';
+import { runTraining } from './training/training.ts';
 import { isGameOfSeason, EVT } from './effects/events.ts';
 
-import { healInjuries, coverInjuries, coverLineup, coverPlan, gameInjuries, matchReady, serveSuspensions, lineupIssues, lineupStuck } from './injuries.ts';
+import { healInjuries, coverInjuries, coverLineup, coverPlan, gameInjuries, matchReady, serveSuspensions, lineupIssues, lineupStuck } from './training/injuries.ts';
 import { leagueOf, regularTable } from './competition/standings.ts';
 import { compOf, fixturesOfClub, seasonRunning, rulesOf, homeNation } from './base/leagues.ts';
 import { countsYoungToi } from './academy/youthFund.ts';

@@ -3,10 +3,10 @@
  * Erwartung an die Rolle. Blattdatei (nur Liga-Helfer), genutzt von der Saisonbewertung (`development.ts`) und den Exit-Gesprächen.
  */
 import type { World, Player, Competition } from '@ehm/schema';
-import { compOf, humanComp } from './base/leagues.ts';
-import { seasonClubOf } from './base/loanStats.ts';
-import { isDefenseman } from './base/positions.ts';
-import { DEV } from './config/development.ts';
+import { compOf, humanComp } from '../base/leagues.ts';
+import { seasonClubOf } from '../base/loanStats.ts';
+import { isDefenseman } from '../base/positions.ts';
+import { DEV } from '../config/development.ts';
 
 /** Erwartete Punkte je Spiel nach Rolle (Feldspieler; Verteidiger × 0,6) */
 export const EXPECTED_PPG: Record<string, number> = { star: 0.85, top: 0.6, regular: 0.35, depth: 0.15, prospect: 0.15 };

@@ -4,7 +4,7 @@ import { rulesOf } from './base/leagues.ts';
 import { hash01 } from './base/calendar.ts';
 import { DEV } from './config/development.ts';
 import { ageOn, overall, toDisplay, talentStars } from './base/ratings.ts';
-import { retrainOptions } from './summerPlans.ts';
+import { retrainOptions } from './training/summerPlans.ts';
 import { groupOf } from './base/positions.ts';
 import { playerView } from './people/scouting.ts';
 import { youthOf, signYouth, releaseYouth } from './youth.ts';

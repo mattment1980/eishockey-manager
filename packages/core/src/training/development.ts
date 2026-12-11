@@ -1,21 +1,21 @@
-import { clubOf, playClubId, contractedTo } from './base/update.ts';
-import { loanPartnerThisSeason, seasonClubOf } from './base/loanStats.ts';
-import { youthDevFactors } from './academy/academy.ts';
-import { summerOf } from './base/summerState.ts';
-import { athleticsGain, ATHLETIC_ATTRS } from './base/venueEffects.ts';
-import { staffLevel } from './people/staff.ts';
-import { ACADEMY } from './config/youth.ts';
-import { compOf, fixturesOfClub, levelOfClub } from './base/leagues.ts';
+import { clubOf, playClubId, contractedTo } from '../base/update.ts';
+import { loanPartnerThisSeason, seasonClubOf } from '../base/loanStats.ts';
+import { youthDevFactors } from '../academy/academy.ts';
+import { summerOf } from '../base/summerState.ts';
+import { athleticsGain, ATHLETIC_ATTRS } from '../base/venueEffects.ts';
+import { staffLevel } from '../people/staff.ts';
+import { ACADEMY } from '../config/youth.ts';
+import { compOf, fixturesOfClub, levelOfClub } from '../base/leagues.ts';
 import type { World, Player, SkaterAttribute, GoalieAttribute, TestDay } from '@ehm/schema';
 import { SKATER_ATTRIBUTES, GOALIE_ATTRIBUTES } from '@ehm/schema';
-import { overall, toDisplay, ageOn, talentStars } from './base/ratings.ts';
-import { hash01, monthsBetween, monthKey } from './base/calendar.ts';
-import { hasTrait } from './lineup/chemistry.ts';
+import { overall, toDisplay, ageOn, talentStars } from '../base/ratings.ts';
+import { hash01, monthsBetween, monthKey } from '../base/calendar.ts';
+import { hasTrait } from '../lineup/chemistry.ts';
 import { trainingDev, clearTrainingLog } from './training.ts';
 import { planOf, planWeights, advanceRetrain, isRestPlan } from './summerPlans.ts';
-import { isHuman } from './base/managers.ts';
-import { DEV } from './config/development.ts';
-import { BOARD } from './config/board.ts';
+import { isHuman } from '../base/managers.ts';
+import { DEV } from '../config/development.ts';
+import { BOARD } from '../config/board.ts';
 import { seasonScore } from './seasonScore.ts';
 
 /**

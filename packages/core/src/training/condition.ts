@@ -1,12 +1,12 @@
 import type { World, Player, Fixture } from '@ehm/schema';
-import type { MatchResult } from './base/engineTypes.ts';
-import { hash01, daysBetween } from './base/calendar.ts';
-import { toDisplay } from './base/ratings.ts';
+import type { MatchResult } from '../base/engineTypes.ts';
+import { hash01, daysBetween } from '../base/calendar.ts';
+import { toDisplay } from '../base/ratings.ts';
 import { recoveryFactor } from './training.ts';
-import { clamp } from './base/rng.ts';
-import { COND } from './config/condition.ts';
-import { INJ } from './config/injuries.ts';
-import { playClubId } from './base/update.ts';
+import { clamp } from '../base/rng.ts';
+import { COND } from '../config/condition.ts';
+import { INJ } from '../config/injuries.ts';
+import { playClubId } from '../base/update.ts';
 
 /**
  * Zustand der Spieler zwischen den Spielen:

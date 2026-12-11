@@ -6,9 +6,9 @@ import type { MatchResult } from './base/engineTypes.ts';
 import { C } from './config/engine.ts';
 import { matchInputFor } from './matchday.ts';
 import { updateAfterGames } from './lineup/chemistry.ts';
-import { updateCondition } from './condition.ts';
+import { updateCondition } from './training/condition.ts';
 import { updateFamiliarity } from './lineup/familiarity.ts';
-import { gameInjuries } from './injuries.ts';
+import { gameInjuries } from './training/injuries.ts';
 import { addDays, formatDate, hash01 } from './base/calendar.ts';
 import { teamStrength } from './lineup/lineup.ts';
 import { bookExpense } from './base/ledger.ts';
@@ -17,7 +17,7 @@ import { addNews } from './base/news.ts';
 import { fmtNum } from './base/format.ts';
 import { TEST } from './config/season.ts';
 import { summerOf, setSummer } from './base/summerState.ts';
-import { inCamp, campWindow } from './camp.ts';
+import { inCamp, campWindow } from './training/camp.ts';
 
 /**
  * Testspiele in der Vorbereitung (Sommerpause ab dem Saisonwechsel).
