@@ -7,7 +7,7 @@ import type { Club, StandValues, World } from '@ehm/schema';
 import { baseDemand } from './catchment.ts';
 import { ST, map } from './constants.ts';
 import { FANS } from '../config/stadium.ts';
-import { fansOf } from '../fans.ts';
+import { fansOf } from '../marketing/fans.ts';
 import { salesSeason } from '../business/effects.ts';
 import { demandShare, priceDemandFactor, pricesOf, refPrices, seatsOf } from './prices.ts';
 

@@ -13,7 +13,7 @@ import { ROOMS } from './config/venue.ts';
 import type { Club, World } from '@ehm/schema';
 import { COSTS, E } from './config/economy.ts';
 import { levelOfClub } from './base/leagues.ts';
-import { dealOf } from './sponsors/offers.ts';
+import { dealOf } from './marketing/sponsors/offers.ts';
 import { toDisplay } from './base/ratings.ts';
 import { updateClub, clubOf, playClubId, contractSquadOf, squadOf, contractedTo } from './base/update.ts';
 import { academyCost } from './academy/academy.ts';

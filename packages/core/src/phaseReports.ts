@@ -7,7 +7,7 @@ import { teamStrength, isImport } from './lineup/lineup.ts';
 import { unitChemistry } from './lineup/chemistry.ts';
 import { teamFamiliarity } from './lineup/familiarity.ts';
 import { fmtK } from './base/format.ts';
-import { activeDeals, sponsorAnnual, SLOT_ORDER } from './sponsors/index.ts';
+import { activeDeals, sponsorAnnual, SLOT_ORDER } from './marketing/sponsors/index.ts';
 import { expiringStaff } from './people/staff.ts';
 import { payrollOf, GOAL_LABEL } from './forecast.ts';
 

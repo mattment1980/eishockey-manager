@@ -13,7 +13,7 @@
 import type { Club, World } from '@ehm/schema';
 import { hash01, monthKey } from './base/calendar.ts';
 import { BACKER } from './config/economy.ts';
-import { fansOf } from './fans.ts';
+import { fansOf } from './marketing/fans.ts';
 import { fmtK } from './base/format.ts';
 import { leagueOfClub } from './base/leagues.ts';
 import { isHuman } from './base/managers.ts';

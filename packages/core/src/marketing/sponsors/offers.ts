@@ -1,11 +1,11 @@
 /** Sponsoring: Werte und Angebote */
-import { addDays, hash01 } from '../base/calendar.ts';
-import { toDisplay } from '../base/ratings.ts';
-import { clamp } from '../base/rng.ts';
+import { addDays, hash01 } from '../../base/calendar.ts';
+import { toDisplay } from '../../base/ratings.ts';
+import { clamp } from '../../base/rng.ts';
 import type { Club, SponsorBonus, SponsorOffer, SponsorSlot, SponsorType, World } from '@ehm/schema';
 import { SLOT, SPON, TYPE, k1, uniqueName } from './catalog.ts';
-import { SPONSOR_WORK } from '../config/sponsors.ts';
-import { MARKET_VALUE } from '../config/economy.ts';
+import { SPONSOR_WORK } from '../../config/sponsors.ts';
+import { MARKET_VALUE } from '../../config/economy.ts';
 import { marketValue } from '../marketValue.ts';
 
 /** Aktive Verträge (laufen bis einschließlich `untilSeason`) */

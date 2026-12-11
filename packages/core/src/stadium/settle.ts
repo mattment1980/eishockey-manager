@@ -6,7 +6,7 @@ import { applyEffects, eventCtx, logEvent } from '../effects/events.ts';
 import { isHuman } from '../base/managers.ts';
 import { addNews, myNews } from '../base/news.ts';
 import { clamp } from '../base/rng.ts';
-import { creditSponsorTermin } from '../sponsors/index.ts';
+import { creditSponsorTermin } from '../marketing/sponsors/index.ts';
 import { actionDef } from './actions.ts';
 import { STANDS } from '@ehm/schema';
 import type { Fixture, HomeGameReport, World } from '@ehm/schema';

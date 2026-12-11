@@ -20,7 +20,7 @@ import { marketingLoyalty } from '../business/effects.ts';
 import type { ClubFans, FanSegmentKey } from '@ehm/schema';
 import { FANS } from '../config/stadium.ts';
 import { contractedTo } from '../base/update.ts';
-import { FAN_SEGMENTS, FAN_SEGMENT_LABEL, startFans, fansOf } from '../fans.ts';
+import { FAN_SEGMENTS, FAN_SEGMENT_LABEL, startFans, fansOf } from '../marketing/fans.ts';
 
 /** K-13 1e: gelernter Zuschlag der Zuschauerplanung */
 export const planUplift = (club: Club) => club.stadium.planUplift ?? 1;

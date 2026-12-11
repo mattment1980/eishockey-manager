@@ -7,8 +7,8 @@
  * Stellschrauben: config/stadium.ts FANS.
  */
 import type { Club, ClubFans, FanSegmentKey } from '@ehm/schema';
-import { FANS } from './config/stadium.ts';
-import { clamp } from './base/rng.ts';
+import { FANS } from '../config/stadium.ts';
+import { clamp } from '../base/rng.ts';
 
 export const FAN_SEGMENTS: FanSegmentKey[] = ['core', 'casual', 'business'];
 export const FAN_SEGMENT_LABEL: Record<FanSegmentKey, string> = { core: 'Treue Fans', casual: 'Gelegenheit & Familien', business: 'Business' };

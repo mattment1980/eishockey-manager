@@ -6,7 +6,7 @@
 import type { Club, World } from '@ehm/schema';
 import { ROOMS } from '../config/venue.ts';
 import { MARKET_VALUE } from '../config/economy.ts';
-import { marketValue } from '../marketValue.ts';
+import { marketValue } from '../marketing/marketValue.ts';
 import { levelOfClub } from '../base/leagues.ts';
 import { clamp } from '../base/rng.ts';
 

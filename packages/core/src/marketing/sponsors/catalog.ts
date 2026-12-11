@@ -1,7 +1,7 @@
 /** Sponsoring: Flächen, Partner-Typen, Kennzahlen (SPON), Fantasienamen */
-import { hash01 } from '../base/calendar.ts';
+import { hash01 } from '../../base/calendar.ts';
 import type { Club, SponsorBonus, SponsorSlot, SponsorType } from '@ehm/schema';
-import { SPON, SPON_LOYALTY, SPONSOR_WORK } from '../config/sponsors.ts';
+import { SPON, SPON_LOYALTY, SPONSOR_WORK } from '../../config/sponsors.ts';
 
 /** W-16 (Matthias 04.12.2026): zusammen 3–6 Pflichttermine je Saison (vorher 5–16), dafür zählt jeder Termin mehr (`SPON.TERMIN_VALUE`, `MISSED_TERMIN`) */
 export const SLOT: Record<SponsorSlot, { label: string; area: string; share: number; termine: [number, number]; types: Partial<Record<SponsorType, number>> }> = {

@@ -12,7 +12,7 @@ import { venueRental } from './venue/money.ts';
 import { arenaPerGame, costSplits, expectedMedical, fixedMonth, gamedayCost, refereePerGame, securityCost, socialOf, ticketFee, travelPerGame } from './costs.ts';
 import { mediaOwnIncome, outletsMonth, salesPerExtraGame } from './business/costs.ts';
 import { marketingShop } from './business/effects.ts';
-import { sponsorAnnual } from './sponsors/index.ts';
+import { sponsorAnnual } from './marketing/sponsors/index.ts';
 import { hasPatron } from './backers.ts';
 import { expectedHomeGame } from './stadium/index.ts';
 import { ST } from './stadium/constants.ts';

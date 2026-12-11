@@ -128,13 +128,13 @@
       "market/youngPlan.ts"
     ],
     "marketing": [
-      "fans.ts",
-      "marketValue.ts",
-      "sponsors/catalog.ts",
-      "sponsors/offers.ts",
-      "sponsors/negotiate.ts",
-      "sponsors/season.ts",
-      "sponsors/index.ts"
+      "marketing/fans.ts",
+      "marketing/marketValue.ts",
+      "marketing/sponsors/catalog.ts",
+      "marketing/sponsors/index.ts",
+      "marketing/sponsors/negotiate.ts",
+      "marketing/sponsors/offers.ts",
+      "marketing/sponsors/season.ts"
     ],
     "arena": [
       "stadium/actions.ts",

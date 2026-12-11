@@ -8,7 +8,7 @@ import { bizOf } from './business/effects.ts';
 import { updateClub, playsFor, contractedTo } from './base/update.ts';
 import { changePrices } from './stadium/prices.ts';
 import { OFFSEASON_PHASES } from './offseason.ts';
-import { autoDecide } from './sponsors/negotiate.ts';
+import { autoDecide } from './marketing/sponsors/negotiate.ts';
 import { businessManager } from './people/sponsorPeople.ts';
 import { summerOf, setSummer } from './base/summerState.ts';
 

@@ -14,7 +14,7 @@ import { STANDS } from '@ehm/schema';
 import type { Club, Fixture, StandValues, World } from '@ehm/schema';
 import { ST, map, r1, sumOf } from './constants.ts';
 import { CROWD as X, DEMAND, FANS } from '../config/stadium.ts';
-import { fanCushion, fanLoyalty } from '../fans.ts';
+import { fanCushion, fanLoyalty } from '../marketing/fans.ts';
 import { baseDemand } from './catchment.ts';
 import { demandShare, priceDemandFactor, pricesOf, refPrices, seatsOf } from './prices.ts';
 import { comfortDemand } from '../venue/money.ts';
