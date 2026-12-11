@@ -17,7 +17,7 @@ Je Vereinstyp Geduld (Amortisation höchstens 2 / 4 / 6 / 8 Jahre) und Risikofre
 - Schlechter Fall der Saison: Zuschauer −12 % auf Spieltagserlöse ohne Dauerkarten, keine Playoffs, Prämien +2 % der Spielergehälter, freie Sponsorenflächen zur Hälfte; beim Mäzen abzüglich des halben erbittbaren Betrags.
 - Strukturrisiken (Obergrenze): Abstieg bei Saisonziel Klassenerhalt, auslaufende Sponsoren abzüglich vorsichtigen Ersatzes, Mäzen-Ausstieg bei schlechter Stimmung.
 - Korridor des Kontostands zum Saisonende: Untergrenze = max(0, Boden + schlechter Fall), Obergrenze = Untergrenze + Strukturrisiken (Ziel-Polster).
-- Rahmen aus sicheren Einnahmen (Vertragliches, Hauptrunde, ab Ziel Viertelfinale zwei Playoff-Heimspiele ohne Dauerkartenplätze), Tilgung nach einem Minusjahr (Tilgungspfad, 34 % je Saison), unter der Untergrenze Aufbau 34 % der Lücke, über der Obergrenze Einmalgeld (⅓ des Überschusses je Saison). Neue Vereine starten mit einem Polster in Höhe ihrer Untergrenze.
+- Rahmen aus sicheren Einnahmen (Vertragliches, Hauptrunde, ab Ziel Viertelfinale zwei Playoff-Heimspiele ohne Dauerkartenplätze), Tilgung nach einem Minusjahr (Tilgungspfad, 34 % je Saison), unter der Untergrenze Aufbau 34 % der Lücke, über der Obergrenze Einmalgeld (⅓ des Überschusses je Saison). Neue Vereine starten mit einem Polster in Höhe ihrer Untergrenze. Einmalgeld (⅓ des Geldes über der Obergrenze) darf seit O-30 (11.12.2026) auch Mehrjahresverträge der nächsten Saison tragen; die Catering-Planung lernt aus der Vorsaison wie die Ticketplanung.
 
 ## Eskalation (E10, E11, E41) – `lead/escalation.ts`
 
