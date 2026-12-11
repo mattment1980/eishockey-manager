@@ -27,7 +27,7 @@ function probe(): string {
   w('packages/p/src/z.ts', `export const Z = 2;\n`);
   w('packages/p/src/index.ts', `export * from './a/x.ts';\nexport * from './b/y.ts';\nexport { W } from './b/inner/w.ts';\n`);
   w('tests/t.ts', `import { W } from '../packages/p/src/b/inner/w.ts';\nimport { X } from '../packages/p/src/a/x.ts';\nconst list = ['packages/p/src/a/x.ts'];\nexport const v = W + X + list.length;\n`);
-  w('docs/notiz.md', 'Die Datei `a/x.ts` und packages/p/src/b/y.ts.\n');
+  w('docs/notiz.md', 'Die Datei `a/x.ts` und packages/p/src/b/y.ts.\nDer Ordner `b/inner/`.\n');
   w('tsconfig.json', JSON.stringify({ compilerOptions: { target: 'ES2022', module: 'ESNext', moduleResolution: 'Bundler', strict: true, allowImportingTsExtensions: true, noEmit: true }, include: ['packages/*/src/**/*.ts', 'tests/**/*.ts'] }));
   execFileSync('git', ['init', '-q'], { cwd: root });
   execFileSync('git', ['add', '.'], { cwd: root });
@@ -64,6 +64,7 @@ describe('verschieben', () => {
     expect(t).toContain(`const list = ['packages/p/src/a/x.ts'];`); // Zeichenkette nur gemeldet
     expect(r.mentions.some((m) => m.startsWith('tests/t.ts:3'))).toBe(true);
     expect(r.mentions.some((m) => m.startsWith('docs/notiz.md:1'))).toBe(true);
+    expect(r.mentions.some((m) => m.startsWith('docs/notiz.md:2'))).toBe(true); // Ordnername
     const status = execFileSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8' });
     expect(status).toMatch(/^R {2}packages\/p\/src\/a\/x\.ts -> packages\/p\/src\/base\/x\.ts/m); // git mv
     expect(typeErrors(root)).toEqual([]);
@@ -75,5 +76,11 @@ describe('verschieben', () => {
     expect(r.edits.length).toBe(2); // y.ts und w.ts
     expect(fs.existsSync(path.join(root, 'packages/p/src/z.ts'))).toBe(true);
     expect(() => moveFiles(root, [['packages/p/src/z.ts', 'packages/p/src/index.ts']])).toThrow(/existiert/);
+  });
+
+  it('Aufruf von der Kommandozeile liest alle Paare', () => {
+    const root = probe();
+    const out = execFileSync('node', ['--import', 'tsx', path.resolve('scripts/verschieben.ts'), '--trocken', '--root', root, 'packages/p/src/z.ts', 'packages/p/src/base/z.ts'], { encoding: 'utf8' });
+    expect(out).toContain('[trocken] 1 Dateien, 2 Importe in 2 Dateien');
   });
 });

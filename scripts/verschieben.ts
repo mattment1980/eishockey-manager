@@ -58,6 +58,7 @@ export function moveFiles(root: string, pairs: [string, string][], opts: { dry?:
   const allSet = new Set(all);
   // Umzugsliste Datei → Datei
   const map = new Map<string, string>();
+  const folders: string[] = [];
   for (const [a0, b0] of pairs) {
     const a = posix(path.normalize(a0)).replace(/\/$/, ''), b = posix(path.normalize(b0)).replace(/\/$/, '');
     if (allSet.has(a)) {
@@ -67,6 +68,7 @@ export function moveFiles(root: string, pairs: [string, string][], opts: { dry?:
     }
     const inside = all.filter((f) => f.startsWith(a + '/'));
     if (!inside.length) throw new Error(`Nicht gefunden: ${a}`);
+    folders.push(a + '/');
     for (const f of inside) {
       const t = b + f.slice(a.length);
       if (fs.existsSync(path.join(root, t))) throw new Error(`Ziel existiert schon: ${t}`);
@@ -108,7 +110,7 @@ export function moveFiles(root: string, pairs: [string, string][], opts: { dry?:
   }
 
   // Erwähnungen außerhalb von Importen (Code, Kommentare, Doku): voller Pfad ab Repo und Pfad ab src/
-  const needles = [...map.keys()].flatMap((k) => {
+  const needles = [...map.keys(), ...folders].flatMap((k) => {
     const n = [k];
     const i = k.indexOf('/src/');
     if (i >= 0) n.push(k.slice(i + 5));
@@ -151,7 +153,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(import.met
   const dry = argv.includes('--trocken');
   const ri = argv.indexOf('--root');
   const root = ri >= 0 ? path.resolve(argv[ri + 1]) : path.resolve(import.meta.dirname, '..');
-  const rest = argv.filter((a, i) => a !== '--trocken' && i !== ri && i !== ri + 1);
+  const rest = argv.filter((a, i) => a !== '--trocken' && (ri < 0 || (i !== ri && i !== ri + 1)));
   if (!rest.length || rest.length % 2) { console.error('Aufruf: verschieben.ts [--trocken] [--root <pfad>] <alt> <neu> [<alt> <neu> …]'); process.exit(2); }
   const pairs: [string, string][] = [];
   for (let i = 0; i < rest.length; i += 2) pairs.push([rest[i], rest[i + 1]]);
