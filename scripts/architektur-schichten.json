@@ -1,0 +1,32 @@
+{
+ "_hinweis": "Zuordnung der Dateien in packages/core/src zu Bereichen (P-10 Block C, Entwurf 11.12.2026). files: Dateiname ohne .ts (oberste Ebene) oder Pfad mit .ts; dirs: Unterordner → Bereich (Rest des Ordners). Reihenfolge sucht scripts/architektur-schichten.py.",
+ "files": {
+  "base": "rng normal format update positions playerTypes managers faces faceFit jersey calendar week leagues news ledger policy labProbe ratings summerState u23 loanStats promotion engine/types.ts engine/state.ts business/effects.ts business/stages.ts venue/effects.ts sponsors/people.ts lead/knowledge.ts lead/character.ts market/labels.ts",
+  "season": "season competition standings licence offseason postseason summerPlans summerEcho phaseReports history awards seasonScore testGames",
+  "lineup": "lineup lineupRules planStrength chemistry familiarity shortage",
+  "training": "training coaching development condition injuries combine camp",
+  "people": "staff director agents scouting exitTalks",
+  "market": "marketValue",
+  "youth": "academy academyYield youth youthLeague youthPoach youthFund youthStandard coop",
+  "finance": "budget costs rescue restructuring",
+  "arena": "fans",
+  "board": "board boardMeeting backers",
+  "media": "feed preview matchPreview mediaDay threeStars grades",
+  "events": "events eventCatalog eventWear",
+  "ai": "market/ai.ts lead/escalation.ts lead/view.ts lead/invest.ts lead/points.ts lead/value.ts venue/ai.ts business/ai.ts stadium/planning.ts",
+  "flow": "matchday commands decisions economy"
+ },
+ "dirs": {
+  "market": "market",
+  "business": "finance",
+  "sponsors": "finance",
+  "stadium": "arena",
+  "venue": "arena",
+  "lead": "board",
+  "magazine": "media",
+  "commentary": "media",
+  "engine": "engine",
+  "config": "config",
+  "content": "content"
+ }
+}
