@@ -1,7 +1,8 @@
 /**
  * P-09 Baustein 2 (E10, E11, E32, E40h/j, E41, E45d): Eskalation in festen Stufen, monatlich geprüft, gleiche Zahlen wie der Korridor.
  *
- * Stufe 1: erwarteter Fall endet unter der Untergrenze (nach einem Minusjahr: unter dem Tilgungspfad) – Umkehrbares: keine Investitionen,
+ * Stufe 1: erwarteter Fall endet unter der Untergrenze, oder schon der Saisonplan erreicht die Untergrenze nicht („Aufbaujahr“: Polster
+ *          wird in Raten aufgebaut oder Schulden werden getilgt; B-13, ändert E41 – Matthias 11.12.2026) – Umkehrbares: keine Investitionen,
  *          keine Anträge, Ausfälle aus Kader und Talenten ersetzen (Bausteine 3 und 6 lesen die Stufe).
  * Stufe 2: schlechter Fall (Rest der Saison) reißt den Boden, den dieser Vorstand zulässt – Schmerzhaftes: Geldgeber bitten,
  *          Gehaltsverzicht, Notprogramm ohne Einnahmeverlust; nervöse Vorstände legen zuerst Anlagen still, geduldige schützen Jugend und Bauten.
@@ -51,13 +52,18 @@ export function stageOf(world: World, club: Club, expectedEnd = seasonOutlook(wo
   const hyst = LEAD.HYSTERESIS * revenueOf(club), cur = L.stage;
   const cl = creditLineOf(club);
   const badEnd = expectedEnd - L.seasonRisk * seasonLeft(world.date);
-  const ref1 = L.path ?? L.lower;
   const m = (k: number) => (cur >= k ? hyst : 0);
   if (expectedEnd < -cl + m(3) && club.finances.balance < 0) return 3;
   if (badEnd < L.floor + m(2)) return 2;
-  if (expectedEnd < ref1 + m(1)) return 1;
+  if (expectedEnd < L.lower + m(1) || buildYear(club)) return 1;
   return 0;
 }
+
+/**
+ * B-13: Der Saisonplan (vor Anträgen) endet unter der Untergrenze – der Verein baut sein Polster in Raten auf oder tilgt Schulden.
+ * Toleranz wie beim Ausstieg (`LEAD.HYSTERESIS`), damit Rundungen des Etats (10 T€) einen Plan genau auf der Untergrenze nicht kippen.
+ */
+const buildYear = (club: Club) => !!club.lead && club.lead.planEnd + club.lead.requests < club.lead.lower - LEAD.HYSTERESIS * revenueOf(club);
 
 const pctLeft = (w: World, p: Player) => (contractCost(p.contract!) / 12) * monthsLeft(w, p);
 
@@ -181,7 +187,7 @@ export function leadMonth(world: World): World {
 }
 
 const STAGE_TEXT: Record<number, string> = {
-  1: 'Der Vorstand warnt: Die Hochrechnung liegt unter dem Polster, das er zum Saisonende sehen will. Keine neuen Investitionen, Ausfälle bitte aus dem eigenen Kader ersetzen.',
+  1: 'Der Vorstand warnt: Das Polster, das er zum Saisonende sehen will, ist nicht erreicht – auch der Saisonplan kommt nicht dorthin oder die Hochrechnung liegt darunter. Bis es wieder steht: keine neuen Investitionen, Ausfälle bitte aus dem eigenen Kader ersetzen.',
   2: 'Krisenstimmung im Vorstand: Geht es schlecht weiter, reicht der Spielraum nicht mehr. Zeit für schmerzhafte Schritte – Geldgeber, Gehaltsverzicht, Sparprogramm.',
   3: `Notlage: Die Hochrechnung liegt unter der Kreditlinie. Der Vorstand erlaubt jetzt Vertragsauflösungen in der Saison (Kader) – verhandelt oder erzwungen, mit Abfindung und Imageschaden.`,
 };

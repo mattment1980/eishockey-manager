@@ -6,6 +6,7 @@ import { EVT } from './config/events.ts';
 import { logeIncome } from './venue/loges.ts';
 import type { Club, SeasonPlan, World } from '@ehm/schema';
 import { fixturesOfClub, leagueOfClub } from './leagues.ts';
+import { postseasonOver, postseasonReached } from './postseason.ts';
 import { monthKey, monthsBetween } from './calendar.ts';
 import { payrollOf, creditLine, INCOME, EXPENSE, type LedgerCategory } from './economy.ts';
 import { venueRental } from './venue/money.ts';
@@ -63,7 +64,9 @@ export function seasonCalc(world: World, clubId: string, a: PlanAssumptions, mod
   const playdowns = a.playoffs === 'none' && leagueOfClub(world, clubId).format.playdowns ? CALC.PLAYDOWNS : 0;
   // P-08: KI-Vereine rechnen nur mit der Chance, ihr Saisonziel zu erreichen (CALC.PLAYOFF_REACH); der Manager wählt seine Annahme selbst
   const reach = club.controller.type === 'ai' && club.seasonGoal ? CALC.PLAYOFF_REACH[club.seasonGoal] ?? 1 : 1;
-  const poHome = Math.max(0, CALC.PLAYOFFS[a.playoffs] * reach + playdowns - (mode === 'rest' ? playedPostHome : 0));
+  // B-13 (B1): Hochrechnung ohne weitere Heimspiele nach der Hauptrunde, sobald für den Verein dort nichts mehr kommt (verpasst, ausgeschieden)
+  const over = mode === 'rest' && postseasonOver(world, clubId);
+  const poHome = over ? 0 : Math.max(0, CALC.PLAYOFFS[a.playoffs] * reach + playdowns - (mode === 'rest' ? playedPostHome : 0));
   const months = monthsBetween(mode === 'season' ? `${world.season}-08` : monthKey(world.date), seasonEnd(world));
   const share = months.length / 12;
   const att = CALC.ATTENDANCE[a.attendance];
@@ -80,11 +83,15 @@ export function seasonCalc(world: World, clubId: string, a: PlanAssumptions, mod
   const shopCost = shopBase * sh.rev * ST.SHOP_COST + sh.fixed * months.length + (outlets.costs - outletFixed) + outletFixed * months.length;
   // Prämien: erwartete Scorerpunkte der restlichen Spiele, Playoff-Prämie ab Viertelfinale
   const games = homes + aways;
-  const quarter = a.playoffs === 'quarterfinal' || a.playoffs === 'semifinal' || a.playoffs === 'final';
+  // B-13 (B1): Ist für den Verein nach der Hauptrunde nichts mehr offen, gelten die tatsächlich erreichten Runden (wie bei der Auszahlung)
+  const done = over ? postseasonReached(world, clubId) : null;
+  const quarter = done ? done.quarter : a.playoffs === 'quarterfinal' || a.playoffs === 'semifinal' || a.playoffs === 'final';
   let bonus = 0;
   for (const p of world.players) {
     if (!contractedTo(p, clubId)) continue;
-    bonus += p.contract.bonus.perPoint * CALC.PPG[posGroup(p.position)] * games + (quarter ? p.contract.bonus.playoffs : 0) + successBonusValue(world, clubId, p.contract.bonus, 1);
+    const b = p.contract.bonus;
+    const success = done ? (done.final ? b.final ?? 0 : 0) + (done.champion ? b.title ?? 0 : 0) : successBonusValue(world, clubId, b, 1);
+    bonus += b.perPoint * CALC.PPG[posGroup(p.position)] * games + (quarter ? b.playoffs : 0) + success;
   }
   bonus *= CALC.BONUS[a.bonus];
   const fm = fixedMonth(world, club);
