@@ -29,9 +29,9 @@ Langsamste Testdateien (11.12.): `k18stufe2` 24 s, `leagues` 21 s, `summer` 19 s
 | `isHuman(` + `controller.type` | 136 | |
 | TypeScript ohne Tests (Zeilen) | 60.279 | |
 | Tests | 57 Dateien, 492 `it` (501 Fälle laut Vitest) | |
-| Skripte | 31 (26 TS, 3 Python) | |
+| Skripte | 31 (26 TS, 3 Python) | nach Block A: 32 (inkl. `kennzahlen-lib`, `kennzahlen-trenner`), alle typgeprüft |
 | Programm (JS) | 1,96 + 1,00 MB | |
-| `CLAUDE.md` / `CHANGELOG.md` / `uebergabe.md` | 17,9 / 142 / 3,0 KB | ≤ 12 / – / ≤ 3 KB |
+| `CLAUDE.md` / `CHANGELOG.md` / `uebergabe.md` | 17,9 / 142 / 3,0 KB | nach Block A: 10,2 / 36 / 3,0 KB (Ziel ≤ 12 / – / ≤ 3 KB) |
 
 ## Rechenzeit (Block B)
 
