@@ -8,4 +8,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
-| Claude-Chat „K-18 Stufe 2“ (Cloud) | Spiellogik | P-21 | P-21: B-11, B-12, B-13 erledigt; B-11 bis B-14, A-30, O-30, O-36 erledigt; jetzt O-37 (Übernahme-Bewertung); kein Deploy | `k18-stufe2` | 11.12.2026 06:30 |
+| Claude-Chat „K-18 Stufe 2“ (Cloud) | Spiellogik | P-21 | P-21: B-11, B-12, B-13 erledigt; B-11 bis B-14, A-30, O-30, O-36, O-37 erledigt; als Nächstes O-38; kein Deploy | `k18-stufe2` | 11.12.2026 06:30 |
