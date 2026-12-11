@@ -175,8 +175,8 @@
       "finance/forecast.ts"
     ],
     "board": [
-      "board.ts",
-      "boardMeeting.ts"
+      "board/board.ts",
+      "board/boardMeeting.ts"
     ],
     "youth": [
       "youth.ts",

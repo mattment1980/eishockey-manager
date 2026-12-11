@@ -6,7 +6,7 @@ import { autoMatchplan, teamStrength } from './lineup/lineup.ts';
 import { slotsOption } from './lineup/lineupRules.ts';
 import { ruleStrength } from './lineup/planStrength.ts';
 import { hash01 } from './base/calendar.ts';
-import { GOAL_TEXT } from './boardMeeting.ts';
+import { GOAL_TEXT } from './board/boardMeeting.ts';
 import { groupOf } from './base/positions.ts';
 
 /**

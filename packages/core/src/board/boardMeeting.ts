@@ -1,12 +1,12 @@
 import type { World, ClubSummer } from '@ehm/schema';
-import { summerOf, setSummer } from './base/summerState.ts';
-import { hash01 } from './base/calendar.ts';
-import { businessManager } from './people/sponsorPeople.ts';
-import { bookExpense } from './base/ledger.ts';
-import { humanClub } from './base/managers.ts';
-import { compOf, nextLeagueOf } from './base/leagues.ts';
-import { BOARD } from './config/board.ts';
-import { updateClub, clubOf } from './base/update.ts';
+import { summerOf, setSummer } from '../base/summerState.ts';
+import { hash01 } from '../base/calendar.ts';
+import { businessManager } from '../people/sponsorPeople.ts';
+import { bookExpense } from '../base/ledger.ts';
+import { humanClub } from '../base/managers.ts';
+import { compOf, nextLeagueOf } from '../base/leagues.ts';
+import { BOARD } from '../config/board.ts';
+import { updateClub, clubOf } from '../base/update.ts';
 
 /**
  * Vorstandssitzung (Sommerpause, Phase Saisonbilanz).
