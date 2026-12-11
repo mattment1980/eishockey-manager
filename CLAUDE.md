@@ -39,7 +39,7 @@
 
 ## Aufbau (Wegweiser)
 
-- **Engine** `core/src/engine/`: `match.ts` hält Zustand und Ablauf; Bereiche als Methoden in `lines`, `rules`, `modifiers`, `phases`, `shots`, `penalties`, `shootout` (per `Object.assign` an die Klasse). Neue Methode = Funktion mit `this: MatchSim` in der passenden Datei.
+- **Engine K-08** `core/src/engine/k08/`: `team.ts` (Mannschaft mit Werten, Reihen, Taktik), `game.ts` (Ablauf mit Spieluhr), `play.ts` (Angriff, Schuss), `rules.ts` (Coaching-Regeln, Torhüterwechsel), `record.ts` (Statistik, Ticker, Szenen). Einstieg `simulateMatch` (`engine/match.ts`), Typen `engine/types.ts`, Stellschrauben `config/k08.ts`, Doku `docs/engine-k08.md`.
 - **Ligen** `core/src/leagues.ts` (`compOf`, `humanComp`, `rulesOf`, `leagueMoves` …; nie `world.competitions[0]` annehmen), Ligen/Vorlagen in `data/src/leagueSystem.ts`, Auf-/Abstieg in `data/transition.ts` (`leagueAssignment`); `docs/ligensystem.md`.
 - **Saison** `core/src/`: `competition.ts` (Spielplan, Serien, Staffeln), `standings.ts`, `matchday.ts` (Ablauf eines Spieltags), je Teilsystem eine Datei (economy, budget (Saisonkalkulation), restructuring (Sanierungsfall), scouting, chemistry, condition, familiarity, offseason, development, youth, training, injuries, staff …); große Teilsysteme als Ordner: `market/`, `sponsors/`, `stadium/`. Formeln für Engine und Anzeige (`effectiveRating`, `formMoraleMod`) in `ratings.ts`.
 - **Daten** `data/src/`: Generator, Saisonwechsel, Sommerpause-Ablauf, Nachwuchs (`youth.ts`), Import/Export (`io.ts` JSON, `csv.ts`), `rebuild.ts`.

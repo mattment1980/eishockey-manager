@@ -1,24 +1,9 @@
 /**
- * Kalibrierungs-Parameter der Match-Engine.
- * Alle „Stellschrauben“ an einem Ort – werden per Massensimulation (sim-cli calibrate) justiert.
- * Prüfen nach Änderung: pnpm check:params engine (+ pnpm sim calibrate 10, Ergebnis in docs/kalibrierung.md).
- * Logit-Einheiten: +0,4 verschiebt z. B. 50 % → ca. 60 %.
+ * Spielnahe Werte außerhalb der Engine-Rechnung: Torhüterwechsel durch den Trainer, Heimvorteil aus den Zuschauern und Wirkung von
+ * Form, Moral, Fitness und fremder Position auf die Leistung (`ratings.ts`). Die Stellschrauben der Engine selbst stehen in
+ * `config/k08.ts` (`K08`). Prüfen nach Änderung: pnpm check:params engine.
  */
 export const C = {
-  /** Welche Engine spielt: 'k08' = Zweikampf-Engine K-08 (Stellschrauben config/k08.ts), 'classic' = bisherige Engine.
-   *  Umstellung K-08 (Matthias 06.12.2026: m10 als Standard). */
-  ENGINE: 'k08' as 'k08' | 'classic',
-  /** Wirkung eines Unterschieds von 20 internen Punkten (= 2 Anzeigepunkte) in Logit (Zweikämpfe).
-   *  Spanne 0,05–0,2; M-05 (01.12.2026) 0,15 → 0,06: +1 Stärkepunkt 70 → ≈ 61 % Siege (Ziel 60–63 %), +3 Punkte 93 → ≈ 80 %. */
-  K: 0.06,
-  /** Wirkung Schütze vs. Torhüter auf die Torwahrscheinlichkeit. Spanne 0,05–0,2; M-05: 0,15 → 0,06 */
-  K_SHOT: 0.06,
-  /** Tagesform je Team (Standardabweichung, Logit) */
-  DAY_FORM_SD: 0.08,
-  /** Anteil der Tagesform, der auf Puckbesitz-Duelle wirkt (Rest wirkt auf den Abschluss) */
-  DAY_FORM_POSSESSION: 0.35,
-  /** Tagesform des Torhüters (Standardabweichung, Logit) */
-  GOALIE_FORM_SD: 0.1,
   /**
    * Torhüterwechsel durch den Trainer (M-02, Matthias 01.12.2026): nach so vielen Gegentoren des Starters kommt der Backup –
    * einmal je Spiel, für KI und Manager gleich (zusätzlich zur Coaching-Regel „Torhüterwechsel“).
@@ -29,135 +14,20 @@ export const C = {
   AUTO_PULL_GA_LATE: 6,
   AUTO_PULL_LATE_UNTIL: 50,
 
-  // --- Personelle Überlegenheit (je zusätzlichem Feldspieler) ---
-  ADV_BREAKOUT: 0.5,
-  ADV_ENTRY: 0.45,
-  ADV_TURNOVER: 0.5,
-  ADV_SHOT_RATE: 0.45,
-  ADV_QUALITY: 0.68,
-  /** Mehr Raum im 3-gegen-3 (Schussrate und -qualität) */
-  OT_OPEN_ICE: 1.3,
-
-  /** Spielstandseffekt: Zuschlag/Abschlag auf die Schussrate im 3. Drittel */
-  SCORE_EFFECT_TRAIL: 0.3,
-  SCORE_EFFECT_LEAD: 0.2,
-  /** Kantersieg (M-07): ab 4 Toren Vorsprung (2. und 3. Drittel) Abschlag auf die Schussrate des Führenden bzw. des Zurückliegenden.
-   *  0 = keine Wirkung. Spanne 0–0,6; M-07 (02.12.2026) 0 → 0,3 / 0,15: 10+ Tore L1/L3 10,3 → 8,5 / 9,3 %, Tore/Spiel alle Ligen im Ziel */
-  BLOWOUT_LEAD: 0.3,
-  BLOWOUT_TRAIL: 0.15,
-  /** Bezug für Disziplin (Strafen), Ausdauer (Ermüdung) und Abpraller-Kontrolle des Torhüters: 0 = fester Wert 100
-   *  (starke Ligen: weniger Strafen, weniger Ermüdung), 1 = Durchschnitt beider Kader im Spiel (ligaunabhängig). Spanne 0–1 */
-  DISCIPLINE_REL: 0,
-  STAMINA_REL: 0,
-  REBOUND_REL: 0,
-
-  /** Heimvorteil auf alle Duelle (Standard, wenn keine Zuschauer übergeben werden, z. B. CLI-Kalibrierung) */
+  /** Heimvorteil, wenn keine Zuschauer übergeben werden (Engine-Standard; Grundlage von `SEASON.HOME_EDGE`) */
   HOME: 0.04,
   /** Heimvorteil aus den Zuschauern (M12a): Grundwert + Menge (Auslastung 0–1) + Art (Stimmung 0–1) */
   HOME_BASE: 0.010,
   HOME_CROWD: 0.02,  // 0,025 → 0,02 (M-02, 01.12.2026: weniger Tagesform-Zufall → Heimvorteil wirkte stärker, Heimsiege 58 %)
   HOME_ATMOS: 0.017,
 
-  // --- Zeitbedarf je Phase (Sekunden) ---
-  T_FACEOFF: [1, 3],
-  T_BREAKOUT: [4, 8],
-  T_NEUTRAL: [3, 6],
-  T_OFFENSE: [4, 8],
-
-  // --- Breakout ---
-  BREAKOUT_BASE: 0.75,
-  /** Aufteilung bei misslungenem Breakout */
-  BREAKOUT_FAIL: { chip: 0.47, turnover: 0.38, icing: 0.15 },
-
-  // --- Neutrale Zone ---
-  ENTRY_CONTROLLED_BASE: 0.55,
-  DUMP_RECOVER_BASE: -0.55,
-
-  // --- Angriffszone ---
-  SHOT_PER_ACTION: 0.32,
-  TURNOVER_BASE: 0.22,
-  STOPPAGE_PER_ACTION: 0.035,
-
-  // --- Schüsse: Torwahrscheinlichkeit bei Schuss aufs Tor (vor Skill-Effekt) ---
-  // M-02 (01.12.2026): alle Grundwerte × 0,96 (Tore/Spiel Liga 1 ≈ 5,8, Liga 2 ≈ 6,2 wie DEL/DEL2)
-  Q_SLOT: 0.12,
-  Q_CIRCLE: 0.0557,
-  Q_POINT: 0.026,
-  Q_REBOUND: 0.23,
-  Q_RUSH_BONUS: 0.04,
-  Q_TURNOVER_BONUS: 0.05,
-  BLOCK: { slot: 0.12, circle: 0.24, point: 0.38, rebound: 0.05 },
-  /** Grundquote Fehlschüsse; 0,30 → 0,31 (Balancing Tore 02.12.2026, mit MISS_REL) */
-  MISS_BASE: 0.31,
-  /** Wirkung der Schussgenauigkeit auf Fehlschüsse (je 50 Punkte über dem Bezug weniger Fehlschüsse). Spanne 0,05–0,2;
-   *  0,14 → 0,10 (02.12.2026: mit Bezug Gegnerabwehr sonst zu viele Kantersiege und zu viel Stärkewirkung) */
-  MISS_ACC: 0.1,
-  /** Bezug der Schussgenauigkeit: 0 = fester Wert 100 (bessere Ligen treffen öfter das Tor → mehr Tore), 1 = Abwehr des Gegners
-   *  (Schussblocken/Stellungsspiel; ligaunabhängig). Spanne 0–1; 0 → 1 (02.12.2026: Liga 1 hatte 9 % mehr Tore als Liga 2,
-   *  Langzeit-Test Tore/Spiel L1/L2/L3 6,36/5,91/5,49 → 6,08/5,84/6,11) */
-  MISS_REL: 1,
-  REBOUND_BASE: 0.2,
-  FREEZE: 0.55,
-
-  // --- Strafen ---
-  PENALTY_PER_DUEL: 0.015,
-  PENALTY_LENGTH: 120,
-
-  // --- Wechsel & Ermüdung ---
-  SHIFT_F: 45,
-  SHIFT_D: 50,
-  ON_THE_FLY_CHANCE: 0.35,
-  DRAIN: 0.85,
-  RECOVER: 0.34,
-  /** Leistungsfaktor bei Frische 0 (bei 100 = 1,0) */
-  FATIGUE_FLOOR: 0.8,
-
-  // --- Matchups (Erfolgsquote, ein Teil kommt aus der Trainerqualität) ---
-  MATCHUP_HOME: 0.85,
-  MATCHUP_AWAY: 0.45,
-  MATCHUP_ON_THE_FLY: 0.3,
-
-  // --- Taktik-Gleichgewicht (jede Spielweise hat Vor- und Nachteile) ---
-  /** Forechecking: Erschwernis für den Spielaufbau des Gegners (Logit) */
-  FORECHECK_BREAKOUT: { '1-2-2': 0, '2-1-2': 0.25, leftWingLock: -0.15, '1-3-1': -0.3 },
-  INTENSITY_BREAKOUT: { passive: -0.25, normal: 0, aggressive: 0.15 },
-  /** Körperspiel: Vorteil in Zweikämpfen um die Scheibe (Dump-in, freie Scheibe, Abpraller), Logit */
-  PHYS_BATTLE: { fair: -0.1, normal: 0, hard: 0.2 },
-  /** Tempo: Schussrate in der Angriffszone und Logit-Zuschlag auf eigene Scheibenverluste */
-  TEMPO_SHOT: { high: 1.12, normal: 1, slow: 0.88 },
-  TEMPO_TURNOVER: { high: 0.25, normal: 0, slow: -0.2 },
-  /** Konterchance des Gegners nach sauberem Aufbau gegen aggressives Forechecking (Zuschlag) */
-  AGGRESSIVE_RUSH_AGAINST: 0.12,
-  /** Defensive Systeme verengen die Mitte: Anteil Slot-Schüsse des Gegners (Faktor) */
-  FORECHECK_SLOT_AGAINST: { '1-2-2': 1, '2-1-2': 1, leftWingLock: 0.78, '1-3-1': 0.72 },
-  /** Passives Forechecking: Konterchance des Gegners (Faktor) */
-  PASSIVE_RUSH_AGAINST: 0.5,
-  /** Konterchance nach sauberem Aufbau mit Steilpass (stretch) bzw. sonst */
-  STRETCH_RUSH: 0.28,
-  BASE_RUSH: 0.08,
-
-  // --- Leeres Tor ---
-  /** Chance auf einen Schuss aufs leere Tor nach erfolgreicher Befreiung */
-  EMPTY_NET_ATTEMPT: 0.35,
-
-  // --- Penaltyschießen ---
-  SHOOTOUT_BASE: 0.33,
-  SHOOTOUT_ROUNDS: 5,
-  // Chemie & Charakter (M6b)
-  /** Verschiebung der Tagesform je Punkt Teamklima über/unter 60 */
-  CLIMATE_FORM: 0.002,
-  /** Maximaler Effekt der Reihenchemie (±) */
-  CHEM_EFFECT: 0.03,
   /** Wirkung je Punkt Form bzw. Moral über/unter 50 (Anteil an der Leistung) */
   FORM_EFFECT: 0.001,
   MORALE_EFFECT: 1 / 1500,
   /** Deckel für Form + Moral + Traits + Chemie (±) */
   CHARACTER_CAP: 0.08,
-  // Fitness & Eingespieltheit
   /** Leistungsverlust je Prozentpunkt Fitness unter 100 (außerhalb des Charakter-Deckels); 0,003 → 0,0055 (M-01: bei 82 ≈ −10 %) */
   FITNESS_EFFECT: 0.0055,
-  /** Maximaler Effekt der Taktik-Eingespieltheit des Teams (±) */
-  FAMILIARITY_EFFECT: 0.025,
   /** Spieler auf fremder Position (Faktor auf die Leistung, siehe positionFit in ratings.ts) */
   POS_FIT_SIDE: 0.97,
   POS_FIT_C_TO_W: 0.96,

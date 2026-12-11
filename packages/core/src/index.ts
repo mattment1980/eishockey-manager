@@ -17,7 +17,7 @@ export * from './engine/types.ts';
 export { simulateMatch } from './engine/match.ts';
 export { emptyTeamStats } from './engine/state.ts';
 export * from './policy.ts';
-export { C as ENGINE_CONSTANTS } from './engine/constants.ts';
+export { C as ENGINE_CONSTANTS } from './config/engine.ts';
 export * from './competition.ts';
 export * from './calendar.ts';
 export * from './faces.ts';

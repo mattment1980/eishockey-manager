@@ -4,7 +4,7 @@ Stand: 07.12.2026 · Zweig `k08-engine` · Grundlage: Prototyp `prototyp/k08/oz3
 
 ## Schalter und Aufbau
 
-- **Schalter:** `C.ENGINE` in `config/engine.ts` – `'k08'` (Standard) oder `'classic'` (bisherige Engine). `simulateMatch` wählt danach; alle Aufrufer (Spieltag, Live-Spiel, Testspiele, Simlab) laufen ohne Änderung.
+- **Einstieg:** `simulateMatch` (`engine/match.ts`) ruft K-08; alle Aufrufer (Spieltag, Live-Spiel, Testspiele, Simlab) nutzen nur diesen Einstieg. Die bisherige Engine „classic“ wurde in P-10 Block A entfernt (Rücksprung über Git, Zweig `fallback_Architecture_review_p10`).
 - **Stellschrauben:** `config/k08.ts` (`K08` und Tabellen `K08_*`), Kommentar: `config/commentary.ts`.
 - **Code:** `engine/k08/` – `team.ts` (Mannschaft: Werte mit Form, Fitness und fremder Position), `game.ts` (Ablauf, Spieluhr, Strafen, Momentum, Verlängerung, Penaltyschießen), `play.ts` (Angriff im Drittel, Schuss), `rules.ts` (Coaching-Regeln, Torhüterwechsel), `record.ts` (Ereignisse, Ticker, Eisfläche, Szenenprotokoll, Statistik), `util.ts` (Blattdatei).
 - Beide Engines füllen dasselbe `MatchResult`. Neu und optional: `scenes` (Szenenprotokoll) und `momentum` (je 30 s), beide nur mit `keepEvents` (Live-Spiel) – nichts davon landet im Spielstand.

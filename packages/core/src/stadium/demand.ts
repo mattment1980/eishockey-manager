@@ -3,7 +3,7 @@ import { clubOf, squadOf } from '../update.ts';
 import { awayEdge } from '../venue/effects.ts';
 import { compOf, fixturesOfClub, levelOfClub } from '../leagues.ts';
 import { hash01, daysBetween } from '../calendar.ts';
-import { C } from '../engine/constants.ts';
+import { C } from '../config/engine.ts';
 import { overall, toDisplay } from '../ratings.ts';
 import { clamp } from '../rng.ts';
 import { businessManager } from '../sponsors/index.ts';

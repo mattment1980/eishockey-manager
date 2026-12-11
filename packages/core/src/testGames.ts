@@ -3,7 +3,7 @@ import type { World, Fixture, TestGame } from '@ehm/schema';
 import { humanComp } from './leagues.ts';
 import { simulateMatch } from './engine/match.ts';
 import type { MatchResult } from './engine/types.ts';
-import { C } from './engine/constants.ts';
+import { C } from './config/engine.ts';
 import { matchInputFor } from './matchday.ts';
 import { updateAfterGames } from './chemistry.ts';
 import { updateCondition } from './condition.ts';
