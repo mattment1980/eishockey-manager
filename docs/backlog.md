@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-11). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-24, K-19, I-45, B-15, A-35, O-49, T-12.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-24, K-19, I-45, B-16, A-35, O-49, T-12.
 
 ## Releases
 
@@ -15,6 +15,7 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
 ### Now
 
 - **P-10** Aufräumen: Architektur- und Code-Review (Review 5), Code-Bereinigung, alte Strukturen und toten Code entfernen, Doku und Prüfskripte ausmisten – reine Umbauten, Fingerabdruck bleibt gleich · M–L · A? ▶ — Block 0 online (11.12.2026, release/v1.34). Block P fertig im Zweig aufraeumen-p10-p (check:full 4:15 → 2:58 Min., Ziel 2:30 verfehlt, Rest mit Block B), Deploy mit Block A. Weiter: Block A, B, C, D laut Projekt p10-start-briefing.md; danach P-23 (Entscheidung Matthias 11.12.2026: P-10 komplett vor P-23); dazu aus A-31: Zuschauerdaten in Standbildern, getrennte Werte im Spiel-Labor, Statistik der Förderspieler bei beiden Vereinen *(Claude)*
+  - **B-15** Co-Trainer stellt einen Feldspieler ins Tor, wenn der Torhüter den Verein verlassen hat (coverPlan nahm für Spieler außerhalb des Kaders die Gruppe Sturm an); Engine bricht ab „Torhüter … fehlt im Kader“. Betraf Manager-Vereine bei „Schnell weiter“, „KI stellt auf“ und im Tagesablauf · S · A ▶ — behoben im Zweig aufraeumen-p10-a (Gruppe aus dem Platz in der Aufstellung, Test in injuries.test); online mit Block A (Freigabe Matthias 11.12.2026) *(Claude)*
   - **A-30** Toter Code und tote Stellschrauben: 38 ungelesene Stellschrauben (docs/stellschrauben-inventur.md), aiBusinessChoice-Aufruf in economy.ts mit && false, Investitionsstufe Nachwuchs ohne Kosten und fast ohne Wirkung · S · B ✓ — Teil P-21 erledigt (Investitionsstufe Nachwuchs/Marketing entfernt, Commit 63607e1, freigegeben Matthias 11.12.2026); Rest (tote Stellschrauben laut docs/stellschrauben-inventur.md, neu erzeugen mit npx tsx scripts/stellschrauben-inventur.ts, aiBusinessChoice mit && false) in P-10; dazu SALARY_MARKET.RELEGATION_BASE (seit P-09 ungelesen) – Block A *(Claude)*
   - **A-08** Feste Zahlen aus Engine, Entwicklung, Spielerpräferenzen, Training, Weltgenerator nach config/ · M · C — im Aufräum-Paket P-10 (Matthias 09.12.2026) *(Claude)*
   - **A-09** Zerlegen von LiveMatch, Matchday, narrator.read; Programm in Teilen laden; Feld investments.marketing streichen · M · C — im Aufräum-Paket P-10 (Matthias 09.12.2026) *(Claude)*
