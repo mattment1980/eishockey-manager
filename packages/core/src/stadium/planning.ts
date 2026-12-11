@@ -21,6 +21,8 @@ import { cityFanbaseT } from '../business/stages.ts';
 
 /** K-13 1e: gelernter Zuschlag der Zuschauerplanung */
 export const planUplift = (club: Club) => club.stadium.planUplift ?? 1;
+/** O-30 (D): gelernter Faktor der Catering-Planung (Zuschauer über der Planung, Siege, Derbys, Aktionen) */
+export const planCatering = (club: Club) => club.stadium.planCatering ?? 1;
 
 /**
  * K-13 1e (E9): Ticketplanung aus der Vorsaison – Faktor = tatsächlicher Ticketerlös der Hauptrunde (Monatsbuch, inkl. Dauerkarten)
@@ -37,11 +39,14 @@ export function learnPlanUplift(club: Club): Club {
   // Ticketerlös der Saison aus dem Monatsbuch (Tageskarten je Spiel + Dauerkarten im Sommer; Playoffs stehen getrennt)
   const season = club.finances.ledger.reduce((t, m) => t + Math.max(0, m.items.tickets ?? 0), 0);
   if (!(season > 0)) return club;
-  return { ...club, stadium: { ...club.stadium, planUplift: Math.round((season / club.stadium.planDemand) * 1000) / 1000 } };
+  // O-30 (D): Catering ebenso – tatsächlicher Catering-Erlös der Hauptrunden-Heimspiele ÷ rechnerischer Erlös ohne Faktor
+  const cat = games.reduce((t, g) => t + g.catering, 0);
+  const planCatering = club.stadium.planCateringDemand > 0 && cat > 0 ? Math.round((cat / club.stadium.planCateringDemand) * 1000) / 1000 : club.stadium.planCatering ?? 1;
+  return { ...club, stadium: { ...club.stadium, planUplift: Math.round((season / club.stadium.planDemand) * 1000) / 1000, planCatering } };
 }
 
 /** Erwartung je Heimspiel ohne Sondereinflüsse (Saisonplanung, Liquiditätsprognose) */
-export function expectedHomeGame(world: World, club0: Club): { fans: number; tickets: number; rawTickets: number; catering: number; cateringIncome: number; cateringCosts: number; demand: number } {
+export function expectedHomeGame(world: World, club0: Club): { fans: number; tickets: number; rawTickets: number; catering: number; cateringIncome: number; cateringCosts: number; rawCatering: number; demand: number } {
   // K-13 1f: Planung immer zu den Startpreisen der Saison; was die Preise in der Saison bewegen, steckt im Lernfaktor
   const club = withStartPrices(world, club0);
   const seats = seatsOf(club), p = pricesOf(club), ref = refPrices(club, levelOfClub(world, club.id));
@@ -56,9 +61,12 @@ export function expectedHomeGame(world: World, club0: Club): { fans: number; tic
   const cat = cateringOf(world, club, fc, null, null);
   // Störfälle mit ihrem Erwartungswert statt des Zufallswurfs
   const incident = cateringMode(club) === 'own' ? ST.INCIDENT * 6000 : 0;
-  const cateringCosts = cat.costs - cat.incident + incident;
+  // O-30 (D): Lernfaktor der Vorsaison auf den Catering-Erlös und die mitlaufenden Kosten (Wareneinsatz); Personal und Störfälle fest
+  const fc0 = planCatering(club);
+  const cateringIncome = cat.income * fc0;
+  const cateringCosts = (cat.costs - cat.incident - cat.fixed) * fc0 + cat.fixed + incident;
   // K-13 1e: Lernfaktor der Vorsaison auf den Ticketerlös; `rawTickets` = rechnerischer Erlös ohne Faktor (Vergleichswert)
-  return { fans: total, tickets: tickets * planUplift(club), rawTickets: tickets, catering: cat.income - cateringCosts, cateringIncome: cat.income, cateringCosts, demand: sumOf(want) };
+  return { fans: total, tickets: tickets * planUplift(club), rawTickets: tickets, catering: cateringIncome - cateringCosts, cateringIncome, cateringCosts, rawCatering: cat.income, demand: sumOf(want) };
 }
 
 /** Erwarteter Fanshop-Gewinn einer Saison: Shop in der Halle plus Läden in der Stadt und online (S-02b), Marketing wirkt auf den Umsatz */

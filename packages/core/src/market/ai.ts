@@ -137,10 +137,12 @@ function aiRound(world: World): World {
     // Saison (mit Tilgung) – gesunde Vereine planen wie bisher mit dem laufenden Rahmen
     const reserve = reserveOf(club);
     const gd = club.lead!.guide;
-    // P-09 E8/E13: harter Rahmen der Vereinsführung; für die nächste Saison bindet nur der laufende Teil (ohne Einmalgeld) Dauerverträge
-    // Vorplanung: die Führung bindet für die nächste Saison höchstens den erwarteten Rahmen der nächsten Saison (treffgenaue Planung, mit Tilgung, E7/E24)
+    // P-09 E8/E13: harter Rahmen der Vereinsführung. Vorplanung: die Führung bindet für die nächste Saison höchstens den erwarteten Rahmen der
+    // nächsten Saison (treffgenaue Planung, mit Tilgung, E7/E24). O-30 (B, Matthias 11.12.2026): Einmalgeld ist ein Drittel des Geldes über der
+    // Obergrenze (`LEAD.ONE_OFF_YEARS`) und damit drei Saisons tragfähig (E8) – es darf auch Mehrjahresverträge der nächsten Saison tragen;
+    // der erwartete Rahmen der nächsten Saison rechnet das Einmalgeld aus dem dann erwarteten Kontostand neu (sinkt, wenn das Polster abschmilzt)
     const nextCap = forSeason > season ? expectedFrameNext(w, club, outlook) : Infinity;
-    const frame = forSeason > season ? Math.max(0, Math.min(club.finances.salaryBudget - club.lead!.oneOff, nextCap)) : club.finances.salaryBudget;
+    const frame = forSeason > season ? Math.max(0, Math.min(club.finances.salaryBudget, nextCap)) : club.finances.salaryBudget;
     let budget = frame - committed - w.staff.filter((s) => contractedTo(s, club.id)).reduce((s, x) => s + x.contract!.salary, 0);
     // P-08 Reserve: Aufschläge und Aufrüsten nur aus Geld über dem Polster (Hochrechnung des Kontostands zum Saisonende)
     // P-09: Vorsicht nur über die Eskalationsstufe der Vereinsführung (Stufe ab 1: keine Aufschläge, kein Aufrüsten, keine Anträge)

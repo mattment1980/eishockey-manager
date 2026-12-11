@@ -42,6 +42,10 @@ export const ClubStadiumSchema = z.object({
   planUplift: z.number().default(1),
   /** K-13 1e: rechnerischer Ticketerlös je Heimspiel der laufenden Saison (ohne Lernfaktor) – Vergleichswert zum Saisonende */
   planDemand: z.number().default(0),
+  /** O-30 (D): Lernfaktor der Catering-Planung = tatsächlicher ÷ rechnerischer Catering-Erlös der Hauptrunde der Vorsaison; 1 = ohne Erfahrung */
+  planCatering: z.number().default(1),
+  /** O-30 (D): rechnerischer Catering-Erlös der Heimspiele der laufenden Saison (ohne Lernfaktor) – Vergleichswert zum Saisonende */
+  planCateringDemand: z.number().default(0),
   /** Tageskartenpreise je Bereich (null = Standard nach Vereinsprofil) */
   prices: StandValuesSchema.nullable().default(null),
   /** Aufschlag in den Playoffs (Anteil) */

@@ -189,7 +189,7 @@ export function beginSeasonFinances(world: World): World {
     const rank = best!.get(c.id) ?? 99;
     const goal = (rank <= 2 ? 'title' : rank <= 4 ? 'semifinal' : rank <= 6 ? 'quarterfinal' : rank <= 10 ? 'prePlayoffs' : 'survival') as Club['seasonGoal'];
     // K-13 1f: Vergleichswert der neuen Saison sammelt sich je Heimspiel (bookFixture)
-    c = { ...c, stadium: { ...c.stadium, planDemand: 0 } };
+    c = { ...c, stadium: { ...c.stadium, planDemand: 0, planCateringDemand: 0 } };
     // K-13 1f: geplant wird zu den Startpreisen (gleiche Grundlage wie der Lernfaktor)
     const cp = withStartPrices(world, c);
     const inc = expectedIncome(world, cp, goal);
@@ -332,7 +332,9 @@ export function bookFixture(world: World, fixture: Fixture, fc: GameForecast | n
     // K-13 1f: rechnerischer Ticketerlös dieses Heimspiels zu den Startpreisen der Saison (Fanbasis des Spieltags) – Vergleichswert für den
     // Lernfaktor; Preiserhöhungen während der Saison (volle Halle) stecken so im Faktor, Preise hinter der Schmerzgrenze verzerren ihn nicht
     const home0 = post ? null : clubOf(w, fixture.home);
-    const raw = home0 ? expectedHomeGame(w, withStartPrices(w, home0)).rawTickets : 0;
+    const plan = home0 ? expectedHomeGame(w, withStartPrices(w, home0)) : null;
+    const raw = plan ? plan.rawTickets : 0;
+    const rawCat = plan ? plan.rawCatering : 0;
     const s = settleHomeGame(w, fixture, fc);
     w = s.world;
     w = {
@@ -349,7 +351,7 @@ export function bookFixture(world: World, fixture: Fixture, fc: GameForecast | n
         if (post) x = book(x, month, 'sales', -salesPerExtraGame(c));
         x = book(x, month, 'fees', -ticketFee(s.report.tickets));
         x = book(x, month, 'license', -refereePerGame(w, c.id), 'referee');
-        const stadium = post ? x.stadium : { ...x.stadium, planDemand: (x.stadium.planDemand ?? 0) + raw };
+        const stadium = post ? x.stadium : { ...x.stadium, planDemand: (x.stadium.planDemand ?? 0) + raw, planCateringDemand: (x.stadium.planCateringDemand ?? 0) + rawCat };
         return { ...x, stadium, finances: { ...x.finances, attendance: [...x.finances.attendance, fc.total] } };
       }),
     };
