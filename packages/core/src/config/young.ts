@@ -22,7 +22,7 @@ export const YOUNG = {
   // ── Kosten von drei Reihen (1m) ──────────────────────────────────────────
   /**
    * Abschlag auf die Mannschaftsstärke (Anzeigepunkte) je Sturmreihe ohne Eiszeit, je Ligaebene. Gemessen mit der Engine
-   * (`scripts/k18-eichung.ts`, 6.000 Spiegel-Spiele je Liga mit der Fitness aus 3 Welten × 2 Saisons): Drei Reihen verlieren gegen
+   * (`scripts/eichung-drei-reihen.ts`, 6.000 Spiegel-Spiele je Liga mit der Fitness aus 3 Welten × 2 Saisons): Drei Reihen verlieren gegen
    * vier 46,8 / 48,0 / 48,4 % – das sind −0,18 / −0,12 / −0,10 Stärkepunkte, während `teamStrength` ohne vierte Reihe um
    * +0,13 / +0,12 / +0,10 steigt. Abschlag = Differenz. Spanne 0,1–0,5. Wirkt nur im gewürfelten Spiel und in Bewertungen,
    * nie in der Engine (die rechnet Müdigkeit selbst).
