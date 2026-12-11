@@ -14,7 +14,7 @@ import { mergeTable, updateClub, clubOf, squadOf } from './update.ts';
 
 /**
  * Events (Meilenstein 10): planbare Termine und Zufallsereignisse mit Entscheidung.
- * Die Ereignisse selbst stehen als Daten in `content/events/` (termine.ts, zufall.ts; Format in format.ts) – ein neues Event ist ein neuer Eintrag dort.
+ * Die Ereignisse selbst stehen als Daten in `content/events/` (termine.ts, zufall.ts; Format in eventFormat.ts, Übersetzer eventCompile.ts) – ein neues Event ist ein neuer Eintrag dort.
  * Diese Datei enthält die Wirkungen (`Effect`), das Register und den Kontext; der Wochenablauf (planen, auswerten, entscheiden) steht in `eventWeek.ts`.
  *
  * - Termine plant der Manager beim Wochenstart; jeder Termin ersetzt eine Trainingseinheit.

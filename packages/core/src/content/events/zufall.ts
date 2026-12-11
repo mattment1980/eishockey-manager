@@ -1,8 +1,8 @@
 /**
- * Zufallsereignisse mit Entscheidung (etwa alle 2–3 Wochen eines je Verein). Format: format.ts, Anleitung: docs/events-anleitung.md
+ * Zufallsereignisse mit Entscheidung (etwa alle 2–3 Wochen eines je Verein). Format: core/src/eventFormat.ts, Anleitung: docs/events-anleitung.md
  * Reihenfolge = Reihenfolge der Auslosung: neue Events immer ans Ende anhängen (sonst ändern sich alle Spielverläufe).
  */
-import type { RandomSpec } from './format.ts';
+import type { RandomSpec } from '../../eventFormat.ts';
 
 export const ZUFALL_SPEC: RandomSpec[] = [
   // ---------- Kabine ----------

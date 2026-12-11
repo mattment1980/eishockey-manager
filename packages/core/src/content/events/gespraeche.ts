@@ -1,10 +1,10 @@
 /**
  * Saison-Exit-Gespräche (Sommerpause, Kaderplanung): jeder Spieler bringt ein Anliegen (Thema) mit, der Manager wählt eine Antwort.
  * Wirkung: Moral zum Saisonstart (`startMorale`), Faktor auf den Sommer-Entwicklungsschritt (`dev`, 1 = normal) und ggf. Gehalt,
- * Prämie, Versprechen, Vertragsauflösung oder Kosten. Format: format.ts (TalkTopicSpec), Anleitung: docs/events-anleitung.md.
+ * Prämie, Versprechen, Vertragsauflösung oder Kosten. Format: core/src/eventFormat.ts (TalkTopicSpec), Anleitung: docs/events-anleitung.md.
  * Welches Thema ein Spieler bekommt, regelt `talkTopic` in exitTalks.ts.
  */
-import type { TalkAnswerSpec, TalkTopicSpec } from './format.ts';
+import type { TalkAnswerSpec, TalkTopicSpec } from '../../eventFormat.ts';
 
 /** Antwort „Vertrag auflösen“ – nur bei Verträgen über diese Saison hinaus; Abfindung 25 % eines Jahresgehalts */
 const RELEASE: TalkAnswerSpec = {

@@ -1,11 +1,11 @@
 /**
  * FORMAT DER EVENTS – Kurzanleitung (ausführlich mit Beispielen: docs/events-anleitung.md)
  *
- * Ein Event ist ein reiner Daten-Eintrag in einer der Dateien
+ * Ein Event ist ein reiner Daten-Eintrag in einer der Dateien unter content/events/:
  *   termine.ts (planbare Termine, ersetzen eine Trainingseinheit) · zufall.ts (Zufallsereignisse) ·
  *   aktionen.ts (Spieltagsaktionen) · camp.ts (Trainingslager-Ereignisse) · gespraeche.ts (Saison-Exit-Gespräche, eigenes Format unten).
  * Keine Programmlogik: Bedingungen (`Cond`), Spieler-Auswahl (`Pick`), Ergebnisse (`OutcomeSpec`) und Wirkungen (`Effect`)
- * kommen aus dem festen Vokabular unten. Nur echte Sonderfälle verweisen mit `hook` auf eine Funktion in hooks.ts.
+ * kommen aus dem festen Vokabular unten. Nur echte Sonderfälle verweisen mit `hook` auf eine Funktion in eventHooks.ts (Spieltagsaktionen: stadium/actions.ts).
  *
  * Ergebnisse (`outcomes`) werden von oben nach unten geprüft – das erste, dessen `if` zutrifft (und dessen `subject`
  * jemanden findet), gilt. Der letzte Eintrag hat meist kein `if` (= sonst).
@@ -18,7 +18,7 @@
  * Prüfen: pnpm check:params events (prüft u. a. jedes Event auf Bild, Platzhalter, Standardantwort; Bilanz: npx tsx scripts/event-check.ts).
  */
 import type { TraitId } from '@ehm/schema';
-import type { Effect, EventCategory, Outcome } from '../../events.ts';
+import type { Effect, EventCategory, Outcome } from './events.ts';
 
 export type Tone = Outcome['tone'];
 
@@ -140,7 +140,7 @@ export interface TerminSpec {
   sponsorTermin?: boolean;
   /** Gründe, warum der Termin diese Woche nicht geht */
   blocked?: { if: Cond; reason: string }[];
-  /** Ergebnisse – oder Verweis auf eine Sonderfunktion in hooks.ts */
+  /** Ergebnisse – oder Verweis auf eine Sonderfunktion in eventHooks.ts */
   outcomes: OutcomeSpec[] | { hook: string };
 }
 

@@ -14,8 +14,48 @@ import { addNews, myNews } from '../news.ts';
 import { fmtK } from '../format.ts';
 import { applyEffects, eventCtx } from '../events.ts';
 import { BAUSTELLE_SPEC } from '../content/events/baustelle.ts';
-import { compileSite, type SiteEventDef } from '../content/events/compile.ts';
 import { addSiteNotice, siteKey } from './siteNotice.ts';
+import type { EventCtx, Outcome, Effect } from '../events.ts';
+import type { SiteEventSpec } from '../eventFormat.ts';
+import { check } from '../eventCompile.ts';
+
+// ---------------------------------------------------------------- Baustellen-Ereignisse (Z-5)
+
+/** Ergebnis eines Baustellen-Ereignisses: Verzug in Tagen (negativ = früher fertig), Mehrkosten als Anteil der Bausumme */
+export interface SiteOutcome { text: string; tone: Outcome['tone']; delayDays: number; costShare: number; effects: Effect[] }
+
+export interface SiteEventDef {
+  id: string;
+  weight: number;
+  image?: string;
+  minWeeks: number;
+  title: string;
+  text: (label: string) => string;
+  options: { id: string; label: string; resolve: (ctx: EventCtx, label: string) => SiteOutcome }[];
+  fallback: string;
+}
+
+export function compileSite(s: SiteEventSpec): SiteEventDef {
+  const range = (v: number | [number, number] | undefined, key: string, ctx: EventCtx) =>
+    v === undefined ? 0 : typeof v === 'number' ? v : v[0] + (v[1] - v[0]) * ctx.roll(key);
+  const bau = (t: string, label: string) => t.replace(/\{bau\}/g, label);
+  return {
+    id: s.id, weight: s.weight, image: s.image, minWeeks: s.minWeeks ?? 0, title: s.title, fallback: s.fallback,
+    text: (label) => bau(s.text, label),
+    options: s.options.map((o) => ({
+      id: o.id, label: o.label,
+      resolve: (ctx, label) => {
+        const r = o.outcomes.find((x) => !x.if || check(x.if, ctx)) ?? o.outcomes[o.outcomes.length - 1];
+        return {
+          text: bau(r.text, label), tone: r.tone,
+          delayDays: Math.round(range(r.delayWeeks, `${s.id}:delay`, ctx) * 7),
+          costShare: range(r.costShare, `${s.id}:cost`, ctx),
+          effects: (r.effects ?? []) as Effect[],
+        };
+      },
+    })),
+  };
+}
 
 export const SITE_EVENTS: SiteEventDef[] = BAUSTELLE_SPEC.map(compileSite);
 export { siteKey };

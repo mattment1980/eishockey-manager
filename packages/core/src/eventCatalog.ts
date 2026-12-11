@@ -1,10 +1,10 @@
 /**
  * Katalog der Events: die Einträge stehen als reine Daten in content/events/ (termine.ts, zufall.ts; dazu aktionen.ts,
  * camp.ts, gespraeche.ts – diese werden in stadium/actions.ts, camp.ts, exitTalks.ts übersetzt),
- * Format und Kurzanleitung in content/events/format.ts, ausführlich in docs/events-anleitung.md.
+ * Format und Kurzanleitung in eventFormat.ts, ausführlich in docs/events-anleitung.md.
  * Hier werden sie nur übersetzt; das Register in events.ts liest die Listen direkt.
  */
-import { compileTermin, compileRandom } from './content/events/compile.ts';
+import { compileTermin, compileRandom } from './eventCompile.ts';
 import { TERMINE_SPEC } from './content/events/termine.ts';
 import { ZUFALL_SPEC } from './content/events/zufall.ts';
 import { AKTIONEN_SPEC } from './content/events/aktionen.ts';

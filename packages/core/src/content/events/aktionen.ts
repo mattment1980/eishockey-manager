@@ -1,9 +1,9 @@
 /**
- * Spieltagsaktionen: gehören zu genau einem Heimspiel, kosten keine Trainingseinheit. Format: format.ts (ActionSpec),
+ * Spieltagsaktionen: gehören zu genau einem Heimspiel, kosten keine Trainingseinheit. Format: core/src/eventFormat.ts (ActionSpec),
  * Anleitung: docs/events-anleitung.md. Vor dem Spiel wirken demand/priceFactor/freeFill/spend/atmosphere,
  * nach dem Spiel `after` (Abnutzung = Wiederholung in den letzten 4 Heimspielen).
  */
-import type { ActionSpec } from './format.ts';
+import type { ActionSpec } from '../../eventFormat.ts';
 
 const REGULAR_ONLY = [{ if: { not: { stage: ['regular'] } }, reason: 'nur in der Hauptrunde' }];
 

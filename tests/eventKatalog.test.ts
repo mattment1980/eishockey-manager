@@ -5,9 +5,10 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import * as core from '@ehm/core';
-import { HOOKS, ACTION_HOOKS } from '../packages/core/src/content/events/hooks.ts';
-import type { OutcomeSpec, TextSpec, Pick } from '../packages/core/src/content/events/format.ts';
+import { HOOKS } from '../packages/core/src/eventHooks.ts';
+import type { OutcomeSpec, TextSpec, Pick } from '../packages/core/src/eventFormat.ts';
 import { world } from './helpers.ts';
+import { ACTION_HOOKS } from '../packages/core/src/stadium/actions.ts';
 
 const { TERMINE_SPEC, ZUFALL_SPEC, AKTIONEN_SPEC, CAMP_SPEC, GESPRAECHE_SPEC } = core;
 const ALL = [...TERMINE_SPEC, ...ZUFALL_SPEC];

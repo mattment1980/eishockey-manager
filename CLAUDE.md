@@ -38,7 +38,7 @@
 
 - **Engine K-08** `core/src/engine/k08/`, Einstieg `simulateMatch`, Stellschrauben `config/k08.ts`, Doku `docs/engine-k08.md`.
 - **Ligen** über die Helfer in `core/leagues.ts` (`compOf`, `rulesOf` …) – nie `world.competitions[0]` annehmen; Ligen/Vorlagen `data/leagueSystem.ts`, Auf-/Abstieg `data/transition.ts`.
-- **Inhalte als Daten** `core/content/` (Events, Feed, Kommentar): keine Logik in Einträge; fehlt Vokabular, `format.ts` + `compile.ts` erweitern; Neues ans Ende der Gruppe bzw. von `zufall.ts`. Prüfen `pnpm check:params events`, Anleitung `docs/events-anleitung.md`.
+- **Inhalte als Daten** `core/content/` (Events, Feed, Kommentar): keine Logik in Einträge; fehlt Vokabular, `eventFormat.ts` + `eventCompile.ts` erweitern; Neues ans Ende der Gruppe bzw. von `zufall.ts`. Prüfen `pnpm check:params events`, Anleitung `docs/events-anleitung.md`.
 - **Meldungen:** jede Meldung an den Manager mit Art (`myNews(date, text, topic)`), Katalog `NEWS_TOPIC` in `config/news.ts`; neue Art → Matthias fragen, ob ein Fenster kommt.
 - **Store** `web/src/store.tsx`: jede Eingabe über `act`, nie direkt `setSave`; Manager-Eingaben nur über `cmd('name')` → `data/commandList.ts` (Test `eingaben.test.ts`); Speichern/Laden nur `store/persistence.ts`.
 - **Oberfläche:** Namen über `PlayerName`/`ClubName`, Tooltips über `data-tip`; neue Seite → Seiten-Tour in `web/src/tutorial/pages.ts` (Test `tutorial.test.ts`); keine Engine-Zahlen oder Prozentwirkungen in Texten.

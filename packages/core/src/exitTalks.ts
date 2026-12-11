@@ -13,7 +13,79 @@ import { expectedSalary, marketSalary } from './market/index.ts';
 import { bookExpense } from './ledger.ts';
 import { regularDays } from './competition.ts';
 import { GESPRAECHE_SPEC, RUECKBLICK_SPEC } from './content/events/gespraeche.ts';
-import { compileTalk } from './content/events/compile.ts';
+import { rolePromiseFor } from './positions.ts';
+import type { TalkFactor, Num, TalkCond, TalkTopicSpec } from './eventFormat.ts';
+
+// ---------------------------------------------------------------- Saison-Exit-Gespräche
+
+const fmt1 = (v: number) => v.toFixed(1).replace('.', ',');
+
+const PROMISE_TEXT: Record<string, string> = { top6F: 'einen Platz in den Top-6-Stürmern', top4D: 'einen Platz in den Top-4-Verteidigern', starter: 'die Nummer 1 im Tor' };
+
+function factor(f: TalkFactor, c: TalkCtx): number {
+  if (f === 'pro') return c.pro;
+  if ('trait' in f) return c.trait(f.trait);
+  return c.roll(f.roll);
+}
+
+/** Rechenreihenfolge wie im früheren Code: ((Grundwert + k1·f1) + k2·f2 …) × Diva-Faktor */
+export function num(n: Num, c: TalkCtx): number {
+  if (typeof n === 'number') return n;
+  let v: number | undefined = n.base;
+  for (const t of n.plus ?? []) {
+    const of = Array.isArray(t.of) ? t.of.map((f) => factor(f, c)).reduce((a, b) => a + b) : factor(t.of, c);
+    const term = t.k * of;
+    v = v === undefined ? term : v + term;
+  }
+  const x = v ?? 0;
+  return n.times === 'diva' ? x * (1 + c.trait('diva')) : x;
+}
+
+function checkTalk(t: TalkCond, c: TalkCtx): boolean {
+  if (t.roll !== undefined && !(c.roll(t.roll) < num(t.below ?? 0, c))) return false;
+  if (t.trait && !c.trait(t.trait)) return false;
+  if (t.proAbove !== undefined && !(c.pro > t.proAbove)) return false;
+  if (t.position && !t.position.includes(c.p.position)) return false;
+  if (t.gpAtLeast !== undefined && !(c.s.gp >= t.gpAtLeast)) return false;
+  if (t.hasSvp && !c.s.svp) return false;
+  if (t.contractEnds && !(!c.p.contract || c.p.contract.untilSeason <= c.world.season)) return false;
+  if (t.verdict && c.rev?.verdict !== t.verdict) return false;
+  if (t.hasGrade && (c.rev?.grade ?? null) === null) return false;
+  if (t.any && !t.any.some((x) => checkTalk(x, c))) return false;
+  if (t.not && checkTalk(t.not, c)) return false;
+  return true;
+}
+
+function fillTalk(text: string, c: TalkCtx): string {
+  const vals: Record<string, () => string> = {
+    name: () => c.p.firstName, age: () => String(c.age), gp: () => String(c.s.gp), points: () => String(c.s.points),
+    toi: () => fmt1(c.s.toi), svp: () => fmt1((c.s.svp ?? 0) * 100), league: () => leagueOfClub(c.world, c.club.id).name,
+    promise: () => PROMISE_TEXT[rolePromiseFor(c.p)],
+    dev: () => { const d = c.rev ? (c.rev.after - c.rev.before) / 10 : 0; return `${d > 0.04 ? '+' : d < -0.04 ? '−' : '±'}${fmt1(Math.abs(d))}`; },
+    grade: () => (c.rev?.grade != null ? c.rev.grade.toFixed(2).replace('.', ',') : '–'),
+  };
+  return text.replace(/\{(\w+)\}/g, (m, k: string) => (vals[k] ? vals[k]() : m));
+}
+
+export function compileTalk(s: TalkTopicSpec): TalkTopic {
+  return {
+    id: s.id, title: s.title, fallback: s.fallback,
+    say: (c) => fillTalk(typeof s.say === 'string' ? s.say : (s.say.find((v) => !v.if || checkTalk(v.if, c)) ?? s.say[s.say.length - 1]).text, c),
+    answers: s.answers.map((a) => ({
+      id: a.id, label: a.label, hint: a.hint,
+      ...(a.hiddenIf && { hidden: (c: TalkCtx) => checkTalk(a.hiddenIf!, c) }),
+      resolve: (c: TalkCtx): TalkResult => {
+        const o = a.outcomes.find((x) => !x.if || checkTalk(x.if, c));
+        if (!o) throw new Error(`Gespräch ${s.id}/${a.id}: kein passendes Ergebnis`);
+        const r: TalkResult = { text: fillTalk(o.text, c), tone: o.tone };
+        if (o.startMorale !== undefined) r.startMorale = num(o.startMorale, c);
+        if (o.drive !== undefined) r.drive = num(o.drive, c);
+        if (o.effects) r.effects = o.effects.map((e) => (e.kind === 'promise' ? { kind: 'promise', type: rolePromiseFor(c.p) } : e));
+        return r;
+      },
+    })),
+  };
+}
 
 /**
  * Saison-Exit-Gespräche (Sommerpause, Phase Kaderplanung).
@@ -84,7 +156,7 @@ export interface TalkTopic {
   fallback: string;
 }
 
-/** Themen und Antworten als reine Daten in content/events/gespraeche.ts (Format: content/events/format.ts, TalkTopicSpec) */
+/** Themen und Antworten als reine Daten in content/events/gespraeche.ts (Format: eventFormat.ts, TalkTopicSpec) */
 export const TOPICS: TalkTopic[] = GESPRAECHE_SPEC.map(compileTalk);
 /** Rückblick auf die Saisonbewertung (Z-3) */
 export const REVIEW_TOPICS: TalkTopic[] = RUECKBLICK_SPEC.map(compileTalk);

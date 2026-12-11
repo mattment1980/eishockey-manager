@@ -1,8 +1,8 @@
 /**
- * Termine: planbare Events unter der Woche, ersetzen je eine Trainingseinheit. Format: format.ts, Anleitung: docs/events-anleitung.md
+ * Termine: planbare Events unter der Woche, ersetzen je eine Trainingseinheit. Format: core/src/eventFormat.ts, Anleitung: docs/events-anleitung.md
  */
 import type { TraitId } from '@ehm/schema';
-import type { TerminSpec } from './format.ts';
+import type { TerminSpec } from '../../eventFormat.ts';
 
 /** Stimmungsbild: Teamplayer und Kabinenclowns freuen sich mehr, Egoisten und Diven weniger */
 const SOCIAL: Partial<Record<TraitId, number>> = { teamplayer: 1.4, kabinenclown: 1.4, leader: 1.2, egoist: 0.5, diva: 0.6 };

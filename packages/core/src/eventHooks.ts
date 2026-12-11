@@ -1,14 +1,15 @@
 /**
  * Sonderfälle: Events, deren Ergebnis eine eigene Formel braucht. Verweis im Katalog mit `outcomes: { hook: 'name' }`.
- * Nur benutzen, wenn das Vokabular in format.ts wirklich nicht reicht.
+ * Nur benutzen, wenn das Vokabular in eventFormat.ts wirklich nicht reicht.
+ * Sonderfälle der Spieltagsaktionen: `ACTION_HOOKS` in stadium/actions.ts.
  */
-import type { TraitId, HomeGameReport } from '@ehm/schema';
-import type { EventCtx, Outcome, Effect } from '../../events.ts';
-import { hasTrait } from '../../chemistry.ts';
-import { toDisplay } from '../../ratings.ts';
-import { contractedTo } from '../../update.ts';
+import type { TraitId } from '@ehm/schema';
+import type { EventCtx, Outcome, Effect } from './events.ts';
+import { hasTrait } from './chemistry.ts';
+import { toDisplay } from './ratings.ts';
+import { contractedTo } from './update.ts';
 
-const out = (text: string, tone: Outcome['tone'], effects: Effect[]): Outcome => ({ text, tone, effects });
+export const out = (text: string, tone: Outcome['tone'], effects: Effect[]): Outcome => ({ text, tone, effects });
 const staffOf = (ctx: EventCtx) => ctx.world.staff.filter((s) => contractedTo(s, ctx.club.id));
 /** Motivation des Cheftrainers (1–20) */
 const motivation = (ctx: EventCtx) => { const h = staffOf(ctx).find((s) => s.role === 'headCoach'); return h ? toDisplay(h.ratings.motivation) : 10; };
@@ -42,12 +43,3 @@ export const HOOKS: Record<string, (ctx: EventCtx) => Outcome> = {
   },
 };
 
-/** Sonderfälle der Spieltagsaktionen (Kontext mit Heimspiel-Bericht und Abnutzung k) */
-export const ACTION_HOOKS: Record<string, (ctx: EventCtx & { report: HomeGameReport; k: number; won: boolean | null }) => Outcome> = {
-  /** Retro-Spiel: Fanshop-Erlös aus Fanstimmung und Fanbasis, Flop bei schlechter Stimmung */
-  retrospiel: ({ club, roll, k, losingStreak }) => {
-    const sale = Math.round((10000 + club.mood.fans * 500 + club.fanBase * 250) * (0.75 + roll('retro') * 0.5) * k);
-    if (club.mood.fans < 35 || losingStreak >= 4) return out('Schickes Trikot, aber bei der Stimmung bleibt das Merchandising liegen.', 'bad', [{ kind: 'money', amount: Math.round(sale * 0.3), cat: 'merch' }, { kind: 'fans', amount: 1 }]);
-    return out(`Das Retro-Trikot ist ein Renner – rund ${Math.round(sale / 1000)} T€ im Fanshop.`, 'good', [{ kind: 'money', amount: sale, cat: 'merch' }, { kind: 'fans', amount: 3 * k }]);
-  },
-};

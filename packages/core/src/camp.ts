@@ -8,10 +8,33 @@ import { makeInjury, withInjury } from './injuries.ts';
 import { ageOn, overall } from './ratings.ts';
 import { addNews } from './news.ts';
 import { CAMP_SPEC } from './content/events/camp.ts';
-import { compileCampEvent } from './content/events/compile.ts';
 import { updateClub, clubOf, squadOf, playsFor } from './update.ts';
 import { bookExpense, moneyScale } from './ledger.ts';
 import type { Club } from '@ehm/schema';
+import type { CampEventSpec, CampPick } from './eventFormat.ts';
+import { textOf, outcome } from './eventCompile.ts';
+
+// ---------------------------------------------------------------- Trainingslager
+
+function campPick(p: CampPick, roster: Player[], world: World, first?: Player): Player | undefined {
+  if (p.by === 'youngest') return [...roster].sort((a, b) => ageOn(a.birthDate, world.date) - ageOn(b.birthDate, world.date))[0];
+  if (p.by === 'topLeadership') { const lead = [...roster].sort((a, b) => b.skater.leadership - a.skater.leadership); return p.notFirst ? lead.filter((x) => x !== first)[0] : lead[0]; }
+  if (p.by === 'lowestProfessionalism') return [...roster].sort((a, b) => a.hidden.professionalism - b.hidden.professionalism)[Math.floor(hash01(`${p.seasonKey}:${world.season}`) * p.amongFirst)];
+  return undefined;
+}
+
+export function compileCampEvent(s: CampEventSpec): CampEvent {
+  return {
+    id: s.id, title: s.title, fallback: s.fallback, image: s.image,
+    text: (c) => textOf(s.text, c, ''),
+    pick: (roster, world) => {
+      const a = s.subjects?.[0] ? campPick(s.subjects[0], roster, world) : undefined;
+      const b = s.subjects?.[1] ? campPick(s.subjects[1], roster, world, a) : undefined;
+      return [a, b];
+    },
+    answers: s.answers.map((o) => ({ id: o.id, label: o.label, hint: o.hint, resolve: (c: EventCtx) => { const r = outcome(`camp:${s.id}`, o.outcomes, c, { k: 1, empty: '' }); return { text: r.text, tone: r.tone as 'good', effects: r.effects }; } })),
+  };
+}
 
 /**
  * Trainingslager (Sommerpause): Der Manager bucht beim Trainingsauftakt ein Camp und die Dauer.
@@ -93,7 +116,7 @@ export interface CampResult { text: string; tone: 'good' | 'mixed' | 'bad' | 'ne
 export interface CampAnswer { id: string; label: string; hint: string; resolve: (c: EventCtx) => CampResult }
 export interface CampEvent { id: string; title: string; image?: string; text: (c: EventCtx) => string; pick: (roster: Player[], world: World) => [Player | undefined, Player | undefined]; answers: CampAnswer[]; fallback: string }
 
-/** Einträge als reine Daten in content/events/camp.ts (Format: content/events/format.ts, CampEventSpec) */
+/** Einträge als reine Daten in content/events/camp.ts (Format: eventFormat.ts, CampEventSpec) */
 export const CAMP_EVENTS: CampEvent[] = CAMP_SPEC.map(compileCampEvent);
 
 const campCtx = (world: World, clubId: string, ev: CampEvent, subject: string | null) => {
