@@ -8,7 +8,6 @@ import { bizOf } from './business/effects.ts';
 import { updateClub, playsFor, contractedTo } from './update.ts';
 import { changePrices } from './stadium/prices.ts';
 import { OFFSEASON_PHASES } from './offseason.ts';
-import { stadiumMonth } from './stadium/planning.ts';
 import { autoDecide } from './sponsors/negotiate.ts';
 import { businessManager } from './sponsors/people.ts';
 import { summerOf, setSummer } from './summerState.ts';
@@ -71,12 +70,12 @@ export const setTicketPrices = (w: World, clubId: ClubId, prices: StandValues): 
 
 export type StadiumPatch = Partial<Pick<ClubStadium, 'playoffSurcharge' | 'topSurcharge' | 'shop' | 'delegate' | 'strategy' | 'autoActions'>> & { catering?: Partial<Pick<ClubStadium['catering'], 'level' | 'pricing'>> };
 
-/** Stadion-Einstellungen; übernimmt der Geschäftsführer die Preise, setzt er sie sofort nach Leitlinie */
+/** Stadion-Einstellungen; Preise gelten die ganze Saison, auch nach Übergabe an den Geschäftsführer (P-09 E26) */
 export function setStadiumOptions(w: World, clubId: ClubId, patch: StadiumPatch): World | { world: World; error: string } {
   // P-09 E26 (Matthias 08.12.2026): Playoff- und Topspiel-Aufschlag gehören zur Preisstruktur der Saison und sind mit den Preisen gesperrt
   if ((patch.playoffSurcharge !== undefined || patch.topSurcharge !== undefined) && ticketPricesLocked(w, clubId)) return { world: w, error: PRICES_LOCKED };
   const x = updateClub(w, clubId, (c) => ({ ...c, stadium: { ...c.stadium, ...patch, catering: { ...c.stadium.catering, ...(patch.catering ?? {}) } } }));
-  return clubId && (patch.delegate || patch.strategy) && businessManager(x, clubId) ? stadiumMonth(x, clubId) : x;
+  return x;
 }
 
 /** Spieltagsaktion für ein Heimspiel (null = keine) */

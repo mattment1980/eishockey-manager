@@ -3,19 +3,17 @@ import { marketingShop, marketingFanbase, bizOf } from '../business/effects.ts';
 import { outletsMonth } from '../business/costs.ts';
 import { finalPlaceOf, levelOfClub } from '../leagues.ts';
 import { hash01 } from '../calendar.ts';
-import { isHuman } from '../managers.ts';
 import { clamp } from '../rng.ts';
-import { businessManager } from '../sponsors/people.ts';
 import { ACTIONS } from './actions.ts';
 import { STANDS } from '@ehm/schema';
-import type { Club, ClubStadium, StandValues, World } from '@ehm/schema';
+import type { Club, World } from '@ehm/schema';
 import { cateringOf } from './catering.ts';
 import { baseDemand, fanBaseline } from './catchment.ts';
-import { FAN_POTENTIAL, PRICE_SEASON } from '../config/stadium.ts';
+import { FAN_POTENTIAL } from '../config/stadium.ts';
 import { ST, map, r1, sumOf } from './constants.ts';
 import type { GameForecast } from './demand.ts';
 import { ensureVenue } from '../venue/layout.ts';
-import { averagePrice, cateringMode, changePrices, defaultPrices, demandShare, priceDemandFactor, pricesOf, refPrices, roundPrice, seatsOf } from './prices.ts';
+import { averagePrice, cateringMode, defaultPrices, demandShare, priceDemandFactor, pricesOf, refPrices, roundPrice, seatsOf } from './prices.ts';
 import { cityFanbaseT } from '../business/stages.ts';
 import { aiPriceStrategy } from '../lead/character.ts';
 
@@ -81,79 +79,11 @@ export const expectedShopSeason = (world: World, club: Club) => {
 };
 
 /**
- * Zielpreise nach Leitlinie, angepasst an die letzten Heimspiele (K-13 1b: schrittweise statt Sägezahn).
- * Mehr Nachfrage als Plätze → +5 %; halbleere Halle → −4 %; sonst schrittweise (≤ 3 %) zurück zum Ziel der Leitlinie,
- * aber nicht nach unten, solange die Halle fast voll ist. Spanne 0,75–1,4 × üblicher Preis.
- */
-export function strategyPrices(club: Club, strategy: ClubStadium['strategy'], level?: number): StandValues {
-  const ref = refPrices(club, level), cur = pricesOf(club), seats = seatsOf(club);
-  const recent = club.stadium.games.filter((g) => !g.playoffs).slice(-3);
-  return map((s) => {
-    const goal = ref[s] * ST.STRATEGY[strategy].price;
-    let target = goal;
-    if (recent.length) {
-      const fill = recent.reduce((t, g) => t + g.attendance[s] / Math.max(1, seats[s]), 0) / recent.length;
-      const want = recent.reduce((t, g) => t + g.demand[s] / Math.max(1, seats[s]), 0) / recent.length;
-      if (want > 1.08) target = Math.max(goal, cur[s] * 1.05);
-      else if (fill < 0.6) target = Math.min(goal, cur[s] * 0.96);
-      else if (cur[s] > goal) target = fill > 0.97 ? cur[s] : Math.max(goal, cur[s] * 0.97);
-      else target = Math.min(goal, cur[s] * 1.03);
-    }
-    return roundPrice(clamp(target, ref[s] * 0.75, ref[s] * 1.4));
-  });
-}
-
-/**
- * K-13 1f: Preise, mit denen ein Verein in die nächste Saison geht – für Planungen im Voraus (Sanierungsfall, Sanierungsziel, Vorverträge).
- * KI und delegierende Manager kehren über den Sommer zum Zielpreis ihrer Strategie zurück; die Preise vom Saisonende (bei voller Halle bis
- * +40 %) lagen hinter der Schmerzgrenze, die Planung sah ein Viertel der Zuschauer und machte gesunde Vereine zu Sanierungsfällen.
+ * Preise, mit denen ein Verein in die nächste Saison geht – für Planungen im Voraus (Sanierungsfall, Sanierungsziel, Vorverträge).
+ * Preise gelten die ganze Saison (P-09 E26): geplant wird mit den gesetzten Preisen, der Verein bleibt unverändert. (K-13 1f)
  */
 export function withStartPrices(world: World, club: Club): Club {
-  // P-09 E26: Preise gelten die ganze Saison – geplant wird mit den Preisen, die gesetzt sind
   return club;
-  const human = isHuman(club);
-  if (human && !(club.stadium.delegate && businessManager(world, club.id))) return club;
-  const strategy = human ? club.stadium.strategy : ST.AI_STRATEGY[club.profile];
-  const ref = refPrices(club, levelOfClub(world, club.id));
-  return { ...club, stadium: { ...club.stadium, prices: map((s) => roundPrice(ref[s] * ST.STRATEGY[strategy].price)) } };
-}
-
-/**
- * P-09 E26/E39: Preisanpassung einmal je Saison (Sommerplanung, vor dem Löschen der Spielberichte) für KI-Vereine und delegierende Manager.
- * Je Platzbereich nach der Auslastung der Hauptrunden-Heimspiele der Vorsaison ein Schritt hoch, runter oder keiner; Grenzen nach Preishaltung.
- */
-export function seasonPriceStep(world: World, club: Club): Club {
-  const human = isHuman(club);
-  if (human && !(club.stadium.delegate && businessManager(world, club.id))) return club;
-  const games = club.stadium.games.filter((g) => !g.playoffs);
-  if (!games.length) return club;
-  const strategy = human ? club.stadium.strategy : aiPriceStrategy(club);
-  const P = PRICE_SEASON;
-  const ref = refPrices(club, levelOfClub(world, club.id)), cur = pricesOf(club), seats = seatsOf(club);
-  const next = map((s) => {
-    const fill = games.reduce((t, g) => t + g.attendance[s] / Math.max(1, seats[s]), 0) / games.length;
-    const step = fill >= P.RAISE_FROM ? 1 + P.STEP : fill < P.LOWER_BELOW ? 1 - P.STEP : 1;
-    return roundPrice(clamp(cur[s] * step, ref[s] * P.FLOOR, ref[s] * P.CAP[strategy]));
-  });
-  return STANDS.some((s) => next[s] !== cur[s]) ? changePrices(club, next) : club;
-}
-
-/** Monatlich: KI-Vereine und delegierende Manager passen Preise an (optional nur ein Verein) */
-export function stadiumMonth(world: World, onlyClubId?: string): World {
-  // P-09 E26: keine Preisänderung in der Saison (Anpassung nur zur Sommerplanung, `seasonPriceStep`)
-  return world;
-  return {
-    ...world,
-    clubs: world.clubs.map((c) => {
-      if (onlyClubId && c.id !== onlyClubId) return c;
-      const human = isHuman(c);
-      if (human && !(c.stadium.delegate && businessManager(world, c.id))) return c;
-      const strategy = human ? c.stadium.strategy : ST.AI_STRATEGY[c.profile];
-      const next = strategyPrices(c, strategy, levelOfClub(world, c.id));
-      const cur = pricesOf(c);
-      return STANDS.some((s) => next[s] !== cur[s]) ? changePrices(c, next) : c;
-    }),
-  };
 }
 
 /** Vorschlag des Geschäftsführers für ein Heimspiel */

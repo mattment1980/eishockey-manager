@@ -96,11 +96,6 @@ describe('Baustein 1: Ticketpreise einmal je Saison (E26, E39)', () => {
     expect(step(1, 1.5).after.seated).toBeLessThanOrEqual(core.roundPrice(ref.seated * cap) + 0.5);
   });
 
-  it('keine Monatsanpassung in der Saison', () => {
-    const w = { ...world, clubs: world.clubs.map((c) => (c.id === ai.id ? withGames(1, 0.8) : c)) };
-    expect(core.stadiumMonth(w)).toBe(w);
-  });
-
   it('Manager: Preise und Aufschläge ab dem Dauerkartenverkauf gesperrt, in der Sommerpause frei', () => {
     const sold = { ...world, clubs: world.clubs.map((c) => (c.id === ai.id ? { ...c, stadium: { ...c.stadium, seasonTickets: { ...c.stadium.seasonTickets, season: world.season } } } : c)) };
     const prices = { standing: 20, seated: 30, business: 60 };

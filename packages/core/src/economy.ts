@@ -5,7 +5,7 @@ import type { World, Club, Fixture, News } from '@ehm/schema';
 import { monthKey, monthsBetween } from './calendar.ts';
 import { teamStrength } from './lineup.ts';
 import { sponsorAnnual, sponsorMonth, sponsorSeasonEnd } from './sponsors/index.ts';
-import { beginSeasonStadium, withStartPrices, expectedHomeGame, expectedShopSeason, learnPlanUplift, seasonPriceStep, settleHomeGame, shopMonth, stadiumMonth, type GameForecast } from './stadium/index.ts';
+import { beginSeasonStadium, withStartPrices, expectedHomeGame, expectedShopSeason, learnPlanUplift, settleHomeGame, shopMonth, type GameForecast } from './stadium/index.ts';
 import { LEAD } from './config/lead.ts';
 import { stressTest } from './lead/stress.ts';
 import { bestRanks, finalGoals } from './lead/goal.ts';
@@ -33,6 +33,7 @@ import { venueShortfalls, licenceGrace } from './venue/requirements.ts';
 import { FACILITY_LABEL } from './venue/layout.ts';
 import { ROOMS } from './config/venue.ts';
 import { updateClub, clubOf, contractedTo } from './update.ts';
+import { seasonPriceStep } from './stadium/pricing.ts';
 
 export { E, DEBT, MARKET_VALUE, BACKER, INVEST, AI_MONEY };
 
@@ -311,8 +312,6 @@ export function closeMonthsBetween(world: World, fromIso: string, toIso: string,
     if (m.slice(5, 7) === LEAD.GOAL_MONTH) w = finalGoals(w);
     // KI: in der Not Mäzen, Konzern oder Fans um Geld bitten
     w = aiBackerMonth(w);
-    // Stadion: Preise der KI und des Geschäftsführers
-    w = stadiumMonth(w);
     // Sponsoren: Zufriedenheit, Ausstiege, Angebote für freie Flächen
     w = sponsorMonth(w, m, place, (c) => (c.seasonGoal ? PLAN.GOAL_PLACE[c.seasonGoal] : null));
   }
