@@ -8,4 +8,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
-| Claude-Chat (Cloud) | Spiellogik | P-10 | Aufräumen Block A (Ballast); Block 0 online, Block P fertig im Zweig aufraeumen-p10-p (Deploy mit A) | aufraeumen-p10-a | 11.12.2026 17:05 |
+| Claude-Chat (Cloud) | Spiellogik | P-10 | Aufräumen Block B (Tempo); Blöcke 0, P, A online | aufraeumen-p10-b | 11.12.2026 18:00 |
