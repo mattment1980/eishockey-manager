@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-11). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-23, K-19, I-43, B-15, A-33, O-47, T-12.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-23, K-19, I-43, B-15, A-34, O-47, T-12.
 
 ## Releases
 
@@ -134,7 +134,9 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 
 ## Bugs & Anpassungen (noch keinem Paket zugeordnet)
 
-*– keine –*
+| Kennung | Titel | Prio | Größe | Status | Nächster Schritt | Wer | Blockiert | alt |
+|---|---|---|---|---|---|---|---|---|
+| A-33 | Hochrechnung der KI: Chance auf die Playoffs in der Hauptrunde aus dem Tabellenplatz schätzen statt aus dem Saisonziel (B-13 Option B2) – schlechte Saisons werden schon im Winter sichtbar | C | M | neu | bei Gelegenheit nach R1 konzipieren; B1 (nach Ausscheiden keine Heimspiele mehr) ist mit B-13 umgesetzt | Claude |  |  |
 
 ## Beobachtungen ohne Test
 
