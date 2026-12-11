@@ -2,12 +2,12 @@
  * Gehaltsmarkt (P-08): Segmente und Preisabfrage (Blattdatei – ohne Bewertung und KI, damit valuation.ts sie nutzen kann).
  * Segment = Stärkeband (Anzeige, 0,5er Schritte) × Positionsgruppe × Inland/Ausland × Altersgruppe.
  */
-import { marketAge } from '../u23.ts';
+import { marketAge } from '../base/u23.ts';
 import { YOUNG } from '../config/young.ts';
 import type { Player, World } from '@ehm/schema';
 import { SALARY_MARKET as SM } from '../config/market.ts';
-import { ageOn, overall, toDisplay } from '../ratings.ts';
-import { group, isImportDE } from './labels.ts';
+import { ageOn, overall, toDisplay } from '../base/ratings.ts';
+import { group, isImportDE } from '../base/marketLabels.ts';
 
 export type AgeGroup = 'j' | 'b' | 'a';
 export type SegGroup = 'F' | 'D' | 'G';

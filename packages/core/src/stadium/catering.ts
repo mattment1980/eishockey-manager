@@ -1,9 +1,9 @@
 /** Stadion: Catering (Eigenbetrieb/Pächter) und Fanshop */
 import { marketingShop } from '../business/effects.ts';
 import { outletsMonth } from '../business/costs.ts';
-import { cateringLevelOf, kioskLease, kioskWait, vipSpend } from '../venue/effects.ts';
-import { compOf } from '../leagues.ts';
-import { hash01 } from '../calendar.ts';
+import { cateringLevelOf, kioskLease, kioskWait, vipSpend } from '../base/venueEffects.ts';
+import { compOf } from '../base/leagues.ts';
+import { hash01 } from '../base/calendar.ts';
 import { businessManager } from '../sponsors/people.ts';
 import type { ActionDef } from './actions.ts';
 import { STANDS } from '@ehm/schema';

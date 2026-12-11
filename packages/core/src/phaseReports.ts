@@ -1,12 +1,12 @@
-import { clubOf, contractedTo, contractSquadOf } from './update.ts';
+import { clubOf, contractedTo, contractSquadOf } from './base/update.ts';
 import type { World, Player, PhaseReport, TestDay } from '@ehm/schema';
-import { summerOf } from './summerState.ts';
-import { rulesOf } from './leagues.ts';
-import { overall, ageOn } from './ratings.ts';
+import { summerOf } from './base/summerState.ts';
+import { rulesOf } from './base/leagues.ts';
+import { overall, ageOn } from './base/ratings.ts';
 import { teamStrength, isImport } from './lineup.ts';
 import { unitChemistry } from './chemistry.ts';
 import { teamFamiliarity } from './familiarity.ts';
-import { fmtK } from './format.ts';
+import { fmtK } from './base/format.ts';
 import { activeDeals, sponsorAnnual, SLOT_ORDER } from './sponsors/index.ts';
 import { expiringStaff } from './staff.ts';
 import { payrollOf, GOAL_LABEL } from './forecast.ts';

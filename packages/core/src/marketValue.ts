@@ -4,11 +4,11 @@
  * Stellschrauben: config/economy.ts MARKET_VALUE.
  */
 import { businessImage } from './business/effects.ts';
-import { pressImage, comfortImage } from './venue/effects.ts';
+import { pressImage, comfortImage } from './base/venueEffects.ts';
 import type { CityClass, Club, World } from '@ehm/schema';
 import { MARKET_VALUE as MV } from './config/economy.ts';
-import { compOf } from './leagues.ts';
-import { leagueOfClub } from './leagues.ts';
+import { compOf } from './base/leagues.ts';
+import { leagueOfClub } from './base/leagues.ts';
 import { fanLoyalty, loyaltyLabel } from './fans.ts';
 import { phasedByLevel } from './promotion.ts';
 import { cityClassOf } from './business/geo.ts';

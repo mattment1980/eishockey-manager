@@ -45,7 +45,7 @@ describe('Wächter gegen Überbleibsel', () => {
   });
 
   /** Bekannte, bewusst stehen gelassene Funktionen ohne Verwendung (Aufräumen in A-30 / P-10) */
-  const ALLOWED = new Set(['youth.ts:academyRating', 'playerTypes.ts:readSkaterType']);
+  const ALLOWED = new Set(['youth.ts:academyRating', 'base/playerTypes.ts:readSkaterType']);
 
   it('(ii) jede exportierte Funktion in core wird verwendet', () => {
     const unused: string[] = [];

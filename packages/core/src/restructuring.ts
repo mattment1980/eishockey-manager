@@ -4,22 +4,22 @@
  * Mittel: kostenlose Vertragsauflösung wegen drohender Insolvenz (keine Abfindung) – der Spieler entscheidet, ob er geht.
  * Ziel verfehlt → Zwangsabstieg, in der untersten Profiliga Insolvenz (Ausführung in data/transition.ts).
  */
-import { marketAge } from './u23.ts';
+import { marketAge } from './base/u23.ts';
 import type { Club, News, Player, World } from '@ehm/schema';
 import { DEBT } from './config/economy.ts';
-import { revenueOf } from './ledger.ts';
-import { contractCost } from './market/labels.ts';
+import { revenueOf } from './base/ledger.ts';
+import { contractCost } from './base/marketLabels.ts';
 import { marketSalary } from './market/valuation.ts';
 import { refreshLineup } from './market/offers.ts';
 import { releasePlayer } from './market/release.ts';
-import { posGroup } from './positions.ts';
-import { isHuman } from './managers.ts';
-import { addNews } from './news.ts';
-import { ageOn } from './ratings.ts';
-import { hash01 } from './calendar.ts';
-import { clamp } from './rng.ts';
-import { fmtK } from './format.ts';
-import { updateClub, clubOf, contractedTo } from './update.ts';
+import { posGroup } from './base/positions.ts';
+import { isHuman } from './base/managers.ts';
+import { addNews } from './base/news.ts';
+import { ageOn } from './base/ratings.ts';
+import { hash01 } from './base/calendar.ts';
+import { clamp } from './base/rng.ts';
+import { fmtK } from './base/format.ts';
+import { updateClub, clubOf, contractedTo } from './base/update.ts';
 
 /** Vertrag, der in der Saison `season` für diesen Verein gilt (laufend oder bereits unterschrieben) */
 function contractFor(p: Player, clubId: string, season: number) {

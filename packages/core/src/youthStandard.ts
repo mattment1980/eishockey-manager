@@ -10,9 +10,9 @@ import { HousingSchema } from '@ehm/schema';
 import { YOUNG } from './config/young.ts';
 import { helpersNeeded, youthCoaches, youthBelowMinimum, HOUSING_LABEL, CENTER_LABEL, youthPlayers } from './academy.ts';
 import { ACADEMY } from './config/youth.ts';
-import { leagueOfClub, nextLeagueOf } from './leagues.ts';
-import { isHuman } from './managers.ts';
-import { overall } from './ratings.ts';
+import { leagueOfClub, nextLeagueOf } from './base/leagues.ts';
+import { isHuman } from './base/managers.ts';
+import { overall } from './base/ratings.ts';
 
 const HOUSING = HousingSchema.options;
 

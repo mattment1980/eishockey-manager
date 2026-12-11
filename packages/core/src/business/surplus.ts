@@ -3,15 +3,15 @@
  * über dem Plan, gibt sie das Mehr gleich aus – ein Teil erweitert den Gehaltsrahmen (Verstärkungen im Winter), der Rest geht als Eigenmittel
  * in die Halle (Bauwünsche wie im Sommer). Stellschrauben `config/business.ts` SURPLUS_SPEND.
  */
-import { revenueOf } from '../ledger.ts';
-import { policyOf } from '../policy.ts';
+import { revenueOf } from '../base/ledger.ts';
+import { policyOf } from '../base/policy.ts';
 import type { World } from '@ehm/schema';
 import { SURPLUS_SPEND as S } from '../config/business.ts';
 import { seasonOutlook } from '../budget.ts';
 import { aiVenueWishes } from '../venue/ai.ts';
 import { orderVenueBuild } from '../venue/build.ts';
-import { Rng } from '../rng.ts';
-import { updateClub, clubOf } from '../update.ts';
+import { Rng } from '../base/rng.ts';
+import { updateClub, clubOf } from '../base/update.ts';
 
 export function aiSurplusSpend(world: World): World {
   const m = Number(world.date.slice(5, 7));

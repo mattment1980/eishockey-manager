@@ -1,15 +1,15 @@
 import { fanMoodShift } from './business/effects.ts';
 import type { World, Player, Fixture } from '@ehm/schema';
-import { vipMood } from './venue/effects.ts';
-import type { MatchResult } from './engine/types.ts';
-import { daysBetween } from './calendar.ts';
-import { mondayOf } from './week.ts';
+import { vipMood } from './base/venueEffects.ts';
+import type { MatchResult } from './base/engineTypes.ts';
+import { daysBetween } from './base/calendar.ts';
+import { mondayOf } from './base/week.ts';
 import { creditSponsorTermin } from './sponsors/index.ts';
-import { clamp } from './rng.ts';
-import { isHuman } from './managers.ts';
+import { clamp } from './base/rng.ts';
+import { isHuman } from './base/managers.ts';
 import { openSponsorTermine } from './sponsors/index.ts';
 import { EVT } from './config/events.ts';
-import { updateClub, clubOf, playClubId, squadOf } from './update.ts';
+import { updateClub, clubOf, playClubId, squadOf } from './base/update.ts';
 import { type EventCtx, type RandomDef, RANDOM_EVENTS, terminDef, randomDef, eventCtx, terminBlocked, applyEffects, logEvent, r1 } from './events.ts';
 
 /**

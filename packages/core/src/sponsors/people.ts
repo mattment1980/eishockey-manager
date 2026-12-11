@@ -1,8 +1,8 @@
 /** Geschäftsführer und Sponsorenmanager eines Vereins (Blattdatei, X-11) */
 import type { World } from '@ehm/schema';
-import { toDisplay } from '../ratings.ts';
+import { toDisplay } from '../base/ratings.ts';
 import { SPONSOR_WORK } from '../config/sponsors.ts';
-import { contractedTo } from '../update.ts';
+import { contractedTo } from '../base/update.ts';
 
 /** Geschäftsführer des Vereins (Vermarktung 1–20) oder null */
 export function businessManager(world: World, clubId: string) {

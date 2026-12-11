@@ -3,11 +3,11 @@
  * Übernommen aus dem Prototyp (`oz2.Team`, `oz3._init3`).
  */
 import type { Player, Tactics } from '@ehm/schema';
-import type { Rng } from '../../rng.ts';
-import { fitnessFactor, positionFit, toDisplay1 } from '../../ratings.ts';
+import type { Rng } from '../../base/rng.ts';
+import { fitnessFactor, positionFit, toDisplay1 } from '../../base/ratings.ts';
 import { teamStrength } from '../../lineup.ts';
 import { K08, K08_ATTR, K08_ROLE_W } from '../../config/k08.ts';
-import type { Side, TeamInput } from '../types.ts';
+import type { Side, TeamInput } from '../../base/engineTypes.ts';
 import type { RuleTeam } from './rules.ts';
 
 export type Pos = 'LW' | 'C' | 'RW' | 'LD' | 'RD';

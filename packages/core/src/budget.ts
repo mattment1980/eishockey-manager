@@ -5,9 +5,9 @@
 import { EVT } from './config/events.ts';
 import { logeIncome } from './venue/loges.ts';
 import type { Club, SeasonPlan, World } from '@ehm/schema';
-import { fixturesOfClub, leagueOfClub } from './leagues.ts';
+import { fixturesOfClub, leagueOfClub } from './base/leagues.ts';
 import { postseasonOver, postseasonReached } from './postseason.ts';
-import { monthKey, monthsBetween } from './calendar.ts';
+import { monthKey, monthsBetween } from './base/calendar.ts';
 import { venueRental } from './venue/money.ts';
 import { arenaPerGame, costSplits, expectedMedical, fixedMonth, gamedayCost, refereePerGame, securityCost, socialOf, ticketFee, travelPerGame } from './costs.ts';
 import { mediaOwnIncome, outletsMonth, salesPerExtraGame } from './business/costs.ts';
@@ -16,11 +16,11 @@ import { sponsorAnnual } from './sponsors/index.ts';
 import { hasPatron } from './backers.ts';
 import { expectedHomeGame } from './stadium/index.ts';
 import { ST } from './stadium/constants.ts';
-import { posGroup } from './positions.ts';
+import { posGroup } from './base/positions.ts';
 import { CALC } from './config/economy.ts';
-import { updateClub, clubOf, contractedTo } from './update.ts';
-import { revenueOf, splitAmount, sumDetails, INCOME, EXPENSE, type LedgerCategory } from './ledger.ts';
-import { isHuman } from './managers.ts';
+import { updateClub, clubOf, contractedTo } from './base/update.ts';
+import { revenueOf, splitAmount, sumDetails, INCOME, EXPENSE, type LedgerCategory } from './base/ledger.ts';
+import { isHuman } from './base/managers.ts';
 import { successBonusValue } from './market/valuation.ts';
 import { payrollOf, creditLine } from './forecast.ts';
 

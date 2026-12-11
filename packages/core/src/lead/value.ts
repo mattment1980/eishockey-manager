@@ -3,9 +3,9 @@
  * Jetzt-Wert = gesehene Stärke; Zukunftswert = erwartete Stärke in zwei Jahren aus gesehenem Potenzial und Alter.
  * Gewichte je Stufe des Zeithorizonts (jetzt · ausgewogen · Zukunft). Kein pauschaler Aufschlag für Top-Talente: ihr Wert steckt im Potenzial.
  */
-import { marketAge } from '../u23.ts';
+import { marketAge } from '../base/u23.ts';
 import type { Player, World } from '@ehm/schema';
-import { ageOn } from '../ratings.ts';
+import { ageOn } from '../base/ratings.ts';
 import { seenPotential } from '../scouting.ts';
 import { HORIZON_WEIGHT, GROWTH } from '../config/lead.ts';
 

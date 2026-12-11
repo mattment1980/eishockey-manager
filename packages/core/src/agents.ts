@@ -8,15 +8,15 @@
  */
 import type { AgentCall, Club, Player, World } from '@ehm/schema';
 import { AGENTS } from './config/agents.ts';
-import { addDays, daysBetween, hash01, monthKey } from './calendar.ts';
-import { updateClub, clubOf, rosterCount } from './update.ts';
-import { book } from './ledger.ts';
-import { isHuman } from './managers.ts';
-import { addNews, myNews } from './news.ts';
-import { fmtK } from './format.ts';
-import { overall } from './ratings.ts';
-import { compOf, homeNation } from './leagues.ts';
-import { mondayOf } from './week.ts';
+import { addDays, daysBetween, hash01, monthKey } from './base/calendar.ts';
+import { updateClub, clubOf, rosterCount } from './base/update.ts';
+import { book } from './base/ledger.ts';
+import { isHuman } from './base/managers.ts';
+import { addNews, myNews } from './base/news.ts';
+import { fmtK } from './base/format.ts';
+import { overall } from './base/ratings.ts';
+import { compOf, homeNation } from './base/leagues.ts';
+import { mondayOf } from './base/week.ts';
 import { scoutsOf } from './scouting.ts';
 import { availability, checkLimits, sign } from './market/offers.ts';
 import { standardTerms } from './market/ai.ts';

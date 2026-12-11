@@ -3,16 +3,16 @@
  * und seinen Gehaltsrahmen höchstens um LICENCE.MAX_OVERRUN überzogen hat. Geprüft, sobald ein Wettbewerb entschieden ist;
  * das Ergebnis steht am Wettbewerb (`promoted`, `licenceDenied`) und gilt bis zum Saisonwechsel.
  */
-import { clubOf } from './update.ts';
+import { clubOf } from './base/update.ts';
 import type { Competition, News, World } from '@ehm/schema';
 import { LICENCE } from './config/season.ts';
 import { seasonCalc, defaultAssumptions } from './budget.ts';
-import { isHuman } from './managers.ts';
-import { addNews, myNews } from './news.ts';
-import { leagueById, leagueFor, levelOfClub } from './leagues.ts';
-import { awayMin } from './venue/effects.ts';
+import { isHuman } from './base/managers.ts';
+import { addNews, myNews } from './base/news.ts';
+import { leagueById, leagueFor, levelOfClub } from './base/leagues.ts';
+import { awayMin } from './base/venueEffects.ts';
 import { aiUpgradeFacility } from './venue/build.ts';
-import { fmtK } from './format.ts';
+import { fmtK } from './base/format.ts';
 import { payrollOf } from './forecast.ts';
 
 export interface LicenceCheck { ok: boolean; balance: number; payRatio: number; /** Gästekabine erfüllt die Mindeststufe der höheren Liga (S-02a) */ away: boolean; awayNeed: number }

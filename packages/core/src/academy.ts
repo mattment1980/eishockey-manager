@@ -4,20 +4,20 @@
  * Spieltag und Oberfläche genutzt. Spieler erzeugt `data/academy.ts`; Nachwuchsligen `youthLeague.ts`.
  * Konzept: Projekt `jugendarbeit.md`, Stellschrauben `config/youth.ts`.
  */
-import { revenueOf } from './ledger.ts';
+import { revenueOf } from './base/ledger.ts';
 import type { BasisTeam, LeagueTeam, Club, ClubAcademy, EquipmentLevel, Housing, Player, Staff, TeamStrength, World, YouthBreadth, YouthFocus, YouthTeam } from '@ehm/schema';
-import { Rng } from './rng.ts';
+import { Rng } from './base/rng.ts';
 import { HousingSchema } from '@ehm/schema';
 import { ACADEMY as A, BASIS, YOUTH_FOCUS as FOCUS } from './config/youth.ts';
 import { COSTS } from './config/economy.ts';
-import { addDays, daysBetween } from './calendar.ts';
-import { toDisplay, ageOn, overall } from './ratings.ts';
-import { updateClub, clubOf, contractedTo } from './update.ts';
-import { isHuman } from './managers.ts';
+import { addDays, daysBetween } from './base/calendar.ts';
+import { toDisplay, ageOn, overall } from './base/ratings.ts';
+import { updateClub, clubOf, contractedTo } from './base/update.ts';
+import { isHuman } from './base/managers.ts';
 import { STAFF_QUALITY } from './config/market.ts';
 import { VENUE } from './config/venue.ts';
-import { book } from './ledger.ts';
-import { monthKey } from './calendar.ts';
+import { book } from './base/ledger.ts';
+import { monthKey } from './base/calendar.ts';
 import { cityClassOf } from './business/geo.ts';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));

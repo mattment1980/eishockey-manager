@@ -7,19 +7,19 @@
  *  - Startpreise aus der Tabelle (SALARY), Auslandspreis der Ausländer mit Schnittpunkt bei den obersten 15 % der 1. Liga.
  * Stellschrauben: config/market.ts SALARY_MARKET.
  */
-import { marketAge } from '../u23.ts';
+import { marketAge } from '../base/u23.ts';
 import { YOUNG } from '../config/young.ts';
 import type { Player, World } from '@ehm/schema';
 import { SALARY_MARKET as SM } from '../config/market.ts';
 
 export { SM as SALARY_MARKET };
-import { ageOn, overall, toDisplay } from '../ratings.ts';
-import { levelOfClub } from '../leagues.ts';
-import { humanClubIds } from '../managers.ts';
-import { addDays, monthKey } from '../calendar.ts';
+import { ageOn, overall, toDisplay } from '../base/ratings.ts';
+import { levelOfClub } from '../base/leagues.ts';
+import { humanClubIds } from '../base/managers.ts';
+import { addDays, monthKey } from '../base/calendar.ts';
 import { abroadPrice, BANDS, FAMILIES, priceAt, segKey, segmentOf } from './segments.ts';
 import { marketPrice, tablePrice, youngPrice } from './valuation.ts';
-import { group, isImportDE } from './labels.ts';
+import { group, isImportDE } from '../base/marketLabels.ts';
 import { marketNews } from './offers.ts';
 import { transferWindowOf } from './window.ts';
 

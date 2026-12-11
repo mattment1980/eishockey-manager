@@ -9,7 +9,7 @@
  * nicht für vier Sturmreihen, gespielt wird mit drei (15 Feldspieler erfüllen die Regel immer). Gesperrt wird nie.
  */
 import type { Matchplan, Player } from '@ehm/schema';
-import { YOUNG } from './config/young.ts';
+import { YOUNG } from '../config/young.ts';
 
 export interface YoungSlots { u23: number; u21: number; u24: number }
 export type YoungClass = 'u21' | 'u23' | 'u24';

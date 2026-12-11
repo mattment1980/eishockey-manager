@@ -1,5 +1,5 @@
 import type { News, NewsTopic, World } from '@ehm/schema';
-import { NEWS_MAX } from './config/season.ts';
+import { NEWS_MAX } from '../config/season.ts';
 
 export { NEWS_MAX };
 

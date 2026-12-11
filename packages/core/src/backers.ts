@@ -11,17 +11,17 @@
  * Stellschrauben: config/economy.ts BACKER.
  */
 import type { Club, World } from '@ehm/schema';
-import { hash01, monthKey } from './calendar.ts';
+import { hash01, monthKey } from './base/calendar.ts';
 import { BACKER } from './config/economy.ts';
 import { fansOf } from './fans.ts';
-import { fmtK } from './format.ts';
-import { leagueOfClub } from './leagues.ts';
-import { isHuman } from './managers.ts';
-import { addNews, myNews } from './news.ts';
-import { clamp } from './rng.ts';
-import { updateClub, clubOf } from './update.ts';
-import { book, revenueOf } from './ledger.ts';
-import { addDays } from './calendar.ts';
+import { fmtK } from './base/format.ts';
+import { leagueOfClub } from './base/leagues.ts';
+import { isHuman } from './base/managers.ts';
+import { addNews, myNews } from './base/news.ts';
+import { clamp } from './base/rng.ts';
+import { updateClub, clubOf } from './base/update.ts';
+import { book, revenueOf } from './base/ledger.ts';
+import { addDays } from './base/calendar.ts';
 
 export type BackerAction = 'patron' | 'corporate' | 'donation';
 

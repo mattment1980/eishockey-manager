@@ -6,8 +6,8 @@
 import type { TraitId } from '@ehm/schema';
 import type { EventCtx, Outcome, Effect } from './events.ts';
 import { hasTrait } from './chemistry.ts';
-import { toDisplay } from './ratings.ts';
-import { contractedTo } from './update.ts';
+import { toDisplay } from './base/ratings.ts';
+import { contractedTo } from './base/update.ts';
 
 export const out = (text: string, tone: Outcome['tone'], effects: Effect[]): Outcome => ({ text, tone, effects });
 const staffOf = (ctx: EventCtx) => ctx.world.staff.filter((s) => contractedTo(s, ctx.club.id));

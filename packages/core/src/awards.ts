@@ -1,14 +1,14 @@
 import type { World, Player, StatLine, Fixture, Competition, ClubSummer } from '@ehm/schema';
-import { summerOf, setSummer } from './summerState.ts';
-import { compOf, finalPlaceOf, humanComp } from './leagues.ts';
-import { hash01 } from './calendar.ts';
-import { ageOn, overall } from './ratings.ts';
+import { summerOf, setSummer } from './base/summerState.ts';
+import { compOf, finalPlaceOf, humanComp } from './base/leagues.ts';
+import { hash01 } from './base/calendar.ts';
+import { ageOn, overall } from './base/ratings.ts';
 import { regularTable } from './standings.ts';
 import { teamStrength } from './lineup.ts';
 import { ovrChange } from './development.ts';
 import { applyEffects, eventCtx } from './events.ts';
-import { isDefenseman } from './positions.ts';
-import { updatePlayer, clubOf, playClubId, squadOf, contractedTo } from './update.ts';
+import { isDefenseman } from './base/positions.ts';
+import { updatePlayer, clubOf, playClubId, squadOf, contractedTo } from './base/update.ts';
 
 /**
  * Saisonfinale (Sommerpause, Phase Saisonende): Ligaehrungen, All-Star-Team, Vereinsehrungen (Fanwahl,

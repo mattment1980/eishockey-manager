@@ -1,11 +1,11 @@
 /** Stadion: Nachfrage, Prognose je Heimspiel, Heimvorteil */
-import { clubOf, squadOf } from '../update.ts';
-import { awayEdge } from '../venue/effects.ts';
-import { compOf, fixturesOfClub, levelOfClub } from '../leagues.ts';
-import { hash01, daysBetween } from '../calendar.ts';
+import { clubOf, squadOf } from '../base/update.ts';
+import { awayEdge } from '../base/venueEffects.ts';
+import { compOf, fixturesOfClub, levelOfClub } from '../base/leagues.ts';
+import { hash01, daysBetween } from '../base/calendar.ts';
 import { C } from '../config/engine.ts';
-import { overall, toDisplay } from '../ratings.ts';
-import { clamp } from '../rng.ts';
+import { overall, toDisplay } from '../base/ratings.ts';
+import { clamp } from '../base/rng.ts';
 import { businessManager } from '../sponsors/people.ts';
 import { actionDef } from './actions.ts';
 import type { ActionDef } from './actions.ts';

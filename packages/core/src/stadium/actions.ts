@@ -1,7 +1,7 @@
 import type { World, Club, Fixture, HomeGameReport, StandValues } from '@ehm/schema';
 import type { EventCtx, Outcome } from '../events.ts';
 import { AKTIONEN_SPEC } from '../content/events/aktionen.ts';
-import { fixturesOfClub } from '../leagues.ts';
+import { fixturesOfClub } from '../base/leagues.ts';
 import type { GameCond, ActionSpec } from '../eventFormat.ts';
 import { outcome } from '../eventCompile.ts';
 import { out } from '../eventHooks.ts';

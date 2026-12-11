@@ -1,18 +1,18 @@
 /** Markt: Zeitablauf – Entscheidungen, KI-Markt, Versprechen */
-import { marketAge } from '../u23.ts';
-import { clubOf, contractedTo, playerIndex } from '../update.ts';
-import { compOf, rulesOf, rulesOfFor, nextLeagueOf, homeNation, payFactorOf, levelOfClub } from '../leagues.ts';
+import { marketAge } from '../base/u23.ts';
+import { clubOf, contractedTo, playerIndex } from '../base/update.ts';
+import { compOf, rulesOf, rulesOfFor, nextLeagueOf, homeNation, payFactorOf, levelOfClub } from '../base/leagues.ts';
 import { YOUNG } from '../config/young.ts';
 import { feeFor } from './trainingFee.ts';
 import { youngNeed, fillsNeed, afterSigning, countingShare, slotValue } from './youngPlan.ts';
 import { placeOf } from '../stadium/demand.ts';
 import { leadPoints } from '../lead/points.ts';
-import { addDays, daysBetween, hash01, monthKey, formatDate } from '../calendar.ts';
-import { isHuman, humanClubIds } from '../managers.ts';
-import { ageOn, overall, toDisplay } from '../ratings.ts';
+import { addDays, daysBetween, hash01, monthKey, formatDate } from '../base/calendar.ts';
+import { isHuman, humanClubIds } from '../base/managers.ts';
+import { ageOn, overall, toDisplay } from '../base/ratings.ts';
 import { NO_PERKS } from '@ehm/schema';
 import type { Club, News, Offer, Player, Terms, World } from '@ehm/schema';
-import { PROMISE_LABEL, contractCost, group, isImportDE } from './labels.ts';
+import { PROMISE_LABEL, contractCost, group, isImportDE } from '../base/marketLabels.ts';
 import { availability, checkLimits, decisionDateFor, marketPlayers, marketNews, sign, submitOffer, tendency } from './offers.ts';
 import { credibilityOf, expectedRole, marketSalary, offerUtility, homegrownDiscount, reservation, strengthPayFactor, successChance } from './valuation.ts';
 import { aiPerceived } from '../scouting.ts';
@@ -25,13 +25,13 @@ import { payrollFor } from '../restructuring.ts';
 import { AGENTS } from '../config/agents.ts';
 import { aiCostCuts } from './release.ts';
 import { aiSurplusSpend } from '../business/surplus.ts';
-import { mondayOf } from '../week.ts';
+import { mondayOf } from '../base/week.ts';
 import { leadMonth } from '../lead/escalation.ts';
 import { horizonValue } from '../lead/value.ts';
 import { contractYears, groupRoom, inReach, longOut, payFactor, prePlanning, requestRoom, squadTarget, wantsRelegationClause, type Guide } from '../lead/squad.ts';
 import { FINE, SQUAD } from '../config/lead.ts';
-import { loanSalaryShare } from '../loanStats.ts';
-import { probe } from '../labProbe.ts';
+import { loanSalaryShare } from '../base/loanStats.ts';
+import { probe } from '../base/labProbe.ts';
 import { expectedFrameNext, payrollOf } from '../forecast.ts';
 
 /** Spieler mit offenen Angeboten entscheiden sich (bei Frist oder klar bestem Angebot). */

@@ -14,28 +14,28 @@
 import type { Club, News, Player, World } from '@ehm/schema';
 import { LEAD } from '../config/lead.ts';
 import { UTILITY } from '../config/market.ts';
-import { revenueOf, bookExpense } from '../ledger.ts';
-import { clubOf, updateClub, contractedTo, contractSquadOf } from '../update.ts';
+import { revenueOf, bookExpense } from '../base/ledger.ts';
+import { clubOf, updateClub, contractedTo, contractSquadOf } from '../base/update.ts';
 import { seasonOutlook } from '../budget.ts';
-import { hash01 } from '../calendar.ts';
-import { isHuman } from '../managers.ts';
-import { addNews, myNews } from '../news.ts';
-import { posGroup } from '../positions.ts';
-import { overall } from '../ratings.ts';
-import { contractCost } from '../market/labels.ts';
+import { hash01 } from '../base/calendar.ts';
+import { isHuman } from '../base/managers.ts';
+import { addNews, myNews } from '../base/news.ts';
+import { posGroup } from '../base/positions.ts';
+import { overall } from '../base/ratings.ts';
+import { contractCost } from '../base/marketLabels.ts';
 import { monthsLeft } from '../market/release.ts';
 import { refreshLineup } from '../market/offers.ts';
 import { terminationChance } from '../restructuring.ts';
 import { creditLineOf } from './stress.ts';
-import { boardCharacter } from './character.ts';
+import { boardCharacter } from '../base/character.ts';
 import { mothballVenue, activeLevel } from '../venue/mothball.ts';
 import { mothballAcademy } from '../academy.ts';
 import { YOUNG } from '../config/young.ts';
 import { ROOMS } from '../config/venue.ts';
-import { levelOfClub } from '../leagues.ts';
+import { levelOfClub } from '../base/leagues.ts';
 import { trustResetMonth } from './trust.ts';
 import { leadLog } from './log.ts';
-import { probe } from '../labProbe.ts';
+import { probe } from '../base/labProbe.ts';
 
 /** Anteil der Saison, der noch aussteht (August = ganze Saison, Juli = nichts) */
 export function seasonLeft(date: string): number {

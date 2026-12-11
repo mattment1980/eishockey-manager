@@ -8,9 +8,9 @@
  * Bisher: Zufallsereignisse (Frist = nächstes eigenes Spiel). Neue Arten (Berater-Anrufe, Sportdirektor, Baustellen …)
  * kommen hier dazu.
  */
-import { clubOf } from './update.ts';
+import { clubOf } from './base/update.ts';
 import type { World } from '@ehm/schema';
-import { fixturesOfClub } from './leagues.ts';
+import { fixturesOfClub } from './base/leagues.ts';
 import { openReports } from './director.ts';
 import { sitePending, openSiteNotices } from './venue/site.ts';
 import { openAgentCalls, tryoutsEnding } from './agents.ts';

@@ -1,8 +1,8 @@
 import { DEFAULT_TACTICS, DEFAULT_SPECIAL_TEAMS, type Matchplan, type Player, type Position, type Tactics } from '@ehm/schema';
 import { defaultRules } from './coaching.ts';
-import { overall, offenseRating, defenseRating, weightedSkater, W, slotRating, effectiveRating } from './ratings.ts';
+import { overall, offenseRating, defenseRating, weightedSkater, W, slotRating, effectiveRating } from './base/ratings.ts';
 import { LINEUP } from './config/index.ts';
-import { checkDressed, type YoungSlots } from './u23.ts';
+import { checkDressed, type YoungSlots } from './base/u23.ts';
 
 export interface LineupOptions {
   /** Ländercode, der als „einheimisch“ gilt (z. B. DE) */

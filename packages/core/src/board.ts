@@ -1,18 +1,18 @@
-import { marketAge } from './u23.ts';
-import { clubOf, contractedTo } from './update.ts';
-import { compOf, finalPlaceOf, leagueOfClub } from './leagues.ts';
+import { marketAge } from './base/u23.ts';
+import { clubOf, contractedTo } from './base/update.ts';
+import { compOf, finalPlaceOf, leagueOfClub } from './base/leagues.ts';
 import type { World, Club, PhaseReport } from '@ehm/schema';
 import { teamStrength } from './lineup.ts';
 import { ovrChange } from './development.ts';
-import { ageOn } from './ratings.ts';
-import { fmtK } from './format.ts';
+import { ageOn } from './base/ratings.ts';
+import { fmtK } from './base/format.ts';
 import { BOARD_WEIGHTS, BOARD } from './config/board.ts';
-import { revenueOf } from './ledger.ts';
+import { revenueOf } from './base/ledger.ts';
 import { DEBT } from './config/economy.ts';
 import { initialClaims, leadReview, TASK_LABEL } from './lead/trust.ts';
-import { isHuman } from './managers.ts';
+import { isHuman } from './base/managers.ts';
 import { leadLog } from './lead/log.ts';
-import { addNews } from './news.ts';
+import { addNews } from './base/news.ts';
 import { payrollOf, baseFill, GOAL_LABEL } from './forecast.ts';
 
 /**

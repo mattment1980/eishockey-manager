@@ -11,8 +11,8 @@
  */
 import type { World } from '@ehm/schema';
 import { KNOWLEDGE } from '../config/lead.ts';
-import { hash01 } from '../calendar.ts';
-import { staffOfClub } from '../update.ts';
+import { hash01 } from './calendar.ts';
+import { staffOfClub } from './update.ts';
 
 export type { KnowledgeArea } from '../config/lead.ts';
 import type { KnowledgeArea } from '../config/lead.ts';

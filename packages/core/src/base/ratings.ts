@@ -1,5 +1,5 @@
 import type { Player, Position, SkaterAttribute, GoalieAttribute } from '@ehm/schema';
-import { C } from './config/engine.ts';
+import { C } from '../config/engine.ts';
 import { isDefensePos } from './positions.ts';
 
 type Weights<K extends string> = Partial<Record<K, number>>;

@@ -6,7 +6,7 @@ import type { CoachingRule, RuleCondition, Tactics } from '@ehm/schema';
 import { describeAction, ONCE_ACTIONS } from '../../coaching.ts';
 import { C } from '../../config/engine.ts';
 import { K08 } from '../../config/k08.ts';
-import type { RuleReport, Side } from '../types.ts';
+import type { RuleReport, Side } from '../../base/engineTypes.ts';
 import type { Game } from './game.ts';
 import type { SK, TK } from './team.ts';
 

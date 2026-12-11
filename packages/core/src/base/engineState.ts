@@ -1,5 +1,5 @@
 /** Leere Statistik-Zeilen für ein Spiel (Mannschaft, Reihe bzw. Verteidigerpaar) – genutzt von K-08 und vom gewürfelten Spiel */
-import type { TeamStats, UnitStats } from './types.ts';
+import type { TeamStats, UnitStats } from './engineTypes.ts';
 
 export const emptyTeamStats = (): TeamStats => ({
   goals: 0, shotsOnGoal: 0, shotAttempts: 0, xg: 0, shotsBlocked: 0, shotsMissed: 0, blocks: 0, hits: 0,

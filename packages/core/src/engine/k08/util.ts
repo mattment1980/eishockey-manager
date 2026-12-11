@@ -1,6 +1,6 @@
 /** K-08: kleine gemeinsame Hilfen (Blattdatei ohne Abhängigkeit zu game.ts/play.ts) */
 import { K08 } from '../../config/k08.ts';
-import type { Side } from '../types.ts';
+import type { Side } from '../../base/engineTypes.ts';
 import type { SK } from './team.ts';
 
 /** Kontext eines Angriffs (für Schuss und Statistik) */

@@ -1,8 +1,8 @@
 /** Sponsoring: Saisonablauf (Termine, Zufriedenheit, Sommer, Saisonstart) */
-import { compOf, finalPlaceOf, relegatedClubs } from '../leagues.ts';
-import { addDays, daysBetween, hash01 } from '../calendar.ts';
-import { isHuman } from '../managers.ts';
-import { clamp } from '../rng.ts';
+import { compOf, finalPlaceOf, relegatedClubs } from '../base/leagues.ts';
+import { addDays, daysBetween, hash01 } from '../base/calendar.ts';
+import { isHuman } from '../base/managers.ts';
+import { clamp } from '../base/rng.ts';
 import type { Club, SponsorDeal, SponsorOffer, World } from '@ehm/schema';
 import { SLOT, SLOT_ORDER, SPON, SPON_LOYALTY, SPONSOR_WORK, k1 } from './catalog.ts';
 import { autoDecide, sponsorNews, setClub } from './negotiate.ts';

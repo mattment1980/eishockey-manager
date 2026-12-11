@@ -8,7 +8,7 @@ import { FACILITIES } from '@ehm/schema';
 import { VENUE as V } from '../config/venue.ts';
 import { ST } from '../config/stadium.ts';
 import { averagePrice, seatsOf } from '../stadium/prices.ts';
-import { levelOfClub } from '../leagues.ts';
+import { levelOfClub } from '../base/leagues.ts';
 import { cityClassOf } from '../business/geo.ts';
 
 export const SIDES: VenueSide[] = ['N', 'S', 'W', 'E'];

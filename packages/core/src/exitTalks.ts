@@ -1,19 +1,19 @@
-import { clubOf, contractedTo } from './update.ts';
+import { clubOf, contractedTo } from './base/update.ts';
 import type { World, Player, Club, ExitTalk, PromiseType, TestDay } from '@ehm/schema';
-import { setSummer, summerClubOfTalk, summerOf } from './summerState.ts';
-import { compOf, humanComp } from './leagues.ts';
-import { hash01 } from './calendar.ts';
+import { setSummer, summerClubOfTalk, summerOf } from './base/summerState.ts';
+import { compOf, humanComp } from './base/leagues.ts';
+import { hash01 } from './base/calendar.ts';
 import { hasTrait } from './chemistry.ts';
 import { MORALE } from './config/chemistry.ts';
-import { ageOn, overall } from './ratings.ts';
+import { ageOn, overall } from './base/ratings.ts';
 import { aboveLeagueCap, summerDrive } from './development.ts';
 import { rolePerf } from './seasonScore.ts';
-import { leagueOfClub } from './leagues.ts';
+import { leagueOfClub } from './base/leagues.ts';
 import { expectedSalary, marketSalary } from './market/index.ts';
-import { bookExpense } from './ledger.ts';
+import { bookExpense } from './base/ledger.ts';
 import { regularDays } from './competition.ts';
 import { GESPRAECHE_SPEC, RUECKBLICK_SPEC } from './content/events/gespraeche.ts';
-import { rolePromiseFor } from './positions.ts';
+import { rolePromiseFor } from './base/positions.ts';
 import type { TalkFactor, Num, TalkCond, TalkTopicSpec } from './eventFormat.ts';
 
 // ---------------------------------------------------------------- Saison-Exit-Gespräche

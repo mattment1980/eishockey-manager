@@ -1,12 +1,12 @@
 import { EVT } from './config/events.ts';
-import { loanSalaryShare } from './loanStats.ts';
-import { policyOf } from './policy.ts';
-import { fixturesOfClub, leagueOfClub, levelOfClub } from './leagues.ts';
+import { loanSalaryShare } from './base/loanStats.ts';
+import { policyOf } from './base/policy.ts';
+import { fixturesOfClub, leagueOfClub, levelOfClub } from './base/leagues.ts';
 import { logeIncome } from './venue/loges.ts';
-import { pressMedia } from './venue/effects.ts';
+import { pressMedia } from './base/venueEffects.ts';
 import type { World, Club, News } from '@ehm/schema';
-import { monthKey, monthsBetween, nextMonth } from './calendar.ts';
-import { perkCost } from './market/labels.ts';
+import { monthKey, monthsBetween, nextMonth } from './base/calendar.ts';
+import { perkCost } from './base/marketLabels.ts';
 import { sponsorAnnual } from './sponsors/index.ts';
 import { withStartPrices, expectedHomeGame, expectedShopSeason } from './stadium/index.ts';
 import { LEAD } from './config/lead.ts';
@@ -15,19 +15,19 @@ import { E, DEBT, BUDGET_PLAN, CALC } from './config/economy.ts';
 import { YOUTH_FUND } from './config/youthFund.ts';
 import { expectedYouthFund } from './youthFund.ts';
 import { marketValue } from './marketValue.ts';
-import { EXPENSE, INCOME, revenueOf, type LedgerCategory } from './ledger.ts';
+import { EXPENSE, INCOME, revenueOf, type LedgerCategory } from './base/ledger.ts';
 import { phasedByLevel } from './promotion.ts';
 import { SLOT } from './sponsors/catalog.ts';
 import { activeDeals } from './sponsors/offers.ts';
-import { isHuman } from './managers.ts';
-import { addNews } from './news.ts';
-import { fmtK } from './format.ts';
+import { isHuman } from './base/managers.ts';
+import { addNews } from './base/news.ts';
+import { fmtK } from './base/format.ts';
 import { backerSeason, hasPatron, patronGrant } from './backers.ts';
 import { venueRental } from './venue/money.ts';
 import { expectedMedical, fixedMonth, fixedMonthTotal, homeGameCosts, refereePerGame, socialOf, travelPerGame } from './costs.ts';
 import { expectedTravel, mediaOwnIncome, salesPerExtraGame } from './business/costs.ts';
 import { COSTS } from './config/economy.ts';
-import { clubOf, contractedTo } from './update.ts';
+import { clubOf, contractedTo } from './base/update.ts';
 
 /**
  * Finanzprognose (Planrechnung): erwartete Einnahmen und Kosten einer Saison, Gehaltsrahmen der nächsten Saison, Ausblick und

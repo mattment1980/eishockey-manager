@@ -1,15 +1,15 @@
-import { fixturesOfClub } from './leagues.ts';
+import { fixturesOfClub } from './base/leagues.ts';
 import type { World, Club, Player, Fixture, Training, TrainingUnit, TrainingFocus, TrainingIntensity, IndividualFocus, AutoPick } from '@ehm/schema';
-import { overall, toDisplay, ageOn } from './ratings.ts';
-import { addDays, daysBetween, hash01 } from './calendar.ts';
+import { overall, toDisplay, ageOn } from './base/ratings.ts';
+import { addDays, daysBetween, hash01 } from './base/calendar.ts';
 import { pairKey, CHEM_START } from './chemistry.ts';
-import { mergeTable, clubOf, squadOf } from './update.ts';
+import { mergeTable, clubOf, squadOf } from './base/update.ts';
 import { trainingInjuries } from './injuries.ts';
 import { familiarityKeys, familiarityValue, learningRate, trainFamiliarity, teamFamiliarity } from './familiarity.ts';
-import { isDefenseman } from './positions.ts';
-import { gameDatesInWeek, unitsDropped } from './week.ts';
-import { clamp } from './rng.ts';
-import { isHuman } from './managers.ts';
+import { isDefenseman } from './base/positions.ts';
+import { gameDatesInWeek, unitsDropped } from './base/week.ts';
+import { clamp } from './base/rng.ts';
+import { isHuman } from './base/managers.ts';
 import { TRAIN } from './config/training.ts';
 
 /**
@@ -72,8 +72,8 @@ const DEV_SHARE: Record<TrainingFocus, [number, number]> = {
 const r1 = (v: number) => Math.round(v * 10) / 10;
 
 
-export { gamesInWeek, mondayOf, gameDatesInWeek, weekDays, trainingDays, terminCostsUnit, unitsDropped } from './week.ts';
-import { gamesInWeek, mondayOf } from './week.ts';
+export { gamesInWeek, mondayOf, gameDatesInWeek, weekDays, trainingDays, terminCostsUnit, unitsDropped } from './base/week.ts';
+import { gamesInWeek, mondayOf } from './base/week.ts';
 
 const STEP_DOWN: Record<TrainingIntensity, TrainingIntensity> = { hard: 'medium', medium: 'light', light: 'recovery', recovery: 'recovery' };
 

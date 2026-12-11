@@ -1,11 +1,11 @@
 import type { World, Player, Club, ClubSummer } from '@ehm/schema';
-import { summerOf, setSummer } from './summerState.ts';
+import { summerOf, setSummer } from './base/summerState.ts';
 import { applyEffects, eventCtx, type Effect } from './events.ts';
-import { overall } from './ratings.ts';
+import { overall } from './base/ratings.ts';
 import { creditSponsorTermin } from './sponsors/index.ts';
-import { hash01 } from './calendar.ts';
+import { hash01 } from './base/calendar.ts';
 import { GOAL_TEXT } from './boardMeeting.ts';
-import { updateClub, clubOf, squadOf } from './update.ts';
+import { updateClub, clubOf, squadOf } from './base/update.ts';
 
 /**
  * Medientag (Sommerpause, Phase Saisonwechsel & Trainingsauftakt): Pressekonferenz mit drei Fragen,

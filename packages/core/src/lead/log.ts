@@ -3,8 +3,8 @@
  * entstehen Posts im Social-Feed (`content/feed/posts.ts`, Gruppen `*-lead`, Kennungen `lead.<art>`). Rein darstellend.
  */
 import type { World } from '@ehm/schema';
-import { isHuman } from '../managers.ts';
-import { clubOf, updateClub } from '../update.ts';
+import { isHuman } from '../base/managers.ts';
+import { clubOf, updateClub } from '../base/update.ts';
 
 export type LeadEvent = 'krise' | 'notlage' | 'entwarnung' | 'aufloesung' | 'auftrag' | 'auftrag-erfuellt' | 'auftrag-verfehlt' | 'meisterpraemie' | 'stilllegung' | 'spitze';
 

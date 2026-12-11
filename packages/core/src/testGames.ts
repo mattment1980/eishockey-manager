@@ -1,22 +1,22 @@
-import { clubOf } from './update.ts';
+import { clubOf } from './base/update.ts';
 import type { World, Fixture, TestGame } from '@ehm/schema';
-import { humanComp } from './leagues.ts';
+import { humanComp } from './base/leagues.ts';
 import { simulateMatch } from './engine/match.ts';
-import type { MatchResult } from './engine/types.ts';
+import type { MatchResult } from './base/engineTypes.ts';
 import { C } from './config/engine.ts';
 import { matchInputFor } from './matchday.ts';
 import { updateAfterGames } from './chemistry.ts';
 import { updateCondition } from './condition.ts';
 import { updateFamiliarity } from './familiarity.ts';
 import { gameInjuries } from './injuries.ts';
-import { addDays, formatDate, hash01 } from './calendar.ts';
+import { addDays, formatDate, hash01 } from './base/calendar.ts';
 import { teamStrength } from './lineup.ts';
-import { bookExpense } from './ledger.ts';
+import { bookExpense } from './base/ledger.ts';
 import { averagePrice } from './stadium/index.ts';
-import { addNews } from './news.ts';
-import { fmtNum } from './format.ts';
+import { addNews } from './base/news.ts';
+import { fmtNum } from './base/format.ts';
 import { TEST } from './config/season.ts';
-import { summerOf, setSummer } from './summerState.ts';
+import { summerOf, setSummer } from './base/summerState.ts';
 import { inCamp, campWindow } from './camp.ts';
 
 /**

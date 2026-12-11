@@ -5,17 +5,17 @@
  * Dieselben Formeln nutzen Monatsbuch (economy.ts), Etatplanung, Saisonkalkulation (budget.ts) und Liquiditätsprognose.
  * Stellschrauben: config/economy.ts COSTS.
  */
-import { posGroup } from './positions.ts';
-import { perkCost } from './market/labels.ts';
+import { posGroup } from './base/positions.ts';
+import { perkCost } from './base/marketLabels.ts';
 import { STAFF_ROLE_LABEL } from './staff.ts';
-import { medicalCostFactor, awayBelowMin } from './venue/effects.ts';
+import { medicalCostFactor, awayBelowMin } from './base/venueEffects.ts';
 import { ROOMS } from './config/venue.ts';
 import type { Club, World } from '@ehm/schema';
 import { COSTS, E } from './config/economy.ts';
-import { levelOfClub } from './leagues.ts';
+import { levelOfClub } from './base/leagues.ts';
 import { dealOf } from './sponsors/offers.ts';
-import { toDisplay } from './ratings.ts';
-import { updateClub, clubOf, playClubId, contractSquadOf, squadOf, contractedTo } from './update.ts';
+import { toDisplay } from './base/ratings.ts';
+import { updateClub, clubOf, playClubId, contractSquadOf, squadOf, contractedTo } from './base/update.ts';
 import { academyCost } from './academy.ts';
 import { loanRates, venueUpkeep } from './venue/money.ts';
 import { EQUIPMENT } from './config/business.ts';
@@ -24,8 +24,8 @@ import { standardPenalty } from './youthStandard.ts';
 import { adminEfficiency, bizOf, keeperAmp, outfitterCover } from './business/effects.ts';
 import { adminPerSeason, fanCarePerSeason, marketingCost, mediaTeamCost, salesPerSeason, securityCost, tripOf, averageTrip } from './business/costs.ts';
 import { equipmentCostT } from './business/stages.ts';
-import { loanSalaryShare } from './loanStats.ts';
-import { injuryStatus } from './availability.ts';
+import { loanSalaryShare } from './base/loanStats.ts';
+import { injuryStatus } from './base/availability.ts';
 
 /** Sozialabgaben & Versicherung auf eine Gehaltssumme */
 export const socialOf = (payroll: number) => payroll * COSTS.SOCIAL;

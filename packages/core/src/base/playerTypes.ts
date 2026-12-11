@@ -5,7 +5,7 @@
  */
 import type { GoalieAttributes, Position, SkaterAttributes } from '@ehm/schema';
 import type { Rng } from './rng.ts';
-import { K08, K08_ATTR, K08_TYPES_D, K08_TYPES_F, K08_TYPES_G, K08_TYP_FREQ_D, K08_TYP_FREQ_F } from './config/k08.ts';
+import { K08, K08_ATTR, K08_TYPES_D, K08_TYPES_F, K08_TYPES_G, K08_TYP_FREQ_D, K08_TYP_FREQ_F } from '../config/k08.ts';
 
 export type SkaterType = 'zweiwege' | 'kraft' | 'techniker' | 'vollstrecker' | 'spielmacher' | 'abwehr' | 'offensiv' | 'kraftD' | 'blockD' | 'allrounder';
 export type GoalieType = 'reflex' | 'stellung';

@@ -5,7 +5,7 @@
 import type { Club, World } from '@ehm/schema';
 import { monthKey } from './calendar.ts';
 import { updateClub } from './update.ts';
-import { EVT } from './config/events.ts';
+import { EVT } from '../config/events.ts';
 
 /**
  * Umsatz eines Vereins (P-06, Grundsatz „Entscheidungen auf realen Daten“): Einnahmen der letzten Abschlussbilanz ohne Zuschüsse.

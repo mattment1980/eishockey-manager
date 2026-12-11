@@ -1,11 +1,11 @@
 import type { World, Player, Club, TraitId, Fixture } from '@ehm/schema';
-import { setSummer } from './summerState.ts';
-import { lockerMorale } from './venue/effects.ts';
-import type { MatchResult } from './engine/types.ts';
-import { toDisplay } from './ratings.ts';
+import { setSummer } from './base/summerState.ts';
+import { lockerMorale } from './base/venueEffects.ts';
+import type { MatchResult } from './base/engineTypes.ts';
+import { toDisplay } from './base/ratings.ts';
 import { CHEM_START, CHEM, MORALE } from './config/chemistry.ts';
 import { CAPTAIN_PICK } from './config/chemistry.ts';
-import { playerIndex, staffOfClub, updateClub, clubOf, playClubId, squadOf } from './update.ts';
+import { playerIndex, staffOfClub, updateClub, clubOf, playClubId, squadOf } from './base/update.ts';
 
 /**
  * Chemie & Moral (Light):

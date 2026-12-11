@@ -3,7 +3,7 @@
  * Blattdatei: liest nur den Wettbewerb, keine Abhängigkeit zu großen Modulen (Hochrechnung in `budget.ts`).
  */
 import type { Series, World } from '@ehm/schema';
-import { compOf } from './leagues.ts';
+import { compOf } from './base/leagues.ts';
 
 const STAGE_ORDER: Record<string, number> = { prePlayoffs: 1, playoffs: 2, playdowns: 1 };
 const inSeries = (s: Series, clubId: string) => s.high === clubId || s.low === clubId;

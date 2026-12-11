@@ -2,14 +2,14 @@
  * Vorbericht vor einem Pflichtspiel: Tabelle, Form, direkter Vergleich, Ausfälle, Schlüsselduell, Einschätzung.
  * Reine Funktion aus der Welt vor dem Anpfiff (Anzeige im Live-Spiel); Schwellen in config/season.ts (PREVIEW).
  */
-import { clubOf, playClubId, squadOf } from './update.ts';
+import { clubOf, playClubId, squadOf } from './base/update.ts';
 import type { Club, Fixture, Player, World } from '@ehm/schema';
-import { compOf } from './leagues.ts';
+import { compOf } from './base/leagues.ts';
 import { stageName } from './competition.ts';
 import { regularTable, lastResults, type FormCode } from './standings.ts';
 import { teamStrength } from './lineup.ts';
 import { PREVIEW } from './config/index.ts';
-import { injuryStatus } from './availability.ts';
+import { injuryStatus } from './base/availability.ts';
 
 export interface MatchPreviewAbsence { playerId: string; reason: 'verletzt' | 'gesperrt' }
 

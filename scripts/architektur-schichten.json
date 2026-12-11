@@ -1,27 +1,226 @@
 {
   "_hinweis": "Soll-Zuordnung für P-10 Block C (Projekt p10-block-c-arbeitsplan.md, Abschnitt 3 und 5). dateien: Pfad unter packages/core/src → Bereich; ein Eintrag mit '/' am Ende gilt für den ganzen Ordner. umzuege: 'Datei|Deklaration' → Zielbereich der noch ausstehenden Funktionsumzüge (Abschnitt 5); 'weg' = wird gelöscht. Gelesen von scripts/architektur-messlatte.ts.",
-  "reihenfolge": ["base", "competition", "people", "business", "academy", "lineup", "engine", "effects", "training", "market", "marketing", "arena", "lead", "finance", "board", "youth", "season", "media", "club", "flow"],
+  "reihenfolge": [
+    "base",
+    "competition",
+    "people",
+    "business",
+    "academy",
+    "lineup",
+    "engine",
+    "effects",
+    "training",
+    "market",
+    "marketing",
+    "arena",
+    "lead",
+    "finance",
+    "board",
+    "youth",
+    "season",
+    "media",
+    "club",
+    "flow"
+  ],
   "dateien": {
-    "base": ["calendar.ts", "week.ts", "leagues.ts", "rng.ts", "normal.ts", "format.ts", "update.ts", "positions.ts", "playerTypes.ts", "managers.ts", "faces.ts", "faceFit.ts", "jersey.ts", "news.ts", "ledger.ts", "policy.ts", "labProbe.ts", "ratings.ts", "summerState.ts", "u23.ts", "loanStats.ts", "engine/types.ts", "engine/state.ts", "venue/effects.ts", "lead/character.ts", "lead/knowledge.ts", "market/labels.ts", "availability.ts"],
-    "competition": ["season.ts", "standings.ts", "competition.ts", "postseason.ts", "promotion.ts"],
-    "people": ["staff.ts", "scouting.ts", "sponsors/people.ts"],
-    "business": ["business/costs.ts", "business/effects.ts", "business/stages.ts", "business/geo.ts", "business/incidents.ts", "business/index.ts"],
-    "academy": ["academy.ts", "youthStandard.ts", "youthFund.ts", "youthLeague.ts", "youthPoach.ts"],
-    "lineup": ["lineup.ts", "lineupRules.ts", "planStrength.ts", "chemistry.ts", "familiarity.ts", "shortage.ts", "coaching.ts"],
-    "engine": ["engine/match.ts", "engine/k08/"],
-    "effects": ["events.ts", "eventWear.ts", "eventCatalog.ts", "eventCompile.ts", "eventHooks.ts", "eventFormat.ts"],
-    "training": ["training.ts", "development.ts", "condition.ts", "injuries.ts", "camp.ts", "summerPlans.ts", "seasonScore.ts"],
-    "market": ["market/index.ts", "market/offers.ts", "market/pricing.ts", "market/segments.ts", "market/stats.ts", "market/trainingFee.ts", "market/valuation.ts", "market/window.ts", "market/youngPlan.ts"],
-    "marketing": ["fans.ts", "marketValue.ts", "sponsors/catalog.ts", "sponsors/offers.ts", "sponsors/negotiate.ts", "sponsors/season.ts", "sponsors/index.ts"],
-    "arena": ["stadium/actions.ts", "stadium/catchment.ts", "stadium/catering.ts", "stadium/constants.ts", "stadium/demand.ts", "stadium/index.ts", "stadium/prices.ts", "stadium/seasonTickets.ts", "stadium/settle.ts", "stadium/stats.ts", "stadium/planning.ts", "venue/build.ts", "venue/index.ts", "venue/layout.ts", "venue/loges.ts", "venue/money.ts", "venue/mothball.ts", "venue/requirements.ts", "venue/signals.ts", "venue/site.ts", "venue/siteNotice.ts"],
-    "lead": ["lead/squad.ts", "lead/goal.ts", "lead/stress.ts", "lead/trust.ts", "lead/log.ts", "lead/value.ts", "lead/index.ts", "backers.ts"],
-    "finance": ["costs.ts", "budget.ts", "forecast.ts"],
-    "board": ["board.ts", "boardMeeting.ts"],
-    "youth": ["youth.ts", "coop.ts", "combine.ts", "academyYield.ts"],
-    "season": ["awards.ts", "licence.ts", "offseason.ts", "phaseReports.ts", "history.ts", "exitTalks.ts"],
-    "media": ["commentary/", "magazine/", "feed.ts", "grades.ts", "matchPreview.ts", "mediaDay.ts", "preview.ts", "threeStars.ts", "summerEcho.ts"],
-    "club": ["market/ai.ts", "market/release.ts", "stadium/pricing.ts", "agents.ts", "director.ts", "rescue.ts", "restructuring.ts", "business/ai.ts", "business/surplus.ts", "venue/ai.ts", "lead/escalation.ts", "lead/invest.ts", "lead/points.ts", "lead/view.ts"],
-    "flow": ["matchday.ts", "commands.ts", "decisions.ts", "testGames.ts", "economy.ts", "eventWeek.ts"]
+    "base": [
+      "base/availability.ts",
+      "base/calendar.ts",
+      "base/character.ts",
+      "base/engineState.ts",
+      "base/engineTypes.ts",
+      "base/faceFit.ts",
+      "base/faces.ts",
+      "base/format.ts",
+      "base/jersey.ts",
+      "base/knowledge.ts",
+      "base/labProbe.ts",
+      "base/leagues.ts",
+      "base/ledger.ts",
+      "base/loanStats.ts",
+      "base/managers.ts",
+      "base/marketLabels.ts",
+      "base/news.ts",
+      "base/normal.ts",
+      "base/playerTypes.ts",
+      "base/policy.ts",
+      "base/positions.ts",
+      "base/ratings.ts",
+      "base/rng.ts",
+      "base/summerState.ts",
+      "base/u23.ts",
+      "base/update.ts",
+      "base/venueEffects.ts",
+      "base/week.ts"
+    ],
+    "competition": [
+      "season.ts",
+      "standings.ts",
+      "competition.ts",
+      "postseason.ts",
+      "promotion.ts"
+    ],
+    "people": [
+      "staff.ts",
+      "scouting.ts",
+      "sponsors/people.ts"
+    ],
+    "business": [
+      "business/costs.ts",
+      "business/effects.ts",
+      "business/stages.ts",
+      "business/geo.ts",
+      "business/incidents.ts",
+      "business/index.ts"
+    ],
+    "academy": [
+      "academy.ts",
+      "youthStandard.ts",
+      "youthFund.ts",
+      "youthLeague.ts",
+      "youthPoach.ts"
+    ],
+    "lineup": [
+      "lineup.ts",
+      "lineupRules.ts",
+      "planStrength.ts",
+      "chemistry.ts",
+      "familiarity.ts",
+      "shortage.ts",
+      "coaching.ts"
+    ],
+    "engine": [
+      "engine/match.ts",
+      "engine/k08/"
+    ],
+    "effects": [
+      "events.ts",
+      "eventWear.ts",
+      "eventCatalog.ts",
+      "eventCompile.ts",
+      "eventHooks.ts",
+      "eventFormat.ts"
+    ],
+    "training": [
+      "training.ts",
+      "development.ts",
+      "condition.ts",
+      "injuries.ts",
+      "camp.ts",
+      "summerPlans.ts",
+      "seasonScore.ts"
+    ],
+    "market": [
+      "market/index.ts",
+      "market/offers.ts",
+      "market/pricing.ts",
+      "market/segments.ts",
+      "market/stats.ts",
+      "market/trainingFee.ts",
+      "market/valuation.ts",
+      "market/window.ts",
+      "market/youngPlan.ts"
+    ],
+    "marketing": [
+      "fans.ts",
+      "marketValue.ts",
+      "sponsors/catalog.ts",
+      "sponsors/offers.ts",
+      "sponsors/negotiate.ts",
+      "sponsors/season.ts",
+      "sponsors/index.ts"
+    ],
+    "arena": [
+      "stadium/actions.ts",
+      "stadium/catchment.ts",
+      "stadium/catering.ts",
+      "stadium/constants.ts",
+      "stadium/demand.ts",
+      "stadium/index.ts",
+      "stadium/prices.ts",
+      "stadium/seasonTickets.ts",
+      "stadium/settle.ts",
+      "stadium/stats.ts",
+      "stadium/planning.ts",
+      "venue/build.ts",
+      "venue/index.ts",
+      "venue/layout.ts",
+      "venue/loges.ts",
+      "venue/money.ts",
+      "venue/mothball.ts",
+      "venue/requirements.ts",
+      "venue/signals.ts",
+      "venue/site.ts",
+      "venue/siteNotice.ts"
+    ],
+    "lead": [
+      "lead/squad.ts",
+      "lead/goal.ts",
+      "lead/stress.ts",
+      "lead/trust.ts",
+      "lead/log.ts",
+      "lead/value.ts",
+      "lead/index.ts",
+      "backers.ts"
+    ],
+    "finance": [
+      "costs.ts",
+      "budget.ts",
+      "forecast.ts"
+    ],
+    "board": [
+      "board.ts",
+      "boardMeeting.ts"
+    ],
+    "youth": [
+      "youth.ts",
+      "coop.ts",
+      "combine.ts",
+      "academyYield.ts"
+    ],
+    "season": [
+      "awards.ts",
+      "licence.ts",
+      "offseason.ts",
+      "phaseReports.ts",
+      "history.ts",
+      "exitTalks.ts"
+    ],
+    "media": [
+      "commentary/",
+      "magazine/",
+      "feed.ts",
+      "grades.ts",
+      "matchPreview.ts",
+      "mediaDay.ts",
+      "preview.ts",
+      "threeStars.ts",
+      "summerEcho.ts"
+    ],
+    "club": [
+      "market/ai.ts",
+      "market/release.ts",
+      "stadium/pricing.ts",
+      "agents.ts",
+      "director.ts",
+      "rescue.ts",
+      "restructuring.ts",
+      "business/ai.ts",
+      "business/surplus.ts",
+      "venue/ai.ts",
+      "lead/escalation.ts",
+      "lead/invest.ts",
+      "lead/points.ts",
+      "lead/view.ts"
+    ],
+    "flow": [
+      "matchday.ts",
+      "commands.ts",
+      "decisions.ts",
+      "testGames.ts",
+      "economy.ts",
+      "eventWeek.ts"
+    ]
   },
   "umzuege": {}
 }

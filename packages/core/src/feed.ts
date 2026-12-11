@@ -3,15 +3,15 @@
  * Rein darstellend – ändert nur `club.feed`, keine Werte. Läuft nach jedem Spieltag für Manager-Vereine (matchday.ts).
  * Inhalte: content/feed/ (Posts, Handles), Stellschrauben: config/social.ts.
  */
-import { clubOf, squadOf, contractedTo } from './update.ts';
+import { clubOf, squadOf, contractedTo } from './base/update.ts';
 import type { World, Club, Fixture, Player, FeedPost, FeedSender, FeedTone } from '@ehm/schema';
 import { FEED_TONES } from '@ehm/schema';
-import { Rng, clamp } from './rng.ts';
-import { addDays, daysBetween } from './calendar.ts';
-import { isHuman } from './managers.ts';
-import { compOf, fixturesOfClub, homeNation } from './leagues.ts';
+import { Rng, clamp } from './base/rng.ts';
+import { addDays, daysBetween } from './base/calendar.ts';
+import { isHuman } from './base/managers.ts';
+import { compOf, fixturesOfClub, homeNation } from './base/leagues.ts';
 import { regularTableOf } from './standings.ts';
-import { ageOn } from './ratings.ts';
+import { ageOn } from './base/ratings.ts';
 import { SOCIAL } from './config/social.ts';
 import { MEDIA_TEAM } from './config/business.ts';
 import { bizOf } from './business/effects.ts';

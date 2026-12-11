@@ -3,12 +3,12 @@
  * (Meister, hochgezogen, Zu- oder Abgang) oder in jeder zweiten Ausgabe mit einem „Talent des Monats“.
  * Nur Manager-Vereine (nur sie haben echte U17/U20-Kader).
  */
-import { clubOf } from '../update.ts';
+import { clubOf } from '../base/update.ts';
 import type { MagazineIssue, Player, World } from '@ehm/schema';
 import { youthPlayers, TEAM_LABEL } from '../academy.ts';
 import { youthLeagueOf, sortRows, youthLeagueName } from '../youthLeague.ts';
-import { hash01 } from '../calendar.ts';
-import { ageOn } from '../ratings.ts';
+import { hash01 } from '../base/calendar.ts';
+import { ageOn } from '../base/ratings.ts';
 
 const TITLES = ['Aus der Talentschmiede', 'Nachwuchs im Blick', 'Die Zukunft spielt schon', 'Junge Wilde'];
 const TALENT = [

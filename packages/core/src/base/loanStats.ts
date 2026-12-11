@@ -3,7 +3,7 @@
  * die Saisonbewertung nimmt Trainer und Stärkegrenze des Vereins, bei dem der Spieler mehr Spiele hatte.
  */
 import type { Player, World } from '@ehm/schema';
-import { YOUNG } from './config/young.ts';
+import { YOUNG } from '../config/young.ts';
 import { compOf } from './leagues.ts';
 import { contractedTo } from './update.ts';
 

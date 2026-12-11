@@ -1,15 +1,15 @@
 import type { Club, World, Staff, StaffRole, News } from '@ehm/schema';
-import { summerOf, setSummer } from './summerState.ts';
+import { summerOf, setSummer } from './base/summerState.ts';
 import { makeContract } from '@ehm/schema';
-import { toDisplay } from './ratings.ts';
-import { staffOfClub, contractedTo } from './update.ts';
-import { bookExpense } from './ledger.ts';
-import { addNews, myNews } from './news.ts';
-import { fmtNum } from './format.ts';
+import { toDisplay } from './base/ratings.ts';
+import { staffOfClub, contractedTo } from './base/update.ts';
+import { bookExpense } from './base/ledger.ts';
+import { addNews, myNews } from './base/news.ts';
+import { fmtNum } from './base/format.ts';
 import { ROLE_LIMIT } from './config/market.ts';
-import { contractCost } from './market/labels.ts';
+import { contractCost } from './base/marketLabels.ts';
 import { STAFF_TERM_DISCOUNT, STAFF_QUALITY } from './config/market.ts';
-import { loanSalaryShare } from './loanStats.ts';
+import { loanSalaryShare } from './base/loanStats.ts';
 
 /**
  * Staff-Markt: vereinslose Trainer, Scouts und die medizinische Abteilung einstellen und entlassen.

@@ -1,23 +1,23 @@
 /** Markt: Verfügbarkeit, Angebote, Verhandlungsstand, Unterschrift */
-import { playerIndex, clubOf, squadOf, contractedTo } from '../update.ts';
-import { fmtNum, seasonLabel } from '../format.ts';
+import { playerIndex, clubOf, squadOf, contractedTo } from '../base/update.ts';
+import { fmtNum, seasonLabel } from '../base/format.ts';
 import { feeDue, bookFee } from './trainingFee.ts';
-import { compOf, rulesOf, rulesOfFor } from '../leagues.ts';
-import { addDays, daysBetween, formatDate, hash01 } from '../calendar.ts';
+import { compOf, rulesOf, rulesOfFor } from '../base/leagues.ts';
+import { addDays, daysBetween, formatDate, hash01 } from '../base/calendar.ts';
 import { autoMatchplan } from '../lineup.ts';
 import { coverPlan } from '../injuries.ts';
 import { coverCheck, slotsOption, youngOption } from '../lineupRules.ts';
-import { isHuman, humanClubIds } from '../managers.ts';
-import { NEWS_MAX } from '../news.ts';
+import { isHuman, humanClubIds } from '../base/managers.ts';
+import { NEWS_MAX } from '../base/news.ts';
 import { YOUNG } from '../config/young.ts';
-import { overall, toDisplay } from '../ratings.ts';
+import { overall, toDisplay } from '../base/ratings.ts';
 import { makeContract } from '@ehm/schema';
 import type { Market, News, Offer, Player, Terms, World } from '@ehm/schema';
-import { isImportDE } from './labels.ts';
+import { isImportDE } from '../base/marketLabels.ts';
 import { recordDeal, recordOffer } from './stats.ts';
 import { expectedSalary, offerUtility, preferences, strengthRanking, marketSalary } from './valuation.ts';
-import { updateClub } from '../update.ts';
-import { fitFace } from '../faceFit.ts';
+import { updateClub } from '../base/update.ts';
+import { fitFace } from '../base/faceFit.ts';
 import { SQUAD } from '../config/lead.ts';
 
 export type Availability =

@@ -1,13 +1,13 @@
-import { levelOfClub } from '../leagues.ts';
-import { isHuman } from '../managers.ts';
-import { clamp } from '../rng.ts';
+import { levelOfClub } from '../base/leagues.ts';
+import { isHuman } from '../base/managers.ts';
+import { clamp } from '../base/rng.ts';
 import { businessManager } from '../sponsors/people.ts';
 import { STANDS } from '@ehm/schema';
 import type { Club, World } from '@ehm/schema';
 import { PRICE_SEASON } from '../config/stadium.ts';
 import { map } from './constants.ts';
 import { changePrices, pricesOf, refPrices, roundPrice, seatsOf } from './prices.ts';
-import { aiPriceStrategy } from '../lead/character.ts';
+import { aiPriceStrategy } from '../base/character.ts';
 
 /**
  * Preisentscheidung zur Sommerplanung: KI-Vereine und delegierende Manager passen die Ticketpreise einmal je Saison an

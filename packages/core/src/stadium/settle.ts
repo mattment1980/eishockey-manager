@@ -1,11 +1,11 @@
 /** Stadion: Abrechnung eines Heimspiels */
-import { clubOf } from '../update.ts';
-import { moneyScale } from '../ledger.ts';
-import { vipAction } from '../venue/effects.ts';
+import { clubOf } from '../base/update.ts';
+import { moneyScale } from '../base/ledger.ts';
+import { vipAction } from '../base/venueEffects.ts';
 import { applyEffects, eventCtx, logEvent } from '../events.ts';
-import { isHuman } from '../managers.ts';
-import { addNews, myNews } from '../news.ts';
-import { clamp } from '../rng.ts';
+import { isHuman } from '../base/managers.ts';
+import { addNews, myNews } from '../base/news.ts';
+import { clamp } from '../base/rng.ts';
 import { creditSponsorTermin } from '../sponsors/index.ts';
 import { actionDef } from './actions.ts';
 import { STANDS } from '@ehm/schema';
@@ -14,7 +14,7 @@ import { cateringOf } from './catering.ts';
 import { ST, map, r1 } from './constants.ts';
 import type { GameForecast } from './demand.ts';
 import { priceUpsetMood, refPrices } from './prices.ts';
-import { levelOfClub } from '../leagues.ts';
+import { levelOfClub } from '../base/leagues.ts';
 
 /** Heimspiel auswerten: Bericht, Stimmung, Spieltagsaktion (Wirkungen, Log, Sponsorentermin). Buchung macht `bookFixture`. */
 export function settleHomeGame(world: World, fixture: Fixture, fc: GameForecast): { world: World; report: HomeGameReport; catering: ReturnType<typeof cateringOf>; actionCost: number } {

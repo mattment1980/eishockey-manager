@@ -8,12 +8,12 @@ import { teamStrength } from './lineup.ts';
 import { applyYoungRule } from './shortage.ts';
 import { ruleContext } from './lineupRules.ts';
 import { belowYouthLicence, fillStrength } from './youthStandard.ts';
-import { threeLinesCost } from './u23.ts';
-import { levelOfClub } from './leagues.ts';
-import { clubOf, squadOf } from './update.ts';
+import { threeLinesCost } from './base/u23.ts';
+import { levelOfClub } from './base/leagues.ts';
+import { clubOf, squadOf } from './base/update.ts';
 import { autoMatchplan } from './lineup.ts';
 import { slotsOption } from './lineupRules.ts';
-import { homeNation, rulesOf } from './leagues.ts';
+import { homeNation, rulesOf } from './base/leagues.ts';
 
 /** Aufstellung nach der Regel (ohne Ausfälle): Plan und die Spieler dazu (Kader plus Platzhalter) */
 export function ruleLineup(world: World, clubId: string, plan: Matchplan, roster: Player[] = squadOf(world, clubId)): { plan: Matchplan; players: Player[] } {

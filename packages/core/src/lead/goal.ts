@@ -6,9 +6,9 @@
  */
 import type { Club, World } from '@ehm/schema';
 import { bestStrength } from '../planStrength.ts';
-import { isHuman } from '../managers.ts';
-import { estimate } from './knowledge.ts';
-import { addNews, myNews } from '../news.ts';
+import { isHuman } from '../base/managers.ts';
+import { estimate } from '../base/knowledge.ts';
+import { addNews, myNews } from '../base/news.ts';
 
 const GOAL_TEXT: Record<Goal, string> = { survival: 'Klassenerhalt', prePlayoffs: 'Pre-Playoffs', quarterfinal: 'Viertelfinale', semifinal: 'Halbfinale', title: 'Meisterschaft' };
 

@@ -7,7 +7,7 @@ import { clubOf, contractedTo } from './update.ts';
 import type { Club, Competition, Fixture, League, World } from '@ehm/schema';
 import { summerOf, setSummer } from './summerState.ts';
 import { humanClub } from './managers.ts';
-import { YOUNG } from './config/young.ts';
+import { YOUNG } from '../config/young.ts';
 import type { YoungSlots } from './u23.ts';
 
 /** `young` (K-18): Pflichtplätze für deutsche U23/U21-Feldspieler; fehlt = keine Regel (Liga 3) */

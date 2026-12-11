@@ -1,6 +1,6 @@
 import { seasonAwards, allStarTeam } from './awards.ts';
 import type { World, SeasonArchive, StatLine, Competition } from '@ehm/schema';
-import { groupsOf } from './leagues.ts';
+import { groupsOf } from './base/leagues.ts';
 import { regularTableOf, teamSeasonStats } from './standings.ts';
 import { attendanceStats } from './stadium/stats.ts';
 

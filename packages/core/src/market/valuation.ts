@@ -1,15 +1,15 @@
 /** Markt: Bewertung des Spielers (Gehalt, Rolle, Wünsche, Nutzen eines Angebots) */
-import { marketAge } from '../u23.ts';
+import { marketAge } from '../base/u23.ts';
 import { YOUNG } from '../config/young.ts';
-import { clubOf, contractedTo } from '../update.ts';
-import { lockerMarket } from '../venue/effects.ts';
-import { daysBetween, hash01 } from '../calendar.ts';
+import { clubOf, contractedTo } from '../base/update.ts';
+import { lockerMarket } from '../base/venueEffects.ts';
+import { daysBetween, hash01 } from '../base/calendar.ts';
 
-import { leagueOfClub, payFactorOf } from '../leagues.ts';
-import { ageOn, overall, toDisplay } from '../ratings.ts';
+import { leagueOfClub, payFactorOf } from '../base/leagues.ts';
+import { ageOn, overall, toDisplay } from '../base/ratings.ts';
 import { aboveLeagueCap } from '../development.ts';
 import type { Club, Contract, Perks, Player, Terms, World } from '@ehm/schema';
-import { PERK_COST, group, isImportDE, roleIdx } from './labels.ts';
+import { PERK_COST, group, isImportDE, roleIdx } from '../base/marketLabels.ts';
 import { CAP_WISH, SALARY, ROLE_SHARE, ROLE_SLOTS, UTILITY, HOMEGROWN_DISCOUNT, SALARY_MARKET } from '../config/market.ts';
 import { FINE } from '../config/lead.ts';
 import { abroadPrice, askingOf, familyOf, priceAt } from './segments.ts';

@@ -17,7 +17,7 @@ const files = (d: string): string[] => readdirSync(d).flatMap((f) => (statSync(j
 
 /** Erlaubte direkte Stellen: Datei → Anzahl, mit Begründung */
 const ALLOWED: Record<string, { n: number; why: string }> = {
-  'packages/core/src/update.ts': { n: 99, why: 'die Helfer selbst' },
+  'packages/core/src/base/update.ts': { n: 99, why: 'die Helfer selbst' },
 };
 
 describe('Vertragsverein oder Einsatzverein (E1)', () => {

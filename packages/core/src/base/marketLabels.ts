@@ -1,5 +1,5 @@
 /** Markt: Kosten und Bezeichnungen (Perks, Rollen, Versprechen) */
-import { posGroup } from '../positions.ts';
+import { posGroup } from './positions.ts';
 import type { Contract, Perks, Player, PromiseType } from '@ehm/schema';
 import { PERK_COST } from '../config/market.ts';
 

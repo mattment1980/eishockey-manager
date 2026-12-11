@@ -6,7 +6,7 @@
  */
 import type { Club, ClubStadium } from '@ehm/schema';
 import { CHARACTER, LEAD, type Risk } from '../config/lead.ts';
-import { hash01 } from '../calendar.ts';
+import { hash01 } from './calendar.ts';
 
 export interface Character { patience: number; risk: Risk; floorShare: number }
 
