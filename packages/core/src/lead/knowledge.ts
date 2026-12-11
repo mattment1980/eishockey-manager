@@ -27,6 +27,9 @@ export function knowledgeSd(world: World, clubId: string, area: KnowledgeArea): 
   return k.SD * (1 - k.CUT * Math.min(1, best / 200));
 }
 
+/** Relative Streuung (Standardabweichung) einer Schätzung aus `estimate`: Fehler u hat die Streuung 1/3, skaliert mit `sd × 1,7` */
+export const estimateRelSd = (world: World, clubId: string, area: KnowledgeArea): number => (knowledgeSd(world, clubId, area) * 1.7) / 3;
+
 /** Geschätzter Wert: wahr × (1 + Fehler), Fehler symmetrisch um 0 (Summe dreier Gleichverteilungen), je Verein, Größe und Saison fest */
 export function estimate(world: World, clubId: string, area: KnowledgeArea, key: string, truth: number): number {
   

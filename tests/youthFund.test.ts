@@ -62,7 +62,7 @@ describe('O-36: Topf und Verteilung', () => {
 describe('O-36: Buchung zum Saisonstart', () => {
   it('Auszahlung als Einnahme, Abgabe bei Lizenz/Verband, einmalig', () => {
     const c = world.clubs.find((x) => x.matchplan)!;
-    const f = { season: world.season - 1, stars: 4, toiShare: 0.1, payout: 300_000, starPart: 250_000, levy: 45_000, imports: 3, booked: false };
+    const f = { season: world.season - 1, stars: 4, toiShare: 0.1, payout: 300_000, starPart: 250_000, toiRate: 0, levy: 45_000, imports: 3, booked: false };
     const w: World = { ...world, clubs: world.clubs.map((x) => (x.id === c.id ? { ...x, youthFund: f } : x)) };
     const once = beginSeasonFinances(w);
     const x = once.clubs.find((y) => y.id === c.id)!;
@@ -76,7 +76,7 @@ describe('O-36: Buchung zum Saisonstart', () => {
   it('Ertragsrechnung der Akademie enthält den Anteil nach Sternen', () => {
     const c = world.clubs.find((x) => x.matchplan)!;
     const y0 = academyYield(world, { ...c, youthFund: null });
-    const y1 = academyYield(world, { ...c, youthFund: { season: world.season - 1, stars: 3, toiShare: 0, payout: 100_000, starPart: 100_000, levy: 0, imports: 0, booked: true } });
+    const y1 = academyYield(world, { ...c, youthFund: { season: world.season - 1, stars: 3, toiShare: 0, payout: 100_000, starPart: 100_000, toiRate: 0, levy: 0, imports: 0, booked: true } });
     expect(y1.total - y0.total).toBe(100_000);
   });
 });

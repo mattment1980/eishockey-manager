@@ -162,4 +162,23 @@ describe('KI-Kaderplanung (4a, 4d, 4e)', () => {
     expect(after.players.find((p) => p.id === weak.id)!.contract).toBeNull();
     expect(after.players.find((p) => p.id === weak.id)!.youthClub).toBeNull();
   });
+
+  it('O-37: Talent heute klar unter der Alternative, aber mit hohem Potenzial wird übernommen (Horizont bis U23, Erwartungswert), mit niedrigem nicht', () => {
+    const c = clubsOf(base, 1)[0];
+    const byId = new Map(base.players.map((p) => [p.id, p]));
+    // Pflichtplätze voll besetzt annehmen: nur die vierte Reihe zählt als Alternative
+    const ref = fourthLineLevel(c, byId);
+    const pool = base.players.filter((p) => !p.contract && !p.youth && p.position !== 'G').slice(2, 4);
+    const mk = (p: Player, q: number, pot: number): Player => {
+      const f = q / Math.max(1, overall(p));
+      return { ...p, youthClub: c.id, birthDate: `${base.season - 16}-02-02`, nationalities: ['DE'], position: 'C', skater: Object.fromEntries(Object.entries(p.skater).map(([k, v]) => [k, Math.max(1, Math.min(200, Math.round(v * f)))])) as Player['skater'], hidden: { ...p.hidden, potential: pot } };
+    };
+    // heute deutlich unter der Alternative: in den drei Vertragsjahren bleibt die Schätzung darunter (alter Wert 0), bis U23 nicht
+    const floor = Math.min(ref, slotAlternative(base, c, 1, ref, byId));
+    const hi = mk(pool[0], floor - 30, floor + 70), lo = mk(pool[1], floor - 30, floor - 20);
+    const w: World = { ...base, players: base.players.map((p) => (p.id === hi.id ? hi : p.id === lo.id ? lo : p)) };
+    const after = aiYouthDecisions(w, c.id);
+    expect(after.players.find((p) => p.id === hi.id)!.contract?.clubId).toBe(c.id);
+    expect(after.players.find((p) => p.id === lo.id)!.contract?.clubId ?? null).not.toBe(c.id);
+  });
 });

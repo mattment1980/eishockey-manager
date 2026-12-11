@@ -53,7 +53,7 @@ export const youthWorkStars = (world: World, club: Club): number => 1 + Math.min
 export const countsYoungToi = (p: { birthDate: string; position: string; nationalities: string[] }, season: number, nation: string, maxAge: number): boolean =>
   p.position !== 'G' && p.nationalities.includes(nation) && season - Number(p.birthDate.slice(0, 4)) <= maxAge;
 
-export interface FundLine { season: number; stars: number; toiShare: number; payout: number; starPart: number; levy: number; imports: number; booked: boolean }
+export interface FundLine { season: number; stars: number; toiShare: number; payout: number; starPart: number; toiRate: number; levy: number; imports: number; booked: boolean }
 
 const clubsOf = (world: World, comp: Competition) => {
   const ids = new Set(comp.groups.length ? comp.groups : [comp.leagueId]);
@@ -80,11 +80,13 @@ export function youthFundSettlement(world: World): Map<string, FundLine> {
     const toiSum = rows.reduce((t, r) => t + r.toi, 0);
     // ohne Eiszeit junger Deutscher in der ganzen Liga geht alles nach Sternen
     const starShare = toiSum > 0 ? YF.STAR_SHARE : 1;
+    // Euro je Sekunde Eiszeit eines jungen Deutschen (Teil nach Eiszeit) – für die Bewertung von Talenten (O-37)
+    const toiRate = toiSum > 0 ? (pot * (1 - starShare)) / toiSum : 0;
     for (const r of rows) {
       const toiShare = toiSum > 0 ? r.toi / toiSum : 0;
       const starPart = pot * starShare * (r.stars / Math.max(1, starSum));
       const payout = Math.round((starPart + pot * (1 - starShare) * toiShare) / 1000) * 1000;
-      out.set(r.c.id, { season: comp.year, stars: r.stars, toiShare: Math.round(toiShare * 1000) / 1000, payout, starPart: Math.round(starPart), levy: Math.round(r.levy), imports: r.imports, booked: false });
+      out.set(r.c.id, { season: comp.year, stars: r.stars, toiShare: Math.round(toiShare * 1000) / 1000, payout, starPart: Math.round(starPart), toiRate, levy: Math.round(r.levy), imports: r.imports, booked: false });
     }
   }
   return out;
