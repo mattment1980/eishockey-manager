@@ -5,10 +5,10 @@
  * letzter Verein der Ausbildungsverein war (wie die Ausbildungsentschädigung im Fußball); wen der Verein schon beim Jahrgang nicht
  * übernommen hat, der trägt keinen Ausbildungsverein mehr (`releaseYouth`) und kostet nichts. Jugendspieler ohne Vertrag laufen
  * weiter über `youthPoach.ts` (`trainingFee`).
- * Stellschrauben `config/k18.ts` (`FEE_*`), Schalter `K18.FEE`.
+ * Stellschrauben `config/young.ts` (`FEE_*`).
  */
 import type { Player, World } from '@ehm/schema';
-import { K18, k18 } from '../config/k18.ts';
+import { YOUNG } from '../config/young.ts';
 import { seasonAge } from '../u23.ts';
 import { overall, toDisplay } from '../ratings.ts';
 import { levelOfClub, nextLeagueOf } from '../leagues.ts';
@@ -18,19 +18,19 @@ import { contractedTo } from '../update.ts';
 /** Betrag der Tabelle für Alter, Stärke und Ligaebene des neuen Vereins (auf 500 € gerundet) */
 export function feeAmount(p: Player, forSeason: number, level: number): number {
   const age = seasonAge(p, forSeason), ovr = toDisplay(overall(p));
-  const row = K18.FEE_TABLE[age <= 19 ? 0 : age <= 21 ? 1 : 2];
-  const col = K18.FEE_STRENGTH.filter((x) => ovr >= x).length;
-  return Math.round((row[col] * K18.FEE_SCALE * (K18.FEE_LEVEL[level] ?? 0)) / 500) * 500;
+  const row = YOUNG.FEE_TABLE[age <= 19 ? 0 : age <= 21 ? 1 : 2];
+  const col = YOUNG.FEE_STRENGTH.filter((x) => ovr >= x).length;
+  return Math.round((row[col] * YOUNG.FEE_SCALE * (YOUNG.FEE_LEVEL[level] ?? 0)) / 500) * 500;
 }
 
 /** Entschädigung, die `clubId` für einen Vertrag ab `forSeason` zahlen müsste: Betrag und Empfänger – oder null, wenn keine anfällt */
 export function feeDue(world: World, p: Player, clubId: string, forSeason: number = world.season): { amount: number; to: string } | null {
-  if (!k18('FEE') || p.youth || p.feePaid) return null;
+  if (p.youth || p.feePaid) return null;
   const home = p.youthClub;
   if (!home || clubId === home) return null;
   // unter Vertrag: nur beim Ausbildungsverein; vereinslos: nur, wenn der letzte Verein der Ausbildungsverein war (erster Wechsel)
   if (p.contract ? !contractedTo(p, home) : (lastClubOf(p) ?? home) !== home) return null;
-  if (seasonAge(p, forSeason) > K18.AGE_U23) return null;
+  if (seasonAge(p, forSeason) > YOUNG.AGE_U23) return null;
   const level = forSeason > world.season ? nextLeagueOf(world, clubId).level : levelOfClub(world, clubId);
   const amount = feeAmount(p, forSeason, level);
   return amount > 0 ? { amount, to: home } : null;

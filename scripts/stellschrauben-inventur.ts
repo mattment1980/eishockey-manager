@@ -1,7 +1,7 @@
 /**
- * T-10 Stufe A4 (Stellschrauben-Inventur) und A5 (Options-Inventur), ohne Simulation.
+ * Stellschrauben-Inventur (A4) und Options-Inventur (A5), ohne Simulation (aus T-10).
  *
- *   npx tsx scripts/t10-inventur.ts            schreibt docs/t10-inventur.md
+ *   npx tsx scripts/stellschrauben-inventur.ts            schreibt docs/stellschrauben-inventur.md
  *
  * A4: Jede Stellschraube in `CONFIG` (Objekt.Schlüssel der ersten Ebene; Tabellen gelten als eine Stellschraube) – wird sie außerhalb von
  *     `config/` gelesen, steht sie in `docs/parameter.md`, im Katalog der Simulationsumgebung, hat ihr Kommentar eine Spanne?
@@ -65,7 +65,7 @@ const options: [string, string][] = [
 const k = (b: boolean) => (b ? '✓' : '–');
 const n = (f: (r: Row) => boolean) => rows.filter(f).length;
 const md = [
-  '# T-10 Inventur (Stufe A4 und A5)', '', `Stand: ${new Date().toISOString().slice(0, 10)} · erzeugt mit \`npx tsx scripts/t10-inventur.ts\` · Stellschrauben = Schlüssel der ersten Ebene in \`CONFIG\` (Tabellen als eine), ohne Schalter.`, '',
+  '# Inventur der Stellschrauben und Optionen', '', `Stand: ${new Date().toISOString().slice(0, 10)} · erzeugt mit \`npx tsx scripts/stellschrauben-inventur.ts\` · Stellschrauben = Schlüssel der ersten Ebene in \`CONFIG\` (Tabellen als eine), ohne Schalter.`, '',
   '## A4 Stellschrauben', '',
   `- ${rows.length} Stellschrauben · im Code gelesen ${n((r) => r.used)} · **nicht gelesen ${n((r) => !r.used)}** · in \`docs/parameter.md\` ${n((r) => r.doc)} · im Katalog der Simulationsumgebung ${n((r) => r.cat)} · Kommentar mit Spanne ${n((r) => r.span)}`,
   '- „gelesen“ ist eine Textsuche (`.SCHLÜSSEL` außerhalb von `config/`); ein „nicht gelesen“ ist ein Kandidat, keine Gewissheit.', '',
@@ -78,5 +78,5 @@ const md = [
   '## A5 Optionen (Soll-Liste für die Nutzungszählung)', '', '| Bereich | Optionen |', '|---|---|', ...options.map(([a, b]) => `| ${a} | ${b} |`), '',
   'Außerdem Entscheidungen ohne festen Wertevorrat (im Entscheidungsprotokoll gezählt): Angebote (Neuzugang/Verlängerung nach Gruppe), Übernahmen, Akademie Aus-/Abbau, Bauaufträge je Schlüssel, Kooperationen, Förderlizenzen, Rückrufe, Abgaben aus Kostengründen, Eskalationsstufen.', '',
 ];
-writeFileSync(join(ROOT, 'docs/t10-inventur.md'), md.join('\n'));
-console.log(`${rows.length} Stellschrauben · nicht gelesen ${n((r) => !r.used)} · ohne Doku ${n((r) => r.used && !r.doc)} · im Katalog ${n((r) => r.cat)} · mit Spanne ${n((r) => r.span)} → docs/t10-inventur.md`);
+writeFileSync(join(ROOT, 'docs/stellschrauben-inventur.md'), md.join('\n'));
+console.log(`${rows.length} Stellschrauben · nicht gelesen ${n((r) => !r.used)} · ohne Doku ${n((r) => r.used && !r.doc)} · im Katalog ${n((r) => r.cat)} · mit Spanne ${n((r) => r.span)} → docs/stellschrauben-inventur.md`);

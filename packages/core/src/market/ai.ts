@@ -2,7 +2,7 @@
 import { marketAge } from '../u23.ts';
 import { clubOf, contractedTo } from '../update.ts';
 import { compOf, rulesOf, rulesOfFor, nextLeagueOf, homeNation, payFactorOf, levelOfClub } from '../leagues.ts';
-import { K18, k18 } from '../config/k18.ts';
+import { YOUNG } from '../config/young.ts';
 import { feeFor } from './trainingFee.ts';
 import { youngNeed, fillsNeed, afterSigning, countingShare, slotValue } from './youngPlan.ts';
 import { placeOf } from '../stadium/demand.ts';
@@ -185,7 +185,7 @@ function aiRound(world: World): World {
     }
 
     // K-18 4a/4h: Zielbestand junger Deutscher für die geplante Saison (Aufsteiger nach den Regeln der neuen Liga) und Pflichtwert
-    const yRule = k18('AI_PLAN') ? rulesOfFor(w, club.id, forSeason).young : undefined;
+    const yRule = rulesOfFor(w, club.id, forSeason).young;
     const yLevel = forSeason > season ? nextLeagueOf(w, club.id).level : levelOfClub(w, club.id);
     const nation = homeNation(w, club.id);
     let yNeed = youngNeed([...roster, ...myOpen.map((o) => byId.get(o.playerId)!)], yRule, yLevel, forSeason, nation);
@@ -236,7 +236,7 @@ function aiRound(world: World): World {
         .filter(({ p, seen }) => missing > 0 || seen >= weakest + (inSeason ? SQUAD.REQUEST_MARGIN : AI_MONEY.UPGRADE_MARGIN))
         // P-09 E13 Lieferung 2 (Baustein 5): sportlicher Wert über den Zeithorizont je Euro, ohne Pauschalbonus für eigene Spieler
         // (ihr Vorteil: exakte Kenntnis und Eigengewächs-Rabatt im Preis)
-        .map(({ p, seen }) => ({ p, own: contractedTo(p, club.id), value: horizonValue(w, club.id, p, seen, gd.horizon) + yBonus(p) - (marketSalary(w, p) + feeFor(w, p, club.id, forSeason) / K18.FEE_SPREAD_YEARS) / (4000 * pay * (1 + AI_MONEY.ROOM_VALUE * room)) + (hash01(`ki:${club.id}:${p.id}`) - 0.5) * 6 }))
+        .map(({ p, seen }) => ({ p, own: contractedTo(p, club.id), value: horizonValue(w, club.id, p, seen, gd.horizon) + yBonus(p) - (marketSalary(w, p) + feeFor(w, p, club.id, forSeason) / YOUNG.FEE_SPREAD_YEARS) / (4000 * pay * (1 + AI_MONEY.ROOM_VALUE * room)) + (hash01(`ki:${club.id}:${p.id}`) - 0.5) * 6 }))
         .sort((a, b) => b.value - a.value);
       // Begrenzte Zahl Versuche je Lücke (sonst prüft jeder Verein den ganzen Markt)
       let tries = Math.max(missing, upgrades) * 3 + 3;

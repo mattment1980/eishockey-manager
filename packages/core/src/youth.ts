@@ -1,7 +1,7 @@
 import { fitFace } from './faceFit.ts';
 import type { World, Player, News, Club } from '@ehm/schema';
 import { rulesOf, rulesOfFor, nextLeagueOf, homeNation, payFactorOf } from './leagues.ts';
-import { K18, k18 } from './config/k18.ts';
+import { YOUNG } from './config/young.ts';
 import { COSTS } from './config/economy.ts';
 import { youngClass, type YoungSlots } from './u23.ts';
 import { youngNeed, fillsNeed, afterSigning, slotAlternative, fourthLineLevel } from './market/youngPlan.ts';
@@ -70,7 +70,7 @@ export function aiYouthDecisions(world: World, clubId: string): World {
   const keepN = club?.lead ? YOUTH.AI_KEEP + (club.lead.guide.horizon === 2 ? 1 : 0) : YOUTH.AI_KEEP;
   // K-18 4d: in Ligen mit Pflichtplätzen Übernahme nach Wert über die Laufzeit statt fester Zahl (Liga 3 unverändert)
   // 4h: nach den Regeln der Liga der kommenden Saison (der Jahrgang fällt im Sommer vor dem Saisonwechsel)
-  const rule = club && k18('AI_PLAN') ? rulesOfFor(world, clubId, world.season + 1).young : undefined;
+  const rule = club ? rulesOfFor(world, clubId, world.season + 1).young : undefined;
   if (club && rule) return aiKeepByValue(world, club, rule, pot);
   const list = youthOf(w, clubId).map((p) => ({ p, v: pot(p) })).sort((a, b) => b.v - a.v);
   list.forEach(({ p, v }, i) => {
@@ -85,15 +85,15 @@ export function aiYouthDecisions(world: World, clubId: string): World {
 
 /**
  * K-18 4d Übernahme nach Wert: Ein Talent bekommt den Fördervertrag, wenn sein Wert die Kosten des Fördervertrags trägt.
- * Wert je Jahr = erwartete Stärke über der Alternative des Platzes, in Euro wie in der Marktbewertung der KI (`K18.KEEP_POINT_EURO` ×
+ * Wert je Jahr = erwartete Stärke über der Alternative des Platzes, in Euro wie in der Marktbewertung der KI (`YOUNG.KEEP_POINT_EURO` ×
  * Gehaltsniveau der Liga je Punkt), gewichtet mit dem Eiszeit-Anteil der vierten Reihe. Alternative: solange der Zielbestand (4a) nicht
  * voll ist, die des Pflichtplatzes (Platzhalter der eigenen Akademie bzw. drei Reihen, 4e nur in Jahren, in denen er zählt) – sonst der
- * Spieler, der heute in der vierten Reihe steht. Torhüter: gegen den Ersatztorhüter. Grenzen: Kadergröße und `K18.KEEP_MAX`.
+ * Spieler, der heute in der vierten Reihe steht. Torhüter: gegen den Ersatztorhüter. Grenzen: Kadergröße und `YOUNG.KEEP_MAX`.
  * O-37 (Matthias 11.12.2026):
  *   A – Erwartungswert statt Kante: Die Stärke eines Jahres ist unsicher, so weit das Potenzial nur geschätzt ist (Streuung der Schätzung
  *       des Nachwuchstrainers, wachsend mit der Entwicklung) – gezählt wird E[max(0, Stärke − Alternative)], nicht max(0, Schätzung − Alternative).
  *   B – Horizont bis U23: nach dem Fördervertrag zählen die Jahre bis zum Saisonalter U23 mit der Chance, dass der Spieler bleibt
- *       (1 − `K18.YIELD_FEE_CHANCE`) und dem Zukunftsgewicht des Zeithorizonts (`HORIZON_WEIGHT`; „jetzt“ zählt nur den Vertrag).
+ *       (1 − `YOUNG.YIELD_FEE_CHANCE`) und dem Zukunftsgewicht des Zeithorizonts (`HORIZON_WEIGHT`; „jetzt“ zählt nur den Vertrag).
  *   C – Nachwuchsförderung: erwartete Eiszeit × Euro je Sekunde aus der letzten Abrechnung (`youthFund.toiRate`).
  */
 function aiKeepByValue(world: World, club: Club, rule: YoungSlots, pot: (p: Player) => number): World {
@@ -105,23 +105,23 @@ function aiKeepByValue(world: World, club: Club, rule: YoungSlots, pot: (p: Play
   const alt = slotAlternative(world, club, level, ref, byId);
   const goalies = roster.filter((p) => p.position === 'G').map(overall).sort((a, b) => b - a);
   const refG = goalies[1] ?? goalies[0] ?? 0;
-  const euro = K18.KEEP_POINT_EURO * payFactorOf(world, club.id);
+  const euro = YOUNG.KEEP_POINT_EURO * payFactorOf(world, club.id);
   const share = (club.matchplan?.forwardShares[3] || 0.14) / 0.25;
   const cost = YOUTH.YEARS * YOUTH.SALARY * (1 + COSTS.SOCIAL);
   let need = youngNeed(roster, rule, level, season + 1, nation);
   const relSd = estimateRelSd(world, club.id, 'youth');
-  const later = (HORIZON_WEIGHT[club.lead?.guide.horizon ?? 1]?.[1] ?? 0) / HORIZON_WEIGHT[2][1] * (1 - K18.YIELD_FEE_CHANCE);
+  const later = (HORIZON_WEIGHT[club.lead?.guide.horizon ?? 1]?.[1] ?? 0) / HORIZON_WEIGHT[2][1] * (1 - YOUNG.YIELD_FEE_CHANCE);
   // C: Sekunden Eiszeit je Saison in der vierten Reihe (Hauptrunde) × Euro je Sekunde der Nachwuchsförderung
   const games = fixturesOfClub(world, club.id).filter((f) => f.stage === 'regular').length;
   const fundPerSeason = (club.youthFund?.toiRate ?? 0) * games * 3600 * (club.matchplan?.forwardShares[3] || 0.14);
   const valueOf = (p: Player, open: boolean) => {
     const r0 = overall(p), top = Math.max(r0, pot(p)), sdTop = top * relSd;
-    const years = p.position === 'G' ? YOUTH.YEARS : Math.max(YOUTH.YEARS, K18.AGE_U23 - seasonAge(p, season + 1) + 1);
+    const years = p.position === 'G' ? YOUTH.YEARS : Math.max(YOUTH.YEARS, YOUNG.AGE_U23 - seasonAge(p, season + 1) + 1);
     let v = 0;
     for (let t = 0; t < years; t++) {
       const w = t < YOUTH.YEARS ? 1 : later;
       if (w <= 0) break;
-      const frac = 1 - Math.pow(1 - K18.KEEP_YEAR_GAIN, t);
+      const frac = 1 - Math.pow(1 - YOUNG.KEEP_YEAR_GAIN, t);
       const r = r0 + (top - r0) * frac, sd = sdTop * frac;
       if (p.position === 'G') { v += w * expectedPositive(r - refG, sd) * euro; continue; }
       const c = youngClass(p, season + 1 + t, nation);
@@ -136,7 +136,7 @@ function aiKeepByValue(world: World, club: Club, rule: YoungSlots, pot: (p: Play
   const rest = youthOf(w, club.id);
   // O-40 (d): Kooperation in der kommenden Saison – ein Talent je Jahrgang darf bei vollem Kader übernommen werden, wenn es die
   // zugesagte Stärke erreicht; es geht zum Saisonstart per Förderlizenz zum Partner (zählt dort, nicht beim Stammverein)
-  const coop = k18('COOP') && club.coop && club.coop.fromSeason <= season + 1 && season + 1 <= club.coop.untilSeason ? club.coop : null;
+  const coop = club.coop && club.coop.fromSeason <= season + 1 && season + 1 <= club.coop.untilSeason ? club.coop : null;
   let viaLoan = coop ? 1 : 0;
   const loanable = (p: Player) => !!coop && p.position !== 'G' && overall(p) / 10 >= coop.minStrength;
   while (rest.length) {
@@ -147,16 +147,16 @@ function aiKeepByValue(world: World, club: Club, rule: YoungSlots, pot: (p: Play
     // B-12: Obergrenze der Positionsgruppe im Kader der nächsten Saison (Übernahmen dieser Runde zählen mit)
     const g = posGroup(best.p.position) as 'F' | 'D' | 'G';
     const full = groupRoom(g, roster.filter((x) => posGroup(x.position) === g).length + (keptG[g] ?? 0)) <= 0;
-    const overCap = viaLoan > 0 && kept < K18.KEEP_MAX && best.v > cost && loanable(best.p);
+    const overCap = viaLoan > 0 && kept < YOUNG.KEEP_MAX && best.v > cost && loanable(best.p);
     if (full && !overCap) { probe({ kind: 'keep', club: club.id, option: best.p.position === 'G' ? 'G' : 'F/D', chosen: false, value: best.v, cost, reason: 'Gruppe voll', ref: best.p.id }); w = releaseYouth(w, best.p.id); continue; }
-    if (kept < K18.KEEP_MAX && best.v > cost) {
+    if (kept < YOUNG.KEEP_MAX && best.v > cost) {
       let r = signYouth(w, best.p.id);
       let used = full && !r.error;
       if (r.error && overCap) { r = signYouth(w, best.p.id, season + 1, true); used = !r.error; }
       if (used) viaLoan--;
       probe({ kind: 'keep', club: club.id, option: best.p.position === 'G' ? 'G' : 'F/D', chosen: !r.error, value: best.v, cost, reason: r.error, ref: best.p.id });
       if (!r.error) { w = r.world; kept++; keptG[g] = (keptG[g] ?? 0) + 1; need = afterSigning(best.p, need, season + 1, nation); continue; }
-    } else probe({ kind: 'keep', club: club.id, option: best.p.position === 'G' ? 'G' : 'F/D', chosen: false, value: best.v, cost, reason: kept >= K18.KEEP_MAX ? 'Höchstzahl' : 'Wert unter Kosten', ref: best.p.id });
+    } else probe({ kind: 'keep', club: club.id, option: best.p.position === 'G' ? 'G' : 'F/D', chosen: false, value: best.v, cost, reason: kept >= YOUNG.KEEP_MAX ? 'Höchstzahl' : 'Wert unter Kosten', ref: best.p.id });
     w = releaseYouth(w, best.p.id);
   }
   return w;

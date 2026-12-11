@@ -5,7 +5,7 @@ export * from './u23.ts';
 export * from './lineupRules.ts';
 export * from './youthStandard.ts';
 export * from './planStrength.ts';
-export { K18, k18, K18_STAGE2 } from './config/k18.ts';
+export { YOUNG } from './config/young.ts';
 export { feeAmount, feeDue, feeFor, chargeFee } from './market/trainingFee.ts';
 export * from './coop.ts';
 export * from './loanStats.ts';

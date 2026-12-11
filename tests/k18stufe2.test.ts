@@ -1,7 +1,7 @@
 /** K-18 Stufe 2 „Eigene Jugend“: Einsatzverein, Ausbildungsentschädigung, Schalter */
 import { describe, expect, it, afterEach } from 'vitest';
 import {
-  feeAmount, feeDue, feeFor, sign, levelOfClub, rosterOf, squadOf, playClubId, clubOf, updateClub, updatePlayer, overall, K18, K18_STAGE2, addDays, seasonAge,
+  feeAmount, feeDue, feeFor, sign, levelOfClub, rosterOf, squadOf, playClubId, clubOf, updateClub, updatePlayer, overall, YOUNG, addDays, seasonAge,
   loanEligible, sendOnLoan, recallLoan, recallProblem, recallFreeUntil, longOutYoung, loanDay, trackLoans, coopSeasonChange, aiCoopRound, aiAssignLoans, coopDown,
   offerCoop, answerCoop, payrollOf, rosterCount, bestStrength, playDays, playDay, runTraining, mondayOf, compOf, pairKey, posGroup, payFactorOf,
   checkContractPromises, knownOwn, aiPerceived, seenPotential, updateScouting, aboveLeagueCap, fansChange, endLoansAtSeasonEnd,
@@ -53,19 +53,19 @@ describe('Ausbildungsentschädigung (5a/5b)', () => {
   it('Tabelle: steigt mit Stärke und Alter, sinkt mit der Liga des neuen Vereins', () => {
     const { p } = homegrown(base, home.id, base.season - 20, 11);
     const weak = homegrown(base, home.id, base.season - 20, 8).p, young = homegrown(base, home.id, base.season - 18, 11).p;
-    expect(feeAmount(p, base.season, 1)).toBe(K18.FEE_TABLE[1][2]);
+    expect(feeAmount(p, base.season, 1)).toBe(YOUNG.FEE_TABLE[1][2]);
     expect(feeAmount(weak, base.season, 1)).toBeLessThan(feeAmount(p, base.season, 1));
     expect(feeAmount(young, base.season, 1)).toBeLessThanOrEqual(feeAmount(p, base.season, 1));
-    expect(feeAmount(p, base.season, 2)).toBe(K18.FEE_TABLE[1][2] * K18.FEE_LEVEL[2]);
+    expect(feeAmount(p, base.season, 2)).toBe(YOUNG.FEE_TABLE[1][2] * YOUNG.FEE_LEVEL[2]);
     expect(feeAmount(p, base.season, 3)).toBeLessThan(feeAmount(p, base.season, 2));
   });
   it('fällig für Eigengewächse beim ersten Wechsel weg vom Ausbildungsverein (unter Vertrag oder vereinslos), bis U23, nicht für den Ausbildungsverein selbst', () => {
     const { world: w, p } = homegrown(base, home.id, base.season - 20, 11);
-    expect(feeDue(w, p, other.id)).toEqual({ amount: K18.FEE_TABLE[1][2], to: home.id });
-    expect(feeFor(w, p, third.id)).toBe(K18.FEE_TABLE[1][2] * K18.FEE_LEVEL[3]);
+    expect(feeDue(w, p, other.id)).toEqual({ amount: YOUNG.FEE_TABLE[1][2], to: home.id });
+    expect(feeFor(w, p, third.id)).toBe(YOUNG.FEE_TABLE[1][2] * YOUNG.FEE_LEVEL[3]);
     expect(feeDue(w, p, home.id)).toBeNull();
     // O-38 (E2): vereinslos nach dem Ausbildungsverein – ebenfalls fällig (erster Wechsel); war der letzte Verein ein anderer: frei
-    expect(feeDue(w, { ...p, contract: null }, other.id)).toEqual({ amount: K18.FEE_TABLE[1][2], to: home.id });
+    expect(feeDue(w, { ...p, contract: null }, other.id)).toEqual({ amount: YOUNG.FEE_TABLE[1][2], to: home.id });
     const career = (clubId: string) => [{ season: base.season - 1, leagueId: 'x', regular: { clubId, gp: 10, g: 0, a: 0, pim: 0, pm: 0, sog: 0, toi: 0, gs: 0, sa: 0, ga: 0, w: 0, so: 0 }, post: null }] as never;
     expect(feeDue(w, { ...p, contract: null, career: career(home.id) }, other.id)).not.toBeNull();
     expect(feeDue(w, { ...p, contract: null, career: career(second.id) }, other.id)).toBeNull();
@@ -94,21 +94,6 @@ describe('Ausbildungsentschädigung (5a/5b)', () => {
     expect(balance(ext, home.id)).toBe(balance(w, home.id));
     expect(ext.players.find((x) => x.id === p.id)!.feePaid).toBeUndefined();
   });
-  it('Schalter FEE aus: keine Entschädigung, keine Buchung', () => {
-    const { world: w, p } = homegrown(base, home.id, base.season - 20, 11);
-    undo = LAB.applyParams({ 'K18.FEE': false });
-    expect(feeDue(w, p, other.id)).toBeNull();
-    const after = sign(w, offerOf(w, p, other.id, w.season + 1));
-    expect(balance(after, other.id)).toBe(balance(w, other.id));
-    expect(after.players.find((x) => x.id === p.id)!.feePaid).toBeUndefined();
-  });
-});
-
-describe('Schalter der Stufe 2', () => {
-  it('jeder Schalter steht in der Config; Abbau nach Ertrag ist aus', () => {
-    for (const s of K18_STAGE2) expect(typeof K18[s]).toBe('boolean');
-    expect(K18.YIELD_DOWN).toBe(false);
-  });
 });
 
 describe('Kooperation und Förderlizenz (COOP)', () => {
@@ -134,7 +119,7 @@ describe('Kooperation und Förderlizenz (COOP)', () => {
     expect(rosterCount(w, up1.id, season)).toBe(count - 1);
     // O-40 b: Partner trägt die Hälfte, umgerechnet auf sein Gehaltsniveau; Stammverein den Rest
     const share = q.loan!.share!;
-    expect(share).toBeCloseTo(K18.COOP_SALARY_SHARE * Math.min(1, payFactorOf(w, downs[0].id) / payFactorOf(w, up1.id)));
+    expect(share).toBeCloseTo(YOUNG.COOP_SALARY_SHARE * Math.min(1, payFactorOf(w, downs[0].id) / payFactorOf(w, up1.id)));
     expect(payrollOf(w, downs[0].id).players).toBe(payDown + Math.round(p.contract!.salary * share));
     expect(payrollOf(w, up1.id).players).toBe(payUp - p.contract!.salary + Math.round(p.contract!.salary * (1 - share)));
     expect(clubOf(w, up1.id)!.coop!.sentIds).toEqual([p.id]);
@@ -148,24 +133,24 @@ describe('Kooperation und Förderlizenz (COOP)', () => {
     expect(sendOnLoan(w0, up1.id, p.id).error).toMatch(/Keine Kooperation/);
     const w = withCoop(w0, up1.id, downs[0].id, { minStrength: 20 });
     expect(sendOnLoan(w, up1.id, p.id).error).toMatch(/ab Stärke/);
-    const old = rosterOf(w, up1.id).find((x) => seasonAge(x, season) > K18.AGE_U23)!;
+    const old = rosterOf(w, up1.id).find((x) => seasonAge(x, season) > YOUNG.AGE_U23)!;
     expect(sendOnLoan(withCoop(w0, up1.id, downs[0].id), up1.id, old.id).error).toMatch(/U23/);
     let full = withCoop(w0, up1.id, downs[0].id);
     const young = rosterOf(full, up1.id).filter((x) => loanEligible(full, x, up1.id));
-    for (const x of young.slice(0, K18.COOP_MAX)) full = sendOnLoan(full, up1.id, x.id).world;
-    if (young.length > K18.COOP_MAX) expect(sendOnLoan(full, up1.id, young[K18.COOP_MAX].id).error).toMatch(/Höchstens/);
+    for (const x of young.slice(0, YOUNG.COOP_MAX)) full = sendOnLoan(full, up1.id, x.id).world;
+    if (young.length > YOUNG.COOP_MAX) expect(sendOnLoan(full, up1.id, young[YOUNG.COOP_MAX].id).error).toMatch(/Höchstens/);
   });
   it('Rückruf: Sperrfrist, Vorlauf, Rückkehr am Tag; Wechsel ab sofort beendet die Förderlizenz', () => {
     let w = withCoop(midSeason, up1.id, downs[0].id);
     const p = eligible(w, up1.id);
     w = sendOnLoan(w, up1.id, p.id).world;
     expect(recallLoan(w, up1.id, p.id).error).toMatch(/Tage nach der Abgabe/);
-    w = { ...w, date: addDays(w.date, K18.COOP_RECALL_LOCK) };
+    w = { ...w, date: addDays(w.date, YOUNG.COOP_RECALL_LOCK) };
     const r = recallLoan(w, up1.id, p.id);
     expect(r.error).toBeUndefined();
     w = r.world;
-    expect(w.players.find((x) => x.id === p.id)!.loan!.recallOn).toBe(addDays(w.date, K18.COOP_RECALL_NOTICE));
-    w = loanDay(w, addDays(w.date, K18.COOP_RECALL_NOTICE));
+    expect(w.players.find((x) => x.id === p.id)!.loan!.recallOn).toBe(addDays(w.date, YOUNG.COOP_RECALL_NOTICE));
+    w = loanDay(w, addDays(w.date, YOUNG.COOP_RECALL_NOTICE));
     expect(w.players.find((x) => x.id === p.id)!.loan).toBeUndefined();
     expect(squadOf(w, up1.id).some((x) => x.id === p.id)).toBe(true);
     // nach Playoff-Beginn kein freier Rückruf
@@ -181,7 +166,7 @@ describe('Kooperation und Förderlizenz (COOP)', () => {
     w = updatePlayer(w, p.id, (x) => ({ ...x, loan: { ...x.loan!, avail: 5, gp: 1, toi: 300 } }));
     w = loanDay(w, `${season}-11-01`);
     expect(clubOf(w, up1.id)!.coop!.strikes).toBe(1);
-    expect(w.players.find((x) => x.id === p.id)!.condition.morale).toBe(Math.max(0, morale - K18.COOP_BREAK_MORALE));
+    expect(w.players.find((x) => x.id === p.id)!.condition.morale).toBe(Math.max(0, morale - YOUNG.COOP_BREAK_MORALE));
     // gehalten bzw. zu wenige verfügbare Spiele (verletzt): kein Bruch
     w = updatePlayer(w, p.id, (x) => ({ ...x, loan: { ...x.loan!, avail: 5, gp: 5, toi: 5 * 12 * 60 } }));
     w = loanDay(w, `${season}-12-01`);
@@ -237,7 +222,7 @@ describe('Kooperation und Förderlizenz (COOP)', () => {
       expect(gap === 1 || gap === 2).toBe(true);
       expect(c.coop!.fromSeason).toBe(base.season + 1);
       expect(c.coop!.minCount).toBeGreaterThanOrEqual(1);
-      expect(c.coop!.minCount).toBeLessThanOrEqual(K18.COOP_MAX);
+      expect(c.coop!.minCount).toBeLessThanOrEqual(YOUNG.COOP_MAX);
     }
     // Startwelt: in der laufenden Saison keine Kooperation
     expect(w.clubs.some((c) => coopDown(w, c.id))).toBe(false);
@@ -255,14 +240,6 @@ describe('Kooperation und Förderlizenz (COOP)', () => {
     const a = answerCoop(h.world, downs[2].id, offer.id, true);
     expect(clubOf(a.world, up1.id)!.coop).toMatchObject({ partnerId: downs[2].id, minCount: 2, untilSeason: base.season + 2 });
     expect(offerCoop({ ...w0, offseason: null }, up1.id, downs[0].id, t).error).toMatch(/Sommerpause/);
-  });
-  it('Schalter COOP aus: keine Kooperation, keine Abgabe, keine KI-Runde', () => {
-    undo = LAB.applyParams({ 'K18.COOP': false });
-    const w = withCoop(midSeason, up1.id, downs[0].id);
-    expect(coopDown(w, up1.id)).toBeNull();
-    expect(sendOnLoan(w, up1.id, eligible(w, up1.id).id).error).toBeDefined();
-    const s = { ...base, offseason: OffseasonSchema.parse({ phase: 1 }) };
-    expect(aiCoopRound(s)).toBe(s);
   });
   it('kurzer Saisonlauf mit Förderspielern: KI gibt ab, Partner stellt sie auf, keine Abbrüche', () => {
     let w = base;
@@ -377,7 +354,7 @@ describe('Vom Chat gesetzt (B20, B21, B27)', () => {
     expect(aboveLeagueCap(w, p, partner.id)).toBe(true);
     expect(aboveLeagueCap(w, p)).toBe(false);
   });
-  it('B27: Fans zählen nur Eigengewächse in der Aufstellung (mit COOP); ohne COOP alle unter Vertrag', () => {
+  it('B27: Fans zählen nur Eigengewächse in der Aufstellung', () => {
     const club = clubOf(withCoop, up.id)!;
     const plan = club.matchplan!;
     const dressed = new Set([...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies]);
@@ -387,7 +364,5 @@ describe('Vom Chat gesetzt (B20, B21, B27)', () => {
     for (const p of bench) w = updatePlayer(w, p.id, (x) => ({ ...x, youthClub: up.id }));
     const core = (x: World) => fansChange(x, clubOf(x, up.id)!, null).fans;
     expect(core(w)).toEqual(core(withCoop));
-    undo = LAB.applyParams({ 'K18.COOP': false });
-    expect(core(w)).not.toEqual(core(withCoop));
   });
 });

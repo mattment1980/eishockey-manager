@@ -9,7 +9,6 @@ import { applyYoungRule } from './shortage.ts';
 import { ruleContext } from './lineupRules.ts';
 import { belowYouthLicence, fillStrength } from './youthStandard.ts';
 import { threeLinesCost } from './u23.ts';
-import { k18 } from './config/k18.ts';
 import { levelOfClub } from './leagues.ts';
 import { clubOf, squadOf } from './update.ts';
 
@@ -18,7 +17,7 @@ export function ruleLineup(world: World, clubId: string, plan: Matchplan, roster
   const club = clubOf(world, clubId);
   const { rules, ctx } = ruleContext(world, clubId, roster);
   if (!club || !rules.young) return { plan, players: roster };
-  const fill = k18('FILL') && !belowYouthLicence(world, club) ? fillStrength(world, club) : null;
+  const fill = !belowYouthLicence(world, club) ? fillStrength(world, club) : null;
   const r = applyYoungRule(plan, roster, club, { id: 'plan', date: world.date } as Fixture, rules, ctx, fill, roster.find((p) => p.position !== 'G'));
   return { plan: r.plan, players: r.temps.length ? [...roster, ...r.temps] : roster };
 }

@@ -14,6 +14,8 @@
   - Funktionen und Umbauten: `pnpm check:full` vor dem Merge; reine Umbauten mit `pnpm check:full --umbau` (Fingerabdruck muss gleich `scripts/fingerprint-basis.txt` bleiben). Hat sich das Verhalten gewollt geändert: `pnpm check:full --save`.
   - Engine-Änderungen zusätzlich `pnpm sim calibrate 10` (Ergebnis in `docs/kalibrierung.md`). Reine CSS-Umbauten: Bildschirmfotos vorher/nachher.
 - Gemeinsame Hilfen nutzen statt neu schreiben: `positions.ts`, `managers.ts` (`isHuman`, `humanClub`), `news.ts` (`addNews`, `myNews`), `format.ts` (`fmtNum`, `fmtK`), `clamp` aus `rng.ts`, `seasonLabel` aus `history.ts`, Liga-Helfer aus `leagues.ts`, `updateClub`/`updatePlayer` aus `update.ts` (einen Verein/Spieler ändern), `clubOf(world, id)`/`rosterOf(world, clubId)`/`playerIndex(world)`/`staffOfClub(world, clubId)` aus `update.ts` (nachschlagen statt `clubs.find`/`players.filter`), Buchen über `ledger.ts` (`bookExpense`), Woche über `week.ts` (`mondayOf`, `gamesInWeek`).
+- **Schalter für neue Pakete:** ein Schalterobjekt je Paket in `config/`, im Code nur über einen Helfer gelesen; nach dem Deploy ist der Abbau Pflichtschritt (Schalter, Pfade für „aus“, Prüfmodi, Basen).
+- **Kommentare** sagen, was gilt und warum; Herkunft höchstens als eine Kennung am Ende (`(K-18 1k)`), Verlauf steht im CHANGELOG.
 - **Keine Import-Kreise in `core`** (X-11, Test `tests/architektur.test.ts`): Was viele Teilsysteme brauchen, gehört in eine Blattdatei ohne Abhängigkeit zu großen Modulen (Beispiele `ledger.ts`, `week.ts`, `eventWear.ts`, `sponsors/people.ts`, `market/labels.ts`); nicht `economy.ts` oder ein `index.ts` aus einem Teilsystem heraus importieren, wenn eine Blattdatei reicht.
 
 ## Doku pflegen

@@ -1,11 +1,11 @@
 /**
- * K-18 Entscheidung 1m: Engine-Eichung „drei gegen vier Sturmreihen“.
+ * Engine-Eichung „drei gegen vier Sturmreihen“.
  * Die Mannschaftsstärke (`teamStrength`) ist ein nach Eiszeit gewichteter Mittelwert – ohne vierte Reihe steigt er, und das
  * gewürfelte Spiel kennt keine Müdigkeit. Dieses Skript misst mit der Engine, was drei Reihen wirklich kosten, und leitet daraus
- * den Abschlag je fehlender Reihe ab (`K18.THREE_LINES_COST`).
+ * den Abschlag je fehlender Reihe ab (`YOUNG.LINE_COST`); nach jeder Engine-Änderung neu messen (K-18 1m).
  *
- *   npx tsx scripts/k18-eichung.ts saison basis|drei [startwert] [saisons]   Saison-Lauf (Fitness, Verletzungen, Punkte der Testvereine)
- *   npx tsx scripts/k18-eichung.ts spiegel <fitF3> <fitF4> <fitD3> <fitD4> [spiele] [welten]
+ *   npx tsx scripts/eichung-drei-reihen.ts saison basis|drei [startwert] [saisons]   Saison-Lauf (Fitness, Verletzungen, Punkte der Testvereine)
+ *   npx tsx scripts/eichung-drei-reihen.ts spiegel <fitF3> <fitF4> <fitD3> <fitD4> [spiele] [welten]
  *        Mannschaft mit drei Reihen (Fitness wie im Saison-Lauf gemessen) gegen ihr Spiegelbild mit vier Reihen
  *
  * Ergebnis und Herleitung: docs/k18-bauvermerke.md.
@@ -29,7 +29,7 @@ const mean = (a: number[]) => (a.length ? a.reduce((x, y) => x + y, 0) / a.lengt
 const strength = (t: TeamInput) => toDisplay1(teamStrength(t.plan, new Map<string, Player>(t.players.map((p) => [p.id, p]))));
 
 const [mode, ...rest] = process.argv.slice(2);
-mkdirSync('sim-ergebnisse/k18-eichung', { recursive: true });
+mkdirSync('sim-ergebnisse/eichung-drei-reihen', { recursive: true });
 
 if (mode === 'saison') {
   const variant = rest[0] ?? 'basis';
@@ -86,7 +86,7 @@ if (mode === 'saison') {
     club: clubOf(w, id)!.name, level: r.level, games: r.games, ppg: r.pts / r.games, fitF: mean(r.fitF), fitD: mean(r.fitD),
     inj: r.inj / seasons, injDays: r.injDays / seasons, ts3: mean(r.ts3), ts4: mean(r.ts4),
   }));
-  writeFileSync(`sim-ergebnisse/k18-eichung/saison-${variant}-${seed}.json`, JSON.stringify(out, null, 1));
+  writeFileSync(`sim-ergebnisse/eichung-drei-reihen/saison-${variant}-${seed}.json`, JSON.stringify(out, null, 1));
   console.log(JSON.stringify(out));
 } else if (mode === 'spiegel') {
   const [fitF3, fitF4, fitD3, fitD4] = rest.slice(0, 4).map(Number);
@@ -123,8 +123,8 @@ if (mode === 'saison') {
     const dTs = mean(r.dts);
     return { level: Number(lv), games: r.games, winA: p, dEngine, se, dTeamStrength: dTs, abschlag: dTs - dEngine };
   });
-  writeFileSync(`sim-ergebnisse/k18-eichung/spiegel-${fitF3}-${fitF4}.json`, JSON.stringify(out, null, 1));
+  writeFileSync(`sim-ergebnisse/eichung-drei-reihen/spiegel-${fitF3}-${fitF4}.json`, JSON.stringify(out, null, 1));
   console.log(JSON.stringify(out, null, 1));
 } else {
-  console.log('Aufruf: npx tsx scripts/k18-eichung.ts saison basis|drei [startwert] [saisons]  |  spiegel <fitF3> <fitF4> <fitD3> <fitD4> [spiele] [welten]');
+  console.log('Aufruf: npx tsx scripts/eichung-drei-reihen.ts saison basis|drei [startwert] [saisons]  |  spiegel <fitF3> <fitF4> <fitD3> <fitD4> [spiele] [welten]');
 }

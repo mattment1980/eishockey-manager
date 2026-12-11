@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Matchplan, Player, Position } from '@ehm/schema';
-import { autoMatchplan, isAvailable, injuryStatus, overall, toDisplay, toDisplay1, effectiveRating, isImport, offenseRating, defenseRating, unitChemistry, slotRating, positionFit, F_SLOTS, D_SLOTS, rulesOf, planCheck, slotsOption, belowYouthLicence, k18, K18 } from '@ehm/core';
+import { autoMatchplan, isAvailable, injuryStatus, overall, toDisplay, toDisplay1, effectiveRating, isImport, offenseRating, defenseRating, unitChemistry, slotRating, positionFit, F_SLOTS, D_SLOTS, rulesOf, planCheck, slotsOption, belowYouthLicence, YOUNG } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { chemLabel, chemClass, chemTip } from '../squad/Locker.tsx';
 import { PlayerName, useUi } from '../../ui.tsx';
@@ -197,7 +197,7 @@ export function Lineup() {
   const bench = players.filter((p) => !dressed.has(p.id)).sort((a, b) => effectiveRating(b) - effectiveRating(a));
   // K-18: gemeinsame Prüfung (Ausländer + Pflichtplätze junger Deutscher); Auffüllen aus der Akademie nur über der Lizenzschwelle
   const check = club && plan ? planCheck(world, club.id, plan) : null;
-  const fillPossible = !!club && !!check && k18('FILL') && check.missing <= K18.FILL_MAX && !belowYouthLicence(world, club);
+  const fillPossible = !!club && !!check && check.missing <= YOUNG.FILL_MAX && !belowYouthLicence(world, club);
   const preset = Object.entries(SHARES).find(([, v]) => v.f.join() === plan.forwardShares.join())?.[0] ?? 'custom';
 
   const unitAvg = (ids: string[], slots?: readonly Position[], rate: Rate = overall) => {

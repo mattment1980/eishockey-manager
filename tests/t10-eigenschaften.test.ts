@@ -4,8 +4,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  horizonValue, marketSalary, offerUtility, standardTerms, feeAmount, fillStrength, academyYield, yieldCarries, coopValueForPartner, youngNeed, fillsNeed,
-  slotValue, standardPenalty, meetsStandard, levelOfClub, contractSquadOf, overall, toDisplay, seasonAge, homeNation, rulesOf, K18, clubOf,
+  horizonValue, marketSalary, offerUtility, standardTerms, feeAmount, fillStrength, academyYield, coopValueForPartner, youngNeed, fillsNeed,
+  slotValue, standardPenalty, meetsStandard, levelOfClub, contractSquadOf, overall, toDisplay, seasonAge, homeNation, rulesOf, YOUNG, clubOf,
 } from '@ehm/core';
 import type { Club, Player, World } from '@ehm/schema';
 import { generateWorld } from '@ehm/data';
@@ -75,11 +75,10 @@ describe.each(worlds)('Wertfunktionen (%s)', (_name, w) => {
     }
   });
 
-  it('Ertrag der Akademie nie negativ; mehr Ertrag → nie weniger Ausbauwunsch', () => {
+  it('Ertrag der Akademie nie negativ', () => {
     for (const c of clubs) {
       const y = academyYield(w, c);
       expect(y.total).toBeGreaterThanOrEqual(0);
-      for (const next of [y.cost, y.cost * 1.2]) if (yieldCarries(y, next)) expect(yieldCarries({ ...y, total: y.total * 1.5 + 1 }, next)).toBe(true);
     }
   });
 
@@ -126,6 +125,6 @@ describe('Vereine mit Kooperation: Wert gegen den eigenen Partner', () => {
   it('KI-Partner sagt in der Startwelt nur zu, wenn der Wert nicht negativ ist (Gegenprobe)', () => {
     const c: Club | undefined = clubOf(start, playing(start)[0].id);
     expect(c).toBeDefined();
-    expect(K18.COOP_SALARY_SHARE).toBeGreaterThan(0);
+    expect(YOUNG.COOP_SALARY_SHARE).toBeGreaterThan(0);
   });
 });

@@ -30,7 +30,7 @@ import { creditLineOf } from './stress.ts';
 import { boardCharacter } from './character.ts';
 import { mothballVenue, activeLevel } from '../venue/mothball.ts';
 import { mothballAcademy } from '../academy.ts';
-import { K18, k18 } from '../config/k18.ts';
+import { YOUNG } from '../config/young.ts';
 import { ROOMS } from '../config/venue.ts';
 import { levelOfClub } from '../leagues.ts';
 import { trustResetMonth } from './trust.ts';
@@ -144,7 +144,7 @@ function aiMothballCrisis(world: World, club: Club): World {
     if (extra > 0) w = mothballVenue(w, club.id, k, extra).world;
   }
   // K-18 1k: das Leistungszentrum nur oberhalb des Mindeststandards der Liga stilllegen (darunter erst ab Stufe STANDARD_AI_BELOW_STAGE)
-  const floor = k18('STANDARD') && (club.lead?.stage ?? 0) < K18.STANDARD_AI_BELOW_STAGE ? K18.STANDARD_TABLE[lv]?.center ?? 0 : 0;
+  const floor = (club.lead?.stage ?? 0) < YOUNG.STANDARD_AI_BELOW_STAGE ? YOUNG.STANDARD_TABLE[lv]?.center ?? 0 : 0;
   if (clubOf(w, club.id)!.academy.center > floor) w = mothballAcademy(w, club.id, 'center').world;
   return w;
 }

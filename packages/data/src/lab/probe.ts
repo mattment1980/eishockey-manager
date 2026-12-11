@@ -234,8 +234,13 @@ function p21Section(all: { seed: number; season: number; t: T10Season }[]): stri
   // O-40: Kooperation und Förderlizenz
   const coop = raw.filter((x) => x.kind === 'coop'), loans = raw.filter((x) => x.kind === 'loan' && x.chosen), recalls = raw.filter((x) => x.kind === 'recall' && x.chosen);
   const pairs = [...new Set(coop.map((x) => String(x.option)))].sort();
-  md.push('**Kooperation (O-40)**', '', '| Ligapaar | angenommen / angeboten |', '|---|---|');
-  for (const pr of pairs) { const xs = coop.filter((x) => x.option === pr); md.push(`| ${pr} | ${xs.filter((x) => x.chosen).length} / ${xs.length} |`); }
+  // je Vereinssaison zählen (A-34): Die KI prüft im Sommer täglich mehrere Partner – jede Prüfung ist eine Zeile im Protokoll
+  md.push('**Kooperation (O-40)**', '', '| Ligapaar | Vereinssaisons mit Abschluss / mit Suche |', '|---|---|');
+  for (const pr of pairs) {
+    const sought = new Map<string, boolean>();
+    for (const x of coop.filter((y) => y.option === pr)) { const key = `${x.seed}:${x.season}:${x.club}`; sought.set(key, (sought.get(key) ?? false) || x.chosen); }
+    md.push(`| ${pr} | ${[...sought.values()].filter(Boolean).length} / ${sought.size} |`);
+  }
   const ls: Record<number, { young: number; loan: number }> = {};
   for (const s of all) for (const [lv, x] of Object.entries(s.t.p21?.loanSlots ?? {})) { const y = (ls[+lv] ??= { young: 0, loan: 0 }); y.young += x.young; y.loan += x.loan; }
   md.push('', `Herkunft junger Deutscher im Aufgebot (T-11): per Förderlizenz Liga 1 / 2 / 3: ${lvs.map((lv) => pct(ls[lv]?.loan ?? 0, ls[lv]?.young ?? 0)).join(' / ')}`);

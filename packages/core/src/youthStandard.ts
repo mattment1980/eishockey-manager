@@ -1,13 +1,13 @@
 /**
  * K-18 1k Mindeststandard der Akademie (Lizenzauflage Liga 1 und 2) und Lizenzschwelle für das Auffüllen (1i).
- * Feste Ausstattung je Liga (`K18.STANDARD_TABLE`) statt Quote am Umsatz: kein Gleichschritt an einer Kante, keine Schwankung
- * mit dem Umsatz. Unter dem Standard: kein Jahrgang, kein Auffüllen der Pflichtplätze, Strafe je Liga (`K18.STANDARD_PENALTY`, Stufe 2: 300 T€ / 100 T€).
- * Aufsteiger haben `K18.STANDARD_GRACE` Saisons Frist – so lange gilt die Schwelle der alten Liga (Muster Hallenlizenz).
- * Liga 3 (und Schalter `STANDARD` aus): Schwelle ist der bisherige Mindestbetrag der Jugendarbeit (`youthBelowMinimum`).
+ * Feste Ausstattung je Liga (`YOUNG.STANDARD_TABLE`) statt Quote am Umsatz: kein Gleichschritt an einer Kante, keine Schwankung
+ * mit dem Umsatz. Unter dem Standard: kein Jahrgang, kein Auffüllen der Pflichtplätze, Strafe je Liga (`YOUNG.STANDARD_PENALTY`, Stufe 2: 300 T€ / 100 T€).
+ * Aufsteiger haben `YOUNG.STANDARD_GRACE` Saisons Frist – so lange gilt die Schwelle der alten Liga (Muster Hallenlizenz).
+ * Liga 3: Schwelle ist der Mindestbetrag der Jugendarbeit (`youthBelowMinimum`).
  */
 import type { Club, World } from '@ehm/schema';
 import { HousingSchema } from '@ehm/schema';
-import { K18, k18 } from './config/k18.ts';
+import { YOUNG } from './config/young.ts';
 import { helpersNeeded, youthCoaches, youthBelowMinimum, HOUSING_LABEL, CENTER_LABEL, youthPlayers } from './academy.ts';
 import { ACADEMY } from './config/youth.ts';
 import { leagueOfClub, nextLeagueOf } from './leagues.ts';
@@ -18,19 +18,18 @@ const HOUSING = HousingSchema.options;
 
 export interface StandardItem { key: 'helpers' | 'coaches' | 'center' | 'housing'; label: string; ok: boolean; have: string; need: string }
 
-/** Ligaebene, deren Mindeststandard für den Verein gilt (Frist: die der alten Liga); null = keiner (Liga 3, Schalter aus) */
+/** Ligaebene, deren Mindeststandard für den Verein gilt (Frist: die der alten Liga); null = keiner (Liga 3) */
 export function standardLevelOf(world: World, club: Club, season = world.season): number | null {
-  if (!k18('STANDARD')) return null;
   let level: number;
   if (season > world.season) {
     // Blick auf die nächste Saison (Jahrgang im Sommer vor dem Saisonwechsel): Liga nach Auf-/Abstieg; Aufsteiger in der Frist
     const cur = leagueOfClub(world, club.id).level, next = nextLeagueOf(world, club.id).level;
-    level = next < cur && K18.STANDARD_GRACE > 0 ? cur : next;
+    level = next < cur && YOUNG.STANDARD_GRACE > 0 ? cur : next;
   } else {
     const g = club.academy.standardGrace;
     level = g && season <= g.until ? g.level : leagueOfClub(world, club.id).level;
   }
-  return K18.STANDARD_TABLE[level] ? level : null;
+  return YOUNG.STANDARD_TABLE[level] ? level : null;
 }
 
 /** Frist läuft noch? (Aufsteiger) */
@@ -38,7 +37,7 @@ export const standardGraceRunning = (club: Club, season: number) => !!club.acade
 
 /** Die Auflagen einer Ligaebene mit Erfüllt/Fehlt (für Prüfung und Anzeige) */
 export function standardItems(world: World, club: Club, level: number): StandardItem[] {
-  const t = K18.STANDARD_TABLE[level];
+  const t = YOUNG.STANDARD_TABLE[level];
   if (!t) return [];
   const ac = club.academy;
   const need = Math.ceil(helpersNeeded(club) * t.helpers);
@@ -61,7 +60,7 @@ export function meetsStandard(world: World, club: Club, season = world.season): 
 
 /**
  * Unter der Lizenzschwelle (1i)? Dann kein Auffüllen der Pflichtplätze, Hochgezogene zählen nicht für die Pflicht, kein Jahrgang.
- * Liga 1/2: Mindeststandard; sonst (Liga 3, Frist aus Liga 3, Schalter aus): bisheriger Mindestbetrag.
+ * Liga 1/2: Mindeststandard; sonst (Liga 3, Frist aus Liga 3): Mindestbetrag der Jugendarbeit.
  */
 export function belowYouthLicence(world: World, club: Club, season = world.season): boolean {
   const level = standardLevelOf(world, club, season);
@@ -74,12 +73,12 @@ export const standardPenalty = (world: World, club: Club, season = world.season)
   // Akademie noch nicht angelegt (erste Finanzplanung im Weltgenerator, vor den Startakademien – die den Standard erfüllen, 6b): keine Strafe
   if (club.academy.intake === null) return 0;
   const lv = standardLevelOf(world, club, season);
-  return lv !== null && !meetsStandard(world, club, season) ? K18.STANDARD_PENALTY[lv] ?? 0 : 0;
+  return lv !== null && !meetsStandard(world, club, season) ? YOUNG.STANDARD_PENALTY[lv] ?? 0 : 0;
 };
 
 /**
  * Stärke der Nachwuchs-Platzhalter eines Vereins (1i/N2, intern wie Spielerstärke): U20-Stärke der eigenen Akademie minus
- * `K18.FILL_GAP`. KI: `academy.strength.u20` (aus den Indizes); Manager: Mittel der 15 besten Feldspieler der echten U20.
+ * `YOUNG.FILL_GAP`. KI: `academy.strength.u20` (aus den Indizes); Manager: Mittel der 15 besten Feldspieler der echten U20.
  */
 export function fillStrength(world: World, club: Club): { skater: number; goalie: number } {
   const s = club.academy.strength.u20;
@@ -91,5 +90,5 @@ export function fillStrength(world: World, club: Club): { skater: number; goalie
     if (sk.length) skater = sk.reduce((t, x) => t + x, 0) / sk.length;
     if (g) goalie = g;
   }
-  return { skater: skater - K18.FILL_GAP, goalie: goalie - K18.FILL_GAP };
+  return { skater: skater - YOUNG.FILL_GAP, goalie: goalie - YOUNG.FILL_GAP };
 }

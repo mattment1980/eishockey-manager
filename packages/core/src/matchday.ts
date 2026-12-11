@@ -38,7 +38,7 @@ import { compOf, fixturesOfClub, seasonRunning, rulesOf, homeNation } from './le
 import { countsYoungToi } from './youthFund.ts';
 import { sanitizePlan } from './lineup.ts';
 import { applyShortage, applyYoungRule, isTemp, isFillTemp, type YoungFill } from './shortage.ts';
-import { k18, K18 } from './config/k18.ts';
+import { YOUNG } from './config/young.ts';
 import { fillStrength, belowYouthLicence } from './youthStandard.ts';
 import { ruleContext, coverCheck, planCheck } from './lineupRules.ts';
 import { prepareNextDay, needed } from './competition.ts';
@@ -79,8 +79,8 @@ export function shortageFor(world: World, clubId: string, fixture: Fixture) {
   return applyShortage(plan, roster, c, fixture, world.players.find((p) => p.position !== 'G'), shortageYouth(world, c, fixture.date), tempStrength(world, c));
 }
 
-/** K-18 1i/N2: Stärke der Nachwuchs-Platzhalter aus der U20 der eigenen Akademie (Schalter `FILL`; sonst wie bisher nach Haushaltslage) */
-const tempStrength = (world: World, club: Club) => (k18('FILL') ? fillStrength(world, club) : undefined);
+/** Stärke der Nachwuchs-Platzhalter: aus der U20 der eigenen Akademie (K-18 1i/N2) */
+const tempStrength = (world: World, club: Club) => fillStrength(world, club);
 
 /**
  * K-18: Pflichtplätze eines Vereins für ein Spiel (Tausch mit der Bank, Platzhalter, drei Reihen) – nach Ausfall-Ersatz und
@@ -92,8 +92,8 @@ export function youngRuleFor(world: World, clubId: string, fixture: Fixture, sho
   const { rules, ctx } = ruleContext(world, c.id, roster);
   // 1j-3: Ersatzleute der Personalnot zählen nicht für die Pflicht
   const noCount = short.temps.length ? new Set([...(ctx.noCount ?? []), ...short.temps.map((p) => p.id)]) : ctx.noCount;
-  // 1i: Auffüllen nur über der Lizenzschwelle (und nur mit Schalter `FILL`)
-  const fill = rules.young && k18('FILL') && !belowYouthLicence(world, c) ? fillStrength(world, c) : null;
+  // 1i: Auffüllen nur über der Lizenzschwelle
+  const fill = rules.young && !belowYouthLicence(world, c) ? fillStrength(world, c) : null;
   return applyYoungRule(short.plan, [...roster, ...short.temps], c, fixture, rules, { ...ctx, noCount }, fill, world.players.find((p) => p.position !== 'G'));
 }
 
@@ -221,7 +221,7 @@ function record(comp: Competition, fixture: Fixture, res: MatchResult, byId: Map
     if (g2 !== undefined) { line.gr = (line.gr ?? 0) + g2; line.gn = (line.gn ?? 0) + 1; }
     line.g += s.goals; line.a += s.assists; line.pim += s.pim; line.pm += s.plusMinus; line.sog += s.shotsOnGoal; line.toi += s.toi;
     // O-36: Eiszeit junger Deutscher in der Hauptrunde je Verein (Nachwuchsförderung der Liga)
-    if (fixture.stage === 'regular' && nation && countsYoungToi(p, comp.year, nation, K18.AGE_U23)) {
+    if (fixture.stage === 'regular' && nation && countsYoungToi(p, comp.year, nation, YOUNG.AGE_U23)) {
       const cid = clubs[s.team];
       comp.youngToi = { ...(comp.youngToi ?? {}), [cid]: (comp.youngToi?.[cid] ?? 0) + s.toi };
     }

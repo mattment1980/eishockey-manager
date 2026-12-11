@@ -1,5 +1,7 @@
 # K-18 Stufe 1 „Jugendökonomie“ – Bauvermerke
 
+> **Seit P-10 Block 0 (11.12.2026):** Die Schalter sind abgebaut, die Stellschrauben heißen `YOUNG.*` in `packages/core/src/config/young.ts`. Prüfmodi `--k18-aus`/`--k18-stufe1`, ihre Fingerabdruck-Basen und `scripts/k18-schalter.ts` gibt es nicht mehr; `scripts/k18-eichung.ts` heißt `scripts/eichung-drei-reihen.ts`. Die Vermerke unten sind der Stand beim Bau.
+
 Stand 10.12.2026 · Zweig `k18-stufe1` · Konzept im Claude-Projekt `k18-konzept.md`, Auftrag `k18-start-briefing-stufe1.md` · Regeln `docs/u23-regel.md` · Schalter und Stellschrauben `packages/core/src/config/k18.ts`.
 
 Fallback: `main` @ `7239de8` (Code wie `ed512dd`, T-08 online). Fingerabdruck davon gesichert in `scripts/fingerprint-basis-vor-k18.txt`. Zurück: (a) `K18.ON = false` – Verhalten wie der Fallback, Spielstände bleiben im neuen Schema (Version 33); (b) Deploy-Stand auf `7239de8` zurücksetzen.

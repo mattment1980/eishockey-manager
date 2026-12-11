@@ -1,7 +1,7 @@
 /**
  * K-18 U23-Regel: Jahrgang (Saisonalter), Altersklassen und die **eine** Prüfung der Aufstellung für Ausländer- und U23/U21-Regel (1l).
  * Blattdatei (nur Konfiguration und Typen) – wird von Aufstellung, Personalnot, Markt, Planung und Oberfläche genutzt.
- * Regeln: `docs/u23-regel.md`; Stellschrauben `config/k18.ts`.
+ * Regeln: `docs/u23-regel.md`; Stellschrauben `config/young.ts`.
  *
  * Zählweise (1a–1f): Auf dem Spielbericht stehen 18 Feldspieler. In Liga 1 sind 3 Plätze deutschen U23-Feldspielern vorbehalten
  * (einer davon darf ein U24 sein) – höchstens 15 Feldspieler sind also „Ältere“ (ab 24, Ausländer, U24 über dem einen Platz).
@@ -9,8 +9,7 @@
  * nicht für vier Sturmreihen, gespielt wird mit drei (15 Feldspieler erfüllen die Regel immer). Gesperrt wird nie.
  */
 import type { Matchplan, Player } from '@ehm/schema';
-import { K18, k18 } from './config/k18.ts';
-import { ageOn } from './ratings.ts';
+import { YOUNG } from './config/young.ts';
 
 export interface YoungSlots { u23: number; u21: number; u24: number }
 export type YoungClass = 'u21' | 'u23' | 'u24';
@@ -21,32 +20,19 @@ export const GAME_SKATERS = 18;
 /** Saisonalter (Jahrgangsprinzip, 1e/3b): Saison-Startjahr minus Geburtsjahr; fest für die ganze Saison */
 export const seasonAge = (p: Pick<Player, 'birthDate'>, season: number): number => season - Number(p.birthDate.slice(0, 4));
 
-/**
- * Alter für Markt und Planung (3b): mit Schalter `SEASON_AGE` das Saisonalter der Saison `season`, sonst das Tagesalter `dayAge`
- * (wie vor K-18). Entwicklung, Körper und Anzeige rechnen weiter mit dem echten Alter und rufen das hier nicht.
- */
-export const planAge = (p: Pick<Player, 'birthDate'>, season: number, dayAge: number): number => (k18('SEASON_AGE') ? seasonAge(p, season) : dayAge);
-
 /** Saison (Startjahr) zu einem Datum: Saisonwechsel am 01.08. */
 export const seasonOfDate = (date: string): number => { const y = Number(date.slice(0, 4)); return Number(date.slice(5, 7)) >= 8 ? y : y - 1; };
 
 /**
- * Alter für die Markt- und Planungsschicht (3b, N9): mit Schalter `SEASON_AGE` das Saisonalter der Saison, in die `date` fällt
- * (alle Grenzen springen einmal im Jahr, am Saisonwechsel), sonst das Tagesalter wie vor K-18. Entwicklung, Körper (Verletzung,
- * Abbau, Karriereende) und Anzeige rechnen weiter mit `ageOn`.
+ * Alter für die Markt- und Planungsschicht: das Saisonalter der Saison, in die `date` fällt – alle Grenzen springen einmal im Jahr,
+ * am Saisonwechsel (K-18 3b, N9). Entwicklung, Körper (Verletzung, Abbau, Karriereende) und Anzeige rechnen weiter mit `ageOn`.
  */
-export const marketAge = (birthDate: string, date: string): number => (k18('SEASON_AGE') ? seasonOfDate(date) - Number(birthDate.slice(0, 4)) : ageOn(birthDate, date));
-
-/**
- * Obergrenze der Altersgruppe „jung“ am Markt (Segment, Potenzialaufschlag): mit Saisonalter = U23 der Regel (einen Jahrgang
- * schmaler als vorher, 3b), sonst der bisherige Wert `fallback` (SALARY_MARKET.YOUNG_MAX).
- */
-export const youngMaxAge = (fallback: number): number => (k18('SEASON_AGE') ? K18.AGE_U23 : fallback);
+export const marketAge = (birthDate: string, date: string): number => seasonOfDate(date) - Number(birthDate.slice(0, 4));
 
 /** Altersklasse eines Spielers in einer Saison (ohne Blick auf Pass und Position); null = älter */
 export function ageClass(p: Pick<Player, 'birthDate'>, season: number): YoungClass | null {
   const a = seasonAge(p, season);
-  return a <= K18.AGE_U21 ? 'u21' : a <= K18.AGE_U23 ? 'u23' : a === K18.AGE_U24 ? 'u24' : null;
+  return a <= YOUNG.AGE_U21 ? 'u21' : a <= YOUNG.AGE_U23 ? 'u23' : a === YOUNG.AGE_U24 ? 'u24' : null;
 }
 
 /** Klasse für die Pflichtplätze: nur Feldspieler (1d) mit dem Pass der Heimatnation (1f, Doppelpass zählt) */
@@ -129,6 +115,5 @@ export const missingLines = (plan: Pick<Matchplan, 'forwardShares'>): number => 
  * Müdigkeit selbst – der Abschlag gilt nur, wo mit `teamStrength` gerechnet wird (gewürfeltes Spiel, Bewertungen der KI).
  */
 export function threeLinesCost(plan: Pick<Matchplan, 'forwardShares'>, level: number): number {
-  if (!k18('THREE_LINES_COST')) return 0;
-  return missingLines(plan) * (K18.LINE_COST[level] ?? K18.LINE_COST[3] ?? 0);
+  return missingLines(plan) * (YOUNG.LINE_COST[level] ?? YOUNG.LINE_COST[3] ?? 0);
 }

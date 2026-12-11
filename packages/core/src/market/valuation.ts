@@ -1,5 +1,6 @@
 /** Markt: Bewertung des Spielers (Gehalt, Rolle, Wünsche, Nutzen eines Angebots) */
-import { marketAge, youngMaxAge } from '../u23.ts';
+import { marketAge } from '../u23.ts';
+import { YOUNG } from '../config/young.ts';
 import { clubOf, contractedTo } from '../update.ts';
 import { lockerMarket } from '../venue/effects.ts';
 import { daysBetween, hash01 } from '../calendar.ts';
@@ -81,7 +82,7 @@ export function marketPrice(world: World, p: Player): number {
   const seg = priceAt(world.market.salaryPrices ?? {}, q, familyOf(world, p));
   if (seg === null) return salaryAt(world, p, fitPayFactor(world, p));
   const age = marketAge(p.birthDate, world.date);
-  let s = age <= youngMaxAge(SALARY_MARKET.YOUNG_MAX) ? youngPrice(seg, priceAt(world.market.salaryPrices ?? {}, Math.max(q, toDisplay(p.hidden.potential)), familyOf(world, p))) : seg;
+  let s = age <= YOUNG.AGE_U23 ? youngPrice(seg, priceAt(world.market.salaryPrices ?? {}, Math.max(q, toDisplay(p.hidden.potential)), familyOf(world, p))) : seg;
   if (isImportDE(p)) s = Math.max(s, abroadPrice(world, q));
   return Math.round(Math.max(SALARY.MIN, s) / SALARY.ROUND) * SALARY.ROUND;
 }
@@ -271,8 +272,7 @@ export function clauseValue(world: World, p: Player, clubId: string, terms: Term
   if (!c.relegation && !c.promotionRaise && !c.relegationCut && c.league === null) return v;
   const o = leagueOutlook(world, clubId);
   // Abstiegsklausel: Spieler schätzen die Freiheit, bei Abstieg zu gehen
-  // P-09 E38: ohne festen Grundwert nur nach Abstiegsrisiko (Schalter „alt“: mit Grundwert)
-  // P-09 E15 (Baustein 5): Jüngere schätzen die Abstiegsklausel hoch, Ältere wenig
+  // ohne festen Grundwert nur nach Abstiegsrisiko; Jüngere schätzen die Klausel hoch, Ältere wenig (P-09 E38, E15)
   if (c.relegation) v += UTILITY.RELEGATION_PER_RISK * o.down * relegationAgeFactor(marketAge(p.birthDate, world.date));
   // Gehalt bei Aufstieg mehr / bei Abstieg weniger (Verluste wiegen schwerer)
   v += pr.money * (c.promotionRaise * o.up - c.relegationCut * o.down * 1.3);

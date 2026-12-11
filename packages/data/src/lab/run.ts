@@ -370,8 +370,8 @@ function k18SeasonStart(w: World) {
       const dressed = dressedSkaterIds(plan).map((id) => map.get(id)).filter((p): p is NonNullable<typeof p> => !!p);
       L.own18 += dressed.filter((p) => p.youthClub === c.id).length;
       let own = 0, tot = 0;
-      plan.forwardLines.forEach((l, i) => l.forEach((id) => { const p = map.get(id); const s = plan.forwardShares[i] ?? 0; tot += s; if (p && p.youthClub === c.id && seasonAge(p, season) <= CONFIG.K18.AGE_U23) own += s; }));
-      plan.defensePairs.forEach((l, i) => l.forEach((id) => { const p = map.get(id); const s = plan.defenseShares[i] ?? 0; tot += s; if (p && p.youthClub === c.id && seasonAge(p, season) <= CONFIG.K18.AGE_U23) own += s; }));
+      plan.forwardLines.forEach((l, i) => l.forEach((id) => { const p = map.get(id); const s = plan.forwardShares[i] ?? 0; tot += s; if (p && p.youthClub === c.id && seasonAge(p, season) <= CONFIG.YOUNG.AGE_U23) own += s; }));
+      plan.defensePairs.forEach((l, i) => l.forEach((id) => { const p = map.get(id); const s = plan.defenseShares[i] ?? 0; tot += s; if (p && p.youthClub === c.id && seasonAge(p, season) <= CONFIG.YOUNG.AGE_U23) own += s; }));
       L.ownToi += tot ? own / tot : 0;
       if (rule) {
         L.missing += planCheck(w, c.id)?.missing ?? 0;
@@ -387,7 +387,7 @@ function k18SeasonStart(w: World) {
   }
   // Knappheit und Markt: deutsche Feldspieler nach Klasse
   const de = w.players.filter((p) => p.position !== 'G' && !p.youth && p.nationalities.includes('DE'));
-  const young = de.filter((p) => seasonAge(p, season) <= CONFIG.K18.AGE_U23);
+  const young = de.filter((p) => seasonAge(p, season) <= CONFIG.YOUNG.AGE_U23);
   const free = young.filter((p) => !p.contract);
   const sal = (list: typeof de) => { const xs = list.filter((p) => p.contract && p.contract.role !== 'prospect' && Math.abs(st(p) - 11) <= 1).map((p) => p.contract!.salary); return xs.length ? xs.reduce((t, x) => t + x, 0) / xs.length : null; };
   const taken = w.players.filter((p) => p.youthClub && !p.youth && [20, 21].includes(seasonAge(p, season)));
@@ -398,7 +398,7 @@ function k18SeasonStart(w: World) {
       youngGe11: young.filter((p) => st(p) >= 11).length,
       salYoung: sal(young), salPrime: sal(de.filter((p) => { const a = seasonAge(p, season); return a >= 24 && a <= 30; })),
       freeLt9: free.filter((p) => st(p) < 9).length, free9: free.filter((p) => st(p) >= 9 && st(p) < 11).length, freeGe11: free.filter((p) => st(p) >= 11).length,
-      freeU21: free.filter((p) => seasonAge(p, season) <= CONFIG.K18.AGE_U21).length, freeU23: free.filter((p) => seasonAge(p, season) > CONFIG.K18.AGE_U21).length,
+      freeU21: free.filter((p) => seasonAge(p, season) <= CONFIG.YOUNG.AGE_U21).length, freeU23: free.filter((p) => seasonAge(p, season) > CONFIG.YOUNG.AGE_U21).length,
       taken2021: taken.length, taken2021Club: taken.filter((p) => p.contract).length,
     },
   };

@@ -6,7 +6,6 @@
 import type { Matchplan, Player, World } from '@ehm/schema';
 import type { LineupOptions } from './lineup.ts';
 import { checkPlan, type CheckContext, type CheckRules, type RuleCheck } from './u23.ts';
-import { k18 } from './config/k18.ts';
 import { homeNation, rulesOf, type Rules } from './leagues.ts';
 import { belowYouthLicence } from './youthStandard.ts';
 import { clubOf, squadOf } from './update.ts';
@@ -21,7 +20,7 @@ export function ruleContext(world: World, clubId: string, roster: Player[] = squ
   return { rules, ctx: { season: world.season, nation: homeNation(world, clubId), noCount } };
 }
 
-/** Angabe `slots` für `autoMatchplan` (fehlt ohne Regel – dann rechnet die Aufstellung wie vor K-18) */
+/** Angabe `slots` für `autoMatchplan` (fehlt in Ligen ohne Regel – dann ohne Pflichtplätze) */
 export function slotsOption(world: World, clubId: string, roster?: Player[]): LineupOptions['slots'] {
   const { rules, ctx } = ruleContext(world, clubId, roster);
   return rules.young ? { young: rules.young, season: ctx.season, noCount: ctx.noCount } : undefined;
@@ -35,9 +34,9 @@ export function planCheck(world: World, clubId: string, plan: Matchplan | null |
   return checkPlan(plan, new Map(roster.map((p) => [p.id, p])), rules, ctx);
 }
 
-/** Angabe für `coverPlan`: Ersatz nach der gemeinsamen Prüfung wählen (ohne Schalter `RULE`: wie vor K-18, ohne Prüfung) */
+/** Angabe für `coverPlan`: Ersatz nach der gemeinsamen Prüfung wählen */
 export function coverCheck(world: World, clubId: string, roster?: Player[]): { rules: CheckRules; ctx: CheckContext } | undefined {
-  return k18('RULE') ? ruleContext(world, clubId, roster) : undefined;
+  return ruleContext(world, clubId, roster);
 }
 
 /** Alle Angaben der gemeinsamen Prüfung für `autoMatchplan` (Heimatnation, Ausländergrenze, Pflichtplätze) */

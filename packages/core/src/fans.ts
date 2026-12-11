@@ -11,7 +11,6 @@ import type { Club, ClubFans, FanSegmentKey, World } from '@ehm/schema';
 import { FANS } from './config/stadium.ts';
 import { finalPlaceOf } from './leagues.ts';
 import { clamp } from './rng.ts';
-import { k18 } from './config/k18.ts';
 import { ACTIONS } from './stadium/actions.ts';
 import { contractedTo } from './update.ts';
 
@@ -68,7 +67,7 @@ export function fansChange(world: World, club: Club, move: 'up' | 'down' | null)
   const atmo = games.length ? (games.reduce((t, g) => t + g.atmosphere, 0) / games.length - 55) / 45 : 0;
   const family = games.filter((g) => g.actionId && ACTIONS.find((a) => a.id === g.actionId)?.family).length;
   // K-18 Stufe 2 (B27): mit Förderlizenz zählen nur Eigengewächse, die für den Verein auflaufen (in der Aufstellung)
-  const dressed = k18('COOP') && club.matchplan ? new Set([...club.matchplan.forwardLines.flat(), ...club.matchplan.defensePairs.flat(), ...club.matchplan.goalies]) : null;
+  const dressed = club.matchplan ? new Set([...club.matchplan.forwardLines.flat(), ...club.matchplan.defensePairs.flat(), ...club.matchplan.goalies]) : null;
   const homegrown = world.players.filter((p) => contractedTo(p, club.id) && p.youthClub === club.id && (!dressed || dressed.has(p.id))).length;
   const mv = (move === 'down' ? FANS.RELEGATION : move === 'up' ? FANS.PROMOTION : 0) + marketingLoyalty(world, club);
   const raw: Record<FanSegmentKey, number> = {

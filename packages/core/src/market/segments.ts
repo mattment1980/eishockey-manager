@@ -2,7 +2,8 @@
  * Gehaltsmarkt (P-08): Segmente und Preisabfrage (Blattdatei – ohne Bewertung und KI, damit valuation.ts sie nutzen kann).
  * Segment = Stärkeband (Anzeige, 0,5er Schritte) × Positionsgruppe × Inland/Ausland × Altersgruppe.
  */
-import { marketAge, youngMaxAge } from '../u23.ts';
+import { marketAge } from '../u23.ts';
+import { YOUNG } from '../config/young.ts';
 import type { Player, World } from '@ehm/schema';
 import { SALARY_MARKET as SM } from '../config/market.ts';
 import { ageOn, overall, toDisplay } from '../ratings.ts';
@@ -13,7 +14,7 @@ export type SegGroup = 'F' | 'D' | 'G';
 export const AGE_GROUPS: AgeGroup[] = ['j', 'b', 'a'];
 export const POS_GROUPS: SegGroup[] = ['F', 'D', 'G'];
 
-export const ageGroupOf = (age: number): AgeGroup => (age <= youngMaxAge(SM.YOUNG_MAX) ? 'j' : age <= SM.PRIME_MAX ? 'b' : 'a');
+export const ageGroupOf = (age: number): AgeGroup => (age <= YOUNG.AGE_U23 ? 'j' : age <= SM.PRIME_MAX ? 'b' : 'a');
 
 /** Untergrenzen aller Stärkebänder */
 export const BANDS: number[] = (() => { const out: number[] = []; for (let b = SM.MIN; b <= SM.MAX + 1e-9; b += SM.BAND) out.push(Math.round(b * 10) / 10); return out; })();
