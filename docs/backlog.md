@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-11). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-25, K-20, I-45, B-18, A-41, O-50, T-12.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-25, K-20, I-45, B-18, A-45, O-50, T-12.
 
 ## Releases
 
@@ -26,6 +26,10 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
   - **A-38** flow/economy.ts reicht Config-Werte weiter (export { E, DEBT, MARKET_VALUE, BACKER, INVEST, AI_MONEY }) – Nutzer sollen direkt aus config/ lesen · S · C? — mit Block D (Stellschrauben aus der Logik) *(Claude)*
   - **A-39** Gleichnamige fill/Vars in media (Kommentar commentary/say.ts und Magazin magazine/text.ts) – deshalb führt media/index.ts magazine/text.ts nur über magazine/index.ts (fillMagazine); eindeutige Namen machen die Ausnahme überflüssig · S · C? — bei Gelegenheit umbenennen *(Claude)*
   - **A-40** data/commandList.ts braucht nach P-10 C9 nur noch @ehm/core – Umzug nach core/flow prüfen (Test eingaben.test.ts, Store-Import) · S · C? — bei Gelegenheit umziehen *(Claude)*
+  - **A-41** Sommer nur noch in Tagen (Review 5 W6): Phasen 0–4 der Sommerpause aus dem Datum ableiten und das Feld streichen, falls sie nur noch Anzeige sind · M · C? — bei Gelegenheit prüfen (Folgepunkt aus P-10) *(Claude)*
+  - **A-42** KI-Entscheidungen je Bereich bündeln und Mensch/KI-Verzweigung an einer Stelle je Tagesschritt (Review 5 W7, 134 Verzweigungen) · L · C? — mit K-16 (Trainer-KI) angehen *(Claude)*
+  - **A-43** Spielstand verdichten (Spielberichte, Review 5 P4) und Programm in Teilen laden (P5) · M · C? — mit S-22 bzw. App-Version *(Claude)*
+  - **A-44** labProbe (Mess-Protokoll des Labors) hat globalen Modulzustand PROBE.on/log in core/base/labProbe.ts – je Lauf kapseln bzw. als optionalen Empfänger übergeben, bevor Worker-Parallelität oder Multiplayer kommt (Review 5 W9) · S · C? — vor Multiplayer bzw. parallelen Läufen in einem Prozess *(Claude)*
 
 ### Next
 

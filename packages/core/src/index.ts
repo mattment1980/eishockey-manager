@@ -65,16 +65,16 @@ export {
   type TerminDef, type TextSpec, applyEffects, eventCtx, randomDef, terminBlocked, terminDef, terminSlots, wear,
 } from './effects/index.ts';
 export {
-  AUTO_PICK, CAMPS, type DevFactors, FOCUS, INTENSITIES, INTENSITY, PLANS, PLAN_GROUPS, type PlanGroup,
-  TRAINING_FOCUS_ORDER, type WeekStatus, aboveLeagueCap, answerCampEvent, applyVacationMorale, attrChange, bookCamp,
-  buildTestDay, campAutoBook, campBlocked, campCost, campDaysInWeek, campDef, campDefaults, campEventView, campWindow,
-  cancelRetrain, clearTrainingLog, coachPlan, coachPlans, coverInjuries, coverLineup, coverPlan, devCapOfClub, devFactors,
-  developSummer, developSummerPart, developSummerStep, fitnessLabel, formLabel, healInjuries, inCamp, individualFor,
-  injuredCount, injuryLabel, isRestPlan, lineupIssues, lineupStuck, loadLabel, makeInjury, medicalFactors, nextMatchDate,
-  nextTrainingWeek, overallAt, ovrChange, planById, planOf, plansFor, prognosisText, progressRetrain, recoverFitness,
-  recoveryFactor, resetDevRef, resetPlansToCoach, retrainMonthsLeft, retrainOptions, retrainPace, rosterAverages,
-  runTraining, seedDevRef, setGroupPlan, setPlan, startCamp, startRetrain, suggestPlan, suggestTraining, summerDrive,
-  talentSpeed, trainingDev, updateCondition, weekEffect, weekStatus, withInjury,
+  AUTO_PICK, CAMPS, type DevFactors, FOCUS, INTENSITIES, PLANS, PLAN_GROUPS, type PlanGroup, TRAINING_FOCUS_ORDER,
+  type WeekStatus, aboveLeagueCap, answerCampEvent, applyVacationMorale, attrChange, bookCamp, buildTestDay, campAutoBook,
+  campBlocked, campCost, campDaysInWeek, campDef, campDefaults, campEventView, campWindow, cancelRetrain, clearTrainingLog,
+  coachPlan, coachPlans, coverInjuries, coverLineup, coverPlan, devCapOfClub, devFactors, developSummer, developSummerPart,
+  developSummerStep, fitnessLabel, formLabel, healInjuries, inCamp, individualFor, injuredCount, injuryLabel, isRestPlan,
+  lineupIssues, lineupStuck, loadLabel, makeInjury, medicalFactors, nextMatchDate, nextTrainingWeek, overallAt, ovrChange,
+  planById, planOf, plansFor, prognosisText, progressRetrain, recoverFitness, recoveryFactor, resetDevRef,
+  resetPlansToCoach, retrainMonthsLeft, retrainOptions, retrainPace, rosterAverages, runTraining, seedDevRef, setGroupPlan,
+  setPlan, startCamp, startRetrain, suggestPlan, suggestTraining, summerDrive, talentSpeed, trainingDev, updateCondition,
+  weekEffect, weekStatus, withInjury,
 } from './training/index.ts';
 export {
   BANDS, FAMILIES, type OfferResponse, afterSigning, availability, chargeFee, checkLimits, clauseValue, countingShare,
@@ -175,6 +175,7 @@ export { DIRECTOR } from './config/scouting.ts';
 export { SHORTAGE, SUMMER, TEST } from './config/season.ts';
 export { SPON, SPONSOR_WORK, SPON_LOYALTY } from './config/sponsors.ts';
 export { CATCHMENT, FAN_POTENTIAL, ST } from './config/stadium.ts';
+export { INTENSITY } from './config/training.ts';
 export { ROOMS, SITE, VENUE } from './config/venue.ts';
 export { YOUNG } from './config/young.ts';
 export { ACADEMY, BASIS, POACH, YOUTH_FOCUS } from './config/youth.ts';

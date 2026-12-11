@@ -83,9 +83,9 @@ const GOALIE_CLASS: Record<GoalieAttribute, Cls> = {
 /** Wachstumsfaktor nach Alter und Attributklasse (0 … 1) */
 export function growthByAge(age: number, cls: Cls): number {
   if (cls === 'fixed') return 0;
-  if (cls === 'physical') return age <= 22 ? 1 : age <= 24 ? 0.6 : age <= 26 ? 0.25 : 0;
-  if (cls === 'technical') return age <= 23 ? 1 : age <= 26 ? 0.65 : age <= 28 ? 0.3 : 0.08;
-  return age <= 21 ? 0.7 : age <= 27 ? 1 : age <= 31 ? 0.55 : 0.25;
+  const g = DEV.GROWTH_AGE[cls === 'physical' || cls === 'technical' ? cls : 'mental'];
+  for (const [upTo, f] of g.steps) if (age <= upTo) return f;
+  return g.rest;
 }
 
 /** Abbau je Jahr in internen Punkten */
@@ -122,7 +122,7 @@ export interface DevFactors {
 
 /** Eiszeitfaktor aus der laufenden Saison (Tribüne bremst, viel Eiszeit fördert) */
 function playtimeFactor(world: World, p: Player): number {
-  if (!p.contract) return 0.75; // vereinslos: nur Eigentraining
+  if (!p.contract) return DEV.PLAY_FREE; // vereinslos: nur Eigentraining
   const part = loanPartnerThisSeason(world, p);
   let st = compOf(world, p.contract.clubId)?.stats.regular[p.id];
   let played = fixturesOfClub(world, p.contract.clubId).filter((f) => f.result && f.stage === 'regular').length;
@@ -132,26 +132,26 @@ function playtimeFactor(world: World, p: Player): number {
     st = a || b ? { ...(a ?? b)!, gp: (a?.gp ?? 0) + (b?.gp ?? 0), toi: (a?.toi ?? 0) + (b?.toi ?? 0), gs: (a?.gs ?? 0) + (b?.gs ?? 0) } : undefined;
     played = fixturesOfClub(world, seasonClubOf(world, p)!).filter((f) => f.result && f.stage === 'regular').length;
   }
-  if (played < 4) return 1; // Saison hat kaum begonnen
-  if (!st || st.gp === 0) return 0.7;
+  if (played < DEV.PLAY_START_GAMES) return 1; // Saison hat kaum begonnen
+  if (!st || st.gp === 0) return DEV.PLAY_NONE;
   const share = st.gp / played;
-  if (p.position === 'G') return 0.75 + 0.5 * Math.min(1, st.gs / Math.max(1, played * 0.6));
+  if (p.position === 'G') return DEV.PLAY_GOALIE_BASE + DEV.PLAY_GOALIE_SPAN * Math.min(1, st.gs / Math.max(1, played * DEV.PLAY_GOALIE_SHARE));
   const minutes = st.toi / 60 / st.gp;
-  return (0.75 + 0.25 * share) * (minutes >= 16 ? 1.15 : minutes >= 11 ? 1.05 : minutes >= 7 ? 0.95 : 0.85);
+  return (DEV.PLAY_BASE + DEV.PLAY_SPAN * share) * (DEV.PLAY_MINUTES.find(([from]) => minutes >= from)?.[1] ?? DEV.PLAY_MINUTES_REST);
 }
 
 /** Faktoren des Entwicklungstempos eines Spielers */
 export function devFactors(world: World, p: Player, date: string, withTraining = true, clubId: string | undefined = playClubId(p)): DevFactors {
   const age = ageOn(p.birthDate, date);
   const staff = clubId ? world.staff.filter((s) => contractedTo(s, clubId)) : [];
-  const devCoach = staff.filter((s) => s.role === 'assistantCoach' || s.role === 'youthCoach' || s.role === 'goalieCoach').reduce((m, s) => Math.max(m, toDisplay(s.ratings.development)), 0) || 8;
-  const ausbilder = staff.some((s) => s.traits.some((t) => t.id === 'ausbilder' && t.strength >= 50));
-  const coachPro = (0.85 + (devCoach / 20) * 0.3) * (ausbilder && age <= 23 ? 1.1 : 1);
-  const mentorHere = clubId && age <= 23
-    ? world.players.some((m) => m.id !== p.id && playClubId(m) === clubId && hasTrait(m, 'mentor') && ageOn(m.birthDate, date) >= 27)
+  const devCoach = staff.filter((s) => s.role === 'assistantCoach' || s.role === 'youthCoach' || s.role === 'goalieCoach').reduce((m, s) => Math.max(m, toDisplay(s.ratings.development)), 0) || DEV.COACH_NONE;
+  const ausbilder = staff.some((s) => s.traits.some((t) => t.id === 'ausbilder' && t.strength >= DEV.AUSBILDER_MIN));
+  const coachPro = (DEV.COACH_BASE + (devCoach / 20) * DEV.COACH_SPAN) * (ausbilder && age <= DEV.YOUNG_UNTIL ? DEV.AUSBILDER : 1);
+  const mentorHere = clubId && age <= DEV.YOUNG_UNTIL
+    ? world.players.some((m) => m.id !== p.id && playClubId(m) === clubId && hasTrait(m, 'mentor') && ageOn(m.birthDate, date) >= DEV.MENTOR_FROM)
     : false;
-  const mentor = mentorHere ? 1.08 : 1;
-  const personality = (0.85 + (p.hidden.professionalism / 200) * 0.3) * (hasTrait(p, 'perfektionist') ? 1.1 : 1);
+  const mentor = mentorHere ? DEV.MENTOR : 1;
+  const personality = (DEV.PERSONALITY_BASE + (p.hidden.professionalism / 200) * DEV.PERSONALITY_SPAN) * (hasTrait(p, 'perfektionist') ? DEV.PERFEKTIONIST : 1);
   const talent = talentSpeed(p.hidden.potential);
   // Jugendspieler (S-01): Spielzeit im Jugendteam und Entwicklungsfaktor der Akademie statt Profi-Spielzeit/Trainer
   const yf = youthDevFactors(world, p);
@@ -201,7 +201,7 @@ export function developPlayer(world: World, p: Player, date: string, share: numb
   // Jugendspieler (S-01): Zuwachs je Jahr begrenzt
   if (p.youth && !p.contract) growth = Math.min(growth, ACADEMY.MAX_GAIN_YEAR * share);
   growth = leagueGrowth(world, playClubId(p), ovr, growth);
-  const noise = (k: string) => 0.6 + hash01(`${tag}:${p.id}:${k}`) * 0.8; // 0,6 … 1,4
+  const noise = (k: string) => DEV.NOISE_MIN + hash01(`${tag}:${p.id}:${k}`) * DEV.NOISE_SPAN;
   // S-02a: Athletiktrainer × Kraftraum steigern in der Saison den Zuwachs der Athletik-Attribute
   const ath = owner ? athleticsGain(owner, staffLevel(world, owner.id, 'athleticsCoach')) : 1;
   const next = { skater: { ...p.skater } as AttrMap, goalie: p.goalie ? ({ ...p.goalie } as AttrMap) : undefined };
@@ -215,8 +215,8 @@ export function developPlayer(world: World, p: Player, date: string, share: numb
       let delta = mean > 0 ? growth * (weights[i] / mean) * noise(k) * (ATHLETIC_ATTRS.has(k) ? ath : 1) : 0;
       // Frust: unzufriedene Spieler (z. B. Stars ohne Eiszeit) verlieren in der Saison an Stärke
       if (p.condition.morale < DEV.FRUST_BELOW) delta -= DEV.FRUST_RATE * ((DEV.FRUST_BELOW - p.condition.morale) / DEV.FRUST_BELOW) / DEV.SEASON_MONTHS;
-      if (k === 'leadership') delta += (f.age >= 22 ? 1.5 : 0.5) * share;
-      if (k === 'discipline') delta += (hash01(`${tag}:${p.id}:disz`) - 0.5) * 4 * share;
+      if (k === 'leadership') delta += (f.age >= DEV.LEADERSHIP_FROM ? DEV.LEADERSHIP_OLD : DEV.LEADERSHIP_YOUNG) * share;
+      if (k === 'discipline') delta += (hash01(`${tag}:${p.id}:disz`) - 0.5) * DEV.DISCIPLINE_SWING * share;
       const v = vals[k] + roundBy(delta, `${tag}:${p.id}:${k}:r`);
       vals[k] = Math.max(1, Math.min(200, v));
     });
@@ -313,12 +313,12 @@ export function developSummerPart(world: World, p: Player, date: string, part: S
   const growthMod = sc ? Math.max(DEV.GRADE_GROWTH_MIN, Math.min(DEV.GRADE_GROWTH_MAX, 1 + DEV.GRADE_GROWTH * sc.score)) : form * (plan?.growth ?? 1);
   const declineMod = sc
     ? Math.max(DEV.GRADE_DECLINE_MIN, Math.min(DEV.GRADE_DECLINE_MAX, 1 - DEV.GRADE_DECLINE * sc.score))
-    : (2 - Math.min(1.6, form)) * (plan?.decline ?? 1);
+    : (DEV.DECLINE_FORM_BASE - Math.min(DEV.DECLINE_FORM_CAP, form)) * (plan?.decline ?? 1);
   const baseTotal = f.talent * f.playtime * f.coach * f.mentor * f.personality;
   let growth = gap * DEV.YEAR_RATE * share * baseTotal * growthMod;
   // Entwicklungssprung (einmal je Sommer, verteilt auf beide Schritte)
-  const jump = gap > 12 && ageG <= 23 && hash01(`${tag}:${p.id}:sprung`) < DEV.JUMP_CHANCE * f.talent;
-  if (jump) growth += gap * 0.25;
+  const jump = gap > DEV.JUMP_GAP && ageG <= DEV.JUMP_AGE && hash01(`${tag}:${p.id}:sprung`) < DEV.JUMP_CHANCE * f.talent;
+  if (jump) growth += gap * DEV.JUMP_SHARE;
   // gute Saison: zusätzlicher Zuwachs auch nahe am Potenzial (darüber nie)
   if (sc && sc.score > 0) growth += Math.min(gap, DEV.GRADE_BONUS * sc.score);
   // Jugendspieler (S-01): Zuwachs je Jahr begrenzt
@@ -336,8 +336,8 @@ export function developSummerPart(world: World, p: Player, date: string, part: S
   const pw = plan ? planWeights(plan) : {};
   const athl = base.filter((b) => inPart(b.cls, 'athletic') && b.d > 0);
   const planNorm = athl.length && plan ? athl.reduce((a, b) => a + b.d, 0) / Math.max(1e-9, athl.reduce((a, b) => a + b.d * (pw[b.key] ?? 1), 0)) : 1;
-  const noise = (key: string) => 0.6 + hash01(`${tag}:${part}:${p.id}:${key}`) * 0.8;
-  const pro = 1.15 - p.hidden.professionalism / 400;
+  const noise = (key: string) => DEV.NOISE_MIN + hash01(`${tag}:${part}:${p.id}:${key}`) * DEV.NOISE_SPAN;
+  const pro = DEV.PRO_DECLINE_BASE - p.hidden.professionalism / DEV.PRO_DECLINE_DIV;
   const next = { skater: { ...p.skater } as AttrMap, goalie: p.goalie ? ({ ...p.goalie } as AttrMap) : undefined };
   let decl = 0;
   for (const b of base) {
@@ -347,8 +347,8 @@ export function developSummerPart(world: World, p: Player, date: string, part: S
     const dl = declineByAge(ageG, b.cls) * pro * noise(`${b.key}:abbau`) * declineMod;
     delta -= dl;
     decl += dl;
-    if (b.key === 'leadership') delta += (f.age >= 22 ? 1.5 : 0.5) * share;
-    if (b.key === 'discipline') delta += (hash01(`${tag}:${p.id}:disz`) - 0.5) * 4 * share;
+    if (b.key === 'leadership') delta += (f.age >= DEV.LEADERSHIP_FROM ? DEV.LEADERSHIP_OLD : DEV.LEADERSHIP_YOUNG) * share;
+    if (b.key === 'discipline') delta += (hash01(`${tag}:${p.id}:disz`) - 0.5) * DEV.DISCIPLINE_SWING * share;
     vals[b.key] = Math.max(1, Math.min(200, vals[b.key] + roundBy(delta, `${tag}:${part}:${p.id}:${b.key}:r`)));
   }
   const np = capToPotential(p, ovr, freezeGoalieSkater(p, next));

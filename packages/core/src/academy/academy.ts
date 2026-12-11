@@ -158,8 +158,8 @@ export function youthDevFactors(world: World, p: Player): { playtime: number; co
   const team = p.youth.team;
   const mates = youthPlayers(world, club.id, team).filter((x) => x.position === p.position || (x.position !== 'G' && p.position !== 'G'));
   const rank = mates.filter((x) => x.id !== p.id && rate(x) > rate(p)).length;
-  const starters = p.position === 'G' ? 1 : 15;
-  const playtime = A.PLAYTIME[rank < starters ? 0 : rank < starters + 3 ? 1 : 2];
+  const starters = p.position === 'G' ? A.PLAYTIME_STARTERS_G : A.PLAYTIME_STARTERS;
+  const playtime = A.PLAYTIME[rank < starters ? 0 : rank < starters + A.PLAYTIME_ROTATION ? 1 : 2];
   return { playtime, coach: teamDevFactor(world, club, team) };
 }
 const rate = (p: Player) => overall(p);
@@ -398,7 +398,7 @@ export const setYouthKeep = (world: World, clubId: string, playerId: string, kee
  */
 export function youthStars(world: World, club: Club, p: Player): number {
   const real = Math.max(0.5, Math.min(5, Math.round(((p.hidden.potential - 70) / 12) * 2) / 2));
-  const err = (1 - talentIndex(world, club) / 20) * 2 * (hashKey(`${p.id}:${world.season}`) - 0.5) * 2;
+  const err = (1 - talentIndex(world, club) / 20) * A.STARS_ERROR * (hashKey(`${p.id}:${world.season}`) - 0.5) * 2;
   return Math.max(0.5, Math.min(5, Math.round((real + err) * 2) / 2));
 }
 const hashKey = (s: string) => {
@@ -482,5 +482,5 @@ export function initBasis(world: World, club: Club, season: number, rng: Rng): C
 /** Bonus auf die Startstärke der Kandidaten aus der U15 (intern) */
 export const u15Bonus = (club: Club) => {
   const s = basisStrength(club, 'u15');
-  return ((s.off * 0.45 + s.def * 0.35 + s.g * 0.2) - BASIS.START.u15) * BASIS.U15_TO_START;
+  return ((s.off * BASIS.U15_WEIGHTS.off + s.def * BASIS.U15_WEIGHTS.def + s.g * BASIS.U15_WEIGHTS.g) - BASIS.START.u15) * BASIS.U15_TO_START;
 };

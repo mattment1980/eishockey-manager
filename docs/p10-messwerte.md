@@ -23,15 +23,15 @@ Langsamste Testdateien (11.12.): `k18stufe2` 24 s, `leagues` 21 s, `summer` 19 s
 
 | Größe | Ausgang 11.12. | Ende P-10 |
 |---|---|---|
-| Dateien oberste Ebene `core` | 84 | |
-| `export *` in `core/index.ts` | 87 | |
-| öffentliche Laufzeit-Namen `@ehm/core` (ohne Typen) | 1.291 | |
-| `isHuman(` + `controller.type` | 136 | |
-| TypeScript ohne Tests (Zeilen) | 60.279 | |
-| Tests | 57 Dateien, 492 `it` (501 Fälle laut Vitest) | |
+| Dateien oberste Ebene `core` | 84 | **1** (`index.ts`; dazu `config/`, `content/` und 20 Bereichsordner) |
+| `export *` in `core/index.ts` | 87 | **1** (`CONFIG`) |
+| öffentliche Laufzeit-Namen `@ehm/core` (ohne Typen) | 1.291 | **904** (950 mit Typen) |
+| `isHuman(` + `controller.type` | 136 | 134 (W7 nicht Teil von P-10) |
+| TypeScript ohne Tests (Zeilen) | 60.279 | 59.272 |
+| Tests | 57 Dateien, 492 `it` (501 Fälle laut Vitest) | 58 Dateien, 505 `it` |
 | Skripte | 31 (26 TS, 3 Python) | nach Block A: 32 (inkl. `kennzahlen-lib`, `kennzahlen-trenner`), alle typgeprüft |
-| Programm (JS) | 1,96 + 1,00 MB | |
-| `CLAUDE.md` / `CHANGELOG.md` / `uebergabe.md` | 17,9 / 142 / 3,0 KB | nach Block A: 10,2 / 36 / 3,0 KB (Ziel ≤ 12 / – / ≤ 3 KB) |
+| Programm (JS) | 1,96 + 1,00 MB | 1,92 + 0,97 MB |
+| `CLAUDE.md` / `CHANGELOG.md` / `uebergabe.md` | 17,9 / 142 / 3,0 KB | 10,6 / 41 / 3,0 KB (Ziel ≤ 12 / – / ≤ 3 KB) |
 
 ## Rechenzeit (Block B – herausgenommen, jetzt O-49, Prio C)
 
@@ -92,6 +92,19 @@ Regeln aus `packages/data` nach `core` (Funktionsliste von Matthias freigegeben 
 | nach Schritt 9 | **950** (+13 verschobene, die `data`/Tests/Oberfläche nutzen; −3 `YOUTH_TRAITS`, `coachOf`, `youthAge` nicht mehr außen) | 0 | gleich | ±0 |
 
 `data/commandList.ts` braucht danach nur noch `@ehm/core` (Umzug nach `core` offen: A-40). Der Hinweis „Würfeltabelle passt nicht mehr zur Engine“ in `check:full` bestand schon auf `main` (Stempel `engineStand` vom Stand vor Block C; Block C hat Dateien im Engine-Ordner verschoben). Neu geeicht auf Matthias' Laptop (496cbca, 114 s, Freigabe Matthias 12.12.2026): `levels`, `spieleJeLiga`, `welten`, `start`, `tag`, `configHash` **exakt gleich**, nur die Stempel `engineStand` (98329fb3d5) und `commit` („unbekannt“, Kopie ohne Git) neu.
+
+## Block D – Stellschrauben aus der Logik (12.12.2026, Zweig `aufraeumen-p10-d`)
+
+| Datei | Zahlen im Code vorher → nachher (ohne 0, 1, 2, 0,5, 10, 12, 100) | jetzt in `config/` | bewusst im Code |
+|---|---|---|---|
+| `market/valuation.ts` | 71 → 10 | `PREFS`, `PERK_VALUE`, `OUTLOOK`, `UTILITY` | Altersgrenzen der Gehaltstabelle (gehören zu `SALARY.AGE_*`), Ligastufe |
+| `training/development.ts` | 84 → 27 | `DEV.*` | Attributskala 1–200, Anzeige /20, Box-Muller, Saisonmonate, Verlaufslänge, Textschwellen der Begründungen |
+| `training/injuries.ts` | 79 → 5 | `INJURY`, `INJ.*` | Formuntergrenze, Prognose-Anzeige, Verlaufslänge |
+| `training/training.ts` | 59 → 16 | `INTENSITY`, `COACH_INTENSITIES`, `DEV_SHARE`, `TRAIN.*` | 3 Einheiten / 3 Einzeltrainings (Regel), Fitness 40–100, Nachholgrenze 21 Tage, Belastungstexte |
+| `academy/academy.ts` | 51 → 46 (war schon weitgehend in `config/youth.ts`) | `ACADEMY.*`, `BASIS.U15_WEIGHTS` | Umrechnungen auf 1–20 und Sterne, Altersklassen, Ausbaustufen, Hash |
+| `engine/k08/game.ts` | 127 → 76 | `K08`, Abschnitt „aus der Spiellogik“ | Drittel 1200 s, Strafzeiten 120/240/300 s, Feldspieler, Normierung der Attribute (130/135/140, /20, /40, /60), Penaltyschießen 3 Runden |
+
+Fingerabdruck gleich der Basis, Kennzahlen ±0, öffentliche Namen 950 (unverändert). Labor-Katalog: 14 neue Einträge (Auswahl, Entscheidung Matthias 12.12.2026), alle übrigen über `config/` und `check:params <bereich>`. Würfeltabelle neu geeicht (Laptop, 33c32ba, 120 s): `levels` und Rahmen exakt gleich, nur die Stempel `engineStand` (4058621a2b) und `configHash` neu.
 
 ### Vergleichslauf vor/nach Block C (Laptop, 11.12.2026)
 

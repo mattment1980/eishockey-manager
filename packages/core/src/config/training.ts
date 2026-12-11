@@ -4,6 +4,7 @@
  * Prüfen nach Änderung: pnpm check:params training (zusätzlich: pnpm sim seasons 10).
  * Reine Parameteränderung → eine Zeile im CHANGELOG.md (alter → neuer Wert, Anlass, Kennzahl).
  */
+import type { TrainingFocus, TrainingIntensity } from '@ehm/schema';
 
 export const TRAIN = {
   /** Entwicklungsumfang einer typischen Woche (Bezugsgröße für Faktor 1,0) */
@@ -26,6 +27,49 @@ export const TRAIN = {
   /** Erholungstempo zwischen den Spielen: neutral bei Belastung 5 */
   RECOVERY_PER_LOAD: 0.04,
   RECOVERY_PER_REGEN: 0.05,
+  /** Erholungsfaktor: neutral bei dieser Wochenbelastung, begrenzt MIN–MAX */
+  RECOVERY_NEUTRAL_LOAD: 5, RECOVERY_MIN: 0.75, RECOVERY_MAX: 1.35,
+  /** Wirkung des Umfangs: DEV_BASE + DEV_SPAN × Umfang/Bezug (dann begrenzt DEV_MIN–DEV_MAX); Torhüter: Teamtraining wirkt nur zum Teil GOALIE_TEAM */
+  DEV_BASE: 0.85, DEV_SPAN: 0.15, GOALIE_TEAM: 0.5,
+  /** Ermüdung harter Einheiten nach Ausdauer: Faktor FATIGUE_BASE − Ausdauer (Anzeige) / FATIGUE_STAMINA_DIV */
+  FATIGUE_BASE: 1.25, FATIGUE_STAMINA_DIV: 40,
+  /** Trainingslager: harte Einheiten zählen stärker für die Moral */
+  CAMP_HARD: 1.5,
+  /** Toleranz für harte Wochen: TOL_BASE − Professionalität / 200 × TOL_SPAN */
+  TOL_BASE: 1.3, TOL_SPAN: 0.6,
+  /** Volle Woche: ab CRAMMED_GAMES Spielen und einer harten Einheit zusätzlicher Abzug */
+  CRAMMED_GAMES: 3, CRAMMED_FITNESS: 1.5, CRAMMED_MORALE: 0.5,
+  /** Einzeltraining: Moral plus, Fitness minus */
+  INDIV_MORALE: 0.5, INDIV_FITNESS: 0.6,
+  /** Eingespieltheit Über-/Unterzahl je Einheit (× Lerntempo) */
+  FAM_SPECIAL: 1.3,
+  /** Reihenchemie wächst bis zu diesem Wert */
+  CHEM_CAP: 88,
+  /** Co-Trainer: unter dieser Ø-Fitness eine Stufe leichter; Baustellen ab Eingespieltheit Taktik / Special Teams / Chemie unter … */
+  COACH_FIT_BELOW: 84, COACH_TACTICS_BELOW: 62, COACH_SPECIAL_BELOW: 58, COACH_CHEM_BELOW: 52,
+  /** Co-Trainer: höchstens so viele Schwerpunkte aus Baustellen */
+  COACH_NEEDS_MAX: 2,
+  /** Einzeltraining „Talente“: Luft zum Potenzial (intern) größer als */
+  AUTO_TALENT_GAP: 4,
+};
+
+/** Intensität einer Einheit: Belastung, Wirkung auf Entwicklung und Eingespieltheit, Fitness und Moral */
+export const INTENSITY: Record<TrainingIntensity, { label: string; load: number; dev: number; fam: number; fitness: number; morale: number }> = {
+  hard: { label: 'Hart', load: 3, dev: 1, fam: 1, fitness: -2.6, morale: -0.4 },
+  medium: { label: 'Mittel', load: 2, dev: 0.7, fam: 0.7, fitness: -1.2, morale: 0 },
+  light: { label: 'Locker', load: 1, dev: 0.35, fam: 0.4, fitness: 0.3, morale: 0.7 },
+  recovery: { label: 'Regeneration', load: 0, dev: 0, fam: 0, fitness: 3, morale: 0.4 },
+};
+
+/** Intensitäten des Co-Trainers nach Zahl der Spiele in der Woche (ab 3, 2, 1, 0) */
+export const COACH_INTENSITIES: Record<number, TrainingIntensity[]> = {
+  3: ['medium', 'light', 'recovery'], 2: ['hard', 'medium', 'recovery'], 1: ['hard', 'medium', 'light'], 0: ['hard', 'hard', 'medium'],
+};
+
+/** Anteil einer Einheit, der in die individuelle Entwicklung fließt (Feldspieler / Torhüter) */
+export const DEV_SHARE: Record<TrainingFocus, [number, number]> = {
+  athletics: [1, 0.8], offense: [1, 0.1], defense: [1, 0.1], mental: [0.8, 0.8],
+  tactics: [0.4, 0.2], specialTeams: [0.5, 0.1], lines: [0.4, 0.1], goalies: [0.1, 1],
 };
 
 export const FAM_DEFAULT = 35;

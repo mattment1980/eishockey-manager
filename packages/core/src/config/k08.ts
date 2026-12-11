@@ -171,6 +171,39 @@ export const K08 = {
   // ---------------------------------------------------------------- Spielertypen (Weltgenerator)
   /** Profil: Typ-Werte +S (S zwischen PROF_MIN und PROF_MAX), übrige so gesenkt, dass der Schnitt gleich bleibt */
   PROF_MIN: 15, PROF_MAX: 25,
+
+  // ---------------------------------------------------------------- aus der Spiellogik (P-10 D), Werte unverändert
+  /** Strafen: Disziplin-Faktor mindestens DISC_MIN; Faktor nach Spielweise; harte Vergehen bei harter Spielweise häufiger */
+  DISC_MIN: 0.3, PEN_TACTIC: { fair: 0.7, normal: 1.0, hard: 1.4 } as Record<string, number>, PEN_HARD_KINDS: 1.6,
+  /** Grundrisiko einer Strafe je Situation (× PEN): freie Scheibe, großer Einstieg, Einwurf verteidigt, Einwurf angegriffen */
+  PEN_LOOSE: 0.25, PEN_ENTRY: 0.6, PEN_DUMP_DEF: 0.7, PEN_DUMP_ATT: 0.4,
+  /** Wechsel: Schichtlänge × (SHIFT_JITTER_MIN + SHIFT_JITTER_SPAN × Zufall) */
+  SHIFT_JITTER_MIN: 0.8, SHIFT_JITTER_SPAN: 0.4,
+  /** Körperspiel im Zweikampf nach Spielweise */
+  PHYS_DUEL_TAC: { fair: -0.05, normal: 0, hard: 0.1 } as Record<string, number>,
+  /** Momentum-Zonen (|Momentum| ab …) für MOM_BIG / MOM_SMALL; zweites Tor innerhalb MOM_GOAL2_WINDOW s */
+  MOM_ZONE_BIG: 80, MOM_ZONE_SMALL: 50, MOM_GOAL2_WINDOW: 120,
+  /** Druck: Rückstand zählt bis PUSH_MAX Tore; Leader bis LEAD_MAX; Moral des Außenseiters voll ab Stärkeabstand MOR_UD_GAP */
+  PUSH_MAX: 3, LEAD_MAX: 3, MOR_UD_GAP: 1.5,
+  /** Konter: Verschiebung der Startpunkte begrenzt RUSH_MIN–RUSH_MAX */
+  RUSH_MIN: -3, RUSH_MAX: 4,
+  /** Icing: Chance je Eislauf-Vorsprung und Abzug je Mitspiel des Torhüters */
+  ICING_SKATE: 0.01, ICING_GPUCK: 0.1,
+  /** Falle: Wirkung höchstens TRAP_MAX; automatischer Einstieg kontrolliert, wenn Vorteil − ENTRY_TRAP × Falle > ENTRY_MIN */
+  TRAP_MAX: 1.2, ENTRY_TRAP: 20, ENTRY_MIN: -5,
+  /** Abseits: Gewichte des Puckführers, Exponent des Tempos */
+  OFFSIDE_W: { hockeyIQ: 0.6, skating: 0.4 } as Record<string, number>, OFFSIDE_TEMPO_EXP: -2,
+  /** Einwurf nach verlorenem Einstieg (Abzug), Anteil der Forecheck-Intensität beim Einwurf */
+  DUMP_AFTER_ENTRY: 0.2, FC_INT_DUMP: 0.5,
+  /** Abpraller: Chance mindestens RB_MIN; Gefahr begrenzt RB_DANGER_MIN–RB_DANGER_MAX; Startpunkte nach Block/Fehlschuss im Drittel */
+  RB_MIN: 0.2, RB_DANGER_MIN: -2, RB_DANGER_MAX: 3, KEEP_MISS_PTS: 3,
+  /** Schlussphase (für „spät“) in Sekunden vor Ende der regulären Zeit */
+  LATE_SECONDS: 600,
+  /** Verlängerung: Auswahl-Streuung des Angreifers; Stil ± OT_STYLE (Gegner zählt halb); Abschluss ab OT_SHOT_FROM; Klärung unter T_CLEAR × OT_CLEAR; Seite nach Abschluss */
+  OT_PICK_NOISE: 10, OT_STYLE: { cautious: -0.15, normal: 0, aggressive: 0.15 } as Record<string, number>, OT_STYLE_OPP: 0.5,
+  OT_SHOT_FROM: 0.3, OT_CLEAR: 0.8, OT_SWITCH: 0.6,
+  /** Penaltyschießen: Gewichte des Torhüters */
+  SO_GOALIE_W: { reflexes: 0.4, agility: 0.3, composure: 0.3 } as Record<string, number>,
 };
 export type K08Params = typeof K08;
 
