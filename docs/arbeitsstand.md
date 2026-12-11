@@ -8,4 +8,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
-| Claude-Chat „K-18 Stufe 2“ (Cloud) | Spiellogik | K-18 | Teststrategie T-10: Stufe 0–E fertig (Haltepunkt 3, `docs/t10-haltepunkt3.md` im Zweig); `AI_YOUTH_FLOOR` entfernt; wartet auf Matthias vor Stufe F; kein Deploy | `k18-stufe2` | 11.12.2026 06:30 |
+| Claude-Chat „K-18 Stufe 2“ (Cloud) | Spiellogik | P-21 | P-21: B-11, B-12 erledigt; jetzt B-13 (Eskalationsstufe, Schritt 1–2); kein Deploy | `k18-stufe2` | 11.12.2026 06:30 |
