@@ -13,6 +13,7 @@
  */
 import { execSync, spawn } from 'node:child_process';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { KENNZAHLEN_TRENNER } from './kennzahlen-trenner.ts';
 
 /** Bereich (= Datei in packages/core/src/config/) → zugehörige Testdateien; extra = zusätzliche Prüfung */
 const AREAS: Record<string, { tests: string[]; extra?: string }> = {
@@ -90,11 +91,13 @@ if (mode === 'params') {
   run('Typecheck', 'pnpm -s typecheck');
   run('Alle Tests', 'pnpm -s test');
   const [fpKi, fpMan] = await parallel([
-    { label: 'Fingerabdruck ki', cmd: 'npx tsx scripts/fingerprint.ts ki' },
+    // Kennzahlen an der Welt des Fingerabdrucks „ki“ (gleicher Startwert, keine eigene Rechnung)
+    { label: 'Fingerabdruck ki', cmd: `npx tsx scripts/fingerprint.ts ki --kennzahlen${save ? ' --save' : ''}` },
     { label: 'Fingerabdruck manager', cmd: 'npx tsx scripts/fingerprint.ts manager' },
-    { label: 'Kennzahlen', cmd: `npx tsx scripts/kennzahlen.ts${save ? ' --save' : ''}` },
   ]);
-  const fp = (fpKi + fpMan).split('\n').filter((l) => l.trim() && !l.startsWith('npm notice')).join('\n');
+  const [fpKiOnly, kpiText = ''] = fpKi.split(KENNZAHLEN_TRENNER);
+  console.log(`\n— Kennzahlen —${kpiText.split('\n').filter((l) => !l.startsWith('npm notice')).join('\n')}`);
+  const fp = (fpKiOnly + fpMan).split('\n').filter((l) => l.trim() && !l.startsWith('npm notice')).join('\n');
   console.log('\n— Fingerabdruck —');
   console.log(fp.split('\n').map((l) => '  ' + l).join('\n'));
   const base = existsSync(FP_BASE) ? readFileSync(FP_BASE, 'utf8').trim() : null;
