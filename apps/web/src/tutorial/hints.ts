@@ -5,8 +5,7 @@
  * Ton locker, keine Engine-Zahlen.
  */
 import type { Club, World } from '@ehm/schema';
-import { injuryStatus, payrollOf, youthPlayers, levelOfClub, compOf, regularTable, OFFSEASON_PHASES, rosterOf } from '@ehm/core';
-import { offseasonPhase } from '@ehm/data';
+import { injuryStatus, payrollOf, youthPlayers, levelOfClub, compOf, regularTable, OFFSEASON_PHASES, rosterOf, offseasonPhase } from '@ehm/core';
 
 export interface FirstHint {
   id: string;

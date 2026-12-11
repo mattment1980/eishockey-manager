@@ -4,8 +4,8 @@
  * Aufruf: npx tsx scripts/kennzahlen.ts [--save]   (--save = aktuellen Stand als neue Basis speichern)
  * Teil von `pnpm check:params`; `pnpm check:full` rechnet dieselben Kennzahlen an der Fingerabdruck-Welt (`fingerprint.ts ki --kennzahlen`).
  */
-import { generateWorld, advanceOffseason, offseasonPhase } from '@ehm/data';
-import { playDays } from '@ehm/core';
+import { generateWorld, advanceOffseason } from '@ehm/data';
+import { playDays, offseasonPhase } from '@ehm/core';
 import { KENNZAHLEN_SEED, seasonRows, summerRows, report } from './kennzahlen-lib.ts';
 
 const t0 = Date.now();

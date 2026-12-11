@@ -9,4 +9,5 @@ export {
   endLoansAtSeasonEnd, loanDay, loanEligible, loanProblem, loanedIn, loanedOut, longOutYoung, offerCoop, partnerProblem,
   recallFreeUntil, recallLoan, recallProblem, sendOnLoan, trackLoans,
 } from './coop.ts';
+export { ageTopTalents, applyYouthPlans, minusGate, recommend } from './plans.ts';
 export { aiYouthDecisions, releaseRemainingYouth, releaseYouth, signYouth, youthOf } from './youth.ts';

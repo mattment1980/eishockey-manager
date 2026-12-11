@@ -11,8 +11,8 @@
  * Ergebnis und Herleitung: docs/k18-bauvermerke.md.
  */
 import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
-import { generateWorld, advanceOffseason, offseasonPhase } from '@ehm/data';
-import { playDay, simulateMatch, sanitizePlan, teamStrength, toDisplay1, levelOfClub, clubOf, type MatchInput, type TeamInput } from '@ehm/core';
+import { generateWorld, advanceOffseason } from '@ehm/data';
+import { playDay, simulateMatch, sanitizePlan, teamStrength, toDisplay1, levelOfClub, clubOf, type MatchInput, type TeamInput, offseasonPhase } from '@ehm/core';
 import type { Matchplan, Player, World } from '@ehm/schema';
 import { allLeagueTeams, mirrorTeam } from '../packages/sim/src/match/teams.ts';
 

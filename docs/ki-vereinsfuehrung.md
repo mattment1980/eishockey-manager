@@ -39,7 +39,7 @@ Finanznote gegen den erwarteten Fall der Planung (mit Anträgen): einhalten ist 
 
 Je Schätzung eine Rolle (Scouts/Sportdirektor, Geschäftsführer, Nachwuchstrainer, Cheftrainer), Fehler ohne Schlagseite, Streuung nach Können. Kandidaten nach Wert über den Zeithorizont je Euro, ohne Pauschalbonus für eigene Spieler. Abstiegsklausel nach Alter.
 
-## Investitionen (E8, E18–E21, E26, E27, E47) – `lead/invest.ts`, `venue/ai.ts`, `data/academy.ts`
+## Investitionen (E8, E18–E21, E26, E27, E47) – `lead/invest.ts`, `venue/ai.ts`, `club/academyAi.ts`
 
 Betriebsstufen nach Art: Ertrag nach Amortisation (geschätzter Mehrertrag gegen Mehrkosten), Versicherung nach Risikofreude, Sport mit Einmalgeld höher; je Bereich und Saison höchstens eine Stufe hoch. Halle nach Amortisation gegen die Geduld, Akademie nach Geduld. Preishaltung nach Charakter, Ticketpreise einmal je Saison. Stilllegen von Anlagen mit kleinem Erhalt, Wiedereröffnen mit Gebühr und Wartezeit.
 

@@ -3,9 +3,8 @@ import { describe, it, expect } from 'vitest';
 import { WorldSchema } from '@ehm/schema';
 import {
   playDays, overall, ageOn, developSummer, devFactors, talentSpeed, ovrChange, attrChange,
-  devCapOfClub, aboveLeagueCap, offerUtility, standardTerms, DEV,
-} from '@ehm/core';
-import { generateWorld, advanceOffseason, offseasonPhase, exportWorldJson, importWorldJson } from '@ehm/data';
+  devCapOfClub, aboveLeagueCap, offerUtility, standardTerms, DEV, offseasonPhase } from '@ehm/core';
+import { generateWorld, advanceOffseason, exportWorldJson, importWorldJson } from '@ehm/data';
 import { humanSeason, startWorld } from './fixtures.ts';
 
 describe('Spielerentwicklung', () => {

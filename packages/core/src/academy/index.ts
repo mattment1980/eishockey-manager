@@ -8,6 +8,9 @@ export {
   talentIndex, teamDevFactor, tempUp, u15Bonus, upCount, updateReputation, youthAge, youthBelowMinimum, youthCoaches,
   youthDevFactors, youthMinimum, youthPlayers, youthScouts, youthStars, youthTarget,
 } from './academy.ts';
+export {
+  HOUSING, UPGRADES, academyAtStandard, aiStrength, keepStandard, raiseToStandard, trimAcademyToMin, trimToTarget, withAc,
+} from './equipment.ts';
 export { academyDegree, countsYoungToi, expectedYouthFund, sampleYouthWork, youthFundSettlement, youthWorkStars } from './youthFund.ts';
 export {
   buildYouthLeagues, ensureBasisLeagues, finishYouthSeason, playYouthRounds, seedTiers, sortRows, youthLeagueName,

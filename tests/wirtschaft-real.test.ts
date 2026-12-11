@@ -1,9 +1,9 @@
 /** P-06 Wirtschaft auf realen Daten: Umsatz als Maßstab, Mäzen mit Vermögen und Schwelle, Sanierungsfall, Jugend-Mindestbetrag */
 import { describe, expect, it } from 'vitest';
 import type { Club, World } from '@ehm/schema';
-import { askWaiver, reserveOf, budgetOverview, revenueOf, patronWealth, patronLimits, askBacker, backerOptions, openRestructuring, youthMinimum, youthBelowMinimum, academyCost, CONFIG, isHuman } from '@ehm/core';
+import { askWaiver, reserveOf, budgetOverview, revenueOf, patronWealth, patronLimits, askBacker, backerOptions, openRestructuring, youthMinimum, youthBelowMinimum, academyCost, CONFIG, isHuman, offseasonPhase } from '@ehm/core';
 import { human60, humanSeason } from './fixtures.ts';
-import { advanceOffseason, offseasonPhase } from '@ehm/data';
+import { advanceOffseason } from '@ehm/data';
 
 const B = CONFIG.BACKER;
 const set = (w: World, id: string, f: (c: Club) => Club): World => ({ ...w, clubs: w.clubs.map((c) => (c.id === id ? f(c) : c)) });

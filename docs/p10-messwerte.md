@@ -80,7 +80,18 @@ Mehr als die erwarteten 870–900, weil die Analyse jetzt auch Zugriffe der Test
 Korrigiert: Kommentare in allen Dateien unter `packages/core/src`, dazu `aufbau.md`, `CLAUDE.md`, `events-anleitung.md`, `events.md`, `training.md`. Offen (Pfad mit Ordner, den es nicht mehr gibt; reine Dateinamen nicht gezählt), Stand 11.12.2026:
 
 - **Doku:** `docs/k18-bauvermerke.md` (103), `docs/t10-sollist.md` (94), `docs/sommerpause.md` (20), `docs/stadion.md` (16), `docs/parameter.md` (12), `docs/wirtschaft.md` (10), `docs/u23-regel.md` (8), `docs/ki-vereinsfuehrung.md` (7), `docs/simlab.md` (6), `docs/backlog-alt.md` (4), `docs/backlog.md` (4), `docs/eiszeit.md` (4), `docs/engine-k08.md` (4), `docs/ligensystem.md` (3), `docs/feed.md` (2), `docs/kommentar-neu.md` (2), `docs/live-spiel.md` (2), `apps/web/public/images/README.md` (1), `apps/web/public/portraits/README.md` (1), `docs/entscheidungen.md` (1), `docs/p09-bauvermerke.md` (1), `docs/t10-haltepunkt1.md` (1), `docs/verletzungen.md` (1)
-- **Kommentare außerhalb von core:** `apps/web/src/images.ts` (5), `packages/data/src/academy.ts` (2), `packages/data/src/commandList.ts` (2), `packages/schema/src/youth.ts` (2), `apps/web/src/portraits.ts` (1), `apps/web/src/scenes.ts` (1), `apps/web/src/views/youth/Coop.tsx` (1), `apps/web/src/views/youth/Poach.tsx` (1), `packages/data/src/agents.ts` (1), `packages/data/src/lab/policy.ts` (1), `packages/schema/src/player.ts` (1), `tests/einsatzverein.test.ts` (1), `tests/faces.test.ts` (1)
+- **Kommentare außerhalb von core:** `apps/web/src/images.ts` (5), `packages/schema/src/youth.ts` (2), `apps/web/src/portraits.ts` (1), `apps/web/src/scenes.ts` (1), `apps/web/src/views/youth/Coop.tsx` (1), `apps/web/src/views/youth/Poach.tsx` (1), `packages/data/src/agents.ts` (1), `packages/data/src/lab/policy.ts` (1), `packages/schema/src/player.ts` (1), `tests/einsatzverein.test.ts` (1), `tests/faces.test.ts` (1)
+
+### Schritt 9: data entwirren (12.12.2026, Zweig `aufraeumen-p10-c9`)
+
+Regeln aus `packages/data` nach `core` (Funktionsliste von Matthias freigegeben 11.12.2026): `academy/equipment.ts` (Ausbaustufen, Mindeststandard, Stärke der KI-Nachwuchsteams), `youth/plans.ts` (Empfehlung, Nachwuchspläne, Eigenschaft beim Hochziehen, Altern der KI-Spitzentalente, Jahrgangsschwelle), `club/academyAi.ts` (KI-Ausbau der Akademie), `offseasonPhase` nach `season/offseason.ts`. In `data` umbenannt: `academy.ts` → `academyYear.ts` (nur noch, was Spieler erzeugt), `offseason.ts` → `summerFlow.ts`.
+
+| Stand | öffentliche Namen | unbenutzte Importe (neu) | Fingerabdruck | Kennzahlen |
+|---|---|---|---|---|
+| vor Schritt 9 | 940 | – | Basis | – |
+| nach Schritt 9 | **950** (+13 verschobene, die `data`/Tests/Oberfläche nutzen; −3 `YOUTH_TRAITS`, `coachOf`, `youthAge` nicht mehr außen) | 0 | gleich | ±0 |
+
+`data/commandList.ts` braucht danach nur noch `@ehm/core` (Umzug nach `core` offen: A-40). Der Hinweis „Würfeltabelle passt nicht mehr zur Engine“ in `check:full` bestand schon auf `main` (Stempel `engineStand` vom Stand vor Block C; Block C hat Dateien im Engine-Ordner verschoben). Neu geeicht auf Matthias' Laptop (496cbca, 114 s, Freigabe Matthias 12.12.2026): `levels`, `spieleJeLiga`, `welten`, `start`, `tag`, `configHash` **exakt gleich**, nur die Stempel `engineStand` (98329fb3d5) und `commit` („unbekannt“, Kopie ohne Git) neu.
 
 ### Vergleichslauf vor/nach Block C (Laptop, 11.12.2026)
 

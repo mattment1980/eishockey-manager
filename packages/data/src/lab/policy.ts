@@ -3,9 +3,8 @@
  * durch (Betrieb, Akademie, Personal, Gehaltsrahmen), damit sie schon in der ersten Saison wirkt. Ab dem ersten Sommer greifen
  * die Entscheidungsstellen der KI selbst (`policyOf` in `core/policy.ts`).
  */
-import { aiBusinessChoice, expectedOtherCosts, CONFIG, MIN_STAFF_ROLES, policyOf, updateClub, clubOf, levelOfClub, contractedTo } from '@ehm/core';
+import { aiBusinessChoice, expectedOtherCosts, CONFIG, MIN_STAFF_ROLES, policyOf, updateClub, clubOf, levelOfClub, contractedTo, trimAcademyToMin, academyAtStandard } from '@ehm/core';
 import type { AiPolicy, Club, World } from '@ehm/schema';
-import { trimAcademyToMin, academyAtStandard } from '../academy.ts';
 
 export function applyPolicies(world: World, policies: Record<string, AiPolicy>): World {
   let w = world;

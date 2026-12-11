@@ -1,9 +1,9 @@
 /** Tagesschritt (Z-1/T-20): Die Sprunglänge darf das Ergebnis nie verändern. */
 import { describe, it, expect } from 'vitest';
 import type { World } from '@ehm/schema';
-import { advanceDay, advanceDays, playDay, prepareMatchday, addDays, mondayOf, humanClub } from '@ehm/core';
+import { advanceDay, advanceDays, playDay, prepareMatchday, addDays, mondayOf, humanClub, offseasonPhase } from '@ehm/core';
 import { human60, humanSeason } from './fixtures.ts';
-import { offseasonDay, advanceOffseason, offseasonPhase, milestoneDate } from '@ehm/data';
+import { offseasonDay, advanceOffseason, milestoneDate } from '@ehm/data';
 import { OFFSEASON_PHASES } from '@ehm/core';
 
 /** Speichern und Laden zwischen zwei Klicks nachstellen */

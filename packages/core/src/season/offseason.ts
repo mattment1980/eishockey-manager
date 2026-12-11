@@ -79,3 +79,9 @@ export function vacation(world: World): World {
     })),
   };
 }
+
+/** Aktuelle Phase der Sommerpause (null = Saison läuft) */
+export function offseasonPhase(world: World): number | null {
+  if (world.offseason) return world.offseason.phase;
+  return world.competitions.length && world.competitions.every((c) => c.finished) ? 0 : null;
+}

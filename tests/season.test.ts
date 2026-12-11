@@ -108,7 +108,7 @@ describe('Saisonarchiv', () => {
     let w = aiSeason();
     const year = comp(w)!.year;
     const top = Object.entries(comp(w)!.stats.regular).sort((a, b) => b[1].g + b[1].a - a[1].g - a[1].a)[0];
-    while (data.offseasonPhase(w) !== null) w = data.advanceOffseason(w);
+    while (core.offseasonPhase(w) !== null) w = data.advanceOffseason(w);
     expect(w.archive).toHaveLength(1);
     const a = w.archive[0];
     expect(a.season).toBe(year);

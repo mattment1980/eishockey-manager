@@ -55,7 +55,7 @@ Kostenfaktor je Stufe `OFFICE_COST` 0,6 / 1 / 1,6. Die alte Investitionsstufe Ma
 ## KI-Vereine
 
 - Wählen zu Saisonbeginn ihre Stufen nach Vereinstyp (`AI_BUSINESS.PROFILE`) und Kasse: Minus/Sanierung → alles sparsam, kein Medienteam; Überschuss → Vertrieb, Marketing, Fanbetreuung eine Stufe höher, Store in der Stadt ab Fanbasis 55 (Flagship ab 75 in Großstädten).
-- **Nachwuchs:** KI-Vereine bauen ihre Akademie nach Vereinstyp aus (`data/academy.ts`) und fahren sie nach einem Abstieg im selben Sommer aufs Kostenziel zurück. Der frühere Mindestbetrag (Anteil am Umsatz × Typ × Stufe, `COSTS.AI_YOUTH_FLOOR`) ist entfallen (Matthias 10.12.2026): KI und Manager zahlen für den Nachwuchs nur die Akademie.
+- **Nachwuchs:** KI-Vereine bauen ihre Akademie nach Vereinstyp aus (`core/club/academyAi.ts`) und fahren sie nach einem Abstieg im selben Sommer aufs Kostenziel zurück. Der frühere Mindestbetrag (Anteil am Umsatz × Typ × Stufe, `COSTS.AI_YOUTH_FLOOR`) ist entfallen (Matthias 10.12.2026): KI und Manager zahlen für den Nachwuchs nur die Akademie.
 - **Im Minus** spart die KI nur, wo es keine Einnahmen und keine Stärke kostet (Medienteam, Läden, Marketing sparsam); Vertrieb, Fanbetreuung, Verwaltung, Sicherheit, Reisen bleiben mindestens normal.
 - 85 % der KI-Vereine haben einen Geschäftsführer (`AI_BUSINESS.GM_SHARE`), 75 % einen Zeugwart.
 

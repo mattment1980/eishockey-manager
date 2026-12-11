@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
-import { offseasonPhase } from '@ehm/data';
 import { useStore } from '../store.tsx';
 import { useGuide } from '../guide.tsx';
 import { loadUiFlag, saveUiFlag } from '../store/persistence.ts';
 import { FIRST_HINTS, hintPage } from '../tutorial/hints.ts';
 import { Scene } from './Scene.tsx';
+import { offseasonPhase } from '@ehm/core';
 
 /**
  * Hinweis beim ersten Auftreten (T-12): kleine Karte des Co-Trainers unten links, nicht blockierend.

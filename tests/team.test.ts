@@ -92,11 +92,11 @@ describe('Zustand, Eingespieltheit, Sommerpause (vor M7)', async () => {
   it('Sommerpause läuft in Phasen bis zum Saisonstart', () => {
     let w = aiSeason();
     expect(comp(w)!.finished).toBe(true);
-    expect(data.offseasonPhase(w)).toBe(0);
+    expect(core.offseasonPhase(w)).toBe(0);
     const year = w.season;
     const seen: number[] = [];
     let guard = 0;
-    while (data.offseasonPhase(w) !== null && guard++ < 20) { w = data.advanceOffseason(w); seen.push(data.offseasonPhase(w) ?? -1); }
+    while (core.offseasonPhase(w) !== null && guard++ < 20) { w = data.advanceOffseason(w); seen.push(core.offseasonPhase(w) ?? -1); }
     expect(seen).toEqual([1, 2, 3, 4, 5, 6, -1]);
     expect(w.season).toBe(year + 1);
     expect(comp(w)!.day).toBe(0);
