@@ -11,4 +11,3 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 | Claude (Chat „P-22“) | Doku | P-22 | Konzept fertig; Testprotokoll abstimmen. Bau übernimmt ein eigener Chat (trägt sich als „Spiellogik“ ein) | – | 12.12.2026 08:30 |
 | Claude (Chat „P-22 Bau“) | Doku | P-22 | T-1 umgesetzt (Commit bac739c); pausiert, Schritt 9 nach Lauf 3 | `p22-engine-feinschliff` | 12.12.2026 13:20 |
 | Claude (Chat „P-22 Test“) | Spiellogik | P-22 | Test Läufe 1–3 nach `docs/p22-uebergabe-test.md`; T-1 ist gebaut (Abschnitt 10), weiter mit Torhüter-Zellen und Lauf 2 | `p22-engine-feinschliff` | 12.12.2026 11:30 |
-| Claude (Chat „P-12 Konzept“) | Doku | P-12 | Konzept-Runde Ruhe im Verein, Baustein 1 Charakter (`docs/ruhe-im-verein.md`); Backlog-Zuschnitt in 4 Bausteine, I-48 → P-25 | – | 12.12.2026 12:00 |

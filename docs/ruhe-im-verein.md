@@ -1,6 +1,6 @@
 # Ruhe im Verein (P-12, Konzept K-01)
 
-Stand: 12.12.2026 · Konzept-Runde mit Matthias läuft · noch nicht gebaut · Backlog: P-12 (K-01, I-45, A-48, I-21, I-07, I-43, I-49, I-29, I-28, I-06, T-07)
+Stand: 12.12.2026 · **Konzept fertig** (R1–R22, mit Matthias) · noch nicht gebaut · Backlog: P-12 (K-01, I-45, A-48, I-21, I-07, I-43, I-49, I-29, I-28, I-06, T-07)
 
 Dieses Dokument beschreibt, **wie die Werte zwischen den Spielen entstehen**: Charakter der Spieler, Anlässe in Kabine und Umfeld, Bindung an den Verein und das Lagebild des Vereins. **Wie** Moral, Form, Fitness und Chemie im Spiel wirken, regelt `docs/zustand-im-spiel.md` (P-22). P-12 liefert dafür nur die Treiber und ändert die Mechanik von P-22 nicht.
 
@@ -40,13 +40,16 @@ Konzipiert wird in dieser Reihenfolge. Nicht in P-12: I-48 (→ P-25 Fitness und
 | R19 | Gegenmittel | Katalog nach dem Glied der Kette, an dem ein Mittel ansetzt, jedes mit Preis bzw. Trade-off (Abschnitt 4). Prinzip: **Mittel auf Beziehungen wirken in einer kaputten Kabine schwach** – im tiefen Loch helfen nur strukturelle Eingriffe (abgeben, suspendieren, Trainerwechsel); so bleibt eine Spirale ernst und ist spätestens zur nächsten Saison lösbar. Neu: Psychologe (Staff), Suspendierung (Event mit Handlung), Trainerwechsel (I-38, jetzt Teil von P-12), Mäzen-Events (I-06). Vorhandene Termine (Teamabend, Wellness, Besprechung …) wirken künftig auf Beziehungen statt pauschal auf die Moral. **Einzelgespräche** separat terminierbar, **höchstens 3 je Saison** (Annahme: je Spieler), mit Upside und Downside (Ausgang nach Beziehung zum Trainer und Grundeigenschaften, Fehleinschätzung möglich). KI-Vereine nutzen dieselben Mittel nach einfachen Regeln (Matthias 12.12.2026) |
 | R20 | Warnsignale | Anzeige **„Ruhe im Verein“** mit Trendpfeil (Wort und Balken; Führungslage immer sichtbar, Kabinenanteil nach Wissen des Trainers); **Kabinengrafik** (rote Cluster, isolierte Spieler, soweit bekannt); **Frühwarnung** „Die Stimmung droht zu kippen“ von Co-Trainer oder Psychologe (ohne Psychologe spät, mit gutem Psychologe früh); **stille Anlässe** im Feed; dazu **Artikel in der Zeitung und Posts im Social-Media-Feed**, die die Lage spiegeln. Keine Zahlen in der Oberfläche (Matthias 12.12.2026) |
 | R21 | Zielwerte (T-07) | Startziele: **1–2 Vereine je Liga und Saison kippen** (Ruhe ≥ 6 Wochen tief im Minus); gut gebaute Vereine unter den Kippern fast nie (< 10 %); Pech allein führt bei guter Struktur nicht zum Kippen; > 70 % der gekippten Vereine bis zur nächsten Saison wieder im Normalbereich; Kabinenstimmung meist leicht positiv, Extreme (> +80, < −80) selten; je Kader einige Freundschaften, 1–2 echte Feindschaften, 0–2 beste Freunde; 0–2 Fanlieblinge je Verein; 1–3 Events mit Handlung im Monat; Zughäufigkeiten nach R10 (ohne Simulation geeicht); Moral-Verteilung passend zur Nacheichung von P-22. Prüfung von „selbst verschuldet“ durch Gruppierung der Vereine nach Struktur. Zielwerte kommen beim Bau nach `data/lab/analyse.ts`; gemessen wird einmal nach dem Bau, zusammen mit der Nacheichung von P-22 (Matthias 12.12.2026) |
+| R22 | Lieferungen | Ein Zweig, drei Lieferungen (12a Charakter und Beziehungen, 12b Lagebild und Anlässe, 12c Oberfläche), **eine Messung** am Ende (T-07 und Nacheichung P-22, auf dem Laptop), **ein Deploy**; Schalter `P12.ON` (aus = Spiel wie vorher); Größe XL; Bau nach P-22 und P-25 (Matthias 12.12.2026) |
 
 Beispiel zu R2: Zwei Teams verlieren fünfmal in Folge. Team A (zwei Leader, passender Trainer, solides Konto): Die Kabine hält, der Vorstand bleibt ruhig, die Delle verpufft. Team B (drei Diven, autoritärer Trainer bei jungen Technikern, Konto am Limit): Der Vorstand wird nervös, eine Diva meckert öffentlich, die Presse greift es auf, die Moral sinkt, es folgen mehr Niederlagen. Der Auslöser ist gleich, das Ergebnis nicht.
 
-Baustein 1 (Charakter) ist mit R4–R10 entschieden, Baustein 2 (Kabine und Anlässe) mit R11–R14, Baustein 3 (Bindung) mit R15–R17; der Teil „Unruhe“ der Vertragsentscheidung (I-29) folgt mit Baustein 4.
+Baustein 1 (Charakter) ist mit R4–R10 entschieden, Baustein 2 (Kabine und Anlässe) mit R11–R14, Baustein 3 (Bindung) mit R15–R17, Baustein 4 (Lagebild) mit R18–R21.
 
-## 3 Offene Fragen
+## 3 Offene Fragen (für den Bau)
 
+- Einzelgespräche: höchstens 3 je Spieler und Saison (Annahme) oder 3 insgesamt – beim Bau mit Matthias klären.
+- Alle Zahlen (Schwellen, Gewichte, Tempo, Stärke der Treiber und Stöße) als Stellschrauben in `config/`, eingestellt mit der Messung.
 - Verhältnis zur Form: P-22 ordnet die Erfolgsanteile der Form zu; Form gegen Erwartung ist ein weiterer Weg im Kreis und muss mit R3 abgestimmt werden.
 
 ## 4 Gegenmittel (R19)
@@ -66,3 +69,12 @@ Baustein 1 (Charakter) ist mit R4–R10 entschieden, Baustein 2 (Kabine und Anl�
 | Fans/Presse | Fanclub-Besuch, öffentliches Training, Spieltagsaktion | vorhanden | Zeit, Geld |
 | Fans/Presse | Pressearbeit (Ton in der Pressekonferenz, Presseraum) | vorhanden, wirkt aufs Lagebild | schlechter Ton kann Spieler treffen |
 | Umfeld | nicht beeinflussbar | – | Rahmenbedingung |
+
+## 6 Lieferungen (R22)
+
+| Lieferung | Inhalt | Größe |
+|---|---|---|
+| 12a Charakter und Beziehungen | Grundeigenschaften für Spieler und Staff, Erzeugung, Herleitung der Züge als Tabelle (A-48: ~40 Fundstellen sortieren in Reaktion → Grundeigenschaften bzw. Bonus/Malus → Züge), Charakter- und Beziehungsmatrix, Veränderung über die Zeit, Bindung, Bester Freund, Fanliebling, neue Moral (Mitte plus Stöße), Sichtbarkeitsstufen; `SCHEMA_VERSION` erhöhen | L |
+| 12b Lagebild und Anlässe | Kabinenstimmung, Führungslage, Umfeld, Ruhe; Anlässe aus der Lage (still und mit Handlung, Vokabular der Events erweitert); Playoff-Prämien; Gegenmittel (Psychologe, Suspendierung, Trainerwechsel, Mäzen-Events, Termine umgebaut, Einzelgespräch); Bindung und Unruhe in `offerUtility`; Regeln für die KI | L |
+| 12c Oberfläche | Reiter Charakterprofil mit Suche, Kabinengrafik (Stakeholder-Map), Anzeige Ruhe mit Trend, Frühwarnung, Zeitungs- und Feed-Inhalte, Seiten-Tour | M |
+| Messung | einmal am Ende: Zielwerte T-07 und Nacheichung P-22, auf dem Laptop | – |
