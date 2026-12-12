@@ -13,7 +13,7 @@ Dieses Dokument beschreibt, **wie die Werte zwischen den Spielen entstehen**: Ch
 | 3 Bindung | Was hält ihn im Verein? | I-49, I-29 |
 | 4 Lagebild Verein | Wie steht der Verein da (Führung und Kabine)? | K-01, I-28, I-06, T-07 |
 
-Konzipiert wird in dieser Reihenfolge. Nicht in P-12: I-48 (→ P-25 Fitness und Belastung), I-35, I-36, I-38 (Prio C; I-38 Trainerwechsel wird bei den Gegenmitteln neu geprüft).
+Konzipiert wird in dieser Reihenfolge. Nicht in P-12: I-48 (→ P-25 Fitness und Belastung), I-35, I-36 (Prio C). I-38 Trainerwechsel ist als Gegenmittel Teil von P-12 (R19).
 
 ## 2 Entscheidungen
 
@@ -37,6 +37,7 @@ Konzipiert wird in dieser Reihenfolge. Nicht in P-12: I-48 (→ P-25 Fitness und
 | R16 | Fanliebling | Frühestens nach **drei Saisons** im Verein; Chance nach Zugehörigkeit, Leistung (Scorer oder auffälliger Einsatz), Eigengewächs und Zügen wie Kämpfer oder Leader. Wirkung: zusätzlicher Bindungsbonus, kleiner Plus bei der Fanstimmung, ein Abgang tut den Fans weh (Anlass im Lagebild), Futter für Feed und Zeitung. Der Status geht verloren z. B. durch Wechsel zum Rivalen oder öffentlichen Streit mit dem Verein (Matthias 12.12.2026) |
 | R17 | Bester Freund | Liegt der Beziehungswert zweier Spieler **mehr als 12 Monate** über einer Schwelle, bekommen beide das **feste Attribut „Bester Freund“** (aufeinander bezogen); es bleibt auch nach einem Wechsel bestehen – die einzige Beziehung, die über den Kader hinaus gespeichert wird. Annahme: höchstens ein bester Freund je Spieler. Wirkung: Wechselwunsch zum besten Freund in der Vertragsentscheidung (I-29), der Abgang des besten Freundes ist ein Anlass (Stoß), Wiedersehen in Kommentar und Feed (Matthias 12.12.2026) |
 | R18 | Lagebild „Ruhe im Verein“ (K-01, I-28) | **Ruhe = (Kabinenstimmung + Führungslage) × Umfeldfaktor**, angezeigt −100 … +100. **Kabinenstimmung** aus der Beziehungsmatrix (R13); **Führungslage** fasst vorhandene Werte zusammen (Vorstandsvertrauen, Stimmung des Mäzens, Finanzlage bzw. Eskalationsstufe, Fanstimmung) – keine neuen Werte; **Umfeldfaktor** (I-28) ist neu: fester Charakter des Standorts aus Vereinstyp plus Zufall, ein nervöses Umfeld verstärkt beide Richtungen (schlimmere Krisen, größere Euphorie), ein ruhiges dämpft. Wirkungen nur auf Dinge, die nicht im Lagebild stecken: (1) **Anlässe** – der einzige Rückweg im Kreis (Vorstand macht Druck, Presse schreibt, Fans pfeifen; trifft Spieler nach Nervenstärke, belastet Beziehungen durch Schuldzuweisungen); (2) **persönliche Mitte** der Moral – **nur die Führungslage × Umfeldfaktor**, weil die Kabine schon über die Beziehungen drin ist (keine doppelte Zählung); (3) **Vertragsentscheidung** (I-29): Strahlkraft gegen Unruhe, fremde Spieler sehen die Unruhe unscharf nach Ruf und Berater; (4) Ton in Feed und Zeitung (Matthias 12.12.2026) |
+| R19 | Gegenmittel | Katalog nach dem Glied der Kette, an dem ein Mittel ansetzt, jedes mit Preis bzw. Trade-off (Abschnitt 4). Prinzip: **Mittel auf Beziehungen wirken in einer kaputten Kabine schwach** – im tiefen Loch helfen nur strukturelle Eingriffe (abgeben, suspendieren, Trainerwechsel); so bleibt eine Spirale ernst und ist spätestens zur nächsten Saison lösbar. Neu: Psychologe (Staff), Suspendierung (Event mit Handlung), Trainerwechsel (I-38, jetzt Teil von P-12), Mäzen-Events (I-06). Vorhandene Termine (Teamabend, Wellness, Besprechung …) wirken künftig auf Beziehungen statt pauschal auf die Moral. **Einzelgespräche** separat terminierbar, **höchstens 3 je Saison** (Annahme: je Spieler), mit Upside und Downside (Ausgang nach Beziehung zum Trainer und Grundeigenschaften, Fehleinschätzung möglich). KI-Vereine nutzen dieselben Mittel nach einfachen Regeln (Matthias 12.12.2026) |
 
 Beispiel zu R2: Zwei Teams verlieren fünfmal in Folge. Team A (zwei Leader, passender Trainer, solides Konto): Die Kabine hält, der Vorstand bleibt ruhig, die Delle verpufft. Team B (drei Diven, autoritärer Trainer bei jungen Technikern, Konto am Limit): Der Vorstand wird nervös, eine Diva meckert öffentlich, die Presse greift es auf, die Moral sinkt, es folgen mehr Niederlagen. Der Auslöser ist gleich, das Ergebnis nicht.
 
@@ -49,26 +50,20 @@ Baustein 1 (Charakter) ist mit R4–R10 entschieden, Baustein 2 (Kabine und Anl�
 - Zielwert für T-07: wie viele Vereine je Liga und Saison kippen (Vorschlag „1–2“, Zahl später).
 - Verhältnis zur Form: P-22 ordnet die Erfolgsanteile der Form zu; Form gegen Erwartung ist ein weiterer Weg im Kreis und muss mit R3 abgestimmt werden.
 
-## 4 Gegenmittel (noch zu diskutieren)
+## 4 Gegenmittel (R19)
 
-Kandidaten: Störenfried abgeben oder suspendieren, Kapitän wechseln, Psychologe (Staff), Teamabend bzw. Kabinen-Aktion, Pressearbeit, Gespräch mit dem Vorstand (Auftrag K-14 E6), Fanaktion, Trainerwechsel (I-38).
-
-## 5 Herleitung der heutigen Züge (Entwurf, Schwellen und Gewichte offen)
-
-| Zug | Kombination der Grundeigenschaften |
-|---|---|
-| Leader | Führungswille + Nervenstärke + Verträglichkeit |
-| Mentor | Verträglichkeit + Geselligkeit + Professionalität (ältere Spieler) |
-| Teamplayer | Verträglichkeit hoch + Ego niedrig |
-| Freigeist | Anpassung hoch + Professionalität niedrig |
-| Hitzkopf | Selbstbeherrschung niedrig + Ehrgeiz hoch |
-| Diva | Ego hoch + Nervenstärke niedrig |
-| Egoist | Ego hoch + Ehrgeiz hoch + Verträglichkeit niedrig |
-| Stiller Arbeiter | Professionalität hoch + Geselligkeit niedrig + Ego niedrig |
-| Kabinenclown | Geselligkeit hoch + Professionalität eher niedrig |
-| Perfektionist | Professionalität + Ehrgeiz hoch + Nervenstärke niedrig |
-| Big Game | Nervenstärke + Ehrgeiz hoch |
-| Nervenbündel | Nervenstärke niedrig |
-| Kämpfer | Ehrgeiz + Professionalität hoch |
-| Schönwetter | Ehrgeiz niedrig + Nervenstärke niedrig |
-| Heimstark | Anpassung niedrig + Geselligkeit hoch |
+| Glied | Mittel | Bestand / neu | Preis bzw. Trade-off |
+|---|---|---|---|
+| Struktur | Störenfried abgeben, Leader oder Mentor holen | Markt vorhanden | Kaderqualität, Geld; wirkt erst zur nächsten Saison voll |
+| Struktur | Psychologe einstellen | neu (Staff) | Gehalt (Geldsenke P-23) |
+| Kabine | Feinde in verschiedene Reihen stellen | Aufstellung vorhanden | Chemie bzw. beste Reihenbesetzung |
+| Kabine | Kapitän wechseln | vorhanden, bekommt Wirkung | Stoß beim alten Kapitän, Risiko neuer Feindschaft |
+| Kabine | Störenfried suspendieren (Tribüne) | neu, Event mit Handlung | Bindung und Moral des Spielers brechen ein, er fehlt sportlich |
+| Kabine | Teamabend, Wellness, Besprechung | vorhanden, wirken neu auf Beziehungen | Geld, Trainingszeit; im tiefen Loch kaum Wirkung |
+| Kabine | Einzelgespräch (separat terminierbar, höchstens 3 je Saison) | vorhanden, umgebaut | Upside und Downside; gebrochene Versprechen kosten später Bindung |
+| Trainer | Trainer wechseln (I-38) | neu | Abfindung; der neue Trainer sieht die Kabine anfangs kaum (R9) |
+| Führung | Auftrag des Vorstands annehmen (K-14 E6) | vorhanden | erfüllt = Vertrauen, verfehlt = schlimmer |
+| Führung | Mäzen besänftigen (I-06) | neu, Event | Geld oder Zugeständnis |
+| Fans/Presse | Fanclub-Besuch, öffentliches Training, Spieltagsaktion | vorhanden | Zeit, Geld |
+| Fans/Presse | Pressearbeit (Ton in der Pressekonferenz, Presseraum) | vorhanden, wirkt aufs Lagebild | schlechter Ton kann Spieler treffen |
+| Umfeld | nicht beeinflussbar | – | Rahmenbedingung |
