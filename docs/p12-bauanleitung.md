@@ -1,6 +1,6 @@
 # P-12 Bauanleitung: Ruhe im Verein
 
-Stand: 12.12.2026 · für den Chat, der P-12 baut · Konzept: `docs/ruhe-im-verein.md` (maßgeblich, zuerst lesen; Entscheidungen R1–R22) · Grundsatz: `docs/entscheidungen.md` (Eintrag „Ruhe im Verein“) · Backlog: P-12 mit K-01, I-45, A-48, I-21, I-07, I-43, I-49, I-29, I-28, I-06, I-38, Zielwerte T-07
+Stand: 12.12.2026 · für den Chat, der P-12 baut · Konzept: `docs/ruhe-im-verein.md` (maßgeblich, zuerst lesen; Entscheidungen R1–R23) · Grundsatz: `docs/entscheidungen.md` (Eintrag „Ruhe im Verein“) · Backlog: P-12 mit K-01, I-45, A-48, I-21, I-07, I-43, I-49, I-29, I-28, I-06, I-38, Zielwerte T-07
 
 ## 0 Einstieg
 
@@ -81,7 +81,7 @@ Jeder Schritt endet mit grünen Bereichstests und kurzer Rückmeldung an Matthia
 
 **b2 Führungslage, Umfeld, Ruhe (R18).** Führungslage aus vorhandenen Werten (Vorstandsvertrauen, Stimmung des Mäzens, Finanzlage/Eskalationsstufe, Fanstimmung) – keine neuen Werte. **Umfeldfaktor** neu: fester Wert je Verein aus Vereinstyp plus Zufall (Weltaufbau). **Ruhe = (Kabinenstimmung + Führungslage) × Umfeldfaktor.** In die persönliche Mitte (a7) geht **nur Führungslage × Umfeldfaktor** (keine doppelte Zählung der Kabine).
 
-**b3 Anlässe aus der Lage (R13, R3).** Fester Takt entfällt (P12 an). Häufigkeit und Richtung (negativ/positiv) nach Kabinenstimmung; Anlässe suchen passende Beteiligte (Zoff: Paar mit schlechtester Beziehung; Ausraster: geringste Selbstbeherrschung; Hochzeitseinladung: enge Freunde). Zwei Arten: **stille Anlässe** (ohne Entscheidung; Meldung/Feed nur, was der Trainer mitbekommt) und **Events mit Handlung** (gedrosselt – nur die Fragen an den Manager, nicht die Anlässe). **Rückweg im Kreis:** die Führungslage erzeugt Anlässe (Vorstand macht Druck, Presse, Pfiffe, Schuldzuweisungen), die Spieler nach Nervenstärke treffen und Beziehungen belasten. Vokabular in `effects/eventFormat.ts` + `eventCompile.ts` um Grundeigenschaften, Beziehung, Kabinenstimmung, Lagebild erweitern; vorhandene Events bleiben nutzbar; neue Einträge ans Ende der Gruppe. Beispiel aufnehmen: Geburtstag (alle außer dem Intimfeind / Intimfeind auch eingeladen). Prüfen mit `pnpm check:params events`.
+**b3 Anlässe aus der Lage (R13, R3).** Fester Takt entfällt (P12 an). Häufigkeit und Richtung (negativ/positiv) nach Kabinenstimmung; Anlässe suchen passende Beteiligte (Zoff: Paar mit schlechtester Beziehung; Ausraster: geringste Selbstbeherrschung; Hochzeitseinladung: enge Freunde). Zwei Arten: **stille Anlässe** (ohne Entscheidung; Meldung/Feed nur, was der Trainer mitbekommt) und **Events mit Handlung** (gedrosselt – nur die Fragen an den Manager, nicht die Anlässe). **Rückweg im Kreis:** die Führungslage erzeugt Anlässe (Vorstand macht Druck, Presse, Pfiffe, Schuldzuweisungen), die Spieler nach Nervenstärke treffen und Beziehungen belasten. **Symmetrisch (R23):** eine gute Führungslage erzeugt positive Anlässe (Fans feiern, Presse lobt, Vorstand spricht Vertrauen aus); Bremsen aus dem Erfolg selbst – Führungslage gegen das Saisonziel gemessen, wachsende Ansprüche bei hohem Ego (Gehalt, Eiszeit, Prämien), Selbstzufriedenheit bei wenig Ehrgeiz, Abklingen positiver Stöße. Kein Deckel. Vokabular in `effects/eventFormat.ts` + `eventCompile.ts` um Grundeigenschaften, Beziehung, Kabinenstimmung, Lagebild erweitern; vorhandene Events bleiben nutzbar; neue Einträge ans Ende der Gruppe. Beispiel aufnehmen: Geburtstag (alle außer dem Intimfeind / Intimfeind auch eingeladen). Prüfen mit `pnpm check:params events`.
 
 **b4 Playoff-Prämien (R14).** Event mit Handlung zu Playoff-Beginn: Mannschaftsrat (Kapitän/Leader) fordert Prämie je Runde nach Erwartung, Grundeigenschaften des Wortführers, Umsatzniveau der Liga; voll zahlen / Gegenangebot / ablehnen; Geld nur bei erreichter Runde (`ledger.ts`). KI nach Vereinsführung.
 
@@ -115,7 +115,7 @@ Jeder Schritt endet mit grünen Bereichstests und kurzer Rückmeldung an Matthia
 - Einzelgespräche: höchstens 3 je Spieler und Saison oder 3 insgesamt (Matthias vor b5).
 - Alle Zahlen (Schwellen, Gewichte, Matrix, Tempo, Treiber, Stöße, Häufigkeiten, Prämienhöhe, Umfeldspanne) als Startwerte; eingestellt in der vollen Kalibrierung.
 - Verhältnis zur Form: P-22 ordnet die Erfolgsanteile der Form zu; Form gegen Erwartung als weiterer Weg im Kreis mit R3 abstimmen (Matthias fragen, falls es mehr als eine Stellschraube braucht).
-- Zielwerte T-07 (R21) nach `packages/data/src/lab/analyse.ts` eintragen, gemessen wird erst in der Kalibrierung.
+- Zielwerte T-07 (R21, dazu R23: Euphorie-Phasen kommen vor, halten aber selten eine ganze Saison) nach `packages/data/src/lab/analyse.ts` eintragen, gemessen wird erst in der Kalibrierung.
 
 ## 7 Abschluss
 

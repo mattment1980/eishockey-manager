@@ -117,3 +117,35 @@ Keiner der vier Deckel greift spürbar (Lauf 1, beide Ligen). „Chemie top“ u
 - **Pauschale Senkung der Duellschärfe:** von Matthias verworfen. Sie würde den Saisonbeginn zu zufällig machen und nur das Symptom der Formschleife überdecken.
 
 Messdaten auf Matthias' Laptop unter `Documents\phm\hm-p22-*\sim-ergebnisse\p22-*`.
+
+## 8 Nachtrag 12.12.2026 abends: Wiederholung von Lauf 3 nach T-4
+
+Code-Stand `19e4ce9` (T-4 Form gegen Erwartung), 24 Teilläufe je 6.000 Spiele, Stände heute / P-22-Startwerte / H1 / H3, Liga 1–3, Zustand „Saison“ (nach 39 Spieltagen) und „verteilt“.
+
+| Liga | Zustand | heute | Start | H1 | H3 |
+|---|---|---|---|---|---|
+| 1 | Saison: Sieg +1 / 1 Tor / Verl. / 3+ / 10+ | 67,4 / 36,5 / 16,6 / 44,8 / 12,1 | 68,3 / 25,7 / 11,8 / 58,4 / 20,4 | 71,1 / 30,3 / 13,5 / 51,9 / 17,9 | 69,9 / 29,6 / 13,7 / 52,4 / 16,6 |
+| 1 | verteilt | 65,4 / 36,8 / 17,8 / 43,0 / 10,8 | 67,8 / 24,9 / 11,5 / 58,5 / 15,8 | 70,4 / 31,6 / 14,3 / 51,2 / 15,0 | 70,0 / 30,5 / 13,7 / 50,3 / 13,9 |
+| 2 | Saison | 65,8 / 41,9 / 19,3 / 37,6 / 6,9 | 66,2 / 30,4 / 13,2 / 49,6 / 8,8 | 68,1 / 36,0 / 15,9 / 42,6 / 7,0 | 67,8 / 36,2 / 16,4 / 42,2 / 8,7 |
+| 2 | verteilt | 65,2 / 43,9 / 20,7 / 35,4 / 6,9 | 66,3 / 32,0 / 14,0 / 48,9 / 9,1 | 68,3 / 36,0 / 16,2 / 43,3 / 8,6 | 68,4 / 36,0 / 16,7 / 43,2 / 8,3 |
+| 3 | Saison | 66,1 / 39,8 / 19,4 / 39,8 / 8,9 | 66,3 / 30,0 / 14,2 / 51,6 / 10,7 | 68,7 / 34,6 / 16,3 / 45,7 / 9,8 | 69,0 / 33,8 / 15,9 / 45,7 / 10,0 |
+| 3 | verteilt | 63,6 / 41,2 / 18,6 / 38,4 / 8,7 | 65,6 / 29,6 / 13,8 / 51,7 / 11,7 | 67,4 / 34,4 / 15,3 / 44,8 / 10,0 | 68,3 / 33,8 / 15,7 / 46,0 / 9,7 |
+
+**Lesart:**
+1. **T-4 wirkt:** „Saison“ und „verteilt“ liegen fast gleich (Liga 1 Start 68,3 / 67,8 %, vorher 73,9 / 67,6 %). Die Form verstärkt sich nicht mehr selbst.
+2. **Die knappen Spiele fehlen unabhängig von der Stärkewirkung.** Liga 2, Saison: heute 65,8 % Stärkewirkung mit 41,9 % Ein-Tor-Spielen, P-22 66,2 % mit nur 30,4 %. Der Favorit gewinnt nicht öfter, aber höher. Ursache: Mit P-22 an setzt sich der Mannschaftsdruck nur aus Überzahl und Heimvorteil zusammen (`engine/k08/game.ts` Z. 324). Aufhol-Zuschlag (`K08.PUSH`) und Zurückschalten bei Führung (`K08.RELAX`, ohnehin 0) wirken nicht mehr. „Jetzt erst recht“ greift nur bei hoher Moral und bringt höchstens ≈ 2 Punkte (Lauf 2).
+3. Stärkewirkung mit H1 68–71 %, also etwas über dem Konzept (≈ 64–66 %). Erwartung: T-5 senkt sie, weil Außenseiter öfter zurückliegen.
+
+### Bauauftrag T-5: Spielstand-Effekt (Entscheidung Matthias 12.12.2026)
+
+**Ziel:** Spiele laufen nicht mehr davon, so wie im echten Eishockey. Der Zurückliegende geht ins Risiko, der klar Führende nimmt Einsatz heraus. Ursache und Wirkung, für alle Mannschaften, unabhängig von der Moral. Kein reiner Bonus.
+
+1. **Risiko bei Rückstand:** Je Tor Rückstand (bis `PUSH_MAX` 3) verschiebt die zurückliegende Mannschaft ihr Spiel Richtung Angriff: **Zuschlag in eigenen Angriffsduellen** (`K08.TRAIL_OFF` je Tor) und **Abschlag in eigenen Abwehrduellen** (`K08.TRAIL_DEF` je Tor). Sie trifft öfter, fängt sich aber auch eher Konter. Startwerte so, dass der Angriffs-Zuschlag größer ist als der Abwehr-Abschlag, z. B. 0,03 / 0,015 (Größenordnung des alten `PUSH` 0,015 als Netto).
+2. **Zurückschalten bei klarer Führung (Matthias):** Je Tor Führung **über 2** (also ab 3 Toren) nimmt die führende Mannschaft etwas Einsatz heraus, `K08.LEAD_RELAX` je Tor, Startwert 0,02, wirkt in Angriff und Abwehr. Die führende Mannschaft wird etwas schwächer.
+3. **Ort:** In der Engine braucht es dafür getrennte Werte für Angriff und Abwehr statt des einen symmetrischen `push` (Duelle in `game.ts` Z. 402, 461, 485 und `play.ts` Z. 97 rechnen heute `A.push − D.push`). Vorschlag: `pushOff` und `pushDef` je Mannschaft. Überzahl und Heimvorteil wirken wie bisher in beiden. Mit Schalter aus bitgleich (alter Pfad mit `PUSH`/`RELAX` unverändert).
+4. **Zahlen** benannt und kommentiert in `config/k08.ts` mit Spanne (`TRAIL_OFF` 0–0,08, `TRAIL_DEF` 0–0,05, `LEAD_RELAX` 0–0,05), Katalog des Labors, `docs/parameter.md`.
+5. **Ticker (optional, Inhalte als Daten):** „X wirft jetzt alles nach vorne“ bzw. „Y schaltet einen Gang zurück“, beim Wechsel der Stufe.
+6. Test: Mit Schalter aus bitgleich. Ein Rückstand erhöht die Angriffs- und senkt die Abwehrwirkung. Eine Führung ab 3 Toren senkt beide.
+7. Danach Abschnitt 10 von `docs/p22-uebergabe-test.md` ergänzen und den Arbeitsstand an den Test zurückgeben. Kein Deploy.
+
+**Prüfung danach (Test):** Kurzer Spiegel-Lauf (Stellschrauben einstellen gegen 1 Tor / Verl. / 3+), dann Lauf 3 erneut. Ziel Liga 1–3: Ein-Tor-Spiele ≈ heute bzw. 38–45 %, Verlängerung 19–24 %, 3+ 35–41 %, 10+ nicht über heute, Stärkewirkung ≈ 64–67 %.
