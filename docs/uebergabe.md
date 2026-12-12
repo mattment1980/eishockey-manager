@@ -16,7 +16,7 @@ Maßgeblich ist `docs/backlog.csv` (Übersicht `docs/backlog.md`, Regeln in `CLA
 
 - **K-18 + P-21 online (11.12.):** U23-Regel, Förderlizenz, Ausbildungsentschädigung; Bestätigungslauf `sim-ergebnisse/t10-stufe-g`. Beobachtungen O-47, O-48.
 - **Große Läufe auf Matthias' Laptop:** `_simlab.bat` in `C:\Users\regis\Documents\phm` (Projekt `laptop-rechnen.md`)
-- P-10 erledigt (12.12., `release/v1.39`). **P-22 läuft (Now):** Konzept `docs/zustand-im-spiel.md`, Bau `docs/p22-bauanleitung.md`, Test `docs/p22-testprotokoll.md`. Danach P-23.
+- P-10 erledigt (12.12., `release/v1.39`). **P-22 läuft (Now):** Konzept `docs/zustand-im-spiel.md`, Bau `docs/p22-bauanleitung.md`, Test `docs/p22-testprotokoll.md`. Danach P-12 (Ruhe im Verein), dann P-23 (Matthias 12.12.).
 - Während der Entwicklung keine Migrationen (siehe `CLAUDE.md`). Offen aus S-01/S-02: Bilder (A-03, A-04).
 
 ## Wegweiser
