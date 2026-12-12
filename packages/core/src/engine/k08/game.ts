@@ -14,6 +14,7 @@ import { TK, w, wg, type SK } from './team.ts';
 import { possession, shot } from './play.ts';
 import { Recorder } from './record.ts';
 import { tankBreak, tankIce, tankTime, tankTimeout } from './tank.ts';
+import { moodIce } from './mood.ts';
 import { afterGoalAgainst, coaching, initRules, ruleTime } from './rules.ts';
 import { ausgang, clutch, maxBy, rd, type Box, type Ctx } from './util.ts';
 export type { Ctx } from './util.ts';
@@ -253,6 +254,7 @@ export class Game {
   setIce(a: SK[], b: SK[]) {
     const ids = (u: SK[]) => [...new Set(u.map((p) => p.id))];
     this.onice = [ids(a), ids(b)];
+    moodIce(this, [a, b]);
     tankIce(this, [a, b]);
     this.rec.ice();
   }
@@ -313,6 +315,13 @@ export class Game {
         const fat = p22On() ? 0 : K08.FATIGUE * (this.clock / K08.CLOCK) * (1 - (this.T[i].stamina - 135) / 60);
         const home = i === 0 ? K08.HOME_K * (this.input.homeEdge ?? C.HOME) : 0;
         const Ti = this.T[i], To = this.T[1 - i];
+        if (p22On()) {
+          // P-22: Moral, Aufholen, Leader, Motivator und Momentum wirken je Spieler über die Spielmoral (mood.ts); es bleiben Überzahl und Heimvorteil
+          this.coachReact(i, d);
+          this.maybeTimeout(i);
+          Ti.push = pp + home;
+          continue;
+        }
         const mor = (Ti.morale - 50) / 50;
         const situ = (d > 0 ? 1 : 0) + (ad < 0 ? 1 : 0) + (Ti.strength < To.strength ? 1 : 0);
         let moral = K08.MORALE_K * mor * situ;
@@ -628,7 +637,9 @@ export class Game {
       const a = side, b = (1 - side) as Side, A = this.T[a], B = this.T[b];
       const ua = this.otUnit(a), ub = this.otUnit(b);
       this.onice = a === 0 ? [ua.map((p) => p.id), ub.map((p) => p.id)] : [ub.map((p) => p.id), ua.map((p) => p.id)];
-      tankIce(this, [ua, ub]);
+      const bySide: [SK[], SK[]] = a === 0 ? [ua, ub] : [ub, ua];
+      moodIce(this, bySide);
+      tankIce(this, bySide);
       this.rec.ice();
       this.rec.accountOt(K08.T_OT);
       tankTime(this, K08.T_OT);

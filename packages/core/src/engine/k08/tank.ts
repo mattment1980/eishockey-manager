@@ -4,7 +4,7 @@
  * auf der Bank, in der Drittelpause und in der Auszeit. Torhüter: Verbrauch je Schuss aufs Tor. Hängt an der Zeitbuchung (`tick`).
  * Der Tankstand lebt nur im Spiel, nichts davon geht in den Spielstand. P-22 aus: kein Tank.
  */
-import { TANK } from '../../config/playerState.ts';
+import { MOOD, TANK } from '../../config/playerState.ts';
 import { p22On, type Side } from '../../base/index.ts';
 import type { Game } from './game.ts';
 import { refreshGoalie, refreshSkater, type SK, type TK } from './team.ts';
@@ -31,11 +31,12 @@ export function tankTime(g: Game, dt: number): void {
   for (const tm of g.T) for (const p of tm.skList) tankStep(p, dt, p.onAt === g.iceSeq, keep);
 }
 
-/** Neue Eis-Aufstellung: Spieler markieren (für `tankTime`) und ihre Werte aus dem aktuellen Tankstand neu berechnen */
+/** Neue Eis-Aufstellung: Spieler markieren (für `tankTime`) und ihre Werte aus Tankstand und Spielmoral neu berechnen (auch Torhüter) */
 export function tankIce(g: Game, units: SK[][]): void {
   if (!p22On()) return;
   const seq = ++g.iceSeq;
   for (const u of units) for (const p of u) { p.onAt = seq; refreshSkater(p); }
+  for (const tm of g.T) if (Math.abs(tm.gGm - tm.gMAt) >= MOOD.REFRESH_STEP) refreshGoalie(tm);
 }
 
 /** Drittelpause: der erholbare Teil schrumpft bei allen auf BREAK_KEEP */

@@ -91,3 +91,42 @@ export const TANK = {
   /** Torhüter: Verbrauch je Schuss aufs Tor (bleibt bis Spielende); 0,12 × 30 Schüsse ≈ −3,6; Spanne 0–0,3 */
   G_PER_SHOT: 0.12,
 };
+
+/**
+ * Spielmoral: Moral im Spiel je Spieler (P-22, Konzept 5.2), ohne eigenen Speicher: Ausgangsmoral + Reaktion auf die Lage.
+ * Rückenwind (eigenes Momentum) hebt alle. Gegenwind (das Stärkste aus Momentum des Gegners, Rückstand bis 3 Tore, Unterzahl,
+ * klar stärkerer Gegner; je 0–1) wirkt je nach Ausgangsmoral: über HIGH „Jetzt erst recht“, unter LOW Einbruch, dazwischen linear
+ * (Mitte = keine Reaktion). Ab BLOWOUT_FROM Toren Rückstand sinkt die Spielmoral bei allen. Charakterzüge, Leader und Kapitän auf
+ * dem Eis und der Motivator-Trainer verschieben die Schwellen. Alle Größen in Moralpunkten (Skala der Moral 0–100).
+ */
+export const MOOD = {
+  /** Schwellen der Reaktion auf Gegenwind (Ausgangsmoral): ab HIGH positiv, unter LOW negativ; dieselben wie die Moral-Symbole */
+  HIGH: 70,
+  LOW: 50,
+  /** Reaktion bei vollem Gegenwind je (HIGH − LOW)/2 Moralpunkte Abstand von der Mitte; Moral 85 → +2,5 × REACT_UP; Spanne 0–20 */
+  REACT_UP: 10,
+  /** wie REACT_UP, nach unten (Moral 35 → −2,5 × REACT_DOWN); Spanne 0–20 */
+  REACT_DOWN: 10,
+  /** Rückenwind: Moralpunkte bei eigenem Momentum 100 (für alle); Spanne 0–25 */
+  TAILWIND: 10,
+  /** Gegenwind durch Rückstand: voll bei so vielen Toren (darunter anteilig) */
+  HEAD_DEFICIT_FULL: 3,
+  /** Gegenwind durch Unterzahl je fehlendem Spieler (0–1) */
+  HEAD_PK_PER_MAN: 0.5,
+  /** Gegenwind durch klar stärkeren Gegner: voll ab so vielen Stärkepunkten Abstand (nominelle Teamstärke) */
+  HEAD_GAP_FULL: 1.5,
+  /** Ab so vielen Toren Rückstand sinkt die Spielmoral bei allen (Gegenwind durch Rückstand zählt dann nicht mehr) */
+  BLOWOUT_FROM: 4,
+  /** Moralpunkte je Tor Rückstand ab BLOWOUT_FROM (bei BLOWOUT_FROM Toren: 1 ×); Spanne 0–20 */
+  BLOWOUT_PER_GOAL: 8,
+  /** Verschiebung der Schwellen in Moralpunkten (positiv = reagiert früher mit „Jetzt erst recht“) */
+  SHIFT_KAEMPFER: 10,
+  /** Nervenbündel: reagiert später positiv, früher mit Einbruch */
+  SHIFT_NERVENBUENDEL: -10,
+  /** je Leader bzw. Kapitän unter den Mitspielern auf dem Eis */
+  SHIFT_LEADER: 5,
+  /** Motivator-Trainer, für alle */
+  SHIFT_MOTIVATOR: 5,
+  /** Rechengenauigkeit, keine eigene Spielwirkung: Spielwerte neu berechnen ab dieser Änderung der Spielmoral (Moralpunkte) */
+  REFRESH_STEP: 0.5,
+};

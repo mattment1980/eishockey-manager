@@ -1,6 +1,6 @@
 /** Tests: Zustand im Spiel (P-22, Konzept docs/zustand-im-spiel.md) – eine Quelle für den Zustand zu Spielbeginn */
 import { describe, it, expect } from 'vitest';
-import { CONFIG, drainFactor, tankStep, autoMatchplan, coachGrid, effectiveRating, estimatedRating, lineupOptions, overall, readiness, simulateMatch, stateFactor } from '@ehm/core';
+import { CONFIG, drainFactor, gameMorale, tankStep, traitShift, autoMatchplan, coachGrid, effectiveRating, estimatedRating, lineupOptions, overall, readiness, simulateMatch, stateFactor } from '@ehm/core';
 import { world, input } from './helpers.ts';
 
 const S = CONFIG.STATE;
@@ -169,5 +169,49 @@ describe('Tank im Spiel (P-22 Schritt 3)', () => {
     const avg = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
     expect(avg(l1)).toBeGreaterThan(avg(l4));
     expect(r.tankEnd![h.plan.goalies[0]]).toBeLessThan(fit.get(h.plan.goalies[0])!);
+  });
+});
+
+describe('Spielmoral (P-22 Schritt 4)', () => {
+  const M = CONFIG.MOOD;
+  const none = { tail: 0, head: 0, blowout: 0 };
+  const twoDown = { tail: 0, head: 2 / M.HEAD_DEFICIT_FULL, blowout: 0 };
+
+  it('ohne Lage gleich der Ausgangsmoral; Rückenwind hebt alle', () => {
+    expect(gameMorale(60, 0, none)).toBe(60);
+    expect(gameMorale(40, 0, { ...none, tail: 0.8 })).toBeGreaterThan(40);
+    expect(gameMorale(85, 0, { ...none, tail: 0.8 })).toBeGreaterThan(85);
+  });
+
+  it('2 Tore Rückstand: Moral 85 steigt („Jetzt erst recht“), Moral 40 fällt (Einbruch), Mitte bleibt', () => {
+    expect(gameMorale(85, 0, twoDown)).toBeGreaterThan(85);
+    expect(gameMorale(40, 0, twoDown)).toBeLessThan(40);
+    expect(gameMorale((M.HIGH + M.LOW) / 2, 0, twoDown)).toBeCloseTo((M.HIGH + M.LOW) / 2, 10);
+  });
+
+  it('ab 4 Toren Rückstand sinken beide', () => {
+    const four = { tail: 0, head: 0, blowout: 4 - M.BLOWOUT_FROM + 1 };
+    expect(gameMorale(85, 0, four)).toBeLessThan(85);
+    expect(gameMorale(40, 0, four)).toBeLessThan(40);
+  });
+
+  it('Kämpfer reagiert früher positiv, Nervenbündel später; Leader und Motivator verschieben ebenfalls', () => {
+    const m = 62;
+    expect(gameMorale(m, traitShift(new Set(['kaempfer'])), twoDown)).toBeGreaterThan(gameMorale(m, 0, twoDown));
+    expect(gameMorale(m, traitShift(new Set(['nervenbuendel'])), twoDown)).toBeLessThan(gameMorale(m, 0, twoDown));
+    expect(M.SHIFT_LEADER).toBeGreaterThan(0);
+    expect(M.SHIFT_MOTIVATOR).toBeGreaterThan(0);
+  });
+
+  it('im Spiel: Mannschaft mit hoher Moral spielt besser als mit niedriger (gleiche Startwerte)', () => {
+    const home = world.clubs[0], away = world.clubs[1];
+    const withMorale = (morale: number) => { const h = input(home.id); return { ...h, players: h.players.map((p) => ({ ...p, condition: { ...p.condition, morale } })) }; };
+    let hi = 0, lo = 0;
+    for (let seed = 1; seed <= 40; seed++) {
+      const g = (m: number) => simulateMatch({ home: withMorale(m), away: input(away.id), seed, phase: 'regular', format: world.leagues[0].format, keepEvents: false } as never);
+      const a = g(85), b = g(40);
+      hi += a.score[0] - a.score[1]; lo += b.score[0] - b.score[1];
+    }
+    expect(hi).toBeGreaterThan(lo);
   });
 });
