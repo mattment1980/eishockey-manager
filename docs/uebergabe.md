@@ -16,7 +16,7 @@ Maßgeblich ist `docs/backlog.csv` (Übersicht `docs/backlog.md`, Regeln in `CLA
 
 - **K-18 + P-21 online (11.12.):** U23-Regel, Förderlizenz, Ausbildungsentschädigung; Bestätigungslauf `sim-ergebnisse/t10-stufe-g`. Beobachtungen O-47, O-48.
 - **Große Läufe auf Matthias' Laptop:** `_simlab.bat` in `C:\Users\regis\Documents\phm` (Projekt `laptop-rechnen.md`)
-- **Now: P-10** – Blöcke 0, P, A, C, D online (`release/v1.38`); weiter Block E (Restpunkte, Abschluss), dann P-23.
+- **P-10 erledigt (12.12.):** Bereiche in `core`, Stellschrauben in `config/`, `noUnusedLocals` (`release/v1.39`, Messwerte `docs/p10-messwerte.md`). Weiter: P-23 Geldsenken.
 - Während der Entwicklung keine Migrationen (siehe `CLAUDE.md`). Offen aus S-01/S-02: Bilder (A-03, A-04).
 
 ## Wegweiser

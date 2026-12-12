@@ -8,4 +8,3 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
-| Claude-Chat (Cloud) | Spiellogik | P-10 | Block E: Restpunkte und Abschluss – E1 | aufraeumen-p10-e | 12.12.2026 01:05 |

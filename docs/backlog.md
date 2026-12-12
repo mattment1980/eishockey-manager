@@ -14,22 +14,7 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
 
 ### Now
 
-- **P-10** Aufräumen: Architektur- und Code-Review (Review 5), Code-Bereinigung, alte Strukturen und toten Code entfernen, Doku und Prüfskripte ausmisten – reine Umbauten, Fingerabdruck bleibt gleich · M–L · A? ▶ — Blöcke 0, P, A, C online (zuletzt release/v1.36, 11.12.2026); Block C komplett online (zuletzt Schritt 9, release/v1.37, 12.12.2026); Block D (Stellschrauben, A-08, A-38) online (release/v1.38, 12.12.2026); Block B → O-49. Block E (A-45, A-35, A-36, A-37, A-39, A-40, Abschluss) fertig auf Zweig aufraeumen-p10-e, wartet auf Deploy (A-09 herausgelöst; Projekt p10-block-e-briefing.md, Matthias 12.12.2026), danach P-23; dazu aus A-31: Zuschauerdaten in Standbildern, getrennte Werte im Spiel-Labor, Statistik der Förderspieler bei beiden Vereinen *(Claude)*
-  - **B-15** Co-Trainer stellt einen Feldspieler ins Tor, wenn der Torhüter den Verein verlassen hat (coverPlan nahm für Spieler außerhalb des Kaders die Gruppe Sturm an); Engine bricht ab „Torhüter … fehlt im Kader“. Betraf Manager-Vereine bei „Schnell weiter“, „KI stellt auf“ und im Tagesablauf · S · A ✔ — – (online mit P-10 Block A, 11.12.2026, release/v1.35) *(Claude)*
-  - **A-30** Toter Code und tote Stellschrauben: 38 ungelesene Stellschrauben (docs/stellschrauben-inventur.md), aiBusinessChoice-Aufruf in economy.ts mit && false, Investitionsstufe Nachwuchs ohne Kosten und fast ohne Wirkung · S · B ✔ — – (online mit P-10 Block A, 11.12.2026, release/v1.35) *(Claude)*
-  - **A-45** Rest aus A-31, Lücken im Messwerkzeug: (a) Standbilder ohne Zuschauerdaten der Vorsaison, (b) Spiel-Labor kann Sturm/Abwehr/Tiefe, Chemie, Eingespieltheit nicht getrennt ändern, (c) Saisonstatistik führt Förderspieler nur bei einem Verein · M · B — in P-10 Block E (E6–E8) *(Claude)*
-  - **A-08** Feste Zahlen aus Engine, Entwicklung, Spielerpräferenzen, Training, Weltgenerator nach config/ · M · C — im Aufräum-Paket P-10 (Matthias 09.12.2026) *(Claude)*
-  - **A-34** T-10-Bericht: Kooperationen je Vereinssaison zählen („angeboten“ zählt heute jede Prüfung eines Partners, z. B. 30.708 für Liga 2→3) · S · C? ✔ — – (online mit P-10 Block 0, 11.12.2026) *(Claude)*
-  - **A-35** 29 unbenutzte Importe/Variablen in core (bestanden schon vor P-10 Block C, u. a. ageOn in 10 Dateien); prüfen mit tsc --noUnusedLocals · S · C? — bei Gelegenheit entfernen; danach --noUnusedLocals im Typecheck erwägen *(Claude)*
-  - **A-36** Rundung r1 (eine Nachkommastelle) viermal identisch: effects/events.ts, training/training.ts, arena/stadium/constants.ts (öffentlich), bis Block C auch fans.ts → eine Fassung in base/format.ts · S · C? — zusammenlegen (reiner Umbau, Fingerabdruck gleich) *(Claude)*
-  - **A-37** stadium.test „Katalog: eindeutige IDs, keine Überschneidung mit den Terminen; alte Spielstände (v15)“ ist wegen der Migration ausgeschaltet – der Katalogteil (Familientag, Kindertag, Sponsorenabend sind keine Termine) wird dadurch nirgends geprüft · S · C? — Katalogteil als eigenen Test abtrennen und einschalten; Migrationsteil bleibt bis R-1 aus *(Claude)*
-  - **A-38** flow/economy.ts reicht Config-Werte weiter (export { E, DEBT, MARKET_VALUE, BACKER, INVEST, AI_MONEY }) – Nutzer sollen direkt aus config/ lesen · S · C? — mit Block D (Stellschrauben aus der Logik) *(Claude)*
-  - **A-39** Gleichnamige fill/Vars in media (Kommentar commentary/say.ts und Magazin magazine/text.ts) – deshalb führt media/index.ts magazine/text.ts nur über magazine/index.ts (fillMagazine); eindeutige Namen machen die Ausnahme überflüssig · S · C? — bei Gelegenheit umbenennen *(Claude)*
-  - **A-40** data/commandList.ts braucht nach P-10 C9 nur noch @ehm/core – Umzug nach core/flow prüfen (Test eingaben.test.ts, Store-Import) · S · C? — bei Gelegenheit umziehen *(Claude)*
-  - **A-41** Sommer nur noch in Tagen (Review 5 W6): Phasen 0–4 der Sommerpause aus dem Datum ableiten und das Feld streichen, falls sie nur noch Anzeige sind · M · C? — bei Gelegenheit prüfen (Folgepunkt aus P-10) *(Claude)*
-  - **A-42** KI-Entscheidungen je Bereich bündeln und Mensch/KI-Verzweigung an einer Stelle je Tagesschritt (Review 5 W7, 134 Verzweigungen) · L · C? — mit K-16 (Trainer-KI) angehen *(Claude)*
-  - **A-43** Spielstand verdichten (Spielberichte, Review 5 P4) · M · C? — mit S-22 *(Claude)*
-  - **A-44** labProbe (Mess-Protokoll des Labors) hat globalen Modulzustand PROBE.on/log in core/base/labProbe.ts – je Lauf kapseln bzw. als optionalen Empfänger übergeben, bevor Worker-Parallelität oder Multiplayer kommt (Review 5 W9) · S · C? — vor Multiplayer bzw. parallelen Läufen in einem Prozess *(Claude)*
+*– leer –*
 
 ### Next
 
@@ -170,7 +155,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 ## Erledigt (letzte Pakete, Details im CHANGELOG)
 
 - **P-21** K-18 fertigstellen: Befunde der Teststrategie T-10 beheben (erst technisch, dann Vereinswirtschaft, dann Jugend), danach Deploy von K-18 Stufe 1 + 2; anschließend P-10 Architektur (11.12.2026)
-- **P-06** Wirtschaft auf realen Daten: Etat nur noch Planungsgrundlage, Hilfsgrößen ersetzt (Grundprinzipien Wirtschaft 07.12.2026) (2026-12-07)
 - **P-07** GuV nach Kostenarten: Ist, Hochrechnung, Plan und Vorjahr je Posten und Kostenart (2026-12-07)
 - **P-08** Gehaltsmarkt (K-09) und Wirtschaft der unteren Liga: Marktpreise je Segment, Außenoption und Abgang, KI am Markt, Sanierungshebel, Ausgabenmanagement der KI (2026-12-08)
 - **P-09** KI-Vereinsführung neu (K-14): gesamte KI in drei getrennten Engines – Vereinsführung, Kaderplanung, Trainer; nächster großer Schritt nach K-13 Phase 1 (2026-12-09)
+- **P-10** Aufräumen: Architektur- und Code-Review (Review 5), Code-Bereinigung, alte Strukturen und toten Code entfernen, Doku und Prüfskripte ausmisten – reine Umbauten, Fingerabdruck bleibt gleich (2026-12-12)
