@@ -273,7 +273,7 @@ export class Recorder {
       rules: ruleReports(g),
       lineMatrix: this.matrix,
       emptyNetGoals: g.emptyNet,
-      ...(p22On() ? { tankEnd: tankEnd(g) } : {}),
+      ...(p22On() ? { tankEnd: tankEnd(g), stateDuels: [...g.stateDuels] as [number, number] } : {}),
       ...(this.keep ? { replay: this.replay, scenes: this.scenes, momentum: this.momentum } : {}),
     };
   }

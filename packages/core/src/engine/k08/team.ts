@@ -26,6 +26,8 @@ export interface SK {
   gm: number; mAt: number;
   /** P-22 Spielmoral: feste Verschiebung der Schwellen (Charakterzüge, Motivator) und ob er Mitspieler stützt (Leader, Kapitän); gesetzt in `moodInit` */
   shift: number; lead: boolean;
+  /** P-22: Zustandsfaktor ohne Position (1 = neutral), für die Frage, ob der Zustand ein Duell entschieden hat */
+  sf: number;
   /** Nummer der Eis-Aufstellung, in der der Spieler zuletzt auf dem Eis stand (`Game.iceSeq`) */
   onAt: number;
 }
@@ -57,8 +59,9 @@ export function refreshSkater(sk: SK): void {
   const fit = sk.fit0 - sk.perm - sk.temp;
   if (sk.f === sk.f && Math.abs(fit - sk.fitAt) < TANK.REFRESH_STEP && Math.abs(sk.gm - sk.mAt) < MOOD.REFRESH_STEP && p22On()) return;
   sk.fitAt = fit; sk.mAt = sk.gm;
+  if (p22On()) sk.sf = stateFactor({ fitness: fit, form: sk.formv, morale: sk.gm });
   const f = p22On()
-    ? stateFactor({ fitness: fit, form: sk.formv, morale: sk.gm }) * sk.pf
+    ? sk.sf * sk.pf
     : (1 + K08.FORM_K * (sk.formv - 50) / 50) * fitnessFactor(sk.fit0) * sk.pf;
   if (f === sk.f) return;
   if (sk.v === sk.raw) sk.v = { ...sk.raw };
@@ -135,7 +138,7 @@ export class TK {
       const sk: SK = {
         id, pos, hand: p.shoots, v: raw, m: 0,
         traits: new Set(p.traits.filter((t) => t.strength >= 50).map((t) => t.id)),
-        formv: c.form, moralev: c.morale, raw, pf: positionFit(p, pos), fit0: c.fitness, perm: 0, temp: 0, f: NaN, fitAt: c.fitness, gm: c.morale, mAt: c.morale, shift: 0, lead: false, onAt: -1, drain: drainFactor(p.skater.stamina),
+        formv: c.form, moralev: c.morale, raw, pf: positionFit(p, pos), fit0: c.fitness, perm: 0, temp: 0, f: NaN, fitAt: c.fitness, gm: c.morale, mAt: c.morale, shift: 0, lead: false, sf: 1, onAt: -1, drain: drainFactor(p.skater.stamina),
       };
       refreshSkater(sk);
       made.set(id, sk);

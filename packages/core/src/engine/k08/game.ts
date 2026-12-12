@@ -42,6 +42,8 @@ export class Game {
   timeout: [boolean, boolean] = [false, false];
   /** P-22: Nummer der aktuellen Eis-Aufstellung (Tank) */
   iceSeq = 0;
+  /** P-22: Duelle im Angriff, davon vom Zustand entschieden: [entschieden, alle] */
+  stateDuels: [number, number] = [0, 0];
   pulled: [boolean, boolean] = [false, false];
   pens: [number, number] = [0, 0];
   ppg: [number, number] = [0, 0];

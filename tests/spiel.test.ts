@@ -1,7 +1,7 @@
 /** Tests: Spiel-Labor und Würfeltabelle (Simulationsumgebung, Lieferung 3) */
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
-import { BUCKETS, F, MATCH_KPIS, bucketOf, calibrateLevel, compareMatches, drawResult, gamesNeeded, leagueTeams, logit, matchKpis, mirrorTeam, modTeam, playMatches, winChance, type LevelCalibration, type Rec } from '@ehm/sim';
+import { BUCKETS, F, MATCH_KPIS, bucketOf, drawState, calibrateLevel, compareMatches, drawResult, gamesNeeded, leagueTeams, logit, matchKpis, mirrorTeam, modTeam, playMatches, winChance, type LevelCalibration, type Rec } from '@ehm/sim';
 
 const liga = (from: number, count: number) => playMatches({ kind: 'spiel', scenario: 'liga', level: 2, worldSeed: 2026, from, count });
 
@@ -143,5 +143,67 @@ describe('Würfelkurve und Ergebnistabelle', () => {
       expect(big / N).toBeLessThan(0.5);
       expect(home / N).toBeGreaterThan(0.5);
     }
+  });
+});
+
+describe('Spiel-Labor P-22 (Bauanleitung Schritt 6)', () => {
+  const t = leagueTeams(2026, 1).teams[3].input;
+  const byId = (x: typeof t) => new Map(x.players.map((p) => [p.id, p]));
+
+  it('Teilgruppen: erste Reihe und Torhüter getrennt, danach erst die Werte für alle; Eiszeit setzen', () => {
+    const m = byId(modTeam(t, { morale: 60, firstLine: { morale: 30 }, goalieState: { form: 90 } }));
+    const first = new Set([...t.plan.forwardLines[0], ...t.plan.defensePairs[0]]);
+    for (const p of t.players) {
+      const c = m.get(p.id)!.condition;
+      expect(c.morale).toBe(first.has(p.id) ? 30 : 60);
+      expect(c.form).toBe(p.id === t.plan.goalies[0] ? 90 : p.condition.form);
+    }
+    const s = modTeam(t, { shares: { f: [0.4, 0.35, 0.25, 0], d: [0.45, 0.4, 0.15] } });
+    expect(s.plan.forwardShares).toEqual([0.4, 0.35, 0.25, 0]);
+    expect(s.plan.defenseShares).toEqual([0.45, 0.4, 0.15]);
+    expect(() => modTeam(t, { shares: { f: [0.5, 0.5] } })).toThrow();
+  });
+
+  it('Zustand normal verteilt: gleicher Schlüssel = gleicher Zug, Mittelwert und Streuung stimmen, Wertebereich 0–100', () => {
+    const s = { morale: [60, 10] as [number, number], form: [50, 12] as [number, number], chemistry: [65, 10] as [number, number], seed: 3 };
+    expect(drawState(t, s, 'x')).toEqual(drawState(t, s, 'x'));
+    expect(drawState(t, s, 'x')).not.toEqual(drawState(t, s, 'y'));
+    expect(drawState(t, undefined, 'x')).toBe(t);
+    const ms: number[] = [];
+    for (let k = 0; k < 200; k++) for (const p of drawState(t, s, String(k)).players) ms.push(p.condition.morale);
+    const mean = ms.reduce((a, b) => a + b, 0) / ms.length;
+    const sd = Math.sqrt(ms.reduce((a, b) => a + (b - mean) ** 2, 0) / ms.length);
+    expect(mean).toBeGreaterThan(59); expect(mean).toBeLessThan(61);
+    expect(sd).toBeGreaterThan(9); expect(sd).toBeLessThan(11);
+    const wide = drawState(t, { morale: [50, 80] }, 'z');
+    expect(wide.players.every((p) => p.condition.morale >= 0 && p.condition.morale <= 100)).toBe(true);
+    const d = drawState(t, s, 'x');
+    expect(d.chemistry!.lines).toHaveLength(t.plan.forwardLines.length);
+    expect(d.players[0].skater).toBe(t.players[0].skater);
+  });
+
+  it('Spiegel mit Mannschaft B und gezogenem Zustand: wiederholbar, unabhängig von der Aufteilung; Liga ohne $teamB', () => {
+    const job = (from: number, count: number) => playMatches({ kind: 'spiel', scenario: 'spiegel', level: 1, worldSeed: 2026, from, count, teamB: { fitness: 85 }, spread: { morale: [60, 10], seed: 2 } });
+    const whole = job(0, 6);
+    expect([...job(0, 2), ...job(2, 4)]).toEqual(whole);
+    const plain = playMatches({ kind: 'spiel', scenario: 'spiegel', level: 1, worldSeed: 2026, from: 0, count: 6 });
+    expect(plain).not.toEqual(whole);
+    expect(() => playMatches({ kind: 'spiel', scenario: 'liga', level: 2, worldSeed: 2026, from: 0, count: 1, teamB: { fitness: 80 } })).toThrow();
+  });
+
+  it('neue Kennzahlen: Aufholen, Drittel, Tank, vom Zustand entschiedene Duelle', () => {
+    const recs = playMatches({ kind: 'spiel', scenario: 'spiegel', level: 1, worldSeed: 2026, from: 0, count: 30 });
+    const rows = new Map(matchKpis(recs, 'spiegel', 1).map((r) => [r.key, r]));
+    for (const k of ['come2', 'trail2', 't3trail', 'tankTop', 'tank4', 'stateShare', 'pd1A', 'pd2A', 'pd3A']) expect(rows.has(k)).toBe(true);
+    expect(rows.get('tankTop')!.value).toBeGreaterThan(rows.get('tank4')!.value);
+    expect(rows.get('stateShare')!.value).toBeGreaterThan(0);
+    expect(rows.get('stateShare')!.value).toBeLessThan(100);
+    for (const r of recs) {
+      expect(r[F.pd1] + r[F.pd2] + r[F.pd3]).toBe((r[F.aHome] === 1 ? 1 : -1) * (r[F.gh] - r[F.ga]) - (r[F.dec] === 0 ? 0 : (r[F.aHome] === 1 ? 1 : -1) * Math.sign(r[F.gh] - r[F.ga])));
+      expect(r[F.win2]).toBeLessThanOrEqual(r[F.trail2]);
+    }
+    const liga2 = matchKpis(liga(0, 20), 'liga', 2);
+    expect(liga2.some((r) => r.key === 'p1')).toBe(true);
+    expect(liga2.find((r) => r.key === 'tankTop')!.value).toBeGreaterThan(0);
   });
 });

@@ -4,7 +4,7 @@
  * gebaut, so wie ihn der Spieltag bauen würde: am Saisonstart (volle Fitness, keine Verletzten) oder nach `day` gespielten
  * Spieltagen (Müdigkeit, Verletzte und Ersatzleute, Form, Moral, Zu- und Abgänge wie mitten in der Saison).
  */
-import { compOf, homeGameForecast, levelOfClub, matchInputFor, playDays, teamStrength, toDisplay1, type TeamInput } from '@ehm/core';
+import { Rng, compOf, homeGameForecast, levelOfClub, matchInputFor, playDays, teamStrength, toDisplay1, type TeamInput } from '@ehm/core';
 import { generateWorld } from '@ehm/data';
 import type { LeagueFormat, Matchplan, Player, Tactics, World } from '@ehm/schema';
 
@@ -79,7 +79,10 @@ export function mirrorTeam(t: TeamInput, prefix = 'x:'): TeamInput {
   };
 }
 
-/** Änderungen an einer Mannschaft: im Spiegel-Szenario an Mannschaft A, im Liga-Szenario an allen Mannschaften (Taktik, Situation) */
+/** Zustand einer Spielergruppe (0–100); fehlende Werte bleiben, wie sie sind */
+export interface CondMods { fitness?: number; form?: number; morale?: number }
+
+/** Änderungen an einer Mannschaft: im Spiegel-Szenario an Mannschaft A (`$team`) bzw. B (`$teamB`), im Liga-Szenario an allen Mannschaften */
 export interface TeamMods {
   /** Taktik-Einstellungen überschreiben */
   tactics?: Partial<Tactics>;
@@ -103,6 +106,38 @@ export interface TeamMods {
   chemistry?: number;
   /** Taktik-Eingespieltheit setzen (0–100, alle Schlüssel des Teams) */
   familiarity?: number;
+  /** P-22: Zustand nur der ersten Sturmreihe und des ersten Verteidigerpaars (z. B. „unzufriedener Star“), nach den Werten für alle */
+  firstLine?: CondMods;
+  /** P-22: Zustand nur des Torhüters, der beginnt (z. B. „Torhüter in Form“), nach den Werten für alle */
+  goalieState?: CondMods;
+  /** P-22: Eiszeitanteile der vier Sturmreihen (`f`, 4 Werte) bzw. drei Verteidigerpaare (`d`, 3 Werte), z. B. kopflastig gegen vier Reihen */
+  shares?: { f?: number[]; d?: number[] };
+}
+
+/**
+ * P-22: Zustand normal verteilt ziehen (Testprotokoll Z9a): Moral, Form und Fitness je Spieler, Chemie je Sturmreihe und
+ * Verteidigerpaar, je [Mittelwert, Streuung]. Für alle Mannschaften gleich und unabhängig von der Stärke; gezogen je Spiel und
+ * Mannschaft mit festem Startwert (`seed`), also reproduzierbar. Werte außerhalb 0–100 werden auf den Wertebereich gesetzt.
+ */
+export interface Spread { morale?: [number, number]; form?: [number, number]; fitness?: [number, number]; chemistry?: [number, number]; seed?: number }
+
+/** Zustand einer Mannschaft für ein Spiel normal verteilt ziehen (Startwert aus `seed` und `key`, z. B. Spiel und Seite) */
+export function drawState(t: TeamInput, s: Spread | undefined, key: string): TeamInput {
+  if (!s) return t;
+  const rng = new Rng(`spread:${s.seed ?? 1}:${key}`);
+  const draw = (ms?: [number, number]) => (ms ? Math.max(0, Math.min(100, rng.normal(ms[0], ms[1]))) : undefined);
+  const players = t.players.map((p) => {
+    const c = { ...p.condition };
+    const m = draw(s.morale), f = draw(s.form), fit = draw(s.fitness);
+    if (m !== undefined) c.morale = m;
+    if (f !== undefined) c.form = f;
+    if (fit !== undefined) c.fitness = fit;
+    return { ...p, condition: c };
+  });
+  const chemistry = s.chemistry
+    ? { lines: t.plan.forwardLines.map(() => draw(s.chemistry)!), pairs: t.plan.defensePairs.map(() => draw(s.chemistry)!) }
+    : t.chemistry;
+  return { ...t, players, chemistry };
 }
 
 export function modTeam(t: TeamInput, mods: TeamMods | undefined): TeamInput {
@@ -112,6 +147,15 @@ export function modTeam(t: TeamInput, mods: TeamMods | undefined): TeamInput {
   const fwd = new Set(['C', 'LW', 'RW']), def = new Set(['LD', 'RD']);
   const skaterFactor = (p: Player) => (mods.skaters ?? 1) * (fwd.has(p.position) ? mods.forwards ?? 1 : 1) * (def.has(p.position) ? mods.defense ?? 1 : 1) * (deep.has(p.id) ? mods.depth ?? 1 : 1);
   const anySkater = mods.skaters !== undefined || mods.forwards !== undefined || mods.defense !== undefined || mods.depth !== undefined;
+  const first = new Set([...(t.plan.forwardLines[0] ?? []), ...(t.plan.defensePairs[0] ?? [])]);
+  const g1 = t.plan.goalies[mods.backupGoalie && t.plan.goalies.length > 1 ? 1 : 0];
+  const cond = (p: Player) => ({
+    ...p.condition,
+    ...(mods.fitness !== undefined ? { fitness: mods.fitness } : {}), ...(mods.form !== undefined ? { form: mods.form } : {}), ...(mods.morale !== undefined ? { morale: mods.morale } : {}),
+    ...(first.has(p.id) ? mods.firstLine : {}), ...(p.id === g1 ? mods.goalieState : {}),
+  });
+  if (mods.shares?.f && mods.shares.f.length !== t.plan.forwardShares.length) throw new Error(`shares.f braucht ${t.plan.forwardShares.length} Werte`);
+  if (mods.shares?.d && mods.shares.d.length !== t.plan.defenseShares.length) throw new Error(`shares.d braucht ${t.plan.defenseShares.length} Werte`);
   return {
     ...t,
     chemistry: mods.chemistry !== undefined ? { lines: t.plan.forwardLines.map(() => mods.chemistry!), pairs: t.plan.defensePairs.map(() => mods.chemistry!) } : t.chemistry,
@@ -120,10 +164,12 @@ export function modTeam(t: TeamInput, mods: TeamMods | undefined): TeamInput {
       ...t.plan,
       tactics: mods.tactics ? { ...t.plan.tactics, ...mods.tactics } : t.plan.tactics,
       goalies: mods.backupGoalie && t.plan.goalies.length > 1 ? [t.plan.goalies[1], t.plan.goalies[0], ...t.plan.goalies.slice(2)] : t.plan.goalies,
+      ...(mods.shares?.f ? { forwardShares: [...mods.shares.f] } : {}),
+      ...(mods.shares?.d ? { defenseShares: [...mods.shares.d] } : {}),
     } as Matchplan,
     players: t.players.map((p) => ({
       ...p,
-      condition: { ...p.condition, ...(mods.fitness !== undefined ? { fitness: mods.fitness } : {}), ...(mods.form !== undefined ? { form: mods.form } : {}), ...(mods.morale !== undefined ? { morale: mods.morale } : {}) },
+      condition: cond(p),
       skater: anySkater && skaterFactor(p) !== 1 ? scale(p.skater, skaterFactor(p)) : p.skater,
       goalie: mods.goalies && p.goalie ? scale(p.goalie, mods.goalies) : p.goalie,
     })),

@@ -11,13 +11,17 @@
  *           --tag 39 (Mannschaften nach 39 Spieltagen statt am Saisonstart; `eichen` nimmt 39 als Standard)
  *           --welten 4 · --start 2026 · --kerne <n> · --ziel goals,big · --name <ordner> · --pick <rang> (Spiegel: welche Mannschaft, 0 = stärkste)
  * Variante = Name aus `data/lab/presets.ts`, JSON-Datei oder JSON. Im JSON steht `$team` für Änderungen an Mannschaft A im Spiegel
- * bzw. an allen Mannschaften im Liga-Szenario (tactics, fitness, form, morale, skaters, forwards, defense, depth, chemistry, familiarity, goalies, backupGoalie); alle anderen Schlüssel sind Stellschrauben.
+ * bzw. an allen Mannschaften im Liga-Szenario (tactics, fitness, form, morale, skaters, forwards, defense, depth, chemistry, familiarity, goalies, backupGoalie,
+ * P-22: firstLine, goalieState, shares); alle anderen Schlüssel sind Stellschrauben.
+ * P-22: `$teamB` = Änderungen an Mannschaft B im Spiegel; `$spread` = Zustand je Spiel normal verteilt ziehen ({ morale: [60, 10], form: [50, 12],
+ * chemistry: [65, 10], fitness: [m, s], seed: 1 }) – alle Mannschaften gleich. Eine JSON-Datei mit einer Liste von Varianten ({ "key": …, … } je Eintrag)
+ * rechnet alle in einem Durchgang. `--basis <variante>`: Basis statt „alles wie heute“ (z. B. mit `$spread` oder `{"P22.ON": false}`), alle Varianten gepaart dagegen.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { chart, writeReport } from './simlab-html.ts';
 import { join } from 'node:path';
 import { LAB } from '@ehm/data';
-import { calibrateLevel, checkOverrides, compareMatches, gamesNeeded, matchKpis, MATCH_KPIS, strengthCurve, type KpiCompare, type KpiRow, type LabLeague, type LevelCalibration, type MatchJob, type MatchJobResult, type Overrides, type Rec, type TeamMods, type TeamsJob } from '@ehm/sim';
+import { calibrateLevel, checkOverrides, compareMatches, gamesNeeded, matchKpis, MATCH_KPIS, strengthCurve, type KpiCompare, type KpiRow, type LabLeague, type LevelCalibration, type MatchJob, type MatchJobResult, type Overrides, type Rec, type Spread, type TeamMods, type TeamsJob } from '@ehm/sim';
 import { ROOT, codeStand, commitLabel, defaultWorkers, engineStand, fmt, parseVariant, pool, runWorker, sign, workerBundle } from './simlab-lib.ts';
 
 const args = process.argv.slice(2);
@@ -97,18 +101,31 @@ const pick = pickOpt === undefined ? undefined : Number(pickOpt);
 const name = opt('--name') ?? `spiel-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}`;
 let n = num('--n', 4000);
 
-const varianten = args.map((x) => {
-  const v = parseVariant(x, LAB.VARIANTEN);
-  const { $team, ...params } = v.params as Overrides & { $team?: TeamMods };
+const basisOpt = opt('--basis');
+type VariantSpec = Overrides & { $team?: TeamMods; $teamB?: TeamMods; $spread?: Spread; key?: string };
+/** Variante zerlegen: Stellschrauben, Änderungen an A/B, gezogener Zustand */
+const split = (key: string, spec: VariantSpec) => {
+  const { $team, $teamB, $spread, key: k, ...params } = spec;
   checkOverrides(params);
-  return { key: v.key, params, team: $team };
+  return { key: k ?? key, params, team: $team, teamB: $teamB, spread: $spread };
+};
+/** Eine Angabe kann eine Liste von Varianten sein (JSON-Datei oder JSON mit `[ … ]`) */
+const varianten = args.flatMap((x) => {
+  const v = parseVariant(x, LAB.VARIANTEN);
+  const p = v.params as unknown;
+  return Array.isArray(p) ? (p as VariantSpec[]).map((e, i) => split(`${v.key}-${i + 1}`, e)) : [split(v.key, p as VariantSpec)];
 });
+const basis = basisOpt ? split('basis', parseVariant(basisOpt, LAB.VARIANTEN).params as VariantSpec) : { key: 'basis', params: {} as Overrides, team: undefined, teamB: undefined, spread: undefined };
+const describe = (v: { params: Overrides; team?: TeamMods; teamB?: TeamMods; spread?: Spread }) =>
+  JSON.stringify({ ...v.params, ...(v.team ? { $team: v.team } : {}), ...(v.teamB ? { $teamB: v.teamB } : {}), ...(v.spread ? { $spread: v.spread } : {}) });
 
 const t0 = Date.now();
 const baseJob = { scenario, level, pick };
+const basisJob = { ...baseJob, team: basis.team, teamB: basis.teamB, spread: basis.spread };
+if (basisOpt) console.log(`Basis: ${describe(basis)}`);
 const per = () => Math.ceil(n / welten);
 console.log(`Spiel-Labor · ${name0} · ${welten} Welt(en) · ${kerne} Worker · Code ${commit} (${stand})`);
-let base = await play(baseJob, {}, 0, per());
+let base = await play(basisJob, basis.params, 0, per());
 if (genau) {
   // Spiele nachlegen, bis die erste Zielkennzahl genau genug ist
   const need = Math.min(max, gamesNeeded(base.recs, primary[0], Number(genau.replace(',', '.'))));
@@ -116,7 +133,7 @@ if (genau) {
     const from = per();
     n = need;
     console.log(`  ${base.recs.length} Spiele reichen nicht für ±${genau} bei „${primary[0]}“ – rechne auf ${need} Spiele auf${need === max ? ' (Obergrenze)' : ''}.`);
-    const more = await play(baseJob, {}, from, per());
+    const more = await play(basisJob, basis.params, from, per());
     // nach Welt ordnen wie bei einem Lauf in einem Stück
     const first = base.recs, add = more.recs, a = from, b = per() - from, merged: Rec[] = [];
     for (let w = 0; w < welten; w++) merged.push(...first.slice(w * a, (w + 1) * a), ...add.slice(w * b, (w + 1) * b));
@@ -131,17 +148,17 @@ for (const r of rows) console.log(show(r));
 const outDir = join(ROOT, 'sim-ergebnisse', name);
 mkdirSync(outDir, { recursive: true });
 const withTarget = rows.filter((r) => r.ziel !== '–');
-const md: string[] = [`# Spiel-Labor ${name0} (${name})`, '', `- Spiele je Stand: ${base.recs.length}, Welten: ${welten} (ab Startwert ${start}), Mannschaften ${tag ? `nach ${tag} Spieltagen` : 'vom Saisonstart'}`, `- Code: ${commit}, Stand ${stand}, Config-Prüfsumme der Basis ${base.configHash}`, `- Zielkennzahlen: ${primary.join(', ')}`, '', '## Basis', '', '| Kennzahl | Wert | 95-%-Intervall | Ziel | Ampel |', '|---|---|---|---|---|',
+const md: string[] = [`# Spiel-Labor ${name0} (${name})`, '', ...(basisOpt ? [`- Basis: \`${describe(basis)}\``] : []), `- Spiele je Stand: ${base.recs.length}, Welten: ${welten} (ab Startwert ${start}), Mannschaften ${tag ? `nach ${tag} Spieltagen` : 'vom Saisonstart'}`, `- Code: ${commit}, Stand ${stand}, Config-Prüfsumme der Basis ${base.configHash}`, `- Zielkennzahlen: ${primary.join(', ')}`, '', '## Basis', '', '| Kennzahl | Wert | 95-%-Intervall | Ziel | Ampel |', '|---|---|---|---|---|',
   ...rows.map((r) => `| ${primary.includes(r.key) ? '**' + r.label + '**' : r.label} | ${fmt(r.value, r.digits)}${r.unit ? ' ' + r.unit : ''} | ${Number.isFinite(r.lo) ? `${fmt(r.lo, r.digits)} bis ${fmt(r.hi, r.digits)}` : '–'} | ${r.ziel} | ${r.ampel} |`), ''];
 
-const results: { key: string; params: Overrides; team?: TeamMods; configHash: string; kpis: KpiRow[]; vergleich: KpiCompare[] }[] = [];
+const results: { key: string; params: Overrides; team?: TeamMods; teamB?: TeamMods; spread?: Spread; configHash: string; kpis: KpiRow[]; vergleich: KpiCompare[] }[] = [];
 for (const v of varianten) {
-  const r = await play({ ...baseJob, team: v.team }, v.params, 0, per());
+  const r = await play({ ...baseJob, team: v.team, teamB: v.teamB, spread: v.spread }, v.params, 0, per());
   const cmp = compareMatches(base.recs, r.recs, scenario, primary);
   const kp = matchKpis(r.recs, scenario, level);
-  results.push({ key: v.key, params: v.params, team: v.team, configHash: r.configHash, kpis: kp, vergleich: cmp });
-  console.log(`\nVariante ${v.key}  ${JSON.stringify({ ...v.params, ...(v.team ? { $team: v.team } : {}) })}`);
-  md.push(`## Variante ${v.key}`, '', '`' + JSON.stringify({ ...v.params, ...(v.team ? { $team: v.team } : {}) }) + '`', '', '| Kennzahl | Basis | Variante | Unterschied | Intervall | sichtbar ab | Gleichlauf | Urteil | Ampel |', '|---|---|---|---|---|---|---|---|---|');
+  results.push({ key: v.key, params: v.params, team: v.team, teamB: v.teamB, spread: v.spread, configHash: r.configHash, kpis: kp, vergleich: cmp });
+  console.log(`\nVariante ${v.key}  ${describe(v)}`);
+  md.push(`## Variante ${v.key}`, '', '`' + describe(v) + '`', '', '| Kennzahl | Basis | Variante | Unterschied | Intervall | sichtbar ab | Gleichlauf | Urteil | Ampel |', '|---|---|---|---|---|---|---|---|---|');
   for (const c of [...cmp].sort((a, b) => Number(b.primary) - Number(a.primary))) {
     const ampel = kp.find((x) => x.key === c.key)?.ampel ?? '';
     md.push(`| ${c.primary ? '**' + c.label + '**' : c.label} | ${fmt(c.base, c.digits)} | ${fmt(c.variant, c.digits)} | ${sign(c.diff, c.digits)} | ${Number.isFinite(c.lo) ? `${sign(c.lo, c.digits)} bis ${sign(c.hi, c.digits)}` : '–'} | ${fmt(c.detectable, c.digits)} | ${fmt(c.corr)} | ${c.verdict} | ${ampel} |`);
@@ -157,5 +174,5 @@ for (const v of varianten) {
 }
 if (withTarget.length) md.splice(md.findIndex((l) => l.startsWith('|')), 0, chart({ type: 'targets', title: 'Kennzahlen mit Zielbereich', rows: withTarget.map((r) => ({ label: r.label + (r.unit ? ` (${r.unit})` : ''), value: r.value, lo: r.lo, hi: r.hi, ziel: r.ziel, ampel: r.ampel, digits: r.digits })), note: 'Intervall: 95 % über die Spiele. Jede Zeile hat ihre eigene Skala.' }), '');
 const html = writeReport(name, 'Spiel-Labor', md, { commit, summary: `${name0}, ${base.recs.length} Spiele je Stand${varianten.length ? ` · ${varianten.map((v) => v.key).join(', ')}` : ''}` });
-writeFileSync(join(outDir, 'ergebnis.json'), JSON.stringify({ name, szenario: name0, commit, codeStand: stand, welten, start, spiele: base.recs.length, primary, basis: { configHash: base.configHash, kpis: rows, spiele: base.recs }, varianten: results }));
+writeFileSync(join(outDir, 'ergebnis.json'), JSON.stringify({ name, szenario: name0, commit, codeStand: stand, welten, start, spiele: base.recs.length, primary, basis: { ...(basisOpt ? { angabe: { params: basis.params, team: basis.team, teamB: basis.teamB, spread: basis.spread } } : {}), configHash: base.configHash, kpis: rows, spiele: base.recs }, varianten: results }));
 console.log(`\n${Math.round((Date.now() - t0) / 1000)} s · Dashboard: ${html} · Bericht: sim-ergebnisse/${name}/bericht.md`);

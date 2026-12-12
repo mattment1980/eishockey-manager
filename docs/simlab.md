@@ -63,6 +63,21 @@ pnpm simlab spiel spiegel2 '{"$team":{"tactics":{"tempo":"slow"}}}'   Taktik: Ma
 
 Im JSON einer Variante steht `$team` für Änderungen an Mannschaft A (Spiegel) bzw. an allen Mannschaften (Liga): `tactics`, `fitness`, `form`, `morale`, `forwards`, `defense` (Faktor je Positionsgruppe), `depth` (Faktor auf 3./4. Reihe und 3. Paar), `chemistry`, `familiarity` (Wert 0–100 setzen), `skaters` und `goalies` (Faktor auf die Attribute), `backupGoalie`. Alle anderen Schlüssel sind Stellschrauben.
 
+**Zustand im Spiel (P-22)** – Ergänzungen für das Testprotokoll `docs/p22-testprotokoll.md`:
+
+| Angabe | Wirkung |
+|---|---|
+| `$team.firstLine` | `{ "fitness", "form", "morale" }` nur für die erste Sturmreihe und das erste Verteidigerpaar (z. B. „unzufriedener Star“), nach den Werten für alle |
+| `$team.goalieState` | dasselbe nur für den Torhüter, der beginnt (z. B. „Torhüter in Form“) |
+| `$team.shares` | Eiszeitanteile `{ "f": [4 Werte], "d": [3 Werte] }`, z. B. kopflastig `{"f":[0.4,0.35,0.25,0],"d":[0.45,0.4,0.15]}` |
+| `$teamB` | Änderungen an Mannschaft B im Spiegel (gleiche Schlüssel wie `$team`); im Liga-Szenario ein Fehler |
+| `$spread` | Zustand je Spiel normal verteilt ziehen: `{ "morale": [60, 10], "form": [50, 12], "chemistry": [65, 10], "fitness": [m, s], "seed": 1 }` – Moral, Form, Fitness je Spieler, Chemie je Reihe/Paar; alle Mannschaften gleich, unabhängig von der Stärke, mit festem Startwert. Werte außerhalb 0–100 werden auf den Wertebereich gesetzt. `$team`/`$teamB` setzen danach einzelne Werte fest |
+| `{"P22.ON": false}` | Schalter P-22 aus (Verhalten vor P-22) |
+| `--basis <variante>` | Basis statt „alles wie heute“, z. B. `--basis '{"$spread":{"morale":[60,10]}}'`; alle Varianten laufen gepaart dagegen |
+| Liste von Varianten | JSON-Datei oder JSON mit `[ { "key": "z1", … }, … ]` rechnet alle Varianten in einem Durchgang (Schlüssel `key` = Name der Variante) |
+
+Neue Kennzahlen (ohne Intervall; Spiegel = Mannschaft A, Liga = alle Mannschaften): `come2` Siege nach 2+ Toren Rückstand, `trail2` Anteil mit 2+ Toren Rückstand, `t3trail` Tordifferenz im Schlussdrittel des nach 40 Minuten Zurückliegenden, `tankTop` / `tank4` Tankverlust bis Spielende (drei Feldspieler mit der meisten Eiszeit bzw. vierte Sturmreihe), `stateShare` Anteil der Duelle im Angriff, die mit neutralem Zustand beider Spieler anders ausgegangen wären. Im Spiegel zusätzlich je Spiel (gepaart): `pd1A`, `pd2A`, `pd3A` Tordifferenz von A je Drittel. Die Stärkewirkung (+1 Stärkepunkt) steht im Liga-Szenario als `p1`.
+
 Wie viele Spiele? Die Siegquote streut je Spiel um 50 Punkte. Für ±2 Punkte braucht es rund 2.400 Spiele, für ±1 Punkt rund 9.600. Stellschrauben, die nur Wahrscheinlichkeiten verschieben, laufen mit der Basis fast gleich (Spalte „Gleichlauf“ nahe 1) und brauchen viel weniger; Änderungen, die den Spielablauf verschieben, laufen auseinander (Gleichlauf 0,3–0,6). Rechenzeit: rund 10 ms je Spiel und Kern.
 
 Stolpersteine, die das Labor abfängt:
