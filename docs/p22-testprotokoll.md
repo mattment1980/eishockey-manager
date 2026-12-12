@@ -31,7 +31,9 @@ Umrechnung: 1 Stärkepunkt ≈ 0,575 auf der Logit-Skala (gemessene Stärkekurve
 | Z6 | Aufholen: Siege nach 2 Toren Rückstand, Moral 85 gegen Moral 40 | klarer Unterschied, Richtung und Größe ansehen |
 | Z7 | Schlussdrittel: vier Reihen gegen kopflastige Eiszeit bei gleicher Fitness | Vorteil für vier Reihen im letzten Drittel |
 | Z8 | Tank am Spielende | Vielspieler −5 bis −8, vierte Reihe −1 bis −2 |
-| Z9 | Liga-Kennzahlen (Tore, 10+, Verlängerung, Ein-Tor-Spiele, Heimsiege, Stärkewirkung) | nicht schlechter als heute; 10+ und Verlängerung sind danach Thema von O-42 |
+| Z9a | Stärkewirkung im Ligaschnitt (+1 Stärkepunkt), wenn Moral, Form und Chemie bei allen Mannschaften **normal verteilt** sind | **62–65 %**, nicht darunter (Matthias 12.12.2026). Bei bewusst ungleicher Moral darf sie abweichen |
+| Z9b | Spiele mit 10+ Toren | **nicht schlechter als heute** (Liga 1 9,4 %, Liga 3 10,4 %; Matthias 12.12.2026). Die Senkung selbst ist Thema von O-42 |
+| Z9c | Übrige Liga-Kennzahlen (Tore, Verlängerung, Ein-Tor-Spiele, Heimsiege) | im heutigen Bereich; Verlängerungen danach Thema von O-42 |
 | Z10 | Rechenzeit je Spiel | höchstens leicht über heute |
 
 ## 4 Die Läufe
@@ -58,7 +60,7 @@ Frage: Reagiert das Modell in allen Konstellationen so wie im Konzept?
 
 Frage: Welche Kombination der Gewichte trifft Z1–Z8?
 
-- Etwa 14 Stellschrauben: Größe der Bereitschaft nach oben und unten, Gewicht Moral gegen Fitness, Mischung schwächstes Glied, Formgewicht, Chemie, Eingespieltheit, Torhüter-Form, Rest-Zufall der Torhüter-Tagesform, Zufall der Team-Tagesform, Tank-Verbrauch, Tank-Erholung, Größe der Reaktion auf Gegenwind nach oben und nach unten, Größe des Rückenwinds.
+- Etwa 15 Stellschrauben: Schärfe der Duelle (`K08.K`, wegen Z9a), Größe der Bereitschaft nach oben und unten, Gewicht Moral gegen Fitness, Mischung schwächstes Glied, Formgewicht, Chemie, Eingespieltheit, Torhüter-Form, Rest-Zufall der Torhüter-Tagesform, Zufall der Team-Tagesform, Tank-Verbrauch, Tank-Erholung, Größe der Reaktion auf Gegenwind nach oben und nach unten, Größe des Rückenwinds.
 - **Raumfüllender Plan** (lateinisches Hyperwürfel-Verfahren): 60–80 Einstellungen, die den ganzen Raum gleichmäßig abdecken, statt jede Schraube einzeln zu drehen.
 - Jede Einstellung wird an **8 Messpunkten** aus Lauf 1 gerechnet (die Ankerpunkte für Z1–Z7), je etwa 3.000 Spiele, gepaart.
 - Auswertung: Für jede Zielgröße ein einfaches Modell (Einfluss jeder Schraube und der wichtigsten Paare). Daraus die Einstellungen, die alle Ziele gleichzeitig am besten treffen, und die Schrauben, die kaum etwas bewirken (können fest bleiben).
@@ -72,10 +74,16 @@ Frage: Was machen die Kandidaten mit dem Ligabild?
 
 - Szenarien `liga1`, `liga2`, `liga3` mit Mannschaften nach 39 Spieltagen (`--tag 39`), also mit Zuständen wie in der Saison. Dazu die Ankerpunkte Z1, Z2, Z5 zur Bestätigung.
 - Stände: heutiger Stand (Schalter aus) und die 3–4 Kandidaten.
+- **Zwei Arten, den Zustand zu setzen, getrennt ausgewiesen:**
+  - *Normal verteilt:* Moral, Form und Chemie werden je Spieler bzw. Reihe aus einer Normalverteilung gezogen, bei allen Mannschaften aus derselben und unabhängig von der Stärke. Daran wird Z9a gemessen. So ist sichergestellt, dass eine gesunkene Stärkewirkung nicht aus ungleichen Zuständen stammt.
+  - *Wie in der Saison:* Zustände nach 39 Spieltagen. Zeigt, was im Spielbetrieb heute ankommt (Moral noch eng um 60, weil K-01 fehlt).
+- Annahmen für die Normalverteilung (vorläufig, mit Matthias abzustimmen): Mittelwerte = Bezugswerte „normal“ (Moral 60, Form 50, Chemie 65); Streuung der Form und Chemie aus den Saisonständen gemessen; Streuung der Moral angenommen mit etwa 10 Punkten, weil die heutige Streuung ohne K-01 zu eng ist. Fitness wie in der Saison.
 - Kennzahlen: Z9 vollständig, dazu Aufholquote und Tordifferenz im Schlussdrittel.
 - Umfang: 5 Stände × 3 Ligen × 6.000 Spiele ≈ 0,1 Mio. Spiele, wenige Minuten.
 
-**Entscheidung danach:** eine Einstellung wählen. Befund zu 10+-Toren und Verlängerungen geht an O-42.
+- Fällt Z9a unter 62 %, ist die Schärfe der Duelle (`K08.K`) der Hebel: Sie hebt die Stärkewirkung, ohne den Zustand zu deckeln. Sie läuft deshalb in Lauf 2 als Stellschraube mit.
+
+**Entscheidung danach:** eine Einstellung wählen, die Z9a und Z9b einhält. Befund zu Verlängerungen geht an O-42.
 
 ### Lauf 4: Saisonlauf und Eichen
 
@@ -93,6 +101,7 @@ Frage: Hält das Modell über ganze Saisons?
 
 ## 6 Offene Punkte für die Abstimmung
 
-- Sollwerte in Abschnitt 3 bestätigen oder ändern.
-- Zahl der Kerne am Laptop und gewünschte Höchstdauer je Lauf.
+- Sollwerte Z6 und Z7 nach Lauf 1 festlegen (heutige Werte fehlen noch). Z9a und Z9b sind entschieden.
+- Streuung der Moral für die Normalverteilung (Annahme 10 Punkte).
+- Gewünschte Höchstdauer je Lauf. Geklärt (12.12.2026): Der Laptop hat 8 Kerne / 16 Threads; die Läufe starten direkt unter Windows über `_simlab.bat` und nutzen mit `--kerne 8` alle acht (bei knappem Arbeitsspeicher 6). Die Linux-VM des Laptops hat nur 4 Kerne und bricht nach 180 s ab, sie dient nur zur Vorbereitung.
 - Ob Lauf 2 gleich mit Liga-Kennzahlen an einer Teilmenge der Einstellungen laufen soll (früher Hinweis auf die Torflut, kostet etwa 15 Minuten mehr).

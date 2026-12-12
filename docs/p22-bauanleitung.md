@@ -101,6 +101,8 @@ Jeder Schritt endet mit grünen Bereichstests und einer kurzen Rückmeldung an M
 - `TeamMods` zusätzlich für **Mannschaft B** im Spiegel (z. B. Schlüssel `$teamB`), damit „top gegen schwach“ messbar ist.
 - Änderungen für **Teilgruppen**: nur erste Reihe, nur Torhüter (für „unzufriedener Star“, „Torhüter in Form“).
 - Eiszeitverteilung setzen (kopflastig gegen vier Reihen).
+- **Zustand normal verteilt ziehen** (für die Stärkewirkung im Ligaschnitt, Testprotokoll Z9a): Moral und Form je Spieler, Chemie je Reihe aus einer Normalverteilung mit Mittelwert und Streuung als Angabe im Auftrag, bei allen Mannschaften gleich, unabhängig von der Stärke, mit festem Startwert reproduzierbar.
+- Im Liga-Szenario die Stärkewirkung (+1 Stärkepunkt) als Kennzahl ausweisen, falls sie dort noch nicht steht.
 - Neue Kennzahlen im Spiegel und in der Liga: Siege nach 2 Toren Rückstand, Tordifferenz je Drittel, Anteil der vom Zustand entschiedenen Duelle, Tankstand am Spielende (Vielspieler, vierte Reihe).
 - Alle neuen Stellschrauben in `data/lab/catalog.ts`. Zielwerte nur in `data/lab/analyse.ts` und erst, wenn Matthias sie setzt.
 - Ein Auftrag soll **eine Liste von Varianten** in einem Durchgang rechnen können (Testprotokoll, Abschnitt 4). Prüfen, was `simlab-spiel.ts` dafür schon kann.
