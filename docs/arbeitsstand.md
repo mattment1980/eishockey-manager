@@ -9,6 +9,6 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
 | Claude (Chat „P-22“) | Doku | P-22 | Konzept fertig; Testprotokoll abstimmen. Bau übernimmt ein eigener Chat (trägt sich als „Spiellogik“ ein) | – | 12.12.2026 08:30 |
-| Claude (Chat „P-22 Bau“) | Doku | P-22 | Bau Schritte 1–8 fertig, pausiert für den Test (Übergabe `docs/p22-uebergabe-test.md`); Schritt 9 nach Lauf 3. Der Test-Chat trägt sich als „Spiellogik“ ein | `p22-engine-feinschliff` | 12.12.2026 11:40 |
-| Claude (Chat „P-22 Test“) | Spiellogik | P-22 | Test Läufe 1–3 nach `docs/p22-uebergabe-test.md` (nur Startwerte); danach Rückmeldung `docs/p22-rueckmeldung-lauf3.md` und austragen | `p22-engine-feinschliff` | 12.12.2026 11:30 |
+| Claude (Chat „P-22 Bau“) | Spiellogik | P-22 | Befund T-1 aus dem Test: Torhüter-Zustand über die Tagesform statt über die Werte (Matthias 12.12.); danach zurück an den Test | `p22-engine-feinschliff` | 12.12.2026 12:55 |
+| Claude (Chat „P-22 Test“) | Doku | P-22 | Test Läufe 1–3 nach `docs/p22-uebergabe-test.md`; wartet auf den Umbau T-1 (Bau-Chat), danach wieder „Spiellogik“ für Lauf 2 | `p22-engine-feinschliff` | 12.12.2026 11:30 |
 | Claude (Chat „P-12 Konzept“) | Doku | P-12 | Konzept-Runde Ruhe im Verein, Baustein 1 Charakter (`docs/ruhe-im-verein.md`); Backlog-Zuschnitt in 4 Bausteine, I-48 → P-25 | – | 12.12.2026 12:00 |
