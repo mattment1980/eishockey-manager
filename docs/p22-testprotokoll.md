@@ -10,6 +10,8 @@ Mit möglichst wenigen Läufen zwei Fragen beantworten:
 
 Vier Läufe, jeder ein Auftrag auf dem Laptop. Zwischen den Läufen entscheidet Matthias.
 
+**Durchführung (Matthias 12.12.2026):** Den Test führt der Konzept-Chat durch, nicht der Bau-Chat (unabhängige Prüfung). Grundlage ist die Übergabe des Bau-Chats im Repo. Fehler in der Umsetzung gehen mit genauer Beschreibung an den Bau-Chat zurück; reine Startwerte stellt der Test selbst ein.
+
 ## 2 Warum das mit wenigen Läufen geht
 
 - Ein Spiel kostet rund 10 ms je Kern (mit Tank etwas mehr). Eine Million Spiele sind auf 8 Kernen etwa eine halbe Stunde. Die Zahl der Spiele ist nicht der Engpass, die Zahl der Aufträge und Auswertungen ist es.
