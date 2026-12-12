@@ -14,6 +14,7 @@ Diese Datei ist die verbindliche Grundlage für den Test. Sie sagt, was gebaut i
 6. **Was du nicht änderst:** Logik. Findest du einen Fehler in der Umsetzung, beschreibe ihn genau (Konstellation, erwartet, gemessen, Datei/Zeile wenn bekannt) und gib ihn über Matthias an den Bau-Chat zurück.
 7. **Ohne Ausnahme:** keine Hilfsgrößen (kein Deckel, kein Ausgleich, der Werte in einem Korridor hält). Erscheint einer nötig, Matthias fragen. Kein Code nach `main` ohne Matthias' „Deploy“.
 8. **Ergebnis:** je Lauf ein kurzer Bericht an Matthias (Zielgrößen Z1–Z10 mit Ampel, Befunde, Empfehlung für den nächsten Schritt). Am Ende Startwerte, die Z1–Z10 einhalten, und eine Liste offener Befunde für den Backlog.
+9. **Halt nach Lauf 3 (Matthias 12.12.2026):** Du testest die Läufe 1–3 des Testprotokolls. Danach hältst du an und gibst eine **Rückmeldung für den Bau-Chat** (Abschnitt 9). Der Bau-Chat baut dann Schritt 9 (Würfeltabelle) auf dem Stand deiner Startwerte. Erst danach bekommst du P-22 für Lauf 4 (Saisonlauf, Eichen) zurück. Vor der Rückmeldung trägst du dich aus `docs/arbeitsstand.md` aus (bzw. auf „Doku“), damit der Bau-Chat wieder „Spiellogik“ übernehmen kann.
 
 ## 2 Was gebaut ist (Schritte 1–8 von 9)
 
@@ -25,7 +26,7 @@ Diese Datei ist die verbindliche Grundlage für den Test. Sie sagt, was gebaut i
 | 4 Spielmoral | ohne Speicher: Ausgangsmoral + Rückenwind − Lawine + Reaktion auf Gegenwind (über 70 „Jetzt erst recht“, unter 50 Einbruch). Charakterzüge über Tabelle `MOOD.TRAIT_SHIFT`, Leader/Kapitän auf dem Eis, Motivator. Mit Schalter an entfallen Aufholen, Moral, Leader, Motivator, Momentum-Bonus im Mannschaftsdruck | `engine/k08/mood.ts`, `MOOD` |
 | 5 Chemie, Eingespieltheit | Mechanik unverändert, alle Zahlen benannt | `config/k08.ts` (Abschnitt „Zusammenspiel“) |
 | 6 Labor | `$teamB`, Teilgruppen, Eiszeit, Zustand normal verteilt (`$spread`), `--basis`, Variantenlisten, neue Kennzahlen; Engine zählt vom Zustand entschiedene Duelle | `packages/sim/src/match/`, `scripts/simlab-spiel.ts`, `docs/simlab.md` |
-| 7 Markierung, Texte | Grund je vom Zustand entschiedenem Duell (`moral`, `muede`, `trotz`, `einbruch`) und große Momente (`zustand`: trotz, einbruch, muede) im Szenenprotokoll, nur mit `keepEvents`, ohne Zufall; höchstens 3 Tickerzeilen je Spiel (`tk.zustand.*`). Ergebnisse unverändert | `engine/k08/play.ts`, `mood.ts`, `media/commentary/`, Schwellen `COMMENTARY.STATE_*` |
+| 7 Markierung, Texte | Grund je vom Zustand entschiedenem Duell (`moral`, `muede`, `trotz`, `einbruch`) und große Momente (`zustand`: trotz ab 2 Toren Rückstand, einbruch ab 3, muede im Schlussdrittel bei Verlust ≥ 8 und Tank ≤ 90 der Reihe) im Szenenprotokoll, nur mit `keepEvents`, ohne Zufall; höchstens 3 Tickerzeilen je Spiel (`tk.zustand.*`). Ergebnisse unverändert. Schwellen sind Darstellung, kein Testgegenstand | `engine/k08/play.ts`, `mood.ts`, `media/commentary/`, Schwellen `COMMENTARY.STATE_*` |
 | 8 Symbole | 🔥/🧊 Form, 😀/☹️ Moral, 💪/🛏️ Fitness bei eigenen Spielern (Kaderliste, Aufstellung, Hover- und Spielerkarte); Schwellen `STATE.FLAG_*`, Moral = `MOOD.HIGH/LOW` | `conditionFlags`, `components/Badges.tsx` |
 
 **Noch nicht gebaut** (Matthias 12.12.2026: nach Lauf 3, vor Lauf 4):
@@ -121,3 +122,14 @@ Vorher ein Probelauf mit wenigen Spielen (`--n 200 --welten 1 --kerne 2`), um Da
 - Form gegen Erwartung fehlt noch; Formgewicht bewusst vorsichtig.
 - `stateShare` zählt nur Duelle im Angriff (Szenen im Ballbesitz), nicht Bullys und Schüsse.
 - Spielmoral und Tank wirken auf Feldspieler je Szene, beim Torhüter je Szene (Spielmoral) bzw. je Schuss (Tank).
+
+## 9 Rückmeldung nach Lauf 3 (Vorlage)
+
+Als eigene Datei `docs/p22-rueckmeldung-lauf3.md` auf `main` (reine Doku) und kurz an Matthias:
+
+1. **Stand der Startwerte:** jede geänderte Stellschraube alt → neu, mit Anlass; Commit auf `p22-engine-feinschliff`.
+2. **Zielgrößen Z1–Z10:** Wert, Ampel, Lauf.
+3. **Befunde an den Bau:** Fehler in der Umsetzung (Konstellation, erwartet, gemessen, Datei/Zeile), je mit Dringlichkeit (vor Schritt 9 nötig / später).
+4. **Deckel (O-50):** greift welcher, wie stark, Empfehlung.
+5. **Für Schritt 9 wichtig:** gewählte Einstellung für die Würfeltabelle; ob `K08.K` geändert wurde; Streuung des Zustands, mit der Lauf 4 rechnen soll.
+6. **Offen für Lauf 4:** was dort zusätzlich zu prüfen ist.

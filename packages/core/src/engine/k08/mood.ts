@@ -45,14 +45,14 @@ export function traitShift(traits: ReadonlySet<string>): number {
 
 /**
  * Große Momente für den Ticker (nur Szenenprotokoll, je Mannschaft und Art höchstens einmal je Spiel; Schwellen in COMMENTARY):
- * „Jetzt erst recht“ nach Rückstand, Einbruch nach weiterem Gegentor, müde Beine im Schlussdrittel.
+ * „Jetzt erst recht“ nach Rückstand, Einbruch nach weiterem Gegentor, müde Beine im Schlussdrittel (Verlust im Spiel und niedriger Tankstand).
  */
 function bigMoments(g: Game, side: Side, unit: SK[]): void {
   if (!unit.length) return;
   const tm = g.T[side], d = g.g[1 - side] - g.g[side];
-  let mood = 0, tired = 0;
-  for (const p of unit) { mood += p.gm - p.moralev; tired += p.perm + p.temp; }
-  mood /= unit.length; tired /= unit.length;
+  let mood = 0, tired = 0, tank = 0;
+  for (const p of unit) { mood += p.gm - p.moralev; tired += p.perm + p.temp; tank += p.fit0 - p.perm - p.temp; }
+  mood /= unit.length; tired /= unit.length; tank /= unit.length;
   const say = (art: string, f: Record<string, unknown> = {}) => {
     if (tm.stateSaid.has(art)) return;
     tm.stateSaid.add(art);
@@ -60,7 +60,7 @@ function bigMoments(g: Game, side: Side, unit: SK[]): void {
   };
   if (d >= COMMENTARY.STATE_TROTZ_DEFICIT && mood >= COMMENTARY.STATE_MOOD_PTS) say('trotz');
   if (d >= COMMENTARY.STATE_COLLAPSE_DEFICIT && mood <= -COMMENTARY.STATE_MOOD_PTS) say('einbruch');
-  if (!g.inOt && g.clock >= 2400 && tired >= COMMENTARY.STATE_TIRED_PTS) say('muede');
+  if (!g.inOt && g.clock >= 2400 && tired >= COMMENTARY.STATE_TIRED_PTS && tank <= COMMENTARY.STATE_TIRED_MAX) say('muede');
 }
 
 /** Feste Teile je Spieler und Torhüter einer Mannschaft setzen (zu Spielbeginn und nach einem Torhüterwechsel) */
