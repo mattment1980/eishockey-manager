@@ -9,5 +9,5 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
 | Claude (Chat „P-22“) | Doku | P-22 | Konzept fertig; Testprotokoll abstimmen. Bau übernimmt ein eigener Chat (trägt sich als „Spiellogik“ ein) | – | 12.12.2026 08:30 |
-| Claude (Chat „P-22 Bau“) | Doku | P-22 | T-1 umgesetzt (Commit bac739c); pausiert, Schritt 9 nach Lauf 3 | `p22-engine-feinschliff` | 12.12.2026 13:20 |
-| Claude (Chat „P-22 Test“) | Spiellogik | P-22 | Test Läufe 1–3 nach `docs/p22-uebergabe-test.md`; T-1 ist gebaut (Abschnitt 10), weiter mit Torhüter-Zellen und Lauf 2 | `p22-engine-feinschliff` | 12.12.2026 11:30 |
+| Claude (Chat „P-22 Bau“) | Doku | P-22 | T-2 umgesetzt (Commit 1efd9ed); pausiert, Schritt 9 nach Lauf 3 | `p22-engine-feinschliff` | 12.12.2026 19:20 |
+| Claude (Chat „P-22 Test“) | Spiellogik | P-22 | Test Läufe 1–3; T-2 ist gebaut (Übergabe Abschnitt 10), weiter mit Lauf 2d und Lauf 3 | `p22-engine-feinschliff` | 12.12.2026 19:20 |
