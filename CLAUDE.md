@@ -34,7 +34,7 @@
 - **Arbeitsstand** `docs/arbeitsstand.md`: zu Beginn eines Arbeitsschritts eintragen und sofort nach `main`, am Ende austragen; höchstens eine Zeile „Spiellogik“; Einträge älter als 24 h nicht überschreiben, sondern Matthias fragen.
 - Backlog, Arbeitsstand und Doku (`docs/**`, `*.md`) darf Claude ohne Deploy-Befehl nach `main` bringen. **Jeder andere Push nach `main` veröffentlicht das Spiel** (`.github/workflows/pages.yml`) – Code also nur nach Matthias' „Deploy“; vorher Rücksprungzweig `release/vX` auf den Stand davor.
 
-## Wegweiser (Einzelheiten: `docs/aufbau.md`, Abschnitt „Wegweiser im Detail“)
+## Wegweiser (Einzelheiten: `docs/aufbau.md`, Abschnitt „Wegweiser im Detail“; Architekturkonzept im Zusammenhang: `docs/architektur.md`)
 
 - **Engine K-08** `core/src/engine/k08/`, Einstieg `simulateMatch`, Stellschrauben `config/k08.ts`, Doku `docs/engine-k08.md`.
 - **Ligen** über die Helfer in `core/base/leagues.ts` (`compOf`, `rulesOf` …) – nie `world.competitions[0]` annehmen; Ligen/Vorlagen `data/leagueSystem.ts`, Auf-/Abstieg `data/transition.ts`.
