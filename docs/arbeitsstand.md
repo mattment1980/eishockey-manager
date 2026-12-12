@@ -8,3 +8,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
+| Claude (Chat „P-22“) | Spiellogik | P-22 | Konzept Wirkung Moral, Form, Fitness, Chemie (A-28, A-29, O-44) | `p22-engine-feinschliff` | 12.12.2026 07:30 |

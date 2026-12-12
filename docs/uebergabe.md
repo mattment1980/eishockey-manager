@@ -1,6 +1,6 @@
 # Übergabe – Einstieg für jede Sitzung
 
-Stand: 11.12.2026 · online inkl. K-18 Stufe 1+2 mit P-21 (11.12.) · `SCHEMA_VERSION` 35 · Rücksprungpunkte je Eintrag im `CHANGELOG.md`
+Stand: 12.12.2026 · online inkl. K-18 Stufe 1+2 mit P-21 (11.12.) · `SCHEMA_VERSION` 35 · Rücksprungpunkte je Eintrag im `CHANGELOG.md`
 
 Nur Stand, nächste Schritte, Wegweiser.
 
@@ -16,7 +16,7 @@ Maßgeblich ist `docs/backlog.csv` (Übersicht `docs/backlog.md`, Regeln in `CLA
 
 - **K-18 + P-21 online (11.12.):** U23-Regel, Förderlizenz, Ausbildungsentschädigung; Bestätigungslauf `sim-ergebnisse/t10-stufe-g`. Beobachtungen O-47, O-48.
 - **Große Läufe auf Matthias' Laptop:** `_simlab.bat` in `C:\Users\regis\Documents\phm` (Projekt `laptop-rechnen.md`)
-- **P-10 erledigt (12.12.):** Bereiche in `core`, Stellschrauben in `config/`, `noUnusedLocals` (`release/v1.39`, Messwerte `docs/p10-messwerte.md`). Weiter: P-23 Geldsenken.
+- **P-10 erledigt (12.12.):** Bereiche in `core`, Stellschrauben in `config/`, `noUnusedLocals` (`release/v1.39`, Messwerte `docs/p10-messwerte.md`). Weiter: **P-22 Engine-Feinschliff** (Now, seit 12.12.), danach P-23 Geldsenken.
 - Während der Entwicklung keine Migrationen (siehe `CLAUDE.md`). Offen aus S-01/S-02: Bilder (A-03, A-04).
 
 ## Wegweiser
