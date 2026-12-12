@@ -136,8 +136,8 @@ export const LAB_PARAMS: LabParam[] = [
   P('Zustand im Spiel (P-22)', 'MOOD.HEAD_GAP_FULL', 'Gegenwind: Stärkeabstand für vollen Gegenwind', 0.5, 3, 0.1, 'P-22: ab so vielen Stärkepunkten ist der Gegner „klar stärker“'),
   P('Zustand im Spiel (P-22)', 'MOOD.BLOWOUT_FROM', 'Lawine ab Toren Rückstand', 3, 6, 1, 'P-22: ab so vielen Toren Rückstand sinkt die Spielmoral bei allen'),
   P('Zustand im Spiel (P-22)', 'MOOD.BLOWOUT_PER_GOAL', 'Lawine: Moralpunkte je Tor', 0, 20, 1, 'P-22: Abzug je Tor Rückstand ab der Lawinengrenze'),
-  P('Zustand im Spiel (P-22)', 'MOOD.SHIFT_KAEMPFER', 'Kämpfer: Verschiebung der Schwelle', 0, 20, 1, 'P-22: Kämpfer reagiert so viele Moralpunkte früher mit „Jetzt erst recht“'),
-  P('Zustand im Spiel (P-22)', 'MOOD.SHIFT_NERVENBUENDEL', 'Nervenbündel: Verschiebung der Schwelle', -20, 0, 1, 'P-22: Nervenbündel reagiert später positiv, früher mit Einbruch'),
+  P('Zustand im Spiel (P-22)', 'MOOD.TRAIT_SHIFT.kaempfer', 'Kämpfer: Verschiebung der Schwelle', 0, 20, 1, 'P-22: Kämpfer reagiert so viele Moralpunkte früher mit „Jetzt erst recht“'),
+  P('Zustand im Spiel (P-22)', 'MOOD.TRAIT_SHIFT.nervenbuendel', 'Nervenbündel: Verschiebung der Schwelle', -20, 0, 1, 'P-22: Nervenbündel reagiert später positiv, früher mit Einbruch'),
   P('Zustand im Spiel (P-22)', 'MOOD.SHIFT_LEADER', 'Leader/Kapitän auf dem Eis: Verschiebung', 0, 15, 1, 'P-22: je Leader bzw. Kapitän unter den Mitspielern auf dem Eis'),
   P('Zustand im Spiel (P-22)', 'MOOD.SHIFT_MOTIVATOR', 'Motivator-Trainer: Verschiebung', 0, 15, 1, 'P-22: für alle Spieler'),
 ];

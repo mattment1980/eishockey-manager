@@ -6,6 +6,8 @@
  * Prüfen nach Änderung: pnpm check:params playerState.
  */
 
+import type { TraitId } from '@ehm/schema';
+
 /** Schalter des Pakets P-22. Aus = Verhalten vor P-22 (für den gepaarten Vergleich im Labor). Nach dem Deploy abbauen. */
 export const P22 = {
   ON: true,
@@ -119,10 +121,12 @@ export const MOOD = {
   BLOWOUT_FROM: 4,
   /** Moralpunkte je Tor Rückstand ab BLOWOUT_FROM (bei BLOWOUT_FROM Toren: 1 ×); Spanne 0–20 */
   BLOWOUT_PER_GOAL: 8,
-  /** Verschiebung der Schwellen in Moralpunkten (positiv = reagiert früher mit „Jetzt erst recht“) */
-  SHIFT_KAEMPFER: 10,
-  /** Nervenbündel: reagiert später positiv, früher mit Einbruch */
-  SHIFT_NERVENBUENDEL: -10,
+  /**
+   * Charakterzüge des Spielers: Verschiebung der Schwellen in Moralpunkten (positiv = reagiert früher mit „Jetzt erst recht“,
+   * negativ = später positiv, früher Einbruch). Neuer Charakterzug mit Wirkung auf die Spielmoral: hier eine Zeile (Kennung aus
+   * `TRAIT_IDS`) und ein Eintrag im Labor-Katalog – kein Code in der Engine.
+   */
+  TRAIT_SHIFT: { kaempfer: 10, nervenbuendel: -10 } as Partial<Record<TraitId, number>>,
   /** je Leader bzw. Kapitän unter den Mitspielern auf dem Eis */
   SHIFT_LEADER: 5,
   /** Motivator-Trainer, für alle */

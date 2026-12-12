@@ -34,9 +34,13 @@ export function gameMorale(m0: number, shift: number, s: MoodSituation): number 
   return m0 + MOOD.TAILWIND * s.tail + s.head * k * (k >= 0 ? MOOD.REACT_UP : MOOD.REACT_DOWN) - MOOD.BLOWOUT_PER_GOAL * s.blowout;
 }
 
-/** Verschiebung durch eigene Charakterzüge */
-export const traitShift = (traits: ReadonlySet<string>): number =>
-  (traits.has('kaempfer') ? MOOD.SHIFT_KAEMPFER : 0) + (traits.has('nervenbuendel') ? MOOD.SHIFT_NERVENBUENDEL : 0);
+/** Verschiebung durch eigene Charakterzüge: Summe der Einträge in `MOOD.TRAIT_SHIFT` */
+export function traitShift(traits: ReadonlySet<string>): number {
+  let s = 0;
+  const table = MOOD.TRAIT_SHIFT as Record<string, number | undefined>;
+  for (const t of traits) s += table[t] ?? 0;
+  return s;
+}
 
 /** Feste Teile je Spieler und Torhüter einer Mannschaft setzen (zu Spielbeginn und nach einem Torhüterwechsel) */
 export function moodInit(tm: TK): void {
