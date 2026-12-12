@@ -118,7 +118,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 
 - **T-06** Balancing Block 6: Gesamtlauf aller Zielwerte (8 × 15), Deploy · M · A ⏸ T-05 — nach T-05 *(Claude (Kalibrierung))*
 
-- **T-07** Zielwerte ergänzen: Jugend, Stadion, Ruhe im Verein, Auslandsmarkt · S · A — Zielwerte für Jugend und Stadion vor T-06; Ruhe/Ausland mit K-01/K-02 *(Claude)*
+- **T-07** Zielwerte ergänzen: Jugend, Stadion, Ruhe im Verein, Auslandsmarkt · S · A — Zielwerte für Jugend und Stadion vor T-06; Ruhe/Ausland mit K-01/K-02 · Ruhe im Verein: Zielwerte entschieden (docs/ruhe-im-verein.md R21), beim Bau von P-12 nach data/lab/analyse.ts *(Claude)*
 
 - **T-09** Stärke-Drift der Welt untersuchen und beheben (O-31): Ursachen messen, Plateau oder Dauertrend klären · M · A — bald nach T-08 starten (Matthias 09.12.2026: „sollte relativ bald kommen“) *(Claude)*
   - **O-31** Stärke-Drift der Welt: Weltschnitt steigt über 15 Saisons um +0,7 (alt, baseline/k13) bzw. +0,9 (P-09), Ziel ±0,2; Liga 2 +1,0 (Ziel ±0,5) steigt bis Saison 15, Liga 3 läuft ab Saison 10 in ein Plateau; Vermutung: mehr Nachwuchs und Raumausbau (Schleife S12) · M · A? — Eigenes Thema (Matthias 09.12.): Ursachen messen (Nachwuchs, Räume, Entwicklung), Plateau oder Dauertrend klären · enthält O-05 (Stärke sank nach S-01/S-02) und O-12 (Oberliga-Stärke steigt) (Durchsicht nach P-09, Matthias 09.12.2026) *(Claude)*
