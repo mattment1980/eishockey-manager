@@ -114,14 +114,17 @@ describe('Stadion & Zuschauer', () => {
     }
   });
 
-  // Migrationen ruhen während der Entwicklung (Matthias 04.12.2026): veraltete Stände werden abgewiesen
-  it.skip('Katalog: eindeutige IDs, keine Überschneidung mit den Terminen; alte Spielstände (v15) laden', () => {
+  it('Katalog: eindeutige IDs, keine Überschneidung mit den Terminen', () => {
     const ids = ACTIONS.map((a) => a.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const id of ['familientag', 'kindertag', 'sponsorenabend']) {
       expect(ids).toContain(id);
       expect(TERMINE.some((t) => t.id === id)).toBe(false);
     }
+  });
+
+  // Migrationen ruhen bis zur Freigabe für Tester (R-1, Matthias 04.12.2026): veraltete Stände werden abgewiesen
+  it.skip('alte Spielstände (v15) laden', () => {
     const raw = JSON.parse(exportWorldJson(world));
     raw.schemaVersion = 15;
     for (const c of raw.clubs) { delete c.stadium; delete c.rivals; delete c.arena.seats; }
