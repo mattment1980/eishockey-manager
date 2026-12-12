@@ -11,4 +11,3 @@ export * from './csv.ts';
 export * from './rebuild.ts';
 export * as LAB from './lab/index.ts';
 export * from './agents.ts';
-export * from './commandList.ts';

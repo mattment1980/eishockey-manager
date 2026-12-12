@@ -11,7 +11,7 @@ import { Rng } from '../../base/index.ts';
 import { CATALOG, type Line } from './catalog.ts';
 
 export type Tags = ReadonlySet<string>;
-export type Vars = Record<string, string | number | undefined>;
+export type LineVars = Record<string, string | number | undefined>;
 
 interface Entry { t: string; if: string[]; not: string[]; w: number; once: boolean }
 
@@ -40,7 +40,7 @@ export class Commentator {
   chance(p: number): boolean { return this.rng.next() < p; }
 
   /** Satz zu `key` oder `null`, wenn nichts passt */
-  try(key: string, tags: Tags, vars: Vars): string | null {
+  try(key: string, tags: Tags, vars: LineVars): string | null {
     const all = entries(key).filter((e) => e.if.every((x) => tags.has(x)) && !e.not.some((x) => tags.has(x)) && !(e.once && this.used.has(e.t)));
     if (!all.length) return null;
     const recent = this.recent.get(key) ?? [];
@@ -55,16 +55,16 @@ export class Commentator {
     if (recent.length > 12) recent.shift();
     this.recent.set(key, recent);
     if (pick.once) this.used.add(pick.t);
-    return fill(pick.t, vars);
+    return fillLine(pick.t, vars);
   }
 
-  say(key: string, tags: Tags, vars: Vars): string {
+  say(key: string, tags: Tags, vars: LineVars): string {
     return this.try(key, tags, vars) ?? '';
   }
 }
 
 /** Platzhalter `{X}` ersetzen; `{^X}` setzt den ersten Buchstaben groß (Satzanfang) */
-export function fill(text: string, v: Vars): string {
+export function fillLine(text: string, v: LineVars): string {
   const out = text.replace(/\{(\^?)(\w+)\}/g, (_, up: string, k: string) => {
     const s = String(v[k] ?? '');
     return up ? s.charAt(0).toUpperCase() + s.slice(1) : s;

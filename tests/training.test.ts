@@ -1,7 +1,7 @@
 /** Tests: Training und Wochenablauf */
 import { describe, it, expect } from 'vitest';
 import { WorldSchema } from '@ehm/schema';
-import { playDays, playDay } from '@ehm/core';
+import { playDays } from '@ehm/core';
 import { generateWorld } from '@ehm/data';
 import { world, comp } from './helpers.ts';
 

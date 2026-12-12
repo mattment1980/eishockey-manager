@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import type { Player } from '@ehm/schema';
 import { teamClimate, climateIssues, captainOf, unitChemistry, hasTrait, injuryStatus, injuryLabel, prognosisText, daysBetween, addDays } from '@ehm/core';
 import { useStore } from '../../store.tsx';

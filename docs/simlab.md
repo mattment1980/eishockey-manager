@@ -61,7 +61,7 @@ pnpm simlab spiel spiegel2 '{"$team":{"tactics":{"tempo":"slow"}}}'   Taktik: Ma
 | `--welten` | 4 | aus so vielen Welten stammen die Mannschaften |
 | `--ziel` | `goals,big` bzw. `winA` | Zielkennzahlen (Liste mit `pnpm simlab spiel`) |
 
-Im JSON einer Variante steht `$team` für Änderungen an Mannschaft A (Spiegel) bzw. an allen Mannschaften (Liga): `tactics`, `fitness`, `form`, `morale`, `skaters` und `goalies` (Faktor auf die Attribute), `backupGoalie`. Alle anderen Schlüssel sind Stellschrauben.
+Im JSON einer Variante steht `$team` für Änderungen an Mannschaft A (Spiegel) bzw. an allen Mannschaften (Liga): `tactics`, `fitness`, `form`, `morale`, `forwards`, `defense` (Faktor je Positionsgruppe), `depth` (Faktor auf 3./4. Reihe und 3. Paar), `chemistry`, `familiarity` (Wert 0–100 setzen), `skaters` und `goalies` (Faktor auf die Attribute), `backupGoalie`. Alle anderen Schlüssel sind Stellschrauben.
 
 Wie viele Spiele? Die Siegquote streut je Spiel um 50 Punkte. Für ±2 Punkte braucht es rund 2.400 Spiele, für ±1 Punkt rund 9.600. Stellschrauben, die nur Wahrscheinlichkeiten verschieben, laufen mit der Basis fast gleich (Spalte „Gleichlauf“ nahe 1) und brauchen viel weniger; Änderungen, die den Spielablauf verschieben, laufen auseinander (Gleichlauf 0,3–0,6). Rechenzeit: rund 10 ms je Spiel und Kern.
 
@@ -137,7 +137,7 @@ Der Bericht zeigt je Lage und Startliga den Verlauf in drei Abschnitten (Saison 
 
 **Prüfung „nur Gehälter“ gilt als bestanden, wenn** `nur-gehaelter` in den ersten Saisons sportlich vorn liegt, jede einzelne Investition spätestens nach etwa 8–10 Saisons aufholt und `kontrolle` am Ende klar vorn liegt. Die Schwellen legt Matthias fest, sobald die ersten Verläufe vorliegen.
 
-Technik: Die Strategie steht als Daten am Verein (`club.controller.policy`, Schema `AiPolicySchema`, optionales Feld, kein neues Spielstand-Format). Die Entscheidungsstellen der KI fragen `policyOf` (`core/policy.ts`): Saisonplanung (`economy.ts`), Betrieb (`business/ai.ts`), Halle (`venue/ai.ts`, `business/surplus.ts`), Nachwuchskosten (`costs.ts`), Akademie (`data/academy.ts`), Personal (`data/generator.ts`). `LAB.applyPolicies` setzt die Strategie in der Startwelt sofort um. Im normalen Spiel hat kein Verein eine Strategie.
+Technik: Die Strategie steht als Daten am Verein (`club.controller.policy`, Schema `AiPolicySchema`, optionales Feld, kein neues Spielstand-Format). Die Entscheidungsstellen der KI fragen `policyOf` (`core/policy.ts`): Saisonplanung (`economy.ts`), Betrieb (`business/ai.ts`), Halle (`venue/ai.ts`, `business/surplus.ts`), Nachwuchskosten (`costs.ts`), Akademie (`club/academyAi.ts`), Personal (`data/generator.ts`). `LAB.applyPolicies` setzt die Strategie in der Startwelt sofort um. Im normalen Spiel hat kein Verein eine Strategie.
 
 ### Strategien mit Regeln (Stufe 2)
 
@@ -255,7 +255,7 @@ Der Kern von `packages/sim` kommt ohne Node-APIs aus, damit ein Start im Browser
 ## Teststrategie T-10: Werkzeuge (Stufe 0)
 
 - **Zwischenspeicher:** Basis und Varianten je Code-Stand, Saisonzahl, Spielart, Startstand und Stellschrauben (`node_modules/.cache/simlab/welt-…`). Abgebrochene Aufträge rechnen beim nächsten Aufruf nur das Fehlende; `--frisch` rechnet neu.
-- **Sichern und Verzweigen:** `--sichern 4,8` legt den Spielstand jeder Welt nach diesen Saisons unter `sim-ergebnisse/<name>/stand/` ab; `--ab <name>:<n>` rechnet Basis und Varianten ab diesem Stand weiter. Geprüft: Weiterrechnen ab Stand liefert dieselben Zahlen wie der durchgehende Lauf. Der Stand wird roh geladen (nicht über `importWorldJson`, das fehlende Teile ergänzt).
+- **Sichern und Verzweigen:** `--sichern 4,8` legt den Spielstand jeder Welt nach diesen Saisons unter `sim-ergebnisse/<name>/stand/` ab; `--ab <name>:<n>` rechnet Basis und Varianten ab diesem Stand weiter. Geprüft: Weiterrechnen ab Stand liefert dieselben Zahlen wie der durchgehende Lauf. Der Stand wird roh geladen (nicht über `importWorldJson`, das fehlende Teile ergänzt). Weil der Saisonwechsel die Heimspiele leert, liegt neben jedem Stand `…-s<n>-zuschauer.json` mit den Zuschauern der abgelaufenen Saison je Verein (Spiele, Schnitt je Platzart, Auslastung, Abgewiesene; `LAB.attendanceOf`).
 - **Entscheidungsprotokoll** (`core/labProbe.ts`, nur im Labor an): Angebote, Übernahmen, Akademie, Bauten, Kooperation, Abgabe, Rückruf, Abgaben aus Kostengründen, Eskalationsstufen – mit Wertansatz, Wahl und Grund.
 - **Je Lauf zusätzlich** `t10.md` / `t10.json`: Dauerprüfungen (doppelte Spieler, Verträge bei unbekannten Vereinen, abgelaufene Verträge, NaN, ungültige Förderlizenzen, Aufstellung mit fremden Spielern, Ausländergrenze, Verein ohne Torhüter/Vertragsspieler, Kontostand ohne Buchung), Geldfluss je Liga und Buchungsart (je Verein und Saison), Nutzung je Option, Entscheidungen der KI.
 - **Rechenzeit** (gemessen 10.12.2026, 1 Welt × 2 Saisons, 1 Kern): Engine ≈ 28 s je Welt-Saison, gewürfelt ≈ 20 s – Würfeln spart hier nur rund 30 %.
@@ -264,6 +264,7 @@ Der Kern von `packages/sim` kommt ohne Node-APIs aus, damit ein Start im Browser
 
 - **Varianten** über die Stellschrauben `YOUNG.*` (Katalog „Nachwuchs (K-18)“), z. B. `'{"YOUNG.FEE_SCALE":2}'` oder `'{"YOUNG.COOP_MAX":2}'`.
 - **Kennzahlen** (Gruppe „K-18 Jugend“, je Liga): Kooperationen je Saison (Abstand, Laufzeit), Förderspieler geschickt gegen zugesagt, Rückrufe (davon im September), gebrochene Eiszeit-Zusagen, Vereine mit Strafe, Ausbildungsentschädigung je Liga des neuen Vereins, Ertrag gegen Kosten der Akademie (Gewinnschwelle 1). Noch nicht erfasst: Herkunft der Pflichtspieler beim Partner.
+- **Förderspieler bei beiden Vereinen** (A-45c): Rohdaten `k18.s2[<Liga des Stammvereins>]` je Saison – `loanPlayers`, Spiele `gpHome`/`gpPartner`, Scorerpunkte `ptsHome`/`ptsPartner`, Eiszeit `toiHome`/`toiPartner` (Sekunden). Im Spiel stehen die Zeilen schon getrennt je Wettbewerb; die Anzeige (Profil, Exit-Gespräch, Saisonnote) liest nur den Stammverein (A-46).
 
 ## K-18 Jugend (Stufe 1)
 

@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { MIN_STAFF_ROLES, expectedOtherCosts, levelOfClub, matchInputFor, playDay, policyOf, prepareMatchday } from '@ehm/core';
-import { LAB, generateWorld } from '@ehm/data';
+import { LAB } from '@ehm/data';
 import { AiPolicySchema, WorldSchema } from '@ehm/schema';
 import { STRATEGIES, compareStrategies, phases, pickClubs, quickPlayer, quickResult, type Calibration, type Point, type StrategyResult } from '@ehm/sim';
 import { startWorld } from './fixtures.ts';

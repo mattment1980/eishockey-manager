@@ -1,4 +1,4 @@
-import type { World, Position } from '@ehm/schema';
+import type { World } from '@ehm/schema';
 import { rulesOf, squadOf } from '@ehm/core';
 import { slotsOption, autoMatchplan, beginSeason, seedChemistry, seedFamiliarity, seedDevRef, Rng } from '@ehm/core';
 import { checkReferences } from './io.ts';

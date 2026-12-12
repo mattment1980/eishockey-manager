@@ -3,7 +3,8 @@ import { describe, it, expect } from 'vitest';
 import type { Terms, World } from '@ehm/schema';
 import * as core from '@ehm/core';
 import { CONFIG, aiYouthDecisions, clauseValue, leagueOutlook, summerOf, OFFSEASON_PHASES, offseasonPhase } from '@ehm/core';
-import { runCommand, advanceOffseason } from '@ehm/data';
+import { advanceOffseason } from '@ehm/data';
+import { runCommand } from '@ehm/core';
 import { world } from './helpers.ts';
 import { humanSeason } from './fixtures.ts';
 

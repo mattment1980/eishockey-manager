@@ -3,7 +3,6 @@ import type { World, Fixture, TestGame } from '@ehm/schema';
 import { humanComp } from '../base/index.ts';
 import { simulateMatch } from '../engine/index.ts';
 import type { MatchResult } from '../base/index.ts';
-import { C } from '../config/engine.ts';
 import { matchInputFor } from './matchday.ts';
 import { updateAfterGames } from '../lineup/index.ts';
 import { updateCondition } from '../training/index.ts';

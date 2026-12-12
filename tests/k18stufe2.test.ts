@@ -3,12 +3,11 @@ import { describe, expect, it, afterEach } from 'vitest';
 import {
   feeAmount, feeDue, feeFor, sign, levelOfClub, rosterOf, squadOf, playClubId, clubOf, updateClub, updatePlayer, overall, YOUNG, addDays, seasonAge,
   loanEligible, sendOnLoan, recallLoan, recallProblem, recallFreeUntil, longOutYoung, loanDay, trackLoans, coopSeasonChange, aiCoopRound, aiAssignLoans, coopDown,
-  offerCoop, answerCoop, payrollOf, rosterCount, bestStrength, playDays, playDay, runTraining, mondayOf, compOf, pairKey, posGroup, payFactorOf,
+  offerCoop, answerCoop, payrollOf, rosterCount, bestStrength, playDays, playDay, runTraining, mondayOf, compOf, pairKey, payFactorOf,
   checkContractPromises, knownOwn, aiPerceived, seenPotential, updateScouting, aboveLeagueCap, fansChange, endLoansAtSeasonEnd,
 } from '@ehm/core';
 import { NO_PERKS, OffseasonSchema } from '@ehm/schema';
 import type { Coop, Offer, Player, World } from '@ehm/schema';
-import { generateWorld, LAB } from '@ehm/data';
 import { startWorld } from './fixtures.ts';
 
 const base = startWorld(2026);

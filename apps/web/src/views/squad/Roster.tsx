@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useSubPage } from '../../guide.tsx';
 import type { Player } from '@ehm/schema';
-import { overall, toDisplay, ageOn, offenseRating, defenseRating, perkCost, effectiveRating, talentStars, ovrChange, devFactors, youthOf, ROLE_LABEL, compOf, rulesOf, firstTalkUntil, formatDate } from '@ehm/core';
+import { overall, toDisplay, ageOn, offenseRating, defenseRating, perkCost, effectiveRating, talentStars, ovrChange, devFactors, ROLE_LABEL, compOf, rulesOf, firstTalkUntil, formatDate } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { PlayerName, useUi } from '../../ui.tsx';
 import { RatingBadge, EffectiveBadge, FitnessBar, YoungTag } from '../../components/Badges.tsx';
@@ -32,7 +32,7 @@ type Sort = 'overall' | 'current' | 'age' | 'salary' | 'off' | 'def' | 'points' 
 
 export function Roster() {
   const [mode, setMode] = useSubPage<'roster' | 'locker' | 'planner' | 'market' | 'scouting'>('roster', 'roster');
-  const { world, club } = useStore();
+  const { club } = useStore();
   const [img, title] = ROSTER_BANNER[mode];
   return (
     <div className="stack">

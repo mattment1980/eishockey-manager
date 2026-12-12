@@ -1,5 +1,5 @@
 import type { Fixture } from '@ehm/schema';
-import { lineupQuestion, shortageFor, SHORTAGE, isTemp, youngRuleFor, rulesOf, fillStrength, toDisplay1 } from '@ehm/core';
+import { lineupQuestion, shortageFor, isTemp, youngRuleFor, rulesOf, fillStrength, toDisplay1 } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { PlayerName } from '../../ui.tsx';
 import { Sheet } from '../../components/Sheet.tsx';

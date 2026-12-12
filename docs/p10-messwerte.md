@@ -14,6 +14,7 @@ Container mit 2 Kernen. Ausgangswerte aus dem Abnahmelauf von Block 0 (11.12.202
 | – Tests selbst (Summe über Prozesse) | 189 s | 146 s | |
 | davon Fingerabdruck ki/manager + Kennzahlen (parallel) | 71 s (3 Welten) | 46 s (2 Welten, Kennzahlen an der ki-Welt) | |
 | zweiter Lauf ohne Code-Änderung | wie erster | **0,5 s** (Zwischenspeicher) | deutlich schneller ✔ |
+| Ende P-10 (12.12., nach Block E, `--frisch`) | | **3:17 Min.** kalt (mehr Tests: 59 Dateien) | |
 
 Grenze: Die 2 Kerne sind in beiden Abschnitten voll ausgelastet; schneller wird es nur mit weniger Rechenarbeit (Simulation selbst, Block B). check:params nicht gemessen.
 
@@ -25,9 +26,12 @@ Langsamste Testdateien (11.12.): `k18stufe2` 24 s, `leagues` 21 s, `summer` 19 s
 |---|---|---|
 | Dateien oberste Ebene `core` | 84 | **1** (`index.ts`; dazu `config/`, `content/` und 20 Bereichsordner) |
 | `export *` in `core/index.ts` | 87 | **1** (`CONFIG`) |
-| öffentliche Laufzeit-Namen `@ehm/core` (ohne Typen) | 1.291 | **904** (950 mit Typen) |
+| öffentliche Laufzeit-Namen `@ehm/core` (ohne Typen) | 1.291 | **879** (927 mit Typen) |
 | `isHuman(` + `controller.type` | 136 | 134 (W7 nicht Teil von P-10) |
 | TypeScript ohne Tests (Zeilen) | 60.279 | 59.272 |
+| Kennungs-Verweise / „Matthias“ in Code-Kommentaren | 1.438 / 178 | 1.165 / 188 |
+| Funktionen > 6 KB | 43 | 39 |
+| unbenutzte Importe/Variablen (`--noUnusedLocals`) | 88 | **0**, jetzt in `tsconfig.json` erzwungen |
 | Tests | 57 Dateien, 492 `it` (501 Fälle laut Vitest) | 58 Dateien, 505 `it` |
 | Skripte | 31 (26 TS, 3 Python) | nach Block A: 32 (inkl. `kennzahlen-lib`, `kennzahlen-trenner`), alle typgeprüft |
 | Programm (JS) | 1,96 + 1,00 MB | 1,92 + 0,97 MB |
@@ -105,6 +109,21 @@ Regeln aus `packages/data` nach `core` (Funktionsliste von Matthias freigegeben 
 | `engine/k08/game.ts` | 127 → 76 | `K08`, Abschnitt „aus der Spiellogik“ | Drittel 1200 s, Strafzeiten 120/240/300 s, Feldspieler, Normierung der Attribute (130/135/140, /20, /40, /60), Penaltyschießen 3 Runden |
 
 Fingerabdruck gleich der Basis, Kennzahlen ±0, öffentliche Namen 950 (unverändert). Labor-Katalog: 14 neue Einträge (Auswahl, Entscheidung Matthias 12.12.2026), alle übrigen über `config/` und `check:params <bereich>`. Würfeltabelle neu geeicht (Laptop, 33c32ba, 120 s): `levels` und Rahmen exakt gleich, nur die Stempel `engineStand` (4058621a2b) und `configHash` neu.
+
+## Block E – Restpunkte und Abschluss (12.12.2026, Zweig `aufraeumen-p10-e`)
+
+| Punkt | Ergebnis |
+|---|---|
+| E1 A-35 | 88 unbenutzte Importe/Variablen entfernt (keine vergessene Prüfung darunter); `noUnusedLocals` in `tsconfig.json` |
+| E2 A-36 | `r1` nur noch in `base/format.ts` (vorher 3 Kopien) |
+| E3 A-39 | `fillLine`/`LineVars` (Kommentar), `fillMagazine`/`MagazineVars` (Magazin); Ausnahme im Medien-Index aufgelöst |
+| E4 A-40 | `data/commandList.ts` → `core/flow/commandList.ts`; öffentliche Namen 949 → 926 (Eingabe-Funktionen nur noch innerhalb von `core`) |
+| E5 A-37 | Katalogtest der Spieltagsaktionen wieder aktiv; ruhend nur noch drei reine Migrationstests (bis R-1) |
+| E6 A-45a | Standbild: `…-s<n>-zuschauer.json` mit Zuschauern der abgelaufenen Saison; Spielstand unverändert |
+| E7 A-45c | Ursache: Statistik steht schon je Wettbewerb getrennt, die Anzeige liest nur den Vertragsverein → Labor zählt beide Vereine; Anzeige-Befund A-46 (Spiellogik, nicht P-10) |
+| E8 A-45b | `TeamMods`: `forwards`, `defense`, `depth`, `chemistry`, `familiarity`, mit Tests ohne Simulation |
+
+`check:full --umbau --frisch` grün, Fingerabdruck gleich, Kennzahlen ±0. `perf-check` nicht gelaufen (Tempo geparkt als O-49).
 
 ### Vergleichslauf vor/nach Block C (Laptop, 11.12.2026)
 

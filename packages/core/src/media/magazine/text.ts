@@ -4,7 +4,7 @@
 import type { MagBlock, MagCond } from '../../content/magazine/format.ts';
 import { hash01 } from '../../base/index.ts';
 
-export type Vars = Record<string, string | number | undefined | null>;
+export type MagazineVars = Record<string, string | number | undefined | null>;
 export type Ctx = Record<string, number | boolean | string | undefined | null>;
 
 const PH = /\{(\w+)\}/g;
@@ -36,7 +36,7 @@ const ONE = new RegExp(`(^|[^\\d,.+-])1 (${Object.keys(SINGULAR).join('|')})\\b`
 export const singular = (text: string) => text.replace(ONE, (_, pre, w) => `${pre}1 ${SINGULAR[w]}`);
 
 /** Text mit Platzhaltern füllen (fehlende bleiben stehen – der Test fängt sie) */
-export const fill = (text: string, vars: Vars) => singular(text.replace(PH, (m, k) => (vars[k] == null || vars[k] === '' ? m : String(vars[k]))));
+export const fillMagazine = (text: string, vars: MagazineVars) => singular(text.replace(PH, (m, k) => (vars[k] == null || vars[k] === '' ? m : String(vars[k]))));
 
 /**
  * Schreiber einer Ausgabe: wählt je Platz einen passenden Baustein, meidet kürzlich benutzte (recent, älteste zuerst)
@@ -58,7 +58,7 @@ export class Writer {
   has(slot: string) { return this.bySlot.has(slot); }
 
   /** Text für einen Platz oder null, wenn kein Baustein passt */
-  pick(slot: string, vars: Vars, ctx: Ctx = {}): string | null {
+  pick(slot: string, vars: MagazineVars, ctx: Ctx = {}): string | null {
     const all = (this.bySlot.get(slot) ?? []).filter((b) => condOk(b.if, ctx) && placeholders(b.text).every((k) => vars[k] != null && vars[k] !== ''));
     if (!all.length) return null;
     const fresh = all.filter((b) => !this.age.has(b.id) && !this.picked.includes(b.id));
@@ -72,11 +72,11 @@ export class Writer {
       b = [...all].filter((x) => !this.picked.includes(x.id)).sort((x, y) => (this.age.get(x.id) ?? 0) - (this.age.get(y.id) ?? 0))[0] ?? all[0];
     }
     this.picked.push(b.id);
-    return fill(b.text, vars);
+    return fillMagazine(b.text, vars);
   }
 
   /** Mehrere Plätze nacheinander zu einem Absatz verbinden (leere Plätze fallen weg) */
-  para(slots: (string | null | undefined)[], vars: Vars, ctx: Ctx = {}): string {
+  para(slots: (string | null | undefined)[], vars: MagazineVars, ctx: Ctx = {}): string {
     return slots.filter((s): s is string => !!s).map((s) => this.pick(s, vars, ctx)).filter(Boolean).join(' ');
   }
 }

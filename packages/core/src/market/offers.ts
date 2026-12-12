@@ -15,7 +15,7 @@ import { makeContract } from '@ehm/schema';
 import type { Market, News, Offer, Player, Terms, World } from '@ehm/schema';
 import { isImportDE } from '../base/index.ts';
 import { recordDeal, recordOffer } from './stats.ts';
-import { expectedSalary, offerUtility, preferences, strengthRanking, marketSalary } from './valuation.ts';
+import { offerUtility, preferences, strengthRanking, marketSalary } from './valuation.ts';
 import { updateClub } from '../base/index.ts';
 import { fitFace } from '../base/index.ts';
 import { SQUAD } from '../config/lead.ts';

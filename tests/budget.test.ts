@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 
 import { seasonCalc, setSeasonPlan, budgetOverview, closeMonth, seasonEndDebt, creditLine, checkLimits, humanClub, DEFAULT_ASSUMPTIONS, monthKey, openRestructuring, restructureStatus, terminationCandidates, offerTermination, restructureFailures, fansOf, fanLoyalty, fansChange, loyaltyAfterSeason, renewalFactor, sponsorRelegation, sponsorWork, hireStaff, marketValue, expectedIncome, askBacker, beginSeasonFinances , DEBT } from '@ehm/core';
 
-import { leagueAssignment, generateWorld } from '@ehm/data';
+import { leagueAssignment } from '@ehm/data';
 import type { World } from '@ehm/schema';
 import { human60, startWorld } from './fixtures.ts';
 

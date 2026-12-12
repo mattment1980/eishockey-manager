@@ -8,7 +8,7 @@
  * Die Engine bleibt unberührt; alles ist reine Darstellung.
  */
 import type { MatchEvent, MatchResult, SceneEntry, Side, TickerLine } from '../../base/index.ts';
-import { Commentator, ordinal, type Vars } from './say.ts';
+import { Commentator, ordinal, type LineVars } from './say.ts';
 import type { CommentaryContext } from './context.ts';
 import { Rng } from '../../base/index.ts';
 import { COMMENTARY } from '../../config/commentary.ts';
@@ -45,7 +45,7 @@ const nsWord = (n: number) => ordinal(n);
 const sPeriod = (t: number) => (t < 3600 ? Math.min(3, Math.floor(t / 1200) + 1) : 4);
 const sClock = (t: number) => (t < 3600 ? t - (sPeriod(t) - 1) * 1200 : t - 3600);
 
-interface Moment { tags: Set<string>; vars: Vars }
+interface Moment { tags: Set<string>; vars: LineVars }
 
 /** Vergehen im Genitiv („wegen Hakens“) */
 const INF_GEN: Record<string, string> = {
@@ -131,7 +131,7 @@ export class Narrator {
     return this.full(id) || this.name(id);
   }
 
-  private teamVars(side: Side): Vars {
+  private teamVars(side: Side): LineVars {
     const t = this.ctx.teams[side], o = this.ctx.teams[other(side)];
     return { T: t.city, N: t.nick, TN: t.name, O: o.city, ON: o.nick, ONAME: o.name, H: this.ctx.teams[0].arena, HOME: this.ctx.teams[0].city, AWAY: this.ctx.teams[1].city };
   }
@@ -164,7 +164,7 @@ export class Narrator {
   }
 
   /** Sätze für Szenen und Ticker; `extra` ergänzt Kennzeichen (z. B. 'pass') */
-  say(key: string, e: MatchEvent, extraVars: Vars = {}, extraTags: string[] = []): string {
+  say(key: string, e: MatchEvent, extraVars: LineVars = {}, extraTags: string[] = []): string {
     const m = this.moments.get(e);
     const tags = new Set(m?.tags ?? this.baseTags(e.team));
     for (const t of extraTags) tags.add(t);
@@ -324,7 +324,7 @@ export class Narrator {
         if (goalie && (saves.get(goalie) ?? 0) >= 25) tags.add('busyGoalie');
         if (goalie && (savesRow.get(goalie) ?? 0) >= 12) tags.add('wall');
         if (goalie && (ga.get(goalie) ?? 0) === 0 && e.period === 3) tags.add('shutoutLate');
-        const vars: Vars = { S: this.name(shooter), G: this.name(goalie ?? undefined), SV: goalie ? (saves.get(goalie) ?? 0) + (e.result === 'saved' ? 1 : 0) : 0, SC: `${score[0]}:${score[1]}`, M: Math.floor((e.t) / 60) + 1 };
+        const vars: LineVars = { S: this.name(shooter), G: this.name(goalie ?? undefined), SV: goalie ? (saves.get(goalie) ?? 0) + (e.result === 'saved' ? 1 : 0) : 0, SC: `${score[0]}:${score[1]}`, M: Math.floor((e.t) / 60) + 1 };
 
         if (e.type === 'goal') {
           score[a]++;
@@ -410,7 +410,7 @@ export class Narrator {
         if (ppOpen?.team === a) tags.add('inPP');
         if (ctx.players[off]?.captain) tags.add('captain');
         const inf = e.result ?? 'Foul';
-        const vars: Vars = { X: this.name(off), XF: this.intro(off), INF: inf, INFG: INF_GEN[inf] ?? inf, PT: ctx.teams[b].city, PN: ctx.teams[b].nick, SC: `${score[0]}:${score[1]}` };
+        const vars: LineVars = { X: this.name(off), XF: this.intro(off), INF: inf, INFG: INF_GEN[inf] ?? inf, PT: ctx.teams[b].city, PN: ctx.teams[b].nick, SC: `${score[0]}:${score[1]}` };
         const ps = this.sceneOf(e);
         if (ps) {
           vars.GF = this.name(ps.fouled as string | undefined);
@@ -477,7 +477,7 @@ export class Narrator {
     const sc = this.scenes, shot = sc[i], a = shot.side, b = other(a);
     const m = this.moments.get(e);
     const base = new Set(m?.tags ?? this.baseTags(a));
-    const vars: Vars = { ...this.teamVars(a), ...(m?.vars ?? {}) };
+    const vars: LineVars = { ...this.teamVars(a), ...(m?.vars ?? {}) };
     const nm = (id: unknown) => this.name(id as string | undefined);
     // Kette rückwärts bis zum Scheibengewinn
     const chain: SceneEntry[] = [];
@@ -506,7 +506,7 @@ export class Narrator {
     const tags = new Set(base);
     if (start?.kind === 'konter') tags.add('konter');
     if (start?.kind === 'einstieg') tags.add('falle');
-    const say = (key: string, extra: Vars = {}, t: Set<string> = tags) => this.cm.say(key, t, { ...vars, ...extra });
+    const say = (key: string, extra: LineVars = {}, t: Set<string> = tags) => this.cm.say(key, t, { ...vars, ...extra });
     if (start) {
       if (start.kind === 'konter') out.push({ kind: 'gewinn', side: a, scene: 'konter', actor: start.starter as string, text: say(`zl.konter.${start.art}`, { ST: nm(start.starter) }) });
       else if (start.kind === 'aufbau') out.push({ kind: 'gewinn', side: a, scene: 'aufbau', actor: start.opp as string, opp: start.actor as string, text: say('zl.gewinn.aufbau', { AK: nm(start.opp), GS: nm(start.actor) }) });
@@ -541,7 +541,7 @@ export class Narrator {
       let tip = false;
       if (sz === 'linie' && torraumWon && r.next() < COMMENTARY.DEFLECT_CHANCE_POINT) t.add('abgefaelscht');
       if (sz === 'torraum' && x.passer && r.next() < COMMENTARY.DEFLECT_CHANCE_TIP) { t.add('abgefaelscht'); t.add('tip'); tip = true; }
-      const v: Vars = { S: nm(x.shooter), P: nm(x.passer), G: nm(x.goalie), BL: nm(x.blocker) };
+      const v: LineVars = { S: nm(x.shooter), P: nm(x.passer), G: nm(x.goalie), BL: nm(x.blocker) };
       if (x.nachschuss && n > 0) out.push({ kind: 'nachschuss', side: a, actor: x.shooter as string, text: say('zl.nachschuss', v, t) });
       else if (x.passer && x.passer !== x.shooter && !tip) out.push({ kind: 'pass', side: a, actor: x.passer as string, opp: x.shooter as string, text: this.cm.say('sc.pass', t, { ...vars, ...v }) });
       const art = tip ? 'tip' : sz === 'linie' ? (r.next() < 0.8 ? 'schlagschuss' : 'handgelenk') : (sz === 'quer' || sz === 'slotpass') && r.next() < 0.6 ? 'direkt' : 'handgelenk';
@@ -567,7 +567,7 @@ export class Narrator {
     const a = e.team;
     const m = this.moments.get(e);
     const tags = new Set(m?.tags ?? this.baseTags(a));
-    const vars: Vars = { ...this.teamVars(a), ...(m?.vars ?? {}), GF: this.name(x.fouled as string | undefined) };
+    const vars: LineVars = { ...this.teamVars(a), ...(m?.vars ?? {}), GF: this.name(x.fouled as string | undefined) };
     const grp = PEN_GROUP[x.kind_ as string] ?? 'halten';
     const out: SlowBeat[] = [];
     if (x.fouled) out.push({ kind: 'foul', side: a, actor: x.player as string, opp: x.fouled as string, text: this.cm.say(`zl.foul.${grp}`, tags, vars) });
@@ -585,7 +585,7 @@ export class Narrator {
     const hitBy = new Map<string, number>();
     const at = (x: SceneEntry, tags: Set<string>) => { this.timeTags(tags, { period: sPeriod(x.t), clock: sClock(x.t) }); return tags; };
     for (const x of this.scenes) {
-      const a = x.side, b = other(a);
+      const a = x.side;
       const tv = { ...this.teamVars(a), TR: ctx.teams[a].coach ?? '' };
       const t = Math.round(x.t * 100) / 100, per = sPeriod(x.t), clk = sClock(x.t);
       if (x.kind === 'goal') { score[a]++; continue; }
@@ -654,7 +654,7 @@ export class Narrator {
     if (a.streak >= 3) s.add('awayHot');
     if (h.streak <= -3) s.add('homeCold');
     if (a.streak <= -3) s.add('awayCold');
-    const v: Vars = { ...this.teamVars(0), PL: h.place ?? '', OPL: a.place ?? '', HS: Math.abs(h.streak), AS: Math.abs(a.streak) };
+    const v: LineVars = { ...this.teamVars(0), PL: h.place ?? '', OPL: a.place ?? '', HS: Math.abs(h.streak), AS: Math.abs(a.streak) };
     if (ctx.series) {
       const sr = ctx.series;
       s.add('series');
@@ -668,7 +668,7 @@ export class Narrator {
     this.push(0, 1, 0, 'period', this.cm.say('tk.intro', s, v));
   }
 
-  private goalLine(e: MatchEvent, tags: Set<string>, vars: Vars) {
+  private goalLine(e: MatchEvent, tags: Set<string>, vars: LineVars) {
     const main = this.cm.say('tk.goal', tags, { ...this.teamVars(e.team), ...vars });
     // Einordnung nur bei besonderen Toren sicher, sonst gelegentlich
     const strong = ['hattrick', 'fourPlus', 'brace', 'firstSeason', 'seasonMark', 'unanswered3'].some((x) => tags.has(x));
@@ -725,7 +725,7 @@ export class Narrator {
       else if (wins[0] === wins[1]) s.add('seriesLevel');
     }
     const goalie = r.playerStats.find((p) => p.team === w && p.shotsAgainst > 0 && p.goalsAgainst === 0)?.playerId;
-    const v: Vars = {
+    const v: LineVars = {
       ...this.teamVars(w), W: ctx.teams[w].city, WN: ctx.teams[w].nick, L: ctx.teams[l].city, LN: ctx.teams[l].nick,
       // Endstand aus Sicht des Siegers, wie im Kommentar üblich
       SC: `${r.score[w]}:${r.score[l]}${r.decidedIn === 'SO' ? ' n.P.' : r.decidedIn === 'OT' ? ' n.V.' : ''}`, G: this.name(goalie), RND: ctx.series?.round ?? '',

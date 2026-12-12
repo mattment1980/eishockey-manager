@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Staff, StaffRole } from '@ehm/schema';
 import {
   REGIONS, REGION_LABEL, regionOf, toDisplay, ageOn, type Region, STAFF_ROLE_LABEL as ROLE_LABEL, ROLE_LIMIT, ROLE_MAIN,
-  askingSalary, severance, medicalFactors, payFactorOf,
+  askingSalary, severance, medicalFactors,
 } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { Avatar } from '../../components/Avatar.tsx';

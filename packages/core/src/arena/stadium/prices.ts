@@ -5,7 +5,8 @@ import { CROWD, PRICE_PAIN } from '../../config/stadium.ts';
 import { clamp } from '../../base/index.ts';
 import { STANDS } from '@ehm/schema';
 import type { Club, StandValues } from '@ehm/schema';
-import { ST, map, r1, sumOf } from './constants.ts';
+import { ST, map, sumOf } from './constants.ts';
+import { r1 } from '../../base/index.ts';
 
 /** Plätze je Bereich (aus der Halle oder nach Profil aufgeteilt) */
 export function seatsOf(club: Club): StandValues {

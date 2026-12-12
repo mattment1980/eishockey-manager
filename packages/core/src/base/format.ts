@@ -1,6 +1,9 @@
 /** Zahlen und Beträge für Texte (deutsche Schreibweise) */
 
 /** Ganze Zahl mit Tausenderpunkt: 12.345 */
+/** Auf eine Nachkommastelle runden (Werte wie Fitness, Moral, Chemie, Zuschauerfaktoren) */
+export const r1 = (v: number) => Math.round(v * 10) / 10;
+
 export const fmtNum = (v: number) => Math.round(v).toLocaleString('de-DE');
 
 /** Betrag in Tausend Euro: „120 T€“, mit `signed` als „+120 T€“ / „−45 T€“ */

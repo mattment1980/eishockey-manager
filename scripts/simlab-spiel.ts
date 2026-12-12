@@ -11,7 +11,7 @@
  *           --tag 39 (Mannschaften nach 39 Spieltagen statt am Saisonstart; `eichen` nimmt 39 als Standard)
  *           --welten 4 · --start 2026 · --kerne <n> · --ziel goals,big · --name <ordner> · --pick <rang> (Spiegel: welche Mannschaft, 0 = stärkste)
  * Variante = Name aus `data/lab/presets.ts`, JSON-Datei oder JSON. Im JSON steht `$team` für Änderungen an Mannschaft A im Spiegel
- * bzw. an allen Mannschaften im Liga-Szenario (tactics, fitness, skaters, goalies, backupGoalie); alle anderen Schlüssel sind Stellschrauben.
+ * bzw. an allen Mannschaften im Liga-Szenario (tactics, fitness, form, morale, skaters, forwards, defense, depth, chemistry, familiarity, goalies, backupGoalie); alle anderen Schlüssel sind Stellschrauben.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { chart, writeReport } from './simlab-html.ts';

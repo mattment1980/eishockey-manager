@@ -1,7 +1,7 @@
 /** T-10 Stufe 0: Mess-Code der Simulationsumgebung (Protokoll aus außerhalb des Labors, Dauerprüfungen, Nutzung, Geldfluss) */
 import { describe, expect, it } from 'vitest';
 import { PROBE, probe, updatePlayer } from '@ehm/core';
-import { generateWorld, LAB } from '@ehm/data';
+import { LAB } from '@ehm/data';
 import { aiSeason, startWorld } from './fixtures.ts';
 
 describe('T-10 Stufe 0', () => {

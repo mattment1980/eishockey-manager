@@ -5,7 +5,6 @@ import {
   isFillTemp, isTemp, belowYouthLicence, threeLinesCost, ruleStrength, teamStrength, simulateMatch, updateClub, rosterOf, YOUNG, seasonAge, dropsOutNext,
 } from '@ehm/core';
 import type { Player, World } from '@ehm/schema';
-import { generateWorld, LAB } from '@ehm/data';
 import { startWorld } from './fixtures.ts';
 
 const base = startWorld(2026);

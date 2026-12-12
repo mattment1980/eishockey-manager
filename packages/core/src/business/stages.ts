@@ -2,7 +2,7 @@
  * P-09 E19: Tabellen der dreistufigen Betriebsbereiche in degressiver Form (`DEGRESSIVE`).
  * Blattdatei (nur Config). Jede Funktion liefert die gültige Tabelle zum Zeitpunkt des Aufrufs (Overrides der Simulationsumgebung wirken).
  */
-import { DEGRESSIVE as N, OFFICE_COST } from '../config/business.ts';
+import { DEGRESSIVE as N } from '../config/business.ts';
 
 export const officeCostT = () => N.OFFICE_COST;
 export const salesSeasonT = () => N.SALES_SEASON;

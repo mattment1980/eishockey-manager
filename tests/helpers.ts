@@ -2,7 +2,6 @@
 import type { World, Competition } from '@ehm/schema';
 import { humanComp, compOfLeague } from '@ehm/core';
 import type { TeamInput } from '@ehm/core';
-import { generateWorld } from '@ehm/data';
 import { startWorld } from './fixtures.ts';
 
 export const world = startWorld(2026, { singleLeague: true });

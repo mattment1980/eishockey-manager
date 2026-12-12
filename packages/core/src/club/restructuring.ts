@@ -15,7 +15,6 @@ import { releasePlayer } from './marketRelease.ts';
 import { posGroup } from '../base/index.ts';
 import { isHuman } from '../base/index.ts';
 import { addNews } from '../base/index.ts';
-import { ageOn } from '../base/index.ts';
 import { hash01 } from '../base/index.ts';
 import { clamp } from '../base/index.ts';
 import { fmtK } from '../base/index.ts';

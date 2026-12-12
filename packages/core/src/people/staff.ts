@@ -1,4 +1,4 @@
-import type { Club, World, Staff, StaffRole, News } from '@ehm/schema';
+import type { Club, World, Staff, StaffRole } from '@ehm/schema';
 import { summerOf, setSummer } from '../base/index.ts';
 import { makeContract } from '@ehm/schema';
 import { toDisplay } from '../base/index.ts';

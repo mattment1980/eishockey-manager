@@ -1,9 +1,8 @@
 /** Tests: Events (Termine, Zufallsereignisse, Stimmung) */
 import { describe, it, expect } from 'vitest';
 import { WorldSchema } from '@ehm/schema';
-import { playDays } from '@ehm/core';
 import { generateWorld } from '@ehm/data';
-import { input, comp } from './helpers.ts';
+import { comp } from './helpers.ts';
 import { human60 } from './fixtures.ts';
 
 describe('Events', () => {

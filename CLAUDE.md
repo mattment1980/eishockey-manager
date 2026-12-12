@@ -40,7 +40,7 @@
 - **Ligen** über die Helfer in `core/base/leagues.ts` (`compOf`, `rulesOf` …) – nie `world.competitions[0]` annehmen; Ligen/Vorlagen `data/leagueSystem.ts`, Auf-/Abstieg `data/transition.ts`.
 - **Inhalte als Daten** `core/content/` (Events, Feed, Kommentar): keine Logik in Einträge; fehlt Vokabular, `effects/eventFormat.ts` + `effects/eventCompile.ts` erweitern; Neues ans Ende der Gruppe bzw. von `zufall.ts`. Prüfen `pnpm check:params events`, Anleitung `docs/events-anleitung.md`.
 - **Meldungen:** jede Meldung an den Manager mit Art (`myNews(date, text, topic)`), Katalog `NEWS_TOPIC` in `config/news.ts`; neue Art → Matthias fragen, ob ein Fenster kommt.
-- **Store** `web/src/store.tsx`: jede Eingabe über `act`, nie direkt `setSave`; Manager-Eingaben nur über `cmd('name')` → `data/commandList.ts` (Test `eingaben.test.ts`); Speichern/Laden nur `store/persistence.ts`.
+- **Store** `web/src/store.tsx`: jede Eingabe über `act`, nie direkt `setSave`; Manager-Eingaben nur über `cmd('name')` → `core/flow/commandList.ts` (Test `eingaben.test.ts`); Speichern/Laden nur `store/persistence.ts`.
 - **Oberfläche:** Namen über `PlayerName`/`ClubName`, Tooltips über `data-tip`; neue Seite → Seiten-Tour in `web/src/tutorial/pages.ts` (Test `tutorial.test.ts`); keine Engine-Zahlen oder Prozentwirkungen in Texten.
 - **Bilder** nur über `components/Scene.tsx` (Zuordnung `web/src/images.ts`); **Gesichter** nur an `FACES` anhängen, `LEGACY_FACES` nie ändern; **Sounds** nur in `web/src/sound.ts`.
 - **CSS:** bestehende Regel ändern statt zweite mit gleichem Selektor; TV-Look eckig (Einzelheiten in `aufbau.md`).
@@ -53,5 +53,5 @@ Nichts bauen, was das verhindert (Matthias 29.11.2026, Review 2 vom 30.11.2026);
 - Einzelspieler läuft komplett im Gerät; keine externen Quellen zur Laufzeit (CDN, Fonts, Bild-URLs, Analyse); Pfade relativ bzw. über `BASE_PATH`; `packages/core` ohne `window`, `document`, `localStorage`.
 - Spielstand und Vorlage nur über `store/persistence.ts` (kein neuer direkter `localStorage`-Zugriff außer kleinen Ansichts-Einstellungen); Herunterladen/Hochladen nur über `download.ts` bzw. Import im Store.
 - **Manager-Zustand je Verein** am `Club` oder nach `clubId` – nie als Einzelwert auf `World` (Altlasten: `World.offseason`, `World.fired`, Nachrichten mit `mine`).
-- **Eingaben als `core`-Funktion** `(world, clubId, …) => World` bzw. `{ world, error }`, eingetragen in `data/commandList.ts`; kleine Eingaben in `core/flow/commands.ts`.
+- **Eingaben als `core`-Funktion** `(world, clubId, …) => World` bzw. `{ world, error }`, eingetragen in `core/flow/commandList.ts`; kleine Eingaben in `core/flow/commands.ts`.
 - In `core` kein neues `humanClub(world)`, wo eine `clubId` übergeben werden kann; kein neues `'DE'`-Literal für die Heimatnation, sondern `homeNation(world, clubId)`.

@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-12). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-25, K-20, I-45, B-21, A-46, O-50, T-12.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-25, K-20, I-45, B-21, A-47, O-50, T-12.
 
 ## Releases
 
@@ -14,7 +14,7 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
 
 ### Now
 
-- **P-10** Aufräumen: Architektur- und Code-Review (Review 5), Code-Bereinigung, alte Strukturen und toten Code entfernen, Doku und Prüfskripte ausmisten – reine Umbauten, Fingerabdruck bleibt gleich · M–L · A? ▶ — Blöcke 0, P, A, C online (zuletzt release/v1.36, 11.12.2026); Block C komplett online (zuletzt Schritt 9, release/v1.37, 12.12.2026); Block D (Stellschrauben, A-08, A-38) online (release/v1.38, 12.12.2026); Block B → O-49. Weiter: Block E (A-31-Rest = A-45, A-35, A-36, A-37, A-39, A-40, Abschluss; A-09 herausgelöst; Projekt p10-block-e-briefing.md, Matthias 12.12.2026), danach P-23; dazu aus A-31: Zuschauerdaten in Standbildern, getrennte Werte im Spiel-Labor, Statistik der Förderspieler bei beiden Vereinen *(Claude)*
+- **P-10** Aufräumen: Architektur- und Code-Review (Review 5), Code-Bereinigung, alte Strukturen und toten Code entfernen, Doku und Prüfskripte ausmisten – reine Umbauten, Fingerabdruck bleibt gleich · M–L · A? ▶ — Blöcke 0, P, A, C online (zuletzt release/v1.36, 11.12.2026); Block C komplett online (zuletzt Schritt 9, release/v1.37, 12.12.2026); Block D (Stellschrauben, A-08, A-38) online (release/v1.38, 12.12.2026); Block B → O-49. Block E (A-45, A-35, A-36, A-37, A-39, A-40, Abschluss) fertig auf Zweig aufraeumen-p10-e, wartet auf Deploy (A-09 herausgelöst; Projekt p10-block-e-briefing.md, Matthias 12.12.2026), danach P-23; dazu aus A-31: Zuschauerdaten in Standbildern, getrennte Werte im Spiel-Labor, Statistik der Förderspieler bei beiden Vereinen *(Claude)*
   - **B-15** Co-Trainer stellt einen Feldspieler ins Tor, wenn der Torhüter den Verein verlassen hat (coverPlan nahm für Spieler außerhalb des Kaders die Gruppe Sturm an); Engine bricht ab „Torhüter … fehlt im Kader“. Betraf Manager-Vereine bei „Schnell weiter“, „KI stellt auf“ und im Tagesablauf · S · A ✔ — – (online mit P-10 Block A, 11.12.2026, release/v1.35) *(Claude)*
   - **A-30** Toter Code und tote Stellschrauben: 38 ungelesene Stellschrauben (docs/stellschrauben-inventur.md), aiBusinessChoice-Aufruf in economy.ts mit && false, Investitionsstufe Nachwuchs ohne Kosten und fast ohne Wirkung · S · B ✔ — – (online mit P-10 Block A, 11.12.2026, release/v1.35) *(Claude)*
   - **A-45** Rest aus A-31, Lücken im Messwerkzeug: (a) Standbilder ohne Zuschauerdaten der Vorsaison, (b) Spiel-Labor kann Sturm/Abwehr/Tiefe, Chemie, Eingespieltheit nicht getrennt ändern, (c) Saisonstatistik führt Förderspieler nur bei einem Verein · M · B — in P-10 Block E (E6–E8) *(Claude)*
@@ -92,6 +92,7 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
   - **B-18** Live-Spiel: Der Puck fliegt bei Pass und Schuss auf einer Kurve, seit die Laufwege der Spieler geglättet sind – er muss gerade fliegen; die Kurve gilt nur, solange ein Spieler die Scheibe führt · S? · A? — Ursache am Code suchen (noch nicht untersucht): Glättung der Laufwege wirkt auch auf den Puck *(Claude)*
   - **B-19** Live-Spiel: Über einen Klick auf das Menü kommt man mitten im laufenden Spiel heraus – die Menüknöpfe müssen während des Live-Spiels gesperrt sein · S? · A? — Ursache am Code suchen (noch nicht untersucht); zu klären: welche Knöpfe gesperrt werden (Hauptreiter, Hauptmenü, Zurück im Browser) und wie man das Spiel regulär verlässt *(Claude)*
   - **B-20** Live-Spiel: Einige Szenen starten mit Spielern im Abseits (Aufstellung zu Szenenbeginn) · S–M? · A? — Ursache am Code suchen (noch nicht untersucht): Startpositionen der Szenen gegen die blaue Linie prüfen; offen: welche Szenenarten (Chance, Konter, Zoneneintritt) *(Claude)*
+  - **A-46** Förderspieler: Saisonstatistik steht im Spiel schon getrennt je Wettbewerb (Stamm- und Partnerverein), aber Spielerprofil, Kader-Liste, Exit-Gespräch (talkStats), Saisonnote (seasonScore) und Auszeichnungen lesen nur den Wettbewerb des Vertragsvereins – Einsätze beim Partner fehlen dort (Befund P-10 E7, Spiellogik/Anzeige, kein reiner Umbau) · M · B? — mit Matthias entscheiden: beide Vereine anzeigen bzw. zählen *(Claude)*
 
 ### Nach R1
 

@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { WorldSchema } from '@ehm/schema';
 import { playDay } from '@ehm/core';
 import { generateWorld, importWorldJson, exportWorldJson } from '@ehm/data';
-import { world, input, comp } from './helpers.ts';
+import { world, comp } from './helpers.ts';
 
 describe('Verletzungen & medizinische Abteilung', () => {
   it('Saison: im Schnitt 1–2 Verletzte je Team, Verletzte stehen nie in der Aufstellung eines Spiels', async () => {

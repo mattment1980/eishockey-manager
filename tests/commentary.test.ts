@@ -1,7 +1,6 @@
 import { comp } from './helpers.ts';
 import { describe, expect, it } from 'vitest';
 import { matchInputFor, simulateMatch, commentaryContext, Narrator, playDay, CATALOG } from '@ehm/core';
-import { generateWorld } from '@ehm/data';
 import { startWorld } from './fixtures.ts';
 
 // Welt mit ein paar gespielten Spieltagen (Tabelle, Saisonzahlen)

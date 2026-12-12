@@ -2,8 +2,7 @@ import { summerOf } from '@ehm/core';
 /** Tests: Chemie, Moral, Fitness, Form, Eingespieltheit, Sommerpause (vor M7), Talent, Migration, Scouting-Auftrag */
 import { describe, it, expect } from 'vitest';
 import { WorldSchema } from '@ehm/schema';
-import { simulateMatch, type TeamInput, playDays, playDay, initScouting, playerView } from '@ehm/core';
-import { generateWorld, importWorldJson, exportWorldJson } from '@ehm/data';
+import { simulateMatch, type TeamInput } from '@ehm/core';
 import { world, input, comp } from './helpers.ts';
 import { aiSeason, humanSeason } from './fixtures.ts';
 

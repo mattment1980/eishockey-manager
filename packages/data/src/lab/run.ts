@@ -5,10 +5,10 @@
  */
 import { advanceOffseason } from '../summerFlow.ts';
 import { generateWorld } from '../generator.ts';
-import { standardPenalty, academyYield, squadOf, contractedTo, contractSquadOf, PROBE, offseasonPhase } from '@ehm/core';
+import { standardPenalty, academyYield, squadOf, contractedTo, contractSquadOf, PROBE, offseasonPhase, loanPartnerThisSeason, compOf } from '@ehm/core';
 import { probeStart, probeDecisions, usageOf, moneyOf, invariants, type T10Season } from './probe.ts';
-import { youngRuleFor, rulesOf, belowYouthLicence, fillStrength, ruleStrength, autoMatchplan, lineupOptions, planCheck, youngClass, seasonAge, homeNation, rosterOf, dressedSkaterIds,
-  playDay, CONFIG, youthBelowMinimum, revenueOf, patronWealth, totalSeats, loanRates, venueUpkeep, OFFSEASON_PHASES, levelOfClub, teamStrength, toDisplay1, overall, ageOn, payrollOf, compOfLeague, regularTableOf, clubOf } from '@ehm/core';
+import { youngRuleFor, rulesOf, belowYouthLicence, fillStrength, ruleStrength, autoMatchplan, lineupOptions, planCheck, youngClass, seasonAge, homeNation, dressedSkaterIds,
+  playDay, CONFIG, revenueOf, patronWealth, totalSeats, loanRates, venueUpkeep, OFFSEASON_PHASES, levelOfClub, teamStrength, toDisplay1, overall, ageOn, payrollOf, compOfLeague, regularTableOf, clubOf } from '@ehm/core';
 import type { World } from '@ehm/schema';
 import type { MatchPlayer } from '@ehm/core';
 import { enforcePolicies } from './policy.ts';
@@ -21,7 +21,8 @@ export interface LabOptions {
   start?: World;
   /** T-10 0.3: nach diesen abgeschlossenen Saisons (1 = nach der ersten) den Spielstand übergeben (Sicherung zum Verzweigen) */
   snapshotAfter?: number[];
-  onSnapshot?: (w: World, done: number) => void;
+  /** Standbild nach Saison `done`; `attendance` = Zuschauer der abgelaufenen Saison je Verein (im Standbild selbst schon geleert) */
+  onSnapshot?: (w: World, done: number, attendance: Record<string, SeasonAttendance>) => void;
   /** T-10 0.4–0.7: Entscheidungsprotokoll, Nutzung, Geldfluss und Dauerprüfungen je Saison mitschreiben (Standard an) */
   t10?: boolean;
   /** Saisonstart (Kader, Etat und Spielplan stehen) – z. B. Planwerte festhalten */
@@ -232,6 +233,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
     const snap = new Map(w.players.map((p) => [p.id, { club: p.contract?.clubId, lv: p.contract ? levelOfClub(w, p.contract.clubId) : 0, str: toDisplay1(overall(p)), age: ageOn(p.birthDate, `${w.season + 1}-08-01`) }]));
     const newsBefore = new Set(w.market.news.map((n) => n.date + n.text));
     let restr = 0;
+    const attendance = opts.snapshotAfter?.includes(s + 1) ? attendanceOf(w) : {};
     if (opts.beforeSummer) w = opts.beforeSummer(w, seasonNo);
     const venueOrders: { id: string; lv: number; key: string; cost: number; funding: string; ready: string }[] = [];
     {
@@ -301,12 +303,28 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
       if (outside.length) t10Out.checks.push(`Saison ${seasonNo}: Kontostand ohne Buchung verändert (${outside.join(', ')})`);
     }
     out.data.push({ season: seasonNo, leagues, clubs: clubsOut, venueOrders, priceIndex, restructuring: restr, events, moves, faStart, levelAfter, k18: { start: k18Start, games: k18Games, after: k18After, s2: k18S2 }, ...(t10Out ? { t10: t10Out } : {}) });
-    if (opts.snapshotAfter?.includes(s + 1)) opts.onSnapshot?.(w, s + 1);
+    if (opts.snapshotAfter?.includes(s + 1)) opts.onSnapshot?.(w, s + 1, attendance);
     onSeason?.(out as unknown as LabRun, s + 1, Math.round((Date.now() - t0) / 1000));
   }
   PROBE.on = false;
   return out as unknown as LabRun;
 
+}
+
+/** Zuschauer einer Saison je Verein (Heimspiele der Hauptrunde und Playoffs): Schnitt je Platzart, Auslastung, Abgewiesene */
+export interface SeasonAttendance { games: number; avg: number; fill: number; standing: number; seated: number; business: number; turnedAway: number }
+
+/** Zuschauerdaten der Saison je Verein – vor dem Sommer abgreifen, beim Saisonwechsel werden die Heimspiele geleert (A-45a) */
+export function attendanceOf(w: World): Record<string, SeasonAttendance> {
+  const out: Record<string, SeasonAttendance> = {};
+  for (const c of w.clubs) {
+    const gm = c.stadium.games;
+    if (!gm.length) continue;
+    const sum = (f: (x: (typeof gm)[number]) => number) => gm.reduce((t, x) => t + f(x), 0) / gm.length;
+    const st = sum((x) => x.attendance.standing), se = sum((x) => x.attendance.seated), bu = sum((x) => x.attendance.business);
+    out[c.id] = { games: gm.length, avg: Math.round(st + se + bu), fill: Math.round(((st + se + bu) / Math.max(1, c.arena.capacity)) * 1000) / 1000, standing: Math.round(st), seated: Math.round(se), business: Math.round(bu), turnedAway: Math.round(sum((x) => x.turnedAway)) };
+  }
+  return out;
 }
 
 /**
@@ -318,7 +336,7 @@ function k18Stage2End(w: World, levels: number[], feeSeen: Set<string>) {
   const clubsOf = (lv: number) => w.clubs.filter((c) => c.matchplan && levelOfClub(w, c.id) === lv);
   const coops: Record<number, Record<string, number>> = {};
   for (const lv of levels) {
-    const C = { n: 0, gap1: 0, gap2: 0, years: 0, sent: 0, promised: 0, recalls: 0, recallsSep: 0, strikes: 0, loansEnd: 0, yieldMed: 0, penalty: 0, fees: 0, feeSum: 0 };
+    const C = { n: 0, gap1: 0, gap2: 0, years: 0, sent: 0, promised: 0, recalls: 0, recallsSep: 0, strikes: 0, loansEnd: 0, yieldMed: 0, penalty: 0, fees: 0, feeSum: 0, loanPlayers: 0, gpHome: 0, gpPartner: 0, ptsHome: 0, ptsPartner: 0, toiHome: 0, toiPartner: 0 };
     const cs = clubsOf(lv);
     for (const c of cs) {
       const co = c.coop && c.coop.fromSeason <= w.season && w.season <= c.coop.untilSeason ? c.coop : null;
@@ -333,6 +351,19 @@ function k18Stage2End(w: World, levels: number[], feeSeen: Set<string>) {
     const ratios = cs.map((c) => academyYield(w, c).ratio).sort((a, b) => a - b);
     C.yieldMed = ratios[ratios.length >> 1] ?? 0;
     coops[lv] = C;
+  }
+  // A-45c: Saisonstatistik der Förderspieler bei beiden Vereinen (Stammverein nach Ligaebene; im Spiel liest die Anzeige nur den Stammverein)
+  for (const p of w.players) {
+    const part = loanPartnerThisSeason(w, p), home = p.contract?.clubId;
+    if (!part || !home) continue;
+    const C = coops[levelOfClub(w, home)];
+    if (!C) continue;
+    const at = (id: string) => { const c = compOf(w, id); return [c?.stats.regular[p.id], c?.stats.post[p.id]].filter((x) => x && x.clubId === id); };
+    const sum = (id: string, f: (x: NonNullable<ReturnType<typeof at>[number]>) => number) => at(id).reduce((t, x) => t + f(x!), 0);
+    C.loanPlayers++;
+    C.gpHome += sum(home, (x) => x.gp); C.gpPartner += sum(part, (x) => x.gp);
+    C.ptsHome += sum(home, (x) => x.g + x.a); C.ptsPartner += sum(part, (x) => x.g + x.a);
+    C.toiHome += sum(home, (x) => x.toi); C.toiPartner += sum(part, (x) => x.toi);
   }
   for (const p of w.players) {
     if (!p.feePaid || feeSeen.has(p.id)) continue;
@@ -350,7 +381,6 @@ function k18Stage2End(w: World, levels: number[], feeSeen: Set<string>) {
  */
 function k18SeasonStart(w: World) {
   const season = w.season;
-  const byId = new Map(w.players.map((p) => [p.id, p]));
   const st = (p: { position: string } & Parameters<typeof overall>[0]) => toDisplay1(overall(p));
   const leagues: Record<number, Record<string, number>> = {};
   for (const lv of [1, 2, 3]) {

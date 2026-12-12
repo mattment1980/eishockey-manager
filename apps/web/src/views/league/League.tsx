@@ -234,7 +234,6 @@ function Stats({ sel }: { sel: Sel }) {
       case 'grades': return entries.filter(([, s]) => (s.gn ?? 0) >= minGraded).sort(([, a], [, b]) => avgOf([a], 1)! - avgOf([b], 1)! || (b.gn ?? 0) - (a.gn ?? 0)).slice(0, 30);
     }
   }, [entries, view, byId, minGs, minGraded]);
-  const name = (id: string) => { const p = byId.get(id)!; return `${p.firstName[0]}. ${p.lastName}`; };
   return (
     <>
       <div className="segmented small-seg">

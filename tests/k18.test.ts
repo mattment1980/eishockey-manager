@@ -3,9 +3,9 @@ import { describe, expect, it, afterEach } from 'vitest';
 import {
   marketAge, seasonOfDate, ageOn, standardItems, standardLevelOf, meetsStandard, belowYouthLicence, standardPenalty, fillStrength,
   availability, firstTalkUntil, youngNeed, fillsNeed, afterSigning, countingShare, slotValue, slotAlternative, fourthLineLevel, aiYouthDecisions,
-  levelOfClub, updateClub, rosterOf, youthOf, YOUNG, familyOf, CONFIG, overall, partnerShare, academyAtStandard } from '@ehm/core';
+  levelOfClub, updateClub, rosterOf, youthOf, YOUNG, familyOf, overall, partnerShare, academyAtStandard } from '@ehm/core';
 import type { Player, World } from '@ehm/schema';
-import { generateWorld, LAB } from '@ehm/data';
+import { LAB } from '@ehm/data';
 import { startWorld } from './fixtures.ts';
 
 const base = startWorld(2026);

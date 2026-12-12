@@ -1,11 +1,10 @@
 /** Tests: Spielerentwicklung, Alterung, Nachwuchsjahrgang */
 import { describe, it, expect } from 'vitest';
-import { WorldSchema } from '@ehm/schema';
 import {
   playDays, overall, ageOn, developSummer, devFactors, talentSpeed, ovrChange, attrChange,
-  devCapOfClub, aboveLeagueCap, offerUtility, standardTerms, DEV, offseasonPhase } from '@ehm/core';
-import { generateWorld, advanceOffseason, exportWorldJson, importWorldJson } from '@ehm/data';
-import { humanSeason, startWorld } from './fixtures.ts';
+  devCapOfClub, aboveLeagueCap, offerUtility, standardTerms, DEV } from '@ehm/core';
+import { generateWorld } from '@ehm/data';
+import { startWorld } from './fixtures.ts';
 
 describe('Spielerentwicklung', () => {
   it('Junge mit Lücke zum Potenzial wachsen im Sommer, Ältere bauen ab', () => {
