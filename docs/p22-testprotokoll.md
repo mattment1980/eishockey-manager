@@ -10,7 +10,7 @@ Mit möglichst wenigen Läufen zwei Fragen beantworten:
 
 Vier Läufe, jeder ein Auftrag auf dem Laptop. Zwischen den Läufen entscheidet Matthias.
 
-**Durchführung (Matthias 12.12.2026):** Den Test führt der Konzept-Chat durch, nicht der Bau-Chat (unabhängige Prüfung). Grundlage ist die Übergabe des Bau-Chats im Repo. Fehler in der Umsetzung gehen mit genauer Beschreibung an den Bau-Chat zurück; reine Startwerte stellt der Test selbst ein.
+**Durchführung (Matthias 12.12.2026):** Den Test führt ein neutraler Chat durch, weder der Bau-Chat noch der Konzept-Chat (unabhängige Prüfung; zuerst hieß es Konzept-Chat). Seine Anweisung steht in `docs/p22-uebergabe-test.md`. Grundlage ist die Übergabe des Bau-Chats im Repo. Fehler in der Umsetzung gehen mit genauer Beschreibung an den Bau-Chat zurück; reine Startwerte stellt der Test selbst ein.
 
 ## 2 Warum das mit wenigen Läufen geht
 
