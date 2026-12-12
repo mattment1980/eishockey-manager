@@ -57,13 +57,14 @@ Jeder Schritt endet mit grünen Bereichstests und einer kurzen Rückmeldung an M
 - `effectiveRating` bekommt denselben Inhalt (Name bleibt, weil die Oberfläche ihn nutzt). `formMoraleMod`, `capMod`, `goalieFormFactor`, `FORM_EFFECT`, `MORALE_EFFECT`, `CHARACTER_CAP` entfallen, wenn nichts anderes sie braucht (`CLIMATE_FORM` prüfen: wirkte nur in der alten Engine).
 - Tests: steigend in jedem Wert; schwächstes Glied (topfit + Moral schwach ist schlechter als beide normal); alle top = Maximum; Torhüter reagiert auf Form.
 
-### Schritt 2: Aufstellung nach Trainerqualität
+### Schritt 2: Schätzung des Trainers für Aufstellung und Anzeige
 
-- `LineupOptions` bekommt die Sicht des Trainers: ein Wert für Fitness und Form (aus Taktik), einer für Moral (aus Motivation), je 0–1. Cheftrainer zwei Drittel, Co-Trainer ein Drittel, ohne Trainer ein niedriger Wert. Abbildung der Trainerwerte (Skala 1–200) auf 0–1 als Stellschraube; vorher die Verteilung der Trainerwerte in einer erzeugten Welt ansehen.
-- `lineupOptions(world, clubId)` füllt die Sicht aus `staffOfClub`. Aufrufer von `autoMatchplan` ohne Verein (Generator, `rebuild`) nehmen den Wert „ohne Trainer“ oder reichen den Verein durch.
-- `conditionPick` rechnet: nominelle Stärke × (1 + Sicht × Abweichung des Zustands). Bei Sicht 0 zählt nur die nominelle Stärke, bei 1 die volle aktuelle Stärke. `LINEUP.CONDITION_WEIGHT` entfällt.
-- Gilt für KI und Manager gleich. Keine Vorausschau auf den Spielverlauf.
-- Tests: Sicht 0 ignoriert den Zustand; Sicht 1 setzt den müden, unzufriedenen Spieler hinter den gleich starken frischen.
+- Eine `core`-Funktion liefert das **Raster** eines Vereins in Stärkepunkten: Schnitt aus Taktik und Motivation, Cheftrainer zwei Drittel, Co-Trainer ein Drittel (`staffOfClub`), ohne Trainer die gröbste Stufe. Vier Stufen 0,5 / 0,3 / 0,2 / 0,1; die Grenzen der Trainerwerte (Skala 1–200) als Stellschrauben. Vorher die Verteilung der Trainerwerte in einer erzeugten Welt ansehen, damit alle vier Stufen vorkommen.
+- Eine Funktion liefert die **geschätzte aktuelle Stärke** eines Spielers: nominelle Stärke + Abweichung durch den Zustand (aus Schritt 1), die Abweichung auf das Raster gerundet. Gerundet wird nur die Abweichung, nie die Gesamtzahl. Kein Zufall.
+- **Aufstellung:** `LineupOptions` bekommt das Raster; `lineupOptions(world, clubId)` füllt es. `conditionPick` nutzt die geschätzte Stärke. `LINEUP.CONDITION_WEIGHT` entfällt. Aufrufer von `autoMatchplan` ohne Verein (Generator, `rebuild`) nehmen die gröbste Stufe oder reichen den Verein durch. Gilt für KI und Manager gleich, keine Vorausschau auf den Spielverlauf.
+- **Anzeige:** Alle Stellen, die heute `effectiveRating` zeigen („aktuell“ bzw. angepasste Stärke in `Badges.tsx`, `PlayerSheet.tsx`, `views/lineup/Lineup.tsx`, `views/squad/Roster.tsx`, auch Sortierung und Reihenschnitt), zeigen die geschätzte Stärke des eigenen Trainerteams. Für fremde Spieler (Gegner, Markt) prüfen, was heute gezeigt wird, und Matthias fragen, falls dort eine Entscheidung nötig ist.
+- **Engine und Würfeltabelle** rechnen immer mit dem echten Zustand, nie mit der Schätzung.
+- Tests: Raster 0,5 lässt eine Abweichung von −0,2 verschwinden und macht aus −0,3 eine −0,5; Raster 0,1 zeigt −0,3; die Schätzung hat nie das falsche Vorzeichen; grobes Raster stellt den leicht müden Spieler weiter auf, feines setzt ihn hinter den gleich starken frischen.
 
 ### Schritt 3: Tank
 

@@ -23,7 +23,7 @@ Maßstab: +1 Stärkepunkt ≈ +14 Prozentpunkte Siegchance (64 statt 50 %, gemes
 | E4b | Stimmung im Spiel | **Spielmoral je Spieler** aus Momentum und Spielstand. Gegenwind stachelt bei hoher Ausgangsmoral an („Jetzt erst recht“) und drückt bei niedriger |
 | E5 | Torhüter | Gleiche Bausteine, eigene Gewichte: **Form führt**, Tank nach Arbeit (Schüsse), etwa 0,25 vom Budget |
 | E6 | Eine Quelle | Engine, Aufstellung, Anzeige „aktuell“ und Würfeltabelle nutzen **dieselbe** Berechnung des Zustands zu Spielbeginn |
-| E7 | Aufstellung | Auto-Aufstellung (KI und Manager) hängt an der **Qualität von Trainer und Co-Trainer**: Ein guter Trainer sieht den Zustand und stellt nahe am Optimum auf |
+| E7 | Aufstellung und Anzeige „aktuell“ | Beide zeigen die **Schätzung des Trainers**. Er schätzt die Abweichung vom Nennwert in einem Raster, das an seiner Qualität und der des Co-Trainers hängt (0,5 / 0,3 / 0,2 / 0,1 Stärkepunkte) |
 | E8 | Anzeige | Symbole für auffällige Werte bei Form, Moral, Fitness; Tickerzeilen für Duelle, die der Zustand entscheidet |
 
 Bewusst zugelassen (Matthias 11./12.12.2026): Die Stärkewirkung von 64–66 % gilt als Schnitt über die Verteilung der Zustände. In der einzelnen Paarung darf sie abweichen, im Schnitt darf sie etwas sinken.
@@ -123,8 +123,12 @@ Bleiben im Spiel fest. Die zufällige Tagesform der Mannschaft bleibt vorerst, i
 ## 7 Aufstellung, Anzeige, Würfeltabelle
 
 - **Eine Quelle:** Der Zustand zu Spielbeginn wird an einer Stelle berechnet. Die alte Formel mit festem Deckel entfällt.
-- **Auto-Aufstellung nach Trainerqualität:** Der Trainer sieht den Zustand seiner Spieler so gut, wie er ist. Fitness und Form über seinen Wert **Taktik**, die Moral über **Motivation**. Cheftrainer zählt zwei Drittel, Co-Trainer ein Drittel, ohne Trainer gilt ein niedriger Wert. Ein herausragender Trainer stellt nach der echten aktuellen Stärke auf, ein schwacher fast nur nach der nominellen. Den Spielverlauf muss er nicht vorhersehen. Gilt für KI und Manager gleich und ersetzt das feste Gewicht von 0,5.
-- **Anzeige „aktuell“** nutzt dieselbe Quelle. Sie schwankt damit sichtbarer.
+- **Schätzung des Trainers:** Die nominelle Stärke eines Spielers bleibt genau. Der Trainer schätzt, wie weit der Zustand den Spieler davon wegzieht, und rundet diese **Abweichung** auf ein Raster. Das Raster hängt an der Qualität des Trainerteams: Schnitt aus **Taktik** und **Motivation**, Cheftrainer zwei Drittel, Co-Trainer ein Drittel, ohne Trainer die gröbste Stufe. Vier Stufen: 0,5 / 0,3 / 0,2 / 0,1 Stärkepunkte.
+  - Beispiel: nominell 13,4, echter Zustand −0,3. Guter Trainer (Raster 0,1) zeigt 13,1. Schwacher Trainer (Raster 0,5) zeigt 12,9. Bei −0,2 zeigt der schwache Trainer 13,4, er bemerkt die kleine Delle nicht.
+  - Gerundet wird die Abweichung, nicht die Gesamtzahl. Sonst könnte ein schlechter Zustand wie eine Verbesserung aussehen.
+  - Kein Zufall: Die Schätzung flackert nicht und muss nicht gespeichert werden.
+- **Auto-Aufstellung** (KI und Manager gleich) stellt mit dieser Schätzung auf. Ein herausragender Trainer kommt damit nahe an das Optimum zum Zeitpunkt der Aufstellung, ein schwacher übersieht kleine Dellen und erkennt nur große. Den Spielverlauf muss er nicht vorhersehen. Ersetzt das feste Gewicht von 0,5.
+- **Anzeige „aktuell“** (angepasste Stärke in Kaderliste, Aufstellung, Spielerkarte) zeigt dieselbe Schätzung. Was der Manager sieht, ist genau das, womit sein Trainer aufstellt. Fitness, Form und Moral bleiben als Werte und Symbole genau sichtbar; unscharf ist nur die Übersetzung in Stärke.
 - **Würfeltabelle:** kennt den Zustand vor dem Spiel. Tank und Spielmoral bildet sie nur im Mittel ab, über die neue Eichung (O-45).
 
 ### Symbole (vorläufig Emojis, im TV-Look später eigene Zeichen)
@@ -148,7 +152,8 @@ Die Engine markiert eine Szene, wenn der Zustand ein Duell entscheidet (Grund: M
 - **Abwärtsspiralen werden steiler.** Müde Teams mit schlechter Stimmung brechen stärker ein. Das trifft auch KI-Vereine.
 - **Lawinen im Spiel:** Ein kippendes Team verliert höher. Spiele mit 10+ Toren sind heute schon zu häufig (O-42). Die Bremse „Jetzt erst recht“ gilt nur für Teams mit hoher Moral. Wird im Test beobachtet.
 - **Führungen werden unsicherer** gegen Teams mit intakter Kabine. Erwartet: mehr Verlängerungen.
-- **Kaderbreite wird wertvoll** (Tank), ebenso gute Trainer (Aufstellung) und der Ersatztorhüter.
+- **Kaderbreite wird wertvoll** (Tank), ebenso gute Trainer (Aufstellung und genauere Anzeige) und der Ersatztorhüter.
+- **Wer genau hinschaut, ersetzt einen schwachen Trainer teilweise**, weil die einzelnen Werte genau sichtbar bleiben. Gewollt: Es belohnt Aufmerksamkeit.
 - **Spirale über die Eiszeit:** Ein sehr guter Trainer setzt den unzufriedenen Spieler auf die Bank, das drückt dessen Moral weiter. Der Umgang damit kommt mit K-01.
 - **Form verstärkt sich selbst** stärker als heute. Die Bremse (Messung gegen Erwartung) kommt im nächsten Paket. Bis dahin bleibt das Formgewicht vorsichtig.
 - **Solange K-01 fehlt**, pendelt die Moral der meisten Teams um 60. Die neue Wirkung ist eingebaut, aber selten sichtbar.
