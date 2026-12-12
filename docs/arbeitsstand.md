@@ -9,4 +9,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
 | Claude (Chat „P-22“) | Doku | P-22 | Konzept fertig; Testprotokoll abstimmen. Bau übernimmt ein eigener Chat (trägt sich als „Spiellogik“ ein) | – | 12.12.2026 08:30 |
-| Claude (Chat „P-22 Bau“) | Spiellogik | P-22 | T-6 Startwerte übernehmen, danach Schritt 9 (Würfeltabelle); danach zurück an den Test (Lauf 4) | `p22-engine-feinschliff` | 12.12.2026 23:45 |
+| Claude (Chat „P-22 Bau“) | Doku | P-22 | T-6 und Schritt 9 gebaut (Zweig, kein Deploy); Spiellogik zurück an den Test (Lauf 4, Übergabe Abschnitt 10). Wartet auf Befunde | `p22-engine-feinschliff` | 12.12.2026 23:59 |
