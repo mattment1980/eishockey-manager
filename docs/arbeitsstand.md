@@ -10,3 +10,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 |---|---|---|---|---|---|
 | Claude (Chat „P-22“) | Doku | P-22 | Konzept fertig; Testprotokoll abstimmen. Bau übernimmt ein eigener Chat (trägt sich als „Spiellogik“ ein) | – | 12.12.2026 08:30 |
 | Claude (Chat „P-22 Bau“) | Doku | P-22 | T-6 und Schritt 9 gebaut (Zweig, kein Deploy); Spiellogik zurück an den Test (Lauf 4, Übergabe Abschnitt 10). Wartet auf Befunde | `p22-engine-feinschliff` | 12.12.2026 23:59 |
+| Claude (Chat „P-22 Test“) | Spiellogik | P-22 | Lauf 4 (Torniveau/O-42, Liga 3, Z9a, Saisonlauf, drei Reihen T-3/`LINE_COST`), danach Rückmeldung | `p22-engine-feinschliff` | 13.12.2026 00:05 |
