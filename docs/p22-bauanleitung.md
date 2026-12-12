@@ -141,4 +141,6 @@ Jeder Schritt endet mit grünen Bereichstests und einer kurzen Rückmeldung an M
 
 ## 6 Danach im Paket
 
+Den Test führt der Konzept-Chat durch (Matthias 12.12.2026). Der Bau endet mit der Übergabe im Repo: was gebaut ist, Liste der Stellschrauben und Labor-Funktionen mit Namen, Abweichungen vom Konzept, offene Punkte. Der Bau-Chat bleibt für Korrekturen aus dem Test erreichbar.
+
 Testprotokoll (`docs/p22-testprotokoll.md`), dann O-42 (Torflut, Verlängerungen, Liga 3), dann O-45 (Würfeltabelle eichen), `check:full --save`, Freigabe, Deploy, Schalter abbauen.
