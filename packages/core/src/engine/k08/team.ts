@@ -4,7 +4,7 @@
  */
 import type { Player, Tactics } from '@ehm/schema';
 import type { Rng } from '../../base/index.ts';
-import { exhaustedFitness, fitnessFactor, goalieShift, p22On, positionFit, stateFactor, toDisplay1 } from '../../base/index.ts';
+import { fitnessFactor, goalieShift, p22On, positionFit, stateFactor, toDisplay1 } from '../../base/index.ts';
 import { teamStrength } from '../../lineup/index.ts';
 import { K08, K08_ATTR, K08_ROLE_W } from '../../config/k08.ts';
 import { MOOD, STATE, TANK } from '../../config/playerState.ts';
@@ -56,8 +56,7 @@ export const drainFactor = (stamina: number): number => Math.exp(-TANK.STAMINA_K
  * P-22 aus: Zustand vor dem Spiel nach alter Formel, fest für das ganze Spiel.
  */
 export function refreshSkater(sk: SK): void {
-  // T-2: wirksame Fitness mit Erschöpfungszone (nur Leistung; der Tank selbst bleibt der echte Verlust)
-  const fit = exhaustedFitness(sk.fit0, sk.perm + sk.temp);
+  const fit = sk.fit0 - sk.perm - sk.temp;
   if (sk.f === sk.f && Math.abs(fit - sk.fitAt) < TANK.REFRESH_STEP && Math.abs(sk.gm - sk.mAt) < MOOD.REFRESH_STEP && p22On()) return;
   sk.fitAt = fit; sk.mAt = sk.gm;
   if (p22On()) sk.sf = stateFactor({ fitness: fit, form: sk.formv, morale: sk.gm });

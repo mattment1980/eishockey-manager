@@ -1,6 +1,6 @@
 /** Tests: Zustand im Spiel (P-22, Konzept docs/zustand-im-spiel.md) – eine Quelle für den Zustand zu Spielbeginn */
 import { describe, it, expect } from 'vitest';
-import { CONFIG, conditionFlags, drainFactor, exhaustedFitness, goalieShift, gameMorale, tankStep, traitShift, autoMatchplan, coachGrid, effectiveRating, estimatedRating, lineupOptions, overall, readiness, simulateMatch, stateFactor } from '@ehm/core';
+import { CONFIG, conditionFlags, drainFactor, goalieShift, gameMorale, tankStep, traitShift, autoMatchplan, coachGrid, effectiveRating, estimatedRating, lineupOptions, overall, readiness, simulateMatch, stateFactor } from '@ehm/core';
 import { world, input } from './helpers.ts';
 
 const S = CONFIG.STATE;
@@ -227,31 +227,5 @@ describe('Symbole (P-22 Schritt 8)', () => {
     expect(conditionFlags({ form: S.FLAG_FORM_HIGH, morale: M.HIGH, fitness: S.FLAG_FIT_HIGH })).toEqual({ form: 1, morale: 1, fitness: 1 });
     expect(conditionFlags({ form: S.FLAG_FORM_LOW - 1, morale: M.LOW - 1, fitness: S.FLAG_FIT_LOW - 1 })).toEqual({ form: -1, morale: -1, fitness: -1 });
     expect(conditionFlags({ form: S.FLAG_FORM_LOW, morale: M.LOW, fitness: S.FLAG_FIT_LOW })).toEqual({ form: 0, morale: 0, fitness: 0 });
-  });
-});
-
-describe('Erschöpfungszone (P-22 T-2)', () => {
-  const T = CONFIG.TANK;
-  it('wächst schneller als linear, darunter unverändert; Beispiel aus dem Befund', () => {
-    expect(exhaustedFitness(95, T.EXH_FROM)).toBeCloseTo(95 - T.EXH_FROM, 10);
-    expect(exhaustedFitness(95, 4)).toBeCloseTo(91, 10);
-    const step = (l: number) => exhaustedFitness(95, l) - exhaustedFitness(95, l + 1);
-    expect(step(T.EXH_FROM + 6)).toBeGreaterThan(step(T.EXH_FROM + 2));
-    expect(step(T.EXH_FROM + 2)).toBeGreaterThan(step(T.EXH_FROM - 2));
-    const at = (k: number, from: number, l: number) => { const k0 = T.EXH_K, f0 = T.EXH_FROM; T.EXH_K = k; T.EXH_FROM = from; const v = 95 - exhaustedFitness(95, l); T.EXH_K = k0; T.EXH_FROM = f0; return v; };
-    expect(at(0.15, 8, 10)).toBeCloseTo(10.6, 10);
-    expect(at(0.15, 8, 15)).toBeCloseTo(22.35, 10);
-  });
-
-  it('im Spiel: eine Reihe allein (überladen) wird mit Erschöpfungszone schwächer; Verlust am Spielende kommt im Ergebnis an', () => {
-    const home = world.clubs[0], away = world.clubs[1];
-    const h0 = input(home.id);
-    const h = { ...h0, plan: { ...h0.plan, forwardShares: [1, 0, 0, 0], defenseShares: [1, 0, 0] } };
-    const run = () => { let d = 0; let loss = 0; for (let seed = 1; seed <= 30; seed++) { const r = simulateMatch({ home: h, away: input(away.id), seed, phase: 'regular', format: world.leagues[0].format, keepEvents: false } as never); d += r.score[0] - r.score[1]; loss = Math.max(loss, ...Object.values(r.tankLoss!)); } return { d, loss }; };
-    const k0 = T.EXH_K;
-    T.EXH_K = 0; const flat = run();
-    T.EXH_K = k0; const zone = run();
-    expect(zone.d).toBeLessThan(flat.d);
-    expect(zone.loss).toBeGreaterThan(T.EXH_FROM);
   });
 });

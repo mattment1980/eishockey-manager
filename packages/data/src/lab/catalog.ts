@@ -155,7 +155,4 @@ export const LAB_PARAMS: LabParam[] = [
   P('Zustand im Spiel (P-22)', 'K08.K', 'Schärfe der Duelle', 0.02, 0.045, 0.001, 'Testprotokoll P-22 (Z9a): Gewicht des Wertunterschieds im Duell; hebt die Stärkewirkung ohne den Zustand zu deckeln'),
   P('Zustand im Spiel (P-22)', 'K08.FORM_SD', 'Zufall der Team-Tagesform', 0, 0.2, 0.01, 'Testprotokoll P-22: Streuung der zufälligen Tagesform je Mannschaft und Spiel'),
   P('Zustand im Spiel (P-22)', 'K08.GFORM_SD', 'Zufall der Torhüter-Tagesform', 0, 0.25, 0.01, 'nur noch mit P-22 aus wirksam (mit P-22: STATE.G_DAYFORM_SD)'),
-  P('Zustand im Spiel (P-22)', 'TANK.EXH_FROM', 'Erschöpfungszone ab Verlust', 4, 15, 0.5, 'P-22 T-2: ab so vielen Fitnesspunkten Verlust im Spiel wirkt jeder weitere Punkt überproportional (nur Feldspieler)'),
-  P('Zustand im Spiel (P-22)', 'TANK.EXH_K', 'Erschöpfungszone: Stärke', 0, 0.5, 0.01, 'P-22 T-2: zusätzlicher Abzug × (Verlust − Beginn)², z. B. 0,15: Verlust 15 wirkt wie 22,4'),
-  P('Zustand im Spiel (P-22)', 'INJ.EXHAUST_K', 'Verletzungsrisiko aus Erschöpfung', 0, 0.1, 0.005, 'P-22 T-2: Risiko × (1 + Wert × Punkte Verlust über der Erschöpfungszone am Spielende); nur Welt-Läufe'),
 ];

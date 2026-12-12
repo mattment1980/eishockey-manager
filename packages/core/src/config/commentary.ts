@@ -23,11 +23,11 @@ export const COMMENTARY = {
   /**
    * P-22 Zustand (reine Darstellung, die Engine markiert nur mit keepEvents): große Momente je Mannschaft höchstens einmal je Spiel.
    * „Jetzt erst recht“: ab STATE_TROTZ_DEFICIT Toren Rückstand hebt die Lage die Spielmoral der Reihe auf dem Eis im Schnitt um STATE_MOOD_PTS.
-   * Einbruch: ab STATE_COLLAPSE_DEFICIT Toren Rückstand senkt sie sie um STATE_MOOD_PTS. Müde Beine: im Schlussdrittel ist die Reihe auf dem Eis
-   * im Schnitt in der Erschöpfungszone (Verlust ≥ TANK.EXH_FROM, T-2) UND ihr Tank liegt im Schnitt höchstens bei STATE_TIRED_MAX
+   * Einbruch: ab STATE_COLLAPSE_DEFICIT Toren Rückstand senkt sie sie um STATE_MOOD_PTS. Müde Beine: im Schlussdrittel hat die Reihe auf dem Eis
+   * im Schnitt mindestens STATE_TIRED_PTS Fitnesspunkte seit Spielbeginn verloren UND ihr Tank liegt im Schnitt höchstens bei STATE_TIRED_MAX
    * (Verlust und absoluter Stand, Matthias 12.12.2026). Duell-Gründe: Spielmoral ±STATE_DUEL_MOOD, Tank −STATE_DUEL_TIRED.
    */
-  STATE_TROTZ_DEFICIT: 2, STATE_COLLAPSE_DEFICIT: 3, STATE_MOOD_PTS: 6, STATE_TIRED_MAX: 90, STATE_DUEL_MOOD: 5, STATE_DUEL_TIRED: 3,
+  STATE_TROTZ_DEFICIT: 2, STATE_COLLAPSE_DEFICIT: 3, STATE_MOOD_PTS: 6, STATE_TIRED_PTS: 8, STATE_TIRED_MAX: 90, STATE_DUEL_MOOD: 5, STATE_DUEL_TIRED: 3,
   /** Ticker: höchstens so viele Zustands-Zeilen je Spiel (alle Mannschaften) */
   STATE_LINES: 3,
 };

@@ -4,7 +4,7 @@ import { amplified, roomAmp } from '../base/index.ts';
 import { compOf, rulesOf } from '../base/index.ts';
 import type { MatchResult } from '../base/index.ts';
 import { addDays, daysBetween, hash01, formatDate } from '../base/index.ts';
-import { overall, ageOn, coachGrid, exhaustion } from '../base/index.ts';
+import { overall, ageOn, coachGrid } from '../base/index.ts';
 import { autoMatchplan, sanitizePlan, slotPick, isImport, F_SLOTS, D_SLOTS } from '../lineup/index.ts';
 import { checkPlan, type CheckContext, type CheckRules } from '../base/index.ts';
 import { coverCheck, slotsOption, youngOption } from '../lineup/index.ts';
@@ -133,9 +133,7 @@ export function gameInjuries(world: World, games: { fixture: Fixture; result: Ma
       if (p.injury) continue;
       const phys = opp?.matchplan?.tactics.physicality === 'hard' ? INJ.PHYS_HARD : opp?.matchplan?.tactics.physicality === 'fair' ? INJ.PHYS_FAIR : 1;
       const exposure = p.position === 'G' ? INJ.GOALIE : clamp(s.toi / INJ.EXPOSURE_REF, INJ.EXPOSURE_MIN, INJ.EXPOSURE_MAX);
-      // P-22 T-2: Erschöpfung am Spielende als eigener Grund (Tank der Engine; gewürfelte Spiele haben keinen)
-      const exhaust = p.position === 'G' ? 1 : 1 + INJ.EXHAUST_K * exhaustion(result.tankLoss?.[p.id] ?? 0);
-      const risk = INJ.GAME_BASE * exposure * proneness(p) * fitnessFactor(p) * ageFactor(p, date) * phys * medicalFactors(world, clubId).risk * exhaust;
+      const risk = INJ.GAME_BASE * exposure * proneness(p) * fitnessFactor(p) * ageFactor(p, date) * phys * medicalFactors(world, clubId).risk;
       if (hash01(`${key}:verletzt`) >= risk) continue;
       const injury = makeInjury(world, p, date, 'game', key);
       changed.set(p.id, withInjury(p, injury));

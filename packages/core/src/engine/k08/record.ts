@@ -8,7 +8,7 @@ import type {
 import { emptyTeamStats, emptyUnit, p22On } from '../../base/index.ts';
 import type { Ctx, Game, St } from './game.ts';
 import { ruleReports, ruleShot } from './rules.ts';
-import { tankEnd, tankLoss } from './tank.ts';
+import { tankEnd } from './tank.ts';
 
 type TKey = 'breakouts' | 'breakoutsClean' | 'entriesControlled' | 'entriesControlledSuccess' | 'dumpIns' | 'dumpInsRecovered';
 const PEN_DE: Record<number, string> = { 2: '2 Minuten', 4: '2+2 Minuten', 5: '5 Minuten' };
@@ -274,7 +274,7 @@ export class Recorder {
       rules: ruleReports(g),
       lineMatrix: this.matrix,
       emptyNetGoals: g.emptyNet,
-      ...(p22On() ? { tankEnd: tankEnd(g), tankLoss: tankLoss(g), stateDuels: [...g.stateDuels] as [number, number] } : {}),
+      ...(p22On() ? { tankEnd: tankEnd(g), stateDuels: [...g.stateDuels] as [number, number] } : {}),
       ...(this.keep ? { replay: this.replay, scenes: this.scenes, momentum: this.momentum } : {}),
     };
   }
