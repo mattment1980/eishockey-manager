@@ -1,0 +1,123 @@
+# P-12 Bauanleitung: Ruhe im Verein
+
+Stand: 12.12.2026 · für den Chat, der P-12 baut · Konzept: `docs/ruhe-im-verein.md` (maßgeblich, zuerst lesen; Entscheidungen R1–R22) · Grundsatz: `docs/entscheidungen.md` (Eintrag „Ruhe im Verein“) · Backlog: P-12 mit K-01, I-45, A-48, I-21, I-07, I-43, I-49, I-29, I-28, I-06, I-38, Zielwerte T-07
+
+## 0 Einstieg
+
+1. `main` holen, `docs/arbeitsstand.md` und `docs/uebergabe.md` lesen, dann `docs/ruhe-im-verein.md` vollständig.
+2. **Start erst, wenn P-22 abgeschlossen ist** (höchstens eine Zeile „Spiellogik“ im Arbeitsstand). Dann eintragen (Art „Spiellogik“, Kennung P-12) und sofort nach `main`.
+3. Arbeitszweig `p12-ruhe-im-verein` ab dem dann aktuellen `main`.
+4. Matthias kurz sagen, womit du beginnst. Er entscheidet je Schritt; erst nach seinem OK weiter. Bei Problemen sein Schema: Situation → Complication → Solution → Recommendation.
+
+## 1 Rahmen
+
+- **Umfang:** nur das Konzept. Nicht dazu: I-48 Fitnesssteuerung (P-25), I-35, I-36, Kumpel-Beziehungen außer „Bester Freund“, Taktik.
+- **Ablauf (R22):** ein Zweig, drei Lieferungen 12a → 12b → 12c. **Keine eigene Messung:** beim Bauen nur Bereichstests und kurze Rauchtests. Gemessen wird erst in **einer vollen Kalibrierung nach P-25** (Zielwerte T-07, Nacheichung der Startwerte von P-22, P-25). **Deploy gemeinsam mit P-25**, nur auf Matthias' „Deploy“. Reine Doku darf nach `main`.
+- **Keine Simulationsläufe ohne Rückfrage.**
+- **Alle Zahlen sind Startwerte:** benannt und kommentiert in `packages/core/src/config/` (neue Datei je Bereich, z. B. `config/psyche.ts`, `config/relations.ts`, `config/calm.ts`), eingetragen in `docs/parameter.md` und im Labor-Katalog `packages/data/src/lab/catalog.ts`.
+- **Keine Hilfsgrößen.** Abklingen zum Basiswert bzw. zur Mitte ist Ursache und Wirkung, kein Deckel. Wer einen Korridor oder Ausgleich braucht: nicht bauen, Matthias fragen.
+- **Schalter** `P12.ON` in `config/` (Helfer zum Lesen, nach `CLAUDE.md`). Aus = heutiges Verhalten (alte Moralformel, zufällige Traits, fester Event-Takt, alte Loyalität in `offerUtility`). Abbau nach dem Deploy ist Pflicht.
+- **Schema:** neue Felder über `packages/schema`, `SCHEMA_VERSION` erhöhen, keine Migration. Zufall für die neuen Werte aus einem **eigenen Rng-Strom** (abgeleiteter Startwert), damit mit Schalter aus der Fingerabdruck gleich bleibt. Geht das nicht: stoppen und Matthias fragen, bevor eine neue Basis gespeichert wird.
+- **Architektur:** 20 Bereiche, Import nur nach unten, nur über `index.ts`, Architekturtest ohne Ausnahme; Selbsttest aus den Projektanweisungen (Abschnitt C) vor jeder Änderung. Siehe Abschnitt 5 (eine echte Klippe).
+- **Gleiche Regeln für KI und Manager.** Die KI sieht nur, was ihr Staff weiß.
+- **Oberfläche:** keine Zahlen oder Prozentwirkungen, nur Worte, Balken, Trend.
+
+## 2 Zielbild in drei Sätzen
+
+Jeder Spieler hat einen Charakter aus zehn Grundeigenschaften; daraus ergeben sich seine Züge und seine Beziehungen zu allen anderen im Kader. Aus den Beziehungen, dem Trainer, seiner Rolle und der Lage des Vereins entsteht seine Moral, aus den Beziehungen die Kabinenstimmung, aus Kabine und Führung die „Ruhe im Verein“. Diese Lage erzeugt Anlässe, die wieder auf Spieler und Beziehungen wirken – ein **Wirkkreis mit Kipppunkt**, der nur bei selbst gewählter schlechter Struktur kippt und den der Manager mit Gegenmitteln brechen kann.
+
+## 3 Heutiger Stand im Code (Ausgangspunkt)
+
+| Thema | Ort | Heute |
+|---|---|---|
+| Versteckte Werte | `schema/basics.ts` `HiddenAttributesSchema` | 6 Werte (0–200): Potenzial, Konstanz, Verletzungsanfälligkeit, Professionalität, Anpassung, Formbarkeit; **Anpassung und Formbarkeit werden nirgends genutzt**; Professionalität in `training/development.ts`, `training/training.ts`, `training/camp.ts`, `youth/plans.ts`, `youth/combine.ts`, `season/exitTalks.ts`, `media/mediaDay.ts`, `effects/eventCompile.ts` |
+| Charakterzüge | `schema/basics.ts` `TRAIT_IDS`, `TraitSchema` | 15 Spieler-Züge + 5 Staff-Züge, an ab Stärke 50 (`hasTrait` in `lineup/chemistry.ts`) |
+| Erzeugung | `data/generator.ts` (~Zeile 319–363, Staff ~391–430) | 0–2 Züge rein zufällig (35/45/20 %); Formbarkeit `180 − Alter·4 + Rauschen` |
+| Wirkung der Züge | ~40 Stellen: `lineup/chemistry.ts` (42), `data/generator.ts` (22), `content/events/*` (gespraeche 35, termine 7, zufall 7), `media/magazine` (10), `youth/plans.ts` (9), `training/development.ts` (7), `engine/k08/play.ts` und `game.ts` (je 7, `TB_*`), `media/commentary/narrator.ts` (7), `market/valuation.ts` (4), `season/exitTalks.ts`, `effects/eventFormat.ts`, `effects/eventHooks.ts` | verstreut, teils Bonus/Malus, teils Reaktion |
+| Zugpaare | `lineup/chemistry.ts` `COMPAT` | feste Tabelle (Egoist + Teamplayer −12 …), auf die Reihenchemie aufgeschlagen |
+| Moral | `lineup/chemistry.ts` `updateAfterGames` (Zeile ~147–200), `config/chemistry.ts` `MORALE` | nach jedem Spiel: Sieg +2 / Niederlage −2, Eiszeit gegen Rolle, Tribüne, Züge, Staff-Züge; Pendeln Richtung `60 + lockerMorale` mit Tempo nach Trainer-Motivation |
+| Teamklima | `lineup/chemistry.ts` `teamClimate`, `climateIssues` | gewichtete Moral (Kapitän, Leader, Diva stärker); genutzt in `flow/matchday.ts` |
+| Kapitän | `matchplan.captain`, `captainOf`, `chooseCaptain` | vorhanden |
+| Scouting-Sicht | `people/scouting.ts` (Stufen, `traitsVisible`) | Züge fremder Spieler nach Stufe 1–5 |
+| Vertragsentscheidung | `market/valuation.ts` `offerUtility` (Zeile ~300–353), `homegrownDiscount`, `credibilityOf`, `config/market.ts` (`UTILITY.LOYALTY*`, `HOMEGROWN_DISCOUNT`) | Loyalität = Grundwert + (Moral − Bezug) − gebrochene Versprechen; Eigengewächs-Rabatt; Glaubwürdigkeit |
+| Führung | `Club.boardConfidence`, `lead/trust.ts`, `lead/stress.ts` (Eskalation), `board/board.ts`, `lead/backers.ts` (Mäzen) | vorhanden |
+| Fans/Sponsoren | `Club.mood.fans`, `Club.mood.sponsors` (`schema/events.ts`) | vorhanden |
+| Events | `core/content/events/` (zufall 85, gespraeche 56, camp 19, baustelle 16, termine 11, aktionen 10), `effects/eventCompile.ts`, `eventFormat.ts`, `docs/events-anleitung.md` | Zufallsereignisse in festem Takt (alle 2–3 Wochen) |
+| Termine | `content/events/termine.ts` | Teamabend, Besprechung, Wellness, Einzelgespräch, „Spiel der Saison“ … wirken pauschal |
+| Staff | `schema/player.ts` `StaffRoleSchema`, `people/` (`hireStaff`, `releaseStaff`) | keine Rolle Psychologe |
+| Medien | `media/feed.ts`, `media/magazine`, `media/mediaDay.ts` | vorhanden |
+
+## 4 Bauschritte
+
+Jeder Schritt endet mit grünen Bereichstests und kurzer Rückmeldung an Matthias.
+
+### Lieferung 12a – Charakter und Beziehungen (L)
+
+**a1 Inventur A-48 (vor dem Code).** Jede der ~40 Fundstellen der Züge einordnen: (1) **Reaktion/Sympathie/Auslöser** → wird künftig aus Grundeigenschaften gerechnet; (2) **Bonus/Malus** → bleibt am Zug, Wirkung als Tabelle in `config/`; (3) **Text/Erzeugung** → bleibt Code. Liste an Matthias, erst nach Freigabe umbauen.
+
+**a2 Schema.** Je Spieler und Staff ein Objekt `psyche` mit den zehn Grundeigenschaften (R5): Professionalität, Anpassung, Geselligkeit, Verträglichkeit, Nervenstärke, Ehrgeiz, Ego, Führungswille, Selbstbeherrschung, Formbarkeit. Professionalität, Anpassung, Formbarkeit wandern aus `hidden` hierher; Potenzial, Konstanz, Verletzungsanfälligkeit bleiben in `hidden`. Neue Staff-Rolle `psychologist`. Weitere Felder siehe a5–a8.
+
+**a3 Erzeugung (R10).** Unabhängig um die Mitte mit breiten Rändern (seltene extreme Profile), wenige Zusammenhänge (Ego ↔ Verträglichkeit leicht gegenläufig, Professionalität ↔ Ehrgeiz leicht gleichläufig, Reife mit dem Alter), keine Profile nach Spielertyp; Staff genauso; CSV-Import würfelt mit. Regeln in `core`, Aufruf in `data`.
+
+**a4 Züge aus Grundeigenschaften (R4, R8).** Kombinationsregeln als Tabelle in `config/` (Entwurf: Konzept Abschnitt 5; Staff-Züge analog herleiten). Züge bleiben im Spielstand gespeichert (wegen des Puffers: entstehen ab z. B. 60, verschwinden unter 55), werden aber nur aus der Tabelle gesetzt. **Zielhäufigkeit je Zug** (z. B. Diva ≈ 8 %, Leader ≈ 10 %) in `config/`, Schwellen per Skript auf erzeugten Welten geeicht (keine Spielsimulation nötig). Bonus/Malus-Wirkungen der Züge laut a1 als Tabelle.
+
+**a5 Charakter- und Beziehungsmatrix (R6, R7).** Charaktermatrix Grundeigenschaft × Grundeigenschaft → Beitrag zur Sympathie (Ähnlichkeit verbindet, z. B. Geselligkeit; Gleiches kann kollidieren, z. B. Ego, Führungswille) in `config/`. Basiswert je Paar daraus berechnet. **Beziehungswert** je Paar im Kader (Spieler–Spieler und Spieler–Trainer/Staff), wechselseitig gleich; gespeichert **nur die Abweichung vom Basiswert** (dünn, Vorbild `world.chemistry`/`pairKey`), beim Verlassen des Kaders gelöscht. Treiber laut R7 (aufbauend, belastend, Spieler ↔ Trainer); **Abklingen** zum Basiswert etwa über eine Saison, Zusammenspiel hält frisch. Wie stark eine Beziehung jeden trifft, hängt an seinen eigenen Grundeigenschaften. `COMPAT` entfällt; die Reihenchemie nimmt künftig die Beziehung als Anteil (P12 an).
+
+**a6 Veränderung der Grundeigenschaften (R8).** Erlebnis → Grundeigenschaft mit Richtung als Tabelle (Mentor/Spielerversteher → Professionalität, Selbstbeherrschung; Kapitänsamt → Führungswille; große Spiele, Titel → Nervenstärke; lange Bank/Tribüne → Nervenstärke ↓; Auslandswechsel → Anpassung). Stärke × Formbarkeit (sinkt mit Alter) × Beweglichkeit je Grundeigenschaft (Ego, Ehrgeiz fast fest). Klein, dauerhaft.
+
+**a7 Neue Moral (R11).** Moral = **persönliche Mitte** (träge) + **Stöße** (je Art schnell oder langsam abklingend). Mitte aus: Grundeigenschaften als Gewichte, Beziehungen (Ausreißer zählen mehr als der Schnitt), Beziehung zum Trainer, Rolle/Eiszeit gegen Erwartung, Führungslage × Umfeldfaktor (kommt mit 12b; bis dahin neutral). **Sieg/Niederlage wirken nicht mehr direkt**; das feste Pendeln Richtung 60 entfällt. Stöße als Liste je Spieler mit Art und Abklingtempo. Pfad mit Schalter aus = heutige Formel.
+
+**a8 Bindung, Fanliebling, Bester Freund, Sichtbarkeit (R15–R17, R9).**
+- **Bindung** je Spieler zum aktuellen Verein als langsamer Wert aus Heimatverbundenheit (Ausbildungsverein), Zugehörigkeit (Dauer), Beziehungen (Freunde, Trainer/Verein; gebrochene Versprechen, Ausbootung belasten); Tempo nach Grundeigenschaften.
+- **Fanliebling** ab drei Saisons, Chance nach Zugehörigkeit, Leistung, Eigengewächs, Kämpfer/Leader; Bindungsbonus; Verlust bei Wechsel zum Rivalen oder öffentlichem Streit.
+- **Bester Freund:** Beziehungswert > 12 Monate über Schwelle → festes, gegenseitiges Attribut (höchstens einer je Spieler), bleibt nach Wechsel.
+- **Sichtbarkeit eigener Spieler:** Stufe 1–5, +1 je halbes Jahr Zugehörigkeit (Zählung ab Jugend), Psychologe beschleunigt (alles nach einem Jahr); Startstufe nach Scouting-Stand. Fremde Spieler über das vorhandene Scouting (auffällige Züge zuerst), Gutachten des Psychologen. **Beziehungsgeflecht** sichtbar je nach Beziehung des Trainers zu den Spielern, Psychologe verstärkt.
+
+**Abnahme 12a:** Bereichstests grün; Architekturtest grün; Schalter aus → `pnpm check:full --umbau` mit gleichem Fingerabdruck; Rauchtest: eine Welt erzeugen, Häufigkeit der Züge, Verteilung der Grundeigenschaften und eine Saison Beziehungen/Moral grob plausibel (kurz, ohne großen Lauf).
+
+### Lieferung 12b – Lagebild und Anlässe (L)
+
+**b1 Kabinenstimmung (R13).** −100 … +100, **berechnet** aus der Beziehungsmatrix (tiefe Feindschaften und Integrationsfiguren stärker), kein eigener Speicherwert. Ersetzt `teamClimate`/`climateIssues` inhaltlich (Namen dürfen bleiben, wenn die Oberfläche sie nutzt).
+
+**b2 Führungslage, Umfeld, Ruhe (R18).** Führungslage aus vorhandenen Werten (Vorstandsvertrauen, Stimmung des Mäzens, Finanzlage/Eskalationsstufe, Fanstimmung) – keine neuen Werte. **Umfeldfaktor** neu: fester Wert je Verein aus Vereinstyp plus Zufall (Weltaufbau). **Ruhe = (Kabinenstimmung + Führungslage) × Umfeldfaktor.** In die persönliche Mitte (a7) geht **nur Führungslage × Umfeldfaktor** (keine doppelte Zählung der Kabine).
+
+**b3 Anlässe aus der Lage (R13, R3).** Fester Takt entfällt (P12 an). Häufigkeit und Richtung (negativ/positiv) nach Kabinenstimmung; Anlässe suchen passende Beteiligte (Zoff: Paar mit schlechtester Beziehung; Ausraster: geringste Selbstbeherrschung; Hochzeitseinladung: enge Freunde). Zwei Arten: **stille Anlässe** (ohne Entscheidung; Meldung/Feed nur, was der Trainer mitbekommt) und **Events mit Handlung** (gedrosselt – nur die Fragen an den Manager, nicht die Anlässe). **Rückweg im Kreis:** die Führungslage erzeugt Anlässe (Vorstand macht Druck, Presse, Pfiffe, Schuldzuweisungen), die Spieler nach Nervenstärke treffen und Beziehungen belasten. Vokabular in `effects/eventFormat.ts` + `eventCompile.ts` um Grundeigenschaften, Beziehung, Kabinenstimmung, Lagebild erweitern; vorhandene Events bleiben nutzbar; neue Einträge ans Ende der Gruppe. Beispiel aufnehmen: Geburtstag (alle außer dem Intimfeind / Intimfeind auch eingeladen). Prüfen mit `pnpm check:params events`.
+
+**b4 Playoff-Prämien (R14).** Event mit Handlung zu Playoff-Beginn: Mannschaftsrat (Kapitän/Leader) fordert Prämie je Runde nach Erwartung, Grundeigenschaften des Wortführers, Umsatzniveau der Liga; voll zahlen / Gegenangebot / ablehnen; Geld nur bei erreichter Runde (`ledger.ts`). KI nach Vereinsführung.
+
+**b5 Gegenmittel (R19, Konzept Abschnitt 4).** Neu: Staff-Rolle **Psychologe** (Gehalt, Wirkung auf Sichtbarkeit, Frühwarnung, Veränderung); **Suspendierung** (Event mit Handlung, Tribüne, Folgen für Bindung/Moral); **Trainerwechsel** als Mittel (I-38: Abfindung, neuer Trainer sieht die Kabine anfangs kaum); **Mäzen-Events** (I-06). Umbau: Termine (Teamabend, Wellness, Besprechung …) wirken auf **Beziehungen** statt pauschal auf die Moral, in einer kaputten Kabine schwach. **Einzelgespräch** separat terminierbar, höchstens 3 je Saison (**vor dem Bau mit Matthias klären: je Spieler oder insgesamt**), Upside/Downside nach Beziehung zum Trainer und Grundeigenschaften. Kapitänswechsel bekommt Wirkung. Pressearbeit (Ton, Presseraum) wirkt aufs Lagebild. Alle Eingaben als `core`-Funktion in `flow/commandList.ts`.
+
+**b6 Markt (R15, R17, R18).** In `offerUtility`: Bindung ersetzt die heutige Loyalität (Grundwert + Moral − Versprechen) und den Eigengewächs-Rabatt (ein Ort); Bester Freund als Wechselwunsch; Unruhe gegen Strahlkraft (fremde Spieler sehen die Ruhe unscharf nach Ruf/Berater). Stellschrauben in `config/market.ts`.
+
+**b7 KI.** Dieselben Anlässe; Entscheidungen der KI bei Events mit Handlung, Prämien und Gegenmitteln nach einfachen Regeln (Charakter des Vorstands, Korridor aus K-14); sie nutzt nur ihr Wissen (Staff).
+
+**Abnahme 12b:** Bereichstests grün, `check:params events` grün, Schalter aus = Fingerabdruck gleich; Rauchtest einer Saison: Anlässe entstehen, Kabinen unterscheiden sich, keine Event-Flut.
+
+### Lieferung 12c – Oberfläche (M)
+
+- **Reiter „Charakterprofil“** im Spielerprofil (zweiter Reiter): Züge, Grundeigenschaften als Worte/Spannen nach Sichtbarkeitsstufe, Bindung, Fanliebling, Bester Freund; **Suche** nach Zügen und bekannten Grundeigenschaften.
+- **Kabinengrafik (R12)** als **Stakeholder-Map**: Spieler als Knoten (Gesichter), Linien für Freundschaft/Feindschaft mit Stärke, laufend neu gruppiert – Integrationsfiguren in der Mitte, Freundesgruppen als Cluster; Trainer mit seinen Linien; nur was der Trainer weiß. Bilder über `Scene.tsx`, Namen über `PlayerName`.
+- **Anzeige „Ruhe im Verein“** mit Trendpfeil (Wort und Balken), Kabinenstimmung.
+- **Warnsignale (R20):** Frühwarnung von Co-Trainer/Psychologe (Meldungsart nach `config/news.ts` – neue Art: Matthias fragen, ob ein Fenster kommt), stille Anlässe im Feed, **Zeitungsartikel und Social-Media-Posts** zur Lage.
+- Seiten-Tour in `web/src/tutorial/pages.ts` (Test `tutorial.test.ts`).
+
+**Abnahme 12c:** Bildschirmfotos der neuen Ansichten an Matthias; `pnpm check:full` vor dem Merge (mit `--save` erst nach Freigabe).
+
+## 5 Architektur-Hinweise
+
+- **Die Klippe:** Die Moral wird heute in `lineup/` aktualisiert, die Führungslage braucht aber Werte aus höheren Bereichen (`lead`, `finance`, `board`, Fans). Import nach oben ist verboten. Lösung nicht improvisieren, sondern Matthias vorlegen. Naheliegend: die tägliche bzw. spielweise Aktualisierung von Moral, Beziehungen und Lagebild in einen Bereich oberhalb von `board` legen (z. B. `club/`) und die reinen Rechenregeln unten lassen; oder die Führungslage oben berechnen und als Eingabe nach unten reichen.
+- Charakter, Grundeigenschaften, Erzeugungsregeln, Zugtabelle: unten (`people/`). Beziehungen und Kabinenstimmung: `lineup/` (neben der Chemie). Anlässe: `effects/` und `content/`. Bindung im Markt: `market/`. Medien: `media/`. Eingaben: `flow/`.
+- Vorhandenes nutzen: `pairKey`, `updatePlayer`/`updateClub`, `clubOf`/`rosterOf`/`staffOfClub`, `myNews`, `bookExpense`, Scouting-Stufen aus `people/scouting.ts`.
+- Manager-Zustand je Verein, kein neues `humanClub(world)` in `core`.
+
+## 6 Offene Punkte für den Bau
+
+- Einzelgespräche: höchstens 3 je Spieler und Saison oder 3 insgesamt (Matthias vor b5).
+- Alle Zahlen (Schwellen, Gewichte, Matrix, Tempo, Treiber, Stöße, Häufigkeiten, Prämienhöhe, Umfeldspanne) als Startwerte; eingestellt in der vollen Kalibrierung.
+- Verhältnis zur Form: P-22 ordnet die Erfolgsanteile der Form zu; Form gegen Erwartung als weiterer Weg im Kreis mit R3 abstimmen (Matthias fragen, falls es mehr als eine Stellschraube braucht).
+- Zielwerte T-07 (R21) nach `packages/data/src/lab/analyse.ts` eintragen, gemessen wird erst in der Kalibrierung.
+
+## 7 Abschluss
+
+- Nach 12c: Doku nach `CLAUDE.md` (CHANGELOG-Abschnitt, `docs/parameter.md`, Fachdokument `docs/ruhe-im-verein.md` mit Stand „gebaut“, Backlog), Zweig bleibt offen, **kein Deploy**.
+- Arbeitsstand austragen; Übergabe an P-25 (Bau auf demselben Stand), danach volle Kalibrierung P-12 + P-25 nach einem Testprotokoll (Vorbild `docs/p22-testprotokoll.md`), dann gemeinsamer Deploy auf „Deploy“.

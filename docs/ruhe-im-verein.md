@@ -1,6 +1,6 @@
 # Ruhe im Verein (P-12, Konzept K-01)
 
-Stand: 12.12.2026 · **Konzept fertig** (R1–R22, mit Matthias) · noch nicht gebaut · Backlog: P-12 (K-01, I-45, A-48, I-21, I-07, I-43, I-49, I-29, I-28, I-06, T-07)
+Stand: 12.12.2026 · **Konzept fertig** (R1–R22, mit Matthias) · noch nicht gebaut · Bau: `docs/p12-bauanleitung.md` · Backlog: P-12 (K-01, I-45, A-48, I-21, I-07, I-43, I-49, I-29, I-28, I-06, T-07)
 
 Dieses Dokument beschreibt, **wie die Werte zwischen den Spielen entstehen**: Charakter der Spieler, Anlässe in Kabine und Umfeld, Bindung an den Verein und das Lagebild des Vereins. **Wie** Moral, Form, Fitness und Chemie im Spiel wirken, regelt `docs/zustand-im-spiel.md` (P-22). P-12 liefert dafür nur die Treiber und ändert die Mechanik von P-22 nicht.
 
