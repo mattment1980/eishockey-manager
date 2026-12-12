@@ -155,7 +155,7 @@ function applyRuleEffects(g: Game, tm: TK) {
   tm.lineDz = dz ? R.baseDz.map(() => dz!) : [...R.baseDz];
   const fam = tm.input.familiarity ?? {};
   const fox = tm.ctraits.has('taktikfuchs') ? K08.FOX_MASTERY : 0;
-  tm.mfc = (fam['forecheck:' + tac.forecheck] ?? 65) + fox;
+  tm.mfc = (fam['forecheck:' + tac.forecheck] ?? K08.FAM_DEFAULT) + fox;
   tm.fs = shares;
   R.matchupsOn = matchups;
   R.pull = pull;

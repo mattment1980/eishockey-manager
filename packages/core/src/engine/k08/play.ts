@@ -53,21 +53,21 @@ export function possession(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], start: 
     for (const k of new Set([...Object.keys(wd0), ...Object.keys(dzw)])) wd[k] = (wd0[k] ?? 0) * 0.5 + (dzw[k] ?? 0) * 0.5;
     if (D.shutdown) risk += K08.CHECK_BONUS;
     if (pp) risk += K08_PK_SC[D.special.pkFormation][sc] * K08.ST_MASTERY;
-    else risk += (K08_DZ_SC[D.dz][sc] + K08.DZ_ADJ[D.dz]) * Math.max(0, Math.min(1.2, (D.md - 40) / 40)) + K08.TEMPO_RISK[A.tac.tempo] * (sc === 'slotpass' || sc === 'quer' ? 1 : 0);
+    else risk += (K08_DZ_SC[D.dz][sc] + K08.DZ_ADJ[D.dz]) * Math.max(0, Math.min(K08.FAM_DZ_MAX, (D.md - K08.FAM_DZ_FROM) / K08.FAM_DZ_SPAN)) + K08.TEMPO_RISK[A.tac.tempo] * (sc === 'slotpass' || sc === 'quer' ? 1 : 0);
     const actor = pickRole(rng, A, ua, role);
     let opp = ud[K08_COVER[actor.pos]];
     if (rng.next() < K08.MISM_RATE * (D.dz === 'man' ? 0.5 : 1)) {
-      const ma = w(actor, { hockeyIQ: 0.5, passing: 0.5 }) + (A.mo - 75);
-      const md = w(opp, { hockeyIQ: 0.5, anticipation: 0.5 }) + (D.md - 75);
-      if (rng.next() < Math.min(K08.MISM_CAP, 1 / (1 + Math.exp(-K08.K * (ma - md) / 20)) * 0.5)) {
+      const ma = w(actor, { hockeyIQ: 0.5, passing: 0.5 }) + (A.mo - K08.MISM_FAM_REF);
+      const md = w(opp, { hockeyIQ: 0.5, anticipation: 0.5 }) + (D.md - K08.MISM_FAM_REF);
+      if (rng.next() < Math.min(K08.MISM_CAP, 1 / (1 + Math.exp(-K08.K * (ma - md) / 20)) * K08.MISM_SHARE)) {
         opp = ud.reduce((x, p) => (w(p, wd) < w(x, wd) ? p : x));
         mism = K08.MISM_PTS;
         ctx.mmGrund = mmGrund(actor, opp);
       }
     }
     const tb = traitBonus(actor, sc, A, game, ctx.a) - traitBonus(opp, sc, D, game, ctx.b);
-    const chem = K08.CHEM_K * (PASS_SCENES.has(sc) ? (A.chem.lines[A.curF] - 50) / 50 : 0)
-      - K08.CHEM_K * (sc === 'slotpass' || sc === 'quer' ? (D.chem.pairs[Math.min(D.curD, D.chem.pairs.length - 1)] - 50) / 50 : 0);
+    const chem = K08.CHEM_K * (PASS_SCENES.has(sc) ? (A.chem.lines[A.curF] - K08.CHEM_REF) / K08.CHEM_SPAN : 0)
+      - K08.CHEM_K * (sc === 'slotpass' || sc === 'quer' ? (D.chem.pairs[Math.min(D.curD, D.chem.pairs.length - 1)] - K08.CHEM_REF) / K08.CHEM_SPAN : 0);
     let r = K08.K * (w(actor, wa) - w(opp, wd) + tb) / 20 + rng.normal(0, 1) - risk + A.form + A.push - D.form - D.push + chem;
     // eigene Aufgaben: Checks an Bande/vor dem Tor, Stockarbeit und Spielverständnis bei Pässen, Härte der Abwehr
     if (sc === 'ecke' || sc === 'torraum') r -= K08.CHK_K * (opp.v.bodyChecking - 140) / 100 + K08.PHYS_DUEL * ({ fair: -1, normal: 0, hard: 1 } as const)[D.tac.physicality];

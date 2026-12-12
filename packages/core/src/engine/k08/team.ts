@@ -153,9 +153,9 @@ export class TK {
     this.tac = { ...plan.tactics };
     this.oz = this.tac.offensiveZone; this.dz = this.tac.defensiveZone;
     const fam = input.familiarity ?? {};
-    this.mo = fam['offensiveZone:' + this.oz] ?? 65;
-    this.md = fam['defensiveZone:' + this.dz] ?? 65;
-    this.mfc = fam['forecheck:' + this.tac.forecheck] ?? 65;
+    this.mo = fam['offensiveZone:' + this.oz] ?? K08.FAM_DEFAULT;
+    this.md = fam['defensiveZone:' + this.dz] ?? K08.FAM_DEFAULT;
+    this.mfc = fam['forecheck:' + this.tac.forecheck] ?? K08.FAM_DEFAULT;
     this.strength = input.strength ?? toDisplay1(teamStrength(plan, by));
     this.morale = this.all.reduce((s, p) => s + p.moralev, 0) / this.all.length;
     this.leaders = this.all.filter((p) => p.traits.has('leader')).length + (input.captainId ? 1 : 0);
@@ -202,8 +202,8 @@ export function pickRole(rng: Rng, A: TK, unit: SK[], role: string): SK {
   let best = pool[0];
   for (const p of pool) if (w(p, rw) > w(best, rw)) best = p;
   const iq = unit.reduce((s, p) => s + p.v.hockeyIQ, 0) / unit.length;
-  const misfit = K08.MISFIT * (1 - (A.mo - 50) / 100) * (1 - (iq - 120) / 200);
-  if (rng.next() < Math.max(0.02, misfit) || rng.next() > K08.ROLE_TOP) {
+  const misfit = K08.MISFIT * (1 - (A.mo - K08.MISFIT_FAM_REF) / K08.MISFIT_FAM_SPAN) * (1 - (iq - K08.MISFIT_IQ_REF) / K08.MISFIT_IQ_SPAN);
+  if (rng.next() < Math.max(K08.MISFIT_MIN, misfit) || rng.next() > K08.ROLE_TOP) {
     const others = pool.filter((p) => p !== best);
     return rng.pick(others.length ? others : pool);
   }

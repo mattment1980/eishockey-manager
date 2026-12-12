@@ -140,4 +140,11 @@ export const LAB_PARAMS: LabParam[] = [
   P('Zustand im Spiel (P-22)', 'MOOD.TRAIT_SHIFT.nervenbuendel', 'Nervenbündel: Verschiebung der Schwelle', -20, 0, 1, 'P-22: Nervenbündel reagiert später positiv, früher mit Einbruch'),
   P('Zustand im Spiel (P-22)', 'MOOD.SHIFT_LEADER', 'Leader/Kapitän auf dem Eis: Verschiebung', 0, 15, 1, 'P-22: je Leader bzw. Kapitän unter den Mitspielern auf dem Eis'),
   P('Zustand im Spiel (P-22)', 'MOOD.SHIFT_MOTIVATOR', 'Motivator-Trainer: Verschiebung', 0, 15, 1, 'P-22: für alle Spieler'),
+  P('Zustand im Spiel (P-22)', 'K08.CHEM_K', 'Chemie der Reihe: Wirkung in Pass-Szenen', 0, 0.3, 0.01, 'P-22 Zusammenspiel: Zuschlag im Duell bei Chemie 100 (Abzug bei 0), nur Szenen mit Mitspielern'),
+  P('Zustand im Spiel (P-22)', 'K08.MISFIT', 'Eingespieltheit: Fehlbesetzung', 0, 0.4, 0.01, 'P-22 Zusammenspiel: Grundchance, dass nicht der passende Spieler die Rolle übernimmt (sinkt mit Eingespieltheit und Spielverständnis)'),
+  P('Zustand im Spiel (P-22)', 'K08.MISM_RATE', 'Eingespieltheit: Anteil der Mismatch-Prüfungen', 0.1, 0.4, 0.01, 'P-22 Zusammenspiel: Anteil der Szenen, in denen eine falsche Zuordnung in der Abwehr möglich ist'),
+  P('Zustand im Spiel (P-22)', 'K08.MISM_PTS', 'Eingespieltheit: Wert eines Mismatchs', 1, 5, 0.25, 'P-22 Zusammenspiel: Zusatzpunkte im Angriff, wenn der Angreifer einen schwächeren Verteidiger erwischt'),
+  P('Zustand im Spiel (P-22)', 'K08.MISM_FAM_REF', 'Eingespieltheit: Bezug im Mismatch', 50, 90, 1, 'P-22 Zusammenspiel: Eingespieltheit, ab der sie im Vergleich Angreifer gegen Verteidiger hilft'),
+  P('Zustand im Spiel (P-22)', 'K08.FAM_DZ_SPAN', 'Eingespieltheit: Abwehrform voll nach', 20, 80, 5, 'P-22 Zusammenspiel: Punkte Eingespieltheit über 40, bis die Abwehrform voll wirkt'),
+  P('Zustand im Spiel (P-22)', 'K08.TRAP_SPAN', 'Eingespieltheit: Falle voll nach', 20, 80, 5, 'P-22 Zusammenspiel: Punkte Eingespieltheit des Forechecks über 40, bis die Falle voll wirkt'),
 ];

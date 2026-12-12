@@ -24,6 +24,22 @@ export const K08 = {
   MISM_RATE: 0.25, MISM_CAP: 0.4, MISM_PTS: 3,
   /** Rolle: Anteil der Szenen, die der beste Rollenspieler trägt (0,5–0,9); Fehlbesetzung bei schwacher Eingespieltheit (0–0,3) */
   ROLE_TOP: 0.75, MISFIT: 0.15,
+  /**
+   * Zusammenspiel (P-22: benannt für das Testprotokoll, Budget Chemie und Eingespieltheit ≈ 0,24 Stärkepunkte, Konzept 3).
+   * Eingespieltheit der Taktik (0–100) wirkt über Fehlbesetzung (MISFIT), Mismatch (MISM_*), Risiko der Abwehrform und Falle;
+   * die Chemie der Reihe in Pass-Szenen (CHEM_K). FAM_DEFAULT: Eingespieltheit, wenn für eine Taktik kein Wert vorliegt.
+   */
+  FAM_DEFAULT: 65,
+  /** Fehlbesetzung = MISFIT × (1 − (Eingespieltheit − MISFIT_FAM_REF) / MISFIT_FAM_SPAN) × (1 − (Spielverständnis − MISFIT_IQ_REF) / MISFIT_IQ_SPAN), mindestens MISFIT_MIN */
+  MISFIT_FAM_REF: 50, MISFIT_FAM_SPAN: 100, MISFIT_IQ_REF: 120, MISFIT_IQ_SPAN: 200, MISFIT_MIN: 0.02,
+  /** Mismatch: Eingespieltheit über MISM_FAM_REF zählt je Punkt wie ein Wertpunkt im Vergleich Angreifer gegen Verteidiger; Chance = Siegwahrscheinlichkeit × MISM_SHARE (höchstens MISM_CAP) */
+  MISM_FAM_REF: 75, MISM_SHARE: 0.5,
+  /** Abwehrform: Risiko der Szenen × (Eingespieltheit − FAM_DZ_FROM) / FAM_DZ_SPAN, zwischen 0 und FAM_DZ_MAX */
+  FAM_DZ_FROM: 40, FAM_DZ_SPAN: 40, FAM_DZ_MAX: 1.2,
+  /** Falle: Wirkung × (Eingespieltheit des Forechecks − TRAP_FROM) / TRAP_SPAN, zwischen 0 und TRAP_MAX */
+  TRAP_FROM: 40, TRAP_SPAN: 40,
+  /** Chemie der Reihe: Zuschlag CHEM_K × (Chemie − CHEM_REF) / CHEM_SPAN in Pass-Szenen (Chemie 0–100) */
+  CHEM_REF: 50, CHEM_SPAN: 50,
   /** Aufschlag auf den Teil eines Werts über dem eigenen Schnitt (Spezialisten zählen mehr). Spanne 0–1 */
   EDGE: 0.5,
 

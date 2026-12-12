@@ -443,7 +443,7 @@ export class Game {
     this.tick(a, K08.T_NEUTRAL);
     const [ua, ub] = this.unitsFor(a);
     const carrier = maxBy(ua.slice(0, 3), (p) => w(p, K08_W.CARRY));
-    const trap = K08.TRAP[B.tac.forecheck] * Math.max(0, Math.min(K08.TRAP_MAX, (B.mfc - 40) / 40));
+    const trap = K08.TRAP[B.tac.forecheck] * Math.max(0, Math.min(K08.TRAP_MAX, (B.mfc - K08.TRAP_FROM) / K08.TRAP_SPAN));
     let stopper: SK, wd: Record<string, number>;
     if (trap > 0) { stopper = ub[B.tac.forecheck === 'leftWingLock' ? 0 : 1]; wd = K08_W.TRAP; }
     else { stopper = ub[K08_COVER[carrier.pos]]; wd = K08_W.GAP; }
