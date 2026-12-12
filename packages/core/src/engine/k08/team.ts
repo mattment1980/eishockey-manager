@@ -7,12 +7,23 @@ import type { Rng } from '../../base/index.ts';
 import { fitnessFactor, p22On, positionFit, stateFactor, toDisplay1 } from '../../base/index.ts';
 import { teamStrength } from '../../lineup/index.ts';
 import { K08, K08_ATTR, K08_ROLE_W } from '../../config/k08.ts';
+import { TANK } from '../../config/playerState.ts';
 import type { Side, TeamInput } from '../../base/index.ts';
 import type { RuleTeam } from './rules.ts';
 
 export type Pos = 'LW' | 'C' | 'RW' | 'LD' | 'RD';
-/** Feldspieler im Spiel: Werte `v` (0–200), Schnitt der 15 Spielwerte `m` (für EDGE) */
-export interface SK { id: string; pos: Pos; hand: string; v: Record<string, number>; m: number; traits: Set<string>; formv: number; moralev: number }
+/**
+ * Feldspieler im Spiel: Werte `v` (0–200) = Fähigkeiten `raw` × Zustand × Positionsfaktor `pf`, Schnitt der 15 Spielwerte `m` (für EDGE).
+ * P-22 Tank: `fit0` Fitness vor dem Spiel, `perm` bleibender und `temp` erholbarer Verbrauch; Tankstand = fit0 − perm − temp.
+ */
+export interface SK {
+  id: string; pos: Pos; hand: string; v: Record<string, number>; m: number; traits: Set<string>; formv: number; moralev: number;
+  raw: Record<string, number>; pf: number; fit0: number; perm: number; temp: number;
+  /** zuletzt angewandter Zustandsfaktor (NaN = noch keiner), Tankstand dabei, Verbrauchsfaktor der Ausdauer */
+  f: number; fitAt: number; drain: number;
+  /** Nummer der Eis-Aufstellung, in der der Spieler zuletzt auf dem Eis stand (`Game.iceSeq`) */
+  onAt: number;
+}
 export type GV = Record<string, number>;
 
 /** Gewichteter Wert; Feldspieler: Teil über dem eigenen Schnitt zählt mehr (EDGE) */
@@ -30,13 +41,36 @@ export function w(p: SK, ws: Record<string, number>): number {
 /** Zustand eines Spielers (fehlende Werte wie vor P-22: Fitness 100, Form und Moral 50) */
 const conditionOf = (p: Player) => ({ fitness: p.condition?.fitness ?? 100, form: p.condition?.form ?? 50, morale: p.condition?.morale ?? 50 });
 
-/** Torhüterwerte für das Spiel: Fähigkeiten × Zustand zu Spielbeginn (P-22; aus = reine Fähigkeiten) */
-export function goalieValues(p: Player): GV {
-  const g: GV = { ...p.goalie! };
-  if (!p22On()) return g;
-  const f = stateFactor(conditionOf(p), true);
-  for (const k in g) g[k] *= f;
-  return g;
+/** Verbrauchsfaktor aus der Ausdauer (P-22 Tank): exp(−STAMINA_K × (Ausdauer − 135) / 20) */
+export const drainFactor = (stamina: number): number => Math.exp(-TANK.STAMINA_K * (stamina - 135) / 20);
+
+/**
+ * Spielwerte eines Feldspielers aus Rohwerten und Zustand neu berechnen (P-22: Tankstand als Fitness).
+ * P-22 aus: Zustand vor dem Spiel nach alter Formel, fest für das ganze Spiel.
+ */
+export function refreshSkater(sk: SK): void {
+  const fit = sk.fit0 - sk.perm - sk.temp;
+  if (sk.f === sk.f && Math.abs(fit - sk.fitAt) < TANK.REFRESH_STEP && p22On()) return;
+  sk.fitAt = fit;
+  const f = p22On()
+    ? stateFactor({ fitness: fit, form: sk.formv, morale: sk.moralev }) * sk.pf
+    : (1 + K08.FORM_K * (sk.formv - 50) / 50) * fitnessFactor(sk.fit0) * sk.pf;
+  if (f === sk.f) return;
+  if (sk.v === sk.raw) sk.v = { ...sk.raw };
+  const v = sk.v;
+  let m = 0;
+  for (const a of K08_ATTR) { v[a] = sk.raw[a] * f; m += v[a]; }
+  sk.f = f; sk.m = m / K08_ATTR.length;
+}
+
+/** Torhüterwerte aus Rohwerten und Zustand (P-22: Tank nach Schüssen); P-22 aus = reine Fähigkeiten */
+export function refreshGoalie(tm: TK): void {
+  const g: GV = { ...tm.gRaw };
+  if (p22On()) {
+    const f = stateFactor({ ...tm.gCond, fitness: tm.gCond.fitness - tm.gPerm }, true);
+    for (const k in g) g[k] *= f;
+  }
+  tm.g = g;
 }
 
 export function wg(g: GV, ws: Record<string, number>): number {
@@ -49,7 +83,10 @@ export class TK {
   name: string; shortName: string;
   lines: SK[][]; pairs: SK[][];
   all: SK[];
-  g: GV; goalieId: string; backupId: string;
+  g!: GV; goalieId: string; backupId: string;
+  /** P-22: Feldspieler nach Kennung; Torhüter-Rohwerte, Zustand und Verbrauch (Tank je Schuss) */
+  sk: Map<string, SK>; skList!: SK[];
+  gRaw!: GV; gCond!: { fitness: number; form: number; morale: number }; gPerm = 0;
   fs: number[]; ds: number[];
   oz: string; dz: string;
   mo: number; md: number; mfc: number;
@@ -84,27 +121,27 @@ export class TK {
       if (have) return have;
       const p = by.get(id);
       if (!p) throw new Error(`Spieler ${id} nicht im Kader von ${input.name}`);
-      const v: Record<string, number> = { ...p.skater };
-      // Zustand zu Spielbeginn (P-22: Bereitschaft und Form, eine Quelle) und fremde Position: Zu-/Abschlag auf die 15 Spielwerte
-      const f = (p22On() ? stateFactor(conditionOf(p)) : (1 + K08.FORM_K * ((p.condition?.form ?? 50) - 50) / 50) * fitnessFactor(p.condition?.fitness ?? 100)) * positionFit(p, pos);
-      for (const a of K08_ATTR) v[a] *= f;
-      let m = 0;
-      for (const a of K08_ATTR) m += v[a];
+      const c = conditionOf(p);
+      // Fähigkeiten und fremde Position; der Zustand kommt in `refreshSkater` dazu
+      const raw: Record<string, number> = { ...p.skater };
       const sk: SK = {
-        id, pos, hand: p.shoots, v, m: m / K08_ATTR.length,
+        id, pos, hand: p.shoots, v: raw, m: 0,
         traits: new Set(p.traits.filter((t) => t.strength >= 50).map((t) => t.id)),
-        formv: p.condition?.form ?? 50, moralev: p.condition?.morale ?? 50,
+        formv: c.form, moralev: c.morale, raw, pf: positionFit(p, pos), fit0: c.fitness, perm: 0, temp: 0, f: NaN, fitAt: c.fitness, onAt: -1, drain: drainFactor(p.skater.stamina),
       };
+      refreshSkater(sk);
       made.set(id, sk);
       return sk;
     };
+    this.sk = made;
     this.lines = plan.forwardLines.map((l) => l.map((id, k) => mk(id, (['LW', 'C', 'RW'] as const)[k])));
     this.pairs = plan.defensePairs.map((l) => l.map((id, k) => mk(id, (['LD', 'RD'] as const)[k])));
     this.all = [...this.lines.flat(), ...this.pairs.flat()];
+    this.skList = [...made.values()];
     this.goalieId = plan.goalies[0]; this.backupId = plan.goalies[1];
     const gp = by.get(this.goalieId);
     if (!gp?.goalie) throw new Error(`Torhüter ${this.goalieId} fehlt im Kader von ${input.name}`);
-    this.g = goalieValues(gp);
+    this.setGoalie(gp);
     this.fs = [...plan.forwardShares]; this.ds = [...plan.defenseShares];
     this.tac = { ...plan.tactics };
     this.oz = this.tac.offensiveZone; this.dz = this.tac.defensiveZone;
@@ -133,6 +170,12 @@ export class TK {
   }
 
   private pairVal(l: SK[]) { return l.reduce((s, p) => s + w(p, { defPositioning: 0.5, stickChecking: 0.5 }), 0); }
+
+  /** Torhüter ins Tor (Start oder Wechsel): Fähigkeiten, Zustand vor dem Spiel, voller Tank (P-22) */
+  setGoalie(p: Player) {
+    this.gRaw = { ...p.goalie! }; this.gCond = conditionOf(p); this.gPerm = 0;
+    refreshGoalie(this);
+  }
 
   unit(rng: Rng): SK[] {
     return [...rng.weighted(this.lines, this.fs), ...rng.weighted(this.pairs, this.ds)];

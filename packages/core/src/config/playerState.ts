@@ -63,3 +63,31 @@ export const STATE = {
   /** Anteil des Cheftrainers an der Qualität des Trainerteams; Spanne 0,5–1 */
   GRID_HEAD_SHARE: 2 / 3,
 };
+
+/**
+ * Tank: Fitness im Spiel je Spieler (P-22, Konzept 5.1). Start = Fitness vor dem Spiel. Auf dem Eis leert er sich; ein Teil des
+ * Verbrauchs bleibt bis Spielende (PERM_SHARE), der Rest erholt sich auf der Bank, in der Drittelpause und in der Auszeit.
+ * Der aktuelle Tankstand geht als Fitness in die Bereitschaft ein. Richtwert: Vielspieler −5 bis −8 bis Spielende, vierte Reihe −1 bis −2.
+ */
+export const TANK = {
+  /** Verbrauch je Eiszeitminute in Fitnesspunkten bei Ausdauer 135; Spanne 0,4–1,6. 0,8 → Vielspieler (25–30′) ≈ −6 bis −8, vierte Reihe ≈ −1 bis −2 (berechnete Spiele, Startwelt) */
+  DRAIN_PER_MIN: 0.8,
+  /** Anteil des Verbrauchs, der bis Spielende bleibt (0 = alles erholt sich, 1 = nichts); Spanne 0–0,6 */
+  PERM_SHARE: 0.25,
+  /** Ausdauer: Verbrauch × exp(−STAMINA_K × (Ausdauer − 135) / 20); 0,15 → Ausdauer 175 verbraucht ≈ 26 % weniger; Spanne 0–0,4 */
+  STAMINA_K: 0.15,
+  /** Erholung auf der Bank: erholbarer Teil sinkt mit exp(−Sekunden / BENCH_TAU); Spanne 30–300 */
+  BENCH_TAU: 90,
+  /** Drittelpause: so viel des erholbaren Teils bleibt (0 = ganz erholt); Spanne 0–1 */
+  BREAK_KEEP: 0.2,
+  /** Auszeit: so viel des erholbaren Teils bleibt bei den Spielern auf dem Eis; Spanne 0–1 */
+  TIMEOUT_KEEP: 0.5,
+  /**
+   * Rechengenauigkeit, keine eigene Spielwirkung: Die Spielwerte eines Spielers auf dem Eis werden neu berechnet, sobald sich sein Tank
+   * seit der letzten Berechnung um mindestens so viele Fitnesspunkte verändert hat. 0,2 Punkte ≈ höchstens 0,2 % auf die Spielwerte.
+   * Rechenzeit je Spiel (O-49): 0,2 → etwa +15–20 % gegenüber P-22 aus, 0,5 → etwa +10 %; Spanne 0,1–1.
+   */
+  REFRESH_STEP: 0.2,
+  /** Torhüter: Verbrauch je Schuss aufs Tor (bleibt bis Spielende); 0,12 × 30 Schüsse ≈ −3,6; Spanne 0–0,3 */
+  G_PER_SHOT: 0.12,
+};

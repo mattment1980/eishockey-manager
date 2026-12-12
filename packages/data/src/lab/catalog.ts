@@ -119,4 +119,11 @@ export const LAB_PARAMS: LabParam[] = [
   P('Zustand im Spiel (P-22)', 'STATE.GRID_FROM.1', 'Trainerraster 0,2 ab Qualität', 60, 120, 5, 'P-22: ab dieser Qualität auf 0,2 Stärkepunkte genau'),
   P('Zustand im Spiel (P-22)', 'STATE.GRID_FROM.2', 'Trainerraster 0,1 ab Qualität', 80, 150, 5, 'P-22: ab dieser Qualität auf 0,1 Stärkepunkte genau'),
   P('Zustand im Spiel (P-22)', 'STATE.GRID_HEAD_SHARE', 'Trainerraster: Anteil Cheftrainer', 0.5, 1, 0.05, 'P-22: Anteil des Cheftrainers an der Qualität des Trainerteams (Rest: Co-Trainer)'),
+  P('Zustand im Spiel (P-22)', 'TANK.DRAIN_PER_MIN', 'Tank: Verbrauch je Eisminute', 0.4, 1.6, 0.05, 'P-22: Fitnesspunkte je Minute auf dem Eis (Ausdauer 135)'),
+  P('Zustand im Spiel (P-22)', 'TANK.PERM_SHARE', 'Tank: bleibender Anteil', 0, 0.6, 0.05, 'P-22: Teil des Verbrauchs, der sich bis Spielende nicht erholt'),
+  P('Zustand im Spiel (P-22)', 'TANK.STAMINA_K', 'Tank: Wirkung der Ausdauer', 0, 0.4, 0.02, 'P-22: wie stark gute Ausdauer den Verbrauch senkt'),
+  P('Zustand im Spiel (P-22)', 'TANK.BENCH_TAU', 'Tank: Erholung auf der Bank (Sekunden)', 30, 300, 10, 'P-22: Zeitkonstante der Erholung des erholbaren Teils auf der Bank'),
+  P('Zustand im Spiel (P-22)', 'TANK.BREAK_KEEP', 'Tank: Rest nach der Drittelpause', 0, 1, 0.05, 'P-22: Anteil des erholbaren Verbrauchs, der nach der Drittelpause bleibt'),
+  P('Zustand im Spiel (P-22)', 'TANK.TIMEOUT_KEEP', 'Tank: Rest nach der Auszeit', 0, 1, 0.05, 'P-22: Anteil des erholbaren Verbrauchs der Spieler auf dem Eis, der nach der Auszeit bleibt'),
+  P('Zustand im Spiel (P-22)', 'TANK.G_PER_SHOT', 'Tank: Torhüter je Schuss', 0, 0.3, 0.01, 'P-22: Fitnessverlust des Torhüters je Schuss aufs Tor'),
 ];

@@ -207,6 +207,8 @@ export interface MatchResult {
   rules: RuleReport[];
   lineMatrix: LineMatrix;
   emptyNetGoals: [number, number];
+  /** P-22: Tankstand (Fitness im Spiel) je Spieler am Spielende – nur für Labor und Tests, geht nicht in den Spielstand */
+  tankEnd?: Record<string, number>;
   /** Ablauf für die Eisfläche, nur mit `keepEvents` */
   replay?: MatchReplay;
   /** Szenenprotokoll (nur K-08 mit `keepEvents`): Grundlage für Zeitlupe und Kommentar */

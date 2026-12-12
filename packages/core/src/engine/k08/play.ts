@@ -9,6 +9,7 @@ import type { Side } from '../../base/index.ts';
 import type { Game } from './game.ts';
 import { ausgang, mmGrund, rd, type Ctx } from './util.ts';
 import { pickRole, w, wg, type SK, type TK } from './team.ts';
+import { tankShot } from './tank.ts';
 
 const PASS_SCENES = new Set(['slotpass', 'quer', 'linie']);
 
@@ -179,6 +180,7 @@ export function shot(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], over: number,
   const gid = D.goalieId;
   if (!game.pulled[ctx.b]) {
     game.stat(gid, goal ? 'goalsAgainst' : 'saves'); game.stat(gid, 'shotsAgainst');
+    tankShot(D);
   }
   rec.shot(ctx, {
     shooter: shooter.id, passer, goalie: gid, ergebnis: goal ? 'tor' : 'gehalten', xg: Math.round(xg * 1000) / 1000,

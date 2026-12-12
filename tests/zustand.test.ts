@@ -1,6 +1,6 @@
 /** Tests: Zustand im Spiel (P-22, Konzept docs/zustand-im-spiel.md) – eine Quelle für den Zustand zu Spielbeginn */
 import { describe, it, expect } from 'vitest';
-import { CONFIG, autoMatchplan, coachGrid, effectiveRating, estimatedRating, lineupOptions, overall, readiness, simulateMatch, stateFactor } from '@ehm/core';
+import { CONFIG, drainFactor, tankStep, autoMatchplan, coachGrid, effectiveRating, estimatedRating, lineupOptions, overall, readiness, simulateMatch, stateFactor } from '@ehm/core';
 import { world, input } from './helpers.ts';
 
 const S = CONFIG.STATE;
@@ -127,5 +127,47 @@ describe('Schätzung des Trainers (P-22 Schritt 2)', () => {
     const rank = (grid: number) => { const pl = autoMatchplan(r2, { ...opts, grid }); return pl.forwardLines.findIndex((l) => l[1] === firstC) < pl.forwardLines.findIndex((l) => l[1] === lastC); };
     expect(rank(S.GRID_STEPS[0])).toBe(true);
     expect(rank(S.GRID_STEPS.at(-1)!)).toBe(false);
+  });
+});
+
+describe('Tank im Spiel (P-22 Schritt 3)', () => {
+  const T = CONFIG.TANK;
+  const fresh = () => ({ drain: drainFactor(135), perm: 0, temp: 0 });
+  const run = (p: ReturnType<typeof fresh>, secs: number, onIce: boolean) => { for (let t = 0; t < secs; t += 10) tankStep(p, 10, onIce); return p; };
+
+  it('mehr Eiszeit leert stärker, gute Ausdauer verbraucht weniger', () => {
+    const a = run(fresh(), 20 * 60, true), b = run(fresh(), 8 * 60, true);
+    expect(a.perm + a.temp).toBeGreaterThan(b.perm + b.temp);
+    const strong = run({ ...fresh(), drain: drainFactor(175) }, 600, true), weak = run(fresh(), 600, true);
+    expect(strong.perm).toBeLessThan(weak.perm);
+  });
+
+  it('die Bank füllt den erholbaren Teil, ein Teil des Verbrauchs bleibt', () => {
+    const p = run(fresh(), 60, true);
+    const after = p.perm + p.temp, perm = p.perm;
+    run(p, 180, false);
+    expect(p.perm + p.temp).toBeLessThan(after);
+    expect(p.perm).toBeCloseTo(perm, 10);
+    expect(p.perm).toBeGreaterThan(0);
+  });
+
+  it('Auszeit und Drittelpause füllen nur den erholbaren Teil', () => {
+    expect(T.TIMEOUT_KEEP).toBeLessThan(1);
+    expect(T.BREAK_KEEP).toBeLessThan(1);
+    expect(T.PERM_SHARE).toBeGreaterThan(0);
+  });
+
+  it('im Spiel: erste Reihe verliert mehr als die vierte; gleiches Spiel bei gleichem Startwert identisch', () => {
+    const home = world.clubs[0], away = world.clubs[1];
+    const go = () => simulateMatch({ home: input(home.id), away: input(away.id), seed: 7, phase: 'regular', format: world.leagues[0].format, keepEvents: false } as never);
+    const r = go();
+    expect(go().tankEnd).toEqual(r.tankEnd);
+    const h = input(home.id);
+    const fit = new Map(h.players.map((p) => [p.id, p.condition.fitness]));
+    const drop = (id: string) => fit.get(id)! - r.tankEnd![id];
+    const l1 = h.plan.forwardLines[0].map(drop), l4 = h.plan.forwardLines[3].map(drop);
+    const avg = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
+    expect(avg(l1)).toBeGreaterThan(avg(l4));
+    expect(r.tankEnd![h.plan.goalies[0]]).toBeLessThan(fit.get(h.plan.goalies[0])!);
   });
 });

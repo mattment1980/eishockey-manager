@@ -58,7 +58,7 @@ export {
   seedChemistry, seedFamiliarity, slotsOption, tacticValueLabel, teamClimate, teamFamiliarity, teamStrength, unitChemistry,
   updateAfterGames, youngOption,
 } from './lineup/index.ts';
-export { simulateMatch } from './engine/index.ts';
+export { drainFactor, simulateMatch, tankStep } from './engine/index.ts';
 export {
   type Cond, type EventCategory, HOOKS, MOOD_LABEL, type OutcomeSpec, type Pick, RANDOM_EVENTS, SPONSOR_LABEL, TERMINE,
   type TerminDef, type TextSpec, applyEffects, eventCtx, randomDef, terminBlocked, terminDef, terminSlots, wear,

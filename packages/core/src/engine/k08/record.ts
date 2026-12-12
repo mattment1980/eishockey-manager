@@ -5,9 +5,10 @@
 import type {
   EventType, LineMatrix, MatchEvent, MatchReplay, MatchResult, ReplayStep, SceneEntry, ShotLocation, Side, TeamLineStats, TeamStats, TickerLine,
 } from '../../base/index.ts';
-import { emptyTeamStats, emptyUnit } from '../../base/index.ts';
+import { emptyTeamStats, emptyUnit, p22On } from '../../base/index.ts';
 import type { Ctx, Game, St } from './game.ts';
 import { ruleReports, ruleShot } from './rules.ts';
+import { tankEnd } from './tank.ts';
 
 type TKey = 'breakouts' | 'breakoutsClean' | 'entriesControlled' | 'entriesControlledSuccess' | 'dumpIns' | 'dumpInsRecovered';
 const PEN_DE: Record<number, string> = { 2: '2 Minuten', 4: '2+2 Minuten', 5: '5 Minuten' };
@@ -272,6 +273,7 @@ export class Recorder {
       rules: ruleReports(g),
       lineMatrix: this.matrix,
       emptyNetGoals: g.emptyNet,
+      ...(p22On() ? { tankEnd: tankEnd(g) } : {}),
       ...(this.keep ? { replay: this.replay, scenes: this.scenes, momentum: this.momentum } : {}),
     };
   }

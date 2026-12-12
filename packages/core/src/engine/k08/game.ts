@@ -4,7 +4,7 @@
  * Zufall nur über `Rng`. Die Statistik (Spieler, Mannschaft, Reihen) und das Szenenprotokoll entstehen nebenbei
  * und wirken nicht auf den Ablauf.
  */
-import { Rng } from '../../base/index.ts';
+import { Rng, p22On } from '../../base/index.ts';
 import { C } from '../../config/engine.ts';
 import {
   K08, K08_BO, K08_BO_FC, K08_COVER, K08_FOX_COUNTER, K08_HARD_PENS, K08_PEN_KINDS, K08_W,
@@ -13,6 +13,7 @@ import type { MatchInput, PlayerGameStats, Side } from '../../base/index.ts';
 import { TK, w, wg, type SK } from './team.ts';
 import { possession, shot } from './play.ts';
 import { Recorder } from './record.ts';
+import { tankBreak, tankIce, tankTime, tankTimeout } from './tank.ts';
 import { afterGoalAgainst, coaching, initRules, ruleTime } from './rules.ts';
 import { ausgang, clutch, maxBy, rd, type Box, type Ctx } from './util.ts';
 export type { Ctx } from './util.ts';
@@ -38,6 +39,8 @@ export class Game {
   lastGoal: [number, number] = [-999, -999];
   onice: [string[], string[]] = [[], []];
   timeout: [boolean, boolean] = [false, false];
+  /** P-22: Nummer der aktuellen Eis-Aufstellung (Tank) */
+  iceSeq = 0;
   pulled: [boolean, boolean] = [false, false];
   pens: [number, number] = [0, 0];
   ppg: [number, number] = [0, 0];
@@ -92,6 +95,7 @@ export class Game {
     const dt = secs * K08.TSCALE * K08.TEMPO[this.T[side].tac.tempo];
     const per0 = Math.floor(this.clock / 1200);
     this.rec.account(dt);
+    tankTime(this, dt);
     ruleTime(this, dt);
     this.clock += dt;
     const m = Math.abs(this.mom);
@@ -99,6 +103,7 @@ export class Game {
     this.mom *= Math.exp(-dt / tau);
     if (Math.floor(this.clock / 1200) > per0) {
       this.mom *= K08.MOM_BREAK; // Drittelpause
+      tankBreak(this);
       if (!this.inOt && per0 < 2) this.rec.periodBreak(per0 + 1);
     }
     for (const sd of [0, 1] as Side[]) {
@@ -172,6 +177,7 @@ export class Game {
       this.timeout[side] = true;
       this.rec.coach(side, 'auszeit', 'zwei_schnelle_gegentore', { momentum: Math.round(m) });
       this.mom *= K08.TO_RESET;
+      tankTimeout(this, side);
     }
   }
 
@@ -247,6 +253,7 @@ export class Game {
   setIce(a: SK[], b: SK[]) {
     const ids = (u: SK[]) => [...new Set(u.map((p) => p.id))];
     this.onice = [ids(a), ids(b)];
+    tankIce(this, [a, b]);
     this.rec.ice();
   }
   /** Einheiten aus Sicht des Angreifers a */
@@ -302,7 +309,8 @@ export class Game {
         const d = this.g[1 - i] - this.g[i];
         const ad = this.adv(i) + (this.pulled[i] ? 1 : 0) - (this.pulled[1 - i] ? 1 : 0);
         const pp = K08.PP_ADV * ad * (Math.abs(ad) === 2 ? K08.PP_2X : 1);
-        const fat = K08.FATIGUE * (this.clock / K08.CLOCK) * (1 - (this.T[i].stamina - 135) / 60);
+        // P-22: Müdigkeit je Spieler über den Tank; der Mannschaftsabzug nach Spieluhr gilt nur noch mit P-22 aus
+        const fat = p22On() ? 0 : K08.FATIGUE * (this.clock / K08.CLOCK) * (1 - (this.T[i].stamina - 135) / 60);
         const home = i === 0 ? K08.HOME_K * (this.input.homeEdge ?? C.HOME) : 0;
         const Ti = this.T[i], To = this.T[1 - i];
         const mor = (Ti.morale - 50) / 50;
@@ -620,8 +628,10 @@ export class Game {
       const a = side, b = (1 - side) as Side, A = this.T[a], B = this.T[b];
       const ua = this.otUnit(a), ub = this.otUnit(b);
       this.onice = a === 0 ? [ua.map((p) => p.id), ub.map((p) => p.id)] : [ub.map((p) => p.id), ua.map((p) => p.id)];
+      tankIce(this, [ua, ub]);
       this.rec.ice();
       this.rec.accountOt(K08.T_OT);
+      tankTime(this, K08.T_OT);
       this.clock += K08.T_OT;
       const att = maxBy(ua, (p) => w(p, K08_W.OT) + this.rng.normal(0, K08.OT_PICK_NOISE));
       const de = this.rng.pick(ub);
