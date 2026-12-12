@@ -121,7 +121,7 @@ describe('Schätzung des Trainers (P-22 Schritt 2)', () => {
     const same = (p: typeof roster[number], skater: typeof p.skater) => ({ ...p, skater });
     const lc = byId.get(lastC)!, fc = byId.get(firstC)!;
     const fresh = same({ ...lc, condition: { ...lc.condition, fitness: S.REF_FITNESS.normal, morale: S.REF_MORALE.normal, form: S.REF_FORM.normal } }, Object.fromEntries(Object.entries(fc.skater).map(([k, v]) => [k, v * 0.997])) as typeof fc.skater);
-    const tiredFit = S.REF_FITNESS.normal - 2;
+    const tiredFit = S.REF_FITNESS.normal - 3;
     const tired = { ...fc, condition: { ...fc.condition, fitness: tiredFit, morale: S.REF_MORALE.normal, form: S.REF_FORM.normal } };
     // Abweichung des Müden in Stärkepunkten: klein (zwischen feinstem und gröbstem halben Raster)
     const dev = (estimatedRating(tired, 0.0001) - nominal) / 10;
@@ -223,7 +223,7 @@ describe('Spielmoral (P-22 Schritt 4)', () => {
 describe('Symbole (P-22 Schritt 8)', () => {
   it('auffällige Werte: Schwellen aus der Konfiguration, Moral mit den Schwellen der Spielmoral', () => {
     const S = CONFIG.STATE, M = CONFIG.MOOD;
-    expect(conditionFlags({ form: 50, morale: 60, fitness: 95 })).toEqual({ form: 0, morale: 0, fitness: 0 });
+    expect(conditionFlags({ form: 50, morale: (M.HIGH + M.LOW) / 2, fitness: 95 })).toEqual({ form: 0, morale: 0, fitness: 0 });
     expect(conditionFlags({ form: S.FLAG_FORM_HIGH, morale: M.HIGH, fitness: S.FLAG_FIT_HIGH })).toEqual({ form: 1, morale: 1, fitness: 1 });
     expect(conditionFlags({ form: S.FLAG_FORM_LOW - 1, morale: M.LOW - 1, fitness: S.FLAG_FIT_LOW - 1 })).toEqual({ form: -1, morale: -1, fitness: -1 });
     expect(conditionFlags({ form: S.FLAG_FORM_LOW, morale: M.LOW, fitness: S.FLAG_FIT_LOW })).toEqual({ form: 0, morale: 0, fitness: 0 });

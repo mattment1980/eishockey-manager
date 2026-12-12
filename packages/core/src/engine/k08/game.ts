@@ -6,6 +6,7 @@
  */
 import { Rng, p22On } from '../../base/index.ts';
 import { C } from '../../config/engine.ts';
+import { P22 } from '../../config/playerState.ts';
 import {
   K08, K08_BO, K08_BO_FC, K08_COVER, K08_FOX_COUNTER, K08_HARD_PENS, K08_PEN_KINDS, K08_W,
 } from '../../config/k08.ts';
@@ -77,7 +78,7 @@ export class Game {
     this.T = [new TK(0, input.home), new TK(1, input.away)];
     this.playoff = input.phase === 'playoff';
     for (const tm of this.T) {
-      tm.form = this.rng.normal(0, K08.FORM_SD);
+      tm.form = this.rng.normal(0, p22On() ? K08.FORM_SD : P22.OFF_FORM_SD);
     }
     for (const tm of this.T) drawDayForm(tm, this.rng);
     for (const tm of this.T) {

@@ -12,6 +12,7 @@ import { pickRole, w, wg, type SK, type TK } from './team.ts';
 import { tankShot } from './tank.ts';
 import { p22On } from '../../base/index.ts';
 import { COMMENTARY } from '../../config/commentary.ts';
+import { P22 } from '../../config/playerState.ts';
 
 const PASS_SCENES = new Set(['slotpass', 'quer', 'linie']);
 
@@ -91,8 +92,9 @@ export function possession(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], start: 
       }
     }
     const tb = traitBonus(actor, sc, A, game, ctx.a) - traitBonus(opp, sc, D, game, ctx.b);
-    const chem = K08.CHEM_K * (PASS_SCENES.has(sc) ? (A.chem.lines[A.curF] - K08.CHEM_REF) / K08.CHEM_SPAN : 0)
-      - K08.CHEM_K * (sc === 'slotpass' || sc === 'quer' ? (D.chem.pairs[Math.min(D.curD, D.chem.pairs.length - 1)] - K08.CHEM_REF) / K08.CHEM_SPAN : 0);
+    const chemK = p22On() ? K08.CHEM_K : P22.OFF_CHEM_K;
+    const chem = chemK * (PASS_SCENES.has(sc) ? (A.chem.lines[A.curF] - K08.CHEM_REF) / K08.CHEM_SPAN : 0)
+      - chemK * (sc === 'slotpass' || sc === 'quer' ? (D.chem.pairs[Math.min(D.curD, D.chem.pairs.length - 1)] - K08.CHEM_REF) / K08.CHEM_SPAN : 0);
     const wA = w(actor, wa), wD = w(opp, wd);
     let r = K08.K * (wA - wD + tb) / 20 + rng.normal(0, 1) - risk + A.form + A.pushOff - D.form - D.pushDef + chem;
     // eigene Aufgaben: Checks an Bande/vor dem Tor, Stockarbeit und Spielverständnis bei Pässen, Härte der Abwehr

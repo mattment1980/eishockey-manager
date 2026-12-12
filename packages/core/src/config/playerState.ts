@@ -11,6 +11,9 @@ import type { TraitId } from '@ehm/schema';
 /** Schalter des Pakets P-22. Aus = Verhalten vor P-22 (für den gepaarten Vergleich im Labor). Nach dem Deploy abbauen. */
 export const P22 = {
   ON: true,
+  /** Werte des Pfads „aus“ (vor P-22), damit er bitgleich bleibt; entfallen mit dem Schalter (T-6) */
+  OFF_FORM_SD: 0.1,
+  OFF_CHEM_K: 0.08,
 };
 
 /** Bezugswerte einer Mannschaft: schwach → −1, normal → 0, top → +1. Außerhalb geht es mit der Steigung des äußeren Abschnitts weiter. */
@@ -28,17 +31,22 @@ export const STATE = {
    * Bereitschaft (Fitness und Moral) = (1 − MIN_MIX) × gewichteter Schnitt + MIN_MIX × schwächeres Glied.
    * Gewichte nur im Schnitt; Verhältnis wie das Budget (Moral 0,36 : Fitness 0,16). Spanne Gewichte 0–1.
    */
-  READY_W_MORALE: 0.36,
+  /** 0,36 → 0,41 (P-22 Test Lauf 2/2c/3c, T-6 Matthias 12.12.2026) */
+  READY_W_MORALE: 0.41,
   READY_W_FITNESS: 0.16,
   /** Anteil des schwächeren Werts an der Bereitschaft (0 = reiner Schnitt, 1 = nur das schwächste Glied); Spanne 0–1 */
-  READY_MIN_MIX: 0.5,
+  /** 0,5 → 0,44 (P-22 Test Lauf 2/2c/3c, T-6 Matthias 12.12.2026) */
+  READY_MIN_MIX: 0.44,
   /** Zuschlag auf alle Spielwerte bei Bereitschaft +1 (beide top); 0,052 ≈ 0,52 Stärkepunkte (Moral 0,36 + Fitness 0,16); Spanne 0–0,1 */
-  READY_UP: 0.052,
+  /** 0,052 → 0,043 (P-22 Test Lauf 2/2c/3c, T-6 Matthias 12.12.2026): Z1 alle top gegen normal */
+  READY_UP: 0.043,
   /** Abschlag auf alle Spielwerte bei Bereitschaft −1 (beide schwach); Startwert wie nach oben, damit „top gegen schwach“ ≈ 2,5; Spanne 0–0,12 */
-  READY_DOWN: 0.052,
+  /** 0,052 → 0,027 (P-22 Test Lauf 2/2c/3c, T-6 Matthias 12.12.2026): Z2, die Abzüge für „schwach“ waren zu groß */
+  READY_DOWN: 0.027,
   /** Form: Zu-/Abschlag auf alle Spielwerte bei Form-Skala ±1 (additiv, ohne schwächstes Glied); 0,024 ≈ 0,24 Stärkepunkte; Spanne 0–0,05 */
-  FORM_UP: 0.024,
-  FORM_DOWN: 0.024,
+  /** 0,024 → 0,020 (P-22 Test Lauf 2/2c/3c, T-6 Matthias 12.12.2026) */
+  FORM_UP: 0.020,
+  FORM_DOWN: 0.020,
 
   /**
    * Torhüter (Befund T-1, Matthias 12.12.2026, Konzept 6): Bereitschaft und Form verschieben seine Tagesform im Exponenten der
@@ -50,13 +58,15 @@ export const STATE = {
   G_READY_W_FITNESS: 0.5,
   G_READY_MIN_MIX: 0.5,
   /** Verschiebung der Tagesform bei Form-Skala ±1 (führt); Spanne 0–0,2 */
-  G_FORM_SHIFT_UP: 0.10,
-  G_FORM_SHIFT_DOWN: 0.10,
+  /** 0,10 → 0,076 (P-22 Test Lauf 2/2c/3c, T-6 Matthias 12.12.2026): Torhüter top gegen normal ≈ 0,25 Punkte */
+  G_FORM_SHIFT_UP: 0.076,
+  G_FORM_SHIFT_DOWN: 0.076,
   /** Verschiebung der Tagesform bei Bereitschaft ±1; Spanne 0–0,15 */
   G_READY_SHIFT_UP: 0.05,
   G_READY_SHIFT_DOWN: 0.05,
   /** Zufall der Tagesform mit P-22 (vorher K08.GFORM_SD 0,15, das nur noch für P-22 aus gilt): kleiner, weil die echte Form einen Teil erklärt; Spanne 0–0,2 */
-  G_DAYFORM_SD: 0.11,
+  /** 0,11 → 0,13 (P-22 Test Lauf 2/2c/3c, T-6 Matthias 12.12.2026) */
+  G_DAYFORM_SD: 0.13,
 
   /**
    * Schätzung des Trainerteams (Konzept E7): Die Abweichung vom Nennwert durch den Zustand wird auf ein Raster in Stärkepunkten
@@ -117,14 +127,18 @@ export const TANK = {
  */
 export const MOOD = {
   /** Schwellen der Reaktion auf Gegenwind (Ausgangsmoral): ab HIGH positiv, unter LOW negativ; dieselben wie die Moral-Symbole */
-  HIGH: 70,
-  LOW: 50,
+  /** 70 / 50 → 57 / 37 (P-22 Test Lauf 2/2c/3c, T-6 Matthias 12.12.2026): Reaktion auf Gegenwind auch bei normaler Moral (Mitte 47); Moral-Symbole wandern mit */
+  HIGH: 57,
+  LOW: 37,
   /** Reaktion bei vollem Gegenwind je (HIGH − LOW)/2 Moralpunkte Abstand von der Mitte; Moral 85 → +2,5 × REACT_UP; Spanne 0–20 */
-  REACT_UP: 10,
+  /** 10 → 19 (P-22 Test Lauf 2/2c/3c, T-6 Matthias 12.12.2026) */
+  REACT_UP: 19,
   /** wie REACT_UP, nach unten (Moral 35 → −2,5 × REACT_DOWN); Spanne 0–20 */
-  REACT_DOWN: 10,
+  /** 10 → 11 (P-22 Test Lauf 2/2c/3c, T-6 Matthias 12.12.2026) */
+  REACT_DOWN: 11,
   /** Rückenwind: Moralpunkte bei eigenem Momentum 100 (für alle); Spanne 0–25 */
-  TAILWIND: 10,
+  /** 10 → 4 (P-22 Test Lauf 2/2c/3c, T-6 Matthias 12.12.2026): wirkt kaum (Lauf 2) */
+  TAILWIND: 4,
   /** Gegenwind durch Rückstand: voll bei so vielen Toren (darunter anteilig) */
   HEAD_DEFICIT_FULL: 3,
   /** Gegenwind durch Unterzahl je fehlendem Spieler (0–1) */

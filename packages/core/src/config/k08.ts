@@ -130,7 +130,8 @@ export const K08 = {
 
   // ---------------------------------------------------------------- Mannschaft, Form, Spielstand
   /** Tagesform je Team und Torhüter (Standardabweichung) */
-  FORM_SD: 0.1, GFORM_SD: 0.15,
+  /** FORM_SD 0,10 → 0,045 (P-22 Test Lauf 2/2c/3c, T-6 Matthias 12.12.2026): der Zustand je Spieler erklärt einen Teil dessen, was vorher Team-Zufall war (mit P-22 aus gilt P22.OFF_FORM_SD) */
+  FORM_SD: 0.045, GFORM_SD: 0.15,
   /** Spielstand: Aufholen (je Tor Rückstand, höchstens 3) bzw. Zurückschalten bei Führung – nur mit Schalter P22 aus */
   PUSH: 0.015, RELAX: 0,
   /**
@@ -139,7 +140,8 @@ export const K08 = {
    * (trifft öfter, fängt sich eher Konter). Wer ab LEAD_RELAX_FROM Toren führt, nimmt je Tor ab dort LEAD_RELAX Einsatz heraus
    * (Angriff und Abwehr). Einheit wie der übrige Mannschaftsdruck (Zuschlag im Duell). Spannen: TRAIL_OFF 0–0,08, TRAIL_DEF 0–0,05, LEAD_RELAX 0–0,05.
    */
-  TRAIL_OFF: 0.03, TRAIL_DEF: 0.015, LEAD_RELAX: 0.02, LEAD_RELAX_FROM: 3,
+  /** 0,03 / 0,015 / 0,02 → 0,05 / 0,015 / 0,04 (P-22 Test Lauf 2/2c/3c, T-6 Matthias 12.12.2026): Liga 1 Ein-Tor-Spiele 37,3 %, 3+ Tore 41,0 % (DEL 39,6 / 37,9) */
+  TRAIL_OFF: 0.05, TRAIL_DEF: 0.015, LEAD_RELAX: 0.04, LEAD_RELAX_FROM: 3,
   /** Ermüdung zum Spielende, abhängig von der Ausdauer (0–0,15) */
   FATIGUE: 0.08,
   /** Heimvorteil: Faktor auf den Heimvorteil aus Halle und Stimmung */
@@ -149,7 +151,8 @@ export const K08 = {
   /** Moral wirkt bei Rückstand, Unterzahl, gegen Stärkere; Außenseiter-Bonus */
   MORALE_K: 0.05, MOR_UD: 0.1,
   /** Führungsspieler (höchstens 3) bei Rückstand; Motivator; Chemie */
-  LEAD_K: 0.025, MOTIV: 0.05, CHEM_K: 0.08,
+  /** CHEM_K 0,08 → 0,045 (P-22 Test Lauf 2/2c/3c, T-6 Matthias 12.12.2026): Chemie top lag mit 0,31–0,35 Punkten über dem Budget 0,24 (mit P-22 aus gilt P22.OFF_CHEM_K) */
+  LEAD_K: 0.025, MOTIV: 0.05, CHEM_K: 0.045,
   /** Eigenschaften im Duell (Wertpunkte) */
   TB_KAEMPFER: 10, TB_SCHOEN: 6, TB_NERV: 6, TB_BIG: 10, TB_HEIM: 4,
   /** Taktikfuchs: Eingespieltheit + (Punkte) */
