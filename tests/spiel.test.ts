@@ -29,6 +29,25 @@ describe('Spiel-Labor', () => {
     expect(modTeam(t, undefined)).toBe(t);
   });
 
+  it('A-45b: Sturm, Abwehr, Tiefe, Chemie und Eingespieltheit lassen sich getrennt ändern', () => {
+    const t = leagueTeams(2026, 1).teams[3].input;
+    const byId = (x: typeof t) => new Map(x.players.map((p) => [p.id, p]));
+    const isF = (pos: string) => ['C', 'LW', 'RW'].includes(pos), isD = (pos: string) => ['LD', 'RD'].includes(pos);
+    const f = byId(modTeam(t, { forwards: 1.1 })), d = byId(modTeam(t, { defense: 1.1 }));
+    for (const p of t.players.filter((x) => x.position !== 'G')) {
+      expect(f.get(p.id)!.skater.skating).toBeCloseTo(p.skater.skating * (isF(p.position) ? 1.1 : 1));
+      expect(d.get(p.id)!.skater.skating).toBeCloseTo(p.skater.skating * (isD(p.position) ? 1.1 : 1));
+    }
+    const deep = new Set([...t.plan.forwardLines.slice(2).flat(), ...t.plan.defensePairs.slice(2).flat()]);
+    const dp = byId(modTeam(t, { depth: 0.9 }));
+    for (const p of t.players.filter((x) => x.position !== 'G')) expect(dp.get(p.id)!.skater.skating).toBeCloseTo(p.skater.skating * (deep.has(p.id) ? 0.9 : 1));
+    const c = modTeam(t, { chemistry: 70 });
+    expect(c.chemistry).toEqual({ lines: [70, 70, 70, 70], pairs: [70, 70, 70] });
+    const fam = modTeam({ ...t, familiarity: { 'tempo:fast': 40, 'forecheck:1-2-2': 55 } }, { familiarity: 90 });
+    expect(Object.values(fam.familiarity!)).toEqual([90, 90]);
+    expect(modTeam(t, { chemistry: 70 }).players[0].skater).toBe(t.players[0].skater);
+  });
+
   it('Spiele sind wiederholbar und hängen nicht von der Aufteilung in Abschnitte ab', () => {
     const whole = liga(0, 8);
     expect([...liga(0, 3), ...liga(3, 5)]).toEqual(whole);

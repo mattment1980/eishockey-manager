@@ -6,7 +6,7 @@
  */
 import { compOf, homeGameForecast, levelOfClub, matchInputFor, playDays, teamStrength, toDisplay1, type TeamInput } from '@ehm/core';
 import { generateWorld } from '@ehm/data';
-import type { LeagueFormat, Matchplan, Tactics, World } from '@ehm/schema';
+import type { LeagueFormat, Matchplan, Player, Tactics, World } from '@ehm/schema';
 
 export interface LabTeam {
   clubId: string; name: string; leagueId: string;
@@ -94,13 +94,28 @@ export interface TeamMods {
   goalies?: number;
   /** Ersatztorhüter beginnt (im Saisonbetrieb stellt die KI ihn jedes vierte Spiel auf) */
   backupGoalie?: boolean;
+  /** Faktor auf die Attribute der Stürmer (C, LW, RW) bzw. Verteidiger (LD, RD) – zusätzlich zu `skaters` (A-45b) */
+  forwards?: number;
+  defense?: number;
+  /** Faktor auf die Feldspieler der 3./4. Sturmreihe und des 3. Verteidigerpaars (Kadertiefe) */
+  depth?: number;
+  /** Chemie aller Sturmreihen und Verteidigerpaare setzen (0–100) */
+  chemistry?: number;
+  /** Taktik-Eingespieltheit setzen (0–100, alle Schlüssel des Teams) */
+  familiarity?: number;
 }
 
 export function modTeam(t: TeamInput, mods: TeamMods | undefined): TeamInput {
   if (!mods || !Object.keys(mods).length) return t;
   const scale = <T extends Record<string, number>>(o: T, f: number): T => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v * f])) as T;
+  const deep = new Set([...t.plan.forwardLines.slice(2).flat(), ...t.plan.defensePairs.slice(2).flat()]);
+  const fwd = new Set(['C', 'LW', 'RW']), def = new Set(['LD', 'RD']);
+  const skaterFactor = (p: Player) => (mods.skaters ?? 1) * (fwd.has(p.position) ? mods.forwards ?? 1 : 1) * (def.has(p.position) ? mods.defense ?? 1 : 1) * (deep.has(p.id) ? mods.depth ?? 1 : 1);
+  const anySkater = mods.skaters !== undefined || mods.forwards !== undefined || mods.defense !== undefined || mods.depth !== undefined;
   return {
     ...t,
+    chemistry: mods.chemistry !== undefined ? { lines: t.plan.forwardLines.map(() => mods.chemistry!), pairs: t.plan.defensePairs.map(() => mods.chemistry!) } : t.chemistry,
+    familiarity: mods.familiarity !== undefined && t.familiarity ? Object.fromEntries(Object.keys(t.familiarity).map((k) => [k, mods.familiarity!])) : t.familiarity,
     plan: {
       ...t.plan,
       tactics: mods.tactics ? { ...t.plan.tactics, ...mods.tactics } : t.plan.tactics,
@@ -109,7 +124,7 @@ export function modTeam(t: TeamInput, mods: TeamMods | undefined): TeamInput {
     players: t.players.map((p) => ({
       ...p,
       condition: { ...p.condition, ...(mods.fitness !== undefined ? { fitness: mods.fitness } : {}), ...(mods.form !== undefined ? { form: mods.form } : {}), ...(mods.morale !== undefined ? { morale: mods.morale } : {}) },
-      skater: mods.skaters ? scale(p.skater, mods.skaters) : p.skater,
+      skater: anySkater && skaterFactor(p) !== 1 ? scale(p.skater, skaterFactor(p)) : p.skater,
       goalie: mods.goalies && p.goalie ? scale(p.goalie, mods.goalies) : p.goalie,
     })),
   };
