@@ -155,4 +155,7 @@ export const LAB_PARAMS: LabParam[] = [
   P('Zustand im Spiel (P-22)', 'K08.K', 'Schärfe der Duelle', 0.02, 0.045, 0.001, 'Testprotokoll P-22 (Z9a): Gewicht des Wertunterschieds im Duell; hebt die Stärkewirkung ohne den Zustand zu deckeln'),
   P('Zustand im Spiel (P-22)', 'K08.FORM_SD', 'Zufall der Team-Tagesform', 0, 0.2, 0.01, 'Testprotokoll P-22: Streuung der zufälligen Tagesform je Mannschaft und Spiel'),
   P('Zustand im Spiel (P-22)', 'K08.GFORM_SD', 'Zufall der Torhüter-Tagesform', 0, 0.25, 0.01, 'nur noch mit P-22 aus wirksam (mit P-22: STATE.G_DAYFORM_SD)'),
+  P('Zustand im Spiel (P-22)', 'COND.OVERLOAD_PER_MIN', 'Überlastung: Fitnessverlust je Minute über der Schwelle', 0, 4, 0.1, 'P-22 T-3: Zuschlag auf den Verlust nach dem Spiel je Eiszeitminute über der normalen Eiszeit (× Ausdauerfaktor); nur Welt-Läufe'),
+  P('Zustand im Spiel (P-22)', 'COND.OVERLOAD_FROM_F', 'Überlastung: Schwelle Stürmer (Minuten)', 18, 28, 0.5, 'P-22 T-3: normale Eiszeit eines Stürmers; darüber kostet jede Minute zusätzlich Fitness'),
+  P('Zustand im Spiel (P-22)', 'COND.OVERLOAD_FROM_D', 'Überlastung: Schwelle Verteidiger (Minuten)', 20, 30, 0.5, 'P-22 T-3: normale Eiszeit eines Verteidigers; darüber kostet jede Minute zusätzlich Fitness'),
 ];

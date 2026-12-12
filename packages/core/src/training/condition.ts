@@ -6,7 +6,7 @@ import { recoveryFactor } from './training.ts';
 import { clamp } from '../base/index.ts';
 import { COND } from '../config/condition.ts';
 import { INJ } from '../config/injuries.ts';
-import { playClubId } from '../base/index.ts';
+import { isDefensePos, p22On, playClubId } from '../base/index.ts';
 
 /**
  * Zustand der Spieler zwischen den Spielen:
@@ -73,7 +73,9 @@ export function updateCondition(world: World, games: { fixture: Fixture; result:
         return { ...p, condition: { ...p.condition, form: Math.round(form * 10) / 10 } };
       }
       const minutes = g.stats.toi / 60;
-      const drain = p.position === 'G' ? (COND.DRAIN_GOALIE * minutes) / 60 : minutes * COND.DRAIN_PER_MIN * (1.15 - toDisplay(p.skater.stamina) / 70);
+      // P-22 T-3: Zuschlag für Minuten über der normalen Eiszeit je Position (mit Schalter aus 0, dann bitgleich wie vorher)
+      const over = p.position === 'G' || !p22On() ? 0 : COND.OVERLOAD_PER_MIN * Math.max(0, minutes - (isDefensePos(p.position) ? COND.OVERLOAD_FROM_D : COND.OVERLOAD_FROM_F));
+      const drain = p.position === 'G' ? (COND.DRAIN_GOALIE * minutes) / 60 : (minutes * COND.DRAIN_PER_MIN + over) * (1.15 - toDisplay(p.skater.stamina) / 70);
       const fitness = clamp(p.condition.fitness - drain, 40, 100);
       const steady = 1.4 - p.hidden.consistency / 200; // 0,4 (sehr beständig) … 1,4 (launisch)
       const noise = (hash01(`${g.fixtureId}:${p.id}:form`) - 0.5) * 6 * steady;

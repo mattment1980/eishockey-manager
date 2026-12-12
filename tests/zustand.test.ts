@@ -1,6 +1,6 @@
 /** Tests: Zustand im Spiel (P-22, Konzept docs/zustand-im-spiel.md) – eine Quelle für den Zustand zu Spielbeginn */
 import { describe, it, expect } from 'vitest';
-import { CONFIG, conditionFlags, drainFactor, goalieShift, gameMorale, tankStep, traitShift, autoMatchplan, coachGrid, effectiveRating, estimatedRating, lineupOptions, overall, readiness, simulateMatch, stateFactor } from '@ehm/core';
+import { CONFIG, conditionFlags, drainFactor, goalieShift, updateCondition, gameMorale, tankStep, traitShift, autoMatchplan, coachGrid, effectiveRating, estimatedRating, lineupOptions, overall, readiness, simulateMatch, stateFactor } from '@ehm/core';
 import { world, input } from './helpers.ts';
 
 const S = CONFIG.STATE;
@@ -227,5 +227,42 @@ describe('Symbole (P-22 Schritt 8)', () => {
     expect(conditionFlags({ form: S.FLAG_FORM_HIGH, morale: M.HIGH, fitness: S.FLAG_FIT_HIGH })).toEqual({ form: 1, morale: 1, fitness: 1 });
     expect(conditionFlags({ form: S.FLAG_FORM_LOW - 1, morale: M.LOW - 1, fitness: S.FLAG_FIT_LOW - 1 })).toEqual({ form: -1, morale: -1, fitness: -1 });
     expect(conditionFlags({ form: S.FLAG_FORM_LOW, morale: M.LOW, fitness: S.FLAG_FIT_LOW })).toEqual({ form: 0, morale: 0, fitness: 0 });
+  });
+});
+
+describe('Überlastung nach dem Spiel (P-22 T-3)', () => {
+  const C = CONFIG.COND;
+  const home = world.clubs[0], away = world.clubs[1];
+  const base = simulateMatch({ home: input(home.id), away: input(away.id), seed: 3, phase: 'regular', format: world.leagues[0].format, keepEvents: false } as never);
+  const fw = world.players.find((p) => p.contract?.clubId === home.id && p.position === 'C')!;
+  const df = world.players.find((p) => p.contract?.clubId === home.id && (p.position === 'LD' || p.position === 'RD'))!;
+  /** Fitnessverlust nach dem Spiel für Stürmer und Verteidiger bei `min` Minuten Eiszeit (Start 90, ohne Grenzen) */
+  const loss = (min: number) => {
+    const w = structuredClone(world);
+    for (const p of w.players) if (p.id === fw.id || p.id === df.id) p.condition = { ...p.condition, fitness: 90 };
+    const result = { ...base, playerStats: base.playerStats.map((s) => (s.playerId === fw.id || s.playerId === df.id ? { ...s, toi: min * 60 } : s)) };
+    const after = updateCondition(w, [{ fixture: { id: 'f-t3', home: home.id, away: away.id } as never, result }]);
+    const get = (id: string) => 90 - after.players.find((p) => p.id === id)!.condition.fitness;
+    return { f: get(fw.id), d: get(df.id) };
+  };
+  const sf = (p: typeof fw) => 1.15 - Math.round(p.skater.stamina / 10) / 70;
+
+  it('unter der Schwelle wie bisher, darüber je Minute OVERLOAD_PER_MIN mehr; Stürmer und Verteidiger getrennt', () => {
+    const below = loss(C.OVERLOAD_FROM_F - 3);
+    expect(below.f).toBeCloseTo(Math.round((C.OVERLOAD_FROM_F - 3) * C.DRAIN_PER_MIN * sf(fw) * 10) / 10, 1);
+    const atF = loss(C.OVERLOAD_FROM_F), overF = loss(C.OVERLOAD_FROM_F + 2);
+    expect(overF.f - atF.f).toBeCloseTo(2 * (C.DRAIN_PER_MIN + C.OVERLOAD_PER_MIN) * sf(fw), 0);
+    // Verteidiger: bei der Stürmer-Schwelle + 2 noch unter seiner eigenen Schwelle → nur der lineare Verlust
+    expect(overF.d - atF.d).toBeCloseTo(2 * C.DRAIN_PER_MIN * sf(df), 0);
+    const atD = loss(C.OVERLOAD_FROM_D), overD = loss(C.OVERLOAD_FROM_D + 2);
+    expect(overD.d - atD.d).toBeCloseTo(2 * (C.DRAIN_PER_MIN + C.OVERLOAD_PER_MIN) * sf(df), 0);
+  });
+
+  it('mit Schalter aus kein Zuschlag', () => {
+    CONFIG.P22.ON = false;
+    try {
+      const atF = loss(C.OVERLOAD_FROM_F), overF = loss(C.OVERLOAD_FROM_F + 2);
+      expect(overF.f - atF.f).toBeCloseTo(2 * C.DRAIN_PER_MIN * sf(fw), 0);
+    } finally { CONFIG.P22.ON = true; }
   });
 });
