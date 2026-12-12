@@ -1,6 +1,6 @@
 /** Tests: Zustand im Spiel (P-22, Konzept docs/zustand-im-spiel.md) – eine Quelle für den Zustand zu Spielbeginn */
 import { describe, it, expect } from 'vitest';
-import { CONFIG, effectiveRating, readiness, simulateMatch, stateFactor } from '@ehm/core';
+import { CONFIG, autoMatchplan, coachGrid, effectiveRating, estimatedRating, lineupOptions, overall, readiness, simulateMatch, stateFactor } from '@ehm/core';
 import { world, input } from './helpers.ts';
 
 const S = CONFIG.STATE;
@@ -65,5 +65,67 @@ describe('Zustand zu Spielbeginn (P-22 Schritt 1)', () => {
       return sum;
     };
     expect(goals(95)).toBeLessThan(goals(5));
+  });
+});
+
+describe('Schätzung des Trainers (P-22 Schritt 2)', () => {
+  /** Spieler mit Nennwert 134 (Anzeige 13,4) und einem Zustand, der ihn um `dev` Stärkepunkte wegzieht */
+  const at = (dev: number) => {
+    const p = world.players.find((x) => x.position === 'C')!;
+    const base = 134;
+    // Bereitschaft so wählen, dass base × (stateFactor − 1) = dev × 10: nur über die Form (additiv, linear)
+    const s = (dev * 10) / base / (dev >= 0 ? S.FORM_UP : S.FORM_DOWN);
+    const form = S.REF_FORM.normal + s * (s >= 0 ? S.REF_FORM.top - S.REF_FORM.normal : S.REF_FORM.normal - S.REF_FORM.weak);
+    return { p: { ...p, condition: { ...p.condition, fitness: S.REF_FITNESS.normal, morale: S.REF_MORALE.normal, form } }, base };
+  };
+  const shown = (dev: number, grid: number) => { const { p, base } = at(dev); return Math.round(estimatedRating(p, grid, base)) / 10; };
+
+  it('gerundet wird die Abweichung: grobes Raster übersieht −0,2 und macht aus −0,3 eine −0,5; feines zeigt −0,3', () => {
+    expect(shown(-0.2, 0.5)).toBeCloseTo(13.4, 5);
+    expect(shown(-0.3, 0.5)).toBeCloseTo(12.9, 5);
+    expect(shown(-0.3, 0.1)).toBeCloseTo(13.1, 5);
+  });
+
+  it('die Schätzung hat nie das falsche Vorzeichen', () => {
+    for (const g of S.GRID_STEPS) for (let d = -1.2; d <= 1.2; d += 0.05) {
+      const { p, base } = at(d);
+      const est = estimatedRating(p, g, base) - base;
+      expect(est * d).toBeGreaterThanOrEqual(-1e-9);
+    }
+  });
+
+  it('Raster des Trainerteams: ohne Cheftrainer gröbste Stufe, bessere Trainer feiner', () => {
+    const c = world.clubs[0];
+    const staff = world.staff.map((s) => (s.contract?.clubId === c.id && (s.role === 'headCoach' || s.role === 'assistantCoach') ? { ...s, ratings: { ...s.ratings, tactics: 190, motivation: 190 } } : s));
+    expect(coachGrid({ staff }, c.id)).toBe(S.GRID_STEPS.at(-1));
+    const weakStaff = world.staff.map((s) => (s.contract?.clubId === c.id && (s.role === 'headCoach' || s.role === 'assistantCoach') ? { ...s, ratings: { ...s.ratings, tactics: 20, motivation: 20 } } : s));
+    expect(coachGrid({ staff: weakStaff }, c.id)).toBe(S.GRID_STEPS[0]);
+    expect(coachGrid({ staff: world.staff.filter((s) => !(s.contract?.clubId === c.id && s.role === 'headCoach')) }, c.id)).toBe(S.GRID_STEPS[0]);
+  });
+
+  it('grobes Raster stellt den leicht müden Spieler weiter auf, feines setzt ihn hinter den gleich starken frischen', () => {
+    const c = world.clubs[0];
+    const roster = world.players.filter((p) => p.contract?.clubId === c.id);
+    const opts = lineupOptions(world, c.id, roster);
+    const plan0 = autoMatchplan(roster, { ...opts, grid: S.GRID_STEPS.at(-1) });
+    // Mittelstürmer der ersten Reihe und bester Center von der Tribüne bzw. aus Reihe 4
+    const firstC = plan0.forwardLines[0][1];
+    const lastC = plan0.forwardLines[3][1];
+    const byId = new Map(roster.map((p) => [p.id, p]));
+    const nominal = overall(byId.get(firstC)!);
+    // Reihe-4-Center auf praktisch denselben Nennwert bringen (minimal schwächer, damit keine Gleichheit entscheidet), dann den Erstreihen-Center leicht müde machen
+    const same = (p: typeof roster[number], skater: typeof p.skater) => ({ ...p, skater });
+    const lc = byId.get(lastC)!, fc = byId.get(firstC)!;
+    const fresh = same({ ...lc, condition: { ...lc.condition, fitness: S.REF_FITNESS.normal, morale: S.REF_MORALE.normal, form: S.REF_FORM.normal } }, Object.fromEntries(Object.entries(fc.skater).map(([k, v]) => [k, v * 0.997])) as typeof fc.skater);
+    const tiredFit = S.REF_FITNESS.normal - 2;
+    const tired = { ...fc, condition: { ...fc.condition, fitness: tiredFit, morale: S.REF_MORALE.normal, form: S.REF_FORM.normal } };
+    // Abweichung des Müden in Stärkepunkten: klein (zwischen feinstem und gröbstem halben Raster)
+    const dev = (estimatedRating(tired, 0.0001) - nominal) / 10;
+    expect(dev).toBeLessThan(-S.GRID_STEPS.at(-1)! / 2);
+    expect(dev).toBeGreaterThan(-S.GRID_STEPS[0] / 2);
+    const r2 = roster.map((p) => (p.id === lastC ? fresh : p.id === firstC ? tired : p));
+    const rank = (grid: number) => { const pl = autoMatchplan(r2, { ...opts, grid }); return pl.forwardLines.findIndex((l) => l[1] === firstC) < pl.forwardLines.findIndex((l) => l[1] === lastC); };
+    expect(rank(S.GRID_STEPS[0])).toBe(true);
+    expect(rank(S.GRID_STEPS.at(-1)!)).toBe(false);
   });
 });

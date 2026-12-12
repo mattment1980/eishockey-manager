@@ -1,6 +1,6 @@
 import { DEFAULT_TACTICS, DEFAULT_SPECIAL_TEAMS, type Matchplan, type Player, type Position, type Tactics } from '@ehm/schema';
 import { defaultRules } from './coaching.ts';
-import { overall, offenseRating, defenseRating, weightedSkater, W, slotRating, effectiveRating } from '../base/index.ts';
+import { overall, offenseRating, defenseRating, weightedSkater, W, slotRating, effectiveRating, estimatedRating, p22On } from '../base/index.ts';
 import { LINEUP } from '../config/index.ts';
 import { checkDressed, type YoungSlots } from '../base/index.ts';
 
@@ -20,6 +20,8 @@ export interface LineupOptions {
    * Aufrufer bauen die Angaben über `lineupOptions` (lineupRules.ts).
    */
   slots?: { young: YoungSlots; season: number; noCount?: ReadonlySet<string> };
+  /** P-22: Raster des Trainerteams (`coachGrid`); fehlt es, gilt die gröbste Stufe. Aufrufer mit Verein füllen es über `lineupOptions`. */
+  grid?: number;
 }
 
 export type SlotLines = Record<'LW' | 'C' | 'RW' | 'LD' | 'RD', Player[]>;
@@ -31,9 +33,9 @@ const SLOT_KEYS = ['LW', 'C', 'RW', 'LD', 'RD'] as const;
  * Plätze senkt. `resort`: Reihen danach neu nach Stärke ordnen (KI); ohne bleibt jeder auf seinem Platz (Aufstellung des Managers).
  * Ändert `lines` an Ort und Stelle; liefert die Zahl der Pflichtplätze, die danach noch fehlen.
  */
-export function repairYoung(lines: SlotLines, bench: Player[], shares: { f: number[]; d: number[] }, missing: (skaters: Player[]) => number, resort: boolean): number {
+export function repairYoung(lines: SlotLines, bench: Player[], shares: { f: number[]; d: number[] }, missing: (skaters: Player[]) => number, resort: boolean, grid?: number): number {
   const all = () => SLOT_KEYS.flatMap((k) => lines[k]);
-  const rate = (p: Player, slot: Position) => slotRating(p, slot) * conditionPick(p);
+  const rate = (p: Player, slot: Position) => pickRating(p, slot, grid);
   const shareOf = (slot: Position, i: number) => ((slot === 'LD' || slot === 'RD' ? shares.d : shares.f)[i] ?? 0);
   const value = (arr: Player[], slot: Position) => arr.reduce((t, p, i) => t + rate(p, slot) * shareOf(slot, i), 0);
   const pool = bench.filter((p) => p.position !== 'G');
@@ -71,16 +73,24 @@ export const D_SLOTS = ['LD', 'RD'] as const satisfies readonly Position[];
 
 export const isImport = (p: Player, countryCode: string) => !p.nationalities.includes(countryCode);
 
-/** Zustand vor dem Spiel als Faktor für die Auswahl (Fitness, Form, Moral; abgeschwächt über LINEUP.CONDITION_WEIGHT) */
-export const conditionPick = (p: Player): number => 1 + (effectiveRating(p, 1) - 1) * LINEUP.CONDITION_WEIGHT;
+/** Zustand vor dem Spiel als Faktor für die Auswahl, nur noch mit P-22 aus (abgeschwächt über LINEUP.CONDITION_WEIGHT) */
+const conditionPick = (p: Player): number => 1 + (effectiveRating(p, 1) - 1) * LINEUP.CONDITION_WEIGHT;
 
 /**
- * Auswahlwert eines Spielers für einen Platz (S-20): Stärke dort (mit Positionsabzug) × Zustand;
+ * Stärke auf dem Platz mit dem Zustand vor dem Spiel, wie das Trainerteam ihn schätzt (P-22, `estimatedRating` mit seinem Raster):
+ * gleich für KI und Manager, ohne Vorausschau auf den Spielverlauf. Mit P-22 aus: alter Faktor `conditionPick`.
+ */
+function pickRating(p: Player, slot: Position, grid?: number): number {
+  return p22On() ? estimatedRating(p, grid, slotRating(p, slot)) : slotRating(p, slot) * conditionPick(p);
+}
+
+/**
+ * Auswahlwert eines Spielers für einen Platz (S-20): Stärke dort (mit Positionsabzug) und geschätzter Zustand;
  * Spieler mit dieser Stammposition bekommen den Vorsprung LINEUP.OFF_POSITION_MARGIN – eine fremde Position
  * lohnt sich also nur, wenn der Spieler dort deutlich besser ist.
  */
-export function slotPick(p: Player, slot: Position): number {
-  return slotRating(p, slot) * conditionPick(p) + (p.position === slot ? LINEUP.OFF_POSITION_MARGIN : 0);
+export function slotPick(p: Player, slot: Position, grid?: number): number {
+  return pickRating(p, slot, grid) + (p.position === slot ? LINEUP.OFF_POSITION_MARGIN : 0);
 }
 
 /**
@@ -101,7 +111,7 @@ export function autoMatchplan(players: Player[], opts: LineupOptions): Matchplan
     const slots = Object.keys(need) as Position[];
     for (const s of slots) out[s] = [];
     const yb = (p: Player) => (opts.young && p.birthDate > opts.young.born ? opts.young.bonus : 0);
-    const pairs = pool.flatMap((p) => slots.map((slot) => ({ p, slot, v: slotPick(p, slot) + yb(p) })))
+    const pairs = pool.flatMap((p) => slots.map((slot) => ({ p, slot, v: slotPick(p, slot, opts.grid) + yb(p) })))
       .sort((a, b) => b.v - a.v || (a.p.id < b.p.id ? -1 : 1));
     for (const { p, slot } of pairs) {
       if (out[slot].length >= need[slot]! || !canUse(p)) continue;
@@ -111,10 +121,10 @@ export function autoMatchplan(players: Player[], opts: LineupOptions): Matchplan
     // Notfall: fehlende Plätze mit beliebigen freien Spielern auffüllen (ohne Ausländerlimit zu brechen)
     for (const slot of slots) {
       const rest = players.filter((p) => (slot === 'G') === (p.position === 'G') && canUse(p))
-        .sort((a, b) => slotRating(b, slot) * conditionPick(b) - slotRating(a, slot) * conditionPick(a));
+        .sort((a, b) => pickRating(b, slot, opts.grid) - pickRating(a, slot, opts.grid));
       for (const p of rest) { if (out[slot].length >= need[slot]!) break; if (canUse(p)) { use(p); out[slot].push(p); } }
       // Reihen 1–4 nach Stärke auf dem Platz (mit Zustand)
-      out[slot].sort((a, b) => slotRating(b, slot) * conditionPick(b) - slotRating(a, slot) * conditionPick(a));
+      out[slot].sort((a, b) => pickRating(b, slot, opts.grid) - pickRating(a, slot, opts.grid));
     }
     return out;
   };
@@ -133,7 +143,7 @@ export function autoMatchplan(players: Player[], opts: LineupOptions): Matchplan
     const rules = { importSlotsGame: opts.importSlotsGame, young: sl.young };
     const ctx = { season: sl.season, nation: opts.countryCode, noCount: sl.noCount };
     const bench = players.filter((p) => !used.has(p.id) && !isImport(p, opts.countryCode));
-    repairYoung({ LW: lw, C: centers, RW: rw, LD: ld, RD: rd }, bench, { f: [0.34, 0.3, 0.22, 0.14], d: [0.4, 0.34, 0.26] }, (sk) => checkDressed(sk, [], rules, ctx).missing, true);
+    repairYoung({ LW: lw, C: centers, RW: rw, LD: ld, RD: rd }, bench, { f: [0.34, 0.3, 0.22, 0.14], d: [0.4, 0.34, 0.26] }, (sk) => checkDressed(sk, [], rules, ctx).missing, true, opts.grid);
   }
 
   const forwards = [...centers, ...lw, ...rw];

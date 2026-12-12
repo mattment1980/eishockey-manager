@@ -1,7 +1,7 @@
 import type { Player, Position, SkaterAttribute, GoalieAttribute } from '@ehm/schema';
 import { C } from '../config/engine.ts';
 import { isDefensePos } from './positions.ts';
-import { p22On, stateFactor } from './playerState.ts';
+import { coarsestGrid, p22On, stateFactor } from './playerState.ts';
 
 type Weights<K extends string> = Partial<Record<K, number>>;
 
@@ -113,6 +113,20 @@ export function effectiveRating(p: Player, base: number = overall(p)): number {
   const fit = fitnessFactor(p.condition.fitness);
   if (p.position === 'G') return base * fit * goalieFormFactor(p.condition.form);
   return base * fit * (1 + capMod(formMoraleMod(p.condition)));
+}
+
+/**
+ * Geschätzte aktuelle Stärke (Konzept E7): Nennwert genau, die Abweichung durch den Zustand auf das Raster des Trainerteams gerundet
+ * (`coachGrid`, Stärkepunkte der Anzeige 1–20). Gerundet wird nur die Abweichung, nie die Gesamtzahl – das Vorzeichen bleibt.
+ * Kein Zufall. Grundlage von Aufstellung und Anzeige „aktuell“; Engine und Würfeltabelle rechnen mit dem echten Zustand.
+ * Mit P-22 aus: genau `effectiveRating`.
+ */
+export function estimatedRating(p: Player, grid: number = coarsestGrid(), base: number = overall(p)): number {
+  const eff = effectiveRating(p, base);
+  if (!p22On()) return eff;
+  const dev = (eff - base) / 10;
+  const steps = Math.round(Math.abs(dev) / grid);
+  return base + Math.sign(dev) * steps * grid * 10;
 }
 
 /** Talent (Obergrenze der Entwicklung) in Sternen 0,5–5 */

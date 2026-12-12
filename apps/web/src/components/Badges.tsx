@@ -1,6 +1,7 @@
 import type { Player, World } from '@ehm/schema';
-import { overall, effectiveRating, toDisplay1, CATEGORY, type PlayerView, youngClass, dropsOutNext, homeNation, rulesOf } from '@ehm/core';
+import { overall, estimatedRating, coachGrid, toDisplay1, CATEGORY, type PlayerView, youngClass, dropsOutNext, homeNation, rulesOf } from '@ehm/core';
 import { fmt1 } from '../format.ts';
+import { useStore } from '../store.tsx';
 
 /** Gesamtstärke nach Scouting-Kenntnis */
 export function OverallBadge({ v }: { v: PlayerView }) {
@@ -26,14 +27,15 @@ export function RatingBadge({ p, base }: { p: Player; base?: number }) {
   return <span className="rating" data-tip="Grundstärke auf der Position (1–20, ohne Form, Moral und Fitness)">{fmt1(toDisplay1(b))}</span>;
 }
 
-/** Aktuelle Stärke (Fitness, Form, Moral) mit Pfeil gegenüber dem Grundwert */
+/** Aktuelle Stärke (Fitness, Form, Moral) mit Pfeil gegenüber dem Grundwert – so, wie das eigene Trainerteam sie einschätzt (P-22) */
 export function EffectiveBadge({ p, base }: { p: Player; base?: number }) {
+  const { world, club } = useStore();
   const b = base ?? overall(p);
-  const eff = toDisplay1(effectiveRating(p, b));
+  const eff = toDisplay1(estimatedRating(p, club ? coachGrid(world, club.id) : undefined, b));
   const diff = Math.round((eff - toDisplay1(b)) * 10) / 10;
   const cls = diff >= 0.2 ? 'up' : diff <= -0.2 ? 'down' : '';
   return (
-    <span className={`rating eff ${cls}`} data-tip={`Aktuelle Stärke ${fmt1(eff)} – Grundwert ${fmt1(toDisplay1(b))}, angepasst um Fitness ${Math.round(p.condition.fitness)} %, Form ${Math.round(p.condition.form)} und Moral ${Math.round(p.condition.morale)}. Das bringt der Spieler zu Spielbeginn aufs Eis.`}>
+    <span className={`rating eff ${cls}`} data-tip={`Aktuelle Stärke ${fmt1(eff)} – Grundwert ${fmt1(toDisplay1(b))}, eingeschätzt vom Trainerteam nach Fitness ${Math.round(p.condition.fitness)} %, Form ${Math.round(p.condition.form)} und Moral ${Math.round(p.condition.morale)}. Ein besseres Trainerteam schätzt genauer.`}>
       {fmt1(eff)}{cls === 'up' ? '▲' : cls === 'down' ? '▼' : ''}
     </span>
   );

@@ -51,4 +51,15 @@ export const STATE = {
   /** Zu-/Abschlag auf die Torhüterwerte bei Form-Skala ±1 (führt); Spanne 0–0,06 */
   G_FORM_UP: 0.02,
   G_FORM_DOWN: 0.02,
+
+  /**
+   * Schätzung des Trainerteams (Konzept E7): Die Abweichung vom Nennwert durch den Zustand wird auf ein Raster in Stärkepunkten
+   * gerundet. Qualität = Schnitt aus Taktik und Motivation, Cheftrainer GRID_HEAD_SHARE, Co-Trainer der Rest (fehlt er, zählt sein Teil 0);
+   * ohne Cheftrainer die gröbste Stufe. GRID_STEPS: Raster je Stufe (grob → fein); GRID_FROM: Qualität (Skala 1–200), ab der Stufe 2, 3, 4 gilt.
+   * Grenzen nach den Vierteln über alle Ligen einer Startwelt (Liga 1 ≈ 100–130, Liga 2 ≈ 65–100, Liga 3 ≈ 40–80; Matthias 12.12.2026, Variante A).
+   */
+  GRID_STEPS: [0.5, 0.3, 0.2, 0.1],
+  GRID_FROM: [65, 80, 105],
+  /** Anteil des Cheftrainers an der Qualität des Trainerteams; Spanne 0,5–1 */
+  GRID_HEAD_SHARE: 2 / 3,
 };

@@ -4,7 +4,7 @@ import { amplified, roomAmp } from '../base/index.ts';
 import { compOf, rulesOf } from '../base/index.ts';
 import type { MatchResult } from '../base/index.ts';
 import { addDays, daysBetween, hash01, formatDate } from '../base/index.ts';
-import { overall, ageOn } from '../base/index.ts';
+import { overall, ageOn, coachGrid } from '../base/index.ts';
 import { autoMatchplan, sanitizePlan, slotPick, isImport, F_SLOTS, D_SLOTS } from '../lineup/index.ts';
 import { checkPlan, type CheckContext, type CheckRules } from '../base/index.ts';
 import { coverCheck, slotsOption, youngOption } from '../lineup/index.ts';
@@ -185,7 +185,7 @@ export function healInjuries(world: World, date: string): World {
  * Aufstellung ohne nicht einsetzbare Spieler: Ausfälle werden durch den besten freien Spieler
  * derselben Gruppe ersetzt (Sturm, Verteidigung, Tor). Gibt den Plan und die Wechsel zurück.
  */
-export function coverPlan(plan: Matchplan, roster: Player[], date: string, rule?: { rules: CheckRules; ctx: CheckContext }): { plan: Matchplan; swaps: { out: string; in: string }[] } {
+export function coverPlan(plan: Matchplan, roster: Player[], date: string, rule?: { rules: CheckRules; ctx: CheckContext }, grid?: number): { plan: Matchplan; swaps: { out: string; in: string }[] } {
   const byId = new Map(roster.map((p) => [p.id, p]));
   const dressed = new Set([...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies]);
   const missing = [...dressed].filter((id) => { const p = byId.get(id); return !p || !isAvailable(p, date); });
@@ -199,7 +199,7 @@ export function coverPlan(plan: Matchplan, roster: Player[], date: string, rule?
     for (const l of plan.defensePairs) { const k = l.indexOf(id); if (k >= 0) return D_SLOTS[k]; }
     return 'G';
   };
-  const best = (list: Player[], slot: Position) => list.reduce<Player | undefined>((b, x) => (!b || slotPick(x, slot) > slotPick(b, slot) ? x : b), undefined);
+  const best = (list: Player[], slot: Position) => list.reduce<Player | undefined>((b, x) => (!b || slotPick(x, slot, grid) > slotPick(b, slot, grid) ? x : b), undefined);
   const next: Matchplan = structuredClone(plan);
   const swaps: { out: string; in: string }[] = [];
   const replace = (outId: string, inId: string) => {
@@ -264,18 +264,18 @@ export function coverInjuries(world: World, date: string, opts: { human?: boolea
           const plan = autoMatchplan(avail, {
             countryCode: 'DE', importSlotsGame: rulesOf(world, c.id).importSlotsGame, tactics: c.matchplan.tactics,
             keep: { specialTeams: c.matchplan.specialTeams, matchups: c.matchplan.matchups, rules: c.matchplan.rules, captain: c.matchplan.captain },
-            young: youngOption(world, c), slots: slotsOption(world, c.id, roster),
+            young: youngOption(world, c), slots: slotsOption(world, c.id, roster), grid: coachGrid(world, c.id),
           });
           return { ...c, matchplan: plan };
         } catch {
-          return { ...c, matchplan: coverPlan(c.matchplan, roster, date, coverCheck(world, c.id, roster)).plan };
+          return { ...c, matchplan: coverPlan(c.matchplan, roster, date, coverCheck(world, c.id, roster), coachGrid(world, c.id)).plan };
         }
       }
       return c;
     }
     // Manager: nur als Rückfall (z. B. Simulation ohne Oberfläche) – sonst fragt die Oberfläche vorher (S-12)
     if (opts.human === false) return c;
-    const { plan, swaps } = coverPlan(c.matchplan, roster, date, coverCheck(world, c.id, roster));
+    const { plan, swaps } = coverPlan(c.matchplan, roster, date, coverCheck(world, c.id, roster), coachGrid(world, c.id));
     if (!swaps.length) return c;
     const byId = new Map(roster.map((p) => [p.id, p]));
     for (const s of swaps) {
@@ -344,7 +344,7 @@ export function lineupStuck(world: World, clubId: string, date = world.prepared 
   const club = clubOf(world, clubId);
   if (!club?.matchplan) return [];
   const roster = squadOf(world, clubId);
-  const { plan } = coverPlan(club.matchplan, roster, date, coverCheck(world, clubId, roster));
+  const { plan } = coverPlan(club.matchplan, roster, date, coverCheck(world, clubId, roster), coachGrid(world, clubId));
   const byId = new Map(roster.map((p) => [p.id, p]));
   return [...new Set([...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies])].filter((id) => { const p = byId.get(id); return !!p && !isAvailable(p, date); });
 }
@@ -354,7 +354,7 @@ export function coverLineup(world: World, clubId: string, date = world.prepared 
   const club = clubOf(world, clubId);
   if (!club?.matchplan) return world;
   const roster = squadOf(world, clubId);
-  const { plan, swaps } = coverPlan(club.matchplan, roster, date, coverCheck(world, clubId, roster));
+  const { plan, swaps } = coverPlan(club.matchplan, roster, date, coverCheck(world, clubId, roster), coachGrid(world, clubId));
   if (!swaps.length) return world;
   const byId = new Map(roster.map((p) => [p.id, p]));
   const news = swaps.map((x) => {

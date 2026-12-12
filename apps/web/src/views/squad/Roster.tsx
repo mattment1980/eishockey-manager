@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useSubPage } from '../../guide.tsx';
 import type { Player } from '@ehm/schema';
-import { overall, toDisplay, ageOn, offenseRating, defenseRating, perkCost, effectiveRating, talentStars, ovrChange, devFactors, ROLE_LABEL, compOf, rulesOf, firstTalkUntil, formatDate } from '@ehm/core';
+import { overall, toDisplay, ageOn, offenseRating, defenseRating, perkCost, estimatedRating, coachGrid, talentStars, ovrChange, devFactors, ROLE_LABEL, compOf, rulesOf, firstTalkUntil, formatDate } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { PlayerName, useUi } from '../../ui.tsx';
 import { RatingBadge, EffectiveBadge, FitnessBar, YoungTag } from '../../components/Badges.tsx';
@@ -65,6 +65,7 @@ function skillList(p: Player): { label: string; value: number }[] {
 
 function RosterList() {
   const { players, roster, world, club, clubById } = useStore();
+  const grid = club ? coachGrid(world, club.id) : undefined;
   const away = roster.filter((p) => p.loan);
   const { openPlayer } = useUi();
   const setSel = (p: Player) => openPlayer(p.id);
@@ -82,7 +83,7 @@ function RosterList() {
     return add(add(z, r), q);
   };
   const key = (p: Player) => {
-    if (sort === 'current') return effectiveRating(p);
+    if (sort === 'current') return estimatedRating(p, grid);
     if (sort === 'dev') return ovrChange(p) ?? 0;
     if (sort === 'age') return -ageOn(p.birthDate, world.date);
     if (sort === 'salary') return p.contract?.salary ?? 0;

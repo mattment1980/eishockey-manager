@@ -28,12 +28,12 @@ export { humanClub, humanClubIds, isHuman } from './managers.ts';
 export { PERK_COST, PERK_LABEL, PROMISE_LABEL, ROLE_LABEL, contractCost, group, isImportDE, perkCost, roleIdx } from './marketLabels.ts';
 export { NEWS_MAX, addNews, myNews } from './news.ts';
 export { chancePositive, expectedPositive } from './normal.ts';
-export { type StateInput, p22On, readiness, stateFactor } from './playerState.ts';
+export { type StateInput, coachGrid, coarsestGrid, p22On, readiness, stateFactor } from './playerState.ts';
 export { profileGoalie, profileSkater } from './playerTypes.ts';
 export { MIN_STAFF_ROLES, policyOf } from './policy.ts';
 export { type PosGroup, groupOf, isDefensePos, isDefenseman, isForwardPos, posGroup, rolePromiseFor } from './positions.ts';
 export {
-  W, ageOn, defenseRating, effectiveRating, fitnessFactor, offenseRating, overall, positionFit, slotFit, slotRating,
+  W, ageOn, defenseRating, effectiveRating, estimatedRating, fitnessFactor, offenseRating, overall, positionFit, slotFit, slotRating,
   talentStars, toDisplay, toDisplay1, weightedSkater,
 } from './ratings.ts';
 export { Rng, clamp } from './rng.ts';

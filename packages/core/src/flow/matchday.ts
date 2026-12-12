@@ -48,7 +48,7 @@ import { ensureJerseyNumbers } from '../base/index.ts';
 import { haltCount } from './decisions.ts';
 import { THREE_STARS } from '../config/season.ts';
 import { EMPTY_SUMMER } from '../base/index.ts';
-import { isAvailable } from '../base/index.ts';
+import { coachGrid, isAvailable } from '../base/index.ts';
 import { runWeekEvents, planAiTermine, resolvePending, updateMoods } from './eventWeek.ts';
 
 /**
@@ -77,7 +77,7 @@ export function planFor(world: World, club: Club, fixture: Fixture): Matchplan {
 export function shortageFor(world: World, clubId: string, fixture: Fixture) {
   const c = clubOf(world, clubId)!;
   const roster = squadOf(world, c.id);
-  const plan = coverPlan(planFor(world, c, fixture), roster, fixture.date, coverCheck(world, c.id, roster)).plan;
+  const plan = coverPlan(planFor(world, c, fixture), roster, fixture.date, coverCheck(world, c.id, roster), coachGrid(world, c.id)).plan;
   return applyShortage(plan, roster, c, fixture, world.players.find((p) => p.position !== 'G'), shortageYouth(world, c, fixture.date), tempStrength(world, c));
 }
 
@@ -96,7 +96,7 @@ export function youngRuleFor(world: World, clubId: string, fixture: Fixture, sho
   const noCount = short.temps.length ? new Set([...(ctx.noCount ?? []), ...short.temps.map((p) => p.id)]) : ctx.noCount;
   // 1i: Auffüllen nur über der Lizenzschwelle
   const fill = rules.young && !belowYouthLicence(world, c) ? fillStrength(world, c) : null;
-  return applyYoungRule(short.plan, [...roster, ...short.temps], c, fixture, rules, { ...ctx, noCount }, fill, world.players.find((p) => p.position !== 'G'));
+  return applyYoungRule(short.plan, [...roster, ...short.temps], c, fixture, rules, { ...ctx, noCount }, fill, world.players.find((p) => p.position !== 'G'), coachGrid(world, c.id));
 }
 
 /** S-27: einsatzfähige U20-Spieler eines Manager-Vereins für die Personalnot, beste zuerst (KI-Vereine: keine, dort Platzhalter) */
@@ -114,7 +114,7 @@ export function matchInputFor(world: World, fixture: Fixture, homeEdge?: number)
     if (c.controller.type === 'ai' && !(plan.rules ?? []).length) plan = { ...plan, rules: defaultRules() };
     const roster = squadOf(world, c.id);
     // Verletzte ersetzen, angeschlagene Spieler mit Abzug
-    plan = coverPlan(plan, roster, fixture.date, coverCheck(world, c.id, roster)).plan;
+    plan = coverPlan(plan, roster, fixture.date, coverCheck(world, c.id, roster), coachGrid(world, c.id)).plan;
     // Personalnot (S-16): drei Sturmreihen, dann Nachwuchs-Platzhalter (nur für dieses Spiel)
     const short = applyShortage(plan, roster, c, fixture, world.players.find((p) => p.position !== 'G'), shortageYouth(world, c, fixture.date), tempStrength(world, c));
     plan = short.plan;

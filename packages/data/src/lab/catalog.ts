@@ -115,4 +115,8 @@ export const LAB_PARAMS: LabParam[] = [
   P('Zustand im Spiel (P-22)', 'STATE.G_READY_DOWN', 'Torhüter: Bereitschaft nach unten', 0, 0.05, 0.002, 'P-22: Abschlag auf die Torhüterwerte bei Bereitschaft schwach'),
   P('Zustand im Spiel (P-22)', 'STATE.G_FORM_UP', 'Torhüter: Form nach oben', 0, 0.06, 0.002, 'P-22: Zuschlag auf die Torhüterwerte bei Form top (Form führt)'),
   P('Zustand im Spiel (P-22)', 'STATE.G_FORM_DOWN', 'Torhüter: Form nach unten', 0, 0.06, 0.002, 'P-22: Abschlag auf die Torhüterwerte bei Form schwach'),
+  P('Zustand im Spiel (P-22)', 'STATE.GRID_FROM.0', 'Trainerraster 0,3 ab Qualität', 40, 100, 5, 'P-22: Trainerteam (Taktik und Motivation) ab dieser Qualität schätzt den Zustand auf 0,3 Stärkepunkte genau (darunter 0,5)'),
+  P('Zustand im Spiel (P-22)', 'STATE.GRID_FROM.1', 'Trainerraster 0,2 ab Qualität', 60, 120, 5, 'P-22: ab dieser Qualität auf 0,2 Stärkepunkte genau'),
+  P('Zustand im Spiel (P-22)', 'STATE.GRID_FROM.2', 'Trainerraster 0,1 ab Qualität', 80, 150, 5, 'P-22: ab dieser Qualität auf 0,1 Stärkepunkte genau'),
+  P('Zustand im Spiel (P-22)', 'STATE.GRID_HEAD_SHARE', 'Trainerraster: Anteil Cheftrainer', 0.5, 1, 0.05, 'P-22: Anteil des Cheftrainers an der Qualität des Trainerteams (Rest: Co-Trainer)'),
 ];

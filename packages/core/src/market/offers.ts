@@ -10,7 +10,7 @@ import { coverCheck, slotsOption, youngOption } from '../lineup/index.ts';
 import { isHuman, humanClubIds } from '../base/index.ts';
 import { NEWS_MAX } from '../base/index.ts';
 import { YOUNG } from '../config/young.ts';
-import { overall, toDisplay } from '../base/index.ts';
+import { coachGrid, overall, toDisplay } from '../base/index.ts';
 import { makeContract } from '@ehm/schema';
 import type { Market, News, Offer, Player, Terms, World } from '@ehm/schema';
 import { isImportDE } from '../base/index.ts';
@@ -298,11 +298,11 @@ export function refreshLineup(world: World, clubId: string): World {
   // Manager: gespeicherte Aufstellung behalten, nur Abgänge ersetzen (S-12) – kein stiller Neuaufbau
   if (isHuman(club) && plan) {
     try {
-      return updateClub(world, clubId, (c) => ({ ...c, matchplan: coverPlan(plan, roster, world.date, coverCheck(world, clubId, roster)).plan }));
+      return updateClub(world, clubId, (c) => ({ ...c, matchplan: coverPlan(plan, roster, world.date, coverCheck(world, clubId, roster), coachGrid(world, clubId)).plan }));
     } catch { /* unten neu aufbauen */ }
   }
   try {
-    const next = autoMatchplan(roster, { countryCode: 'DE', importSlotsGame: rulesOf(world, clubId).importSlotsGame, tactics: plan?.tactics, keep: plan ? { specialTeams: plan.specialTeams, matchups: plan.matchups, rules: plan.rules, captain: plan.captain && ids.has(plan.captain) ? plan.captain : null } : undefined, young: youngOption(world, club), slots: slotsOption(world, clubId, roster) });
+    const next = autoMatchplan(roster, { countryCode: 'DE', importSlotsGame: rulesOf(world, clubId).importSlotsGame, tactics: plan?.tactics, keep: plan ? { specialTeams: plan.specialTeams, matchups: plan.matchups, rules: plan.rules, captain: plan.captain && ids.has(plan.captain) ? plan.captain : null } : undefined, young: youngOption(world, club), slots: slotsOption(world, clubId, roster), grid: coachGrid(world, clubId) });
     return updateClub(world, clubId, (c) => ({ ...c, matchplan: next }));
   } catch {
     return world;

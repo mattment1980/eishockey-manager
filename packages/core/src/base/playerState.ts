@@ -2,7 +2,9 @@
  * Zustand eines Spielers zu Spielbeginn: eine Quelle für Engine, Aufstellung, Anzeige und Würfeltabelle (P-22, Konzept E3/E6).
  * Bereitschaft (Fitness und Moral, schwächstes Glied) und Gelingen (Form) ergeben einen Faktor auf die Spielwerte.
  */
+import type { World } from '@ehm/schema';
 import { P22, STATE } from '../config/playerState.ts';
+import { staffOfClub } from './update.ts';
 
 /** Werte, aus denen der Zustand entsteht (Fitness 0–100, Form 0–100, Moral 0–100) */
 export interface StateInput { fitness: number; form: number; morale: number }
@@ -35,3 +37,22 @@ export function stateMod(c: StateInput, goalie = false): number {
 
 /** Faktor auf die Spielwerte (1 = normaler Zustand) */
 export const stateFactor = (c: StateInput, goalie = false): number => 1 + stateMod(c, goalie);
+
+/**
+ * Raster des Trainerteams eines Vereins in Stärkepunkten (Konzept E7): je besser Cheftrainer und Co-Trainer in Taktik und Motivation,
+ * desto feiner schätzen sie, wie weit der Zustand einen Spieler vom Nennwert wegzieht. Ohne Cheftrainer die gröbste Stufe.
+ */
+export function coachGrid(world: Pick<World, 'staff'>, clubId: string): number {
+  const staff = staffOfClub(world, clubId);
+  const head = staff.find((s) => s.role === 'headCoach');
+  if (!head) return STATE.GRID_STEPS[0];
+  const co = staff.find((s) => s.role === 'assistantCoach');
+  const q = (s?: typeof head) => (s ? (s.ratings.tactics + s.ratings.motivation) / 2 : 0);
+  const quality = STATE.GRID_HEAD_SHARE * q(head) + (1 - STATE.GRID_HEAD_SHARE) * q(co);
+  let stage = 0;
+  STATE.GRID_FROM.forEach((from, i) => { if (quality >= from) stage = i + 1; });
+  return STATE.GRID_STEPS[stage];
+}
+
+/** Gröbstes Raster: für Aufstellungen ohne Verein (Weltaufbau, Prüfskripte) */
+export const coarsestGrid = (): number => STATE.GRID_STEPS[0];
