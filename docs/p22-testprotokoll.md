@@ -94,5 +94,5 @@ Frage: Hält das Modell über ganze Saisons?
 ## 6 Offene Punkte für die Abstimmung
 
 - Sollwerte in Abschnitt 3 bestätigen oder ändern.
-- Zahl der Kerne am Laptop und gewünschte Höchstdauer je Lauf.
+- Gewünschte Höchstdauer je Lauf. Geklärt (12.12.2026): Der Laptop hat 8 Kerne / 16 Threads; die Läufe starten direkt unter Windows über `_simlab.bat` und nutzen mit `--kerne 8` alle acht (bei knappem Arbeitsspeicher 6). Die Linux-VM des Laptops hat nur 4 Kerne und bricht nach 180 s ab, sie dient nur zur Vorbereitung.
 - Ob Lauf 2 gleich mit Liga-Kennzahlen an einer Teilmenge der Einstellungen laufen soll (früher Hinweis auf die Torflut, kostet etwa 15 Minuten mehr).
