@@ -20,9 +20,8 @@ import { updateClub, clubOf, playClubId, squadOf, contractedTo } from '../../bas
 import { fmtNum } from '../../base/index.ts';
 import { MAGAZINE_BLOCKS, COLUMNISTS, COLUMN_NAMES, PORTRAITS } from '../../content/magazine/index.ts';
 import { monthFacts, nextGames, gradesBetween, expectedPpg, streaksOf, clubGames, pointsFor, type Facts, type TeamMonth, type PlayerMonth } from './facts.ts';
-import { Writer, de, type Vars, type Ctx } from './text.ts';
+import { Writer, de, type MagazineVars, type Ctx } from './text.ts';
 
-export { placeholders, condOk, fill as fillMagazine } from './text.ts';
 
 const MONTH_NAME = (month: string) => formatMonth(month).split(' ')[0];
 const lastDayOf = (month: string) => addDays(`${nextMonth(month)}-01`, -1);
@@ -126,7 +125,7 @@ export function buildIssue(world: World, clubId: string, mag: ClubMagazine, win:
   const final = win.kind !== 'month';
   const monthNo = Number(win.month.slice(5));
   const base: Ctx = { month: monthNo, late: monthNo <= 4, early: monthNo === 9 || monthNo === 10, playoffs: final, first: no === 1, n: facts.n };
-  const common: Vars = { liga: league.name, monat: MONTH_NAME(win.month), saison: `${facts.comp.year}/${String(facts.comp.year + 1).slice(2)}` };
+  const common: MagazineVars = { liga: league.name, monat: MONTH_NAME(win.month), saison: `${facts.comp.year}/${String(facts.comp.year + 1).slice(2)}` };
 
   // Leitartikel
   const stories = findStories(world, club, facts, final);
@@ -184,9 +183,9 @@ const COVER: Record<string, string> = {
 
 // ---------------------------------------------------------------- Geschichten des Monats
 
-interface Story { kind: string; weight: number; team?: string; player?: string; vars: Vars; ctx: Ctx }
+interface Story { kind: string; weight: number; team?: string; player?: string; vars: MagazineVars; ctx: Ctx }
 
-function teamVars(c: Club | undefined, t?: TeamMonth): Vars {
+function teamVars(c: Club | undefined, t?: TeamMonth): MagazineVars {
   if (!c) return {};
   return { team: c.city, teamVoll: c.name, platz: t?.place, punkte: t?.tablePts, spiele: t?.gp, siege: t ? t.w + t.otw : undefined, niederlagen: t ? t.l + t.otl : undefined };
 }
@@ -199,7 +198,7 @@ function findStories(world: World, own: Club, f: Facts, final: boolean): Story[]
   const tm = (id: string) => f.teams.get(id)!;
   const leader = f.table[0]?.clubId, second = f.table[1]?.clubId, third = f.table[2]?.clubId;
   const gap = leader && second ? tm(leader).tablePts - tm(second).tablePts : 0;
-  const mk = (kind: string, weight: number, team: string | undefined, vars: Vars, ctx: Ctx = {}, player?: string): Story => {
+  const mk = (kind: string, weight: number, team: string | undefined, vars: MagazineVars, ctx: Ctx = {}, player?: string): Story => {
     const t = team ? tm(team) : undefined;
     return {
       kind, weight, team, player, vars: { ...teamVars(team ? clubs.get(team) : undefined, t), ...vars },
@@ -330,7 +329,7 @@ export function columnTone(world: World, club: Club, f: Facts): { tone: number; 
   return { tone, ppg4, games4: recent.length, trend, avg4 };
 }
 
-function buildColumn(world: World, club: Club, f: Facts, w: Writer, common: Vars, base: Ctx, ids: Set<string>): MagazineIssue['column'] {
+function buildColumn(world: World, club: Club, f: Facts, w: Writer, common: MagazineVars, base: Ctx, ids: Set<string>): MagazineIssue['column'] {
   const who = columnistOf(world, club.id);
   const { tone, games4, trend } = columnTone(world, club, f);
   const t = f.teams.get(club.id)!;
@@ -343,7 +342,7 @@ function buildColumn(world: World, club: Club, f: Facts, w: Writer, common: Vars
   const flop = [...graded].filter((x) => x.n >= 3 && x.p.id !== star?.p.id).sort((a, b) => b.avg - a.avg)[0];
   const next = nextGames(world, club, f.to, 3);
   const weak = weakSpot(f, club.id);
-  const v: Vars = {
+  const v: MagazineVars = {
     ...common, team: club.city, teamVoll: club.name, platz: t.place, punkte: t.tablePts,
     spiele4: games4, siege4: rec[0] + rec[1], niederlagen4: rec[2] + rec[3],
     star: star ? name(star.p) : undefined, starNach: star?.p.lastName, starNote: star ? de(star.avg, 2) : undefined,
@@ -403,14 +402,14 @@ function weakSpot(f: Facts, clubId: string): { area: string; value: string } {
 
 // ---------------------------------------------------------------- Team des Monats
 
-function teamOfMonth(f: Facts, w: Writer, common: Vars, base: Ctx, clubs: Map<string, Club>, players: Map<string, Player>): MagazineStar[] {
+function teamOfMonth(f: Facts, w: Writer, common: MagazineVars, base: Ctx, clubs: Map<string, Club>, players: Map<string, Player>): MagazineStar[] {
   const eligible = f.players.filter((p) => p.gn >= M.TEAM_MIN_GAMES && p.avg != null && players.has(p.id) && clubs.has(p.clubId));
   const best = (pos: 'G' | 'D' | 'F', k: number) => eligible.filter((p) => p.pos === pos).sort((a, b) => a.avg! - b.avg! || b.g + b.a - (a.g + a.a) || b.gn - a.gn).slice(0, k);
   const out: MagazineStar[] = [];
   for (const p of [...best('G', 1), ...best('D', 2), ...best('F', 3)]) {
     const pl = players.get(p.id)!;
     const c = clubs.get(p.clubId)!;
-    const v: Vars = { ...common, spieler: name(pl), spielerNach: pl.lastName, team: c.city, tore: p.g, vorlagen: p.a, scorer: p.g + p.a, note: de(p.avg!, 2), einsaetze: p.gn, pm: p.pm > 0 ? `+${p.pm}` : String(p.pm), fq: p.sv != null ? de(p.sv * 100) : undefined, gsax: de(p.gsax), zunull: p.so || undefined };
+    const v: MagazineVars = { ...common, spieler: name(pl), spielerNach: pl.lastName, team: c.city, tore: p.g, vorlagen: p.a, scorer: p.g + p.a, note: de(p.avg!, 2), einsaetze: p.gn, pm: p.pm > 0 ? `+${p.pm}` : String(p.pm), fq: p.sv != null ? de(p.sv * 100) : undefined, gsax: de(p.gsax), zunull: p.so || undefined };
     const kind = p.pos === 'G' ? (p.so >= 1 ? 'so' : 'wall') : p.pos === 'D' ? (p.g + p.a >= Math.max(4, p.gn) ? 'off' : 'def') : p.g >= 4 && p.g >= p.a ? 'sniper' : p.a >= 4 && p.a > p.g ? 'passer' : 'all';
     const text = w.pick(`tdm.${p.pos}.${kind}`, v, { ...base, goals: p.g, assists: p.a, points: p.g + p.a, shutouts: p.so, avgGood: p.avg! <= 2.5 }) ?? '';
     out.push({ id: p.id, clubId: p.clubId, pos: p.pos, gp: p.gn, g: p.g, a: p.a, pm: p.pm, avg: Math.round(p.avg! * 100) / 100, sv: p.sv != null ? Math.round(p.sv * 1000) / 1000 : null, gsax: p.pos === 'G' ? p.gsax : null, so: p.so, text });
@@ -420,7 +419,7 @@ function teamOfMonth(f: Facts, w: Writer, common: Vars, base: Ctx, clubs: Map<st
 
 // ---------------------------------------------------------------- Power-Ranking
 
-function powerRanking(f: Facts, prev: Record<string, number>, w: Writer, common: Vars, base: Ctx, clubs: Map<string, Club>, players: Map<string, Player>, ownId: string): MagazineRank[] {
+function powerRanking(f: Facts, prev: Record<string, number>, w: Writer, common: MagazineVars, base: Ctx, clubs: Map<string, Club>, players: Map<string, Player>, ownId: string): MagazineRank[] {
   const R = M.RANK_W;
   const score = (t: TeamMonth) => t.ppg * R.ppg + (t.gp ? (t.gf - t.ga) / t.gp : 0) * R.gd + (t.xgf + t.xga > 0 ? t.xgf / (t.xgf + t.xga) - 0.5 : 0) * R.xg + t.form * R.form - t.place * R.table;
   const list = [...f.teams.values()].sort((a, b) => score(b) - score(a) || a.place - b.place);
@@ -438,7 +437,7 @@ function powerRanking(f: Facts, prev: Record<string, number>, w: Writer, common:
     const c = clubs.get(t.clubId)!;
     const sc = top.get(t.clubId), g = gk.get(t.clubId);
     const scP = sc ? players.get(sc.id) : undefined, gP = g ? players.get(g.id) : undefined;
-    const v: Vars = {
+    const v: MagazineVars = {
       ...common, team: c.city, teamVoll: c.name, platz: t.place, rang: rank, vorrang: pr ?? undefined, schritte: pr != null ? Math.abs(pr - rank) : undefined,
       siege: t.w + t.otw, niederlagen: t.l + t.otl, spiele: t.gp, tordiff: (t.gf - t.ga > 0 ? '+' : '') + (t.gf - t.ga), tore: t.gf, gegentore: t.ga,
       serie: t.streak >= 3 ? t.streak : t.losing >= 3 ? t.losing : undefined,
@@ -462,7 +461,7 @@ const PLAYER_STYLE: Partial<Record<TraitId, string>> = {
 const COACH_STYLE: Partial<Record<TraitId, string>> = { disziplinfanatiker: 'streng', motivator: 'motivator', spielerversteher: 'motivator', taktikfuchs: 'analytiker', ausbilder: 'analytiker' };
 const styleOf = (traits: { id: TraitId }[], map: Partial<Record<TraitId, string>>, fallback: string) => traits.map((t) => map[t.id]).find(Boolean) ?? fallback;
 
-function buildInterview(world: World, club: Club, f: Facts, team: MagazineStar[], no: number, w: Writer, common: Vars, base: Ctx): MagazineIssue['interview'] {
+function buildInterview(world: World, club: Club, f: Facts, team: MagazineStar[], no: number, w: Writer, common: MagazineVars, base: Ctx): MagazineIssue['interview'] {
   const kinds = ['coach', 'captain', 'star', 'oppCoach'] as const;
   const final = base.playoffs === true;
   const players = new Map(world.players.map((p) => [p.id, p]));
@@ -494,7 +493,7 @@ function buildInterview(world: World, club: Club, f: Facts, team: MagazineStar[]
     const pt = f.teams.get(pClub.id) ?? t;
     const pp = !isCoach ? f.players.find((x) => x.id === person!.id) : undefined;
     const theirNext = isCoach && pClub.id !== club.id ? { opp: club } : next[0];
-    const v: Vars = {
+    const v: MagazineVars = {
       ...common, name: name(person), nachname: person.lastName, team: pClub.city, platz: pt.place, punkte: pt.tablePts,
       serie: pt.streak >= 3 ? pt.streak : pt.losing >= 3 ? pt.losing : undefined, gegner: theirNext?.opp.city, mein: club.city,
       note: pp?.avg != null ? de(pp.avg, 2) : undefined, tore: pp?.g, vorlagen: pp?.a, scorer: pp ? pp.g + pp.a : undefined,
