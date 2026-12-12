@@ -1,7 +1,8 @@
+import { runCommand } from '@ehm/core';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { World, Club, Player, Terms } from '@ehm/schema';
 import type { OfferResponse } from '@ehm/core';
-import { exportWorldJson, importWorldJson, feedbackJson, ensureHumanYouth, runCommand, OUTDATED_SAVE, type FeedbackInfo } from '@ehm/data';
+import { exportWorldJson, importWorldJson, feedbackJson, ensureHumanYouth, OUTDATED_SAVE, type FeedbackInfo } from '@ehm/data';
 import { commander, setCommandErrorSink, type Action, type SaveGame } from './store/types.ts';
 import { load, persist, fresh, withCompetition, withScouting, humanClubId, hasStoredTemplate, storeTemplate, readTemplate, loadDaySpeed, outdatedOnLoad } from './store/persistence.ts';
 import { addDays, daysBetween, clubOf, rosterOf, squadOf } from '@ehm/core';

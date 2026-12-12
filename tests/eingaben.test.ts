@@ -1,7 +1,7 @@
 /** Tests: alle Eingaben an einer Stelle (X-17b) – einheitliche Form, Vereinsprüfung, der Store ruft nur die Liste auf */
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
-import { COMMANDS, COMMAND_NAMES, NOT_YOURS, ownsPlayer, ownsStaff, runCommand } from '@ehm/data';
+import { COMMANDS, COMMAND_NAMES, NOT_YOURS, ownsPlayer, ownsStaff, runCommand } from '@ehm/core';
 import { startWorld } from './fixtures.ts';
 
 const world = startWorld(2026);
@@ -16,10 +16,10 @@ describe('Liste aller Eingaben', () => {
   });
 
   it('der Store ruft keine Eingabe-Funktion aus core oder data direkt auf', () => {
-    const list = readFileSync(new URL('../packages/data/src/commandList.ts', import.meta.url), 'utf8');
+    const list = readFileSync(new URL('../packages/core/src/flow/commandList.ts', import.meta.url), 'utf8');
     const block = list.slice(list.indexOf('export const COMMANDS'), list.indexOf('} satisfies'));
-    const imported = [...list.matchAll(/import \{([^}]*)\} from '(?:@ehm\/core|\.\/academy\.ts)'/g)].flatMap((m) => m[1].split(',').map((x) => x.trim()).filter(Boolean))
-      .filter((n) => new RegExp(`\\b${n}\\b`).test(block)); // nur Eingaben, keine Helfer wie clubOf
+    const imported = [...list.matchAll(/import \{([^}]*)\} from '\.\.?\/[^']+'/g)].flatMap((m) => m[1].split(',').map((x) => x.trim()).filter(Boolean))
+      .filter((n) => new RegExp(`\\b${n}\\b`).test(block)); // Importe aus core-Bereichen; nur Eingaben, keine Helfer wie clubOf
     expect(imported.length).toBeGreaterThan(80);
     const dir = new URL('../apps/web/src/store/', import.meta.url);
     const files = [new URL('../apps/web/src/store.tsx', import.meta.url), ...readdirSync(dir).filter((f) => f.endsWith('Actions.ts')).map((f) => new URL(f, dir))];

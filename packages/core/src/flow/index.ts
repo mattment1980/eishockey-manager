@@ -1,8 +1,8 @@
 /** Bereich `flow`: was andere Bereiche und die Außenseite (@ehm/core) brauchen. Importe zwischen Bereichen nur hierüber, innerhalb direkt. (P-10 C) */
+export { COMMANDS, COMMAND_NAMES, type CommandArgs, type CommandName, NOT_YOURS, ownsPlayer, ownsStaff, runCommand } from './commandList.ts';
 export {
-  type BusinessPatch, type StadiumPatch, markDevReportSeen, markMagazine, markTerminSeen, readAwayPost, setActionSponsor,
-  setBusiness, setInjuryPlay, setMatchdayAction, setMatchplan, setScoutRegion, setSponsorPolicy, setStadiumOptions,
-  setTermine, setTicketPrices, setTraining, ticketPricesLocked, toggleWatch,
+  type BusinessPatch, type StadiumPatch, markTerminSeen, readAwayPost, setBusiness, setInjuryPlay, setMatchplan,
+  setScoutRegion, ticketPricesLocked,
 } from './commands.ts';
 export { haltCount, openDecisions } from './decisions.ts';
 export { beginSeason, beginSeasonFinances, closeMonth, closeMonthsBetween } from './economy.ts';
@@ -11,4 +11,4 @@ export {
   type MatchPlayer, advanceDay, advanceDays, advanceToNextEvent, lineupQuestion, matchInputFor, nextMatchDay, playDay,
   playDays, prepareMatchday, shortageFor, shortageYouth, youngRuleFor,
 } from './matchday.ts';
-export { coachPlanTests, playDueTests, playTest, removeTest, scheduleTest, testBlocked, testInput, testSlots } from './testGames.ts';
+export { coachPlanTests, playDueTests, playTest, scheduleTest, testBlocked, testInput, testSlots } from './testGames.ts';

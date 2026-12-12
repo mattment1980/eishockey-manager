@@ -11,11 +11,27 @@
  *  - die Prüfung, dass Spieler, Staff oder Gespräch zum handelnden Verein gehören (`own…`),
  *  - eine einheitliche Fehlermeldung.
  *
- * Neue Eingabe: Funktion im Teilsystem schreiben (kleine in `core/flow/commands.ts`), hier eintragen, im Store mit `cmd('name')` anbinden.
- * Braucht nur `@ehm/core`; der Umzug nach `core` ist offen (A-40).
+ * Neue Eingabe: Funktion im Teilsystem schreiben (kleine in `flow/commands.ts`), hier eintragen, im Store mit `cmd('name')` anbinden.
  */
-import {
-  acceptOffer, addSearch, answerAgent, answerCampEvent, answerPress, answerReview, answerTalk, askBacker, bookCamp, cancelRetrain, chooseCaptain, choosePackage, coachPlans, coachPlanTests, coachTalks, countFanVote, coverLineup, extendStaff, extendUp, hireStaff, honorFarewell, lastChance, markDevReportSeen, markMagazine, markReportsSeen, markSiteNotice, markTerminSeen, markTryoutSeen, moveSearch, negotiateBoard, negotiateOffer, offerTermination, orderBuild, orderVenueBuild, playTest, poachTalent, prepareMatchday, presentJersey, readAwayPost, rejectOffer, releaseStaff, releaseYouth, removeSearch, removeTest, resetPlansToCoach, resolveApproach, resolvePending, resolveSite, runAuction, scheduleTest, sellSeasonTickets, sendDown, setActionSponsor, setBreadth, setBusiness, setCateringMode, setEquipment, setFocus, setGroupPlan, setHelpers, setHousing, setInjuryPlay, setMatchdayAction, setMatchplan, setPlan, setScoutRegion, setSeasonPlan, setSeasonTicketTerms, setSponsorPolicy, setStadiumOptions, setStaffLeave, setTermine, setTicketPrices, setTraining, setYouthKeep, signYouth, startRetrain, submitOffer, tempUp, toggleImportRelease, toggleScoutLeague, toggleWatch, updateSearch, withdrawOffer, clubOf, offerCoop, answerCoop, sendOnLoan, recallLoan, mothballVenue, reopenVenue, mothballAcademy, reopenAcademy, emergencyRelease, crisisWaiver, savingsProgram, leadLog, contractedTo, recommend } from '@ehm/core';
+import { acceptOffer, negotiateOffer, rejectOffer } from '../marketing/index.ts';
+import { addSearch, answerAgent, crisisWaiver, emergencyRelease, markReportsSeen, markTryoutSeen, moveSearch, offerTermination, removeSearch, savingsProgram, updateSearch } from '../club/index.ts';
+import { answerCampEvent, bookCamp, cancelRetrain, coachPlans, coverLineup, resetPlansToCoach, setGroupPlan, setPlan, startRetrain } from '../training/index.ts';
+import { answerCoop, offerCoop, recallLoan, recommend, releaseYouth, sendOnLoan, signYouth } from '../youth/index.ts';
+import { answerPress, presentJersey } from '../media/index.ts';
+import { askBacker, leadLog } from '../lead/index.ts';
+import { chooseCaptain } from '../lineup/index.ts';
+import { choosePackage, lastChance, negotiateBoard } from '../board/index.ts';
+import { coachPlanTests, playTest, removeTest, scheduleTest } from './testGames.ts';
+import { answerReview, answerTalk, coachTalks, countFanVote, honorFarewell, runAuction } from '../season/index.ts';
+import { extendStaff, hireStaff, releaseStaff, setStaffLeave, toggleScoutLeague } from '../people/index.ts';
+import { markDevReportSeen, markMagazine, markTerminSeen, readAwayPost, setActionSponsor, setBusiness, setInjuryPlay, setMatchdayAction, setMatchplan, setScoutRegion, setSponsorPolicy, setStadiumOptions, setTermine, setTicketPrices, setTraining, toggleWatch } from './commands.ts';
+import { markSiteNotice, mothballVenue, orderVenueBuild, reopenVenue, resolveSite, sellSeasonTickets, setCateringMode, setSeasonTicketTerms } from '../arena/index.ts';
+import { extendUp, mothballAcademy, orderBuild, poachTalent, reopenAcademy, resolveApproach, sendDown, setBreadth, setEquipment, setFocus, setHelpers, setHousing, setYouthKeep, tempUp } from '../academy/index.ts';
+import { resolvePending } from './eventWeek.ts';
+import { setSeasonPlan } from '../finance/index.ts';
+import { clubOf, contractedTo, toggleImportRelease } from '../base/index.ts';
+import { prepareMatchday } from './matchday.ts';
+import { submitOffer, withdrawOffer } from '../market/index.ts';
 import type { World } from '@ehm/schema';
 
 type Out = World | { world: World; error?: string };
