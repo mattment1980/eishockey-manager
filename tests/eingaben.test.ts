@@ -1,7 +1,7 @@
 /** Tests: alle Eingaben an einer Stelle (X-17b) – einheitliche Form, Vereinsprüfung, der Store ruft nur die Liste auf */
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
-import { COMMANDS, COMMAND_NAMES, NOT_YOURS, generateWorld, ownsPlayer, ownsStaff, runCommand } from '@ehm/data';
+import { COMMANDS, COMMAND_NAMES, NOT_YOURS, ownsPlayer, ownsStaff, runCommand } from '@ehm/data';
 import { startWorld } from './fixtures.ts';
 
 const world = startWorld(2026);

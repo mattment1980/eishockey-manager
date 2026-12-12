@@ -13,7 +13,7 @@ import type { Player, World } from '@ehm/schema';
 import { SALARY_MARKET as SM } from '../config/market.ts';
 
 export { SM as SALARY_MARKET };
-import { ageOn, overall, toDisplay } from '../base/index.ts';
+import { overall, toDisplay } from '../base/index.ts';
 import { levelOfClub } from '../base/index.ts';
 import { humanClubIds } from '../base/index.ts';
 import { addDays, monthKey } from '../base/index.ts';

@@ -4,7 +4,6 @@ import { compOf, finalPlaceOf, leagueOfClub } from '../base/index.ts';
 import type { World, Club, PhaseReport } from '@ehm/schema';
 import { teamStrength } from '../lineup/index.ts';
 import { ovrChange } from '../training/index.ts';
-import { ageOn } from '../base/index.ts';
 import { fmtK } from '../base/index.ts';
 import { BOARD_WEIGHTS, BOARD } from '../config/board.ts';
 import { revenueOf } from '../base/index.ts';
@@ -62,7 +61,6 @@ const euroK = (v: number) => fmtK(v, true);
 
 export function seasonReview(world: World, clubId: string, claims?: Map<string, number>): SeasonReview {
   const club = clubOf(world, clubId)!;
-  const comp = compOf(world, clubId)!;
   const byId = new Map(world.players.map((p) => [p.id, p]));
   const lines: PhaseReport['lines'] = [];
 

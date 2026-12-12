@@ -172,7 +172,7 @@ export { SQUAD } from './config/lead.ts';
 export { FREE_AGENTS, HOMEGROWN_DISCOUNT, PERK_COST, ROLE_LIMIT, SALARY, SALARY_MARKET, STAFF_QUALITY, TARGET } from './config/market.ts';
 export { NEWS_GROUP, NEWS_TOPIC, type NewsGroup } from './config/news.ts';
 export { DIRECTOR } from './config/scouting.ts';
-export { SHORTAGE, SUMMER, TEST } from './config/season.ts';
+export { SUMMER, TEST } from './config/season.ts';
 export { SPON, SPONSOR_WORK, SPON_LOYALTY } from './config/sponsors.ts';
 export { CATCHMENT, FAN_POTENTIAL, ST } from './config/stadium.ts';
 export { INTENSITY } from './config/training.ts';

@@ -13,7 +13,6 @@ import { seasonOutlook } from '../finance/index.ts';
 import { revenueOf } from '../base/index.ts';
 import { aiBusinessChoice } from './businessAi.ts';
 import { hash01 } from '../base/index.ts';
-import { ageOn } from '../base/index.ts';
 import { clubOf, contractSquadOf } from '../base/index.ts';
 import { addNews, myNews } from '../base/index.ts';
 import { isHuman } from '../base/index.ts';

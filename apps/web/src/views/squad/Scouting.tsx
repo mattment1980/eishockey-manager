@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { Player } from '@ehm/schema';
-import { playerView, scoutsOf, regionOf, ageOn, leaguesByLevel, leagueShort, type Region } from '@ehm/core';
+import { playerView, ageOn, leaguesByLevel, leagueShort } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { PlayerName, useUi } from '../../ui.tsx';
 import { OverallBadge, viewSortValue as sortValue } from '../../components/Badges.tsx';
@@ -12,7 +12,7 @@ type StatusFilter = 'free' | 'league' | 'watch';
 
 
 export function Scouting() {
-  const { world, club, clubById, toggleWatch, setScoutRegion, toggleScoutLeague } = useStore();
+  const { world, club, clubById, toggleScoutLeague } = useStore();
   const [status, setStatus] = useState<StatusFilter>('free');
   const [f, setF] = useStoredFilter('scouting');
   const [showFilters, setShowFilters] = useState(false);
@@ -36,9 +36,7 @@ export function Scouting() {
   }, [world, clubId, status, f, st]);
   const nations = useMemo(() => nationCounts(world.players.filter((p) => p.contract?.clubId !== clubId)), [world, clubId]);
   if (!club) return null;
-  const scouts = scoutsOf(world, club.id);
 
-  const regionCount = (r: Region) => world.players.filter((p) => p.contract?.clubId !== club.id && regionOf(p) === r).length;
 
   return (
     <div className="stack">

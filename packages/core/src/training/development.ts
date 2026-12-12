@@ -1,7 +1,6 @@
 import { clubOf, playClubId, contractedTo } from '../base/index.ts';
 import { loanPartnerThisSeason, seasonClubOf } from '../base/index.ts';
 import { youthDevFactors } from '../academy/index.ts';
-import { summerOf } from '../base/index.ts';
 import { athleticsGain, ATHLETIC_ATTRS } from '../base/index.ts';
 import { staffLevel } from '../people/index.ts';
 import { ACADEMY } from '../config/youth.ts';

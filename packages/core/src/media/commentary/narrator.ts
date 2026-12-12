@@ -585,7 +585,7 @@ export class Narrator {
     const hitBy = new Map<string, number>();
     const at = (x: SceneEntry, tags: Set<string>) => { this.timeTags(tags, { period: sPeriod(x.t), clock: sClock(x.t) }); return tags; };
     for (const x of this.scenes) {
-      const a = x.side, b = other(a);
+      const a = x.side;
       const tv = { ...this.teamVars(a), TR: ctx.teams[a].coach ?? '' };
       const t = Math.round(x.t * 100) / 100, per = sPeriod(x.t), clk = sClock(x.t);
       if (x.kind === 'goal') { score[a]++; continue; }

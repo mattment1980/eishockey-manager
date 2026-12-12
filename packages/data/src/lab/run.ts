@@ -7,8 +7,8 @@ import { advanceOffseason } from '../summerFlow.ts';
 import { generateWorld } from '../generator.ts';
 import { standardPenalty, academyYield, squadOf, contractedTo, contractSquadOf, PROBE, offseasonPhase } from '@ehm/core';
 import { probeStart, probeDecisions, usageOf, moneyOf, invariants, type T10Season } from './probe.ts';
-import { youngRuleFor, rulesOf, belowYouthLicence, fillStrength, ruleStrength, autoMatchplan, lineupOptions, planCheck, youngClass, seasonAge, homeNation, rosterOf, dressedSkaterIds,
-  playDay, CONFIG, youthBelowMinimum, revenueOf, patronWealth, totalSeats, loanRates, venueUpkeep, OFFSEASON_PHASES, levelOfClub, teamStrength, toDisplay1, overall, ageOn, payrollOf, compOfLeague, regularTableOf, clubOf } from '@ehm/core';
+import { youngRuleFor, rulesOf, belowYouthLicence, fillStrength, ruleStrength, autoMatchplan, lineupOptions, planCheck, youngClass, seasonAge, homeNation, dressedSkaterIds,
+  playDay, CONFIG, revenueOf, patronWealth, totalSeats, loanRates, venueUpkeep, OFFSEASON_PHASES, levelOfClub, teamStrength, toDisplay1, overall, ageOn, payrollOf, compOfLeague, regularTableOf, clubOf } from '@ehm/core';
 import type { World } from '@ehm/schema';
 import type { MatchPlayer } from '@ehm/core';
 import { enforcePolicies } from './policy.ts';
@@ -350,7 +350,6 @@ function k18Stage2End(w: World, levels: number[], feeSeen: Set<string>) {
  */
 function k18SeasonStart(w: World) {
   const season = w.season;
-  const byId = new Map(w.players.map((p) => [p.id, p]));
   const st = (p: { position: string } & Parameters<typeof overall>[0]) => toDisplay1(overall(p));
   const leagues: Record<number, Record<string, number>> = {};
   for (const lv of [1, 2, 3]) {

@@ -4,7 +4,7 @@ import {
   playDays, homeGameForecast, seatsOf, pricesOf, changePrices, cateringOf, fanBaseChange, ACTIONS, TERMINE, ST, ENGINE_CONSTANTS as C,
   setCateringMode, cateringMode, openSponsorTermine, baseDemandOf, startFanBase, CATCHMENT, arenaPerGame,
 } from '@ehm/core';
-import { generateWorld, importWorldJson, exportWorldJson } from '@ehm/data';
+import { importWorldJson, exportWorldJson } from '@ehm/data';
 import { world, comp } from './helpers.ts';
 import { human60, humanStart, humanSeason } from './fixtures.ts';
 

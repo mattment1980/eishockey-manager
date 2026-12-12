@@ -16,7 +16,7 @@ import { TARGET, SALARY_MARKET } from '../config/market.ts';
 import { AI_MONEY, PLAN } from '../config/economy.ts';
 import { hash01, addDays, daysBetween } from '../base/index.ts';
 import { stance } from '../base/index.ts';
-import { ageOn, overall } from '../base/index.ts';
+import { overall } from '../base/index.ts';
 import { SQUAD } from '../config/lead.ts';
 
 export type GuideKey = 'horizon' | 'pay' | 'hedge' | 'depth';

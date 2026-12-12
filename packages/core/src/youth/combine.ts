@@ -7,7 +7,6 @@ import { ageOn, overall, toDisplay, talentStars } from '../base/index.ts';
 import { retrainOptions } from '../training/index.ts';
 import { groupOf } from '../base/index.ts';
 import { playerView } from '../people/index.ts';
-import { youthOf, signYouth, releaseYouth } from './youth.ts';
 import { contractedTo, rosterCount } from '../base/index.ts';
 
 /**

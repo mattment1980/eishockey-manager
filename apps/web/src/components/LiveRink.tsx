@@ -55,7 +55,6 @@ const V_SCENE = 42;
 const K_PUCK = 6;
 /** Tempo der gespielten Scheibe (Einheiten je Sekunde): Pass, frei gespielt (Einwurf, Abpraller, Bully), Schuss */
 const V_PASS = 55, V_FREE = 65, V_SHOT = 130;
-const ease = (p: number) => (p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2);
 
 /** Drittel, in dem gespielt wird, und wer die Scheibe hat */
 function zoneOf(f: RinkFrame): { x: number; w: number; side: Side | null } {

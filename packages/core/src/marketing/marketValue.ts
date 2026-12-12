@@ -8,7 +8,6 @@ import { pressImage, comfortImage } from '../base/index.ts';
 import type { CityClass, Club, World } from '@ehm/schema';
 import { MARKET_VALUE as MV } from '../config/economy.ts';
 import { compOf } from '../base/index.ts';
-import { leagueOfClub } from '../base/index.ts';
 import { fanLoyalty, loyaltyLabel } from './fans.ts';
 import { phasedByLevel } from '../competition/index.ts';
 import { cityClassOf } from '../business/index.ts';

@@ -9,7 +9,7 @@ import { placeOf } from '../arena/index.ts';
 import { leadPoints } from './leadPoints.ts';
 import { addDays, daysBetween, hash01, monthKey, formatDate } from '../base/index.ts';
 import { isHuman, humanClubIds } from '../base/index.ts';
-import { ageOn, overall, toDisplay } from '../base/index.ts';
+import { overall, toDisplay } from '../base/index.ts';
 import { NO_PERKS } from '@ehm/schema';
 import type { Club, News, Offer, Player, Terms, World } from '@ehm/schema';
 import { PROMISE_LABEL, contractCost, group, isImportDE } from '../base/index.ts';
@@ -111,7 +111,6 @@ export function standardTerms(world: World, p: Player, club: Club, factor: numbe
 function aiRound(world: World): World {
   let w = world;
   const season = w.season;
-  const nextSeasonPhaseFixed = w.date >= `${season}-11-01`;
   // Position/Herkunft ändern sich in der Runde nicht – einmal nachschlagen statt je Angebot suchen
   const byId = new Map(w.players.map((p) => [p.id, p]));
   for (const club of w.clubs.filter((c) => c.controller.type === 'ai' && compOf(w, c.id))) {

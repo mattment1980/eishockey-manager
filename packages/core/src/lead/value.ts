@@ -5,7 +5,6 @@
  */
 import { marketAge } from '../base/index.ts';
 import type { Player, World } from '@ehm/schema';
-import { ageOn } from '../base/index.ts';
 import { seenPotential } from '../people/index.ts';
 import { HORIZON_WEIGHT, GROWTH } from '../config/lead.ts';
 

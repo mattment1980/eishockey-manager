@@ -13,7 +13,7 @@ import { addDays } from '../base/index.ts';
 import { overall } from '../base/index.ts';
 import { isHuman } from '../base/index.ts';
 import { addNews } from '../base/index.ts';
-import { youthPlayers, TEAM_LABEL, basisStrength, BASIS_TEAMS, noteYouth } from './academy.ts';
+import { youthPlayers, TEAM_LABEL, basisStrength, noteYouth } from './academy.ts';
 
 const TEAMS: YouthTeam[] = ['u17', 'u20'];
 const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);

@@ -1,10 +1,8 @@
 /** Sponsoring: Werte und Angebote */
 import { addDays, hash01 } from '../../base/index.ts';
-import { toDisplay } from '../../base/index.ts';
 import { clamp } from '../../base/index.ts';
 import type { Club, SponsorBonus, SponsorOffer, SponsorSlot, SponsorType, World } from '@ehm/schema';
 import { SLOT, SPON, TYPE, k1, uniqueName } from './catalog.ts';
-import { SPONSOR_WORK } from '../../config/sponsors.ts';
 import { MARKET_VALUE } from '../../config/economy.ts';
 import { marketValue } from '../marketValue.ts';
 

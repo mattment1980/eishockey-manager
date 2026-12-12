@@ -4,7 +4,7 @@ import type { World, Terms } from '@ehm/schema';
 import { WorldSchema } from '@ehm/schema';
 import * as core from '@ehm/core';
 import { phasedByLevel, PROMOTION, offseasonPhase } from '@ehm/core';
-import { generateWorld, advanceOffseason } from '@ehm/data';
+import { advanceOffseason } from '@ehm/data';
 import { REGION_L2 } from '../packages/data/src/leagueSystem.ts';
 import { startWorld } from './fixtures.ts';
 

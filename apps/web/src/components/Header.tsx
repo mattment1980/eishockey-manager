@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { stageLabel, regularTable, nextFixtureOf, formatDate, OFFSEASON_PHASES, lastResults, humanComp, humanLeague } from '@ehm/core';
+import { stageLabel, regularTable, nextFixtureOf, formatDate, lastResults, humanComp, humanLeague } from '@ehm/core';
 import { FormStrip } from './FormStrip.tsx';
 import type { Fixture } from '@ehm/schema';
 import { useStore } from '../store.tsx';
@@ -16,7 +16,7 @@ const shortDate = (iso: string) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.`;
 /** Kopfzeile im TV-Look: Ergebnisleiste mit Spiel-Logo, Vereinsblock, Kennzahlen. */
 export function Header({ tab, go, onMenu, onHelp }: { tab: Tab; go: (t: Tab) => void; onMenu: () => void; onHelp: () => void }) {
   const { openReport } = useUi();
-  const { world, club, clubById, simulating } = useStore();
+  const { world, club, clubById } = useStore();
   const comp = humanComp(world)!;
   const league = humanLeague(world);
 

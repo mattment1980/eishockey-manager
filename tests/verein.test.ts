@@ -2,7 +2,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { defaultAssumptions, matchInputFor, prepareMatchday, seasonCalc, EXPENSE, INCOME } from '@ehm/core';
-import { generateWorld } from '@ehm/data';
 import { forcedPlayer, parseRule, pickClubs, planTables, policyWithRules, ruleMetrics, winShareOfPlace, type Calibration, type PlanClub, type PlanResult } from '@ehm/sim';
 import { startWorld } from './fixtures.ts';
 

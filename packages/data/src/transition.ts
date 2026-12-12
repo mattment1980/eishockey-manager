@@ -9,8 +9,7 @@ import { namesInUse, WorldGenerator, ensureStaff, fitClubsToMoney } from './gene
 import { IMPORT_ORIGINS } from './names.ts';
 import { newcomerAcademy } from './academyYear.ts';
 import { posGroup, youthFundSettlement, chargeFee } from '@ehm/core';
-import { isHuman, humanClubIds, aiRoomsOnLeagueChange, newcomerLead } from '@ehm/core';
-const P09B2 = () => true;
+import { humanClubIds, aiRoomsOnLeagueChange, newcomerLead } from '@ehm/core';
 const P09B3 = () => true;
 import { updateClub, updatePlayer, addNews } from '@ehm/core';
 
@@ -164,7 +163,7 @@ function settleContracts(t: Transition): Player[] {
 
 /** Schritt 3: neue Vereinslose (Rückkehrer, Ausländer); der Markt läuft nicht über */
 function addFreeAgents(t: Transition, settled: Player[]): Player[] {
-  const { world, next, rng, gen, lg } = t;
+  const { world, rng, gen, lg } = t;
   let players = settled;
   // Neue Vereinslose (Rückkehrer, Ausland, Nachwuchs anderer Ligen) – Menge und Niveau nach Anzahl der Ligen
   const positions: Position[] = ['C', 'LW', 'RW', 'LD', 'RD', 'G'];
@@ -246,7 +245,7 @@ function fanChanges(t: Transition) {
 
 /** Schritt 5: Welt der neuen Saison – Datum, Spieler, leerer Markt mit den Meldungen des Wechsels */
 function newSeasonWorld(t: Transition, players: Player[]): World {
-  const { world, next, news, date } = t;
+  const { world, next, news } = t;
   const w: World = { ...world, season: next, date: `${next}-08-01`, players, market: { ...structuredClone(EMPTY_MARKET), news: [...news, ...world.market.news].slice(0, 120), credibility: world.market.credibility, priceIndex: world.market.priceIndex, scarcity: world.market.scarcity, scarcityWindow: world.market.scarcityWindow, salaryPrices: world.market.salaryPrices, salaryStats: world.market.salaryStats, priceMonth: world.market.priceMonth, asking: world.market.asking, abroadAnchor: world.market.abroadAnchor, recentDeals: world.market.recentDeals } };
   return w;
 }

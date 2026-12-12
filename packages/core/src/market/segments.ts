@@ -6,7 +6,7 @@ import { marketAge } from '../base/index.ts';
 import { YOUNG } from '../config/young.ts';
 import type { Player, World } from '@ehm/schema';
 import { SALARY_MARKET as SM } from '../config/market.ts';
-import { ageOn, overall, toDisplay } from '../base/index.ts';
+import { overall, toDisplay } from '../base/index.ts';
 import { group, isImportDE } from '../base/index.ts';
 
 export type AgeGroup = 'j' | 'b' | 'a';

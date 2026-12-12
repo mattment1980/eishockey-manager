@@ -7,7 +7,6 @@ import { OFFSEASON_PHASES, talkView, answerTalk, coachTalks, TOPICS, topicDef, d
 import { advanceOffseason, advanceSummerToNext, exportWorldJson, importWorldJson } from '@ehm/data';
 import { humanSeason } from './fixtures.ts';
 
-const human = (w: World, id: string): World => ({ ...w, clubs: w.clubs.map((c) => (c.id === id ? { ...c, controller: { type: 'human' as const } } : c)) });
 const toPhase = (w: World, id: string) => { while (offseasonPhase(w) !== null && OFFSEASON_PHASES[offseasonPhase(w)!].id !== id) w = advanceOffseason(w); return w; };
 
 // eine gespielte Saison, gemeinsam genutzt

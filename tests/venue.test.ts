@@ -187,7 +187,6 @@ describe('Halle: KI-Ausbau', () => {
     const keys = aiVenueWishes(w0, rich, new Rng('t')).map((o) => o.key);
     expect(keys.some((k) => k.startsWith('block:') && k.endsWith(':standing'))).toBe(true);
     expect(keys.some((k) => k.startsWith('facility:') || k === 'comfort')).toBe(true);
-    const w1 = { ...w0, clubs: w0.clubs.map((x) => (x.id === c.id ? rich : x)) };
     // ob gebaut wird, entscheidet seit P-09 die Amortisation gegen die Geduld (venuePays, T-08 F7) – hier nur die Wünsche und der Fall „im Minus“
     const poor = { ...w0, clubs: w0.clubs.map((x) => (x.id === c.id ? { ...rich, finances: { ...rich.finances, balance: -1 } } : x)) };
     expect(aiVenueSummer(poor).clubs.find((x) => x.id === c.id)!.venue.builds.length).toBe(0);

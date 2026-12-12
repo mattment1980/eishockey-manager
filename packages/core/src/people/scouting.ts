@@ -226,7 +226,6 @@ export function formatView(v: AttrView): string {
 export function aiPerceived(world: World, clubId: string, p: Player): number {
   const ov = overall(p);
   if (contractedTo(p, clubId) || playsFor(p, clubId)) return ov;
-  const d = directorOf(world, clubId);
   // P-09 E16: zuständig sind Scouts und Sportdirektor (der Bessere zählt); ohne beide die Grundgenauigkeit
   const blur = knowledgeSd(world, clubId, 'player') * 1.7;
   const k = `${world.seed}:ki-blick:${world.season}:${clubId}:${p.id}`;

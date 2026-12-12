@@ -8,7 +8,6 @@ import {
   slotValue, standardPenalty, meetsStandard, levelOfClub, contractSquadOf, overall, toDisplay, seasonAge, homeNation, rulesOf, YOUNG, clubOf,
 } from '@ehm/core';
 import type { Club, Player, World } from '@ehm/schema';
-import { generateWorld } from '@ehm/data';
 import { aiSeason, startWorld } from './fixtures.ts';
 
 const start = startWorld(2026);

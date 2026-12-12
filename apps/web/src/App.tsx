@@ -43,7 +43,7 @@ const TABS: { id: Tab; label: string; icon: string }[] = [
 ];
 
 export function App() {
-  const { club, world, simulating, saveError, cmdError, clearCmdError, newGame, lastChance } = useStore();
+  const { club, world, saveError, cmdError, clearCmdError, newGame, lastChance } = useStore();
   const [tab, setTab] = useState<Tab>('overview');
   const [screen, setScreen] = useState<Screen>('menu');
   const toMenu = () => { sound.play('click'); setScreen('menu'); };

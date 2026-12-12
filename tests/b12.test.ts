@@ -9,7 +9,6 @@ import {
 } from '@ehm/core';
 import { NO_PERKS } from '@ehm/schema';
 import type { Player, Terms, World } from '@ehm/schema';
-import { generateWorld } from '@ehm/data';
 import { aiSeason, startWorld } from './fixtures.ts';
 
 const base = startWorld(2026);

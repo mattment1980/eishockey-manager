@@ -3,7 +3,6 @@ import { summerOf, setSummer } from '../base/index.ts';
 import { compOf, finalPlaceOf, humanComp } from '../base/index.ts';
 import { hash01 } from '../base/index.ts';
 import { ageOn, overall } from '../base/index.ts';
-import { regularTable } from '../competition/index.ts';
 import { teamStrength } from '../lineup/index.ts';
 import { ovrChange } from '../training/index.ts';
 import { applyEffects, eventCtx } from '../effects/index.ts';

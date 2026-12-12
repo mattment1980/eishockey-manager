@@ -15,7 +15,7 @@ import { COSTS, E } from '../config/economy.ts';
 import { levelOfClub } from '../base/index.ts';
 import { dealOf } from '../marketing/index.ts';
 import { toDisplay } from '../base/index.ts';
-import { updateClub, clubOf, playClubId, contractSquadOf, squadOf, contractedTo } from '../base/index.ts';
+import { clubOf, playClubId, contractSquadOf, squadOf, contractedTo } from '../base/index.ts';
 import { academyCost } from '../academy/index.ts';
 import { loanRates, venueUpkeep } from '../arena/index.ts';
 import { EQUIPMENT } from '../config/business.ts';

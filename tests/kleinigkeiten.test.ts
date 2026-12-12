@@ -2,7 +2,6 @@
 import { describe, it, expect } from 'vitest';
 import type { World } from '@ehm/schema';
 import * as core from '@ehm/core';
-import { generateWorld } from '@ehm/data';
 import { humanSeason, human60, startWorld } from './fixtures.ts';
 
 describe('G-08 Gesichter', () => {

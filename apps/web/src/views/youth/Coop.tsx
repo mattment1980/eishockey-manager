@@ -17,7 +17,7 @@ const fmt1 = (v: number) => v.toFixed(1).replace('.', ',');
 const disp = (p: Player) => toDisplay(overall(p));
 
 export function CoopPage() {
-  const { world, club } = useStore();
+  const { club } = useStore();
   if (!club) return null;
   return (
     <div className="stack">

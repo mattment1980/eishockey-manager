@@ -1,6 +1,6 @@
 /** Personalnot (S-16): drei Sturmreihen, dann Nachwuchs-Platzhalter je Spiel (nie im Kader, ohne Statistik) */
 import { describe, expect, it } from 'vitest';
-import { applyShortage, isTemp, matchInputFor, playDay, simulateMatch, SHORTAGE, overall, toDisplay, prepareMatchday, YOUNG, fillStrength } from '@ehm/core';
+import { applyShortage, isTemp, matchInputFor, playDay, simulateMatch, overall, prepareMatchday, YOUNG, fillStrength } from '@ehm/core';
 import type { Injury, World } from '@ehm/schema';
 import { human60 } from './fixtures.ts';
 
