@@ -149,3 +149,44 @@ Code-Stand `19e4ce9` (T-4 Form gegen Erwartung), 24 Teilläufe je 6.000 Spiele, 
 7. Danach Abschnitt 10 von `docs/p22-uebergabe-test.md` ergänzen und den Arbeitsstand an den Test zurückgeben. Kein Deploy.
 
 **Prüfung danach (Test):** Kurzer Spiegel-Lauf (Stellschrauben einstellen gegen 1 Tor / Verl. / 3+), dann Lauf 3 erneut. Ziel Liga 1–3: Ein-Tor-Spiele ≈ heute bzw. 38–45 %, Verlängerung 19–24 %, 3+ 35–41 %, 10+ nicht über heute, Stärkewirkung ≈ 64–67 %.
+
+## 9 Nachtrag 12.12.2026 spät: T-5 eingestellt (Lauf 3c), gewählte Einstellung
+
+**Lauf 3c:** Code `17230ac` (T-5), Ligabetrieb nach 39 Spieltagen, Zustand wie in der Saison, H1 plus 18 Kombinationen `TRAIL_OFF` 0,03/0,05/0,07 × `TRAIL_DEF` 0/0,015/0,03 × `LEAD_RELAX` 0,02/0,04, je 6.000 Spiele, Liga 1 und 2.
+
+| Liga | | Sieg +1 | 1 Tor | Verl. | 3+ | 10+ | Tore |
+|---|---|---|---|---|---|---|---|
+| 1 | DEL (2023–26 gesamt; Saisons) | – | 39,6 (33,2–42,9) | 19,4 | 37,9 (33,8–41,7) | – | – |
+| 1 | heute (P-22 aus) | 67,4 | 36,5 | 16,6 | 44,8 | 12,1 | 6,24 |
+| 1 | H1 + T-5-Startwerte 0,03/0,015/0,02 | 70,8 | 31,3 | 14,1 | 50,0 | 19,5 | 6,97 |
+| 1 | **H1 + T-5 0,05/0,015/0,04** | **68,3** | **37,3** | **16,3** | **41,0** | 18,2 | 6,82 |
+| 2 | DEL2 (2023–26 gesamt; Saisons) | – | 44,5 (43,3–45,5) | 22,6 | 36,1 (33,5–37,2) | – | – |
+| 2 | heute (P-22 aus) | 65,8 | 41,9 | 19,3 | 37,6 | 6,9 | 5,71 |
+| 2 | H1 + T-5-Startwerte | 68,9 | 38,3 | 16,9 | 39,9 | 8,2 | 5,85 |
+| 2 | **H1 + T-5 0,05/0,015/0,04** | **67,6** | **40,3** | **17,7** | **36,6** | 9,6 | 6,02 |
+
+Weitere Kombinationen: ohne Abwehr-Abschlag (`TRAIL_DEF` 0) ähnlich gut in Liga 1, aber in Liga 2 zu ausgeglichen (0,07/0/0,02: 3+ 32,7 %) und ein reiner Bonus. Ein großer Abwehr-Abschlag (0,03) verschlechtert, weil der Zurückliegende zu viele Konter kassiert.
+
+**Gewählte Einstellung (Matthias 12.12.2026):** H1 + T-5 `TRAIL_OFF` 0,05, `TRAIL_DEF` 0,015, `LEAD_RELAX` 0,04 (ab 3 Toren Führung). Stellschrauben für den Bau (T-6) alt → neu:
+
+| Stellschraube | alt | neu |
+|---|---|---|
+| `K08.FORM_SD` | 0,10 | 0,045 |
+| `K08.CHEM_K` | 0,08 | 0,045 |
+| `K08.TRAIL_OFF` / `TRAIL_DEF` / `LEAD_RELAX` | 0,03 / 0,015 / 0,02 | 0,05 / 0,015 / 0,04 |
+| `STATE.READY_UP` / `READY_DOWN` | 0,052 / 0,052 | 0,043 / 0,027 |
+| `STATE.READY_W_MORALE` / `READY_MIN_MIX` | 0,36 / 0,5 | 0,41 / 0,44 |
+| `STATE.FORM_UP` / `FORM_DOWN` | 0,024 / 0,024 | 0,020 / 0,020 |
+| `STATE.G_FORM_SHIFT_UP` / `DOWN` | 0,10 / 0,10 | 0,076 / 0,076 |
+| `STATE.G_DAYFORM_SD` | 0,11 | 0,13 |
+| `MOOD.HIGH` / `LOW` | 70 / 50 | 57 / 37 (Moral-Symbole wandern mit) |
+| `MOOD.REACT_UP` / `REACT_DOWN` | 10 / 10 | 19 / 11 |
+| `MOOD.TAILWIND` | 10 | 4 |
+| `K08.K` | 0,030 | **bleibt 0,030** – H1 rechnete mit 0,027, Unterschied zu 0,033 in der Liga im Rauschen (Lauf 3); Matthias: die Duellschärfe ist kein Hebel für die Stärkewirkung. Lauf 4 prüft |
+| `TANK.*`, `COND.OVERLOAD_*`, `FORM_EXP` | unverändert | unverändert |
+
+**Nicht geprüft (Entscheidung Matthias, Lauf 4 prüft mit):** Liga 3 mit der gewählten Einstellung, Stärkewirkung „verteilt“ (Z9a), `K08.K` 0,030 statt 0,027.
+
+**Offen:** 10+ Tore und Tore je Spiel über heute (Liga 1 6,8 statt 6,2) → Torniveau, Eichung in Lauf 4 (`pnpm simlab eichen`, O-45). Verlängerungen 16–18 statt 19–23 % → schon heute so, O-42. Stärkewirkung 67,6–68,3 % knapp über dem Konzept (64–67 %) → Lauf 4.
+
+**Nächste Schritte:** Bau T-6 (Startwerte übernehmen) und Schritt 9 (Würfeltabelle), danach Lauf 4 (Saisonlauf: Eichung, T-3, Neumessung `YOUNG.LINE_COST`, Liga 3, Z9a verteilt, Z2).
