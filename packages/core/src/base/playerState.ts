@@ -3,7 +3,7 @@
  * Bereitschaft (Fitness und Moral, schwächstes Glied) und Gelingen (Form) ergeben einen Faktor auf die Spielwerte.
  */
 import type { World } from '@ehm/schema';
-import { MOOD, P22, STATE } from '../config/playerState.ts';
+import { MOOD, P22, STATE, TANK } from '../config/playerState.ts';
 import { K08 } from '../config/k08.ts';
 import { staffOfClub } from './update.ts';
 
@@ -79,4 +79,13 @@ export function conditionFlags(c: StateInput): { form: Flag; morale: Flag; fitne
     morale: flag(c.morale, MOOD.HIGH, MOOD.LOW),
     fitness: flag(c.fitness, STATE.FLAG_FIT_HIGH, STATE.FLAG_FIT_LOW),
   };
+}
+
+/** Verlust über der Erschöpfungszone (0 darunter): Punkte Verlust im Spiel über TANK.EXH_FROM (T-2) */
+export const exhaustion = (loss: number): number => Math.max(0, loss - TANK.EXH_FROM);
+
+/** Wirksame Fitness eines Feldspielers im Spiel (T-2): Fitness vor dem Spiel − Verlust − EXH_K × Erschöpfung² */
+export function exhaustedFitness(fit0: number, loss: number): number {
+  const e = exhaustion(loss);
+  return fit0 - loss - TANK.EXH_K * e * e;
 }

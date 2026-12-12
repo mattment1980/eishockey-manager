@@ -61,6 +61,11 @@ export const INJ = {
   RELAPSE_PLAYED: 1.5, RELAPSE_EXTRA: 0.5, RELAPSE_MIN_DAYS: 4, RELAPSE_FORM: 0.5,
   /** Härte des Gegners: harte bzw. faire Spielweise */
   PHYS_HARD: 1.25, PHYS_FAIR: 0.85,
+  /**
+   * Erschöpfung am Spielende (P-22 T-2): Risiko × (1 + EXHAUST_K × Punkte Verlust über TANK.EXH_FROM). Eigener Grund neben der Eiszeit:
+   * 0,03 → Verlust 15 bei EXH_FROM 8 = +21 % Risiko. Nur in Spielen der Engine (Tank), nicht in gewürfelten Spielen. Spanne 0–0,1.
+   */
+  EXHAUST_K: 0.03,
   /** Eiszeit: Bezug EXPOSURE_REF Sekunden (16 Minuten) = 1, begrenzt MIN–MAX */
   EXPOSURE_REF: 960, EXPOSURE_MIN: 0.3, EXPOSURE_MAX: 1.6,
   /** Training: Belastung (0–9) bezogen auf LOAD_REF, mindestens LOAD_MIN; Risiko wächst mit Exponent LOAD_EXP; Torhüter seltener */

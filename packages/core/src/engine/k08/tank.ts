@@ -28,7 +28,12 @@ export function tankStep(p: { drain: number; perm: number; temp: number }, dt: n
 export function tankTime(g: Game, dt: number): void {
   if (!p22On()) return;
   const keep = Math.exp(-dt / TANK.BENCH_TAU);
-  for (const tm of g.T) for (const p of tm.skList) tankStep(p, dt, p.onAt === g.iceSeq, keep);
+  for (const tm of g.T) for (const p of tm.skList) {
+    const on = p.onAt === g.iceSeq;
+    tankStep(p, dt, on, keep);
+    // T-2: Werte auf dem Eis sofort aus dem neuen Tankstand (Schwelle REFRESH_STEP begrenzt die Rechenzeit)
+    if (on) refreshSkater(p);
+  }
 }
 
 /** Neue Eis-Aufstellung: Spieler markieren (für `tankTime`) und ihre Werte aus Tankstand und Spielmoral neu berechnen (auch Torhüter) */
@@ -56,6 +61,13 @@ export function tankShot(tm: TK): void {
   if (!p22On()) return;
   tm.gPerm += TANK.G_PER_SHOT;
   refreshGoalie(tm);
+}
+
+/** Verlust im Spiel je Feldspieler am Spielende (bleibend + erholbar, eine Nachkommastelle); für das Verletzungsrisiko (T-2), nicht für den Spielstand */
+export function tankLoss(g: Game): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const tm of g.T) for (const p of tm.sk.values()) out[p.id] = Math.round((p.perm + p.temp) * 10) / 10;
+  return out;
 }
 
 /** Tankstand aller Spieler am Spielende (Kennung → Fitness, eine Nachkommastelle); nur für Labor und Tests, nicht für den Spielstand */

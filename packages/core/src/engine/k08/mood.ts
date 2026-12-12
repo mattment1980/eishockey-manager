@@ -4,7 +4,7 @@
  * Charakterzüge, Leader und Kapitän unter den Mitspielern auf dem Eis, Motivator-Trainer). Das Gedächtnis trägt das Momentum, das
  * schon abklingt (Drittelpause, Auszeit). Die Spielmoral endet mit dem Spiel. P-22 aus: keine Spielmoral.
  */
-import { MOOD } from '../../config/playerState.ts';
+import { MOOD, TANK } from '../../config/playerState.ts';
 import { COMMENTARY } from '../../config/commentary.ts';
 import { p22On, type Side } from '../../base/index.ts';
 import type { Game } from './game.ts';
@@ -60,7 +60,7 @@ function bigMoments(g: Game, side: Side, unit: SK[]): void {
   };
   if (d >= COMMENTARY.STATE_TROTZ_DEFICIT && mood >= COMMENTARY.STATE_MOOD_PTS) say('trotz');
   if (d >= COMMENTARY.STATE_COLLAPSE_DEFICIT && mood <= -COMMENTARY.STATE_MOOD_PTS) say('einbruch');
-  if (!g.inOt && g.clock >= 2400 && tired >= COMMENTARY.STATE_TIRED_PTS && tank <= COMMENTARY.STATE_TIRED_MAX) say('muede');
+  if (!g.inOt && g.clock >= 2400 && tired >= TANK.EXH_FROM && tank <= COMMENTARY.STATE_TIRED_MAX) say('muede');
 }
 
 /** Feste Teile je Spieler und Torhüter einer Mannschaft setzen (zu Spielbeginn und nach einem Torhüterwechsel) */

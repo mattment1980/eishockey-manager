@@ -101,6 +101,14 @@ export const TANK = {
    * Rechenzeit je Spiel (O-49): 0,2 → etwa +15–20 % gegenüber P-22 aus, 0,5 → etwa +10 %; Spanne 0,1–1.
    */
   REFRESH_STEP: 0.2,
+  /**
+   * Erschöpfungszone (T-2, Matthias 12.12.2026), nur Feldspieler: ab EXH_FROM Punkten Verlust im Spiel (bleibend + erholbar) wirkt
+   * jeder weitere Punkt überproportional. Wirksame Fitness = Fitness vor dem Spiel − Verlust − EXH_K × (Verlust − EXH_FROM)².
+   * Beispiel (8 / 0,15): Verlust 10 wirkt wie 10,6, Verlust 15 wie 22,4. Der Tank selbst (Anzeige, tankEnd) bleibt der echte Verlust.
+   * Zweck: Wer seine besten Reihen überlädt, zahlt im Schlussdrittel (Z7). Spannen: EXH_FROM 4–15, EXH_K 0–0,5.
+   */
+  EXH_FROM: 8,
+  EXH_K: 0.15,
   /** Torhüter: Verbrauch je Schuss aufs Tor (bleibt bis Spielende); 0,12 × 30 Schüsse ≈ −3,6; Spanne 0–0,3 */
   G_PER_SHOT: 0.12,
 };
