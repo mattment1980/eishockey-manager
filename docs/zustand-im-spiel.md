@@ -164,6 +164,7 @@ Die Engine markiert eine Szene, wenn der Zustand ein Duell entscheidet (Grund: M
 |---|---|
 | Treiber der Moral, Basismoral je Verein, Gründe am Spieler | K-01 |
 | Form gegen Erwartung, Rückwirkung der Spielmoral | nächstes Paket (Entstehung) |
+| Fitnesssteuerung (Einzeltraining Fitness, Aufbautraining nach Verletzungen) | I-48 (P-12) |
 | Taktische Optionen zur Müdigkeit, Verbrauch durch Taktik | I-46 (K-03, P-11) |
 | KI verteilt Eiszeit nach Tankstand | I-47 (K-16, P-11) |
 | Torflut, Verlängerungen, Liga 3 | O-42, nach dem Zustand |
