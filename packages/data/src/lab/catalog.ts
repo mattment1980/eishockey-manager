@@ -6,7 +6,7 @@ export interface LabParam { path: string; label: string; text: string; min: numb
 
 const P = (group: string, path: string, label: string, min: number, max: number, step: number, text: string): LabParam => ({ group, path, label, min, max, step, text });
 
-export const LAB_GROUPS = ['Spiel', 'Fitness & Verletzungen', 'Entwicklung', 'Zuschauer', 'Wirtschaft', 'Auf- und Abstieg', 'Markt', 'Nachwuchs (K-18)'] as const;
+export const LAB_GROUPS = ['Spiel', 'Fitness & Verletzungen', 'Entwicklung', 'Zuschauer', 'Wirtschaft', 'Auf- und Abstieg', 'Markt', 'Nachwuchs (K-18)', 'Zustand im Spiel (P-22)'] as const;
 
 export const LAB_PARAMS: LabParam[] = [
   P('Spiel', 'C.HOME_BASE', 'Heimvorteil (Grundwert)', 0, 0.03, 0.001, 'Heimvorteil ohne Zuschauer'),
@@ -92,4 +92,27 @@ export const LAB_PARAMS: LabParam[] = [
   P('Nachwuchs (K-18)', 'YOUNG.FEE_LEVEL.2', 'Ausbildungsentschädigung: Anteil neuer Verein Liga 2', 0.1, 1, 0.05, 'K-18 5a: Anteil der Tabelle, den ein Zweitligist zahlt'),
   P('Nachwuchs (K-18)', 'YOUNG.FEE_LEVEL.3', 'Ausbildungsentschädigung: Anteil neuer Verein Liga 3', 0, 1, 0.05, 'K-18 5a: Anteil der Tabelle, den ein Drittligist zahlt (niedrig, damit niemand aus der Welt gedrängt wird)'),
   P('Nachwuchs (K-18)', 'YOUNG.KEEP_MAX', 'Übernahmen je Jahrgang höchstens', 2, 6, 1, 'K-18 4d: Grenze neben der Kadergröße'),
+  P('Zustand im Spiel (P-22)', 'STATE.REF_FITNESS.weak', 'Fitness: Bezugswert schwach', 75, 92, 1, 'P-22: Fitness, die als „schwach“ (−1) gilt'),
+  P('Zustand im Spiel (P-22)', 'STATE.REF_FITNESS.normal', 'Fitness: Bezugswert normal', 88, 98, 1, 'P-22: Fitness ohne Zu- oder Abschlag'),
+  P('Zustand im Spiel (P-22)', 'STATE.REF_FITNESS.top', 'Fitness: Bezugswert top', 96, 100, 0.5, 'P-22: Fitness, die als „top“ (+1) gilt'),
+  P('Zustand im Spiel (P-22)', 'STATE.REF_FORM.weak', 'Form: Bezugswert schwach', 20, 45, 1, 'P-22: Form, die als „schwach“ gilt'),
+  P('Zustand im Spiel (P-22)', 'STATE.REF_FORM.normal', 'Form: Bezugswert normal', 40, 60, 1, 'P-22: Form ohne Zu- oder Abschlag'),
+  P('Zustand im Spiel (P-22)', 'STATE.REF_FORM.top', 'Form: Bezugswert top', 55, 80, 1, 'P-22: Form, die als „top“ gilt'),
+  P('Zustand im Spiel (P-22)', 'STATE.REF_MORALE.weak', 'Moral: Bezugswert schwach', 20, 50, 1, 'P-22: Moral, die als „schwach“ gilt'),
+  P('Zustand im Spiel (P-22)', 'STATE.REF_MORALE.normal', 'Moral: Bezugswert normal', 45, 70, 1, 'P-22: Moral ohne Zu- oder Abschlag'),
+  P('Zustand im Spiel (P-22)', 'STATE.REF_MORALE.top', 'Moral: Bezugswert top', 70, 95, 1, 'P-22: Moral, die als „top“ gilt'),
+  P('Zustand im Spiel (P-22)', 'STATE.READY_W_MORALE', 'Bereitschaft: Gewicht Moral', 0, 1, 0.02, 'P-22: Gewicht der Moral im Schnitt der Bereitschaft'),
+  P('Zustand im Spiel (P-22)', 'STATE.READY_W_FITNESS', 'Bereitschaft: Gewicht Fitness', 0, 1, 0.02, 'P-22: Gewicht der Fitness im Schnitt der Bereitschaft'),
+  P('Zustand im Spiel (P-22)', 'STATE.READY_MIN_MIX', 'Bereitschaft: Anteil schwächstes Glied', 0, 1, 0.05, 'P-22: 0 = reiner Schnitt, 1 = nur der schwächere Wert zählt'),
+  P('Zustand im Spiel (P-22)', 'STATE.READY_UP', 'Bereitschaft: Größe nach oben', 0, 0.1, 0.004, 'P-22: Zuschlag auf alle Spielwerte, wenn Fitness und Moral top sind (0,01 ≈ 0,1 Stärkepunkte)'),
+  P('Zustand im Spiel (P-22)', 'STATE.READY_DOWN', 'Bereitschaft: Größe nach unten', 0, 0.12, 0.004, 'P-22: Abschlag auf alle Spielwerte, wenn Fitness und Moral schwach sind'),
+  P('Zustand im Spiel (P-22)', 'STATE.FORM_UP', 'Form: Größe nach oben', 0, 0.05, 0.002, 'P-22: Zuschlag auf alle Spielwerte bei Form „top“'),
+  P('Zustand im Spiel (P-22)', 'STATE.FORM_DOWN', 'Form: Größe nach unten', 0, 0.05, 0.002, 'P-22: Abschlag auf alle Spielwerte bei Form „schwach“'),
+  P('Zustand im Spiel (P-22)', 'STATE.G_READY_W_MORALE', 'Torhüter: Gewicht Moral', 0, 1, 0.05, 'P-22: Gewicht der Moral in der Bereitschaft des Torhüters'),
+  P('Zustand im Spiel (P-22)', 'STATE.G_READY_W_FITNESS', 'Torhüter: Gewicht Fitness', 0, 1, 0.05, 'P-22: Gewicht der Fitness in der Bereitschaft des Torhüters'),
+  P('Zustand im Spiel (P-22)', 'STATE.G_READY_MIN_MIX', 'Torhüter: Anteil schwächstes Glied', 0, 1, 0.05, 'P-22: wie bei Feldspielern'),
+  P('Zustand im Spiel (P-22)', 'STATE.G_READY_UP', 'Torhüter: Bereitschaft nach oben', 0, 0.05, 0.002, 'P-22: Zuschlag auf die Torhüterwerte bei Bereitschaft top'),
+  P('Zustand im Spiel (P-22)', 'STATE.G_READY_DOWN', 'Torhüter: Bereitschaft nach unten', 0, 0.05, 0.002, 'P-22: Abschlag auf die Torhüterwerte bei Bereitschaft schwach'),
+  P('Zustand im Spiel (P-22)', 'STATE.G_FORM_UP', 'Torhüter: Form nach oben', 0, 0.06, 0.002, 'P-22: Zuschlag auf die Torhüterwerte bei Form top (Form führt)'),
+  P('Zustand im Spiel (P-22)', 'STATE.G_FORM_DOWN', 'Torhüter: Form nach unten', 0, 0.06, 0.002, 'P-22: Abschlag auf die Torhüterwerte bei Form schwach'),
 ];

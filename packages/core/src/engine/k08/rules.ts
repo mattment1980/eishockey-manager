@@ -9,6 +9,7 @@ import { K08 } from '../../config/k08.ts';
 import type { RuleReport, Side } from '../../base/index.ts';
 import type { Game } from './game.ts';
 import type { SK, TK } from './team.ts';
+import { goalieValues } from './team.ts';
 
 export interface RuleState { active: boolean; pending: boolean; fired: boolean; report: RuleReport }
 export interface RuleTeam {
@@ -167,7 +168,7 @@ export function switchGoalie(g: Game, tm: TK): boolean {
   const p = tm.byId.get(backup);
   if (!p?.goalie) return false;
   tm.goalieId = backup;
-  tm.g = { ...p.goalie };
+  tm.g = goalieValues(p);
   tm.gform = g.rng.normal(0, K08.GFORM_SD);
   g.rec.tick('coach', `Torhüterwechsel bei ${tm.shortName}: ${g.rec.name(tm.side, backup)} kommt ins Tor.`, tm.side);
   g.rec.proto('torhueterwechsel', tm.side, { goalie: backup });

@@ -1,6 +1,7 @@
 import type { Player, Position, SkaterAttribute, GoalieAttribute } from '@ehm/schema';
 import { C } from '../config/engine.ts';
 import { isDefensePos } from './positions.ts';
+import { p22On, stateFactor } from './playerState.ts';
 
 type Weights<K extends string> = Partial<Record<K, number>>;
 
@@ -88,27 +89,27 @@ export function ageOn(birthDate: string, date: string): number {
 /** Interne Skala → Anzeige mit einer Nachkommastelle (z. B. 12,6) */
 export const toDisplay1 = (v: number): number => Math.max(1, Math.min(20, Math.round(v) / 10));
 
-/** Leistungsfaktor aus der Fitness (100 % = 1,0) */
+/** Leistungsfaktor aus der Fitness (100 % = 1,0); nur noch für P-22 aus */
 export const fitnessFactor = (fitness: number): number => 1 - Math.max(0, 100 - fitness) * C.FITNESS_EFFECT;
 
 /**
- * Leistungsanteil aus Form und Moral eines Feldspielers (ungedeckelt).
- * Einzige Quelle für Engine und Anzeige – in der Engine kommen Charakter, Chemie und
- * Eingespieltheit dazu, danach wird gemeinsam auf ±CHARACTER_CAP gedeckelt (`capMod`).
+ * Alte Zustandsformel (nur noch für P-22 aus, entfällt mit dem Abbau des Schalters):
+ * Leistungsanteil aus Form und Moral eines Feldspielers, gedeckelt über `capMod`.
  */
 export const formMoraleMod = (c: { form: number; morale: number }): number => (c.form - 50) * C.FORM_EFFECT + (c.morale - 50) * C.MORALE_EFFECT;
 
-/** Deckel für alle Charakter-, Form- und Teameffekte zusammen */
+/** Deckel der alten Zustandsformel (nur P-22 aus) */
 export const capMod = (m: number): number => Math.max(-C.CHARACTER_CAP, Math.min(C.CHARACTER_CAP, m));
 
-/** Leistungsfaktor eines Torhüters aus seiner Form */
+/** Leistungsfaktor eines Torhüters aus seiner Form (nur P-22 aus) */
 export const goalieFormFactor = (form: number): number => 1 + (form - 50) / 800;
 
 /**
- * Aktuelle Stärke: Grundwert × Fitness × Form/Moral – genau so bewertet die Match-Engine den Spieler
- * zu Spielbeginn (ohne Situations-Traits, Chemie und Eingespieltheit, die vom Spiel abhängen).
+ * Aktuelle Stärke: Grundwert × Zustandsfaktor (`stateFactor`, P-22) – genau so bewertet die Match-Engine den Spieler
+ * zu Spielbeginn (ohne Position, Chemie, Eingespieltheit und Verlauf im Spiel). Mit P-22 aus gilt die alte Formel mit Deckel.
  */
 export function effectiveRating(p: Player, base: number = overall(p)): number {
+  if (p22On()) return base * stateFactor(p.condition, p.position === 'G');
   const fit = fitnessFactor(p.condition.fitness);
   if (p.position === 'G') return base * fit * goalieFormFactor(p.condition.form);
   return base * fit * (1 + capMod(formMoraleMod(p.condition)));

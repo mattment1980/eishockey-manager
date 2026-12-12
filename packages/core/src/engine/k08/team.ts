@@ -4,7 +4,7 @@
  */
 import type { Player, Tactics } from '@ehm/schema';
 import type { Rng } from '../../base/index.ts';
-import { fitnessFactor, positionFit, toDisplay1 } from '../../base/index.ts';
+import { fitnessFactor, p22On, positionFit, stateFactor, toDisplay1 } from '../../base/index.ts';
 import { teamStrength } from '../../lineup/index.ts';
 import { K08, K08_ATTR, K08_ROLE_W } from '../../config/k08.ts';
 import type { Side, TeamInput } from '../../base/index.ts';
@@ -27,6 +27,18 @@ export function w(p: SK, ws: Record<string, number>): number {
   return s / t;
 }
 /** Gewichteter Torhüterwert */
+/** Zustand eines Spielers (fehlende Werte wie vor P-22: Fitness 100, Form und Moral 50) */
+const conditionOf = (p: Player) => ({ fitness: p.condition?.fitness ?? 100, form: p.condition?.form ?? 50, morale: p.condition?.morale ?? 50 });
+
+/** Torhüterwerte für das Spiel: Fähigkeiten × Zustand zu Spielbeginn (P-22; aus = reine Fähigkeiten) */
+export function goalieValues(p: Player): GV {
+  const g: GV = { ...p.goalie! };
+  if (!p22On()) return g;
+  const f = stateFactor(conditionOf(p), true);
+  for (const k in g) g[k] *= f;
+  return g;
+}
+
 export function wg(g: GV, ws: Record<string, number>): number {
   let s = 0, t = 0;
   for (const k in ws) { s += g[k] * ws[k]; t += ws[k]; }
@@ -73,8 +85,8 @@ export class TK {
       const p = by.get(id);
       if (!p) throw new Error(`Spieler ${id} nicht im Kader von ${input.name}`);
       const v: Record<string, number> = { ...p.skater };
-      // Form je Spieler, Fitness und fremde Position: Zu-/Abschlag auf die 15 Spielwerte
-      const f = (1 + K08.FORM_K * ((p.condition?.form ?? 50) - 50) / 50) * fitnessFactor(p.condition?.fitness ?? 100) * positionFit(p, pos);
+      // Zustand zu Spielbeginn (P-22: Bereitschaft und Form, eine Quelle) und fremde Position: Zu-/Abschlag auf die 15 Spielwerte
+      const f = (p22On() ? stateFactor(conditionOf(p)) : (1 + K08.FORM_K * ((p.condition?.form ?? 50) - 50) / 50) * fitnessFactor(p.condition?.fitness ?? 100)) * positionFit(p, pos);
       for (const a of K08_ATTR) v[a] *= f;
       let m = 0;
       for (const a of K08_ATTR) m += v[a];
@@ -92,7 +104,7 @@ export class TK {
     this.goalieId = plan.goalies[0]; this.backupId = plan.goalies[1];
     const gp = by.get(this.goalieId);
     if (!gp?.goalie) throw new Error(`Torhüter ${this.goalieId} fehlt im Kader von ${input.name}`);
-    this.g = { ...gp.goalie };
+    this.g = goalieValues(gp);
     this.fs = [...plan.forwardShares]; this.ds = [...plan.defenseShares];
     this.tac = { ...plan.tactics };
     this.oz = this.tac.offensiveZone; this.dz = this.tac.defensiveZone;

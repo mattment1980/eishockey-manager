@@ -28,6 +28,7 @@ export { humanClub, humanClubIds, isHuman } from './managers.ts';
 export { PERK_COST, PERK_LABEL, PROMISE_LABEL, ROLE_LABEL, contractCost, group, isImportDE, perkCost, roleIdx } from './marketLabels.ts';
 export { NEWS_MAX, addNews, myNews } from './news.ts';
 export { chancePositive, expectedPositive } from './normal.ts';
+export { type StateInput, p22On, readiness, stateFactor } from './playerState.ts';
 export { profileGoalie, profileSkater } from './playerTypes.ts';
 export { MIN_STAFF_ROLES, policyOf } from './policy.ts';
 export { type PosGroup, groupOf, isDefensePos, isDefenseman, isForwardPos, posGroup, rolePromiseFor } from './positions.ts';
