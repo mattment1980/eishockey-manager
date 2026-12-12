@@ -94,7 +94,7 @@ export function possession(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], start: 
     const chem = K08.CHEM_K * (PASS_SCENES.has(sc) ? (A.chem.lines[A.curF] - K08.CHEM_REF) / K08.CHEM_SPAN : 0)
       - K08.CHEM_K * (sc === 'slotpass' || sc === 'quer' ? (D.chem.pairs[Math.min(D.curD, D.chem.pairs.length - 1)] - K08.CHEM_REF) / K08.CHEM_SPAN : 0);
     const wA = w(actor, wa), wD = w(opp, wd);
-    let r = K08.K * (wA - wD + tb) / 20 + rng.normal(0, 1) - risk + A.form + A.push - D.form - D.push + chem;
+    let r = K08.K * (wA - wD + tb) / 20 + rng.normal(0, 1) - risk + A.form + A.pushOff - D.form - D.pushDef + chem;
     // eigene Aufgaben: Checks an Bande/vor dem Tor, Stockarbeit und Spielverständnis bei Pässen, Härte der Abwehr
     if (sc === 'ecke' || sc === 'torraum') r -= K08.CHK_K * (opp.v.bodyChecking - 140) / 100 + K08.PHYS_DUEL * ({ fair: -1, normal: 0, hard: 1 } as const)[D.tac.physicality];
     if (PASS_SCENES.has(sc)) r += K08.IQ_K * (actor.v.hockeyIQ - 140) / 100 - K08.STK_K * (opp.v.stickChecking - 140) / 100;

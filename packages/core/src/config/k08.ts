@@ -131,8 +131,15 @@ export const K08 = {
   // ---------------------------------------------------------------- Mannschaft, Form, Spielstand
   /** Tagesform je Team und Torhüter (Standardabweichung) */
   FORM_SD: 0.1, GFORM_SD: 0.15,
-  /** Spielstand: Aufholen (je Tor Rückstand, höchstens 3) bzw. Zurückschalten bei Führung */
+  /** Spielstand: Aufholen (je Tor Rückstand, höchstens 3) bzw. Zurückschalten bei Führung – nur mit Schalter P22 aus */
   PUSH: 0.015, RELAX: 0,
+  /**
+   * Spielstand-Effekt (P-22 T-5, Matthias 12.12.2026), für alle Mannschaften unabhängig von der Moral: Wer zurückliegt, geht ins Risiko –
+   * je Tor Rückstand (höchstens PUSH_MAX) TRAIL_OFF mehr in eigenen Angriffsduellen und TRAIL_DEF weniger in eigenen Abwehrduellen
+   * (trifft öfter, fängt sich eher Konter). Wer ab LEAD_RELAX_FROM Toren führt, nimmt je Tor ab dort LEAD_RELAX Einsatz heraus
+   * (Angriff und Abwehr). Einheit wie der übrige Mannschaftsdruck (Zuschlag im Duell). Spannen: TRAIL_OFF 0–0,08, TRAIL_DEF 0–0,05, LEAD_RELAX 0–0,05.
+   */
+  TRAIL_OFF: 0.03, TRAIL_DEF: 0.015, LEAD_RELAX: 0.02, LEAD_RELAX_FROM: 3,
   /** Ermüdung zum Spielende, abhängig von der Ausdauer (0–0,15) */
   FATIGUE: 0.08,
   /** Heimvorteil: Faktor auf den Heimvorteil aus Halle und Stimmung */

@@ -2,4 +2,5 @@
 export { simulateMatch } from './match.ts';
 export { tankStep } from './k08/tank.ts';
 export { gameMorale, traitShift } from './k08/mood.ts';
+export { scoreEffect } from './k08/game.ts';
 export { drainFactor } from './k08/team.ts';

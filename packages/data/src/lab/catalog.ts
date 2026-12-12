@@ -172,4 +172,8 @@ export const LAB_PARAMS: LabParam[] = [
   P('Zustand im Spiel (P-22)', 'FORM_EXP.SV_REF', 'Erwartung: Fangquote (Bezug)', 0.88, 0.94, 0.001, 'P-22 T-4: erwartete Fangquote eines Torhüters mit Wert 11 bei gleich starken Mannschaften'),
   P('Zustand im Spiel (P-22)', 'FORM_EXP.SV_Q', 'Erwartung: Fangquote je Torhüterpunkt', 0, 0.01, 0.0005, 'P-22 T-4: bessere Torhüter müssen mehr halten'),
   P('Zustand im Spiel (P-22)', 'FORM_EXP.SV_W', 'Form gegen Erwartung: Gewicht Fangquote', 5, 50, 1, 'P-22 T-4: Leistung = (Fangquote − erwartet) × Wert'),
+  P('Zustand im Spiel (P-22)', 'K08.TRAIL_OFF', 'Spielstand: Risiko im Angriff je Tor Rückstand', 0, 0.08, 0.005, 'P-22 T-5: Zuschlag in eigenen Angriffsduellen je Tor Rückstand (höchstens PUSH_MAX)'),
+  P('Zustand im Spiel (P-22)', 'K08.TRAIL_DEF', 'Spielstand: Lücken in der Abwehr je Tor Rückstand', 0, 0.05, 0.005, 'P-22 T-5: Abschlag in eigenen Abwehrduellen je Tor Rückstand – Konter'),
+  P('Zustand im Spiel (P-22)', 'K08.LEAD_RELAX', 'Spielstand: Zurückschalten je Tor klarer Führung', 0, 0.05, 0.005, 'P-22 T-5: Abschlag in Angriff und Abwehr je Tor Führung ab LEAD_RELAX_FROM'),
+  P('Zustand im Spiel (P-22)', 'K08.LEAD_RELAX_FROM', 'Spielstand: Zurückschalten ab Führung (Tore)', 2, 5, 1, 'P-22 T-5: ab so vielen Toren Führung nimmt eine Mannschaft Einsatz heraus'),
 ];

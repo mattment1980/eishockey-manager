@@ -112,7 +112,10 @@ export class TK {
   mo: number; md: number; mfc: number;
   strength: number;
   tac: Tactics;
-  push = 0; form = 0; gform = 0;
+  /** Mannschaftsdruck in eigenen Angriffs- bzw. Abwehrduellen (P-22 T-5 getrennt; mit Schalter aus beide gleich) */
+  pushOff = 0; pushDef = 0; form = 0; gform = 0;
+  /** P-22 T-5: zuletzt erreichte Stufe „Risiko“ (Tore Rückstand) und „Zurückschalten“ (Tore über der Grenze) – für den Ticker */
+  trailStage = 0; relaxStage = 0;
   morale: number; leaders: number;
   ctraits: Set<string>;
   chem: { lines: number[]; pairs: number[] };

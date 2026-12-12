@@ -875,6 +875,19 @@ export const CATALOG_K08: Record<string, Line[]> = {
     { t: 'Die Halle merkt es: {T} drückt jetzt.', if: ['home'], w: 2 },
     { t: '{T} wird stärker – die Heimfans werden leiser.', if: ['away'], w: 2 },
   ],
+  // P-22 T-5: Spielstand ({T} = Mannschaft, {O} = Gegner)
+  'tk.spielstand.risiko': [
+    '{T} wirft jetzt alles nach vorne – hinten wird es luftig.',
+    '{T} öffnet das Visier: mehr Leute im Angriff, mehr Risiko.',
+    'Volles Risiko bei {T}. Die Verteidiger rücken mit auf.',
+    '{T} muss kommen – und kommt. Jetzt wird es offen.',
+  ],
+  'tk.spielstand.zurueck': [
+    '{T} schaltet einen Gang zurück und verwaltet die Führung.',
+    'Bei {T} ist die Luft raus – man lässt den Gegner kommen.',
+    '{T} spielt es jetzt ruhig herunter. {O} bekommt mehr Raum.',
+    'Die Partie ist entschieden, {T} nimmt den Fuß vom Gas.',
+  ],
   // P-22: große Momente des Zustands ({T} = Mannschaft, {O} = Gegner)
   'tk.zustand.trotz': [
     'Jetzt erst recht: {T} lässt sich vom Rückstand nicht beeindrucken und stemmt sich dagegen.',

@@ -581,7 +581,7 @@ export class Narrator {
   private readScenes() {
     const ctx = this.ctx;
     const score: [number, number] = [0, 0];
-    let mom = 0, lastMom = -999, hits = 0, fo = 0, state = 0;
+    let mom = 0, lastMom = -999, hits = 0, fo = 0, state = 0, scoreLines = 0;
     const hitBy = new Map<string, number>();
     const at = (x: SceneEntry, tags: Set<string>) => { this.timeTags(tags, { period: sPeriod(x.t), clock: sClock(x.t) }); return tags; };
     for (const x of this.scenes) {
@@ -616,6 +616,13 @@ export class Narrator {
         const tags = at(x, this.baseTags(a)); this.scoreTags(tags, score, a);
         const line = this.cm.try(`tk.zustand.${x.art}`, tags, tv);
         if (line) { this.push(t, per, clk, 'info', line, a); state++; }
+        continue;
+      }
+      // P-22 T-5: Spielstand – Rückstand ins Risiko, klare Führung schaltet zurück (Engine markiert je Stufe und Mannschaft einmal)
+      if (x.kind === 'spielstand' && scoreLines < COMMENTARY.SCORE_LINES && per <= 4) {
+        const tags = at(x, this.baseTags(a)); this.scoreTags(tags, score, a);
+        const line = this.cm.try(`tk.spielstand.${x.art}`, tags, tv);
+        if (line) { this.push(t, per, clk, 'info', line, a); scoreLines++; }
         continue;
       }
       if (x.kind === 'check' && x.hart) {

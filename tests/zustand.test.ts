@@ -1,6 +1,6 @@
 /** Tests: Zustand im Spiel (P-22, Konzept docs/zustand-im-spiel.md) – eine Quelle für den Zustand zu Spielbeginn */
 import { describe, it, expect } from 'vitest';
-import { CONFIG, conditionFlags, drainFactor, expectedGame, offenseRating, goalieShift, updateCondition, winExpectation, gameMorale, tankStep, traitShift, autoMatchplan, coachGrid, effectiveRating, estimatedRating, lineupOptions, overall, readiness, simulateMatch, stateFactor } from '@ehm/core';
+import { CONFIG, conditionFlags, drainFactor, expectedGame, offenseRating, scoreEffect, goalieShift, updateCondition, winExpectation, gameMorale, tankStep, traitShift, autoMatchplan, coachGrid, effectiveRating, estimatedRating, lineupOptions, overall, readiness, simulateMatch, stateFactor } from '@ehm/core';
 import { world, input } from './helpers.ts';
 
 const S = CONFIG.STATE;
@@ -308,5 +308,35 @@ describe('Form gegen Erwartung (P-22 T-4)', () => {
     try { off = formAfter(); } finally { CONFIG.P22.ON = true; }
     // Rauschen und Beständigkeit sind an und aus gleich; der Unterschied kommt nur aus der Erwartung
     expect(on.star - off.star).toBeLessThan(on.role - off.role);
+  });
+});
+
+describe('Spielstand-Effekt (P-22 T-5)', () => {
+  const K = CONFIG.K08;
+  it('Rückstand erhöht die Angriffs- und senkt die Abwehrwirkung, höchstens PUSH_MAX Tore', () => {
+    const zero = (x: { off: number; def: number }) => { expect(x.off).toBeCloseTo(0, 12); expect(x.def).toBeCloseTo(0, 12); };
+    zero(scoreEffect(0));
+    const one = scoreEffect(1), two = scoreEffect(2);
+    expect(one.off).toBeGreaterThan(0); expect(one.def).toBeLessThan(0);
+    expect(two.off).toBeGreaterThan(one.off); expect(two.def).toBeLessThan(one.def);
+    expect(scoreEffect(K.PUSH_MAX + 2)).toEqual(scoreEffect(K.PUSH_MAX));
+  });
+  it('Führung mit 1–2 Toren ändert nichts, ab 3 Toren sinken Angriff und Abwehr', () => {
+    const zero = (x: { off: number; def: number }) => { expect(x.off).toBeCloseTo(0, 12); expect(x.def).toBeCloseTo(0, 12); };
+    zero(scoreEffect(-1));
+    zero(scoreEffect(-(K.LEAD_RELAX_FROM - 1)));
+    const three = scoreEffect(-K.LEAD_RELAX_FROM), four = scoreEffect(-K.LEAD_RELAX_FROM - 1);
+    expect(three.off).toBeLessThan(0); expect(three.def).toBeLessThan(0);
+    expect(four.off).toBeLessThan(three.off);
+  });
+  it('im Spiel: Stufenwechsel im Szenenprotokoll (nur mit keepEvents), Ergebnis unabhängig davon', () => {
+    let risiko = 0;
+    for (let seed = 1; seed <= 20; seed++) {
+      const arg = (keepEvents: boolean) => ({ home: input(world.clubs[seed % 6].id), away: input(world.clubs[(seed + 2) % 6].id), seed, phase: 'regular', format: world.leagues[0].format, keepEvents } as never);
+      const r = simulateMatch(arg(true));
+      expect(simulateMatch(arg(false)).score).toEqual(r.score);
+      risiko += (r.scenes ?? []).filter((s) => s.kind === 'spielstand' && s.art === 'risiko').length;
+    }
+    expect(risiko).toBeGreaterThan(0);
   });
 });
