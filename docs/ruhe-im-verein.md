@@ -1,0 +1,37 @@
+# Ruhe im Verein (P-12, Konzept K-01)
+
+Stand: 12.12.2026 · Konzept-Runde mit Matthias läuft · noch nicht gebaut · Backlog: P-12 (K-01, I-45, A-48, I-21, I-07, I-43, I-49, I-29, I-28, I-06, T-07)
+
+Dieses Dokument beschreibt, **wie die Werte zwischen den Spielen entstehen**: Charakter der Spieler, Anlässe in Kabine und Umfeld, Bindung an den Verein und das Lagebild des Vereins. **Wie** Moral, Form, Fitness und Chemie im Spiel wirken, regelt `docs/zustand-im-spiel.md` (P-22). P-12 liefert dafür nur die Treiber und ändert die Mechanik von P-22 nicht.
+
+## 1 Zuschnitt: vier Bausteine
+
+| Baustein | Frage | Einträge |
+|---|---|---|
+| 1 Charakter | Wer ist der Spieler? | I-45, A-48, I-21 |
+| 2 Kabine und Anlässe | Was passiert ihm? | I-07, I-43 |
+| 3 Bindung | Was hält ihn im Verein? | I-49, I-29 |
+| 4 Lagebild Verein | Wie steht der Verein da (Führung und Kabine)? | K-01, I-28, I-06, T-07 |
+
+Konzipiert wird in dieser Reihenfolge. Nicht in P-12: I-48 (→ P-25 Fitness und Belastung), I-35, I-36, I-38 (Prio C; I-38 Trainerwechsel wird bei den Gegenmitteln neu geprüft).
+
+## 2 Entscheidungen
+
+| # | Thema | Entscheidung |
+|---|---|---|
+| R1 | Zuschnitt | Vier Bausteine entlang einer Wirkungskette, jedes Thema an genau einem Ort; die Moral aus P-22 ist die Schaltstelle zwischen Anlässen (2) und Bindung (3) (Matthias 12.12.2026) |
+| R2 | Wirkkreis mit Kipppunkt | Es gibt einen **sportlichen Wirkkreis**: Eine Delle (Niederlagen) läuft über Vorstand, Presse, Fans und Kabine zurück auf Moral und Form. Eine Saison kann so richtig kippen. **Verstärkung und Dämpfung kommen beide aus der Struktur des Vereins**, die der Manager selbst gewählt hat: Dämpfer sind Leader, passende Charaktere, ein Trainer, der zum Team passt, Psychologe, solide Finanzen, ruhiger Vorstand und ruhiges Umfeld; Verstärker sind Störenfriede, Charakter-Konflikte, ein unpassender Trainer, ein Konto am Limit (nervöser Vorstand), schwache Pressearbeit. **Der Auslöser darf Pech sein** (Verletzungen, knappe Niederlagen), **ob daraus eine Spirale wird, entscheidet nur die Struktur** – damit ist jede Abwärtsspirale selbst verschuldet (zu viel riskiert, schlecht gescoutet, Trainer passt nicht). Der Manager kann den Kreis unterbrechen, spätestens zur nächsten Saison (Gegenmittel siehe Abschnitt 4). Gilt für KI und Manager gleich (Matthias 12.12.2026) |
+| R3 | Ort des Rückwegs | Der Kreis schließt sich an **genau einer Stelle**: Das Lagebild (4) erzeugt Anlässe (2) – der Vorstand macht Druck, die Presse schreibt, die Fans pfeifen – und die treffen jeden Spieler je nach Charakter. So bleibt der Kreis messbar und einstellbar, ohne Hilfsgröße. Erfolg wirkt **nicht direkt** auf die Moral (Vorgabe 11.12.2026), sondern nur über diesen Umweg (Matthias 12.12.2026) |
+
+Beispiel zu R2: Zwei Teams verlieren fünfmal in Folge. Team A (zwei Leader, passender Trainer, solides Konto): Die Kabine hält, der Vorstand bleibt ruhig, die Delle verpufft. Team B (drei Diven, autoritärer Trainer bei jungen Technikern, Konto am Limit): Der Vorstand wird nervös, eine Diva meckert öffentlich, die Presse greift es auf, die Moral sinkt, es folgen mehr Niederlagen. Der Auslöser ist gleich, das Ergebnis nicht.
+
+## 3 Offene Fragen
+
+- Baustein 3: Bindung als eigener langsamer Wert oder aus Moral und Jahren im Verein berechnet.
+- Warnsignale: Wie sieht der Manager das Kippen kommen? Vorschlag: unscharf je nach Staff (Co-Trainer, Psychologe), wie K-14 E16.
+- Zielwert für T-07: wie viele Vereine je Liga und Saison kippen (Vorschlag „1–2“, Zahl später).
+- Verhältnis zur Form: P-22 ordnet die Erfolgsanteile der Form zu; Form gegen Erwartung ist ein weiterer Weg im Kreis und muss mit R3 abgestimmt werden.
+
+## 4 Gegenmittel (noch zu diskutieren)
+
+Kandidaten: Störenfried abgeben oder suspendieren, Kapitän wechseln, Psychologe (Staff), Teamabend bzw. Kabinen-Aktion, Pressearbeit, Gespräch mit dem Vorstand (Auftrag K-14 E6), Fanaktion, Trainerwechsel (I-38).
