@@ -4,9 +4,11 @@ import { hash01, daysBetween } from '../base/index.ts';
 import { toDisplay } from '../base/index.ts';
 import { recoveryFactor } from './training.ts';
 import { clamp } from '../base/index.ts';
-import { COND } from '../config/condition.ts';
+import { COND, FORM_EXP } from '../config/condition.ts';
+import { expectedGame } from './expectation.ts';
+import { teamStrength } from '../lineup/index.ts';
 import { INJ } from '../config/injuries.ts';
-import { isDefensePos, p22On, playClubId } from '../base/index.ts';
+import { isDefensePos, p22On, playClubId, playerIndex } from '../base/index.ts';
 
 /**
  * Zustand der Spieler zwischen den Spielen:
@@ -40,7 +42,27 @@ export function recoverFitness(world: World, days: number): World {
   };
 }
 
-/** Leistungsnote eines Spiels: grob −2 … +2 */
+/** Stärke einer Mannschaft in Anzeigepunkten für die Erwartung (T-4): Aufstellung des Vereins, ohne Plan 0 */
+const clubStrength = (world: World, clubId: string, byId: Map<string, Player>): number => {
+  const plan = world.clubs.find((c) => c.id === clubId)?.matchplan;
+  return plan ? teamStrength(plan, byId) / 10 : 0;
+};
+
+/**
+ * Leistungsnote gegen die Erwartung (P-22 T-4): je Baustein (tatsächlich − erwartet) × Gewicht; eigene Leistung stark,
+ * Team-Effekte (Plus/Minus, Sieg) schwach. Im Mittel ≈ 0 für jeden Spieler – Stars sind nicht dauerhaft in Form.
+ */
+function performanceVsExpectation(p: Player, s: MatchResult['playerStats'][number], won: boolean, gap: number, teamStr: number): number {
+  const E = FORM_EXP, e = expectedGame(p, s.toi / 60, gap, teamStr), w = (won ? 1 : 0) - e.win;
+  if (p.position === 'G') {
+    if (s.shotsAgainst < E.SV_MIN_SHOTS) return 0;
+    return clamp((s.saves / s.shotsAgainst - e.savePct) * E.SV_W, -2, 2) + E.W_WIN * w;
+  }
+  return clamp(E.W_PTS * (s.goals + s.assists - e.points) + E.W_XG * (s.xg - e.xg) + E.W_PM * (s.plusMinus - e.plusMinus) + E.W_WIN * w
+    - (s.pim >= E.PIM_FROM ? E.PIM_HIT : 0), -2, 2);
+}
+
+/** Leistungsnote eines Spiels: grob −2 … +2 (P-22 aus: fester Bezug für alle) */
 function performance(p: Player, s: MatchResult['playerStats'][number], won: boolean): number {
   if (p.position === 'G') {
     if (s.shotsAgainst < 8) return 0;
@@ -52,13 +74,16 @@ function performance(p: Player, s: MatchResult['playerStats'][number], won: bool
 
 /** Fitness und Form nach den Spielen eines Spieltags */
 export function updateCondition(world: World, games: { fixture: Fixture; result: MatchResult }[]): World {
-  const played = new Map<string, { stats: MatchResult['playerStats'][number]; won: boolean; fixtureId: string }>();
+  const played = new Map<string, { stats: MatchResult['playerStats'][number]; won: boolean; fixtureId: string; gap: number; teamStr: number }>();
   const clubsPlaying = new Set<string>();
+  const byId = p22On() ? playerIndex(world) : null;
   for (const { fixture, result } of games) {
     clubsPlaying.add(fixture.home); clubsPlaying.add(fixture.away);
+    // T-4: Stärke beider Mannschaften (Anzeigepunkte) für die Erwartung
+    const str = byId ? [clubStrength(world, fixture.home, byId), clubStrength(world, fixture.away, byId)] : [0, 0];
     for (const s of result.playerStats) {
       if (s.toi <= 0) continue;
-      played.set(s.playerId, { stats: s, won: result.score[s.team] > result.score[1 - s.team], fixtureId: fixture.id });
+      played.set(s.playerId, { stats: s, won: result.score[s.team] > result.score[1 - s.team], fixtureId: fixture.id, gap: str[s.team] - str[1 - s.team], teamStr: str[s.team] });
     }
   }
   return {
@@ -79,7 +104,7 @@ export function updateCondition(world: World, games: { fixture: Fixture; result:
       const fitness = clamp(p.condition.fitness - drain, 40, 100);
       const steady = 1.4 - p.hidden.consistency / 200; // 0,4 (sehr beständig) … 1,4 (launisch)
       const noise = (hash01(`${g.fixtureId}:${p.id}:form`) - 0.5) * 6 * steady;
-      const perf = performance(p, g.stats, g.won) * 4 * (0.6 + steady * 0.4);
+      const perf = (p22On() ? performanceVsExpectation(p, g.stats, g.won, g.gap, g.teamStr) : performance(p, g.stats, g.won)) * 4 * (0.6 + steady * 0.4);
       const f0 = p.condition.form;
       const form = clamp(f0 + (50 - f0) * COND.FORM_REVERT + perf + noise, 10, 90);
       return { ...p, condition: { ...p.condition, fitness: Math.round(fitness * 10) / 10, form: Math.round(form * 10) / 10 } };

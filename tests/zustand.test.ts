@@ -1,6 +1,6 @@
 /** Tests: Zustand im Spiel (P-22, Konzept docs/zustand-im-spiel.md) – eine Quelle für den Zustand zu Spielbeginn */
 import { describe, it, expect } from 'vitest';
-import { CONFIG, conditionFlags, drainFactor, goalieShift, updateCondition, gameMorale, tankStep, traitShift, autoMatchplan, coachGrid, effectiveRating, estimatedRating, lineupOptions, overall, readiness, simulateMatch, stateFactor } from '@ehm/core';
+import { CONFIG, conditionFlags, drainFactor, expectedGame, offenseRating, goalieShift, updateCondition, winExpectation, gameMorale, tankStep, traitShift, autoMatchplan, coachGrid, effectiveRating, estimatedRating, lineupOptions, overall, readiness, simulateMatch, stateFactor } from '@ehm/core';
 import { world, input } from './helpers.ts';
 
 const S = CONFIG.STATE;
@@ -264,5 +264,49 @@ describe('Überlastung nach dem Spiel (P-22 T-3)', () => {
       const atF = loss(C.OVERLOAD_FROM_F), overF = loss(C.OVERLOAD_FROM_F + 2);
       expect(overF.f - atF.f).toBeCloseTo(2 * C.DRAIN_PER_MIN * sf(fw), 0);
     } finally { CONFIG.P22.ON = true; }
+  });
+});
+
+describe('Form gegen Erwartung (P-22 T-4)', () => {
+  const c = world.players.find((p) => p.position === 'C')!;
+  const better = { ...c, skater: Object.fromEntries(Object.entries(c.skater).map(([k, v]) => [k, v * 1.15])) as typeof c.skater };
+  const t = 10;
+
+  it('Erwartung steigt mit Qualität, Eiszeit und Schwäche des Gegners', () => {
+    expect(expectedGame(better, 18, 0, t).points).toBeGreaterThan(expectedGame(c, 18, 0, t).points);
+    expect(expectedGame(c, 22, 0, t).points).toBeGreaterThan(expectedGame(c, 12, 0, t).points);
+    expect(expectedGame(c, 18, 2, t).points).toBeGreaterThan(expectedGame(c, 18, -2, t).points);
+    expect(expectedGame(c, 18, 2, t).xg).toBeGreaterThan(expectedGame(c, 18, -2, t).xg);
+    expect(expectedGame(c, 18, 2, t).plusMinus).toBeGreaterThan(expectedGame(c, 18, -2, t).plusMinus);
+    const g = world.players.find((p) => p.position === 'G')!;
+    expect(expectedGame(g, 60, 2, t).savePct).toBeGreaterThan(expectedGame(g, 60, -2, t).savePct);
+  });
+
+  it('Favoritensieg bringt weniger Form als Außenseitersieg', () => {
+    expect(winExpectation(0)).toBeCloseTo(0.5, 10);
+    expect(1 - winExpectation(2)).toBeLessThan(1 - winExpectation(-2));
+  });
+
+  it('gleiche Statistik bringt dem Star weniger Form als dem Rollenspieler (gegenüber dem festen Bezug mit Schalter aus)', () => {
+    const home = world.clubs[0], away = world.clubs[1];
+    const r = simulateMatch({ home: input(home.id), away: input(away.id), seed: 5, phase: 'regular', format: world.leagues[0].format, keepEvents: false } as never);
+    const fw = world.players.filter((p) => p.contract?.clubId === home.id && ['C', 'LW', 'RW'].includes(p.position));
+    const star = fw.reduce((a, b) => (offenseRating(a) > offenseRating(b) ? a : b));
+    const role = fw.reduce((a, b) => (offenseRating(a) < offenseRating(b) ? a : b));
+    const formAfter = () => {
+      const w = structuredClone(world);
+      for (const p of w.players) if (p.id === star.id || p.id === role.id) p.condition = { ...p.condition, form: 50 };
+      const line = { goals: 1, assists: 0, plusMinus: 1, xg: 0.5, pim: 0, toi: 18 * 60, team: 0 as const };
+      const result = { ...r, playerStats: r.playerStats.map((x) => (x.playerId === star.id || x.playerId === role.id ? { ...x, ...line } : x)) };
+      const after = updateCondition(w, [{ fixture: { id: 'f-t4', home: home.id, away: away.id } as never, result }]);
+      const f = (id: string) => after.players.find((p) => p.id === id)!.condition.form;
+      return { star: f(star.id), role: f(role.id) };
+    };
+    const on = formAfter();
+    CONFIG.P22.ON = false;
+    let off: { star: number; role: number };
+    try { off = formAfter(); } finally { CONFIG.P22.ON = true; }
+    // Rauschen und Beständigkeit sind an und aus gleich; der Unterschied kommt nur aus der Erwartung
+    expect(on.star - off.star).toBeLessThan(on.role - off.role);
   });
 });

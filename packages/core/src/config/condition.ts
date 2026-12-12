@@ -29,3 +29,31 @@ export const COND = {
   /** Rückkehr zur Mitte je Spieltag ohne Einsatz */
   FORM_REVERT_IDLE: 0.04,
 };
+
+/**
+ * Form gegen Erwartung (P-22 T-4, Matthias 12.12.2026, A-29): Die Leistungsnote nach dem Spiel misst tatsächlich gegen erwartet.
+ * Erwartung je Spieler aus Qualität, gespielten Minuten und Stärkeabstand der Mannschaften (Anzeigepunkte, eigene − Gegner);
+ * eine Quelle in `training/expectation.ts` (auch für Feed und Moral, P-12). Eigene Leistung zählt viel, Team-Effekte wenig.
+ * Raten an berechneten Spielen der Testwelt eingestellt (mittlere Leistung je Gruppe ≈ 0). Nur mit Schalter P22 an.
+ */
+export const FORM_EXP = {
+  /** Bezug der Offensivqualität (Offensivwert in Anzeigepunkten) */
+  OFF_REF: 10,
+  /**
+   * Punkte je 60 Minuten beim Bezug: Stürmer, Verteidiger; × e^(PTS_Q × (Offensivwert − OFF_REF)) × e^(PTS_GAP × Stärkeabstand).
+   * Verteidiger mit eigener, flacher Steigung (ihre Punkte hängen in der Engine kaum am Offensivwert).
+   */
+  PTS60_F: 1.65, PTS_Q_F: 0.18, PTS60_D: 0.87, PTS_Q_D: 0.02, PTS_GAP: 0.18,
+  /** xG je 60 Minuten, Aufbau wie Punkte */
+  XG60_F: 0.72, XG_Q_F: 0.21, XG60_D: 0.23, XG_Q_D: 0, XG_GAP: 0.17,
+  /** Plus/Minus je 60 Minuten: PM_GAP × Stärkeabstand + PM_Q × (eigene Stärke − Stärke der eigenen Mannschaft) */
+  PM_GAP: 0.9, PM_Q: 0.35,
+  /** Siegerwartung = 1 / (1 + e^(−WIN_K × Stärkeabstand)); 0,575 = Umrechnung der Eichung (1 Stärkepunkt ≈ +14 Prozentpunkte) */
+  WIN_K: 0.575,
+  /** Gewichte der Bausteine (eigene Leistung stark, Team-Effekte schwach); Spannen 0–1,5 */
+  W_PTS: 0.7, W_XG: 0.8, W_PM: 0.15, W_WIN: 0.25,
+  /** Strafen: ab PIM_FROM Strafminuten Abzug PIM_HIT */
+  PIM_FROM: 4, PIM_HIT: 0.3,
+  /** Torhüter: erwartete Fangquote = SV_REF + SV_Q × (Torhüterwert − SV_G_REF) + SV_GAP × Stärkeabstand; Leistung = (Fangquote − erwartet) × SV_W, erst ab SV_MIN_SHOTS Schüssen */
+  SV_REF: 0.912, SV_G_REF: 11, SV_Q: 0.004, SV_GAP: 0.003, SV_W: 25, SV_MIN_SHOTS: 8,
+};
