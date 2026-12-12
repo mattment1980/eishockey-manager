@@ -4,7 +4,7 @@
  * gebaut, so wie ihn der Spieltag bauen würde: am Saisonstart (volle Fitness, keine Verletzten) oder nach `day` gespielten
  * Spieltagen (Müdigkeit, Verletzte und Ersatzleute, Form, Moral, Zu- und Abgänge wie mitten in der Saison).
  */
-import { Rng, compOf, homeGameForecast, levelOfClub, matchInputFor, playDays, teamStrength, toDisplay1, type TeamInput } from '@ehm/core';
+import { Rng, compOf, dayStrength, homeGameForecast, levelOfClub, matchInputFor, playDays, teamStrength, toDisplay1, type TeamInput } from '@ehm/core';
 import { generateWorld } from '@ehm/data';
 import type { LeagueFormat, Matchplan, Player, Tactics, World } from '@ehm/schema';
 
@@ -16,6 +16,17 @@ export interface LabTeam {
   homeEdge: number;
   input: TeamInput;
 }
+/**
+ * Tagesstärke der Aufstellung in Anzeigepunkten (P-22 Schritt 9): jeder Spieler mit seinem Zustand vor dem Spiel, aus derselben
+ * Quelle wie Engine und Anzeige (`dayStrength`). Grundlage des gewürfelten Spiels und der Eichung. NaN, wenn ein Aufgestellter fehlt.
+ */
+export function dayStrengthOf(t: TeamInput): number {
+  const byId = new Map<string, Player>(t.players.map((p) => [p.id, p]));
+  const plan = t.plan;
+  if (![...plan.forwardLines.flat(), ...plan.defensePairs.flat(), plan.goalies[0]].every((id) => byId.has(id))) return NaN;
+  return toDisplay1(dayStrength(plan, byId));
+}
+
 export interface LabLeague { level: number; worldSeed: number; format: LeagueFormat; teams: LabTeam[] }
 
 /** Mannschaften der Ligaebenen 1–3 aus der Welt `worldSeed`, nach `day` gespielten Spieltagen (0 = Saisonstart) */

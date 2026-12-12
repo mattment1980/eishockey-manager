@@ -8,7 +8,7 @@
  */
 import { simulateMatch, type MatchInput, type MatchResult, type TeamInput } from '@ehm/core';
 import { fnv } from '../overrides.ts';
-import { allLeagueTeams, drawState, leagueTeams, mirrorTeam, modTeam, type LabLeague, type Spread, type TeamMods } from './teams.ts';
+import { allLeagueTeams, dayStrengthOf, drawState, leagueTeams, mirrorTeam, modTeam, type LabLeague, type Spread, type TeamMods } from './teams.ts';
 
 /** Datensatz eines Spiels (Reihenfolge der Felder = `F`) */
 export type Rec = number[];
@@ -92,6 +92,8 @@ export interface MatchJob {
   teamB?: TeamMods;
   /** P-22: Zustand je Spiel normal verteilt ziehen (alle Mannschaften gleich; vor `team`/`teamB`, die einzelne Werte danach setzen können) */
   spread?: Spread;
+  /** P-22 Schritt 9: Stärkeabstand `d` aus der Tagesstärke der tatsächlich aufgestellten Mannschaften (Eichen der Würfeltabelle) statt nominell */
+  dayGap?: boolean;
   /** Liga: Torhüter-Rotation wie im Saisonbetrieb (Standard an) */
   rotate?: boolean;
   /** fertig gebaute Mannschaften (aus einem `teams`-Job); fehlt es, werden sie am Saisonstart gebaut */
@@ -134,7 +136,8 @@ export function playMatches(job: MatchJob): Rec[] {
       const home = job.spread ? drawn(i, g, bh) : bh ? backups[i] : inputs[i];
       const away = job.spread ? drawn(j, g, ba) : ba ? backups[j] : inputs[j];
       const input: MatchInput = { ...base, home, away, seed: `labor:${job.level}:${job.worldSeed}:${g}`, homeEdge: edge };
-      out.push(record(simulateMatch(input), Math.round((h.strength - a.strength) * 100) / 100, edge, rank.get(i)!, rank.get(j)!, -1, [0, 1], 0, [home, away]));
+      const gap = job.dayGap ? dayStrengthOf(home) - dayStrengthOf(away) : h.strength - a.strength;
+      out.push(record(simulateMatch(input), Math.round(gap * 100) / 100, edge, rank.get(i)!, rank.get(j)!, -1, [0, 1], 0, [home, away]));
     }
     return out;
   }

@@ -55,7 +55,7 @@ export {
   D_SLOTS, F_SLOTS, RULE_TEMPLATES, TACTIC_KEY_LABEL, applyShortage, autoMatchplan, bestStrength, captainOf, chooseCaptain,
   climateIssues, coachingCapacity, describeAction, describeCondition, familiarityLabel, familiarityValue, hasTrait,
   isFillTemp, isImport, isTemp, lineupOptions, pairKey, planCheck, pruneChemistry, ruleStrength, sanitizePlan,
-  seedChemistry, seedFamiliarity, slotsOption, tacticValueLabel, teamClimate, teamFamiliarity, teamStrength, unitChemistry,
+  seedChemistry, seedFamiliarity, slotsOption, tacticValueLabel, teamClimate, teamFamiliarity, teamStrength, dayStrength, unitChemistry,
   updateAfterGames, youngOption,
 } from './lineup/index.ts';
 export { drainFactor, gameMorale, scoreEffect, simulateMatch, tankStep, traitShift } from './engine/index.ts';

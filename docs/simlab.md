@@ -90,7 +90,7 @@ Stolpersteine, die das Labor abfängt:
 
 Grundlage für gewürfelte Spielergebnisse im Welt-Lauf (Lieferung 4). Gespeichert in `packages/sim/calibration.json`, je Ligaebene:
 
-- **Kurve:** Heimsieg-Chance = 1 / (1 + exp(−(a + b·d + c·e))) mit d = Stärkeunterschied der Aufstellungen in Anzeigepunkten (Heim minus Gast, `teamStrength`) und e = Heimvorteil (`homeEdge`). Gemessen aus je 12.000 Liga-Spielen mit vier Stufen Heimvorteil, Mannschaften nach 39 Spieltagen.
+- **Kurve:** Heimsieg-Chance = 1 / (1 + exp(−(a + b·d + c·e))) mit d = Stärkeunterschied der Aufstellungen in Anzeigepunkten (Heim minus Gast, Tagesstärke `dayStrength`: Zustand vor dem Spiel wie in der Engine, Torhüter über die Tagesform; mit P-22 aus = `teamStrength`; P-22 Schritt 9). Beim Eichen gilt die Tagesstärke der tatsächlich aufgestellten Mannschaften je Spiel (mit Ersatztorhüter-Wechsel), beim Würfeln ebenso und e = Heimvorteil (`homeEdge`). Gemessen aus je 12.000 Liga-Spielen mit vier Stufen Heimvorteil, Mannschaften nach 39 Spieltagen.
 - **Ergebnistabelle:** je Chancen-Bereich und Sieger die gemessene Häufigkeit von (Tore Sieger, Tore Verlierer, Art der Entscheidung). Keine Poisson-Annahme – die Engine liefert mehr Verlängerungen und mehr klare Siege als unabhängige Poisson-Tore, und daran hängt die Fanstimmung.
 - **Würfeln:** `drawResult(tabelle, d, e, u1, u2)` in `packages/sim/src/match/curve.ts`.
 

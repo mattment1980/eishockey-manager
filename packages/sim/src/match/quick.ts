@@ -3,11 +3,12 @@
  * und der Saisonbetrieb interessieren. Sieger und Ergebnis kommen aus der Würfeltabelle (`pnpm simlab eichen`), dazu eine
  * grobe Statistik, damit der Rest des Spieltags unverändert weiterläuft: Eiszeit nach den Anteilen der Reihen (Müdigkeit,
  * Verletzungsrisiko, Scouting), Tore und Vorlagen nach Eiszeit (Moral, Statistik), Schüsse und Paraden des Torhüters.
- * Nicht abgebildet: Taktik, Tagesform, Chemie, Strafen im Einzelnen – wer das untersucht, rechnet mit der Engine.
+ * Stärke = Tagesstärke (P-22 Schritt 9): Zustand vor dem Spiel wie in der Engine, Torhüter über die Tagesform; Tank und Spielmoral
+ * nur im Mittel über die Eichung (O-45). Nicht abgebildet: Taktik, Chemie, Strafen im Einzelnen – wer das untersucht, rechnet mit der Engine.
  */
-import { Rng, emptyTeamStats, levelOfClub, teamStrength, threeLinesCost, toDisplay1, type MatchInput, type MatchPlayer, type MatchResult, type PlayerGameStats, type TeamInput, type MatchEvent } from '@ehm/core';
-import type { Player } from '@ehm/schema';
+import { Rng, emptyTeamStats, levelOfClub, threeLinesCost, type MatchInput, type MatchPlayer, type MatchResult, type PlayerGameStats, type TeamInput, type MatchEvent } from '@ehm/core';
 import { drawResult, type LevelCalibration } from './curve.ts';
+import { dayStrengthOf } from './teams.ts';
 
 export type Calibration = Record<string, LevelCalibration>;
 
@@ -16,14 +17,10 @@ const line = (playerId: string, team: 0 | 1): PlayerGameStats => ({
   faceoffsWon: 0, faceoffsLost: 0, pim: 0, plusMinus: 0, toi: 0, ppToi: 0, shToi: 0, xg: 0, shotsAgainst: 0, saves: 0, goalsAgainst: 0,
 } as PlayerGameStats);
 
-/** Stärke der Aufstellung des Tages in Anzeigepunkten (wie beim Eichen; Ersatzleute für Verletzte zählen mit) */
+/** Tagesstärke der Aufstellung in Anzeigepunkten (wie beim Eichen; Ersatzleute für Verletzte zählen mit) */
 function strengthOf(t: TeamInput, level: number): number {
-  const byId = new Map<string, Player>(t.players.map((p) => [p.id, p]));
-  const has = (id: string) => byId.has(id);
-  const plan = t.plan;
-  if (![...plan.forwardLines.flat(), ...plan.defensePairs.flat(), plan.goalies[0]].every(has)) return NaN;
-  // K-18 1m: Das gewürfelte Spiel kennt keine Müdigkeit – jede Sturmreihe ohne Eiszeit kostet den geeichten Abschlag
-  return toDisplay1(teamStrength(plan, byId)) - threeLinesCost(plan, level);
+  // K-18 1m: Das gewürfelte Spiel kennt keinen Tank – jede Sturmreihe ohne Eiszeit kostet den geeichten Abschlag (nach P-22 neu messen, Lauf 4)
+  return dayStrengthOf(t) - threeLinesCost(t.plan, level);
 }
 
 export function quickResult(input: MatchInput, level: number, cal: Calibration): MatchResult {

@@ -1,6 +1,6 @@
 /** Tests: Zustand im Spiel (P-22, Konzept docs/zustand-im-spiel.md) – eine Quelle für den Zustand zu Spielbeginn */
 import { describe, it, expect } from 'vitest';
-import { CONFIG, conditionFlags, drainFactor, expectedGame, offenseRating, scoreEffect, goalieShift, updateCondition, winExpectation, gameMorale, tankStep, traitShift, autoMatchplan, coachGrid, effectiveRating, estimatedRating, lineupOptions, overall, readiness, simulateMatch, stateFactor } from '@ehm/core';
+import { CONFIG, conditionFlags, dayStrength, teamStrength, drainFactor, expectedGame, offenseRating, scoreEffect, goalieShift, updateCondition, winExpectation, gameMorale, tankStep, traitShift, autoMatchplan, coachGrid, effectiveRating, estimatedRating, lineupOptions, overall, readiness, simulateMatch, stateFactor } from '@ehm/core';
 import { world, input } from './helpers.ts';
 
 const S = CONFIG.STATE;
@@ -338,5 +338,33 @@ describe('Spielstand-Effekt (P-22 T-5)', () => {
       risiko += (r.scenes ?? []).filter((s) => s.kind === 'spielstand' && s.art === 'risiko').length;
     }
     expect(risiko).toBeGreaterThan(0);
+  });
+});
+
+describe('Tagesstärke der Würfeltabelle (P-22 Schritt 9)', () => {
+  const t = input(world.clubs.find((c) => c.leagueId === world.leagues[0].id)!.id);
+  const roster = t.players, plan = t.plan;
+  const withState = (m: number, f: number, fit: number) => new Map(roster.map((p) => [p.id, { ...p, condition: { ...p.condition, morale: m, form: f, fitness: fit } }]));
+  const N = S.REF_MORALE.normal, F = S.REF_FORM.normal, FIT = S.REF_FITNESS.normal;
+
+  it('normaler Zustand = Nennwert; besser/schlechter verschiebt in dieselbe Richtung', () => {
+    const normal = withState(N, F, FIT);
+    expect(dayStrength(plan, normal)).toBeCloseTo(teamStrength(plan, normal), 6);
+    expect(dayStrength(plan, withState(S.REF_MORALE.top, S.REF_FORM.top, FIT))).toBeGreaterThan(teamStrength(plan, normal));
+    expect(dayStrength(plan, withState(S.REF_MORALE.weak, S.REF_FORM.weak, S.REF_FITNESS.weak))).toBeLessThan(teamStrength(plan, normal));
+  });
+
+  it('Torhüter zählt über die Tagesform (wie effectiveRating)', () => {
+    const g = plan.goalies[0];
+    const normal = withState(N, F, FIT);
+    const hot = new Map(normal); hot.set(g, { ...normal.get(g)!, condition: { ...normal.get(g)!.condition, form: S.REF_FORM.top } });
+    const gp = hot.get(g)!;
+    expect(dayStrength(plan, hot) - dayStrength(plan, normal)).toBeCloseTo(0.25 * (effectiveRating(gp) - overall(gp)), 6);
+  });
+
+  it('Schalter aus: genau die nominelle Stärke', () => {
+    const bad = withState(S.REF_MORALE.weak, S.REF_FORM.weak, S.REF_FITNESS.weak);
+    CONFIG.P22.ON = false;
+    try { expect(dayStrength(plan, bad)).toBe(teamStrength(plan, bad)); } finally { CONFIG.P22.ON = true; }
   });
 });

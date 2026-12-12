@@ -11,7 +11,7 @@ export {
   familiarityKeys, familiarityLabel, familiarityValue, learningRate, seedFamiliarity, teamFamiliarity, trainFamiliarity,
   updateFamiliarity,
 } from './familiarity.ts';
-export { D_SLOTS, F_SLOTS, autoMatchplan, isImport, sanitizePlan, slotPick, teamStrength } from './lineup.ts';
+export { D_SLOTS, F_SLOTS, autoMatchplan, dayStrength, isImport, sanitizePlan, slotPick, teamStrength } from './lineup.ts';
 export { coverCheck, lineupOptions, planCheck, ruleContext, slotsOption, youngOption } from './lineupRules.ts';
 export { bestStrength, ruleStrength } from './planStrength.ts';
 export { type YoungFill, applyShortage, applyYoungRule, isFillTemp, isTemp } from './shortage.ts';

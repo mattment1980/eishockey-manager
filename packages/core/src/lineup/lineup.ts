@@ -181,15 +181,33 @@ export function autoMatchplan(players: Player[], opts: LineupOptions): Matchplan
   };
 }
 
-/** Mannschaftsstärke (Durchschnitt der Aufstellung, gewichtet nach Eiszeit) */
-export function teamStrength(plan: Matchplan, byId: Map<string, Player>): number {
+/**
+ * Stärke einer Aufstellung: Feldspieler nach Eiszeit gewichtet (je mit `skater(p, Position)`), dazu der Torhüter (`goalie(p)`),
+ * 3 : 1. Gemeinsame Rechnung für `teamStrength` und `dayStrength`.
+ */
+function lineupStrength(plan: Matchplan, byId: Map<string, Player>, skater: (p: Player, slot: Position) => number, goalie: (p: Player) => number): number {
   let sum = 0, tot = 0;
   // Jeder Spieler mit seiner Stärke auf dem Platz (fremde Position kostet, siehe positionFit)
-  plan.forwardLines.forEach((line, i) => line.forEach((id, k) => { sum += slotRating(byId.get(id)!, F_SLOTS[k]) * plan.forwardShares[i]; tot += plan.forwardShares[i]; }));
-  plan.defensePairs.forEach((pair, i) => pair.forEach((id, k) => { sum += slotRating(byId.get(id)!, D_SLOTS[k]) * plan.defenseShares[i]; tot += plan.defenseShares[i]; }));
+  plan.forwardLines.forEach((line, i) => line.forEach((id, k) => { sum += skater(byId.get(id)!, F_SLOTS[k]) * plan.forwardShares[i]; tot += plan.forwardShares[i]; }));
+  plan.defensePairs.forEach((pair, i) => pair.forEach((id, k) => { sum += skater(byId.get(id)!, D_SLOTS[k]) * plan.defenseShares[i]; tot += plan.defenseShares[i]; }));
   const skaters = sum / tot;
-  const g = overall(byId.get(plan.goalies[0])!);
+  const g = goalie(byId.get(plan.goalies[0])!);
   return skaters * 0.75 + g * 0.25;
+}
+
+/** Mannschaftsstärke (Durchschnitt der Aufstellung, gewichtet nach Eiszeit), nominell ohne Zustand */
+export function teamStrength(plan: Matchplan, byId: Map<string, Player>): number {
+  return lineupStrength(plan, byId, slotRating, overall);
+}
+
+/**
+ * Tagesstärke (P-22 Schritt 9): wie `teamStrength`, aber jeder Spieler mit seiner aktuellen Stärke aus derselben Quelle wie Engine und
+ * Anzeige (`effectiveRating`: Feldspieler über den Zustandsfaktor, Torhüter über die Tagesform). Grundlage des gewürfelten Spiels
+ * und der Würfeltabelle. Mit Schalter P22 aus genau `teamStrength`.
+ */
+export function dayStrength(plan: Matchplan, byId: Map<string, Player>): number {
+  if (!p22On()) return teamStrength(plan, byId);
+  return lineupStrength(plan, byId, (p, slot) => effectiveRating(p, slotRating(p, slot)), (p) => effectiveRating(p));
 }
 
 /**

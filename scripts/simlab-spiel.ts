@@ -69,7 +69,7 @@ if (cmd === 'eichen') {
   const t0 = Date.now();
   let hash = '';
   for (const level of [1, 2, 3]) {
-    const r = await play({ scenario: 'liga', level, edges: [0, 0.02, 0.04, 0.06] }, {}, 0, per);
+    const r = await play({ scenario: 'liga', level, edges: [0, 0.02, 0.04, 0.06], dayGap: true }, {}, 0, per);
     hash = r.configHash;
     levels[level] = calibrateLevel(r.recs);
     const c = levels[level].coef;
