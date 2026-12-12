@@ -4,10 +4,10 @@
  */
 import type { Player, Tactics } from '@ehm/schema';
 import type { Rng } from '../../base/index.ts';
-import { fitnessFactor, p22On, positionFit, stateFactor, toDisplay1 } from '../../base/index.ts';
+import { fitnessFactor, goalieShift, p22On, positionFit, stateFactor, toDisplay1 } from '../../base/index.ts';
 import { teamStrength } from '../../lineup/index.ts';
 import { K08, K08_ATTR, K08_ROLE_W } from '../../config/k08.ts';
-import { MOOD, TANK } from '../../config/playerState.ts';
+import { MOOD, STATE, TANK } from '../../config/playerState.ts';
 import type { Side, TeamInput } from '../../base/index.ts';
 import type { RuleTeam } from './rules.ts';
 import { moodInit } from './mood.ts';
@@ -71,15 +71,22 @@ export function refreshSkater(sk: SK): void {
   sk.f = f; sk.m = m / K08_ATTR.length;
 }
 
-/** Torhüterwerte aus Rohwerten und Zustand (P-22: Tank nach Schüssen, Spielmoral); P-22 aus = reine Fähigkeiten */
+/**
+ * Torhüter: Werte = reine Fähigkeiten. P-22 (T-1): Bereitschaft (Tank nach Schüssen, Spielmoral) und Form verschieben seine
+ * Tagesform `gform` (Zufall `gNoise` + Verschiebung `goalieShift`), die im Exponenten der Torchance wirkt.
+ */
 export function refreshGoalie(tm: TK): void {
-  if (!p22On()) { tm.g = { ...tm.gRaw }; return; }
-  const f = stateFactor({ fitness: tm.gCond.fitness - tm.gPerm, form: tm.gCond.form, morale: tm.gGm }, true);
+  if (!p22On()) return;
   tm.gMAt = tm.gGm;
-  if (f === tm.gF) return;
-  const g: GV = { ...tm.gRaw };
-  for (const k in g) g[k] *= f;
-  tm.g = g; tm.gF = f;
+  tm.gShift = goalieShift({ fitness: tm.gCond.fitness - tm.gPerm, form: tm.gCond.form, morale: tm.gGm });
+  tm.gform = tm.gNoise + tm.gShift;
+}
+
+/** Zufall der Tagesform des Torhüters einmal ziehen (Spielbeginn, Torhüterwechsel); P-22 aus: wie vorher σ K08.GFORM_SD ohne Zustand */
+export function drawDayForm(tm: TK, rng: Rng): void {
+  if (!p22On()) { tm.gform = rng.normal(0, K08.GFORM_SD); return; }
+  tm.gNoise = rng.normal(0, STATE.G_DAYFORM_SD);
+  tm.gform = tm.gNoise + tm.gShift;
 }
 
 export function wg(g: GV, ws: Record<string, number>): number {
@@ -97,7 +104,9 @@ export class TK {
   sk: Map<string, SK>; skList!: SK[];
   gRaw!: GV; gCond!: { fitness: number; form: number; morale: number }; gPerm = 0;
   /** Torhüter: Charakterzüge, Spielmoral (aktuell) und Faktor der letzten Berechnung */
-  gTraits!: Set<string>; gGm = 50; gMAt = 50; gF = NaN; gShift = 0;
+  gTraits!: Set<string>; gGm = 50; gMAt = 50; gMoodShift = 0;
+  /** P-22 (T-1): Zufall und Verschiebung der Tagesform des Torhüters; `gform` = gNoise + gShift */
+  gNoise = 0; gShift = 0;
   fs: number[]; ds: number[];
   oz: string; dz: string;
   mo: number; md: number; mfc: number;
@@ -187,7 +196,7 @@ export class TK {
 
   /** Torhüter ins Tor (Start oder Wechsel): Fähigkeiten, Zustand vor dem Spiel, voller Tank (P-22) */
   setGoalie(p: Player) {
-    this.gRaw = { ...p.goalie! }; this.gCond = conditionOf(p); this.gPerm = 0; this.gF = NaN;
+    this.gRaw = { ...p.goalie! }; this.g = { ...this.gRaw }; this.gCond = conditionOf(p); this.gPerm = 0;
     this.gTraits = new Set(p.traits.filter((t) => t.strength >= 50).map((t) => t.id)); this.gGm = this.gCond.morale;
     if (this.skList) moodInit(this);
     refreshGoalie(this);

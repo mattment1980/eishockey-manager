@@ -4,6 +4,7 @@
  */
 import type { World } from '@ehm/schema';
 import { MOOD, P22, STATE } from '../config/playerState.ts';
+import { K08 } from '../config/k08.ts';
 import { staffOfClub } from './update.ts';
 
 /** Werte, aus denen der Zustand entsteht (Fitness 0–100, Form 0–100, Moral 0–100) */
@@ -27,16 +28,26 @@ export function readiness(c: StateInput, goalie = false): number {
   return (1 - mix) * avg + mix * Math.min(m, f);
 }
 
-/** Anteil auf die Spielwerte aus Bereitschaft und Form (0 = normaler Zustand); Größe nach oben und unten getrennt */
-export function stateMod(c: StateInput, goalie = false): number {
-  const r = readiness(c, goalie), s = stateScale(c.form, STATE.REF_FORM);
-  const rUp = goalie ? STATE.G_READY_UP : STATE.READY_UP, rDown = goalie ? STATE.G_READY_DOWN : STATE.READY_DOWN;
-  const fUp = goalie ? STATE.G_FORM_UP : STATE.FORM_UP, fDown = goalie ? STATE.G_FORM_DOWN : STATE.FORM_DOWN;
-  return r * (r >= 0 ? rUp : rDown) + s * (s >= 0 ? fUp : fDown);
+/** Feldspieler: Anteil auf die Spielwerte aus Bereitschaft und Form (0 = normaler Zustand); Größe nach oben und unten getrennt */
+export function stateMod(c: StateInput): number {
+  const r = readiness(c), s = stateScale(c.form, STATE.REF_FORM);
+  return r * (r >= 0 ? STATE.READY_UP : STATE.READY_DOWN) + s * (s >= 0 ? STATE.FORM_UP : STATE.FORM_DOWN);
 }
 
-/** Faktor auf die Spielwerte (1 = normaler Zustand) */
-export const stateFactor = (c: StateInput, goalie = false): number => 1 + stateMod(c, goalie);
+/** Feldspieler: Faktor auf die Spielwerte (1 = normaler Zustand) */
+export const stateFactor = (c: StateInput): number => 1 + stateMod(c);
+
+/**
+ * Torhüter (T-1): Verschiebung seiner Tagesform aus Bereitschaft und Form (0 = normaler Zustand, positiv = hält besser).
+ * Die Engine zieht sie im Exponenten der Torchance ab; Anzeige und Schätzung rechnen sie über `goalieStatePoints` in Punkte um.
+ */
+export function goalieShift(c: StateInput): number {
+  const r = readiness(c, true), s = stateScale(c.form, STATE.REF_FORM);
+  return r * (r >= 0 ? STATE.G_READY_SHIFT_UP : STATE.G_READY_SHIFT_DOWN) + s * (s >= 0 ? STATE.G_FORM_SHIFT_UP : STATE.G_FORM_SHIFT_DOWN);
+}
+
+/** Torhüter: Verschiebung der Tagesform in Torhüterpunkten (Skala 1–200), so wie sie in der Torchance wirkt (÷ K_G je 20 Punkte) */
+export const goalieStatePoints = (c: StateInput): number => (goalieShift(c) * 20) / K08.K_G;
 
 /**
  * Raster des Trainerteams eines Vereins in Stärkepunkten (Konzept E7): je besser Cheftrainer und Co-Trainer in Taktik und Motivation,

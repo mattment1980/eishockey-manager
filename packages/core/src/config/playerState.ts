@@ -41,18 +41,22 @@ export const STATE = {
   FORM_DOWN: 0.024,
 
   /**
-   * Torhüter: gleiche Bausteine, eigene Gewichte, Form führt (Konzept 6, Budget ≈ 0,25 Stärkepunkte).
-   * Wirkt als Faktor auf seine Torhüterwerte. Umrechnung in Stärkepunkte ist noch nicht gemessen – Startwerte für das Testprotokoll.
+   * Torhüter (Befund T-1, Matthias 12.12.2026, Konzept 6): Bereitschaft und Form verschieben seine Tagesform im Exponenten der
+   * Torchance, nicht seine Werte. Tagesform = Zufall (σ G_DAYFORM_SD, einmal je Spiel) + G_FORM_SHIFT × Formskala + G_READY_SHIFT × Bereitschaft.
+   * Umrechnung für Anzeige und Schätzung: 0,1 Tagesform ≈ 0,1 × 20 / K08.K_G ≈ 29 Torhüterpunkte (≈ 2,9 in der Anzeige).
+   * Ziel: Torhüter top gegen normal ≈ 0,25 Stärkepunkte der Mannschaft. Startwerte für das Testprotokoll.
    */
   G_READY_W_MORALE: 0.5,
   G_READY_W_FITNESS: 0.5,
   G_READY_MIN_MIX: 0.5,
-  /** Zu-/Abschlag auf die Torhüterwerte bei Bereitschaft ±1; Spanne 0–0,05 */
-  G_READY_UP: 0.01,
-  G_READY_DOWN: 0.01,
-  /** Zu-/Abschlag auf die Torhüterwerte bei Form-Skala ±1 (führt); Spanne 0–0,06 */
-  G_FORM_UP: 0.02,
-  G_FORM_DOWN: 0.02,
+  /** Verschiebung der Tagesform bei Form-Skala ±1 (führt); Spanne 0–0,2 */
+  G_FORM_SHIFT_UP: 0.10,
+  G_FORM_SHIFT_DOWN: 0.10,
+  /** Verschiebung der Tagesform bei Bereitschaft ±1; Spanne 0–0,15 */
+  G_READY_SHIFT_UP: 0.05,
+  G_READY_SHIFT_DOWN: 0.05,
+  /** Zufall der Tagesform mit P-22 (vorher K08.GFORM_SD 0,15, das nur noch für P-22 aus gilt): kleiner, weil die echte Form einen Teil erklärt; Spanne 0–0,2 */
+  G_DAYFORM_SD: 0.11,
 
   /**
    * Schätzung des Trainerteams (Konzept E7): Die Abweichung vom Nennwert durch den Zustand wird auf ein Raster in Stärkepunkten

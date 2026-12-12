@@ -20,7 +20,7 @@ Diese Datei ist die verbindliche Grundlage für den Test. Sie sagt, was gebaut i
 
 | Schritt | Inhalt | Ort |
 |---|---|---|
-| 1 Eine Quelle | Zustandsfaktor je Spieler: Bereitschaft (Fitness und Moral, halb Schnitt, halb schwächeres Glied) × Größe + Form additiv; Torhüter mit eigenen Gewichten. Engine und Anzeige „aktuell“ nutzen dieselbe Rechnung | `base/playerState.ts`, `config/playerState.ts` (`STATE`) |
+| 1 Eine Quelle | Zustandsfaktor je Feldspieler: Bereitschaft (Fitness und Moral, halb Schnitt, halb schwächeres Glied) × Größe + Form additiv. Torhüter (T-1): Bereitschaft und Form verschieben seine Tagesform im Exponenten der Torchance (`goalieShift`), seine Werte bleiben reine Fähigkeiten. Engine und Anzeige „aktuell“ nutzen dieselbe Rechnung | `base/playerState.ts`, `config/playerState.ts` (`STATE`) |
 | 2 Schätzung des Trainers | Raster 0,5/0,3/0,2/0,1 nach Taktik+Motivation (Chef ⅔, Co ⅓), Grenzen 65/80/105 (Matthias, Variante A). Aufstellung und Anzeige mit der Schätzung, Engine mit dem echten Zustand | `coachGrid`, `estimatedRating`, `lineup/lineup.ts` |
 | 3 Tank | Tank je Spieler: Verbrauch auf dem Eis nach Ausdauer, ein Teil bleibt bis Spielende, Rest erholt sich auf der Bank, in der Drittelpause, in der Auszeit; Torhüter je Schuss. Mannschaftsabzug `FATIGUE` nur noch mit Schalter aus | `engine/k08/tank.ts`, `TANK` |
 | 4 Spielmoral | ohne Speicher: Ausgangsmoral + Rückenwind − Lawine + Reaktion auf Gegenwind (über 70 „Jetzt erst recht“, unter 50 Einbruch). Charakterzüge über Tabelle `MOOD.TRAIT_SHIFT`, Leader/Kapitän auf dem Eis, Motivator. Mit Schalter an entfallen Aufholen, Moral, Leader, Motivator, Momentum-Bonus im Mannschaftsdruck | `engine/k08/mood.ts`, `MOOD` |
@@ -32,7 +32,7 @@ Diese Datei ist die verbindliche Grundlage für den Test. Sie sagt, was gebaut i
 **Noch nicht gebaut** (Matthias 12.12.2026: nach Lauf 3, vor Lauf 4):
 - **Schritt 9 Würfeltabelle vorbereiten:** Die Tagesstärke der gewürfelten Spiele enthält den Zustand noch nicht. **Folge für den Test:** Welt-Läufe mit `--spiele wuerfel` und Lauf 4 erst nach Schritt 9. Läufe 1–3 (Spiel-Labor) sind davon nicht betroffen.
 
-**Schalter:** `P22.ON` (Standard `true`). In einer Variante: `{"P22.ON": false}` = Verhalten vor P-22. Mit Schalter aus rechnet die Engine bitgleich wie vor P-22 (an 8 Spielen geprüft).
+**Schalter:** `P22.ON` (Standard `true`). In einer Variante: `{"P22.ON": false}` = Engine und Anzeige wie vor P-22. Mit Schalter aus rechnet die Engine bitgleich wie vor P-22 (Test `tests/p22aus.test.ts`, 8 Spiele gegen den Stand f80c8ae). **Im Labor:** Die Mannschaften werden einmal gebaut und allen Varianten mitgegeben, ihre Aufstellungen entstehen mit Schalter an (Trainer-Schätzung). `{"P22.ON": false}` vergleicht also gepaart nur die Engine bei gleichen Aufstellungen – für Z9a richtig so.
 
 ## 3 Abweichungen vom Konzept und Festlegungen des Bau-Chats
 
@@ -40,7 +40,7 @@ Diese Datei ist die verbindliche Grundlage für den Test. Sie sagt, was gebaut i
 |---|---|---|
 | Größe nach unten | `READY_DOWN` = `READY_UP` = 0,052 | nur so kommt „top gegen schwach“ auf ≈ 2,5. Fitness allein schwach kostet damit ≈ 0,34 statt heute ≈ 0,45 Punkte |
 | Werte außerhalb der Bezugswerte | lineare Verlängerung, kein Deckel (Fitness 80 = −1,5) | keine Hilfsgrößen |
-| Torhüter | Form ±2 %, Bereitschaft ±1 % auf seine Werte; Umrechnung in Stärkepunkte nicht gemessen. `GFORM_SD` unverändert | Konzept 6: Rest-Zufall kleiner, Größe im Test |
+| Torhüter (T-1, Matthias 12.12.2026) | Tagesform = Zufall (σ `STATE.G_DAYFORM_SD` 0,11, einmal je Spiel) + `G_FORM_SHIFT` 0,10 × Formskala + `G_READY_SHIFT` 0,05 × Bereitschaft (je oben/unten getrennt); neu gerechnet je Schuss (Tank) und bei Änderung der Spielmoral. `K08.GFORM_SD` 0,15 gilt nur noch mit Schalter aus. Anzeige „aktuell“ und Schätzung: Verschiebung × 20 / `K_G` in Torhüterpunkten (0,10 ≈ +2,9 in der Anzeige) | Befund T-1: über die Werte wirkte der Zustand nur ≈ 0,05–0,11 statt ≈ 0,25 Stärkepunkte |
 | Ohne Co-Trainer | sein Drittel zählt 0 | Ursache und Wirkung |
 | „Nervenstark“ | gibt es nicht; Gegenstück ist Nervenbündel (−10). Big Game wirkt weiter nur im Duell | Bestätigung durch Matthias steht aus |
 | Gegenwind „klar stärkerer Gegner“ | voll ab 1,5 Stärkepunkten Abstand (nominell) | wie bisher `MOR_UD_GAP` |
@@ -55,7 +55,7 @@ Diese Datei ist die verbindliche Grundlage für den Test. Sie sagt, was gebaut i
 
 - **Bezugswerte** `STATE.REF_FITNESS|REF_FORM|REF_MORALE.{weak,normal,top}` = 85/95/99, 35/50/65, 35/60/85
 - **Bereitschaft und Form** `STATE.READY_W_MORALE` 0,36, `READY_W_FITNESS` 0,16, `READY_MIN_MIX` 0,5, `READY_UP` / `READY_DOWN` 0,052, `FORM_UP` / `FORM_DOWN` 0,024
-- **Torhüter** `STATE.G_READY_W_*` 0,5/0,5, `G_READY_MIN_MIX` 0,5, `G_READY_UP/DOWN` 0,01, `G_FORM_UP/DOWN` 0,02; Rest-Zufall `K08.GFORM_SD` 0,15
+- **Torhüter (T-1)** `STATE.G_FORM_SHIFT_UP/DOWN` 0,10, `G_READY_SHIFT_UP/DOWN` 0,05, `G_DAYFORM_SD` 0,11, `G_READY_W_*` 0,5/0,5, `G_READY_MIN_MIX` 0,5; `K08.GFORM_SD` 0,15 nur noch für Schalter aus
 - **Trainerraster** `STATE.GRID_FROM.0–2` 65/80/105, `GRID_HEAD_SHARE` ⅔
 - **Tank** `TANK.DRAIN_PER_MIN` 0,8, `PERM_SHARE` 0,25, `STAMINA_K` 0,15, `BENCH_TAU` 90 s, `BREAK_KEEP` 0,2, `TIMEOUT_KEEP` 0,5, `G_PER_SHOT` 0,12
 - **Spielmoral** `MOOD.HIGH` 70, `LOW` 50, `REACT_UP/DOWN` 10, `TAILWIND` 10, `HEAD_DEFICIT_FULL` 3, `HEAD_PK_PER_MAN` 0,5, `HEAD_GAP_FULL` 1,5, `BLOWOUT_FROM` 4, `BLOWOUT_PER_GOAL` 8, `TRAIT_SHIFT.kaempfer` 10, `TRAIT_SHIFT.nervenbuendel` −10, `SHIFT_LEADER` 5, `SHIFT_MOTIVATOR` 5
@@ -133,3 +133,9 @@ Als eigene Datei `docs/p22-rueckmeldung-lauf3.md` auf `main` (reine Doku) und ku
 4. **Deckel (O-50):** greift welcher, wie stark, Empfehlung.
 5. **Für Schritt 9 wichtig:** gewählte Einstellung für die Würfeltabelle; ob `K08.K` geändert wurde; Streuung des Zustands, mit der Lauf 4 rechnen soll.
 6. **Offen für Lauf 4:** was dort zusätzlich zu prüfen ist.
+
+## 10 Änderungen nach Beginn des Tests
+
+| Datum | Befund | Änderung | Folge für den Test |
+|---|---|---|---|
+| 12.12.2026 | T-1 Torhüter-Zustand (Lauf 1: top +0,05 / +0,11 statt ≈ 0,25 Punkte) | Wirkweg über die Tagesform statt über die Werte (siehe Abschnitt 3); alte Stellschrauben `G_FORM_UP/DOWN`, `G_READY_UP/DOWN` entfallen | Torhüter-Zellen aus Lauf 1 neu messen; Lauf 2 siebt `G_FORM_SHIFT_*`, `G_READY_SHIFT_*`, `G_DAYFORM_SD` |

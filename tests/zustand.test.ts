@@ -1,6 +1,6 @@
 /** Tests: Zustand im Spiel (P-22, Konzept docs/zustand-im-spiel.md) – eine Quelle für den Zustand zu Spielbeginn */
 import { describe, it, expect } from 'vitest';
-import { CONFIG, conditionFlags, drainFactor, gameMorale, tankStep, traitShift, autoMatchplan, coachGrid, effectiveRating, estimatedRating, lineupOptions, overall, readiness, simulateMatch, stateFactor } from '@ehm/core';
+import { CONFIG, conditionFlags, drainFactor, goalieShift, gameMorale, tankStep, traitShift, autoMatchplan, coachGrid, effectiveRating, estimatedRating, lineupOptions, overall, readiness, simulateMatch, stateFactor } from '@ehm/core';
 import { world, input } from './helpers.ts';
 
 const S = CONFIG.STATE;
@@ -39,16 +39,20 @@ describe('Zustand zu Spielbeginn (P-22 Schritt 1)', () => {
     for (const x of [c(99, 85, 50), c(95, 85, 65), c(99, 60, 65), c(97, 80, 60)]) expect(stateFactor(x)).toBeLessThan(t);
   });
 
-  it('Torhüter reagiert auf die Form, die Form führt', () => {
-    expect(stateFactor(c(95, 60, 70), true)).toBeGreaterThan(stateFactor(c(95, 60, 50), true));
-    expect(S.G_FORM_UP).toBeGreaterThan(S.G_READY_UP);
+  it('Torhüter (T-1): Zustand verschiebt die Tagesform, nicht die Werte; die Form führt', () => {
+    expect(goalieShift(normal)).toBeCloseTo(0, 10);
+    expect(goalieShift(c(95, 60, 70))).toBeGreaterThan(goalieShift(c(95, 60, 50)));
+    expect(goalieShift(top)).toBeCloseTo(S.G_FORM_SHIFT_UP + S.G_READY_SHIFT_UP, 10);
+    expect(goalieShift(weak)).toBeCloseTo(-S.G_FORM_SHIFT_DOWN - S.G_READY_SHIFT_DOWN, 10);
+    expect(S.G_FORM_SHIFT_UP).toBeGreaterThan(S.G_READY_SHIFT_UP);
   });
 
   it('Anzeige „aktuell“ und Engine nutzen dieselbe Quelle', () => {
     const p = world.players.find((x) => x.position === 'C')!;
     expect(effectiveRating({ ...p, condition: { ...p.condition, ...top } }, 100)).toBeCloseTo(100 * stateFactor(top), 10);
     const g = world.players.find((x) => x.position === 'G')!;
-    expect(effectiveRating({ ...g, condition: { ...g.condition, form: 70 } }, 100)).toBeCloseTo(100 * stateFactor({ ...g.condition, form: 70 }, true), 10);
+    // Torhüter: Grundwert + Verschiebung der Tagesform in Punkten, so wie sie in der Torchance wirkt (÷ K_G je 20 Punkte)
+    expect(effectiveRating({ ...g, condition: { ...g.condition, form: 70 } }, 100)).toBeCloseTo(100 + (goalieShift({ ...g.condition, form: 70 }) * 20) / CONFIG.K08.K_G, 10);
   });
 
   it('Form des Torhüters wirkt im Spiel (gleicher Startwert, nur die Form anders)', () => {

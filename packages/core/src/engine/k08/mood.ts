@@ -67,7 +67,7 @@ function bigMoments(g: Game, side: Side, unit: SK[]): void {
 export function moodInit(tm: TK): void {
   const motiv = tm.ctraits.has('motivator') ? MOOD.SHIFT_MOTIVATOR : 0;
   for (const p of tm.skList) { p.shift = traitShift(p.traits) + motiv; p.lead = p.traits.has('leader') || p.id === tm.input.captainId; }
-  tm.gShift = traitShift(tm.gTraits) + motiv;
+  tm.gMoodShift = traitShift(tm.gTraits) + motiv;
 }
 
 /**
@@ -82,7 +82,7 @@ export function moodIce(g: Game, units: [SK[], SK[]]): void {
     let support = 0;
     for (const p of unit) if (p.lead) support++;
     for (const p of unit) p.gm = gameMorale(p.moralev, p.shift + MOOD.SHIFT_LEADER * (support - (p.lead ? 1 : 0)), s);
-    tm.gGm = gameMorale(tm.gCond.morale, tm.gShift, s);
+    tm.gGm = gameMorale(tm.gCond.morale, tm.gMoodShift, s);
     if (g.rec.keep) bigMoments(g, side, unit);
     if (support && !tm.leaderAnnounced && g.g[1 - side] > g.g[side]) {
       tm.leaderAnnounced = true;

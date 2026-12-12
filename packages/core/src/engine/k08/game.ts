@@ -10,7 +10,7 @@ import {
   K08, K08_BO, K08_BO_FC, K08_COVER, K08_FOX_COUNTER, K08_HARD_PENS, K08_PEN_KINDS, K08_W,
 } from '../../config/k08.ts';
 import type { MatchInput, PlayerGameStats, Side } from '../../base/index.ts';
-import { TK, w, wg, type SK } from './team.ts';
+import { TK, drawDayForm, w, wg, type SK } from './team.ts';
 import { possession, shot } from './play.ts';
 import { Recorder } from './record.ts';
 import { tankBreak, tankIce, tankTime, tankTimeout } from './tank.ts';
@@ -69,7 +69,7 @@ export class Game {
     for (const tm of this.T) {
       tm.form = this.rng.normal(0, K08.FORM_SD);
     }
-    for (const tm of this.T) tm.gform = this.rng.normal(0, K08.GFORM_SD);
+    for (const tm of this.T) drawDayForm(tm, this.rng);
     for (const tm of this.T) {
       const ids = [...tm.all.map((p) => p.id), ...tm.input.plan.goalies];
       for (const id of ids) {

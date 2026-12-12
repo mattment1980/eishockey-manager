@@ -1,7 +1,7 @@
 import type { Player, Position, SkaterAttribute, GoalieAttribute } from '@ehm/schema';
 import { C } from '../config/engine.ts';
 import { isDefensePos } from './positions.ts';
-import { coarsestGrid, p22On, stateFactor } from './playerState.ts';
+import { coarsestGrid, goalieStatePoints, p22On, stateFactor } from './playerState.ts';
 
 type Weights<K extends string> = Partial<Record<K, number>>;
 
@@ -105,11 +105,11 @@ export const capMod = (m: number): number => Math.max(-C.CHARACTER_CAP, Math.min
 export const goalieFormFactor = (form: number): number => 1 + (form - 50) / 800;
 
 /**
- * Aktuelle Stärke: Grundwert × Zustandsfaktor (`stateFactor`, P-22) – genau so bewertet die Match-Engine den Spieler
+ * Aktuelle Stärke: Grundwert × Zustandsfaktor (`stateFactor`, P-22); Torhüter: Grundwert + Verschiebung der Tagesform in Punkten (`goalieStatePoints`, T-1) – genau so bewertet die Match-Engine den Spieler
  * zu Spielbeginn (ohne Position, Chemie, Eingespieltheit und Verlauf im Spiel). Mit P-22 aus gilt die alte Formel mit Deckel.
  */
 export function effectiveRating(p: Player, base: number = overall(p)): number {
-  if (p22On()) return base * stateFactor(p.condition, p.position === 'G');
+  if (p22On()) return p.position === 'G' ? base + goalieStatePoints(p.condition) : base * stateFactor(p.condition);
   const fit = fitnessFactor(p.condition.fitness);
   if (p.position === 'G') return base * fit * goalieFormFactor(p.condition.form);
   return base * fit * (1 + capMod(formMoraleMod(p.condition)));
