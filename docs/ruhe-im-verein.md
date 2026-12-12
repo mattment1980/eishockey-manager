@@ -1,6 +1,6 @@
 # Ruhe im Verein (P-12, Konzept K-01)
 
-Stand: 12.12.2026 · Konzept-Runde mit Matthias läuft · noch nicht gebaut · Backlog: P-12 (K-01, I-45, A-48, I-21, I-07, I-43, I-49, I-29, I-28, I-06, T-07)
+Stand: 12.12.2026 · **Konzept fertig** (R1–R22, mit Matthias) · noch nicht gebaut · Backlog: P-12 (K-01, I-45, A-48, I-21, I-07, I-43, I-49, I-29, I-28, I-06, T-07)
 
 Dieses Dokument beschreibt, **wie die Werte zwischen den Spielen entstehen**: Charakter der Spieler, Anlässe in Kabine und Umfeld, Bindung an den Verein und das Lagebild des Vereins. **Wie** Moral, Form, Fitness und Chemie im Spiel wirken, regelt `docs/zustand-im-spiel.md` (P-22). P-12 liefert dafür nur die Treiber und ändert die Mechanik von P-22 nicht.
 
@@ -13,7 +13,7 @@ Dieses Dokument beschreibt, **wie die Werte zwischen den Spielen entstehen**: Ch
 | 3 Bindung | Was hält ihn im Verein? | I-49, I-29 |
 | 4 Lagebild Verein | Wie steht der Verein da (Führung und Kabine)? | K-01, I-28, I-06, T-07 |
 
-Konzipiert wird in dieser Reihenfolge. Nicht in P-12: I-48 (→ P-25 Fitness und Belastung), I-35, I-36, I-38 (Prio C; I-38 Trainerwechsel wird bei den Gegenmitteln neu geprüft).
+Konzipiert wird in dieser Reihenfolge. Nicht in P-12: I-48 (→ P-25 Fitness und Belastung), I-35, I-36 (Prio C). I-38 Trainerwechsel ist als Gegenmittel Teil von P-12 (R19).
 
 ## 2 Entscheidungen
 
@@ -29,38 +29,52 @@ Konzipiert wird in dieser Reihenfolge. Nicht in P-12: I-48 (→ P-25 Fitness und
 | R8 | Veränderung der Grundeigenschaften (I-21) | Lebenslang, aber **klein und gerichtet**: bestimmte Erlebnisse verschieben bestimmte Grundeigenschaften dauerhaft (z. B. Mentor/Spielerversteher → Professionalität und Selbstbeherrschung ↑; Kapitänsamt → Führungswille ↑; große Spiele, Titel → Nervenstärke ↑; lange Bank/Tribüne → Nervenstärke ↓; Auslandswechsel → Anpassung ↑). Stärke über die **Formbarkeit**, die mit dem Alter sinkt; je Grundeigenschaft eigene Beweglichkeit (Ego und Ehrgeiz fast fest; Nervenstärke, Selbstbeherrschung, Professionalität, Anpassung formbar). Züge mit Puffer an der Schwelle (z. B. entstehen ab 60, verschwinden unter 55), damit sie nicht flackern. Kein Hintrainieren von Charakteren: Wirkung je Jahr klein, abhängig von Staff und Erlebnissen (Matthias 12.12.2026) |
 | R9 | Sichtbarkeit des Charakterprofils | **Fremde Spieler:** nur über Scouting (Züge nach und nach, auffällige zuerst; Gutachten des Psychologen vor der Verpflichtung). **Eigene Spieler:** Transparenz wächst mit der **Vereinszugehörigkeit** in Stufen 1–5, je halbes Jahr eine Stufe (Zählung beginnt in der Jugend – Eigengewächse sind daher gut bekannt); ein **Psychologe** beschleunigt das, sodass nach einem Jahr alles sichtbar ist. Wissen aus dem Scouting geht beim Wechsel nicht verloren (Startstufe nach Scouting-Stand). **Beziehungsgeflecht:** sichtbar über die **Beziehung des Trainers** zu den Spielern – hat der Trainer eine gute Beziehung zu einem Spieler, sieht er dessen Beziehungen; der Psychologe verstärkt den Trainer. Folge: ein neuer Trainer sieht anfangs wenig – ein Trainerwechsel kostet Einblick in die Kabine. Keine Zahlen in der Oberfläche, nur Worte und Spannen; die KI sieht nur, was ihr Staff weiß (Matthias 12.12.2026) |
 | R10 | Erzeugung der Profile | Grundeigenschaften unabhängig um die Mitte gewürfelt **plus wenige plausible Zusammenhänge** (Ego und Verträglichkeit leicht gegenläufig, Professionalität und Ehrgeiz leicht gleichläufig, **Reife mit dem Alter**: Ältere im Schnitt etwas professioneller, nervenstärker, beherrschter); keine Profile nach Spielertyp. Die meisten Profile sind **halbwegs rund**, aber **einige wenige extreme Profile** („richtige Psychos“) gehören dazu – breite Ränder der Verteilung bzw. seltene Ausreißer in einzelnen Grundeigenschaften. **Zielhäufigkeit je Zug** (z. B. Diva ≈ 8 %, Leader ≈ 10 %), die Schwellen werden darauf geeicht (ohne Simulation). Staff wird genauso erzeugt; beim CSV-Import werden die Grundeigenschaften gewürfelt (Matthias 12.12.2026) |
+| R11 | Aufbau der Moral | **Moral = persönliche Mitte + Stöße.** Die **persönliche Mitte** (wohin die Moral zurückfällt) ergibt sich aus den Grundeigenschaften des Spielers (sie gewichten, z. B. Professionalität, Ehrgeiz, Führungswille, Geselligkeit), den Beziehungen im Team (Ausreißer zählen mehr als der Schnitt), der Beziehung zum Trainer, Rolle/Eiszeit gegen Erwartung und dem Lagebild des Vereins; sie ist **träge**. **Stöße** kommen aus Anlässen (Events, Gespräche, Lob/Kritik, Strafen, gehaltene oder gebrochene Versprechen, Anlässe aus dem Lagebild) und klingen **je nach Art schnell oder langsam** zur Mitte ab. Sieg und Niederlage wirken nicht mehr direkt auf die Moral (R3); die Mitte ersetzt das feste Pendeln Richtung 60. Die Basismoral je Verein (Idee A-28) ist der gemeinsame Anteil aus Lagebild und Trainer. Folge: Die Verteilung der Moral ändert sich – die Startwerte von P-22 werden nach dem Bau von P-12 einmal nachgeeicht (Matthias 12.12.2026) |
+| R12 | Kabinengrafik | Das Beziehungsnetz wird in der Kabine grafisch dargestellt, als **Stakeholder-Map**: Spieler als Knoten, Beziehungen als Linien (Freundschaft/Feindschaft, Stärke), laufend neu gruppiert – **Integrationsfiguren** mit vielen Beziehungen in der Mitte, Freundesgruppen als **Cluster**; der Trainer mit seinen Linien dazu. Sichtbar ist nur, was der Trainer weiß (R9) (Matthias 12.12.2026) |
+| R13 | Kabinenstimmung und Anlässe | **Kabinenstimmung** −100 … +100, neutral bei 0: bei +100 Top-Stimmung (sehr wenige negative Events, alle sind Freunde), bei −100 hasst jeder jeden (sehr viele schlechte Events). Sie wird **aus der Beziehungsmatrix berechnet** (kein eigener Speicherwert; tiefe Feindschaften und Integrationsfiguren zählen stärker) und ist die Kabinen-Hälfte des Lagebilds (Baustein 4). **Anlässe entstehen aus der Lage** statt in festem Takt: Die Kabinenstimmung bestimmt Häufigkeit und Richtung (negativ/positiv), der Anlass sucht sich passende Beteiligte (Zoff das Paar mit der schlechtesten Beziehung, Ausraster den Spieler mit der geringsten Selbstbeherrschung). Zwei Arten: **stille Anlässe** (ohne Entscheidung, Meldung/Feed je nach Wissen des Trainers) und **Events mit Handlung** (Popup, nur bei größeren Anlässen, gedrosselt – nur die Fragen an den Manager, nicht die Anlässe). Auch Privates gehört dazu, z. B. Geburtstag: alle eingeladen außer dem Intimfeind (Freundschaften in der Gruppe wachsen) oder den Intimfeind auch eingeladen (bessere Stimmung). Vorhandene Events bleiben nutzbar, ihr Vokabular wird um Grundeigenschaften, Beziehungen, Kabinenstimmung und Lagebild erweitert; KI-Vereine erleben dieselben Anlässe (Matthias 12.12.2026) |
+| R14 | Playoff-Prämien (I-43) | Event mit Handlung zu Playoff-Beginn: Der Mannschaftsrat (Kapitän bzw. Leader) fordert eine Prämie je Runde; Höhe nach Erwartung (Favorit mehr, Außenseiter weniger), Grundeigenschaften des Wortführers (Ego, Ehrgeiz) und Umsatzniveau der Liga. Antworten: **voll zahlen** (kleiner positiver Stoß), **Gegenangebot** (Erfolg nach Beziehung zum Wortführer), **ablehnen** (spürbarer negativer Stoß für die Kabine, stärker bei hohem Ego, schwächer bei hoher Verträglichkeit). Geld fließt nur bei tatsächlich erreichter Runde – Geldsenke, die nur bei Erfolg greift (Bezug P-23). KI-Vereine entscheiden nach ihrer Vereinsführung (Korridor, Charakter des Vorstands) (Matthias 12.12.2026) |
+| R15 | Bindung als Gedächtnis (I-49, I-29) | **Bindung** ist ein eigener, langsamer Wert je Spieler und Verein – ein Gedächtnis, kein Momentwert der Moral. Bestandteile: **Heimatverbundenheit** (Ausbildungsverein), **Zugehörigkeit** (Dauer im Verein), **Beziehungen** (Freunde im Team, Verhältnis zu Trainer und Verein; gebrochene Versprechen und Ausbootung belasten hier). Tempo nach Grundeigenschaften. Ab einer gewissen Zugehörigkeit besteht eine Chance, **Fanliebling** zu werden – gibt einen zusätzlichen Bindungsbonus. Wirkung: Bereitschaft und Gehaltsabschlag bei der Verlängerung, Schutz gegen Abwerbung in der Vertragsentscheidung; der heutige Eigengewächs-Rabatt und die moralabhängige Loyalität in `offerUtility` gehen darin auf (ein Ort). Gilt für KI und Manager (Matthias 12.12.2026) |
+| R16 | Fanliebling | Frühestens nach **drei Saisons** im Verein; Chance nach Zugehörigkeit, Leistung (Scorer oder auffälliger Einsatz), Eigengewächs und Zügen wie Kämpfer oder Leader. Wirkung: zusätzlicher Bindungsbonus, kleiner Plus bei der Fanstimmung, ein Abgang tut den Fans weh (Anlass im Lagebild), Futter für Feed und Zeitung. Der Status geht verloren z. B. durch Wechsel zum Rivalen oder öffentlichen Streit mit dem Verein (Matthias 12.12.2026) |
+| R17 | Bester Freund | Liegt der Beziehungswert zweier Spieler **mehr als 12 Monate** über einer Schwelle, bekommen beide das **feste Attribut „Bester Freund“** (aufeinander bezogen); es bleibt auch nach einem Wechsel bestehen – die einzige Beziehung, die über den Kader hinaus gespeichert wird. Annahme: höchstens ein bester Freund je Spieler. Wirkung: Wechselwunsch zum besten Freund in der Vertragsentscheidung (I-29), der Abgang des besten Freundes ist ein Anlass (Stoß), Wiedersehen in Kommentar und Feed (Matthias 12.12.2026) |
+| R18 | Lagebild „Ruhe im Verein“ (K-01, I-28) | **Ruhe = (Kabinenstimmung + Führungslage) × Umfeldfaktor**, angezeigt −100 … +100. **Kabinenstimmung** aus der Beziehungsmatrix (R13); **Führungslage** fasst vorhandene Werte zusammen (Vorstandsvertrauen, Stimmung des Mäzens, Finanzlage bzw. Eskalationsstufe, Fanstimmung) – keine neuen Werte; **Umfeldfaktor** (I-28) ist neu: fester Charakter des Standorts aus Vereinstyp plus Zufall, ein nervöses Umfeld verstärkt beide Richtungen (schlimmere Krisen, größere Euphorie), ein ruhiges dämpft. Wirkungen nur auf Dinge, die nicht im Lagebild stecken: (1) **Anlässe** – der einzige Rückweg im Kreis (Vorstand macht Druck, Presse schreibt, Fans pfeifen; trifft Spieler nach Nervenstärke, belastet Beziehungen durch Schuldzuweisungen); (2) **persönliche Mitte** der Moral – **nur die Führungslage × Umfeldfaktor**, weil die Kabine schon über die Beziehungen drin ist (keine doppelte Zählung); (3) **Vertragsentscheidung** (I-29): Strahlkraft gegen Unruhe, fremde Spieler sehen die Unruhe unscharf nach Ruf und Berater; (4) Ton in Feed und Zeitung (Matthias 12.12.2026) |
+| R19 | Gegenmittel | Katalog nach dem Glied der Kette, an dem ein Mittel ansetzt, jedes mit Preis bzw. Trade-off (Abschnitt 4). Prinzip: **Mittel auf Beziehungen wirken in einer kaputten Kabine schwach** – im tiefen Loch helfen nur strukturelle Eingriffe (abgeben, suspendieren, Trainerwechsel); so bleibt eine Spirale ernst und ist spätestens zur nächsten Saison lösbar. Neu: Psychologe (Staff), Suspendierung (Event mit Handlung), Trainerwechsel (I-38, jetzt Teil von P-12), Mäzen-Events (I-06). Vorhandene Termine (Teamabend, Wellness, Besprechung …) wirken künftig auf Beziehungen statt pauschal auf die Moral. **Einzelgespräche** separat terminierbar, **höchstens 3 je Saison** (Annahme: je Spieler), mit Upside und Downside (Ausgang nach Beziehung zum Trainer und Grundeigenschaften, Fehleinschätzung möglich). KI-Vereine nutzen dieselben Mittel nach einfachen Regeln (Matthias 12.12.2026) |
+| R20 | Warnsignale | Anzeige **„Ruhe im Verein“** mit Trendpfeil (Wort und Balken; Führungslage immer sichtbar, Kabinenanteil nach Wissen des Trainers); **Kabinengrafik** (rote Cluster, isolierte Spieler, soweit bekannt); **Frühwarnung** „Die Stimmung droht zu kippen“ von Co-Trainer oder Psychologe (ohne Psychologe spät, mit gutem Psychologe früh); **stille Anlässe** im Feed; dazu **Artikel in der Zeitung und Posts im Social-Media-Feed**, die die Lage spiegeln. Keine Zahlen in der Oberfläche (Matthias 12.12.2026) |
+| R21 | Zielwerte (T-07) | Startziele: **1–2 Vereine je Liga und Saison kippen** (Ruhe ≥ 6 Wochen tief im Minus); gut gebaute Vereine unter den Kippern fast nie (< 10 %); Pech allein führt bei guter Struktur nicht zum Kippen; > 70 % der gekippten Vereine bis zur nächsten Saison wieder im Normalbereich; Kabinenstimmung meist leicht positiv, Extreme (> +80, < −80) selten; je Kader einige Freundschaften, 1–2 echte Feindschaften, 0–2 beste Freunde; 0–2 Fanlieblinge je Verein; 1–3 Events mit Handlung im Monat; Zughäufigkeiten nach R10 (ohne Simulation geeicht); Moral-Verteilung passend zur Nacheichung von P-22. Prüfung von „selbst verschuldet“ durch Gruppierung der Vereine nach Struktur. Zielwerte kommen beim Bau nach `data/lab/analyse.ts`; gemessen wird einmal nach dem Bau, zusammen mit der Nacheichung von P-22 (Matthias 12.12.2026) |
+| R22 | Lieferungen | Ein Zweig, drei Lieferungen (12a Charakter und Beziehungen, 12b Lagebild und Anlässe, 12c Oberfläche), **eine Messung** am Ende (T-07 und Nacheichung P-22, auf dem Laptop), **ein Deploy**; Schalter `P12.ON` (aus = Spiel wie vorher); Größe XL; Bau nach P-22, vor P-25 (Matthias 12.12.2026) |
 
 Beispiel zu R2: Zwei Teams verlieren fünfmal in Folge. Team A (zwei Leader, passender Trainer, solides Konto): Die Kabine hält, der Vorstand bleibt ruhig, die Delle verpufft. Team B (drei Diven, autoritärer Trainer bei jungen Technikern, Konto am Limit): Der Vorstand wird nervös, eine Diva meckert öffentlich, die Presse greift es auf, die Moral sinkt, es folgen mehr Niederlagen. Der Auslöser ist gleich, das Ergebnis nicht.
 
-Baustein 1 (Charakter) ist mit R4–R10 entschieden.
+Baustein 1 (Charakter) ist mit R4–R10 entschieden, Baustein 2 (Kabine und Anlässe) mit R11–R14, Baustein 3 (Bindung) mit R15–R17, Baustein 4 (Lagebild) mit R18–R21.
 
-## 3 Offene Fragen
+## 3 Offene Fragen (für den Bau)
 
-- Baustein 3: Bindung als eigener langsamer Wert oder aus Moral und Jahren im Verein berechnet.
-- Warnsignale: Wie sieht der Manager das Kippen kommen? Vorschlag: unscharf je nach Staff (Co-Trainer, Psychologe), wie K-14 E16.
-- Zielwert für T-07: wie viele Vereine je Liga und Saison kippen (Vorschlag „1–2“, Zahl später).
+- Einzelgespräche: höchstens 3 je Spieler und Saison (Annahme) oder 3 insgesamt – beim Bau mit Matthias klären.
+- Alle Zahlen (Schwellen, Gewichte, Tempo, Stärke der Treiber und Stöße) als Stellschrauben in `config/`, eingestellt mit der Messung.
 - Verhältnis zur Form: P-22 ordnet die Erfolgsanteile der Form zu; Form gegen Erwartung ist ein weiterer Weg im Kreis und muss mit R3 abgestimmt werden.
 
-## 4 Gegenmittel (noch zu diskutieren)
+## 4 Gegenmittel (R19)
 
-Kandidaten: Störenfried abgeben oder suspendieren, Kapitän wechseln, Psychologe (Staff), Teamabend bzw. Kabinen-Aktion, Pressearbeit, Gespräch mit dem Vorstand (Auftrag K-14 E6), Fanaktion, Trainerwechsel (I-38).
+| Glied | Mittel | Bestand / neu | Preis bzw. Trade-off |
+|---|---|---|---|
+| Struktur | Störenfried abgeben, Leader oder Mentor holen | Markt vorhanden | Kaderqualität, Geld; wirkt erst zur nächsten Saison voll |
+| Struktur | Psychologe einstellen | neu (Staff) | Gehalt (Geldsenke P-23) |
+| Kabine | Feinde in verschiedene Reihen stellen | Aufstellung vorhanden | Chemie bzw. beste Reihenbesetzung |
+| Kabine | Kapitän wechseln | vorhanden, bekommt Wirkung | Stoß beim alten Kapitän, Risiko neuer Feindschaft |
+| Kabine | Störenfried suspendieren (Tribüne) | neu, Event mit Handlung | Bindung und Moral des Spielers brechen ein, er fehlt sportlich |
+| Kabine | Teamabend, Wellness, Besprechung | vorhanden, wirken neu auf Beziehungen | Geld, Trainingszeit; im tiefen Loch kaum Wirkung |
+| Kabine | Einzelgespräch (separat terminierbar, höchstens 3 je Saison) | vorhanden, umgebaut | Upside und Downside; gebrochene Versprechen kosten später Bindung |
+| Trainer | Trainer wechseln (I-38) | neu | Abfindung; der neue Trainer sieht die Kabine anfangs kaum (R9) |
+| Führung | Auftrag des Vorstands annehmen (K-14 E6) | vorhanden | erfüllt = Vertrauen, verfehlt = schlimmer |
+| Führung | Mäzen besänftigen (I-06) | neu, Event | Geld oder Zugeständnis |
+| Fans/Presse | Fanclub-Besuch, öffentliches Training, Spieltagsaktion | vorhanden | Zeit, Geld |
+| Fans/Presse | Pressearbeit (Ton in der Pressekonferenz, Presseraum) | vorhanden, wirkt aufs Lagebild | schlechter Ton kann Spieler treffen |
+| Umfeld | nicht beeinflussbar | – | Rahmenbedingung |
 
-## 5 Herleitung der heutigen Züge (Entwurf, Schwellen und Gewichte offen)
+## 6 Lieferungen (R22)
 
-| Zug | Kombination der Grundeigenschaften |
-|---|---|
-| Leader | Führungswille + Nervenstärke + Verträglichkeit |
-| Mentor | Verträglichkeit + Geselligkeit + Professionalität (ältere Spieler) |
-| Teamplayer | Verträglichkeit hoch + Ego niedrig |
-| Freigeist | Anpassung hoch + Professionalität niedrig |
-| Hitzkopf | Selbstbeherrschung niedrig + Ehrgeiz hoch |
-| Diva | Ego hoch + Nervenstärke niedrig |
-| Egoist | Ego hoch + Ehrgeiz hoch + Verträglichkeit niedrig |
-| Stiller Arbeiter | Professionalität hoch + Geselligkeit niedrig + Ego niedrig |
-| Kabinenclown | Geselligkeit hoch + Professionalität eher niedrig |
-| Perfektionist | Professionalität + Ehrgeiz hoch + Nervenstärke niedrig |
-| Big Game | Nervenstärke + Ehrgeiz hoch |
-| Nervenbündel | Nervenstärke niedrig |
-| Kämpfer | Ehrgeiz + Professionalität hoch |
-| Schönwetter | Ehrgeiz niedrig + Nervenstärke niedrig |
-| Heimstark | Anpassung niedrig + Geselligkeit hoch |
+| Lieferung | Inhalt | Größe |
+|---|---|---|
+| 12a Charakter und Beziehungen | Grundeigenschaften für Spieler und Staff, Erzeugung, Herleitung der Züge als Tabelle (A-48: ~40 Fundstellen sortieren in Reaktion → Grundeigenschaften bzw. Bonus/Malus → Züge), Charakter- und Beziehungsmatrix, Veränderung über die Zeit, Bindung, Bester Freund, Fanliebling, neue Moral (Mitte plus Stöße), Sichtbarkeitsstufen; `SCHEMA_VERSION` erhöhen | L |
+| 12b Lagebild und Anlässe | Kabinenstimmung, Führungslage, Umfeld, Ruhe; Anlässe aus der Lage (still und mit Handlung, Vokabular der Events erweitert); Playoff-Prämien; Gegenmittel (Psychologe, Suspendierung, Trainerwechsel, Mäzen-Events, Termine umgebaut, Einzelgespräch); Bindung und Unruhe in `offerUtility`; Regeln für die KI | L |
+| 12c Oberfläche | Reiter Charakterprofil mit Suche, Kabinengrafik (Stakeholder-Map), Anzeige Ruhe mit Trend, Frühwarnung, Zeitungs- und Feed-Inhalte, Seiten-Tour | M |
+| Messung | einmal am Ende: Zielwerte T-07 und Nacheichung P-22, auf dem Laptop | – |
