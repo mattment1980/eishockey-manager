@@ -9,7 +9,7 @@ export type {
 } from './engineTypes.ts';
 export { dedupeRosterFaces, fitFace } from './faceFit.ts';
 export { FACES, LEGACY_FACES, dedupeFaces, faceOf, freeFace, newFace } from './faces.ts';
-export { fmtK, fmtNum, seasonLabel } from './format.ts';
+export { fmtK, fmtNum, r1, seasonLabel } from './format.ts';
 export { ensureJerseyNumbers } from './jersey.ts';
 export { estimate, estimateRelSd, knowledgeSd } from './knowledge.ts';
 export { PROBE, type ProbeEntry, probe } from './labProbe.ts';

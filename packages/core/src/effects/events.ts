@@ -1,3 +1,4 @@
+import { r1 } from '../base/index.ts';
 import type { World, Club, Player, TraitId, EventLog } from '@ehm/schema';
 import { fixturesOfClub } from '../base/index.ts';
 import { bookExpense, moneyScale, type LedgerCategory } from '../base/index.ts';
@@ -144,7 +145,6 @@ export interface RandomDef {
 export { EVT };
 
 /** auf eine Nachkommastelle runden (Stimmung, Wirkungen) */
-export const r1 = (v: number) => Math.round(v * 10) / 10;
 
 // ---------- Katalog-Zugriff ----------
 

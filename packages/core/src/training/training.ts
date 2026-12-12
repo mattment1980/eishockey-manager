@@ -1,3 +1,4 @@
+import { r1 } from '../base/index.ts';
 import { fixturesOfClub } from '../base/index.ts';
 import type { World, Club, Player, Fixture, Training, TrainingUnit, TrainingFocus, TrainingIntensity, IndividualFocus, AutoPick } from '@ehm/schema';
 import { overall, toDisplay, ageOn } from '../base/index.ts';
@@ -58,7 +59,6 @@ export const FOCUS_ATTRS: Record<IndividualFocus | 'tactics' | 'specialTeams' | 
 };
 
 
-const r1 = (v: number) => Math.round(v * 10) / 10;
 
 
 export { gamesInWeek, mondayOf, gameDatesInWeek, weekDays, trainingDays, terminCostsUnit, unitsDropped } from '../base/index.ts';

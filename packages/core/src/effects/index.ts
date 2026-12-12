@@ -7,7 +7,7 @@ export type {
 export { HOOKS, out } from './eventHooks.ts';
 export {
   EVT, type Effect, type EventCategory, type EventCtx, MOOD_LABEL, type Outcome, RANDOM_EVENTS, type RandomDef,
-  SPONSOR_LABEL, TERMINE, type TerminDef, applyEffects, eventCtx, isGameOfSeason, logEvent, r1, randomDef, terminBlocked,
+  SPONSOR_LABEL, TERMINE, type TerminDef, applyEffects, eventCtx, isGameOfSeason, logEvent, randomDef, terminBlocked,
   terminDef, terminSlots,
 } from './events.ts';
 export { wear } from './eventWear.ts';
