@@ -1,0 +1,123 @@
+# P-22 Übergabe an den Test: Zustand im Spiel
+
+Stand: 12.12.2026 · vom Bau-Chat für den Test-Chat · Zweig `p22-engine-feinschliff` · Konzept `docs/zustand-im-spiel.md` · Bau `docs/p22-bauanleitung.md` · Testplan `docs/p22-testprotokoll.md`
+
+Diese Datei ist die verbindliche Grundlage für den Test. Sie sagt, was gebaut ist, wie man es misst und was zu prüfen ist.
+
+## 1 Auftrag an den Test-Chat
+
+1. **Rolle:** unabhängige Prüfung. Du hast den Code nicht gebaut. Glaube dieser Übergabe nichts, was du am Code oder an Läufen prüfen kannst.
+2. **Einstieg:** `main` holen, `docs/arbeitsstand.md` und `docs/uebergabe.md` lesen, dann diese Datei, `docs/zustand-im-spiel.md` und `docs/p22-testprotokoll.md`. Arbeitszweig für Code ist `p22-engine-feinschliff`.
+3. **Arbeitsstand:** Trage dich in `docs/arbeitsstand.md` als „Spiellogik“ für P-22 (Test) ein. Der Bau-Chat steht dort nur noch als „Doku“ (pausiert). Sofort nach `main`.
+4. **Arbeitsweise mit Matthias:** wie in den Projektanweisungen. Vor jedem Lauf fragen, Plan nennen, Laufzeit schätzen. Zwischen den Läufen entscheidet Matthias. Entscheidungen nach Schema Situation → Complication → Solution → Recommendation.
+5. **Was du ändern darfst:** nur Startwerte in `packages/core/src/config/playerState.ts` und `packages/core/src/config/k08.ts` (benannte Stellschrauben), Zielwerte in `packages/data/src/lab/analyse.ts` nur nach Matthias' Vorgabe, dazu Doku. Jede Änderung eines Werts mit Kommentar am Wert (alt → neu, Anlass) und einer Zeile im `CHANGELOG.md`.
+6. **Was du nicht änderst:** Logik. Findest du einen Fehler in der Umsetzung, beschreibe ihn genau (Konstellation, erwartet, gemessen, Datei/Zeile wenn bekannt) und gib ihn über Matthias an den Bau-Chat zurück.
+7. **Ohne Ausnahme:** keine Hilfsgrößen (kein Deckel, kein Ausgleich, der Werte in einem Korridor hält). Erscheint einer nötig, Matthias fragen. Kein Code nach `main` ohne Matthias' „Deploy“.
+8. **Ergebnis:** je Lauf ein kurzer Bericht an Matthias (Zielgrößen Z1–Z10 mit Ampel, Befunde, Empfehlung für den nächsten Schritt). Am Ende Startwerte, die Z1–Z10 einhalten, und eine Liste offener Befunde für den Backlog.
+
+## 2 Was gebaut ist (Schritte 1–6 von 9)
+
+| Schritt | Inhalt | Ort |
+|---|---|---|
+| 1 Eine Quelle | Zustandsfaktor je Spieler: Bereitschaft (Fitness und Moral, halb Schnitt, halb schwächeres Glied) × Größe + Form additiv; Torhüter mit eigenen Gewichten. Engine und Anzeige „aktuell“ nutzen dieselbe Rechnung | `base/playerState.ts`, `config/playerState.ts` (`STATE`) |
+| 2 Schätzung des Trainers | Raster 0,5/0,3/0,2/0,1 nach Taktik+Motivation (Chef ⅔, Co ⅓), Grenzen 65/80/105 (Matthias, Variante A). Aufstellung und Anzeige mit der Schätzung, Engine mit dem echten Zustand | `coachGrid`, `estimatedRating`, `lineup/lineup.ts` |
+| 3 Tank | Tank je Spieler: Verbrauch auf dem Eis nach Ausdauer, ein Teil bleibt bis Spielende, Rest erholt sich auf der Bank, in der Drittelpause, in der Auszeit; Torhüter je Schuss. Mannschaftsabzug `FATIGUE` nur noch mit Schalter aus | `engine/k08/tank.ts`, `TANK` |
+| 4 Spielmoral | ohne Speicher: Ausgangsmoral + Rückenwind − Lawine + Reaktion auf Gegenwind (über 70 „Jetzt erst recht“, unter 50 Einbruch). Charakterzüge über Tabelle `MOOD.TRAIT_SHIFT`, Leader/Kapitän auf dem Eis, Motivator. Mit Schalter an entfallen Aufholen, Moral, Leader, Motivator, Momentum-Bonus im Mannschaftsdruck | `engine/k08/mood.ts`, `MOOD` |
+| 5 Chemie, Eingespieltheit | Mechanik unverändert, alle Zahlen benannt | `config/k08.ts` (Abschnitt „Zusammenspiel“) |
+| 6 Labor | `$teamB`, Teilgruppen, Eiszeit, Zustand normal verteilt (`$spread`), `--basis`, Variantenlisten, neue Kennzahlen; Engine zählt vom Zustand entschiedene Duelle | `packages/sim/src/match/`, `scripts/simlab-spiel.ts`, `docs/simlab.md` |
+
+**Noch nicht gebaut** (baut der Bau-Chat nach dem Test oder parallel nach Absprache):
+- **Schritt 7 Markierung und Texte:** Gründe je Szene (`moral`, `muede`, `trotz`, `einbruch`) und Tickerzeilen. Die Kennzahl „vom Zustand entschiedene Duelle“ gibt es schon (`stateShare`), nur ohne Grund.
+- **Schritt 8 Symbole in der Oberfläche:** ohne Einfluss auf Messungen.
+- **Schritt 9 Würfeltabelle vorbereiten:** Die Tagesstärke der gewürfelten Spiele enthält den Zustand noch nicht. **Folge für den Test:** Welt-Läufe mit `--spiele wuerfel` und Lauf 4 erst nach Schritt 9. Läufe 1–3 (Spiel-Labor) sind davon nicht betroffen.
+
+**Schalter:** `P22.ON` (Standard `true`). In einer Variante: `{"P22.ON": false}` = Verhalten vor P-22. Mit Schalter aus rechnet die Engine bitgleich wie vor P-22 (an 8 Spielen geprüft).
+
+## 3 Abweichungen vom Konzept und Festlegungen des Bau-Chats
+
+| Punkt | Festlegung | Begründung |
+|---|---|---|
+| Größe nach unten | `READY_DOWN` = `READY_UP` = 0,052 | nur so kommt „top gegen schwach“ auf ≈ 2,5. Fitness allein schwach kostet damit ≈ 0,34 statt heute ≈ 0,45 Punkte |
+| Werte außerhalb der Bezugswerte | lineare Verlängerung, kein Deckel (Fitness 80 = −1,5) | keine Hilfsgrößen |
+| Torhüter | Form ±2 %, Bereitschaft ±1 % auf seine Werte; Umrechnung in Stärkepunkte nicht gemessen. `GFORM_SD` unverändert | Konzept 6: Rest-Zufall kleiner, Größe im Test |
+| Ohne Co-Trainer | sein Drittel zählt 0 | Ursache und Wirkung |
+| „Nervenstark“ | gibt es nicht; Gegenstück ist Nervenbündel (−10). Big Game wirkt weiter nur im Duell | Bestätigung durch Matthias steht aus |
+| Gegenwind „klar stärkerer Gegner“ | voll ab 1,5 Stärkepunkten Abstand (nominell) | wie bisher `MOR_UD_GAP` |
+| Lawine | ab 4 Toren Rückstand −8 Moralpunkte je Tor ab dem vierten; Gegenwind durch Rückstand zählt dann nicht mehr | Konzept 5.2 |
+| Rechengenauigkeit | Werte eines Spielers neu ab Tankänderung 0,2 bzw. Spielmoral 0,5 (`TANK.REFRESH_STEP`, `MOOD.REFRESH_STEP`) | Rechenzeit; Matthias: 0,2 bleibt |
+| Tank-Verbrauch | 0,8 statt 1,0 je Eisminute | an 6 berechneten Spielen auf Z8 eingestellt |
+| Leader-Ansage | „X treibt seine Mannschaft an.“ (ohne Mechanik-Wort) | keine Engine-Begriffe im Ticker |
+
+**Rechenzeit (Z10):** mit Schalter an ≈ +20 % je Spiel (≈ 10,0 statt 8,2 ms auf dem Cloud-Rechner, echte Mannschaften).
+
+## 4 Stellschrauben (alle im Labor-Katalog, Gruppe „Zustand im Spiel (P-22)“)
+
+- **Bezugswerte** `STATE.REF_FITNESS|REF_FORM|REF_MORALE.{weak,normal,top}` = 85/95/99, 35/50/65, 35/60/85
+- **Bereitschaft und Form** `STATE.READY_W_MORALE` 0,36, `READY_W_FITNESS` 0,16, `READY_MIN_MIX` 0,5, `READY_UP` / `READY_DOWN` 0,052, `FORM_UP` / `FORM_DOWN` 0,024
+- **Torhüter** `STATE.G_READY_W_*` 0,5/0,5, `G_READY_MIN_MIX` 0,5, `G_READY_UP/DOWN` 0,01, `G_FORM_UP/DOWN` 0,02; Rest-Zufall `K08.GFORM_SD` 0,15
+- **Trainerraster** `STATE.GRID_FROM.0–2` 65/80/105, `GRID_HEAD_SHARE` ⅔
+- **Tank** `TANK.DRAIN_PER_MIN` 0,8, `PERM_SHARE` 0,25, `STAMINA_K` 0,15, `BENCH_TAU` 90 s, `BREAK_KEEP` 0,2, `TIMEOUT_KEEP` 0,5, `G_PER_SHOT` 0,12
+- **Spielmoral** `MOOD.HIGH` 70, `LOW` 50, `REACT_UP/DOWN` 10, `TAILWIND` 10, `HEAD_DEFICIT_FULL` 3, `HEAD_PK_PER_MAN` 0,5, `HEAD_GAP_FULL` 1,5, `BLOWOUT_FROM` 4, `BLOWOUT_PER_GOAL` 8, `TRAIT_SHIFT.kaempfer` 10, `TRAIT_SHIFT.nervenbuendel` −10, `SHIFT_LEADER` 5, `SHIFT_MOTIVATOR` 5
+- **Zusammenspiel** `K08.CHEM_K` 0,08, `MISFIT` 0,15, `MISM_RATE` 0,25, `MISM_PTS` 3, `MISM_FAM_REF` 75, `FAM_DZ_SPAN` 40, `TRAP_SPAN` 40
+- **Deckel aus der Zeit vor P-22 (prüfen, siehe 6)** `K08.MISM_CAP` 0,4, `FAM_DZ_MAX` 1,2, `TRAP_MAX` 1,2, `MISFIT_MIN` 0,02
+- **Weitere aus dem Testprotokoll** `K08.K` (Schärfe der Duelle, Hebel für Z9a), `K08.FORM_SD` 0,1 (Team-Tagesform)
+
+## 5 So setzt man die Konstellationen im Labor
+
+Die Mannschaften am Saisonstart (`--tag 0`) haben Fitness ≈ 100, also schon „top“. **Deshalb jede Zelle vollständig setzen**, auch für „normal“. Bausteine (für `$team` bzw. `$teamB`):
+
+| Stufe | Werte |
+|---|---|
+| normal | `{"fitness":95,"morale":60,"form":50,"chemistry":65,"familiarity":65}` |
+| top | `{"fitness":99,"morale":85,"form":65,"chemistry":90,"familiarity":90}` |
+| schwach | `{"fitness":85,"morale":35,"form":35,"chemistry":35,"familiarity":35}` |
+| nur Torhüter | `"goalieState":{"form":65}` (wirkt nach den Werten für alle) |
+| nur erste Reihe | `"firstLine":{"morale":35}` („unzufriedener Star“) |
+| Eiszeit kopflastig | `"shares":{"f":[0.4,0.35,0.25,0],"d":[0.45,0.4,0.15]}`; vier Reihen = `{"f":[0.25,0.25,0.25,0.25],"d":[0.34,0.33,0.33]}` |
+| Außenseiter −1,5 Punkte | `"skaters":0.85` (Faustregel 10 % ≈ 1 Punkt; vorher im Spiegel messen und ggf. nachstellen) |
+
+Beispiele:
+```
+# Basis „beide normal“, Variante „A top“ – gepaart
+pnpm simlab spiel spiegel1 '{"key":"A-top","$team":{TOP},"$teamB":{NORMAL}}' --basis '{"$team":{NORMAL},"$teamB":{NORMAL}}' --n 6000
+
+# Viele Zellen in einem Durchgang: JSON-Datei mit einer Liste
+pnpm simlab spiel spiegel1 lauf1-zellen.json --basis lauf1-basis.json --n 6000 --kerne 8 --name p22-lauf1-l1
+
+# Stärkewirkung im Ligaschnitt bei normal verteiltem Zustand (Z9a)
+pnpm simlab spiel liga1 '{"key":"an","$spread":{"morale":[60,10],"form":[50,12],"chemistry":[65,10],"seed":1}}' '{"key":"aus","P22.ON":false,"$spread":{"morale":[60,10],"form":[50,12],"chemistry":[65,10],"seed":1}}' --n 6000
+```
+`{TOP}` und `{NORMAL}` stehen hier für die Bausteine oben. In Dateien liegen die Varianten im Code-Ordner auf dem Laptop.
+
+Kennzahlen (alle in `docs/simlab.md`): `winA`, `diffA`, `pd1A`–`pd3A` (gepaart), `come2`, `trail2`, `t3trail`, `tankTop`, `tank4`, `stateShare` (ohne Intervall), Liga zusätzlich `p1` (Stärkewirkung), `ge10`, `goals`, `ot`, `one`, `home`. Streuung der Form und Chemie für `$spread` vorher aus einem Lauf mit `--tag 39` bestimmen (Testprotokoll Lauf 3).
+
+## 6 Zusätzlich prüfen: die vier Deckel (Wunsch Matthias 12.12.2026, Backlog O-50)
+
+Vier Werte im Zusammenspiel sind Deckel bzw. Untergrenzen aus der Zeit vor der Regel „keine Hilfsgrößen“. Frage: Übersteuern sie die P-22-Einstellungen?
+
+| Wert | heute | greift |
+|---|---|---|
+| `K08.FAM_DZ_MAX` | Abwehrform höchstens Faktor 1,2 | ab Eingespieltheit 88, **also bei „top“ (90)** |
+| `K08.TRAP_MAX` | Falle höchstens 1,2 | ab Eingespieltheit des Forechecks 88, **also bei „top“** |
+| `K08.MISM_CAP` | Mismatch-Chance höchstens 0,4 | bei großem Unterschied der Spielintelligenz |
+| `K08.MISFIT_MIN` | Fehlbesetzung mindestens 2 % | bei sehr hoher Eingespieltheit und Spielintelligenz |
+
+Vorgehen: In Lauf 1 die Zellen „Chemie/Eingespieltheit top“ und „alle top“ zusätzlich mit allen vier Deckeln aus rechnen (`{"K08.FAM_DZ_MAX":10,"K08.TRAP_MAX":10,"K08.MISM_CAP":1,"K08.MISFIT_MIN":0}`, gepaart gegen dieselbe Zelle mit Deckeln). Ändert sich `winA` sichtbar, übersteuert ein Deckel; dann einzeln eingrenzen und Matthias vorlegen (Entfernen ist eine Logik-Entscheidung, keine Startwert-Änderung).
+
+## 7 Ablauf auf dem Laptop
+
+Wie in der Projektnotiz `laptop-rechnen.md` (Claude-Projekt), Teil C:
+1. `device_request_folder_access` für `~/Documents/phm`.
+2. Code-Stand holen mit `Z=p22-engine-feinschliff` (Schritt 3 der Notiz), Ordnername notieren. Platz beachten (≈ 16 GB frei); alte Code-Ordner löscht Matthias.
+3. Variantendateien in den Code-Ordner schreiben, `simlab-ordner.txt` und `simlab-auftrag.txt` setzen (z. B. `spiel spiegel1 lauf1-zellen.json --basis lauf1-basis.json --n 6000 --kerne 8 --name p22-lauf1-l1`).
+4. Matthias startet `_simlab.bat` (oder per Computer-Steuerung nach seiner Freigabe). Fortschritt: `tail -5 $HOME/mnt/phm/simlab.log`.
+5. Ergebnisse mit `device_stage_files` holen (`sim-ergebnisse/<name>/bericht.md`, `ergebnis.json`, `dashboard.html`).
+
+Vorher ein Probelauf mit wenigen Spielen (`--n 200 --welten 1 --kerne 2`), um Dateien und Aufruf zu prüfen.
+
+## 8 Bekannte Grenzen
+
+- Moral pendelt in Saisons um 60 (K-01 fehlt), daher zeigen vor allem Spiegel-Läufe mit gesetzten Werten die Wirkung.
+- Form gegen Erwartung fehlt noch; Formgewicht bewusst vorsichtig.
+- `stateShare` zählt nur Duelle im Angriff (Szenen im Ballbesitz), nicht Bullys und Schüsse.
+- Spielmoral und Tank wirken auf Feldspieler je Szene, beim Torhüter je Szene (Spielmoral) bzw. je Schuss (Tank).
