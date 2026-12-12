@@ -10,3 +10,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 |---|---|---|---|---|---|
 | Claude (Chat „P-22“) | Doku | P-22 | Konzept fertig; Testprotokoll abstimmen. Bau übernimmt ein eigener Chat (trägt sich als „Spiellogik“ ein) | – | 12.12.2026 08:30 |
 | Claude (Chat „P-22 Bau“) | Doku | P-22 | Bau Schritte 1–8 fertig, pausiert für den Test (Übergabe `docs/p22-uebergabe-test.md`); Schritt 9 nach Lauf 3. Der Test-Chat trägt sich als „Spiellogik“ ein | `p22-engine-feinschliff` | 12.12.2026 11:40 |
+| Claude (Chat „P-22 Test“) | Spiellogik | P-22 | Test Läufe 1–3 nach `docs/p22-uebergabe-test.md` (nur Startwerte); danach Rückmeldung `docs/p22-rueckmeldung-lauf3.md` und austragen | `p22-engine-feinschliff` | 12.12.2026 11:30 |
