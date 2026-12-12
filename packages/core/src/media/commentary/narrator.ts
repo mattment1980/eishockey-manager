@@ -577,11 +577,11 @@ export class Narrator {
     return out.filter((y) => y.text);
   }
 
-  /** Ticker-Zeilen, die nur das Szenenprotokoll kennt: Trainer, Auszeit, Torhüter raus, Momentum, harte Checks, Bully am Ende, 3 gegen 3 */
+  /** Ticker-Zeilen, die nur das Szenenprotokoll kennt: Trainer, Auszeit, Torhüter raus, Momentum, Zustand (P-22), harte Checks, Bully am Ende, 3 gegen 3 */
   private readScenes() {
     const ctx = this.ctx;
     const score: [number, number] = [0, 0];
-    let mom = 0, lastMom = -999, hits = 0, fo = 0;
+    let mom = 0, lastMom = -999, hits = 0, fo = 0, state = 0;
     const hitBy = new Map<string, number>();
     const at = (x: SceneEntry, tags: Set<string>) => { this.timeTags(tags, { period: sPeriod(x.t), clock: sClock(x.t) }); return tags; };
     for (const x of this.scenes) {
@@ -609,6 +609,13 @@ export class Narrator {
         tags.add(a === 0 ? 'heimdruck' : 'gastdruck');
         const line = this.cm.try(`tk.momentum.${x.zone}`, tags, tv);
         if (line) { this.push(t, per, clk, 'info', line, a); mom++; lastMom = x.t; }
+        continue;
+      }
+      // P-22: große Momente des Zustands (Engine markiert höchstens einmal je Mannschaft und Art)
+      if (x.kind === 'zustand' && state < COMMENTARY.STATE_LINES && per <= 4) {
+        const tags = at(x, this.baseTags(a)); this.scoreTags(tags, score, a);
+        const line = this.cm.try(`tk.zustand.${x.art}`, tags, tv);
+        if (line) { this.push(t, per, clk, 'info', line, a); state++; }
         continue;
       }
       if (x.kind === 'check' && x.hart) {

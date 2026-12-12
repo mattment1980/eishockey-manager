@@ -875,6 +875,28 @@ export const CATALOG_K08: Record<string, Line[]> = {
     { t: 'Die Halle merkt es: {T} drückt jetzt.', if: ['home'], w: 2 },
     { t: '{T} wird stärker – die Heimfans werden leiser.', if: ['away'], w: 2 },
   ],
+  // P-22: große Momente des Zustands ({T} = Mannschaft, {O} = Gegner)
+  'tk.zustand.trotz': [
+    'Jetzt erst recht: {T} lässt sich vom Rückstand nicht beeindrucken und stemmt sich dagegen.',
+    '{T} beißt sich rein – hier gibt niemand auf.',
+    'Der Rückstand weckt {T} auf. Jetzt wird um jede Scheibe gekämpft.',
+    'In der Kabine von {T} stimmt es – die Mannschaft antwortet mit Wut im Bauch.',
+    { t: 'Die {H} spürt es: {T} kommt zurück ins Spiel.', if: ['home'], w: 2 },
+  ],
+  'tk.zustand.einbruch': [
+    '{T} bricht ein – nach diesem Gegentor geht kaum noch etwas.',
+    'Die Köpfe hängen bei {T}. {O} spürt, dass hier etwas kippt.',
+    'Bei {T} ist der Glaube weg. Jeder Zweikampf geht jetzt verloren.',
+    '{T} wirkt geschlagen – die Körpersprache sagt alles.',
+    { t: 'Pfiffe in der {H}: {T} ergibt sich ihrem Schicksal.', if: ['home'], w: 2 },
+  ],
+  'tk.zustand.muede': [
+    'Die Beine werden schwer bei {T}. Die Wechsel kommen jetzt früher.',
+    '{T} geht die Puste aus – {O} ist plötzlich einen Schritt schneller.',
+    'Man sieht es {T} an: Das Programm der letzten Tage steckt in den Knochen.',
+    '{T} kommt nur noch einen Tick zu spät in die Zweikämpfe.',
+    { t: 'Alles offen, aber {T} fehlt im Schlussdrittel die Frische – das kann teuer werden.', if: ['tied'], w: 2 },
+  ],
   'tk.momentum.80': [
     'Sturmlauf von {T}!',
     'Einbahnstraßen-Eishockey: {T} rennt an, {O} wirft sich in alles.',

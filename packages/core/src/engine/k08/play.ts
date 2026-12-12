@@ -11,6 +11,7 @@ import { ausgang, mmGrund, rd, type Ctx } from './util.ts';
 import { pickRole, w, wg, type SK, type TK } from './team.ts';
 import { tankShot } from './tank.ts';
 import { p22On } from '../../base/index.ts';
+import { COMMENTARY } from '../../config/commentary.ts';
 
 const PASS_SCENES = new Set(['slotpass', 'quer', 'linie']);
 
@@ -36,13 +37,23 @@ function traitBonus(p: SK, sc: string, T: TK, game: Game, side: Side): number {
  * P-22: Hat der Zustand das Duell entschieden? Mit neutralem Zustand beider Spieler (Werte ÷ Zustandsfaktor `sf`; die Werte hängen
  * linear daran, auch über EDGE) wäre der Ausgang ein anderer. Zählt Duelle und vom Zustand entschiedene Duelle (`Game.stateDuels`).
  */
-function stateDuel(game: Game, r: number, sc: string, actor: SK, opp: SK, wA: number, wD: number): void {
+function stateDuel(game: Game, r: number, sc: string, actor: SK, opp: SK, wA: number, wD: number): string | undefined {
   const sa = actor.sf, sd = opp.sf;
   let delta = K08.K * (wA * (1 - 1 / sa) - wD * (1 - 1 / sd)) / 20;
   if (sc === 'ecke' || sc === 'torraum') delta -= K08.CHK_K * opp.v.bodyChecking * (1 - 1 / sd) / 100;
   if (PASS_SCENES.has(sc)) delta += K08.IQ_K * actor.v.hockeyIQ * (1 - 1 / sa) / 100 - K08.STK_K * opp.v.stickChecking * (1 - 1 / sd) / 100;
   game.stateDuels[1]++;
-  if (ausgang(r) !== ausgang(r - delta)) game.stateDuels[0]++;
+  if (ausgang(r) === ausgang(r - delta)) return undefined;
+  game.stateDuels[0]++;
+  return game.rec.keep ? duelReason(delta > 0 ? actor : opp, delta > 0 ? opp : actor) : undefined;
+}
+
+/** Grund, warum der Zustand das Duell entschieden hat (nur für das Szenenprotokoll): Einbruch des Unterlegenen, Trotz des Gewinners, Müdigkeit, sonst Moral/Form */
+function duelReason(winner: SK, loser: SK): string {
+  if (loser.gm - loser.moralev <= -COMMENTARY.STATE_DUEL_MOOD) return 'einbruch';
+  if (winner.gm - winner.moralev >= COMMENTARY.STATE_DUEL_MOOD) return 'trotz';
+  if (loser.perm + loser.temp >= COMMENTARY.STATE_DUEL_TIRED) return 'muede';
+  return 'moral';
 }
 
 /** Ein Angriff im Drittel: Szenen bis zum Schuss oder zum Scheibenverlust */
@@ -87,8 +98,8 @@ export function possession(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], start: 
     // eigene Aufgaben: Checks an Bande/vor dem Tor, Stockarbeit und Spielverständnis bei Pässen, Härte der Abwehr
     if (sc === 'ecke' || sc === 'torraum') r -= K08.CHK_K * (opp.v.bodyChecking - 140) / 100 + K08.PHYS_DUEL * ({ fair: -1, normal: 0, hard: 1 } as const)[D.tac.physicality];
     if (PASS_SCENES.has(sc)) r += K08.IQ_K * (actor.v.hockeyIQ - 140) / 100 - K08.STK_K * (opp.v.stickChecking - 140) / 100;
-    if (p22On()) stateDuel(game, r, sc, actor, opp, wA, wD);
-    game.rec.scene(ctx.a, sc, actor.id, opp.id, rd(r), ausgang(r), mism > 0, mism > 0 ? ctx.mmGrund : undefined, i);
+    const zustand = p22On() ? stateDuel(game, r, sc, actor, opp, wA, wD) : undefined;
+    game.rec.scene(ctx.a, sc, actor.id, opp.id, rd(r), ausgang(r), mism > 0, mism > 0 ? ctx.mmGrund : undefined, i, zustand);
     if (r < K08.T_CLEAR) {
       ctx.taker = opp.id;
       game.stat(actor.id, 'giveaways'); game.stat(opp.id, 'takeaways'); // nur klare Scheibenverluste

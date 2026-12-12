@@ -5,6 +5,7 @@
  * schon abklingt (Drittelpause, Auszeit). Die Spielmoral endet mit dem Spiel. P-22 aus: keine Spielmoral.
  */
 import { MOOD } from '../../config/playerState.ts';
+import { COMMENTARY } from '../../config/commentary.ts';
 import { p22On, type Side } from '../../base/index.ts';
 import type { Game } from './game.ts';
 import type { SK, TK } from './team.ts';
@@ -42,6 +43,26 @@ export function traitShift(traits: ReadonlySet<string>): number {
   return s;
 }
 
+/**
+ * Große Momente für den Ticker (nur Szenenprotokoll, je Mannschaft und Art höchstens einmal je Spiel; Schwellen in COMMENTARY):
+ * „Jetzt erst recht“ nach Rückstand, Einbruch nach weiterem Gegentor, müde Beine im Schlussdrittel.
+ */
+function bigMoments(g: Game, side: Side, unit: SK[]): void {
+  if (!unit.length) return;
+  const tm = g.T[side], d = g.g[1 - side] - g.g[side];
+  let mood = 0, tired = 0;
+  for (const p of unit) { mood += p.gm - p.moralev; tired += p.perm + p.temp; }
+  mood /= unit.length; tired /= unit.length;
+  const say = (art: string, f: Record<string, unknown> = {}) => {
+    if (tm.stateSaid.has(art)) return;
+    tm.stateSaid.add(art);
+    g.rec.proto('zustand', side, { art, rueckstand: d, ...f });
+  };
+  if (d >= COMMENTARY.STATE_TROTZ_DEFICIT && mood >= COMMENTARY.STATE_MOOD_PTS) say('trotz');
+  if (d >= COMMENTARY.STATE_COLLAPSE_DEFICIT && mood <= -COMMENTARY.STATE_MOOD_PTS) say('einbruch');
+  if (!g.inOt && g.clock >= 2400 && tired >= COMMENTARY.STATE_TIRED_PTS) say('muede');
+}
+
 /** Feste Teile je Spieler und Torhüter einer Mannschaft setzen (zu Spielbeginn und nach einem Torhüterwechsel) */
 export function moodInit(tm: TK): void {
   const motiv = tm.ctraits.has('motivator') ? MOOD.SHIFT_MOTIVATOR : 0;
@@ -62,6 +83,7 @@ export function moodIce(g: Game, units: [SK[], SK[]]): void {
     for (const p of unit) if (p.lead) support++;
     for (const p of unit) p.gm = gameMorale(p.moralev, p.shift + MOOD.SHIFT_LEADER * (support - (p.lead ? 1 : 0)), s);
     tm.gGm = gameMorale(tm.gCond.morale, tm.gShift, s);
+    if (g.rec.keep) bigMoments(g, side, unit);
     if (support && !tm.leaderAnnounced && g.g[1 - side] > g.g[side]) {
       tm.leaderAnnounced = true;
       const who = unit.find((p) => p.id === tm.input.captainId) ?? unit.find((p) => p.traits.has('leader'));

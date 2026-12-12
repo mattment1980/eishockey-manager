@@ -118,6 +118,8 @@ export class TK {
   catches = 'L';
   rules!: RuleTeam;
   leaderAnnounced = false;
+  /** P-22: große Zustands-Momente, die schon im Szenenprotokoll stehen (trotz, einbruch, muede) */
+  stateSaid = new Set<string>();
   /** Über-/Unterzahl-Formation auf dem Eis und Ende ihrer Schicht */
   specKind: 'pp' | 'pk' | null = null; specUnit: SK[] | null = null; specEnd = -1;
 
