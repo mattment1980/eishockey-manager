@@ -82,8 +82,11 @@ function runTask(t: Task): Promise<JobResult> {
       // gesicherte Spielstände getrennt ablegen (groß), nicht im Zwischenspeicher
       if (res.snapshots) {
         mkdirSync(standDir, { recursive: true });
-        for (const [n, json] of Object.entries(res.snapshots)) writeFileSync(join(standDir, `${t.label === 'Basis' ? 'basis' : t.label}-welt-${t.job.seed}-s${n}.json`), json);
-        delete res.snapshots;
+        const name = (n: string) => `${t.label === 'Basis' ? 'basis' : t.label}-welt-${t.job.seed}-s${n}`;
+        for (const [n, json] of Object.entries(res.snapshots)) writeFileSync(join(standDir, `${name(n)}.json`), json);
+        // Zuschauer der abgelaufenen Saison daneben (im Spielstand nach dem Sommer schon geleert)
+        for (const [n, att] of Object.entries(res.snapshotAttendance ?? {})) writeFileSync(join(standDir, `${name(n)}-zuschauer.json`), JSON.stringify(att));
+        delete res.snapshots; delete res.snapshotAttendance;
       }
       if (t.file) writeFileSync(t.file, JSON.stringify(res));
       return res;

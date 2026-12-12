@@ -16,23 +16,24 @@ export interface Job {
   /** T-10 0.3: nach diesen abgeschlossenen Saisons den Spielstand mitliefern */
   snapshotAfter?: number[];
 }
-export interface JobResult { job: Job; configHash: string; seconds: number; run: LAB.Run; /** Spielstände nach Saison n (JSON) */ snapshots?: Record<number, string> }
+export interface JobResult { job: Job; configHash: string; seconds: number; run: LAB.Run; /** Spielstände nach Saison n (JSON) */ snapshots?: Record<number, string>; /** Zuschauer der Saison n je Verein (im Spielstand schon geleert) */ snapshotAttendance?: Record<number, Record<string, LAB.SeasonAttendance>> }
 
 export function runJob(job: Job, onSeason?: (done: number, seconds: number) => void): JobResult {
   const t0 = Date.now();
   applyOverrides(job.params);
   const hash = configHash();
   const snapshots: Record<number, string> = {};
+  const snapshotAttendance: Record<number, Record<string, LAB.SeasonAttendance>> = {};
   let start: World | undefined;
   // Spielstand roh übernehmen (nicht über `importWorldJson`: das Laden ergänzt fehlende Teile und würde den Lauf verändern)
   if (job.start) start = JSON.parse(job.start) as World;
   const run = LAB.simulateLab(job.seed, job.seasons, (_r, done, seconds) => onSeason?.(done, seconds), {
     play: job.cal ? quickPlayer(job.cal) : undefined, start,
-    snapshotAfter: job.snapshotAfter, onSnapshot: (w, done) => { snapshots[done] = exportWorldJson(w); },
+    snapshotAfter: job.snapshotAfter, onSnapshot: (w, done, att) => { snapshots[done] = exportWorldJson(w); snapshotAttendance[done] = att; },
   });
   // Spielstand nicht im Ergebnis-Job mitschleppen (groß)
   const { start: _s, ...jobOut } = job;
-  return { job: jobOut, configHash: hash, seconds: Math.round((Date.now() - t0) / 100) / 10, run, ...(Object.keys(snapshots).length ? { snapshots } : {}) };
+  return { job: jobOut, configHash: hash, seconds: Math.round((Date.now() - t0) / 100) / 10, run, ...(Object.keys(snapshots).length ? { snapshots, snapshotAttendance } : {}) };
 }
 
 /** Spiel-Labor: ein Abschnitt von Spielen einer Welt mit einer Variante */

@@ -170,3 +170,20 @@ describe('Dashboard (HTML-Bericht)', () => {
     expect(html).not.toContain('<!--chart');
   });
 });
+
+describe('Standbilder: Zuschauer der Vorsaison (A-45a)', () => {
+  it('attendanceOf fasst die Heimspiele je Verein zusammen, solange sie noch nicht geleert sind', async () => {
+    const { aiSeason } = await import('./fixtures.ts');
+    const w = aiSeason();
+    const att = LAB.attendanceOf(w);
+    const withGames = w.clubs.filter((c) => c.stadium.games.length);
+    expect(withGames.length).toBeGreaterThan(0);
+    expect(Object.keys(att).length).toBe(withGames.length);
+    for (const c of withGames) {
+      const a = att[c.id];
+      expect(a.games).toBe(c.stadium.games.length);
+      expect(Math.abs(a.avg - (a.standing + a.seated + a.business))).toBeLessThanOrEqual(2);
+      expect(a.fill).toBeGreaterThan(0);
+    }
+  });
+});
