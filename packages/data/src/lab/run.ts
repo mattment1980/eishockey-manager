@@ -5,7 +5,7 @@
  */
 import { advanceOffseason } from '../summerFlow.ts';
 import { generateWorld } from '../generator.ts';
-import { standardPenalty, academyYield, squadOf, contractedTo, contractSquadOf, PROBE, offseasonPhase } from '@ehm/core';
+import { standardPenalty, academyYield, squadOf, contractedTo, contractSquadOf, PROBE, offseasonPhase, loanPartnerThisSeason, compOf } from '@ehm/core';
 import { probeStart, probeDecisions, usageOf, moneyOf, invariants, type T10Season } from './probe.ts';
 import { youngRuleFor, rulesOf, belowYouthLicence, fillStrength, ruleStrength, autoMatchplan, lineupOptions, planCheck, youngClass, seasonAge, homeNation, dressedSkaterIds,
   playDay, CONFIG, revenueOf, patronWealth, totalSeats, loanRates, venueUpkeep, OFFSEASON_PHASES, levelOfClub, teamStrength, toDisplay1, overall, ageOn, payrollOf, compOfLeague, regularTableOf, clubOf } from '@ehm/core';
@@ -336,7 +336,7 @@ function k18Stage2End(w: World, levels: number[], feeSeen: Set<string>) {
   const clubsOf = (lv: number) => w.clubs.filter((c) => c.matchplan && levelOfClub(w, c.id) === lv);
   const coops: Record<number, Record<string, number>> = {};
   for (const lv of levels) {
-    const C = { n: 0, gap1: 0, gap2: 0, years: 0, sent: 0, promised: 0, recalls: 0, recallsSep: 0, strikes: 0, loansEnd: 0, yieldMed: 0, penalty: 0, fees: 0, feeSum: 0 };
+    const C = { n: 0, gap1: 0, gap2: 0, years: 0, sent: 0, promised: 0, recalls: 0, recallsSep: 0, strikes: 0, loansEnd: 0, yieldMed: 0, penalty: 0, fees: 0, feeSum: 0, loanPlayers: 0, gpHome: 0, gpPartner: 0, ptsHome: 0, ptsPartner: 0, toiHome: 0, toiPartner: 0 };
     const cs = clubsOf(lv);
     for (const c of cs) {
       const co = c.coop && c.coop.fromSeason <= w.season && w.season <= c.coop.untilSeason ? c.coop : null;
@@ -351,6 +351,19 @@ function k18Stage2End(w: World, levels: number[], feeSeen: Set<string>) {
     const ratios = cs.map((c) => academyYield(w, c).ratio).sort((a, b) => a - b);
     C.yieldMed = ratios[ratios.length >> 1] ?? 0;
     coops[lv] = C;
+  }
+  // A-45c: Saisonstatistik der Förderspieler bei beiden Vereinen (Stammverein nach Ligaebene; im Spiel liest die Anzeige nur den Stammverein)
+  for (const p of w.players) {
+    const part = loanPartnerThisSeason(w, p), home = p.contract?.clubId;
+    if (!part || !home) continue;
+    const C = coops[levelOfClub(w, home)];
+    if (!C) continue;
+    const at = (id: string) => { const c = compOf(w, id); return [c?.stats.regular[p.id], c?.stats.post[p.id]].filter((x) => x && x.clubId === id); };
+    const sum = (id: string, f: (x: NonNullable<ReturnType<typeof at>[number]>) => number) => at(id).reduce((t, x) => t + f(x!), 0);
+    C.loanPlayers++;
+    C.gpHome += sum(home, (x) => x.gp); C.gpPartner += sum(part, (x) => x.gp);
+    C.ptsHome += sum(home, (x) => x.g + x.a); C.ptsPartner += sum(part, (x) => x.g + x.a);
+    C.toiHome += sum(home, (x) => x.toi); C.toiPartner += sum(part, (x) => x.toi);
   }
   for (const p of w.players) {
     if (!p.feePaid || feeSeen.has(p.id)) continue;

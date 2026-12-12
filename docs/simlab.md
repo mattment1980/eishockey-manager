@@ -264,6 +264,7 @@ Der Kern von `packages/sim` kommt ohne Node-APIs aus, damit ein Start im Browser
 
 - **Varianten** über die Stellschrauben `YOUNG.*` (Katalog „Nachwuchs (K-18)“), z. B. `'{"YOUNG.FEE_SCALE":2}'` oder `'{"YOUNG.COOP_MAX":2}'`.
 - **Kennzahlen** (Gruppe „K-18 Jugend“, je Liga): Kooperationen je Saison (Abstand, Laufzeit), Förderspieler geschickt gegen zugesagt, Rückrufe (davon im September), gebrochene Eiszeit-Zusagen, Vereine mit Strafe, Ausbildungsentschädigung je Liga des neuen Vereins, Ertrag gegen Kosten der Akademie (Gewinnschwelle 1). Noch nicht erfasst: Herkunft der Pflichtspieler beim Partner.
+- **Förderspieler bei beiden Vereinen** (A-45c): Rohdaten `k18.s2[<Liga des Stammvereins>]` je Saison – `loanPlayers`, Spiele `gpHome`/`gpPartner`, Scorerpunkte `ptsHome`/`ptsPartner`, Eiszeit `toiHome`/`toiPartner` (Sekunden). Im Spiel stehen die Zeilen schon getrennt je Wettbewerb; die Anzeige (Profil, Exit-Gespräch, Saisonnote) liest nur den Stammverein (A-46).
 
 ## K-18 Jugend (Stufe 1)
 

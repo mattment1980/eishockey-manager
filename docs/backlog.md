@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-12). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-25, K-20, I-45, B-19, A-46, O-50, T-12.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-25, K-20, I-45, B-19, A-47, O-50, T-12.
 
 ## Releases
 
@@ -90,6 +90,7 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
   - **B-16** Anruf eines Spieleragenten: Klick auf „Verhandeln“ bewirkt nichts; erwartet wird das Verhandlungsfenster für den Spieler · S? · A? — Ursache gefunden: answerAgent erledigt den Anruf bei „talks“ sofort, dadurch entfernt useZ5Window das Anruf-Fenster samt dem darin gemerkten Verhandlungsfenster; betrifft auch „Neu verhandeln“ nach dem Tryout (jeder Anruf, am Code abgeleitet, nicht im Spiel nachgestellt). Lösungsoptionen: A (Empfehlung) useZ5Window merkt sich den Verhandlungsspieler selbst und zeigt die Verhandlung unabhängig vom Anruf-Status – nur Oberfläche, behebt beide Stellen; B Anruf erst beim Schließen der Verhandlung erledigen – ändert Spiellogik, Abbruch wäre zu regeln; C zur Marktseite des Spielers springen – passt weniger zum Knopftext. Weiter: Option mit Matthias wählen, wenn P-24 drankommt *(Claude)*
   - **B-17** Live-Spiel: Anzahl der dargestellten Spieler auf dem Eis stimmt manchmal nicht – bei 4 gegen 5 (Unterzahl) waren nur 2 gegen 3 Spieler zu sehen · S? · A? — Ursache am Code suchen (noch nicht untersucht); offen: nur in Unter-/Überzahl oder auch bei 5 gegen 5, in der Szene oder im Grundbild *(Claude)*
   - **B-18** Live-Spiel: Der Puck fliegt bei Pass und Schuss auf einer Kurve, seit die Laufwege der Spieler geglättet sind – er muss gerade fliegen; die Kurve gilt nur, solange ein Spieler die Scheibe führt · S? · A? — Ursache am Code suchen (noch nicht untersucht): Glättung der Laufwege wirkt auch auf den Puck *(Claude)*
+  - **A-46** Förderspieler: Saisonstatistik steht im Spiel schon getrennt je Wettbewerb (Stamm- und Partnerverein), aber Spielerprofil, Kader-Liste, Exit-Gespräch (talkStats), Saisonnote (seasonScore) und Auszeichnungen lesen nur den Wettbewerb des Vertragsvereins – Einsätze beim Partner fehlen dort (Befund P-10 E7, Spiellogik/Anzeige, kein reiner Umbau) · M · B? — mit Matthias entscheiden: beide Vereine anzeigen bzw. zählen *(Claude)*
 
 ### Nach R1
 
