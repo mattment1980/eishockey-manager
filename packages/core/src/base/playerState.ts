@@ -3,7 +3,7 @@
  * Bereitschaft (Fitness und Moral, schwächstes Glied) und Gelingen (Form) ergeben einen Faktor auf die Spielwerte.
  */
 import type { World } from '@ehm/schema';
-import { P22, STATE } from '../config/playerState.ts';
+import { MOOD, P22, STATE } from '../config/playerState.ts';
 import { staffOfClub } from './update.ts';
 
 /** Werte, aus denen der Zustand entsteht (Fitness 0–100, Form 0–100, Moral 0–100) */
@@ -56,3 +56,16 @@ export function coachGrid(world: Pick<World, 'staff'>, clubId: string): number {
 
 /** Gröbstes Raster: für Aufstellungen ohne Verein (Weltaufbau, Prüfskripte) */
 export const coarsestGrid = (): number => STATE.GRID_STEPS[0];
+
+/** Auffälligkeit eines Werts für die Anzeige: 1 = hoch, −1 = niedrig, 0 = unauffällig */
+export type Flag = -1 | 0 | 1;
+
+/** Auffällige Werte eines Spielers (Konzept 7, Symbole): Form, Moral, Fitness je hoch / niedrig / unauffällig */
+export function conditionFlags(c: StateInput): { form: Flag; morale: Flag; fitness: Flag } {
+  const flag = (v: number, hi: number, lo: number): Flag => (v >= hi ? 1 : v < lo ? -1 : 0);
+  return {
+    form: flag(c.form, STATE.FLAG_FORM_HIGH, STATE.FLAG_FORM_LOW),
+    morale: flag(c.morale, MOOD.HIGH, MOOD.LOW),
+    fitness: flag(c.fitness, STATE.FLAG_FIT_HIGH, STATE.FLAG_FIT_LOW),
+  };
+}

@@ -1,6 +1,6 @@
 /** Tests: Zustand im Spiel (P-22, Konzept docs/zustand-im-spiel.md) – eine Quelle für den Zustand zu Spielbeginn */
 import { describe, it, expect } from 'vitest';
-import { CONFIG, drainFactor, gameMorale, tankStep, traitShift, autoMatchplan, coachGrid, effectiveRating, estimatedRating, lineupOptions, overall, readiness, simulateMatch, stateFactor } from '@ehm/core';
+import { CONFIG, conditionFlags, drainFactor, gameMorale, tankStep, traitShift, autoMatchplan, coachGrid, effectiveRating, estimatedRating, lineupOptions, overall, readiness, simulateMatch, stateFactor } from '@ehm/core';
 import { world, input } from './helpers.ts';
 
 const S = CONFIG.STATE;
@@ -213,5 +213,15 @@ describe('Spielmoral (P-22 Schritt 4)', () => {
       hi += a.score[0] - a.score[1]; lo += b.score[0] - b.score[1];
     }
     expect(hi).toBeGreaterThan(lo);
+  });
+});
+
+describe('Symbole (P-22 Schritt 8)', () => {
+  it('auffällige Werte: Schwellen aus der Konfiguration, Moral mit den Schwellen der Spielmoral', () => {
+    const S = CONFIG.STATE, M = CONFIG.MOOD;
+    expect(conditionFlags({ form: 50, morale: 60, fitness: 95 })).toEqual({ form: 0, morale: 0, fitness: 0 });
+    expect(conditionFlags({ form: S.FLAG_FORM_HIGH, morale: M.HIGH, fitness: S.FLAG_FIT_HIGH })).toEqual({ form: 1, morale: 1, fitness: 1 });
+    expect(conditionFlags({ form: S.FLAG_FORM_LOW - 1, morale: M.LOW - 1, fitness: S.FLAG_FIT_LOW - 1 })).toEqual({ form: -1, morale: -1, fitness: -1 });
+    expect(conditionFlags({ form: S.FLAG_FORM_LOW, morale: M.LOW, fitness: S.FLAG_FIT_LOW })).toEqual({ form: 0, morale: 0, fitness: 0 });
   });
 });

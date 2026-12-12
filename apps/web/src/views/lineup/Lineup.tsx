@@ -4,7 +4,7 @@ import { autoMatchplan, isAvailable, injuryStatus, overall, toDisplay, toDisplay
 import { useStore } from '../../store.tsx';
 import { chemLabel, chemClass, chemTip } from '../squad/Locker.tsx';
 import { PlayerName, useUi } from '../../ui.tsx';
-import { EffectiveBadge, FitnessBar, YoungTag } from '../../components/Badges.tsx';
+import { EffectiveBadge, FitnessBar, YoungTag, ConditionIcons } from '../../components/Badges.tsx';
 import { Avatar } from '../../components/Avatar.tsx';
 import { fmt1 } from '../../format.ts';
 import { PageBanner } from '../../components/Scene.tsx';
@@ -237,6 +237,7 @@ export function Lineup() {
                 </span>
               )}
             </span>
+            <ConditionIcons p={p} />
             <FitnessBar value={p.condition.fitness} />
             <EffectiveBadge p={p} base={base(p)} />
           </div>
@@ -299,6 +300,7 @@ export function Lineup() {
                       <span className={`pos pos-${p.position}`}>{p.position}</span>
                       <span className="pool-name"><PlayerName p={p} />{isImport(p, 'DE') && <span className="imp" data-tip="Importspieler (Ausländerlizenz)">★</span>}{club && <YoungTag p={p} world={world} clubId={club.id} />}{inj !== 'fit' && <span className="inj" data-tip={inj === 'injured' ? 'Verletzt' : 'Angeschlagen'}>✚</span>}</span>
                       <span className={`pool-at ${at ? '' : 'muted'}`} data-tip={at ? 'Aktuelle Position in der Aufstellung' : 'Nicht im Spieltagskader'}>{at ?? 'Tribüne'}</span>
+                      <ConditionIcons p={p} />
                       <FitnessBar value={p.condition.fitness} />
                       <EffectiveBadge p={p} />
                     </li>

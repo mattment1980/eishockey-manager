@@ -8,14 +8,14 @@ Diese Datei ist die verbindliche Grundlage für den Test. Sie sagt, was gebaut i
 
 1. **Rolle:** unabhängige Prüfung. Du hast den Code nicht gebaut. Glaube dieser Übergabe nichts, was du am Code oder an Läufen prüfen kannst.
 2. **Einstieg:** `main` holen, `docs/arbeitsstand.md` und `docs/uebergabe.md` lesen, dann diese Datei, `docs/zustand-im-spiel.md` und `docs/p22-testprotokoll.md`. Arbeitszweig für Code ist `p22-engine-feinschliff`.
-3. **Arbeitsstand:** Trage dich in `docs/arbeitsstand.md` als „Spiellogik“ für P-22 (Test) ein. Der Bau-Chat steht dort nur noch als „Doku“ (pausiert). Sofort nach `main`.
+3. **Arbeitsstand:** Trage dich in `docs/arbeitsstand.md` als „Spiellogik“ für P-22 (Test) ein. Der Bau-Chat steht dort nur noch als „Doku“ (pausiert bis nach Lauf 3, dann Schritt 9). Sofort nach `main`.
 4. **Arbeitsweise mit Matthias:** wie in den Projektanweisungen. Vor jedem Lauf fragen, Plan nennen, Laufzeit schätzen. Zwischen den Läufen entscheidet Matthias. Entscheidungen nach Schema Situation → Complication → Solution → Recommendation.
 5. **Was du ändern darfst:** nur Startwerte in `packages/core/src/config/playerState.ts` und `packages/core/src/config/k08.ts` (benannte Stellschrauben), Zielwerte in `packages/data/src/lab/analyse.ts` nur nach Matthias' Vorgabe, dazu Doku. Jede Änderung eines Werts mit Kommentar am Wert (alt → neu, Anlass) und einer Zeile im `CHANGELOG.md`.
 6. **Was du nicht änderst:** Logik. Findest du einen Fehler in der Umsetzung, beschreibe ihn genau (Konstellation, erwartet, gemessen, Datei/Zeile wenn bekannt) und gib ihn über Matthias an den Bau-Chat zurück.
 7. **Ohne Ausnahme:** keine Hilfsgrößen (kein Deckel, kein Ausgleich, der Werte in einem Korridor hält). Erscheint einer nötig, Matthias fragen. Kein Code nach `main` ohne Matthias' „Deploy“.
 8. **Ergebnis:** je Lauf ein kurzer Bericht an Matthias (Zielgrößen Z1–Z10 mit Ampel, Befunde, Empfehlung für den nächsten Schritt). Am Ende Startwerte, die Z1–Z10 einhalten, und eine Liste offener Befunde für den Backlog.
 
-## 2 Was gebaut ist (Schritte 1–6 von 9)
+## 2 Was gebaut ist (Schritte 1–8 von 9)
 
 | Schritt | Inhalt | Ort |
 |---|---|---|
@@ -25,10 +25,10 @@ Diese Datei ist die verbindliche Grundlage für den Test. Sie sagt, was gebaut i
 | 4 Spielmoral | ohne Speicher: Ausgangsmoral + Rückenwind − Lawine + Reaktion auf Gegenwind (über 70 „Jetzt erst recht“, unter 50 Einbruch). Charakterzüge über Tabelle `MOOD.TRAIT_SHIFT`, Leader/Kapitän auf dem Eis, Motivator. Mit Schalter an entfallen Aufholen, Moral, Leader, Motivator, Momentum-Bonus im Mannschaftsdruck | `engine/k08/mood.ts`, `MOOD` |
 | 5 Chemie, Eingespieltheit | Mechanik unverändert, alle Zahlen benannt | `config/k08.ts` (Abschnitt „Zusammenspiel“) |
 | 6 Labor | `$teamB`, Teilgruppen, Eiszeit, Zustand normal verteilt (`$spread`), `--basis`, Variantenlisten, neue Kennzahlen; Engine zählt vom Zustand entschiedene Duelle | `packages/sim/src/match/`, `scripts/simlab-spiel.ts`, `docs/simlab.md` |
+| 7 Markierung, Texte | Grund je vom Zustand entschiedenem Duell (`moral`, `muede`, `trotz`, `einbruch`) und große Momente (`zustand`: trotz, einbruch, muede) im Szenenprotokoll, nur mit `keepEvents`, ohne Zufall; höchstens 3 Tickerzeilen je Spiel (`tk.zustand.*`). Ergebnisse unverändert | `engine/k08/play.ts`, `mood.ts`, `media/commentary/`, Schwellen `COMMENTARY.STATE_*` |
+| 8 Symbole | 🔥/🧊 Form, 😀/☹️ Moral, 💪/🛏️ Fitness bei eigenen Spielern (Kaderliste, Aufstellung, Hover- und Spielerkarte); Schwellen `STATE.FLAG_*`, Moral = `MOOD.HIGH/LOW` | `conditionFlags`, `components/Badges.tsx` |
 
-**Noch nicht gebaut** (baut der Bau-Chat nach dem Test oder parallel nach Absprache):
-- **Schritt 7 Markierung und Texte:** Gründe je Szene (`moral`, `muede`, `trotz`, `einbruch`) und Tickerzeilen. Die Kennzahl „vom Zustand entschiedene Duelle“ gibt es schon (`stateShare`), nur ohne Grund.
-- **Schritt 8 Symbole in der Oberfläche:** ohne Einfluss auf Messungen.
+**Noch nicht gebaut** (Matthias 12.12.2026: nach Lauf 3, vor Lauf 4):
 - **Schritt 9 Würfeltabelle vorbereiten:** Die Tagesstärke der gewürfelten Spiele enthält den Zustand noch nicht. **Folge für den Test:** Welt-Läufe mit `--spiele wuerfel` und Lauf 4 erst nach Schritt 9. Läufe 1–3 (Spiel-Labor) sind davon nicht betroffen.
 
 **Schalter:** `P22.ON` (Standard `true`). In einer Variante: `{"P22.ON": false}` = Verhalten vor P-22. Mit Schalter aus rechnet die Engine bitgleich wie vor P-22 (an 8 Spielen geprüft).

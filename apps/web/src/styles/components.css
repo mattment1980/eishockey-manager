@@ -59,6 +59,10 @@ tr.clickable:hover td { background: color-mix(in srgb, var(--ice) 6%, transparen
 .rating.eff { min-width: 44px; }
 .rating.eff.up { color: var(--good); border-color: color-mix(in srgb, var(--good) 45%, var(--line)); }
 .rating.eff.down { color: #fca5a5; border-color: color-mix(in srgb, var(--goal) 45%, var(--line)); }
+/* P-22: Symbole für auffällige Form, Moral, Fitness (vorläufig Emojis, A-47) */
+.cond-icons { display: inline-flex; gap: 2px; margin-left: 4px; font-size: 0.85em; line-height: 1; vertical-align: middle; }
+.cond-icon.morale.up { filter: drop-shadow(0 0 2px var(--good)); }
+.cond-icon.morale.down { filter: drop-shadow(0 0 2px var(--goal)); }
 .fitbar { width: 34px; height: 5px; border-radius: 0; background: var(--panel-2); overflow: hidden; display: inline-block; flex: none; }
 .fitbar i { display: block; height: 100%; background: var(--good); }
 .fitbar.warn i { background: var(--warn); }

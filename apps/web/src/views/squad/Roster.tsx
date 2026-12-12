@@ -4,7 +4,7 @@ import type { Player } from '@ehm/schema';
 import { overall, toDisplay, ageOn, offenseRating, defenseRating, perkCost, estimatedRating, coachGrid, talentStars, ovrChange, devFactors, ROLE_LABEL, compOf, rulesOf, firstTalkUntil, formatDate } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { PlayerName, useUi } from '../../ui.tsx';
-import { RatingBadge, EffectiveBadge, FitnessBar, YoungTag } from '../../components/Badges.tsx';
+import { RatingBadge, EffectiveBadge, FitnessBar, YoungTag, ConditionIcons } from '../../components/Badges.tsx';
 import { Talent } from '../../components/Talent.tsx';
 import { Scouting } from './Scouting.tsx';
 import { Market } from './Market.tsx';
@@ -156,6 +156,7 @@ function RosterList() {
                       </small>
                     </div>
                     <small className="muted salary">{euro(p.contract?.salary ?? 0)}</small>
+                    <ConditionIcons p={p} />
                     <FitnessBar value={p.condition.fitness} />
                     <EffectiveBadge p={p} />
                     <RatingBadge p={p} />

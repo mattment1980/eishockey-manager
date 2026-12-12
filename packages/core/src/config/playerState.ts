@@ -64,6 +64,13 @@ export const STATE = {
   GRID_FROM: [65, 80, 105],
   /** Anteil des Cheftrainers an der Qualität des Trainerteams; Spanne 0,5–1 */
   GRID_HEAD_SHARE: 2 / 3,
+
+  /**
+   * Symbole für auffällige Werte (Konzept 7, reine Anzeige): hoch ab …_HIGH, niedrig unter …_LOW. Die Moral nutzt die Schwellen der
+   * Spielmoral (`MOOD.HIGH` / `MOOD.LOW`), damit Symbol und Reaktion im Spiel zusammenpassen.
+   */
+  FLAG_FORM_HIGH: 68, FLAG_FORM_LOW: 32,
+  FLAG_FIT_HIGH: 97, FLAG_FIT_LOW: 88,
 };
 
 /**

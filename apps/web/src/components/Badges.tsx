@@ -1,5 +1,5 @@
 import type { Player, World } from '@ehm/schema';
-import { overall, estimatedRating, coachGrid, toDisplay1, CATEGORY, type PlayerView, youngClass, dropsOutNext, homeNation, rulesOf } from '@ehm/core';
+import { overall, estimatedRating, coachGrid, conditionFlags, toDisplay1, CATEGORY, type PlayerView, youngClass, dropsOutNext, homeNation, rulesOf } from '@ehm/core';
 import { fmt1 } from '../format.ts';
 import { useStore } from '../store.tsx';
 
@@ -39,6 +39,26 @@ export function EffectiveBadge({ p, base }: { p: Player; base?: number }) {
       {fmt1(eff)}{cls === 'up' ? '▲' : cls === 'down' ? '▼' : ''}
     </span>
   );
+}
+
+/**
+ * Auffällige Werte als Symbole (P-22, Konzept 7): Form, Moral, Fitness je hoch oder niedrig; unauffällig = keine Anzeige.
+ * Vorläufig Emojis (A-47: eigene Zeichen im TV-Look). Tooltips ohne Wirkungszahlen.
+ */
+const COND_ICONS = {
+  form: { 1: ['🔥', 'In Topform – bei ihm läuft gerade viel zusammen'], [-1]: ['🧊', 'Außer Form – bei ihm klappt gerade wenig'] },
+  morale: { 1: ['😀', 'Bestens gelaunt – fühlt sich im Verein sehr wohl'], [-1]: ['☹️', 'Unzufrieden – die Stimmung ist schlecht'] },
+  fitness: { 1: ['💪', 'Topfit'], [-1]: ['🛏️', 'Müde – braucht Erholung'] },
+} as const;
+export function ConditionIcons({ p }: { p: Player }) {
+  const f = conditionFlags(p.condition);
+  const out = (['form', 'morale', 'fitness'] as const).flatMap((k) => {
+    const v = f[k];
+    if (!v) return [];
+    const [icon, tip] = COND_ICONS[k][v];
+    return [<span key={k} className={`cond-icon ${k} ${v > 0 ? 'up' : 'down'}`} data-tip={tip}>{icon}</span>];
+  });
+  return out.length ? <span className="cond-icons">{out}</span> : null;
 }
 
 /** Kleine Fitness-Anzeige */
