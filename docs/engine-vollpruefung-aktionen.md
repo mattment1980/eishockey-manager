@@ -4,7 +4,7 @@ Handlungsbedarf aus der Engine-Vollprüfung (`docs/engine-vollpruefung.md`). Mat
 
 | Nr. | Phase | Schwere | Kurz | Vorschlag der Prüfung | Aufwand | Folgen / Nachmessen | Empfehlung | Entscheidung Matthias |
 |---|---|---|---|---|---|---|---|---|
-| B1 | 1 | wichtig | Schüsse aufs leere Tor werden zu 57–58 % „gehalten“ | Schuss aufs Tor bei gezogenem Torhüter = Tor (vorbei/geblockt bleibt möglich) | S | ≈ +0,4 Tore je Spiel ohne Gegenmaßnahme; `PULL1/PULL2/EN_*` und Tore neu messen | rein | offen |
+| B1 | 1 | wichtig | Schüsse aufs leere Tor werden zu 57–58 % „gehalten“ | Schuss aufs Tor bei gezogenem Torhüter = Tor (vorbei/geblockt bleibt möglich) | S | ≈ +0,4 Tore je Spiel ohne Gegenmaßnahme; `PULL1/PULL2/EN_*` und Tore neu messen | rein | **rein** (13.12.2026) |
 | B2 | 1 | wichtig | Teamklima wird berechnet, aber im Spiel nie gelesen | (a) Engine liest es mit klarer Wirkung oder (b) Übergabe streichen, P-12 b1 entscheidet neu | S | **betrifft P-12 b1 Kabinenstimmung – Entscheidung vor bzw. während P-12 sinnvoll** | vor P-12 klären | offen |
 | B3 | 1 | wichtig | Trainer-Disziplin und Matchup-Stärke wirken nicht | je Wert: wirken lassen (Disziplin → Strafen, Matchup-Stärke → Matchups) oder Berechnung streichen | S–M | Strafen bzw. Matchups neu messen; Anzeige im Personalbereich prüfen | rein | offen |
 | B4 | 1 | klein | Tote Stellschrauben (`AST_FILL`, `CHECK_BONUS`, `OT_STYLE` vorsichtig/offensiv, `OT_STYLE_OPP`) | streichen oder Weg schaffen (z. B. Verlängerungsstil als Taktikfeld) | XS | keine | rein (streichen) | offen |
