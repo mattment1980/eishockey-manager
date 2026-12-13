@@ -1,0 +1,33 @@
+eingang;felder;gelesen;phase;p12;hinweis
+Spielwerte Feldspieler (19);players[].skater.*;ja;3;keine;
+Spielwerte Torhüter (10);players[].goalie.*;ja;3;keine;
+Position;players[].position;ja;3;keine;fremde Position über Aufstellung
+Fitness;players[].condition.fitness;ja;6;gering;Tank im Spiel
+Form;players[].condition.form;ja;6;gering;Tagesform, Quelle für P-12
+Moral;players[].condition.morale;ja;7;deutlich;
+Charakterzüge Spieler;players[].traits[].id/strength;ja;7;deutlich;Engine liest 8 Züge direkt
+Chemie Reihen/Paare;chemistry.lines/pairs;ja;7;deutlich;
+Taktik-Eingespieltheit;familiarity[taktik:wert];ja;6;gering;
+Taktik (9 Felder);plan.tactics.*;ja;4;keine;
+Taktik je Reihe;plan.lineTactics;ja;4;keine;KI nutzt sie nicht
+Über-/Unterzahlformation;plan.specialTeams.*;ja;4;keine;KI nutzt nur umbrella/box
+Sturmreihen, Verteidigerpaare;plan.forwardLines, defensePairs;ja;3;keine;Format: genau 4 × 3 und 3 × 2
+Eiszeitanteile;plan.forwardShares, defenseShares;ja;3;keine;
+Torhüter 1 und 2;plan.goalies;ja;3;keine;
+Über-/Unterzahl-Einheiten;plan.powerPlay, penaltyKill;ja;3;keine;
+Penaltyschützen;plan.shootout;ja;3;keine;
+Matchups;plan.matchups;ja;5;keine;KI nutzt sie nicht
+Coaching-Regeln;plan.rules (Bedingungen, Aktionen);ja;5;keine;KI: Standardregeln
+Kapitän;captainId;ja;7;deutlich;Leader-Wirkung
+Trainer: Regelplätze, Reaktion;coach.slots, coach.fastReaction;ja;3;keine;
+Trainer: Züge;coach.traits (disziplinfanatiker, motivator, taktikfuchs);ja;3;keine;
+Trainer: Matchup-Stärke;coach.matchupSkill;nie;3;keine;TOT: berechnet, von der Engine nie gelesen
+Trainer: Disziplin;coach.penaltyFactor;nie;3;keine;TOT: berechnet, von der Engine nie gelesen
+Teamklima;climate;nie;7;deutlich;TOT: berechnet, von der Engine nie gelesen
+Angezeigte Stärke;strength;ja;7;deutlich;Moral gegen Stärkere
+Heimvorteil;homeEdge;ja (Einstieg);2;keine;aus Zuschauern, ohne Angabe C.HOME
+Spielart;phase (Hauptrunde/Playoff);ja (Einstieg);3;keine;Testspiele rechnen als Hauptrunde
+Format der Liga;format.regularOvertime, playoffOvertime;nie;2;keine;Verlängerung, Penaltyschießen
+Startwert;seed;ja (Einstieg);1;keine;Zufall, Wiederholbarkeit
+Aufzeichnung;keepEvents;ja (Einstieg);1;keine;darf das Ergebnis nicht ändern (geprüft)
+Alter, Vertrag, Nationalität, Name …;players[].birthDate, contract, nationalities …;ja;ausgeschlossen;keine;nur beim Kopieren der Spielerobjekte berührt, nicht gelesen

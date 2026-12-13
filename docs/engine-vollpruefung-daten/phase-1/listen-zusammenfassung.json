@@ -1,0 +1,19 @@
+{
+ "inventurGesamt": 1435,
+ "inventurAufgenommen": 443,
+ "inventurNichtAufgenommen_beruehrtSpielNicht": 992,
+ "zusaetzlichAusserhalbInventur": 96,
+ "zeilen": 539,
+ "imSpiel": 333,
+ "vorDemSpiel": 170,
+ "nieGelesen": 206,
+ "byPhase": {
+  "2": 213,
+  "3": 7,
+  "4": 50,
+  "6": 159,
+  "7": 70,
+  "ausgeschlossen": 40
+ },
+ "eingang": 32
+}

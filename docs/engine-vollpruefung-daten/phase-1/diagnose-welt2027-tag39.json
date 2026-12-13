@@ -1,0 +1,27 @@
+{
+ "datei": "t12-ergebnisse/mannschaften/2027-39.json.gz",
+ "salz": "best1",
+ "spiele": 2030,
+ "torhueterRaus": {
+  "seiten": 1473,
+  "sekundenJeMal": 142,
+  "gehalteneSchuesseAufsLeereTor": 828,
+  "toreWaehrendDraussen": 630,
+  "gehaltenJeMal": 0.56,
+  "anteilGehaltenAnSchuessenAufsTor": 0.568
+ },
+ "spielsekundeEnde60": {
+  "median": 3,
+  "p90": 8,
+  "max": 33,
+  "anteilUeber0": 0.904
+ },
+ "torhueterSchuesse": {
+  "seitenMitAbweichung": 557,
+  "seiten": 4060
+ },
+ "toreOhneEigenenSchuss": {
+  "tore": 125,
+  "alleTore": 12109
+ }
+}
