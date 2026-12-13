@@ -9,4 +9,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
 | Claude (Chat „P-22“) | Doku | P-22 | Konzept fertig; Testprotokoll abstimmen. Bau übernimmt ein eigener Chat (trägt sich als „Spiellogik“ ein) | – | 12.12.2026 08:30 |
-| Claude (Chat „P-22 Bau“) | Spiellogik | P-22 | T-6 Startwerte übernehmen, danach Schritt 9 (Würfeltabelle); danach zurück an den Test (Lauf 4) | `p22-engine-feinschliff` | 12.12.2026 23:45 |
+| Claude (Chat „P-22 Bau“) | Spiellogik | P-22 | T-7 Torhüter-Maßstäbe (Note aus xG), normal fit 90, LINE_COST 0,07; eichen; danach zurück an den Test | `p22-engine-feinschliff` | 13.12.2026 06:20 |
