@@ -4,9 +4,10 @@
  * Wechselt der Verein, beginnen Bindung und Zugehörigkeit neu (und der Status Fanliebling geht verloren). Wirkung im Markt mit b6.
  */
 import type { Fixture, Player, World } from '@ehm/schema';
-import { BOND, REL } from '../config/relations.ts';
+import { REL } from '../config/relations.ts';
+import { BOND } from '../config/market.ts';
 import { ageOn, clamp, daysBetween, hash01, p12On, playClubId, squadOf, staffOfClub, type MatchResult } from '../base/index.ts';
-import { relationOf } from './relations.ts';
+import { relationOf } from '../lineup/index.ts';
 
 const hi = (x: number) => Math.max(0, (x - 100) / 100);
 

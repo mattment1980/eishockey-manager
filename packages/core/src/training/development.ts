@@ -14,7 +14,7 @@ import { trainingDev, clearTrainingLog } from './training.ts';
 import { planOf, planWeights, advanceRetrain, isRestPlan } from './summerPlans.ts';
 import { isHuman } from '../base/index.ts';
 import { DEV } from '../config/development.ts';
-import { TRAIT_FX } from '../config/traits.ts';
+import { DEV_TRAITS } from '../config/development.ts';
 import { BOARD } from '../config/board.ts';
 import { seasonScore } from './seasonScore.ts';
 
@@ -84,7 +84,7 @@ const GOALIE_CLASS: Record<GoalieAttribute, Cls> = {
 export function growthByAge(age: number, cls: Cls, p?: Player): number {
   if (cls === 'fixed') return 0;
   // P-12 Spätzünder: Technik und Mental wachsen länger
-  if (p && cls !== 'physical' && hasTrait(p, 'spaetzuender')) age -= TRAIT_FX.spaetzuender.GROWTH_LATER;
+  if (p && cls !== 'physical' && hasTrait(p, 'spaetzuender')) age -= DEV_TRAITS.spaetzuender.GROWTH_LATER;
   const g = DEV.GROWTH_AGE[cls === 'physical' || cls === 'technical' ? cls : 'mental'];
   for (const [upTo, f] of g.steps) if (age <= upTo) return f;
   return g.rest;
@@ -93,7 +93,7 @@ export function growthByAge(age: number, cls: Cls, p?: Player): number {
 /** Abbau je Jahr in internen Punkten */
 export function declineByAge(age: number, cls: Cls, p?: Player): number {
   // P-12 Athlet baut körperlich später ab, Schlendrian früher
-  const shift = p ? (hasTrait(p, 'athlet') ? TRAIT_FX.athlet.DECLINE_LATER : 0) - (hasTrait(p, 'schlendrian') ? TRAIT_FX.schlendrian.DECLINE_EARLIER : 0) : 0;
+  const shift = p ? (hasTrait(p, 'athlet') ? DEV_TRAITS.athlet.DECLINE_LATER : 0) - (hasTrait(p, 'schlendrian') ? DEV_TRAITS.schlendrian.DECLINE_EARLIER : 0) : 0;
   if (cls === 'physical') return Math.max(0, age - DEV.DECLINE_PHYSICAL_FROM - shift) * DEV.DECLINE_PHYSICAL;
   if (cls === 'technical') return Math.max(0, age - DEV.DECLINE_TECH_FROM) * DEV.DECLINE_TECH;
   if (cls === 'mental') return Math.max(0, age - DEV.DECLINE_MENTAL_FROM) * DEV.DECLINE_MENTAL;
@@ -156,14 +156,14 @@ export function devFactors(world: World, p: Player, date: string, withTraining =
     : false;
   const mentor = mentorHere ? DEV.MENTOR : 1;
   const personality = (DEV.PERSONALITY_BASE + (p.psyche.professionalism / 200) * DEV.PERSONALITY_SPAN) * (hasTrait(p, 'perfektionist') ? DEV.PERFEKTIONIST : 1)
-    * (hasTrait(p, 'schlendrian') ? TRAIT_FX.schlendrian.DEV : 1); // P-12 Schlendrian
+    * (hasTrait(p, 'schlendrian') ? DEV_TRAITS.schlendrian.DEV : 1); // P-12 Schlendrian
   const talent = talentSpeed(p.hidden.potential);
   // Jugendspieler (S-01): Spielzeit im Jugendteam und Entwicklungsfaktor der Akademie statt Profi-Spielzeit/Trainer
   const yf = youthDevFactors(world, p);
   const playtime = yf ? yf.playtime : playtimeFactor(world, p);
   const coach = yf ? yf.coach : coachPro;
   const training = (withTraining && clubId ? trainingDev(clubOf(world, clubId), p).factor : 1)
-    * (withTraining && clubId && hasTrait(p, 'trainingsweltmeister') ? TRAIT_FX.trainingsweltmeister.TRAIN_DEV : 1); // P-12
+    * (withTraining && clubId && hasTrait(p, 'trainingsweltmeister') ? DEV_TRAITS.trainingsweltmeister.TRAIN_DEV : 1); // P-12
   const ovr = overall(p);
   const level = devLevel(world, clubId);
   const boost = level !== null ? DEV.LEVEL_BOOST[level] : undefined;
@@ -258,7 +258,7 @@ const inPart = (cls: Cls, part: SummerPart) => (part === 'athletic' ? cls === 'p
 /** Sommer-Motivation eines Spielers aus seinem Exit-Gespräch (1 = neutral; KI-Vereine und Neuzugänge ohne Gespräch: 1) */
 export function summerDrive(world: World, p: Player): number {
   const t = world.clubs.find((c) => c.summer?.talks[p.id])?.summer?.talks[p.id];
-  const kar = hasTrait(p, 'karrierist') ? TRAIT_FX.karrierist.DRIVE : 1; // P-12 Karrierist: mehr Antrieb im Sommer
+  const kar = hasTrait(p, 'karrierist') ? DEV_TRAITS.karrierist.DRIVE : 1; // P-12 Karrierist: mehr Antrieb im Sommer
   if (!t || (!t.answer && !t.reviewAnswer)) return kar;
   let m = (t.startMorale + t.reviewMorale) * DEV.DRIVE_PER_MORALE;
   if (m < 0) m *= (1 + DEV.DRIVE_DIVA * hasTrait(p, 'diva')) * (DEV.DRIVE_PRO_BASE - DEV.DRIVE_PRO * (p.psyche.professionalism / 200));
@@ -325,8 +325,8 @@ export function developSummerPart(world: World, p: Player, date: string, part: S
   let growth = gap * DEV.YEAR_RATE * share * baseTotal * growthMod;
   // Entwicklungssprung (einmal je Sommer, verteilt auf beide Schritte)
   // P-12 Spätzünder: ab JUMP_FROM deutlich höhere Chance, dass „der Knoten platzt“
-  const late = hasTrait(p, 'spaetzuender') > 0 && ageG >= TRAIT_FX.spaetzuender.JUMP_FROM;
-  const jump = gap > DEV.JUMP_GAP && (ageG <= DEV.JUMP_AGE || late) && hash01(`${tag}:${p.id}:sprung`) < DEV.JUMP_CHANCE * f.talent * (late ? TRAIT_FX.spaetzuender.JUMP : 1);
+  const late = hasTrait(p, 'spaetzuender') > 0 && ageG >= DEV_TRAITS.spaetzuender.JUMP_FROM;
+  const jump = gap > DEV.JUMP_GAP && (ageG <= DEV.JUMP_AGE || late) && hash01(`${tag}:${p.id}:sprung`) < DEV.JUMP_CHANCE * f.talent * (late ? DEV_TRAITS.spaetzuender.JUMP : 1);
   if (jump) growth += gap * DEV.JUMP_SHARE;
   // gute Saison: zusätzlicher Zuwachs auch nahe am Potenzial (darüber nie)
   if (sc && sc.score > 0) growth += Math.min(gap, DEV.GRADE_BONUS * sc.score);

@@ -4,7 +4,7 @@ import { lockerMorale } from '../base/index.ts';
 import type { MatchResult } from '../base/index.ts';
 import { toDisplay } from '../base/index.ts';
 import { CHEM_START, CHEM, MORALE, MORALE_MIDDLE } from '../config/chemistry.ts';
-import { TRAIT_FX } from '../config/traits.ts';
+import { CHEM_TRAITS } from '../config/chemistry.ts';
 import { REL } from '../config/relations.ts';
 import { hasTrait, pairKey } from './pairs.ts';
 import { relationOf } from './relations.ts';
@@ -218,10 +218,10 @@ export function updateAfterGames(world: World, games: { fixture: Fixture; result
           const bonus = p1 && p2 ? (hasTrait(p1, 'teamplayer') + hasTrait(p2, 'teamplayer')) * CHEM.TEAMPLAYER_BONUS : 0;
           const c0 = chem[k] ?? CHEM_START;
           // P-12 Musterschüler: seine Paare spielen sich schneller ein
-          const pupil = p1 && p2 && (hasTrait(p1, 'musterschueler') || hasTrait(p2, 'musterschueler')) ? TRAIT_FX.musterschueler.CHEM : 1;
+          const pupil = p1 && p2 && (hasTrait(p1, 'musterschueler') || hasTrait(p2, 'musterschueler')) ? CHEM_TRAITS.musterschueler.CHEM : 1;
           // P-12 Seele der Mannschaft im Kader: neue Paare finden schneller zueinander; Einzelgänger spielen sich langsamer ein
-          const soul = soulHere && c0 < TRAIT_FX.seeleDerMannschaft.NEW_BELOW ? TRAIT_FX.seeleDerMannschaft.CHEM : 1;
-          const loner = p1 && p2 && (hasTrait(p1, 'einzelgaenger') || hasTrait(p2, 'einzelgaenger')) ? TRAIT_FX.einzelgaenger.CHEM : 1;
+          const soul = soulHere && c0 < CHEM_TRAITS.seeleDerMannschaft.NEW_BELOW ? CHEM_TRAITS.seeleDerMannschaft.CHEM : 1;
+          const loner = p1 && p2 && (hasTrait(p1, 'einzelgaenger') || hasTrait(p2, 'einzelgaenger')) ? CHEM_TRAITS.einzelgaenger.CHEM : 1;
           chem[k] = Math.min(100, c0 + Math.max(0, CHEM.TARGET - c0) * CHEM.GROWTH * pupil * soul * loner + bonus);
         }
       }

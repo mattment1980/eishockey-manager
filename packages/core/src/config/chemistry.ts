@@ -50,6 +50,8 @@ export const MORALE_MIDDLE = {
   MIN: 20, MAX: 90,
   /** Kabinenclown im Kader: unter der Mitte läuft die Moral × CLOWN schneller zurück (a4b) */
   CLOWN: 1.3,
+  /** Heimweh-Zug: im ersten Jahr als Import Mitte − HOMESICK (0–20; a4b) */
+  HOMESICK: 10,
 };
 
 /** Reihenchemie (0–100) */
@@ -60,4 +62,17 @@ export const CHEM = {
   TEAMPLAYER_BONUS: 0.8,
   /** Verblassen je Spieltag ohne gemeinsamen Einsatz; gelöscht, wenn so weit unter dem Startwert */
   DECAY: 0.5, FORGET_BELOW_START: 10,
+};
+
+/**
+ * Wirkungen von Charakterzügen auf Reihenchemie (P-12 a4b, Entscheidungen Matthias 13.12.2026 im Zugkatalog `docs/p12-zugkatalog.md`).
+ * Startwerte für die Kalibrierung (T-07). Ein neuer Zug mit Wirkung in diesem Bereich bekommt hier seine Zeile.
+ */
+export const CHEM_TRAITS = {
+  /** Musterschüler: Chemie-Wachstum seiner Paare × CHEM (1–1,6) */
+  musterschueler: { CHEM: 1.3 },
+  /** Seele der Mannschaft im Kader: Paare unter NEW_BELOW Chemie (neu zusammengestellt, Start 30) wachsen × CHEM (1–1,6). In a5: Treiber der Beziehungen um sich herum */
+  seeleDerMannschaft: { CHEM: 1.3, NEW_BELOW: 60 },
+  /** Einzelgänger: Chemie seiner Paare wächst × CHEM (0,5–1). In a7/12b: Kabinenstreit und -stimmung berühren ihn kaum */
+  einzelgaenger: { CHEM: 0.7 },
 };

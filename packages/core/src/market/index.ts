@@ -13,3 +13,4 @@ export {
   successChance,
 } from './valuation.ts';
 export { afterSigning, countingShare, fillsNeed, fourthLineLevel, slotAlternative, slotValue, youngNeed } from './youngPlan.ts';
+export { bondTarget, initBonds, updateBonds, yearsAtClub } from './bond.ts';

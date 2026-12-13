@@ -1,7 +1,7 @@
 import type { World, CoachingRule, RuleCondition, RuleAction, Tactics } from '@ehm/schema';
 import { toDisplay } from '../base/index.ts';
 import { contractedTo } from '../base/index.ts';
-import { TRAIT_FX } from '../config/traits.ts';
+import { TRAIN_TRAITS } from '../config/training.ts';
 
 /**
  * Coaching-Regeln: Wenn-Dann-Anweisungen, die während des Spiels bei Unterbrechungen geprüft werden.
@@ -73,7 +73,7 @@ export function coachingCapacity(world: World, clubId: string): CoachingCapacity
   let slots = d >= 15 ? 10 : d >= 12 ? 8 : d >= 9 ? 6 : 4;
   const explanation = [`Cheftrainer Taktik ${d}: ${slots} Plätze`];
   if (assistant && toDisplay(assistant.ratings.tactics) >= 12) { slots += 1; explanation.push(`starker Co-Trainer: +1`); }
-  if (staff.some((s) => s.traits.some((t) => t.id === 'taktikfuchs'))) { slots += TRAIT_FX.taktikfuchs.SLOTS; explanation.push(`Tüftler im Trainerteam: +${TRAIT_FX.taktikfuchs.SLOTS}`); }
+  if (staff.some((s) => s.traits.some((t) => t.id === 'taktikfuchs'))) { slots += TRAIN_TRAITS.taktikfuchs.SLOTS; explanation.push(`Tüftler im Trainerteam: +${TRAIN_TRAITS.taktikfuchs.SLOTS}`); }
   return { slots, fastReaction: d >= 12, matchupSkill: (d - 10) / 60, explanation };
 }
 

@@ -122,3 +122,20 @@ export const YOUTH = {
   /** Größe des Jahrgangs */
   SIZE: 4,
 } as const;
+
+/**
+ * Wirkungen von Charakterzügen auf Entwicklung und Abbau (P-12 a4b, Entscheidungen Matthias 13.12.2026 im Zugkatalog `docs/p12-zugkatalog.md`).
+ * Startwerte für die Kalibrierung (T-07). Ein neuer Zug mit Wirkung in diesem Bereich bekommt hier seine Zeile.
+ */
+export const DEV_TRAITS = {
+  /** Trainingsweltmeister: Trainingsanteil der Entwicklung × TRAIN_DEV (1–1,2) */
+  trainingsweltmeister: { TRAIN_DEV: 1.05 },
+  /** Schlendrian: Entwicklung × DEV (0,7–1), körperlicher Abbau DECLINE_EARLIER Jahre früher (0–4) */
+  schlendrian: { DEV: 0.9, DECLINE_EARLIER: 2 },
+  /** Spätzünder: Wachstum Technik/Mental GROWTH_LATER Jahre länger (0–4); ab JUMP_FROM Jahren Chance auf Entwicklungssprung × JUMP (1–4) */
+  spaetzuender: { GROWTH_LATER: 2, JUMP_FROM: 22, JUMP: 2.5 },
+  /** Athlet: körperlicher Abbau DECLINE_LATER Jahre später (0–4) */
+  athlet: { DECLINE_LATER: 2 },
+  /** Karrierist: Sommer-Antrieb × DRIVE (1–1,15). Markt: MARKET_TRAITS */
+  karrierist: { DRIVE: 1.05 },
+};

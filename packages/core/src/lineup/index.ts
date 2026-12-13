@@ -4,7 +4,7 @@ export {
   unitChemistry, updateAfterGames,
 } from './chemistry.ts';
 export { hasTrait, pairKey } from './pairs.ts';
-export { baseRelation, psycheRelation, relationLabel, relationOf, updateRelations } from './relations.ts';
+export { baseRelation, psycheRelation, relationLabel, relationOf, seesRelation, updateRelations } from './relations.ts';
 export {
   ONCE_ACTIONS, RULE_TEMPLATES, TACTIC_KEY_LABEL, coachingCapacity, defaultRules, describeAction, describeCondition,
   tacticValueLabel,
@@ -13,9 +13,7 @@ export {
   familiarityKeys, familiarityLabel, familiarityValue, learningRate, seedFamiliarity, teamFamiliarity, trainFamiliarity,
   updateFamiliarity,
 } from './familiarity.ts';
-export { D_SLOTS, F_SLOTS, autoMatchplan, dayStrength, isImport, sanitizePlan, slotPick, teamStrength } from './lineup.ts';
+export { D_SLOTS, F_SLOTS, autoMatchplan, dayStrength, sanitizePlan, slotPick, teamStrength } from './lineup.ts';
 export { coverCheck, lineupOptions, planCheck, ruleContext, slotsOption, youngOption } from './lineupRules.ts';
 export { bestStrength, ruleStrength } from './planStrength.ts';
 export { type YoungFill, applyShortage, applyYoungRule, isFillTemp, isTemp } from './shortage.ts';
-export { bondTarget, initBonds, updateBonds, yearsAtClub } from './bond.ts';
-export { characterStage, seesRelation } from './sight.ts';

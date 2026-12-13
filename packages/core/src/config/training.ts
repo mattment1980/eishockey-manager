@@ -77,3 +77,18 @@ export const FAM_DEFAULT = 35;
 export const FAM_NEUTRAL = 60;
 
 export const FAM_FLOOR = 30;
+
+/**
+ * Wirkungen von Charakterzügen auf Training und Taktik-Lerntempo (P-12 a4b, Entscheidungen Matthias 13.12.2026 im Zugkatalog `docs/p12-zugkatalog.md`).
+ * Startwerte für die Kalibrierung (T-07). Ein neuer Zug mit Wirkung in diesem Bereich bekommt hier seine Zeile.
+ */
+export const TRAIN_TRAITS = {
+  /** Trainingsweltmeister: Belastung harter Wochen × TOLERANCE (kleiner = verträgt mehr; 0,6–1). Weitere Wirkungen: DEV_TRAITS, COND_TRAITS */
+  trainingsweltmeister: { TOLERANCE: 0.85 },
+  /** Musterschüler: Taktik-Lerntempo des Vereins + LEARN je Musterschüler im Kader (0–0,01; Grundtempo ≈ 0,02–0,035). Chemie: CHEM_TRAITS */
+  musterschueler: { LEARN: 0.003 },
+  /** Tüftler (Kennung taktikfuchs): + SLOTS Plätze für Coaching-Regeln, + LEARN Taktik-Lerntempo (bisher im Code) */
+  taktikfuchs: { SLOTS: 1, LEARN: 0.008 },
+  /** Schleifer im Trainerteam: Trainingsanteil der Entwicklung × DEV (1–1,3), Fitnesskosten × FITNESS (1–1,4), in Wochen mit ≥ 2 harten Einheiten Moral − MORALE × (100 − Professionalität)/100 je Spieler (0–3) */
+  schleifer: { DEV: 1.1, FITNESS: 1.15, MORALE: 1.5 },
+};

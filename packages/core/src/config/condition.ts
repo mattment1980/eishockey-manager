@@ -68,3 +68,18 @@ export const FORM_EXP = {
    */
   GA_W: 0.8, SV_MIN_SHOTS: 8,
 };
+
+/**
+ * Wirkungen von Charakterzügen auf Form, Fitness und Erholung (P-12 a4b, Entscheidungen Matthias 13.12.2026 im Zugkatalog `docs/p12-zugkatalog.md`).
+ * Startwerte für die Kalibrierung (T-07). Ein neuer Zug mit Wirkung in diesem Bereich bekommt hier seine Zeile.
+ */
+export const COND_TRAITS = {
+  /** Trainingsweltmeister: Formausschlag nach Spielen × FORM_SWING (1–2) */
+  trainingsweltmeister: { FORM_SWING: 1.5 },
+  /** Athlet: Fitness-Erholung × RECOVER (1–1,3). Abbau: DEV_TRAITS */
+  athlet: { RECOVER: 1.15 },
+  /** Partylöwe: am FREE_DAYS-ten spielfreien Tag in Folge einmal Fitness FITNESS und Moral MORALE (Feier); FITNESS −8–0, MORALE 0–5 */
+  partyloewe: { FREE_DAYS: 2, FITNESS: -3, MORALE: 2 },
+  /** Stiller Arbeiter: Formausschlag nach Spielen × FORM_SWING (0,4–1) */
+  stillerArbeiter: { FORM_SWING: 0.6 },
+};

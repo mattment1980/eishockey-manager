@@ -5,7 +5,6 @@
  */
 import type { Player, World } from '@ehm/schema';
 import { MORALE, MORALE_MIDDLE as M } from '../config/chemistry.ts';
-import { TRAIT_FX } from '../config/traits.ts';
 import { clamp, clubOf, lockerMorale, squadOf, staffOfClub } from '../base/index.ts';
 import { newImport } from '../people/index.ts';
 import { hasTrait } from './pairs.ts';
@@ -40,6 +39,6 @@ export function moraleMiddle(world: World, p: Player, clubId: string): number {
   // Heimkabine, Heimweh
   const club = clubOf(world, clubId);
   if (club) v += lockerMorale(club);
-  if (hasTrait(p, 'heimweh') && newImport(world, p, clubId)) v -= TRAIT_FX.heimweh.MORALE;
+  if (hasTrait(p, 'heimweh') && newImport(world, p, clubId)) v -= M.HOMESICK;
   return clamp(v, M.MIN, M.MAX);
 }

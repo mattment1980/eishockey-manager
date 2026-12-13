@@ -6,7 +6,7 @@
 import type { TraitId } from '@ehm/schema';
 import type { EventCtx, Outcome, Effect } from './events.ts';
 import { hasTrait } from '../lineup/index.ts';
-import { TRAIT_FX } from '../config/traits.ts';
+import { EVENT_TRAITS } from '../config/events.ts';
 import { toDisplay } from '../base/index.ts';
 import { contractedTo } from '../base/index.ts';
 
@@ -20,17 +20,17 @@ const captain = (ctx: EventCtx) => ctx.roster.find((p) => p.id === ctx.club.matc
 export const HOOKS: Record<string, (ctx: EventCtx) => Outcome> = {
   /** Mannschaftsbesprechung: Erfolg hängt von Trainer-Motivation, Motivator, Leader-Kapitän, Krise und Ton ab */
   besprechung: (ctx) => {
-    const mot = motivation(ctx) + (staffTrait(ctx, 'motivator') ? TRAIT_FX.motivator.TALK : 0) + (captain(ctx) && hasTrait(captain(ctx)!, 'leader') ? TRAIT_FX.leader.TALK : 0);
+    const mot = motivation(ctx) + (staffTrait(ctx, 'motivator') ? EVENT_TRAITS.motivator.TALK : 0) + (captain(ctx) && hasTrait(captain(ctx)!, 'leader') ? EVENT_TRAITS.leader.TALK : 0);
     const avgMorale = ctx.roster.reduce((s, p) => s + p.condition.morale, 0) / Math.max(1, ctx.roster.length);
     const crisis = ctx.losingStreak >= 3 || avgMorale < 45;
     const demanding = ctx.option === 'fordernd';
     // Aufbauend wirkt in der Krise, fordernd wenn das Team zu satt ist
     const fit = demanding ? (crisis ? -0.15 : avgMorale > 65 ? 0.2 : 0) : crisis ? 0.2 : avgMorale > 65 ? -0.1 : 0;
     // P-12 Feuerwehrmann als Trainer: in der Krise findet er die richtigen Worte
-    const fire = crisis && staffTrait(ctx, 'feuerwehrmann') ? TRAIT_FX.feuerwehrmann.CRISIS : 0;
+    const fire = crisis && staffTrait(ctx, 'feuerwehrmann') ? EVENT_TRAITS.feuerwehrmann.CRISIS : 0;
     const success = ctx.roll('besprechung') < 0.35 + mot * 0.025 + fit + fire;
     // P-12 Lautsprecher im Kader: verstärkt das Ergebnis der Ansprache in beide Richtungen
-    const loud = ctx.roster.some((p) => hasTrait(p, 'lautsprecher')) ? TRAIT_FX.lautsprecher.TALK : 1;
+    const loud = ctx.roster.some((p) => hasTrait(p, 'lautsprecher')) ? EVENT_TRAITS.lautsprecher.TALK : 1;
     if (success) return out(demanding ? 'Klare Worte, die angekommen sind – die Spieler wirken hellwach.' : 'Die Ansprache trifft den Nerv, die Köpfe gehen wieder hoch.', 'good', [
       { kind: 'morale', target: 'team', amount: (crisis ? 7 : 4) * loud, traits: { leader: 1.3, diva: demanding ? 0.3 : 1 } }, { kind: 'form', target: 'team', amount: demanding ? 4 : 2 },
     ]);

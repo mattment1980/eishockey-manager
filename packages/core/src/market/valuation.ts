@@ -5,7 +5,7 @@ import { clubOf, contractedTo } from '../base/index.ts';
 import { lockerMarket } from '../base/index.ts';
 import { daysBetween, hash01 } from '../base/index.ts';
 
-import { homeNation, leagueOfClub, p12On, payFactorOf } from '../base/index.ts';
+import { homeNation, isImport, leagueOfClub, p12On, payFactorOf } from '../base/index.ts';
 import { overall, toDisplay } from '../base/index.ts';
 import { aboveLeagueCap } from '../training/index.ts';
 import type { Club, Contract, Perks, Player, Terms, World } from '@ehm/schema';
@@ -14,7 +14,7 @@ import { CAP_WISH, SALARY, ROLE_SHARE, ROLE_SLOTS, UTILITY, HOMEGROWN_DISCOUNT, 
 import { FINE } from '../config/lead.ts';
 import { abroadPrice, askingOf, familyOf, priceAt } from './segments.ts';
 import { bestStrength, hasTrait } from '../lineup/index.ts';
-import { TRAIT_FX } from '../config/traits.ts';
+import { MARKET_TRAITS } from '../config/market.ts';
 
 /** Gehaltsvorstellung (Jahresgehalt) */
 /**
@@ -158,8 +158,8 @@ export function preferences(world: World, p: Player): Preferences {
     if (t.id === 'bigGame') pr.sport += PREFS.BIGGAME_SPORT;
   }
   // P-12 Söldner: Geld zählt mehr, Rolle und Verein weniger; Familienmensch: immer Familie, mehr Sicherheit
-  if (hasTrait(p, 'soeldner')) { const f = TRAIT_FX.soeldner; pr.money *= f.MONEY; pr.role *= f.ROLE; pr.sport *= f.SPORT; }
-  if (hasTrait(p, 'familienmensch')) { pr.family = true; pr.security += TRAIT_FX.familienmensch.SECURITY; }
+  if (hasTrait(p, 'soeldner')) { const f = MARKET_TRAITS.soeldner; pr.money *= f.MONEY; pr.role *= f.ROLE; pr.sport *= f.SPORT; }
+  if (hasTrait(p, 'familienmensch')) { pr.family = true; pr.security += MARKET_TRAITS.familienmensch.SECURITY; }
   return pr;
 }
 
@@ -304,7 +304,7 @@ export function homegrownDiscount(world: World, p: Player, clubId: string): numb
 export function offerUtility(world: World, p: Player, clubId: string, terms: Terms, forSeason: number): number {
   const pr = preferences(world, p);
   // P-12 Diva: Starallüren – erwartet mehr Gehalt
-  const exp = marketSalary(world, p) * (p12On() && hasTrait(p, 'diva') ? 1 + TRAIT_FX.diva.PAY : 1);
+  const exp = marketSalary(world, p) * (p12On() && hasTrait(p, 'diva') ? 1 + MARKET_TRAITS.diva.PAY : 1);
   const age = marketAge(p.birthDate, world.date);
   const expPoints = p.position === 'G' ? 0 : Math.max(0, (toDisplay(overall(p)) - UTILITY.BONUS_POINTS_FROM) * UTILITY.BONUS_POINTS_PER);
   const bonusValue = terms.bonus.perPoint * expPoints * UTILITY.BONUS_PER_POINT_RISK + terms.bonus.playoffs * UTILITY.BONUS_PLAYOFF_RISK + successBonusValue(world, clubId, terms.bonus);
@@ -321,9 +321,9 @@ export function offerUtility(world: World, p: Player, clubId: string, terms: Ter
 
   const sport = clubSportScore(world, clubId);
   // P-12: Familienmensch will länger, Heimweh-Import kurz
-  const homesick = hasTrait(p, 'heimweh') > 0 && !p.nationalities.includes(homeNation(world, clubId));
+  const homesick = hasTrait(p, 'heimweh') > 0 && isImport(p, homeNation(world, clubId));
   const wantYears0 = age >= UTILITY.SECURITY_OLD_FROM ? UTILITY.YEARS_OLD : age <= UTILITY.SECURITY_YOUNG_UNTIL ? UTILITY.YEARS_YOUNG : UTILITY.YEARS_MID;
-  const wantYears = homesick ? TRAIT_FX.heimweh.WANT_YEARS : wantYears0 + (hasTrait(p, 'familienmensch') ? TRAIT_FX.familienmensch.YEARS : 0);
+  const wantYears = homesick ? MARKET_TRAITS.heimweh.WANT_YEARS : wantYears0 + (hasTrait(p, 'familienmensch') ? MARKET_TRAITS.familienmensch.YEARS : 0);
   const security = -UTILITY.SECURITY_PER_YEAR * Math.abs(terms.years - wantYears) + (age >= UTILITY.SECURITY_LONG_FROM && terms.years >= UTILITY.SECURITY_LONG_YEARS ? UTILITY.SECURITY_LONG : 0);
 
   const clauses = clauseValue(world, p, clubId, terms);
@@ -351,17 +351,17 @@ export function offerUtility(world: World, p: Player, clubId: string, terms: Ter
   const stuck = aboveLeagueCap(world, p, clubId);
   const capWish = stuck ? -(CAP_WISH + UTILITY.CAP_WISH_SPORT * pr.sport) : 0;
   // P-12 Karrierist: zieht es zu größeren Vereinen (höhere Liga, sportlich stärker), Treue zum eigenen Verein schwach
-  const kar = hasTrait(p, 'karrierist') ? TRAIT_FX.karrierist : null;
+  const kar = hasTrait(p, 'karrierist') ? MARKET_TRAITS.karrierist : null;
   const climb = kar && p.contract && !contractedTo(p, clubId)
     ? kar.STEP_UP * Math.max(0, (curLevel ?? level) - level) + kar.SPORT * Math.max(0, sport - clubSportScore(world, p.contract.clubId))
     : 0;
   // P-12 Treue: Vereinsmensch mehr, Söldner keine, Weltenbummler (Import) weniger
-  const importHere = !p.nationalities.includes(homeNation(world, clubId));
-  const loyal = (kar ? kar.LOYALTY : 1) * (hasTrait(p, 'vereinsmensch') ? TRAIT_FX.vereinsmensch.LOYALTY : 1)
-    * (hasTrait(p, 'soeldner') ? TRAIT_FX.soeldner.LOYALTY : 1) * (importHere && hasTrait(p, 'weltenbummler') ? TRAIT_FX.weltenbummler.LOYALTY : 1);
+  const importHere = isImport(p, homeNation(world, clubId));
+  const loyal = (kar ? kar.LOYALTY : 1) * (hasTrait(p, 'vereinsmensch') ? MARKET_TRAITS.vereinsmensch.LOYALTY : 1)
+    * (hasTrait(p, 'soeldner') ? MARKET_TRAITS.soeldner.LOYALTY : 1) * (importHere && hasTrait(p, 'weltenbummler') ? MARKET_TRAITS.weltenbummler.LOYALTY : 1);
   // P-12 Fremde: Heimweh-Import bleibt ungern, Weltenbummler kommt leicht; Vereinsmensch verlängert günstiger beim eigenen Verein
-  const abroad = homesick ? -TRAIT_FX.heimweh.STAY : importHere && hasTrait(p, 'weltenbummler') ? TRAIT_FX.weltenbummler.COME : 0;
-  const clubMan = hasTrait(p, 'vereinsmensch') && contractedTo(p, clubId) ? pr.money * TRAIT_FX.vereinsmensch.DISCOUNT : 0;
+  const abroad = homesick ? -MARKET_TRAITS.heimweh.STAY : importHere && hasTrait(p, 'weltenbummler') ? MARKET_TRAITS.weltenbummler.COME : 0;
+  const clubMan = hasTrait(p, 'vereinsmensch') && contractedTo(p, clubId) ? pr.money * MARKET_TRAITS.vereinsmensch.DISCOUNT : 0;
   const loyalty = loyal * (stuck ? 0 : contractedTo(p, clubId)
     ? UTILITY.LOYALTY + (p.condition.morale - UTILITY.LOYALTY_MORALE_REF) / UTILITY.LOYALTY_MORALE_DIV - p.contract.promises.filter((x) => x.status === 'broken').length * UTILITY.LOYALTY_BROKEN
     : 0);

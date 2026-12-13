@@ -4,7 +4,7 @@ import type { World, Club, Player, Fixture, Training, TrainingUnit, TrainingFocu
 import { overall, toDisplay, ageOn } from '../base/index.ts';
 import { addDays, daysBetween, hash01 } from '../base/index.ts';
 import { pairKey, CHEM_START, hasTrait } from '../lineup/index.ts';
-import { TRAIT_FX } from '../config/traits.ts';
+import { TRAIN_TRAITS } from '../config/training.ts';
 import { mergeTable, clubOf, squadOf } from '../base/index.ts';
 import { trainingInjuries } from './injuries.ts';
 import { familiarityKeys, familiarityValue, learningRate, trainFamiliarity, teamFamiliarity } from '../lineup/index.ts';
@@ -154,7 +154,7 @@ export function weekEffect(p: Player, units: TrainingUnit[], games: number, indi
   }
   const hard = units.filter((u) => u.intensity === 'hard').length * (boost > 1 ? TRAIN.CAMP_HARD : 1);
   const tolerance = (TRAIN.TOL_BASE - p.psyche.professionalism / 200 * TRAIN.TOL_SPAN) // Profis stecken harte Wochen besser weg
-    * (hasTrait(p, 'trainingsweltmeister') ? TRAIT_FX.trainingsweltmeister.TOLERANCE : 1); // P-12
+    * (hasTrait(p, 'trainingsweltmeister') ? TRAIN_TRAITS.trainingsweltmeister.TOLERANCE : 1); // P-12
   if (hard >= 3) morale += TRAIN.HARD3 * tolerance; else if (hard >= 2) morale += TRAIN.HARD2 * tolerance;
   if (games >= TRAIN.CRAMMED_GAMES && hard >= 1) { fitness -= TRAIN.CRAMMED_FITNESS; morale -= TRAIN.CRAMMED_MORALE; }
   if (individual) { morale += TRAIN.INDIV_MORALE; fitness -= TRAIN.INDIV_FITNESS; }
@@ -173,7 +173,7 @@ function trainClubWeek(world: World, club: Club, start: string, boost: number, c
   const load = units.reduce((s, u) => s + INTENSITY[u.intensity].load, 0);
   const before = rosterAverages(squadOf(world, club.id));
   // P-12 Schleifer im Trainerteam: mehr Wirkung, mehr Belastung, Reibung mit wenig professionellen Spielern
-  const grind = staffOfClub(world, club.id).some((s) => s.traits.some((t) => t.id === 'schleifer' && t.strength >= 50)) ? TRAIT_FX.schleifer : null;
+  const grind = staffOfClub(world, club.id).some((s) => s.traits.some((t) => t.id === 'schleifer' && t.strength >= 50)) ? TRAIN_TRAITS.schleifer : null;
   const hardUnits = units.filter((u) => u.intensity === 'hard').length;
   // Spieler: Frische und Moral
   const players = new Map<string, Player>();

@@ -6,8 +6,9 @@ import type { Player, Psyche, Staff, World } from '@ehm/schema';
 import { PSYCHE, PSYCHE_SHIFT as S } from '../config/psyche.ts';
 import { ageOn, clamp, hash01, p12On, playClubId, squadOf, staffOfClub } from '../base/index.ts';
 import { deriveTraits, newImport } from '../people/index.ts';
-import { hasTrait, yearsAtClub } from '../lineup/index.ts';
-import { FAN_FAV } from '../config/relations.ts';
+import { hasTrait } from '../lineup/index.ts';
+import { yearsAtClub } from '../market/index.ts';
+import { FAN_FAV } from '../config/market.ts';
 
 type Shift = Partial<Record<keyof Psyche, number>>;
 

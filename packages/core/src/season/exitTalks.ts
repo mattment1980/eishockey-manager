@@ -1,5 +1,5 @@
 import { clubOf, contractedTo, staffOfClub } from '../base/index.ts';
-import { TRAIT_FX } from '../config/traits.ts';
+import { EVENT_TRAITS } from '../config/events.ts';
 import type { World, Player, Club, ExitTalk, PromiseType, TestDay } from '@ehm/schema';
 import { setSummer, summerClubOfTalk, summerOf } from '../base/index.ts';
 import { compOf, humanComp } from '../base/index.ts';
@@ -126,7 +126,7 @@ export interface TalkCtx {
   pro: number;
   roll: (key: string) => number;
   trait: (id: Parameters<typeof hasTrait>[1]) => number;
-  /** P-12: Menschenkenner im Trainerteam (Wert `TRAIT_FX.menschenkenner.TALK`, sonst 0) */
+  /** P-12: Menschenkenner im Trainerteam (Wert `EVENT_TRAITS.menschenkenner.TALK`, sonst 0) */
   kenner: number;
   /** Saisonbewertung des Spielers (Z-3), null = keine */
   rev: TestDay['lines'][number] | null;
@@ -195,7 +195,7 @@ function ctxOf(world: World, club: Club, p: Player): TalkCtx {
     world, club, p, s: talkStats(world, p), age: ageOn(p.birthDate, world.date), pro: p.psyche.professionalism / 200,
     roll: (key) => hash01(`exit:${world.season}:${p.id}:${key}`),
     trait: (id) => hasTrait(p, id),
-    kenner: staffOfClub(world, club.id).some((s) => s.traits.some((t) => t.id === 'menschenkenner' && t.strength >= 50)) ? TRAIT_FX.menschenkenner.TALK : 0,
+    kenner: staffOfClub(world, club.id).some((s) => s.traits.some((t) => t.id === 'menschenkenner' && t.strength >= 50)) ? EVENT_TRAITS.menschenkenner.TALK : 0,
     rev: summerOf(world, club.id).review?.lines.find((l) => l.playerId === p.id) ?? null,
   };
 }

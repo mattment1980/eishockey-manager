@@ -229,7 +229,7 @@ export type CampPick = { by: 'youngest' | 'topLeadership'; notFirst?: true } | {
  * mehrere Faktoren in einer Liste werden erst addiert, dann gewichtet. Beispiel „0,3 + 0,6 × Professionalität“:
  * { base: 0.3, plus: [{ k: 0.6, of: 'pro' }] }
  */
-/** `kenner`: Menschenkenner im Trainerteam (P-12) – liefert `TRAIT_FX.menschenkenner.TALK`, sonst 0; in Inhalten mit k = 1 */
+/** `kenner`: Menschenkenner im Trainerteam (P-12) – liefert `EVENT_TRAITS.menschenkenner.TALK`, sonst 0; in Inhalten mit k = 1 */
 export type TalkFactor = 'pro' | 'kenner' | { trait: TraitId } | { roll: string };
 export type Num = number | { base?: number; plus?: { k: number; of: TalkFactor | TalkFactor[] }[]; times?: 'diva' };
 

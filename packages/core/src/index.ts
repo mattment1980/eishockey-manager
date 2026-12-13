@@ -11,7 +11,7 @@ export {
   compOfLeague, contractCost, contractSquadOf, contractedTo, daysBetween, dedupeFaces, dedupeRosterFaces, defenseRating,
   dressedSkaterIds, dropsOutNext, effectiveRating, emptyTeamStats, ensureJerseyNumbers, estimate, faceOf, finalPlaceOf,
   fixturesOfClub, fmtK, fmtNum, formatDate, formatMonth, freeFace, gamesInWeek, groupOf, hash01, homeNation, humanClub,
-  humanClubIds, humanComp, humanLeague, importSurplus, injuryStatus, isAvailable, isDefenseman, isHuman, kioskAllows,
+  humanClubIds, humanComp, humanLeague, importSurplus, injuryStatus, isAvailable, isImport, isDefenseman, isHuman, kioskAllows,
   knowledgeSd, leagueFor, leagueMoves, leagueOfClub, leagueShort, leaguesByLevel, leaguesOfLevel, levelOfClub,
   loanPartnerThisSeason, marketAge, mergeTable, mondayOf, moneyScale, monthKey, newFace, nextLeagueOf, offenseRating,
   onOrAfter, overall, partnerShare, patienceLabel, payFactorOf, perkCost, playClubId, playerIndex, policyOf, posGroup,
@@ -28,7 +28,7 @@ export {
 export {
   type AttrView, CATEGORY, type PlayerView, REGIONS, REGION_LABEL, ROLE_MAIN, type Region, STAFF_ROLE_LABEL, aiMoneyTight,
   aiPerceived, askingSalary, businessManager, directorOf, expiringStaff, extendStaff, extendStaffContracts, formatView,
-  hireStaff, initScouting, initialTraits, knownOwn, levelOf, playerView, regionOf, rollPsyche, releaseStaff, scoutsOf, seenPotential, setStaffLeave,
+  characterStage, hireStaff, initScouting, initialTraits, knownOwn, levelOf, playerView, regionOf, rollPsyche, releaseStaff, scoutsOf, seenPotential, setStaffLeave,
   severance, sponsorWork, staffDemand, staffLevel, staffQualityFor, staffSalary, toggleScoutLeague, traitScore, updateScouting,
 } from './people/index.ts';
 export {
@@ -54,7 +54,7 @@ export {
 export {
   D_SLOTS, F_SLOTS, RULE_TEMPLATES, TACTIC_KEY_LABEL, applyShortage, autoMatchplan, bestStrength, captainOf, chooseCaptain,
   climateIssues, coachingCapacity, describeAction, describeCondition, familiarityLabel, familiarityValue, hasTrait,
-  isFillTemp, isImport, isTemp, lineupOptions, pairKey, planCheck, pruneChemistry, psycheRelation, relationOf, ruleStrength, initBonds, characterStage, seesRelation, bondTarget, sanitizePlan,
+  isFillTemp, isTemp, lineupOptions, pairKey, planCheck, pruneChemistry, psycheRelation, relationOf, ruleStrength, seesRelation, sanitizePlan,
   seedChemistry, seedFamiliarity, slotsOption, tacticValueLabel, teamClimate, teamFamiliarity, teamStrength, dayStrength, unitChemistry,
   updateAfterGames, youngOption,
 } from './lineup/index.ts';
@@ -79,7 +79,7 @@ export {
   BANDS, FAMILIES, type OfferResponse, afterSigning, availability, chargeFee, checkLimits, clauseValue, countingShare,
   credibilityOf, expectedRole, expectedSalary, familyOf, feeAmount, feeDue, feeFor, fillsNeed, firstTalkUntil,
   fourthLineLevel, homegrownDiscount, initSalaryPrices, leagueOutlook, longInjured, marketInfo, marketPlayers, marketPrice,
-  marketSalary, nextPrices, offerUtility, priceAt, recordDeal, recordOffer, refreshLineup, relegationAgeFactor,
+  bondTarget, initBonds, marketSalary, nextPrices, offerUtility, priceAt, recordDeal, recordOffer, refreshLineup, relegationAgeFactor,
   salaryMarketMonth, salaryOn, segKey, segmentOf, sign, slotAlternative, slotValue, strengthPayFactor, strengthRanking,
   submitOffer, successBonusValue, successChance, youngNeed,
 } from './market/index.ts';

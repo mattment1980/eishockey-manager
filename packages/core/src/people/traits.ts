@@ -5,7 +5,7 @@
 import { TRAIT_IDS, type Psyche, type StaffRole, type Trait, type TraitId } from '@ehm/schema';
 import { PSYCHE } from '../config/psyche.ts';
 import { TRAITS, TRAIT_EXCLUDE, TRAIT_RULES, TRAIT_THRESHOLD } from '../config/traits.ts';
-import { clamp, homeNation, p12On, squadOf } from '../base/index.ts';
+import { clamp, homeNation, isImport, p12On, squadOf } from '../base/index.ts';
 import type { World, Player } from '@ehm/schema';
 
 export type TraitHolder = { kind: 'player' } | { kind: 'staff'; role: StaffRole };
@@ -56,7 +56,7 @@ export function initialTraits(psyche: Psyche, age: number, who: TraitHolder, leg
 
 /** P-12: Importspieler (ohne Pass der Heimatnation des Vereins) in seiner ersten Saison im Land (keine frühere Saison in der Laufbahn) */
 export function newImport(world: World, p: Player, clubId: string): boolean {
-  return !p.nationalities.includes(homeNation(world, clubId)) && !p.career.some((c) => c.season < world.season);
+  return isImport(p, homeNation(world, clubId)) && !p.career.some((c) => c.season < world.season);
 }
 
 /** P-12: Zahl der Spieler mit einem Zug im Kader eines Vereins (aktiv ab Ausprägung 50) */

@@ -264,3 +264,12 @@ export const CROWD = {
   /** Geschäftsführer-Vorschläge: Business fast voll ab, schwache Auslastung unter, Kindertag jedes n-te Heimspiel */
   SUGGEST: { BUSINESS_FULL: 0.97, LOW_FILL: 0.62, KIDS_EVERY: 6 },
 };
+
+/**
+ * Wirkungen von Charakterzügen auf Fanshop (P-12 a4b, Entscheidungen Matthias 13.12.2026 im Zugkatalog `docs/p12-zugkatalog.md`).
+ * Startwerte für die Kalibrierung (T-07). Ein neuer Zug mit Wirkung in diesem Bereich bekommt hier seine Zeile.
+ */
+export const STADIUM_TRAITS = {
+  /** Medienliebling: Fanshop-Umsatz + SHOP je Medienliebling im Kader (0–0,1) */
+  medienliebling: { SHOP: 0.04 },
+};

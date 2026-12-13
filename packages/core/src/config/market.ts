@@ -237,3 +237,50 @@ export const FREE_AGENTS = {
   /** Saisonwechsel: Polster an Vereinslosen über den freien Kaderplätzen (vorher fest 160). Spanne 80–200 */
   POOL_BUFFER: 120,
 };
+
+/**
+ * Wirkungen von Charakterzügen auf Vertrag und Wechsel (P-12 a4b, Entscheidungen Matthias 13.12.2026 im Zugkatalog `docs/p12-zugkatalog.md`).
+ * Startwerte für die Kalibrierung (T-07). Ein neuer Zug mit Wirkung in diesem Bereich bekommt hier seine Zeile.
+ */
+export const MARKET_TRAITS = {
+  /** Karrierist: Angebot eines größeren Vereins + STEP_UP je Liga höher und + SPORT × Vorsprung der sportlichen Stärke; Treue zum eigenen Verein × LOYALTY (0–1) */
+  karrierist: { STEP_UP: 0.25, SPORT: 0.15, LOYALTY: 0.5 },
+  /** Vereinsmensch: verlängert beim eigenen Verein um DISCOUNT günstiger (wie Eigengewächs-Rabatt; 0–0,2), Treue × LOYALTY (1–3) */
+  vereinsmensch: { DISCOUNT: 0.1, LOYALTY: 2 },
+  /** Söldner: Treue × LOYALTY (0–0,5), Geldgewicht × MONEY (1–1,6), Rolle × ROLE und Sport × SPORT (0–1) */
+  soeldner: { LOYALTY: 0, MONEY: 1.3, ROLE: 0.3, SPORT: 0.5 },
+  /** Heimweh (nur Importspieler): Angebote deutscher Vereine − STAY (0–0,5), Wunsch-Laufzeit WANT_YEARS. Moral: MORALE_MIDDLE.HOMESICK */
+  heimweh: { STAY: 0.2, WANT_YEARS: 1 },
+  /** Weltenbummler (nur Importspieler): Angebote + COME (0–0,4), Treue × LOYALTY (0–1) */
+  weltenbummler: { COME: 0.15, LOYALTY: 0.5 },
+  /** Familienmensch: hat immer Familie (zusätzlich zum Zufallswurf PREFS.FAMILY_*), Sicherheit + SECURITY (0–0,6), Wunsch-Laufzeit + YEARS (0–2) */
+  familienmensch: { SECURITY: 0.3, YEARS: 1 },
+  /** Diva: Starallüren – erwartet beim Vertrag PAY mehr Gehalt (0–0,25); Rampenlicht in der Engine `K08.TB_DIVA` */
+  diva: { PAY: 0.1 },
+};
+
+/**
+ * P-12 a8 Bindung an den Verein (R15): langsamer Wert 0–100. Je Spiel des Vereins läuft sie um RATE × (1 + Verträglichkeit − Ego, je über der
+ * Mitte) Richtung Ziel = BASE + Heimat + Zugehörigkeit + Freunde + Trainer − gebrochene Versprechen + Fanliebling. Wirkung im Markt mit b6.
+ */
+export const BOND = {
+  BASE: 40, START: 40,
+  /** Ausbildungsverein (Eigengewächs) */
+  HOME: 15,
+  /** je Jahr im Verein, höchstens TENURE_MAX */
+  TENURE_PER_YEAR: 4, TENURE_MAX: 20,
+  /** je Freund im Kader (Beziehung ≥ REL.FRIEND), höchstens FRIENDS_MAX; Beziehung zum Cheftrainer × COACH */
+  FRIEND: 3, FRIENDS_MAX: 12, COACH: 0.1,
+  /** je gebrochenem Versprechen im laufenden Vertrag */
+  BROKEN: 8,
+  /** Fanliebling */
+  FAN_FAVORITE: 10,
+  /** Tempo je Spiel des Vereins (≈ 0,02: nach einer Saison rund zwei Drittel des Weges) */
+  RATE: 0.02,
+};
+
+/**
+ * P-12 a8 Fanliebling (R16, Matthias 13.12.2026): am Saisonende frühestens nach MIN_SEASONS Saisons im Verein, Chance je Saison
+ * BASE + PERF × Anteil der Punkte am Vereinsbesten + HOMEGROWN + FIGHTER (Kämpfer oder Leader). Wirkung: Bindung (BOND.FAN_FAVORITE), Fanstimmung je Spiel, wenn er spielt (EVT.FAN_FAVORITE).
+ */
+export const FAN_FAV = { MIN_SEASONS: 3, BASE: 0.03, PERF: 0.12, HOMEGROWN: 0.05, FIGHTER: 0.05 };

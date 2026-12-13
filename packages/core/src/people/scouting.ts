@@ -4,7 +4,7 @@ import { SKATER_ATTRIBUTES, GOALIE_ATTRIBUTES } from '@ehm/schema';
 import { daysBetween, hash01 } from '../base/index.ts';
 import { overall, toDisplay, talentStars } from '../base/index.ts';
 import type { MatchResult } from '../base/index.ts';
-import { S, DIRECTOR } from '../config/scouting.ts';
+import { S, DIRECTOR, SIGHT } from '../config/scouting.ts';
 import { staffOfClub, clubOf, contractedTo, playsFor } from '../base/index.ts';
 
 /**
@@ -237,4 +237,13 @@ export function aiPerceived(world: World, clubId: string, p: Player): number {
 export function seenPotential(world: World, clubId: string, p: Player): number {
   if (contractedTo(p, clubId) || playsFor(p, clubId) || p.youthClub === clubId) return p.hidden.potential;
   return estimate(world, clubId, 'player', `pot:${p.id}`, p.hidden.potential);
+}
+
+/** P-12 a8 (R9): Stufe 1–5, wie gut ein Verein den Charakter eines Spielers kennt – eigene Spieler nach Zugehörigkeit (Psychologe beschleunigt), mindestens die Scouting-Stufe */
+export function characterStage(world: World, p: Player, clubId: string): number {
+  const scout = levelOf(world.scouting[clubId]?.knowledge[p.id] ?? 0);
+  if (!p.bond || p.bond.clubId !== clubId) return scout;
+  const psych = staffOfClub(world, clubId).some((s) => s.role === 'psychologist');
+  const tenure = 1 + Math.floor(daysBetween(p.bond.since, world.date) / 30.4 / (psych ? SIGHT.STEP_MONTHS_PSY : SIGHT.STEP_MONTHS));
+  return Math.min(5, Math.max(scout, tenure));
 }

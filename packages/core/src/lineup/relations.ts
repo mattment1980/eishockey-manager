@@ -147,3 +147,14 @@ export function updateRelations(world: World, games: { fixture: Fixture; result:
   const players = best.size ? world.players.map((p) => (best.has(p.id) ? { ...p, bestFriend: best.get(p.id)! } : p)) : world.players;
   return { ...world, players, relations: rel, closeSince: since };
 }
+
+/** P-12 a8 (R9): Sieht der Verein über seinen Cheftrainer die Beziehung zweier eigener Spieler? */
+export function seesRelation(world: World, clubId: string, a: Player, b: Player): boolean {
+  const staff = staffOfClub(world, clubId);
+  const head = staff.find((s) => s.role === 'headCoach');
+  if (!head) return false;
+  const help = (staff.some((s) => s.role === 'psychologist') ? 1 : 0)
+    + (staff.some((s) => s.traits.some((t) => t.id === 'menschenkenner' && t.strength >= 50)) ? 1 : 0)
+    + (head.traits.some((t) => t.id === 'feuerwehrmann' && t.strength >= 50) ? 1 : 0);
+  return Math.max(relationOf(world, a, head, clubId), relationOf(world, b, head, clubId)) >= REL.SEE_FROM - help * REL.SEE_HELP;
+}

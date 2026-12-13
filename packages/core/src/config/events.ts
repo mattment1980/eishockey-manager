@@ -6,6 +6,8 @@
  */
 
 export const EVT = {
+  /** P-12 a8 Fanliebling: Fanstimmung + FAN_FAVORITE je Spiel, in dem er spielt (0–0,5) */
+  FAN_FAVORITE: 0.2,
   /**
    * P-08 (Matthias 07.12.2026): Geldbeträge der Ereignisse wachsen mit der Größe des Vereins – Betrag × Umsatz der Vorsaison ÷ MONEY_REF,
    * begrenzt MONEY_MIN–MONEY_MAX (vorher fester Betrag: in Liga 3 1,6 % des Umsatzes, in Liga 1 0,2 %). Spanne REF 2–6 Mio.
@@ -30,4 +32,25 @@ export const EVT = {
   AI_PROMO_CHANCE: 0.15,
   /** Fanstimmung pendelt nach jedem Spiel um diesen Anteil zur Mitte zurück */
   FANS_REVERT: 0.05,
+};
+
+/**
+ * Wirkungen von Charakterzügen auf Mannschaftsbesprechung, Exit-Gespräche, Pressetermine, Fanstimmung (P-12 a4b, Entscheidungen Matthias 13.12.2026 im Zugkatalog `docs/p12-zugkatalog.md`).
+ * Startwerte für die Kalibrierung (T-07). Ein neuer Zug mit Wirkung in diesem Bereich bekommt hier seine Zeile.
+ */
+export const EVENT_TRAITS = {
+  /** Medienliebling: je Medienliebling im Kader Fanstimmung + FANS je Spiel (0–0,6), positive Fan-Wirkung von Presseterminen und Trikotverkauf × (1 + MEDIA) (0–0,5). Fanshop: STADIUM_TRAITS; Kehrseite mit 12b */
+  medienliebling: { FANS: 0.3, MEDIA: 0.25 },
+  /** Leader als Kapitän: + TALK auf den Erfolg der Mannschaftsbesprechung (bisher im Code) */
+  leader: { TALK: 2 },
+  /** Motivator im Trainerteam: + TALK auf den Erfolg der Mannschaftsbesprechung (bisher im Code) */
+  motivator: { TALK: 4 },
+  /** Lautsprecher im Kader: Moralwirkung der Mannschaftsbesprechung × TALK, in beide Richtungen (1–1,6). In 12b: Presse-Ansagen */
+  lautsprecher: { TALK: 1.3 },
+  /** Menschenkenner (Trainer, Co, Psychologe): + TALK auf die guten Ausgänge der Exit-Gespräche (Faktor „kenner“ in den Inhalten; 0–0,2). Sichtbarkeit mit a8 */
+  menschenkenner: { TALK: 0.1 },
+  /** Feuerwehrmann (Cheftrainer): in der Krise + CRISIS auf die Erfolgschance der Mannschaftsbesprechung (0–0,4) */
+  feuerwehrmann: { CRISIS: 0.2 },
+  /** Pressefuchs (Cheftrainer): negative Fan-Folgen von Presseterminen × DAMP (0–1). Lagebild mit 12b */
+  pressefuchs: { DAMP: 0.5 },
 };

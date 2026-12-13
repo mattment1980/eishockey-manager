@@ -4,7 +4,7 @@
  * Liga, Wettbewerb und Regeln zu finden – überall statt fester „einer Liga“ verwenden.
  */
 import { clubOf, contractedTo } from './update.ts';
-import type { Club, Competition, Fixture, League, World } from '@ehm/schema';
+import type { Club, Competition, Fixture, League, Player, World } from '@ehm/schema';
 import { summerOf, setSummer } from './summerState.ts';
 import { humanClub } from './managers.ts';
 import { YOUNG } from '../config/young.ts';
@@ -102,6 +102,9 @@ export const rulesOf = (world: World, clubId: string): Rules => rulesOfLeague(wo
  * Aus dem Land seiner Liga; Rückfall 'DE'. Neue Stellen nutzen diesen Helfer statt eines festen 'DE'
  * (Leitplanke `CLAUDE.md`); die vorhandenen werden beim Paket „Ligen anderer Länder“ umgestellt.
  */
+/** Importspieler: ohne Pass des Landes (Nationalität `countryCode`, z. B. `homeNation(world, clubId)`) */
+export const isImport = (p: Player, countryCode: string) => !p.nationalities.includes(countryCode);
+
 export function homeNation(world: World, clubId?: string | null): string {
   const l = clubId ? leagueOfClub(world, clubId) : undefined;
   return world.countries.find((c) => c.id === l?.countryId)?.code ?? 'DE';

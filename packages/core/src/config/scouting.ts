@@ -35,3 +35,6 @@ export const DIRECTOR = {
   /** Anteil der KI-Vereine mit Sportdirektor je Liga-Stufe (Matthias 04.12.2026: in der 1. Liga alle) */
   AI_SHARE: { 1: 1, 2: 0.5, 3: 0.2, 4: 0.1 } as Record<number, number>,
 };
+
+/** P-12 a8 Sichtbarkeit des Charakters eigener Spieler (R9): Stufe 1–5, + 1 je STEP_MONTHS Monate im Verein (mit Psychologe je STEP_MONTHS_PSY), mindestens die Scouting-Stufe */
+export const SIGHT = { STEP_MONTHS: 6, STEP_MONTHS_PSY: 3 };
