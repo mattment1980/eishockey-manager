@@ -622,7 +622,7 @@ export const ZUEGE_SPEC: RandomSpec[] = [
   // Nr. 41 Strafenkatalog (einmal je Saison)
   {
     id: 'zugStrafenkatalog', category: 'team', weight: 1, cooldown: 40, only: 'p12', source: 'neutral', direction: 'open',
-    when: { not: { rule: 'strafenkatalog' } },
+    when: { staffTrait: 'disziplinfanatiker', not: { rule: 'strafenkatalog' } },
     subjects: [{ psyche: { key: 'professionalism', high: false }, by: { weighted: 'katalog' } }],
     title: 'Strafenkatalog',
     text: 'Der Co-Trainer schlägt einen Strafenkatalog vor: Unpünktlichkeit, Handy, Nachtleben – alles mit Preisschild.',
@@ -639,6 +639,7 @@ export const ZUEGE_SPEC: RandomSpec[] = [
   // Nr. 42 Talent verdient Eiszeit
   {
     id: 'zugTalent', category: 'team', weight: 2, cooldown: 8, only: 'p12', source: 'cabin', direction: 'open',
+    when: { staffTrait: 'ausbilder' },
     subjects: [{ anyOf: [{ skater: true, benchOrFourthLine: true }], ageAtMost: 21, by: { random: 'talent' } }],
     title: 'Talent verdient Eiszeit',
     text: 'Der Co-Trainer schwärmt von {subject}: „Der Junge braucht Spiele.“',
@@ -655,7 +656,7 @@ export const ZUEGE_SPEC: RandomSpec[] = [
   // Nr. 43 Tüftler will umstellen (Vorschlag – umstellen tut der Manager selbst)
   {
     id: 'zugTueftler', category: 'team', weight: 2, cooldown: 6, only: 'p12', source: 'neutral', direction: 'open',
-    when: { losingStreakAtLeast: 3 },
+    when: { losingStreakAtLeast: 3, staffTrait: 'taktikfuchs' },
     title: 'Neue Taktik?',
     text: 'Der Co-Trainer hat nach den Niederlagen die Nacht durchgearbeitet und will dir einen neuen Ansatz vorstellen.',
     options: [
@@ -671,6 +672,7 @@ export const ZUEGE_SPEC: RandomSpec[] = [
   // Nr. 44 Straftraining (ausgelöst: hohe Niederlage)
   {
     id: 'zugStraftraining', category: 'team', weight: 1, cooldown: 3, only: 'p12', trigger: 'highLoss', source: 'cabin', direction: 'open',
+    when: { staffTrait: 'schleifer' },
     title: 'Straftraining?',
     text: 'Nach der Klatsche will der Co-Trainer ein Straftraining ansetzen.',
     options: [

@@ -85,6 +85,8 @@ export interface Cond {
   subjectPsycheBelow?: { key: PsycheKey; value: number };
   /** {subject} hat mindestens so viele Freunde im Kader (Beziehung ab REL.FRIEND) */
   subjectFriendsAtLeast?: number;
+  /** Trainerteam (Cheftrainer oder Co-Trainer) hat diesen Zug (Stärke ab 50) */
+  staffTrait?: TraitId;
   /** Staff mit dieser Rolle im Verein (z. B. psychologist) */
   hasStaff?: StaffRole;
   /** Vereinsregel dieser Saison aktiv (z. B. strafenkatalog) */
