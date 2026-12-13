@@ -4,7 +4,7 @@ Stand: 13.12.2026 · **überarbeitet nach den Entscheidungen von Matthias (Absch
 
 ## Regeln für alle Züge
 
-- **Herleitung:** Jeder Zug hat Gewichte auf die zehn Grundeigenschaften: ↑↑ = +2, ↑ = +1, ↓ = −1, ↓↓ = −2, leer = 0. Daraus ergibt sich ein Wert: Summe aus Gewicht × (Grundeigenschaft − 50). Der Zug **entsteht ab der Schwelle S** und **verschwindet erst unter S − 5** (Puffer, R8). S wird je Zug per Skript auf erzeugten Welten so geeicht, dass die Zielhäufigkeit stimmt (R10, ohne Spielsimulation).
+- **Herleitung:** Jeder Zug hat Gewichte auf die zehn Grundeigenschaften: ↑↑ = +2, ↑ = +1, ↓ = −1, ↓↓ = −2, leer = 0. Skala 0–200, **100 = Durchschnitt**, darunter geringe, darüber große Ausprägung (Matthias 13.12.2026). Daraus ergibt sich ein Wert: Summe aus Gewicht × (Grundeigenschaft − 100). Der Zug **entsteht ab der Schwelle S** und **verschwindet erst unter S − 5** (Puffer, R8). S wird je Zug per Skript auf erzeugten Welten so geeicht, dass die Zielhäufigkeit stimmt (R10, ohne Spielsimulation).
 - **Ausschlüsse ergeben sich von selbst:** Wer Teamplayer ist (Verträglichkeit ↑↑, Ego ↓↓), kann rechnerisch kaum zugleich Egoist sein. Zusätzlich gilt eine kleine Liste fester Ausschlüsse (Abschnitt 6) für den Fall, dass zwei Züge knapp beide passen.
 - **Wirkung (R24):** Ein Zug trägt **feste Boni/Mali** (Tabelle in `config/traits.ts`, Zug → Wert), **löst Events aus** und ist **sichtbar** (Scouting, Charakterprofil). Wie stark jemand auf Bank, Kritik oder Lob reagiert und wen er mag, regeln **nicht** die Züge, sondern die Grundeigenschaften.
 - **Kein Zug ohne Wirkung:** Jeder Zug hat mindestens einen festen Bonus/Malus oder ein eigenes Event.
