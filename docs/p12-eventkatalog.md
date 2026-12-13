@@ -252,3 +252,17 @@ Kein neuer Speicherwert: **Wechselwunsch = Bindung unter einer Schwelle** (abgel
 **G3-17 Spieler-Fauxpas** (F, Popup + Feed, schlecht): Spieler postet Unbedachtes; gewichtet nach wenig Selbstbeherrschung, Psycho/Diva/Lautsprecher. Antworten: **Post löschen lassen** (schnell, Fans halb so verärgert; Spieler mit Ego Beziehung zum Trainer −; Neigung Professionalität) · **Geldstrafe** (Disziplin, Vorstand +; Spieler rückt ab; Führungswille) · **Aussitzen** (kein Konflikt; Shitstorm G3-5 wahrscheinlich; Verträglichkeit). Bild: Feed-Screenshot (12c).
 
 **Gruppe 3 abgeschlossen (17 neue Einträge G3-1 … G3-17 plus 13 vorhandene eingeordnet).**
+
+## Gruppe 4 – Privates (von Claude konzipiert)
+
+**Abgrenzung zu I-50 (Privatleben):** nur Anlässe ohne gespeicherten privaten Zustand. Hochzeit, Hauskauf, Partnerin, Umzug ins Eigenheim kommen mit I-50 (sonst widersprüchlich: zweimal verheiratet, Haus ohne Haus). Vorhanden und hier eingeordnet: „Freudige Nachricht“ (Nr. 37), „Trauerfall“ (neutral).
+
+| Nr. | Anlass | Art / Darstellung | Bedingung / Beteiligte | Folgen | Bild |
+|---|---|---|---|---|---|
+| G4-1 | **Geburtstag** | ausgelöst (Geburtsdatum), K, S, offen; Meldung mit Wissen | Geburtstagskind mit mindestens zwei Freunden im Kader lädt ein; hat er einen Intimfeind, entscheidet seine Verträglichkeit: **ohne ihn** (Freundschaften in der Gruppe +, Feind–Gruppe −) oder **mit ihm** (Kabine leicht +, Paar-Beziehung +, kleine Chance auf Eklat bei sehr schlechter Beziehung); Seele der Mannschaft organisiert für Spieler ohne Freunde (Integration) | Beziehungen; Feed bei Medienliebling | – |
+| G4-2 | **Meilensteinspiel** | ausgelöst, F, S, gut; Meldung + Feed | 100./250./500. Spiel für den Verein | Ehrung vor dem Spiel: Fans +, Bindung +, Moral +; zählt für Fanliebling (R16) | Ehrung auf dem Eis (12c) |
+| G4-3 | **Weihnachtsfeier** | ausgelöst (Dezember), K, S, offen; Meldung + ggf. Feed | Ausgang nach Kabinenstimmung: gut → Beziehungen im Kader +; schlecht → Grüppchen bleiben unter sich (Lager vertiefen sich); Partylöwe/Psycho im Kader → Chance auf Eklat (Feed, Fitness −) | Beziehungen, ggf. Shitstorm-Kette | Weihnachtsfeier (12c) |
+| G4-4 | **Sprachkurs** | K, S, gut; Meldung | Import im ersten Jahr mit hoher Anpassungsfähigkeit | Beziehungen zu Einheimischen +, Heimweh gedämpft | – |
+| G4-5 | **Soziales Engagement** | F, S, gut; Feed | Spieler mit hoher Verträglichkeit/Geselligkeit, Medienliebling oder Seele bevorzugt (Kinderklinik, Nachwuchsverein) | Fans +, Sponsoren leicht +, Bindung + | Feed (12c) |
+
+**Gruppe 4 abgeschlossen (5 neue Einträge).**
