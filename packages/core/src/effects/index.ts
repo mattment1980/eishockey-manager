@@ -2,12 +2,13 @@
 export { check, outcome, textOf } from './eventCompile.ts';
 export type {
   ActionSpec, CampEventSpec, CampPick, Cond, GameCond, Num, OutcomeSpec, Pick, SiteEventSpec, TalkCond, TalkFactor,
-  TalkTopicSpec, TextSpec,
+  TalkTopicSpec, TextSpec, Lean, Source, Direction, Display, Trigger,
 } from './eventFormat.ts';
 export { HOOKS, out } from './eventHooks.ts';
 export {
   EVT, type Effect, type EventCategory, type EventCtx, MOOD_LABEL, type Outcome, RANDOM_EVENTS, type RandomDef,
   SPONSOR_LABEL, TERMINE, type TerminDef, applyEffects, eventCtx, isGameOfSeason, logEvent, randomDef, terminBlocked,
-  terminDef, terminSlots,
+  terminDef, terminSlots, winStreak,
 } from './events.ts';
+export { checkPledges } from './pledges.ts';
 export { wear } from './eventWear.ts';

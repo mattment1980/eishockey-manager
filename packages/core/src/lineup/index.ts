@@ -5,7 +5,7 @@ export {
 } from './chemistry.ts';
 export { hasTrait, pairKey } from './pairs.ts';
 export { moraleMiddle } from './morale.ts';
-export { type CabinPair, cabinHubs, cabinMood, cabinPairs } from './cabin.ts';
+export { type CabinPair, type Camp, cabinCamps, cabinHubs, cabinMood, cabinPairs, friendCounts } from './cabin.ts';
 export { baseRelation, psycheRelation, relationLabel, relationOf, seesRelation, updateRelations } from './relations.ts';
 export {
   ONCE_ACTIONS, RULE_TEMPLATES, TACTIC_KEY_LABEL, coachingCapacity, defaultRules, describeAction, describeCondition,

@@ -64,5 +64,9 @@ export const CABIN = {
   DISLIKE_W: 2, ENEMY_W: 4,
   /** Integrationsfigur: Spieler mit mindestens HUB_FRIENDS Beziehungen ab REL.FRIEND; alle seine Paare zählen HUB_W-fach. Spanne HUB_FRIENDS 3–10, HUB_W 1–3 */
   HUB_FRIENDS: 6, HUB_W: 1.5,
+  /** Lager (Lagerbildung, b3b Nr. 3): Freundeskreise ab CAMP_MIN Spielern, zwischen ihnen Beziehung im Schnitt höchstens CAMP_CROSS. Spanne 3–6 / −40 … 0 */
+  CAMP_MIN: 3, CAMP_CROSS: -20,
+  /** Wortführer eines Lagers: Führungswille plus Zuschlag für Kapitän bzw. Leader (Punkte auf der Skala 0–200) */
+  CAMP_CAPTAIN: 50, CAMP_LEADER: 30,
 };
 

@@ -11,11 +11,11 @@ import { world } from './helpers.ts';
 const { TERMINE_SPEC, ZUFALL_SPEC, AKTIONEN_SPEC, CAMP_SPEC, GESPRAECHE_SPEC } = core;
 const ALL = [...TERMINE_SPEC, ...ZUFALL_SPEC];
 const FILES = readFileSync(new URL('../apps/web/src/images.ts', import.meta.url), 'utf8');
-const PLACEHOLDERS = ['{subject}', '{subject2}', '{subjectFirst}', '{captain}', '{losingStreak}'];
+const PLACEHOLDERS = ['{subject}', '{subject2}', '{subject3}', '{subjectFirst}', '{captain}', '{coach}', '{losingStreak}'];
 const ACTION_PLACEHOLDERS = ['{stehSitz}', '{business}', '{stimmung}', '{freikarten}', '{spende}'];
 const CAMP_PLACEHOLDERS = ['{subject}', '{subject2}', '{subjectFirst}'];
 const TALK_PLACEHOLDERS = ['{name}', '{age}', '{gp}', '{points}', '{toi}', '{svp}', '{league}', '{promise}'];
-const texts = (t: TextSpec) => (typeof t === 'string' ? [t] : t.map((v) => v.text));
+const texts = (t: TextSpec) => (typeof t === 'string' ? [t] : 'pick' in t ? t.pick.map((v) => (typeof v === 'string' ? v : v.text)) : t.map((v) => v.text));
 
 /** Fehlerliste je Event (leer = in Ordnung) */
 function problems(): string[] {
@@ -87,7 +87,7 @@ function moreProblems(): string[] {
   for (const c of CAMP_SPEC) {
     if (!c.answers.some((x) => x.id === c.fallback)) out.push(`${c.id}: Standardantwort „${c.fallback}“ fehlt`);
     const n = c.subjects?.length ?? 0;
-    for (const t of typeof c.text === 'string' ? [c.text] : c.text.map((v) => v.text)) unknown(c.id, t, CAMP_PLACEHOLDERS);
+    for (const t of texts(c.text)) unknown(c.id, t, CAMP_PLACEHOLDERS);
     for (const a of c.answers) {
       lastIf(`${c.id}/${a.id}`, a.outcomes);
       for (const o of a.outcomes) {

@@ -33,8 +33,11 @@ export const ClubEventsSchema = z.object({
   plan: z.array(TerminPlanSchema).default([]),
   /** Woche (Montag), deren Termine und Zufallsereignis bereits ausgewertet sind */
   week: z.string().nullable().default(null),
-  /** durchgeführte Termine und Ereignisse (für Abnutzung und Pausen) */
-  done: z.array(z.object({ id: z.string(), date: z.string() })).default([]),
+  /** durchgeführte Termine und Ereignisse (für Abnutzung und Pausen); P-12 b3a: gewählte Antwort, Beteiligte, als Popup gezeigt */
+  done: z.array(z.object({
+    id: z.string(), date: z.string(),
+    option: z.string().optional(), subjects: z.array(z.string()).optional(), popup: z.boolean().optional(),
+  })).default([]),
   /** Zufallsereignis, das auf eine Entscheidung wartet */
   pending: z.object({ defId: z.string(), date: z.string(), subjects: z.array(z.string()) }).nullable().default(null),
   /** Ergebnisse (neueste zuerst) */
@@ -43,6 +46,16 @@ export const ClubEventsSchema = z.object({
   attendance: z.object({ pct: z.number(), games: z.number().int() }).nullable().default(null),
   /** „Spiel der Saison“: dieses Spiel mit Zusatzantrieb, danach eine Delle */
   gameOfSeason: z.string().nullable().default(null),
+  /**
+   * P-12 b3a: Zusagen mit Prüfung (z. B. Ziele bekräftigt, Gegenleistung, Wunschspieler): Art, Zielwert, Frist; bei Bruch bzw. Erfüllung
+   * gilt das Ergebnis `breakOutcome`/`keepOutcome` der Antwort `option` des Events `defId`
+   */
+  pledges: z.array(z.object({
+    defId: z.string(), option: z.string(), kind: z.enum(['wins', 'goals', 'signing']), target: z.number(),
+    from: z.string(), until: z.string(), subject: z.string().optional(),
+  })).default([]),
+  /** P-12 b3a: Vereinsregeln dieser Saison (z. B. Strafenkatalog), als Bedingung lesbar */
+  rules: z.array(z.object({ id: z.string(), season: z.number().int() })).default([]),
 });
 export type ClubEvents = z.infer<typeof ClubEventsSchema>;
 

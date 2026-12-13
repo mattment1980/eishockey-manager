@@ -17,7 +17,7 @@
  * Bilder: `image` = Dateiname ohne Endung in apps/web/public/images/events/ (Datei zusätzlich in FILES in apps/web/src/images.ts).
  * Prüfen: pnpm check:params events (prüft u. a. jedes Event auf Bild, Platzhalter, Standardantwort; Bilanz: npx tsx scripts/event-check.ts).
  */
-import type { TraitId } from '@ehm/schema';
+import type { PsycheKey, StaffRole, TraitId } from '@ehm/schema';
 import type { Effect, EventCategory, Outcome } from './events.ts';
 
 export type Tone = Outcome['tone'];
@@ -59,6 +59,36 @@ export interface Cond {
   housing?: string[];
   /** höchstens so viele Eisflächen */
   rinksAtMost?: number;
+  // ---- P-12 b3a: Lage, Beziehungen, Charakter (Lagewerte −100 … +100, aus `flow` in den Kontext gereicht) ----
+  cabinBelow?: number; cabinAbove?: number;
+  leadBelow?: number; leadAbove?: number;
+  /** Vorstandsvertrauen, Mäzen-Stimmung, Sponsorenstimmung (0–100) */
+  boardBelow?: number; boardAbove?: number;
+  backerBelow?: number; backerAbove?: number;
+  sponsorsBelow?: number;
+  /** Verein hat einen aktiven Mäzen */
+  hasPatron?: boolean;
+  /** Siege in Folge mindestens */
+  winStreakAtLeast?: number;
+  /** Umfeldfaktor über (nervöser Standort) */
+  envAbove?: number;
+  /** Beziehung zwischen {subject} und {subject2} unter / über */
+  pairBelow?: number; pairAbove?: number;
+  /** Beziehung des Cheftrainers zu {subject} (und {subject2}, falls vorhanden) mindestens */
+  coachRelationAtLeast?: number;
+  /** Beziehung des Kapitäns zu {subject} und {subject2} mindestens */
+  captainRelationAtLeast?: number;
+  /** Grundeigenschaft von {subject} über / unter (0–200, 100 = Mitte) */
+  subjectPsycheAbove?: { key: PsycheKey; value: number };
+  subjectPsycheBelow?: { key: PsycheKey; value: number };
+  /** Staff mit dieser Rolle im Verein (z. B. psychologist) */
+  hasStaff?: StaffRole;
+  /** Vereinsregel dieser Saison aktiv (z. B. strafenkatalog) */
+  rule?: string;
+  /** dieses Event wurde in den letzten `weeks` Wochen mit dieser Antwort beantwortet */
+  recentAnswer?: { id: string; option: string; weeks: number };
+  /** Zusage: Ergebnis bei Prüfung (nur in Ergebnissen, die eine Zusage auswerten) */
+  pledge?: 'kept' | 'broken';
   any?: Cond[];
   not?: Cond;
 }
@@ -98,8 +128,30 @@ export interface Pick {
   notFirst?: true;
   /** schon beim Planen gewählten Spieler nehmen, falls vorhanden */
   preferGiven?: true;
-  /** zufällig (Schlüssel für den Wurf), der Stärkste oder der mit der niedrigsten Moral */
-  by: { random: string } | 'best' | 'lowestMorale';
+  // ---- P-12 b3a: Wahl unter den Passenden, gewichtet nach Ausprägung (Matthias 13.12.2026) ----
+  /** Grundeigenschaft: hoch oder niedrig; gewichtet nach Abstand zur Mitte (nur Spieler auf der richtigen Seite) */
+  psyche?: { key: PsycheKey; high: boolean };
+  /** Beziehung zum ersten Gewählten unter / über; gewichtet nach Abstand zur Schwelle */
+  relationToFirst?: { below?: number; above?: number };
+  /** Beziehung zum Cheftrainer unter / über; gewichtet nach Abstand */
+  relationToCoach?: { below?: number; above?: number };
+  /** Zahl der Freunde im Kader (Beziehung ab REL.FRIEND) höchstens / mindestens */
+  friendsAtMost?: number;
+  friendsAtLeast?: number;
+  /** höchstens so alt (Jahre am Datum) */
+  ageAtMost?: number;
+  /** im ersten Jahr im Verein (Bindung seit < 1 Jahr) */
+  newInClub?: true;
+  /** Import (Leitplanke: Heimatnation des Vereins) */
+  isImport?: true;
+  /** gleiche Positionsgruppe wie der erste Gewählte bevorzugt (Gewicht × 2) */
+  samePosAsFirst?: true;
+  /** Gewicht × 2 für Spieler mit einem dieser Züge */
+  double?: TraitId[];
+  /** Wortführer eines Lagers (Lagerbildung): 0 = größeres, 1 = kleineres Lager */
+  camp?: 0 | 1;
+  /** zufällig (Schlüssel für den Wurf), gewichtet nach den Merkmalen oben (Schlüssel), der Stärkste oder der mit der niedrigsten Moral */
+  by: { random: string } | { weighted: string } | 'best' | 'lowestMorale';
 }
 
 /**
@@ -108,6 +160,16 @@ export interface Pick {
  * `ticketShare` (nur Spieltagsaktionen) = Betrag × gerundeter Anteil der Ticketeinnahmen des Heimspiels
  */
 export type EffectSpec = Effect & { wear?: true; round?: true; ticketShare?: number };
+
+/** P-12 b3a: Neigung einer Antwort in Grundeigenschaften (Wahl von KI-Trainer und Co-Trainer, gewichtet) */
+export type Lean = Partial<Record<PsycheKey, number>>;
+/** P-12 b3a: Quelle (Lagewert), Richtung, Darstellung eines Anlasses */
+export type Source = 'cabin' | 'lead' | 'neutral';
+export type Direction = 'good' | 'bad' | 'open';
+export type Display = 'popup' | 'note' | 'feed' | 'noteFeed';
+/** P-12 b3a: ausgelöste Anlässe hängen an einem Ereignis statt an den Raten */
+export type Trigger = 'bestFriends' | 'friendLeft' | 'reunion' | 'birthday' | 'milestone' | 'christmas' | 'transferWish'
+  | 'homeLoss' | 'bigGame' | 'playoffHero' | 'shootoutWin' | 'derby' | 'devJump' | 'coachChange' | 'marketInterest' | 'contractEnd' | 'badGame' | 'highLoss';
 
 /** Ein mögliches Ergebnis */
 export interface OutcomeSpec {
@@ -119,8 +181,8 @@ export interface OutcomeSpec {
   effects: EffectSpec[];
 }
 
-/** Text mit Varianten: erste passende Variante gilt */
-export type TextSpec = string | { if?: Cond; text: string }[];
+/** Text mit Varianten: erste passende Variante gilt; `{ pick: […] }` = Zufallswahl unter den passenden (P-12 b3a: abwechslungsreiche Texte) */
+export type TextSpec = string | { if?: Cond; text: string }[] | { pick: (string | { if?: Cond; text: string })[] };
 
 /** Planbarer Termin */
 export interface TerminSpec {
@@ -159,9 +221,26 @@ export interface RandomSpec {
   subjects?: Pick[];
   title: string;
   text: TextSpec;
-  options: { id: string; label: string; hint: string; outcomes: OutcomeSpec[] }[];
-  /** Antwort, die der Co-Trainer ohne Entscheidung wählt */
+  /** Antworten (Event mit Handlung); stille Anlässe haben keine, sondern `outcomes` */
+  options: { id: string; label: string; hint: string; outcomes: OutcomeSpec[]; lean?: Lean }[];
+  /** Antwort, die der Co-Trainer ohne Entscheidung wählt (P-12: nur noch ohne Trainer-Charakter) */
   fallback: string;
+  // ---- P-12 b3a (alle optional; ohne Angabe: Quelle aus `category`, Richtung offen, Popup) ----
+  source?: Source;
+  direction?: Direction;
+  display?: Display;
+  /** Vorrang beim Fragen (Standard 1) */
+  priority?: number;
+  /** öffentlich: immer sichtbar; sonst Kabine – Meldung nur mit Wissen des Trainers */
+  public?: true;
+  /** Grundchance, dass ein Kabinen-Anlass durchsickert (0–1) */
+  leak?: number;
+  /** ausgelöst statt gezogen */
+  trigger?: Trigger;
+  /** nur mit P-12 im Topf */
+  p12?: true;
+  /** stiller Anlass: Ergebnisse ohne Antwort */
+  outcomes?: OutcomeSpec[];
 }
 
 // ---------------------------------------------------------------- Spieltagsaktionen
