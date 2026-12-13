@@ -4,6 +4,8 @@ Unabhängige Prüfung der Spiel-Engine nach P-22 in acht Phasen (Prüfauftrag vo
 
 **Geprüfter Stand (alle Phasen):** Spielcode `main` `32530aa` (identisch mit `2cbacc2`, P-22 Schalter abgebaut) · `engineStand` 08dcca1530 · Config-Prüfsumme (simlab) fbf55515 · Code-Stand 57110633cc · Werkzeuge `engine-vollpruefung` `f7fd030`/`be99c45` (`pnpm check:full --umbau`: Fingerabdruck gleich).
 
+**Aktionsliste** (Entscheidung Matthias je Befund, Umsetzung nach P-12): `docs/engine-vollpruefung-aktionen.md`.
+
 **Währung:** Wirkung zuerst als Siegchance in Prozentpunkten, dahinter in Stärkepunkten nach der Stärkekurve aus Phase 1 (Abschnitt 1.6). Faustregel bei ausgeglichenem Spiel: **1 Prozentpunkt Siegchance ≈ 0,05 Stärkepunkte**, 10 Prozentpunkte ≈ 0,5 Stärkepunkte.
 
 ---
@@ -152,7 +154,7 @@ Zuordnung (Summe 539): Phase 2 **213** · Phase 3 **7** · Phase 4 **50** · Pha
 
 1. **Zuordnung der Listen:** Taktik-Tabellen (`K08_TACTIC`, `K08_BO`, `K08_BO_FC`, `K08_DZ_*`, `K08_PK_SC`, `K08_PP_TAC`, `K08_FOX_COUNTER`) prüfe ich in Phase 4 statt 2. Einverstanden?
 2. **Zielkonflikt Top 4 gegen Bottom 4:** Ziel 74–80 %, Engine 84–88 % in allen Ligen. Das folgt aus der akzeptierten Stärkewirkung (O-51, Ziel `p3` wurde dafür schon auf 85–88 angepasst). Ziel anpassen oder als Beobachtung stehen lassen?
-3. **Befunde ins Backlog:** Soll ich B1–B3 (wichtig) jetzt als Einträge in `docs/backlog.csv` anlegen (unter T-12), oder erst am Ende gesammelt?
+3. ~~Befunde ins Backlog~~ → erledigt: eigene Aktionsliste `docs/engine-vollpruefung-aktionen.md`, Umsetzung nach P-12 (Matthias 13.12.2026).
 4. **P-12:** B2 (Teamklima wirkt nicht) betrifft P-12 b1 „Kabinenstimmung“. Gibst du das an den P-12-Chat weiter, oder soll ich es dort im Backlog vermerken?
 
 ---

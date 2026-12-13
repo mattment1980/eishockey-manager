@@ -1,0 +1,19 @@
+# T-12 Aktionsliste (nach P-12)
+
+Handlungsbedarf aus der Engine-Vollprüfung (`docs/engine-vollpruefung.md`). Matthias entscheidet je Punkt: **rein** (wird nach P-12 umgesetzt), **raus** (bleibt, wie es ist) oder **später**. Erst mit „rein“ wird ein Punkt Teil der Umsetzung; bis dahin ändert die Prüfung nichts am Spiel. Die Liste wächst mit jeder Phase, die Nummern folgen der Befundtabelle (B1, B2, …).
+
+| Nr. | Phase | Schwere | Kurz | Vorschlag der Prüfung | Aufwand | Folgen / Nachmessen | Empfehlung | Entscheidung Matthias |
+|---|---|---|---|---|---|---|---|---|
+| B1 | 1 | wichtig | Schüsse aufs leere Tor werden zu 57–58 % „gehalten“ | Schuss aufs Tor bei gezogenem Torhüter = Tor (vorbei/geblockt bleibt möglich) | S | ≈ +0,4 Tore je Spiel ohne Gegenmaßnahme; `PULL1/PULL2/EN_*` und Tore neu messen | rein | offen |
+| B2 | 1 | wichtig | Teamklima wird berechnet, aber im Spiel nie gelesen | (a) Engine liest es mit klarer Wirkung oder (b) Übergabe streichen, P-12 b1 entscheidet neu | S | **betrifft P-12 b1 Kabinenstimmung – Entscheidung vor bzw. während P-12 sinnvoll** | vor P-12 klären | offen |
+| B3 | 1 | wichtig | Trainer-Disziplin und Matchup-Stärke wirken nicht | je Wert: wirken lassen (Disziplin → Strafen, Matchup-Stärke → Matchups) oder Berechnung streichen | S–M | Strafen bzw. Matchups neu messen; Anzeige im Personalbereich prüfen | rein | offen |
+| B4 | 1 | klein | Tote Stellschrauben (`AST_FILL`, `CHECK_BONUS`, `OT_STYLE` vorsichtig/offensiv, `OT_STYLE_OPP`) | streichen oder Weg schaffen (z. B. Verlängerungsstil als Taktikfeld) | XS | keine | rein (streichen) | offen |
+| B5 | 1 | klein | Spieluhr läuft über das Drittelende (Median +3 s) | Szenenzeit am Drittelende kappen | XS | Tank/Eiszeit < 1 % | rein | offen |
+| B6 | 1 | klein | Paraden ≠ Schüsse aufs Tor; Tore ins leere Tor ohne Schuss | mit B1; Tore ins leere Tor als Schuss zählen | XS | keine | rein (mit B1) | offen |
+| B7 | 1 | klein | Ligaformat (Verlängerung, Penaltyschießen) wird nicht gelesen | Engine liest das Format, `K08.OT_MIN` entfällt | S | heute ohne Folge; nötig vor weiteren Ländern | später | offen |
+| B8 | 1 | klein | weniger als 4 Reihen → Absturz statt Meldung | Prüfung am Eingang der Engine | XS | keine (Eingabeweg in Phase 5) | rein | offen |
+| B9 | 1 | klein | Tank fällt bei Fitness 0 unter 0 | Tank bei 0 begrenzen | XS | erst prüfen, ob Fitness 0 erreichbar ist (Phase 6) | nach Phase 6 | offen |
+| B10 | 1 | klein | Stempel der Würfeltabelle ohne `k08.ts`, `playerState.ts`, `condition.ts` | Dateien in den Stempel aufnehmen | XS | öfter neu eichen (2–5 min) | rein | offen |
+| B11 | 1 | klein | Inventur übersieht 96 Stellschrauben (Taktik-Tabellen, Schalter) | Tabellen mit klein geschriebenen Schlüsseln mitzählen | XS | keine | rein | offen |
+
+Aufwand: XS < 1 h · S halber Tag · M ein Tag · L mehrere Tage.
