@@ -153,7 +153,7 @@ Zuordnung (Summe 539): Phase 2 **213** · Phase 3 **7** · Phase 4 **50** · Pha
 ### Fragen an Matthias
 
 1. ~~Zuordnung der Listen~~ → entschieden: Taktik-Tabellen (`K08_TACTIC`, `K08_BO`, `K08_BO_FC`, `K08_DZ_*`, `K08_PK_SC`, `K08_PP_TAC`, `K08_FOX_COUNTER`) werden in Phase 4 geprüft, nicht in Phase 2 (Matthias 13.12.2026).
-2. **Zielkonflikt Top 4 gegen Bottom 4:** Ziel 74–80 %, Engine 84–88 % in allen Ligen. Das folgt aus der akzeptierten Stärkewirkung (O-51, Ziel `p3` wurde dafür schon auf 85–88 angepasst). Ziel anpassen oder als Beobachtung stehen lassen?
+2. ~~Zielkonflikt Top 4 gegen Bottom 4~~ → entschieden: Ziel bleibt 74–80 % (echte DEL), der Wert (84–88 %) wird als Beobachtung zu O-51 geführt; rote Ampel bewusst (Matthias 13.12.2026).
 3. ~~Befunde ins Backlog~~ → erledigt: eigene Aktionsliste `docs/engine-vollpruefung-aktionen.md`, Umsetzung nach P-12 (Matthias 13.12.2026).
 4. ~~P-12~~ → erledigt mit B2: Hinweis in `docs/p12-bauanleitung.md` (Matthias 13.12.2026).
 
