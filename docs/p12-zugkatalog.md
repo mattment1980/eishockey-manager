@@ -22,11 +22,11 @@ Kürzel: **Pro** Professionalität · **Anp** Anpassung · **Ges** Geselligkeit 
 | Mentor (b) | Ver ↑, Pro ↑, Ges ↑ · ab 27 J. | 4 % | Entwicklung junger Spieler im Kader × 1,08 (`DEV.MENTOR`); Treiber „Mentor ↔ Junger“ (R7) | Patenschaft für Talente |
 | Teamplayer (b) | Ver ↑↑, Ego ↓↓ | 5 % | Reihenchemie + (`CHEM.TEAMPLAYER_BONUS`) | trägt Entscheidungen mit (Kapitänswechsel, Rollentausch) |
 | Egoist (b) | Ego ↑↑, Ver ↓ | 4 % | zieht Schüsse an sich (`K08.EGO`), weniger Pässe in der Szene | Streit um Eiszeit und Powerplay |
-| Diva (b) | Ego ↑↑, Ges ↑, Ner ↓ | 4 % | zieht Fans und Medien: kleiner Plus bei Fanstimmung und Trikotverkauf | öffentliche Kritik an Trainer oder Rolle, Diva-Interviews |
+| Diva (b) | Ego ↑↑, Ges ↑, Ner ↓ | 4 % | **a4b (Matthias 13.12.2026):** Starallüren: erwartet beim Vertrag ~10 % mehr Gehalt (`TRAIT_FX.diva.PAY`, wirkt); Rampenlicht: zu Hause vor überdurchschnittlicher Kulisse Duell-Bonus (`K08.TB_DIVA`, Ziel 6) ⁰. Wie stark sie leidet, regeln die Grundeigenschaften (a7) | öffentliche Kritik an Trainer oder Rolle, Diva-Interviews |
 | Hitzkopf (b) | Sel ↓↓, Ner ↓ | 3 % | mehr Strafen (`K08.HOTHEAD`) | Ausraster, Schlägerei, Sperre |
 | Kabinenclown (b) | Ges ↑↑, Pro ↓ | 2 % | negative Stöße im Kader klingen schneller ab | Streiche (gut oder daneben) |
 | Freigeist (b) | Anp ↑↑, Pro ↓, Sel ↓ | 3 % | **a4b (Matthias 13.12.2026):** kreative Szenen (Kreisen, Querpass, Slotpass) + `K08.TB_FREI` (Ziel 8), in den übrigen Szenen − `TB_FREI_RISK` (Ziel 3; mehr Scheibenverluste) ⁰ | eckt bei strengen Trainern an |
-| Stiller Arbeiter (b) | Pro ↑, Ges ↓, Ego ↓ | 3 % | Form schwankt weniger | selten Thema, „Arbeiter des Monats“ |
+| Stiller Arbeiter (b) | Pro ↑, Ges ↓, Ego ↓ | 3 % | **a4b (Matthias 13.12.2026):** Form schwankt nach Spielen weniger (× 0,6) – wirkt | selten Thema, „Arbeiter des Monats“ |
 | Perfektionist (b) | Pro ↑↑, Ehr ↑, Sel ↑ | 3 % | Entwicklung × 1,1 (`DEV.PERFEKTIONIST`) | Sonderschichten, hadert nach Fehlern |
 | Intrigant **neu** | Ego ↑, Ver ↓↓, Ges ↑, Füh ↑ | 2 % | belastet Beziehungen Dritter (Treiber, R7) | Grüppchenbildung, Stimmung gegen Trainer (stiller Anlass) |
 | Seele der Mannschaft **neu** | Ges ↑↑, Ver ↑ | 2 % | Neuzugänge finden schneller Anschluss (Eingewöhnung) | organisiert Teamabende, Geburtstage |
@@ -74,7 +74,7 @@ Kürzel: **Pro** Professionalität · **Anp** Anpassung · **Ges** Geselligkeit 
 
 | Zug | Herleitung | Ziel | Fester Bonus/Malus | Events |
 |---|---|---|---|---|
-| Disziplinfanatiker (b) | Sel ↑↑, Pro ↑, Ver ↓ · nur Trainer, Co-Trainer | 10 % | weniger Strafen (`K08.DISZ_COACH`, `flow/matchday.ts`) | Strafenkatalog |
+| Disziplinfanatiker (b) | Sel ↑↑, Pro ↑, Ver ↓ · nur Trainer, Co-Trainer | 10 % | **a4b (Matthias 13.12.2026):** weniger Strafen als Cheftrainer (`K08.DISZ_COACH`); als Co-Trainer halb so stark (`K08.DISZ_ASSIST`, Ziel 0,5) ⁰. Der ungenutzte Faktor im Spieltag (× 0,88) ist entfernt | Strafenkatalog |
 | Spielerversteher (b) | Ver ↑↑, Ges ↑ | 10 % | Treiber Spieler ↔ Trainer + (R7) | Einzelgespräche gelingen öfter |
 | Motivator (b) | Füh ↑, Ges ↑, Ner ↑ | 10 % | Spielmoral (`MOOD.SHIFT_MOTIVATOR`), Mannschaftsbesprechung + | Kabinenansprache |
 | Förderer (heute Ausbilder) | Ver ↑, Sel ↑, Ego ↓ · nur Trainer, Co-, Entwicklungs-, Jugendtrainer | 10 % | Geduld mit Jungen: Entwicklung bis 23 Jahre × 1,1 (`DEV.AUSBILDER`); Treiber „Trainer ↔ junger Spieler“ + | gibt Talenten Eiszeit-Empfehlungen |
@@ -84,6 +84,8 @@ Kürzel: **Pro** Professionalität · **Anp** Anpassung · **Ges** Geselligkeit 
 | Feuerwehrmann **neu** | Ner ↑↑, Füh ↑ | 6 % | sieht die Kabine nach Amtsantritt schneller (R9), dämpft Anlässe in der Krise | „Neuer Besen“ |
 | Alter Haudegen **neu** | Ner ↑, Sel ↑ · ab 50 J., nur Trainer | 6 % | halbiert den Malus von Nervenbündeln (heute schon in `engine/k08/play.ts` abgefragt, aber nie vergeben) | – |
 | Menschenkenner **neu** | Ver ↑, Anp ↑ · nur Trainer, Co-Trainer, Psychologe | 8 % | sieht Charakter und Beziehungen schneller (R9), auch als Psychologe | – |
+
+**Bestehende Wirkungen (a4b Schritt 5a):** Werte bleiben unverändert und stehen jetzt alle in `config/` (`K08.TB_*`, `K08.EGO`, `K08.HOTHEAD`, `K08.CLUTCH_*`, `K08.HAUDEGEN`, `MOOD.TRAIT_SHIFT`, `DEV.*`, `CHEM.TEAMPLAYER_BONUS`, `TRAIT_FX.leader/motivator/taktikfuchs`). Die Reaktionen in der Moral nach dem Spiel (Diva, Teamplayer, Perfektionist, Kabinenclown, Spielerversteher) bleiben bis a7 und werden dort durch Grundeigenschaften ersetzt. **Regel:** Neue Wirkungen von Zügen, die es schon vor P-12 gab, wirken nur mit eingeschaltetem P-12 (sonst änderte sich das Spiel mit Schalter aus).
 
 ## 6 Feste Ausschlüsse
 
