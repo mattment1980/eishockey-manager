@@ -4,9 +4,10 @@
  */
 import type { Player, Psyche, Staff, World } from '@ehm/schema';
 import { PSYCHE, PSYCHE_SHIFT as S } from '../config/psyche.ts';
-import { ageOn, clamp, p12On, playClubId, squadOf, staffOfClub } from '../base/index.ts';
+import { ageOn, clamp, hash01, p12On, playClubId, squadOf, staffOfClub } from '../base/index.ts';
 import { deriveTraits, newImport } from '../people/index.ts';
-import { hasTrait } from '../lineup/index.ts';
+import { hasTrait, yearsAtClub } from '../lineup/index.ts';
+import { FAN_FAV } from '../config/relations.ts';
 
 type Shift = Partial<Record<keyof Psyche, number>>;
 
@@ -42,8 +43,26 @@ function experiences(world: World, p: Player, champions: Set<string>, maxGp: Map
   return out;
 }
 
+/** a8 Fanliebling (R16): frühestens nach MIN_SEASONS im Verein, Chance nach Leistung, Eigengewächs, Kämpfer/Leader (fester Zufall je Saison) */
+function fanFavorites(world: World): Set<string> {
+  const F = FAN_FAV;
+  const best = new Map<string, number>();
+  const pts = (p: Player) => { const l = p.career.find((c) => c.season === world.season)?.regular; return l ? l.g + l.a : 0; };
+  for (const p of world.players) { const c = playClubId(p); if (c) best.set(c, Math.max(best.get(c) ?? 0, pts(p))); }
+  const out = new Set<string>();
+  for (const p of world.players) {
+    const c = playClubId(p);
+    if (!c || p.fanFavorite || !p.bond || p.bond.clubId !== c || yearsAtClub(world, p) < F.MIN_SEASONS) continue;
+    const chance = F.BASE + F.PERF * (pts(p) / Math.max(1, best.get(c) ?? 1)) + (p.youthClub === c ? F.HOMEGROWN : 0)
+      + (hasTrait(p, 'kaempfer') || hasTrait(p, 'leader') ? F.FIGHTER : 0);
+    if (hash01(`fanliebling:${world.season}:${p.id}`) < chance) out.add(p.id);
+  }
+  return out;
+}
+
 export function characterYear(world: World): World {
   if (!p12On()) return world;
+  const favs = fanFavorites(world);
   const champions = new Set(world.competitions.map((c) => c.champion).filter((x): x is string => !!x));
   const maxGp = new Map<string, number>();
   for (const p of world.players) {
@@ -52,7 +71,7 @@ export function characterYear(world: World): World {
   }
   const players = world.players.map((p) => {
     const psyche = older(applyShift(p.psyche, experiences(world, p, champions, maxGp)));
-    return { ...p, psyche, traits: deriveTraits(psyche, ageOn(p.birthDate, world.date), { kind: 'player' }, p.traits) };
+    return { ...p, psyche, traits: deriveTraits(psyche, ageOn(p.birthDate, world.date), { kind: 'player' }, p.traits), fanFavorite: p.fanFavorite || favs.has(p.id) };
   });
   const staff = world.staff.map((s: Staff) => {
     const psyche = older(s.psyche);

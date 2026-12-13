@@ -109,6 +109,15 @@ export const PlayerSchema = z.object({
   condition: ConditionSchema,
   /** P-12 a7: gleitender Schnitt der Eiszeit in Minuten über die letzten Spiele seines Vereins (Tribüne = 0), null = noch keiner */
   iceAvg: z.number().nullable().default(null),
+  /**
+   * P-12 a8 Bindung an den aktuellen Verein (R15): langsamer Wert 0–100 und Beginn der Zugehörigkeit (Datum; bei Eigengewächsen
+   * ab Eintritt in die Jugend). Wechselt der Verein, beginnt beides neu. null = noch nicht erfasst (Schalter aus)
+   */
+  bond: z.object({ clubId: z.string(), since: z.string(), value: z.number() }).nullable().default(null),
+  /** P-12 a8 Fanliebling beim aktuellen Verein (R16); geht beim Wechsel verloren */
+  fanFavorite: z.boolean().default(false),
+  /** P-12 a8 Bester Freund (R17): Kennung des anderen Spielers, bleibt auch nach einem Wechsel */
+  bestFriend: z.string().nullable().default(null),
   traits: z.array(TraitSchema),
   contract: ContractSchema.nullable(),
   /**

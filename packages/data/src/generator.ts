@@ -1,4 +1,4 @@
-import { policyOf, aiMoneyTight, CONFIG, strengthRanking, contractedTo, contractSquadOf, rollPsyche, initialTraits } from '@ehm/core';
+import { policyOf, aiMoneyTight, CONFIG, strengthRanking, contractedTo, contractSquadOf, rollPsyche, initialTraits, initBonds } from '@ehm/core';
 import { ensureAcademy } from './academyYear.ts';
 import {
   SCHEMA_VERSION, SKATER_ATTRIBUTES, GOALIE_ATTRIBUTES,
@@ -133,6 +133,7 @@ export class WorldGenerator {
       archive: [],
       chemistry: {},
       relations: {},
+      closeSince: {},
       offseason: null,
       fired: null,
     prepared: null,
@@ -363,7 +364,7 @@ export class WorldGenerator {
         adaptability: r200(rng.normal(100, 25)),
         malleability: r200(clamp(180 - o.age * 4 + rng.normal(0, 15), 10, 200)),
       }),
-      iceAvg: null,
+      iceAvg: null, bond: null, fanFavorite: false, bestFriend: null,
       condition: { fitness: Math.round(rng.float(94, 100)), form: Math.round(clamp(rng.normal(50, 8), 20, 80)), morale: Math.round(clamp(rng.normal(62, 8), 30, 90)) },
       traits,
       contract: o.clubId
@@ -461,7 +462,8 @@ export function generateWorld(seed: number, opts: Omit<GenerateOptions, 'seed'> 
   // W-12 (01.12.2026): zweimal anpassen – die Neuplanung nach dem ersten Durchgang senkt den Rahmen um 6–13 %
   const once = fitClubsToMoney(beginSeasonFinances(ensureSponsors(ensureAcademy(ensureStaff(new WorldGenerator({ seed, ...opts }).generate())))));
   // P-08: Gehaltsmarkt – Startpreise je Segment aus der Tabelle, Auslandspreis der Ausländer
-  return startClauses(initSalaryPrices(ensureJerseyNumbers(startYoungTarget(fitClubsToMoney(once)))));
+  // P-12 a8: Bindung und Zugehörigkeit zum Start (nur mit P-12)
+  return initBonds(startClauses(initSalaryPrices(ensureJerseyNumbers(startYoungTarget(fitClubsToMoney(once))))));
 }
 
 /**

@@ -78,7 +78,7 @@ Jeder Schritt endet mit grünen Bereichstests und kurzer Rückmeldung an Matthia
 - **Bester Freund:** Beziehungswert > 12 Monate über Schwelle → festes, gegenseitiges Attribut (höchstens einer je Spieler), bleibt nach Wechsel.
 - **Sichtbarkeit eigener Spieler:** Stufe 1–5, +1 je halbes Jahr Zugehörigkeit (Zählung ab Jugend), Psychologe beschleunigt (alles nach einem Jahr); Startstufe nach Scouting-Stand. Fremde Spieler über das vorhandene Scouting (auffällige Züge zuerst), Gutachten des Psychologen. **Beziehungsgeflecht** sichtbar je nach Beziehung des Trainers zu den Spielern, Psychologe verstärkt.
 
-**Abnahme 12a:** Bereichstests grün; Architekturtest grün; Schalter aus → `pnpm check:full --umbau` mit gleichem Fingerabdruck; Rauchtest: eine Welt erzeugen, Häufigkeit der Züge, Verteilung der Grundeigenschaften und eine Saison Beziehungen/Moral grob plausibel (kurz, ohne großen Lauf).
+**Stand 13.12.2026: 12a gebaut** (a1–a8, Zweig `p12-ruhe-im-verein`; Doku: `p12-inventur-a48.md`, `p12-zugkatalog.md`, `p12-charaktermatrix.md`, `p12-moral-entwurf.md`; Abnahme: Schalter aus = Fingerabdruck gleich, alle Tests grün, Rauchtests Züge/Beziehungen/Moral). **Abnahme 12a:** Bereichstests grün; Architekturtest grün; Schalter aus → `pnpm check:full --umbau` mit gleichem Fingerabdruck; Rauchtest: eine Welt erzeugen, Häufigkeit der Züge, Verteilung der Grundeigenschaften und eine Saison Beziehungen/Moral grob plausibel (kurz, ohne großen Lauf).
 
 ### Lieferung 12b – Lagebild und Anlässe (L)
 

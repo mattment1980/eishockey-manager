@@ -17,3 +17,5 @@ export { D_SLOTS, F_SLOTS, autoMatchplan, dayStrength, isImport, sanitizePlan, s
 export { coverCheck, lineupOptions, planCheck, ruleContext, slotsOption, youngOption } from './lineupRules.ts';
 export { bestStrength, ruleStrength } from './planStrength.ts';
 export { type YoungFill, applyShortage, applyYoungRule, isFillTemp, isTemp } from './shortage.ts';
+export { bondTarget, initBonds, updateBonds, yearsAtClub } from './bond.ts';
+export { characterStage, seesRelation } from './sight.ts';

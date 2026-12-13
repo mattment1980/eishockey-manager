@@ -1,7 +1,7 @@
 /** P-12 Charakter: Grundeigenschaften (Schema a2, Erzeugung a3) */
 import { describe, expect, it } from 'vitest';
 import { PSYCHE_KEYS } from '@ehm/schema';
-import { CONFIG, archiveSeason, characterYear, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore } from '@ehm/core';
+import { CONFIG, archiveSeason, bondTarget, characterStage, characterYear, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore } from '@ehm/core';
 import type { TeamInput } from '@ehm/core';
 import { LAB } from '@ehm/data';
 import { aiSeason, startWorld } from './fixtures.ts';
@@ -166,5 +166,24 @@ describe('Grundeigenschaften (P-12)', () => {
       expect(cap1.psyche.dominance).toBeGreaterThan(cap0.psyche.dominance);
     }
     for (const p of w1.players) expect(p.traits.length).toBeLessThanOrEqual(CONFIG.TRAITS.MAX_VISIBLE);
+  });
+
+  it('Bindung, Sichtbarkeit, Bester Freund (a8)', () => {
+    let w = startWorld(2026, { singleLeague: true });
+    const p0 = w.players.find((p) => p.contract && p.bond)!;
+    expect(p0.bond!.value).toBeGreaterThan(0);
+    expect(bondTarget(w, p0, p0.bond!.clubId)).toBeGreaterThan(0);
+    const stage = characterStage(w, p0, p0.bond!.clubId);
+    expect(stage).toBeGreaterThanOrEqual(1);
+    expect(stage).toBeLessThanOrEqual(5);
+    // zwei Reihenpartner eng befreundet seit über einem Jahr → nach den nächsten Spieltagen beste Freunde
+    const club = w.clubs.find((c) => c.matchplan)!;
+    const [a, b] = club.matchplan!.forwardLines[0];
+    const k = [a, b].sort().join('|');
+    w = { ...w, relations: { ...w.relations, [k]: 150 }, closeSince: { [k]: '2025-01-01' } };
+    expect(typeof seesRelation(w, club.id, w.players.find((p) => p.id === a)!, w.players.find((p) => p.id === b)!)).toBe('boolean');
+    for (let d = 0; d < 10; d++) w = playDay(w).world;
+    const pa = w.players.find((p) => p.id === a)!;
+    expect(pa.bestFriend).toBe(b);
   });
 });

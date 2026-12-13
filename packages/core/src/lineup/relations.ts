@@ -6,7 +6,7 @@
 import type { Fixture, Player, Psyche, PsycheKey, Staff, World } from '@ehm/schema';
 import { REL, REL_MATRIX } from '../config/relations.ts';
 import { MORALE } from '../config/chemistry.ts';
-import { ageOn, clamp, clubOf, hash01, homeNation, p12On, playClubId, squadOf, staffOfClub, type MatchResult } from '../base/index.ts';
+import { ageOn, clamp, clubOf, daysBetween, hash01, homeNation, p12On, playClubId, squadOf, staffOfClub, type MatchResult } from '../base/index.ts';
 import { hasTrait, pairKey } from './pairs.ts';
 
 type Person = Player | Staff;
@@ -125,5 +125,25 @@ export function updateRelations(world: World, games: { fixture: Fixture; result:
     if (Math.abs(rel[k]) < REL.FORGET) delete rel[k];
     else rel[k] = Math.round(rel[k] * 100) / 100;
   }
-  return { ...world, relations: rel };
+  // a8 Bester Freund (R17): Uhr für enge Freundschaften im Kader; nach BEST_DAYS werden beide (wenn frei) beste Freunde
+  const w2: World = { ...world, relations: rel };
+  const since: Record<string, string> = {};
+  for (const [k, v] of Object.entries(world.closeSince)) { const [a, b] = k.split('|'); if (clubIdOf.get(a) && clubIdOf.get(a) === clubIdOf.get(b)) since[k] = v; }
+  const best = new Map<string, string>();
+  const byId = new Map(world.players.map((p) => [p.id, p]));
+  for (const clubId of playing) {
+    const sq = squadOf(world, clubId);
+    for (let i = 0; i < sq.length; i++) for (let j = i + 1; j < sq.length; j++) {
+      const k = pairKey(sq[i].id, sq[j].id);
+      const v = relationOf(w2, sq[i], sq[j], clubId);
+      if (v >= REL.CLOSE) { if (!since[k]) since[k] = world.date; }
+      else if (v < REL.CLOSE - REL.BEST_BUFFER) delete since[k];
+      if (since[k] && daysBetween(since[k], world.date) >= REL.BEST_DAYS) {
+        const a = byId.get(sq[i].id)!, b = byId.get(sq[j].id)!;
+        if (!a.bestFriend && !b.bestFriend && !best.has(a.id) && !best.has(b.id)) { best.set(a.id, b.id); best.set(b.id, a.id); }
+      }
+    }
+  }
+  const players = best.size ? world.players.map((p) => (best.has(p.id) ? { ...p, bestFriend: best.get(p.id)! } : p)) : world.players;
+  return { ...world, players, relations: rel, closeSince: since };
 }

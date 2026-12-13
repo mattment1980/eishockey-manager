@@ -49,4 +49,39 @@ export const REL = {
   CHEM_SHARE: 0.15,
   /** Worte (Oberfläche, Warnungen): ab FRIEND „versteht sich gut“, ab CLOSE „enge Freundschaft“, bis DISLIKE „Abneigung“, bis ENEMY „Feindschaft“ */
   CLOSE: 60, FRIEND: 40, DISLIKE: -40, ENEMY: -60,
+  /** Bester Freund (R17, Matthias 13.12.2026): Beziehung mindestens CLOSE länger als BEST_DAYS Tage; die Uhr stoppt unter CLOSE − BEST_BUFFER */
+  BEST_DAYS: 365, BEST_BUFFER: 5,
 };
+
+/**
+ * P-12 a8 Bindung an den Verein (R15): langsamer Wert 0–100. Je Spiel des Vereins läuft sie um RATE × (1 + Verträglichkeit − Ego, je über der
+ * Mitte) Richtung Ziel = BASE + Heimat + Zugehörigkeit + Freunde + Trainer − gebrochene Versprechen + Fanliebling. Wirkung im Markt mit b6.
+ */
+export const BOND = {
+  BASE: 40, START: 40,
+  /** Ausbildungsverein (Eigengewächs) */
+  HOME: 15,
+  /** je Jahr im Verein, höchstens TENURE_MAX */
+  TENURE_PER_YEAR: 4, TENURE_MAX: 20,
+  /** je Freund im Kader (Beziehung ≥ REL.FRIEND), höchstens FRIENDS_MAX; Beziehung zum Cheftrainer × COACH */
+  FRIEND: 3, FRIENDS_MAX: 12, COACH: 0.1,
+  /** je gebrochenem Versprechen im laufenden Vertrag */
+  BROKEN: 8,
+  /** Fanliebling */
+  FAN_FAVORITE: 10,
+  /** Tempo je Spiel des Vereins (≈ 0,02: nach einer Saison rund zwei Drittel des Weges) */
+  RATE: 0.02,
+};
+
+/**
+ * P-12 a8 Fanliebling (R16, Matthias 13.12.2026): am Saisonende frühestens nach MIN_SEASONS Saisons im Verein, Chance je Saison
+ * BASE + PERF × Anteil der Punkte am Vereinsbesten + HOMEGROWN + FIGHTER (Kämpfer oder Leader). Wirkung: Bindung, Fanstimmung + FANS je Spiel, wenn er spielt.
+ */
+export const FAN_FAV = { MIN_SEASONS: 3, BASE: 0.03, PERF: 0.12, HOMEGROWN: 0.05, FIGHTER: 0.05, FANS: 0.2 };
+
+/**
+ * P-12 a8 Sichtbarkeit (R9): eigene Spieler Stufe 1–5, + 1 je STEP_MONTHS Monate im Verein (mit Psychologe je STEP_MONTHS_PSY);
+ * mindestens die Stufe aus dem Scouting. Beziehungsgeflecht: sichtbar, wenn der Cheftrainer zu einem der beiden mindestens SEE_FROM hat
+ * (Psychologe, Menschenkenner, Feuerwehrmann senken die Schwelle um je SEE_HELP).
+ */
+export const SIGHT = { STEP_MONTHS: 6, STEP_MONTHS_PSY: 3, SEE_FROM: 25, SEE_HELP: 15 };

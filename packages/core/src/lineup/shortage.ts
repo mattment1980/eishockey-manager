@@ -61,7 +61,7 @@ function makeTemp(template: Player, club: Club, fixture: Fixture, k: number, pos
     goalie: g ? flat(GOALIE_ATTRIBUTES, v) : template.goalie,
     hidden: { potential: 50, consistency: 50, injuryProneness: 50 },
     psyche: neutralPsyche({ professionalism: 50, adaptability: 50, malleability: 50 }),
-    iceAvg: null,
+    iceAvg: null, bond: null, fanFavorite: false, bestFriend: null,
     condition: { fitness: 100, form: 50, morale: 55 },
     traits: [],
     contract: template.contract ? { ...template.contract, clubId: club.id, promises: [] } : null,

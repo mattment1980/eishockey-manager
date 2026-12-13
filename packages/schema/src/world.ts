@@ -31,6 +31,8 @@ export const WorldSchema = z.object({
   chemistry: z.record(z.number()).default({}),
   /** P-12 Beziehungen: Abweichung vom Basiswert aus Erlebnissen je Paar (Schlüssel "idA|idB", sortiert; Spieler und Staff), −200 … +200 */
   relations: z.record(z.number()).default({}),
+  /** P-12 a8: seit wann (Datum) ein Paar mindestens eng befreundet ist – Grundlage für „Bester Freund“ (R17) */
+  closeSince: z.record(z.string()).default({}),
   /** Sommerpause in Phasen (null = keine Sommerpause, Saison läuft) */
   offseason: OffseasonSchema.nullable().default(null),
   /** Spieltag vorbereitet (Training, Heilung, Ereignisse der Woche gelaufen) für dieses Datum – nichts davon läuft doppelt (S-11/S-12) */

@@ -1,5 +1,6 @@
 import { traitCount } from '../people/index.ts';
 import { TRAIT_FX } from '../config/traits.ts';
+import { FAN_FAV } from '../config/relations.ts';
 import { fanMoodShift } from '../business/index.ts';
 import type { World, Player, Fixture } from '@ehm/schema';
 import { vipMood } from '../base/index.ts';
@@ -183,6 +184,10 @@ export function updateMoods(world: World, games: { fixture: Fixture; result: Mat
       // P-12 Medienliebling: Die Fans mögen ihn – je Spiel ein kleiner Plus, solange er im Kader steht
       const stars = traitCount(world, id, 'medienliebling');
       if (stars) delta.set(id, (delta.get(id) ?? 0) + stars * TRAIT_FX.medienliebling.FANS);
+      // P-12 a8 Fanliebling: kleiner Plus, wenn er spielt
+      const plan = clubOf(world, id)?.matchplan;
+      const favs = plan ? [...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies].filter((pid) => world.players.find((p) => p.id === pid)?.fanFavorite).length : 0;
+      if (favs) delta.set(id, (delta.get(id) ?? 0) + favs * FAN_FAV.FANS);
       const c = clubOf(world, id);
       if (c?.events.gameOfSeason === fixture.id) gos.add(id);
     }
