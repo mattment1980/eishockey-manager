@@ -14,7 +14,6 @@ const has = (n: string) => existsSync(join(IN, n + '.json.gz'));
 const md: string[] = [];
 const data: Record<string, unknown> = {};
 const f1 = (x: number, d = 1) => (Number.isFinite(x) ? x.toFixed(d).replace('.', ',') : '–');
-const pm = (x: number, d = 1) => (x >= 0 ? '+' : '−') + f1(Math.abs(x), d);
 
 // ---------- Kennzahlen je Datensatz ----------
 type Rec = number[];
@@ -58,7 +57,6 @@ function wilson(pct: number, n: number): [number, number] {
   return [(100 * (c - h)) / d, (100 * (c + h)) / d];
 }
 const recsOf = (name: string): Rec[] => load(name).parts.flatMap((p: { recs: Rec[] }) => p.recs);
-const booksOf = (name: string) => load(name).parts.map((p: { books?: { n: number; bad: Record<string, number> } }) => p.books).filter(Boolean);
 
 // ---------- 1 Wiederholbarkeit ----------
 md.push('## 1 Wiederholbarkeit\n');
