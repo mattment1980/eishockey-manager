@@ -7,13 +7,13 @@
 import { compileTermin, compileRandom } from './eventCompile.ts';
 import { TERMINE_SPEC } from '../content/events/termine.ts';
 import { ZUFALL_SPEC } from '../content/events/zufall.ts';
-import { KABINE_SPEC } from '../content/events/kabine.ts';
+import { KABINE_SPEC, ZUEGE_SPEC } from '../content/events/kabine.ts';
 import { AKTIONEN_SPEC } from '../content/events/aktionen.ts';
 import { CAMP_SPEC } from '../content/events/camp.ts';
 import { GESPRAECHE_SPEC } from '../content/events/gespraeche.ts';
 
 const TERMIN_LIST = TERMINE_SPEC.map(compileTermin);
 // P-12 b3b: Anlässe aus der Lage hinter den vorhandenen Zufallsereignissen (nur mit Schalter im Topf, `only: 'p12'`)
-const RANDOM_LIST = [...ZUFALL_SPEC, ...KABINE_SPEC].map(compileRandom);
+const RANDOM_LIST = [...ZUFALL_SPEC, ...KABINE_SPEC, ...ZUEGE_SPEC].map(compileRandom);
 
-export { TERMIN_LIST, RANDOM_LIST, TERMINE_SPEC, ZUFALL_SPEC, KABINE_SPEC, AKTIONEN_SPEC, CAMP_SPEC, GESPRAECHE_SPEC };
+export { TERMIN_LIST, RANDOM_LIST, TERMINE_SPEC, ZUFALL_SPEC, KABINE_SPEC, ZUEGE_SPEC, AKTIONEN_SPEC, CAMP_SPEC, GESPRAECHE_SPEC };

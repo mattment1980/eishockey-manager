@@ -239,3 +239,454 @@ export const KABINE_SPEC: RandomSpec[] = [
     outcomes: [{ text: { pick: ['{subject} und {subject2} wieder vereint.', 'Wiedersehen nach langer Zeit: {subject} und {subject2} spielen wieder zusammen.'] }, tone: 'good', effects: [{ kind: 'morale', target: 'subject', amount: 5 }, { kind: 'morale', target: 'subject2', amount: 5 }] }],
   },
 ];
+
+// ---------------------------------------------------------------- Gruppe 2: Charakterzüge (von Claude konzipiert, Matthias 13.12.2026)
+
+export const ZUEGE_SPEC: RandomSpec[] = [
+  // Nr. 14 Psycho-Skandal
+  {
+    id: 'zugPsycho', category: 'team', weight: 6, cooldown: 3, only: 'p12', source: 'cabin', direction: 'bad', priority: 3, leak: 0.3,
+    subjects: [{ anyOf: [{ trait: 'psycho' }], by: { random: 'psycho' } }],
+    title: 'Ärger mit {subject}',
+    text: { pick: [
+      '{subject} hat im Training einen Mitspieler so eingeschüchtert, dass der nicht mehr mit ihm aufs Eis will.',
+      '{subject} hat einen Reporter nach dem Spiel übel beschimpft. Das Video läuft schon.',
+      'Nachtleben: {subject} hatte Ärger mit Türstehern einer Bar. Es gibt Fotos.',
+      'Der Verband prüft eine Anzeige gegen {subject} nach seiner letzten Spieldauerstrafe.',
+    ] },
+    options: [
+      { id: 'suspendieren', label: 'Suspendieren', hint: 'Ruhe – er fehlt und grollt', lean: { dominance: 1, professionalism: 1 }, outcomes: [
+        { text: '{subject} sitzt zwei Spiele draußen. Die Kabine atmet durch.', tone: 'mixed', effects: [{ kind: 'suspend', games: 2 }, { kind: 'relation', between: 'subjectCoach', amount: -15 }, { kind: 'morale', target: 'others', amount: 1 }] },
+      ] },
+      { id: 'strafe', label: 'Geldstrafe', hint: 'ihm ist das egal – die Mitspieler sehen eine Konsequenz', lean: { dominance: 1 }, outcomes: [
+        { text: 'Geldstrafe. {subject} zuckt mit den Schultern.', tone: 'mixed', effects: [{ kind: 'money', amount: 5000, cat: 'admin' }, { kind: 'morale', target: 'others', amount: 0.5 }] },
+      ] },
+      { id: 'psychologe', label: 'Psychologen einschalten', hint: 'nur mit Psychologe im Verein: Chance auf ruhige Wochen', lean: { agreeableness: 1, professionalism: 1 }, outcomes: [
+        { if: { hasStaff: 'psychologist', roll: 'psy', below: 0.6 }, text: 'Die Gespräche zeigen Wirkung – {subject} wirkt ruhiger.', tone: 'good', effects: [{ kind: 'relation', between: 'subjectCoach', amount: 8 }, { kind: 'morale', target: 'subject', amount: 3 }] },
+        { if: { hasStaff: 'psychologist' }, text: '{subject} bricht die Gespräche nach zwei Terminen ab.', tone: 'bad', effects: [{ kind: 'relation', between: 'subjectCoach', amount: -4 }] },
+        { text: 'Ohne Psychologen im Verein bleibt es bei einem guten Vorsatz.', tone: 'neutral', effects: [] },
+      ] },
+      { id: 'decken', label: 'Decken', hint: 'keine Ausfälle – kommt es raus, doppelt teuer', lean: { agreeableness: 1, professionalism: -1 }, outcomes: [
+        { if: { roll: 'gedeckt', below: 0.5 }, text: 'Der Verein schweigt, und es bleibt ruhig.', tone: 'mixed', effects: [] },
+        { text: 'Es kommt doch raus – und der Verein steht als Vertuscher da.', tone: 'bad', effects: [{ kind: 'leak' }, { kind: 'board', amount: -4 }, { kind: 'fans', amount: -4 }] },
+      ] },
+    ],
+    fallback: 'strafe',
+  },
+  // Nr. 15 Diva-Kritik (öffentlich)
+  {
+    id: 'zugDiva', category: 'team', weight: 3, cooldown: 5, only: 'p12', source: 'lead', direction: 'bad', priority: 2, public: true, display: 'popup',
+    when: { any: [{ losingStreakAtLeast: 2 }, { leadBelow: 0 }] },
+    subjects: [{ anyOf: [{ trait: 'diva', iceShort: true }, { trait: 'diva', benchOrFourthLine: true }], by: { random: 'diva' } }],
+    title: 'Öffentliche Kritik',
+    text: { pick: [
+      '{subject} im Interview: „Ich weiß nicht, was der Trainer in mir sieht. Offenbar nichts.“',
+      '{subject} postet ein Bild von der Tribüne mit dem Satz: „Nächstes Jahr woanders?“',
+    ] },
+    options: [
+      { id: 'zurueckweisen', label: 'Öffentlich zurückweisen', hint: 'Führung zeigt Linie – er rückt ab', lean: { dominance: 1 }, outcomes: [
+        { text: 'Der Trainer kontert öffentlich. Ruhe nach außen, Eiszeit zwischen den beiden.', tone: 'mixed', effects: [{ kind: 'board', amount: 1 }, { kind: 'relation', between: 'subjectCoach', amount: -12 }, { kind: 'bond', target: 'subject', amount: -6 }] },
+      ] },
+      { id: 'intern', label: 'Intern klären', hint: 'gelingt bei guter Beziehung', lean: { agreeableness: 1 }, outcomes: [
+        { if: { coachRelationAtLeast: 10 }, text: 'Ein ehrliches Gespräch. {subject} rudert zurück.', tone: 'good', effects: [{ kind: 'relation', between: 'subjectCoach', amount: 6 }] },
+        { text: '{subject} hört zu – und ändert nichts.', tone: 'mixed', effects: [{ kind: 'fans', amount: -1 }] },
+      ] },
+      { id: 'eiszeit', label: 'Mehr Eiszeit zusagen', hint: 'Versprechen – andere Egos fühlen sich zurückgesetzt', lean: { agreeableness: 1, dominance: -1 }, outcomes: [
+        { text: '{subject} bekommt seine Rolle zugesagt. Manche in der Kabine schauen schief.', tone: 'mixed', effects: [{ kind: 'promise' }, { kind: 'morale', target: 'subject', amount: 8 }, { kind: 'morale', target: 'others', amount: -1 }] },
+      ] },
+      { id: 'strafe', label: 'Strafe', hint: 'Disziplin – seine Moral stürzt', lean: { dominance: 1, agreeableness: -1 }, outcomes: [
+        { text: 'Geldstrafe wegen vereinsschädigenden Verhaltens. {subject} ist bedient.', tone: 'mixed', effects: [{ kind: 'money', amount: 4000, cat: 'admin' }, { kind: 'morale', target: 'subject', amount: -10 }, { kind: 'relation', between: 'subjectCoach', amount: -10 }] },
+      ] },
+    ],
+    fallback: 'intern',
+  },
+  // Nr. 16 Eiszeit-Wunsch (ersetzt „eiszeit“)
+  {
+    id: 'zugEiszeit', category: 'team', weight: 3, cooldown: 4, image: 'zufall-eiszeit-wunsch', only: 'p12', source: 'cabin', direction: 'bad',
+    subjects: [{ anyOf: [{ skater: true, iceShort: true }], psyche: { key: 'ego', high: true }, double: ['egoist'], by: { weighted: 'eiszeit' } }],
+    title: 'Wunsch nach mehr Eiszeit',
+    text: { pick: [
+      '{subject} klopft an die Bürotür: Er will mehr spielen – sonst denkt er über einen Wechsel nach.',
+      { if: { subjectTrait: ['egoist'] }, text: '{subject} will ins erste Powerplay. „Da gehöre ich hin.“' },
+    ] },
+    options: [
+      { id: 'versprechen', label: 'Mehr Eiszeit in Aussicht stellen', hint: 'Versprechen – wird geprüft', lean: { agreeableness: 1 }, outcomes: [
+        { text: 'Er geht zufrieden. Hält die Aufstellung das nicht ein, kippt seine Laune.', tone: 'mixed', effects: [{ kind: 'morale', target: 'subject', amount: 10 }, { kind: 'promise' }] },
+      ] },
+      { id: 'ablehnen', label: 'Ablehnen: Leistung zeigen', hint: 'klare Linie – Egos nehmen es übel', lean: { dominance: 1 }, outcomes: [
+        { if: { subjectTrait: ['kaempfer'] }, text: 'Er nimmt die Herausforderung an.', tone: 'neutral', effects: [{ kind: 'morale', target: 'subject', amount: 2 }] },
+        { text: 'Er ist enttäuscht und lässt es sich anmerken.', tone: 'bad', effects: [{ kind: 'morale', target: 'subject', amount: -8, react: { key: 'ego', k: 1 } }, { kind: 'bond', target: 'subject', amount: -4 }] },
+      ] },
+      { id: 'gespraech', label: 'Rolle erklären', hint: 'kleiner Gewinn ohne Versprechen', lean: { sociability: 1 }, outcomes: [
+        { text: 'Er versteht seine Rolle besser.', tone: 'neutral', effects: [{ kind: 'morale', target: 'subject', amount: 3 }] },
+      ] },
+    ],
+    fallback: 'gespraech',
+  },
+  // Nr. 17 Ausraster (still)
+  {
+    id: 'zugAusraster', category: 'team', weight: 3, cooldown: 3, only: 'p12', source: 'cabin', direction: 'bad', display: 'note',
+    when: { losingStreakAtLeast: 1 },
+    subjects: [{ psyche: { key: 'selfControl', high: false }, double: ['hitzkopf'], by: { weighted: 'ausraster' } }],
+    title: 'Ausraster', text: 'Ausraster', options: [], fallback: '',
+    outcomes: [{ text: { pick: [
+      '{subject} hat nach der Niederlage seinen Schläger an der Kabinenwand zertrümmert.',
+      '{subject} brüllt in der Kabine herum. Ein Mitspieler packt wortlos seine Tasche.',
+      'Die Tür zur Kabine hat eine neue Delle – {subject} war es.',
+    ] }, tone: 'bad', effects: [{ kind: 'relation', between: 'subjectTeam', amount: -2 }, { kind: 'morale', target: 'others', amount: -1, react: { key: 'composure', k: -1 } }, { kind: 'money', amount: -1000, cat: 'admin' }] }],
+  },
+  // Nr. 18 Streich (still, offen)
+  {
+    id: 'zugStreich', category: 'team', weight: 3, cooldown: 3, only: 'p12', source: 'cabin', direction: 'open', display: 'note',
+    subjects: [{ anyOf: [{ trait: 'kabinenclown' }], by: { random: 'clown' } }, { notFirst: true, by: { random: 'opfer' } }],
+    title: 'Streich', text: 'Streich', options: [], fallback: '',
+    outcomes: [
+      { if: { cabinAbove: 0, pairAbove: -20 }, text: { pick: [
+        '{subject} hat die Schuhe von {subject2} mit Klebeband an die Decke gehängt. Die Kabine liegt am Boden vor Lachen.',
+        '{subject} hat die Zahnpasta von {subject2} gegen Mayo getauscht. Großes Gelächter.',
+      ] }, tone: 'good', effects: [{ kind: 'relation', between: 'team', amount: 1 }, { kind: 'morale', target: 'team', amount: 1.5 }] },
+      { text: '{subject} hat {subject2} vor allen bloßgestellt. Lustig fand das nur {subject}.', tone: 'bad', effects: [{ kind: 'relation', between: 'pair', amount: -10 }, { kind: 'morale', target: 'subject2', amount: -4 }] },
+    ],
+  },
+  // Nr. 19 Freigeist eckt an
+  {
+    id: 'zugFreigeist', category: 'team', weight: 2, cooldown: 6, only: 'p12', source: 'cabin', direction: 'bad',
+    subjects: [{ anyOf: [{ trait: 'freigeist' }], relationToCoach: { below: 30 }, by: { weighted: 'freigeist' } }],
+    title: '{subject} eckt an',
+    text: { pick: [
+      '{subject} hält sich nicht ans Handyverbot in der Kabine – „Das ist doch Kindergarten.“',
+      '{subject} spielt im Training seine eigene Taktik. Der Trainer ist not amused.',
+      '{subject} erscheint im Trainingsanzug zum Mannschaftsessen – Anzugpflicht.',
+    ] },
+    options: [
+      { id: 'durchsetzen', label: 'Regel durchsetzen', hint: 'Disziplin – er rückt ab', lean: { dominance: 1, professionalism: 1 }, outcomes: [
+        { text: 'Regel ist Regel. {subject} fügt sich – widerwillig.', tone: 'mixed', effects: [{ kind: 'relation', between: 'subjectCoach', amount: -8 }, { kind: 'morale', target: 'others', amount: 0.5 }] },
+      ] },
+      { id: 'ausnahme', label: 'Ausnahme gewähren', hint: 'er ist glücklich – andere wollen dasselbe', lean: { agreeableness: 1, dominance: -1 }, outcomes: [
+        { text: '{subject} darf. Ein paar andere fragen sich, warum sie nicht.', tone: 'mixed', effects: [{ kind: 'relation', between: 'subjectCoach', amount: 8 }, { kind: 'morale', target: 'others', amount: -1 }] },
+      ] },
+      { id: 'gespraech', label: 'Gespräch', hint: 'gelingt bei guter Beziehung', lean: { sociability: 1 }, outcomes: [
+        { if: { coachRelationAtLeast: 10 }, text: 'Man findet einen Weg, mit dem beide leben können.', tone: 'good', effects: [{ kind: 'relation', between: 'subjectCoach', amount: 4 }] },
+        { text: 'Das Gespräch dreht sich im Kreis.', tone: 'neutral', effects: [{ kind: 'relation', between: 'subjectCoach', amount: -3 }] },
+      ] },
+    ],
+    fallback: 'gespraech',
+  },
+  // Nr. 20 Stimmung gegen den Trainer (still; Meldung nur mit Wissen)
+  {
+    id: 'zugIntrigant', category: 'team', weight: 3, cooldown: 3, only: 'p12', source: 'cabin', direction: 'bad', display: 'note',
+    subjects: [{ anyOf: [{ trait: 'intrigant' }], relationToCoach: { below: 10 }, by: { weighted: 'intrigant' } }],
+    title: 'Getuschel', text: 'Getuschel', options: [], fallback: '',
+    outcomes: [{ text: { pick: ['Hinter deinem Rücken wird getuschelt – {subject} sammelt Leute um sich.', 'In der Kabine machen Sprüche über das Training die Runde. Die Quelle: {subject}.'] }, tone: 'bad', effects: [{ kind: 'relation', between: 'subjectCoach', amount: -3 }, { kind: 'relation', between: 'team', amount: -1 }] }],
+  },
+  // Nr. 21 Presse-Ansage (öffentlich, offen)
+  {
+    id: 'zugAnsage', category: 'team', weight: 3, cooldown: 4, only: 'p12', source: 'lead', direction: 'open', display: 'noteFeed', public: true,
+    when: { any: [{ losingStreakAtLeast: 3 }, { winStreakAtLeast: 4 }] },
+    subjects: [{ anyOf: [{ trait: 'lautsprecher' }], by: { random: 'ansage' } }],
+    title: 'Ansage von {subject}', text: 'Ansage', options: [], fallback: '',
+    outcomes: [
+      { if: { cabinAbove: 0 }, text: { pick: ['{subject} in der Zeitung: „Wir sind besser, als die Tabelle sagt. Das zeigen wir jetzt.“', '{subject}: „Wer jetzt nicht alles gibt, kann zu Hause bleiben.“ Die Kabine zieht mit.'] }, tone: 'good', effects: [{ kind: 'morale', target: 'team', amount: 2 }, { kind: 'fans', amount: 2 }] },
+      { text: '{subject} rechnet öffentlich mit Mitspielern ab. Die Gräben werden tiefer.', tone: 'bad', effects: [{ kind: 'relation', between: 'subjectTeam', amount: -4 }, { kind: 'board', amount: -1 }] },
+    ],
+  },
+  // Nr. 22 Hadert nach Fehler (still)
+  {
+    id: 'zugHadert', category: 'team', weight: 2, cooldown: 3, only: 'p12', source: 'cabin', direction: 'bad', display: 'note',
+    when: { losingStreakAtLeast: 1 },
+    subjects: [{ anyOf: [{ trait: 'perfektionist' }], by: { random: 'hadert' } }],
+    title: 'Hadert', text: 'Hadert', options: [], fallback: '',
+    outcomes: [{ text: '{subject} bleibt nach dem Training allein auf dem Eis. Der Fehler vom Wochenende lässt ihn nicht los.', tone: 'bad', effects: [{ kind: 'morale', target: 'subject', amount: -5, react: { key: 'composure', k: -1 } }] }],
+  },
+  // Nr. 23 Sonderschicht (still, gut)
+  {
+    id: 'zugSonderschicht', category: 'team', weight: 2, cooldown: 3, only: 'p12', source: 'cabin', direction: 'good', display: 'note',
+    when: { cabinAbove: -20 },
+    subjects: [{ psyche: { key: 'professionalism', high: true }, double: ['perfektionist'], by: { weighted: 'sonder' } }],
+    title: 'Sonderschicht', text: 'Sonderschicht', options: [], fallback: '',
+    outcomes: [{ text: '{subject} schiebt Sonderschichten. Ein paar ziehen mit, andere lästern über den Streber.', tone: 'good', effects: [{ kind: 'form', target: 'subject', amount: 3 }] }],
+  },
+  // Nr. 24 Arbeiter des Monats (still, gut, Feed)
+  {
+    id: 'zugArbeiter', category: 'team', weight: 2, cooldown: 4, only: 'p12', source: 'lead', direction: 'good', display: 'feed', public: true,
+    subjects: [{ anyOf: [{ trait: 'stillerArbeiter' }], by: { random: 'arbeiter' } }],
+    title: 'Arbeiter des Monats', text: 'Arbeiter', options: [], fallback: '',
+    outcomes: [{ text: 'Die Fans wählen {subject} zum Arbeiter des Monats.', tone: 'good', effects: [{ kind: 'morale', target: 'subject', amount: 4 }, { kind: 'relation', between: 'subjectCoach', amount: 4 }] }],
+  },
+  // Nr. 25 Lampenfieber (ausgelöst: große Woche)
+  {
+    id: 'zugLampenfieber', category: 'team', weight: 1, cooldown: 2, only: 'p12', trigger: 'bigGame', source: 'cabin', direction: 'bad', display: 'note',
+    subjects: [{ anyOf: [{ trait: 'nervenbuendel' }], by: { random: 'lampe' } }],
+    title: 'Lampenfieber', text: 'Lampenfieber', options: [], fallback: '',
+    outcomes: [{ text: '{subject} hat die Nacht vor dem großen Spiel kaum geschlafen.', tone: 'bad', effects: [{ kind: 'morale', target: 'subject', amount: -4 }] }],
+  },
+  // Nr. 26 Playoff-Held (ausgelöst)
+  {
+    id: 'zugPlayoffHeld', category: 'team', weight: 1, cooldown: 1, only: 'p12', trigger: 'playoffHero', source: 'lead', direction: 'good', display: 'feed', public: true,
+    title: 'Playoff-Held', text: 'Held', options: [], fallback: '',
+    outcomes: [
+      { if: { subjectTrait: ['bigGame'] }, text: 'Wenn es zählt, ist {subject} da. Die Halle feiert ihren Playoff-Helden.', tone: 'good', effects: [{ kind: 'morale', target: 'subject', amount: 5 }, { kind: 'fans', amount: 3 }] },
+      { text: '{subject} war der Mann des Abends.', tone: 'good', effects: [{ kind: 'morale', target: 'subject', amount: 3 }, { kind: 'fans', amount: 1 }] },
+    ],
+  },
+  // Nr. 27 Matchwinner im Shootout (ausgelöst)
+  {
+    id: 'zugShootout', category: 'team', weight: 1, cooldown: 1, only: 'p12', trigger: 'shootoutWin', source: 'lead', direction: 'good', display: 'feed', public: true,
+    title: 'Matchwinner', text: 'Matchwinner', options: [], fallback: '',
+    outcomes: [{ text: { pick: ['Eiskalt: {subject} verwandelt den entscheidenden Penalty.', '{subject} lässt dem Torhüter keine Chance – Sieg im Penaltyschießen.'] }, tone: 'good', effects: [{ kind: 'morale', target: 'subject', amount: 3 }] }],
+  },
+  // Nr. 28 Derby-Zoff (ausgelöst: Derby-Woche)
+  {
+    id: 'zugDerby', category: 'team', weight: 1, cooldown: 2, only: 'p12', trigger: 'derby', source: 'lead', direction: 'open', display: 'feed', public: true,
+    subjects: [{ anyOf: [{ trait: 'provokateur' }], by: { random: 'derby' } }],
+    title: 'Derby-Zoff', text: 'Derby', options: [], fallback: '',
+    outcomes: [{ text: { pick: ['{subject} heizt vor dem Derby ein: „Die sollen sich warm anziehen.“', '{subject} postet ein Foto mit dem gegnerischen Trikot – im Mülleimer.'] }, tone: 'good', effects: [{ kind: 'fans', amount: 2 }] }],
+  },
+  // Nr. 29 Glänzt im Training, enttäuscht am Spieltag (still)
+  {
+    id: 'zugTrainingsweltmeister', category: 'team', weight: 2, cooldown: 4, only: 'p12', source: 'cabin', direction: 'bad', display: 'note',
+    when: { losingStreakAtLeast: 1 },
+    subjects: [{ anyOf: [{ trait: 'trainingsweltmeister' }], by: { random: 'tw' } }],
+    title: 'Trainingsweltmeister', text: 'TW', options: [], fallback: '',
+    outcomes: [{ text: 'Der Co-Trainer seufzt: „{subject} ist im Training der Beste – und am Wochenende unsichtbar.“', tone: 'bad', effects: [{ kind: 'relation', between: 'subjectCoach', amount: -3 }] }],
+  },
+  // Nr. 30 Zu spät zum Training
+  {
+    id: 'zugZuSpaet', category: 'team', weight: 3, cooldown: 2, only: 'p12', source: 'cabin', direction: 'bad', priority: 0,
+    when: { not: { rule: 'strafenkatalog' } },
+    subjects: [{ psyche: { key: 'professionalism', high: false }, double: ['schlendrian'], by: { weighted: 'spaet' } }],
+    title: 'Zu spät',
+    text: { pick: ['{subject} kommt zum dritten Mal diese Woche zu spät zum Training.', '{subject} verschläft das Videostudium. Wieder.'] },
+    options: [
+      { id: 'strafe', label: 'Geldstrafe', hint: 'Disziplin – Profis sehen es gern', lean: { dominance: 1, professionalism: 1 }, outcomes: [
+        { text: 'Strafe ins Mannschaftskassen-Schwein. Die Profis nicken.', tone: 'mixed', effects: [{ kind: 'money', amount: 1000, cat: 'admin' }, { kind: 'morale', target: 'subject', amount: -3 }, { kind: 'morale', target: 'others', amount: 0.5 }] },
+      ] },
+      { id: 'ermahnung', label: 'Ermahnung', hint: 'kein Ärger – bei Wiederholung murren andere', lean: { agreeableness: 1 }, outcomes: [
+        { if: { recentAnswer: { id: 'zugZuSpaet', option: 'ermahnung', weeks: 8 } }, text: 'Schon wieder nur eine Ermahnung? Die Pünktlichen murren.', tone: 'bad', effects: [{ kind: 'morale', target: 'others', amount: -1 }] },
+        { text: '{subject} gelobt Besserung.', tone: 'neutral', effects: [] },
+      ] },
+      { id: 'ignorieren', label: 'Ignorieren', hint: 'die Profis rücken vom Trainer ab', lean: { dominance: -1, professionalism: -1 }, outcomes: [
+        { text: 'Keiner sagt etwas. Die Profis registrieren es.', tone: 'bad', effects: [{ kind: 'relation', between: 'team', amount: -0.5 }] },
+      ] },
+    ],
+    fallback: 'ermahnung',
+  },
+  // Nr. 31 Der Knoten ist geplatzt (still, gut)
+  {
+    id: 'zugKnoten', category: 'team', weight: 1, cooldown: 26, only: 'p12', source: 'lead', direction: 'good', display: 'noteFeed', public: true,
+    when: { winStreakAtLeast: 2 },
+    subjects: [{ anyOf: [{ trait: 'spaetzuender' }], ageAtMost: 27, by: { random: 'knoten' } }],
+    title: 'Der Knoten ist geplatzt', text: 'Knoten', options: [], fallback: '',
+    outcomes: [{ text: 'Der Knoten ist geplatzt: {subject} spielt die Saison seines Lebens.', tone: 'good', effects: [{ kind: 'morale', target: 'subject', amount: 5 }, { kind: 'form', target: 'subject', amount: 3 }] }],
+  },
+  // Nr. 32 Nachts erwischt (ersetzt „feiern“)
+  {
+    id: 'zugNachts', category: 'team', weight: 3, cooldown: 4, image: 'zufall-nachts-erwischt', only: 'p12', source: 'cabin', direction: 'bad', leak: 0.2,
+    when: { not: { rule: 'strafenkatalog' } },
+    subjects: [{ psyche: { key: 'professionalism', high: false }, double: ['partyloewe'], by: { weighted: 'nachts' } }],
+    title: 'Nachts erwischt',
+    text: { pick: [
+      '{subject} wurde um drei Uhr nachts in einer Bar gesehen – zwei Tage vor dem Spiel.',
+      { if: { winStreakAtLeast: 2 }, text: 'Nach dem Sieg hat {subject} die halbe Mannschaft mit in den Club genommen. Es wurde spät.' },
+      '{subject} feiert ausgelassen – ein Fan postet die Fotos.',
+    ] },
+    options: [
+      { id: 'strafe', label: 'Geldstrafe', hint: 'Disziplin – er ist beleidigt', lean: { dominance: 1, professionalism: 1 }, outcomes: [
+        { text: 'Die Strafe sitzt – das Team hat die Botschaft verstanden.', tone: 'mixed', effects: [{ kind: 'morale', target: 'subject', amount: -8 }, { kind: 'morale', target: 'others', amount: 1, traits: { stillerArbeiter: 2, perfektionist: 2 } }, { kind: 'money', amount: 3000, cat: 'admin' }] },
+      ] },
+      { id: 'gespraech', label: 'Unter vier Augen klären', hint: 'kein Ärger – es kann wieder passieren', lean: { agreeableness: 1 }, outcomes: [
+        { text: 'Ein ruhiges Gespräch. Er verspricht Besserung.', tone: 'neutral', effects: [{ kind: 'morale', target: 'subject', amount: 1 }] },
+      ] },
+      { id: 'sperre', label: 'Ein Spiel auf die Tribüne', hint: 'deutliches Signal – er fehlt', lean: { dominance: 1, agreeableness: -1 }, outcomes: [
+        { text: 'Ein Spiel Tribüne. Die Botschaft ist angekommen.', tone: 'mixed', effects: [{ kind: 'suspend', games: 1 }, { kind: 'morale', target: 'subject', amount: -10 }, { kind: 'relation', between: 'subjectCoach', amount: -8 }] },
+      ] },
+    ],
+    fallback: 'gespraech',
+  },
+  // Nr. 33 Größerer Verein lockt (ausgelöst über den Markt, b6)
+  {
+    id: 'zugKarrierist', category: 'team', weight: 1, cooldown: 26, only: 'p12', trigger: 'marketInterest', source: 'cabin', direction: 'bad', priority: 2,
+    title: 'Ein größerer Verein lockt',
+    text: '{subject} hat ein Angebot eines größeren Vereins für die nächste Saison. Er will wissen, wo er steht.',
+    options: [
+      { id: 'perspektive', label: 'Gespräch mit Perspektive', hint: 'gelingt bei guter Bindung', lean: { agreeableness: 1, sociability: 1 }, outcomes: [
+        { if: { coachRelationAtLeast: 15 }, text: '{subject} glaubt an seinen Weg hier.', tone: 'good', effects: [{ kind: 'bond', target: 'subject', amount: 8 }] },
+        { text: '{subject} hört höflich zu. Überzeugt ist er nicht.', tone: 'mixed', effects: [{ kind: 'bond', target: 'subject', amount: -3 }] },
+      ] },
+      { id: 'gehalt', label: 'Gehaltserhöhung anbieten', hint: 'kostet Geld – hält ihn eher', lean: { ambition: 1 }, outcomes: [
+        { text: 'Mehr Geld ab sofort. {subject} fühlt sich wertgeschätzt.', tone: 'mixed', effects: [{ kind: 'raise', target: 'subject', pct: 0.1 }, { kind: 'bond', target: 'subject', amount: 10 }] },
+      ] },
+      { id: 'freigabe', label: 'Freigabe: Vertrag auflösen', hint: 'er geht – günstiger als sonst', lean: { dominance: 1, agreeableness: -1 }, outcomes: [
+        { text: 'Der Verein gibt {subject} frei. Er verzichtet auf einen Teil der Abfindung.', tone: 'mixed', effects: [{ kind: 'release', share: 0.5 }] },
+      ] },
+      { id: 'ablehnen', label: 'Ablehnen', hint: 'er bleibt – unzufrieden', lean: { dominance: 1 }, outcomes: [
+        { text: '{subject} muss bleiben. Glücklich ist er nicht.', tone: 'bad', effects: [{ kind: 'morale', target: 'subject', amount: -8 }, { kind: 'bond', target: 'subject', amount: -8 }] },
+      ] },
+    ],
+    fallback: 'perspektive',
+  },
+  // Nr. 34 Berater pokert (ausgelöst über den Markt, b6)
+  {
+    id: 'zugBerater', category: 'team', weight: 1, cooldown: 26, only: 'p12', trigger: 'contractEnd', source: 'cabin', direction: 'bad',
+    title: 'Berater pokert',
+    text: 'Der Berater von {subject} meldet sich: Es gebe ein deutlich besseres Angebot. Ob das stimmt?',
+    options: [
+      { id: 'mitgehen', label: 'Mitgehen', hint: 'teuer – sicher', lean: { agreeableness: 1 }, outcomes: [
+        { text: 'Der Verein legt nach. {subject} bleibt – für mehr Geld.', tone: 'mixed', effects: [{ kind: 'raise', target: 'subject', pct: 0.12 }, { kind: 'bond', target: 'subject', amount: 6 }] },
+      ] },
+      { id: 'bluff', label: 'Bluff testen', hint: 'Risiko – vielleicht war es keiner', lean: { dominance: 1, composure: 1 }, outcomes: [
+        { if: { roll: 'bluff', below: 0.5 }, text: 'Es war ein Bluff. Der Berater rudert zurück.', tone: 'good', effects: [] },
+        { text: 'Kein Bluff: {subject} ist verärgert über die Hinhaltetaktik.', tone: 'bad', effects: [{ kind: 'bond', target: 'subject', amount: -12 }] },
+      ] },
+      { id: 'abwarten', label: 'Abwarten', hint: 'nichts entscheiden', lean: { dominance: -1 }, outcomes: [
+        { text: 'Man vertagt. {subject} bleibt unruhig.', tone: 'neutral', effects: [{ kind: 'bond', target: 'subject', amount: -3 }] },
+      ] },
+    ],
+    fallback: 'abwarten',
+  },
+  // Nr. 35 Will bleiben (still, gut)
+  {
+    id: 'zugVereinsmensch', category: 'team', weight: 2, cooldown: 26, only: 'p12', source: 'lead', direction: 'good', display: 'noteFeed', public: true,
+    when: { leadBelow: 0 },
+    subjects: [{ anyOf: [{ trait: 'vereinsmensch' }], by: { random: 'bleiben' } }],
+    title: 'Treue', text: 'Treue', options: [], fallback: '',
+    outcomes: [{ text: '{subject} sagt öffentlich: „Ich bleibe. Gerade jetzt.“', tone: 'good', effects: [{ kind: 'bond', target: 'subject', amount: 5 }, { kind: 'fans', amount: 3 }] }],
+  },
+  // Nr. 36 Heimweh
+  {
+    id: 'zugHeimweh', category: 'team', weight: 2, cooldown: 8, only: 'p12', source: 'cabin', direction: 'bad',
+    subjects: [{ anyOf: [{ trait: 'heimweh', moraleBelow: 55 }], isImport: true, newInClub: true, by: { weighted: 'heimweh' } }],
+    title: 'Heimweh',
+    text: { pick: ['{subject} vermisst seine Familie. Er wirkt abwesend.', '{subject} fragt, ob er über Weihnachten länger nach Hause darf.'] },
+    options: [
+      { id: 'familie', label: 'Familie einfliegen lassen', hint: 'kostet Geld – hilft', lean: { sociability: 1, agreeableness: 1 }, outcomes: [
+        { text: 'Die Familie kommt zu Besuch. {subject} strahlt.', tone: 'good', effects: [{ kind: 'money', amount: -4000, cat: 'admin' }, { kind: 'morale', target: 'subject', amount: 8 }, { kind: 'bond', target: 'subject', amount: 4 }] },
+      ] },
+      { id: 'zimmer', label: 'Landsmann als Zimmerpartner', hint: 'hilft, wenn es einen gibt', lean: { agreeableness: 1 }, outcomes: [
+        { text: 'Ein vertrautes Gesicht auf Auswärtsfahrten hilft {subject}.', tone: 'good', effects: [{ kind: 'morale', target: 'subject', amount: 4 }, { kind: 'relation', between: 'subjectTeam', amount: 1 }] },
+      ] },
+      { id: 'durchhalten', label: 'Durchhalten', hint: 'er leidet', lean: { dominance: 1 }, outcomes: [
+        { text: '{subject} beißt die Zähne zusammen. Die Freude ist weg.', tone: 'bad', effects: [{ kind: 'morale', target: 'subject', amount: -5 }, { kind: 'bond', target: 'subject', amount: -5 }] },
+      ] },
+    ],
+    fallback: 'zimmer',
+  },
+  // Nr. 37 Freudige Nachricht (ersetzt „nachwuchs“)
+  {
+    id: 'zugNachwuchs', category: 'team', weight: 2, cooldown: 10, image: 'zufall-nachwuchs', only: 'p12', source: 'cabin', direction: 'good',
+    subjects: [{ anyOf: [{ trait: 'familienmensch' }, { olderThan: 24 }], double: ['familienmensch'], by: { weighted: 'baby' } }],
+    title: 'Freudige Nachricht',
+    text: '{subject} ist Vater geworden! Er fragt, ob er ein paar Tage bei der Familie bleiben darf.',
+    options: [
+      { id: 'frei', label: 'Ein paar Tage frei geben', hint: 'großer Moralschub – er fehlt im Training', lean: { agreeableness: 1 }, outcomes: [
+        { if: { subjectTrait: ['familienmensch'] }, text: '{subject} ist dem Verein dankbar – das vergisst er nicht.', tone: 'good', effects: [{ kind: 'morale', target: 'subject', amount: 12 }, { kind: 'bond', target: 'subject', amount: 6 }, { kind: 'fitness', target: 'subject', amount: -3 }] },
+        { text: '{subject} genießt die Tage mit der Familie.', tone: 'good', effects: [{ kind: 'morale', target: 'subject', amount: 10 }, { kind: 'fitness', target: 'subject', amount: -3 }] },
+      ] },
+      { id: 'kurz', label: 'Nur einen Tag', hint: 'er ist dabei, aber etwas enttäuscht', lean: { dominance: 1, professionalism: 1 }, outcomes: [
+        { text: 'Ein Tag frei, dann zurück aufs Eis.', tone: 'mixed', effects: [{ kind: 'morale', target: 'subject', amount: 2 }] },
+      ] },
+    ],
+    fallback: 'frei',
+  },
+  // Nr. 38 Umzug der Familie
+  {
+    id: 'zugUmzug', category: 'team', weight: 1, cooldown: 26, only: 'p12', source: 'cabin', direction: 'open',
+    subjects: [{ anyOf: [{ trait: 'familienmensch' }], newInClub: true, by: { random: 'umzug' } }],
+    title: 'Umzug der Familie',
+    text: 'Die Familie von {subject} zieht nach. Er fragt, ob der Verein beim Umzug hilft.',
+    options: [
+      { id: 'helfen', label: 'Umzug unterstützen', hint: 'kostet Geld – Bindung wächst', lean: { agreeableness: 1 }, outcomes: [
+        { text: 'Der Verein organisiert den Umzug. {subject} fühlt sich angekommen.', tone: 'good', effects: [{ kind: 'money', amount: -5000, cat: 'admin' }, { kind: 'bond', target: 'subject', amount: 8 }, { kind: 'morale', target: 'subject', amount: 4 }] },
+      ] },
+      { id: 'eigene', label: 'Seine Sache', hint: 'kostet nichts – er ist enttäuscht', lean: { dominance: 1 }, outcomes: [
+        { text: '{subject} regelt es allein. Begeistert ist er nicht.', tone: 'mixed', effects: [{ kind: 'morale', target: 'subject', amount: -3 }, { kind: 'bond', target: 'subject', amount: -3 }] },
+      ] },
+    ],
+    fallback: 'helfen',
+  },
+  // Nr. 39 TV-Auftritt (still, gut)
+  {
+    id: 'zugTv', category: 'team', weight: 2, cooldown: 4, only: 'p12', source: 'lead', direction: 'good', display: 'feed', public: true,
+    when: { leadAbove: -30 },
+    subjects: [{ anyOf: [{ trait: 'medienliebling' }], by: { random: 'tv' } }],
+    title: 'TV-Auftritt', text: 'TV', options: [], fallback: '',
+    outcomes: [{ text: '{subject} ist zu Gast in der Sportsendung. Charmant, witzig – gute Werbung für den Verein.', tone: 'good', effects: [{ kind: 'fans', amount: 2 }, { kind: 'sponsors', amount: 1 }] }],
+  },
+  // Nr. 40 Medienliebling auf der Tribüne (still, Kehrseite)
+  {
+    id: 'zugTribuene', category: 'team', weight: 2, cooldown: 4, only: 'p12', source: 'lead', direction: 'bad', display: 'noteFeed', public: true,
+    subjects: [{ anyOf: [{ trait: 'medienliebling', benchOrFourthLine: true }], by: { random: 'tribuene' } }],
+    title: 'Warum spielt er nicht?', text: 'Tribüne', options: [], fallback: '',
+    outcomes: [{ text: 'Die Presse fragt: Warum sitzt {subject} auf der Tribüne? Die Fans wollen ihn sehen.', tone: 'bad', effects: [{ kind: 'fans', amount: -2 }, { kind: 'board', amount: -1 }] }],
+  },
+  // Nr. 41 Strafenkatalog (einmal je Saison)
+  {
+    id: 'zugStrafenkatalog', category: 'team', weight: 1, cooldown: 40, only: 'p12', source: 'neutral', direction: 'open',
+    when: { not: { rule: 'strafenkatalog' } },
+    subjects: [{ psyche: { key: 'professionalism', high: false }, by: { weighted: 'katalog' } }],
+    title: 'Strafenkatalog',
+    text: 'Der Co-Trainer schlägt einen Strafenkatalog vor: Unpünktlichkeit, Handy, Nachtleben – alles mit Preisschild.',
+    options: [
+      { id: 'einfuehren', label: 'Einführen', hint: 'weniger Disziplinlosigkeiten – Freigeister murren', lean: { dominance: 1, professionalism: 1 }, outcomes: [
+        { text: 'Der Katalog hängt in der Kabine. Die Profis finden es gut, die Lockeren weniger.', tone: 'mixed', effects: [{ kind: 'rule', id: 'strafenkatalog' }, { kind: 'morale', target: 'team', amount: -0.5, traits: { freigeist: 4, partyloewe: 4, stillerArbeiter: -2, perfektionist: -2 } }] },
+      ] },
+      { id: 'ablehnen', label: 'Ablehnen', hint: 'alles bleibt, wie es ist', lean: { agreeableness: 1, dominance: -1 }, outcomes: [
+        { text: 'Kein Katalog. Der Co-Trainer ist enttäuscht.', tone: 'neutral', effects: [] },
+      ] },
+    ],
+    fallback: 'einfuehren',
+  },
+  // Nr. 42 Talent verdient Eiszeit
+  {
+    id: 'zugTalent', category: 'team', weight: 2, cooldown: 8, only: 'p12', source: 'cabin', direction: 'open',
+    subjects: [{ anyOf: [{ skater: true, benchOrFourthLine: true }], ageAtMost: 21, by: { random: 'talent' } }],
+    title: 'Talent verdient Eiszeit',
+    text: 'Der Co-Trainer schwärmt von {subject}: „Der Junge braucht Spiele.“',
+    options: [
+      { id: 'zusagen', label: 'Mehr Eiszeit zusagen', hint: 'Versprechen – er blüht auf', lean: { agreeableness: 1 }, outcomes: [
+        { text: '{subject} bekommt seine Chance zugesagt.', tone: 'good', effects: [{ kind: 'promise' }, { kind: 'morale', target: 'subject', amount: 6 }] },
+      ] },
+      { id: 'noch', label: 'Noch nicht', hint: 'er wartet weiter', lean: { dominance: 1 }, outcomes: [
+        { text: '{subject} muss sich gedulden.', tone: 'neutral', effects: [{ kind: 'morale', target: 'subject', amount: -2 }] },
+      ] },
+    ],
+    fallback: 'zusagen',
+  },
+  // Nr. 43 Tüftler will umstellen (Vorschlag – umstellen tut der Manager selbst)
+  {
+    id: 'zugTueftler', category: 'team', weight: 2, cooldown: 6, only: 'p12', source: 'neutral', direction: 'open',
+    when: { losingStreakAtLeast: 3 },
+    title: 'Neue Taktik?',
+    text: 'Der Co-Trainer hat nach den Niederlagen die Nacht durchgearbeitet und will dir einen neuen Ansatz vorstellen.',
+    options: [
+      { id: 'anhoeren', label: 'Anhören', hint: 'der Vorschlag kommt als Hinweis – umstellen tust du selbst', lean: { adaptability: 1 }, outcomes: [
+        { text: 'Sein Vorschlag: mehr Forecheck, kürzere Wechsel. Die Taktik stellst du in der Aufstellung um.', tone: 'neutral', effects: [] },
+      ] },
+      { id: 'ablehnen', label: 'Ablehnen', hint: 'er ist gekränkt', lean: { adaptability: -1, dominance: 1 }, outcomes: [
+        { text: 'Kein Interesse. Der Co-Trainer ist gekränkt.', tone: 'neutral', effects: [] },
+      ] },
+    ],
+    fallback: 'anhoeren',
+  },
+  // Nr. 44 Straftraining (ausgelöst: hohe Niederlage)
+  {
+    id: 'zugStraftraining', category: 'team', weight: 1, cooldown: 3, only: 'p12', trigger: 'highLoss', source: 'cabin', direction: 'open',
+    title: 'Straftraining?',
+    text: 'Nach der Klatsche will der Co-Trainer ein Straftraining ansetzen.',
+    options: [
+      { id: 'durchziehen', label: 'Durchziehen', hint: 'Fitness und Moral leiden – Kampfgeist wächst', lean: { dominance: 1, professionalism: 1 }, outcomes: [
+        { text: 'Eineinhalb Stunden Sprints ohne Puck. Danach redet keiner mehr.', tone: 'mixed', effects: [{ kind: 'fitness', target: 'team', amount: -4 }, { kind: 'morale', target: 'team', amount: -2, traits: { kaempfer: -1, stillerArbeiter: -1 } }] },
+      ] },
+      { id: 'absagen', label: 'Absagen', hint: 'die Mannschaft ist erleichtert', lean: { agreeableness: 1 }, outcomes: [
+        { text: 'Kein Straftraining. Die Mannschaft atmet auf.', tone: 'neutral', effects: [{ kind: 'morale', target: 'team', amount: 1 }] },
+      ] },
+    ],
+    fallback: 'absagen',
+  },
+  // Nr. 45 Neuer Besen (ausgelöst bei Trainerwechsel, b5)
+  {
+    id: 'zugNeuerBesen', category: 'team', weight: 1, cooldown: 20, only: 'p12', trigger: 'coachChange', source: 'cabin', direction: 'open', display: 'note', public: true,
+    title: 'Neuer Besen', text: 'Besen', options: [], fallback: '',
+    outcomes: [{ text: 'Der neue Trainer setzt auf alle – die Bank schöpft Hoffnung, manche Stars sind skeptisch.', tone: 'mixed', effects: [{ kind: 'morale', target: 'team', amount: 2 }] }],
+  },
+];

@@ -45,7 +45,8 @@ describe('Events', () => {
     const club = w.clubs.find((c) => c.id === me)!;
     const randoms = club.events.done.filter((d) => core.RANDOM_EVENTS.some((r) => r.id === d.id));
     expect(randoms.length).toBeGreaterThanOrEqual(4);
-    expect(randoms.length).toBeLessThanOrEqual(40);
+    // inkl. stiller und ausgelöster Anlässe (Geburtstage, Spiele …)
+    expect(randoms.length).toBeLessThanOrEqual(90);
     // Drossel: zwischen zwei Popups mindestens LAGE.POPUP_GAP Tage
     const pops = randoms.filter((d) => d.popup).map((d) => d.date);
     for (let i = 1; i < pops.length; i++) expect(core.daysBetween(pops[i - 1], pops[i])).toBeGreaterThanOrEqual(core.CONFIG.LAGE.POPUP_GAP);
