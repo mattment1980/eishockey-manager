@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-13). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-26, K-20, I-52, B-22, A-50, O-52, T-13.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-26, K-20, I-53, B-22, A-50, O-52, T-13.
 
 ## Releases
 
@@ -40,6 +40,7 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
     - **A-16** Oberfläche für Taktik je Sturmreihe (Matchplan.lineTactics: Angriffs- und Abwehrform je Reihe) und Anzeige des Spielertyps im Kader/Profil · M · B? ⏸ Matthias — Entwurf mit Matthias (Aufstellung: Auswahl je Reihe, nur beherrschte Taktiken); Engine liest das Feld schon *(Claude)*
     - **A-17** K-08 Rest: KI-Trainer wählt Taktik je Sturmreihe nach Spielertypen (Prototyp LINE_TAC auto) und Training mit Über-/Unterzahl-Lerngruppen · M · B? — nach dem Deploy von K-08 mit A-16 (Oberfläche Taktik je Reihe) planen; Engine liest lineTactics schon *(Claude)*
     - **I-46** Taktische Optionen rund um die Müdigkeit im Spiel (Tank je Spieler, P-22): bei niedriger Fitness das Spiel langsam machen; Spiel verzögern (mit Risiko einer Strafe); Auszeit als Erholung für die Reihe auf dem Eis; höherer Verbrauch durch hohes Tempo und aggressives Forechecking · M? · B? ⏸ P-22 — mit K-03 konzipieren, sobald der Tank aus P-22 steht (Verbrauch auf dem Eis, Erholung auf der Bank); Gegengewicht zu den dominanten Taktiken aus O-43 prüfen *(Matthias)*
+    - **I-52** Verlängerungsstil als echte Taktik-Option (vorsichtig / normal / offensiv): Taktikfeld im Datenformat und in der Oberfläche, KI wählt nach Lage; ersetzt die gestrichenen K08.OT_STYLE-Werte · M · C — Idee aus T-12 B4 (Matthias 13.12.2026); bei Bedarf konzipieren, dann in Phase 4 der Prüfung mit messen *(Matthias)*
   - **K-16** KI-Trainer: Taktikwahl passend zum Kader (Spielertypen, Beherrschung, Gegner) – dritte Engine der KI bekommt Tiefe; zusammen mit K-03 Taktik-Oberfläche und I-39 weitere Leitlinien · M · A? ⏸ P-09 — nach P-09 konzipieren (Matthias 08.12.2026, K-14 E28); in P-09 bleibt der Trainer wie heute, nur Eiszeit für Junge nach Leitlinie Zeithorizont; Messung über Engine-Läufe *(Claude)*
     - **I-39** Weitere Leitlinien der KI für die sportliche Planung: Spielertyp und Taktik-Passung, Ausländerstrategie, Eigengewächs-Quote, Staff-Schwerpunkt · M · C — Erweiterung für später (Matthias 08.12.2026), erst nach der ersten Eichung der vier Leitlinien aus K-14; zusammen mit K-16 (KI-Trainer) und K-03 planen *(Matthias)*
     - **I-47** KI-Trainer verteilt die Eiszeit nach Tankstand und Zustand (Vorausschau auf den Spielverlauf), statt nur zum Zeitpunkt der Aufstellung optimal aufzustellen · M · C ⏸ P-22 — mit K-16 konzipieren; setzt den Tank aus P-22 voraus *(Matthias)*
