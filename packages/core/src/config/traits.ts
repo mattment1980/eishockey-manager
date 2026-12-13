@@ -90,6 +90,8 @@ export const TRAITS = {
   BUFFER: 10,
   /** Ausprägung (0–100) beim Erreichen der Schwelle und je Skalenpunkt darüber; ab 50 gilt ein Zug als aktiv (`hasTrait`) */
   STRENGTH_AT: 60, STRENGTH_PER_POINT: 1,
+  /** Höchstzahl sichtbarer Züge je Person: die am stärksten ausgeprägten bleiben (Matthias 13.12.2026, sonst sammeln extreme Charaktere fünf und mehr); 2–5 */
+  MAX_VISIBLE: 3,
 };
 
 /**
@@ -97,11 +99,11 @@ export const TRAITS = {
  * (erzeugte Welten, keine Spielsimulation). Nach jeder Änderung an Gewichten, Zielen oder der Erzeugung (`PSYCHE`) neu eichen.
  */
 export const TRAIT_THRESHOLD: Record<TraitId, number> = {
-  leader: 24.8, mentor: 21.3, teamplayer: 30.5, freigeist: 25, hitzkopf: 29.7, diva: 23, egoist: 32.7, stillerArbeiter: 27.3,
-  kabinenclown: 35.3, perfektionist: 33, bigGame: 33.7, nervenbuendel: 37, kaempfer: 29, schoenwetter: 33, heimstark: 34,
-  intrigant: 27.4, seeleDerMannschaft: 36, lautsprecher: 26.3, einzelgaenger: 35.7, psycho: 25.8, eiskalt: 41, provokateur: 32,
-  opferbereit: 30.7, trainingsweltmeister: 34.5, schlendrian: 33, spaetzuender: 20, musterschueler: 20.3, athlet: 38.7,
-  partyloewe: 25.3, karrierist: 33, vereinsmensch: 23, soeldner: 27.3, heimweh: 41, weltenbummler: 49, familienmensch: 23.7,
-  medienliebling: 30.5, disziplinfanatiker: 30.3, spielerversteher: 20.7, motivator: 22, ausbilder: 24.3, taktikfuchs: 21.5,
-  schleifer: 24.3, pressefuchs: 30.3, feuerwehrmann: 37.7, alterHaudegen: 33, menschenkenner: 21.5,
+  leader: 23.8, mentor: 20, teamplayer: 29, freigeist: 24.5, hitzkopf: 27.3, diva: 21.3, egoist: 32, stillerArbeiter: 26.3,
+  kabinenclown: 32.7, perfektionist: 31.3, bigGame: 32.3, nervenbuendel: 36, kaempfer: 27.7, schoenwetter: 32.5, heimstark: 31,
+  intrigant: 24.6, seeleDerMannschaft: 32.7, lautsprecher: 24.7, einzelgaenger: 35, psycho: 24.3, eiskalt: 40, provokateur: 30,
+  opferbereit: 28.3, trainingsweltmeister: 33, schlendrian: 32.7, spaetzuender: 19.5, musterschueler: 19.3, athlet: 36.7,
+  partyloewe: 23.5, karrierist: 31.3, vereinsmensch: 20.8, soeldner: 25, heimweh: 41, weltenbummler: 48, familienmensch: 21.7,
+  medienliebling: 28, disziplinfanatiker: 30, spielerversteher: 20.3, motivator: 21.3, ausbilder: 23.7, taktikfuchs: 20.5,
+  schleifer: 24.7, pressefuchs: 29, feuerwehrmann: 37, alterHaudegen: 31.5, menschenkenner: 21,
 };

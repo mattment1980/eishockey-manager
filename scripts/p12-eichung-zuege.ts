@@ -21,18 +21,39 @@ for (let i = 0; i < worlds; i++) {
   for (const s of w.staff) staff.push({ p: s.psyche, age: ageOn(s.birthDate, w.date), role: s.role });
 }
 
+// Schwellen in Runden: Ausschlüsse und die Obergrenze sichtbarer Züge nehmen Züge weg, daher wird das Ziel je Runde
+// um den Fehlbetrag der Vorrunde angehoben (effektives Ziel), bis der Ist-Anteil passt.
 const found: Partial<Record<TraitId, number>> = {};
 const warn: string[] = [];
-for (const id of TRAIT_IDS) {
-  const r = TRAIT_RULES[id];
-  const ageOk = (a: number) => (r.minAge === undefined || a >= r.minAge) && (r.maxAge === undefined || a <= r.maxAge);
-  const pool = r.kind === 'player' ? players : staff.filter((s) => !r.roles || r.roles.includes(s.role));
-  const scores = pool.filter((x) => ageOk(x.age)).map((x) => traitScore(x.p, id)).sort((a, b) => b - a);
-  const n = Math.round(r.target * pool.length);
-  if (n > scores.length) warn.push(`${id}: Ziel ${n} größer als die ${scores.length} Personen im erlaubten Alter`);
-  found[id] = Math.round((scores[Math.max(0, Math.min(scores.length - 1, n - 1))] ?? 0) * 10) / 10;
+const eff = Object.fromEntries(TRAIT_IDS.map((id) => [id, TRAIT_RULES[id].target])) as Record<TraitId, number>;
+const poolOf = (id: TraitId) => { const r = TRAIT_RULES[id]; return r.kind === 'player' ? players : staff.filter((s) => !r.roles || r.roles.includes(s.role)); };
+function thresholds() {
+  for (const id of TRAIT_IDS) {
+    const r = TRAIT_RULES[id];
+    const ageOk = (a: number) => (r.minAge === undefined || a >= r.minAge) && (r.maxAge === undefined || a <= r.maxAge);
+    const pool = poolOf(id);
+    const scores = pool.filter((x) => ageOk(x.age)).map((x) => traitScore(x.p, id)).sort((a, b) => b - a);
+    const n = Math.round(eff[id] * pool.length);
+    if (n > scores.length && !warn.some((w) => w.startsWith(id))) warn.push(`${id}: Ziel ${n} größer als die ${scores.length} Personen im erlaubten Alter`);
+    found[id] = Math.round((scores[Math.max(0, Math.min(scores.length - 1, n - 1))] ?? 0) * 10) / 10;
+  }
+  Object.assign(TRAIT_THRESHOLD, found);
 }
-Object.assign(TRAIT_THRESHOLD, found);
+function actual(): Map<TraitId, number> {
+  const c = new Map<TraitId, number>();
+  for (const x of players) for (const z of initialTraits(x.p, x.age, { kind: 'player' }, [])) c.set(z.id, (c.get(z.id) ?? 0) + 1);
+  for (const x of staff) for (const z of initialTraits(x.p, x.age, { kind: 'staff', role: x.role }, [])) c.set(z.id, (c.get(z.id) ?? 0) + 1);
+  return c;
+}
+for (let round = 0; round < 8; round++) {
+  thresholds();
+  const c = actual();
+  for (const id of TRAIT_IDS) {
+    const ist = (c.get(id) ?? 0) / poolOf(id).length;
+    if (ist > 0) eff[id] = Math.min(0.5, eff[id] * (TRAIT_RULES[id].target / ist));
+  }
+}
+thresholds();
 
 // tatsächliche Verteilung mit Ausschlüssen (Weltaufbau)
 const count = new Map<TraitId, number>();

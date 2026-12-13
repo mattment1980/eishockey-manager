@@ -25,7 +25,8 @@ export function traitFits(id: TraitId, who: TraitHolder): boolean {
 
 /**
  * Züge einer Person aus ihren Grundeigenschaften: ein Zug entsteht ab der Schwelle (und nur im erlaubten Alter),
- * ein vorhandener bleibt bis Schwelle − Puffer (R8). Ausprägung nach dem Abstand zur Schwelle. Danach die festen Ausschlüsse.
+ * ein vorhandener bleibt bis Schwelle − Puffer (R8). Ausprägung nach dem Abstand zur Schwelle. Danach die festen Ausschlüsse
+ * und die Obergrenze sichtbarer Züge (die stärksten bleiben).
  */
 export function deriveTraits(psyche: Psyche, age: number, who: TraitHolder, current: Trait[] = []): Trait[] {
   const margin = new Map<TraitId, number>();
@@ -42,7 +43,9 @@ export function deriveTraits(psyche: Psyche, age: number, who: TraitHolder, curr
     const keep = x.keep ?? (margin.get(x.a)! >= margin.get(x.b)! ? x.a : x.b);
     margin.delete(keep === x.a ? x.b : x.a);
   }
-  return [...margin].map(([id, m]) => ({ id, strength: Math.round(clamp(TRAITS.STRENGTH_AT + m * TRAITS.STRENGTH_PER_POINT, 50, 100)) }));
+  // höchstens MAX_VISIBLE Züge: die mit dem größten Abstand über der Schwelle (bei Gleichstand Reihenfolge der Zugliste)
+  const kept = [...margin].sort((x, y) => y[1] - x[1]).slice(0, TRAITS.MAX_VISIBLE);
+  return kept.sort((x, y) => TRAIT_IDS.indexOf(x[0]) - TRAIT_IDS.indexOf(y[0])).map(([id, m]) => ({ id, strength: Math.round(clamp(TRAITS.STRENGTH_AT + m * TRAITS.STRENGTH_PER_POINT, 50, 100)) }));
 }
 
 /** Züge einer neu erzeugten Person (Weltaufbau, Nachwuchs, Markt). Schalter aus: die bisherigen Zufallszüge (`legacy`) */
