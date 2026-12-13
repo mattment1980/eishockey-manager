@@ -174,6 +174,16 @@ Zuordnung (Summe 539): Phase 2 **213** · Phase 3 **7** · Phase 4 **50** · Pha
 7. **Bricht (klein, nur außerhalb jedes sinnvollen Werts):** `K08.QUIET` = 0 teilt durch null (erwartete Gegentore in der Statistik NaN, Ergebnis richtig); `K08.TSCALE` ≤ 0 lässt die Uhr stehen (Spiel endet nie). Sonst in 4,1 Mio. Spielen kein Absturz, kein Hänger, kein Spiel ohne Sieger.
 8. **Deckel:** 35 Stellschrauben laufen in der Leiter in ein Plateau; überwiegend natürliche Sättigung (Wahrscheinlichkeit bei 0 oder 100 %). Die Zuordnung zu festen Grenzen im Code (O-50) folgt im Abschlussbericht.
 
+**Block 2 – Tabelleneinträge** (Laptop 13.12.2026 20:42–23:41, 2.104 Varianten, 153 Einträge der Tabellen `K08_W`, `K08_SCENES`, `K08_SHOT_W`, `K08_ROLE_W`, `K08_PEN_KINDS`, `K08.T_SCENE`, `K08.SO_GOALIE_W`; 4,2 Mio. Spiele; Daten `phase-2/block2.jsonl.gz`, Einstufung `phase-2/block2-einstufung.json`):
+
+1. **Keiner bricht.** Kein Absturz, kein Hänger, kein NaN, kein Spiel ohne Sieger – auch nicht bei ×100, 0 oder −Wert.
+2. **Hebel sind die Szenen, nicht die Gewichte.** Die Punkte je Szene (`K08_SCENES.*.3`) und die Szenendauer (`K08.T_SCENE.*`) bewegen das Torniveau (bis +15 Tore bei ×100) und die Siegchance (bis −11 Punkte); heikel bei ±10 %: `K08.T_SCENE.ecke`, `K08.T_SCENE.slotpass`, `K08_SCENES.slotpass.3`. Im Einstellbereich ±25 % bleibt jeder Eintrag unter 2,3 Punkten Siegchance.
+3. **Die Gewichte der Spielwerte im Duell wirken einzeln kaum** (`K08_W` 17 schwach / 15 ohne Wirkung von 37, `K08_SCENES`-Gewichte 26 schwach / 9 ohne Wirkung, `K08_SHOT_W`, `K08_ROLE_W` überwiegend schwach). Grund: Ein Gewicht ändert beide Mannschaften gleich, und die Spielwerte eines Spielers hängen eng zusammen. Was das für Spielertypen bedeutet (lohnt ein Spezialist?), misst Phase 3 – die Siegchance zwischen ganzen Mannschaften kann es nicht zeigen.
+4. **Ohne Wirkung wie erwartet:** Arten der Strafen (`K08_PEN_KINDS`, 31 von 43) – nur Statistik und Kommentar; die Gewichte für Verlängerung und Penaltyschießen (`K08_W.OT`, `OT_D`, `SO`, `SO_GOALIE_W`) – im Mittel aller Spiele unsichtbar, Block 3 misst sie in den Spielen mit Verlängerung.
+5. **Einstufung (vorläufig):** 7 Hebel, 3 heikel, 12 normal, 71 schwach, 63 ohne messbare Wirkung, 18 mit Plateau, 0 bricht.
+
+**Block 3** läuft seit 13.12.2026 23:46 (Laptop, 637 Varianten, ≈ 4 Mio. Spiele, Zeitgrenze 400 min): A Bestätigung mit neuen Startwerten und doppelter Spielzahl (28 Hebel/heikel, Schichtwechsel), B Verlängerung und Penaltyschießen gezielt, C `K08_COVER` als Zuordnung und Heimvorteil 0, D doppelter Weg `HOME_K` × Heimvorteil, E Gegenprobe Liga 3 und Saisonstart, F Wechselwirkungen der 15 stärksten Stellschrauben (je ±25 %). Werkzeug: Branch `engine-vollpruefung` `beab625`, `check:full --umbau` Fingerabdruck gleich.
+
 **Werkzeugfehler (keine Befunde, Nachholen in Block 3):** `K08_COVER` wurde als Zahl statt als Zuordnung geprüft (ungültige Platznummern); Heimvorteil 0 wurde als „nicht gesetzt“ gelesen.
 
 ---
