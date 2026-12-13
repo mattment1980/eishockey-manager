@@ -78,7 +78,7 @@ Jeder Schritt endet mit grünen Bereichstests und kurzer Rückmeldung an Matthia
 - **Bester Freund:** Beziehungswert > 12 Monate über Schwelle → festes, gegenseitiges Attribut (höchstens einer je Spieler), bleibt nach Wechsel.
 - **Sichtbarkeit eigener Spieler:** Stufe 1–5, +1 je halbes Jahr Zugehörigkeit (Zählung ab Jugend), Psychologe beschleunigt (alles nach einem Jahr); Startstufe nach Scouting-Stand. Fremde Spieler über das vorhandene Scouting (auffällige Züge zuerst), Gutachten des Psychologen. **Beziehungsgeflecht** sichtbar je nach Beziehung des Trainers zu den Spielern, Psychologe verstärkt.
 
-**Abnahme 12a:** Bereichstests grün; Architekturtest grün; Schalter aus → `pnpm check:full --umbau` mit gleichem Fingerabdruck; Rauchtest: eine Welt erzeugen, Häufigkeit der Züge, Verteilung der Grundeigenschaften und eine Saison Beziehungen/Moral grob plausibel (kurz, ohne großen Lauf).
+**Stand 13.12.2026: 12a gebaut** (a1–a8, Zweig `p12-ruhe-im-verein`; Doku: `p12-inventur-a48.md`, `p12-zugkatalog.md`, `p12-charaktermatrix.md`, `p12-moral-entwurf.md`; Abnahme: Schalter aus = Fingerabdruck gleich, alle Tests grün, Rauchtests Züge/Beziehungen/Moral). **Abnahme 12a:** Bereichstests grün; Architekturtest grün; Schalter aus → `pnpm check:full --umbau` mit gleichem Fingerabdruck; Rauchtest: eine Welt erzeugen, Häufigkeit der Züge, Verteilung der Grundeigenschaften und eine Saison Beziehungen/Moral grob plausibel (kurz, ohne großen Lauf).
 
 ### Lieferung 12b – Lagebild und Anlässe (L)
 
@@ -129,7 +129,6 @@ Wirkungen der Züge, die erst mit späteren Schritten gebaut werden (Einzelheite
 - Einzelgespräche: höchstens 3 je Spieler und Saison oder 3 insgesamt (Matthias vor b5).
 - Alle Zahlen (Schwellen, Gewichte, Matrix, Tempo, Treiber, Stöße, Häufigkeiten, Prämienhöhe, Umfeldspanne) als Startwerte; eingestellt in der vollen Kalibrierung.
 - Form: in P-22 gelöst (Form gegen Erwartung, `training/expectation.ts`). Für R23 die vorhandene Erwartung nutzen; die Führungslage misst sich am Saisonziel (K-14). Braucht der Kreis über die Form mehr als eine Stellschraube: Matthias fragen.
-- **Abschluss nach 12c – Grafik- und Symbolpaket (A-50, Matthias 13.12.2026):** Liste aller neuen Stellen ohne Bild oder Symbol (Events/Anlässe, Grundeigenschaften, Charakterzüge, Beziehungsarten, Lagebild) an Matthias, dazu die Symbole für Form, Moral und Fitness im TV-Look statt der Emojis aus P-22; Teil von P-12 und von R1 (Prio A); Umfang mit ihm festlegen, dann Prompt-Dokument für die Bilder.
 - Zwischenurteil T-12 zu Moral und Charakterzügen: vor a7 lesen, Befunde mit Matthias einarbeiten.
 - Zielwerte T-07 (R21, dazu R23: Euphorie-Phasen kommen vor, halten aber selten eine ganze Saison) nach `packages/data/src/lab/analyse.ts` eintragen, gemessen wird erst in der Kalibrierung.
 
