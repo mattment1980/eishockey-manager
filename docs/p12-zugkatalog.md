@@ -25,7 +25,7 @@ Kürzel: **Pro** Professionalität · **Anp** Anpassung · **Ges** Geselligkeit 
 | Diva (b) | Ego ↑↑, Ges ↑, Ner ↓ | 4 % | zieht Fans und Medien: kleiner Plus bei Fanstimmung und Trikotverkauf | öffentliche Kritik an Trainer oder Rolle, Diva-Interviews |
 | Hitzkopf (b) | Sel ↓↓, Ner ↓ | 3 % | mehr Strafen (`K08.HOTHEAD`) | Ausraster, Schlägerei, Sperre |
 | Kabinenclown (b) | Ges ↑↑, Pro ↓ | 2 % | negative Stöße im Kader klingen schneller ab | Streiche (gut oder daneben) |
-| Freigeist (b) | Anp ↑↑, Pro ↓, Sel ↓ | 3 % | kreative Szenen (`kreisen`, `quer`) + ⁰ | eckt bei strengen Trainern an |
+| Freigeist (b) | Anp ↑↑, Pro ↓, Sel ↓ | 3 % | **a4b (Matthias 13.12.2026):** kreative Szenen (Kreisen, Querpass, Slotpass) + `K08.TB_FREI` (Ziel 8), in den übrigen Szenen − `TB_FREI_RISK` (Ziel 3; mehr Scheibenverluste) ⁰ | eckt bei strengen Trainern an |
 | Stiller Arbeiter (b) | Pro ↑, Ges ↓, Ego ↓ | 3 % | Form schwankt weniger | selten Thema, „Arbeiter des Monats“ |
 | Perfektionist (b) | Pro ↑↑, Ehr ↑, Sel ↑ | 3 % | Entwicklung × 1,1 (`DEV.PERFEKTIONIST`) | Sonderschichten, hadert nach Fehlern |
 | Intrigant **neu** | Ego ↑, Ver ↓↓, Ges ↑, Füh ↑ | 2 % | belastet Beziehungen Dritter (Treiber, R7) | Grüppchenbildung, Stimmung gegen Trainer (stiller Anlass) |
@@ -51,13 +51,13 @@ Kürzel: **Pro** Professionalität · **Anp** Anpassung · **Ges** Geselligkeit 
 
 | Zug | Herleitung | Ziel | Fester Bonus/Malus | Events |
 |---|---|---|---|---|
-| Trainingsweltmeister **neu** ⁰ | Pro ↑, Ner ↓ | 2 % | verträgt harte Trainingswochen besser, Form im Spiel schwankt stärker | glänzt im Training, enttäuscht am Spieltag |
-| Schlendrian **neu** | Pro ↓↓, Ehr ↓ | 3 % | Entwicklung −, Abbau im Alter früher (`DEV.PRO_DECLINE_*`) | zu spät zum Training |
-| Spätzünder **neu** | For ↑, Ehr ↑ · entsteht bis 23 J. | 2 % | Wachstum bei Technik/Mental hält länger an (`DEV.GROWTH_AGE` verschoben) | „Der Knoten ist geplatzt“ |
-| Musterschüler **neu** | Anp ↑, For ↑, Pro ↑ | 2 % | lernt Taktik und neue Reihen schneller (Eingespieltheit) | – |
-| Athlet **neu** | Pro ↑↑, Sel ↑ | 3 % | körperlicher Abbau später, Fitness erholt sich schneller (jetzt, Matthias 13.12.) | – |
-| Partylöwe **neu** | Ges ↑↑, Sel ↓, Pro ↓ | 3 % | Fitness-Abzug nach freien Tagen (jetzt, Matthias 13.12.) | Feiern nach dem Spiel, Ärger mit dem Trainer (heute Freigeist/Hitzkopf in `zufall.ts`) |
-| Karrierist **neu** | Ehr ↑↑, Ego ↑ | 3 % | Antrieb im Sommer + | Wechselwunsch bei Angebot eines größeren Vereins |
+| Trainingsweltmeister **neu** ⁰ | Pro ↑, Ner ↓ | 2 % | **a4b (Matthias 13.12.2026):** verträgt harte Wochen besser (Belastung × `TRAIT_FX…TOLERANCE` 0,85), Trainingsanteil der Entwicklung × 1,05, Form schwankt nach Spielen stärker (× 1,5) – wirkt mit Startwerten | glänzt im Training, enttäuscht am Spieltag |
+| Schlendrian **neu** | Pro ↓↓, Ehr ↓ | 3 % | **a4b (Matthias 13.12.2026):** Entwicklung × 0,9, körperlicher Abbau 2 Jahre früher – wirkt mit Startwerten | zu spät zum Training |
+| Spätzünder **neu** | For ↑, Ehr ↑ · entsteht bis 23 J. | 2 % | **a4b (Matthias 13.12.2026):** Technik und Mental wachsen 2 Jahre länger; ab 22 Sprungchance × 2,5 („Spätzünder – der Knoten ist geplatzt“ im Entwicklungsbericht) – wirkt mit Startwerten | „Der Knoten ist geplatzt“ |
+| Musterschüler **neu** | Anp ↑, For ↑, Pro ↑ | 2 % | **a4b (Matthias 13.12.2026):** Taktik-Lerntempo des Vereins + 0,003 je Musterschüler im Kader, Chemie seiner Paare wächst × 1,3 – wirkt mit Startwerten | – |
+| Athlet **neu** | Pro ↑↑, Sel ↑ | 3 % | **a4b (Matthias 13.12.2026):** Fitness erholt sich × 1,15, körperlicher Abbau 2 Jahre später (31 statt 29) – wirkt sofort | – |
+| Partylöwe **neu** | Ges ↑↑, Sel ↓, Pro ↓ | 3 % | **a4b (Matthias 13.12.2026):** am 2. spielfreien Tag in Folge einmal Fitness −3, eigene Moral +2 – wirkt sofort | Feiern nach dem Spiel, Ärger mit dem Trainer (heute Freigeist/Hitzkopf in `zufall.ts`) |
+| Karrierist **neu** | Ehr ↑↑, Ego ↑ | 3 % | **a4b (Matthias 13.12.2026):** Sommer-Antrieb × 1,05; Angebot eines größeren Vereins + 0,25 je Liga höher und + 0,15 × sportlichen Vorsprung, Treue zum eigenen Verein halbiert – wirkt mit Startwerten | Wechselwunsch bei Angebot eines größeren Vereins |
 
 ## 4 Karriere und Verein (6)
 
