@@ -40,3 +40,16 @@ Paar mit Abneigung (gewichtet nach Tiefe). Weiß der Trainer nichts, läuft der 
 | Laufen lassen | beide viel Selbstbeherrschung | kostet nichts, erledigt sich manchmal | schwelt: Beziehung sinkt deutlich, nächster Anlass wahrscheinlicher | wenig Führungswille |
 
 Textbeispiele: „{subject} und {subject2} sind im Training aneinandergeraten – ein hartes Foul, ein Wort zu viel.“ · „Im Mannschaftsbus fliegen die Fetzen: {subject} und {subject2} streiten über die Musik, und es geht längst nicht mehr um Musik.“ · „{subject} hat {subject2} in der Kabine vor allen angeblafft. Seitdem herrscht Funkstille.“
+
+### 2 Handgreiflichkeit – freigegeben
+
+Paar in Feindschaft; Angreifer = geringere Selbstbeherrschung. Vorrang vor anderen Popups. Sickert eher durch als ein Streit (Lautsprecher/Intrigant erhöhen) → öffentlich mit Posts, Presse, Fans, Vorstand. Paar-Beziehung sinkt in jedem Fall zuerst; Zuschauer flüchtiger Moralstoß (Nervenschwache stärker). Suspendierung über die vorhandene Sperre, später b5-Mechanik ohne Änderung am Eintrag. **Bild neu:** Rangelei in der Kabine (12c).
+
+| Antwort | gelingt eher, wenn … | Upside | Downside | Neigung |
+|---|---|---|---|---|
+| Angreifer suspendieren (1–2 Spiele) | sicher | klare Linie, Opfer und Pflichtbewusste hinter dem Trainer, bei Durchsickern Lob von Presse/Vorstand | Angreifer fehlt, Beziehung zum Trainer stark −, bei hohem Ego Groll (Folgeanlass) | Führungswille, Professionalität |
+| Beide suspendieren | sicher | niemand benachteiligt, Härte | zwei fehlen, Opfer fühlt sich ungerecht behandelt (Beziehung zum Trainer −) | Führungswille, wenig Verträglichkeit |
+| Mannschaftsrat entscheiden lassen | Kapitän zu beiden gut, Kabine nicht gespalten | Team regelt selbst, Kabinenstimmung +, Paar kann sich fangen | bei gespaltener Kabine vertiefen sich die Lager, Kapitän verliert bei einem | Verträglichkeit, Geselligkeit |
+| Intern halten | nichts sickert durch | keine Ausfälle, kein Aufsehen | Feindschaft bleibt; sickert es durch, trifft es Führungslage und Fans doppelt („Vertuschung“) | wenig Professionalität, wenig Führungswille |
+
+Textbeispiele: „In der Kabine sind {subject} und {subject2} aufeinander losgegangen. Teamkollegen mussten sie trennen.“ · „Nach dem Training eskaliert es in der Dusche: {subject} schubst {subject2} gegen die Wand.“ · „Auf dem Parkplatz an der Halle geraten {subject} und {subject2} aneinander – ein Fan filmt mit.“ (sickert sofort durch)
