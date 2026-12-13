@@ -74,3 +74,16 @@ Spieler ohne eine Beziehung ab „versteht sich gut“; gewichtet nach Lage (ger
 ### 5 Sticheleien – freigegeben (still)
 
 Paar mit Abneigung, gewichtet nach Tiefe; kleiner Bruder des Streits, häufiger. Folge: Paar-Beziehung leicht − (nachhaltig, klein) – Wiederholung führt ohne eigene Regel zu Streit und Handgreiflichkeit. Meldung nur mit Wissen des Trainers („Zwischen {subject} und {subject2} fliegen Sprüche hin und her.“); kein Durchsickern, kein Bild.
+
+### 6 Schuldzuweisung – freigegeben
+
+Nach Niederlagenserie (Start ≥ 3). Ankläger gewichtet nach hohem Ego, wenig Verträglichkeit; Beschuldigter gewichtet nach schlechtester Beziehung zum Ankläger, bevorzugt wer im letzten Spiel schlecht aussah (Torhüter mit vielen Gegentoren, Verteidiger mit schlechtem Plus/Minus). Meist in der Kabine; mit Lautsprecher/Medienliebling die Fassung „im Interview“ – sofort öffentlich, Fans und Führungslage leicht −. **Bild neu:** Spieler zeigt in der Kabine auf Mitspieler (Interview: vorhandenes Pressebild).
+
+| Antwort | gelingt eher, wenn … | Upside | Downside | Neigung |
+|---|---|---|---|---|
+| Rückendeckung für den Beschuldigten | sicher | Beschuldigter rückt an den Trainer, Moral fängt sich | Ankläger nicht ernst genommen (Beziehung zum Trainer −, Ego: Groll) | Verträglichkeit |
+| Dem Ankläger recht geben | sicher | Ankläger rückt an den Trainer, Leistungsdruck | Beschuldigter deutlicher Moralstoß (Nervenschwache stärker), rückt vom Trainer ab, Paar entfremdet sich | Führungswille, wenig Verträglichkeit |
+| Mannschaftssitzung „Wir verlieren zusammen“ | Kabine nicht schlecht, Trainer mit guten Beziehungen | Kabine rückt zusammen, Streit entschärft | verpufft in schlechter Kabine, Ankläger fühlt sich übergangen | Geselligkeit, Verträglichkeit |
+| Ankläger zurechtweisen (Geldstrafe) | sicher | klare Regel, Beschuldigter und Teamorientierte hinter dem Trainer | Ankläger rückt deutlich ab (Ego), kann durchsickern | Führungswille, Professionalität |
+
+Textbeispiele: „Nach der vierten Pleite in Folge platzt es aus {subject} heraus: ‚Mit {subject2} im Tor gewinnen wir nie.‘“ · „{subject} vor laufender Kamera: ‚Manche hier sollten sich fragen, ob sie bereit sind.‘ Gemeint ist {subject2}.“ (Interview) · „In der Kabine fällt kein Name, aber jeder weiß, wen {subject} meint, als er von ‚Mitläufern‘ spricht.“
