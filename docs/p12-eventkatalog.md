@@ -194,3 +194,14 @@ Vorstandsvertrauen tief (Start < 35), gewichtet nach Tiefe. Fassung nach der **H
 | Mannschaft in die Pflicht nehmen (öffentlich) | Kabine gut, Leader im Kader | Trotzreaktion: kurzer Moralschub | schlechte Kabine: Spieler fühlen sich verraten, Beziehungen zum Trainer −, Schuldzuweisungen wahrscheinlicher | Führungswille, wenig Verträglichkeit |
 | Ruhe bewahren, intern reden | Vorstand geduldig (Haltung) | kein Aufsehen, Team geschützt | ungeduldiger Vorstand verliert weiter Vertrauen, Presse spekuliert (Feed) | Verträglichkeit, Nervenstärke |
 | Neuen Spieler fordern | Geld/Rahmen frei | Handlungswille, Verstärkung | Geld; Spieler derselben Position rücken ab (Eiszeit-Angst) | Ehrgeiz |
+
+### G3-6 Mäzen will mitreden – freigegeben (F, Popup, schlecht; nur mit Mäzen)
+
+Mäzen-Stimmung tief (Start < 40), gewichtet nach Tiefe. Fassungen: **Wunschspieler** (bekannter Name) · **sein Liebling** soll mehr spielen (Spieler mit bester Beziehung zu ihm, meist Fanliebling/Eigengewächs) · **Trainerfrage** (öffentlich, zusätzlich Feed). Folgen über die vorhandene Mechanik (Mäzen-Stimmung → Zuschuss, Freigaben, `LEAD.PATRON_RISK_MOOD`), kein neuer Wert. **Bild neu:** Mäzen in der VIP-Loge.
+
+| Antwort | gelingt eher, wenn … | Upside | Downside | Neigung |
+|---|---|---|---|---|
+| Nachgeben | sicher | Mäzen-Stimmung deutlich +, Zuschuss gesichert | Wunschspieler: Geld, Kaderplatz; Liebling: Eiszeit-Versprechen, andere rücken ab; Trainerfrage: Autorität − (Beziehungen zum Trainer leicht −) | Verträglichkeit |
+| Hinhalten | Mäzen geduldig (Charakter) | Zeit gewonnen | Anlass kommt wieder, schärfer | Nervenstärke |
+| Klar ablehnen | Führungslage sonst gut | Unabhängigkeit (Kabine leicht +) | Mäzen-Stimmung stark −, Zuschuss in Gefahr | Führungswille |
+| Vorstand vermitteln lassen | Vorstandsvertrauen gut | Mäzen beruhigt ohne Nachgeben | kostet Vertrauen; misslingt: beide verstimmt | Verträglichkeit, Geselligkeit |
