@@ -14,7 +14,7 @@ Stand: 13.12.2026 (nach P-22) · für den Chat, der P-12 baut · Konzept: `docs/
 - **Umfang:** nur das Konzept. Nicht dazu: I-48 Fitnesssteuerung (P-25), I-35, I-36, Kumpel-Beziehungen außer „Bester Freund“, Taktik.
 - **Aufgehoben (Matthias 13.12.2026, 13:33): P-12 wartet nicht auf T-12** – a7 und `lineup/chemistry.ts` sind frei; Befunde von T-12 werden nachträglich eingearbeitet. Ursprüngliche Staffelung zur Nachvollziehbarkeit:
 - ~~Staffelung mit T-12 (Matthias 13.12.2026):~~ P-12 startet parallel zur Engine-Vollprüfung, aber nur **bis vor die neue Moral**. Frei: a1–a4, a6, a8 sowie in a5 Matrix, Speicher und Dynamik der Beziehungen. **Warten auf das Zwischenurteil der Prüfung zu Moral und Charakterzügen:** a7 (neue Moral) und jede Änderung an `lineup/chemistry.ts` (Moral nach dem Spiel, `COMPAT`, Reihenchemie, `teamClimate`) – also auch der Chemie-Teil von a5 und alles aus 12b, das dort ansetzt. Befunde des Zwischenurteils vor a7 mit Matthias einarbeiten. Bis dahin nichts an Werten ändern, die die Prüfung misst (`config/k08.ts`, `config/playerState.ts`, `config/condition.ts`).
-- **Ablauf (R22):** ein Zweig, drei Lieferungen 12a → 12b → 12c. **Keine eigene Messung:** beim Bauen nur Bereichstests und kurze Rauchtests. Gemessen wird erst in **einer vollen Kalibrierung nach P-25** (Zielwerte T-07, Nacheichung der Startwerte von P-22, P-25). **Deploy gemeinsam mit P-25**, nur auf Matthias' „Deploy“. Reine Doku darf nach `main`.
+- **Ablauf (R22):** ein Zweig, drei Lieferungen 12a → 12b → 12c (12c = Oberfläche und Grafik mit A-50, Matthias 13.12.2026). **Keine eigene Messung:** beim Bauen nur Bereichstests und kurze Rauchtests. Gemessen wird erst in **einer vollen Kalibrierung nach P-25** (Zielwerte T-07, Nacheichung der Startwerte von P-22, P-25). **Deploy gemeinsam mit P-25**, nur auf Matthias' „Deploy“. Reine Doku darf nach `main`.
 - **Keine Simulationsläufe ohne Rückfrage.**
 - **Alle Zahlen sind Startwerte:** benannt und kommentiert in `packages/core/src/config/` (neue Datei je Bereich, z. B. `config/psyche.ts`, `config/relations.ts`, `config/calm.ts`), eingetragen in `docs/parameter.md` und im Labor-Katalog `packages/data/src/lab/catalog.ts`.
 - **Keine Hilfsgrößen.** Abklingen zum Basiswert bzw. zur Mitte ist Ursache und Wirkung, kein Deckel. Wer einen Korridor oder Ausgleich braucht: nicht bauen, Matthias fragen.
@@ -98,15 +98,26 @@ Jeder Schritt endet mit grünen Bereichstests und kurzer Rückmeldung an Matthia
 
 **Abnahme 12b:** Bereichstests grün, `check:params events` grün, Schalter aus = Fingerabdruck gleich; Rauchtest einer Saison: Anlässe entstehen, Kabinen unterscheiden sich, keine Event-Flut.
 
-### Lieferung 12c – Oberfläche (M)
+### Lieferung 12c – Oberfläche und Grafik (L, mit A-50)
 
+Oberfläche und Bilder/Symbole für das ganze Beziehungs- und Moralthema **in einem Zug** (Matthias 13.12.2026): A-50 ist hier integriert, nicht mehr ein eigener Schritt danach. Am Ende steht ein **Prompt für ChatGPT**.
+
+**c1 Bestandsliste.** Alle neuen Stellen, die P-12 zeigt, in einer Liste: Ansichten, Anzeigen, Symbole, Bildstellen (Event-Bilder der neuen Anlässe, Charakterzüge, Grundeigenschaften, Beziehungsarten der Kabinengrafik, Lagebild, Warnsignale), dazu die Symbole für **Form, Moral, Fitness im TV-Look** statt der vorläufigen Emojis aus P-22. Je Stelle: was sie zeigt, ob Bild oder Symbol, Format. Liste an Matthias, Umfang gemeinsam festlegen. Privatleben (I-50) nur, wenn es bis dahin gebaut ist.
+
+**c2 Gestaltung gemeinsam mit Matthias**, Ansicht für Ansicht, Optionen mit Skizze bzw. Bildschirmfoto:
 - **Reiter „Charakterprofil“** im Spielerprofil (zweiter Reiter): Züge, Grundeigenschaften als Worte/Spannen nach Sichtbarkeitsstufe, Bindung, Fanliebling, Bester Freund; **Suche** nach Zügen und bekannten Grundeigenschaften.
-- **Kabinengrafik (R12)** als **Stakeholder-Map**: Spieler als Knoten (Gesichter), Linien für Freundschaft/Feindschaft mit Stärke, laufend neu gruppiert – Integrationsfiguren in der Mitte, Freundesgruppen als Cluster; Trainer mit seinen Linien; nur was der Trainer weiß. Bilder über `Scene.tsx`, Namen über `PlayerName`.
+- **Kabinengrafik (R12)** als **Stakeholder-Map**, reine Anzeige: Spieler als Knoten (Gesichter), Linien für Freundschaft/Feindschaft mit Stärke, laufend neu gruppiert – Integrationsfiguren in der Mitte, Freundesgruppen als Cluster; Trainer mit seinen Linien; nur was der Trainer weiß.
 - **Anzeige „Ruhe im Verein“** mit Trendpfeil (Wort und Balken), Kabinenstimmung.
 - **Warnsignale (R20):** Frühwarnung von Co-Trainer/Psychologe (Meldungsart nach `config/news.ts` – neue Art: Matthias fragen, ob ein Fenster kommt), stille Anlässe im Feed, **Zeitungsartikel und Social-Media-Posts** zur Lage.
-- Seiten-Tour in `web/src/tutorial/pages.ts` (Test `tutorial.test.ts`).
+- **Bilder und Symbole** aus c1: Bildsprache und Symbolstil (TV-Look, eckig) gleich mitentscheiden, damit Oberfläche und Grafik zusammenpassen.
 
-**Abnahme 12c:** Bildschirmfotos der neuen Ansichten an Matthias; `pnpm check:full` vor dem Merge (mit `--save` erst nach Freigabe).
+**c3 Bau der Oberfläche** mit Platzhaltern an jeder Bild- und Symbolstelle (vorhandene Platzhalter-Mechanik in `components/Scene.tsx` / `web/src/images.ts`; Symbole an einer Stelle, nicht verstreut). Namen über `PlayerName`/`ClubName`, Tooltips über `data-tip`, keine Zahlen in Texten. Seiten-Tour in `web/src/tutorial/pages.ts` (Test `tutorial.test.ts`).
+
+**c4 Prompt für ChatGPT.** Ein Prompt-Dokument `docs/p12-bilder-prompt.md` wie bei den bisherigen Bildpaketen: **Paket-Prompt** (ganzes Paket in einem Durchgang, ZIP je Paket, nicht Bild für Bild), gemeinsamer Stil (TV-Sendungslook, Türkis-Akzent `#3ee6f2`), Verbote (keine Schrift, Logos, echten Marken, Personen erkennbar nur wo gewollt), Format je Bild, Technik (WebP, Zuschnitt), `manifest.csv` im Format von `docs/bilder-manifest.csv`, Dateinamen passend zu den Platzhaltern aus c3. Symbole: als eigenes Paket (Vektor/PNG mit transparentem Hintergrund) oder als SVG im Code – mit Matthias in c2 entscheiden. Matthias erzeugt die Bilder und lädt die ZIPs hoch.
+
+**c5 Einbau** der gelieferten Bilder über `Scene.tsx`/`images.ts` (Gesichter nur an `FACES` anhängen), Bildschirmfotos vorher/nachher. Blockiert P-25 und die Kalibrierung nicht – Bilder ändern die Rechnung nicht; Einbau spätestens vor dem gemeinsamen Deploy.
+
+**Abnahme 12c:** Bildschirmfotos der neuen Ansichten an Matthias; Prompt-Dokument freigegeben; `pnpm check:full` vor dem Merge (mit `--save` erst nach Freigabe).
 
 ## 4a Vorgaben aus a4b für spätere Schritte (Matthias 13.12.2026)
 
@@ -135,5 +146,5 @@ Wirkungen der Züge, die erst mit späteren Schritten gebaut werden (Einzelheite
 
 ## 7 Abschluss
 
-- Nach 12c: Doku nach `CLAUDE.md` (CHANGELOG-Abschnitt, `docs/parameter.md`, Fachdokument `docs/ruhe-im-verein.md` mit Stand „gebaut“, Backlog), Zweig bleibt offen, **kein Deploy**.
+- Nach 12c (inkl. Prompt für ChatGPT; der Einbau der Bilder darf parallel zu P-25 laufen): Doku nach `CLAUDE.md` (CHANGELOG-Abschnitt, `docs/parameter.md`, Fachdokument `docs/ruhe-im-verein.md` mit Stand „gebaut“, Backlog), Zweig bleibt offen, **kein Deploy**.
 - Arbeitsstand austragen; Übergabe an P-25 (Bau auf demselben Stand), danach volle Kalibrierung P-12 + P-25 nach einem Testprotokoll (Vorbild `docs/p22-testprotokoll.md`), dann gemeinsamer Deploy auf „Deploy“.
