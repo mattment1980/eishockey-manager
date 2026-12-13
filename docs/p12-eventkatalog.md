@@ -231,3 +231,24 @@ Führungslage > +30 oder Siegesserie; Spieler gewichtet nach Ego, Ehrgeiz, eigen
 ### Wechselwunsch – Regel (Matthias 13.12.2026: B)
 
 Kein neuer Speicherwert: **Wechselwunsch = Bindung unter einer Schwelle** (abgeleitet), sichtbar nach Wissen des Trainers. Folgen: (1) ausgelöster Anlass **„Bittet um Freigabe“** (Popup) beim Unterschreiten – Vertrag auflösen (vorhandene Auflösung; er verzichtet auf einen Teil der Abfindung) · Überzeugen (Gespräch, Chance nach Beziehung zum Trainer; gelingt: Bindung +) · Ablehnen „Vertrag ist Vertrag“ (bleibt, Moral −, Diva-Kritik/Berater wahrscheinlicher, geht bei Vertragsende); Neigung: Verträglichkeit → Überzeugen, Führungswille → Ablehnen. (2) Markt (b6): bei Verlängerung kaum zu halten, andere Vereine erfahren eher davon. (3) KI-Vereine gleiche Regel. Wechsel gegen Ablöse unter Vertrag gibt es nicht (kommt mit P-13); dann ergänzt „Verkaufen“ die Antworten, der Anlass bleibt.
+
+### Gruppe 3 – stille Einträge (von Claude festgelegt) und Spieler-Fauxpas
+
+| Nr. | Anlass | Art / Darstellung | Bedingung / Beteiligte | Folgen | Bild |
+|---|---|---|---|---|---|
+| G3-2 | **Pressekampagne** | F, schlecht, Meldung + Feed | Führungslage negativ, Niederlagenserie; Ziel: Trainer oder Spieler mit schlechter Form/hohem Gehalt | Ziel: Moralstoß nach Nervenstärke; bei Ziel Trainer Beziehungen der Ego-Spieler zum Trainer −; Schuldzuweisung (Nr. 6) wahrscheinlicher | Zeitungsseite (12c) |
+| G3-3 | **Pfiffe in der Halle** | F, schlecht, ausgelöst, Meldung + Feed | Heimniederlage bei Fanstimmung < 35 | Heimspieler Moralstoß nach Nervenstärke (Nervenbündel doppelt); Fans weiter leicht − | Halle mit Pfiffen (12c) |
+| G3-4 | **Trainer-Gerüchte** | F, schlecht, Feed | Vorstandsvertrauen tief; gewichtet nach Ungeduld des Vorstands | Spieler mit Ego und schlechter Beziehung zum Trainer rücken weiter ab („sägen“); Nervenschwache Moral − | – |
+| G3-5 | **Shitstorm** | F, schlecht, Feed | nach Durchsickern, Blamage (hohe Niederlage, Derby verloren) oder Fauxpas | Fans −, Führungslage −; Spieler lesen mit: Nervenschwache Moral −; Betroffener stärker | Feed-Screenshot-Look (12c) |
+| G3-7 | **Sponsor wird nervös** | F, schlecht, Meldung | Sponsorenstimmung tief | Sponsoren − weiter, Vorstandsvertrauen leicht −; Hinweis auf Vertragsende des Sponsors | – |
+| G3-8 | **Presse lobt** | F, gut, Feed | Führungslage positiv, Siegesserie; Ziel: Trainer oder Leistungsträger | Moral + (Ehrgeizige stärker); bei Ziel Spieler mit hohem Ego: Ansprüche (G3-12) wahrscheinlicher | Zeitungsseite (12c) |
+| G3-9 | **Vorstand spricht Vertrauen aus** | F, gut, Meldung + Feed | Vertrauen erholt sich nach einer Krise oder Saisonziel übertroffen | Nervenschwache Moral +, Beziehungen zum Trainer leicht + | – |
+| G3-11 | **Euphorie in der Stadt** | F, gut, Feed | Führungslage hoch, Umfeld nervös (Faktor > 1) | Fans +, Sponsoren +, nächste Heimspiele mehr Zuschauer (vorhandene Wirkung `attendance`) | Stadt in Vereinsfarben (12c) |
+| G3-13 | **Selbstzufriedenheit** | K, schlecht, Meldung nur mit Wissen | Führungslage hoch oder Siegesserie; Spieler mit wenig Ehrgeiz | kleine Form − bei ihnen (flüchtig); Meldung des Co-Trainers „Im Training fehlt die letzte Konsequenz.“ | – |
+| G3-14 | **Hashtag-Kampagne** | F, offen, Feed | negativ (#TrainerRaus) bei tiefer Führungslage, positiv (#WirGlaubenAnEuch) bei Krise mit guter Fanbindung (Kernfans) | negativ: Vorstandsvertrauen −; positiv: Moral + für Nervenschwache, Fans stabil | Feed (12c) |
+| G3-15 | **Video geht viral** | F, gut, Feed | Tor des Monats, Fanmoment, gelungener Streich (Nr. 18) | Fans +, Sponsoren +, Fanbasis leicht + | Feed (12c) |
+| G3-16 | **Falsches Gerücht** | F, schlecht, Feed | Transfergerücht um Leistungsträger; Karrierist/Söldner bevorzugt | Betroffener unruhig (Bindung leicht −, Karrierist stärker); Mitspieler mit enger Beziehung Moral − | – |
+
+**G3-17 Spieler-Fauxpas** (F, Popup + Feed, schlecht): Spieler postet Unbedachtes; gewichtet nach wenig Selbstbeherrschung, Psycho/Diva/Lautsprecher. Antworten: **Post löschen lassen** (schnell, Fans halb so verärgert; Spieler mit Ego Beziehung zum Trainer −; Neigung Professionalität) · **Geldstrafe** (Disziplin, Vorstand +; Spieler rückt ab; Führungswille) · **Aussitzen** (kein Konflikt; Shitstorm G3-5 wahrscheinlich; Verträglichkeit). Bild: Feed-Screenshot (12c).
+
+**Gruppe 3 abgeschlossen (17 neue Einträge G3-1 … G3-17 plus 13 vorhandene eingeordnet).**
