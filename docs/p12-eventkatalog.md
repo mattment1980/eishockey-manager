@@ -252,3 +252,47 @@ Kein neuer Speicherwert: **Wechselwunsch = Bindung unter einer Schwelle** (abgel
 **G3-17 Spieler-Fauxpas** (F, Popup + Feed, schlecht): Spieler postet Unbedachtes; gewichtet nach wenig Selbstbeherrschung, Psycho/Diva/Lautsprecher. Antworten: **Post löschen lassen** (schnell, Fans halb so verärgert; Spieler mit Ego Beziehung zum Trainer −; Neigung Professionalität) · **Geldstrafe** (Disziplin, Vorstand +; Spieler rückt ab; Führungswille) · **Aussitzen** (kein Konflikt; Shitstorm G3-5 wahrscheinlich; Verträglichkeit). Bild: Feed-Screenshot (12c).
 
 **Gruppe 3 abgeschlossen (17 neue Einträge G3-1 … G3-17 plus 13 vorhandene eingeordnet).**
+
+## Gruppe 4 – Privates (von Claude konzipiert)
+
+**Abgrenzung zu I-50 (Privatleben):** nur Anlässe ohne gespeicherten privaten Zustand. Hochzeit, Hauskauf, Partnerin, Umzug ins Eigenheim kommen mit I-50 (sonst widersprüchlich: zweimal verheiratet, Haus ohne Haus). Vorhanden und hier eingeordnet: „Freudige Nachricht“ (Nr. 37), „Trauerfall“ (neutral).
+
+| Nr. | Anlass | Art / Darstellung | Bedingung / Beteiligte | Folgen | Bild |
+|---|---|---|---|---|---|
+| G4-1 | **Geburtstag** | ausgelöst (Geburtsdatum), K, S, offen; Meldung mit Wissen | Geburtstagskind mit mindestens zwei Freunden im Kader lädt ein; hat er einen Intimfeind, entscheidet seine Verträglichkeit: **ohne ihn** (Freundschaften in der Gruppe +, Feind–Gruppe −) oder **mit ihm** (Kabine leicht +, Paar-Beziehung +, kleine Chance auf Eklat bei sehr schlechter Beziehung); Seele der Mannschaft organisiert für Spieler ohne Freunde (Integration) | Beziehungen; Feed bei Medienliebling | – |
+| G4-2 | **Meilensteinspiel** | ausgelöst, F, S, gut; Meldung + Feed | 100./250./500. Spiel für den Verein | Ehrung vor dem Spiel: Fans +, Bindung +, Moral +; zählt für Fanliebling (R16) | Ehrung auf dem Eis (12c) |
+| G4-3 | **Weihnachtsfeier** | ausgelöst (Dezember), K, S, offen; Meldung + ggf. Feed | Ausgang nach Kabinenstimmung: gut → Beziehungen im Kader +; schlecht → Grüppchen bleiben unter sich (Lager vertiefen sich); Partylöwe/Psycho im Kader → Chance auf Eklat (Feed, Fitness −) | Beziehungen, ggf. Shitstorm-Kette | Weihnachtsfeier (12c) |
+| G4-4 | **Sprachkurs** | K, S, gut; Meldung | Import im ersten Jahr mit hoher Anpassungsfähigkeit | Beziehungen zu Einheimischen +, Heimweh gedämpft | – |
+| G4-5 | **Soziales Engagement** | F, S, gut; Feed | Spieler mit hoher Verträglichkeit/Geselligkeit, Medienliebling oder Seele bevorzugt (Kinderklinik, Nachwuchsverein) | Fans +, Sponsoren leicht +, Bindung + | Feed (12c) |
+
+**Gruppe 4 abgeschlossen (5 neue Einträge).**
+
+## Machbarkeitsprüfung aller Antworten (Claude, 13.12.2026; Auftrag Matthias)
+
+Jede Antwort und Folge gegen den Code geprüft. Ergebnis in vier Stufen.
+
+**1 Vorhanden** (Wirkungen in `effects/events.ts`): Moral, Fitness, Form, Chemie, Fans, Fanbasis, Sponsoren, Vorstandsvertrauen, Geld (auch Geldstrafen als Einnahme), Zuschauer, Sperre (`suspend`, Spiele), Rollen-Versprechen (`promise`: Top-6-Sturm, Top-4-Verteidigung, Stammtorhüter; dazu Powerplay `pp1` im Vertrag), Eingespieltheit, Kapitän als Beteiligter.
+
+**2 Neu im Vokabular, schon in b3a geplant:** Beziehungs-Wirkung (Paar, Spieler–Trainer, Spieler–Kader, Lager), Mäzen-Stimmung, Stoßgröße nach Grundeigenschaften, Wahl der Beteiligten, Neigung je Antwort, Textlisten, Darstellung/Feed-Schwall, Durchsickern, Erlebnis für a6, ausgelöste Anlässe.
+
+**3 Neu, klein – bei der Prüfung zusätzlich gefunden (gehören in b3a):**
+- **Bindung ±** als Wirkung (Umzug, Will bleiben, Ablehnen …).
+- **Gehalt unter Vertrag anheben** (Ansprüche „Erfüllen“, Karrierist, Söldner): heute gibt es nur Verlängerung im letzten Vertragsjahr.
+- **Vertrag auflösen mit Anteil der Abfindung** (Wechselwunsch): Wirkung über `releasePlayer`/`releaseFee` mit Faktor.
+- **Zusagen mit Prüfung** (Ziele bekräftigen G3-1, Gegenleistung G3-12, Wunschspieler G3-6): allgemeiner Zustand „Zusage“ je Verein (Art, Ziel, Frist), geprüft wie Versprechen; Bruch = Folge des Anlasses (z. B. Vertrauen doppelt −). Manager-Zustand am Verein (Leitplanke Multiplayer).
+- **Gedächtnis der Anlässe:** Event-Log speichert gewählte Antwort und Beteiligte (Schema) – für „Hinhalten kommt schärfer wieder“, „Vertuschung“, Ruhe nach Psychologe (Pause je Beteiligtem), Wiederholungen.
+- **Termin einplanen** als Wirkung (Teamreise, Teambuilding-Ausflug, Straftraining): nutzt die vorhandene Mechanik, dass Termine eine Trainingseinheit ersetzen.
+- **Vereinsregel** (Strafenkatalog Nr. 41): Saison-Merkmal am Verein, als Bedingung lesbar.
+- **Zusatzbudget** (Gehaltsrahmen +) als Wirkung (Mäzen → Transferetat, Vorstand bewilligt).
+
+**4 Hängt an späteren Schritten:** Psychologe einstellen (b5; bis dahin ist die Antwort beim Psycho-Skandal ausgeblendet), Suspendierung eigener Art (b5, bis dahin Sperre), Trainerwechsel/Neuer Besen (b5), Berater, Karrierist-Anfrage, „andere Vereine erfahren davon“, Verlängerung mit Bindung (b6), Mannschaftsrat und Prämien (b4).
+
+**Nicht umsetzbar → geändert (Vorschlag, Freigabe Matthias offen):**
+1. **Nr. 33 Größerer Verein lockt:** „Gehen lassen gegen Ablöse“ gibt es nicht (keine Ablösen bis P-13) → **„Freigabe: Vertrag auflösen“** (wie Wechselwunsch). Auslöser nur, wenn er am Markt ist (letztes Vertragsjahr ab 1. November) – Anfrage für die nächste Saison.
+2. **Nr. 43 Tüftler:** „Vorschlag übernehmen“ würde die Taktik setzen – Taktik ist Werkzeug der Aufstellung → **„Anhören“** zeigt den Vorschlag als Hinweis (Beziehung +), umstellen tut der Manager selbst; KI über ihre Taktikwahl.
+3. **G3-1 Neuen Spieler fordern:** Verpflichten ist Werkzeug des Markts → **„Zusatzbudget beantragen“** mit Zusage „Verstärkung bis Transferschluss“ (Stufe 3).
+4. **G3-10 In Akademie oder Halle:** zweckgebundenes Geld gibt es nicht → **„Aufs Konto (Polster)“**: Vorstand zufrieden, Mäzen freut sich weniger.
+5. **G3-12 Fassung Kapitänsbinde:** Kapitän ist Werkzeug der Aufstellung → gestrichen; „größere Rolle“ = Versprechen Top-6/Top-4/Stammtorhüter oder Powerplay.
+6. **Nr. 28 Derby-Zoff „Gegner-Wut“:** kein Wert dafür → gestrichen (Fans +, Spott nach Niederlage bleiben).
+7. **Nr. 29 Trainingsweltmeister „gute Trainingswoche“:** keine Trainingsnote je Spieler → Bedingung nur Zug + schwache Spielnote.
+8. **G3-6 Wunschspieler „Nachgeben“:** → Zusage bis Transferschluss; der Mäzen gibt dafür Zuschuss (Stufe 3).
