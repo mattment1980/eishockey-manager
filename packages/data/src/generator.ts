@@ -132,6 +132,7 @@ export class WorldGenerator {
       market: structuredClone(EMPTY_MARKET),
       archive: [],
       chemistry: {},
+      relations: {},
       offseason: null,
       fired: null,
     prepared: null,

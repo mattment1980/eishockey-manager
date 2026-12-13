@@ -24,7 +24,7 @@ import { scoutingRound } from '../club/index.ts';
 import { marketDay } from '../club/index.ts';
 import { reviewLicences } from '../season/index.ts';
 import { coachingCapacity, defaultRules } from '../lineup/index.ts';
-import { updateAfterGames, unitChemistry, teamClimate, captainOf } from '../lineup/index.ts';
+import { updateAfterGames, updateRelations, unitChemistry, teamClimate, captainOf } from '../lineup/index.ts';
 import { overall } from '../base/index.ts';
 import { partyNights, recoverFitness, updateCondition } from '../training/index.ts';
 import { updateFamiliarity } from '../lineup/index.ts';
@@ -367,6 +367,7 @@ export function finishDay(world: World, preplayed: Record<string, MatchResult> =
     // K-18 Stufe 2: Eiszeit der Förderspieler (vor den neuen Verletzungen des Spiels)
     w = trackLoans(w, games);
     w = updateAfterGames(w, games);
+    w = updateRelations(w, games); // P-12 Beziehungen (nur mit Schalter)
     // Fitness, Form und Taktik-Eingespieltheit
     w = updateCondition(w, games);
     w = gameInjuries(w, games, date);

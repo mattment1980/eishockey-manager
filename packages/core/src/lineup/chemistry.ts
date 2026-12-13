@@ -1,10 +1,13 @@
 import type { World, Player, Club, TraitId, Fixture } from '@ehm/schema';
-import { setSummer } from '../base/index.ts';
+import { p12On, setSummer } from '../base/index.ts';
 import { lockerMorale } from '../base/index.ts';
 import type { MatchResult } from '../base/index.ts';
 import { toDisplay } from '../base/index.ts';
 import { CHEM_START, CHEM, MORALE } from '../config/chemistry.ts';
 import { TRAIT_FX } from '../config/traits.ts';
+import { REL } from '../config/relations.ts';
+import { hasTrait, pairKey } from './pairs.ts';
+import { relationOf } from './relations.ts';
 import { newImport } from '../people/index.ts';
 import { CAPTAIN_PICK } from '../config/chemistry.ts';
 import { playerIndex, staffOfClub, updateClub, clubOf, playClubId, squadOf } from '../base/index.ts';
@@ -16,13 +19,7 @@ import { playerIndex, staffOfClub, updateClub, clubOf, playClubId, squadOf } fro
  * - Reihenchemie wächst mit gemeinsamen Spielen und hängt von der Trait-Kompatibilität ab.
  */
 
-export const pairKey = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
 export { CHEM_START };
-
-export function hasTrait(p: Player, id: TraitId): number {
-  const t = p.traits.find((x) => x.id === id);
-  return t && t.strength >= 50 ? t.strength / 100 : 0;
-}
 
 /** Trait-Kompatibilität zweier Mitspieler (−15 … +15) */
 const COMPAT: [TraitId, TraitId, number][] = [
@@ -57,7 +54,8 @@ export function unitChemistry(world: World, ids: string[], byId: Map<string, Pla
     for (let j = i + 1; j < ids.length; j++) {
       const a = byId.get(ids[i]), b = byId.get(ids[j]);
       if (!a || !b) continue;
-      sum += (world.chemistry[pairKey(a.id, b.id)] ?? CHEM_START) + compatibility(a, b);
+      // P-12: die Beziehung des Paares fließt als Anteil ein (ersetzt die Zugpaar-Tabelle COMPAT)
+      sum += (world.chemistry[pairKey(a.id, b.id)] ?? CHEM_START) + (p12On() ? relationOf(world, a, b, playClubId(a) ?? '') * REL.CHEM_SHARE : compatibility(a, b));
       n++;
     }
   }
@@ -136,7 +134,9 @@ export function climateIssues(world: World, clubId: string): ClimateIssue[] {
     for (const line of [...plan.forwardLines, ...plan.defensePairs]) {
       const ps = line.map((id) => byId.get(id)!).filter(Boolean);
       for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) {
-        if (compatibility(ps[i], ps[j]) <= -10) out.push({ level: 'warn', text: `${ps[i].lastName} und ${ps[j].lastName} passen charakterlich schlecht zusammen.` });
+        // P-12: Abneigung aus der Beziehung statt der Zugpaar-Tabelle
+        const bad = p12On() ? relationOf(world, ps[i], ps[j], clubId) <= REL.DISLIKE : compatibility(ps[i], ps[j]) <= -10;
+        if (bad) out.push({ level: 'warn', text: `${ps[i].lastName} und ${ps[j].lastName} passen charakterlich schlecht zusammen.` });
       }
     }
   }

@@ -29,6 +29,8 @@ export const WorldSchema = z.object({
   market: MarketSchema.default(EMPTY_MARKET),
   /** Chemie zwischen zwei Spielern (Schlüssel "idA|idB", sortiert), 0–100 */
   chemistry: z.record(z.number()).default({}),
+  /** P-12 Beziehungen: Abweichung vom Basiswert aus Erlebnissen je Paar (Schlüssel "idA|idB", sortiert; Spieler und Staff), −200 … +200 */
+  relations: z.record(z.number()).default({}),
   /** Sommerpause in Phasen (null = keine Sommerpause, Saison läuft) */
   offseason: OffseasonSchema.nullable().default(null),
   /** Spieltag vorbereitet (Training, Heilung, Ereignisse der Woche gelaufen) für dieses Datum – nichts davon läuft doppelt (S-11/S-12) */

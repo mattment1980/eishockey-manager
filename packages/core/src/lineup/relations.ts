@@ -1,0 +1,129 @@
+/**
+ * Beziehungen (P-12 a5, R6, R7): Basiswert aus Grundeigenschaften und festen Gemeinsamkeiten, Abweichung aus Erlebnissen.
+ * Gespeichert wird nur die Abweichung je Paar (`world.relations`, Schlüssel `pairKey`); sie verblasst zum Basiswert.
+ * Stellschrauben `config/relations.ts`. Schalter aus (P12): keine Erlebnisse, die Reihenchemie nutzt weiter `COMPAT`.
+ */
+import type { Fixture, Player, Psyche, PsycheKey, Staff, World } from '@ehm/schema';
+import { REL, REL_MATRIX } from '../config/relations.ts';
+import { MORALE } from '../config/chemistry.ts';
+import { ageOn, clamp, clubOf, hash01, homeNation, p12On, playClubId, squadOf, staffOfClub, type MatchResult } from '../base/index.ts';
+import { hasTrait, pairKey } from './pairs.ts';
+
+type Person = Player | Staff;
+const d = (x: number) => (x - 100) / 100;
+const hi = (x: number) => Math.max(0, d(x));
+const lo = (x: number) => Math.max(0, -d(x));
+
+/** Basiswert allein aus den Grundeigenschaften beider (Charaktermatrix), −100 … +100 */
+export function psycheRelation(A: Psyche, B: Psyche): number {
+  const M = REL_MATRIX;
+  let v = M.BASE;
+  for (const [k, w] of Object.entries(M.GENERAL) as [PsycheKey, number][]) v += w * (w < 0 ? hi(A[k]) + hi(B[k]) : d(A[k]) + d(B[k]));
+  for (const [k, w] of Object.entries(M.SIMILAR) as [PsycheKey, number][]) v -= w * Math.abs(d(A[k]) - d(B[k]));
+  for (const [k, w] of Object.entries(M.BOTH_HIGH) as [PsycheKey, number][]) v += w * hi(A[k]) * hi(B[k]);
+  for (const c of M.CROSS) {
+    const f = (x: Psyche, k: PsycheKey, high: boolean) => (high ? hi(x[k]) : lo(x[k]));
+    v += c.w * (f(A, c.a, c.aHigh) * f(B, c.b, c.bHigh) + f(B, c.a, c.aHigh) * f(A, c.b, c.bHigh));
+  }
+  return clamp(v, -100, 100);
+}
+
+/** Basiswert eines Paares im Verein: Charakter plus feste Gemeinsamkeiten (Landsleute fern der Heimat, Alter, Ausbildungsverein) */
+export function baseRelation(world: World, a: Person, b: Person, clubId: string): number {
+  const home = homeNation(world, clubId);
+  let v = psycheRelation(a.psyche, b.psyche);
+  if (a.nationalities.some((n) => n !== home && b.nationalities.includes(n))) v += REL.COUNTRYMEN;
+  if (Math.abs(ageOn(a.birthDate, world.date) - ageOn(b.birthDate, world.date)) <= REL.AGE_GAP) v += REL.SAME_AGE;
+  const ya = 'youthClub' in a ? a.youthClub : null, yb = 'youthClub' in b ? b.youthClub : null;
+  if (ya && ya === yb) v += REL.SAME_YOUTH;
+  return clamp(v, -100, 100);
+}
+
+/** Beziehung zweier Personen im Verein (Basiswert + Erlebnisse), −100 … +100 */
+export function relationOf(world: World, a: Person, b: Person, clubId: string): number {
+  return clamp(baseRelation(world, a, b, clubId) + (world.relations[pairKey(a.id, b.id)] ?? 0), -100, 100);
+}
+
+/** Wort zur Beziehung (keine Zahlen in der Oberfläche) */
+export function relationLabel(v: number): string {
+  return v >= REL.CLOSE ? 'enge Freundschaft' : v >= REL.FRIEND ? 'versteht sich gut' : v > REL.DISLIKE ? 'kollegial' : v > REL.ENEMY ? 'Abneigung' : 'Feindschaft';
+}
+
+const group = (p: Player) => (p.position === 'G' ? 'G' : p.position === 'LD' || p.position === 'RD' ? 'D' : 'F');
+
+/**
+ * Beziehungen nach einem Spieltag (R7, Vorgaben a4b): Treiber je Verein, dann Verblassen zum Basiswert und Aufräumen.
+ * Nur mit P-12; ohne Schalter bleibt die Welt unverändert.
+ */
+export function updateRelations(world: World, games: { fixture: Fixture; result: MatchResult }[]): World {
+  if (!p12On() || !games.length) return world;
+  const rel: Record<string, number> = { ...world.relations };
+  const add = (a: string, b: string, x: number) => { if (a !== b && x) { const k = pairKey(a, b); rel[k] = (rel[k] ?? 0) + x; } };
+  const together = new Set<string>();
+  const playing = new Set<string>();
+  for (const { fixture, result } of games) {
+    for (const side of [0, 1] as const) {
+      const clubId = side === 0 ? fixture.home : fixture.away;
+      const club = clubOf(world, clubId);
+      const plan = club?.matchplan;
+      if (!plan) continue;
+      playing.add(clubId);
+      const roster = squadOf(world, clubId);
+      const won = result.score[side] > result.score[1 - side];
+      const staff = staffOfClub(world, clubId);
+      const head = staff.find((s) => s.role === 'headCoach');
+      const softener = staff.some((s) => s.traits.some((t) => t.id === 'spielerversteher' && t.strength >= 50)) ? REL.COACH_SOFT : 1;
+      const foerderer = staff.filter((s) => (s.role === 'headCoach' || s.role === 'assistantCoach') && s.traits.some((t) => t.id === 'ausbilder' && t.strength >= 50));
+      const units = [...plan.forwardLines, ...plan.defensePairs];
+      const dressed = new Set([...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies]);
+      const stats = new Map(result.playerStats.filter((s) => s.team === side).map((s) => [s.playerId, s]));
+      const young = (p: Player) => ageOn(p.birthDate, world.date) <= REL.YOUNG_UNTIL;
+      // gemeinsame Eiszeit in derselben Einheit, gemeinsamer Sieg
+      for (const unit of units) for (let i = 0; i < unit.length; i++) for (let j = i + 1; j < unit.length; j++) {
+        add(unit[i], unit[j], REL.SHARED + (won ? REL.WIN : 0));
+        together.add(pairKey(unit[i], unit[j]));
+      }
+      for (const p of roster) {
+        // Mentor ↔ junge Spieler, Seele der Mannschaft ↔ alle
+        if (hasTrait(p, 'mentor')) for (const q of roster) if (q.id !== p.id && young(q)) add(p.id, q.id, REL.MENTOR);
+        if (hasTrait(p, 'seeleDerMannschaft')) for (const q of roster) add(p.id, q.id, REL.SOUL);
+        // Intrigant: vergiftet zufällige Paare anderer, seine Mitspieler auf dem Eis rücken vom Trainer ab
+        if (hasTrait(p, 'intrigant')) {
+          const others = roster.filter((q) => q.id !== p.id);
+          for (let n = 0; n < REL.INTRIG_PAIRS && others.length >= 2; n++) {
+            const r = (s: string) => Math.floor(hash01(`intrigant:${fixture.id}:${p.id}:${n}:${s}`) * others.length);
+            const x = others[r('a')], y = others[(r('a') + 1 + r('b') % (others.length - 1)) % others.length];
+            add(x.id, y.id, -REL.INTRIG);
+          }
+          if (head) for (const unit of units) if (unit.includes(p.id)) for (const id of unit) if (id !== p.id) add(id, head.id, -REL.INTRIG_COACH);
+        }
+        // Spieler ↔ Cheftrainer: Eiszeit gegen Erwartung
+        if (head && p.contract) {
+          const role = p.contract.role;
+          const st = stats.get(p.id);
+          if (!dressed.has(p.id) && !p.injury && (role === 'star' || role === 'top')) add(p.id, head.id, -REL.COACH_SCRATCH * softener);
+          else if (st && p.position !== 'G') {
+            const short = MORALE.EXPECTED_TOI[role] - MORALE.TOI_GRACE - st.toi / 60;
+            add(p.id, head.id, short > 0 ? -Math.min(REL.COACH_TOI_MAX, short * REL.COACH_TOI) * softener : REL.COACH_PLAY);
+          }
+          if (young(p) && dressed.has(p.id)) for (const f of foerderer) add(p.id, f.id, REL.FOERDERER);
+        }
+      }
+      // Konkurrenz: aufgestellt gegen gesund draußen, gleiche Positionsgruppe
+      const fit = roster.filter((p) => !p.injury);
+      for (const a of fit) if (dressed.has(a.id)) for (const b of fit) if (!dressed.has(b.id) && group(a) === group(b)) add(a.id, b.id, -REL.RIVAL);
+    }
+  }
+  // Verblassen zum Basiswert (zusammen Spielende langsamer), Aufräumen nach Wechseln
+  const clubIdOf = new Map<string, string | null>([...world.players.map((p) => [p.id, playClubId(p) ?? null] as const), ...world.staff.map((s) => [s.id, s.contract?.clubId ?? null] as const)]);
+  for (const k of Object.keys(rel)) {
+    const [a, b] = k.split('|');
+    const ca = clubIdOf.get(a), cb = clubIdOf.get(b);
+    if (!ca || ca !== cb) { delete rel[k]; continue; }
+    if (!playing.has(ca)) continue;
+    rel[k] *= 1 - REL.DECAY * (together.has(k) ? REL.HOLD : 1);
+    if (Math.abs(rel[k]) < REL.FORGET) delete rel[k];
+    else rel[k] = Math.round(rel[k] * 100) / 100;
+  }
+  return { ...world, relations: rel };
+}

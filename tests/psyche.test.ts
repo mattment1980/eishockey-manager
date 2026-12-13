@@ -1,7 +1,7 @@
 /** P-12 Charakter: Grundeigenschaften (Schema a2, Erzeugung a3) */
 import { describe, expect, it } from 'vitest';
 import { PSYCHE_KEYS } from '@ehm/schema';
-import { CONFIG, initialTraits, levelOfClub, offerUtility, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore } from '@ehm/core';
+import { CONFIG, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore } from '@ehm/core';
 import type { TeamInput } from '@ehm/core';
 import { LAB } from '@ehm/data';
 import { startWorld } from './fixtures.ts';
@@ -131,5 +131,24 @@ describe('Grundeigenschaften (P-12)', () => {
     expect(u(as('vereinsmensch'), own)).toBeGreaterThan(u(as(null), own));
     // mehr Geld vom fremden Verein reizt den Söldner stärker
     expect(u(as('soeldner'), other, 1.3) - u(as('soeldner'), other)).toBeGreaterThan(u(as(null), other, 1.3) - u(as(null), other));
+  });
+
+  it('Beziehungen (a5): Basiswert gleich für beide, Alphatiere reiben sich, Reihenpartner rücken zusammen', () => {
+    const base = rollPsyche('r', 25);
+    const flat = Object.fromEntries(Object.keys(base).map((k) => [k, 100])) as typeof base;
+    const ego = { ...flat, ego: 170, dominance: 170 };
+    const nice = { ...flat, agreeableness: 160 };
+    expect(psycheRelation(ego, nice)).toBe(psycheRelation(nice, ego));
+    expect(psycheRelation(ego, ego)).toBeLessThan(psycheRelation(flat, flat) - 30);
+    expect(psycheRelation(nice, nice)).toBeGreaterThan(psycheRelation(flat, flat));
+    // ein paar Spieltage: Paare derselben Reihe haben positive Erlebnisse gesammelt
+    let w = startWorld(2026, { singleLeague: true });
+    for (let d = 0; d < 12; d++) w = playDay(w).world;
+    const club = w.clubs.find((c) => c.matchplan)!;
+    const [a, b] = club.matchplan!.forwardLines[0];
+    const pa = w.players.find((p) => p.id === a)!, pb = w.players.find((p) => p.id === b)!;
+    expect(Object.keys(w.relations).length).toBeGreaterThan(0);
+    expect(w.relations[[a, b].sort().join('|')] ?? 0).toBeGreaterThan(0);
+    expect(relationOf(w, pa, pb, club.id)).toBeGreaterThanOrEqual(-100);
   });
 });

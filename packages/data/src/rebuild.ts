@@ -26,6 +26,7 @@ export function rebuildWorld(world: World): { world: World; errors: string[] } {
     ...world,
     competitions: [],
     chemistry: {},
+    relations: {},
     scouting: {},
     offseason: null,
     clubs: world.clubs.map((c) => {
