@@ -46,8 +46,8 @@ export const LAGE = {
   NEUTRAL: 0.5,
   /** Verdopplung der Rate je so viele Punkte Lage. Spanne 25–100 */
   DOUBLE: 50,
-  /** Drossel nur für die Fragen an den Manager: Tage Abstand zwischen zwei Popups. Spanne 3–14 */
-  POPUP_GAP: 7,
+  /** Drossel nur für die Fragen an den Manager: Tage Abstand zwischen zwei Popups (10 = höchstens 3 im Monat, Matthias 13.12.2026; später ggf. mehr). Spanne 3–21 */
+  POPUP_GAP: 10,
   /** Wahl von KI-Trainer und Co-Trainer: Gewicht je Antwort = exp(LEAN_K × Σ Neigung × (Wert − 100)/100). Spanne 0,5–4 */
   LEAN_K: 2,
   /** Durchsickern eines Kabinen-Anlasses: Grundchance des Eintrags + je Lautsprecher/Intrigant LOUD + bei negativer Kabine CABIN_BAD × (−Kabine/100). Spanne je 0–0,3 */
