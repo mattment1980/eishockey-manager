@@ -23,8 +23,11 @@ const opt = (k: string, d: string) => { const i = args.indexOf(k); return i >= 0
 const PROBE = args.includes('--probe');
 const KERNE = Number(opt('--kerne', String(Math.min(8, availableParallelism()))));
 const PHASE = args.find((a) => !a.startsWith('--') && !/^\d+$/.test(a)) ?? 'phase1';
-const OUT = join(ROOT, opt('--aus', 't12-ergebnisse'), PHASE + (PROBE ? '-probe' : ''));
+const OUT = join(ROOT, opt('--aus', 't12-ergebnisse'), PHASE + (PROBE ? '-probe' : '') + (args.includes('--nur') ? '-teil' : ''));
 const GAME_MS = 5000;
+/** nur diese Schritte rechnen (Präfix, mit Komma getrennt), z. B. --nur 1-wiederholbarkeit */
+const NUR = opt('--nur', '').split(',').filter(Boolean);
+const want = (name: string) => !NUR.length || NUR.some((n) => name.startsWith(n));
 mkdirSync(OUT, { recursive: true });
 const LOG = join(OUT, 'protokoll.log');
 const log = (s: string) => { const line = `[${new Date().toISOString()}] ${s}`; console.log(line); appendFileSync(LOG, line + '\n'); };
@@ -66,7 +69,7 @@ async function pool<T, R>(tasks: T[], run: (t: T) => Promise<R>): Promise<R[]> {
 }
 
 // ---------- Mannschaften ----------
-const WORLDS = PROBE ? [2026] : [2026, 2027, 2028, 2029];
+const WORLDS = PROBE || args.includes('--nur') ? [2026] : [2026, 2027, 2028, 2029];
 const DAYS = [0, 39];
 const teamFile = (ws: number, day: number) => join(OUT, '..', 'mannschaften', `${ws}-${day}.json.gz`);
 const leagues = new Map<string, LabLeague[]>();
@@ -85,7 +88,7 @@ const lg = (ws: number, day: number, level: number) => leagues.get(`${ws}-${day}
 
 // ---------- Schritte ----------
 const save = (name: string, data: unknown) => writeFileSync(join(OUT, name + '.json.gz'), gzipSync(JSON.stringify(data)));
-const done = (name: string) => existsSync(join(OUT, name + '.json.gz'));
+const done = (name: string) => !want(name) || existsSync(join(OUT, name + '.json.gz'));
 
 /** Spiele eines Szenarios auf alle Welten verteilt (Stücke zu 500 Spielen) */
 async function games(name: string, spec: { scenario: 'spiegel' | 'liga'; level: number; day: number; n: number; salt: string; spread?: unknown; deltaA?: number; team?: unknown; teamB?: unknown; books?: boolean }) {
@@ -171,7 +174,7 @@ async function phase1() {
 
   // 4 Würfeltabelle: gewürfelte Welt mit alter Tabelle, neu eichen, gewürfelt mit neuer Tabelle, Engine – je 8 Welten × 3 Saisons
   const simlab = (name: string, a: string[]) => {
-    if (existsSync(join(OUT, name + '.ok'))) return;
+    if (!want(name) || existsSync(join(OUT, name + '.ok'))) return;
     log(`  pnpm simlab ${a.join(' ')}`);
     const t0 = Date.now();
     const r = spawnSync('pnpm', ['simlab', ...a], { cwd: ROOT, shell: true, encoding: 'utf8', maxBuffer: 1 << 28 });
