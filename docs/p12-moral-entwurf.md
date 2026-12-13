@@ -57,3 +57,5 @@ P-22 ist auf die heutige Verteilung der Moral geeicht (Lage um 60, Streuung durc
 Beziehungen am Saisonende je Kader (P-12 an): enge Freundschaft 0,4, versteht sich gut 10,4, Abneigung 3,4, Feindschaft 0,1 (Basiswerte allein: ≈ 0,3 / 9,6 / 4,1 / 0,6).
 
 Lesart: Die Lage bleibt (≈ 60), die Streuung sinkt – vor allem zwischen den Vereinen, weil Serien nicht mehr direkt auf die Moral wirken; dieser Teil kommt mit dem Lagebild (12b) zurück. Die Erlebnisse in der Kabine sind noch schwach: echte Feindschaften entstehen erst mit Anlässen (12b).
+
+**Entscheidung Matthias 13.12.2026 (Option A):** jetzt nichts nachstellen; die Streuung kommt mit dem Lagebild (12b) zurück und wird in der gemeinsamen Kalibrierung nach P-25 eingestellt (sonst doppelt gezählt).
