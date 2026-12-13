@@ -177,3 +177,20 @@ Von Claude konzipiert (Matthias 13.12.2026: „mach das einfach, ich sehe im Spi
 | 45 | **Neuer Besen** | ausgelöst, S, offen | Feuerwehrmann übernimmt als Cheftrainer (Trainerwechsel b5) | erste Wochen: Beziehungen aller zum Trainer starten neutral bis leicht +, Moral-Schub für Bankspieler, Leistungsträger mit Ego skeptisch | – | – |
 
 **Gruppe 2 konzipiert (32 Einträge, Nr. 14–45).** Neue Bildstellen für 12c: Psycho-Skandal, zerbrochener Schläger, Feed Jubel, Feed Studio.
+
+## Gruppe 3 – Lagebild (Rückweg im Kreis, R18/R23)
+
+**Social Media (Matthias 13.12.2026):** kein eigener Anlass-Typ – ein Anlass passiert, der Feed ist eine seiner **Darstellungen**. Feld „Darstellung“ je Eintrag: **Popup** (mit Handlung) · **Meldung** · **Feed** (Schwall von Posts: Fans, Journalisten, Ex-Spieler, Gegner) · **Meldung + Feed**. Jeder öffentliche und jeder durchgesickerte Anlass erscheint im Feed; Menge und Tonlage des Alltags-Feeds folgen der Ruhe im Verein (rein darstellend, Wirkung nur im Anlass). Ergänzung zu b3a (Vokabular).
+
+**Vorhandene Events eingeordnet:** Protest der Fans → F, schlecht · Choreo-Pläne, Fanclub-Jubiläum → F, gut · Pyrotechnik → F, offen · Lob vom Bundestrainer → K, gut · Grippewelle, Trauerfall, Technik defekt, Doku, Angebot eines Partners, Energiekosten → neutral (feste Rate).
+
+### G3-1 Vorstand macht Druck – freigegeben (F, Popup, schlecht)
+
+Vorstandsvertrauen tief (Start < 35), gewichtet nach Tiefe. Fassung nach der **Haltung** des Vorstands (Charakter Geduld, K-14, verschoben durch das Vertrauen – `stance`): ungeduldig → Interview (zusätzlich Feed), geduldig → Gespräch. **Bild neu:** Vorstandssitzung / Pressekonferenz.
+
+| Antwort | gelingt eher, wenn … | Upside | Downside | Neigung |
+|---|---|---|---|---|
+| Öffentlich Ziele bekräftigen | Führungslage nicht zu tief | Vorstand und Fans etwas beruhigt, Druck vom Team | Verfehlt man die nächsten Spiele, Vertrauen doppelt − (Wortbruch) | Führungswille, Ehrgeiz |
+| Mannschaft in die Pflicht nehmen (öffentlich) | Kabine gut, Leader im Kader | Trotzreaktion: kurzer Moralschub | schlechte Kabine: Spieler fühlen sich verraten, Beziehungen zum Trainer −, Schuldzuweisungen wahrscheinlicher | Führungswille, wenig Verträglichkeit |
+| Ruhe bewahren, intern reden | Vorstand geduldig (Haltung) | kein Aufsehen, Team geschützt | ungeduldiger Vorstand verliert weiter Vertrauen, Presse spekuliert (Feed) | Verträglichkeit, Nervenstärke |
+| Neuen Spieler fordern | Geld/Rahmen frei | Handlungswille, Verstärkung | Geld; Spieler derselben Position rücken ab (Eiszeit-Angst) | Ehrgeiz |
