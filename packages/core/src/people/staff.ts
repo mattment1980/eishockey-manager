@@ -19,7 +19,7 @@ import { loanSalaryShare } from '../base/index.ts';
 
 export const STAFF_ROLE_LABEL: Record<StaffRole, string> = {
   headCoach: 'Cheftrainer', assistantCoach: 'Co-Trainer', goalieCoach: 'Torwarttrainer', scout: 'Scout',
-  youthCoach: 'Nachwuchstrainer', manager: 'Geschäftsführer', doctor: 'Mannschaftsarzt', physio: 'Physiotherapeut', athleticsCoach: 'Athletiktrainer', sponsorManager: 'Sponsorenmanager', equipmentManager: 'Zeugwart', sportsDirector: 'Sportdirektor',
+  youthCoach: 'Nachwuchstrainer', manager: 'Geschäftsführer', doctor: 'Mannschaftsarzt', physio: 'Physiotherapeut', athleticsCoach: 'Athletiktrainer', sponsorManager: 'Sponsorenmanager', equipmentManager: 'Zeugwart', sportsDirector: 'Sportdirektor', psychologist: 'Psychologe',
 };
 
 export { ROLE_LIMIT, STAFF_QUALITY };
@@ -27,12 +27,12 @@ export { ROLE_LIMIT, STAFF_QUALITY };
 /** Wichtigster Wert einer Rolle (für Markt und Gehalt) */
 export const ROLE_MAIN: Record<StaffRole, keyof Staff['ratings']> = {
   headCoach: 'tactics', assistantCoach: 'tactics', goalieCoach: 'development', youthCoach: 'development', scout: 'scouting',
-  manager: 'business', doctor: 'medical', physio: 'medical', athleticsCoach: 'medical', sponsorManager: 'business', equipmentManager: 'discipline', sportsDirector: 'scouting',
+  manager: 'business', doctor: 'medical', physio: 'medical', athleticsCoach: 'medical', sponsorManager: 'business', equipmentManager: 'discipline', sportsDirector: 'scouting', psychologist: 'motivation',
 };
 
 const BASE_SALARY: Record<StaffRole, number> = {
   headCoach: 110_000, assistantCoach: 60_000, goalieCoach: 45_000, youthCoach: 40_000, scout: 50_000, manager: 90_000,
-  doctor: 55_000, physio: 40_000, athleticsCoach: 45_000, sponsorManager: 60_000, equipmentManager: 32_000, sportsDirector: 80_000,
+  doctor: 55_000, physio: 40_000, athleticsCoach: 45_000, sponsorManager: 60_000, equipmentManager: 32_000, sportsDirector: 80_000, psychologist: 50_000,
 };
 
 /** Jahresgehalt nach Rolle und Qualität (intern 1–200) */

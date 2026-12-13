@@ -150,7 +150,7 @@ export function devFactors(world: World, p: Player, date: string, withTraining =
     ? world.players.some((m) => m.id !== p.id && playClubId(m) === clubId && hasTrait(m, 'mentor') && ageOn(m.birthDate, date) >= DEV.MENTOR_FROM)
     : false;
   const mentor = mentorHere ? DEV.MENTOR : 1;
-  const personality = (DEV.PERSONALITY_BASE + (p.hidden.professionalism / 200) * DEV.PERSONALITY_SPAN) * (hasTrait(p, 'perfektionist') ? DEV.PERFEKTIONIST : 1);
+  const personality = (DEV.PERSONALITY_BASE + (p.psyche.professionalism / 200) * DEV.PERSONALITY_SPAN) * (hasTrait(p, 'perfektionist') ? DEV.PERFEKTIONIST : 1);
   const talent = talentSpeed(p.hidden.potential);
   // Jugendspieler (S-01): Spielzeit im Jugendteam und Entwicklungsfaktor der Akademie statt Profi-Spielzeit/Trainer
   const yf = youthDevFactors(world, p);
@@ -253,7 +253,7 @@ export function summerDrive(world: World, p: Player): number {
   const t = world.clubs.find((c) => c.summer?.talks[p.id])?.summer?.talks[p.id];
   if (!t || (!t.answer && !t.reviewAnswer)) return 1;
   let m = (t.startMorale + t.reviewMorale) * DEV.DRIVE_PER_MORALE;
-  if (m < 0) m *= (1 + DEV.DRIVE_DIVA * hasTrait(p, 'diva')) * (DEV.DRIVE_PRO_BASE - DEV.DRIVE_PRO * (p.hidden.professionalism / 200));
+  if (m < 0) m *= (1 + DEV.DRIVE_DIVA * hasTrait(p, 'diva')) * (DEV.DRIVE_PRO_BASE - DEV.DRIVE_PRO * (p.psyche.professionalism / 200));
   return Math.max(DEV.DRIVE_MIN, Math.min(DEV.DRIVE_MAX, t.drive * t.reviewDrive * (1 + m)));
 }
 
@@ -336,7 +336,7 @@ export function developSummerPart(world: World, p: Player, date: string, part: S
   const athl = base.filter((b) => inPart(b.cls, 'athletic') && b.d > 0);
   const planNorm = athl.length && plan ? athl.reduce((a, b) => a + b.d, 0) / Math.max(1e-9, athl.reduce((a, b) => a + b.d * (pw[b.key] ?? 1), 0)) : 1;
   const noise = (key: string) => DEV.NOISE_MIN + hash01(`${tag}:${part}:${p.id}:${key}`) * DEV.NOISE_SPAN;
-  const pro = DEV.PRO_DECLINE_BASE - p.hidden.professionalism / DEV.PRO_DECLINE_DIV;
+  const pro = DEV.PRO_DECLINE_BASE - p.psyche.professionalism / DEV.PRO_DECLINE_DIV;
   const next = { skater: { ...p.skater } as AttrMap, goalie: p.goalie ? ({ ...p.goalie } as AttrMap) : undefined };
   let decl = 0;
   for (const b of base) {

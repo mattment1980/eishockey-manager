@@ -8,6 +8,7 @@
 import type { Club, Fixture, Matchplan, Player, Position } from '@ehm/schema';
 import { GOALIE_ATTRIBUTES, SKATER_ATTRIBUTES } from '@ehm/schema';
 import { hash01 } from '../base/index.ts';
+import { neutralPsyche } from '../people/index.ts';
 import { SHORTAGE } from '../config/season.ts';
 import { YOUNG } from '../config/young.ts';
 import { checkDressed, type CheckContext, type CheckRules } from '../base/index.ts';
@@ -58,7 +59,8 @@ function makeTemp(template: Player, club: Club, fixture: Fixture, k: number, pos
     position: pos,
     skater: flat(SKATER_ATTRIBUTES, g ? 30 : v),
     goalie: g ? flat(GOALIE_ATTRIBUTES, v) : template.goalie,
-    hidden: { potential: 50, consistency: 50, injuryProneness: 50, professionalism: 50, adaptability: 50, malleability: 50 },
+    hidden: { potential: 50, consistency: 50, injuryProneness: 50 },
+    psyche: neutralPsyche({ professionalism: 50, adaptability: 50, malleability: 50 }),
     condition: { fitness: 100, form: 50, morale: 55 },
     traits: [],
     contract: template.contract ? { ...template.contract, clubId: club.id, promises: [] } : null,

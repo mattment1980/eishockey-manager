@@ -45,7 +45,7 @@ export const PRESS: PressQuestion[] = [
       { id: 'team', label: 'Teamgedanke: „Bei uns gewinnt die Mannschaft“', hint: 'Mannschaft ↑',
         resolve: () => ({ text: 'Die Mannschaft nimmt die Botschaft mit ins Training.', tone: 'good', effects: [{ kind: 'morale', target: 'team', amount: 1, traits: { teamplayer: 1 } }] }) },
       { id: 'critic', label: 'Fordernd: „Er muss noch zulegen“', hint: 'Profis nehmen es als Ansporn, Divas nicht',
-        resolve: (c) => (c.star!.hidden.professionalism > 130
+        resolve: (c) => (c.star!.psyche.professionalism > 130
           ? { text: `${c.star!.firstName} ${c.star!.lastName} lächelt die Kritik weg und bleibt nach dem Training länger auf dem Eis.`, tone: 'good', effects: [{ kind: 'morale', target: 'subject', amount: 1 }, { kind: 'form', target: 'subject', amount: 4 }] }
           : { text: `${c.star!.firstName} ${c.star!.lastName} ist sauer über die öffentliche Kritik.`, tone: 'bad', effects: [{ kind: 'morale', target: 'subject', amount: -5 }] }) },
     ],

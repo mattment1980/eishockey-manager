@@ -1,7 +1,7 @@
 /** Datenmodell: Spieler und Staff: Entwicklung, Statistik, Verletzungen */
 import { z } from 'zod';
 import { PlayerYouthSchema } from './youth.ts';
-import { ConditionSchema, ContractSchema, GoalieAttributesSchema, HiddenAttributesSchema, PositionSchema, Rating, SkaterAttributesSchema, TraitSchema } from './basics.ts';
+import { ConditionSchema, ContractSchema, GoalieAttributesSchema, HiddenAttributesSchema, PositionSchema, PsycheSchema, Rating, SkaterAttributesSchema, TraitSchema } from './basics.ts';
 
 /** Entwicklungsverlauf eines Spielers */
 export const PlayerDevSchema = z.object({
@@ -104,6 +104,8 @@ export const PlayerSchema = z.object({
   skater: SkaterAttributesSchema,
   goalie: GoalieAttributesSchema.optional(),
   hidden: HiddenAttributesSchema,
+  /** Grundeigenschaften des Charakters (P-12) */
+  psyche: PsycheSchema,
   condition: ConditionSchema,
   traits: z.array(TraitSchema),
   contract: ContractSchema.nullable(),
@@ -150,7 +152,7 @@ export const PlayerSchema = z.object({
 });
 export type Player = z.infer<typeof PlayerSchema>;
 
-export const StaffRoleSchema = z.enum(['headCoach', 'assistantCoach', 'goalieCoach', 'scout', 'youthCoach', 'manager', 'doctor', 'physio', 'athleticsCoach', 'sponsorManager', 'equipmentManager', 'sportsDirector']);
+export const StaffRoleSchema = z.enum(['headCoach', 'assistantCoach', 'goalieCoach', 'scout', 'youthCoach', 'manager', 'doctor', 'physio', 'athleticsCoach', 'sponsorManager', 'equipmentManager', 'sportsDirector', 'psychologist']);
 export type StaffRole = z.infer<typeof StaffRoleSchema>;
 
 export const StaffSchema = z.object({
@@ -171,6 +173,8 @@ export const StaffSchema = z.object({
     /** Vermarktung und Verhandlung (Geschäftsführer) */
     business: Rating.default(60),
   }),
+  /** Grundeigenschaften des Charakters wie bei Spielern (P-12 R6) */
+  psyche: PsycheSchema,
   traits: z.array(TraitSchema),
   /** Scouting-Region (nur Scouts) */
   region: z.string().optional(),

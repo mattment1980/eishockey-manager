@@ -188,7 +188,7 @@ export function talkStats(world: World, p: Player): TalkStats {
 
 function ctxOf(world: World, club: Club, p: Player): TalkCtx {
   return {
-    world, club, p, s: talkStats(world, p), age: ageOn(p.birthDate, world.date), pro: p.hidden.professionalism / 200,
+    world, club, p, s: talkStats(world, p), age: ageOn(p.birthDate, world.date), pro: p.psyche.professionalism / 200,
     roll: (key) => hash01(`exit:${world.season}:${p.id}:${key}`),
     trait: (id) => hasTrait(p, id),
     rev: summerOf(world, club.id).review?.lines.find((l) => l.playerId === p.id) ?? null,

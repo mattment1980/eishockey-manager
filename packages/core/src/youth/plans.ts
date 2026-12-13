@@ -106,7 +106,7 @@ export function applyYouthPlans(world: World, season: number, date: string): Wor
 export function youthTrait(world: World, club: Club, p: Player, team: YouthTeam, rng: Rng): Player {
   const ac = club.academy;
   const pro = ac.housing === 'smallBoarding' || ac.housing === 'largeBoarding' ? YOUTH_TRAITS.PRO_BOARDING : ac.housing === 'families' ? YOUTH_TRAITS.PRO_FAMILIES : 0;
-  let out: Player = pro ? { ...p, hidden: { ...p.hidden, professionalism: clamp(p.hidden.professionalism + pro, 1, 200) } } : p;
+  let out: Player = pro ? { ...p, psyche: { ...p.psyche, professionalism: clamp(p.psyche.professionalism + pro, 1, 200) } } : p;
   if (out.traits.length >= YOUTH_TRAITS.MAX_TRAITS || rng.next() >= YOUTH_TRAITS.CHANCE) return out;
   const coach = coachOf(world, club.id, team);
   const mot = coach ? coach.ratings.motivation / 200 : 0.4, disc = coach ? coach.ratings.discipline / 200 : 0.4;

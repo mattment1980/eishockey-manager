@@ -176,7 +176,7 @@ export function talentReport(world: World, clubId: string, p: Player): TalentRep
   const need: TalentReport['need'] = depth < target - 1 || young === 0 ? 'hoch' : depth <= target ? 'mittel' : 'gering';
   const ov = overall(p);
   const beats = mates.filter((x) => overall(x) < ov).length;
-  const prof = p.hidden.professionalism;
+  const prof = p.psyche.professionalism;
   const work = prof >= 140 ? 'vorbildlich – ist als Erster auf dem Eis' : prof >= 100 ? 'ordentlich' : 'lässig – muss man antreiben';
   void v;
   // Der Nachwuchsleiter kennt seine Talente gut: Einschätzung mit kleiner Unschärfe

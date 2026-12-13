@@ -47,7 +47,7 @@ export function check(c: Cond, ctx: EventCtx): boolean {
 
 function matches(f: PlayerFilter, p: Player, ctx: EventCtx): boolean {
   if (f.trait && !hasTrait(p, f.trait)) return false;
-  if (f.professionalismBelow !== undefined && !(p.hidden.professionalism < f.professionalismBelow)) return false;
+  if (f.professionalismBelow !== undefined && !(p.psyche.professionalism < f.professionalismBelow)) return false;
   if (f.moraleBelow !== undefined && !(p.condition.morale < f.moraleBelow)) return false;
   if (f.overallAbove !== undefined && !(overall(p) > f.overallAbove)) return false;
   if (f.overallAtLeast !== undefined && !(overall(p) >= f.overallAtLeast)) return false;

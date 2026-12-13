@@ -393,8 +393,8 @@ describe('Z-3: Entwicklung in zwei Schritten', () => {
     // Motivation: schlechte Stimmung, Diva vs. Profi
     const p = w.players.find((x) => x.id === t0.playerId)!;
     const sad = setSummer(w, me, (s) => ({ ...s, talks: { ...s.talks, [p.id]: { ...s.talks[p.id], answer: 'x', reviewAnswer: 'y', startMorale: -6, reviewMorale: -4 } } }));
-    const asDiva = { ...sad, players: sad.players.map((x) => (x.id === p.id ? { ...x, traits: [{ id: 'diva' as const, strength: 90 }], hidden: { ...x.hidden, professionalism: 40 } } : x)) };
-    const asPro = { ...sad, players: sad.players.map((x) => (x.id === p.id ? { ...x, traits: [], hidden: { ...x.hidden, professionalism: 190 } } : x)) };
+    const asDiva = { ...sad, players: sad.players.map((x) => (x.id === p.id ? { ...x, traits: [{ id: 'diva' as const, strength: 90 }], psyche: { ...x.psyche, professionalism: 40 } } : x)) };
+    const asPro = { ...sad, players: sad.players.map((x) => (x.id === p.id ? { ...x, traits: [], psyche: { ...x.psyche, professionalism: 190 } } : x)) };
     const dDiva = summerDrive(asDiva, asDiva.players.find((x) => x.id === p.id)!), dPro = summerDrive(asPro, asPro.players.find((x) => x.id === p.id)!);
     expect(dPro).toBeLessThan(1);
     expect(dDiva).toBeLessThan(dPro - 0.1);

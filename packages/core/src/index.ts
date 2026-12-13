@@ -28,7 +28,7 @@ export {
 export {
   type AttrView, CATEGORY, type PlayerView, REGIONS, REGION_LABEL, ROLE_MAIN, type Region, STAFF_ROLE_LABEL, aiMoneyTight,
   aiPerceived, askingSalary, businessManager, directorOf, expiringStaff, extendStaff, extendStaffContracts, formatView,
-  hireStaff, initScouting, knownOwn, levelOf, playerView, regionOf, releaseStaff, scoutsOf, seenPotential, setStaffLeave,
+  hireStaff, initScouting, knownOwn, levelOf, neutralPsyche, playerView, regionOf, releaseStaff, scoutsOf, seenPotential, setStaffLeave,
   severance, sponsorWork, staffDemand, staffLevel, staffQualityFor, staffSalary, toggleScoutLeague, updateScouting,
 } from './people/index.ts';
 export {

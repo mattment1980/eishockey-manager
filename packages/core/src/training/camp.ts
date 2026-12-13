@@ -19,7 +19,7 @@ import { textOf, outcome } from '../effects/index.ts';
 function campPick(p: CampPick, roster: Player[], world: World, first?: Player): Player | undefined {
   if (p.by === 'youngest') return [...roster].sort((a, b) => ageOn(a.birthDate, world.date) - ageOn(b.birthDate, world.date))[0];
   if (p.by === 'topLeadership') { const lead = [...roster].sort((a, b) => b.skater.leadership - a.skater.leadership); return p.notFirst ? lead.filter((x) => x !== first)[0] : lead[0]; }
-  if (p.by === 'lowestProfessionalism') return [...roster].sort((a, b) => a.hidden.professionalism - b.hidden.professionalism)[Math.floor(hash01(`${p.seasonKey}:${world.season}`) * p.amongFirst)];
+  if (p.by === 'lowestProfessionalism') return [...roster].sort((a, b) => a.psyche.professionalism - b.psyche.professionalism)[Math.floor(hash01(`${p.seasonKey}:${world.season}`) * p.amongFirst)];
   return undefined;
 }
 

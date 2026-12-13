@@ -1,4 +1,4 @@
-import { policyOf, aiMoneyTight, CONFIG, strengthRanking, contractedTo, contractSquadOf } from '@ehm/core';
+import { policyOf, aiMoneyTight, CONFIG, strengthRanking, contractedTo, contractSquadOf, neutralPsyche } from '@ehm/core';
 import { ensureAcademy } from './academyYear.ts';
 import {
   SCHEMA_VERSION, SKATER_ATTRIBUTES, GOALIE_ATTRIBUTES,
@@ -355,10 +355,13 @@ export class WorldGenerator {
         potential: r200(potential),
         consistency: r200(rng.normal(100, 25)),
         injuryProneness: r200(rng.normal(90, 25)),
+      },
+      // Grundeigenschaften (P-12): bis zur eigenen Erzeugung (a3) die drei bisherigen Werte, der Rest in der Mitte
+      psyche: neutralPsyche({
         professionalism: r200(rng.normal(105, 25)),
         adaptability: r200(rng.normal(100, 25)),
         malleability: r200(clamp(180 - o.age * 4 + rng.normal(0, 15), 10, 200)),
-      },
+      }),
       condition: { fitness: Math.round(rng.float(94, 100)), form: Math.round(clamp(rng.normal(50, 8), 20, 80)), morale: Math.round(clamp(rng.normal(62, 8), 30, 90)) },
       traits,
       contract: o.clubId
@@ -403,6 +406,7 @@ export class WorldGenerator {
       nationalities: [nat],
       role,
       ratings,
+      psyche: neutralPsyche(),
       traits,
       region: role === 'scout' ? this.rng.pick(['DE', 'Skandinavien', 'Nordamerika', 'Osteuropa']) : undefined,
       contract: clubId ? makeContract({ clubId, salary: staffSalary(role, q), untilSeason, role: 'regular' }) : null,
@@ -427,6 +431,7 @@ export class WorldGenerator {
         nationalities: [nat],
         role,
         ratings: { tactics: rt(), motivation: rt(), discipline: rt(), development: rt(), scouting: rt(), medical: 60, business: 60 },
+        psyche: neutralPsyche(),
         traits,
         region: role === 'scout' ? this.rng.pick(['DE', 'Skandinavien', 'Nordamerika', 'Osteuropa']) : undefined,
         contract: makeContract({ clubId, salary: Math.round((role === 'headCoach' ? 110_000 : 60_000) * this.rng.float(0.8, 1.3) / 1000) * 1000, untilSeason: this.season + this.rng.int(0, 2), role: 'regular' }),
