@@ -1,7 +1,7 @@
 /** P-12 Charakter: Grundeigenschaften (Schema a2, Erzeugung a3) */
 import { describe, expect, it } from 'vitest';
 import { PSYCHE_KEYS } from '@ehm/schema';
-import { CONFIG, initialTraits, rollPsyche, simulateMatch, traitScore } from '@ehm/core';
+import { CONFIG, initialTraits, levelOfClub, offerUtility, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore } from '@ehm/core';
 import type { TeamInput } from '@ehm/core';
 import { LAB } from '@ehm/data';
 import { startWorld } from './fixtures.ts';
@@ -99,5 +99,22 @@ describe('Grundeigenschaften (P-12)', () => {
       expect(on.awayPim).toBeGreaterThan(off.awayPim * 1.15);
       expect(on.homeBlocks).toBeGreaterThan(off.homeBlocks * 1.1);
     } finally { undo(); }
+  });
+
+  it('Athlet erholt sich schneller, Karrierist zieht es zu größeren Vereinen (a4b)', () => {
+    const w0 = startWorld(2026);
+    const p0 = w0.players.find((p) => p.contract && p.position !== 'G')!;
+    const tired = (traits: { id: 'athlet' | 'karrierist'; strength: number }[]) => ({ ...w0, players: w0.players.map((p) => (p.id === p0.id ? { ...p, traits, condition: { ...p.condition, fitness: 60 } } : p)) });
+    const fit = (w: typeof w0) => recoverFitness(w, 1).players.find((p) => p.id === p0.id)!.condition.fitness;
+    expect(fit(tired([{ id: 'athlet', strength: 80 }]))).toBeGreaterThan(fit(tired([])));
+    // Angebot eines Vereins aus einer höheren Liga: Karrierist bewertet es höher
+    const own = w0.clubs.find((c) => c.id === p0.contract!.clubId)!;
+    const level = (id: string) => levelOfClub(w0, id) ?? 99;
+    const higher = w0.clubs.find((c) => level(c.id) < level(own.id));
+    if (higher) {
+      const terms = standardTerms(w0, p0, higher, 2);
+      const u = (w: typeof w0) => offerUtility(w, w.players.find((p) => p.id === p0.id)!, higher.id, terms, w.season + 1);
+      expect(u(tired([{ id: 'karrierist', strength: 80 }]))).toBeGreaterThan(u(tired([])));
+    }
   });
 });

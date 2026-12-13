@@ -13,7 +13,8 @@ import { PERK_COST, group, isImportDE, roleIdx } from '../base/index.ts';
 import { CAP_WISH, SALARY, ROLE_SHARE, ROLE_SLOTS, UTILITY, HOMEGROWN_DISCOUNT, SALARY_MARKET, PREFS, PERK_VALUE, OUTLOOK } from '../config/market.ts';
 import { FINE } from '../config/lead.ts';
 import { abroadPrice, askingOf, familyOf, priceAt } from './segments.ts';
-import { bestStrength } from '../lineup/index.ts';
+import { bestStrength, hasTrait } from '../lineup/index.ts';
+import { TRAIT_FX } from '../config/traits.ts';
 
 /** Gehaltsvorstellung (Jahresgehalt) */
 /**
@@ -342,15 +343,20 @@ export function offerUtility(world: World, p: Player, clubId: string, terms: Ter
   // Über der Entwicklungsgrenze der Liga: Spieler will unbedingt höher spielen (Entscheidung Matthias 29.11.2026)
   const stuck = aboveLeagueCap(world, p, clubId);
   const capWish = stuck ? -(CAP_WISH + UTILITY.CAP_WISH_SPORT * pr.sport) : 0;
-  const loyalty = stuck ? 0 : contractedTo(p, clubId)
-    ? UTILITY.LOYALTY + (p.condition.morale - UTILITY.LOYALTY_MORALE_REF) / UTILITY.LOYALTY_MORALE_DIV - p.contract.promises.filter((x) => x.status === 'broken').length * UTILITY.LOYALTY_BROKEN
+  // P-12 Karrierist: zieht es zu größeren Vereinen (höhere Liga, sportlich stärker), Treue zum eigenen Verein schwach
+  const kar = hasTrait(p, 'karrierist') ? TRAIT_FX.karrierist : null;
+  const climb = kar && p.contract && !contractedTo(p, clubId)
+    ? kar.STEP_UP * Math.max(0, (curLevel ?? level) - level) + kar.SPORT * Math.max(0, sport - clubSportScore(world, p.contract.clubId))
     : 0;
+  const loyalty = (kar ? kar.LOYALTY : 1) * (stuck ? 0 : contractedTo(p, clubId)
+    ? UTILITY.LOYALTY + (p.condition.morale - UTILITY.LOYALTY_MORALE_REF) / UTILITY.LOYALTY_MORALE_DIV - p.contract.promises.filter((x) => x.status === 'broken').length * UTILITY.LOYALTY_BROKEN
+    : 0);
   const noise = (hash01(`passt:${p.id}:${clubId}`) - 0.5) * UTILITY.NOISE;
   // Eigengewächs: akzeptiert beim Ausbildungsverein ein um HOMEGROWN_DISCOUNT niedrigeres Gehalt
   const homegrown = pr.money * homegrownDiscount(world, p, clubId);
   // Heimkabine (S-02a): Profibedingungen wirken wie etwas mehr oder weniger Gehalt
   const locker = pr.money * lockerMarket(club);
-  return locker + homegrown + pr.money * money + pr.role * role + pr.sport * sport * UTILITY.SPORT_WEIGHT + pr.security * security + clauses + promises + attract + prestige + refuseDown + capWish + loyalty + noise;
+  return locker + homegrown + pr.money * money + pr.role * role + pr.sport * sport * UTILITY.SPORT_WEIGHT + pr.security * security + clauses + promises + attract + prestige + refuseDown + capWish + climb + loyalty + noise;
 }
 
 /** Mindestnutzen, ab dem der Spieler unterschreibt – sinkt, wenn die Frist verstrichen ist. */

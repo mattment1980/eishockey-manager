@@ -3,7 +3,8 @@ import { fixturesOfClub } from '../base/index.ts';
 import type { World, Club, Player, Fixture, Training, TrainingUnit, TrainingFocus, TrainingIntensity, IndividualFocus, AutoPick } from '@ehm/schema';
 import { overall, toDisplay, ageOn } from '../base/index.ts';
 import { addDays, daysBetween, hash01 } from '../base/index.ts';
-import { pairKey, CHEM_START } from '../lineup/index.ts';
+import { pairKey, CHEM_START, hasTrait } from '../lineup/index.ts';
+import { TRAIT_FX } from '../config/traits.ts';
 import { mergeTable, clubOf, squadOf } from '../base/index.ts';
 import { trainingInjuries } from './injuries.ts';
 import { familiarityKeys, familiarityValue, learningRate, trainFamiliarity, teamFamiliarity } from '../lineup/index.ts';
@@ -152,7 +153,8 @@ export function weekEffect(p: Player, units: TrainingUnit[], games: number, indi
     morale += it.morale;
   }
   const hard = units.filter((u) => u.intensity === 'hard').length * (boost > 1 ? TRAIN.CAMP_HARD : 1);
-  const tolerance = TRAIN.TOL_BASE - p.psyche.professionalism / 200 * TRAIN.TOL_SPAN; // Profis stecken harte Wochen besser weg
+  const tolerance = (TRAIN.TOL_BASE - p.psyche.professionalism / 200 * TRAIN.TOL_SPAN) // Profis stecken harte Wochen besser weg
+    * (hasTrait(p, 'trainingsweltmeister') ? TRAIT_FX.trainingsweltmeister.TOLERANCE : 1); // P-12
   if (hard >= 3) morale += TRAIN.HARD3 * tolerance; else if (hard >= 2) morale += TRAIN.HARD2 * tolerance;
   if (games >= TRAIN.CRAMMED_GAMES && hard >= 1) { fitness -= TRAIN.CRAMMED_FITNESS; morale -= TRAIN.CRAMMED_MORALE; }
   if (individual) { morale += TRAIN.INDIV_MORALE; fitness -= TRAIN.INDIV_FITNESS; }

@@ -4,6 +4,7 @@ import { lockerMorale } from '../base/index.ts';
 import type { MatchResult } from '../base/index.ts';
 import { toDisplay } from '../base/index.ts';
 import { CHEM_START, CHEM, MORALE } from '../config/chemistry.ts';
+import { TRAIT_FX } from '../config/traits.ts';
 import { CAPTAIN_PICK } from '../config/chemistry.ts';
 import { playerIndex, staffOfClub, updateClub, clubOf, playClubId, squadOf } from '../base/index.ts';
 
@@ -201,7 +202,9 @@ export function updateAfterGames(world: World, games: { fixture: Fixture; result
           const p1 = byId.get(unit[i]), p2 = byId.get(unit[j]);
           const bonus = p1 && p2 ? (hasTrait(p1, 'teamplayer') + hasTrait(p2, 'teamplayer')) * CHEM.TEAMPLAYER_BONUS : 0;
           const c0 = chem[k] ?? CHEM_START;
-          chem[k] = Math.min(100, c0 + Math.max(0, CHEM.TARGET - c0) * CHEM.GROWTH + bonus);
+          // P-12 Musterschüler: seine Paare spielen sich schneller ein
+          const pupil = p1 && p2 && (hasTrait(p1, 'musterschueler') || hasTrait(p2, 'musterschueler')) ? TRAIT_FX.musterschueler.CHEM : 1;
+          chem[k] = Math.min(100, c0 + Math.max(0, CHEM.TARGET - c0) * CHEM.GROWTH * pupil + bonus);
         }
       }
     }

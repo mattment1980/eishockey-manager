@@ -187,6 +187,8 @@ export const K08 = {
   OPFER: 1, OPFER_PK: 1,
   /** P-12 Eiskalt (a4b, Matthias 13.12.2026): Wertpunkte beim Abschluss in den letzten EISKALT_SECS Sekunden der regulären Spielzeit bei höchstens einem Tor Abstand (Ziel 10). Startwert 0. Spanne 0–20 */
   EISKALT: 0, EISKALT_SECS: 120,
+  /** P-12 Freigeist (a4b, Matthias 13.12.2026): Wertpunkte in kreativen Szenen (Kreisen, Querpass, Slotpass; Ziel 8), Abzug in den übrigen Szenen (Scheibenverluste; Ziel 3). Startwert 0. Spannen 0–15 / 0–8 */
+  TB_FREI: 0, TB_FREI_RISK: 0,
   /** Doppelte kleine Strafe bei hohem Stock, große Strafe bei Check gegen die Bande */
   P_2P2: 0.25, P_MAJOR_BOARD: 0.1,
   /** Startpunkte des Angriffs bei verzögerter Strafe */

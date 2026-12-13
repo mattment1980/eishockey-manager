@@ -107,3 +107,24 @@ export const TRAIT_THRESHOLD: Record<TraitId, number> = {
   medienliebling: 28, disziplinfanatiker: 30, spielerversteher: 20.3, motivator: 21.3, ausbilder: 23.7, taktikfuchs: 20.5,
   schleifer: 24.7, pressefuchs: 29, feuerwehrmann: 37, alterHaudegen: 31.5, menschenkenner: 21,
 };
+
+/**
+ * Feste Wirkungen der Züge außerhalb der Engine (P-12 a4b, Entscheidungen Matthias 13.12.2026 im Zugkatalog).
+ * Engine-Wirkungen stehen in `K08`/`MOOD` (dort neutral bis zur Kalibrierung); diese hier wirken mit Startwerten.
+ */
+export const TRAIT_FX = {
+  /** Trainingsweltmeister: Belastung harter Wochen × TOLERANCE (kleiner = verträgt mehr; 0,6–1), Trainingsanteil der Entwicklung × TRAIN_DEV (1–1,2), Formausschlag nach Spielen × FORM_SWING (1–2) */
+  trainingsweltmeister: { TOLERANCE: 0.85, TRAIN_DEV: 1.05, FORM_SWING: 1.5 },
+  /** Schlendrian: Entwicklung × DEV (0,7–1), körperlicher Abbau DECLINE_EARLIER Jahre früher (0–4) */
+  schlendrian: { DEV: 0.9, DECLINE_EARLIER: 2 },
+  /** Spätzünder: Wachstum Technik/Mental GROWTH_LATER Jahre länger (0–4); ab JUMP_FROM Jahren Chance auf Entwicklungssprung × JUMP (1–4) */
+  spaetzuender: { GROWTH_LATER: 2, JUMP_FROM: 22, JUMP: 2.5 },
+  /** Musterschüler: Taktik-Lerntempo des Vereins + LEARN je Musterschüler im Kader (0–0,01; Grundtempo ≈ 0,02–0,035), Chemie-Wachstum seiner Paare × CHEM (1–1,6) */
+  musterschueler: { LEARN: 0.003, CHEM: 1.3 },
+  /** Athlet: Fitness-Erholung × RECOVER (1–1,3), körperlicher Abbau DECLINE_LATER Jahre später (0–4) */
+  athlet: { RECOVER: 1.15, DECLINE_LATER: 2 },
+  /** Partylöwe: am FREE_DAYS-ten spielfreien Tag in Folge einmal Fitness FITNESS und Moral MORALE (Feier); FITNESS −8–0, MORALE 0–5 */
+  partyloewe: { FREE_DAYS: 2, FITNESS: -3, MORALE: 2 },
+  /** Karrierist: Sommer-Antrieb × DRIVE (1–1,15); Angebot eines größeren Vereins + STEP_UP je Liga höher und + SPORT × Vorsprung der sportlichen Stärke; Treue zum eigenen Verein × LOYALTY (0–1) */
+  karrierist: { DRIVE: 1.05, STEP_UP: 0.25, SPORT: 0.15, LOYALTY: 0.5 },
+};

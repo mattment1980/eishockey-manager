@@ -233,6 +233,7 @@ const REASON: Record<string, { label: string; tone: 'top' | 'low' | ''; tip: str
   limit: { label: 'am Limit', tone: '', tip: 'Viel mehr ist bei seinen Anlagen nicht drin' },
   alter: { label: 'Alter', tone: 'low', tip: 'Der Abbau mit dem Alter' },
   sprung: { label: 'Entwicklungssprung', tone: 'top', tip: 'Der Knoten ist geplatzt' },
+  spaetzuender: { label: 'Spätzünder', tone: 'top', tip: 'Spät, aber jetzt ist der Knoten geplatzt' },
   motiviert: { label: 'hochmotiviert', tone: 'top', tip: 'Nach dem Exit-Gespräch voll im Saft' },
   unmotiviert: { label: 'lustlos', tone: 'low', tip: 'Das Exit-Gespräch hat ihn eher gebremst' },
   diva: { label: 'Diva verbummelt', tone: 'low', tip: 'Beleidigt in den Urlaub – entsprechend der Sommer' },

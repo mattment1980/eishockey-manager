@@ -3,7 +3,8 @@ import { toDisplay } from '../base/index.ts';
 import { FAM_DEFAULT } from '../config/training.ts';
 import { FAM_NEUTRAL } from '../config/training.ts';
 import { FAM_FLOOR } from '../config/training.ts';
-import { contractedTo } from '../base/index.ts';
+import { contractedTo, playsFor } from '../base/index.ts';
+import { TRAIT_FX } from '../config/traits.ts';
 
 /**
  * Taktik-Eingespieltheit eines Teams: Wie gut beherrscht die Mannschaft die gewählten
@@ -39,7 +40,9 @@ export function learningRate(world: World, clubId: string): number {
   const head = staff.find((s) => s.role === 'headCoach');
   const tactics = head ? toDisplay(head.ratings.tactics) : 8;
   const fox = staff.some((s) => s.traits.some((t) => t.id === 'taktikfuchs' && t.strength >= 50));
-  return 0.015 + tactics * 0.001 + (fox ? 0.008 : 0);
+  // P-12 Musterschüler im Kader lernen neue Systeme schnell und ziehen das Team mit
+  const pupils = world.players.filter((p) => playsFor(p, clubId) && p.traits.some((t) => t.id === 'musterschueler' && t.strength >= 50)).length;
+  return 0.015 + tactics * 0.001 + (fox ? 0.008 : 0) + pupils * TRAIT_FX.musterschueler.LEARN;
 }
 
 /** Eingespieltheit nach einem Spiel (gespielt = genutzte Systeme wachsen, der Rest verblasst leicht) */

@@ -26,7 +26,7 @@ import { reviewLicences } from '../season/index.ts';
 import { coachingCapacity, defaultRules } from '../lineup/index.ts';
 import { updateAfterGames, unitChemistry, teamClimate, captainOf } from '../lineup/index.ts';
 import { toDisplay, overall } from '../base/index.ts';
-import { recoverFitness, updateCondition } from '../training/index.ts';
+import { partyNights, recoverFitness, updateCondition } from '../training/index.ts';
 import { updateFamiliarity } from '../lineup/index.ts';
 import { developMonths } from '../training/index.ts';
 import { runTraining } from '../training/index.ts';
@@ -381,6 +381,7 @@ export function finishDay(world: World, preplayed: Record<string, MatchResult> =
   w = prepareNextDay(w);
   // Erholung über Nacht: Die Fitness erholt sich Tag für Tag
   w = recoverFitness(w, 1);
+  w = partyNights(w, date); // P-12 Partylöwe feiert an spielfreien Tagen
   if (played.length) {
     // Aufstiegslizenz prüfen, sobald ein Wettbewerb entschieden ist (S-18)
     w = reviewLicences(w);

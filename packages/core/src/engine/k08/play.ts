@@ -29,6 +29,8 @@ function traitBonus(p: SK, sc: string, T: TK, game: Game, side: Side): number {
     if (t.has('nervenbuendel')) b -= nerv;
   }
   if (t.has('heimstark') && side === 0) b += K08.TB_HEIM;
+  // P-12 Freigeist: kreativ in Kreisen, Querpass und Pass in den Slot – in den übrigen Szenen etwas unberechenbar
+  if (t.has('freigeist')) b += sc === 'kreisen' || sc === 'quer' || sc === 'slotpass' ? K08.TB_FREI : -K08.TB_FREI_RISK;
   return b;
 }
 
