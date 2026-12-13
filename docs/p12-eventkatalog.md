@@ -99,3 +99,7 @@ Mentor im Kader + junger Spieler bis 21, bevorzugt gleiche Position; gewichtet n
 ### 9 Kabinenfest – freigegeben (still, gut)
 
 Kabinenstimmung positiv (Start > +20) und eine Integrationsfigur organisiert (ohne sie kein Anlass). Folgen: alle Beziehungen im Kader leicht +, Organisator zusätzlich bei allen. Meldung immer sichtbar („{subject} hat die Mannschaft zum Bowling eingeladen. Bis spät in die Nacht.“). Fassung mit Haken: Spieler mit wenig Professionalität und Training am Folgetag – kleiner Fitnessabzug. Bild vorhanden (Teamabend).
+
+### 10 Versöhnung – freigegeben (still, gut; Matthias 13.12.2026: A)
+
+Integrationsfigur mit guter Beziehung zu beiden vermittelt zwischen einem Paar in Abneigung/Feindschaft; gewichtet nach ihren Beziehungen zu beiden und der Verträglichkeit des Paares. Gelingt: Paar-Beziehung deutlich + (aus der Feindschaft heraus), Integrationsfigur gewinnt bei beiden. Misslingt: sie verliert etwas bei dem mit dem größeren Ego. Still, weil eine Handlung nur eine Geldfrage wäre; gezieltes Versöhnen über Aussprache (Nr. 1) und Einzelgespräch (b5). Meldung mit Wissen des Trainers („{subject} hat {subject2} und {subject3} an einen Tisch gebracht. Ob das hält?“ / „Der Versuch von {subject}, zwischen {subject2} und {subject3} zu vermitteln, ist gescheitert.“). Kein Bild.
