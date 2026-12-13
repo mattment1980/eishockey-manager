@@ -9,4 +9,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
 | Claude (Chat „P-22“) | Doku | P-22 | Konzept fertig; Testprotokoll abstimmen. Bau übernimmt ein eigener Chat (trägt sich als „Spiellogik“ ein) | – | 12.12.2026 08:30 |
-| Claude (Chat „P-22 Bau“) | Doku | P-22 | T-9 gebaut (90600bb, kein Deploy); Spiellogik zurück an den Test (Spiel-Labor gegen P-22 aus, Übergabe Abschnitt 10). Wartet auf Befunde | `p22-engine-feinschliff` | 13.12.2026 11:10 |
+| Claude (Chat „P-22 Bau“) | Spiellogik | P-22 | Abschluss vor dem Merge: check:full --save, Backlog, Doku, Rücksprungzweig; Deploy erst auf Matthias' „Deploy“ | `p22-engine-feinschliff` | 13.12.2026 11:55 |
