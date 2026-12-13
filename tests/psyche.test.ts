@@ -1,7 +1,7 @@
 /** P-12 Charakter: Grundeigenschaften (Schema a2, Erzeugung a3) */
 import { describe, expect, it } from 'vitest';
 import { PSYCHE_KEYS } from '@ehm/schema';
-import { rollPsyche } from '@ehm/core';
+import { CONFIG, initialTraits, rollPsyche, traitScore } from '@ehm/core';
 import { LAB } from '@ehm/data';
 import { startWorld } from './fixtures.ts';
 
@@ -35,5 +35,24 @@ describe('Grundeigenschaften (P-12)', () => {
       return xs.reduce((a, b) => a + b, 0) / xs.length;
     };
     expect(mall(18, 22)).toBeGreaterThan(mall(30, 36));
+  });
+
+  it('Züge: Schwelle mit Puffer, Altersgrenze, Psycho schließt Hitzkopf ein', () => {
+    const base = rollPsyche('t', 30);
+    const flat = Object.fromEntries(Object.keys(base).map((k) => [k, 100])) as typeof base;
+    // Psycho: Ehrgeiz hoch, Nervenstärke, Selbstbeherrschung, Verträglichkeit tief → auch Hitzkopf passt, bleibt aber weg
+    const psycho = { ...flat, ambition: 170, composure: 40, selfControl: 40, agreeableness: 40 };
+    const t = initialTraits(psycho, 25, { kind: 'player' }, []).map((x) => x.id);
+    expect(t).toContain('psycho');
+    expect(t).not.toContain('hitzkopf');
+    // Mentor entsteht erst ab 27
+    const mentor = { ...flat, agreeableness: 160, professionalism: 160, sociability: 160 };
+    expect(initialTraits(mentor, 24, { kind: 'player' }, []).some((x) => x.id === 'mentor')).toBe(false);
+    expect(initialTraits(mentor, 29, { kind: 'player' }, []).some((x) => x.id === 'mentor')).toBe(true);
+    // knapp unter der Schwelle: entsteht nicht neu, bleibt aber, wenn vorhanden (Puffer)
+    const S = CONFIG.TRAIT_THRESHOLD.nervenbuendel;
+    const nerv = { ...flat, composure: Math.round(100 - S + 3) };
+    expect(traitScore(nerv, 'nervenbuendel')).toBeLessThan(S);
+    expect(initialTraits(nerv, 25, { kind: 'player' }, []).some((x) => x.id === 'nervenbuendel')).toBe(false);
   });
 });

@@ -4,7 +4,8 @@
  */
 import { ACADEMY as A, YOUTH_TRAITS } from '../config/youth.ts';
 import type { Club, News, Player, TraitId, World, YouthTeam } from '@ehm/schema';
-import { Rng, addNews, clamp, clubOf, isHuman, overall, rosterCount, rulesOf, talentStars } from '../base/index.ts';
+import { Rng, addNews, ageOn, clamp, clubOf, isHuman, overall, p12On, rosterCount, rulesOf, talentStars } from '../base/index.ts';
+import { deriveTraits } from '../people/index.ts';
 import { coachOf, expireTempUps, youthAge, youthPlayers } from '../academy/index.ts';
 import { signYouth } from './youth.ts';
 
@@ -107,6 +108,8 @@ export function youthTrait(world: World, club: Club, p: Player, team: YouthTeam,
   const ac = club.academy;
   const pro = ac.housing === 'smallBoarding' || ac.housing === 'largeBoarding' ? YOUTH_TRAITS.PRO_BOARDING : ac.housing === 'families' ? YOUTH_TRAITS.PRO_FAMILIES : 0;
   let out: Player = pro ? { ...p, psyche: { ...p.psyche, professionalism: clamp(p.psyche.professionalism + pro, 1, 200) } } : p;
+  // P-12: Züge folgen den Grundeigenschaften (das Internat hat die Professionalität verschoben); kein Zufallszug mehr
+  if (p12On()) return { ...out, traits: deriveTraits(out.psyche, ageOn(out.birthDate, world.date), { kind: 'player' }, out.traits) };
   if (out.traits.length >= YOUTH_TRAITS.MAX_TRAITS || rng.next() >= YOUTH_TRAITS.CHANCE) return out;
   const coach = coachOf(world, club.id, team);
   const mot = coach ? coach.ratings.motivation / 200 : 0.4, disc = coach ? coach.ratings.discipline / 200 : 0.4;

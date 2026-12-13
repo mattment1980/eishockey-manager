@@ -1,4 +1,4 @@
-import { policyOf, aiMoneyTight, CONFIG, strengthRanking, contractedTo, contractSquadOf, rollPsyche } from '@ehm/core';
+import { policyOf, aiMoneyTight, CONFIG, strengthRanking, contractedTo, contractSquadOf, rollPsyche, initialTraits } from '@ehm/core';
 import { ensureAcademy } from './academyYear.ts';
 import {
   SCHEMA_VERSION, SKATER_ATTRIBUTES, GOALIE_ATTRIBUTES,
@@ -340,7 +340,7 @@ export class WorldGenerator {
     let goalieFinal = goalie as Player['goalie'];
     if (group === 'G' && goalieFinal) goalieFinal = profileGoalie(goalieFinal, typRng).goalie;
     else if (group !== 'G') skaterFinal = profileSkater(skaterFinal, o.position, typRng).skater;
-    return {
+    const made: Player = {
       id,
       firstName,
       lastName,
@@ -382,6 +382,8 @@ export class WorldGenerator {
       suspended: 0,
       tryout: null,
     };
+    // Züge aus den Grundeigenschaften (P-12 a4a); Schalter aus: die Zufallszüge von oben
+    return { ...made, traits: initialTraits(made.psyche, o.age, { kind: 'player' }, made.traits) };
   }
 
   /** Staff-Mitglied mit Rolle und Qualität (für Markt und medizinische Abteilung) */
@@ -400,7 +402,7 @@ export class WorldGenerator {
     };
     const id = this.id('s');
     const age = this.rng.int(30, 60);
-    return {
+    const made: Staff = {
       id,
       firstName,
       lastName,
@@ -413,6 +415,7 @@ export class WorldGenerator {
       region: role === 'scout' ? this.rng.pick(['DE', 'Skandinavien', 'Nordamerika', 'Osteuropa']) : undefined,
       contract: clubId ? makeContract({ clubId, salary: staffSalary(role, q), untilSeason, role: 'regular' }) : null,
     };
+    return { ...made, traits: initialTraits(made.psyche, age, { kind: 'staff', role }, made.traits) };
   }
 
   private generateStaff(clubId: string, base: number): Staff[] {
@@ -427,7 +430,7 @@ export class WorldGenerator {
         : [];
       const id = this.id('s');
       const age = this.rng.int(34, 62);
-      return {
+      const made: Staff = {
         id,
         firstName,
         lastName,
@@ -440,6 +443,7 @@ export class WorldGenerator {
         region: role === 'scout' ? this.rng.pick(['DE', 'Skandinavien', 'Nordamerika', 'Osteuropa']) : undefined,
         contract: makeContract({ clubId, salary: Math.round((role === 'headCoach' ? 110_000 : 60_000) * this.rng.float(0.8, 1.3) / 1000) * 1000, untilSeason: this.season + this.rng.int(0, 2), role: 'regular' }),
       };
+      return { ...made, traits: initialTraits(made.psyche, age, { kind: 'staff', role }, made.traits) };
     });
   }
 }

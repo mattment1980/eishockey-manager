@@ -28,8 +28,8 @@ export {
 export {
   type AttrView, CATEGORY, type PlayerView, REGIONS, REGION_LABEL, ROLE_MAIN, type Region, STAFF_ROLE_LABEL, aiMoneyTight,
   aiPerceived, askingSalary, businessManager, directorOf, expiringStaff, extendStaff, extendStaffContracts, formatView,
-  hireStaff, initScouting, knownOwn, levelOf, playerView, regionOf, rollPsyche, releaseStaff, scoutsOf, seenPotential, setStaffLeave,
-  severance, sponsorWork, staffDemand, staffLevel, staffQualityFor, staffSalary, toggleScoutLeague, updateScouting,
+  hireStaff, initScouting, initialTraits, knownOwn, levelOf, playerView, regionOf, rollPsyche, releaseStaff, scoutsOf, seenPotential, setStaffLeave,
+  severance, sponsorWork, staffDemand, staffLevel, staffQualityFor, staffSalary, toggleScoutLeague, traitScore, updateScouting,
 } from './people/index.ts';
 export {
   BIZ_LEVEL_LABEL, CITY_SHOP_LABEL, DEPT_LABEL, KIT_LABEL, MEDIA_LABEL, ONLINE_SHOP_LABEL, TRAVEL_LABEL, adminPerSeason,
