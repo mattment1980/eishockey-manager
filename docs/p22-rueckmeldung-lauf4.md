@@ -1,0 +1,142 @@
+# P-22 Rückmeldung Lauf 4 (Test-Chat, 13.12.2026)
+
+Stand: Code `5aa0384` (Zweig `p22-engine-feinschliff`, T-6 und Schritt 9), `K08.K` 0,030. Gerechnet auf dem Laptop von Matthias.
+Vorgänger: `docs/p22-rueckmeldung-lauf3.md` (Läufe 1–3c). Übersicht aller Läufe als Präsentation: siehe Abschnitt 9.
+
+## Kurzfassung
+
+- **P-22 verändert Wirtschaft, Infrastruktur und Kaderentwicklung nicht.** Im Welt-Lauf (8 Welten × 15 Saisons, P-22 an gegen aus) unterscheidet sich keine Kennzahl zu Finanzen, Hallen, Fans, Stärke-Drift oder Meistervielfalt.
+- **Die Spiele sind enger geworden, wie gewollt.** Spiele mit 3+ Toren Unterschied: −2,3 Punkte in Liga 1 und −2,9 in Liga 3. Spiele mit einem Tor Unterschied sind in Liga 1 und 2 im Zielbereich.
+- **Ein Problem bleibt: zu viele Tore in Liga 1 und 2.** Gegenüber P-22 aus: +0,34 bzw. +0,39 Tore je Spiel, 10+ Tore +2,7 bzw. +3,5 Punkte. Die Fangquote der Torhüter fällt dabei um 0,6 bzw. 0,5 Punkte. Ursache: Torhüter oder T-5, siehe Befund 1. Die Grundchance je Schuss (`SHOT_BASE`) ist **nicht** der richtige Hebel.
+- **Drei Reihen holen über die Saison nicht mehr Punkte als vier** (+0,03 ± 0,04 je Spiel, nicht unterscheidbar). Das Ziel von T-3 ist erreicht. Der Abschlag `YOUNG.LINE_COST` ist mit 0,2–0,3 jetzt zu groß; gemessen wurden ≈ 0,03–0,13.
+- Fitness vor dem Spiel −0,7, jeder Zehnte −2 (Überlastung T-3). Verletzungen unverändert.
+- **Rechenzeit** P-22 an gegen aus: gleich (Z10 grün).
+
+## 1 Was gerechnet wurde
+
+| Teil | Aufbau | Ergebnis-Ordner |
+|---|---|---|
+| Spiel-Labor | Liga 1–3, Mannschaften nach 39 Spieltagen, „Saison“ und „verteilt“, je 6.000 Spiele; Varianten `SHOT_BASE` 0,055 / 0,0525 / 0,050, `K` 0,027 und Kombinationen | `p22-l4-liga{1,2,3}-{saison,verteilt}`, `p22-l4z-liga{1,2,3}` |
+| Drei Reihen über die Saison | 3 Welten × 2 Saisons, 36 Testvereine mit drei Reihen gegen dieselben mit vier | `p22-l4-drei-*.txt` |
+| Neumessung `LINE_COST` | `scripts/eichung-drei-reihen.ts spiegel` mit Saison-Fitness aus dem Drei-Reihen-Lauf (Stürmer 88,2 gegen 91,0; Verteidiger 88,5 gegen 88,4), 6.000 Spiele × 4 Welten je Liga | `p22-l4z-linecost.txt` |
+| Welt-Lauf | 8 Welten × 15 Saisons, alle Spiele mit der Engine; Basis P-22 an gegen `{"P22.ON":false}` | `p22-l4-welt` |
+
+Nicht gemacht: `pnpm simlab eichen` (Würfeltabelle). Der Welt-Lauf rechnet mit der Engine, die Würfeltabelle wird dafür nicht gebraucht. Das Eichen steht vor dem Merge noch aus (siehe Abschnitt 8).
+
+## 2 Zielgrößen (Stand nach Lauf 4)
+
+| Ziel | Stand | Ampel |
+|---|---|---|
+| Z1–Z8 | unverändert gegenüber Lauf 3c (keine Änderung an diesen Stellschrauben) | wie Lauf 3c |
+| Z9a Stärkewirkung „verteilt“ (Spiel-Labor) | L1 70,2 · L2 68,2 · L3 67,8 % (Ziel 62–65, nicht darunter) | gelb: zu hoch, nicht zu niedrig |
+| Z9a im Welt-Lauf (+1 Stärkepunkt) | L1 65,7 · L2 66,6 · L3 68,4 % (P-22 aus: 64,6 / 64,2 / 66,8) | L1 grün, L2/L3 gelb |
+| Z9b 10+ Tore „nicht schlechter als heute“ | Welt: L1 11,3 (aus 8,6) · L2 13,1 (aus 9,6) · L3 11,8 (aus 11,6) | **rot** L1/L2, grün L3 |
+| Z9c Tore | Welt: L1 6,11 (aus 5,77) · L2 6,37 (aus 5,98) · L3 6,14 (aus 6,17) | gelb |
+| Z9c Verlängerung | Welt: L1 19,4 · L2 18,6 · L3 17,6 % (aus 19,6 / 19,2 / 17,5) | gelb, nicht P-22 → O-42 |
+| Z9c Ein-Tor-Spiele | Welt: L1 41,8 · L2 41,2 · L3 38,6 % (aus 41,6 / 42,0 / 37,7) | grün, L3 rot wie ohne P-22 |
+| Z9c Heimsiege | Welt: L1 55,5 · L2 55,6 · L3 55,0 % | grün |
+| Z10 Rechenzeit | Welt-Lauf je Welt ≈ 1.950 s an gegen ≈ 2.010 s aus | grün |
+
+Zum Vergleich: Die Spiel-Labor-Mannschaften „nach 39 Spieltagen“ haben ≈ 0,8 Tore mehr als die Welt (L1 basis 6,96 gegen 6,11). Für das Torniveau zählt deshalb der Welt-Lauf. Das Spiel-Labor zeigt nur die Richtung einer Stellschraube.
+
+## 3 Befunde an den Bau
+
+### Befund 1 – Mehr Tore mit P-22, weil die Torhüter schlechter halten (Liga 1 und 2)
+
+- **Situation:** Im Welt-Lauf hat P-22 in Liga 1 +0,34 und in Liga 2 +0,39 Tore je Spiel, 10+ Tore +2,7 / +3,5 Punkte. Gleichzeitig sinkt die Fangquote um 0,60 / 0,50 Punkte. Das ist **in allen 8 Welten** so. Liga 3 ist unverändert (Fangquote +0,14, nicht unterscheidbar).
+- **Größe:** Bei etwa 60 Schüssen je Spiel kosten 0,6 Punkte Fangquote ≈ 0,36 Tore. Die gesunkene Fangquote erklärt also den ganzen Anstieg.
+- **Complication:** Ein globales `SHOT_BASE` trifft nicht alle Ligen (Spiel-Labor):
+
+| `SHOT_BASE` | L1 Tore / 10+ | L2 Tore / 10+ | L3 Tore / 10+ |
+|---|---|---|---|
+| heute | 6,96 / 19,3 | 6,07 / 10,3 | 6,16 / 12,1 |
+| 0,055 | 6,55 / 15,6 | 5,65 / 7,5 | 5,67 / 8,1 |
+| 0,0525 | 6,17 / 11,7 | 5,41 / 5,9 | 5,58 / 8,2 |
+| 0,050 | 5,98 / 10,6 | 5,19 / 4,5 | 5,42 / 7,0 |
+
+  Ein Wert, der Liga 1 richtig stellt, macht Liga 2 und 3 zu torarm. Liga 3 hat P-22 gar nicht verändert, würde aber mitgesenkt. Das wäre ein Ausgleich an der falschen Stelle.
+- **Zwei Ursachen sind am Code möglich** (nicht gemessen, deshalb ein kurzer Prüflauf nötig):
+  1. *Torhüter-Verschiebung im Mittel negativ.* `goalieShift` rechnet die Bereitschaft gegen `STATE.REF_FITNESS` normal **95** und `REF_MORALE` normal 60. Liegt der typische Torhüter am Spieltag darunter, hält er „im Normalzustand“ schlechter als vor P-22. Bei den Feldspielern hebt sich das auf (Angriff und Abwehr sinken gleich), beim Torhüter nicht.
+  2. *Spielstand-Effekt T-5.* Wer zurückliegt, greift stärker an (`TRAIL_OFF` 0,05) **und** verteidigt schlechter (`TRAIL_DEF` 0,015). Das gibt Tore in beide Richtungen und senkt die Fangquote, weil gefährlichere Schüsse kommen.
+- **Solution:**
+  - A: Prüflauf Spiel-Labor Liga 1 und 2 (≈ 8 Min.) mit drei Varianten: `G_READY_SHIFT_*` = 0; `G_FORM_SHIFT_*` = 0; `TRAIL_DEF` = 0. Zusätzlich die mittlere Verschiebung `goalieShift` je Spiel ausgeben (Bau: kleine Kennzahl im Labor).
+  - B: `SHOT_BASE` je Liga – nicht empfohlen, das wäre eine Hilfsgröße.
+  - C: Globales `SHOT_BASE` 0,0525 – nicht empfohlen, weil Liga 2/3 dann zu torarm werden.
+- **Recommendation: A.** Zeigt sich Ursache 1, ist die saubere Lösung, den Bezugspunkt „normal“ beim Torhüter auf den typischen Spieltagszustand zu setzen. Das ist keine Hilfsgröße: Ein normaler Torhüter hält dann wie vor P-22. Zeigt sich Ursache 2, kann `TRAIL_DEF` sinken und dafür `TRAIL_OFF` leicht steigen, damit die knappen Spiele bleiben.
+
+### Befund 2 – Abschlag für drei Reihen (`YOUNG.LINE_COST`) ist jetzt zu groß
+
+- **Situation:** Gemessen mit der Saison-Fitness aus dem Drei-Reihen-Lauf (Spiegel, 6.000 Spiele × 4 Welten je Liga):
+
+| Liga | Siege drei Reihen | Stärkeabstand nominell | wirkt in der Engine | Abschlag gemessen | heute `LINE_COST` |
+|---|---|---|---|---|---|
+| 1 | 52,1 % | +0,15 | +0,12 | **0,03** | 0,30 |
+| 2 | 50,4 % | +0,16 | +0,02 | **0,13** | 0,24 |
+| 3 | 51,5 % | +0,13 | +0,09 | **0,03** | 0,20 |
+
+  Messfehler je Liga ± 0,08 (95 %).
+- **Complication:** Mit 0,2–0,3 unterschätzen Würfeltabelle und Anzeige drei Reihen. Die KI und der Spieler bekommen also ein falsches Bild. Der wahre Preis der drei Reihen liegt jetzt über die Saison in der Fitness (T-3), nicht mehr im einzelnen Spiel.
+- **Solution:** A einheitlich 0,07 (Mittel, Unterschiede zwischen den Ligen liegen im Messfehler); B je Liga wie gemessen; C lassen.
+- **Recommendation: A, 0,07 für alle Ligen.** Kommentar am Wert: „P-22 Lauf 4, Spiegel mit Saison-Fitness“. Danach `pnpm simlab eichen` (siehe Abschnitt 8).
+
+### Befund 3 – Drei Reihen über die Saison: Ziel von T-3 erreicht
+
+- Punkte je Spiel: vier Reihen 1,459, drei Reihen 1,491 → +0,032 ± 0,042 (nicht unterscheidbar). K-18 vor P-22: +0,08.
+- Je Liga: L1 +0,05, L2 +0,06, L3 −0,01.
+- Fitness der Stürmer 91,0 → 88,2 (−2,9; K-18: −2,1), Verteidiger gleich (88,4 / 88,5). Verletzungen +0,5 je Verein und Saison (Basis 22,9).
+- Keine Änderung nötig.
+
+### Befund 4 – Stärkewirkung leicht über Ziel, Duellschärfe bleibt
+
+- **Situation:** Im Welt-Lauf hebt P-22 die Stärkewirkung um 1,1 (L1), 2,4 (L2) und 1,6 (L3) Punkte. „Top 4 gegen Bottom 4“: L1 84,2 % (aus 80,9) und L3 84,2 % (aus 81,9) – rot (Ziel 74–80). Punkte Erster minus Letzter in Liga 3: 2,21 (Ziel 0,9–1,6), aber auch ohne P-22 2,10.
+- **Complication:** `K` 0,027 senkt die Stärkewirkung im Spiel-Labor nur in Liga 1 verlässlich (70,7 → 68,3 %). In Liga 2 und 3 liegt der Unterschied im Rauschen. Matthias will die Duellschärfe nicht als Hebel (Saisonbeginn: starke Mannschaften sonst zu schwach).
+- **Recommendation:** `K` bleibt 0,030. Zuerst Befund 1 lösen: weniger Torhüter-Ausreißer heißt auch weniger hohe Siege der Starken. Danach Stärkewirkung im Welt-Lauf neu ansehen. Liga 3 (große Spreizung) ist ein Thema der Ligastruktur, nicht von P-22.
+
+### Befund 5 – Verlängerungen (O-42) nicht durch P-22
+
+- Verlängerungen im Welt-Lauf mit und ohne P-22 gleich (L1 19,4 / 19,6; L2 18,6 / 19,2; L3 17,6 / 17,5). Bleibt bei O-42.
+
+## 4 Wirtschaft, Infrastruktur und Teams über 15 Saisons
+
+Mittel über 8 Welten, **P-22 an / aus**, Saison 1 → Saison 15:
+
+| Liga | Stärke Ø | Streuung Stärke | Sitzplätze | Komfort | Ausstattung (Summe) | Fans | Umsatz (Mio. €) | Gehälter (Mio. €) | Kontostand (Mio. €) |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 12,62 → 12,75 / 12,66 → 12,77 | 1,05 → 0,74 / 1,04 → 0,74 | 8.250 → 8.595 / 8.758 | 1,43 → 2,27 / 2,28 | 13,4 → 16,5 / 16,8 | 64,8 → 68,7 / 69,2 | 14,8 → 17,1 / 17,4 | 6,6 → 7,5 / 7,7 | 3,0 → 17,3 / 19,0 |
+| 2 | 10,02 → 10,95 / 10,09 → 10,93 | 0,75 → 0,50 / 0,73 → 0,51 | 4.036 → 4.847 / 4.704 | 1,00 → 1,46 / 1,51 | 6,7 → 8,8 / 8,8 | 50,9 → 62,4 / 61,3 | 5,2 → 6,4 / 6,2 | 2,0 → 2,5 / 2,3 | 1,1 → 2,6 / 2,6 |
+| 3 | 8,42 → 9,30 / 8,46 → 9,45 | 1,16 → 1,44 / 1,15 → 1,14 | 2.915 → 3.107 / 3.188 | 1,00 → 1,07 / 1,06 | 1,4 → 2,7 / 2,8 | 45,0 → 49,1 / 50,7 | 2,5 → 2,5 / 2,6 | 0,8 → 0,8 / 0,9 | 0,5 → 1,0 / 1,1 |
+
+- **Kein Unterschied durch P-22** bei Finanzen, Hallen, Fans, Kaderstärke, Meistervielfalt (L1 6,8 verschiedene Meister in 10 Saisons), Insolvenzen, Sanierungen. Alle Unterschiede sind „nicht unterscheidbar“.
+- **Auffällig, aber nicht P-22** (gleich mit und ohne, für die zuständigen Pakete):
+  - Kontostand Liga 1 wächst von 3 auf 17–19 Mio. € (Median 31 % vom Umsatz, Ziel 5–20) → P-23 Geldsenken.
+  - Gehaltsrahmen L1 nur zu 72 % genutzt, Jahresüberschuss L1 5,9 % (Ziel 1–3) → P-23.
+  - Weltschnitt der Stärke +0,8 über 15 Saisons (Ziel ±0,2), Liga 2/3 je ≈ +0,9 → Spielerentwicklung/K-18.
+  - Fitness vor dem Spiel 83–85 (Ziel 88–92), jeder Zehnte unter 73–77 (Ziel 80–85), schon ohne P-22 rot → P-12/Fitnesssteuerung.
+  - Auslastung der Hallen in allen Ligen über Ziel.
+  - Aufsteiger hält die Klasse: mit P-22 L1 61,6 % (aus 50,9), L2 76,1 % (aus 63,7). Richtung gut, aber nicht unterscheidbar.
+
+## 5 Deckel (O-50)
+
+Unverändert zu Lauf 3: Keiner der vier alten Deckel greift. Sie können mit dem Abbau des Schalters entfallen.
+
+## 6 Empfehlungen an den Bau (Reihenfolge)
+
+1. **Prüflauf Torniveau** (Befund 1, Variante A): Kennzahl „mittlere Torhüter-Verschiebung je Spiel“ ins Labor, dann 3 Varianten in Liga 1 und 2. Erst danach entscheiden, ob der Bezugspunkt des Torhüters oder `TRAIL_DEF` geändert wird. **Kein `SHOT_BASE`.**
+2. **`YOUNG.LINE_COST` 0,07** in allen Ligen (Befund 2).
+3. `pnpm simlab eichen` (Würfeltabelle neu, Schritt 9) nach 1 und 2.
+4. Bestätigung: ein Welt-Lauf 8 × 10 (≈ 30 Min. auf dem Laptop), P-22 an gegen aus. Ziel: Tore L1/L2 höchstens +0,1 gegen aus, 10+ nicht über aus, Fangquote im Ziel 90,2–91.
+5. `K08.K` bleibt 0,030. Verlängerungen → O-42.
+
+## 7 Verworfene Wege in Lauf 4
+
+- `SHOT_BASE` global oder je Liga als Antwort auf die Torflut: trifft nicht die Ursache (Befund 1).
+- `K` 0,027: wirkt nur in Liga 1 verlässlich, Duellschärfe als Hebel ist von Matthias ausgeschlossen.
+
+## 8 Offen
+
+- Würfeltabelle eichen (`pnpm simlab eichen`) nach der Änderung von `LINE_COST`.
+- Spiel-Labor-Mannschaften „nach 39 Spieltagen“ haben ≈ 0,8 Tore mehr als die Welt. Für spätere Torniveau-Fragen den Welt-Lauf nehmen oder das Szenario angleichen (Labor-Thema, nicht P-22).
+
+## 9 Präsentation
+
+Zusammenfassung aller Läufe 1–4 als HTML-Präsentation (Artifact „P-22 Zustand im Spiel – Testergebnisse“, privat für Matthias).
