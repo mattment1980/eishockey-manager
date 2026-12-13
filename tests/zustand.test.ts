@@ -278,8 +278,6 @@ describe('Form gegen Erwartung (P-22 T-4)', () => {
     expect(expectedGame(c, 18, 2, t).points).toBeGreaterThan(expectedGame(c, 18, -2, t).points);
     expect(expectedGame(c, 18, 2, t).xg).toBeGreaterThan(expectedGame(c, 18, -2, t).xg);
     expect(expectedGame(c, 18, 2, t).plusMinus).toBeGreaterThan(expectedGame(c, 18, -2, t).plusMinus);
-    const g = world.players.find((p) => p.position === 'G')!;
-    expect(expectedGame(g, 60, 2, t).savePct).toBeGreaterThan(expectedGame(g, 60, -2, t).savePct);
   });
 
   it('Favoritensieg bringt weniger Form als Außenseitersieg', () => {
@@ -366,5 +364,27 @@ describe('Tagesstärke der Würfeltabelle (P-22 Schritt 9)', () => {
     const bad = withState(S.REF_MORALE.weak, S.REF_FORM.weak, S.REF_FITNESS.weak);
     CONFIG.P22.ON = false;
     try { expect(dayStrength(plan, bad)).toBe(teamStrength(plan, bad)); } finally { CONFIG.P22.ON = true; }
+  });
+});
+
+describe('Torhüter-Maßstab (P-22 T-7)', () => {
+  const [h, a] = world.clubs.filter((c) => c.matchplan && c.leagueId === world.leagues[0].id).slice(0, 2);
+  const play = (seed: number) => simulateMatch({ home: input(h.id), away: input(a.id), seed, phase: 'regular', format: world.leagues[0].format });
+  const goalies = (r: ReturnType<typeof play>) => r.playerStats.filter((s) => s.shotsAgainst > 0);
+
+  it('Engine liefert die erwarteten Gegentore beim Nennwert; über viele Spiele ≈ tatsächliche Gegentore', () => {
+    let exp = 0, ga = 0;
+    for (let i = 0; i < 40; i++) for (const s of goalies(play(100 + i))) {
+      expect(s.xgaNominal).toBeGreaterThan(0);
+      expect(s.xgaNominal!).toBeLessThan(s.shotsAgainst * 0.6 + 1e-9);
+      exp += s.xgaNominal!; ga += s.goalsAgainst;
+    }
+    expect(ga / exp).toBeGreaterThan(0.8);
+    expect(ga / exp).toBeLessThan(1.25);
+  });
+
+  it('Schalter aus: kein Feld in der Statistik', () => {
+    CONFIG.P22.ON = false;
+    try { for (const s of play(7).playerStats) expect('xgaNominal' in s).toBe(false); } finally { CONFIG.P22.ON = true; }
   });
 });

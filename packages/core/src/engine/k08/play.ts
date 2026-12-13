@@ -192,23 +192,33 @@ export function shot(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], over: number,
   // Aussetzer: wahrscheinlicher bei schwacher Konzentration und nach langer Ruhe
   const lapse = K08.LAPSE * Math.max(0, (165 - g.concentration) / 50) * (1 + Math.min(2, ctx.quiet / K08.QUIET));
   const lapsed = rng.next() < lapse;
+  const gv0 = gv;
   if (lapsed) gv -= K08.LAPSE_PTS;
-  if (ctx.late && ctx.close) gv += K08.NERVE * (g.composure - 135) / 20;
+  const nerve = ctx.late && ctx.close ? K08.NERVE * (g.composure - 135) / 20 : 0;
+  if (ctx.late && ctx.close) gv += nerve;
   const sv = w(shooter, K08_SHOT_W[A.oz]);
-  const ga = wg(A.g, gw), gref = (gv + ga) / 2;
+  const ga = wg(A.g, gw);
   const ad = game.adv(ctx.a);
   const ppq = 1 + (K08.PP_Q - 1) * Math.max(0, ad) * (ad === 2 ? K08.PP_2X : 1);
-  let pg = ppq * (K08.SHOT_BASE + K08.SHOT_DANGER * over) * Math.exp(K08.K_G * (sv - gv) / 20 + K08.K_GG * (gref - gv) / 20 - D.gform);
-  if (isD && !ctx.rebound) pg *= K08.D_SHOT_Q;
-  if (last === 'linie' || (isD && !ctx.rebound)) pg *= Math.max(0.3, 1 + K08.SP_K * (shooter.v.shotPower - 140) / 100);
-  pg *= Math.max(0.3, 1 + K08.COMP_K * (shooter.v.composure - 140) / 100);
-  if (ctx.rebound) pg *= K08.RB_XG;
+  // Torchance gegen einen Torhüter mit Wert `gvx` und Tagesform `gf`
+  const chance = (gvx: number, gf: number): number => {
+    const gref = (gvx + ga) / 2;
+    let pg = ppq * (K08.SHOT_BASE + K08.SHOT_DANGER * over) * Math.exp(K08.K_G * (sv - gvx) / 20 + K08.K_GG * (gref - gvx) / 20 - gf);
+    if (isD && !ctx.rebound) pg *= K08.D_SHOT_Q;
+    if (last === 'linie' || (isD && !ctx.rebound)) pg *= Math.max(0.3, 1 + K08.SP_K * (shooter.v.shotPower - 140) / 100);
+    pg *= Math.max(0.3, 1 + K08.COMP_K * (shooter.v.composure - 140) / 100);
+    if (ctx.rebound) pg *= K08.RB_XG;
+    return pg;
+  };
+  const pg = chance(gv, D.gform);
   const xg = Math.min(0.6, pg);
   const goal = rng.next() < xg;
   game.stat(shooter.id, 'shotsOnGoal'); game.stat(shooter.id, 'xg', xg);
   const gid = D.goalieId;
   if (!game.pulled[ctx.b]) {
     game.stat(gid, goal ? 'goalsAgainst' : 'saves'); game.stat(gid, 'shotsAgainst');
+    // P-22 T-7: Erwartung mit dem Nennwert des Torhüters – ohne Tagesform, Aussetzer mit seiner Wahrscheinlichkeit (Maßstab der Form)
+    if (p22On()) game.stat(gid, 'xgaNominal', (1 - lapse) * Math.min(0.6, chance(gv0 + nerve, 0)) + lapse * Math.min(0.6, chance(gv0 - K08.LAPSE_PTS + nerve, 0)));
     tankShot(D);
   }
   rec.shot(ctx, {

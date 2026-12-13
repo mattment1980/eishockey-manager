@@ -54,6 +54,11 @@ export const FORM_EXP = {
   W_PTS: 0.7, W_XG: 0.8, W_PM: 0.15, W_WIN: 0.25,
   /** Strafen: ab PIM_FROM Strafminuten Abzug PIM_HIT */
   PIM_FROM: 4, PIM_HIT: 0.3,
-  /** Torhüter: erwartete Fangquote = SV_REF + SV_Q × (Torhüterwert − SV_G_REF) + SV_GAP × Stärkeabstand; Leistung = (Fangquote − erwartet) × SV_W, erst ab SV_MIN_SHOTS Schüssen */
-  SV_REF: 0.912, SV_G_REF: 11, SV_Q: 0.004, SV_GAP: 0.003, SV_W: 25, SV_MIN_SHOTS: 8,
+  /**
+   * Torhüter: Leistung = (erwartete Gegentore − Gegentore) × GA_W, erst ab SV_MIN_SHOTS Schüssen. Erwartet = Summe der Torchancen
+   * der Schüsse auf ihn, gerechnet mit seinem Nennwert (`xgaNominal` der Engine): Stärke der Schützen und Szenen stecken darin,
+   * seine Tagesform nicht – wer über seinem Nennwert hält, gewinnt Form (wie die Feldspieler). GA_W 0,8 ≈ altes Gewicht 25 je
+   * Fangquote bei ≈ 31 Schüssen (Spanne 0,4–1,5). (P-22 T-7, ersetzt SV_REF/SV_Q/SV_G_REF/SV_GAP)
+   */
+  GA_W: 0.8, SV_MIN_SHOTS: 8,
 };

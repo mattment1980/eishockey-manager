@@ -86,6 +86,11 @@ export interface PlayerGameStats {
   shotsAgainst: number;
   goalsAgainst: number;
   saves: number;
+  /**
+   * P-22 T-7: erwartete Gegentore aus den Schüssen aufs Tor, während er im Tor stand, gerechnet mit seinem Nennwert (ohne Tagesform
+   * und Zustand, Aussetzer mit seiner Wahrscheinlichkeit). Maßstab der Torhüter-Form. Nur mit P-22 an; leeres Tor zählt nicht.
+   */
+  xgaNominal?: number;
 }
 
 export interface TeamStats {

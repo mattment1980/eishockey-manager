@@ -56,7 +56,7 @@ function performanceVsExpectation(p: Player, s: MatchResult['playerStats'][numbe
   const E = FORM_EXP, e = expectedGame(p, s.toi / 60, gap, teamStr), w = (won ? 1 : 0) - e.win;
   if (p.position === 'G') {
     if (s.shotsAgainst < E.SV_MIN_SHOTS) return 0;
-    return clamp((s.saves / s.shotsAgainst - e.savePct) * E.SV_W, -2, 2) + E.W_WIN * w;
+    return clamp(((s.xgaNominal ?? 0) - s.goalsAgainst) * E.GA_W, -2, 2) + E.W_WIN * w;
   }
   return clamp(E.W_PTS * (s.goals + s.assists - e.points) + E.W_XG * (s.xg - e.xg) + E.W_PM * (s.plusMinus - e.plusMinus) + E.W_WIN * w
     - (s.pim >= E.PIM_FROM ? E.PIM_HIT : 0), -2, 2);

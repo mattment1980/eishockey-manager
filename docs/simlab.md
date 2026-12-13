@@ -95,6 +95,7 @@ Grundlage für gewürfelte Spielergebnisse im Welt-Lauf (Lieferung 4). Gespeiche
 - **Würfeln:** `drawResult(tabelle, d, e, u1, u2)` in `packages/sim/src/match/curve.ts`.
 
 Stand 04.12.2026: Steigung 0,55–0,60 je Stärkepunkt in allen drei Ligen; bei gleicher Stärke und üblichem Heimvorteil gewinnt die Heimmannschaft 55–57 %.
+Stand 13.12.2026 (P-22 T-7, Tagesstärke): Steigung 0,69 / 0,64 / 0,66 (Liga 1/2/3), +1 Stärkepunkt 66,5 / 65,5 / 65,9 % Siege.
 
 Die Tabelle gehört zum Stand der Engine (`engineStand` in der Datei: Prüfsumme über `core/src/engine`, `ratings.ts`, `lineup.ts`, `config/engine.ts`). `pnpm check:full` meldet, wenn sie nicht mehr passt; dann `pnpm simlab eichen` (rund 2–5 Minuten). Der Hinweis bricht die Prüfung nicht ab, weil die Tabelle das Spiel selbst nicht berührt.
 

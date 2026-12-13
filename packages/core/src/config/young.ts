@@ -24,10 +24,12 @@ export const YOUNG = {
    * Abschlag auf die Mannschaftsstärke (Anzeigepunkte) je Sturmreihe ohne Eiszeit, je Ligaebene. Gemessen mit der Engine
    * (`scripts/eichung-drei-reihen.ts`, 6.000 Spiegel-Spiele je Liga mit der Fitness aus 3 Welten × 2 Saisons): Drei Reihen verlieren gegen
    * vier 46,8 / 48,0 / 48,4 % – das sind −0,18 / −0,12 / −0,10 Stärkepunkte, während `teamStrength` ohne vierte Reihe um
-   * +0,13 / +0,12 / +0,10 steigt. Abschlag = Differenz. Spanne 0,1–0,5. Wirkt nur im gewürfelten Spiel und in Bewertungen,
+   * +0,13 / +0,12 / +0,10 steigt. Abschlag = Differenz. Spanne 0–0,5. Wirkt nur im gewürfelten Spiel und in Bewertungen,
    * nie in der Engine (die rechnet Müdigkeit selbst).
+   * Seit P-22 (Tank je Spieler, Überlastung T-3) liegt der Preis der drei Reihen über die Saison in der Fitness, im einzelnen
+   * Spiel kaum noch: gemessen 0,03 / 0,13 / 0,03 (± 0,08), einheitlich 0,07 (P-22 Lauf 4, Spiegel mit Saison-Fitness, T-7).
    */
-  LINE_COST: { 1: 0.3, 2: 0.24, 3: 0.2 } as Record<number, number>,
+  LINE_COST: { 1: 0.07, 2: 0.07, 3: 0.07 } as Record<number, number>,
 
   // ── Auffüllen aus der Akademie (1h, 1i) ──────────────────────────────────
   /** höchstens so viele Platzhalter für Pflichtplätze je Spiel (1h) */

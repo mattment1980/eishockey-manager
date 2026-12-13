@@ -89,6 +89,7 @@ export class Game {
           playerId: id, team: tm.side, goals: 0, assists: 0, shotsOnGoal: 0, shotAttempts: 0, shotsMissed: 0,
           shotsBlockedAgainst: 0, blocks: 0, hits: 0, giveaways: 0, takeaways: 0, faceoffsWon: 0, faceoffsLost: 0,
           pim: 0, plusMinus: 0, toi: 0, ppToi: 0, shToi: 0, xg: 0, shotsAgainst: 0, goalsAgainst: 0, saves: 0,
+          ...(p22On() ? { xgaNominal: 0 } : {}),
         });
       }
     }

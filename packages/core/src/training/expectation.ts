@@ -14,10 +14,8 @@ export const winExpectation = (gap: number): number => 1 / (1 + Math.exp(-FORM_E
 export interface GameExpectation {
   /** Feldspieler: Punkte, xG, Plus/Minus */
   points: number; xg: number; plusMinus: number;
-  /** Siegerwartung der Mannschaft (0–1) */
+  /** Siegerwartung der Mannschaft (0–1); Torhüter: nur diese (seine Gegentore misst die Engine, `xgaNominal`) */
   win: number;
-  /** Torhüter: erwartete Fangquote */
-  savePct: number;
 }
 
 /**
@@ -28,7 +26,7 @@ export function expectedGame(p: Player, minutes: number, gap: number, teamStr: n
   const E = FORM_EXP, h = minutes / 60;
   const win = winExpectation(gap);
   if (p.position === 'G') {
-    return { points: 0, xg: 0, plusMinus: 0, win, savePct: E.SV_REF + E.SV_Q * (overall(p) / 10 - E.SV_G_REF) + E.SV_GAP * gap };
+    return { points: 0, xg: 0, plusMinus: 0, win };
   }
   const d = isDefensePos(p.position), q = offenseRating(p) / 10 - E.OFF_REF;
   return {
@@ -36,6 +34,5 @@ export function expectedGame(p: Player, minutes: number, gap: number, teamStr: n
     xg: h * (d ? E.XG60_D : E.XG60_F) * Math.exp((d ? E.XG_Q_D : E.XG_Q_F) * q + E.XG_GAP * gap),
     plusMinus: h * (E.PM_GAP * gap + E.PM_Q * (overall(p) / 10 - teamStr)),
     win,
-    savePct: 0,
   };
 }
