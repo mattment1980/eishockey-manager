@@ -117,3 +117,63 @@ Auslöser: bester Freund verlässt den Verein (Wechsel, Entlassung, Karriereende
 Auslöser: beste Freunde wieder im selben Kader (Verpflichtung) oder als Gegner. Im Kader: Moralstoß für beide; als Gegner nur Kommentar und Feed (R17). Meldung: „{subject} und {subject2} wieder vereint.“ / „Duell der besten Freunde: {subject} trifft heute auf {subject2}.“
 
 **Gruppe 1 abgeschlossen (13 Einträge).**
+
+## Gruppe 2 – Charakterzüge
+
+Von Claude konzipiert (Matthias 13.12.2026: „mach das einfach, ich sehe im Spiel, was mir gefällt“). **Grundregel:** eigenes Event nur, wo es keinen passenden Anlass gibt; sonst macht der Zug einen vorhandenen Anlass wahrscheinlicher (Gewicht bei der Wahl der Beteiligten) oder entscheidet einen Ausgang. Häufigkeit über das Gewicht im Topf der Quelle – keine neue Mechanik. Alle Zahlen Startwerte.
+
+**Züge ohne eigenes Event (wirken in vorhandenen Anlässen):** Leader (schlichtet in Nr. 1, Wortführer Nr. 3, Playoff-Prämie b4) · Seele der Mannschaft (organisiert Nr. 9 Kabinenfest und Geburtstag Gruppe 4; vermittelt Nr. 10) · Teamplayer (Ausgänge: trägt Entscheidungen mit, Rückendeckung Nr. 6) · Einzelgänger (Nr. 4 trifft ihn kaum, fehlt bei Teamterminen: Termine wirken auf ihn halb) · Kämpfer (Ausgang „nimmt die Herausforderung an“ wie heute) · Spielerversteher (Einzelgespräch b5, Aussprache Nr. 1 gelingt öfter) · Motivator (Termin Besprechung, Mannschaftssitzung Nr. 6 gelingt öfter) · Mentor (Nr. 8).
+
+### 2a Kabine
+
+| Nr. | Anlass | Art | Bedingung / Beteiligte | Antworten bzw. Folgen | Neigung | Bild |
+|---|---|---|---|---|---|---|
+| 14 | **Psycho-Skandal** | K, H, schlecht, Vorrang; hohes Gewicht | Psycho im Kader; Fassungen: Kabine (Einschüchterung Mitspieler), Presse (Pöbelei), Nachtleben (Polizei-frei: Türsteher, Bar), Verband (Anzeige nach Spielstrafe – I-51 Sperre später) | Suspendieren (Ruhe, er fehlt, Groll) · Geldstrafe (klein, Psycho reagiert kaum; Mitspieler sehen Konsequenz) · Psychologe einschalten (nur mit Psychologe: Chance auf Ruhe für einige Wochen) · Decken (keine Ausfälle; Durchsickern trifft Führungslage doppelt) | Führungswille → Suspendieren; Verträglichkeit → Decken | neu: Psycho-Skandal (Presse-Foto) |
+| 15 | **Diva-Kritik** (öffentlich) | F, H, schlecht | Diva mit wenig Eiszeit (unter Rollen-Erwartung) oder nach Niederlagenserie; immer öffentlich (Interview, Social Media) | Öffentlich zurückweisen (Führungslage stabil, Diva rückt ab, Ego-Groll) · Intern klären (Ruhe, Chance nach Beziehung zum Trainer) · Mehr Eiszeit zusagen (Versprechen wie `promise`; Mitspieler mit Ego fühlen sich zurückgesetzt) · Strafe (Disziplin, Diva-Moral stark −, Durchsickern) | Führungswille → zurückweisen; Verträglichkeit → intern | vorhandenes Pressebild |
+| 16 | **Eiszeit-Wunsch** (vorhanden „eiszeit“, umgebaut) | K, H, schlecht | Spieler unter seiner Rollen-Erwartung (iceAvg); gewichtet nach Ego, Ehrgeiz; Egoist doppelt; Fassung Powerplay-Zeit | wie heute (Versprechen / Ablehnen / Rolle erklären); Ablehnen trifft nach Ego statt nur Kämpfer-Ausnahme | Verträglichkeit → erklären; Führungswille → ablehnen | vorhanden |
+| 17 | **Ausraster** | K, S, schlecht | Spieler mit geringster Selbstbeherrschung nach Niederlage oder eigener Strafe; Hitzkopf doppelt | Kabine demoliert / Schläger zerbrochen / Mitspieler angeschrien: Beziehungen zu Zeugen leicht −, kleine Geldbuße (Inventar), Moralstoß bei Nervenschwachen; mit Wissen des Trainers Meldung | – | neu: zerbrochener Schläger |
+| 18 | **Streich** | K, S, offen | Kabinenclown; gut bei positiver Kabine, daneben bei negativer oder wenn das Opfer wenig Verträglichkeit hat | gut: alle Beziehungen leicht +, Moral +; daneben: Beziehung Clown–Opfer −, Opfer Moral − | – | – |
+| 19 | **Freigeist eckt an** | K, H, schlecht | Freigeist und Trainer mit viel Führungswille oder Disziplinfanatiker im Trainerteam; Anlass: Regel (Handyverbot, Kleiderordnung, Taktikvorgabe) | Regel durchsetzen (Disziplin, Freigeist rückt ab) · Ausnahme gewähren (Freigeist +, Mitspieler mit Ego fordern dasselbe: Beziehung zum Trainer leicht −) · Gespräch (Chance nach Beziehung) | Führungswille → durchsetzen | – |
+| 20 | **Stimmung gegen den Trainer** | K, S, schlecht | Intrigant mit schlechter Beziehung zum Trainer; trifft seine Freunde | Beziehungen seiner Freunde zum Trainer −; Durchsickern-Chance aller Kabinen-Anlässe +; Meldung nur mit Wissen (Psychologe/Menschenkenner) „Hinter deinem Rücken wird getuschelt.“ | – | – |
+| 21 | **Presse-Ansage** | F, S/öffentlich, offen | Lautsprecher, nach Niederlagenserie oder Siegesserie | rüttelt auf (Kabine positiv oder Ansager mit guten Beziehungen: Moral +, Fans +) oder reißt Gräben (Kabine negativ: Beziehungen der Kritisierten zum Ansager −, Führungslage leicht −); Feed-Post | – | vorhandenes Pressebild |
+| 22 | **Hadert nach Fehler** | K, S, schlecht | Perfektionist nach eigenem Gegentor-Fehler / schlechtem Spiel | Moralstoß (nach Nervenstärke); Meldung „{subject} bleibt nach dem Training allein auf dem Eis.“ | – | – |
+| 23 | **Sonderschicht** | K, S, gut | Perfektionist oder viel Professionalität, Kabine nicht negativ | kleine Form +; Mitspieler mit viel Professionalität Beziehung +, mit wenig leicht − („Streber“) | – | – |
+| 24 | **Arbeiter des Monats** | K, S, gut | Stiller Arbeiter mit konstanten Leistungen, einmal je Monat höchstens | Moral +, Beziehung zum Trainer +; Feed-Post der Fans | – | – |
+
+### 2b Spiel und Leistung
+
+| Nr. | Anlass | Art | Bedingung / Beteiligte | Antworten bzw. Folgen | Neigung | Bild |
+|---|---|---|---|---|---|---|
+| 25 | **Lampenfieber** | ausgelöst, S, schlecht | Nervenbündel vor großem Spiel (Playoff, Derby, Spiel des Jahres) | Moralstoß vor dem Spiel; Meldung mit Wissen „{subject} hat die Nacht kaum geschlafen.“ (Engine-Wirkung des Zugs bleibt dort) | – | – |
+| 26 | **Playoff-Held** | ausgelöst, S, gut | Big Game mit Sieg-Tor oder starkem Spiel in den Playoffs | Moral +, Fans +, Feed; zählt für Fanliebling (R16 auffälliger Einsatz) | – | Feed-Bild Jubel (12c) |
+| 27 | **Matchwinner im Shootout** | ausgelöst, S, gut | Eiskalt trifft den entscheidenden Penalty | Moral +, Feed, Kommentar | – | – |
+| 28 | **Derby-Zoff** | ausgelöst, S, offen | Provokateur vor Derby oder Spiel gegen Ex-Verein | Wortgefecht in der Presse: Fans + (Stimmung), Gegner-Wut; im Spiel wirkt der Zug wie gehabt; nach Niederlage Spott: Moral − | – | Feed |
+| 29 | **Glänzt im Training, enttäuscht am Spieltag** | K, S, schlecht | Trainingsweltmeister mit schwachem Spiel nach guter Trainingswoche | Beziehung zum Trainer leicht − („täuscht mich jede Woche“) oder Meldung des Co-Trainers; Hinweis für die Aufstellung | – | – |
+| 30 | **Zu spät zum Training** | K, H, schlecht, klein | Schlendrian (oder wenig Professionalität) | Geldstrafe (Disziplin; Mitspieler mit viel Professionalität +) · Ermahnung (nichts; bei Wiederholung Mitspieler –) · Ignorieren (Profis rücken vom Trainer ab) | Führungswille → Strafe; Verträglichkeit → Ermahnung | – |
+| 31 | **Der Knoten ist geplatzt** | ausgelöst, S, gut | Spätzünder mit Entwicklungssprung (Saisonende/Entwicklung) | Moral +, Meldung, Feed | – | – |
+| 32 | **Nachts erwischt** (vorhanden „feiern“, umgebaut) | K, H, schlecht | Partylöwe doppelt, sonst wenig Professionalität; Fassungen: nach Sieg (Feiern), vor Spiel (Ärger), mit Fotos (öffentlich) | wie heute (Geldstrafe / Unter vier Augen / Tribüne); Antworten bekommen Neigungen; Partylöwe mit guter Kabine nimmt Mitspieler mit (Beziehungen +, Fitness −) | Führungswille → Strafe | vorhanden |
+
+### 2c Karriere und Verein
+
+| Nr. | Anlass | Art | Bedingung / Beteiligte | Antworten bzw. Folgen | Neigung | Bild |
+|---|---|---|---|---|---|---|
+| 33 | **Größerer Verein lockt** | ausgelöst, H, schlecht | Karrierist mit Interesse eines größeren Vereins (Markt) | Gespräch mit Perspektive (Chance nach Bindung) · Gehaltserhöhung anbieten (Geld, Bindung +) · Gehen lassen gegen Ablöse (Markt) · Ablehnen (Moral −, Bindung −). Wirkung in der Vertragsentscheidung: b6 | Verträglichkeit → Gespräch | – |
+| 34 | **Berater pokert** | ausgelöst, H, schlecht | Söldner vor Vertragsende; Berater nennt Gegenangebot (echt oder Bluff nach Wissen) | Mitgehen (teuer) · Bluff testen (Risiko, Wechsel) · Abwarten. Wirkung: b6 | – | – |
+| 35 | **Will bleiben** | ausgelöst, S, gut | Vereinsmensch bei Abstiegskampf oder Angebot von außen | Bindung +, Meldung „{subject} sagt öffentlich: Ich bleibe.“ Fans + | – | – |
+| 36 | **Heimweh** | K, H, schlecht | Heimweh-Zug, Import im ersten Jahr, Moral niedrig | Familie einfliegen lassen (Geld, Moral +) · Landsmann als Zimmerpartner (Beziehung +, wenn vorhanden) · Durchhalten (Moral −, Bindung −) | Geselligkeit → Familie | – |
+| 37 | **Freudige Nachricht** (vorhanden „nachwuchs“, umgebaut) | K, H, gut | Familienmensch bevorzugt (sonst älter als 24) | wie heute; Familienmensch reagiert stärker (Bindung + bei Freistellung) | Verträglichkeit → frei geben | vorhanden |
+| 38 | **Umzug der Familie** | K, H, offen | Familienmensch, im ersten Jahr im Verein | Umzug unterstützen (Geld, Bindung +) · Eigene Sache (Moral −, Bindung −) | Verträglichkeit → unterstützen | – |
+| 39 | **TV-Auftritt** | F, S, gut | Medienliebling, Führungslage nicht tief negativ | Fans +, Sponsoren +, Feed | – | Feed-Bild Studio (12c) |
+| 40 | **Medienliebling auf der Tribüne** (Kehrseite) | F, S, schlecht | Medienliebling mehrere Spiele nicht in der Aufstellung | Presse fragt nach: Fans −, Führungslage leicht −, Feed; nach weiteren Spielen Diva-artige Kritik möglich | – | vorhandenes Pressebild |
+
+### 2d Trainerteam
+
+| Nr. | Anlass | Art | Bedingung / Beteiligte | Antworten bzw. Folgen | Neigung | Bild |
+|---|---|---|---|---|---|---|
+| 41 | **Strafenkatalog** | K, H, offen, einmal je Saison | Disziplinfanatiker im Trainerteam schlägt einen Katalog vor | Einführen (Disziplin: Anlässe 30/32 seltener; Freigeist/Partylöwe rücken ab) · Ablehnen (Fanatiker Beziehung zum Manager/Cheftrainer −) | Führungswille → einführen | – |
+| 42 | **Talent verdient Eiszeit** | K, H, offen | Förderer sieht jungen Spieler unter seiner Rolle | Mehr Eiszeit zusagen (Versprechen) · Noch nicht (Talent Moral leicht −) | Verträglichkeit → zusagen | – |
+| 43 | **Tüftler will umstellen** | ausgelöst, H, offen | Tüftler nach Niederlagenserie | Taktik-Vorschlag übernehmen (Eingespieltheit −, neue Taktik) · Ablehnen (Tüftler Beziehung −) | Offenheit (Anpassungsfähigkeit) → übernehmen | – |
+| 44 | **Straftraining** | ausgelöst, H, offen | Schleifer nach hoher Niederlage | Durchziehen (Fitness −, Moral −; Profis +, Kampfgeist) · Absagen (Schleifer Beziehung −) | Führungswille → durchziehen | – |
+| 45 | **Neuer Besen** | ausgelöst, S, offen | Feuerwehrmann übernimmt als Cheftrainer (Trainerwechsel b5) | erste Wochen: Beziehungen aller zum Trainer starten neutral bis leicht +, Moral-Schub für Bankspieler, Leistungsträger mit Ego skeptisch | – | – |
+
+**Gruppe 2 konzipiert (32 Einträge, Nr. 14–45).** Neue Bildstellen für 12c: Psycho-Skandal, zerbrochener Schläger, Feed Jubel, Feed Studio.
