@@ -103,3 +103,17 @@ Kabinenstimmung positiv (Start > +20) und eine Integrationsfigur organisiert (oh
 ### 10 Versöhnung – freigegeben (still, gut; Matthias 13.12.2026: A)
 
 Integrationsfigur mit guter Beziehung zu beiden vermittelt zwischen einem Paar in Abneigung/Feindschaft; gewichtet nach ihren Beziehungen zu beiden und der Verträglichkeit des Paares. Gelingt: Paar-Beziehung deutlich + (aus der Feindschaft heraus), Integrationsfigur gewinnt bei beiden. Misslingt: sie verliert etwas bei dem mit dem größeren Ego. Still, weil eine Handlung nur eine Geldfrage wäre; gezieltes Versöhnen über Aussprache (Nr. 1) und Einzelgespräch (b5). Meldung mit Wissen des Trainers („{subject} hat {subject2} und {subject3} an einen Tisch gebracht. Ob das hält?“ / „Der Versuch von {subject}, zwischen {subject2} und {subject3} zu vermitteln, ist gescheitert.“). Kein Bild.
+
+### 11 Beste Freunde – freigegeben (ausgelöst, still, gut)
+
+Auslöser: zwei Spieler werden beste Freunde (a8). Nur Meldung, immer sichtbar („Unzertrennlich: {subject} und {subject2} sind inzwischen beste Freunde.“); Wirkung steckt im Attribut. Ist einer Medienliebling: Feed-Post mit gemeinsamem Foto – **Bildstelle** (12c).
+
+### 12 Abschied des besten Freundes – freigegeben (ausgelöst, still, schlecht)
+
+Auslöser: bester Freund verlässt den Verein (Wechsel, Entlassung, Karriereende). Flüchtiger Moralstoß beim Zurückbleibenden (größer bei viel Geselligkeit, wenig Nervenstärke); Bindung sinkt über die vorhandene Mechanik; Wunsch zu folgen über den Markt (b6). Meldung immer sichtbar („Der Abschied von {subject2} trifft {subject} hart.“). **Für 12c:** Verhandlungsfenster erinnert, wenn der Manager einen Spieler abgibt, dessen bester Freund im Kader steht.
+
+### 13 Wiedersehen – freigegeben (ausgelöst, still, gut; neu)
+
+Auslöser: beste Freunde wieder im selben Kader (Verpflichtung) oder als Gegner. Im Kader: Moralstoß für beide; als Gegner nur Kommentar und Feed (R17). Meldung: „{subject} und {subject2} wieder vereint.“ / „Duell der besten Freunde: {subject} trifft heute auf {subject2}.“
+
+**Gruppe 1 abgeschlossen (13 Einträge).**
