@@ -324,3 +324,36 @@ T-8: Erwartung der Feldspieler für Punkte und xG gegen den Abwehrwert der gegne
   - B: sofort `K08.K` 0,030 → 0,028 und dann Welt-Lauf.
   - C: so lassen.
 - **Recommendation: A.** Erst die Welt messen; liegt die Stärkewirkung Liga 1 dort über 67 % oder Tore Liga 1 über 6,1, dann `K` in einem kleinen Schritt senken (Labor: −0,003 ≈ −2,4 Punkte in Liga 1) und nur Liga-Labor zur Bestätigung.
+
+## 14 Welt-Lauf T-8 (8 Welten × 3 Saisons, 13.12.2026 vormittags)
+
+Basis = Code `1dc0809` (T-8), Variante `K08.K` 0,028. P-22 aus und T-7 aus `p22-t7-welt` (gleiche Welten, Saisons 1–3; Pfad „aus“ bitgleich). Kennzahlen aus den Rohdaten je Spiel; Siegchance +1 Stärkepunkt per logistischer Anpassung, Fangquote = Paraden / (Paraden + Gegentore). Streuung: Tore ≈ ±0,1, Prozentwerte ≈ ±1–2.
+
+| Liga 1 | aus | T-7 | T-8 | T-8 mit K 0,028 |
+|---|---|---|---|---|
+| Tore | 6,04 | 6,18 | 6,39 | 6,38 |
+| 10+ % | 10,4 | 11,9 | 13,5 | 13,6 |
+| Ein-Tor % | 40,3 | 39,3 | 38,8 | 39,3 |
+| Top 4 gegen Bottom 4 % | 83,9 | 87,4 | 89,8 | 87,2 |
+| +1 Stärkepunkt % | 64,8 | 67,3 | 67,7 | 67,4 |
+
+| Liga 2 | aus | T-7 | T-8 | T-8 mit K 0,028 |
+|---|---|---|---|---|
+| Tore | 5,97 | 6,23 | 6,43 | 6,32 |
+| 10+ % | 9,9 | 12,5 | 14,1 | 12,6 |
+| Ein-Tor % | 42,0 | 40,8 | 39,2 | 40,8 |
+| Top 4 gegen Bottom 4 % | 80,0 | 83,5 | 84,2 | 83,8 |
+| +1 Stärkepunkt % | 65,5 | 68,0 | 68,9 | 67,6 |
+
+| Liga 3 | aus | T-7 | T-8 | T-8 mit K 0,028 |
+|---|---|---|---|---|
+| Tore | 6,03 | 6,25 | 6,16 | 6,16 |
+| 10+ % | 10,4 | 12,6 | 12,0 | 11,5 |
+| +1 Stärkepunkt % | 66,2 | 68,8 | 68,9 | 67,8 |
+
+**Lesart:**
+- T-8 hebt in Liga 1 und 2 Tore (+0,2) und 10+ Spiele (+1,5), Stärkewirkung leicht (Top 4 Liga 1 +2,4). Ursache: Die Spitze spielt jetzt in normaler Form, Spiele werden einseitiger, einseitige Spiele haben mehr Tore.
+- `K` 0,028 dämpft die Stärkewirkung (+1 Stärkepunkt −0,3 bis −1,3; Top 4 Liga 1 −2,7) und in Liga 2 die Tore (−0,11, 10+ −1,5); in Liga 1 kaum Wirkung auf Tore.
+- Gegen P-22 aus bleiben in Liga 1 und 2 ≈ +0,35 bis +0,45 Tore (Saisons 1–3). Ein Teil davon ist die Torhüter-Bereitschaft (Abschnitt 11).
+
+Entscheidung Matthias offen (siehe Chat): K 0,028 und ggf. `G_READY_SHIFT_DOWN` 0,05 → 0,025.
