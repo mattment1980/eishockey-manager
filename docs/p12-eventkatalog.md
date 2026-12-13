@@ -87,3 +87,15 @@ Nach Niederlagenserie (Start ≥ 3). Ankläger gewichtet nach hohem Ego, wenig V
 | Ankläger zurechtweisen (Geldstrafe) | sicher | klare Regel, Beschuldigter und Teamorientierte hinter dem Trainer | Ankläger rückt deutlich ab (Ego), kann durchsickern | Führungswille, Professionalität |
 
 Textbeispiele: „Nach der vierten Pleite in Folge platzt es aus {subject} heraus: ‚Mit {subject2} im Tor gewinnen wir nie.‘“ · „{subject} vor laufender Kamera: ‚Manche hier sollten sich fragen, ob sie bereit sind.‘ Gemeint ist {subject2}.“ (Interview) · „In der Kabine fällt kein Name, aber jeder weiß, wen {subject} meint, als er von ‚Mitläufern‘ spricht.“
+
+### 7 Freundschaft entsteht – freigegeben (still, gut)
+
+Paar knapp unter „versteht sich gut“ (Start ab +25); gewichtet nach Nähe zur Schwelle, Gemeinsamkeiten (gleiche Reihe, Landsleute, Alter) und Geselligkeit. Folge: Beziehung steigt über die Schwelle. Meldung mit Wissen des Trainers („{subject} und {subject2} sieht man neuerdings auch abseits des Eises zusammen – gemeinsames Grillen, gemeinsame Fahrten.“). Kein Bild.
+
+### 8 Mentor kümmert sich – freigegeben (still, gut)
+
+Mentor im Kader + junger Spieler bis 21, bevorzugt gleiche Position; gewichtet nach geringer Professionalität bzw. niedriger Moral des Jungen. Folgen: Beziehung +, kleiner Moralstoß, **Erlebnis für die Charakterentwicklung** (a6): ersetzt die heutige Regel „Mentor im Kader“ (`PSYCHE_SHIFT.MENTOR`) – zählt nur, wenn er sich wirklich gekümmert hat; erster Fall der Prägung (b3a Punkt 5). Meldung: „{subject} nimmt sich nach dem Training Zeit für {subject2} – Videoanalyse, Extraschichten.“ Kein Bild.
+
+### 9 Kabinenfest – freigegeben (still, gut)
+
+Kabinenstimmung positiv (Start > +20) und eine Integrationsfigur organisiert (ohne sie kein Anlass). Folgen: alle Beziehungen im Kader leicht +, Organisator zusätzlich bei allen. Meldung immer sichtbar („{subject} hat die Mannschaft zum Bowling eingeladen. Bis spät in die Nacht.“). Fassung mit Haken: Spieler mit wenig Professionalität und Training am Folgetag – kleiner Fitnessabzug. Bild vorhanden (Teamabend).
