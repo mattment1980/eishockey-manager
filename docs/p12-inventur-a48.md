@@ -1,6 +1,6 @@
 # P-12 a1: Inventur der Charakterzüge (A-48)
 
-Stand: 13.12.2026 · Vorschlag, wartet auf Freigabe durch Matthias · Konzept `docs/ruhe-im-verein.md` (R4–R8), Bau `docs/p12-bauanleitung.md` (a1)
+Stand: 13.12.2026 · **Abgrenzung freigegeben** (Matthias 13.12.2026, R24): Grundeigenschaften = Reaktion/Beziehungen, Charakterzüge = Boni, Events, Sichtbares; Zugkatalog wird deutlich erweitert · Konzept `docs/ruhe-im-verein.md` (R4–R8), Bau `docs/p12-bauanleitung.md` (a1)
 
 Erfasst: alle Stellen, an denen ein Charakterzug (`TRAIT_IDS`, 15 Spieler- und 5 Staff-Züge) oder ein versteckter Charakterwert (`hidden.professionalism`, `adaptability`, `malleability`) etwas bewirkt. rund 30 Dateien mit gut 130 Treffern in Logik, Inhalten, Texten und Oberfläche. Treffer zu „leader“ im Sinne von „Tabellenführer“ (Magazin, Leitartikel) sind nicht mitgezählt.
 
