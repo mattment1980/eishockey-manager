@@ -14,7 +14,7 @@ Stand: 13.12.2026 · **überarbeitet nach den Entscheidungen von Matthias (Absch
 
 Kürzel: **Pro** Professionalität · **Anp** Anpassung · **Ges** Geselligkeit · **Ver** Verträglichkeit · **Ner** Nervenstärke · **Ehr** Ehrgeiz · **Ego** Ego · **Füh** Führungswille · **Sel** Selbstbeherrschung · **For** Formbarkeit. (b) = besteht heute, **neu** = neuer Zug.
 
-## 1 Persönlichkeit und Kabine (14)
+## 1 Persönlichkeit und Kabine (15)
 
 | Zug | Herleitung | Ziel | Fester Bonus/Malus | Events |
 |---|---|---|---|---|
@@ -32,6 +32,7 @@ Kürzel: **Pro** Professionalität · **Anp** Anpassung · **Ges** Geselligkeit 
 | Seele der Mannschaft **neu** | Ges ↑↑, Ver ↑ | 2 % | Neuzugänge finden schneller Anschluss (Eingewöhnung) | organisiert Teamabende, Geburtstage |
 | Lautsprecher **neu** | Füh ↑, Ges ↑, Sel ↓ | 2 % | – | Ansagen in der Presse (rüttelt auf oder reißt Gräben) |
 | Einzelgänger **neu** | Ges ↓↓, Ver ↓ | 2 % | Eingespieltheit wächst langsamer | fehlt bei Teamterminen |
+| Psycho **neu** ⁰ | Ehr ↑↑, Ner ↓↓, Sel ↓↓, Ver ↓↓ | 1 % | auf dem Eis schüchtert er den Gegner ein: Spielmoral der gegnerischen Spieler −10, solange er auf dem Eis steht; deutlich mehr Strafen, auch große Strafen (5 Minuten) – Zielwerte von Matthias, angelegt mit Startwert 0 bis zur Kalibrierung | ständig Skandale außerhalb des Spiels (Kabine, Presse, Nachtleben, Ärger mit Verband) |
 
 ## 2 Druck und Situation (8)
 
@@ -40,7 +41,7 @@ Kürzel: **Pro** Professionalität · **Anp** Anpassung · **Ges** Geselligkeit 
 | Big Game (b) | Ner ↑↑, Ehr ↑ | 4 % | Duelle in engen Schlussphasen und Playoffs + (`K08.TB_BIG`) | Playoff-Held |
 | Nervenbündel (b) | Ner ↓↓ | 4 % | Duelle in engen Schlussphasen − (`K08.TB_NERV`); Spielmoral später positiv (`MOOD.TRAIT_SHIFT`) | Lampenfieber vor großen Spielen |
 | Kämpfer (b) | Ehr ↑, Ner ↑, Sel ↑ | 3 % | Duelle an Bande und Torraum + (`K08.TB_KAEMPFER`); „Jetzt erst recht“ früher (`MOOD.TRAIT_SHIFT`) | nimmt Herausforderungen an |
-| Schönwetter (b) | Ner ↓, Ehr ↓ | 3 % | Duelle bei Rückstand − (`K08.TB_SCHOEN`) | – |
+| Schönwetter (b) | Ner ↓, Ehr ↓ | 2 % | Duelle bei Rückstand − (`K08.TB_SCHOEN`) | – |
 | Heimstark (b) | Anp ↓, Ges ↑ | 2 % | Duelle zu Hause + (`K08.TB_HEIM`) | – |
 | Eiskalt **neu** ⁰ | Ner ↑↑, Sel ↑ | 2 % | Penalty und Shootout + | Matchwinner im Shootout |
 | Provokateur **neu** ⁰ | Sel ↑, Ego ↑, Ver ↓ | 2 % | holt gegnerische Strafen heraus (Engine: gegnerische Strafwahrscheinlichkeit +) | Rivalität, Derby-Zoff |
@@ -86,11 +87,11 @@ Kürzel: **Pro** Professionalität · **Anp** Anpassung · **Ges** Geselligkeit 
 
 ## 6 Feste Ausschlüsse
 
-Teamplayer ⟂ Egoist · Big Game ⟂ Nervenbündel · Kämpfer ⟂ Schönwetter · Vereinsmensch ⟂ Söldner · Heimweh ⟂ Weltenbummler · Athlet ⟂ Partylöwe · Perfektionist ⟂ Schlendrian · Seele der Mannschaft ⟂ Einzelgänger. Passen beide, bleibt der mit dem höheren Wert über der Schwelle.
+Psycho ⟂ Hitzkopf (der Psycho schließt den Hitzkopf ein) · Teamplayer ⟂ Egoist · Big Game ⟂ Nervenbündel · Kämpfer ⟂ Schönwetter · Vereinsmensch ⟂ Söldner · Heimweh ⟂ Weltenbummler · Athlet ⟂ Partylöwe · Perfektionist ⟂ Schlendrian · Seele der Mannschaft ⟂ Einzelgänger. Passen beide, bleibt der mit dem höheren Wert über der Schwelle.
 
 ## 7 Umfang
 
-35 Spieler-Züge (heute 15) und 10 Staff-Züge (heute 5). Die Zielhäufigkeiten ergeben im Schnitt **etwa 1 Zug je Spieler** (Summe der Ziele = 100 %, Vorgabe Matthias: höchstens 1); gut ein Drittel der Spieler hat keinen Zug, wenige haben zwei oder mehr. Seltene Züge (2 %) kommen je Kader von 25 Spielern etwa einmal in zwei Vereinen vor – das macht sie auffällig. Beim Staff im Schnitt unter 1 Zug je Person.
+36 Spieler-Züge (heute 15) und 10 Staff-Züge (heute 5). Die Zielhäufigkeiten ergeben im Schnitt **etwa 1 Zug je Spieler** (Summe der Ziele = 100 %, Vorgabe Matthias: höchstens 1); gut ein Drittel der Spieler hat keinen Zug, wenige haben zwei oder mehr. Seltene Züge (2 %) kommen je Kader von 25 Spielern etwa einmal in zwei Vereinen vor – das macht sie auffällig. Beim Staff im Schnitt unter 1 Zug je Person.
 
 ## 8 Entscheidungen Matthias (13.12.2026) und Umsetzung
 
@@ -101,7 +102,7 @@ Teamplayer ⟂ Egoist · Big Game ⟂ Nervenbündel · Kämpfer ⟂ Schönwetter
 | 3 | Fachzüge beim Staff | anders formulieren | Taktikfuchs → **Tüftler** (neugierig, analytisch), Ausbilder → **Förderer** (geduldig, uneitel); Wirkung bleibt |
 | 4 | Neue Engine-Wirkungen | bauen, Startwert 0 bis zur Kalibrierung | markiert mit ⁰ |
 | 5 | Athlet, Partylöwe | Fitnesswirkung jetzt | in 12a angelegt, P-25 übernimmt sie |
-| 6 | Weitere Züge | erst einmal nicht, aber erweiterbar | Abschnitt 8b |
+| 6 | Weitere Züge | erst einmal nicht, aber erweiterbar; nachgereicht: **Psycho** (Matthias 13.12.2026) | Abschnitt 8b |
 
 ### 8a Bedingungen außerhalb der Grundeigenschaften
 
