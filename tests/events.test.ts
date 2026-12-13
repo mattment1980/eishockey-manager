@@ -38,14 +38,17 @@ describe('Events', () => {
     expect(after).not.toBe(before);
   });
 
-  it('Saison: Zufallsereignisse etwa alle 2–3 Wochen, Stimmungswerte bleiben im Rahmen', async () => {
+  it('Saison: Anlässe aus der Lage (P-12 b3a), Popups mit Abstand, Stimmungswerte bleiben im Rahmen', async () => {
     const core = await import('@ehm/core');
     const w = human60();
     const me = w.clubs[0].id;
     const club = w.clubs.find((c) => c.id === me)!;
-    const randoms = club.events.log.filter((l) => core.RANDOM_EVENTS.some((r) => r.id === l.defId));
+    const randoms = club.events.done.filter((d) => core.RANDOM_EVENTS.some((r) => r.id === d.id));
     expect(randoms.length).toBeGreaterThanOrEqual(4);
-    expect(randoms.length).toBeLessThanOrEqual(14);
+    expect(randoms.length).toBeLessThanOrEqual(40);
+    // Drossel: zwischen zwei Popups mindestens LAGE.POPUP_GAP Tage
+    const pops = randoms.filter((d) => d.popup).map((d) => d.date);
+    for (let i = 1; i < pops.length; i++) expect(core.daysBetween(pops[i - 1], pops[i])).toBeGreaterThanOrEqual(core.CONFIG.LAGE.POPUP_GAP);
     for (const c of w.clubs) { expect(c.mood.fans).toBeGreaterThanOrEqual(0); expect(c.mood.fans).toBeLessThanOrEqual(100); }
     expect(WorldSchema.safeParse(w).success).toBe(true);
   });

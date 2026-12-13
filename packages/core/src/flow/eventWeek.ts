@@ -13,7 +13,10 @@ import { openSponsorTermine } from '../marketing/index.ts';
 import { EVT } from '../config/events.ts';
 import { updateClub, clubOf, playClubId, squadOf } from '../base/index.ts';
 import { type EventCtx, type RandomDef, RANDOM_EVENTS, terminDef, randomDef, eventCtx, terminBlocked, applyEffects, logEvent } from '../effects/index.ts';
-import { r1 } from '../base/index.ts';
+import { r1, p12On } from '../base/index.ts';
+import { applyAnlass, lageCtx, leanChoice, rollLage } from './lageEvents.ts';
+import { checkPledges } from '../effects/index.ts';
+import { staffOfClub } from '../base/index.ts';
 
 /**
  * Wochenablauf der Events: Termine der Woche auswerten, Zufallsereignis würfeln, offene Entscheidungen auflösen
@@ -81,7 +84,8 @@ export function pendingCtx(world: World, clubId: string): { def: RandomDef; ctx:
   const subjects = pend.subjects.map((id) => world.players.find((p) => p.id === id));
   // Profis des Vereins oder eigener Nachwuchs (Nachwuchs-Events, S-01b)
   if (subjects.some((p) => !p || (playClubId(p) !== clubId && !(p.youth && p.youthClub === clubId)))) return null;
-  return { def, ctx: eventCtx(world, clubId, pend.date, { subject: subjects[0], subject2: subjects[1] }) };
+  const subs = { subject: subjects[0], subject2: subjects[1], subject3: subjects[2] };
+  return { def, ctx: p12On() ? lageCtx(world, clubId, pend.date, subs) : eventCtx(world, clubId, pend.date, subs) };
 }
 
 /** Entscheidung zu einem offenen Zufallsereignis */
@@ -89,6 +93,14 @@ export function resolvePending(world: World, clubId: string, optionId?: string):
   const pc = pendingCtx(world, clubId);
   const clear = (w: World) => (updateClub(w, clubId, (c) => ({ ...c, events: { ...c.events, pending: null } })));
   if (!pc) return clear(world);
+  if (p12On()) {
+    // P-12: ohne Antwort des Managers wählt der Co-Trainer nach seinem Charakter (b3a)
+    const staff = staffOfClub(world, clubId);
+    const coach = staff.find((s) => s.role === 'assistantCoach') ?? staff.find((s) => s.role === 'headCoach');
+    const opt = optionId ? pc.def.options.find((o) => o.id === optionId) ?? pc.def.options[0] : leanChoice(pc.def, coach, pc.ctx.roll(`wahl:${pc.def.id}`));
+    const out = opt.resolve({ ...pc.ctx, pendingOption: { defId: pc.def.id, option: opt.id } });
+    return clear(applyAnlass(world, clubId, pc.def, pc.ctx, out, { option: opt.id, label: opt.label, popup: true, ...(!optionId && coach && { byCoach: coach }) }));
+  }
   const opt = pc.def.options.find((o) => o.id === (optionId ?? pc.def.fallback)) ?? pc.def.options[0];
   const out = opt.resolve(pc.ctx);
   let w = applyEffects(world, clubId, out.effects, pc.ctx);
@@ -116,7 +128,9 @@ export function runWeekEvents(world: World, date: string): World {
     // offenes Ereignis aus der Vorwoche: Co-Trainer entscheidet
     if (club.events.pending) w = resolvePending(w, club.id);
     w = runTermine(w, club.id, date);
-    w = rollRandom(w, club.id, date);
+    // P-12: Anlässe aus der Lage (ein Taktgeber), Zusagen prüfen; Schalter aus = fester Takt wie vorher
+    if (p12On()) w = rollLage(checkPledges(w, club.id), club.id, date);
+    else w = rollRandom(w, club.id, date);
     if (!isHuman(club) && clubOf(w, club.id)!.events.pending) w = resolvePending(w, club.id, aiAnswer(w, club.id));
     w = updateClub(w, club.id, (c) => ({ ...c, events: { ...c.events, week: start } }));
   }

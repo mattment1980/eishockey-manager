@@ -35,6 +35,28 @@ export const EVT = {
 };
 
 /**
+ * P-12 b3a Taktgeber (R26, Matthias 13.12.2026): Anlässe aus der Lage statt im festen Takt (Schalter aus = MIN_GAP/MAX_GAP wie vorher).
+ * Je Quelle getrennte Raten für gute und schlechte Anlässe; Lagewert der Quelle (Kabine: Kabinenstimmung, Führung: Führungslage, je × Umfeld)
+ * verschiebt sie gegenläufig – Rate × 2^(∓Lage / DOUBLE). Kein Deckel. Startwerte für die Kalibrierung (R21: 1–2 Kipper je Liga und Saison).
+ */
+export const LAGE = {
+  /** Anlässe je Monat bei Lage 0, je Richtung (gut und schlecht gleich). Spanne 0,3–3 */
+  RATE: { cabin: 1, lead: 0.8 },
+  /** neutrale Anlässe (Wirtschaft, Grippe …) je Monat, unabhängig von der Lage. Spanne 0,2–1,5 */
+  NEUTRAL: 0.5,
+  /** Verdopplung der Rate je so viele Punkte Lage. Spanne 25–100 */
+  DOUBLE: 50,
+  /** Drossel nur für die Fragen an den Manager: Tage Abstand zwischen zwei Popups. Spanne 3–14 */
+  POPUP_GAP: 7,
+  /** Wahl von KI-Trainer und Co-Trainer: Gewicht je Antwort = exp(LEAN_K × Σ Neigung × (Wert − 100)/100). Spanne 0,5–4 */
+  LEAN_K: 2,
+  /** Durchsickern eines Kabinen-Anlasses: Grundchance des Eintrags + je Lautsprecher/Intrigant LOUD + bei negativer Kabine CABIN_BAD × (−Kabine/100). Spanne je 0–0,3 */
+  LEAK_LOUD: 0.1, LEAK_CABIN_BAD: 0.15,
+  /** Folgen des Durchsickerns: Fanstimmung und Vorstandsvertrauen (Punkte). Spanne −8 … 0 */
+  LEAK_FANS: -3, LEAK_BOARD: -2,
+};
+
+/**
  * Wirkungen von Charakterzügen auf Mannschaftsbesprechung, Exit-Gespräche, Pressetermine, Fanstimmung (P-12 a4b, Entscheidungen Matthias 13.12.2026 im Zugkatalog `docs/p12-zugkatalog.md`).
  * Startwerte für die Kalibrierung (T-07). Ein neuer Zug mit Wirkung in diesem Bereich bekommt hier seine Zeile.
  */
