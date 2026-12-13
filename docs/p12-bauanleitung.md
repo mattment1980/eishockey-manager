@@ -147,6 +147,7 @@ Wirkungen der Züge, die erst mit späteren Schritten gebaut werden (Einzelheite
 - Alle Zahlen (Schwellen, Gewichte, Matrix, Tempo, Treiber, Stöße, Häufigkeiten, Prämienhöhe, Umfeldspanne) als Startwerte; eingestellt in der vollen Kalibrierung.
 - Form: in P-22 gelöst (Form gegen Erwartung, `training/expectation.ts`). Für R23 die vorhandene Erwartung nutzen; die Führungslage misst sich am Saisonziel (K-14). Braucht der Kreis über die Form mehr als eine Stellschraube: Matthias fragen.
 - Zwischenurteil T-12 zu Moral und Charakterzügen: vor a7 lesen, Befunde mit Matthias einarbeiten.
+- Live-Urteil im Verhandlungsfenster (12c, Matthias 13.12.2026): `components/Negotiation.tsx` zeigt heute beim Einstellen ein exakt gerechnetes Urteil (`verdict(offerUtility)`) – damit lässt sich ein Angebot durch Ausprobieren genau auf die Grenze legen. Passend zu R25 an das Wissen koppeln oder unschärfer machen (Genauigkeit nach Scouting, Berater, Sportdirektor bzw. Sichtbarkeitsstufe); Varianten in c2 mit Matthias entscheiden. Gilt für KI und Manager gleich (KI kennt nur, was ihr Staff weiß).
 - Zielwerte T-07 (R21, dazu R23: Euphorie-Phasen kommen vor, halten aber selten eine ganze Saison) nach `packages/data/src/lab/analyse.ts` eintragen, gemessen wird erst in der Kalibrierung.
 
 ## 7 Abschluss
