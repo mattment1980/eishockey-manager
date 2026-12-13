@@ -294,3 +294,66 @@ Offene Punkte für das Backlog (nach dem Merge):
 4. Stärkewirkung leicht über Ziel (Z1, Z2, Z9a) und Z7 im Einzelspiel: Beobachtung für die Engine-Vollprüfung.
 5. Restlücke Tore Liga 2 (+0,25, Abschnitt 11), bewusst so gelassen (Matthias 13.12.2026).
 6. Unverändert: Verlängerungen (O-42), Geld Liga 1 (P-23), Fitnessniveau (P-12).
+
+## 13 Bestätigung T-8 (Code `1dc0809`, 13.12.2026 vormittags)
+
+T-8: Erwartung der Feldspieler für Punkte und xG gegen den Abwehrwert der gegnerischen Feldspieler (`lineupDefense`) statt gegen einen festen Bezug; Grundwerte und Steigungen neu eingestellt.
+
+**Diagnose** (`scripts/p22-diagnose-form.ts`, 4 Welten, Saisonstart und Spieltag 26, jede gegen jede): mittlere Note je Feldspieler-Spiel in allen Ligen und Stärke-Dritteln −0,036 bis +0,039 (vorher Liga-1-Spitze −0,30, Liga 3 +0,10 bis +0,13). Erfüllt (Ziel ±0,05).
+
+**Zustand über die Saison** (4 Welten): Feldspieler-Form in allen Ligen und Spieltagen 48,7–50,9; die stärksten 3 und die schwächsten 3 je Liga gleich (z. B. Liga 1 Spieltag 26: 49,8 / 50,3; vorher 39,7 / 49,7). Torhüter unverändert 52,6–54,7. Moral wie vorher, keine Spirale (höchstens 1 Team unter 40). Erfüllt.
+
+**Spiel-Labor nach 39 Spieltagen** (an / aus; in Klammern T-7):
+
+| | Tore | 10+ % | Ein-Tor % | +1 Stärkepunkt % | Top 4 gegen Bottom 4 % | Fangquote |
+|---|---|---|---|---|---|---|
+| Liga 1 | 6,71 (6,45) / 6,24 | 16,9 (14,2) / 12,1 | 34,1 (36,2) / 36,5 | 72,2 (70,6) / 67,4 | 90,4 (88,4) / 87,0 | 89,7 (89,9) / 90,4 |
+| Liga 2 | 6,04 (5,94) / 5,71 | 10,0 (9,3) / 6,9 | 40,7 (40,3) / 41,9 | 69,3 (68,3) / 65,8 | 79,2 (80,3) / 78,7 | 90,7 (90,8) / 91,3 |
+| Liga 3 | 6,26 (6,31) / 5,86 | 11,9 (12,4) / 9,0 | 37,5 (38,3) / 39,8 | 68,6 (68,9) / 66,1 | 91,4 (86,3) / 86,0 | 90,4 (90,4) / 91,1 |
+
+**Lesart:**
+- T-8 wirkt wie gewollt: Die Form hängt nicht mehr an Liga oder Teamstärke.
+- **Nebenwirkung Liga 1:** Die Spitze verliert keine Form mehr. Dadurch zählt Stärke dort mehr (+1 Stärkepunkt +1,6 Punkte, Top 4 gegen Bottom 4 +2,0) und es fallen mehr Tore (+0,26, 10+ +2,7 Punkte). Die alte Formschwäche der Starken hatte Stärkewirkung und Tore in Liga 1 verdeckt. Liga 2 und 3 kaum verändert.
+- Das Labor übertreibt das Torniveau in Liga 1 (≈ +0,5 gegen die Welt, Lauf 4/T-7). Maßgeblich ist der Welt-Lauf.
+
+**Situation → Complication → Solution → Recommendation**
+- **Situation:** Ursache A-1 ist behoben. In Liga 1 steigen Stärkewirkung und Tore im Labor.
+- **Complication:** Die Stärkewirkung lag schon vorher leicht über Ziel (Welt T-7: Liga 1 66,6 %, Ziel 64–66). Das frühere Argument gegen die Duellschärfe (zu Saisonbeginn, wenn die Form sich noch nicht entwickelt hat, wären die Starken zu schwach) gilt jetzt nicht mehr: Die Form ist über die ganze Saison für Starke und Schwache gleich, Saisonbeginn und -ende verhalten sich gleich.
+- **Solution:**
+  - A: Welt-Lauf 8 × 10 gegen P-22 aus (≈ 45 Min.), dann entscheiden.
+  - B: sofort `K08.K` 0,030 → 0,028 und dann Welt-Lauf.
+  - C: so lassen.
+- **Recommendation: A.** Erst die Welt messen; liegt die Stärkewirkung Liga 1 dort über 67 % oder Tore Liga 1 über 6,1, dann `K` in einem kleinen Schritt senken (Labor: −0,003 ≈ −2,4 Punkte in Liga 1) und nur Liga-Labor zur Bestätigung.
+
+## 14 Welt-Lauf T-8 (8 Welten × 3 Saisons, 13.12.2026 vormittags)
+
+Basis = Code `1dc0809` (T-8), Variante `K08.K` 0,028. P-22 aus und T-7 aus `p22-t7-welt` (gleiche Welten, Saisons 1–3; Pfad „aus“ bitgleich). Kennzahlen aus den Rohdaten je Spiel; Siegchance +1 Stärkepunkt per logistischer Anpassung, Fangquote = Paraden / (Paraden + Gegentore). Streuung: Tore ≈ ±0,1, Prozentwerte ≈ ±1–2.
+
+| Liga 1 | aus | T-7 | T-8 | T-8 mit K 0,028 |
+|---|---|---|---|---|
+| Tore | 6,04 | 6,18 | 6,39 | 6,38 |
+| 10+ % | 10,4 | 11,9 | 13,5 | 13,6 |
+| Ein-Tor % | 40,3 | 39,3 | 38,8 | 39,3 |
+| Top 4 gegen Bottom 4 % | 83,9 | 87,4 | 89,8 | 87,2 |
+| +1 Stärkepunkt % | 64,8 | 67,3 | 67,7 | 67,4 |
+
+| Liga 2 | aus | T-7 | T-8 | T-8 mit K 0,028 |
+|---|---|---|---|---|
+| Tore | 5,97 | 6,23 | 6,43 | 6,32 |
+| 10+ % | 9,9 | 12,5 | 14,1 | 12,6 |
+| Ein-Tor % | 42,0 | 40,8 | 39,2 | 40,8 |
+| Top 4 gegen Bottom 4 % | 80,0 | 83,5 | 84,2 | 83,8 |
+| +1 Stärkepunkt % | 65,5 | 68,0 | 68,9 | 67,6 |
+
+| Liga 3 | aus | T-7 | T-8 | T-8 mit K 0,028 |
+|---|---|---|---|---|
+| Tore | 6,03 | 6,25 | 6,16 | 6,16 |
+| 10+ % | 10,4 | 12,6 | 12,0 | 11,5 |
+| +1 Stärkepunkt % | 66,2 | 68,8 | 68,9 | 67,8 |
+
+**Lesart:**
+- T-8 hebt in Liga 1 und 2 Tore (+0,2) und 10+ Spiele (+1,5), Stärkewirkung leicht (Top 4 Liga 1 +2,4). Ursache: Die Spitze spielt jetzt in normaler Form, Spiele werden einseitiger, einseitige Spiele haben mehr Tore.
+- `K` 0,028 dämpft die Stärkewirkung (+1 Stärkepunkt −0,3 bis −1,3; Top 4 Liga 1 −2,7) und in Liga 2 die Tore (−0,11, 10+ −1,5); in Liga 1 kaum Wirkung auf Tore.
+- Gegen P-22 aus bleiben in Liga 1 und 2 ≈ +0,35 bis +0,45 Tore (Saisons 1–3). Ein Teil davon ist die Torhüter-Bereitschaft (Abschnitt 11).
+
+Entscheidung Matthias offen (siehe Chat): K 0,028 und ggf. `G_READY_SHIFT_DOWN` 0,05 → 0,025.
