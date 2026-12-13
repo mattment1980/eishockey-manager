@@ -208,6 +208,9 @@ export class Game {
     const psycho = p.traits.has('psycho');
     const disc = Math.max(K08.DISC_MIN, 1 + (140 - p.v.discipline) / 60) * (p.traits.has('hitzkopf') ? K08.HOTHEAD : 1)
       * (psycho ? K08.PSYCHO_PEN * (this.psychoOn[1 - side] ? K08.PSYCHO_DUEL : 1) : 1)
+      // P-12 Provokateur: der Gegner lässt sich reizen (Hitzköpfe und Psychos besonders); er selbst fliegt gelegentlich mit
+      * (victim?.traits.has('provokateur') ? K08.PROVO * (p.traits.has('hitzkopf') || psycho ? K08.PROVO_HOT : 1) : 1)
+      * (p.traits.has('provokateur') ? K08.PROVO_SELF : 1)
       * (T.ctraits.has('disziplinfanatiker') ? K08.DISZ_COACH : 1);
     const tac = T.tac.physicality;
     const hard = K08.PEN_TACTIC[tac];

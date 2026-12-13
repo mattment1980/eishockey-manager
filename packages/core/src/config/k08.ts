@@ -174,6 +174,19 @@ export const K08 = {
    * Startwert 1 = ohne Wirkung bis zur Kalibrierung (Entscheidung 4 Zugkatalog). Spannen: 1–2,5 / 1–4 / 1–2
    */
   PSYCHO_PEN: 1, PSYCHO_MAJOR: 1, PSYCHO_DUEL: 1,
+  /**
+   * P-12 Provokateur (a4b, Matthias 13.12.2026): Faktor auf die Strafe des Gegners im Duell gegen ihn (Ziel 1,4), zusätzlich bei
+   * Hitzköpfen und Psychos (Ziel 1,5), Faktor auf seine eigenen Strafen – der Schiedsrichter sieht die Provokation (Ziel 1,2).
+   * Startwert 1 = ohne Wirkung bis zur Kalibrierung. Spannen 1–2 / 1–2,5 / 1–1,6
+   */
+  PROVO: 1, PROVO_HOT: 1, PROVO_SELF: 1,
+  /**
+   * P-12 Opferbereit (a4b, Matthias 13.12.2026): Faktor auf Wahl als Blocker und Blockchance (Ziel 1,3), in Unterzahl zusätzlich
+   * (Ziel 1,3). Verletzungsrisiko je Block: `INJ.OPFER_PER_BLOCK`. Startwert 1 = ohne Wirkung. Spannen 1–2 / 1–2
+   */
+  OPFER: 1, OPFER_PK: 1,
+  /** P-12 Eiskalt (a4b, Matthias 13.12.2026): Wertpunkte beim Abschluss in den letzten EISKALT_SECS Sekunden der regulären Spielzeit bei höchstens einem Tor Abstand (Ziel 10). Startwert 0. Spanne 0–20 */
+  EISKALT: 0, EISKALT_SECS: 120,
   /** Doppelte kleine Strafe bei hohem Stock, große Strafe bei Check gegen die Bande */
   P_2P2: 0.25, P_MAJOR_BOARD: 0.1,
   /** Startpunkte des Angriffs bei verzögerter Strafe */

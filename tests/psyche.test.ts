@@ -77,4 +77,27 @@ describe('Grundeigenschaften (P-12)', () => {
       expect(on.pim).toBeGreaterThan(off.pim * 1.5);
     } finally { undo(); }
   });
+
+  it('Provokateur und Opferbereit (a4b): Gegner kassieren mehr Strafen, Opferbereite blocken mehr – nur mit Werten', () => {
+    const [h, a] = [world.clubs[0].id, world.clubs[1].id];
+    const fmt = world.leagues[0].format;
+    const withTrait = (t: TeamInput, id: 'provokateur' | 'opferbereit'): TeamInput => ({ ...t, players: t.players.map((p) => ({ ...p, traits: [{ id, strength: 90 }] })) });
+    const run = (seeds: number) => {
+      let awayPim = 0, homeBlocks = 0;
+      for (let s = 0; s < seeds; s++) {
+        const r1 = simulateMatch({ home: withTrait(input(h), 'provokateur'), away: input(a), seed: s, phase: 'regular', format: fmt });
+        awayPim += r1.playerStats.filter((p) => p.team === 1).reduce((x, p) => x + p.pim, 0);
+        const r2 = simulateMatch({ home: withTrait(input(h), 'opferbereit'), away: input(a), seed: s, phase: 'regular', format: fmt });
+        homeBlocks += r2.teamStats[0].blocks;
+      }
+      return { awayPim, homeBlocks };
+    };
+    const off = run(10);
+    const undo = LAB.applyParams({ 'K08.PROVO': 2, 'K08.OPFER': 2, 'K08.OPFER_PK': 2 });
+    try {
+      const on = run(10);
+      expect(on.awayPim).toBeGreaterThan(off.awayPim * 1.15);
+      expect(on.homeBlocks).toBeGreaterThan(off.homeBlocks * 1.1);
+    } finally { undo(); }
+  });
 });

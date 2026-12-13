@@ -5,7 +5,7 @@ import { compOf, rulesOf } from '../base/index.ts';
 import type { MatchResult } from '../base/index.ts';
 import { addDays, daysBetween, hash01, formatDate } from '../base/index.ts';
 import { overall, ageOn, coachGrid } from '../base/index.ts';
-import { autoMatchplan, sanitizePlan, slotPick, isImport, F_SLOTS, D_SLOTS } from '../lineup/index.ts';
+import { autoMatchplan, hasTrait, sanitizePlan, slotPick, isImport, F_SLOTS, D_SLOTS } from '../lineup/index.ts';
 import { checkPlan, type CheckContext, type CheckRules } from '../base/index.ts';
 import { coverCheck, slotsOption, youngOption } from '../lineup/index.ts';
 import { staffLevel } from '../people/index.ts';
@@ -133,7 +133,8 @@ export function gameInjuries(world: World, games: { fixture: Fixture; result: Ma
       if (p.injury) continue;
       const phys = opp?.matchplan?.tactics.physicality === 'hard' ? INJ.PHYS_HARD : opp?.matchplan?.tactics.physicality === 'fair' ? INJ.PHYS_FAIR : 1;
       const exposure = p.position === 'G' ? INJ.GOALIE : clamp(s.toi / INJ.EXPOSURE_REF, INJ.EXPOSURE_MIN, INJ.EXPOSURE_MAX);
-      const risk = INJ.GAME_BASE * exposure * proneness(p) * fitnessFactor(p) * ageFactor(p, date) * phys * medicalFactors(world, clubId).risk;
+      const opfer = hasTrait(p, 'opferbereit') ? 1 + INJ.OPFER_PER_BLOCK * s.blocks : 1; // P-12: wer sich in Schüsse wirft, verletzt sich öfter
+      const risk = INJ.GAME_BASE * exposure * proneness(p) * fitnessFactor(p) * ageFactor(p, date) * phys * medicalFactors(world, clubId).risk * opfer;
       if (hash01(`${key}:verletzt`) >= risk) continue;
       const injury = makeInjury(world, p, date, 'game', key);
       changed.set(p.id, withInjury(p, injury));

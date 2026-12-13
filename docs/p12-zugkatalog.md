@@ -43,9 +43,9 @@ Kürzel: **Pro** Professionalität · **Anp** Anpassung · **Ges** Geselligkeit 
 | Kämpfer (b) | Ehr ↑, Ner ↑, Sel ↑ | 3 % | Duelle an Bande und Torraum + (`K08.TB_KAEMPFER`); „Jetzt erst recht“ früher (`MOOD.TRAIT_SHIFT`) | nimmt Herausforderungen an |
 | Schönwetter (b) | Ner ↓, Ehr ↓ | 2 % | Duelle bei Rückstand − (`K08.TB_SCHOEN`) | – |
 | Heimstark (b) | Anp ↓, Ges ↑ | 2 % | Duelle zu Hause + (`K08.TB_HEIM`) | – |
-| Eiskalt **neu** ⁰ | Ner ↑↑, Sel ↑ | 2 % | Penalty und Shootout + | Matchwinner im Shootout |
-| Provokateur **neu** ⁰ | Sel ↑, Ego ↑, Ver ↓ | 2 % | holt gegnerische Strafen heraus (Engine: gegnerische Strafwahrscheinlichkeit +) | Rivalität, Derby-Zoff |
-| Opferbereit **neu** ⁰ | Ver ↑, Ehr ↑, Ego ↓ | 2 % | Schussblocks in Unterzahl + | – |
+| Eiskalt **neu** ⁰ | Ner ↑↑, Sel ↑ | 2 % | **a4b (Matthias 13.12.2026):** Abschluss in den letzten 2 Minuten der regulären Spielzeit bei höchstens einem Tor Abstand + `K08.EISKALT` Wertpunkte (Ziel 10); nicht im Penaltyschießen | Matchwinner im Shootout |
+| Provokateur **neu** ⁰ | Sel ↑, Ego ↑, Ver ↓ | 2 % | **a4b (Matthias 13.12.2026, „mit Risiko“):** Gegner im Duell gegen ihn öfter bestraft (`K08.PROVO`, Ziel 1,4), Hitzköpfe und Psychos zusätzlich (`PROVO_HOT`, Ziel 1,5); er selbst öfter bestraft (`PROVO_SELF`, Ziel 1,2) | Rivalität, Derby-Zoff |
+| Opferbereit **neu** ⁰ | Ver ↑, Ehr ↑, Ego ↓ | 2 % | **a4b (Matthias 13.12.2026):** blockt öfter und wird öfter Blocker – in jeder Spielsituation (`K08.OPFER`, Ziel 1,3), in Unterzahl zusätzlich (`OPFER_PK`, Ziel 1,3); dafür Verletzungsrisiko im Spiel × (1 + `INJ.OPFER_PER_BLOCK` × Blocks), Ziel 0,08 | – |
 
 ## 3 Arbeit und Entwicklung (7)
 
