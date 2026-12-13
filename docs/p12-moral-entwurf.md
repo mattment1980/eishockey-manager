@@ -44,3 +44,16 @@ P-22 ist auf die heutige Verteilung der Moral geeicht (Lage um 60, Streuung durc
 2. Eiszeit: nur in der Mitte (Saisonschnitt, reagiert langsam) oder zusätzlich ein kleiner Stoß nach einem Spiel mit deutlich zu wenig Eiszeit (spürbar sofort)?
 3. Zwischen a7 und 12b reagiert die Moral kaum auf Ergebnisse (der Rückweg über das Lagebild fehlt noch). Das wird erst mit 12b und der Kalibrierung rund – in Ordnung?
 4. Diagnose-Lauf (eine Saison, 1–3 Min.) nach dem Bau von a7?
+
+## 7 Diagnose nach dem Bau (13.12.2026, `scripts/p12-diagnose.ts`, eine Saison Liga 1, Startwert 2026)
+
+| | P-12 aus | P-12 an |
+|---|---|---|
+| Moral Spieler: Mittel / Streuung | 60,3 / 12,8 | 58,5 / 8,4 |
+| 10 % … 90 % | 44 … 77 | 48 … 69 |
+| unter 35 / über 85 | 2,5 % / 2,0 % | 0,5 % / 0,2 % |
+| Moral je Verein (Wochenschnitt): Streuung | 10,3 | 5,4 |
+
+Beziehungen am Saisonende je Kader (P-12 an): enge Freundschaft 0,4, versteht sich gut 10,4, Abneigung 3,4, Feindschaft 0,1 (Basiswerte allein: ≈ 0,3 / 9,6 / 4,1 / 0,6).
+
+Lesart: Die Lage bleibt (≈ 60), die Streuung sinkt – vor allem zwischen den Vereinen, weil Serien nicht mehr direkt auf die Moral wirken; dieser Teil kommt mit dem Lagebild (12b) zurück. Die Erlebnisse in der Kabine sind noch schwach: echte Feindschaften entstehen erst mit Anlässen (12b).
