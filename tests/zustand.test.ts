@@ -273,11 +273,14 @@ describe('Form gegen Erwartung (P-22 T-4)', () => {
   const t = 10;
 
   it('Erwartung steigt mit Qualität, Eiszeit und Schwäche des Gegners', () => {
-    expect(expectedGame(better, 18, 0, t).points).toBeGreaterThan(expectedGame(c, 18, 0, t).points);
-    expect(expectedGame(c, 22, 0, t).points).toBeGreaterThan(expectedGame(c, 12, 0, t).points);
-    expect(expectedGame(c, 18, 2, t).points).toBeGreaterThan(expectedGame(c, 18, -2, t).points);
-    expect(expectedGame(c, 18, 2, t).xg).toBeGreaterThan(expectedGame(c, 18, -2, t).xg);
-    expect(expectedGame(c, 18, 2, t).plusMinus).toBeGreaterThan(expectedGame(c, 18, -2, t).plusMinus);
+    expect(expectedGame(better, 18, 0, t, 10).points).toBeGreaterThan(expectedGame(c, 18, 0, t, 10).points);
+    expect(expectedGame(c, 22, 0, t, 10).points).toBeGreaterThan(expectedGame(c, 12, 0, t, 10).points);
+    expect(expectedGame(c, 18, 2, t, 10).points).toBeGreaterThan(expectedGame(c, 18, -2, t, 10).points);
+    expect(expectedGame(c, 18, 2, t, 10).xg).toBeGreaterThan(expectedGame(c, 18, -2, t, 10).xg);
+    expect(expectedGame(c, 18, 2, t, 10).plusMinus).toBeGreaterThan(expectedGame(c, 18, -2, t, 10).plusMinus);
+    // T-8: gegen eine starke Abwehr wird weniger erwartet
+    expect(expectedGame(c, 18, 0, t, 12).points).toBeLessThan(expectedGame(c, 18, 0, t, 9).points);
+    expect(expectedGame(c, 18, 0, t, 12).xg).toBeLessThan(expectedGame(c, 18, 0, t, 9).xg);
   });
 
   it('Favoritensieg bringt weniger Form als Außenseitersieg', () => {

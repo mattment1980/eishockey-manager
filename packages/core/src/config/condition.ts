@@ -37,15 +37,21 @@ export const COND = {
  * Raten an berechneten Spielen der Testwelt eingestellt (mittlere Leistung je Gruppe ≈ 0). Nur mit Schalter P22 an.
  */
 export const FORM_EXP = {
-  /** Bezug der Offensivqualität (Offensivwert in Anzeigepunkten) */
-  OFF_REF: 10,
   /**
-   * Punkte je 60 Minuten beim Bezug: Stürmer, Verteidiger; × e^(PTS_Q × (Offensivwert − OFF_REF)) × e^(PTS_GAP × Stärkeabstand).
-   * Verteidiger mit eigener, flacher Steigung (ihre Punkte hängen in der Engine kaum am Offensivwert).
+   * Bezug des Abstands Offensivwert − Abwehrwert des Gegners (Anzeigepunkte, Abwehr = Mittel der gegnerischen Feldspieler):
+   * −0,5 = üblicher Stürmer (gemessen −0,41 bis −0,48 in allen drei Ligen). Der Gegner statt eines festen Bezugs macht die
+   * Erwartung ligaunabhängig – vorher lag die Liga-1-Spitze dauerhaft unter ihr (Befund A-1). (P-22 T-8)
    */
-  PTS60_F: 1.65, PTS_Q_F: 0.18, PTS60_D: 0.87, PTS_Q_D: 0.02, PTS_GAP: 0.18,
-  /** xG je 60 Minuten, Aufbau wie Punkte */
-  XG60_F: 0.72, XG_Q_F: 0.21, XG60_D: 0.23, XG_Q_D: 0, XG_GAP: 0.17,
+  OFF_REF: -0.5,
+  /**
+   * Punkte je 60 Minuten beim Bezug: Stürmer, Verteidiger; × e^(PTS_Q × (Offensivwert − Abwehr Gegner − OFF_REF)) × e^(PTS_GAP × Stärkeabstand).
+   * Grundwert und Steigung an 4 Welten jede gegen jede eingestellt (Saisonstart und Spieltag 26, `scripts/p22-diagnose-form.ts`,
+   * Poisson-Anpassung bei festem PTS_GAP/XG_GAP, dann Grundwert −2 % und Steigung −0,02, sodass die Note je Liga und Drittel
+   * mit der Begrenzung ±2 im Mittel ≈ 0 liegt). (P-22 T-8: vorher 1,65/0,18/0,87/0,02 gegen festen Bezug 10)
+   */
+  PTS60_F: 1.74, PTS_Q_F: 0.05, PTS60_D: 0.84, PTS_Q_D: 0.07, PTS_GAP: 0.18,
+  /** xG je 60 Minuten, Aufbau wie Punkte (P-22 T-8: vorher 0,72/0,21/0,23/0) */
+  XG60_F: 0.72, XG_Q_F: 0.08, XG60_D: 0.235, XG_Q_D: 0.08, XG_GAP: 0.17,
   /** Plus/Minus je 60 Minuten: PM_GAP × Stärkeabstand + PM_Q × (eigene Stärke − Stärke der eigenen Mannschaft) */
   PM_GAP: 0.9, PM_Q: 0.35,
   /** Siegerwartung = 1 / (1 + e^(−WIN_K × Stärkeabstand)); 0,575 = Umrechnung der Eichung (1 Stärkepunkt ≈ +14 Prozentpunkte) */
