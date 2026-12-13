@@ -135,8 +135,11 @@ describe('KI-Kaderplanung (4a, 4d, 4e)', () => {
     // unter der Lizenzschwelle: Alternative sind drei Reihen (über dem Platzhalter, unter der vierten Reihe)
     const w = updateClub(base, c.id, (x) => ({ ...x, academy: { ...x.academy, helpers: 0 } }));
     const low = w.clubs.find((x) => x.id === c.id)!;
-    const alt3 = slotAlternative(w, low, 1, ref, byId);
-    expect(alt3).toBeLessThan(ref);
+    // Seit P-22 T-7 (LINE_COST 0,07) kann der Gewinn aus mehr Eiszeit für die ersten Reihen den Abschlag aufwiegen: höchstens die vierte Reihe
+    expect(slotAlternative(w, low, 1, ref, byId)).toBeLessThanOrEqual(ref);
+    // Mechanik: ein spürbarer Abschlag für drei Reihen senkt die Alternative unter die vierte Reihe
+    undo = LAB.applyParams({ 'YOUNG.LINE_COST.1': 0.3 });
+    expect(slotAlternative(w, low, 1, ref, byId)).toBeLessThan(ref);
   });
   it('Übernahme nach Wert: starkes Talent ja, schwaches nein', () => {
     const c = clubsOf(base, 1)[0];
