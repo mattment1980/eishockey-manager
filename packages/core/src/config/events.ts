@@ -32,6 +32,11 @@ export const EVT = {
   AI_PROMO_CHANCE: 0.15,
   /** Fanstimmung pendelt nach jedem Spiel um diesen Anteil zur Mitte zurück */
   FANS_REVERT: 0.05,
+  /**
+   * P-12 b3a (R23, Matthias 13.12.2026): Fans reagieren gegen die Erwartung des Spiels – Siegchance p = 1/(1 + e^(−Stärkeabstand/EXPECT_SCALE))
+   * aus der Mannschaftsstärke beider Teams; Sieg × 2(1 − p), Niederlage × 2p (p = 0,5: wie vorher). Spanne 8–30 (kleiner = Erwartung zählt mehr)
+   */
+  EXPECT_SCALE: 15,
 };
 
 /**

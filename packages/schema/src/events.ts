@@ -13,6 +13,8 @@ export const EventLogSchema = z.object({
   title: z.string(),
   text: z.string(),
   tone: z.enum(['good', 'mixed', 'bad', 'neutral']),
+  /** P-12 b3a: öffentlich mit Schwall im Social-Media-Feed (Darstellung „Feed“ oder durchgesickert) */
+  loud: z.boolean().optional(),
 });
 export type EventLog = z.infer<typeof EventLogSchema>;
 
@@ -54,6 +56,8 @@ export const ClubEventsSchema = z.object({
     defId: z.string(), option: z.string(), kind: z.enum(['wins', 'goals', 'signing']), target: z.number(),
     from: z.string(), until: z.string(), subject: z.string().optional(),
   })).default([]),
+  /** P-12 b3a: Kader der Vorwoche (für ausgelöste Anlässe: Abgang, Wiedersehen) */
+  squad: z.array(z.string()).default([]),
   /** P-12 b3a: Vereinsregeln dieser Saison (z. B. Strafenkatalog), als Bedingung lesbar */
   rules: z.array(z.object({ id: z.string(), season: z.number().int() })).default([]),
 });

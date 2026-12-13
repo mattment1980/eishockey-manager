@@ -23,6 +23,10 @@ export const SOCIAL = {
   PER_INJURY: 1,
   INJURY_DAYS: 7,
   EVENT_CHANCE: 0.6,
+  /** P-12 b3a: Schwall je öffentlichem bzw. durchgesickertem Anlass (Posts, zusätzlich zum einen Post oben). Spanne 1–8 */
+  LOUD_POSTS: 3,
+  /** P-12 b3a: Ruhe im Verein (−100 … +100) verschiebt Menge und Tonlage des Alltags: Menge × (1 + |Ruhe|/100 × CALM_VOLUME), Tonlage + Ruhe/100 × CALM_TONE. Spanne 0–1,5 / 0–1 (rein darstellend) */
+  CALM_VOLUME: 0.8, CALM_TONE: 0.6,
   /** Zusatzpost je Zugang/Verletzung bei großen Vereinen ab dieser Grundmenge */
   BIG_CLUB: 6,
   /** Anteil der Posts mit Bild (0–1) */

@@ -5,12 +5,13 @@ import { tripOf } from '../business/index.ts';
 import { finishBuilds, expireTempUps } from '../academy/index.ts';
 import { finishVenueBuilds } from '../arena/index.ts';
 import { siteDay } from '../arena/index.ts';
-import { agentDay, outsidePressures } from '../club/index.ts';
+import { agentDay, calmOf, outsidePressures } from '../club/index.ts';
+import { fireTrigger, gameTriggers } from './lageEvents.ts';
 import { playYouthRounds, finishYouthSeason } from '../academy/index.ts';
 import { youthPoachTick } from '../academy/index.ts';
 import type { World, Club, Player, Competition, Fixture, StatLine, Matchplan, News } from '@ehm/schema';
 import { addNews, myNews } from '../base/index.ts';
-import { isHuman, humanClubIds, p12On } from '../base/index.ts';
+import { isHuman, humanClubIds, p12On, playClubId } from '../base/index.ts';
 import { gradeMatch, gradesBySide } from '../media/index.ts';
 import { runMagazines, finishMagazines } from '../media/index.ts';
 import { runFeeds } from '../media/index.ts';
@@ -368,8 +369,15 @@ export function finishDay(world: World, preplayed: Record<string, MatchResult> =
     // K-18 Stufe 2: Eiszeit der Förderspieler (vor den neuen Verletzungen des Spiels)
     w = trackLoans(w, games);
     w = updateAfterGames(w, games, p12On() ? outsidePressures(w, played) : undefined); // P-12: Druck von außen (R18)
+    const bestBefore = p12On() ? new Map(w.players.filter((p) => p.bestFriend).map((p) => [p.id, p.bestFriend])) : null;
     w = updateRelations(w, games); // P-12 Beziehungen (nur mit Schalter)
+    // P-12 b3b Nr. 11: neue beste Freunde (einmal je Paar, im Verein des ersten)
+    if (bestBefore) for (const p of w.players) if (p.bestFriend && bestBefore.get(p.id) !== p.bestFriend && p.id < p.bestFriend) {
+      const club = playClubId(p), friend = w.players.find((x) => x.id === p.bestFriend);
+      if (club && friend) w = fireTrigger(w, club, 'bestFriends', date, [p, friend]);
+    }
     w = updateBonds(w, games); // P-12 Bindung an den Verein
+    if (p12On()) w = gameTriggers(w, games, date); // P-12 b3a: ausgelöste Anlässe nach den Spielen
     // Fitness, Form und Taktik-Eingespieltheit
     w = updateCondition(w, games);
     w = gameInjuries(w, games, date);
@@ -392,7 +400,7 @@ export function finishDay(world: World, preplayed: Record<string, MatchResult> =
     // Aufstiegslizenz prüfen, sobald ein Wettbewerb entschieden ist (S-18)
     w = reviewLicences(w);
     // Social-Media-Feed der Manager-Vereine (rein darstellend)
-    w = runFeeds(w, date, played);
+    w = runFeeds(w, date, played, p12On() ? (id) => calmOf(w, id) : undefined); // P-12: Ruhe im Verein färbt den Feed
   }
   if (!seasonRunning(w)) w = finishSeason(w);
   return { world: w, results };

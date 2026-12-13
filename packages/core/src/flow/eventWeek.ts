@@ -11,10 +11,11 @@ import { clamp } from '../base/index.ts';
 import { isHuman } from '../base/index.ts';
 import { openSponsorTermine } from '../marketing/index.ts';
 import { EVT } from '../config/events.ts';
-import { updateClub, clubOf, playClubId, squadOf } from '../base/index.ts';
+import { updateClub, clubOf, playClubId, squadOf, playerIndex } from '../base/index.ts';
+import { teamStrength } from '../lineup/index.ts';
 import { type EventCtx, type RandomDef, RANDOM_EVENTS, terminDef, randomDef, eventCtx, terminBlocked, applyEffects, logEvent } from '../effects/index.ts';
 import { r1, p12On } from '../base/index.ts';
-import { applyAnlass, lageCtx, leanChoice, rollLage } from './lageEvents.ts';
+import { applyAnlass, lageCtx, leanChoice, rollLage, weekTriggers } from './lageEvents.ts';
 import { checkPledges } from '../effects/index.ts';
 import { staffOfClub } from '../base/index.ts';
 
@@ -129,7 +130,7 @@ export function runWeekEvents(world: World, date: string): World {
     if (club.events.pending) w = resolvePending(w, club.id);
     w = runTermine(w, club.id, date);
     // P-12: Anlässe aus der Lage (ein Taktgeber), Zusagen prüfen; Schalter aus = fester Takt wie vorher
-    if (p12On()) w = rollLage(checkPledges(w, club.id), club.id, date);
+    if (p12On()) w = weekTriggers(rollLage(checkPledges(w, club.id), club.id, date), club.id, date);
     else w = rollRandom(w, club.id, date);
     if (!isHuman(club) && clubOf(w, club.id)!.events.pending) w = resolvePending(w, club.id, aiAnswer(w, club.id));
     w = updateClub(w, club.id, (c) => ({ ...c, events: { ...c.events, week: start } }));
@@ -180,18 +181,33 @@ export function planAiTermine(world: World, date: string): World {
 
 // ---------- Stimmung im Umfeld ----------
 
+/** P-12: Siegchance des Heimteams aus der Mannschaftsstärke beider Teams (Erwartung der Fans) */
+function homeWinChance(world: World, home: string, away: string, byId: Map<string, Player>): number {
+  const s = (id: string) => { const plan = clubOf(world, id)?.matchplan; return plan ? teamStrength(plan, byId) : 100; };
+  return 1 / (1 + Math.exp(-(s(home) - s(away)) / EVT.EXPECT_SCALE));
+}
+
 /** Nach einem Spieltag: Fanstimmung nach Ergebnissen, Sponsoren folgen langsam; Event-Boni verbrauchen */
 export function updateMoods(world: World, games: { fixture: Fixture; result: MatchResult }[]): World {
   if (!games.length) return world;
   const delta = new Map<string, number>();
   const gos = new Set<string>();
   const homeIds = new Set<string>();
+  const p12 = p12On();
+  const byId = p12 ? playerIndex(world) : undefined;
   for (const { fixture, result } of games) {
     const [h, a] = result.score;
     const big = Math.abs(h - a) >= 3 ? 1.4 : 1;
     const ot = result.decidedIn !== 'REG';
-    delta.set(fixture.home, (delta.get(fixture.home) ?? 0) + (h > a ? (ot ? 0.8 : 1.5) * big : ot ? -0.4 : -1.4 * big));
-    delta.set(fixture.away, (delta.get(fixture.away) ?? 0) + (a > h ? (ot ? 0.9 : 1.8) * big : ot ? -0.3 : -1 * big));
+    // P-12 (R23): Erwartung des Spiels – Pflichtsieg wenig, Überraschung viel, Niederlage als Favorit mehr
+    let eh = 1, ea = 1;
+    if (p12) {
+      const ph = homeWinChance(world, fixture.home, fixture.away, byId!);
+      eh = h > a ? 2 * (1 - ph) : 2 * ph;
+      ea = a > h ? 2 * ph : 2 * (1 - ph);
+    }
+    delta.set(fixture.home, (delta.get(fixture.home) ?? 0) + eh * (h > a ? (ot ? 0.8 : 1.5) * big : ot ? -0.4 : -1.4 * big));
+    delta.set(fixture.away, (delta.get(fixture.away) ?? 0) + ea * (a > h ? (ot ? 0.9 : 1.8) * big : ot ? -0.3 : -1 * big));
     homeIds.add(fixture.home);
     for (const id of [fixture.home, fixture.away]) {
       // P-12 Medienliebling: Die Fans mögen ihn – je Spiel ein kleiner Plus, solange er im Kader steht

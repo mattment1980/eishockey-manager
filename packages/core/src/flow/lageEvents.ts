@@ -6,9 +6,11 @@
  * Kabinen-Anlässe sieht der Manager nur, wenn sein Trainer davon weiß (`seesRelation`); sie können durchsickern.
  * Lagewerte kommen als Zahlen aus `club` (Führungslage) und `lineup` (Kabinenstimmung) – Option B. Stellschrauben `LAGE` (config/events.ts).
  */
-import type { Player, Staff, World } from '@ehm/schema';
+import type { Fixture, Player, Staff, World } from '@ehm/schema';
 import { LAGE } from '../config/events.ts';
-import { clubOf, daysBetween, isHuman, staffOfClub, updateClub } from '../base/index.ts';
+import { addDays, clubOf, daysBetween, fixturesOfClub, isHuman, mondayOf, squadOf, staffOfClub, updateClub, type MatchResult } from '../base/index.ts';
+import { wantsOut } from '../market/index.ts';
+import type { Trigger } from '../effects/index.ts';
 import { cabinMood, hasTrait, seesRelation } from '../lineup/index.ts';
 import { leadershipMood, releasePlayer } from '../club/index.ts';
 import {
@@ -125,8 +127,11 @@ export function applyAnlass(world: World, clubId: string, def: RandomDef, ctx: E
   const seen = how.popup || leaked || visible(world, clubId, def, subs);
   const who = how.byCoach ? `Co-Trainer ${how.byCoach.firstName} ${how.byCoach.lastName} entscheidet: ${how.label} – ` : how.label && !how.popup ? `Der Co-Trainer entscheidet: ${how.label} – ` : how.label ? `${how.label} – ` : '';
   const text = `${who}${out.text}${leaked && !def.public ? ' Die Geschichte ist nach außen gedrungen.' : ''}`;
-  return logEvent(w, clubId, { date: ctx.date, defId: def.id, title: def.title(c), text, tone: out.tone }, def.id, {
+  // Darstellung: Feed-Schwall bei „Feed“/„Meldung + Feed“ oder durchgesickert; Meldung außer bei reiner Feed-Darstellung
+  const loud = leaked || ((def.display === 'feed' || def.display === 'noteFeed') && seen);
+  return logEvent(w, clubId, { date: ctx.date, defId: def.id, title: def.title(c), text, tone: out.tone, ...(loud && { loud: true }) }, def.id, {
     ...(how.option && { option: how.option }), subjects: subs.map((p) => p.id), ...(how.popup && { popup: true }), ...(human && !seen && { quiet: true }),
+    ...(def.display === 'feed' && !how.popup && { news: false }),
   });
 }
 
@@ -152,6 +157,106 @@ export function rollLage(world: World, clubId: string, date: string): World {
     const opt = leanChoice(d.def, coach, ctx.roll(`wahl:${d.def.id}`));
     const out = opt.resolve({ ...ctx, pendingOption: { defId: d.def.id, option: opt.id } });
     w = applyAnlass(w, clubId, d.def, ctx, out, { option: opt.id, label: opt.label, ...(human && coach && { byCoach: coach }) });
+  }
+  return w;
+}
+
+// ---------------------------------------------------------------- ausgelöste Anlässe (b3a, b3b)
+
+/** Jubiläumsspiele für den Verein (b3b G4-2) */
+const MILESTONES = [100, 250, 500];
+
+/**
+ * Ausgelösten Anlass feuern: alle Einträge mit diesem Auslöser, deren Bedingung passt; Beteiligte vom Auslöser (sonst aus dem Eintrag).
+ * Pause je Beteiligtem (`cooldown` gilt für dieselbe erste Person), damit ein Auslöser nicht wöchentlich wiederkehrt.
+ */
+export function fireTrigger(world: World, clubId: string, trigger: Trigger, date: string, given: Player[] = []): World {
+  let w = world;
+  for (const def of RANDOM_EVENTS) {
+    if (def.trigger !== trigger) continue;
+    const club = clubOf(w, clubId);
+    if (!club?.matchplan) return w;
+    let ctx = withSubs(lageCtx(w, clubId, date), given);
+    const subs = given.length ? given : def.subjects ? def.subjects(ctx) : [];
+    if (subs === null) continue;
+    ctx = withSubs(ctx, subs);
+    if (def.when && !def.when(ctx)) continue;
+    const first = subs[0]?.id;
+    if (def.cooldown && club.events.done.some((d) => d.id === def.id && daysBetween(d.date, date) < def.cooldown! * 7 && (!first || d.subjects?.[0] === first))) continue;
+    const human = isHuman(club);
+    if (def.silent) { w = applyAnlass(w, clubId, def, ctx, def.silent(ctx), {}); continue; }
+    const lastPopup = [...club.events.done].reverse().find((d) => d.popup)?.date;
+    if (human && !club.events.pending && visible(w, clubId, def, subs) && (!lastPopup || daysBetween(lastPopup, date) >= LAGE.POPUP_GAP)) {
+      w = updateClub(w, clubId, (c) => ({ ...c, events: { ...c.events, pending: { defId: def.id, date, subjects: subs.map((p) => p.id) } } }));
+      continue;
+    }
+    const coach = decider(w, clubId, human);
+    const opt = leanChoice(def, coach, ctx.roll(`wahl:${def.id}`));
+    const out = opt.resolve({ ...ctx, pendingOption: { defId: def.id, option: opt.id } });
+    w = applyAnlass(w, clubId, def, ctx, out, { option: opt.id, label: opt.label, ...(human && coach && { byCoach: coach }) });
+  }
+  return w;
+}
+
+const byIds = (world: World, ids: string[]) => ids.map((id) => world.players.find((p) => p.id === id)).filter((p): p is Player => !!p);
+
+/** Wöchentliche Auslöser eines Vereins: Abgang/Wiedersehen bester Freunde, Geburtstag, Weihnachten, Wechselwunsch, Jubiläum, große Spiele */
+export function weekTriggers(world: World, clubId: string, date: string): World {
+  let w = world;
+  const club = clubOf(w, clubId)!;
+  const now = squadOf(w, clubId).map((p) => p.id);
+  const before = new Set(club.events.squad);
+  if (before.size) {
+    const nowSet = new Set(now);
+    // bester Freund geht (Zurückbleibender zuerst) bzw. kommt zurück
+    for (const id of before) if (!nowSet.has(id)) {
+      const gone = w.players.find((p) => p.id === id);
+      const stay = gone?.bestFriend && nowSet.has(gone.bestFriend) ? byIds(w, [gone.bestFriend]) : [];
+      if (gone && stay.length) w = fireTrigger(w, clubId, 'friendLeft', date, [stay[0], gone]);
+    }
+    for (const id of now) if (!before.has(id)) {
+      const come = w.players.find((p) => p.id === id);
+      if (come?.bestFriend && nowSet.has(come.bestFriend)) w = fireTrigger(w, clubId, 'reunion', date, [come, ...byIds(w, [come.bestFriend])]);
+    }
+  }
+  w = updateClub(w, clubId, (c) => ({ ...c, events: { ...c.events, squad: now } }));
+  const start = mondayOf(date), end = addDays(start, 6);
+  const md = (d: string) => d.slice(5);
+  const inWeek = (mmdd: string) => (md(start) <= md(end) ? mmdd >= md(start) && mmdd <= md(end) : mmdd >= md(start) || mmdd <= md(end));
+  for (const p of squadOf(w, clubId)) {
+    if (inWeek(md(p.birthDate))) w = fireTrigger(w, clubId, 'birthday', date, [p]);
+    if (wantsOut(p, clubId)) w = fireTrigger(w, clubId, 'transferWish', date, [p]);
+    const games = p.career.filter((s) => (s.regular?.clubId ?? s.post?.clubId) === clubId).reduce((s, x) => s + (x.regular?.gp ?? 0) + (x.post?.gp ?? 0), 0);
+    const last = p.career[p.career.length - 1];
+    const lastGp = last && (last.regular?.clubId ?? last.post?.clubId) === clubId ? (last.regular?.gp ?? 0) + (last.post?.gp ?? 0) : 0;
+    if (MILESTONES.some((m) => games >= m && games - lastGp < m)) w = fireTrigger(w, clubId, 'milestone', date, [p]);
+  }
+  if (inWeek('12-20')) w = fireTrigger(w, clubId, 'christmas', date);
+  const week = fixturesOfClub(w, clubId).filter((f) => !f.result && f.date >= start && f.date <= end);
+  if (week.some((f) => f.stage !== 'regular')) w = fireTrigger(w, clubId, 'bigGame', date);
+  const rivals = new Set(clubOf(w, clubId)!.rivals);
+  if (week.some((f) => rivals.has(f.home === clubId ? f.away : f.home))) w = fireTrigger(w, clubId, 'derby', date);
+  return w;
+}
+
+/** Auslöser nach den Spielen eines Tages: Heimniederlage, hohe Niederlage, Shootout-Sieg, Playoff-Held */
+export function gameTriggers(world: World, games: { fixture: Fixture; result: MatchResult }[], date: string): World {
+  let w = world;
+  for (const { fixture, result } of games) for (const side of [0, 1] as const) {
+    const clubId = side === 0 ? fixture.home : fixture.away;
+    if (!clubOf(w, clubId)?.matchplan) continue;
+    const gf = result.score[side], ga = result.score[1 - side];
+    if (gf < ga && side === 0) w = fireTrigger(w, clubId, 'homeLoss', date);
+    if (ga - gf >= 4) w = fireTrigger(w, clubId, 'highLoss', date);
+    if (gf > ga && result.decidedIn === 'SO') {
+      const last = result.shootout?.attempts.filter((s) => s.team === side && s.scored).pop();
+      if (last) w = fireTrigger(w, clubId, 'shootoutWin', date, byIds(w, [last.shooterId]));
+    }
+    if (gf > ga && fixture.stage !== 'regular') {
+      const star = fixture.result?.stars?.[0]?.p;
+      const mine = star ? byIds(w, [star]).filter((p) => squadOf(w, clubId).some((q) => q.id === p.id)) : [];
+      if (mine.length) w = fireTrigger(w, clubId, 'playoffHero', date, mine);
+    }
   }
   return w;
 }

@@ -436,10 +436,10 @@ function relationEffect(rel: Record<string, number>, e: Extract<Effect, { kind: 
 }
 
 /** Ergebnis protokollieren; P-12 b3a: mit Antwort, Beteiligten und ob als Popup gezeigt (Gedächtnis der Anlässe) */
-export function logEvent(world: World, clubId: string, entry: EventLog, doneId: string, extra: { option?: string; subjects?: string[]; popup?: boolean; quiet?: boolean } = {}): World {
+export function logEvent(world: World, clubId: string, entry: EventLog, doneId: string, extra: { option?: string; subjects?: string[]; popup?: boolean; quiet?: boolean; news?: boolean } = {}): World {
   const w = updateClub(world, clubId, (c) => ({ ...c, events: { ...c.events, log: extra.quiet ? c.events.log : [entry, ...c.events.log].slice(0, 40), done: [...c.events.done, { id: doneId, date: entry.date, ...(extra.option && { option: extra.option }), ...(extra.subjects && { subjects: extra.subjects }), ...(extra.popup && { popup: true }) }].slice(-60) } }));
   // Nachrichten nur für den Verein des Managers; KI-Vereine führen ihr Vereinsleben still
-  return isHuman(clubOf(w, clubId)!) && !extra.quiet ? addNews(w, myNews(entry.date, `${entry.title}: ${entry.text}`, 'event')) : w;
+  return isHuman(clubOf(w, clubId)!) && !extra.quiet && extra.news !== false ? addNews(w, myNews(entry.date, `${entry.title}: ${entry.text}`, 'event')) : w;
 }
 
 /** Formschub im „Spiel der Saison“ */

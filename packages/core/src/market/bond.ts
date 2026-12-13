@@ -64,3 +64,8 @@ export function updateBonds(world: World, games: { fixture: Fixture; result: Mat
   });
   return { ...world, players };
 }
+
+/** P-12 b3a: Wechselwunsch – Bindung an den aktuellen Verein unter `BOND.WISH` (abgeleitet aus der Bindung, kein eigener Wert) */
+export function wantsOut(p: Player, clubId: string): boolean {
+  return !!p.bond && p.bond.clubId === clubId && p.bond.value < BOND.WISH;
+}

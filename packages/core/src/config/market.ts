@@ -277,6 +277,8 @@ export const BOND = {
   FAN_FAVORITE: 10,
   /** Tempo je Spiel des Vereins (≈ 0,02: nach einer Saison rund zwei Drittel des Weges) */
   RATE: 0.02,
+  /** P-12 b3a Wechselwunsch (Matthias 13.12.2026): Bindung unter WISH = will weg (abgeleitet, kein Speicherwert). Spanne 10–35 */
+  WISH: 20,
 };
 
 /**
