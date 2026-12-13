@@ -8,3 +8,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
+| Claude-Chat P-12 | Spiellogik | P-12 | 12a: a1 Inventur A-48 (bis vor a7, wartet auf Zwischenurteil T-12) | `p12-ruhe-im-verein` | 13.12.2026 13:05 |
