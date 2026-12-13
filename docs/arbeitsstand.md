@@ -8,5 +8,5 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
-| Claude-Chat P-12 | Spiellogik | P-12 | 12a: a5 Charakter- und Beziehungsmatrix (Entwurf) | `p12-ruhe-im-verein` | 13.12.2026 13:05 |
+| Claude-Chat P-12 | Spiellogik | P-12 | 12a: a7 neue Moral (Entwurf freigegeben, Bau, danach Diagnose-Lauf) | `p12-ruhe-im-verein` | 13.12.2026 13:05 |
 | Claude-Chat T-12 (Prüf-Chat) | Test | T-12 | Engine-Vollprüfung Phase 2 (Stellschrauben Spielmechanik): Herleitung und Rechenplan | `engine-vollpruefung` (nur Labor) | 13.12.2026 17:00 |

@@ -1,6 +1,6 @@
 # P-12 a7: Neue Moral (Entwurf)
 
-Stand: 13.12.2026 · **Entwurf, wartet auf Freigabe durch Matthias** · Konzept R3, R11, R18, R23 (`docs/ruhe-im-verein.md`) · Bauanleitung a7 · Wirkung im Spiel unverändert (P-22, `docs/zustand-im-spiel.md`)
+Stand: 13.12.2026 · **freigegeben** (Matthias 13.12.2026: 1 ja – Arten der Stöße mit 12b; 2 Eiszeit rollierend über 6–8 Wochen statt Saisonschnitt, kein Extra-Stoß; 3 ja; 4 Diagnose-Lauf ja) · Konzept R3, R11, R18, R23 (`docs/ruhe-im-verein.md`) · Bauanleitung a7 · Wirkung im Spiel unverändert (P-22, `docs/zustand-im-spiel.md`)
 
 ## 1 Grundidee
 
@@ -16,7 +16,7 @@ Beispiel: Ein geselliger, nervenstarker Spieler mit zwei guten Freunden in der K
 | Charakter | Nervenstärke + 8 × d, Geselligkeit + 6 × d, Verträglichkeit + 4 × d, Ego − 6 × (über der Mitte) | ± 3 |
 | Kabine | Ø der zwei besten Beziehungen × 0,08 + Ø der zwei schlechtesten × 0,12 (Ausreißer zählen mehr, R11); Einzelgänger nur ⅓ davon | − 8 … + 6 |
 | Trainer | Beziehung zum Cheftrainer × 0,08 | − 6 … + 5 |
-| Rolle und Eiszeit | Saisonschnitt der Eiszeit gegen die Erwartung der Rolle: je Minute darunter − 1,2 (höchstens − 8); Empfindlichkeit nach Charakter × (1 + Ego über der Mitte − Verträglichkeit über der Mitte) – ersetzt Diva- und Teamplayer-Faktor | − 8 … 0 |
+| Rolle und Eiszeit | **gleitender Schnitt der Eiszeit über ~ 16 Spiele (6–8 Wochen, Matthias)** gegen die Erwartung der Rolle: je Minute darunter − 1,2 (höchstens − 8); Empfindlichkeit nach Charakter × (1 + Ego über der Mitte − Verträglichkeit über der Mitte) – ersetzt Diva- und Teamplayer-Faktor | − 8 … 0 |
 | Heimkabine | wie heute (`lockerMorale`) | 0 … + 3 |
 | Heimweh | erstes Jahr als Import − 10 (aus a4b) | − 10 / 0 |
 | Führungslage × Umfeld | kommt mit 12b (R18), bis dahin 0 | – |
