@@ -216,3 +216,18 @@ Mäzen-Stimmung sehr gut (Start > 75), meist nach Siegesserie/großem Sieg; Betr
 | Teamreise | Beziehungen im Kader + (nachhaltig) | ein Trainingstag; verpufft in kaputter Kabine | Verträglichkeit |
 | In den Transferetat | Verstärkung, Vorstand zufrieden | Team merkt nichts, Mäzen freut sich weniger | Ehrgeiz |
 | In Akademie oder Halle | langfristig (vorhandene Ausbaustufen) | sportlich jetzt ohne Wirkung | Professionalität |
+
+### G3-12 Ansprüche – freigegeben (Bremse im Erfolg, Popup, schlecht)
+
+Führungslage > +30 oder Siegesserie; Spieler gewichtet nach Ego, Ehrgeiz, eigener Leistung; nach Prämie (G3-10) doppelt. Fassungen: mehr Geld · größere Rolle (PP, erste Reihe, Kapitän) · Erfolgsprämie (Vorstufe Mannschaftsrat b4). Bild vorhanden (Bürotür, „eiszeit“).
+
+| Antwort | gelingt eher, wenn … | Upside | Downside | Neigung |
+|---|---|---|---|---|
+| Erfüllen | sicher | zufrieden, Bindung + | Geld/Versprechen; Ego-Mitspieler wollen dasselbe; Gehaltsgefüge | Verträglichkeit |
+| Auf den Sommer vertrösten | Beziehung zum Trainer gut | Ruhe für jetzt | kommt im Sommer als Teil der Verlängerung wieder (b6) | Nervenstärke |
+| Ablehnen „Erfolg gehört allen“ | viele Teamplayer/Leader | Kabine sieht Gerechtigkeit (leicht +) | Spieler rückt deutlich ab, Bindung deutlich − (→ Wechselwunsch), Diva-Kritik möglich | Führungswille |
+| Gegenleistung verlangen (Ziel) | viel Ehrgeiz | Leistungsanreiz; erfüllt = wie „Erfüllen“ | verfehlt: doppelt enttäuscht | Ehrgeiz, Professionalität |
+
+### Wechselwunsch – Regel (Matthias 13.12.2026: B)
+
+Kein neuer Speicherwert: **Wechselwunsch = Bindung unter einer Schwelle** (abgeleitet), sichtbar nach Wissen des Trainers. Folgen: (1) ausgelöster Anlass **„Bittet um Freigabe“** (Popup) beim Unterschreiten – Vertrag auflösen (vorhandene Auflösung; er verzichtet auf einen Teil der Abfindung) · Überzeugen (Gespräch, Chance nach Beziehung zum Trainer; gelingt: Bindung +) · Ablehnen „Vertrag ist Vertrag“ (bleibt, Moral −, Diva-Kritik/Berater wahrscheinlicher, geht bei Vertragsende); Neigung: Verträglichkeit → Überzeugen, Führungswille → Ablehnen. (2) Markt (b6): bei Verlängerung kaum zu halten, andere Vereine erfahren eher davon. (3) KI-Vereine gleiche Regel. Wechsel gegen Ablöse unter Vertrag gibt es nicht (kommt mit P-13); dann ergänzt „Verkaufen“ die Antworten, der Anlass bleibt.
