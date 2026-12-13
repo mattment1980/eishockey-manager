@@ -53,3 +53,16 @@ Paar in Feindschaft; Angreifer = geringere Selbstbeherrschung. Vorrang vor ander
 | Intern halten | nichts sickert durch | keine Ausfälle, kein Aufsehen | Feindschaft bleibt; sickert es durch, trifft es Führungslage und Fans doppelt („Vertuschung“) | wenig Professionalität, wenig Führungswille |
 
 Textbeispiele: „In der Kabine sind {subject} und {subject2} aufeinander losgegangen. Teamkollegen mussten sie trennen.“ · „Nach dem Training eskaliert es in der Dusche: {subject} schubst {subject2} gegen die Wand.“ · „Auf dem Parkplatz an der Halle geraten {subject} und {subject2} aneinander – ein Fan filmt mit.“ (sickert sofort durch)
+
+### 3 Lagerbildung – freigegeben
+
+Zwei Freundeskreise (je ≥ 3, untereinander befreundet), zwischen ihnen im Schnitt Abneigung; je Lager ein Wortführer (Einfluss: Führungswille, Kapitän, Leader). Texte nach dem, was die Lager verbindet (Landsleute, Alter, Rolle/Gehalt, sonst allgemein). **Bild neu:** Kabine in zwei Gruppen (12c).
+
+| Antwort | gelingt eher, wenn … | Upside | Downside | Neigung |
+|---|---|---|---|---|
+| Teambuilding-Ausflug | Kader gesellig, Lager nicht zu tief verfeindet | Beziehungen zwischen den Lagern + | Geld, ein Trainingstag; verpufft in kaputter Kabine (R19) | Geselligkeit |
+| Wortführer zusammenholen | Trainer zu beiden Wortführern gut | Wortführer rücken zusammen, ziehen Lager mit | einer fühlt sich übergangen (Beziehung zum Trainer −) | Verträglichkeit, Führungswille |
+| Partei ergreifen (Lager mit Kapitän/Leistungsträgern) | sicher | dieses Lager geschlossen hinter dem Trainer | anderes Lager rückt deutlich ab, Wechselwünsche möglich, Spaltung bleibt | Führungswille, wenig Verträglichkeit |
+| Laufen lassen | Lager klein | kostet nichts | Lager vertiefen sich, Anlässe zwischen ihnen wahrscheinlicher | wenig Führungswille |
+
+Textbeispiele: „Die Nordamerikaner sitzen beim Essen an einem Tisch, die Deutschen am anderen.“ · „Die Alten gegen die Jungen: {subject} wirft den Jungspunden um {subject2} vor, sie hätten keinen Respekt.“ · „Die Topverdiener um {subject} gegen den Rest – die Kabine ist zweigeteilt.“
