@@ -129,6 +129,7 @@ Wirkungen der Züge, die erst mit späteren Schritten gebaut werden (Einzelheite
 - Einzelgespräche: höchstens 3 je Spieler und Saison oder 3 insgesamt (Matthias vor b5).
 - Alle Zahlen (Schwellen, Gewichte, Matrix, Tempo, Treiber, Stöße, Häufigkeiten, Prämienhöhe, Umfeldspanne) als Startwerte; eingestellt in der vollen Kalibrierung.
 - Form: in P-22 gelöst (Form gegen Erwartung, `training/expectation.ts`). Für R23 die vorhandene Erwartung nutzen; die Führungslage misst sich am Saisonziel (K-14). Braucht der Kreis über die Form mehr als eine Stellschraube: Matthias fragen.
+- **Abschluss nach 12c – Grafik- und Symbolpaket (A-50, Matthias 13.12.2026):** Liste aller neuen Stellen ohne Bild oder Symbol (Events/Anlässe, Grundeigenschaften, Charakterzüge, Beziehungsarten, Lagebild) an Matthias; Umfang mit ihm festlegen, dann Prompt-Dokument für die Bilder.
 - Zwischenurteil T-12 zu Moral und Charakterzügen: vor a7 lesen, Befunde mit Matthias einarbeiten.
 - Zielwerte T-07 (R21, dazu R23: Euphorie-Phasen kommen vor, halten aber selten eine ganze Saison) nach `packages/data/src/lab/analyse.ts` eintragen, gemessen wird erst in der Kalibrierung.
 

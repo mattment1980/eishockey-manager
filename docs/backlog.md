@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-13). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-26, K-20, I-53, B-22, A-50, O-52, T-13.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-26, K-20, I-53, B-22, A-51, O-52, T-13.
 
 ## Releases
 
@@ -29,6 +29,7 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
     - **I-43** Playoff-Prämien mit der Kabine verhandeln: Prämie je Runde (erste Runde, Viertelfinale …) für die ganze Mannschaft; ohne Einigung Moralverlust in den Playoffs; Erwartung nach Teamstärke (Außenseiter feiert schon die erste Runde, Favorit sieht es als Pflicht und will Geld) – schöpft Playoff-Einnahmen der Spitzenvereine dort ab, wo sie entstehen; Manager wie KI · M · B? — Konzept fertig in P-12 (docs/ruhe-im-verein.md, Matthias 12.12.2026); Bau mit P-12 · bisher: mit K-01 und A-28 (Moral stärker verankern) konzipieren; setzt voraus, dass Moral im Spiel spürbar wirkt *(Matthias)*
     - **I-35** Eigenziele für spielergesteuerte Vereine (z. B. Wünsche des Mäzens wie Prestige) neben dem sportlichen Erfolg · M · C — geparkt für später (Matthias 08.12.2026); die KI bekommt vorerst keine Eigenziele *(Matthias)*
     - **I-36** Geschäftsführer verschiebt die Ausrichtung des KI-Vereins (Geduld, Risikofreude) als Person mit Werten; Kurswechsel mit Trägheit über 1–2 Saisons · M · C — geparkt, nicht in der ersten Version der KI-Vereinsführung (Matthias 08.12.2026); nach P-09 neu bewerten *(Matthias)*
+  - **A-50** Grafik- und Symbolpaket zum Abschluss von P-12: Bilder und Symbole für die neuen Anlässe/Events, für Charaktere (Grundeigenschaften, Charakterzüge) und was P-12 sonst neu zeigt (Beziehungsarten in der Kabinengrafik, Lagebild …) · M? · B? — nach Lieferung 12c (Oberfläche): Liste aller neuen Stellen ohne Bild/Symbol erstellen und Umfang mit Matthias festlegen; dann Prompt-Dokument wie bei den bisherigen Bildpaketen, Bilder liefert Matthias, Einbau über Scene.tsx/images.ts. Mitprüfen: Symbole für Form, Moral und Fitness im TV-Look statt der vorläufigen Emojis (P-22), später Privatleben (I-50) *(Claude)*
   - **I-51** Sperre durch den Verband nach großen Strafen (5 Minuten, Matchstrafe): Spieler fehlt 1–3 Spiele, häufiger bei Psycho und Hitzkopf; vorhandenes Feld Player.suspended nutzen (heute nur über Events gesetzt) · S · B? — Idee Matthias 13.12.2026 (a4b Psycho, Variante 1 „geil“, aber erst später); mit 12b (Anlässe, Skandale) oder danach einplanen *(Matthias)*
 
 ### Next
