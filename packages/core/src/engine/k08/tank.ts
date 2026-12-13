@@ -5,7 +5,7 @@
  * Der Tankstand lebt nur im Spiel, nichts davon geht in den Spielstand. P-22 aus: kein Tank.
  */
 import { MOOD, TANK } from '../../config/playerState.ts';
-import { p22On, type Side } from '../../base/index.ts';
+import type { Side } from '../../base/index.ts';
 import type { Game } from './game.ts';
 import { refreshGoalie, refreshSkater, type SK, type TK } from './team.ts';
 
@@ -26,14 +26,12 @@ export function tankStep(p: { drain: number; perm: number; temp: number }, dt: n
 
 /** Zeit verbuchen: Spieler auf dem Eis verbrauchen, alle anderen erholen den erholbaren Teil */
 export function tankTime(g: Game, dt: number): void {
-  if (!p22On()) return;
   const keep = Math.exp(-dt / TANK.BENCH_TAU);
   for (const tm of g.T) for (const p of tm.skList) tankStep(p, dt, p.onAt === g.iceSeq, keep);
 }
 
 /** Neue Eis-Aufstellung: Spieler markieren (für `tankTime`) und ihre Werte aus Tankstand und Spielmoral neu berechnen (auch Torhüter) */
 export function tankIce(g: Game, units: SK[][]): void {
-  if (!p22On()) return;
   const seq = ++g.iceSeq;
   for (const u of units) for (const p of u) { p.onAt = seq; refreshSkater(p); }
   for (const tm of g.T) if (Math.abs(tm.gGm - tm.gMAt) >= MOOD.REFRESH_STEP) refreshGoalie(tm);
@@ -41,19 +39,16 @@ export function tankIce(g: Game, units: SK[][]): void {
 
 /** Drittelpause: der erholbare Teil schrumpft bei allen auf BREAK_KEEP */
 export function tankBreak(g: Game): void {
-  if (!p22On()) return;
   for (const tm of g.T) for (const p of tm.sk.values()) p.temp *= TANK.BREAK_KEEP;
 }
 
 /** Auszeit: der erholbare Teil der Spieler auf dem Eis schrumpft auf TIMEOUT_KEEP */
 export function tankTimeout(g: Game, side: Side): void {
-  if (!p22On()) return;
   for (const id of g.onice[side]) { const p = g.T[side].sk.get(id); if (p) { p.temp *= TANK.TIMEOUT_KEEP; refreshSkater(p); } }
 }
 
 /** Torhüter: Verbrauch je Schuss aufs Tor */
 export function tankShot(tm: TK): void {
-  if (!p22On()) return;
   tm.gPerm += TANK.G_PER_SHOT;
   refreshGoalie(tm);
 }

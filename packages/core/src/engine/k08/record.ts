@@ -5,7 +5,7 @@
 import type {
   EventType, LineMatrix, MatchEvent, MatchReplay, MatchResult, ReplayStep, SceneEntry, ShotLocation, Side, TeamLineStats, TeamStats, TickerLine,
 } from '../../base/index.ts';
-import { emptyTeamStats, emptyUnit, p22On } from '../../base/index.ts';
+import { emptyTeamStats, emptyUnit } from '../../base/index.ts';
 import type { Ctx, Game, St } from './game.ts';
 import { ruleReports, ruleShot } from './rules.ts';
 import { tankEnd } from './tank.ts';
@@ -274,7 +274,7 @@ export class Recorder {
       rules: ruleReports(g),
       lineMatrix: this.matrix,
       emptyNetGoals: g.emptyNet,
-      ...(p22On() ? { tankEnd: tankEnd(g), stateDuels: [...g.stateDuels] as [number, number] } : {}),
+      tankEnd: tankEnd(g), stateDuels: [...g.stateDuels] as [number, number],
       ...(this.keep ? { replay: this.replay, scenes: this.scenes, momentum: this.momentum } : {}),
     };
   }

@@ -6,7 +6,7 @@
  */
 import { MOOD } from '../../config/playerState.ts';
 import { COMMENTARY } from '../../config/commentary.ts';
-import { p22On, type Side } from '../../base/index.ts';
+import type { Side } from '../../base/index.ts';
 import type { Game } from './game.ts';
 import type { SK, TK } from './team.ts';
 
@@ -75,7 +75,6 @@ export function moodInit(tm: TK): void {
  * Ansage im Ticker, wenn ein Leader oder der Kapitän bei Rückstand die Reihe stützt (einmal je Spiel).
  */
 export function moodIce(g: Game, units: [SK[], SK[]]): void {
-  if (!p22On()) return;
   for (const side of [0, 1] as Side[]) {
     const tm = g.T[side], s = moodSituation(g, side);
     const unit = units[side];

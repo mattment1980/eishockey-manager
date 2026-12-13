@@ -10,9 +10,7 @@ import type { Game } from './game.ts';
 import { ausgang, mmGrund, rd, type Ctx } from './util.ts';
 import { pickRole, w, wg, type SK, type TK } from './team.ts';
 import { tankShot } from './tank.ts';
-import { p22On } from '../../base/index.ts';
 import { COMMENTARY } from '../../config/commentary.ts';
-import { P22 } from '../../config/playerState.ts';
 
 const PASS_SCENES = new Set(['slotpass', 'quer', 'linie']);
 
@@ -92,7 +90,7 @@ export function possession(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], start: 
       }
     }
     const tb = traitBonus(actor, sc, A, game, ctx.a) - traitBonus(opp, sc, D, game, ctx.b);
-    const chemK = p22On() ? K08.CHEM_K : P22.OFF_CHEM_K;
+    const chemK = K08.CHEM_K;
     const chem = chemK * (PASS_SCENES.has(sc) ? (A.chem.lines[A.curF] - K08.CHEM_REF) / K08.CHEM_SPAN : 0)
       - chemK * (sc === 'slotpass' || sc === 'quer' ? (D.chem.pairs[Math.min(D.curD, D.chem.pairs.length - 1)] - K08.CHEM_REF) / K08.CHEM_SPAN : 0);
     const wA = w(actor, wa), wD = w(opp, wd);
@@ -100,7 +98,7 @@ export function possession(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], start: 
     // eigene Aufgaben: Checks an Bande/vor dem Tor, Stockarbeit und Spielverständnis bei Pässen, Härte der Abwehr
     if (sc === 'ecke' || sc === 'torraum') r -= K08.CHK_K * (opp.v.bodyChecking - 140) / 100 + K08.PHYS_DUEL * ({ fair: -1, normal: 0, hard: 1 } as const)[D.tac.physicality];
     if (PASS_SCENES.has(sc)) r += K08.IQ_K * (actor.v.hockeyIQ - 140) / 100 - K08.STK_K * (opp.v.stickChecking - 140) / 100;
-    const zustand = p22On() ? stateDuel(game, r, sc, actor, opp, wA, wD) : undefined;
+    const zustand = stateDuel(game, r, sc, actor, opp, wA, wD);
     game.rec.scene(ctx.a, sc, actor.id, opp.id, rd(r), ausgang(r), mism > 0, mism > 0 ? ctx.mmGrund : undefined, i, zustand);
     if (r < K08.T_CLEAR) {
       ctx.taker = opp.id;
@@ -218,7 +216,7 @@ export function shot(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], over: number,
   if (!game.pulled[ctx.b]) {
     game.stat(gid, goal ? 'goalsAgainst' : 'saves'); game.stat(gid, 'shotsAgainst');
     // P-22 T-7: Erwartung mit dem Nennwert des Torhüters – ohne Tagesform, Aussetzer mit seiner Wahrscheinlichkeit (Maßstab der Form)
-    if (p22On()) game.stat(gid, 'xgaNominal', (1 - lapse) * Math.min(0.6, chance(gv0 + nerve, 0)) + lapse * Math.min(0.6, chance(gv0 - K08.LAPSE_PTS + nerve, 0)));
+    game.stat(gid, 'xgaNominal', (1 - lapse) * Math.min(0.6, chance(gv0 + nerve, 0)) + lapse * Math.min(0.6, chance(gv0 - K08.LAPSE_PTS + nerve, 0)));
     tankShot(D);
   }
   rec.shot(ctx, {

@@ -1,6 +1,6 @@
 /** Tests: Zustand im Spiel (P-22, Konzept docs/zustand-im-spiel.md) – eine Quelle für den Zustand zu Spielbeginn */
 import { describe, it, expect } from 'vitest';
-import { CONFIG, conditionFlags, dayStrength, teamStrength, drainFactor, expectedGame, offenseRating, scoreEffect, goalieShift, updateCondition, winExpectation, gameMorale, tankStep, traitShift, autoMatchplan, coachGrid, effectiveRating, estimatedRating, lineupOptions, overall, readiness, simulateMatch, stateFactor } from '@ehm/core';
+import { CONFIG, conditionFlags, dayStrength, teamStrength, drainFactor, expectedGame, scoreEffect, goalieShift, updateCondition, winExpectation, gameMorale, tankStep, traitShift, autoMatchplan, coachGrid, effectiveRating, estimatedRating, lineupOptions, overall, readiness, simulateMatch, stateFactor } from '@ehm/core';
 import { world, input } from './helpers.ts';
 
 const S = CONFIG.STATE;
@@ -258,13 +258,6 @@ describe('Überlastung nach dem Spiel (P-22 T-3)', () => {
     expect(overD.d - atD.d).toBeCloseTo(2 * (C.DRAIN_PER_MIN + C.OVERLOAD_PER_MIN) * sf(df), 0);
   });
 
-  it('mit Schalter aus kein Zuschlag', () => {
-    CONFIG.P22.ON = false;
-    try {
-      const atF = loss(C.OVERLOAD_FROM_F), overF = loss(C.OVERLOAD_FROM_F + 2);
-      expect(overF.f - atF.f).toBeCloseTo(2 * C.DRAIN_PER_MIN * sf(fw), 0);
-    } finally { CONFIG.P22.ON = true; }
-  });
 });
 
 describe('Form gegen Erwartung (P-22 T-4)', () => {
@@ -288,27 +281,24 @@ describe('Form gegen Erwartung (P-22 T-4)', () => {
     expect(1 - winExpectation(2)).toBeLessThan(1 - winExpectation(-2));
   });
 
-  it('gleiche Statistik bringt dem Star weniger Form als dem Rollenspieler (gegenüber dem festen Bezug mit Schalter aus)', () => {
-    const home = world.clubs[0], away = world.clubs[1];
-    const r = simulateMatch({ home: input(home.id), away: input(away.id), seed: 5, phase: 'regular', format: world.leagues[0].format, keepEvents: false } as never);
-    const fw = world.players.filter((p) => p.contract?.clubId === home.id && ['C', 'LW', 'RW'].includes(p.position));
-    const star = fw.reduce((a, b) => (offenseRating(a) > offenseRating(b) ? a : b));
-    const role = fw.reduce((a, b) => (offenseRating(a) < offenseRating(b) ? a : b));
-    const formAfter = () => {
+  it('gleiche Statistik bringt gegen einen schwachen Gegner weniger Form als gegen einen starken (Erwartung, T-4/T-8)', () => {
+    const lg = world.clubs.filter((c) => c.matchplan && c.leagueId === world.leagues[0].id);
+    const byId = new Map(world.players.map((p) => [p.id, p]));
+    const str = (c: typeof lg[number]) => teamStrength(c.matchplan!, byId);
+    const [home, ...rest] = lg;
+    const weak = rest.reduce((a, b) => (str(a) < str(b) ? a : b)), strong = rest.reduce((a, b) => (str(a) > str(b) ? a : b));
+    const r = simulateMatch({ home: input(home.id), away: input(strong.id), seed: 5, phase: 'regular', format: world.leagues[0].format, keepEvents: false } as never);
+    const fw = r.playerStats.find((x) => x.team === 0 && ['C', 'LW', 'RW'].includes(byId.get(x.playerId)!.position))!;
+    const formAfter = (away: string) => {
       const w = structuredClone(world);
-      for (const p of w.players) if (p.id === star.id || p.id === role.id) p.condition = { ...p.condition, form: 50 };
+      for (const p of w.players) if (p.id === fw.playerId) p.condition = { ...p.condition, form: 50 };
       const line = { goals: 1, assists: 0, plusMinus: 1, xg: 0.5, pim: 0, toi: 18 * 60, team: 0 as const };
-      const result = { ...r, playerStats: r.playerStats.map((x) => (x.playerId === star.id || x.playerId === role.id ? { ...x, ...line } : x)) };
-      const after = updateCondition(w, [{ fixture: { id: 'f-t4', home: home.id, away: away.id } as never, result }]);
-      const f = (id: string) => after.players.find((p) => p.id === id)!.condition.form;
-      return { star: f(star.id), role: f(role.id) };
+      const result = { ...r, playerStats: r.playerStats.map((x) => (x.playerId === fw.playerId ? { ...x, ...line } : x)) };
+      // gleiche Partie-Kennung: Rauschen gleich, der Unterschied kommt nur aus der Erwartung
+      const after = updateCondition(w, [{ fixture: { id: 'f-t4', home: home.id, away } as never, result }]);
+      return after.players.find((p) => p.id === fw.playerId)!.condition.form;
     };
-    const on = formAfter();
-    CONFIG.P22.ON = false;
-    let off: { star: number; role: number };
-    try { off = formAfter(); } finally { CONFIG.P22.ON = true; }
-    // Rauschen und Beständigkeit sind an und aus gleich; der Unterschied kommt nur aus der Erwartung
-    expect(on.star - off.star).toBeLessThan(on.role - off.role);
+    expect(formAfter(weak.id)).toBeLessThan(formAfter(strong.id));
   });
 });
 
@@ -363,11 +353,6 @@ describe('Tagesstärke der Würfeltabelle (P-22 Schritt 9)', () => {
     expect(dayStrength(plan, hot) - dayStrength(plan, normal)).toBeCloseTo(0.25 * (effectiveRating(gp) - overall(gp)), 6);
   });
 
-  it('Schalter aus: genau die nominelle Stärke', () => {
-    const bad = withState(S.REF_MORALE.weak, S.REF_FORM.weak, S.REF_FITNESS.weak);
-    CONFIG.P22.ON = false;
-    try { expect(dayStrength(plan, bad)).toBe(teamStrength(plan, bad)); } finally { CONFIG.P22.ON = true; }
-  });
 });
 
 describe('Torhüter-Maßstab (P-22 T-7)', () => {
@@ -386,8 +371,4 @@ describe('Torhüter-Maßstab (P-22 T-7)', () => {
     expect(ga / exp).toBeLessThan(1.25);
   });
 
-  it('Schalter aus: kein Feld in der Statistik', () => {
-    CONFIG.P22.ON = false;
-    try { for (const s of play(7).playerStats) expect('xgaNominal' in s).toBe(false); } finally { CONFIG.P22.ON = true; }
-  });
 });

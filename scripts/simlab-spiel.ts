@@ -15,7 +15,7 @@
  * P-22: firstLine, goalieState, shares); alle anderen Schlüssel sind Stellschrauben.
  * P-22: `$teamB` = Änderungen an Mannschaft B im Spiegel; `$spread` = Zustand je Spiel normal verteilt ziehen ({ morale: [60, 10], form: [50, 12],
  * chemistry: [65, 10], fitness: [m, s], seed: 1 }) – alle Mannschaften gleich. Eine JSON-Datei mit einer Liste von Varianten ({ "key": …, … } je Eintrag)
- * rechnet alle in einem Durchgang. `--basis <variante>`: Basis statt „alles wie heute“ (z. B. mit `$spread` oder `{"P22.ON": false}`), alle Varianten gepaart dagegen.
+ * rechnet alle in einem Durchgang. `--basis <variante>`: Basis statt „alles wie heute“ (z. B. mit `$spread`), alle Varianten gepaart dagegen.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { chart, writeReport } from './simlab-html.ts';

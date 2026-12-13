@@ -21,13 +21,6 @@ export const C = {
   HOME_CROWD: 0.02,  // 0,025 → 0,02 (M-02, 01.12.2026: weniger Tagesform-Zufall → Heimvorteil wirkte stärker, Heimsiege 58 %)
   HOME_ATMOS: 0.017,
 
-  /** Wirkung je Punkt Form bzw. Moral über/unter 50 (Anteil an der Leistung) */
-  FORM_EFFECT: 0.001,
-  MORALE_EFFECT: 1 / 1500,
-  /** Deckel für Form + Moral + Traits + Chemie (±) */
-  CHARACTER_CAP: 0.08,
-  /** Leistungsverlust je Prozentpunkt Fitness unter 100 (außerhalb des Charakter-Deckels); 0,003 → 0,0055 (M-01: bei 82 ≈ −10 %) */
-  FITNESS_EFFECT: 0.0055,
   /** Spieler auf fremder Position (Faktor auf die Leistung, siehe positionFit in ratings.ts) */
   POS_FIT_SIDE: 0.97,
   POS_FIT_C_TO_W: 0.96,
@@ -40,8 +33,5 @@ export const LINEUP = {
   /** Fremde Position nur, wenn der Spieler dort (mit Positionsabzug) mindestens so viel besser ist als ein Spieler mit dieser Stammposition –
    *  in internen Punkten (10 = 1 Stärkepunkt der Anzeige). 20 = 2 Stärkepunkte (Matthias 01.12.2026); 0 = rein nach Stärke. Spanne 0–30 */
   OFF_POSITION_MARGIN: 20,
-  /** Wie stark Fitness und Form/Moral in die Auswahl eingehen (Anteil an ihrer echten Wirkung im Spiel): 0 = nur Stärke, 1 = volle Wirkung.
-   *  0,5 = leicht (Matthias 01.12.2026). Spanne 0–1 */
-  CONDITION_WEIGHT: 0.5,
 } as const;
 

@@ -12,7 +12,7 @@ export const K08 = {
   /**
    * P-22 T-9 (Matthias 13.12.2026, Variante A): 0,030 → 0,028. Welt-Lauf T-8 (8 × 3): Top 4 gegen Bottom 4 Liga 1 −2,7 Punkte,
    * Siegchance +1 Stärkepunkt −0,3 bis −1,3, Liga 2 −0,11 Tore. Das frühere Gegenargument (Saisonbeginn) entfällt seit T-8, weil die
-   * Form für Starke und Schwache gleich ist. Pfad „aus“: `P22.OFF_K`.
+   * Form für Starke und Schwache gleich ist.
    */
   K: 0.028,
   /** Schwellen des Duells: klar gewonnen / verloren (Scheibe weg) / klar verloren (Konter). Spannen 0,8–1,2 / −1,2 … −0,7 / −2 … −1,4 */
@@ -135,10 +135,8 @@ export const K08 = {
 
   // ---------------------------------------------------------------- Mannschaft, Form, Spielstand
   /** Tagesform je Team und Torhüter (Standardabweichung) */
-  /** FORM_SD 0,10 → 0,045 (P-22 Test Lauf 2/2c/3c, T-6 Matthias 12.12.2026): der Zustand je Spieler erklärt einen Teil dessen, was vorher Team-Zufall war (mit P-22 aus gilt P22.OFF_FORM_SD) */
-  FORM_SD: 0.045, GFORM_SD: 0.15,
-  /** Spielstand: Aufholen (je Tor Rückstand, höchstens 3) bzw. Zurückschalten bei Führung – nur mit Schalter P22 aus */
-  PUSH: 0.015, RELAX: 0,
+  /** FORM_SD 0,10 → 0,045 (P-22 Test Lauf 2/2c/3c, T-6 Matthias 12.12.2026): der Zustand je Spieler erklärt einen Teil dessen, was vorher Team-Zufall war; Torhüter: STATE.G_DAYFORM_SD */
+  FORM_SD: 0.045,
   /**
    * Spielstand-Effekt (P-22 T-5, Matthias 12.12.2026), für alle Mannschaften unabhängig von der Moral: Wer zurückliegt, geht ins Risiko –
    * je Tor Rückstand (höchstens PUSH_MAX) TRAIL_OFF mehr in eigenen Angriffsduellen und TRAIL_DEF weniger in eigenen Abwehrduellen
@@ -147,17 +145,11 @@ export const K08 = {
    */
   /** 0,03 / 0,015 / 0,02 → 0,05 / 0,015 / 0,04 (P-22 Test Lauf 2/2c/3c, T-6 Matthias 12.12.2026): Liga 1 Ein-Tor-Spiele 37,3 %, 3+ Tore 41,0 % (DEL 39,6 / 37,9) */
   TRAIL_OFF: 0.05, TRAIL_DEF: 0.015, LEAD_RELAX: 0.04, LEAD_RELAX_FROM: 3,
-  /** Ermüdung zum Spielende, abhängig von der Ausdauer (0–0,15) */
-  FATIGUE: 0.08,
   /** Heimvorteil: Faktor auf den Heimvorteil aus Halle und Stimmung */
   HOME_K: 0.6,
-  /** Form je Spieler: Zu-/Abschlag auf alle Werte (Form 100 = +FORM_K) */
-  FORM_K: 0.04,
-  /** Moral wirkt bei Rückstand, Unterzahl, gegen Stärkere; Außenseiter-Bonus */
-  MORALE_K: 0.05, MOR_UD: 0.1,
-  /** Führungsspieler (höchstens 3) bei Rückstand; Motivator; Chemie */
-  /** CHEM_K 0,08 → 0,045 (P-22 Test Lauf 2/2c/3c, T-6 Matthias 12.12.2026): Chemie top lag mit 0,31–0,35 Punkten über dem Budget 0,24 (mit P-22 aus gilt P22.OFF_CHEM_K) */
-  LEAD_K: 0.025, MOTIV: 0.05, CHEM_K: 0.045,
+  /** Chemie */
+  /** CHEM_K 0,08 → 0,045 (P-22 Test Lauf 2/2c/3c, T-6 Matthias 12.12.2026): Chemie top lag mit 0,31–0,35 Punkten über dem Budget 0,24 */
+  CHEM_K: 0.045,
   /** Eigenschaften im Duell (Wertpunkte) */
   TB_KAEMPFER: 10, TB_SCHOEN: 6, TB_NERV: 6, TB_BIG: 10, TB_HEIM: 4,
   /** Taktikfuchs: Eingespieltheit + (Punkte) */
@@ -183,8 +175,6 @@ export const K08 = {
 
   // ---------------------------------------------------------------- Momentum
   MOM_TAU_LOW: 90, MOM_TAU_MID: 40, MOM_TAU_HIGH: 25, MOM_BREAK: 0.3, MOM_PP: 1.5,
-  /** Zuschlag im Duell ab Momentum 50 bzw. 80 */
-  MOM_SMALL: 0.05, MOM_BIG: 0.12,
   /** Auszeit: ab Momentum −TO_AT nach zwei Gegentoren binnen TO_WINDOW s; Momentum ×TO_RESET */
   TO_AT: 70, TO_WINDOW: 300, TO_RESET: 0.2,
   /** Momentum-Anstöße */
@@ -212,10 +202,10 @@ export const K08 = {
   SHIFT_JITTER_MIN: 0.8, SHIFT_JITTER_SPAN: 0.4,
   /** Körperspiel im Zweikampf nach Spielweise */
   PHYS_DUEL_TAC: { fair: -0.05, normal: 0, hard: 0.1 } as Record<string, number>,
-  /** Momentum-Zonen (|Momentum| ab …) für MOM_BIG / MOM_SMALL; zweites Tor innerhalb MOM_GOAL2_WINDOW s */
+  /** Momentum-Zonen (|Momentum| ab …) für Ticker und Spielmoral; zweites Tor innerhalb MOM_GOAL2_WINDOW s */
   MOM_ZONE_BIG: 80, MOM_ZONE_SMALL: 50, MOM_GOAL2_WINDOW: 120,
-  /** Druck: Rückstand zählt bis PUSH_MAX Tore; Leader bis LEAD_MAX; Moral des Außenseiters voll ab Stärkeabstand MOR_UD_GAP */
-  PUSH_MAX: 3, LEAD_MAX: 3, MOR_UD_GAP: 1.5,
+  /** Spielstand-Effekt: Rückstand zählt bis PUSH_MAX Tore */
+  PUSH_MAX: 3,
   /** Konter: Verschiebung der Startpunkte begrenzt RUSH_MIN–RUSH_MAX */
   RUSH_MIN: -3, RUSH_MAX: 4,
   /** Icing: Chance je Eislauf-Vorsprung und Abzug je Mitspiel des Torhüters */

@@ -4,9 +4,8 @@
  * Zufall nur über `Rng`. Die Statistik (Spieler, Mannschaft, Reihen) und das Szenenprotokoll entstehen nebenbei
  * und wirken nicht auf den Ablauf.
  */
-import { Rng, p22On } from '../../base/index.ts';
+import { Rng } from '../../base/index.ts';
 import { C } from '../../config/engine.ts';
-import { P22 } from '../../config/playerState.ts';
 import {
   K08, K08_BO, K08_BO_FC, K08_COVER, K08_FOX_COUNTER, K08_HARD_PENS, K08_PEN_KINDS, K08_W,
 } from '../../config/k08.ts';
@@ -70,8 +69,8 @@ export class Game {
   zoneSide: Side | null = null;
   inOt = false;
   ps = new Map<string, PlayerGameStats>();
-  /** Duellschärfe (T-9: Pfad „aus“ mit dem alten Wert) */
-  readonly k = p22On() ? K08.K : P22.OFF_K;
+  /** Duellschärfe */
+  readonly k = K08.K;
   rec: Recorder;
   shootoutRes?: { attempts: { team: Side; shooterId: string; goalieId: string; scored: boolean }[]; score: [number, number] };
 
@@ -80,7 +79,7 @@ export class Game {
     this.T = [new TK(0, input.home), new TK(1, input.away)];
     this.playoff = input.phase === 'playoff';
     for (const tm of this.T) {
-      tm.form = this.rng.normal(0, p22On() ? K08.FORM_SD : P22.OFF_FORM_SD);
+      tm.form = this.rng.normal(0, K08.FORM_SD);
     }
     for (const tm of this.T) drawDayForm(tm, this.rng);
     for (const tm of this.T) {
@@ -91,7 +90,7 @@ export class Game {
           playerId: id, team: tm.side, goals: 0, assists: 0, shotsOnGoal: 0, shotAttempts: 0, shotsMissed: 0,
           shotsBlockedAgainst: 0, blocks: 0, hits: 0, giveaways: 0, takeaways: 0, faceoffsWon: 0, faceoffsLost: 0,
           pim: 0, plusMinus: 0, toi: 0, ppToi: 0, shToi: 0, xg: 0, shotsAgainst: 0, goalsAgainst: 0, saves: 0,
-          ...(p22On() ? { xgaNominal: 0 } : {}),
+          xgaNominal: 0,
         });
       }
     }
@@ -146,10 +145,6 @@ export class Game {
     this.mom = Math.max(-100, Math.min(100, this.mom + (side === 0 ? amount : -amount)));
     this.momWatch();
   }
-  momBonus(side: Side): number {
-    const m = side === 0 ? this.mom : -this.mom;
-    return m >= K08.MOM_ZONE_BIG ? K08.MOM_BIG : m >= K08.MOM_ZONE_SMALL ? K08.MOM_SMALL : 0;
-  }
   /** Momentum-Wechsel in die Zonen 50/80 (für Ticker/Kommentar), mit 30 s Sperrzeit */
   momWatch() {
     if (!this.rec.keep) return;
@@ -178,7 +173,6 @@ export class Game {
       T.tac = { ...T.tac, forecheckIntensity: T.adjusted as typeof T.tac.forecheckIntensity }; T.adjusted = null;
       this.rec.coach(i, 'forecheck_zurueck', 'ausgleich_oder_fuehrung');
     }
-    if (T.ctraits.has('motivator') && d >= 2 && !T.motivated) T.motivated = K08.MOTIV;
     if (T.ctraits.has('taktikfuchs') && Math.floor(per) > T.foxPer) {
       T.foxPer = Math.floor(per);
       const opp = this.T[1 - i];
@@ -327,33 +321,16 @@ export class Game {
         const d = this.g[1 - i] - this.g[i];
         const ad = this.adv(i) + (this.pulled[i] ? 1 : 0) - (this.pulled[1 - i] ? 1 : 0);
         const pp = K08.PP_ADV * ad * (Math.abs(ad) === 2 ? K08.PP_2X : 1);
-        // P-22: Müdigkeit je Spieler über den Tank; der Mannschaftsabzug nach Spieluhr gilt nur noch mit P-22 aus
-        const fat = p22On() ? 0 : K08.FATIGUE * (this.clock / K08.CLOCK) * (1 - (this.T[i].stamina - 135) / 60);
         const home = i === 0 ? K08.HOME_K * (this.input.homeEdge ?? C.HOME) : 0;
-        const Ti = this.T[i], To = this.T[1 - i];
-        if (p22On()) {
-          // P-22: Moral, Aufholen, Leader, Motivator und Momentum wirken je Spieler über die Spielmoral (mood.ts); es bleiben Überzahl und Heimvorteil
-          this.coachReact(i, d);
-          this.maybeTimeout(i);
-          const sc = scoreEffect(d);
-          Ti.pushOff = pp + home + sc.off;
-          Ti.pushDef = pp + home + sc.def;
-          this.scoreStage(i, sc.trail, sc.relax);
-          continue;
-        }
-        const mor = (Ti.morale - 50) / 50;
-        const situ = (d > 0 ? 1 : 0) + (ad < 0 ? 1 : 0) + (Ti.strength < To.strength ? 1 : 0);
-        let moral = K08.MORALE_K * mor * situ;
-        if (Ti.strength < To.strength && mor > 0) moral += K08.MOR_UD * mor * Math.min(1, (To.strength - Ti.strength) / K08.MOR_UD_GAP);
-        const lead = d > 0 ? K08.LEAD_K * Math.min(K08.LEAD_MAX, Ti.leaders) : 0;
-        if (lead && !Ti.leaderAnnounced) {
-          Ti.leaderAnnounced = true;
-          const who = Ti.input.captainId && Ti.all.some((p) => p.id === Ti.input.captainId) ? Ti.input.captainId : Ti.all.find((p) => p.traits.has('leader'))?.id;
-          if (who) this.rec.tick('coach', `${this.rec.name(i, who)} treibt seine Mannschaft an – Leader-Bonus für ${Ti.shortName} aktiv.`, i);
-        }
+        const Ti = this.T[i];
+        // Moral, Aufholen, Leader, Motivator und Momentum wirken je Spieler über die Spielmoral (mood.ts), Müdigkeit über den Tank;
+        // hier bleiben Überzahl, Heimvorteil und der Spielstand-Effekt (T-5)
         this.coachReact(i, d);
         this.maybeTimeout(i);
-        Ti.pushOff = Ti.pushDef = K08.PUSH * Math.min(K08.PUSH_MAX, Math.max(0, d)) - K08.RELAX * Math.min(K08.PUSH_MAX, Math.max(0, -d - 1)) + pp - fat + home + moral + lead + Ti.motivated + this.momBonus(i);
+        const sc = scoreEffect(d);
+        Ti.pushOff = pp + home + sc.off;
+        Ti.pushDef = pp + home + sc.def;
+        this.scoreStage(i, sc.trail, sc.relax);
       }
       this.rec.step(state);
       state = this.stepState(state);

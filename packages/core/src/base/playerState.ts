@@ -3,15 +3,12 @@
  * Bereitschaft (Fitness und Moral, schwächstes Glied) und Gelingen (Form) ergeben einen Faktor auf die Spielwerte.
  */
 import type { World } from '@ehm/schema';
-import { MOOD, P22, STATE } from '../config/playerState.ts';
+import { MOOD, STATE } from '../config/playerState.ts';
 import { K08 } from '../config/k08.ts';
 import { staffOfClub } from './update.ts';
 
 /** Werte, aus denen der Zustand entsteht (Fitness 0–100, Form 0–100, Moral 0–100) */
 export interface StateInput { fitness: number; form: number; morale: number }
-
-/** Ist P-22 eingeschaltet? Einziger Leser des Schalters. */
-export const p22On = (): boolean => P22.ON;
 
 /** Wert auf die Skala der Bezugswerte: schwach −1, normal 0, top +1; außerhalb mit der Steigung des äußeren Abschnitts weiter */
 export function stateScale(v: number, ref: { weak: number; normal: number; top: number }): number {

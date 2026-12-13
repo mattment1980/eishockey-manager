@@ -8,7 +8,7 @@ import { COND, FORM_EXP } from '../config/condition.ts';
 import { expectedGame, lineupDefense } from './expectation.ts';
 import { teamStrength } from '../lineup/index.ts';
 import { INJ } from '../config/injuries.ts';
-import { isDefensePos, p22On, playClubId, playerIndex } from '../base/index.ts';
+import { isDefensePos, playClubId, playerIndex } from '../base/index.ts';
 
 /**
  * Zustand der Spieler zwischen den Spielen:
@@ -69,26 +69,16 @@ function performanceVsExpectation(p: Player, s: MatchResult['playerStats'][numbe
     - (s.pim >= E.PIM_FROM ? E.PIM_HIT : 0), -2, 2);
 }
 
-/** Leistungsnote eines Spiels: grob −2 … +2 (P-22 aus: fester Bezug für alle) */
-function performance(p: Player, s: MatchResult['playerStats'][number], won: boolean): number {
-  if (p.position === 'G') {
-    if (s.shotsAgainst < 8) return 0;
-    return clamp((s.saves / s.shotsAgainst - 0.905) * 25, -2, 2) + (won ? 0.2 : -0.1);
-  }
-  const pts = s.goals + s.assists;
-  return clamp(pts * 0.7 + s.plusMinus * 0.35 + (s.xg - 0.25) * 0.8 + (won ? 0.15 : -0.1) - (s.pim >= 4 ? 0.3 : 0) - 0.3, -2, 2);
-}
-
 /** Fitness und Form nach den Spielen eines Spieltags */
 export function updateCondition(world: World, games: { fixture: Fixture; result: MatchResult }[]): World {
   const played = new Map<string, { stats: MatchResult['playerStats'][number]; won: boolean; fixtureId: string; gap: number; teamStr: number; oppDef: number }>();
   const clubsPlaying = new Set<string>();
-  const byId = p22On() ? playerIndex(world) : null;
+  const byId = playerIndex(world);
   for (const { fixture, result } of games) {
     clubsPlaying.add(fixture.home); clubsPlaying.add(fixture.away);
     // T-4: Stärke beider Mannschaften (Anzeigepunkte) für die Erwartung
-    const str = byId ? [clubStrength(world, fixture.home, byId), clubStrength(world, fixture.away, byId)] : [0, 0];
-    const def = byId ? [clubDefense(world, fixture.home, byId), clubDefense(world, fixture.away, byId)] : [0, 0];
+    const str = [clubStrength(world, fixture.home, byId), clubStrength(world, fixture.away, byId)];
+    const def = [clubDefense(world, fixture.home, byId), clubDefense(world, fixture.away, byId)];
     for (const s of result.playerStats) {
       if (s.toi <= 0) continue;
       played.set(s.playerId, { stats: s, won: result.score[s.team] > result.score[1 - s.team], fixtureId: fixture.id, gap: str[s.team] - str[1 - s.team], teamStr: str[s.team], oppDef: def[1 - s.team] });
@@ -106,13 +96,13 @@ export function updateCondition(world: World, games: { fixture: Fixture; result:
         return { ...p, condition: { ...p.condition, form: Math.round(form * 10) / 10 } };
       }
       const minutes = g.stats.toi / 60;
-      // P-22 T-3: Zuschlag für Minuten über der normalen Eiszeit je Position (mit Schalter aus 0, dann bitgleich wie vorher)
-      const over = p.position === 'G' || !p22On() ? 0 : COND.OVERLOAD_PER_MIN * Math.max(0, minutes - (isDefensePos(p.position) ? COND.OVERLOAD_FROM_D : COND.OVERLOAD_FROM_F));
+      // P-22 T-3: Zuschlag für Minuten über der normalen Eiszeit je Position
+      const over = p.position === 'G' ? 0 : COND.OVERLOAD_PER_MIN * Math.max(0, minutes - (isDefensePos(p.position) ? COND.OVERLOAD_FROM_D : COND.OVERLOAD_FROM_F));
       const drain = p.position === 'G' ? (COND.DRAIN_GOALIE * minutes) / 60 : (minutes * COND.DRAIN_PER_MIN + over) * (1.15 - toDisplay(p.skater.stamina) / 70);
       const fitness = clamp(p.condition.fitness - drain, 40, 100);
       const steady = 1.4 - p.hidden.consistency / 200; // 0,4 (sehr beständig) … 1,4 (launisch)
       const noise = (hash01(`${g.fixtureId}:${p.id}:form`) - 0.5) * 6 * steady;
-      const perf = (p22On() ? performanceVsExpectation(p, g.stats, g.won, g.gap, g.teamStr, g.oppDef) : performance(p, g.stats, g.won)) * 4 * (0.6 + steady * 0.4);
+      const perf = performanceVsExpectation(p, g.stats, g.won, g.gap, g.teamStr, g.oppDef) * 4 * (0.6 + steady * 0.4);
       const f0 = p.condition.form;
       const form = clamp(f0 + (50 - f0) * COND.FORM_REVERT + perf + noise, 10, 90);
       return { ...p, condition: { ...p.condition, fitness: Math.round(fitness * 10) / 10, form: Math.round(form * 10) / 10 } };

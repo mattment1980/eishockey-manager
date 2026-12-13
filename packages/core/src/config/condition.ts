@@ -13,7 +13,7 @@ export const COND = {
    * normalen Eiszeit, je Position (Stammposition des Spielers). Zuschlag = OVERLOAD_PER_MIN × max(0, Minuten − Schwelle), mit demselben
    * Ausdauerfaktor wie DRAIN_PER_MIN; Torhüter nicht. Zweck: Wer seine Spieler über die normale Eiszeit hinaus spielen lässt (z. B. drei
    * Reihen: Sturm 1 ≈ 25 Min. statt 22), hat sie in den folgenden Spielen müder. Beispiel: Stürmer 25 Min. → +3 Punkte je Spiel (vor Ausdauer).
-   * Nur mit Schalter P22 an. Spanne OVERLOAD_PER_MIN 0–4; Schwellen nach gemessener Eiszeit bei vier Reihen (Liga 1: Sturm 1 ≈ 22, Verteidigung 1 ≈ 25).
+   * Spanne OVERLOAD_PER_MIN 0–4; Schwellen nach gemessener Eiszeit bei vier Reihen (Liga 1: Sturm 1 ≈ 22, Verteidigung 1 ≈ 25).
    */
   OVERLOAD_PER_MIN: 1.5,
   OVERLOAD_FROM_F: 23,
@@ -34,7 +34,7 @@ export const COND = {
  * Form gegen Erwartung (P-22 T-4, Matthias 12.12.2026, A-29): Die Leistungsnote nach dem Spiel misst tatsächlich gegen erwartet.
  * Erwartung je Spieler aus Qualität, gespielten Minuten und Stärkeabstand der Mannschaften (Anzeigepunkte, eigene − Gegner);
  * eine Quelle in `training/expectation.ts` (auch für Feed und Moral, P-12). Eigene Leistung zählt viel, Team-Effekte wenig.
- * Raten an berechneten Spielen der Testwelt eingestellt (mittlere Leistung je Gruppe ≈ 0). Nur mit Schalter P22 an.
+ * Raten an berechneten Spielen der Testwelt eingestellt (mittlere Leistung je Gruppe ≈ 0).
  */
 export const FORM_EXP = {
   /**
