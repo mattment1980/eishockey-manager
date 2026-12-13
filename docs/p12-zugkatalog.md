@@ -32,7 +32,7 @@ Kürzel: **Pro** Professionalität · **Anp** Anpassung · **Ges** Geselligkeit 
 | Seele der Mannschaft **neu** | Ges ↑↑, Ver ↑ | 2 % | Neuzugänge finden schneller Anschluss (Eingewöhnung) | organisiert Teamabende, Geburtstage |
 | Lautsprecher **neu** | Füh ↑, Ges ↑, Sel ↓ | 2 % | – | Ansagen in der Presse (rüttelt auf oder reißt Gräben) |
 | Einzelgänger **neu** | Ges ↓↓, Ver ↓ | 2 % | Eingespieltheit wächst langsamer | fehlt bei Teamterminen |
-| Psycho **neu** ⁰ | Ehr ↑↑, Ner ↓↓, Sel ↓↓, Ver ↓↓ | 1 % | auf dem Eis schüchtert er den Gegner ein: Spielmoral der gegnerischen Spieler −10, solange er auf dem Eis steht; deutlich mehr Strafen, auch große Strafen (5 Minuten) – Zielwerte von Matthias, angelegt mit Startwert 0 bis zur Kalibrierung | ständig Skandale außerhalb des Spiels (Kabine, Presse, Nachtleben, Ärger mit Verband) |
+| Psycho **neu** ⁰ | Ehr ↑↑, Ner ↓↓, Sel ↓↓, Ver ↓↓ | 1 % | **a4b (Matthias 13.12.2026):** schüchtert ein, solange er auf dem Eis steht: Spielmoral jedes gegnerischen Feldspielers − `MOOD.PSYCHO_INTIMIDATE` × (200 − Nervenstärke)/100 (Ziel 10: nervenstark kaum, Nervenbündel doppelt); **Psycho gegen Psycho**: keiner eingeschüchtert, dafür beide mehr Strafen (`K08.PSYCHO_DUEL`, Ziel 1,3). Strafen × `K08.PSYCHO_PEN` (Ziel 1,8), große Strafen × `K08.PSYCHO_MAJOR` (Ziel 3: Bandencheck öfter 5 Min., Kopf-Check häufiger). Sperre durch den Verband später (I-50). Startwerte neutral bis zur Kalibrierung | ständig Skandale außerhalb des Spiels (Kabine, Presse, Nachtleben, Ärger mit Verband) – mit 12b |
 
 ## 2 Druck und Situation (8)
 
