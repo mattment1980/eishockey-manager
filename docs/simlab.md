@@ -72,7 +72,6 @@ Im JSON einer Variante steht `$team` für Änderungen an Mannschaft A (Spiegel) 
 | `$team.shares` | Eiszeitanteile `{ "f": [4 Werte], "d": [3 Werte] }`, z. B. kopflastig `{"f":[0.4,0.35,0.25,0],"d":[0.45,0.4,0.15]}` |
 | `$teamB` | Änderungen an Mannschaft B im Spiegel (gleiche Schlüssel wie `$team`); im Liga-Szenario ein Fehler |
 | `$spread` | Zustand je Spiel normal verteilt ziehen: `{ "morale": [60, 10], "form": [50, 12], "chemistry": [65, 10], "fitness": [m, s], "seed": 1 }` – Moral, Form, Fitness je Spieler, Chemie je Reihe/Paar; alle Mannschaften gleich, unabhängig von der Stärke, mit festem Startwert. Werte außerhalb 0–100 werden auf den Wertebereich gesetzt. `$team`/`$teamB` setzen danach einzelne Werte fest |
-| `{"P22.ON": false}` | Schalter P-22 aus (Verhalten vor P-22) |
 | `--basis <variante>` | Basis statt „alles wie heute“, z. B. `--basis '{"$spread":{"morale":[60,10]}}'`; alle Varianten laufen gepaart dagegen |
 | Liste von Varianten | JSON-Datei oder JSON mit `[ { "key": "z1", … }, … ]` rechnet alle Varianten in einem Durchgang (Schlüssel `key` = Name der Variante) |
 
@@ -90,7 +89,7 @@ Stolpersteine, die das Labor abfängt:
 
 Grundlage für gewürfelte Spielergebnisse im Welt-Lauf (Lieferung 4). Gespeichert in `packages/sim/calibration.json`, je Ligaebene:
 
-- **Kurve:** Heimsieg-Chance = 1 / (1 + exp(−(a + b·d + c·e))) mit d = Stärkeunterschied der Aufstellungen in Anzeigepunkten (Heim minus Gast, Tagesstärke `dayStrength`: Zustand vor dem Spiel wie in der Engine, Torhüter über die Tagesform; mit P-22 aus = `teamStrength`; P-22 Schritt 9). Beim Eichen gilt die Tagesstärke der tatsächlich aufgestellten Mannschaften je Spiel (mit Ersatztorhüter-Wechsel), beim Würfeln ebenso und e = Heimvorteil (`homeEdge`). Gemessen aus je 12.000 Liga-Spielen mit vier Stufen Heimvorteil, Mannschaften nach 39 Spieltagen.
+- **Kurve:** Heimsieg-Chance = 1 / (1 + exp(−(a + b·d + c·e))) mit d = Stärkeunterschied der Aufstellungen in Anzeigepunkten (Heim minus Gast, Tagesstärke `dayStrength`: Zustand vor dem Spiel wie in der Engine, Torhüter über die Tagesform; P-22 Schritt 9). Beim Eichen gilt die Tagesstärke der tatsächlich aufgestellten Mannschaften je Spiel (mit Ersatztorhüter-Wechsel), beim Würfeln ebenso und e = Heimvorteil (`homeEdge`). Gemessen aus je 12.000 Liga-Spielen mit vier Stufen Heimvorteil, Mannschaften nach 39 Spieltagen.
 - **Ergebnistabelle:** je Chancen-Bereich und Sieger die gemessene Häufigkeit von (Tore Sieger, Tore Verlierer, Art der Entscheidung). Keine Poisson-Annahme – die Engine liefert mehr Verlängerungen und mehr klare Siege als unabhängige Poisson-Tore, und daran hängt die Fanstimmung.
 - **Würfeln:** `drawResult(tabelle, d, e, u1, u2)` in `packages/sim/src/match/curve.ts`.
 

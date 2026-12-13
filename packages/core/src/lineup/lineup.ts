@@ -1,6 +1,6 @@
 import { DEFAULT_TACTICS, DEFAULT_SPECIAL_TEAMS, type Matchplan, type Player, type Position, type Tactics } from '@ehm/schema';
 import { defaultRules } from './coaching.ts';
-import { overall, offenseRating, defenseRating, weightedSkater, W, slotRating, effectiveRating, estimatedRating, p22On } from '../base/index.ts';
+import { overall, offenseRating, defenseRating, weightedSkater, W, slotRating, effectiveRating, estimatedRating } from '../base/index.ts';
 import { LINEUP } from '../config/index.ts';
 import { checkDressed, type YoungSlots } from '../base/index.ts';
 
@@ -73,15 +73,12 @@ export const D_SLOTS = ['LD', 'RD'] as const satisfies readonly Position[];
 
 export const isImport = (p: Player, countryCode: string) => !p.nationalities.includes(countryCode);
 
-/** Zustand vor dem Spiel als Faktor für die Auswahl, nur noch mit P-22 aus (abgeschwächt über LINEUP.CONDITION_WEIGHT) */
-const conditionPick = (p: Player): number => 1 + (effectiveRating(p, 1) - 1) * LINEUP.CONDITION_WEIGHT;
-
 /**
  * Stärke auf dem Platz mit dem Zustand vor dem Spiel, wie das Trainerteam ihn schätzt (P-22, `estimatedRating` mit seinem Raster):
- * gleich für KI und Manager, ohne Vorausschau auf den Spielverlauf. Mit P-22 aus: alter Faktor `conditionPick`.
+ * gleich für KI und Manager, ohne Vorausschau auf den Spielverlauf.
  */
 function pickRating(p: Player, slot: Position, grid?: number): number {
-  return p22On() ? estimatedRating(p, grid, slotRating(p, slot)) : slotRating(p, slot) * conditionPick(p);
+  return estimatedRating(p, grid, slotRating(p, slot));
 }
 
 /**
@@ -203,10 +200,9 @@ export function teamStrength(plan: Matchplan, byId: Map<string, Player>): number
 /**
  * Tagesstärke (P-22 Schritt 9): wie `teamStrength`, aber jeder Spieler mit seiner aktuellen Stärke aus derselben Quelle wie Engine und
  * Anzeige (`effectiveRating`: Feldspieler über den Zustandsfaktor, Torhüter über die Tagesform). Grundlage des gewürfelten Spiels
- * und der Würfeltabelle. Mit Schalter P22 aus genau `teamStrength`.
+ * und der Würfeltabelle.
  */
 export function dayStrength(plan: Matchplan, byId: Map<string, Player>): number {
-  if (!p22On()) return teamStrength(plan, byId);
   return lineupStrength(plan, byId, (p, slot) => effectiveRating(p, slotRating(p, slot)), (p) => effectiveRating(p));
 }
 

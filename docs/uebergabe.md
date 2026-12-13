@@ -1,6 +1,6 @@
 # Übergabe – Einstieg für jede Sitzung
 
-Stand: 13.12.2026 · online inkl. K-18 Stufe 1+2 mit P-21 (11.12.) und P-10 (12.12.) · `SCHEMA_VERSION` 35 · Rücksprungpunkte je Eintrag im `CHANGELOG.md`
+Stand: 13.12.2026 · online inkl. K-18 Stufe 1+2 mit P-21 (11.12.), P-10 (12.12.) und P-22 (13.12.) · `SCHEMA_VERSION` 35 · Rücksprungpunkte je Eintrag im `CHANGELOG.md`
 
 ## Projekt
 
@@ -13,7 +13,7 @@ Stand: 13.12.2026 · online inkl. K-18 Stufe 1+2 mit P-21 (11.12.) und P-10 (12.
 Maßgeblich ist `docs/backlog.csv` (Übersicht `docs/backlog.md`, Regeln in `CLAUDE.md`); wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
 - **Große Läufe auf Matthias' Laptop:** `_simlab.bat` in `C:\Users\regis\Documents\phm` (Projekt `laptop-rechnen.md`)
-- **P-22 bereit zum Deploy** (Zweig `p22-engine-feinschliff`, `release/v1.40`; Konzept `docs/zustand-im-spiel.md`, Test `docs/p22-rueckmeldung-lauf4.md`). Danach Pflicht: Schalter `P22.ON` abbauen (`check:full --umbau`).
+- **P-22 Zustand im Spiel online** (13.12., `release/v1.40`; Schalter abgebaut, `release/v1.41`). Konzept `docs/zustand-im-spiel.md`, Test `docs/p22-rueckmeldung-lauf4.md`.
 - Danach: T-12 Engine-Vollprüfung (Prüf-Chat) und parallel P-12 (Konzept `docs/ruhe-im-verein.md`, bis vor die neue Moral), dann P-25 (Fitness), P-23.
 - Keine Migrationen während der Entwicklung (`CLAUDE.md`). Offen: Bilder (A-03, A-04).
 

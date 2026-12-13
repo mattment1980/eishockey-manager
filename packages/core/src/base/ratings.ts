@@ -1,7 +1,7 @@
 import type { Player, Position, SkaterAttribute, GoalieAttribute } from '@ehm/schema';
 import { C } from '../config/engine.ts';
 import { isDefensePos } from './positions.ts';
-import { coarsestGrid, goalieStatePoints, p22On, stateFactor } from './playerState.ts';
+import { coarsestGrid, goalieStatePoints, stateFactor } from './playerState.ts';
 
 type Weights<K extends string> = Partial<Record<K, number>>;
 
@@ -89,41 +89,21 @@ export function ageOn(birthDate: string, date: string): number {
 /** Interne Skala → Anzeige mit einer Nachkommastelle (z. B. 12,6) */
 export const toDisplay1 = (v: number): number => Math.max(1, Math.min(20, Math.round(v) / 10));
 
-/** Leistungsfaktor aus der Fitness (100 % = 1,0); nur noch für P-22 aus */
-export const fitnessFactor = (fitness: number): number => 1 - Math.max(0, 100 - fitness) * C.FITNESS_EFFECT;
-
-/**
- * Alte Zustandsformel (nur noch für P-22 aus, entfällt mit dem Abbau des Schalters):
- * Leistungsanteil aus Form und Moral eines Feldspielers, gedeckelt über `capMod`.
- */
-export const formMoraleMod = (c: { form: number; morale: number }): number => (c.form - 50) * C.FORM_EFFECT + (c.morale - 50) * C.MORALE_EFFECT;
-
-/** Deckel der alten Zustandsformel (nur P-22 aus) */
-export const capMod = (m: number): number => Math.max(-C.CHARACTER_CAP, Math.min(C.CHARACTER_CAP, m));
-
-/** Leistungsfaktor eines Torhüters aus seiner Form (nur P-22 aus) */
-export const goalieFormFactor = (form: number): number => 1 + (form - 50) / 800;
-
 /**
  * Aktuelle Stärke: Grundwert × Zustandsfaktor (`stateFactor`, P-22); Torhüter: Grundwert + Verschiebung der Tagesform in Punkten (`goalieStatePoints`, T-1) – genau so bewertet die Match-Engine den Spieler
- * zu Spielbeginn (ohne Position, Chemie, Eingespieltheit und Verlauf im Spiel). Mit P-22 aus gilt die alte Formel mit Deckel.
+ * zu Spielbeginn (ohne Position, Chemie, Eingespieltheit und Verlauf im Spiel).
  */
 export function effectiveRating(p: Player, base: number = overall(p)): number {
-  if (p22On()) return p.position === 'G' ? base + goalieStatePoints(p.condition) : base * stateFactor(p.condition);
-  const fit = fitnessFactor(p.condition.fitness);
-  if (p.position === 'G') return base * fit * goalieFormFactor(p.condition.form);
-  return base * fit * (1 + capMod(formMoraleMod(p.condition)));
+  return p.position === 'G' ? base + goalieStatePoints(p.condition) : base * stateFactor(p.condition);
 }
 
 /**
  * Geschätzte aktuelle Stärke (Konzept E7): Nennwert genau, die Abweichung durch den Zustand auf das Raster des Trainerteams gerundet
  * (`coachGrid`, Stärkepunkte der Anzeige 1–20). Gerundet wird nur die Abweichung, nie die Gesamtzahl – das Vorzeichen bleibt.
  * Kein Zufall. Grundlage von Aufstellung und Anzeige „aktuell“; Engine und Würfeltabelle rechnen mit dem echten Zustand.
- * Mit P-22 aus: genau `effectiveRating`.
  */
 export function estimatedRating(p: Player, grid: number = coarsestGrid(), base: number = overall(p)): number {
   const eff = effectiveRating(p, base);
-  if (!p22On()) return eff;
   const dev = (eff - base) / 10;
   const steps = Math.round(Math.abs(dev) / grid);
   return base + Math.sign(dev) * steps * grid * 10;

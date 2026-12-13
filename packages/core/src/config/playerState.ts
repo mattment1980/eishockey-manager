@@ -8,15 +8,6 @@
 
 import type { TraitId } from '@ehm/schema';
 
-/** Schalter des Pakets P-22. Aus = Verhalten vor P-22 (für den gepaarten Vergleich im Labor). Nach dem Deploy abbauen. */
-export const P22 = {
-  ON: true,
-  /** Werte des Pfads „aus“ (vor P-22), damit er bitgleich bleibt; entfallen mit dem Schalter (T-6) */
-  OFF_FORM_SD: 0.1,
-  OFF_CHEM_K: 0.08,
-  /** Duellschärfe `K08.K` des Pfads „aus“ (T-9) */
-  OFF_K: 0.03,
-};
 
 /** Bezugswerte einer Mannschaft: schwach → −1, normal → 0, top → +1. Außerhalb geht es mit der Steigung des äußeren Abschnitts weiter. */
 interface Ref { weak: number; normal: number; top: number }
@@ -67,7 +58,7 @@ export const STATE = {
   G_READY_SHIFT_UP: 0.05,
   /** P-22 T-9 (Abschnitt 11/14): 0,05 → 0,025 – ein müder Torhüter hält schlechter, aber nur halb so stark; REF_FITNESS bleibt 95 */
   G_READY_SHIFT_DOWN: 0.025,
-  /** Zufall der Tagesform mit P-22 (vorher K08.GFORM_SD 0,15, das nur noch für P-22 aus gilt): kleiner, weil die echte Form einen Teil erklärt; Spanne 0–0,2 */
+  /** Zufall der Tagesform (vor P-22 0,15 ohne Zustand): kleiner, weil die echte Form einen Teil erklärt; Spanne 0–0,2 */
   /** 0,11 → 0,13 (P-22 Test Lauf 2/2c/3c, T-6 Matthias 12.12.2026) */
   G_DAYFORM_SD: 0.13,
 

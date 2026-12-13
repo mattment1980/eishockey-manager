@@ -4,7 +4,7 @@
  */
 import type { Player, Tactics } from '@ehm/schema';
 import type { Rng } from '../../base/index.ts';
-import { fitnessFactor, goalieShift, p22On, positionFit, stateFactor, toDisplay1 } from '../../base/index.ts';
+import { goalieShift, positionFit, stateFactor, toDisplay1 } from '../../base/index.ts';
 import { teamStrength } from '../../lineup/index.ts';
 import { K08, K08_ATTR, K08_ROLE_W } from '../../config/k08.ts';
 import { MOOD, STATE, TANK } from '../../config/playerState.ts';
@@ -51,18 +51,13 @@ const conditionOf = (p: Player) => ({ fitness: p.condition?.fitness ?? 100, form
 /** Verbrauchsfaktor aus der Ausdauer (P-22 Tank): exp(−STAMINA_K × (Ausdauer − 135) / 20) */
 export const drainFactor = (stamina: number): number => Math.exp(-TANK.STAMINA_K * (stamina - 135) / 20);
 
-/**
- * Spielwerte eines Feldspielers aus Rohwerten und Zustand neu berechnen (P-22: Tankstand als Fitness).
- * P-22 aus: Zustand vor dem Spiel nach alter Formel, fest für das ganze Spiel.
- */
+/** Spielwerte eines Feldspielers aus Rohwerten und Zustand neu berechnen (P-22: Tankstand als Fitness) */
 export function refreshSkater(sk: SK): void {
   const fit = sk.fit0 - sk.perm - sk.temp;
-  if (sk.f === sk.f && Math.abs(fit - sk.fitAt) < TANK.REFRESH_STEP && Math.abs(sk.gm - sk.mAt) < MOOD.REFRESH_STEP && p22On()) return;
+  if (sk.f === sk.f && Math.abs(fit - sk.fitAt) < TANK.REFRESH_STEP && Math.abs(sk.gm - sk.mAt) < MOOD.REFRESH_STEP) return;
   sk.fitAt = fit; sk.mAt = sk.gm;
-  if (p22On()) sk.sf = stateFactor({ fitness: fit, form: sk.formv, morale: sk.gm });
-  const f = p22On()
-    ? sk.sf * sk.pf
-    : (1 + K08.FORM_K * (sk.formv - 50) / 50) * fitnessFactor(sk.fit0) * sk.pf;
+  sk.sf = stateFactor({ fitness: fit, form: sk.formv, morale: sk.gm });
+  const f = sk.sf * sk.pf;
   if (f === sk.f) return;
   if (sk.v === sk.raw) sk.v = { ...sk.raw };
   const v = sk.v;
@@ -76,15 +71,13 @@ export function refreshSkater(sk: SK): void {
  * Tagesform `gform` (Zufall `gNoise` + Verschiebung `goalieShift`), die im Exponenten der Torchance wirkt.
  */
 export function refreshGoalie(tm: TK): void {
-  if (!p22On()) return;
   tm.gMAt = tm.gGm;
   tm.gShift = goalieShift({ fitness: tm.gCond.fitness - tm.gPerm, form: tm.gCond.form, morale: tm.gGm });
   tm.gform = tm.gNoise + tm.gShift;
 }
 
-/** Zufall der Tagesform des Torhüters einmal ziehen (Spielbeginn, Torhüterwechsel); P-22 aus: wie vorher σ K08.GFORM_SD ohne Zustand */
+/** Zufall der Tagesform des Torhüters einmal ziehen (Spielbeginn, Torhüterwechsel) */
 export function drawDayForm(tm: TK, rng: Rng): void {
-  if (!p22On()) { tm.gform = rng.normal(0, K08.GFORM_SD); return; }
   tm.gNoise = rng.normal(0, STATE.G_DAYFORM_SD);
   tm.gform = tm.gNoise + tm.gShift;
 }
@@ -112,15 +105,14 @@ export class TK {
   mo: number; md: number; mfc: number;
   strength: number;
   tac: Tactics;
-  /** Mannschaftsdruck in eigenen Angriffs- bzw. Abwehrduellen (P-22 T-5 getrennt; mit Schalter aus beide gleich) */
+  /** Mannschaftsdruck in eigenen Angriffs- bzw. Abwehrduellen (Überzahl, Heimvorteil, Spielstand; P-22 T-5 getrennt) */
   pushOff = 0; pushDef = 0; form = 0; gform = 0;
   /** P-22 T-5: zuletzt erreichte Stufe „Risiko“ (Tore Rückstand) und „Zurückschalten“ (Tore über der Grenze) – für den Ticker */
   trailStage = 0; relaxStage = 0;
-  morale: number; leaders: number;
   ctraits: Set<string>;
   chem: { lines: number[]; pairs: number[] };
   curF = 0; curD = 0; shiftEndF = -1; shiftEndD = -1;
-  adjusted: string | null = null; motivated = 0; shutdown = false; foxPer = 0;
+  adjusted: string | null = null; shutdown = false; foxPer = 0;
   special: { ppFormation: string; pkFormation: string };
   ppu: SK[][] | null; pku: SK[][] | null;
   lineOz: string[]; lineDz: string[];
@@ -174,8 +166,6 @@ export class TK {
     this.md = fam['defensiveZone:' + this.dz] ?? K08.FAM_DEFAULT;
     this.mfc = fam['forecheck:' + this.tac.forecheck] ?? K08.FAM_DEFAULT;
     this.strength = input.strength ?? toDisplay1(teamStrength(plan, by));
-    this.morale = this.all.reduce((s, p) => s + p.moralev, 0) / this.all.length;
-    this.leaders = this.all.filter((p) => p.traits.has('leader')).length + (input.captainId ? 1 : 0);
     this.ctraits = new Set(input.coach?.traits ?? []);
     this.chem = input.chemistry ?? { lines: [50, 50, 50, 50], pairs: [50, 50, 50] };
     if (this.ctraits.has('taktikfuchs')) { this.mo += K08.FOX_MASTERY; this.md += K08.FOX_MASTERY; this.mfc += K08.FOX_MASTERY; }
