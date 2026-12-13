@@ -145,4 +145,14 @@ export const TRAIT_FX = {
    * positive Fan-Wirkung von Presseterminen und Trikotverkauf × (1 + MEDIA) (0–0,5). Kehrseite (Tribüne → Presse) mit 12b
    */
   medienliebling: { FANS: 0.3, SHOP: 0.04, MEDIA: 0.25 },
+  /** Diva: Starallüren – erwartet beim Vertrag PAY mehr Gehalt (0–0,25); Rampenlicht in der Engine `K08.TB_DIVA` */
+  diva: { PAY: 0.1 },
+  /** Stiller Arbeiter: Formausschlag nach Spielen × FORM_SWING (0,4–1) */
+  stillerArbeiter: { FORM_SWING: 0.6 },
+  /** Leader als Kapitän: + TALK auf den Erfolg der Mannschaftsbesprechung (bisher im Code) */
+  leader: { TALK: 2 },
+  /** Motivator im Trainerteam: + TALK auf den Erfolg der Mannschaftsbesprechung (bisher im Code) */
+  motivator: { TALK: 4 },
+  /** Tüftler (Kennung taktikfuchs): + SLOTS Plätze für Coaching-Regeln, + LEARN Taktik-Lerntempo (bisher im Code) */
+  taktikfuchs: { SLOTS: 1, LEARN: 0.008 },
 };

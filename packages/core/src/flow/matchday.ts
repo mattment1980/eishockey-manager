@@ -10,7 +10,7 @@ import { playYouthRounds, finishYouthSeason } from '../academy/index.ts';
 import { youthPoachTick } from '../academy/index.ts';
 import type { World, Club, Player, Competition, Fixture, StatLine, Matchplan, News } from '@ehm/schema';
 import { addNews, myNews } from '../base/index.ts';
-import { isHuman, humanClubIds } from '../base/index.ts';
+import { isHuman, humanClubIds, p12On } from '../base/index.ts';
 import { gradeMatch, gradesBySide } from '../media/index.ts';
 import { runMagazines, finishMagazines } from '../media/index.ts';
 import { runFeeds } from '../media/index.ts';
@@ -25,7 +25,7 @@ import { marketDay } from '../club/index.ts';
 import { reviewLicences } from '../season/index.ts';
 import { coachingCapacity, defaultRules } from '../lineup/index.ts';
 import { updateAfterGames, unitChemistry, teamClimate, captainOf } from '../lineup/index.ts';
-import { toDisplay, overall } from '../base/index.ts';
+import { overall } from '../base/index.ts';
 import { partyNights, recoverFitness, updateCondition } from '../training/index.ts';
 import { updateFamiliarity } from '../lineup/index.ts';
 import { developMonths } from '../training/index.ts';
@@ -137,10 +137,13 @@ export function matchInputFor(world: World, fixture: Fixture, homeEdge?: number)
     plan = sanitizePlan(plan, byId);
     const staff = world.staff.filter((s) => contractedTo(s, c.id));
     const head = staff.find((s) => s.role === 'headCoach');
-    const penaltyFactor = (head ? 1.08 - (toDisplay(head.ratings.discipline) - 5) * 0.016 : 1) * (staff.some((s) => s.traits.some((t) => t.id === 'disziplinfanatiker')) ? 0.88 : 1);
     return {
       clubId: c.id, name: c.name, shortName: c.shortName, plan, players,
-      coach: { ...coachingCapacity(world, c.id), penaltyFactor, traits: head ? head.traits.filter((t) => t.strength >= 50).map((t) => t.id) : [] },
+      coach: {
+        ...coachingCapacity(world, c.id), traits: head ? head.traits.filter((t) => t.strength >= 50).map((t) => t.id) : [],
+        // P-12: Züge der Co-Trainer (Disziplinfanatiker wirkt halb); Schalter aus = wie vorher ohne
+        ...(p12On() ? { assistantTraits: staff.filter((s) => s.role === 'assistantCoach').flatMap((s) => s.traits.filter((t) => t.strength >= 50).map((t) => t.id)) } : {}),
+      },
       chemistry: { lines: plan.forwardLines.map((l) => unitChemistry(world, l, byId)), pairs: plan.defensePairs.map((l) => unitChemistry(world, l, byId)) },
       climate: teamClimate(world, c.id),
       captainId: captainOf(world, c)?.id,

@@ -8,7 +8,7 @@ import { COND, FORM_EXP } from '../config/condition.ts';
 import { expectedGame, lineupDefense } from './expectation.ts';
 import { hasTrait, teamStrength } from '../lineup/index.ts';
 import { TRAIT_FX } from '../config/traits.ts';
-import { addDays, fixturesOfClub } from '../base/index.ts';
+import { addDays, fixturesOfClub, p12On } from '../base/index.ts';
 import { INJ } from '../config/injuries.ts';
 import { isDefensePos, playClubId, playerIndex } from '../base/index.ts';
 
@@ -137,7 +137,8 @@ export function updateCondition(world: World, games: { fixture: Fixture; result:
       const noise = (hash01(`${g.fixtureId}:${p.id}:form`) - 0.5) * 6 * steady;
       const perf = performanceVsExpectation(p, g.stats, g.won, g.gap, g.teamStr, g.oppDef) * 4 * (0.6 + steady * 0.4);
       const f0 = p.condition.form;
-      const swing = hasTrait(p, 'trainingsweltmeister') ? TRAIT_FX.trainingsweltmeister.FORM_SWING : 1; // P-12: schwankt am Spieltag
+      // P-12: Trainingsweltmeister schwankt am Spieltag stärker, der Stille Arbeiter weniger
+      const swing = (hasTrait(p, 'trainingsweltmeister') ? TRAIT_FX.trainingsweltmeister.FORM_SWING : 1) * (p12On() && hasTrait(p, 'stillerArbeiter') ? TRAIT_FX.stillerArbeiter.FORM_SWING : 1);
       const form = clamp(f0 + (50 - f0) * COND.FORM_REVERT + (perf + noise) * swing, 10, 90);
       return { ...p, condition: { ...p.condition, fitness: Math.round(fitness * 10) / 10, form: Math.round(form * 10) / 10 } };
     }),

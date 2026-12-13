@@ -5,7 +5,7 @@ import { clubOf, contractedTo } from '../base/index.ts';
 import { lockerMarket } from '../base/index.ts';
 import { daysBetween, hash01 } from '../base/index.ts';
 
-import { homeNation, leagueOfClub, payFactorOf } from '../base/index.ts';
+import { homeNation, leagueOfClub, p12On, payFactorOf } from '../base/index.ts';
 import { overall, toDisplay } from '../base/index.ts';
 import { aboveLeagueCap } from '../training/index.ts';
 import type { Club, Contract, Perks, Player, Terms, World } from '@ehm/schema';
@@ -303,7 +303,8 @@ export function homegrownDiscount(world: World, p: Player, clubId: string): numb
 /** Nutzenwert eines Angebots aus Sicht des Spielers (0 ≈ fair, > 0 attraktiv). */
 export function offerUtility(world: World, p: Player, clubId: string, terms: Terms, forSeason: number): number {
   const pr = preferences(world, p);
-  const exp = marketSalary(world, p);
+  // P-12 Diva: Starallüren – erwartet mehr Gehalt
+  const exp = marketSalary(world, p) * (p12On() && hasTrait(p, 'diva') ? 1 + TRAIT_FX.diva.PAY : 1);
   const age = marketAge(p.birthDate, world.date);
   const expPoints = p.position === 'G' ? 0 : Math.max(0, (toDisplay(overall(p)) - UTILITY.BONUS_POINTS_FROM) * UTILITY.BONUS_POINTS_PER);
   const bonusValue = terms.bonus.perPoint * expPoints * UTILITY.BONUS_PER_POINT_RISK + terms.bonus.playoffs * UTILITY.BONUS_PLAYOFF_RISK + successBonusValue(world, clubId, terms.bonus);

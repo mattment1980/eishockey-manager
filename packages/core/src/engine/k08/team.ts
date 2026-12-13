@@ -112,6 +112,8 @@ export class TK {
   /** P-22 T-5: zuletzt erreichte Stufe „Risiko“ (Tore Rückstand) und „Zurückschalten“ (Tore über der Grenze) – für den Ticker */
   trailStage = 0; relaxStage = 0;
   ctraits: Set<string>;
+  /** Züge der Co-Trainer (P-12: Disziplinfanatiker wirkt als Co halb) */
+  atraits: Set<string>;
   chem: { lines: number[]; pairs: number[] };
   curF = 0; curD = 0; shiftEndF = -1; shiftEndD = -1;
   adjusted: string | null = null; shutdown = false; foxPer = 0;
@@ -169,6 +171,7 @@ export class TK {
     this.mfc = fam['forecheck:' + this.tac.forecheck] ?? K08.FAM_DEFAULT;
     this.strength = input.strength ?? toDisplay1(teamStrength(plan, by));
     this.ctraits = new Set(input.coach?.traits ?? []);
+    this.atraits = new Set(input.coach?.assistantTraits ?? []);
     this.chem = input.chemistry ?? { lines: [50, 50, 50, 50], pairs: [50, 50, 50] };
     if (this.ctraits.has('taktikfuchs')) { this.mo += K08.FOX_MASTERY; this.md += K08.FOX_MASTERY; this.mfc += K08.FOX_MASTERY; }
     this.special = { ...plan.specialTeams };

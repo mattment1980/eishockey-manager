@@ -28,7 +28,7 @@ export function mmGrund(a: SK, d: SK): string {
   return best;
 }
 export function clutch(p: SK): number {
-  return (p.traits.has('bigGame') ? 10 : 0) + (p.traits.has('leader') ? 6 : 0) - (p.traits.has('nervenbuendel') ? 10 : 0);
+  return (p.traits.has('bigGame') ? K08.CLUTCH_BIG : 0) + (p.traits.has('leader') ? K08.CLUTCH_LEADER : 0) - (p.traits.has('nervenbuendel') ? K08.CLUTCH_NERV : 0);
 }
 
 export function maxBy<T>(xs: T[], f: (x: T) => number): T {

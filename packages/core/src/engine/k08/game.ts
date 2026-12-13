@@ -211,7 +211,7 @@ export class Game {
       // P-12 Provokateur: der Gegner lässt sich reizen (Hitzköpfe und Psychos besonders); er selbst fliegt gelegentlich mit
       * (victim?.traits.has('provokateur') ? K08.PROVO * (p.traits.has('hitzkopf') || psycho ? K08.PROVO_HOT : 1) : 1)
       * (p.traits.has('provokateur') ? K08.PROVO_SELF : 1)
-      * (T.ctraits.has('disziplinfanatiker') ? K08.DISZ_COACH : 1);
+      * (T.ctraits.has('disziplinfanatiker') ? K08.DISZ_COACH : T.atraits.has('disziplinfanatiker') ? 1 - (1 - K08.DISZ_COACH) * K08.DISZ_ASSIST : 1);
     const tac = T.tac.physicality;
     const hard = K08.PEN_TACTIC[tac];
     const sh = (this.box[side].length ? K08.PEN_SH : 1) * (side === 1 ? K08.PEN_AWAY : 1);

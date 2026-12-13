@@ -42,7 +42,7 @@ export function learningRate(world: World, clubId: string): number {
   const fox = staff.some((s) => s.traits.some((t) => t.id === 'taktikfuchs' && t.strength >= 50));
   // P-12 Musterschüler im Kader lernen neue Systeme schnell und ziehen das Team mit
   const pupils = world.players.filter((p) => playsFor(p, clubId) && p.traits.some((t) => t.id === 'musterschueler' && t.strength >= 50)).length;
-  return 0.015 + tactics * 0.001 + (fox ? 0.008 : 0) + pupils * TRAIT_FX.musterschueler.LEARN;
+  return 0.015 + tactics * 0.001 + (fox ? TRAIT_FX.taktikfuchs.LEARN : 0) + pupils * TRAIT_FX.musterschueler.LEARN;
 }
 
 /** Eingespieltheit nach einem Spiel (gespielt = genutzte Systeme wachsen, der Rest verblasst leicht) */

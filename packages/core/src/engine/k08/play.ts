@@ -5,12 +5,13 @@
 import {
   K08, K08_COVER, K08_DZ_SC, K08_DZ_W, K08_PK_SC, K08_PP_TAC, K08_SCENES, K08_SHOT_W, K08_TACTIC,
 } from '../../config/k08.ts';
-import type { Side } from '../../base/index.ts';
+import { p12On, type Side } from '../../base/index.ts';
 import type { Game } from './game.ts';
 import { ausgang, mmGrund, rd, type Ctx } from './util.ts';
 import { pickRole, w, wg, type SK, type TK } from './team.ts';
 import { tankShot } from './tank.ts';
 import { COMMENTARY } from '../../config/commentary.ts';
+import { C } from '../../config/engine.ts';
 
 const PASS_SCENES = new Set(['slotpass', 'quer', 'linie']);
 
@@ -24,13 +25,15 @@ function traitBonus(p: SK, sc: string, T: TK, game: Game, side: Side): number {
   const late = game.clock > K08.CLOCK - 1200, close = Math.abs(game.g[0] - game.g[1]) <= 1;
   if (t.has('schoenwetter') && d > 0) b -= K08.TB_SCHOEN;
   if ((late && close) || game.playoff) {
-    const nerv = K08.TB_NERV * (T.ctraits.has('alterHaudegen') ? 0.5 : 1);
+    const nerv = K08.TB_NERV * (T.ctraits.has('alterHaudegen') ? K08.HAUDEGEN : 1);
     if (t.has('bigGame')) b += K08.TB_BIG;
     if (t.has('nervenbuendel')) b -= nerv;
   }
   if (t.has('heimstark') && side === 0) b += K08.TB_HEIM;
+  // P-12 Diva im Rampenlicht: zu Hause vor überdurchschnittlicher Kulisse (Heimvorteil über dem Standard)
+  if (t.has('diva') && p12On() && side === 0 && (game.input.homeEdge ?? C.HOME) > C.HOME) b += K08.TB_DIVA;
   // P-12 Freigeist: kreativ in Kreisen, Querpass und Pass in den Slot – in den übrigen Szenen etwas unberechenbar
-  if (t.has('freigeist')) b += sc === 'kreisen' || sc === 'quer' || sc === 'slotpass' ? K08.TB_FREI : -K08.TB_FREI_RISK;
+  if (t.has('freigeist') && p12On()) b += sc === 'kreisen' || sc === 'quer' || sc === 'slotpass' ? K08.TB_FREI : -K08.TB_FREI_RISK;
   return b;
 }
 

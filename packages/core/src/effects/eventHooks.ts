@@ -6,6 +6,7 @@
 import type { TraitId } from '@ehm/schema';
 import type { EventCtx, Outcome, Effect } from './events.ts';
 import { hasTrait } from '../lineup/index.ts';
+import { TRAIT_FX } from '../config/traits.ts';
 import { toDisplay } from '../base/index.ts';
 import { contractedTo } from '../base/index.ts';
 
@@ -19,7 +20,7 @@ const captain = (ctx: EventCtx) => ctx.roster.find((p) => p.id === ctx.club.matc
 export const HOOKS: Record<string, (ctx: EventCtx) => Outcome> = {
   /** Mannschaftsbesprechung: Erfolg hängt von Trainer-Motivation, Motivator, Leader-Kapitän, Krise und Ton ab */
   besprechung: (ctx) => {
-    const mot = motivation(ctx) + (staffTrait(ctx, 'motivator') ? 4 : 0) + (captain(ctx) && hasTrait(captain(ctx)!, 'leader') ? 2 : 0);
+    const mot = motivation(ctx) + (staffTrait(ctx, 'motivator') ? TRAIT_FX.motivator.TALK : 0) + (captain(ctx) && hasTrait(captain(ctx)!, 'leader') ? TRAIT_FX.leader.TALK : 0);
     const avgMorale = ctx.roster.reduce((s, p) => s + p.condition.morale, 0) / Math.max(1, ctx.roster.length);
     const crisis = ctx.losingStreak >= 3 || avgMorale < 45;
     const demanding = ctx.option === 'fordernd';

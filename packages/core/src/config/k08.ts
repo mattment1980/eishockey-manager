@@ -189,6 +189,14 @@ export const K08 = {
   EISKALT: 0, EISKALT_SECS: 120,
   /** P-12 Freigeist (a4b, Matthias 13.12.2026): Wertpunkte in kreativen Szenen (Kreisen, Querpass, Slotpass; Ziel 8), Abzug in den übrigen Szenen (Scheibenverluste; Ziel 3). Startwert 0. Spannen 0–15 / 0–8 */
   TB_FREI: 0, TB_FREI_RISK: 0,
+  /** P-12 Diva (a4b, Matthias 13.12.2026): Wertpunkte zu Hause, wenn der Heimvorteil aus der Kulisse über dem Standard `C.HOME` liegt (Rampenlicht; Ziel 6). Startwert 0. Spanne 0–12 */
+  TB_DIVA: 0,
+  /** Disziplinfanatiker als Co-Trainer: Anteil der Wirkung des Cheftrainers (P-12 a4b, Ziel 0,5). Startwert 0. Spanne 0–1 */
+  DISZ_ASSIST: 0,
+  /** Verlängerung und Penaltyschießen: Wertpunkte Big Game / Leader, Abzug Nervenbündel (bisher im Code von `clutch`) */
+  CLUTCH_BIG: 10, CLUTCH_LEADER: 6, CLUTCH_NERV: 10,
+  /** Alter Haudegen (Trainer): Faktor auf den Nervenbündel-Malus (bisher 0,5 im Code; P-12 vergibt den Zug erstmals). Spanne 0–1 */
+  HAUDEGEN: 0.5,
   /** Doppelte kleine Strafe bei hohem Stock, große Strafe bei Check gegen die Bande */
   P_2P2: 0.25, P_MAJOR_BOARD: 0.1,
   /** Startpunkte des Angriffs bei verzögerter Strafe */
