@@ -1,0 +1,42 @@
+# P-12 b3b – Eventkatalog (gemeinsam mit Matthias)
+
+Stand 13.12.2026, wird Gruppe für Gruppe ergänzt. Mechanik: `docs/p12-bauanleitung.md` b3a (R26). Kürzel: **K** Kabine, **F** Führung, **N** neutral · **H** mit Handlung, **S** still · Richtung gut/schlecht/offen.
+
+## Regeln für alle Einträge
+
+- **Abwechslungsreiche Texte (Matthias 13.12.2026):** je Anlass 3–5 Fassungen, je Ausgang 2–3; Wahl per deterministischem Wurf, Fassungen dürfen an Bedingungen hängen (Ort, Auslöser, Tonlage, beteiligte Charaktere). Vokabular: Textliste mit Zufallswahl (b3a).
+- **Gezogen oder ausgelöst:** gezogene Anlässe kommen über die Raten der Lage; ausgelöste hängen an einem Ereignis (Wechsel, Geburtstag …) – Ergänzung zu b3a.
+- Jede Antwort hat eine **Neigung** in Grundeigenschaften (Wahl von KI und Co-Trainer). Werkzeuge, die der Manager woanders hat (z. B. Aufstellung), sind keine Antwort – ein Ort je Thema.
+- Bildstellen je Event notieren (für 12c, c1).
+
+## Gruppe 1 – Kabine und Beziehungen
+
+Liste freigegeben (Matthias 13.12.2026):
+
+| Nr. | Anlass | Art | Bedingung / Beteiligte |
+|---|---|---|---|
+| 1 | Streit in der Kabine (vorhanden, umgebaut) | K, H, schlecht | Paar mit Abneigung, gewichtet nach Tiefe |
+| 2 | Handgreiflichkeit | K, H, schlecht, Vorrang | Paar in Feindschaft; kann durchsickern |
+| 3 | Lagerbildung | K, H, schlecht | zwei Freundeskreise mit Abneigung zueinander |
+| 4 | Außenseiter | K, S, schlecht | Spieler ohne Freund im Kader |
+| 5 | Sticheleien | K, S, schlecht | Paar mit Abneigung, klein |
+| 6 | Schuldzuweisung | K, H, schlecht | nach Niederlagenserie, Spieler mit hohem Ego gegen Mitspieler |
+| 7 | Freundschaft entsteht | K, S, gut | Paar knapp unter „versteht sich gut“ |
+| 8 | Mentor kümmert sich | K, S, gut | Mentor + junger Spieler |
+| 9 | Kabinenfest | K, S, gut | gute Kabine, Integrationsfigur organisiert |
+| 10 | Versöhnung | K, S/H, gut | Integrationsfigur vermittelt zwischen Verfeindeten |
+| 11 | Beste Freunde | ausgelöst, S | wenn zwei beste Freunde werden (Meldung, Feed) |
+| 12 | Abschied des besten Freundes | ausgelöst, S | bester Freund verlässt den Verein (R17) |
+
+### 1 Streit in der Kabine – freigegeben
+
+Paar mit Abneigung (gewichtet nach Tiefe). Weiß der Trainer nichts, läuft der Anlass still mit Ausgang „Laufen lassen“. Bild vorhanden: `zufall-streit`. „In verschiedene Reihen stecken“ entfällt als Antwort (Werkzeug der Aufstellung); steht das Paar in derselben Reihe, erwähnt es der Text.
+
+| Antwort | gelingt eher, wenn … | Upside | Downside | Neigung |
+|---|---|---|---|---|
+| Kapitän schlichten lassen | Kapitän zu beiden gute Beziehung, verträglich (Leader hilft) | Paar rückt zusammen, Kapitän gewinnt | scheitert: Paar schlechter, Kapitän verliert bei einem | Verträglichkeit, wenig Führungswille |
+| Aussprache mit dem Trainer | Trainer zu beiden gute Beziehung, beide verträglich | Paar deutlich besser | einer fühlt sich ungerecht behandelt: Beziehung zum Trainer sinkt | Geselligkeit, Verträglichkeit |
+| Beide bestrafen | sicher | Streit sofort beendet, Disziplin; Pflichtbewusste nehmen es hin | Beziehung beider zum Trainer sinkt (hohes Ego stärker), Paar bleibt schlecht | Führungswille, wenig Verträglichkeit |
+| Laufen lassen | beide viel Selbstbeherrschung | kostet nichts, erledigt sich manchmal | schwelt: Beziehung sinkt deutlich, nächster Anlass wahrscheinlicher | wenig Führungswille |
+
+Textbeispiele: „{subject} und {subject2} sind im Training aneinandergeraten – ein hartes Foul, ein Wort zu viel.“ · „Im Mannschaftsbus fliegen die Fetzen: {subject} und {subject2} streiten über die Musik, und es geht längst nicht mehr um Musik.“ · „{subject} hat {subject2} in der Kabine vor allen angeblafft. Seitdem herrscht Funkstille.“
