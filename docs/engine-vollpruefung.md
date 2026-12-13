@@ -159,6 +159,25 @@ Zuordnung (Summe 539): Phase 2 **213** · Phase 3 **7** · Phase 4 **50** · Pha
 
 ---
 
+## Phase 2 – Stellschrauben der Spielmechanik (Zwischenstand nach Block 1)
+
+**Rechenumfang Block 1:** Laptop 13.12.2026 17:45–20:42, 1.924 Varianten (143 Stellschrauben: je fein ±10 %, grob ±25 %, Extremleiter ×2/5/10/100, ÷2/5/10/100, 0, −Wert; Schalter; Heimvorteil-Kurve; Auto-Aufstellung), 4,1 Mio. Spiele. Szenario: Liga 1, Spieltag 39, Zustand gestreut, alle Paarungen aus 4 Welten, gepaart gegen eine Basis mit 20.000 Spielen (Favorit +1: 68,4 %, +2: 82,4 %, Heimsieg bei gleicher Stärke 56,0 %, Tore 6,61). Daten: `phase-2/block1.jsonl.gz`, Einstufung `phase-2/block1-einstufung.json`. Block 2 (Tabelleneinträge) und Block 3 (Wechselwirkungen, Bestätigung, Gegenprobe) folgen; alles hier ist vorläufig bis zur Bestätigung in Block 3.
+
+**Zwischenergebnis:**
+
+1. **Die Stärkewirkung ist robust.** Keine einzelne Stellschraube verschiebt die Siegchance des Favoriten (+1 Punkt) im Einstellbereich ±25 % um mehr als etwa 3 Punkte; die größte Spannweite hat `K08.K_G` (Torhüter gegen Schütze): −2,0 / +1,3 Punkte. Die Duellschärfe `K08.K` liegt bei −1,2 / +0,1. 90 % Siegchance für den Favoriten (+1) erreicht keine Stellschraube, auch nicht bei ×100.
+2. **Das Torniveau hängt an wenigen Werten.** Spannweite der Tore bei ±25 %: `K08.THR` +2,2 / −1,5, `K08.TSCALE` +2,3 / −1,4, `K08.T_CLEAR` +1,8 / −1,0, `K08.MISS` ±1,0, `K08.SHOT_BASE` ±0,9, `K08.BIG_MULT` ±0,6, `K08.SHOT_DANGER` ±0,6, `K08.T_BREAKOUT` ±0,6, `K08.T_BIG` +0,6 / −0,4 (ohne `K08.CLOCK`, die Spieldauer). Bei `THR`, `TSCALE` und `T_CLEAR` ist die Wirkung schief: −25 % hebt den Anteil der Spiele mit 10+ Toren um 20–25 Punkte. **Das sind die Werte, an denen das Torniveau hängt** (heikel).
+3. **Heimvorteil:** linear, je 0,01 Heimvorteil etwa +1 Punkt Heimsiege (0,01 → 52,0 %, 0,04 → 56,4 %, 0,1 → 63,5 %). Die Zuschauerformel begrenzt den Heimvorteil auf höchstens etwa 0,05, also 52–57 % Heimsiege. Größter innerer Hebel: `K08.PEN_AWAY` (−2,3 / +1,5 Punkte).
+4. **Schalter:** `SCENE_CLOCK` aus verdoppelt fast die Tore (11,1) – Grundbaustein, kein Regler; `SHIFTS` aus (keine Schichtwechsel) ändert Siegchance und Tore nicht nachweisbar – wird in Block 3 bestätigt.
+5. **Auto-Aufstellung** `LINEUP.OFF_POSITION_MARGIN`: ab 20 (heute) bis 2.000 identisch, 0–15 nicht nachweisbar anders – schwach.
+6. **Einstufung (vorläufig):** 18 Hebel, 54 normal, 47 schwach, 25 ohne messbare Wirkung im Grundszenario, 2 bricht. Die 25 ohne Wirkung sind überwiegend (a) Verlängerung und Penaltyschießen (`OT_*`, `SO_BASE`, `T_OT`) – mit Siegchance und Torniveau über alle Spiele nicht sichtbar, Block 3 misst sie gezielt in Spielen mit Verlängerung (O-42); (b) nur Statistik (`AST1`, `AST2`, `COUNT_XG`, `PATZER_XG`); (c) nur bei Manager-Wahl (`MU_HOME`, Auszeit `TO_*`); (d) `C.HOME`, das nur greift, wenn kein Heimvorteil übergeben wird.
+7. **Bricht (klein, nur außerhalb jedes sinnvollen Werts):** `K08.QUIET` = 0 teilt durch null (erwartete Gegentore in der Statistik NaN, Ergebnis richtig); `K08.TSCALE` ≤ 0 lässt die Uhr stehen (Spiel endet nie). Sonst in 4,1 Mio. Spielen kein Absturz, kein Hänger, kein Spiel ohne Sieger.
+8. **Deckel:** 35 Stellschrauben laufen in der Leiter in ein Plateau; überwiegend natürliche Sättigung (Wahrscheinlichkeit bei 0 oder 100 %). Die Zuordnung zu festen Grenzen im Code (O-50) folgt im Abschlussbericht.
+
+**Werkzeugfehler (keine Befunde, Nachholen in Block 3):** `K08_COVER` wurde als Zahl statt als Zuordnung geprüft (ungültige Platznummern); Heimvorteil 0 wurde als „nicht gesetzt“ gelesen.
+
+---
+
 ## Befundtabelle (alle Phasen)
 
 | Nr. | Phase | Schwere | Betrifft | Befund mit konkretem Beispiel | Beleg | Vorschlag mit Trade-off | Sicherheit | P-12 |
