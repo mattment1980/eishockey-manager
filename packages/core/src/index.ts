@@ -181,7 +181,7 @@ export { CAMP_SPEC } from './content/events/camp.ts';
 export { GESPRAECHE_SPEC } from './content/events/gespraeche.ts';
 export { TERMINE_SPEC } from './content/events/termine.ts';
 export { ZUFALL_SPEC } from './content/events/zufall.ts';
-export { KABINE_SPEC, ZUEGE_SPEC } from './content/events/kabine.ts';
+export { KABINE_SPEC, ZUEGE_SPEC, LAGE_SPEC, PRIVAT_SPEC } from './content/events/kabine.ts';
 export { COND_FIELDS } from './content/magazine/format.ts';
 export { MAGAZINE_BLOCKS, MAGAZINE_PARTS } from './content/magazine/index.ts';
 export { C as ENGINE_CONSTANTS } from './config/engine.ts';

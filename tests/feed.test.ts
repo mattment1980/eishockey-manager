@@ -86,7 +86,8 @@ describe('Feed im Spiel', () => {
     const perWeek = (fanBase: number) => {
       let n = 0;
       for (let k = 0; k < 20; k++) {
-        const x = { ...w, clubs: w.clubs.map((c) => (c.id === me.id ? { ...c, fanBase, business: { ...c.business, media: 'none' as const }, feed: { posts: [], roster: [], last: core.addDays(w.date, -7 - k) } } : c)) };
+        // ohne Vereinsleben: Anlässe (P-12, auch als Schwall) haben eigene Posts und sind hier nicht gemeint
+        const x = { ...w, clubs: w.clubs.map((c) => (c.id === me.id ? { ...c, fanBase, business: { ...c.business, media: 'none' as const }, events: { ...c.events, log: [] }, feed: { posts: [], roster: [], last: core.addDays(w.date, -7 - k) } } : c)) };
         const date = core.addDays(w.date, -k);
         n += runFeed(x, me.id, date, []).clubs.find((c) => c.id === me.id)!.feed.posts.length;
       }

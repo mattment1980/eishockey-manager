@@ -26,6 +26,7 @@ export function check(c: Cond, ctx: EventCtx): boolean {
   }
   if (c.losingStreakAtLeast !== undefined && !(ctx.losingStreak >= c.losingStreakAtLeast)) return false;
   if (c.fansBelow !== undefined && !(ctx.club.mood.fans < c.fansBelow)) return false;
+  if (c.fansAbove !== undefined && !(ctx.club.mood.fans > c.fansAbove)) return false;
   if (c.avgMoraleBelow !== undefined && !(avgMorale(ctx) < c.avgMoraleBelow)) return false;
   if (c.avgMoraleAbove !== undefined && !(avgMorale(ctx) > c.avgMoraleAbove)) return false;
   if (c.someoneMoraleBelow !== undefined && !ctx.roster.some((p) => p.condition.morale < c.someoneMoraleBelow!)) return false;

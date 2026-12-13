@@ -1,4 +1,4 @@
-import { r1 } from '../base/index.ts';
+import { r1, p12On } from '../base/index.ts';
 import type { World, Club, Player, TraitId, EventLog, PsycheKey } from '@ehm/schema';
 import { fixturesOfClub } from '../base/index.ts';
 import { bookExpense, moneyScale, type LedgerCategory } from '../base/index.ts';
@@ -437,7 +437,7 @@ function relationEffect(rel: Record<string, number>, e: Extract<Effect, { kind: 
 
 /** Ergebnis protokollieren; P-12 b3a: mit Antwort, Beteiligten und ob als Popup gezeigt (Gedächtnis der Anlässe) */
 export function logEvent(world: World, clubId: string, entry: EventLog, doneId: string, extra: { option?: string; subjects?: string[]; popup?: boolean; quiet?: boolean; news?: boolean } = {}): World {
-  const w = updateClub(world, clubId, (c) => ({ ...c, events: { ...c.events, log: extra.quiet ? c.events.log : [entry, ...c.events.log].slice(0, 40), done: [...c.events.done, { id: doneId, date: entry.date, ...(extra.option && { option: extra.option }), ...(extra.subjects && { subjects: extra.subjects }), ...(extra.popup && { popup: true }) }].slice(-60) } }));
+  const w = updateClub(world, clubId, (c) => ({ ...c, events: { ...c.events, log: extra.quiet ? c.events.log : [entry, ...c.events.log].slice(0, 40), done: [...c.events.done, { id: doneId, date: entry.date, ...(extra.option && { option: extra.option }), ...(extra.subjects && { subjects: extra.subjects }), ...(extra.popup && { popup: true }) }].slice(p12On() ? -200 : -60) } }));
   // Nachrichten nur für den Verein des Managers; KI-Vereine führen ihr Vereinsleben still
   return isHuman(clubOf(w, clubId)!) && !extra.quiet && extra.news !== false ? addNews(w, myNews(entry.date, `${entry.title}: ${entry.text}`, 'event')) : w;
 }

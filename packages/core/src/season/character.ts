@@ -4,7 +4,7 @@
  */
 import type { Player, Psyche, Staff, World } from '@ehm/schema';
 import { PSYCHE, PSYCHE_SHIFT as S } from '../config/psyche.ts';
-import { ageOn, clamp, hash01, p12On, playClubId, squadOf, staffOfClub } from '../base/index.ts';
+import { ageOn, clamp, daysBetween, hash01, p12On, playClubId, staffOfClub } from '../base/index.ts';
 import { deriveTraits, newImport } from '../people/index.ts';
 import { hasTrait } from '../lineup/index.ts';
 import { yearsAtClub } from '../market/index.ts';
@@ -32,7 +32,8 @@ function experiences(world: World, p: Player, champions: Set<string>, maxGp: Map
   const young = ageOn(p.birthDate, world.date) <= S.YOUNG_UNTIL;
   const club = world.clubs.find((c) => c.id === clubId);
   if (club?.matchplan?.captain === p.id) out.push(S.CAPTAIN);
-  if (young && squadOf(world, clubId).some((m) => m.id !== p.id && hasTrait(m, 'mentor'))) out.push(S.MENTOR);
+  // b3b Nr. 8: zählt nur, wenn sich der Mentor wirklich gekümmert hat (Anlass „Mentor kümmert sich“ in dieser Saison)
+  if (young && club?.events.done.some((d) => d.id === 'kabineMentor' && d.subjects?.[1] === p.id && daysBetween(d.date, world.date) < 365)) out.push(S.MENTOR);
   if (young && staffOfClub(world, clubId).some((s) => (s.role === 'headCoach' || s.role === 'assistantCoach')
     && s.traits.some((t) => (t.id === 'spielerversteher' || t.id === 'ausbilder') && t.strength >= 50))) out.push(S.COACH);
   const line = p.career.find((c) => c.season === world.season);

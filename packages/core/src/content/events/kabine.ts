@@ -690,3 +690,303 @@ export const ZUEGE_SPEC: RandomSpec[] = [
     outcomes: [{ text: 'Der neue Trainer setzt auf alle – die Bank schöpft Hoffnung, manche Stars sind skeptisch.', tone: 'mixed', effects: [{ kind: 'morale', target: 'team', amount: 2 }] }],
   },
 ];
+
+// ---------------------------------------------------------------- Gruppe 3: Lagebild (Rückweg im Kreis, R18/R23) und Wechselwunsch
+
+export const LAGE_SPEC: RandomSpec[] = [
+  // G3-1 Vorstand macht Druck
+  {
+    id: 'lageVorstandDruck', category: 'fans', weight: 3, cooldown: 6, only: 'p12', source: 'lead', direction: 'bad', priority: 3, public: true,
+    when: { boardBelow: 35 },
+    title: 'Der Vorstand macht Druck',
+    text: { pick: [
+      { if: { envAbove: 1.05 }, text: 'Der Vorstand gibt der Zeitung ein Interview: „Wir erwarten eine Reaktion. Sofort.“' },
+      'Der Vorstand bittet zum Gespräch. Die Stimmung ist frostig.',
+    ] },
+    options: [
+      { id: 'ziele', label: 'Öffentlich Ziele bekräftigen', hint: 'beruhigt – verfehlst du die nächsten Spiele, doppelt teuer', lean: { dominance: 1, ambition: 1 }, outcomes: [
+        { if: { pledge: 'kept' }, text: 'Wort gehalten: Die Mannschaft hat geliefert. Der Vorstand ist zufrieden.', tone: 'good', effects: [{ kind: 'board', amount: 4 }] },
+        { if: { pledge: 'broken' }, text: 'Wortbruch: Die angekündigte Wende ist ausgeblieben.', tone: 'bad', effects: [{ kind: 'board', amount: -8 }, { kind: 'fans', amount: -3 }] },
+        { text: 'Der Trainer kündigt die Wende an: drei Siege aus den nächsten Spielen.', tone: 'mixed', effects: [{ kind: 'board', amount: 3 }, { kind: 'fans', amount: 2 }, { kind: 'pledge', pledge: 'wins', target: 3, days: 21 }] },
+      ] },
+      { id: 'pflicht', label: 'Mannschaft in die Pflicht nehmen', hint: 'Trotz bei intakter Kabine – sonst fühlen sie sich verraten', lean: { dominance: 1, agreeableness: -1 }, outcomes: [
+        { if: { cabinAbove: 0 }, text: 'Die Mannschaft reagiert mit Trotz: Jetzt erst recht.', tone: 'good', effects: [{ kind: 'morale', target: 'team', amount: 3 }] },
+        { text: 'Die Spieler fühlen sich öffentlich vorgeführt.', tone: 'bad', effects: [{ kind: 'morale', target: 'team', amount: -2, react: { key: 'composure', k: -1 } }, { kind: 'relation', between: 'team', amount: -1 }] },
+      ] },
+      { id: 'ruhe', label: 'Ruhe bewahren, intern reden', hint: 'wirkt bei geduldigem Vorstand', lean: { agreeableness: 1, composure: 1 }, outcomes: [
+        { if: { boardAbove: 25, envAbove: 0 }, text: 'Ein ruhiges Gespräch – der Vorstand gibt noch etwas Zeit.', tone: 'mixed', effects: [{ kind: 'board', amount: 2 }] },
+        { text: 'Der Vorstand ist nicht beruhigt. Die Presse spekuliert.', tone: 'bad', effects: [{ kind: 'board', amount: -2 }, { kind: 'leak' }] },
+      ] },
+      { id: 'budget', label: 'Zusatzbudget beantragen', hint: 'Geld für Verstärkung – Zusage bis Transferschluss', lean: { ambition: 1 }, outcomes: [
+        { if: { pledge: 'kept' }, text: 'Die Verstärkung ist da. Der Vorstand sieht Handlungswillen.', tone: 'good', effects: [{ kind: 'board', amount: 3 }] },
+        { if: { pledge: 'broken' }, text: 'Das Zusatzgeld liegt ungenutzt herum. Der Vorstand ist verärgert.', tone: 'bad', effects: [{ kind: 'board', amount: -6 }] },
+        { text: 'Der Vorstand bewilligt etwas mehr Gehaltsrahmen – für eine Verstärkung in den nächsten Wochen.', tone: 'mixed', effects: [{ kind: 'budget', pct: 0.04 }, { kind: 'pledge', pledge: 'signing', target: 1, days: 42 }] },
+      ] },
+    ],
+    fallback: 'ruhe',
+  },
+  // G3-2 Pressekampagne
+  {
+    id: 'lagePresse', category: 'fans', weight: 3, cooldown: 4, only: 'p12', source: 'lead', direction: 'bad', display: 'noteFeed', public: true,
+    when: { leadBelow: -10, losingStreakAtLeast: 2 },
+    title: 'Pressekampagne', text: 'Presse', options: [], fallback: '',
+    outcomes: [
+      { subject: { psyche: { key: 'composure', high: false }, by: { weighted: 'presse' } }, if: { roll: 'presseZiel', below: 0.6 }, text: { pick: ['Die Lokalzeitung schießt sich auf {subject} ein: „Ein Totalausfall.“', 'Schlagzeile: „Wofür bekommt {subject} eigentlich sein Geld?“'] }, tone: 'bad', effects: [{ kind: 'morale', target: 'subject', amount: -6, react: { key: 'composure', k: -1 } }] },
+      { text: { pick: ['Die Zeitung stellt den Trainer infrage: „Erreicht er die Mannschaft noch?“', 'Kommentar im Sportteil: „So wird das nichts mehr.“'] }, tone: 'bad', effects: [{ kind: 'board', amount: -1 }, { kind: 'morale', target: 'team', amount: -1, react: { key: 'composure', k: -1 } }] },
+    ],
+  },
+  // G3-3 Pfiffe in der Halle (ausgelöst: Heimniederlage)
+  {
+    id: 'lagePfiffe', category: 'fans', weight: 1, cooldown: 2, only: 'p12', trigger: 'homeLoss', source: 'lead', direction: 'bad', display: 'noteFeed', public: true,
+    when: { fansBelow: 35 },
+    title: 'Pfiffe', text: 'Pfiffe', options: [], fallback: '',
+    outcomes: [{ text: { pick: ['Pfiffe nach dem Schlusspfiff. Die Spieler gehen mit gesenktem Kopf vom Eis.', 'Die Kurve dreht den Spielern den Rücken zu.'] }, tone: 'bad', effects: [{ kind: 'morale', target: 'team', amount: -3, react: { key: 'composure', k: -1 }, traits: { nervenbuendel: 2 } }, { kind: 'fans', amount: -1 }] }],
+  },
+  // G3-4 Trainer-Gerüchte
+  {
+    id: 'lageGeruechte', category: 'fans', weight: 2, cooldown: 4, only: 'p12', source: 'lead', direction: 'bad', display: 'feed', public: true,
+    when: { boardBelow: 35 },
+    title: 'Trainer-Gerüchte', text: 'Gerüchte', options: [], fallback: '',
+    outcomes: [{ subject: { psyche: { key: 'ego', high: true }, relationToCoach: { below: 0 }, by: { weighted: 'saegen' } }, text: 'Im Netz kursiert: Der Trainer wackelt. {subject} soll sich schon nach einem Nachfolger erkundigt haben.', tone: 'bad', effects: [{ kind: 'relation', between: 'subjectCoach', amount: -6 }, { kind: 'morale', target: 'team', amount: -1, react: { key: 'composure', k: -1 } }] }, { text: 'Im Netz kursiert: Der Trainer wackelt.', tone: 'bad', effects: [{ kind: 'morale', target: 'team', amount: -1, react: { key: 'composure', k: -1 } }] }],
+  },
+  // G3-5 Shitstorm
+  {
+    id: 'lageShitstorm', category: 'fans', weight: 2, cooldown: 4, only: 'p12', source: 'lead', direction: 'bad', display: 'feed', public: true,
+    when: { any: [{ losingStreakAtLeast: 4 }, { fansBelow: 30 }] },
+    title: 'Shitstorm', text: 'Shitstorm', options: [], fallback: '',
+    outcomes: [{ text: { pick: ['Shitstorm auf allen Kanälen. Die Kommentare unter dem Vereinspost sind gnadenlos.', 'Die Fans lassen ihrem Frust im Netz freien Lauf.'] }, tone: 'bad', effects: [{ kind: 'fans', amount: -2 }, { kind: 'board', amount: -1 }, { kind: 'morale', target: 'team', amount: -2, react: { key: 'composure', k: -1 } }] }],
+  },
+  // G3-6 Mäzen will mitreden
+  {
+    id: 'lageMaezenMitreden', category: 'fans', weight: 3, cooldown: 8, only: 'p12', source: 'lead', direction: 'bad', priority: 3, public: true,
+    when: { hasPatron: true, backerBelow: 40 },
+    subjects: [{ anyOf: [{ fanFavorite: true }, { homegrown: true }], orRoster: true, by: { random: 'liebling' } }],
+    title: 'Der Mäzen will mitreden',
+    text: { pick: [
+      'Der Mäzen ruft an: Er will einen großen Namen sehen. „Ich bezahle schließlich mit.“',
+      'Der Mäzen fragt, warum {subject} so wenig spielt. „Der Junge gehört aufs Eis.“',
+      { if: { envAbove: 1 }, text: 'Der Mäzen stellt den Trainer öffentlich infrage.' },
+    ] },
+    options: [
+      { id: 'nachgeben', label: 'Nachgeben', hint: 'Mäzen zufrieden – Autorität leidet', lean: { agreeableness: 1 }, outcomes: [
+        { if: { pledge: 'kept' }, text: 'Der Mäzen ist zufrieden mit der Verstärkung.', tone: 'good', effects: [{ kind: 'backer', amount: 6 }] },
+        { if: { pledge: 'broken' }, text: 'Der versprochene große Name ist nicht gekommen. Der Mäzen ist verstimmt.', tone: 'bad', effects: [{ kind: 'backer', amount: -12 }] },
+        { text: 'Zugesagt: Eine Verstärkung kommt, {subject} bekommt mehr Eiszeit. Der Mäzen legt Geld dazu.', tone: 'mixed', effects: [{ kind: 'backer', amount: 12 }, { kind: 'promise' }, { kind: 'budget', pct: 0.03 }, { kind: 'pledge', pledge: 'signing', target: 1, days: 42 }, { kind: 'relation', between: 'team', amount: -0.5 }] },
+      ] },
+      { id: 'hinhalten', label: 'Hinhalten', hint: 'Zeit gewonnen – er kommt wieder', lean: { composure: 1 }, outcomes: [
+        { if: { recentAnswer: { id: 'lageMaezenMitreden', option: 'hinhalten', weeks: 16 } }, text: 'Schon wieder vertröstet? Der Mäzen ist hörbar verärgert.', tone: 'bad', effects: [{ kind: 'backer', amount: -10 }] },
+        { text: 'Man verspricht, darüber nachzudenken.', tone: 'neutral', effects: [{ kind: 'backer', amount: -2 }] },
+      ] },
+      { id: 'ablehnen', label: 'Klar ablehnen', hint: 'Unabhängigkeit – der Zuschuss ist in Gefahr', lean: { dominance: 1 }, outcomes: [
+        { text: 'Sportliche Entscheidungen trifft der Verein. Die Kabine registriert es, der Mäzen ist beleidigt.', tone: 'mixed', effects: [{ kind: 'backer', amount: -15 }, { kind: 'relation', between: 'team', amount: 0.5 }] },
+      ] },
+      { id: 'vorstand', label: 'Vorstand vermitteln lassen', hint: 'kostet Vertrauen – gelingt bei gutem Vorstand', lean: { agreeableness: 1, sociability: 1 }, outcomes: [
+        { if: { boardAbove: 50 }, text: 'Der Vorstand beruhigt den Mäzen.', tone: 'good', effects: [{ kind: 'backer', amount: 6 }, { kind: 'board', amount: -2 }] },
+        { text: 'Die Vermittlung misslingt – jetzt sind beide verstimmt.', tone: 'bad', effects: [{ kind: 'backer', amount: -5 }, { kind: 'board', amount: -4 }] },
+      ] },
+    ],
+    fallback: 'hinhalten',
+  },
+  // G3-7 Sponsor wird nervös
+  {
+    id: 'lageSponsor', category: 'economy', weight: 2, cooldown: 8, only: 'p12', source: 'lead', direction: 'bad', display: 'note', public: true,
+    when: { sponsorsBelow: 30 },
+    title: 'Sponsor wird nervös', text: 'Sponsor', options: [], fallback: '',
+    outcomes: [{ text: 'Der Hauptsponsor lässt durchblicken, dass er „die Entwicklung genau beobachtet“.', tone: 'bad', effects: [{ kind: 'sponsors', amount: -2 }, { kind: 'board', amount: -1 }] }],
+  },
+  // G3-8 Presse lobt
+  {
+    id: 'lagePresseLob', category: 'fans', weight: 3, cooldown: 3, only: 'p12', source: 'lead', direction: 'good', display: 'feed', public: true,
+    when: { leadAbove: 10, winStreakAtLeast: 2 },
+    title: 'Lob der Presse', text: 'Lob', options: [], fallback: '',
+    outcomes: [
+      { subject: { psyche: { key: 'ambition', high: true }, by: { weighted: 'lob' } }, text: { pick: ['Die Zeitung feiert {subject}: „Der Unterschiedsspieler.“', 'Schlagzeile: „{subject} trägt die Mannschaft.“'] }, tone: 'good', effects: [{ kind: 'morale', target: 'subject', amount: 4, react: { key: 'ambition', k: 1 } }] },
+      { text: 'Die Presse lobt die Arbeit des Trainers.', tone: 'good', effects: [{ kind: 'morale', target: 'team', amount: 1 }] },
+    ],
+  },
+  // G3-9 Vorstand spricht Vertrauen aus
+  {
+    id: 'lageVertrauen', category: 'fans', weight: 2, cooldown: 8, only: 'p12', source: 'lead', direction: 'good', display: 'noteFeed', public: true,
+    when: { boardAbove: 60 },
+    title: 'Rückendeckung', text: 'Vertrauen', options: [], fallback: '',
+    outcomes: [{ text: 'Der Vorstand spricht dem Trainer öffentlich das Vertrauen aus.', tone: 'good', effects: [{ kind: 'morale', target: 'team', amount: 2, react: { key: 'composure', k: -1 } }, { kind: 'relation', between: 'team', amount: 0.3 }] }],
+  },
+  // G3-10 Mäzen spendiert
+  {
+    id: 'lageMaezenSpendiert', category: 'fans', weight: 2, cooldown: 10, only: 'p12', source: 'lead', direction: 'good', priority: 2, public: true,
+    when: { hasPatron: true, backerAbove: 75 },
+    title: 'Der Mäzen spendiert',
+    text: 'Der Mäzen ist bester Laune und will etwas springen lassen. Wofür?',
+    options: [
+      { id: 'praemie', label: 'Siegprämie für die Mannschaft', hint: 'Moralschub – weckt Ansprüche', lean: { sociability: 1 }, outcomes: [
+        { text: 'Siegprämie vom Mäzen. Die Kabine jubelt.', tone: 'good', effects: [{ kind: 'morale', target: 'team', amount: 4 }, { kind: 'backer', amount: 3 }] },
+      ] },
+      { id: 'reise', label: 'Teamreise', hint: 'schweißt zusammen – kostet einen Trainingstag', lean: { agreeableness: 1 }, outcomes: [
+        { if: { cabinAbove: -30 }, text: 'Ein Wochenende in den Bergen. Die Mannschaft kommt enger zurück.', tone: 'good', effects: [{ kind: 'relation', between: 'team', amount: 3 }, { kind: 'planTermin', id: 'teamabend' }, { kind: 'backer', amount: 3 }] },
+        { text: 'Die Teamreise verpufft – die Grüppchen bleiben unter sich.', tone: 'mixed', effects: [{ kind: 'relation', between: 'team', amount: 0.5 }, { kind: 'planTermin', id: 'teamabend' }] },
+      ] },
+      { id: 'etat', label: 'In den Transferetat', hint: 'Geld für Verstärkung – die Mannschaft merkt nichts', lean: { ambition: 1 }, outcomes: [
+        { text: 'Der Gehaltsrahmen wächst. Der Vorstand ist zufrieden.', tone: 'mixed', effects: [{ kind: 'budget', pct: 0.04 }, { kind: 'board', amount: 2 }] },
+      ] },
+      { id: 'konto', label: 'Aufs Konto (Polster)', hint: 'Sicherheit – der Mäzen freut sich weniger', lean: { professionalism: 1 }, outcomes: [
+        { text: 'Das Geld geht aufs Konto. Der Vorstand nickt, der Mäzen hätte lieber etwas gesehen.', tone: 'mixed', effects: [{ kind: 'money', amount: 30000, cat: 'subsidy' }, { kind: 'board', amount: 2 }, { kind: 'backer', amount: -2 }] },
+      ] },
+    ],
+    fallback: 'praemie',
+  },
+  // G3-11 Euphorie in der Stadt
+  {
+    id: 'lageEuphorie', category: 'fans', weight: 2, cooldown: 6, only: 'p12', source: 'lead', direction: 'good', display: 'feed', public: true,
+    when: { leadAbove: 40, envAbove: 1 },
+    title: 'Euphorie', text: 'Euphorie', options: [], fallback: '',
+    outcomes: [{ text: { pick: ['Die Stadt ist im Eishockey-Fieber: Fahnen in den Fenstern, Trikots auf der Straße.', 'Ausverkauft-Gerüchte schon Tage vor dem Spiel – die ganze Stadt redet nur noch über Eishockey.'] }, tone: 'good', effects: [{ kind: 'fans', amount: 3 }, { kind: 'sponsors', amount: 2 }, { kind: 'attendance', pct: 0.05, games: 2 }] }],
+  },
+  // G3-12 Ansprüche (Bremse im Erfolg)
+  {
+    id: 'lageAnsprueche', category: 'team', weight: 3, cooldown: 6, image: 'zufall-eiszeit-wunsch', only: 'p12', source: 'cabin', direction: 'bad',
+    when: { any: [{ leadAbove: 30 }, { winStreakAtLeast: 4 }] },
+    subjects: [{ psyche: { key: 'ego', high: true }, double: ['egoist', 'diva'], by: { weighted: 'anspruch' } }],
+    title: 'Ansprüche',
+    text: { pick: [
+      '{subject} will nach den guten Wochen mehr Geld – „jetzt, nicht im Sommer“.',
+      '{subject} will eine größere Rolle: erste Reihe, erstes Powerplay.',
+      '{subject} spricht für sich und ein paar andere: Wo bleibt die Erfolgsprämie?',
+    ] },
+    options: [
+      { id: 'erfuellen', label: 'Erfüllen', hint: 'zufrieden – andere wollen dasselbe', lean: { agreeableness: 1 }, outcomes: [
+        { text: '{subject} bekommt mehr. Die Bindung wächst – die Begehrlichkeiten auch.', tone: 'mixed', effects: [{ kind: 'raise', target: 'subject', pct: 0.08 }, { kind: 'bond', target: 'subject', amount: 6 }, { kind: 'morale', target: 'others', amount: -0.5, traits: { egoist: 3, diva: 3 } }] },
+      ] },
+      { id: 'sommer', label: 'Auf den Sommer vertrösten', hint: 'Ruhe für jetzt – kommt in der Verlängerung wieder', lean: { composure: 1 }, outcomes: [
+        { if: { coachRelationAtLeast: 10 }, text: '{subject} akzeptiert: Darüber reden wir im Sommer.', tone: 'neutral', effects: [] },
+        { text: '{subject} ist nicht begeistert, wartet aber ab.', tone: 'mixed', effects: [{ kind: 'bond', target: 'subject', amount: -3 }] },
+      ] },
+      { id: 'ablehnen', label: 'Ablehnen: „Erfolg gehört allen“', hint: 'Gerechtigkeit – er rückt deutlich ab', lean: { dominance: 1 }, outcomes: [
+        { text: 'Keine Extrawurst. Die Kabine nickt, {subject} nicht.', tone: 'mixed', effects: [{ kind: 'relation', between: 'team', amount: 0.3 }, { kind: 'bond', target: 'subject', amount: -12 }, { kind: 'relation', between: 'subjectCoach', amount: -8 }] },
+      ] },
+      { id: 'gegenleistung', label: 'Gegenleistung verlangen (Ziel)', hint: 'Anreiz – verfehlt er es, doppelt enttäuscht', lean: { ambition: 1, professionalism: 1 }, outcomes: [
+        { if: { pledge: 'kept' }, text: 'Ziel erreicht: {subject} bekommt, was vereinbart war.', tone: 'good', effects: [{ kind: 'raise', target: 'subject', pct: 0.08 }, { kind: 'bond', target: 'subject', amount: 6 }] },
+        { if: { pledge: 'broken' }, text: 'Ziel verfehlt. {subject} ist doppelt enttäuscht.', tone: 'bad', effects: [{ kind: 'morale', target: 'subject', amount: -8 }, { kind: 'bond', target: 'subject', amount: -6 }] },
+        { text: 'Vereinbart: sechs Tore in den nächsten Wochen, dann gibt es mehr.', tone: 'mixed', effects: [{ kind: 'pledge', pledge: 'goals', target: 6, days: 42 }, { kind: 'morale', target: 'subject', amount: 2 }] },
+      ] },
+    ],
+    fallback: 'sommer',
+  },
+  // G3-13 Selbstzufriedenheit (still)
+  {
+    id: 'lageSelbstzufrieden', category: 'team', weight: 2, cooldown: 4, only: 'p12', source: 'cabin', direction: 'bad', display: 'note',
+    when: { any: [{ leadAbove: 30 }, { winStreakAtLeast: 4 }] },
+    subjects: [{ psyche: { key: 'ambition', high: false }, by: { weighted: 'satt' } }],
+    title: 'Selbstzufriedenheit', text: 'satt', options: [], fallback: '',
+    outcomes: [{ text: 'Der Co-Trainer: „Im Training fehlt die letzte Konsequenz – {subject} lässt es ruhiger angehen.“', tone: 'bad', effects: [{ kind: 'form', target: 'subject', amount: -3 }] }],
+  },
+  // G3-14 Hashtag-Kampagne
+  {
+    id: 'lageHashtagRaus', category: 'fans', weight: 2, cooldown: 6, only: 'p12', source: 'lead', direction: 'bad', display: 'feed', public: true,
+    when: { leadBelow: -40 },
+    title: '#TrainerRaus', text: 'Hashtag', options: [], fallback: '',
+    outcomes: [{ text: '#TrainerRaus trendet in der Region.', tone: 'bad', effects: [{ kind: 'board', amount: -3 }] }],
+  },
+  {
+    id: 'lageHashtagGlaube', category: 'fans', weight: 2, cooldown: 6, only: 'p12', source: 'lead', direction: 'good', display: 'feed', public: true,
+    when: { losingStreakAtLeast: 3, fansAbove: 45 },
+    title: '#WirGlaubenAnEuch', text: 'Hashtag', options: [], fallback: '',
+    outcomes: [{ text: 'Die Fans halten dagegen: #WirGlaubenAnEuch.', tone: 'good', effects: [{ kind: 'morale', target: 'team', amount: 2, react: { key: 'composure', k: -1 } }, { kind: 'fans', amount: 1 }] }],
+  },
+  // G3-15 Video geht viral
+  {
+    id: 'lageViral', category: 'fans', weight: 2, cooldown: 6, only: 'p12', source: 'lead', direction: 'good', display: 'feed', public: true,
+    title: 'Viral', text: 'Viral', options: [], fallback: '',
+    outcomes: [{ text: { pick: ['Das Tor des Wochenendes geht viral – über eine Million Aufrufe.', 'Ein Video aus der Kurve geht um die Welt.', 'Der Kabinentanz nach dem Sieg ist der Hit im Netz.'] }, tone: 'good', effects: [{ kind: 'fans', amount: 2 }, { kind: 'sponsors', amount: 1 }, { kind: 'fanBase', amount: 0.5 }] }],
+  },
+  // G3-16 Falsches Gerücht
+  {
+    id: 'lageGeruecht', category: 'fans', weight: 2, cooldown: 4, only: 'p12', source: 'lead', direction: 'bad', display: 'feed', public: true,
+    subjects: [{ anyOf: [{ overallAbove: 110 }], orRoster: true, double: ['karrierist', 'soeldner'], by: { weighted: 'geruecht' } }],
+    title: 'Gerücht', text: 'Gerücht', options: [], fallback: '',
+    outcomes: [{ text: 'Im Netz: {subject} soll vor einem Wechsel stehen. Nichts dran – aber er ist unruhig.', tone: 'bad', effects: [{ kind: 'bond', target: 'subject', amount: -3 }, { kind: 'morale', target: 'subject', amount: -2 }] }],
+  },
+  // G3-17 Spieler-Fauxpas
+  {
+    id: 'lageFauxpas', category: 'team', weight: 2, cooldown: 5, only: 'p12', source: 'lead', direction: 'bad', priority: 2, display: 'popup', public: true,
+    subjects: [{ psyche: { key: 'selfControl', high: false }, double: ['psycho', 'diva', 'lautsprecher'], by: { weighted: 'fauxpas' } }],
+    title: 'Social-Media-Fauxpas',
+    text: { pick: ['{subject} postet nach der Niederlage einen Seitenhieb gegen die Schiedsrichter.', '{subject} liked einen Post, der den Trainer verspottet.', '{subject} postet ein Partyfoto – am Abend vor dem Spiel.'] },
+    options: [
+      { id: 'loeschen', label: 'Post löschen lassen', hint: 'schnell – er fühlt sich gegängelt', lean: { professionalism: 1 }, outcomes: [
+        { text: 'Der Post ist weg. Die Screenshots nicht ganz.', tone: 'mixed', effects: [{ kind: 'fans', amount: -1 }, { kind: 'relation', between: 'subjectCoach', amount: -4 }] },
+      ] },
+      { id: 'strafe', label: 'Geldstrafe', hint: 'Disziplin – er rückt ab', lean: { dominance: 1 }, outcomes: [
+        { text: 'Geldstrafe. Der Vorstand ist zufrieden, {subject} nicht.', tone: 'mixed', effects: [{ kind: 'money', amount: 2000, cat: 'admin' }, { kind: 'board', amount: 1 }, { kind: 'relation', between: 'subjectCoach', amount: -8 }] },
+      ] },
+      { id: 'aussitzen', label: 'Aussitzen', hint: 'kein Konflikt – der Shitstorm kommt', lean: { agreeableness: 1, dominance: -1 }, outcomes: [
+        { text: 'Der Verein schweigt. Die Kommentarspalten nicht.', tone: 'bad', effects: [{ kind: 'fans', amount: -3 }, { kind: 'board', amount: -2 }] },
+      ] },
+    ],
+    fallback: 'loeschen',
+  },
+  // Wechselwunsch: bittet um Freigabe (ausgelöst: Bindung unter BOND.WISH)
+  {
+    id: 'lageFreigabe', category: 'team', weight: 1, cooldown: 26, only: 'p12', trigger: 'transferWish', source: 'cabin', direction: 'bad', priority: 3,
+    title: '{subject} bittet um Freigabe',
+    text: '{subject} kommt ins Büro: Er will weg. Am liebsten sofort.',
+    options: [
+      { id: 'aufloesen', label: 'Vertrag auflösen', hint: 'er geht – verzichtet auf einen Teil der Abfindung', lean: { dominance: 1, agreeableness: -1 }, outcomes: [
+        { text: 'Man trennt sich. {subject} verzichtet auf die Hälfte der Abfindung.', tone: 'mixed', effects: [{ kind: 'release', share: 0.5 }] },
+      ] },
+      { id: 'ueberzeugen', label: 'Überzeugen', hint: 'gelingt bei guter Beziehung', lean: { agreeableness: 1, sociability: 1 }, outcomes: [
+        { if: { coachRelationAtLeast: 10 }, text: 'Ein langes Gespräch. {subject} gibt dem Verein noch eine Chance.', tone: 'good', effects: [{ kind: 'bond', target: 'subject', amount: 15 }] },
+        { text: '{subject} bleibt dabei: Er will weg.', tone: 'bad', effects: [{ kind: 'morale', target: 'subject', amount: -4 }] },
+      ] },
+      { id: 'ablehnen', label: 'Ablehnen: Vertrag ist Vertrag', hint: 'er bleibt – unzufrieden, geht bei Vertragsende', lean: { dominance: 1 }, outcomes: [
+        { text: 'Vertrag ist Vertrag. {subject} bleibt – mit verschränkten Armen.', tone: 'bad', effects: [{ kind: 'morale', target: 'subject', amount: -8 }, { kind: 'relation', between: 'subjectCoach', amount: -10 }] },
+      ] },
+    ],
+    fallback: 'ueberzeugen',
+  },
+];
+
+// ---------------------------------------------------------------- Gruppe 4: Privates (ohne gespeicherten privaten Zustand, I-50)
+
+export const PRIVAT_SPEC: RandomSpec[] = [
+  // G4-1 Geburtstag (ausgelöst)
+  {
+    id: 'privatGeburtstag', category: 'team', weight: 1, cooldown: 40, only: 'p12', trigger: 'birthday', source: 'cabin', direction: 'open', display: 'note',
+    title: 'Geburtstag', text: 'Geburtstag', options: [], fallback: '',
+    outcomes: [
+      { if: { subjectPsycheAbove: { key: 'agreeableness', value: 110 } }, text: '{subject} feiert Geburtstag und lädt alle ein – auch die, mit denen er sonst nicht kann.', tone: 'good', effects: [{ kind: 'relation', between: 'subjectTeam', amount: 2 }, { kind: 'relation', between: 'team', amount: 0.5 }] },
+      { if: { subjectPsycheAbove: { key: 'sociability', value: 100 } }, text: '{subject} feiert Geburtstag mit seinen engsten Freunden aus dem Team. Nicht alle waren eingeladen.', tone: 'mixed', effects: [{ kind: 'relation', between: 'subjectTeam', amount: 1 }] },
+      { text: '{subject} hatte Geburtstag. Die Kabine hat gesungen – schief, aber laut.', tone: 'good', effects: [{ kind: 'morale', target: 'subject', amount: 2 }] },
+    ],
+  },
+  // G4-2 Jubiläumsspiel (ausgelöst)
+  {
+    id: 'privatJubilaeum', category: 'fans', weight: 1, cooldown: 40, only: 'p12', trigger: 'milestone', source: 'lead', direction: 'good', display: 'noteFeed', public: true,
+    title: 'Jubiläum', text: 'Jubiläum', options: [], fallback: '',
+    outcomes: [{ text: 'Ehrung vor dem Heimspiel: {subject} hat ein Jubiläum im Trikot des Vereins gefeiert. Die Halle steht.', tone: 'good', effects: [{ kind: 'fans', amount: 2 }, { kind: 'bond', target: 'subject', amount: 5 }, { kind: 'morale', target: 'subject', amount: 4 }] }],
+  },
+  // G4-3 Weihnachtsfeier (ausgelöst)
+  {
+    id: 'privatWeihnacht', category: 'team', weight: 1, cooldown: 40, only: 'p12', trigger: 'christmas', source: 'cabin', direction: 'open', display: 'note', public: true,
+    title: 'Weihnachtsfeier', text: 'Weihnachten', options: [], fallback: '',
+    outcomes: [
+      { if: { cabinAbove: 15 }, text: 'Eine Weihnachtsfeier, von der man noch lange redet – im guten Sinn.', tone: 'good', effects: [{ kind: 'relation', between: 'team', amount: 2 }] },
+      { if: { cabinBelow: -15 }, text: 'Bei der Weihnachtsfeier bleiben die Grüppchen unter sich.', tone: 'bad', effects: [{ kind: 'relation', between: 'camps', amount: -4 }] },
+      { subject: { anyOf: [{ trait: 'partyloewe' }, { trait: 'psycho' }], by: { random: 'eklat' } }, if: { roll: 'eklat', below: 0.4 }, text: 'Die Weihnachtsfeier endet mit einem Eklat: {subject} legt sich mit dem Kellner an.', tone: 'bad', effects: [{ kind: 'leak' }, { kind: 'fitness', target: 'subject', amount: -3 }] },
+      { text: 'Eine ruhige Weihnachtsfeier.', tone: 'neutral', effects: [{ kind: 'relation', between: 'team', amount: 0.5 }] },
+    ],
+  },
+  // G4-4 Sprachkurs
+  {
+    id: 'privatSprachkurs', category: 'team', weight: 1, cooldown: 26, only: 'p12', source: 'cabin', direction: 'good', display: 'note',
+    subjects: [{ isImport: true, newInClub: true, psyche: { key: 'adaptability', high: true }, by: { weighted: 'sprache' } }],
+    title: 'Sprachkurs', text: 'Sprachkurs', options: [], fallback: '',
+    outcomes: [{ text: '{subject} lernt fleißig Deutsch – in der Kabine wird er dafür gefeiert.', tone: 'good', effects: [{ kind: 'relation', between: 'subjectTeam', amount: 2 }, { kind: 'morale', target: 'subject', amount: 2 }] }],
+  },
+  // G4-5 Soziales Engagement
+  {
+    id: 'privatEngagement', category: 'fans', weight: 1, cooldown: 8, only: 'p12', source: 'lead', direction: 'good', display: 'feed', public: true,
+    subjects: [{ psyche: { key: 'agreeableness', high: true }, double: ['medienliebling', 'seeleDerMannschaft'], by: { weighted: 'sozial' } }],
+    title: 'Engagement', text: 'Engagement', options: [], fallback: '',
+    outcomes: [{ text: { pick: ['{subject} besucht die Kinderklinik und bringt Trikots mit.', '{subject} trainiert einen Nachmittag mit einem kleinen Nachwuchsverein.'] }, tone: 'good', effects: [{ kind: 'fans', amount: 2 }, { kind: 'sponsors', amount: 1 }, { kind: 'bond', target: 'subject', amount: 2 }] }],
+  },
+];

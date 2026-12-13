@@ -32,6 +32,8 @@ export interface Cond {
   losingStreakAtLeast?: number;
   /** Fanstimmung unter */
   fansBelow?: number;
+  /** Fanstimmung über (P-12) */
+  fansAbove?: number;
   /** Durchschnittsmoral des Kaders unter / über */
   avgMoraleBelow?: number;
   avgMoraleAbove?: number;
