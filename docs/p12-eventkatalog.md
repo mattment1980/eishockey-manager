@@ -66,3 +66,11 @@ Zwei Freundeskreise (je ≥ 3, untereinander befreundet), zwischen ihnen im Schn
 | Laufen lassen | Lager klein | kostet nichts | Lager vertiefen sich, Anlässe zwischen ihnen wahrscheinlicher | wenig Führungswille |
 
 Textbeispiele: „Die Nordamerikaner sitzen beim Essen an einem Tisch, die Deutschen am anderen.“ · „Die Alten gegen die Jungen: {subject} wirft den Jungspunden um {subject2} vor, sie hätten keinen Respekt.“ · „Die Topverdiener um {subject} gegen den Rest – die Kabine ist zweigeteilt.“
+
+### 4 Außenseiter – freigegeben (still)
+
+Spieler ohne eine Beziehung ab „versteht sich gut“; gewichtet nach Lage (geringe Geselligkeit, neu im Verein, Import ohne Landsleute). Folgen: flüchtiger Moralstoß (Einzelgänger kaum), Bindung leicht − (über die Freunde im Team; Wechselwunsch über die vorhandene Mechanik). Meldung nur mit Wissen des Trainers („{subject} sitzt beim Essen allein. Er scheint in der Mannschaft nicht angekommen.“); Reaktion mit vorhandenen Werkzeugen (Einzelgespräch b5, Mentor, Zimmerpartner). Kein Bild.
+
+### 5 Sticheleien – freigegeben (still)
+
+Paar mit Abneigung, gewichtet nach Tiefe; kleiner Bruder des Streits, häufiger. Folge: Paar-Beziehung leicht − (nachhaltig, klein) – Wiederholung führt ohne eigene Regel zu Streit und Handgreiflichkeit. Meldung nur mit Wissen des Trainers („Zwischen {subject} und {subject2} fliegen Sprüche hin und her.“); kein Durchsickern, kein Bild.
