@@ -7,6 +7,7 @@ import { generateWorld } from '@ehm/data';
 import { allLeagueTeams, mirrorTeam, type LabLeague } from '@ehm/sim';
 import { checkBooks, core, fnv, playGames, rec, type GamesJob } from './lib.ts';
 import { EDGE, EDGE_HOME } from './edge.ts';
+import { DATA_LAB } from './labparams.ts';
 
 const post = (m: unknown) => parentPort!.postMessage(m);
 const tick = (g: number) => post({ type: 'progress', g });
@@ -20,6 +21,8 @@ function addBooks(b: Books, res: MatchResult, input: MatchInput, tag: string) {
 
 const job = workerData as { kind: string } & Record<string, any>;
 try {
+  // Phase 2: Stellschrauben dieser Variante setzen – einmal je Worker, bevor gerechnet wird (eine Variante je Worker)
+  if (job.params && Object.keys(job.params).length) DATA_LAB.applyParams(job.params);
   if (job.kind === 'teams') post({ type: 'done', res: allLeagueTeams(job.ws, job.day) });
   else if (job.kind === 'games') {
     const b = books();

@@ -72,6 +72,8 @@ export interface GamesJob {
   /** Ersatztorhüter-Rotation im Liga-Szenario wie im Saisonbetrieb */
   rotate?: boolean;
   keepEvents?: boolean;
+  /** Heimvorteil für alle Spiele fest setzen (Phase 2, Kurve Heimvorteil) */
+  edge?: number;
 }
 
 /** Spiele eines Auftrags rechnen; `onGame` nach jedem Spiel (Fortschritt/Zeitgrenze) */
@@ -88,10 +90,10 @@ export function playGames(job: GamesJob, onGame?: (g: number) => void, inspect?:
       const prep = (k: number, side: string, backup: boolean) =>
         modTeam(modTeam(drawState(lg.teams[k].input, job.spread && { ...job.spread, seed: 0 }, `${job.salt}:${lg.worldSeed}:${lg.level}:${g}:${side}`), job.team), backup ? { backupGoalie: true } : undefined);
       const home = prep(i, 'h', bh), away = prep(j, 'a', ba);
-      const input: MatchInput = { home, away, seed: `t12:${job.salt}:liga:${lg.level}:${lg.worldSeed}:${g}`, phase: 'regular', format: lg.format, keepEvents, homeEdge: lg.teams[i].homeEdge };
+      const input: MatchInput = { home, away, seed: `t12:${job.salt}:liga:${lg.level}:${lg.worldSeed}:${g}`, phase: 'regular', format: lg.format, keepEvents, homeEdge: job.edge ?? lg.teams[i].homeEdge };
       const res = simulateMatch(input);
       inspect?.(res, input, g);
-      out.push(rec(res, input, -1, dayStrengthOf(home) - dayStrengthOf(away)));
+      out.push([...rec(res, input, -1, dayStrengthOf(home) - dayStrengthOf(away)), g]);
       onGame?.(g);
     }
     return out;
@@ -106,7 +108,7 @@ export function playGames(job: GamesJob, onGame?: (g: number) => void, inspect?:
     const key = `${job.salt}:${lg.worldSeed}:${lg.level}:${g}`;
     const A = modTeam(drawState(baseA, job.spread && { ...job.spread, seed: 0 }, key + ':A'), job.team);
     const B = modTeam(drawState(mirror, job.spread && { ...job.spread, seed: 0 }, key + ':B'), job.teamB);
-    const input: MatchInput = { home: aHome ? A : B, away: aHome ? B : A, seed: `t12:${job.salt}:spiegel:${lg.level}:${lg.worldSeed}:${g}`, phase: 'regular', format: lg.format, keepEvents, homeEdge: t.homeEdge };
+    const input: MatchInput = { home: aHome ? A : B, away: aHome ? B : A, seed: `t12:${job.salt}:spiegel:${lg.level}:${lg.worldSeed}:${g}`, phase: 'regular', format: lg.format, keepEvents, homeEdge: job.edge ?? t.homeEdge };
     const res = simulateMatch(input);
     inspect?.(res, input, g);
     out.push(rec(res, input, aHome ? 0 : 1, aHome ? dayStrengthOf(A) - dayStrengthOf(B) : dayStrengthOf(B) - dayStrengthOf(A)));
