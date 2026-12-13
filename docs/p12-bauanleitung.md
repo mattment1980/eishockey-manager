@@ -41,7 +41,7 @@ Jeder Spieler hat einen Charakter aus zehn Grundeigenschaften; daraus ergeben si
 | Zustand im Spiel (P-22, online) | `base/playerState.ts` (`readiness`, `stateFactor`, `effectiveRating`, `conditionFlags`), `config/playerState.ts` (`STATE`, `TANK`, `MOOD`) | eine Quelle für Engine, Aufstellung, Anzeige, Würfeltabelle; Bezugswerte Moral `STATE.REF_MORALE` 35 / 60 / 85; Moral führt in der Bereitschaft. **P-12 ändert hier nichts**, liefert nur die Moral |
 | Spielmoral (P-22) | `engine/k08/mood.ts`, `MOOD` | Reaktion im Spiel; Schwellen `MOOD.HIGH`/`LOW`; Züge über die Tabelle `MOOD.TRAIT_SHIFT` (Kämpfer +10, Nervenbündel −10) – **Vorbild für A-48**; Leader/Kapitän, Motivator |
 | Form gegen Erwartung (P-22) | `training/expectation.ts` (`expectedGame`), `training/condition.ts`, `config/condition.ts` `FORM_EXP` | Leistung gegen erwartete Leistung je Spieler; laut Kommentar **eine Quelle auch für Feed und Moral (P-12)** – nutzen für R23 (Erwartungen) und Leistung beim Fanliebling, keine zweite Erwartung bauen |
-| Teamklima | `lineup/chemistry.ts` `teamClimate`, `climateIssues` | gewichtete Moral (Kapitän, Leader, Diva stärker); genutzt in `flow/matchday.ts` |
+| Teamklima | `lineup/chemistry.ts` `teamClimate`, `climateIssues` | gewichtete Moral (Kapitän, Leader, Diva stärker); nur Anzeige in der Kabine. **Wirkt im Spiel nicht** (T-12 B2): `flow/matchday.ts` übergibt `climate`, die K-08-Engine liest es nie; die Übergabe wird nach P-12 gestrichen |
 | Kapitän | `matchplan.captain`, `captainOf`, `chooseCaptain` | vorhanden |
 | Scouting-Sicht | `people/scouting.ts` (Stufen, `traitsVisible`) | Züge fremder Spieler nach Stufe 1–5 |
 | Vertragsentscheidung | `market/valuation.ts` `offerUtility` (Zeile ~300–353), `homegrownDiscount`, `credibilityOf`, `config/market.ts` (`UTILITY.LOYALTY*`, `HOMEGROWN_DISCOUNT`) | Loyalität = Grundwert + (Moral − Bezug) − gebrochene Versprechen; Eigengewächs-Rabatt; Glaubwürdigkeit |
@@ -82,7 +82,7 @@ Jeder Schritt endet mit grünen Bereichstests und kurzer Rückmeldung an Matthia
 
 ### Lieferung 12b – Lagebild und Anlässe (L)
 
-**b1 Kabinenstimmung (R13).** −100 … +100, **berechnet** aus der Beziehungsmatrix (tiefe Feindschaften und Integrationsfiguren stärker), kein eigener Speicherwert. Ersetzt `teamClimate`/`climateIssues` inhaltlich (Namen dürfen bleiben, wenn die Oberfläche sie nutzt).
+**b1 Kabinenstimmung (R13).** −100 … +100, **berechnet** aus der Beziehungsmatrix (tiefe Feindschaften und Integrationsfiguren stärker), kein eigener Speicherwert. Ersetzt `teamClimate`/`climateIssues` inhaltlich (Namen dürfen bleiben, wenn die Oberfläche sie nutzt). **Hinweis T-12 (B2, Matthias 13.12.2026):** Die Kabinenstimmung wirkt im Spiel nur über die Moral der einzelnen Spieler (Weg von P-22), nicht als eigene Größe in der Engine – darauf nichts aufbauen und keine Übergabe an die Engine vorsehen. Der Satz „Das Klima verschiebt die Tagesform …“ in der Kabine (`apps/web/src/views/squad/Locker.tsx`) ist falsch und entfällt; die Anzeige der Kabinenstimmung ersetzt den Klima-Balken.
 
 **b2 Führungslage, Umfeld, Ruhe (R18).** Führungslage aus vorhandenen Werten (Vorstandsvertrauen, Stimmung des Mäzens, Finanzlage/Eskalationsstufe, Fanstimmung) – keine neuen Werte. **Umfeldfaktor** neu: fester Wert je Verein aus Vereinstyp plus Zufall (Weltaufbau). **Ruhe = (Kabinenstimmung + Führungslage) × Umfeldfaktor.** In die persönliche Mitte (a7) geht **nur Führungslage × Umfeldfaktor** (keine doppelte Zählung der Kabine).
 
