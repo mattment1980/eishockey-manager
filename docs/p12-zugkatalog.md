@@ -22,7 +22,7 @@ Kürzel: **Pro** Professionalität · **Anp** Anpassung · **Ges** Geselligkeit 
 | Mentor (b) | Ver ↑, Pro ↑, Ges ↑ · ab 27 J. | 4 % | Entwicklung junger Spieler im Kader × 1,08 (`DEV.MENTOR`); Treiber „Mentor ↔ Junger“ (R7) | Patenschaft für Talente |
 | Teamplayer (b) | Ver ↑↑, Ego ↓↓ | 5 % | Reihenchemie + (`CHEM.TEAMPLAYER_BONUS`) | trägt Entscheidungen mit (Kapitänswechsel, Rollentausch) |
 | Egoist (b) | Ego ↑↑, Ver ↓ | 4 % | zieht Schüsse an sich (`K08.EGO`), weniger Pässe in der Szene | Streit um Eiszeit und Powerplay |
-| Diva (b) | Ego ↑↑, Ges ↑, Ner ↓ | 4 % | **a4b (Matthias 13.12.2026):** Starallüren: erwartet beim Vertrag ~10 % mehr Gehalt (`TRAIT_FX.diva.PAY`, wirkt); Rampenlicht: zu Hause vor überdurchschnittlicher Kulisse Duell-Bonus (`K08.TB_DIVA`, Ziel 6) ⁰. Wie stark sie leidet, regeln die Grundeigenschaften (a7) | öffentliche Kritik an Trainer oder Rolle, Diva-Interviews |
+| Diva (b) | Ego ↑↑, Ges ↑, Ner ↓ | 4 % | **a4b (Matthias 13.12.2026):** Starallüren: erwartet beim Vertrag ~10 % mehr Gehalt (`MARKET_TRAITS.diva.PAY`, wirkt); Rampenlicht: zu Hause vor überdurchschnittlicher Kulisse Duell-Bonus (`K08.TB_DIVA`, Ziel 6) ⁰. Wie stark sie leidet, regeln die Grundeigenschaften (a7) | öffentliche Kritik an Trainer oder Rolle, Diva-Interviews |
 | Hitzkopf (b) | Sel ↓↓, Ner ↓ | 3 % | mehr Strafen (`K08.HOTHEAD`) | Ausraster, Schlägerei, Sperre |
 | Kabinenclown (b) | Ges ↑↑, Pro ↓ | 2 % | negative Stöße im Kader klingen schneller ab | Streiche (gut oder daneben) |
 | Freigeist (b) | Anp ↑↑, Pro ↓, Sel ↓ | 3 % | **a4b (Matthias 13.12.2026):** kreative Szenen (Kreisen, Querpass, Slotpass) + `K08.TB_FREI` (Ziel 8), in den übrigen Szenen − `TB_FREI_RISK` (Ziel 3; mehr Scheibenverluste) ⁰ | eckt bei strengen Trainern an |
@@ -51,7 +51,7 @@ Kürzel: **Pro** Professionalität · **Anp** Anpassung · **Ges** Geselligkeit 
 
 | Zug | Herleitung | Ziel | Fester Bonus/Malus | Events |
 |---|---|---|---|---|
-| Trainingsweltmeister **neu** ⁰ | Pro ↑, Ner ↓ | 2 % | **a4b (Matthias 13.12.2026):** verträgt harte Wochen besser (Belastung × `TRAIT_FX…TOLERANCE` 0,85), Trainingsanteil der Entwicklung × 1,05, Form schwankt nach Spielen stärker (× 1,5) – wirkt mit Startwerten | glänzt im Training, enttäuscht am Spieltag |
+| Trainingsweltmeister **neu** ⁰ | Pro ↑, Ner ↓ | 2 % | **a4b (Matthias 13.12.2026):** verträgt harte Wochen besser (Belastung × `TRAIN_TRAITS` 0,85), Trainingsanteil der Entwicklung × 1,05, Form schwankt nach Spielen stärker (× 1,5) – wirkt mit Startwerten | glänzt im Training, enttäuscht am Spieltag |
 | Schlendrian **neu** | Pro ↓↓, Ehr ↓ | 3 % | **a4b (Matthias 13.12.2026):** Entwicklung × 0,9, körperlicher Abbau 2 Jahre früher – wirkt mit Startwerten | zu spät zum Training |
 | Spätzünder **neu** | For ↑, Ehr ↑ · entsteht bis 23 J. | 2 % | **a4b (Matthias 13.12.2026):** Technik und Mental wachsen 2 Jahre länger; ab 22 Sprungchance × 2,5 („Spätzünder – der Knoten ist geplatzt“ im Entwicklungsbericht) – wirkt mit Startwerten | „Der Knoten ist geplatzt“ |
 | Musterschüler **neu** | Anp ↑, For ↑, Pro ↑ | 2 % | **a4b (Matthias 13.12.2026):** Taktik-Lerntempo des Vereins + 0,003 je Musterschüler im Kader, Chemie seiner Paare wächst × 1,3 – wirkt mit Startwerten | – |
@@ -85,7 +85,7 @@ Kürzel: **Pro** Professionalität · **Anp** Anpassung · **Ges** Geselligkeit 
 | Alter Haudegen **neu** | Ner ↑, Sel ↑ · ab 50 J., nur Trainer | 6 % | halbiert den Malus von Nervenbündeln (heute schon in `engine/k08/play.ts` abgefragt, aber nie vergeben) | – |
 | Menschenkenner **neu** | Ver ↑, Anp ↑ · nur Trainer, Co-Trainer, Psychologe | 8 % | **a4b (Matthias 13.12.2026):** jetzt: gute Ausgänge der Exit-Gespräche + 0,1 (Faktor „kenner“ in den Inhalten); a8: Charakter und Beziehungen doppelt so schnell sichtbar, Gutachten zu fremden Spielern | – |
 
-**Bestehende Wirkungen (a4b Schritt 5a):** Werte bleiben unverändert und stehen jetzt alle in `config/` (`K08.TB_*`, `K08.EGO`, `K08.HOTHEAD`, `K08.CLUTCH_*`, `K08.HAUDEGEN`, `MOOD.TRAIT_SHIFT`, `DEV.*`, `CHEM.TEAMPLAYER_BONUS`, `TRAIT_FX.leader/motivator/taktikfuchs`). Die Reaktionen in der Moral nach dem Spiel (Diva, Teamplayer, Perfektionist, Kabinenclown, Spielerversteher) bleiben bis a7 und werden dort durch Grundeigenschaften ersetzt. **Regel:** Neue Wirkungen von Zügen, die es schon vor P-12 gab, wirken nur mit eingeschaltetem P-12 (sonst änderte sich das Spiel mit Schalter aus).
+**Bestehende Wirkungen (a4b Schritt 5a):** Werte bleiben unverändert und stehen jetzt alle in `config/` (`K08.TB_*`, `K08.EGO`, `K08.HOTHEAD`, `K08.CLUTCH_*`, `K08.HAUDEGEN`, `MOOD.TRAIT_SHIFT`, `DEV.*`, `CHEM.TEAMPLAYER_BONUS`, `EVENT_TRAITS.leader/motivator`, `TRAIN_TRAITS.taktikfuchs`). Die Reaktionen in der Moral nach dem Spiel (Diva, Teamplayer, Perfektionist, Kabinenclown, Spielerversteher) bleiben bis a7 und werden dort durch Grundeigenschaften ersetzt. **Regel:** Neue Wirkungen von Zügen, die es schon vor P-12 gab, wirken nur mit eingeschaltetem P-12 (sonst änderte sich das Spiel mit Schalter aus).
 
 ## 6 Feste Ausschlüsse
 
@@ -118,7 +118,7 @@ Nicht als Bedingung: Position, Spielstärke, Herkunft fürs Entstehen. So bleibe
 
 ### 8b Erweiterbarkeit
 
-- **Ein neuer Zug = drei Einträge, kein Code in der Logik:** Kennung in `TRAIT_IDS` (`packages/schema`), Zeile in der Zugtabelle `config/traits.ts` (Gewichte, Zielhäufigkeit, Bedingungen, Ausschlüsse, Bonus-Werte), Name und Erklärtext in `web/labels.ts`. Bestehende Bonus-Arten (Duell, Strafen, Entwicklung, Fitness, Chemie, Markt, Medien …) nimmt jeder Zug über die Tabelle an.
+- **Ein neuer Zug = Einträge an festen Orten, kein Code in der Logik:** Kennung in `TRAIT_IDS` (`packages/schema`), Herleitung in `config/traits.ts` (Gewichte, Zielhäufigkeit, Bedingungen, Ausschlüsse), Name und Erklärtext in `web/labels.ts`; jede Wirkung in der `config/`-Datei ihres Bereichs (Bereinigung 13.12.2026, Matthias: ein Ort je Thema): Engine `K08`/`MOOD`, Training `TRAIN_TRAITS`, Entwicklung `DEV_TRAITS`, Form/Fitness `COND_TRAITS`, Reihenchemie `CHEM_TRAITS` (Moral `MORALE_MIDDLE`), Markt `MARKET_TRAITS`, Besprechung/Gespräche/Presse/Fanstimmung `EVENT_TRAITS`, Fanshop `STADIUM_TRAITS`. Bestehende Bonus-Arten nimmt jeder Zug über diese Objekte an.
 - **Neue Bonus-Art:** ein benannter Haken an genau einer Stelle (z. B. „Shootout“ in der Engine), der die Tabelle fragt; danach kann jeder Zug ihn nutzen.
 - **Events** fragen Züge über das vorhandene Vokabular (`trait`, `subjectTrait`, `traitList`); ein neuer Zug ist dort sofort nutzbar.
 - Eichung der Schwellen per Skript; ein neuer Zug wird mitgeeicht, ohne die anderen zu verschieben.
