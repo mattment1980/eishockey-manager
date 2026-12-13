@@ -125,7 +125,7 @@ export {
   releaseRemainingYouth, runCombine, sendOnLoan, talentReport, trackLoans, youthOf,
 } from './youth/index.ts';
 export {
-  OFFSEASON_PHASES, TOPICS, allStarTeam, answerReview, answerTalk, applyAwardsMorale, applyTalkMorale, archiveSeason,
+  OFFSEASON_PHASES, TOPICS, allStarTeam, answerReview, answerTalk, applyAwardsMorale, applyTalkMorale, archiveSeason, characterYear,
   auctionCandidates, clubHonors, coachTalks, countFanVote, departures, fanVoteNominees, honorFarewell, kickoffReport,
   licenceCheck, offseasonPhase, openExitTalks, phaseDate, promotionOrder, reviewLicences, reviewTopicDef, reviewView,
   runAuction, seasonAwards, summerReport, talkDone, talkDrive, talkView, talksReport, topicDef, trainingCamp,

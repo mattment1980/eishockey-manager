@@ -22,3 +22,26 @@ export const PSYCHE = {
   /** Formbarkeit sinkt mit dem Alter (R8): MALL_BASE − Alter × MALL_PER_YEAR + Rauschen (Streuung MALL_SD), begrenzt MALL_MIN–200 */
   MALL_BASE: 180, MALL_PER_YEAR: 4, MALL_SD: 15, MALL_MIN: 10,
 };
+
+/**
+ * Veränderung der Grundeigenschaften durch Erlebnisse (P-12 a6, R8): einmal am Saisonende, Punkte je Saison
+ * × Formbarkeit / 100 × Beweglichkeit der Grundeigenschaft. Klein und gerichtet, kein Hintrainieren. Startwerte (T-07).
+ */
+export const PSYCHE_SHIFT = {
+  /** Beweglichkeit je Grundeigenschaft (0 = fest, 1 = voll formbar); nicht genannte 0,5 (R8: Ego und Ehrgeiz fast fest) */
+  MOBILITY: { ego: 0.2, ambition: 0.2, composure: 1, selfControl: 1, professionalism: 1, adaptability: 1 } as Partial<Record<string, number>>,
+  /** Erlebnisse (Punkte je Saison, vor Formbarkeit und Beweglichkeit) */
+  CAPTAIN: { dominance: 6 },
+  /** junger Spieler (bis YOUNG_UNTIL) mit einem Mentor im Kader */
+  MENTOR: { professionalism: 3, selfControl: 2 },
+  /** junger Spieler mit Spielerversteher oder Förderer im Trainerteam */
+  COACH: { professionalism: 2, selfControl: 2 },
+  /** große Spiele: mindestens PLAYOFF_GP Playoff-Spiele; Titel zusätzlich */
+  PLAYOFFS: { composure: 3 }, TITLE: { composure: 4 }, PLAYOFF_GP: 4,
+  /** lange Bank: weniger als BENCH_SHARE der Hauptrundenspiele des Vereins gespielt (ohne Verletzte) */
+  BENCH: { composure: -4 }, BENCH_SHARE: 0.3,
+  /** erstes Jahr als Import im Land */
+  ABROAD: { adaptability: 6 },
+  YOUNG_UNTIL: 23,
+};
+

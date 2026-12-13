@@ -1,10 +1,10 @@
 /** P-12 Charakter: Grundeigenschaften (Schema a2, Erzeugung a3) */
 import { describe, expect, it } from 'vitest';
 import { PSYCHE_KEYS } from '@ehm/schema';
-import { CONFIG, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore } from '@ehm/core';
+import { CONFIG, archiveSeason, characterYear, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore } from '@ehm/core';
 import type { TeamInput } from '@ehm/core';
 import { LAB } from '@ehm/data';
-import { startWorld } from './fixtures.ts';
+import { aiSeason, startWorld } from './fixtures.ts';
 import { world, input } from './helpers.ts';
 
 describe('Grundeigenschaften (P-12)', () => {
@@ -150,5 +150,21 @@ describe('Grundeigenschaften (P-12)', () => {
     expect(Object.keys(w.relations).length).toBeGreaterThan(0);
     expect(w.relations[[a, b].sort().join('|')] ?? 0).toBeGreaterThan(0);
     expect(relationOf(w, pa, pb, club.id)).toBeGreaterThanOrEqual(-100);
+  });
+
+  it('Charakter am Saisonende (a6): Kapitän gewinnt Führungswille, Formbarkeit sinkt, Züge bleiben stimmig', () => {
+    const a = archiveSeason(aiSeason());
+    const c0 = a.clubs.find((c) => c.matchplan)!;
+    const capId = c0.matchplan!.forwardLines[0][1];
+    const w0 = { ...a, clubs: a.clubs.map((c) => (c.id === c0.id ? { ...c, matchplan: { ...c.matchplan!, captain: capId } } : c)) };
+    const w1 = characterYear(w0);
+    const club = w0.clubs.find((c) => c.id === c0.id)!;
+    const cap0 = w0.players.find((p) => p.id === club.matchplan!.captain)!, cap1 = w1.players.find((p) => p.id === cap0.id)!;
+    expect(cap1.psyche.dominance).toBeGreaterThanOrEqual(cap0.psyche.dominance);
+    if (cap0.psyche.malleability > CONFIG.PSYCHE.MALL_MIN + 5) {
+      expect(cap1.psyche.malleability).toBeLessThan(cap0.psyche.malleability);
+      expect(cap1.psyche.dominance).toBeGreaterThan(cap0.psyche.dominance);
+    }
+    for (const p of w1.players) expect(p.traits.length).toBeLessThanOrEqual(CONFIG.TRAITS.MAX_VISIBLE);
   });
 });

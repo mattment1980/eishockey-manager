@@ -1,0 +1,62 @@
+/**
+ * Charakter am Saisonende (P-12 a6, R8): Erlebnisse der Saison verschieben die Grundeigenschaften ein wenig, die Formbarkeit
+ * sinkt mit dem Alter, danach werden die Züge neu abgeleitet (Puffer gegen Flackern, Altersbedingungen). Nur mit P-12.
+ */
+import type { Player, Psyche, Staff, World } from '@ehm/schema';
+import { PSYCHE, PSYCHE_SHIFT as S } from '../config/psyche.ts';
+import { ageOn, clamp, p12On, playClubId, squadOf, staffOfClub } from '../base/index.ts';
+import { deriveTraits, newImport } from '../people/index.ts';
+import { hasTrait } from '../lineup/index.ts';
+
+type Shift = Partial<Record<keyof Psyche, number>>;
+
+function applyShift(psyche: Psyche, shifts: Shift[]): Psyche {
+  const out = { ...psyche };
+  const f = psyche.malleability / 100;
+  for (const sh of shifts) for (const [k, v] of Object.entries(sh) as [keyof Psyche, number][]) {
+    out[k] = Math.round(clamp(out[k] + v * f * (S.MOBILITY[k] ?? 0.5), 1, 200)); // ganze Punkte (Skala wie im Schema)
+  }
+  return out;
+}
+
+/** Formbarkeit altert wie bei der Erzeugung (je Jahr MALL_PER_YEAR weniger, nicht unter MALL_MIN) */
+const older = (p: Psyche): Psyche => ({ ...p, malleability: Math.max(PSYCHE.MALL_MIN, Math.round(p.malleability - PSYCHE.MALL_PER_YEAR)) });
+
+/** Erlebnisse eines Spielers in der abgelaufenen Saison (Laufbahn ist schon fortgeschrieben, Wettbewerbe stehen noch) */
+function experiences(world: World, p: Player, champions: Set<string>, maxGp: Map<string, number>): Shift[] {
+  const clubId = playClubId(p);
+  if (!clubId) return [];
+  const out: Shift[] = [];
+  const young = ageOn(p.birthDate, world.date) <= S.YOUNG_UNTIL;
+  const club = world.clubs.find((c) => c.id === clubId);
+  if (club?.matchplan?.captain === p.id) out.push(S.CAPTAIN);
+  if (young && squadOf(world, clubId).some((m) => m.id !== p.id && hasTrait(m, 'mentor'))) out.push(S.MENTOR);
+  if (young && staffOfClub(world, clubId).some((s) => (s.role === 'headCoach' || s.role === 'assistantCoach')
+    && s.traits.some((t) => (t.id === 'spielerversteher' || t.id === 'ausbilder') && t.strength >= 50))) out.push(S.COACH);
+  const line = p.career.find((c) => c.season === world.season);
+  if ((line?.post?.gp ?? 0) >= S.PLAYOFF_GP) out.push(S.PLAYOFFS);
+  if (champions.has(clubId) && line?.post) out.push(S.TITLE);
+  const max = maxGp.get(clubId) ?? 0;
+  if (max > 0 && !p.injury && (line?.regular?.gp ?? 0) < S.BENCH_SHARE * max) out.push(S.BENCH);
+  if (newImport(world, p, clubId)) out.push(S.ABROAD);
+  return out;
+}
+
+export function characterYear(world: World): World {
+  if (!p12On()) return world;
+  const champions = new Set(world.competitions.map((c) => c.champion).filter((x): x is string => !!x));
+  const maxGp = new Map<string, number>();
+  for (const p of world.players) {
+    const line = p.career.find((c) => c.season === world.season)?.regular;
+    if (line) maxGp.set(line.clubId, Math.max(maxGp.get(line.clubId) ?? 0, line.gp));
+  }
+  const players = world.players.map((p) => {
+    const psyche = older(applyShift(p.psyche, experiences(world, p, champions, maxGp)));
+    return { ...p, psyche, traits: deriveTraits(psyche, ageOn(p.birthDate, world.date), { kind: 'player' }, p.traits) };
+  });
+  const staff = world.staff.map((s: Staff) => {
+    const psyche = older(s.psyche);
+    return { ...s, psyche, traits: deriveTraits(psyche, ageOn(s.birthDate, world.date), { kind: 'staff', role: s.role }, s.traits) };
+  });
+  return { ...world, players, staff };
+}
