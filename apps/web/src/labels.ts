@@ -55,6 +55,7 @@ export const TRAIT_LABEL: Record<TraitId, { name: string; text: string; tone: 'p
   seeleDerMannschaft: { name: 'Seele der Mannschaft', text: 'Hält die Kabine zusammen, Neue finden schnell Anschluss.', tone: 'pos' },
   lautsprecher: { name: 'Lautsprecher', text: 'Sagt öffentlich, was er denkt – rüttelt auf oder reißt Gräben.', tone: 'mix' },
   einzelgaenger: { name: 'Einzelgänger', text: 'Bleibt für sich, spielt sich langsamer ein.', tone: 'mix' },
+  psycho: { name: 'Psycho', text: 'Unberechenbar: schüchtert Gegner ein, kassiert harte Strafen, sorgt für Skandale.', tone: 'mix' },
   eiskalt: { name: 'Eiskalt', text: 'Ruhige Hand bei Penalty und Shootout.', tone: 'pos' },
   provokateur: { name: 'Provokateur', text: 'Reizt den Gegner und holt Strafen heraus.', tone: 'mix' },
   opferbereit: { name: 'Opferbereit', text: 'Wirft sich in Unterzahl in jeden Schuss.', tone: 'pos' },

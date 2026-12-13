@@ -80,7 +80,7 @@ export const TRAIT_IDS = [
   // Spieler – situativ
   'bigGame', 'nervenbuendel', 'kaempfer', 'schoenwetter', 'heimstark',
   // Spieler – neu (P-12 Zugkatalog)
-  'intrigant', 'seeleDerMannschaft', 'lautsprecher', 'einzelgaenger',
+  'intrigant', 'seeleDerMannschaft', 'lautsprecher', 'einzelgaenger', 'psycho',
   'eiskalt', 'provokateur', 'opferbereit',
   'trainingsweltmeister', 'schlendrian', 'spaetzuender', 'musterschueler', 'athlet', 'partyloewe', 'karrierist',
   'vereinsmensch', 'soeldner', 'heimweh', 'weltenbummler', 'familienmensch', 'medienliebling',
