@@ -4,6 +4,7 @@ export {
   unitChemistry, updateAfterGames,
 } from './chemistry.ts';
 export { hasTrait, pairKey } from './pairs.ts';
+export { type CabinPair, cabinHubs, cabinMood, cabinPairs } from './cabin.ts';
 export { baseRelation, psycheRelation, relationLabel, relationOf, seesRelation, updateRelations } from './relations.ts';
 export {
   ONCE_ACTIONS, RULE_TEMPLATES, TACTIC_KEY_LABEL, coachingCapacity, defaultRules, describeAction, describeCondition,

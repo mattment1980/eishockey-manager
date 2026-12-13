@@ -7,7 +7,8 @@ import { CHEM_START, CHEM, MORALE, MORALE_MIDDLE } from '../config/chemistry.ts'
 import { CHEM_TRAITS } from '../config/chemistry.ts';
 import { REL } from '../config/relations.ts';
 import { hasTrait, pairKey } from './pairs.ts';
-import { relationOf } from './relations.ts';
+import { relationOf, seesRelation } from './relations.ts';
+import { cabinMood, cabinPairs } from './cabin.ts';
 import { expectedIce, moraleMiddle } from './morale.ts';
 import { CAPTAIN_PICK } from '../config/chemistry.ts';
 import { playerIndex, staffOfClub, updateClub, clubOf, playClubId, squadOf } from '../base/index.ts';
@@ -94,8 +95,9 @@ function staffOf(world: World, clubId: string) {
   return staffOfClub(world, clubId);
 }
 
-/** Teamklima 0–100 */
+/** Teamklima 0–100 für die heutige Kabinen-Ansicht; mit P-12 die Kabinenstimmung (−100 … +100) auf diese Skala gebracht, bis 12c die Anzeige ersetzt */
 export function teamClimate(world: World, clubId: string): number {
+  if (p12On()) return Math.round(50 + cabinMood(world, clubId) / 2);
   const club = clubOf(world, clubId)!;
   const roster = squadOf(world, clubId);
   if (!roster.length) return 60;
@@ -134,11 +136,15 @@ export function climateIssues(world: World, clubId: string): ClimateIssue[] {
     for (const line of [...plan.forwardLines, ...plan.defensePairs]) {
       const ps = line.map((id) => byId.get(id)!).filter(Boolean);
       for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) {
-        // P-12: Abneigung aus der Beziehung statt der Zugpaar-Tabelle
-        const bad = p12On() ? relationOf(world, ps[i], ps[j], clubId) <= REL.DISLIKE : compatibility(ps[i], ps[j]) <= -10;
+        // P-12: Abneigung aus der Beziehung statt der Zugpaar-Tabelle, nur wenn der Trainer sie mitbekommt (R9)
+        const bad = p12On() ? relationOf(world, ps[i], ps[j], clubId) <= REL.DISLIKE && seesRelation(world, clubId, ps[i], ps[j]) : compatibility(ps[i], ps[j]) <= -10;
         if (bad) out.push({ level: 'warn', text: `${ps[i].lastName} und ${ps[j].lastName} passen charakterlich schlecht zusammen.` });
       }
     }
+  }
+  // P-12 b1: Feindschaften im Kader, soweit der Trainer sie mitbekommt (R13, R20)
+  if (p12On()) for (const { a, b } of cabinPairs(world, clubId).filter((x) => x.value <= REL.ENEMY && seesRelation(world, clubId, x.a, x.b))) {
+    out.push({ level: 'bad', text: `${a.firstName} ${a.lastName} und ${b.firstName} ${b.lastName} sind verfeindet.` });
   }
   for (const p of roster.filter((x) => x.condition.morale < 35)) out.push({ level: 'bad', text: `${p.firstName} ${p.lastName} ist unzufrieden (Moral ${Math.round(p.condition.morale)}).` });
   return out;

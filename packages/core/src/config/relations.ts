@@ -54,3 +54,15 @@ export const REL = {
   /** Beziehungsgeflecht sichtbar (R9, a8): wenn der Cheftrainer zu einem der beiden mindestens SEE_FROM hat; Psychologe, Menschenkenner, Feuerwehrmann senken die Schwelle um je SEE_HELP */
   SEE_FROM: 25, SEE_HELP: 15,
 };
+
+/**
+ * Kabinenstimmung (R13, P-12 b1): gewichteter Mittelwert der Beziehungen aller Spielerpaare im Kader, −100 … +100, neutral 0.
+ * Kein Speicherwert, wird aus den Beziehungen berechnet. Ziel T-07: meist leicht positiv, über +80 oder unter −80 selten.
+ */
+export const CABIN = {
+  /** Gewicht eines Paares in Abneigung (≤ REL.DISLIKE) bzw. Feindschaft (≤ REL.ENEMY); 1 = zählt wie jedes andere Paar. Höher = eine tiefe Feindschaft drückt die ganze Kabine stärker. Spanne 1–6 */
+  DISLIKE_W: 2, ENEMY_W: 4,
+  /** Integrationsfigur: Spieler mit mindestens HUB_FRIENDS Beziehungen ab REL.FRIEND; alle seine Paare zählen HUB_W-fach. Spanne HUB_FRIENDS 3–10, HUB_W 1–3 */
+  HUB_FRIENDS: 6, HUB_W: 1.5,
+};
+

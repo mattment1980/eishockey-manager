@@ -1,7 +1,7 @@
 /** P-12 Charakter: Grundeigenschaften (Schema a2, Erzeugung a3) */
 import { describe, expect, it } from 'vitest';
 import { PSYCHE_KEYS } from '@ehm/schema';
-import { CONFIG, archiveSeason, bondTarget, characterStage, characterYear, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore } from '@ehm/core';
+import { CONFIG, archiveSeason, cabinMood, climateIssues, squadOf, bondTarget, characterStage, characterYear, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore } from '@ehm/core';
 import type { TeamInput } from '@ehm/core';
 import { LAB } from '@ehm/data';
 import { aiSeason, startWorld } from './fixtures.ts';
@@ -185,5 +185,22 @@ describe('Grundeigenschaften (P-12)', () => {
     for (let d = 0; d < 10; d++) w = playDay(w).world;
     const pa = w.players.find((p) => p.id === a)!;
     expect(pa.bestFriend).toBe(b);
+  });
+
+  it('Kabinenstimmung (b1): leicht positiv, eine tiefe Feindschaft drückt mehr als ihr Anteil, Warnung nur wenn der Trainer sie sieht', () => {
+    const w0 = startWorld(2026, { singleLeague: true });
+    const club = w0.clubs[0];
+    const sq = squadOf(w0, club.id);
+    const m0 = cabinMood(w0, club.id);
+    expect(m0).toBeGreaterThan(-20);
+    expect(m0).toBeLessThan(40);
+    const [a, b] = sq;
+    const key = [a.id, b.id].sort().join('|');
+    const w1 = { ...w0, relations: { ...w0.relations, [key]: -300 } };
+    const pairs = (sq.length * (sq.length - 1)) / 2;
+    const unweighted = (relationOf(w0, a, b, club.id) - relationOf(w1, a, b, club.id)) / pairs;
+    expect(m0 - cabinMood(w1, club.id)).toBeGreaterThan(1.5 * unweighted);
+    const warned = climateIssues(w1, club.id).some((i) => i.text.includes('verfeindet'));
+    expect(warned).toBe(seesRelation(w1, club.id, a, b));
   });
 });
