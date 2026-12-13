@@ -3,12 +3,12 @@ import { p12On, setSummer } from '../base/index.ts';
 import { lockerMorale } from '../base/index.ts';
 import type { MatchResult } from '../base/index.ts';
 import { toDisplay } from '../base/index.ts';
-import { CHEM_START, CHEM, MORALE } from '../config/chemistry.ts';
+import { CHEM_START, CHEM, MORALE, MORALE_MIDDLE } from '../config/chemistry.ts';
 import { TRAIT_FX } from '../config/traits.ts';
 import { REL } from '../config/relations.ts';
 import { hasTrait, pairKey } from './pairs.ts';
 import { relationOf } from './relations.ts';
-import { newImport } from '../people/index.ts';
+import { expectedIce, moraleMiddle } from './morale.ts';
 import { CAPTAIN_PICK } from '../config/chemistry.ts';
 import { playerIndex, staffOfClub, updateClub, clubOf, playClubId, squadOf } from '../base/index.ts';
 
@@ -148,6 +148,9 @@ export function climateIssues(world: World, clubId: string): ClimateIssue[] {
 /** Moral und Chemie nach den Spielen eines Spieltags aktualisieren */
 export function updateAfterGames(world: World, games: { fixture: Fixture; result: MatchResult }[]): World {
   const morale = new Map<string, number>();
+  const p12 = p12On();
+  const ice = new Map<string, number>();
+  const iceAlpha = 2 / (MORALE_MIDDLE.ICE_WINDOW + 1);
   const chem = { ...world.chemistry };
   const byId = playerIndex(world);
   const together = new Set<string>();
@@ -170,6 +173,16 @@ export function updateAfterGames(world: World, games: { fixture: Fixture; result
       const stats = new Map(result.playerStats.filter((s) => s.team === side).map((s) => [s.playerId, s]));
       const dressed = new Set([...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies]);
       for (const p of roster) {
+        if (p12) {
+          // P-12 a7: gleitender Schnitt der Eiszeit (Tribüne = 0, verletzt = keine Wertung), dann Zurücklaufen zur persönlichen Mitte
+          const st = stats.get(p.id);
+          let avg = p.iceAvg;
+          if (!p.injury) { const prev = avg ?? expectedIce(p); avg = prev + iceAlpha * ((st ? st.toi / 60 : 0) - prev); ice.set(p.id, Math.round(avg * 100) / 100); }
+          const mid = moraleMiddle(world, { ...p, iceAvg: avg }, clubId);
+          const m0 = p.condition.morale;
+          morale.set(p.id, Math.max(5, Math.min(100, m0 + (mid - m0) * drift * (clown && m0 < mid ? MORALE_MIDDLE.CLOWN : 1))));
+          continue;
+        }
         let d = won ? 2 : result.decidedIn !== 'REG' ? -1 : -2;
         if (!won && clown) d += 0.5;
         const role = p.contract!.role;
@@ -193,9 +206,7 @@ export function updateAfterGames(world: World, games: { fixture: Fixture; result
         if (fanatic && hasTrait(p, 'freigeist')) d -= 1;
         if (d < 0) d *= softener;
         const m = p.condition.morale + d;
-        // P-12 Heimweh: im ersten Jahr im Land liegt der Ruhewert der Moral tiefer
-        const homesick = hasTrait(p, 'heimweh') && newImport(world, p, clubId) ? TRAIT_FX.heimweh.MORALE : 0;
-        morale.set(p.id, Math.max(5, Math.min(100, m + (60 + lockerMorale(club) - homesick - m) * drift)));
+        morale.set(p.id, Math.max(5, Math.min(100, m + (60 + lockerMorale(club) - m) * drift)));
       }
       // Chemie: gemeinsame Einheiten wachsen
       const soulHere = roster.some((p) => hasTrait(p, 'seeleDerMannschaft'));
@@ -227,7 +238,8 @@ export function updateAfterGames(world: World, games: { fixture: Fixture; result
     chem[k] -= CHEM.DECAY;
     if (chem[k] <= CHEM_START - CHEM.FORGET_BELOW_START) delete chem[k];
   }
-  const players = world.players.map((p) => (morale.has(p.id) ? { ...p, condition: { ...p.condition, morale: Math.round(morale.get(p.id)! * 10) / 10 } } : p));
+  const players = world.players.map((p) => (morale.has(p.id)
+    ? { ...p, condition: { ...p.condition, morale: Math.round(morale.get(p.id)! * 10) / 10 }, ...(ice.has(p.id) ? { iceAvg: ice.get(p.id)! } : {}) } : p));
   return { ...world, players, chemistry: chem };
 }
 

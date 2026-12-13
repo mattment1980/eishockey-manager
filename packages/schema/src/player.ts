@@ -107,6 +107,8 @@ export const PlayerSchema = z.object({
   /** Grundeigenschaften des Charakters (P-12) */
   psyche: PsycheSchema,
   condition: ConditionSchema,
+  /** P-12 a7: gleitender Schnitt der Eiszeit in Minuten über die letzten Spiele seines Vereins (Tribüne = 0), null = noch keiner */
+  iceAvg: z.number().nullable().default(null),
   traits: z.array(TraitSchema),
   contract: ContractSchema.nullable(),
   /**

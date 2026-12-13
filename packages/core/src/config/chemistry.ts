@@ -27,6 +27,31 @@ export const MORALE = {
   EXIT_TOI_SHORT: 3,
 };
 
+/**
+ * P-12 a7 Neue Moral (R11, Entwurf `docs/p12-moral-entwurf.md`, Matthias 13.12.2026): Die Moral läuft nach jedem Spiel des Vereins
+ * zur persönlichen Mitte statt fest Richtung 60 (Tempo wie MORALE.DRIFT). Mitte = BASE + Charakter + Kabine + Trainer + Rolle/Eiszeit
+ * + Heimkabine (+ Führungslage mit 12b), begrenzt MIN–MAX. Sieg und Niederlage wirken nicht direkt (R3). Startwerte (T-07, Nacheichung P-22).
+ */
+export const MORALE_MIDDLE = {
+  BASE: 60,
+  /** Charakter: Punkte × Abweichung d = (Wert − 100)/100; Ego zählt nur über der Mitte (abziehend) */
+  CHAR: { composure: 8, sociability: 6, agreeableness: 4 } as Record<string, number>, EGO: 6,
+  /** Kabine: Ø der BEST_N besten Beziehungen × BEST_W + Ø der WORST_N schlechtesten × WORST_W (Ausreißer zählen); Einzelgänger × LONER */
+  BEST_N: 2, BEST_W: 0.08, WORST_N: 2, WORST_W: 0.12, LONER: 0.33,
+  /** Beziehung zum Cheftrainer × COACH_W */
+  COACH_W: 0.08,
+  /**
+   * Rolle und Eiszeit: gleitender Schnitt über ICE_WINDOW Spiele (≈ 6–8 Wochen) gegen die Erwartung der Rolle (MORALE.EXPECTED_TOI,
+   * Torhüter EXPECTED_TOI_G) − MORALE.TOI_GRACE; je Minute darunter − ICE_PER_MIN, höchstens ICE_MAX; Empfindlichkeit × (1 + Ego − Verträglichkeit, je über der Mitte)
+   */
+  ICE_WINDOW: 16, ICE_PER_MIN: 1.2, ICE_MAX: 8,
+  EXPECTED_TOI_G: { star: 50, top: 40, regular: 25, depth: 10, prospect: 5 } as Record<string, number>,
+  /** Spielraum der Mitte */
+  MIN: 20, MAX: 90,
+  /** Kabinenclown im Kader: unter der Mitte läuft die Moral × CLOWN schneller zurück (a4b) */
+  CLOWN: 1.3,
+};
+
 /** Reihenchemie (0–100) */
 export const CHEM = {
   /** Wachstum je gemeinsamem Spiel: Anteil der Lücke bis TARGET */

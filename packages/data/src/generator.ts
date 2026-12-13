@@ -363,6 +363,7 @@ export class WorldGenerator {
         adaptability: r200(rng.normal(100, 25)),
         malleability: r200(clamp(180 - o.age * 4 + rng.normal(0, 15), 10, 200)),
       }),
+      iceAvg: null,
       condition: { fitness: Math.round(rng.float(94, 100)), form: Math.round(clamp(rng.normal(50, 8), 20, 80)), morale: Math.round(clamp(rng.normal(62, 8), 30, 90)) },
       traits,
       contract: o.clubId
