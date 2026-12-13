@@ -5,7 +5,7 @@ import { overall, ageOn, toDisplay } from '../base/index.ts';
 import { autoMatchplan, teamStrength } from '../lineup/index.ts';
 import { slotsOption } from '../lineup/index.ts';
 import { ruleStrength } from '../lineup/index.ts';
-import { hash01 } from '../base/index.ts';
+import { coachGrid, hash01 } from '../base/index.ts';
 import { GOAL_TEXT } from '../board/index.ts';
 import { groupOf } from '../base/index.ts';
 
@@ -87,7 +87,7 @@ export function seasonPreview(world: World, ownClubId?: string): SeasonPreview {
     // Ersatzwert, falls der Kader (noch) keine vollständige Aufstellung hergibt
     let strength = ((units.F * 12 + units.D * 6) / 18) * 0.75 + units.G * 0.25;
     try {
-      const plan = autoMatchplan(roster, { countryCode: 'DE', importSlotsGame: rules.importSlotsGame, slots: slotsOption(world, club.id, roster) });
+      const plan = autoMatchplan(roster, { countryCode: 'DE', importSlotsGame: rules.importSlotsGame, slots: slotsOption(world, club.id, roster), grid: coachGrid(world, club.id) });
       const s = rules.young ? ruleStrength(world, club.id, plan, roster) : teamStrength(plan, new Map(roster.map((p) => [p.id, p])));
       if (Number.isFinite(s) && s > 0) strength = s;
     } catch { /* Ersatzwert */ }

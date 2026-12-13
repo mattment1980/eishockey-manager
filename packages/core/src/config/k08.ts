@@ -9,7 +9,12 @@
 export const K08 = {
   // ---------------------------------------------------------------- Duell
   /** Duellschärfe: Wirkung von 20 Wertpunkten Unterschied in Standardabweichungen des Zufalls. Spanne 0,02–0,08; m10 0,03 (Stärkewirkung p1 64–66 %) */
-  K: 0.03,
+  /**
+   * P-22 T-9 (Matthias 13.12.2026, Variante A): 0,030 → 0,028. Welt-Lauf T-8 (8 × 3): Top 4 gegen Bottom 4 Liga 1 −2,7 Punkte,
+   * Siegchance +1 Stärkepunkt −0,3 bis −1,3, Liga 2 −0,11 Tore. Das frühere Gegenargument (Saisonbeginn) entfällt seit T-8, weil die
+   * Form für Starke und Schwache gleich ist. Pfad „aus“: `P22.OFF_K`.
+   */
+  K: 0.028,
   /** Schwellen des Duells: klar gewonnen / verloren (Scheibe weg) / klar verloren (Konter). Spannen 0,8–1,2 / −1,2 … −0,7 / −2 … −1,4 */
   T_BIG: 1.0, T_LOSE: -0.9, T_CLEAR: -1.7,
   /** Punkte bei klar gewonnenem Duell ×BIG_MULT (1,2–2) */
@@ -24,6 +29,22 @@ export const K08 = {
   MISM_RATE: 0.25, MISM_CAP: 0.4, MISM_PTS: 3,
   /** Rolle: Anteil der Szenen, die der beste Rollenspieler trägt (0,5–0,9); Fehlbesetzung bei schwacher Eingespieltheit (0–0,3) */
   ROLE_TOP: 0.75, MISFIT: 0.15,
+  /**
+   * Zusammenspiel (P-22: benannt für das Testprotokoll, Budget Chemie und Eingespieltheit ≈ 0,24 Stärkepunkte, Konzept 3).
+   * Eingespieltheit der Taktik (0–100) wirkt über Fehlbesetzung (MISFIT), Mismatch (MISM_*), Risiko der Abwehrform und Falle;
+   * die Chemie der Reihe in Pass-Szenen (CHEM_K). FAM_DEFAULT: Eingespieltheit, wenn für eine Taktik kein Wert vorliegt.
+   */
+  FAM_DEFAULT: 65,
+  /** Fehlbesetzung = MISFIT × (1 − (Eingespieltheit − MISFIT_FAM_REF) / MISFIT_FAM_SPAN) × (1 − (Spielverständnis − MISFIT_IQ_REF) / MISFIT_IQ_SPAN), mindestens MISFIT_MIN */
+  MISFIT_FAM_REF: 50, MISFIT_FAM_SPAN: 100, MISFIT_IQ_REF: 120, MISFIT_IQ_SPAN: 200, MISFIT_MIN: 0.02,
+  /** Mismatch: Eingespieltheit über MISM_FAM_REF zählt je Punkt wie ein Wertpunkt im Vergleich Angreifer gegen Verteidiger; Chance = Siegwahrscheinlichkeit × MISM_SHARE (höchstens MISM_CAP) */
+  MISM_FAM_REF: 75, MISM_SHARE: 0.5,
+  /** Abwehrform: Risiko der Szenen × (Eingespieltheit − FAM_DZ_FROM) / FAM_DZ_SPAN, zwischen 0 und FAM_DZ_MAX */
+  FAM_DZ_FROM: 40, FAM_DZ_SPAN: 40, FAM_DZ_MAX: 1.2,
+  /** Falle: Wirkung × (Eingespieltheit des Forechecks − TRAP_FROM) / TRAP_SPAN, zwischen 0 und TRAP_MAX */
+  TRAP_FROM: 40, TRAP_SPAN: 40,
+  /** Chemie der Reihe: Zuschlag CHEM_K × (Chemie − CHEM_REF) / CHEM_SPAN in Pass-Szenen (Chemie 0–100) */
+  CHEM_REF: 50, CHEM_SPAN: 50,
   /** Aufschlag auf den Teil eines Werts über dem eigenen Schnitt (Spezialisten zählen mehr). Spanne 0–1 */
   EDGE: 0.5,
 
@@ -114,9 +135,18 @@ export const K08 = {
 
   // ---------------------------------------------------------------- Mannschaft, Form, Spielstand
   /** Tagesform je Team und Torhüter (Standardabweichung) */
-  FORM_SD: 0.1, GFORM_SD: 0.15,
-  /** Spielstand: Aufholen (je Tor Rückstand, höchstens 3) bzw. Zurückschalten bei Führung */
+  /** FORM_SD 0,10 → 0,045 (P-22 Test Lauf 2/2c/3c, T-6 Matthias 12.12.2026): der Zustand je Spieler erklärt einen Teil dessen, was vorher Team-Zufall war (mit P-22 aus gilt P22.OFF_FORM_SD) */
+  FORM_SD: 0.045, GFORM_SD: 0.15,
+  /** Spielstand: Aufholen (je Tor Rückstand, höchstens 3) bzw. Zurückschalten bei Führung – nur mit Schalter P22 aus */
   PUSH: 0.015, RELAX: 0,
+  /**
+   * Spielstand-Effekt (P-22 T-5, Matthias 12.12.2026), für alle Mannschaften unabhängig von der Moral: Wer zurückliegt, geht ins Risiko –
+   * je Tor Rückstand (höchstens PUSH_MAX) TRAIL_OFF mehr in eigenen Angriffsduellen und TRAIL_DEF weniger in eigenen Abwehrduellen
+   * (trifft öfter, fängt sich eher Konter). Wer ab LEAD_RELAX_FROM Toren führt, nimmt je Tor ab dort LEAD_RELAX Einsatz heraus
+   * (Angriff und Abwehr). Einheit wie der übrige Mannschaftsdruck (Zuschlag im Duell). Spannen: TRAIL_OFF 0–0,08, TRAIL_DEF 0–0,05, LEAD_RELAX 0–0,05.
+   */
+  /** 0,03 / 0,015 / 0,02 → 0,05 / 0,015 / 0,04 (P-22 Test Lauf 2/2c/3c, T-6 Matthias 12.12.2026): Liga 1 Ein-Tor-Spiele 37,3 %, 3+ Tore 41,0 % (DEL 39,6 / 37,9) */
+  TRAIL_OFF: 0.05, TRAIL_DEF: 0.015, LEAD_RELAX: 0.04, LEAD_RELAX_FROM: 3,
   /** Ermüdung zum Spielende, abhängig von der Ausdauer (0–0,15) */
   FATIGUE: 0.08,
   /** Heimvorteil: Faktor auf den Heimvorteil aus Halle und Stimmung */
@@ -126,7 +156,8 @@ export const K08 = {
   /** Moral wirkt bei Rückstand, Unterzahl, gegen Stärkere; Außenseiter-Bonus */
   MORALE_K: 0.05, MOR_UD: 0.1,
   /** Führungsspieler (höchstens 3) bei Rückstand; Motivator; Chemie */
-  LEAD_K: 0.025, MOTIV: 0.05, CHEM_K: 0.08,
+  /** CHEM_K 0,08 → 0,045 (P-22 Test Lauf 2/2c/3c, T-6 Matthias 12.12.2026): Chemie top lag mit 0,31–0,35 Punkten über dem Budget 0,24 (mit P-22 aus gilt P22.OFF_CHEM_K) */
+  LEAD_K: 0.025, MOTIV: 0.05, CHEM_K: 0.045,
   /** Eigenschaften im Duell (Wertpunkte) */
   TB_KAEMPFER: 10, TB_SCHOEN: 6, TB_NERV: 6, TB_BIG: 10, TB_HEIM: 4,
   /** Taktikfuchs: Eingespieltheit + (Punkte) */

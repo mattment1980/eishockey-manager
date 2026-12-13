@@ -9,6 +9,10 @@ import type { Side } from '../../base/index.ts';
 import type { Game } from './game.ts';
 import { ausgang, mmGrund, rd, type Ctx } from './util.ts';
 import { pickRole, w, wg, type SK, type TK } from './team.ts';
+import { tankShot } from './tank.ts';
+import { p22On } from '../../base/index.ts';
+import { COMMENTARY } from '../../config/commentary.ts';
+import { P22 } from '../../config/playerState.ts';
 
 const PASS_SCENES = new Set(['slotpass', 'quer', 'linie']);
 
@@ -28,6 +32,29 @@ function traitBonus(p: SK, sc: string, T: TK, game: Game, side: Side): number {
   }
   if (t.has('heimstark') && side === 0) b += K08.TB_HEIM;
   return b;
+}
+
+/**
+ * P-22: Hat der Zustand das Duell entschieden? Mit neutralem Zustand beider Spieler (Werte ÷ Zustandsfaktor `sf`; die Werte hängen
+ * linear daran, auch über EDGE) wäre der Ausgang ein anderer. Zählt Duelle und vom Zustand entschiedene Duelle (`Game.stateDuels`).
+ */
+function stateDuel(game: Game, r: number, sc: string, actor: SK, opp: SK, wA: number, wD: number): string | undefined {
+  const sa = actor.sf, sd = opp.sf;
+  let delta = game.k * (wA * (1 - 1 / sa) - wD * (1 - 1 / sd)) / 20;
+  if (sc === 'ecke' || sc === 'torraum') delta -= K08.CHK_K * opp.v.bodyChecking * (1 - 1 / sd) / 100;
+  if (PASS_SCENES.has(sc)) delta += K08.IQ_K * actor.v.hockeyIQ * (1 - 1 / sa) / 100 - K08.STK_K * opp.v.stickChecking * (1 - 1 / sd) / 100;
+  game.stateDuels[1]++;
+  if (ausgang(r) === ausgang(r - delta)) return undefined;
+  game.stateDuels[0]++;
+  return game.rec.keep ? duelReason(delta > 0 ? actor : opp, delta > 0 ? opp : actor) : undefined;
+}
+
+/** Grund, warum der Zustand das Duell entschieden hat (nur für das Szenenprotokoll): Einbruch des Unterlegenen, Trotz des Gewinners, Müdigkeit, sonst Moral/Form */
+function duelReason(winner: SK, loser: SK): string {
+  if (loser.gm - loser.moralev <= -COMMENTARY.STATE_DUEL_MOOD) return 'einbruch';
+  if (winner.gm - winner.moralev >= COMMENTARY.STATE_DUEL_MOOD) return 'trotz';
+  if (loser.perm + loser.temp >= COMMENTARY.STATE_DUEL_TIRED) return 'muede';
+  return 'moral';
 }
 
 /** Ein Angriff im Drittel: Szenen bis zum Schuss oder zum Scheibenverlust */
@@ -52,26 +79,29 @@ export function possession(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], start: 
     for (const k of new Set([...Object.keys(wd0), ...Object.keys(dzw)])) wd[k] = (wd0[k] ?? 0) * 0.5 + (dzw[k] ?? 0) * 0.5;
     if (D.shutdown) risk += K08.CHECK_BONUS;
     if (pp) risk += K08_PK_SC[D.special.pkFormation][sc] * K08.ST_MASTERY;
-    else risk += (K08_DZ_SC[D.dz][sc] + K08.DZ_ADJ[D.dz]) * Math.max(0, Math.min(1.2, (D.md - 40) / 40)) + K08.TEMPO_RISK[A.tac.tempo] * (sc === 'slotpass' || sc === 'quer' ? 1 : 0);
+    else risk += (K08_DZ_SC[D.dz][sc] + K08.DZ_ADJ[D.dz]) * Math.max(0, Math.min(K08.FAM_DZ_MAX, (D.md - K08.FAM_DZ_FROM) / K08.FAM_DZ_SPAN)) + K08.TEMPO_RISK[A.tac.tempo] * (sc === 'slotpass' || sc === 'quer' ? 1 : 0);
     const actor = pickRole(rng, A, ua, role);
     let opp = ud[K08_COVER[actor.pos]];
     if (rng.next() < K08.MISM_RATE * (D.dz === 'man' ? 0.5 : 1)) {
-      const ma = w(actor, { hockeyIQ: 0.5, passing: 0.5 }) + (A.mo - 75);
-      const md = w(opp, { hockeyIQ: 0.5, anticipation: 0.5 }) + (D.md - 75);
-      if (rng.next() < Math.min(K08.MISM_CAP, 1 / (1 + Math.exp(-K08.K * (ma - md) / 20)) * 0.5)) {
+      const ma = w(actor, { hockeyIQ: 0.5, passing: 0.5 }) + (A.mo - K08.MISM_FAM_REF);
+      const md = w(opp, { hockeyIQ: 0.5, anticipation: 0.5 }) + (D.md - K08.MISM_FAM_REF);
+      if (rng.next() < Math.min(K08.MISM_CAP, 1 / (1 + Math.exp(-game.k * (ma - md) / 20)) * K08.MISM_SHARE)) {
         opp = ud.reduce((x, p) => (w(p, wd) < w(x, wd) ? p : x));
         mism = K08.MISM_PTS;
         ctx.mmGrund = mmGrund(actor, opp);
       }
     }
     const tb = traitBonus(actor, sc, A, game, ctx.a) - traitBonus(opp, sc, D, game, ctx.b);
-    const chem = K08.CHEM_K * (PASS_SCENES.has(sc) ? (A.chem.lines[A.curF] - 50) / 50 : 0)
-      - K08.CHEM_K * (sc === 'slotpass' || sc === 'quer' ? (D.chem.pairs[Math.min(D.curD, D.chem.pairs.length - 1)] - 50) / 50 : 0);
-    let r = K08.K * (w(actor, wa) - w(opp, wd) + tb) / 20 + rng.normal(0, 1) - risk + A.form + A.push - D.form - D.push + chem;
+    const chemK = p22On() ? K08.CHEM_K : P22.OFF_CHEM_K;
+    const chem = chemK * (PASS_SCENES.has(sc) ? (A.chem.lines[A.curF] - K08.CHEM_REF) / K08.CHEM_SPAN : 0)
+      - chemK * (sc === 'slotpass' || sc === 'quer' ? (D.chem.pairs[Math.min(D.curD, D.chem.pairs.length - 1)] - K08.CHEM_REF) / K08.CHEM_SPAN : 0);
+    const wA = w(actor, wa), wD = w(opp, wd);
+    let r = game.k * (wA - wD + tb) / 20 + rng.normal(0, 1) - risk + A.form + A.pushOff - D.form - D.pushDef + chem;
     // eigene Aufgaben: Checks an Bande/vor dem Tor, Stockarbeit und Spielverständnis bei Pässen, Härte der Abwehr
     if (sc === 'ecke' || sc === 'torraum') r -= K08.CHK_K * (opp.v.bodyChecking - 140) / 100 + K08.PHYS_DUEL * ({ fair: -1, normal: 0, hard: 1 } as const)[D.tac.physicality];
     if (PASS_SCENES.has(sc)) r += K08.IQ_K * (actor.v.hockeyIQ - 140) / 100 - K08.STK_K * (opp.v.stickChecking - 140) / 100;
-    game.rec.scene(ctx.a, sc, actor.id, opp.id, rd(r), ausgang(r), mism > 0, mism > 0 ? ctx.mmGrund : undefined, i);
+    const zustand = p22On() ? stateDuel(game, r, sc, actor, opp, wA, wD) : undefined;
+    game.rec.scene(ctx.a, sc, actor.id, opp.id, rd(r), ausgang(r), mism > 0, mism > 0 ? ctx.mmGrund : undefined, i, zustand);
     if (r < K08.T_CLEAR) {
       ctx.taker = opp.id;
       game.stat(actor.id, 'giveaways'); game.stat(opp.id, 'takeaways'); // nur klare Scheibenverluste
@@ -162,23 +192,34 @@ export function shot(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], over: number,
   // Aussetzer: wahrscheinlicher bei schwacher Konzentration und nach langer Ruhe
   const lapse = K08.LAPSE * Math.max(0, (165 - g.concentration) / 50) * (1 + Math.min(2, ctx.quiet / K08.QUIET));
   const lapsed = rng.next() < lapse;
+  const gv0 = gv;
   if (lapsed) gv -= K08.LAPSE_PTS;
-  if (ctx.late && ctx.close) gv += K08.NERVE * (g.composure - 135) / 20;
+  const nerve = ctx.late && ctx.close ? K08.NERVE * (g.composure - 135) / 20 : 0;
+  if (ctx.late && ctx.close) gv += nerve;
   const sv = w(shooter, K08_SHOT_W[A.oz]);
-  const ga = wg(A.g, gw), gref = (gv + ga) / 2;
+  const ga = wg(A.g, gw);
   const ad = game.adv(ctx.a);
   const ppq = 1 + (K08.PP_Q - 1) * Math.max(0, ad) * (ad === 2 ? K08.PP_2X : 1);
-  let pg = ppq * (K08.SHOT_BASE + K08.SHOT_DANGER * over) * Math.exp(K08.K_G * (sv - gv) / 20 + K08.K_GG * (gref - gv) / 20 - D.gform);
-  if (isD && !ctx.rebound) pg *= K08.D_SHOT_Q;
-  if (last === 'linie' || (isD && !ctx.rebound)) pg *= Math.max(0.3, 1 + K08.SP_K * (shooter.v.shotPower - 140) / 100);
-  pg *= Math.max(0.3, 1 + K08.COMP_K * (shooter.v.composure - 140) / 100);
-  if (ctx.rebound) pg *= K08.RB_XG;
+  // Torchance gegen einen Torhüter mit Wert `gvx` und Tagesform `gf`
+  const chance = (gvx: number, gf: number): number => {
+    const gref = (gvx + ga) / 2;
+    let pg = ppq * (K08.SHOT_BASE + K08.SHOT_DANGER * over) * Math.exp(K08.K_G * (sv - gvx) / 20 + K08.K_GG * (gref - gvx) / 20 - gf);
+    if (isD && !ctx.rebound) pg *= K08.D_SHOT_Q;
+    if (last === 'linie' || (isD && !ctx.rebound)) pg *= Math.max(0.3, 1 + K08.SP_K * (shooter.v.shotPower - 140) / 100);
+    pg *= Math.max(0.3, 1 + K08.COMP_K * (shooter.v.composure - 140) / 100);
+    if (ctx.rebound) pg *= K08.RB_XG;
+    return pg;
+  };
+  const pg = chance(gv, D.gform);
   const xg = Math.min(0.6, pg);
   const goal = rng.next() < xg;
   game.stat(shooter.id, 'shotsOnGoal'); game.stat(shooter.id, 'xg', xg);
   const gid = D.goalieId;
   if (!game.pulled[ctx.b]) {
     game.stat(gid, goal ? 'goalsAgainst' : 'saves'); game.stat(gid, 'shotsAgainst');
+    // P-22 T-7: Erwartung mit dem Nennwert des Torhüters – ohne Tagesform, Aussetzer mit seiner Wahrscheinlichkeit (Maßstab der Form)
+    if (p22On()) game.stat(gid, 'xgaNominal', (1 - lapse) * Math.min(0.6, chance(gv0 + nerve, 0)) + lapse * Math.min(0.6, chance(gv0 - K08.LAPSE_PTS + nerve, 0)));
+    tankShot(D);
   }
   rec.shot(ctx, {
     shooter: shooter.id, passer, goalie: gid, ergebnis: goal ? 'tor' : 'gehalten', xg: Math.round(xg * 1000) / 1000,

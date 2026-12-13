@@ -24,7 +24,7 @@ describe('Chemie & Moral', () => {
     const scratched = world.players.filter((p) => p.contract?.clubId === home.id && !dressed.has(p.id));
     for (const p of scratched) expect(byId.get(p.id)!.condition.morale).toBeLessThanOrEqual(Math.max(p.condition.morale, 60) + (won ? 2 : 0) + 0.1);
   });
-  it('Leader-Bonus wird im Ticker angekündigt, Hitzkopf kassiert mehr Strafen', () => {
+  it('Leader treibt die Mannschaft an (Ticker), Hitzkopf kassiert mehr Strafen', () => {
     const base = input(world.clubs[0].id);
     const lead = base.plan.forwardLines[0][0];
     const withTrait = (t: string) => ({ ...base, players: base.players.map((p) => (p.position === 'G' ? p : { ...p, traits: [{ id: t as never, strength: 100 }] })) });
@@ -32,7 +32,7 @@ describe('Chemie & Moral', () => {
     for (let s = 0; s < 30; s++) {
       const arg = (h: TeamInput) => ({ home: h, away: input(world.clubs[1].id), seed: s, phase: 'playoff', format: world.leagues[0].format, keepEvents: false } as never);
       const r = simulateMatch(arg({ ...withTrait('leader'), captainId: lead }));
-      if (r.ticker.some((t) => t.text.includes('Leader-Bonus'))) announced++;
+      if (r.ticker.some((t) => t.text.includes('treibt seine Mannschaft an'))) announced++;
       pimHot += simulateMatch(arg(withTrait('hitzkopf'))).teamStats[0].pim;
       pimNormal += simulateMatch(arg(base)).teamStats[0].pim;
     }

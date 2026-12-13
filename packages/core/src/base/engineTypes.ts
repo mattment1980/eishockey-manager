@@ -86,6 +86,11 @@ export interface PlayerGameStats {
   shotsAgainst: number;
   goalsAgainst: number;
   saves: number;
+  /**
+   * P-22 T-7: erwartete Gegentore aus den Schüssen aufs Tor, während er im Tor stand, gerechnet mit seinem Nennwert (ohne Tagesform
+   * und Zustand, Aussetzer mit seiner Wahrscheinlichkeit). Maßstab der Torhüter-Form. Nur mit P-22 an; leeres Tor zählt nicht.
+   */
+  xgaNominal?: number;
 }
 
 export interface TeamStats {
@@ -207,6 +212,10 @@ export interface MatchResult {
   rules: RuleReport[];
   lineMatrix: LineMatrix;
   emptyNetGoals: [number, number];
+  /** P-22: Tankstand (Fitness im Spiel) je Spieler am Spielende – nur für Labor und Tests, geht nicht in den Spielstand */
+  tankEnd?: Record<string, number>;
+  /** P-22: Duelle im Angriff, davon vom Zustand entschieden [entschieden, alle] – nur Labor und Tests */
+  stateDuels?: [number, number];
   /** Ablauf für die Eisfläche, nur mit `keepEvents` */
   replay?: MatchReplay;
   /** Szenenprotokoll (nur K-08 mit `keepEvents`): Grundlage für Zeitlupe und Kommentar */

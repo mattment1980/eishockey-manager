@@ -9,6 +9,8 @@ import { K08 } from '../../config/k08.ts';
 import type { RuleReport, Side } from '../../base/index.ts';
 import type { Game } from './game.ts';
 import type { SK, TK } from './team.ts';
+import { tankTimeout } from './tank.ts';
+import { drawDayForm } from './team.ts';
 
 export interface RuleState { active: boolean; pending: boolean; fired: boolean; report: RuleReport }
 export interface RuleTeam {
@@ -100,6 +102,7 @@ function fireOnce(g: Game, tm: TK, rule: CoachingRule) {
       g.rec.coach(tm.side, 'auszeit', 'regel', { regel: rule.name });
       const m = tm.side === 0 ? g.mom : -g.mom;
       if (m < 0) g.mom *= K08.TO_RESET;
+      tankTimeout(g, tm.side);
     }
     if (a.type === 'benchPenalized') {
       const cond = rule.conditions.find((c) => c.type === 'playerPenalties');
@@ -153,7 +156,7 @@ function applyRuleEffects(g: Game, tm: TK) {
   tm.lineDz = dz ? R.baseDz.map(() => dz!) : [...R.baseDz];
   const fam = tm.input.familiarity ?? {};
   const fox = tm.ctraits.has('taktikfuchs') ? K08.FOX_MASTERY : 0;
-  tm.mfc = (fam['forecheck:' + tac.forecheck] ?? 65) + fox;
+  tm.mfc = (fam['forecheck:' + tac.forecheck] ?? K08.FAM_DEFAULT) + fox;
   tm.fs = shares;
   R.matchupsOn = matchups;
   R.pull = pull;
@@ -167,8 +170,8 @@ export function switchGoalie(g: Game, tm: TK): boolean {
   const p = tm.byId.get(backup);
   if (!p?.goalie) return false;
   tm.goalieId = backup;
-  tm.g = { ...p.goalie };
-  tm.gform = g.rng.normal(0, K08.GFORM_SD);
+  tm.setGoalie(p);
+  drawDayForm(tm, g.rng);
   g.rec.tick('coach', `Torhüterwechsel bei ${tm.shortName}: ${g.rec.name(tm.side, backup)} kommt ins Tor.`, tm.side);
   g.rec.proto('torhueterwechsel', tm.side, { goalie: backup });
   g.rec.ice();

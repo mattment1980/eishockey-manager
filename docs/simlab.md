@@ -63,6 +63,21 @@ pnpm simlab spiel spiegel2 '{"$team":{"tactics":{"tempo":"slow"}}}'   Taktik: Ma
 
 Im JSON einer Variante steht `$team` für Änderungen an Mannschaft A (Spiegel) bzw. an allen Mannschaften (Liga): `tactics`, `fitness`, `form`, `morale`, `forwards`, `defense` (Faktor je Positionsgruppe), `depth` (Faktor auf 3./4. Reihe und 3. Paar), `chemistry`, `familiarity` (Wert 0–100 setzen), `skaters` und `goalies` (Faktor auf die Attribute), `backupGoalie`. Alle anderen Schlüssel sind Stellschrauben.
 
+**Zustand im Spiel (P-22)** – Ergänzungen für das Testprotokoll `docs/p22-testprotokoll.md`:
+
+| Angabe | Wirkung |
+|---|---|
+| `$team.firstLine` | `{ "fitness", "form", "morale" }` nur für die erste Sturmreihe und das erste Verteidigerpaar (z. B. „unzufriedener Star“), nach den Werten für alle |
+| `$team.goalieState` | dasselbe nur für den Torhüter, der beginnt (z. B. „Torhüter in Form“) |
+| `$team.shares` | Eiszeitanteile `{ "f": [4 Werte], "d": [3 Werte] }`, z. B. kopflastig `{"f":[0.4,0.35,0.25,0],"d":[0.45,0.4,0.15]}` |
+| `$teamB` | Änderungen an Mannschaft B im Spiegel (gleiche Schlüssel wie `$team`); im Liga-Szenario ein Fehler |
+| `$spread` | Zustand je Spiel normal verteilt ziehen: `{ "morale": [60, 10], "form": [50, 12], "chemistry": [65, 10], "fitness": [m, s], "seed": 1 }` – Moral, Form, Fitness je Spieler, Chemie je Reihe/Paar; alle Mannschaften gleich, unabhängig von der Stärke, mit festem Startwert. Werte außerhalb 0–100 werden auf den Wertebereich gesetzt. `$team`/`$teamB` setzen danach einzelne Werte fest |
+| `{"P22.ON": false}` | Schalter P-22 aus (Verhalten vor P-22) |
+| `--basis <variante>` | Basis statt „alles wie heute“, z. B. `--basis '{"$spread":{"morale":[60,10]}}'`; alle Varianten laufen gepaart dagegen |
+| Liste von Varianten | JSON-Datei oder JSON mit `[ { "key": "z1", … }, … ]` rechnet alle Varianten in einem Durchgang (Schlüssel `key` = Name der Variante) |
+
+Neue Kennzahlen (ohne Intervall; Spiegel = Mannschaft A, Liga = alle Mannschaften): `come2` Siege nach 2+ Toren Rückstand, `trail2` Anteil mit 2+ Toren Rückstand, `t3trail` Tordifferenz im Schlussdrittel des nach 40 Minuten Zurückliegenden, `tankTop` / `tank4` Tankverlust bis Spielende (drei Feldspieler mit der meisten Eiszeit bzw. vierte Sturmreihe), `stateShare` Anteil der Duelle im Angriff, die mit neutralem Zustand beider Spieler anders ausgegangen wären. Im Spiegel zusätzlich je Spiel (gepaart): `pd1A`, `pd2A`, `pd3A` Tordifferenz von A je Drittel. Die Stärkewirkung (+1 Stärkepunkt) steht im Liga-Szenario als `p1`.
+
 Wie viele Spiele? Die Siegquote streut je Spiel um 50 Punkte. Für ±2 Punkte braucht es rund 2.400 Spiele, für ±1 Punkt rund 9.600. Stellschrauben, die nur Wahrscheinlichkeiten verschieben, laufen mit der Basis fast gleich (Spalte „Gleichlauf“ nahe 1) und brauchen viel weniger; Änderungen, die den Spielablauf verschieben, laufen auseinander (Gleichlauf 0,3–0,6). Rechenzeit: rund 10 ms je Spiel und Kern.
 
 Stolpersteine, die das Labor abfängt:
@@ -75,11 +90,12 @@ Stolpersteine, die das Labor abfängt:
 
 Grundlage für gewürfelte Spielergebnisse im Welt-Lauf (Lieferung 4). Gespeichert in `packages/sim/calibration.json`, je Ligaebene:
 
-- **Kurve:** Heimsieg-Chance = 1 / (1 + exp(−(a + b·d + c·e))) mit d = Stärkeunterschied der Aufstellungen in Anzeigepunkten (Heim minus Gast, `teamStrength`) und e = Heimvorteil (`homeEdge`). Gemessen aus je 12.000 Liga-Spielen mit vier Stufen Heimvorteil, Mannschaften nach 39 Spieltagen.
+- **Kurve:** Heimsieg-Chance = 1 / (1 + exp(−(a + b·d + c·e))) mit d = Stärkeunterschied der Aufstellungen in Anzeigepunkten (Heim minus Gast, Tagesstärke `dayStrength`: Zustand vor dem Spiel wie in der Engine, Torhüter über die Tagesform; mit P-22 aus = `teamStrength`; P-22 Schritt 9). Beim Eichen gilt die Tagesstärke der tatsächlich aufgestellten Mannschaften je Spiel (mit Ersatztorhüter-Wechsel), beim Würfeln ebenso und e = Heimvorteil (`homeEdge`). Gemessen aus je 12.000 Liga-Spielen mit vier Stufen Heimvorteil, Mannschaften nach 39 Spieltagen.
 - **Ergebnistabelle:** je Chancen-Bereich und Sieger die gemessene Häufigkeit von (Tore Sieger, Tore Verlierer, Art der Entscheidung). Keine Poisson-Annahme – die Engine liefert mehr Verlängerungen und mehr klare Siege als unabhängige Poisson-Tore, und daran hängt die Fanstimmung.
 - **Würfeln:** `drawResult(tabelle, d, e, u1, u2)` in `packages/sim/src/match/curve.ts`.
 
 Stand 04.12.2026: Steigung 0,55–0,60 je Stärkepunkt in allen drei Ligen; bei gleicher Stärke und üblichem Heimvorteil gewinnt die Heimmannschaft 55–57 %.
+Stand 13.12.2026 (P-22 T-7, Tagesstärke): Steigung 0,69 / 0,64 / 0,66 (Liga 1/2/3), +1 Stärkepunkt 66,5 / 65,5 / 65,9 % Siege.
 
 Die Tabelle gehört zum Stand der Engine (`engineStand` in der Datei: Prüfsumme über `core/src/engine`, `ratings.ts`, `lineup.ts`, `config/engine.ts`). `pnpm check:full` meldet, wenn sie nicht mehr passt; dann `pnpm simlab eichen` (rund 2–5 Minuten). Der Hinweis bricht die Prüfung nicht ab, weil die Tabelle das Spiel selbst nicht berührt.
 

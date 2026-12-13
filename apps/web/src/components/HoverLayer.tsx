@@ -4,7 +4,7 @@ import { useStore } from '../store.tsx';
 import { moodLabel } from './PlayerSheet.tsx';
 import { KnowledgeDots } from './KnowledgeDots.tsx';
 import { Talent } from './Talent.tsx';
-import { OverallBadge, EffectiveBadge } from './Badges.tsx';
+import { OverallBadge, EffectiveBadge, ConditionIcons } from './Badges.tsx';
 import { POSITION_LABEL, TRAIT_LABEL, NATION_LABEL, euro } from '../labels.ts';
 import { fmt1 } from '../format.ts';
 
@@ -75,7 +75,7 @@ function PlayerCard({ id }: { id: string }) {
       <div className="pcard-row"><span>Talent</span><Talent view={own ? { stars: talentStars(p.hidden.potential) } : view!.talent} /></div>
       {own ? (
         <>
-          <div className="pcard-row"><span>Aktuelle Stärke</span><EffectiveBadge p={p} /></div>
+          <div className="pcard-row"><span>Aktuelle Stärke</span><span><ConditionIcons p={p} /><EffectiveBadge p={p} /></span></div>
           <div className="pcard-grid">
             <span>Fitness <b>{Math.round(p.condition.fitness)} %</b><small>{fitnessLabel(p.condition.fitness)}</small></span>
             <span>Form <b>{Math.round(p.condition.form)}</b><small>{formLabel(p.condition.form)}</small></span>

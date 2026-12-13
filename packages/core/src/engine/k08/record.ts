@@ -5,9 +5,10 @@
 import type {
   EventType, LineMatrix, MatchEvent, MatchReplay, MatchResult, ReplayStep, SceneEntry, ShotLocation, Side, TeamLineStats, TeamStats, TickerLine,
 } from '../../base/index.ts';
-import { emptyTeamStats, emptyUnit } from '../../base/index.ts';
+import { emptyTeamStats, emptyUnit, p22On } from '../../base/index.ts';
 import type { Ctx, Game, St } from './game.ts';
 import { ruleReports, ruleShot } from './rules.ts';
+import { tankEnd } from './tank.ts';
 
 type TKey = 'breakouts' | 'breakoutsClean' | 'entriesControlled' | 'entriesControlledSuccess' | 'dumpIns' | 'dumpInsRecovered';
 const PEN_DE: Record<number, string> = { 2: '2 Minuten', 4: '2+2 Minuten', 5: '5 Minuten' };
@@ -126,8 +127,9 @@ export class Recorder {
     this.push('faceoff', win, { winner: actor, loser: opp }, zoneOf === null ? 'center' : zoneOf === win ? 'defense' : 'offense');
     this.proto('bully', win, { actor, opp, zone: zoneOf === null ? 'mitte' : zoneOf === win ? 'abwehr' : 'angriff' });
   }
-  scene(side: Side, scene: string, actor: string, opp: string, r: number, ausgang: string, mismatch: boolean, grund: string | undefined, i: number) {
-    this.proto('szene', side, { scene, actor, opp, r, ausgang, mismatch, grund: grund ?? null });
+  scene(side: Side, scene: string, actor: string, opp: string, r: number, ausgang: string, mismatch: boolean, grund: string | undefined, i: number, zustand?: string) {
+    // P-22: `zustand` = Grund, wenn der Zustand das Duell entschieden hat (moral, muede, trotz, einbruch)
+    this.proto('szene', side, { scene, actor, opp, r, ausgang, mismatch, grund: grund ?? null, ...(zustand ? { zustand } : {}) });
     if (this.keep) { this.sceneN = i + 1; this.replay.steps.push({ t: Math.round(this.g.clock * 10) / 10, k: 'offense', team: side, n: this.sceneN }); }
   }
   hit(side: Side, hitter: string, victim: string, ort: string, hart: boolean) {
@@ -272,6 +274,7 @@ export class Recorder {
       rules: ruleReports(g),
       lineMatrix: this.matrix,
       emptyNetGoals: g.emptyNet,
+      ...(p22On() ? { tankEnd: tankEnd(g), stateDuels: [...g.stateDuels] as [number, number] } : {}),
       ...(this.keep ? { replay: this.replay, scenes: this.scenes, momentum: this.momentum } : {}),
     };
   }

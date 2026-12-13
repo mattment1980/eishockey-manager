@@ -4,15 +4,18 @@
  * Zufall nur über `Rng`. Die Statistik (Spieler, Mannschaft, Reihen) und das Szenenprotokoll entstehen nebenbei
  * und wirken nicht auf den Ablauf.
  */
-import { Rng } from '../../base/index.ts';
+import { Rng, p22On } from '../../base/index.ts';
 import { C } from '../../config/engine.ts';
+import { P22 } from '../../config/playerState.ts';
 import {
   K08, K08_BO, K08_BO_FC, K08_COVER, K08_FOX_COUNTER, K08_HARD_PENS, K08_PEN_KINDS, K08_W,
 } from '../../config/k08.ts';
 import type { MatchInput, PlayerGameStats, Side } from '../../base/index.ts';
-import { TK, w, wg, type SK } from './team.ts';
+import { TK, drawDayForm, w, wg, type SK } from './team.ts';
 import { possession, shot } from './play.ts';
 import { Recorder } from './record.ts';
+import { tankBreak, tankIce, tankTime, tankTimeout } from './tank.ts';
+import { moodIce } from './mood.ts';
 import { afterGoalAgainst, coaching, initRules, ruleTime } from './rules.ts';
 import { ausgang, clutch, maxBy, rd, type Box, type Ctx } from './util.ts';
 export type { Ctx } from './util.ts';
@@ -21,6 +24,16 @@ export type StateKind = 'faceoff' | 'loose' | 'breakout' | 'neutral' | 'oz';
 /** Nächster Spielzustand: Art, Seite (Bully: verteidigendes Team, null = Mittelkreis), Startpunkte, Art des Eintritts */
 export interface St { k: StateKind; s: Side | null; p: number; q?: 'controlled' | 'dump' | 'rush' | 'turnover' }
 const st = (k: StateKind, s: Side | null, p = 0, q?: St['q']): St => ({ k, s, p, q });
+
+/**
+ * P-22 T-5 Spielstand-Effekt für eine Mannschaft mit `d` Toren Rückstand (negativ = Führung): Rückstand → Risiko (mehr in eigenen
+ * Angriffsduellen, weniger in eigenen Abwehrduellen), klare Führung → Einsatz heraus (beides weniger). `trail`/`relax` = Stufen für den Ticker.
+ */
+export function scoreEffect(d: number): { off: number; def: number; trail: number; relax: number } {
+  const trail = Math.min(K08.PUSH_MAX, Math.max(0, d));
+  const relax = Math.max(0, -d - K08.LEAD_RELAX_FROM + 1);
+  return { off: K08.TRAIL_OFF * trail - K08.LEAD_RELAX * relax, def: -K08.TRAIL_DEF * trail - K08.LEAD_RELAX * relax, trail, relax };
+}
 
 export class Game {
   rng: Rng;
@@ -38,6 +51,10 @@ export class Game {
   lastGoal: [number, number] = [-999, -999];
   onice: [string[], string[]] = [[], []];
   timeout: [boolean, boolean] = [false, false];
+  /** P-22: Nummer der aktuellen Eis-Aufstellung (Tank) */
+  iceSeq = 0;
+  /** P-22: Duelle im Angriff, davon vom Zustand entschieden: [entschieden, alle] */
+  stateDuels: [number, number] = [0, 0];
   pulled: [boolean, boolean] = [false, false];
   pens: [number, number] = [0, 0];
   ppg: [number, number] = [0, 0];
@@ -53,6 +70,8 @@ export class Game {
   zoneSide: Side | null = null;
   inOt = false;
   ps = new Map<string, PlayerGameStats>();
+  /** Duellschärfe (T-9: Pfad „aus“ mit dem alten Wert) */
+  readonly k = p22On() ? K08.K : P22.OFF_K;
   rec: Recorder;
   shootoutRes?: { attempts: { team: Side; shooterId: string; goalieId: string; scored: boolean }[]; score: [number, number] };
 
@@ -61,9 +80,9 @@ export class Game {
     this.T = [new TK(0, input.home), new TK(1, input.away)];
     this.playoff = input.phase === 'playoff';
     for (const tm of this.T) {
-      tm.form = this.rng.normal(0, K08.FORM_SD);
+      tm.form = this.rng.normal(0, p22On() ? K08.FORM_SD : P22.OFF_FORM_SD);
     }
-    for (const tm of this.T) tm.gform = this.rng.normal(0, K08.GFORM_SD);
+    for (const tm of this.T) drawDayForm(tm, this.rng);
     for (const tm of this.T) {
       const ids = [...tm.all.map((p) => p.id), ...tm.input.plan.goalies];
       for (const id of ids) {
@@ -72,6 +91,7 @@ export class Game {
           playerId: id, team: tm.side, goals: 0, assists: 0, shotsOnGoal: 0, shotAttempts: 0, shotsMissed: 0,
           shotsBlockedAgainst: 0, blocks: 0, hits: 0, giveaways: 0, takeaways: 0, faceoffsWon: 0, faceoffsLost: 0,
           pim: 0, plusMinus: 0, toi: 0, ppToi: 0, shToi: 0, xg: 0, shotsAgainst: 0, goalsAgainst: 0, saves: 0,
+          ...(p22On() ? { xgaNominal: 0 } : {}),
         });
       }
     }
@@ -92,6 +112,7 @@ export class Game {
     const dt = secs * K08.TSCALE * K08.TEMPO[this.T[side].tac.tempo];
     const per0 = Math.floor(this.clock / 1200);
     this.rec.account(dt);
+    tankTime(this, dt);
     ruleTime(this, dt);
     this.clock += dt;
     const m = Math.abs(this.mom);
@@ -99,6 +120,7 @@ export class Game {
     this.mom *= Math.exp(-dt / tau);
     if (Math.floor(this.clock / 1200) > per0) {
       this.mom *= K08.MOM_BREAK; // Drittelpause
+      tankBreak(this);
       if (!this.inOt && per0 < 2) this.rec.periodBreak(per0 + 1);
     }
     for (const sd of [0, 1] as Side[]) {
@@ -172,6 +194,7 @@ export class Game {
       this.timeout[side] = true;
       this.rec.coach(side, 'auszeit', 'zwei_schnelle_gegentore', { momentum: Math.round(m) });
       this.mom *= K08.TO_RESET;
+      tankTimeout(this, side);
     }
   }
 
@@ -247,6 +270,8 @@ export class Game {
   setIce(a: SK[], b: SK[]) {
     const ids = (u: SK[]) => [...new Set(u.map((p) => p.id))];
     this.onice = [ids(a), ids(b)];
+    moodIce(this, [a, b]);
+    tankIce(this, [a, b]);
     this.rec.ice();
   }
   /** Einheiten aus Sicht des Angreifers a */
@@ -255,7 +280,7 @@ export class Game {
     return a === 0 ? u : [u[1], u[0]];
   }
   phys(side: Side): number { return K08.PHYS_DUEL_TAC[this.T[side].tac.physicality]; }
-  duel(a: number, d: number, mod = 0): number { return K08.K * (a - d) / 20 + this.rng.normal(0, 1) - mod; }
+  duel(a: number, d: number, mod = 0): number { return this.k * (a - d) / 20 + this.rng.normal(0, 1) - mod; }
 
   // ------------------------------------------------------------------ Ablauf
 
@@ -302,9 +327,20 @@ export class Game {
         const d = this.g[1 - i] - this.g[i];
         const ad = this.adv(i) + (this.pulled[i] ? 1 : 0) - (this.pulled[1 - i] ? 1 : 0);
         const pp = K08.PP_ADV * ad * (Math.abs(ad) === 2 ? K08.PP_2X : 1);
-        const fat = K08.FATIGUE * (this.clock / K08.CLOCK) * (1 - (this.T[i].stamina - 135) / 60);
+        // P-22: Müdigkeit je Spieler über den Tank; der Mannschaftsabzug nach Spieluhr gilt nur noch mit P-22 aus
+        const fat = p22On() ? 0 : K08.FATIGUE * (this.clock / K08.CLOCK) * (1 - (this.T[i].stamina - 135) / 60);
         const home = i === 0 ? K08.HOME_K * (this.input.homeEdge ?? C.HOME) : 0;
         const Ti = this.T[i], To = this.T[1 - i];
+        if (p22On()) {
+          // P-22: Moral, Aufholen, Leader, Motivator und Momentum wirken je Spieler über die Spielmoral (mood.ts); es bleiben Überzahl und Heimvorteil
+          this.coachReact(i, d);
+          this.maybeTimeout(i);
+          const sc = scoreEffect(d);
+          Ti.pushOff = pp + home + sc.off;
+          Ti.pushDef = pp + home + sc.def;
+          this.scoreStage(i, sc.trail, sc.relax);
+          continue;
+        }
         const mor = (Ti.morale - 50) / 50;
         const situ = (d > 0 ? 1 : 0) + (ad < 0 ? 1 : 0) + (Ti.strength < To.strength ? 1 : 0);
         let moral = K08.MORALE_K * mor * situ;
@@ -317,11 +353,17 @@ export class Game {
         }
         this.coachReact(i, d);
         this.maybeTimeout(i);
-        Ti.push = K08.PUSH * Math.min(K08.PUSH_MAX, Math.max(0, d)) - K08.RELAX * Math.min(K08.PUSH_MAX, Math.max(0, -d - 1)) + pp - fat + home + moral + lead + Ti.motivated + this.momBonus(i);
+        Ti.pushOff = Ti.pushDef = K08.PUSH * Math.min(K08.PUSH_MAX, Math.max(0, d)) - K08.RELAX * Math.min(K08.PUSH_MAX, Math.max(0, -d - 1)) + pp - fat + home + moral + lead + Ti.motivated + this.momBonus(i);
       }
       this.rec.step(state);
       state = this.stepState(state);
     }
+  }
+  /** T-5: Wechsel der Spielstand-Stufe im Szenenprotokoll (nur keepEvents, für den Ticker); je Stufe einmal je Mannschaft */
+  scoreStage(i: Side, trail: number, relax: number) {
+    const T = this.T[i];
+    if (trail > T.trailStage) { T.trailStage = trail; if (trail >= 2) this.rec.proto('spielstand', i, { art: 'risiko', tore: trail }); }
+    if (relax > T.relaxStage) { T.relaxStage = relax; this.rec.proto('spielstand', i, { art: 'zurueck', tore: relax + K08.LEAD_RELAX_FROM - 1 }); }
   }
   stepState(s: St): St {
     switch (s.k) {
@@ -380,7 +422,7 @@ export class Game {
     if (kind === 'W') { checker = ub[carrier.pos === 'LW' ? 3 : 4]; wd = K08_W.BOARDS_D; }
     else { checker = maxBy(ub.slice(0, 3), (p) => w(p, K08_W.FC)); wd = K08_W.FC; }
     const mod = K08_BO_FC[A.tac.breakout][B.tac.forecheck] + K08.FC_INT[B.tac.forecheckIntensity] + K08.TEMPO_RISK[A.tac.tempo];
-    const r = this.duel(w(carrier, wa), w(checker, wd), mod) + A.form + A.push - B.form - B.push
+    const r = this.duel(w(carrier, wa), w(checker, wd), mod) + A.form + A.pushOff - B.form - B.pushDef
       - (wd === K08_W.FC ? K08.WR_DUEL * (checker.v.workRate - 140) / 20 : 0) + K08.GPP_BO * (A.g.puckPlaying - 130) / 40;
     this.rec.tstat(a, 'breakouts'); if (r >= 0) this.rec.tstat(a, 'breakoutsClean');
     this.rec.proto('aufbau', a, { art: A.tac.breakout, actor: carrier.id, opp: checker.id, r: rd(r), ausgang: ausgang(r) });
@@ -426,7 +468,7 @@ export class Game {
     this.tick(a, K08.T_NEUTRAL);
     const [ua, ub] = this.unitsFor(a);
     const carrier = maxBy(ua.slice(0, 3), (p) => w(p, K08_W.CARRY));
-    const trap = K08.TRAP[B.tac.forecheck] * Math.max(0, Math.min(K08.TRAP_MAX, (B.mfc - 40) / 40));
+    const trap = K08.TRAP[B.tac.forecheck] * Math.max(0, Math.min(K08.TRAP_MAX, (B.mfc - K08.TRAP_FROM) / K08.TRAP_SPAN));
     let stopper: SK, wd: Record<string, number>;
     if (trap > 0) { stopper = ub[B.tac.forecheck === 'leftWingLock' ? 0 : 1]; wd = K08_W.TRAP; }
     else { stopper = ub[K08_COVER[carrier.pos]]; wd = K08_W.GAP; }
@@ -439,7 +481,7 @@ export class Game {
         this.rec.proto('abseits', a, { actor: carrier.id });
         return st('faceoff', null);
       }
-      const r = this.duel(w(carrier, K08_W.CARRY), w(stopper, wd), mod) + A.form + A.push - B.form - B.push;
+      const r = this.duel(w(carrier, K08_W.CARRY), w(stopper, wd), mod) + A.form + A.pushOff - B.form - B.pushDef;
       if (r >= K08.T_BIG && this.penCheck(b, stopper, K08.PEN_ENTRY, 'neutral', false, carrier)) return st('faceoff', null);
       this.rec.proto('einstieg', a, { actor: carrier.id, opp: stopper.id, r: rd(r), ausgang: ausgang(r), falle: trap > 0 });
       this.rec.tstat(a, 'entriesControlled'); if (r >= 0) this.rec.tstat(a, 'entriesControlledSuccess');
@@ -463,7 +505,7 @@ export class Game {
     const ret = chaser.pos !== 'C' ? ub[chaser.pos === 'RW' ? 3 : 4] : maxBy(ub.slice(3), (p) => w(p, K08_W.RETRIEVE));
     const gp = K08.GPUCK * (B.g.puckPlaying - 130) / 40; // Torhüter stoppt Einwürfe
     mod += gp - K08.FC_INT[A.tac.forecheckIntensity] * K08.FC_INT_DUMP + this.phys(b) - this.phys(a);
-    const r = this.duel(w(chaser, K08_W.CHASE), w(ret, K08_W.RETRIEVE), mod) + A.form + A.push - B.form - B.push;
+    const r = this.duel(w(chaser, K08_W.CHASE), w(ret, K08_W.RETRIEVE), mod) + A.form + A.pushOff - B.form - B.pushDef;
     if (r >= 0 && this.penCheck(b, ret, K08.PEN_DUMP_DEF, 'einwurf', false, chaser)) return st('faceoff', b);
     if (r < 0 && this.penCheck(a, chaser, K08.PEN_DUMP_ATT, 'einwurf_att', true, ret)) return st('faceoff', null);
     if (r >= 0) { this.touch[a] = [chaser.id]; this.touch[b] = []; }
@@ -495,10 +537,10 @@ export class Game {
     }
     if (res === 'penalty') {
       // verzögerte Strafe: Angriff läuft weiter, bis der Gegner die Scheibe berührt
-      A.push += K08.PP_ADV;
+      A.pushOff += K08.PP_ADV;
       const cx: Ctx = { ...ctx, helpers: [...ctx.helpers], shooter: undefined };
       const r2 = possession(this, A, ua, B, ub, K08.DELAYED_PTS, cx).res;
-      A.push -= K08.PP_ADV;
+      A.pushOff -= K08.PP_ADV;
       this.zoneSide = null;
       if (r2 === 'goal' || r2 === 'save') this.s[a]++;
       if (r2 === 'goal') {
@@ -620,8 +662,12 @@ export class Game {
       const a = side, b = (1 - side) as Side, A = this.T[a], B = this.T[b];
       const ua = this.otUnit(a), ub = this.otUnit(b);
       this.onice = a === 0 ? [ua.map((p) => p.id), ub.map((p) => p.id)] : [ub.map((p) => p.id), ua.map((p) => p.id)];
+      const bySide: [SK[], SK[]] = a === 0 ? [ua, ub] : [ub, ua];
+      moodIce(this, bySide);
+      tankIce(this, bySide);
       this.rec.ice();
       this.rec.accountOt(K08.T_OT);
+      tankTime(this, K08.T_OT);
       this.clock += K08.T_OT;
       const att = maxBy(ua, (p) => w(p, K08_W.OT) + this.rng.normal(0, K08.OT_PICK_NOISE));
       const de = this.rng.pick(ub);

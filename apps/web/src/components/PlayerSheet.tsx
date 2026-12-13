@@ -1,7 +1,7 @@
 import type { Player } from '@ehm/schema';
 import { GOALIE_ATTRIBUTES } from '@ehm/schema';
 import {
-  overall, toDisplay, toDisplay1, effectiveRating, ageOn, talentStars, formLabel, fitnessLabel, PERK_LABEL, PROMISE_LABEL, ROLE_LABEL,
+  overall, toDisplay, toDisplay1, estimatedRating, coachGrid, ageOn, talentStars, formLabel, fitnessLabel, PERK_LABEL, PROMISE_LABEL, ROLE_LABEL,
   attrChange, ovrChange, devFactors, injuryStatus, injuryLabel, prognosisText, formatDate, type PlayerView, type AttrView,
 } from '@ehm/core';
 import type { World } from '@ehm/schema';
@@ -18,6 +18,7 @@ import { Sheet } from './Sheet.tsx';
 import { CareerStats } from './CareerStats.tsx';
 import { PlayerGrades } from './Grade.tsx';
 import { fmt1 } from '../format.ts';
+import { ConditionIcons } from './Badges.tsx';
 
 const CAT_WIDTH: Record<string, number> = { 'sehr schwach': 25, schwach: 42, solide: 58, stark: 74, 'sehr stark': 90 };
 export const moodLabel = (m: number) => (m >= 75 ? 'euphorisch' : m >= 62 ? 'gut' : m >= 48 ? 'okay' : m >= 35 ? 'gereizt' : 'unzufrieden');
@@ -85,7 +86,7 @@ export function PlayerSheet({ player, date, onClose, view, clubName, children, w
   const ov = view?.overall;
   const base = overall(p);
   const talent = view ? view.talent : { stars: talentStars(p.hidden.potential) };
-  const { clubById } = useStore();
+  const { clubById, world: storeWorld, club } = useStore();
   const team = p.contract ? clubById.get(p.contract.clubId) : undefined;
   const cond = p.condition;
 
@@ -112,10 +113,10 @@ export function PlayerSheet({ player, date, onClose, view, clubName, children, w
             {'category' in ov && <small>{ov.category}</small>}
           </div>
         ) : (
-          <div className="ph-rating" data-tip="Grundstärke auf der Position; darunter die aktuelle Stärke mit Fitness, Form und Moral">
+          <div className="ph-rating" data-tip="Grundstärke auf der Position; darunter die aktuelle Stärke mit Fitness, Form und Moral, wie das Trainerteam sie einschätzt">
             <span>Gesamt</span>
             <b>{fmt1(toDisplay1(base))}</b>
-            <small>aktuell <strong>{fmt1(toDisplay1(effectiveRating(p, base)))}</strong> <DevArrow delta={ovrChange(p)} /></small>
+            <small>aktuell <strong>{fmt1(toDisplay1(estimatedRating(p, club ? coachGrid(storeWorld, club.id) : undefined, base)))}</strong> <DevArrow delta={ovrChange(p)} /> <ConditionIcons p={p} /></small>
           </div>
         )}
       </div>

@@ -17,7 +17,7 @@ export {
   onOrAfter, overall, partnerShare, patienceLabel, payFactorOf, perkCost, playClubId, playerIndex, policyOf, posGroup,
   positionFit, probe, profileGoalie, profileSkater, revenueOf, riskLabel, roomLevel, rosterCount, rosterOf, rulesOf,
   rulesOfFor, rulesOfLeague, seasonAge, seasonLabel, seasonOfDate, seasonRunning, setComp, setSummer, slotFit, slotRating,
-  squadOf, staffOfClub, stance, subLabel, summerClubs, summerOf, talentStars, terminCostsUnit, threeLinesCost, toDisplay,
+  squadOf, staffOfClub, stance, readiness, stateFactor, coachGrid, estimatedRating, conditionFlags, goalieShift, subLabel, summerClubs, summerOf, talentStars, terminCostsUnit, threeLinesCost, toDisplay,
   toDisplay1, trainingDays, unitsDropped, updateClub, updatePlayer, weekDays, youngClass,
 } from './base/index.ts';
 export {
@@ -55,10 +55,10 @@ export {
   D_SLOTS, F_SLOTS, RULE_TEMPLATES, TACTIC_KEY_LABEL, applyShortage, autoMatchplan, bestStrength, captainOf, chooseCaptain,
   climateIssues, coachingCapacity, describeAction, describeCondition, familiarityLabel, familiarityValue, hasTrait,
   isFillTemp, isImport, isTemp, lineupOptions, pairKey, planCheck, pruneChemistry, ruleStrength, sanitizePlan,
-  seedChemistry, seedFamiliarity, slotsOption, tacticValueLabel, teamClimate, teamFamiliarity, teamStrength, unitChemistry,
+  seedChemistry, seedFamiliarity, slotsOption, tacticValueLabel, teamClimate, teamFamiliarity, teamStrength, dayStrength, unitChemistry,
   updateAfterGames, youngOption,
 } from './lineup/index.ts';
-export { simulateMatch } from './engine/index.ts';
+export { drainFactor, gameMorale, scoreEffect, simulateMatch, tankStep, traitShift } from './engine/index.ts';
 export {
   type Cond, type EventCategory, HOOKS, MOOD_LABEL, type OutcomeSpec, type Pick, RANDOM_EVENTS, SPONSOR_LABEL, TERMINE,
   type TerminDef, type TextSpec, applyEffects, eventCtx, randomDef, terminBlocked, terminDef, terminSlots, wear,
@@ -72,7 +72,7 @@ export {
   lineupIssues, lineupStuck, loadLabel, makeInjury, medicalFactors, nextMatchDate, nextTrainingWeek, overallAt, ovrChange,
   planById, planOf, plansFor, prognosisText, progressRetrain, recoverFitness, recoveryFactor, resetDevRef,
   retrainMonthsLeft, retrainOptions, retrainPace, rosterAverages, runTraining, seedDevRef, setGroupPlan, startCamp,
-  startRetrain, suggestPlan, suggestTraining, summerDrive, talentSpeed, trainingDev, updateCondition, weekEffect,
+  startRetrain, suggestPlan, suggestTraining, summerDrive, talentSpeed, trainingDev, updateCondition, weekEffect, expectedGame, lineupDefense, winExpectation,
   weekStatus, withInjury,
 } from './training/index.ts';
 export {

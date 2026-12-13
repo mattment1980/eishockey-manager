@@ -143,7 +143,7 @@ export interface YoungFill {
  * `players` = Kader plus Ersatzleute der Personalnot; `noCount` = wer nicht für die Pflicht zählt (Personalnot, Hochgezogene
  * unter der Lizenzschwelle); `fill` = Stärke der Platzhalter oder null (unter der Lizenzschwelle).
  */
-export function applyYoungRule(plan: Matchplan, players: Player[], club: Club, fixture: Fixture, rules: CheckRules, ctx: CheckContext, fill: TempStrength | null, template?: Player): YoungFill {
+export function applyYoungRule(plan: Matchplan, players: Player[], club: Club, fixture: Fixture, rules: CheckRules, ctx: CheckContext, fill: TempStrength | null, template?: Player, grid?: number): YoungFill {
   const none = { plan, temps: [], kinds: { contract: 0, up: 0, temp: 0, empty: 0 }, threeLines: false, swaps: [] };
   if (!rules.young) return none;
   const byId = new Map(players.map((p) => [p.id, p]));
@@ -177,7 +177,7 @@ export function applyYoungRule(plan: Matchplan, players: Player[], club: Club, f
   const goalies = new Set(plan.goalies);
   const bench = players.filter((p) => !dressedAll.has(p.id) && !goalies.has(p.id) && !isTemp(p.id) && playClubId(p) === club.id && isAvailable(p, fixture.date) && p.nationalities.includes(ctx.nation));
   const shares = { f: plan.forwardShares, d: plan.defenseShares };
-  miss = repairYoung(sl, bench, shares, missing, false);
+  miss = repairYoung(sl, bench, shares, missing, false, grid);
   // (3) Platzhalter aus der eigenen Akademie für die schwächsten Älteren (nach Eiszeit gewichtet)
   const temps: Player[] = [];
   if (miss > 0 && fill && miss <= YOUNG.FILL_MAX) {

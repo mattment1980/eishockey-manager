@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Matchplan, Player, Position } from '@ehm/schema';
-import { autoMatchplan, isAvailable, injuryStatus, overall, toDisplay, toDisplay1, effectiveRating, isImport, offenseRating, defenseRating, unitChemistry, slotRating, positionFit, F_SLOTS, D_SLOTS, rulesOf, planCheck, slotsOption, belowYouthLicence, YOUNG } from '@ehm/core';
+import { autoMatchplan, isAvailable, injuryStatus, overall, toDisplay, toDisplay1, estimatedRating, coachGrid, isImport, offenseRating, defenseRating, unitChemistry, slotRating, positionFit, F_SLOTS, D_SLOTS, rulesOf, planCheck, slotsOption, belowYouthLicence, YOUNG } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { chemLabel, chemClass, chemTip } from '../squad/Locker.tsx';
 import { PlayerName, useUi } from '../../ui.tsx';
-import { EffectiveBadge, FitnessBar, YoungTag } from '../../components/Badges.tsx';
+import { EffectiveBadge, FitnessBar, YoungTag, ConditionIcons } from '../../components/Badges.tsx';
 import { Avatar } from '../../components/Avatar.tsx';
 import { fmt1 } from '../../format.ts';
 import { PageBanner } from '../../components/Scene.tsx';
@@ -175,9 +175,12 @@ export function Lineup() {
   const [msg, setMsg] = useState<string | null>(null);
   const plan = club?.matchplan;
   const rules = rulesOf(world, club?.id ?? '');
+  /** Aktuelle Stärke, wie das eigene Trainerteam sie einschätzt (P-22): Grundlage von Sortierung, Reihenschnitt und Anzeige */
+  const grid = club ? coachGrid(world, club.id) : undefined;
+  const cur = (p: Player, base?: number) => estimatedRating(p, grid, base);
 
-  const skaters = useMemo(() => players.filter((p) => p.position !== 'G').sort((a, b) => effectiveRating(b) - effectiveRating(a)), [players]);
-  const goalies = useMemo(() => players.filter((p) => p.position === 'G').sort((a, b) => effectiveRating(b) - effectiveRating(a)), [players]);
+  const skaters = useMemo(() => players.filter((p) => p.position !== 'G').sort((a, b) => cur(b) - cur(a)), [players, grid]);
+  const goalies = useMemo(() => players.filter((p) => p.position === 'G').sort((a, b) => cur(b) - cur(a)), [players, grid]);
 
   const dressedSet = plan ? new Set([...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies]) : new Set<string>();
   const drop = (id: string, slot: Slot) => {
@@ -194,7 +197,7 @@ export function Lineup() {
 
   const dressed = dressedSet;
   const imports = [...dressed].filter((id) => isImport(byId.get(id)!, 'DE')).length;
-  const bench = players.filter((p) => !dressed.has(p.id)).sort((a, b) => effectiveRating(b) - effectiveRating(a));
+  const bench = players.filter((p) => !dressed.has(p.id)).sort((a, b) => cur(b) - cur(a));
   // K-18: gemeinsame Prüfung (Ausländer + Pflichtplätze junger Deutscher); Auffüllen aus der Akademie nur über der Lizenzschwelle
   const check = club && plan ? planCheck(world, club.id, plan) : null;
   const fillPossible = !!club && !!check && check.missing <= YOUNG.FILL_MAX && !belowYouthLicence(world, club);
@@ -202,7 +205,7 @@ export function Lineup() {
 
   const unitAvg = (ids: string[], slots?: readonly Position[], rate: Rate = overall) => {
     const ps = ids.map((id, k) => [byId.get(id), slots?.[k]] as const).filter((x): x is readonly [Player, Position | undefined] => !!x[0]);
-    return ps.length ? ps.reduce((s, [p, pos]) => s + effectiveRating(p, pos ? slotRating(p, pos) : rate(p)), 0) / ps.length : 0;
+    return ps.length ? ps.reduce((s, [p, pos]) => s + cur(p, pos ? slotRating(p, pos) : rate(p)), 0) / ps.length : 0;
   };
   /** Positionsplatz eines Reihen-Slots (für den Abzug auf fremder Position) */
   const slotPos = (label: string): Position | null => (['LW', 'C', 'RW', 'LD', 'RD'].includes(label) ? (label as Position) : null);
@@ -216,7 +219,7 @@ export function Lineup() {
     const key = slotKey(slot);
     const sp = slotPos(label);
     const base = (o: Player) => (sp ? slotRating(o, sp) : rate(o));
-    const opt = (o: Player) => `${o.lastName} (${o.position}${malus(o, sp) ? ` · ${malusWord(malus(o, sp))}` : ''}, ${fmt1(toDisplay1(effectiveRating(o, base(o))))} · Basis ${fmt1(toDisplay1(base(o)))})${isImport(o, 'DE') ? ' ★' : ''}${!dressed.has(o.id) ? ' – Tribüne' : ''}${injuryStatus(o, world.date) === 'injured' ? ' ✚ verletzt' : injuryStatus(o, world.date) === 'knock' ? ' ✚ angeschlagen' : ''}`;
+    const opt = (o: Player) => `${o.lastName} (${o.position}${malus(o, sp) ? ` · ${malusWord(malus(o, sp))}` : ''}, ${fmt1(toDisplay1(cur(o, base(o))))} · Basis ${fmt1(toDisplay1(base(o)))})${isImport(o, 'DE') ? ' ★' : ''}${!dressed.has(o.id) ? ' – Tribüne' : ''}${injuryStatus(o, world.date) === 'injured' ? ' ✚ verletzt' : injuryStatus(o, world.date) === 'knock' ? ' ✚ angeschlagen' : ''}`;
     return (
       <div key={key} className={`slot dnd ${over === key ? 'over' : ''} ${drag?.id === id ? 'dragging' : ''}`} data-slot={key} {...(p ? handle(p) : {})}>
         <span className="slot-label">{label}</span>
@@ -234,6 +237,7 @@ export function Lineup() {
                 </span>
               )}
             </span>
+            <ConditionIcons p={p} />
             <FitnessBar value={p.condition.fitness} />
             <EffectiveBadge p={p} base={base(p)} />
           </div>
@@ -255,7 +259,7 @@ export function Lineup() {
 
   return (
     <div className="stack">
-      <PageBanner img="ui/tab-reihen" title="Reihen" sub="Aufstellung" help="lineup" right={<button className="btn" data-tour="lu-auto" onClick={() => setMatchplan(autoMatchplan(players.filter((p) => isAvailable(p, world.date)), { countryCode: 'DE', importSlotsGame: rules.importSlotsGame, slots: slotsOption(world, club.id), tactics: plan.tactics, keep: { specialTeams: plan.specialTeams, matchups: plan.matchups, rules: plan.rules, captain: plan.captain } }))}
+      <PageBanner img="ui/tab-reihen" title="Reihen" sub="Aufstellung" help="lineup" right={<button className="btn" data-tour="lu-auto" onClick={() => setMatchplan(autoMatchplan(players.filter((p) => isAvailable(p, world.date)), { countryCode: 'DE', importSlotsGame: rules.importSlotsGame, slots: slotsOption(world, club.id), grid, tactics: plan.tactics, keep: { specialTeams: plan.specialTeams, matchups: plan.matchups, rules: plan.rules, captain: plan.captain } }))}
           data-tip="Aufstellung nach Grundstärke automatisch bauen (Über-/Unterzahl inklusive)">
           Automatisch
         </button>} />
@@ -287,7 +291,7 @@ export function Lineup() {
             <div key={g} className="pool-group">
               <h4>{g}</h4>
               <ul className="plain pool">
-                {[...players].filter(of).sort((a, b) => effectiveRating(b) - effectiveRating(a)).map((p) => {
+                {[...players].filter(of).sort((a, b) => cur(b) - cur(a)).map((p) => {
                   const at = placeOf.get(p.id);
                   const inj = injuryStatus(p, world.date);
                   return (
@@ -296,6 +300,7 @@ export function Lineup() {
                       <span className={`pos pos-${p.position}`}>{p.position}</span>
                       <span className="pool-name"><PlayerName p={p} />{isImport(p, 'DE') && <span className="imp" data-tip="Importspieler (Ausländerlizenz)">★</span>}{club && <YoungTag p={p} world={world} clubId={club.id} />}{inj !== 'fit' && <span className="inj" data-tip={inj === 'injured' ? 'Verletzt' : 'Angeschlagen'}>✚</span>}</span>
                       <span className={`pool-at ${at ? '' : 'muted'}`} data-tip={at ? 'Aktuelle Position in der Aufstellung' : 'Nicht im Spieltagskader'}>{at ?? 'Tribüne'}</span>
+                      <ConditionIcons p={p} />
                       <FitnessBar value={p.condition.fitness} />
                       <EffectiveBadge p={p} />
                     </li>

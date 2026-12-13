@@ -24,6 +24,7 @@ const AREAS: Record<string, { tests: string[]; extra?: string }> = {
   engine: { tests: ['engine', 'season'], extra: 'pnpm simlab spiel liga1 (liga2, liga3) · nach Engine-Änderung pnpm simlab eichen' },
   development: { tests: ['development', 'leagues'], extra: 'pnpm simlab --welten 3 --saisons 10 --spiele wuerfel' },
   condition: { tests: ['team', 'training'] },
+  playerState: { tests: ['zustand', 'engine', 'team'], extra: 'Messung gesammelt nach docs/p22-testprotokoll.md' },
   training: { tests: ['training', 'team'] },
   chemistry: { tests: ['team'] },
   injuries: { tests: ['injuries', 'shortage'] },
