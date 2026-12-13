@@ -101,7 +101,7 @@ Jeder Schritt endet mit grünen Bereichstests und kurzer Rückmeldung an Matthia
 ### Lieferung 12c – Oberfläche (M)
 
 - **Reiter „Charakterprofil“** im Spielerprofil (zweiter Reiter): Züge, Grundeigenschaften als Worte/Spannen nach Sichtbarkeitsstufe, Bindung, Fanliebling, Bester Freund; **Suche** nach Zügen und bekannten Grundeigenschaften.
-- **Kabinengrafik (R12)** als **Stakeholder-Map**: Spieler als Knoten (Gesichter), Linien für Freundschaft/Feindschaft mit Stärke, laufend neu gruppiert – Integrationsfiguren in der Mitte, Freundesgruppen als Cluster; Trainer mit seinen Linien; nur was der Trainer weiß. Bilder über `Scene.tsx`, Namen über `PlayerName`.
+- **Kabinengrafik (R12)** als **Stakeholder-Map**: Spieler als Knoten (Gesichter), Linien für Freundschaft/Feindschaft mit Stärke, laufend neu gruppiert – Integrationsfiguren in der Mitte, Freundesgruppen als Cluster; Trainer mit seinen Linien; nur was der Trainer weiß. Bilder über `Scene.tsx`, Namen über `PlayerName`. **Reine Anzeige** (Matthias 13.12.2026): keine Eingaben in der Karte, gehandelt wird über Events und die anderen Fenster.
 - **Anzeige „Ruhe im Verein“** mit Trendpfeil (Wort und Balken), Kabinenstimmung.
 - **Warnsignale (R20):** Frühwarnung von Co-Trainer/Psychologe (Meldungsart nach `config/news.ts` – neue Art: Matthias fragen, ob ein Fenster kommt), stille Anlässe im Feed, **Zeitungsartikel und Social-Media-Posts** zur Lage.
 - Seiten-Tour in `web/src/tutorial/pages.ts` (Test `tutorial.test.ts`).
