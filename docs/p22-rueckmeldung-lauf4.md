@@ -179,3 +179,42 @@ Eine Verschiebung von −0,065 bedeutet ≈ 6–7 % mehr Gegentore.
 - **Recommendation: A1 und A2.** A1 ist der wichtigere Schritt: Er erklärt den Unterschied zwischen den Ligen und lässt sich am Code prüfen. Mittlere Torhüter-Form je Liga nach 39 Spieltagen soll danach bei ≈ 50 liegen. A2 ist eine Entscheidung für Matthias: Was gilt als „normal fit“? Erwartung nach beiden Schritten: Liga 1 ≈ 0,6 Tore weniger im Labor, damit nahe an P-22 aus. Danach Bestätigung im Welt-Lauf (Abschnitt 6, Punkt 4).
 
 Prüfskript `scripts/p22-goalie.ts` (Zustand der Stammtorhüter je Liga) liegt nur auf dem Laptop. Es kann für die Bestätigung in den Bau übernommen werden.
+
+## 11 Nachtrag 13.12.2026 morgens: Bestätigung T-7 (Code `c46b8b8`)
+
+T-7 umgesetzt: Torhüter-Form gegen erwartete Gegentore beim Nennwert, `LINE_COST` 0,07, Würfeltabelle neu. `REF_FITNESS` bleibt 95 (Matthias). Ordner `p22-t7-*`, Prüfskript `scripts/p22-goalie.ts`.
+
+**Torhüter nach 39 Spieltagen** (4 Welten): Form L1 54,8 · L2 54,1 · L3 53,9 (vorher 41,7 / 53,2 / 59,2); mittlere Verschiebung −0,003 bis −0,005 (vorher −0,065 / −0,012 / +0,026). Das Gefälle über die Ligen ist weg.
+
+**Spiel-Labor** (an / aus, 6.000 Spiele): Tore L1 6,45 / 6,24 (Lücke vorher 0,72), L2 5,94 / 5,71 (0,36), L3 6,31 / 5,86. Liga 3 zeigt jetzt die gemeinsame Restlücke, weil der Formbonus ihrer Torhüter entfallen ist.
+
+**Welt-Lauf 8 Welten × 10 Saisons, P-22 an / aus:**
+
+| Kennzahl | Liga 1 | Liga 2 | Liga 3 | vor T-7 (an − aus) |
+|---|---|---|---|---|
+| Tore je Spiel | 5,96 / 5,89 (+0,07, n. u.) | 6,22 / 5,97 (**+0,25**) | 6,26 / 6,10 (+0,15, n. u.) | +0,34 / +0,39 / −0,03 |
+| 10+ Tore % | 10,5 / 9,5 (n. u.) | 12,0 / 9,6 (**+2,4**) | 12,8 / 10,9 (n. u.) | +2,7 / +3,5 / +0,2 |
+| Fangquote | 90,24 / 90,45 | 90,40 / 90,78 | 90,41 / 90,74 | −0,60 / −0,50 / −0,14 |
+| Ein-Tor-Spiele % | 41,6 / 41,6 | 41,6 / 42,0 | 38,0 / 37,9 | gleich |
+| 3+ Tore Unterschied % | 35,2 / 38,2 | 34,9 / 37,2 | 40,4 / 42,1 | P-22 enger |
+| Verlängerung % | 19,0 / 19,6 | 18,7 / 19,3 | 17,1 / 17,5 | gleich (O-42) |
+| Siegchance +1 Stärkepunkt % | 66,6 / 64,6 | 66,6 / 64,0 | 69,5 / 66,8 | +1,1 / +2,4 / +1,6 |
+| Top 4 gegen Bottom 4 % | 84,1 / 81,0 | 81,1 / 77,3 | 85,5 / 82,0 | ähnlich |
+| Fitness vor dem Spiel | 84,4 / 85,2 | 82,7 / 83,5 | 83,0 / 83,6 | gleich |
+
+n. u. = nicht unterscheidbar. Wirtschaft, Verletzungen, Meistervielfalt und Stärke-Drift: wie in Lauf 4 ohne Unterschied.
+
+**Lesart:**
+- T-7 wirkt: Die Fangquote liegt in allen Ligen im Ziel 90,2–91. Liga 1 ist beim Torniveau erledigt.
+- Restlücke ≈ 0,15–0,25 Tore, am größten in **Liga 2, wo die Spieler am wenigsten fit sind** (82,7). Das passt zur zweiten Ursache aus Abschnitt 10: Die Bereitschaft des Torhüters wird gegen Fitness 95 gemessen, im Prüflauf ≈ 0,2 Tore.
+- Die Stärkewirkung liegt jetzt 2–2,7 Punkte über P-22 aus: L1 66,6 (Ziel 64–66, knapp darüber), L3 69,5 (rot). Ein Grund: Starke Liga-1-Teams verloren vorher über die Form ihre Torhüter, das fällt jetzt weg.
+
+**Situation → Complication → Solution → Recommendation**
+- **Situation:** Liga 1 passt. Liga 2 hat 0,25 Tore und 2,4 Punkte 10+ Spiele zu viel, Liga 3 0,15 Tore (nicht unterscheidbar).
+- **Complication:** „Normal fit“ = 95 bleibt (Entscheidung Matthias). Damit hält der typische Torhüter weiter etwas schlechter, als er ohne P-22 halten würde, und zwar umso mehr, je weniger fit die Liga ist.
+- **Solution:**
+  - A: Die Bereitschaft des Torhüters wirkt nach unten schwächer: `STATE.G_READY_SHIFT_DOWN` 0,05 → 0,025. Ein müder Torhüter bleibt schwächer, nur weniger stark. Normal bleibt 95.
+  - B: „Normal fit“ doch auf ≈ 90 (Abschnitt 10, A2), für alle Spieler.
+  - C: So lassen. Liga 2 bleibt gelb (6,22, Ziel 5,7–6,1).
+- **Recommendation: A.** Es hält die Entscheidung zu 95, trifft genau die gemessene Ursache und ist eine reine Stellschraube (`pnpm check:params playerState`). Erwartung: Liga 2 ≈ −0,1 bis −0,15 Tore. Bestätigung mit Spiel-Labor Liga 1–3 (≈ 5 Min.). Der Welt-Lauf ist erst nach weiteren Änderungen wieder nötig.
+- **Stärkewirkung:** jetzt kein Hebel ziehen. Erst nach A erneut messen; Liga 3 bleibt ein Thema der Ligastruktur (Spreizung schon ohne P-22 gelb).
