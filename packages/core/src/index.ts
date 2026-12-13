@@ -144,7 +144,7 @@ export {
   emergencyRelease, forcedReleaseFee, investAdviceAll, leagueMean, markReportsSeen, marketAdvance, marketDay,
   marketTrendWords, matchesSearch, monthsLeft, moveSearch, offerTermination, openAgentCalls, openReports,
   openRestructuring, payrollFor, perceivedDemand, releaseFee, releasePlayer, relegationDanger, relegationRelease,
-  removeSearch, reserveOf, restructureFailures, restructureStatus, scoutingRound, seasonPriceStep, stageOf, standardTerms,
+  removeSearch, reserveOf, restructureFailures, restructureStatus, rollEnvironment, scoutingRound, seasonPriceStep, stageOf, standardTerms,
   summerSwapRelease, terminationCandidates, terminationChance, tryoutFee, tryoutsEnding, uncoveredNeeds,
 } from './club/index.ts';
 export {

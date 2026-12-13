@@ -1,4 +1,4 @@
-import { policyOf, aiMoneyTight, CONFIG, strengthRanking, contractedTo, contractSquadOf, rollPsyche, initialTraits, initBonds } from '@ehm/core';
+import { policyOf, aiMoneyTight, CONFIG, strengthRanking, contractedTo, contractSquadOf, rollPsyche, initialTraits, initBonds, rollEnvironment } from '@ehm/core';
 import { ensureAcademy } from './academyYear.ts';
 import {
   SCHEMA_VERSION, SKATER_ATTRIBUTES, GOALIE_ATTRIBUTES,
@@ -175,6 +175,7 @@ export class WorldGenerator {
       nickname: tpl.nickname,
       colors: { primary: tpl.colors[0], secondary: tpl.colors[1] },
       profile: tpl.profile,
+      environment: rollEnvironment(tpl.profile, clubId),
       arena: { name: `Eisarena ${tpl.city}`, capacity: tpl.capacity },
       location: { cityClass: tpl.cityClass ?? null, factor: null },
       finances: { budget, balance: Math.round(budget * this.rng.float(0.08, 0.22)), ticketPrice: 20, sponsorIncome: 0, mediaIncome: 0, salaryBudget: 0, incomePlan: 0, ledger: [], history: [], attendance: [], plan: null, frozen: false, carry: 0, restructuring: null, rescue: null },
