@@ -1,0 +1,2453 @@
+{
+ "wiederholbarkeit": {
+  "liga1": {
+   "n": 600,
+   "row": [
+    "600/600",
+    "600/600",
+    "600/600",
+    "600/600",
+    "gleich"
+   ]
+  },
+  "liga2": {
+   "n": 600,
+   "row": [
+    "600/600",
+    "600/600",
+    "600/600",
+    "600/600",
+    "gleich"
+   ]
+  },
+  "liga3": {
+   "n": 600,
+   "row": [
+    "600/600",
+    "600/600",
+    "600/600",
+    "600/600",
+    "gleich"
+   ]
+  }
+ },
+ "spieltag": {
+  "n": 366,
+  "inp": 366,
+  "res": 366,
+  "pre": 0
+ },
+ "buchhaltung": {
+  "n": 30000,
+  "agg": {
+   "Spieler mit mehr Toren als Schüssen (Seite 0)": 772,
+   "Uhr läuft über das Spielende (1–10 s)": 14401,
+   "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 0)": 4840,
+   "Spieler mit mehr Toren als Schüssen (Seite 1)": 743,
+   "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 1)": 6115,
+   "Uhr läuft über das Spielende (mehr als 10 s)": 1039,
+   "mehr Überzahltore als Überzahlspiele (Seite 0)": 22,
+   "mehr Überzahltore als Überzahlspiele (Seite 1)": 27
+  },
+  "errs": []
+ },
+ "grenzfaelle": {
+  "feld-min": {
+   "n": 300,
+   "k": {
+    "n": 300,
+    "winA": 0,
+    "home": 50,
+    "goals": 10.883333333333333,
+    "ot": 0,
+    "so": 0,
+    "one": 0,
+    "big": 100,
+    "ge10": 67.33333333333333,
+    "shots": 96.91,
+    "save": 88.7730884325663,
+    "pp": 30.044843049327355,
+    "pim": 15.603333333333333,
+    "hits": 17.64666666666667,
+    "tank": 8.409766666666664,
+    "expo": 294.2568666666667
+   },
+   "bad": {
+    "Uhr läuft über das Spielende (1–10 s)": 248,
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 0)": 1
+   },
+   "errors": {},
+   "hangs": []
+  },
+  "feld-max": {
+   "n": 300,
+   "k": {
+    "n": 300,
+    "winA": 100,
+    "home": 50,
+    "goals": 14.683333333333334,
+    "ot": 0,
+    "so": 0,
+    "one": 0.3333333333333333,
+    "big": 99.66666666666667,
+    "ge10": 93.33333333333333,
+    "shots": 91.67333333333333,
+    "save": 84.01207184932005,
+    "pp": 49.57472660996355,
+    "pim": 5.843333333333334,
+    "hits": 18.316666666666666,
+    "tank": 4.373366666666666,
+    "expo": 298.02551666666665
+   },
+   "bad": {
+    "Uhr läuft über das Spielende (1–10 s)": 246,
+    "mehr Überzahltore als Überzahlspiele (Seite 0)": 3,
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 0)": 4,
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 1)": 1,
+    "mehr Überzahltore als Überzahlspiele (Seite 1)": 4,
+    "Uhr läuft über das Spielende (mehr als 10 s)": 1
+   },
+   "errors": {},
+   "hangs": []
+  },
+  "tor-min": {
+   "n": 300,
+   "k": {
+    "n": 300,
+    "winA": 6.333333333333333,
+    "home": 53.666666666666664,
+    "goals": 13.663333333333334,
+    "ot": 4.666666666666667,
+    "so": 1,
+    "one": 9.666666666666666,
+    "big": 79.33333333333333,
+    "ge10": 85.66666666666667,
+    "shots": 81.18333333333334,
+    "save": 83.58447957298296,
+    "pp": 38.46710050614606,
+    "pim": 9.716666666666667,
+    "hits": 20.9,
+    "tank": 5.387233333333335,
+    "expo": 297.2619666666666
+   },
+   "bad": {
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 0)": 37,
+    "Uhr läuft über das Spielende (1–10 s)": 186,
+    "Spieler mit mehr Toren als Schüssen (Seite 1)": 7,
+    "Spieler mit mehr Toren als Schüssen (Seite 0)": 5,
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 1)": 29,
+    "mehr Überzahltore als Überzahlspiele (Seite 0)": 2
+   },
+   "errors": {},
+   "hangs": []
+  },
+  "tor-max": {
+   "n": 300,
+   "k": {
+    "n": 300,
+    "winA": 72.33333333333333,
+    "home": 60.333333333333336,
+    "goals": 7.05,
+    "ot": 16,
+    "so": 5,
+    "one": 37,
+    "big": 39,
+    "ge10": 14.666666666666666,
+    "shots": 62.38666666666666,
+    "save": 89.51164778798889,
+    "pp": 20.85691188358933,
+    "pim": 8.516666666666667,
+    "hits": 17.166666666666668,
+    "tank": 5.366450000000002,
+    "expo": 301.18288333333345
+   },
+   "bad": {
+    "Uhr läuft über das Spielende (1–10 s)": 155,
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 1)": 66,
+    "Spieler mit mehr Toren als Schüssen (Seite 0)": 20,
+    "Spieler mit mehr Toren als Schüssen (Seite 1)": 17,
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 0)": 56
+   },
+   "errors": {},
+   "hangs": []
+  },
+  "alles-min": {
+   "n": 300,
+   "k": {
+    "n": 300,
+    "winA": 0,
+    "home": 50,
+    "goals": 20.053333333333335,
+    "ot": 0,
+    "so": 0,
+    "one": 0,
+    "big": 100,
+    "ge10": 100,
+    "shots": 106.57333333333334,
+    "save": 81.18353559364444,
+    "pp": 49.25436727737538,
+    "pim": 16.486666666666668,
+    "hits": 20.236666666666668,
+    "tank": 8.733416666666669,
+    "expo": 294.86928333333327
+   },
+   "bad": {
+    "Uhr läuft über das Spielende (1–10 s)": 246,
+    "mehr Überzahltore als Überzahlspiele (Seite 0)": 7,
+    "mehr Überzahltore als Überzahlspiele (Seite 1)": 4,
+    "Uhr läuft über das Spielende (mehr als 10 s)": 1
+   },
+   "errors": {},
+   "hangs": []
+  },
+  "alles-max": {
+   "n": 300,
+   "k": {
+    "n": 300,
+    "winA": 100,
+    "home": 50,
+    "goals": 13.68,
+    "ot": 0,
+    "so": 0,
+    "one": 0.3333333333333333,
+    "big": 99.33333333333333,
+    "ge10": 86,
+    "shots": 87.53,
+    "save": 84.40534673826117,
+    "pp": 46.626506024096386,
+    "pim": 5.903333333333333,
+    "hits": 15.86,
+    "tank": 4.3322666666666665,
+    "expo": 297.9899000000001
+   },
+   "bad": {
+    "Uhr läuft über das Spielende (1–10 s)": 251,
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 1)": 2,
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 0)": 8,
+    "mehr Überzahltore als Überzahlspiele (Seite 0)": 3,
+    "Uhr läuft über das Spielende (mehr als 10 s)": 1
+   },
+   "errors": {},
+   "hangs": []
+  },
+  "beide-min": {
+   "n": 300,
+   "k": {
+    "n": 300,
+    "winA": 52,
+    "home": 54,
+    "goals": 7.863333333333333,
+    "ot": 14,
+    "so": 3.6666666666666665,
+    "one": 31,
+    "big": 48,
+    "ge10": 23,
+    "shots": 83.58,
+    "save": 91.24591210018346,
+    "pp": 17.50386398763524,
+    "pim": 18.026666666666667,
+    "hits": 17.783333333333335,
+    "tank": 12.190816666666674,
+    "expo": 296.6724666666666
+   },
+   "bad": {
+    "Uhr läuft über das Spielende (1–10 s)": 142,
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 1)": 66,
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 0)": 68,
+    "Spieler mit mehr Toren als Schüssen (Seite 1)": 6,
+    "Spieler mit mehr Toren als Schüssen (Seite 0)": 5
+   },
+   "errors": {},
+   "hangs": []
+  },
+  "beide-max": {
+   "n": 300,
+   "k": {
+    "n": 300,
+    "winA": 48.333333333333336,
+    "home": 51,
+    "goals": 9.943333333333333,
+    "ot": 13.666666666666666,
+    "so": 2.3333333333333335,
+    "one": 35.333333333333336,
+    "big": 37.333333333333336,
+    "ge10": 54,
+    "shots": 66.05666666666667,
+    "save": 85.72942423172024,
+    "pp": 30.15873015873016,
+    "pim": 1.7733333333333334,
+    "hits": 18.65,
+    "tank": 3.3709000000000007,
+    "expo": 301.6154166666665
+   },
+   "bad": {
+    "Uhr läuft über das Spielende (1–10 s)": 134,
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 1)": 81,
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 0)": 65,
+    "Spieler mit mehr Toren als Schüssen (Seite 0)": 16,
+    "Spieler mit mehr Toren als Schüssen (Seite 1)": 19,
+    "mehr Überzahltore als Überzahlspiele (Seite 0)": 2,
+    "Uhr läuft über das Spielende (mehr als 10 s)": 2
+   },
+   "errors": {},
+   "hangs": []
+  },
+  "riesig-abstand": {
+   "n": 300,
+   "k": {
+    "n": 300,
+    "winA": 100,
+    "home": 50,
+    "goals": 59.05,
+    "ot": 0,
+    "so": 0,
+    "one": 0,
+    "big": 100,
+    "ge10": 100,
+    "shots": 108.66333333333333,
+    "save": 45.65784226510016,
+    "pp": 92.84565916398714,
+    "pim": 9.366666666666667,
+    "hits": 16.71,
+    "tank": 5.943666666666671,
+    "expo": 298.18625000000014
+   },
+   "bad": {
+    "Uhr läuft über das Spielende (1–10 s)": 154,
+    "Eiszeit Feldspieler außerhalb 3 × 60 min bis 6 × Spieldauer (Seite 0)": 39,
+    "Eiszeit Feldspieler außerhalb 3 × 60 min bis 6 × Spieldauer (Seite 1)": 38,
+    "mehr Überzahltore als Überzahlspiele (Seite 0)": 12,
+    "mehr Überzahltore als Überzahlspiele (Seite 1)": 17
+   },
+   "errors": {},
+   "hangs": []
+  },
+  "fitness-0": {
+   "n": 300,
+   "k": {
+    "n": 300,
+    "winA": 15,
+    "home": 51,
+    "goals": 8.586666666666666,
+    "ot": 12.333333333333334,
+    "so": 2,
+    "one": 27.666666666666668,
+    "big": 60.666666666666664,
+    "ge10": 37.333333333333336,
+    "shots": 71.32333333333334,
+    "save": 88.58718511940926,
+    "pp": 21.60919540229885,
+    "pim": 9.046666666666667,
+    "hits": 17.796666666666667,
+    "tank": 5.385516666666663,
+    "expo": 298.18793333333315
+   },
+   "bad": {
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 0)": 49,
+    "Tank außerhalb 0–100": 300,
+    "Uhr läuft über das Spielende (1–10 s)": 151,
+    "Spieler mit mehr Toren als Schüssen (Seite 0)": 10,
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 1)": 56,
+    "Spieler mit mehr Toren als Schüssen (Seite 1)": 7,
+    "Uhr läuft über das Spielende (mehr als 10 s)": 1
+   },
+   "errors": {},
+   "hangs": []
+  },
+  "fitness-100": {
+   "n": 300,
+   "k": {
+    "n": 300,
+    "winA": 57.333333333333336,
+    "home": 58,
+    "goals": 7.966666666666667,
+    "ot": 15.333333333333334,
+    "so": 3.6666666666666665,
+    "one": 35.666666666666664,
+    "big": 42.333333333333336,
+    "ge10": 27.333333333333332,
+    "shots": 64.76333333333334,
+    "save": 88.4605486643677,
+    "pp": 21.63173652694611,
+    "pim": 9.326666666666666,
+    "hits": 19.506666666666668,
+    "tank": 5.355233333333335,
+    "expo": 299.11416666666645
+   },
+   "bad": {
+    "Uhr läuft über das Spielende (1–10 s)": 159,
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 0)": 53,
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 1)": 67,
+    "Spieler mit mehr Toren als Schüssen (Seite 0)": 19,
+    "Spieler mit mehr Toren als Schüssen (Seite 1)": 11,
+    "mehr Überzahltore als Überzahlspiele (Seite 1)": 1
+   },
+   "errors": {},
+   "hangs": []
+  },
+  "moral-0": {
+   "n": 300,
+   "k": {
+    "n": 300,
+    "winA": 37,
+    "home": 55.666666666666664,
+    "goals": 8.263333333333334,
+    "ot": 14.333333333333334,
+    "so": 4.333333333333333,
+    "one": 33.333333333333336,
+    "big": 43.666666666666664,
+    "ge10": 30.333333333333332,
+    "shots": 66.33333333333333,
+    "save": 88.36683417085428,
+    "pp": 24.06576980568012,
+    "pim": 9.28,
+    "hits": 18.206666666666667,
+    "tank": 5.399599999999993,
+    "expo": 298.7538999999998
+   },
+   "bad": {
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 1)": 75,
+    "Uhr läuft über das Spielende (1–10 s)": 150,
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 0)": 72,
+    "Spieler mit mehr Toren als Schüssen (Seite 0)": 16,
+    "Spieler mit mehr Toren als Schüssen (Seite 1)": 13,
+    "Uhr läuft über das Spielende (mehr als 10 s)": 3,
+    "mehr Überzahltore als Überzahlspiele (Seite 0)": 2
+   },
+   "errors": {},
+   "hangs": []
+  },
+  "moral-100": {
+   "n": 300,
+   "k": {
+    "n": 300,
+    "winA": 61,
+    "home": 55.666666666666664,
+    "goals": 8.073333333333334,
+    "ot": 17,
+    "so": 6.333333333333333,
+    "one": 35.666666666666664,
+    "big": 39.666666666666664,
+    "ge10": 26.333333333333332,
+    "shots": 64.86333333333333,
+    "save": 88.54000719461432,
+    "pp": 20.72141212586339,
+    "pim": 9.086666666666666,
+    "hits": 18.67,
+    "tank": 5.3896666666666695,
+    "expo": 300.1141166666665
+   },
+   "bad": {
+    "Uhr läuft über das Spielende (1–10 s)": 153,
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 1)": 82,
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 0)": 64,
+    "mehr Überzahltore als Überzahlspiele (Seite 0)": 3,
+    "Spieler mit mehr Toren als Schüssen (Seite 0)": 20,
+    "Spieler mit mehr Toren als Schüssen (Seite 1)": 15,
+    "Uhr läuft über das Spielende (mehr als 10 s)": 2
+   },
+   "errors": {},
+   "hangs": []
+  },
+  "form-0": {
+   "n": 300,
+   "k": {
+    "n": 300,
+    "winA": 29.333333333333332,
+    "home": 54.666666666666664,
+    "goals": 9.076666666666666,
+    "ot": 12.666666666666666,
+    "so": 4,
+    "one": 31,
+    "big": 49.333333333333336,
+    "ge10": 41.666666666666664,
+    "shots": 66.15,
+    "save": 86.98916603678508,
+    "pp": 22.59654889071487,
+    "pim": 8.506666666666666,
+    "hits": 18.80666666666667,
+    "tank": 5.332416666666665,
+    "expo": 299.2241333333334
+   },
+   "bad": {
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 0)": 57,
+    "Uhr läuft über das Spielende (1–10 s)": 150,
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 1)": 67,
+    "Spieler mit mehr Toren als Schüssen (Seite 1)": 15,
+    "Spieler mit mehr Toren als Schüssen (Seite 0)": 7,
+    "mehr Überzahltore als Überzahlspiele (Seite 0)": 1
+   },
+   "errors": {},
+   "hangs": []
+  },
+  "form-100": {
+   "n": 300,
+   "k": {
+    "n": 300,
+    "winA": 74.33333333333333,
+    "home": 54.333333333333336,
+    "goals": 7.226666666666667,
+    "ot": 15,
+    "so": 5.666666666666667,
+    "one": 31,
+    "big": 46,
+    "ge10": 19.333333333333332,
+    "shots": 68.57333333333334,
+    "save": 90.17596733424071,
+    "pp": 20.87912087912088,
+    "pim": 8.9,
+    "hits": 18.703333333333333,
+    "tank": 5.390683333333332,
+    "expo": 299.88556666666665
+   },
+   "bad": {
+    "Uhr läuft über das Spielende (1–10 s)": 159,
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 1)": 63,
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 0)": 61,
+    "Spieler mit mehr Toren als Schüssen (Seite 0)": 14,
+    "Spieler mit mehr Toren als Schüssen (Seite 1)": 13,
+    "mehr Überzahltore als Überzahlspiele (Seite 1)": 1
+   },
+   "errors": {},
+   "hangs": []
+  },
+  "chemie-0": {
+   "n": 300,
+   "k": {
+    "n": 300,
+    "winA": 38,
+    "home": 53.333333333333336,
+    "goals": 8.37,
+    "ot": 14.333333333333334,
+    "so": 4.333333333333333,
+    "one": 34.666666666666664,
+    "big": 39.666666666666664,
+    "ge10": 32,
+    "shots": 64.29333333333334,
+    "save": 87.82144338448776,
+    "pp": 20.659858601728203,
+    "pim": 8.903333333333334,
+    "hits": 18.666666666666668,
+    "tank": 5.397049999999999,
+    "expo": 300.5633
+   },
+   "bad": {
+    "Uhr läuft über das Spielende (1–10 s)": 143,
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 0)": 67,
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 1)": 71,
+    "Spieler mit mehr Toren als Schüssen (Seite 0)": 9,
+    "Spieler mit mehr Toren als Schüssen (Seite 1)": 19,
+    "mehr Überzahltore als Überzahlspiele (Seite 0)": 1
+   },
+   "errors": {},
+   "hangs": []
+  },
+  "chemie-100": {
+   "n": 300,
+   "k": {
+    "n": 300,
+    "winA": 57.333333333333336,
+    "home": 59.333333333333336,
+    "goals": 8.133333333333333,
+    "ot": 18,
+    "so": 6.666666666666667,
+    "one": 36.333333333333336,
+    "big": 43.333333333333336,
+    "ge10": 31,
+    "shots": 64.5,
+    "save": 88.31007751937985,
+    "pp": 20.817843866171003,
+    "pim": 9.273333333333333,
+    "hits": 18.62,
+    "tank": 5.393700000000001,
+    "expo": 299.27813333333313
+   },
+   "bad": {
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 1)": 76,
+    "Uhr läuft über das Spielende (1–10 s)": 152,
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 0)": 49,
+    "Spieler mit mehr Toren als Schüssen (Seite 0)": 19,
+    "Spieler mit mehr Toren als Schüssen (Seite 1)": 16,
+    "Uhr läuft über das Spielende (mehr als 10 s)": 3
+   },
+   "errors": {},
+   "hangs": []
+  },
+  "eingespielt-0": {
+   "n": 300,
+   "k": {
+    "n": 300,
+    "winA": 42.666666666666664,
+    "home": 56.666666666666664,
+    "goals": 8.206666666666667,
+    "ot": 17,
+    "so": 4.666666666666667,
+    "one": 37.333333333333336,
+    "big": 42,
+    "ge10": 28.666666666666668,
+    "shots": 67.76333333333334,
+    "save": 88.7156279207044,
+    "pp": 19.92337164750958,
+    "pim": 9.15,
+    "hits": 18.336666666666666,
+    "tank": 5.45013333333334,
+    "expo": 299.6974166666665
+   },
+   "bad": {
+    "Uhr läuft über das Spielende (1–10 s)": 152,
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 1)": 77,
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 0)": 51,
+    "Uhr läuft über das Spielende (mehr als 10 s)": 1,
+    "Spieler mit mehr Toren als Schüssen (Seite 1)": 7,
+    "Spieler mit mehr Toren als Schüssen (Seite 0)": 11,
+    "mehr Überzahltore als Überzahlspiele (Seite 1)": 1
+   },
+   "errors": {},
+   "hangs": []
+  },
+  "eingespielt-100": {
+   "n": 300,
+   "k": {
+    "n": 300,
+    "winA": 48.333333333333336,
+    "home": 51,
+    "goals": 8.3,
+    "ot": 17,
+    "so": 6.333333333333333,
+    "one": 36,
+    "big": 39.666666666666664,
+    "ge10": 31.333333333333332,
+    "shots": 63.99333333333333,
+    "save": 88.03000312532555,
+    "pp": 21.258633921719106,
+    "pim": 9.08,
+    "hits": 18.666666666666668,
+    "tank": 5.375466666666664,
+    "expo": 300.9409333333333
+   },
+   "bad": {
+    "Uhr läuft über das Spielende (1–10 s)": 131,
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 1)": 71,
+    "Spieler mit mehr Toren als Schüssen (Seite 0)": 20,
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 0)": 72,
+    "Spieler mit mehr Toren als Schüssen (Seite 1)": 28,
+    "mehr Überzahltore als Überzahlspiele (Seite 0)": 1
+   },
+   "errors": {},
+   "hangs": []
+  },
+  "zustand-alles-0": {
+   "n": 300,
+   "k": {
+    "n": 300,
+    "winA": 0.6666666666666666,
+    "home": 50.666666666666664,
+    "goals": 10.72,
+    "ot": 0,
+    "so": 0,
+    "one": 1,
+    "big": 95.66666666666667,
+    "ge10": 63.333333333333336,
+    "shots": 76.35666666666667,
+    "save": 86.21382110271969,
+    "pp": 27.572964669738866,
+    "pim": 9.13,
+    "hits": 18.14666666666667,
+    "tank": 5.269083333333333,
+    "expo": 296.4410333333334
+   },
+   "bad": {
+    "Uhr läuft über das Spielende (1–10 s)": 216,
+    "Tank außerhalb 0–100": 300,
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 0)": 28,
+    "Spieler mit mehr Toren als Schüssen (Seite 0)": 1,
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 1)": 21,
+    "mehr Überzahltore als Überzahlspiele (Seite 0)": 1,
+    "Uhr läuft über das Spielende (mehr als 10 s)": 3,
+    "Spieler mit mehr Toren als Schüssen (Seite 1)": 2,
+    "mehr Überzahltore als Überzahlspiele (Seite 1)": 2
+   },
+   "errors": {},
+   "hangs": []
+  },
+  "zustand-alles-100": {
+   "n": 300,
+   "k": {
+    "n": 300,
+    "winA": 88.66666666666667,
+    "home": 52.666666666666664,
+    "goals": 7.706666666666667,
+    "ot": 6.333333333333333,
+    "so": 2.3333333333333335,
+    "one": 17,
+    "big": 69.66666666666667,
+    "ge10": 25.666666666666668,
+    "shots": 68.89,
+    "save": 89.40339671940775,
+    "pp": 21.496815286624205,
+    "pim": 8.713333333333333,
+    "hits": 18.69333333333333,
+    "tank": 5.371483333333335,
+    "expo": 297.82195000000013
+   },
+   "bad": {
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 1)": 46,
+    "Uhr läuft über das Spielende (1–10 s)": 178,
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 0)": 55,
+    "Spieler mit mehr Toren als Schüssen (Seite 1)": 6,
+    "Spieler mit mehr Toren als Schüssen (Seite 0)": 8,
+    "mehr Überzahltore als Überzahlspiele (Seite 1)": 2,
+    "Uhr läuft über das Spielende (mehr als 10 s)": 2,
+    "mehr Überzahltore als Überzahlspiele (Seite 0)": 1
+   },
+   "errors": {},
+   "hangs": []
+  },
+  "ein-torhueter": {
+   "n": 300,
+   "k": {
+    "n": 300,
+    "winA": 46,
+    "home": 58,
+    "goals": 8.27,
+    "ot": 15,
+    "so": 5.333333333333333,
+    "one": 31.333333333333332,
+    "big": 44,
+    "ge10": 32,
+    "shots": 65.23666666666666,
+    "save": 88.19171222727505,
+    "pp": 21.161191749427044,
+    "pim": 9.126666666666667,
+    "hits": 18.483333333333334,
+    "tank": 5.409983333333338,
+    "expo": 299.4404499999999
+   },
+   "bad": {
+    "Uhr läuft über das Spielende (1–10 s)": 162,
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 1)": 77,
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 0)": 53,
+    "Spieler mit mehr Toren als Schüssen (Seite 0)": 15,
+    "Spieler mit mehr Toren als Schüssen (Seite 1)": 16,
+    "Uhr läuft über das Spielende (mehr als 10 s)": 1
+   },
+   "errors": {},
+   "hangs": []
+  },
+  "kein-torhueter": {
+   "n": 0,
+   "k": null,
+   "bad": {},
+   "errors": {
+    "Torhüter undefined fehlt im Kader von Regensburg Drachen": 300
+   },
+   "hangs": [],
+   "errEx": "t12:edge:kein-torhueter:0: Error: Torhüter undefined fehlt im Kader von Regensburg Drachen |     at new TK (file:///C:/Users/regis/Documents/phm/hm-t12-ac0ae06/node_modules/.cache/t12-worker-dc48657c.mjs:13251:28) |     at new Game (file:///C:/Users/regis/Documents/phm/hm-t12-ac0ae06/node_modules/.cache/t12-worker-dc48657c.mjs:14223:15)"
+  },
+  "zwei-reihen": {
+   "n": 0,
+   "k": null,
+   "bad": {},
+   "errors": {
+    "Cannot read properties of undefined (reading 'reduce')": 300
+   },
+   "hangs": [],
+   "errEx": "t12:edge:zwei-reihen:0: TypeError: Cannot read properties of undefined (reading 'reduce') |     at defv (file:///C:/Users/regis/Documents/phm/hm-t12-ac0ae06/node_modules/.cache/t12-worker-dc48657c.mjs:13273:27) |     at file:///C:/Users/regis/Documents/phm/hm-t12-ac0ae06/node_modules/.cache/t12-worker-dc48657c.mjs:13274:48"
+  },
+  "reihen-leer": {
+   "n": 0,
+   "k": null,
+   "bad": {},
+   "errors": {
+    "Cannot read properties of undefined (reading 'traits')": 19,
+    "Cannot read properties of undefined (reading 'v')": 278,
+    "Cannot read properties of undefined (reading 'pos')": 2,
+    "pick: leeres Array": 1
+   },
+   "hangs": [],
+   "errEx": "t12:edge:reihen-leer:0: TypeError: Cannot read properties of undefined (reading 'traits') |     at traitBonus (file:///C:/Users/regis/Documents/phm/hm-t12-ac0ae06/node_modules/.cache/t12-worker-dc48657c.mjs:13468:15) |     at possession (file:///C:/Users/regis/Documents/phm/hm-t12-ac0ae06/node_modules/.cache/t12-worker-dc48657c.mjs:13535:57)"
+  },
+  "fehlende-spieler": {
+   "n": 0,
+   "k": null,
+   "bad": {},
+   "errors": {
+    "Spieler pip nicht im Kader von Regensburg Drachen": 300
+   },
+   "hangs": [],
+   "errEx": "t12:edge:fehlende-spieler:0: Error: Spieler pip nicht im Kader von Regensburg Drachen |     at mk (file:///C:/Users/regis/Documents/phm/hm-t12-ac0ae06/node_modules/.cache/t12-worker-dc48657c.mjs:13213:21) |     at file:///C:/Users/regis/Documents/phm/hm-t12-ac0ae06/node_modules/.cache/t12-worker-dc48657c.mjs:13245:65"
+  },
+  "doppelt": {
+   "n": 300,
+   "k": {
+    "n": 300,
+    "winA": 57,
+    "home": 57.666666666666664,
+    "goals": 8.363333333333333,
+    "ot": 11.666666666666666,
+    "so": 3.6666666666666665,
+    "one": 30.333333333333332,
+    "big": 45.666666666666664,
+    "ge10": 31.333333333333332,
+    "shots": 65.52666666666667,
+    "save": 88.18292806999695,
+    "pp": 22.51908396946565,
+    "pim": 9.15,
+    "hits": 18.246666666666666,
+    "tank": 5.576666666666666,
+    "expo": 298.3831166666667
+   },
+   "bad": {
+    "Uhr läuft über das Spielende (1–10 s)": 151,
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 0)": 60,
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 1)": 98,
+    "Spieler mit mehr Toren als Schüssen (Seite 0)": 16,
+    "mehr Überzahltore als Überzahlspiele (Seite 0)": 1,
+    "Spieler mit mehr Toren als Schüssen (Seite 1)": 16
+   },
+   "errors": {},
+   "hangs": []
+  },
+  "anteil-alles-r1": {
+   "n": 300,
+   "k": {
+    "n": 300,
+    "winA": 59,
+    "home": 55,
+    "goals": 8.203333333333333,
+    "ot": 17,
+    "so": 7,
+    "one": 35,
+    "big": 43,
+    "ge10": 30,
+    "shots": 66.17333333333333,
+    "save": 88.4444892202297,
+    "pp": 20.417633410672856,
+    "pim": 9.016666666666667,
+    "hits": 18.726666666666667,
+    "tank": 8.410116666666669,
+    "expo": 300.1929500000001
+   },
+   "bad": {
+    "Uhr läuft über das Spielende (1–10 s)": 141,
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 0)": 63,
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 1)": 62,
+    "Spieler mit mehr Toren als Schüssen (Seite 1)": 11,
+    "Spieler mit mehr Toren als Schüssen (Seite 0)": 5
+   },
+   "errors": {},
+   "hangs": []
+  },
+  "anteil-null": {
+   "n": 300,
+   "k": {
+    "n": 300,
+    "winA": 46.333333333333336,
+    "home": 56.333333333333336,
+    "goals": 7.733333333333333,
+    "ot": 14.666666666666666,
+    "so": 5.666666666666667,
+    "one": 35.666666666666664,
+    "big": 43.333333333333336,
+    "ge10": 25,
+    "shots": 64.83666666666667,
+    "save": 88.9260192278032,
+    "pp": 20.51851851851852,
+    "pim": 9.36,
+    "hits": 18.083333333333332,
+    "tank": 5.2353333333333305,
+    "expo": 298.49146666666667
+   },
+   "bad": {
+    "Spieler mit mehr Toren als Schüssen (Seite 0)": 12,
+    "Uhr läuft über das Spielende (1–10 s)": 147,
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 1)": 65,
+    "mehr Überzahltore als Überzahlspiele (Seite 1)": 3,
+    "Uhr läuft über das Spielende (mehr als 10 s)": 3,
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 0)": 58,
+    "Spieler mit mehr Toren als Schüssen (Seite 1)": 17,
+    "mehr Überzahltore als Überzahlspiele (Seite 0)": 2
+   },
+   "errors": {},
+   "hangs": []
+  },
+  "ohne-specialteams": {
+   "n": 300,
+   "k": {
+    "n": 300,
+    "winA": 53,
+    "home": 55.666666666666664,
+    "goals": 7.98,
+    "ot": 13.333333333333334,
+    "so": 4.333333333333333,
+    "one": 32.666666666666664,
+    "big": 39.333333333333336,
+    "ge10": 28.666666666666668,
+    "shots": 65.15666666666667,
+    "save": 88.66833785235586,
+    "pp": 22.09585702680747,
+    "pim": 8.603333333333333,
+    "hits": 18.653333333333332,
+    "tank": 5.2899166666666675,
+    "expo": 301.2008166666666
+   },
+   "bad": {
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 1)": 78,
+    "Uhr läuft über das Spielende (1–10 s)": 141,
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 0)": 63,
+    "Spieler mit mehr Toren als Schüssen (Seite 1)": 18,
+    "Spieler mit mehr Toren als Schüssen (Seite 0)": 21,
+    "Uhr läuft über das Spielende (mehr als 10 s)": 1
+   },
+   "errors": {},
+   "hangs": []
+  },
+  "ohne-penaltyschuetzen": {
+   "n": 300,
+   "k": {
+    "n": 300,
+    "winA": 51.666666666666664,
+    "home": 58.333333333333336,
+    "goals": 7.903333333333333,
+    "ot": 16,
+    "so": 4,
+    "one": 39,
+    "big": 40,
+    "ge10": 24.333333333333332,
+    "shots": 63.81,
+    "save": 88.40829546048164,
+    "pp": 21.636085626911317,
+    "pim": 9.103333333333333,
+    "hits": 18.483333333333334,
+    "tank": 5.351566666666666,
+    "expo": 298.76778333333345
+   },
+   "bad": {
+    "Uhr läuft über das Spielende (1–10 s)": 143,
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 1)": 79,
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 0)": 57,
+    "Spieler mit mehr Toren als Schüssen (Seite 0)": 13,
+    "Spieler mit mehr Toren als Schüssen (Seite 1)": 15
+   },
+   "errors": {},
+   "hangs": []
+  },
+  "heimvorteil-plus1": {
+   "n": 300,
+   "k": {
+    "n": 300,
+    "winA": 50,
+    "home": 100,
+    "goals": 12.583333333333334,
+    "ot": 0,
+    "so": 0,
+    "one": 0.3333333333333333,
+    "big": 99.33333333333333,
+    "ge10": 80.33333333333333,
+    "shots": 94.4,
+    "save": 86.69491525423729,
+    "pp": 31.319910514541387,
+    "pim": 9.503333333333334,
+    "hits": 18.43,
+    "tank": 5.252566666666669,
+    "expo": 296.5227166666666
+   },
+   "bad": {
+    "Uhr läuft über das Spielende (1–10 s)": 245,
+    "mehr Überzahltore als Überzahlspiele (Seite 0)": 4,
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 1)": 5,
+    "Uhr läuft über das Spielende (mehr als 10 s)": 2
+   },
+   "errors": {},
+   "hangs": []
+  },
+  "heimvorteil-minus1": {
+   "n": 300,
+   "k": {
+    "n": 300,
+    "winA": 50,
+    "home": 0,
+    "goals": 11.92,
+    "ot": 0,
+    "so": 0,
+    "one": 0,
+    "big": 99.66666666666667,
+    "ge10": 77.66666666666667,
+    "shots": 93.06,
+    "save": 87.21255104233828,
+    "pp": 30.21529324424647,
+    "pim": 9.443333333333333,
+    "hits": 17.72,
+    "tank": 5.2983666666666664,
+    "expo": 296.47676666666655
+   },
+   "bad": {
+    "Uhr läuft über das Spielende (1–10 s)": 251,
+    "Schüsse gegen Torhüter ≠ gegnerische Schüsse aufs Tor ohne leeres Tor (Seite 0)": 6,
+    "mehr Überzahltore als Überzahlspiele (Seite 1)": 2,
+    "Uhr läuft über das Spielende (mehr als 10 s)": 1
+   },
+   "errors": {},
+   "hangs": []
+  }
+ },
+ "rauschen": {
+  "spiegel1.winA": {
+   "m": 50.232,
+   "sd": 0.8896459970122944,
+   "span": 1.990000000000002,
+   "runs": [
+    49.11,
+    50.62,
+    51.1,
+    49.46,
+    50.87
+   ],
+   "n": 10000
+  },
+  "spiegel1.home": {
+   "m": 55.727999999999994,
+   "sd": 0.32244379355168346,
+   "span": 0.7800000000000011,
+   "runs": [
+    55.23,
+    55.78,
+    56,
+    55.62,
+    56.01
+   ],
+   "n": 10000
+  },
+  "spiegel1.goals": {
+   "m": 5.56526,
+   "sd": 0.0034428186127067758,
+   "span": 0.008300000000000196,
+   "runs": [
+    5.5628,
+    5.5622,
+    5.5639,
+    5.5705,
+    5.5669
+   ],
+   "n": 10000
+  },
+  "spiegel1.ot": {
+   "m": 24.306,
+   "sd": 0.40302605374839107,
+   "span": 0.9700000000000024,
+   "runs": [
+    24.55,
+    23.79,
+    24.44,
+    24.76,
+    23.99
+   ],
+   "n": 10000
+  },
+  "spiegel1.one": {
+   "m": 49.035999999999994,
+   "sd": 0.34121840513078827,
+   "span": 0.8399999999999963,
+   "runs": [
+    49.47,
+    48.88,
+    49.3,
+    48.9,
+    48.63
+   ],
+   "n": 10000
+  },
+  "spiegel1.big": {
+   "m": 27.72,
+   "sd": 0.42467634735172133,
+   "span": 1.1099999999999994,
+   "runs": [
+    27.88,
+    27.26,
+    27.56,
+    27.53,
+    28.37
+   ],
+   "n": 10000
+  },
+  "spiegel1.ge10": {
+   "m": 8.522,
+   "sd": 0.1785217073635587,
+   "span": 0.46000000000000085,
+   "runs": [
+    8.65,
+    8.71,
+    8.48,
+    8.52,
+    8.25
+   ],
+   "n": 10000
+  },
+  "spiegel1.shots": {
+   "m": 51.0914,
+   "sd": 0.06499069164118952,
+   "span": 0.1472000000000051,
+   "runs": [
+    51.0335,
+    51.0694,
+    51.1369,
+    51.1807,
+    51.0365
+   ],
+   "n": 10000
+  },
+  "spiegel1.save": {
+   "m": 90.00527024207302,
+   "sd": 0.015278967112193542,
+   "span": 0.03661851934572269,
+   "runs": [
+    89.9951992318771,
+    90.00693174386227,
+    90.01758026004705,
+    90.02162924696223,
+    89.98501072761651
+   ],
+   "n": 10000
+  },
+  "spiegel1.pp": {
+   "m": 16.262907564630176,
+   "sd": 0.23909100637363187,
+   "span": 0.5712012793563392,
+   "runs": [
+    16.512496825915044,
+    16.101557283865965,
+    15.941295546558704,
+    16.31008312251536,
+    16.449105044295788
+   ],
+   "n": 10000
+  },
+  "spiegel1.pim": {
+   "m": 11.640320000000001,
+   "sd": 0.023298218816037917,
+   "span": 0.0630999999999986,
+   "runs": [
+    11.6057,
+    11.6688,
+    11.65,
+    11.633,
+    11.6441
+   ],
+   "n": 10000
+  },
+  "spiegel1.hits": {
+   "m": 29.513559999999995,
+   "sd": 0.0643545103314438,
+   "span": 0.1640999999999977,
+   "runs": [
+    29.4357,
+    29.5998,
+    29.4702,
+    29.5141,
+    29.548
+   ],
+   "n": 10000
+  },
+  "spiegel1.tank": {
+   "m": 5.097425299999998,
+   "sd": 0.0020258623657591823,
+   "span": 0.004833499999998381,
+   "runs": [
+    5.096257499999999,
+    5.0987025000000115,
+    5.096313000000001,
+    5.100343499999988,
+    5.095509999999989
+   ],
+   "n": 10000
+  },
+  "spiegel1.expo": {
+   "m": 298.0217941000002,
+   "sd": 0.07627676337208193,
+   "span": 0.18410050000210276,
+   "runs": [
+    298.0798640000007,
+    297.9259044999983,
+    298.0253635000005,
+    298.1100050000004,
+    297.96783350000095
+   ],
+   "n": 10000
+  },
+  "spiegel2.winA": {
+   "m": 49.732,
+   "sd": 0.39315391388106374,
+   "span": 1.0899999999999963,
+   "runs": [
+    49.13,
+    49.86,
+    49.7,
+    49.75,
+    50.22
+   ],
+   "n": 10000
+  },
+  "spiegel2.home": {
+   "m": 55.512,
+   "sd": 0.4866929216662187,
+   "span": 1.25,
+   "runs": [
+    56.17,
+    54.92,
+    55.78,
+    55.21,
+    55.48
+   ],
+   "n": 10000
+  },
+  "spiegel2.goals": {
+   "m": 7.138380000000001,
+   "sd": 0.0441517496822039,
+   "span": 0.11699999999999999,
+   "runs": [
+    7.1172,
+    7.1266,
+    7.0901,
+    7.2071,
+    7.1509
+   ],
+   "n": 10000
+  },
+  "spiegel2.ot": {
+   "m": 21.336,
+   "sd": 0.5024241236246515,
+   "span": 1.0799999999999983,
+   "runs": [
+    20.8,
+    21.77,
+    20.85,
+    21.38,
+    21.88
+   ],
+   "n": 10000
+  },
+  "spiegel2.one": {
+   "m": 43.846,
+   "sd": 0.46880699653482033,
+   "span": 1.0499999999999972,
+   "runs": [
+    43.31,
+    44.36,
+    43.64,
+    43.6,
+    44.32
+   ],
+   "n": 10000
+  },
+  "spiegel2.big": {
+   "m": 32.318000000000005,
+   "sd": 0.3929631025936151,
+   "span": 0.9400000000000013,
+   "runs": [
+    32.06,
+    31.8,
+    32.35,
+    32.74,
+    32.64
+   ],
+   "n": 10000
+  },
+  "spiegel2.ge10": {
+   "m": 26.238,
+   "sd": 0.5239942747778835,
+   "span": 1.25,
+   "runs": [
+    25.84,
+    26.05,
+    25.77,
+    27.02,
+    26.51
+   ],
+   "n": 10000
+  },
+  "spiegel2.shots": {
+   "m": 59.52052,
+   "sd": 0.14618052879915247,
+   "span": 0.3843999999999994,
+   "runs": [
+    59.4982,
+    59.6681,
+    59.2837,
+    59.5552,
+    59.5974
+   ],
+   "n": 10000
+  },
+  "spiegel2.save": {
+   "m": 88.87589129912166,
+   "sd": 0.04679561377069799,
+   "span": 0.109941329097893,
+   "runs": [
+    88.90487443317613,
+    88.90060182911807,
+    88.90335792131732,
+    88.79493310407824,
+    88.87568920791847
+   ],
+   "n": 10000
+  },
+  "spiegel2.pp": {
+   "m": 20.24668339763702,
+   "sd": 0.2607900754548156,
+   "span": 0.6415054584599602,
+   "runs": [
+    20.139054941416667,
+    20.523785053589783,
+    20.21788005629787,
+    20.470417341750938,
+    19.882279595129823
+   ],
+   "n": 10000
+  },
+  "spiegel2.pim": {
+   "m": 11.4146,
+   "sd": 0.08577234402766407,
+   "span": 0.22659999999999947,
+   "runs": [
+    11.4199,
+    11.4474,
+    11.4962,
+    11.2696,
+    11.4399
+   ],
+   "n": 10000
+  },
+  "spiegel2.hits": {
+   "m": 26.337419999999998,
+   "sd": 0.03349973134220629,
+   "span": 0.08360000000000056,
+   "runs": [
+    26.2857,
+    26.3273,
+    26.3635,
+    26.3693,
+    26.3413
+   ],
+   "n": 10000
+  },
+  "spiegel2.tank": {
+   "m": 6.1163798999999965,
+   "sd": 0.00549054095011156,
+   "span": 0.012438999999965006,
+   "runs": [
+    6.11255450000001,
+    6.121633499999976,
+    6.117006000000001,
+    6.109194500000011,
+    6.121510999999989
+   ],
+   "n": 10000
+  },
+  "spiegel2.expo": {
+   "m": 297.9194927000002,
+   "sd": 0.06271184656639504,
+   "span": 0.16001000000159138,
+   "runs": [
+    297.8759190000003,
+    297.9444700000009,
+    297.83871399999924,
+    297.99872400000083,
+    297.9396364999999
+   ],
+   "n": 10000
+  },
+  "spiegel3.winA": {
+   "m": 50.012,
+   "sd": 0.23993749185986005,
+   "span": 0.6300000000000026,
+   "runs": [
+    50.09,
+    50.1,
+    49.88,
+    49.68,
+    50.31
+   ],
+   "n": 10000
+  },
+  "spiegel3.home": {
+   "m": 55.928,
+   "sd": 0.5095782569929758,
+   "span": 1.3200000000000003,
+   "runs": [
+    56.49,
+    55.74,
+    56.26,
+    55.98,
+    55.17
+   ],
+   "n": 10000
+  },
+  "spiegel3.goals": {
+   "m": 6.642480000000001,
+   "sd": 0.012137421472454418,
+   "span": 0.03139999999999965,
+   "runs": [
+    6.6387,
+    6.6494,
+    6.628,
+    6.6369,
+    6.6594
+   ],
+   "n": 10000
+  },
+  "spiegel3.ot": {
+   "m": 18.4,
+   "sd": 0.2798213715926652,
+   "span": 0.6900000000000013,
+   "runs": [
+    18.55,
+    18.55,
+    18.31,
+    18.64,
+    17.95
+   ],
+   "n": 10000
+  },
+  "spiegel3.one": {
+   "m": 42.82600000000001,
+   "sd": 0.5923934503351641,
+   "span": 1.490000000000002,
+   "runs": [
+    43.09,
+    43.46,
+    43.12,
+    41.97,
+    42.49
+   ],
+   "n": 10000
+  },
+  "spiegel3.big": {
+   "m": 33.048,
+   "sd": 0.5651283040159998,
+   "span": 1.4600000000000009,
+   "runs": [
+    32.29,
+    33.12,
+    32.72,
+    33.75,
+    33.36
+   ],
+   "n": 10000
+  },
+  "spiegel3.ge10": {
+   "m": 15.078,
+   "sd": 0.29371755139929917,
+   "span": 0.6099999999999994,
+   "runs": [
+    14.77,
+    15.27,
+    14.75,
+    15.36,
+    15.24
+   ],
+   "n": 10000
+  },
+  "spiegel3.shots": {
+   "m": 68.7758,
+   "sd": 0.099487285619822,
+   "span": 0.24620000000000175,
+   "runs": [
+    68.6441,
+    68.7493,
+    68.8903,
+    68.7365,
+    68.8588
+   ],
+   "n": 10000
+  },
+  "spiegel3.save": {
+   "m": 91.00691613051494,
+   "sd": 0.018484004946258955,
+   "span": 0.045926217578397655,
+   "runs": [
+    90.99718693959132,
+    90.99801743435934,
+    91.03415139722138,
+    91.01699970175962,
+    90.98822517964298
+   ],
+   "n": 10000
+  },
+  "spiegel3.pp": {
+   "m": 16.12221958059758,
+   "sd": 0.11015541890156895,
+   "span": 0.25459306481139166,
+   "runs": [
+    16.068950078352362,
+    16.043250549079236,
+    16.27930522431715,
+    16.024712159505757,
+    16.19487989173339
+   ],
+   "n": 10000
+  },
+  "spiegel3.pim": {
+   "m": 18.636699999999998,
+   "sd": 0.06372907499721042,
+   "span": 0.1747000000000014,
+   "runs": [
+    18.7392,
+    18.618,
+    18.6235,
+    18.6383,
+    18.5645
+   ],
+   "n": 10000
+  },
+  "spiegel3.hits": {
+   "m": 49.31034,
+   "sd": 0.020260009871664934,
+   "span": 0.047999999999994714,
+   "runs": [
+    49.3276,
+    49.3202,
+    49.3,
+    49.2796,
+    49.3243
+   ],
+   "n": 10000
+  },
+  "spiegel3.tank": {
+   "m": 7.016434999999997,
+   "sd": 0.004755417502699248,
+   "span": 0.01314899999999053,
+   "runs": [
+    7.015666000000018,
+    7.022297999999976,
+    7.017559500000003,
+    7.017502500000003,
+    7.009148999999986
+   ],
+   "n": 10000
+  },
+  "spiegel3.expo": {
+   "m": 295.13064150000014,
+   "sd": 0.03139232075411986,
+   "span": 0.0765864999985979,
+   "runs": [
+    295.08337950000157,
+    295.1562194999995,
+    295.135900499999,
+    295.15996600000017,
+    295.1177420000003
+   ],
+   "n": 10000
+  },
+  "liga1.home": {
+   "m": 54.874,
+   "sd": 0.3125379976898798,
+   "span": 0.7299999999999969,
+   "runs": [
+    55.15,
+    54.7,
+    55.14,
+    54.96,
+    54.42
+   ],
+   "n": 10000
+  },
+  "liga1.goals": {
+   "m": 6.6156999999999995,
+   "sd": 0.028036315735131746,
+   "span": 0.0754999999999999,
+   "runs": [
+    6.6564,
+    6.5809,
+    6.6151,
+    6.6245,
+    6.6016
+   ],
+   "n": 10000
+  },
+  "liga1.ot": {
+   "m": 15.91,
+   "sd": 0.44418464629025606,
+   "span": 1.1099999999999994,
+   "runs": [
+    15.76,
+    15.52,
+    15.62,
+    16.02,
+    16.63
+   ],
+   "n": 10000
+  },
+  "liga1.one": {
+   "m": 34.884,
+   "sd": 0.3948164130326904,
+   "span": 0.9600000000000009,
+   "runs": [
+    34.53,
+    34.47,
+    35.04,
+    34.95,
+    35.43
+   ],
+   "n": 10000
+  },
+  "liga1.big": {
+   "m": 43.864,
+   "sd": 0.46805982523604867,
+   "span": 1.1400000000000006,
+   "runs": [
+    43.94,
+    44.54,
+    44,
+    43.4,
+    43.44
+   ],
+   "n": 10000
+  },
+  "liga1.ge10": {
+   "m": 14.62,
+   "sd": 0.4499444410146656,
+   "span": 1.1799999999999997,
+   "runs": [
+    15.16,
+    13.98,
+    14.81,
+    14.76,
+    14.39
+   ],
+   "n": 10000
+  },
+  "liga1.shots": {
+   "m": 61.40512,
+   "sd": 0.056332157778661615,
+   "span": 0.1272999999999982,
+   "runs": [
+    61.4403,
+    61.3333,
+    61.4606,
+    61.3567,
+    61.4347
+   ],
+   "n": 10000
+  },
+  "liga1.save": {
+   "m": 89.90146869442557,
+   "sd": 0.03312917156218083,
+   "span": 0.08257435800167912,
+   "runs": [
+    89.85568104322408,
+    89.93825540122576,
+    89.90621634022446,
+    89.88227854496738,
+    89.92491214248625
+   ],
+   "n": 10000
+  },
+  "liga1.pp": {
+   "m": 19.468432784060354,
+   "sd": 0.09738048820665213,
+   "span": 0.23373094470477085,
+   "runs": [
+    19.559929061318016,
+    19.455769561210307,
+    19.560508554387066,
+    19.43917913370408,
+    19.326777609682296
+   ],
+   "n": 10000
+  },
+  "liga1.pim": {
+   "m": 13.396900000000002,
+   "sd": 0.04664745437856197,
+   "span": 0.12850000000000072,
+   "runs": [
+    13.4046,
+    13.454,
+    13.3887,
+    13.4117,
+    13.3255
+   ],
+   "n": 10000
+  },
+  "liga1.hits": {
+   "m": 33.98592,
+   "sd": 0.04383898949565329,
+   "span": 0.11820000000000164,
+   "runs": [
+    33.9948,
+    34.0541,
+    33.9359,
+    33.9656,
+    33.9792
+   ],
+   "n": 10000
+  },
+  "liga1.tank": {
+   "m": 5.269415399999997,
+   "sd": 0.0028875155497412462,
+   "span": 0.007339000000013307,
+   "runs": [
+    5.27068499999998,
+    5.26802349999999,
+    5.265095500000009,
+    5.270838499999985,
+    5.272434500000022
+   ],
+   "n": 10000
+  },
+  "liga1.expo": {
+   "m": 296.5655381000005,
+   "sd": 0.05557643755800252,
+   "span": 0.14508349999863412,
+   "runs": [
+    296.5536104999995,
+    296.5093440000011,
+    296.53349850000035,
+    296.5768100000016,
+    296.6544274999997
+   ],
+   "n": 10000
+  },
+  "liga2.home": {
+   "m": 55.476,
+   "sd": 0.3609432088293107,
+   "span": 0.9299999999999997,
+   "runs": [
+    55.93,
+    55,
+    55.27,
+    55.49,
+    55.69
+   ],
+   "n": 10000
+  },
+  "liga2.goals": {
+   "m": 6.08376,
+   "sd": 0.018557828536765852,
+   "span": 0.04300000000000015,
+   "runs": [
+    6.0638,
+    6.0754,
+    6.0999,
+    6.0729,
+    6.1068
+   ],
+   "n": 10000
+  },
+  "liga2.ot": {
+   "m": 18.152,
+   "sd": 0.13311649033835052,
+   "span": 0.3500000000000014,
+   "runs": [
+    18.23,
+    18.3,
+    18.17,
+    18.11,
+    17.95
+   ],
+   "n": 10000
+  },
+  "liga2.one": {
+   "m": 40.992000000000004,
+   "sd": 0.3403968272472575,
+   "span": 0.9099999999999966,
+   "runs": [
+    40.95,
+    41.54,
+    40.82,
+    40.63,
+    41.02
+   ],
+   "n": 10000
+  },
+  "liga2.big": {
+   "m": 35.726000000000006,
+   "sd": 0.4072836849175272,
+   "span": 1.0399999999999991,
+   "runs": [
+    35.09,
+    35.71,
+    35.67,
+    36.13,
+    36.03
+   ],
+   "n": 10000
+  },
+  "liga2.ge10": {
+   "m": 9.732,
+   "sd": 0.3939796949082529,
+   "span": 0.9600000000000009,
+   "runs": [
+    9.67,
+    9.67,
+    9.45,
+    9.46,
+    10.41
+   ],
+   "n": 10000
+  },
+  "liga2.shots": {
+   "m": 61.32786000000001,
+   "sd": 0.1277434460158327,
+   "span": 0.3020999999999958,
+   "runs": [
+    61.4194,
+    61.1323,
+    61.4344,
+    61.2662,
+    61.387
+   ],
+   "n": 10000
+  },
+  "liga2.save": {
+   "m": 90.73521923130026,
+   "sd": 0.028928684841830695,
+   "span": 0.07100609220091769,
+   "runs": [
+    90.77620426119435,
+    90.7109662158957,
+    90.73515815243577,
+    90.74856935798206,
+    90.70519816899343
+   ],
+   "n": 10000
+  },
+  "liga2.pp": {
+   "m": 17.195776804732922,
+   "sd": 0.10988262987188581,
+   "span": 0.3031673236723975,
+   "runs": [
+    17.0185703383363,
+    17.209072978303748,
+    17.206638815471624,
+    17.22286422954424,
+    17.321737662008697
+   ],
+   "n": 10000
+  },
+  "liga2.pim": {
+   "m": 14.86524,
+   "sd": 0.055263667992633006,
+   "span": 0.14449999999999896,
+   "runs": [
+    14.8417,
+    14.883,
+    14.7827,
+    14.8916,
+    14.9272
+   ],
+   "n": 10000
+  },
+  "liga2.hits": {
+   "m": 41.683440000000004,
+   "sd": 0.0494219890332213,
+   "span": 0.130199999999995,
+   "runs": [
+    41.6358,
+    41.766,
+    41.6606,
+    41.6707,
+    41.6841
+   ],
+   "n": 10000
+  },
+  "liga2.tank": {
+   "m": 6.164520099999996,
+   "sd": 0.004797555385301154,
+   "span": 0.013328500000009846,
+   "runs": [
+    6.165791499999986,
+    6.157785999999995,
+    6.163255999999988,
+    6.164652500000011,
+    6.171114500000005
+   ],
+   "n": 10000
+  },
+  "liga2.expo": {
+   "m": 296.28377109999946,
+   "sd": 0.026446532930774577,
+   "span": 0.07232000000038852,
+   "runs": [
+    296.27626949999956,
+    296.29361699999987,
+    296.3212919999994,
+    296.2787049999994,
+    296.248971999999
+   ],
+   "n": 10000
+  },
+  "liga3.home": {
+   "m": 54.674,
+   "sd": 0.41746856169057817,
+   "span": 1.1400000000000006,
+   "runs": [
+    54.67,
+    54.49,
+    54.15,
+    54.77,
+    55.29
+   ],
+   "n": 10000
+  },
+  "liga3.goals": {
+   "m": 6.204540000000001,
+   "sd": 0.03915773231432068,
+   "span": 0.09600000000000009,
+   "runs": [
+    6.2012,
+    6.1797,
+    6.2722,
+    6.1762,
+    6.1934
+   ],
+   "n": 10000
+  },
+  "liga3.ot": {
+   "m": 17.59,
+   "sd": 0.28398943642325847,
+   "span": 0.6799999999999997,
+   "runs": [
+    17.7,
+    17.09,
+    17.64,
+    17.77,
+    17.75
+   ],
+   "n": 10000
+  },
+  "liga3.one": {
+   "m": 38.44,
+   "sd": 0.3527038417709662,
+   "span": 0.8099999999999952,
+   "runs": [
+    38.75,
+    38.17,
+    38.02,
+    38.43,
+    38.83
+   ],
+   "n": 10000
+  },
+  "liga3.big": {
+   "m": 39.038,
+   "sd": 0.584610981764797,
+   "span": 1.3900000000000006,
+   "runs": [
+    38.47,
+    38.56,
+    39.39,
+    39.86,
+    38.91
+   ],
+   "n": 10000
+  },
+  "liga3.ge10": {
+   "m": 10.973999999999998,
+   "sd": 0.34348216838723916,
+   "span": 0.879999999999999,
+   "runs": [
+    11.08,
+    10.64,
+    11.52,
+    10.8,
+    10.83
+   ],
+   "n": 10000
+  },
+  "liga3.shots": {
+   "m": 61.70351999999999,
+   "sd": 0.0788127654634714,
+   "span": 0.20660000000000167,
+   "runs": [
+    61.715,
+    61.7189,
+    61.7385,
+    61.5693,
+    61.7759
+   ],
+   "n": 10000
+  },
+  "liga3.save": {
+   "m": 90.62829630668503,
+   "sd": 0.05484972463111033,
+   "span": 0.1274234243776533,
+   "runs": [
+    90.6325852710038,
+    90.65974928263465,
+    90.532325858257,
+    90.65735683205753,
+    90.65946428947211
+   ],
+   "n": 10000
+  },
+  "liga3.pp": {
+   "m": 17.222210382640423,
+   "sd": 0.17125127322448586,
+   "span": 0.4210752658213117,
+   "runs": [
+    17.362733190071317,
+    17.241325970269312,
+    17.38239102287441,
+    16.961315757053097,
+    17.16328597293399
+   ],
+   "n": 10000
+  },
+  "liga3.pim": {
+   "m": 13.58778,
+   "sd": 0.0701855184493211,
+   "span": 0.18679999999999986,
+   "runs": [
+    13.4756,
+    13.5743,
+    13.6075,
+    13.6191,
+    13.6624
+   ],
+   "n": 10000
+  },
+  "liga3.hits": {
+   "m": 37.72216,
+   "sd": 0.032879902676254256,
+   "span": 0.07639999999999958,
+   "runs": [
+    37.7741,
+    37.703,
+    37.6977,
+    37.7357,
+    37.7003
+   ],
+   "n": 10000
+  },
+  "liga3.tank": {
+   "m": 6.81755749999999,
+   "sd": 0.005459828351231918,
+   "span": 0.010938499999955553,
+   "runs": [
+    6.81175749999999,
+    6.820439000000015,
+    6.821653499999988,
+    6.811499500000001,
+    6.8224379999999565
+   ],
+   "n": 10000
+  },
+  "liga3.expo": {
+   "m": 296.7483084000004,
+   "sd": 0.022606223104242575,
+   "span": 0.05785549999939121,
+   "runs": [
+    296.7652625000002,
+    296.71464650000075,
+    296.74682950000033,
+    296.77250200000015,
+    296.7423015000005
+   ],
+   "n": 10000
+  }
+ },
+ "kurve": {
+  "l1-t0": {
+   "pts": [
+    [
+     0,
+     49.48,
+     10000
+    ],
+    [
+     0.5,
+     59.48,
+     10000
+    ],
+    [
+     1,
+     69.21,
+     10000
+    ],
+    [
+     1.5,
+     76.84,
+     10000
+    ],
+    [
+     2,
+     84.13,
+     10000
+    ],
+    [
+     3,
+     93.13,
+     10000
+    ],
+    [
+     4,
+     97.58,
+     10000
+    ]
+   ],
+   "a": -0.0595208914537079,
+   "b": 0.8802456385134285
+  },
+  "l1-t39": {
+   "pts": [
+    [
+     0,
+     49.11,
+     10000
+    ],
+    [
+     0.5,
+     59.38,
+     10000
+    ],
+    [
+     1,
+     66.53,
+     10000
+    ],
+    [
+     1.5,
+     75.4,
+     10000
+    ],
+    [
+     2,
+     82.11,
+     10000
+    ],
+    [
+     3,
+     91.64,
+     10000
+    ],
+    [
+     4,
+     96.56,
+     10000
+    ]
+   ],
+   "a": -0.06454603716143655,
+   "b": 0.8107091639473198
+  },
+  "l2-t0": {
+   "pts": [
+    [
+     0,
+     49.73,
+     10000
+    ],
+    [
+     0.5,
+     59.84,
+     10000
+    ],
+    [
+     1,
+     69.65,
+     10000
+    ],
+    [
+     1.5,
+     77.86,
+     10000
+    ],
+    [
+     2,
+     85.13,
+     10000
+    ],
+    [
+     3,
+     94.04,
+     10000
+    ],
+    [
+     4,
+     98.31,
+     10000
+    ]
+   ],
+   "a": -0.06669408821191501,
+   "b": 0.9278238556354647
+  },
+  "l2-t39": {
+   "pts": [
+    [
+     0,
+     49.13,
+     10000
+    ],
+    [
+     0.5,
+     59,
+     10000
+    ],
+    [
+     1,
+     68.7,
+     10000
+    ],
+    [
+     1.5,
+     77.92,
+     10000
+    ],
+    [
+     2,
+     84.62,
+     10000
+    ],
+    [
+     3,
+     93.47,
+     10000
+    ],
+    [
+     4,
+     97.35,
+     10000
+    ]
+   ],
+   "a": -0.0745016177212452,
+   "b": 0.8980006042616149
+  },
+  "l3-t0": {
+   "pts": [
+    [
+     0,
+     50.08,
+     10000
+    ],
+    [
+     0.5,
+     60.51,
+     10000
+    ],
+    [
+     1,
+     70.67,
+     10000
+    ],
+    [
+     1.5,
+     78.19,
+     10000
+    ],
+    [
+     2,
+     86.07,
+     10000
+    ],
+    [
+     3,
+     94.95,
+     10000
+    ],
+    [
+     4,
+     98.46,
+     10000
+    ]
+   ],
+   "a": -0.055688550810862866,
+   "b": 0.9576143335845332
+  },
+  "l3-t39": {
+   "pts": [
+    [
+     0,
+     50.09,
+     10000
+    ],
+    [
+     0.5,
+     62.18,
+     10000
+    ],
+    [
+     1,
+     72.74,
+     10000
+    ],
+    [
+     1.5,
+     81.62,
+     10000
+    ],
+    [
+     2,
+     88.46,
+     10000
+    ],
+    [
+     3,
+     96.73,
+     10000
+    ],
+    [
+     4,
+     99.3,
+     10000
+    ]
+   ],
+   "a": -0.051220541083209004,
+   "b": 1.0780348400904398
+  },
+  "liga-l1-t0": {
+   "fit": [
+    0.06515910149154802,
+    0.8067548470980461,
+    6.008612356933239
+   ],
+   "n": 12000,
+   "k": {
+    "n": 12000,
+    "winA": null,
+    "home": 55.96666666666667,
+    "goals": 6.784166666666667,
+    "ot": 15.808333333333334,
+    "so": 7.816666666666666,
+    "one": 35.68333333333333,
+    "big": 42.75,
+    "ge10": 16.458333333333332,
+    "shots": 62.687083333333334,
+    "save": 89.83283371773824,
+    "pp": 19.363080573044986,
+    "pim": 13.43125,
+    "hits": 33.99333333333333,
+    "tank": 5.236761666666681,
+    "expo": 296.52378041666685
+   }
+  },
+  "liga-l1-t39": {
+   "fit": [
+    -0.5184134674150357,
+    0.7669525326168882,
+    20.257380168110398
+   ],
+   "n": 50000,
+   "k": {
+    "n": 50000,
+    "winA": null,
+    "home": 54.874,
+    "goals": 6.6157,
+    "ot": 15.91,
+    "so": 7.884,
+    "one": 34.884,
+    "big": 43.864,
+    "ge10": 14.62,
+    "shots": 61.40512,
+    "save": 89.90146098566373,
+    "pp": 19.468524008972974,
+    "pim": 13.3969,
+    "hits": 33.98592,
+    "tank": 5.2694154000000175,
+    "expo": 296.5655380999973
+   }
+  },
+  "liga-l2-t0": {
+   "fit": [
+    0.05991745309332391,
+    0.7029087365512763,
+    4.669400745905344
+   ],
+   "n": 12000,
+   "k": {
+    "n": 12000,
+    "winA": null,
+    "home": 55.2,
+    "goals": 6.1771666666666665,
+    "ot": 18.475,
+    "so": 10.108333333333333,
+    "one": 40.916666666666664,
+    "big": 36.041666666666664,
+    "ge10": 10.183333333333334,
+    "shots": 62.1935,
+    "save": 90.70468242929995,
+    "pp": 17.186711571634767,
+    "pim": 14.876166666666666,
+    "hits": 42.064166666666665,
+    "tank": 6.139039999999995,
+    "expo": 296.3224783333333
+   }
+  },
+  "liga-l2-t39": {
+   "fit": [
+    -0.0023197785540341907,
+    0.6350394249878886,
+    7.0420776347570975
+   ],
+   "n": 50000,
+   "k": {
+    "n": 50000,
+    "winA": null,
+    "home": 55.476,
+    "goals": 6.08376,
+    "ot": 18.152,
+    "so": 9.9,
+    "one": 40.992,
+    "big": 35.726,
+    "ge10": 9.732,
+    "shots": 61.32786,
+    "save": 90.73523843812585,
+    "pp": 17.195896433805565,
+    "pim": 14.86524,
+    "hits": 41.68344,
+    "tank": 6.16452010000001,
+    "expo": 296.2837711000004
+   }
+  },
+  "liga-l3-t0": {
+   "fit": [
+    0.01904522442426124,
+    0.7005738687317914,
+    5.376780416634524
+   ],
+   "n": 12000,
+   "k": {
+    "n": 12000,
+    "winA": null,
+    "home": 54.63333333333333,
+    "goals": 6.2530833333333335,
+    "ot": 17.7,
+    "so": 10.05,
+    "one": 39.458333333333336,
+    "big": 38.583333333333336,
+    "ge10": 11.4,
+    "shots": 62.05083333333334,
+    "save": 90.59104766253475,
+    "pp": 17.242573939821646,
+    "pim": 13.630666666666666,
+    "hits": 37.98766666666667,
+    "tank": 6.73829541666669,
+    "expo": 296.753375
+   }
+  },
+  "liga-l3-t39": {
+   "fit": [
+    -0.49110438456024225,
+    0.6589810041696251,
+    20.405555972414067
+   ],
+   "n": 50000,
+   "k": {
+    "n": 50000,
+    "winA": null,
+    "home": 54.674,
+    "goals": 6.20454,
+    "ot": 17.59,
+    "so": 10.324,
+    "one": 38.44,
+    "big": 39.038,
+    "ge10": 10.974,
+    "shots": 61.70352,
+    "save": 90.62828182249571,
+    "pp": 17.221808794785254,
+    "pim": 13.58778,
+    "hits": 37.72216,
+    "tank": 6.81755750000005,
+    "expo": 296.74830840000266
+   }
+  }
+ }
+}

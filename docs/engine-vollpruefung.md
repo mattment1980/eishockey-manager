@@ -1,0 +1,174 @@
+# T-12 Engine-Vollprüfung
+
+Unabhängige Prüfung der Spiel-Engine nach P-22 in acht Phasen (Prüfauftrag von Matthias, 13.12.2026). Je Phase ein Abschnitt; die Befundtabelle am Ende gilt über alle Phasen, Nummern bleiben stabil. Daten je Phase unter `docs/engine-vollpruefung-daten/phase-<n>/`, Werkzeuge unter `scripts/t12/` (Zweig `engine-vollpruefung`, nur Labor).
+
+**Geprüfter Stand (alle Phasen):** Spielcode `main` `32530aa` (identisch mit `2cbacc2`, P-22 Schalter abgebaut) · `engineStand` 08dcca1530 · Config-Prüfsumme (simlab) fbf55515 · Code-Stand 57110633cc · Werkzeuge `engine-vollpruefung` `f7fd030`/`be99c45` (`pnpm check:full --umbau`: Fingerabdruck gleich).
+
+**Währung:** Wirkung zuerst als Siegchance in Prozentpunkten, dahinter in Stärkepunkten nach der Stärkekurve aus Phase 1 (Abschnitt 1.6). Faustregel bei ausgeglichenem Spiel: **1 Prozentpunkt Siegchance ≈ 0,05 Stärkepunkte**, 10 Prozentpunkte ≈ 0,5 Stärkepunkte.
+
+---
+
+## Phase 1 – Fundament
+
+**Rechenumfang:** Laptop (8 Kerne, Windows), Kette mit Protokoll 13.12.2026 14:53–15:43, rund 0,9 Mio. Spiele plus 2 Welt-Läufe (8 Welten × 3 Saisons) und Neueichung; Diagnosen und Plattformvergleich in der Cloud. Mannschaften aus 4 Welten (2026–2029), Saisonstart und nach 39 Spieltagen.
+
+**Frage:** Hält die Engine ihre eigenen Regeln, und womit messen wir?
+
+**Antwort:** Ja im Kern: Jedes Spiel ist bit für bit wiederholbar (auch Windows gegen Linux, Live-Weg, Spieltag, Worker), es gibt keinen Absturz, kein NaN, keinen Hänger und immer einen Sieger. Gebrochen ist eine Regel im Spiel selbst: Schüsse aufs Tor einer Mannschaft ohne Torhüter werden zu 57–58 % „gehalten“ (B1); dazu liest die Engine drei vor dem Spiel berechnete Eingaben nicht (Teamklima, Trainer-Disziplin, Matchup-Stärke; B2, B3).
+
+### 1.1 Wiederholbarkeit
+
+| Prüfung | Ergebnis |
+|---|---|
+| gleicher Startwert zweimal | 1.800/1.800 gleich (Liga 1–3, je 600, Hauptrunde und Playoff) |
+| mit/ohne Aufzeichnung (`keepEvents`) | 1.800/1.800 gleich |
+| Eingabe kopiert (wie beim Web-Worker des Live-Spiels) | 1.800/1.800 gleich |
+| ein Stück gegen vier Worker | 1.800/1.800 gleich |
+| erstes Spiel nach 599 anderen im selben Worker | gleich (keine Rückstände im Modul) |
+| Windows (Laptop) gegen Linux (Cloud), mit Ereignisliste | 1.800/1.800 bitgleich; Mannschaften aus dem Weltgenerator ebenfalls gleich |
+| Spieltag-Weg gegen Live-Weg (Welt 2026, 14 Spieltage ab Tag 31) | 366/366 gleiche Eingabe und gleiches Ergebnis; Tag mit „preplayed“-Ergebnissen gleich |
+| Welt-Lauf Engine 8 × 3 gegen P-22-Freigabe T-9 | gleiche Werte (Liga 1: 6,24 Tore, 12,3 % 10+, +1 Punkt 67,8 %, Top 4 88,3 %) |
+
+### 1.2 Buchhaltung (30.000 Spiele, 4 Welten × 3 Ligen × Saisonstart/Spieltag 39, Hauptrunde/Playoff, jedes vierte mit Ereignisliste)
+
+| Regel | verletzt | Ursache |
+|---|---|---|
+| Sieger vorhanden, kein Penaltyschießen im Playoff, Spielstand = Drittel (+1 SO), Teamtore = Summe Torschützen, Tor-Ereignisse = Teamtore, Strafminuten, Bullys, Schüsse aufs Tor ≤ Versuche, NaN | **nie** | – |
+| Torhüter-Eiszeit über der Spieldauer | 51 % der Spiele (3,5 % > 10 s) | Spielsekunden laufen über das Drittelende (B5) |
+| Paraden + Gegentore der Torhüter ≠ gegnerische Schüsse aufs Tor | 16–20 % der Seiten | Schüsse aufs leere Tor „gehalten“ (B1), Tore ins leere Tor ohne Schuss (B6) |
+| Torschütze mit mehr Toren als Schüssen | 2,5 % der Seiten (≈ 1 % aller Tore) | Tore ins leere Tor aus Aufbau/Konter zählen keinen Schuss (B6) |
+| mehr Überzahltore als Überzahlspiele | 0,08 % | **kein Fehler:** 2+2-Strafe ist ein Überzahlspiel, das nach dem ersten Tor weiterläuft |
+
+### 1.3 Grenzfälle (Mannschaft A gegen ihr Spiegelbild, Liga 1, Spieltag 39, je 300 Spiele, Zeitgrenze 5 s je Spiel)
+
+Kein einziges Spiel hängt. Siegchance von A (Basis ≈ 50 %):
+
+| Fall | Siegchance A | Tore | Auffällig |
+|---|---|---|---|
+| alle Feldspielerwerte 1 / 200 | 0 % / 100 % | 10,9 / 14,7 | – |
+| alle Torhüterwerte 1 / 200 | 6 % / 72 % | 13,7 / 7,1 | – |
+| alle Werte ×3 gegen ×0,33 | 100 % | 59,1 | Eiszeit außerhalb 3–6 × Spieldauer in 13 % (absurd, erwartbar) |
+| beide alle Werte 1 / beide 200 | 52 % / 48 % | 7,9 / 9,9 | hält |
+| Fitness 0 / 100 | 15 % / 57 % | 8,6 / 8,0 | Tank fällt unter 0 (B9) |
+| Moral 0 / 100 | 37 % / 61 % | | |
+| Form 0 / 100 | 29 % / 74 % | | |
+| Chemie 0 / 100 | 38 % / 57 % | | |
+| Eingespieltheit 0 / 100 | 43 % / 48 % | | Wirkung bei 300 Spielen nicht nachweisbar (Phase 6) |
+| Zustand alles 0 / alles 100 | 0,7 % / 89 % | | |
+| Heimvorteil +1 / −1 (25-fach) | 50 % (Heim gewinnt alles) | 12,6 / 11,9 | Eingabe ohne Grenze; im Spiel nur aus der Zuschauerformel (≤ 0,05) |
+| nur ein Torhüter, erste Reihe doppelt, Eiszeit 100 % erste Reihe, alle Anteile 0, ohne Special Teams, ohne Penaltyschützen | 46–59 % | 7,7–8,4 | hält (Engine ergänzt selbst) |
+| kein Torhüter / aufgestellter Spieler fehlt im Kader | Abbruch mit Meldung | | Schutz greift |
+| nur zwei Sturmreihen / leere 3. und 4. Reihe | **Absturz** (TypeError) | | Datenformat verlangt 4 × 3; Eingabeweg in Phase 5 (B8) |
+
+Erste Größenordnungen für Phase 6–8 (nur Grenzfälle, 300 Spiele, nicht bestätigt): Fitness 0 kostet 35 Punkte Siegchance, Form 0 gegen 100 spannt 45 Punkte, alles Zustand 100 gegen normal +39 Punkte.
+
+### 1.4 Würfeltabelle (O-45)
+
+- **Passt zum Stand.** Neu geeicht (`pnpm simlab eichen`) ergibt bis aufs letzte Feld dieselbe Tabelle; der Stempel war nur durch den Schalter-Abbau veraltet (`0d11ef4035` → `08dcca1530`).
+- **Stempel unvollständig (B10):** `engineStand` umfasst `config/k08.ts`, `config/playerState.ts`, `config/condition.ts` nicht. Eine Parameteränderung an der Engine meldet daher keine veraltete Tabelle.
+- **Gewürfelte Saison gegen Engine-Saison** (je 8 Welten × 3 Saisons, ungepaart, Intervall über Welten; Tabelle `phase-1/welt-engine-gegen-wuerfel.md`):
+
+| | Liga 1 | Liga 2 | Liga 3 |
+|---|---|---|---|
+| +1 Stärkepunkt % (Engine / gewürfelt) | 67,8 / 68,9 | 67,2 / 65,0 | 67,9 / 67,8 |
+| Top 4 gegen Bottom 4 % | 88,3 / 86,6 | 83,8 / 79,3 | 86,4 / 84,6 |
+| Punkte/Spiel Erster − Letzter | 1,85 / 1,79 | 1,56 / 1,35 | 2,12 / 1,97 |
+| Tore | 6,24 / 6,57 | 6,29 / 6,04 | 6,12 / 6,11 |
+| Jahresüberschuss % | 3,7 / 4,0 | 1,7 / 1,7 | 3,4 / 3,7 |
+
+Liga 3 deckt sich; Liga 2 würfelt etwas ausgeglichener (−2 bis −4,5 Punkte), die Intervalle überlappen – mit 8 Welten **nicht nachweisbar**. Die frühere Beobachtung „≈ 3 Punkte schwächer“ ist damit nicht bestätigt, aber auch nicht ausgeschlossen.
+
+### 1.5 Rauschgrenze (Basis gegen Basis, 5 Startwert-Sätze, Spieltag 39, Zustand gestreut; je 10.000 Spiele)
+
+Streuung **zwischen unabhängigen Läufen** (2 × Standardabweichung; ab dieser Größe ist ein ungepaarter Unterschied echt):
+
+| Kennzahl | Liga-Szenario (L1 / L2 / L3) | Spiegel (L1 / L2 / L3) |
+|---|---|---|
+| Siegchance A | – | 1,8 / 0,8 / 0,5 Punkte |
+| Heimsiege | 0,6 / 0,7 / 0,8 Punkte | 0,6 / 1,0 / 1,0 |
+| Tore | 0,06 / 0,04 / 0,08 | 0,01 / 0,09 / 0,02 |
+| Verlängerung | 0,9 / 0,3 / 0,6 Punkte | 0,8 / 1,0 / 0,6 |
+| Ein-Tor-Spiele / 3+ Tore | 0,8 / 0,9 Punkte (L1) | 0,7 / 0,9 (L1) |
+| 10+ Tore | 0,9 / 0,8 / 0,7 Punkte | 0,4 / 1,1 / 0,6 |
+| Fangquote | 0,07 / 0,06 / 0,11 Punkte | ≤ 0,1 |
+| Überzahlquote | 0,2 / 0,2 / 0,3 Punkte | 0,5 / 0,5 / 0,2 |
+| Strafminuten, Checks, Tank | ≤ 0,2 | ≤ 0,2 |
+
+**Regel für alle Phasen:** Vergleiche laufen gepaart (gleiche Startwerte); als echt gilt eine Wirkung, deren 95-%-Intervall die Null nicht enthält **und** die mindestens die Rauschgrenze oben erreicht (Siegchance: 2 Punkte ≈ 0,1 Stärkepunkte). Jede auffällige Größe wird mit neuen Startwerten bestätigt.
+
+### 1.6 Währung: Stärkekurve
+
+Siegchance von A mit Δ Stärkepunkten Vorsprung (Spiegel: dieselbe Mannschaft, alle Spielwerte gleichmäßig angehoben; je 10.000 Spiele, 95-%-Intervall in Klammern):
+
+| Liga | Zeitpunkt | Δ 0,5 | Δ 1 | Δ 1,5 | Δ 2 | Δ 3 | Δ 4 | Steigung je Punkt (Logit) |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Saisonstart | 59,5 | 69,2 (68–70) | 76,8 | 84,1 | 93,1 | 97,6 | 0,88 |
+| 1 | Spieltag 39 | 59,4 | 66,5 (66–67) | 75,4 | 82,1 | 91,6 | 96,6 | 0,81 |
+| 2 | Saisonstart | 59,8 | 69,7 (69–71) | 77,9 | 85,1 | 94,0 | 98,3 | 0,93 |
+| 2 | Spieltag 39 | 59,0 | 68,7 (68–70) | 77,9 | 84,6 | 93,5 | 97,3 | 0,90 |
+| 3 | Saisonstart | 60,5 | 70,7 (70–72) | 78,2 | 86,1 | 95,0 | 98,5 | 0,96 |
+| 3 | Spieltag 39 | 62,2 | 72,7 (72–74) | 81,6 | 88,5 | 96,7 | 99,3 | 1,08 |
+
+Liga-Szenario (alle Paarungen; Logit aus Tagesstärke-Unterschied und Heimvorteil, wie Zielwert `p1`): +1 Punkt **68,3 / 65,4 / 65,9 %** (Spieltag 39) bzw. 69,1 / 66,9 / 66,8 % (Saisonstart); Heimsieg bei gleicher Stärke 55–57 %.
+
+**Umrechnung für alle Phasen:** Stärkepunkte = (logit(Siegchance) − logit(Basis)) / Steigung; im Grundszenario Steigung 0,81 / 0,90 / 1,08 (Liga 1 / 2 / 3). Nahe 50 %: 1 Prozentpunkt ≈ 0,05 Punkte.
+
+Grundszenario gegen Ziel (Liga-Szenario, Spieltag 39, Zustand gestreut; bekannt aus O-42/O-51): Liga 1 Tore 6,62 (Ziel 5,6–6,0), 10+ 14,6 % (≤ 7), Verlängerung 15,9 % (20–25), Ein-Tor 34,9 % (41–47), 3+ 43,9 % (33–39); Liga 2 im Ziel außer 10+ (9,7 %) und Verlängerung (18,2 %); Liga 3 Ein-Tor 38,4 % und 10+ 11,0 % außerhalb.
+
+### 1.7 Vollständigkeitslisten
+
+Ermittelt mit einem Lesezähler an jedem Wert von `CONFIG` und jedem Eingabefeld (`scripts/t12/inventur.ts`): KI-Spiele aller Ligen, dazu jede Wahl, die nur ein Manager trifft (alle Taktik-Optionen, Formationen, Matchups, Taktik je Reihe, jede Coaching-Aktion und -Bedingung, Trainerzüge, Playoff-Verlängerung). Die Engine liest **599 Einzelwerte**.
+
+**Stellschrauben** (`phase-1/stellschrauben.csv`, Ebene `Wurzel.Schlüssel` wie `docs/stellschrauben-inventur.md`):
+
+| | Anzahl |
+|---|---|
+| Inventur gesamt | 1.435 |
+| davon berühren das Spielergebnis | 443 (im Spiel gelesen 270, über Zustand/Eingabe vor dem Spiel 148, im Spielbereich nie gelesen 23, nur Weltgenerator 2) |
+| davon berühren es nicht (Wirtschaft, Markt, Nachwuchs, Texte …) | 992 |
+| **zusätzlich außerhalb der Inventur** (Taktik- und Mechaniktabellen `K08_*` mit klein geschriebenen Schlüsseln, Schalter) | 96 (B11) |
+
+Zuordnung (Summe 539): Phase 2 **213** · Phase 3 **7** · Phase 4 **50** · Phase 6 **159** · Phase 7 **70** · ausgeschlossen **40** (Kommentar, Anzeige-Symbole, Weltgenerator). P-12-Abhängigkeit: Phase 7 deutlich, Phase 6 gering, sonst keine. Die Zuordnung folgt festen Regeln in `scripts/t12/listen.ts` (Taktik-Tabellen nach Phase 4, Spielmoral/Momentum/Züge/Chemie nach Phase 7, Tagesform/Spielstand/Eingespieltheit/Tank nach Phase 6, übrige Mechanik nach Phase 2).
+
+**Eingangsgrößen** (`phase-1/eingangsgroessen.csv`, vom Einstieg `simulateMatch` rückwärts): 32 Zeilen – Spielwerte (19 Feldspieler, 10 Torhüter), Position, Fitness, Form, Moral, Charakterzüge, Chemie, Eingespieltheit, 9 Taktikfelder, Taktik je Reihe, Formationen, Reihen/Paare/Torhüter/Einheiten/Penaltyschützen, Eiszeitanteile, Matchups, Coaching-Regeln, Kapitän, Trainer (Regelplätze, Reaktion, Züge, Matchup-Stärke, Disziplin), Teamklima, angezeigte Stärke, Heimvorteil, Spielart, Ligaformat, Startwert, Aufzeichnung. **Nie gelesen:** Trainer-Matchup-Stärke, Trainer-Disziplin, Teamklima (B2, B3), Ligaformat (B7). Alter, Vertrag, Name werden nur beim Kopieren berührt (ausgeschlossen).
+
+### Was hält (gezielt angegriffen, nicht gebrochen)
+
+- Wiederholbarkeit über alle Wege und beide Plattformen; Aufzeichnung ändert nichts; keine Rückstände zwischen Spielen.
+- Keine Hänger und kein NaN, auch bei Werten 1 bzw. 200, Fitness/Moral/Form 0, Heimvorteil ±1, ×3 gegen ×0,33.
+- Immer ein Sieger, nie Penaltyschießen im Playoff; Torschützen, Strafen, Bullys, Tor-Ereignisse stimmen mit der Mannschaftsstatistik.
+- Fehlende Special Teams, Penaltyschützen oder ein fehlender Ersatztorhüter werden von der Engine aufgefangen.
+- 2+2-Strafen: Überzahl läuft nach dem ersten Tor weiter (richtig).
+- Würfeltabelle inhaltlich aktuell.
+
+### Nicht geprüft
+
+- Live-Spiel und Zeitlupe in der Oberfläche: nicht im Browser nachgespielt; geprüft ist, dass beide dieselbe Rechnung mit gleicher Eingabe nutzen (Abschnitt 1.1).
+- Verletzungen und Fitnessverlust entstehen erst nach dem Spiel im Saisonablauf; im Spiel-Labor gemessen als Tank und Verletzungs-Exposition (Eiszeit). Saisonwirkung in Phase 6.
+- Testspiele: Die Engine kennt nur Hauptrunde und Playoff; Testspiele rechnen als Hauptrunde (Phase 3/5).
+- Paarweise Liga-2-Abweichung der Würfeltabelle mit mehr Welten (nur sinnvoll, wenn O-45 weiter wichtig ist).
+
+### Fragen an Matthias
+
+1. **Zuordnung der Listen:** Taktik-Tabellen (`K08_TACTIC`, `K08_BO`, `K08_BO_FC`, `K08_DZ_*`, `K08_PK_SC`, `K08_PP_TAC`, `K08_FOX_COUNTER`) prüfe ich in Phase 4 statt 2. Einverstanden?
+2. **Zielkonflikt Top 4 gegen Bottom 4:** Ziel 74–80 %, Engine 84–88 % in allen Ligen. Das folgt aus der akzeptierten Stärkewirkung (O-51, Ziel `p3` wurde dafür schon auf 85–88 angepasst). Ziel anpassen oder als Beobachtung stehen lassen?
+3. **Befunde ins Backlog:** Soll ich B1–B3 (wichtig) jetzt als Einträge in `docs/backlog.csv` anlegen (unter T-12), oder erst am Ende gesammelt?
+4. **P-12:** B2 (Teamklima wirkt nicht) betrifft P-12 b1 „Kabinenstimmung“. Gibst du das an den P-12-Chat weiter, oder soll ich es dort im Backlog vermerken?
+
+---
+
+## Befundtabelle (alle Phasen)
+
+| Nr. | Phase | Schwere | Betrifft | Befund mit konkretem Beispiel | Beleg | Vorschlag mit Trade-off | Sicherheit | P-12 |
+|---|---|---|---|---|---|---|---|---|
+| B1 | 1 | wichtig | Torhüter raus, Schuss (`engine/k08/play.ts`) | Liegt eine Mannschaft hinten und nimmt den Torhüter raus, rechnet ein Schuss des Gegners aufs Tor trotzdem gegen die Werte des Torhüters auf der Bank: 57–58 % dieser Schüsse werden „gehalten“. Beispiel: 2.030 Spiele, 856 gehaltene Schüsse aufs leere Tor, 586 Tore. „Torhüter raus“ ist dadurch viel billiger als es sein darf; die Parade zählt niemandem (Statistik B6). | `diagnose.ts` Welt 2026/2027/2028 je 2.030 Spiele: Anteil gehalten 0,57 / 0,57 / 0,58; Code `play.ts` Z. 199–218 (`chance(gv …)` auch bei `pulled`, `saves` nur ohne `pulled`) | (a) Schuss aufs Tor bei gezogenem Torhüter ist ein Tor; Abschluss kann weiter vorbeigehen oder geblockt werden. Trade-off: ohne weitere Anpassung rund +0,4 Tore je Spiel im Schnitt aller Spiele (856 gehaltene Schüsse in 2.030 Spielen), Tore ins leere Tor steigen deutlich; `PULL1/PULL2/EN_*` danach in Phase 2 neu messen. (b) Eigener Abschluss „aufs leere Tor“ mit Treffer nach Schussgenauigkeit statt Torhüterwerten – realistischer, aber ein zusätzlicher Weg im Code. Empfehlung (a), folgt Ursache und Wirkung. | gemessen und bestätigt | nein |
+| B2 | 1 | wichtig | Teamklima (`flow/matchday.ts` → `climate`) | Das Teamklima wird vor jedem Spiel berechnet (`teamClimate`) und übergeben, die K-08-Engine liest es nie. In der alten Engine verschob es die Tagesform; die P-12-Bauanleitung (b1 „Kabinenstimmung“) geht davon aus, dass es genutzt wird. | Lesezähler: Feld `climate` in 3.000+ Spielen mit allen Wahlmöglichkeiten nie gelesen; Code: kein Zugriff in `engine/k08/`; Doku `docs/p12-bauanleitung.md` Z. 44, `changelog-archiv.md` Z. 506 | (a) Engine liest das Klima mit klarer Wirkung (z. B. auf die Spielmoral) – P-12 baut b1 darauf. (b) Übergabe streichen, P-12 b1 entscheidet neu, wo die Kabinenstimmung wirkt. Trade-off: (a) eine Größe mehr im Spiel, (b) Kabinenstimmung wirkt nur über Moral. | gemessen (Lesezähler), am Code hergeleitet | **ja** |
+| B3 | 1 | wichtig | Trainer (`flow/matchday.ts` → `coach`) | Zwei Trainerwerte werden berechnet und übergeben, aber nie gelesen: `penaltyFactor` (Disziplin des Cheftrainers, Zug „Disziplinfanatiker“ beim übrigen Stab) und `matchupSkill`. Ein Manager, der einen disziplinierten Trainer holt, bekommt dafür keine Strafe weniger. Der Zug „Disziplinfanatiker“ des Cheftrainers wirkt dagegen über `coach.traits` (`K08.DISZ_COACH`). | Lesezähler (Variante „trainer“ mit `penaltyFactor` 0,5, `matchupSkill` 1); Code `matchday.ts` Z. 140–143, `rules.ts` Z. 28/73 nur Standardwert | Je Wert: in der Engine wirken lassen (Disziplin → Strafen, Matchup-Stärke → Matchups) oder Berechnung streichen. Trade-off: Wirken = mehr Gewicht für Personalentscheidungen; Streichen = Anzeige im Spiel muss angepasst werden. | gemessen (Lesezähler), am Code hergeleitet | nein |
+| B4 | 1 | klein | Stellschrauben ohne Wirkung | `K08.AST_FILL` nie erreicht (`AST_VIS` = true); `K08.CHECK_BONUS` nie erreicht (Schalter `shutdown` wird nie eingeschaltet); `K08.OT_STYLE` vorsichtig/offensiv unerreichbar, weil das Taktikfeld `ot` im Datenformat fehlt; `K08.OT_STYLE_OPP` damit wirkungslos. | Lesezähler; Code `game.ts` Z. 245, 361, 607, 651 | Streichen oder den Weg schaffen (z. B. Verlängerungsstil als Taktikfeld). Einstufung „tot“ in Phase 2. | gemessen (Lesezähler), am Code hergeleitet | nein |
+| B5 | 1 | klein | Spieluhr (`game.ts` `tick`, `play`) | Die letzte Szene eines Drittels läuft über 20:00 hinaus und zählt als Spielzeit; die reguläre Spielzeit endet im Median bei 60:03 (90 % der Spiele über 60:00, höchstens 60:33). Eiszeit, Tank und Momentum zählen diese Sekunden mit. | `diagnose.ts`: Median +3 s, 90-%-Wert +8 s, Max +33 s (zwei Welten); Buchhaltung: Torhüter-Eiszeit > Spieldauer in 51 % | Szenenzeit am Drittelende kappen. Trade-off: Tank und Eiszeit sinken minimal (< 1 %), keine Neueichung nötig. | gemessen und bestätigt | nein |
+| B6 | 1 | klein | Statistik Schüsse/Paraden | Torhüter-Paraden + Gegentore weichen in 14 % der Seiten um ±1–2 von den gegnerischen Schüssen aufs Tor ab (Folge von B1); Tore ins leere Tor aus Aufbau und Konter zählen keinen Schuss (≈ 1 % aller Tore: Torschütze ohne Schuss). Folge: angezeigte Fangquote und Schussstatistik leicht falsch; die Torhüter-Form (P-22) rechnet mit Gegentoren und ist nicht betroffen. | `diagnose.ts` 557/4.060 Seiten; 112–125 von 12.100–12.600 Toren | Mit B1 beheben; Tore ins leere Tor als Schuss aufs Tor zählen. Trade-off: keiner. | gemessen und bestätigt | nein |
+| B7 | 1 | klein | Ligaformat (`input.format`) | Die Engine liest das Format der Liga nicht; Verlängerung (5 min, 3 gegen 3, Penaltyschießen) und Playoff-Verlängerung (20 min) stehen fest in `K08.OT_MIN` bzw. im Code – ein zweiter Ort für dieselbe Regel. Heute ohne Folge, weil alle Ligen dasselbe Format haben. | Lesezähler: `format.*` nie gelesen; `data/leagueSystem.ts` Z. 18–19 | Engine liest Dauer, Spielerzahl und Penaltyschießen aus dem Format; `K08.OT_MIN` entfällt. Trade-off: keiner im Spiel; nötig vor weiteren Ländern (Leitplanke). | gemessen (Lesezähler), am Code hergeleitet | nein |
+| B8 | 1 | klein | Schutz gegen ungültige Aufstellung | Pläne mit nur zwei Sturmreihen oder leeren Reihen führen zum Absturz (`TypeError`), statt mit Meldung abzubrechen wie bei fehlendem Torhüter. Das Datenformat verbietet sie; ob der Eingabeweg sie durchlässt, prüft Phase 5. | Grenzfälle `zwei-reihen`, `reihen-leer`: 300/300 Abbrüche | Prüfung am Eingang der Engine wie bei fehlenden Spielern. Trade-off: keiner. | gemessen | nein |
+| B9 | 1 | klein | Tank bei Fitness 0 | Mit Fitness 0 fällt der Tank im Spiel unter 0. Ob Fitness 0 im Spiel erreichbar ist, klärt Phase 6. | Grenzfall `fitness-0`: 300/300 | Tank bei 0 begrenzen (Regel, keine Hilfsgröße). | gemessen | nein |
+| B10 | 1 | klein | Würfeltabelle (O-45) | Der Stempel `engineStand` umfasst `config/k08.ts`, `config/playerState.ts`, `config/condition.ts` nicht; nach einer Parameteränderung an der Engine meldet `check:full` keine veraltete Tabelle. Inhalt aktuell (neu geeicht = gleich). | `scripts/simlab-lib.ts` Z. 29; Eichung 13.12.2026 identisch | Dateien in den Stempel aufnehmen. Trade-off: öfter neu eichen (2–5 min). | am Code hergeleitet, gemessen | nein |
+| B11 | 1 | klein | Inventur der Stellschrauben | `scripts/stellschrauben-inventur.ts` zählt nur Schlüssel in Großbuchstaben; die Taktik- und Mechaniktabellen `K08_*` (z. B. `K08_TACTIC`, `K08_BO_FC`) und Schalter fehlen – 96 spielrelevante Stellschrauben. | Abgleich `scripts/t12/listen.ts` | Tabellen mit klein geschriebenen Schlüsseln als eine Stellschraube zählen. Trade-off: keiner. | am Code hergeleitet | nein |

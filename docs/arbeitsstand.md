@@ -9,4 +9,3 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
 | Claude-Chat P-12 | Spiellogik | P-12 | 12a: a4a Züge aus Grundeigenschaften (Tabelle, Eichung); a4b gemeinsam Schritt für Schritt | `p12-ruhe-im-verein` | 13.12.2026 13:05 |
-| Claude-Chat T-12 (Prüf-Chat) | Test | T-12 | Engine-Vollprüfung: Vorbereitung + Phase 1 (Fundament), nur Lesen/Messen | `engine-vollpruefung` (nur Labor) | 13.12.2026 13:58 |
