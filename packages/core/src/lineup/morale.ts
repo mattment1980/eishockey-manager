@@ -1,7 +1,7 @@
 /**
  * P-12 a7 Persönliche Mitte der Moral (R11, `docs/p12-moral-entwurf.md`): wohin die Moral eines Spielers nach jedem Spiel zurückläuft.
  * Berechnet, nicht gespeichert: Charakter, Kabine (Ausreißer zählen mehr), Trainer, Rolle und Eiszeit (gleitender Schnitt), Heimkabine,
- * Heimweh. Führungslage × Umfeld folgt mit 12b (R18). Stellschrauben `MORALE_MIDDLE` in config/chemistry.ts.
+ * Heimweh und Druck von außen (Führungslage × Umfeld, R18; von `flow` als Zahl übergeben, berechnet im Bereich `club`). Stellschrauben `MORALE_MIDDLE` in config/chemistry.ts.
  */
 import type { Player, World } from '@ehm/schema';
 import { MORALE, MORALE_MIDDLE as M } from '../config/chemistry.ts';
@@ -18,7 +18,7 @@ const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.l
 export const expectedIce = (p: Player) => (p.position === 'G' ? M.EXPECTED_TOI_G : MORALE.EXPECTED_TOI)[p.contract?.role ?? 'depth'] ?? 0;
 
 /** Persönliche Mitte der Moral eines Spielers in seinem Verein (20–90) */
-export function moraleMiddle(world: World, p: Player, clubId: string): number {
+export function moraleMiddle(world: World, p: Player, clubId: string, outside = 0): number {
   const ps = p.psyche;
   let v = M.BASE;
   // Charakter
@@ -40,5 +40,7 @@ export function moraleMiddle(world: World, p: Player, clubId: string): number {
   const club = clubOf(world, clubId);
   if (club) v += lockerMorale(club);
   if (hasTrait(p, 'heimweh') && newImport(world, p, clubId)) v -= M.HOMESICK;
+  // Druck von außen (Führungslage × Umfeld), nach Nervenstärke
+  if (outside) v += outside * M.OUTSIDE_W * Math.max(0, 1 - d(ps.composure));
   return clamp(v, M.MIN, M.MAX);
 }

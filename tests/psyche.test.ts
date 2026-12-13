@@ -1,7 +1,7 @@
 /** P-12 Charakter: Grundeigenschaften (Schema a2, Erzeugung a3) */
 import { describe, expect, it } from 'vitest';
 import { PSYCHE_KEYS } from '@ehm/schema';
-import { CONFIG, archiveSeason, cabinMood, climateIssues, squadOf, bondTarget, characterStage, characterYear, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore } from '@ehm/core';
+import { CONFIG, archiveSeason, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore } from '@ehm/core';
 import type { TeamInput } from '@ehm/core';
 import { LAB } from '@ehm/data';
 import { aiSeason, startWorld } from './fixtures.ts';
@@ -203,4 +203,21 @@ describe('Grundeigenschaften (P-12)', () => {
     const warned = climateIssues(w1, club.id).some((i) => i.text.includes('verfeindet'));
     expect(warned).toBe(seesRelation(w1, club.id, a, b));
   });
+
+  it('Führungslage, Umfeld, Ruhe (b2): Vorstand, Fans, Finanzen, Mäzen; Druck von außen trifft Nervenschwache stärker', () => {
+    const w = startWorld(2026, { singleLeague: true });
+    const club = w.clubs.find((c) => c.profile !== 'patron')!;
+    const good = { ...club, boardConfidence: 90, mood: { ...club.mood, fans: 80 } };
+    const bad = { ...club, boardConfidence: 20, mood: { ...club.mood, fans: 20 }, ...(club.lead ? { lead: { ...club.lead, stage: 3 } } : {}) };
+    expect(leadershipMood(good)).toBeGreaterThan(40);
+    expect(leadershipMood(bad)).toBeLessThan(-60);
+    expect(Math.abs(calmOf(w, club.id))).toBeLessThanOrEqual(100);
+    expect(club.environment).toBeGreaterThan(0.5);
+    const p = squadOf(w, club.id)[0];
+    const calm = { ...p, psyche: { ...p.psyche, composure: 160 } }, nervous = { ...p, psyche: { ...p.psyche, composure: 50 } };
+    const drop = (x: typeof p) => moraleMiddle(w, x, club.id) - moraleMiddle(w, x, club.id, -100);
+    expect(drop(nervous)).toBeGreaterThan(drop(calm));
+    expect(drop(calm)).toBeGreaterThanOrEqual(0);
+  });
 });
+

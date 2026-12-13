@@ -5,7 +5,7 @@ import { tripOf } from '../business/index.ts';
 import { finishBuilds, expireTempUps } from '../academy/index.ts';
 import { finishVenueBuilds } from '../arena/index.ts';
 import { siteDay } from '../arena/index.ts';
-import { agentDay } from '../club/index.ts';
+import { agentDay, outsidePressures } from '../club/index.ts';
 import { playYouthRounds, finishYouthSeason } from '../academy/index.ts';
 import { youthPoachTick } from '../academy/index.ts';
 import type { World, Club, Player, Competition, Fixture, StatLine, Matchplan, News } from '@ehm/schema';
@@ -367,7 +367,7 @@ export function finishDay(world: World, preplayed: Record<string, MatchResult> =
     const games = played.map((f) => ({ fixture: f, result: results[f.id] }));
     // K-18 Stufe 2: Eiszeit der Förderspieler (vor den neuen Verletzungen des Spiels)
     w = trackLoans(w, games);
-    w = updateAfterGames(w, games);
+    w = updateAfterGames(w, games, p12On() ? outsidePressures(w, played) : undefined); // P-12: Druck von außen (R18)
     w = updateRelations(w, games); // P-12 Beziehungen (nur mit Schalter)
     w = updateBonds(w, games); // P-12 Bindung an den Verein
     // Fitness, Form und Taktik-Eingespieltheit

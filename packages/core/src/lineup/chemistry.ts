@@ -151,8 +151,8 @@ export function climateIssues(world: World, clubId: string): ClimateIssue[] {
 }
 
 
-/** Moral und Chemie nach den Spielen eines Spieltags aktualisieren */
-export function updateAfterGames(world: World, games: { fixture: Fixture; result: MatchResult }[]): World {
+/** Moral und Chemie nach den Spielen eines Spieltags aktualisieren; `outside` = Druck von außen je Verein (P-12 b2, aus `flow`) */
+export function updateAfterGames(world: World, games: { fixture: Fixture; result: MatchResult }[], outside?: ReadonlyMap<string, number>): World {
   const morale = new Map<string, number>();
   const p12 = p12On();
   const ice = new Map<string, number>();
@@ -184,7 +184,7 @@ export function updateAfterGames(world: World, games: { fixture: Fixture; result
           const st = stats.get(p.id);
           let avg = p.iceAvg;
           if (!p.injury) { const prev = avg ?? expectedIce(p); avg = prev + iceAlpha * ((st ? st.toi / 60 : 0) - prev); ice.set(p.id, Math.round(avg * 100) / 100); }
-          const mid = moraleMiddle(world, { ...p, iceAvg: avg }, clubId);
+          const mid = moraleMiddle(world, { ...p, iceAvg: avg }, clubId, outside?.get(clubId) ?? 0);
           const m0 = p.condition.morale;
           morale.set(p.id, Math.max(5, Math.min(100, m0 + (mid - m0) * drift * (clown && m0 < mid ? MORALE_MIDDLE.CLOWN : 1))));
           continue;

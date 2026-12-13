@@ -52,6 +52,11 @@ export const MORALE_MIDDLE = {
   CLOWN: 1.3,
   /** Heimweh-Zug: im ersten Jahr als Import Mitte − HOMESICK (0–20; a4b) */
   HOMESICK: 10,
+  /**
+   * Druck von außen (P-12 b2, R18): Führungslage × Umfeld (≈ −150 … +150) × OUTSIDE_W, Empfindlichkeit × (1 − Abweichung der Nervenstärke),
+   * nervenstarke Spieler spüren ihn kaum, nervenschwache stärker. Spanne 0–0,15
+   */
+  OUTSIDE_W: 0.06,
 };
 
 /** Reihenchemie (0–100) */

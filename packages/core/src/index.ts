@@ -54,7 +54,7 @@ export {
 export {
   D_SLOTS, F_SLOTS, RULE_TEMPLATES, TACTIC_KEY_LABEL, applyShortage, autoMatchplan, bestStrength, captainOf, chooseCaptain,
   climateIssues, coachingCapacity, describeAction, describeCondition, familiarityLabel, familiarityValue, hasTrait,
-  isFillTemp, isTemp, lineupOptions, pairKey, planCheck, pruneChemistry, psycheRelation, relationOf, ruleStrength, seesRelation, cabinMood, sanitizePlan,
+  isFillTemp, isTemp, lineupOptions, pairKey, planCheck, pruneChemistry, psycheRelation, relationOf, ruleStrength, seesRelation, cabinMood, moraleMiddle, sanitizePlan,
   seedChemistry, seedFamiliarity, slotsOption, tacticValueLabel, teamClimate, teamFamiliarity, teamStrength, dayStrength, unitChemistry,
   updateAfterGames, youngOption,
 } from './lineup/index.ts';
@@ -144,7 +144,7 @@ export {
   emergencyRelease, forcedReleaseFee, investAdviceAll, leagueMean, markReportsSeen, marketAdvance, marketDay,
   marketTrendWords, matchesSearch, monthsLeft, moveSearch, offerTermination, openAgentCalls, openReports,
   openRestructuring, payrollFor, perceivedDemand, releaseFee, releasePlayer, relegationDanger, relegationRelease,
-  removeSearch, reserveOf, restructureFailures, restructureStatus, rollEnvironment, scoutingRound, seasonPriceStep, stageOf, standardTerms,
+  removeSearch, reserveOf, restructureFailures, restructureStatus, rollEnvironment, calmOf, leadershipMood, scoutingRound, seasonPriceStep, stageOf, standardTerms,
   summerSwapRelease, terminationCandidates, terminationChance, tryoutFee, tryoutsEnding, uncoveredNeeds,
 } from './club/index.ts';
 export {

@@ -19,6 +19,6 @@ export {
   aiRestructure, offerTermination, openRestructuring, payrollFor, restructureFailures, restructureStatus,
   terminationCandidates, terminationChance,
 } from './restructuring.ts';
-export { rollEnvironment } from './calm.ts';
+export { calmOf, leadershipMood, outsidePressure, outsidePressures, rollEnvironment } from './calm.ts';
 export { seasonPriceStep } from './stadiumPricing.ts';
 export { aiVenueSummer, aiVenueWishes } from './venueAi.ts';
