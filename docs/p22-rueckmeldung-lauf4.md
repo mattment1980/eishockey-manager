@@ -140,3 +140,42 @@ Unverändert zu Lauf 3: Keiner der vier alten Deckel greift. Sie können mit dem
 ## 9 Präsentation
 
 Zusammenfassung aller Läufe 1–4 als HTML-Präsentation (Artifact „P-22 Zustand im Spiel – Testergebnisse“, privat für Matthias).
+
+## 10 Nachtrag 13.12.2026 früh: Prüflauf Fangquote (Befund 1)
+
+Spiel-Labor Liga 1 und 2, „Saison“ (nach 39 Spieltagen), je 6.000 Spiele × 4 Welten, gepaart. Fangquote = 1 − (Tore − Empty-Net) / Schüsse. Ordner `p22-l4p-liga{1,2}`.
+
+| Variante | L1 Tore | L1 10+ | L1 Fangquote | L2 Tore | L2 10+ | L2 Fangquote |
+|---|---|---|---|---|---|---|
+| P-22 (basis) | 6,96 | 19,3 | 89,07 | 6,07 | 10,3 | 90,69 |
+| Torhüter: Bereitschaft wirkt nicht (`G_READY_SHIFT_*` 0) | 6,76 | 17,2 | 89,46 | 5,83 | 8,7 | 91,02 |
+| Torhüter: Form wirkt nicht (`G_FORM_SHIFT_*` 0) | 6,45 | 14,3 | 89,88 | 5,99 | 9,3 | 90,71 |
+| Spielstand: Abwehr bleibt (`TRAIL_DEF` 0) | 6,82 | 17,6 | 89,22 | 5,95 | 9,4 | 90,76 |
+| P-22 aus | 6,24 | 12,1 | 90,38 | 5,71 | 6,9 | 91,27 |
+
+Zustand der Stammtorhüter nach 39 Spieltagen (Welten 2026 und 2027, Rechnung mit `goalieShift`):
+
+| Liga | Fitness | Form | Moral | Verschiebung Ø | davon negativ |
+|---|---|---|---|---|---|
+| 1 | 88,4 | **41,7** | 64,5 | **−0,065** | 23 von 28 |
+| 2 | 86,9 | 53,2 | 66,3 | −0,012 | 15 von 28 |
+| 3 | 88,6 | **59,2** | 67,3 | **+0,026** | 21 von 52 |
+
+Eine Verschiebung von −0,065 bedeutet ≈ 6–7 % mehr Gegentore.
+
+**Lesart:**
+- **Hauptursache: die Form der Torhüter (T-4).** In Liga 1 liegt die Form der Torhüter im Mittel bei 42 (normal 50), in Liga 3 bei 59. Ohne Formwirkung fallen in Liga 1 0,51 Tore weniger. Das ist der größte Teil der Lücke von 0,72 zu P-22 aus. Das Gefälle über die Ligen passt zu Welt-Lauf, Liga 3 unverändert: Dort heben die gut geformten Torhüter den Rest auf.
+  - Vermutete Ursache: T-4 misst den Torhüter an einer erwarteten Fangquote aus seinem Torhüterwert und dem Stärkeabstand. In Liga 1 sind die Schützen besser. Deshalb bleiben die Torhüter dort fast immer unter der Erwartung, ihre Form sinkt, und sie halten noch schlechter. In Liga 3 läuft es umgekehrt.
+- **Zweite Ursache: die Bereitschaft der Torhüter.** Die Torhüter haben am Spieltag eine Fitness von 87–89. Gemessen wird sie aber gegen „normal = 95“. Ohne diese Wirkung fallen 0,20 (L1) bzw. 0,24 (L2) Tore weniger. Bei den Feldspielern hebt sich derselbe Abzug auf, beim Torhüter nicht.
+- **Spielstand-Abwehr (T-5) ist ein kleiner Teil:** 0,12–0,14 Tore. Sie bleibt, weil sie die knappen Spiele trägt.
+
+**Situation → Complication → Solution → Recommendation**
+- **Situation:** P-22 bringt in Liga 1 und 2 ≈ 0,35 Tore je Spiel zu viel (Welt-Lauf). Grund ist die Fangquote.
+- **Complication:** Die Ursache ist nicht die Schusschance, sondern zwei Maßstäbe des Torhüters: Seine Form wird an einer Erwartung gemessen, die die Stärke der Schützen nicht kennt, und seine Fitness an einem Normalwert, den am Spieltag kaum ein Torhüter erreicht.
+- **Solution:**
+  - A1 (Form): Die Leistungsnote des Torhüters in `training/condition.ts` misst er an den Chancen, die er tatsächlich hatte: erwartete Gegentore aus dem xG der Schüsse gegen ihn minus tatsächliche Gegentore. Das ersetzt die Erwartung aus Torhüterwert und Stärkeabstand. Ursache und Wirkung: Ein Torhüter, der so viele Tore bekommt, wie seine Schüsse erwarten lassen, bleibt in Form 50.
+  - A2 (Bereitschaft): „Normal“ der Fitness (`STATE.REF_FITNESS.normal`, heute 95) auf den Spieltagszustand setzen, den das Spiel als gesund anstrebt (Ziel Fitness 88–92, also ≈ 90). Das gilt dann für alle Spieler. Bei den Feldspielern verschiebt es nur das Niveau beider Seiten gleich.
+  - B: `SHOT_BASE` – verworfen, siehe Befund 1.
+- **Recommendation: A1 und A2.** A1 ist der wichtigere Schritt: Er erklärt den Unterschied zwischen den Ligen und lässt sich am Code prüfen. Mittlere Torhüter-Form je Liga nach 39 Spieltagen soll danach bei ≈ 50 liegen. A2 ist eine Entscheidung für Matthias: Was gilt als „normal fit“? Erwartung nach beiden Schritten: Liga 1 ≈ 0,6 Tore weniger im Labor, damit nahe an P-22 aus. Danach Bestätigung im Welt-Lauf (Abschnitt 6, Punkt 4).
+
+Prüfskript `scripts/p22-goalie.ts` (Zustand der Stammtorhüter je Liga) liegt nur auf dem Laptop. Es kann für die Bestätigung in den Bau übernommen werden.
