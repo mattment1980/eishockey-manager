@@ -5,4 +5,20 @@
 export const PSYCHE = {
   /** Mitte der Skala 1–200: Durchschnitt; darunter geringe, darüber große Ausprägung (R24). Fester Bezugspunkt, keine Stellschraube */
   NEUTRAL: 100,
+  /** Streuung je Grundeigenschaft um die Mitte (Standardabweichung, Skalenpunkte); 15–35 (R10). 22 statt 25: sonst hätte jeder Dritte einen extremen Wert (Rauchtest a3) */
+  SD: 22,
+  /**
+   * Seltene Ausreißer (R10, „richtige Psychos“): Mit EXTREME_CHANCE je Grundeigenschaft liegt der Wert EXTREME_FROM–EXTREME_TO
+   * Punkte über oder unter der Mitte statt normal verteilt. EXTREME_CHANCE 0–0,08 (0,01: gut jeder Achte hat einen extremen Wert); Abstand 50–99
+   */
+  EXTREME_CHANCE: 0.01, EXTREME_FROM: 55, EXTREME_TO: 95,
+  /** Zusammenhänge (Korrelation der Zufallsanteile, R10): Ego ↔ Verträglichkeit gegenläufig, Professionalität ↔ Ehrgeiz gleichläufig; je 0–0,5 */
+  CORR_EGO_AGREE: -0.25, CORR_PRO_AMBITION: 0.25,
+  /**
+   * Reife mit dem Alter (R10): ab MATURE_FROM Jahren je Jahr MATURE_PER_YEAR Punkte mehr Professionalität, Nervenstärke und
+   * Selbstbeherrschung, höchstens MATURE_MAX. Spannen: 0–3 Punkte je Jahr, 0–30 gesamt
+   */
+  MATURE_FROM: 25, MATURE_PER_YEAR: 1.5, MATURE_MAX: 15,
+  /** Formbarkeit sinkt mit dem Alter (R8): MALL_BASE − Alter × MALL_PER_YEAR + Rauschen (Streuung MALL_SD), begrenzt MALL_MIN–200 */
+  MALL_BASE: 180, MALL_PER_YEAR: 4, MALL_SD: 15, MALL_MIN: 10,
 };

@@ -30,3 +30,4 @@ export * from './young.ts';
 export * from './youthFund.ts';
 export * from './playerState.ts';
 export * from './psyche.ts';
+export * from './p12.ts';

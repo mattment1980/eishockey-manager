@@ -9,4 +9,4 @@ export {
   ROLE_MAIN, STAFF_ROLE_LABEL, aiMoneyTight, askingSalary, expiringStaff, extendStaff, extendStaffContracts, hireStaff,
   releaseStaff, setStaffLeave, severance, staffDemand, staffLevel, staffQualityFor, staffSalary,
 } from './staff.ts';
-export { neutralPsyche } from './psyche.ts';
+export { neutralPsyche, rollPsyche } from './psyche.ts';

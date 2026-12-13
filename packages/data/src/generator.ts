@@ -1,4 +1,4 @@
-import { policyOf, aiMoneyTight, CONFIG, strengthRanking, contractedTo, contractSquadOf, neutralPsyche } from '@ehm/core';
+import { policyOf, aiMoneyTight, CONFIG, strengthRanking, contractedTo, contractSquadOf, rollPsyche } from '@ehm/core';
 import { ensureAcademy } from './academyYear.ts';
 import {
   SCHEMA_VERSION, SKATER_ATTRIBUTES, GOALIE_ATTRIBUTES,
@@ -356,8 +356,8 @@ export class WorldGenerator {
         consistency: r200(rng.normal(100, 25)),
         injuryProneness: r200(rng.normal(90, 25)),
       },
-      // Grundeigenschaften (P-12): bis zur eigenen Erzeugung (a3) die drei bisherigen Werte, der Rest in der Mitte
-      psyche: neutralPsyche({
+      // Grundeigenschaften (P-12 R10) aus eigenem Zufallsstrom; die drei bisherigen Würfe laufen weiter (Schalter aus = wie vorher)
+      psyche: rollPsyche(`${this.opts.seed}:${id}`, o.age, {
         professionalism: r200(rng.normal(105, 25)),
         adaptability: r200(rng.normal(100, 25)),
         malleability: r200(clamp(180 - o.age * 4 + rng.normal(0, 15), 10, 200)),
@@ -398,15 +398,17 @@ export class WorldGenerator {
       development: rt(coach || role === 'goalieCoach' || role === 'youthCoach' || role === 'athleticsCoach'),
       scouting: rt(role === 'scout' || role === 'sportsDirector'), medical: rt(medicalRole), business: rt(role === 'manager' || role === 'sponsorManager'),
     };
+    const id = this.id('s');
+    const age = this.rng.int(30, 60);
     return {
-      id: this.id('s'),
+      id,
       firstName,
       lastName,
-      birthDate: this.birthDate(this.rng.int(30, 60)),
+      birthDate: this.birthDate(age),
       nationalities: [nat],
       role,
       ratings,
-      psyche: neutralPsyche(),
+      psyche: rollPsyche(`${this.opts.seed}:${id}`, age),
       traits,
       region: role === 'scout' ? this.rng.pick(['DE', 'Skandinavien', 'Nordamerika', 'Osteuropa']) : undefined,
       contract: clubId ? makeContract({ clubId, salary: staffSalary(role, q), untilSeason, role: 'regular' }) : null,
@@ -423,15 +425,17 @@ export class WorldGenerator {
       const traits: Trait[] = this.rng.chance(0.7)
         ? [{ id: this.rng.pick(STAFF_TRAITS), strength: Math.round(this.rng.float(55, 95)) }]
         : [];
+      const id = this.id('s');
+      const age = this.rng.int(34, 62);
       return {
-        id: this.id('s'),
+        id,
         firstName,
         lastName,
-        birthDate: this.birthDate(this.rng.int(34, 62)),
+        birthDate: this.birthDate(age),
         nationalities: [nat],
         role,
         ratings: { tactics: rt(), motivation: rt(), discipline: rt(), development: rt(), scouting: rt(), medical: 60, business: 60 },
-        psyche: neutralPsyche(),
+        psyche: rollPsyche(`${this.opts.seed}:${id}`, age),
         traits,
         region: role === 'scout' ? this.rng.pick(['DE', 'Skandinavien', 'Nordamerika', 'Osteuropa']) : undefined,
         contract: makeContract({ clubId, salary: Math.round((role === 'headCoach' ? 110_000 : 60_000) * this.rng.float(0.8, 1.3) / 1000) * 1000, untilSeason: this.season + this.rng.int(0, 2), role: 'regular' }),

@@ -6,7 +6,7 @@ export interface LabParam { path: string; label: string; text: string; min: numb
 
 const P = (group: string, path: string, label: string, min: number, max: number, step: number, text: string): LabParam => ({ group, path, label, min, max, step, text });
 
-export const LAB_GROUPS = ['Spiel', 'Fitness & Verletzungen', 'Entwicklung', 'Zuschauer', 'Wirtschaft', 'Auf- und Abstieg', 'Markt', 'Nachwuchs (K-18)', 'Zustand im Spiel (P-22)'] as const;
+export const LAB_GROUPS = ['Spiel', 'Fitness & Verletzungen', 'Entwicklung', 'Zuschauer', 'Wirtschaft', 'Auf- und Abstieg', 'Markt', 'Nachwuchs (K-18)', 'Zustand im Spiel (P-22)', 'Charakter (P-12)'] as const;
 
 export const LAB_PARAMS: LabParam[] = [
   P('Spiel', 'C.HOME_BASE', 'Heimvorteil (Grundwert)', 0, 0.03, 0.001, 'Heimvorteil ohne Zuschauer'),
@@ -141,6 +141,12 @@ export const LAB_PARAMS: LabParam[] = [
   P('Zustand im Spiel (P-22)', 'MOOD.TRAIT_SHIFT.nervenbuendel', 'Nervenbündel: Verschiebung der Schwelle', -20, 0, 1, 'P-22: Nervenbündel reagiert später positiv, früher mit Einbruch'),
   P('Zustand im Spiel (P-22)', 'MOOD.SHIFT_LEADER', 'Leader/Kapitän auf dem Eis: Verschiebung', 0, 15, 1, 'P-22: je Leader bzw. Kapitän unter den Mitspielern auf dem Eis'),
   P('Zustand im Spiel (P-22)', 'MOOD.SHIFT_MOTIVATOR', 'Motivator-Trainer: Verschiebung', 0, 15, 1, 'P-22: für alle Spieler'),
+  P('Charakter (P-12)', 'PSYCHE.SD', 'Streuung der Grundeigenschaften', 15, 35, 1, 'P-12 R10: Standardabweichung um die Mitte 100'),
+  P('Charakter (P-12)', 'PSYCHE.EXTREME_CHANCE', 'Anteil Ausreißer je Grundeigenschaft', 0, 0.08, 0.01, 'P-12 R10: seltene extreme Profile'),
+  P('Charakter (P-12)', 'PSYCHE.CORR_EGO_AGREE', 'Zusammenhang Ego ↔ Verträglichkeit', -0.5, 0, 0.05, 'P-12 R10: gegenläufig'),
+  P('Charakter (P-12)', 'PSYCHE.CORR_PRO_AMBITION', 'Zusammenhang Professionalität ↔ Ehrgeiz', 0, 0.5, 0.05, 'P-12 R10: gleichläufig'),
+  P('Charakter (P-12)', 'PSYCHE.MATURE_PER_YEAR', 'Reife je Jahr ab 25', 0, 3, 0.5, 'P-12 R10: Professionalität, Nervenstärke, Selbstbeherrschung'),
+  P('Charakter (P-12)', 'PSYCHE.MATURE_MAX', 'Reife höchstens', 0, 30, 5, 'P-12 R10'),
   P('Zustand im Spiel (P-22)', 'K08.CHEM_K', 'Chemie der Reihe: Wirkung in Pass-Szenen', 0, 0.3, 0.01, 'P-22 Zusammenspiel: Zuschlag im Duell bei Chemie 100 (Abzug bei 0), nur Szenen mit Mitspielern'),
   P('Zustand im Spiel (P-22)', 'K08.MISFIT', 'Eingespieltheit: Fehlbesetzung', 0, 0.4, 0.01, 'P-22 Zusammenspiel: Grundchance, dass nicht der passende Spieler die Rolle übernimmt (sinkt mit Eingespieltheit und Spielverständnis)'),
   P('Zustand im Spiel (P-22)', 'K08.MISM_RATE', 'Eingespieltheit: Anteil der Mismatch-Prüfungen', 0.1, 0.4, 0.01, 'P-22 Zusammenspiel: Anteil der Szenen, in denen eine falsche Zuordnung in der Abwehr möglich ist'),
