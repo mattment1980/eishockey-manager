@@ -165,5 +165,6 @@ Wirkungen der Züge, die erst mit späteren Schritten gebaut werden (Einzelheite
 
 ## 7 Abschluss
 
+- **Aufräumen und Kalibrieren der Anlässe (Matthias 13.12.2026, als letzter Bauschritt vor dem Abschluss):** Rauchtest `scripts/p12-anlaesse.ts` erneut (nach Rückfrage); Befund vom 13.12. (eine Liga, 120 Tage): 18 Anlässe je Verein und Monat – davon behoben Geburtstag ohne Zwei-Freunde-Bedingung (4,9/Monat) und Trainerteam-Anlässe ohne passenden Zug im Stab; geschätzt danach ~11–12, Ruhe am Ende −16 … +53 (Median +29). Zu prüfen: Grundraten `LAGE.RATE`/`LAGE.NEUTRAL`, Gewichte der Einträge, Häufigkeit der ausgelösten Anlässe nach Spielen, Zahl der Meldungen beim Manager, Popups (≤ 3 im Monat); Katalog gegen Code abgleichen (fehlende Bedingungen wie oben); Einstellung endgültig in der vollen Kalibrierung mit P-25.
 - Nach 12c (inkl. Prompt für ChatGPT; der Einbau der Bilder darf parallel zu P-25 laufen): Doku nach `CLAUDE.md` (CHANGELOG-Abschnitt, `docs/parameter.md`, Fachdokument `docs/ruhe-im-verein.md` mit Stand „gebaut“, Backlog), Zweig bleibt offen, **kein Deploy**.
 - Arbeitsstand austragen; Übergabe an P-25 (Bau auf demselben Stand), danach volle Kalibrierung P-12 + P-25 nach einem Testprotokoll (Vorbild `docs/p22-testprotokoll.md`), dann gemeinsamer Deploy auf „Deploy“.
