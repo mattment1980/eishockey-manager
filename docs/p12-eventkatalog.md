@@ -1,6 +1,6 @@
 # P-12 b3b – Eventkatalog (gemeinsam mit Matthias)
 
-Stand 13.12.2026, wird Gruppe für Gruppe ergänzt. Mechanik: `docs/p12-bauanleitung.md` b3a (R26). Kürzel: **K** Kabine, **F** Führung, **N** neutral · **H** mit Handlung, **S** still · Richtung gut/schlecht/offen.
+Stand 13.12.2026: **alle vier Gruppen konzipiert und als Daten gebaut** (`core/content/events/kabine.ts`, Zweig `p12-ruhe-im-verein`). Offen: Auslöser Trainerwechsel (b5), Markt-Anfrage/Vertragsende (b6); Bilder der neuen Anlässe (12c); eigene Feed-Posts je Anlass (bisher allgemeine Event-Posts). Mechanik: `docs/p12-bauanleitung.md` b3a (R26). Kürzel: **K** Kabine, **F** Führung, **N** neutral · **H** mit Handlung, **S** still · Richtung gut/schlecht/offen.
 
 ## Regeln für alle Einträge
 
