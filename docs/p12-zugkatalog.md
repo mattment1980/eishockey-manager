@@ -63,12 +63,12 @@ Kürzel: **Pro** Professionalität · **Anp** Anpassung · **Ges** Geselligkeit 
 
 | Zug | Herleitung | Ziel | Fester Bonus/Malus | Events |
 |---|---|---|---|---|
-| Vereinsmensch **neu** | Ver ↑, Ges ↑, Ego ↓, Anp ↓ | 3 % | Gehaltsabschlag bei Verlängerung, höhere Chance auf Fanliebling (R16) | will bleiben, auch im Abstiegskampf |
-| Söldner **neu** | Ego ↑, Ver ↓, Ehr ↑ | 3 % | Bindung wirkt kaum, folgt dem besten Angebot | Berater pokert |
-| Heimweh **neu** | Anp ↓↓ | 3 % | wirkt nur als Import (Nationalität ≠ Heimatnation des Vereins): Moral-Stöße im ersten Jahr; Bindung an den Ausbildungsverein + | will nach Hause |
-| Weltenbummler **neu** | Anp ↑↑ | 2 % | als Import (wie Heimweh) schnell eingewöhnt, offen für Auslandswechsel | – |
-| Familienmensch **neu** | Ver ↑, Ges ↑, Ego ↓ · ab 26 J. | 3 % | Wunsch nach Familienleistungen (ersetzt den Zufallswurf `PREFS.FAMILY_CHANCE`) | Geburt, Umzug der Familie |
-| Medienliebling **neu** | Ges ↑↑, Ner ↑, Ego ↑ | 2 % | Fans und Sponsoren bei Medienterminen + | gute Interviews, TV-Auftritte |
+| Vereinsmensch **neu** | Ver ↑, Ges ↑, Ego ↓, Anp ↓ | 3 % | **a4b (Matthias 13.12.2026):** verlängert beim eigenen Verein ~10 % günstiger, Treue × 2; Fanliebling-Chance folgt mit a8 – wirkt mit Startwerten | will bleiben, auch im Abstiegskampf |
+| Söldner **neu** | Ego ↑, Ver ↓, Ehr ↑ | 3 % | **a4b (Matthias 13.12.2026):** keine Treue, Geld zählt × 1,3, Rolle × 0,3, Verein/Sport × 0,5 – wirkt mit Startwerten | Berater pokert |
+| Heimweh **neu** | Anp ↓↓ | 3 % | **a4b (Matthias 13.12.2026):** nur als Import: im ersten Jahr im Land Ruhewert der Moral −10; Angebote deutscher Vereine −0,2, will nur 1 Jahr – wirkt mit Startwerten (Moral geht mit a7 in die persönliche Mitte über) | will nach Hause |
+| Weltenbummler **neu** | Anp ↑↑ | 2 % | **a4b (Matthias 13.12.2026):** nur als Import: kein Tief, Angebote +0,15, Treue halbiert – wirkt mit Startwerten | – |
+| Familienmensch **neu** | Ver ↑, Ges ↑, Ego ↓ · ab 26 J. | 3 % | **a4b (Matthias 13.12.2026):** hat immer Familie (Zufallswurf für alle anderen bleibt), Sicherheit +0,3, will 1 Jahr länger – wirkt mit Startwerten | Geburt, Umzug der Familie |
+| Medienliebling **neu** | Ges ↑↑, Ner ↑, Ego ↑ | 2 % | **a4b (Matthias 13.12.2026):** „mit Kehrseite“: je Medienliebling im Kader Fanstimmung +0,3 je Spiel, Fanshop +4 %, Pressetermine und Trikotverkauf × 1,25 – wirkt mit Startwerten; Kehrseite (lange Tribüne → Presse, Unruhe) kommt mit 12b | gute Interviews, TV-Auftritte |
 
 ## 5 Staff (10)
 
