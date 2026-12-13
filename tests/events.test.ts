@@ -48,7 +48,8 @@ describe('Events', () => {
     // inkl. stiller und ausgelöster Anlässe (Geburtstage, Spiele …)
     expect(randoms.length).toBeLessThanOrEqual(90);
     // Drossel: zwischen zwei Popups mindestens LAGE.POPUP_GAP Tage
-    const pops = randoms.filter((d) => d.popup).map((d) => d.date);
+    // Geldentscheidungen (`alwaysAsk`, z. B. Playoff-Prämie) sind von der Drossel ausgenommen (b4)
+    const pops = randoms.filter((d) => d.popup && !core.RANDOM_EVENTS.find((r) => r.id === d.id)?.alwaysAsk).map((d) => d.date);
     for (let i = 1; i < pops.length; i++) expect(core.daysBetween(pops[i - 1], pops[i])).toBeGreaterThanOrEqual(core.CONFIG.LAGE.POPUP_GAP);
     for (const c of w.clubs) { expect(c.mood.fans).toBeGreaterThanOrEqual(0); expect(c.mood.fans).toBeLessThanOrEqual(100); }
     expect(WorldSchema.safeParse(w).success).toBe(true);

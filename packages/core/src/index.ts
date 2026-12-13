@@ -61,7 +61,7 @@ export {
 export { drainFactor, gameMorale, scoreEffect, simulateMatch, tankStep, traitShift } from './engine/index.ts';
 export {
   type Cond, type EventCategory, HOOKS, MOOD_LABEL, type OutcomeSpec, type Pick, RANDOM_EVENTS, SPONSOR_LABEL, TERMINE,
-  type TerminDef, type TextSpec, applyEffects, eventCtx, randomDef, terminBlocked, terminDef, terminSlots, wear,
+  type TerminDef, type TextSpec, applyEffects, bonusMax, bonusPayout, eventCtx, randomDef, terminBlocked, terminDef, terminSlots, wear,
 } from './effects/index.ts';
 export {
   AUTO_PICK, CAMPS, type DevFactors, FOCUS, INTENSITIES, PLANS, PLAN_GROUPS, type PlanGroup, TRAINING_FOCUS_ORDER,
@@ -181,7 +181,7 @@ export { CAMP_SPEC } from './content/events/camp.ts';
 export { GESPRAECHE_SPEC } from './content/events/gespraeche.ts';
 export { TERMINE_SPEC } from './content/events/termine.ts';
 export { ZUFALL_SPEC } from './content/events/zufall.ts';
-export { KABINE_SPEC, ZUEGE_SPEC, LAGE_SPEC, PRIVAT_SPEC } from './content/events/kabine.ts';
+export { KABINE_SPEC, ZUEGE_SPEC, LAGE_SPEC, PRIVAT_SPEC, PRAEMIE_SPEC } from './content/events/kabine.ts';
 export { COND_FIELDS } from './content/magazine/format.ts';
 export { MAGAZINE_BLOCKS, MAGAZINE_PARTS } from './content/magazine/index.ts';
 export { C as ENGINE_CONSTANTS } from './config/engine.ts';

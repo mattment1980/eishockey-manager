@@ -93,6 +93,8 @@ export interface Cond {
   rule?: string;
   /** dieses Event wurde in den letzten `weeks` Wochen mit dieser Antwort beantwortet */
   recentAnswer?: { id: string; option: string; weeks: number };
+  /** Wurf mit Chance aus Werten: Grundchance + coachRel × Beziehung Trainer–{subject}/100 + Σ Gewicht × (Grundeigenschaft − 100)/100 */
+  chance?: { key: string; base: number; coachRel?: number; psyche?: Partial<Record<PsycheKey, number>> };
   /** Zusage: Ergebnis bei Prüfung (nur in Ergebnissen, die eine Zusage auswerten) */
   pledge?: 'kept' | 'broken';
   any?: Cond[];
@@ -161,6 +163,8 @@ export interface Pick {
   samePosAsFirst?: true;
   /** Gewicht × 2 für Spieler mit einem dieser Züge */
   double?: TraitId[];
+  /** zuerst der Kapitän, falls es einen gibt (Wortführer des Mannschaftsrats) */
+  captainFirst?: true;
   /** Wortführer eines Lagers (Lagerbildung): 0 = größeres, 1 = kleineres Lager */
   camp?: 0 | 1;
   /** zufällig (Schlüssel für den Wurf), gewichtet nach den Merkmalen oben (Schlüssel), der Stärkste oder der mit der niedrigsten Moral */
@@ -182,7 +186,7 @@ export type Direction = 'good' | 'bad' | 'open';
 export type Display = 'popup' | 'note' | 'feed' | 'noteFeed';
 /** P-12 b3a: ausgelöste Anlässe hängen an einem Ereignis statt an den Raten */
 export type Trigger = 'bestFriends' | 'friendLeft' | 'reunion' | 'birthday' | 'milestone' | 'christmas' | 'transferWish'
-  | 'homeLoss' | 'bigGame' | 'playoffHero' | 'shootoutWin' | 'derby' | 'devJump' | 'coachChange' | 'marketInterest' | 'contractEnd' | 'badGame' | 'highLoss';
+  | 'playoffStart' | 'homeLoss' | 'bigGame' | 'playoffHero' | 'shootoutWin' | 'derby' | 'devJump' | 'coachChange' | 'marketInterest' | 'contractEnd' | 'badGame' | 'highLoss';
 
 /** Ein mögliches Ergebnis */
 export interface OutcomeSpec {
@@ -251,6 +255,10 @@ export interface RandomSpec {
   leak?: number;
   /** ausgelöst statt gezogen */
   trigger?: Trigger;
+  /** immer als Popup beim Manager (Ausnahme von der Drossel; Geldentscheidung, Matthias 13.12.2026) */
+  alwaysAsk?: true;
+  /** KI-Vereine entscheiden nach der Vereinsführung statt nach dem Trainer (Antworten zahlen / gegenangebot / ablehnen) */
+  aiRule?: 'finance';
   /** nur mit P-12 im Topf (`p12`) bzw. nur ohne (`off`: vorhandener Eintrag, den P-12 durch einen umgebauten ersetzt) */
   only?: 'p12' | 'off';
   /** stiller Anlass: Ergebnisse ohne Antwort */

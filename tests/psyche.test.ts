@@ -1,7 +1,7 @@
 /** P-12 Charakter: Grundeigenschaften (Schema a2, Erzeugung a3) */
 import { describe, expect, it } from 'vitest';
 import { PSYCHE_KEYS } from '@ehm/schema';
-import { CONFIG, archiveSeason, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore } from '@ehm/core';
+import { CONFIG, archiveSeason, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore } from '@ehm/core';
 import type { TeamInput } from '@ehm/core';
 import { LAB } from '@ehm/data';
 import { aiSeason, startWorld } from './fixtures.ts';
@@ -218,6 +218,19 @@ describe('Grundeigenschaften (P-12)', () => {
     const drop = (x: typeof p) => moraleMiddle(w, x, club.id) - moraleMiddle(w, x, club.id, -100);
     expect(drop(nervous)).toBeGreaterThan(drop(calm));
     expect(drop(calm)).toBeGreaterThanOrEqual(0);
+  });
+
+  it('Playoff-Prämie (b4): Favorit fordert mehr, gezahlt wird nur je erreichter Runde', () => {
+    const w = startWorld(2026, { singleLeague: true });
+    const club = w.clubs[0];
+    const fav = { ...club, seasonGoal: 'title' as const }, under = { ...club, seasonGoal: 'survival' as const };
+    expect(bonusMax(fav)).toBeGreaterThan(bonusMax(under));
+    const agreed = { ...club, events: { ...club.events, playoffBonus: { season: w.season, factor: 1 } } };
+    const R = revenueOf(agreed);
+    expect(bonusPayout(agreed, w.season, [], false)).toBe(0);
+    expect(bonusPayout(agreed, w.season, ['Viertelfinale', 'Halbfinale'], false)).toBeCloseTo(R * 0.015, -3);
+    expect(bonusPayout(agreed, w.season, ['Viertelfinale', 'Halbfinale', 'Finale'], true)).toBeCloseTo(R * 0.055, -3);
+    expect(bonusPayout(agreed, w.season + 1, ['Viertelfinale'], false)).toBe(0);
   });
 });
 

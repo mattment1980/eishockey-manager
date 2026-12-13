@@ -10,6 +10,7 @@ import { addNews, myNews } from '../base/index.ts';
 import { isHuman } from '../base/index.ts';
 import { rolePromiseFor } from '../base/index.ts';
 import { EVT } from '../config/events.ts';
+import { bonusFactor } from './teamBonus.ts';
 import type { Direction, Display, Lean, Source, Trigger } from './eventFormat.ts';
 import { TERMIN_LIST, RANDOM_LIST } from './eventCatalog.ts';
 import { mergeTable, updateClub, clubOf, squadOf, staffOfClub } from '../base/index.ts';
@@ -89,7 +90,9 @@ export type Effect =
   /** Gehaltsrahmen (Anteil, z. B. 0,05) */
   | { kind: 'budget'; pct: number }
   /** Kabinen-Anlass wird öffentlich (durchgesickert) */
-  | { kind: 'leak' };
+  | { kind: 'leak' }
+  /** P-12 b4: Mannschaftsprämie für die Playoffs vereinbaren (Anteil der Forderung, 1 = voll) */
+  | { kind: 'teamBonus'; share: number };
 
 export interface Outcome {
   text: string;
@@ -176,6 +179,8 @@ export interface RandomDef {
   options: { id: string; label: string; hint: string; resolve: (ctx: EventCtx) => Outcome; lean?: Lean }[];
   /** Antwort, die der Co-Trainer ohne Entscheidung wählt */
   fallback: string;
+  alwaysAsk?: boolean;
+  aiRule?: 'finance';
   // ---- P-12 b3a (Bedeutung in eventFormat.ts) ----
   source: Source;
   direction: Direction;
@@ -393,6 +398,9 @@ export function applyEffects(world: World, clubId: string, effects: Effect[], ct
         break;
       case 'budget':
         club = { ...club, finances: { ...club.finances, salaryBudget: Math.round((club.finances.salaryBudget * (1 + e.pct)) / 10_000) * 10_000 } };
+        break;
+      case 'teamBonus':
+        club = { ...club, events: { ...club.events, playoffBonus: { season: w.season, factor: e.share * bonusFactor(club, ctx.subject) } } };
         break;
       case 'release':
       case 'leak':

@@ -37,6 +37,16 @@ export const EVT = {
    * aus der Mannschaftsstärke beider Teams; Sieg × 2(1 − p), Niederlage × 2p (p = 0,5: wie vorher). Spanne 8–30 (kleiner = Erwartung zählt mehr)
    */
   EXPECT_SCALE: 15,
+  /**
+   * P-12 b4 Playoff-Prämie des Mannschaftsrats (R14, Matthias 13.12.2026: Variante A): Anteil am Umsatz der Vorsaison je erreichter Runde,
+   * aufaddiert (Meister 5,5 %); gezahlt nur bei erreichter Runde – Geldsenke, die nur bei Erfolg greift. Erwartung nach Saisonziel:
+   * Titel/Halbfinale × FAVORITE, Viertelfinale × 1, darunter × UNDERDOG; Wortführer ± LEADER × (Ego + Ehrgeiz − 200)/200 (gedeckelt ±1).
+   * Gegenangebot = COUNTER der Forderung. Spannen: Anteile je 0–0,05, FAVORITE 1–1,5, UNDERDOG 0,5–1, LEADER 0–0,4, COUNTER 0,4–0,8
+   */
+  PLAYOFF_BONUS: {
+    SHARE: { Viertelfinale: 0.005, Halbfinale: 0.01, Finale: 0.015, title: 0.025 } as Record<string, number>,
+    FAVORITE: 1.25, UNDERDOG: 0.75, LEADER: 0.2, COUNTER: 0.6,
+  },
 };
 
 /**

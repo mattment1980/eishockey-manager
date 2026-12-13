@@ -1,3 +1,4 @@
+import { bonusPayout } from '../effects/index.ts';
 import { policyOf } from '../base/index.ts';
 import { compOf, levelOfClub } from '../base/index.ts';
 import { logeIncome } from '../arena/index.ts';
@@ -341,6 +342,8 @@ export function evaluateSeason(world: World): World {
       // P-09 F5: Final- und Meisterprämie
       bonus += (finalist ? p.contract.bonus.final ?? 0 : 0) + (champion ? p.contract.bonus.title ?? 0 : 0);
     }
+    // P-12 b4: Mannschaftsprämie des Mannschaftsrats je erreichter Runde (R14)
+    bonus += bonusPayout(c, world.season, ['Viertelfinale', 'Halbfinale', 'Finale'].filter((r) => reached(c.id, r)), champion);
     if (bonus) x = book(x, monthKey(world.date), 'bonus', -bonus, 'players');
     return x;
   });

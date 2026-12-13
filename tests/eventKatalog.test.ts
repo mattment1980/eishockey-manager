@@ -8,10 +8,10 @@ import * as core from '@ehm/core';
 import { HOOKS, ACTION_HOOKS, type OutcomeSpec, type TextSpec, type Pick } from '@ehm/core';
 import { world } from './helpers.ts';
 
-const { TERMINE_SPEC, ZUFALL_SPEC, KABINE_SPEC, ZUEGE_SPEC, LAGE_SPEC, PRIVAT_SPEC, AKTIONEN_SPEC, CAMP_SPEC, GESPRAECHE_SPEC } = core;
-const ALL = [...TERMINE_SPEC, ...ZUFALL_SPEC, ...KABINE_SPEC, ...ZUEGE_SPEC, ...LAGE_SPEC, ...PRIVAT_SPEC];
+const { TERMINE_SPEC, ZUFALL_SPEC, KABINE_SPEC, ZUEGE_SPEC, LAGE_SPEC, PRIVAT_SPEC, PRAEMIE_SPEC, AKTIONEN_SPEC, CAMP_SPEC, GESPRAECHE_SPEC } = core;
+const ALL = [...TERMINE_SPEC, ...ZUFALL_SPEC, ...KABINE_SPEC, ...ZUEGE_SPEC, ...LAGE_SPEC, ...PRIVAT_SPEC, ...PRAEMIE_SPEC];
 const FILES = readFileSync(new URL('../apps/web/src/images.ts', import.meta.url), 'utf8');
-const PLACEHOLDERS = ['{subject}', '{subject2}', '{subject3}', '{subjectFirst}', '{captain}', '{coach}', '{losingStreak}'];
+const PLACEHOLDERS = ['{subject}', '{subject2}', '{subject3}', '{subjectFirst}', '{captain}', '{coach}', '{losingStreak}', '{praemie}'];
 const ACTION_PLACEHOLDERS = ['{stehSitz}', '{business}', '{stimmung}', '{freikarten}', '{spende}'];
 const CAMP_PLACEHOLDERS = ['{subject}', '{subject2}', '{subjectFirst}'];
 const TALK_PLACEHOLDERS = ['{name}', '{age}', '{gp}', '{points}', '{toi}', '{svp}', '{league}', '{promise}'];

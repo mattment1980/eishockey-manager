@@ -6,9 +6,9 @@
  * Kabinen-Anlässe sieht der Manager nur, wenn sein Trainer davon weiß (`seesRelation`); sie können durchsickern.
  * Lagewerte kommen als Zahlen aus `club` (Führungslage) und `lineup` (Kabinenstimmung) – Option B. Stellschrauben `LAGE` (config/events.ts).
  */
-import type { Fixture, Player, Staff, World } from '@ehm/schema';
+import type { Club, Fixture, Player, Staff, World } from '@ehm/schema';
 import { LAGE } from '../config/events.ts';
-import { addDays, clubOf, daysBetween, fixturesOfClub, isHuman, mondayOf, squadOf, staffOfClub, updateClub, type MatchResult } from '../base/index.ts';
+import { addDays, boardCharacter, clubOf, daysBetween, fixturesOfClub, isHuman, mondayOf, squadOf, staffOfClub, updateClub, type MatchResult } from '../base/index.ts';
 import { wantsOut } from '../market/index.ts';
 import type { Trigger } from '../effects/index.ts';
 import { cabinMood, hasTrait, seesRelation } from '../lineup/index.ts';
@@ -186,16 +186,35 @@ export function fireTrigger(world: World, clubId: string, trigger: Trigger, date
     const human = isHuman(club);
     if (def.silent) { w = applyAnlass(w, clubId, def, ctx, def.silent(ctx), {}); continue; }
     const lastPopup = [...club.events.done].reverse().find((d) => d.popup)?.date;
+    // b4: Geldentscheidungen (`alwaysAsk`) immer beim Manager – ist schon ein Popup offen, kommt der Anlass in der nächsten Woche wieder
+    if (human && def.alwaysAsk) {
+      if (!club.events.pending) w = updateClub(w, clubId, (c) => ({ ...c, events: { ...c.events, pending: { defId: def.id, date, subjects: subs.map((p) => p.id) } } }));
+      continue;
+    }
     if (human && !club.events.pending && visible(w, clubId, def, subs) && (!lastPopup || daysBetween(lastPopup, date) >= LAGE.POPUP_GAP)) {
       w = updateClub(w, clubId, (c) => ({ ...c, events: { ...c.events, pending: { defId: def.id, date, subjects: subs.map((p) => p.id) } } }));
       continue;
     }
     const coach = decider(w, clubId, human);
-    const opt = leanChoice(def, coach, ctx.roll(`wahl:${def.id}`));
+    const opt = def.aiRule === 'finance' && !human ? financeChoice(def, clubOf(w, clubId)!) : leanChoice(def, coach, ctx.roll(`wahl:${def.id}`));
     const out = opt.resolve({ ...ctx, pendingOption: { defId: def.id, option: opt.id } });
     w = applyAnlass(w, clubId, def, ctx, out, { option: opt.id, label: opt.label, ...(human && coach && { byCoach: coach }) });
   }
   return w;
+}
+
+/**
+ * b4 (Matthias 13.12.2026): KI-Vereine entscheiden Geldfragen nach der Vereinsführung – Finanzlage gibt den Rahmen (Eskalationsstufe ab 2:
+ * ablehnen; Stufe 1 oder Hochrechnung unter der Untergrenze des Korridors: Gegenangebot; sonst zahlen), der Charakter des Vorstands
+ * verschiebt um eine Stufe (risikofreudig großzügiger, vorsichtig sparsamer).
+ */
+function financeChoice(def: RandomDef, club: Club): RandomDef['options'][number] {
+  const order = ['ablehnen', 'gegenangebot', 'zahlen'];
+  const L = club.lead;
+  let i = !L ? 2 : L.stage >= 2 ? 0 : L.stage === 1 || L.planEnd < L.lower ? 1 : 2;
+  const risk = boardCharacter(club).risk;
+  i = Math.max(0, Math.min(2, i + (risk === 'bold' ? 1 : risk === 'careful' ? -1 : 0)));
+  return def.options.find((o) => o.id === order[i]) ?? def.options.find((o) => o.id === def.fallback) ?? def.options[0];
 }
 
 const byIds = (world: World, ids: string[]) => ids.map((id) => world.players.find((p) => p.id === id)).filter((p): p is Player => !!p);
@@ -233,7 +252,11 @@ export function weekTriggers(world: World, clubId: string, date: string): World 
   }
   if (inWeek('12-20')) w = fireTrigger(w, clubId, 'christmas', date);
   const week = fixturesOfClub(w, clubId).filter((f) => !f.result && f.date >= start && f.date <= end);
-  if (week.some((f) => f.stage !== 'regular')) w = fireTrigger(w, clubId, 'bigGame', date);
+  if (week.some((f) => f.stage !== 'regular')) {
+    w = fireTrigger(w, clubId, 'bigGame', date);
+    // b4: Prämie des Mannschaftsrats zu Playoff-Beginn (einmal je Saison)
+    if (clubOf(w, clubId)!.events.playoffBonus?.season !== w.season) w = fireTrigger(w, clubId, 'playoffStart', date);
+  }
   const rivals = new Set(clubOf(w, clubId)!.rivals);
   if (week.some((f) => rivals.has(f.home === clubId ? f.away : f.home))) w = fireTrigger(w, clubId, 'derby', date);
   return w;

@@ -994,3 +994,32 @@ export const PRIVAT_SPEC: RandomSpec[] = [
     outcomes: [{ text: { pick: ['{subject} besucht die Kinderklinik und bringt Trikots mit.', '{subject} trainiert einen Nachmittag mit einem kleinen Nachwuchsverein.'] }, tone: 'good', effects: [{ kind: 'fans', amount: 2 }, { kind: 'sponsors', amount: 1 }, { kind: 'bond', target: 'subject', amount: 2 }] }],
   },
 ];
+
+// ---------------------------------------------------------------- b4: Playoff-Prämie des Mannschaftsrats (R14, Matthias 13.12.2026)
+
+export const PRAEMIE_SPEC: RandomSpec[] = [
+  {
+    id: 'praemiePlayoffs', category: 'team', weight: 1, cooldown: 20, image: 'termin-besprechung', only: 'p12', trigger: 'playoffStart', source: 'cabin', direction: 'open',
+    priority: 9, alwaysAsk: true, aiRule: 'finance',
+    subjects: [{ captainFirst: true, psyche: { key: 'dominance', high: true }, double: ['leader'], by: { weighted: 'wortfuehrer' } }],
+    title: 'Der Mannschaftsrat will eine Playoff-Prämie',
+    text: { pick: [
+      'Vor dem Playoff-Start klopft {subject} im Namen der Mannschaft an: eine Prämie je erreichter Runde – beim Titel insgesamt rund {praemie}.',
+      '{subject} spricht für die Kabine: „Wir wollen etwas sehen, wenn wir liefern.“ Gefordert: Prämien je Runde, bis zu {praemie} beim Titel.',
+    ] },
+    options: [
+      { id: 'zahlen', label: 'Voll zahlen', hint: 'die Mannschaft fühlt sich wertgeschätzt – gezahlt wird nur je erreichter Runde', lean: { agreeableness: 1 }, outcomes: [
+        { text: 'Handschlag. Die Kabine zieht voll mit in die Playoffs.', tone: 'good', effects: [{ kind: 'teamBonus', share: 1 }, { kind: 'morale', target: 'team', amount: 2 }] },
+      ] },
+      { id: 'gegenangebot', label: 'Gegenangebot (60 %)', hint: 'klappt eher bei guter Beziehung zum Wortführer – sonst Unruhe', lean: { dominance: 1 }, outcomes: [
+        { if: { chance: { key: 'gegenangebot', base: 0.5, coachRel: 0.5, psyche: { agreeableness: 0.3, ego: -0.3 } } }, text: '{subject} schlägt ein: 60 Prozent, und alle sind zufrieden.', tone: 'good', effects: [{ kind: 'teamBonus', share: 0.6 }] },
+        { text: 'Die Mannschaft nimmt die 60 Prozent – fühlt sich aber nicht wertgeschätzt.', tone: 'mixed', effects: [{ kind: 'teamBonus', share: 0.6 }, { kind: 'morale', target: 'team', amount: -2, react: { key: 'ego', k: 1 } }] },
+      ] },
+      { id: 'ablehnen', label: 'Ablehnen', hint: 'spart Geld – die Kabine ist sauer', lean: { dominance: 1, agreeableness: -1 }, outcomes: [
+        { text: 'Keine Extra-Prämie. In der Kabine ist die Stimmung im Keller – {subject} vorneweg.', tone: 'bad', effects: [{ kind: 'teamBonus', share: 0 }, { kind: 'morale', target: 'team', amount: -4, react: { key: 'ego', k: 1 } }, { kind: 'relation', between: 'subjectCoach', amount: -8 }] },
+      ] },
+    ],
+    fallback: 'gegenangebot',
+  },
+];
+

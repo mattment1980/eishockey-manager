@@ -9,7 +9,8 @@ import type { EventCtx, Outcome, Effect, TerminDef, RandomDef } from './events.t
 import { hasTrait, relationOf, friendCounts, cabinCamps, expectedIce } from '../lineup/index.ts';
 import { MORALE } from '../config/chemistry.ts';
 import { overall, ageOn, daysBetween, homeNation, isImport, staffOfClub, posGroup } from '../base/index.ts';
-import { fmtNum } from '../base/index.ts';
+import { fmtNum, fmtK } from '../base/index.ts';
+import { bonusMax } from './teamBonus.ts';
 import { realStars } from '../academy/index.ts';
 import type { Cond, PlayerFilter, Pick, OutcomeSpec, TextSpec, TerminSpec, RandomSpec } from './eventFormat.ts';
 import { HOOKS } from './eventHooks.ts';
@@ -88,6 +89,13 @@ function checkP12(c: Cond, ctx: EventCtx): boolean {
     const r = c.recentAnswer;
     if (!club.events.done.some((d) => d.id === r.id && d.option === r.option && daysBetween(d.date, ctx.date) < r.weeks * 7)) return false;
   }
+  if (c.chance) {
+    const ch = c.chance;
+    const coach = headCoach(ctx);
+    let p = ch.base + (ch.coachRel && coach && s1 ? (ch.coachRel * relationOf(ctx.world, s1, coach, club.id)) / 100 : 0);
+    if (s1) for (const [k, v] of Object.entries(ch.psyche ?? {})) p += (v! * (s1.psyche[k as keyof typeof s1.psyche] - 100)) / 100;
+    if (!(ctx.roll(ch.key) < p)) return false;
+  }
   if (c.pledge && ctx.pledgeState !== c.pledge) return false;
   return true;
 }
@@ -162,6 +170,10 @@ function weightOf(s: Pick, p: Player, ctx: EventCtx, first: Player | undefined, 
 
 export function pick(s: Pick, ctx: EventCtx, first?: Player): Player | undefined {
   if (s.preferGiven && ctx.subject) return ctx.subject;
+  if (s.captainFirst) {
+    const cap = captainOf(ctx);
+    if (cap) return cap;
+  }
   if (s.camp !== undefined) {
     const camps = cabinCamps(ctx.world, ctx.club.id, ctx.pairs?.());
     return camps ? ctx.roster.find((p) => p.id === camps[s.camp!].leader) : undefined;
@@ -195,6 +207,7 @@ export function fill(text: string, ctx: EventCtx, extra: Record<string, string> 
     .replace(/\{subject\}/g, nm(ctx.subject))
     .replace(/\{subject2\}/g, nm(ctx.subject2))
     .replace(/\{subject3\}/g, nm(ctx.subject3))
+    .replace(/\{praemie\}/g, () => fmtK(bonusMax(ctx.club, ctx.subject)))
     .replace(/\{coach\}/g, (() => { const c = headCoach(ctx); return c ? `${c.firstName} ${c.lastName}` : 'der Trainer'; })())
     .replace(/\{subjectFirst\}/g, String(ctx.subject?.firstName))
     .replace(/\{captain\}/g, playerName(captainOf(ctx)))
@@ -274,6 +287,8 @@ export function compileRandom(s: RandomSpec): RandomDef {
     text: (ctx) => textOf(s.text, ctx),
     options: s.options.map((o) => ({ id: o.id, label: o.label, hint: o.hint, resolve: (ctx: EventCtx) => outcome(s.id, o.outcomes, ctx), ...(o.lean && { lean: o.lean }) })),
     fallback: s.fallback,
+    ...(s.alwaysAsk && { alwaysAsk: true }),
+    ...(s.aiRule && { aiRule: s.aiRule }),
     source: s.source ?? (s.category === 'team' ? 'cabin' : s.category === 'fans' ? 'lead' : 'neutral'),
     direction: s.direction ?? 'open',
     display: s.display ?? (s.options.length ? 'popup' : 'note'),
