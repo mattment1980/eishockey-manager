@@ -51,7 +51,7 @@ describe('P-22 Zustand im Kommentar', () => {
   it('Engine markiert entschiedene Duelle mit Grund und große Momente; der Ticker macht daraus Zeilen; Ergebnis unabhängig von keepEvents', () => {
     const reasons = new Set<string>(), arts = new Set<string>();
     let lines = 0;
-    for (let k = 0; k < 20; k++) {
+    for (let k = 0; k < 30; k++) { // 30 statt 20 Spiele: stabil gegen kleine Verschiebungen der Ausgangslage (P-12)
       const f = fixtures[k % fixtures.length];
       const base = matchInputFor(world, f);
       const morale = k % 2 ? 40 : 85;

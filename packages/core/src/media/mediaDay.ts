@@ -1,7 +1,7 @@
 import { traitCount } from '../people/index.ts';
 import { TRAIT_FX } from '../config/traits.ts';
 import type { World, Player, Club, ClubSummer } from '@ehm/schema';
-import { summerOf, setSummer } from '../base/index.ts';
+import { staffOfClub, summerOf, setSummer } from '../base/index.ts';
 import { applyEffects, eventCtx, type Effect } from '../effects/index.ts';
 import { overall } from '../base/index.ts';
 import { creditSponsorTermin } from '../marketing/index.ts';
@@ -100,7 +100,10 @@ export function answerPress(world: World, clubId: string, qId: string, answerId:
   const res = ans.resolve(item.ctx);
   // P-12 Medienliebling im Kader: positive Fan-Wirkung des Pressetermins stärker
   const media = 1 + traitCount(world, clubId, 'medienliebling') * TRAIT_FX.medienliebling.MEDIA;
-  const effects = media > 1 ? res.effects.map((e) => (e.kind === 'fans' && e.amount > 0 ? { ...e, amount: e.amount * media } : e)) : res.effects;
+  // P-12 Pressefuchs als Cheftrainer: negative Fan-Folgen gedämpft
+  const fox = staffOfClub(world, clubId).some((s) => s.role === 'headCoach' && s.traits.some((t) => t.id === 'pressefuchs' && t.strength >= 50));
+  const effects = res.effects.map((e) => (e.kind === 'fans' && e.amount > 0 ? { ...e, amount: e.amount * media }
+    : e.kind === 'fans' && e.amount < 0 && fox ? { ...e, amount: e.amount * TRAIT_FX.pressefuchs.DAMP } : e));
   let w = applyEffects(world, clubId, effects, eventCtx(world, clubId, world.date, { subject: item.ctx.star ?? undefined }));
   if (res.ambition !== undefined) w = updateClub(w, clubId, (c) => ({ ...c, ambition: res.ambition! }));
   return updMedia(w, clubId, (m) => ({ ...m, press: { ...m.press, [qId]: { answer: ans.id, outcome: res.text, tone: res.tone } } }));

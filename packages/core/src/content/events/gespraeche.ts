@@ -45,7 +45,7 @@ export const GESPRAECHE_SPEC: TalkTopicSpec[] = [
     fallback: 'together',
     answers: [
       { id: 'together', label: 'Wir wollen selbst hoch – geh den Weg mit uns', hint: 'Teamplayer bleiben motiviert, andere zieht es weiter weg', outcomes: [
-        { if: { roll: 'together', below: { base: 0.3, plus: [{ k: 0.35, of: { trait: 'teamplayer' } }, { k: 0.15, of: { trait: 'leader' } }] } }, text: '{name} lässt sich überzeugen: „Dann steigen wir eben zusammen auf.“', tone: 'good', startMorale: 4 },
+        { if: { roll: 'together', below: { base: 0.3, plus: [{ k: 1, of: 'kenner' }, { k: 0.35, of: { trait: 'teamplayer' } }, { k: 0.15, of: { trait: 'leader' } }] } }, text: '{name} lässt sich überzeugen: „Dann steigen wir eben zusammen auf.“', tone: 'good', startMorale: 4 },
         { text: '{name} glaubt nicht so recht daran. Sein Berater hört sich weiter um.', tone: 'mixed', startMorale: -4 },
       ] },
       { id: 'pay', label: 'Bleib – wir legen beim Gehalt 20 % drauf', hint: 'Moral +, kostet ab sofort; der Wunsch nach einer höheren Liga bleibt', outcomes: [
@@ -89,7 +89,7 @@ export const GESPRAECHE_SPEC: TalkTopicSpec[] = [
         { text: '{name} nimmt dich beim Wort: {promise}.', tone: 'good', startMorale: 8, effects: [{ kind: 'promise' }] },
       ] },
       { id: 'earn', label: 'Zeig es im Sommer – dann spielst du mehr', hint: 'Sommerentwicklung ↑ bei Profis, sonst Frust', outcomes: [
-        { if: { roll: 'earn', below: { base: 0.3, plus: [{ k: 0.6, of: 'pro' }] } }, text: '{name} nimmt die Herausforderung an und hängt sich in den Sommer rein.', tone: 'good', startMorale: 2, drive: 1.12 },
+        { if: { roll: 'earn', below: { base: 0.3, plus: [{ k: 1, of: 'kenner' }, { k: 0.6, of: 'pro' }] } }, text: '{name} nimmt die Herausforderung an und hängt sich in den Sommer rein.', tone: 'good', startMorale: 2, drive: 1.12 },
         { text: '{name} hört nur „schon wieder warten“.', tone: 'mixed', startMorale: { base: -3, times: 'diva' }, drive: 1.02 },
       ] },
       { id: 'role', label: 'Deine Rolle bleibt, wie sie ist', hint: 'klar, aber Moral –', outcomes: [
@@ -114,7 +114,7 @@ export const GESPRAECHE_SPEC: TalkTopicSpec[] = [
         { text: '{name} ist einverstanden – „dann treffe ich eben noch öfter“.', tone: 'good', startMorale: 4, effects: [{ kind: 'bonus', perPoint: 500 }] },
       ] },
       { id: 'proveit', label: 'Bestätige die Saison erst', hint: 'spart Geld; Profis nutzen den Ansporn', outcomes: [
-        { if: { roll: 'prove', below: { plus: [{ k: 1, of: 'pro' }] } }, text: '{name} will es euch beweisen.', tone: 'mixed', startMorale: -2, drive: 1.06 },
+        { if: { roll: 'prove', below: { plus: [{ k: 1, of: 'kenner' }, { k: 1, of: 'pro' }] } }, text: '{name} will es euch beweisen.', tone: 'mixed', startMorale: -2, drive: 1.06 },
         { text: '{name} fühlt sich nicht wertgeschätzt.', tone: 'bad', startMorale: { base: -5, times: 'diva' } },
       ] },
     ],
@@ -128,7 +128,7 @@ export const GESPRAECHE_SPEC: TalkTopicSpec[] = [
     fallback: 'back',
     answers: [
       { id: 'demand', label: 'Klare Ansage: Der Sommer entscheidet', hint: 'Profis legen zu, andere machen zu', outcomes: [
-        { if: { roll: 'demand', below: { base: 0.35, plus: [{ k: 0.5, of: 'pro' }] } }, text: 'Die Ansage sitzt: {name} trainiert im Sommer wie besessen.', tone: 'good', startMorale: -1, drive: 1.15 },
+        { if: { roll: 'demand', below: { base: 0.35, plus: [{ k: 1, of: 'kenner' }, { k: 0.5, of: 'pro' }] } }, text: 'Die Ansage sitzt: {name} trainiert im Sommer wie besessen.', tone: 'good', startMorale: -1, drive: 1.15 },
         { text: '{name} fühlt sich unter Druck gesetzt – das hilft nicht.', tone: 'bad', startMorale: -5, drive: 0.95 },
       ] },
       { id: 'back', label: 'Wir stehen hinter dir', hint: 'Moral +', outcomes: [
@@ -193,7 +193,7 @@ export const GESPRAECHE_SPEC: TalkTopicSpec[] = [
         { text: '{name} geht gut gelaunt in den Urlaub.', tone: 'good', startMorale: 4 },
       ] },
       { id: 'more', label: 'Ich erwarte noch mehr von dir', hint: 'Profis legen zu, Divas sind beleidigt', outcomes: [
-        { if: { roll: 'more', below: { plus: [{ k: 1, of: 'pro' }] } }, text: '{name} nimmt den Ansporn mit in den Sommer.', tone: 'good', startMorale: 0, drive: 1.06 },
+        { if: { roll: 'more', below: { plus: [{ k: 1, of: 'kenner' }, { k: 1, of: 'pro' }] } }, text: '{name} nimmt den Ansporn mit in den Sommer.', tone: 'good', startMorale: 0, drive: 1.06 },
         { text: '{name} versteht nicht, was er falsch gemacht hat.', tone: 'mixed', startMorale: { base: -3, times: 'diva' } },
       ] },
       { id: 'short', label: 'Schönen Urlaub!', hint: 'kurz und freundlich', outcomes: [
@@ -262,7 +262,7 @@ export const RUECKBLICK_SPEC: TalkTopicSpec[] = [
         { text: '{name} wirkt erleichtert. „Dann greife ich im Sommer an.“', tone: 'good', startMorale: 2, drive: 1.02 },
       ] },
       { id: 'push', label: 'Das war zu wenig Fortschritt', hint: 'Druck', outcomes: [
-        { if: { roll: 'r_push', below: { base: 0.25, plus: [{ k: 0.6, of: 'pro' }] } }, text: '{name} schluckt – und kündigt einen harten Sommer an.', tone: 'good', startMorale: -1, drive: 1.08 },
+        { if: { roll: 'r_push', below: { base: 0.25, plus: [{ k: 1, of: 'kenner' }, { k: 0.6, of: 'pro' }] } }, text: '{name} schluckt – und kündigt einen harten Sommer an.', tone: 'good', startMorale: -1, drive: 1.08 },
         { text: '{name} fühlt sich ungerecht behandelt.', tone: 'bad', startMorale: { base: -4, times: 'diva' }, drive: 0.97 },
       ] },
       { id: 'role', label: 'Du bist wichtig für uns, so wie du bist', hint: 'Rückhalt', outcomes: [
@@ -290,7 +290,7 @@ export const RUECKBLICK_SPEC: TalkTopicSpec[] = [
         { text: '{name} wirkt erleichtert, dass ihr hinter ihm steht.', tone: 'good', startMorale: 3, drive: 1.04 },
       ] },
       { id: 'tough', label: 'Das war zu wenig', hint: 'harte Ansage', outcomes: [
-        { if: { roll: 'r_tough', below: { base: 0.3, plus: [{ k: 0.6, of: 'pro' }, { k: 0.3, of: { trait: 'kaempfer' } }] } }, text: 'Die Ansage sitzt: {name} will es im Sommer allen zeigen.', tone: 'good', startMorale: -2, drive: 1.1 },
+        { if: { roll: 'r_tough', below: { base: 0.3, plus: [{ k: 1, of: 'kenner' }, { k: 0.6, of: 'pro' }, { k: 0.3, of: { trait: 'kaempfer' } }] } }, text: 'Die Ansage sitzt: {name} will es im Sommer allen zeigen.', tone: 'good', startMorale: -2, drive: 1.1 },
         { text: '{name} macht dicht. Das wird ein langer Sommer.', tone: 'bad', startMorale: { base: -6, times: 'diva' }, drive: 0.95 },
       ] },
       { id: 'ask', label: 'Erzähl – was war los?', hint: 'verständnisvoll', outcomes: [

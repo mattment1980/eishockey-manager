@@ -79,11 +79,11 @@ Kürzel: **Pro** Professionalität · **Anp** Anpassung · **Ges** Geselligkeit 
 | Motivator (b) | Füh ↑, Ges ↑, Ner ↑ | 10 % | Spielmoral (`MOOD.SHIFT_MOTIVATOR`), Mannschaftsbesprechung + | Kabinenansprache |
 | Förderer (heute Ausbilder) | Ver ↑, Sel ↑, Ego ↓ · nur Trainer, Co-, Entwicklungs-, Jugendtrainer | 10 % | Geduld mit Jungen: Entwicklung bis 23 Jahre × 1,1 (`DEV.AUSBILDER`); Treiber „Trainer ↔ junger Spieler“ + | gibt Talenten Eiszeit-Empfehlungen |
 | Tüftler (heute Taktikfuchs) | Anp ↑↑, Pro ↑, Ehr ↑ · nur Trainer, Co-Trainer | 10 % | probiert und analysiert: Eingespieltheit + (`K08.FOX_MASTERY`), +1 Taktikplatz, Auszeit klüger | stellt nach Niederlagen um (Gespräch mit dem Manager) |
-| Schleifer **neu** | Sel ↑, Füh ↑, Ver ↓ · nur Trainer, Co-, Athletiktrainer | 8 % | Trainingswirkung +, Fitness-Belastung + | Straftraining |
-| Pressefuchs **neu** | Ges ↑, Sel ↑, Ner ↑ · nur Cheftrainer | 8 % | Pressearbeit wirkt stärker aufs Lagebild (R19) | – |
-| Feuerwehrmann **neu** | Ner ↑↑, Füh ↑ | 6 % | sieht die Kabine nach Amtsantritt schneller (R9), dämpft Anlässe in der Krise | „Neuer Besen“ |
+| Schleifer **neu** | Sel ↑, Füh ↑, Ver ↓ · nur Trainer, Co-, Athletiktrainer | 8 % | **a4b (Matthias 13.12.2026):** Training bringt × 1,1 Entwicklung, kostet × 1,15 Fitness; in Wochen mit ≥ 2 harten Einheiten Moral − 1,5 × (100 − Professionalität)/100 – wirkt | Straftraining |
+| Pressefuchs **neu** | Ges ↑, Sel ↑, Ner ↑ · nur Cheftrainer | 8 % | **a4b (Matthias 13.12.2026):** jetzt: negative Fan-Folgen von Presseterminen halbiert; 12b: Pressearbeit beruhigt das Lagebild | – |
+| Feuerwehrmann **neu** | Ner ↑↑, Füh ↑ | 6 % | **a4b (Matthias 13.12.2026):** jetzt: in der Krise (3+ Niederlagen oder Moral < 45) Mannschaftsbesprechung (Termin) + 0,2 Erfolgschance; a8: sieht die Kabine nach Amtsantritt schneller; 12b: dämpft Krisen-Anlässe | „Neuer Besen“ |
 | Alter Haudegen **neu** | Ner ↑, Sel ↑ · ab 50 J., nur Trainer | 6 % | halbiert den Malus von Nervenbündeln (heute schon in `engine/k08/play.ts` abgefragt, aber nie vergeben) | – |
-| Menschenkenner **neu** | Ver ↑, Anp ↑ · nur Trainer, Co-Trainer, Psychologe | 8 % | sieht Charakter und Beziehungen schneller (R9), auch als Psychologe | – |
+| Menschenkenner **neu** | Ver ↑, Anp ↑ · nur Trainer, Co-Trainer, Psychologe | 8 % | **a4b (Matthias 13.12.2026):** jetzt: gute Ausgänge der Exit-Gespräche + 0,1 (Faktor „kenner“ in den Inhalten); a8: Charakter und Beziehungen doppelt so schnell sichtbar, Gutachten zu fremden Spielern | – |
 
 **Bestehende Wirkungen (a4b Schritt 5a):** Werte bleiben unverändert und stehen jetzt alle in `config/` (`K08.TB_*`, `K08.EGO`, `K08.HOTHEAD`, `K08.CLUTCH_*`, `K08.HAUDEGEN`, `MOOD.TRAIT_SHIFT`, `DEV.*`, `CHEM.TEAMPLAYER_BONUS`, `TRAIT_FX.leader/motivator/taktikfuchs`). Die Reaktionen in der Moral nach dem Spiel (Diva, Teamplayer, Perfektionist, Kabinenclown, Spielerversteher) bleiben bis a7 und werden dort durch Grundeigenschaften ersetzt. **Regel:** Neue Wirkungen von Zügen, die es schon vor P-12 gab, wirken nur mit eingeschaltetem P-12 (sonst änderte sich das Spiel mit Schalter aus).
 

@@ -26,7 +26,9 @@ export const HOOKS: Record<string, (ctx: EventCtx) => Outcome> = {
     const demanding = ctx.option === 'fordernd';
     // Aufbauend wirkt in der Krise, fordernd wenn das Team zu satt ist
     const fit = demanding ? (crisis ? -0.15 : avgMorale > 65 ? 0.2 : 0) : crisis ? 0.2 : avgMorale > 65 ? -0.1 : 0;
-    const success = ctx.roll('besprechung') < 0.35 + mot * 0.025 + fit;
+    // P-12 Feuerwehrmann als Trainer: in der Krise findet er die richtigen Worte
+    const fire = crisis && staffTrait(ctx, 'feuerwehrmann') ? TRAIT_FX.feuerwehrmann.CRISIS : 0;
+    const success = ctx.roll('besprechung') < 0.35 + mot * 0.025 + fit + fire;
     // P-12 Lautsprecher im Kader: verstärkt das Ergebnis der Ansprache in beide Richtungen
     const loud = ctx.roster.some((p) => hasTrait(p, 'lautsprecher')) ? TRAIT_FX.lautsprecher.TALK : 1;
     if (success) return out(demanding ? 'Klare Worte, die angekommen sind – die Spieler wirken hellwach.' : 'Die Ansprache trifft den Nerv, die Köpfe gehen wieder hoch.', 'good', [

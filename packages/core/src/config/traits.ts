@@ -161,4 +161,12 @@ export const TRAIT_FX = {
   einzelgaenger: { CHEM: 0.7 },
   /** Lautsprecher im Kader: Moralwirkung der Mannschaftsbesprechung × TALK, in beide Richtungen (1–1,6). In 12b: Presse-Ansagen */
   lautsprecher: { TALK: 1.3 },
+  /** Schleifer im Trainerteam: Trainingsanteil der Entwicklung × DEV (1–1,3), Fitnesskosten × FITNESS (1–1,4), in Wochen mit ≥ 2 harten Einheiten Moral − MORALE × (100 − Professionalität)/100 je Spieler (0–3) */
+  schleifer: { DEV: 1.1, FITNESS: 1.15, MORALE: 1.5 },
+  /** Pressefuchs (Cheftrainer): negative Fan-Folgen von Presseterminen × DAMP (0–1). Lagebild mit 12b */
+  pressefuchs: { DAMP: 0.5 },
+  /** Feuerwehrmann (Cheftrainer): in der Krise + CRISIS auf die Erfolgschance der Mannschaftsbesprechung (0–0,4) */
+  feuerwehrmann: { CRISIS: 0.2 },
+  /** Menschenkenner (Trainer, Co, Psychologe): + TALK auf die guten Ausgänge der Exit-Gespräche (Faktor „kenner“ in den Inhalten; 0–0,2). Sichtbarkeit mit a8 */
+  menschenkenner: { TALK: 0.1 },
 };

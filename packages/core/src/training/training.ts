@@ -1,4 +1,4 @@
-import { r1 } from '../base/index.ts';
+import { r1, staffOfClub } from '../base/index.ts';
 import { fixturesOfClub } from '../base/index.ts';
 import type { World, Club, Player, Fixture, Training, TrainingUnit, TrainingFocus, TrainingIntensity, IndividualFocus, AutoPick } from '@ehm/schema';
 import { overall, toDisplay, ageOn } from '../base/index.ts';
@@ -172,15 +172,22 @@ function trainClubWeek(world: World, club: Club, start: string, boost: number, c
   const indiv = new Map(individual.map((x) => [x.playerId, x.focus]));
   const load = units.reduce((s, u) => s + INTENSITY[u.intensity].load, 0);
   const before = rosterAverages(squadOf(world, club.id));
+  // P-12 Schleifer im Trainerteam: mehr Wirkung, mehr Belastung, Reibung mit wenig professionellen Spielern
+  const grind = staffOfClub(world, club.id).some((s) => s.traits.some((t) => t.id === 'schleifer' && t.strength >= 50)) ? TRAIT_FX.schleifer : null;
+  const hardUnits = units.filter((u) => u.intensity === 'hard').length;
   // Spieler: Frische und Moral
   const players = new Map<string, Player>();
   for (const p of squadOf(world, club.id)) {
-    const e = weekEffect(p, units, games, indiv.has(p.id), boost);
+    const e0 = weekEffect(p, units, games, indiv.has(p.id), boost);
+    const e = grind ? {
+      fitness: e0.fitness < 0 ? e0.fitness * grind.FITNESS : e0.fitness,
+      morale: e0.morale - (hardUnits >= 2 ? grind.MORALE * Math.max(0, 100 - p.psyche.professionalism) / 100 : 0),
+    } : e0;
     players.set(p.id, { ...p, condition: { ...p.condition, fitness: r1(clamp(p.condition.fitness + e.fitness, 40, 100)), morale: r1(clamp(p.condition.morale + e.morale, 0, 100)) } });
   }
   // Entwicklungs-Log
   const log = { ...club.training.log };
-  for (const u of units) log[`team:${u.focus}`] = r1((log[`team:${u.focus}`] ?? 0) + INTENSITY[u.intensity].dev * boost);
+  for (const u of units) log[`team:${u.focus}`] = r1((log[`team:${u.focus}`] ?? 0) + INTENSITY[u.intensity].dev * boost * (grind ? grind.DEV : 1));
   for (const x of individual) log[`${x.playerId}:${x.focus}`] = (log[`${x.playerId}:${x.focus}`] ?? 0) + 1;
   // Eingespieltheit und Reihenchemie
   let familiarity = club.familiarity;
