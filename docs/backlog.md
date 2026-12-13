@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-13). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-26, K-20, I-53, B-22, A-51, O-52, T-13.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-26, K-20, I-53, B-22, A-52, O-52, T-13.
 
 ## Releases
 
@@ -143,6 +143,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 |---|---|---|---|---|---|---|---|---|
 | A-09 | Zerlegen von LiveMatch, Matchday, narrator.read; Programm in Teilen laden (das Feld investments.marketing ist schon entfallen, geprüft 12.12.2026) | C | M | neu | mit der App-Version R-2 (aus P-10 herausgelöst, Matthias 12.12.2026) | Claude |  | X-17 |
 | A-33 | Hochrechnung der KI: Chance auf die Playoffs in der Hauptrunde aus dem Tabellenplatz schätzen statt aus dem Saisonziel (B-13 Option B2) – schlechte Saisons werden schon im Winter sichtbar | C | M | neu | bei Gelegenheit nach R1 konzipieren; B1 (nach Ausscheiden keine Heimspiele mehr) ist mit B-13 umgesetzt | Claude |  |  |
+| A-51 | isImport-Helfer an drei älteren Stellen nutzen: club/director.ts, media/feed.ts, youth/coop.ts prüfen „Ausländer“ noch selbst statt über isImport (base/leagues.ts); reiner Umbau, Fingerabdruck gleich | C? | S | neu | Triage: einem Sammelpaket zuordnen | Claude |  |  |
 
 ## Beobachtungen ohne Test
 
