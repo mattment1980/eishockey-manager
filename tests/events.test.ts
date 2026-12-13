@@ -12,7 +12,7 @@ describe('Events', () => {
     expect(core.RANDOM_EVENTS.length).toBeGreaterThanOrEqual(15);
     const ids = [...core.TERMINE, ...core.RANDOM_EVENTS].map((d) => d.id);
     expect(new Set(ids).size).toBe(ids.length);
-    for (const r of core.RANDOM_EVENTS) expect(r.options.some((o) => o.id === r.fallback)).toBe(true);
+    for (const r of core.RANDOM_EVENTS) expect(!!r.silent || r.options.some((o) => o.id === r.fallback)).toBe(true);
   });
 
   it('Termine ersetzen Trainingseinheiten und wirken; „Spiel der Saison“ gibt Formschub', async () => {

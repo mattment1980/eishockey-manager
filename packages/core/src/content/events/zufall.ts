@@ -7,7 +7,7 @@ import type { RandomSpec } from '../../effects/eventFormat.ts';
 export const ZUFALL_SPEC: RandomSpec[] = [
   // ---------- Kabine ----------
   {
-    id: 'feiern', category: 'team', weight: 3, cooldown: 6, image: 'zufall-nachts-erwischt',
+    id: 'feiern', category: 'team', source: 'cabin', direction: 'bad', only: 'off', weight: 3, cooldown: 6, image: 'zufall-nachts-erwischt',
     subjects: [{ anyOf: [{ trait: 'freigeist' }, { trait: 'hitzkopf' }, { professionalismBelow: 70 }], by: { random: 'feiern' } }],
     title: 'Nachts erwischt',
     text: '{subject} wurde um drei Uhr nachts in einer Bar gesehen – zwei Tage vor dem Spiel. Die Lokalpresse hat Fotos.',
@@ -26,7 +26,7 @@ export const ZUFALL_SPEC: RandomSpec[] = [
     fallback: 'strafe',
   },
   {
-    id: 'streit', category: 'team', weight: 3, cooldown: 8, image: 'zufall-streit',
+    id: 'streit', category: 'team', only: 'off', weight: 3, cooldown: 8, image: 'zufall-streit',
     subjects: [
       { anyOf: [{ trait: 'hitzkopf' }, { trait: 'egoist' }, { trait: 'diva' }], orRoster: true, by: { random: 'streit1' } },
       { notFirst: true, by: { random: 'streit2' } },
@@ -49,7 +49,7 @@ export const ZUFALL_SPEC: RandomSpec[] = [
     fallback: 'kapitaen',
   },
   {
-    id: 'eiszeit', category: 'team', weight: 3, cooldown: 6, image: 'zufall-eiszeit-wunsch',
+    id: 'eiszeit', category: 'team', only: 'off', weight: 3, cooldown: 6, image: 'zufall-eiszeit-wunsch',
     subjects: [{ anyOf: [{ skater: true, benchOrFourthLine: true, overallAbove: 95 }], by: 'best' }],
     title: 'Wunsch nach mehr Eiszeit',
     text: '{subject} klopft an die Bürotür: Er will mehr spielen – sonst denkt er über einen Wechsel nach.',
@@ -70,7 +70,7 @@ export const ZUFALL_SPEC: RandomSpec[] = [
     fallback: 'gespraech',
   },
   {
-    id: 'grippe', category: 'team', weight: 2, cooldown: 12, image: 'zufall-grippewelle',
+    id: 'grippe', category: 'team', source: 'neutral', weight: 2, cooldown: 12, image: 'zufall-grippewelle',
     when: { months: [11, 12, 1, 2, 3] },
     title: 'Grippewelle',
     text: 'In der Kabine geht ein Infekt um. Mehrere Spieler husten und schniefen.',
@@ -85,7 +85,7 @@ export const ZUFALL_SPEC: RandomSpec[] = [
     fallback: 'absagen',
   },
   {
-    id: 'nachwuchs', category: 'team', weight: 2, cooldown: 10, image: 'zufall-nachwuchs',
+    id: 'nachwuchs', category: 'team', only: 'off', weight: 2, cooldown: 10, image: 'zufall-nachwuchs',
     subjects: [{ anyOf: [{ olderThan: 24 }], by: { random: 'baby' } }],
     title: 'Freudige Nachricht',
     text: '{subject} ist Vater geworden! Er fragt, ob er ein paar Tage bei der Familie bleiben darf.',
@@ -100,7 +100,7 @@ export const ZUFALL_SPEC: RandomSpec[] = [
     fallback: 'frei',
   },
   {
-    id: 'trauer', category: 'team', weight: 1, cooldown: 16, image: 'zufall-trauerfall',
+    id: 'trauer', category: 'team', source: 'neutral', weight: 1, cooldown: 16, image: 'zufall-trauerfall',
     subjects: [{ by: { random: 'trauer' } }],
     title: 'Trauerfall',
     text: 'In der Familie von {subject} gab es einen Todesfall.',
@@ -179,7 +179,7 @@ export const ZUFALL_SPEC: RandomSpec[] = [
   },
   // ---------- Fans ----------
   {
-    id: 'protest', category: 'fans', weight: 4, cooldown: 6, image: 'zufall-protest',
+    id: 'protest', category: 'fans', direction: 'bad', public: true, weight: 4, cooldown: 6, image: 'zufall-protest',
     when: { any: [{ losingStreakAtLeast: 3 }, { fansBelow: 30 }] },
     title: 'Fans protestieren',
     text: [
@@ -201,7 +201,7 @@ export const ZUFALL_SPEC: RandomSpec[] = [
     fallback: 'gipfel',
   },
   {
-    id: 'pyro', category: 'fans', weight: 2, cooldown: 12, image: 'zufall-pyro',
+    id: 'pyro', category: 'fans', direction: 'open', public: true, weight: 2, cooldown: 12, image: 'zufall-pyro',
     title: 'Pyrotechnik im Fanblock',
     text: 'Beim letzten Heimspiel wurde gezündet. Die Liga verhängt eine Geldstrafe.',
     options: [
@@ -215,7 +215,7 @@ export const ZUFALL_SPEC: RandomSpec[] = [
     fallback: 'zahlen',
   },
   {
-    id: 'choreo', category: 'fans', weight: 2, cooldown: 10, image: 'zufall-choreo',
+    id: 'choreo', category: 'fans', direction: 'good', public: true, weight: 2, cooldown: 10, image: 'zufall-choreo',
     when: { homeGamesAtLeast: 1 },
     title: 'Choreo-Pläne',
     text: 'Die Ultras planen eine große Choreo fürs nächste Heimspiel und bitten um einen Zuschuss für Stoff und Farbe.',
@@ -230,7 +230,7 @@ export const ZUFALL_SPEC: RandomSpec[] = [
     fallback: 'zuschuss',
   },
   {
-    id: 'jubilaeum', category: 'fans', weight: 2, cooldown: 12, image: 'zufall-fanclub-jubilaeum',
+    id: 'jubilaeum', category: 'fans', direction: 'good', public: true, weight: 2, cooldown: 12, image: 'zufall-fanclub-jubilaeum',
     title: 'Fanclub-Jubiläum',
     text: 'Ein großer Fanclub feiert 25-jähriges Bestehen und lädt die Mannschaft ein – unter der Woche, abends.',
     options: [
@@ -248,7 +248,7 @@ export const ZUFALL_SPEC: RandomSpec[] = [
   },
   // ---------- Kabine (später ergänzt) ----------
   {
-    id: 'nationalteam', category: 'team', weight: 1, cooldown: 20, image: 'zufall-lob-bundestrainer',
+    id: 'nationalteam', category: 'team', direction: 'good', public: true, weight: 1, cooldown: 20, image: 'zufall-lob-bundestrainer',
     subjects: [{ anyOf: [{ nationality: 'DE', overallAtLeast: 125 }], by: 'best' }],
     title: 'Lob vom Bundestrainer',
     text: 'Der Bundestrainer war in der Halle und hat {subject} öffentlich gelobt. Eine Nominierung für den Deutschland Cup liegt in der Luft.',

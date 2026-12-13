@@ -60,6 +60,8 @@ function rollRandom(world: World, clubId: string, date: string): World {
   const ctx = eventCtx(world, clubId, date);
   if (ctx.roll('zufall') > chance) return world;
   const options = RANDOM_EVENTS.map((d) => {
+    // P-12-Einträge (und ausgelöste) nur mit Schalter; ohne Schalter Topf wie vorher
+    if (d.only === 'p12' || d.trigger) return null;
     if (d.cooldown && ctx.recent(d.id, d.cooldown) > 0) return null;
     if (d.when && !d.when(ctx)) return null;
     const subs = d.subjects ? d.subjects(ctx) : [];

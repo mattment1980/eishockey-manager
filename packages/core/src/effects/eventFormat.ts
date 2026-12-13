@@ -112,6 +112,11 @@ export interface PlayerFilter {
   ageAtLeast?: number;
   /** Nachwuchs: Talent mindestens so viele Sterne (echte Einschätzung 0,5–5) */
   starsAtLeast?: number;
+  /** P-12: Eiszeit (gleitender Schnitt) unter der Erwartung seiner Rolle */
+  iceShort?: true;
+  /** P-12: Fanliebling bzw. Eigengewächs des Vereins */
+  fanFavorite?: true;
+  homegrown?: true;
 }
 
 /** Auswahl eines betroffenen Spielers. Findet sich niemand, passt das Event bzw. Ergebnis gerade nicht. */
@@ -133,6 +138,8 @@ export interface Pick {
   psyche?: { key: PsycheKey; high: boolean };
   /** Beziehung zum ersten Gewählten unter / über; gewichtet nach Abstand zur Schwelle */
   relationToFirst?: { below?: number; above?: number };
+  /** hat im Kader mindestens eine Beziehung in diesem Bereich (unter / über); gewichtet nach deren Zahl – für Paar-Anlässe der erste Beteiligte */
+  hasRel?: { below?: number; above?: number };
   /** Beziehung zum Cheftrainer unter / über; gewichtet nach Abstand */
   relationToCoach?: { below?: number; above?: number };
   /** Zahl der Freunde im Kader (Beziehung ab REL.FRIEND) höchstens / mindestens */
@@ -176,7 +183,8 @@ export interface OutcomeSpec {
   if?: Cond;
   /** Spieler, den dieses Ergebnis betrifft (Wirkungen mit target 'subject') */
   subject?: Pick;
-  text: string;
+  /** Text; P-12 b3a: auch Textliste `{ pick: […] }` (Zufallswahl) */
+  text: TextSpec;
   tone: Tone;
   effects: EffectSpec[];
 }
@@ -237,8 +245,8 @@ export interface RandomSpec {
   leak?: number;
   /** ausgelöst statt gezogen */
   trigger?: Trigger;
-  /** nur mit P-12 im Topf */
-  p12?: true;
+  /** nur mit P-12 im Topf (`p12`) bzw. nur ohne (`off`: vorhandener Eintrag, den P-12 durch einen umgebauten ersetzt) */
+  only?: 'p12' | 'off';
   /** stiller Anlass: Ergebnisse ohne Antwort */
   outcomes?: OutcomeSpec[];
 }

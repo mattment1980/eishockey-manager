@@ -184,7 +184,7 @@ export interface RandomDef {
   public: boolean;
   leak: number;
   trigger?: Trigger;
-  p12: boolean;
+  only?: 'p12' | 'off';
   /** stiller Anlass: Ergebnis ohne Antwort */
   silent?: (ctx: EventCtx) => Outcome;
 }

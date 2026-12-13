@@ -45,7 +45,7 @@ const withSubs = (ctx: EventCtx, subs: Player[]): EventCtx => ({ ...ctx, subject
 function pool(ctx: EventCtx, source: RandomDef['source'], dir: 'good' | 'bad' | null, taken: Set<string>): Draw[] {
   const out: Draw[] = [];
   for (const def of RANDOM_EVENTS) {
-    if (def.trigger || def.source !== source || taken.has(def.id)) continue;
+    if (def.trigger || def.only === 'off' || def.source !== source || taken.has(def.id)) continue;
     if (dir && def.direction !== dir && def.direction !== 'open') continue;
     if (def.cooldown && ctx.recent(def.id, def.cooldown) > 0) continue;
     if (def.when && !def.when(ctx)) continue;
@@ -173,7 +173,7 @@ const MILESTONES = [100, 250, 500];
 export function fireTrigger(world: World, clubId: string, trigger: Trigger, date: string, given: Player[] = []): World {
   let w = world;
   for (const def of RANDOM_EVENTS) {
-    if (def.trigger !== trigger) continue;
+    if (def.trigger !== trigger || def.only === 'off') continue;
     const club = clubOf(w, clubId);
     if (!club?.matchplan) return w;
     let ctx = withSubs(lageCtx(w, clubId, date), given);

@@ -6,7 +6,8 @@
 import type { Player, HomeGameReport } from '@ehm/schema';
 import { wear } from './eventWear.ts';
 import type { EventCtx, Outcome, Effect, TerminDef, RandomDef } from './events.ts';
-import { hasTrait, relationOf, friendCounts, cabinCamps } from '../lineup/index.ts';
+import { hasTrait, relationOf, friendCounts, cabinCamps, expectedIce } from '../lineup/index.ts';
+import { MORALE } from '../config/chemistry.ts';
 import { overall, ageOn, daysBetween, homeNation, isImport, staffOfClub, posGroup } from '../base/index.ts';
 import { fmtNum } from '../base/index.ts';
 import { realStars } from '../academy/index.ts';
@@ -104,6 +105,9 @@ function matches(f: PlayerFilter, p: Player, ctx: EventCtx): boolean {
   if (f.olderThan !== undefined && !(p.birthDate < `${Number(ctx.date.slice(0, 4)) - f.olderThan}`)) return false;
   if (f.ageAtLeast !== undefined && !(ageOn(p.birthDate, ctx.date) >= f.ageAtLeast)) return false;
   if (f.starsAtLeast !== undefined && !(realStars(p) >= f.starsAtLeast)) return false;
+  if (f.iceShort && !(p.iceAvg !== null && p.iceAvg < expectedIce(p) - MORALE.TOI_GRACE)) return false;
+  if (f.fanFavorite && !p.fanFavorite) return false;
+  if (f.homegrown && p.youthClub !== ctx.club.id) return false;
   return true;
 }
 
@@ -119,6 +123,7 @@ function weightOf(s: Pick, p: Player, ctx: EventCtx, first: Player | undefined, 
     w *= d;
   }
   const relGate = (v: number, r: { below?: number; above?: number }) => {
+    if (r.below !== undefined && r.above !== undefined) return v < r.below && v > r.above ? 1 + v - r.above : 0;
     if (r.below !== undefined) return v < r.below ? r.below - v : 0;
     if (r.above !== undefined) return v > r.above ? v - r.above : 0;
     return 1;
@@ -128,6 +133,12 @@ function weightOf(s: Pick, p: Player, ctx: EventCtx, first: Player | undefined, 
     const g = relGate(relationOf(ctx.world, p, first, ctx.club.id), s.relationToFirst);
     if (!g) return 0;
     w *= g;
+  }
+  if (s.hasRel) {
+    const r = s.hasRel;
+    const n = (ctx.pairs ? ctx.pairs() : []).filter((x) => (x.a.id === p.id || x.b.id === p.id) && (r.below === undefined || x.value < r.below) && (r.above === undefined || x.value > r.above)).length;
+    if (!n) return 0;
+    w *= n;
   }
   if (s.relationToCoach) {
     const coach = headCoach(ctx);
@@ -224,7 +235,7 @@ export function outcome(id: string, list: OutcomeSpec[], ctx: EventCtx, opt: Out
       stehSitz: fmtNum(r.attendance.standing + r.attendance.seated), business: fmtNum(r.attendance.business),
       stimmung: String(Math.round(r.atmosphere)), freikarten: fmtNum(r.free), ...(share !== undefined && { spende: fmtNum(Math.round(r.tickets * share)) }),
     } : {};
-    const res: Outcome = { text: fill(o.text, c, extra, opt.empty), tone: o.tone, effects };
+    const res: Outcome = { text: typeof o.text === 'string' ? fill(o.text, c, extra, opt.empty) : textOf(o.text, c, opt.empty, `${id}:ausgang`), tone: o.tone, effects };
     return o.subject ? { ...res, subject: c.subject } : res;
   }
   throw new Error(`Event ${id}: kein passendes Ergebnis – letzter Eintrag braucht kein if`);
@@ -267,7 +278,7 @@ export function compileRandom(s: RandomSpec): RandomDef {
     public: !!s.public || s.category !== 'team',
     leak: s.leak ?? 0,
     ...(s.trigger && { trigger: s.trigger }),
-    p12: !!s.p12,
+    ...(s.only && { only: s.only }),
     ...(s.outcomes && { silent: (ctx: EventCtx) => outcome(s.id, s.outcomes!, ctx) }),
   };
 }
