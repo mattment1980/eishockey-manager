@@ -169,7 +169,6 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 ## Erledigt (letzte Pakete, Details im CHANGELOG)
 
 - **P-21** K-18 fertigstellen: Befunde der Teststrategie T-10 beheben (erst technisch, dann Vereinswirtschaft, dann Jugend), danach Deploy von K-18 Stufe 1 + 2; anschließend P-10 Architektur (11.12.2026)
-- **P-07** GuV nach Kostenarten: Ist, Hochrechnung, Plan und Vorjahr je Posten und Kostenart (2026-12-07)
 - **P-08** Gehaltsmarkt (K-09) und Wirtschaft der unteren Liga: Marktpreise je Segment, Außenoption und Abgang, KI am Markt, Sanierungshebel, Ausgabenmanagement der KI (2026-12-08)
 - **P-09** KI-Vereinsführung neu (K-14): gesamte KI in drei getrennten Engines – Vereinsführung, Kaderplanung, Trainer; nächster großer Schritt nach K-13 Phase 1 (2026-12-09)
 - **P-10** Aufräumen: Architektur- und Code-Review (Review 5), Code-Bereinigung, alte Strukturen und toten Code entfernen, Doku und Prüfskripte ausmisten – reine Umbauten, Fingerabdruck bleibt gleich (2026-12-12)
