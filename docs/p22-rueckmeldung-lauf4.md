@@ -357,3 +357,38 @@ Basis = Code `1dc0809` (T-8), Variante `K08.K` 0,028. P-22 aus und T-7 aus `p22-
 - Gegen P-22 aus bleiben in Liga 1 und 2 ≈ +0,35 bis +0,45 Tore (Saisons 1–3). Ein Teil davon ist die Torhüter-Bereitschaft (Abschnitt 11).
 
 Entscheidung Matthias offen (siehe Chat): K 0,028 und ggf. `G_READY_SHIFT_DOWN` 0,05 → 0,025.
+
+## 15 Bestätigung T-9 (Code `90600bb`, 13.12.2026 mittags) – Freigabe
+
+T-9: `K08.K` 0,028 (Pfad aus behält 0,030 über `P22.OFF_K`), `G_READY_SHIFT_DOWN` 0,025.
+
+**Spiel-Labor nach 39 Spieltagen** (an; in Klammern T-8; aus unverändert, damit bitgleich bestätigt):
+
+| | Tore | 10+ % | +1 Stärkepunkt % | Top 4 gegen Bottom 4 % | Fangquote |
+|---|---|---|---|---|---|
+| Liga 1 | 6,57 (6,71) / aus 6,24 | 15,2 (16,9) / 12,1 | 69,3 (72,2) / 67,4 | 87,7 (90,4) / 87,0 | 89,9 (89,7) / 90,4 |
+| Liga 2 | 6,02 (6,04) / 5,71 | 9,6 (10,0) / 6,9 | 69,1 (69,3) / 65,8 | 82,9 (79,2) / 78,7 | 90,7 (90,7) / 91,3 |
+| Liga 3 | 6,12 (6,26) / 5,86 | 11,3 (11,9) / 9,0 | 67,8 (68,6) / 66,1 | 84,3 (91,4) / 86,0 | 90,6 (90,4) / 91,1 |
+
+**Welt 8 × 3 Saisons** (gleiche Welten und Saisons wie Abschnitt 14):
+
+| | aus | T-8 | T-9 |
+|---|---|---|---|
+| Liga 1 Tore / 10+ % | 6,04 / 10,4 | 6,39 / 13,5 | **6,24 / 12,3** |
+| Liga 1 +1 Stärkepunkt / Top 4 gegen Bottom 4 % | 64,8 / 83,9 | 67,7 / 89,8 | 67,8 / 88,3 |
+| Liga 2 Tore / 10+ % | 5,97 / 9,9 | 6,43 / 14,1 | **6,29 / 12,8** |
+| Liga 2 +1 Stärkepunkt / Top 4 % | 65,5 / 80,0 | 68,9 / 84,2 | 67,2 / 83,8 |
+| Liga 3 Tore / 10+ % | 6,03 / 10,4 | 6,16 / 12,0 | **6,12 / 11,1** |
+| Liga 3 +1 Stärkepunkt % | 66,2 | 68,9 | 67,9 |
+| Ein-Tor-Spiele L1 / L2 / L3 % | 40,3 / 42,0 / 38,2 | 38,8 / 39,2 / 38,2 | 38,9 / 40,9 / 37,4 |
+
+**Lesart:** T-9 wirkt wie erwartet: Tore −0,10 bis −0,15, 10+ −1 bis −1,3 Punkte, Stärkewirkung Liga 2/3 −1 bis −1,7. Gegen P-22 aus bleiben in den ersten drei Saisons +0,1 bis +0,3 Tore und ≈ +2 Punkte Stärkewirkung; im langen Lauf (T-7, 10 Saisons) war die Lücke in Liga 1 halb so groß wie in den Saisons 1–3. Das ist im Rahmen dessen, was P-22 bewusst ändert (Zustand zählt, Stärke zählt etwas mehr).
+
+**Gesamturteil: P-22 ist aus Testsicht freigegeben** für `pnpm check:full --save` und Merge (Deploy nur auf „Deploy“ von Matthias).
+
+Beobachtungspunkte für die Engine-Vollprüfung (keine Blocker):
+1. Tore Liga 1/2 +0,1 bis +0,3 und 10+ +2 bis +3 Punkte gegen P-22 aus (Saisons 1–3).
+2. Stärkewirkung ≈ 67–68 % (Ziel 64–66).
+3. Verlängerungen 17–18 % (O-42, schon ohne P-22 unter Ziel).
+4. Würfeltabelle Liga 2/3 (O-45) nach T-8/T-9 neu geeicht – im nächsten Würfel-Lauf prüfen.
+5. Trainerteam und Zustand (Schonen/Rotieren) → P-12.
