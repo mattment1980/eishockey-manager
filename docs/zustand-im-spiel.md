@@ -1,10 +1,10 @@
 # Zustand im Spiel: Moral, Form, Fitness, Chemie (P-22)
 
-Stand: 12.12.2026 · Konzept, entschieden mit Matthias am 12.12.2026 · noch nicht gebaut · Bau: `docs/p22-bauanleitung.md` · Test: `docs/p22-testprotokoll.md` · Backlog: A-28, A-29, O-44 (Paket P-22)
+Stand: 13.12.2026 · Konzept, entschieden mit Matthias am 12.12.2026 · **gebaut und online 13.12.2026** (Paket P-22, Code-Wegweiser in `docs/engine-k08.md` Abschnitt „Zustand im Spiel“) · Bau: `docs/p22-bauanleitung.md` · Test: `docs/p22-testprotokoll.md`, Ergebnisse `docs/p22-rueckmeldung-lauf3.md` und `-lauf4.md` · Backlog: A-28, A-29, O-44
 
 Dieses Dokument beschreibt, **wie** die vier Werte im Spiel wirken und sich **im Spielverlauf** entwickeln. Wie die Werte zwischen den Spielen **entstehen** (Treiber der Moral, Form gegen Erwartung), ist nicht Teil von P-22 und folgt mit K-01.
 
-Alle Zahlen sind **Startwerte**. Sie werden mit dem Testprotokoll eingestellt.
+Alle Zahlen in diesem Dokument sind die **Startwerte** des Konzepts. Die eingestellten Werte stehen in `packages/core/src/config/playerState.ts` (Übersicht `docs/parameter.md`), die Änderungen aus dem Test im `CHANGELOG.md` (P-22 T-1 bis T-9). Nach dem Test hinzugekommen: Form gegen Erwartung (T-4, T-7 Torhüter, T-8 gegen den Gegner), Überlastung nach dem Spiel (T-3), Spielstand-Effekt (T-5).
 
 ## 1 Zielbild
 

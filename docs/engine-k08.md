@@ -5,8 +5,8 @@ Stand: 07.12.2026 · Zweig `k08-engine` · Grundlage: Prototyp `prototyp/k08/oz3
 ## Schalter und Aufbau
 
 - **Einstieg:** `simulateMatch` (`engine/match.ts`) ruft K-08; alle Aufrufer (Spieltag, Live-Spiel, Testspiele, Simlab) nutzen nur diesen Einstieg. Die bisherige Engine „classic“ wurde in P-10 Block A entfernt (Rücksprung über Git, Zweig `fallback_Architecture_review_p10`).
-- **Stellschrauben:** `config/k08.ts` (`K08` und Tabellen `K08_*`), Kommentar: `config/commentary.ts`.
-- **Code:** `engine/k08/` – `team.ts` (Mannschaft: Werte mit Form, Fitness und fremder Position), `game.ts` (Ablauf, Spieluhr, Strafen, Momentum, Verlängerung, Penaltyschießen), `play.ts` (Angriff im Drittel, Schuss), `rules.ts` (Coaching-Regeln, Torhüterwechsel), `record.ts` (Ereignisse, Ticker, Eisfläche, Szenenprotokoll, Statistik), `util.ts` (Blattdatei).
+- **Stellschrauben:** `config/k08.ts` (`K08` und Tabellen `K08_*`), Zustand im Spiel `config/playerState.ts` (`STATE`, `TANK`, `MOOD`, seit P-22), Kommentar: `config/commentary.ts`.
+- **Code:** `engine/k08/` – `team.ts` (Mannschaft: Werte aus Zustand und fremder Position, Torhüter-Tagesform), `tank.ts` (Tank je Spieler, P-22), `mood.ts` (Spielmoral, P-22), `game.ts` (Ablauf, Spieluhr, Strafen, Momentum, Verlängerung, Penaltyschießen), `play.ts` (Angriff im Drittel, Schuss), `rules.ts` (Coaching-Regeln, Torhüterwechsel), `record.ts` (Ereignisse, Ticker, Eisfläche, Szenenprotokoll, Statistik), `util.ts` (Blattdatei).
 - Beide Engines füllen dasselbe `MatchResult`. Neu und optional: `scenes` (Szenenprotokoll) und `momentum` (je 30 s), beide nur mit `keepEvents` (Live-Spiel) – nichts davon landet im Spielstand.
 
 ## Ablauf eines Spiels
@@ -19,9 +19,20 @@ Ein Duell: `r = K·(Angreifer − Verteidiger + Eigenschaften)/20 + Zufall − R
 - **Schichten** (`SHIFTS`, `SHIFT_F` 45 s, `SHIFT_D` 50 s): eine Reihe bleibt eine Schicht auf dem Eis statt je Spielzug neu gewürfelt zu werden – für die Eisfläche nötig. Gegenprobe auf den Prototyp-Kadern: Kennzahlen innerhalb der Streuung (siehe unten).
 - **Matchups aus dem Matchplan** (Heim `MU_HOME` 0,8, Gast `MU_AWAY` 0,35), **Taktik je Sturmreihe** (`Matchplan.lineTactics`, optional; ohne Eintrag gilt die Mannschaftstaktik).
 - **Coaching-Regeln** wie bisher (Bedingungen, Aktionen, Regelplätze, schnelle/langsame Reaktion) und der **automatische Torhüterwechsel** nach vielen Gegentoren (M-02).
-- **Fitness und fremde Position** wirken wie Form als Faktor auf die 15 Spielwerte (`fitnessFactor`, `positionFit`).
+- **Zustand und fremde Position** wirken als Faktor auf die 15 Spielwerte (`stateFactor`, `positionFit`; siehe „Zustand im Spiel“).
 - **Penaltyschießen:** erst die Schützen aus dem Matchplan, dann die übrigen nach Stärke.
-- **Leader-Ansage** im Ticker, wenn der Führungsbonus bei Rückstand greift.
+- **Leader-Ansage** im Ticker, wenn ein Leader oder der Kapitän bei Rückstand die Reihe stützt (Spielmoral, `mood.ts`).
+
+## Zustand im Spiel (P-22, online 13.12.2026)
+
+Konzept `docs/zustand-im-spiel.md`, Test `docs/p22-rueckmeldung-lauf4.md`, Werte `docs/parameter.md` (`playerState.ts`).
+- **Eine Quelle:** `base/playerState.ts` – Bereitschaft aus Fitness und Moral (schwächstes Glied), Form oben drauf → `stateFactor` je Feldspieler. Dieselbe Rechnung nutzen Aufstellung (`estimatedRating` mit dem Raster des Trainerteams), Anzeige (`effectiveRating`) und Würfeltabelle (`dayStrength`).
+- **Tank** (`tank.ts`): Verbrauch auf dem Eis nach Eiszeit und Ausdauer, ein Teil bleibt bis Spielende, der Rest erholt sich auf der Bank, in der Pause und in der Auszeit; Neuberechnung der Werte bei jedem Wechsel (`setIce`) ab `TANK.REFRESH_STEP`.
+- **Spielmoral** (`mood.ts`): Moral im Spiel aus Spielverlauf, Momentum und Charakterzügen (Kämpfer, Nervenbündel, Leader, Motivator); ersetzt den früheren Mannschaftsdruck aus Moral, Leader, Motivator und Momentum.
+- **Torhüter** (T-1): Werte bleiben reine Fähigkeiten; Form und Bereitschaft verschieben seine Tagesform `gform` (Zufall `STATE.G_DAYFORM_SD` + `goalieShift`), Tank je Schuss aufs Tor.
+- **Mannschaftsdruck** (`game.ts`): nur noch Überzahl, Heimvorteil und Spielstand-Effekt (T-5, `scoreEffect`: Risiko bei Rückstand `TRAIL_OFF`/`TRAIL_DEF`, Zurückschalten bei hoher Führung `LEAD_RELAX`), getrennt für Angriff (`pushOff`) und Abwehr (`pushDef`).
+- **Statistik:** `xgaNominal` je Torhüter = erwartete Gegentore beim Nennwert (Maßstab der Torhüter-Form, T-7); im Ergebnis `tankEnd` und `stateDuels` (vom Zustand entschiedene Duelle) für Labor und Ticker.
+- **Nach dem Spiel** (`training/condition.ts`, nicht Engine): Form gegen Erwartung (`training/expectation.ts`, T-4/T-8), Überlastung über der normalen Eiszeit (T-3).
 
 ## Spielertypen (Weltgenerator)
 
