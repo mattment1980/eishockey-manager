@@ -1,3 +1,5 @@
+import { traitCount } from '../people/index.ts';
+import { TRAIT_FX } from '../config/traits.ts';
 import type { World, Player, Club, ClubSummer } from '@ehm/schema';
 import { summerOf, setSummer } from '../base/index.ts';
 import { applyEffects, eventCtx, type Effect } from '../effects/index.ts';
@@ -96,7 +98,10 @@ export function answerPress(world: World, clubId: string, qId: string, answerId:
   if (!item) return world;
   const ans = item.q.answers.find((a) => a.id === answerId) ?? item.q.answers.find((a) => a.id === item.q.fallback)!;
   const res = ans.resolve(item.ctx);
-  let w = applyEffects(world, clubId, res.effects, eventCtx(world, clubId, world.date, { subject: item.ctx.star ?? undefined }));
+  // P-12 Medienliebling im Kader: positive Fan-Wirkung des Pressetermins stärker
+  const media = 1 + traitCount(world, clubId, 'medienliebling') * TRAIT_FX.medienliebling.MEDIA;
+  const effects = media > 1 ? res.effects.map((e) => (e.kind === 'fans' && e.amount > 0 ? { ...e, amount: e.amount * media } : e)) : res.effects;
+  let w = applyEffects(world, clubId, effects, eventCtx(world, clubId, world.date, { subject: item.ctx.star ?? undefined }));
   if (res.ambition !== undefined) w = updateClub(w, clubId, (c) => ({ ...c, ambition: res.ambition! }));
   return updMedia(w, clubId, (m) => ({ ...m, press: { ...m.press, [qId]: { answer: ans.id, outcome: res.text, tone: res.tone } } }));
 }
@@ -109,7 +114,7 @@ export function presentJersey(world: World, clubId: string, designId: string): W
   const roll = hash01(`trikot:${world.season}:${clubId}`);
   const flop = d.id === 'modern' && roll < 0.35;
   const factor = flop ? 0.7 : d.sale * (0.85 + roll * 0.3) * (d.profileBonus === club.profile ? 1.2 : 1);
-  const sale = Math.round((club.fanBase * 500 * factor * (0.8 + club.mood.fans / 250)) / 100) * 100;
+  const sale = Math.round((club.fanBase * 500 * factor * (0.8 + club.mood.fans / 250) * (1 + traitCount(world, clubId, 'medienliebling') * TRAIT_FX.medienliebling.MEDIA)) / 100) * 100;
   const fans = d.fans + (d.profileBonus === club.profile ? 2 : 0) - (flop ? 2 : 0);
   let w = applyEffects(world, clubId, [{ kind: 'money', amount: sale, cat: 'merch' }, { kind: 'fans', amount: fans }, { kind: 'sponsors', amount: 2 }], eventCtx(world, clubId, world.date));
   w = creditSponsorTermin(w, clubId);

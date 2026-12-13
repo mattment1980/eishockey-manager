@@ -1,3 +1,5 @@
+import { traitCount } from '../people/index.ts';
+import { TRAIT_FX } from '../config/traits.ts';
 import { fanMoodShift } from '../business/index.ts';
 import type { World, Player, Fixture } from '@ehm/schema';
 import { vipMood } from '../base/index.ts';
@@ -178,6 +180,9 @@ export function updateMoods(world: World, games: { fixture: Fixture; result: Mat
     delta.set(fixture.away, (delta.get(fixture.away) ?? 0) + (a > h ? (ot ? 0.9 : 1.8) * big : ot ? -0.3 : -1 * big));
     homeIds.add(fixture.home);
     for (const id of [fixture.home, fixture.away]) {
+      // P-12 Medienliebling: Die Fans mögen ihn – je Spiel ein kleiner Plus, solange er im Kader steht
+      const stars = traitCount(world, id, 'medienliebling');
+      if (stars) delta.set(id, (delta.get(id) ?? 0) + stars * TRAIT_FX.medienliebling.FANS);
       const c = clubOf(world, id);
       if (c?.events.gameOfSeason === fixture.id) gos.add(id);
     }

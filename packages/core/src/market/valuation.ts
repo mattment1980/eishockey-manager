@@ -5,7 +5,7 @@ import { clubOf, contractedTo } from '../base/index.ts';
 import { lockerMarket } from '../base/index.ts';
 import { daysBetween, hash01 } from '../base/index.ts';
 
-import { leagueOfClub, payFactorOf } from '../base/index.ts';
+import { homeNation, leagueOfClub, payFactorOf } from '../base/index.ts';
 import { overall, toDisplay } from '../base/index.ts';
 import { aboveLeagueCap } from '../training/index.ts';
 import type { Club, Contract, Perks, Player, Terms, World } from '@ehm/schema';
@@ -157,6 +157,9 @@ export function preferences(world: World, p: Player): Preferences {
     if (t.id === 'egoist') pr.money += PREFS.EGOIST_MONEY;
     if (t.id === 'bigGame') pr.sport += PREFS.BIGGAME_SPORT;
   }
+  // P-12 Söldner: Geld zählt mehr, Rolle und Verein weniger; Familienmensch: immer Familie, mehr Sicherheit
+  if (hasTrait(p, 'soeldner')) { const f = TRAIT_FX.soeldner; pr.money *= f.MONEY; pr.role *= f.ROLE; pr.sport *= f.SPORT; }
+  if (hasTrait(p, 'familienmensch')) { pr.family = true; pr.security += TRAIT_FX.familienmensch.SECURITY; }
   return pr;
 }
 
@@ -316,7 +319,10 @@ export function offerUtility(world: World, p: Player, clubId: string, terms: Ter
   const role = UTILITY.ROLE_WEIGHT * ((realistic - expected) * cred * UTILITY.ROLE_PROMISED + (actual - expected) * UTILITY.ROLE_REALITY) - overpromise;
 
   const sport = clubSportScore(world, clubId);
-  const wantYears = age >= UTILITY.SECURITY_OLD_FROM ? UTILITY.YEARS_OLD : age <= UTILITY.SECURITY_YOUNG_UNTIL ? UTILITY.YEARS_YOUNG : UTILITY.YEARS_MID;
+  // P-12: Familienmensch will länger, Heimweh-Import kurz
+  const homesick = hasTrait(p, 'heimweh') > 0 && !p.nationalities.includes(homeNation(world, clubId));
+  const wantYears0 = age >= UTILITY.SECURITY_OLD_FROM ? UTILITY.YEARS_OLD : age <= UTILITY.SECURITY_YOUNG_UNTIL ? UTILITY.YEARS_YOUNG : UTILITY.YEARS_MID;
+  const wantYears = homesick ? TRAIT_FX.heimweh.WANT_YEARS : wantYears0 + (hasTrait(p, 'familienmensch') ? TRAIT_FX.familienmensch.YEARS : 0);
   const security = -UTILITY.SECURITY_PER_YEAR * Math.abs(terms.years - wantYears) + (age >= UTILITY.SECURITY_LONG_FROM && terms.years >= UTILITY.SECURITY_LONG_YEARS ? UTILITY.SECURITY_LONG : 0);
 
   const clauses = clauseValue(world, p, clubId, terms);
@@ -348,7 +354,14 @@ export function offerUtility(world: World, p: Player, clubId: string, terms: Ter
   const climb = kar && p.contract && !contractedTo(p, clubId)
     ? kar.STEP_UP * Math.max(0, (curLevel ?? level) - level) + kar.SPORT * Math.max(0, sport - clubSportScore(world, p.contract.clubId))
     : 0;
-  const loyalty = (kar ? kar.LOYALTY : 1) * (stuck ? 0 : contractedTo(p, clubId)
+  // P-12 Treue: Vereinsmensch mehr, Söldner keine, Weltenbummler (Import) weniger
+  const importHere = !p.nationalities.includes(homeNation(world, clubId));
+  const loyal = (kar ? kar.LOYALTY : 1) * (hasTrait(p, 'vereinsmensch') ? TRAIT_FX.vereinsmensch.LOYALTY : 1)
+    * (hasTrait(p, 'soeldner') ? TRAIT_FX.soeldner.LOYALTY : 1) * (importHere && hasTrait(p, 'weltenbummler') ? TRAIT_FX.weltenbummler.LOYALTY : 1);
+  // P-12 Fremde: Heimweh-Import bleibt ungern, Weltenbummler kommt leicht; Vereinsmensch verlängert günstiger beim eigenen Verein
+  const abroad = homesick ? -TRAIT_FX.heimweh.STAY : importHere && hasTrait(p, 'weltenbummler') ? TRAIT_FX.weltenbummler.COME : 0;
+  const clubMan = hasTrait(p, 'vereinsmensch') && contractedTo(p, clubId) ? pr.money * TRAIT_FX.vereinsmensch.DISCOUNT : 0;
+  const loyalty = loyal * (stuck ? 0 : contractedTo(p, clubId)
     ? UTILITY.LOYALTY + (p.condition.morale - UTILITY.LOYALTY_MORALE_REF) / UTILITY.LOYALTY_MORALE_DIV - p.contract.promises.filter((x) => x.status === 'broken').length * UTILITY.LOYALTY_BROKEN
     : 0);
   const noise = (hash01(`passt:${p.id}:${clubId}`) - 0.5) * UTILITY.NOISE;
@@ -356,7 +369,7 @@ export function offerUtility(world: World, p: Player, clubId: string, terms: Ter
   const homegrown = pr.money * homegrownDiscount(world, p, clubId);
   // Heimkabine (S-02a): Profibedingungen wirken wie etwas mehr oder weniger Gehalt
   const locker = pr.money * lockerMarket(club);
-  return locker + homegrown + pr.money * money + pr.role * role + pr.sport * sport * UTILITY.SPORT_WEIGHT + pr.security * security + clauses + promises + attract + prestige + refuseDown + capWish + climb + loyalty + noise;
+  return locker + homegrown + pr.money * money + pr.role * role + pr.sport * sport * UTILITY.SPORT_WEIGHT + pr.security * security + clauses + promises + attract + prestige + refuseDown + capWish + climb + abroad + clubMan + loyalty + noise;
 }
 
 /** Mindestnutzen, ab dem der Spieler unterschreibt – sinkt, wenn die Frist verstrichen ist. */

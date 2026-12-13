@@ -117,4 +117,19 @@ describe('Grundeigenschaften (P-12)', () => {
       expect(u(tired([{ id: 'karrierist', strength: 80 }]))).toBeGreaterThan(u(tired([])));
     }
   });
+
+  it('Vereinsmensch verlängert lieber, Söldner jagt das Geld (a4b)', () => {
+    const w0 = startWorld(2026);
+    const p0 = w0.players.find((p) => p.contract && p.position !== 'G')!;
+    const own = w0.clubs.find((c) => c.id === p0.contract!.clubId)!;
+    const other = w0.clubs.find((c) => c.id !== own.id && c.leagueId === own.leagueId)!;
+    const as = (id: 'vereinsmensch' | 'soeldner' | null) => ({ ...w0, players: w0.players.map((p) => (p.id === p0.id ? { ...p, traits: id ? [{ id, strength: 80 }] : [] } : p)) });
+    const u = (w: typeof w0, club: typeof own, raise = 1) => {
+      const t = standardTerms(w0, p0, club, 2);
+      return offerUtility(w, w.players.find((p) => p.id === p0.id)!, club.id, { ...t, salary: Math.round(t.salary * raise) }, w.season + 1);
+    };
+    expect(u(as('vereinsmensch'), own)).toBeGreaterThan(u(as(null), own));
+    // mehr Geld vom fremden Verein reizt den Söldner stärker
+    expect(u(as('soeldner'), other, 1.3) - u(as('soeldner'), other)).toBeGreaterThan(u(as(null), other, 1.3) - u(as(null), other));
+  });
 });

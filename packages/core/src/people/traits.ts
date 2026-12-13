@@ -5,7 +5,8 @@
 import { TRAIT_IDS, type Psyche, type StaffRole, type Trait, type TraitId } from '@ehm/schema';
 import { PSYCHE } from '../config/psyche.ts';
 import { TRAITS, TRAIT_EXCLUDE, TRAIT_RULES, TRAIT_THRESHOLD } from '../config/traits.ts';
-import { clamp, p12On } from '../base/index.ts';
+import { clamp, homeNation, p12On, squadOf } from '../base/index.ts';
+import type { World, Player } from '@ehm/schema';
 
 export type TraitHolder = { kind: 'player' } | { kind: 'staff'; role: StaffRole };
 
@@ -51,4 +52,14 @@ export function deriveTraits(psyche: Psyche, age: number, who: TraitHolder, curr
 /** Züge einer neu erzeugten Person (Weltaufbau, Nachwuchs, Markt). Schalter aus: die bisherigen Zufallszüge (`legacy`) */
 export function initialTraits(psyche: Psyche, age: number, who: TraitHolder, legacy: Trait[]): Trait[] {
   return p12On() ? deriveTraits(psyche, age, who) : legacy;
+}
+
+/** P-12: Importspieler (ohne Pass der Heimatnation des Vereins) in seiner ersten Saison im Land (keine frühere Saison in der Laufbahn) */
+export function newImport(world: World, p: Player, clubId: string): boolean {
+  return !p.nationalities.includes(homeNation(world, clubId)) && !p.career.some((c) => c.season < world.season);
+}
+
+/** P-12: Zahl der Spieler mit einem Zug im Kader eines Vereins (aktiv ab Ausprägung 50) */
+export function traitCount(world: World, clubId: string, id: TraitId): number {
+  return squadOf(world, clubId).filter((p) => p.traits.some((t) => t.id === id && t.strength >= 50)).length;
 }

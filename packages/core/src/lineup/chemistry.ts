@@ -5,6 +5,7 @@ import type { MatchResult } from '../base/index.ts';
 import { toDisplay } from '../base/index.ts';
 import { CHEM_START, CHEM, MORALE } from '../config/chemistry.ts';
 import { TRAIT_FX } from '../config/traits.ts';
+import { newImport } from '../people/index.ts';
 import { CAPTAIN_PICK } from '../config/chemistry.ts';
 import { playerIndex, staffOfClub, updateClub, clubOf, playClubId, squadOf } from '../base/index.ts';
 
@@ -192,7 +193,9 @@ export function updateAfterGames(world: World, games: { fixture: Fixture; result
         if (fanatic && hasTrait(p, 'freigeist')) d -= 1;
         if (d < 0) d *= softener;
         const m = p.condition.morale + d;
-        morale.set(p.id, Math.max(5, Math.min(100, m + (60 + lockerMorale(club) - m) * drift)));
+        // P-12 Heimweh: im ersten Jahr im Land liegt der Ruhewert der Moral tiefer
+        const homesick = hasTrait(p, 'heimweh') && newImport(world, p, clubId) ? TRAIT_FX.heimweh.MORALE : 0;
+        morale.set(p.id, Math.max(5, Math.min(100, m + (60 + lockerMorale(club) - homesick - m) * drift)));
       }
       // Chemie: gemeinsame Einheiten wachsen
       for (const unit of [...plan.forwardLines, ...plan.defensePairs]) {

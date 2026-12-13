@@ -127,4 +127,22 @@ export const TRAIT_FX = {
   partyloewe: { FREE_DAYS: 2, FITNESS: -3, MORALE: 2 },
   /** Karrierist: Sommer-Antrieb × DRIVE (1–1,15); Angebot eines größeren Vereins + STEP_UP je Liga höher und + SPORT × Vorsprung der sportlichen Stärke; Treue zum eigenen Verein × LOYALTY (0–1) */
   karrierist: { DRIVE: 1.05, STEP_UP: 0.25, SPORT: 0.15, LOYALTY: 0.5 },
+  /** Vereinsmensch: verlängert beim eigenen Verein um DISCOUNT günstiger (wie Eigengewächs-Rabatt; 0–0,2), Treue × LOYALTY (1–3) */
+  vereinsmensch: { DISCOUNT: 0.1, LOYALTY: 2 },
+  /** Söldner: Treue × LOYALTY (0–0,5), Geldgewicht × MONEY (1–1,6), Rolle × ROLE und Sport × SPORT (0–1) */
+  soeldner: { LOYALTY: 0, MONEY: 1.3, ROLE: 0.3, SPORT: 0.5 },
+  /**
+   * Heimweh (nur Importspieler): im ersten Jahr in Deutschland (keine frühere Saison in der Laufbahn) Ruhewert der Moral − MORALE
+   * (0–20); Angebote deutscher Vereine − STAY (0–0,5), Wunsch-Laufzeit WANT_YEARS
+   */
+  heimweh: { MORALE: 10, STAY: 0.2, WANT_YEARS: 1 },
+  /** Weltenbummler (nur Importspieler): Angebote + COME (0–0,4), Treue × LOYALTY (0–1) */
+  weltenbummler: { COME: 0.15, LOYALTY: 0.5 },
+  /** Familienmensch: hat immer Familie (zusätzlich zum Zufallswurf PREFS.FAMILY_*), Sicherheit + SECURITY (0–0,6), Wunsch-Laufzeit + YEARS (0–2) */
+  familienmensch: { SECURITY: 0.3, YEARS: 1 },
+  /**
+   * Medienliebling: je Medienliebling im Kader Fanstimmung + FANS je Spiel (0–0,6), Fanshop-Umsatz + SHOP (0–0,1),
+   * positive Fan-Wirkung von Presseterminen und Trikotverkauf × (1 + MEDIA) (0–0,5). Kehrseite (Tribüne → Presse) mit 12b
+   */
+  medienliebling: { FANS: 0.3, SHOP: 0.04, MEDIA: 0.25 },
 };
