@@ -83,6 +83,8 @@ export interface Cond {
   /** Grundeigenschaft von {subject} über / unter (0–200, 100 = Mitte) */
   subjectPsycheAbove?: { key: PsycheKey; value: number };
   subjectPsycheBelow?: { key: PsycheKey; value: number };
+  /** {subject} hat mindestens so viele Freunde im Kader (Beziehung ab REL.FRIEND) */
+  subjectFriendsAtLeast?: number;
   /** Staff mit dieser Rolle im Verein (z. B. psychologist) */
   hasStaff?: StaffRole;
   /** Vereinsregel dieser Saison aktiv (z. B. strafenkatalog) */

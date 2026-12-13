@@ -22,5 +22,8 @@ for (const c of clubs) for (const d of c.events.done) {
 const months = days / 30.44;
 console.log(`${clubs.length} Vereine, ${days} Tage: ${(total / clubs.length / months).toFixed(2)} Anlässe je Verein und Monat, Popups gesamt ${popups}`);
 for (const [k, v] of [...count].sort()) console.log(`  ${k}: ${(v / clubs.length / months).toFixed(2)} je Monat`);
+const byId = new Map<string, number>();
+for (const c of clubs) for (const d of c.events.done) if (d.date >= start && src.has(d.id)) byId.set(d.id, (byId.get(d.id) ?? 0) + 1);
+console.log('Häufigste je Verein und Monat:', [...byId].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, v]) => `${k} ${(v / clubs.length / months).toFixed(2)}`).join(' · '));
 const calm = clubs.map((c) => calmOf(w, c.id)).sort((a, b) => a - b);
 console.log(`Ruhe am Ende: min ${calm[0].toFixed(0)} · Median ${calm[calm.length >> 1].toFixed(0)} · max ${calm[calm.length - 1].toFixed(0)}`);

@@ -951,6 +951,8 @@ export const PRIVAT_SPEC: RandomSpec[] = [
   // G4-1 Geburtstag (ausgelöst)
   {
     id: 'privatGeburtstag', category: 'team', weight: 1, cooldown: 40, only: 'p12', trigger: 'birthday', source: 'cabin', direction: 'open', display: 'note',
+    // Katalog G4-1: nur wer mindestens zwei Freunde im Kader hat, lädt ein
+    when: { subjectFriendsAtLeast: 2 },
     title: 'Geburtstag', text: 'Geburtstag', options: [], fallback: '',
     outcomes: [
       { if: { subjectPsycheAbove: { key: 'agreeableness', value: 110 } }, text: '{subject} feiert Geburtstag und lädt alle ein – auch die, mit denen er sonst nicht kann.', tone: 'good', effects: [{ kind: 'relation', between: 'subjectTeam', amount: 2 }, { kind: 'relation', between: 'team', amount: 0.5 }] },

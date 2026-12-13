@@ -80,6 +80,7 @@ function checkP12(c: Cond, ctx: EventCtx): boolean {
   }
   if (c.subjectPsycheAbove && !(s1 && s1.psyche[c.subjectPsycheAbove.key] > c.subjectPsycheAbove.value)) return false;
   if (c.subjectPsycheBelow && !(s1 && s1.psyche[c.subjectPsycheBelow.key] < c.subjectPsycheBelow.value)) return false;
+  if (c.subjectFriendsAtLeast !== undefined && !(s1 && (friendCounts(ctx.pairs ? ctx.pairs() : []).get(s1.id) ?? 0) >= c.subjectFriendsAtLeast)) return false;
   if (c.hasStaff && !staffOfClub(ctx.world, club.id).some((s) => s.role === c.hasStaff)) return false;
   if (c.rule && !club.events.rules.some((r) => r.id === c.rule && r.season === ctx.world.season)) return false;
   if (c.recentAnswer) {
