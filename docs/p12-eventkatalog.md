@@ -205,3 +205,14 @@ Mäzen-Stimmung tief (Start < 40), gewichtet nach Tiefe. Fassungen: **Wunschspie
 | Hinhalten | Mäzen geduldig (Charakter) | Zeit gewonnen | Anlass kommt wieder, schärfer | Nervenstärke |
 | Klar ablehnen | Führungslage sonst gut | Unabhängigkeit (Kabine leicht +) | Mäzen-Stimmung stark −, Zuschuss in Gefahr | Führungswille |
 | Vorstand vermitteln lassen | Vorstandsvertrauen gut | Mäzen beruhigt ohne Nachgeben | kostet Vertrauen; misslingt: beide verstimmt | Verträglichkeit, Geselligkeit |
+
+### G3-10 Mäzen spendiert – freigegeben (F, Popup + Feed, gut; nur mit Mäzen)
+
+Mäzen-Stimmung sehr gut (Start > 75), meist nach Siegesserie/großem Sieg; Betrag nach Vermögensstufe (K-14) und Ligaumsatz. Aufwärtsspirale; Bremse: Prämie weckt Ansprüche (R23). Bild wie G3-6 (freundlich).
+
+| Antwort | Upside | Downside | Neigung |
+|---|---|---|---|
+| Siegprämie für die Mannschaft | Moralstoß für alle, Kabine leicht + | flüchtig; Ego-Spieler erwarten es künftig (G3-12 wahrscheinlicher) | Geselligkeit |
+| Teamreise | Beziehungen im Kader + (nachhaltig) | ein Trainingstag; verpufft in kaputter Kabine | Verträglichkeit |
+| In den Transferetat | Verstärkung, Vorstand zufrieden | Team merkt nichts, Mäzen freut sich weniger | Ehrgeiz |
+| In Akademie oder Halle | langfristig (vorhandene Ausbaustufen) | sportlich jetzt ohne Wirkung | Professionalität |
