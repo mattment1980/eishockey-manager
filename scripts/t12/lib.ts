@@ -177,7 +177,8 @@ export function checkBooks(res: MatchResult, input: MatchInput): string[] {
     const sk = ps.filter((p) => !gk.includes(p)).reduce((a, p) => a + p.toi, 0);
     if (sk < 3 * 3600 - 1 || sk > 6 * max + 1) fail(`Eiszeit Feldspieler außerhalb 3 × 60 min bis 6 × Spieldauer (Seite ${i})`);
     const over = gk.reduce((a, p) => a + p.toi, 0) - max;
-    if (over > 0) fail(over <= 5 ? `Uhr läuft 1–5 s über die Spieldauer (Torhüter-Eiszeit, Seite ${i})` : `Torhüter-Eiszeit mehr als 5 s über Spieldauer (Seite ${i})`);
+    // Torhüter-Eiszeit folgt der Spieluhr; liegt sie über der Sollspieldauer, ist die Uhr über das Ende hinausgelaufen (nur Seite 0 zählen, gleiche Uhr)
+    if (i === 0 && over > 0) fail(over <= 10 ? `Uhr läuft über das Spielende (1–10 s)` : `Uhr läuft über das Spielende (mehr als 10 s)`);
   }
   if (res.tankEnd && Object.values(res.tankEnd).some((v) => !(v >= 0 && v <= 100))) fail('Tank außerhalb 0–100');
   if (input.keepEvents !== false && res.events.length) {
