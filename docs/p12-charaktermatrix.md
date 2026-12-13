@@ -1,6 +1,6 @@
 # P-12 a5: Charaktermatrix und Beziehungen (Entwurf)
 
-Stand: 13.12.2026 · **Entwurf, wartet auf Freigabe durch Matthias** · Konzept R6, R7, R13, R17, R21 in `docs/ruhe-im-verein.md` · Rechenmodell zum Nachrechnen: `npx tsx scripts/p12-matrix-entwurf.ts` (erzeugte Welten, keine Spielsimulation)
+Stand: 13.12.2026 · **freigegeben und gebaut** (Matthias 13.12.2026: „gleich und gleich gesellt sich gern, außer große Egos, Alphas und Typen, die nicht passen“ – genau die Bausteine „Beide hoch“ und „Kreuz“; Größenordnung ok; keine festen Paarungen) · Stellschrauben `config/relations.ts`, Regeln `lineup/relations.ts` · Konzept R6, R7, R13, R17, R21 in `docs/ruhe-im-verein.md` · Rauchtest Basiswerte: `npx tsx scripts/p12-beziehungen.ts` (erzeugte Welten, keine Spielsimulation)
 
 ## 1 Basiswert je Paar (Charaktermatrix)
 
@@ -20,7 +20,7 @@ Beispiele: zwei Diven (Ego hoch, gesellig) → Ego × Ego zieht stark runter, Ge
 
 Mittlerer Basiswert nach Zug (Auswahl): Familienmensch + 26, Teamplayer + 25, Opferbereit + 24, Vereinsmensch + 22, Mentor + 19, Seele der Mannschaft + 18, Leader + 15 … Diva − 7, Psycho − 6, Einzelgänger − 14, Intrigant − 14, Söldner − 15, Provokateur − 17, Egoist − 18. Die Züge wirken dabei nicht selbst – das Ergebnis folgt allein aus den Grundeigenschaften (R24).
 
-## 2 Beziehungswert und Treiber (Bau a5, Vorschlag)
+## 2 Beziehungswert und Treiber (gebaut a5)
 
 - **Speicher:** je Paar im Kader nur die **Abweichung vom Basiswert** (dünn, wie `world.chemistry`, Schlüssel `pairKey`); beim Verlassen des Kaders gelöscht (außer Bester Freund, a8). Beziehungswert = Basiswert + Abweichung, begrenzt − 100 … + 100.
 - **Abklingen:** die Abweichung verblasst ohne Zusammenspiel etwa über eine Saison zum Basiswert (R7); gemeinsame Eiszeit hält sie frisch.
@@ -32,7 +32,7 @@ Mittlerer Basiswert nach Zug (Auswahl): Familienmensch + 26, Teamplayer + 25, Op
 
 ≥ + 60 enge Freundschaft · + 40 … + 59 versteht sich gut · − 39 … + 39 kollegial · − 40 … − 59 Abneigung · ≤ − 60 Feindschaft. Bester Freund (a8): mehr als 12 Monate ≥ + 60.
 
-## 4 Fragen an Matthias
+## 4 Fragen an Matthias (beantwortet 13.12.2026)
 
 1. Grundton „gleich und gleich gesellt sich gern“ (Ähnlichkeit verbindet) – passt das, oder sollen sich bei manchen Eigenschaften Gegensätze anziehen?
 2. Stärke: je Kader rund 10 gute und 4 schwierige Paare von Haus aus, Feindschaften selten; echte Feindschaften entstehen erst durch Erlebnisse – passt die Größenordnung?
