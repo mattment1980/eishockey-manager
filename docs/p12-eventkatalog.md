@@ -287,7 +287,7 @@ Jede Antwort und Folge gegen den Code geprüft. Ergebnis in vier Stufen.
 
 **4 Hängt an späteren Schritten:** Psychologe einstellen (b5; bis dahin ist die Antwort beim Psycho-Skandal ausgeblendet), Suspendierung eigener Art (b5, bis dahin Sperre), Trainerwechsel/Neuer Besen (b5), Berater, Karrierist-Anfrage, „andere Vereine erfahren davon“, Verlängerung mit Bindung (b6), Mannschaftsrat und Prämien (b4).
 
-**Nicht umsetzbar → geändert (Vorschlag, Freigabe Matthias offen):**
+**Nicht umsetzbar → geändert (freigegeben Matthias 13.12.2026):**
 1. **Nr. 33 Größerer Verein lockt:** „Gehen lassen gegen Ablöse“ gibt es nicht (keine Ablösen bis P-13) → **„Freigabe: Vertrag auflösen“** (wie Wechselwunsch). Auslöser nur, wenn er am Markt ist (letztes Vertragsjahr ab 1. November) – Anfrage für die nächste Saison.
 2. **Nr. 43 Tüftler:** „Vorschlag übernehmen“ würde die Taktik setzen – Taktik ist Werkzeug der Aufstellung → **„Anhören“** zeigt den Vorschlag als Hinweis (Beziehung +), umstellen tut der Manager selbst; KI über ihre Taktikwahl.
 3. **G3-1 Neuen Spieler fordern:** Verpflichten ist Werkzeug des Markts → **„Zusatzbudget beantragen“** mit Zusage „Verstärkung bis Transferschluss“ (Stufe 3).
