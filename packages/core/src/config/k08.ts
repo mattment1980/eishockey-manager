@@ -9,7 +9,12 @@
 export const K08 = {
   // ---------------------------------------------------------------- Duell
   /** Duellschärfe: Wirkung von 20 Wertpunkten Unterschied in Standardabweichungen des Zufalls. Spanne 0,02–0,08; m10 0,03 (Stärkewirkung p1 64–66 %) */
-  K: 0.03,
+  /**
+   * P-22 T-9 (Matthias 13.12.2026, Variante A): 0,030 → 0,028. Welt-Lauf T-8 (8 × 3): Top 4 gegen Bottom 4 Liga 1 −2,7 Punkte,
+   * Siegchance +1 Stärkepunkt −0,3 bis −1,3, Liga 2 −0,11 Tore. Das frühere Gegenargument (Saisonbeginn) entfällt seit T-8, weil die
+   * Form für Starke und Schwache gleich ist. Pfad „aus“: `P22.OFF_K`.
+   */
+  K: 0.028,
   /** Schwellen des Duells: klar gewonnen / verloren (Scheibe weg) / klar verloren (Konter). Spannen 0,8–1,2 / −1,2 … −0,7 / −2 … −1,4 */
   T_BIG: 1.0, T_LOSE: -0.9, T_CLEAR: -1.7,
   /** Punkte bei klar gewonnenem Duell ×BIG_MULT (1,2–2) */

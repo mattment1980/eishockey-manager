@@ -40,7 +40,7 @@ function traitBonus(p: SK, sc: string, T: TK, game: Game, side: Side): number {
  */
 function stateDuel(game: Game, r: number, sc: string, actor: SK, opp: SK, wA: number, wD: number): string | undefined {
   const sa = actor.sf, sd = opp.sf;
-  let delta = K08.K * (wA * (1 - 1 / sa) - wD * (1 - 1 / sd)) / 20;
+  let delta = game.k * (wA * (1 - 1 / sa) - wD * (1 - 1 / sd)) / 20;
   if (sc === 'ecke' || sc === 'torraum') delta -= K08.CHK_K * opp.v.bodyChecking * (1 - 1 / sd) / 100;
   if (PASS_SCENES.has(sc)) delta += K08.IQ_K * actor.v.hockeyIQ * (1 - 1 / sa) / 100 - K08.STK_K * opp.v.stickChecking * (1 - 1 / sd) / 100;
   game.stateDuels[1]++;
@@ -85,7 +85,7 @@ export function possession(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], start: 
     if (rng.next() < K08.MISM_RATE * (D.dz === 'man' ? 0.5 : 1)) {
       const ma = w(actor, { hockeyIQ: 0.5, passing: 0.5 }) + (A.mo - K08.MISM_FAM_REF);
       const md = w(opp, { hockeyIQ: 0.5, anticipation: 0.5 }) + (D.md - K08.MISM_FAM_REF);
-      if (rng.next() < Math.min(K08.MISM_CAP, 1 / (1 + Math.exp(-K08.K * (ma - md) / 20)) * K08.MISM_SHARE)) {
+      if (rng.next() < Math.min(K08.MISM_CAP, 1 / (1 + Math.exp(-game.k * (ma - md) / 20)) * K08.MISM_SHARE)) {
         opp = ud.reduce((x, p) => (w(p, wd) < w(x, wd) ? p : x));
         mism = K08.MISM_PTS;
         ctx.mmGrund = mmGrund(actor, opp);
@@ -96,7 +96,7 @@ export function possession(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], start: 
     const chem = chemK * (PASS_SCENES.has(sc) ? (A.chem.lines[A.curF] - K08.CHEM_REF) / K08.CHEM_SPAN : 0)
       - chemK * (sc === 'slotpass' || sc === 'quer' ? (D.chem.pairs[Math.min(D.curD, D.chem.pairs.length - 1)] - K08.CHEM_REF) / K08.CHEM_SPAN : 0);
     const wA = w(actor, wa), wD = w(opp, wd);
-    let r = K08.K * (wA - wD + tb) / 20 + rng.normal(0, 1) - risk + A.form + A.pushOff - D.form - D.pushDef + chem;
+    let r = game.k * (wA - wD + tb) / 20 + rng.normal(0, 1) - risk + A.form + A.pushOff - D.form - D.pushDef + chem;
     // eigene Aufgaben: Checks an Bande/vor dem Tor, Stockarbeit und Spielverständnis bei Pässen, Härte der Abwehr
     if (sc === 'ecke' || sc === 'torraum') r -= K08.CHK_K * (opp.v.bodyChecking - 140) / 100 + K08.PHYS_DUEL * ({ fair: -1, normal: 0, hard: 1 } as const)[D.tac.physicality];
     if (PASS_SCENES.has(sc)) r += K08.IQ_K * (actor.v.hockeyIQ - 140) / 100 - K08.STK_K * (opp.v.stickChecking - 140) / 100;

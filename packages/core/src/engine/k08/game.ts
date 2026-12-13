@@ -70,6 +70,8 @@ export class Game {
   zoneSide: Side | null = null;
   inOt = false;
   ps = new Map<string, PlayerGameStats>();
+  /** Duellschärfe (T-9: Pfad „aus“ mit dem alten Wert) */
+  readonly k = p22On() ? K08.K : P22.OFF_K;
   rec: Recorder;
   shootoutRes?: { attempts: { team: Side; shooterId: string; goalieId: string; scored: boolean }[]; score: [number, number] };
 
@@ -278,7 +280,7 @@ export class Game {
     return a === 0 ? u : [u[1], u[0]];
   }
   phys(side: Side): number { return K08.PHYS_DUEL_TAC[this.T[side].tac.physicality]; }
-  duel(a: number, d: number, mod = 0): number { return K08.K * (a - d) / 20 + this.rng.normal(0, 1) - mod; }
+  duel(a: number, d: number, mod = 0): number { return this.k * (a - d) / 20 + this.rng.normal(0, 1) - mod; }
 
   // ------------------------------------------------------------------ Ablauf
 
