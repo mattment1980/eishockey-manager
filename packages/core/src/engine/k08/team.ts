@@ -19,6 +19,8 @@ export type Pos = 'LW' | 'C' | 'RW' | 'LD' | 'RD';
  */
 export interface SK {
   id: string; pos: Pos; hand: string; v: Record<string, number>; m: number; traits: Set<string>; formv: number; moralev: number;
+  /** Nervenstärke aus den Grundeigenschaften (P-12, 1–200): wie stark ihn ein Psycho des Gegners einschüchtert */
+  composure: number;
   raw: Record<string, number>; pf: number; fit0: number; perm: number; temp: number;
   /** zuletzt angewandter Zustandsfaktor (NaN = noch keiner), Tankstand dabei, Verbrauchsfaktor der Ausdauer */
   f: number; fitAt: number; drain: number;
@@ -143,7 +145,7 @@ export class TK {
       const raw: Record<string, number> = { ...p.skater };
       const sk: SK = {
         id, pos, hand: p.shoots, v: raw, m: 0,
-        traits: new Set(p.traits.filter((t) => t.strength >= 50).map((t) => t.id)),
+        traits: new Set(p.traits.filter((t) => t.strength >= 50).map((t) => t.id)), composure: p.psyche.composure,
         formv: c.form, moralev: c.morale, raw, pf: positionFit(p, pos), fit0: c.fitness, perm: 0, temp: 0, f: NaN, fitAt: c.fitness, gm: c.morale, mAt: c.morale, shift: 0, lead: false, sf: 1, onAt: -1, drain: drainFactor(p.skater.stamina),
       };
       refreshSkater(sk);

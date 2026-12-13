@@ -168,6 +168,12 @@ export const K08 = {
   PEN: 0.012,
   /** Hitzkopf, Disziplinfanatiker (Trainer), in Unterzahl vorsichtiger, Gast eine Spur mehr */
   HOTHEAD: 1.4, DISZ_COACH: 0.85, PEN_SH: 0.3, PEN_AWAY: 1.08,
+  /**
+   * P-12 Psycho (a4b, Matthias 13.12.2026): Faktor auf seine Strafwahrscheinlichkeit (Ziel 1,8), Faktor auf große Strafen – Anteil
+   * Bandencheck mit 5 Minuten und Häufigkeit Kopf-Check (Ziel 3), Zuschlag, wenn auch beim Gegner ein Psycho auf dem Eis steht (Ziel 1,3).
+   * Startwert 1 = ohne Wirkung bis zur Kalibrierung (Entscheidung 4 Zugkatalog). Spannen: 1–2,5 / 1–4 / 1–2
+   */
+  PSYCHO_PEN: 1, PSYCHO_MAJOR: 1, PSYCHO_DUEL: 1,
   /** Doppelte kleine Strafe bei hohem Stock, große Strafe bei Check gegen die Bande */
   P_2P2: 0.25, P_MAJOR_BOARD: 0.1,
   /** Startpunkte des Angriffs bei verzögerter Strafe */

@@ -153,6 +153,12 @@ export const MOOD = {
   SHIFT_LEADER: 5,
   /** Motivator-Trainer, für alle */
   SHIFT_MOTIVATOR: 5,
+  /**
+   * P-12 Psycho (a4b, Matthias 13.12.2026): Einschüchterung – Spielmoral der gegnerischen Feldspieler auf dem Eis sinkt um diesen Wert
+   * × (200 − Nervenstärke) / 100 (nervenstark kaum, Nervenbündel doppelt); nicht, wenn auf beiden Seiten ein Psycho steht.
+   * Ziel 10; Startwert 0 = ohne Wirkung bis zur Kalibrierung. Spanne 0–20
+   */
+  PSYCHO_INTIMIDATE: 0,
   /** Rechengenauigkeit, keine eigene Spielwirkung: Spielwerte neu berechnen ab dieser Änderung der Spielmoral (Moralpunkte) */
   REFRESH_STEP: 0.5,
 };

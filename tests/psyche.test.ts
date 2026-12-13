@@ -1,9 +1,11 @@
 /** P-12 Charakter: Grundeigenschaften (Schema a2, Erzeugung a3) */
 import { describe, expect, it } from 'vitest';
 import { PSYCHE_KEYS } from '@ehm/schema';
-import { CONFIG, initialTraits, rollPsyche, traitScore } from '@ehm/core';
+import { CONFIG, initialTraits, rollPsyche, simulateMatch, traitScore } from '@ehm/core';
+import type { TeamInput } from '@ehm/core';
 import { LAB } from '@ehm/data';
 import { startWorld } from './fixtures.ts';
+import { world, input } from './helpers.ts';
 
 describe('Grundeigenschaften (P-12)', () => {
   it('Schalter aus: Mitte plus die bisherigen Werte des Weltaufbaus', () => {
@@ -54,5 +56,25 @@ describe('Grundeigenschaften (P-12)', () => {
     const nerv = { ...flat, composure: Math.round(100 - S + 3) };
     expect(traitScore(nerv, 'nervenbuendel')).toBeLessThan(S);
     expect(initialTraits(nerv, 25, { kind: 'player' }, []).some((x) => x.id === 'nervenbuendel')).toBe(false);
+  });
+
+  it('Psycho (a4b): mehr Strafen und Einschüchterung, nur mit eingeschalteten Werten', () => {
+    const [h, a] = [world.clubs[0].id, world.clubs[1].id];
+    const fmt = world.leagues[0].format;
+    const psychos = (t: TeamInput): TeamInput => ({ ...t, players: t.players.map((p) => ({ ...p, traits: [{ id: 'psycho' as const, strength: 90 }] })) });
+    const run = (seeds: number) => {
+      let pim = 0;
+      for (let s = 0; s < seeds; s++) {
+        const r = simulateMatch({ home: psychos(input(h)), away: input(a), seed: s, phase: 'regular', format: fmt });
+        pim += r.playerStats.filter((p) => p.team === 0).reduce((x, p) => x + (p.pim ?? 0), 0);
+      }
+      return { pim };
+    };
+    const off = run(12);
+    const undo = LAB.applyParams({ 'K08.PSYCHO_PEN': 2.5, 'K08.PSYCHO_MAJOR': 4, 'MOOD.PSYCHO_INTIMIDATE': 20 });
+    try {
+      const on = run(12);
+      expect(on.pim).toBeGreaterThan(off.pim * 1.5);
+    } finally { undo(); }
   });
 });

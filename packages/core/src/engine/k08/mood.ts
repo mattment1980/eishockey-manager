@@ -81,6 +81,11 @@ export function moodIce(g: Game, units: [SK[], SK[]]): void {
     let support = 0;
     for (const p of unit) if (p.lead) support++;
     for (const p of unit) p.gm = gameMorale(p.moralev, p.shift + MOOD.SHIFT_LEADER * (support - (p.lead ? 1 : 0)), s);
+    // P-12 Psycho des Gegners auf dem Eis schüchtert ein – je weniger Nervenstärke, desto mehr (0 bei 200, doppelt bei 0);
+    // stehen auf beiden Seiten Psychos, lässt sich keiner einschüchtern
+    const oppPsycho = units[1 - side].some((p) => p.traits.has('psycho')), ownPsycho = unit.some((p) => p.traits.has('psycho'));
+    g.psychoOn[side] = ownPsycho;
+    if (oppPsycho && !ownPsycho) for (const p of unit) p.gm -= MOOD.PSYCHO_INTIMIDATE * Math.max(0, Math.min(2, (200 - p.composure) / 100));
     tm.gGm = gameMorale(tm.gCond.morale, tm.gMoodShift, s);
     if (g.rec.keep) bigMoments(g, side, unit);
     if (support && !tm.leaderAnnounced && g.g[1 - side] > g.g[side]) {
