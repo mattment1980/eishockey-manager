@@ -27,11 +27,13 @@ export const HOOKS: Record<string, (ctx: EventCtx) => Outcome> = {
     // Aufbauend wirkt in der Krise, fordernd wenn das Team zu satt ist
     const fit = demanding ? (crisis ? -0.15 : avgMorale > 65 ? 0.2 : 0) : crisis ? 0.2 : avgMorale > 65 ? -0.1 : 0;
     const success = ctx.roll('besprechung') < 0.35 + mot * 0.025 + fit;
+    // P-12 Lautsprecher im Kader: verstärkt das Ergebnis der Ansprache in beide Richtungen
+    const loud = ctx.roster.some((p) => hasTrait(p, 'lautsprecher')) ? TRAIT_FX.lautsprecher.TALK : 1;
     if (success) return out(demanding ? 'Klare Worte, die angekommen sind – die Spieler wirken hellwach.' : 'Die Ansprache trifft den Nerv, die Köpfe gehen wieder hoch.', 'good', [
-      { kind: 'morale', target: 'team', amount: crisis ? 7 : 4, traits: { leader: 1.3, diva: demanding ? 0.3 : 1 } }, { kind: 'form', target: 'team', amount: demanding ? 4 : 2 },
+      { kind: 'morale', target: 'team', amount: (crisis ? 7 : 4) * loud, traits: { leader: 1.3, diva: demanding ? 0.3 : 1 } }, { kind: 'form', target: 'team', amount: demanding ? 4 : 2 },
     ]);
     return out(demanding ? 'Die Ansprache kam als Abrechnung an – in der Kabine brodelt es.' : 'Die Worte verpuffen, einige Spieler verdrehen die Augen.', 'bad', [
-      { kind: 'morale', target: 'team', amount: demanding ? -5 : -2, traits: { diva: 1.5, egoist: 1.5, stillerArbeiter: 0.5 } },
+      { kind: 'morale', target: 'team', amount: (demanding ? -5 : -2) * loud, traits: { diva: 1.5, egoist: 1.5, stillerArbeiter: 0.5 } },
     ]);
   },
   /** Sondertrikot: Verkaufserlös aus Fanstimmung und Fanbasis, Flop bei schlechter Stimmung */

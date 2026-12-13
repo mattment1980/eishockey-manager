@@ -155,4 +155,10 @@ export const TRAIT_FX = {
   motivator: { TALK: 4 },
   /** Tüftler (Kennung taktikfuchs): + SLOTS Plätze für Coaching-Regeln, + LEARN Taktik-Lerntempo (bisher im Code) */
   taktikfuchs: { SLOTS: 1, LEARN: 0.008 },
+  /** Seele der Mannschaft im Kader: Paare unter NEW_BELOW Chemie (neu zusammengestellt, Start 30) wachsen × CHEM (1–1,6). In a5: Treiber der Beziehungen um sich herum */
+  seeleDerMannschaft: { CHEM: 1.3, NEW_BELOW: 60 },
+  /** Einzelgänger: Chemie seiner Paare wächst × CHEM (0,5–1). In a7/12b: Kabinenstreit und -stimmung berühren ihn kaum */
+  einzelgaenger: { CHEM: 0.7 },
+  /** Lautsprecher im Kader: Moralwirkung der Mannschaftsbesprechung × TALK, in beide Richtungen (1–1,6). In 12b: Presse-Ansagen */
+  lautsprecher: { TALK: 1.3 },
 };

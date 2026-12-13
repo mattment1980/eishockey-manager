@@ -108,6 +108,15 @@ Jeder Schritt endet mit grünen Bereichstests und kurzer Rückmeldung an Matthia
 
 **Abnahme 12c:** Bildschirmfotos der neuen Ansichten an Matthias; `pnpm check:full` vor dem Merge (mit `--save` erst nach Freigabe).
 
+## 4a Vorgaben aus a4b für spätere Schritte (Matthias 13.12.2026)
+
+Wirkungen der Züge, die erst mit späteren Schritten gebaut werden (Einzelheiten `docs/p12-zugkatalog.md`):
+
+- **a5 Beziehungen:** Intrigant belastet laufend die Beziehungen anderer (besonders zum Trainer); Seele der Mannschaft stärkt die Beziehungen um sich herum; Mentor ↔ junger Spieler; Förderer ↔ junger Spieler; Spielerversteher stärkt Spieler ↔ Trainer.
+- **a7 Moral:** Einzelgänger wird von Kabinenstimmung und Streit kaum berührt; Heimweh-Ruhewert (heute in der alten Formel) geht in die persönliche Mitte über; die Reaktionen in `updateAfterGames` (Diva, Teamplayer, Perfektionist, Kabinenclown, Spielerversteher) werden durch Grundeigenschaften ersetzt; Kabinenclown: negative Stöße klingen schneller ab.
+- **12b Anlässe:** Psycho – ständig Skandale (Kabine, Presse, Nachtleben, Verband); Medienliebling – Kehrseite: lange auf der Tribüne → Presse, Unruhe; Intrigant – stille Anlässe (Grüppchen, Gerüchte); Lautsprecher – Presse-Ansagen; Seele – Teamabende, Geburtstage; Diva – öffentliche Kritik, Interviews. Verbandssperre nach großen Strafen: I-51.
+- **Engine-Werte** (Psycho, Eiskalt, Provokateur, Opferbereit, Freigeist, Diva-Rampenlicht, Disziplinfanatiker als Co) stehen neutral; Zielwerte im Kommentar und Labor-Katalog, eingeschaltet in der Kalibrierung.
+
 ## 5 Architektur-Hinweise
 
 - **Die Klippe:** Die Moral wird heute in `lineup/` aktualisiert, die Führungslage braucht aber Werte aus höheren Bereichen (`lead`, `finance`, `board`, Fans). Import nach oben ist verboten. Lösung nicht improvisieren, sondern Matthias vorlegen. Naheliegend: die tägliche bzw. spielweise Aktualisierung von Moral, Beziehungen und Lagebild in einen Bereich oberhalb von `board` legen (z. B. `club/`) und die reinen Rechenregeln unten lassen; oder die Führungslage oben berechnen und als Eingabe nach unten reichen.

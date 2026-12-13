@@ -198,6 +198,7 @@ export function updateAfterGames(world: World, games: { fixture: Fixture; result
         morale.set(p.id, Math.max(5, Math.min(100, m + (60 + lockerMorale(club) - homesick - m) * drift)));
       }
       // Chemie: gemeinsame Einheiten wachsen
+      const soulHere = roster.some((p) => hasTrait(p, 'seeleDerMannschaft'));
       for (const unit of [...plan.forwardLines, ...plan.defensePairs]) {
         for (let i = 0; i < unit.length; i++) for (let j = i + 1; j < unit.length; j++) {
           const k = pairKey(unit[i], unit[j]);
@@ -207,7 +208,10 @@ export function updateAfterGames(world: World, games: { fixture: Fixture; result
           const c0 = chem[k] ?? CHEM_START;
           // P-12 Musterschüler: seine Paare spielen sich schneller ein
           const pupil = p1 && p2 && (hasTrait(p1, 'musterschueler') || hasTrait(p2, 'musterschueler')) ? TRAIT_FX.musterschueler.CHEM : 1;
-          chem[k] = Math.min(100, c0 + Math.max(0, CHEM.TARGET - c0) * CHEM.GROWTH * pupil + bonus);
+          // P-12 Seele der Mannschaft im Kader: neue Paare finden schneller zueinander; Einzelgänger spielen sich langsamer ein
+          const soul = soulHere && c0 < TRAIT_FX.seeleDerMannschaft.NEW_BELOW ? TRAIT_FX.seeleDerMannschaft.CHEM : 1;
+          const loner = p1 && p2 && (hasTrait(p1, 'einzelgaenger') || hasTrait(p2, 'einzelgaenger')) ? TRAIT_FX.einzelgaenger.CHEM : 1;
+          chem[k] = Math.min(100, c0 + Math.max(0, CHEM.TARGET - c0) * CHEM.GROWTH * pupil * soul * loner + bonus);
         }
       }
     }
