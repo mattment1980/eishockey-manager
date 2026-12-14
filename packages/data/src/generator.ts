@@ -400,7 +400,7 @@ export class WorldGenerator {
     const traits: Trait[] = !medicalRole && this.rng.chance(0.5) ? [{ id: this.rng.pick(STAFF_TRAITS), strength: Math.round(this.rng.float(55, 95)) }] : [];
     const coach = role === 'headCoach' || role === 'assistantCoach';
     const ratings = {
-      tactics: rt(coach), motivation: rt(coach || role === 'athleticsCoach'), discipline: rt(coach || role === 'equipmentManager'),
+      tactics: rt(coach), motivation: rt(coach || role === 'athleticsCoach' || role === 'psychologist'), discipline: rt(coach || role === 'equipmentManager'),
       development: rt(coach || role === 'goalieCoach' || role === 'youthCoach' || role === 'athleticsCoach'),
       scouting: rt(role === 'scout' || role === 'sportsDirector'), medical: rt(medicalRole), business: rt(role === 'manager' || role === 'sponsorManager'),
     };
