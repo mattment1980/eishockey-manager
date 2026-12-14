@@ -1,8 +1,8 @@
 # Backlog – Übersicht
 
-> **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-13). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
+> **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-14). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-26, K-20, I-53, B-22, A-52, O-52, T-13.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-26, K-20, I-54, B-22, A-52, O-52, T-13.
 
 ## Releases
 
@@ -131,6 +131,12 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 
 ## Ideen (noch keinem Konzept zugeordnet)
 
+### Prio B
+
+| Kennung | Titel | Prio | Größe | Status | Nächster Schritt | Wer | Blockiert | alt |
+|---|---|---|---|---|---|---|---|---|
+| I-53 | KI-Trainer wägt in der Aufstellung „heute gegen morgen“: Moralfolgen (Bankfrust, Eiszeit-Erwartung, Ruhe) als künftige Stärke einbeziehen, Gewichtung nach Charakter des Trainers (ehrgeizig/dominant spielt auf heute, verträglich auf morgen), Psychologe zeigt Kipppunkte | B? | M | neu | nach T-12 (Engine-Vollprüfung) konzipieren | Matthias | T-12 |  |
+
 ### Prio C
 
 | Kennung | Titel | Prio | Größe | Status | Nächster Schritt | Wer | Blockiert | alt |
@@ -164,6 +170,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 | I-43 | Playoff-Prämien mit der Kabine verhandeln: Prämie je Runde (erste Runde, Viertelfinale …) für die ganze Mannschaft; ohne Einigung Moralverlust in den Playoffs; Erwartung nach Teamstärke (Außenseiter feiert schon die erste Runde, Favorit sieht es als Pflicht und will Geld) – schöpft Playoff-Einnahmen der Spitzenvereine dort ab, wo sie entstehen; Manager wie KI | B? | M | neu | Konzept fertig in P-12 (docs/ruhe-im-verein.md, Matthias 12.12.2026); Bau mit P-12 · bisher: mit K-01 und A-28 (Moral stärker verankern) konzipieren; setzt voraus, dass Moral im Spiel spürbar wirkt | Matthias |  |  |
 | I-46 | Taktische Optionen rund um die Müdigkeit im Spiel (Tank je Spieler, P-22): bei niedriger Fitness das Spiel langsam machen; Spiel verzögern (mit Risiko einer Strafe); Auszeit als Erholung für die Reihe auf dem Eis; höherer Verbrauch durch hohes Tempo und aggressives Forechecking | B? | M? | neu | mit K-03 konzipieren, sobald der Tank aus P-22 steht (Verbrauch auf dem Eis, Erholung auf der Bank); Gegengewicht zu den dominanten Taktiken aus O-43 prüfen | Matthias | P-22 |  |
 | I-51 | Sperre durch den Verband nach großen Strafen (5 Minuten, Matchstrafe): Spieler fehlt 1–3 Spiele, häufiger bei Psycho und Hitzkopf; vorhandenes Feld Player.suspended nutzen (heute nur über Events gesetzt) | B? | S | neu | Idee Matthias 13.12.2026 (a4b Psycho, Variante 1 „geil“, aber erst später); mit 12b (Anlässe, Skandale) oder danach einplanen | Matthias |  |  |
+| I-53 | KI-Trainer wägt in der Aufstellung „heute gegen morgen“: Moralfolgen (Bankfrust, Eiszeit-Erwartung, Ruhe) als künftige Stärke einbeziehen, Gewichtung nach Charakter des Trainers (ehrgeizig/dominant spielt auf heute, verträglich auf morgen), Psychologe zeigt Kipppunkte | B? | M | neu | nach T-12 (Engine-Vollprüfung) konzipieren | Matthias | T-12 |  |
 | A-03 | Stadtbilder für die 26 Oberliga-Städte (bis dahin Typ-Bilder) | C | S | neu | zurückgestellt (Matthias 06.12.2026), aus P-05 genommen; Einbau, sobald Bilder da | Claude | Matthias | G-07 |
 | A-05 | Sound-Paket 2 | C | S | neu | Sounds erzeugen (zurückgestellt; Liste und Prompts erst auf Zuruf); Einbau über sound.ts | Matthias | Matthias | G-03 |
 | I-33 | Sound bei Momentum-Phasen und Auszeiten im Live-Spiel (Rest von I-31) | C? | S | neu | Sounds auswählen (Projekt sound-liste.md), dann in web/sound.ts anbinden | Matthias |  |  |
