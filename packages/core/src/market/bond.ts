@@ -92,7 +92,8 @@ export function updateBonds(world: World, games: { fixture: Fixture; result: Mat
       return { ...p, fanFavorite: false, bond: { clubId, since: joinDate(world, p, clubId), value: BOND.START + (p.youthClub === clubId ? BOND.HOME : 0) } };
     }
     const tempo = Math.max(0.3, 1 + hi(p.psyche.agreeableness) - hi(p.psyche.ego));
-    const value = p.bond.value + (bondTarget(world, p, clubId) - p.bond.value) * BOND.RATE * tempo;
+    const target = bondTarget(world, p, clubId);
+    const value = p.bond.value + (target - p.bond.value) * BOND.RATE * tempo * (target < p.bond.value ? BOND.FALL : 1);
     return { ...p, bond: { ...p.bond, value: Math.round(value * 10) / 10 } };
   });
   return { ...world, players };

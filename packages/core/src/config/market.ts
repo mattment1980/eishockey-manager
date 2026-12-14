@@ -321,6 +321,8 @@ export const BOND = {
   FAN_FAVORITE: 10,
   /** Tempo je Spiel des Vereins (≈ 0,02: nach einer Saison rund zwei Drittel des Weges) */
   RATE: 0.02,
+  /** K-2c (Matthias 14.12.2026): fällt die Bindung (Ziel unter Wert), × FALL – Vertrauen wächst langsam und zerbricht schnell. Spanne 1–4 */
+  FALL: 2,
   /** P-12 b3a Wechselwunsch (Matthias 13.12.2026): Bindung unter WISH = will weg (abgeleitet, kein Speicherwert). Spanne 10–35 */
   WISH: 20,
   /** P-12 b6 Treue im Angebot (Matthias 14.12.2026): (Bindung − UTIL_ZERO) × UTIL_PER beim eigenen Verein; ersetzt Grundtreue, Moral und Eigengewächs-Rabatt.
