@@ -16,13 +16,22 @@ Zustände: Bully → Aufbau → neutrale Zone (Einstieg oder Einwurf) → Angrif
 Ein Duell: `r = K·(Angreifer − Verteidiger + Eigenschaften)/20 + Zufall − Risiko + Tagesform + Druck + Chemie` mit eigenen Aufgaben je Wert (Checks, Stockarbeit, Spielverständnis …). Ausgang in vier Stufen: klar gewonnen (≥ `T_BIG`), gewonnen (≥ 0), verloren, klar verloren (< `T_CLEAR`, Konter).
 
 **Im Spiel ergänzt** (nicht im Prototyp):
-- **Schichten** (`SHIFT_F` 45 s, `SHIFT_D` 50 s): eine Reihe bleibt eine Schicht auf dem Eis statt je Spielzug neu gewürfelt zu werden – für die Eisfläche nötig; gelten immer (Schalter `SHIFTS` entfallen, T-12 B12).
-- **Verlängerung nach Ligaformat** (T-12 B7): Hauptrunde `regularOvertime` (heute 5 Minuten 3 gegen 3, danach Penaltyschießen), Playoffs `playoffOvertime` (20-Minuten-Drittel 5 gegen 5 bis zum Tor, höchstens `OT_PERIODS_MAX` 12). Höchstens 3 Feldspieler = 3 gegen 3, sonst volle Besetzung; ohne Penaltyschießen weitere Abschnitte bis zum Tor. Gegenprobe auf den Prototyp-Kadern: Kennzahlen innerhalb der Streuung (siehe unten).
+- **Schichten** (`SHIFT_F` 45 s, `SHIFT_D` 50 s): eine Reihe bleibt eine Schicht auf dem Eis statt je Spielzug neu gewürfelt zu werden – für die Eisfläche nötig; gelten immer (Schalter `SHIFTS` entfallen, T-12 B12). Gegenprobe auf den Prototyp-Kadern: Kennzahlen innerhalb der Streuung (siehe unten).
+- **Verlängerung nach Ligaformat** (T-12 B7): Hauptrunde `regularOvertime` (heute 5 Minuten 3 gegen 3, danach Penaltyschießen), Playoffs `playoffOvertime` (20-Minuten-Drittel 5 gegen 5 bis zum Tor, höchstens `OT_PERIODS_MAX` 12). Höchstens 3 Feldspieler = 3 gegen 3, sonst volle Besetzung; ohne Penaltyschießen weitere Abschnitte bis zum Tor.
 - **Matchups aus dem Matchplan** (Heim `MU_HOME` 0,8, Gast `MU_AWAY` 0,35), **Taktik je Sturmreihe** (`Matchplan.lineTactics`, optional; ohne Eintrag gilt die Mannschaftstaktik).
 - **Coaching-Regeln** wie bisher (Bedingungen, Aktionen, Regelplätze, schnelle/langsame Reaktion) und der **automatische Torhüterwechsel** nach vielen Gegentoren (M-02).
 - **Zustand und fremde Position** wirken als Faktor auf die 15 Spielwerte (`stateFactor`, `positionFit`; siehe „Zustand im Spiel“).
 - **Penaltyschießen:** erst die Schützen aus dem Matchplan, dann die übrigen nach Stärke.
 - **Leader-Ansage** im Ticker, wenn ein Leader oder der Kapitän bei Rückstand die Reihe stützt (Spielmoral, `mood.ts`).
+
+## Schuss und Regeln mit P-26 (Schalter `P26.ON`, Entscheidungen `docs/p26-entscheidungen.md`)
+
+- **Schuss:** Block → vorbei → Torhüter-Duell. Torchance = Grundwert + Gefahr × exp(`K_G` × (Schütze − Torhüter)/20) × eigene Aufgaben × **Bedrängnis**. Bedrängnis (B21): exp(−`PRESS.K` × (Deckender − Schütze)/20); der Deckende ist der Gegenspieler nach `K08_COVER`, er bringt Stellungsspiel/Stockarbeit/Antizipation (`PRESS.DEF_W`), der Schütze hält mit Scheibenführung/Wendigkeit dagegen (`PRESS.ATT_W`). Damit senkt die Abwehr nicht nur die Zahl der Schüsse, sondern auch deren Trefferquote.
+- **Eigene Aufgaben** (Schusskraft, Nervenstärke, Wendigkeit am Blocker, Blocken) in Exponentialform exp(k × (Wert − `ATTR_REF`)/100), ohne Untergrenze (B18). Kein Deckel der Torchance mehr (`XG_MAX` griff bei 0,002 % der Schüsse).
+- **Torniveau und Stärkekurve:** `P26.THR` und `P26.K_G` statt `K08.THR`/`K08.K_G` (beim Abbau des Schalters übernehmen; heikel, B15).
+- **Leeres Tor** (B1, B6): Ein Schuss aufs Tor bei gezogenem Torhüter ist ein Tor (vorbei und geblockt bleiben möglich); ein Tor ins leere Tor aus Aufbau oder Konter zählt als Schuss aufs Tor. Paraden + Gegentore = gegnerische Schüsse aufs Tor − Tore ins leere Tor.
+- **Sirene** (B5): Die Zeit einer Szene endet an jedem Drittelende und am Ende der Verlängerung; danach zählen kein Schuss, kein Tor, keine Strafe. Das nächste Drittel beginnt mit einem Bully an der Mittellinie.
+- **Trainer** (B3): Disziplin des Cheftrainers × exp(−`COACH_DISC_K` × (Disziplin − `COACH_DISC_REF`)/100) auf die Strafwahrscheinlichkeit; Disziplinfanatiker als Co-Trainer wirkt mit `DISZ_ASSIST` (nur, wenn der Cheftrainer keiner ist); Matchup-Geschick des Trainerteams erhöht die Chance auf das gewünschte Matchup.
 
 ## Zustand im Spiel (P-22, online 13.12.2026)
 
