@@ -9,4 +9,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
 | Claude-Chat P-12 | Spiellogik | P-12 | 12b b5 Gegenmittel (Konzept, dann Bau) | `p12-ruhe-im-verein` | 14.12.2026 06:35 |
-| Claude-Chat T-12 (Prüf-Chat) | Test | T-12 | Engine-Vollprüfung Phase 2 (Stellschrauben Spielmechanik): Herleitung und Rechenplan | `engine-vollpruefung` (nur Labor) | 13.12.2026 17:00 |
+| Claude-Chat T-12 (Prüf-Chat) | Test | T-12 | Engine-Vollprüfung Phase 3 (Spieler- und Mannschaftswerte): Rechenplan | `engine-vollpruefung` (nur Labor) | 14.12.2026 06:50 |
