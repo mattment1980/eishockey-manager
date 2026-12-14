@@ -7,6 +7,7 @@ import { finishVenueBuilds } from '../arena/index.ts';
 import { siteDay } from '../arena/index.ts';
 import { agentDay, aiCoachChanges, aiReleaseTroublemakers } from '../club/index.ts';
 import { calmOf, outsidePressures } from '../team/index.ts';
+import { boardAfterGames } from '../board/index.ts';
 import { fireTrigger, gameTriggers } from './lageEvents.ts';
 import { playYouthRounds, finishYouthSeason } from '../academy/index.ts';
 import { youthPoachTick } from '../academy/index.ts';
@@ -381,6 +382,7 @@ export function finishDay(world: World, preplayed: Record<string, MatchResult> =
       for (const f of played) for (const id of [f.home, f.away]) { const plan = clubOf(w, id)?.matchplan; if (plan) strength.set(id, teamStrength(plan, pById)); }
     }
     w = updateRelations(w, games, strength);
+    w = boardAfterGames(w, played); // P-12 K-3: Vorstand spürt Pleitenserien (nur mit Schalter)
     // P-12 b3b Nr. 11: neue beste Freunde (einmal je Paar, im Verein des ersten)
     if (bestBefore) for (const p of w.players) if (p.bestFriend && bestBefore.get(p.id) !== p.bestFriend && p.id < p.bestFriend) {
       const club = playClubId(p), friend = w.players.find((x) => x.id === p.bestFriend);

@@ -58,7 +58,7 @@ export {
   tacticValueLabel, teamClimate, teamFamiliarity, teamStrength, dayStrength, unitChemistry, updateAfterGames, youngOption,
 } from './lineup/index.ts';
 export {
-  CALM_LABEL, cabinCamps, cabinHubs, cabinMap, type CabinMap, cabinMood, cabinPairs, calmOf, calmTrend, relationLabel, relationsSeen, hasTrait, troublemakers, leadershipMood, moraleMiddle, pairKey, psychFit, psycheRelation, relationOf, summerRelations, updateRelations,
+  CALM_LABEL, cabinCamps, cabinHubs, cabinMap, type CabinMap, cabinMood, cabinPairs, calmOf, calmTrend, relationLabel, relationsSeen, hasTrait, troublemakers, leadershipMood, moraleMiddle, pairKey, psychFit, psycheRelation, relationOf, streakWear, summerRelations, updateRelations,
   rollEnvironment, seesRelation,
 } from './team/index.ts';
 export { drainFactor, gameMorale, scoreEffect, simulateMatch, tankStep, traitShift } from './engine/index.ts';
@@ -116,7 +116,7 @@ export {
   liquidityForecast, nextSeasonOutlook, payrollOf, restructureTargetPlanned, seasonCalc, seasonEndDebt, setSeasonPlan,
 } from './finance/index.ts';
 export {
-  GOALS, GOAL_TEXT, applyBoardMeeting, applySeasonReviews, boardDefaults, boardPackages, checkDropOut, checkUltimatum,
+  GOALS, GOAL_TEXT, applyBoardMeeting, applySeasonReviews, boardAfterGames, boardDefaults, boardPackages, checkDropOut, checkUltimatum,
   choosePackage, lastChance, negotiateBoard, openBoardMeeting, seasonReview,
 } from './board/index.ts';
 export {

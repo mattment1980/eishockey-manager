@@ -1,7 +1,7 @@
 /** P-12 Charakter: Grundeigenschaften (Schema a2, Erzeugung a3) */
 import { describe, expect, it } from 'vitest';
 import { PSYCHE_KEYS } from '@ehm/schema';
-import { CONFIG, archiveSeason, HOOKS, COMMANDS, cabinPairs, applyEffects, psychFit, planAiTermine, psychAdvice, mondayOf, teamFundLeft, staffSalary, aiCoachChanges, coachSkill, compOf, aiReleaseTroublemakers, troublemakers, pairKey, calmTrend, eventCtx, isHuman, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore, regularTable, updateRelations, summerRelations } from '@ehm/core';
+import { CONFIG, archiveSeason, HOOKS, COMMANDS, cabinPairs, applyEffects, psychFit, planAiTermine, psychAdvice, mondayOf, teamFundLeft, staffSalary, aiCoachChanges, coachSkill, compOf, aiReleaseTroublemakers, troublemakers, pairKey, calmTrend, eventCtx, isHuman, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore, regularTable, updateRelations, summerRelations, boardAfterGames, streakWear } from '@ehm/core';
 import type { TeamInput } from '@ehm/core';
 import { LAB } from '@ehm/data';
 import { aiSeason, startWorld } from './fixtures.ts';
@@ -261,6 +261,25 @@ describe('Grundeigenschaften (P-12)', () => {
       if (calm < 0 && plain > 0 && plain < 100) { expect(loyal).toBeGreaterThan(plain); expect(career).toBeLessThanOrEqual(plain); }
       if (calm >= 0) { expect(loyal).toBeCloseTo(plain, 9); expect(career).toBeCloseTo(plain, 9); }
     }
+  });
+
+  it('Vorstand spürt Pleitenserien (K-3): ab der dritten Pleite in Folge, je länger desto mehr', () => {
+    let w = startWorld(2026, { singleLeague: true });
+    let checked = 0;
+    for (let d = 0; d < 40 && checked < 3; d++) {
+      w = playDay(w).world;
+      const last = compOf(w, w.clubs[0].id)!.fixtures.filter((f) => f.result && f.date === w.date);
+      for (const f of last) for (const id of [f.home, f.away]) {
+        const n = eventCtx(w, id, w.date).losingStreak;
+        const before = w.clubs.find((c) => c.id === id)!.boardConfidence;
+        const now = boardAfterGames(w, [f]).clubs.find((c) => c.id === id)!.boardConfidence;
+        if (n < CONFIG.REL.LOSS_STREAK) expect(now).toBe(before);
+        else { expect(before - now).toBeCloseTo(Math.min(before, CONFIG.BOARD_STREAK.TRUST * streakWear(n)), 1); checked++; }
+      }
+    }
+    expect(checked).toBeGreaterThan(0);
+    expect(streakWear(2)).toBe(1);
+    expect(streakWear(10)).toBeGreaterThan(streakWear(5));
   });
 
   it('Kabinenstimmung (b1): leicht positiv, eine tiefe Feindschaft drückt mehr als ihr Anteil, Warnung nur wenn der Trainer sie sieht', () => {
