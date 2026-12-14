@@ -5,7 +5,7 @@
  */
 import type { TraitId } from '@ehm/schema';
 import type { EventCtx, Outcome, Effect } from './events.ts';
-import { hasTrait, relationOf, expectedIce } from '../lineup/index.ts';
+import { hasTrait, relationOf, expectedIce } from '../team/index.ts';
 import { EVENT_TRAITS, EVT } from '../config/events.ts';
 import { MORALE } from '../config/chemistry.ts';
 import { toDisplay } from '../base/index.ts';

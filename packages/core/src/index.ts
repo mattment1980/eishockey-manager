@@ -18,7 +18,7 @@ export {
   positionFit, probe, profileGoalie, profileSkater, revenueOf, riskLabel, roomLevel, rosterCount, rosterOf, rulesOf,
   rulesOfFor, rulesOfLeague, seasonAge, seasonLabel, seasonOfDate, seasonRunning, setComp, setSummer, slotFit, slotRating,
   squadOf, staffOfClub, stance, readiness, stateFactor, coachGrid, estimatedRating, conditionFlags, goalieShift, subLabel, summerClubs, summerOf, talentStars, terminCostsUnit, threeLinesCost, toDisplay,
-  toDisplay1, trainingDays, unitsDropped, updateClub, updatePlayer, weekDays, youngClass,
+  toDisplay1, trainingDays, unitsDropped, updateClub, updatePlayer, weekDays, youngClass, hasPatron,
 } from './base/index.ts';
 export {
   type FormCode, type TeamSeasonStats, fixturesOfDay, lastResults, nextFixtureOf, phasedByLevel, postseasonOver,
@@ -53,11 +53,14 @@ export {
 } from './academy/index.ts';
 export {
   D_SLOTS, F_SLOTS, RULE_TEMPLATES, TACTIC_KEY_LABEL, applyShortage, autoMatchplan, bestStrength, captainOf, chooseCaptain,
-  climateIssues, coachingCapacity, describeAction, describeCondition, familiarityLabel, familiarityValue, hasTrait,
-  isFillTemp, isTemp, lineupOptions, pairKey, planCheck, pruneChemistry, psycheRelation, relationOf, ruleStrength, seesRelation, cabinMood, cabinPairs, psychFit, moraleMiddle, sanitizePlan,
-  seedChemistry, seedFamiliarity, slotsOption, tacticValueLabel, teamClimate, teamFamiliarity, teamStrength, dayStrength, unitChemistry,
-  updateAfterGames, youngOption,
+  climateIssues, coachingCapacity, describeAction, describeCondition, familiarityLabel, familiarityValue, isFillTemp, isTemp,
+  lineupOptions, planCheck, pruneChemistry, ruleStrength, sanitizePlan, seedChemistry, seedFamiliarity, slotsOption,
+  tacticValueLabel, teamClimate, teamFamiliarity, teamStrength, dayStrength, unitChemistry, updateAfterGames, youngOption,
 } from './lineup/index.ts';
+export {
+  cabinMood, cabinPairs, calmOf, hasTrait, leadershipMood, moraleMiddle, pairKey, psychFit, psycheRelation, relationOf,
+  rollEnvironment, seesRelation,
+} from './team/index.ts';
 export { drainFactor, gameMorale, scoreEffect, simulateMatch, tankStep, traitShift } from './engine/index.ts';
 export {
   type Cond, type EventCategory, HOOKS, MOOD_LABEL, type OutcomeSpec, type Pick, RANDOM_EVENTS, SPONSOR_LABEL, TERMINE, terminActive,
@@ -103,10 +106,7 @@ export {
   venueUpkeep,
 } from './arena/index.ts';
 export {
-  type BackerAction, GUIDE_LABEL, LEAD_FEED_EVENTS, TASK_LABEL, askBacker, backerOptions, contractYears, corpTrustCost,
-  creditLineOf, deriveGuide, finalGoals, groupRoom, hasPatron, horizonValue, initialClaims, leadLog, leadReview,
-  newcomerLead, patronLimits, patronMoodLabel, patronWealth, patronWealthLabel, payFactor, requestRoom, squadTarget,
-  structuralRisk, taskMet, trustResetMonth,
+  type BackerAction, GUIDE_LABEL, LEAD_FEED_EVENTS, TASK_LABEL, askBacker, backerOptions, contractYears, corpTrustCost, creditLineOf, deriveGuide, finalGoals, groupRoom, horizonValue, initialClaims, leadLog, leadReview, newcomerLead, patronLimits, patronMoodLabel, patronWealth, patronWealthLabel, payFactor, requestRoom, squadTarget, structuralRisk, taskMet, trustResetMonth,
 } from './lead/index.ts';
 export {
   ASSUMPTION_LABEL, DEFAULT_ASSUMPTIONS, GOAL_LABEL, type PlanAssumptions, arenaPerGame, budgetOverview, creditLine,
@@ -139,13 +139,7 @@ export {
   threeStars, winningGoalScorer, withTempPlayers, youthRubric,
 } from './media/index.ts';
 export {
-  type GemTier, activeSearches, addAgentCall, addSearch, agentDay, aiAcademy, aiBusinessChoice, aiInvest, aiRestructure,
-  aiVenueSummer, aiVenueWishes, answerAgent, askWaiver, calcSpread, checkContractPromises, directorReports, directorWeek,
-  emergencyRelease, forcedReleaseFee, investAdviceAll, leagueMean, markReportsSeen, marketAdvance, marketDay,
-  marketTrendWords, matchesSearch, monthsLeft, moveSearch, offerTermination, openAgentCalls, openReports,
-  openRestructuring, payrollFor, perceivedDemand, releaseFee, releasePlayer, relegationDanger, relegationRelease,
-  removeSearch, reserveOf, restructureFailures, restructureStatus, rollEnvironment, calmOf, leadershipMood, scoutingRound, seasonPriceStep, stageOf, standardTerms,
-  summerSwapRelease, terminationCandidates, terminationChance, tryoutFee, tryoutsEnding, uncoveredNeeds,
+  type GemTier, activeSearches, addAgentCall, addSearch, agentDay, aiAcademy, aiBusinessChoice, aiInvest, aiRestructure, aiVenueSummer, aiVenueWishes, answerAgent, askWaiver, calcSpread, checkContractPromises, directorReports, directorWeek, emergencyRelease, forcedReleaseFee, investAdviceAll, leagueMean, markReportsSeen, marketAdvance, marketDay, marketTrendWords, matchesSearch, monthsLeft, moveSearch, offerTermination, openAgentCalls, openReports, openRestructuring, payrollFor, perceivedDemand, releaseFee, releasePlayer, relegationDanger, relegationRelease, removeSearch, reserveOf, restructureFailures, restructureStatus, scoutingRound, seasonPriceStep, stageOf, standardTerms, summerSwapRelease, terminationCandidates, terminationChance, tryoutFee, tryoutsEnding, uncoveredNeeds,
 } from './club/index.ts';
 export {
   type BusinessPatch, COMMANDS, COMMAND_NAMES, type CommandArgs, type CommandName, type MatchPlayer, NOT_YOURS,

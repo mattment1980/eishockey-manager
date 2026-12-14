@@ -3,9 +3,8 @@
  */
 import type { Club, ClubProfile, World } from '@ehm/schema';
 import { CALM } from '../config/calm.ts';
-import { clamp, clubOf, hash01 } from '../base/index.ts';
-import { cabinMood } from '../lineup/index.ts';
-import { hasPatron } from '../lead/index.ts';
+import { clamp, clubOf, hash01, hasPatron } from '../base/index.ts';
+import { cabinMood } from './cabin.ts';
 
 /** Umfeldfaktor eines Vereins: Wert des Vereinstyps plus fester Zufall aus der Kennung (zieht keine Zufallszahl, Weltaufbau bleibt gleich) */
 export function rollEnvironment(profile: ClubProfile, clubId: string): number {

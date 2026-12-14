@@ -11,8 +11,9 @@ import { LAGE } from '../config/events.ts';
 import { addDays, boardCharacter, clubOf, daysBetween, fixturesOfClub, isHuman, mondayOf, squadOf, staffOfClub, updateClub, type MatchResult } from '../base/index.ts';
 import { wantsOut } from '../market/index.ts';
 import type { Trigger } from '../effects/index.ts';
-import { cabinMood, hasTrait, seesRelation } from '../lineup/index.ts';
-import { leadershipMood, releasePlayer } from '../club/index.ts';
+import { cabinMood, hasTrait, seesRelation } from '../team/index.ts';
+import { releasePlayer } from '../club/index.ts';
+import { leadershipMood } from '../team/index.ts';
 import {
   type EventCtx, type Outcome, type RandomDef, RANDOM_EVENTS, applyEffects, eventCtx, logEvent, winStreak,
 } from '../effects/index.ts';

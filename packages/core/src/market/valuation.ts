@@ -13,7 +13,8 @@ import { PERK_COST, group, isImportDE, roleIdx } from '../base/index.ts';
 import { CAP_WISH, SALARY, ROLE_SHARE, ROLE_SLOTS, UTILITY, HOMEGROWN_DISCOUNT, SALARY_MARKET, PREFS, PERK_VALUE, OUTLOOK } from '../config/market.ts';
 import { FINE } from '../config/lead.ts';
 import { abroadPrice, askingOf, familyOf, priceAt } from './segments.ts';
-import { bestStrength, hasTrait } from '../lineup/index.ts';
+import { bestStrength } from '../lineup/index.ts';
+import { hasTrait } from '../team/index.ts';
 import { MARKET_TRAITS, BOND } from '../config/market.ts';
 
 /** Gehaltsvorstellung (Jahresgehalt) */

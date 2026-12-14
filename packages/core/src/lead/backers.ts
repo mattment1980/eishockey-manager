@@ -16,7 +16,7 @@ import { BACKER } from '../config/economy.ts';
 import { fansOf } from '../marketing/index.ts';
 import { fmtK } from '../base/index.ts';
 import { leagueOfClub } from '../base/index.ts';
-import { isHuman } from '../base/index.ts';
+import { hasPatron, isHuman } from '../base/index.ts';
 import { addNews, myNews } from '../base/index.ts';
 import { clamp } from '../base/index.ts';
 import { updateClub, clubOf } from '../base/index.ts';
@@ -33,7 +33,6 @@ function bookSubsidy(club: Club, month: string, amount: number, sub: string): Cl
 }
 
 /** Hat der Verein (noch) einen Mäzen? */
-export const hasPatron = (club: Club) => club.profile === 'patron' && !club.backer.gone;
 
 export type Wealth = keyof typeof BACKER.WEALTH;
 

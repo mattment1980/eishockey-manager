@@ -8,3 +8,6 @@ export const humanClub = (world: World): Club | undefined => world.clubs.find(is
 
 /** IDs aller menschlich geführten Vereine */
 export const humanClubIds = (world: World): Set<string> => new Set(world.clubs.filter(isHuman).map((c) => c.id));
+
+/** Mäzen-Verein mit (noch) vorhandenem Mäzen */
+export const hasPatron = (club: Club): boolean => club.profile === 'patron' && !club.backer.gone;

@@ -3,7 +3,8 @@ import type { World, Club, Player, TraitId, EventLog, PsycheKey } from '@ehm/sch
 import { fixturesOfClub } from '../base/index.ts';
 import { bookExpense, moneyScale, type LedgerCategory } from '../base/index.ts';
 import { addDays, daysBetween, hash01 } from '../base/index.ts';
-import { pairKey, CHEM_START, hasTrait, cabinPairs, cabinCamps, type CabinPair } from '../lineup/index.ts';
+import { CHEM_START } from '../lineup/index.ts';
+import { pairKey, hasTrait, cabinPairs, cabinCamps, type CabinPair } from '../team/index.ts';
 import { mondayOf, gamesInWeek } from '../base/index.ts';
 import { clamp } from '../base/index.ts';
 import { addNews, myNews } from '../base/index.ts';

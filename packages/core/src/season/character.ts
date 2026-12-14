@@ -6,7 +6,7 @@ import type { Player, Psyche, Staff, World } from '@ehm/schema';
 import { PSYCHE, PSYCHE_SHIFT as S } from '../config/psyche.ts';
 import { ageOn, clamp, daysBetween, hash01, p12On, playClubId, staffOfClub, toDisplay } from '../base/index.ts';
 import { deriveTraits, newImport } from '../people/index.ts';
-import { hasTrait } from '../lineup/index.ts';
+import { hasTrait } from '../team/index.ts';
 import { yearsAtClub } from '../market/index.ts';
 import { FAN_FAV } from '../config/market.ts';
 

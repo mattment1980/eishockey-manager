@@ -1,7 +1,7 @@
 /**
  * Regeln für den Aufbau von packages/core (P-10 Block C, Architekturtest). Hilfsdatei für tests/architektur.test.ts.
  *
- * core/src besteht aus 20 Bereichen (oberster Ordner), dazu config/, content/ und index.ts. Ein Bereich importiert nur aus
+ * core/src besteht aus 21 Bereichen (oberster Ordner), dazu config/, content/ und index.ts. Ein Bereich importiert nur aus
  * Bereichen, die in BEREICHE weiter vorn stehen, und das nur über deren index.ts. Geprüft wird auf Ursprungsebene: jeder
  * importierte Name wird bis zu seiner Deklaration verfolgt (der TypeScript-Checker), Typ-Importe zählen mit.
  *
@@ -13,7 +13,7 @@ import path from 'node:path';
 
 /** Reihenfolge unten → oben. Import nur nach vorn (tiefer); keine Ausnahmen. */
 export const BEREICHE = [
-  'base', 'competition', 'people', 'business', 'academy', 'lineup', 'engine', 'effects', 'training', 'market',
+  'base', 'competition', 'people', 'business', 'academy', 'team', 'lineup', 'engine', 'effects', 'training', 'market',
   'marketing', 'arena', 'lead', 'finance', 'board', 'youth', 'season', 'media', 'club', 'flow',
 ] as const;
 

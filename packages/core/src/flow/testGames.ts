@@ -1,5 +1,5 @@
 import { clubOf, p12On } from '../base/index.ts';
-import { outsidePressures } from '../club/index.ts';
+import { outsidePressures } from '../team/index.ts';
 import type { World, Fixture, TestGame } from '@ehm/schema';
 import { humanComp } from '../base/index.ts';
 import { simulateMatch } from '../engine/index.ts';

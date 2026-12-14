@@ -1,5 +1,6 @@
 import type { World } from '@ehm/schema';
-import { pairKey, CHEM_START } from '../lineup/index.ts';
+import { CHEM_START } from '../lineup/index.ts';
+import { pairKey } from '../team/index.ts';
 import { trainFamiliarity, learningRate } from '../lineup/index.ts';
 import { hash01 } from '../base/index.ts';
 

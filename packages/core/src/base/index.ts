@@ -24,7 +24,7 @@ export {
   splitAmount, subLabel, sumDetails,
 } from './ledger.ts';
 export { loanPartnerThisSeason, loanSalaryShare, partnerShare, seasonClubOf } from './loanStats.ts';
-export { humanClub, humanClubIds, isHuman } from './managers.ts';
+export { hasPatron, humanClub, humanClubIds, isHuman } from './managers.ts';
 export { PERK_COST, PERK_LABEL, PROMISE_LABEL, ROLE_LABEL, contractCost, group, isImportDE, perkCost, roleIdx } from './marketLabels.ts';
 export { NEWS_MAX, addNews, myNews } from './news.ts';
 export { chancePositive, expectedPositive } from './normal.ts';

@@ -24,7 +24,8 @@ import { creditLine, payrollOf, expectedIncome, expectedOtherCosts } from '../fi
 import { isHuman } from '../base/index.ts';
 import { addNews, myNews } from '../base/index.ts';
 import { fmtK, seasonLabel } from '../base/index.ts';
-import { aiBackerMonth, hasPatron } from '../lead/index.ts';
+import { aiBackerMonth } from '../lead/index.ts';
+import { hasPatron } from '../base/index.ts';
 import { venueRental } from '../arena/index.ts';
 import { arenaPerGame, costSplits, fixedMonth, gamedayCost, medicalMonth, refereePerGame, securityCost, socialOf, ticketFee, travelPerGame } from '../finance/index.ts';
 import { mediaOwnIncome, salesPerExtraGame } from '../business/index.ts';

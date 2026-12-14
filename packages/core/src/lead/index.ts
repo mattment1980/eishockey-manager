@@ -1,6 +1,6 @@
 /** Bereich `lead`: was andere Bereiche und die Außenseite (@ehm/core) brauchen. Importe zwischen Bereichen nur hierüber, innerhalb direkt. (P-10 C) */
 export {
-  type BackerAction, aiBackerMonth, askBacker, backerOptions, backerSeason, corpTrustCost, hasPatron, patronGrant,
+  type BackerAction, aiBackerMonth, askBacker, backerOptions, backerSeason, corpTrustCost, patronGrant,
   patronLimits, patronMoodLabel, patronWealth, patronWealthLabel,
 } from './backers.ts';
 export { bestRanks, finalGoals } from './goal.ts';

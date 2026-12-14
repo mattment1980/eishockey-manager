@@ -7,7 +7,7 @@ import type { Fixture, Player, World } from '@ehm/schema';
 import { REL } from '../config/relations.ts';
 import { BOND } from '../config/market.ts';
 import { ageOn, clamp, daysBetween, hash01, p12On, playClubId, squadOf, staffOfClub, type MatchResult } from '../base/index.ts';
-import { relationOf } from '../lineup/index.ts';
+import { relationOf } from '../team/index.ts';
 
 const hi = (x: number) => Math.max(0, (x - 100) / 100);
 

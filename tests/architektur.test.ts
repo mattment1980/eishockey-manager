@@ -1,4 +1,4 @@
-/** Tests: Aufbau von packages/core (X-11, P-10 C) – Schichten der 20 Bereiche, keine Import-Kreise, Eingaben als core-Befehle */
+/** Tests: Aufbau von packages/core (X-11, P-10 C) – Schichten der 21 Bereiche, keine Import-Kreise, Eingaben als core-Befehle */
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
@@ -59,7 +59,7 @@ describe('Schichten der Bereiche (P-10 C)', () => {
   const zeigen = (v: ReturnType<typeof pruefeCore>) => v.map((x) => `[Regel ${x.regel}] ${x.datei} – ${x.text}`);
 
   it('Regeln 1–8 ohne Ausnahme: Import nur nach unten, zwischen Bereichen über index.ts, content/config neutral, nur Deklarationen auf Modulebene', () => {
-    expect(BEREICHE).toHaveLength(20);
+    expect(BEREICHE).toHaveLength(21);
     expect(zeigen(pruefeCore())).toEqual([]);
   }, 60_000);
 

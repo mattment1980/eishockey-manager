@@ -6,10 +6,10 @@ import { toDisplay } from '../base/index.ts';
 import { CHEM_START, CHEM, MORALE, MORALE_MIDDLE } from '../config/chemistry.ts';
 import { CHEM_TRAITS } from '../config/chemistry.ts';
 import { REL } from '../config/relations.ts';
-import { hasTrait, pairKey } from './pairs.ts';
-import { relationOf, seesRelation } from './relations.ts';
-import { cabinMood, cabinPairs } from './cabin.ts';
-import { expectedIce, moraleMiddle } from './morale.ts';
+import { hasTrait, pairKey } from '../team/index.ts';
+import { relationOf, seesRelation } from '../team/index.ts';
+import { cabinMood, cabinPairs } from '../team/index.ts';
+import { expectedIce, moraleMiddle } from '../team/index.ts';
 import { CAPTAIN_PICK } from '../config/chemistry.ts';
 import { playerIndex, staffOfClub, updateClub, clubOf, playClubId, squadOf } from '../base/index.ts';
 

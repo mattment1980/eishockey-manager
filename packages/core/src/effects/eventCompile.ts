@@ -6,7 +6,7 @@
 import type { Player, HomeGameReport } from '@ehm/schema';
 import { wear } from './eventWear.ts';
 import type { EventCtx, Outcome, Effect, TerminDef, RandomDef } from './events.ts';
-import { hasTrait, relationOf, friendCounts, cabinCamps, expectedIce } from '../lineup/index.ts';
+import { hasTrait, relationOf, friendCounts, cabinCamps, expectedIce } from '../team/index.ts';
 import { MORALE } from '../config/chemistry.ts';
 import { overall, ageOn, addDays, daysBetween, fixturesOfClub, homeNation, isImport, mondayOf, staffOfClub, posGroup } from '../base/index.ts';
 import { regularTable } from '../competition/index.ts';

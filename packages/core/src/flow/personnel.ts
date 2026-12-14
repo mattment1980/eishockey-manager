@@ -8,7 +8,7 @@ import { COACH_CHANGE } from '../config/market.ts';
 import { EVT } from '../config/events.ts';
 
 import { clubOf, daysBetween, p12On, squadOf, staffOfClub, updateClub } from '../base/index.ts';
-import { relationOf } from '../lineup/index.ts';
+import { relationOf } from '../team/index.ts';
 import { applyEffects, logEvent, type Effect } from '../effects/index.ts';
 import { recentCoachChanges } from '../people/index.ts';
 import { lageCtx } from './lageEvents.ts';
