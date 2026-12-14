@@ -18,7 +18,7 @@ export {
   positionFit, probe, profileGoalie, profileSkater, revenueOf, riskLabel, roomLevel, rosterCount, rosterOf, rulesOf,
   rulesOfFor, rulesOfLeague, seasonAge, seasonLabel, seasonOfDate, seasonRunning, setComp, setSummer, slotFit, slotRating,
   squadOf, staffOfClub, stance, readiness, stateFactor, coachGrid, estimatedRating, conditionFlags, goalieShift, subLabel, summerClubs, summerOf, talentStars, terminCostsUnit, threeLinesCost, toDisplay,
-  toDisplay1, trainingDays, unitsDropped, updateClub, updatePlayer, weekDays, youngClass, hasPatron,
+  toDisplay1, trainingDays, unitsDropped, updateClub, updatePlayer, weekDays, youngClass, hasPatron, p12On,
 } from './base/index.ts';
 export {
   type FormCode, type TeamSeasonStats, fixturesOfDay, lastResults, nextFixtureOf, phasedByLevel, postseasonOver,
@@ -163,7 +163,7 @@ export { GRADES } from './config/grades.ts';
 export { INJ } from './config/injuries.ts';
 export { K08 } from './config/k08.ts';
 export { SQUAD } from './config/lead.ts';
-export { FREE_AGENTS, HOMEGROWN_DISCOUNT, PERK_COST, ROLE_LIMIT, SALARY, SALARY_MARKET, STAFF_QUALITY, TARGET } from './config/market.ts';
+export { FREE_AGENTS, HOMEGROWN_DISCOUNT, PERK_COST, ROLE_LIMIT, SALARY, SALARY_MARKET, STAFF_QUALITY, TARGET, PSYCH_STAFF } from './config/market.ts';
 export { NEWS_GROUP, NEWS_TOPIC, type NewsGroup } from './config/news.ts';
 export { DIRECTOR } from './config/scouting.ts';
 export { SUMMER, TEST } from './config/season.ts';

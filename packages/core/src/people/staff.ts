@@ -9,7 +9,7 @@ import { fmtNum } from '../base/index.ts';
 import { ROLE_LIMIT, COACH_CHANGE } from '../config/market.ts';
 import { daysBetween, p12On } from '../base/index.ts';
 import { contractCost } from '../base/index.ts';
-import { STAFF_TERM_DISCOUNT, STAFF_QUALITY } from '../config/market.ts';
+import { STAFF_TERM_DISCOUNT, STAFF_QUALITY, SALARY_POWER_ROLE } from '../config/market.ts';
 import { loanSalaryShare } from '../base/index.ts';
 
 /**
@@ -39,7 +39,7 @@ const BASE_SALARY: Record<StaffRole, number> = {
 /** Jahresgehalt nach Rolle und Qualität (intern 1–200) */
 export function staffSalary(role: StaffRole, q: number): number {
   // steile Kurve: schwacher Staff (Teilzeit, Halbprofi) ist billig, Spitzenleute teuer (STAFF_QUALITY.SALARY_POWER)
-  return Math.round((BASE_SALARY[role] * Math.pow(Math.max(35, q) / 100, STAFF_QUALITY.SALARY_POWER)) / 1000) * 1000;
+  return Math.round((BASE_SALARY[role] * Math.pow(Math.max(35, q) / 100, SALARY_POWER_ROLE[role] ?? STAFF_QUALITY.SALARY_POWER)) / 1000) * 1000;
 }
 
 /** Gehaltsforderung eines Staff-Mitglieds – nur nach Rolle und Können (Entscheidung Matthias 30.11.2026, nicht nach Liga) */

@@ -1,4 +1,4 @@
-import { policyOf, aiMoneyTight, CONFIG, strengthRanking, contractedTo, contractSquadOf, rollPsyche, initialTraits, initBonds, rollEnvironment } from '@ehm/core';
+import { policyOf, aiMoneyTight, CONFIG, p12On, PSYCH_STAFF, strengthRanking, contractedTo, contractSquadOf, rollPsyche, initialTraits, initBonds, rollEnvironment } from '@ehm/core';
 import { ensureAcademy } from './academyYear.ts';
 import {
   SCHEMA_VERSION, SKATER_ATTRIBUTES, GOALIE_ATTRIBUTES,
@@ -609,9 +609,13 @@ export function ensureStaff(world: World): World {
   // Sportdirektor (Z-4): Anteil der KI-Vereine je Liga-Stufe (1. Liga alle); der Mensch entscheidet selbst
   const wantsSd = (c: World['clubs'][number]) => !lean(c) && c.controller.type === 'ai' && !!c.matchplan && !has(c.id, 'sportsDirector') && hash01(`${world.seed}:sd:${c.id}`) < (DIRECTOR.AI_SHARE[levelOfClub(world, c.id)] ?? 0);
   const sdClubs = world.clubs.filter(wantsSd);
+  // P-12 b7: Psychologe – Anteil der KI-Vereine je Liga-Stufe (nur mit P-12)
+  const wantsPsy = (c: World['clubs'][number]) => p12On() && !lean(c) && c.controller.type === 'ai' && !!c.matchplan && !has(c.id, 'psychologist') && hash01(`${world.seed}:psy:${c.id}`) < (PSYCH_STAFF.AI_SHARE[levelOfClub(world, c.id)] ?? 0);
+  const psyClubs = world.clubs.filter(wantsPsy);
+  const roles = p12On() ? [...MARKET_ROLES, 'psychologist' as StaffRole] : MARKET_ROLES;
   const free = (role: StaffRole) => world.staff.filter((x) => !x.contract && x.role === role).length;
-  const poolMissing = MARKET_ROLES.some((r) => free(r) < POOL_PER_ROLE);
-  if (!missingClubs.length && !poolMissing && !spmClubs.length && !keeperClubs.length && !gmClubs.length && !sdClubs.length) return world;
+  const poolMissing = roles.some((r) => free(r) < POOL_PER_ROLE);
+  if (!missingClubs.length && !poolMissing && !spmClubs.length && !keeperClubs.length && !gmClubs.length && !sdClubs.length && !psyClubs.length) return world;
   const gen = new WorldGenerator({ seed: world.seed + world.staff.length * 31 + world.season, season: world.season, idPrefix: `x${world.staff.length.toString(36)}-`, takenNames: namesInUse(world) });
   const added: Staff[] = [];
   // Qualität nach Gehaltsrahmen (was sich der Verein leisten kann, P-06), Gehalt nach Können (staffMember)
@@ -623,7 +627,8 @@ export function ensureStaff(world: World): World {
   for (const c of gmClubs) added.push(gen.staffMember('manager', c.id, staffQualityFor(c), world.season + 1));
   for (const c of keeperClubs) added.push(gen.staffMember('equipmentManager', c.id, staffQualityFor(c), world.season + 1));
   for (const c of sdClubs) added.push(gen.staffMember('sportsDirector', c.id, staffQualityFor(c), world.season + 1));
-  for (const r of MARKET_ROLES) {
+  for (const c of psyClubs) added.push(gen.staffMember('psychologist', c.id, staffQualityFor(c), world.season + 1));
+  for (const r of roles) {
     const n = POOL_PER_ROLE - free(r);
     for (let i = 0; i < n; i++) added.push(gen.staffMember(r, null, 60 + i * 22, world.season));
   }

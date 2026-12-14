@@ -38,6 +38,10 @@ export const ROLE_LIMIT: Record<StaffRole, number> = {
 /** Staff nach Etat (Weltaufbau) und Gehalt nach Können. BASE 50 und SALARY_POWER 2,5 (30.11.2026, vorher 55/1,8): kleine Vereine haben Teilzeit-/Halbprofi-Staff, der deutlich billiger ist – Staff kostete in der Oberliga ein Drittel des Gehaltsrahmens */
 /** Staff-Qualität nach Gehaltsrahmen (P-06; Rahmen ≈ 45 % des früheren Etats, daher 450.000 = früher 1 Mio. Etat): BASE bei FRAME_REF €, je Verdopplung PER_DOUBLING; Streuung SPREAD; Gehaltskurve SALARY_POWER */
 export const STAFF_QUALITY = { BASE: 50, PER_DOUBLING: 18, MIN: 40, MAX: 150, SPREAD: 10, SALARY_POWER: 2.5, FRAME_REF: 450_000 };
+/** P-12 b7 (Matthias 14.12.2026): steilere Gehaltskurve je Rolle statt SALARY_POWER – gute Psychologen sind rar und teuer. Spanne 2,5–4,5 */
+export const SALARY_POWER_ROLE: Partial<Record<StaffRole, number>> = { psychologist: 3.5 };
+/** P-12 b7: Anteil der KI-Vereine mit Psychologe je Liga-Stufe (nicht bei knapper Kasse), wie Sportdirektor (`DIRECTOR.AI_SHARE`) */
+export const PSYCH_STAFF = { AI_SHARE: { 1: 0.5, 2: 0.25, 3: 0.1, 4: 0 } as Record<number, number> };
 
 /** Rabatt je zusätzlichem Vertragsjahr (Sicherheit ist dem Staff etwas wert) */
 export const STAFF_TERM_DISCOUNT = 0.03;

@@ -1,7 +1,7 @@
 /** P-12 Charakter: Grundeigenschaften (Schema a2, Erzeugung a3) */
 import { describe, expect, it } from 'vitest';
 import { PSYCHE_KEYS } from '@ehm/schema';
-import { CONFIG, archiveSeason, HOOKS, COMMANDS, cabinPairs, applyEffects, psychFit, planAiTermine, psychAdvice, mondayOf, teamFundLeft, eventCtx, isHuman, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore } from '@ehm/core';
+import { CONFIG, archiveSeason, HOOKS, COMMANDS, cabinPairs, applyEffects, psychFit, planAiTermine, psychAdvice, mondayOf, teamFundLeft, staffSalary, eventCtx, isHuman, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore } from '@ehm/core';
 import type { TeamInput } from '@ehm/core';
 import { LAB } from '@ehm/data';
 import { aiSeason, startWorld } from './fixtures.ts';
@@ -347,6 +347,16 @@ describe('Grundeigenschaften (P-12)', () => {
     expect(teamFundLeft(esc, club.id)).toBe(0);
     const booked = { ...w, clubs: w.clubs.map((c) => (c.id === club.id ? { ...c, events: { ...c.events, done: [...c.events.done, { id: 'teamEvent', date: w.date }] } } : c)) };
     expect(teamFundLeft(booked, club.id)).toBeLessThan(full);
+  });
+
+  it('Psychologen im Spiel (b7-3b): auf dem Staffmarkt, bei einem Teil der KI-Vereine nach Liga, steile Gehaltskurve', () => {
+    if (!CONFIG.P12.ON) return;
+    const w = startWorld(2026, {});
+    expect(w.staff.filter((s) => s.role === 'psychologist' && !s.contract).length).toBeGreaterThanOrEqual(4);
+    const withPsy = (lv: number) => { const cs = w.clubs.filter((c) => c.matchplan && c.controller.type === 'ai' && levelOfClub(w, c.id) === lv); return cs.filter((c) => w.staff.some((s) => s.role === 'psychologist' && s.contract?.clubId === c.id)).length / Math.max(1, cs.length); };
+    expect(withPsy(1)).toBeGreaterThan(withPsy(3));
+    // Spitzenmann im Verhältnis teurer als bei anderen Rollen (Basis jeweils 50.000 bzw. Rolle)
+    expect(staffSalary('psychologist', 130) / staffSalary('psychologist', 70)).toBeGreaterThan(staffSalary('doctor', 130) / staffSalary('doctor', 70));
   });
 });
 
