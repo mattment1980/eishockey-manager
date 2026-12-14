@@ -11,6 +11,7 @@ import type { Club } from '@ehm/schema';
 /** Trikotbilder je Design (A-13) */
 const JERSEY_VARIANTS = 15;
 const FILES = `
+icons/bester-freund icons/fanliebling icons/feindschaft icons/fitness icons/form icons/freundschaft icons/integrationsfigur icons/kapitaen icons/moral icons/ruhe icons/suspendiert icons/warnsignal icons/wechselwunsch
 icons/zug-alterHaudegen icons/zug-athlet icons/zug-ausbilder icons/zug-disziplinfanatiker icons/zug-familienmensch icons/zug-feuerwehrmann icons/zug-heimweh icons/zug-karrierist icons/zug-medienliebling icons/zug-menschenkenner icons/zug-motivator icons/zug-musterschueler icons/zug-partyloewe icons/zug-pressefuchs icons/zug-schleifer icons/zug-schlendrian icons/zug-soeldner icons/zug-spaetzuender icons/zug-spielerversteher icons/zug-taktikfuchs icons/zug-unbekannt icons/zug-vereinsmensch icons/zug-weltenbummler
 icons/zug-bigGame icons/zug-diva icons/zug-egoist icons/zug-einzelgaenger icons/zug-eiskalt icons/zug-freigeist icons/zug-heimstark icons/zug-hitzkopf icons/zug-intrigant icons/zug-kabinenclown icons/zug-kaempfer icons/zug-lautsprecher icons/zug-leader icons/zug-mentor icons/zug-nervenbuendel icons/zug-opferbereit icons/zug-perfektionist icons/zug-provokateur icons/zug-psycho icons/zug-schoenwetter icons/zug-seeleDerMannschaft icons/zug-stillerArbeiter icons/zug-teamplayer icons/zug-trainingsweltmeister
 ui/start-keyvisual ui/tab-verein* ui/tab-kader* ui/tab-reihen* ui/tab-taktik* ui/tab-training* ui/tab-staff* ui/tab-spieltag* ui/tab-liga*
@@ -94,6 +95,9 @@ const IMAGES = new Map<string, SceneImage>(
 
 /** P-12 12c: Symbol eines Charakterzugs (Paket 40, `icons/zug-<id>`), fehlt es → Monogramm-Kachel */
 export const traitIcon = (id: string): SceneImage | undefined => IMAGES.get(`icons/zug-${id}`);
+
+/** P-12 12c: Symbol für Zustand, Beziehung oder Status (Paket 40c, `icons/<name>`) */
+export const stateIcon = (name: 'form' | 'moral' | 'fitness' | 'freundschaft' | 'feindschaft' | 'bester-freund' | 'integrationsfigur' | 'kapitaen' | 'suspendiert' | 'fanliebling' | 'wechselwunsch' | 'warnsignal' | 'ruhe'): SceneImage | undefined => IMAGES.get(`icons/${name}`);
 
 /** Bild zu einem Schlüssel oder `undefined` (dann Platzhalter) */
 export const sceneImage = (key: string | null | undefined): SceneImage | undefined => (key ? IMAGES.get(key) : undefined);
