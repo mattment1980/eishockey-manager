@@ -63,6 +63,10 @@ tr.clickable:hover td { background: color-mix(in srgb, var(--ice) 6%, transparen
 .cond-icons { display: inline-flex; gap: 2px; margin-left: 4px; font-size: 0.85em; line-height: 1; vertical-align: middle; }
 .cond-icon.morale.up { filter: drop-shadow(0 0 2px var(--good)); }
 .cond-icon.morale.down { filter: drop-shadow(0 0 2px var(--goal)); }
+.cond-icon.img img { width: 1.25em; height: 1.25em; vertical-align: -0.25em; }
+.cond-icon.img.up img { filter: drop-shadow(0 0 2px var(--good)); }
+.cond-icon.img.down img { filter: grayscale(1) sepia(1) hue-rotate(-50deg) saturate(5) brightness(0.9) drop-shadow(0 0 2px var(--goal)); }
+.cond-icon.img.form.down img { transform: scaleY(-1); }
 .fitbar { width: 34px; height: 5px; border-radius: 0; background: var(--panel-2); overflow: hidden; display: inline-block; flex: none; }
 .fitbar i { display: block; height: 100%; background: var(--good); }
 .fitbar.warn i { background: var(--warn); }

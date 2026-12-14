@@ -1,3 +1,4 @@
+import { stateIcon } from '../images.ts';
 import type { Player, World } from '@ehm/schema';
 import { overall, estimatedRating, coachGrid, conditionFlags, toDisplay1, CATEGORY, type PlayerView, youngClass, dropsOutNext, homeNation, rulesOf } from '@ehm/core';
 import { fmt1 } from '../format.ts';
@@ -56,7 +57,9 @@ export function ConditionIcons({ p }: { p: Player }) {
     const v = f[k];
     if (!v) return [];
     const [icon, tip] = COND_ICONS[k][v];
-    return [<span key={k} className={`cond-icon ${k} ${v > 0 ? 'up' : 'down'}`} data-tip={tip}>{icon}</span>];
+    // P-12 12c: Symbole im TV-Look (Paket 40c) statt Emojis, Richtung über Farbe bzw. Spiegelung
+    const img = stateIcon(k === 'morale' ? 'moral' : k);
+    return [<span key={k} className={`cond-icon ${k} ${v > 0 ? 'up' : 'down'}${img ? ' img' : ''}`} data-tip={tip}>{img ? <img src={img.src} alt="" /> : icon}</span>];
   });
   return out.length ? <span className="cond-icons">{out}</span> : null;
 }

@@ -81,3 +81,4 @@
 .cp-facts { display: grid; gap: 4px; margin: 0 0 8px; }
 .cp-facts > div { display: flex; justify-content: space-between; font-size: 0.85rem; }
 .cp-facts dt { color: var(--muted); } .cp-facts dd { margin: 0; font-weight: 600; }
+.sheet-suspend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
