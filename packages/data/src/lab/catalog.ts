@@ -194,6 +194,7 @@ export const LAB_PARAMS: LabParam[] = [
   P('Charakter (P-12)', 'CALM.ENV_SPREAD', 'Umfeldfaktor: Zufall je Verein', 0, 0.3, 0.05, 'P-12 b2 I-28'),
   P('Charakter (P-12)', 'MORALE_MIDDLE.OUTSIDE_W', 'Moral: Druck von außen (Führungslage × Umfeld)', 0, 0.15, 0.01, 'P-12 b2 R18'),
   P('Charakter (P-12)', 'REL.LOSS', 'Beziehungen: Reibung je Niederlage in derselben Einheit', 0.2, 1, 0.1, 'P-12 K-1'),
+  P('Charakter (P-12)', 'REL.LOSS_DOUBLE', 'Beziehungen: Stärkeabstand, bei dem sich die Reibung einer Niederlage verdoppelt', 10, 50, 5, 'P-12 K-1b'),
   P('Charakter (P-12)', 'BOND.ENEMY', 'Bindung: Abzug je Feind im Kader', 1, 6, 1, 'P-12 K-2'),
   P('Charakter (P-12)', 'BOND.AMBITION', 'Bindung: Ehrgeiz je Platz hinter dem Saisonziel', 2, 8, 1, 'P-12 K-2'),
   P('Charakter (P-12)', 'BOND.UTIL_PER', 'Markt: Treue je Bindungspunkt im Angebot', 0.002, 0.006, 0.0005, 'P-12 b6 R15'),

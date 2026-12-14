@@ -307,9 +307,9 @@ export const BOND = {
   ENEMY: 3, ENEMIES_MAX: 12,
   /**
    * K-2 Ehrgeiz gegen sportliche Lage: je Platz hinter dem Zielplatz des Saisonziels (`PLAN.GOAL_PLACE`) − AMBITION × Ehrgeiz über der Mitte
-   * (0 … 1, Mitte 100 = kein Abzug), höchstens AMBITION_MAX; erst ab AMBITION_FROM Hauptrundenspielen des Vereins. Spannen 2–8 / 10–30 / 5–15
+   * (0 … 1, Mitte 100 = kein Abzug), höchstens AMBITION_MAX; erst ab AMBITION_FROM Hauptrundenspielen des Vereins. Spannen 2–15 / 10–30 / 5–15
    */
-  AMBITION: 4, AMBITION_MAX: 20, AMBITION_FROM: 10,
+  AMBITION: 10, AMBITION_MAX: 20, AMBITION_FROM: 10,
   /** je gebrochenem Versprechen im laufenden Vertrag */
   BROKEN: 8,
   /** Fanliebling */

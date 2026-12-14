@@ -25,7 +25,7 @@ import { homeGameForecast, type GameForecast } from '../arena/index.ts';
 import { scoutingRound } from '../club/index.ts';
 import { marketDay } from '../club/index.ts';
 import { reviewLicences } from '../season/index.ts';
-import { coachingCapacity, defaultRules } from '../lineup/index.ts';
+import { coachingCapacity, defaultRules, teamStrength } from '../lineup/index.ts';
 import { updateAfterGames, unitChemistry, teamClimate, captainOf } from '../lineup/index.ts';
 import { updateRelations } from '../team/index.ts';
 import { updateBonds } from '../market/index.ts';
@@ -374,7 +374,13 @@ export function finishDay(world: World, preplayed: Record<string, MatchResult> =
     w = trackLoans(w, games);
     w = updateAfterGames(w, games, p12On() ? outsidePressures(w, played) : undefined); // P-12: Druck von außen (R18)
     const bestBefore = p12On() ? new Map(w.players.filter((p) => p.bestFriend).map((p) => [p.id, p.bestFriend])) : null;
-    w = updateRelations(w, games); // P-12 Beziehungen (nur mit Schalter)
+    // P-12 Beziehungen (nur mit Schalter); Mannschaftsstärke der Aufstellungen für die Erwartung (K-1b)
+    const strength = new Map<string, number>();
+    if (p12On()) {
+      const pById = new Map(w.players.map((p) => [p.id, p]));
+      for (const f of played) for (const id of [f.home, f.away]) { const plan = clubOf(w, id)?.matchplan; if (plan) strength.set(id, teamStrength(plan, pById)); }
+    }
+    w = updateRelations(w, games, strength);
     // P-12 b3b Nr. 11: neue beste Freunde (einmal je Paar, im Verein des ersten)
     if (bestBefore) for (const p of w.players) if (p.bestFriend && bestBefore.get(p.id) !== p.bestFriend && p.id < p.bestFriend) {
       const club = playClubId(p), friend = w.players.find((x) => x.id === p.bestFriend);

@@ -74,9 +74,9 @@ const group = (p: Player) => (p.position === 'G' ? 'G' : p.position === 'LD' || 
 
 /**
  * Beziehungen nach einem Spieltag (R7, Vorgaben a4b): Treiber je Verein, dann Verblassen zum Basiswert und Aufräumen.
- * Nur mit P-12; ohne Schalter bleibt die Welt unverändert.
+ * Nur mit P-12; ohne Schalter bleibt die Welt unverändert. `strength`: Mannschaftsstärke der Aufstellung je Verein (vom Spieltag, K-1b).
  */
-export function updateRelations(world: World, games: { fixture: Fixture; result: MatchResult }[]): World {
+export function updateRelations(world: World, games: { fixture: Fixture; result: MatchResult }[], strength?: Map<string, number>): World {
   if (!p12On() || !games.length) return world;
   const rel: Record<string, number> = { ...world.relations };
   const add = (a: string, b: string, x: number) => { if (a !== b && x) { const k = pairKey(a, b); rel[k] = (rel[k] ?? 0) + x; } };
@@ -99,9 +99,11 @@ export function updateRelations(world: World, games: { fixture: Fixture; result:
       const dressed = new Set([...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies]);
       const stats = new Map(result.playerStats.filter((s) => s.team === side).map((s) => [s.playerId, s]));
       const young = (p: Player) => ageOn(p.birthDate, world.date) <= REL.YOUNG_UNTIL;
-      // gemeinsame Eiszeit in derselben Einheit, gemeinsamer Sieg; nach Niederlage Reibung je nach Charakter (K-1)
+      // gemeinsame Eiszeit in derselben Einheit, gemeinsamer Sieg; nach Niederlage Reibung je nach Charakter und Erwartung (K-1, K-1b)
       const lost = result.score[side] < result.score[1 - side];
-      const lossW = lost ? REL.LOSS * (losingStreak(world, clubId) >= REL.LOSS_STREAK ? REL.LOSS_STREAK_X : 1) : 0;
+      const oppId = side === 0 ? fixture.away : fixture.home;
+      const gap = (strength?.get(clubId) ?? 0) - (strength?.get(oppId) ?? 0);
+      const lossW = lost ? REL.LOSS * (losingStreak(world, clubId) >= REL.LOSS_STREAK ? REL.LOSS_STREAK_X : 1) * 2 ** (gap / REL.LOSS_DOUBLE) : 0;
       const touchy = new Map(lost ? roster.map((p) => [p.id, touchiness(p.psyche)] as const) : []);
       for (const unit of units) for (let i = 0; i < unit.length; i++) for (let j = i + 1; j < unit.length; j++) {
         const friction = lost ? lossW * (1 + (touchy.get(unit[i]) ?? 0) + (touchy.get(unit[j]) ?? 0)) : 0;

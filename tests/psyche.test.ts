@@ -1,11 +1,13 @@
 /** P-12 Charakter: Grundeigenschaften (Schema a2, Erzeugung a3) */
 import { describe, expect, it } from 'vitest';
 import { PSYCHE_KEYS } from '@ehm/schema';
-import { CONFIG, archiveSeason, HOOKS, COMMANDS, cabinPairs, applyEffects, psychFit, planAiTermine, psychAdvice, mondayOf, teamFundLeft, staffSalary, aiCoachChanges, coachSkill, compOf, aiReleaseTroublemakers, troublemakers, pairKey, calmTrend, eventCtx, isHuman, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore, regularTable } from '@ehm/core';
+import { CONFIG, archiveSeason, HOOKS, COMMANDS, cabinPairs, applyEffects, psychFit, planAiTermine, psychAdvice, mondayOf, teamFundLeft, staffSalary, aiCoachChanges, coachSkill, compOf, aiReleaseTroublemakers, troublemakers, pairKey, calmTrend, eventCtx, isHuman, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore, regularTable, updateRelations } from '@ehm/core';
 import type { TeamInput } from '@ehm/core';
 import { LAB } from '@ehm/data';
 import { aiSeason, startWorld } from './fixtures.ts';
 import { world, input } from './helpers.ts';
+
+const clubOfPlan = (w: ReturnType<typeof startWorld>, id: string) => w.clubs.find((c) => c.id === id)!.matchplan!.forwardLines[0];
 
 describe('Grundeigenschaften (P-12)', () => {
   it('Schalter aus: Mitte plus die bisherigen Werte des Weltaufbaus', () => {
@@ -170,6 +172,19 @@ describe('Grundeigenschaften (P-12)', () => {
     const drop = keys.map((k) => ({ d: off.relations[k] - (on.relations[k] ?? 0), t: k.split('|').reduce((s, id) => s + touchy(id), 0) })).sort((x, y) => x.t - y.t);
     const half = Math.floor(drop.length / 2), avg = (xs: { d: number }[]) => xs.reduce((s, x) => s + x.d, 0) / xs.length;
     expect(avg(drop.slice(half))).toBeGreaterThan(avg(drop.slice(0, half)));
+  });
+
+  it('Niederlage gegen die Erwartung (K-1b): Favoriten reiben sich mehr, Außenseiter weniger', () => {
+    const w = playDay(startWorld(2026, { singleLeague: true })).world;
+    const f = compOf(w, w.clubs[0].id)!.fixtures.find((x) => x.result && x.result.score[0] !== x.result.score[1])!;
+    const loser = f.result!.score[0] < f.result!.score[1] ? f.home : f.away, winner = loser === f.home ? f.away : f.home;
+    const games = [{ fixture: f, result: { ...f.result!, playerStats: [] } as never }];
+    const at = (own: number) => updateRelations(w, games, new Map([[loser, own], [winner, 100]]));
+    const fav = at(125), even = at(100), dog = at(75);
+    const unit = clubOfPlan(w, loser);
+    const k = pairKey(unit[0], unit[1]);
+    expect(fav.relations[k]).toBeLessThan(even.relations[k]);
+    expect(dog.relations[k]).toBeGreaterThan(even.relations[k]);
   });
 
   it('Charakter am Saisonende (a6): Kapitän gewinnt Führungswille, Formbarkeit sinkt, Züge bleiben stimmig', () => {
