@@ -12,6 +12,7 @@ import { rolePromiseFor } from '../base/index.ts';
 import { EVT } from '../config/events.ts';
 import { REL } from '../config/relations.ts';
 import { bonusFactor } from './teamBonus.ts';
+import { openPress } from './press.ts';
 import type { Direction, Display, Lean, Source, Trigger } from './eventFormat.ts';
 import { TERMIN_LIST, RANDOM_LIST } from './eventCatalog.ts';
 import { mergeTable, updateClub, clubOf, squadOf, staffOfClub } from '../base/index.ts';
@@ -92,6 +93,8 @@ export type Effect =
   | { kind: 'budget'; pct: number }
   /** Kabinen-Anlass wird öffentlich (durchgesickert) */
   | { kind: 'leak' }
+  /** P-12 b5c: Pressekonferenz eröffnen (Fragen nach der Lage, `effects/press.ts`) */
+  | { kind: 'openPress' }
   /** P-12 b4: Mannschaftsprämie für die Playoffs vereinbaren (Anteil der Forderung, 1 = voll) */
   | { kind: 'teamBonus'; share: number };
 
@@ -407,6 +410,9 @@ export function applyEffects(world: World, clubId: string, effects: Effect[], ct
         break;
       case 'budget':
         club = { ...club, finances: { ...club.finances, salaryBudget: Math.round((club.finances.salaryBudget * (1 + e.pct)) / 10_000) * 10_000 } };
+        break;
+      case 'openPress':
+        club = { ...club, events: { ...club.events, press: openPress({ ...ctx, club }) } };
         break;
       case 'teamBonus':
         club = { ...club, events: { ...club.events, playoffBonus: { season: w.season, factor: e.share * bonusFactor(club, ctx.subject) } } };

@@ -8,7 +8,9 @@ import { wear } from './eventWear.ts';
 import type { EventCtx, Outcome, Effect, TerminDef, RandomDef } from './events.ts';
 import { hasTrait, relationOf, friendCounts, cabinCamps, expectedIce } from '../lineup/index.ts';
 import { MORALE } from '../config/chemistry.ts';
-import { overall, ageOn, daysBetween, homeNation, isImport, staffOfClub, posGroup } from '../base/index.ts';
+import { overall, ageOn, addDays, daysBetween, fixturesOfClub, homeNation, isImport, mondayOf, staffOfClub, posGroup } from '../base/index.ts';
+import { regularTable } from '../competition/index.ts';
+import { PLAN } from '../config/economy.ts';
 import { fmtNum, fmtK } from '../base/index.ts';
 import { bonusMax } from './teamBonus.ts';
 import { realStars } from '../academy/index.ts';
@@ -96,6 +98,20 @@ function checkP12(c: Cond, ctx: EventCtx): boolean {
     if (s1) for (const [k, v] of Object.entries(ch.psyche ?? {})) p += (v! * (s1.psyche[k as keyof typeof s1.psyche] - 100)) / 100;
     if (!(ctx.roll(ch.key) < p)) return false;
   }
+  if (c.placeAtMost !== undefined || c.behindGoal) {
+    const table = regularTable(ctx.world, club.leagueId);
+    const place = table.findIndex((r) => r.clubId === club.id) + 1;
+    if (!place) return false;
+    if (c.placeAtMost !== undefined && place > c.placeAtMost) return false;
+    if (c.behindGoal && !(club.seasonGoal && place > PLAN.GOAL_PLACE[club.seasonGoal] + 1)) return false;
+  }
+  if (c.stageAtLeast !== undefined && !((club.lead?.stage ?? 0) >= c.stageAtLeast)) return false;
+  if (c.derbyWeek) {
+    const start = mondayOf(ctx.date), end = addDays(start, 6), rivals = new Set(club.rivals);
+    if (!fixturesOfClub(ctx.world, club.id).some((f) => !f.result && f.date >= start && f.date <= end && rivals.has(f.home === club.id ? f.away : f.home))) return false;
+  }
+  if (c.recentEvent && !club.events.done.some((d) => c.recentEvent!.ids.includes(d.id) && daysBetween(d.date, ctx.date) < c.recentEvent!.weeks * 7)) return false;
+  if (c.recentLeak !== undefined && !club.events.log.some((l) => l.leaked && daysBetween(l.date, ctx.date) < c.recentLeak! * 7)) return false;
   if (c.pledge && ctx.pledgeState !== c.pledge) return false;
   return true;
 }
@@ -117,6 +133,8 @@ function matches(f: PlayerFilter, p: Player, ctx: EventCtx): boolean {
   if (f.ageAtLeast !== undefined && !(ageOn(p.birthDate, ctx.date) >= f.ageAtLeast)) return false;
   if (f.starsAtLeast !== undefined && !(realStars(p) >= f.starsAtLeast)) return false;
   if (f.iceShort && !(p.iceAvg !== null && p.iceAvg < expectedIce(p) - MORALE.TOI_GRACE)) return false;
+  if (f.formAbove !== undefined && !(p.condition.form > f.formAbove)) return false;
+  if (f.bondBelow !== undefined && !(p.bond && p.bond.value < f.bondBelow)) return false;
   if (f.fanFavorite && !p.fanFavorite) return false;
   if (f.homegrown && p.youthClub !== ctx.club.id) return false;
   return true;
@@ -170,6 +188,11 @@ function weightOf(s: Pick, p: Player, ctx: EventCtx, first: Player | undefined, 
 
 export function pick(s: Pick, ctx: EventCtx, first?: Player): Player | undefined {
   if (s.preferGiven && ctx.subject) return ctx.subject;
+  if (s.fromRecent) {
+    const d = [...ctx.club.events.done].reverse().find((x) => s.fromRecent!.ids.includes(x.id) && daysBetween(x.date, ctx.date) < s.fromRecent!.weeks * 7);
+    const p = d?.subjects?.[0] ? ctx.roster.find((x) => x.id === d.subjects![0]) : undefined;
+    return p;
+  }
   if (s.captainFirst) {
     const cap = captainOf(ctx);
     if (cap) return cap;

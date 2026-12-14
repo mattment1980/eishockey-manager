@@ -147,7 +147,7 @@ export const TERMINE_SPEC: TerminSpec[] = [
     ],
   },
   {
-    id: 'familientag', category: 'team', label: 'Familientag', cost: 6000, cooldown: 8, image: 'termin-teamabend', only: 'p12',
+    id: 'familienausflug', category: 'team', label: 'Familienausflug', cost: 6000, cooldown: 8, image: 'termin-teamabend', only: 'p12',
     pros: 'Neue, Importe und Familienmenschen fühlen sich angekommen', cons: 'bei einem gefestigten Kader kaum Wirkung',
     outcomes: [
       { text: { pick: ['Hüpfburg auf dem Trainingsgelände, Kinder in Trikots – die Familien gehören dazu.', 'Familientag in der Halle: Die Kinder dürfen aufs Eis, die Spieler grillen.'] }, tone: 'good', effects: [{ kind: 'money', amount: -6000, cat: 'admin' }, { kind: 'bond', target: 'team', amount: 2 }, { kind: 'morale', target: 'team', amount: 1, traits: { familienmensch: 4, heimweh: 4 } }, { kind: 'relation', between: 'team', amount: 0.5 }, { kind: 'fans', amount: 1 }] },
@@ -173,4 +173,10 @@ export const TERMINE_SPEC: TerminSpec[] = [
       { text: 'Ein Abend in der VIP-Loge: Der Mäzen fühlt sich wertgeschätzt.', tone: 'good', effects: [{ kind: 'money', amount: -15000, cat: 'admin' }, { kind: 'backer', amount: 6, wear: true }] },
     ],
   },
+  {
+    id: 'pressekonferenz', category: 'fans', label: 'Pressekonferenz', cooldown: 2, image: 'termin-autogrammstunde', only: 'p12',
+    pros: 'deine Sicht der Dinge in die Öffentlichkeit – drei Fragen zur Lage', cons: 'falsche Antworten gehen nach hinten los; häufige PKs werden weniger gehört',
+    outcomes: [{ text: 'Die Journalisten warten mit ihren Fragen.', tone: 'neutral', effects: [{ kind: 'openPress' }] }],
+  },
 ];
+

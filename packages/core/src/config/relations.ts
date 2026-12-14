@@ -53,6 +53,8 @@ export const REL = {
   BEST_DAYS: 365, BEST_BUFFER: 5,
   /** Beziehungsgeflecht sichtbar (R9, a8): wenn der Cheftrainer zu einem der beiden mindestens SEE_FROM hat; Psychologe, Menschenkenner, Feuerwehrmann senken die Schwelle um je SEE_HELP */
   SEE_FROM: 25, SEE_HELP: 15,
+  /** P-12 b5c Psychologe beim Scouting: ab Charakterstufe FIT_STAGE; Streuung seiner Einschätzung FIT_NOISE × (1 − Qualität); Trainer ab ±FIT_COACH „gut“/„schwierig“. Spanne 1–5 / 0–60 / 10–40 */
+  FIT_STAGE: 3, FIT_NOISE: 40, FIT_COACH: 20,
 };
 
 /**

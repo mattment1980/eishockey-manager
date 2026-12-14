@@ -54,7 +54,7 @@ export {
 export {
   D_SLOTS, F_SLOTS, RULE_TEMPLATES, TACTIC_KEY_LABEL, applyShortage, autoMatchplan, bestStrength, captainOf, chooseCaptain,
   climateIssues, coachingCapacity, describeAction, describeCondition, familiarityLabel, familiarityValue, hasTrait,
-  isFillTemp, isTemp, lineupOptions, pairKey, planCheck, pruneChemistry, psycheRelation, relationOf, ruleStrength, seesRelation, cabinMood, cabinPairs, moraleMiddle, sanitizePlan,
+  isFillTemp, isTemp, lineupOptions, pairKey, planCheck, pruneChemistry, psycheRelation, relationOf, ruleStrength, seesRelation, cabinMood, cabinPairs, psychFit, moraleMiddle, sanitizePlan,
   seedChemistry, seedFamiliarity, slotsOption, tacticValueLabel, teamClimate, teamFamiliarity, teamStrength, dayStrength, unitChemistry,
   updateAfterGames, youngOption,
 } from './lineup/index.ts';
@@ -182,6 +182,7 @@ export { GESPRAECHE_SPEC } from './content/events/gespraeche.ts';
 export { TERMINE_SPEC } from './content/events/termine.ts';
 export { ZUFALL_SPEC } from './content/events/zufall.ts';
 export { KABINE_SPEC, ZUEGE_SPEC, LAGE_SPEC, PRIVAT_SPEC, PRAEMIE_SPEC } from './content/events/kabine.ts';
+export { PRESSE_SPEC } from './content/events/presse.ts';
 export { COND_FIELDS } from './content/magazine/format.ts';
 export { MAGAZINE_BLOCKS, MAGAZINE_PARTS } from './content/magazine/index.ts';
 export { C as ENGINE_CONSTANTS } from './config/engine.ts';

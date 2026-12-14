@@ -64,6 +64,11 @@ export const EVT = {
     UNTIL_FURTHER: 12, SUSP_MORALE: -8, SUSP_BOND: -6, SUSP_COACH: -15, SUSP_FRIENDS: -4, SUSP_ENEMIES: 3,
     CAPTAIN_NEW: 5, CAPTAIN_OLD: -6, CAPTAIN_COACH: 6, CAPTAIN_CHAOS: -1.5,
   },
+  /**
+   * P-12 b5c Pressekonferenz: Zahl der Fragen; Presseraum (Stufe 0–3) verstärkt gute Antworten × (1 + ROOM × Stufe) und dämpft schlechte
+   * × (1 − ROOM × Stufe); unbeantwortete Fragen beantwortet nach SPOKES_DAYS Tagen der Pressesprecher (Co-Trainer) nach Charakter.
+   */
+  PRESS: { QUESTIONS: 3, ROOM: 0.15, SPOKES_DAYS: 6 },
   PLAYOFF_BONUS: {
     SHARE: { Viertelfinale: 0.005, Halbfinale: 0.01, Finale: 0.015, title: 0.025 } as Record<string, number>,
     FAVORITE: 1.25, UNDERDOG: 0.75, LEADER: 0.2, COUNTER: 0.6,

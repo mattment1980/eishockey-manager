@@ -1,7 +1,7 @@
 /** P-12 Charakter: Grundeigenschaften (Schema a2, Erzeugung a3) */
 import { describe, expect, it } from 'vitest';
 import { PSYCHE_KEYS } from '@ehm/schema';
-import { CONFIG, archiveSeason, HOOKS, COMMANDS, cabinPairs, eventCtx, isHuman, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore } from '@ehm/core';
+import { CONFIG, archiveSeason, HOOKS, COMMANDS, cabinPairs, applyEffects, psychFit, eventCtx, isHuman, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore } from '@ehm/core';
 import type { TeamInput } from '@ehm/core';
 import { LAB } from '@ehm/data';
 import { aiSeason, startWorld } from './fixtures.ts';
@@ -296,6 +296,26 @@ describe('Grundeigenschaften (P-12)', () => {
     const a = COMMANDS.hireStaff(w1, club.id, free.id).world.staff.find((s) => s.id === free.id)!.contract!.salary;
     const b = COMMANDS.hireStaff(twice, club.id, free.id).world.staff.find((s) => s.id === free.id)!.contract!.salary;
     expect(b).toBeGreaterThan(a * 1.4);
+  });
+
+  it('Pressekonferenz (b5c): drei Fragen nach Lage, Antwort wirkt, offene beantwortet der Co-Trainer', () => {
+    const w = startWorld(2026, { singleLeague: true });
+    const club = w.clubs[0];
+    const crisis = { ...w, clubs: w.clubs.map((c) => (c.id === club.id ? { ...c, boardConfidence: 30 } : c)) };
+    const w1 = applyEffects(crisis, club.id, [{ kind: 'openPress' }], eventCtx(crisis, club.id, crisis.date));
+    const press = w1.clubs.find((c) => c.id === club.id)!.events.press!;
+    expect(press.questions).toHaveLength(3);
+    expect(press.questions[0].id).toBe('pkTrainer');
+    const w2 = COMMANDS.answerPk(w1, club.id, 'pkTrainer', 'hinterfragen');
+    expect(w2.clubs.find((c) => c.id === club.id)!.boardConfidence).toBeGreaterThan(30);
+    expect(w2.clubs.find((c) => c.id === club.id)!.events.press!.answered).toEqual(['pkTrainer']);
+  });
+
+  it('Psychologe beim Scouting (b5c): Einschätzung nur mit Psychologe', () => {
+    const w = startWorld(2026, { singleLeague: true });
+    const club = w.clubs[0];
+    const cand = w.players.find((p) => p.contract && p.contract.clubId !== club.id)!;
+    expect(psychFit(w, club.id, cand)).toBeNull();
   });
 });
 

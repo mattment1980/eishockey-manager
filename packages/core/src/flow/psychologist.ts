@@ -34,7 +34,7 @@ function assess(world: World, clubId: string, date: string): { id: string; score
   if (cabin < EVT.BROKEN) out.push({ id: 'struktur', score: 100, text: 'Mit Feiern ist es nicht mehr getan. Hier helfen nur noch klare Schnitte: suspendieren, abgeben – oder ein neuer Trainer.' });
   if (camps && can('teamEvent')) out.push({ id: 'teamEvent', score: 55 + camps[0].members.length + camps[1].members.length, text: 'Die Kabine zerfällt in zwei Lager. Ein gemeinsames Team-Event würde sie zusammenbringen.' });
   if (!camps && cabin > EVT.BROKEN && cabin < 15 && can('teamabendP12')) out.push({ id: 'teamabendP12', score: 35 - cabin / 2, text: 'Die Stimmung ist etwas angespannt. Ein Teamabend würde gut tun.' });
-  if (can('familientag')) out.push({ id: 'familientag', score: newcomers * 90, text: 'Viele sind noch nicht richtig angekommen. Ein Familientag würde helfen, dass sie sich hier zu Hause fühlen.' });
+  if (can('familienausflug')) out.push({ id: 'familienausflug', score: newcomers * 90, text: 'Viele sind noch nicht richtig angekommen. Ein Familienausflug mit Partnern und Kindern würde helfen, dass sie sich hier zu Hause fühlen.' });
   if (can('wellness')) out.push({ id: 'wellness', score: (90 - fit) * 2, text: 'Die Mannschaft wirkt platt. Ein paar Tage Erholung wären jetzt wichtiger als alles andere.' });
   if (morale < 50 && cabin > EVT.BROKEN && can('motivationscoach')) out.push({ id: 'motivationscoach', score: (55 - morale) * 2, text: 'Die Köpfe hängen. Jetzt wäre der Moment für einen Motivationscoach – noch ist es nicht zu spät.' });
   if (can('besprechung')) {

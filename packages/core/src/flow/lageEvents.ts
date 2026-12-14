@@ -129,7 +129,7 @@ export function applyAnlass(world: World, clubId: string, def: RandomDef, ctx: E
   const text = `${who}${out.text}${leaked && !def.public ? ' Die Geschichte ist nach außen gedrungen.' : ''}`;
   // Darstellung: Feed-Schwall bei „Feed“/„Meldung + Feed“ oder durchgesickert; Meldung außer bei reiner Feed-Darstellung
   const loud = leaked || ((def.display === 'feed' || def.display === 'noteFeed') && seen);
-  return logEvent(w, clubId, { date: ctx.date, defId: def.id, title: def.title(c), text, tone: out.tone, ...(loud && { loud: true }) }, def.id, {
+  return logEvent(w, clubId, { date: ctx.date, defId: def.id, title: def.title(c), text, tone: out.tone, ...(loud && { loud: true }), ...(leaked && !def.public && { leaked: true }) }, def.id, {
     ...(how.option && { option: how.option }), subjects: subs.map((p) => p.id), ...(how.popup && { popup: true }), ...(human && !seen && { quiet: true }),
     ...(def.display === 'feed' && !how.popup && { news: false }),
   });

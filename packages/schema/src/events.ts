@@ -15,6 +15,8 @@ export const EventLogSchema = z.object({
   tone: z.enum(['good', 'mixed', 'bad', 'neutral']),
   /** P-12 b3a: öffentlich mit Schwall im Social-Media-Feed (Darstellung „Feed“ oder durchgesickert) */
   loud: z.boolean().optional(),
+  /** P-12 b5c: Kabinen-Anlass ist durchgesickert (für Fragen der Presse) */
+  leaked: z.boolean().optional(),
 });
 export type EventLog = z.infer<typeof EventLogSchema>;
 
@@ -58,6 +60,8 @@ export const ClubEventsSchema = z.object({
   })).default([]),
   /** P-12 b4: vereinbarte Mannschaftsprämie für die Playoffs dieser Saison (Faktor auf die Anteile je Runde, R14) */
   playoffBonus: z.object({ season: z.number().int(), factor: z.number() }).nullable().default(null),
+  /** P-12 b5c: laufende Pressekonferenz – Fragen (Event-Kennung und Beteiligte) und schon beantwortete */
+  press: z.object({ date: z.string(), questions: z.array(z.object({ id: z.string(), subjects: z.array(z.string()) })), answered: z.array(z.string()) }).nullable().default(null),
   /** P-12 b5b: Trainerwechsel – Entlassungen des Cheftrainers (Daten, für 3 Jahre rollierend) und Einstand des aktuellen Cheftrainers */
   coaching: z.object({ changes: z.array(z.string()).default([]), since: z.string().nullable().default(null), prev: z.string().nullable().default(null) }).default({ changes: [], since: null, prev: null }),
   /** P-12 b3a: Kader der Vorwoche (für ausgelöste Anlässe: Abgang, Wiedersehen) */

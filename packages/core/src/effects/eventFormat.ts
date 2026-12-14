@@ -95,6 +95,17 @@ export interface Cond {
   recentAnswer?: { id: string; option: string; weeks: number };
   /** Wurf mit Chance aus Werten: Grundchance + coachRel × Beziehung Trainer–{subject}/100 + Σ Gewicht × (Grundeigenschaft − 100)/100 */
   chance?: { key: string; base: number; coachRel?: number; psyche?: Partial<Record<PsycheKey, number>> };
+  /** b5c: Tabellenplatz höchstens; Platz schlechter als das Saisonziel (mit Spielraum 1) */
+  placeAtMost?: number;
+  behindGoal?: true;
+  /** b5c: Eskalationsstufe der Finanzen mindestens */
+  stageAtLeast?: number;
+  /** b5c: Derby (Rivale) in dieser Woche */
+  derbyWeek?: true;
+  /** b5c: eines dieser Ereignisse in den letzten `weeks` Wochen */
+  recentEvent?: { ids: string[]; weeks: number };
+  /** b5c: in den letzten Wochen ist ein Kabinen-Anlass durchgesickert */
+  recentLeak?: number;
   /** Zusage: Ergebnis bei Prüfung (nur in Ergebnissen, die eine Zusage auswerten) */
   pledge?: 'kept' | 'broken';
   any?: Cond[];
@@ -122,6 +133,9 @@ export interface PlayerFilter {
   starsAtLeast?: number;
   /** P-12: Eiszeit (gleitender Schnitt) unter der Erwartung seiner Rolle */
   iceShort?: true;
+  /** P-12: Form über / Bindung unter */
+  formAbove?: number;
+  bondBelow?: number;
   /** P-12: Fanliebling bzw. Eigengewächs des Vereins */
   fanFavorite?: true;
   homegrown?: true;
@@ -163,6 +177,8 @@ export interface Pick {
   samePosAsFirst?: true;
   /** Gewicht × 2 für Spieler mit einem dieser Züge */
   double?: TraitId[];
+  /** b5c: erster Beteiligter des jüngsten dieser Ereignisse in den letzten `weeks` Wochen */
+  fromRecent?: { ids: string[]; weeks: number };
   /** zuerst der Kapitän, falls es einen gibt (Wortführer des Mannschaftsrats) */
   captainFirst?: true;
   /** Wortführer eines Lagers (Lagerbildung): 0 = größeres, 1 = kleineres Lager */
@@ -186,7 +202,7 @@ export type Direction = 'good' | 'bad' | 'open';
 export type Display = 'popup' | 'note' | 'feed' | 'noteFeed';
 /** P-12 b3a: ausgelöste Anlässe hängen an einem Ereignis statt an den Raten */
 export type Trigger = 'bestFriends' | 'friendLeft' | 'reunion' | 'birthday' | 'milestone' | 'christmas' | 'transferWish'
-  | 'playoffStart' | 'homeLoss' | 'bigGame' | 'playoffHero' | 'shootoutWin' | 'derby' | 'devJump' | 'coachChange' | 'marketInterest' | 'contractEnd' | 'badGame' | 'highLoss';
+  | 'playoffStart' | 'press' | 'homeLoss' | 'bigGame' | 'playoffHero' | 'shootoutWin' | 'derby' | 'devJump' | 'coachChange' | 'marketInterest' | 'contractEnd' | 'badGame' | 'highLoss';
 
 /** Ein mögliches Ergebnis */
 export interface OutcomeSpec {

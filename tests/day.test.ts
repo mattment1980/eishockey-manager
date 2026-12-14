@@ -1,7 +1,7 @@
 /** Tagesschritt (Z-1/T-20): Die Sprunglänge darf das Ergebnis nie verändern. */
 import { describe, it, expect } from 'vitest';
 import type { World } from '@ehm/schema';
-import { advanceDay, advanceDays, playDay, prepareMatchday, addDays, mondayOf, humanClub, offseasonPhase } from '@ehm/core';
+import { advanceDay, advanceDays, playDay, prepareMatchday, addDays, mondayOf, humanClub, offseasonPhase, CONFIG } from '@ehm/core';
 import { human60, humanSeason } from './fixtures.ts';
 import { offseasonDay, advanceOffseason, milestoneDate } from '@ehm/data';
 import { OFFSEASON_PHASES } from '@ehm/core';
@@ -52,8 +52,9 @@ describe('Tagesschritt', () => {
     while (mondayOf(addDays(w.date, 1)) !== addDays(w.date, 1)) w = advanceDay(w).world;
     const monday = addDays(w.date, 1);
     const thursday = addDays(monday, 3);
-    w = { ...w, clubs: w.clubs.map((c) => (c.id === club.id ? { ...c, events: { ...c.events, plan: [{ id: 'teamabend', day: thursday }] } } : c)) };
-    const done = (x: World) => x.clubs.find((c) => c.id === club.id)!.events.done.some((d) => d.id === 'teamabend' && d.date === thursday);
+    const tid = CONFIG.P12.ON ? 'teamabendP12' : 'teamabend';
+    w = { ...w, clubs: w.clubs.map((c) => (c.id === club.id ? { ...c, events: { ...c.events, plan: [{ id: tid, day: thursday }] } } : c)) };
+    const done = (x: World) => x.clubs.find((c) => c.id === club.id)!.events.done.some((d) => d.id === tid && d.date === thursday);
     w = advanceDays(w, 3); // Mo–Mi
     expect(done(w)).toBe(false);
     expect(w.clubs.find((c) => c.id === club.id)!.events.plan.length).toBe(1);
