@@ -1,7 +1,7 @@
 /** Bereich `flow`: was andere Bereiche und die Außenseite (@ehm/core) brauchen. Importe zwischen Bereichen nur hierüber, innerhalb direkt. (P-10 C) */
 export { COMMANDS, COMMAND_NAMES, type CommandArgs, type CommandName, NOT_YOURS, ownsPlayer, ownsStaff, runCommand } from './commandList.ts';
 export {
-  type BusinessPatch, type StadiumPatch, markTerminSeen, readAwayPost, setBusiness, setInjuryPlay, setMatchplan,
+  type BusinessPatch, type StadiumPatch, markTerminSeen, readAwayPost, setBusiness, setInjuryPlay,
   setScoutRegion, ticketPricesLocked,
 } from './commands.ts';
 export { haltCount, openDecisions } from './decisions.ts';

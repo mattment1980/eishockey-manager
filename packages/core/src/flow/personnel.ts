@@ -9,6 +9,7 @@ import { EVT } from '../config/events.ts';
 
 import { clubOf, daysBetween, p12On, squadOf, staffOfClub, updateClub } from '../base/index.ts';
 import { relationOf } from '../team/index.ts';
+import { matchplanError } from '../lineup/index.ts';
 import { applyEffects, logEvent, type Effect } from '../effects/index.ts';
 import { recentCoachChanges } from '../people/index.ts';
 import { lageCtx } from './lageEvents.ts';
@@ -70,8 +71,17 @@ export function newCoachWeek(world: World, clubId: string, date: string): World 
   return logEvent(w, clubId, { date, defId: 'neuerBesen', title: 'Neuer Besen', text, tone: boost > 0 ? 'good' : 'bad', loud: true }, 'neuerBesen');
 }
 
-/** Aufstellung setzen; P-12 b5b: ein Kapitänswechsel hat Gewinner und Verlierer */
-export function setMatchplanP12(world: World, clubId: string, plan: Matchplan): World {
+/**
+ * Aufstellung setzen – die eine Eingabe dafür. Erst die Prüfung (`matchplanError`, T-12 B8): Ein ungültiger Plan wird mit Meldung
+ * abgelehnt und die Welt bleibt unverändert. P-12 b5b: ein Kapitänswechsel hat Gewinner und Verlierer.
+ */
+export function setMatchplanP12(world: World, clubId: string, plan: Matchplan): { world: World; error?: string } {
+  const error = matchplanError(world, clubId, plan);
+  if (error) return { world, error };
+  return { world: applyMatchplan(world, clubId, plan) };
+}
+
+function applyMatchplan(world: World, clubId: string, plan: Matchplan): World {
   const club = clubOf(world, clubId);
   const old = club?.matchplan?.captain;
   let w = updateClub(world, clubId, (c) => ({ ...c, matchplan: plan }));

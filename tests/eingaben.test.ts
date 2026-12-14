@@ -1,7 +1,7 @@
 /** Tests: alle Eingaben an einer Stelle (X-17b) – einheitliche Form, Vereinsprüfung, der Store ruft nur die Liste auf */
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
-import { COMMANDS, COMMAND_NAMES, NOT_YOURS, ownsPlayer, ownsStaff, runCommand } from '@ehm/core';
+import { COMMANDS, COMMAND_NAMES, NOT_YOURS, matchInputFor, ownsPlayer, ownsStaff, runCommand, simulateMatch } from '@ehm/core';
 import { startWorld } from './fixtures.ts';
 
 const world = startWorld(2026);
@@ -81,5 +81,37 @@ describe('Vereinsprüfung', () => {
     const p = world.players.find((x) => x.contract?.clubId === b.id)!;
     const r = runCommand(world, a.id, 'offerTermination', p.id);
     expect(typeof r.reply!.text).toBe('string');
+  });
+});
+
+// T-12 B8: Aufstellung prüfen, bevor sie gilt – die Prüfung liegt in core (für App und Mehrspieler dieselbe Regel)
+describe('Aufstellung als Eingabe (T-12 B8)', () => {
+  const plan = a.matchplan!;
+  const bad = (p: unknown) => runCommand(world, a.id, 'setMatchplan', p as typeof plan);
+  it('ein gültiger Plan gilt ohne Meldung', () => {
+    const r = runCommand(world, a.id, 'setMatchplan', { ...plan });
+    expect(r.error).toBeUndefined();
+    expect(r.world.clubs.find((c) => c.id === a.id)!.matchplan).toEqual(plan);
+  });
+  it('ungültige Pläne werden abgelehnt, die Welt bleibt unverändert', () => {
+    const cases = [
+      { ...plan, forwardLines: plan.forwardLines.slice(0, 2) },
+      { ...plan, forwardLines: [plan.forwardLines[0], plan.forwardLines[0], plan.forwardLines[2], plan.forwardLines[3]] },
+      { ...plan, forwardShares: [NaN, 1, 1, 1] },
+      { ...plan, forwardShares: [-1, 1, 1, 1] },
+      { ...plan, defenseShares: [0, 0, 0] },
+      { ...plan, forwardLines: [[plan.goalies[0], plan.forwardLines[0][1], plan.forwardLines[0][2]], ...plan.forwardLines.slice(1)] },
+      { ...plan, defensePairs: b.matchplan!.defensePairs },
+    ];
+    for (const p of cases) {
+      const r = bad(p);
+      expect(r.error, JSON.stringify(p.forwardLines?.length)).toBeTruthy();
+      expect(r.world).toBe(world);
+    }
+  });
+  it('ein Plan außerhalb des Formats bricht in der Engine mit klarer Meldung ab', () => {
+    const w2 = { ...world, clubs: world.clubs.map((c) => (c.id === a.id ? { ...c, matchplan: { ...plan, forwardLines: plan.forwardLines.slice(0, 2) } } : c)) };
+    const f = w2.competitions.flatMap((c) => c.fixtures).find((x) => x.home === a.id || x.away === a.id)!;
+    expect(() => simulateMatch(matchInputFor(w2, f))).toThrow(/passt nicht zum Format/);
   });
 });

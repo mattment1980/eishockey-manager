@@ -149,7 +149,7 @@ export {
   type StadiumPatch, advanceDay, advanceDays, advanceToNextEvent, beginSeason, beginSeasonFinances, closeMonth,
   closeMonthsBetween, coachPlanTests, haltCount, lineupQuestion, markTerminSeen, matchInputFor, nextMatchDay,
   openDecisions, ownsPlayer, ownsStaff, pendingCtx, playDay, playDays, playDueTests, playTest, prepareMatchday,
-  readAwayPost, resolvePending, runCommand, runWeekEvents, scheduleTest, setBusiness, setInjuryPlay, setMatchplan,
+  readAwayPost, resolvePending, runCommand, runWeekEvents, scheduleTest, setBusiness, setInjuryPlay,
   setScoutRegion, shortageFor, shortageYouth, testBlocked, testInput, testSlots, ticketPricesLocked, youngRuleFor,
 } from './flow/index.ts';
 export { PERSONNEL_FEED_EVENTS, planAiTermine, psychAdvice } from './flow/index.ts';

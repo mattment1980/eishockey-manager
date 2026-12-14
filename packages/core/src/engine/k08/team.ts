@@ -136,6 +136,11 @@ export class TK {
 
   constructor(readonly side: Side, readonly input: TeamInput) {
     const plan = input.plan;
+    // Plan außerhalb des Formats: klare Meldung statt Absturz mitten im Spiel (T-12 B8; Eingaben prüft `matchplanError`)
+    if (plan.forwardLines.length !== 4 || plan.forwardLines.some((l) => l.length !== 3) || plan.defensePairs.length !== 3 || plan.defensePairs.some((l) => l.length !== 2)
+      || plan.forwardShares.length !== 4 || plan.defenseShares.length !== 3) {
+      throw new Error(`Aufstellung von ${input.name} passt nicht zum Format (4 Sturmreihen zu 3, 3 Verteidigerpaare zu 2, Eiszeitanteile je Reihe)`);
+    }
     this.name = input.name; this.shortName = input.shortName;
     const by = new Map(input.players.map((p) => [p.id, p]));
     this.byId = by;

@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
-import { setInjuryPlay, setScoutRegion, setMatchplan } from '@ehm/core';
+import { setInjuryPlay, setScoutRegion, runCommand } from '@ehm/core';
 import { human60 } from './fixtures.ts';
 import { pruefeCore, BEREICHE, CORE } from './architektur-regeln.ts';
 import { oeffentlicheNamen, aussenGenutzt, tiefeImporte } from './aussenwirkung.ts';
@@ -47,11 +47,15 @@ describe('Aufbau von core', () => {
     if (other) expect(setInjuryPlay(w, mine, other.id, true).players.find((p) => p.id === other.id)).toBe(other);
     const scout = w.staff.find((s) => s.contract && s.contract.clubId !== mine);
     if (scout) expect(setScoutRegion(w, mine, scout.id, 'Nordamerika').staff.find((s) => s.id === scout.id)).toBe(scout);
-    const plan = w.clubs[1].matchplan!;
-    const x = setMatchplan(w, mine, plan);
+    const plan = { ...w.clubs[0].matchplan!, tactics: { ...w.clubs[0].matchplan!.tactics } };
+    const x = runCommand(w, mine, 'setMatchplan', plan).world;
     expect(x.clubs[0].matchplan).toBe(plan);
     expect(x.clubs[1]).toBe(w.clubs[1]);
-    expect(setMatchplan(w, null, plan)).toEqual(w);
+    expect(runCommand(w, null, 'setMatchplan', plan).world).toBe(w);
+    // fremde Aufstellung: abgelehnt, nichts ändert sich (T-12 B8)
+    const foreign = runCommand(w, mine, 'setMatchplan', w.clubs[1].matchplan!);
+    expect(foreign.error).toBeTruthy();
+    expect(foreign.world).toBe(w);
   });
 });
 

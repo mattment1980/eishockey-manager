@@ -3,7 +3,7 @@
  * Stellen gleich rechnen: `autoMatchplan` (Generator, `rebuild.ts`, Neuaufbau nach Transfer und Ausfällen, Saisonziel, Vorschau,
  * Knopf „KI stellt auf“), `coverPlan`, Personalnot/Auffüllen am Spieltag, Oberfläche.
  */
-import type { Matchplan, Player, World } from '@ehm/schema';
+import { MatchplanSchema, type Matchplan, type Player, type World } from '@ehm/schema';
 import type { LineupOptions } from './lineup.ts';
 import { checkPlan, type CheckContext, type CheckRules, type RuleCheck } from '../base/index.ts';
 import { homeNation, rulesOf, type Rules } from '../base/index.ts';
@@ -54,4 +54,25 @@ export function youngOption(world: World, club: Club): { born: string; bonus: nu
   // Es zählt der Jahrgang: Saisonalter bis YOUNG_AGE (K-18 3b)
   const born = `${world.season - SQUAD.YOUNG_AGE - 1}-12-31`;
   return bonus ? { born, bonus } : undefined;
+}
+
+/**
+ * Eingabe einer Aufstellung prüfen (T-12 B8): Fehlermeldung für den Manager oder `null`, wenn der Plan gilt. Gehört nach `core`, damit
+ * App, Mehrspieler und Oberfläche dieselbe Regel haben. Geprüft wird nur, was die Engine nicht selbst ausgleicht:
+ * Datenformat, jeder Spieler höchstens einmal in Reihen und Paaren, kein Torhüter auf einem Feldspielerplatz, Eiszeitanteile gültig,
+ * nur Spieler des eigenen Einsatzkaders. Ausnahme: Wer schon im bisherigen Plan stand und den Verein inzwischen verlassen hat, sperrt
+ * die Eingabe nicht – der Spieltag ersetzt Abgänge ohnehin (`coverPlan`, `sanitizePlan`), sonst ließe sich z. B. die Taktik nicht ändern.
+ */
+export function matchplanError(world: World, clubId: string, plan: Matchplan, before: Matchplan | null | undefined = clubOf(world, clubId)?.matchplan): string | null {
+  if (!MatchplanSchema.safeParse(plan).success) return 'Die Aufstellung passt nicht zum Format (4 Sturmreihen, 3 Verteidigerpaare, 2 Torhüter).';
+  const main = [...plan.forwardLines.flat(), ...plan.defensePairs.flat()];
+  if (new Set(main).size !== main.length) return 'Ein Spieler steht mehrfach in den Reihen.';
+  const shares = [...plan.forwardShares, ...plan.defenseShares];
+  if (shares.some((x) => !Number.isFinite(x) || x < 0)) return 'Eiszeitanteile müssen Zahlen ab 0 sein.';
+  if (plan.forwardShares.reduce((a, b) => a + b, 0) <= 0 || plan.defenseShares.reduce((a, b) => a + b, 0) <= 0) return 'Mindestens eine Sturmreihe und ein Verteidigerpaar brauchen Eiszeit.';
+  const squad = new Map(squadOf(world, clubId).map((p) => [p.id, p]));
+  const known = new Set(before ? [...before.forwardLines.flat(), ...before.defensePairs.flat(), ...before.goalies] : []);
+  for (const id of [...main, ...plan.goalies]) if (!squad.has(id) && !known.has(id)) return 'In der Aufstellung steht ein Spieler, der nicht zum Kader gehört.';
+  if (main.some((id) => squad.get(id)?.position === 'G')) return 'Ein Torhüter kann nicht als Feldspieler aufgestellt werden.';
+  return null;
 }

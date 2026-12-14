@@ -3,7 +3,7 @@
  * Der Store ruft sie nur auf. Später lassen sie sich als Befehle übertragen und auf dem Server gleich ausführen.
  * Jede Funktion ändert nur den Verein `clubId` bzw. dessen Spieler/Staff; ohne Verein bleibt die Welt unverändert.
  */
-import type { ClubBusiness, ClubStadium, Matchplan, StandValues, TerminPlan, Training, World } from '@ehm/schema';
+import type { ClubBusiness, ClubStadium, StandValues, TerminPlan, Training, World } from '@ehm/schema';
 import { bizOf } from '../business/index.ts';
 import { updateClub, playsFor, contractedTo } from '../base/index.ts';
 import { changePrices } from '../arena/index.ts';
@@ -15,7 +15,6 @@ import { summerOf, setSummer } from '../base/index.ts';
 type ClubId = string | null | undefined;
 
 /** Aufstellung setzen */
-export const setMatchplan = (w: World, clubId: ClubId, plan: Matchplan): World => updateClub(w, clubId, (c) => ({ ...c, matchplan: plan }));
 
 /** Training ändern (Wochenplan, Einzeltraining, Co-Trainer-Regel) */
 export const setTraining = (w: World, clubId: ClubId, patch: Partial<Training>): World =>

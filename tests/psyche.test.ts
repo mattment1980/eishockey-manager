@@ -396,7 +396,7 @@ describe('Grundeigenschaften (P-12)', () => {
     expect(cabinPairs(w1, club.id).some((x: { a: { id: string }; b: { id: string } }) => x.a.id === p.id || x.b.id === p.id)).toBe(false);
     expect(COMMANDS.liftSuspension(w1, club.id, p.id).players.find((x) => x.id === p.id)!.suspended).toBe(0);
     const old = sq.find((x) => x.id === club.matchplan!.captain)!;
-    const w2 = COMMANDS.setMatchplan(w, club.id, { ...club.matchplan!, captain: p.id });
+    const w2 = COMMANDS.setMatchplan(w, club.id, { ...club.matchplan!, captain: p.id }).world;
     expect(w2.players.find((x) => x.id === p.id)!.condition.morale).toBeGreaterThan(p.condition.morale);
     expect(w2.players.find((x) => x.id === old.id)!.condition.morale).toBeLessThan(old.condition.morale);
   });
