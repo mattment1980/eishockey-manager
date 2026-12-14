@@ -1,7 +1,7 @@
 /** P-12 Charakter: Grundeigenschaften (Schema a2, Erzeugung a3) */
 import { describe, expect, it } from 'vitest';
 import { PSYCHE_KEYS } from '@ehm/schema';
-import { CONFIG, archiveSeason, HOOKS, COMMANDS, cabinPairs, applyEffects, psychFit, planAiTermine, psychAdvice, mondayOf, teamFundLeft, staffSalary, aiCoachChanges, coachSkill, compOf, eventCtx, isHuman, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore } from '@ehm/core';
+import { CONFIG, archiveSeason, HOOKS, COMMANDS, cabinPairs, applyEffects, psychFit, planAiTermine, psychAdvice, mondayOf, teamFundLeft, staffSalary, aiCoachChanges, coachSkill, compOf, aiReleaseTroublemakers, troublemakers, pairKey, eventCtx, isHuman, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore } from '@ehm/core';
 import type { TeamInput } from '@ehm/core';
 import { LAB } from '@ehm/data';
 import { aiSeason, startWorld } from './fixtures.ts';
@@ -384,6 +384,30 @@ describe('Grundeigenschaften (P-12)', () => {
     expect(coachSkill(weak)).toBeLessThan(coachSkill(old) - CONFIG.COACH_FIRE.BELOW);
     const kept = aiCoachChanges({ ...base, staff: [...w0.staff.filter((s) => !(s.role === 'headCoach' && !s.contract)), weak] }, date);
     expect(coachOf(kept).id).toBe(old.id);
+  });
+
+  it('Unruhestifter (b7-4): erkannt nach sichtbaren Feindschaften und Bindung, in kaputter Kabine aufgelöst', () => {
+    if (!CONFIG.P12.ON) return;
+    const w0 = startWorld(2026, { singleLeague: true });
+    const club = w0.clubs.find((c) => c.controller.type === 'ai' && c.matchplan)!;
+    const squad = squadOf(w0, club.id);
+    const bad = squad[0];
+    const head = w0.staff.find((s) => s.role === 'headCoach' && s.contract?.clubId === club.id)!;
+    const rel: Record<string, number> = { ...w0.relations, [pairKey(bad.id, head.id)]: 150 };
+    // Feindschaften des Unruhestifters, dazu eine vergiftete Kabine
+    for (let i = 0; i < squad.length; i++) for (let j = i + 1; j < squad.length; j++) rel[pairKey(squad[i].id, squad[j].id)] = -150;
+    const w = {
+      ...w0, relations: rel,
+      players: w0.players.map((p) => (p.id === bad.id ? { ...p, bond: { clubId: club.id, since: w0.date, value: 20 } } : p)),
+      clubs: w0.clubs.map((c) => (c.id === club.id ? { ...c, boardConfidence: 5, mood: { ...c.mood, fans: 5 }, lead: { ...c.lead!, stage: 0, planEnd: 50_000_000, lower: 0 } } : c)),
+    };
+    expect(troublemakers(w, club.id).map((x) => x.p.id)).toContain(bad.id);
+    const out = aiReleaseTroublemakers(w, w.date);
+    const gone = out.players.find((p) => p.id === bad.id)!;
+    expect(gone.contract).toBeNull();
+    expect(out.market.news.some((n) => n.text.includes('beiderseitigem Einvernehmen'))).toBe(true);
+    // höchstens einer je Monat
+    expect(aiReleaseTroublemakers(out, out.date).players.filter((p) => p.contract?.clubId === club.id).length).toBe(squad.length - 1);
   });
 });
 

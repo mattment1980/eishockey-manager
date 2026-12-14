@@ -11,7 +11,7 @@ import { LAGE } from '../config/events.ts';
 import { addDays, boardCharacter, clubOf, daysBetween, fixturesOfClub, isHuman, mondayOf, squadOf, staffOfClub, updateClub, type MatchResult } from '../base/index.ts';
 import { wantsOut } from '../market/index.ts';
 import type { Trigger } from '../effects/index.ts';
-import { cabinMood, hasTrait, seesRelation } from '../team/index.ts';
+import { cabinMood, hasTrait, seesRelation, troublemakers } from '../team/index.ts';
 import { releasePlayer } from '../club/index.ts';
 import { leadershipMood } from '../team/index.ts';
 import {
@@ -197,11 +197,19 @@ export function fireTrigger(world: World, clubId: string, trigger: Trigger, date
       continue;
     }
     const coach = decider(w, clubId, human);
-    const opt = def.aiRule === 'finance' && !human ? financeChoice(def, clubOf(w, clubId)!) : leanChoice(def, coach, ctx.roll(`wahl:${def.id}`));
+    const opt = !human && def.aiRule === 'finance' ? financeChoice(def, clubOf(w, clubId)!)
+      : (!human && def.aiRule === 'troublemaker' && releaseChoice(w, clubId, def, ctx, subs)) || leanChoice(def, coach, ctx.roll(`wahl:${def.id}`));
     const out = opt.resolve({ ...ctx, pendingOption: { defId: def.id, option: opt.id } });
     w = applyAnlass(w, clubId, def, ctx, out, { option: opt.id, label: opt.label, ...(human && coach && { byCoach: coach }) });
   }
   return w;
+}
+
+/** P-12 b7: Ist der Betroffene für den Staff ein Unruhestifter, gibt die KI ihn frei (die Option, die den Vertrag auflöst) */
+function releaseChoice(world: World, clubId: string, def: RandomDef, ctx: EventCtx, subs: Player[]) {
+  const s = subs[0];
+  if (!s || !troublemakers(world, clubId).some((x) => x.p.id === s.id)) return null;
+  return def.options.find((o) => o.resolve({ ...ctx, subject: s }).effects.some((e) => e.kind === 'release')) ?? null;
 }
 
 /**

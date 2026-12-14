@@ -924,7 +924,7 @@ export const LAGE_SPEC: RandomSpec[] = [
   },
   // Wechselwunsch: bittet um Freigabe (ausgelöst: Bindung unter BOND.WISH)
   {
-    id: 'lageFreigabe', category: 'team', weight: 1, cooldown: 26, only: 'p12', trigger: 'transferWish', source: 'cabin', direction: 'bad', priority: 3,
+    id: 'lageFreigabe', category: 'team', weight: 1, cooldown: 26, only: 'p12', trigger: 'transferWish', source: 'cabin', direction: 'bad', priority: 3, aiRule: 'troublemaker',
     title: '{subject} bittet um Freigabe',
     text: '{subject} kommt ins Büro: Er will weg. Am liebsten sofort.',
     options: [

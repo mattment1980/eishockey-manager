@@ -6,7 +6,8 @@ import type { Player, World } from '@ehm/schema';
 import { CABIN, REL } from '../config/relations.ts';
 import { clamp, clubOf, squadOf } from '../base/index.ts';
 import { hasTrait } from './pairs.ts';
-import { relationOf } from './relations.ts';
+import { relationOf, seesRelation } from './relations.ts';
+import { TROUBLE } from '../config/relations.ts';
 
 export interface CabinPair { a: Player; b: Player; value: number }
 
@@ -93,4 +94,16 @@ export function friendCounts(pairs: CabinPair[]): Map<string, number> {
     out.set(b.id, (out.get(b.id) ?? 0) + (value >= REL.FRIEND ? 1 : 0));
   }
   return out;
+}
+
+/** P-12 b7: Unruhestifter im Kader, wie der Staff sie sieht – Zahl der sichtbaren Feindschaften (absteigend), nur mit niedriger Bindung */
+export function troublemakers(world: World, clubId: string, pairs = cabinPairs(world, clubId)): { p: Player; enemies: number }[] {
+  const n = new Map<string, number>();
+  for (const { a, b, value } of pairs) if (value <= REL.ENEMY && seesRelation(world, clubId, a, b)) {
+    n.set(a.id, (n.get(a.id) ?? 0) + 1);
+    n.set(b.id, (n.get(b.id) ?? 0) + 1);
+  }
+  const byId = new Map(pairs.flatMap(({ a, b }) => [[a.id, a], [b.id, b]] as [string, Player][]));
+  return [...n].filter(([id, k]) => k >= TROUBLE.ENEMIES && (byId.get(id)!.bond?.value ?? 100) < TROUBLE.BOND_BELOW)
+    .map(([id, k]) => ({ p: byId.get(id)!, enemies: k })).sort((x, y) => y.enemies - x.enemies);
 }

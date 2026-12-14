@@ -58,7 +58,7 @@ export {
   tacticValueLabel, teamClimate, teamFamiliarity, teamStrength, dayStrength, unitChemistry, updateAfterGames, youngOption,
 } from './lineup/index.ts';
 export {
-  cabinMood, cabinPairs, calmOf, hasTrait, leadershipMood, moraleMiddle, pairKey, psychFit, psycheRelation, relationOf,
+  cabinMood, cabinPairs, calmOf, hasTrait, troublemakers, leadershipMood, moraleMiddle, pairKey, psychFit, psycheRelation, relationOf,
   rollEnvironment, seesRelation,
 } from './team/index.ts';
 export { drainFactor, gameMorale, scoreEffect, simulateMatch, tankStep, traitShift } from './engine/index.ts';
@@ -143,7 +143,7 @@ export {
 export {
   type GemTier, activeSearches, addAgentCall, addSearch, agentDay, aiAcademy, aiBusinessChoice, aiInvest, aiRestructure, aiVenueSummer, aiVenueWishes, answerAgent, askWaiver, calcSpread, checkContractPromises, directorReports, directorWeek, emergencyRelease, forcedReleaseFee, investAdviceAll, leagueMean, markReportsSeen, marketAdvance, marketDay, marketTrendWords, matchesSearch, monthsLeft, moveSearch, offerTermination, openAgentCalls, openReports, openRestructuring, payrollFor, perceivedDemand, releaseFee, releasePlayer, relegationDanger, relegationRelease, removeSearch, reserveOf, restructureFailures, restructureStatus, scoutingRound, seasonPriceStep, stageOf, standardTerms, summerSwapRelease, terminationCandidates, terminationChance, tryoutFee, tryoutsEnding, uncoveredNeeds,
 } from './club/index.ts';
-export { aiCoachChanges, coachSkill } from './club/index.ts';
+export { aiCoachChanges, aiReleaseTroublemakers, coachSkill } from './club/index.ts';
 export {
   type BusinessPatch, COMMANDS, COMMAND_NAMES, type CommandArgs, type CommandName, type MatchPlayer, NOT_YOURS,
   type StadiumPatch, advanceDay, advanceDays, advanceToNextEvent, beginSeason, beginSeasonFinances, closeMonth,

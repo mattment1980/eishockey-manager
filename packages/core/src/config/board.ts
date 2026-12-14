@@ -39,3 +39,7 @@ export const COACH_FIRE = {
   LOSS_STREAK: 3, CALM: -30, PLACE_BEHIND: 3, MAX_STAGE: 1, GAP_WEEKS: 20,
   BELOW: 2, ABOVE: 1,
 };
+
+/** P-12 b7 Vertragsauflösung eines Unruhestifters durch die KI mitten in der Saison: Kabine unter CABIN und Ruhe unter CALM, ohne Eskalation,
+ * Saisonende laut Plan nach Abfindung nicht unter der Untergrenze des Korridors, höchstens einer je GAP_DAYS Tage. Spannen −60–−20 / −50–−10 / 14–60 */
+export const TROUBLE_RELEASE = { CABIN: -40, CALM: -30, GAP_DAYS: 30 };

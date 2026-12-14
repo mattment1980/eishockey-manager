@@ -189,7 +189,7 @@ export interface RandomDef {
   /** Antwort, die der Co-Trainer ohne Entscheidung wählt */
   fallback: string;
   alwaysAsk?: boolean;
-  aiRule?: 'finance';
+  aiRule?: 'finance' | 'troublemaker';
   // ---- P-12 b3a (Bedeutung in eventFormat.ts) ----
   source: Source;
   direction: Direction;

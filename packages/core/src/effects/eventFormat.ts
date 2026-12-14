@@ -276,7 +276,8 @@ export interface RandomSpec {
   /** immer als Popup beim Manager (Ausnahme von der Drossel; Geldentscheidung, Matthias 13.12.2026) */
   alwaysAsk?: true;
   /** KI-Vereine entscheiden nach der Vereinsführung statt nach dem Trainer (Antworten zahlen / gegenangebot / ablehnen) */
-  aiRule?: 'finance';
+  /** KI-Regel statt Wahl nach Charakter: 'finance' Geldfragen (b4), 'troublemaker' Unruhestifter freigeben (Option mit Auflösung, b7) */
+  aiRule?: 'finance' | 'troublemaker';
   /** nur mit P-12 im Topf (`p12`) bzw. nur ohne (`off`: vorhandener Eintrag, den P-12 durch einen umgebauten ersetzt) */
   only?: 'p12' | 'off';
   /** stiller Anlass: Ergebnisse ohne Antwort */
