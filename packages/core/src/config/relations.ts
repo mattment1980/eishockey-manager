@@ -27,16 +27,19 @@ export const REL_MATRIX = {
 export const REL = {
   /** feste Gemeinsamkeiten im Basiswert: Landsleute fern der Heimat (gemeinsame Nationalität, nicht die des Vereins), Altersabstand höchstens AGE_GAP Jahre, gleicher Ausbildungsverein; je 0–15 */
   COUNTRYMEN: 8, SAME_AGE: 4, AGE_GAP: 2, SAME_YOUTH: 6,
-  /** je Spiel: zusammen in einer Reihe bzw. einem Verteidigerpaar (0–2), zusätzlich bei Sieg (0–1) */
-  SHARED: 0.6, WIN: 0.2,
   /**
-   * K-1 Reibung nach Niederlage (Matthias 14.12.2026): je Paar einer Einheit, die verloren hat, − LOSS × (1 + Reizbarkeit beider).
+   * je Spiel: zusammen in einer Reihe bzw. einem Verteidigerpaar SHARED (0–2). Sieg und Niederlage (K-1c, Matthias 14.12.2026) wirken mannschaftsweit
+   * auf jedes Paar im Spielberichtsbogen: Sieg + WIN (0–1), Niederlage − Reibung (unten); Reihenpartner × UNIT (1–3)
+   */
+  SHARED: 0.6, WIN: 0.5, UNIT: 2,
+  /**
+   * K-1 Reibung nach Niederlage (Matthias 14.12.2026): je Paar im Spielberichtsbogen − LOSS × (1 + Reizbarkeit beider), Reihenpartner × UNIT.
    * Reizbarkeit je Person = Σ |Gewicht| × Abweichung von der Mitte (negatives Gewicht: nur der Teil unter der Mitte, positives: nur darüber);
    * ab LOSS_STREAK Niederlagen in Folge × LOSS_STREAK_X. Gegen die Erwartung (K-1b): × 2^((eigene − gegnerische Mannschaftsstärke) / LOSS_DOUBLE) –
    * Pleite des Favoriten reibt mehr, des Außenseiters weniger (Abstand 40 bei Doppel 25 → × 3 bzw. × 0,33).
    * Spannen LOSS 0,2–1,5 · Gewichte 0–3 · LOSS_STREAK 2–5 · LOSS_STREAK_X 1–3 · LOSS_DOUBLE 10–50
    */
-  LOSS: 0.8, LOSS_TOUCHY: { composure: -1.5, agreeableness: -1.5, selfControl: -1, ego: 1 } as Partial<Record<PsycheKey, number>>,
+  LOSS: 0.4, LOSS_TOUCHY: { composure: -1.5, agreeableness: -1.5, selfControl: -1, ego: 1 } as Partial<Record<PsycheKey, number>>,
   LOSS_STREAK: 3, LOSS_STREAK_X: 2, LOSS_DOUBLE: 25,
   /** je Spiel: Mentor ↔ junger Spieler bis YOUNG_UNTIL (0–1); Seele der Mannschaft ↔ jeder im Kader (0–0,5) */
   MENTOR: 0.3, YOUNG_UNTIL: 23, SOUL: 0.15,

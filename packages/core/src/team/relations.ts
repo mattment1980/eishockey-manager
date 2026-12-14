@@ -99,16 +99,25 @@ export function updateRelations(world: World, games: { fixture: Fixture; result:
       const dressed = new Set([...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies]);
       const stats = new Map(result.playerStats.filter((s) => s.team === side).map((s) => [s.playerId, s]));
       const young = (p: Player) => ageOn(p.birthDate, world.date) <= REL.YOUNG_UNTIL;
-      // gemeinsame Eiszeit in derselben Einheit, gemeinsamer Sieg; nach Niederlage Reibung je nach Charakter und Erwartung (K-1, K-1b)
+      // Sieg und Niederlage mannschaftsweit (K-1c): jedes Paar im Spielberichtsbogen; Niederlage reibt nach Charakter und Erwartung (K-1, K-1b);
+      // Reihenpartner × UNIT, dazu gemeinsame Eiszeit
       const lost = result.score[side] < result.score[1 - side];
       const oppId = side === 0 ? fixture.away : fixture.home;
       const gap = (strength?.get(clubId) ?? 0) - (strength?.get(oppId) ?? 0);
       const lossW = lost ? REL.LOSS * (losingStreak(world, clubId) >= REL.LOSS_STREAK ? REL.LOSS_STREAK_X : 1) * 2 ** (gap / REL.LOSS_DOUBLE) : 0;
       const touchy = new Map(lost ? roster.map((p) => [p.id, touchiness(p.psyche)] as const) : []);
+      const outcome = (a: string, b: string) => (won ? REL.WIN : lost ? -lossW * (1 + (touchy.get(a) ?? 0) + (touchy.get(b) ?? 0)) : 0);
+      const unitPairs = new Set<string>();
       for (const unit of units) for (let i = 0; i < unit.length; i++) for (let j = i + 1; j < unit.length; j++) {
-        const friction = lost ? lossW * (1 + (touchy.get(unit[i]) ?? 0) + (touchy.get(unit[j]) ?? 0)) : 0;
-        add(unit[i], unit[j], REL.SHARED + (won ? REL.WIN : 0) - friction);
-        together.add(pairKey(unit[i], unit[j]));
+        const k = pairKey(unit[i], unit[j]);
+        if (unitPairs.has(k)) continue;
+        unitPairs.add(k);
+        add(unit[i], unit[j], REL.SHARED + REL.UNIT * outcome(unit[i], unit[j]));
+        together.add(k);
+      }
+      const sheet = [...dressed];
+      if (won || lost) for (let i = 0; i < sheet.length; i++) for (let j = i + 1; j < sheet.length; j++) {
+        if (!unitPairs.has(pairKey(sheet[i], sheet[j]))) add(sheet[i], sheet[j], outcome(sheet[i], sheet[j]));
       }
       for (const p of roster) {
         // Mentor ↔ junge Spieler, Seele der Mannschaft ↔ alle
