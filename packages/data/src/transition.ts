@@ -1,7 +1,7 @@
 import type { World, Player, News, Position } from '@ehm/schema';
 import { makeContract, EMPTY_MARKET } from '@ehm/schema';
 import {
-  YOUNG, Rng, groupRoom, overall, toDisplay, ageOn, beginSeason, seedChemistry, refreshLineup, standardTerms, contractCost, TARGET, dedupeRosterFaces, PROMOTION, regionOf, restructureFailures, DEBT, AI_MONEY, FREE_AGENTS, releasePlayer, releaseFee, fansChange, MARKET_VALUE, recordDeal, CONFIG, marketSalary, archiveSeason, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium, clubOf, YOUTH, payrollOf, payFactorOf, monthsLeft, nextSeasonOutlook, payrollFor, creditLineOf, relegationRelease, forcedReleaseFee, summerSwapRelease, contractedTo, contractSquadOf,
+  YOUNG, Rng, groupRoom, overall, toDisplay, ageOn, beginSeason, seedChemistry, refreshLineup, standardTerms, contractCost, TARGET, dedupeRosterFaces, PROMOTION, regionOf, restructureFailures, DEBT, AI_MONEY, FREE_AGENTS, releasePlayer, releaseFee, fansChange, MARKET_VALUE, recordDeal, CONFIG, marketSalary, archiveSeason, characterYear, summerRelations, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium, clubOf, YOUTH, payrollOf, payFactorOf, monthsLeft, nextSeasonOutlook, payrollFor, creditLineOf, relegationRelease, forcedReleaseFee, summerSwapRelease, contractedTo, contractSquadOf,
 } from '@ehm/core';
 import type { Club, League } from '@ehm/schema';
 import { NEWCOMER_CITIES, NEWCOMER_COLORS, NEWCOMER_NICKS, REAL_COMBOS, STRONG_IMPORTS, FRESH_LEVELS } from './leagueSystem.ts';
@@ -46,7 +46,9 @@ type Transition = ReturnType<typeof openTransition>;
 /** Schritt 1: Saison archivieren, Auf- und Abstieg samt Zwangsabstiegen bestimmen und melden */
 function openTransition(input: World) {
   // Abgeschlossene Saison archivieren (Tabelle, Teamstatistik, Spielerkarrieren)
-  const archived = archiveSeason(input);
+  // P-12 a6: Erlebnisse der Saison verschieben den Charakter, Formbarkeit altert, Züge neu (nur mit P-12)
+  // K-1d: normale Erlebnisse zwischen Spielern verblassen über den Sommer, Feindschaften und enge Freundschaften bleiben
+  const archived = summerRelations(characterYear(archiveSeason(input)));
   // O-36: Nachwuchsförderung der Liga für die abgelaufene Saison abrechnen (gebucht zum Saisonstart in beginSeasonFinances)
   const fund = youthFundSettlement(input);
   const world = { ...archived, clubs: archived.clubs.map((c) => (fund.has(c.id) ? { ...c, youthFund: fund.get(c.id)! } : c)) };

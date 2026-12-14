@@ -31,7 +31,9 @@ describe('Baustein 0: B-10 Eigengewächse behalten ihren Ausbildungsverein', () 
     expect(r.error).toBeFalsy();
     const p = r.world.players.find((x) => x.id === id)!;
     expect(p.youthClub).toBe(ai.id);
-    expect(core.homegrownDiscount(r.world, p, ai.id)).toBeGreaterThan(0);
+    // P-12 b6: der Rabatt kommt aus der Bindung (Heimat zählt dort), nicht sofort bei der Unterschrift
+    if (!CONFIG.P12.ON) expect(core.homegrownDiscount(r.world, p, ai.id)).toBeGreaterThan(0);
+    else expect(core.bondTarget(r.world, p, ai.id)).toBeGreaterThan(core.bondTarget(r.world, { ...p, youthClub: null }, ai.id));
   });
 });
 

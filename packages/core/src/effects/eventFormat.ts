@@ -17,7 +17,7 @@
  * Bilder: `image` = Dateiname ohne Endung in apps/web/public/images/events/ (Datei zusätzlich in FILES in apps/web/src/images.ts).
  * Prüfen: pnpm check:params events (prüft u. a. jedes Event auf Bild, Platzhalter, Standardantwort; Bilanz: npx tsx scripts/event-check.ts).
  */
-import type { TraitId } from '@ehm/schema';
+import type { PsycheKey, StaffRole, TraitId } from '@ehm/schema';
 import type { Effect, EventCategory, Outcome } from './events.ts';
 
 export type Tone = Outcome['tone'];
@@ -32,6 +32,8 @@ export interface Cond {
   losingStreakAtLeast?: number;
   /** Fanstimmung unter */
   fansBelow?: number;
+  /** Fanstimmung über (P-12) */
+  fansAbove?: number;
   /** Durchschnittsmoral des Kaders unter / über */
   avgMoraleBelow?: number;
   avgMoraleAbove?: number;
@@ -59,6 +61,53 @@ export interface Cond {
   housing?: string[];
   /** höchstens so viele Eisflächen */
   rinksAtMost?: number;
+  // ---- P-12 b3a: Lage, Beziehungen, Charakter (Lagewerte −100 … +100, aus `flow` in den Kontext gereicht) ----
+  cabinBelow?: number; cabinAbove?: number;
+  leadBelow?: number; leadAbove?: number;
+  /** Vorstandsvertrauen, Mäzen-Stimmung, Sponsorenstimmung (0–100) */
+  boardBelow?: number; boardAbove?: number;
+  backerBelow?: number; backerAbove?: number;
+  sponsorsBelow?: number;
+  /** Verein hat einen aktiven Mäzen */
+  hasPatron?: boolean;
+  /** Siege in Folge mindestens */
+  winStreakAtLeast?: number;
+  /** Umfeldfaktor über (nervöser Standort) */
+  envAbove?: number;
+  /** Beziehung zwischen {subject} und {subject2} unter / über */
+  pairBelow?: number; pairAbove?: number;
+  /** Beziehung des Cheftrainers zu {subject} (und {subject2}, falls vorhanden) mindestens */
+  coachRelationAtLeast?: number;
+  /** Beziehung des Kapitäns zu {subject} und {subject2} mindestens */
+  captainRelationAtLeast?: number;
+  /** Grundeigenschaft von {subject} über / unter (0–200, 100 = Mitte) */
+  subjectPsycheAbove?: { key: PsycheKey; value: number };
+  subjectPsycheBelow?: { key: PsycheKey; value: number };
+  /** {subject} hat mindestens so viele Freunde im Kader (Beziehung ab REL.FRIEND) */
+  subjectFriendsAtLeast?: number;
+  /** Trainerteam (Cheftrainer oder Co-Trainer) hat diesen Zug (Stärke ab 50) */
+  staffTrait?: TraitId;
+  /** Staff mit dieser Rolle im Verein (z. B. psychologist) */
+  hasStaff?: StaffRole;
+  /** Vereinsregel dieser Saison aktiv (z. B. strafenkatalog) */
+  rule?: string;
+  /** dieses Event wurde in den letzten `weeks` Wochen mit dieser Antwort beantwortet */
+  recentAnswer?: { id: string; option: string; weeks: number };
+  /** Wurf mit Chance aus Werten: Grundchance + coachRel × Beziehung Trainer–{subject}/100 + Σ Gewicht × (Grundeigenschaft − 100)/100 */
+  chance?: { key: string; base: number; coachRel?: number; psyche?: Partial<Record<PsycheKey, number>> };
+  /** b5c: Tabellenplatz höchstens; Platz schlechter als das Saisonziel (mit Spielraum 1) */
+  placeAtMost?: number;
+  behindGoal?: true;
+  /** b5c: Eskalationsstufe der Finanzen mindestens */
+  stageAtLeast?: number;
+  /** b5c: Derby (Rivale) in dieser Woche */
+  derbyWeek?: true;
+  /** b5c: eines dieser Ereignisse in den letzten `weeks` Wochen */
+  recentEvent?: { ids: string[]; weeks: number };
+  /** b5c: in den letzten Wochen ist ein Kabinen-Anlass durchgesickert */
+  recentLeak?: number;
+  /** Zusage: Ergebnis bei Prüfung (nur in Ergebnissen, die eine Zusage auswerten) */
+  pledge?: 'kept' | 'broken';
   any?: Cond[];
   not?: Cond;
 }
@@ -82,6 +131,14 @@ export interface PlayerFilter {
   ageAtLeast?: number;
   /** Nachwuchs: Talent mindestens so viele Sterne (echte Einschätzung 0,5–5) */
   starsAtLeast?: number;
+  /** P-12: Eiszeit (gleitender Schnitt) unter der Erwartung seiner Rolle */
+  iceShort?: true;
+  /** P-12: Form über / Bindung unter */
+  formAbove?: number;
+  bondBelow?: number;
+  /** P-12: Fanliebling bzw. Eigengewächs des Vereins */
+  fanFavorite?: true;
+  homegrown?: true;
 }
 
 /** Auswahl eines betroffenen Spielers. Findet sich niemand, passt das Event bzw. Ergebnis gerade nicht. */
@@ -98,8 +155,36 @@ export interface Pick {
   notFirst?: true;
   /** schon beim Planen gewählten Spieler nehmen, falls vorhanden */
   preferGiven?: true;
-  /** zufällig (Schlüssel für den Wurf), der Stärkste oder der mit der niedrigsten Moral */
-  by: { random: string } | 'best' | 'lowestMorale';
+  // ---- P-12 b3a: Wahl unter den Passenden, gewichtet nach Ausprägung (Matthias 13.12.2026) ----
+  /** Grundeigenschaft: hoch oder niedrig; gewichtet nach Abstand zur Mitte (nur Spieler auf der richtigen Seite) */
+  psyche?: { key: PsycheKey; high: boolean };
+  /** Beziehung zum ersten Gewählten unter / über; gewichtet nach Abstand zur Schwelle */
+  relationToFirst?: { below?: number; above?: number };
+  /** hat im Kader mindestens eine Beziehung in diesem Bereich (unter / über); gewichtet nach deren Zahl – für Paar-Anlässe der erste Beteiligte */
+  hasRel?: { below?: number; above?: number };
+  /** Beziehung zum Cheftrainer unter / über; gewichtet nach Abstand */
+  relationToCoach?: { below?: number; above?: number };
+  /** Zahl der Freunde im Kader (Beziehung ab REL.FRIEND) höchstens / mindestens */
+  friendsAtMost?: number;
+  friendsAtLeast?: number;
+  /** höchstens so alt (Jahre am Datum) */
+  ageAtMost?: number;
+  /** im ersten Jahr im Verein (Bindung seit < 1 Jahr) */
+  newInClub?: true;
+  /** Import (Leitplanke: Heimatnation des Vereins) */
+  isImport?: true;
+  /** gleiche Positionsgruppe wie der erste Gewählte bevorzugt (Gewicht × 2) */
+  samePosAsFirst?: true;
+  /** Gewicht × 2 für Spieler mit einem dieser Züge */
+  double?: TraitId[];
+  /** b5c: erster Beteiligter des jüngsten dieser Ereignisse in den letzten `weeks` Wochen */
+  fromRecent?: { ids: string[]; weeks: number };
+  /** zuerst der Kapitän, falls es einen gibt (Wortführer des Mannschaftsrats) */
+  captainFirst?: true;
+  /** Wortführer eines Lagers (Lagerbildung): 0 = größeres, 1 = kleineres Lager */
+  camp?: 0 | 1;
+  /** zufällig (Schlüssel für den Wurf), gewichtet nach den Merkmalen oben (Schlüssel), der Stärkste oder der mit der niedrigsten Moral */
+  by: { random: string } | { weighted: string } | 'best' | 'lowestMorale';
 }
 
 /**
@@ -109,18 +194,29 @@ export interface Pick {
  */
 export type EffectSpec = Effect & { wear?: true; round?: true; ticketShare?: number };
 
+/** P-12 b3a: Neigung einer Antwort in Grundeigenschaften (Wahl von KI-Trainer und Co-Trainer, gewichtet) */
+export type Lean = Partial<Record<PsycheKey, number>>;
+/** P-12 b3a: Quelle (Lagewert), Richtung, Darstellung eines Anlasses */
+export type Source = 'cabin' | 'lead' | 'neutral';
+export type Direction = 'good' | 'bad' | 'open';
+export type Display = 'popup' | 'note' | 'feed' | 'noteFeed';
+/** P-12 b3a: ausgelöste Anlässe hängen an einem Ereignis statt an den Raten */
+export type Trigger = 'bestFriends' | 'friendLeft' | 'reunion' | 'birthday' | 'milestone' | 'christmas' | 'transferWish'
+  | 'playoffStart' | 'press' | 'homeLoss' | 'bigGame' | 'playoffHero' | 'shootoutWin' | 'derby' | 'devJump' | 'coachChange' | 'marketInterest' | 'contractEnd' | 'badGame' | 'highLoss';
+
 /** Ein mögliches Ergebnis */
 export interface OutcomeSpec {
   if?: Cond;
   /** Spieler, den dieses Ergebnis betrifft (Wirkungen mit target 'subject') */
   subject?: Pick;
-  text: string;
+  /** Text; P-12 b3a: auch Textliste `{ pick: […] }` (Zufallswahl) */
+  text: TextSpec;
   tone: Tone;
   effects: EffectSpec[];
 }
 
-/** Text mit Varianten: erste passende Variante gilt */
-export type TextSpec = string | { if?: Cond; text: string }[];
+/** Text mit Varianten: erste passende Variante gilt; `{ pick: […] }` = Zufallswahl unter den passenden (P-12 b3a: abwechslungsreiche Texte) */
+export type TextSpec = string | { if?: Cond; text: string }[] | { pick: (string | { if?: Cond; text: string })[] };
 
 /** Planbarer Termin */
 export interface TerminSpec {
@@ -142,6 +238,8 @@ export interface TerminSpec {
   blocked?: { if: Cond; reason: string }[];
   /** Ergebnisse – oder Verweis auf eine Sonderfunktion in eventHooks.ts */
   outcomes: OutcomeSpec[] | { hook: string };
+  /** P-12: nur mit Schalter (`p12`) bzw. nur ohne (`off`: vorhandener Termin, den P-12 durch einen umgebauten ersetzt) */
+  only?: 'p12' | 'off';
 }
 
 /** Zufallsereignis mit Entscheidung */
@@ -159,9 +257,31 @@ export interface RandomSpec {
   subjects?: Pick[];
   title: string;
   text: TextSpec;
-  options: { id: string; label: string; hint: string; outcomes: OutcomeSpec[] }[];
-  /** Antwort, die der Co-Trainer ohne Entscheidung wählt */
+  /** Antworten (Event mit Handlung); stille Anlässe haben keine, sondern `outcomes` */
+  options: { id: string; label: string; hint: string; outcomes: OutcomeSpec[]; lean?: Lean }[];
+  /** Antwort, die der Co-Trainer ohne Entscheidung wählt (P-12: nur noch ohne Trainer-Charakter) */
   fallback: string;
+  // ---- P-12 b3a (alle optional; ohne Angabe: Quelle aus `category`, Richtung offen, Popup) ----
+  source?: Source;
+  direction?: Direction;
+  display?: Display;
+  /** Vorrang beim Fragen (Standard 1) */
+  priority?: number;
+  /** öffentlich: immer sichtbar; sonst Kabine – Meldung nur mit Wissen des Trainers */
+  public?: true;
+  /** Grundchance, dass ein Kabinen-Anlass durchsickert (0–1) */
+  leak?: number;
+  /** ausgelöst statt gezogen */
+  trigger?: Trigger;
+  /** immer als Popup beim Manager (Ausnahme von der Drossel; Geldentscheidung, Matthias 13.12.2026) */
+  alwaysAsk?: true;
+  /** KI-Vereine entscheiden nach der Vereinsführung statt nach dem Trainer (Antworten zahlen / gegenangebot / ablehnen) */
+  /** KI-Regel statt Wahl nach Charakter: 'finance' Geldfragen (b4), 'troublemaker' Unruhestifter freigeben (Option mit Auflösung, b7) */
+  aiRule?: 'finance' | 'troublemaker';
+  /** nur mit P-12 im Topf (`p12`) bzw. nur ohne (`off`: vorhandener Eintrag, den P-12 durch einen umgebauten ersetzt) */
+  only?: 'p12' | 'off';
+  /** stiller Anlass: Ergebnisse ohne Antwort */
+  outcomes?: OutcomeSpec[];
 }
 
 // ---------------------------------------------------------------- Spieltagsaktionen
@@ -229,7 +349,8 @@ export type CampPick = { by: 'youngest' | 'topLeadership'; notFirst?: true } | {
  * mehrere Faktoren in einer Liste werden erst addiert, dann gewichtet. Beispiel „0,3 + 0,6 × Professionalität“:
  * { base: 0.3, plus: [{ k: 0.6, of: 'pro' }] }
  */
-export type TalkFactor = 'pro' | { trait: TraitId } | { roll: string };
+/** `kenner`: Menschenkenner im Trainerteam (P-12) – liefert `EVENT_TRAITS.menschenkenner.TALK`, sonst 0; in Inhalten mit k = 1 */
+export type TalkFactor = 'pro' | 'kenner' | { trait: TraitId } | { roll: string };
 export type Num = number | { base?: number; plus?: { k: number; of: TalkFactor | TalkFactor[] }[]; times?: 'diva' };
 
 /** Bedingung im Gespräch (mehrere Felder = UND) */

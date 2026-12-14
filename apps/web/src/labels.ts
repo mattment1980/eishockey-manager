@@ -48,8 +48,35 @@ export const TRAIT_LABEL: Record<TraitId, { name: string; text: string; tone: 'p
   disziplinfanatiker: { name: 'Disziplinfanatiker', text: 'Weniger Strafen, Reibung mit Freigeistern.', tone: 'mix' },
   spielerversteher: { name: 'Spielerversteher', text: 'Stabilisiert die Moral.', tone: 'pos' },
   motivator: { name: 'Motivator', text: 'Hebt das Teamklima.', tone: 'pos' },
-  ausbilder: { name: 'Ausbilder', text: 'Fördert junge Spieler.', tone: 'pos' },
-  taktikfuchs: { name: 'Taktikfuchs', text: 'Neue Systeme sitzen schneller.', tone: 'pos' },
+  ausbilder: { name: 'Förderer', text: 'Geduldig mit jungen Spielern – sie entwickeln sich schneller.', tone: 'pos' },
+  taktikfuchs: { name: 'Tüftler', text: 'Probiert und analysiert – neue Systeme sitzen schneller.', tone: 'pos' },
+  // P-12 Zugkatalog (docs/p12-zugkatalog.md)
+  intrigant: { name: 'Intrigant', text: 'Schmiedet Grüppchen und vergiftet Beziehungen anderer.', tone: 'neg' },
+  seeleDerMannschaft: { name: 'Seele der Mannschaft', text: 'Hält die Kabine zusammen, Neue finden schnell Anschluss.', tone: 'pos' },
+  lautsprecher: { name: 'Lautsprecher', text: 'Sagt öffentlich, was er denkt – rüttelt auf oder reißt Gräben.', tone: 'mix' },
+  einzelgaenger: { name: 'Einzelgänger', text: 'Bleibt für sich, spielt sich langsamer ein.', tone: 'mix' },
+  psycho: { name: 'Psycho', text: 'Unberechenbar: schüchtert Gegner ein, kassiert harte Strafen, sorgt für Skandale.', tone: 'mix' },
+  eiskalt: { name: 'Eiskalt', text: 'Ruhige Hand bei Penalty und Shootout.', tone: 'pos' },
+  provokateur: { name: 'Provokateur', text: 'Reizt den Gegner und holt Strafen heraus.', tone: 'mix' },
+  opferbereit: { name: 'Opferbereit', text: 'Wirft sich in Unterzahl in jeden Schuss.', tone: 'pos' },
+  trainingsweltmeister: { name: 'Trainingsweltmeister', text: 'Glänzt im Training, schwankt am Spieltag.', tone: 'mix' },
+  schlendrian: { name: 'Schlendrian', text: 'Lässt es im Training schleifen, baut früher ab.', tone: 'neg' },
+  spaetzuender: { name: 'Spätzünder', text: 'Entwickelt sich länger als andere.', tone: 'pos' },
+  musterschueler: { name: 'Musterschüler', text: 'Lernt Taktik und neue Reihen schnell.', tone: 'pos' },
+  athlet: { name: 'Athlet', text: 'Topfit, erholt sich schnell, baut körperlich später ab.', tone: 'pos' },
+  partyloewe: { name: 'Partylöwe', text: 'Feiert gern – die Fitness leidet nach freien Tagen.', tone: 'neg' },
+  karrierist: { name: 'Karrierist', text: 'Will nach oben, auch zu einem größeren Verein.', tone: 'mix' },
+  vereinsmensch: { name: 'Vereinsmensch', text: 'Hängt am Verein, verlängert eher und günstiger.', tone: 'pos' },
+  soeldner: { name: 'Söldner', text: 'Folgt dem besten Angebot.', tone: 'neg' },
+  heimweh: { name: 'Heimweh', text: 'Tut sich fern der Heimat schwer.', tone: 'neg' },
+  weltenbummler: { name: 'Weltenbummler', text: 'Fühlt sich überall schnell zu Hause.', tone: 'pos' },
+  familienmensch: { name: 'Familienmensch', text: 'Die Familie geht vor – auch bei Vertragsfragen.', tone: 'mix' },
+  medienliebling: { name: 'Medienliebling', text: 'Kommt bei Fans und Presse gut an.', tone: 'pos' },
+  schleifer: { name: 'Schleifer', text: 'Hartes Training, mehr Wirkung, mehr Belastung.', tone: 'mix' },
+  pressefuchs: { name: 'Pressefuchs', text: 'Findet in der Öffentlichkeit den richtigen Ton.', tone: 'pos' },
+  feuerwehrmann: { name: 'Feuerwehrmann', text: 'Findet sich in der Krise schnell zurecht.', tone: 'pos' },
+  alterHaudegen: { name: 'Alter Haudegen', text: 'Gibt nervösen Spielern Halt.', tone: 'pos' },
+  menschenkenner: { name: 'Menschenkenner', text: 'Durchschaut Charaktere und Beziehungen schnell.', tone: 'pos' },
 };
 
 type Opt<K extends keyof Tactics> = { value: Tactics[K]; label: string; hint: string }[];
@@ -141,3 +168,16 @@ export const NATION_LABEL: Record<string, string> = {
 export const euro = (v: number) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(v);
 export const mmss = (sec: number) => { const s = Math.max(0, Math.round(sec)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 export const pct = (x: number) => `${Math.round(x * 100)} %`;
+
+/** P-12 12c: Grundeigenschaften im Charakterprofil – Name, kurze Erklärung, Worte für niedrig und hoch (keine Zahlen) */
+export const PSYCHE_LABEL: Record<string, { name: string; text: string; low: string; high: string }> = {
+  professionalism: { name: 'Professionalität', text: 'Wie ernst er seinen Beruf nimmt: Training, Ernährung, Pünktlichkeit, Lebenswandel.', low: 'locker', high: 'akribisch' },
+  adaptability: { name: 'Anpassung', text: 'Wie leicht er sich auf Neues einstellt: neuer Verein, neue Rolle, neues Land, neue Taktik.', low: 'braucht Zeit', high: 'passt sich schnell an' },
+  sociability: { name: 'Geselligkeit', text: 'Wie sehr er die Gruppe sucht – Kabinenfeste, Freundschaften, gemeinsame Abende.', low: 'Einzelgänger', high: 'Stimmungsmacher' },
+  agreeableness: { name: 'Verträglichkeit', text: 'Wie gut er mit anderen auskommt und Konflikte vermeidet.', low: 'streitbar', high: 'harmoniebedürftig' },
+  composure: { name: 'Nervenstärke', text: 'Wie gut er mit Druck, Kritik und schwierigen Phasen umgeht.', low: 'nervös', high: 'eiskalt' },
+  ambition: { name: 'Ehrgeiz', text: 'Wie sehr er nach mehr strebt – Eiszeit, Titel, größere Vereine.', low: 'genügsam', high: 'hungrig' },
+  ego: { name: 'Ego', text: 'Wie sehr er sich selbst in den Mittelpunkt stellt – Rolle, Geld, Anerkennung.', low: 'bescheiden', high: 'selbstverliebt' },
+  dominance: { name: 'Führungswille', text: 'Ob er vorangeht, Ansagen macht und Verantwortung sucht.', low: 'folgt lieber', high: 'will führen' },
+  selfControl: { name: 'Selbstbeherrschung', text: 'Wie gut er seine Emotionen im Griff hat – auf dem Eis und daneben.', low: 'hitzköpfig', high: 'kontrolliert' },
+};

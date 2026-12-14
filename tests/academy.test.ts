@@ -1,7 +1,7 @@
 /** Tests: Jugendarbeit (S-01) – Akademie, Kosten, Bauten, Kader U17/U20, Nachwuchsligen, Kaderplanung, Hochziehen */
 import { describe, it, expect } from 'vitest';
 import type { World } from '@ehm/schema';
-import {
+import { CONFIG,
   academyCost, youthTarget, orderBuild, finishBuilds, nextBuild, poolPerYear, academyIndices, youthPlayers, youthLeagueOf,
   playYouthRounds, youthRoundDate, finishYouthSeason, tempUp, expireTempUps, rosterCount, availability, upCount, ageOn,
   ACADEMY, helperFactor, setHelpers, devFactors, youthOf, levelOfClub, meetsStandard,
@@ -167,7 +167,22 @@ describe('Kaderplanung und Hochziehen', () => {
     expect(off).toBeGreaterThan(def);
   });
 
+  it('P-12 b6: Bindung macht die Verlängerung günstiger und das Angebot attraktiver, über der Ligagrenze nicht', () => {
+    if (!CONFIG.P12.ON) return;
+    const { w, me } = fresh(45);
+    const pro = w.players.filter((p) => p.contract?.clubId === me && !p.youth && !aboveLeagueCap(w, p, me))[0];
+    const withBond = (v: number) => ({ ...pro, bond: { clubId: me, since: w.date, value: v } });
+    expect(homegrownDiscount(w, withBond(40), me)).toBe(0);
+    expect(homegrownDiscount(w, withBond(80), me)).toBeGreaterThan(0.1);
+    expect(homegrownDiscount(w, withBond(100), me)).toBeLessThanOrEqual(HOMEGROWN_DISCOUNT);
+    const club = w.clubs.find((c) => c.id === me)!;
+    const terms = standardTerms(w, pro, club, 1);
+    expect(offerUtility(w, withBond(80), me, terms, w.season + 1)).toBeGreaterThan(offerUtility(w, withBond(30), me, terms, w.season + 1));
+    expect(offerUtility(w, withBond(10), me, terms, w.season + 1)).toBeLessThan(offerUtility(w, withBond(30), me, terms, w.season + 1));
+  });
+
   it('Eigengewächs: unter der Ligagrenze günstiger bei der Verlängerung, sonst nicht', () => {
+    if (CONFIG.P12.ON) return;
     const { w, me } = fresh(45);
     // jüngster Profi des Vereins wird zum Eigengewächs erklärt
     const pro = w.players.filter((p) => p.contract?.clubId === me && !p.youth && !aboveLeagueCap(w, p, me)).sort((a, b) => b.birthDate.localeCompare(a.birthDate))[0];

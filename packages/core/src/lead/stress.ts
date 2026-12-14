@@ -16,7 +16,8 @@ import { LEAD } from '../config/lead.ts';
 import { DEBT } from '../config/economy.ts';
 import { revenueOf } from '../base/index.ts';
 import { leagueOfClub } from '../base/index.ts';
-import { hasPatron, patronLimits } from './backers.ts';
+import { patronLimits } from './backers.ts';
+import { hasPatron } from '../base/index.ts';
 import { stance } from '../base/index.ts';
 
 export interface StressInput {

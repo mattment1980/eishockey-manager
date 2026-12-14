@@ -5,12 +5,13 @@
 import {
   K08, K08_COVER, K08_DZ_SC, K08_DZ_W, K08_PK_SC, K08_PP_TAC, K08_SCENES, K08_SHOT_W, K08_TACTIC,
 } from '../../config/k08.ts';
-import type { Side } from '../../base/index.ts';
+import { p12On, type Side } from '../../base/index.ts';
 import type { Game } from './game.ts';
 import { ausgang, mmGrund, rd, type Ctx } from './util.ts';
 import { pickRole, w, wg, type SK, type TK } from './team.ts';
 import { tankShot } from './tank.ts';
 import { COMMENTARY } from '../../config/commentary.ts';
+import { C } from '../../config/engine.ts';
 
 const PASS_SCENES = new Set(['slotpass', 'quer', 'linie']);
 
@@ -24,11 +25,15 @@ function traitBonus(p: SK, sc: string, T: TK, game: Game, side: Side): number {
   const late = game.clock > K08.CLOCK - 1200, close = Math.abs(game.g[0] - game.g[1]) <= 1;
   if (t.has('schoenwetter') && d > 0) b -= K08.TB_SCHOEN;
   if ((late && close) || game.playoff) {
-    const nerv = K08.TB_NERV * (T.ctraits.has('alterHaudegen') ? 0.5 : 1);
+    const nerv = K08.TB_NERV * (T.ctraits.has('alterHaudegen') ? K08.HAUDEGEN : 1);
     if (t.has('bigGame')) b += K08.TB_BIG;
     if (t.has('nervenbuendel')) b -= nerv;
   }
   if (t.has('heimstark') && side === 0) b += K08.TB_HEIM;
+  // P-12 Diva im Rampenlicht: zu Hause vor überdurchschnittlicher Kulisse (Heimvorteil über dem Standard)
+  if (t.has('diva') && p12On() && side === 0 && (game.input.homeEdge ?? C.HOME) > C.HOME) b += K08.TB_DIVA;
+  // P-12 Freigeist: kreativ in Kreisen, Querpass und Pass in den Slot – in den übrigen Szenen etwas unberechenbar
+  if (t.has('freigeist') && p12On()) b += sc === 'kreisen' || sc === 'quer' || sc === 'slotpass' ? K08.TB_FREI : -K08.TB_FREI_RISK;
   return b;
 }
 
@@ -153,13 +158,16 @@ export function shot(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], over: number,
   const shooter = rng.weighted(ua, ua.map((p) => (w(p, sw) / 150) ** K08.SHOOT_EXP3 * (p.id === passer ? K08.PASSER_SHOOT : 1)
     * ((p.pos === 'LD' || p.pos === 'RD') && A.oz !== 'point' ? 0.5 : 1) * (p.traits.has('egoist') ? K08.EGO : 1)));
   ctx.shooter = shooter.id;
-  const blocker = rng.weighted(ud, ud.map((p) => (p.v.shotBlocking / 150) ** 3 * (p.pos === 'LD' || p.pos === 'RD' ? 1.5 : 1)));
+  // P-12 Opferbereit: wirft sich öfter in Schüsse, in Unterzahl noch mehr
+  const pk = game.adv(ctx.b) < 0 ? K08.OPFER_PK : 1;
+  const opfer = (p: SK) => (p.traits.has('opferbereit') ? K08.OPFER * pk : 1);
+  const blocker = rng.weighted(ud, ud.map((p) => (p.v.shotBlocking / 150) ** 3 * (p.pos === 'LD' || p.pos === 'RD' ? 1.5 : 1) * opfer(p)));
   const blk = K08.BLOCK * (D.dz === 'swarm' ? K08.BLOCK_SWARM : 1) * (A.oz === 'point' ? K08.BLOCK_POINT : 1);
   const isD = shooter.pos === 'LD' || shooter.pos === 'RD';
   const loc = ctx.rebound ? 'rebound' : last === 'linie' || isD ? 'point' : last === 'slotpass' || last === 'quer' || last === 'torraum' ? 'slot' : 'circle';
   const rec = game.rec;
   if (rng.next() < blk * (1 + (w(blocker, { shotBlocking: 0.7, anticipation: 0.3 }) - w(shooter, { shotAccuracy: 1 })) / 150)
-    * Math.max(0.3, 1 - K08.AG_BLOCK * (shooter.v.agility - 140) / 100) * Math.max(0.3, 1 + K08.BLK_K * (blocker.v.shotBlocking - 140) / 100)) {
+    * Math.max(0.3, 1 - K08.AG_BLOCK * (shooter.v.agility - 140) / 100) * Math.max(0.3, 1 + K08.BLK_K * (blocker.v.shotBlocking - 140) / 100) * opfer(blocker)) {
     game.momentum(ctx.b, K08.MOM_BLOCK);
     game.stat(blocker.id, 'blocks'); game.stat(shooter.id, 'shotAttempts'); game.stat(shooter.id, 'shotsBlockedAgainst');
     rec.shot(ctx, { shooter: shooter.id, passer, blocker: blocker.id, ergebnis: 'geblockt', szene: last, loc, xg: 0 });
@@ -194,7 +202,9 @@ export function shot(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], over: number,
   if (lapsed) gv -= K08.LAPSE_PTS;
   const nerve = ctx.late && ctx.close ? K08.NERVE * (g.composure - 135) / 20 : 0;
   if (ctx.late && ctx.close) gv += nerve;
-  const sv = w(shooter, K08_SHOT_W[A.oz]);
+  // P-12 Eiskalt: ruhige Hand in den letzten Minuten der regulären Spielzeit bei knappem Stand
+  const clutch = !game.inOt && game.clock >= K08.CLOCK - K08.EISKALT_SECS && Math.abs(game.g[0] - game.g[1]) <= 1;
+  const sv = w(shooter, K08_SHOT_W[A.oz]) + (clutch && shooter.traits.has('eiskalt') ? K08.EISKALT : 0);
   const ga = wg(A.g, gw);
   const ad = game.adv(ctx.a);
   const ppq = 1 + (K08.PP_Q - 1) * Math.max(0, ad) * (ad === 2 ? K08.PP_2X : 1);

@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useSubPage } from '../../guide.tsx';
+import { TraitTile } from '../../components/CharacterProfile.tsx';
 import type { Player } from '@ehm/schema';
-import { overall, toDisplay, ageOn, offenseRating, defenseRating, perkCost, estimatedRating, coachGrid, talentStars, ovrChange, devFactors, ROLE_LABEL, compOf, rulesOf, firstTalkUntil, formatDate } from '@ehm/core';
+import { overall, toDisplay, ageOn, offenseRating, defenseRating, perkCost, estimatedRating, coachGrid, talentStars, ovrChange, devFactors, ROLE_LABEL, compOf, rulesOf, firstTalkUntil, formatDate, p12On } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { PlayerName, useUi } from '../../ui.tsx';
 import { RatingBadge, EffectiveBadge, FitnessBar, YoungTag, ConditionIcons } from '../../components/Badges.tsx';
@@ -152,7 +153,8 @@ function RosterList() {
                         {p.loan && <span className="tag" data-tip={`Förderlizenz: unter Vertrag bei ${clubById.get(p.contract?.clubId ?? '')?.name ?? '–'}, spielt bei euch`}>Förderspieler</span>}
                         {statusTag(p)}
                         {p.contract?.promises.some((x) => x.status !== 'ok') && <span className="tag neg" data-tip="Ein Versprechen ist gefährdet oder gebrochen">Versprechen</span>}
-                        {p.traits.slice(0, 1).map((t) => <span key={t.id} className={`tag ${TRAIT_LABEL[t.id].tone}`} data-tip={TRAIT_LABEL[t.id].text}>{TRAIT_LABEL[t.id].name}</span>)}
+                        {p12On() ? <span className="trait-mini">{p.traits.filter((t) => t.strength >= 50).slice(0, 3).map((t) => <TraitTile key={t.id} id={t.id} small />)}</span>
+                          : p.traits.slice(0, 1).map((t) => <span key={t.id} className={`tag ${TRAIT_LABEL[t.id].tone}`} data-tip={TRAIT_LABEL[t.id].text}>{TRAIT_LABEL[t.id].name}</span>)}
                       </small>
                     </div>
                     <small className="muted salary">{euro(p.contract?.salary ?? 0)}</small>

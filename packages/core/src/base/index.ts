@@ -14,7 +14,7 @@ export { ensureJerseyNumbers } from './jersey.ts';
 export { estimate, estimateRelSd, knowledgeSd } from './knowledge.ts';
 export { PROBE, type ProbeEntry, probe } from './labProbe.ts';
 export {
-  type Rules, compOf, compOfLeague, finalPlaceOf, fixturesOfClub, groupsOf, homeNation, humanComp, humanLeague,
+  type Rules, compOf, compOfLeague, finalPlaceOf, fixturesOfClub, groupsOf, losingStreak, winStreak, homeNation, humanComp, humanLeague, isImport,
   importSurplus, leagueById, leagueFor, leagueMoves, leagueOfClub, leagueShort, leaguesByLevel, leaguesOfLevel,
   levelOfClub, levels, nextLeagueOf, payFactorOf, relegatedClubs, rulesOf, rulesOfFor, rulesOfLeague, seasonRunning,
   setComp, toggleImportRelease,
@@ -24,7 +24,7 @@ export {
   splitAmount, subLabel, sumDetails,
 } from './ledger.ts';
 export { loanPartnerThisSeason, loanSalaryShare, partnerShare, seasonClubOf } from './loanStats.ts';
-export { humanClub, humanClubIds, isHuman } from './managers.ts';
+export { hasPatron, humanClub, humanClubIds, isHuman } from './managers.ts';
 export { PERK_COST, PERK_LABEL, PROMISE_LABEL, ROLE_LABEL, contractCost, group, isImportDE, perkCost, roleIdx } from './marketLabels.ts';
 export { NEWS_MAX, addNews, myNews } from './news.ts';
 export { chancePositive, expectedPositive } from './normal.ts';
@@ -52,3 +52,4 @@ export {
   vipAction, vipMood, vipSpend,
 } from './venueEffects.ts';
 export { gameDatesInWeek, gamesInWeek, mondayOf, terminCostsUnit, trainingDays, unitsDropped, weekDays } from './week.ts';
+export { p12On } from './p12.ts';

@@ -36,6 +36,7 @@ export const PAGE_GUIDES: PageGuide[] = [
       { target: 'page-banner', title: 'Dein Verein', text: 'Die Startseite deines Vereins: wie es sportlich und wirtschaftlich steht und wie die Stimmung ist. Über die Leiste darunter geht es zu Finanzen, Stadion, Sponsoren und Standort.' },
       { target: 'ov-hero', title: 'Auf einen Blick', text: 'Wappen, Vereinstyp und Halle. Der Vereinstyp – Traditionsverein, Mäzen, Konzern, Ausbildungsverein – bestimmt, wer dir in der Not hilft und wie geduldig der Vorstand ist.' },
       { target: 'ov-mood', title: 'Stimmungsbarometer', text: 'Vorstand, Fans und Sponsoren. Das Vertrauen des Vorstands ist dein Job-Barometer: Fällt es zu tief, wirst du entlassen. Fans und Sponsoren wirken auf Zuschauer und Einnahmen.' },
+      { target: 'ov-calm', title: 'Ruhe im Verein', text: 'Wie ruhig es im Verein ist – aus der Stimmung in der Kabine und der Lage der Führung. Unruhe drückt die Moral, bringt Gerüchte in Presse und Social Media und schreckt Spieler bei Verhandlungen ab. Gegenmittel findest du unter Vereinsleben (Termine, Gespräche, Psychologe).' },
       { target: 'ov-groups', title: 'Sportlich, Wirtschaft, Kader', text: 'Die wichtigsten Zahlen nebeneinander: Tabelle, Kaderstärke und Saisonziel, Etat und Kontostand, Alter und Verletzte. Am Saisonziel misst dich der Vorstand.' },
       { target: 'ov-row', title: 'Schlüsselspieler und letzte Spiele', text: 'Deine stärksten Spieler und die jüngsten Ergebnisse. Ein Klick auf einen Spieler öffnet sein Profil.' },
     ],
@@ -130,6 +131,7 @@ export const PAGE_GUIDES: PageGuide[] = [
     id: 'roster.locker', tab: 'roster', sub: 'locker', group: 'Kader', title: 'Kabine',
     steps: [
       { target: 'page-banner', title: 'Kabine', text: 'Wie es in der Mannschaft aussieht: wer verletzt ist, Klima, Moral, Charaktere und wer mit wem gut kann.' },
+      { target: 'lk-map', title: 'Kabine', text: 'Wer mit wem kann: Freunde ziehen sich an, Streithähne stoßen sich ab, Integrationsfiguren stehen in der Mitte. Du siehst nur, was dein Trainerteam weiß. Fahr über einen Spieler, um seine Beziehungen zu sehen; ein Klick öffnet ihn.' },
       { target: 'lk-injuries', title: 'Lazarett', text: 'Wer verletzt oder angeschlagen ist und wann er zurückkommt. Angeschlagene kannst du spielen lassen – mit Risiko. Fällt ein aufgestellter Spieler aus, fragt die Woche vor dem Spiel nach.' },
       { target: 'lk-climate', title: 'Teamklima', text: 'Die Stimmung im ganzen Team. Ein gutes Klima hält die Moral oben, Grüppchen und Streit ziehen sie runter.' },
       { target: 'lk-hints', title: 'Hinweise', text: 'Worauf du achten solltest: unzufriedene Spieler, Reibung zwischen Charakteren, Wünsche nach mehr Eiszeit.' },

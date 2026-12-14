@@ -12,14 +12,16 @@ describe('Events', () => {
     expect(core.RANDOM_EVENTS.length).toBeGreaterThanOrEqual(15);
     const ids = [...core.TERMINE, ...core.RANDOM_EVENTS].map((d) => d.id);
     expect(new Set(ids).size).toBe(ids.length);
-    for (const r of core.RANDOM_EVENTS) expect(r.options.some((o) => o.id === r.fallback)).toBe(true);
+    for (const r of core.RANDOM_EVENTS) expect(!!r.silent || r.options.some((o) => o.id === r.fallback)).toBe(true);
   });
 
   it('Termine ersetzen Trainingseinheiten und wirken; „Spiel der Saison“ gibt Formschub', async () => {
     const core = await import('@ehm/core');
     let w = generateWorld(91, { singleLeague: true });
     const me = w.clubs[0].id;
-    w = { ...w, clubs: w.clubs.map((c) => (c.id === me ? { ...c, controller: { type: 'human' as const }, events: { ...c.events, plan: [{ id: 'teamabend' }, { id: 'spielDerSaison' }] } } : c)) };
+    // P-12: der Teamabend ist umgebaut (eigener Termin, nur mit Schalter)
+    const abend = core.CONFIG.P12.ON ? 'teamabendP12' : 'teamabend';
+    w = { ...w, clubs: w.clubs.map((c) => (c.id === me ? { ...c, controller: { type: 'human' as const }, events: { ...c.events, plan: [{ id: abend }, { id: 'spielDerSaison' }] } } : c)) };
     const before = w.players.filter((p) => p.contract?.clubId === me).reduce((s, p) => s + p.condition.morale, 0);
     // Woche wie im Tagesablauf: Training, Heilen, Wochen-Events, Ausfälle decken (P-10 C: früher startWeek)
     const date = core.nextMatchDate(w)!;
@@ -27,7 +29,7 @@ describe('Events', () => {
     const club = w.clubs.find((c) => c.id === me)!;
     expect(club.training.week!.units).toHaveLength(1);
     expect(club.events.plan).toHaveLength(0);
-    expect(club.events.log.map((l) => l.defId)).toEqual(expect.arrayContaining(['teamabend', 'spielDerSaison']));
+    expect(club.events.log.map((l) => l.defId)).toEqual(expect.arrayContaining([abend, 'spielDerSaison']));
     expect(club.events.gameOfSeason).not.toBeNull();
     const fx = comp(w)!.fixtures.find((f) => f.id === club.events.gameOfSeason)!;
     const input = core.matchInputFor(w, fx);
@@ -38,14 +40,19 @@ describe('Events', () => {
     expect(after).not.toBe(before);
   });
 
-  it('Saison: Zufallsereignisse etwa alle 2–3 Wochen, Stimmungswerte bleiben im Rahmen', async () => {
+  it('Saison: Anlässe aus der Lage (P-12 b3a), Popups mit Abstand, Stimmungswerte bleiben im Rahmen', async () => {
     const core = await import('@ehm/core');
     const w = human60();
     const me = w.clubs[0].id;
     const club = w.clubs.find((c) => c.id === me)!;
-    const randoms = club.events.log.filter((l) => core.RANDOM_EVENTS.some((r) => r.id === l.defId));
+    const randoms = club.events.done.filter((d) => core.RANDOM_EVENTS.some((r) => r.id === d.id));
     expect(randoms.length).toBeGreaterThanOrEqual(4);
-    expect(randoms.length).toBeLessThanOrEqual(14);
+    // inkl. stiller und ausgelöster Anlässe (Geburtstage, Spiele …)
+    expect(randoms.length).toBeLessThanOrEqual(90);
+    // Drossel: zwischen zwei Popups mindestens LAGE.POPUP_GAP Tage
+    // Geldentscheidungen (`alwaysAsk`, z. B. Playoff-Prämie) sind von der Drossel ausgenommen (b4)
+    const pops = randoms.filter((d) => d.popup && !core.RANDOM_EVENTS.find((r) => r.id === d.id)?.alwaysAsk).map((d) => d.date);
+    for (let i = 1; i < pops.length; i++) expect(core.daysBetween(pops[i - 1], pops[i])).toBeGreaterThanOrEqual(core.CONFIG.LAGE.POPUP_GAP);
     for (const c of w.clubs) { expect(c.mood.fans).toBeGreaterThanOrEqual(0); expect(c.mood.fans).toBeLessThanOrEqual(100); }
     expect(WorldSchema.safeParse(w).success).toBe(true);
   });

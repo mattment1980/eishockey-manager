@@ -4,7 +4,8 @@ import { outletsMonth } from '../../business/index.ts';
 import { cateringLevelOf, kioskLease, kioskWait, vipSpend } from '../../base/index.ts';
 import { compOf } from '../../base/index.ts';
 import { hash01 } from '../../base/index.ts';
-import { businessManager } from '../../people/index.ts';
+import { businessManager, traitCount } from '../../people/index.ts';
+import { STADIUM_TRAITS } from '../../config/stadium.ts';
 import type { ActionDef } from './actions.ts';
 import { STANDS } from '@ehm/schema';
 import type { Club, World } from '@ehm/schema';
@@ -40,7 +41,8 @@ export function shopMonth(world: World, club: Club, month: string): { revenue: n
   const comp = compOf(world, club.id);
   const n = world.clubs.filter((c) => c.leagueId === club.leagueId).length || 14;
   const place = comp ? placeOf(world, club.id) : null;
-  const success = 1 + (place ? ((n / 2 + 0.5 - place) / n) * 0.3 : 0) + ((club.mood.fans - 50) / 50) * 0.15;
+  const success = 1 + (place ? ((n / 2 + 0.5 - place) / n) * 0.3 : 0) + ((club.mood.fans - 50) / 50) * 0.15
+    + traitCount(world, club.id, 'medienliebling') * STADIUM_TRAITS.medienliebling.SHOP; // P-12: seine Trikots gehen gut
   const inPlayoffs = !!comp?.series.some((s) => s.stage === 'playoffs' && !s.winner && (s.high === club.id || s.low === club.id));
   const season = (ST.SHOP_MONTH[month.slice(5)] ?? 1) * (inPlayoffs ? 1.25 : 1);
   const gm = businessManager(world, club.id);

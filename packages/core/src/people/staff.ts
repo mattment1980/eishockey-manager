@@ -6,9 +6,10 @@ import { staffOfClub, contractedTo } from '../base/index.ts';
 import { bookExpense } from '../base/index.ts';
 import { addNews, myNews } from '../base/index.ts';
 import { fmtNum } from '../base/index.ts';
-import { ROLE_LIMIT } from '../config/market.ts';
+import { ROLE_LIMIT, COACH_CHANGE } from '../config/market.ts';
+import { daysBetween, p12On } from '../base/index.ts';
 import { contractCost } from '../base/index.ts';
-import { STAFF_TERM_DISCOUNT, STAFF_QUALITY } from '../config/market.ts';
+import { STAFF_TERM_DISCOUNT, STAFF_QUALITY, SALARY_POWER_ROLE } from '../config/market.ts';
 import { loanSalaryShare } from '../base/index.ts';
 
 /**
@@ -19,7 +20,7 @@ import { loanSalaryShare } from '../base/index.ts';
 
 export const STAFF_ROLE_LABEL: Record<StaffRole, string> = {
   headCoach: 'Cheftrainer', assistantCoach: 'Co-Trainer', goalieCoach: 'Torwarttrainer', scout: 'Scout',
-  youthCoach: 'Nachwuchstrainer', manager: 'Geschäftsführer', doctor: 'Mannschaftsarzt', physio: 'Physiotherapeut', athleticsCoach: 'Athletiktrainer', sponsorManager: 'Sponsorenmanager', equipmentManager: 'Zeugwart', sportsDirector: 'Sportdirektor',
+  youthCoach: 'Nachwuchstrainer', manager: 'Geschäftsführer', doctor: 'Mannschaftsarzt', physio: 'Physiotherapeut', athleticsCoach: 'Athletiktrainer', sponsorManager: 'Sponsorenmanager', equipmentManager: 'Zeugwart', sportsDirector: 'Sportdirektor', psychologist: 'Psychologe',
 };
 
 export { ROLE_LIMIT, STAFF_QUALITY };
@@ -27,18 +28,18 @@ export { ROLE_LIMIT, STAFF_QUALITY };
 /** Wichtigster Wert einer Rolle (für Markt und Gehalt) */
 export const ROLE_MAIN: Record<StaffRole, keyof Staff['ratings']> = {
   headCoach: 'tactics', assistantCoach: 'tactics', goalieCoach: 'development', youthCoach: 'development', scout: 'scouting',
-  manager: 'business', doctor: 'medical', physio: 'medical', athleticsCoach: 'medical', sponsorManager: 'business', equipmentManager: 'discipline', sportsDirector: 'scouting',
+  manager: 'business', doctor: 'medical', physio: 'medical', athleticsCoach: 'medical', sponsorManager: 'business', equipmentManager: 'discipline', sportsDirector: 'scouting', psychologist: 'motivation',
 };
 
 const BASE_SALARY: Record<StaffRole, number> = {
   headCoach: 110_000, assistantCoach: 60_000, goalieCoach: 45_000, youthCoach: 40_000, scout: 50_000, manager: 90_000,
-  doctor: 55_000, physio: 40_000, athleticsCoach: 45_000, sponsorManager: 60_000, equipmentManager: 32_000, sportsDirector: 80_000,
+  doctor: 55_000, physio: 40_000, athleticsCoach: 45_000, sponsorManager: 60_000, equipmentManager: 32_000, sportsDirector: 80_000, psychologist: 50_000,
 };
 
 /** Jahresgehalt nach Rolle und Qualität (intern 1–200) */
 export function staffSalary(role: StaffRole, q: number): number {
   // steile Kurve: schwacher Staff (Teilzeit, Halbprofi) ist billig, Spitzenleute teuer (STAFF_QUALITY.SALARY_POWER)
-  return Math.round((BASE_SALARY[role] * Math.pow(Math.max(35, q) / 100, STAFF_QUALITY.SALARY_POWER)) / 1000) * 1000;
+  return Math.round((BASE_SALARY[role] * Math.pow(Math.max(35, q) / 100, SALARY_POWER_ROLE[role] ?? STAFF_QUALITY.SALARY_POWER)) / 1000) * 1000;
 }
 
 /** Gehaltsforderung eines Staff-Mitglieds – nur nach Rolle und Können (Entscheidung Matthias 30.11.2026, nicht nach Liga) */
@@ -70,13 +71,24 @@ export function hireStaff(world: World, clubId: string, staffId: string, seasons
   if (!s || s.contract) return { world, error: 'nicht mehr verfügbar' };
   const count = world.staff.filter((x) => contractedTo(x, clubId) && x.role === s.role).length;
   if (count >= ROLE_LIMIT[s.role]) return { world, error: `höchstens ${ROLE_LIMIT[s.role]} ${STAFF_ROLE_LABEL[s.role]} – erst jemanden entlassen` };
-  const contract = makeContract({ clubId, salary: askingSalary(s), untilSeason: world.season + seasons - 1, role: 'regular' });
+  // P-12 b5b: Ruf als Trainerschleuder – Gehaltsfaktor nach Zahl der Entlassungen in den letzten COACH_CHANGE.YEARS Jahren
+  const club = world.clubs.find((c) => c.id === clubId);
+  const head = p12On() && s.role === 'headCoach' && club;
+  const fired = head ? recentCoachChanges(club, world.date) : 0;
+  const factor = fired ? COACH_CHANGE.SALARY[Math.min(fired, COACH_CHANGE.SALARY.length) - 1] : 1;
+  const contract = makeContract({ clubId, salary: Math.round((askingSalary(s) * factor) / 1000) * 1000, untilSeason: world.season + seasons - 1, role: 'regular' });
+  const w0 = head ? { ...world, clubs: world.clubs.map((c) => (c.id === clubId ? { ...c, events: { ...c.events, coaching: { ...c.events.coaching, since: world.date } } } : c)) } : world;
   return {
     world: addNews(
-      { ...world, staff: world.staff.map((x) => (x.id === staffId ? { ...x, contract } : x)) },
+      { ...w0, staff: w0.staff.map((x) => (x.id === staffId ? { ...x, contract } : x)) },
       myNews(world.date, `${STAFF_ROLE_LABEL[s.role]} ${s.firstName} ${s.lastName} unterschreibt bis ${world.season + seasons}.`, 'staff'),
     ),
   };
+}
+
+/** P-12 b5b: Entlassungen des Cheftrainers in den letzten COACH_CHANGE.YEARS Jahren */
+export function recentCoachChanges(club: Club, date: string): number {
+  return club.events.coaching.changes.filter((d) => daysBetween(d, date) < COACH_CHANGE.YEARS * 365).length;
 }
 
 /** Abfindung bei Entlassung: halbes Restgehalt bis Vertragsende (mindestens ein halbes Jahresgehalt × 0,5) */
@@ -91,7 +103,10 @@ export function releaseStaff(world: World, staffId: string): World {
   const s = world.staff.find((x) => x.id === staffId);
   if (!s?.contract) return world;
   const cost = severance(world, s);
-  const w = bookExpense(world, s.contract.clubId, 'staff', cost, 'severance');
+  const clubId = s.contract.clubId;
+  let w = bookExpense(world, clubId, 'staff', cost, 'severance');
+  // P-12 b5b: Entlassung des Cheftrainers ins Gedächtnis des Vereins (3 Jahre rollierend)
+  if (p12On() && s.role === 'headCoach') w = { ...w, clubs: w.clubs.map((c) => (c.id === clubId ? { ...c, events: { ...c.events, coaching: { changes: [...c.events.coaching.changes, world.date], since: null, prev: s.id } } } : c)) };
   return addNews(
     { ...w, staff: w.staff.map((x) => (x.id === staffId ? { ...x, contract: null } : x)) },
     myNews(w.date, `${STAFF_ROLE_LABEL[s.role]} ${s.firstName} ${s.lastName} entlassen – Abfindung ${fmtNum(cost)} €.`, 'staff'),

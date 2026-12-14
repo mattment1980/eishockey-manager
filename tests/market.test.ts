@@ -3,7 +3,7 @@ import { comp } from './helpers.ts';
 import { describe, it, expect } from 'vitest';
 
 import { generateWorld, seasonTransition } from '@ehm/data';
-import { submitOffer, expectedSalary, expectedRole, availability, playDay as playOne, marketSalary, marketPrice, salaryMarketMonth, nextPrices, priceAt, segKey, segmentOf, BANDS, FAMILIES, SALARY_MARKET, recordDeal, recordOffer, standardTerms, ageOn, releaseFee, releasePlayer, monthsLeft, contractCost, AI_MONEY } from '@ehm/core';
+import { submitOffer, expectedSalary, expectedRole, availability, playDay as playOne, marketSalary, marketPrice, salaryMarketMonth, nextPrices, priceAt, segKey, segmentOf, BANDS, FAMILIES, SALARY_MARKET, recordDeal, recordOffer, standardTerms, offerUtility, calmOf, CONFIG, playerPriorities, offerReasons, ageOn, releaseFee, releasePlayer, monthsLeft, contractCost, AI_MONEY } from '@ehm/core';
 import { NO_PERKS } from '@ehm/schema';
 import { aiSeason, humanSeason, human60, startWorld } from './fixtures.ts';
 
@@ -206,3 +206,51 @@ describe('Vertragsauflösung (S-17)', () => {
   });
 
 });
+
+describe('P-12 b6 Unruhe im Angebot', () => {
+  it('Krisenverein schreckt Nervenschwache stärker ab als Söldner', () => {
+    if (!CONFIG.P12.ON) return;
+    const w = startWorld(2026, { singleLeague: true });
+    const club = w.clubs[0];
+    const crisis = { ...w, clubs: w.clubs.map((c) => (c.id === club.id ? { ...c, boardConfidence: 5, mood: { ...c.mood, fans: 5 } } : c)) };
+    expect(calmOf(crisis, club.id)).toBeLessThan(calmOf(w, club.id));
+    const free = w.players.find((p) => p.contract && p.contract.clubId !== club.id)!;
+    const nervous = { ...free, psyche: { ...free.psyche, composure: 40, ego: 100 }, traits: [] };
+    const merc = { ...nervous, psyche: { ...nervous.psyche, composure: 140, ego: 170 }, traits: [{ id: 'soeldner' as const, strength: 90 }] };
+    const terms = standardTerms(w, free, club, 1);
+    const loss = (p: typeof free) => offerUtility(w, p, club.id, terms, w.season + 1) - offerUtility(crisis, p, club.id, terms, w.season + 1);
+    expect(loss(nervous)).toBeGreaterThan(0);
+    expect(loss(nervous)).toBeGreaterThan(loss(merc) * 3);
+  });
+
+  it('Bester Freund im Kader des anbietenden Vereins macht das Angebot attraktiver (b6-4)', () => {
+    if (!CONFIG.P12.ON) return;
+    const w = startWorld(2026, { singleLeague: true });
+    const club = w.clubs[0];
+    const free = w.players.find((p) => p.contract && p.contract.clubId !== club.id)!;
+    const mate = w.players.find((p) => p.contract?.clubId === club.id)!;
+    const terms = standardTerms(w, free, club, 1);
+    const u = (p: typeof free) => offerUtility(w, p, club.id, terms, w.season + 1);
+    const base = { ...free, traits: [], psyche: { ...free.psyche, sociability: 100 } };
+    const withFriend = { ...base, bestFriend: mate.id };
+    expect(u(withFriend) - u(base)).toBeCloseTo(0.12, 5);
+    expect(u({ ...withFriend, bestFriend: free.id })).toBeCloseTo(u(base), 10);
+  });
+
+  it('Auskunft im Verhandlungsfenster (b6, R25): ohne Kenntnis nichts, sonst Worte aus den Teilen des Nutzens', () => {
+    if (!CONFIG.P12.ON) return;
+    const w = startWorld(2026, { singleLeague: true });
+    const club = w.clubs[0];
+    const p = w.players.find((x) => x.contract && x.contract.clubId !== club.id)!;
+    const known = { ...w, scouting: { ...w.scouting, [club.id]: { ...(w.scouting[club.id] ?? { knowledge: {} }), knowledge: { ...(w.scouting[club.id]?.knowledge ?? {}), [p.id]: 400 } } } };
+    const unknown = { ...w, scouting: { ...w.scouting, [club.id]: { ...(w.scouting[club.id] ?? { knowledge: {} }), knowledge: { ...(w.scouting[club.id]?.knowledge ?? {}), [p.id]: 0 } } } };
+    expect(playerPriorities(unknown, club.id, p)).toEqual([]);
+    expect(playerPriorities(known, club.id, p).length).toBeGreaterThan(0);
+    const cheap = { ...standardTerms(w, p, club, 1), salary: Math.round(marketSalary(w, p) * 0.5) };
+    const r = offerReasons(known, club.id, p, cheap, w.season + 1);
+    expect(r.dislikes).toContain('zu wenig Gehalt');
+    expect(r.dislikes.join(' ')).not.toMatch(/\d/);
+    expect(offerReasons(unknown, club.id, p, cheap, w.season + 1)).toEqual({ likes: [], dislikes: [] });
+  });
+});
+

@@ -2,7 +2,7 @@
 import { z } from 'zod';
 
 /** Version des Spielstand-Formats. Bei Änderungen erhöhen und Migration ergänzen. */
-export const SCHEMA_VERSION = 35;
+export const SCHEMA_VERSION = 41;
 
 /** Interne Attributskala 1–200 (Anzeige 1–20). */
 export const Rating = z.number().int().min(1).max(200);
@@ -41,11 +41,30 @@ export const HiddenAttributesSchema = z.object({
   potential: Rating,
   consistency: Rating,
   injuryProneness: Rating,
-  professionalism: Rating,
-  adaptability: Rating,
-  malleability: Rating,
 });
 export type HiddenAttributes = z.infer<typeof HiddenAttributesSchema>;
+
+/**
+ * Grundeigenschaften des Charakters (P-12 R5), für Spieler und Staff. Skala 1–200, 100 = Durchschnitt, darunter geringe,
+ * darüber große Ausprägung (R24). Sie tragen Reaktionen und Beziehungen; die sichtbaren Züge (`traits`) entstehen daraus (R4).
+ */
+export const PSYCHE_KEYS = [
+  'professionalism', // Professionalität (Gewissenhaftigkeit)
+  'adaptability', // Anpassung (Offenheit)
+  'sociability', // Geselligkeit (Extraversion)
+  'agreeableness', // Verträglichkeit
+  'composure', // Nervenstärke (emotionale Stabilität)
+  'ambition', // Ehrgeiz (Leistungsmotivation)
+  'ego', // Ego (Selbstbezogenheit)
+  'dominance', // Führungswille
+  'selfControl', // Selbstbeherrschung (Impulskontrolle)
+  'malleability', // Formbarkeit: wie schnell Erlebnisse die übrigen neun verändern (R8)
+] as const;
+export type PsycheKey = (typeof PSYCHE_KEYS)[number];
+export const PsycheSchema = z.object(
+  Object.fromEntries(PSYCHE_KEYS.map((k) => [k, Rating])) as Record<PsycheKey, typeof Rating>,
+);
+export type Psyche = z.infer<typeof PsycheSchema>;
 
 export const ConditionSchema = z.object({
   fitness: Percent,
@@ -60,8 +79,15 @@ export const TRAIT_IDS = [
   'stillerArbeiter', 'kabinenclown', 'perfektionist',
   // Spieler – situativ
   'bigGame', 'nervenbuendel', 'kaempfer', 'schoenwetter', 'heimstark',
-  // Staff
+  // Spieler – neu (P-12 Zugkatalog)
+  'intrigant', 'seeleDerMannschaft', 'lautsprecher', 'einzelgaenger', 'psycho',
+  'eiskalt', 'provokateur', 'opferbereit',
+  'trainingsweltmeister', 'schlendrian', 'spaetzuender', 'musterschueler', 'athlet', 'partyloewe', 'karrierist',
+  'vereinsmensch', 'soeldner', 'heimweh', 'weltenbummler', 'familienmensch', 'medienliebling',
+  // Staff (Anzeige: ausbilder = „Förderer“, taktikfuchs = „Tüftler“)
   'disziplinfanatiker', 'spielerversteher', 'motivator', 'ausbilder', 'taktikfuchs',
+  // Staff – neu (P-12 Zugkatalog)
+  'schleifer', 'pressefuchs', 'feuerwehrmann', 'alterHaudegen', 'menschenkenner',
 ] as const;
 export const TraitIdSchema = z.enum(TRAIT_IDS);
 export type TraitId = z.infer<typeof TraitIdSchema>;

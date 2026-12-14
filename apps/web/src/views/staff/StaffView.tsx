@@ -42,6 +42,7 @@ const RELEVANT: Record<StaffRole, (keyof Staff['ratings'])[]> = {
   physio: ['medical'],
   athleticsCoach: ['medical'],
   equipmentManager: ['discipline'],
+  psychologist: ['motivation'],
 };
 
 function Bar({ label, value, note }: { label: string; value: number; note: string }) {

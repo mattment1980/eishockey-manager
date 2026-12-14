@@ -1,9 +1,15 @@
 import type { World, Player, Club, TraitId, Fixture } from '@ehm/schema';
-import { setSummer } from '../base/index.ts';
+import { p12On, setSummer } from '../base/index.ts';
 import { lockerMorale } from '../base/index.ts';
 import type { MatchResult } from '../base/index.ts';
 import { toDisplay } from '../base/index.ts';
-import { CHEM_START, CHEM, MORALE } from '../config/chemistry.ts';
+import { CHEM_START, CHEM, MORALE, MORALE_MIDDLE } from '../config/chemistry.ts';
+import { CHEM_TRAITS } from '../config/chemistry.ts';
+import { REL } from '../config/relations.ts';
+import { hasTrait, pairKey } from '../team/index.ts';
+import { relationOf, seesRelation } from '../team/index.ts';
+import { cabinMood, cabinPairs } from '../team/index.ts';
+import { expectedIce, moraleMiddle } from '../team/index.ts';
 import { CAPTAIN_PICK } from '../config/chemistry.ts';
 import { playerIndex, staffOfClub, updateClub, clubOf, playClubId, squadOf } from '../base/index.ts';
 
@@ -14,13 +20,7 @@ import { playerIndex, staffOfClub, updateClub, clubOf, playClubId, squadOf } fro
  * - Reihenchemie wächst mit gemeinsamen Spielen und hängt von der Trait-Kompatibilität ab.
  */
 
-export const pairKey = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
 export { CHEM_START };
-
-export function hasTrait(p: Player, id: TraitId): number {
-  const t = p.traits.find((x) => x.id === id);
-  return t && t.strength >= 50 ? t.strength / 100 : 0;
-}
 
 /** Trait-Kompatibilität zweier Mitspieler (−15 … +15) */
 const COMPAT: [TraitId, TraitId, number][] = [
@@ -55,7 +55,8 @@ export function unitChemistry(world: World, ids: string[], byId: Map<string, Pla
     for (let j = i + 1; j < ids.length; j++) {
       const a = byId.get(ids[i]), b = byId.get(ids[j]);
       if (!a || !b) continue;
-      sum += (world.chemistry[pairKey(a.id, b.id)] ?? CHEM_START) + compatibility(a, b);
+      // P-12: die Beziehung des Paares fließt als Anteil ein (ersetzt die Zugpaar-Tabelle COMPAT)
+      sum += (world.chemistry[pairKey(a.id, b.id)] ?? CHEM_START) + (p12On() ? relationOf(world, a, b, playClubId(a) ?? '') * REL.CHEM_SHARE : compatibility(a, b));
       n++;
     }
   }
@@ -94,8 +95,9 @@ function staffOf(world: World, clubId: string) {
   return staffOfClub(world, clubId);
 }
 
-/** Teamklima 0–100 */
+/** Teamklima 0–100 für die heutige Kabinen-Ansicht; mit P-12 die Kabinenstimmung (−100 … +100) auf diese Skala gebracht, bis 12c die Anzeige ersetzt */
 export function teamClimate(world: World, clubId: string): number {
+  if (p12On()) return Math.round(50 + cabinMood(world, clubId) / 2);
   const club = clubOf(world, clubId)!;
   const roster = squadOf(world, clubId);
   if (!roster.length) return 60;
@@ -134,18 +136,27 @@ export function climateIssues(world: World, clubId: string): ClimateIssue[] {
     for (const line of [...plan.forwardLines, ...plan.defensePairs]) {
       const ps = line.map((id) => byId.get(id)!).filter(Boolean);
       for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) {
-        if (compatibility(ps[i], ps[j]) <= -10) out.push({ level: 'warn', text: `${ps[i].lastName} und ${ps[j].lastName} passen charakterlich schlecht zusammen.` });
+        // P-12: Abneigung aus der Beziehung statt der Zugpaar-Tabelle, nur wenn der Trainer sie mitbekommt (R9)
+        const bad = p12On() ? relationOf(world, ps[i], ps[j], clubId) <= REL.DISLIKE && seesRelation(world, clubId, ps[i], ps[j]) : compatibility(ps[i], ps[j]) <= -10;
+        if (bad) out.push({ level: 'warn', text: `${ps[i].lastName} und ${ps[j].lastName} passen charakterlich schlecht zusammen.` });
       }
     }
+  }
+  // P-12 b1: Feindschaften im Kader, soweit der Trainer sie mitbekommt (R13, R20)
+  if (p12On()) for (const { a, b } of cabinPairs(world, clubId).filter((x) => x.value <= REL.ENEMY && seesRelation(world, clubId, x.a, x.b))) {
+    out.push({ level: 'bad', text: `${a.firstName} ${a.lastName} und ${b.firstName} ${b.lastName} sind verfeindet.` });
   }
   for (const p of roster.filter((x) => x.condition.morale < 35)) out.push({ level: 'bad', text: `${p.firstName} ${p.lastName} ist unzufrieden (Moral ${Math.round(p.condition.morale)}).` });
   return out;
 }
 
 
-/** Moral und Chemie nach den Spielen eines Spieltags aktualisieren */
-export function updateAfterGames(world: World, games: { fixture: Fixture; result: MatchResult }[]): World {
+/** Moral und Chemie nach den Spielen eines Spieltags aktualisieren; `outside` = Druck von außen je Verein (P-12 b2, aus `flow`) */
+export function updateAfterGames(world: World, games: { fixture: Fixture; result: MatchResult }[], outside?: ReadonlyMap<string, number>): World {
   const morale = new Map<string, number>();
+  const p12 = p12On();
+  const ice = new Map<string, number>();
+  const iceAlpha = 2 / (MORALE_MIDDLE.ICE_WINDOW + 1);
   const chem = { ...world.chemistry };
   const byId = playerIndex(world);
   const together = new Set<string>();
@@ -168,6 +179,16 @@ export function updateAfterGames(world: World, games: { fixture: Fixture; result
       const stats = new Map(result.playerStats.filter((s) => s.team === side).map((s) => [s.playerId, s]));
       const dressed = new Set([...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies]);
       for (const p of roster) {
+        if (p12) {
+          // P-12 a7: gleitender Schnitt der Eiszeit (Tribüne = 0, verletzt = keine Wertung), dann Zurücklaufen zur persönlichen Mitte
+          const st = stats.get(p.id);
+          let avg = p.iceAvg;
+          if (!p.injury) { const prev = avg ?? expectedIce(p); avg = prev + iceAlpha * ((st ? st.toi / 60 : 0) - prev); ice.set(p.id, Math.round(avg * 100) / 100); }
+          const mid = moraleMiddle(world, { ...p, iceAvg: avg }, clubId, outside?.get(clubId) ?? 0);
+          const m0 = p.condition.morale;
+          morale.set(p.id, Math.max(5, Math.min(100, m0 + (mid - m0) * drift * (clown && m0 < mid ? MORALE_MIDDLE.CLOWN : 1))));
+          continue;
+        }
         let d = won ? 2 : result.decidedIn !== 'REG' ? -1 : -2;
         if (!won && clown) d += 0.5;
         const role = p.contract!.role;
@@ -194,6 +215,7 @@ export function updateAfterGames(world: World, games: { fixture: Fixture; result
         morale.set(p.id, Math.max(5, Math.min(100, m + (60 + lockerMorale(club) - m) * drift)));
       }
       // Chemie: gemeinsame Einheiten wachsen
+      const soulHere = roster.some((p) => hasTrait(p, 'seeleDerMannschaft'));
       for (const unit of [...plan.forwardLines, ...plan.defensePairs]) {
         for (let i = 0; i < unit.length; i++) for (let j = i + 1; j < unit.length; j++) {
           const k = pairKey(unit[i], unit[j]);
@@ -201,7 +223,12 @@ export function updateAfterGames(world: World, games: { fixture: Fixture; result
           const p1 = byId.get(unit[i]), p2 = byId.get(unit[j]);
           const bonus = p1 && p2 ? (hasTrait(p1, 'teamplayer') + hasTrait(p2, 'teamplayer')) * CHEM.TEAMPLAYER_BONUS : 0;
           const c0 = chem[k] ?? CHEM_START;
-          chem[k] = Math.min(100, c0 + Math.max(0, CHEM.TARGET - c0) * CHEM.GROWTH + bonus);
+          // P-12 Musterschüler: seine Paare spielen sich schneller ein
+          const pupil = p1 && p2 && (hasTrait(p1, 'musterschueler') || hasTrait(p2, 'musterschueler')) ? CHEM_TRAITS.musterschueler.CHEM : 1;
+          // P-12 Seele der Mannschaft im Kader: neue Paare finden schneller zueinander; Einzelgänger spielen sich langsamer ein
+          const soul = soulHere && c0 < CHEM_TRAITS.seeleDerMannschaft.NEW_BELOW ? CHEM_TRAITS.seeleDerMannschaft.CHEM : 1;
+          const loner = p1 && p2 && (hasTrait(p1, 'einzelgaenger') || hasTrait(p2, 'einzelgaenger')) ? CHEM_TRAITS.einzelgaenger.CHEM : 1;
+          chem[k] = Math.min(100, c0 + Math.max(0, CHEM.TARGET - c0) * CHEM.GROWTH * pupil * soul * loner + bonus);
         }
       }
     }
@@ -217,7 +244,8 @@ export function updateAfterGames(world: World, games: { fixture: Fixture; result
     chem[k] -= CHEM.DECAY;
     if (chem[k] <= CHEM_START - CHEM.FORGET_BELOW_START) delete chem[k];
   }
-  const players = world.players.map((p) => (morale.has(p.id) ? { ...p, condition: { ...p.condition, morale: Math.round(morale.get(p.id)! * 10) / 10 } } : p));
+  const players = world.players.map((p) => (morale.has(p.id)
+    ? { ...p, condition: { ...p.condition, morale: Math.round(morale.get(p.id)! * 10) / 10 }, ...(ice.has(p.id) ? { iceAvg: ice.get(p.id)! } : {}) } : p));
   return { ...world, players, chemistry: chem };
 }
 

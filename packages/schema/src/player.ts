@@ -1,7 +1,7 @@
 /** Datenmodell: Spieler und Staff: Entwicklung, Statistik, Verletzungen */
 import { z } from 'zod';
 import { PlayerYouthSchema } from './youth.ts';
-import { ConditionSchema, ContractSchema, GoalieAttributesSchema, HiddenAttributesSchema, PositionSchema, Rating, SkaterAttributesSchema, TraitSchema } from './basics.ts';
+import { ConditionSchema, ContractSchema, GoalieAttributesSchema, HiddenAttributesSchema, PositionSchema, PsycheSchema, Rating, SkaterAttributesSchema, TraitSchema } from './basics.ts';
 
 /** Entwicklungsverlauf eines Spielers */
 export const PlayerDevSchema = z.object({
@@ -104,7 +104,20 @@ export const PlayerSchema = z.object({
   skater: SkaterAttributesSchema,
   goalie: GoalieAttributesSchema.optional(),
   hidden: HiddenAttributesSchema,
+  /** Grundeigenschaften des Charakters (P-12) */
+  psyche: PsycheSchema,
   condition: ConditionSchema,
+  /** P-12 a7: gleitender Schnitt der Eiszeit in Minuten über die letzten Spiele seines Vereins (Tribüne = 0), null = noch keiner */
+  iceAvg: z.number().nullable().default(null),
+  /**
+   * P-12 a8 Bindung an den aktuellen Verein (R15): langsamer Wert 0–100 und Beginn der Zugehörigkeit (Datum; bei Eigengewächsen
+   * ab Eintritt in die Jugend). Wechselt der Verein, beginnt beides neu. null = noch nicht erfasst (Schalter aus)
+   */
+  bond: z.object({ clubId: z.string(), since: z.string(), value: z.number() }).nullable().default(null),
+  /** P-12 a8 Fanliebling beim aktuellen Verein (R16); geht beim Wechsel verloren */
+  fanFavorite: z.boolean().default(false),
+  /** P-12 a8 Bester Freund (R17): Kennung des anderen Spielers, bleibt auch nach einem Wechsel */
+  bestFriend: z.string().nullable().default(null),
   traits: z.array(TraitSchema),
   contract: ContractSchema.nullable(),
   /**
@@ -150,7 +163,7 @@ export const PlayerSchema = z.object({
 });
 export type Player = z.infer<typeof PlayerSchema>;
 
-export const StaffRoleSchema = z.enum(['headCoach', 'assistantCoach', 'goalieCoach', 'scout', 'youthCoach', 'manager', 'doctor', 'physio', 'athleticsCoach', 'sponsorManager', 'equipmentManager', 'sportsDirector']);
+export const StaffRoleSchema = z.enum(['headCoach', 'assistantCoach', 'goalieCoach', 'scout', 'youthCoach', 'manager', 'doctor', 'physio', 'athleticsCoach', 'sponsorManager', 'equipmentManager', 'sportsDirector', 'psychologist']);
 export type StaffRole = z.infer<typeof StaffRoleSchema>;
 
 export const StaffSchema = z.object({
@@ -171,6 +184,8 @@ export const StaffSchema = z.object({
     /** Vermarktung und Verhandlung (Geschäftsführer) */
     business: Rating.default(60),
   }),
+  /** Grundeigenschaften des Charakters wie bei Spielern (P-12 R6) */
+  psyche: PsycheSchema,
   traits: z.array(TraitSchema),
   /** Scouting-Region (nur Scouts) */
   region: z.string().optional(),

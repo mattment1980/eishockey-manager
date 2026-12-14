@@ -24,7 +24,7 @@ import { choosePackage, lastChance, negotiateBoard } from '../board/index.ts';
 import { coachPlanTests, playTest, removeTest, scheduleTest } from './testGames.ts';
 import { answerReview, answerTalk, coachTalks, countFanVote, honorFarewell, runAuction } from '../season/index.ts';
 import { extendStaff, hireStaff, releaseStaff, setStaffLeave, toggleScoutLeague } from '../people/index.ts';
-import { markDevReportSeen, markMagazine, markTerminSeen, readAwayPost, setActionSponsor, setBusiness, setInjuryPlay, setMatchdayAction, setMatchplan, setScoutRegion, setSponsorPolicy, setStadiumOptions, setTermine, setTicketPrices, setTraining, toggleWatch } from './commands.ts';
+import { markDevReportSeen, markMagazine, markTerminSeen, readAwayPost, setActionSponsor, setBusiness, setInjuryPlay, setMatchdayAction, setScoutRegion, setSponsorPolicy, setStadiumOptions, setTermine, setTicketPrices, setTraining, toggleWatch } from './commands.ts';
 import { markSiteNotice, mothballVenue, orderVenueBuild, reopenVenue, resolveSite, sellSeasonTickets, setCateringMode, setSeasonTicketTerms } from '../arena/index.ts';
 import { extendUp, mothballAcademy, orderBuild, poachTalent, reopenAcademy, resolveApproach, sendDown, setBreadth, setEquipment, setFocus, setHelpers, setHousing, setYouthKeep, tempUp } from '../academy/index.ts';
 import { resolvePending } from './eventWeek.ts';
@@ -33,6 +33,9 @@ import { clubOf, contractedTo, toggleImportRelease } from '../base/index.ts';
 import { prepareMatchday } from './matchday.ts';
 import { submitOffer, withdrawOffer } from '../market/index.ts';
 import type { World } from '@ehm/schema';
+import { askPsychologist } from './psychologist.ts';
+import { liftSuspension, setMatchplanP12, suspendPlayer } from './personnel.ts';
+import { answerPk } from './press.ts';
 
 type Out = World | { world: World; error?: string };
 
@@ -61,14 +64,18 @@ export const COMMANDS = {
   prepareMatchday: worldOnly(prepareMatchday),
   // K-18 Stufe 2: Kooperation und Förderlizenz (Prüfungen in core/youth/coop.ts: eigener Spieler, Fenster, Regeln)
   offerCoop, answerCoop, sendOnLoan, recallLoan,
-  coverLineup, markMagazine, setMatchplan, setTraining, setInjuryPlay,
+  coverLineup, markMagazine, setTraining, setInjuryPlay,
+  // P-12 b5b: Kapitänswechsel mit Wirkung (ohne Schalter wie vorher); Suspendierung
+  setMatchplan: setMatchplanP12,
+  suspendPlayer: (w: World, clubId: string, playerId: string, games: number) => (ownsPlayer(w, clubId, playerId) ? suspendPlayer(w, clubId, playerId, games) : w),
+  liftSuspension: (w: World, clubId: string, playerId: string) => (ownsPlayer(w, clubId, playerId) ? liftSuspension(w, clubId, playerId) : w),
   hireStaff,
   releaseStaff: ownStaff(releaseStaff),
   withdrawOffer: (w: World, clubId: string, playerId: string) => withdrawOffer(w, playerId, clubId),
   submitOffer: (w: World, clubId: string, playerId: string, terms: Parameters<typeof submitOffer>[3]) => submitOffer(w, playerId, clubId, terms),
   offerTermination,
   toggleWatch, toggleScoutLeague, setScoutRegion, setTermine,
-  resolvePending, addSearch, updateSearch, removeSearch, moveSearch, markReportsSeen,
+  resolvePending, askPsychologist, answerPk, addSearch, updateSearch, removeSearch, moveSearch, markReportsSeen,
   resolveSite, markSiteNotice, markTryoutSeen, answerAgent,
   // ── Geschäft
   orderVenueBuild, setSeasonPlan, askBacker, setBusiness, acceptOffer, rejectOffer, negotiateOffer, setSponsorPolicy, setTicketPrices, setStadiumOptions,

@@ -34,7 +34,8 @@ describe('Feed-Katalog', () => {
   });
 
   it('Ereignis-Kennungen in den Bedingungen gibt es', () => {
-    const known = new Set<string>([...TERMINE_SPEC.map((e) => e.id), ...ZUFALL_SPEC.map((e) => e.id), ...ACTIONS.map((a) => a.id), ...YOUTH_NOTE_IDS, ...core.SUMMER_FEED_EVENTS, ...core.LEAD_FEED_EVENTS]);
+    const known = new Set<string>([...TERMINE_SPEC.map((e) => e.id), ...ZUFALL_SPEC.map((e) => e.id), ...ACTIONS.map((a) => a.id), ...YOUTH_NOTE_IDS, ...core.SUMMER_FEED_EVENTS, ...core.LEAD_FEED_EVENTS,
+      ...[core.KABINE_SPEC, core.ZUEGE_SPEC, core.LAGE_SPEC, core.PRIVAT_SPEC, core.PRAEMIE_SPEC, core.PRESSE_SPEC].flat().map((e) => e.id), ...core.PERSONNEL_FEED_EVENTS]);
     const bad = FEED_POSTS.flatMap((p) => (p.if?.event ?? []).filter((id) => !known.has(id)).map((id) => `${p.id}: ${id}`));
     expect(bad).toEqual([]);
   });
@@ -86,7 +87,8 @@ describe('Feed im Spiel', () => {
     const perWeek = (fanBase: number) => {
       let n = 0;
       for (let k = 0; k < 20; k++) {
-        const x = { ...w, clubs: w.clubs.map((c) => (c.id === me.id ? { ...c, fanBase, business: { ...c.business, media: 'none' as const }, feed: { posts: [], roster: [], last: core.addDays(w.date, -7 - k) } } : c)) };
+        // ohne Vereinsleben: Anlässe (P-12, auch als Schwall) haben eigene Posts und sind hier nicht gemeint
+        const x = { ...w, clubs: w.clubs.map((c) => (c.id === me.id ? { ...c, fanBase, business: { ...c.business, media: 'none' as const }, events: { ...c.events, log: [] }, feed: { posts: [], roster: [], last: core.addDays(w.date, -7 - k) } } : c)) };
         const date = core.addDays(w.date, -k);
         n += runFeed(x, me.id, date, []).clubs.find((c) => c.id === me.id)!.feed.posts.length;
       }

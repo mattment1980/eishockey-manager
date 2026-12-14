@@ -9,7 +9,7 @@ import { SummerWeek } from './SummerWeek.tsx';
 import { dm, WeekStrip, WeekInfo, NextGameTile, LeagueTable } from './Week.tsx';
 import { FeedPanel } from './Feed.tsx';
 import { DayGames, NewsCard } from './DayGames.tsx';
-import { PendingEventCard } from '../club/Events.tsx';
+import { PendingEventCard, PressCard } from '../club/Events.tsx';
 import { Alerts } from './Alerts.tsx';
 import { PageHelp } from '../../guide.tsx';
 import { digestHold } from '../../digest.ts';
@@ -230,6 +230,7 @@ export function Matchday({ onLeague, onLineup }: { onLeague: () => void; onLineu
       {next && importsDressed > rules.importSlotsGame && <div className="alert">Zu viele Ausländer aufgestellt ({importsDressed}/{rules.importSlotsGame}). Bitte unter „Reihen“ korrigieren.</div>}
       {status && <p className="cockpit-status small">{status}</p>}
       <div id="entscheidung"><PendingEventCard /></div>
+      <PressCard />
 
       {(
         <div className="wk-strip">

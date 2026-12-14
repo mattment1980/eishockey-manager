@@ -1,4 +1,4 @@
-import { policyOf, aiMoneyTight, CONFIG, strengthRanking, contractedTo, contractSquadOf } from '@ehm/core';
+import { policyOf, aiMoneyTight, CONFIG, p12On, PSYCH_STAFF, strengthRanking, contractedTo, contractSquadOf, rollPsyche, initialTraits, initBonds, rollEnvironment } from '@ehm/core';
 import { ensureAcademy } from './academyYear.ts';
 import {
   SCHEMA_VERSION, SKATER_ATTRIBUTES, GOALIE_ATTRIBUTES,
@@ -132,6 +132,8 @@ export class WorldGenerator {
       market: structuredClone(EMPTY_MARKET),
       archive: [],
       chemistry: {},
+      relations: {},
+      closeSince: {},
       offseason: null,
       fired: null,
     prepared: null,
@@ -173,6 +175,7 @@ export class WorldGenerator {
       nickname: tpl.nickname,
       colors: { primary: tpl.colors[0], secondary: tpl.colors[1] },
       profile: tpl.profile,
+      environment: rollEnvironment(tpl.profile, clubId),
       arena: { name: `Eisarena ${tpl.city}`, capacity: tpl.capacity },
       location: { cityClass: tpl.cityClass ?? null, factor: null },
       finances: { budget, balance: Math.round(budget * this.rng.float(0.08, 0.22)), ticketPrice: 20, sponsorIncome: 0, mediaIncome: 0, salaryBudget: 0, incomePlan: 0, ledger: [], history: [], attendance: [], plan: null, frozen: false, carry: 0, restructuring: null, rescue: null },
@@ -340,7 +343,7 @@ export class WorldGenerator {
     let goalieFinal = goalie as Player['goalie'];
     if (group === 'G' && goalieFinal) goalieFinal = profileGoalie(goalieFinal, typRng).goalie;
     else if (group !== 'G') skaterFinal = profileSkater(skaterFinal, o.position, typRng).skater;
-    return {
+    const made: Player = {
       id,
       firstName,
       lastName,
@@ -355,10 +358,14 @@ export class WorldGenerator {
         potential: r200(potential),
         consistency: r200(rng.normal(100, 25)),
         injuryProneness: r200(rng.normal(90, 25)),
+      },
+      // Grundeigenschaften (P-12 R10) aus eigenem Zufallsstrom; die drei bisherigen Würfe laufen weiter (Schalter aus = wie vorher)
+      psyche: rollPsyche(`${this.opts.seed}:${id}`, o.age, {
         professionalism: r200(rng.normal(105, 25)),
         adaptability: r200(rng.normal(100, 25)),
         malleability: r200(clamp(180 - o.age * 4 + rng.normal(0, 15), 10, 200)),
-      },
+      }),
+      iceAvg: null, bond: null, fanFavorite: false, bestFriend: null,
       condition: { fitness: Math.round(rng.float(94, 100)), form: Math.round(clamp(rng.normal(50, 8), 20, 80)), morale: Math.round(clamp(rng.normal(62, 8), 30, 90)) },
       traits,
       contract: o.clubId
@@ -379,6 +386,8 @@ export class WorldGenerator {
       suspended: 0,
       tryout: null,
     };
+    // Züge aus den Grundeigenschaften (P-12 a4a); Schalter aus: die Zufallszüge von oben
+    return { ...made, traits: initialTraits(made.psyche, o.age, { kind: 'player' }, made.traits) };
   }
 
   /** Staff-Mitglied mit Rolle und Qualität (für Markt und medizinische Abteilung) */
@@ -395,18 +404,22 @@ export class WorldGenerator {
       development: rt(coach || role === 'goalieCoach' || role === 'youthCoach' || role === 'athleticsCoach'),
       scouting: rt(role === 'scout' || role === 'sportsDirector'), medical: rt(medicalRole), business: rt(role === 'manager' || role === 'sponsorManager'),
     };
-    return {
-      id: this.id('s'),
+    const id = this.id('s');
+    const age = this.rng.int(30, 60);
+    const made: Staff = {
+      id,
       firstName,
       lastName,
-      birthDate: this.birthDate(this.rng.int(30, 60)),
+      birthDate: this.birthDate(age),
       nationalities: [nat],
       role,
       ratings,
+      psyche: rollPsyche(`${this.opts.seed}:${id}`, age),
       traits,
       region: role === 'scout' ? this.rng.pick(['DE', 'Skandinavien', 'Nordamerika', 'Osteuropa']) : undefined,
       contract: clubId ? makeContract({ clubId, salary: staffSalary(role, q), untilSeason, role: 'regular' }) : null,
     };
+    return { ...made, traits: initialTraits(made.psyche, age, { kind: 'staff', role }, made.traits) };
   }
 
   private generateStaff(clubId: string, base: number): Staff[] {
@@ -419,18 +432,22 @@ export class WorldGenerator {
       const traits: Trait[] = this.rng.chance(0.7)
         ? [{ id: this.rng.pick(STAFF_TRAITS), strength: Math.round(this.rng.float(55, 95)) }]
         : [];
-      return {
-        id: this.id('s'),
+      const id = this.id('s');
+      const age = this.rng.int(34, 62);
+      const made: Staff = {
+        id,
         firstName,
         lastName,
-        birthDate: this.birthDate(this.rng.int(34, 62)),
+        birthDate: this.birthDate(age),
         nationalities: [nat],
         role,
         ratings: { tactics: rt(), motivation: rt(), discipline: rt(), development: rt(), scouting: rt(), medical: 60, business: 60 },
+        psyche: rollPsyche(`${this.opts.seed}:${id}`, age),
         traits,
         region: role === 'scout' ? this.rng.pick(['DE', 'Skandinavien', 'Nordamerika', 'Osteuropa']) : undefined,
         contract: makeContract({ clubId, salary: Math.round((role === 'headCoach' ? 110_000 : 60_000) * this.rng.float(0.8, 1.3) / 1000) * 1000, untilSeason: this.season + this.rng.int(0, 2), role: 'regular' }),
       };
+      return { ...made, traits: initialTraits(made.psyche, age, { kind: 'staff', role }, made.traits) };
     });
   }
 }
@@ -446,7 +463,8 @@ export function generateWorld(seed: number, opts: Omit<GenerateOptions, 'seed'> 
   // W-12 (01.12.2026): zweimal anpassen – die Neuplanung nach dem ersten Durchgang senkt den Rahmen um 6–13 %
   const once = fitClubsToMoney(beginSeasonFinances(ensureSponsors(ensureAcademy(ensureStaff(new WorldGenerator({ seed, ...opts }).generate())))));
   // P-08: Gehaltsmarkt – Startpreise je Segment aus der Tabelle, Auslandspreis der Ausländer
-  return startClauses(initSalaryPrices(ensureJerseyNumbers(startYoungTarget(fitClubsToMoney(once)))));
+  // P-12 a8: Bindung und Zugehörigkeit zum Start (nur mit P-12)
+  return initBonds(startClauses(initSalaryPrices(ensureJerseyNumbers(startYoungTarget(fitClubsToMoney(once))))));
 }
 
 /**
@@ -591,9 +609,13 @@ export function ensureStaff(world: World): World {
   // Sportdirektor (Z-4): Anteil der KI-Vereine je Liga-Stufe (1. Liga alle); der Mensch entscheidet selbst
   const wantsSd = (c: World['clubs'][number]) => !lean(c) && c.controller.type === 'ai' && !!c.matchplan && !has(c.id, 'sportsDirector') && hash01(`${world.seed}:sd:${c.id}`) < (DIRECTOR.AI_SHARE[levelOfClub(world, c.id)] ?? 0);
   const sdClubs = world.clubs.filter(wantsSd);
+  // P-12 b7: Psychologe – Anteil der KI-Vereine je Liga-Stufe (nur mit P-12)
+  const wantsPsy = (c: World['clubs'][number]) => p12On() && !lean(c) && c.controller.type === 'ai' && !!c.matchplan && !has(c.id, 'psychologist') && hash01(`${world.seed}:psy:${c.id}`) < (PSYCH_STAFF.AI_SHARE[levelOfClub(world, c.id)] ?? 0);
+  const psyClubs = world.clubs.filter(wantsPsy);
+  const roles = p12On() ? [...MARKET_ROLES, 'psychologist' as StaffRole] : MARKET_ROLES;
   const free = (role: StaffRole) => world.staff.filter((x) => !x.contract && x.role === role).length;
-  const poolMissing = MARKET_ROLES.some((r) => free(r) < POOL_PER_ROLE);
-  if (!missingClubs.length && !poolMissing && !spmClubs.length && !keeperClubs.length && !gmClubs.length && !sdClubs.length) return world;
+  const poolMissing = roles.some((r) => free(r) < POOL_PER_ROLE);
+  if (!missingClubs.length && !poolMissing && !spmClubs.length && !keeperClubs.length && !gmClubs.length && !sdClubs.length && !psyClubs.length) return world;
   const gen = new WorldGenerator({ seed: world.seed + world.staff.length * 31 + world.season, season: world.season, idPrefix: `x${world.staff.length.toString(36)}-`, takenNames: namesInUse(world) });
   const added: Staff[] = [];
   // Qualität nach Gehaltsrahmen (was sich der Verein leisten kann, P-06), Gehalt nach Können (staffMember)
@@ -605,7 +627,8 @@ export function ensureStaff(world: World): World {
   for (const c of gmClubs) added.push(gen.staffMember('manager', c.id, staffQualityFor(c), world.season + 1));
   for (const c of keeperClubs) added.push(gen.staffMember('equipmentManager', c.id, staffQualityFor(c), world.season + 1));
   for (const c of sdClubs) added.push(gen.staffMember('sportsDirector', c.id, staffQualityFor(c), world.season + 1));
-  for (const r of MARKET_ROLES) {
+  for (const c of psyClubs) added.push(gen.staffMember('psychologist', c.id, staffQualityFor(c), world.season + 1));
+  for (const r of roles) {
     const n = POOL_PER_ROLE - free(r);
     for (let i = 0; i < n; i++) added.push(gen.staffMember(r, null, 60 + i * 22, world.season));
   }

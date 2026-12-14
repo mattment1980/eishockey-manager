@@ -11,3 +11,4 @@ export { archiveSeason } from './history.ts';
 export { licenceCheck, promotionOrder, reviewLicences } from './licence.ts';
 export { OFFSEASON_PHASES, offseasonPhase, phaseDate, trainingCamp, vacation } from './offseason.ts';
 export { kickoffReport, summerReport, talksReport, trainingReport, transferReport } from './phaseReports.ts';
+export { characterYear } from './character.ts';

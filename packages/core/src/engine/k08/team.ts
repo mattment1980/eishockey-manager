@@ -19,6 +19,8 @@ export type Pos = 'LW' | 'C' | 'RW' | 'LD' | 'RD';
  */
 export interface SK {
   id: string; pos: Pos; hand: string; v: Record<string, number>; m: number; traits: Set<string>; formv: number; moralev: number;
+  /** Nervenstärke aus den Grundeigenschaften (P-12, 1–200): wie stark ihn ein Psycho des Gegners einschüchtert */
+  composure: number;
   raw: Record<string, number>; pf: number; fit0: number; perm: number; temp: number;
   /** zuletzt angewandter Zustandsfaktor (NaN = noch keiner), Tankstand dabei, Verbrauchsfaktor der Ausdauer */
   f: number; fitAt: number; drain: number;
@@ -110,6 +112,8 @@ export class TK {
   /** P-22 T-5: zuletzt erreichte Stufe „Risiko“ (Tore Rückstand) und „Zurückschalten“ (Tore über der Grenze) – für den Ticker */
   trailStage = 0; relaxStage = 0;
   ctraits: Set<string>;
+  /** Züge der Co-Trainer (P-12: Disziplinfanatiker wirkt als Co halb) */
+  atraits: Set<string>;
   chem: { lines: number[]; pairs: number[] };
   curF = 0; curD = 0; shiftEndF = -1; shiftEndD = -1;
   adjusted: string | null = null; shutdown = false; foxPer = 0;
@@ -143,7 +147,7 @@ export class TK {
       const raw: Record<string, number> = { ...p.skater };
       const sk: SK = {
         id, pos, hand: p.shoots, v: raw, m: 0,
-        traits: new Set(p.traits.filter((t) => t.strength >= 50).map((t) => t.id)),
+        traits: new Set(p.traits.filter((t) => t.strength >= 50).map((t) => t.id)), composure: p.psyche.composure,
         formv: c.form, moralev: c.morale, raw, pf: positionFit(p, pos), fit0: c.fitness, perm: 0, temp: 0, f: NaN, fitAt: c.fitness, gm: c.morale, mAt: c.morale, shift: 0, lead: false, sf: 1, onAt: -1, drain: drainFactor(p.skater.stamina),
       };
       refreshSkater(sk);
@@ -167,6 +171,7 @@ export class TK {
     this.mfc = fam['forecheck:' + this.tac.forecheck] ?? K08.FAM_DEFAULT;
     this.strength = input.strength ?? toDisplay1(teamStrength(plan, by));
     this.ctraits = new Set(input.coach?.traits ?? []);
+    this.atraits = new Set(input.coach?.assistantTraits ?? []);
     this.chem = input.chemistry ?? { lines: [50, 50, 50, 50], pairs: [50, 50, 50] };
     if (this.ctraits.has('taktikfuchs')) { this.mo += K08.FOX_MASTERY; this.md += K08.FOX_MASTERY; this.mfc += K08.FOX_MASTERY; }
     this.special = { ...plan.specialTeams };

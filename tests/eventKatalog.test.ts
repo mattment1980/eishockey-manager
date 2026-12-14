@@ -8,14 +8,15 @@ import * as core from '@ehm/core';
 import { HOOKS, ACTION_HOOKS, type OutcomeSpec, type TextSpec, type Pick } from '@ehm/core';
 import { world } from './helpers.ts';
 
-const { TERMINE_SPEC, ZUFALL_SPEC, AKTIONEN_SPEC, CAMP_SPEC, GESPRAECHE_SPEC } = core;
-const ALL = [...TERMINE_SPEC, ...ZUFALL_SPEC];
+const { TERMINE_SPEC, ZUFALL_SPEC, KABINE_SPEC, ZUEGE_SPEC, LAGE_SPEC, PRIVAT_SPEC, PRAEMIE_SPEC, PRESSE_SPEC, AKTIONEN_SPEC, CAMP_SPEC, GESPRAECHE_SPEC } = core;
+const ALL = [...TERMINE_SPEC, ...ZUFALL_SPEC, ...KABINE_SPEC, ...ZUEGE_SPEC, ...LAGE_SPEC, ...PRIVAT_SPEC, ...PRAEMIE_SPEC, ...PRESSE_SPEC];
 const FILES = readFileSync(new URL('../apps/web/src/images.ts', import.meta.url), 'utf8');
-const PLACEHOLDERS = ['{subject}', '{subject2}', '{subjectFirst}', '{captain}', '{losingStreak}'];
+const PLACEHOLDERS = ['{subject}', '{subject2}', '{subject3}', '{subjectFirst}', '{captain}', '{coach}', '{losingStreak}', '{praemie}'];
 const ACTION_PLACEHOLDERS = ['{stehSitz}', '{business}', '{stimmung}', '{freikarten}', '{spende}'];
 const CAMP_PLACEHOLDERS = ['{subject}', '{subject2}', '{subjectFirst}'];
 const TALK_PLACEHOLDERS = ['{name}', '{age}', '{gp}', '{points}', '{toi}', '{svp}', '{league}', '{promise}'];
-const texts = (t: TextSpec) => (typeof t === 'string' ? [t] : t.map((v) => v.text));
+const T = (t: TextSpec) => texts(t).join(' | ');
+const texts = (t: TextSpec): string[] => (typeof t === 'string' ? [t] : 'pick' in t ? t.pick.map((v) => (typeof v === 'string' ? v : v.text)) : t.map((v) => v.text));
 
 /** Fehlerliste je Event (leer = in Ordnung) */
 function problems(): string[] {
@@ -30,13 +31,14 @@ function problems(): string[] {
       if (!FILES.includes(`events/${e.image}`)) at(`Bild nicht in FILES (apps/web/src/images.ts): events/${e.image}`);
     }
     const isTermin = 'label' in e;
-    const subjects = isTermin ? (e.subject ? 1 : 0) : (e.subjects?.length ?? 0);
+    // ausgelöste Anlässe (P-12) bekommen ihre Beteiligten vom Auslöser
+    const subjects = isTermin ? (e.subject ? 1 : 0) : e.trigger ? 3 : (e.subjects?.length ?? 0);
     const lists: OutcomeSpec[][] = isTermin
       ? ('hook' in e.outcomes ? [] : [e.outcomes])
-      : e.options.map((o) => o.outcomes);
+      : e.outcomes ? [e.outcomes] : e.options.map((o) => o.outcomes);
     if (isTermin && 'hook' in e.outcomes && !HOOKS[e.outcomes.hook]) at(`Sonderfunktion „${e.outcomes.hook}“ fehlt in hooks.ts`);
     if (!isTermin) {
-      if (!e.options.some((o) => o.id === e.fallback)) at(`Standardantwort „${e.fallback}“ ist keine der Antworten`);
+      if (!e.outcomes && !e.options.some((o) => o.id === e.fallback)) at(`Standardantwort „${e.fallback}“ ist keine der Antworten`);
       if (new Set(e.options.map((o) => o.id)).size !== e.options.length) at('Antwort-IDs doppelt');
       if (!(e.weight > 0)) at('Häufigkeit (weight) muss > 0 sein');
     }
@@ -45,14 +47,14 @@ function problems(): string[] {
       if (!list.length) at('Antwort ohne Ergebnis');
       else if (list[list.length - 1].if) at('letztes Ergebnis braucht kein „if“ (sonst gibt es Fälle ohne Ergebnis)');
       for (const o of list) {
-        allTexts.push(o.text);
+        allTexts.push(...texts(o.text));
         const hasSubject = subjects > 0 || !!o.subject;
         for (const ef of o.effects) {
           if ('target' in ef && (ef.target === 'subject' || ef.target === 'others') && !hasSubject) at(`Wirkung auf „${ef.target}“ ohne betroffenen Spieler`);
           if ('target' in ef && ef.target === 'subject2' && subjects < 2) at('Wirkung auf „subject2“ ohne zweiten Spieler');
           if (ef.kind === 'pairChemistry' && subjects < 2) at('pairChemistry braucht zwei betroffene Spieler');
         }
-        if (o.text.includes('{subject}') && !hasSubject) at(`Text nutzt {subject} ohne betroffenen Spieler: „${o.text.slice(0, 40)}…“`);
+        if (T(o.text).includes('{subject}') && !hasSubject) at(`Text nutzt {subject} ohne betroffenen Spieler: „${T(o.text).slice(0, 40)}…“`);
       }
     }
     for (const t of allTexts) {
@@ -79,19 +81,19 @@ function moreProblems(): string[] {
     if ('hook' in a.after) { if (!ACTION_HOOKS[a.after.hook]) out.push(`${a.id}: Sonderfunktion „${a.after.hook}“ fehlt in hooks.ts`); continue; }
     lastIf(a.id, a.after);
     for (const o of a.after) {
-      unknown(a.id, o.text, ACTION_PLACEHOLDERS);
-      if (o.text.includes('{spende}') && !o.effects.some((e) => e.ticketShare !== undefined)) out.push(`${a.id}: {spende} braucht eine Wirkung mit ticketShare`);
+      unknown(a.id, T(o.text), ACTION_PLACEHOLDERS);
+      if (T(o.text).includes('{spende}') && !o.effects.some((e) => e.ticketShare !== undefined)) out.push(`${a.id}: {spende} braucht eine Wirkung mit ticketShare`);
       for (const e of o.effects) if ('target' in e && e.target !== 'team') out.push(`${a.id}: Spieltagsaktionen wirken nur aufs Team`);
     }
   }
   for (const c of CAMP_SPEC) {
     if (!c.answers.some((x) => x.id === c.fallback)) out.push(`${c.id}: Standardantwort „${c.fallback}“ fehlt`);
     const n = c.subjects?.length ?? 0;
-    for (const t of typeof c.text === 'string' ? [c.text] : c.text.map((v) => v.text)) unknown(c.id, t, CAMP_PLACEHOLDERS);
+    for (const t of texts(c.text)) unknown(c.id, t, CAMP_PLACEHOLDERS);
     for (const a of c.answers) {
       lastIf(`${c.id}/${a.id}`, a.outcomes);
       for (const o of a.outcomes) {
-        unknown(`${c.id}/${a.id}`, o.text, CAMP_PLACEHOLDERS);
+        unknown(`${c.id}/${a.id}`, T(o.text), CAMP_PLACEHOLDERS);
         for (const e of o.effects) {
           if ('target' in e && (e.target === 'subject' || e.target === 'others') && n < 1) out.push(`${c.id}/${a.id}: Wirkung auf „${e.target}“ ohne betroffenen Spieler`);
           if (('target' in e && e.target === 'subject2') || e.kind === 'pairChemistry') if (n < 2) out.push(`${c.id}/${a.id}: braucht zwei betroffene Spieler`);

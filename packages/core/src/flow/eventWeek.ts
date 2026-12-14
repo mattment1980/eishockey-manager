@@ -1,3 +1,5 @@
+import { traitCount } from '../people/index.ts';
+import { EVENT_TRAITS } from '../config/events.ts';
 import { fanMoodShift } from '../business/index.ts';
 import type { World, Player, Fixture } from '@ehm/schema';
 import { vipMood } from '../base/index.ts';
@@ -9,9 +11,19 @@ import { clamp } from '../base/index.ts';
 import { isHuman } from '../base/index.ts';
 import { openSponsorTermine } from '../marketing/index.ts';
 import { EVT } from '../config/events.ts';
-import { updateClub, clubOf, playClubId, squadOf } from '../base/index.ts';
+import { updateClub, clubOf, playClubId, squadOf, playerIndex } from '../base/index.ts';
+import { teamStrength } from '../lineup/index.ts';
 import { type EventCtx, type RandomDef, RANDOM_EVENTS, terminDef, randomDef, eventCtx, terminBlocked, applyEffects, logEvent } from '../effects/index.ts';
-import { r1 } from '../base/index.ts';
+import { r1, p12On } from '../base/index.ts';
+import { applyAnlass, lageCtx, leanChoice, rollLage, weekTriggers } from './lageEvents.ts';
+import { adviserOf, earlyWarning, psychAdvice } from './psychologist.ts';
+import { calmOf, logCalm } from '../team/index.ts';
+import { fundCost, teamFundLeft } from '../lead/index.ts';
+import { moneyScale } from '../base/index.ts';
+import { newCoachWeek } from './personnel.ts';
+import { closePress } from './press.ts';
+import { checkPledges } from '../effects/index.ts';
+import { staffOfClub } from '../base/index.ts';
 
 /**
  * Wochenablauf der Events: Termine der Woche auswerten, Zufallsereignis würfeln, offene Entscheidungen auflösen
@@ -31,13 +43,16 @@ function runTermine(world: World, clubId: string, date: string): World {
   for (const entry of due) {
     const def = terminDef(entry.id);
     if (!def) continue;
-    const ctx = eventCtx(w, clubId, date, { option: entry.option, subject: entry.subject ? w.players.find((p) => p.id === entry.subject) : undefined });
+    const given = { option: entry.option, subject: entry.subject ? w.players.find((p) => p.id === entry.subject) : undefined };
+    // P-12: Termine sehen die Lage (Kabine, Führung) wie die Anlässe
+    const ctx = p12On() ? lageCtx(w, clubId, date, given) : eventCtx(w, clubId, date, given);
     if (terminBlocked(def, ctx)) continue;
     const out = def.resolve(ctx);
-    w = applyEffects(w, clubId, out.effects, out.subject ? { ...ctx, subject: out.subject } : ctx);
+    w = applyEffects(w, clubId, out.effects, { ...ctx, ...(out.subject && { subject: out.subject }), ...(out.subject2 && { subject2: out.subject2 }) });
     // Termin mit Tag (Wochenstreifen): im Vereinsleben an diesem Tag eintragen, sofern er in der laufenden Woche liegt
     const on = entry.day && entry.day >= mondayOf(date) && entry.day <= date ? entry.day : date;
-    w = logEvent(w, clubId, { date: on, defId: def.id, title: def.label, text: out.text, tone: out.tone }, def.id);
+    const subj = out.subject ?? given.subject;
+    w = logEvent(w, clubId, { date: on, defId: def.id, title: def.label, text: out.text, tone: out.tone }, def.id, p12On() && subj ? { subjects: [subj.id] } : {});
     if (def.sponsorTermin) w = creditSponsorTermin(w, clubId, entry.sponsor);
   }
   return updateClub(w, clubId, (c) => ({ ...c, events: { ...c.events, plan: c.events.plan.filter((e) => !due.includes(e)) } }));
@@ -54,6 +69,8 @@ function rollRandom(world: World, clubId: string, date: string): World {
   const ctx = eventCtx(world, clubId, date);
   if (ctx.roll('zufall') > chance) return world;
   const options = RANDOM_EVENTS.map((d) => {
+    // P-12-Einträge (und ausgelöste) nur mit Schalter; ohne Schalter Topf wie vorher
+    if (d.only === 'p12' || d.trigger) return null;
     if (d.cooldown && ctx.recent(d.id, d.cooldown) > 0) return null;
     if (d.when && !d.when(ctx)) return null;
     const subs = d.subjects ? d.subjects(ctx) : [];
@@ -79,7 +96,8 @@ export function pendingCtx(world: World, clubId: string): { def: RandomDef; ctx:
   const subjects = pend.subjects.map((id) => world.players.find((p) => p.id === id));
   // Profis des Vereins oder eigener Nachwuchs (Nachwuchs-Events, S-01b)
   if (subjects.some((p) => !p || (playClubId(p) !== clubId && !(p.youth && p.youthClub === clubId)))) return null;
-  return { def, ctx: eventCtx(world, clubId, pend.date, { subject: subjects[0], subject2: subjects[1] }) };
+  const subs = { subject: subjects[0], subject2: subjects[1], subject3: subjects[2] };
+  return { def, ctx: p12On() ? lageCtx(world, clubId, pend.date, subs) : eventCtx(world, clubId, pend.date, subs) };
 }
 
 /** Entscheidung zu einem offenen Zufallsereignis */
@@ -87,6 +105,14 @@ export function resolvePending(world: World, clubId: string, optionId?: string):
   const pc = pendingCtx(world, clubId);
   const clear = (w: World) => (updateClub(w, clubId, (c) => ({ ...c, events: { ...c.events, pending: null } })));
   if (!pc) return clear(world);
+  if (p12On()) {
+    // P-12: ohne Antwort des Managers wählt der Co-Trainer nach seinem Charakter (b3a)
+    const staff = staffOfClub(world, clubId);
+    const coach = staff.find((s) => s.role === 'assistantCoach') ?? staff.find((s) => s.role === 'headCoach');
+    const opt = optionId ? pc.def.options.find((o) => o.id === optionId) ?? pc.def.options[0] : leanChoice(pc.def, coach, pc.ctx.roll(`wahl:${pc.def.id}`));
+    const out = opt.resolve({ ...pc.ctx, pendingOption: { defId: pc.def.id, option: opt.id } });
+    return clear(applyAnlass(world, clubId, pc.def, pc.ctx, out, { option: opt.id, label: opt.label, popup: true, ...(!optionId && coach && { byCoach: coach }) }));
+  }
   const opt = pc.def.options.find((o) => o.id === (optionId ?? pc.def.fallback)) ?? pc.def.options[0];
   const out = opt.resolve(pc.ctx);
   let w = applyEffects(world, clubId, out.effects, pc.ctx);
@@ -114,7 +140,10 @@ export function runWeekEvents(world: World, date: string): World {
     // offenes Ereignis aus der Vorwoche: Co-Trainer entscheidet
     if (club.events.pending) w = resolvePending(w, club.id);
     w = runTermine(w, club.id, date);
-    w = rollRandom(w, club.id, date);
+    // P-12: Anlässe aus der Lage (ein Taktgeber), Zusagen prüfen; Schalter aus = fester Takt wie vorher
+    if (p12On()) w = logCalm(closePress(newCoachWeek(w, club.id, date), club.id, date), club.id);
+    if (p12On()) w = earlyWarning(weekTriggers(rollLage(checkPledges(w, club.id), club.id, date), club.id, date), club.id, date);
+    else w = rollRandom(w, club.id, date);
     if (!isHuman(club) && clubOf(w, club.id)!.events.pending) w = resolvePending(w, club.id, aiAnswer(w, club.id));
     w = updateClub(w, club.id, (c) => ({ ...c, events: { ...c.events, week: start } }));
   }
@@ -131,10 +160,19 @@ function aiAnswer(world: World, clubId: string): string | undefined {
   return others.length ? others[Math.floor(((r - EVT.AI_FALLBACK) / (1 - EVT.AI_FALLBACK)) * others.length) % others.length].id : pc.def.fallback;
 }
 
+/** P-12 b7: KI fragt bei schlechter Ruhe ihren Psychologen (sonst später den Co-Trainer) und folgt dem Rat (strukturelle Eingriffe nicht über Termine) */
+function aiAdvice(world: World, clubId: string, date: string) {
+  const who = adviserOf(world, clubId);
+  if (!who || calmOf(world, clubId) >= (who.psychologist ? EVT.AI_P12.ASK_CALM : EVT.AI_P12.ASK_CALM_COACH)) return null;
+  const a = psychAdvice(world, clubId, date);
+  return a && a.id !== 'struktur' ? a : null;
+}
+
 /**
  * KI-Vereine planen zu Wochenbeginn höchstens einen Termin (vor dem Training, er ersetzt eine Einheit):
  * nach Niederlagen eine Besprechung, bei schlechter Moral einen Teamabend, bei gereizten Fans eine Autogrammstunde,
  * offene Sponsoren-Pflichttermine mit einem Werbedreh, sonst gelegentlich etwas für Fans oder Mannschaft.
+ * P-12 (b7): bei schlechter Ruhe zuerst der Rat des eigenen Psychologen, dann Pressekonferenz in der Führungskrise, Mäzen-Abend bei verstimmtem Mäzen.
  */
 export function planAiTermine(world: World, date: string): World {
   const start = mondayOf(date);
@@ -142,21 +180,29 @@ export function planAiTermine(world: World, date: string): World {
   for (const club of world.clubs) {
     if (isHuman(club) || !club.matchplan || (club.events.week && club.events.week >= start) || club.events.plan.length) continue;
     const ctx = eventCtx(w, club.id, date);
-    const ok = (id: string) => { const d = terminDef(id); return d && !terminBlocked(d, ctx) ? d : null; };
+    // P-12 b7: bezahlte Mannschaftsmaßnahmen nur, wenn der Topf der Vereinsführung reicht
+    const fundOk = (id: string) => { const f = p12On() ? fundCost(id) : null; return f === null || f * moneyScale(club) <= teamFundLeft(w, club.id); };
+    const ok = (id: string) => { const d = terminDef(id); return d && !terminBlocked(d, ctx) && fundOk(id) ? d : null; };
     const morale = ctx.roster.length ? ctx.roster.reduce((s, p) => s + p.condition.morale, 0) / ctx.roster.length : 50;
     const r = ctx.roll('ki-termin');
-    let pick: { id: string; option?: string } | null = null;
-    if (ctx.losingStreak >= 3 && ok('besprechung')) pick = { id: 'besprechung', option: morale < 45 ? 'aufbauend' : 'fordernd' };
-    else if (morale < 42 && ok('teamabend')) pick = { id: 'teamabend' };
+    let pick: { id: string; option?: string; subject?: string } | null = null;
+    const abend = p12On() ? 'teamabendP12' : 'teamabend'; // P-12: umgebauter Teamabend
+    const advice = p12On() ? aiAdvice(w, club.id, date) : null;
+    const AI = EVT.AI_P12;
+    if (advice && ok(advice.id)) pick = { id: advice.id, ...(advice.option && { option: advice.option }), ...(advice.subject && { subject: advice.subject }) };
+    else if (p12On() && (club.boardConfidence < AI.PRESS_BELOW || club.mood.fans < AI.PRESS_BELOW) && ok('pressekonferenz')) pick = { id: 'pressekonferenz' };
+    else if (p12On() && club.backer.mood < AI.BACKER_BELOW && ok('maezenAbend')) pick = { id: 'maezenAbend', option: 'dinner' };
+    else if (ctx.losingStreak >= 3 && ok('besprechung')) pick = { id: 'besprechung', option: morale < 45 ? 'aufbauend' : 'fordernd' };
+    else if (morale < 42 && ok(abend)) pick = { id: abend };
     else if (club.mood.fans < 38 && ok('autogrammstunde')) pick = { id: 'autogrammstunde' };
     else if (openSponsorTermine(club, w.season) > 0 && r < EVT.AI_PROMO_CHANCE && ctx.recent('werbedreh', 6) === 0 && ok('werbedreh')) pick = { id: 'werbedreh' };
     else if (r > 1 - EVT.AI_TERMIN_CHANCE) {
-      const pool = ['teamabend', 'autogrammstunde', 'offenesTraining', 'fanclubbesuch'].filter((id) => ok(id));
+      const pool = [abend, 'autogrammstunde', 'offenesTraining', 'fanclubbesuch'].filter((id) => ok(id));
       if (pool.length) pick = { id: pool[Math.floor(ctx.roll('ki-pool') * pool.length)] };
     }
     if (!pick) continue;
     const def = terminDef(pick.id)!;
-    if (def.cost && club.finances.balance < def.cost * 5) continue;
+    if (def.cost && fundCost(def.id) === null && club.finances.balance < def.cost * 5) continue; // übrige Termine wie bisher
     w = updateClub(w, club.id, (c) => ({ ...c, events: { ...c.events, plan: [pick!] } }));
   }
   return w;
@@ -164,20 +210,42 @@ export function planAiTermine(world: World, date: string): World {
 
 // ---------- Stimmung im Umfeld ----------
 
+/** P-12: Siegchance des Heimteams aus der Mannschaftsstärke beider Teams (Erwartung der Fans) */
+function homeWinChance(world: World, home: string, away: string, byId: Map<string, Player>): number {
+  const s = (id: string) => { const plan = clubOf(world, id)?.matchplan; return plan ? teamStrength(plan, byId) : 100; };
+  return 1 / (1 + Math.exp(-(s(home) - s(away)) / EVT.EXPECT_SCALE));
+}
+
 /** Nach einem Spieltag: Fanstimmung nach Ergebnissen, Sponsoren folgen langsam; Event-Boni verbrauchen */
 export function updateMoods(world: World, games: { fixture: Fixture; result: MatchResult }[]): World {
   if (!games.length) return world;
   const delta = new Map<string, number>();
   const gos = new Set<string>();
   const homeIds = new Set<string>();
+  const p12 = p12On();
+  const byId = p12 ? playerIndex(world) : undefined;
   for (const { fixture, result } of games) {
     const [h, a] = result.score;
     const big = Math.abs(h - a) >= 3 ? 1.4 : 1;
     const ot = result.decidedIn !== 'REG';
-    delta.set(fixture.home, (delta.get(fixture.home) ?? 0) + (h > a ? (ot ? 0.8 : 1.5) * big : ot ? -0.4 : -1.4 * big));
-    delta.set(fixture.away, (delta.get(fixture.away) ?? 0) + (a > h ? (ot ? 0.9 : 1.8) * big : ot ? -0.3 : -1 * big));
+    // P-12 (R23): Erwartung des Spiels – Pflichtsieg wenig, Überraschung viel, Niederlage als Favorit mehr
+    let eh = 1, ea = 1;
+    if (p12) {
+      const ph = homeWinChance(world, fixture.home, fixture.away, byId!);
+      eh = h > a ? 2 * (1 - ph) : 2 * ph;
+      ea = a > h ? 2 * ph : 2 * (1 - ph);
+    }
+    delta.set(fixture.home, (delta.get(fixture.home) ?? 0) + eh * (h > a ? (ot ? 0.8 : 1.5) * big : ot ? -0.4 : -1.4 * big));
+    delta.set(fixture.away, (delta.get(fixture.away) ?? 0) + ea * (a > h ? (ot ? 0.9 : 1.8) * big : ot ? -0.3 : -1 * big));
     homeIds.add(fixture.home);
     for (const id of [fixture.home, fixture.away]) {
+      // P-12 Medienliebling: Die Fans mögen ihn – je Spiel ein kleiner Plus, solange er im Kader steht
+      const stars = traitCount(world, id, 'medienliebling');
+      if (stars) delta.set(id, (delta.get(id) ?? 0) + stars * EVENT_TRAITS.medienliebling.FANS);
+      // P-12 a8 Fanliebling: kleiner Plus, wenn er spielt
+      const plan = clubOf(world, id)?.matchplan;
+      const favs = plan ? [...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies].filter((pid) => world.players.find((p) => p.id === pid)?.fanFavorite).length : 0;
+      if (favs) delta.set(id, (delta.get(id) ?? 0) + favs * EVT.FAN_FAVORITE);
       const c = clubOf(world, id);
       if (c?.events.gameOfSeason === fixture.id) gos.add(id);
     }

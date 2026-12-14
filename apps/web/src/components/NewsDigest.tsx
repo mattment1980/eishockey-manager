@@ -13,8 +13,9 @@ import { useZ5Window } from './Z5Windows.tsx';
 import { Sheet } from './Sheet.tsx';
 import { Scene } from './Scene.tsx';
 import { newsImage } from '../images.ts';
-import { PendingEventCard } from '../views/club/Events.tsx';
+import { PendingEventCard, PressCard } from '../views/club/Events.tsx';
 import { digestHold, groupOff, setGroupOff } from '../digest.ts';
+import { stateIcon } from '../images.ts';
 import { EiszeitPopup } from './Eiszeit.tsx';
 import { ApproachCard } from '../views/youth/Poach.tsx';
 import { DirectorReportCard } from './DirectorReport.tsx';
@@ -39,7 +40,9 @@ const keyOf = (n: News) => `${n.date}|${n.text}`;
 const popupWorthy = (n: News) => n.mine && NEWS_TOPIC[n.topic]?.popup && !groupOff(NEWS_TOPIC[n.topic].group);
 
 export function NewsDigest({ go }: { go: (t: Tab) => void }) {
-  const { world, club, simulating, readAwayPost } = useStore();
+  const { world, club, simulating, readAwayPost, askPsychologist } = useStore();
+  // P-12: Frühwarnung im eigenen Fenster (Entscheidung Matthias 14.12.2026)
+  const [warn, setWarn] = useState<News | null>(null);
   const held = useSyncExternalStore(digestHold.subscribe, digestHold.get);
   const [items, setItems] = useState<News[]>([]);
   const seen = useRef<{ clubId: string; date: string; keys: Set<string> } | null>(null);
@@ -55,12 +58,18 @@ export function NewsDigest({ go }: { go: (t: Tab) => void }) {
     if (prev.keys.size && !world.market.news.some((n) => prev.keys.has(keyOf(n)))) return;
     const fresh = world.market.news.filter((n) => !prev.keys.has(keyOf(n)) && n.date >= prev.date && popupWorthy(n));
     if (fresh.length) setItems((old) => [...fresh, ...old]);
+    const warning = world.market.news.find((n) => n.mine && n.topic === 'calm.warning' && !prev.keys.has(keyOf(n)) && n.date >= prev.date);
+    if (warning) setWarn(warning);
   }, [world.market.news, world.date, simulating, club]);
 
   // Entscheidung: eigenes Fenster, bis beantwortet oder „Später“
   const pend = club ? pendingCtx(world, club.id) : null;
   const pendKey = pend ? `${pend.def.id}|${world.date}` : null;
   const [laterKey, setLaterKey] = useState<string | null>(null);
+  // P-12 Pressekonferenz: einmal je Termin als Fenster, danach im Reiter Woche
+  const press = club?.events.press;
+  const pressKey = press && press.questions.some((q) => !press.answered.includes(q.id)) ? `pk|${press.date}` : null;
+  const [laterPress, setLaterPress] = useState<string | null>(null);
   // Abwerbe-Anfrage im Nachwuchs (S-01b): ebenfalls eigenes Fenster
   const appr = club ? pendingApproach(world, club.id) : null;
   const apprKey = appr ? `${appr.player.id}|${appr.date}` : null;
@@ -119,6 +128,33 @@ export function NewsDigest({ go }: { go: (t: Tab) => void }) {
         <PendingEventCard />
         <div className="st-row">
           <button className="btn ghost" onClick={() => setLaterKey(pendKey)} data-tip="Die Karte bleibt im Reiter Woche – vor dem nächsten Spiel musst du (oder der Co-Trainer) entscheiden.">Später entscheiden</button>
+        </div>
+      </Sheet>
+    );
+  }
+  if (warn) {
+    const psy = world.staff.some((s) => s.role === 'psychologist' && s.contract?.clubId === club?.id);
+    return (
+      <Sheet onClose={() => setWarn(null)} label="Frühwarnung">
+        <section className="card warn-card">
+          <div className="warn-head">{stateIcon('warnsignal') && <img src={stateIcon('warnsignal')!.src} alt="" />}<h3>Frühwarnung</h3></div>
+          <p className="warn-text">{warn.text}</p>
+          <p className="muted small">Die Stimmung in der Kabine kippt. Jetzt helfen Gespräche, ein gemeinsamer Termin oder ein klares Signal – später wird es teurer.</p>
+          <div className="btn-row">
+            <button className="btn primary" onClick={() => { askPsychologist(); setWarn(null); }}>{psy ? 'Psychologen um Rat fragen' : 'Co-Trainer um Rat fragen'}</button>
+            <button className="btn" onClick={() => { setWarn(null); go('roster'); }}>Zur Kabine</button>
+            <button className="btn ghost" onClick={() => setWarn(null)}>Verstanden</button>
+          </div>
+        </section>
+      </Sheet>
+    );
+  }
+  if (pressKey && pressKey !== laterPress && !groupOff('events')) {
+    return (
+      <Sheet onClose={() => setLaterPress(pressKey)} label="Pressekonferenz">
+        <PressCard />
+        <div className="st-row">
+          <button className="btn ghost" onClick={() => setLaterPress(pressKey)} data-tip="Die Fragen bleiben im Reiter Woche – bis zur Frist kannst du noch antworten.">Später antworten</button>
         </div>
       </Sheet>
     );

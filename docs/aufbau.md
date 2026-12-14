@@ -12,7 +12,7 @@ Nachschlagen bei Bedarf. Das Architekturkonzept im Zusammenhang (Leitbild, Schic
 | Paket | Inhalt |
 |---|---|
 | `packages/schema` | Datenmodell in Bereichsdateien (`basics`, `player`, `training`, `sponsors`, `events`, `stadium`, `matchplan`, `club`, `competition`, `market`, `archive`, `offseason`, `world` …), `index.ts` sammelt; Version `SCHEMA_VERSION` in `basics.ts` (bei Brüchen erhöhen, keine Migration während der Entwicklung) |
-| `packages/core` | Spiellogik in **20 Bereichen** (oberster Ordner unter `src/`, Karte unten), dazu Stellschrauben `config/`, Inhalte als Daten `content/`, öffentliche Namen `index.ts` (`@ehm/core`) |
+| `packages/core` | Spiellogik in **21 Bereichen** (oberster Ordner unter `src/`, Karte unten), dazu Stellschrauben `config/`, Inhalte als Daten `content/`, öffentliche Namen `index.ts` (`@ehm/core`) |
 | `packages/data` | Weltgenerator, Namen, Import/Export (`io.ts`), Ligensystem und Vereinsvorlagen (`leagueSystem.ts`), CSV (`csv.ts`), Datensatz-Neuaufbau (`rebuild.ts`), Nachwuchsjahrgang (`youth.ts`, `academyYear.ts`: hier entstehen Spieler, Regeln in `core`), Saisonwechsel (`transition.ts`), Sommerpause-Ablauf (`summerFlow.ts`), Simulationsumgebung `lab/` (Katalog, Varianten, Läufe, Protokoll) |
 | `apps/web` | Oberfläche (Hauptmenü, Spiel, Datenwerkstatt; `views/` mit einem Ordner je Bereich: `club`, `squad`, `lineup`, `training`, `staff`, `matchday`, `offseason`, `league`, `workshop`, `menu`); `store.tsx` = Spielstand mit Aktions-Warteschlange (Eingaben während einer Simulation werden danach erneut angewendet), Aktionen gruppiert in `store/*Actions.ts`, Export/Import als Datei; `ui.tsx` = globale Fenster (`components/PlayerProfile`, `ClubSheet`, `HoverLayer`), `PlayerName`/`ClubName` für klickbare Namen, `data-tip` für Tooltips; Stimmungsbilder über `images.ts` + `components/Scene.tsx`; CSS in `styles/` (base, views mit 10 Bereichsdateien, components, features) |
 | `packages/sim` | Simulationsumgebung: Spiel-Labor, Würfeltabelle, Strategien, Vereins-Rechner; Befehle `pnpm simlab …` (`scripts/simlab*.ts`, Doku `docs/simlab.md`) |
@@ -29,21 +29,22 @@ Jede Datei gehört genau einem Bereich (= oberster Ordner unter `packages/core/s
 | 3 | `people` | Personal | `staff`, `scouting`, `sponsorPeople` |
 | 4 | `business` | Geschäftsstelle | `costs`, `effects`, `stages`, `geo`, `incidents` |
 | 5 | `academy` | Regeln der Akademie | `academy`, `equipment` (Ausbaustufen, Mindeststandard), `youthStandard`, `youthFund`, `youthLeague`, `youthPoach` |
-| 6 | `lineup` | Aufstellung, Spielvorbereitung, Coaching-Regeln | `lineup`, `lineupRules`, `planStrength`, `chemistry`, `familiarity`, `shortage`, `coaching` |
-| 7 | `engine` | Spielsimulation K-08 | `match` (`simulateMatch`), `k08/` |
-| 8 | `effects` | Event-Wirkungen, Register, Übersetzer-Kern | `events`, `eventCatalog`, `eventCompile`, `eventFormat`, `eventHooks`, `eventWear` |
-| 9 | `training` | Training, Entwicklung, Verletzungen, Trainingslager | `training`, `development`, `condition`, `injuries`, `camp`, `summerPlans`, `seasonScore` |
-| 10 | `market` | Spielermarkt (Regeln) | `offers`, `valuation`, `pricing`, `window`, `youngPlan` |
-| 11 | `marketing` | Fans, Markenwert, Sponsoren | `fans`, `marketValue`, `sponsors/` |
-| 12 | `arena` | Stadionbetrieb und Halle | `stadium/` (Nachfrage, Preise, Abrechnung, Prognose `planning`, Spieltagsaktionen), `venue/` (Ausbau, Logen, Baustelle) |
-| 13 | `lead` | Leitlinien der Vereinsführung, Geldgeber | `squad`, `goal`, `stress`, `trust`, `value`, `log`, `backers` |
-| 14 | `finance` | Kosten, Budget, Prognose | `costs`, `budget`, `forecast` |
-| 15 | `board` | Vorstand | `board`, `boardMeeting` |
-| 16 | `youth` | Übernahme, Förderlizenz, Sichtung, Ertrag | `youth`, `plans` (Nachwuchspläne, Empfehlung), `coop`, `combine`, `academyYield` |
-| 17 | `season` | Saisonabschluss und Sommer | `awards`, `licence`, `offseason`, `phaseReports`, `history`, `exitTalks` |
-| 18 | `media` | Kommentar, Magazin, Feed, Noten | `commentary/`, `magazine/`, `feed`, `grades`, `mediaDay`, `summerEcho` |
-| 19 | `club` | Entscheidungen für einen Verein (KI und Manager) | `marketAi`, `marketRelease`, `agents`, `director`, `rescue`, `restructuring`, `businessAi`, `venueAi`, `academyAi`, `leadInvest`, `leadEscalation`, `stadiumPricing` |
-| 20 | `flow` | Tages-, Saison-, Sommerablauf, Eingaben | `matchday` (`playDay`), `economy` (Saisonplanung, Monatsabschluss), `eventWeek`, `commands`, `commandList` (Liste aller Eingaben, `runCommand`), `decisions`, `testGames` |
+| 6 | `team` | Mannschaft und Umfeld (P-12): Beziehungen, Kabine, Moral-Mitte, Ruhe im Verein | `relations`, `pairs`, `cabin`, `morale`, `scoutFit`, `calm` |
+| 7 | `lineup` | Aufstellung, Spielvorbereitung, Coaching-Regeln | `lineup`, `lineupRules`, `planStrength`, `chemistry`, `familiarity`, `shortage`, `coaching` |
+| 8 | `engine` | Spielsimulation K-08 | `match` (`simulateMatch`), `k08/` |
+| 9 | `effects` | Event-Wirkungen, Register, Übersetzer-Kern | `events`, `eventCatalog`, `eventCompile`, `eventFormat`, `eventHooks`, `eventWear` |
+| 10 | `training` | Training, Entwicklung, Verletzungen, Trainingslager | `training`, `development`, `condition`, `injuries`, `camp`, `summerPlans`, `seasonScore` |
+| 11 | `market` | Spielermarkt (Regeln) | `offers`, `valuation`, `pricing`, `window`, `youngPlan` |
+| 12 | `marketing` | Fans, Markenwert, Sponsoren | `fans`, `marketValue`, `sponsors/` |
+| 13 | `arena` | Stadionbetrieb und Halle | `stadium/` (Nachfrage, Preise, Abrechnung, Prognose `planning`, Spieltagsaktionen), `venue/` (Ausbau, Logen, Baustelle) |
+| 14 | `lead` | Leitlinien der Vereinsführung, Geldgeber | `squad`, `goal`, `stress`, `trust`, `value`, `log`, `backers` |
+| 15 | `finance` | Kosten, Budget, Prognose | `costs`, `budget`, `forecast` |
+| 16 | `board` | Vorstand | `board`, `boardMeeting` |
+| 17 | `youth` | Übernahme, Förderlizenz, Sichtung, Ertrag | `youth`, `plans` (Nachwuchspläne, Empfehlung), `coop`, `combine`, `academyYield` |
+| 18 | `season` | Saisonabschluss und Sommer | `awards`, `licence`, `offseason`, `phaseReports`, `history`, `exitTalks` |
+| 19 | `media` | Kommentar, Magazin, Feed, Noten | `commentary/`, `magazine/`, `feed`, `grades`, `mediaDay`, `summerEcho` |
+| 20 | `club` | Entscheidungen für einen Verein (KI und Manager) | `marketAi`, `marketRelease`, `agents`, `director`, `rescue`, `restructuring`, `businessAi`, `venueAi`, `academyAi`, `leadInvest`, `leadEscalation`, `stadiumPricing` |
+| 21 | `flow` | Tages-, Saison-, Sommerablauf, Eingaben | `matchday` (`playDay`), `economy` (Saisonplanung, Monatsabschluss), `eventWeek`, `commands`, `commandList` (Liste aller Eingaben, `runCommand`), `decisions`, `testGames` |
 
 **Engstelle `lead` < `finance` < `board`:** Die Leitlinien (`lead`) liegen unter der Planrechnung (`finance`), der Vorstand darüber. Nach unten nutzt `finance` u. a. `holderShare`, `stressTest`, `hasPatron`, `patronGrant`; nach oben brauchen `board` und `club` `payrollOf`, `baseFill`. Braucht eine Leitlinie künftig die Planrechnung, bricht die Schichtung – dann Funktion an den richtigen Ort statt Ausnahme.
 

@@ -11,6 +11,11 @@ import type { Club } from '@ehm/schema';
 /** Trikotbilder je Design (A-13) */
 const JERSEY_VARIANTS = 15;
 const FILES = `
+events/p12-abschied events/p12-ansage events/p12-aussenseiter events/p12-buero-1 events/p12-buero-2 events/p12-engagement events/p12-euphorie-1 events/p12-euphorie-2 events/p12-familie events/p12-freundschaft-1 events/p12-freundschaft-2 events/p12-geburtstag events/p12-hadert events/p12-handgreiflich events/p12-held-1 events/p12-held-2 events/p12-lager events/p12-maezen-1 events/p12-maezen-2 events/p12-mentor events/p12-pfiffe-1 events/p12-pfiffe-2 events/p12-rueckendeckung events/p12-selbstzufrieden events/p12-sonderschicht-1 events/p12-sonderschicht-2 events/p12-streit-1 events/p12-streit-2 events/p12-treue events/p12-tv-studio events/p12-vorstand-1 events/p12-vorstand-2 events/p12-weihnacht events/p12-zeitung-kritik events/p12-zeitung-lob events/p12-zu-spaet events/termin-familienausflug events/termin-maezen-abend events/termin-motivationscoach events/termin-team-event
+feed/p12-familien-halle* feed/p12-fans-bus-empfang* feed/p12-fans-bus-warten* feed/p12-fans-daumen* feed/p12-fans-glaube* feed/p12-fans-ruecken* feed/p12-fans-stumm* feed/p12-kabine-party* feed/p12-kabine-tuerspalt* feed/p12-kapitaen* feed/p12-kuchen-kabine* feed/p12-maezen-tribuene* feed/p12-pk-hinten* feed/p12-reporter-bande* feed/p12-spieler-ausgang* feed/p12-spieler-selfie* feed/p12-spieler-tribuene* feed/p12-team-ausflug* feed/p12-teamkreis-eis* feed/p12-trainer-allein* feed/p12-trainer-neu* feed/p12-trainerbank-leer* feed/p12-vorstand-loge* feed/p12-weihnachtsfeier*
+icons/bester-freund icons/fanliebling icons/feindschaft icons/fitness icons/form icons/freundschaft icons/integrationsfigur icons/kapitaen icons/moral icons/ruhe icons/suspendiert icons/warnsignal icons/wechselwunsch
+icons/zug-alterHaudegen icons/zug-athlet icons/zug-ausbilder icons/zug-disziplinfanatiker icons/zug-familienmensch icons/zug-feuerwehrmann icons/zug-heimweh icons/zug-karrierist icons/zug-medienliebling icons/zug-menschenkenner icons/zug-motivator icons/zug-musterschueler icons/zug-partyloewe icons/zug-pressefuchs icons/zug-schleifer icons/zug-schlendrian icons/zug-soeldner icons/zug-spaetzuender icons/zug-spielerversteher icons/zug-taktikfuchs icons/zug-unbekannt icons/zug-vereinsmensch icons/zug-weltenbummler
+icons/zug-bigGame icons/zug-diva icons/zug-egoist icons/zug-einzelgaenger icons/zug-eiskalt icons/zug-freigeist icons/zug-heimstark icons/zug-hitzkopf icons/zug-intrigant icons/zug-kabinenclown icons/zug-kaempfer icons/zug-lautsprecher icons/zug-leader icons/zug-mentor icons/zug-nervenbuendel icons/zug-opferbereit icons/zug-perfektionist icons/zug-provokateur icons/zug-psycho icons/zug-schoenwetter icons/zug-seeleDerMannschaft icons/zug-stillerArbeiter icons/zug-teamplayer icons/zug-trainingsweltmeister
 ui/start-keyvisual ui/tab-verein* ui/tab-kader* ui/tab-reihen* ui/tab-taktik* ui/tab-training* ui/tab-staff* ui/tab-spieltag* ui/tab-liga*
 ui/tab-markt* ui/tab-scouting* ui/tab-medizin ui/tab-sponsoren ui/tab-stadion* ui/tab-datenwerkstatt
 ui/leer-lazarett ui/leer-angebote ui/leer-nachrichten
@@ -89,6 +94,12 @@ const IMAGES = new Map<string, SceneImage>(
     return [key, { src: `${import.meta.env.BASE_URL}images/${key}.webp`, tint }];
   }),
 );
+
+/** P-12 12c: Symbol eines Charakterzugs (Paket 40, `icons/zug-<id>`), fehlt es → Monogramm-Kachel */
+export const traitIcon = (id: string): SceneImage | undefined => IMAGES.get(`icons/zug-${id}`);
+
+/** P-12 12c: Symbol für Zustand, Beziehung oder Status (Paket 40c, `icons/<name>`) */
+export const stateIcon = (name: 'form' | 'moral' | 'fitness' | 'freundschaft' | 'feindschaft' | 'bester-freund' | 'integrationsfigur' | 'kapitaen' | 'suspendiert' | 'fanliebling' | 'wechselwunsch' | 'warnsignal' | 'ruhe'): SceneImage | undefined => IMAGES.get(`icons/${name}`);
 
 /** Bild zu einem Schlüssel oder `undefined` (dann Platzhalter) */
 export const sceneImage = (key: string | null | undefined): SceneImage | undefined => (key ? IMAGES.get(key) : undefined);

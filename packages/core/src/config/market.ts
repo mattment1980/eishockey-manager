@@ -4,7 +4,7 @@
  * Prüfen nach Änderung: pnpm check:params market (zusätzlich: pnpm sim seasons 10 und pnpm simlab --welten 3 --saisons 4 --spiele wuerfel).
  * Reine Parameteränderung → eine Zeile im CHANGELOG.md (alter → neuer Wert, Anlass, Kennzahl).
  */
-import type { Perks, StaffRole } from '@ehm/schema';
+import type { Perks, StaffRole, TraitId } from '@ehm/schema';
 
 /** Sollkader der KI-Vereine je Positionsgruppe: 25 wie in der Startwelt (30.11.2026, vorher 13/8/2 = 23 – Kader schrumpften auf ≈ 24) */
 export const TARGET = { F: 14, D: 9, G: 2 } as const;
@@ -27,7 +27,7 @@ export const PERK_COST: Record<keyof Perks, number[]> = {
 
 /** Höchstzahl je Rolle in einem Verein */
 export const ROLE_LIMIT: Record<StaffRole, number> = {
-  headCoach: 1, assistantCoach: 2, goalieCoach: 1, youthCoach: 3, scout: 3, manager: 1, doctor: 1, physio: 1, athleticsCoach: 1, sponsorManager: 1, equipmentManager: 1, sportsDirector: 1,
+  headCoach: 1, assistantCoach: 2, goalieCoach: 1, youthCoach: 3, scout: 3, manager: 1, doctor: 1, physio: 1, athleticsCoach: 1, sponsorManager: 1, equipmentManager: 1, sportsDirector: 1, psychologist: 1,
 };
 
 /**
@@ -38,6 +38,10 @@ export const ROLE_LIMIT: Record<StaffRole, number> = {
 /** Staff nach Etat (Weltaufbau) und Gehalt nach Können. BASE 50 und SALARY_POWER 2,5 (30.11.2026, vorher 55/1,8): kleine Vereine haben Teilzeit-/Halbprofi-Staff, der deutlich billiger ist – Staff kostete in der Oberliga ein Drittel des Gehaltsrahmens */
 /** Staff-Qualität nach Gehaltsrahmen (P-06; Rahmen ≈ 45 % des früheren Etats, daher 450.000 = früher 1 Mio. Etat): BASE bei FRAME_REF €, je Verdopplung PER_DOUBLING; Streuung SPREAD; Gehaltskurve SALARY_POWER */
 export const STAFF_QUALITY = { BASE: 50, PER_DOUBLING: 18, MIN: 40, MAX: 150, SPREAD: 10, SALARY_POWER: 2.5, FRAME_REF: 450_000 };
+/** P-12 b7 (Matthias 14.12.2026): steilere Gehaltskurve je Rolle statt SALARY_POWER – gute Psychologen sind rar und teuer. Spanne 2,5–4,5 */
+export const SALARY_POWER_ROLE: Partial<Record<StaffRole, number>> = { psychologist: 3.5 };
+/** P-12 b7: Anteil der KI-Vereine mit Psychologe je Liga-Stufe (nicht bei knapper Kasse), wie Sportdirektor (`DIRECTOR.AI_SHARE`) */
+export const PSYCH_STAFF = { AI_SHARE: { 1: 0.5, 2: 0.25, 3: 0.1, 4: 0 } as Record<number, number> };
 
 /** Rabatt je zusätzlichem Vertragsjahr (Sicherheit ist dem Staff etwas wert) */
 export const STAFF_TERM_DISCOUNT = 0.03;
@@ -237,3 +241,115 @@ export const FREE_AGENTS = {
   /** Saisonwechsel: Polster an Vereinslosen über den freien Kaderplätzen (vorher fest 160). Spanne 80–200 */
   POOL_BUFFER: 120,
 };
+
+/**
+ * Wirkungen von Charakterzügen auf Vertrag und Wechsel (P-12 a4b, Entscheidungen Matthias 13.12.2026 im Zugkatalog `docs/p12-zugkatalog.md`).
+ * Startwerte für die Kalibrierung (T-07). Ein neuer Zug mit Wirkung in diesem Bereich bekommt hier seine Zeile.
+ */
+/**
+ * P-12 b6 Unruhe im Angebot (R18 (3), R25, Matthias 14.12.2026): Anteil = Ruhe/100 × W × Gewicht des Spielers.
+ * Gewicht = 1 + (100 − Nervenstärke)/100 − max(0, Ego − 100)/EGO_DIV, begrenzt auf MIN–MAX, dann × Zug (Söldner, Karrierist, Vereinsmensch)
+ * bzw. × SOCIAL ab Geselligkeit SOCIAL_FROM. Fremde Spieler liegen bis BLUR Punkte daneben, weniger bei bekanntem Verein (× (1 − Fanbasis/100)).
+ * Spannen: W 0,05–0,3; BLUR 0–60.
+ */
+export const CALM_OFFER = {
+  W: 0.15, EGO_DIV: 200, MIN: 0.2, MAX: 2,
+  TRAITS: { soeldner: 0.3, karrierist: 0.6, vereinsmensch: 1.4 },
+  SOCIAL: 1.4, SOCIAL_FROM: 140,
+  BLUR: 40,
+};
+
+/** P-12 b6 Bester Freund (R17, Matthias 14.12.2026): Angebot eines Vereins, in dessen Kader der beste Freund steht, + VALUE (0,05–0,25);
+ * × SOCIAL ab Geselligkeit SOCIAL_FROM, Söldner × SOELDNER. Bleiben beim Freund steckt schon in der Bindung. */
+export const BEST_FRIEND_OFFER = { VALUE: 0.12, SOCIAL: 1.5, SOCIAL_FROM: 140, SOELDNER: 0.3 };
+
+/**
+ * P-12 b6 Auskunft im Verhandlungsfenster (R25): Zahl der genannten Prioritäten bzw. Gründe je Charakterstufe (1 = unbekannt … 5, `characterStage`; Index = Stufe);
+ * ein Grund wird ab MENTION Nutzen genannt (0,01–0,1). Prioritäten ab PRIO_FROM des Grundgewichts; Familie, bester Freund mit festem Gewicht.
+ */
+export const OFFER_TALK = {
+  PRIO_COUNT: [0, 0, 1, 2, 2, 3],
+  REASON_COUNT: [0, 0, 1, 1, 2, 2],
+  MENTION: 0.03,
+  PRIO_FROM: 1.1, FAMILY: 1.3, FRIEND: 1.3,
+};
+
+export const MARKET_TRAITS = {
+  /** Karrierist: Angebot eines größeren Vereins + STEP_UP je Liga höher und + SPORT × Vorsprung der sportlichen Stärke; Treue zum eigenen Verein × LOYALTY (0–1) */
+  karrierist: { STEP_UP: 0.25, SPORT: 0.15, LOYALTY: 0.5 },
+  /** Vereinsmensch: verlängert beim eigenen Verein um DISCOUNT günstiger (wie Eigengewächs-Rabatt; 0–0,2), Treue × LOYALTY (1–3) */
+  vereinsmensch: { DISCOUNT: 0.1, LOYALTY: 2 },
+  /** Söldner: Treue × LOYALTY (0–0,5), Geldgewicht × MONEY (1–1,6), Rolle × ROLE und Sport × SPORT (0–1) */
+  soeldner: { LOYALTY: 0, MONEY: 1.3, ROLE: 0.3, SPORT: 0.5 },
+  /** Heimweh (nur Importspieler): Angebote deutscher Vereine − STAY (0–0,5), Wunsch-Laufzeit WANT_YEARS. Moral: MORALE_MIDDLE.HOMESICK */
+  heimweh: { STAY: 0.2, WANT_YEARS: 1 },
+  /** Weltenbummler (nur Importspieler): Angebote + COME (0–0,4), Treue × LOYALTY (0–1) */
+  weltenbummler: { COME: 0.15, LOYALTY: 0.5 },
+  /** Familienmensch: hat immer Familie (zusätzlich zum Zufallswurf PREFS.FAMILY_*), Sicherheit + SECURITY (0–0,6), Wunsch-Laufzeit + YEARS (0–2) */
+  familienmensch: { SECURITY: 0.3, YEARS: 1 },
+  /** Diva: Starallüren – erwartet beim Vertrag PAY mehr Gehalt (0–0,25); Rampenlicht in der Engine `K08.TB_DIVA` */
+  diva: { PAY: 0.1 },
+};
+
+/**
+ * P-12 a8 Bindung an den Verein (R15): langsamer Wert 0–100. Je Spiel des Vereins läuft sie um RATE × (1 + Verträglichkeit − Ego, je über der
+ * Mitte) Richtung Ziel = BASE + Heimat + Zugehörigkeit + Freunde + Trainer − gebrochene Versprechen + Fanliebling. Wirkung im Markt mit b6.
+ */
+export const BOND = {
+  BASE: 40, START: 40,
+  /** Ausbildungsverein (Eigengewächs) */
+  HOME: 15,
+  /** je Jahr im Verein, höchstens TENURE_MAX */
+  TENURE_PER_YEAR: 4, TENURE_MAX: 20,
+  /** je Freund im Kader (Beziehung ≥ REL.FRIEND), höchstens FRIENDS_MAX; Beziehung zum Cheftrainer × COACH */
+  FRIEND: 3, FRIENDS_MAX: 12, COACH: 0.1,
+  /** K-2 (Matthias 14.12.2026): je Feind im Kader (Beziehung ≤ REL.DISLIKE), höchstens ENEMIES_MAX – Gegenstück zu FRIEND. Spannen 1–6 / 6–20 */
+  ENEMY: 3, ENEMIES_MAX: 12,
+  /**
+   * K-2 Ehrgeiz gegen sportliche Lage: je Platz hinter dem Zielplatz des Saisonziels (`PLAN.GOAL_PLACE`) − AMBITION × Ehrgeiz über der Mitte
+   * (0 … 1, Mitte 100 = kein Abzug), höchstens AMBITION_MAX; erst ab AMBITION_FROM Hauptrundenspielen des Vereins. Spannen 2–15 / 10–30 / 5–15
+   */
+  AMBITION: 10, AMBITION_MAX: 20, AMBITION_FROM: 10,
+  /**
+   * K-2b Unruhe kostet Bindung (Matthias 14.12.2026): nur negative Ruhe des Vereins, Ziel + Ruhe × CALM × (1 + Reizbarkeit) × Zug
+   * (CALM_TRAITS; ohne Zug 1). Ruhe −40 bei Durchschnitt (Reizbarkeit ≈ 0,3) ≈ −21. Spannen CALM 0,1–0,8 · Züge 0,3–2
+   */
+  CALM: 0.4, CALM_TRAITS: { vereinsmensch: 0.5, karrierist: 1.3 } as Partial<Record<TraitId, number>>,
+  /** je gebrochenem Versprechen im laufenden Vertrag */
+  BROKEN: 8,
+  /** Fanliebling */
+  FAN_FAVORITE: 10,
+  /** Tempo je Spiel des Vereins (≈ 0,02: nach einer Saison rund zwei Drittel des Weges) */
+  RATE: 0.02,
+  /** K-2c (Matthias 14.12.2026): fällt die Bindung (Ziel unter Wert), × FALL – Vertrauen wächst langsam und zerbricht schnell. Spanne 1–4 */
+  FALL: 2,
+  /** P-12 b3a Wechselwunsch (Matthias 13.12.2026): Bindung unter WISH = will weg (abgeleitet, kein Speicherwert). Spanne 10–35 */
+  WISH: 20,
+  /** P-12 b6 Treue im Angebot (Matthias 14.12.2026): (Bindung − UTIL_ZERO) × UTIL_PER beim eigenen Verein; ersetzt Grundtreue, Moral und Eigengewächs-Rabatt.
+   * KI-Gehaltsabschlag bei der Verlängerung: nur der Teil über START (Neuzugang), höchstens HOMEGROWN_DISCOUNT. Spannen 10–30 / 0,002–0,006 */
+  UTIL_ZERO: 20, UTIL_PER: 0.004,
+};
+
+/**
+ * P-12 a8 Fanliebling (R16, Matthias 13.12.2026): am Saisonende frühestens nach MIN_SEASONS Saisons im Verein, Chance je Saison
+ * BASE + PERF × Anteil der Punkte am Vereinsbesten + HOMEGROWN + FIGHTER (Kämpfer oder Leader). Wirkung: Bindung (BOND.FAN_FAVORITE), Fanstimmung je Spiel, wenn er spielt (EVT.FAN_FAVORITE).
+ */
+export const FAN_FAV = { MIN_SEASONS: 3, BASE: 0.03, PERF: 0.12, HOMEGROWN: 0.05, FIGHTER: 0.05 };
+
+/**
+ * P-12 b5b Trainerwechsel (Matthias 14.12.2026): Gedächtnis der Entlassungen über YEARS Jahre rollierend. Gehaltsfaktor des neuen Cheftrainers
+ * nach Zahl der Entlassungen in diesem Zeitraum (1., 2., 3., 4., ab 5.) – Ruf als Trainerschleuder; Motivationsschub „Neuer Besen“ (Moral-Stoß, flüchtig)
+ * je Wechsel, ab dem dritten umgekehrt. Spieler mit Beziehung ab CLOSE zum alten Trainer bekommen keinen Schub. Feuerwehrmann × FIRE.
+ * Neuer Trainer sieht die Kabine in den ersten SEE_WEEKS Wochen schlechter (Sichtbarkeitshürde + SEE_PENALTY).
+ */
+export const COACH_CHANGE = {
+  YEARS: 3,
+  SALARY: [1, 1.2, 1.6, 2.3, 4],
+  BOOST: [6, 3, -2, -4],
+  CLOSE: 60,
+  FIRE: 1.5,
+  SEE_WEEKS: 6, SEE_PENALTY: 20,
+  /** Wechsel in der Krise (Vorstandsvertrauen unter CRISIS): Vorstand/Fans werten das als Handeln; zweiter Wechsel in einer Saison: Chaos */
+  CRISIS: 40, ACT_BOARD: 3, ACT_FANS: 2, CHAOS_BOARD: -3,
+};
+

@@ -4,7 +4,7 @@
  * Liga, Wettbewerb und Regeln zu finden – überall statt fester „einer Liga“ verwenden.
  */
 import { clubOf, contractedTo } from './update.ts';
-import type { Club, Competition, Fixture, League, World } from '@ehm/schema';
+import type { Club, Competition, Fixture, League, Player, World } from '@ehm/schema';
 import { summerOf, setSummer } from './summerState.ts';
 import { humanClub } from './managers.ts';
 import { YOUNG } from '../config/young.ts';
@@ -102,6 +102,9 @@ export const rulesOf = (world: World, clubId: string): Rules => rulesOfLeague(wo
  * Aus dem Land seiner Liga; Rückfall 'DE'. Neue Stellen nutzen diesen Helfer statt eines festen 'DE'
  * (Leitplanke `CLAUDE.md`); die vorhandenen werden beim Paket „Ligen anderer Länder“ umgestellt.
  */
+/** Importspieler: ohne Pass des Landes (Nationalität `countryCode`, z. B. `homeNation(world, clubId)`) */
+export const isImport = (p: Player, countryCode: string) => !p.nationalities.includes(countryCode);
+
 export function homeNation(world: World, clubId?: string | null): string {
   const l = clubId ? leagueOfClub(world, clubId) : undefined;
   return world.countries.find((c) => c.id === l?.countryId)?.code ?? 'DE';
@@ -213,3 +216,27 @@ export const humanLeague = (world: World): League => leagueOfClub(world, humanCl
 /** Gehaltsniveau der Liga eines Vereins (1 = 2. Liga); ohne Verein 1 */
 export const payFactorOf = (world: World, clubId: string | null | undefined): number =>
   clubId ? leagueOfClub(world, clubId).payFactor ?? 1 : 1;
+
+/** Zahl der Niederlagen in Folge bis zum letzten gespielten Spiel */
+export function losingStreak(world: World, clubId: string): number {
+  const games = fixturesOfClub(world, clubId).filter((f) => f.result);
+  let n = 0;
+  for (let i = games.length - 1; i >= 0; i--) {
+    const f = games[i], r = f.result!;
+    const mine = f.home === clubId ? r.score[0] : r.score[1], theirs = f.home === clubId ? r.score[1] : r.score[0];
+    if (mine < theirs) n++; else break;
+  }
+  return n;
+}
+
+/** Siege in Folge bis zum letzten gespielten Spiel */
+export function winStreak(world: World, clubId: string): number {
+  const games = fixturesOfClub(world, clubId).filter((f) => f.result);
+  let n = 0;
+  for (let i = games.length - 1; i >= 0; i--) {
+    const f = games[i], r = f.result!;
+    const mine = f.home === clubId ? r.score[0] : r.score[1], theirs = f.home === clubId ? r.score[1] : r.score[0];
+    if (mine > theirs) n++; else break;
+  }
+  return n;
+}

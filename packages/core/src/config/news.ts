@@ -28,6 +28,7 @@ export const NEWS_TOPIC: Record<NewsTopic, { group: NewsGroup; popup: boolean; l
   'injury.back': { group: 'injuries', popup: true, label: 'Wieder fit, Sperre abgesessen' },
   'lineup.cover': { group: 'injuries', popup: true, label: 'Co-Trainer ersetzt einen Ausfall in der Aufstellung' },
   'event': { group: 'events', popup: true, label: 'Ausgang eines Ereignisses oder Termins' },
+  'calm.warning': { group: 'events', popup: false, label: 'Frühwarnung: Die Stimmung droht zu kippen (eigenes Fenster, P-12)' },
   'market.bid': { group: 'market', popup: true, label: 'Anderer Verein bietet für euren Spieler' },
   'market.decision': { group: 'market', popup: true, label: 'Zusage oder Absage auf euer Angebot' },
   'market.promise': { group: 'market', popup: true, label: 'Versprechen in Gefahr oder gebrochen' },

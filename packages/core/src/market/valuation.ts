@@ -1,11 +1,11 @@
 /** Markt: Bewertung des Spielers (Gehalt, Rolle, Wünsche, Nutzen eines Angebots) */
 import { marketAge } from '../base/index.ts';
 import { YOUNG } from '../config/young.ts';
-import { clubOf, contractedTo } from '../base/index.ts';
+import { clubOf, contractedTo, playerIndex } from '../base/index.ts';
 import { lockerMarket } from '../base/index.ts';
-import { daysBetween, hash01 } from '../base/index.ts';
+import { clamp, daysBetween, hash01 } from '../base/index.ts';
 
-import { leagueOfClub, payFactorOf } from '../base/index.ts';
+import { homeNation, isImport, leagueOfClub, p12On, payFactorOf } from '../base/index.ts';
 import { overall, toDisplay } from '../base/index.ts';
 import { aboveLeagueCap } from '../training/index.ts';
 import type { Club, Contract, Perks, Player, Terms, World } from '@ehm/schema';
@@ -14,6 +14,8 @@ import { CAP_WISH, SALARY, ROLE_SHARE, ROLE_SLOTS, UTILITY, HOMEGROWN_DISCOUNT, 
 import { FINE } from '../config/lead.ts';
 import { abroadPrice, askingOf, familyOf, priceAt } from './segments.ts';
 import { bestStrength } from '../lineup/index.ts';
+import { calmOf, hasTrait } from '../team/index.ts';
+import { MARKET_TRAITS, BOND, CALM_OFFER, BEST_FRIEND_OFFER } from '../config/market.ts';
 
 /** Gehaltsvorstellung (Jahresgehalt) */
 /**
@@ -156,6 +158,9 @@ export function preferences(world: World, p: Player): Preferences {
     if (t.id === 'egoist') pr.money += PREFS.EGOIST_MONEY;
     if (t.id === 'bigGame') pr.sport += PREFS.BIGGAME_SPORT;
   }
+  // P-12 Söldner: Geld zählt mehr, Rolle und Verein weniger; Familienmensch: immer Familie, mehr Sicherheit
+  if (hasTrait(p, 'soeldner')) { const f = MARKET_TRAITS.soeldner; pr.money *= f.MONEY; pr.role *= f.ROLE; pr.sport *= f.SPORT; }
+  if (hasTrait(p, 'familienmensch')) { pr.family = true; pr.security += MARKET_TRAITS.familienmensch.SECURITY; }
   return pr;
 }
 
@@ -293,13 +298,66 @@ export { CAP_WISH, SALARY };
 
 /** Rabatt eines Eigengewächses bei der Verlängerung beim Ausbildungsverein (0 = keiner), solange er nicht über der Ligagrenze steht */
 export function homegrownDiscount(world: World, p: Player, clubId: string): number {
+  if (p12On()) return aboveLeagueCap(world, p, clubId) ? 0 : Math.min(HOMEGROWN_DISCOUNT, Math.max(0, (bondAt(p, clubId) - BOND.START) * BOND.UTIL_PER));
   return p.youthClub === clubId && contractedTo(p, clubId) && !aboveLeagueCap(world, p, clubId) ? HOMEGROWN_DISCOUNT : 0;
+}
+
+/**
+ * Teile des Nutzens eines Angebots aus Sicht des Spielers (P-12 b6, R25): eine Quelle für den Nutzen und für die Auskünfte im
+ * Verhandlungsfenster (Prioritäten, Gründe). Summe = `offerUtility`.
+ */
+export interface UtilityParts {
+  money: number; role: number; sport: number; security: number; clauses: number; promises: number; fans: number; prestige: number;
+  stepDown: number; capWish: number; climb: number; abroad: number; clubMan: number; loyalty: number; homegrown: number; locker: number; noise: number;
+  calm: number; friend: number;
+}
+
+/** Bindung des Spielers an diesen Verein (0 ohne laufenden Vertrag dort) */
+function bondAt(p: Player, clubId: string): number {
+  return contractedTo(p, clubId) && p.bond?.clubId === clubId ? p.bond.value : 0;
+}
+
+/** P-12 b6 Treue aus der Bindung (`BOND.UTIL_*`), negativ unter der Schwelle des Wechselwunschs */
+function bondLoyalty(p: Player, clubId: string): number {
+  return contractedTo(p, clubId) && p.bond?.clubId === clubId ? (p.bond.value - BOND.UTIL_ZERO) * BOND.UTIL_PER : 0;
+}
+
+/** P-12 b6: wie stark die Ruhe im Verein den Spieler kümmert (Charakter und Züge, `CALM_OFFER`) */
+export function calmWeight(p: Player): number {
+  const ps = p.psyche;
+  const t = CALM_OFFER.TRAITS;
+  const base = clamp(1 + (100 - ps.composure) / 100 - Math.max(0, ps.ego - 100) / CALM_OFFER.EGO_DIV, CALM_OFFER.MIN, CALM_OFFER.MAX);
+  return base * (hasTrait(p, 'soeldner') ? t.soeldner : 1) * (hasTrait(p, 'karrierist') ? t.karrierist : 1)
+    * (hasTrait(p, 'vereinsmensch') ? t.vereinsmensch : 1) * (ps.sociability >= CALM_OFFER.SOCIAL_FROM ? CALM_OFFER.SOCIAL : 1);
+}
+
+/** P-12 b6: Ruhe im Verein, wie der Spieler sie sieht – eigene genau, fremde unscharf nach Ruf (fest je Spieler und Verein) */
+function calmSeen(world: World, p: Player, clubId: string): number {
+  const calm = calmOf(world, clubId);
+  if (contractedTo(p, clubId)) return calm;
+  const known = clubOf(world, clubId)?.fanBase ?? 0; // Bekanntheit: Fanbasis 0–100
+  return calm + (hash01(`ruhe:${p.id}:${clubId}`) * 2 - 1) * CALM_OFFER.BLUR * (1 - known / 100);
+}
+
+/** P-12 b6: Zug zum besten Freund – er steht im Kader des anbietenden Vereins, der Spieler noch nicht (`BEST_FRIEND_OFFER`) */
+function friendPull(world: World, p: Player, clubId: string): number {
+  if (!p.bestFriend || contractedTo(p, clubId)) return 0;
+  const f = playerIndex(world).get(p.bestFriend);
+  if (!f || !contractedTo(f, clubId)) return 0;
+  const B = BEST_FRIEND_OFFER;
+  return B.VALUE * (p.psyche.sociability >= B.SOCIAL_FROM ? B.SOCIAL : 1) * (hasTrait(p, 'soeldner') ? B.SOELDNER : 1);
 }
 
 /** Nutzenwert eines Angebots aus Sicht des Spielers (0 ≈ fair, > 0 attraktiv). */
 export function offerUtility(world: World, p: Player, clubId: string, terms: Terms, forSeason: number): number {
+  const u = utilityParts(world, p, clubId, terms, forSeason);
+  return u.locker + u.homegrown + u.money + u.role + u.sport + u.security + u.clauses + u.promises + u.fans + u.prestige + u.stepDown + u.capWish + u.climb + u.abroad + u.clubMan + u.loyalty + u.noise + u.calm + u.friend;
+}
+
+export function utilityParts(world: World, p: Player, clubId: string, terms: Terms, forSeason: number): UtilityParts {
   const pr = preferences(world, p);
-  const exp = marketSalary(world, p);
+  // P-12 Diva: Starallüren – erwartet mehr Gehalt
+  const exp = marketSalary(world, p) * (p12On() && hasTrait(p, 'diva') ? 1 + MARKET_TRAITS.diva.PAY : 1);
   const age = marketAge(p.birthDate, world.date);
   const expPoints = p.position === 'G' ? 0 : Math.max(0, (toDisplay(overall(p)) - UTILITY.BONUS_POINTS_FROM) * UTILITY.BONUS_POINTS_PER);
   const bonusValue = terms.bonus.perPoint * expPoints * UTILITY.BONUS_PER_POINT_RISK + terms.bonus.playoffs * UTILITY.BONUS_PLAYOFF_RISK + successBonusValue(world, clubId, terms.bonus);
@@ -315,7 +373,10 @@ export function offerUtility(world: World, p: Player, clubId: string, terms: Ter
   const role = UTILITY.ROLE_WEIGHT * ((realistic - expected) * cred * UTILITY.ROLE_PROMISED + (actual - expected) * UTILITY.ROLE_REALITY) - overpromise;
 
   const sport = clubSportScore(world, clubId);
-  const wantYears = age >= UTILITY.SECURITY_OLD_FROM ? UTILITY.YEARS_OLD : age <= UTILITY.SECURITY_YOUNG_UNTIL ? UTILITY.YEARS_YOUNG : UTILITY.YEARS_MID;
+  // P-12: Familienmensch will länger, Heimweh-Import kurz
+  const homesick = hasTrait(p, 'heimweh') > 0 && isImport(p, homeNation(world, clubId));
+  const wantYears0 = age >= UTILITY.SECURITY_OLD_FROM ? UTILITY.YEARS_OLD : age <= UTILITY.SECURITY_YOUNG_UNTIL ? UTILITY.YEARS_YOUNG : UTILITY.YEARS_MID;
+  const wantYears = homesick ? MARKET_TRAITS.heimweh.WANT_YEARS : wantYears0 + (hasTrait(p, 'familienmensch') ? MARKET_TRAITS.familienmensch.YEARS : 0);
   const security = -UTILITY.SECURITY_PER_YEAR * Math.abs(terms.years - wantYears) + (age >= UTILITY.SECURITY_LONG_FROM && terms.years >= UTILITY.SECURITY_LONG_YEARS ? UTILITY.SECURITY_LONG : 0);
 
   const clauses = clauseValue(world, p, clubId, terms);
@@ -342,15 +403,32 @@ export function offerUtility(world: World, p: Player, clubId: string, terms: Ter
   // Über der Entwicklungsgrenze der Liga: Spieler will unbedingt höher spielen (Entscheidung Matthias 29.11.2026)
   const stuck = aboveLeagueCap(world, p, clubId);
   const capWish = stuck ? -(CAP_WISH + UTILITY.CAP_WISH_SPORT * pr.sport) : 0;
-  const loyalty = stuck ? 0 : contractedTo(p, clubId)
-    ? UTILITY.LOYALTY + (p.condition.morale - UTILITY.LOYALTY_MORALE_REF) / UTILITY.LOYALTY_MORALE_DIV - p.contract.promises.filter((x) => x.status === 'broken').length * UTILITY.LOYALTY_BROKEN
+  // P-12 Karrierist: zieht es zu größeren Vereinen (höhere Liga, sportlich stärker), Treue zum eigenen Verein schwach
+  const kar = hasTrait(p, 'karrierist') ? MARKET_TRAITS.karrierist : null;
+  const climb = kar && p.contract && !contractedTo(p, clubId)
+    ? kar.STEP_UP * Math.max(0, (curLevel ?? level) - level) + kar.SPORT * Math.max(0, sport - clubSportScore(world, p.contract.clubId))
     : 0;
+  // P-12 Treue: Vereinsmensch mehr, Söldner keine, Weltenbummler (Import) weniger
+  const importHere = isImport(p, homeNation(world, clubId));
+  const loyal = (kar ? kar.LOYALTY : 1) * (hasTrait(p, 'vereinsmensch') ? MARKET_TRAITS.vereinsmensch.LOYALTY : 1)
+    * (hasTrait(p, 'soeldner') ? MARKET_TRAITS.soeldner.LOYALTY : 1) * (importHere && hasTrait(p, 'weltenbummler') ? MARKET_TRAITS.weltenbummler.LOYALTY : 1);
+  // P-12 Fremde: Heimweh-Import bleibt ungern, Weltenbummler kommt leicht; Vereinsmensch verlängert günstiger beim eigenen Verein
+  const abroad = homesick ? -MARKET_TRAITS.heimweh.STAY : importHere && hasTrait(p, 'weltenbummler') ? MARKET_TRAITS.weltenbummler.COME : 0;
+  const clubMan = hasTrait(p, 'vereinsmensch') && contractedTo(p, clubId) ? pr.money * MARKET_TRAITS.vereinsmensch.DISCOUNT : 0;
+  const loyalty = loyal * (stuck ? 0 : p12On() ? bondLoyalty(p, clubId) : contractedTo(p, clubId)
+    ? UTILITY.LOYALTY + (p.condition.morale - UTILITY.LOYALTY_MORALE_REF) / UTILITY.LOYALTY_MORALE_DIV - p.contract.promises.filter((x) => x.status === 'broken').length * UTILITY.LOYALTY_BROKEN
+    : 0);
   const noise = (hash01(`passt:${p.id}:${clubId}`) - 0.5) * UTILITY.NOISE;
   // Eigengewächs: akzeptiert beim Ausbildungsverein ein um HOMEGROWN_DISCOUNT niedrigeres Gehalt
-  const homegrown = pr.money * homegrownDiscount(world, p, clubId);
+  const homegrown = p12On() ? 0 : pr.money * homegrownDiscount(world, p, clubId);
   // Heimkabine (S-02a): Profibedingungen wirken wie etwas mehr oder weniger Gehalt
   const locker = pr.money * lockerMarket(club);
-  return locker + homegrown + pr.money * money + pr.role * role + pr.sport * sport * UTILITY.SPORT_WEIGHT + pr.security * security + clauses + promises + attract + prestige + refuseDown + capWish + loyalty + noise;
+  return {
+    locker, homegrown, money: pr.money * money, role: pr.role * role, sport: pr.sport * sport * UTILITY.SPORT_WEIGHT, security: pr.security * security,
+    clauses, promises, fans: attract, prestige, stepDown: refuseDown, capWish, climb, abroad, clubMan, loyalty, noise,
+    friend: p12On() ? friendPull(world, p, clubId) : 0,
+    calm: p12On() ? (calmSeen(world, p, clubId) / 100) * CALM_OFFER.W * calmWeight(p) : 0,
+  };
 }
 
 /** Mindestnutzen, ab dem der Spieler unterschreibt – sinkt, wenn die Frist verstrichen ist. */

@@ -9,7 +9,7 @@ const SOCIAL: Partial<Record<TraitId, number>> = { teamplayer: 1.4, kabinenclown
 
 export const TERMINE_SPEC: TerminSpec[] = [
   {
-    id: 'teamabend', category: 'team', label: 'Teamabend', cost: 4000, image: 'termin-teamabend',
+    id: 'teamabend', category: 'team', label: 'Teamabend', cost: 4000, image: 'termin-teamabend', only: 'off',
     pros: 'Moral und Reihenchemie steigen', cons: 'kostet Geld; selten schlägt jemand über die Stränge',
     outcomes: [
       {
@@ -46,7 +46,7 @@ export const TERMINE_SPEC: TerminSpec[] = [
     }],
   },
   {
-    id: 'einzelgespraech', category: 'team', label: 'Einzelgespräch', image: 'termin-einzelgespraech',
+    id: 'einzelgespraech', category: 'team', label: 'Einzelgespräch', image: 'termin-einzelgespraech', only: 'off',
     pros: 'hebt die Moral eines unzufriedenen Spielers', cons: 'Diven und Egoisten fordern danach mehr',
     subject: { moraleBelow: 60 },
     blocked: [{ if: { not: { someoneMoraleBelow: 60 } }, reason: 'niemand ist gerade unzufrieden' }],
@@ -119,4 +119,64 @@ export const TERMINE_SPEC: TerminSpec[] = [
       effects: [{ kind: 'fans', amount: 3, wear: true }, { kind: 'morale', target: 'team', amount: 1 }, { kind: 'chemistry', amount: 0.5 }],
     }],
   },
+
+  // ---------------------------------------------------------------- P-12 b5a: Maßnahmen „Kabine“ (Matthias 14.12.2026)
+  // Wirken auf Beziehungen statt pauschal auf die Moral; in kaputter Kabine schwach (R19, Grenze EVT.BROKEN = −40 als Bedingung cabinBelow).
+  {
+    id: 'teamabendP12', category: 'team', label: 'Teamabend', cost: 4000, image: 'termin-teamabend', only: 'p12',
+    pros: 'die Mannschaft rückt zusammen', cons: 'kostet Geld; Grüppchen bleiben unter sich; in einer zerrütteten Kabine kaum Wirkung',
+    outcomes: [
+      { if: { cabinBelow: -40 }, text: 'Ein Teamabend in eisiger Stimmung – nach dem Essen sind alle schnell weg.', tone: 'bad', effects: [{ kind: 'money', amount: -4000, cat: 'admin' }, { kind: 'relation', between: 'team', amount: 0.3 }] },
+      { if: { wearBelow: 0.7 }, text: 'Wieder ein Teamabend – nett, aber der Reiz des Neuen ist weg.', tone: 'neutral', effects: [{ kind: 'money', amount: -4000, cat: 'admin' }, { kind: 'relation', between: 'team', amount: 0.6 }, { kind: 'morale', target: 'team', amount: 1, wear: true }] },
+      { text: { pick: ['Bowling, Burger, gute Laune: Die Mannschaft rückt zusammen.', 'Karaoke-Abend – {captain} singt erstaunlich gut.', 'Grillabend am See. Auch die Stillen tauen auf.'] }, tone: 'good', effects: [{ kind: 'money', amount: -4000, cat: 'admin' }, { kind: 'relation', between: 'team', amount: 1.5 }, { kind: 'morale', target: 'team', amount: 2, wear: true }, { kind: 'relation', between: 'camps', amount: -1 }] },
+    ],
+  },
+  {
+    id: 'gespraech', category: 'team', label: 'Einzelgespräch', image: 'termin-einzelgespraech', only: 'p12',
+    options: [{ id: 'aufbauen', label: 'aufbauen' }, { id: 'fordern', label: 'fordern' }, { id: 'rolle', label: 'Rolle klären' }, { id: 'konflikt', label: 'Konflikt ansprechen' }],
+    pros: 'die richtige Absicht beim richtigen Spieler wirkt stark', cons: 'die falsche geht nach hinten los; höchstens 3 je Spieler und Saison',
+    subject: {},
+    outcomes: { hook: 'gespraech' },
+  },
+  {
+    id: 'teamEvent', category: 'team', label: 'Team-Event (Ausflug)', cost: 12000, cooldown: 6, image: 'termin-team-event', only: 'p12',
+    pros: 'bringt zerstrittene Grüppchen zusammen', cons: 'teuer; in einer zerrütteten Kabine verpufft es',
+    outcomes: [
+      { if: { cabinBelow: -40 }, text: 'Raften im Regen – und die Grüppchen paddeln in getrennten Booten.', tone: 'bad', effects: [{ kind: 'money', amount: -12000, cat: 'admin' }, { kind: 'relation', between: 'camps', amount: 2 }] },
+      { text: { pick: ['Hochseilgarten: Wer sich gegenseitig sichert, redet danach anders miteinander.', 'Ein Tag in den Bergen – auf dem Rückweg sitzen alle durcheinander.'] }, tone: 'good', effects: [{ kind: 'money', amount: -12000, cat: 'admin' }, { kind: 'relation', between: 'camps', amount: 10 }, { kind: 'relation', between: 'team', amount: 1 }] },
+    ],
+  },
+  {
+    id: 'familienausflug', category: 'team', label: 'Familienausflug', cost: 3000, cooldown: 8, image: 'termin-familienausflug', only: 'p12',
+    pros: 'Neue, Importe und Familienmenschen fühlen sich angekommen', cons: 'bei einem gefestigten Kader kaum Wirkung',
+    outcomes: [
+      { text: { pick: ['Hüpfburg auf dem Trainingsgelände, Kinder in Trikots – die Familien gehören dazu.', 'Familientag in der Halle: Die Kinder dürfen aufs Eis, die Spieler grillen.'] }, tone: 'good', effects: [{ kind: 'money', amount: -3000, cat: 'admin' }, { kind: 'bond', target: 'team', amount: 2 }, { kind: 'morale', target: 'team', amount: 1, traits: { familienmensch: 4, heimweh: 4 } }, { kind: 'relation', between: 'team', amount: 0.5 }, { kind: 'fans', amount: 1 }] },
+    ],
+  },
+  {
+    id: 'motivationscoach', category: 'team', label: 'Motivationscoach', cost: 20000, cooldown: 40, image: 'termin-motivationscoach', only: 'p12',
+    pros: 'hebt die Moral der ganzen Mannschaft deutlich (einmal je Saison)', cons: 'teuer; ist die Kabine zerrüttet, verpufft es',
+    outcomes: [
+      { if: { cabinBelow: -40 }, text: 'Der Motivationscoach redet gegen eine Wand. Zu spät.', tone: 'bad', effects: [{ kind: 'money', amount: -20000, cat: 'admin' }, { kind: 'morale', target: 'team', amount: 1 }] },
+      { text: 'Ein Tag mit einem Motivationscoach – die Mannschaft brennt.', tone: 'good', effects: [{ kind: 'money', amount: -20000, cat: 'admin' }, { kind: 'morale', target: 'team', amount: 8, react: { key: 'composure', k: -0.5 } }] },
+    ],
+  },
+  {
+    id: 'maezenAbend', category: 'economy', label: 'Mäzen-Abend', cost: 8000, cooldown: 4, image: 'termin-maezen-abend', only: 'p12',
+    options: [{ id: 'dinner', label: 'VIP-Dinner' }, { id: 'ehrung', label: 'Ehrung (einmal je Saison)' }],
+    pros: 'hebt die Stimmung des Mäzens', cons: 'Dinner kostet Geld und nutzt sich ab; nach einer Ehrung tritt er fordernder auf',
+    blocked: [{ if: { not: { hasPatron: true } }, reason: 'nur mit Mäzen' }],
+    outcomes: [
+      { if: { option: 'ehrung', rule: 'maezenGeehrt' }, text: 'Der Mäzen wurde in dieser Saison schon geehrt – eine zweite Ehrung wirkt peinlich.', tone: 'neutral', effects: [] },
+      { if: { option: 'ehrung' }, text: 'Ehrenmitgliedschaft für den Mäzen – sichtlich gerührt verspricht er, dem Verein treu zu bleiben.', tone: 'good', effects: [{ kind: 'backer', amount: 15 }, { kind: 'rule', id: 'maezenGeehrt' }] },
+      { if: { wearBelow: 0.7 }, text: 'Wieder ein Dinner mit dem Mäzen – nett, aber nichts Besonderes mehr.', tone: 'neutral', effects: [{ kind: 'money', amount: -8000, cat: 'admin' }, { kind: 'backer', amount: 6, wear: true }] },
+      { text: 'Ein Abend in der VIP-Loge: Der Mäzen fühlt sich wertgeschätzt.', tone: 'good', effects: [{ kind: 'money', amount: -8000, cat: 'admin' }, { kind: 'backer', amount: 6, wear: true }] },
+    ],
+  },
+  {
+    id: 'pressekonferenz', category: 'fans', label: 'Pressekonferenz', cooldown: 2, image: 'p12-tv-studio', only: 'p12',
+    pros: 'deine Sicht der Dinge in die Öffentlichkeit – drei Fragen zur Lage', cons: 'falsche Antworten gehen nach hinten los; häufige PKs werden weniger gehört',
+    outcomes: [{ text: 'Die Journalisten warten mit ihren Fragen.', tone: 'neutral', effects: [{ kind: 'openPress' }] }],
+  },
 ];
+

@@ -11,6 +11,8 @@ import { addDays, daysBetween, hash01, monthKey, formatDate } from '../base/inde
 import { isHuman, humanClubIds } from '../base/index.ts';
 import { overall, toDisplay } from '../base/index.ts';
 import { NO_PERKS } from '@ehm/schema';
+import { troublemakers } from '../team/index.ts';
+import { p12On } from '../base/index.ts';
 import type { Club, News, Offer, Player, Terms, World } from '@ehm/schema';
 import { PROMISE_LABEL, contractCost, group, isImportDE } from '../base/index.ts';
 import { availability, checkLimits, decisionDateFor, marketPlayers, marketNews, sign, submitOffer, tendency } from '../market/index.ts';
@@ -194,6 +196,7 @@ function aiRound(world: World): World {
 
     // Lücken füllen (Marktliste einmal je Verein; submitOffer prüft Verfügbarkeit ohnehin erneut)
     let pool: Player[] | null = null;
+    let trouble: Set<string> | null = null;
     let added = 0;
     for (const g of ['G', 'D', 'F'] as const) {
       // P-08: ohne freien Rahmen nur bis zur Mindestbesetzung auffüllen
@@ -218,6 +221,7 @@ function aiRound(world: World): World {
       upgrades = Math.min(upgrades, fits);
       if (missing <= 0 && !upgrades) continue;
       pool ??= marketPlayers(w, club.id);
+      trouble ??= new Set(p12On() ? troublemakers(w, club.id).map((x) => x.p.id) : []);
       // eigene offene Angebote und Gehaltsfaktor einmal je Gruppe statt je Kandidat nachschlagen
       const mine = new Set(w.market.offers.filter((o) => o.clubId === club.id && o.status === 'open').map((o) => o.playerId));
       const pay = payFactorOf(w, club.id);
@@ -227,6 +231,8 @@ function aiRound(world: World): World {
         .filter((p) => (forSeason === season ? !p.contract : true))
         // B-12: Transfersperre (Konto unter der Kreditlinie) – nur eigene Spieler verlängern (wie checkLimits), keine Fehlversuche
         .filter((p) => !club.finances.frozen || contractedTo(p, club.id))
+        // P-12 b7: Unruhestifter (was der Staff sieht) werden nicht verlängert
+        .filter((p) => !trouble?.has(p.id))
         // Z-5: Spieler im Tryout bei einem Manager-Verein fallen der Liga nur gelegentlich auf (je Woche)
         .filter((p) => !p.tryout || hash01(`tryout-ki:${p.id}:${mondayOf(w.date)}`) < AGENTS.TRYOUT_AI_NOTICE)
         .filter((p) => !isImportDE(p) || imports < rules.importSlotsRoster)

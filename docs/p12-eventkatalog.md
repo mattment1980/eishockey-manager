@@ -17,7 +17,7 @@ Liste freigegeben (Matthias 13.12.2026):
 |---|---|---|---|
 | 1 | Streit in der Kabine (vorhanden, umgebaut) | K, H, schlecht | Paar mit Abneigung, gewichtet nach Tiefe |
 | 2 | Handgreiflichkeit | K, H, schlecht, Vorrang | Paar in Feindschaft; kann durchsickern |
-| 3 | Lagerbildung | K, H, schlecht | zwei Freundeskreise mit Abneigung zueinander |
+| 3 | Lagerbildung | K, H, schlecht | zwei verfeindete Wortführer (≤ −40) mit je mindestens zwei Anhängern (mögen ihn ≥ 10 und ≥ 20 lieber als den anderen, O-54) |
 | 4 | Außenseiter | K, S, schlecht | Spieler ohne Freund im Kader |
 | 5 | Sticheleien | K, S, schlecht | Paar mit Abneigung, klein |
 | 6 | Schuldzuweisung | K, H, schlecht | nach Niederlagenserie, Spieler mit hohem Ego gegen Mitspieler |

@@ -167,6 +167,8 @@ export const ClubSchema = z.object({
   nickname: z.string(),
   colors: z.object({ primary: z.string(), secondary: z.string() }),
   profile: ClubProfileSchema,
+  /** Umfeldfaktor (P-12 b2, I-28): fester Charakter des Standorts, verstärkt (> 1) oder dämpft (< 1) Krisen und Euphorie */
+  environment: z.number().default(1),
   arena: z.object({
     name: z.string(),
     capacity: z.number().int().positive(),

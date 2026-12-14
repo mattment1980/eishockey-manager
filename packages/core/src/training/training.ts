@@ -1,9 +1,11 @@
-import { r1 } from '../base/index.ts';
+import { r1, staffOfClub } from '../base/index.ts';
 import { fixturesOfClub } from '../base/index.ts';
 import type { World, Club, Player, Fixture, Training, TrainingUnit, TrainingFocus, TrainingIntensity, IndividualFocus, AutoPick } from '@ehm/schema';
 import { overall, toDisplay, ageOn } from '../base/index.ts';
 import { addDays, daysBetween, hash01 } from '../base/index.ts';
-import { pairKey, CHEM_START } from '../lineup/index.ts';
+import { CHEM_START } from '../lineup/index.ts';
+import { pairKey, hasTrait } from '../team/index.ts';
+import { TRAIN_TRAITS } from '../config/training.ts';
 import { mergeTable, clubOf, squadOf } from '../base/index.ts';
 import { trainingInjuries } from './injuries.ts';
 import { familiarityKeys, familiarityValue, learningRate, trainFamiliarity, teamFamiliarity } from '../lineup/index.ts';
@@ -152,7 +154,8 @@ export function weekEffect(p: Player, units: TrainingUnit[], games: number, indi
     morale += it.morale;
   }
   const hard = units.filter((u) => u.intensity === 'hard').length * (boost > 1 ? TRAIN.CAMP_HARD : 1);
-  const tolerance = TRAIN.TOL_BASE - p.hidden.professionalism / 200 * TRAIN.TOL_SPAN; // Profis stecken harte Wochen besser weg
+  const tolerance = (TRAIN.TOL_BASE - p.psyche.professionalism / 200 * TRAIN.TOL_SPAN) // Profis stecken harte Wochen besser weg
+    * (hasTrait(p, 'trainingsweltmeister') ? TRAIN_TRAITS.trainingsweltmeister.TOLERANCE : 1); // P-12
   if (hard >= 3) morale += TRAIN.HARD3 * tolerance; else if (hard >= 2) morale += TRAIN.HARD2 * tolerance;
   if (games >= TRAIN.CRAMMED_GAMES && hard >= 1) { fitness -= TRAIN.CRAMMED_FITNESS; morale -= TRAIN.CRAMMED_MORALE; }
   if (individual) { morale += TRAIN.INDIV_MORALE; fitness -= TRAIN.INDIV_FITNESS; }
@@ -170,15 +173,22 @@ function trainClubWeek(world: World, club: Club, start: string, boost: number, c
   const indiv = new Map(individual.map((x) => [x.playerId, x.focus]));
   const load = units.reduce((s, u) => s + INTENSITY[u.intensity].load, 0);
   const before = rosterAverages(squadOf(world, club.id));
+  // P-12 Schleifer im Trainerteam: mehr Wirkung, mehr Belastung, Reibung mit wenig professionellen Spielern
+  const grind = staffOfClub(world, club.id).some((s) => s.traits.some((t) => t.id === 'schleifer' && t.strength >= 50)) ? TRAIN_TRAITS.schleifer : null;
+  const hardUnits = units.filter((u) => u.intensity === 'hard').length;
   // Spieler: Frische und Moral
   const players = new Map<string, Player>();
   for (const p of squadOf(world, club.id)) {
-    const e = weekEffect(p, units, games, indiv.has(p.id), boost);
+    const e0 = weekEffect(p, units, games, indiv.has(p.id), boost);
+    const e = grind ? {
+      fitness: e0.fitness < 0 ? e0.fitness * grind.FITNESS : e0.fitness,
+      morale: e0.morale - (hardUnits >= 2 ? grind.MORALE * Math.max(0, 100 - p.psyche.professionalism) / 100 : 0),
+    } : e0;
     players.set(p.id, { ...p, condition: { ...p.condition, fitness: r1(clamp(p.condition.fitness + e.fitness, 40, 100)), morale: r1(clamp(p.condition.morale + e.morale, 0, 100)) } });
   }
   // Entwicklungs-Log
   const log = { ...club.training.log };
-  for (const u of units) log[`team:${u.focus}`] = r1((log[`team:${u.focus}`] ?? 0) + INTENSITY[u.intensity].dev * boost);
+  for (const u of units) log[`team:${u.focus}`] = r1((log[`team:${u.focus}`] ?? 0) + INTENSITY[u.intensity].dev * boost * (grind ? grind.DEV : 1));
   for (const x of individual) log[`${x.playerId}:${x.focus}`] = (log[`${x.playerId}:${x.focus}`] ?? 0) + 1;
   // Eingespieltheit und Reihenchemie
   let familiarity = club.familiarity;

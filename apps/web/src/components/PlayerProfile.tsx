@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { playerView, ageOn, availability, marketInfo, regionOf, REGION_LABEL, scoutsOf, formatDate, fmtNum } from '@ehm/core';
+import { p12On, playerView, ageOn, availability, marketInfo, regionOf, REGION_LABEL, scoutsOf, formatDate, fmtNum } from '@ehm/core';
 import { useStore } from '../store.tsx';
 import { PlayerSheet } from './PlayerSheet.tsx';
 import { Negotiation } from './Negotiation.tsx';
@@ -9,7 +9,8 @@ import { CombineCard } from '../views/offseason/Combine.tsx';
 
 /** Profil eines Spielers – eigener Spieler mit allen Werten, fremder nach Scouting-Stand mit Scouting- und Angebotsknopf */
 export function PlayerProfile({ id, onClose }: { id: string; onClose: () => void }) {
-  const { world, club, byId, clubById, toggleWatch } = useStore();
+  const { world, club, byId, clubById, toggleWatch, suspendPlayer, liftSuspension } = useStore();
+  const [susp, setSusp] = useState(false);
   const [nego, setNego] = useState(false);
   const p = byId.get(id);
   if (!p || !club) return null;
@@ -40,6 +41,24 @@ export function PlayerProfile({ id, onClose }: { id: string; onClose: () => void
           </div>
         )}
         <CombineCard p={p} />
+        {p12On() && (
+          <div className="sheet-suspend">
+            {p.suspended > 0 ? (
+              <>
+                <span className="small"><b className="loss">Suspendiert</b> – {p.suspended >= 12 ? 'bis auf Weiteres' : `noch ${p.suspended} ${p.suspended === 1 ? 'Spiel' : 'Spiele'}`}, nicht in der Kabine</span>
+                <button className="btn small" onClick={() => liftSuspension(p.id)}>Sperre aufheben</button>
+              </>
+            ) : susp ? (
+              <>
+                <span className="small">Suspendieren für</span>
+                {[[1, '1 Spiel'], [3, '3 Spiele'], [12, 'bis auf Weiteres']].map(([g, l]) => <button key={g} className="btn small" onClick={() => { suspendPlayer(p.id, g as number); setSusp(false); }}>{l}</button>)}
+                <button className="btn small ghost" onClick={() => setSusp(false)}>Abbrechen</button>
+              </>
+            ) : (
+              <button className="btn small ghost" onClick={() => setSusp(true)} data-tip="Er fehlt im Kader und in der Kabine. Seine Freunde nehmen es übel, seine Gegner atmen auf – und die Mannschaft sieht, dass du durchgreifst.">Suspendieren …</button>
+            )}
+          </div>
+        )}
         {offerNote}
         {av.ok && <button className="btn primary block" onClick={() => setNego(true)}>{info?.myOffer ? 'Verlängerungsangebot ansehen / ändern' : 'Vertrag verlängern'}</button>}
       </PlayerSheet>

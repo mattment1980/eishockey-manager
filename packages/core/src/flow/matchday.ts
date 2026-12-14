@@ -5,12 +5,15 @@ import { tripOf } from '../business/index.ts';
 import { finishBuilds, expireTempUps } from '../academy/index.ts';
 import { finishVenueBuilds } from '../arena/index.ts';
 import { siteDay } from '../arena/index.ts';
-import { agentDay } from '../club/index.ts';
+import { agentDay, aiCoachChanges, aiReleaseTroublemakers } from '../club/index.ts';
+import { calmOf, outsidePressures } from '../team/index.ts';
+import { boardAfterGames } from '../board/index.ts';
+import { fireTrigger, gameTriggers } from './lageEvents.ts';
 import { playYouthRounds, finishYouthSeason } from '../academy/index.ts';
 import { youthPoachTick } from '../academy/index.ts';
 import type { World, Club, Player, Competition, Fixture, StatLine, Matchplan, News } from '@ehm/schema';
 import { addNews, myNews } from '../base/index.ts';
-import { isHuman, humanClubIds } from '../base/index.ts';
+import { isHuman, humanClubIds, p12On, playClubId } from '../base/index.ts';
 import { gradeMatch, gradesBySide } from '../media/index.ts';
 import { runMagazines, finishMagazines } from '../media/index.ts';
 import { runFeeds } from '../media/index.ts';
@@ -23,10 +26,12 @@ import { homeGameForecast, type GameForecast } from '../arena/index.ts';
 import { scoutingRound } from '../club/index.ts';
 import { marketDay } from '../club/index.ts';
 import { reviewLicences } from '../season/index.ts';
-import { coachingCapacity, defaultRules } from '../lineup/index.ts';
+import { coachingCapacity, defaultRules, teamStrength } from '../lineup/index.ts';
 import { updateAfterGames, unitChemistry, teamClimate, captainOf } from '../lineup/index.ts';
-import { toDisplay, overall } from '../base/index.ts';
-import { recoverFitness, updateCondition } from '../training/index.ts';
+import { updateRelations } from '../team/index.ts';
+import { updateBonds } from '../market/index.ts';
+import { overall } from '../base/index.ts';
+import { partyNights, recoverFitness, updateCondition } from '../training/index.ts';
 import { updateFamiliarity } from '../lineup/index.ts';
 import { developMonths } from '../training/index.ts';
 import { runTraining } from '../training/index.ts';
@@ -137,10 +142,13 @@ export function matchInputFor(world: World, fixture: Fixture, homeEdge?: number)
     plan = sanitizePlan(plan, byId);
     const staff = world.staff.filter((s) => contractedTo(s, c.id));
     const head = staff.find((s) => s.role === 'headCoach');
-    const penaltyFactor = (head ? 1.08 - (toDisplay(head.ratings.discipline) - 5) * 0.016 : 1) * (staff.some((s) => s.traits.some((t) => t.id === 'disziplinfanatiker')) ? 0.88 : 1);
     return {
       clubId: c.id, name: c.name, shortName: c.shortName, plan, players,
-      coach: { ...coachingCapacity(world, c.id), penaltyFactor, traits: head ? head.traits.filter((t) => t.strength >= 50).map((t) => t.id) : [] },
+      coach: {
+        ...coachingCapacity(world, c.id), traits: head ? head.traits.filter((t) => t.strength >= 50).map((t) => t.id) : [],
+        // P-12: Züge der Co-Trainer (Disziplinfanatiker wirkt halb); Schalter aus = wie vorher ohne
+        ...(p12On() ? { assistantTraits: staff.filter((s) => s.role === 'assistantCoach').flatMap((s) => s.traits.filter((t) => t.strength >= 50).map((t) => t.id)) } : {}),
+      },
       chemistry: { lines: plan.forwardLines.map((l) => unitChemistry(world, l, byId)), pairs: plan.defensePairs.map((l) => unitChemistry(world, l, byId)) },
       climate: teamClimate(world, c.id),
       captainId: captainOf(world, c)?.id,
@@ -282,6 +290,8 @@ export function prepareDay(world: World): World {
   w = developMonths(w, w.date, date);
   // Woche: KI plant Termine, Training (einmal je Woche, am ersten Tag der Woche)
   w = planAiTermine(w, date);
+  // P-12 b7: KI-Vorstände prüfen montags ihren Cheftrainer
+  if (p12On() && mondayOf(date) === date) w = aiReleaseTroublemakers(aiCoachChanges(w, date), date);
   w = runTraining(w, date);
   // Genesene zurück
   w = healInjuries(w, date);
@@ -363,7 +373,23 @@ export function finishDay(world: World, preplayed: Record<string, MatchResult> =
     const games = played.map((f) => ({ fixture: f, result: results[f.id] }));
     // K-18 Stufe 2: Eiszeit der Förderspieler (vor den neuen Verletzungen des Spiels)
     w = trackLoans(w, games);
-    w = updateAfterGames(w, games);
+    w = updateAfterGames(w, games, p12On() ? outsidePressures(w, played) : undefined); // P-12: Druck von außen (R18)
+    const bestBefore = p12On() ? new Map(w.players.filter((p) => p.bestFriend).map((p) => [p.id, p.bestFriend])) : null;
+    // P-12 Beziehungen (nur mit Schalter); Mannschaftsstärke der Aufstellungen für die Erwartung (K-1b)
+    const strength = new Map<string, number>();
+    if (p12On()) {
+      const pById = new Map(w.players.map((p) => [p.id, p]));
+      for (const f of played) for (const id of [f.home, f.away]) { const plan = clubOf(w, id)?.matchplan; if (plan) strength.set(id, teamStrength(plan, pById)); }
+    }
+    w = updateRelations(w, games, strength);
+    w = boardAfterGames(w, played); // P-12 K-3: Vorstand spürt Pleitenserien (nur mit Schalter)
+    // P-12 b3b Nr. 11: neue beste Freunde (einmal je Paar, im Verein des ersten)
+    if (bestBefore) for (const p of w.players) if (p.bestFriend && bestBefore.get(p.id) !== p.bestFriend && p.id < p.bestFriend) {
+      const club = playClubId(p), friend = w.players.find((x) => x.id === p.bestFriend);
+      if (club && friend) w = fireTrigger(w, club, 'bestFriends', date, [p, friend]);
+    }
+    w = updateBonds(w, games); // P-12 Bindung an den Verein
+    if (p12On()) w = gameTriggers(w, games, date); // P-12 b3a: ausgelöste Anlässe nach den Spielen
     // Fitness, Form und Taktik-Eingespieltheit
     w = updateCondition(w, games);
     w = gameInjuries(w, games, date);
@@ -381,11 +407,12 @@ export function finishDay(world: World, preplayed: Record<string, MatchResult> =
   w = prepareNextDay(w);
   // Erholung über Nacht: Die Fitness erholt sich Tag für Tag
   w = recoverFitness(w, 1);
+  w = partyNights(w, date); // P-12 Partylöwe feiert an spielfreien Tagen
   if (played.length) {
     // Aufstiegslizenz prüfen, sobald ein Wettbewerb entschieden ist (S-18)
     w = reviewLicences(w);
     // Social-Media-Feed der Manager-Vereine (rein darstellend)
-    w = runFeeds(w, date, played);
+    w = runFeeds(w, date, played, p12On() ? (id) => calmOf(w, id) : undefined); // P-12: Ruhe im Verein färbt den Feed
   }
   if (!seasonRunning(w)) w = finishSeason(w);
   return { world: w, results };

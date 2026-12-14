@@ -1,3 +1,4 @@
+import type { ClubProfile } from '@ehm/schema';
 /**
  * Stellschrauben: Vorstand (Saisonbilanz, Vorstandssitzung).
  * Genutzt in: board.ts, boardMeeting.ts.
@@ -24,3 +25,27 @@ export const BOARD = {
    */
   FINANCE: { GREAT: 0.02, KEPT: 0, OK: -0.03, POOR: -0.08, DEEP: 0.15 },
 };
+
+/**
+ * P-12 K-3 Vorstand spürt Pleitenserien (Matthias 14.12.2026): jede Niederlage ab der REL.LOSS_STREAK. in Folge kostet TRUST Vertrauen
+ * × Zermürbung der Serie (`streakWear`, wie bei der Reibung). Gilt für KI-Vereine und den Manager. Spanne 0,3–3
+ */
+export const BOARD_STREAK = { TRUST: 1 };
+
+/**
+ * P-12 b7 Trainerwechsel der KI (Matthias 14.12.2026): nur in der Hauptrunde, frühestens nach MIN_GAMES Spielen, nicht in den letzten
+ * LAST_WEEKS Wochen. Auslöser: Vorstandsvertrauen unter TRUST (Geduld nach Vereinstyp) und mindestens LOSS_STREAK Niederlagen in Folge und
+ * (Ruhe unter CALM oder Platz mindestens PLACE_BEHIND hinter dem Saisonziel). Nicht ab Eskalationsstufe MAX_STAGE + 1, frühestens GAP_WEEKS
+ * nach dem letzten Wechsel. Nachfolger aus dem Markt in derselben Klasse: Können (Schnitt Taktik, Motivation, Disziplin, Entwicklung,
+ * Anzeige 1–20) zwischen alt − BELOW und alt + ABOVE; sonst bleibt der Trainer.
+ */
+export const COACH_FIRE = {
+  MIN_GAMES: 10, LAST_WEEKS: 4,
+  TRUST: { patron: 40, tradition: 30, promoted: 30, corporate: 25, development: 20 } as Record<ClubProfile, number>,
+  LOSS_STREAK: 3, CALM: -30, PLACE_BEHIND: 3, MAX_STAGE: 1, GAP_WEEKS: 20,
+  BELOW: 2, ABOVE: 1,
+};
+
+/** P-12 b7 Vertragsauflösung eines Unruhestifters durch die KI mitten in der Saison: Kabine unter CABIN und Ruhe unter CALM, ohne Eskalation,
+ * Saisonende laut Plan nach Abfindung nicht unter der Untergrenze des Korridors, höchstens einer je GAP_DAYS Tage. Spannen −60–−20 / −50–−10 / 14–60 */
+export const TROUBLE_RELEASE = { CABIN: -40, CALM: -30, GAP_DAYS: 30 };

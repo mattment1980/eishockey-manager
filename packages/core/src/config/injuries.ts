@@ -22,6 +22,8 @@ export const INJURY: Record<InjuryKind, { label: string; days: [number, number];
 export const INJ = {
   /** Grundrisiko je Spiel für einen Feldspieler mit 16 Minuten Eiszeit */
   GAME_BASE: 0.011,
+  /** P-12 Opferbereit (a4b): Verletzungsrisiko im Spiel × (1 + OPFER_PER_BLOCK × geblockte Schüsse), nur für Opferbereite (Ziel 0,08). Startwert 0. Spanne 0–0,2 */
+  OPFER_PER_BLOCK: 0,
   /** Grundrisiko je Trainingswoche bei mittlerer Belastung (5) */
   TRAINING_BASE: 0.0042,
   /** Torhüter verletzen sich seltener */

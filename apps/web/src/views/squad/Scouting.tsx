@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { Player } from '@ehm/schema';
-import { playerView, ageOn, leaguesByLevel, leagueShort } from '@ehm/core';
+import { playerView, ageOn, leaguesByLevel, leagueShort, psycheView } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { PlayerName, useUi } from '../../ui.tsx';
 import { OverallBadge, viewSortValue as sortValue } from '../../components/Badges.tsx';
@@ -27,7 +27,7 @@ export function Scouting() {
       .filter((p) => (status === 'free' ? !p.contract && !p.youth : status === 'league' ? !!p.contract : st?.watch.includes(p.id)))
       .filter((p) => matchesBasic(world, p, f))
       .map((p) => { const age = ageOn(p.birthDate, world.date); return { p, age, v: playerView(world, clubId, p, age) }; })
-      .filter(({ p, v }) => matchesView(p, v, f))
+      .filter(({ p, v }) => matchesView(p, v, f, undefined, f.psyche?.length ? psycheView(world, p, clubId).seen : undefined))
       .sort((a, b) => (
         f.sort === 'age' ? a.age - b.age
         : f.sort === 'knowledge' ? b.v.level - a.v.level || sortValue(b.v) - sortValue(a.v)

@@ -35,7 +35,7 @@ Das Repo ist ein pnpm-Monorepo in TypeScript (strikte Typprüfung, `noUnusedLoca
    │               │ nur @ehm/core    │
    │               ▼                  │
    │        ┌──────────────┐          │
-   └──────► │ packages/core│ ◄────────┘   Spiellogik (20 Bereiche)
+   └──────► │ packages/core│ ◄────────┘   Spiellogik (21 Bereiche)
             └──────┬───────┘
                    ▼
             ┌──────────────┐
@@ -83,9 +83,9 @@ Der gesamte Spielzustand ist ein Objekt `World`: Datum und Saison, Ligen und Wet
 - **Auf Modulebene nur Deklarationen:** keine Anweisungen beim Laden, keine kopierten Config-Werte (`const { X } = PLAN` würde Overrides im Labor wirkungslos machen; Test `tests/sim.test.ts`).
 - **Keine neuen globalen Zustände.** Einzige bekannte Ausnahme ist das Mess-Protokoll `base/labProbe.ts` (im Spiel aus, Kapselung offen: A-44).
 
-### 4.2 Das Schichtenmodell: 20 Bereiche
+### 4.2 Das Schichtenmodell: 21 Bereiche
 
-`packages/core/src` besteht aus genau drei Arten von Einträgen: `index.ts` (die öffentliche Schnittstelle `@ehm/core`), den neutralen Ordnern `config/` und `content/` und **20 Bereichen**. Jede Datei gehört genau einem Bereich (= oberster Ordner). Die Bereiche sind geschichtet – ein Bereich darf nur Bereiche nutzen, die **weiter unten** stehen:
+`packages/core/src` besteht aus genau drei Arten von Einträgen: `index.ts` (die öffentliche Schnittstelle `@ehm/core`), den neutralen Ordnern `config/` und `content/` und **21 Bereichen**. Jede Datei gehört genau einem Bereich (= oberster Ordner). Die Bereiche sind geschichtet – ein Bereich darf nur Bereiche nutzen, die **weiter unten** stehen:
 
 | # | Bereich | Zweck | typische Einstiege |
 |---|---|---|---|
@@ -94,21 +94,22 @@ Der gesamte Spielzustand ist ein Objekt `World`: Datum und Saison, Ligen und Wet
 | 3 | `people` | Personal, Scouting | `staff`, `scouting`, `sponsorPeople` |
 | 4 | `business` | Geschäftsstelle | `costs`, `effects`, `stages`, `incidents` |
 | 5 | `academy` | Regeln der Akademie, Ausstattung, Mindeststandard | `academy`, `equipment`, `youthStandard`, `youthFund`, `youthLeague` |
-| 6 | `lineup` | Aufstellung, Spielvorbereitung, Coaching-Regeln, Chemie | `lineup`, `lineupRules`, `planStrength`, `chemistry`, `familiarity` |
-| 7 | `engine` | Spielsimulation K-08 | `match` (`simulateMatch`), `k08/` |
-| 8 | `effects` | Wirkungen von Ereignissen, Register, Übersetzer-Kern | `events`, `eventCompile`, `eventFormat`, `eventHooks` |
-| 9 | `training` | Training, Entwicklung, Verletzungen, Kondition, Trainingslager | `training`, `development`, `injuries`, `condition`, `camp` |
-| 10 | `market` | Spielermarkt (Regeln): Angebote, Bewertung, Preise, Fenster | `offers`, `valuation`, `pricing`, `window` |
-| 11 | `marketing` | Fans, Markenwert, Sponsoren | `fans`, `marketValue`, `sponsors/` |
-| 12 | `arena` | Stadionbetrieb und Halle | `stadium/`, `venue/` |
-| 13 | `lead` | Leitlinien der Vereinsführung, Geldgeber | `squad`, `goal`, `stress`, `trust`, `backers` |
-| 14 | `finance` | Kosten, Budget, Prognose | `costs`, `budget`, `forecast` |
-| 15 | `board` | Vorstand | `board`, `boardMeeting` |
-| 16 | `youth` | Übernahme, Förderlizenz, Sichtung, Nachwuchspläne, Ertrag | `youth`, `plans`, `coop`, `combine`, `academyYield` |
-| 17 | `season` | Saisonabschluss, Lizenz, Sommerphasen, Exit-Gespräche | `awards`, `licence`, `offseason`, `exitTalks` |
-| 18 | `media` | Kommentar, Magazin, Feed, Noten, Pressetermine | `commentary/`, `magazine/`, `feed`, `grades`, `mediaDay` |
-| 19 | `club` | Entscheidungen für einen Verein (KI und Manager) | `marketAi`, `academyAi`, `venueAi`, `businessAi`, `rescue`, `restructuring` |
-| 20 | `flow` | Tages-, Saison- und Sommerablauf, Eingaben | `matchday` (`playDay`), `economy`, `eventWeek`, `commands`, `commandList` |
+| 6 | `team` | Mannschaft und Umfeld (P-12): Beziehungen, Kabine, Moral-Mitte, Ruhe im Verein | `relations`, `cabin`, `morale`, `calm` |
+| 7 | `lineup` | Aufstellung, Spielvorbereitung, Coaching-Regeln, Chemie | `lineup`, `lineupRules`, `planStrength`, `chemistry`, `familiarity` |
+| 8 | `engine` | Spielsimulation K-08 | `match` (`simulateMatch`), `k08/` |
+| 9 | `effects` | Wirkungen von Ereignissen, Register, Übersetzer-Kern | `events`, `eventCompile`, `eventFormat`, `eventHooks` |
+| 10 | `training` | Training, Entwicklung, Verletzungen, Kondition, Trainingslager | `training`, `development`, `injuries`, `condition`, `camp` |
+| 11 | `market` | Spielermarkt (Regeln): Angebote, Bewertung, Preise, Fenster | `offers`, `valuation`, `pricing`, `window` |
+| 12 | `marketing` | Fans, Markenwert, Sponsoren | `fans`, `marketValue`, `sponsors/` |
+| 13 | `arena` | Stadionbetrieb und Halle | `stadium/`, `venue/` |
+| 14 | `lead` | Leitlinien der Vereinsführung, Geldgeber | `squad`, `goal`, `stress`, `trust`, `backers` |
+| 15 | `finance` | Kosten, Budget, Prognose | `costs`, `budget`, `forecast` |
+| 16 | `board` | Vorstand | `board`, `boardMeeting` |
+| 17 | `youth` | Übernahme, Förderlizenz, Sichtung, Nachwuchspläne, Ertrag | `youth`, `plans`, `coop`, `combine`, `academyYield` |
+| 18 | `season` | Saisonabschluss, Lizenz, Sommerphasen, Exit-Gespräche | `awards`, `licence`, `offseason`, `exitTalks` |
+| 19 | `media` | Kommentar, Magazin, Feed, Noten, Pressetermine | `commentary/`, `magazine/`, `feed`, `grades`, `mediaDay` |
+| 20 | `club` | Entscheidungen für einen Verein (KI und Manager) | `marketAi`, `academyAi`, `venueAi`, `businessAi`, `rescue`, `restructuring` |
+| 21 | `flow` | Tages-, Saison- und Sommerablauf, Eingaben | `matchday` (`playDay`), `economy`, `eventWeek`, `commands`, `commandList` |
 
 **Logik der Reihenfolge:** unten das Allgemeine, oben das, was vieles zusammenführt. Die Engine (7) braucht Aufstellung (6), aber nicht Training; Training (9) braucht die Engine-Typen; Entscheidungen eines Vereins (`club`, 19) nutzen fast alles; der Tagesablauf (`flow`, 20) ruft alles auf. Die Engstelle `lead` (13) < `finance` (14) < `board` (15) ist bewusst: Leitlinien liegen unter der Planrechnung, der Vorstand darüber. Braucht etwas künftig einen höheren Bereich, wandert die Funktion an den richtigen Ort – es gibt **keine Ausnahmen**.
 
@@ -125,7 +126,7 @@ Geprüft auf **Ursprungsebene**: Jeder importierte Name wird mit dem TypeScript-
 | 5 | `config/` importiert nur `config/` und `@ehm/schema`; `content/` untereinander frei, aus dem übrigen `core` nur Typen |
 | 6 | Importe mit `.ts`-Endung, keine dynamischen Importe/`require`, Typ-Importe als `import type` |
 | 7 | Auf Modulebene nur Deklarationen |
-| 8 | Oberste Ebene von `core/src` nur `index.ts`, `config/`, `content/` und die 20 Bereiche |
+| 8 | Oberste Ebene von `core/src` nur `index.ts`, `config/`, `content/` und die 21 Bereiche |
 | 10 | `data`, `sim`, Oberfläche, Tests und Skripte importieren nur `@ehm/core` (keine Tiefen-Importe) |
 | – | Keine Import-Kreise zur Laufzeit |
 | – | Wächter: **öffentlich ist genau, was außerhalb von `core` genutzt wird** |

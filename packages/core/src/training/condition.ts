@@ -7,6 +7,9 @@ import { clamp } from '../base/index.ts';
 import { COND, FORM_EXP } from '../config/condition.ts';
 import { expectedGame, lineupDefense } from './expectation.ts';
 import { teamStrength } from '../lineup/index.ts';
+import { hasTrait } from '../team/index.ts';
+import { COND_TRAITS } from '../config/condition.ts';
+import { addDays, fixturesOfClub, p12On } from '../base/index.ts';
 import { INJ } from '../config/injuries.ts';
 import { isDefensePos, playClubId, playerIndex } from '../base/index.ts';
 
@@ -35,10 +38,41 @@ export function recoverFitness(world: World, days: number): World {
     ...world,
     players: world.players.map((p) => {
       if (p.condition.fitness >= 100) return p;
-      const r = (COND.RECOVER_BASE + toDisplay(p.skater.stamina) * COND.RECOVER_STAMINA + (bonus.get(playClubId(p) ?? '') ?? 0)) * (load.get(playClubId(p) ?? '') ?? 1);
+      const r = (COND.RECOVER_BASE + toDisplay(p.skater.stamina) * COND.RECOVER_STAMINA + (bonus.get(playClubId(p) ?? '') ?? 0)) * (load.get(playClubId(p) ?? '') ?? 1)
+        * (hasTrait(p, 'athlet') ? COND_TRAITS.athlet.RECOVER : 1); // P-12 Athlet
       const deficit = (100 - p.condition.fitness) * Math.pow(1 - Math.min(0.6, r), days);
       return { ...p, condition: { ...p.condition, fitness: Math.min(100, Math.round((100 - deficit) * 10) / 10) } };
     }),
+  };
+}
+
+/**
+ * P-12 Partylöwe: Am FREE_DAYS-ten spielfreien Tag in Folge wird gefeiert – einmal Fitness runter, die eigene Laune rauf.
+ * Läuft am Tagesende (`date` = abgelaufener Tag); nur Spieler mit dem Zug, nur in der laufenden Saison ihres Vereins.
+ */
+export function partyNights(world: World, date: string): World {
+  const fx = COND_TRAITS.partyloewe;
+  const party = world.players.filter((p) => p.contract && hasTrait(p, 'partyloewe'));
+  if (!party.length) return world;
+  const cache = new Map<string, Set<string>>();
+  const gameDays = (clubId: string) => {
+    let d = cache.get(clubId);
+    if (!d) { d = new Set(fixturesOfClub(world, clubId).map((f) => f.date)); cache.set(clubId, d); }
+    return d;
+  };
+  const hit = new Set<string>();
+  for (const p of party) {
+    const days = gameDays(playClubId(p)!);
+    if (!days.size) continue;
+    let free = 0;
+    for (let i = 0; i < fx.FREE_DAYS + 1 && !days.has(addDays(date, -i)); i++) free++;
+    if (free === fx.FREE_DAYS) hit.add(p.id);
+  }
+  if (!hit.size) return world;
+  return {
+    ...world,
+    players: world.players.map((p) => (hit.has(p.id) ? { ...p, condition: { ...p.condition,
+      fitness: clamp(p.condition.fitness + fx.FITNESS, 40, 100), morale: clamp(p.condition.morale + fx.MORALE, 0, 100) } } : p)),
   };
 }
 
@@ -104,7 +138,9 @@ export function updateCondition(world: World, games: { fixture: Fixture; result:
       const noise = (hash01(`${g.fixtureId}:${p.id}:form`) - 0.5) * 6 * steady;
       const perf = performanceVsExpectation(p, g.stats, g.won, g.gap, g.teamStr, g.oppDef) * 4 * (0.6 + steady * 0.4);
       const f0 = p.condition.form;
-      const form = clamp(f0 + (50 - f0) * COND.FORM_REVERT + perf + noise, 10, 90);
+      // P-12: Trainingsweltmeister schwankt am Spieltag stärker, der Stille Arbeiter weniger
+      const swing = (hasTrait(p, 'trainingsweltmeister') ? COND_TRAITS.trainingsweltmeister.FORM_SWING : 1) * (p12On() && hasTrait(p, 'stillerArbeiter') ? COND_TRAITS.stillerArbeiter.FORM_SWING : 1);
+      const form = clamp(f0 + (50 - f0) * COND.FORM_REVERT + (perf + noise) * swing, 10, 90);
       return { ...p, condition: { ...p.condition, fitness: Math.round(fitness * 10) / 10, form: Math.round(form * 10) / 10 } };
     }),
   };

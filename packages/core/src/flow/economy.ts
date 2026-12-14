@@ -1,3 +1,4 @@
+import { bonusPayout } from '../effects/index.ts';
 import { policyOf } from '../base/index.ts';
 import { compOf, levelOfClub } from '../base/index.ts';
 import { logeIncome } from '../arena/index.ts';
@@ -23,7 +24,8 @@ import { creditLine, payrollOf, expectedIncome, expectedOtherCosts } from '../fi
 import { isHuman } from '../base/index.ts';
 import { addNews, myNews } from '../base/index.ts';
 import { fmtK, seasonLabel } from '../base/index.ts';
-import { aiBackerMonth, hasPatron } from '../lead/index.ts';
+import { aiBackerMonth } from '../lead/index.ts';
+import { hasPatron } from '../base/index.ts';
 import { venueRental } from '../arena/index.ts';
 import { arenaPerGame, costSplits, fixedMonth, gamedayCost, medicalMonth, refereePerGame, securityCost, socialOf, ticketFee, travelPerGame } from '../finance/index.ts';
 import { mediaOwnIncome, salesPerExtraGame } from '../business/index.ts';
@@ -341,6 +343,8 @@ export function evaluateSeason(world: World): World {
       // P-09 F5: Final- und Meisterprämie
       bonus += (finalist ? p.contract.bonus.final ?? 0 : 0) + (champion ? p.contract.bonus.title ?? 0 : 0);
     }
+    // P-12 b4: Mannschaftsprämie des Mannschaftsrats je erreichter Runde (R14)
+    bonus += bonusPayout(c, world.season, ['Viertelfinale', 'Halbfinale', 'Finale'].filter((r) => reached(c.id, r)), champion);
     if (bonus) x = book(x, monthKey(world.date), 'bonus', -bonus, 'players');
     return x;
   });

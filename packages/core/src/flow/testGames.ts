@@ -1,4 +1,5 @@
-import { clubOf } from '../base/index.ts';
+import { clubOf, p12On } from '../base/index.ts';
+import { outsidePressures } from '../team/index.ts';
 import type { World, Fixture, TestGame } from '@ehm/schema';
 import { humanComp } from '../base/index.ts';
 import { simulateMatch } from '../engine/index.ts';
@@ -106,7 +107,7 @@ export function playTest(world: World, clubId: string, testId: string, pre?: Mat
   const fixture = testFixture(world, clubId, t);
   const result = pre ?? simulateMatch({ ...testInput(world, clubId, t), keepEvents: false });
   const games = [{ fixture, result }];
-  let w = updateAfterGames(world, games);
+  let w = updateAfterGames(world, games, p12On() ? outsidePressures(world, [fixture]) : undefined); // P-12: Druck von außen (R18)
   w = updateCondition(w, games);
   w = updateFamiliarity(w, [fixture]);
   w = gameInjuries(w, games, t.date);

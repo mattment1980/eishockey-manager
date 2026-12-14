@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import type { Player, Terms, Perks, PromiseType, Contract } from '@ehm/schema';
 import {
   perceivedDemand, homegrownDiscount, expectedRole, offerUtility, perkCost, availability, marketInfo, formatDate, ageOn,
-  PERK_COST, PERK_LABEL, ROLE_LABEL, PROMISE_LABEL, type OfferResponse, leagueOutlook, leaguesOfLevel, levelOfClub, relegationDanger, feeFor, clubOf } from '@ehm/core';
+  PERK_COST, PERK_LABEL, ROLE_LABEL, PROMISE_LABEL, type OfferResponse, leagueOutlook, leaguesOfLevel, levelOfClub, relegationDanger, feeFor, clubOf, p12On, playerPriorities, offerReasons, BOND_LABEL } from '@ehm/core';
 import { useStore } from '../store.tsx';
 import { Sheet } from './Sheet.tsx';
 import { euro } from '../labels.ts';
@@ -43,6 +43,8 @@ export function Negotiation({ player, onClose }: { player: Player; onClose: () =
   const info = club ? marketInfo(world, player, club.id) : null;
   const [t, setT] = useState<Terms>(() => info?.myOffer?.terms ?? defaultTerms(world, player, club?.id ?? ''));
   const [resp, setResp] = useState<OfferResponse | null>(null);
+  // P-12 b6/R25: Angebot, auf das sich die Gründe beziehen (das zuletzt abgegebene)
+  const [sent, setSent] = useState<Terms | null>(null);
   // B-12 Vorvertrag: Vereinslose vor dem Transferschluss – der Verein entscheidet, ob der Vertrag sofort oder erst ab der nächsten Saison gilt
   const av0 = club ? availability(world, player, club.id) : null;
   const canPre = !player.contract && !!av0?.ok && !!av0.immediate;
@@ -70,7 +72,7 @@ export function Negotiation({ player, onClose }: { player: Player; onClose: () =
   return (
     <Sheet onClose={onClose} label="Vertragsangebot">
         <div className="muted small">{own ? 'Vertragsverlängerung' : 'Vertragsangebot'} · gültig ab {av.ok ? `${av.forSeason}/${String(av.forSeason + 1).slice(2)}${av.immediate ? ' (sofort)' : ''}` : '–'}</div>
-        {homegrownDiscount(world, player, club.id) > 0 && <div className="small win" data-tip="Eigengewächse bleiben gern beim Ausbildungsverein und kommen beim Gehalt entgegen – solange sie hier noch nicht an die Grenze der Liga stoßen">Eigengewächs – hält zum Verein und kommt beim Gehalt entgegen</div>}
+        {!p12On() && homegrownDiscount(world, player, club.id) > 0 && <div className="small win" data-tip="Eigengewächse bleiben gern beim Ausbildungsverein und kommen beim Gehalt entgegen – solange sie hier noch nicht an die Grenze der Liga stoßen">Eigengewächs – hält zum Verein und kommt beim Gehalt entgegen</div>}
         {av.ok && feeFor(world, player, club.id, av.forSeason) > 0 && <div className="small" data-tip="Eigengewächs: Beim ersten Wechsel weg vom Ausbildungsverein bis U23 bekommt der Ausbildungsverein eine feste Entschädigung – auch wenn der Spieler vereinslos ist; fällig bei der Unterschrift">Ausbildungsentschädigung an {clubOf(world, player.youthClub)?.name ?? 'den Ausbildungsverein'}: <b>{euro(feeFor(world, player, club.id, av.forSeason))}</b></div>}
         <h2>{player.firstName} {player.lastName}</h2>
         {!av.ok ? (
@@ -82,7 +84,9 @@ export function Negotiation({ player, onClose }: { player: Player; onClose: () =
               <span>Erwartete Rolle: <b>{ROLE_LABEL[expectedRole(world, player)]}</b></span>
               {info && <span>Interessenten: <b>{info.interested}</b>{info.topClub ? ' (darunter ein Topclub)' : ''}{info.decideBy ? ` · Entscheidung bis ${formatDate(info.decideBy)}` : ''}</span>}
               {info?.tendency.text && <span>{info.tendency.text}</span>}
+              {p12On() && own && player.bond && <span data-tip="Wie verbunden er sich dem Verein fühlt – Zeit im Verein, Freunde, Trainer, gehaltene Versprechen. Verbundene Spieler verlängern lieber und günstiger.">Bindung an den Verein: <b>{BOND_LABEL(player.bond.value)}</b></span>}
             </div>
+            {p12On() && <Priorities list={playerPriorities(world, club.id, player)} name={player.lastName} />}
 
             <div className="field">
               <span>Jahresgehalt: <b>{euro(t.salary)}</b></span>
@@ -188,10 +192,12 @@ export function Negotiation({ player, onClose }: { player: Player; onClose: () =
             </div>
 
             {resp && <div className={`alert ${resp.kind === 'accepted' ? 'ok' : ''}`}>{resp.text}</div>}
+            {p12On() && resp && sent && resp.kind !== 'accepted' && resp.kind !== 'blocked' && <Reasons r={offerReasons(world, club.id, player, sent, av.forSeason)} />}
             <div className="btn-row">
               <button className="btn primary big" disabled={resp?.kind === 'accepted' || resp?.kind === 'blocked'} onClick={() => {
                 const r = makeOffer(player.id, t);
                 setResp(r);
+                setSent(t);
                 if (r.demand && (r.kind === 'lowball' || r.kind === 'insulted')) setT((x) => ({ ...x }));
               }}>{info?.myOffer ? 'Angebot ändern' : 'Angebot abgeben'}</button>
               {info?.myOffer ? (
@@ -203,5 +209,26 @@ export function Negotiation({ player, onClose }: { player: Player; onClose: () =
           </>
         )}
     </Sheet>
+  );
+}
+
+/** P-12 R25: „XY legt viel Wert auf …“ – nach Wissen des Vereins, nur Worte */
+function Priorities({ list, name }: { list: string[]; name: string }) {
+  if (!list.length) return <p className="nego-why muted small" data-tip="Was einem Spieler wichtig ist, erfahrt ihr über Scouting, Berater und Sportdirektor – bei eigenen Spielern mit der Zeit im Verein">Was {name} wichtig ist, wissen wir noch nicht.</p>;
+  return (
+    <p className="nego-why small" data-tip="Seine wichtigsten Punkte, so gut ihr ihn kennt">
+      <span className="nego-why-label">{name} legt viel Wert auf</span> {list.map((x, i) => <b key={x}>{i ? (i === list.length - 1 ? ' und ' : ', ') : ''}{x}</b>)}
+    </p>
+  );
+}
+
+/** P-12 R25: Rückmeldung zu einem abgegebenen Angebot – was ihm gefällt und was nicht */
+function Reasons({ r }: { r: { likes: string[]; dislikes: string[] } }) {
+  if (!r.likes.length && !r.dislikes.length) return <p className="nego-why muted small">Der Berater lässt sich nicht in die Karten schauen.</p>;
+  return (
+    <div className="nego-reasons small">
+      {r.likes.length > 0 && <p><span className="win">Ihm gefällt</span> {r.likes.join(', ')}.</p>}
+      {r.dislikes.length > 0 && <p><span className="loss">Ihm missfällt</span> {r.dislikes.join(', ')}.</p>}
+    </div>
   );
 }

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Matchplan, Player, Position } from '@ehm/schema';
-import { autoMatchplan, isAvailable, injuryStatus, overall, toDisplay, toDisplay1, estimatedRating, coachGrid, isImport, offenseRating, defenseRating, unitChemistry, slotRating, positionFit, F_SLOTS, D_SLOTS, rulesOf, planCheck, slotsOption, belowYouthLicence, YOUNG } from '@ehm/core';
+import { autoMatchplan, isAvailable, injuryStatus, overall, toDisplay, toDisplay1, estimatedRating, coachGrid, isImport, offenseRating, defenseRating, unitChemistry, slotRating, positionFit, F_SLOTS, D_SLOTS, rulesOf, planCheck, slotsOption, belowYouthLicence, YOUNG, p12On } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { chemLabel, chemClass, chemTip } from '../squad/Locker.tsx';
 import { PlayerName, useUi } from '../../ui.tsx';
@@ -362,7 +362,9 @@ export function Lineup() {
                   {skaters.map((p) => <option key={p.id} value={p.id}>{p.lastName} ({p.position}, Führung {toDisplay(p.skater.leadership)})</option>)}
                 </select>
               </div>
-              <p className="muted small">Der Kapitän zählt doppelt fürs Teamklima und verstärkt den Leader-Effekt seiner Reihe.</p>
+              {p12On()
+                ? <p className="muted small">Der Kapitän ist eine Integrationsfigur: Seine Beziehungen zählen in der Kabine stärker, und er verstärkt den Leader-Effekt seiner Reihe. Ein Wechsel hat Folgen: Der Neue wächst daran, der bisherige Kapitän ist gekränkt – je größer sein Ego, desto mehr. Ein zweiter Wechsel in derselben Saison verunsichert die ganze Mannschaft.</p>
+                : <p className="muted small">Der Kapitän zählt doppelt fürs Teamklima und verstärkt den Leader-Effekt seiner Reihe.</p>}
             </section>
 
             <section className="card" data-tour="lu-icetime">

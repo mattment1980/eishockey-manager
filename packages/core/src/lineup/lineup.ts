@@ -2,7 +2,7 @@ import { DEFAULT_TACTICS, DEFAULT_SPECIAL_TEAMS, type Matchplan, type Player, ty
 import { defaultRules } from './coaching.ts';
 import { overall, offenseRating, defenseRating, weightedSkater, W, slotRating, effectiveRating, estimatedRating } from '../base/index.ts';
 import { LINEUP } from '../config/index.ts';
-import { checkDressed, type YoungSlots } from '../base/index.ts';
+import { checkDressed, isImport, type YoungSlots } from '../base/index.ts';
 
 export interface LineupOptions {
   /** Ländercode, der als „einheimisch“ gilt (z. B. DE) */
@@ -71,7 +71,6 @@ export function repairYoung(lines: SlotLines, bench: Player[], shares: { f: numb
 export const F_SLOTS = ['LW', 'C', 'RW'] as const satisfies readonly Position[];
 export const D_SLOTS = ['LD', 'RD'] as const satisfies readonly Position[];
 
-export const isImport = (p: Player, countryCode: string) => !p.nationalities.includes(countryCode);
 
 /**
  * Stärke auf dem Platz mit dem Zustand vor dem Spiel, wie das Trainerteam ihn schätzt (P-22, `estimatedRating` mit seinem Raster):

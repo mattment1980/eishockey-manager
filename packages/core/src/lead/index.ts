@@ -1,6 +1,6 @@
 /** Bereich `lead`: was andere Bereiche und die Außenseite (@ehm/core) brauchen. Importe zwischen Bereichen nur hierüber, innerhalb direkt. (P-10 C) */
 export {
-  type BackerAction, aiBackerMonth, askBacker, backerOptions, backerSeason, corpTrustCost, hasPatron, patronGrant,
+  type BackerAction, aiBackerMonth, askBacker, backerOptions, backerSeason, corpTrustCost, patronGrant,
   patronLimits, patronMoodLabel, patronWealth, patronWealthLabel,
 } from './backers.ts';
 export { bestRanks, finalGoals } from './goal.ts';
@@ -12,3 +12,4 @@ export {
 export { creditLineOf, holderShare, newcomerLead, stressTest, structuralRisk } from './stress.ts';
 export { TASK_LABEL, initialClaims, leadReview, taskMet, trustResetMonth } from './trust.ts';
 export { horizonValue } from './value.ts';
+export { fundCost, teamFundLeft } from './teamFund.ts';

@@ -3,7 +3,7 @@ export {
   CAMPS, answerCampEvent, bookCamp, campAutoBook, campBlocked, campCost, campDaysInWeek, campDef, campDefaults,
   campEventView, campWindow, inCamp, startCamp,
 } from './camp.ts';
-export { fitnessLabel, formLabel, recoverFitness, updateCondition } from './condition.ts';
+export { fitnessLabel, formLabel, partyNights, recoverFitness, updateCondition } from './condition.ts';
 export { type GameExpectation, expectedGame, lineupDefense, winExpectation } from './expectation.ts';
 export {
   type DevFactors, aboveLeagueCap, attrChange, buildTestDay, devCapOfClub, devFactors, developMonths, developSummer,

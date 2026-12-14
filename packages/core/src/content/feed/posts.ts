@@ -645,11 +645,96 @@ const LEAD_POSTS: PostDef[] = [
   ]),
 ];
 
+// ---------------------------------------------------------------- P-12 Ruhe im Verein (Anlässe aus der Lage, durchgesickerte Kabine, Gegenmittel)
+const KRISE = ['lageVorstandDruck', 'lagePresse', 'lagePfiffe', 'lageGeruechte', 'lageShitstorm', 'lageHashtagRaus', 'lageSponsor', 'lageMaezenMitreden', 'lageFauxpas', 'lageGeruecht'];
+const AUFWIND = ['lagePresseLob', 'lageVertrauen', 'lageMaezenSpendiert', 'lageEuphorie', 'lageHashtagGlaube', 'lageViral'];
+const ZOFF = ['kabineStreit', 'kabineHandgreiflich', 'kabineLager', 'kabineSchuld', 'kabineSticheleien', 'zugPsycho', 'zugAusraster', 'zugDiva', 'zugIntrigant', 'zugNachts', 'zugDerby', 'zugZuSpaet', 'zugAnsage'];
+const ZUSAMMEN = ['kabineFest', 'kabineVersoehnung', 'kabineBesteFreunde', 'kabineFreundschaft', 'zugPlayoffHeld', 'zugShootout', 'zugKnoten', 'teamEvent', 'teamabendP12', 'familienausflug', 'motivationscoach'];
+const WEG = ['lageFreigabe', 'zugKarrierist', 'zugBerater', 'kabineAbschied'];
+const PK = ['pkTrainer', 'pkPleiten', 'pkKabine', 'pkZiel', 'pkFavorit', 'pkStar', 'pkKritik', 'pkMedienliebling', 'pkPraemie', 'pkFinanzen', 'pkFans', 'pkDerby', 'pkTalent', 'pkZufrieden', 'pkKapitaen', 'pressekonferenz'];
+const P12_POSTS: PostDef[] = [
+  ...group('fan-p12', 'fan', 'event', [
+    [C, 'Was ist da eigentlich los bei {verein}? Jede Woche eine neue Baustelle.', { if: { event: KRISE } }],
+    [A, 'Ich zahl meine Dauerkarte nicht für dieses Theater. Ruhe reinbringen, sofort!', { if: { event: KRISE } }],
+    [C, 'Wenn der Vorstand schon öffentlich Druck macht, brennt es intern lichterloh.', { if: { event: ['lageVorstandDruck', 'lageGeruechte'] } }],
+    [A, 'Trainer raus? Ich weiß es auch nicht mehr. Aber so geht es nicht weiter.', { if: { event: ['lageHashtagRaus', 'lageGeruechte', 'lagePfiffe'] } }],
+    [N, 'Pfiffe gegen die eigene Mannschaft – verstehe den Frust, aber das hilft keinem.', { if: { event: ['lagePfiffe', 'lageShitstorm'] } }],
+    [C, 'Der Shitstorm ist peinlich. Aber ganz unschuldig ist der Verein daran nicht.', { if: { event: ['lageShitstorm', 'lageFauxpas'] } }],
+    [N, 'Der Mäzen will mitreden? Wer zahlt, schafft an – so einfach ist das leider.', { if: { event: ['lageMaezenMitreden'] } }],
+    [E, 'Die Halle bebt, die Stadt redet über uns. DAS ist {verein}! 🔥', { if: { event: AUFWIND } }],
+    [P, 'Endlich mal wieder gute Schlagzeilen. Genau so will ich meinen Verein sehen.', { if: { event: AUFWIND } }],
+    [P, 'Rückendeckung vom Vorstand – richtig so. Ruhe bewahren zahlt sich aus.', { if: { event: ['lageVertrauen'] } }],
+    [E, '#WirGlaubenAnEuch – und zwar jeden einzelnen Tag! 💪', { if: { event: ['lageHashtagGlaube'] } }],
+    [C, 'Man hört ja so einiges aus der Kabine… Das riecht nach Ärger.', { if: { event: ZOFF } }],
+    [A, 'Streit in der Kabine?! Hauptsache am Wochenende alle 100 % geben. Sonst raus damit.', { if: { event: ZOFF } }],
+    [N, 'Reibung gehört dazu. Solange es auf dem Eis passt, ist mir das egal.', { if: { event: ZOFF } }],
+    [C, 'Zwei Lager in einer Mannschaft – das hat noch nie funktioniert.', { if: { event: ['kabineLager', 'zugIntrigant'] } }],
+    [E, 'Diese Truppe hält zusammen. Das sieht man auf dem Eis, das sieht man daneben ❤️', { if: { event: ZUSAMMEN } }],
+    [P, 'Teamgeist ist nicht alles, aber ohne ist alles nichts. Gute Nachricht!', { if: { event: ZUSAMMEN } }],
+    [P, 'Familien in der Halle, Kinder auf dem Eis – genau dafür liebe ich diesen Verein.', { if: { event: ['familienausflug'] } }],
+    [C, 'Will er weg? Dann soll er gehen. Der Verein ist größer als jeder Spieler.', { if: { event: WEG } }],
+    [N, 'Schade, wenn Spieler gehen wollen. Aber Reisende soll man nicht aufhalten.', { if: { event: WEG } }],
+    [A, 'Wieder einer, der nur aufs Geld schaut. Danke für nichts.', { if: { event: ['zugBerater', 'zugKarrierist'] } }],
+    [N, 'Die Pressekonferenz heute… mal sehen, ob den Worten auch Taten folgen.', { if: { event: PK } }],
+    [P, 'Starke Worte vom Trainer. Endlich sagt mal einer, wie es ist.', { if: { event: PK, eventGood: true } }],
+    [C, 'Was war das denn für eine Pressekonferenz? Da hat sich jemand um Kopf und Kragen geredet.', { if: { event: PK, eventGood: false } }],
+    [N, 'Suspendiert. Hart, aber vielleicht genau das Signal, das die Kabine gebraucht hat.', { if: { event: ['suspendierung'] } }],
+    [C, 'Einen eigenen Spieler suspendieren? Das sagt viel über die Stimmung im Team.', { if: { event: ['suspendierung'] } }],
+    [N, 'Neuer Trainer, neues Glück. Ich bin gespannt, was er aus der Truppe macht.', { if: { event: ['neuerBesen'] } }],
+    [A, 'Schon wieder ein neuer Trainer. Das ist kein Neuanfang, das ist Chaos.', { if: { event: ['neuerBesen'], eventGood: false } }],
+    [N, 'Neuer Kapitän. Ich hoffe, der Alte trägt das mit Fassung.', { if: { event: ['kapitaenWechsel'] } }],
+  ]),
+  ...group('ultra-p12', 'ultra', 'event', [
+    [A, 'Wir erwarten Einsatz, Leidenschaft und Ehrlichkeit. Davon sehen wir gerade wenig.', { if: { event: KRISE } }],
+    [N, 'Egal was in der Kabine los ist: Am Spieltag steht die Kurve. Lasst euch nicht hängen.', { if: { event: [...KRISE, ...ZOFF] } }],
+    [E, 'Diese Mannschaft hat Herz. Wir sind stolz auf euch!', { if: { event: [...AUFWIND, ...ZUSAMMEN] } }],
+    [C, 'Wer nicht für das Wappen spielt, soll gehen. Ohne Wenn und Aber.', { if: { event: WEG } }],
+  ]),
+  ...group('player-p12', 'player', 'event', [
+    [P, 'Starker Tag mit den Jungs. Das schweißt zusammen 🤝', { subject: 'any', if: { event: ZUSAMMEN } }],
+    [N, 'Wir regeln das intern. Fokus aufs nächste Spiel.', { subject: 'any', if: { event: ZOFF } }],
+    [N, 'Lasst euch von Schlagzeilen nicht verrückt machen. Wir wissen, was wir können.', { subject: 'any', if: { event: KRISE } }],
+    [P, 'Danke für eure Unterstützung, gerade jetzt. Das bedeutet uns viel.', { subject: 'any', if: { event: ['lageHashtagGlaube', 'lageEuphorie'] } }],
+  ]),
+  ...group('club-p12', 'club', 'event', [
+    [N, 'Stellungnahme: Wir stehen geschlossen hinter Mannschaft und Trainerteam.', { if: { event: ['lageGeruechte', 'lageHashtagRaus', 'lageVorstandDruck'] } }],
+    [N, 'Interne Angelegenheiten werden intern geklärt. Wir bitten um Verständnis.', { if: { event: ZOFF } }],
+    [P, 'Was für ein Tag! Teamgeist kann man nicht kaufen – man muss ihn leben.', { if: { event: ['teamEvent', 'teamabendP12', 'kabineFest'] } }],
+    [P, 'Danke an alle Familien für einen wunderbaren Tag in der Halle! ❤️', { if: { event: ['familienausflug'] } }],
+    [N, 'Personalie: Der Verein und der Spieler gehen getrennte Wege. Wir wünschen alles Gute.', { if: { event: WEG, eventGood: false } }],
+    [N, 'Pressekonferenz: Alle Aussagen des Trainers in voller Länge auf unserer Seite.', { if: { event: PK } }],
+    [N, 'Willkommen an unserem neuen Cheftrainer! Die Arbeit beginnt sofort.', { if: { event: ['neuerBesen'] } }],
+    [N, 'Neuer Kapitän: Wir gratulieren und wünschen viel Erfolg mit dem C auf der Brust.', { if: { event: ['kapitaenWechsel'] } }],
+  ]),
+  ...group('sponsor-p12', 'sponsor', 'event', [
+    [N, 'Wir beobachten die Entwicklung bei {verein} aufmerksam und stehen zu unserem Engagement.', { if: { event: ['lageSponsor', 'lageShitstorm', 'lageVorstandDruck'] } }],
+    [P, 'Starke Stimmung, starke Marke – wir sind stolz, Partner von {verein} zu sein.', { if: { event: ['lageEuphorie', 'lageViral'] } }],
+  ]),
+];
+
+/** P-12 12c: Handyfotos je Thema (Paket 39) – zuerst das spezifischste Thema */
+const P12_IMG: [string[], string[]][] = [
+  [['suspendierung'], ['p12-spieler-tribuene', 'p12-spieler-ausgang']],
+  [['neuerBesen'], ['p12-trainer-neu', 'p12-trainerbank-leer']],
+  [['kapitaenWechsel'], ['p12-kapitaen']],
+  [['lageMaezenMitreden', 'lageMaezenSpendiert'], ['p12-maezen-tribuene']],
+  [['lageVorstandDruck', 'lageSponsor'], ['p12-vorstand-loge']],
+  [['lageHashtagRaus', 'lageGeruechte'], ['p12-trainer-allein', 'p12-fans-ruecken']],
+  [['familienausflug'], ['p12-familien-halle']],
+  [PK, ['p12-pk-hinten', 'p12-reporter-bande']],
+  [WEG, ['p12-spieler-ausgang']],
+  [ZOFF, ['p12-kabine-tuerspalt', 'p12-trainer-allein']],
+  [ZUSAMMEN, ['p12-team-ausflug', 'p12-teamkreis-eis', 'p12-kabine-party']],
+  [AUFWIND, ['p12-fans-glaube', 'p12-fans-bus-empfang', 'p12-spieler-selfie']],
+  [KRISE, ['p12-fans-daumen', 'p12-fans-stumm', 'p12-fans-ruecken', 'p12-fans-bus-warten']],
+];
+const P12_POSTS_IMG: PostDef[] = P12_POSTS.map((d) => d.image ? d : { ...d, image: P12_IMG.find(([ev]) => (d.if?.event ?? []).some((e) => ev.includes(e)))?.[1] ?? [] });
+
 export const POSTS: PostDef[] = [
   ...FAN_RESULT, ...FAN_PREVIEW, ...FAN_DAILY, ...FAN_TABLE, ...FAN_TRANSFER, ...FAN_INJURY, ...FAN_EVENT,
   ...ULTRA, ...PLAYER, ...SPONSOR, ...OPP_FAN, ...OPP_CLUB, ...MORE,
   ...STADIUM_FAN, ...STADIUM_ULTRA, ...STADIUM_PLAYER, ...STADIUM_SPONSOR, ...STADIUM_OPP, ...OWN_CLUB,
-  ...TERMIN_FAN, ...TERMIN_ULTRA, ...TERMIN_PLAYER, ...TERMIN_SPONSOR, ...TERMIN_CLUB, ...BAU_POSTS, ...LEAD_POSTS,
+  ...TERMIN_FAN, ...TERMIN_ULTRA, ...TERMIN_PLAYER, ...TERMIN_SPONSOR, ...TERMIN_CLUB, ...BAU_POSTS, ...LEAD_POSTS, ...P12_POSTS_IMG,
 ];
 
 /** Standard-Bild-Pools (Dateien unter images/feed/, Paket 19), wenn ein Post keinen eigenen Pool hat */

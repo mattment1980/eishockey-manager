@@ -71,3 +71,9 @@ table.stats.roster-table td .tag:first-child { margin-left: 0; }
 .fchip small { color: var(--muted); margin-left: 3px; }
 .fchip.on { background: var(--ice); color: #06121f; border-color: var(--ice); font-weight: 700; }
 .fchip.on small { color: #06121f; }
+
+/* P-12 R25: Prioritäten und Gründe im Verhandlungsfenster */
+.nego-why { margin: 8px 0; padding: 8px 12px; background: var(--panel); border-left: 3px solid var(--ice); }
+.nego-why-label { color: var(--muted); margin-right: 4px; }
+.nego-reasons { margin: 8px 0; padding: 8px 12px; background: var(--panel); border-left: 3px solid var(--warn); display: grid; gap: 4px; }
+.nego-reasons p { margin: 0; }

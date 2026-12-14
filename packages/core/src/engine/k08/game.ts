@@ -56,6 +56,8 @@ export class Game {
   stateDuels: [number, number] = [0, 0];
   pulled: [boolean, boolean] = [false, false];
   pens: [number, number] = [0, 0];
+  /** P-12: steht gerade ein Psycho auf dem Eis (je Seite)? Gesetzt in `moodIce` */
+  psychoOn: [boolean, boolean] = [false, false];
   ppg: [number, number] = [0, 0];
   ppo: [number, number] = [0, 0];
   shg: [number, number] = [0, 0];
@@ -202,18 +204,26 @@ export class Game {
   /** Strafe für p (Seite side) nach einem verlorenen Zweikampf: Disziplin, Härte der Taktik. kind = Situation */
   penCheck(side: Side, p: SK, base: number, kind: string, attacking = false, victim?: SK): boolean {
     const T = this.T[side];
+    // P-12 Psycho: mehr Strafen, noch mehr, wenn auch beim Gegner ein Psycho auf dem Eis steht
+    const psycho = p.traits.has('psycho');
     const disc = Math.max(K08.DISC_MIN, 1 + (140 - p.v.discipline) / 60) * (p.traits.has('hitzkopf') ? K08.HOTHEAD : 1)
-      * (T.ctraits.has('disziplinfanatiker') ? K08.DISZ_COACH : 1);
+      * (psycho ? K08.PSYCHO_PEN * (this.psychoOn[1 - side] ? K08.PSYCHO_DUEL : 1) : 1)
+      // P-12 Provokateur: der Gegner lässt sich reizen (Hitzköpfe und Psychos besonders); er selbst fliegt gelegentlich mit
+      * (victim?.traits.has('provokateur') ? K08.PROVO * (p.traits.has('hitzkopf') || psycho ? K08.PROVO_HOT : 1) : 1)
+      * (p.traits.has('provokateur') ? K08.PROVO_SELF : 1)
+      * (T.ctraits.has('disziplinfanatiker') ? K08.DISZ_COACH : T.atraits.has('disziplinfanatiker') ? 1 - (1 - K08.DISZ_COACH) * K08.DISZ_ASSIST : 1);
     const tac = T.tac.physicality;
     const hard = K08.PEN_TACTIC[tac];
     const sh = (this.box[side].length ? K08.PEN_SH : 1) * (side === 1 ? K08.PEN_AWAY : 1);
     if (this.box[side].length >= 3 || this.rng.next() >= base * K08.PEN * disc * hard * sh) return false;
     const kinds = K08_PEN_KINDS[kind];
     const names = Object.keys(kinds);
-    let art = this.rng.weighted(names, names.map((n) => kinds[n] * (tac === 'hard' && K08_HARD_PENS.has(n) ? K08.PEN_HARD_KINDS : 1)));
+    // Psycho: Check gegen Kopf und Nacken (immer 5 Minuten) häufiger, Bandencheck öfter als große Strafe
+    const majorK = psycho ? K08.PSYCHO_MAJOR : 1;
+    let art = this.rng.weighted(names, names.map((n) => kinds[n] * (tac === 'hard' && K08_HARD_PENS.has(n) ? K08.PEN_HARD_KINDS : 1) * (n === 'Check gegen Kopf und Nacken' ? majorK : 1)));
     let secs = 120, major = false;
     if (art === 'Hoher Stock' && this.rng.next() < K08.P_2P2) { secs = 240; art = 'Hoher Stock (2+2)'; }
-    else if (art === 'Check gegen die Bande' && this.rng.next() < K08.P_MAJOR_BOARD) { secs = 300; major = true; art = 'Check gegen die Bande (5 Min)'; }
+    else if (art === 'Check gegen die Bande' && this.rng.next() < K08.P_MAJOR_BOARD * majorK) { secs = 300; major = true; art = 'Check gegen die Bande (5 Min)'; }
     else if (art === 'Check gegen Kopf und Nacken') { secs = 300; major = true; art = 'Check gegen Kopf und Nacken (5 Min)'; }
     this.penalty(side, secs, major, p.id);
     this.stat(p.id, 'pim', secs / 60);

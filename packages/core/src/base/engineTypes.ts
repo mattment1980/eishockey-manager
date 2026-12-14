@@ -11,7 +11,7 @@ export interface TeamInput {
   plan: Matchplan;
   players: Player[];
   /** Fähigkeiten des Trainerteams (Regelplätze, Reaktion, Matchups) */
-  coach?: { slots: number; fastReaction: boolean; matchupSkill: number; penaltyFactor?: number; traits?: string[] };
+  coach?: { slots: number; fastReaction: boolean; matchupSkill: number; traits?: string[]; assistantTraits?: string[] };
   /** Chemie der Sturmreihen und Verteidigerpaare (0–100) */
   chemistry?: { lines: number[]; pairs: number[] };
   /** Teamklima (0–100) */

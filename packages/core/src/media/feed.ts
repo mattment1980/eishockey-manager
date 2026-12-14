@@ -368,7 +368,8 @@ export interface FeedTermin { id: string; title: string; date?: string }
  * Feed eines Manager-Vereins für den Zeitraum seit dem letzten Lauf bis `date` fortschreiben; `played` = heutige Spiele.
  * Sommerpause (`summer`): kein Alltag und keine Tabelle, dafür Posts zu den Terminen des Tages.
  */
-export function runFeed(world: World, clubId: string, date: string, played: Fixture[], summer?: { termine: FeedTermin[] }): World {
+/** `calm` = Ruhe im Verein (P-12, von `flow` übergeben, rein darstellend: Menge und Tonlage des Alltags) */
+export function runFeed(world: World, clubId: string, date: string, played: Fixture[], summer?: { termine: FeedTermin[] }, calm?: number): World {
   const club = clubOf(world, clubId);
   if (!club || !compOf(world, clubId)) return world;
   const rng = new Rng(`feed:${clubId}:${date}`);
@@ -385,9 +386,10 @@ export function runFeed(world: World, clubId: string, date: string, played: Fixt
       if (post) out.push(post);
     }
   };
-  const base = baseLage(world, club, date);
-  // Alltag und Tabelle über den Zeitraum verteilt
-  const daily = summer ? 0 : count(rng, B * SOCIAL.DAILY_SHARE * span / 7);
+  const base0 = baseLage(world, club, date);
+  const base: FeedLage = calm === undefined ? base0 : { ...base0, shift: base0.shift + (calm / 100) * SOCIAL.CALM_TONE };
+  // Alltag und Tabelle über den Zeitraum verteilt (P-12: mehr Posts, je unruhiger oder euphorischer der Verein)
+  const daily = summer ? 0 : count(rng, B * SOCIAL.DAILY_SHARE * span / 7 * (calm === undefined ? 1 : 1 + (Math.abs(calm) / 100) * SOCIAL.CALM_VOLUME));
   for (let i = 0; i < daily; i++) add(base, rng.chance(0.25) ? 'table' : 'daily', 1, dayIn);
   // Spiele des Tages: Vorbericht am Vortag, Ergebnis am Spieltag
   for (const f of played.filter((x) => x.result && (x.home === clubId || x.away === clubId))) {
@@ -471,10 +473,11 @@ export function runFeed(world: World, clubId: string, date: string, played: Fixt
   }
   // Termine, Spieltagsaktionen, Zufallsereignisse
   for (const e of club.events.log.filter((x) => x.date > last && x.date <= date)) {
-    if (!rng.chance(SOCIAL.EVENT_CHANCE)) continue;
+    // P-12 b3a: öffentliche bzw. durchgesickerte Anlässe immer und als Schwall
+    if (!e.loud && !rng.chance(SOCIAL.EVENT_CHANCE)) continue;
     const good = e.tone === 'good';
     const l: FeedLage = { ...base, event: { id: e.defId, title: e.title, good }, shift: good ? 0.5 : e.tone === 'bad' ? -0.5 : 0 };
-    add(l, 'event', 1, () => e.date);
+    add(l, 'event', 1 + (e.loud ? SOCIAL.LOUD_POSTS : 0), () => e.date);
   }
   out.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
   const posts = [...out, ...club.feed.posts].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)).slice(0, SOCIAL.MAX_POSTS);
@@ -482,8 +485,8 @@ export function runFeed(world: World, clubId: string, date: string, played: Fixt
 }
 
 /** Feeds aller Manager-Vereine nach einem Spieltag */
-export function runFeeds(world: World, date: string, played: Fixture[]): World {
+export function runFeeds(world: World, date: string, played: Fixture[], calm?: (clubId: string) => number): World {
   let w = world;
-  for (const c of world.clubs) if (isHuman(c)) w = runFeed(w, c.id, date, played);
+  for (const c of world.clubs) if (isHuman(c)) w = runFeed(w, c.id, date, played, undefined, calm?.(c.id));
   return w;
 }
