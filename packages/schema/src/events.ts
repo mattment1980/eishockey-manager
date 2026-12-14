@@ -61,6 +61,8 @@ export const ClubEventsSchema = z.object({
   /** P-12 b4: vereinbarte Mannschaftsprämie für die Playoffs dieser Saison (Faktor auf die Anteile je Runde, R14) */
   playoffBonus: z.object({ season: z.number().int(), factor: z.number() }).nullable().default(null),
   /** P-12 b5c: laufende Pressekonferenz – Fragen (Event-Kennung und Beteiligte) und schon beantwortete */
+  /** P-12 12c: Ruhe im Verein der letzten Wochen (gerundet, neuester zuletzt) – nur für Trendpfeil und Verlauf in der Anzeige */
+  calmLog: z.array(z.number()).default([]),
   press: z.object({ date: z.string(), questions: z.array(z.object({ id: z.string(), subjects: z.array(z.string()) })), answered: z.array(z.string()) }).nullable().default(null),
   /** P-12 b5b: Trainerwechsel – Entlassungen des Cheftrainers (Daten, für 3 Jahre rollierend) und Einstand des aktuellen Cheftrainers */
   coaching: z.object({ changes: z.array(z.string()).default([]), since: z.string().nullable().default(null), prev: z.string().nullable().default(null) }).default({ changes: [], since: null, prev: null }),

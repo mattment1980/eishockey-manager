@@ -2,7 +2,7 @@
  * Lagebild „Ruhe im Verein“ (P-12 b2, R18). Stellschrauben `config/calm.ts`.
  */
 import type { Club, ClubProfile, Player, World } from '@ehm/schema';
-import { CALM } from '../config/calm.ts';
+import { CALM, CALM_LOG } from '../config/calm.ts';
 import { clamp, clubOf, hash01, hasPatron } from '../base/index.ts';
 import { cabinMood } from './cabin.ts';
 
@@ -68,3 +68,17 @@ export function calmOf(world: World, clubId: string): number {
 
 /** Wort zur Ruhe bzw. Kabinen- und Führungslage (−100 … +100), Anzeige ohne Zahlen (12c) */
 export const CALM_LABEL = (v: number) => (v >= 50 ? 'harmonisch' : v >= 15 ? 'ruhig' : v >= -15 ? 'ausgeglichen' : v >= -45 ? 'angespannt' : v >= -75 ? 'unruhig' : 'brodelt');
+
+/** Wochenwert der Ruhe an den Verlauf hängen (P-12 12c, nur Anzeige) */
+export function logCalm(world: World, clubId: string): World {
+  const v = Math.round(calmOf(world, clubId));
+  return { ...world, clubs: world.clubs.map((c) => (c.id === clubId ? { ...c, events: { ...c.events, calmLog: [...c.events.calmLog, v].slice(-CALM_LOG.LOG_WEEKS) } } : c)) };
+}
+
+/** Trend der Ruhe: 1 steigt, −1 fällt, 0 stabil (Vergleich mit dem Wert vor `CALM_LOG.TREND_WEEKS` Wochen) */
+export function calmTrend(club: Club, now: number): -1 | 0 | 1 {
+  const log = club.events.calmLog;
+  const before = log[log.length - CALM_LOG.TREND_WEEKS];
+  if (before === undefined) return 0;
+  return now - before >= CALM_LOG.TREND_STEP ? 1 : before - now >= CALM_LOG.TREND_STEP ? -1 : 0;
+}

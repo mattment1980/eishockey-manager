@@ -3,6 +3,9 @@
  */
 import type { ClubProfile } from '@ehm/schema';
 
+/** P-12 12c Verlauf der Ruhe (nur Anzeige): LOG_WEEKS Wochenwerte; Trendpfeil, wenn die Ruhe gegenüber TREND_WEEKS Wochen vorher um mindestens TREND_STEP Punkte steigt bzw. fällt. Spannen 4–16 / 1–4 / 3–15 */
+export const CALM_LOG = { LOG_WEEKS: 8, TREND_WEEKS: 3, TREND_STEP: 6 };
+
 export const CALM = {
   /**
    * Umfeldfaktor (I-28) je Vereinstyp: verstärkt Krisen und Euphorie (> 1) oder dämpft sie (< 1); fest am Verein, beim Weltaufbau vergeben.

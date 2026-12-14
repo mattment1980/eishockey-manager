@@ -58,7 +58,7 @@ export {
   tacticValueLabel, teamClimate, teamFamiliarity, teamStrength, dayStrength, unitChemistry, updateAfterGames, youngOption,
 } from './lineup/index.ts';
 export {
-  CALM_LABEL, cabinMood, cabinPairs, calmOf, hasTrait, troublemakers, leadershipMood, moraleMiddle, pairKey, psychFit, psycheRelation, relationOf,
+  CALM_LABEL, cabinMood, cabinPairs, calmOf, calmTrend, hasTrait, troublemakers, leadershipMood, moraleMiddle, pairKey, psychFit, psycheRelation, relationOf,
   rollEnvironment, seesRelation,
 } from './team/index.ts';
 export { drainFactor, gameMorale, scoreEffect, simulateMatch, tankStep, traitShift } from './engine/index.ts';

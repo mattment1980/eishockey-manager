@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { CALM_LABEL, cabinMood, calmOf, leadershipMood, p12On, teamStrength, overall, ageOn, regularTable, nextFixtureOf, GOAL_LABEL, formatDate, injuryStatus, MOOD_LABEL, SPONSOR_LABEL, compOf, rulesOf, cityClassOf, CITY_CLASS_TEXT, leagueOfClub } from '@ehm/core';
+import { CALM_LABEL, cabinMood, calmOf, calmTrend, leadershipMood, p12On, teamStrength, overall, ageOn, regularTable, nextFixtureOf, GOAL_LABEL, formatDate, injuryStatus, MOOD_LABEL, SPONSOR_LABEL, compOf, rulesOf, cityClassOf, CITY_CLASS_TEXT, leagueOfClub } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { EventLogCard } from './Events.tsx';
 import { SponsorsView } from './Sponsors.tsx';
@@ -72,7 +72,8 @@ function ClubOverview({ go }: { go: (t: Tab) => void }) {
   const { fans, sponsors } = club.mood;
   const trust = club.boardConfidence;
   // P-12: Ruhe im Verein (nur mit P-12)
-  const calm = p12On() ? { all: calmOf(world, club.id), cabin: cabinMood(world, club.id), lead: leadershipMood(club) } : null;
+  const calmNow = p12On() ? calmOf(world, club.id) : 0;
+  const calm = p12On() ? { all: calmNow, cabin: cabinMood(world, club.id), lead: leadershipMood(club), trend: calmTrend(club, calmNow), log: [...club.events.calmLog, Math.round(calmNow)] } : null;
   const share = club.finances.budget ? Math.round((payroll / club.finances.budget) * 100) : 0;
   const style = { '--club': club.colors.primary } as CSSProperties;
 
@@ -94,10 +95,11 @@ function ClubOverview({ go }: { go: (t: Tab) => void }) {
           <Meter label="Sponsoren" value={`${SPONSOR_LABEL(sponsors)} · ${Math.round(sponsors)}`} pct={sponsors} tip="Sponsorenzufriedenheit (0–100): wirkt auf die Sponsoreneinnahmen (bis ±8 %). Folgt der Fanstimmung, steigt mit Sponsorenterminen." />
           {calm && (
             <div data-tour="ov-calm" className="ov-calm">
-              <Meter label="Ruhe im Verein" value={CALM_LABEL(calm.all)} pct={(calm.all + 100) / 2} tone={calm.all < -15 ? 'warn' : 'ice'} tip="Wie ruhig es im Verein ist: Stimmung in der Kabine und Lage der Führung (Vorstand, Fans, Finanzen, Mäzen), verstärkt durch das Umfeld des Vereins. Unruhe drückt die Moral und schreckt Spieler bei Verhandlungen ab." />
+              <Meter label="Ruhe im Verein" value={`${CALM_LABEL(calm.all)} ${calm.trend > 0 ? '↗' : calm.trend < 0 ? '↘' : '→'}`} pct={(calm.all + 100) / 2} tone={calm.all < -15 ? 'warn' : 'ice'} tip="Wie ruhig es im Verein ist: Stimmung in der Kabine und Lage der Führung (Vorstand, Fans, Finanzen, Mäzen), verstärkt durch das Umfeld des Vereins. Unruhe drückt die Moral und schreckt Spieler bei Verhandlungen ab." />
               <div className="ov-calm-parts">
                 <span data-tip="Beziehungen der Spieler untereinander – so, wie sie sich auswirken">Kabine <b>{CALM_LABEL(calm.cabin)}</b></span>
                 <span data-tip="Vorstandsvertrauen, Fanstimmung, Finanzlage und Mäzen zusammen">Führung <b>{CALM_LABEL(calm.lead)}</b></span>
+                {calm.log.length > 1 && <CalmLine log={calm.log} />}
               </div>
             </div>
           )}
@@ -202,6 +204,18 @@ function ClubOverview({ go }: { go: (t: Tab) => void }) {
 
       <EventLogCard />
     </div>
+  );
+}
+
+/** Verlauf der Ruhe der letzten Wochen als kleine Linie (Mitte = ausgeglichen) */
+function CalmLine({ log }: { log: number[] }) {
+  const w = 84, h = 18, step = w / Math.max(1, log.length - 1);
+  const y = (v: number) => h / 2 - (Math.max(-100, Math.min(100, v)) / 100) * (h / 2 - 1);
+  return (
+    <svg className="ov-calm-line" width={w} height={h} viewBox={`0 0 ${w} ${h}`} data-tip="Verlauf der letzten Wochen">
+      <line x1={0} x2={w} y1={h / 2} y2={h / 2} />
+      <polyline points={log.map((v, i) => `${(i * step).toFixed(1)},${y(v).toFixed(1)}`).join(' ')} />
+    </svg>
   );
 }
 

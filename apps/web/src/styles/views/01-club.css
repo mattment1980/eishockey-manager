@@ -45,8 +45,11 @@
 .ov-meter.warn b { color: var(--warn); } .ov-meter.warn em { background: var(--warn); }
 /* P-12 Ruhe im Verein: Trennlinie über dem Block, Teile darunter als Worte */
 .ov-calm { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid var(--line); }
-.ov-calm-parts { display: flex; gap: 16px; font-size: 0.78rem; color: var(--muted); }
+.ov-calm-parts { display: flex; align-items: center; gap: 16px; font-size: 0.78rem; color: var(--muted); }
 .ov-calm-parts b { color: #c6d2e8; font-weight: 600; }
+.ov-calm-line { margin-left: auto; }
+.ov-calm-line line { stroke: var(--line); stroke-width: 1; }
+.ov-calm-line polyline { fill: none; stroke: var(--ice); stroke-width: 1.5; }
 .ov-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
 .ov-group { --accent: var(--ice); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
 .ov-group.gold { --accent: var(--warn); } .ov-group.violet { --accent: #a78bfa; }

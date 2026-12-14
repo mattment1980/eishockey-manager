@@ -1,7 +1,7 @@
 /** P-12 Charakter: Grundeigenschaften (Schema a2, Erzeugung a3) */
 import { describe, expect, it } from 'vitest';
 import { PSYCHE_KEYS } from '@ehm/schema';
-import { CONFIG, archiveSeason, HOOKS, COMMANDS, cabinPairs, applyEffects, psychFit, planAiTermine, psychAdvice, mondayOf, teamFundLeft, staffSalary, aiCoachChanges, coachSkill, compOf, aiReleaseTroublemakers, troublemakers, pairKey, eventCtx, isHuman, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore } from '@ehm/core';
+import { CONFIG, archiveSeason, HOOKS, COMMANDS, cabinPairs, applyEffects, psychFit, planAiTermine, psychAdvice, mondayOf, teamFundLeft, staffSalary, aiCoachChanges, coachSkill, compOf, aiReleaseTroublemakers, troublemakers, pairKey, calmTrend, eventCtx, isHuman, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore } from '@ehm/core';
 import type { TeamInput } from '@ehm/core';
 import { LAB } from '@ehm/data';
 import { aiSeason, startWorld } from './fixtures.ts';
@@ -408,6 +408,16 @@ describe('Grundeigenschaften (P-12)', () => {
     expect(out.market.news.some((n) => n.text.includes('beiderseitigem Einvernehmen'))).toBe(true);
     // höchstens einer je Monat
     expect(aiReleaseTroublemakers(out, out.date).players.filter((p) => p.contract?.clubId === club.id).length).toBe(squad.length - 1);
+  });
+
+  it('Verlauf der Ruhe (12c): Trendpfeil aus dem Wochenverlauf', () => {
+    const w = startWorld(2026, { singleLeague: true });
+    const club = w.clubs[0];
+    const at = (log: number[]) => ({ ...club, events: { ...club.events, calmLog: log } });
+    expect(calmTrend(at([]), 10)).toBe(0);
+    expect(calmTrend(at([0, 5, 8]), 20)).toBe(1);
+    expect(calmTrend(at([30, 20, 10]), 5)).toBe(-1);
+    expect(calmTrend(at([10, 12, 9]), 12)).toBe(0);
   });
 });
 
