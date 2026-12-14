@@ -283,6 +283,8 @@ export class Game {
     return a === 0 ? u : [u[1], u[0]];
   }
   phys(side: Side): number { return K08.PHYS_DUEL_TAC[this.T[side].tac.physicality]; }
+  /** Heimvorteil aus Halle und Stimmung (Einheit der Zuschauerformel); ohne Angabe der Rückfall `C.HOME` (T-12 B17) */
+  homeEdge(): number { return this.input.homeEdge ?? C.HOME; }
   duel(a: number, d: number, mod = 0): number { return this.k * (a - d) / 20 + this.rng.normal(0, 1) - mod; }
 
   // ------------------------------------------------------------------ Ablauf
@@ -294,23 +296,34 @@ export class Game {
     this.rec.periodEnd(3);
     if (this.g[0] === this.g[1]) {
       this.inOt = true;
+      // Verlängerung nach dem Ligaformat (T-12 B7): Hauptrunde `regularOvertime`, Playoffs `playoffOvertime`
+      const fmt = this.input.format;
       if (this.playoff) {
-        // Playoffs: 20-Minuten-Drittel 5 gegen 5, bis das erste Tor fällt
+        // Playoffs: Drittel bis das erste Tor fällt (Standard 20 Minuten 5 gegen 5); ohne „bis entschieden“ nach einem Drittel Penaltyschießen
+        const ot = fmt.playoffOvertime;
         this.kind = 'OT';
-        let end = Math.max(K08.CLOCK, this.clock);
-        let per = 4;
-        while (this.g[0] === this.g[1] && per < 16) {
-          this.rec.periodStart(per, this.clock);
-          end += 1200; this.play(end, true);
-          this.rec.periodEnd(per);
-          per++;
-        }
+        this.otPeriods(ot.skaters, ot.minutes, ot.suddenDeathUntilDecided ? K08.OT_PERIODS_MAX : 1, Math.max(K08.CLOCK, this.clock));
+        if (this.g[0] === this.g[1] && !ot.suddenDeathUntilDecided) this.shootout();
       } else {
-        this.rec.periodStart(4, this.clock);
-        this.overtime3();
-        this.rec.periodEnd(4);
-        if (this.g[0] === this.g[1]) this.shootout();
+        // Hauptrunde: eine Verlängerung (Standard 5 Minuten 3 gegen 3), danach Penaltyschießen; ohne Penaltyschießen weitere Abschnitte bis zum Tor
+        const ot = fmt.regularOvertime;
+        this.otPeriods(ot.skaters, ot.minutes, ot.shootout ? 1 : K08.OT_PERIODS_MAX, Math.max(K08.CLOCK, this.clock));
+        if (this.g[0] === this.g[1] && ot.shootout) this.shootout();
       }
+    }
+  }
+
+  /**
+   * Abschnitte der Verlängerung, bis ein Tor fällt oder `count` Abschnitte gespielt sind. Höchstens 3 Feldspieler: 3 gegen 3
+   * (`overtime3`), sonst volle Besetzung wie in der regulären Zeit (`play` mit Sudden Death); andere Besetzungen kennt die Engine nicht.
+   */
+  otPeriods(skaters: number, minutes: number, count: number, start: number) {
+    let end = start;
+    for (let per = 4; this.g[0] === this.g[1] && per < 4 + count; per++) {
+      this.rec.periodStart(per, this.clock);
+      if (skaters <= 3) this.overtime3(minutes);
+      else { end += minutes * 60; this.play(end, true); }
+      this.rec.periodEnd(per);
     }
   }
 
@@ -330,7 +343,7 @@ export class Game {
         const d = this.g[1 - i] - this.g[i];
         const ad = this.adv(i) + (this.pulled[i] ? 1 : 0) - (this.pulled[1 - i] ? 1 : 0);
         const pp = K08.PP_ADV * ad * (Math.abs(ad) === 2 ? K08.PP_2X : 1);
-        const home = i === 0 ? K08.HOME_K * (this.input.homeEdge ?? C.HOME) : 0;
+        const home = i === 0 ? K08.HOME_K * this.homeEdge() : 0;
         const Ti = this.T[i];
         // Moral, Aufholen, Leader, Motivator und Momentum wirken je Spieler über die Spielmoral (mood.ts), Müdigkeit über den Tank;
         // hier bleiben Überzahl, Heimvorteil und der Spielstand-Effekt (T-5)
@@ -635,9 +648,9 @@ export class Game {
     return [f1, f2, this.rng.pick(D)];
   }
 
-  overtime3() {
+  overtime3(minutes: number) {
     this.box = [[], []];
-    const end = this.clock + K08.OT_MIN * 60;
+    const end = this.clock + minutes * 60;
     let side: Side = this.rng.next() < 0.5 ? 0 : 1;
     while (this.clock < end) {
       const a = side, b = (1 - side) as Side, A = this.T[a], B = this.T[b];

@@ -31,7 +31,7 @@ function traitBonus(p: SK, sc: string, T: TK, game: Game, side: Side): number {
   }
   if (t.has('heimstark') && side === 0) b += K08.TB_HEIM;
   // P-12 Diva im Rampenlicht: zu Hause vor überdurchschnittlicher Kulisse (Heimvorteil über dem Standard)
-  if (t.has('diva') && p12On() && side === 0 && (game.input.homeEdge ?? C.HOME) > C.HOME) b += K08.TB_DIVA;
+  if (t.has('diva') && p12On() && side === 0 && game.homeEdge() > C.HOME) b += K08.TB_DIVA;
   // P-12 Freigeist: kreativ in Kreisen, Querpass und Pass in den Slot – in den übrigen Szenen etwas unberechenbar
   if (t.has('freigeist') && p12On()) b += sc === 'kreisen' || sc === 'quer' || sc === 'slotpass' ? K08.TB_FREI : -K08.TB_FREI_RISK;
   return b;

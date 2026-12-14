@@ -14,7 +14,10 @@ export const C = {
   AUTO_PULL_GA_LATE: 6,
   AUTO_PULL_LATE_UNTIL: 50,
 
-  /** Heimvorteil, wenn keine Zuschauer übergeben werden (Engine-Standard; Grundlage von `SEASON.HOME_EDGE`) */
+  /**
+   * Heimvorteil einer normalen Kulisse (Einheit der Zuschauerformel): Rückfall, wenn das Spiel keinen Heimvorteil übergeben bekommt;
+   * Bezug für den Zug „Diva“ und Grundlage von `TEST.HOME_EDGE`. Die Wirkung im Spiel regelt allein `K08.HOME_K` (T-12 B17)
+   */
   HOME: 0.04,
   /** Heimvorteil aus den Zuschauern (M12a): Grundwert + Menge (Auslastung 0–1) + Art (Stimmung 0–1) */
   HOME_BASE: 0.010,

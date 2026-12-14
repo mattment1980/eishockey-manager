@@ -151,7 +151,10 @@ export const K08 = {
    */
   /** 0,03 / 0,015 / 0,02 → 0,05 / 0,015 / 0,04 (P-22 Test Lauf 2/2c/3c, T-6 Matthias 12.12.2026): Liga 1 Ein-Tor-Spiele 37,3 %, 3+ Tore 41,0 % (DEL 39,6 / 37,9) */
   TRAIL_OFF: 0.05, TRAIL_DEF: 0.015, LEAD_RELAX: 0.04, LEAD_RELAX_FROM: 3,
-  /** Heimvorteil: Faktor auf den Heimvorteil aus Halle und Stimmung */
+  /**
+   * Heimvorteil: einziger Umrechner vom Heimvorteil aus Halle und Stimmung (`homeEdge`, Zuschauerformel 0–≈0,05; Rückfall `C.HOME`)
+   * in den Zuschlag des Heimteams im Duell. Ein Regler für die Stärke des Heimvorteils im Spiel. Spanne 0–1,2 (T-12 B17)
+   */
   HOME_K: 0.6,
   /** Chemie */
   /** CHEM_K 0,08 → 0,045 (P-22 Test Lauf 2/2c/3c, T-6 Matthias 12.12.2026): Chemie top lag mit 0,31–0,35 Punkten über dem Budget 0,24 */
@@ -221,7 +224,9 @@ export const K08 = {
   PULL1: 100, PULL2: 180,
   /** Tor ins leere Tor nach gelungenem Aufbau / nach Konter */
   EN_BO: 0.12, EN_CNT: 0.65,
-  OT_MIN: 5, T_OT: 12, OT_TOP: 0.6, OT_CLUTCH: 1.0, OT_BIG: 6, OT_WIN: 2.5,
+  /** Höchstzahl der Abschnitte einer Verlängerung „bis entschieden“ (Playoffs: 12 Drittel nach der regulären Zeit); Dauer und Besetzung stehen im Ligaformat (T-12 B7) */
+  OT_PERIODS_MAX: 12,
+  T_OT: 12, OT_TOP: 0.6, OT_CLUTCH: 1.0, OT_BIG: 6, OT_WIN: 2.5,
   SO_BASE: 0.33, K_SO: 0.3,
 
   // ---------------------------------------------------------------- Spielertypen (Weltgenerator)
