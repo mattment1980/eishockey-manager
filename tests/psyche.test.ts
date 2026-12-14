@@ -290,12 +290,12 @@ describe('Grundeigenschaften (P-12)', () => {
     const all = cabinPairs(w, club.id).filter((p) => sq.some((q) => q.id === p.a.id) && sq.some((q) => q.id === p.b.id));
     const set = (vals: Record<string, number>) => all.map((p) => ({ ...p, value: vals[[p.a.id, p.b.id].sort().join('|')] ?? 0 }));
     const k = (u: { id: string }, v: { id: string }) => [u.id, v.id].sort().join('|');
-    const base: Record<string, number> = { [k(A, B)]: -50, [k(A, a1)]: 50, [k(A, a2)]: 45, [k(B, b1)]: 50, [k(B, b2)]: 60, [k(x, A)]: 40, [k(x, B)]: 30 };
+    const base: Record<string, number> = { [k(A, B)]: -50, [k(A, a1)]: 50, [k(A, a2)]: 45, [k(B, b1)]: 50, [k(B, b2)]: 60, [k(x, A)]: 40, [k(x, B)]: 30, [k(y, A)]: 5, [k(y, B)]: -30 };
     const camps = cabinCamps(w, club.id, set(base))!;
     expect(camps).not.toBeNull();
     expect(new Set([camps[0].leader, camps[1].leader])).toEqual(new Set([A.id, B.id]));
     expect([...camps[0].members, ...camps[1].members]).not.toContain(x.id); // mag A nur um 10 lieber
-    expect([...camps[0].members, ...camps[1].members]).not.toContain(y.id);
+    expect([...camps[0].members, ...camps[1].members]).not.toContain(y.id); // mag A zu wenig (unter CAMP_FOLLOW)
     // ohne Abneigung kein Lager; mit nur einem Anhänger auf einer Seite auch nicht
     expect(cabinCamps(w, club.id, set({ ...base, [k(A, B)]: -10 }))).toBeNull();
     expect(cabinCamps(w, club.id, set({ ...base, [k(B, b2)]: 10 }))).toBeNull();

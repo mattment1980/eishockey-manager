@@ -86,11 +86,12 @@ export const CABIN = {
   /** Integrationsfigur: Spieler mit mindestens HUB_FRIENDS Beziehungen ab REL.FRIEND; alle seine Paare zählen HUB_W-fach. Spanne HUB_FRIENDS 3–10, HUB_W 1–3 */
   HUB_FRIENDS: 6, HUB_W: 1.5,
   /**
-   * Lager (O-54, Matthias 14.12.2026): zwei Wortführer mit Beziehung höchstens REL.DISLIKE; Anhänger ist, wer mit einem befreundet ist
-   * (ab REL.FRIEND) und ihn um mindestens CAMP_GAP lieber mag als den anderen. Jede Seite mindestens CAMP_MIN Spieler mit Wortführer.
-   * Spanne CAMP_MIN 3–6 · CAMP_GAP 10–60
+   * Lager (O-54, Matthias 14.12.2026): zwei Wortführer mit Beziehung höchstens REL.DISLIKE; Anhänger ist, wer zum Wortführer mindestens
+   * CAMP_FOLLOW hat und ihn um mindestens CAMP_GAP lieber mag als den anderen (keine Freundschaft nötig – Abneigung trifft meist Einzelgänger).
+   * Jede Seite mindestens CAMP_MIN Spieler mit Wortführer. Diagnose 14.12.: 10/20 → Lager in etwa 4 von 28 Vereins-Saisons.
+   * Spanne CAMP_MIN 3–6 · CAMP_FOLLOW 0–30 · CAMP_GAP 10–40
    */
-  CAMP_MIN: 3, CAMP_GAP: 30,
+  CAMP_MIN: 3, CAMP_FOLLOW: 10, CAMP_GAP: 20,
 };
 
 

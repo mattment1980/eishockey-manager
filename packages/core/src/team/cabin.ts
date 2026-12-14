@@ -52,7 +52,7 @@ export interface Camp { members: string[]; leader: string }
 
 /**
  * Lager im Kader (O-54): zwei Wortführer, die sich nicht ausstehen können (Beziehung höchstens REL.DISLIKE), jeder mit Anhängern –
- * befreundet mit ihm (ab REL.FRIEND) und ihm um mindestens CABIN.CAMP_GAP näher als dem anderen. Jede Seite mindestens CABIN.CAMP_MIN
+ * zu ihm mindestens CABIN.CAMP_FOLLOW und ihm um mindestens CABIN.CAMP_GAP näher als dem anderen. Jede Seite mindestens CABIN.CAMP_MIN
  * Spieler mit Wortführer. Bei mehreren möglichen Paaren gilt das mit den meisten Beteiligten (dann die tiefere Abneigung); größeres Lager zuerst.
  */
 export function cabinCamps(world: World, clubId: string, pairs = cabinPairs(world, clubId)): [Camp, Camp] | null {
@@ -61,7 +61,7 @@ export function cabinCamps(world: World, clubId: string, pairs = cabinPairs(worl
   const key = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
   for (const { a, b, value } of pairs) { players.add(a.id); players.add(b.id); rel.set(key(a.id, b.id), value); }
   const r = (a: string, b: string) => rel.get(key(a, b)) ?? 0;
-  const followers = (lead: string, other: string) => [...players].filter((q) => q !== lead && q !== other && r(q, lead) >= REL.FRIEND && r(q, lead) - r(q, other) >= CABIN.CAMP_GAP);
+  const followers = (lead: string, other: string) => [...players].filter((q) => q !== lead && q !== other && r(q, lead) >= CABIN.CAMP_FOLLOW && r(q, lead) - r(q, other) >= CABIN.CAMP_GAP);
   let best: { a: string[]; b: string[]; la: string; lb: string; v: number } | null = null;
   for (const { a, b, value } of pairs) {
     if (value > REL.DISLIKE) continue;
