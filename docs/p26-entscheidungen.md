@@ -15,6 +15,8 @@ Kennzeichnung: **[M]** = Matthias hat entschieden · **[C]** = Claude hat entsch
 | E3 | 1 | B4 `AST_VIS` | [C] | Schalter bleibt stehen, nur `AST_FILL` entfällt |
 | E4 | 1 | B9 Tank nie unter 0 | [C] | eine Regel `tankOf` in `team.ts`; der Durchschnitt für den Kommentar in `mood.ts` bleibt unverändert |
 | E5 | 1 | B7 Verlängerung aus dem Ligaformat | [C] | 3 gegen 3 oder volle Besetzung; ohne Penaltyschießen weitere Abschnitte bis zum Tor |
+| E6 | 1 | B10 Stempel der Würfeltabelle | [C] | alle Spiele des 1. Spieltags aller Ligen, je als Hauptrunden- und Playoffspiel, statt nur einem Einzelspiel |
+| E7 | 1 | B11 Doku-Lücken | [C] | nur die neu sichtbaren Tabellen nachgezogen (Spanne und `parameter.md`); die 98 älteren Lücken bleiben in der Inventur |
 
 ## Einzelheiten
 
@@ -43,6 +45,14 @@ Variante (b): `Game.homeEdge()` ist der eine Ort für den Heimvorteil der Partie
 - **Complication:** Die Engine kennt nur 3 gegen 3 (`overtime3`) und volle Besetzung (`play`). Das Format erlaubt aber jede Zahl und auch „kein Penaltyschießen“.
 - **Solution / Recommendation:** `otPeriods(Spieler, Minuten, Anzahl)`: Bei höchstens 3 Spielern 3 gegen 3, sonst volle Besetzung mit Sudden Death. Ohne Penaltyschießen folgen weitere Abschnitte bis zum Tor, sonst gäbe es Spiele ohne Sieger. Playoffs ohne „bis entschieden“: ein Drittel, dann Penaltyschießen. Höchstzahl der Abschnitte ist benannt: `K08.OT_PERIODS_MAX` 12 (vorher die feste 16 als Drittel 4–15).
 - **Folge:** Alle Ligen nutzen heute dasselbe Format (5 Minuten 3 gegen 3, Penaltyschießen; Playoffs 20 Minuten 5 gegen 5 bis entschieden), deshalb bleibt alles bitgleich. 4 gegen 4 gibt es in der Engine nicht: Das würde unter „volle Besetzung“ laufen. Das ist genannt, aber nicht gebaut.
+
+### E6 B10: Stempel aus dem Spielverhalten [C]
+- **Situation:** Entschieden war (b): Der Stempel kommt aus dem Einzelspiel-Fingerabdruck von `check:full`.
+- **Complication:** Ein einzelnes Hauptrundenspiel geht nie in die Playoff-Verlängerung und trifft nur wenige Züge und Taktiken. Eine Änderung genau dort bliebe unbemerkt.
+- **Recommendation:** Gleiches Prinzip, aber breiter: Prüfsumme über alle Spiele des 1. Spieltags aller Ligen der Kennzahlen-Welt, je als Hauptrunden- und als Playoffspiel. Das dauert etwa 2 s. Geprüft: Mit `THR` 0,71 ändert er sich, nach den reinen Umbauten nicht. Der Stempel in `calibration.json` ist einmal auf den neuen Wert gesetzt (gleiche Engine wie bei der Eichung, Fingerabdruck unverändert).
+
+### E7 B11: Umfang der Doku-Lücken [C]
+Die Inventur zählt jetzt 1.708 Stellschrauben (+31 Tabellen, +7 Schalter). Nachgezogen habe ich die neu sichtbaren Tabellen: Spanne im Kommentar (17 Tabellen) und ein Abschnitt in `parameter.md`. Danach ist die Zahl ohne Doku von 118 auf 98 gesunken (vor B11 waren es 100). Die übrigen 98 älteren Lücken stehen in `docs/stellschrauben-inventur.md`. Sie haben mit T-12 nichts zu tun und gehören eher in die Pflege.
 
 ## Hinweise für später (nicht gebaut)
 - `K08.AST_VIS` (Schalter, immer an) als Rest des Prototyps abbauen (E3).
