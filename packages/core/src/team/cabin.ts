@@ -107,3 +107,13 @@ export function troublemakers(world: World, clubId: string, pairs = cabinPairs(w
   return [...n].filter(([id, k]) => k >= TROUBLE.ENEMIES && (byId.get(id)!.bond?.value ?? 100) < TROUBLE.BOND_BELOW)
     .map(([id, k]) => ({ p: byId.get(id)!, enemies: k })).sort((x, y) => y.enemies - x.enemies);
 }
+
+/** P-12 12c: Beziehungen eines Spielers im Kader, wie der Trainer sie sieht – gute und gespannte (stärkste zuerst) */
+export function relationsSeen(world: World, clubId: string, p: Player, pairs = cabinPairs(world, clubId)): { friends: Player[]; tensions: Player[] } {
+  const mine = pairs.filter((x) => (x.a.id === p.id || x.b.id === p.id) && seesRelation(world, clubId, x.a, x.b))
+    .map((x) => ({ other: x.a.id === p.id ? x.b : x.a, value: x.value }));
+  return {
+    friends: mine.filter((x) => x.value >= REL.FRIEND).sort((a, b) => b.value - a.value).map((x) => x.other),
+    tensions: mine.filter((x) => x.value <= REL.DISLIKE).sort((a, b) => a.value - b.value).map((x) => x.other),
+  };
+}

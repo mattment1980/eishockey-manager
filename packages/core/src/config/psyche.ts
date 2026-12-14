@@ -47,3 +47,7 @@ export const PSYCHE_SHIFT = {
   YOUNG_UNTIL: 23,
 };
 
+
+/** P-12 12c Anzeige der Grundeigenschaften (R9, keine Zahlen): Skala 0–200 in 5 Felder; Breite der Spanne je Charakterstufe (Index = Stufe 1–5,
+ * 0 = nicht sichtbar); bei Stufe 2 nur die SHOW_FEW auffälligsten; Formbarkeit als Wort ab Stufe MALLEABLE_FROM (gefestigt bis MALLEABLE[0], formbar ab MALLEABLE[1]). */
+export const PSYCHE_VIEW = { FIELDS: 5, WIDTH: [0, 0, 3, 2, 1, 1], SHOW_FEW: 3, MALLEABLE_FROM: 5, MALLEABLE: [80, 120] as [number, number] };

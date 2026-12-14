@@ -54,3 +54,30 @@
 .attr b.hi, .attr b.mid, .attr b.lo, .attr b.bad { background: none; }
 .attr-group { margin-bottom: 6px; }
 .sheet .btn.block { margin-top: 10px; }
+
+/* P-12 12c Charakterprofil: Reiter, Grundeigenschaften als 5 Felder mit Spanne, Züge als Symbol-Kacheln im TV-Look */
+.ph-tabs { margin: 10px 0 4px; }
+.cp { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-top: 8px; }
+.cp-block { background: var(--panel); border: 1px solid var(--line); border-top: 2px solid var(--ice); padding: 10px 14px 12px; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%); }
+.cp-block h4 { margin: 0 0 8px; font-size: 0.85rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.cp-psy-list { display: flex; flex-direction: column; gap: 6px; }
+.cp-psy { display: grid; grid-template-columns: 9.5em 1fr 8.5em; align-items: center; gap: 10px; font-size: 0.85rem; cursor: help; }
+.cp-psy-name { color: #c6d2e8; }
+.cp-psy-word { text-align: right; font-family: var(--cond); font-weight: 700; color: var(--text); }
+.cp-fields { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
+.cp-fields i { height: 10px; background: #1b2740; clip-path: polygon(3px 0, 100% 0, calc(100% - 3px) 100%, 0 100%); }
+.cp-fields i.on { background: var(--ice); }
+.cp-fields i.on.range { background: color-mix(in srgb, var(--ice) 45%, #1b2740); }
+.cp-traits { display: flex; flex-wrap: wrap; gap: 10px; }
+.cp-trait { --tone: var(--ice); display: flex; flex-direction: column; align-items: center; gap: 4px; width: 78px; cursor: help; text-align: center; }
+.cp-trait.pos { --tone: var(--good); } .cp-trait.neg { --tone: var(--goal); } .cp-trait.mix { --tone: var(--warn); } .cp-trait.unknown { --tone: var(--muted); }
+.cp-trait-icon { width: 58px; height: 58px; display: grid; place-items: center; background: linear-gradient(160deg, #13203a, #0b1324); border: 2px solid var(--tone);
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  font-family: var(--cond); font-weight: 800; font-size: 1.3rem; letter-spacing: 0.04em; color: var(--tone); text-transform: uppercase; box-shadow: inset 0 0 14px color-mix(in srgb, var(--tone) 25%, transparent); }
+.cp-trait-icon img { width: 100%; height: 100%; object-fit: contain; }
+.cp-trait-name { font-size: 0.72rem; line-height: 1.15; color: #c6d2e8; }
+.cp-trait.small { width: auto; }
+.cp-trait.small .cp-trait-icon { width: 30px; height: 30px; font-size: 0.75rem; border-width: 1px; clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px); }
+.cp-facts { display: grid; gap: 4px; margin: 0 0 8px; }
+.cp-facts > div { display: flex; justify-content: space-between; font-size: 0.85rem; }
+.cp-facts dt { color: var(--muted); } .cp-facts dd { margin: 0; font-weight: 600; }

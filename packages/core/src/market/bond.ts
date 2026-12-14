@@ -69,3 +69,6 @@ export function updateBonds(world: World, games: { fixture: Fixture; result: Mat
 export function wantsOut(p: Player, clubId: string): boolean {
   return !!p.bond && p.bond.clubId === clubId && p.bond.value < BOND.WISH;
 }
+
+/** Bindung als Wort (P-12 12c, keine Zahlen) */
+export const BOND_LABEL = (v: number) => (v >= 75 ? 'fest verwurzelt' : v >= 55 ? 'verbunden' : v >= 35 ? 'neutral' : v >= BOND.WISH ? 'distanziert' : 'will weg');

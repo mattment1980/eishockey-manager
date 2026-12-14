@@ -168,3 +168,16 @@ export const NATION_LABEL: Record<string, string> = {
 export const euro = (v: number) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(v);
 export const mmss = (sec: number) => { const s = Math.max(0, Math.round(sec)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 export const pct = (x: number) => `${Math.round(x * 100)} %`;
+
+/** P-12 12c: Grundeigenschaften im Charakterprofil – Name, kurze Erklärung, Worte für niedrig und hoch (keine Zahlen) */
+export const PSYCHE_LABEL: Record<string, { name: string; text: string; low: string; high: string }> = {
+  professionalism: { name: 'Professionalität', text: 'Wie ernst er seinen Beruf nimmt: Training, Ernährung, Pünktlichkeit, Lebenswandel.', low: 'locker', high: 'akribisch' },
+  adaptability: { name: 'Anpassung', text: 'Wie leicht er sich auf Neues einstellt: neuer Verein, neue Rolle, neues Land, neue Taktik.', low: 'braucht Zeit', high: 'passt sich schnell an' },
+  sociability: { name: 'Geselligkeit', text: 'Wie sehr er die Gruppe sucht – Kabinenfeste, Freundschaften, gemeinsame Abende.', low: 'Einzelgänger', high: 'Stimmungsmacher' },
+  agreeableness: { name: 'Verträglichkeit', text: 'Wie gut er mit anderen auskommt und Konflikte vermeidet.', low: 'streitbar', high: 'harmoniebedürftig' },
+  composure: { name: 'Nervenstärke', text: 'Wie gut er mit Druck, Kritik und schwierigen Phasen umgeht.', low: 'nervös', high: 'eiskalt' },
+  ambition: { name: 'Ehrgeiz', text: 'Wie sehr er nach mehr strebt – Eiszeit, Titel, größere Vereine.', low: 'genügsam', high: 'hungrig' },
+  ego: { name: 'Ego', text: 'Wie sehr er sich selbst in den Mittelpunkt stellt – Rolle, Geld, Anerkennung.', low: 'bescheiden', high: 'selbstverliebt' },
+  dominance: { name: 'Führungswille', text: 'Ob er vorangeht, Ansagen macht und Verantwortung sucht.', low: 'folgt lieber', high: 'will führen' },
+  selfControl: { name: 'Selbstbeherrschung', text: 'Wie gut er seine Emotionen im Griff hat – auf dem Eis und daneben.', low: 'hitzköpfig', high: 'kontrolliert' },
+};

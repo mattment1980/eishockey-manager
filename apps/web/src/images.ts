@@ -90,6 +90,9 @@ const IMAGES = new Map<string, SceneImage>(
   }),
 );
 
+/** P-12 12c: Symbol eines Charakterzugs (Paket 40, `icons/zug-<id>`), fehlt es → Monogramm-Kachel */
+export const traitIcon = (id: string): SceneImage | undefined => IMAGES.get(`icons/zug-${id}`);
+
 /** Bild zu einem Schlüssel oder `undefined` (dann Platzhalter) */
 export const sceneImage = (key: string | null | undefined): SceneImage | undefined => (key ? IMAGES.get(key) : undefined);
 

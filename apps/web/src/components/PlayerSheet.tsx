@@ -19,6 +19,9 @@ import { CareerStats } from './CareerStats.tsx';
 import { PlayerGrades } from './Grade.tsx';
 import { fmt1 } from '../format.ts';
 import { ConditionIcons } from './Badges.tsx';
+import { CharacterProfile } from './CharacterProfile.tsx';
+import { useState } from 'react';
+import { p12On } from '@ehm/core';
 
 const CAT_WIDTH: Record<string, number> = { 'sehr schwach': 25, schwach: 42, solide: 58, stark: 74, 'sehr stark': 90 };
 export const moodLabel = (m: number) => (m >= 75 ? 'euphorisch' : m >= 62 ? 'gut' : m >= 48 ? 'okay' : m >= 35 ? 'gereizt' : 'unzufrieden');
@@ -89,6 +92,8 @@ export function PlayerSheet({ player, date, onClose, view, clubName, children, w
   const { clubById, world: storeWorld, club } = useStore();
   const team = p.contract ? clubById.get(p.contract.clubId) : undefined;
   const cond = p.condition;
+  const [tab, setTab] = useState<'profil' | 'charakter'>('profil');
+  const p12 = p12On();
 
   return (
     <Sheet onClose={onClose} label={`${p.firstName} ${p.lastName}`} wide>
@@ -121,6 +126,13 @@ export function PlayerSheet({ player, date, onClose, view, clubName, children, w
         )}
       </div>
 
+      {p12 && (
+        <div className="tabs ph-tabs">
+          <button className={tab === 'profil' ? 'on' : ''} onClick={() => setTab('profil')}>Profil</button>
+          <button className={tab === 'charakter' ? 'on' : ''} onClick={() => setTab('charakter')}>Charakterprofil</button>
+        </div>
+      )}
+      {p12 && tab === 'charakter' ? <CharacterProfile player={p} traitsVisible={view?.traitsVisible} /> : <>
       {view && view.level < 4 && (
         <div className="scout-note">
           <KnowledgeDots level={view.level} />
@@ -158,7 +170,7 @@ export function PlayerSheet({ player, date, onClose, view, clubName, children, w
 
       <PlayerGrades player={p} />
 
-      {(traits.length > 0 || hiddenTraits > 0) && (
+      {!p12 && (traits.length > 0 || hiddenTraits > 0) && (
         <div className="traits">
           {traits.map((t) => (
             <span key={t.id} className={`trait ${TRAIT_LABEL[t.id].tone}`} data-tip={TRAIT_LABEL[t.id].text}>{TRAIT_LABEL[t.id].name}</span>
@@ -166,7 +178,7 @@ export function PlayerSheet({ player, date, onClose, view, clubName, children, w
           {hiddenTraits > 0 && <span className="trait unknown" data-tip="Weitere Charakterzüge – mehr Scouting nötig">+ {hiddenTraits} unbekannt</span>}
         </div>
       )}
-      {traits.length > 0 && (
+      {!p12 && traits.length > 0 && (
         <ul className="plain small muted">
           {traits.map((t) => <li key={t.id}><b>{TRAIT_LABEL[t.id].name}:</b> {TRAIT_LABEL[t.id].text}</li>)}
         </ul>
@@ -221,6 +233,7 @@ export function PlayerSheet({ player, date, onClose, view, clubName, children, w
           {p.nextContract && <div className="row-between small"><span>Vorvertrag</span><b>ab {p.nextContract.fromSeason ?? ''}</b></div>}
         </div>
       )}
+      </>}
     </Sheet>
   );
 }
