@@ -104,7 +104,9 @@ export function updateRelations(world: World, games: { fixture: Fixture; result:
       const lost = result.score[side] < result.score[1 - side];
       const oppId = side === 0 ? fixture.away : fixture.home;
       const gap = (strength?.get(clubId) ?? 0) - (strength?.get(oppId) ?? 0);
-      const lossW = lost ? REL.LOSS * (losingStreak(world, clubId) >= REL.LOSS_STREAK ? REL.LOSS_STREAK_X : 1) * 2 ** (gap / REL.LOSS_DOUBLE) : 0;
+      const streak = lost ? losingStreak(world, clubId) : 0;
+      const wear = 1 + REL.LOSS_STREAK_STEP * Math.max(0, streak - REL.LOSS_STREAK + 1);
+      const lossW = lost ? REL.LOSS * wear * 2 ** (gap / REL.LOSS_DOUBLE) : 0;
       const touchy = new Map(lost ? roster.map((p) => [p.id, touchiness(p.psyche)] as const) : []);
       const outcome = (a: string, b: string) => (won ? REL.WIN : lost ? -lossW * (1 + (touchy.get(a) ?? 0) + (touchy.get(b) ?? 0)) : 0);
       const unitPairs = new Set<string>();

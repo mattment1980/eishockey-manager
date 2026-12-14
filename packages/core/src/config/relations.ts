@@ -35,12 +35,12 @@ export const REL = {
   /**
    * K-1 Reibung nach Niederlage (Matthias 14.12.2026): je Paar im Spielberichtsbogen − LOSS × (1 + Reizbarkeit beider), Reihenpartner × UNIT.
    * Reizbarkeit je Person = Σ |Gewicht| × Abweichung von der Mitte (negatives Gewicht: nur der Teil unter der Mitte, positives: nur darüber);
-   * ab LOSS_STREAK Niederlagen in Folge × LOSS_STREAK_X. Gegen die Erwartung (K-1b): × 2^((eigene − gegnerische Mannschaftsstärke) / LOSS_DOUBLE) –
+   * ab der LOSS_STREAK. Niederlage in Folge × (1 + LOSS_STREAK_STEP × (Serie − LOSS_STREAK + 1)), wächst ohne Deckel (K-1e: eine Serie zermürbt). Gegen die Erwartung (K-1b): × 2^((eigene − gegnerische Mannschaftsstärke) / LOSS_DOUBLE) –
    * Pleite des Favoriten reibt mehr, des Außenseiters weniger (Abstand 40 bei Doppel 25 → × 3 bzw. × 0,33).
-   * Spannen LOSS 0,2–1,5 · Gewichte 0–3 · LOSS_STREAK 2–5 · LOSS_STREAK_X 1–3 · LOSS_DOUBLE 10–50
+   * Spannen LOSS 0,2–1,5 · Gewichte 0–3 · LOSS_STREAK 2–5 · LOSS_STREAK_STEP 0,1–0,6 · LOSS_DOUBLE 10–50
    */
   LOSS: 0.4, LOSS_TOUCHY: { composure: -1.5, agreeableness: -1.5, selfControl: -1, ego: 1 } as Partial<Record<PsycheKey, number>>,
-  LOSS_STREAK: 3, LOSS_STREAK_X: 2, LOSS_DOUBLE: 25,
+  LOSS_STREAK: 3, LOSS_STREAK_STEP: 0.3, LOSS_DOUBLE: 25,
   /** je Spiel: Mentor ↔ junger Spieler bis YOUNG_UNTIL (0–1); Seele der Mannschaft ↔ jeder im Kader (0–0,5) */
   MENTOR: 0.3, YOUNG_UNTIL: 23, SOUL: 0.15,
   /** je Spiel und Intrigant: INTRIG_PAIRS zufällige Paare anderer im Kader verlieren INTRIG (0–4); seine Mitspieler auf dem Eis verlieren INTRIG_COACH zum Cheftrainer (0–1) */
