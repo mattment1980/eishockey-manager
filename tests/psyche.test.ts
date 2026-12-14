@@ -1,7 +1,7 @@
 /** P-12 Charakter: Grundeigenschaften (Schema a2, Erzeugung a3) */
 import { describe, expect, it } from 'vitest';
 import { PSYCHE_KEYS } from '@ehm/schema';
-import { CONFIG, archiveSeason, HOOKS, COMMANDS, cabinPairs, applyEffects, psychFit, planAiTermine, psychAdvice, mondayOf, teamFundLeft, staffSalary, eventCtx, isHuman, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore } from '@ehm/core';
+import { CONFIG, archiveSeason, HOOKS, COMMANDS, cabinPairs, applyEffects, psychFit, planAiTermine, psychAdvice, mondayOf, teamFundLeft, staffSalary, aiCoachChanges, coachSkill, compOf, eventCtx, isHuman, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore } from '@ehm/core';
 import type { TeamInput } from '@ehm/core';
 import { LAB } from '@ehm/data';
 import { aiSeason, startWorld } from './fixtures.ts';
@@ -357,6 +357,33 @@ describe('Grundeigenschaften (P-12)', () => {
     expect(withPsy(1)).toBeGreaterThan(withPsy(3));
     // Spitzenmann im Verhältnis teurer als bei anderen Rollen (Basis jeweils 50.000 bzw. Rolle)
     expect(staffSalary('psychologist', 130) / staffSalary('psychologist', 70)).toBeGreaterThan(staffSalary('doctor', 130) / staffSalary('doctor', 70));
+  });
+
+  it('Trainerwechsel der KI (b7-3c): in der Krise mit Nachfolger derselben Klasse, sonst nicht', () => {
+    if (!CONFIG.P12.ON) return;
+    const w0 = startWorld(2026, { singleLeague: true });
+    const club = w0.clubs.find((c) => c.controller.type === 'ai' && c.matchplan)!;
+    const comp = compOf(w0, club.id)!;
+    const mine = comp.fixtures.filter((f) => f.stage === 'regular' && (f.home === club.id || f.away === club.id)).sort((a, b) => a.date.localeCompare(b.date));
+    const lost = new Set(mine.slice(0, 12).map((f) => f.id));
+    const res = (f: (typeof mine)[number]) => ({ score: (f.home === club.id ? [1, 4] : [4, 1]) as [number, number], decidedIn: 'REG' as const, shots: [20, 30] as [number, number] });
+    let date = mine[12].date; while (mondayOf(date) !== date) date = new Date(Date.parse(date) - 86400000).toISOString().slice(0, 10);
+    const old = w0.staff.find((s) => s.role === 'headCoach' && s.contract?.clubId === club.id)!;
+    const twin = { ...old, id: 'coach-twin', lastName: 'Nachfolger', contract: null };
+    const base = {
+      ...w0, date,
+      competitions: w0.competitions.map((c) => (c === comp ? { ...c, fixtures: c.fixtures.map((f) => (lost.has(f.id) ? { ...f, result: res(f) } : f)) } : c)),
+      clubs: w0.clubs.map((c) => (c.id === club.id ? { ...c, boardConfidence: 5, finances: { ...c.finances, balance: 5_000_000 } } : c)),
+    };
+    const coachOf = (w: typeof w0) => w.staff.find((s) => s.role === 'headCoach' && s.contract?.clubId === club.id)!;
+    const changed = aiCoachChanges({ ...base, staff: [...w0.staff.filter((s) => !(s.role === 'headCoach' && !s.contract)), twin] }, date);
+    expect(coachOf(changed).id).toBe('coach-twin');
+    expect(changed.clubs.find((c) => c.id === club.id)!.events.coaching.changes.length).toBe(1);
+    // nur ein viel schwächerer Kandidat auf dem Markt: Trainer bleibt
+    const weak = { ...twin, ratings: { ...twin.ratings, tactics: 20, motivation: 20, discipline: 20, development: 20 } };
+    expect(coachSkill(weak)).toBeLessThan(coachSkill(old) - CONFIG.COACH_FIRE.BELOW);
+    const kept = aiCoachChanges({ ...base, staff: [...w0.staff.filter((s) => !(s.role === 'headCoach' && !s.contract)), weak] }, date);
+    expect(coachOf(kept).id).toBe(old.id);
   });
 });
 

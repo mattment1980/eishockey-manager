@@ -5,7 +5,7 @@ import { tripOf } from '../business/index.ts';
 import { finishBuilds, expireTempUps } from '../academy/index.ts';
 import { finishVenueBuilds } from '../arena/index.ts';
 import { siteDay } from '../arena/index.ts';
-import { agentDay } from '../club/index.ts';
+import { agentDay, aiCoachChanges } from '../club/index.ts';
 import { calmOf, outsidePressures } from '../team/index.ts';
 import { fireTrigger, gameTriggers } from './lageEvents.ts';
 import { playYouthRounds, finishYouthSeason } from '../academy/index.ts';
@@ -289,6 +289,8 @@ export function prepareDay(world: World): World {
   w = developMonths(w, w.date, date);
   // Woche: KI plant Termine, Training (einmal je Woche, am ersten Tag der Woche)
   w = planAiTermine(w, date);
+  // P-12 b7: KI-Vorstände prüfen montags ihren Cheftrainer
+  if (p12On() && mondayOf(date) === date) w = aiCoachChanges(w, date);
   w = runTraining(w, date);
   // Genesene zurück
   w = healInjuries(w, date);

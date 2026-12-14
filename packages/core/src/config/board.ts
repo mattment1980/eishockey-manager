@@ -1,3 +1,4 @@
+import type { ClubProfile } from '@ehm/schema';
 /**
  * Stellschrauben: Vorstand (Saisonbilanz, Vorstandssitzung).
  * Genutzt in: board.ts, boardMeeting.ts.
@@ -23,4 +24,18 @@ export const BOARD = {
    * DEEP: Konto tiefer im Minus als dieser Anteil am Umsatz → Note höchstens GRADE_CAP_RESTRUCTURE. Spannen GREAT 0,01–0,05, OK −0,01 – −0,05
    */
   FINANCE: { GREAT: 0.02, KEPT: 0, OK: -0.03, POOR: -0.08, DEEP: 0.15 },
+};
+
+/**
+ * P-12 b7 Trainerwechsel der KI (Matthias 14.12.2026): nur in der Hauptrunde, frühestens nach MIN_GAMES Spielen, nicht in den letzten
+ * LAST_WEEKS Wochen. Auslöser: Vorstandsvertrauen unter TRUST (Geduld nach Vereinstyp) und mindestens LOSS_STREAK Niederlagen in Folge und
+ * (Ruhe unter CALM oder Platz mindestens PLACE_BEHIND hinter dem Saisonziel). Nicht ab Eskalationsstufe MAX_STAGE + 1, frühestens GAP_WEEKS
+ * nach dem letzten Wechsel. Nachfolger aus dem Markt in derselben Klasse: Können (Schnitt Taktik, Motivation, Disziplin, Entwicklung,
+ * Anzeige 1–20) zwischen alt − BELOW und alt + ABOVE; sonst bleibt der Trainer.
+ */
+export const COACH_FIRE = {
+  MIN_GAMES: 10, LAST_WEEKS: 4,
+  TRUST: { patron: 40, tradition: 30, promoted: 30, corporate: 25, development: 20 } as Record<ClubProfile, number>,
+  LOSS_STREAK: 3, CALM: -30, PLACE_BEHIND: 3, MAX_STAGE: 1, GAP_WEEKS: 20,
+  BELOW: 2, ABOVE: 1,
 };
