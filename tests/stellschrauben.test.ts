@@ -35,3 +35,26 @@ describe('Stellschrauben-Katalog', () => {
     }
   });
 });
+
+// T-12 B13: Ein Tippfehler bei Teilern und Zeitwerten bringt das Spiel zum Absturz (Teilen durch 0) oder Stillstand (Uhr steht);
+// Positionsfaktoren über 1 belohnen die fremde Position. Diese Grenzen gelten für jeden Wert, nicht nur für den heutigen.
+describe('Grenzen der Engine-Stellschrauben (T-12 B13)', () => {
+  const num = (path: string) => LAB.readParam(path) as number;
+  const keysOf = (path: string) => Object.keys(LAB.readParam(path) as Record<string, number>).map((k) => `${path}.${k}`);
+  // Teiler in der Engine und Zeiten, um die die Uhr weiterläuft
+  const positive = [
+    'K08.QUIET', 'K08.CLOCK', 'K08.TSCALE', 'K08.T_OT', 'K08.SHIFT_F', 'K08.SHIFT_D', 'K08.SHIFT_PP', 'K08.SHIFT_JITTER_MIN',
+    'K08.FAM_DZ_SPAN', 'K08.TRAP_SPAN', 'K08.CHEM_SPAN', 'K08.MISFIT_FAM_SPAN', 'K08.MISFIT_IQ_SPAN',
+    'MOOD.HEAD_DEFICIT_FULL', 'MOOD.HEAD_GAP_FULL', 'TANK.BENCH_TAU',
+    ...keysOf('K08.TEMPO'), ...keysOf('K08.T_SCENE'),
+  ];
+  it('Teiler und Zeitwerte sind größer als 0', () => {
+    for (const p of positive) expect(num(p), p).toBeGreaterThan(0);
+  });
+  it('Positionsfaktoren liegen zwischen 0 und 1', () => {
+    for (const p of ['C.POS_FIT_SIDE', 'C.POS_FIT_C_TO_W', 'C.POS_FIT_W_TO_C', 'C.POS_FIT_CROSS']) {
+      expect(num(p), p).toBeGreaterThan(0);
+      expect(num(p), p).toBeLessThanOrEqual(1);
+    }
+  });
+});

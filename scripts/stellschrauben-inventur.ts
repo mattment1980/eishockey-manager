@@ -3,7 +3,8 @@
  *
  *   npx tsx scripts/stellschrauben-inventur.ts            schreibt docs/stellschrauben-inventur.md
  *
- * A4: Jede Stellschraube in `CONFIG` (Objekt.Schlüssel der ersten Ebene; Tabellen gelten als eine Stellschraube) – wird sie außerhalb von
+ * A4: Jede Stellschraube in `CONFIG` (Objekt.Schlüssel der ersten Ebene; Tabellen gelten als eine Stellschraube, auch Tabellen mit klein
+ *     geschriebenen Schlüsseln, wenn sie Zahlen enthalten; Schalter als eigene Art, T-12 B11) – wird sie außerhalb von
  *     `config/` gelesen, steht sie in `docs/parameter.md`, im Katalog der Simulationsumgebung, hat ihr Kommentar eine Spanne?
  * A5: Alle wählbaren Dinge aus den Schemas und Katalogen (Soll-Liste für die Nutzungszählung `LAB.usageOf`).
  */
@@ -28,20 +29,33 @@ const catalog = new Set(LAB.LAB_PARAMS.map((p) => p.path.split('.').slice(0, 2).
 
 type Row = { path: string; used: boolean; doc: boolean; cat: boolean; span: boolean; kind: string };
 const rows: Row[] = [];
+const UPPER = /^[A-Z][A-Z0-9_]*$/;
+// enthält ein Wert irgendwo eine Zahl (Tabellen mit Zahlen sind Stellschrauben, reine Text-Nachschlagetabellen nicht)
+const hasNumber = (v: unknown): boolean => typeof v === 'number' || (!!v && typeof v === 'object' && Object.values(v as object).some(hasNumber));
+// Kommentar direkt über einer Definition (Schlüssel oder `export const NAME`) mit einer Spanne
+const spanOf = (name: string, exported = false): boolean => {
+  const def = new RegExp(`(\\/\\*\\*[^]*?\\*\\/|\\/\\/[^\\n]*)\\s*\\n\\s*${exported ? `export const ${name}\\b` : `${name}\\s*:`}`, 'm').exec(cfgSrc);
+  return !!def && /Spanne|Bereich|zwischen|bis \d|–\d|\d–\d|\d\s*…\s*\d/.test(def[1].slice(-400));
+};
 for (const [root, obj] of Object.entries(CONFIG as Record<string, unknown>)) {
   if (!obj || typeof obj !== 'object' || Array.isArray(obj)) continue;
+  // Tabelle ohne Großbuchstaben-Schlüssel (z. B. K08_SCENES mit Szenen als Schlüssel): als eine Stellschraube zählen, wenn sie Zahlen enthält (T-12 B11)
+  if (!Object.keys(obj).some((k) => UPPER.test(k))) {
+    if (!hasNumber(obj)) continue;
+    const used = new RegExp(`\\b${root}\\b`).test(code);
+    rows.push({ path: root, used, doc: paramDoc.includes(root), cat: [...catalog].some((c) => c.startsWith(`${root}.`)), span: spanOf(root, true), kind: 'Tabelle' });
+    continue;
+  }
   for (const [key, val] of Object.entries(obj as Record<string, unknown>)) {
     if (typeof val === 'function') continue;
-    if (typeof val === 'boolean') continue; // Schalter
     // Einträge von Nachschlagetabellen (Schlüssel = Wert eines Aufzählungstyps, z. B. NEWS_TOPIC.injury) sind keine eigenen Stellschrauben
-    if (!/^[A-Z][A-Z0-9_]*$/.test(key)) continue;
-    const kind = typeof val === 'number' ? 'Zahl' : Array.isArray(val) ? 'Liste' : typeof val === 'object' ? 'Tabelle' : typeof val;
-    if (kind !== 'Zahl' && kind !== 'Liste' && kind !== 'Tabelle') continue;
+    if (!UPPER.test(key)) continue;
+    const kind = typeof val === 'boolean' ? 'Schalter' : typeof val === 'number' ? 'Zahl' : Array.isArray(val) ? 'Liste' : typeof val === 'object' ? 'Tabelle' : typeof val;
+    if (kind !== 'Zahl' && kind !== 'Liste' && kind !== 'Tabelle' && kind !== 'Schalter') continue;
     // gelesen: `.KEY` oder `['KEY']` außerhalb von config/ (auch über Aliase wie `A.KEY`); Destructuring `{ KEY }` zählt mit
     const used = new RegExp(`(\\.|\\[')${key}\\b|\\{[^}]*\\b${key}\\b[^}]*\\}\\s*=`).test(code);
-    // Kommentar direkt über der Definition mit einer Spanne
-    const def = new RegExp(`(\\/\\*\\*[^]*?\\*\\/|\\/\\/[^\\n]*)\\s*\\n\\s*${key}\\s*:`, 'm').exec(cfgSrc);
-    const span = !!def && /Spanne|Bereich|zwischen|bis \d|–\d|\d–\d|\d\s*…\s*\d/.test(def[1].slice(-400));
+    // Schalter brauchen keine Spanne
+    const span = kind === 'Schalter' || spanOf(key);
     rows.push({ path: `${root}.${key}`, used, doc: paramDoc.includes(key) || paramDoc.includes(`\`${root}\``) || paramDoc.includes(`${root}.`), cat: catalog.has(`${root}.${key}`), span, kind });
   }
 }
@@ -65,9 +79,9 @@ const options: [string, string][] = [
 const k = (b: boolean) => (b ? '✓' : '–');
 const n = (f: (r: Row) => boolean) => rows.filter(f).length;
 const md = [
-  '# Inventur der Stellschrauben und Optionen', '', `Stand: ${new Date().toISOString().slice(0, 10)} · erzeugt mit \`npx tsx scripts/stellschrauben-inventur.ts\` · Stellschrauben = Schlüssel der ersten Ebene in \`CONFIG\` (Tabellen als eine), ohne Schalter.`, '',
+  '# Inventur der Stellschrauben und Optionen', '', `Stand: ${new Date().toISOString().slice(0, 10)} · erzeugt mit \`npx tsx scripts/stellschrauben-inventur.ts\` · Stellschrauben = Schlüssel der ersten Ebene in \`CONFIG\` (Tabellen als eine, auch mit klein geschriebenen Schlüsseln), Schalter als eigene Art.`, '',
   '## A4 Stellschrauben', '',
-  `- ${rows.length} Stellschrauben · im Code gelesen ${n((r) => r.used)} · **nicht gelesen ${n((r) => !r.used)}** · in \`docs/parameter.md\` ${n((r) => r.doc)} · im Katalog der Simulationsumgebung ${n((r) => r.cat)} · Kommentar mit Spanne ${n((r) => r.span)}`,
+  `- ${rows.length} Stellschrauben (davon ${n((r) => r.kind === 'Schalter')} Schalter) · im Code gelesen ${n((r) => r.used)} · **nicht gelesen ${n((r) => !r.used)}** · in \`docs/parameter.md\` ${n((r) => r.doc)} · im Katalog der Simulationsumgebung ${n((r) => r.cat)} · Kommentar mit Spanne ${n((r) => r.span)}`,
   '- „gelesen“ ist eine Textsuche (`.SCHLÜSSEL` außerhalb von `config/`); ein „nicht gelesen“ ist ein Kandidat, keine Gewissheit.', '',
   '### Nicht gelesen (Kandidaten zum Streichen)', '', '| Stellschraube | Art | Doku | Katalog |', '|---|---|---|---|',
   ...rows.filter((r) => !r.used).map((r) => `| \`${r.path}\` | ${r.kind} | ${k(r.doc)} | ${k(r.cat)} |`), '',

@@ -7,6 +7,9 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Worker } from 'node:worker_threads';
 import { build } from 'esbuild';
+import { generateWorld } from '@ehm/data';
+import { matchInputFor, simulateMatch } from '@ehm/core';
+import { KENNZAHLEN_SEED } from './kennzahlen-lib.ts';
 
 // fileURLToPath statt .pathname: unter Windows sonst „/C:/…“ und damit „C:\C:\…“
 export const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -25,8 +28,26 @@ function hashFiles(dirsOrFiles: string[]): string {
 /** Code-Stand: Prüfsumme über alle Quelltexte der Pakete (Basis neu rechnen, sobald sich etwas ändert) */
 export const codeStand = () => hashFiles(['packages/core/src', 'packages/data/src', 'packages/schema/src', 'packages/sim/src']);
 
-/** Stand der Engine: alles, was ein einzelnes Spiel bestimmt (für die Würfeltabelle) */
-export const engineStand = () => hashFiles(['packages/core/src/engine', 'packages/core/src/base/ratings.ts', 'packages/core/src/lineup/lineup.ts', 'packages/core/src/config/engine.ts']);
+let engineStandMemo: string | null = null;
+/**
+ * Stand der Engine für die Würfeltabelle, gemessen am Spielverhalten statt am Quelltext (T-12 B10): Prüfsumme über alle Spiele des
+ * ersten Spieltags aller Ligen der Kennzahlen-Welt, je einmal als Hauptrunden- und als Playoffspiel (Verlängerung bis zur Entscheidung).
+ * Ändert sich genau dann, wenn sich ein Spiel ändert – durch Code oder Stellschraube; reine Umbauten lassen ihn gleich.
+ */
+export function engineStand(): string {
+  if (engineStandMemo) return engineStandMemo;
+  const h = createHash('sha1');
+  const w = generateWorld(KENNZAHLEN_SEED);
+  for (const comp of w.competitions) {
+    for (const f of comp.fixtures.filter((x) => x.day === 1)) {
+      const input = matchInputFor(w, f);
+      h.update(JSON.stringify(simulateMatch(input)));
+      h.update(JSON.stringify(simulateMatch({ ...input, phase: 'playoff' })));
+    }
+  }
+  engineStandMemo = h.digest('hex').slice(0, 10);
+  return engineStandMemo;
+}
 
 export function commitLabel(): string {
   try {
