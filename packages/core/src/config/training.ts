@@ -53,7 +53,7 @@ export const TRAIN = {
   AUTO_TALENT_GAP: 4,
 };
 
-/** Intensität einer Einheit: Belastung, Wirkung auf Entwicklung und Eingespieltheit, Fitness und Moral */
+/** Intensität einer Einheit: Belastung, Wirkung auf Entwicklung und Eingespieltheit, Fitness und Moral. Spanne load 0–4, dev/fam 0–1,5, fitness −5 bis +5, morale −2 bis +2 je Einheit */
 export const INTENSITY: Record<TrainingIntensity, { label: string; load: number; dev: number; fam: number; fitness: number; morale: number }> = {
   hard: { label: 'Hart', load: 3, dev: 1, fam: 1, fitness: -2.6, morale: -0.4 },
   medium: { label: 'Mittel', load: 2, dev: 0.7, fam: 0.7, fitness: -1.2, morale: 0 },
@@ -66,7 +66,7 @@ export const COACH_INTENSITIES: Record<number, TrainingIntensity[]> = {
   3: ['medium', 'light', 'recovery'], 2: ['hard', 'medium', 'recovery'], 1: ['hard', 'medium', 'light'], 0: ['hard', 'hard', 'medium'],
 };
 
-/** Anteil einer Einheit, der in die individuelle Entwicklung fließt (Feldspieler / Torhüter) */
+/** Anteil einer Einheit, der in die individuelle Entwicklung fließt (Feldspieler / Torhüter). Spanne je Anteil 0–1 */
 export const DEV_SHARE: Record<TrainingFocus, [number, number]> = {
   athletics: [1, 0.8], offense: [1, 0.1], defense: [1, 0.1], mental: [0.8, 0.8],
   tactics: [0.4, 0.2], specialTeams: [0.5, 0.1], lines: [0.4, 0.1], goalies: [0.1, 1],

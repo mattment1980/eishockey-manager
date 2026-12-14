@@ -11,6 +11,7 @@ export type Risk = 'careful' | 'mid' | 'bold';
  * Charakter des Vorstands je Vereinstyp (E46, Matthias 08./09.12.2026). Geduld = höchste Amortisationsdauer einer Investition in Jahren
  * (ungeduldig 2, mittel 4, geduldig 6, sehr geduldig 8). Risikofreude = wie tief der schlechte Fall gehen darf (RISK_FLOOR).
  * Dazu eine feste Eigenart je Verein (EIGEN_*), aus dem Vereinsnamen bestimmt (wiederholbar). Beim Mäzen-Club ist es der Mäzen (E3).
+ * Spanne Geduld 2–8 Jahre.
  */
 export const CHARACTER: Record<ClubProfile, { patience: number; risk: Risk }> = {
   corporate: { patience: 6, risk: 'careful' },
@@ -103,7 +104,7 @@ export const FINE = {
 
 export type KnowledgeArea = 'player' | 'income' | 'youth' | 'strength';
 
-/** P-09 Baustein 5 (Wissen, `base/knowledge.ts`): Grundgenauigkeit (Streuung ohne zuständige Rolle, Anteil) und Verkleinerung durch bestes Personal (Wert 200 → × (1 − CUT)). Starke KI (E50 b, T-08): alle SD auf 0 als Simlab-Variante. */
+/** P-09 Baustein 5 (Wissen, `base/knowledge.ts`): Grundgenauigkeit (Streuung ohne zuständige Rolle, Anteil) und Verkleinerung durch bestes Personal (Wert 200 → × (1 − CUT)). Starke KI (E50 b, T-08): alle SD auf 0 als Simlab-Variante. Spanne SD 0–0,3, CUT 0–1. */
 export const KNOWLEDGE: Record<KnowledgeArea, { SD: number; CUT: number; roles: StaffRole[]; rating: 'scouting' | 'business' | 'development' | 'tactics' }> = {
   player: { SD: 0.08, CUT: 0.7, roles: ['scout', 'sportsDirector'], rating: 'scouting' },
   income: { SD: 0.06, CUT: 0.7, roles: ['manager'], rating: 'business' },

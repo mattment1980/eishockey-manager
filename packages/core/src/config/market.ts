@@ -17,6 +17,7 @@ export const CAP_WISH = 0.3;
  */
 export const HOMEGROWN_DISCOUNT = 0.17;
 
+/** Nebenleistungen im Vertrag: Kosten je Stufe in € im Jahr (Stufe 0 = keine). Spanne je Stufe 0–30.000 € */
 export const PERK_COST: Record<keyof Perks, number[]> = {
   housing: [0, 9_000, 15_000, 24_000],
   car: [0, 4_000, 7_000, 12_000],
@@ -274,6 +275,10 @@ export const OFFER_TALK = {
   PRIO_FROM: 1.1, FAMILY: 1.3, FRIEND: 1.3,
 };
 
+/**
+ * Wirkungen von Charakterzügen auf Markt und Vertrag (P-12 a4b, Zugkatalog `docs/p12-zugkatalog.md`): Zuschläge und Faktoren je Zug.
+ * Spanne Zuschläge 0–0,5, Faktoren (LOYALTY, MONEY) 0–2; Jahre 0–2.
+ */
 export const MARKET_TRAITS = {
   /** Karrierist: Angebot eines größeren Vereins + STEP_UP je Liga höher und + SPORT × Vorsprung der sportlichen Stärke; Treue zum eigenen Verein × LOYALTY (0–1) */
   karrierist: { STEP_UP: 0.25, SPORT: 0.15, LOYALTY: 0.5 },

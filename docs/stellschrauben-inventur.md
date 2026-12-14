@@ -4,7 +4,7 @@ Stand: 2026-12-14 · erzeugt mit `npx tsx scripts/stellschrauben-inventur.ts` ·
 
 ## A4 Stellschrauben
 
-- 1708 Stellschrauben (davon 7 Schalter) · im Code gelesen 1707 · **nicht gelesen 1** · in `docs/parameter.md` 1590 · im Katalog der Simulationsumgebung 184 · Kommentar mit Spanne 550
+- 1708 Stellschrauben (davon 7 Schalter) · im Code gelesen 1707 · **nicht gelesen 1** · in `docs/parameter.md` 1610 · im Katalog der Simulationsumgebung 184 · Kommentar mit Spanne 574
 - „gelesen“ ist eine Textsuche (`.SCHLÜSSEL` außerhalb von `config/`); ein „nicht gelesen“ ist ein Kandidat, keine Gewissheit.
 
 ### Nicht gelesen (Kandidaten zum Streichen)
@@ -15,11 +15,11 @@ Stand: 2026-12-14 · erzeugt mit `npx tsx scripts/stellschrauben-inventur.ts` ·
 
 ### Ohne Eintrag in `docs/parameter.md`
 
-`CALM_LOG.LOG_WEEKS` · `CALM_LOG.TREND_WEEKS` · `CALM_LOG.TREND_STEP` · `CHEM_TRAITS` · `COND_TRAITS` · `CROWD.FACTOR_MIN` · `CROWD.MIN_MULT` · `CROWD.TABLE_FROM_DAY` · `CROWD.TOP_OPP_PLACE` · `CROWD.FORM_GAMES` · `CROWD.FORM_MIN` · `CROWD.STAR_DEFAULT` · `CROWD.EVENT_SCALE` · `CROWD.STAND_MOOD` · `CROWD.PRICE_FACTOR` · `CROWD.MIN_PRICE` · `CROWD.WEEKDAY_ONLY_WEEKEND` · `CROWD.AWAY_DIST` · `CROWD.AWAY_DERBY` · `CROWD.AWAY_PRICE_EXP` · `CROWD.AWAY_PRICE` · `CROWD.AWAY_BLOCK_DERBY` · `CROWD.FREE_STANDING_SHARE` · `CROWD.PRESALE` · `CROWD.SUGGEST` · `DEGRESSIVE.SALES_SEASON` · `DEGRESSIVE.SALES_SINGLE` · `DEGRESSIVE.SALES_BUSINESS` · `DEGRESSIVE.MARKETING_IMAGE` · `DEGRESSIVE.MARKETING_SHOP` · `DEGRESSIVE.MARKETING_LOYALTY` · `DEGRESSIVE.MARKETING_FANBASE` · `DEGRESSIVE.FANCARE_MOOD` · `DEGRESSIVE.FANCARE_PRICE_ANGER` · `DEGRESSIVE.FANCARE_RISK` · `DEGRESSIVE.ADMIN_EFFICIENCY` · `DEGRESSIVE.SECURITY_COST` · `DEGRESSIVE.SECURITY_FAMILY` · `DEGRESSIVE.MEDIA_COST` · `DEGRESSIVE.MEDIA_INCOME` · `DEGRESSIVE.MEDIA_IMAGE` · `DEGRESSIVE.CITY_SIZE` · `DEGRESSIVE.CITY_REV` · `DEGRESSIVE.CITY_FANBASE` · `DEGRESSIVE.ONLINE_FIXED` · `DEGRESSIVE.ONLINE_REV` · `DEGRESSIVE.TRAVEL_COMFORT` · `DEGRESSIVE.TRAVEL_MORALE` · `DEGRESSIVE.EQUIPMENT_COST` · `DEGRESSIVE.EQUIPMENT_INJURY` · `DEGRESSIVE.EQUIPMENT_MORALE` · `DEGRESSIVE.EQUIPMENT_OUTFITTER` · `DEV_TRAITS` · `EVENT_TRAITS` · `FAN_FAV.MIN_SEASONS` · `FAN_FAV.FIGHTER` · `K08_BO` · `K08_BO_FC` · `K08_COVER.LW` · `K08_COVER.RW` · `K08_DZ_SC` · `K08_DZ_W` · `K08_PEN_KINDS` · `K08_PK_SC` · `K08_PP_TAC` · `K08_ROLE_W` · `K08_SHOT_W` · `K08_W.FC` · `K08_W.BOARDS_D` · `K08_W.TRAP` · `K08_W.CHASE` · `K08_W.RETRIEVE` · `K08_W.LOOSE` · `MARKET_TRAITS` · `MORALE_MIDDLE.EGO` · `MORALE_MIDDLE.BEST_N` · `MORALE_MIDDLE.BEST_W` · `MORALE_MIDDLE.WORST_N` · `MORALE_MIDDLE.WORST_W` · `MORALE_MIDDLE.LONER` · `MORALE_MIDDLE.COACH_W` · `MORALE_MIDDLE.ICE_WINDOW` · `MORALE_MIDDLE.ICE_PER_MIN` · `MORALE_MIDDLE.ICE_MAX` · `MORALE_MIDDLE.EXPECTED_TOI_G` · `MORALE_MIDDLE.CLOWN` · `MORALE_MIDDLE.HOMESICK` · `MORALE_MIDDLE.OUTSIDE_W` · `PSYCHE.EXTREME_CHANCE` · `PSYCHE.EXTREME_FROM` · `PSYCHE.EXTREME_TO` · `PSYCHE.CORR_EGO_AGREE` · `PSYCHE.CORR_PRO_AMBITION` · `PSYCHE.MATURE_FROM` · `PSYCHE.MATURE_PER_YEAR` · `PSYCHE.MATURE_MAX` · `PSYCHE.MALL_BASE` · `PSYCHE.MALL_PER_YEAR` · `PSYCHE.MALL_SD` · `PSYCHE.MALL_MIN` · `PSYCHE_VIEW.FIELDS` · `PSYCHE_VIEW.WIDTH` · `PSYCHE_VIEW.SHOW_FEW` · `PSYCHE_VIEW.MALLEABLE_FROM` · `PSYCHE_VIEW.MALLEABLE` · `REL_MATRIX.GENERAL` · `REL_MATRIX.SIMILAR` · `REL_MATRIX.BOTH_HIGH` · `REL_MATRIX.CROSS` · `SIGHT.STEP_MONTHS` · `SIGHT.STEP_MONTHS_PSY` · `STADIUM_TRAITS` · `THREE_STARS.MORALE_FIRST` · `TRAIN_TRAITS` · `TRAIT_RULES` · `TRAIT_THRESHOLD` · `TROUBLE.ENEMIES` · `TROUBLE.BOND_BELOW`
+`CALM_LOG.LOG_WEEKS` · `CALM_LOG.TREND_WEEKS` · `CALM_LOG.TREND_STEP` · `CROWD.MIN_MULT` · `CROWD.TABLE_FROM_DAY` · `CROWD.TOP_OPP_PLACE` · `CROWD.FORM_GAMES` · `CROWD.FORM_MIN` · `CROWD.STAR_DEFAULT` · `CROWD.EVENT_SCALE` · `CROWD.STAND_MOOD` · `CROWD.PRICE_FACTOR` · `CROWD.MIN_PRICE` · `CROWD.WEEKDAY_ONLY_WEEKEND` · `CROWD.AWAY_DIST` · `CROWD.AWAY_DERBY` · `CROWD.AWAY_PRICE_EXP` · `CROWD.AWAY_PRICE` · `CROWD.AWAY_BLOCK_DERBY` · `CROWD.FREE_STANDING_SHARE` · `CROWD.PRESALE` · `CROWD.SUGGEST` · `DEGRESSIVE.SALES_SEASON` · `DEGRESSIVE.SALES_SINGLE` · `DEGRESSIVE.SALES_BUSINESS` · `DEGRESSIVE.MARKETING_IMAGE` · `DEGRESSIVE.MARKETING_SHOP` · `DEGRESSIVE.MARKETING_LOYALTY` · `DEGRESSIVE.MARKETING_FANBASE` · `DEGRESSIVE.FANCARE_MOOD` · `DEGRESSIVE.FANCARE_PRICE_ANGER` · `DEGRESSIVE.FANCARE_RISK` · `DEGRESSIVE.ADMIN_EFFICIENCY` · `DEGRESSIVE.SECURITY_COST` · `DEGRESSIVE.SECURITY_FAMILY` · `DEGRESSIVE.MEDIA_COST` · `DEGRESSIVE.MEDIA_INCOME` · `DEGRESSIVE.MEDIA_IMAGE` · `DEGRESSIVE.CITY_SIZE` · `DEGRESSIVE.CITY_REV` · `DEGRESSIVE.CITY_FANBASE` · `DEGRESSIVE.ONLINE_FIXED` · `DEGRESSIVE.ONLINE_REV` · `DEGRESSIVE.TRAVEL_COMFORT` · `DEGRESSIVE.TRAVEL_MORALE` · `DEGRESSIVE.EQUIPMENT_COST` · `DEGRESSIVE.EQUIPMENT_INJURY` · `DEGRESSIVE.EQUIPMENT_MORALE` · `DEGRESSIVE.EQUIPMENT_OUTFITTER` · `FAN_FAV.MIN_SEASONS` · `FAN_FAV.FIGHTER` · `K08_COVER.LW` · `K08_COVER.RW` · `K08_W.BOARDS_D` · `K08_W.TRAP` · `K08_W.CHASE` · `K08_W.RETRIEVE` · `K08_W.LOOSE` · `MORALE_MIDDLE.EGO` · `MORALE_MIDDLE.BEST_N` · `MORALE_MIDDLE.BEST_W` · `MORALE_MIDDLE.WORST_N` · `MORALE_MIDDLE.WORST_W` · `MORALE_MIDDLE.LONER` · `MORALE_MIDDLE.COACH_W` · `MORALE_MIDDLE.ICE_WINDOW` · `MORALE_MIDDLE.ICE_PER_MIN` · `MORALE_MIDDLE.ICE_MAX` · `MORALE_MIDDLE.EXPECTED_TOI_G` · `MORALE_MIDDLE.CLOWN` · `MORALE_MIDDLE.HOMESICK` · `MORALE_MIDDLE.OUTSIDE_W` · `PSYCHE.EXTREME_CHANCE` · `PSYCHE.EXTREME_FROM` · `PSYCHE.EXTREME_TO` · `PSYCHE.CORR_EGO_AGREE` · `PSYCHE.CORR_PRO_AMBITION` · `PSYCHE.MATURE_FROM` · `PSYCHE.MATURE_PER_YEAR` · `PSYCHE.MATURE_MAX` · `PSYCHE.MALL_BASE` · `PSYCHE.MALL_PER_YEAR` · `PSYCHE.MALL_SD` · `PSYCHE.MALL_MIN` · `PSYCHE_VIEW.FIELDS` · `PSYCHE_VIEW.WIDTH` · `PSYCHE_VIEW.SHOW_FEW` · `PSYCHE_VIEW.MALLEABLE_FROM` · `PSYCHE_VIEW.MALLEABLE` · `REL_MATRIX.GENERAL` · `REL_MATRIX.SIMILAR` · `REL_MATRIX.BOTH_HIGH` · `REL_MATRIX.CROSS` · `SIGHT.STEP_MONTHS` · `SIGHT.STEP_MONTHS_PSY` · `THREE_STARS.MORALE_FIRST` · `TROUBLE.ENEMIES` · `TROUBLE.BOND_BELOW`
 
 ### Ohne Spanne im Kommentar
 
-1158 Stellschrauben; Liste in der Tabelle unten.
+1134 Stellschrauben; Liste in der Tabelle unten.
 
 ### Alle Stellschrauben
 
@@ -187,14 +187,14 @@ Stand: 2026-12-14 · erzeugt mit `npx tsx scripts/stellschrauben-inventur.ts` ·
 | `BEST_FRIEND_OFFER.SOCIAL` | Zahl | ✓ | ✓ | – | ✓ |
 | `BEST_FRIEND_OFFER.SOCIAL_FROM` | Zahl | ✓ | ✓ | – | – |
 | `BEST_FRIEND_OFFER.SOELDNER` | Zahl | ✓ | ✓ | – | – |
-| `BOARD.ULTIMATUM_BELOW` | Zahl | ✓ | ✓ | – | – |
-| `BOARD.AMBITION_FROM` | Zahl | ✓ | ✓ | – | – |
+| `BOARD.ULTIMATUM_BELOW` | Zahl | ✓ | ✓ | – | ✓ |
+| `BOARD.AMBITION_FROM` | Zahl | ✓ | ✓ | – | ✓ |
 | `BOARD.REST_MORALE` | Zahl | ✓ | ✓ | – | – |
 | `BOARD.PLANS_MORALE` | Zahl | ✓ | ✓ | – | – |
 | `BOARD.PLANS_DEV` | Zahl | ✓ | ✓ | – | – |
 | `BOARD.FINANCE` | Tabelle | ✓ | ✓ | – | ✓ |
 | `BOARD_STREAK.TRUST` | Zahl | ✓ | ✓ | – | – |
-| `BOARD_WEIGHTS` | Tabelle | ✓ | ✓ | – | – |
+| `BOARD_WEIGHTS` | Tabelle | ✓ | ✓ | – | ✓ |
 | `BOND.BASE` | Zahl | ✓ | ✓ | – | – |
 | `BOND.START` | Zahl | ✓ | ✓ | – | ✓ |
 | `BOND.HOME` | Zahl | ✓ | ✓ | – | – |
@@ -207,7 +207,7 @@ Stand: 2026-12-14 · erzeugt mit `npx tsx scripts/stellschrauben-inventur.ts` ·
 | `BOND.ENEMIES_MAX` | Zahl | ✓ | ✓ | – | – |
 | `BOND.AMBITION` | Zahl | ✓ | ✓ | ✓ | ✓ |
 | `BOND.AMBITION_MAX` | Zahl | ✓ | ✓ | – | – |
-| `BOND.AMBITION_FROM` | Zahl | ✓ | ✓ | – | – |
+| `BOND.AMBITION_FROM` | Zahl | ✓ | ✓ | – | ✓ |
 | `BOND.CALM` | Zahl | ✓ | ✓ | – | ✓ |
 | `BOND.CALM_TRAITS` | Tabelle | ✓ | ✓ | – | – |
 | `BOND.BROKEN` | Zahl | ✓ | ✓ | – | ✓ |
@@ -277,13 +277,13 @@ Stand: 2026-12-14 · erzeugt mit `npx tsx scripts/stellschrauben-inventur.ts` ·
 | `CATCHMENT.POTENTIAL` | Tabelle | ✓ | ✓ | ✓ | – |
 | `CATCHMENT.START_FILL` | Tabelle | ✓ | ✓ | – | ✓ |
 | `CATCHMENT.START_SD` | Zahl | ✓ | ✓ | – | – |
-| `CHARACTER` | Tabelle | ✓ | ✓ | – | – |
+| `CHARACTER` | Tabelle | ✓ | ✓ | – | ✓ |
 | `CHEM.GROWTH` | Zahl | ✓ | ✓ | – | ✓ |
 | `CHEM.TARGET` | Zahl | ✓ | ✓ | – | ✓ |
 | `CHEM.TEAMPLAYER_BONUS` | Zahl | ✓ | ✓ | – | ✓ |
 | `CHEM.DECAY` | Zahl | ✓ | ✓ | – | ✓ |
 | `CHEM.FORGET_BELOW_START` | Zahl | ✓ | ✓ | – | – |
-| `CHEM_TRAITS` | Tabelle | ✓ | – | ✓ | ✓ |
+| `CHEM_TRAITS` | Tabelle | ✓ | ✓ | ✓ | ✓ |
 | `COACH_CHANGE.YEARS` | Zahl | ✓ | ✓ | – | – |
 | `COACH_CHANGE.SALARY` | Liste | ✓ | ✓ | – | – |
 | `COACH_CHANGE.BOOST` | Liste | ✓ | ✓ | – | – |
@@ -335,7 +335,7 @@ Stand: 2026-12-14 · erzeugt mit `npx tsx scripts/stellschrauben-inventur.ts` ·
 | `COND.RECOVER_STAMINA` | Zahl | ✓ | ✓ | – | – |
 | `COND.FORM_REVERT` | Zahl | ✓ | ✓ | – | ✓ |
 | `COND.FORM_REVERT_IDLE` | Zahl | ✓ | ✓ | – | ✓ |
-| `COND_TRAITS` | Tabelle | ✓ | – | ✓ | ✓ |
+| `COND_TRAITS` | Tabelle | ✓ | ✓ | ✓ | ✓ |
 | `COSTS.SOCIAL` | Zahl | ✓ | ✓ | ✓ | ✓ |
 | `COSTS.YOUTH_SHARE` | Zahl | ✓ | ✓ | – | ✓ |
 | `COSTS.YOUTH_MIN` | Zahl | ✓ | ✓ | – | ✓ |
@@ -351,7 +351,7 @@ Stand: 2026-12-14 · erzeugt mit `npx tsx scripts/stellschrauben-inventur.ts` ·
 | `COSTS.PHYSIO_SAVE` | Zahl | ✓ | ✓ | – | – |
 | `COSTS.LICENSE` | Tabelle | ✓ | ✓ | – | ✓ |
 | `COSTS.REFEREE` | Tabelle | ✓ | ✓ | – | – |
-| `CROWD.FACTOR_MIN` | Zahl | ✓ | – | – | ✓ |
+| `CROWD.FACTOR_MIN` | Zahl | ✓ | ✓ | – | ✓ |
 | `CROWD.MIN_MULT` | Zahl | ✓ | – | – | – |
 | `CROWD.TABLE_FROM_DAY` | Zahl | ✓ | – | – | – |
 | `CROWD.TOP_OPP_PLACE` | Zahl | ✓ | – | – | – |
@@ -512,8 +512,8 @@ Stand: 2026-12-14 · erzeugt mit `npx tsx scripts/stellschrauben-inventur.ts` ·
 | `DEV.JUMP_SHARE` | Zahl | ✓ | ✓ | – | – |
 | `DEV.PRO_DECLINE_BASE` | Zahl | ✓ | ✓ | – | – |
 | `DEV.PRO_DECLINE_DIV` | Zahl | ✓ | ✓ | – | – |
-| `DEV_SHARE` | Tabelle | ✓ | ✓ | – | – |
-| `DEV_TRAITS` | Tabelle | ✓ | – | ✓ | ✓ |
+| `DEV_SHARE` | Tabelle | ✓ | ✓ | – | ✓ |
+| `DEV_TRAITS` | Tabelle | ✓ | ✓ | ✓ | ✓ |
 | `DIRECTOR.MAX_SEARCHES` | Zahl | ✓ | ✓ | – | ✓ |
 | `DIRECTOR.PER_SEARCH` | Zahl | ✓ | ✓ | – | ✓ |
 | `DIRECTOR.REPORT_LEVEL` | Zahl | ✓ | ✓ | – | ✓ |
@@ -530,7 +530,7 @@ Stand: 2026-12-14 · erzeugt mit `npx tsx scripts/stellschrauben-inventur.ts` ·
 | `EQUIPMENT.KEEPER_BASE` | Zahl | ✓ | ✓ | – | – |
 | `EQUIPMENT.KEEPER_PER` | Zahl | ✓ | ✓ | – | – |
 | `EQUIPMENT.KEEPER_SAVE` | Zahl | ✓ | ✓ | – | – |
-| `EVENT_TRAITS` | Tabelle | ✓ | – | ✓ | ✓ |
+| `EVENT_TRAITS` | Tabelle | ✓ | ✓ | ✓ | ✓ |
 | `EVT.FAN_FAVORITE` | Zahl | ✓ | ✓ | – | ✓ |
 | `EVT.MONEY_REF` | Zahl | ✓ | ✓ | – | ✓ |
 | `EVT.MONEY_MIN` | Zahl | ✓ | ✓ | – | – |
@@ -674,7 +674,7 @@ Stand: 2026-12-14 · erzeugt mit `npx tsx scripts/stellschrauben-inventur.ts` ·
 | `INJ.LOAD_EXP` | Zahl | ✓ | ✓ | – | – |
 | `INJ.TRAINING_GOALIE` | Zahl | ✓ | ✓ | – | – |
 | `INJURY` | Tabelle | ✓ | ✓ | – | ✓ |
-| `INTENSITY` | Tabelle | ✓ | ✓ | – | – |
+| `INTENSITY` | Tabelle | ✓ | ✓ | – | ✓ |
 | `INVEST.MARKETING_CITY` | Tabelle | ✓ | ✓ | – | – |
 | `K08.K` | Zahl | ✓ | ✓ | ✓ | ✓ |
 | `K08.T_BIG` | Zahl | ✓ | ✓ | – | ✓ |
@@ -751,8 +751,8 @@ Stand: 2026-12-14 · erzeugt mit `npx tsx scripts/stellschrauben-inventur.ts` ·
 | `K08.T_LOOSE` | Zahl | ✓ | ✓ | – | – |
 | `K08.T_SCENE` | Tabelle | ✓ | ✓ | – | – |
 | `K08.SCENE_CLOCK` | Schalter | ✓ | ✓ | – | ✓ |
-| `K08.TEMPO` | Tabelle | ✓ | ✓ | – | – |
-| `K08.TEMPO_RISK` | Tabelle | ✓ | ✓ | – | – |
+| `K08.TEMPO` | Tabelle | ✓ | ✓ | – | ✓ |
+| `K08.TEMPO_RISK` | Tabelle | ✓ | ✓ | – | ✓ |
 | `K08.BO_TURN_PTS` | Zahl | ✓ | ✓ | – | – |
 | `K08.BO_DEEP_PTS` | Zahl | ✓ | ✓ | – | – |
 | `K08.RUSH_PTS` | Zahl | ✓ | ✓ | – | – |
@@ -901,23 +901,23 @@ Stand: 2026-12-14 · erzeugt mit `npx tsx scripts/stellschrauben-inventur.ts` ·
 | `K08.OT_CLEAR` | Zahl | ✓ | ✓ | – | – |
 | `K08.OT_SWITCH` | Zahl | ✓ | ✓ | – | – |
 | `K08.SO_GOALIE_W` | Tabelle | ✓ | ✓ | – | – |
-| `K08_BO` | Tabelle | ✓ | – | – | – |
-| `K08_BO_FC` | Tabelle | ✓ | – | – | – |
+| `K08_BO` | Tabelle | ✓ | ✓ | – | ✓ |
+| `K08_BO_FC` | Tabelle | ✓ | ✓ | – | ✓ |
 | `K08_COVER.LW` | Zahl | ✓ | – | – | – |
 | `K08_COVER.RW` | Zahl | ✓ | – | – | – |
 | `K08_COVER.C` | Zahl | ✓ | ✓ | – | – |
 | `K08_COVER.LD` | Zahl | ✓ | ✓ | – | – |
 | `K08_COVER.RD` | Zahl | ✓ | ✓ | – | – |
-| `K08_DZ_SC` | Tabelle | ✓ | – | – | – |
-| `K08_DZ_W` | Tabelle | ✓ | – | – | – |
-| `K08_PEN_KINDS` | Tabelle | ✓ | – | – | – |
-| `K08_PK_SC` | Tabelle | ✓ | – | – | – |
-| `K08_PP_TAC` | Tabelle | ✓ | – | – | – |
-| `K08_ROLE_W` | Tabelle | ✓ | – | – | – |
-| `K08_SCENES` | Tabelle | ✓ | ✓ | – | – |
-| `K08_SHOT_W` | Tabelle | ✓ | – | – | – |
-| `K08_TACTIC` | Tabelle | ✓ | ✓ | – | – |
-| `K08_W.FC` | Tabelle | ✓ | – | – | – |
+| `K08_DZ_SC` | Tabelle | ✓ | ✓ | – | ✓ |
+| `K08_DZ_W` | Tabelle | ✓ | ✓ | – | ✓ |
+| `K08_PEN_KINDS` | Tabelle | ✓ | ✓ | – | ✓ |
+| `K08_PK_SC` | Tabelle | ✓ | ✓ | – | ✓ |
+| `K08_PP_TAC` | Tabelle | ✓ | ✓ | – | ✓ |
+| `K08_ROLE_W` | Tabelle | ✓ | ✓ | – | ✓ |
+| `K08_SCENES` | Tabelle | ✓ | ✓ | – | ✓ |
+| `K08_SHOT_W` | Tabelle | ✓ | ✓ | – | ✓ |
+| `K08_TACTIC` | Tabelle | ✓ | ✓ | – | ✓ |
+| `K08_W.FC` | Tabelle | ✓ | ✓ | – | – |
 | `K08_W.BOARDS_D` | Tabelle | ✓ | – | – | – |
 | `K08_W.CARRY` | Tabelle | ✓ | ✓ | – | – |
 | `K08_W.TRAP` | Tabelle | ✓ | – | – | – |
@@ -929,7 +929,7 @@ Stand: 2026-12-14 · erzeugt mit `npx tsx scripts/stellschrauben-inventur.ts` ·
 | `K08_W.OT_D` | Tabelle | ✓ | ✓ | – | – |
 | `K08_W.SO` | Tabelle | ✓ | ✓ | – | – |
 | `K08_W.FO` | Tabelle | ✓ | ✓ | – | – |
-| `KNOWLEDGE` | Tabelle | ✓ | ✓ | – | – |
+| `KNOWLEDGE` | Tabelle | ✓ | ✓ | – | ✓ |
 | `LAGE.RATE` | Tabelle | ✓ | ✓ | – | ✓ |
 | `LAGE.NEUTRAL` | Zahl | ✓ | ✓ | – | ✓ |
 | `LAGE.DOUBLE` | Zahl | ✓ | ✓ | – | ✓ |
@@ -1000,7 +1000,7 @@ Stand: 2026-12-14 · erzeugt mit `npx tsx scripts/stellschrauben-inventur.ts` ·
 | `MARKETING.SHOP` | Tabelle | ✓ | ✓ | – | – |
 | `MARKETING.REACH_SHARE` | Zahl | ✓ | ✓ | – | ✓ |
 | `MARKETING.REACH_REF` | Zahl | ✓ | ✓ | – | – |
-| `MARKET_TRAITS` | Tabelle | ✓ | – | ✓ | – |
+| `MARKET_TRAITS` | Tabelle | ✓ | ✓ | ✓ | ✓ |
 | `MARKET_VALUE.LEAGUE_BASE` | Tabelle | ✓ | ✓ | ✓ | – |
 | `MARKET_VALUE.CITY` | Tabelle | ✓ | ✓ | – | – |
 | `MARKET_VALUE.SPREAD` | Zahl | ✓ | ✓ | – | ✓ |
@@ -1075,7 +1075,7 @@ Stand: 2026-12-14 · erzeugt mit `npx tsx scripts/stellschrauben-inventur.ts` ·
 | `OUTLOOK.MID` | Zahl | ✓ | ✓ | – | ✓ |
 | `OUTLOOK.LOW` | Zahl | ✓ | ✓ | – | – |
 | `P12.ON` | Schalter | ✓ | ✓ | – | ✓ |
-| `PERK_COST` | Tabelle | ✓ | ✓ | – | – |
+| `PERK_COST` | Tabelle | ✓ | ✓ | – | ✓ |
 | `PERK_VALUE.IMPORT_HOUSING_FLIGHTS` | Zahl | ✓ | ✓ | – | – |
 | `PERK_VALUE.FAMILY_HOUSING_FAMILY` | Zahl | ✓ | ✓ | – | – |
 | `PERK_VALUE.FAMILY_WITHOUT` | Zahl | ✓ | ✓ | – | – |
@@ -1441,7 +1441,7 @@ Stand: 2026-12-14 · erzeugt mit `npx tsx scripts/stellschrauben-inventur.ts` ·
 | `ST.ST_CAMPAIGN` | Tabelle | ✓ | ✓ | – | – |
 | `ST.WEAR` | Zahl | ✓ | ✓ | – | ✓ |
 | `ST.DAY_SWING` | Zahl | ✓ | ✓ | – | – |
-| `STADIUM_TRAITS` | Tabelle | ✓ | – | ✓ | ✓ |
+| `STADIUM_TRAITS` | Tabelle | ✓ | ✓ | ✓ | ✓ |
 | `STAFF_QUALITY.BASE` | Zahl | ✓ | ✓ | – | – |
 | `STAFF_QUALITY.PER_DOUBLING` | Zahl | ✓ | ✓ | – | – |
 | `STAFF_QUALITY.MIN` | Zahl | ✓ | ✓ | – | – |
@@ -1548,13 +1548,13 @@ Stand: 2026-12-14 · erzeugt mit `npx tsx scripts/stellschrauben-inventur.ts` ·
 | `TRAIN.COACH_CHEM_BELOW` | Zahl | ✓ | ✓ | – | – |
 | `TRAIN.COACH_NEEDS_MAX` | Zahl | ✓ | ✓ | – | – |
 | `TRAIN.AUTO_TALENT_GAP` | Zahl | ✓ | ✓ | – | – |
-| `TRAIN_TRAITS` | Tabelle | ✓ | – | ✓ | ✓ |
+| `TRAIN_TRAITS` | Tabelle | ✓ | ✓ | ✓ | ✓ |
 | `TRAITS.BUFFER` | Zahl | ✓ | ✓ | – | ✓ |
 | `TRAITS.STRENGTH_AT` | Zahl | ✓ | ✓ | – | ✓ |
 | `TRAITS.STRENGTH_PER_POINT` | Zahl | ✓ | ✓ | – | – |
 | `TRAITS.MAX_VISIBLE` | Zahl | ✓ | ✓ | – | ✓ |
-| `TRAIT_RULES` | Tabelle | ✓ | – | – | – |
-| `TRAIT_THRESHOLD` | Tabelle | ✓ | – | – | ✓ |
+| `TRAIT_RULES` | Tabelle | ✓ | ✓ | – | ✓ |
+| `TRAIT_THRESHOLD` | Tabelle | ✓ | ✓ | – | ✓ |
 | `TRANSFER_WINDOW.PLANNING_MONTH` | Zahl | ✓ | ✓ | – | – |
 | `TRAVEL.BASE` | Tabelle | ✓ | ✓ | – | – |
 | `TRAVEL.BUS_PER_KM` | Zahl | ✓ | ✓ | – | – |

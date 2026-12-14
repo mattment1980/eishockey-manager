@@ -6,7 +6,7 @@ import type { ClubProfile } from '@ehm/schema';
  * Reine Parameteränderung → eine Zeile im CHANGELOG.md (alter → neuer Wert, Anlass, Kennzahl).
  */
 
-/** Gewichte der Kategorien für die Veränderung des Vertrauens (Punkte je Notenstufe) */
+/** Gewichte der Kategorien für die Veränderung des Vertrauens (Punkte je Notenstufe). Spanne je Kategorie 0–10 */
 export const BOARD_WEIGHTS = { sport: 7, finance: 4, squad: 2, youth: 1, fans: 1 } as const;
 
 export const BOARD = {

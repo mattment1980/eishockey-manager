@@ -23,6 +23,10 @@ export interface TraitRule {
 
 const COACHES: StaffRole[] = ['headCoach', 'assistantCoach', 'goalieCoach', 'youthCoach', 'athleticsCoach'];
 
+/**
+ * Regeln je Zug: Art (Spieler/Staff), Gewichte der Grundeigenschaften, Zielhäufigkeit, für wen. Spanne Gewichte −2 bis +2, Ziel 0–0,5
+ * (Anteil der Personen mit dem Zug); Schwellen dazu in `TRAIT_THRESHOLD`.
+ */
 export const TRAIT_RULES: Record<TraitId, TraitRule> = {
   // Persönlichkeit und Kabine
   leader: { kind: 'player', w: { dominance: 2, composure: 1, agreeableness: 1 }, target: 0.05 },

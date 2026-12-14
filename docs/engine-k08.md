@@ -16,7 +16,8 @@ Zustände: Bully → Aufbau → neutrale Zone (Einstieg oder Einwurf) → Angrif
 Ein Duell: `r = K·(Angreifer − Verteidiger + Eigenschaften)/20 + Zufall − Risiko + Tagesform + Druck + Chemie` mit eigenen Aufgaben je Wert (Checks, Stockarbeit, Spielverständnis …). Ausgang in vier Stufen: klar gewonnen (≥ `T_BIG`), gewonnen (≥ 0), verloren, klar verloren (< `T_CLEAR`, Konter).
 
 **Im Spiel ergänzt** (nicht im Prototyp):
-- **Schichten** (`SHIFTS`, `SHIFT_F` 45 s, `SHIFT_D` 50 s): eine Reihe bleibt eine Schicht auf dem Eis statt je Spielzug neu gewürfelt zu werden – für die Eisfläche nötig. Gegenprobe auf den Prototyp-Kadern: Kennzahlen innerhalb der Streuung (siehe unten).
+- **Schichten** (`SHIFT_F` 45 s, `SHIFT_D` 50 s): eine Reihe bleibt eine Schicht auf dem Eis statt je Spielzug neu gewürfelt zu werden – für die Eisfläche nötig; gelten immer (Schalter `SHIFTS` entfallen, T-12 B12).
+- **Verlängerung nach Ligaformat** (T-12 B7): Hauptrunde `regularOvertime` (heute 5 Minuten 3 gegen 3, danach Penaltyschießen), Playoffs `playoffOvertime` (20-Minuten-Drittel 5 gegen 5 bis zum Tor, höchstens `OT_PERIODS_MAX` 12). Höchstens 3 Feldspieler = 3 gegen 3, sonst volle Besetzung; ohne Penaltyschießen weitere Abschnitte bis zum Tor. Gegenprobe auf den Prototyp-Kadern: Kennzahlen innerhalb der Streuung (siehe unten).
 - **Matchups aus dem Matchplan** (Heim `MU_HOME` 0,8, Gast `MU_AWAY` 0,35), **Taktik je Sturmreihe** (`Matchplan.lineTactics`, optional; ohne Eintrag gilt die Mannschaftstaktik).
 - **Coaching-Regeln** wie bisher (Bedingungen, Aktionen, Regelplätze, schnelle/langsame Reaktion) und der **automatische Torhüterwechsel** nach vielen Gegentoren (M-02).
 - **Zustand und fremde Position** wirken als Faktor auf die 15 Spielwerte (`stateFactor`, `positionFit`; siehe „Zustand im Spiel“).

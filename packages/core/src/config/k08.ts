@@ -15,7 +15,10 @@ export const K08 = {
    * Form für Starke und Schwache gleich ist.
    */
   K: 0.028,
-  /** Schwellen des Duells: klar gewonnen / verloren (Scheibe weg) / klar verloren (Konter). Spannen 0,8–1,2 / −1,2 … −0,7 / −2 … −1,4 */
+  /**
+   * Schwellen des Duells: klar gewonnen / verloren (Scheibe weg) / klar verloren (Konter). Spannen 0,8–1,2 / −1,2 … −0,7 / −2 … −1,4.
+   * `T_CLEAR` **Heikel:** wirkt schief (×0,75 → +1,8 bis +2,3 Tore und +20–25 Punkte 10+-Spiele; ×1,25 → nur −1,0 bis −1,5); `THR` und `TSCALE` verstärken sich; −0,01 bei `THR` ≈ +0,11 Tore und +1 Punkt 10+-Spiele. Nur in kleinen Schritten, immer mit `simlab` über alle drei Ligen (T-12 B15).
+   */
   T_BIG: 1.0, T_LOSE: -0.9, T_CLEAR: -1.7,
   /** Punkte bei klar gewonnenem Duell ×BIG_MULT (1,2–2) */
   BIG_MULT: 1.5,
@@ -49,7 +52,10 @@ export const K08 = {
   EDGE: 0.5,
 
   // ---------------------------------------------------------------- Angriffsdrittel und Schuss
-  /** Faktor auf alle Schusschwellen (0,5–1); Schwellen je Taktik in K08_TACTIC bzw. THR_* */
+  /**
+   * Faktor auf alle Schusschwellen (0,5–1); Schwellen je Taktik in K08_TACTIC bzw. THR_*.
+   * **Heikel:** wirkt schief (×0,75 → +1,8 bis +2,3 Tore und +20–25 Punkte 10+-Spiele; ×1,25 → nur −1,0 bis −1,5); `THR` und `TSCALE` verstärken sich; −0,01 bei `THR` ≈ +0,11 Tore und +1 Punkt 10+-Spiele. Nur in kleinen Schritten, immer mit `simlab` über alle drei Ligen (T-12 B15).
+   */
   THR: 0.7,
   THR_point: 8.5, THR_slot: 12.0, THR_netFront: 10.5,
   /** Nach Block/Vorbei bleibt die Scheibe mit dieser Wahrscheinlichkeit im Drittel (0,4–0,7) */
@@ -74,7 +80,7 @@ export const K08 = {
   SIDE_MIN: 0.2, SIDE_MAX: 0.8,
   /** Torwahrscheinlichkeit je Schuss höchstens (0,4–1); wird in P-26 Schritt 4 gemessen und ggf. gestrichen (T-12 B18, O-50) */
   XG_MAX: 0.6,
-  /** Torhüter: Aussetzer-Chance (0–0,1) und Wirkung (Wertpunkte); Ruhe-Bezug in Sekunden; Nerven im engen Spielende */
+  /** Torhüter: Aussetzer-Chance (0–0,1) und Wirkung (Wertpunkte, 10–40); Ruhe-Bezug in Sekunden (Teiler, 120–480, größer 0, T-12 B13); Nerven im engen Spielende (0–4) */
   LAPSE: 0.06, LAPSE_PTS: 25, QUIET: 240, NERVE: 2.0,
   /** Abpraller wird festgehalten statt freigegeben (0,2–0,4) */
   FREEZE: 0.3,
@@ -93,12 +99,15 @@ export const K08 = {
   AST1: 1.0, AST2: 1.0, AST_VIS: true,
 
   // ---------------------------------------------------------------- Spieluhr (Sekunden je Szene, ×TSCALE ×Tempo)
-  /** TSCALE: Zeit je Spielzug ×TSCALE (0,7–1,1). Eichung im Spiel 07.12.2026: 0,8 → 0,9 (Welten mit Spielertypen, mehr hohes Tempo als im Prototyp): Tore L1/L2/L3 6,3/5,9/5,9, Bullys 58–62 */
+  /** TSCALE: Zeit je Spielzug ×TSCALE (0,7–1,1). Eichung im Spiel 07.12.2026: 0,8 → 0,9 (Welten mit Spielertypen, mehr hohes Tempo als im Prototyp): Tore L1/L2/L3 6,3/5,9/5,9, Bullys 58–62.
+   * `TSCALE` **Heikel:** wirkt schief (×0,75 → +1,8 bis +2,3 Tore und +20–25 Punkte 10+-Spiele; ×1,25 → nur −1,0 bis −1,5); `THR` und `TSCALE` verstärken sich; −0,01 bei `THR` ≈ +0,11 Tore und +1 Punkt 10+-Spiele. Nur in kleinen Schritten, immer mit `simlab` über alle drei Ligen (T-12 B15). Muss größer 0 sein, sonst steht die Uhr (T-12 B13).
+   */
   CLOCK: 3600, TSCALE: 0.9,
   T_FACEOFF: 3, T_BREAKOUT: 7, T_NEUTRAL: 5, T_LOOSE: 4,
   T_SCENE: { ecke: 5, kreisen: 4, linie: 2.5, slotpass: 1.5, quer: 1.5, torraum: 4 } as Record<string, number>,
   /** Jede Szene läuft mit eigener Zeit auf der Uhr (A-14) */
   SCENE_CLOCK: true,
+  /** Zeitfaktor je Tempo der Taktik (×TSCALE). Spanne 0,6–1,5, größer 0, sonst steht die Uhr (T-12 B13) */
   TEMPO: { slow: 1.2, normal: 1.0, high: 0.85 } as Record<string, number>,
   /** Risiko-Zuschlag des Tempos in Pass-Szenen und im Aufbau */
   TEMPO_RISK: { slow: -0.05, normal: 0, high: 0.07 } as Record<string, number>,
@@ -268,7 +277,7 @@ export const K08 = {
 };
 export type K08Params = typeof K08;
 
-/** Szenen im Angriffsdrittel: Rolle, Werte Angreifer, Werte Abwehr, Punkte, Risiko */
+/** Szenen im Angriffsdrittel: Rolle, Werte Angreifer, Werte Abwehr, Punkte, Risiko. Gewichte je Seite summieren auf 1; Spanne Punkte 0–10, Risiko 0–1 */
 export const K08_SCENES: Record<string, [string, Record<string, number>, Record<string, number>, number, number]> = {
   ecke: ['kraft', { strength: 0.5, bodyChecking: 0.25, workRate: 0.25 }, { strength: 0.4, bodyChecking: 0.4, defPositioning: 0.2 }, 2, 0.0],
   kreisen: ['techniker', { puckHandling: 0.5, agility: 0.3, skating: 0.2 }, { defPositioning: 0.5, stickChecking: 0.3, skating: 0.2 }, 3, 0.0],
@@ -277,47 +286,48 @@ export const K08_SCENES: Record<string, [string, Record<string, number>, Record<
   quer: ['spielmacher', { passing: 0.5, hockeyIQ: 0.5 }, { anticipation: 0.5, stickChecking: 0.3, defPositioning: 0.2 }, 7, 0.5],
   torraum: ['kraft', { strength: 0.6, bodyChecking: 0.2, workRate: 0.2 }, { strength: 0.5, defPositioning: 0.3, bodyChecking: 0.2 }, 3, 0.0],
 };
-/** Angriffstaktik: Schwelle (vor THR_*) und Mischung der Szenen */
+/** Angriffstaktik: Schwelle (vor THR_*) und Mischung der Szenen. Schwelle in Offensivpunkten, Spanne 8–14; Szenen-Mischung je Zeile summiert auf 1 */
 export const K08_TACTIC: Record<string, [number, Record<string, number>]> = {
   point: [9.5, { linie: 0.6, kreisen: 0.1, ecke: 0.1, slotpass: 0.1, quer: 0.05, torraum: 0.05 }],
   cycle: [10, { ecke: 0.4, kreisen: 0.4, linie: 0.05, slotpass: 0.1, quer: 0.03, torraum: 0.02 }],
   slot: [12.5, { slotpass: 0.4, quer: 0.3, kreisen: 0.1, linie: 0.05, ecke: 0.1, torraum: 0.05 }],
   netFront: [10, { ecke: 0.3, torraum: 0.45, linie: 0.1, kreisen: 0.05, slotpass: 0.07, quer: 0.03 }],
 };
-/** Überzahl-Formationen: Schwelle und Szenen */
+/** Überzahl-Formationen: Schwelle und Szenen. Schwelle in Offensivpunkten, Spanne 8–14; Szenen-Mischung je Zeile summiert auf 1 */
 export const K08_PP_TAC: Record<string, [number, Record<string, number>]> = {
   umbrella: [9.5, { linie: 0.45, slotpass: 0.15, quer: 0.1, kreisen: 0.1, ecke: 0.1, torraum: 0.1 }],
   overload: [9.5, { ecke: 0.3, torraum: 0.3, slotpass: 0.15, linie: 0.1, kreisen: 0.1, quer: 0.05 }],
   spread: [12.5, { quer: 0.35, slotpass: 0.3, linie: 0.15, kreisen: 0.1, ecke: 0.05, torraum: 0.05 }],
 };
-/** Unterzahl-Formation gegen Szene (+ = Vorteil Unterzahl) */
+/** Unterzahl-Formation gegen Szene (+ = Vorteil Unterzahl). Zuschlag auf das Risiko (× ST_MASTERY), Spanne −0,6 bis +0,4 */
 export const K08_PK_SC: Record<string, Record<string, number>> = {
   box: { slotpass: 0.15, torraum: 0.2, quer: 0.05, linie: -0.5, ecke: 0.05, kreisen: 0 },
   diamond: { linie: 0.2, slotpass: 0, quer: -0.2, torraum: 0, ecke: 0, kreisen: 0.05 },
   aggressive: { kreisen: 0.2, ecke: -0.1, linie: 0.1, quer: -0.25, slotpass: -0.1, torraum: -0.15 },
 };
-/** Abschluss je Angriffstaktik */
+/** Abschluss je Angriffstaktik. Gewichte je Zeile summieren auf 1, Spanne je Gewicht 0–1 */
 export const K08_SHOT_W: Record<string, Record<string, number>> = {
   slot: { shotAccuracy: 0.6, composure: 0.2, agility: 0.2 }, point: { shotPower: 0.6, shotAccuracy: 0.4 },
   netFront: { strength: 0.4, shotAccuracy: 0.3, puckHandling: 0.3 }, cycle: { shotAccuracy: 0.4, shotPower: 0.3, puckHandling: 0.3 },
 };
+/** Spielertypen in den Szenen: Werte je Rolle. Gewichte je Zeile summieren auf 1, Spanne je Gewicht 0–1 */
 export const K08_ROLE_W: Record<string, Record<string, number>> = {
   spielmacher: { passing: 0.5, hockeyIQ: 0.5 }, kraft: { strength: 0.6, bodyChecking: 0.4 },
   techniker: { puckHandling: 0.5, agility: 0.5 }, verteidiger: { passing: 0.5, shotPower: 0.5 },
 };
-/** Abwehrform: Werte der Deckung (zur Hälfte zusätzlich zu den Szenen-Werten) */
+/** Abwehrform: Werte der Deckung (zur Hälfte zusätzlich zu den Szenen-Werten). Gewichte je Zeile summieren auf 1, Spanne je Gewicht 0–1 */
 export const K08_DZ_W: Record<string, Record<string, number>> = {
   zone: { defPositioning: 0.5, stickChecking: 0.3, anticipation: 0.2 },
   man: { skating: 0.4, strength: 0.3, bodyChecking: 0.3 },
   swarm: { shotBlocking: 0.4, anticipation: 0.3, defPositioning: 0.3 },
 };
-/** Szene gegen Abwehrform (+ = Vorteil Abwehr) */
+/** Szene gegen Abwehrform (+ = Vorteil Abwehr). Zuschlag auf das Risiko, Spanne −0,5 bis +0,5 */
 export const K08_DZ_SC: Record<string, Record<string, number>> = {
   zone: { ecke: 0, kreisen: 0, linie: 0, slotpass: 0.1, quer: 0, torraum: -0.1 },
   man: { ecke: 0.1, kreisen: 0.3, linie: 0, slotpass: 0, quer: -0.3, torraum: 0.1 },
   swarm: { ecke: 0.05, kreisen: 0.08, linie: -0.15, slotpass: 0.12, quer: 0.08, torraum: 0.12 },
 };
-/** Aufbau: Träger (D = Verteidiger, W = Flügel) und seine Werte */
+/** Aufbau: Träger (D = Verteidiger, W = Flügel) und seine Werte. Gewichte je Zeile summieren auf 1, Spanne je Gewicht 0–1 */
 export const K08_BO: Record<string, ['D' | 'W', Record<string, number>]> = {
   short: ['D', { passing: 0.5, hockeyIQ: 0.3, composure: 0.2 }],
   d2d: ['D', { passing: 0.4, agility: 0.3, skating: 0.3 }],
@@ -325,7 +335,7 @@ export const K08_BO: Record<string, ['D' | 'W', Record<string, number>]> = {
   stretch: ['D', { passing: 0.6, hockeyIQ: 0.4 }],
   carry: ['D', { skating: 0.5, puckHandling: 0.5 }],
 };
-/** Aufbau gegen Forecheck (+ = Vorteil Forecheck) */
+/** Aufbau gegen Forecheck (+ = Vorteil Forecheck). Zuschlag im Duell, Spanne −0,4 bis +0,4 */
 export const K08_BO_FC: Record<string, Record<string, number>> = {
   short: { '1-2-2': 0, '2-1-2': 0.1, leftWingLock: 0, '1-3-1': -0.1 },
   d2d: { '1-2-2': 0.1, '2-1-2': -0.1, leftWingLock: 0, '1-3-1': 0 },
@@ -352,7 +362,7 @@ export const K08_W = {
 export const K08_COVER: Record<string, number> = { LW: 4, RW: 3, C: 1, LD: 2, RD: 0 };
 /** Taktikfuchs: Abwehrform gegen das Angriffsspiel des Gegners */
 export const K08_FOX_COUNTER: Record<string, string> = { slot: 'swarm', netFront: 'swarm', cycle: 'man', point: 'zone' };
-/** Arten der Strafen je Situation (Gewichte) – Statistik und Kommentar */
+/** Arten der Strafen je Situation (Gewichte) – Statistik und Kommentar. Relative Gewichte, Spanne je Gewicht 0–10 */
 export const K08_PEN_KINDS: Record<string, Record<string, number>> = {
   forecheck: { Behinderung: 3, Haken: 3, Halten: 2, 'Check von hinten': 1, 'Check gegen Kopf und Nacken': 0.15 },
   einwurf: { Halten: 3, Behinderung: 2, 'Check gegen die Bande': 2, Ellbogencheck: 1, 'Check gegen Kopf und Nacken': 0.15 },
