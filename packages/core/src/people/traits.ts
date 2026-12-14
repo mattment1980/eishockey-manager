@@ -63,3 +63,6 @@ export function newImport(world: World, p: Player, clubId: string): boolean {
 export function traitCount(world: World, clubId: string, id: TraitId): number {
   return squadOf(world, clubId).filter((p) => p.traits.some((t) => t.id === id && t.strength >= 50)).length;
 }
+
+/** Züge, die Spieler haben können (ohne Staff-Züge) – für Suche und Anzeige (P-12 12c) */
+export const playerTraitIds = (): TraitId[] => (Object.keys(TRAIT_RULES) as TraitId[]).filter((k) => TRAIT_RULES[k].kind === 'player');

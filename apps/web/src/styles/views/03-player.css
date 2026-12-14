@@ -82,3 +82,10 @@
 .cp-facts > div { display: flex; justify-content: space-between; font-size: 0.85rem; }
 .cp-facts dt { color: var(--muted); } .cp-facts dd { margin: 0; font-weight: 600; }
 .sheet-suspend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+/* P-12 12c: Zug-Symbole klein in Listen, Zug-Auswahl im Filter */
+.trait-mini { display: inline-flex; gap: 3px; vertical-align: middle; margin-left: 4px; }
+.trait-mini .cp-trait.small .cp-trait-icon { width: 22px; height: 22px; font-size: 0.6rem; }
+.trait-filter { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+.trait-pick { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px 3px 3px; background: var(--panel); border: 1px solid var(--line); color: #c6d2e8; font-size: 0.75rem; cursor: pointer; }
+.trait-pick.on { border-color: var(--ice); background: color-mix(in srgb, var(--ice) 14%, var(--panel)); color: var(--text); }
+.trait-pick .cp-trait { pointer-events: none; }

@@ -10,4 +10,4 @@ export {
   recentCoachChanges, releaseStaff, setStaffLeave, severance, staffDemand, staffLevel, staffQualityFor, staffSalary,
 } from './staff.ts';
 export { type PsycheSeen, neutralPsyche, psycheView, rollPsyche } from './psyche.ts';
-export { type TraitHolder, deriveTraits, initialTraits, newImport, traitCount, traitFits, traitScore } from './traits.ts';
+export { type TraitHolder, deriveTraits, playerTraitIds, initialTraits, newImport, traitCount, traitFits, traitScore } from './traits.ts';

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { Player, Position, World } from '@ehm/schema';
-import { ageOn, injuryStatus, leaguesByLevel, leagueShort, type PlayerView, type AttrView, clubOf, youngClass } from '@ehm/core';
-import { NATION_LABEL, SKATER_LABEL, GOALIE_LABEL, euro } from '../labels.ts';
+import { p12On, playerTraitIds, type PsycheSeen, ageOn, injuryStatus, leaguesByLevel, leagueShort, type PlayerView, type AttrView, clubOf, youngClass } from '@ehm/core';
+import { NATION_LABEL, SKATER_LABEL, GOALIE_LABEL, PSYCHE_LABEL, TRAIT_LABEL, euro } from '../labels.ts';
+import { TraitTile } from './CharacterProfile.tsx';
 
 /**
  * Gemeinsame Spielerfilter für Markt und Scouting: Position, Altersgruppe, Herkunft (Inländer/Import),
@@ -60,10 +61,13 @@ export interface PlayerFilter {
   attrs: AttrFilter[];
   showUnknown: boolean;
   sort: 'overall' | 'talent' | 'age' | 'salary' | 'knowledge';
+  /** P-12 12c: gesuchte Charakterzüge (alle müssen bekannt sein) und Grundeigenschaften (hoch bzw. niedrig, nach eurem Wissen) */
+  traits: string[];
+  psyche: { key: string; dir: 'hi' | 'lo' }[];
 }
 export const DEFAULT_FILTER: PlayerFilter = {
   positions: [], ageMin: 16, ageMax: 40, origin: 'all', nations: [], leagues: [], overallMin: 0, talentMin: 0, contract: 'all',
-  healthyOnly: false, shoots: 'all', maxSalary: 0, minKnowledge: 1, attrs: [], showUnknown: false, sort: 'overall',
+  healthyOnly: false, shoots: 'all', maxSalary: 0, minKnowledge: 1, attrs: [], showUnknown: false, sort: 'overall', traits: [], psyche: [],
 };
 
 const ATTR_OPTIONS: { key: string; label: string }[] = [
@@ -88,7 +92,7 @@ export function useStoredFilter(key: string): [PlayerFilter, (f: PlayerFilter) =
 export function activeCount(f: PlayerFilter): number {
   return (f.ageMin > 16 || f.ageMax < 40 ? 1 : 0) + (f.nations.length ? 1 : 0) + (f.leagues?.length ? 1 : 0) + (f.overallMin ? 1 : 0) + (f.talentMin ? 1 : 0)
     + (f.contract !== 'all' ? 1 : 0) + (f.healthyOnly ? 1 : 0) + (f.shoots !== 'all' ? 1 : 0) + (f.maxSalary ? 1 : 0)
-    + (f.minKnowledge > 1 ? 1 : 0) + f.attrs.filter((a) => a.min).length
+    + (f.minKnowledge > 1 ? 1 : 0) + f.attrs.filter((a) => a.min).length + (f.traits?.length ?? 0) + (f.psyche?.length ?? 0)
     + (f.positions.length && !POS_GROUPS.some((g) => g.pos.join() === f.positions.join()) ? 1 : 0);
 }
 
@@ -115,8 +119,17 @@ export function matchesBasic(world: World, p: Player, f: PlayerFilter, countryCo
 }
 
 /** Filter auf Basis der Scouting-Einschätzung */
-export function matchesView(p: Player, v: PlayerView, f: PlayerFilter, salary?: number): boolean {
+export function matchesView(p: Player, v: PlayerView, f: PlayerFilter, salary?: number, seen?: PsycheSeen[]): boolean {
   if (v.level < f.minKnowledge) return false;
+  // P-12: Züge nur, soweit sie bekannt sind; Grundeigenschaften nach der Spanne (hoch = sicher ab Feld 4, niedrig = sicher bis Feld 2)
+  if (f.traits?.length) {
+    const known = new Set(p.traits.slice(0, v.traitsVisible).filter((t) => t.strength >= 50).map((t) => t.id as string));
+    if (!f.traits.every((t) => known.has(t))) return false;
+  }
+  if (f.psyche?.length) {
+    if (!seen) return false;
+    if (!f.psyche.every((q) => { const s = seen.find((x) => x.key === q.key); return !!s && (q.dir === 'hi' ? s.lo >= 4 : s.hi <= 2); })) return false;
+  }
   if (f.maxSalary && salary !== undefined && salary > f.maxSalary) return false;
   if (f.overallMin) {
     const e = estimate(v.overall);
@@ -270,6 +283,7 @@ export function FilterPanel({ f, setF, nations, salary = true, contract = true, 
         </div>
       ))}
       {f.attrs.length < 4 && <button className="btn" onClick={() => setF({ ...f, attrs: [...f.attrs, { key: 'skating', min: 10 }] })}>+ Fähigkeit hinzufügen</button>}
+      {p12On() && <CharacterFilter f={f} setF={setF} />}
       <label className="check"><input type="checkbox" checked={f.showUnknown} onChange={(e) => setF({ ...f, showUnknown: e.target.checked })} /> Spieler mit unbekannten Werten trotzdem zeigen</label>
       <p className="muted small">Stärke-, Talent- und Fähigkeitsfilter nutzen eure Scouting-Einschätzung: exakte Werte bei Stufe 4, die Mitte der Spanne bei Stufe 3, die Kategorie bei Stufe 2. Bei Stufe 1 sind die Werte unbekannt. Die Auswahl bleibt gespeichert.</p>
       <button className="btn ghost" onClick={() => setF({ ...DEFAULT_FILTER, sort: f.sort })}>Filter zurücksetzen</button>
@@ -295,4 +309,30 @@ export function nationCounts(players: Player[]): [string, number][] {
   const m = new Map<string, number>();
   for (const p of players) for (const n of p.nationalities) m.set(n, (m.get(n) ?? 0) + 1);
   return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+}
+
+/** P-12 12c: Suche nach Charakterzügen (Symbole) und Grundeigenschaften – nur, was ihr über den Spieler wisst */
+function CharacterFilter({ f, setF }: { f: PlayerFilter; setF: (f: PlayerFilter) => void }) {
+  const traits = f.traits ?? [], psyche = f.psyche ?? [];
+  const ids = playerTraitIds();
+  const toggle = (id: string) => setF({ ...f, traits: traits.includes(id) ? traits.filter((x) => x !== id) : [...traits, id] });
+  const options = Object.entries(PSYCHE_LABEL).flatMap(([key, l]) => [{ key, dir: 'hi' as const, label: `${l.name}: ${l.high}` }, { key, dir: 'lo' as const, label: `${l.name}: ${l.low}` }]);
+  return (
+    <>
+      <h4>Charakter</h4>
+      <div className="trait-filter">
+        {ids.map((id) => (
+          <button key={id} className={`trait-pick ${traits.includes(id) ? 'on' : ''}`} onClick={() => toggle(id)}><TraitTile id={id} small /><span>{TRAIT_LABEL[id].name}</span></button>
+        ))}
+      </div>
+      <div className="attr-filter">
+        <select className="select" value="" onChange={(e) => { const o = options[Number(e.target.value)]; if (o && !psyche.some((q) => q.key === o.key)) setF({ ...f, psyche: [...psyche, { key: o.key, dir: o.dir }] }); }}>
+          <option value="">+ Grundeigenschaft …</option>
+          {options.map((o, i) => <option key={i} value={i}>{o.label}</option>)}
+        </select>
+        {psyche.map((q) => <button key={q.key} className="fchip on" onClick={() => setF({ ...f, psyche: psyche.filter((x) => x.key !== q.key) })}>{PSYCHE_LABEL[q.key].name}: {q.dir === 'hi' ? PSYCHE_LABEL[q.key].high : PSYCHE_LABEL[q.key].low} ✕</button>)}
+      </div>
+      <p className="muted small">Gefunden wird nur, was ihr über einen Spieler wisst – unbekannte Züge und Eigenschaften zählen nicht.</p>
+    </>
+  );
 }
