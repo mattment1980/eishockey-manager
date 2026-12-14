@@ -1,3 +1,4 @@
+import { COND } from '../config/condition.ts';
 import { traitCount } from '../people/index.ts';
 import { EVENT_TRAITS } from '../config/events.ts';
 import { fanMoodShift } from '../business/index.ts';
@@ -267,7 +268,7 @@ export function updateMoods(world: World, games: { fixture: Fixture; result: Mat
   // „Spiel der Saison“: Delle danach
   for (const id of gos) {
     const ids = new Set(squadOf(w, id).map((p) => p.id));
-    w = { ...w, players: w.players.map((p) => (ids.has(p.id) ? { ...p, condition: { ...p.condition, morale: r1(clamp(p.condition.morale + EVT.GOS_MORALE_AFTER, 0, 100)), fitness: r1(clamp(p.condition.fitness + EVT.GOS_FITNESS_AFTER, 40, 100)) } } : p)) };
+    w = { ...w, players: w.players.map((p) => (ids.has(p.id) ? { ...p, condition: { ...p.condition, morale: r1(clamp(p.condition.morale + EVT.GOS_MORALE_AFTER, 0, 100)), fitness: r1(clamp(p.condition.fitness + EVT.GOS_FITNESS_AFTER, COND.FITNESS_MIN, 100)) } } : p)) };
   }
   return w;
 }

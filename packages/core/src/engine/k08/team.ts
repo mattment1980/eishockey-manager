@@ -53,9 +53,12 @@ const conditionOf = (p: Player) => ({ fitness: p.condition?.fitness ?? 100, form
 /** Verbrauchsfaktor aus der Ausdauer (P-22 Tank): exp(−STAMINA_K × (Ausdauer − 135) / 20) */
 export const drainFactor = (stamina: number): number => Math.exp(-TANK.STAMINA_K * (stamina - 135) / 20);
 
+/** Tankstand eines Feldspielers (Fitness im Spiel), nie unter 0 (T-12 B9) */
+export const tankOf = (p: SK): number => Math.max(0, p.fit0 - p.perm - p.temp);
+
 /** Spielwerte eines Feldspielers aus Rohwerten und Zustand neu berechnen (P-22: Tankstand als Fitness) */
 export function refreshSkater(sk: SK): void {
-  const fit = sk.fit0 - sk.perm - sk.temp;
+  const fit = tankOf(sk);
   if (sk.f === sk.f && Math.abs(fit - sk.fitAt) < TANK.REFRESH_STEP && Math.abs(sk.gm - sk.mAt) < MOOD.REFRESH_STEP) return;
   sk.fitAt = fit; sk.mAt = sk.gm;
   sk.sf = stateFactor({ fitness: fit, form: sk.formv, morale: sk.gm });

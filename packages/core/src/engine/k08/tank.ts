@@ -7,10 +7,8 @@
 import { MOOD, TANK } from '../../config/playerState.ts';
 import type { Side } from '../../base/index.ts';
 import type { Game } from './game.ts';
-import { refreshGoalie, refreshSkater, type SK, type TK } from './team.ts';
+import { refreshGoalie, refreshSkater, tankOf, type SK, type TK } from './team.ts';
 
-/** Tankstand eines Feldspielers (Fitness im Spiel) */
-export const tankOf = (p: SK): number => p.fit0 - p.perm - p.temp;
 
 /**
  * Tank eines Spielers über `dt` Sekunden: auf dem Eis Verbrauch (Teil bleibt, Teil erholbar), sonst Erholung des erholbaren Teils.

@@ -70,6 +70,10 @@ export const K08 = {
   SHOOT_EXP3: 0.8, PASSER_SHOOT: 0.15, EGO: 1.3,
   /** Zielen auf die schwächere Torhüterseite (0–1) */
   AIM: 0.6,
+  /** Zielen: Seite des Schusses (Fanghand) mit höchstens SIDE_MAX und mindestens SIDE_MIN Wahrscheinlichkeit – eine Wahl der Seite, kein Korridor des Ergebnisses (0–0,5 / 0,5–1) (T-12 B18) */
+  SIDE_MIN: 0.2, SIDE_MAX: 0.8,
+  /** Torwahrscheinlichkeit je Schuss höchstens (0,4–1); wird in P-26 Schritt 4 gemessen und ggf. gestrichen (T-12 B18, O-50) */
+  XG_MAX: 0.6,
   /** Torhüter: Aussetzer-Chance (0–0,1) und Wirkung (Wertpunkte); Ruhe-Bezug in Sekunden; Nerven im engen Spielende */
   LAPSE: 0.06, LAPSE_PTS: 25, QUIET: 240, NERVE: 2.0,
   /** Abpraller wird festgehalten statt freigegeben (0,2–0,4) */
@@ -120,6 +124,10 @@ export const K08 = {
   // ---------------------------------------------------------------- Eigene Aufgaben je Wert (Lauf E/m10), 0 = aus
   /** Checks (Ecke/Torraum), Stockarbeit (gegen Pässe), Spielverständnis (Pässe), Nervenstärke (Abschluss), Blocken, Schusskraft */
   CHK_K: 0.2, STK_K: 0.2, IQ_K: 0.2, COMP_K: 0.2, BLK_K: 0.5, SP_K: 0.3,
+  /** Bezugswert der eigenen Aufgaben: ein Spielwert in dieser Höhe wirkt neutral (Skala 0–200; 140 ≈ Anzeige 14) (T-12 B18) */
+  ATTR_REF: 140,
+  /** Untergrenze der Faktoren Schusskraft, Nervenstärke, Wendigkeit und Blocken (0–1); entfällt in P-26 Schritt 4 durch die Exponentialform (T-12 B18) */
+  FACTOR_MIN: 0.3,
   /** Wendigkeit: am Blocker vorbei (0–2) */
   AG_BLOCK: 1.0,
   /** Härte der Taktik im Zweikampf an Bande und Tor */

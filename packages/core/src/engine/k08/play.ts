@@ -100,8 +100,8 @@ export function possession(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], start: 
     const wA = w(actor, wa), wD = w(opp, wd);
     let r = game.k * (wA - wD + tb) / 20 + rng.normal(0, 1) - risk + A.form + A.pushOff - D.form - D.pushDef + chem;
     // eigene Aufgaben: Checks an Bande/vor dem Tor, Stockarbeit und Spielverständnis bei Pässen, Härte der Abwehr
-    if (sc === 'ecke' || sc === 'torraum') r -= K08.CHK_K * (opp.v.bodyChecking - 140) / 100 + K08.PHYS_DUEL * ({ fair: -1, normal: 0, hard: 1 } as const)[D.tac.physicality];
-    if (PASS_SCENES.has(sc)) r += K08.IQ_K * (actor.v.hockeyIQ - 140) / 100 - K08.STK_K * (opp.v.stickChecking - 140) / 100;
+    if (sc === 'ecke' || sc === 'torraum') r -= K08.CHK_K * (opp.v.bodyChecking - K08.ATTR_REF) / 100 + K08.PHYS_DUEL * ({ fair: -1, normal: 0, hard: 1 } as const)[D.tac.physicality];
+    if (PASS_SCENES.has(sc)) r += K08.IQ_K * (actor.v.hockeyIQ - K08.ATTR_REF) / 100 - K08.STK_K * (opp.v.stickChecking - K08.ATTR_REF) / 100;
     const zustand = stateDuel(game, r, sc, actor, opp, wA, wD);
     game.rec.scene(ctx.a, sc, actor.id, opp.id, rd(r), ausgang(r), mism > 0, mism > 0 ? ctx.mmGrund : undefined, i, zustand);
     if (r < K08.T_CLEAR) {
@@ -143,9 +143,9 @@ function missXg(A: TK, D: TK, shooter: SK, over: number, last: string | null, is
   const ppq = 1 + (K08.PP_Q - 1) * ad * (ad === 2 ? K08.PP_2X : 1);
   let pg = ppq * (K08.SHOT_BASE + K08.SHOT_DANGER * over) * Math.exp(K08.K_G * (w(shooter, K08_SHOT_W[A.oz]) - gv) / 20);
   if (isD && !ctx.rebound) pg *= K08.D_SHOT_Q;
-  if (last === 'linie' || (isD && !ctx.rebound)) pg *= Math.max(0.3, 1 + K08.SP_K * (shooter.v.shotPower - 140) / 100);
+  if (last === 'linie' || (isD && !ctx.rebound)) pg *= Math.max(K08.FACTOR_MIN, 1 + K08.SP_K * (shooter.v.shotPower - K08.ATTR_REF) / 100);
   if (ctx.rebound) pg *= K08.RB_XG;
-  return Math.min(0.6, pg);
+  return Math.min(K08.XG_MAX, pg);
 }
 
 /** Schuss: Block, daneben, Torhüter-Duell je Situation (alle Torhüter-Werte) */
@@ -166,13 +166,13 @@ export function shot(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], over: number,
   const loc = ctx.rebound ? 'rebound' : last === 'linie' || isD ? 'point' : last === 'slotpass' || last === 'quer' || last === 'torraum' ? 'slot' : 'circle';
   const rec = game.rec;
   if (rng.next() < blk * (1 + (w(blocker, { shotBlocking: 0.7, anticipation: 0.3 }) - w(shooter, { shotAccuracy: 1 })) / 150)
-    * Math.max(0.3, 1 - K08.AG_BLOCK * (shooter.v.agility - 140) / 100) * Math.max(0.3, 1 + K08.BLK_K * (blocker.v.shotBlocking - 140) / 100) * opfer(blocker)) {
+    * Math.max(K08.FACTOR_MIN, 1 - K08.AG_BLOCK * (shooter.v.agility - K08.ATTR_REF) / 100) * Math.max(K08.FACTOR_MIN, 1 + K08.BLK_K * (blocker.v.shotBlocking - K08.ATTR_REF) / 100) * opfer(blocker)) {
     game.momentum(ctx.b, K08.MOM_BLOCK);
     game.stat(blocker.id, 'blocks'); game.stat(shooter.id, 'shotAttempts'); game.stat(shooter.id, 'shotsBlockedAgainst');
     rec.shot(ctx, { shooter: shooter.id, passer, blocker: blocker.id, ergebnis: 'geblockt', szene: last, loc, xg: 0 });
     return 'block';
   }
-  if (rng.next() < K08.MISS * (1 - (shooter.v.shotAccuracy - 140) / 200)) {
+  if (rng.next() < K08.MISS * (1 - (shooter.v.shotAccuracy - K08.ATTR_REF) / 200)) {
     // Statistik: Fehlschüsse ohne echte Torchance (Querschläger, Verlegenheitsschuss) zählen nicht als Schussversuch
     const est = missXg(A, D, shooter, over, last, isD, ctx, game.adv(ctx.a));
     const counted = est >= K08.COUNT_XG;
@@ -184,9 +184,9 @@ export function shot(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], over: number,
   const g = D.g;
   const low = rng.next() < (A.oz === 'point' || A.oz === 'netFront' ? 0.6 : 0.4);
   // Schützen zielen auf die schwächere Seite – je besser Spielverständnis und Genauigkeit, desto gezielter
-  const aim = K08.AIM * (1 + (w(shooter, { hockeyIQ: 0.5, shotAccuracy: 0.5 }) - 140) / 100);
+  const aim = K08.AIM * (1 + (w(shooter, { hockeyIQ: 0.5, shotAccuracy: 0.5 }) - K08.ATTR_REF) / 100);
   const pgSide = 0.5 + (shooter.hand === D.catches ? 0.08 : -0.08) + aim * (g.blocker - g.glove) / 40;
-  const side = rng.next() < Math.min(0.8, Math.max(0.2, pgSide)) ? 'glove' : 'blocker';
+  const side = rng.next() < Math.min(K08.SIDE_MAX, Math.max(K08.SIDE_MIN, pgSide)) ? 'glove' : 'blocker';
   const hand = low ? 'lowShots' : side;
   let gw: Record<string, number>;
   if (ctx.rebound) gw = { reflexes: 0.5, agility: 0.3, [hand]: 0.2 };
@@ -212,20 +212,20 @@ export function shot(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], over: number,
     const gref = (gvx + ga) / 2;
     let pg = ppq * (K08.SHOT_BASE + K08.SHOT_DANGER * over) * Math.exp(K08.K_G * (sv - gvx) / 20 + K08.K_GG * (gref - gvx) / 20 - gf);
     if (isD && !ctx.rebound) pg *= K08.D_SHOT_Q;
-    if (last === 'linie' || (isD && !ctx.rebound)) pg *= Math.max(0.3, 1 + K08.SP_K * (shooter.v.shotPower - 140) / 100);
-    pg *= Math.max(0.3, 1 + K08.COMP_K * (shooter.v.composure - 140) / 100);
+    if (last === 'linie' || (isD && !ctx.rebound)) pg *= Math.max(K08.FACTOR_MIN, 1 + K08.SP_K * (shooter.v.shotPower - K08.ATTR_REF) / 100);
+    pg *= Math.max(K08.FACTOR_MIN, 1 + K08.COMP_K * (shooter.v.composure - K08.ATTR_REF) / 100);
     if (ctx.rebound) pg *= K08.RB_XG;
     return pg;
   };
   const pg = chance(gv, D.gform);
-  const xg = Math.min(0.6, pg);
+  const xg = Math.min(K08.XG_MAX, pg);
   const goal = rng.next() < xg;
   game.stat(shooter.id, 'shotsOnGoal'); game.stat(shooter.id, 'xg', xg);
   const gid = D.goalieId;
   if (!game.pulled[ctx.b]) {
     game.stat(gid, goal ? 'goalsAgainst' : 'saves'); game.stat(gid, 'shotsAgainst');
     // P-22 T-7: Erwartung mit dem Nennwert des Torhüters – ohne Tagesform, Aussetzer mit seiner Wahrscheinlichkeit (Maßstab der Form)
-    game.stat(gid, 'xgaNominal', (1 - lapse) * Math.min(0.6, chance(gv0 + nerve, 0)) + lapse * Math.min(0.6, chance(gv0 - K08.LAPSE_PTS + nerve, 0)));
+    game.stat(gid, 'xgaNominal', (1 - lapse) * Math.min(K08.XG_MAX, chance(gv0 + nerve, 0)) + lapse * Math.min(K08.XG_MAX, chance(gv0 - K08.LAPSE_PTS + nerve, 0)));
     tankShot(D);
   }
   rec.shot(ctx, {

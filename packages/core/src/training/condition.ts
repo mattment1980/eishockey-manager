@@ -72,7 +72,7 @@ export function partyNights(world: World, date: string): World {
   return {
     ...world,
     players: world.players.map((p) => (hit.has(p.id) ? { ...p, condition: { ...p.condition,
-      fitness: clamp(p.condition.fitness + fx.FITNESS, 40, 100), morale: clamp(p.condition.morale + fx.MORALE, 0, 100) } } : p)),
+      fitness: clamp(p.condition.fitness + fx.FITNESS, COND.FITNESS_MIN, 100), morale: clamp(p.condition.morale + fx.MORALE, 0, 100) } } : p)),
   };
 }
 
@@ -133,7 +133,7 @@ export function updateCondition(world: World, games: { fixture: Fixture; result:
       // P-22 T-3: Zuschlag für Minuten über der normalen Eiszeit je Position
       const over = p.position === 'G' ? 0 : COND.OVERLOAD_PER_MIN * Math.max(0, minutes - (isDefensePos(p.position) ? COND.OVERLOAD_FROM_D : COND.OVERLOAD_FROM_F));
       const drain = p.position === 'G' ? (COND.DRAIN_GOALIE * minutes) / 60 : (minutes * COND.DRAIN_PER_MIN + over) * (1.15 - toDisplay(p.skater.stamina) / 70);
-      const fitness = clamp(p.condition.fitness - drain, 40, 100);
+      const fitness = clamp(p.condition.fitness - drain, COND.FITNESS_MIN, 100);
       const steady = 1.4 - p.hidden.consistency / 200; // 0,4 (sehr beständig) … 1,4 (launisch)
       const noise = (hash01(`${g.fixtureId}:${p.id}:form`) - 0.5) * 6 * steady;
       const perf = performanceVsExpectation(p, g.stats, g.won, g.gap, g.teamStr, g.oppDef) * 4 * (0.6 + steady * 0.4);

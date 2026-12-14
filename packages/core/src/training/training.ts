@@ -1,3 +1,4 @@
+import { COND } from '../config/condition.ts';
 import { r1, staffOfClub } from '../base/index.ts';
 import { fixturesOfClub } from '../base/index.ts';
 import type { World, Club, Player, Fixture, Training, TrainingUnit, TrainingFocus, TrainingIntensity, IndividualFocus, AutoPick } from '@ehm/schema';
@@ -184,7 +185,7 @@ function trainClubWeek(world: World, club: Club, start: string, boost: number, c
       fitness: e0.fitness < 0 ? e0.fitness * grind.FITNESS : e0.fitness,
       morale: e0.morale - (hardUnits >= 2 ? grind.MORALE * Math.max(0, 100 - p.psyche.professionalism) / 100 : 0),
     } : e0;
-    players.set(p.id, { ...p, condition: { ...p.condition, fitness: r1(clamp(p.condition.fitness + e.fitness, 40, 100)), morale: r1(clamp(p.condition.morale + e.morale, 0, 100)) } });
+    players.set(p.id, { ...p, condition: { ...p.condition, fitness: r1(clamp(p.condition.fitness + e.fitness, COND.FITNESS_MIN, 100)), morale: r1(clamp(p.condition.morale + e.morale, 0, 100)) } });
   }
   // Entwicklungs-Log
   const log = { ...club.training.log };

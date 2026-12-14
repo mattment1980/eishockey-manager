@@ -1,3 +1,4 @@
+import { COND } from '../config/condition.ts';
 import { r1, p12On } from '../base/index.ts';
 import type { World, Club, Player, TraitId, EventLog, PsycheKey } from '@ehm/schema';
 import { fixturesOfClub, losingStreak } from '../base/index.ts';
@@ -284,7 +285,7 @@ export function applyEffects(world: World, clubId: string, effects: Effect[], ct
           if (e.kind === 'morale' && e.traits) for (const [t, f] of Object.entries(e.traits)) if (hasTrait(p, t as TraitId)) amount *= f!;
           if (e.kind === 'morale' && e.react) amount *= Math.max(0, 1 + e.react.k * (p.psyche[e.react.key] - 100) / 100);
           const key = e.kind;
-          const lo = key === 'fitness' ? 40 : 0;
+          const lo = key === 'fitness' ? COND.FITNESS_MIN : 0;
           changed.set(p.id, { ...p, condition: { ...p.condition, [key]: r1(clamp(p.condition[key] + amount, lo, 100)) } });
         }
         break;

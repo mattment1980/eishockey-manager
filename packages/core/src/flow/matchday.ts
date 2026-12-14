@@ -1,3 +1,4 @@
+import { COND } from '../config/condition.ts';
 import { clubOf, squadOf, contractedTo } from '../base/index.ts';
 import { loanDay, trackLoans } from '../youth/index.ts';
 import { equipmentMorale, travelMorale } from '../business/index.ts';
@@ -136,7 +137,7 @@ export function matchInputFor(world: World, fixture: Fixture, homeEdge?: number)
     const morale = equipmentMorale(world, c) + (trip ? travelMorale(c) : 0);
     const tired = trip?.fatigue ?? 0;
     const players = [...roster, ...short.temps].map((p) => matchReady(p, fixture.date)).map((p) => (gos ? { ...p, condition: { ...p.condition, form: Math.min(100, p.condition.form + EVT.GOS_FORM) } } : p))
-      .map((p) => (tired || morale ? { ...p, condition: { ...p.condition, fitness: Math.max(40, p.condition.fitness - tired), morale: Math.max(0, Math.min(100, p.condition.morale + morale)) } } : p));
+      .map((p) => (tired || morale ? { ...p, condition: { ...p.condition, fitness: Math.max(COND.FITNESS_MIN, p.condition.fitness - tired), morale: Math.max(0, Math.min(100, p.condition.morale + morale)) } } : p));
     const byId = new Map(players.map((p) => [p.id, p]));
     // Formationen nur mit aufgestellten Spielern (z. B. nach Umbau der Reihen)
     plan = sanitizePlan(plan, byId);

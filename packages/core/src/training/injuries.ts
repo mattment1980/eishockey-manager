@@ -1,3 +1,4 @@
+import { COND } from '../config/condition.ts';
 import { equipmentInjury } from '../business/index.ts';
 import type { World, Player, Injury, InjuryKind, Matchplan, Fixture, News, NewsTopic, Club, Position } from '@ehm/schema';
 import { amplified, roomAmp } from '../base/index.ts';
@@ -293,7 +294,7 @@ export function coverInjuries(world: World, date: string, opts: { human?: boolea
 /** Spieler für die Simulation: angeschlagene Spieler mit Abzug */
 export function matchReady(p: Player, date: string): Player {
   if (injuryStatus(p, date) !== 'knock') return p;
-  return { ...p, condition: { ...p.condition, fitness: Math.max(40, p.condition.fitness - INJ.KNOCK_FITNESS) } };
+  return { ...p, condition: { ...p.condition, fitness: Math.max(COND.FITNESS_MIN, p.condition.fitness - INJ.KNOCK_FITNESS) } };
 }
 
 /** Anzahl nicht einsetzbarer Spieler je Verein (für Statistik und Kalibrierung) */
