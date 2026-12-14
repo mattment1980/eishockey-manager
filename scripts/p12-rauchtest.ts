@@ -10,38 +10,77 @@
  *  3. Bewegen sich die Beziehungen (Freundschaften, Abneigungen, Feindschaften, Integrationsfiguren, Lager)?
  *  4. Bindung und Wechselwünsche.
  *  5. Nutzt die KI ihre Mittel (Termine aus P-12, Topf, Trainerwechsel, Unruhestifter, Suspendierung, Pressekonferenzen)?
+ *  6. (O-54) In wie vielen Vereinswochen gibt es Unruhestifter bzw. zwei Lager?
+ *  7. (O-55) Sommerpause: Was bleibt von Beziehungen und Bindung, gehen Spieler mit Wechselwunsch, entstehen beste Freunde?
  *
- * Aufruf: npx tsx scripts/p12-rauchtest.ts [Tage, Standard 400 = ganze Saison] [Startwerte, Standard 2026,2027]
+ * Aufruf: npx tsx scripts/p12-rauchtest.ts [Tage je Saison, Standard 400 = ganze Saison] [Startwerte, Standard 2026,2027] [Saisons, Standard 1]
  */
 import { generateWorld } from '@ehm/data';
-import { CONFIG, RANDOM_EVENTS, TERMINE, advanceDays, cabinCamps, cabinHubs, cabinMood, cabinPairs, calmOf, daysBetween, leadershipMood, seasonRunning } from '@ehm/core';
+import { advanceOffseason } from '@ehm/data';
+import { CONFIG, RANDOM_EVENTS, TERMINE, advanceDays, cabinCamps, cabinHubs, cabinMood, cabinPairs, calmOf, daysBetween, leadershipMood, offseasonPhase, seasonRunning, troublemakers } from '@ehm/core';
 import type { World } from '@ehm/schema';
 
 const maxDays = Number(process.argv[2] ?? 400);
 const seeds = (process.argv[3] ?? '2026,2027').split(',').map(Number);
+const seasons = Number(process.argv[4] ?? 1);
 const REL = CONFIG.REL;
 const pct = (a: number, b: number) => (b ? `${((100 * a) / b).toFixed(0)} %` : '–');
 const q = (xs: number[], f: number) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.min(s.length - 1, Math.floor(f * s.length))] : 0; };
 const f1 = (x: number) => x.toFixed(1).replace('.', ',');
 
 function run(seed: number) {
-  const t0 = Date.now();
   let w: World = generateWorld(seed, { singleLeague: true });
   const human = w.clubs.find((c) => c.matchplan)!;
   w = { ...w, clubs: w.clubs.map((c) => (c.id === human.id ? { ...c, controller: { type: 'human' as const } } : c)) };
+  for (let s = 1; s <= seasons; s++) {
+    w = season(w, seed, s, human.id);
+    if (s === seasons) break;
+    w = summer(w);
+  }
+}
+
+/** Ende der Saison: Lage vor der Sommerpause merken; nach der Pause vergleichen (O-55) */
+function summer(world: World): World {
+  const ids = world.clubs.filter((c) => c.matchplan).map((c) => c.id);
+  const devs = (w: World) => Object.values(w.relations).map(Math.abs);
+  const enemies = (w: World) => ids.reduce((n, id) => n + cabinPairs(w, id).filter((p) => p.value <= REL.ENEMY).length, 0);
+  const wishers = world.players.filter((p) => p.contract && ids.includes(p.contract.clubId) && p.bond && p.bond.value < CONFIG.BOND.WISH);
+  const before = { dev: devs(world), enemies: enemies(world), best: world.players.filter((p) => p.bestFriend).length };
+  let w = world;
+  while (offseasonPhase(w) !== null) w = advanceOffseason(w);
+  const after = { dev: devs(w), enemies: enemies(w), best: w.players.filter((p) => p.bestFriend).length };
+  const left = wishers.filter((p) => w.players.find((x) => x.id === p.id)?.contract?.clubId !== p.contract!.clubId).length;
+  const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
+  console.log(`7. Sommerpause bis ${w.date}: Erlebnisse (Summe |Abweichung|) ${sum(before.dev).toFixed(0)} → ${sum(after.dev).toFixed(0)} (${pct(sum(after.dev), sum(before.dev))}) · Feindschaften in Kadern ${before.enemies} → ${after.enemies} · Spieler mit besten Freunden ${before.best} → ${after.best}`);
+  console.log(`   Wechselwunsch am Saisonende ${wishers.length} Spieler, davon im Sommer gegangen ${left} (${pct(left, wishers.length)})`);
+  return w;
+}
+
+function season(world: World, seed: number, nr: number, humanId: string): World {
+  const t0 = Date.now();
+  let w = world;
   const start = w.date;
   const ids = w.clubs.filter((c) => c.matchplan).map((c) => c.id);
   const weekly = new Map<string, number[]>(ids.map((id) => [id, []]));
   const cabinW = new Map<string, number[]>(ids.map((id) => [id, []]));
+  let trouble = 0, camps = 0, weeks = 0;
+  const troubleIds = new Set<string>();
   let days = 0;
   while (days < maxDays && seasonRunning(w) && !w.offseason) {
     w = advanceDays(w, 7); // Kalendertage (playDays zählt Spieltage)
     days = daysBetween(start, w.date);
-    for (const id of ids) { weekly.get(id)!.push(calmOf(w, id)); cabinW.get(id)!.push(cabinMood(w, id)); }
+    for (const id of ids) {
+      weekly.get(id)!.push(calmOf(w, id)); cabinW.get(id)!.push(cabinMood(w, id));
+      const pairs = cabinPairs(w, id);
+      const tm = troublemakers(w, id, pairs);
+      weeks++;
+      if (tm.length) { trouble++; tm.forEach((t) => troubleIds.add(t.p.id)); }
+      if (cabinCamps(w, id, pairs)) camps++;
+    }
   }
   const months = days / 30.44;
   const clubs = w.clubs.filter((c) => ids.includes(c.id));
-  console.log(`\n=== Startwert ${seed}: ${clubs.length} Vereine, ${days} Tage (${f1(months)} Monate), ${((Date.now() - t0) / 1000).toFixed(0)} s, Ende ${w.date}`);
+  console.log(`\n=== Startwert ${seed}, Saison ${nr}: ${clubs.length} Vereine, ${days} Tage (${f1(months)} Monate), ${((Date.now() - t0) / 1000).toFixed(0)} s, Ende ${w.date}`);
 
   // 1. Anlässe
   const src = new Map(RANDOM_EVENTS.map((d) => [d.id, `${d.source}/${d.direction}`]));
@@ -51,7 +90,7 @@ function run(seed: number) {
     if (d.date < start || !src.has(d.id)) continue;
     total++; bySrc.set(src.get(d.id)!, (bySrc.get(src.get(d.id)!) ?? 0) + 1); byId.set(d.id, (byId.get(d.id) ?? 0) + 1);
   }
-  const hc = clubs.find((c) => c.id === human.id)!;
+  const hc = clubs.find((c) => c.id === humanId)!;
   const hPop = hc.events.done.filter((d) => d.date >= start && d.popup).length;
   const hNews = w.market.news.filter((n) => n.mine && n.date >= start).length;
   console.log(`1. Anlässe: ${f1(total / clubs.length / months)} je Verein und Monat · Manager-Verein: ${f1(hPop / months)} Fenster und ${f1(hNews / months)} Meldungen je Monat`);
@@ -110,6 +149,8 @@ function run(seed: number) {
   console.log(`   Trainerwechsel ${coachChanges} · Unruhestifter aufgelöst ${releases} · Suspendierungen ${suspensions} · Vereine mit Psychologe ${psy} von ${clubs.length}`);
   const morale = w.players.filter((p) => p.contract && ids.includes(p.contract.clubId)).map((p) => p.condition.morale);
   console.log(`   Moral am Ende: 10 % ${q(morale, 0.1).toFixed(0)} · Median ${q(morale, 0.5).toFixed(0)} · 90 % ${q(morale, 0.9).toFixed(0)}`);
+  console.log(`6. Unruhestifter in ${trouble} von ${weeks} Vereinswochen (${pct(trouble, weeks)}), ${troubleIds.size} verschiedene Spieler · zwei Lager in ${camps} Vereinswochen (${pct(camps, weeks)})`);
+  return w;
 }
 
 for (const s of seeds) run(s);
