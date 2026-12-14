@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Player } from '@ehm/schema';
-import { TERMINE, openSponsorTermine, openTerminDeals, eventCtx, terminBlocked, pendingCtx, wear, MOOD_LABEL, SPONSOR_LABEL, formatDate, type EventCategory, type TerminDef } from '@ehm/core';
+import { TERMINE, terminActive, openSponsorTermine, openTerminDeals, eventCtx, terminBlocked, pendingCtx, wear, MOOD_LABEL, SPONSOR_LABEL, formatDate, type EventCategory, type TerminDef } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { PlayerName } from '../../ui.tsx';
 import { euro } from '../../labels.ts';
@@ -35,7 +35,7 @@ export function TerminPicker({ start, day, costs, onDone }: { start: string; day
         {CAT_ORDER.map((c) => <button key={c} className={cat === c ? 'on' : ''} onClick={() => setCat(c)}>{CAT_LABEL[c]}</button>)}
       </div>
       <ul className="termin-list">
-        {TERMINE.filter((t) => t.category === cat).map((t) => {
+        {TERMINE.filter((t) => t.category === cat && terminActive(t)).map((t) => {
           const blocked = plan.some((p) => p.id === t.id) ? 'schon geplant' : terminBlocked(t, ctx);
           const k = wear(ctx, t.id);
           return (

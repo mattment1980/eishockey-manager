@@ -222,6 +222,8 @@ export interface TerminSpec {
   blocked?: { if: Cond; reason: string }[];
   /** Ergebnisse – oder Verweis auf eine Sonderfunktion in eventHooks.ts */
   outcomes: OutcomeSpec[] | { hook: string };
+  /** P-12: nur mit Schalter (`p12`) bzw. nur ohne (`off`: vorhandener Termin, den P-12 durch einen umgebauten ersetzt) */
+  only?: 'p12' | 'off';
 }
 
 /** Zufallsereignis mit Entscheidung */

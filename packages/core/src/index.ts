@@ -60,7 +60,7 @@ export {
 } from './lineup/index.ts';
 export { drainFactor, gameMorale, scoreEffect, simulateMatch, tankStep, traitShift } from './engine/index.ts';
 export {
-  type Cond, type EventCategory, HOOKS, MOOD_LABEL, type OutcomeSpec, type Pick, RANDOM_EVENTS, SPONSOR_LABEL, TERMINE,
+  type Cond, type EventCategory, HOOKS, MOOD_LABEL, type OutcomeSpec, type Pick, RANDOM_EVENTS, SPONSOR_LABEL, TERMINE, terminActive,
   type TerminDef, type TextSpec, applyEffects, bonusMax, bonusPayout, eventCtx, randomDef, terminBlocked, terminDef, terminSlots, wear,
 } from './effects/index.ts';
 export {

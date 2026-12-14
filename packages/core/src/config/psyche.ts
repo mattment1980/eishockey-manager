@@ -40,6 +40,8 @@ export const PSYCHE_SHIFT = {
   PLAYOFFS: { composure: 3 }, TITLE: { composure: 4 }, PLAYOFF_GP: 4,
   /** lange Bank: weniger als BENCH_SHARE der Hauptrundenspiele des Vereins gespielt (ohne Verletzte) */
   BENCH: { composure: -4 }, BENCH_SHARE: 0.3,
+  /** P-12 b5a: Psychologe im Verein – nervenschwache Spieler (Nervenstärke unter 100) werden etwas nervenstärker (× Qualität 0–1) */
+  PSYCHOLOGIST: { composure: 3 },
   /** erstes Jahr als Import im Land */
   ABROAD: { adaptability: 6 },
   YOUNG_UNTIL: 23,

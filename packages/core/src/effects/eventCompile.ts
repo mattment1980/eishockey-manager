@@ -265,6 +265,7 @@ export function compileTermin(s: TerminSpec): TerminDef {
     ...(s.cooldown !== undefined && { cooldown: s.cooldown }),
     ...(s.options && { options: s.options }),
     ...(s.sponsorTermin && { sponsorTermin: true }),
+    ...(s.only && { only: s.only }),
     ...(s.subject && { subject: (p: Player, ctx: EventCtx) => matches(s.subject!, p, ctx) }),
     ...(s.blocked && { blocked: (ctx: EventCtx) => s.blocked!.find((b) => check(b.if, ctx))?.reason ?? null }),
     resolve: 'hook' in outs ? HOOKS[outs.hook] : (ctx) => outcome(s.id, outs, ctx),

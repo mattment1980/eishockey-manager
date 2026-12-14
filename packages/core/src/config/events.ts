@@ -43,6 +43,19 @@ export const EVT = {
    * Titel/Halbfinale × FAVORITE, Viertelfinale × 1, darunter × UNDERDOG; Wortführer ± LEADER × (Ego + Ehrgeiz − 200)/200 (gedeckelt ±1).
    * Gegenangebot = COUNTER der Forderung. Spannen: Anteile je 0–0,05, FAVORITE 1–1,5, UNDERDOG 0,5–1, LEADER 0–0,4, COUNTER 0,4–0,8
    */
+  /**
+   * P-12 b5a Einzelgespräch (Matthias 14.12.2026: Absicht wählen, höchstens 3 je Spieler und Saison, ein Gespräch je Woche über den Wochentermin):
+   * Chance = BASE + Beziehung Trainer–Spieler × COACH/100 + Passung der Absicht zu den Grundeigenschaften × FIT + Psychologe × PSY × Qualität.
+   * Wirkung bei Erfolg/Misserfolg (Moral flüchtig, Beziehung nachhaltig); in kaputter Kabine (unter BROKEN) × BROKEN_F (R19).
+   */
+  TALK: { BASE: 0.5, COACH: 0.4, FIT: 0.35, PSY: 0.12, PER_SEASON: 3, MORALE: 7, MORALE_BAD: -5, REL: 8, REL_BAD: -6, PAIR: 15, PAIR_BAD: -10 },
+  /** Kabine gilt ab hier als kaputt: Maßnahmen auf Beziehungen und Moral wirken nur noch mit BROKEN_F (R19). Spanne −60 … −20 / 0,1–0,6 */
+  BROKEN: -40, BROKEN_F: 0.3,
+  /**
+   * P-12 b5a Psychologe: Frühwarnung ab Kabinenstimmung WARN_PSY (guter Psychologe früher: + Qualität × WARN_Q), ohne Psychologen warnt der
+   * Co-Trainer erst ab WARN_COACH; höchstens alle WARN_WEEKS Wochen. Rat: Treffer der besten Maßnahme mit Wahrscheinlichkeit ADVICE_MIN … ADVICE_MAX nach Qualität.
+   */
+  PSY: { WARN_PSY: -15, WARN_Q: 15, WARN_COACH: -45, WARN_WEEKS: 4, ADVICE_MIN: 0.45, ADVICE_MAX: 0.9 },
   PLAYOFF_BONUS: {
     SHARE: { Viertelfinale: 0.005, Halbfinale: 0.01, Finale: 0.015, title: 0.025 } as Record<string, number>,
     FAVORITE: 1.25, UNDERDOG: 0.75, LEADER: 0.2, COUNTER: 0.6,

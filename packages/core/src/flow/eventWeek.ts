@@ -16,6 +16,7 @@ import { teamStrength } from '../lineup/index.ts';
 import { type EventCtx, type RandomDef, RANDOM_EVENTS, terminDef, randomDef, eventCtx, terminBlocked, applyEffects, logEvent } from '../effects/index.ts';
 import { r1, p12On } from '../base/index.ts';
 import { applyAnlass, lageCtx, leanChoice, rollLage, weekTriggers } from './lageEvents.ts';
+import { earlyWarning } from './psychologist.ts';
 import { checkPledges } from '../effects/index.ts';
 import { staffOfClub } from '../base/index.ts';
 
@@ -37,13 +38,16 @@ function runTermine(world: World, clubId: string, date: string): World {
   for (const entry of due) {
     const def = terminDef(entry.id);
     if (!def) continue;
-    const ctx = eventCtx(w, clubId, date, { option: entry.option, subject: entry.subject ? w.players.find((p) => p.id === entry.subject) : undefined });
+    const given = { option: entry.option, subject: entry.subject ? w.players.find((p) => p.id === entry.subject) : undefined };
+    // P-12: Termine sehen die Lage (Kabine, Führung) wie die Anlässe
+    const ctx = p12On() ? lageCtx(w, clubId, date, given) : eventCtx(w, clubId, date, given);
     if (terminBlocked(def, ctx)) continue;
     const out = def.resolve(ctx);
-    w = applyEffects(w, clubId, out.effects, out.subject ? { ...ctx, subject: out.subject } : ctx);
+    w = applyEffects(w, clubId, out.effects, { ...ctx, ...(out.subject && { subject: out.subject }), ...(out.subject2 && { subject2: out.subject2 }) });
     // Termin mit Tag (Wochenstreifen): im Vereinsleben an diesem Tag eintragen, sofern er in der laufenden Woche liegt
     const on = entry.day && entry.day >= mondayOf(date) && entry.day <= date ? entry.day : date;
-    w = logEvent(w, clubId, { date: on, defId: def.id, title: def.label, text: out.text, tone: out.tone }, def.id);
+    const subj = out.subject ?? given.subject;
+    w = logEvent(w, clubId, { date: on, defId: def.id, title: def.label, text: out.text, tone: out.tone }, def.id, p12On() && subj ? { subjects: [subj.id] } : {});
     if (def.sponsorTermin) w = creditSponsorTermin(w, clubId, entry.sponsor);
   }
   return updateClub(w, clubId, (c) => ({ ...c, events: { ...c.events, plan: c.events.plan.filter((e) => !due.includes(e)) } }));
@@ -132,7 +136,7 @@ export function runWeekEvents(world: World, date: string): World {
     if (club.events.pending) w = resolvePending(w, club.id);
     w = runTermine(w, club.id, date);
     // P-12: Anlässe aus der Lage (ein Taktgeber), Zusagen prüfen; Schalter aus = fester Takt wie vorher
-    if (p12On()) w = weekTriggers(rollLage(checkPledges(w, club.id), club.id, date), club.id, date);
+    if (p12On()) w = earlyWarning(weekTriggers(rollLage(checkPledges(w, club.id), club.id, date), club.id, date), club.id, date);
     else w = rollRandom(w, club.id, date);
     if (!isHuman(club) && clubOf(w, club.id)!.events.pending) w = resolvePending(w, club.id, aiAnswer(w, club.id));
     w = updateClub(w, club.id, (c) => ({ ...c, events: { ...c.events, week: start } }));
@@ -165,12 +169,13 @@ export function planAiTermine(world: World, date: string): World {
     const morale = ctx.roster.length ? ctx.roster.reduce((s, p) => s + p.condition.morale, 0) / ctx.roster.length : 50;
     const r = ctx.roll('ki-termin');
     let pick: { id: string; option?: string } | null = null;
+    const abend = p12On() ? 'teamabendP12' : 'teamabend'; // P-12: umgebauter Teamabend (Gegenmittel der KI folgen in b7)
     if (ctx.losingStreak >= 3 && ok('besprechung')) pick = { id: 'besprechung', option: morale < 45 ? 'aufbauend' : 'fordernd' };
-    else if (morale < 42 && ok('teamabend')) pick = { id: 'teamabend' };
+    else if (morale < 42 && ok(abend)) pick = { id: abend };
     else if (club.mood.fans < 38 && ok('autogrammstunde')) pick = { id: 'autogrammstunde' };
     else if (openSponsorTermine(club, w.season) > 0 && r < EVT.AI_PROMO_CHANCE && ctx.recent('werbedreh', 6) === 0 && ok('werbedreh')) pick = { id: 'werbedreh' };
     else if (r > 1 - EVT.AI_TERMIN_CHANCE) {
-      const pool = ['teamabend', 'autogrammstunde', 'offenesTraining', 'fanclubbesuch'].filter((id) => ok(id));
+      const pool = [abend, 'autogrammstunde', 'offenesTraining', 'fanclubbesuch'].filter((id) => ok(id));
       if (pool.length) pick = { id: pool[Math.floor(ctx.roll('ki-pool') * pool.length)] };
     }
     if (!pick) continue;

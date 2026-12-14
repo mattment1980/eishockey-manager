@@ -4,7 +4,7 @@
  */
 import type { Player, Psyche, Staff, World } from '@ehm/schema';
 import { PSYCHE, PSYCHE_SHIFT as S } from '../config/psyche.ts';
-import { ageOn, clamp, daysBetween, hash01, p12On, playClubId, staffOfClub } from '../base/index.ts';
+import { ageOn, clamp, daysBetween, hash01, p12On, playClubId, staffOfClub, toDisplay } from '../base/index.ts';
 import { deriveTraits, newImport } from '../people/index.ts';
 import { hasTrait } from '../lineup/index.ts';
 import { yearsAtClub } from '../market/index.ts';
@@ -36,6 +36,9 @@ function experiences(world: World, p: Player, champions: Set<string>, maxGp: Map
   if (young && club?.events.done.some((d) => d.id === 'kabineMentor' && d.subjects?.[1] === p.id && daysBetween(d.date, world.date) < 365)) out.push(S.MENTOR);
   if (young && staffOfClub(world, clubId).some((s) => (s.role === 'headCoach' || s.role === 'assistantCoach')
     && s.traits.some((t) => (t.id === 'spielerversteher' || t.id === 'ausbilder') && t.strength >= 50))) out.push(S.COACH);
+  // b5a: Psychologe im Verein – wer nervenschwach ist, wird etwas stabiler (nach seiner Qualität)
+  const psy = staffOfClub(world, clubId).find((s) => s.role === 'psychologist');
+  if (psy && p.psyche.composure < 100) out.push({ composure: S.PSYCHOLOGIST.composure * toDisplay(psy.ratings.motivation) / 20 });
   const line = p.career.find((c) => c.season === world.season);
   if ((line?.post?.gp ?? 0) >= S.PLAYOFF_GP) out.push(S.PLAYOFFS);
   if (champions.has(clubId) && line?.post) out.push(S.TITLE);

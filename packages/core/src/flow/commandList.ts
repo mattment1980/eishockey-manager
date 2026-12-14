@@ -33,6 +33,7 @@ import { clubOf, contractedTo, toggleImportRelease } from '../base/index.ts';
 import { prepareMatchday } from './matchday.ts';
 import { submitOffer, withdrawOffer } from '../market/index.ts';
 import type { World } from '@ehm/schema';
+import { askPsychologist } from './psychologist.ts';
 
 type Out = World | { world: World; error?: string };
 
@@ -68,7 +69,7 @@ export const COMMANDS = {
   submitOffer: (w: World, clubId: string, playerId: string, terms: Parameters<typeof submitOffer>[3]) => submitOffer(w, playerId, clubId, terms),
   offerTermination,
   toggleWatch, toggleScoutLeague, setScoutRegion, setTermine,
-  resolvePending, addSearch, updateSearch, removeSearch, moveSearch, markReportsSeen,
+  resolvePending, askPsychologist, addSearch, updateSearch, removeSearch, moveSearch, markReportsSeen,
   resolveSite, markSiteNotice, markTryoutSeen, answerAgent,
   // ── Geschäft
   orderVenueBuild, setSeasonPlan, askBacker, setBusiness, acceptOffer, rejectOffer, negotiateOffer, setSponsorPolicy, setTicketPrices, setStadiumOptions,

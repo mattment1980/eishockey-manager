@@ -100,6 +100,8 @@ export interface Outcome {
   effects: Effect[];
   /** Spieler, auf den sich 'subject' bezieht, wenn er sich erst beim Auswerten ergibt */
   subject?: Player;
+  /** P-12: zweiter Beteiligter, der sich erst beim Auswerten ergibt (z. B. Partner im Einzelgespräch „Konflikt“) */
+  subject2?: Player;
 }
 
 /** Alles, was ein Event zum Entscheiden und Auswerten braucht */
@@ -151,6 +153,8 @@ export interface TerminDef {
   cooldown?: number;
   /** Varianten (z. B. Ton der Besprechung) */
   options?: { id: string; label: string }[];
+  /** P-12: nur mit (`p12`) bzw. ohne Schalter (`off`) */
+  only?: 'p12' | 'off';
   /** Termin braucht einen Spieler (z. B. Einzelgespräch); Filter für die Auswahl */
   subject?: (p: Player, ctx: EventCtx) => boolean;
   /** zählt als Pflichttermin für einen Sponsor */
@@ -262,7 +266,11 @@ export { wear } from './eventWear.ts';
 export const terminSlots = (games: number) => (games >= 3 ? 1 : 2);
 
 /** Warum ein Termin gerade nicht geht (Pause, Wochenlage) */
+/** Termin in diesem Spiel verfügbar (P-12: umgebaute Termine nur mit, ersetzte nur ohne Schalter) */
+export const terminActive = (def: TerminDef): boolean => !def.only || (def.only === 'p12') === p12On();
+
 export function terminBlocked(def: TerminDef, ctx: EventCtx): string | null {
+  if (def.only && (def.only === 'p12') !== p12On()) return 'nicht verfügbar';
   if (def.cooldown && ctx.recent(def.id, def.cooldown) > 0) return `erst wieder in einigen Wochen möglich`;
   return def.blocked?.(ctx) ?? null;
 }

@@ -1,7 +1,7 @@
 /** P-12 Charakter: Grundeigenschaften (Schema a2, Erzeugung a3) */
 import { describe, expect, it } from 'vitest';
 import { PSYCHE_KEYS } from '@ehm/schema';
-import { CONFIG, archiveSeason, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore } from '@ehm/core';
+import { CONFIG, archiveSeason, HOOKS, COMMANDS, eventCtx, isHuman, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore } from '@ehm/core';
 import type { TeamInput } from '@ehm/core';
 import { LAB } from '@ehm/data';
 import { aiSeason, startWorld } from './fixtures.ts';
@@ -231,6 +231,37 @@ describe('Grundeigenschaften (P-12)', () => {
     expect(bonusPayout(agreed, w.season, ['Viertelfinale', 'Halbfinale'], false)).toBeCloseTo(R * 0.015, -3);
     expect(bonusPayout(agreed, w.season, ['Viertelfinale', 'Halbfinale', 'Finale'], true)).toBeCloseTo(R * 0.055, -3);
     expect(bonusPayout(agreed, w.season + 1, ['Viertelfinale'], false)).toBe(0);
+  });
+
+  it('Einzelgespräch (b5a): passende Absicht gelingt öfter als unpassende; höchstens 3 je Spieler und Saison', () => {
+    const w = startWorld(2026, { singleLeague: true });
+    const club = w.clubs[0];
+    const p0 = squadOf(w, club.id)[0];
+    const nervous = { ...p0, psyche: { ...p0.psyche, composure: 50, ambition: 100, ego: 100 } };
+    const rate = (option: string) => {
+      let ok = 0;
+      for (let i = 0; i < 200; i++) {
+        const ctx = { ...eventCtx({ ...w, date: `2026-10-${String(1 + (i % 28)).padStart(2, '0')}` }, club.id, `2026-10-${String(1 + (i % 28)).padStart(2, '0')}`, { subject: nervous, option }), roll: (k: string) => ((i * 7919 + k.length * 31) % 1000) / 1000 };
+        if (HOOKS.gespraech(ctx).tone === 'good') ok++;
+      }
+      return ok / 200;
+    };
+    expect(rate('aufbauen')).toBeGreaterThan(rate('fordern'));
+    const done = [1, 2, 3].map((i) => ({ id: 'gespraech', date: `2026-09-0${i}`, subjects: [nervous.id] }));
+    const full = { ...w, clubs: w.clubs.map((c) => (c.id === club.id ? { ...c, events: { ...c.events, done } } : c)) };
+    expect(HOOKS.gespraech(eventCtx(full, club.id, '2026-10-01', { subject: nervous, option: 'aufbauen' })).effects).toHaveLength(0);
+  });
+
+  it('Psychologe (b5a): Rat nur mit Psychologe, einmal pro Woche', () => {
+    const w = startWorld(2026, { singleLeague: true });
+    const me = w.clubs.find((c) => isHuman(c)) ?? w.clubs[0];
+    const n0 = w.market.news.length;
+    expect(COMMANDS.askPsychologist(w, me.id).market.news.length).toBe(n0);
+    const psy = { ...w.staff[0], id: 'psy-test', role: 'psychologist' as const, contract: { ...(w.staff.find((s) => s.contract)?.contract ?? ({} as never)), clubId: me.id } };
+    const w2 = { ...w, staff: [...w.staff, psy] };
+    const w3 = COMMANDS.askPsychologist(w2, me.id);
+    expect(w3.market.news.length).toBe(n0 + 1);
+    expect(COMMANDS.askPsychologist(w3, me.id).market.news.length).toBe(n0 + 1);
   });
 });
 
