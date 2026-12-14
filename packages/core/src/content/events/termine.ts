@@ -139,7 +139,7 @@ export const TERMINE_SPEC: TerminSpec[] = [
     outcomes: { hook: 'gespraech' },
   },
   {
-    id: 'teamEvent', category: 'team', label: 'Team-Event (Ausflug)', cost: 12000, cooldown: 6, image: 'termin-teamabend', only: 'p12',
+    id: 'teamEvent', category: 'team', label: 'Team-Event (Ausflug)', cost: 12000, cooldown: 6, image: 'termin-team-event', only: 'p12',
     pros: 'bringt zerstrittene Grüppchen zusammen', cons: 'teuer; in einer zerrütteten Kabine verpufft es',
     outcomes: [
       { if: { cabinBelow: -40 }, text: 'Raften im Regen – und die Grüppchen paddeln in getrennten Booten.', tone: 'bad', effects: [{ kind: 'money', amount: -12000, cat: 'admin' }, { kind: 'relation', between: 'camps', amount: 2 }] },
@@ -147,14 +147,14 @@ export const TERMINE_SPEC: TerminSpec[] = [
     ],
   },
   {
-    id: 'familienausflug', category: 'team', label: 'Familienausflug', cost: 3000, cooldown: 8, image: 'termin-teamabend', only: 'p12',
+    id: 'familienausflug', category: 'team', label: 'Familienausflug', cost: 3000, cooldown: 8, image: 'termin-familienausflug', only: 'p12',
     pros: 'Neue, Importe und Familienmenschen fühlen sich angekommen', cons: 'bei einem gefestigten Kader kaum Wirkung',
     outcomes: [
       { text: { pick: ['Hüpfburg auf dem Trainingsgelände, Kinder in Trikots – die Familien gehören dazu.', 'Familientag in der Halle: Die Kinder dürfen aufs Eis, die Spieler grillen.'] }, tone: 'good', effects: [{ kind: 'money', amount: -3000, cat: 'admin' }, { kind: 'bond', target: 'team', amount: 2 }, { kind: 'morale', target: 'team', amount: 1, traits: { familienmensch: 4, heimweh: 4 } }, { kind: 'relation', between: 'team', amount: 0.5 }, { kind: 'fans', amount: 1 }] },
     ],
   },
   {
-    id: 'motivationscoach', category: 'team', label: 'Motivationscoach', cost: 20000, cooldown: 40, image: 'termin-besprechung', only: 'p12',
+    id: 'motivationscoach', category: 'team', label: 'Motivationscoach', cost: 20000, cooldown: 40, image: 'termin-motivationscoach', only: 'p12',
     pros: 'hebt die Moral der ganzen Mannschaft deutlich (einmal je Saison)', cons: 'teuer; ist die Kabine zerrüttet, verpufft es',
     outcomes: [
       { if: { cabinBelow: -40 }, text: 'Der Motivationscoach redet gegen eine Wand. Zu spät.', tone: 'bad', effects: [{ kind: 'money', amount: -20000, cat: 'admin' }, { kind: 'morale', target: 'team', amount: 1 }] },
@@ -162,7 +162,7 @@ export const TERMINE_SPEC: TerminSpec[] = [
     ],
   },
   {
-    id: 'maezenAbend', category: 'economy', label: 'Mäzen-Abend', cost: 8000, cooldown: 4, image: 'termin-werbedreh', only: 'p12',
+    id: 'maezenAbend', category: 'economy', label: 'Mäzen-Abend', cost: 8000, cooldown: 4, image: 'termin-maezen-abend', only: 'p12',
     options: [{ id: 'dinner', label: 'VIP-Dinner' }, { id: 'ehrung', label: 'Ehrung (einmal je Saison)' }],
     pros: 'hebt die Stimmung des Mäzens', cons: 'Dinner kostet Geld und nutzt sich ab; nach einer Ehrung tritt er fordernder auf',
     blocked: [{ if: { not: { hasPatron: true } }, reason: 'nur mit Mäzen' }],
@@ -174,7 +174,7 @@ export const TERMINE_SPEC: TerminSpec[] = [
     ],
   },
   {
-    id: 'pressekonferenz', category: 'fans', label: 'Pressekonferenz', cooldown: 2, image: 'termin-autogrammstunde', only: 'p12',
+    id: 'pressekonferenz', category: 'fans', label: 'Pressekonferenz', cooldown: 2, image: 'p12-tv-studio', only: 'p12',
     pros: 'deine Sicht der Dinge in die Öffentlichkeit – drei Fragen zur Lage', cons: 'falsche Antworten gehen nach hinten los; häufige PKs werden weniger gehört',
     outcomes: [{ text: 'Die Journalisten warten mit ihren Fragen.', tone: 'neutral', effects: [{ kind: 'openPress' }] }],
   },

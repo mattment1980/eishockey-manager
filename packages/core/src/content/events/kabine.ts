@@ -45,7 +45,7 @@ export const KABINE_SPEC: RandomSpec[] = [
   },
   // Nr. 2 Handgreiflichkeit
   {
-    id: 'kabineHandgreiflich', category: 'team', weight: 2, cooldown: 6, only: 'p12', source: 'cabin', direction: 'bad', priority: 4, leak: 0.15,
+    id: 'kabineHandgreiflich', image: 'p12-handgreiflich', category: 'team', weight: 2, cooldown: 6, only: 'p12', source: 'cabin', direction: 'bad', priority: 4, leak: 0.15,
     subjects: [
       { hasRel: { below: -60 }, psyche: { key: 'selfControl', high: false }, double: ['hitzkopf', 'psycho'], by: { weighted: 'rangelei1' } },
       { notFirst: true, relationToFirst: { below: -60 }, by: { weighted: 'rangelei2' } },
@@ -76,7 +76,7 @@ export const KABINE_SPEC: RandomSpec[] = [
   },
   // Nr. 3 Lagerbildung
   {
-    id: 'kabineLager', category: 'team', weight: 2, cooldown: 8, only: 'p12', source: 'cabin', direction: 'bad', priority: 3, leak: 0.05,
+    id: 'kabineLager', image: 'p12-lager', category: 'team', weight: 2, cooldown: 8, only: 'p12', source: 'cabin', direction: 'bad', priority: 3, leak: 0.05,
     subjects: [{ camp: 0, by: 'best' }, { camp: 1, by: 'best' }],
     title: 'Lagerbildung',
     text: { pick: [
@@ -104,7 +104,7 @@ export const KABINE_SPEC: RandomSpec[] = [
   },
   // Nr. 4 Außenseiter (still)
   {
-    id: 'kabineAussenseiter', category: 'team', weight: 2, cooldown: 8, only: 'p12', source: 'cabin', direction: 'bad', display: 'note',
+    id: 'kabineAussenseiter', image: 'p12-aussenseiter', category: 'team', weight: 2, cooldown: 8, only: 'p12', source: 'cabin', direction: 'bad', display: 'note',
     subjects: [{ friendsAtMost: 0, psyche: { key: 'sociability', high: false }, by: { weighted: 'aussen' } }],
     title: 'Außenseiter',
     text: '{subject} ist nicht angekommen.',
@@ -116,7 +116,7 @@ export const KABINE_SPEC: RandomSpec[] = [
   },
   // Nr. 5 Sticheleien (still, klein)
   {
-    id: 'kabineSticheleien', category: 'team', weight: 4, cooldown: 2, only: 'p12', source: 'cabin', direction: 'bad', display: 'note',
+    id: 'kabineSticheleien', image: 'p12-streit-2', category: 'team', weight: 4, cooldown: 2, only: 'p12', source: 'cabin', direction: 'bad', display: 'note',
     subjects: [
       { hasRel: { below: -40 }, by: { weighted: 'stich1' } },
       { notFirst: true, relationToFirst: { below: -40 }, by: { weighted: 'stich2' } },
@@ -132,7 +132,7 @@ export const KABINE_SPEC: RandomSpec[] = [
   },
   // Nr. 6 Schuldzuweisung
   {
-    id: 'kabineSchuld', category: 'team', weight: 3, cooldown: 4, only: 'p12', source: 'cabin', direction: 'bad', priority: 2, leak: 0.1,
+    id: 'kabineSchuld', image: 'p12-streit-2', category: 'team', weight: 3, cooldown: 4, only: 'p12', source: 'cabin', direction: 'bad', priority: 2, leak: 0.1,
     when: { losingStreakAtLeast: 3 },
     subjects: [
       { psyche: { key: 'ego', high: true }, by: { weighted: 'schuld1' } },
@@ -163,7 +163,7 @@ export const KABINE_SPEC: RandomSpec[] = [
   },
   // Nr. 7 Freundschaft entsteht (still, gut)
   {
-    id: 'kabineFreundschaft', category: 'team', weight: 3, cooldown: 2, only: 'p12', source: 'cabin', direction: 'good', display: 'note',
+    id: 'kabineFreundschaft', image: 'p12-freundschaft-1', category: 'team', weight: 3, cooldown: 2, only: 'p12', source: 'cabin', direction: 'good', display: 'note',
     subjects: [
       { hasRel: { above: 25, below: 40 }, psyche: { key: 'sociability', high: true }, by: { weighted: 'freund1' } },
       { notFirst: true, relationToFirst: { above: 25, below: 40 }, samePosAsFirst: true, by: { weighted: 'freund2' } },
@@ -177,7 +177,7 @@ export const KABINE_SPEC: RandomSpec[] = [
   },
   // Nr. 8 Mentor kümmert sich (still, gut; zählt als Erlebnis für die Charakterentwicklung)
   {
-    id: 'kabineMentor', category: 'team', weight: 2, cooldown: 3, only: 'p12', source: 'cabin', direction: 'good', display: 'note',
+    id: 'kabineMentor', image: 'p12-mentor', category: 'team', weight: 2, cooldown: 3, only: 'p12', source: 'cabin', direction: 'good', display: 'note',
     subjects: [
       { anyOf: [{ trait: 'mentor' }], by: { random: 'mentor1' } },
       { notFirst: true, ageAtMost: 21, samePosAsFirst: true, psyche: { key: 'professionalism', high: false }, by: { weighted: 'mentor2' } },
@@ -205,7 +205,7 @@ export const KABINE_SPEC: RandomSpec[] = [
   },
   // Nr. 10 Versöhnung (still, gut)
   {
-    id: 'kabineVersoehnung', category: 'team', weight: 2, cooldown: 4, only: 'p12', source: 'cabin', direction: 'good', display: 'note',
+    id: 'kabineVersoehnung', image: 'p12-freundschaft-2', category: 'team', weight: 2, cooldown: 4, only: 'p12', source: 'cabin', direction: 'good', display: 'note',
     subjects: [
       { hasRel: { below: -40 }, psyche: { key: 'agreeableness', high: true }, by: { weighted: 'vers1' } },
       { notFirst: true, relationToFirst: { below: -40 }, by: { weighted: 'vers2' } },
@@ -219,7 +219,7 @@ export const KABINE_SPEC: RandomSpec[] = [
   },
   // Nr. 11 Beste Freunde (ausgelöst)
   {
-    id: 'kabineBesteFreunde', category: 'team', weight: 1, cooldown: 52, only: 'p12', trigger: 'bestFriends', source: 'cabin', direction: 'good', display: 'note', public: true,
+    id: 'kabineBesteFreunde', image: 'p12-freundschaft-1', category: 'team', weight: 1, cooldown: 52, only: 'p12', trigger: 'bestFriends', source: 'cabin', direction: 'good', display: 'note', public: true,
     title: 'Beste Freunde', text: 'Beste Freunde', options: [], fallback: '',
     outcomes: [
       { if: { any: [{ subjectTrait: ['medienliebling'] }] }, text: 'Unzertrennlich: {subject} und {subject2} sind inzwischen beste Freunde – und zeigen es auch auf Instagram.', tone: 'good', effects: [{ kind: 'fans', amount: 1 }] },
@@ -228,13 +228,13 @@ export const KABINE_SPEC: RandomSpec[] = [
   },
   // Nr. 12 Abschied des besten Freundes (ausgelöst)
   {
-    id: 'kabineAbschied', category: 'team', weight: 1, cooldown: 8, only: 'p12', trigger: 'friendLeft', source: 'cabin', direction: 'bad', display: 'note', public: true,
+    id: 'kabineAbschied', image: 'p12-abschied', category: 'team', weight: 1, cooldown: 8, only: 'p12', trigger: 'friendLeft', source: 'cabin', direction: 'bad', display: 'note', public: true,
     title: 'Abschied', text: 'Abschied', options: [], fallback: '',
     outcomes: [{ text: { pick: ['Der Abschied von {subject2} trifft {subject} hart.', '{subject} wirkt seit dem Abgang von {subject2} wie ausgewechselt.'] }, tone: 'bad', effects: [{ kind: 'morale', target: 'subject', amount: -6, react: { key: 'composure', k: -1 } }] }],
   },
   // Nr. 13 Wiedersehen (ausgelöst)
   {
-    id: 'kabineWiedersehen', category: 'team', weight: 1, cooldown: 8, only: 'p12', trigger: 'reunion', source: 'cabin', direction: 'good', display: 'noteFeed', public: true,
+    id: 'kabineWiedersehen', image: 'p12-freundschaft-1', category: 'team', weight: 1, cooldown: 8, only: 'p12', trigger: 'reunion', source: 'cabin', direction: 'good', display: 'noteFeed', public: true,
     title: 'Wiedersehen', text: 'Wiedersehen', options: [], fallback: '',
     outcomes: [{ text: { pick: ['{subject} und {subject2} wieder vereint.', 'Wiedersehen nach langer Zeit: {subject} und {subject2} spielen wieder zusammen.'] }, tone: 'good', effects: [{ kind: 'morale', target: 'subject', amount: 5 }, { kind: 'morale', target: 'subject2', amount: 5 }] }],
   },
@@ -245,7 +245,7 @@ export const KABINE_SPEC: RandomSpec[] = [
 export const ZUEGE_SPEC: RandomSpec[] = [
   // Nr. 14 Psycho-Skandal
   {
-    id: 'zugPsycho', category: 'team', weight: 6, cooldown: 3, only: 'p12', source: 'cabin', direction: 'bad', priority: 3, leak: 0.3,
+    id: 'zugPsycho', image: 'zufall-streit', category: 'team', weight: 6, cooldown: 3, only: 'p12', source: 'cabin', direction: 'bad', priority: 3, leak: 0.3,
     subjects: [{ anyOf: [{ trait: 'psycho' }], by: { random: 'psycho' } }],
     title: 'Ärger mit {subject}',
     text: { pick: [
@@ -275,7 +275,7 @@ export const ZUEGE_SPEC: RandomSpec[] = [
   },
   // Nr. 15 Diva-Kritik (öffentlich)
   {
-    id: 'zugDiva', category: 'team', weight: 3, cooldown: 5, only: 'p12', source: 'lead', direction: 'bad', priority: 2, public: true, display: 'popup',
+    id: 'zugDiva', image: 'p12-tv-studio', category: 'team', weight: 3, cooldown: 5, only: 'p12', source: 'lead', direction: 'bad', priority: 2, public: true, display: 'popup',
     when: { any: [{ losingStreakAtLeast: 2 }, { leadBelow: 0 }] },
     subjects: [{ anyOf: [{ trait: 'diva', iceShort: true }, { trait: 'diva', benchOrFourthLine: true }], by: { random: 'diva' } }],
     title: 'Öffentliche Kritik',
@@ -325,7 +325,7 @@ export const ZUEGE_SPEC: RandomSpec[] = [
   },
   // Nr. 17 Ausraster (still)
   {
-    id: 'zugAusraster', category: 'team', weight: 3, cooldown: 3, only: 'p12', source: 'cabin', direction: 'bad', display: 'note',
+    id: 'zugAusraster', image: 'p12-streit-1', category: 'team', weight: 3, cooldown: 3, only: 'p12', source: 'cabin', direction: 'bad', display: 'note',
     when: { losingStreakAtLeast: 1 },
     subjects: [{ psyche: { key: 'selfControl', high: false }, double: ['hitzkopf'], by: { weighted: 'ausraster' } }],
     title: 'Ausraster', text: 'Ausraster', options: [], fallback: '',
@@ -337,7 +337,7 @@ export const ZUEGE_SPEC: RandomSpec[] = [
   },
   // Nr. 18 Streich (still, offen)
   {
-    id: 'zugStreich', category: 'team', weight: 3, cooldown: 3, only: 'p12', source: 'cabin', direction: 'open', display: 'note',
+    id: 'zugStreich', image: 'p12-freundschaft-2', category: 'team', weight: 3, cooldown: 3, only: 'p12', source: 'cabin', direction: 'open', display: 'note',
     subjects: [{ anyOf: [{ trait: 'kabinenclown' }], by: { random: 'clown' } }, { notFirst: true, by: { random: 'opfer' } }],
     title: 'Streich', text: 'Streich', options: [], fallback: '',
     outcomes: [
@@ -350,7 +350,7 @@ export const ZUEGE_SPEC: RandomSpec[] = [
   },
   // Nr. 19 Freigeist eckt an
   {
-    id: 'zugFreigeist', category: 'team', weight: 2, cooldown: 6, only: 'p12', source: 'cabin', direction: 'bad',
+    id: 'zugFreigeist', image: 'p12-zu-spaet', category: 'team', weight: 2, cooldown: 6, only: 'p12', source: 'cabin', direction: 'bad',
     subjects: [{ anyOf: [{ trait: 'freigeist' }], relationToCoach: { below: 30 }, by: { weighted: 'freigeist' } }],
     title: '{subject} eckt an',
     text: { pick: [
@@ -374,14 +374,14 @@ export const ZUEGE_SPEC: RandomSpec[] = [
   },
   // Nr. 20 Stimmung gegen den Trainer (still; Meldung nur mit Wissen)
   {
-    id: 'zugIntrigant', category: 'team', weight: 3, cooldown: 3, only: 'p12', source: 'cabin', direction: 'bad', display: 'note',
+    id: 'zugIntrigant', image: 'p12-lager', category: 'team', weight: 3, cooldown: 3, only: 'p12', source: 'cabin', direction: 'bad', display: 'note',
     subjects: [{ anyOf: [{ trait: 'intrigant' }], relationToCoach: { below: 10 }, by: { weighted: 'intrigant' } }],
     title: 'Getuschel', text: 'Getuschel', options: [], fallback: '',
     outcomes: [{ text: { pick: ['Hinter deinem Rücken wird getuschelt – {subject} sammelt Leute um sich.', 'In der Kabine machen Sprüche über das Training die Runde. Die Quelle: {subject}.'] }, tone: 'bad', effects: [{ kind: 'relation', between: 'subjectCoach', amount: -3 }, { kind: 'relation', between: 'team', amount: -1 }] }],
   },
   // Nr. 21 Presse-Ansage (öffentlich, offen)
   {
-    id: 'zugAnsage', category: 'team', weight: 3, cooldown: 4, only: 'p12', source: 'lead', direction: 'open', display: 'noteFeed', public: true,
+    id: 'zugAnsage', image: 'p12-ansage', category: 'team', weight: 3, cooldown: 4, only: 'p12', source: 'lead', direction: 'open', display: 'noteFeed', public: true,
     when: { any: [{ losingStreakAtLeast: 3 }, { winStreakAtLeast: 4 }] },
     subjects: [{ anyOf: [{ trait: 'lautsprecher' }], by: { random: 'ansage' } }],
     title: 'Ansage von {subject}', text: 'Ansage', options: [], fallback: '',
@@ -392,7 +392,7 @@ export const ZUEGE_SPEC: RandomSpec[] = [
   },
   // Nr. 22 Hadert nach Fehler (still)
   {
-    id: 'zugHadert', category: 'team', weight: 2, cooldown: 3, only: 'p12', source: 'cabin', direction: 'bad', display: 'note',
+    id: 'zugHadert', image: 'p12-hadert', category: 'team', weight: 2, cooldown: 3, only: 'p12', source: 'cabin', direction: 'bad', display: 'note',
     when: { losingStreakAtLeast: 1 },
     subjects: [{ anyOf: [{ trait: 'perfektionist' }], by: { random: 'hadert' } }],
     title: 'Hadert', text: 'Hadert', options: [], fallback: '',
@@ -400,7 +400,7 @@ export const ZUEGE_SPEC: RandomSpec[] = [
   },
   // Nr. 23 Sonderschicht (still, gut)
   {
-    id: 'zugSonderschicht', category: 'team', weight: 2, cooldown: 3, only: 'p12', source: 'cabin', direction: 'good', display: 'note',
+    id: 'zugSonderschicht', image: 'p12-sonderschicht-1', category: 'team', weight: 2, cooldown: 3, only: 'p12', source: 'cabin', direction: 'good', display: 'note',
     when: { cabinAbove: -20 },
     subjects: [{ psyche: { key: 'professionalism', high: true }, double: ['perfektionist'], by: { weighted: 'sonder' } }],
     title: 'Sonderschicht', text: 'Sonderschicht', options: [], fallback: '',
@@ -408,21 +408,21 @@ export const ZUEGE_SPEC: RandomSpec[] = [
   },
   // Nr. 24 Arbeiter des Monats (still, gut, Feed)
   {
-    id: 'zugArbeiter', category: 'team', weight: 2, cooldown: 4, only: 'p12', source: 'lead', direction: 'good', display: 'feed', public: true,
+    id: 'zugArbeiter', image: 'p12-sonderschicht-2', category: 'team', weight: 2, cooldown: 4, only: 'p12', source: 'lead', direction: 'good', display: 'feed', public: true,
     subjects: [{ anyOf: [{ trait: 'stillerArbeiter' }], by: { random: 'arbeiter' } }],
     title: 'Arbeiter des Monats', text: 'Arbeiter', options: [], fallback: '',
     outcomes: [{ text: 'Die Fans wählen {subject} zum Arbeiter des Monats.', tone: 'good', effects: [{ kind: 'morale', target: 'subject', amount: 4 }, { kind: 'relation', between: 'subjectCoach', amount: 4 }] }],
   },
   // Nr. 25 Lampenfieber (ausgelöst: große Woche)
   {
-    id: 'zugLampenfieber', category: 'team', weight: 1, cooldown: 2, only: 'p12', trigger: 'bigGame', source: 'cabin', direction: 'bad', display: 'note',
+    id: 'zugLampenfieber', image: 'p12-hadert', category: 'team', weight: 1, cooldown: 2, only: 'p12', trigger: 'bigGame', source: 'cabin', direction: 'bad', display: 'note',
     subjects: [{ anyOf: [{ trait: 'nervenbuendel' }], by: { random: 'lampe' } }],
     title: 'Lampenfieber', text: 'Lampenfieber', options: [], fallback: '',
     outcomes: [{ text: '{subject} hat die Nacht vor dem großen Spiel kaum geschlafen.', tone: 'bad', effects: [{ kind: 'morale', target: 'subject', amount: -4 }] }],
   },
   // Nr. 26 Playoff-Held (ausgelöst)
   {
-    id: 'zugPlayoffHeld', category: 'team', weight: 1, cooldown: 1, only: 'p12', trigger: 'playoffHero', source: 'lead', direction: 'good', display: 'feed', public: true,
+    id: 'zugPlayoffHeld', image: 'p12-held-1', category: 'team', weight: 1, cooldown: 1, only: 'p12', trigger: 'playoffHero', source: 'lead', direction: 'good', display: 'feed', public: true,
     title: 'Playoff-Held', text: 'Held', options: [], fallback: '',
     outcomes: [
       { if: { subjectTrait: ['bigGame'] }, text: 'Wenn es zählt, ist {subject} da. Die Halle feiert ihren Playoff-Helden.', tone: 'good', effects: [{ kind: 'morale', target: 'subject', amount: 5 }, { kind: 'fans', amount: 3 }] },
@@ -431,20 +431,20 @@ export const ZUEGE_SPEC: RandomSpec[] = [
   },
   // Nr. 27 Matchwinner im Shootout (ausgelöst)
   {
-    id: 'zugShootout', category: 'team', weight: 1, cooldown: 1, only: 'p12', trigger: 'shootoutWin', source: 'lead', direction: 'good', display: 'feed', public: true,
+    id: 'zugShootout', image: 'p12-held-1', category: 'team', weight: 1, cooldown: 1, only: 'p12', trigger: 'shootoutWin', source: 'lead', direction: 'good', display: 'feed', public: true,
     title: 'Matchwinner', text: 'Matchwinner', options: [], fallback: '',
     outcomes: [{ text: { pick: ['Eiskalt: {subject} verwandelt den entscheidenden Penalty.', '{subject} lässt dem Torhüter keine Chance – Sieg im Penaltyschießen.'] }, tone: 'good', effects: [{ kind: 'morale', target: 'subject', amount: 3 }] }],
   },
   // Nr. 28 Derby-Zoff (ausgelöst: Derby-Woche)
   {
-    id: 'zugDerby', category: 'team', weight: 1, cooldown: 2, only: 'p12', trigger: 'derby', source: 'lead', direction: 'open', display: 'feed', public: true,
+    id: 'zugDerby', image: 'p12-streit-2', category: 'team', weight: 1, cooldown: 2, only: 'p12', trigger: 'derby', source: 'lead', direction: 'open', display: 'feed', public: true,
     subjects: [{ anyOf: [{ trait: 'provokateur' }], by: { random: 'derby' } }],
     title: 'Derby-Zoff', text: 'Derby', options: [], fallback: '',
     outcomes: [{ text: { pick: ['{subject} heizt vor dem Derby ein: „Die sollen sich warm anziehen.“', '{subject} postet ein Foto mit dem gegnerischen Trikot – im Mülleimer.'] }, tone: 'good', effects: [{ kind: 'fans', amount: 2 }] }],
   },
   // Nr. 29 Glänzt im Training, enttäuscht am Spieltag (still)
   {
-    id: 'zugTrainingsweltmeister', category: 'team', weight: 2, cooldown: 4, only: 'p12', source: 'cabin', direction: 'bad', display: 'note',
+    id: 'zugTrainingsweltmeister', image: 'p12-sonderschicht-1', category: 'team', weight: 2, cooldown: 4, only: 'p12', source: 'cabin', direction: 'bad', display: 'note',
     when: { losingStreakAtLeast: 1 },
     subjects: [{ anyOf: [{ trait: 'trainingsweltmeister' }], by: { random: 'tw' } }],
     title: 'Trainingsweltmeister', text: 'TW', options: [], fallback: '',
@@ -452,7 +452,7 @@ export const ZUEGE_SPEC: RandomSpec[] = [
   },
   // Nr. 30 Zu spät zum Training
   {
-    id: 'zugZuSpaet', category: 'team', weight: 3, cooldown: 2, only: 'p12', source: 'cabin', direction: 'bad', priority: 0,
+    id: 'zugZuSpaet', image: 'p12-zu-spaet', category: 'team', weight: 3, cooldown: 2, only: 'p12', source: 'cabin', direction: 'bad', priority: 0,
     when: { not: { rule: 'strafenkatalog' } },
     subjects: [{ psyche: { key: 'professionalism', high: false }, double: ['schlendrian'], by: { weighted: 'spaet' } }],
     title: 'Zu spät',
@@ -473,7 +473,7 @@ export const ZUEGE_SPEC: RandomSpec[] = [
   },
   // Nr. 31 Der Knoten ist geplatzt (still, gut)
   {
-    id: 'zugKnoten', category: 'team', weight: 1, cooldown: 26, only: 'p12', source: 'lead', direction: 'good', display: 'noteFeed', public: true,
+    id: 'zugKnoten', image: 'p12-held-2', category: 'team', weight: 1, cooldown: 26, only: 'p12', source: 'lead', direction: 'good', display: 'noteFeed', public: true,
     when: { winStreakAtLeast: 2 },
     subjects: [{ anyOf: [{ trait: 'spaetzuender' }], ageAtMost: 27, by: { random: 'knoten' } }],
     title: 'Der Knoten ist geplatzt', text: 'Knoten', options: [], fallback: '',
@@ -505,7 +505,7 @@ export const ZUEGE_SPEC: RandomSpec[] = [
   },
   // Nr. 33 Größerer Verein lockt (ausgelöst über den Markt, b6)
   {
-    id: 'zugKarrierist', category: 'team', weight: 1, cooldown: 26, only: 'p12', trigger: 'marketInterest', source: 'cabin', direction: 'bad', priority: 2,
+    id: 'zugKarrierist', image: 'p12-buero-1', category: 'team', weight: 1, cooldown: 26, only: 'p12', trigger: 'marketInterest', source: 'cabin', direction: 'bad', priority: 2,
     title: 'Ein größerer Verein lockt',
     text: '{subject} hat ein Angebot eines größeren Vereins für die nächste Saison. Er will wissen, wo er steht.',
     options: [
@@ -527,7 +527,7 @@ export const ZUEGE_SPEC: RandomSpec[] = [
   },
   // Nr. 34 Berater pokert (ausgelöst über den Markt, b6)
   {
-    id: 'zugBerater', category: 'team', weight: 1, cooldown: 26, only: 'p12', trigger: 'contractEnd', source: 'cabin', direction: 'bad',
+    id: 'zugBerater', image: 'p12-buero-2', category: 'team', weight: 1, cooldown: 26, only: 'p12', trigger: 'contractEnd', source: 'cabin', direction: 'bad',
     title: 'Berater pokert',
     text: 'Der Berater von {subject} meldet sich: Es gebe ein deutlich besseres Angebot. Ob das stimmt?',
     options: [
@@ -546,7 +546,7 @@ export const ZUEGE_SPEC: RandomSpec[] = [
   },
   // Nr. 35 Will bleiben (still, gut)
   {
-    id: 'zugVereinsmensch', category: 'team', weight: 2, cooldown: 26, only: 'p12', source: 'lead', direction: 'good', display: 'noteFeed', public: true,
+    id: 'zugVereinsmensch', image: 'p12-treue', category: 'team', weight: 2, cooldown: 26, only: 'p12', source: 'lead', direction: 'good', display: 'noteFeed', public: true,
     when: { leadBelow: 0 },
     subjects: [{ anyOf: [{ trait: 'vereinsmensch' }], by: { random: 'bleiben' } }],
     title: 'Treue', text: 'Treue', options: [], fallback: '',
@@ -554,7 +554,7 @@ export const ZUEGE_SPEC: RandomSpec[] = [
   },
   // Nr. 36 Heimweh
   {
-    id: 'zugHeimweh', category: 'team', weight: 2, cooldown: 8, only: 'p12', source: 'cabin', direction: 'bad',
+    id: 'zugHeimweh', image: 'p12-aussenseiter', category: 'team', weight: 2, cooldown: 8, only: 'p12', source: 'cabin', direction: 'bad',
     subjects: [{ anyOf: [{ trait: 'heimweh', moraleBelow: 55 }], isImport: true, newInClub: true, by: { weighted: 'heimweh' } }],
     title: 'Heimweh',
     text: { pick: ['{subject} vermisst seine Familie. Er wirkt abwesend.', '{subject} fragt, ob er über Weihnachten länger nach Hause darf.'] },
@@ -590,7 +590,7 @@ export const ZUEGE_SPEC: RandomSpec[] = [
   },
   // Nr. 38 Umzug der Familie
   {
-    id: 'zugUmzug', category: 'team', weight: 1, cooldown: 26, only: 'p12', source: 'cabin', direction: 'open',
+    id: 'zugUmzug', image: 'p12-familie', category: 'team', weight: 1, cooldown: 26, only: 'p12', source: 'cabin', direction: 'open',
     subjects: [{ anyOf: [{ trait: 'familienmensch' }], newInClub: true, by: { random: 'umzug' } }],
     title: 'Umzug der Familie',
     text: 'Die Familie von {subject} zieht nach. Er fragt, ob der Verein beim Umzug hilft.',
@@ -606,7 +606,7 @@ export const ZUEGE_SPEC: RandomSpec[] = [
   },
   // Nr. 39 TV-Auftritt (still, gut)
   {
-    id: 'zugTv', category: 'team', weight: 2, cooldown: 4, only: 'p12', source: 'lead', direction: 'good', display: 'feed', public: true,
+    id: 'zugTv', image: 'p12-tv-studio', category: 'team', weight: 2, cooldown: 4, only: 'p12', source: 'lead', direction: 'good', display: 'feed', public: true,
     when: { leadAbove: -30 },
     subjects: [{ anyOf: [{ trait: 'medienliebling' }], by: { random: 'tv' } }],
     title: 'TV-Auftritt', text: 'TV', options: [], fallback: '',
@@ -614,14 +614,14 @@ export const ZUEGE_SPEC: RandomSpec[] = [
   },
   // Nr. 40 Medienliebling auf der Tribüne (still, Kehrseite)
   {
-    id: 'zugTribuene', category: 'team', weight: 2, cooldown: 4, only: 'p12', source: 'lead', direction: 'bad', display: 'noteFeed', public: true,
+    id: 'zugTribuene', image: 'p12-buero-1', category: 'team', weight: 2, cooldown: 4, only: 'p12', source: 'lead', direction: 'bad', display: 'noteFeed', public: true,
     subjects: [{ anyOf: [{ trait: 'medienliebling', benchOrFourthLine: true }], by: { random: 'tribuene' } }],
     title: 'Warum spielt er nicht?', text: 'Tribüne', options: [], fallback: '',
     outcomes: [{ text: 'Die Presse fragt: Warum sitzt {subject} auf der Tribüne? Die Fans wollen ihn sehen.', tone: 'bad', effects: [{ kind: 'fans', amount: -2 }, { kind: 'board', amount: -1 }] }],
   },
   // Nr. 41 Strafenkatalog (einmal je Saison)
   {
-    id: 'zugStrafenkatalog', category: 'team', weight: 1, cooldown: 40, only: 'p12', source: 'neutral', direction: 'open',
+    id: 'zugStrafenkatalog', image: 'p12-ansage', category: 'team', weight: 1, cooldown: 40, only: 'p12', source: 'neutral', direction: 'open',
     when: { staffTrait: 'disziplinfanatiker', not: { rule: 'strafenkatalog' } },
     subjects: [{ psyche: { key: 'professionalism', high: false }, by: { weighted: 'katalog' } }],
     title: 'Strafenkatalog',
@@ -638,7 +638,7 @@ export const ZUEGE_SPEC: RandomSpec[] = [
   },
   // Nr. 42 Talent verdient Eiszeit
   {
-    id: 'zugTalent', category: 'team', weight: 2, cooldown: 8, only: 'p12', source: 'cabin', direction: 'open',
+    id: 'zugTalent', image: 'p12-mentor', category: 'team', weight: 2, cooldown: 8, only: 'p12', source: 'cabin', direction: 'open',
     when: { staffTrait: 'ausbilder' },
     subjects: [{ anyOf: [{ skater: true, benchOrFourthLine: true }], ageAtMost: 21, by: { random: 'talent' } }],
     title: 'Talent verdient Eiszeit',
@@ -655,7 +655,7 @@ export const ZUEGE_SPEC: RandomSpec[] = [
   },
   // Nr. 43 Tüftler will umstellen (Vorschlag – umstellen tut der Manager selbst)
   {
-    id: 'zugTueftler', category: 'team', weight: 2, cooldown: 6, only: 'p12', source: 'neutral', direction: 'open',
+    id: 'zugTueftler', image: 'p12-ansage', category: 'team', weight: 2, cooldown: 6, only: 'p12', source: 'neutral', direction: 'open',
     when: { losingStreakAtLeast: 3, staffTrait: 'taktikfuchs' },
     title: 'Neue Taktik?',
     text: 'Der Co-Trainer hat nach den Niederlagen die Nacht durchgearbeitet und will dir einen neuen Ansatz vorstellen.',
@@ -671,7 +671,7 @@ export const ZUEGE_SPEC: RandomSpec[] = [
   },
   // Nr. 44 Straftraining (ausgelöst: hohe Niederlage)
   {
-    id: 'zugStraftraining', category: 'team', weight: 1, cooldown: 3, only: 'p12', trigger: 'highLoss', source: 'cabin', direction: 'open',
+    id: 'zugStraftraining', image: 'p12-buero-1', category: 'team', weight: 1, cooldown: 3, only: 'p12', trigger: 'highLoss', source: 'cabin', direction: 'open',
     when: { staffTrait: 'schleifer' },
     title: 'Straftraining?',
     text: 'Nach der Klatsche will der Co-Trainer ein Straftraining ansetzen.',
@@ -693,7 +693,7 @@ export const ZUEGE_SPEC: RandomSpec[] = [
 export const LAGE_SPEC: RandomSpec[] = [
   // G3-1 Vorstand macht Druck
   {
-    id: 'lageVorstandDruck', category: 'fans', weight: 3, cooldown: 6, only: 'p12', source: 'lead', direction: 'bad', priority: 3, public: true,
+    id: 'lageVorstandDruck', image: 'p12-vorstand-1', category: 'fans', weight: 3, cooldown: 6, only: 'p12', source: 'lead', direction: 'bad', priority: 3, public: true,
     when: { boardBelow: 35 },
     title: 'Der Vorstand macht Druck',
     text: { pick: [
@@ -724,7 +724,7 @@ export const LAGE_SPEC: RandomSpec[] = [
   },
   // G3-2 Pressekampagne
   {
-    id: 'lagePresse', category: 'fans', weight: 3, cooldown: 4, only: 'p12', source: 'lead', direction: 'bad', display: 'noteFeed', public: true,
+    id: 'lagePresse', image: 'p12-zeitung-kritik', category: 'fans', weight: 3, cooldown: 4, only: 'p12', source: 'lead', direction: 'bad', display: 'noteFeed', public: true,
     when: { leadBelow: -10, losingStreakAtLeast: 2 },
     title: 'Pressekampagne', text: 'Presse', options: [], fallback: '',
     outcomes: [
@@ -734,28 +734,28 @@ export const LAGE_SPEC: RandomSpec[] = [
   },
   // G3-3 Pfiffe in der Halle (ausgelöst: Heimniederlage)
   {
-    id: 'lagePfiffe', category: 'fans', weight: 1, cooldown: 2, only: 'p12', trigger: 'homeLoss', source: 'lead', direction: 'bad', display: 'noteFeed', public: true,
+    id: 'lagePfiffe', image: 'p12-pfiffe-1', category: 'fans', weight: 1, cooldown: 2, only: 'p12', trigger: 'homeLoss', source: 'lead', direction: 'bad', display: 'noteFeed', public: true,
     when: { fansBelow: 35 },
     title: 'Pfiffe', text: 'Pfiffe', options: [], fallback: '',
     outcomes: [{ text: { pick: ['Pfiffe nach dem Schlusspfiff. Die Spieler gehen mit gesenktem Kopf vom Eis.', 'Die Kurve dreht den Spielern den Rücken zu.'] }, tone: 'bad', effects: [{ kind: 'morale', target: 'team', amount: -3, react: { key: 'composure', k: -1 }, traits: { nervenbuendel: 2 } }, { kind: 'fans', amount: -1 }] }],
   },
   // G3-4 Trainer-Gerüchte
   {
-    id: 'lageGeruechte', category: 'fans', weight: 2, cooldown: 4, only: 'p12', source: 'lead', direction: 'bad', display: 'feed', public: true,
+    id: 'lageGeruechte', image: 'p12-vorstand-1', category: 'fans', weight: 2, cooldown: 4, only: 'p12', source: 'lead', direction: 'bad', display: 'feed', public: true,
     when: { boardBelow: 35 },
     title: 'Trainer-Gerüchte', text: 'Gerüchte', options: [], fallback: '',
     outcomes: [{ subject: { psyche: { key: 'ego', high: true }, relationToCoach: { below: 0 }, by: { weighted: 'saegen' } }, text: 'Im Netz kursiert: Der Trainer wackelt. {subject} soll sich schon nach einem Nachfolger erkundigt haben.', tone: 'bad', effects: [{ kind: 'relation', between: 'subjectCoach', amount: -6 }, { kind: 'morale', target: 'team', amount: -1, react: { key: 'composure', k: -1 } }] }, { text: 'Im Netz kursiert: Der Trainer wackelt.', tone: 'bad', effects: [{ kind: 'morale', target: 'team', amount: -1, react: { key: 'composure', k: -1 } }] }],
   },
   // G3-5 Shitstorm
   {
-    id: 'lageShitstorm', category: 'fans', weight: 2, cooldown: 4, only: 'p12', source: 'lead', direction: 'bad', display: 'feed', public: true,
+    id: 'lageShitstorm', image: 'p12-pfiffe-2', category: 'fans', weight: 2, cooldown: 4, only: 'p12', source: 'lead', direction: 'bad', display: 'feed', public: true,
     when: { any: [{ losingStreakAtLeast: 4 }, { fansBelow: 30 }] },
     title: 'Shitstorm', text: 'Shitstorm', options: [], fallback: '',
     outcomes: [{ text: { pick: ['Shitstorm auf allen Kanälen. Die Kommentare unter dem Vereinspost sind gnadenlos.', 'Die Fans lassen ihrem Frust im Netz freien Lauf.'] }, tone: 'bad', effects: [{ kind: 'fans', amount: -2 }, { kind: 'board', amount: -1 }, { kind: 'morale', target: 'team', amount: -2, react: { key: 'composure', k: -1 } }] }],
   },
   // G3-6 Mäzen will mitreden
   {
-    id: 'lageMaezenMitreden', category: 'fans', weight: 3, cooldown: 8, only: 'p12', source: 'lead', direction: 'bad', priority: 3, public: true,
+    id: 'lageMaezenMitreden', image: 'p12-maezen-1', category: 'fans', weight: 3, cooldown: 8, only: 'p12', source: 'lead', direction: 'bad', priority: 3, public: true,
     when: { hasPatron: true, backerBelow: 40 },
     subjects: [{ anyOf: [{ fanFavorite: true }, { homegrown: true }], orRoster: true, by: { random: 'liebling' } }],
     title: 'Der Mäzen will mitreden',
@@ -787,14 +787,14 @@ export const LAGE_SPEC: RandomSpec[] = [
   },
   // G3-7 Sponsor wird nervös
   {
-    id: 'lageSponsor', category: 'economy', weight: 2, cooldown: 8, only: 'p12', source: 'lead', direction: 'bad', display: 'note', public: true,
+    id: 'lageSponsor', image: 'p12-vorstand-2', category: 'economy', weight: 2, cooldown: 8, only: 'p12', source: 'lead', direction: 'bad', display: 'note', public: true,
     when: { sponsorsBelow: 30 },
     title: 'Sponsor wird nervös', text: 'Sponsor', options: [], fallback: '',
     outcomes: [{ text: 'Der Hauptsponsor lässt durchblicken, dass er „die Entwicklung genau beobachtet“.', tone: 'bad', effects: [{ kind: 'sponsors', amount: -2 }, { kind: 'board', amount: -1 }] }],
   },
   // G3-8 Presse lobt
   {
-    id: 'lagePresseLob', category: 'fans', weight: 3, cooldown: 3, only: 'p12', source: 'lead', direction: 'good', display: 'feed', public: true,
+    id: 'lagePresseLob', image: 'p12-zeitung-lob', category: 'fans', weight: 3, cooldown: 3, only: 'p12', source: 'lead', direction: 'good', display: 'feed', public: true,
     when: { leadAbove: 10, winStreakAtLeast: 2 },
     title: 'Lob der Presse', text: 'Lob', options: [], fallback: '',
     outcomes: [
@@ -804,14 +804,14 @@ export const LAGE_SPEC: RandomSpec[] = [
   },
   // G3-9 Vorstand spricht Vertrauen aus
   {
-    id: 'lageVertrauen', category: 'fans', weight: 2, cooldown: 8, only: 'p12', source: 'lead', direction: 'good', display: 'noteFeed', public: true,
+    id: 'lageVertrauen', image: 'p12-rueckendeckung', category: 'fans', weight: 2, cooldown: 8, only: 'p12', source: 'lead', direction: 'good', display: 'noteFeed', public: true,
     when: { boardAbove: 60 },
     title: 'Rückendeckung', text: 'Vertrauen', options: [], fallback: '',
     outcomes: [{ text: 'Der Vorstand spricht dem Trainer öffentlich das Vertrauen aus.', tone: 'good', effects: [{ kind: 'morale', target: 'team', amount: 2, react: { key: 'composure', k: -1 } }, { kind: 'relation', between: 'team', amount: 0.3 }] }],
   },
   // G3-10 Mäzen spendiert
   {
-    id: 'lageMaezenSpendiert', category: 'fans', weight: 2, cooldown: 10, only: 'p12', source: 'lead', direction: 'good', priority: 2, public: true,
+    id: 'lageMaezenSpendiert', image: 'p12-maezen-2', category: 'fans', weight: 2, cooldown: 10, only: 'p12', source: 'lead', direction: 'good', priority: 2, public: true,
     when: { hasPatron: true, backerAbove: 75 },
     title: 'Der Mäzen spendiert',
     text: 'Der Mäzen ist bester Laune und will etwas springen lassen. Wofür?',
@@ -834,7 +834,7 @@ export const LAGE_SPEC: RandomSpec[] = [
   },
   // G3-11 Euphorie in der Stadt
   {
-    id: 'lageEuphorie', category: 'fans', weight: 2, cooldown: 6, only: 'p12', source: 'lead', direction: 'good', display: 'feed', public: true,
+    id: 'lageEuphorie', image: 'p12-euphorie-1', category: 'fans', weight: 2, cooldown: 6, only: 'p12', source: 'lead', direction: 'good', display: 'feed', public: true,
     when: { leadAbove: 40, envAbove: 1 },
     title: 'Euphorie', text: 'Euphorie', options: [], fallback: '',
     outcomes: [{ text: { pick: ['Die Stadt ist im Eishockey-Fieber: Fahnen in den Fenstern, Trikots auf der Straße.', 'Ausverkauft-Gerüchte schon Tage vor dem Spiel – die ganze Stadt redet nur noch über Eishockey.'] }, tone: 'good', effects: [{ kind: 'fans', amount: 3 }, { kind: 'sponsors', amount: 2 }, { kind: 'attendance', pct: 0.05, games: 2 }] }],
@@ -871,7 +871,7 @@ export const LAGE_SPEC: RandomSpec[] = [
   },
   // G3-13 Selbstzufriedenheit (still)
   {
-    id: 'lageSelbstzufrieden', category: 'team', weight: 2, cooldown: 4, only: 'p12', source: 'cabin', direction: 'bad', display: 'note',
+    id: 'lageSelbstzufrieden', image: 'p12-selbstzufrieden', category: 'team', weight: 2, cooldown: 4, only: 'p12', source: 'cabin', direction: 'bad', display: 'note',
     when: { any: [{ leadAbove: 30 }, { winStreakAtLeast: 4 }] },
     subjects: [{ psyche: { key: 'ambition', high: false }, by: { weighted: 'satt' } }],
     title: 'Selbstzufriedenheit', text: 'satt', options: [], fallback: '',
@@ -879,33 +879,33 @@ export const LAGE_SPEC: RandomSpec[] = [
   },
   // G3-14 Hashtag-Kampagne
   {
-    id: 'lageHashtagRaus', category: 'fans', weight: 2, cooldown: 6, only: 'p12', source: 'lead', direction: 'bad', display: 'feed', public: true,
+    id: 'lageHashtagRaus', image: 'p12-pfiffe-1', category: 'fans', weight: 2, cooldown: 6, only: 'p12', source: 'lead', direction: 'bad', display: 'feed', public: true,
     when: { leadBelow: -40 },
     title: '#TrainerRaus', text: 'Hashtag', options: [], fallback: '',
     outcomes: [{ text: '#TrainerRaus trendet in der Region.', tone: 'bad', effects: [{ kind: 'board', amount: -3 }] }],
   },
   {
-    id: 'lageHashtagGlaube', category: 'fans', weight: 2, cooldown: 6, only: 'p12', source: 'lead', direction: 'good', display: 'feed', public: true,
+    id: 'lageHashtagGlaube', image: 'p12-euphorie-2', category: 'fans', weight: 2, cooldown: 6, only: 'p12', source: 'lead', direction: 'good', display: 'feed', public: true,
     when: { losingStreakAtLeast: 3, fansAbove: 45 },
     title: '#WirGlaubenAnEuch', text: 'Hashtag', options: [], fallback: '',
     outcomes: [{ text: 'Die Fans halten dagegen: #WirGlaubenAnEuch.', tone: 'good', effects: [{ kind: 'morale', target: 'team', amount: 2, react: { key: 'composure', k: -1 } }, { kind: 'fans', amount: 1 }] }],
   },
   // G3-15 Video geht viral
   {
-    id: 'lageViral', category: 'fans', weight: 2, cooldown: 6, only: 'p12', source: 'lead', direction: 'good', display: 'feed', public: true,
+    id: 'lageViral', image: 'p12-tv-studio', category: 'fans', weight: 2, cooldown: 6, only: 'p12', source: 'lead', direction: 'good', display: 'feed', public: true,
     title: 'Viral', text: 'Viral', options: [], fallback: '',
     outcomes: [{ text: { pick: ['Das Tor des Wochenendes geht viral – über eine Million Aufrufe.', 'Ein Video aus der Kurve geht um die Welt.', 'Der Kabinentanz nach dem Sieg ist der Hit im Netz.'] }, tone: 'good', effects: [{ kind: 'fans', amount: 2 }, { kind: 'sponsors', amount: 1 }, { kind: 'fanBase', amount: 0.5 }] }],
   },
   // G3-16 Falsches Gerücht
   {
-    id: 'lageGeruecht', category: 'fans', weight: 2, cooldown: 4, only: 'p12', source: 'lead', direction: 'bad', display: 'feed', public: true,
+    id: 'lageGeruecht', image: 'p12-zeitung-kritik', category: 'fans', weight: 2, cooldown: 4, only: 'p12', source: 'lead', direction: 'bad', display: 'feed', public: true,
     subjects: [{ anyOf: [{ overallAbove: 110 }], orRoster: true, double: ['karrierist', 'soeldner'], by: { weighted: 'geruecht' } }],
     title: 'Gerücht', text: 'Gerücht', options: [], fallback: '',
     outcomes: [{ text: 'Im Netz: {subject} soll vor einem Wechsel stehen. Nichts dran – aber er ist unruhig.', tone: 'bad', effects: [{ kind: 'bond', target: 'subject', amount: -3 }, { kind: 'morale', target: 'subject', amount: -2 }] }],
   },
   // G3-17 Spieler-Fauxpas
   {
-    id: 'lageFauxpas', category: 'team', weight: 2, cooldown: 5, only: 'p12', source: 'lead', direction: 'bad', priority: 2, display: 'popup', public: true,
+    id: 'lageFauxpas', image: 'p12-tv-studio', category: 'team', weight: 2, cooldown: 5, only: 'p12', source: 'lead', direction: 'bad', priority: 2, display: 'popup', public: true,
     subjects: [{ psyche: { key: 'selfControl', high: false }, double: ['psycho', 'diva', 'lautsprecher'], by: { weighted: 'fauxpas' } }],
     title: 'Social-Media-Fauxpas',
     text: { pick: ['{subject} postet nach der Niederlage einen Seitenhieb gegen die Schiedsrichter.', '{subject} liked einen Post, der den Trainer verspottet.', '{subject} postet ein Partyfoto – am Abend vor dem Spiel.'] },
@@ -924,7 +924,7 @@ export const LAGE_SPEC: RandomSpec[] = [
   },
   // Wechselwunsch: bittet um Freigabe (ausgelöst: Bindung unter BOND.WISH)
   {
-    id: 'lageFreigabe', category: 'team', weight: 1, cooldown: 26, only: 'p12', trigger: 'transferWish', source: 'cabin', direction: 'bad', priority: 3, aiRule: 'troublemaker',
+    id: 'lageFreigabe', image: 'p12-buero-1', category: 'team', weight: 1, cooldown: 26, only: 'p12', trigger: 'transferWish', source: 'cabin', direction: 'bad', priority: 3, aiRule: 'troublemaker',
     title: '{subject} bittet um Freigabe',
     text: '{subject} kommt ins Büro: Er will weg. Am liebsten sofort.',
     options: [
@@ -948,7 +948,7 @@ export const LAGE_SPEC: RandomSpec[] = [
 export const PRIVAT_SPEC: RandomSpec[] = [
   // G4-1 Geburtstag (ausgelöst)
   {
-    id: 'privatGeburtstag', category: 'team', weight: 1, cooldown: 40, only: 'p12', trigger: 'birthday', source: 'cabin', direction: 'open', display: 'note',
+    id: 'privatGeburtstag', image: 'p12-geburtstag', category: 'team', weight: 1, cooldown: 40, only: 'p12', trigger: 'birthday', source: 'cabin', direction: 'open', display: 'note',
     // Katalog G4-1: nur wer mindestens zwei Freunde im Kader hat, lädt ein
     when: { subjectFriendsAtLeast: 2 },
     title: 'Geburtstag', text: 'Geburtstag', options: [], fallback: '',
@@ -960,13 +960,13 @@ export const PRIVAT_SPEC: RandomSpec[] = [
   },
   // G4-2 Jubiläumsspiel (ausgelöst)
   {
-    id: 'privatJubilaeum', category: 'fans', weight: 1, cooldown: 40, only: 'p12', trigger: 'milestone', source: 'lead', direction: 'good', display: 'noteFeed', public: true,
+    id: 'privatJubilaeum', image: 'p12-geburtstag', category: 'fans', weight: 1, cooldown: 40, only: 'p12', trigger: 'milestone', source: 'lead', direction: 'good', display: 'noteFeed', public: true,
     title: 'Jubiläum', text: 'Jubiläum', options: [], fallback: '',
     outcomes: [{ text: 'Ehrung vor dem Heimspiel: {subject} hat ein Jubiläum im Trikot des Vereins gefeiert. Die Halle steht.', tone: 'good', effects: [{ kind: 'fans', amount: 2 }, { kind: 'bond', target: 'subject', amount: 5 }, { kind: 'morale', target: 'subject', amount: 4 }] }],
   },
   // G4-3 Weihnachtsfeier (ausgelöst)
   {
-    id: 'privatWeihnacht', category: 'team', weight: 1, cooldown: 40, only: 'p12', trigger: 'christmas', source: 'cabin', direction: 'open', display: 'note', public: true,
+    id: 'privatWeihnacht', image: 'p12-weihnacht', category: 'team', weight: 1, cooldown: 40, only: 'p12', trigger: 'christmas', source: 'cabin', direction: 'open', display: 'note', public: true,
     title: 'Weihnachtsfeier', text: 'Weihnachten', options: [], fallback: '',
     outcomes: [
       { if: { cabinAbove: 15 }, text: 'Eine Weihnachtsfeier, von der man noch lange redet – im guten Sinn.', tone: 'good', effects: [{ kind: 'relation', between: 'team', amount: 2 }] },
@@ -977,14 +977,14 @@ export const PRIVAT_SPEC: RandomSpec[] = [
   },
   // G4-4 Sprachkurs
   {
-    id: 'privatSprachkurs', category: 'team', weight: 1, cooldown: 26, only: 'p12', source: 'cabin', direction: 'good', display: 'note',
+    id: 'privatSprachkurs', image: 'p12-mentor', category: 'team', weight: 1, cooldown: 26, only: 'p12', source: 'cabin', direction: 'good', display: 'note',
     subjects: [{ isImport: true, newInClub: true, psyche: { key: 'adaptability', high: true }, by: { weighted: 'sprache' } }],
     title: 'Sprachkurs', text: 'Sprachkurs', options: [], fallback: '',
     outcomes: [{ text: '{subject} lernt fleißig Deutsch – in der Kabine wird er dafür gefeiert.', tone: 'good', effects: [{ kind: 'relation', between: 'subjectTeam', amount: 2 }, { kind: 'morale', target: 'subject', amount: 2 }] }],
   },
   // G4-5 Soziales Engagement
   {
-    id: 'privatEngagement', category: 'fans', weight: 1, cooldown: 8, only: 'p12', source: 'lead', direction: 'good', display: 'feed', public: true,
+    id: 'privatEngagement', image: 'p12-engagement', category: 'fans', weight: 1, cooldown: 8, only: 'p12', source: 'lead', direction: 'good', display: 'feed', public: true,
     subjects: [{ psyche: { key: 'agreeableness', high: true }, double: ['medienliebling', 'seeleDerMannschaft'], by: { weighted: 'sozial' } }],
     title: 'Engagement', text: 'Engagement', options: [], fallback: '',
     outcomes: [{ text: { pick: ['{subject} besucht die Kinderklinik und bringt Trikots mit.', '{subject} trainiert einen Nachmittag mit einem kleinen Nachwuchsverein.'] }, tone: 'good', effects: [{ kind: 'fans', amount: 2 }, { kind: 'sponsors', amount: 1 }, { kind: 'bond', target: 'subject', amount: 2 }] }],

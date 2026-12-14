@@ -712,11 +712,29 @@ const P12_POSTS: PostDef[] = [
   ]),
 ];
 
+/** P-12 12c: Handyfotos je Thema (Paket 39) – zuerst das spezifischste Thema */
+const P12_IMG: [string[], string[]][] = [
+  [['suspendierung'], ['p12-spieler-tribuene', 'p12-spieler-ausgang']],
+  [['neuerBesen'], ['p12-trainer-neu', 'p12-trainerbank-leer']],
+  [['kapitaenWechsel'], ['p12-kapitaen']],
+  [['lageMaezenMitreden', 'lageMaezenSpendiert'], ['p12-maezen-tribuene']],
+  [['lageVorstandDruck', 'lageSponsor'], ['p12-vorstand-loge']],
+  [['lageHashtagRaus', 'lageGeruechte'], ['p12-trainer-allein', 'p12-fans-ruecken']],
+  [['familienausflug'], ['p12-familien-halle']],
+  [PK, ['p12-pk-hinten', 'p12-reporter-bande']],
+  [WEG, ['p12-spieler-ausgang']],
+  [ZOFF, ['p12-kabine-tuerspalt', 'p12-trainer-allein']],
+  [ZUSAMMEN, ['p12-team-ausflug', 'p12-teamkreis-eis', 'p12-kabine-party']],
+  [AUFWIND, ['p12-fans-glaube', 'p12-fans-bus-empfang', 'p12-spieler-selfie']],
+  [KRISE, ['p12-fans-daumen', 'p12-fans-stumm', 'p12-fans-ruecken', 'p12-fans-bus-warten']],
+];
+const P12_POSTS_IMG: PostDef[] = P12_POSTS.map((d) => d.image ? d : { ...d, image: P12_IMG.find(([ev]) => (d.if?.event ?? []).some((e) => ev.includes(e)))?.[1] ?? [] });
+
 export const POSTS: PostDef[] = [
   ...FAN_RESULT, ...FAN_PREVIEW, ...FAN_DAILY, ...FAN_TABLE, ...FAN_TRANSFER, ...FAN_INJURY, ...FAN_EVENT,
   ...ULTRA, ...PLAYER, ...SPONSOR, ...OPP_FAN, ...OPP_CLUB, ...MORE,
   ...STADIUM_FAN, ...STADIUM_ULTRA, ...STADIUM_PLAYER, ...STADIUM_SPONSOR, ...STADIUM_OPP, ...OWN_CLUB,
-  ...TERMIN_FAN, ...TERMIN_ULTRA, ...TERMIN_PLAYER, ...TERMIN_SPONSOR, ...TERMIN_CLUB, ...BAU_POSTS, ...LEAD_POSTS, ...P12_POSTS,
+  ...TERMIN_FAN, ...TERMIN_ULTRA, ...TERMIN_PLAYER, ...TERMIN_SPONSOR, ...TERMIN_CLUB, ...BAU_POSTS, ...LEAD_POSTS, ...P12_POSTS_IMG,
 ];
 
 /** Standard-Bild-Pools (Dateien unter images/feed/, Paket 19), wenn ein Post keinen eigenen Pool hat */
