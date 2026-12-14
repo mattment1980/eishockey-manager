@@ -248,7 +248,7 @@ describe('P-12 b6 Unruhe im Angebot', () => {
     expect(playerPriorities(known, club.id, p).length).toBeGreaterThan(0);
     const cheap = { ...standardTerms(w, p, club, 1), salary: Math.round(marketSalary(w, p) * 0.5) };
     const r = offerReasons(known, club.id, p, cheap, w.season + 1);
-    expect(r.dislikes).toContain('das Gehalt ist ihm zu niedrig');
+    expect(r.dislikes).toContain('zu wenig Gehalt');
     expect(r.dislikes.join(' ')).not.toMatch(/\d/);
     expect(offerReasons(unknown, club.id, p, cheap, w.season + 1)).toEqual({ likes: [], dislikes: [] });
   });
