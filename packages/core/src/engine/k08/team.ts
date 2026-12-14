@@ -116,7 +116,7 @@ export class TK {
   atraits: Set<string>;
   chem: { lines: number[]; pairs: number[] };
   curF = 0; curD = 0; shiftEndF = -1; shiftEndD = -1;
-  adjusted: string | null = null; shutdown = false; foxPer = 0;
+  adjusted: string | null = null; foxPer = 0;
   special: { ppFormation: string; pkFormation: string };
   ppu: SK[][] | null; pku: SK[][] | null;
   lineOz: string[]; lineDz: string[];

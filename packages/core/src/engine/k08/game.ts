@@ -238,21 +238,20 @@ export class Game {
     const T = this.T;
     for (const i of [0, 1] as Side[]) {
       const tm = T[i], opp = T[1 - i];
-      if (!K08.SHIFTS || this.clock >= tm.shiftEndF) {
+      if (this.clock >= tm.shiftEndF) {
         let li = this.rng.weighted([0, 1, 2, 3], tm.fs);
         const mu = tm.rules.matchupsOn ? (tm.input.plan.matchups ?? []).find((m) => m.unit === 'line' && m.vs === opp.curF && tm.fs[m.mine] > 0) : undefined;
         if (mu && this.rng.next() < (i === 0 ? K08.MU_HOME : K08.MU_AWAY)) li = mu.mine;
         tm.curF = li;
         tm.shiftEndF = this.clock + K08.SHIFT_F * (K08.SHIFT_JITTER_MIN + K08.SHIFT_JITTER_SPAN * this.rng.next());
       }
-      if (!K08.SHIFTS || this.clock >= tm.shiftEndD) {
+      if (this.clock >= tm.shiftEndD) {
         let di = this.rng.weighted([0, 1, 2], tm.ds);
         const mu = tm.rules.matchupsOn ? (tm.input.plan.matchups ?? []).find((m) => m.unit === 'pair' && m.vs === opp.curF && m.mine < 3) : undefined;
         if (mu && this.rng.next() < (i === 0 ? K08.MU_HOME : K08.MU_AWAY)) di = mu.mine;
         tm.curD = di;
         tm.shiftEndD = this.clock + K08.SHIFT_D * (K08.SHIFT_JITTER_MIN + K08.SHIFT_JITTER_SPAN * this.rng.next());
       }
-      tm.shutdown = false;
       tm.oz = tm.lineOz[tm.curF]; tm.dz = tm.lineDz[tm.curF];
     }
     const out: [SK[], SK[]] = [[...T[0].lines[T[0].curF], ...T[0].pairs[T[0].curD]], [...T[1].lines[T[1].curF], ...T[1].pairs[T[1].curD]]];
@@ -613,10 +612,6 @@ export class Game {
       if (h !== scorer && !seen.includes(h)) seen.push(h);
       if (seen.length === 2) break;
     }
-    const others = onice.filter((p) => p !== scorer && !seen.includes(p));
-    while (seen.length < 2 && others.length && !K08.AST_VIS && this.rng.next() < K08.AST_FILL) {
-      seen.push(others.splice(Math.floor(this.rng.next() * others.length), 1)[0]);
-    }
     const ast: string[] = [];
     seen.forEach((h, k) => {
       if (this.rng.next() < (k === 0 ? K08.AST1 : K08.AST2)) { this.stat(h, 'assists'); ast.push(h); }
@@ -644,7 +639,6 @@ export class Game {
     this.box = [[], []];
     const end = this.clock + K08.OT_MIN * 60;
     let side: Side = this.rng.next() < 0.5 ? 0 : 1;
-    const ost = K08.OT_STYLE;
     while (this.clock < end) {
       const a = side, b = (1 - side) as Side, A = this.T[a], B = this.T[b];
       const ua = this.otUnit(a), ub = this.otUnit(b);
@@ -659,7 +653,7 @@ export class Game {
       const att = maxBy(ua, (p) => w(p, K08_W.OT) + this.rng.normal(0, K08.OT_PICK_NOISE));
       const de = this.rng.pick(ub);
       const r = this.duel(w(att, K08_W.OT) + K08.OT_CLUTCH * clutch(att), w(de, K08_W.OT_D) + K08.OT_CLUTCH * clutch(de))
-        + (ost[(A.tac as { ot?: string }).ot ?? 'normal'] ?? 0) - K08.OT_STYLE_OPP * (ost[(B.tac as { ot?: string }).ot ?? 'normal'] ?? 0) + A.form - B.form;
+        + A.form - B.form;
       let over: number;
       if (r >= K08.T_BIG) over = K08.OT_BIG;
       else if (r >= K08.OT_SHOT_FROM) over = K08.OT_WIN;

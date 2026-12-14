@@ -86,7 +86,7 @@ export const K08 = {
   /** Überzahl: Zuschlag im Duell je Mann mehr (0,05–0,2), bessere Schussqualität (1–1,3), 5-gegen-3 verstärkt */
   PP_ADV: 0.10, PP_Q: 1.1, PP_2X: 1.3,
   /** Vorlagen: Wahrscheinlichkeit erste/zweite Vorlage aus der sichtbaren Kette (AST_VIS) */
-  AST1: 1.0, AST2: 1.0, AST_FILL: 0.8, AST_VIS: true,
+  AST1: 1.0, AST2: 1.0, AST_VIS: true,
 
   // ---------------------------------------------------------------- Spieluhr (Sekunden je Szene, ×TSCALE ×Tempo)
   /** TSCALE: Zeit je Spielzug ×TSCALE (0,7–1,1). Eichung im Spiel 07.12.2026: 0,8 → 0,9 (Welten mit Spielertypen, mehr hohes Tempo als im Prototyp): Tore L1/L2/L3 6,3/5,9/5,9, Bullys 58–62 */
@@ -128,8 +128,6 @@ export const K08 = {
   DZ_ADJ: { zone: 0.04, man: 0.0, swarm: -0.05 } as Record<string, number>,
   /** Torhüter: Abprallkontrolle macht Abpraller seltener (RB_CTRL) und schwacher Wert gefährlicher (RB_DANGER) */
   RB_CTRL: 3.0, RB_DANGER: 2.0,
-  /** Checking-Reihe gegen Top-Reihe: Zuschlag Abwehr */
-  CHECK_BONUS: 0.3,
   /** Unterzahl-Formation gegen Szene: Wirkung (0,5–1) */
   ST_MASTERY: 0.75,
 
@@ -156,8 +154,8 @@ export const K08 = {
   FOX_MASTERY: 15,
   /** Trainer stellt bei Rückstand auf aggressiven Forecheck um */
   COACH_REACT: true,
-  /** Schichten: eine Reihe bleibt so viele Sekunden Spielzeit auf dem Eis (±20 %); aus = Reihe je Spielzug neu (Prototyp) */
-  SHIFTS: true, SHIFT_F: 45, SHIFT_D: 50,
+  /** Schichten: eine Reihe bleibt so viele Sekunden Spielzeit auf dem Eis (±20 %) */
+  SHIFT_F: 45, SHIFT_D: 50,
   /** Schicht einer Über-/Unterzahl-Formation in Sekunden (±20 %), 40–70 */
   SHIFT_PP: 50,
   /** Matchup-Leitlinie: Chance Heim / Gast, die gewünschte Reihe zu bekommen */
@@ -249,8 +247,8 @@ export const K08 = {
   RB_MIN: 0.2, RB_DANGER_MIN: -2, RB_DANGER_MAX: 3, KEEP_MISS_PTS: 3,
   /** Schlussphase (für „spät“) in Sekunden vor Ende der regulären Zeit */
   LATE_SECONDS: 600,
-  /** Verlängerung: Auswahl-Streuung des Angreifers; Stil ± OT_STYLE (Gegner zählt halb); Abschluss ab OT_SHOT_FROM; Klärung unter T_CLEAR × OT_CLEAR; Seite nach Abschluss */
-  OT_PICK_NOISE: 10, OT_STYLE: { cautious: -0.15, normal: 0, aggressive: 0.15 } as Record<string, number>, OT_STYLE_OPP: 0.5,
+  /** Verlängerung: Auswahl-Streuung des Angreifers; Abschluss ab OT_SHOT_FROM; Klärung unter T_CLEAR × OT_CLEAR; Seite nach Abschluss */
+  OT_PICK_NOISE: 10,
   OT_SHOT_FROM: 0.3, OT_CLEAR: 0.8, OT_SWITCH: 0.6,
   /** Penaltyschießen: Gewichte des Torhüters */
   SO_GOALIE_W: { reflexes: 0.4, agility: 0.3, composure: 0.3 } as Record<string, number>,

@@ -81,7 +81,7 @@ export function Locker() {
       {!p12On() && <section data-tour="lk-climate" className="card">
         <div className="row-between"><h3>Teamklima</h3><b className="rating">{data.climate}</b></div>
         <div className="meter big"><div style={{ width: `${data.climate}%` }} /></div>
-        <p className="muted small">{moodLabel(data.climate)} · Kapitän: {data.captain ? <PlayerName p={data.captain} full /> : '–'}{plan.captain ? '' : ' (automatisch)'} · Das Klima verschiebt die Tagesform der ganzen Mannschaft leicht.</p>
+        <p className="muted small">{moodLabel(data.climate)} · Kapitän: {data.captain ? <PlayerName p={data.captain} full /> : '–'}{plan.captain ? '' : ' (automatisch)'}</p>
       </section>}
 
       {data.issues.length > 0 && (

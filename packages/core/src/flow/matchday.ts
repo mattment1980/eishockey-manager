@@ -27,7 +27,7 @@ import { scoutingRound } from '../club/index.ts';
 import { marketDay } from '../club/index.ts';
 import { reviewLicences } from '../season/index.ts';
 import { coachingCapacity, defaultRules, teamStrength } from '../lineup/index.ts';
-import { updateAfterGames, unitChemistry, teamClimate, captainOf } from '../lineup/index.ts';
+import { updateAfterGames, unitChemistry, captainOf } from '../lineup/index.ts';
 import { updateRelations } from '../team/index.ts';
 import { updateBonds } from '../market/index.ts';
 import { overall } from '../base/index.ts';
@@ -150,7 +150,6 @@ export function matchInputFor(world: World, fixture: Fixture, homeEdge?: number)
         ...(p12On() ? { assistantTraits: staff.filter((s) => s.role === 'assistantCoach').flatMap((s) => s.traits.filter((t) => t.strength >= 50).map((t) => t.id)) } : {}),
       },
       chemistry: { lines: plan.forwardLines.map((l) => unitChemistry(world, l, byId)), pairs: plan.defensePairs.map((l) => unitChemistry(world, l, byId)) },
-      climate: teamClimate(world, c.id),
       captainId: captainOf(world, c)?.id,
       familiarity: c.familiarity,
     };

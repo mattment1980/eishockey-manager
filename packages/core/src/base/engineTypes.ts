@@ -14,8 +14,6 @@ export interface TeamInput {
   coach?: { slots: number; fastReaction: boolean; matchupSkill: number; traits?: string[]; assistantTraits?: string[] };
   /** Chemie der Sturmreihen und Verteidigerpaare (0–100) */
   chemistry?: { lines: number[]; pairs: number[] };
-  /** Teamklima (0–100) */
-  climate?: number;
   captainId?: string;
   /** Taktik-Eingespieltheit (Schlüssel "taktik:wert", 0–100) */
   familiarity?: Record<string, number>;
