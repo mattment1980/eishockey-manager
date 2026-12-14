@@ -11,6 +11,7 @@ import type { Club } from '@ehm/schema';
 /** Trikotbilder je Design (A-13) */
 const JERSEY_VARIANTS = 15;
 const FILES = `
+icons/zug-bigGame icons/zug-diva icons/zug-egoist icons/zug-einzelgaenger icons/zug-eiskalt icons/zug-freigeist icons/zug-heimstark icons/zug-hitzkopf icons/zug-intrigant icons/zug-kabinenclown icons/zug-kaempfer icons/zug-lautsprecher icons/zug-leader icons/zug-mentor icons/zug-nervenbuendel icons/zug-opferbereit icons/zug-perfektionist icons/zug-provokateur icons/zug-psycho icons/zug-schoenwetter icons/zug-seeleDerMannschaft icons/zug-stillerArbeiter icons/zug-teamplayer icons/zug-trainingsweltmeister
 ui/start-keyvisual ui/tab-verein* ui/tab-kader* ui/tab-reihen* ui/tab-taktik* ui/tab-training* ui/tab-staff* ui/tab-spieltag* ui/tab-liga*
 ui/tab-markt* ui/tab-scouting* ui/tab-medizin ui/tab-sponsoren ui/tab-stadion* ui/tab-datenwerkstatt
 ui/leer-lazarett ui/leer-angebote ui/leer-nachrichten
