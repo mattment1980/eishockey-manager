@@ -5,7 +5,6 @@
 import type { Player, World } from '@ehm/schema';
 import { CABIN, REL } from '../config/relations.ts';
 import { clamp, clubOf, daysBetween, squadOf, staffOfClub } from '../base/index.ts';
-import { hasTrait } from './pairs.ts';
 import { relationOf, seesRelation } from './relations.ts';
 import { TROUBLE } from '../config/relations.ts';
 
@@ -52,38 +51,29 @@ export function cabinMood(world: World, clubId: string, pairs = cabinPairs(world
 export interface Camp { members: string[]; leader: string }
 
 /**
- * Lager im Kader (b3b Nr. 3): zusammenhängende Freundeskreise (Beziehung ab REL.FRIEND) mit mindestens CABIN.CAMP_MIN Spielern;
- * geliefert wird das Paar von Kreisen mit der schlechtesten mittleren Beziehung zueinander, wenn sie höchstens CABIN.CAMP_CROSS ist
- * (größeres Lager zuerst). Wortführer: Führungswille plus Zuschlag für Kapitän bzw. Leader.
+ * Lager im Kader (O-54): zwei Wortführer, die sich nicht ausstehen können (Beziehung höchstens REL.DISLIKE), jeder mit Anhängern –
+ * befreundet mit ihm (ab REL.FRIEND) und ihm um mindestens CABIN.CAMP_GAP näher als dem anderen. Jede Seite mindestens CABIN.CAMP_MIN
+ * Spieler mit Wortführer. Bei mehreren möglichen Paaren gilt das mit den meisten Beteiligten (dann die tiefere Abneigung); größeres Lager zuerst.
  */
 export function cabinCamps(world: World, clubId: string, pairs = cabinPairs(world, clubId)): [Camp, Camp] | null {
-  const parent = new Map<string, string>();
-  const find = (x: string): string => { const p = parent.get(x) ?? x; if (p === x) return x; const r = find(p); parent.set(x, r); return r; };
   const rel = new Map<string, number>();
-  const players = new Map<string, Player>();
+  const players = new Set<string>();
+  const key = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
+  for (const { a, b, value } of pairs) { players.add(a.id); players.add(b.id); rel.set(key(a.id, b.id), value); }
+  const r = (a: string, b: string) => rel.get(key(a, b)) ?? 0;
+  const followers = (lead: string, other: string) => [...players].filter((q) => q !== lead && q !== other && r(q, lead) >= REL.FRIEND && r(q, lead) - r(q, other) >= CABIN.CAMP_GAP);
+  let best: { a: string[]; b: string[]; la: string; lb: string; v: number } | null = null;
   for (const { a, b, value } of pairs) {
-    players.set(a.id, a); players.set(b.id, b);
-    rel.set(a.id < b.id ? `${a.id}|${b.id}` : `${b.id}|${a.id}`, value);
-    if (value >= REL.FRIEND) parent.set(find(a.id), find(b.id));
-  }
-  const groups = new Map<string, string[]>();
-  for (const id of players.keys()) { const r = find(id); groups.set(r, [...(groups.get(r) ?? []), id]); }
-  const big = [...groups.values()].filter((g) => g.length >= CABIN.CAMP_MIN).sort((x, y) => y.length - x.length || (x[0] < y[0] ? -1 : 1));
-  let best: [string[], string[], number] | null = null;
-  for (let i = 0; i < big.length; i++) for (let j = i + 1; j < big.length; j++) {
-    let s = 0, n = 0;
-    for (const a of big[i]) for (const b of big[j]) { s += rel.get(a < b ? `${a}|${b}` : `${b}|${a}`) ?? 0; n++; }
-    const m = s / Math.max(1, n);
-    if (m <= CABIN.CAMP_CROSS && (!best || m < best[2])) best = [big[i], big[j], m];
+    if (value > REL.DISLIKE) continue;
+    const fa = followers(a.id, b.id), fb = followers(b.id, a.id);
+    if (fa.length + 1 < CABIN.CAMP_MIN || fb.length + 1 < CABIN.CAMP_MIN) continue;
+    const n = fa.length + fb.length;
+    const bn = best ? best.a.length + best.b.length - 2 : -1;
+    if (!best || n > bn || (n === bn && value < best.v)) best = { a: [a.id, ...fa], b: [b.id, ...fb], la: a.id, lb: b.id, v: value };
   }
   if (!best) return null;
-  const captain = clubOf(world, clubId)?.matchplan?.captain;
-  const lead = (ids: string[]) => [...ids].sort((x, y) => score(y) - score(x) || (x < y ? -1 : 1))[0];
-  const score = (id: string) => {
-    const p = players.get(id)!;
-    return p.psyche.dominance + (id === captain ? CABIN.CAMP_CAPTAIN : 0) + (hasTrait(p, 'leader') ? CABIN.CAMP_LEADER : 0);
-  };
-  return [{ members: best[0], leader: lead(best[0]) }, { members: best[1], leader: lead(best[1]) }];
+  const x = { members: best.a, leader: best.la }, y = { members: best.b, leader: best.lb };
+  return x.members.length >= y.members.length ? [x, y] : [y, x];
 }
 
 /** Zahl der Freunde (Beziehung ab REL.FRIEND) je Spieler im Kader */

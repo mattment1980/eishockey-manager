@@ -1,7 +1,7 @@
 /** P-12 Charakter: Grundeigenschaften (Schema a2, Erzeugung a3) */
 import { describe, expect, it } from 'vitest';
 import { PSYCHE_KEYS } from '@ehm/schema';
-import { CONFIG, archiveSeason, HOOKS, COMMANDS, cabinPairs, applyEffects, psychFit, planAiTermine, psychAdvice, mondayOf, teamFundLeft, staffSalary, aiCoachChanges, coachSkill, compOf, aiReleaseTroublemakers, troublemakers, pairKey, calmTrend, eventCtx, isHuman, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore, regularTable, updateRelations, summerRelations, boardAfterGames, streakWear } from '@ehm/core';
+import { CONFIG, archiveSeason, HOOKS, COMMANDS, cabinPairs, applyEffects, psychFit, planAiTermine, psychAdvice, mondayOf, teamFundLeft, staffSalary, aiCoachChanges, coachSkill, compOf, aiReleaseTroublemakers, troublemakers, pairKey, calmTrend, eventCtx, isHuman, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore, regularTable, updateRelations, summerRelations, boardAfterGames, streakWear, cabinCamps } from '@ehm/core';
 import type { TeamInput } from '@ehm/core';
 import { LAB } from '@ehm/data';
 import { aiSeason, startWorld } from './fixtures.ts';
@@ -280,6 +280,25 @@ describe('Grundeigenschaften (P-12)', () => {
     expect(checked).toBeGreaterThan(0);
     expect(streakWear(2)).toBe(1);
     expect(streakWear(10)).toBeGreaterThan(streakWear(5));
+  });
+
+  it('Lager (O-54): zwei verfeindete Wortführer mit je mindestens zwei Anhängern', () => {
+    const w = startWorld(2026, { singleLeague: true });
+    const club = w.clubs.find((c) => c.matchplan)!;
+    const sq = w.players.filter((p) => p.contract?.clubId === club.id).slice(0, 8);
+    const [A, B, a1, a2, b1, b2, x, y] = sq;
+    const all = cabinPairs(w, club.id).filter((p) => sq.some((q) => q.id === p.a.id) && sq.some((q) => q.id === p.b.id));
+    const set = (vals: Record<string, number>) => all.map((p) => ({ ...p, value: vals[[p.a.id, p.b.id].sort().join('|')] ?? 0 }));
+    const k = (u: { id: string }, v: { id: string }) => [u.id, v.id].sort().join('|');
+    const base: Record<string, number> = { [k(A, B)]: -50, [k(A, a1)]: 50, [k(A, a2)]: 45, [k(B, b1)]: 50, [k(B, b2)]: 60, [k(x, A)]: 40, [k(x, B)]: 30 };
+    const camps = cabinCamps(w, club.id, set(base))!;
+    expect(camps).not.toBeNull();
+    expect(new Set([camps[0].leader, camps[1].leader])).toEqual(new Set([A.id, B.id]));
+    expect([...camps[0].members, ...camps[1].members]).not.toContain(x.id); // mag A nur um 10 lieber
+    expect([...camps[0].members, ...camps[1].members]).not.toContain(y.id);
+    // ohne Abneigung kein Lager; mit nur einem Anhänger auf einer Seite auch nicht
+    expect(cabinCamps(w, club.id, set({ ...base, [k(A, B)]: -10 }))).toBeNull();
+    expect(cabinCamps(w, club.id, set({ ...base, [k(B, b2)]: 10 }))).toBeNull();
   });
 
   it('Kabinenstimmung (b1): leicht positiv, eine tiefe Feindschaft drückt mehr als ihr Anteil, Warnung nur wenn der Trainer sie sieht', () => {
