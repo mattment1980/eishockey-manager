@@ -16,7 +16,8 @@ import { teamStrength } from '../lineup/index.ts';
 import { type EventCtx, type RandomDef, RANDOM_EVENTS, terminDef, randomDef, eventCtx, terminBlocked, applyEffects, logEvent } from '../effects/index.ts';
 import { r1, p12On } from '../base/index.ts';
 import { applyAnlass, lageCtx, leanChoice, rollLage, weekTriggers } from './lageEvents.ts';
-import { earlyWarning } from './psychologist.ts';
+import { earlyWarning, psychAdvice } from './psychologist.ts';
+import { calmOf } from '../team/index.ts';
 import { newCoachWeek } from './personnel.ts';
 import { closePress } from './press.ts';
 import { checkPledges } from '../effects/index.ts';
@@ -157,10 +158,18 @@ function aiAnswer(world: World, clubId: string): string | undefined {
   return others.length ? others[Math.floor(((r - EVT.AI_FALLBACK) / (1 - EVT.AI_FALLBACK)) * others.length) % others.length].id : pc.def.fallback;
 }
 
+/** P-12 b7: KI fragt bei schlechter Ruhe ihren Psychologen und folgt seinem Rat (strukturelle Eingriffe nicht über Termine) */
+function aiAdvice(world: World, clubId: string, date: string) {
+  if (calmOf(world, clubId) >= EVT.AI_P12.ASK_CALM) return null;
+  const a = psychAdvice(world, clubId, date);
+  return a && a.id !== 'struktur' ? a : null;
+}
+
 /**
  * KI-Vereine planen zu Wochenbeginn höchstens einen Termin (vor dem Training, er ersetzt eine Einheit):
  * nach Niederlagen eine Besprechung, bei schlechter Moral einen Teamabend, bei gereizten Fans eine Autogrammstunde,
  * offene Sponsoren-Pflichttermine mit einem Werbedreh, sonst gelegentlich etwas für Fans oder Mannschaft.
+ * P-12 (b7): bei schlechter Ruhe zuerst der Rat des eigenen Psychologen, dann Pressekonferenz in der Führungskrise, Mäzen-Abend bei verstimmtem Mäzen.
  */
 export function planAiTermine(world: World, date: string): World {
   const start = mondayOf(date);
@@ -171,9 +180,14 @@ export function planAiTermine(world: World, date: string): World {
     const ok = (id: string) => { const d = terminDef(id); return d && !terminBlocked(d, ctx) ? d : null; };
     const morale = ctx.roster.length ? ctx.roster.reduce((s, p) => s + p.condition.morale, 0) / ctx.roster.length : 50;
     const r = ctx.roll('ki-termin');
-    let pick: { id: string; option?: string } | null = null;
-    const abend = p12On() ? 'teamabendP12' : 'teamabend'; // P-12: umgebauter Teamabend (Gegenmittel der KI folgen in b7)
-    if (ctx.losingStreak >= 3 && ok('besprechung')) pick = { id: 'besprechung', option: morale < 45 ? 'aufbauend' : 'fordernd' };
+    let pick: { id: string; option?: string; subject?: string } | null = null;
+    const abend = p12On() ? 'teamabendP12' : 'teamabend'; // P-12: umgebauter Teamabend
+    const advice = p12On() ? aiAdvice(w, club.id, date) : null;
+    const AI = EVT.AI_P12;
+    if (advice && ok(advice.id)) pick = { id: advice.id, ...(advice.option && { option: advice.option }), ...(advice.subject && { subject: advice.subject }) };
+    else if (p12On() && (club.boardConfidence < AI.PRESS_BELOW || club.mood.fans < AI.PRESS_BELOW) && ok('pressekonferenz')) pick = { id: 'pressekonferenz' };
+    else if (p12On() && club.backer.mood < AI.BACKER_BELOW && ok('maezenAbend')) pick = { id: 'maezenAbend', option: 'dinner' };
+    else if (ctx.losingStreak >= 3 && ok('besprechung')) pick = { id: 'besprechung', option: morale < 45 ? 'aufbauend' : 'fordernd' };
     else if (morale < 42 && ok(abend)) pick = { id: abend };
     else if (club.mood.fans < 38 && ok('autogrammstunde')) pick = { id: 'autogrammstunde' };
     else if (openSponsorTermine(club, w.season) > 0 && r < EVT.AI_PROMO_CHANCE && ctx.recent('werbedreh', 6) === 0 && ok('werbedreh')) pick = { id: 'werbedreh' };

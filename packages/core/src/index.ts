@@ -150,6 +150,7 @@ export {
   readAwayPost, resolvePending, runCommand, runWeekEvents, scheduleTest, setBusiness, setInjuryPlay, setMatchplan,
   setScoutRegion, shortageFor, shortageYouth, testBlocked, testInput, testSlots, ticketPricesLocked, youngRuleFor,
 } from './flow/index.ts';
+export { planAiTermine, psychAdvice } from './flow/index.ts';
 export { AGENTS } from './config/agents.ts';
 export { BOARD } from './config/board.ts';
 export { AI_BUSINESS, OPERATOR } from './config/business.ts';

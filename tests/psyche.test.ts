@@ -1,7 +1,7 @@
 /** P-12 Charakter: Grundeigenschaften (Schema a2, Erzeugung a3) */
 import { describe, expect, it } from 'vitest';
 import { PSYCHE_KEYS } from '@ehm/schema';
-import { CONFIG, archiveSeason, HOOKS, COMMANDS, cabinPairs, applyEffects, psychFit, eventCtx, isHuman, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore } from '@ehm/core';
+import { CONFIG, archiveSeason, HOOKS, COMMANDS, cabinPairs, applyEffects, psychFit, planAiTermine, psychAdvice, mondayOf, eventCtx, isHuman, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore } from '@ehm/core';
 import type { TeamInput } from '@ehm/core';
 import { LAB } from '@ehm/data';
 import { aiSeason, startWorld } from './fixtures.ts';
@@ -316,6 +316,22 @@ describe('Grundeigenschaften (P-12)', () => {
     const club = w.clubs[0];
     const cand = w.players.find((p) => p.contract && p.contract.clubId !== club.id)!;
     expect(psychFit(w, club.id, cand)).toBeNull();
+  });
+
+  it('KI folgt bei schlechter Ruhe dem Rat ihres Psychologen (b7-1)', () => {
+    if (!CONFIG.P12.ON) return;
+    const w0 = startWorld(2026, { singleLeague: true });
+    const club = w0.clubs.find((c) => c.controller.type === 'ai' && c.matchplan)!;
+    const s0 = w0.staff.find((s) => s.role !== 'headCoach')!;
+    const psy = { ...s0, id: 'psy-test', role: 'psychologist' as const, contract: { ...(s0.contract ?? {}), clubId: club.id } as typeof s0.contract };
+    let date = w0.date; while (mondayOf(date) !== date) date = new Date(Date.parse(date) + 86400000).toISOString().slice(0, 10);
+    const crisis = { ...w0, date, staff: [...w0.staff, psy], clubs: w0.clubs.map((c) => (c.id === club.id ? { ...c, boardConfidence: 5, mood: { ...c.mood, fans: 5 } } : c)), players: w0.players.map((p) => (p.contract?.clubId === club.id ? { ...p, condition: { ...p.condition, morale: 25 } } : p)) };
+    expect(calmOf(crisis, club.id)).toBeLessThan(CONFIG.EVT.AI_P12.ASK_CALM);
+    const advice = psychAdvice(crisis, club.id, date);
+    expect(advice).not.toBeNull();
+    const plan = planAiTermine(crisis, date).clubs.find((c) => c.id === club.id)!.events.plan;
+    if (advice!.id !== 'struktur') expect(plan[0]?.id).toBe(advice!.id);
+    else expect(plan[0]?.id).toBe('pressekonferenz');
   });
 });
 
