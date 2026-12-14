@@ -17,6 +17,12 @@ Kennzeichnung: **[M]** = Matthias hat entschieden · **[C]** = Claude hat entsch
 | E5 | 1 | B7 Verlängerung aus dem Ligaformat | [C] | 3 gegen 3 oder volle Besetzung; ohne Penaltyschießen weitere Abschnitte bis zum Tor |
 | E6 | 1 | B10 Stempel der Würfeltabelle | [C] | alle Spiele des 1. Spieltags aller Ligen, je als Hauptrunden- und Playoffspiel, statt nur einem Einzelspiel |
 | E7 | 1 | B11 Doku-Lücken | [C] | nur die neu sichtbaren Tabellen nachgezogen (Spanne und `parameter.md`); die 98 älteren Lücken bleiben in der Inventur |
+| E8 | 2 | B8 Prüfung der Aufstellung | [C] | eine Prüfung `matchplanError` in `lineup`; Abgänge aus dem bisherigen Plan sperren die Eingabe nicht; altes `setMatchplan` entfernt |
+| E9 | 3 | Schalter und Werte | [C] | `P26.ON` steht auf aus; die kalibrierten Werte `THR`/`K_G` liegen im Schalterobjekt und gelten nur mit an |
+| E10 | 3 | B5 Sirene | [C] | gilt für jedes Drittelende und das Ende der Verlängerung; danach ein Bully an der Mittellinie |
+| E11 | 3 | B3 Trainer-Disziplin | [C] | nur der Cheftrainer, Exponentialform um Anzeige 10; Co-Trainer-Zug wirkt halb; Matchup-Geschick auf die Chance |
+| E12 | 4 | O-50 Deckel | [C] | `MISM_CAP`, `MISFIT_MIN` gestrichen (greifen nie, bitgleich); `XG_MAX` mit P-26 gestrichen (0,002 %); `FAM_DZ_MAX`, `TRAP_MAX` bleiben (greifen in 81 %, B24) |
+| E13 | 4 | Absturz in `sanitizePlan` | [C] | robust gemacht; Ursache (KI-Kader zu klein nach Entlassungen) als Beobachtung ins Backlog |
 
 ## Einzelheiten
 
@@ -53,6 +59,39 @@ Variante (b): `Game.homeEdge()` ist der eine Ort für den Heimvorteil der Partie
 
 ### E7 B11: Umfang der Doku-Lücken [C]
 Die Inventur zählt jetzt 1.708 Stellschrauben (+31 Tabellen, +7 Schalter). Nachgezogen habe ich die neu sichtbaren Tabellen: Spanne im Kommentar (17 Tabellen) und ein Abschnitt in `parameter.md`. Danach ist die Zahl ohne Doku von 118 auf 98 gesunken (vor B11 waren es 100). Die übrigen 98 älteren Lücken stehen in `docs/stellschrauben-inventur.md`. Sie haben mit T-12 nichts zu tun und gehören eher in die Pflege.
+
+### E8 B8: Prüfung der Aufstellung [C]
+- **Situation:** Entschieden war (a): `setMatchplan` prüft den Plan und lehnt ihn mit `{ world, error }` ab. Dazu kommen die Regeln aus der Herleitung von T-12.
+- **Complication:** (1) Ein gespeicherter Plan kann Spieler enthalten, die inzwischen weg sind (die Engine ersetzt sie am Spieltag). Eine strenge Regel „nur eigene Spieler“ würde dann jede Eingabe sperren, auch eine bloße Änderung der Taktik. (2) Es gab zwei Funktionen `setMatchplan` (alt in `commands.ts`, neu mit Kapitänswechsel in `personnel.ts`).
+- **Recommendation:** Es gibt eine Prüfung `matchplanError` in `lineup/lineupRules.ts` neben `planCheck`: Format (Schema), jeder Spieler höchstens einmal in Reihen und Paaren, Eiszeitanteile ≥ 0 und Summe > 0 (keine NaN), kein Torhüter im Feld, nur Spieler des eigenen Einsatzkaders. Ausnahme: Wer schon im bisherigen Plan stand, sperrt nicht. Die eine Eingabe ist `setMatchplanP12`. Sie prüft zuerst und gibt immer `{ world, error? }` zurück. Das alte `setMatchplan` ist entfernt, der Architekturtest prüft jetzt über `runCommand`. Die Engine meldet einen Plan außerhalb des Formats mit Klartext statt `TypeError`. Gültige Pläne bleiben bitgleich.
+- **Prüfen:** Ein Torhüter auf einem Feldspielerplatz wird jetzt in der Oberfläche abgelehnt (Meldung über `cmdError`). Falls die Oberfläche das bisher zuließ, sieht der Spieler jetzt eine Meldung.
+
+### E9 Schalter `P26` [C]
+`P26.ON` steht auf dem Zweig auf **aus**. So misst jede Prüfung (`check:full --umbau`) gegen die bisherige Basis, und „aus = bitgleich“ ist jederzeit belegt. Die kalibrierten Werte stehen im Schalterobjekt (`P26.THR`, `P26.K_G`) und gelten nur mit Schalter an (Helfer `shotThr()`, `shotKG()` in `base/p26.ts`). Damit ist „P-26 an“ ein einziger Schalter, im Labor wie im Spiel. Beim Abbau wandern die beiden Werte nach `K08.THR` / `K08.K_G`. Mit dem Deploy wird `ON` auf an gestellt, und `check:full --save` schreibt die neue Basis. Das macht Matthias.
+
+### E10 B5: Sirene [C]
+„Szene endet mit der Uhr“ gilt an jedem Drittelende (20:00, 40:00, 60:00) und am Ende der Verlängerung. Die letzte Zeit wird gekappt, danach zählen kein Schuss, kein Tor und keine Strafe mehr. Das nächste Drittel beginnt mit einem Bully an der Mittellinie. Vorher lief eine Szene über 20:00 hinaus einfach ins nächste Drittel weiter. Gemessen ohne P-26 (1.200 Spiele): 18 Tore nach 60:00 (1,5 % der Spiele), danach 0.
+
+### E11 B3: Trainer-Disziplin, Disziplinfanatiker, Matchups [C]
+- **Disziplin:** Strafwahrscheinlichkeit × exp(−`COACH_DISC_K` × (Disziplin − `COACH_DISC_REF`) / 100), mit `COACH_DISC_K` 0,16 und Bezug 100 (Anzeige 10). Anzeige 18 ergibt × 0,88, Anzeige 4 × 1,10. Das trifft ungefähr die alten Zahlen 0,88 / 1,08, ohne Untergrenze. Es zählt nur der Cheftrainer, wie entschieden. Co-Trainer und Zeugwart zeigen in der Oberfläche auch „Disziplin“, wirken aber nicht: Das ist ein Hinweis für B19 bzw. die Oberfläche.
+- **Disziplinfanatiker nur einmal:** War im Aufbau schon so (P-12). Der Co-Trainer-Zug wirkt mit P-26 halb (`DISZ_ASSIST` 0,5, der Zielwert aus P-12), ohne P-26 nicht (bitgleich).
+- **Matchup-Stärke:** Chance auf das gewünschte Matchup = `MU_HOME`/`MU_AWAY` + `matchupSkill` des Trainerteams (−0,07 … +0,17). Das wirkt nur für den Manager, weil die KI keine Matchups setzt.
+- **Die Zahlen 1,08 / 0,016 / 0,88:** 1,08 ist `K08.PEN_AWAY` (schon in `config/`). 0,016 und 0,88 gibt es im Code nicht mehr. Die Formel für `matchupSkill` ((Taktik − 10) / 60 in `lineup/coaching.ts`) hat noch Zahlen in der Logik, wie die ganze Rechnung der Regelplätze. Das ist nicht Teil von B3 und nicht umgezogen.
+
+### E12 O-50 und B18: Deckel [C]
+Gemessen mit P-26 an (Liga 1–3, je 250 Spiele mit Szenenprotokoll; Eingespieltheit über eine Saison, 378 Messungen):
+
+| Deckel | greift | Folge |
+|---|---|---|
+| `XG_MAX` 0,6 je Schuss | 1 von 43.342 Schüssen (0,002 %) | mit P-26 gestrichen (Pfad „aus“ behält ihn bis zum Abbau) |
+| `MISM_CAP` 0,4 | nie: Die Chance ist höchstens `MISM_SHARE` 0,5 × Siegchance; über 0,4 erst bei ≈ 990 Wertpunkten Unterschied | gestrichen, bitgleich |
+| `MISFIT_MIN` 0,02 | nie: Die kleinste Fehlbesetzung ist 0,045 (Eingespieltheit 100, Spielverständnis 200) | gestrichen, bitgleich |
+| `FAM_DZ_MAX`, `TRAP_MAX` 1,2 | ab Eingespieltheit 88; das sind **81 %** der Vereins-Messungen (Median 91,7) | **bleiben**. Das hängt an B24 (Eingespieltheit 100 < 90) und entscheidet sich in T-12 Phase 5. Hinweis: Die Deckel prägen das Spiel stark, sie sind eher die Regel als die Ausnahme. |
+
+Die Untergrenzen 0,3 (Schusskraft, Nervenstärke, Wendigkeit, Blocken) sind mit P-26 durch die Exponentialform ersetzt: exp(k × (Wert − 140) / 100).
+
+### E13 Absturz in `sanitizePlan` [C]
+Mit P-26 an stürzte eine Welt (Startwert 4243) im Januar ab: Zwei KI-Vereine hatten nach Entlassungen zu wenige Spieler. `autoMatchplan` brach ab, und `coverPlan` ließ die Abgänge in den Reihen. `sanitizePlan` sortierte dann Spieler, die es nicht gibt. Behoben: Formationen werden nur noch mit aufgestellten Spielern aus dem Kader gefüllt (bitgleich, Fingerabdruck gleich). Die Ursache (KI-Kader zu klein) ist nicht P-26. Sie steht als Beobachtung im Backlog. Mit P-26 trifft es diese Welt, weil sich die Ergebnisse und damit die Finanzen ändern.
 
 ## Hinweise für später (nicht gebaut)
 - `K08.AST_VIS` (Schalter, immer an) als Rest des Prototyps abbauen (E3).
