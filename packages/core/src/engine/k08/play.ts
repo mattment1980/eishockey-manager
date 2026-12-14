@@ -5,11 +5,12 @@
 import {
   K08, K08_COVER, K08_DZ_SC, K08_DZ_W, K08_PK_SC, K08_PP_TAC, K08_SCENES, K08_SHOT_W, K08_TACTIC,
 } from '../../config/k08.ts';
-import { p12On, p26On, type Side } from '../../base/index.ts';
+import { p12On, p26On, shotKG, shotThr, type Side } from '../../base/index.ts';
 import type { Game } from './game.ts';
 import { ausgang, mmGrund, rd, type Ctx } from './util.ts';
 import { pickRole, w, wg, type SK, type TK } from './team.ts';
 import { tankShot } from './tank.ts';
+import { pressure } from './pressure.ts';
 import { COMMENTARY } from '../../config/commentary.ts';
 import { C } from '../../config/engine.ts';
 
@@ -64,9 +65,9 @@ function duelReason(winner: SK, loser: SK): string {
 export function possession(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], start: number, ctx: Ctx): { res: string; scenes: string[] } {
   const rng = game.rng;
   let [thr, mix] = K08_TACTIC[A.oz];
-  thr = ((K08 as Record<string, unknown>)['THR_' + A.oz] as number | undefined ?? thr) * K08.THR;
+  thr = ((K08 as Record<string, unknown>)['THR_' + A.oz] as number | undefined ?? thr) * shotThr();
   const pp = game.adv(ctx.a) > 0;
-  if (pp) { [thr, mix] = K08_PP_TAC[A.special.ppFormation]; thr *= K08.THR; }
+  if (pp) { [thr, mix] = K08_PP_TAC[A.special.ppFormation]; thr *= shotThr(); }
   let pts = start, dwins = 0, mism = 0;
   const scenes: string[] = [];
   const names = Object.keys(mix), weights = names.map((n) => mix[n]);
@@ -87,7 +88,7 @@ export function possession(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], start: 
     if (rng.next() < K08.MISM_RATE * (D.dz === 'man' ? 0.5 : 1)) {
       const ma = w(actor, { hockeyIQ: 0.5, passing: 0.5 }) + (A.mo - K08.MISM_FAM_REF);
       const md = w(opp, { hockeyIQ: 0.5, anticipation: 0.5 }) + (D.md - K08.MISM_FAM_REF);
-      if (rng.next() < Math.min(K08.MISM_CAP, 1 / (1 + Math.exp(-game.k * (ma - md) / 20)) * K08.MISM_SHARE)) {
+      if (rng.next() < 1 / (1 + Math.exp(-game.k * (ma - md) / 20)) * K08.MISM_SHARE) {
         opp = ud.reduce((x, p) => (w(p, wd) < w(x, wd) ? p : x));
         mism = K08.MISM_PTS;
         ctx.mmGrund = mmGrund(actor, opp);
@@ -137,15 +138,25 @@ export function possession(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], start: 
 }
 
 /** Torchance eines Fehlschusses (ohne Zufall, mittlere Torhüterseite) – nur für die Statistik */
-function missXg(A: TK, D: TK, shooter: SK, over: number, last: string | null, isD: boolean, ctx: Ctx, adv: number): number {
+function missXg(A: TK, D: TK, shooter: SK, over: number, last: string | null, isD: boolean, ctx: Ctx, adv: number, press: number): number {
   const gv = wg(D.g, { positioning: 0.4, reflexes: 0.3, glove: 0.15, blocker: 0.15 });
   const ad = Math.max(0, Math.min(2, adv));
   const ppq = 1 + (K08.PP_Q - 1) * ad * (ad === 2 ? K08.PP_2X : 1);
-  let pg = ppq * (K08.SHOT_BASE + K08.SHOT_DANGER * over) * Math.exp(K08.K_G * (w(shooter, K08_SHOT_W[A.oz]) - gv) / 20);
+  let pg = ppq * (K08.SHOT_BASE + K08.SHOT_DANGER * over) * Math.exp(shotKG() * (w(shooter, K08_SHOT_W[A.oz]) - gv) / 20);
   if (isD && !ctx.rebound) pg *= K08.D_SHOT_Q;
-  if (last === 'linie' || (isD && !ctx.rebound)) pg *= Math.max(K08.FACTOR_MIN, 1 + K08.SP_K * (shooter.v.shotPower - K08.ATTR_REF) / 100);
+  if (last === 'linie' || (isD && !ctx.rebound)) pg *= attrFactor(K08.SP_K, shooter.v.shotPower);
+  pg *= press;
   if (ctx.rebound) pg *= K08.RB_XG;
   return Math.min(K08.XG_MAX, pg);
+}
+
+/**
+ * Faktor einer eigenen Aufgabe (Schusskraft, Nervenstärke, Wendigkeit, Blocken) aus einem Spielwert, neutral bei `ATTR_REF`.
+ * Mit P-26 (T-12 B18) in Exponentialform exp(k × (x − ATTR_REF) / 100): nie negativ, daher ohne Untergrenze; nahe dem Bezugswert
+ * fast gleich der linearen Form. Ohne P-26 wie bisher linear mit Untergrenze `FACTOR_MIN`.
+ */
+function attrFactor(k: number, x: number): number {
+  return p26On() ? Math.exp(k * (x - K08.ATTR_REF) / 100) : Math.max(K08.FACTOR_MIN, 1 + k * (x - K08.ATTR_REF) / 100);
 }
 
 /** Schuss: Block, daneben, Torhüter-Duell je Situation (alle Torhüter-Werte) */
@@ -166,8 +177,10 @@ export function shot(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], over: number,
   const isD = shooter.pos === 'LD' || shooter.pos === 'RD';
   const loc = ctx.rebound ? 'rebound' : last === 'linie' || isD ? 'point' : last === 'slotpass' || last === 'quer' || last === 'torraum' ? 'slot' : 'circle';
   const rec = game.rec;
+  // P-26 B21: Bedrängnis durch den deckenden Verteidiger (kein Zufallszug); ohne P-26 Faktor 1
+  const press = p26On() ? pressure(shooter, ud) : 1;
   if (rng.next() < blk * (1 + (w(blocker, { shotBlocking: 0.7, anticipation: 0.3 }) - w(shooter, { shotAccuracy: 1 })) / 150)
-    * Math.max(K08.FACTOR_MIN, 1 - K08.AG_BLOCK * (shooter.v.agility - K08.ATTR_REF) / 100) * Math.max(K08.FACTOR_MIN, 1 + K08.BLK_K * (blocker.v.shotBlocking - K08.ATTR_REF) / 100) * opfer(blocker)) {
+    * attrFactor(-K08.AG_BLOCK, shooter.v.agility) * attrFactor(K08.BLK_K, blocker.v.shotBlocking) * opfer(blocker)) {
     game.momentum(ctx.b, K08.MOM_BLOCK);
     game.stat(blocker.id, 'blocks'); game.stat(shooter.id, 'shotAttempts'); game.stat(shooter.id, 'shotsBlockedAgainst');
     rec.shot(ctx, { shooter: shooter.id, passer, blocker: blocker.id, ergebnis: 'geblockt', szene: last, loc, xg: 0 });
@@ -175,7 +188,7 @@ export function shot(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], over: number,
   }
   if (rng.next() < K08.MISS * (1 - (shooter.v.shotAccuracy - K08.ATTR_REF) / 200)) {
     // Statistik: Fehlschüsse ohne echte Torchance (Querschläger, Verlegenheitsschuss) zählen nicht als Schussversuch
-    const est = missXg(A, D, shooter, over, last, isD, ctx, game.adv(ctx.a));
+    const est = missXg(A, D, shooter, over, last, isD, ctx, game.adv(ctx.a), press);
     const counted = est >= K08.COUNT_XG;
     if (counted) { game.stat(shooter.id, 'shotAttempts'); game.stat(shooter.id, 'shotsMissed'); }
     rec.shot(ctx, { shooter: shooter.id, passer, ergebnis: 'vorbei', szene: last, loc, xg: 0, gezaehlt: counted });
@@ -211,10 +224,11 @@ export function shot(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], over: number,
   // Torchance gegen einen Torhüter mit Wert `gvx` und Tagesform `gf`
   const chance = (gvx: number, gf: number): number => {
     const gref = (gvx + ga) / 2;
-    let pg = ppq * (K08.SHOT_BASE + K08.SHOT_DANGER * over) * Math.exp(K08.K_G * (sv - gvx) / 20 + K08.K_GG * (gref - gvx) / 20 - gf);
+    let pg = ppq * (K08.SHOT_BASE + K08.SHOT_DANGER * over) * Math.exp(shotKG() * (sv - gvx) / 20 + K08.K_GG * (gref - gvx) / 20 - gf);
     if (isD && !ctx.rebound) pg *= K08.D_SHOT_Q;
-    if (last === 'linie' || (isD && !ctx.rebound)) pg *= Math.max(K08.FACTOR_MIN, 1 + K08.SP_K * (shooter.v.shotPower - K08.ATTR_REF) / 100);
-    pg *= Math.max(K08.FACTOR_MIN, 1 + K08.COMP_K * (shooter.v.composure - K08.ATTR_REF) / 100);
+    if (last === 'linie' || (isD && !ctx.rebound)) pg *= attrFactor(K08.SP_K, shooter.v.shotPower);
+    pg *= attrFactor(K08.COMP_K, shooter.v.composure);
+    pg *= press;
     if (ctx.rebound) pg *= K08.RB_XG;
     return pg;
   };

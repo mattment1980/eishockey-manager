@@ -28,8 +28,8 @@ export const K08 = {
   MAX_DEF_WINS: 3,
   /** Höchstzahl Szenen je Angriff (8–16) */
   MAX_SCENES: 12,
-  /** Mismatch: Anteil der Szenen mit Prüfung (0,1–0,4), Obergrenze der Chance (0,2–0,5), Zusatzpunkte (1–5) */
-  MISM_RATE: 0.25, MISM_CAP: 0.4, MISM_PTS: 3,
+  /** Mismatch: Anteil der Szenen mit Prüfung (0,1–0,4), Zusatzpunkte (1–5) */
+  MISM_RATE: 0.25, MISM_PTS: 3,
   /** Rolle: Anteil der Szenen, die der beste Rollenspieler trägt (0,5–0,9); Fehlbesetzung bei schwacher Eingespieltheit (0–0,3) */
   ROLE_TOP: 0.75, MISFIT: 0.15,
   /**
@@ -38,9 +38,9 @@ export const K08 = {
    * die Chemie der Reihe in Pass-Szenen (CHEM_K). FAM_DEFAULT: Eingespieltheit, wenn für eine Taktik kein Wert vorliegt.
    */
   FAM_DEFAULT: 65,
-  /** Fehlbesetzung = MISFIT × (1 − (Eingespieltheit − MISFIT_FAM_REF) / MISFIT_FAM_SPAN) × (1 − (Spielverständnis − MISFIT_IQ_REF) / MISFIT_IQ_SPAN), mindestens MISFIT_MIN */
-  MISFIT_FAM_REF: 50, MISFIT_FAM_SPAN: 100, MISFIT_IQ_REF: 120, MISFIT_IQ_SPAN: 200, MISFIT_MIN: 0.02,
-  /** Mismatch: Eingespieltheit über MISM_FAM_REF zählt je Punkt wie ein Wertpunkt im Vergleich Angreifer gegen Verteidiger; Chance = Siegwahrscheinlichkeit × MISM_SHARE (höchstens MISM_CAP) */
+  /** Fehlbesetzung = MISFIT × (1 − (Eingespieltheit − MISFIT_FAM_REF) / MISFIT_FAM_SPAN) × (1 − (Spielverständnis − MISFIT_IQ_REF) / MISFIT_IQ_SPAN); bei Eingespieltheit 100 und Spielverständnis 200 noch 0,045 (T-12 O-50: Untergrenze entfallen) */
+  MISFIT_FAM_REF: 50, MISFIT_FAM_SPAN: 100, MISFIT_IQ_REF: 120, MISFIT_IQ_SPAN: 200,
+  /** Mismatch: Eingespieltheit über MISM_FAM_REF zählt je Punkt wie ein Wertpunkt im Vergleich Angreifer gegen Verteidiger; Chance = Siegwahrscheinlichkeit × MISM_SHARE, also höchstens MISM_SHARE (T-12 O-50: Deckel MISM_CAP entfallen, griff nie) */
   MISM_FAM_REF: 75, MISM_SHARE: 0.5,
   /** Abwehrform: Risiko der Szenen × (Eingespieltheit − FAM_DZ_FROM) / FAM_DZ_SPAN, zwischen 0 und FAM_DZ_MAX */
   FAM_DZ_FROM: 40, FAM_DZ_SPAN: 40, FAM_DZ_MAX: 1.2,

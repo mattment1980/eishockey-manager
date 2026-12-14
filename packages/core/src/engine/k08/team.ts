@@ -223,7 +223,7 @@ export function pickRole(rng: Rng, A: TK, unit: SK[], role: string): SK {
   for (const p of pool) if (w(p, rw) > w(best, rw)) best = p;
   const iq = unit.reduce((s, p) => s + p.v.hockeyIQ, 0) / unit.length;
   const misfit = K08.MISFIT * (1 - (A.mo - K08.MISFIT_FAM_REF) / K08.MISFIT_FAM_SPAN) * (1 - (iq - K08.MISFIT_IQ_REF) / K08.MISFIT_IQ_SPAN);
-  if (rng.next() < Math.max(K08.MISFIT_MIN, misfit) || rng.next() > K08.ROLE_TOP) {
+  if (rng.next() < misfit || rng.next() > K08.ROLE_TOP) {
     const others = pool.filter((p) => p !== best);
     return rng.pick(others.length ? others : pool);
   }
