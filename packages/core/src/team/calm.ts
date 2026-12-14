@@ -65,3 +65,6 @@ export function calmOf(world: World, clubId: string): number {
   return v;
 }
 
+
+/** Wort zur Ruhe bzw. Kabinen- und Führungslage (−100 … +100), Anzeige ohne Zahlen (12c) */
+export const CALM_LABEL = (v: number) => (v >= 50 ? 'harmonisch' : v >= 15 ? 'ruhig' : v >= -15 ? 'ausgeglichen' : v >= -45 ? 'angespannt' : v >= -75 ? 'unruhig' : 'brodelt');
