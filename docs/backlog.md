@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-14). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-26, K-20, I-54, B-22, A-52, O-52, T-13.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-26, K-20, I-54, B-22, A-52, O-53, T-13.
 
 ## Releases
 
@@ -123,6 +123,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 
 - **T-12** Engine-Vollprüfung („Full Check“) nach P-22: Sensitivität jeder Eingangsgröße und jedes festen Parameters, Taktiken offensiv gegen defensiv, Wirkung von Stärke, Form, Moral, Chemie, mögliche Exploits · L · A? ▶ — Phase 1 erledigt (docs/engine-vollpruefung.md, Befunde B1–B11); Phase 2 nach „weiter“ von Matthias *(Claude)*
   - **O-50** Deckel im Zusammenspiel aus der Zeit vor „keine Hilfsgrößen“: Mismatch-Chance höchstens 0,4 (K08.MISM_CAP), Abwehrform höchstens Faktor 1,2 (K08.FAM_DZ_MAX), Falle höchstens 1,2 (K08.TRAP_MAX), Fehlbesetzung mindestens 2 % (K08.MISFIT_MIN). FAM_DZ_MAX und TRAP_MAX greifen ab Eingespieltheit 88, also bei „top“ (90) – sie könnten die P-22-Einstellung von Chemie/Eingespieltheit übersteuern · S · A? — laut P-22-Test greifen die Deckel nie; Matthias entscheidet über den Abbau (nicht eilig) (P-22 Test 13.12.2026) *(Matthias)*
+  - **O-52** Pleitenserie von 36 Spielen in Folge (P-12-Rauchtest 14.12.2026, Liga 1 Startwert 2026: schwächstes Team Bietigheim-Bissingen, Stärke 77 gegen 80–120). Unklar, ob Engine (Stärkewirkung) oder Abwärtsspirale über Moral/Chemie mit P-12; ohne P-12 nicht gemessen · S · A? — in der Engine-Vollprüfung mit und ohne P-12 vergleichen (längste Pleitenserie je Liga) *(Claude)*
   - **O-42** Engine: Spiele mit 10+ Toren zu häufig (Liga 1 9,4 %, Liga 3 10,4 %), Verlängerungen knapp unter Ziel, Liga 3 zu viele klare Siege (T-10 C1) · S · B — Stand nach P-22 T-9: Verlängerungen 20,2 % in check:params (im Ziel), im Welt-Lauf 17–18 % (schon ohne P-22 unter Ziel); 10+ Tore Liga 1 12,3 % (ohne P-22 10,4 %); weiter in der Engine-Vollprüfung (P-22 Test 13.12.2026) *(Claude)*
   - **O-51** Nach P-22: Stärkewirkung ≈ 67–68 % (Ziel 64–66); Tore Liga 1/2 +0,1 bis +0,3 und 10+-Tore-Spiele +2 bis +3 Punkte gegen den Stand ohne P-22 (Welt 8 × 3) – bewusst akzeptiert (Matthias 13.12.2026) · S · B — in der Engine-Vollprüfung beobachten (P-22 Test 13.12.2026) *(Claude)*
   - **O-45** Würfeltabelle macht die Liga ausgeglichener als die Engine (Top 4 gegen Bottom 4 78 statt 87 %; T-10 C6). P-22-Welt-Lauf: Stärkewirkung beim Würfeln in Liga 2/3 ≈ 3 Punkte schwächer als die Engine · S · C — T-12 Phase 1 (13.12.2026): Tabelle passt zum Stand (neu geeicht = identisch); Liga 2 würfelt 2–4,5 Punkte ausgeglichener, mit 8 Welten nicht nachweisbar; Stempel unvollständig (B10) *(Claude)*
