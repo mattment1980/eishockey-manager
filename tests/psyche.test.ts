@@ -1,7 +1,7 @@
 /** P-12 Charakter: Grundeigenschaften (Schema a2, Erzeugung a3) */
 import { describe, expect, it } from 'vitest';
 import { PSYCHE_KEYS } from '@ehm/schema';
-import { CONFIG, archiveSeason, HOOKS, COMMANDS, cabinPairs, applyEffects, psychFit, planAiTermine, psychAdvice, mondayOf, eventCtx, isHuman, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore } from '@ehm/core';
+import { CONFIG, archiveSeason, HOOKS, COMMANDS, cabinPairs, applyEffects, psychFit, planAiTermine, psychAdvice, mondayOf, teamFundLeft, eventCtx, isHuman, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore } from '@ehm/core';
 import type { TeamInput } from '@ehm/core';
 import { LAB } from '@ehm/data';
 import { aiSeason, startWorld } from './fixtures.ts';
@@ -332,6 +332,18 @@ describe('Grundeigenschaften (P-12)', () => {
     const plan = planAiTermine(crisis, date).clubs.find((c) => c.id === club.id)!.events.plan;
     if (advice!.id !== 'struktur') expect(plan[0]?.id).toBe(advice!.id);
     else expect(plan[0]?.id).toBe('pressekonferenz');
+  });
+
+  it('Topf der Vereinsführung (b7-2): Anteil am Umsatz nach Vereinstyp, leer in der Eskalation, sinkt mit gebuchten Maßnahmen', () => {
+    if (!CONFIG.P12.ON) return;
+    const w = startWorld(2026, { singleLeague: true });
+    const club = w.clubs.find((c) => c.matchplan && revenueOf(c) > 0)!;
+    const full = teamFundLeft(w, club.id);
+    expect(full).toBeCloseTo(revenueOf(club) * CONFIG.TEAM_FUND[club.profile], 0);
+    const esc = { ...w, clubs: w.clubs.map((c) => (c.id === club.id ? { ...c, lead: { ...c.lead!, stage: 1 } } : c)) };
+    expect(teamFundLeft(esc, club.id)).toBe(0);
+    const booked = { ...w, clubs: w.clubs.map((c) => (c.id === club.id ? { ...c, events: { ...c.events, done: [...c.events.done, { id: 'teamEvent', date: w.date }] } } : c)) };
+    expect(teamFundLeft(booked, club.id)).toBeLessThan(full);
   });
 });
 

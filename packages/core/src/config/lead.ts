@@ -144,3 +144,9 @@ export const HORIZON_WEIGHT: [number, number][] = [[1, 0], [0.65, 0.35], [0.35, 
  * Abbau ab DECLINE_FROM je Jahr (Anteil der Stärke). Spanne: YOUNG_UNTIL < DECLINE_FROM, Anteile 0–1.
  */
 export const GROWTH = { YOUNG_UNTIL: 25, SHARE_PER_YEAR_LEFT: 1 / 6, DECLINE_FROM: 31, DECLINE: 0.02 };
+
+/**
+ * P-12 b7 Topf der Vereinsführung für bezahlte Mannschaftsmaßnahmen (Matthias 14.12.2026): Anteil am Umsatz je Saison nach Vereinstyp
+ * (Mäzen ungeduldig, Konzern vorsichtig); nur KI, nur ohne Eskalation (Stufe 0). Ausgegeben = gebuchte Termine der Saison. Spanne 0–3 %.
+ */
+export const TEAM_FUND: Record<ClubProfile, number> = { patron: 0.015, tradition: 0.01, corporate: 0.0075, promoted: 0.005, development: 0.005 };

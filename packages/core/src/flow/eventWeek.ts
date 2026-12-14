@@ -18,6 +18,8 @@ import { r1, p12On } from '../base/index.ts';
 import { applyAnlass, lageCtx, leanChoice, rollLage, weekTriggers } from './lageEvents.ts';
 import { earlyWarning, psychAdvice } from './psychologist.ts';
 import { calmOf } from '../team/index.ts';
+import { fundCost, teamFundLeft } from '../lead/index.ts';
+import { moneyScale } from '../base/index.ts';
 import { newCoachWeek } from './personnel.ts';
 import { closePress } from './press.ts';
 import { checkPledges } from '../effects/index.ts';
@@ -177,7 +179,9 @@ export function planAiTermine(world: World, date: string): World {
   for (const club of world.clubs) {
     if (isHuman(club) || !club.matchplan || (club.events.week && club.events.week >= start) || club.events.plan.length) continue;
     const ctx = eventCtx(w, club.id, date);
-    const ok = (id: string) => { const d = terminDef(id); return d && !terminBlocked(d, ctx) ? d : null; };
+    // P-12 b7: bezahlte Mannschaftsmaßnahmen nur, wenn der Topf der Vereinsführung reicht
+    const fundOk = (id: string) => { const f = p12On() ? fundCost(id) : null; return f === null || f * moneyScale(club) <= teamFundLeft(w, club.id); };
+    const ok = (id: string) => { const d = terminDef(id); return d && !terminBlocked(d, ctx) && fundOk(id) ? d : null; };
     const morale = ctx.roster.length ? ctx.roster.reduce((s, p) => s + p.condition.morale, 0) / ctx.roster.length : 50;
     const r = ctx.roll('ki-termin');
     let pick: { id: string; option?: string; subject?: string } | null = null;
@@ -197,7 +201,7 @@ export function planAiTermine(world: World, date: string): World {
     }
     if (!pick) continue;
     const def = terminDef(pick.id)!;
-    if (def.cost && club.finances.balance < def.cost * 5) continue;
+    if (def.cost && fundCost(def.id) === null && club.finances.balance < def.cost * 5) continue; // übrige Termine wie bisher
     w = updateClub(w, club.id, (c) => ({ ...c, events: { ...c.events, plan: [pick!] } }));
   }
   return w;

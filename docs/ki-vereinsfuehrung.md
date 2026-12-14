@@ -47,6 +47,10 @@ Betriebsstufen nach Art: Ertrag nach Amortisation (geschätzter Mehrertrag gegen
 
 Unscharf ist nur, was niemand wissen kann; der Manager sieht es so, wie es seine Leute schätzen: Gehaltsvorstellung fremder Spieler als Spanne (Scouts, Sportdirektor; eigene genau), Markttrend in Worten (Sportdirektor), Ergebnis der Saisonkalkulation als Spanne (Zuschauer nach Geschäftsführer, Playoffs), nächste Betriebsstufe je Ertragsbereich als Spanne (Geschäftsführer). Krisenschritte des Managers ab Stufe 2: Gehaltsverzicht (`crisisWaiver`), Notprogramm (`savingsProgram`). Ereignisse der Vereinsführung erscheinen im Vereinsleben und im Feed (`lead.<art>`).
 
+## Ruhe im Verein (P-12 b7) – `lead/teamFund.ts`, `flow/eventWeek.ts`, `flow/psychologist.ts`
+
+Zwei Währungen: Die Vereinsführung entscheidet über Geld, der Trainer über Stärke heute gegen morgen. Bei schlechter Ruhe fragt die KI ihren Psychologen und bucht seinen Rat (Rat mit Variante und Spieler); ohne Psychologen Pressekonferenz in der Führungskrise, Mäzen-Abend bei verstimmtem Mäzen, sonst die einfachen Regeln. Bezahlte Maßnahmen nur aus dem Topf der Vereinsführung (Anteil am Umsatz nach Vereinstyp, nur ohne Eskalation); reicht er nicht, kostenlose Mittel. Die Aufstellung berücksichtigt Moralfolgen noch nicht (I-53).
+
 ## Feinschliff (F1–F6, Bauvermerke 25–29)
 
 F1 Absteiger in der Notlage lösen zum Saisonbeginn nur erzwungen auf (80 % Abfindung, Glaubwürdigkeit −0,12). F2 In der Startwelt geben die 7 schwächsten Vereine jeder Liga ihren 10 teuersten Spielern eine Abstiegsklausel. F3 Sponsorenboni nach Saisonziel geplant, der Anteil über „Pre-Playoffs“ zählt nicht zum Rahmen. F4 Mit Einmalgeld verlängert die KI eigene Spieler zur höchsten Zahlungsbereitschaft; Neuzugänge werden im Sommer nicht gleich wieder abgegeben. F5 Final- und Meisterprämie: Spieler werten sie mit Erfolgschance × 0,6, die KI tauscht mit Einmalgeld ab Ziel Halbfinale 10 % des Gehalts gegen eine Prämie gleichen Werts (erwartete Kosten höher – nimmt Einmalgeld aus dem Spiel). F6 Tausch im Sommer kostet 80 % Abfindung und etwas Glaubwürdigkeit.

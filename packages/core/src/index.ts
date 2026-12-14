@@ -109,6 +109,7 @@ export {
 export {
   type BackerAction, GUIDE_LABEL, LEAD_FEED_EVENTS, TASK_LABEL, askBacker, backerOptions, contractYears, corpTrustCost, creditLineOf, deriveGuide, finalGoals, groupRoom, horizonValue, initialClaims, leadLog, leadReview, newcomerLead, patronLimits, patronMoodLabel, patronWealth, patronWealthLabel, payFactor, requestRoom, squadTarget, structuralRisk, taskMet, trustResetMonth,
 } from './lead/index.ts';
+export { teamFundLeft } from './lead/index.ts';
 export {
   ASSUMPTION_LABEL, DEFAULT_ASSUMPTIONS, GOAL_LABEL, type PlanAssumptions, arenaPerGame, budgetOverview, creditLine,
   defaultAssumptions, equipmentPerSeason, expectedFrameNext, expectedIncome, expectedOtherCosts, fixedMonth,
