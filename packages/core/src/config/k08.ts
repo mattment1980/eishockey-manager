@@ -180,6 +180,13 @@ export const K08 = {
   SHIFT_PP: 50,
   /** Matchup-Leitlinie: Chance Heim / Gast, die gewünschte Reihe zu bekommen */
   MU_HOME: 0.8, MU_AWAY: 0.35,
+  /**
+   * P-26 B3: Disziplin des Cheftrainers wirkt auf die Strafwahrscheinlichkeit: × exp(−COACH_DISC_K × (Disziplin − COACH_DISC_REF) / 100),
+   * Disziplin als Staffwert 0–200 (Anzeige × 10). Beispiel: Anzeige 18 → × 0,88, Anzeige 4 → × 1,10, Anzeige 10 → × 1. Spannen 0–0,4 / 80–120
+   */
+  COACH_DISC_K: 0.16, COACH_DISC_REF: 100,
+  /** Länge eines Drittels in Sekunden (Sirene, Drittelpause) */
+  PERIOD_SECS: 1200,
 
   // ---------------------------------------------------------------- Strafen
   /** Grundwert je Zweikampf (×Situationsgewicht ×Disziplin ×Härte) */
@@ -209,8 +216,8 @@ export const K08 = {
   TB_FREI: 0, TB_FREI_RISK: 0,
   /** P-12 Diva (a4b, Matthias 13.12.2026): Wertpunkte zu Hause, wenn der Heimvorteil aus der Kulisse über dem Standard `C.HOME` liegt (Rampenlicht; Ziel 6). Startwert 0. Spanne 0–12 */
   TB_DIVA: 0,
-  /** Disziplinfanatiker als Co-Trainer: Anteil der Wirkung des Cheftrainers (P-12 a4b, Ziel 0,5). Startwert 0. Spanne 0–1 */
-  DISZ_ASSIST: 0,
+  /** Disziplinfanatiker als Co-Trainer (nur, wenn der Cheftrainer keiner ist): Anteil der Wirkung des Cheftrainers (P-12 a4b; wirkt mit P-26 B3). Spanne 0–1 */
+  DISZ_ASSIST: 0.5,
   /** Verlängerung und Penaltyschießen: Wertpunkte Big Game / Leader, Abzug Nervenbündel (bisher im Code von `clutch`) */
   CLUTCH_BIG: 10, CLUTCH_LEADER: 6, CLUTCH_NERV: 10,
   /** Alter Haudegen (Trainer): Faktor auf den Nervenbündel-Malus (bisher 0,5 im Code; P-12 vergibt den Zug erstmals). Spanne 0–1 */

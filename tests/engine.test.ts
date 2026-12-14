@@ -1,7 +1,7 @@
 /** Tests: Match-Engine, Coaching-Regeln, Matchups, Special Teams */
 import { describe, it, expect } from 'vitest';
-import { simulateMatch } from '@ehm/core';
-import { generateWorld } from '@ehm/data';
+import { matchInputFor, simulateMatch } from '@ehm/core';
+import { LAB, generateWorld } from '@ehm/data';
 import type { Matchplan } from '@ehm/schema';
 import { world, input } from './helpers.ts';
 
@@ -151,5 +151,27 @@ describe('Spieler auf fremder Position', () => {
       gSwapped += w[0] - w[1];
     }
     expect(gSwapped).toBeLessThan(gNormal);
+  });
+});
+
+// P-26 Schritt 3 (hinter P26.ON): leeres Tor, Uhr am Drittelende, Schussbuchhaltung
+describe('P-26 Regelfehler (Schalter an)', () => {
+  const games = () => {
+    const undo = LAB.applyParams({ 'P26.ON': true });
+    try {
+      const w = generateWorld(2027);
+      const fx = w.competitions[0].fixtures.filter((f) => f.day <= 10);
+      return fx.map((f) => simulateMatch({ ...matchInputFor(w, f), keepEvents: true }));
+    } finally { undo(); }
+  };
+  const rs = games();
+  it('nach der Sirene fällt kein Tor (B5)', () => {
+    for (const r of rs) for (const e of r.events) if (e.type === 'goal' && e.period <= 3) expect(e.t).toBeLessThanOrEqual(3600);
+  });
+  it('Schüsse aufs Tor = Paraden + Gegentore + Tore ins leere Tor (B1, B6)', () => {
+    for (const r of rs) for (const side of [0, 1] as const) {
+      const against = r.playerStats.filter((p) => p.team === side).reduce((x, p) => x + ((p as { shotsAgainst?: number }).shotsAgainst ?? 0), 0);
+      expect(against).toBe(r.teamStats[1 - side].shotsOnGoal - r.emptyNetGoals[1 - side]);
+    }
   });
 });

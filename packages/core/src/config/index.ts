@@ -31,6 +31,7 @@ export * from './youthFund.ts';
 export * from './playerState.ts';
 export * from './psyche.ts';
 export * from './p12.ts';
+export * from './p26.ts';
 export * from './traits.ts';
 export * from './relations.ts';
 export * from './calm.ts';

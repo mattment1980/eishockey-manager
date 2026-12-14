@@ -5,7 +5,7 @@
 import {
   K08, K08_COVER, K08_DZ_SC, K08_DZ_W, K08_PK_SC, K08_PP_TAC, K08_SCENES, K08_SHOT_W, K08_TACTIC,
 } from '../../config/k08.ts';
-import { p12On, type Side } from '../../base/index.ts';
+import { p12On, p26On, type Side } from '../../base/index.ts';
 import type { Game } from './game.ts';
 import { ausgang, mmGrund, rd, type Ctx } from './util.ts';
 import { pickRole, w, wg, type SK, type TK } from './team.ts';
@@ -150,6 +150,7 @@ function missXg(A: TK, D: TK, shooter: SK, over: number, last: string | null, is
 
 /** Schuss: Block, daneben, Torhüter-Duell je Situation (alle Torhüter-Werte) */
 export function shot(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], over: number, scenes: string[], ctx: Ctx): string {
+  if (game.horn) return 'miss'; // P-26 B5: nach der Sirene kein Schuss mehr (ohne P-26 nie gesetzt)
   const rng = game.rng;
   const last = scenes.length ? scenes[scenes.length - 1] : null;
   const passer = ctx.helpers.length && last && PASS_SCENES.has(last) ? ctx.helpers[ctx.helpers.length - 1] : null;
@@ -218,8 +219,10 @@ export function shot(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], over: number,
     return pg;
   };
   const pg = chance(gv, D.gform);
-  const xg = Math.min(K08.XG_MAX, pg);
-  const goal = rng.next() < xg;
+  // P-26 B1: Schuss aufs leere Tor (Torhüter gezogen) ist ein Tor; vorbei und geblockt bleiben oben möglich
+  const empty = p26On() && game.pulled[ctx.b];
+  const xg = empty ? 1 : Math.min(K08.XG_MAX, pg);
+  const goal = empty || rng.next() < xg;
   game.stat(shooter.id, 'shotsOnGoal'); game.stat(shooter.id, 'xg', xg);
   const gid = D.goalieId;
   if (!game.pulled[ctx.b]) {

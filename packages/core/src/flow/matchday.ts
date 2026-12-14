@@ -14,7 +14,7 @@ import { playYouthRounds, finishYouthSeason } from '../academy/index.ts';
 import { youthPoachTick } from '../academy/index.ts';
 import type { World, Club, Player, Competition, Fixture, StatLine, Matchplan, News } from '@ehm/schema';
 import { addNews, myNews } from '../base/index.ts';
-import { isHuman, humanClubIds, p12On, playClubId } from '../base/index.ts';
+import { isHuman, humanClubIds, p12On, p26On, playClubId } from '../base/index.ts';
 import { gradeMatch, gradesBySide } from '../media/index.ts';
 import { runMagazines, finishMagazines } from '../media/index.ts';
 import { runFeeds } from '../media/index.ts';
@@ -149,6 +149,8 @@ export function matchInputFor(world: World, fixture: Fixture, homeEdge?: number)
         ...coachingCapacity(world, c.id), traits: head ? head.traits.filter((t) => t.strength >= 50).map((t) => t.id) : [],
         // P-12: Züge der Co-Trainer (Disziplinfanatiker wirkt halb); Schalter aus = wie vorher ohne
         ...(p12On() ? { assistantTraits: staff.filter((s) => s.role === 'assistantCoach').flatMap((s) => s.traits.filter((t) => t.strength >= 50).map((t) => t.id)) } : {}),
+        // P-26 B3: Disziplin des Cheftrainers wirkt auf die Strafen
+        ...(p26On() && head ? { discipline: head.ratings.discipline } : {}),
       },
       chemistry: { lines: plan.forwardLines.map((l) => unitChemistry(world, l, byId)), pairs: plan.defensePairs.map((l) => unitChemistry(world, l, byId)) },
       captainId: captainOf(world, c)?.id,
