@@ -15,8 +15,21 @@ const d = (x: number) => (x - 100) / 100;
 const hi = (x: number) => Math.max(0, d(x));
 const lo = (x: number) => Math.max(0, -d(x));
 
+/** Zwischenspeicher je Paar von Charakteren (Psyche-Objekte sind unveränderlich; die Kabine fragt jedes Paar oft ab) */
+const psycheCache = new WeakMap<Psyche, WeakMap<Psyche, number>>();
+
 /** Basiswert allein aus den Grundeigenschaften beider (Charaktermatrix), −100 … +100 */
 export function psycheRelation(A: Psyche, B: Psyche): number {
+  let m = psycheCache.get(A);
+  if (!m) psycheCache.set(A, (m = new WeakMap()));
+  const hit = m.get(B);
+  if (hit !== undefined) return hit;
+  const v = psycheRelationRaw(A, B);
+  m.set(B, v);
+  return v;
+}
+
+function psycheRelationRaw(A: Psyche, B: Psyche): number {
   const M = REL_MATRIX;
   let v = M.BASE;
   for (const [k, w] of Object.entries(M.GENERAL) as [PsycheKey, number][]) v += w * (w < 0 ? hi(A[k]) + hi(B[k]) : d(A[k]) + d(B[k]));

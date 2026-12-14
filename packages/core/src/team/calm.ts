@@ -1,7 +1,7 @@
 /**
  * Lagebild „Ruhe im Verein“ (P-12 b2, R18). Stellschrauben `config/calm.ts`.
  */
-import type { Club, ClubProfile, World } from '@ehm/schema';
+import type { Club, ClubProfile, Player, World } from '@ehm/schema';
 import { CALM } from '../config/calm.ts';
 import { clamp, clubOf, hash01, hasPatron } from '../base/index.ts';
 import { cabinMood } from './cabin.ts';
@@ -39,10 +39,29 @@ export function outsidePressures(world: World, fixtures: { home: string; away: s
   return out;
 }
 
+/** Zwischenspeicher nach den Teilen der Welt, aus denen die Ruhe entsteht (Spieler, Beziehungen, Vereine – unveränderlich; dazu Datum und Verein als Schlüssel, das Alter zählt in der Beziehung) –
+ *  der Markt fragt die Ruhe je Angebot ab, die Welt wechselt dabei oft nur an anderer Stelle */
+const calmCache = new WeakMap<Player[], WeakMap<object, WeakMap<Club[], Map<string, number>>>>();
+
+function calmMemo(world: World): Map<string, number> {
+  let a = calmCache.get(world.players);
+  if (!a) calmCache.set(world.players, (a = new WeakMap()));
+  let b = a.get(world.relations);
+  if (!b) a.set(world.relations, (b = new WeakMap()));
+  let m = b.get(world.clubs);
+  if (!m) b.set(world.clubs, (m = new Map()));
+  return m;
+}
+
 /** Lagebild „Ruhe im Verein“ (R18), −100 … +100: (Kabinenstimmung + Führungslage) × Umfeldfaktor */
 export function calmOf(world: World, clubId: string): number {
+  const m = calmMemo(world);
+  const key = `${world.date}:${clubId}`;
+  const hit = m.get(key);
+  if (hit !== undefined) return hit;
   const club = clubOf(world, clubId);
-  if (!club) return 0;
-  return clamp((cabinMood(world, clubId) + leadershipMood(club)) * club.environment, -100, 100);
+  const v = club ? clamp((cabinMood(world, clubId) + leadershipMood(club)) * club.environment, -100, 100) : 0;
+  m.set(key, v);
+  return v;
 }
 

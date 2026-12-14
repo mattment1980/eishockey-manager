@@ -3,7 +3,7 @@ import { marketAge } from '../base/index.ts';
 import { YOUNG } from '../config/young.ts';
 import { clubOf, contractedTo } from '../base/index.ts';
 import { lockerMarket } from '../base/index.ts';
-import { daysBetween, hash01 } from '../base/index.ts';
+import { clamp, daysBetween, hash01 } from '../base/index.ts';
 
 import { homeNation, isImport, leagueOfClub, p12On, payFactorOf } from '../base/index.ts';
 import { overall, toDisplay } from '../base/index.ts';
@@ -14,8 +14,8 @@ import { CAP_WISH, SALARY, ROLE_SHARE, ROLE_SLOTS, UTILITY, HOMEGROWN_DISCOUNT, 
 import { FINE } from '../config/lead.ts';
 import { abroadPrice, askingOf, familyOf, priceAt } from './segments.ts';
 import { bestStrength } from '../lineup/index.ts';
-import { hasTrait } from '../team/index.ts';
-import { MARKET_TRAITS, BOND } from '../config/market.ts';
+import { calmOf, hasTrait } from '../team/index.ts';
+import { MARKET_TRAITS, BOND, CALM_OFFER } from '../config/market.ts';
 
 /** Gehaltsvorstellung (Jahresgehalt) */
 /**
@@ -309,6 +309,7 @@ export function homegrownDiscount(world: World, p: Player, clubId: string): numb
 export interface UtilityParts {
   money: number; role: number; sport: number; security: number; clauses: number; promises: number; fans: number; prestige: number;
   stepDown: number; capWish: number; climb: number; abroad: number; clubMan: number; loyalty: number; homegrown: number; locker: number; noise: number;
+  calm: number;
 }
 
 /** Bindung des Spielers an diesen Verein (0 ohne laufenden Vertrag dort) */
@@ -321,10 +322,27 @@ function bondLoyalty(p: Player, clubId: string): number {
   return contractedTo(p, clubId) && p.bond?.clubId === clubId ? (p.bond.value - BOND.UTIL_ZERO) * BOND.UTIL_PER : 0;
 }
 
+/** P-12 b6: wie stark die Ruhe im Verein den Spieler kümmert (Charakter und Züge, `CALM_OFFER`) */
+function calmWeight(p: Player): number {
+  const ps = p.psyche;
+  const t = CALM_OFFER.TRAITS;
+  const base = clamp(1 + (100 - ps.composure) / 100 - Math.max(0, ps.ego - 100) / CALM_OFFER.EGO_DIV, CALM_OFFER.MIN, CALM_OFFER.MAX);
+  return base * (hasTrait(p, 'soeldner') ? t.soeldner : 1) * (hasTrait(p, 'karrierist') ? t.karrierist : 1)
+    * (hasTrait(p, 'vereinsmensch') ? t.vereinsmensch : 1) * (ps.sociability >= CALM_OFFER.SOCIAL_FROM ? CALM_OFFER.SOCIAL : 1);
+}
+
+/** P-12 b6: Ruhe im Verein, wie der Spieler sie sieht – eigene genau, fremde unscharf nach Ruf (fest je Spieler und Verein) */
+function calmSeen(world: World, p: Player, clubId: string): number {
+  const calm = calmOf(world, clubId);
+  if (contractedTo(p, clubId)) return calm;
+  const known = clubOf(world, clubId)?.fanBase ?? 0; // Bekanntheit: Fanbasis 0–100
+  return calm + (hash01(`ruhe:${p.id}:${clubId}`) * 2 - 1) * CALM_OFFER.BLUR * (1 - known / 100);
+}
+
 /** Nutzenwert eines Angebots aus Sicht des Spielers (0 ≈ fair, > 0 attraktiv). */
 export function offerUtility(world: World, p: Player, clubId: string, terms: Terms, forSeason: number): number {
   const u = utilityParts(world, p, clubId, terms, forSeason);
-  return u.locker + u.homegrown + u.money + u.role + u.sport + u.security + u.clauses + u.promises + u.fans + u.prestige + u.stepDown + u.capWish + u.climb + u.abroad + u.clubMan + u.loyalty + u.noise;
+  return u.locker + u.homegrown + u.money + u.role + u.sport + u.security + u.clauses + u.promises + u.fans + u.prestige + u.stepDown + u.capWish + u.climb + u.abroad + u.clubMan + u.loyalty + u.noise + u.calm;
 }
 
 export function utilityParts(world: World, p: Player, clubId: string, terms: Terms, forSeason: number): UtilityParts {
@@ -399,6 +417,7 @@ export function utilityParts(world: World, p: Player, clubId: string, terms: Ter
   return {
     locker, homegrown, money: pr.money * money, role: pr.role * role, sport: pr.sport * sport * UTILITY.SPORT_WEIGHT, security: pr.security * security,
     clauses, promises, fans: attract, prestige, stepDown: refuseDown, capWish, climb, abroad, clubMan, loyalty, noise,
+    calm: p12On() ? (calmSeen(world, p, clubId) / 100) * CALM_OFFER.W * calmWeight(p) : 0,
   };
 }
 

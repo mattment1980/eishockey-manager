@@ -242,6 +242,19 @@ export const FREE_AGENTS = {
  * Wirkungen von Charakterzügen auf Vertrag und Wechsel (P-12 a4b, Entscheidungen Matthias 13.12.2026 im Zugkatalog `docs/p12-zugkatalog.md`).
  * Startwerte für die Kalibrierung (T-07). Ein neuer Zug mit Wirkung in diesem Bereich bekommt hier seine Zeile.
  */
+/**
+ * P-12 b6 Unruhe im Angebot (R18 (3), R25, Matthias 14.12.2026): Anteil = Ruhe/100 × W × Gewicht des Spielers.
+ * Gewicht = 1 + (100 − Nervenstärke)/100 − max(0, Ego − 100)/EGO_DIV, begrenzt auf MIN–MAX, dann × Zug (Söldner, Karrierist, Vereinsmensch)
+ * bzw. × SOCIAL ab Geselligkeit SOCIAL_FROM. Fremde Spieler liegen bis BLUR Punkte daneben, weniger bei bekanntem Verein (× (1 − Fanbasis/100)).
+ * Spannen: W 0,05–0,3; BLUR 0–60.
+ */
+export const CALM_OFFER = {
+  W: 0.15, EGO_DIV: 200, MIN: 0.2, MAX: 2,
+  TRAITS: { soeldner: 0.3, karrierist: 0.6, vereinsmensch: 1.4 },
+  SOCIAL: 1.4, SOCIAL_FROM: 140,
+  BLUR: 40,
+};
+
 export const MARKET_TRAITS = {
   /** Karrierist: Angebot eines größeren Vereins + STEP_UP je Liga höher und + SPORT × Vorsprung der sportlichen Stärke; Treue zum eigenen Verein × LOYALTY (0–1) */
   karrierist: { STEP_UP: 0.25, SPORT: 0.15, LOYALTY: 0.5 },
