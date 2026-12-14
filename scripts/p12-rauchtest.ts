@@ -14,7 +14,7 @@
  * Aufruf: npx tsx scripts/p12-rauchtest.ts [Tage, Standard 400 = ganze Saison] [Startwerte, Standard 2026,2027]
  */
 import { generateWorld } from '@ehm/data';
-import { CONFIG, RANDOM_EVENTS, TERMINE, cabinCamps, cabinHubs, cabinMood, cabinPairs, calmOf, leadershipMood, playDays, seasonRunning } from '@ehm/core';
+import { CONFIG, RANDOM_EVENTS, TERMINE, advanceDays, cabinCamps, cabinHubs, cabinMood, cabinPairs, calmOf, daysBetween, leadershipMood, seasonRunning } from '@ehm/core';
 import type { World } from '@ehm/schema';
 
 const maxDays = Number(process.argv[2] ?? 400);
@@ -35,8 +35,8 @@ function run(seed: number) {
   const cabinW = new Map<string, number[]>(ids.map((id) => [id, []]));
   let days = 0;
   while (days < maxDays && seasonRunning(w) && !w.offseason) {
-    w = playDays(w, 7);
-    days += 7;
+    w = advanceDays(w, 7); // Kalendertage (playDays zählt Spieltage)
+    days = daysBetween(start, w.date);
     for (const id of ids) { weekly.get(id)!.push(calmOf(w, id)); cabinW.get(id)!.push(cabinMood(w, id)); }
   }
   const months = days / 30.44;
