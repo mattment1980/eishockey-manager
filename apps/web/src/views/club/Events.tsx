@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Player } from '@ehm/schema';
-import { TERMINE, terminActive, openSponsorTermine, openTerminDeals, eventCtx, terminBlocked, pendingCtx, wear, MOOD_LABEL, SPONSOR_LABEL, formatDate, type EventCategory, type TerminDef } from '@ehm/core';
+import { CONFIG, addDays, mondayOf, moneyScale, p12On, randomDef, TERMINE, terminActive, openSponsorTermine, openTerminDeals, eventCtx, terminBlocked, pendingCtx, wear, MOOD_LABEL, SPONSOR_LABEL, formatDate, type EventCategory, type TerminDef } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { PlayerName } from '../../ui.tsx';
 import { euro } from '../../labels.ts';
@@ -34,6 +34,7 @@ export function TerminPicker({ start, day, costs, onDone }: { start: string; day
       <div className="segmented small-seg">
         {CAT_ORDER.map((c) => <button key={c} className={cat === c ? 'on' : ''} onClick={() => setCat(c)}>{CAT_LABEL[c]}</button>)}
       </div>
+      {p12On() && cat === 'team' && <AdviceBox />}
       <ul className="termin-list">
         {TERMINE.filter((t) => t.category === cat && terminActive(t)).map((t) => {
           const blocked = plan.some((p) => p.id === t.id) ? 'schon geplant' : terminBlocked(t, ctx);
@@ -42,7 +43,7 @@ export function TerminPicker({ start, day, costs, onDone }: { start: string; day
             <li key={t.id} className={blocked ? 'blocked' : ''}>
               <Scene img={eventImage(t.id)} className="thumb" />
               <div>
-                <b>{t.label}</b>{t.cost ? <span className="muted small"> · {euro(t.cost)}</span> : null}
+                <b>{t.label}</b>{t.cost ? <span className="muted small"> · {euro(Math.round((t.cost * (p12On() ? moneyScale(club) : 1)) / 500) * 500)}</span> : null}
                 {k < 1 && !blocked && <span className="tag" data-tip="Kürzlich schon gemacht – die Wirkung ist geringer">abgenutzt</span>}
                 <div className="small"><span className="pro">+ {t.pros}</span></div>
                 <div className="small"><span className="con">− {t.cons}</span></div>
@@ -53,6 +54,24 @@ export function TerminPicker({ start, day, costs, onDone }: { start: string; day
           );
         })}
       </ul>
+    </div>
+  );
+}
+
+/** P-12 b5a/b7: Rat des Psychologen (ohne ihn: Co-Trainer) – einmal pro Woche, Antwort als Meldung, hier die letzte */
+function AdviceBox() {
+  const { world, club, askPsychologist } = useStore();
+  if (!club) return null;
+  const psy = world.staff.some((s) => s.role === 'psychologist' && s.contract?.clubId === club.id);
+  const asked = club.events.done.some((d) => d.id === 'psyRat' && d.date >= mondayOf(world.date));
+  const last = world.market.news.find((n) => n.mine && /^(Psychologe|Co-Trainer) [^:]+: „/.test(n.text));
+  return (
+    <div className="advice-box">
+      <div className="row-between">
+        <b>{psy ? 'Psychologe' : 'Co-Trainer'} fragen</b>
+        <button className="btn small" disabled={asked} onClick={() => askPsychologist()} data-tip={psy ? 'Er schätzt ein, welche Maßnahme gerade hilft – je besser er ist, desto treffender.' : 'Ohne Psychologen gibt der Co-Trainer eine Einschätzung – weniger treffsicher.'}>{asked ? 'diese Woche gefragt' : 'Um Rat fragen'}</button>
+      </div>
+      {last && <p className="small muted">{last.text}</p>}
     </div>
   );
 }
@@ -119,6 +138,43 @@ export function PendingEventCard() {
         ))}
       </div>
       <p className="muted small">Ohne Entscheidung wählt der Co-Trainer: „{def.options.find((o) => o.id === def.fallback)?.label}“.</p>
+    </section>
+  );
+}
+
+/** P-12 b5c Pressekonferenz: offene Fragen mit Antworten; was offen bleibt, beantwortet nach Frist der Co-Trainer */
+export function PressCard() {
+  const { world, club, answerPk } = useStore();
+  const press = club?.events.press;
+  if (!club || !press) return null;
+  const open = press.questions.filter((q) => !press.answered.includes(q.id));
+  if (!open.length) return null;
+  const until = addDays(press.date, CONFIG.EVT.PRESS.SPOKES_DAYS);
+  return (
+    <section className="card event-card press-card">
+      <Scene img="media/pressekonferenz" className="card-scene" />
+      <div className="muted small">Pressekonferenz · {open.length === press.questions.length ? 'drei Fragen warten' : `noch ${open.length === 1 ? 'eine Frage' : `${open.length} Fragen`}`} – bis {formatDate(until)}, danach antwortet der Co-Trainer</div>
+      {open.map((q) => {
+        const def = randomDef(q.id);
+        if (!def) return null;
+        const subject = q.subjects[0] ? world.players.find((p) => p.id === q.subjects[0]) : undefined;
+        const ctx = { ...eventCtx(world, club.id, world.date), ...(subject && { subject }) };
+        return (
+          <div key={q.id} className="press-q">
+            <h3>{def.text(ctx)}</h3>
+            <div className="event-options">
+              {def.options.map((o) => (
+                <button key={o.id} className="btn event-option" onClick={() => answerPk(q.id, o.id)}>
+                  <b>{o.label}</b>
+                  <span className="small muted">{o.hint}</span>
+                  <span className="event-pick">Antworten ›</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+      <p className="muted small">Antworten wirken auf Vorstand, Fans, Kabine und manchmal auf Zusagen, an denen du gemessen wirst. Ein besserer Presseraum verstärkt die Wirkung.</p>
     </section>
   );
 }

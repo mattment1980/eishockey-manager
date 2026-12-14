@@ -142,3 +142,9 @@
 
 .vn-photo { width: 100%; aspect-ratio: 16 / 9; margin-top: 6px; background-size: cover; background-position: center; }
 .vn-view { margin: 0; }
+
+/* P-12 Pressekonferenz: mehrere Fragen untereinander */
+.press-q { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.press-q h3 { font-size: 1.15rem; margin-bottom: 8px; }
+.advice-box { margin: 8px 0; padding: 8px 12px; background: var(--panel); border-left: 3px solid var(--ice); }
+.advice-box p { margin: 6px 0 0; }

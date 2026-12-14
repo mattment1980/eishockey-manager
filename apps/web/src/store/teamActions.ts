@@ -38,6 +38,11 @@ export interface TeamActions {
   decideSite: (optionId?: string) => void;
   markSiteNotice: (key: string) => void;
   markTryoutSeen: (callId: string) => void;
+  /** P-12: Pressekonferenz – Frage beantworten; Psychologe (bzw. Co-Trainer) um Rat fragen; Suspendieren und Aufheben */
+  answerPk: (questionId: string, answerId: string) => void;
+  askPsychologist: () => void;
+  suspendPlayer: (playerId: string, games: number) => void;
+  liftSuspension: (playerId: string) => void;
 }
 
 export const teamActions = (act: Act): TeamActions => {
@@ -65,5 +70,9 @@ export const teamActions = (act: Act): TeamActions => {
     decideSite: cmd('resolveSite'),
     markSiteNotice: cmd('markSiteNotice'),
     markTryoutSeen: cmd('markTryoutSeen'),
+    answerPk: cmd('answerPk'),
+    askPsychologist: cmd('askPsychologist'),
+    suspendPlayer: cmd('suspendPlayer'),
+    liftSuspension: cmd('liftSuspension'),
   };
 };

@@ -13,7 +13,7 @@ import { useZ5Window } from './Z5Windows.tsx';
 import { Sheet } from './Sheet.tsx';
 import { Scene } from './Scene.tsx';
 import { newsImage } from '../images.ts';
-import { PendingEventCard } from '../views/club/Events.tsx';
+import { PendingEventCard, PressCard } from '../views/club/Events.tsx';
 import { digestHold, groupOff, setGroupOff } from '../digest.ts';
 import { EiszeitPopup } from './Eiszeit.tsx';
 import { ApproachCard } from '../views/youth/Poach.tsx';
@@ -61,6 +61,10 @@ export function NewsDigest({ go }: { go: (t: Tab) => void }) {
   const pend = club ? pendingCtx(world, club.id) : null;
   const pendKey = pend ? `${pend.def.id}|${world.date}` : null;
   const [laterKey, setLaterKey] = useState<string | null>(null);
+  // P-12 Pressekonferenz: einmal je Termin als Fenster, danach im Reiter Woche
+  const press = club?.events.press;
+  const pressKey = press && press.questions.some((q) => !press.answered.includes(q.id)) ? `pk|${press.date}` : null;
+  const [laterPress, setLaterPress] = useState<string | null>(null);
   // Abwerbe-Anfrage im Nachwuchs (S-01b): ebenfalls eigenes Fenster
   const appr = club ? pendingApproach(world, club.id) : null;
   const apprKey = appr ? `${appr.player.id}|${appr.date}` : null;
@@ -119,6 +123,16 @@ export function NewsDigest({ go }: { go: (t: Tab) => void }) {
         <PendingEventCard />
         <div className="st-row">
           <button className="btn ghost" onClick={() => setLaterKey(pendKey)} data-tip="Die Karte bleibt im Reiter Woche – vor dem nächsten Spiel musst du (oder der Co-Trainer) entscheiden.">Später entscheiden</button>
+        </div>
+      </Sheet>
+    );
+  }
+  if (pressKey && pressKey !== laterPress && !groupOff('events')) {
+    return (
+      <Sheet onClose={() => setLaterPress(pressKey)} label="Pressekonferenz">
+        <PressCard />
+        <div className="st-row">
+          <button className="btn ghost" onClick={() => setLaterPress(pressKey)} data-tip="Die Fragen bleiben im Reiter Woche – bis zur Frist kannst du noch antworten.">Später antworten</button>
         </div>
       </Sheet>
     );
