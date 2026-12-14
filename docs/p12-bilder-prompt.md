@@ -196,4 +196,121 @@ schlendrian, spaetzuender, musterschueler, athlet, partyloewe, karrierist, verei
 ### 40c – Zustand, Beziehungen, Status (13)
 form, moral, fitness, freundschaft, feindschaft, bester-freund, integrationsfigur, kapitaen, suspendiert, fanliebling, wechselwunsch, warnsignal, ruhe
 
-Prompts zum Kopieren: in der Antwort im Chat vom 14.12.2026 (je Teilpaket ein Block, gleicher Stil).
+### Prompt 40a (komplett kopieren)
+
+```
+Du erzeugst Symbole (Icons) für ein Browserspiel: einen Eishockey-Manager im Look einer TV-Sportgrafik. Dies ist Paket 40a mit 24 Symbolen für Charakterzüge von Spielern. Ist das Paket zu groß, teile es in zwei Hälften zu je 12 und warte nach der ersten auf mein „weiter“.
+
+STIL (für jedes Symbol wörtlich in den englischen Bild-Prompt übernehmen):
+"A single bold sports broadcast pictogram icon on a fully transparent background, modern TV sports graphics style, clean geometric shapes with slightly angled cuts, crisp white main shape with one icy turquoise (#3ee6f2) accent element, subtle inner bevel and soft glow, centered with generous padding, readable at 48 pixels, no text, no letters, no digits, no logos, no frame, no background, no drop shadow outside the shape."
+Alle 24 Symbole sollen wie aus einem Guss wirken: gleiche Strichstärke, gleiche Perspektive (frontal, flach), gleiche Größe im Bild, nur Weiß und Türkis.
+
+VERBOTE:
+- keine Schrift, Buchstaben, Zahlen, Logos, Wappen
+- keine Gesichter mit Details (höchstens stilisierte Köpfe oder Silhouetten)
+- kein Hintergrund, keine Kachel, kein Rahmen (den legt das Spiel selbst darum)
+Prüfe jedes Symbol vor dem Speichern: Hintergrund wirklich transparent, keine Schrift. Sonst neu erzeugen.
+
+FORMAT UND TECHNIK (Python/Pillow, nach jedem Symbol):
+1. Erzeugen 1024x1024 als PNG mit Transparenz (RGBA).
+2. Leerraum an den Rändern auf etwa 8 % angleichen, mittig ausrichten, mit LANCZOS auf 256x256 skalieren.
+3. Als WebP mit Alpha speichern: quality=90, method=6, lossless=False (Transparenz erhalten).
+4. Ablage im ZIP: images/icons/<datei>.webp
+5. Dazu manifest.csv (Semikolon, UTF-8): datei;ordner;format;typ;breite;hoehe;paket;prompt  (ordner=icons, format=I, typ=F, breite=256, hoehe=256, paket=40a)
+6. ZIP-Name: paket-40a-p12-symbole.zip. Am Ende Download-Link und Liste.
+
+PAKET 40a (Datei: Motiv)
+- zug-leader: a raised fist holding a hockey stick upright like a banner
+- zug-mentor: a large hand guiding a small hockey stick, protective gesture
+- zug-teamplayer: two hockey sticks crossed and linked by a puck, connection
+- zug-freigeist: a puck leaving a curved free-flowing trail, spark at the end
+- zug-hitzkopf: a hockey helmet with flames rising from the top
+- zug-diva: a single spotlight cone shining down on a crown
+- zug-egoist: a puck with arrows all pointing inward to it
+- zug-stillerArbeiter: a sturdy hammer crossed with a hockey stick
+- zug-kabinenclown: a laughing comedy mask with a small puck as a nose
+- zug-perfektionist: a precise target with the puck exactly in the bullseye
+- zug-bigGame: a trophy cup with a lightning bolt
+- zug-nervenbuendel: a trembling puck with vibration lines and a tiny sweat drop
+- zug-kaempfer: a clenched fist breaking through a wall
+- zug-schoenwetter: a sun partly hidden, half bright half dark
+- zug-heimstark: a house shape built from an ice arena roof
+- zug-intrigant: a hooded silhouette whispering, a small curved arrow behind its back
+- zug-seeleDerMannschaft: a heart in the center of a circle of linked hands
+- zug-lautsprecher: a megaphone with sound waves
+- zug-einzelgaenger: one puck standing apart from a group of pucks
+- zug-psycho: a goalie mask with jagged crack lines and a wild spiral
+- zug-eiskalt: a snowflake inside a crosshair
+- zug-provokateur: a pointing finger poking a spark, taunting gesture
+- zug-opferbereit: a shield taking the hit of an incoming puck
+- zug-trainingsweltmeister: a medal hanging on a training cone
+```
+
+### Prompt 40b (komplett kopieren)
+
+```
+Du erzeugst Symbole (Icons) für ein Browserspiel: einen Eishockey-Manager im Look einer TV-Sportgrafik. Dies ist Paket 40b mit 23 Symbolen für Charakterzüge von Spielern und Trainerteam. Die Symbole müssen genau zu Paket 40a passen. Ist das Paket zu groß, teile es in zwei Hälften und warte nach der ersten auf mein „weiter“.
+
+STIL (für jedes Symbol wörtlich in den englischen Bild-Prompt übernehmen):
+"A single bold sports broadcast pictogram icon on a fully transparent background, modern TV sports graphics style, clean geometric shapes with slightly angled cuts, crisp white main shape with one icy turquoise (#3ee6f2) accent element, subtle inner bevel and soft glow, centered with generous padding, readable at 48 pixels, no text, no letters, no digits, no logos, no frame, no background, no drop shadow outside the shape."
+Gleiche Strichstärke, gleiche Perspektive (frontal, flach), gleiche Größe, nur Weiß und Türkis.
+
+VERBOTE:
+- keine Schrift, Buchstaben, Zahlen, Logos, Wappen
+- keine Gesichter mit Details
+- kein Hintergrund, keine Kachel, kein Rahmen
+Prüfe jedes Symbol vor dem Speichern: Hintergrund transparent, keine Schrift. Sonst neu erzeugen.
+
+FORMAT UND TECHNIK: wie Paket 40a (1024x1024 RGBA → 256x256 WebP mit Alpha, quality=90), Ablage images/icons/<datei>.webp, manifest.csv mit paket=40b, ZIP-Name paket-40b-p12-symbole.zip.
+
+PAKET 40b (Datei: Motiv)
+- zug-schlendrian: a hammock slung between two hockey sticks
+- zug-spaetzuender: a rocket that is just igniting, slow flame
+- zug-musterschueler: a tactics board with neat arrows and a small star
+- zug-athlet: a flexed arm with a pulse line
+- zug-partyloewe: a disco ball with a small cocktail glass
+- zug-karrierist: a staircase with an upward arrow climbing it
+- zug-vereinsmensch: a heart wrapped by a scarf
+- zug-soeldner: a coin with a hockey stick embossed, angled to show its edge
+- zug-heimweh: a small house far away at the end of a long road, a tear drop
+- zug-weltenbummler: a globe with a puck orbiting it
+- zug-familienmensch: three figures, two large and one small, holding hands
+- zug-medienliebling: a camera lens with sparkles
+- zug-disziplinfanatiker: a whistle with a straight ruler
+- zug-spielerversteher: two speech bubbles overlapping, one with a small heart
+- zug-motivator: a flame rising out of an open hand
+- zug-ausbilder: a small sapling growing out of a puck
+- zug-taktikfuchs: a fox head silhouette made of tactics arrows
+- zug-schleifer: a grinding wheel throwing sparks
+- zug-pressefuchs: a microphone with a small fox tail
+- zug-feuerwehrmann: a fire extinguisher crossed with a whistle
+- zug-alterHaudegen: a weathered helmet with a scar line and an old star
+- zug-menschenkenner: an eye with a small network of connected dots in the iris
+- zug-unbekannt: a question mark-shaped puck trail (curve with a dot, but no letter shape)
+```
+
+### Prompt 40c (komplett kopieren)
+
+```
+Du erzeugst Symbole (Icons) für ein Browserspiel: einen Eishockey-Manager im Look einer TV-Sportgrafik. Dies ist Paket 40c mit 13 Symbolen für Zustand, Beziehungen und Status. Die Symbole müssen genau zu Paket 40a und 40b passen.
+
+STIL (für jedes Symbol wörtlich in den englischen Bild-Prompt übernehmen):
+"A single bold sports broadcast pictogram icon on a fully transparent background, modern TV sports graphics style, clean geometric shapes with slightly angled cuts, crisp white main shape with one icy turquoise (#3ee6f2) accent element, subtle inner bevel and soft glow, centered with generous padding, readable at 24 pixels, no text, no letters, no digits, no logos, no frame, no background, no drop shadow outside the shape."
+
+VERBOTE, FORMAT UND TECHNIK: wie Paket 40a (1024x1024 RGBA → 256x256 WebP mit Alpha), Ablage images/icons/<datei>.webp, manifest.csv mit paket=40c, ZIP-Name paket-40c-p12-symbole.zip.
+
+PAKET 40c (Datei: Motiv)
+- form: a rising zigzag trend line ending in an arrow
+- moral: a heart with a small upward chevron
+- fitness: a battery shape with a lightning bolt
+- freundschaft: two hockey sticks touching blades like a handshake
+- feindschaft: two hockey sticks clashing with a spark between them
+- bester-freund: two linked rings with a small star
+- integrationsfigur: one dot in the center connected by lines to several dots around it
+- kapitaen: an armband shape with a bold chevron (no letter)
+- suspendiert: a hockey stick behind a prohibition circle
+- fanliebling: a scarf raised high with a small heart
+- wechselwunsch: a door ajar with an arrow pointing out
+- warnsignal: a triangle with an exclamation shape made of a stick and a puck
+- ruhe: a calm horizontal wave line over a flat ice surface
+```
