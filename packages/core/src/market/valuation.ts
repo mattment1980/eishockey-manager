@@ -1,7 +1,7 @@
 /** Markt: Bewertung des Spielers (Gehalt, Rolle, Wünsche, Nutzen eines Angebots) */
 import { marketAge } from '../base/index.ts';
 import { YOUNG } from '../config/young.ts';
-import { clubOf, contractedTo } from '../base/index.ts';
+import { clubOf, contractedTo, playerIndex } from '../base/index.ts';
 import { lockerMarket } from '../base/index.ts';
 import { clamp, daysBetween, hash01 } from '../base/index.ts';
 
@@ -15,7 +15,7 @@ import { FINE } from '../config/lead.ts';
 import { abroadPrice, askingOf, familyOf, priceAt } from './segments.ts';
 import { bestStrength } from '../lineup/index.ts';
 import { calmOf, hasTrait } from '../team/index.ts';
-import { MARKET_TRAITS, BOND, CALM_OFFER } from '../config/market.ts';
+import { MARKET_TRAITS, BOND, CALM_OFFER, BEST_FRIEND_OFFER } from '../config/market.ts';
 
 /** Gehaltsvorstellung (Jahresgehalt) */
 /**
@@ -309,7 +309,7 @@ export function homegrownDiscount(world: World, p: Player, clubId: string): numb
 export interface UtilityParts {
   money: number; role: number; sport: number; security: number; clauses: number; promises: number; fans: number; prestige: number;
   stepDown: number; capWish: number; climb: number; abroad: number; clubMan: number; loyalty: number; homegrown: number; locker: number; noise: number;
-  calm: number;
+  calm: number; friend: number;
 }
 
 /** Bindung des Spielers an diesen Verein (0 ohne laufenden Vertrag dort) */
@@ -339,10 +339,19 @@ function calmSeen(world: World, p: Player, clubId: string): number {
   return calm + (hash01(`ruhe:${p.id}:${clubId}`) * 2 - 1) * CALM_OFFER.BLUR * (1 - known / 100);
 }
 
+/** P-12 b6: Zug zum besten Freund – er steht im Kader des anbietenden Vereins, der Spieler noch nicht (`BEST_FRIEND_OFFER`) */
+function friendPull(world: World, p: Player, clubId: string): number {
+  if (!p.bestFriend || contractedTo(p, clubId)) return 0;
+  const f = playerIndex(world).get(p.bestFriend);
+  if (!f || !contractedTo(f, clubId)) return 0;
+  const B = BEST_FRIEND_OFFER;
+  return B.VALUE * (p.psyche.sociability >= B.SOCIAL_FROM ? B.SOCIAL : 1) * (hasTrait(p, 'soeldner') ? B.SOELDNER : 1);
+}
+
 /** Nutzenwert eines Angebots aus Sicht des Spielers (0 ≈ fair, > 0 attraktiv). */
 export function offerUtility(world: World, p: Player, clubId: string, terms: Terms, forSeason: number): number {
   const u = utilityParts(world, p, clubId, terms, forSeason);
-  return u.locker + u.homegrown + u.money + u.role + u.sport + u.security + u.clauses + u.promises + u.fans + u.prestige + u.stepDown + u.capWish + u.climb + u.abroad + u.clubMan + u.loyalty + u.noise + u.calm;
+  return u.locker + u.homegrown + u.money + u.role + u.sport + u.security + u.clauses + u.promises + u.fans + u.prestige + u.stepDown + u.capWish + u.climb + u.abroad + u.clubMan + u.loyalty + u.noise + u.calm + u.friend;
 }
 
 export function utilityParts(world: World, p: Player, clubId: string, terms: Terms, forSeason: number): UtilityParts {
@@ -417,6 +426,7 @@ export function utilityParts(world: World, p: Player, clubId: string, terms: Ter
   return {
     locker, homegrown, money: pr.money * money, role: pr.role * role, sport: pr.sport * sport * UTILITY.SPORT_WEIGHT, security: pr.security * security,
     clauses, promises, fans: attract, prestige, stepDown: refuseDown, capWish, climb, abroad, clubMan, loyalty, noise,
+    friend: p12On() ? friendPull(world, p, clubId) : 0,
     calm: p12On() ? (calmSeen(world, p, clubId) / 100) * CALM_OFFER.W * calmWeight(p) : 0,
   };
 }

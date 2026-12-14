@@ -222,5 +222,19 @@ describe('P-12 b6 Unruhe im Angebot', () => {
     expect(loss(nervous)).toBeGreaterThan(0);
     expect(loss(nervous)).toBeGreaterThan(loss(merc) * 3);
   });
+
+  it('Bester Freund im Kader des anbietenden Vereins macht das Angebot attraktiver (b6-4)', () => {
+    if (!CONFIG.P12.ON) return;
+    const w = startWorld(2026, { singleLeague: true });
+    const club = w.clubs[0];
+    const free = w.players.find((p) => p.contract && p.contract.clubId !== club.id)!;
+    const mate = w.players.find((p) => p.contract?.clubId === club.id)!;
+    const terms = standardTerms(w, free, club, 1);
+    const u = (p: typeof free) => offerUtility(w, p, club.id, terms, w.season + 1);
+    const base = { ...free, traits: [], psyche: { ...free.psyche, sociability: 100 } };
+    const withFriend = { ...base, bestFriend: mate.id };
+    expect(u(withFriend) - u(base)).toBeCloseTo(0.12, 5);
+    expect(u({ ...withFriend, bestFriend: free.id })).toBeCloseTo(u(base), 10);
+  });
 });
 
