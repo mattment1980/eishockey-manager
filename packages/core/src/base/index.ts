@@ -14,7 +14,7 @@ export { ensureJerseyNumbers } from './jersey.ts';
 export { estimate, estimateRelSd, knowledgeSd } from './knowledge.ts';
 export { PROBE, type ProbeEntry, probe } from './labProbe.ts';
 export {
-  type Rules, compOf, compOfLeague, finalPlaceOf, fixturesOfClub, groupsOf, homeNation, humanComp, humanLeague, isImport,
+  type Rules, compOf, compOfLeague, finalPlaceOf, fixturesOfClub, groupsOf, losingStreak, winStreak, homeNation, humanComp, humanLeague, isImport,
   importSurplus, leagueById, leagueFor, leagueMoves, leagueOfClub, leagueShort, leaguesByLevel, leaguesOfLevel,
   levelOfClub, levels, nextLeagueOf, payFactorOf, relegatedClubs, rulesOf, rulesOfFor, rulesOfLeague, seasonRunning,
   setComp, toggleImportRelease,

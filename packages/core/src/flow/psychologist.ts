@@ -8,9 +8,9 @@
 import type { Player, Staff, World } from '@ehm/schema';
 import { EVT } from '../config/events.ts';
 import { MORALE } from '../config/chemistry.ts';
-import { addNews, clubOf, daysBetween, hash01, isHuman, mondayOf, myNews, squadOf, staffOfClub, toDisplay, updateClub } from '../base/index.ts';
+import { addNews, clubOf, daysBetween, hash01, isHuman, mondayOf, myNews, squadOf, staffOfClub, toDisplay, updateClub, winStreak } from '../base/index.ts';
 import { cabinCamps, cabinMood, cabinPairs, expectedIce, friendCounts } from '../team/index.ts';
-import { eventCtx, terminBlocked, terminDef, winStreak } from '../effects/index.ts';
+import { eventCtx, terminBlocked, terminDef } from '../effects/index.ts';
 
 export const psychologistOf = (world: World, clubId: string): Staff | undefined => staffOfClub(world, clubId).find((s) => s.role === 'psychologist');
 const quality = (s: Staff) => toDisplay(s.ratings.motivation) / 20;

@@ -8,7 +8,7 @@ export { HOOKS, out } from './eventHooks.ts';
 export {
   EVT, type Effect, type EventCategory, type EventCtx, MOOD_LABEL, type Outcome, RANDOM_EVENTS, type RandomDef,
   SPONSOR_LABEL, TERMINE, type TerminDef, applyEffects, eventCtx, isGameOfSeason, logEvent, randomDef, terminActive, terminBlocked,
-  terminDef, terminSlots, winStreak,
+  terminDef, terminSlots,
 } from './events.ts';
 export { checkPledges } from './pledges.ts';
 export { bonusFactor, bonusMax, bonusPayout } from './teamBonus.ts';

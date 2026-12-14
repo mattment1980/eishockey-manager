@@ -152,6 +152,26 @@ describe('Grundeigenschaften (P-12)', () => {
     expect(relationOf(w, pa, pb, club.id)).toBeGreaterThanOrEqual(-100);
   });
 
+  it('Reibung nach Niederlagen (K-1): verlierende Einheiten rücken weniger zusammen, Reizbare stärker', () => {
+    const w0 = startWorld(2026, { singleLeague: true });
+    const run = (loss: number) => {
+      const undo = LAB.applyParams({ 'REL.LOSS': loss });
+      try { let w = w0; for (let d = 0; d < 12; d++) w = playDay(w).world; return w; } finally { undo(); }
+    };
+    const off = run(0), on = run(CONFIG.REL.LOSS);
+    const touchy = (id: string) => { const p = on.players.find((x) => x.id === id)!.psyche; return 200 - p.composure - p.agreeableness + p.ego; };
+    const isPlayer = new Set(on.players.map((p) => p.id));
+    const keys = Object.keys(off.relations).filter((k) => k.split('|').every((id) => isPlayer.has(id)) && (on.relations[k] ?? 0) < off.relations[k] - 0.01);
+    expect(keys.length).toBeGreaterThan(20);
+    // insgesamt weniger Zusammenhalt (Einzelpaare können abweichen: Beziehungen wirken auf Reihenchemie und Ergebnisse)
+    const sum = (r: Record<string, number>) => Object.values(r).reduce((x, y) => x + y, 0);
+    expect(sum(on.relations)).toBeLessThan(sum(off.relations));
+    // Reizbare Paare verlieren im Schnitt mehr
+    const drop = keys.map((k) => ({ d: off.relations[k] - (on.relations[k] ?? 0), t: k.split('|').reduce((s, id) => s + touchy(id), 0) })).sort((x, y) => x.t - y.t);
+    const half = Math.floor(drop.length / 2), avg = (xs: { d: number }[]) => xs.reduce((s, x) => s + x.d, 0) / xs.length;
+    expect(avg(drop.slice(half))).toBeGreaterThan(avg(drop.slice(0, half)));
+  });
+
   it('Charakter am Saisonende (a6): Kapitän gewinnt Führungswille, Formbarkeit sinkt, Züge bleiben stimmig', () => {
     const a = archiveSeason(aiSeason());
     const c0 = a.clubs.find((c) => c.matchplan)!;

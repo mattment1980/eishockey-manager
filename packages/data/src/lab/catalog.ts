@@ -193,6 +193,7 @@ export const LAB_PARAMS: LabParam[] = [
   P('Charakter (P-12)', 'CALM.SCALE', 'Führungslage: Punkte je Punkt Abweichung', 1, 4, 0.25, 'P-12 b2 R18'),
   P('Charakter (P-12)', 'CALM.ENV_SPREAD', 'Umfeldfaktor: Zufall je Verein', 0, 0.3, 0.05, 'P-12 b2 I-28'),
   P('Charakter (P-12)', 'MORALE_MIDDLE.OUTSIDE_W', 'Moral: Druck von außen (Führungslage × Umfeld)', 0, 0.15, 0.01, 'P-12 b2 R18'),
+  P('Charakter (P-12)', 'REL.LOSS', 'Beziehungen: Reibung je Niederlage in derselben Einheit', 0.2, 1, 0.1, 'P-12 K-1'),
   P('Charakter (P-12)', 'BOND.UTIL_PER', 'Markt: Treue je Bindungspunkt im Angebot', 0.002, 0.006, 0.0005, 'P-12 b6 R15'),
   P('Charakter (P-12)', 'CALM_OFFER.W', 'Markt: Gewicht der Ruhe im Verein im Angebot', 0.05, 0.3, 0.025, 'P-12 b6 R18/R25'),
   P('Charakter (P-12)', 'BEST_FRIEND_OFFER.VALUE', 'Markt: Zug zum besten Freund', 0.05, 0.25, 0.025, 'P-12 b6 R17'),

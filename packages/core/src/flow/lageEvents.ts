@@ -8,14 +8,14 @@
  */
 import type { Club, Fixture, Player, Staff, World } from '@ehm/schema';
 import { LAGE } from '../config/events.ts';
-import { addDays, boardCharacter, clubOf, daysBetween, fixturesOfClub, isHuman, mondayOf, squadOf, staffOfClub, updateClub, type MatchResult } from '../base/index.ts';
+import { addDays, boardCharacter, clubOf, daysBetween, fixturesOfClub, isHuman, mondayOf, squadOf, staffOfClub, updateClub, winStreak, type MatchResult } from '../base/index.ts';
 import { wantsOut } from '../market/index.ts';
 import type { Trigger } from '../effects/index.ts';
 import { cabinMood, hasTrait, seesRelation, troublemakers } from '../team/index.ts';
 import { releasePlayer } from '../club/index.ts';
 import { leadershipMood } from '../team/index.ts';
 import {
-  type EventCtx, type Outcome, type RandomDef, RANDOM_EVENTS, applyEffects, eventCtx, logEvent, winStreak,
+  type EventCtx, type Outcome, type RandomDef, RANDOM_EVENTS, applyEffects, eventCtx, logEvent,
 } from '../effects/index.ts';
 
 type Lage = NonNullable<EventCtx['lage']>;

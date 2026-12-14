@@ -1,6 +1,6 @@
 import { r1, p12On } from '../base/index.ts';
 import type { World, Club, Player, TraitId, EventLog, PsycheKey } from '@ehm/schema';
-import { fixturesOfClub } from '../base/index.ts';
+import { fixturesOfClub, losingStreak } from '../base/index.ts';
 import { bookExpense, moneyScale, type LedgerCategory } from '../base/index.ts';
 import { addDays, daysBetween, hash01 } from '../base/index.ts';
 import { CHEM_START } from '../lineup/index.ts';
@@ -216,30 +216,6 @@ export const terminDef = (id: string) => TERMINE.find((t) => t.id === id);
 export const randomDef = (id: string) => RANDOM_EVENTS.find((t) => t.id === id);
 
 // ---------- Kontext ----------
-
-/** Zahl der Niederlagen in Folge bis zum letzten gespielten Spiel */
-export function losingStreak(world: World, clubId: string): number {
-  const games = fixturesOfClub(world, clubId).filter((f) => f.result);
-  let n = 0;
-  for (let i = games.length - 1; i >= 0; i--) {
-    const f = games[i], r = f.result!;
-    const mine = f.home === clubId ? r.score[0] : r.score[1], theirs = f.home === clubId ? r.score[1] : r.score[0];
-    if (mine < theirs) n++; else break;
-  }
-  return n;
-}
-
-/** Siege in Folge bis zum letzten gespielten Spiel */
-export function winStreak(world: World, clubId: string): number {
-  const games = fixturesOfClub(world, clubId).filter((f) => f.result);
-  let n = 0;
-  for (let i = games.length - 1; i >= 0; i--) {
-    const f = games[i], r = f.result!;
-    const mine = f.home === clubId ? r.score[0] : r.score[1], theirs = f.home === clubId ? r.score[1] : r.score[0];
-    if (mine > theirs) n++; else break;
-  }
-  return n;
-}
 
 export function eventCtx(world: World, clubId: string, date: string, extra: Partial<EventCtx> = {}): EventCtx {
   const club = clubOf(world, clubId)!;

@@ -7,7 +7,7 @@ import type { Fixture, Player, Psyche, PsycheKey, Staff, World } from '@ehm/sche
 import { COACH_CHANGE } from '../config/market.ts';
 import { REL, REL_MATRIX } from '../config/relations.ts';
 import { MORALE } from '../config/chemistry.ts';
-import { ageOn, clamp, clubOf, daysBetween, hash01, homeNation, p12On, playClubId, squadOf, staffOfClub, type MatchResult } from '../base/index.ts';
+import { ageOn, clamp, clubOf, daysBetween, hash01, homeNation, losingStreak, p12On, playClubId, squadOf, staffOfClub, type MatchResult } from '../base/index.ts';
 import { hasTrait, pairKey } from './pairs.ts';
 
 type Person = Player | Staff;
@@ -63,6 +63,13 @@ export function relationLabel(v: number): string {
   return v >= REL.CLOSE ? 'enge Freundschaft' : v >= REL.FRIEND ? 'versteht sich gut' : v > REL.DISLIKE ? 'kollegial' : v > REL.ENEMY ? 'Abneigung' : 'Feindschaft';
 }
 
+/** K-1 Reizbarkeit einer Person nach Niederlagen (wenig Gelassenheit, Verträglichkeit, Selbstbeherrschung; viel Ego) */
+function touchiness(p: Psyche): number {
+  let v = 0;
+  for (const [k, w] of Object.entries(REL.LOSS_TOUCHY) as [PsycheKey, number][]) v += Math.abs(w) * (w < 0 ? lo(p[k]) : hi(p[k]));
+  return v;
+}
+
 const group = (p: Player) => (p.position === 'G' ? 'G' : p.position === 'LD' || p.position === 'RD' ? 'D' : 'F');
 
 /**
@@ -92,9 +99,13 @@ export function updateRelations(world: World, games: { fixture: Fixture; result:
       const dressed = new Set([...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies]);
       const stats = new Map(result.playerStats.filter((s) => s.team === side).map((s) => [s.playerId, s]));
       const young = (p: Player) => ageOn(p.birthDate, world.date) <= REL.YOUNG_UNTIL;
-      // gemeinsame Eiszeit in derselben Einheit, gemeinsamer Sieg
+      // gemeinsame Eiszeit in derselben Einheit, gemeinsamer Sieg; nach Niederlage Reibung je nach Charakter (K-1)
+      const lost = result.score[side] < result.score[1 - side];
+      const lossW = lost ? REL.LOSS * (losingStreak(world, clubId) >= REL.LOSS_STREAK ? REL.LOSS_STREAK_X : 1) : 0;
+      const touchy = new Map(lost ? roster.map((p) => [p.id, touchiness(p.psyche)] as const) : []);
       for (const unit of units) for (let i = 0; i < unit.length; i++) for (let j = i + 1; j < unit.length; j++) {
-        add(unit[i], unit[j], REL.SHARED + (won ? REL.WIN : 0));
+        const friction = lost ? lossW * (1 + (touchy.get(unit[i]) ?? 0) + (touchy.get(unit[j]) ?? 0)) : 0;
+        add(unit[i], unit[j], REL.SHARED + (won ? REL.WIN : 0) - friction);
         together.add(pairKey(unit[i], unit[j]));
       }
       for (const p of roster) {

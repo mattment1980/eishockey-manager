@@ -29,6 +29,13 @@ export const REL = {
   COUNTRYMEN: 8, SAME_AGE: 4, AGE_GAP: 2, SAME_YOUTH: 6,
   /** je Spiel: zusammen in einer Reihe bzw. einem Verteidigerpaar (0–2), zusätzlich bei Sieg (0–1) */
   SHARED: 0.6, WIN: 0.2,
+  /**
+   * K-1 Reibung nach Niederlage (Matthias 14.12.2026): je Paar einer Einheit, die verloren hat, − LOSS × (1 + Reizbarkeit beider).
+   * Reizbarkeit je Person = Σ |Gewicht| × Abweichung von der Mitte (negatives Gewicht: nur der Teil unter der Mitte, positives: nur darüber);
+   * ab LOSS_STREAK Niederlagen in Folge × LOSS_STREAK_X. Spannen LOSS 0,2–1 · Gewichte 0–3 · LOSS_STREAK 2–5 · LOSS_STREAK_X 1–2,5
+   */
+  LOSS: 0.4, LOSS_TOUCHY: { composure: -1.5, agreeableness: -1.5, selfControl: -1, ego: 1 } as Partial<Record<PsycheKey, number>>,
+  LOSS_STREAK: 3, LOSS_STREAK_X: 1.5,
   /** je Spiel: Mentor ↔ junger Spieler bis YOUNG_UNTIL (0–1); Seele der Mannschaft ↔ jeder im Kader (0–0,5) */
   MENTOR: 0.3, YOUNG_UNTIL: 23, SOUL: 0.15,
   /** je Spiel und Intrigant: INTRIG_PAIRS zufällige Paare anderer im Kader verlieren INTRIG (0–4); seine Mitspieler auf dem Eis verlieren INTRIG_COACH zum Cheftrainer (0–1) */

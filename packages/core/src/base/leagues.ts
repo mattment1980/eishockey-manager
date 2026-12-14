@@ -216,3 +216,27 @@ export const humanLeague = (world: World): League => leagueOfClub(world, humanCl
 /** Gehaltsniveau der Liga eines Vereins (1 = 2. Liga); ohne Verein 1 */
 export const payFactorOf = (world: World, clubId: string | null | undefined): number =>
   clubId ? leagueOfClub(world, clubId).payFactor ?? 1 : 1;
+
+/** Zahl der Niederlagen in Folge bis zum letzten gespielten Spiel */
+export function losingStreak(world: World, clubId: string): number {
+  const games = fixturesOfClub(world, clubId).filter((f) => f.result);
+  let n = 0;
+  for (let i = games.length - 1; i >= 0; i--) {
+    const f = games[i], r = f.result!;
+    const mine = f.home === clubId ? r.score[0] : r.score[1], theirs = f.home === clubId ? r.score[1] : r.score[0];
+    if (mine < theirs) n++; else break;
+  }
+  return n;
+}
+
+/** Siege in Folge bis zum letzten gespielten Spiel */
+export function winStreak(world: World, clubId: string): number {
+  const games = fixturesOfClub(world, clubId).filter((f) => f.result);
+  let n = 0;
+  for (let i = games.length - 1; i >= 0; i--) {
+    const f = games[i], r = f.result!;
+    const mine = f.home === clubId ? r.score[0] : r.score[1], theirs = f.home === clubId ? r.score[1] : r.score[0];
+    if (mine > theirs) n++; else break;
+  }
+  return n;
+}
