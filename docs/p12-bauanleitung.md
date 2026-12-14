@@ -20,7 +20,7 @@ Stand: 13.12.2026 (nach P-22) · für den Chat, der P-12 baut · Konzept: `docs/
 - **Keine Hilfsgrößen.** Abklingen zum Basiswert bzw. zur Mitte ist Ursache und Wirkung, kein Deckel. Wer einen Korridor oder Ausgleich braucht: nicht bauen, Matthias fragen.
 - **Schalter** `P12.ON` in `config/` (Helfer zum Lesen, nach `CLAUDE.md`). Aus = heutiges Verhalten (alte Moralformel, zufällige Traits, fester Event-Takt, alte Loyalität in `offerUtility`). Abbau nach dem Deploy ist Pflicht.
 - **Schema:** neue Felder über `packages/schema`, `SCHEMA_VERSION` erhöhen, keine Migration. Zufall für die neuen Werte aus einem **eigenen Rng-Strom** (abgeleiteter Startwert), damit mit Schalter aus der Fingerabdruck gleich bleibt. Geht das nicht: stoppen und Matthias fragen, bevor eine neue Basis gespeichert wird.
-- **Architektur:** 20 Bereiche, Import nur nach unten, nur über `index.ts`, Architekturtest ohne Ausnahme; Selbsttest aus den Projektanweisungen (Abschnitt C) vor jeder Änderung. Siehe Abschnitt 5 (eine echte Klippe).
+- **Architektur:** 21 Bereiche (seit P-12 b6 mit `team`), Import nur nach unten, nur über `index.ts`, Architekturtest ohne Ausnahme; Selbsttest aus den Projektanweisungen (Abschnitt C) vor jeder Änderung. Siehe Abschnitt 5 (eine echte Klippe).
 - **Gleiche Regeln für KI und Manager.** Die KI sieht nur, was ihr Staff weiß.
 - **Oberfläche:** keine Zahlen oder Prozentwirkungen, nur Worte, Balken, Trend.
 
