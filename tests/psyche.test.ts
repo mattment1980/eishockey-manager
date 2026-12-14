@@ -248,7 +248,19 @@ describe('Grundeigenschaften (P-12)', () => {
     const friendly = { ...w1, relations: { ...w1.relations, [k]: 0 } };
     const hostile = { ...w1, relations: { ...w1.relations, [k]: -300 } };
     const base = relationOf(friendly, calm, mate, last);
-    if (base > CONFIG.REL.DISLIKE && base < CONFIG.REL.FRIEND) expect(bondTarget(friendly, calm, last) - bondTarget(hostile, calm, last)).toBeCloseTo(CONFIG.BOND.ENEMY, 5);
+    if (base > CONFIG.REL.DISLIKE && base < CONFIG.REL.FRIEND) expect(bondTarget(friendly, calm, last) - bondTarget(hostile, calm, last)).toBeGreaterThanOrEqual(CONFIG.BOND.ENEMY - 1e-9); // dazu ggf. Unruhe (K-2b)
+  });
+
+  it('Unruhe kostet Bindung (K-2b): nur negative Ruhe, Vereinsmenschen schwächer, Karrieristen stärker', () => {
+    const w = aiSeason();
+    const clubs = w.clubs.filter((c) => c.matchplan).map((c) => ({ id: c.id, calm: calmOf(w, c.id) })).sort((a, b) => a.calm - b.calm);
+    const trait = (id: 'vereinsmensch' | 'karrierist') => [{ id, strength: 80 }] as never;
+    for (const { id, calm } of [clubs[0], clubs.at(-1)!]) {
+      const p0 = { ...w.players.find((p) => p.contract?.clubId === id && p.bond)!, traits: [] };
+      const plain = bondTarget(w, p0, id), loyal = bondTarget(w, { ...p0, traits: trait('vereinsmensch') }, id), career = bondTarget(w, { ...p0, traits: trait('karrierist') }, id);
+      if (calm < 0 && plain > 0 && plain < 100) { expect(loyal).toBeGreaterThan(plain); expect(career).toBeLessThanOrEqual(plain); }
+      if (calm >= 0) { expect(loyal).toBeCloseTo(plain, 9); expect(career).toBeCloseTo(plain, 9); }
+    }
   });
 
   it('Kabinenstimmung (b1): leicht positiv, eine tiefe Feindschaft drückt mehr als ihr Anteil, Warnung nur wenn der Trainer sie sieht', () => {

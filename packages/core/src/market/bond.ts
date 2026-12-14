@@ -1,16 +1,16 @@
 /**
  * P-12 a8 Bindung an den Verein (R15): langsamer Wert je Spieler zum aktuellen Verein, ein Gedächtnis statt Momentwert der Moral.
- * Ziel aus Heimat (Ausbildungsverein), Zugehörigkeit, Freunden und Feinden im Kader, Beziehung zum Cheftrainer, Ehrgeiz gegen sportliche Lage,
+ * Ziel aus Heimat (Ausbildungsverein), Zugehörigkeit, Freunden und Feinden im Kader, Beziehung zum Cheftrainer, Ehrgeiz gegen sportliche Lage, Unruhe,
  * gebrochenen Versprechen, Fanliebling.
  * Wechselt der Verein, beginnen Bindung und Zugehörigkeit neu (und der Status Fanliebling geht verloren). Wirkung im Markt mit b6.
  */
-import type { Competition, Fixture, Player, World } from '@ehm/schema';
+import type { Competition, Fixture, Player, TraitId, World } from '@ehm/schema';
 import { REL } from '../config/relations.ts';
 import { BOND } from '../config/market.ts';
 import { PLAN } from '../config/economy.ts';
 import { ageOn, clamp, clubOf, compOf, daysBetween, hash01, p12On, playClubId, squadOf, staffOfClub, type MatchResult } from '../base/index.ts';
 import { regularTableOf } from '../competition/index.ts';
-import { relationOf } from '../team/index.ts';
+import { calmOf, hasTrait, relationOf, touchiness } from '../team/index.ts';
 
 const hi = (x: number) => Math.max(0, (x - 100) / 100);
 
@@ -49,6 +49,11 @@ export function bondTarget(world: World, p: Player, clubId: string): number {
   v += Math.min(BOND.FRIENDS_MAX, friends * BOND.FRIEND);
   v -= Math.min(BOND.ENEMIES_MAX, enemies * BOND.ENEMY);
   v -= Math.min(BOND.AMBITION_MAX, placesBehindGoal(world, clubId) * BOND.AMBITION * hi(p.psyche.ambition));
+  const calm = calmOf(world, clubId);
+  if (calm < 0) {
+    const trait = (Object.entries(BOND.CALM_TRAITS) as [TraitId, number][]).find(([t]) => hasTrait(p, t))?.[1] ?? 1;
+    v += calm * BOND.CALM * (1 + touchiness(p.psyche)) * trait;
+  }
   const head = staffOfClub(world, clubId).find((s) => s.role === 'headCoach');
   if (head) v += relationOf(world, p, head, clubId) * BOND.COACH;
   v -= (p.contract?.promises.filter((x) => x.status === 'broken').length ?? 0) * BOND.BROKEN;

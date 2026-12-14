@@ -4,7 +4,7 @@
  * Prüfen nach Änderung: pnpm check:params market (zusätzlich: pnpm sim seasons 10 und pnpm simlab --welten 3 --saisons 4 --spiele wuerfel).
  * Reine Parameteränderung → eine Zeile im CHANGELOG.md (alter → neuer Wert, Anlass, Kennzahl).
  */
-import type { Perks, StaffRole } from '@ehm/schema';
+import type { Perks, StaffRole, TraitId } from '@ehm/schema';
 
 /** Sollkader der KI-Vereine je Positionsgruppe: 25 wie in der Startwelt (30.11.2026, vorher 13/8/2 = 23 – Kader schrumpften auf ≈ 24) */
 export const TARGET = { F: 14, D: 9, G: 2 } as const;
@@ -310,6 +310,11 @@ export const BOND = {
    * (0 … 1, Mitte 100 = kein Abzug), höchstens AMBITION_MAX; erst ab AMBITION_FROM Hauptrundenspielen des Vereins. Spannen 2–15 / 10–30 / 5–15
    */
   AMBITION: 10, AMBITION_MAX: 20, AMBITION_FROM: 10,
+  /**
+   * K-2b Unruhe kostet Bindung (Matthias 14.12.2026): nur negative Ruhe des Vereins, Ziel + Ruhe × CALM × (1 + Reizbarkeit) × Zug
+   * (CALM_TRAITS; ohne Zug 1). Ruhe −40 bei Durchschnitt (Reizbarkeit ≈ 0,3) ≈ −21. Spannen CALM 0,1–0,8 · Züge 0,3–2
+   */
+  CALM: 0.4, CALM_TRAITS: { vereinsmensch: 0.5, karrierist: 1.3 } as Partial<Record<TraitId, number>>,
   /** je gebrochenem Versprechen im laufenden Vertrag */
   BROKEN: 8,
   /** Fanliebling */

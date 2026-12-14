@@ -63,8 +63,8 @@ export function relationLabel(v: number): string {
   return v >= REL.CLOSE ? 'enge Freundschaft' : v >= REL.FRIEND ? 'versteht sich gut' : v > REL.DISLIKE ? 'kollegial' : v > REL.ENEMY ? 'Abneigung' : 'Feindschaft';
 }
 
-/** K-1 Reizbarkeit einer Person nach Niederlagen (wenig Gelassenheit, Verträglichkeit, Selbstbeherrschung; viel Ego) */
-function touchiness(p: Psyche): number {
+/** K-1 Reizbarkeit einer Person nach Niederlagen und in Unruhe (wenig Gelassenheit, Verträglichkeit, Selbstbeherrschung; viel Ego) */
+export function touchiness(p: Psyche): number {
   let v = 0;
   for (const [k, w] of Object.entries(REL.LOSS_TOUCHY) as [PsycheKey, number][]) v += Math.abs(w) * (w < 0 ? lo(p[k]) : hi(p[k]));
   return v;
