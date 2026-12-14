@@ -1,7 +1,7 @@
 /** P-12 Charakter: Grundeigenschaften (Schema a2, Erzeugung a3) */
 import { describe, expect, it } from 'vitest';
 import { PSYCHE_KEYS } from '@ehm/schema';
-import { CONFIG, archiveSeason, HOOKS, COMMANDS, cabinPairs, applyEffects, psychFit, planAiTermine, psychAdvice, mondayOf, teamFundLeft, staffSalary, aiCoachChanges, coachSkill, compOf, aiReleaseTroublemakers, troublemakers, pairKey, calmTrend, eventCtx, isHuman, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore } from '@ehm/core';
+import { CONFIG, archiveSeason, HOOKS, COMMANDS, cabinPairs, applyEffects, psychFit, planAiTermine, psychAdvice, mondayOf, teamFundLeft, staffSalary, aiCoachChanges, coachSkill, compOf, aiReleaseTroublemakers, troublemakers, pairKey, calmTrend, eventCtx, isHuman, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore, regularTable } from '@ehm/core';
 import type { TeamInput } from '@ehm/core';
 import { LAB } from '@ehm/data';
 import { aiSeason, startWorld } from './fixtures.ts';
@@ -205,6 +205,23 @@ describe('Grundeigenschaften (P-12)', () => {
     for (let d = 0; d < 10; d++) w = playDay(w).world;
     const pa = w.players.find((p) => p.id === a)!;
     expect(pa.bestFriend).toBe(b);
+  });
+
+  it('Bindung sinkt (K-2): Feinde im Kader, Ehrgeiz gegen sportliche Lage', () => {
+    const w = aiSeason();
+    const last = regularTable(w, w.clubs.find((c) => c.matchplan)!.leagueId).at(-1)!.clubId;
+    const p0 = w.players.find((p) => p.bond?.clubId === last && p.contract)!;
+    const w1 = { ...w, clubs: w.clubs.map((c) => (c.id === last ? { ...c, seasonGoal: 'title' as const } : c)) };
+    const calm = { ...p0, psyche: { ...p0.psyche, ambition: 100 } }, hungry = { ...p0, psyche: { ...p0.psyche, ambition: 180 } };
+    expect(bondTarget(w1, hungry, last)).toBeLessThan(bondTarget(w1, calm, last) - 5);
+    expect(bondTarget(w, calm, last)).toBe(bondTarget(w1, calm, last)); // ohne Ehrgeiz kein Abzug
+    // ein Feind mehr im Kader senkt das Ziel um BOND.ENEMY
+    const mate = w1.players.find((p) => p.id !== p0.id && p.contract?.clubId === last)!;
+    const k = pairKey(p0.id, mate.id);
+    const friendly = { ...w1, relations: { ...w1.relations, [k]: 0 } };
+    const hostile = { ...w1, relations: { ...w1.relations, [k]: -300 } };
+    const base = relationOf(friendly, calm, mate, last);
+    if (base > CONFIG.REL.DISLIKE && base < CONFIG.REL.FRIEND) expect(bondTarget(friendly, calm, last) - bondTarget(hostile, calm, last)).toBeCloseTo(CONFIG.BOND.ENEMY, 5);
   });
 
   it('Kabinenstimmung (b1): leicht positiv, eine tiefe Feindschaft drückt mehr als ihr Anteil, Warnung nur wenn der Trainer sie sieht', () => {

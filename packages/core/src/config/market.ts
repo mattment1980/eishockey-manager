@@ -303,6 +303,13 @@ export const BOND = {
   TENURE_PER_YEAR: 4, TENURE_MAX: 20,
   /** je Freund im Kader (Beziehung ≥ REL.FRIEND), höchstens FRIENDS_MAX; Beziehung zum Cheftrainer × COACH */
   FRIEND: 3, FRIENDS_MAX: 12, COACH: 0.1,
+  /** K-2 (Matthias 14.12.2026): je Feind im Kader (Beziehung ≤ REL.DISLIKE), höchstens ENEMIES_MAX – Gegenstück zu FRIEND. Spannen 1–6 / 6–20 */
+  ENEMY: 3, ENEMIES_MAX: 12,
+  /**
+   * K-2 Ehrgeiz gegen sportliche Lage: je Platz hinter dem Zielplatz des Saisonziels (`PLAN.GOAL_PLACE`) − AMBITION × Ehrgeiz über der Mitte
+   * (0 … 1, Mitte 100 = kein Abzug), höchstens AMBITION_MAX; erst ab AMBITION_FROM Hauptrundenspielen des Vereins. Spannen 2–8 / 10–30 / 5–15
+   */
+  AMBITION: 4, AMBITION_MAX: 20, AMBITION_FROM: 10,
   /** je gebrochenem Versprechen im laufenden Vertrag */
   BROKEN: 8,
   /** Fanliebling */
