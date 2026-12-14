@@ -323,7 +323,7 @@ function bondLoyalty(p: Player, clubId: string): number {
 }
 
 /** P-12 b6: wie stark die Ruhe im Verein den Spieler kümmert (Charakter und Züge, `CALM_OFFER`) */
-function calmWeight(p: Player): number {
+export function calmWeight(p: Player): number {
   const ps = p.psyche;
   const t = CALM_OFFER.TRAITS;
   const base = clamp(1 + (100 - ps.composure) / 100 - Math.max(0, ps.ego - 100) / CALM_OFFER.EGO_DIV, CALM_OFFER.MIN, CALM_OFFER.MAX);

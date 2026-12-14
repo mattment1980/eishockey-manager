@@ -86,6 +86,7 @@ export {
   salaryMarketMonth, salaryOn, segKey, segmentOf, sign, slotAlternative, slotValue, strengthPayFactor, strengthRanking,
   submitOffer, successBonusValue, successChance, youngNeed,
 } from './market/index.ts';
+export { offerReasons, playerPriorities } from './market/index.ts';
 export {
   BONUS_LABEL, CITY_CLASS_TEXT, FAN_SEGMENTS, FAN_SEGMENT_LABEL, FAN_SEGMENT_TEXT, SLOT, SLOT_ORDER, TYPE, activeDeals,
   creditSponsorTermin, dealOf, ensureSponsors, fanLoyalty, fansOf, locationFactor, loyaltyAfterSeason, loyaltyLabel,

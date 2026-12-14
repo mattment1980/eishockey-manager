@@ -259,6 +259,17 @@ export const CALM_OFFER = {
  * × SOCIAL ab Geselligkeit SOCIAL_FROM, Söldner × SOELDNER. Bleiben beim Freund steckt schon in der Bindung. */
 export const BEST_FRIEND_OFFER = { VALUE: 0.12, SOCIAL: 1.5, SOCIAL_FROM: 140, SOELDNER: 0.3 };
 
+/**
+ * P-12 b6 Auskunft im Verhandlungsfenster (R25): Zahl der genannten Prioritäten bzw. Gründe je Charakterstufe (1 = unbekannt … 5, `characterStage`; Index = Stufe);
+ * ein Grund wird ab MENTION Nutzen genannt (0,01–0,1). Prioritäten ab PRIO_FROM des Grundgewichts; Familie, bester Freund mit festem Gewicht.
+ */
+export const OFFER_TALK = {
+  PRIO_COUNT: [0, 0, 1, 2, 2, 3],
+  REASON_COUNT: [0, 0, 1, 1, 2, 2],
+  MENTION: 0.03,
+  PRIO_FROM: 1.1, FAMILY: 1.3, FRIEND: 1.3,
+};
+
 export const MARKET_TRAITS = {
   /** Karrierist: Angebot eines größeren Vereins + STEP_UP je Liga höher und + SPORT × Vorsprung der sportlichen Stärke; Treue zum eigenen Verein × LOYALTY (0–1) */
   karrierist: { STEP_UP: 0.25, SPORT: 0.15, LOYALTY: 0.5 },

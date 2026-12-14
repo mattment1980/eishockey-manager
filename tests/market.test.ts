@@ -3,7 +3,7 @@ import { comp } from './helpers.ts';
 import { describe, it, expect } from 'vitest';
 
 import { generateWorld, seasonTransition } from '@ehm/data';
-import { submitOffer, expectedSalary, expectedRole, availability, playDay as playOne, marketSalary, marketPrice, salaryMarketMonth, nextPrices, priceAt, segKey, segmentOf, BANDS, FAMILIES, SALARY_MARKET, recordDeal, recordOffer, standardTerms, offerUtility, calmOf, CONFIG, ageOn, releaseFee, releasePlayer, monthsLeft, contractCost, AI_MONEY } from '@ehm/core';
+import { submitOffer, expectedSalary, expectedRole, availability, playDay as playOne, marketSalary, marketPrice, salaryMarketMonth, nextPrices, priceAt, segKey, segmentOf, BANDS, FAMILIES, SALARY_MARKET, recordDeal, recordOffer, standardTerms, offerUtility, calmOf, CONFIG, playerPriorities, offerReasons, ageOn, releaseFee, releasePlayer, monthsLeft, contractCost, AI_MONEY } from '@ehm/core';
 import { NO_PERKS } from '@ehm/schema';
 import { aiSeason, humanSeason, human60, startWorld } from './fixtures.ts';
 
@@ -235,6 +235,22 @@ describe('P-12 b6 Unruhe im Angebot', () => {
     const withFriend = { ...base, bestFriend: mate.id };
     expect(u(withFriend) - u(base)).toBeCloseTo(0.12, 5);
     expect(u({ ...withFriend, bestFriend: free.id })).toBeCloseTo(u(base), 10);
+  });
+
+  it('Auskunft im Verhandlungsfenster (b6, R25): ohne Kenntnis nichts, sonst Worte aus den Teilen des Nutzens', () => {
+    if (!CONFIG.P12.ON) return;
+    const w = startWorld(2026, { singleLeague: true });
+    const club = w.clubs[0];
+    const p = w.players.find((x) => x.contract && x.contract.clubId !== club.id)!;
+    const known = { ...w, scouting: { ...w.scouting, [club.id]: { ...(w.scouting[club.id] ?? { knowledge: {} }), knowledge: { ...(w.scouting[club.id]?.knowledge ?? {}), [p.id]: 400 } } } };
+    const unknown = { ...w, scouting: { ...w.scouting, [club.id]: { ...(w.scouting[club.id] ?? { knowledge: {} }), knowledge: { ...(w.scouting[club.id]?.knowledge ?? {}), [p.id]: 0 } } } };
+    expect(playerPriorities(unknown, club.id, p)).toEqual([]);
+    expect(playerPriorities(known, club.id, p).length).toBeGreaterThan(0);
+    const cheap = { ...standardTerms(w, p, club, 1), salary: Math.round(marketSalary(w, p) * 0.5) };
+    const r = offerReasons(known, club.id, p, cheap, w.season + 1);
+    expect(r.dislikes).toContain('das Gehalt ist ihm zu niedrig');
+    expect(r.dislikes.join(' ')).not.toMatch(/\d/);
+    expect(offerReasons(unknown, club.id, p, cheap, w.season + 1)).toEqual({ likes: [], dislikes: [] });
   });
 });
 
