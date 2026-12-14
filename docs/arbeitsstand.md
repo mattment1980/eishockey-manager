@@ -8,5 +8,5 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
-| Claude-Chat P-12 | Spiellogik | P-12 | Kalibrierung fertig, O-55 erledigt; offen O-54 (Lager), dann Test im Spiel und Deploy | `p12-ruhe-im-verein` | 14.12.2026 21:45 |
+| Claude-Chat P-12 | Spiellogik | P-12 | Kalibrierung fertig (O-54 Lager neu, O-55 erledigt); wartet auf Test im Spiel durch Matthias, dann Deploy | `p12-ruhe-im-verein` | 14.12.2026 21:45 |
 | Claude-Chat T-12 (Prüf-Chat) | Test | T-12 | Engine-Vollprüfung: Phase 1–4 fertig, Paket aus B1–B24 schnüren; Phase 5–8 nach Merge P-12 | `engine-vollpruefung` (nur Labor) | 14.12.2026 06:50 |
