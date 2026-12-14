@@ -1,0 +1,7771 @@
+[
+{
+"key": "C.AUTO_PULL_GA_EARLY",
+"n": 10,
+"klass": [
+"schwach"
+],
+"fein_p1": [
+-0.1
+],
+"grob_p1": [
+-0.2
+],
+"grob_heim": [
+0.2
+],
+"grob_goals": [
+-0.0
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.62873737007058,
+"p1d2": 67.70277723500968,
+"gx2": -0.05,
+"max_p1": [
+-3.8347236515323573,
+"÷100"
+],
+"max_heim": [
+3.9351160636372597,
+"÷5"
+],
+"max_goals": [
+0.316,
+"÷5"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"big",
+"goals",
+"shots"
+]
+},
+{
+"key": "C.AUTO_PULL_EARLY_UNTIL",
+"n": 13,
+"klass": [
+"tot"
+],
+"fein_p1": [
+0.0,
+0.0
+],
+"grob_p1": [
+0.1,
+0.0
+],
+"grob_heim": [
+0.0,
+0.4
+],
+"grob_goals": [
+0.0,
+0.01
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.17778335439061,
+"p1d2": 69.62873737007058,
+"gx2": 0.024,
+"max_p1": [
+0.4532498857172982,
+"÷2"
+],
+"max_heim": [
+0.532848636606154,
+"÷5"
+],
+"max_goals": [
+-0.038,
+"÷2"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": []
+},
+{
+"key": "C.AUTO_PULL_GA_LATE",
+"n": 11,
+"klass": [
+"schwach"
+],
+"fein_p1": [
+0.0,
+-0.1
+],
+"grob_p1": [
+-0.1
+],
+"grob_heim": [
+-0.0
+],
+"grob_goals": [
+-0.0
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.17548748435328,
+"p1d2": 67.74871281874803,
+"gx2": -0.013,
+"max_p1": [
+-1.5948729214820645,
+"÷100"
+],
+"max_heim": [
+2.0704461489316444,
+"÷100"
+],
+"max_goals": [
+0.054,
+"÷5"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"big",
+"one"
+]
+},
+{
+"key": "C.AUTO_PULL_LATE_UNTIL",
+"n": 14,
+"klass": [
+"tot"
+],
+"fein_p1": [
+-0.1,
+-0.0
+],
+"grob_p1": [
+-0.1,
+-0.1
+],
+"grob_heim": [
+-0.0,
+0.1
+],
+"grob_goals": [
+-0.0,
+0.0
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.17409516712459,
+"p1d2": 69.17548748435328,
+"gx2": 0.005,
+"max_p1": [
+-0.09260328278435281,
+"×1,25"
+],
+"max_heim": [
+0.06964686031631118,
+"×1,25"
+],
+"max_goals": [
+-0.013,
+"÷2"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": []
+},
+{
+"key": "C.HOME",
+"n": 16,
+"klass": [
+"tot"
+],
+"fein_p1": [
+0.0,
+0.0
+],
+"grob_p1": [
+0.0,
+0.0
+],
+"grob_heim": [
+0.0,
+0.0
+],
+"grob_goals": [
+0,
+0
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.17548748435327,
+"p1d2": 69.17548748435327,
+"gx2": 0,
+"max_p1": [
+0.0,
+"×0,9"
+],
+"max_heim": [
+0.0,
+"×0,9"
+],
+"max_goals": [
+0,
+"×0,9"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": []
+},
+{
+"key": "K08.K",
+"n": 18,
+"klass": [
+"normal"
+],
+"fein_p1": [
+-1.3,
+-1.2
+],
+"grob_p1": [
+-1.2,
+0.1
+],
+"grob_heim": [
+2.0,
+-0.7
+],
+"grob_goals": [
+-0.04,
+0.03
+],
+"absurd": {
+"Eiszeit Feldspieler außerhalb 3 × 60 min bis 6 × Spieldauer (Seite 0)": 11,
+"Eiszeit Feldspieler außerhalb 3 × 60 min bis 6 × Spieldauer (Seite 1)": 6
+},
+"tool": false,
+"p1x2": 70.61346950880092,
+"p1d2": 67.88369461121694,
+"gx2": 0.276,
+"max_p1": [
+19.427659355286877,
+"Rand 1"
+],
+"max_heim": [
+4.472550658205051,
+"÷5"
+],
+"max_goals": [
+21.592,
+"×100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"one",
+"shots"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"p1",
+"p2",
+"pim",
+"shots"
+]
+},
+{
+"key": "K08.T_BIG",
+"n": 16,
+"klass": [
+"heikel",
+"Hebel",
+"gedeckelt"
+],
+"fein_p1": [
+0.1,
+-1.2
+],
+"grob_p1": [
+0.3,
+-0.2
+],
+"grob_heim": [
+1.1,
+-0.2
+],
+"grob_goals": [
+0.61,
+-0.42
+],
+"absurd": {},
+"tool": false,
+"p1x2": 66.61981703152696,
+"p1d2": 66.8662436841515,
+"gx2": -1.015,
+"max_p1": [
+-2.5556704528263054,
+"×2"
+],
+"max_heim": [
+4.88478429821901,
+"0"
+],
+"max_goals": [
+5.777,
+"−Wert"
+],
+"kipp": null,
+"cap": "p1 bleibt ab ×10 stehen; ",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"shots"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"shots"
+]
+},
+{
+"key": "K08.T_LOSE",
+"n": 16,
+"klass": [
+"normal",
+"gedeckelt"
+],
+"fein_p1": [
+-1.0,
+-0.5
+],
+"grob_p1": [
+-2.0,
+-0.4
+],
+"grob_heim": [
+0.4,
+0.8
+],
+"grob_goals": [
+-0.07,
+-0.02
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.26357908369597,
+"p1d2": 66.51673648423959,
+"gx2": 0.247,
+"max_p1": [
+-3.6469545063397106,
+"÷10"
+],
+"max_heim": [
+2.358030322170734,
+"×2"
+],
+"max_goals": [
+0.312,
+"0"
+],
+"kipp": null,
+"cap": "goals bleibt ab ×10 stehen; ",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"one",
+"pim"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"pim",
+"shots"
+]
+},
+{
+"key": "K08.T_CLEAR",
+"n": 16,
+"klass": [
+"heikel",
+"Hebel"
+],
+"fein_p1": [
+-0.1,
+-0.2
+],
+"grob_p1": [
+-0.7,
+-0.9
+],
+"grob_heim": [
+0.5,
+-0.2
+],
+"grob_goals": [
+1.83,
+-1.0
+],
+"absurd": {},
+"tool": false,
+"p1x2": 68.55023677994076,
+"p1d2": 70.20258947835833,
+"gx2": -1.468,
+"max_p1": [
+5.134466002565389,
+"÷100"
+],
+"max_heim": [
+2.1853317738675457,
+"×2"
+],
+"max_goals": [
+8.344,
+"−Wert"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"pim",
+"shots"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"p2",
+"pim",
+"shots"
+]
+},
+{
+"key": "K08.BIG_MULT",
+"n": 14,
+"klass": [
+"heikel",
+"Hebel",
+"gedeckelt"
+],
+"fein_p1": [
+-0.4,
+0.1
+],
+"grob_p1": [
+-0.6,
+0.3
+],
+"grob_heim": [
+-0.6,
+0.1
+],
+"grob_goals": [
+-0.64,
+0.62
+],
+"absurd": {},
+"tool": false,
+"p1x2": 68.88486513391355,
+"p1d2": 68.430175563511,
+"gx2": 2.943,
+"max_p1": [
+-8.10018087167137,
+"×100"
+],
+"max_heim": [
+6.936125037826265,
+"×10"
+],
+"max_goals": [
+18.933,
+"×100"
+],
+"kipp": null,
+"cap": "p1 bleibt ab ×10 stehen; ",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"ge10",
+"goals",
+"shots"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"p1",
+"p2",
+"pim",
+"shots"
+]
+},
+{
+"key": "K08.LOSE_PTS",
+"n": 9,
+"klass": [
+"Hebel"
+],
+"fein_p1": [],
+"grob_p1": [
+0.1,
+-1.6
+],
+"grob_heim": [
+-0.4,
+-0.4
+],
+"grob_goals": [
+0.24,
+-0.15
+],
+"absurd": {},
+"tool": false,
+"p1x2": 68.15183979864669,
+"p1d2": null,
+"gx2": -0.156,
+"max_p1": [
+-2.0990206429975444,
+"÷10"
+],
+"max_heim": [
+2.542767187139063,
+"×10"
+],
+"max_goals": [
+3.332,
+"−Wert"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"ge10",
+"goals",
+"one",
+"shots"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"pim",
+"shots"
+]
+},
+{
+"key": "K08.MAX_DEF_WINS",
+"n": 9,
+"klass": [
+"Hebel"
+],
+"fein_p1": [],
+"grob_p1": [
+-0.5,
+-1.4
+],
+"grob_heim": [
+0.2,
+0.1
+],
+"grob_goals": [
+-0.43,
+0.15
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.60128223737037,
+"p1d2": null,
+"gx2": 0.398,
+"max_p1": [
+-1.4426987914870892,
+"÷5"
+],
+"max_heim": [
+1.8673597577231504,
+"×2"
+],
+"max_goals": [
+-1.227,
+"÷5"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"pim",
+"shots"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"pim",
+"shots"
+]
+},
+{
+"key": "K08.MAX_SCENES",
+"n": 13,
+"klass": [
+"schwach"
+],
+"fein_p1": [
+0.0,
+0.0
+],
+"grob_p1": [
+0.0,
+0.0
+],
+"grob_heim": [
+0.0,
+0.0
+],
+"grob_goals": [
+-0.0,
+0
+],
+"absurd": {
+"Eiszeit Feldspieler außerhalb 3 × 60 min bis 6 × Spieldauer (Seite 0)": 11,
+"Eiszeit Feldspieler außerhalb 3 × 60 min bis 6 × Spieldauer (Seite 1)": 4
+},
+"tool": false,
+"p1x2": 69.17548748435327,
+"p1d2": 68.4581188338355,
+"gx2": 0,
+"max_p1": [
+-13.045393633672028,
+"÷100"
+],
+"max_heim": [
+-8.060977791773055,
+"−Wert"
+],
+"max_goals": [
+-5.529,
+"÷100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"p1",
+"p2",
+"pim",
+"shots"
+]
+},
+{
+"key": "K08.MISM_RATE",
+"n": 16,
+"klass": [
+"heikel",
+"normal",
+"gedeckelt"
+],
+"fein_p1": [
+-0.6,
+0.5
+],
+"grob_p1": [
+-1.2,
+-1.4
+],
+"grob_heim": [
+0.0,
+0.2
+],
+"grob_goals": [
+-0.14,
+0.07
+],
+"absurd": {},
+"tool": false,
+"p1x2": 68.96636831688843,
+"p1d2": 69.68856353083615,
+"gx2": 0.504,
+"max_p1": [
+-3.481050774089624,
+"×100"
+],
+"max_heim": [
+2.620362350053149,
+"÷5"
+],
+"max_goals": [
+1.191,
+"×10"
+],
+"kipp": null,
+"cap": "goals bleibt ab ×10 stehen; p1 bleibt ab ×10 stehen; ",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"shots"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"ot",
+"shots"
+]
+},
+{
+"key": "K08.MISM_CAP",
+"n": 16,
+"klass": [
+"schwach"
+],
+"fein_p1": [
+0.0,
+0.0
+],
+"grob_p1": [
+0.0,
+0.0
+],
+"grob_heim": [
+0.0,
+0.0
+],
+"grob_goals": [
+0,
+0
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.17548748435328,
+"p1d2": 69.69536352533842,
+"gx2": 0,
+"max_p1": [
+-3.2787557660934965,
+"0"
+],
+"max_heim": [
+2.974743559196753,
+"÷10"
+],
+"max_goals": [
+-0.364,
+"÷100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"shots"
+]
+},
+{
+"key": "K08.MISM_PTS",
+"n": 9,
+"klass": [
+"normal"
+],
+"fein_p1": [],
+"grob_p1": [
+-0.4,
+-0.3
+],
+"grob_heim": [
+0.2,
+0.7
+],
+"grob_goals": [
+-0.19,
+0.15
+],
+"absurd": {},
+"tool": false,
+"p1x2": 68.93018428247112,
+"p1d2": null,
+"gx2": 0.506,
+"max_p1": [
+-2.781928350738326,
+"×100"
+],
+"max_heim": [
+3.6009895453578267,
+"÷10"
+],
+"max_goals": [
+3.679,
+"×100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"ge10",
+"goals",
+"one",
+"shots"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"shots"
+]
+},
+{
+"key": "K08.ROLE_TOP",
+"n": 16,
+"klass": [
+"heikel",
+"normal"
+],
+"fein_p1": [
+0.1,
+-1.3
+],
+"grob_p1": [
+-0.4,
+-0.3
+],
+"grob_heim": [
+0.8,
+0.9
+],
+"grob_goals": [
+-0.06,
+0.01
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.30129678008059,
+"p1d2": 66.30517923175677,
+"gx2": 0.184,
+"max_p1": [
+-5.133782832906505,
+"0"
+],
+"max_heim": [
+2.8528411851790594,
+"÷2"
+],
+"max_goals": [
+0.184,
+"×2"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"one",
+"ot"
+],
+"sig_e": [
+"p2",
+"shots"
+]
+},
+{
+"key": "K08.MISFIT",
+"n": 16,
+"klass": [
+"normal"
+],
+"fein_p1": [
+0.3,
+-0.2
+],
+"grob_p1": [
+1.0,
+-0.5
+],
+"grob_heim": [
+0.6,
+0.4
+],
+"grob_goals": [
+-0.01,
+-0.1
+],
+"absurd": {},
+"tool": false,
+"p1x2": 68.21364536077193,
+"p1d2": 68.44033720459801,
+"gx2": 0.007,
+"max_p1": [
+-2.135352862095914,
+"÷10"
+],
+"max_heim": [
+5.088257057437147,
+"Mitte zu 1"
+],
+"max_goals": [
+0.212,
+"÷2"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"ge10",
+"one"
+],
+"sig_e": [
+"goals",
+"shots"
+]
+},
+{
+"key": "K08.MISFIT_IQ_REF",
+"n": 14,
+"klass": [
+"normal",
+"gedeckelt"
+],
+"fein_p1": [
+0.1,
+-0.5
+],
+"grob_p1": [
+0.1,
+-0.3
+],
+"grob_heim": [
+0.1,
+0.1
+],
+"grob_goals": [
+-0.01,
+-0.06
+],
+"absurd": {},
+"tool": false,
+"p1x2": 68.99365630950116,
+"p1d2": 69.57936777443328,
+"gx2": 0.081,
+"max_p1": [
+-3.0121421799127575,
+"0"
+],
+"max_heim": [
+4.60502315528948,
+"÷5"
+],
+"max_goals": [
+0.201,
+"÷10"
+],
+"kipp": null,
+"cap": "goals bleibt ab ×10 stehen; ",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"ge10"
+],
+"sig_e": [
+"big",
+"goals",
+"one",
+"shots"
+]
+},
+{
+"key": "K08.MISFIT_IQ_SPAN",
+"n": 14,
+"klass": [
+"schwach"
+],
+"fein_p1": [
+-0.1,
+0.1
+],
+"grob_p1": [
+-0.3,
+0.0
+],
+"grob_heim": [
+0.6,
+-0.1
+],
+"grob_goals": [
+-0.0,
+0.01
+],
+"absurd": {},
+"tool": false,
+"p1x2": 70.29084498341231,
+"p1d2": 69.37041419085647,
+"gx2": 0.074,
+"max_p1": [
+1.1153574990590442,
+"×2"
+],
+"max_heim": [
+2.109395288148413,
+"÷10"
+],
+"max_goals": [
+0.185,
+"0"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"big",
+"ge10"
+]
+},
+{
+"key": "K08.MISFIT_MIN",
+"n": 16,
+"klass": [
+"schwach"
+],
+"fein_p1": [
+0.0,
+0.0
+],
+"grob_p1": [
+0.0,
+0.0
+],
+"grob_heim": [
+0.0,
+0.0
+],
+"grob_goals": [
+0,
+0
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.17548748435328,
+"p1d2": 69.17548748435327,
+"gx2": 0,
+"max_p1": [
+-1.594953999477795,
+"×100"
+],
+"max_heim": [
+1.6218813711104758,
+"×10"
+],
+"max_goals": [
+0.235,
+"×10"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"goals",
+"shots"
+]
+},
+{
+"key": "K08.MISM_SHARE",
+"n": 15,
+"klass": [
+"normal"
+],
+"fein_p1": [
+0.6,
+-0.4
+],
+"grob_p1": [
+0.5,
+-0.4
+],
+"grob_heim": [
+0.1,
+-1.4
+],
+"grob_goals": [
+-0.14,
+0.05
+],
+"absurd": {},
+"tool": false,
+"p1x2": 67.75872057949653,
+"p1d2": 67.99914723761012,
+"gx2": 0.343,
+"max_p1": [
+-3.2787557660934965,
+"0"
+],
+"max_heim": [
+4.486902412700793,
+"÷10"
+],
+"max_goals": [
+-0.346,
+"÷100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"goals",
+"one",
+"shots"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"shots"
+]
+},
+{
+"key": "K08.EDGE",
+"n": 15,
+"klass": [
+"normal"
+],
+"fein_p1": [
+0.1,
+-0.7
+],
+"grob_p1": [
+-0.5,
+-1.1
+],
+"grob_heim": [
+0.1,
+0.1
+],
+"grob_goals": [
+-0.06,
+0.01
+],
+"absurd": {},
+"tool": false,
+"p1x2": 66.87774843226917,
+"p1d2": 68.72532890781204,
+"gx2": 0.178,
+"max_p1": [
+-10.060371330259308,
+"×100"
+],
+"max_heim": [
+2.8930113094598653,
+"×2"
+],
+"max_goals": [
+12.708,
+"×100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"p1",
+"p2",
+"shots"
+]
+},
+{
+"key": "K08.THR",
+"n": 16,
+"klass": [
+"heikel",
+"Hebel",
+"gedeckelt"
+],
+"fein_p1": [
+0.2,
+-1.4
+],
+"grob_p1": [
+1.0,
+-2.2
+],
+"grob_heim": [
+0.3,
+0.4
+],
+"grob_goals": [
+2.22,
+-1.5
+],
+"absurd": {
+"Eiszeit Feldspieler außerhalb 3 × 60 min bis 6 × Spieldauer (Seite 1)": 4,
+"Eiszeit Feldspieler außerhalb 3 × 60 min bis 6 × Spieldauer (Seite 0)": 3
+},
+"tool": false,
+"p1x2": 64.12185638034833,
+"p1d2": 70.32019377815365,
+"gx2": -3.869,
+"max_p1": [
+-11.88142096394779,
+"×100"
+],
+"max_heim": [
+-7.9160850425818765,
+"×100"
+],
+"max_goals": [
+53.605,
+"−Wert"
+],
+"kipp": null,
+"cap": "goals bleibt ab ×10 stehen; p1 bleibt ab ×10 stehen; ",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"p2",
+"pim",
+"shots"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"p1",
+"p2",
+"pim",
+"shots"
+]
+},
+{
+"key": "K08.KEEP",
+"n": 16,
+"klass": [
+"Hebel"
+],
+"fein_p1": [
+-0.6,
+0.5
+],
+"grob_p1": [
+-0.9,
+-0.7
+],
+"grob_heim": [
+0.6,
+1.9
+],
+"grob_goals": [
+-0.22,
+0.17
+],
+"absurd": {},
+"tool": false,
+"p1x2": 66.46683736976131,
+"p1d2": 67.99135240621175,
+"gx2": 0.732,
+"max_p1": [
+-2.7086501145919755,
+"×10"
+],
+"max_heim": [
+3.0442745769127555,
+"×10"
+],
+"max_goals": [
+0.732,
+"×2"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"ge10",
+"goals",
+"one",
+"shots"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"pim",
+"shots"
+]
+},
+{
+"key": "K08.KEEP_PTS",
+"n": 10,
+"klass": [
+"normal"
+],
+"fein_p1": [
+0.1
+],
+"grob_p1": [
+1.1
+],
+"grob_heim": [
+0.9
+],
+"grob_goals": [
+0.07
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.29162887416355,
+"p1d2": 67.3508443818408,
+"gx2": 0.014,
+"max_p1": [
+-1.824643102512482,
+"÷2"
+],
+"max_heim": [
+0.9328565968175866,
+"×0,75"
+],
+"max_goals": [
+0.894,
+"÷100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"shots"
+],
+"sig_e": [
+"ge10",
+"goals",
+"shots"
+]
+},
+{
+"key": "K08.REBOUND",
+"n": 16,
+"klass": [
+"normal"
+],
+"fein_p1": [
+-0.8,
+0.1
+],
+"grob_p1": [
+-0.2,
+-0.2
+],
+"grob_heim": [
+0.3,
+0.2
+],
+"grob_goals": [
+-0.18,
+0.14
+],
+"absurd": {},
+"tool": false,
+"p1x2": 70.57688582674977,
+"p1d2": 67.55150961251168,
+"gx2": 0.896,
+"max_p1": [
+5.089327037730854,
+"×5"
+],
+"max_heim": [
+3.628494736829346,
+"×5"
+],
+"max_goals": [
+5.088,
+"×100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"shots"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"p2",
+"shots"
+]
+},
+{
+"key": "K08.COUNTER_PTS",
+"n": 11,
+"klass": [
+"heikel",
+"Hebel",
+"gedeckelt"
+],
+"fein_p1": [
+-0.2,
+-0.5
+],
+"grob_p1": [
+-0.3
+],
+"grob_heim": [
+0.6
+],
+"grob_goals": [
+0.39
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.39061797866496,
+"p1d2": 68.40574230421025,
+"gx2": 1.72,
+"max_p1": [
+-10.972125574758785,
+"×10"
+],
+"max_heim": [
+3.595339791454265,
+"−Wert"
+],
+"max_goals": [
+9.04,
+"×10"
+],
+"kipp": null,
+"cap": "goals bleibt ab ×10 stehen; p1 bleibt ab ×10 stehen; ",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"ge10",
+"goals",
+"one",
+"shots"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"p1",
+"p2",
+"pim",
+"shots"
+]
+},
+{
+"key": "K08.SHOT_BASE",
+"n": 16,
+"klass": [
+"heikel",
+"Hebel"
+],
+"fein_p1": [
+0.1,
+0.4
+],
+"grob_p1": [
+-1.2,
+0.9
+],
+"grob_heim": [
+0.8,
+1.0
+],
+"grob_goals": [
+-0.88,
+0.85
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.80106344114245,
+"p1d2": 68.3382901996801,
+"gx2": 3.416,
+"max_p1": [
+-5.925619385127604,
+"−Wert"
+],
+"max_heim": [
+6.7062987899321485,
+"×5"
+],
+"max_goals": [
+28.349,
+"×100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"p2",
+"pim",
+"shots"
+]
+},
+{
+"key": "K08.SHOT_DANGER",
+"n": 16,
+"klass": [
+"heikel",
+"Hebel"
+],
+"fein_p1": [
+-0.4,
+-0.1
+],
+"grob_p1": [
+-0.4,
+0.2
+],
+"grob_heim": [
+0.1,
+0.7
+],
+"grob_goals": [
+-0.63,
+0.6
+],
+"absurd": {},
+"tool": false,
+"p1x2": 71.27019822629424,
+"p1d2": 68.63015377576548,
+"gx2": 2.635,
+"max_p1": [
+-8.003437370363763,
+"−Wert"
+],
+"max_heim": [
+7.5371769178981936,
+"×10"
+],
+"max_goals": [
+24.618,
+"×100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"ge10",
+"goals",
+"one"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"p1",
+"p2",
+"pim",
+"shots"
+]
+},
+{
+"key": "K08.K_G",
+"n": 16,
+"klass": [
+"normal"
+],
+"fein_p1": [
+0.5,
+-0.8
+],
+"grob_p1": [
+-2.0,
+1.3
+],
+"grob_heim": [
+-0.4,
+0.2
+],
+"grob_goals": [
+-0.04,
+0.04
+],
+"absurd": {},
+"tool": false,
+"p1x2": 73.44511375158514,
+"p1d2": 62.743312721526536,
+"gx2": 0.249,
+"max_p1": [
+20.077142271087695,
+"×100"
+],
+"max_heim": [
+3.9866975550806885,
+"Mitte zu 1"
+],
+"max_goals": [
+9.786,
+"×100"
+],
+"kipp": "÷5",
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"p2"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"p1",
+"p2",
+"pim",
+"shots"
+]
+},
+{
+"key": "K08.BLOCK",
+"n": 16,
+"klass": [
+"Hebel"
+],
+"fein_p1": [
+-0.9,
+-0.7
+],
+"grob_p1": [
+-0.0,
+-0.6
+],
+"grob_heim": [
+0.8,
+1.5
+],
+"grob_goals": [
+-0.37,
+0.36
+],
+"absurd": {
+"Eiszeit Feldspieler außerhalb 3 × 60 min bis 6 × Spieldauer (Seite 0)": 26,
+"Eiszeit Feldspieler außerhalb 3 × 60 min bis 6 × Spieldauer (Seite 1)": 5
+},
+"tool": false,
+"p1x2": 67.77661308710063,
+"p1d2": 67.18372438914456,
+"gx2": -1.022,
+"max_p1": [
+-7.125041498500785,
+"×100"
+],
+"max_heim": [
+-5.275169308643676,
+"×10"
+],
+"max_goals": [
+-5.529,
+"×100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"ge10",
+"goals",
+"one",
+"shots"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"p1",
+"p2",
+"shots"
+]
+},
+{
+"key": "K08.MISS",
+"n": 16,
+"klass": [
+"heikel",
+"Hebel",
+"gedeckelt"
+],
+"fein_p1": [
+-0.6,
+-0.1
+],
+"grob_p1": [
+-0.6,
+0.6
+],
+"grob_heim": [
+-0.5,
+0.6
+],
+"grob_goals": [
+-1.03,
+1.08
+],
+"absurd": {
+"Eiszeit Feldspieler außerhalb 3 × 60 min bis 6 × Spieldauer (Seite 0)": 1,
+"Eiszeit Feldspieler außerhalb 3 × 60 min bis 6 × Spieldauer (Seite 1)": 2
+},
+"tool": false,
+"p1x2": 66.1004288749508,
+"p1d2": 67.25524757054433,
+"gx2": -3.871,
+"max_p1": [
+-7.025513193444823,
+"×10"
+],
+"max_heim": [
+-10.925756104901865,
+"Rand 1"
+],
+"max_goals": [
+-5.529,
+"×5"
+],
+"kipp": null,
+"cap": "goals bleibt ab ×10 stehen; p1 bleibt ab ×10 stehen; ",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"shots"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"heim",
+"one",
+"ot",
+"p1",
+"p2",
+"shots"
+]
+},
+{
+"key": "K08.SHOOT_EXP3",
+"n": 15,
+"klass": [
+"normal"
+],
+"fein_p1": [
+-0.1,
+-0.1
+],
+"grob_p1": [
+-0.4,
+-0.0
+],
+"grob_heim": [
+-0.0,
+0.6
+],
+"grob_goals": [
+-0.03,
+0.01
+],
+"absurd": {},
+"tool": false,
+"p1x2": 67.96550480302476,
+"p1d2": 69.63847672280298,
+"gx2": 0.171,
+"max_p1": [
+-2.1065821868571106,
+"×5"
+],
+"max_heim": [
+3.161693778721663,
+"×5"
+],
+"max_goals": [
+1.201,
+"×100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"shots"
+]
+},
+{
+"key": "K08.PASSER_SHOOT",
+"n": 16,
+"klass": [
+"schwach"
+],
+"fein_p1": [
+-0.1,
+-0.0
+],
+"grob_p1": [
+-0.0,
+-0.1
+],
+"grob_heim": [
+0.1,
+-0.1
+],
+"grob_goals": [
+-0.01,
+0.0
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.30537304783145,
+"p1d2": 68.98319669908766,
+"gx2": 0.095,
+"max_p1": [
+-1.5124569939398498,
+"×100"
+],
+"max_heim": [
+3.329239906820881,
+"×100"
+],
+"max_goals": [
+0.261,
+"×100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"big",
+"goals"
+]
+},
+{
+"key": "K08.AIM",
+"n": 16,
+"klass": [
+"tot"
+],
+"fein_p1": [
+0.0,
+0.0
+],
+"grob_p1": [
+0.0,
+0.0
+],
+"grob_heim": [
+0.0,
+0.0
+],
+"grob_goals": [
+-0.0,
+-0.0
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.17548748435327,
+"p1d2": 69.17548748435327,
+"gx2": -0.001,
+"max_p1": [
+-0.38847468249012707,
+"−Wert"
+],
+"max_heim": [
+0.14997578267733047,
+"−Wert"
+],
+"max_goals": [
+-0.036,
+"−Wert"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": []
+},
+{
+"key": "K08.LAPSE",
+"n": 16,
+"klass": [
+"schwach"
+],
+"fein_p1": [
+0.1,
+0.0
+],
+"grob_p1": [
+0.1,
+0.0
+],
+"grob_heim": [
+0.0,
+0.1
+],
+"grob_goals": [
+-0.01,
+0.01
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.75023853601463,
+"p1d2": 69.34723865936598,
+"gx2": 0.051,
+"max_p1": [
+-1.0385114259449324,
+"×10"
+],
+"max_heim": [
+0.7056432656924656,
+"Rand 1"
+],
+"max_goals": [
+0.557,
+"×100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"ge10",
+"goals",
+"ot"
+]
+},
+{
+"key": "K08.LAPSE_PTS",
+"n": 13,
+"klass": [
+"schwach"
+],
+"fein_p1": [
+-0.0,
+-0.1
+],
+"grob_p1": [
+0.0,
+-0.1
+],
+"grob_heim": [
+-0.1,
+-0.1
+],
+"grob_goals": [
+-0.01,
+0.01
+],
+"absurd": {},
+"tool": false,
+"p1x2": 68.85938551249201,
+"p1d2": 69.21748808630579,
+"gx2": -0.004,
+"max_p1": [
+-0.7464349065129312,
+"−Wert"
+],
+"max_heim": [
+-1.2238761063693175,
+"×5"
+],
+"max_goals": [
+2,
+"×100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"big",
+"ge10",
+"goals"
+]
+},
+{
+"key": "K08.QUIET",
+"n": 14,
+"klass": [
+"bricht",
+"tot"
+],
+"fein_p1": [
+0.0,
+-0.0
+],
+"grob_p1": [
+-0.0,
+0.0
+],
+"grob_heim": [
+0.1,
+0.0
+],
+"grob_goals": [
+0.0,
+0.0
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.1797859001726,
+"p1d2": 69.40574541525474,
+"gx2": 0.006,
+"max_p1": [
+0.38451362149699264,
+"÷10"
+],
+"max_heim": [
+0.5660869191850111,
+"÷10"
+],
+"max_goals": [
+0.041,
+"÷100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {
+"NaN/Unendlich in Statistik": 1000
+},
+"sig_fg": [],
+"sig_e": []
+},
+{
+"key": "K08.NERVE",
+"n": 8,
+"klass": [
+"schwach"
+],
+"fein_p1": [],
+"grob_p1": [
+-0.0
+],
+"grob_heim": [
+0.0
+],
+"grob_goals": [
+0.0
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.12239740584796,
+"p1d2": 69.17548748435327,
+"gx2": 0.001,
+"max_p1": [
+2.212880821575453,
+"×100"
+],
+"max_heim": [
+2.4322628650536657,
+"×100"
+],
+"max_goals": [
+0.266,
+"×100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"p2"
+]
+},
+{
+"key": "K08.FREEZE",
+"n": 16,
+"klass": [
+"normal",
+"gedeckelt"
+],
+"fein_p1": [
+-1.3,
+-0.8
+],
+"grob_p1": [
+-0.9,
+0.3
+],
+"grob_heim": [
+0.5,
+1.4
+],
+"grob_goals": [
+-0.05,
+-0.0
+],
+"absurd": {},
+"tool": false,
+"p1x2": 67.02164777836136,
+"p1d2": 67.36924450344209,
+"gx2": 0.35,
+"max_p1": [
+-2.4387349484192526,
+"×5"
+],
+"max_heim": [
+2.958550580491057,
+"÷100"
+],
+"max_goals": [
+0.35,
+"×2"
+],
+"kipp": null,
+"cap": "goals bleibt ab ×10 stehen; ",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"ge10",
+"one",
+"ot"
+],
+"sig_e": [
+"big",
+"goals",
+"shots"
+]
+},
+{
+"key": "K08.D_SHOT_Q",
+"n": 16,
+"klass": [
+"Hebel"
+],
+"fein_p1": [
+-0.1,
+-0.2
+],
+"grob_p1": [
+-0.1,
+0.2
+],
+"grob_heim": [
+0.4,
+-0.7
+],
+"grob_goals": [
+-0.25,
+0.24
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.1565036400864,
+"p1d2": 69.15663372185509,
+"gx2": 1.126,
+"max_p1": [
+-1.8030229241523728,
+"×100"
+],
+"max_heim": [
+3.270717283988823,
+"0"
+],
+"max_goals": [
+7.464,
+"×100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"ge10",
+"goals",
+"one"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"pim"
+]
+},
+{
+"key": "K08.RB_DIRECT",
+"n": 1,
+"klass": [
+"schwach"
+],
+"fein_p1": [],
+"grob_p1": [],
+"grob_heim": [],
+"grob_goals": [],
+"absurd": {},
+"tool": false,
+"p1x2": null,
+"p1d2": null,
+"gx2": null,
+"max_p1": [
+-1.5233706555984554,
+"aus"
+],
+"max_heim": [
+1.17591040709749,
+"aus"
+],
+"max_goals": [
+-0.3408,
+"aus"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"shots"
+]
+},
+{
+"key": "K08.RB_OVER",
+"n": 8,
+"klass": [
+"schwach",
+"gedeckelt"
+],
+"fein_p1": [],
+"grob_p1": [
+-0.2
+],
+"grob_heim": [
+0.2
+],
+"grob_goals": [
+0.09
+],
+"absurd": {},
+"tool": false,
+"p1x2": 68.23220600633812,
+"p1d2": 68.25948908784041,
+"gx2": 0.184,
+"max_p1": [
+-1.6359301729956002,
+"−Wert"
+],
+"max_heim": [
+1.1262997146214673,
+"×100"
+],
+"max_goals": [
+1.898,
+"×100"
+],
+"kipp": null,
+"cap": "p1 bleibt ab ×10 stehen; ",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot"
+]
+},
+{
+"key": "K08.RB_XG",
+"n": 14,
+"klass": [
+"normal",
+"gedeckelt"
+],
+"fein_p1": [
+-0.3,
+-0.1
+],
+"grob_p1": [
+-0.5,
+0.0
+],
+"grob_heim": [
+-0.3,
+0.1
+],
+"grob_goals": [
+-0.19,
+0.13
+],
+"absurd": {},
+"tool": false,
+"p1x2": 70.76337849963065,
+"p1d2": 67.8309261129261,
+"gx2": 0.681,
+"max_p1": [
+-3.2927366435496737,
+"−Wert"
+],
+"max_heim": [
+1.47940533042091,
+"−Wert"
+],
+"max_goals": [
+1.899,
+"×100"
+],
+"kipp": null,
+"cap": "goals bleibt ab ×10 stehen; ",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"ge10",
+"goals",
+"one"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"p2"
+]
+},
+{
+"key": "K08.T_REBOUND",
+"n": 14,
+"klass": [
+"normal"
+],
+"fein_p1": [
+0.4,
+-0.8
+],
+"grob_p1": [
+-0.3,
+-0.7
+],
+"grob_heim": [
+1.0,
+0.2
+],
+"grob_goals": [
+-0.04,
+-0.04
+],
+"absurd": {
+"REG, aber nach 60 Minuten unentschieden oder mehr als 3 Drittel": 8
+},
+"tool": false,
+"p1x2": 67.52170618670358,
+"p1d2": 68.36059959436768,
+"gx2": -0.01,
+"max_p1": [
+-2.821967175091558,
+"×100"
+],
+"max_heim": [
+5.673718231658732,
+"×2"
+],
+"max_goals": [
+-1.467,
+"×100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"ge10"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"pim",
+"shots"
+]
+},
+{
+"key": "K08.COUNT_XG",
+"n": 16,
+"klass": [
+"tot"
+],
+"fein_p1": [
+0.0,
+0.0
+],
+"grob_p1": [
+0.0,
+0.0
+],
+"grob_heim": [
+0.0,
+0.0
+],
+"grob_goals": [
+0,
+0
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.17548748435327,
+"p1d2": 69.17548748435328,
+"gx2": 0,
+"max_p1": [
+0.0,
+"×0,9"
+],
+"max_heim": [
+0.0,
+"×0,9"
+],
+"max_goals": [
+0,
+"×0,9"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": []
+},
+{
+"key": "K08.PATZER_XG",
+"n": 16,
+"klass": [
+"tot"
+],
+"fein_p1": [
+0.0,
+0.0
+],
+"grob_p1": [
+0.0,
+0.0
+],
+"grob_heim": [
+0.0,
+0.0
+],
+"grob_goals": [
+0,
+0
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.17548748435328,
+"p1d2": 69.17548748435327,
+"gx2": 0,
+"max_p1": [
+0.0,
+"×0,9"
+],
+"max_heim": [
+0.0,
+"×0,9"
+],
+"max_goals": [
+0,
+"×0,9"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": []
+},
+{
+"key": "K08.PP_ADV",
+"n": 15,
+"klass": [
+"normal"
+],
+"fein_p1": [
+-0.7,
+-0.6
+],
+"grob_p1": [
+-0.2,
+-1.0
+],
+"grob_heim": [
+-0.6,
+0.8
+],
+"grob_goals": [
+-0.1,
+0.08
+],
+"absurd": {},
+"tool": false,
+"p1x2": 68.08406794252467,
+"p1d2": 66.7257311067282,
+"gx2": 0.417,
+"max_p1": [
+-2.5757263777041572,
+"÷10"
+],
+"max_heim": [
+4.136613154162141,
+"÷10"
+],
+"max_goals": [
+3.597,
+"×100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"ge10",
+"one",
+"ot",
+"shots"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"pim",
+"shots"
+]
+},
+{
+"key": "K08.PP_Q",
+"n": 14,
+"klass": [
+"Hebel",
+"gedeckelt"
+],
+"fein_p1": [
+0.0,
+0.1
+],
+"grob_p1": [
+0.1,
+-0.2
+],
+"grob_heim": [
+0.7,
+0.1
+],
+"grob_goals": [
+0.26,
+-0.3
+],
+"absurd": {},
+"tool": false,
+"p1x2": 67.0698332692779,
+"p1d2": 69.19468255202385,
+"gx2": 1.153,
+"max_p1": [
+-2.2791053994873067,
+"÷10"
+],
+"max_heim": [
+3.5002982307874433,
+"×2"
+],
+"max_goals": [
+3.547,
+"×100"
+],
+"kipp": null,
+"cap": "goals bleibt ab ×10 stehen; ",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"ge10",
+"goals",
+"one"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"pim",
+"shots"
+]
+},
+{
+"key": "K08.PP_2X",
+"n": 14,
+"klass": [
+"schwach",
+"gedeckelt"
+],
+"fein_p1": [
+0.1,
+-0.1
+],
+"grob_p1": [
+0.1,
+-0.2
+],
+"grob_heim": [
+0.1,
+0.3
+],
+"grob_goals": [
+0.01,
+-0.01
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.40639075855954,
+"p1d2": 69.11845894824927,
+"gx2": 0.046,
+"max_p1": [
+-0.5210480877888273,
+"÷10"
+],
+"max_heim": [
+1.3060182451834947,
+"÷5"
+],
+"max_goals": [
+0.202,
+"×10"
+],
+"kipp": null,
+"cap": "goals bleibt ab ×10 stehen; ",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"shots"
+]
+},
+{
+"key": "K08.AST1",
+"n": 14,
+"klass": [
+"tot"
+],
+"fein_p1": [
+0.0,
+0.0
+],
+"grob_p1": [
+0.0,
+0.0
+],
+"grob_heim": [
+0.0,
+0.0
+],
+"grob_goals": [
+0,
+0
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.17548748435328,
+"p1d2": 69.17548748435327,
+"gx2": 0,
+"max_p1": [
+0.0,
+"×0,9"
+],
+"max_heim": [
+0.0,
+"×0,9"
+],
+"max_goals": [
+0,
+"×0,9"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": []
+},
+{
+"key": "K08.AST2",
+"n": 14,
+"klass": [
+"tot"
+],
+"fein_p1": [
+0.0,
+0.0
+],
+"grob_p1": [
+0.0,
+0.0
+],
+"grob_heim": [
+0.0,
+0.0
+],
+"grob_goals": [
+0,
+0
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.17548748435328,
+"p1d2": 69.17548748435327,
+"gx2": 0,
+"max_p1": [
+0.0,
+"×0,9"
+],
+"max_heim": [
+0.0,
+"×0,9"
+],
+"max_goals": [
+0,
+"×0,9"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": []
+},
+{
+"key": "K08.CLOCK",
+"n": 14,
+"klass": [
+"heikel",
+"Hebel",
+"gedeckelt"
+],
+"fein_p1": [
+-1.3,
+-0.3
+],
+"grob_p1": [
+-1.8,
+0.8
+],
+"grob_heim": [
+-0.4,
+0.6
+],
+"grob_goals": [
+-1.52,
+1.68
+],
+"absurd": {
+"Eiszeit Feldspieler außerhalb 3 × 60 min bis 6 × Spieldauer (Seite 0)": 10000,
+"Eiszeit Feldspieler außerhalb 3 × 60 min bis 6 × Spieldauer (Seite 1)": 10000,
+"Tank außerhalb 0–100": 1036,
+"REG, aber nach 60 Minuten unentschieden oder mehr als 3 Drittel": 1811,
+"Verlängerung/SO trotz Entscheidung nach 60 Minuten": 2128
+},
+"tool": false,
+"p1x2": 72.8398743372574,
+"p1d2": 63.78927347649609,
+"gx2": 6.568,
+"max_p1": [
+-12.240794962954467,
+"0"
+],
+"max_heim": [
+-9.752397660769404,
+"0"
+],
+"max_goals": [
+726.998,
+"×100"
+],
+"kipp": null,
+"cap": "p1 bleibt ab ×10 stehen; ",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"p2",
+"pim",
+"shots"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"p1",
+"p2",
+"pim",
+"shots"
+]
+},
+{
+"key": "K08.AST_VIS",
+"n": 1,
+"klass": [
+"schwach"
+],
+"fein_p1": [],
+"grob_p1": [],
+"grob_heim": [],
+"grob_goals": [],
+"absurd": {},
+"tool": false,
+"p1x2": null,
+"p1d2": null,
+"gx2": null,
+"max_p1": [
+-0.5882072311549109,
+"aus"
+],
+"max_heim": [
+0.13237883184489618,
+"aus"
+],
+"max_goals": [
+0.001,
+"aus"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"big"
+]
+},
+{
+"key": "K08.TSCALE",
+"n": 16,
+"klass": [
+"bricht",
+"heikel",
+"Hebel",
+"gedeckelt"
+],
+"fein_p1": [
+-0.1,
+-1.9
+],
+"grob_p1": [
+0.7,
+-1.9
+],
+"grob_heim": [
+1.4,
+-0.9
+],
+"grob_goals": [
+2.27,
+-1.38
+],
+"absurd": {
+"Eiszeit Feldspieler außerhalb 3 × 60 min bis 6 × Spieldauer (Seite 0)": 115,
+"Eiszeit Feldspieler außerhalb 3 × 60 min bis 6 × Spieldauer (Seite 1)": 102,
+"Tank außerhalb 0–100": 1000
+},
+"tool": false,
+"p1x2": 63.23114138898813,
+"p1d2": 71.57194416194965,
+"gx2": -3.188,
+"max_p1": [
+-11.98872270809639,
+"×100"
+],
+"max_heim": [
+-6.1944494517993505,
+"×100"
+],
+"max_goals": [
+933.405,
+"÷100"
+],
+"kipp": "0",
+"cap": "p1 bleibt ab ×10 stehen; ",
+"errs": 0,
+"hangs": 32,
+"newbad": {},
+"sig_fg": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"pim",
+"shots"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"p1",
+"p2",
+"pim",
+"shots"
+]
+},
+{
+"key": "K08.T_FACEOFF",
+"n": 9,
+"klass": [
+"normal"
+],
+"fein_p1": [],
+"grob_p1": [
+0.8,
+-0.6
+],
+"grob_heim": [
+1.3,
+1.7
+],
+"grob_goals": [
+0.09,
+-0.06
+],
+"absurd": {
+"Eiszeit Feldspieler außerhalb 3 × 60 min bis 6 × Spieldauer (Seite 1)": 1,
+"Eiszeit Feldspieler außerhalb 3 × 60 min bis 6 × Spieldauer (Seite 0)": 3,
+"REG, aber nach 60 Minuten unentschieden oder mehr als 3 Drittel": 844,
+"Verlängerung/SO trotz Entscheidung nach 60 Minuten": 93
+},
+"tool": false,
+"p1x2": 68.44972544255113,
+"p1d2": null,
+"gx2": -0.065,
+"max_p1": [
+-9.655452501281971,
+"×100"
+],
+"max_heim": [
+4.197113653798382,
+"×2"
+],
+"max_goals": [
+-4.923,
+"×100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"one",
+"shots"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"p1",
+"p2",
+"pim",
+"shots"
+]
+},
+{
+"key": "K08.T_BREAKOUT",
+"n": 12,
+"klass": [
+"heikel",
+"Hebel"
+],
+"fein_p1": [
+-1.0,
+-0.9
+],
+"grob_p1": [
+0.4,
+-1.6
+],
+"grob_heim": [
+1.8,
+0.2
+],
+"grob_goals": [
+0.63,
+-0.59
+],
+"absurd": {
+"Eiszeit Feldspieler außerhalb 3 × 60 min bis 6 × Spieldauer (Seite 0)": 119,
+"Eiszeit Feldspieler außerhalb 3 × 60 min bis 6 × Spieldauer (Seite 1)": 66,
+"REG, aber nach 60 Minuten unentschieden oder mehr als 3 Drittel": 744,
+"Verlängerung/SO trotz Entscheidung nach 60 Minuten": 63
+},
+"tool": false,
+"p1x2": 66.10041672191811,
+"p1d2": 67.29925977739016,
+"gx2": -1.491,
+"max_p1": [
+-13.195840286086508,
+"×100"
+],
+"max_heim": [
+4.247750076861848,
+"÷100"
+],
+"max_goals": [
+15.003,
+"−Wert"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"pim",
+"shots"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"p1",
+"p2",
+"pim",
+"shots"
+]
+},
+{
+"key": "K08.T_NEUTRAL",
+"n": 10,
+"klass": [
+"heikel",
+"normal"
+],
+"fein_p1": [
+-0.8
+],
+"grob_p1": [
+-0.5
+],
+"grob_heim": [
+0.4
+],
+"grob_goals": [
+0.19
+],
+"absurd": {
+"Eiszeit Feldspieler außerhalb 3 × 60 min bis 6 × Spieldauer (Seite 0)": 86,
+"Eiszeit Feldspieler außerhalb 3 × 60 min bis 6 × Spieldauer (Seite 1)": 74,
+"REG, aber nach 60 Minuten unentschieden oder mehr als 3 Drittel": 887,
+"Verlängerung/SO trotz Entscheidung nach 60 Minuten": 81
+},
+"tool": false,
+"p1x2": 66.00091339697019,
+"p1d2": 68.20783238405502,
+"gx2": -0.819,
+"max_p1": [
+-10.91264205191333,
+"×100"
+],
+"max_heim": [
+-5.880554609457569,
+"×100"
+],
+"max_goals": [
+-5.462,
+"×100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"pim",
+"shots"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"p1",
+"p2",
+"pim",
+"shots"
+]
+},
+{
+"key": "K08.T_LOOSE",
+"n": 10,
+"klass": [
+"normal"
+],
+"fein_p1": [],
+"grob_p1": [
+-0.4,
+-0.3
+],
+"grob_heim": [
+0.4,
+-0.4
+],
+"grob_goals": [
+0.13,
+-0.15
+],
+"absurd": {
+"Eiszeit Feldspieler außerhalb 3 × 60 min bis 6 × Spieldauer (Seite 0)": 20,
+"Eiszeit Feldspieler außerhalb 3 × 60 min bis 6 × Spieldauer (Seite 1)": 4,
+"REG, aber nach 60 Minuten unentschieden oder mehr als 3 Drittel": 79,
+"Verlängerung/SO trotz Entscheidung nach 60 Minuten": 6
+},
+"tool": false,
+"p1x2": 66.42326575452768,
+"p1d2": 68.36165104166766,
+"gx2": -0.295,
+"max_p1": [
+-7.438104779668038,
+"×100"
+],
+"max_heim": [
+3.776129850949218,
+"÷2"
+],
+"max_goals": [
+-4.978,
+"×100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"ge10",
+"goals",
+"one",
+"shots"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"p1",
+"p2",
+"pim",
+"shots"
+]
+},
+{
+"key": "K08.BO_TURN_PTS",
+"n": 9,
+"klass": [
+"normal"
+],
+"fein_p1": [],
+"grob_p1": [
+-0.1,
+-0.9
+],
+"grob_heim": [
+-0.0,
+0.2
+],
+"grob_goals": [
+-0.16,
+0.13
+],
+"absurd": {},
+"tool": false,
+"p1x2": 68.0410700222912,
+"p1d2": null,
+"gx2": 0.644,
+"max_p1": [
+-5.384238130729258,
+"×100"
+],
+"max_heim": [
+3.97211231060993,
+"÷10"
+],
+"max_goals": [
+9.967,
+"×100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"ge10",
+"goals",
+"one",
+"shots"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"p2",
+"pim",
+"shots"
+]
+},
+{
+"key": "K08.SCENE_CLOCK",
+"n": 1,
+"klass": [
+"schwach"
+],
+"fein_p1": [],
+"grob_p1": [],
+"grob_heim": [],
+"grob_goals": [],
+"absurd": {},
+"tool": false,
+"p1x2": null,
+"p1d2": null,
+"gx2": null,
+"max_p1": [
+2.155390096521643,
+"aus"
+],
+"max_heim": [
+1.2357639342882365,
+"aus"
+],
+"max_goals": [
+4.5272,
+"aus"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"p2",
+"pim",
+"shots"
+]
+},
+{
+"key": "K08.BO_DEEP_PTS",
+"n": 12,
+"klass": [
+"Hebel",
+"gedeckelt"
+],
+"fein_p1": [
+-0.4,
+0.8
+],
+"grob_p1": [
+-0.4,
+0.2
+],
+"grob_heim": [
+0.5,
+1.3
+],
+"grob_goals": [
+-0.06,
+0.22
+],
+"absurd": {},
+"tool": false,
+"p1x2": 67.73658514057885,
+"p1d2": 67.87674913578005,
+"gx2": 1.125,
+"max_p1": [
+-2.6426293933764953,
+"÷5"
+],
+"max_heim": [
+4.648579327259526,
+"×2"
+],
+"max_goals": [
+3.921,
+"×10"
+],
+"kipp": null,
+"cap": "goals bleibt ab ×10 stehen; ",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"ge10",
+"goals",
+"shots"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"ot",
+"pim",
+"shots"
+]
+},
+{
+"key": "K08.RUSH_PTS",
+"n": 11,
+"klass": [
+"normal",
+"gedeckelt"
+],
+"fein_p1": [
+-0.4,
+-0.8
+],
+"grob_p1": [
+-0.2
+],
+"grob_heim": [
+0.6
+],
+"grob_goals": [
+0.16
+],
+"absurd": {},
+"tool": false,
+"p1x2": 70.46656509076453,
+"p1d2": 67.66850334427994,
+"gx2": 0.978,
+"max_p1": [
+-1.5069841400733424,
+"÷2"
+],
+"max_heim": [
+4.031098011750899,
+"÷100"
+],
+"max_goals": [
+4.399,
+"×100"
+],
+"kipp": null,
+"cap": "goals bleibt ab ×10 stehen; ",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"shots"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"shots"
+]
+},
+{
+"key": "K08.ENTRY_PTS",
+"n": 8,
+"klass": [
+"normal"
+],
+"fein_p1": [],
+"grob_p1": [
+0.3
+],
+"grob_heim": [
+2.0
+],
+"grob_goals": [
+0.07
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.90062489754281,
+"p1d2": 69.19771446298755,
+"gx2": 0.313,
+"max_p1": [
+3.1752239840667613,
+"×100"
+],
+"max_heim": [
+2.2858861537452455,
+"×100"
+],
+"max_goals": [
+8.119,
+"×100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"shots"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"shots"
+]
+},
+{
+"key": "K08.ENTRY_BIG_PTS",
+"n": 10,
+"klass": [
+"normal",
+"gedeckelt"
+],
+"fein_p1": [],
+"grob_p1": [
+-0.5,
+0.8
+],
+"grob_heim": [
+0.2,
+1.8
+],
+"grob_goals": [
+0.02,
+0.11
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.84898215850158,
+"p1d2": 67.46769983192114,
+"gx2": 0.375,
+"max_p1": [
+-2.2161593714363192,
+"−Wert"
+],
+"max_heim": [
+3.3471861943040295,
+"×5"
+],
+"max_goals": [
+2.213,
+"×100"
+],
+"kipp": null,
+"cap": "goals bleibt ab ×10 stehen; ",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"goals",
+"shots"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"shots"
+]
+},
+{
+"key": "K08.GPUCK",
+"n": 15,
+"klass": [
+"normal"
+],
+"fein_p1": [
+-0.2,
+-0.4
+],
+"grob_p1": [
+-1.6,
+-0.9
+],
+"grob_heim": [
+2.0,
+0.0
+],
+"grob_goals": [
+-0.07,
+0.01
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.28830635861715,
+"p1d2": 67.27365161189675,
+"gx2": 0.24,
+"max_p1": [
+-2.5723158028394835,
+"−Wert"
+],
+"max_heim": [
+5.547462694422329,
+"×5"
+],
+"max_goals": [
+0.323,
+"×100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"one",
+"ot"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"pim",
+"shots"
+]
+},
+{
+"key": "K08.GPP_BO",
+"n": 16,
+"klass": [
+"normal"
+],
+"fein_p1": [
+-0.1,
+-0.6
+],
+"grob_p1": [
+0.1,
+-0.9
+],
+"grob_heim": [
+1.4,
+-0.6
+],
+"grob_goals": [
+-0.0,
+-0.01
+],
+"absurd": {},
+"tool": false,
+"p1x2": 70.12756822655088,
+"p1d2": 68.3508399374459,
+"gx2": 0.214,
+"max_p1": [
+-3.63554289550207,
+"÷100"
+],
+"max_heim": [
+4.6652052771290045,
+"×2"
+],
+"max_goals": [
+8.206,
+"×100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"ge10",
+"one"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"pim",
+"shots"
+]
+},
+{
+"key": "K08.ICING",
+"n": 16,
+"klass": [
+"normal",
+"gedeckelt"
+],
+"fein_p1": [
+-0.7,
+-1.0
+],
+"grob_p1": [
+-1.6,
+-0.5
+],
+"grob_heim": [
+0.6,
+0.3
+],
+"grob_goals": [
+-0.03,
+0.04
+],
+"absurd": {},
+"tool": false,
+"p1x2": 68.14858933483812,
+"p1d2": 69.2355387671771,
+"gx2": 0.181,
+"max_p1": [
+-2.5061251950022267,
+"Mitte zu 1"
+],
+"max_heim": [
+4.596448093760266,
+"×10"
+],
+"max_goals": [
+0.907,
+"×10"
+],
+"kipp": null,
+"cap": "goals bleibt ab ×10 stehen; ",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"one",
+"shots"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"pim",
+"shots"
+]
+},
+{
+"key": "K08.OFFSIDE",
+"n": 16,
+"klass": [
+"normal"
+],
+"fein_p1": [
+-0.2,
+-0.3
+],
+"grob_p1": [
+-0.7,
+-0.4
+],
+"grob_heim": [
+1.6,
+1.7
+],
+"grob_goals": [
+-0.09,
+0.03
+],
+"absurd": {
+"Eiszeit Feldspieler außerhalb 3 × 60 min bis 6 × Spieldauer (Seite 1)": 2,
+"Eiszeit Feldspieler außerhalb 3 × 60 min bis 6 × Spieldauer (Seite 0)": 2
+},
+"tool": false,
+"p1x2": 68.39438841982486,
+"p1d2": 68.29664600018761,
+"gx2": -0.009,
+"max_p1": [
+-10.033012578791045,
+"×100"
+],
+"max_heim": [
+-2.0866385598349027,
+"×10"
+],
+"max_goals": [
+-2.849,
+"×100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"ge10",
+"ot"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"p1",
+"p2",
+"pim",
+"shots"
+]
+},
+{
+"key": "K08.PUCK_STOP",
+"n": 16,
+"klass": [
+"normal",
+"gedeckelt"
+],
+"fein_p1": [
+0.2,
+-0.3
+],
+"grob_p1": [
+-0.3,
+-0.9
+],
+"grob_heim": [
+0.4,
+1.3
+],
+"grob_goals": [
+-0.01,
+-0.02
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.8737907203861,
+"p1d2": 68.74768368653959,
+"gx2": 0.172,
+"max_p1": [
+-3.1985282879027466,
+"0"
+],
+"max_heim": [
+5.1312615552885035,
+"Mitte zu 1"
+],
+"max_goals": [
+0.269,
+"×10"
+],
+"kipp": null,
+"cap": "p1 bleibt ab ×10 stehen; ",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"one"
+],
+"sig_e": [
+"big",
+"goals",
+"one",
+"pim"
+]
+},
+{
+"key": "K08.SK_ICING",
+"n": 16,
+"klass": [
+"schwach",
+"gedeckelt"
+],
+"fein_p1": [
+-0.1,
+-0.6
+],
+"grob_p1": [
+0.1,
+-0.3
+],
+"grob_heim": [
+1.4,
+0.5
+],
+"grob_goals": [
+-0.01,
+-0.01
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.46130372380085,
+"p1d2": 67.91821767289564,
+"gx2": 0.044,
+"max_p1": [
+-2.0001110023424786,
+"Rand 1"
+],
+"max_heim": [
+5.05626121793037,
+"×5"
+],
+"max_goals": [
+0.266,
+"×5"
+],
+"kipp": null,
+"cap": "goals bleibt ab ×10 stehen; ",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"goals",
+"pim",
+"shots"
+]
+},
+{
+"key": "K08.SK_RUSH",
+"n": 15,
+"klass": [
+"normal",
+"gedeckelt"
+],
+"fein_p1": [
+-0.8,
+-0.8
+],
+"grob_p1": [
+-1.1,
+-0.7
+],
+"grob_heim": [
+-0.8,
+-0.5
+],
+"grob_goals": [
+-0.02,
+0.01
+],
+"absurd": {},
+"tool": false,
+"p1x2": 70.1931500376691,
+"p1d2": 68.37416861793479,
+"gx2": 0.193,
+"max_p1": [
+-4.7255910063935005,
+"÷10"
+],
+"max_heim": [
+4.013487360982701,
+"Mitte zu 1"
+],
+"max_goals": [
+0.549,
+"×100"
+],
+"kipp": null,
+"cap": "goals bleibt ab ×10 stehen; ",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"one"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"p2",
+"shots"
+]
+},
+{
+"key": "K08.WR_BACK",
+"n": 15,
+"klass": [
+"normal"
+],
+"fein_p1": [
+-0.3,
+0.1
+],
+"grob_p1": [
+-0.5,
+0.2
+],
+"grob_heim": [
+0.5,
+0.2
+],
+"grob_goals": [
+-0.08,
+-0.01
+],
+"absurd": {},
+"tool": false,
+"p1x2": 68.98155302868413,
+"p1d2": 68.17859073329102,
+"gx2": 0.135,
+"max_p1": [
+-2.7964090209260917,
+"÷100"
+],
+"max_heim": [
+3.315150189466344,
+"×10"
+],
+"max_goals": [
+0.48,
+"×5"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"ge10",
+"one",
+"ot"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"ot",
+"shots"
+]
+},
+{
+"key": "K08.WR_DUEL",
+"n": 15,
+"klass": [
+"normal"
+],
+"fein_p1": [
+-0.1,
+-0.3
+],
+"grob_p1": [
+0.6,
+-0.7
+],
+"grob_heim": [
+1.0,
+0.1
+],
+"grob_goals": [
+-0.01,
+-0.02
+],
+"absurd": {},
+"tool": false,
+"p1x2": 67.60779533274082,
+"p1d2": 68.41183006991658,
+"gx2": 0.184,
+"max_p1": [
+-3.830518753608601,
+"−Wert"
+],
+"max_heim": [
+4.572126137804531,
+"÷5"
+],
+"max_goals": [
+6.454,
+"×100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"one"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"pim",
+"shots"
+]
+},
+{
+"key": "K08.FO_K",
+"n": 15,
+"klass": [
+"normal"
+],
+"fein_p1": [
+0.4,
+0.0
+],
+"grob_p1": [
+-0.3,
+0.3
+],
+"grob_heim": [
+0.5,
+1.0
+],
+"grob_goals": [
+0.01,
+0.01
+],
+"absurd": {},
+"tool": false,
+"p1x2": 71.51586209839178,
+"p1d2": 68.22706312873163,
+"gx2": 0.146,
+"max_p1": [
+2.3403746140385095,
+"×2"
+],
+"max_heim": [
+2.072381716832048,
+"Mitte zu 1"
+],
+"max_goals": [
+0.254,
+"Mitte zu 1"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big"
+],
+"sig_e": [
+"big",
+"goals",
+"one",
+"ot"
+]
+},
+{
+"key": "K08.HOME_FO",
+"n": 15,
+"klass": [
+"normal"
+],
+"fein_p1": [
+0.1,
+-0.2
+],
+"grob_p1": [
+-0.2,
+0.3
+],
+"grob_heim": [
+0.7,
+0.7
+],
+"grob_goals": [
+-0.01,
+-0.01
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.92499610387846,
+"p1d2": 69.39373977900908,
+"gx2": 0.175,
+"max_p1": [
+-2.976342329404744,
+"×5"
+],
+"max_heim": [
+8.409371245927971,
+"×100"
+],
+"max_goals": [
+0.181,
+"×10"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"one"
+],
+"sig_e": [
+"big",
+"goals",
+"one"
+]
+},
+{
+"key": "K08.CHK_K",
+"n": 15,
+"klass": [
+"normal"
+],
+"fein_p1": [
+0.1,
+-0.1
+],
+"grob_p1": [
+-0.5,
+0.3
+],
+"grob_heim": [
+1.0,
+-0.4
+],
+"grob_goals": [
+-0.09,
+0.04
+],
+"absurd": {},
+"tool": false,
+"p1x2": 68.62228686231404,
+"p1d2": 68.33195245979402,
+"gx2": 0.161,
+"max_p1": [
+-2.860479399201452,
+"−Wert"
+],
+"max_heim": [
+3.133287125680816,
+"÷5"
+],
+"max_goals": [
+2.327,
+"×100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"one"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"shots"
+]
+},
+{
+"key": "K08.STK_K",
+"n": 15,
+"klass": [
+"normal",
+"gedeckelt"
+],
+"fein_p1": [
+-0.4,
+0.3
+],
+"grob_p1": [
+0.3,
+0.5
+],
+"grob_heim": [
+1.5,
+-0.8
+],
+"grob_goals": [
+-0.05,
+0.05
+],
+"absurd": {},
+"tool": false,
+"p1x2": 68.14516102077252,
+"p1d2": 66.85287917265372,
+"gx2": 0.339,
+"max_p1": [
+-4.272713866715961,
+"÷10"
+],
+"max_heim": [
+5.739482579378567,
+"÷100"
+],
+"max_goals": [
+6.405,
+"×100"
+],
+"kipp": null,
+"cap": "p1 bleibt ab ×10 stehen; ",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"ge10",
+"one"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"p2",
+"shots"
+]
+},
+{
+"key": "K08.IQ_K",
+"n": 15,
+"klass": [
+"normal"
+],
+"fein_p1": [
+0.3,
+-0.7
+],
+"grob_p1": [
+0.2,
+0.2
+],
+"grob_heim": [
+0.5,
+0.1
+],
+"grob_goals": [
+0.0,
+-0.06
+],
+"absurd": {},
+"tool": false,
+"p1x2": 70.71510375949033,
+"p1d2": 69.44202879157815,
+"gx2": -0.03,
+"max_p1": [
+10.47045561837264,
+"×100"
+],
+"max_heim": [
+-2.4566668237300746,
+"Mitte zu 1"
+],
+"max_goals": [
+3.497,
+"×100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"ge10"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"p1",
+"p2",
+"pim",
+"shots"
+]
+},
+{
+"key": "K08.COMP_K",
+"n": 15,
+"klass": [
+"schwach",
+"gedeckelt"
+],
+"fein_p1": [
+-0.2,
+-0.0
+],
+"grob_p1": [
+0.1,
+-0.3
+],
+"grob_heim": [
+-0.3,
+-0.1
+],
+"grob_goals": [
+-0.04,
+0.05
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.0474291806756,
+"p1d2": 68.30695364723458,
+"gx2": -0.155,
+"max_p1": [
+3.1966142011330874,
+"×100"
+],
+"max_heim": [
+3.047128783278147,
+"×5"
+],
+"max_goals": [
+-1.333,
+"×10"
+],
+"kipp": null,
+"cap": "p1 bleibt ab ×10 stehen; ",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"ge10",
+"goals"
+]
+},
+{
+"key": "K08.BLK_K",
+"n": 15,
+"klass": [
+"normal"
+],
+"fein_p1": [
+-0.3,
+0.5
+],
+"grob_p1": [
+-0.5,
+0.2
+],
+"grob_heim": [
+0.2,
+0.6
+],
+"grob_goals": [
+-0.02,
+0.05
+],
+"absurd": {},
+"tool": false,
+"p1x2": 68.71662130163153,
+"p1d2": 67.34950807712066,
+"gx2": 0.098,
+"max_p1": [
+-1.825979407232623,
+"÷2"
+],
+"max_heim": [
+2.441983739003085,
+"0"
+],
+"max_goals": [
+-1.229,
+"×100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"shots"
+]
+},
+{
+"key": "K08.SP_K",
+"n": 16,
+"klass": [
+"schwach"
+],
+"fein_p1": [
+-0.1,
+0.0
+],
+"grob_p1": [
+-0.2,
+0.2
+],
+"grob_heim": [
+-0.1,
+-0.3
+],
+"grob_goals": [
+0.02,
+-0.01
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.13516640123176,
+"p1d2": 68.69913067289117,
+"gx2": -0.022,
+"max_p1": [
+3.6841017666368003,
+"×100"
+],
+"max_heim": [
+3.539292108151969,
+"×100"
+],
+"max_goals": [
+1.018,
+"×100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one"
+]
+},
+{
+"key": "K08.AG_BLOCK",
+"n": 14,
+"klass": [
+"normal"
+],
+"fein_p1": [
+-0.6,
+-0.2
+],
+"grob_p1": [
+0.0,
+-0.6
+],
+"grob_heim": [
+0.8,
+1.2
+],
+"grob_goals": [
+-0.05,
+0.03
+],
+"absurd": {
+"Eiszeit Feldspieler außerhalb 3 × 60 min bis 6 × Spieldauer (Seite 0)": 7,
+"Eiszeit Feldspieler außerhalb 3 × 60 min bis 6 × Spieldauer (Seite 1)": 2
+},
+"tool": false,
+"p1x2": 68.18850730644826,
+"p1d2": 67.88611753369238,
+"gx2": -0.05,
+"max_p1": [
+3.0395573254576647,
+"×10"
+],
+"max_heim": [
+3.581396924805162,
+"÷5"
+],
+"max_goals": [
+-4.226,
+"×100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"shots"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"shots"
+]
+},
+{
+"key": "K08.PHYS_DUEL",
+"n": 16,
+"klass": [
+"schwach"
+],
+"fein_p1": [
+0.1,
+0.1
+],
+"grob_p1": [
+-0.0,
+-0.0
+],
+"grob_heim": [
+-0.2,
+-0.2
+],
+"grob_goals": [
+-0.01,
+-0.0
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.35315061464651,
+"p1d2": 69.02014653236984,
+"gx2": 0.023,
+"max_p1": [
+-1.6035127471568842,
+"×100"
+],
+"max_heim": [
+1.8281478319876072,
+"÷5"
+],
+"max_goals": [
+0.151,
+"×100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"big",
+"goals",
+"one",
+"shots"
+]
+},
+{
+"key": "K08.RB_CTRL",
+"n": 9,
+"klass": [
+"normal",
+"gedeckelt"
+],
+"fein_p1": [],
+"grob_p1": [
+-1.1,
+0.4
+],
+"grob_heim": [
+-0.7,
+-0.0
+],
+"grob_goals": [
+-0.17,
+0.08
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.15175472518584,
+"p1d2": null,
+"gx2": 0.291,
+"max_p1": [
+-4.372941148413531,
+"÷10"
+],
+"max_heim": [
+5.08271218237293,
+"÷5"
+],
+"max_goals": [
+3.046,
+"×100"
+],
+"kipp": null,
+"cap": "p1 bleibt ab ×10 stehen; ",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"ge10",
+"goals",
+"one",
+"shots"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"p2",
+"shots"
+]
+},
+{
+"key": "K08.RB_DANGER",
+"n": 8,
+"klass": [
+"schwach"
+],
+"fein_p1": [],
+"grob_p1": [
+0.0
+],
+"grob_heim": [
+0.2
+],
+"grob_goals": [
+0.01
+],
+"absurd": {},
+"tool": false,
+"p1x2": 68.98056844443522,
+"p1d2": 68.87134626074312,
+"gx2": 0.002,
+"max_p1": [
+-1.699269427140237,
+"−Wert"
+],
+"max_heim": [
+1.3972056607289005,
+"×5"
+],
+"max_goals": [
+-0.364,
+"−Wert"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot"
+]
+},
+{
+"key": "K08.HOME_K",
+"n": 16,
+"klass": [
+"schwach"
+],
+"fein_p1": [
+0.1,
+-0.5
+],
+"grob_p1": [
+-0.5,
+-0.4
+],
+"grob_heim": [
+-0.5,
+1.1
+],
+"grob_goals": [
+0.04,
+0.02
+],
+"absurd": {
+"Eiszeit Feldspieler außerhalb 3 × 60 min bis 6 × Spieldauer (Seite 0)": 337
+},
+"tool": false,
+"p1x2": 68.41854982139823,
+"p1d2": 68.9901063974611,
+"gx2": 0.073,
+"max_p1": [
+-17.33460015193983,
+"×100"
+],
+"max_heim": [
+43.16752880844445,
+"×100"
+],
+"max_goals": [
+20.501,
+"×100"
+],
+"kipp": "×100",
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"heim",
+"one",
+"ot",
+"p1",
+"p2",
+"shots"
+]
+},
+{
+"key": "K08.SHIFTS",
+"n": 1,
+"klass": [
+"schwach"
+],
+"fein_p1": [],
+"grob_p1": [],
+"grob_heim": [],
+"grob_goals": [],
+"absurd": {},
+"tool": false,
+"p1x2": null,
+"p1d2": null,
+"gx2": null,
+"max_p1": [
+0.3501733731779666,
+"aus"
+],
+"max_heim": [
+0.14817729166161797,
+"aus"
+],
+"max_goals": [
+-0.0432,
+"aus"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"ge10",
+"one",
+"ot"
+]
+},
+{
+"key": "K08.SHIFT_F",
+"n": 13,
+"klass": [
+"normal",
+"gedeckelt"
+],
+"fein_p1": [
+-0.3,
+-0.9
+],
+"grob_p1": [
+-0.9,
+-1.4
+],
+"grob_heim": [
+0.4,
+1.4
+],
+"grob_goals": [
+-0.01,
+0.0
+],
+"absurd": {},
+"tool": false,
+"p1x2": 66.94395965512828,
+"p1d2": 66.99562963457336,
+"gx2": 0.251,
+"max_p1": [
+-3.1628404941316575,
+"×5"
+],
+"max_heim": [
+2.6298502615836696,
+"÷100"
+],
+"max_goals": [
+0.251,
+"×2"
+],
+"kipp": null,
+"cap": "goals bleibt ab ×10 stehen; ",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"one",
+"ot"
+],
+"sig_e": [
+"big",
+"goals"
+]
+},
+{
+"key": "K08.SHIFT_D",
+"n": 14,
+"klass": [
+"normal",
+"gedeckelt"
+],
+"fein_p1": [
+-1.0,
+-0.2
+],
+"grob_p1": [
+-0.8,
+0.1
+],
+"grob_heim": [
+0.0,
+0.7
+],
+"grob_goals": [
+-0.05,
+-0.03
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.02442561405076,
+"p1d2": 68.88770258096478,
+"gx2": 0.279,
+"max_p1": [
+-1.8676571576120864,
+"÷10"
+],
+"max_heim": [
+2.5464749275027927,
+"÷10"
+],
+"max_goals": [
+0.351,
+"0"
+],
+"kipp": null,
+"cap": "goals bleibt ab ×10 stehen; ",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"one",
+"ot"
+],
+"sig_e": [
+"ge10",
+"goals"
+]
+},
+{
+"key": "K08.SHIFT_PP",
+"n": 14,
+"klass": [
+"normal",
+"gedeckelt"
+],
+"fein_p1": [
+0.2,
+-0.4
+],
+"grob_p1": [
+-1.0,
+-0.1
+],
+"grob_heim": [
+1.2,
+1.0
+],
+"grob_goals": [
+-0.05,
+-0.03
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.38829793667199,
+"p1d2": 67.3735277874011,
+"gx2": 0.062,
+"max_p1": [
+-2.848099643716253,
+"−Wert"
+],
+"max_heim": [
+5.76749870098741,
+"×5"
+],
+"max_goals": [
+0.186,
+"×10"
+],
+"kipp": null,
+"cap": "goals bleibt ab ×10 stehen; ",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"one"
+],
+"sig_e": [
+"big"
+]
+},
+{
+"key": "K08.MU_HOME",
+"n": 15,
+"klass": [
+"tot"
+],
+"fein_p1": [
+0.0,
+0.0
+],
+"grob_p1": [
+0.0,
+0.0
+],
+"grob_heim": [
+0.0,
+0.0
+],
+"grob_goals": [
+0,
+0
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.17548748435328,
+"p1d2": 69.17548748435327,
+"gx2": 0,
+"max_p1": [
+0.0,
+"×0,9"
+],
+"max_heim": [
+0.0,
+"×0,9"
+],
+"max_goals": [
+0,
+"×0,9"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": []
+},
+{
+"key": "K08.PEN",
+"n": 16,
+"klass": [
+"normal"
+],
+"fein_p1": [
+-0.8,
+0.2
+],
+"grob_p1": [
+-0.8,
+-0.7
+],
+"grob_heim": [
+-0.4,
+-0.5
+],
+"grob_goals": [
+-0.11,
+0.13
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.35966844512924,
+"p1d2": 67.45821461311903,
+"gx2": 0.473,
+"max_p1": [
+-1.7172728712342575,
+"÷2"
+],
+"max_heim": [
+6.331784945650121,
+"×100"
+],
+"max_goals": [
+1.364,
+"×10"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"ge10",
+"goals",
+"pim",
+"shots"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"pim",
+"shots"
+]
+},
+{
+"key": "K08.PEN_SH",
+"n": 16,
+"klass": [
+"schwach"
+],
+"fein_p1": [
+0.1,
+-0.1
+],
+"grob_p1": [
+0.0,
+-0.0
+],
+"grob_heim": [
+-0.1,
+-0.3
+],
+"grob_goals": [
+-0.02,
+0.01
+],
+"absurd": {},
+"tool": false,
+"p1x2": 68.649709623781,
+"p1d2": 69.32549124850868,
+"gx2": 0.02,
+"max_p1": [
+-0.8272035824581678,
+"×100"
+],
+"max_heim": [
+6.755527106658455,
+"×100"
+],
+"max_goals": [
+2.515,
+"×100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"pim",
+"shots"
+]
+},
+{
+"key": "K08.PEN_AWAY",
+"n": 14,
+"klass": [
+"normal"
+],
+"fein_p1": [
+-0.3,
+-0.0
+],
+"grob_p1": [
+-0.3,
+-0.4
+],
+"grob_heim": [
+-2.3,
+1.5
+],
+"grob_goals": [
+-0.08,
+0.06
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.96447591766301,
+"p1d2": 68.26019278521109,
+"gx2": 0.277,
+"max_p1": [
+3.958808113304613,
+"×100"
+],
+"max_heim": [
+42.58802416127112,
+"×100"
+],
+"max_goals": [
+4.004,
+"×100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"one",
+"pim"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"heim",
+"one",
+"ot",
+"pim",
+"shots"
+]
+},
+{
+"key": "K08.P_2P2",
+"n": 16,
+"klass": [
+"schwach"
+],
+"fein_p1": [
+-0.0,
+0.1
+],
+"grob_p1": [
+-0.1,
+0.1
+],
+"grob_heim": [
+-0.0,
+0.0
+],
+"grob_goals": [
+0.01,
+-0.0
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.22797271126892,
+"p1d2": 68.87925756449312,
+"gx2": -0.016,
+"max_p1": [
+-0.3160521852813929,
+"0"
+],
+"max_heim": [
+-1.2603367178882294,
+"×5"
+],
+"max_goals": [
+0.045,
+"×5"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"big",
+"pim"
+]
+},
+{
+"key": "K08.P_MAJOR_BOARD",
+"n": 15,
+"klass": [
+"schwach"
+],
+"fein_p1": [
+-0.1,
+-0.1
+],
+"grob_p1": [
+-0.1,
+-0.1
+],
+"grob_heim": [
+0.0,
+0.1
+],
+"grob_goals": [
+0.01,
+-0.0
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.01502717436857,
+"p1d2": 68.65334455246301,
+"gx2": 0.01,
+"max_p1": [
+-1.0688683687511116,
+"0"
+],
+"max_heim": [
+1.4053262989663793,
+"×100"
+],
+"max_goals": [
+0.09,
+"×10"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"big",
+"one",
+"pim",
+"shots"
+]
+},
+{
+"key": "K08.DELAYED_PTS",
+"n": 9,
+"klass": [
+"schwach",
+"gedeckelt"
+],
+"fein_p1": [],
+"grob_p1": [
+-0.5,
+-0.5
+],
+"grob_heim": [
+-0.4,
+0.2
+],
+"grob_goals": [
+0.0,
+0.03
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.40957144353557,
+"p1d2": null,
+"gx2": 0.118,
+"max_p1": [
+-2.2150155921662673,
+"×5"
+],
+"max_heim": [
+2.5605110383090945,
+"×5"
+],
+"max_goals": [
+0.869,
+"×100"
+],
+"kipp": null,
+"cap": "goals bleibt ab ×10 stehen; ",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"ge10",
+"goals",
+"shots"
+]
+},
+{
+"key": "K08.TO_AT",
+"n": 14,
+"klass": [
+"tot"
+],
+"fein_p1": [
+0.0,
+0.0
+],
+"grob_p1": [
+-0.1,
+0.0
+],
+"grob_heim": [
+-0.1,
+-0.0
+],
+"grob_goals": [
+0.0,
+0.0
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.12626061474305,
+"p1d2": 69.27440785713074,
+"gx2": 0.001,
+"max_p1": [
+0.09892037277745658,
+"÷2"
+],
+"max_heim": [
+-0.42301542050567775,
+"×2"
+],
+"max_goals": [
+0.004,
+"÷2"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": []
+},
+{
+"key": "K08.TO_WINDOW",
+"n": 14,
+"klass": [
+"tot"
+],
+"fein_p1": [
+0.0,
+-0.0
+],
+"grob_p1": [
+-0.0,
+0.0
+],
+"grob_heim": [
+0.1,
+0.0
+],
+"grob_goals": [
+0.0,
+0.0
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.05446098899273,
+"p1d2": 69.12626061474305,
+"gx2": 0.012,
+"max_p1": [
+-0.39465885023767555,
+"×10"
+],
+"max_heim": [
+-0.42301542050567775,
+"÷2"
+],
+"max_goals": [
+0.016,
+"×10"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": []
+},
+{
+"key": "K08.TO_RESET",
+"n": 15,
+"klass": [
+"tot"
+],
+"fein_p1": [
+0.0,
+0.0
+],
+"grob_p1": [
+0.0,
+0.0
+],
+"grob_heim": [
+-0.1,
+0.0
+],
+"grob_goals": [
+0.0,
+0.0
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.0001570626074,
+"p1d2": 69.17548748435328,
+"gx2": 0.008,
+"max_p1": [
+-0.19161776959634835,
+"×100"
+],
+"max_heim": [
+0.9469052873848938,
+"×100"
+],
+"max_goals": [
+-0.043,
+"×100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": []
+},
+{
+"key": "K08.PULL1",
+"n": 14,
+"klass": [
+"schwach"
+],
+"fein_p1": [
+0.0,
+0.0
+],
+"grob_p1": [
+0.0,
+-0.0
+],
+"grob_heim": [
+0.0,
+0.0
+],
+"grob_goals": [
+0,
+0.0
+],
+"absurd": {},
+"tool": false,
+"p1x2": 68.47304206683206,
+"p1d2": 69.17548748435328,
+"gx2": 0.075,
+"max_p1": [
+-3.6735767124326344,
+"×100"
+],
+"max_heim": [
+2.691411639933122,
+"×5"
+],
+"max_goals": [
+1.783,
+"×100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"shots"
+]
+},
+{
+"key": "K08.PULL2",
+"n": 14,
+"klass": [
+"normal"
+],
+"fein_p1": [
+0.1,
+-0.0
+],
+"grob_p1": [
+0.1,
+0.0
+],
+"grob_heim": [
+0.1,
+0.1
+],
+"grob_goals": [
+-0.05,
+0.02
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.13326097006566,
+"p1d2": 69.16118330153677,
+"gx2": 0.153,
+"max_p1": [
+-1.2343189825939334,
+"×100"
+],
+"max_heim": [
+1.684001077957582,
+"×100"
+],
+"max_goals": [
+1.693,
+"×100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"shots"
+]
+},
+{
+"key": "K08.EN_BO",
+"n": 16,
+"klass": [
+"schwach",
+"gedeckelt"
+],
+"fein_p1": [
+0.0,
+0.0
+],
+"grob_p1": [
+0.0,
+-0.0
+],
+"grob_heim": [
+-0.0,
+0.0
+],
+"grob_goals": [
+-0.02,
+0.02
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.21247943449801,
+"p1d2": 69.17548748435327,
+"gx2": 0.071,
+"max_p1": [
+-0.24484258682619497,
+"×10"
+],
+"max_heim": [
+0.2789977247902513,
+"×10"
+],
+"max_goals": [
+0.473,
+"×10"
+],
+"kipp": null,
+"cap": "goals bleibt ab ×10 stehen; ",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot"
+]
+},
+{
+"key": "K08.EN_CNT",
+"n": 16,
+"klass": [
+"normal"
+],
+"fein_p1": [
+0.0,
+0.0
+],
+"grob_p1": [
+-0.0,
+-0.0
+],
+"grob_heim": [
+-0.1,
+0.0
+],
+"grob_goals": [
+-0.04,
+0.05
+],
+"absurd": {},
+"tool": false,
+"p1x2": 68.89171589218832,
+"p1d2": 69.20334010827882,
+"gx2": 0.109,
+"max_p1": [
+-0.2837715921649675,
+"×2"
+],
+"max_heim": [
+0.4179170829596117,
+"×10"
+],
+"max_goals": [
+-0.186,
+"0"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"one"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one"
+]
+},
+{
+"key": "K08.OT_MIN",
+"n": 10,
+"klass": [
+"tot"
+],
+"fein_p1": [
+-0.6
+],
+"grob_p1": [
+-0.2
+],
+"grob_heim": [
+-0.1
+],
+"grob_goals": [
+0
+],
+"absurd": {
+"Eiszeit Feldspieler außerhalb 3 × 60 min bis 6 × Spieldauer (Seite 0)": 2,
+"Eiszeit Feldspieler außerhalb 3 × 60 min bis 6 × Spieldauer (Seite 1)": 2
+},
+"tool": false,
+"p1x2": 68.83894245611117,
+"p1d2": 68.55735957036879,
+"gx2": 0,
+"max_p1": [
+-0.8631027204276052,
+"×5"
+],
+"max_heim": [
+-1.4068797798238037,
+"−Wert"
+],
+"max_goals": [
+0,
+"×1,1"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": []
+},
+{
+"key": "K08.T_OT",
+"n": 13,
+"klass": [
+"tot"
+],
+"fein_p1": [
+-0.2,
+-0.4
+],
+"grob_p1": [
+-0.5,
+-0.2
+],
+"grob_heim": [
+-0.2,
+-0.1
+],
+"grob_goals": [
+0,
+0
+],
+"absurd": {
+"Tank außerhalb 0–100": 53
+},
+"tool": false,
+"p1x2": 68.88461069523338,
+"p1d2": 68.7892550179359,
+"gx2": 0,
+"max_p1": [
+-1.4336109981159098,
+"−Wert"
+],
+"max_heim": [
+-0.829221729449678,
+"−Wert"
+],
+"max_goals": [
+0,
+"×0,9"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": []
+},
+{
+"key": "K08.OT_TOP",
+"n": 16,
+"klass": [
+"tot"
+],
+"fein_p1": [
+-0.2,
+-0.7
+],
+"grob_p1": [
+-0.6,
+-0.8
+],
+"grob_heim": [
+-0.2,
+-0.1
+],
+"grob_goals": [
+0,
+0
+],
+"absurd": {},
+"tool": false,
+"p1x2": 68.18661783284145,
+"p1d2": 68.56546760474471,
+"gx2": 0,
+"max_p1": [
+-0.988869651511834,
+"×2"
+],
+"max_heim": [
+-1.2426218315272877,
+"÷100"
+],
+"max_goals": [
+0,
+"×0,9"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": []
+},
+{
+"key": "K08.OT_CLUTCH",
+"n": 14,
+"klass": [
+"tot"
+],
+"fein_p1": [
+-0.0,
+0.0
+],
+"grob_p1": [
+-0.1,
+0.0
+],
+"grob_heim": [
+-0.0,
+-0.0
+],
+"grob_goals": [
+0,
+0
+],
+"absurd": {},
+"tool": false,
+"p1x2": 68.92619661477234,
+"p1d2": 69.19675025787845,
+"gx2": 0,
+"max_p1": [
+-1.046593950754314,
+"×100"
+],
+"max_heim": [
+-0.5668538071822837,
+"×5"
+],
+"max_goals": [
+0,
+"×0,9"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": []
+},
+{
+"key": "K08.OT_BIG",
+"n": 11,
+"klass": [
+"tot"
+],
+"fein_p1": [
+-0.0,
+-0.0
+],
+"grob_p1": [
+-0.0
+],
+"grob_heim": [
+0.1
+],
+"grob_goals": [
+0
+],
+"absurd": {},
+"tool": false,
+"p1x2": 68.80888339556171,
+"p1d2": 69.27241574001096,
+"gx2": 0,
+"max_p1": [
+-0.9273129180654252,
+"×5"
+],
+"max_heim": [
+-0.556525539128728,
+"−Wert"
+],
+"max_goals": [
+0,
+"×0,9"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": []
+},
+{
+"key": "K08.OT_WIN",
+"n": 14,
+"klass": [
+"schwach"
+],
+"fein_p1": [
+0.0,
+-0.0
+],
+"grob_p1": [
+0.1,
+-0.1
+],
+"grob_heim": [
+-0.1,
+0.1
+],
+"grob_goals": [
+0,
+0
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.03980646691666,
+"p1d2": 69.24933837469437,
+"gx2": 0,
+"max_p1": [
+-1.8834771759737805,
+"×100"
+],
+"max_heim": [
+0.5443803401140244,
+"−Wert"
+],
+"max_goals": [
+0,
+"×0,9"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"p2"
+]
+},
+{
+"key": "K08.SO_BASE",
+"n": 16,
+"klass": [
+"tot"
+],
+"fein_p1": [
+-0.1,
+-0.1
+],
+"grob_p1": [
+-0.4,
+0.1
+],
+"grob_heim": [
+-0.1,
+0.4
+],
+"grob_goals": [
+0,
+0
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.24600407794603,
+"p1d2": 68.65056233917646,
+"gx2": 0,
+"max_p1": [
+-0.8189910661917992,
+"×10"
+],
+"max_heim": [
+-1.1224646950152675,
+"÷2"
+],
+"max_goals": [
+0,
+"×0,9"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": []
+},
+{
+"key": "K08.K_SO",
+"n": 16,
+"klass": [
+"schwach"
+],
+"fein_p1": [
+-0.2,
+0.0
+],
+"grob_p1": [
+-0.4,
+0.1
+],
+"grob_heim": [
+-0.0,
+0.2
+],
+"grob_goals": [
+0,
+0
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.2145360090314,
+"p1d2": 68.34358363963544,
+"gx2": 0,
+"max_p1": [
+-2.0702931871159933,
+"−Wert"
+],
+"max_heim": [
+-1.103824153169633,
+"0"
+],
+"max_goals": [
+0,
+"×0,9"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"p1",
+"p2"
+]
+},
+{
+"key": "K08.DISC_MIN",
+"n": 16,
+"klass": [
+"schwach"
+],
+"fein_p1": [
+0.0,
+0.0
+],
+"grob_p1": [
+0.0,
+0.0
+],
+"grob_heim": [
+0.0,
+0.0
+],
+"grob_goals": [
+0,
+0
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.17548748435328,
+"p1d2": 69.17548748435327,
+"gx2": 0.003,
+"max_p1": [
+-1.0540592480386692,
+"×10"
+],
+"max_heim": [
+5.240933161415477,
+"×100"
+],
+"max_goals": [
+1.362,
+"×100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"ge10",
+"goals",
+"pim",
+"shots"
+]
+},
+{
+"key": "K08.PEN_HARD_KINDS",
+"n": 14,
+"klass": [
+"schwach"
+],
+"fein_p1": [
+-0.1,
+-0.0
+],
+"grob_p1": [
+-0.2,
+-0.1
+],
+"grob_heim": [
+0.2,
+-0.2
+],
+"grob_goals": [
+0.0,
+-0.0
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.28930530409016,
+"p1d2": 69.1864253167548,
+"gx2": -0.013,
+"max_p1": [
+-0.6154719115343568,
+"×5"
+],
+"max_heim": [
+0.7170874112446697,
+"×10"
+],
+"max_goals": [
+-0.028,
+"×5"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"big",
+"one",
+"ot"
+]
+},
+{
+"key": "K08.PEN_LOOSE",
+"n": 16,
+"klass": [
+"schwach"
+],
+"fein_p1": [
+0.0,
+0.0
+],
+"grob_p1": [
+0.1,
+-0.1
+],
+"grob_heim": [
+-0.1,
+-0.0
+],
+"grob_goals": [
+0.01,
+0.01
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.2614492306089,
+"p1d2": 68.92793456424218,
+"gx2": 0.02,
+"max_p1": [
+1.845397689971577,
+"Rand 1"
+],
+"max_heim": [
+4.670577528971677,
+"×100"
+],
+"max_goals": [
+1.001,
+"×100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"ge10",
+"goals",
+"pim",
+"shots"
+]
+},
+{
+"key": "K08.PEN_ENTRY",
+"n": 16,
+"klass": [
+"schwach"
+],
+"fein_p1": [
+0.1,
+-0.1
+],
+"grob_p1": [
+0.3,
+-0.0
+],
+"grob_heim": [
+-0.0,
+0.0
+],
+"grob_goals": [
+-0.01,
+0
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.29193958606184,
+"p1d2": 69.42724242502607,
+"gx2": 0.021,
+"max_p1": [
+1.3752548592661356,
+"×10"
+],
+"max_heim": [
+2.955288374675618,
+"×10"
+],
+"max_goals": [
+0.473,
+"×100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"ge10",
+"goals",
+"pim",
+"shots"
+]
+},
+{
+"key": "K08.PEN_DUMP_DEF",
+"n": 16,
+"klass": [
+"normal"
+],
+"fein_p1": [
+-0.5,
+-0.1
+],
+"grob_p1": [
+-0.6,
+-0.2
+],
+"grob_heim": [
+-0.6,
+-0.4
+],
+"grob_goals": [
+-0.02,
+-0.01
+],
+"absurd": {},
+"tool": false,
+"p1x2": 67.87612747771217,
+"p1d2": 68.84400590639322,
+"gx2": 0.058,
+"max_p1": [
+-3.5071550556227606,
+"×100"
+],
+"max_heim": [
+4.013075958093616,
+"×10"
+],
+"max_goals": [
+1.592,
+"×100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"one",
+"pim"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"pim",
+"shots"
+]
+},
+{
+"key": "K08.PEN_DUMP_ATT",
+"n": 16,
+"klass": [
+"schwach"
+],
+"fein_p1": [
+0.1,
+-0.1
+],
+"grob_p1": [
+0.2,
+-0.1
+],
+"grob_heim": [
+0.4,
+0.2
+],
+"grob_goals": [
+0.01,
+-0.01
+],
+"absurd": {},
+"tool": false,
+"p1x2": 67.71686635393245,
+"p1d2": 69.31036879212402,
+"gx2": 0.017,
+"max_p1": [
+4.435610310096621,
+"×100"
+],
+"max_heim": [
+3.2852911311989317,
+"×100"
+],
+"max_goals": [
+1.444,
+"×100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"pim",
+"shots"
+]
+},
+{
+"key": "K08.SHIFT_JITTER_MIN",
+"n": 15,
+"klass": [
+"normal"
+],
+"fein_p1": [
+-0.7,
+0.2
+],
+"grob_p1": [
+-0.1,
+0.3
+],
+"grob_heim": [
+-0.2,
+-0.0
+],
+"grob_goals": [
+0.01,
+-0.01
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.07375189542066,
+"p1d2": 68.84168012983727,
+"gx2": 0.161,
+"max_p1": [
+-3.314801457511379,
+"0"
+],
+"max_heim": [
+3.3028622435522763,
+"×5"
+],
+"max_goals": [
+0.294,
+"Mitte zu 1"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big"
+],
+"sig_e": [
+"goals"
+]
+},
+{
+"key": "K08.SHIFT_JITTER_SPAN",
+"n": 16,
+"klass": [
+"normal"
+],
+"fein_p1": [
+-0.2,
+-1.9
+],
+"grob_p1": [
+-0.3,
+0.8
+],
+"grob_heim": [
+1.4,
+0.7
+],
+"grob_goals": [
+-0.05,
+-0.04
+],
+"absurd": {},
+"tool": false,
+"p1x2": 67.16874536315454,
+"p1d2": 67.85198641433774,
+"gx2": 0.112,
+"max_p1": [
+-2.2022228071507897,
+"×5"
+],
+"max_heim": [
+4.422974764090725,
+"÷100"
+],
+"max_goals": [
+0.175,
+"÷100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"one"
+],
+"sig_e": [
+"big",
+"ot"
+]
+},
+{
+"key": "K08.RUSH_MIN",
+"n": 9,
+"klass": [
+"schwach"
+],
+"fein_p1": [],
+"grob_p1": [
+0.5,
+0.2
+],
+"grob_heim": [
+0.9,
+0.3
+],
+"grob_goals": [
+0.0,
+0.01
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.83572474627653,
+"p1d2": 67.5767061671399,
+"gx2": 0.026,
+"max_p1": [
+-1.5987813172133798,
+"÷2"
+],
+"max_heim": [
+4.237027705593974,
+"−Wert"
+],
+"max_goals": [
+1.059,
+"−Wert"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"ge10",
+"goals",
+"ot",
+"shots"
+]
+},
+{
+"key": "K08.RUSH_MAX",
+"n": 10,
+"klass": [
+"schwach"
+],
+"fein_p1": [],
+"grob_p1": [
+-0.0,
+0.0
+],
+"grob_heim": [
+0.1,
+0.0
+],
+"grob_goals": [
+0.0,
+0.0
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.17548748435328,
+"p1d2": 67.85680595847865,
+"gx2": 0.002,
+"max_p1": [
+-2.3618084445924694,
+"−Wert"
+],
+"max_heim": [
+1.8484318531761446,
+"−Wert"
+],
+"max_goals": [
+-0.515,
+"−Wert"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"shots"
+]
+},
+{
+"key": "K08.ICING_SKATE",
+"n": 15,
+"klass": [
+"schwach"
+],
+"fein_p1": [
+-0.2,
+0.0
+],
+"grob_p1": [
+-0.3,
+-0.1
+],
+"grob_heim": [
+0.7,
+0.6
+],
+"grob_goals": [
+-0.02,
+-0.01
+],
+"absurd": {},
+"tool": false,
+"p1x2": 67.90266912350128,
+"p1d2": 69.17439794823188,
+"gx2": 0.114,
+"max_p1": [
+-1.2728183608519998,
+"×2"
+],
+"max_heim": [
+3.40556819946827,
+"Mitte zu 1"
+],
+"max_goals": [
+0.15,
+"×5"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"ot",
+"shots"
+]
+},
+{
+"key": "K08.ICING_GPUCK",
+"n": 15,
+"klass": [
+"schwach",
+"gedeckelt"
+],
+"fein_p1": [
+-0.1,
+-0.2
+],
+"grob_p1": [
+-0.1,
+-0.2
+],
+"grob_heim": [
+0.2,
+0.3
+],
+"grob_goals": [
+-0.03,
+-0.01
+],
+"absurd": {},
+"tool": false,
+"p1x2": 68.95471535392834,
+"p1d2": 68.69604204791216,
+"gx2": -0.048,
+"max_p1": [
+-1.4904036437263244,
+"−Wert"
+],
+"max_heim": [
+2.048034366697749,
+"÷100"
+],
+"max_goals": [
+0.185,
+"×100"
+],
+"kipp": null,
+"cap": "goals bleibt ab ×10 stehen; ",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"ge10",
+"shots"
+]
+},
+{
+"key": "K08.ENTRY_MIN",
+"n": 10,
+"klass": [
+"normal"
+],
+"fein_p1": [
+-0.5
+],
+"grob_p1": [
+-0.3
+],
+"grob_heim": [
+0.3
+],
+"grob_goals": [
+0.03
+],
+"absurd": {},
+"tool": false,
+"p1x2": 66.79805119764848,
+"p1d2": 67.79711570869023,
+"gx2": 0.206,
+"max_p1": [
+-3.8117369016193123,
+"×10"
+],
+"max_heim": [
+2.0960352551776893,
+"×2"
+],
+"max_goals": [
+0.382,
+"×100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"one",
+"ot"
+],
+"sig_e": [
+"ge10",
+"goals",
+"pim",
+"shots"
+]
+},
+{
+"key": "K08.OFFSIDE_TEMPO_EXP",
+"n": 7,
+"klass": [
+"schwach",
+"gedeckelt"
+],
+"fein_p1": [],
+"grob_p1": [
+-0.3
+],
+"grob_heim": [
+0.1
+],
+"grob_goals": [
+0.01
+],
+"absurd": {},
+"tool": false,
+"p1x2": 68.06808618275308,
+"p1d2": null,
+"gx2": -0.016,
+"max_p1": [
+-8.033706805171903,
+"×10"
+],
+"max_heim": [
+1.160915472830446,
+"×5"
+],
+"max_goals": [
+-1.918,
+"×100"
+],
+"kipp": null,
+"cap": "p1 bleibt ab ×10 stehen; ",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"p1",
+"p2",
+"pim",
+"shots"
+]
+},
+{
+"key": "K08.DUMP_AFTER_ENTRY",
+"n": 15,
+"klass": [
+"schwach",
+"gedeckelt"
+],
+"fein_p1": [
+-0.1,
+0.3
+],
+"grob_p1": [
+-0.6,
+-0.1
+],
+"grob_heim": [
+-0.1,
+0.3
+],
+"grob_goals": [
+-0.05,
+0.0
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.12067156719823,
+"p1d2": 67.56010474961774,
+"gx2": 0.033,
+"max_p1": [
+-2.5977440904782867,
+"×100"
+],
+"max_heim": [
+3.1123314590543814,
+"×100"
+],
+"max_goals": [
+-0.221,
+"×10"
+],
+"kipp": null,
+"cap": "goals bleibt ab ×10 stehen; ",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"big",
+"goals",
+"pim",
+"shots"
+]
+},
+{
+"key": "K08.RB_MIN",
+"n": 15,
+"klass": [
+"schwach"
+],
+"fein_p1": [
+0.1,
+-0.0
+],
+"grob_p1": [
+0.1,
+-0.0
+],
+"grob_heim": [
+-0.2,
+0.0
+],
+"grob_goals": [
+-0.0,
+-0.01
+],
+"absurd": {},
+"tool": false,
+"p1x2": 68.02098432605861,
+"p1d2": 69.357298080659,
+"gx2": 0.027,
+"max_p1": [
+2.388308733990044,
+"×100"
+],
+"max_heim": [
+3.6181203711066274,
+"×100"
+],
+"max_goals": [
+5.088,
+"×100"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"shots"
+]
+},
+{
+"key": "K08.RB_DANGER_MIN",
+"n": 7,
+"klass": [
+"tot"
+],
+"fein_p1": [],
+"grob_p1": [
+-0.0
+],
+"grob_heim": [
+-0.0
+],
+"grob_goals": [
+0.0
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.17548748435327,
+"p1d2": null,
+"gx2": 0,
+"max_p1": [
+-0.2190309744232195,
+"−Wert"
+],
+"max_heim": [
+0.42336728806063917,
+"−Wert"
+],
+"max_goals": [
+0.031,
+"−Wert"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": []
+},
+{
+"key": "K08.RB_DANGER_MAX",
+"n": 9,
+"klass": [
+"schwach"
+],
+"fein_p1": [],
+"grob_p1": [
+-0.4,
+0.0
+],
+"grob_heim": [
+-0.6,
+0.0
+],
+"grob_goals": [
+-0.06,
+0.03
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.14571961397601,
+"p1d2": null,
+"gx2": 0.105,
+"max_p1": [
+-2.330847226980694,
+"−Wert"
+],
+"max_heim": [
+-0.9753707416451505,
+"÷10"
+],
+"max_goals": [
+-0.418,
+"−Wert"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"p1"
+]
+},
+{
+"key": "K08.KEEP_MISS_PTS",
+"n": 9,
+"klass": [
+"normal",
+"gedeckelt"
+],
+"fein_p1": [],
+"grob_p1": [
+0.2,
+0.5
+],
+"grob_heim": [
+0.2,
+0.7
+],
+"grob_goals": [
+-0.16,
+0.11
+],
+"absurd": {},
+"tool": false,
+"p1x2": 68.0977566901956,
+"p1d2": null,
+"gx2": 0.595,
+"max_p1": [
+-4.39788987885008,
+"×100"
+],
+"max_heim": [
+2.19507226034861,
+"×100"
+],
+"max_goals": [
+11.266,
+"×100"
+],
+"kipp": null,
+"cap": "p1 bleibt ab ×10 stehen; ",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"ge10",
+"goals",
+"shots"
+],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"one",
+"ot",
+"p2",
+"shots"
+]
+},
+{
+"key": "K08.LATE_SECONDS",
+"n": 14,
+"klass": [
+"tot"
+],
+"fein_p1": [
+0.0,
+0.0
+],
+"grob_p1": [
+0.0,
+0.0
+],
+"grob_heim": [
+0.0,
+0.0
+],
+"grob_goals": [
+-0.0,
+0.0
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.32548162717514,
+"p1d2": 69.17548748435328,
+"gx2": 0.002,
+"max_p1": [
+0.2149593414537918,
+"×10"
+],
+"max_heim": [
+-0.30292457311185217,
+"×10"
+],
+"max_goals": [
+0.013,
+"×5"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": []
+},
+{
+"key": "K08.OT_PICK_NOISE",
+"n": 13,
+"klass": [
+"tot"
+],
+"fein_p1": [
+-0.0,
+0.0
+],
+"grob_p1": [
+-0.1,
+-0.0
+],
+"grob_heim": [
+0.0,
+-0.1
+],
+"grob_goals": [
+0,
+0
+],
+"absurd": {},
+"tool": false,
+"p1x2": 69.48423864737984,
+"p1d2": 69.25829883755908,
+"gx2": 0,
+"max_p1": [
+-0.516301077010624,
+"−Wert"
+],
+"max_heim": [
+-0.576236647421517,
+"×100"
+],
+"max_goals": [
+0,
+"×0,9"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": []
+},
+{
+"key": "K08.OT_SHOT_FROM",
+"n": 16,
+"klass": [
+"tot"
+],
+"fein_p1": [
+-0.1,
+-0.1
+],
+"grob_p1": [
+-0.1,
+-0.3
+],
+"grob_heim": [
+0.0,
+-0.1
+],
+"grob_goals": [
+0,
+0
+],
+"absurd": {},
+"tool": false,
+"p1x2": 68.57621319551522,
+"p1d2": 69.66575771333268,
+"gx2": 0,
+"max_p1": [
+-1.3047635583199764,
+"Mitte zu 1"
+],
+"max_heim": [
+-2.118899293753394,
+"−Wert"
+],
+"max_goals": [
+0,
+"×0,9"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": []
+},
+{
+"key": "K08.OT_CLEAR",
+"n": 15,
+"klass": [
+"tot"
+],
+"fein_p1": [
+0.0,
+0.1
+],
+"grob_p1": [
+-0.1,
+0.2
+],
+"grob_heim": [
+-0.5,
+0.0
+],
+"grob_goals": [
+0,
+0
+],
+"absurd": {},
+"tool": false,
+"p1x2": 68.30851857202279,
+"p1d2": 69.16605887229932,
+"gx2": 0,
+"max_p1": [
+-1.0352907909466325,
+"÷5"
+],
+"max_heim": [
+-1.1057422991003634,
+"÷5"
+],
+"max_goals": [
+0,
+"×0,9"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": []
+},
+{
+"key": "K08.OT_SWITCH",
+"n": 16,
+"klass": [
+"tot"
+],
+"fein_p1": [
+-0.2,
+-0.1
+],
+"grob_p1": [
+0.0,
+-0.2
+],
+"grob_heim": [
+-0.6,
+0.0
+],
+"grob_goals": [
+0,
+0
+],
+"absurd": {},
+"tool": false,
+"p1x2": 68.57687732464636,
+"p1d2": 68.28944340253993,
+"gx2": 0,
+"max_p1": [
+-1.0567011371061454,
+"−Wert"
+],
+"max_heim": [
+-0.8097999536418499,
+"÷100"
+],
+"max_goals": [
+0,
+"×0,9"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": []
+},
+{
+"key": "K08_COVER.LW",
+"n": 10,
+"klass": [
+"schwach"
+],
+"fein_p1": [],
+"grob_p1": [
+0,
+0.2
+],
+"grob_heim": [
+0,
+0.9
+],
+"grob_goals": [
+0,
+0.0
+],
+"absurd": {},
+"tool": true,
+"p1x2": 50,
+"p1d2": 68.39883850420279,
+"gx2": 0,
+"max_p1": [
+0.8967085458546791,
+"÷10"
+],
+"max_heim": [
+2.9840569870106535,
+"÷2"
+],
+"max_goals": [
+0.285,
+"÷10"
+],
+"kipp": "×2",
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"ge10",
+"goals",
+"shots"
+]
+},
+{
+"key": "K08_COVER.RW",
+"n": 9,
+"klass": [
+"normal"
+],
+"fein_p1": [],
+"grob_p1": [
+0.0,
+-0.8
+],
+"grob_heim": [
+-0.0,
+0.9
+],
+"grob_goals": [
+0.04,
+0.02
+],
+"absurd": {},
+"tool": true,
+"p1x2": 50,
+"p1d2": null,
+"gx2": 0,
+"max_p1": [
+-3.5958561869343413,
+"÷5"
+],
+"max_heim": [
+2.841423410185122,
+"÷5"
+],
+"max_goals": [
+0.215,
+"÷10"
+],
+"kipp": "×2",
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"big",
+"shots"
+],
+"sig_e": [
+"goals"
+]
+},
+{
+"key": "K08_COVER.C",
+"n": 14,
+"klass": [
+"schwach",
+"gedeckelt"
+],
+"fein_p1": [
+0,
+0
+],
+"grob_p1": [
+0,
+0
+],
+"grob_heim": [
+0,
+0
+],
+"grob_goals": [
+0,
+0
+],
+"absurd": {},
+"tool": true,
+"p1x2": 68.3205433204476,
+"p1d2": 50,
+"gx2": 0.211,
+"max_p1": [
+-2.8624435773901666,
+"0"
+],
+"max_heim": [
+1.7785833759718415,
+"×2"
+],
+"max_goals": [
+0.211,
+"×2"
+],
+"kipp": "÷2",
+"cap": "goals bleibt ab ×10 stehen; ",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"ge10",
+"goals"
+]
+},
+{
+"key": "K08_COVER.LD",
+"n": 8,
+"klass": [
+"schwach"
+],
+"fein_p1": [],
+"grob_p1": [
+-0.1
+],
+"grob_heim": [
+0.8
+],
+"grob_goals": [
+-0.02
+],
+"absurd": {},
+"tool": true,
+"p1x2": 68.1010905175734,
+"p1d2": 71.82241106543205,
+"gx2": 0.038,
+"max_p1": [
+2.6469235810787666,
+"÷2"
+],
+"max_heim": [
+3.2477436117349967,
+"÷5"
+],
+"max_goals": [
+0.068,
+"÷5"
+],
+"kipp": "×5",
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"ot"
+]
+},
+{
+"key": "homeEdge (Eingabe)",
+"n": 12,
+"klass": [
+"schwach"
+],
+"fein_p1": [],
+"grob_p1": [],
+"grob_heim": [],
+"grob_goals": [],
+"absurd": {},
+"tool": true,
+"p1x2": null,
+"p1d2": null,
+"gx2": null,
+"max_p1": [
+6.108421450357241,
+"1"
+],
+"max_heim": [
+-19.579290227052596,
+"0.2"
+],
+"max_goals": [
+2.6613,
+"1"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [],
+"sig_e": [
+"big",
+"ge10",
+"goals",
+"heim",
+"one",
+"ot",
+"p1",
+"p2",
+"pim",
+"shots"
+]
+},
+{
+"key": "LINEUP.OFF_POSITION_MARGIN",
+"n": 7,
+"klass": [
+"normal"
+],
+"fein_p1": [],
+"grob_p1": [
+0.7,
+0.1
+],
+"grob_heim": [
+-1.1,
+0.1
+],
+"grob_goals": [
+0.08,
+0.04
+],
+"absurd": {},
+"tool": false,
+"p1x2": null,
+"p1d2": null,
+"gx2": null,
+"max_p1": [
+-0.8546603131169945,
+"0"
+],
+"max_heim": [
+1.058990317592027,
+"0"
+],
+"max_goals": [
+0.1515999999999993,
+"10"
+],
+"kipp": null,
+"cap": "",
+"errs": 0,
+"hangs": 0,
+"newbad": {},
+"sig_fg": [
+"ge10"
+],
+"sig_e": [
+"ge10",
+"goals"
+]
+}
+]

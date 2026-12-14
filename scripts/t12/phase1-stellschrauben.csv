@@ -1,0 +1,540 @@
+key;inventur;art;blaetter;gelesen;weg;phase;p12;hinweis
+C.AUTO_PULL_GA_EARLY;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Torhüterwechsel durch den Trainer
+C.AUTO_PULL_EARLY_UNTIL;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Torhüterwechsel durch den Trainer
+C.AUTO_PULL_GA_LATE;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Torhüterwechsel durch den Trainer
+C.AUTO_PULL_LATE_UNTIL;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Torhüterwechsel durch den Trainer
+C.HOME;ja;Zahl;1;teils nur mit Manager-Wahl (1 Einträge);im Spiel;2;keine;Heimvorteil
+C.HOME_BASE;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;2;keine;Heimvorteil aus Zuschauern (homeEdge)
+C.HOME_CROWD;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;2;keine;Heimvorteil aus Zuschauern (homeEdge)
+C.HOME_ATMOS;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;2;keine;Heimvorteil aus Zuschauern (homeEdge)
+C.POS_FIT_SIDE;ja;Zahl;1;KI-Spiele;im Spiel;3;keine;fremde Position
+C.POS_FIT_C_TO_W;ja;Zahl;1;KI-Spiele;im Spiel;3;keine;fremde Position
+C.POS_FIT_W_TO_C;ja;Zahl;1;KI-Spiele;im Spiel;3;keine;fremde Position
+C.POS_FIT_CROSS;ja;Zahl;1;KI-Spiele;im Spiel;3;keine;fremde Position
+CAPTAIN_PICK.NEW;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;7;deutlich;Kapitänswahl (Eingabe captainId)
+CAPTAIN_PICK.DEPOSED;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;7;deutlich;Kapitänswahl (Eingabe captainId)
+CAPTAIN_PICK.DEPOSED_TEAMPLAYER;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;7;deutlich;Kapitänswahl (Eingabe captainId)
+CHARACTER.corporate;nein;Tabelle;2;nie;Zustand/Eingabe vor dem Spiel;7;deutlich;Charakterzüge (Entstehung)
+CHARACTER.patron;nein;Tabelle;2;nie;Zustand/Eingabe vor dem Spiel;7;deutlich;Charakterzüge (Entstehung)
+CHARACTER.tradition;nein;Tabelle;2;nie;Zustand/Eingabe vor dem Spiel;7;deutlich;Charakterzüge (Entstehung)
+CHARACTER.development;nein;Tabelle;2;nie;Zustand/Eingabe vor dem Spiel;7;deutlich;Charakterzüge (Entstehung)
+CHARACTER.promoted;nein;Tabelle;2;nie;Zustand/Eingabe vor dem Spiel;7;deutlich;Charakterzüge (Entstehung)
+CHEM.GROWTH;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;7;deutlich;Reihenchemie zwischen den Spielen
+CHEM.TARGET;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;7;deutlich;Reihenchemie zwischen den Spielen
+CHEM.TEAMPLAYER_BONUS;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;7;deutlich;Reihenchemie zwischen den Spielen
+CHEM.DECAY;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;7;deutlich;Reihenchemie zwischen den Spielen
+CHEM.FORGET_BELOW_START;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;7;deutlich;Reihenchemie zwischen den Spielen
+COACH_INTENSITIES.0;nein;Liste;3;nie;Zustand/Eingabe vor dem Spiel;6;gering;Trainingsintensität des Trainers
+COACH_INTENSITIES.1;nein;Liste;3;nie;Zustand/Eingabe vor dem Spiel;6;gering;Trainingsintensität des Trainers
+COACH_INTENSITIES.2;nein;Liste;3;nie;Zustand/Eingabe vor dem Spiel;6;gering;Trainingsintensität des Trainers
+COACH_INTENSITIES.3;nein;Liste;3;nie;Zustand/Eingabe vor dem Spiel;6;gering;Trainingsintensität des Trainers
+COMMENTARY.DEFLECT_CHANCE_POINT;ja;Zahl;1;nie;im Spielbereich, nie gelesen;ausgeschlossen;keine;rein darstellend (Ticker, Zeitlupe)
+COMMENTARY.DEFLECT_CHANCE_TIP;ja;Zahl;1;nie;im Spielbereich, nie gelesen;ausgeschlossen;keine;rein darstellend (Ticker, Zeitlupe)
+COMMENTARY.SLOWMO_XG;ja;Zahl;1;nie;im Spielbereich, nie gelesen;ausgeschlossen;keine;rein darstellend (Ticker, Zeitlupe)
+COMMENTARY.SLOWMO_SCENES;ja;Zahl;1;nie;im Spielbereich, nie gelesen;ausgeschlossen;keine;rein darstellend (Ticker, Zeitlupe)
+COMMENTARY.TRAIT_LINE;ja;Zahl;1;nie;im Spielbereich, nie gelesen;ausgeschlossen;keine;rein darstellend (Ticker, Zeitlupe)
+COMMENTARY.MOMENTUM_LINES;ja;Zahl;1;nie;im Spielbereich, nie gelesen;ausgeschlossen;keine;rein darstellend (Ticker, Zeitlupe)
+COMMENTARY.MOMENTUM_GAP;ja;Zahl;1;nie;im Spielbereich, nie gelesen;ausgeschlossen;keine;rein darstellend (Ticker, Zeitlupe)
+COMMENTARY.HARD_HIT_LINES;ja;Zahl;1;nie;im Spielbereich, nie gelesen;ausgeschlossen;keine;rein darstellend (Ticker, Zeitlupe)
+COMMENTARY.HARD_HIT_CHANCE;ja;Zahl;1;nie;im Spielbereich, nie gelesen;ausgeschlossen;keine;rein darstellend (Ticker, Zeitlupe)
+COMMENTARY.PP_START_CHANCE;ja;Zahl;1;nie;im Spielbereich, nie gelesen;ausgeschlossen;keine;rein darstellend (Ticker, Zeitlupe)
+COMMENTARY.PERIOD_SUMMARY_CHANCE;ja;Zahl;1;nie;im Spielbereich, nie gelesen;ausgeschlossen;keine;rein darstellend (Ticker, Zeitlupe)
+COMMENTARY.STATE_TROTZ_DEFICIT;ja;Zahl;1;KI-Spiele;im Spiel;ausgeschlossen;keine;rein darstellend (Ticker, Zeitlupe)
+COMMENTARY.STATE_COLLAPSE_DEFICIT;ja;Zahl;1;KI-Spiele;im Spiel;ausgeschlossen;keine;rein darstellend (Ticker, Zeitlupe)
+COMMENTARY.STATE_MOOD_PTS;ja;Zahl;1;KI-Spiele;im Spiel;ausgeschlossen;keine;rein darstellend (Ticker, Zeitlupe)
+COMMENTARY.STATE_TIRED_PTS;ja;Zahl;1;KI-Spiele;im Spiel;ausgeschlossen;keine;rein darstellend (Ticker, Zeitlupe)
+COMMENTARY.STATE_TIRED_MAX;ja;Zahl;1;KI-Spiele;im Spiel;ausgeschlossen;keine;rein darstellend (Ticker, Zeitlupe)
+COMMENTARY.STATE_DUEL_MOOD;ja;Zahl;1;KI-Spiele;im Spiel;ausgeschlossen;keine;rein darstellend (Ticker, Zeitlupe)
+COMMENTARY.STATE_DUEL_TIRED;ja;Zahl;1;KI-Spiele;im Spiel;ausgeschlossen;keine;rein darstellend (Ticker, Zeitlupe)
+COMMENTARY.STATE_LINES;ja;Zahl;1;nie;im Spielbereich, nie gelesen;ausgeschlossen;keine;rein darstellend (Ticker, Zeitlupe)
+COMMENTARY.SCORE_LINES;ja;Zahl;1;nie;im Spielbereich, nie gelesen;ausgeschlossen;keine;rein darstellend (Ticker, Zeitlupe)
+COND.DRAIN_PER_MIN;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Fitness/Form zwischen den Spielen
+COND.OVERLOAD_PER_MIN;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Fitness/Form zwischen den Spielen
+COND.OVERLOAD_FROM_F;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Fitness/Form zwischen den Spielen
+COND.OVERLOAD_FROM_D;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Fitness/Form zwischen den Spielen
+COND.DRAIN_GOALIE;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Fitness/Form zwischen den Spielen
+COND.RECOVER_BASE;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Fitness/Form zwischen den Spielen
+COND.RECOVER_STAMINA;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Fitness/Form zwischen den Spielen
+COND.FORM_REVERT;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Fitness/Form zwischen den Spielen
+COND.FORM_REVERT_IDLE;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Fitness/Form zwischen den Spielen
+CROWD.FACTOR_MIN;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;2;keine;Zuschauer → Heimvorteil (homeEdge)
+CROWD.MIN_MULT;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;2;keine;Zuschauer → Heimvorteil (homeEdge)
+CROWD.TABLE_FROM_DAY;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;2;keine;Zuschauer → Heimvorteil (homeEdge)
+CROWD.TOP_OPP_PLACE;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;2;keine;Zuschauer → Heimvorteil (homeEdge)
+CROWD.FORM_GAMES;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;2;keine;Zuschauer → Heimvorteil (homeEdge)
+CROWD.FORM_MIN;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;2;keine;Zuschauer → Heimvorteil (homeEdge)
+CROWD.STAR_DEFAULT;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;2;keine;Zuschauer → Heimvorteil (homeEdge)
+CROWD.EVENT_SCALE;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;2;keine;Zuschauer → Heimvorteil (homeEdge)
+CROWD.STAND_MOOD;ja;Tabelle;2;nie;Zustand/Eingabe vor dem Spiel;2;keine;Zuschauer → Heimvorteil (homeEdge)
+CROWD.PRICE_FACTOR;ja;Liste;2;nie;Zustand/Eingabe vor dem Spiel;2;keine;Zuschauer → Heimvorteil (homeEdge)
+CROWD.MIN_PRICE;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;2;keine;Zuschauer → Heimvorteil (homeEdge)
+CROWD.WEEKDAY_ONLY_WEEKEND;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;2;keine;Zuschauer → Heimvorteil (homeEdge)
+CROWD.AWAY_DIST;ja;Liste;2;nie;Zustand/Eingabe vor dem Spiel;2;keine;Zuschauer → Heimvorteil (homeEdge)
+CROWD.AWAY_DERBY;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;2;keine;Zuschauer → Heimvorteil (homeEdge)
+CROWD.AWAY_PRICE_EXP;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;2;keine;Zuschauer → Heimvorteil (homeEdge)
+CROWD.AWAY_PRICE;ja;Liste;2;nie;Zustand/Eingabe vor dem Spiel;2;keine;Zuschauer → Heimvorteil (homeEdge)
+CROWD.AWAY_BLOCK_DERBY;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;2;keine;Zuschauer → Heimvorteil (homeEdge)
+CROWD.FREE_STANDING_SHARE;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;2;keine;Zuschauer → Heimvorteil (homeEdge)
+CROWD.ATMOS;ja;Tabelle;11;nie;Zustand/Eingabe vor dem Spiel;2;keine;Zuschauer → Heimvorteil (homeEdge)
+CROWD.PRESALE;ja;Tabelle;4;nie;Zustand/Eingabe vor dem Spiel;2;keine;Zuschauer → Heimvorteil (homeEdge)
+CROWD.SUGGEST;ja;Tabelle;3;nie;Zustand/Eingabe vor dem Spiel;2;keine;Zuschauer → Heimvorteil (homeEdge)
+FORM_EXP.OFF_REF;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Form gegen Erwartung zwischen den Spielen
+FORM_EXP.PTS60_F;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Form gegen Erwartung zwischen den Spielen
+FORM_EXP.PTS_Q_F;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Form gegen Erwartung zwischen den Spielen
+FORM_EXP.PTS60_D;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Form gegen Erwartung zwischen den Spielen
+FORM_EXP.PTS_Q_D;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Form gegen Erwartung zwischen den Spielen
+FORM_EXP.PTS_GAP;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Form gegen Erwartung zwischen den Spielen
+FORM_EXP.XG60_F;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Form gegen Erwartung zwischen den Spielen
+FORM_EXP.XG_Q_F;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Form gegen Erwartung zwischen den Spielen
+FORM_EXP.XG60_D;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Form gegen Erwartung zwischen den Spielen
+FORM_EXP.XG_Q_D;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Form gegen Erwartung zwischen den Spielen
+FORM_EXP.XG_GAP;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Form gegen Erwartung zwischen den Spielen
+FORM_EXP.PM_GAP;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Form gegen Erwartung zwischen den Spielen
+FORM_EXP.PM_Q;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Form gegen Erwartung zwischen den Spielen
+FORM_EXP.WIN_K;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Form gegen Erwartung zwischen den Spielen
+FORM_EXP.W_PTS;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Form gegen Erwartung zwischen den Spielen
+FORM_EXP.W_XG;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Form gegen Erwartung zwischen den Spielen
+FORM_EXP.W_PM;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Form gegen Erwartung zwischen den Spielen
+FORM_EXP.W_WIN;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Form gegen Erwartung zwischen den Spielen
+FORM_EXP.PIM_FROM;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Form gegen Erwartung zwischen den Spielen
+FORM_EXP.PIM_HIT;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Form gegen Erwartung zwischen den Spielen
+FORM_EXP.GA_W;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Form gegen Erwartung zwischen den Spielen
+FORM_EXP.SV_MIN_SHOTS;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Form gegen Erwartung zwischen den Spielen
+INJ.GAME_BASE;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungen nach dem Spiel (Ausfälle)
+INJ.TRAINING_BASE;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungen nach dem Spiel (Ausfälle)
+INJ.GOALIE;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungen nach dem Spiel (Ausfälle)
+INJ.KNOCK_SHARE;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungen nach dem Spiel (Ausfälle)
+INJ.KNOCK_FITNESS;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungen nach dem Spiel (Ausfälle)
+INJ.FORM_HIT_PER_WEEK;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungen nach dem Spiel (Ausfälle)
+INJ.FORM_HIT_MIN;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungen nach dem Spiel (Ausfälle)
+INJ.FORM_HIT_MAX;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungen nach dem Spiel (Ausfälle)
+INJ.FORM_INJURED_TARGET;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungen nach dem Spiel (Ausfälle)
+INJ.MED;ja;Tabelle;13;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungen nach dem Spiel (Ausfälle)
+INJ.PRONE_BASE;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungen nach dem Spiel (Ausfälle)
+INJ.PRONE_DIV;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungen nach dem Spiel (Ausfälle)
+INJ.PRONE_MIN;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungen nach dem Spiel (Ausfälle)
+INJ.PRONE_MAX;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungen nach dem Spiel (Ausfälle)
+INJ.AGE_OLD_FROM;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungen nach dem Spiel (Ausfälle)
+INJ.AGE_OLD;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungen nach dem Spiel (Ausfälle)
+INJ.AGE_MID_FROM;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungen nach dem Spiel (Ausfälle)
+INJ.AGE_MID;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungen nach dem Spiel (Ausfälle)
+INJ.FIT_LOW_BELOW;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungen nach dem Spiel (Ausfälle)
+INJ.FIT_LOW;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungen nach dem Spiel (Ausfälle)
+INJ.FIT_MID_BELOW;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungen nach dem Spiel (Ausfälle)
+INJ.FIT_MID;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungen nach dem Spiel (Ausfälle)
+INJ.GOALIE_SKIP_HEAD;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungen nach dem Spiel (Ausfälle)
+INJ.DAYS_MIN;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungen nach dem Spiel (Ausfälle)
+INJ.DAYS_CURVE;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungen nach dem Spiel (Ausfälle)
+INJ.KNOCK_FULL_UNTIL;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungen nach dem Spiel (Ausfälle)
+INJ.RELAPSE_PLAYED;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungen nach dem Spiel (Ausfälle)
+INJ.RELAPSE_EXTRA;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungen nach dem Spiel (Ausfälle)
+INJ.RELAPSE_MIN_DAYS;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungen nach dem Spiel (Ausfälle)
+INJ.RELAPSE_FORM;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungen nach dem Spiel (Ausfälle)
+INJ.PHYS_HARD;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungen nach dem Spiel (Ausfälle)
+INJ.PHYS_FAIR;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungen nach dem Spiel (Ausfälle)
+INJ.EXPOSURE_REF;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungen nach dem Spiel (Ausfälle)
+INJ.EXPOSURE_MIN;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungen nach dem Spiel (Ausfälle)
+INJ.EXPOSURE_MAX;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungen nach dem Spiel (Ausfälle)
+INJ.LOAD_MIN;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungen nach dem Spiel (Ausfälle)
+INJ.LOAD_REF;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungen nach dem Spiel (Ausfälle)
+INJ.LOAD_EXP;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungen nach dem Spiel (Ausfälle)
+INJ.TRAINING_GOALIE;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungen nach dem Spiel (Ausfälle)
+INJURY.prellung;nein;Tabelle;6;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungsarten (Ausfalldauer)
+INJURY.zerrung;nein;Tabelle;6;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungsarten (Ausfalldauer)
+INJURY.leiste;nein;Tabelle;6;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungsarten (Ausfalldauer)
+INJURY.ruecken;nein;Tabelle;6;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungsarten (Ausfalldauer)
+INJURY.muskelfaser;nein;Tabelle;6;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungsarten (Ausfalldauer)
+INJURY.gehirnerschuetterung;nein;Tabelle;6;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungsarten (Ausfalldauer)
+INJURY.baender;nein;Tabelle;6;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungsarten (Ausfalldauer)
+INJURY.bruch;nein;Tabelle;6;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungsarten (Ausfalldauer)
+INJURY.schwer;nein;Tabelle;6;nie;Zustand/Eingabe vor dem Spiel;6;gering;Verletzungsarten (Ausfalldauer)
+INTENSITY.hard;nein;Tabelle;6;nie;Zustand/Eingabe vor dem Spiel;6;gering;Trainingsintensität
+INTENSITY.medium;nein;Tabelle;6;nie;Zustand/Eingabe vor dem Spiel;6;gering;Trainingsintensität
+INTENSITY.light;nein;Tabelle;6;nie;Zustand/Eingabe vor dem Spiel;6;gering;Trainingsintensität
+INTENSITY.recovery;nein;Tabelle;6;nie;Zustand/Eingabe vor dem Spiel;6;gering;Trainingsintensität
+K08.K;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.T_BIG;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.T_LOSE;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.T_CLEAR;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.BIG_MULT;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.LOSE_PTS;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.MAX_DEF_WINS;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.MAX_SCENES;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.MISM_RATE;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.MISM_CAP;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.MISM_PTS;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.ROLE_TOP;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.MISFIT;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.FAM_DEFAULT;ja;Zahl;1;teils nur mit Manager-Wahl (1 Einträge);im Spiel;6;gering;Tagesform, Spielstand, Eingespieltheit
+K08.MISFIT_FAM_REF;ja;Zahl;1;KI-Spiele;im Spiel;6;gering;Tagesform, Spielstand, Eingespieltheit
+K08.MISFIT_FAM_SPAN;ja;Zahl;1;KI-Spiele;im Spiel;6;gering;Tagesform, Spielstand, Eingespieltheit
+K08.MISFIT_IQ_REF;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.MISFIT_IQ_SPAN;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.MISFIT_MIN;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.MISM_FAM_REF;ja;Zahl;1;KI-Spiele;im Spiel;6;gering;Tagesform, Spielstand, Eingespieltheit
+K08.MISM_SHARE;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.FAM_DZ_FROM;ja;Zahl;1;KI-Spiele;im Spiel;6;gering;Tagesform, Spielstand, Eingespieltheit
+K08.FAM_DZ_SPAN;ja;Zahl;1;KI-Spiele;im Spiel;6;gering;Tagesform, Spielstand, Eingespieltheit
+K08.FAM_DZ_MAX;ja;Zahl;1;KI-Spiele;im Spiel;6;gering;Tagesform, Spielstand, Eingespieltheit
+K08.TRAP_FROM;ja;Zahl;1;KI-Spiele;im Spiel;6;gering;Tagesform, Spielstand, Eingespieltheit
+K08.TRAP_SPAN;ja;Zahl;1;KI-Spiele;im Spiel;6;gering;Tagesform, Spielstand, Eingespieltheit
+K08.CHEM_REF;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Chemie, Züge, Momentum
+K08.CHEM_SPAN;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Chemie, Züge, Momentum
+K08.EDGE;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.THR;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.THR_point;nein;Zahl;1;KI-Spiele;im Spiel;4;keine;Taktik
+K08.THR_slot;nein;Zahl;1;KI-Spiele;im Spiel;4;keine;Taktik
+K08.THR_netFront;nein;Zahl;1;KI-Spiele;im Spiel;4;keine;Taktik
+K08.KEEP;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.KEEP_PTS;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.REBOUND;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.COUNTER_PTS;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.SHOT_BASE;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.SHOT_DANGER;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.K_G;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.K_GG;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.BLOCK;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.MISS;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.BLOCK_POINT;ja;Zahl;1;KI-Spiele;im Spiel;4;keine;Taktik
+K08.BLOCK_SWARM;ja;Zahl;1;KI-Spiele;im Spiel;4;keine;Taktik
+K08.SHOOT_EXP3;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.PASSER_SHOOT;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.EGO;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Chemie, Züge, Momentum
+K08.AIM;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.LAPSE;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.LAPSE_PTS;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.QUIET;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.NERVE;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.FREEZE;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.D_SHOT_Q;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.RB_DIRECT;nein;Schalter;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.RB_OVER;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.RB_XG;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.T_REBOUND;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.COUNT_XG;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.PATZER_XG;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.PP_ADV;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.PP_Q;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.PP_2X;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.AST1;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.AST2;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.AST_FILL;ja;Zahl;1;nie;im Spielbereich, nie gelesen;2;keine;tot: nur bei AST_VIS = false erreichbar (steht auf true)
+K08.AST_VIS;nein;Schalter;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.CLOCK;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.TSCALE;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.T_FACEOFF;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.T_BREAKOUT;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.T_NEUTRAL;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.T_LOOSE;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.T_SCENE;ja;Tabelle;6;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.SCENE_CLOCK;nein;Schalter;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.TEMPO;ja;Tabelle;3;KI-Spiele;im Spiel;4;keine;Taktik
+K08.TEMPO_RISK;ja;Tabelle;3;KI-Spiele;im Spiel;4;keine;Taktik
+K08.BO_TURN_PTS;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.BO_DEEP_PTS;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.RUSH_PTS;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.ENTRY_PTS;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.ENTRY_BIG_PTS;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.DUMP_PTS;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.TRAP;ja;Tabelle;4;KI-Spiele;im Spiel;4;keine;Taktik
+K08.TRAP_DUMP;ja;Zahl;1;KI-Spiele;im Spiel;4;keine;Taktik
+K08.FC_INT;ja;Tabelle;3;KI-Spiele;im Spiel;4;keine;Taktik
+K08.GAP;ja;Tabelle;3;KI-Spiele;im Spiel;4;keine;Taktik
+K08.GPUCK;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.GPP_BO;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.ICING;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.OFFSIDE;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.PUCK_STOP;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.SK_ICING;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.SK_RUSH;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.WR_BACK;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.WR_DUEL;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.FO_K;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.HOME_FO;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.CHK_K;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.STK_K;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.IQ_K;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.COMP_K;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.BLK_K;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.SP_K;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.AG_BLOCK;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.PHYS_DUEL;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.DZ_ADJ;ja;Tabelle;3;KI-Spiele;im Spiel;4;keine;Taktik
+K08.RB_CTRL;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.RB_DANGER;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.CHECK_BONUS;ja;Zahl;1;nie;im Spielbereich, nie gelesen;2;keine;tot: Schalter shutdown wird nie eingeschaltet
+K08.ST_MASTERY;ja;Zahl;1;KI-Spiele;im Spiel;4;keine;Taktik
+K08.FORM_SD;ja;Zahl;1;KI-Spiele;im Spiel;6;gering;Tagesform, Spielstand, Eingespieltheit
+K08.TRAIL_OFF;ja;Zahl;1;KI-Spiele;im Spiel;6;gering;Tagesform, Spielstand, Eingespieltheit
+K08.TRAIL_DEF;ja;Zahl;1;KI-Spiele;im Spiel;6;gering;Tagesform, Spielstand, Eingespieltheit
+K08.LEAD_RELAX;ja;Zahl;1;KI-Spiele;im Spiel;6;gering;Tagesform, Spielstand, Eingespieltheit
+K08.LEAD_RELAX_FROM;ja;Zahl;1;KI-Spiele;im Spiel;6;gering;Tagesform, Spielstand, Eingespieltheit
+K08.HOME_K;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.CHEM_K;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Chemie, Züge, Momentum
+K08.TB_KAEMPFER;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Chemie, Züge, Momentum
+K08.TB_SCHOEN;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Chemie, Züge, Momentum
+K08.TB_NERV;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Chemie, Züge, Momentum
+K08.TB_BIG;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Chemie, Züge, Momentum
+K08.TB_HEIM;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Chemie, Züge, Momentum
+K08.FOX_MASTERY;ja;Zahl;1;KI-Spiele;im Spiel;4;keine;Taktik
+K08.COACH_REACT;nein;Schalter;1;KI-Spiele;im Spiel;3;keine;Trainer
+K08.SHIFTS;nein;Schalter;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.SHIFT_F;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.SHIFT_D;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.SHIFT_PP;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.MU_HOME;ja;Zahl;1;teils nur mit Manager-Wahl (1 Einträge);im Spiel;2;keine;Spielmechanik
+K08.MU_AWAY;ja;Zahl;1;nie;im Spielbereich, nie gelesen;2;keine;Spielmechanik
+K08.PEN;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.HOTHEAD;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Chemie, Züge, Momentum
+K08.DISZ_COACH;ja;Zahl;1;KI-Spiele;im Spiel;3;keine;Trainer
+K08.PEN_SH;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.PEN_AWAY;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.P_2P2;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.P_MAJOR_BOARD;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.DELAYED_PTS;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.MOM_TAU_LOW;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Chemie, Züge, Momentum
+K08.MOM_TAU_MID;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Chemie, Züge, Momentum
+K08.MOM_TAU_HIGH;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Chemie, Züge, Momentum
+K08.MOM_BREAK;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Chemie, Züge, Momentum
+K08.MOM_PP;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Chemie, Züge, Momentum
+K08.TO_AT;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.TO_WINDOW;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.TO_RESET;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.MOM_DUEL_BIG;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Chemie, Züge, Momentum
+K08.MOM_DEF_BIG;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Chemie, Züge, Momentum
+K08.MOM_DEF;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Chemie, Züge, Momentum
+K08.MOM_BLOCK;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Chemie, Züge, Momentum
+K08.MOM_SHOT;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Chemie, Züge, Momentum
+K08.MOM_CHANCE;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Chemie, Züge, Momentum
+K08.MOM_SAVE;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Chemie, Züge, Momentum
+K08.MOM_GOAL;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Chemie, Züge, Momentum
+K08.MOM_GOAL2;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Chemie, Züge, Momentum
+K08.MOM_PEN;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Chemie, Züge, Momentum
+K08.MOM_KILL;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Chemie, Züge, Momentum
+K08.PULL1;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.PULL2;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.EN_BO;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.EN_CNT;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.OT_MIN;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.T_OT;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.OT_TOP;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.OT_CLUTCH;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.OT_BIG;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.OT_WIN;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.SO_BASE;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.K_SO;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.PROF_MIN;ja;Zahl;1;nie;ausgeschlossen;ausgeschlossen;keine;nur Weltgenerator (Spielertypen)
+K08.PROF_MAX;ja;Zahl;1;nie;ausgeschlossen;ausgeschlossen;keine;nur Weltgenerator (Spielertypen)
+K08.DISC_MIN;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.PEN_TACTIC;ja;Tabelle;3;teils nur mit Manager-Wahl (1 Einträge);im Spiel;4;keine;Taktik
+K08.PEN_HARD_KINDS;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.PEN_LOOSE;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.PEN_ENTRY;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.PEN_DUMP_DEF;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.PEN_DUMP_ATT;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.SHIFT_JITTER_MIN;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.SHIFT_JITTER_SPAN;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.PHYS_DUEL_TAC;ja;Tabelle;3;teils nur mit Manager-Wahl (1 Einträge);im Spiel;4;keine;Taktik
+K08.MOM_ZONE_BIG;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Chemie, Züge, Momentum
+K08.MOM_ZONE_SMALL;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Chemie, Züge, Momentum
+K08.MOM_GOAL2_WINDOW;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Chemie, Züge, Momentum
+K08.PUSH_MAX;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Chemie, Züge, Momentum
+K08.RUSH_MIN;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.RUSH_MAX;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.ICING_SKATE;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.ICING_GPUCK;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.TRAP_MAX;ja;Zahl;1;KI-Spiele;im Spiel;6;gering;Tagesform, Spielstand, Eingespieltheit
+K08.ENTRY_TRAP;ja;Zahl;1;KI-Spiele;im Spiel;4;keine;Taktik
+K08.ENTRY_MIN;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.OFFSIDE_W;ja;Tabelle;2;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.OFFSIDE_TEMPO_EXP;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.DUMP_AFTER_ENTRY;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.FC_INT_DUMP;ja;Zahl;1;KI-Spiele;im Spiel;4;keine;Taktik
+K08.RB_MIN;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.RB_DANGER_MIN;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.RB_DANGER_MAX;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.KEEP_MISS_PTS;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.LATE_SECONDS;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.OT_PICK_NOISE;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.OT_STYLE;ja;Tabelle;3;KI-Spiele, 2/3 Einträge nie;im Spiel;4;keine;teilweise tot: vorsichtig/offensiv unerreichbar (Taktikfeld ot fehlt im Datenformat)
+K08.OT_STYLE_OPP;ja;Zahl;1;KI-Spiele;im Spiel;4;keine;wirkungslos: multipliziert nur den unerreichbaren Stil des Gegners
+K08.OT_SHOT_FROM;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.OT_CLEAR;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.OT_SWITCH;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08.SO_GOALIE_W;ja;Tabelle;3;KI-Spiele;im Spiel;2;keine;Spielmechanik
+K08_BO.short;nein;Liste;4;KI-Spiele;im Spiel;4;keine;Taktik-Tabelle
+K08_BO.d2d;nein;Liste;4;teils nur mit Manager-Wahl (4 Einträge);im Spiel;4;keine;Taktik-Tabelle
+K08_BO.boards;nein;Liste;4;KI-Spiele;im Spiel;4;keine;Taktik-Tabelle
+K08_BO.stretch;nein;Liste;3;KI-Spiele;im Spiel;4;keine;Taktik-Tabelle
+K08_BO.carry;nein;Liste;3;teils nur mit Manager-Wahl (3 Einträge);im Spiel;4;keine;Taktik-Tabelle
+K08_BO_FC.short;nein;Tabelle;4;KI-Spiele;im Spiel;4;keine;Taktik-Tabelle
+K08_BO_FC.d2d;nein;Tabelle;4;teils nur mit Manager-Wahl (3 Einträge), 1/4 nie;im Spiel;4;keine;Taktik-Tabelle
+K08_BO_FC.boards;nein;Tabelle;4;KI-Spiele;im Spiel;4;keine;Taktik-Tabelle
+K08_BO_FC.stretch;nein;Tabelle;4;KI-Spiele;im Spiel;4;keine;Taktik-Tabelle
+K08_BO_FC.carry;nein;Tabelle;4;teils nur mit Manager-Wahl (3 Einträge), 1/4 nie;im Spiel;4;keine;Taktik-Tabelle
+K08_COVER.LW;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Tabelle der Spielmechanik
+K08_COVER.RW;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Tabelle der Spielmechanik
+K08_COVER.C;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Tabelle der Spielmechanik
+K08_COVER.LD;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Tabelle der Spielmechanik
+K08_COVER.RD;ja;Zahl;1;KI-Spiele;im Spiel;2;keine;Tabelle der Spielmechanik
+K08_DZ_SC.zone;nein;Tabelle;6;KI-Spiele;im Spiel;4;keine;Taktik-Tabelle
+K08_DZ_SC.man;nein;Tabelle;6;KI-Spiele;im Spiel;4;keine;Taktik-Tabelle
+K08_DZ_SC.swarm;nein;Tabelle;6;KI-Spiele;im Spiel;4;keine;Taktik-Tabelle
+K08_DZ_W.zone;nein;Tabelle;3;KI-Spiele;im Spiel;4;keine;Taktik-Tabelle
+K08_DZ_W.man;nein;Tabelle;3;KI-Spiele;im Spiel;4;keine;Taktik-Tabelle
+K08_DZ_W.swarm;nein;Tabelle;3;KI-Spiele;im Spiel;4;keine;Taktik-Tabelle
+K08_FOX_COUNTER.slot;nein;string;1;KI-Spiele;im Spiel;4;keine;Taktik-Tabelle
+K08_FOX_COUNTER.netFront;nein;string;1;teils nur mit Manager-Wahl (1 Einträge);im Spiel;4;keine;Taktik-Tabelle
+K08_FOX_COUNTER.cycle;nein;string;1;KI-Spiele;im Spiel;4;keine;Taktik-Tabelle
+K08_FOX_COUNTER.point;nein;string;1;KI-Spiele;im Spiel;4;keine;Taktik-Tabelle
+K08_PEN_KINDS.forecheck;nein;Tabelle;5;KI-Spiele;im Spiel;2;keine;Tabelle der Spielmechanik
+K08_PEN_KINDS.einwurf;nein;Tabelle;5;KI-Spiele;im Spiel;2;keine;Tabelle der Spielmechanik
+K08_PEN_KINDS.einwurf_att;nein;Tabelle;3;KI-Spiele;im Spiel;2;keine;Tabelle der Spielmechanik
+K08_PEN_KINDS.ecke;nein;Tabelle;6;KI-Spiele;im Spiel;2;keine;Tabelle der Spielmechanik
+K08_PEN_KINDS.ecke_att;nein;Tabelle;3;KI-Spiele;im Spiel;2;keine;Tabelle der Spielmechanik
+K08_PEN_KINDS.torraum;nein;Tabelle;4;KI-Spiele;im Spiel;2;keine;Tabelle der Spielmechanik
+K08_PEN_KINDS.torraum_att;nein;Tabelle;3;KI-Spiele;im Spiel;2;keine;Tabelle der Spielmechanik
+K08_PEN_KINDS.kreisen;nein;Tabelle;4;KI-Spiele;im Spiel;2;keine;Tabelle der Spielmechanik
+K08_PEN_KINDS.quer;nein;Tabelle;3;KI-Spiele;im Spiel;2;keine;Tabelle der Spielmechanik
+K08_PEN_KINDS.neutral;nein;Tabelle;4;KI-Spiele;im Spiel;2;keine;Tabelle der Spielmechanik
+K08_PEN_KINDS.frei;nein;Tabelle;3;KI-Spiele;im Spiel;2;keine;Tabelle der Spielmechanik
+K08_PK_SC.box;nein;Tabelle;6;KI-Spiele;im Spiel;4;keine;Taktik-Tabelle
+K08_PK_SC.diamond;nein;Tabelle;6;teils nur mit Manager-Wahl (6 Einträge);im Spiel;4;keine;Taktik-Tabelle
+K08_PK_SC.aggressive;nein;Tabelle;6;teils nur mit Manager-Wahl (6 Einträge);im Spiel;4;keine;Taktik-Tabelle
+K08_PP_TAC.umbrella;nein;Liste;7;KI-Spiele;im Spiel;4;keine;Taktik-Tabelle
+K08_PP_TAC.overload;nein;Liste;7;teils nur mit Manager-Wahl (7 Einträge);im Spiel;4;keine;Taktik-Tabelle
+K08_PP_TAC.spread;nein;Liste;7;teils nur mit Manager-Wahl (7 Einträge);im Spiel;4;keine;Taktik-Tabelle
+K08_ROLE_W.spielmacher;nein;Tabelle;2;KI-Spiele;im Spiel;2;keine;Tabelle der Spielmechanik
+K08_ROLE_W.kraft;nein;Tabelle;2;KI-Spiele;im Spiel;2;keine;Tabelle der Spielmechanik
+K08_ROLE_W.techniker;nein;Tabelle;2;KI-Spiele;im Spiel;2;keine;Tabelle der Spielmechanik
+K08_ROLE_W.verteidiger;nein;Tabelle;2;KI-Spiele;im Spiel;2;keine;Tabelle der Spielmechanik
+K08_SCENES.ecke;nein;Liste;9;KI-Spiele;im Spiel;2;keine;Tabelle der Spielmechanik
+K08_SCENES.kreisen;nein;Liste;9;KI-Spiele;im Spiel;2;keine;Tabelle der Spielmechanik
+K08_SCENES.linie;nein;Liste;9;KI-Spiele;im Spiel;2;keine;Tabelle der Spielmechanik
+K08_SCENES.slotpass;nein;Liste;9;KI-Spiele;im Spiel;2;keine;Tabelle der Spielmechanik
+K08_SCENES.quer;nein;Liste;8;KI-Spiele;im Spiel;2;keine;Tabelle der Spielmechanik
+K08_SCENES.torraum;nein;Liste;9;KI-Spiele;im Spiel;2;keine;Tabelle der Spielmechanik
+K08_SHOT_W.slot;nein;Tabelle;3;KI-Spiele;im Spiel;2;keine;Tabelle der Spielmechanik
+K08_SHOT_W.point;nein;Tabelle;2;KI-Spiele;im Spiel;2;keine;Tabelle der Spielmechanik
+K08_SHOT_W.netFront;nein;Tabelle;3;KI-Spiele;im Spiel;2;keine;Tabelle der Spielmechanik
+K08_SHOT_W.cycle;nein;Tabelle;3;KI-Spiele;im Spiel;2;keine;Tabelle der Spielmechanik
+K08_TACTIC.point;nein;Liste;7;KI-Spiele;im Spiel;4;keine;Taktik-Tabelle
+K08_TACTIC.cycle;nein;Liste;7;KI-Spiele;im Spiel;4;keine;Taktik-Tabelle
+K08_TACTIC.slot;nein;Liste;7;KI-Spiele;im Spiel;4;keine;Taktik-Tabelle
+K08_TACTIC.netFront;nein;Liste;7;KI-Spiele;im Spiel;4;keine;Taktik-Tabelle
+K08_TYPES_D.abwehr;nein;Liste;3;nie;ausgeschlossen;ausgeschlossen;keine;nur Weltgenerator (Spielertypen)
+K08_TYPES_D.offensiv;nein;Liste;3;nie;ausgeschlossen;ausgeschlossen;keine;nur Weltgenerator (Spielertypen)
+K08_TYPES_D.kraftD;nein;Liste;3;nie;ausgeschlossen;ausgeschlossen;keine;nur Weltgenerator (Spielertypen)
+K08_TYPES_D.blockD;nein;Liste;3;nie;ausgeschlossen;ausgeschlossen;keine;nur Weltgenerator (Spielertypen)
+K08_TYPES_F.spielmacher;nein;Liste;3;nie;ausgeschlossen;ausgeschlossen;keine;nur Weltgenerator (Spielertypen)
+K08_TYPES_F.vollstrecker;nein;Liste;3;nie;ausgeschlossen;ausgeschlossen;keine;nur Weltgenerator (Spielertypen)
+K08_TYPES_F.kraft;nein;Liste;3;nie;ausgeschlossen;ausgeschlossen;keine;nur Weltgenerator (Spielertypen)
+K08_TYPES_F.techniker;nein;Liste;3;nie;ausgeschlossen;ausgeschlossen;keine;nur Weltgenerator (Spielertypen)
+K08_TYPES_F.zweiwege;nein;Liste;3;nie;ausgeschlossen;ausgeschlossen;keine;nur Weltgenerator (Spielertypen)
+K08_TYPES_G.reflex;nein;Liste;3;nie;ausgeschlossen;ausgeschlossen;keine;nur Weltgenerator (Spielertypen)
+K08_TYPES_G.stellung;nein;Liste;3;nie;ausgeschlossen;ausgeschlossen;keine;nur Weltgenerator (Spielertypen)
+K08_W.FC;ja;Tabelle;3;KI-Spiele;im Spiel;2;keine;Tabelle der Spielmechanik
+K08_W.BOARDS_D;ja;Tabelle;3;KI-Spiele;im Spiel;2;keine;Tabelle der Spielmechanik
+K08_W.CARRY;ja;Tabelle;3;KI-Spiele;im Spiel;2;keine;Tabelle der Spielmechanik
+K08_W.TRAP;ja;Tabelle;3;KI-Spiele;im Spiel;2;keine;Tabelle der Spielmechanik
+K08_W.GAP;ja;Tabelle;3;KI-Spiele;im Spiel;2;keine;Tabelle der Spielmechanik
+K08_W.CHASE;ja;Tabelle;3;KI-Spiele;im Spiel;2;keine;Tabelle der Spielmechanik
+K08_W.RETRIEVE;ja;Tabelle;3;KI-Spiele;im Spiel;2;keine;Tabelle der Spielmechanik
+K08_W.LOOSE;ja;Tabelle;4;KI-Spiele;im Spiel;2;keine;Tabelle der Spielmechanik
+K08_W.OT;ja;Tabelle;3;KI-Spiele;im Spiel;2;keine;Tabelle der Spielmechanik
+K08_W.OT_D;ja;Tabelle;3;KI-Spiele;im Spiel;2;keine;Tabelle der Spielmechanik
+K08_W.SO;ja;Tabelle;3;KI-Spiele;im Spiel;2;keine;Tabelle der Spielmechanik
+K08_W.FO;ja;Tabelle;3;KI-Spiele;im Spiel;2;keine;Tabelle der Spielmechanik
+LINEUP.OFF_POSITION_MARGIN;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;2;keine;Auto-Aufstellung der KI und des Managers
+MOOD.HIGH;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Spielmoral, Charakterzüge im Spiel
+MOOD.LOW;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Spielmoral, Charakterzüge im Spiel
+MOOD.REACT_UP;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Spielmoral, Charakterzüge im Spiel
+MOOD.REACT_DOWN;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Spielmoral, Charakterzüge im Spiel
+MOOD.TAILWIND;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Spielmoral, Charakterzüge im Spiel
+MOOD.HEAD_DEFICIT_FULL;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Spielmoral, Charakterzüge im Spiel
+MOOD.HEAD_PK_PER_MAN;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Spielmoral, Charakterzüge im Spiel
+MOOD.HEAD_GAP_FULL;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Spielmoral, Charakterzüge im Spiel
+MOOD.BLOWOUT_FROM;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Spielmoral, Charakterzüge im Spiel
+MOOD.BLOWOUT_PER_GOAL;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Spielmoral, Charakterzüge im Spiel
+MOOD.TRAIT_SHIFT;ja;Tabelle;2;KI-Spiele;im Spiel;7;deutlich;Spielmoral, Charakterzüge im Spiel
+MOOD.SHIFT_LEADER;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Spielmoral, Charakterzüge im Spiel
+MOOD.SHIFT_MOTIVATOR;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Spielmoral, Charakterzüge im Spiel
+MOOD.REFRESH_STEP;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Spielmoral, Charakterzüge im Spiel
+MORALE.EXPECTED_TOI;ja;Tabelle;5;nie;Zustand/Eingabe vor dem Spiel;7;deutlich;Moral zwischen den Spielen
+MORALE.DRIFT;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;7;deutlich;Moral zwischen den Spielen
+MORALE.DRIFT_NO_COACH;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;7;deutlich;Moral zwischen den Spielen
+MORALE.TOI_GRACE;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;7;deutlich;Moral zwischen den Spielen
+MORALE.TOI_PER_MIN;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;7;deutlich;Moral zwischen den Spielen
+MORALE.TOI_MAX;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;7;deutlich;Moral zwischen den Spielen
+MORALE.EXIT_TOI_SHORT;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;7;deutlich;Moral zwischen den Spielen
+SHORTAGE.TEMP_STRENGTH;ja;Liste;2;nie;Zustand/Eingabe vor dem Spiel;3;keine;Personalnot: drei Reihen, Platzhalter
+STATE.REF_FITNESS;ja;Tabelle;3;KI-Spiele;im Spiel;6;gering;Fitness, Form, Torhüter im Spiel
+STATE.REF_FORM;ja;Tabelle;3;KI-Spiele;im Spiel;6;gering;Fitness, Form, Torhüter im Spiel
+STATE.REF_MORALE;ja;Tabelle;3;KI-Spiele;im Spiel;6;gering;Fitness, Form, Torhüter im Spiel
+STATE.READY_W_MORALE;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Moral im Spiel
+STATE.READY_W_FITNESS;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Moral im Spiel
+STATE.READY_MIN_MIX;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Moral im Spiel
+STATE.READY_UP;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Moral im Spiel
+STATE.READY_DOWN;ja;Zahl;1;KI-Spiele;im Spiel;7;deutlich;Moral im Spiel
+STATE.FORM_UP;ja;Zahl;1;KI-Spiele;im Spiel;6;gering;Fitness, Form, Torhüter im Spiel
+STATE.FORM_DOWN;ja;Zahl;1;KI-Spiele;im Spiel;6;gering;Fitness, Form, Torhüter im Spiel
+STATE.G_READY_W_MORALE;ja;Zahl;1;KI-Spiele;im Spiel;6;gering;Fitness, Form, Torhüter im Spiel
+STATE.G_READY_W_FITNESS;ja;Zahl;1;KI-Spiele;im Spiel;6;gering;Fitness, Form, Torhüter im Spiel
+STATE.G_READY_MIN_MIX;ja;Zahl;1;KI-Spiele;im Spiel;6;gering;Fitness, Form, Torhüter im Spiel
+STATE.G_FORM_SHIFT_UP;ja;Zahl;1;KI-Spiele;im Spiel;6;gering;Fitness, Form, Torhüter im Spiel
+STATE.G_FORM_SHIFT_DOWN;ja;Zahl;1;KI-Spiele;im Spiel;6;gering;Fitness, Form, Torhüter im Spiel
+STATE.G_READY_SHIFT_UP;ja;Zahl;1;KI-Spiele;im Spiel;6;gering;Fitness, Form, Torhüter im Spiel
+STATE.G_READY_SHIFT_DOWN;ja;Zahl;1;KI-Spiele;im Spiel;6;gering;Fitness, Form, Torhüter im Spiel
+STATE.G_DAYFORM_SD;ja;Zahl;1;KI-Spiele;im Spiel;6;gering;Fitness, Form, Torhüter im Spiel
+STATE.GRID_STEPS;ja;Liste;4;nie;im Spielbereich, nie gelesen;ausgeschlossen;keine;Anzeige (Symbole, Raster)
+STATE.GRID_FROM;ja;Liste;3;nie;im Spielbereich, nie gelesen;ausgeschlossen;keine;Anzeige (Symbole, Raster)
+STATE.GRID_HEAD_SHARE;ja;Zahl;1;nie;im Spielbereich, nie gelesen;ausgeschlossen;keine;Anzeige (Symbole, Raster)
+STATE.FLAG_FORM_HIGH;ja;Zahl;1;nie;im Spielbereich, nie gelesen;ausgeschlossen;keine;Anzeige (Symbole, Raster)
+STATE.FLAG_FORM_LOW;ja;Zahl;1;nie;im Spielbereich, nie gelesen;ausgeschlossen;keine;Anzeige (Symbole, Raster)
+STATE.FLAG_FIT_HIGH;ja;Zahl;1;nie;im Spielbereich, nie gelesen;ausgeschlossen;keine;Anzeige (Symbole, Raster)
+STATE.FLAG_FIT_LOW;ja;Zahl;1;nie;im Spielbereich, nie gelesen;ausgeschlossen;keine;Anzeige (Symbole, Raster)
+TANK.DRAIN_PER_MIN;ja;Zahl;1;KI-Spiele;im Spiel;6;gering;Tank im Spiel
+TANK.PERM_SHARE;ja;Zahl;1;KI-Spiele;im Spiel;6;gering;Tank im Spiel
+TANK.STAMINA_K;ja;Zahl;1;KI-Spiele;im Spiel;6;gering;Tank im Spiel
+TANK.BENCH_TAU;ja;Zahl;1;KI-Spiele;im Spiel;6;gering;Tank im Spiel
+TANK.BREAK_KEEP;ja;Zahl;1;KI-Spiele;im Spiel;6;gering;Tank im Spiel
+TANK.TIMEOUT_KEEP;ja;Zahl;1;KI-Spiele;im Spiel;6;gering;Tank im Spiel
+TANK.REFRESH_STEP;ja;Zahl;1;KI-Spiele;im Spiel;6;gering;Tank im Spiel
+TANK.G_PER_SHOT;ja;Zahl;1;KI-Spiele;im Spiel;6;gering;Tank im Spiel
+THREE_STARS.MORALE_FIRST;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;7;deutlich;Moral nach den drei Sternen
+TRAIN.DEV_REF;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Training: Fitness, Eingespieltheit
+TRAIN.DEV_MIN;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Training: Fitness, Eingespieltheit
+TRAIN.DEV_MAX;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Training: Fitness, Eingespieltheit
+TRAIN.FOCUS_WEIGHT;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Training: Fitness, Eingespieltheit
+TRAIN.INDIV_BOOST;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Training: Fitness, Eingespieltheit
+TRAIN.INDIV_WEIGHT;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Training: Fitness, Eingespieltheit
+TRAIN.FAM;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Training: Fitness, Eingespieltheit
+TRAIN.CHEM;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Training: Fitness, Eingespieltheit
+TRAIN.HARD2;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Training: Fitness, Eingespieltheit
+TRAIN.HARD3;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Training: Fitness, Eingespieltheit
+TRAIN.RECOVERY_PER_LOAD;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Training: Fitness, Eingespieltheit
+TRAIN.RECOVERY_PER_REGEN;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Training: Fitness, Eingespieltheit
+TRAIN.RECOVERY_NEUTRAL_LOAD;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Training: Fitness, Eingespieltheit
+TRAIN.RECOVERY_MIN;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Training: Fitness, Eingespieltheit
+TRAIN.RECOVERY_MAX;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Training: Fitness, Eingespieltheit
+TRAIN.DEV_BASE;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Training: Fitness, Eingespieltheit
+TRAIN.DEV_SPAN;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Training: Fitness, Eingespieltheit
+TRAIN.GOALIE_TEAM;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Training: Fitness, Eingespieltheit
+TRAIN.FATIGUE_BASE;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Training: Fitness, Eingespieltheit
+TRAIN.FATIGUE_STAMINA_DIV;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Training: Fitness, Eingespieltheit
+TRAIN.CAMP_HARD;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Training: Fitness, Eingespieltheit
+TRAIN.TOL_BASE;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Training: Fitness, Eingespieltheit
+TRAIN.TOL_SPAN;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Training: Fitness, Eingespieltheit
+TRAIN.CRAMMED_GAMES;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Training: Fitness, Eingespieltheit
+TRAIN.CRAMMED_FITNESS;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Training: Fitness, Eingespieltheit
+TRAIN.CRAMMED_MORALE;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Training: Fitness, Eingespieltheit
+TRAIN.INDIV_MORALE;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Training: Fitness, Eingespieltheit
+TRAIN.INDIV_FITNESS;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Training: Fitness, Eingespieltheit
+TRAIN.FAM_SPECIAL;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Training: Fitness, Eingespieltheit
+TRAIN.CHEM_CAP;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Training: Fitness, Eingespieltheit
+TRAIN.COACH_FIT_BELOW;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Training: Fitness, Eingespieltheit
+TRAIN.COACH_TACTICS_BELOW;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Training: Fitness, Eingespieltheit
+TRAIN.COACH_SPECIAL_BELOW;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Training: Fitness, Eingespieltheit
+TRAIN.COACH_CHEM_BELOW;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Training: Fitness, Eingespieltheit
+TRAIN.COACH_NEEDS_MAX;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Training: Fitness, Eingespieltheit
+TRAIN.AUTO_TALENT_GAP;ja;Zahl;1;nie;Zustand/Eingabe vor dem Spiel;6;gering;Training: Fitness, Eingespieltheit

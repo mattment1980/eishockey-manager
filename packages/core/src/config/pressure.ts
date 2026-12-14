@@ -7,7 +7,9 @@
 export const B21_SWITCH = { pressure: false };
 
 export const PRESS = {
-  /** Stärke der Bedrängnis: Torchance × exp(−K × (Verteidiger − Schütze) / 20). 0 = keine Wirkung; Prüfbereich 0–2. (T-12 B21) */
+  /** Form des Faktors: 'exp' = exp(−K·d/20), nach oben offen; 'logistic' = 2 / (1 + exp(K·d/20)), zwischen 0 und 2, bei d = 0 genau 1. (T-12 B21) */
+  FORM: 'exp' as 'exp' | 'logistic',
+  /** Stärke der Bedrängnis, d = Verteidiger − Schütze. 0 = keine Wirkung; Prüfbereich exp 0–0,3 (Duell Schütze–Torhüter K_G = 0,07), logistisch 0–2. (T-12 B21) */
   K: 1,
   /** Werte des deckenden Verteidigers (Summe 1): Stellungsspiel, Stockarbeit, Antizipation. (T-12 B21) */
   DEF_W: { defPositioning: 0.4, stickChecking: 0.3, anticipation: 0.3 },

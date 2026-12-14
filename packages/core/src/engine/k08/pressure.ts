@@ -9,10 +9,11 @@ export function pressureOn(): boolean {
 }
 
 /**
- * Faktor auf die Torchance (1 = keine Wirkung). Verteidiger = Deckender des Schützen nach `K08_COVER`;
+ * Faktor auf die Torchance (1 = keine Wirkung), Form nach `PRESS.FORM`. Verteidiger = Deckender des Schützen nach `K08_COVER`;
  * schießt ein Verteidiger von der Linie, ist das der gegnerische Flügel, der dort stört. Gleich gute Spieler → Faktor 1.
  */
 export function pressure(shooter: SK, ud: SK[]): number {
   const def = ud[K08_COVER[shooter.pos]];
-  return Math.exp(-PRESS.K * (w(def, PRESS.DEF_W) - w(shooter, PRESS.ATT_W)) / 20);
+  const x = PRESS.K * (w(def, PRESS.DEF_W) - w(shooter, PRESS.ATT_W)) / 20;
+  return PRESS.FORM === 'logistic' ? 2 / (1 + Math.exp(x)) : Math.exp(-x);
 }
