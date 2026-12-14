@@ -220,7 +220,7 @@ const perGame: Record<string, (r: P2Rec) => number> = {
 };
 /** Favorit gewinnt (Spiele mit Abstand im Bereich), Heimsieg bei gleicher Stärke */
 /** Phase 3: Sicht der geprüften Seite (aSide 0 = Heim, 1 = Gast) */
-const P3 = PHASE === 'phase3';
+const P3 = PHASE === 'phase3' || PHASE === 'phase4';
 const me = (r: P2Rec, h: number, a: number) => (r[RR.aSide] === 1 ? r[a] : r[h]);
 const perP3: Record<string, (r: P2Rec) => number> = {
   pWin: (r) => (me(r, RR.gh, RR.ga) > me(r, RR.ga, RR.gh) ? 1 : 0),
@@ -287,22 +287,22 @@ function summarize(base: Map<string, P2Rec>, recs: P2Rec[], paired: boolean) {
 }
 
 type Variante = { id: string; block: number; key: string; stufe: string; label: string; faktor?: number; value: unknown; n: number; edge?: number; teams?: string;
-  gruppe?: string; p3?: unknown; phase?: 'regular' | 'playoff'; params?: Record<string, unknown>; salt?: string; level?: number; day?: number; paar?: [string, string] };
+  gruppe?: string; p3?: unknown; p3opp?: unknown; phase?: 'regular' | 'playoff'; params?: Record<string, unknown>; salt?: string; level?: number; day?: number; paar?: [string, string] };
 async function phase2() {
   const BLOCK = Number(opt('--block', '1'));
   const N_SCALE = PROBE ? 0.02 : 1;
-  log(`${P3 ? "Phase 3" : `Phase 2 · Block ${BLOCK}`} · Stand ${existsSync(join(ROOT, 'STAND.txt')) ? readFileSync(join(ROOT, 'STAND.txt'), 'utf8').trim() : '?'} · Kerne ${KERNE}${PROBE ? ' · PROBELAUF' : ''}`);
+  log(`${P3 ? (PHASE === "phase4" ? "Phase 4" : "Phase 3") : `Phase 2 · Block ${BLOCK}`} · Stand ${existsSync(join(ROOT, 'STAND.txt')) ? readFileSync(join(ROOT, 'STAND.txt'), 'utf8').trim() : '?'} · Kerne ${KERNE}${PROBE ? ' · PROBELAUF' : ''}`);
   await ensureTeams();
   const DAY = 39, LEVEL = 1;
   const all = P3
-    ? (JSON.parse(readFileSync(join(ROOT, 'scripts/t12/phase3-varianten.json'), 'utf8')).varianten as Variante[])
+    ? (JSON.parse(readFileSync(join(ROOT, `scripts/t12/${PHASE}-varianten.json`), 'utf8')).varianten as Variante[])
     : BLOCK === 3
     ? (JSON.parse(readFileSync(join(ROOT, 'scripts/t12/phase2-block3.json'), 'utf8')).varianten as Variante[])
     : (JSON.parse(readFileSync(join(ROOT, 'scripts/t12/phase2-varianten.json'), 'utf8')) as Variante[]);
   let vars = all.filter((v) => (P3 || v.block === BLOCK) && v.stufe !== 'basis');
   /** Zeitgrenze (Minuten): danach keine neuen Varianten mehr beginnen (Abbruchregel: mehr als doppelt so lang wie geplant) */
   const MAX_MIN = Number(opt('--max-min', '0'));
-  if (BLOCK === 1) {
+  if (BLOCK === 1 && !P3) {
     // A4 Kurve Heimvorteil (für alle Spiele fest), A5 Auto-Aufstellung (Mannschaften je Wert neu gebaut)
     for (const e of [0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.08, 0.1, 0.2, 0.5, 1]) vars.push({ id: `homeEdge@${e}`, block: 1, key: 'homeEdge (Eingabe)', stufe: 'kurve', label: String(e), value: e, n: 10000, edge: e });
     for (const m of [0, 10, 15, 25, 40, 100, 2000]) vars.push({ id: `LINEUP.OFF_POSITION_MARGIN@${m}`, block: 1, key: 'LINEUP.OFF_POSITION_MARGIN', stufe: m === 15 || m === 25 ? 'grob' : 'extrem', label: String(m), value: m, n: 5000, teams: `lineup-${m}` });
@@ -314,11 +314,11 @@ async function phase2() {
     const tasks = WORLDS.flatMap((ws) => Array.from({ length: Math.ceil(n / 1250) }, (_, k) => ({ ws, from: k * 1250, count: Math.min(1250, n - k * 1250) })));
     const res = { recs: [] as P2Rec[], hangs: [] as string[], errors: [] as string[], books: {} as Record<string, number> };
     // Heimvorteil 0 ist ein Wert, nicht „nicht gesetzt“ (Werkzeugfehler Block 1)
-    const params = v?.params ?? (v && v.edge === undefined && !v.teams && !v.p3 && !v.phase ? { [v.key]: v.value } : undefined);
+    const params = v?.params ?? (v && !P3 && v.edge === undefined && !v.teams ? { [v.key]: v.value } : undefined);
     await poolN(tasks, WORLDS.length, async (t) => {
       let from = t.from; const end = t.from + t.count; let hangs = 0;
       while (from < end) {
-        const r = await runJob<{ recs: P2Rec[]; books?: { bad: Record<string, number> } }>({ kind: 'games', scenario: 'liga', league: leagueOf(t.ws), salt, from, count: end - from, spread: BASE_SPREAD, params, edge: v?.edge, books: v?.stufe === 'extrem', p3side: P3, p3: v?.p3, phase: v?.phase }, GAME_MS);
+        const r = await runJob<{ recs: P2Rec[]; books?: { bad: Record<string, number> } }>({ kind: 'games', scenario: 'liga', league: leagueOf(t.ws), salt, from, count: end - from, spread: BASE_SPREAD, params, edge: v?.edge, books: v?.stufe === 'extrem', p3side: P3, p3: v?.p3, p3opp: v?.p3opp, phase: v?.phase }, GAME_MS);
         if (r.res) { for (const x of r.res.recs) { x.push(t.ws); res.recs.push(x); } for (const [k, c] of Object.entries(r.res.books?.bad ?? {})) res.books[k] = (res.books[k] ?? 0) + c; break; }
         if (r.error) { res.errors.push(`${t.ws}/${from}: ${r.error.split('\n')[0].slice(0, 200)}`); break; }
         res.hangs.push(`${t.ws}/${from + r.hang!}`); from += r.hang! + 1;
@@ -351,7 +351,7 @@ async function phase2() {
   };
   const std = await baseOf('p2', LEVEL, DAY);
   if (!existsSync(join(OUT, 'basis-zusammenfassung.json'))) writeFileSync(join(OUT, 'basis-zusammenfassung.json'), JSON.stringify(summarize(std.byKey, [...std.byKey.values()], false)));
-  const sumFile = join(OUT, P3 ? 'phase3.jsonl' : `block${BLOCK}.jsonl`);
+  const sumFile = join(OUT, P3 ? `${PHASE}.jsonl` : `block${BLOCK}.jsonl`);
   const doneIds = new Set(existsSync(sumFile) ? readFileSync(sumFile, 'utf8').trim().split('\n').filter(Boolean).map((l) => JSON.parse(l).id) : []);
   mkdirSync(join(OUT, 'roh'), { recursive: true });
   const teamCache = new Map<string, LabLeague[]>();
@@ -381,10 +381,10 @@ async function phase2() {
     writeFileSync(join(OUT, 'roh', `${v.id.replace(/[^A-Za-z0-9_.@-]/g, '_')}.json.gz`), gzipSync(JSON.stringify(r.recs)));
     if (++k % 25 === 0 || r.hangs.length || r.errors.length) log(`  ${k}/${todo.length} (${Math.round((Date.now() - t0) / 60000)} min) zuletzt ${v.id}${r.hangs.length ? ' HÄNGT ' + r.hangs.length : ''}${r.errors.length ? ' FEHLER ' + r.errors[0] : ''}`);
   });
-  log(`${P3 ? "Phase 3" : `Phase 2 Block ${BLOCK}`} ${stopped ? `abgebrochen nach Zeitgrenze (${stopped} Varianten nicht begonnen)` : 'fertig'} (${Math.round((Date.now() - t0) / 60000)} min).`);
+  log(`${P3 ? (PHASE === "phase4" ? "Phase 4" : "Phase 3") : `Phase 2 Block ${BLOCK}`} ${stopped ? `abgebrochen nach Zeitgrenze (${stopped} Varianten nicht begonnen)` : 'fertig'} (${Math.round((Date.now() - t0) / 60000)} min).`);
 }
 
 if (PHASE === 'phase1') await phase1();
-else if (PHASE === 'phase2' || PHASE === 'phase3') await phase2();
+else if (PHASE === 'phase2' || PHASE === 'phase3' || PHASE === 'phase4') await phase2();
 else throw new Error('unbekannte Phase ' + PHASE);
 

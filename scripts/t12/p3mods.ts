@@ -16,7 +16,19 @@ export type P3Mod =
   | { k: 'pk'; how: 'offense' }
   | { k: 'so'; how: 'reverse' }
   | { k: 'coach'; slots?: number; fastReaction?: boolean; traits?: string[] }
+  | { k: 'tac'; set?: Partial<TeamInput['plan']['tactics']>; pp?: string; pk?: string; fam?: number; rules?: 'pullOnly' | 'none' }
+  | { k: 'lineTac'; lt: TeamInput['plan']['lineTactics'] }
+  | { k: 'matchups'; m: NonNullable<TeamInput['plan']['matchups']> }
+  | { k: 'captain'; how: 'none' | 'best' }
   | { k: 'multi'; mods: P3Mod[] };
+
+/** Alle Taktik-Optionen (Schlüssel der Eingespieltheit „taktik:wert“) */
+export const TAC_OPTIONS: Record<string, string[]> = {
+  forecheck: ['1-2-2', '2-1-2', 'leftWingLock', '1-3-1'], forecheckIntensity: ['passive', 'normal', 'aggressive'],
+  breakout: ['short', 'd2d', 'boards', 'stretch', 'carry'], entry: ['controlled', 'dump', 'auto'], offensiveZone: ['cycle', 'point', 'slot', 'netFront'],
+  defensiveZone: ['zone', 'man', 'swarm'], gap: ['tight', 'medium', 'loose'], tempo: ['slow', 'normal', 'high'], physicality: ['fair', 'normal', 'hard'],
+  pp: ['umbrella', 'overload', 'spread'], pk: ['box', 'diamond', 'aggressive'],
+};
 
 const clampR = (v: number) => Math.max(1, Math.min(200, Math.round(v)));
 type P = TeamInput['players'][number];
@@ -95,6 +107,22 @@ export function applyP3(t: TeamInput, m: P3Mod | undefined): TeamInput {
       return { ...t, plan: { ...plan, penaltyKill: [u(0, 0), u(1, 1)] } };
     }
     case 'so': return { ...t, plan: { ...plan, shootout: [...plan.shootout].reverse() } };
+    case 'tac': {
+      const np = { ...plan, tactics: { ...plan.tactics, ...(m.set ?? {}) } as typeof plan.tactics, specialTeams: { ...plan.specialTeams, ...(m.pp ? { ppFormation: m.pp } : {}), ...(m.pk ? { pkFormation: m.pk } : {}) } as typeof plan.specialTeams };
+      if (m.rules === 'none') np.rules = [];
+      if (m.rules === 'pullOnly') np.rules = plan.rules.filter((r) => r.actions.every((a) => a.type === 'pullGoalie'));
+      let fam = t.familiarity;
+      if (m.fam !== undefined) fam = Object.fromEntries(Object.entries(TAC_OPTIONS).flatMap(([k, vs]) => vs.map((v) => [`${k}:${v}`, m.fam!])));
+      return { ...t, plan: np, familiarity: fam };
+    }
+    case 'lineTac': return { ...t, plan: { ...plan, lineTactics: m.lt } };
+    case 'matchups': return { ...t, plan: { ...plan, matchups: m.m } };
+    case 'captain': {
+      if (m.how === 'none') return { ...t, captainId: undefined };
+      const sk = [...plan.forwardLines.flat(), ...plan.defensePairs.flat()].map((id) => byId.get(id)!);
+      const best = sk.reduce((a, b) => (b.skater.leadership > a.skater.leadership ? b : a));
+      return { ...t, captainId: best.id } as TeamInput;
+    }
     case 'coach': {
       const c = t.coach ?? { slots: 6, fastReaction: true, matchupSkill: 0 };
       return { ...t, coach: { ...c, ...(m.slots !== undefined ? { slots: m.slots } : {}), ...(m.fastReaction !== undefined ? { fastReaction: m.fastReaction } : {}), ...(m.traits ? { traits: m.traits } : {}) } };

@@ -78,6 +78,8 @@ export interface GamesJob {
   /** Phase 3: geprüfte Seite je Spiel (gerade Spiele Heim, ungerade Gast) mit Änderung `p3`; Seite steht im Datensatz (aSide) */
   p3side?: boolean;
   p3?: P3Mod;
+  /** Phase 4: Änderung am Gegner der geprüften Seite */
+  p3opp?: P3Mod;
   /** Phase 3: Spielart (Standard Hauptrunde) */
   phase?: 'regular' | 'playoff';
 }
@@ -98,7 +100,7 @@ export function playGames(job: GamesJob, onGame?: (g: number) => void, inspect?:
       let home = prep(i, 'h', bh), away = prep(j, 'a', ba);
       const gap = dayStrengthOf(home) - dayStrengthOf(away);
       const side = job.p3side ? g % 2 : -1;
-      if (side === 0) home = applyP3(home, job.p3); else if (side === 1) away = applyP3(away, job.p3);
+      if (side === 0) { home = applyP3(home, job.p3); away = applyP3(away, job.p3opp); } else if (side === 1) { away = applyP3(away, job.p3); home = applyP3(home, job.p3opp); }
       const input: MatchInput = { home, away, seed: `t12:${job.salt}:liga:${lg.level}:${lg.worldSeed}:${g}`, phase: job.phase ?? 'regular', format: lg.format, keepEvents, homeEdge: job.edge ?? lg.teams[i].homeEdge };
       const res = simulateMatch(input);
       inspect?.(res, input, g);
