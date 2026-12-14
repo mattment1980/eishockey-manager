@@ -14,6 +14,7 @@ export const LAB_PARAMS: LabParam[] = [
   P('Spiel', 'C.AUTO_PULL_GA_EARLY', 'Torhüterwechsel ab Gegentoren', 3, 8, 1, 'Ab so vielen Gegentoren (bis Minute 40) wechselt der Trainer den Torhüter'),
   P('Spiel', 'K08.PEN_TACTIC.hard', 'Strafen bei harter Spielweise', 1, 2, 0.05, 'P-10 D: Faktor auf das Strafrisiko, wenn ein Team hart spielt (fair 0,7, normal 1)'),
   P('Spiel', 'K08.OT_STYLE.aggressive', 'Verlängerung: offensive Spielweise', 0, 0.4, 0.05, 'P-10 D: Vorteil im Duell der Verlängerung bei offensiver Ausrichtung (der Gegner zählt halb)'),
+  P('Spiel', 'PRESS.K', 'Bedrängnis im Abschluss (Prototyp)', 0, 2, 0.05, 'T-12 B21: Stärke, mit der der deckende Verteidiger die Torchance des Schützen senkt; wirkt nur mit B21_SWITCH.pressure an'),
   P('Fitness & Verletzungen', 'COND.DRAIN_PER_MIN', 'Fitnessverlust je Einsatzminute', 0.3, 1.2, 0.05, 'Mehr = müdere Spieler, mehr Rotation nötig'),
   P('Fitness & Verletzungen', 'COND.RECOVER_BASE', 'Erholung (Grundwert)', 0.05, 0.3, 0.01, 'Wie schnell sich Spieler zwischen den Spielen erholen'),
   P('Fitness & Verletzungen', 'INJ.GAME_BASE', 'Verletzungsrisiko im Spiel', 0.004, 0.02, 0.0005, 'Grundrisiko je Spieler und Spiel'),

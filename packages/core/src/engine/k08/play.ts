@@ -10,6 +10,7 @@ import type { Game } from './game.ts';
 import { ausgang, mmGrund, rd, type Ctx } from './util.ts';
 import { pickRole, w, wg, type SK, type TK } from './team.ts';
 import { tankShot } from './tank.ts';
+import { pressure, pressureOn } from './pressure.ts';
 import { COMMENTARY } from '../../config/commentary.ts';
 
 const PASS_SCENES = new Set(['slotpass', 'quer', 'linie']);
@@ -133,13 +134,14 @@ export function possession(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], start: 
 }
 
 /** Torchance eines Fehlschusses (ohne Zufall, mittlere Torhüterseite) – nur für die Statistik */
-function missXg(A: TK, D: TK, shooter: SK, over: number, last: string | null, isD: boolean, ctx: Ctx, adv: number): number {
+function missXg(A: TK, D: TK, shooter: SK, over: number, last: string | null, isD: boolean, ctx: Ctx, adv: number, press: number): number {
   const gv = wg(D.g, { positioning: 0.4, reflexes: 0.3, glove: 0.15, blocker: 0.15 });
   const ad = Math.max(0, Math.min(2, adv));
   const ppq = 1 + (K08.PP_Q - 1) * ad * (ad === 2 ? K08.PP_2X : 1);
   let pg = ppq * (K08.SHOT_BASE + K08.SHOT_DANGER * over) * Math.exp(K08.K_G * (w(shooter, K08_SHOT_W[A.oz]) - gv) / 20);
   if (isD && !ctx.rebound) pg *= K08.D_SHOT_Q;
   if (last === 'linie' || (isD && !ctx.rebound)) pg *= Math.max(0.3, 1 + K08.SP_K * (shooter.v.shotPower - 140) / 100);
+  pg *= press;
   if (ctx.rebound) pg *= K08.RB_XG;
   return Math.min(0.6, pg);
 }
@@ -158,6 +160,7 @@ export function shot(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], over: number,
   const isD = shooter.pos === 'LD' || shooter.pos === 'RD';
   const loc = ctx.rebound ? 'rebound' : last === 'linie' || isD ? 'point' : last === 'slotpass' || last === 'quer' || last === 'torraum' ? 'slot' : 'circle';
   const rec = game.rec;
+  const press = pressureOn() ? pressure(shooter, ud) : 1;
   if (rng.next() < blk * (1 + (w(blocker, { shotBlocking: 0.7, anticipation: 0.3 }) - w(shooter, { shotAccuracy: 1 })) / 150)
     * Math.max(0.3, 1 - K08.AG_BLOCK * (shooter.v.agility - 140) / 100) * Math.max(0.3, 1 + K08.BLK_K * (blocker.v.shotBlocking - 140) / 100)) {
     game.momentum(ctx.b, K08.MOM_BLOCK);
@@ -167,7 +170,7 @@ export function shot(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], over: number,
   }
   if (rng.next() < K08.MISS * (1 - (shooter.v.shotAccuracy - 140) / 200)) {
     // Statistik: Fehlschüsse ohne echte Torchance (Querschläger, Verlegenheitsschuss) zählen nicht als Schussversuch
-    const est = missXg(A, D, shooter, over, last, isD, ctx, game.adv(ctx.a));
+    const est = missXg(A, D, shooter, over, last, isD, ctx, game.adv(ctx.a), press);
     const counted = est >= K08.COUNT_XG;
     if (counted) { game.stat(shooter.id, 'shotAttempts'); game.stat(shooter.id, 'shotsMissed'); }
     rec.shot(ctx, { shooter: shooter.id, passer, ergebnis: 'vorbei', szene: last, loc, xg: 0, gezaehlt: counted });
@@ -205,6 +208,7 @@ export function shot(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], over: number,
     if (isD && !ctx.rebound) pg *= K08.D_SHOT_Q;
     if (last === 'linie' || (isD && !ctx.rebound)) pg *= Math.max(0.3, 1 + K08.SP_K * (shooter.v.shotPower - 140) / 100);
     pg *= Math.max(0.3, 1 + K08.COMP_K * (shooter.v.composure - 140) / 100);
+    pg *= press;
     if (ctx.rebound) pg *= K08.RB_XG;
     return pg;
   };
