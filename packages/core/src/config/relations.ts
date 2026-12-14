@@ -62,6 +62,8 @@ export const REL = {
  * Kein Speicherwert, wird aus den Beziehungen berechnet. Ziel T-07: meist leicht positiv, über +80 oder unter −80 selten.
  */
 export const CABIN = {
+  /** Kabinengrafik (12c, nur Anzeige): als Außenseiter gilt, wer seit mindestens OUTSIDER_DAYS im Verein ist und keinen Freund im Kader hat. Spanne 30–120 */
+  OUTSIDER_DAYS: 60,
   /** Gewicht eines Paares in Abneigung (≤ REL.DISLIKE) bzw. Feindschaft (≤ REL.ENEMY); 1 = zählt wie jedes andere Paar. Höher = eine tiefe Feindschaft drückt die ganze Kabine stärker. Spanne 1–6 */
   DISLIKE_W: 2, ENEMY_W: 4,
   /** Integrationsfigur: Spieler mit mindestens HUB_FRIENDS Beziehungen ab REL.FRIEND; alle seine Paare zählen HUB_W-fach. Spanne HUB_FRIENDS 3–10, HUB_W 1–3 */

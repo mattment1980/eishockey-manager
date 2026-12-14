@@ -6,6 +6,8 @@ import { PlayerName, useUi } from '../../ui.tsx';
 import { FamiliaritySummary } from '../lineup/Tactics.tsx';
 import { TRAIT_LABEL } from '../../labels.ts';
 import { Scene } from '../../components/Scene.tsx';
+import { CabinMap } from '../../components/CabinMap.tsx';
+import { CALM_LABEL, cabinMood, calmOf, p12On } from '@ehm/core';
 
 export const chemLabel = (c: number) => (c >= 75 ? 'eingespielt' : c >= 58 ? 'gut' : c >= 42 ? 'neutral' : c >= 28 ? 'holprig' : 'Reibung');
 export const chemClass = (c: number) => (c >= 58 ? 'top' : c < 42 ? 'low' : '');
@@ -69,12 +71,18 @@ export function Locker() {
 
   return (
     <div className="stack">
+      {p12On() && (
+        <section data-tour="lk-map" className="card cmap-card">
+          <div className="row-between"><h3>Kabine</h3><span className="small">Ruhe im Verein <b>{CALM_LABEL(calmOf(world, club.id))}</b> · Kabine <b>{CALM_LABEL(cabinMood(world, club.id))}</b> · Kapitän {data.captain ? <PlayerName p={data.captain} /> : '–'}</span></div>
+          <CabinMap world={world} clubId={club.id} />
+        </section>
+      )}
       <Infirmary />
-      <section data-tour="lk-climate" className="card">
+      {!p12On() && <section data-tour="lk-climate" className="card">
         <div className="row-between"><h3>Teamklima</h3><b className="rating">{data.climate}</b></div>
         <div className="meter big"><div style={{ width: `${data.climate}%` }} /></div>
         <p className="muted small">{moodLabel(data.climate)} · Kapitän: {data.captain ? <PlayerName p={data.captain} full /> : '–'}{plan.captain ? '' : ' (automatisch)'} · Das Klima verschiebt die Tagesform der ganzen Mannschaft leicht.</p>
-      </section>
+      </section>}
 
       {data.issues.length > 0 && (
         <section data-tour="lk-hints" className="card">

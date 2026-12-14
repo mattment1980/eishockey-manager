@@ -131,6 +131,7 @@ export const PAGE_GUIDES: PageGuide[] = [
     id: 'roster.locker', tab: 'roster', sub: 'locker', group: 'Kader', title: 'Kabine',
     steps: [
       { target: 'page-banner', title: 'Kabine', text: 'Wie es in der Mannschaft aussieht: wer verletzt ist, Klima, Moral, Charaktere und wer mit wem gut kann.' },
+      { target: 'lk-map', title: 'Kabine', text: 'Wer mit wem kann: Freunde ziehen sich an, Streithähne stoßen sich ab, Integrationsfiguren stehen in der Mitte. Du siehst nur, was dein Trainerteam weiß. Fahr über einen Spieler, um seine Beziehungen zu sehen; ein Klick öffnet ihn.' },
       { target: 'lk-injuries', title: 'Lazarett', text: 'Wer verletzt oder angeschlagen ist und wann er zurückkommt. Angeschlagene kannst du spielen lassen – mit Risiko. Fällt ein aufgestellter Spieler aus, fragt die Woche vor dem Spiel nach.' },
       { target: 'lk-climate', title: 'Teamklima', text: 'Die Stimmung im ganzen Team. Ein gutes Klima hält die Moral oben, Grüppchen und Streit ziehen sie runter.' },
       { target: 'lk-hints', title: 'Hinweise', text: 'Worauf du achten solltest: unzufriedene Spieler, Reibung zwischen Charakteren, Wünsche nach mehr Eiszeit.' },

@@ -38,3 +38,36 @@ table.youth-plan th:nth-child(2), table.youth-plan td:nth-child(2) { text-align:
 
 /* Rückennummer (I-32) vor dem Namen in der Kaderliste */
 .roster-main .jersey { display: inline-block; min-width: 1.7em; margin-right: 0.35em; font-family: var(--cond, sans-serif); font-weight: 800; color: var(--muted, #64748b); }
+
+/* P-12 12c Kabinengrafik: Eisfläche bei Nacht, Gesichter als Knoten, leuchtende Linien (TV-Look, eckige Ränder) */
+.cmap { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 14px; margin-top: 10px; }
+@media (max-width: 900px) { .cmap { grid-template-columns: 1fr; } }
+.cmap-svg { width: 100%; height: auto; display: block; border: 1px solid var(--line); clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px)); }
+.cmap-rink circle, .cmap-rink line { fill: none; stroke: rgba(62, 230, 242, 0.07); stroke-width: 2; }
+.cmap-camps text { fill: var(--warn); font-family: var(--cond); font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.75; }
+.cmap-edge { stroke-linecap: round; opacity: 0.55; transition: opacity 0.15s; }
+.cmap-edge.good { stroke: #34d399; } .cmap-edge.bad { stroke: #ef4444; stroke-dasharray: 6 5; }
+.cmap-edge.lit { opacity: 1; filter: drop-shadow(0 0 4px currentColor); }
+.cmap-edge.dim, .cmap-coach-edge.dim { opacity: 0.06; }
+.cmap-coach-edge { stroke-width: 1.5; stroke-dasharray: 2 6; opacity: 0.45; }
+.cmap-coach-edge.good { stroke: var(--ice); } .cmap-coach-edge.bad { stroke: #f59e0b; }
+.cmap-coach rect { fill: #0b1324; stroke: var(--ice); stroke-width: 1.5; }
+.cmap-coach text { fill: var(--ice); font-family: var(--cond); font-weight: 700; font-size: 15px; letter-spacing: 0.08em; text-anchor: middle; text-transform: uppercase; }
+.cmap-node { cursor: pointer; transition: opacity 0.15s; }
+.cmap-node.dim { opacity: 0.25; }
+.cmap-ring { fill: #0b1324; stroke: #5b6b8c; stroke-width: 2.5; }
+.cmap-node:hover .cmap-ring { stroke: #fff; stroke-width: 3.5; }
+.cmap-node.hub .cmap-ring { stroke: var(--ice); stroke-width: 3.5; }
+.cmap-halo { fill: none; stroke: var(--ice); stroke-width: 3; opacity: 0.55; }
+.cmap-node.out .cmap-ring { stroke: #8a94a8; stroke-dasharray: 4 4; }
+.cmap-node.trouble .cmap-ring { stroke: var(--goal); stroke-width: 3.5; animation: cmap-pulse 1.8s ease-in-out infinite; }
+.cmap-node.campA .cmap-ring { stroke: var(--warn); } .cmap-node.campB .cmap-ring { stroke: #a78bfa; }
+@keyframes cmap-pulse { 50% { stroke-opacity: 0.35; } }
+.cmap-name { fill: #dbe4f5; font-family: var(--cond); font-weight: 700; font-size: 13px; text-anchor: middle; letter-spacing: 0.04em; paint-order: stroke; stroke: #070d1a; stroke-width: 3px; }
+.cmap-side { display: flex; flex-direction: column; gap: 10px; }
+.cmap-legend { display: grid; gap: 6px; font-size: 0.8rem; color: #c6d2e8; padding: 10px 12px; background: var(--panel); border-left: 3px solid var(--ice); }
+.cmap-legend i { display: inline-block; width: 22px; height: 4px; margin-right: 8px; vertical-align: middle; }
+.cmap-legend i.good { background: #34d399; } .cmap-legend i.bad { background: repeating-linear-gradient(90deg, #ef4444 0 6px, transparent 6px 10px); }
+.cmap-legend i.halo, .cmap-legend i.out, .cmap-legend i.trouble { width: 14px; height: 14px; border-radius: 50%; margin-left: 4px; margin-right: 12px; }
+.cmap-legend i.halo { border: 3px solid var(--ice); box-shadow: 0 0 8px var(--ice); }
+.cmap-legend i.out { border: 2px dashed #8a94a8; } .cmap-legend i.trouble { border: 3px solid var(--goal); }

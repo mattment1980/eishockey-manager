@@ -4,7 +4,7 @@
  */
 import type { Player, World } from '@ehm/schema';
 import { CABIN, REL } from '../config/relations.ts';
-import { clamp, clubOf, squadOf } from '../base/index.ts';
+import { clamp, clubOf, daysBetween, squadOf, staffOfClub } from '../base/index.ts';
 import { hasTrait } from './pairs.ts';
 import { relationOf, seesRelation } from './relations.ts';
 import { TROUBLE } from '../config/relations.ts';
@@ -115,5 +115,39 @@ export function relationsSeen(world: World, clubId: string, p: Player, pairs = c
   return {
     friends: mine.filter((x) => x.value >= REL.FRIEND).sort((a, b) => b.value - a.value).map((x) => x.other),
     tensions: mine.filter((x) => x.value <= REL.DISLIKE).sort((a, b) => a.value - b.value).map((x) => x.other),
+  };
+}
+
+/** P-12 12c Kabinengrafik (R12): nur, was der Trainer sieht – Knoten, deutliche Linien, Trainerlinien, Auffällige */
+export interface CabinMap {
+  nodes: { p: Player; hub: boolean; camp: 0 | 1 | null; outsider: boolean; trouble: boolean }[];
+  edges: { a: string; b: string; value: number }[];
+  coach: { id: string; edges: { p: string; value: number }[] } | null;
+  camps: [Camp, Camp] | null;
+}
+
+export function cabinMap(world: World, clubId: string): CabinMap {
+  const all = cabinPairs(world, clubId);
+  const seen = all.filter((x) => seesRelation(world, clubId, x.a, x.b));
+  const hubs = cabinHubs(seen);
+  const camps = cabinCamps(world, clubId, seen);
+  const friends = friendCounts(seen);
+  const trouble = new Set(troublemakers(world, clubId, all).map((x) => x.p.id));
+  const roster = squadOf(world, clubId).filter((p) => !p.suspended);
+  const known = new Set(seen.flatMap((x) => [x.a.id, x.b.id]));
+  // Außenseiter: kein Freund und im Schnitt eher abgelehnt (nur sichtbare Paare) – wer nur kollegial ist, ist kein Außenseiter
+  const anyFriends = seen.some((x) => x.value >= REL.FRIEND);
+  const sum = new Map<string, [number, number]>();
+  for (const x of seen) for (const id of [x.a.id, x.b.id]) { const s = sum.get(id) ?? [0, 0]; sum.set(id, [s[0] + x.value, s[1] + 1]); }
+  const cold = (id: string) => { const s = sum.get(id); return !!s && s[0] / s[1] < 0; };
+  const head = staffOfClub(world, clubId).find((s) => s.role === 'headCoach');
+  return {
+    nodes: roster.map((p) => ({
+      p, hub: hubs.has(p.id), camp: camps?.[0].members.includes(p.id) ? 0 : camps?.[1].members.includes(p.id) ? 1 : null,
+      outsider: anyFriends && known.has(p.id) && cold(p.id) && (friends.get(p.id) ?? 0) === 0 && !!p.bond && daysBetween(p.bond.since, world.date) >= CABIN.OUTSIDER_DAYS, trouble: trouble.has(p.id),
+    })),
+    edges: seen.filter((x) => x.value >= REL.FRIEND || x.value <= REL.DISLIKE).map((x) => ({ a: x.a.id, b: x.b.id, value: x.value })),
+    coach: head ? { id: head.id, edges: roster.map((p) => ({ p: p.id, value: relationOf(world, p, head, clubId) })).filter((e) => e.value >= REL.FRIEND || e.value <= REL.DISLIKE) } : null,
+    camps,
   };
 }
