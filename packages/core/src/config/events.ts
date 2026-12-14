@@ -56,6 +56,14 @@ export const EVT = {
    * Co-Trainer erst ab WARN_COACH; höchstens alle WARN_WEEKS Wochen. Rat: Treffer der besten Maßnahme mit Wahrscheinlichkeit ADVICE_MIN … ADVICE_MAX nach Qualität.
    */
   PSY: { WARN_PSY: -15, WARN_Q: 15, WARN_COACH: -45, WARN_WEEKS: 4, ADVICE_MIN: 0.45, ADVICE_MAX: 0.9 },
+  /**
+   * P-12 b5b Gegenmittel am Personal: Suspendierung (Moral, Bindung, Beziehung zum Trainer; Freunde rücken ab, Gegner heran;
+   * „bis auf Weiteres“ = UNTIL_FURTHER Spiele ≈ 6 Wochen, Wirkung doppelt), Kapitänswechsel (neuer/alter Kapitän, zweiter Wechsel in einer Saison kostet bei allen).
+   */
+  PERSONNEL: {
+    UNTIL_FURTHER: 12, SUSP_MORALE: -8, SUSP_BOND: -6, SUSP_COACH: -15, SUSP_FRIENDS: -4, SUSP_ENEMIES: 3,
+    CAPTAIN_NEW: 5, CAPTAIN_OLD: -6, CAPTAIN_COACH: 6, CAPTAIN_CHAOS: -1.5,
+  },
   PLAYOFF_BONUS: {
     SHARE: { Viertelfinale: 0.005, Halbfinale: 0.01, Finale: 0.015, title: 0.025 } as Record<string, number>,
     FAVORITE: 1.25, UNDERDOG: 0.75, LEADER: 0.2, COUNTER: 0.6,

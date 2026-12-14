@@ -1,7 +1,7 @@
 /** P-12 Charakter: Grundeigenschaften (Schema a2, Erzeugung a3) */
 import { describe, expect, it } from 'vitest';
 import { PSYCHE_KEYS } from '@ehm/schema';
-import { CONFIG, archiveSeason, HOOKS, COMMANDS, eventCtx, isHuman, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore } from '@ehm/core';
+import { CONFIG, archiveSeason, HOOKS, COMMANDS, cabinPairs, eventCtx, isHuman, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore } from '@ehm/core';
 import type { TeamInput } from '@ehm/core';
 import { LAB } from '@ehm/data';
 import { aiSeason, startWorld } from './fixtures.ts';
@@ -262,6 +262,40 @@ describe('Grundeigenschaften (P-12)', () => {
     const w3 = COMMANDS.askPsychologist(w2, me.id);
     expect(w3.market.news.length).toBe(n0 + 1);
     expect(COMMANDS.askPsychologist(w3, me.id).market.news.length).toBe(n0 + 1);
+  });
+
+  it('Suspendierung (b5b): Spieler raus aus der Kabine, Wirkung auf ihn; Kapitänswechsel mit Gewinner und Verlierer', () => {
+    const w0 = startWorld(2026, { singleLeague: true });
+    const c0 = w0.clubs[0];
+    // Startwelt ohne Kapitän: einen setzen
+    const w = { ...w0, clubs: w0.clubs.map((c) => (c.id === c0.id ? { ...c, matchplan: { ...c.matchplan!, captain: squadOf(w0, c0.id)[0].id } } : c)) };
+    const club = w.clubs.find((c) => c.id === c0.id)!;
+    const sq = squadOf(w, club.id);
+    const p = sq.find((x) => x.id !== club.matchplan!.captain)!;
+    const w1 = COMMANDS.suspendPlayer(w, club.id, p.id, 3);
+    const p1 = w1.players.find((x) => x.id === p.id)!;
+    expect(p1.suspended).toBe(3);
+    expect(p1.condition.morale).toBeLessThan(p.condition.morale);
+    expect(cabinPairs(w1, club.id).some((x: { a: { id: string }; b: { id: string } }) => x.a.id === p.id || x.b.id === p.id)).toBe(false);
+    expect(COMMANDS.liftSuspension(w1, club.id, p.id).players.find((x) => x.id === p.id)!.suspended).toBe(0);
+    const old = sq.find((x) => x.id === club.matchplan!.captain)!;
+    const w2 = COMMANDS.setMatchplan(w, club.id, { ...club.matchplan!, captain: p.id });
+    expect(w2.players.find((x) => x.id === p.id)!.condition.morale).toBeGreaterThan(p.condition.morale);
+    expect(w2.players.find((x) => x.id === old.id)!.condition.morale).toBeLessThan(old.condition.morale);
+  });
+
+  it('Trainerwechsel (b5b): Entlassungen im Gedächtnis, Nachfolger wird teurer', () => {
+    const w = startWorld(2026, { singleLeague: true });
+    const club = w.clubs[0];
+    const head = w.staff.find((s) => s.role === 'headCoach' && s.contract?.clubId === club.id)!;
+    const free = w.staff.find((s) => s.role === 'headCoach' && !s.contract)!;
+    const r1 = COMMANDS.releaseStaff(w, club.id, head.id);
+    const w1 = 'world' in r1 ? r1.world : r1;
+    expect(w1.clubs.find((c) => c.id === club.id)!.events.coaching.changes).toHaveLength(1);
+    const twice = { ...w1, clubs: w1.clubs.map((c) => (c.id === club.id ? { ...c, events: { ...c.events, coaching: { ...c.events.coaching, changes: ['2025-01-01', '2026-01-01', w1.date] } } } : c)) };
+    const a = COMMANDS.hireStaff(w1, club.id, free.id).world.staff.find((s) => s.id === free.id)!.contract!.salary;
+    const b = COMMANDS.hireStaff(twice, club.id, free.id).world.staff.find((s) => s.id === free.id)!.contract!.salary;
+    expect(b).toBeGreaterThan(a * 1.4);
   });
 });
 

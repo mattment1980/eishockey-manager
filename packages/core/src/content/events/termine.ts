@@ -161,4 +161,16 @@ export const TERMINE_SPEC: TerminSpec[] = [
       { text: 'Ein Tag mit einem Motivationscoach – die Mannschaft brennt.', tone: 'good', effects: [{ kind: 'money', amount: -40000, cat: 'admin' }, { kind: 'morale', target: 'team', amount: 8, react: { key: 'composure', k: -0.5 } }] },
     ],
   },
+  {
+    id: 'maezenAbend', category: 'economy', label: 'Mäzen-Abend', cost: 15000, cooldown: 4, image: 'termin-werbedreh', only: 'p12',
+    options: [{ id: 'dinner', label: 'VIP-Dinner' }, { id: 'ehrung', label: 'Ehrung (einmal je Saison)' }],
+    pros: 'hebt die Stimmung des Mäzens', cons: 'Dinner kostet Geld und nutzt sich ab; nach einer Ehrung tritt er fordernder auf',
+    blocked: [{ if: { not: { hasPatron: true } }, reason: 'nur mit Mäzen' }],
+    outcomes: [
+      { if: { option: 'ehrung', rule: 'maezenGeehrt' }, text: 'Der Mäzen wurde in dieser Saison schon geehrt – eine zweite Ehrung wirkt peinlich.', tone: 'neutral', effects: [] },
+      { if: { option: 'ehrung' }, text: 'Ehrenmitgliedschaft für den Mäzen – sichtlich gerührt verspricht er, dem Verein treu zu bleiben.', tone: 'good', effects: [{ kind: 'backer', amount: 15 }, { kind: 'rule', id: 'maezenGeehrt' }] },
+      { if: { wearBelow: 0.7 }, text: 'Wieder ein Dinner mit dem Mäzen – nett, aber nichts Besonderes mehr.', tone: 'neutral', effects: [{ kind: 'money', amount: -15000, cat: 'admin' }, { kind: 'backer', amount: 6, wear: true }] },
+      { text: 'Ein Abend in der VIP-Loge: Der Mäzen fühlt sich wertgeschätzt.', tone: 'good', effects: [{ kind: 'money', amount: -15000, cat: 'admin' }, { kind: 'backer', amount: 6, wear: true }] },
+    ],
+  },
 ];

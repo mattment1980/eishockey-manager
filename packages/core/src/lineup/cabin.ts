@@ -12,7 +12,8 @@ export interface CabinPair { a: Player; b: Player; value: number }
 
 /** Alle Spielerpaare des Kaders mit ihrer Beziehung (einmal berechnet, Grundlage für Stimmung und Warnungen) */
 export function cabinPairs(world: World, clubId: string): CabinPair[] {
-  const roster = squadOf(world, clubId);
+  // b5b: suspendierte Spieler sind nicht in der Kabine
+  const roster = squadOf(world, clubId).filter((p) => !p.suspended);
   const out: CabinPair[] = [];
   for (let i = 0; i < roster.length; i++) for (let j = i + 1; j < roster.length; j++) {
     out.push({ a: roster[i], b: roster[j], value: relationOf(world, roster[i], roster[j], clubId) });
@@ -34,6 +35,9 @@ export function cabinHubs(pairs: CabinPair[]): Set<string> {
 export function cabinMood(world: World, clubId: string, pairs = cabinPairs(world, clubId)): number {
   if (!pairs.length) return 0;
   const hubs = cabinHubs(pairs);
+  // b5b: die Paare des Kapitäns zählen wie die einer Integrationsfigur
+  const cap = clubOf(world, clubId)?.matchplan?.captain;
+  if (cap) hubs.add(cap);
   let sum = 0, tot = 0;
   for (const { a, b, value } of pairs) {
     const w = (value <= REL.ENEMY ? CABIN.ENEMY_W : value <= REL.DISLIKE ? CABIN.DISLIKE_W : 1)

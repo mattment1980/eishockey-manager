@@ -17,6 +17,7 @@ import { type EventCtx, type RandomDef, RANDOM_EVENTS, terminDef, randomDef, eve
 import { r1, p12On } from '../base/index.ts';
 import { applyAnlass, lageCtx, leanChoice, rollLage, weekTriggers } from './lageEvents.ts';
 import { earlyWarning } from './psychologist.ts';
+import { newCoachWeek } from './personnel.ts';
 import { checkPledges } from '../effects/index.ts';
 import { staffOfClub } from '../base/index.ts';
 
@@ -136,6 +137,7 @@ export function runWeekEvents(world: World, date: string): World {
     if (club.events.pending) w = resolvePending(w, club.id);
     w = runTermine(w, club.id, date);
     // P-12: Anlässe aus der Lage (ein Taktgeber), Zusagen prüfen; Schalter aus = fester Takt wie vorher
+    if (p12On()) w = newCoachWeek(w, club.id, date);
     if (p12On()) w = earlyWarning(weekTriggers(rollLage(checkPledges(w, club.id), club.id, date), club.id, date), club.id, date);
     else w = rollRandom(w, club.id, date);
     if (!isHuman(club) && clubOf(w, club.id)!.events.pending) w = resolvePending(w, club.id, aiAnswer(w, club.id));

@@ -685,12 +685,7 @@ export const ZUEGE_SPEC: RandomSpec[] = [
     ],
     fallback: 'absagen',
   },
-  // Nr. 45 Neuer Besen (ausgelöst bei Trainerwechsel, b5)
-  {
-    id: 'zugNeuerBesen', category: 'team', weight: 1, cooldown: 20, only: 'p12', trigger: 'coachChange', source: 'cabin', direction: 'open', display: 'note', public: true,
-    title: 'Neuer Besen', text: 'Besen', options: [], fallback: '',
-    outcomes: [{ text: 'Der neue Trainer setzt auf alle – die Bank schöpft Hoffnung, manche Stars sind skeptisch.', tone: 'mixed', effects: [{ kind: 'morale', target: 'team', amount: 2 }] }],
-  },
+  // Nr. 45 Neuer Besen: als Regel im Ablauf gebaut (flow/personnel.ts `newCoachWeek`, b5b) – Schub nach Zahl der Wechsel, Ausnahmen für Vertraute des alten Trainers
 ];
 
 // ---------------------------------------------------------------- Gruppe 3: Lagebild (Rückweg im Kreis, R18/R23) und Wechselwunsch
@@ -777,6 +772,7 @@ export const LAGE_SPEC: RandomSpec[] = [
       ] },
       { id: 'hinhalten', label: 'Hinhalten', hint: 'Zeit gewonnen – er kommt wieder', lean: { composure: 1 }, outcomes: [
         { if: { recentAnswer: { id: 'lageMaezenMitreden', option: 'hinhalten', weeks: 16 } }, text: 'Schon wieder vertröstet? Der Mäzen ist hörbar verärgert.', tone: 'bad', effects: [{ kind: 'backer', amount: -10 }] },
+        { if: { rule: 'maezenGeehrt' }, text: 'Seit der Ehrung tritt der Mäzen selbstbewusster auf – Vertrösten lässt er sich nicht mehr.', tone: 'bad', effects: [{ kind: 'backer', amount: -6 }] },
         { text: 'Man verspricht, darüber nachzudenken.', tone: 'neutral', effects: [{ kind: 'backer', amount: -2 }] },
       ] },
       { id: 'ablehnen', label: 'Klar ablehnen', hint: 'Unabhängigkeit – der Zuschuss ist in Gefahr', lean: { dominance: 1 }, outcomes: [

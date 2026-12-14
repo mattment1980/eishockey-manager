@@ -4,6 +4,7 @@
  * Stellschrauben `config/relations.ts`. Schalter aus (P12): keine Erlebnisse, die Reihenchemie nutzt weiter `COMPAT`.
  */
 import type { Fixture, Player, Psyche, PsycheKey, Staff, World } from '@ehm/schema';
+import { COACH_CHANGE } from '../config/market.ts';
 import { REL, REL_MATRIX } from '../config/relations.ts';
 import { MORALE } from '../config/chemistry.ts';
 import { ageOn, clamp, clubOf, daysBetween, hash01, homeNation, p12On, playClubId, squadOf, staffOfClub, type MatchResult } from '../base/index.ts';
@@ -156,5 +157,8 @@ export function seesRelation(world: World, clubId: string, a: Player, b: Player)
   const help = (staff.some((s) => s.role === 'psychologist') ? 1 : 0)
     + (staff.some((s) => s.traits.some((t) => t.id === 'menschenkenner' && t.strength >= 50)) ? 1 : 0)
     + (head.traits.some((t) => t.id === 'feuerwehrmann' && t.strength >= 50) ? 1 : 0);
-  return Math.max(relationOf(world, a, head, clubId), relationOf(world, b, head, clubId)) >= REL.SEE_FROM - help * REL.SEE_HELP;
+  // b5b: ein neuer Cheftrainer sieht die Kabine in den ersten Wochen schlechter
+  const since = clubOf(world, clubId)?.events.coaching.since;
+  const fresh = since && daysBetween(since, world.date) < COACH_CHANGE.SEE_WEEKS * 7 ? COACH_CHANGE.SEE_PENALTY : 0;
+  return Math.max(relationOf(world, a, head, clubId), relationOf(world, b, head, clubId)) >= REL.SEE_FROM - help * REL.SEE_HELP + fresh;
 }

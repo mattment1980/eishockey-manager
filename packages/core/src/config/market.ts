@@ -286,3 +286,21 @@ export const BOND = {
  * BASE + PERF × Anteil der Punkte am Vereinsbesten + HOMEGROWN + FIGHTER (Kämpfer oder Leader). Wirkung: Bindung (BOND.FAN_FAVORITE), Fanstimmung je Spiel, wenn er spielt (EVT.FAN_FAVORITE).
  */
 export const FAN_FAV = { MIN_SEASONS: 3, BASE: 0.03, PERF: 0.12, HOMEGROWN: 0.05, FIGHTER: 0.05 };
+
+/**
+ * P-12 b5b Trainerwechsel (Matthias 14.12.2026): Gedächtnis der Entlassungen über YEARS Jahre rollierend. Gehaltsfaktor des neuen Cheftrainers
+ * nach Zahl der Entlassungen in diesem Zeitraum (1., 2., 3., 4., ab 5.) – Ruf als Trainerschleuder; Motivationsschub „Neuer Besen“ (Moral-Stoß, flüchtig)
+ * je Wechsel, ab dem dritten umgekehrt. Spieler mit Beziehung ab CLOSE zum alten Trainer bekommen keinen Schub. Feuerwehrmann × FIRE.
+ * Neuer Trainer sieht die Kabine in den ersten SEE_WEEKS Wochen schlechter (Sichtbarkeitshürde + SEE_PENALTY).
+ */
+export const COACH_CHANGE = {
+  YEARS: 3,
+  SALARY: [1, 1.2, 1.6, 2.3, 4],
+  BOOST: [6, 3, -2, -4],
+  CLOSE: 60,
+  FIRE: 1.5,
+  SEE_WEEKS: 6, SEE_PENALTY: 20,
+  /** Wechsel in der Krise (Vorstandsvertrauen unter CRISIS): Vorstand/Fans werten das als Handeln; zweiter Wechsel in einer Saison: Chaos */
+  CRISIS: 40, ACT_BOARD: 3, ACT_FANS: 2, CHAOS_BOARD: -3,
+};
+

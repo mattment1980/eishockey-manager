@@ -10,6 +10,7 @@ import { addNews, myNews } from '../base/index.ts';
 import { isHuman } from '../base/index.ts';
 import { rolePromiseFor } from '../base/index.ts';
 import { EVT } from '../config/events.ts';
+import { REL } from '../config/relations.ts';
 import { bonusFactor } from './teamBonus.ts';
 import type { Direction, Display, Lean, Source, Trigger } from './eventFormat.ts';
 import { TERMIN_LIST, RANDOM_LIST } from './eventCatalog.ts';
@@ -72,7 +73,7 @@ export type Effect =
    * Beziehung (nachhaltig, verblasst langsam): pair = {subject}–{subject2}; subjectCoach/subject2Coach = zum Cheftrainer; subjectTeam = {subject}
    * zu allen; team = alle Paare; camps = zwischen den Lagern; mediator = {subject} zu {subject2} und {subject3}; pair23 = {subject2}–{subject3}
    */
-  | { kind: 'relation'; between: 'pair' | 'pair23' | 'subjectCoach' | 'subject2Coach' | 'subjectTeam' | 'team' | 'camps' | 'mediator'; amount: number }
+  | { kind: 'relation'; between: 'pair' | 'pair23' | 'subjectCoach' | 'subject2Coach' | 'subjectTeam' | 'team' | 'camps' | 'mediator' | 'friendsCoach' | 'enemiesCoach' | 'teamCoach'; amount: number }
   /** Mäzen-Stimmung (Punkte) */
   | { kind: 'backer'; amount: number }
   /** Bindung an den Verein (Stoß, läuft zum Zielwert zurück) */
@@ -442,6 +443,15 @@ function relationEffect(rel: Record<string, number>, e: Extract<Effect, { kind: 
     case 'subject2Coach': add(s2, coach); break;
     case 'subjectTeam': for (const p of roster) add(s1, p); break;
     case 'team': for (let i = 0; i < roster.length; i++) for (let j = i + 1; j < roster.length; j++) add(roster[i], roster[j]); break;
+    // b5b: Freunde (ab REL.FRIEND) bzw. Gegner (ab REL.DISLIKE) von {subject} zum Cheftrainer; alle zum Cheftrainer
+    case 'friendsCoach':
+    case 'enemiesCoach':
+      for (const x of ctx.pairs?.() ?? []) {
+        const other = x.a.id === s1?.id ? x.b : x.b.id === s1?.id ? x.a : null;
+        if (other && (e.between === 'friendsCoach' ? x.value >= REL.FRIEND : x.value <= REL.DISLIKE)) add(other, coach);
+      }
+      break;
+    case 'teamCoach': for (const p of roster) add(p, coach); break;
     case 'camps': {
       const camps = cabinCamps(ctx.world, club.id, ctx.pairs?.());
       if (camps) for (const a of camps[0].members) for (const b of camps[1].members) add({ id: a }, { id: b });

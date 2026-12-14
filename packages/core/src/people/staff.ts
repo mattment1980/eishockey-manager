@@ -6,7 +6,8 @@ import { staffOfClub, contractedTo } from '../base/index.ts';
 import { bookExpense } from '../base/index.ts';
 import { addNews, myNews } from '../base/index.ts';
 import { fmtNum } from '../base/index.ts';
-import { ROLE_LIMIT } from '../config/market.ts';
+import { ROLE_LIMIT, COACH_CHANGE } from '../config/market.ts';
+import { daysBetween, p12On } from '../base/index.ts';
 import { contractCost } from '../base/index.ts';
 import { STAFF_TERM_DISCOUNT, STAFF_QUALITY } from '../config/market.ts';
 import { loanSalaryShare } from '../base/index.ts';
@@ -70,13 +71,24 @@ export function hireStaff(world: World, clubId: string, staffId: string, seasons
   if (!s || s.contract) return { world, error: 'nicht mehr verfügbar' };
   const count = world.staff.filter((x) => contractedTo(x, clubId) && x.role === s.role).length;
   if (count >= ROLE_LIMIT[s.role]) return { world, error: `höchstens ${ROLE_LIMIT[s.role]} ${STAFF_ROLE_LABEL[s.role]} – erst jemanden entlassen` };
-  const contract = makeContract({ clubId, salary: askingSalary(s), untilSeason: world.season + seasons - 1, role: 'regular' });
+  // P-12 b5b: Ruf als Trainerschleuder – Gehaltsfaktor nach Zahl der Entlassungen in den letzten COACH_CHANGE.YEARS Jahren
+  const club = world.clubs.find((c) => c.id === clubId);
+  const head = p12On() && s.role === 'headCoach' && club;
+  const fired = head ? recentCoachChanges(club, world.date) : 0;
+  const factor = fired ? COACH_CHANGE.SALARY[Math.min(fired, COACH_CHANGE.SALARY.length) - 1] : 1;
+  const contract = makeContract({ clubId, salary: Math.round((askingSalary(s) * factor) / 1000) * 1000, untilSeason: world.season + seasons - 1, role: 'regular' });
+  const w0 = head ? { ...world, clubs: world.clubs.map((c) => (c.id === clubId ? { ...c, events: { ...c.events, coaching: { ...c.events.coaching, since: world.date } } } : c)) } : world;
   return {
     world: addNews(
-      { ...world, staff: world.staff.map((x) => (x.id === staffId ? { ...x, contract } : x)) },
+      { ...w0, staff: w0.staff.map((x) => (x.id === staffId ? { ...x, contract } : x)) },
       myNews(world.date, `${STAFF_ROLE_LABEL[s.role]} ${s.firstName} ${s.lastName} unterschreibt bis ${world.season + seasons}.`, 'staff'),
     ),
   };
+}
+
+/** P-12 b5b: Entlassungen des Cheftrainers in den letzten COACH_CHANGE.YEARS Jahren */
+export function recentCoachChanges(club: Club, date: string): number {
+  return club.events.coaching.changes.filter((d) => daysBetween(d, date) < COACH_CHANGE.YEARS * 365).length;
 }
 
 /** Abfindung bei Entlassung: halbes Restgehalt bis Vertragsende (mindestens ein halbes Jahresgehalt × 0,5) */
@@ -91,7 +103,10 @@ export function releaseStaff(world: World, staffId: string): World {
   const s = world.staff.find((x) => x.id === staffId);
   if (!s?.contract) return world;
   const cost = severance(world, s);
-  const w = bookExpense(world, s.contract.clubId, 'staff', cost, 'severance');
+  const clubId = s.contract.clubId;
+  let w = bookExpense(world, clubId, 'staff', cost, 'severance');
+  // P-12 b5b: Entlassung des Cheftrainers ins Gedächtnis des Vereins (3 Jahre rollierend)
+  if (p12On() && s.role === 'headCoach') w = { ...w, clubs: w.clubs.map((c) => (c.id === clubId ? { ...c, events: { ...c.events, coaching: { changes: [...c.events.coaching.changes, world.date], since: null, prev: s.id } } } : c)) };
   return addNews(
     { ...w, staff: w.staff.map((x) => (x.id === staffId ? { ...x, contract: null } : x)) },
     myNews(w.date, `${STAFF_ROLE_LABEL[s.role]} ${s.firstName} ${s.lastName} entlassen – Abfindung ${fmtNum(cost)} €.`, 'staff'),
