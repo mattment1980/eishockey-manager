@@ -147,7 +147,7 @@ function missXg(A: TK, D: TK, shooter: SK, over: number, last: string | null, is
   if (last === 'linie' || (isD && !ctx.rebound)) pg *= attrFactor(K08.SP_K, shooter.v.shotPower);
   pg *= press;
   if (ctx.rebound) pg *= K08.RB_XG;
-  return Math.min(K08.XG_MAX, pg);
+  return capXg(pg);
 }
 
 /**
@@ -155,6 +155,9 @@ function missXg(A: TK, D: TK, shooter: SK, over: number, last: string | null, is
  * Mit P-26 (T-12 B18) in Exponentialform exp(k × (x − ATTR_REF) / 100): nie negativ, daher ohne Untergrenze; nahe dem Bezugswert
  * fast gleich der linearen Form. Ohne P-26 wie bisher linear mit Untergrenze `FACTOR_MIN`.
  */
+/** Torwahrscheinlichkeit je Schuss: ohne P-26 gedeckelt bei `XG_MAX`; mit P-26 ohne Deckel (T-12 B18: griff bei 0,002 % der Schüsse) */
+const capXg = (pg: number): number => (p26On() ? pg : Math.min(K08.XG_MAX, pg));
+
 function attrFactor(k: number, x: number): number {
   return p26On() ? Math.exp(k * (x - K08.ATTR_REF) / 100) : Math.max(K08.FACTOR_MIN, 1 + k * (x - K08.ATTR_REF) / 100);
 }
@@ -235,14 +238,14 @@ export function shot(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], over: number,
   const pg = chance(gv, D.gform);
   // P-26 B1: Schuss aufs leere Tor (Torhüter gezogen) ist ein Tor; vorbei und geblockt bleiben oben möglich
   const empty = p26On() && game.pulled[ctx.b];
-  const xg = empty ? 1 : Math.min(K08.XG_MAX, pg);
+  const xg = empty ? 1 : capXg(pg);
   const goal = empty || rng.next() < xg;
   game.stat(shooter.id, 'shotsOnGoal'); game.stat(shooter.id, 'xg', xg);
   const gid = D.goalieId;
   if (!game.pulled[ctx.b]) {
     game.stat(gid, goal ? 'goalsAgainst' : 'saves'); game.stat(gid, 'shotsAgainst');
     // P-22 T-7: Erwartung mit dem Nennwert des Torhüters – ohne Tagesform, Aussetzer mit seiner Wahrscheinlichkeit (Maßstab der Form)
-    game.stat(gid, 'xgaNominal', (1 - lapse) * Math.min(K08.XG_MAX, chance(gv0 + nerve, 0)) + lapse * Math.min(K08.XG_MAX, chance(gv0 - K08.LAPSE_PTS + nerve, 0)));
+    game.stat(gid, 'xgaNominal', (1 - lapse) * capXg(chance(gv0 + nerve, 0)) + lapse * capXg(chance(gv0 - K08.LAPSE_PTS + nerve, 0)));
     tankShot(D);
   }
   rec.shot(ctx, {
