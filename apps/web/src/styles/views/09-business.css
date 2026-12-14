@@ -148,3 +148,8 @@
 .press-q h3 { font-size: 1.15rem; margin-bottom: 8px; }
 .advice-box { margin: 8px 0; padding: 8px 12px; background: var(--panel); border-left: 3px solid var(--ice); }
 .advice-box p { margin: 6px 0 0; }
+/* P-12 Frühwarnung: eigenes Fenster */
+.warn-card { border-top: 3px solid var(--warn); }
+.warn-head { display: flex; align-items: center; gap: 12px; }
+.warn-head img { width: 44px; height: 44px; filter: sepia(1) saturate(4) hue-rotate(-15deg) drop-shadow(0 0 6px var(--warn)); }
+.warn-text { font-size: 1.05rem; margin: 10px 0; }

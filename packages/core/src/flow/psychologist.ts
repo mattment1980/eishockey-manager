@@ -102,5 +102,5 @@ export function earlyWarning(world: World, clubId: string, date: string): World 
   if (cabin >= limit) return world;
   const who = psy ? `Psychologe ${psy.firstName} ${psy.lastName}` : 'Der Co-Trainer';
   const w = updateClub(world, clubId, (c) => ({ ...c, events: { ...c.events, done: [...c.events.done, { id: 'psyWarnung', date }].slice(-200) } }));
-  return addNews(w, myNews(date, `${who}: „Die Stimmung droht zu kippen. Wir sollten handeln.“`, 'event'));
+  return addNews(w, myNews(date, `${who}: „Die Stimmung droht zu kippen. Wir sollten handeln.“`, 'calm.warning'));
 }
