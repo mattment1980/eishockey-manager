@@ -3,6 +3,7 @@
  * Nur Labor: liest die Engine über `@ehm/core`, ändert nichts am Spiel.
  */
 import { simulateMatch, type MatchInput, type MatchResult, type TeamInput } from '@ehm/core';
+import { applyP3, type P3Mod } from './p3mods.ts';
 import { dayStrengthOf, drawState, mirrorTeam, modTeam, type LabLeague, type Spread, type TeamMods } from '@ehm/sim';
 
 /** Zustand im Grundszenario (Spieltag 39, wie P-22-Testprotokoll): Moral, Form, Chemie normal verteilt; Fitness wie nach 39 Spieltagen */
@@ -74,6 +75,11 @@ export interface GamesJob {
   keepEvents?: boolean;
   /** Heimvorteil für alle Spiele fest setzen (Phase 2, Kurve Heimvorteil) */
   edge?: number;
+  /** Phase 3: geprüfte Seite je Spiel (gerade Spiele Heim, ungerade Gast) mit Änderung `p3`; Seite steht im Datensatz (aSide) */
+  p3side?: boolean;
+  p3?: P3Mod;
+  /** Phase 3: Spielart (Standard Hauptrunde) */
+  phase?: 'regular' | 'playoff';
 }
 
 /** Spiele eines Auftrags rechnen; `onGame` nach jedem Spiel (Fortschritt/Zeitgrenze) */
@@ -89,11 +95,14 @@ export function playGames(job: GamesJob, onGame?: (g: number) => void, inspect?:
       const bh = job.rotate !== false && g % 4 === 3, ba = job.rotate !== false && g % 4 === 1;
       const prep = (k: number, side: string, backup: boolean) =>
         modTeam(modTeam(drawState(lg.teams[k].input, job.spread && { ...job.spread, seed: 0 }, `${job.salt}:${lg.worldSeed}:${lg.level}:${g}:${side}`), job.team), backup ? { backupGoalie: true } : undefined);
-      const home = prep(i, 'h', bh), away = prep(j, 'a', ba);
-      const input: MatchInput = { home, away, seed: `t12:${job.salt}:liga:${lg.level}:${lg.worldSeed}:${g}`, phase: 'regular', format: lg.format, keepEvents, homeEdge: job.edge ?? lg.teams[i].homeEdge };
+      let home = prep(i, 'h', bh), away = prep(j, 'a', ba);
+      const gap = dayStrengthOf(home) - dayStrengthOf(away);
+      const side = job.p3side ? g % 2 : -1;
+      if (side === 0) home = applyP3(home, job.p3); else if (side === 1) away = applyP3(away, job.p3);
+      const input: MatchInput = { home, away, seed: `t12:${job.salt}:liga:${lg.level}:${lg.worldSeed}:${g}`, phase: job.phase ?? 'regular', format: lg.format, keepEvents, homeEdge: job.edge ?? lg.teams[i].homeEdge };
       const res = simulateMatch(input);
       inspect?.(res, input, g);
-      out.push([...rec(res, input, -1, dayStrengthOf(home) - dayStrengthOf(away)), g]);
+      out.push([...rec(res, input, side, gap), g]);
       onGame?.(g);
     }
     return out;
