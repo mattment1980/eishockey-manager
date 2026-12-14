@@ -45,6 +45,7 @@ export function CharacterProfile({ player: p, traitsVisible }: { player: Player;
   const view = psycheView(world, p, club.id);
   const traits = traitsVisible === undefined ? p.traits : p.traits.slice(0, traitsVisible);
   const hidden = p.traits.length - traits.length;
+  const unknownIcon = traitIcon('unbekannt');
   const rel = own ? relationsSeen(world, club.id, p) : null;
   const friend = p.bestFriend ? world.players.find((x) => x.id === p.bestFriend) : undefined;
   const fit = !own ? psychFit(world, club.id, p) : null;
@@ -65,7 +66,7 @@ export function CharacterProfile({ player: p, traitsVisible }: { player: Player;
         <h4>Charakterzüge</h4>
         <div className="cp-traits">
           {traits.map((t) => <TraitTile key={t.id} id={t.id} />)}
-          {hidden > 0 && <span className="cp-trait unknown" data-tip="Weitere Charakterzüge – mehr Scouting bzw. mehr Zeit im Verein nötig"><span className="cp-trait-icon">?</span><span className="cp-trait-name">{hidden} unbekannt</span></span>}
+          {hidden > 0 && <span className="cp-trait unknown" data-tip="Weitere Charakterzüge – mehr Scouting bzw. mehr Zeit im Verein nötig"><span className="cp-trait-icon">{unknownIcon ? <img src={unknownIcon.src} alt="" /> : '?'}</span><span className="cp-trait-name">{hidden} unbekannt</span></span>}
           {!traits.length && !hidden && <p className="muted small">Keine besonderen Charakterzüge.</p>}
         </div>
       </section>
