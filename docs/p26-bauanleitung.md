@@ -1,6 +1,6 @@
 # P-26 Bauanleitung: Engine-Korrekturen aus T-12
 
-Stand: 14.12.2026 · für den Chat, der P-26 baut · Grundlage: Engine-Vollprüfung T-12. Die Unterlagen:
+Stand: 14.12.2026, 23:00 (nach dem Merge von P-12, Abschnitt 0a) · für den Chat, der P-26 baut · Grundlage: Engine-Vollprüfung T-12. Die Unterlagen:
 
 - Befunde und Messungen: `docs/engine-vollpruefung.md`;
 - Entscheidungen von Matthias je Befund: `docs/engine-vollpruefung-aktionen.md`, Spalte „Entscheidung“ – **maßgeblich**;
@@ -11,14 +11,45 @@ Backlog: P-26 mit O-50 und O-51.
 
 ## 0 Einstieg
 
-1. **Start erst nach dem Merge von P-12** nach `main` (P-26 ist im Backlog durch P-12 blockiert). Dann `main` holen und lesen:
+1. **P-12 ist seit 14.12.2026 online** (`release/v1.42` = Stand davor) – P-26 kann starten. `main` holen und lesen:
    - `docs/arbeitsstand.md`, `docs/uebergabe.md`;
    - die Aktionsliste ganz;
    - die Befundtabelle in `docs/engine-vollpruefung.md`.
-2. Eintragen (Art „Spiellogik“, Kennung P-26) und sofort nach `main`. Es gibt höchstens eine Spiellogik-Zeile: Ist P-12 noch eingetragen, Matthias fragen.
+2. Eintragen (Art „Spiellogik“, Kennung P-26) und sofort nach `main`. Es gibt höchstens eine Spiellogik-Zeile: Steht dort schon eine, Matthias fragen.
 3. Arbeitszweig `p26-engine-korrekturen` ab dem dann aktuellen `main`.
 4. Matthias kurz sagen, womit du beginnst. Er entscheidet je Schritt, erst nach seinem OK geht es weiter. Bei Problemen gilt sein Schema: Situation → Complication → Solution → Recommendation.
 5. **P-12 hat dieselben Dateien geändert** (`engine/k08/play.ts` in `shot()`, `traitBonus`, Blocker; `config/k08.ts`; `config/index.ts`; `lab/catalog.ts`). Zeilenangaben aus T-12 und aus der B21-Rückmeldung beziehen sich auf den Stand vor P-12. Stellen über den Inhalt suchen, nicht über die Zeile.
+
+## 0a Stand nach dem Merge von P-12 (am Code geprüft, 14.12.2026 abends)
+
+**Reihenfolge (Matthias 14.12.2026 abends):** P-26 → P-25 → T-12 Phase 5–8 → volle Kalibrierung. Das ändert drei Dinge gegenüber dem Text unten:
+
+- **Schritt 7 (Nachprüfung)** läuft nicht direkt nach dem Deploy, sondern in T-12 Phase 5–8 nach P-25.
+- **Schritt 2 (B8)** wird nach der Herleitung gebaut; die Messung aus Phase 5 kommt später. **B24** bleibt unberührt.
+- **Vor Schritt 6 Matthias fragen:** eigener Deploy für P-26 oder gemeinsam mit P-25; und ob P-26 im Backlog nach dem Deploy auf „Phase erledigt“ geht (P-25 ist dort durch P-26 blockiert).
+
+**Zwei Schalter gleichzeitig:**
+
+- `P12.ON` (`config/p12.ts`, gelesen über `p12On()`) bleibt bis nach T-12 Phase 7 stehen. Der Pfad „P-12 aus“ muss weiter laufen; nichts aus P-26 an `p12On()` hängen.
+- Die Basis in `scripts/fingerprint-basis.txt` ist der Stand **mit P-12 an**. „`P26_SWITCH` aus = bitgleich“ heißt: gleich dieser Basis.
+
+**Geprüfte Stellen auf `main` (Zeilen ungefähr):**
+
+| Nr. | Befund am Code | Folge |
+|---|---|---|
+| B2 | `flow/matchday.ts` (Z. 153) übergibt noch `climate: teamClimate(…)`; die Engine liest es nicht. Der Satz „Das Klima verschiebt …“ steht noch in `apps/web/src/views/squad/Locker.tsx` (Z. 84). | beides noch zu tun |
+| B3 | `K08.DISZ_ASSIST` gibt es (Startwert 0, im Kommentar Ziel 0,5); `engine/k08/game.ts` (Z. 214) rechnet Cheftrainer über `DISZ_COACH`, sonst den Stab anteilig. `PEN_AWAY` 1,08 steht schon in `config/k08.ts`; 0,016 und 0,88 habe ich in `flow/matchday.ts` nicht mehr gefunden. | „Zug nur einmal“ ist im Aufbau da – nur den Wert mit Matthias klären; die drei Zahlen suchen, nicht neu anlegen |
+| B8 | Die Befehlsliste führt `setMatchplan` jetzt auf `setMatchplanP12` (`flow/personnel.ts`, Kapitänswechsel mit Folgen), Rückgabe `World`. Das alte `setMatchplan` in `flow/commands.ts` gibt es weiter und ist exportiert. | Prüfung an **einem** Ort, vor den Folgen des Kapitänswechsels; Rückgabe `{ world, error }` für beide klären |
+| B4, B7, B12, B17, O-50 | In `config/k08.ts` noch vorhanden: `AST_FILL`, `CHECK_BONUS`, `OT_STYLE`, `OT_STYLE_OPP`, `OT_MIN`, `SHIFTS`, `HOME_K`, `MISM_CAP`, `FAM_DZ_MAX`, `TRAP_MAX`, `MISFIT_MIN`. | wie beschrieben |
+| B18 | `engine/k08/play.ts`: `Math.max(0.3, …)` bei Schusskraft, Nervenstärke, Beweglichkeit/Blocken; `Math.min(0.6, …)` an mehreren Stellen (Z. 149, 222, 229). | alle Stellen erfassen, nicht nur die erste |
+| Züge | P-12 hat in der Engine neue Züge ergänzt (Provokateur in der Strafwahl; `TB_FREI`, `TB_DIVA` mit Startwert 0). | beim Umbau von `traitBonus` und Strafen mitnehmen |
+| Werte | `K08.THR` 0,7 · `K08.K_G` 0,07 · `K08.TSCALE` 0,9. | Ausgang für das Raster in 6.3 |
+
+Zweige `engine-vollpruefung` und `b21-bedraengnis` liegen auf GitHub. Im Arbeitsstand steht keine Spiellogik-Zeile.
+
+**Ausgangswerte neu messen:** Die Spalte „heute“ in 6.3 stammt vom Stand vor P-12. Vor dem Raster die vier Kennzahlen einmal auf dem aktuellen `main` messen (Rückfrage bei Matthias, Laptop). Nach P-12 gemessen: Würfeltabelle +1 Stärkepunkt 68,9 / 66,1 / 67,2 % (Liga 1/2/3); Heimsiege 53,0 % und Verlängerung 17,5 % unter Ziel (O-56). **O-56 nicht in P-26 wegkalibrieren** – das klärt T-12 Phase 7 mit dem Vergleich `P12.ON` an/aus.
+
+**Nicht im Paket:** B-21 aus dem Backlog (Strafe für einen Spieler, der auf der Strafbank sitzt; liegt in P-24). Fällt die Stelle beim Umbau der Strafwahl auf: melden, nicht mitbauen.
 
 ## 1 Rahmen
 
@@ -177,7 +208,7 @@ Zu diesem Rückfall zurückkehren, wenn der `K_G`-Ausgleich den Abnahmetest oder
 
 ## 9 Schritt 7 – Nachprüfung durch T-12
 
-Nach dem Deploy misst der Prüf-Chat (Zweig `engine-vollpruefung`):
+In T-12 Phase 5–8, nach P-25 (Abschnitt 0a), misst der Prüf-Chat (Zweig `engine-vollpruefung`):
 
 - Abnahmetest B21;
 - Stärkekurve und Torniveau in drei Ligen;
