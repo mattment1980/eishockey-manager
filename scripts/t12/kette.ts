@@ -220,7 +220,7 @@ const perGame: Record<string, (r: P2Rec) => number> = {
 };
 /** Favorit gewinnt (Spiele mit Abstand im Bereich), Heimsieg bei gleicher Stärke */
 /** Phase 3: Sicht der geprüften Seite (aSide 0 = Heim, 1 = Gast) */
-const P3 = PHASE === 'phase3' || PHASE === 'phase4';
+const P3 = PHASE.startsWith('phase3') || PHASE.startsWith('phase4');
 const me = (r: P2Rec, h: number, a: number) => (r[RR.aSide] === 1 ? r[a] : r[h]);
 const perP3: Record<string, (r: P2Rec) => number> = {
   pWin: (r) => (me(r, RR.gh, RR.ga) > me(r, RR.ga, RR.gh) ? 1 : 0),
@@ -291,7 +291,7 @@ type Variante = { id: string; block: number; key: string; stufe: string; label: 
 async function phase2() {
   const BLOCK = Number(opt('--block', '1'));
   const N_SCALE = PROBE ? 0.02 : 1;
-  log(`${P3 ? (PHASE === "phase4" ? "Phase 4" : "Phase 3") : `Phase 2 · Block ${BLOCK}`} · Stand ${existsSync(join(ROOT, 'STAND.txt')) ? readFileSync(join(ROOT, 'STAND.txt'), 'utf8').trim() : '?'} · Kerne ${KERNE}${PROBE ? ' · PROBELAUF' : ''}`);
+  log(`${P3 ? (PHASE.startsWith("phase4") ? (PHASE === "phase4" ? "Phase 4" : "Phase 4 Nachlauf") : "Phase 3") : `Phase 2 · Block ${BLOCK}`} · Stand ${existsSync(join(ROOT, 'STAND.txt')) ? readFileSync(join(ROOT, 'STAND.txt'), 'utf8').trim() : '?'} · Kerne ${KERNE}${PROBE ? ' · PROBELAUF' : ''}`);
   await ensureTeams();
   const DAY = 39, LEVEL = 1;
   const all = P3
@@ -381,10 +381,10 @@ async function phase2() {
     writeFileSync(join(OUT, 'roh', `${v.id.replace(/[^A-Za-z0-9_.@-]/g, '_')}.json.gz`), gzipSync(JSON.stringify(r.recs)));
     if (++k % 25 === 0 || r.hangs.length || r.errors.length) log(`  ${k}/${todo.length} (${Math.round((Date.now() - t0) / 60000)} min) zuletzt ${v.id}${r.hangs.length ? ' HÄNGT ' + r.hangs.length : ''}${r.errors.length ? ' FEHLER ' + r.errors[0] : ''}`);
   });
-  log(`${P3 ? (PHASE === "phase4" ? "Phase 4" : "Phase 3") : `Phase 2 Block ${BLOCK}`} ${stopped ? `abgebrochen nach Zeitgrenze (${stopped} Varianten nicht begonnen)` : 'fertig'} (${Math.round((Date.now() - t0) / 60000)} min).`);
+  log(`${P3 ? (PHASE.startsWith("phase4") ? (PHASE === "phase4" ? "Phase 4" : "Phase 4 Nachlauf") : "Phase 3") : `Phase 2 Block ${BLOCK}`} ${stopped ? `abgebrochen nach Zeitgrenze (${stopped} Varianten nicht begonnen)` : 'fertig'} (${Math.round((Date.now() - t0) / 60000)} min).`);
 }
 
 if (PHASE === 'phase1') await phase1();
-else if (PHASE === 'phase2' || PHASE === 'phase3' || PHASE === 'phase4') await phase2();
+else if (PHASE === 'phase2' || P3) await phase2();
 else throw new Error('unbekannte Phase ' + PHASE);
 
