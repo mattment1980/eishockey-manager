@@ -77,6 +77,7 @@ Zweige `engine-vollpruefung` und `b21-bedraengnis` liegen auf GitHub. Im Arbeits
 
 | Schritt | Inhalt | Spiel ändert sich? | Prüfen |
 |---|---|---|---|
+| 0 | Hotfix B-23: Psychologe auf der Staff-Seite (Wunsch Matthias 14.12.2026) | nur Oberfläche | Bildschirmfoto Staffmarkt vorher/nachher |
 | 1 | Reine Umbauten und Aufräumen | nein | `check:full --umbau`, Fingerabdruck gleich |
 | 2 | Eingaben absichern | nein (gültige Pläne) | Bereichstests, `eingaben.test.ts`, Fingerabdruck gleich |
 | 3 | Regelfehler beheben (hinter Schalter) | ja | Schalter aus: Fingerabdruck gleich; an: Kennzahlen |
@@ -84,6 +85,10 @@ Zweige `engine-vollpruefung` und `b21-bedraengnis` liegen auf GitHub. Im Arbeits
 | 5 | Anzeige-Gewichte (B19, B20) | ja (Anzeige, Markt, KI) | Preise je Spielwert neu messen |
 | 6 | Doku, Eichen, Deploy, Schalter-Abbau | – | `check:full` einmal vor dem Merge |
 | 7 | Nachprüfung durch T-12 | – | Prüf-Chat |
+
+## 2a Schritt 0 – Hotfix B-23 (zuerst)
+
+Der Psychologe (Rolle `psychologist`, seit P-12) fehlt in den Listen `ORDER` (eigener Staff) und `MARKET` (Staffmarkt) in `apps/web/src/views/staff/StaffView.tsx`. Beide um `psychologist` ergänzen (bei `ORDER` nach `athleticsCoach`, bei `MARKET` ebenso). Spiellogik unverändert, Fingerabdruck gleich. Prüfen: Bildschirmfoto Staffmarkt mit Psychologen-Kandidaten und eingestelltem Psychologen in der Staff-Liste. Prüfen, ob die Rolle `sportsDirector` bewusst fehlt (nur nennen, nicht ändern).
 
 ## 3 Schritt 1 – Reine Umbauten (Fingerabdruck muss gleich bleiben)
 
