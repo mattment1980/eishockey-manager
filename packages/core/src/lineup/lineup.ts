@@ -216,6 +216,9 @@ export function sanitizePlan(plan: Matchplan, byId: Map<string, Player>): Matchp
   const units = [...plan.powerPlay, ...plan.penaltyKill];
   const ok = units.every((u) => [...u.forwards, ...u.defense].every((id) => dressed.has(id))) && plan.shootout.every((id) => dressed.has(id));
   if (ok) return plan;
+  // Ersatz nur aus aufgestellten Spielern, die im Kader sind: Ein Abgang, für den es keinen Ersatz gab (`coverPlan`), steht noch in
+  // den Reihen, kann aber keine Formation füllen (sonst Absturz beim Sortieren; P-26: aufgefallen bei KI-Vereinen mit zu kleinem Kader)
+  const known = (ids: string[]) => ids.filter((id) => byId.has(id));
   const rate = (f: (p: Player) => number) => (a: string, b: string) => f(byId.get(b)!) - f(byId.get(a)!);
   const fix = (unit: string[], pool: string[], sort: (a: string, b: string) => number) => {
     const inPool = new Set(pool);
@@ -229,12 +232,13 @@ export function sanitizePlan(plan: Matchplan, byId: Map<string, Player>): Matchp
   };
   const off = rate(offenseRating), def = rate(defenseRating);
   const shoot = rate((p) => weightedSkater(p, W.shootoutShooter));
+  const fwIn = known(fw), dfIn = known(df);
   const so = plan.shootout.filter((id) => dressed.has(id));
-  for (const id of [...fw].sort(shoot)) if (so.length < plan.shootout.length && !so.includes(id)) so.push(id);
+  for (const id of [...fwIn].sort(shoot)) if (so.length < plan.shootout.length && !so.includes(id)) so.push(id);
   return {
     ...plan,
-    powerPlay: plan.powerPlay.map((u) => ({ forwards: fix(u.forwards, fw, off), defense: fix(u.defense, df, off) })),
-    penaltyKill: plan.penaltyKill.map((u) => ({ forwards: fix(u.forwards, fw, def), defense: fix(u.defense, df, def) })),
+    powerPlay: plan.powerPlay.map((u) => ({ forwards: fix(u.forwards, fwIn, off), defense: fix(u.defense, dfIn, off) })),
+    penaltyKill: plan.penaltyKill.map((u) => ({ forwards: fix(u.forwards, fwIn, def), defense: fix(u.defense, dfIn, def) })),
     shootout: so,
   };
 }
